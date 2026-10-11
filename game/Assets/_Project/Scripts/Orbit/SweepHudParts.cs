@@ -168,7 +168,7 @@ namespace SalvageRun.Orbit
             // 진열 여섯 — 3 × 2, 오른쪽
             var RR = new Rect(w.x + 266, w.y + 60, w.width - 266, 0);
             Lbl(new Rect(RR.x, RR.y - 22, RR.width, 20), Loc.T("<size=11><color=#8a9bb3>오늘의 진열</color></size>"), label);   // 설명은 제목 줄로 — 「오늘의 반값」 띠에 가려졌다
-            float cw = (RR.width - 2 * 12) / 3, ch2 = 222;
+            float cw = (RR.width - 2 * 12) / 3, ch2 = 228;   // 10-12 222 → 228 — 비교 줄 다섯 줄(교체 · 손익 넷)이 단추 밑으로 들어갔다
             for (int k = 0; k < 6; k++)
             {
                 var r = new Rect(RR.x + (k % 3) * (cw + 12), RR.y + (k / 3) * (ch2 + 12), cw, ch2);
@@ -204,11 +204,12 @@ namespace SalvageRun.Orbit
                 string dTxt = "<color=#c8d0dc>" + desc + "</color>"; int dFs = small.CalcHeight(new GUIContent("<size=11>" + dTxt + "</size>"), r.width - 68) > 44 ? 10 : 11;   // 🌐 세 줄이 넘으면 한 단계 작게
                 Lbl(new Rect(r.x + 62, r.y + 66, r.width - 68, 46), "<size=" + dFs + ">" + dTxt + "</size>", small);
                 // 지금 것 → 바뀌는 것
-                GUI.color = new Color(0.2f, 0.23f, 0.29f); GUI.DrawTexture(new Rect(r.x + 10, r.y + 112, r.width - 20, 1), white); GUI.color = Color.white;
+                float sepY = r.y + Mathf.Clamp(66 + small.CalcHeight(new GUIContent("<size=" + dFs + ">" + dTxt + "</size>"), r.width - 68) + 4, 100, 112), cmpH = r.yMax - 42 - (sepY + 3);   // 10-12 설명이 짧으면 비교 줄을 위로 — 영어 「Replaces Frost Crystal」 다섯 줄이 단추 위 58 칸을 넘었다
+                GUI.color = new Color(0.2f, 0.23f, 0.29f); GUI.DrawTexture(new Rect(r.x + 10, sepY, r.width - 20, 1), white); GUI.color = Color.white;
                 string cmp = key ? Loc.T("<color=#8a9bb3>정비고 ◆ 칸에 사용 · 열쇠 ") + S.keys + (Loc.En ? "" : "개") + "</color>" : cn ? ConsHeldLine(id) : PartCompare(id);   // 10-09 다듬기 P3: 띠 「다음 출동 한 번용」과 같은 말 대신 이미 모아 둔 양
-                { string ct = null; for (int fs = 11; fs >= 9 && ct == null; fs--) { string t = "<size=" + fs + ">" + string.Join("\n", System.Array.ConvertAll(cmp.Split('\n'), ln => KWrapRich(ln, fs, r.width - 24))) + "</size>"; if (fs == 9 || small.CalcHeight(new GUIContent(t), r.width - 20) <= 58) ct = t; } Lbl(new Rect(r.x + 10, r.y + 116, r.width - 20, 58), ct, small); }   // 10-10 낱말 단위 · 넘치면 한 치수씩   // 10-10 영어 「Now Attachment Radar is removed…」 넉 줄이면 한 치수 작게
+                { string ct = null; for (int fs = 11; fs >= 9 && ct == null; fs--) { string t = "<size=" + fs + ">" + string.Join("\n", System.Array.ConvertAll(cmp.Split('\n'), ln => KWrapRich(ln, fs, r.width - 24))) + "</size>"; if (fs == 9 || small.CalcHeight(new GUIContent(t), r.width - 20) <= cmpH) ct = t; } Lbl(new Rect(r.x + 10, sepY + 3, r.width - 20, cmpH), ct, small); }   // 10-10 낱말 단위 · 넘치면 한 치수씩   // 10-10 영어 「Now Attachment Radar is removed…」 넉 줄이면 한 치수 작게
                 double price = sim.ShelfPrice(k); bool can = S.cash >= price;
-                var bb = new Rect(r.x + 10, r.yMax - 40, r.width - 20, 30);
+                var bb = new Rect(r.x + 10, r.yMax - 38, r.width - 20, 28);
                 string ptxt = KNum.Short(price) + (sale ? Loc.T(" <color=#ffb0a0>(반값)</color>") : "");   // 원래 값은 카드 위 「오늘의 반값」 띠가 말해 준다 — 단추가 좁다
                 bool clickBtn = Bt(bb, can ? "<size=" + (sale ? 13 : 14) + Loc.T(">구입 · ") + ptxt + "</size>" : "<size=12><color=#ff9b8f>" + ptxt + Loc.T(" · 돈 부족</color></size>"), can ? btn : btnOff);
                 bool clickCard = Bt(r, GUIContent.none, GUIStyle.none);          // 🛒 09-27 사장님 「물건 칸 전체를 클릭하면 구입하시겠습니까?」
