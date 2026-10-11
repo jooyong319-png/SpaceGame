@@ -160,6 +160,7 @@ namespace SalvageRun.Orbit
         {   // 🎙 위 왼쪽 의뢰 카드 아래 — 얇게 (09-26 정돈 7: 아래 왼쪽에서 포대 둘을 덮었다)
             float t = Time.unscaledTime - anchorAt;
             if (t < 0 || t > 3.4f || anchorHead == null) return;
+            if (sim.Practice) { anchorAt = Time.unscaledTime; return; }   // 누르기 연습 중엔 미뤘다가 끝나면 — 연습 판 옆을 덮었다
             float a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((3.4f - t) / 0.4f);
             float slide = (1 - Mathf.Clamp01(t / 0.25f)) * -300;
             var r = new Rect(12 + slide, flow == 1 ? RefH - 96 : 100, 300, 58);   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다
