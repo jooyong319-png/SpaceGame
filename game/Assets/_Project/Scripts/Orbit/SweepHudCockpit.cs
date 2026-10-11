@@ -124,8 +124,14 @@ namespace SalvageRun.Orbit
             if (paidT > 0 && paidBill > 0)
             {
                 var pb = SweepSim.Bills[paidBill - 1];
-                title.fontSize = 24; Lbl(new Rect(ox + 200, 60, 560, 32), Loc.T("<color=#ffdf95>납부 완료</color> · ") + pb.t, title);
-                title.fontSize = 16; Lbl(new Rect(ox + 200, 92, 560, 24), pb.perk, title);
+                // 10-12 위 가운데(y 60)는 「MY STOCK」 판에 머리가 가려지고 아래 줄은 잔해 위라 안 읽혔다 → 주식 판 아래 · 청구서 판(~ox+295)과 항로 판(ox+665~) 사이 받침 위로
+                title.fontSize = 24; string pt1 = Fit(Loc.T("<color=#ffdf95>납부 완료</color> · ") + pb.t, 24, 340, title, 14);
+                title.fontSize = 16; string pt2 = Fit(pb.perk, 16, 340, title, 10);
+                float pw = Mathf.Min(360, Mathf.Max(title.CalcSize(new GUIContent(pt1)).x, title.CalcSize(new GUIContent(pt2)).x) + 32);
+                var pr = new Rect(ox + 480 - pw / 2, 170, pw, 62);
+                GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.86f * Mathf.Clamp01(paidT / 0.4f)); GUI.DrawTexture(pr, white); Frame(pr, new Color(1f, 0.87f, 0.58f, 0.6f * Mathf.Clamp01(paidT / 0.4f)), 1); GUI.color = Color.white;
+                title.fontSize = 24; Lbl(new Rect(pr.x, pr.y + 4, pr.width, 32), pt1, title);
+                title.fontSize = 16; Lbl(new Rect(pr.x, pr.y + 36, pr.width, 22), pt2, title);
             }
 
             bool due = S.overdue && !M.cleanReady;
