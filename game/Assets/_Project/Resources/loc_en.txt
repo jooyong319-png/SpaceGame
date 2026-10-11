@@ -1329,6 +1329,8 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=13>다음부터 묻지 않고 바로 구매</size>	<size=13>Don't ask again, buy instantly</size>
 <size=15>구입</size>	<size=15>Buy</size>
 <size=12>돈 모자람</size>	<size=12>Not enough cash</size>
+<size=12>돈 부족</size>	<size=12>Not enough cash</size>
+<size=14>가격 · <color=#ffdf95>	<size=14>Price · <color=#ffdf95>
 <size=15>취소</size>	<size=15>Cancel</size>
 <size=24><b><color=#ffdf95>떠돌이 상인</color></b></size>  <size=12><color=#8a9bb3>출동하면 떠남 · 청구서 두 장마다 들름 · 카드에 올리면 장착할 칸이 깜빡임</color></size>	<size=24><b><color=#ffdf95>Traveling Merchant</color></b></size>  <size=12><color=#8a9bb3>Leaves when you launch · visits every two bills · hover a card to see its slot blink</color></size>
 <size=14><color=#8a9bb3>돈</color> <color=#ffdf95>	<size=14><color=#8a9bb3>Cash</color> <color=#ffdf95>
@@ -1353,6 +1355,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
  <color=#ffb0a0>(반값)</color>	 <color=#ffb0a0>(half)</color>
 >구입 · 	>Buy · 
  — 돈 모자람</color></size>	 · need cash</color></size>
+ · 돈 부족</color></size>	 · need cash</color></size>
 <size=13>진열 새로고침 · 	<size=13>Reroll stock · 
 <color=#9ff0bf>공짜</color>	<color=#9ff0bf>Free</color>
  장착!	 equipped!
