@@ -1901,3 +1901,4 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 무기 하나 이상 필요	Needs a weapon first
 오늘 납부일	Due today
 </color> <color=#9fdcff>· 방어막</color>	</color> <color=#9fdcff>· Shield</color>
+청구서를 한 장도 못 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.	Closed before paying a single bill. The debt is gone; the pilot's experience remains.
