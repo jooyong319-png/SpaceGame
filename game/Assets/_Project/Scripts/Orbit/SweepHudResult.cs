@@ -130,8 +130,8 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(gb.x + 10, gb.y + 23, gb.width - 20, 20), Fit(Loc.T("<color=#c8d0dc>공로주 </color>") + "<color=#ffffff>" + gs + "</color>", 13, gb.width - 20, label, 9), label);
                 ly2 += 52;
             }
-            if (R.cut > 0) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>빚 상환으로 떼인 것</size>"), label);
-            if (R.cut > 0) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), "<size=14><color=#ee7766>-" + KNum.Fmt(R.cut) + "</color></size>", cost);
+            if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>빚 상환으로 떼인 것</size>"), label);
+            if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), "<size=14><color=#ee7766>-" + KNum.Fmt(R.cut) + "</color></size>", cost);
 
             // 합계 → 돈 칸으로 날아가는 「+」
             if (tally < 1)
