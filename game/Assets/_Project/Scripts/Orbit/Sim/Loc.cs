@@ -41,12 +41,20 @@ namespace SalvageRun.Orbit.Sim
             while (i < s.Length)
             {
                 string hit = null;
-                if (byFirst.TryGetValue(s[i], out var l)) foreach (var k in l) if (k.Length <= s.Length - i && string.CompareOrdinal(s, i, k, 0, k.Length) == 0 && (k.Length > 1 || (i == 0 || !Ko(s[i - 1])) && (i + 1 >= s.Length || !Ko(s[i + 1])))) { hit = k; break; }   // 한 글자(「달」)는 앞뒤가 한글이 아닌 낱말일 때만
+                if (byFirst.TryGetValue(s[i], out var l)) foreach (var k in l)
+                {
+                    if (!TcMatch(s, i, k)) continue;
+                    // 10-11 겹치면 더 긴 조각을 살린다 — 「화성 항로」가 「 항로가 열렸다.」 앞부분을 먹어 「Mars Route가 열렸다」가 됐다
+                    bool cut = false;
+                    for (int j = i + 1; j < i + k.Length && !cut; j++) if (byFirst.TryGetValue(s[j], out var l2)) foreach (var k2 in l2) if (k2.Length > k.Length && j + k2.Length > i + k.Length && TcMatch(s, j, k2)) { cut = true; break; }
+                    if (!cut) { hit = k; break; }
+                }
                 if (hit != null) { sb.Append(map[hit]); i += hit.Length; } else sb.Append(s[i++]);
             }
             return tc[s] = sb.ToString();
         }
         static Dictionary<string, string> tc; static Dictionary<char, List<string>> byFirst;
+        static bool TcMatch(string s, int i, string k) => k.Length <= s.Length - i && string.CompareOrdinal(s, i, k, 0, k.Length) == 0 && (k.Length > 1 || (i == 0 || !Ko(s[i - 1])) && (i + 1 >= s.Length || !Ko(s[i + 1])));   // 한 글자(「달」)는 앞뒤가 한글이 아닌 낱말일 때만
         static bool Ko(char ch) => ch >= 0xAC00 && ch <= 0xD7A3;
         static bool HasKo(string s) { foreach (var ch in s) if (Ko(ch)) return true; return false; }
 
