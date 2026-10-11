@@ -420,7 +420,7 @@ namespace SalvageRun.Orbit
             if (il > 0)
             {
                 var nn = mk.NextNews; string who = nn.up != null ? string.Join(" ", nn.up) : string.Join(" ", nn.down);
-                string tip = Loc.T("다음 출동 중 속보") + (il >= 2 ? " · " + (nn.up != null ? Loc.T("<color=#ff5c5c>오를</color>") : Loc.T("<color=#5494ff>내릴</color>")) + Loc.T(" 쪽: ") + SecName(nn) : "") + (il >= 3 ? " · 「" + nn.head + "」" : "");
+                string tip = Loc.T("다음 출동 중 속보") + (il >= 2 ? " · " + (nn.up != null ? Loc.T("<color=#ff5c5c>오를</color>") : Loc.T("<color=#5494ff>내릴</color>")) + Loc.T(" 쪽: ") + SecName(nn) : "") + (il >= 3 ? (Loc.En ? " · \"" + nn.head + "\"" : " · 「" + nn.head + "」") : "");
                 Marquee(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<color=#e8c77e>내부자</color> ") + tip, 11, label);
                 y += 20;
             }

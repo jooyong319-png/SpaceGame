@@ -1101,7 +1101,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=11>칸에 마우스를 올리면 설명 표시 · 빛나는 칸을 누르면 구매 · 휠 = 확대 · 끌기 = 이동</size>	<size=11>Hover a node to see what it is · click a glowing node to buy · wheel = zoom · drag = move</size>
 <color=#d9b98a>청소선</color>	<color=#d9b98a>Sweeper</color>
 여기서 다섯 갈래로 뻗어 나감	Branches out five ways from here
-」 구매 시 공개	」 to reveal
+」 구매 시 공개	" to reveal
 앞 칸 구매 시 공개	Buy the previous node to reveal
 <color=#8a93a3>지금</color>  <color=#ffdf95>	<color=#8a93a3>Now</color>  <color=#ffdf95>
 번 구매 · 반복 구매 가능</color>	 bought · repeatable</color>
@@ -1115,7 +1115,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <color=#ff9b8f>목성 항로를 열면 — 외행성 면허</color>	<color=#ff9b8f>Opens with the Jupiter Route — outer planet license</color>
 <color=#ff9b8f>청구서 	<color=#ff9b8f>Pay bill 
 을 갚으면 해금</color>	 to unlock</color>
-」 먼저 구매 필요	」 first to unlock
+」 먼저 구매 필요	" first to unlock
 앞 칸 먼저 구매 필요	Buy the previous node first
 </color>  <color=#ff9b8f>+ 열쇠 1 (없음)</color>	</color>  <color=#ff9b8f>+ 1 key (none)</color>
   <color=#d8ccff>+ 열쇠 1</color>	  <color=#d8ccff>+ 1 key</color>
