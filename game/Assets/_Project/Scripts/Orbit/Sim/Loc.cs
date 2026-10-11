@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit.Sim
                     if (!TcMatch(s, i, k)) continue;
                     // 10-11 겹치면 더 긴 조각을 살린다 — 「화성 항로」가 「 항로가 열렸다.」 앞부분을 먹어 「Mars Route가 열렸다」가 됐다
                     bool cut = false;
-                    for (int j = i + 1; j < i + k.Length && !cut; j++) if (byFirst.TryGetValue(s[j], out var l2)) foreach (var k2 in l2) if (k2.Length > k.Length && j + k2.Length > i + k.Length && TcMatch(s, j, k2)) { cut = true; break; }
+                    for (int j = i + 1; j < i + k.Length && !cut; j++) if (byFirst.TryGetValue(s[j], out var l2)) foreach (var k2 in l2) if (k2.Length >= k.Length && j + k2.Length > i + k.Length && TcMatch(s, j, k2)) { cut = true; break; }
                     if (!cut) { hit = k; break; }
                 }
                 if (hit != null) { sb.Append(map[hit]); i += hit.Length; } else sb.Append(s[i++]);
