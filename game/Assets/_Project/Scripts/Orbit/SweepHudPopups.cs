@@ -87,7 +87,7 @@ namespace SalvageRun.Orbit
             if (!frontOpen) return;                                             // 궤도일보 모니터의 「★ 내일 1면 고르기」를 눌러야 뜬다
             var w = new Rect(ox + 250, 52, 460, 170);
             GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(new Rect(w.x + 4, w.y + 6, w.width, w.height), white);
-            GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.96f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.36f, 0.81f), 2);
+            GUI.color = new Color(0.08f, 0.07f, 0.06f, 1f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.36f, 0.81f), 2);   // 10-12 0.96 이면 뒤 「MY STOCK」 글이 머리 줄에 비쳤다
             GUI.color = Color.white;
             Lbl(new Rect(w.x, w.y + 6, w.width, 22), Loc.T("<size=14><b><color=#ffb3ea>★ 내일 궤도일보 1면 선택</color></b></size>"), center);
             for (int k = 0; k < 2; k++)
