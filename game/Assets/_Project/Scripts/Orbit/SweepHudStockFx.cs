@@ -163,7 +163,7 @@ namespace SalvageRun.Orbit
             if (sim.Practice) { anchorAt = Time.unscaledTime; return; }   // 누르기 연습 중엔 미뤘다가 끝나면 — 연습 판 옆을 덮었다
             float a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((3.4f - t) / 0.4f);
             float slide = (1 - Mathf.Clamp01(t / 0.25f)) * -300;
-            var r = new Rect(12 + slide, flow == 1 ? RefH - 96 : 100, 300, 58);   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다
+            var r = flow == 1 ? new Rect(12 + slide, RefH - 80, 360, 58) : new Rect(12 + slide, 100, 380, 58);   // 결산은 아래 단추 줄 밑 · 빚 단추(~383) 앞까지 (10-12 「Upgrades」 단추 아래를 덮었다)   // 10-12 300 → 380 — 영어 긴 제목이 셋째 줄에서 잘렸다   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다
             GUI.color = new Color(0.07f, 0.09f, 0.13f, 0.92f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.7f, 0.09f, 0.06f, a), 1);
             var face = new Rect(r.x + 2, r.y + 2, 54, r.height - 4);
@@ -174,7 +174,8 @@ namespace SalvageRun.Orbit
             if (atx != null) { GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(face.x + 1, face.yMax - 52, 52, 52), atx); }
             GUI.color = new Color(1, 1, 1, a);
             Lbl(new Rect(r.x + 62, r.y + 3, r.width - 68, 18), Loc.T("<size=11><b><color=#ff5c5c>● 속보</color></b></size>"), label);
-            Lbl(new Rect(r.x + 62, r.y + 20, r.width - 68, 36), "<size=12><color=#e8edf3>" + anchorHead + "</color></size>", small);
+            string ah = null; for (int fs = 12; fs >= 10 && ah == null; fs--) { string tt = "<size=" + fs + "><color=#e8edf3>" + KWrap(anchorHead, fs, r.width - 68, small) + "</color></size>"; if (fs == 10 || small.CalcHeight(new GUIContent(tt), r.width - 68) <= 36) ah = tt; }   // 낱말 단위 · 두 줄이 넘으면 한 치수씩
+            Lbl(new Rect(r.x + 62, r.y + 20, r.width - 68, 36), ah, small);
             GUI.color = Color.white;
         }
 
