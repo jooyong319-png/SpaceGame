@@ -1360,6 +1360,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <color=#9ff0bf>공짜</color>	<color=#9ff0bf>Free</color>
  장착!	 equipped!
 장착!	Equipped!
+적재!	Loaded!
 연사	Fire rate
 크기	Size
 치명	Crit

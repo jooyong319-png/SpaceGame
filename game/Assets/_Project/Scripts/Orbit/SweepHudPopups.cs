@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit
                 int seg = 28;
                 for (int s = 0; s < seg; s++) { float an = s * Mathf.PI * 2 / seg; GUI.DrawTexture(new Rect(b.p.x + Mathf.Cos(an) * R - 2, b.p.y + Mathf.Sin(an) * R - 2, 4, 4), white); }
                 for (int s = 0; s < (b.big ? 14 : 8); s++) { float an = s * 2.39996f, d = R * (0.6f + 0.5f * ((s * 37) % 10) / 10f); GUI.color = new Color(1f, 0.93f, 0.7f, a); GUI.DrawTexture(new Rect(b.p.x + Mathf.Cos(an) * d - 1.5f, b.p.y + Mathf.Sin(an) * d - 1.5f, 3, 3), white); }
-                if (b.big) { GUI.color = new Color(1, 1, 1, Mathf.Clamp01(a * 1.5f)); Lbl(new Rect(b.p.x - 80, b.p.y - 46 - 30 * k, 160, 30), "<size=18><b><color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(b.c, Color.white, 0.4f)) + ">" + b.txt + "</color></b></size>", center); }
+                if (b.big) { GUI.color = new Color(1, 1, 1, Mathf.Clamp01(a * 1.5f)); string bt = "<size=18><b><color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(b.c, Color.white, 0.4f)) + ">" + b.txt + "</color></b></size>"; float bw = Mathf.Max(160, center.CalcSize(new GUIContent(bt)).x + 16); Lbl(new Rect(Mathf.Clamp(b.p.x - bw / 2, 4, vw - bw - 4), Mathf.Max(4, b.p.y - 46 - 30 * k), bw, 30), bt, center); }   // 10-12 영어 「Launcher equipped!」가 160 칸 양쪽에서 잘렸고 · 열쇠는 화면 위로 나갔다
             }
             GUI.color = Color.white;
         }

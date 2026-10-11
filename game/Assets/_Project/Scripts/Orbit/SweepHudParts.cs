@@ -57,6 +57,7 @@ namespace SalvageRun.Orbit
         // 🛒 구입 확인 — 「다음부터 묻지 않고 바로 구매」 체크박스 (09-27). 설정에서 되돌린다
         int buyAsk = -1; Rect buyAskR; bool buyAskChk;
         public void TestBuyAsk(int k) { buyAsk = k; buyAskChk = true; }   // 에디터 캡처용
+        public void TestShopBuy(int k) => ShopBuy(k, new Rect(ox + 316 + k % 3 * 196, 74 + k / 3 * 240, 184, 228), new Rect(ox + 50, 14, 860, 572));   // 에디터 캡처용 — 산 직후 날아가는 카드 · 장착 글자
         void ShopBuy(int k, Rect r, Rect w)
         {
             var S = sim.S; if (S.shop == null || k < 0 || k >= S.shop.Count) return;
@@ -234,7 +235,7 @@ namespace SalvageRun.Orbit
             for (int i = flyCards.Count - 1; i >= 0; i--)
             {
                 var f = flyCards[i]; float k = (now - f.t0) / 0.5f;
-                if (k >= 1) { flyCards.RemoveAt(i); if (f.slot >= 0) slotFlash[f.slot] = now; BuyFx(f.b.center, f.c, true, f.slot >= 0 ? Parts.SlotName[f.slot] + Loc.T(" 장착!") : Loc.T("장착!")); continue; }
+                if (k >= 1) { flyCards.RemoveAt(i); if (f.slot >= 0) slotFlash[f.slot] = now; BuyFx(f.b.center, f.c, true, f.slot >= 0 ? Parts.SlotName[f.slot] + Loc.T(" 장착!") : f.id == Parts.Key ? Loc.T("열쇠 +1") : Loc.T("적재!")); continue; }   // 10-12 소모품 · 열쇠도 「장착!」이었다 (카드엔 「칸에 장착하지 않음」)
                 float e = k * k * (3 - 2 * k);
                 var rr = new Rect(Mathf.Lerp(f.a.x, f.b.x, e), Mathf.Lerp(f.a.y, f.b.y, e) - Mathf.Sin(k * Mathf.PI) * 60, Mathf.Lerp(f.a.width, f.b.width, e), Mathf.Lerp(f.a.height, f.b.height, e));
                 var ftx = ItemTex(f.id);
