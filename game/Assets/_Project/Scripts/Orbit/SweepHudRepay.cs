@@ -60,7 +60,7 @@ namespace SalvageRun.Orbit
                 if (rpMini) Lbl(new Rect(s.x + 14, s.y + 28, s.width - 28, 34), Loc.T("<size=24><b><color=#ffffff>빚 ") + KNum.Fmt(cur) + "</color></b></size>", label);
                 else
                 {
-                    Lbl(new Rect(s.x + 14, s.y + 34, s.width - 28, 56), "<size=42><b><color=#ffffff>" + KNum.Fmt(cur) + "</color></b></size>", label);
+                    Lbl(new Rect(s.x + 14, s.y + 34, s.width - 28, 56), Fit("<b><color=#ffffff>" + KNum.Fmt(cur) + "</color></b>", 42, s.width - 28, label, 24), label);   // 10-12 「1022억 9276만」이 오른쪽에서 잘렸다
                     float paid = Mathf.Clamp01((float)(1 - cur / rpOwed));
                     GUI.color = new Color(HoloRed.r, HoloRed.g, HoloRed.b, 0.2f * alpha); GUI.DrawTexture(new Rect(s.x + 14, s.y + 104, s.width - 28, 9), white);
                     GUI.color = new Color(0.62f, 0.94f, 0.75f, alpha); GUI.DrawTexture(new Rect(s.x + 14, s.y + 104, (s.width - 28) * paid, 9), white);
@@ -74,8 +74,8 @@ namespace SalvageRun.Orbit
                     if (!rpStamped) { rpStamped = true; OrbitSfx.Play(rpFull ? "buy" : "grab", 0.9f); game.shake = Mathf.Max(game.shake, 0.08f); }
                     float k = Mathf.Clamp01((t - tStamp) / 0.3f); float e = 1 + 2.70158f * Mathf.Pow(k - 1, 3) + 1.70158f * Mathf.Pow(k - 1, 2);   // 튕기며 내려앉는다
                     float sc = Mathf.Lerp(3f, 1f, e);
-                    var c = new Vector2(s.xMax - 64, s.y + 62); var sr = new Rect(c.x - 50 * sc, c.y - 20 * sc, 100 * sc, 40 * sc);
-                    var m = GUI.matrix; GUIUtility.RotateAroundPivot(-12, c);
+                    string stw = rpFull ? Loc.T("완납") : Loc.T("상환"); float sw = Mathf.Max(100, center.CalcSize(new GUIContent("<size=26><b>" + stw + "</b></size>")).x + 24); var c = new Vector2(s.xMax - 14 - sw / 2, s.y + 146); var sr = new Rect(c.x - sw / 2 * sc, c.y - 20 * sc, sw * sc, 40 * sc);   // 10-12 명세서 아래 오른쪽 빈자리 — 가운데면 남은 빚 숫자 끝을 덮었다
+                    var m = GUI.matrix; GUI.matrix = m * Matrix4x4.TRS(c, Quaternion.Euler(0, 0, -12), Vector3.one) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);   // 10-12 RotateAroundPivot 은 화면 배율이 걸리면 도장이 위 오른쪽으로 비켜났다 (복권과 같은 꼴로)
                     Frame(sr, new Color(1f, 0.29f, 0.23f, Mathf.Min(1, k * 2) * 0.95f * alpha), 4 * sc);
                     GUI.color = new Color(1, 1, 1, Mathf.Min(1, k * 2) * alpha);
                     Lbl(sr, "<size=" + Mathf.RoundToInt(26 * sc) + "><b><color=#ff4a3a>" + (rpFull ? Loc.T("완납") : Loc.T("상환")) + "</color></b></size>", center);

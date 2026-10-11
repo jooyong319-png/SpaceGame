@@ -100,7 +100,7 @@ namespace SalvageRun.Orbit
             {
                 float a = 1 - k / 0.55f, sc = 1 + k * 3.2f;
                 var m = GUI.matrix;
-                GUIUtility.ScaleAroundPivot(new Vector2(sc, sc), new Vector2(ox + 480, 190));
+                { var pv = new Vector3(ox + 480, 190, 0); GUI.matrix = m * Matrix4x4.TRS(pv, Quaternion.identity, new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-pv, Quaternion.identity, Vector3.one); }   // 10-12 ScaleAroundPivot 은 화면 배율이 걸리면 중심이 어긋난다
                 GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(ox, 0, 960, 600), hullTex); GUI.color = Color.white;
                 GUI.matrix = m;
             }

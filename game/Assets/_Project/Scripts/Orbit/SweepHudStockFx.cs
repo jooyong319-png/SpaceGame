@@ -120,7 +120,7 @@ namespace SalvageRun.Orbit
                     float k = Mathf.Clamp01(t / 0.25f); float e = 1 + 2.70158f * Mathf.Pow(k - 1, 3) + 1.70158f * Mathf.Pow(k - 1, 2);
                     float sc = Mathf.Lerp(2.6f, 1f, e);
                     var r = new Rect(f.p.x - 34 * sc, f.p.y - 14 * sc, 68 * sc, 28 * sc);
-                    var m = GUI.matrix; GUIUtility.RotateAroundPivot(-10, f.p);
+                    var m = GUI.matrix; GUI.matrix = m * Matrix4x4.TRS(f.p, Quaternion.Euler(0, 0, -10), Vector3.one) * Matrix4x4.TRS(-f.p, Quaternion.identity, Vector3.one);   // 10-12 화면 배율 위에서 돌린다
                     Frame(r, new Color(f.c.r, f.c.g, f.c.b, Mathf.Min(1, k * 2) * a), 3 * sc);
                     GUI.color = new Color(1, 1, 1, Mathf.Min(1, k * 2) * a);
                     Lbl(r, "<size=" + Mathf.RoundToInt(17 * sc) + "><b><color=#" + hex + ">" + f.txt + "</color></b></size>", center);
