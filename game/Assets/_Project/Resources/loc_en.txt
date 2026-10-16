@@ -1914,7 +1914,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 와일드	Wild
 <size=10><color=#0d2a33>미리보기</color></size>	<size=10><color=#0d2a33>Preview</color></size>
 복권 표에서 미리 보이는 칸 1 → 2	Lottery preview squares 1 → 2
-부품 가게 진열 새로고침 반값 · 사는 즉시 떠돌이 상인이 한 번 들름	Shop reroll at half price · the merchant visits once right away
+사는 즉시 떠돌이 상인이 한 번 들름 · 상인 진열 새로고침 반값	The merchant visits once right away · merchant reroll at half price
 새로고침 반값	Reroll half price
 공짜 복권	Free tickets
 장!	!

@@ -152,14 +152,12 @@ namespace SalvageRun.Orbit
             GUI.matrix = mBig;
 
             // 오른쪽 위 — 📊 무기별 피해 원그래프 (09-27 사장님 「출동 결과에서 어떤 무기들이 데미지 넣었는지 원그래프 · 블랙홀 기타 다 포함 · 잔잔바리는 기타로」)
-            var RT = new Rect(cx + 10, 140, 410, 120);
+            // 연체가 이어져 사실상 못 갚는 벽 — 아래에 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
+            bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
+            var RT = new Rect(cx + 10, 140, 410, stuck ? 120 : 250);           // 10-17 사장님 「다음 청구서 판 필요?」 → 빼고 피해 판을 아래까지
             Panel2(RT, Loc.T("이번 판 피해 — 곳별"));
             DmgChart(RT, R, tally);
-
-            // 오른쪽 아래 — 다음 해금 (청구서를 갚으면 열리는 것)
             var RB = new Rect(cx + 10, 270, 410, 120);
-            // 연체가 이어져 사실상 못 갚는 벽 — 다음 해금 대신 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
-            bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
             if (stuck)
             {
                 Panel2(RB, Loc.T("<color=#ff9b8f>대출 한도로도 납부 불가</color>"));
@@ -170,19 +168,6 @@ namespace SalvageRun.Orbit
                 {
                     if (bankruptArmed) { sim.Bankrupt(); bankruptArmed = false; flow = 2; } else bankruptArmed = true;
                 }
-            }
-            else Panel2(RB, sim.S.bill < SweepSim.Bills.Length ? Loc.T("다음 청구서") : null);
-            if (!stuck && S.bill < SweepSim.Bills.Length)
-            {
-                float prog = Mathf.Clamp01((float)(S.cash / System.Math.Max(1, sim.BillAmount)));
-                var sil = new Rect(RB.x + 18, RB.y + 34, 72, 72);
-                GUI.color = new Color(0.1f, 0.12f, 0.16f); GUI.DrawTexture(sil, texDisc);
-                GUI.color = prog >= 1 ? SweepGame.Green : new Color(0.3f, 0.34f, 0.42f); GUI.DrawTexture(sil, texRing); GUI.color = Color.white;
-                title.fontSize = 22; Lbl(sil, prog >= 1 ? "<color=#6fcf97>!</color>" : "?", title);
-                Lbl(new Rect(sil.xMax + 14, RB.y + 38, RB.width - 120, 40), Fit(SweepSim.Bills[S.bill].perk, 13, RB.width - 122, label), label);   // 🌐 영어는 길다
-                GUI.DrawTexture(new Rect(sil.xMax + 14, RB.y + 84, RB.width - 124, 8), texBar);
-                GUI.color = prog >= 1 ? SweepGame.Green : SweepGame.Amber; GUI.DrawTexture(new Rect(sil.xMax + 14, RB.y + 84, (RB.width - 124) * prog, 8), white); GUI.color = Color.white;
-                Lbl(new Rect(sil.xMax + 14, RB.y + 94, RB.width - 124, 16), "<size=11>" + Mathf.RoundToInt(prog * 100) + "%</size>", small);
             }
 
             // 아래 버튼 셋 — [업그레이드] [청구서] [계속]

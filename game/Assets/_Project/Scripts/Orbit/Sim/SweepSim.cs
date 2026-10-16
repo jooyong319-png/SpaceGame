@@ -30,6 +30,7 @@ namespace SalvageRun.Orbit.Sim
             if (M.up == null || M.up.Length != UpCount) { var u = M.up ?? new int[0]; Array.Resize(ref u, UpCount); M.up = u; }
             for (int i = 0; i < CareerCount; i++) { for (int l = 0; l < M.career[i] && l < Careers[i].cost.Length; l++) M.credit += Careers[i].cost[l]; M.career[i] = 0; }   // 옛 경력 → 신용 환불 (09-26)
             if (M.shipsOwned == 0) M.shipsOwned = 1;
+            for (int i = 1; i < Ships.Length; i++) if (ShipGone(i) && (M.shipsOwned & (1 << i)) != 0) { M.shipsOwned &= ~(1 << i); M.credit += Ships[i].price; if (M.ship == i) M.ship = 0; }   // 🚫 지운 배 — 산 값은 신용으로 돌려준다
             if (s != null && s.version == 20 && s.lv != null && s.lv.Length == 35)
             {
                 // 판 20 → 21: 「궤도 확장」 칸이 「고철 시세」 앞에 끼었다 — 레벨을 한 칸씩 밀어 옮긴다 (사장님 저장을 지키려고)

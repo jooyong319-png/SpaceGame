@@ -37,14 +37,31 @@ namespace SalvageRun.Orbit
             while (dmgItems.Count > 9) { etc += dmgItems[dmgItems.Count - 1].v; dmgItems.RemoveAt(dmgItems.Count - 1); }   // 10-09 다듬기: 13줄이면 칸이 12px 로 눌려 겹쳤다 — 위 9개 + 기타 (두 칸 × 5줄)
             if (etc > 0) dmgItems.Add((Loc.T("기타"), etc, DmgEtc));
 
+            bool tall = RT.height > 200;                                        // 🗂 10-17 「다음 청구서」 판을 빼고 피해 판을 위아래로 크게 — 도넛 크게 · 한 줄에 하나 + 막대
             // 도넛 — 결과가 열리며 한 바퀴 차오른다
-            var dr = new Rect(RT.x + 14, RT.y + 28, 86, 86);
+            var dr = tall ? new Rect(RT.x + 18, RT.y + 44, 150, 150) : new Rect(RT.x + 14, RT.y + 28, 86, 86);
             float k = Mathf.Clamp01(tally);
             if (Event.current.type == EventType.Repaint && (donutTex == null || Mathf.Abs(k - donutK) > 0.01f)) { donutK = k; BuildDonut(tot, k); }
             if (donutTex != null) GUI.DrawTexture(dr, donutTex);
             Lbl(new Rect(dr.x, dr.center.y - 18, dr.width, 18), Fit(Loc.T("<color=#8a93a3>총 피해</color>"), 11, dr.width - 30, center, 8), center);   // 10-09 다듬기: 영어 「Total damage」가 고리 밖으로 나갔다 — 구멍 폭에 맞춤
             Lbl(new Rect(dr.x - 6, dr.center.y - 2, dr.width + 12, 20), "<size=11><color=#ffdf95>" + KNum.Short(tot * k) + "</color></size>", center);
 
+            if (tall)
+            {
+                float tx = dr.xMax + 18, tw = RT.xMax - 14 - tx, trh = Mathf.Min(22f, (RT.height - 40) / Mathf.Max(1, dmgItems.Count));
+                for (int i = 0; i < dmgItems.Count; i++)
+                {
+                    var it = dmgItems[i]; float y = RT.y + 34 + i * trh, share = (float)(it.v / tot);
+                    GUI.color = it.c; GUI.DrawTexture(new Rect(tx, y + 5, 9, 9), white);
+                    GUI.color = new Color(it.c.r, it.c.g, it.c.b, 0.28f); GUI.DrawTexture(new Rect(tx + 13, y + trh - 5, (tw - 13) * share * k, 3), white); GUI.color = Color.white;
+                    string pc = (share * 100).ToString(share < 0.1 ? "0.0" : "0") + "%";
+                    string val = "<size=12><color=#6f7a8c>" + KNum.Short(it.v) + "</color>  <color=#e7ecf8>" + pc + "</color></size>";
+                    float vw = cost.CalcSize(new GUIContent(val)).x;
+                    Lbl(new Rect(tx + 13, y - 1, tw - 19 - vw, 20), Fit(i == 0 ? "<color=#ffdf95>" + it.n + " ★</color>" : "<color=#c8d0dc>" + it.n + "</color>", 13, tw - 19 - vw, label, 8), label);
+                    Lbl(new Rect(tx + 13, y - 1, tw - 13, 20), val, cost);
+                }
+                return;
+            }
             // 목록 — 두 줄로 (칸마다 이름 · 피해 · %)
             float lx = dr.xMax + 12, ly = RT.y + 28, cw = (RT.xMax - 12 - lx) / 2, rh = 17f;
             int rows = Mathf.CeilToInt(dmgItems.Count / 2f);

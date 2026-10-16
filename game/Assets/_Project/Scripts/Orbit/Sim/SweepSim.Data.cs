@@ -133,7 +133,7 @@ namespace SalvageRun.Orbit.Sim
             N("w_chain_u", "arm", Loc.T("번개 강화"), Loc.T("첫 칸: 확률 ×1.5 · 2번 더 튐 / 둘째 칸: 튈수록 강해짐"), new[] { "w_chain" }, 1, 7200, 4, 2, 0, 0),
             N("w_chain_a", "arm", Loc.T("번개 각성"), Loc.T("튄 자리마다 작은 폭발 — 연쇄로 이어짐"), new[] { "w_chain_u" }, 1, 72000, 1, 1, 0, 0),
             // 🔩 부품 거래 · ◆ 핵심 칸 (09-24 설계서 3단계)
-            N("e_shop", "eco", Loc.T("부품 거래"), Loc.T("부품 가게 진열 새로고침 반값 · 사는 즉시 떠돌이 상인이 한 번 들름"), new[] { "e_save" }, 1, 1500, 1, 1, 0, 0),
+            N("e_shop", "eco", Loc.T("부품 거래"), Loc.T("사는 즉시 떠돌이 상인이 한 번 들름 · 상인 진열 새로고침 반값"), new[] { "e_save" }, 1, 1500, 1, 1, 0, 0),
             N("k_claw", "claw", Loc.T("◆ 과열 사격"), Loc.T("모든 무기 화력 +40% — 대신 연료 −15%"), new[] { "c_over" }, 1, 30000, 1, 1, 0, 0),
             N("k_drone", "drone", Loc.T("◆ 벌떼"), Loc.T("드론 +4대 — 대신 드론이 부순 값 −25%"), new[] { "d_fact" }, 1, 60000, 1, 1, 0, 0),
             N("k_bh", "bh", Loc.T("◆ 쌍둥이 블랙홀"), Loc.T("블랙홀이 터지면 그 자리에 한 번 더 열림 — 대신 열리는 확률 −30%"), new[] { "s_speed" }, 1, 40000, 1, 1, 0, 0),
@@ -438,9 +438,10 @@ namespace SalvageRun.Orbit.Sim
             new ShipDef { id = "frost",   name = Loc.T("냉동선"),      weapon = Loc.T("서리 포"), trait = Loc.T("얼려 깨기"), price = 70, desc = Loc.T("조준점에 서리 원 폭발 — 언 잔해는 모든 피해 2배, 언 채 부서지면 산산조각 나 주변 타격") },   // 09-27 사장님 「냉동이랑 분열탄선은 할만할듯」 (시안 MTRmPv5Fe9bgvb1Xcq4Tii)
             new ShipDef { id = "cluster", name = Loc.T("분열탄선"),    weapon = Loc.T("분열 포탄"), trait = Loc.T("흩뿌리기"), price = 100, desc = Loc.T("포탄이 조준점에 떨어져 폭발 후 파편 4개로 분열 — 몰린 곳에 강함. 낙하 중 잔해가 움직임") },
         };
-        public int Ship => M.ship >= 0 && M.ship < Ships.Length && ShipOwned(M.ship) ? M.ship : 0;
+        public static bool ShipGone(int i) => Ships[i].id == "scatter";       // 🚫 10-17 사장님 「산탄선 진짜 별로 · 지워도 될 듯」 — 번호가 밀리지 않게 목록에서만 뺀다
+        public int Ship => M.ship >= 0 && M.ship < Ships.Length && ShipOwned(M.ship) && !ShipGone(M.ship) ? M.ship : 0;
         public bool ShipOwned(int i) => i == 0 || (M.shipsOwned & (1 << i)) != 0;
-        public bool BuyShip(int i) { if (i <= 0 || i >= Ships.Length || ShipOwned(i) || M.credit < Ships[i].price) return false; M.credit -= Ships[i].price; M.shipsOwned |= 1 << i; M.ship = i; return true; }
+        public bool BuyShip(int i) { if (i <= 0 || i >= Ships.Length || ShipGone(i) || ShipOwned(i) || M.credit < Ships[i].price) return false; M.credit -= Ships[i].price; M.shipsOwned |= 1 << i; M.ship = i; return true; }
         public void SelectShip(int i) { if (i >= 0 && i < Ships.Length && ShipOwned(i)) M.ship = i; }
         // 🎨 트리 칸 이름 · 설명 — 배마다 (산탄선이면 빔 칸이 산탄 칸으로 읽힌다 · 09-26)
         static readonly System.Collections.Generic.Dictionary<string, string[]> ScatterNode = new System.Collections.Generic.Dictionary<string, string[]>

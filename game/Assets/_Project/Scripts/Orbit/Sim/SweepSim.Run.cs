@@ -441,6 +441,7 @@ namespace SalvageRun.Orbit.Sim
             else d.rr = rad;
         }
 
+        readonly List<Junk> grind = new List<Junk>();
         void Pull(double dt)
         {
             var r = R; r.holdT += dt;
@@ -456,6 +457,11 @@ namespace SalvageRun.Orbit.Sim
                 d.vx += (dx / dist * f - dy / dist * f * 0.35) * dt;
                 d.vy += (dy / dist * f + dx / dist * f * 0.35) * dt;
                 d.vx *= 1 - 1.6 * dt; d.vy *= 1 - 1.6 * dt;              // 끌려 드는 동안 감겨 들어간다 (빙빙 돌기만 하지 않게)
+                if (dist < 30 && (Types[d.k].big || d.att == Att.Armor))
+                {   // 🕳 10-17 사장님 「블랙홀은 그냥 무조건 빨아들이고」 — 큰 잔해 · 장갑은 통째로 안 삼키고 가운데서 갈려 나간다
+                    if (Rnd() < dt * 4) grind.Add(d);
+                    continue;
+                }
                 if (dist < 22)
                 {
                     d.dead = true; r.packed.Add(d);
@@ -463,6 +469,7 @@ namespace SalvageRun.Orbit.Sim
                         if (l != null && !l.dead && !l.free) { l.free = true; l.vx = (r.hx - l.x) * 1.5; l.vy = (r.hy - l.y) * 1.5; }
                 }
             }
+            if (grind.Count > 0) { int sv = dmgCat; dmgCat = 11; foreach (var g in grind) Hit(g, 1, 2, false); dmgCat = sv; grind.Clear(); }   // 목록을 도는 중엔 못 깨서 뒤에서
             if (r.packed.Count > Cap)
             {
                 // 붕괴 — 절반은 절반 값으로 흩어지고, 나머지는 그 자리에서 터진다

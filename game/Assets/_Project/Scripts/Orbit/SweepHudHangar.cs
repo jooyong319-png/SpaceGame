@@ -25,7 +25,7 @@ namespace SalvageRun.Orbit
         void Hangar()
         {
             var M = sim.M;
-            if (hangarPick < 0) hangarPick = sim.Ship;
+            if (hangarPick < 0 || SweepSim.ShipGone(hangarPick)) hangarPick = sim.Ship;
             GUI.color = new Color(0.035f, 0.045f, 0.065f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             GUI.color = new Color(1f, 0.76f, 0.35f, 0.035f); for (float yy = 0; yy < RefH; yy += 4) GUI.DrawTexture(new Rect(0, yy, vw, 1), white);
             GUI.color = Color.white;
@@ -72,11 +72,13 @@ namespace SalvageRun.Orbit
             var M = sim.M;
             // 왼쪽 — 배 목록
             var L = new Rect(body.x + 12, body.y + 12, 230, body.height - 24);
-            for (int i = 0; i < SweepSim.Ships.Length; i++)
+            int shown = 0; for (int i = 0; i < SweepSim.Ships.Length; i++) if (!SweepSim.ShipGone(i)) shown++;
+            for (int i = 0, row = 0; i < SweepSim.Ships.Length; i++)
             {
+                if (SweepSim.ShipGone(i)) continue;                              // 🚫 지운 배 (산탄선)
                 var d = SweepSim.Ships[i]; bool own = sim.ShipOwned(i), on = hangarPick == i;
-                float pitch = Mathf.Min(76, (L.height - 4) / SweepSim.Ships.Length), rh = pitch - 6;   // 배가 늘면 칸을 줄인다 (다섯 척부터 넘쳤다)
-                var r = new Rect(L.x, L.y + i * pitch, L.width, rh);
+                float pitch = Mathf.Min(76, (L.height - 4) / shown), rh = pitch - 6;   // 배가 늘면 칸을 줄인다 (다섯 척부터 넘쳤다)
+                var r = new Rect(L.x, L.y + row++ * pitch, L.width, rh);
                 GUI.color = on ? new Color(0.1f, 0.13f, 0.2f) : new Color(0.08f, 0.1f, 0.16f); GUI.DrawTexture(r, white);
                 Frame(r, on ? ShipCol[i] : new Color(0.15f, 0.18f, 0.26f), on ? 2 : 1);
                 var th = new Rect(r.x + 6, r.y + 4, 90 * (rh - 8) / 56, rh - 8);
