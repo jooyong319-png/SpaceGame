@@ -66,7 +66,17 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 20, r.y + 12, 200, 30), Loc.T("<size=18><b><color=#f3c8ff>즉석 복권</color></b></size>"), label);
             Lbl(new Rect(r.x, r.y + 16, r.width - 20, 24), Loc.T("<size=13><color=#8a9bb3>돈</color> ") + KNum.Fmt(S.cash) + "</size>", cost);
             Scratch(r, ev);
-            if (Bt(new Rect(r.xMax - 106, r.yMax - 50, 92, 36), Loc.T("닫기"), btnOffC)) lottoOpen = false;
+            if (lottoFreeBanner > 0 && sim.ScratchLeft > 0)
+            {   // 🎟 10-16 이번 판에 얻은 공짜 표 — 창 위에 크게 (사장님 「얻은 줄도 모르겠어」)
+                float e = Time.unscaledTime - lottoFreeT, sc = reduceMotion ? 1 : Mathf.Lerp(1.6f, 1f, Mathf.Clamp01(e / 0.3f));
+                var fb = new Rect(r.center.x - 170 * sc, r.y - 30 * sc, 340 * sc, 46 * sc);
+                GUI.color = new Color(1f, 0.83f, 0.35f); GUI.DrawTexture(fb, white); Frame(fb, new Color(0.35f, 0.09f, 0.3f), 2); GUI.color = Color.white;
+                Lbl(fb, "<size=" + Mathf.RoundToInt(20 * sc) + "><b><color=#3a0f33>" + Loc.T("공짜 복권") + " " + sim.ScratchLeft + Loc.T("장!") + "</color></b></size>", center);
+            }
+            else lottoFreeBanner = 0;
+            bool mustUse = lottoFreeBanner > 0 && sim.S.freeTix > 0;   // 🎟 10-16 사장님 「판 끝나면 얻은 공짜 복권 다 쓰게」 — 다 쓸 때까지 못 닫음
+            if (mustUse) Lbl(new Rect(r.xMax - 140, r.yMax - 50, 126, 36), Fit("<color=#ffdf95>" + Loc.T("공짜 표 다 쓰면 닫기") + "</color>", 11, 120, center, 9), center);
+            else if (Bt(new Rect(r.xMax - 106, r.yMax - 50, 92, 36), Loc.T("닫기"), btnOffC)) lottoOpen = false;
             ScratchFx();
         }
 
@@ -167,7 +177,7 @@ namespace SalvageRun.Orbit
                     for (int b = 0; b < ScCols * ScRows; b++)
                     {
                         var bc = new Vector2(cr.x + (b % ScCols + 0.5f) * bw, cr.y + (b / ScCols + 0.5f) * bh);
-                        if (!scCoat[c, b] && (bc - ev.mousePosition).sqrMagnitude < 22 * 22) { scCoat[c, b] = true; if (Random.value < 0.35f) ScBurst(bc, 2, 60, 500, new Color(0.85f, 0.85f, 0.88f), new Color(0.72f, 0.72f, 0.77f)); if (Random.value < 0.2f) OrbitSfx.PlayPitch("tick", 0.2f, 1.6f + Random.value * 0.4f); }
+                        if (!scCoat[c, b] && (bc - ev.mousePosition).sqrMagnitude < 22 * 22) { scCoat[c, b] = true; if (Random.value < 0.35f) ScBurst(bc, 2, 60, 500, new Color(0.85f, 0.85f, 0.88f), new Color(0.72f, 0.72f, 0.77f)); if (Random.value < 0.2f) OrbitSfx.PlayPitch("scratch", 0.5f, 0.85f + Random.value * 0.4f); }
                     }
                     scUse = true;
                 }
@@ -199,11 +209,11 @@ namespace SalvageRun.Orbit
                     var cc = new Vector2(card.center.x, card.center.y);
                     if (scRank >= 0)
                     {
-                        OrbitSfx.Play("buy", 1f); OrbitSfx.Play("clank", 0.7f); game.creditPulse = 1;
+                        OrbitSfx.Play(scRank <= 1 ? "jackpot" : "win", 1f); OrbitSfx.Play("coin", 0.7f); game.creditPulse = 1;   // 10-16 당첨 전용 소리
                         if (scRank <= 4) { ScBurst(cc, scRank <= 1 ? 120 : 50, scRank <= 1 ? 420 : 260, 300, new Color(1f, 0.87f, 0.58f), SweepGame.Amber, new Color(1f, 0.96f, 0.78f)); scShakeT = Time.unscaledTime; }
                         if (scRank <= 1)
                         {
-                            scFlashT = Time.unscaledTime; scBannerT = Time.unscaledTime; OrbitSfx.Play("launch", 0.6f);
+                            scFlashT = Time.unscaledTime; scBannerT = Time.unscaledTime;
                             for (int i = 0; i < (scRank == 0 ? 160 : 80); i++) scParts.Add((new Vector2(Random.value * vw, -10 - Random.value * 300), new Vector2((Random.value - 0.5f) * 40, 120 + Random.value * 120), 3.5f, i % 2 == 0 ? new Color(1f, 0.87f, 0.58f) : SweepGame.Amber, 4 + Random.value * 3, 120));
                         }
                     }
@@ -243,7 +253,7 @@ namespace SalvageRun.Orbit
             string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("이번 장 ") + KNum.Fmt(sim.ScratchPrice) + Loc.T(" · 다음 장 ") + KNum.Fmt(sim.ScratchNextPrice);
             Lbl(new Rect(r.xMax - 360, r.yMax - 50, 240, 36), "<size=11><color=#9a8ca6>" + pr + Loc.T("\n출동하면 표값 원래대로") + "</color></size>", small);
         }
-        float lpFlip = -9;
+        float lpFlip = -9; int lottoFreeBanner; float lottoFreeT;
         /// <summary>🎟 아직 안 산 다음 표 — 은박 아홉 칸 중 미리 보이는 칸(1 · 투시경이면 2)만 그림이 보인다</summary>
         void LottoPreview(float gx, float gy, float cw, float ch, float gap)
         {

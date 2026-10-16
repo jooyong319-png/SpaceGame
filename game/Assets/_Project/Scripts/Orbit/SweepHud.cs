@@ -49,13 +49,23 @@ namespace SalvageRun.Orbit
             float b = reduceMotion ? 0.6f : 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.4f));
             float ex = vw * 0.22f, ey = (RefH + oy * 2) * 0.22f; GUI.color = new Color(1f, 0.16f, 0.12f, 0.55f * b); GUI.DrawTexture(new Rect(-ex, -oy - ey, vw + ex * 2, RefH + oy * 2 + ey * 2), texVignette); GUI.color = Color.white;   // 10-16 화면 가득 번졌다 — 그림을 키워 가장자리에만
         }
+        int freeAtGo, freeGot; float freePopAt = -1;
+        bool LottoMustUse => lottoFreeBanner > 0 && sim.S.freeTix > 0;
+        /// <summary>🎟 판에서 공짜 표를 얻었으면 결산에서 바로 복권 창을 연다 (증서 · 스테이지 보상 · 다른 창이 없을 때)</summary>
+        void FreeLottoPop()
+        {
+            if (freePopAt < 0 || Time.unscaledTime < freePopAt) return;
+            if ((flow != 1 && flow != 2) || certOpen || OfferUp || loanOpen || newsOpen || settingsOpen || hireOpen || lottoOpen || DlgOn) return;   // 결산에서 · 넘겼으면 조종실에서 · 다른 창이 닫힐 때까지 기다림
+            freePopAt = -1; lottoOpen = true; lottoFreeBanner = freeGot; lottoFreeT = Time.unscaledTime; OrbitSfx.Play("unit", 0.9f); OrbitSfx.Play("coin", 0.7f);
+        }
         public void OnWon() { endStage = 0; newsOpen = false; }
 
         public void OnRunEnd()
         {
             bankruptArmed = false; last = sim.R; resultT = 2.6f; flow = 1;
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
-            if (last.gateStock >= 0) { certOpen = true; certStampT = -1; }   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
+            if (last.gateStock >= 0) { certOpen = true; certStampT = -1; }
+            freeGot = sim.S.freeTix - freeAtGo; freePopAt = freeGot > 0 ? Time.unscaledTime + 1.6f : -1;   // 🎟 10-16 사장님 「공짜 복권 얻은 줄도 모르겠어 · 끝나면 바로 까게」   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
             resultAt = Time.time; endCash = sim.S.cash; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
@@ -74,6 +84,7 @@ namespace SalvageRun.Orbit
             prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack; runNewsFrom = sim.M.news.Count;
             bankruptArmed = false;
             if (sim.Mk != null) { var ms = sim.Mk.M.st; runStockSh = new double[ms.Count]; runStockPx = new double[ms.Count]; for (int i = 0; i < ms.Count; i++) { runStockSh[i] = ms[i].shares; runStockPx[i] = ms[i].price; } }   // 📈 이번 판 주식 통계용
+            freeAtGo = sim.S.freeTix;                                          // 🎟 이번 판에 얻은 공짜 표를 세려고
             sim.StartRun();
             launchT = LaunchLen; OrbitSfx.Play("launch", 1f); game.shake = 0.18f;   // 🚀 출발 — 창을 뚫고 나간다
         }
@@ -140,7 +151,7 @@ namespace SalvageRun.Orbit
                 if (loanOpen || lottoOpen) { } else if (flow == 2) Go(); else if (flow >= 3 && flow <= 5) GoFlow(2); else flow = 2;   // Space — 결과 · 정비소 → 조종실, 조종실 → 출동
             }
             if (sim.R.over && paidT < 2.4f) NavKeys(kb);                 // ← → 조종실 양옆 방
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (lottoOpen) lottoOpen = false; else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (lottoOpen) { if (!LottoMustUse) lottoOpen = false; } else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
         }
 
         void OnGUI()
@@ -172,6 +183,7 @@ namespace SalvageRun.Orbit
                 if (flow == 1) FlowResult(); else Strip();                    // 정비고 ← 조종실 → 증권 (좌우로 밀린다)
                 GUI.enabled = true;
                 if (loanOpen) LoanWin();
+                FreeLottoPop();
                 if (lottoOpen) LottoWin();
                 if (hireOpen) HireWin();
                 if (certOpen && flow == 1) CertWin();

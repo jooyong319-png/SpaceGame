@@ -58,6 +58,12 @@ namespace SalvageRun.Orbit
             Make("supply", 0.5f, t => (Sweep(t, 300, 1100, 0.5f) * 0.5f + N() * 0.25f * Env(t, 0.01f, 0.12f)) * Env(t, 0.02f, 0.22f) * 0.5f);
             Make("grab", 0.22f, t => (Mathf.Sin(6.2832f * 880 * t) * 0.5f + Mathf.Sin(6.2832f * 1320 * t) * 0.4f) * Env(t, 0.003f, 0.08f) * 0.45f);
             Make("danger", 0.5f, t => (Square(t, t % 0.25f < 0.125f ? 320 : 250) * 0.3f + Sweep(t, 180, 120, 0.5f) * 0.3f) * Env(t % 0.25f, 0.004f, 0.1f) * 0.7f);
+            // 10-16 사장님 「복권 당첨 사운드 · 지금 소리 없는 것들 채우기」
+            Make("jackpot", 1.8f, t => (Arp(t, new[] { 1047f, 1319f, 1568f, 2093f, 2637f }, 0.07f) * 0.9f + Mathf.Sin(6.2832f * 3136 * t) * 0.12f * Mathf.Abs(Mathf.Sin(t * 40)) * Env(t, 0.35f, 0.6f) + (t > 0.4f ? N() * 0.08f * Env(t - 0.4f, 0.01f, 0.5f) * (Mathf.Sin(t * 90) > 0.7f ? 1 : 0) : 0)) * Env(t, 0.005f, 0.9f) * 0.55f);   // 1 · 2등 — 높이 오르는 화음 + 반짝 + 동전 비
+            Make("win", 0.7f, t => Arp(t, new[] { 784f, 988f, 1175f }, 0.07f) * Env(t, 0.004f, 0.3f) * 0.55f);   // 3등 이하 당첨
+            Make("scratch", 0.07f, t => N() * (0.5f + 0.5f * Mathf.Sin(6.2832f * 2600 * t)) * Env(t, 0.004f, 0.025f) * 0.3f);   // 은박 긁기
+            Make("zap", 0.2f, t => (N() * (Mathf.Sin(6.2832f * 70 * t) > 0.2f ? 1 : 0.15f) * 0.6f + Sweep(t, 2200, 700, 0.2f) * 0.25f) * Env(t, 0.002f, 0.06f) * 0.55f);   // 번개
+            Make("whoosh", 0.9f, t => N() * Mathf.Sin(3.1416f * Mathf.Clamp01(t / 0.9f)) * (0.4f + 0.6f * Mathf.Abs(Sweep(t, 400, 120, 0.9f))) * 0.35f);   // 휙 지나감 (진공 · 관광선)
             Make("ending", 2.2f, t => (Mathf.Sin(6.2832f * 262 * t) + Mathf.Sin(6.2832f * 330 * t) + Mathf.Sin(6.2832f * 392 * t) + 0.5f * Mathf.Sin(6.2832f * 523 * t)) * 0.18f * Env(t, 0.08f, 1.0f));
         }
 
@@ -76,7 +82,14 @@ namespace SalvageRun.Orbit
             var v = I.voices[I.next];
             I.next = (I.next + 1) % I.voices.Count;
             v.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
-            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase);
+            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(now));
+        }
+        // 🔉 10-16 사장님 「나중 가면 효과음이 너무 시끄러워」 — 0.4초 안에 소리가 많이 겹칠수록 하나하나를 줄인다 (한두 개일 땐 그대로)
+        readonly Queue<float> recent = new Queue<float>();
+        static float Busy(float now)
+        {
+            var q = I.recent; while (q.Count > 0 && now - q.Peek() > 0.4f) q.Dequeue(); q.Enqueue(now);
+            int n = q.Count; return n <= 3 ? 1f : Mathf.Max(0.3f, 1.8f / Mathf.Sqrt(n));   // 4개 0.9 · 9개 0.6 · 36개 0.3
         }
         public static float SfxVol = 1f;
         const float SfxBase = 0.6f;                                       // 🎚 효과음 전체 — 09-25 측정: 출동 중 평균 0.22 · 최고 1.0(찢어짐)                                   // ⚙ 설정 — 효과음 크기
@@ -88,7 +101,7 @@ namespace SalvageRun.Orbit
             var v = I.voices[I.next];
             I.next = (I.next + 1) % I.voices.Count;
             v.pitch = pitch;
-            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase);
+            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(Time.unscaledTime));
         }
 
         public void ToggleMute()

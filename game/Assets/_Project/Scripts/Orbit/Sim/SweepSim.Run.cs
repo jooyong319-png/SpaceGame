@@ -392,7 +392,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     p.got = true;
                     if (p.kind == 1) { Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 1, Loc.T("블랙홀!")); OpenHole(); }
-                    else { double s2 = Math.Min(4, r.max - r.fuel); if (s2 > 0) r.fuel += s2; Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 0, Loc.T("연료 +4초")); }
+                    else { double s2 = r.endT > 0 || r.fuel <= 0 ? 0 : Math.Min(4, r.max - r.fuel); if (s2 > 0) r.fuel += s2; Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 0, Loc.T("연료 +4초")); }
                     continue;
                 }
             }

@@ -111,7 +111,7 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case SwEv.Tourist:
-                    {
+                    {   OrbitSfx.Play("whoosh", 0.7f, 0.5f, 0.02f);   // 🔊 10-16 소리 없던 것
                         var ts = Prop(ref touristSpr, "tourist");
                         var p = Add(ts != null ? ts : droneArt, PxToWorld(-40, 120), ts != null ? 1.3f : 0.9f, ts != null ? Color.white : new Color(0.6f, 0.85f, 1f), 6, 4f);
                         p.sr.transform.rotation = Quaternion.Euler(0, 0, ts != null ? 0 : -90); p.sr.sortingOrder = 85;   // 🛳 관광 셔틀 (픽셀랩) p.v = new Vector3(1040f / PxPerUnit / 4f, -0.1f, 0);
@@ -186,7 +186,7 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case SwEv.Vac:
-                    {   // 🌀 소용돌이 — 조준점 원 테두리 · 안으로 휘어 드는 알갱이 · 포구로 흘러가는 줄기 (09-24)
+                    {   OrbitSfx.Play("whoosh", 0.45f, 0.25f);   // 🔊 10-16 소리 없던 것   // 🌀 소용돌이 — 조준점 원 테두리 · 안으로 휘어 드는 알갱이 · 포구로 흘러가는 줄기 (09-24)
                         float R = (float)e.v / PxPerUnit; var mz = ShotFrom();
                         LoadAnims();
                         if (false && animVortex != null)                                          // 픽셀랩 소용돌이는 크게 늘면 네모 덩어리 — 점선 흡입으로 (09-26)
@@ -244,7 +244,7 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case SwEv.Bolt:
-                    {
+                    {   OrbitSfx.Play("zap", 0.45f, 0.06f, 0.12f);   // 🔊 10-16 소리 없던 것
                         var c = e.k == 1 ? new Color(1f, 1f, 0.75f) : new Color(0.7f, 0.85f, 1f);
                         var lb = new LateBolt { p0 = PxToWorld(e.x, e.y), p1 = PxToWorld(e.x2, e.y2), c = c, hop = (int)e.v, delay = (float)e.v * 0.03f };   // ⚡ 한 칸씩 차례로 튄다
                         if (lb.delay <= 0) DrawBolt(lb); else lateBolts.Add(lb);

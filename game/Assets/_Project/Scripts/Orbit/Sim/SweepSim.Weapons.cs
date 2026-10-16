@@ -768,7 +768,7 @@ namespace SalvageRun.Orbit.Sim
         }
 
         // 연료는 탱크를 넘지 않고, 한 판에 되찾는 양도 탱크의 60%까지 — 판이 끝없이 길어지지 않게
-        double AddFuel(double s) { var r = R; double room = Math.Max(0, r.max * 0.25 - r.fuelGot); s = Math.Min(s, Math.Min(room, r.max - r.fuel)); if (s <= 0) return 0; r.fuelGot += s; r.fuel += s; return s; }
+        double AddFuel(double s) { var r = R; if (r.endT > 0 || r.fuel <= 0) return 0;   /* 10-16 사장님 「끝났는데 연료를 먹으면 살아나」 — 바닥난 뒤엔 안 채운다 */ double room = Math.Max(0, r.max * 0.25 - r.fuelGot); s = Math.Min(s, Math.Min(room, r.max - r.fuel)); if (s <= 0) return 0; r.fuelGot += s; r.fuel += s; return s; }
 
         void Pay(Junk d, int src, double v, double x, double y, bool coin)
         {

@@ -641,7 +641,7 @@ namespace SalvageRun.Orbit
                 case "w_laser_u": return new[] { Loc.T("없음"), Loc.T("굵기 +50%"), Loc.T("굵기 +50% · 열 축적") }[Mathf.Min(2, l)];
                 case "w_chain_u": return new[] { Loc.T("없음"), Loc.T("7번 튐"), Loc.T("7번 · 튈수록 ×1.2") }[Mathf.Min(2, l)];
                 case "w_laser_a": case "w_chain_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
-                case "e_shop": return l > 0 ? Loc.T("부품 가게 열림") : Loc.T("잠김");
+                case "e_shop": return l > 0 ? Loc.T("새로고침 반값") : Loc.T("없음");
                 case "x_claw_arm": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_arm_drone": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_drone_bh": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");

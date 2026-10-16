@@ -209,7 +209,7 @@ namespace SalvageRun.Orbit.Sim
             return true;
         }
         // 🔩 부품 가게 — 진열 셋, 출동이 끝날 때마다 새로. 값은 지금 청구서에 맞춰 오른다
-        public bool ShopUnlocked => Lv("e_shop") > 0;
+        public bool ShopUnlocked => true;   // 🛒 10-16 사장님 「부품 가게 너무 멀리 있어 · 콘텐츠는 초반에 빨리」 — 처음부터 열림 (「부품 거래」 칸은 새로고침 반값으로)
         public bool ShopOpen => ShopUnlocked;                                   // 🛒 10-10 밤 사장님 「가게도 증권처럼 열려 있게」 — 늘 열림 · 떠돌이 상인(S.merchant)은 청구서 두 장마다 오는 특별한 날
         public const int MerchantEvery = 2;                                     // 청구서 몇 장마다 상인이 들르나
         public void MerchantArrive() { if (!ShopUnlocked) return; S.merchant = true; RollShop(); S.freeRoll = true; S.rolls = 0; Emit(SwEv.Pop, EX, EY - 140, 0, 3, Loc.T("떠돌이 상인 도착")); }
@@ -290,7 +290,7 @@ namespace SalvageRun.Orbit.Sim
             return Math.Max(10, Math.Round(p * jit * (1 - 0.05 * Up(8)) * (TierOf(FamPoints()[FamMoney]) >= 2 ? 0.85 : 1) / 10) * 10);   // 🧬 돈 2단계 상인 −15%
         }
         public double ShelfPrice(int k) => S.shop == null || k < 0 || k >= S.shop.Count ? 0 : Math.Max(10, Math.Round(PartPrice(S.shop[k]) * (k == S.shopSale ? 0.5 : 1) / 10) * 10);
-        public double RerollPrice => S.freeRoll ? 0 : Math.Round(ShopBase * 0.15 * Math.Pow(2, S.rolls) / 10) * 10;   // 누를수록 두 배 · 출동하면 처음부터 (09-26)
+        public double RerollPrice => S.freeRoll ? 0 : Math.Round(ShopBase * 0.15 * Math.Pow(2, S.rolls) * (Lv("e_shop") > 0 ? 0.5 : 1) / 10) * 10;   // 누를수록 두 배 · 출동하면 처음부터 (09-26)
         public void RollShop()
         {
             if (S.shop == null) S.shop = new List<int>();
