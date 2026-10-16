@@ -74,6 +74,32 @@ namespace SalvageRun.Orbit
             }
         }
 
+        Texture2D texHex;
+        /// <summary>🛡 육각 방어막 — 굵은 테두리 + 안쪽 벌집 선 (가운데로 갈수록 옅게)</summary>
+        static Texture2D MakeHex(int n)
+        {
+            var t = new Texture2D(n, n) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Point }; var px = new Color[n * n];
+            float R = n / 2f - 2;
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float dx = Mathf.Abs(x - n / 2f + 0.5f), dy = Mathf.Abs(y - n / 2f + 0.5f);
+                float hd = Mathf.Max(dx * 0.8660254f + dy * 0.5f, dy);              // 꼭짓점이 위아래인 육각 거리
+                float a = 0;
+                if (hd <= R)
+                {
+                    if (hd > R - 4) a = 1;                                            // 테두리
+                    else
+                    {   // 벌집 — 작은 육각 격자 선
+                        float s = 14, q = (x * 0.57735f - y / 3f) / s * 2, r2 = y * 2f / 3f / s * 2;
+                        float fq = q - Mathf.Floor(q), fr = r2 - Mathf.Floor(r2), fs = (-q - r2) - Mathf.Floor(-q - r2);
+                        bool line = fq < 0.08f || fr < 0.08f || fs < 0.08f;
+                        a = (line ? 0.45f : 0.07f) * Mathf.Lerp(0.35f, 1f, hd / R);
+                    }
+                }
+                px[y * n + x] = new Color(1, 1, 1, a);
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
         /// <summary>표적 — 점선(예고) 또는 실선(발생) 고리 + 꺾쇠 넷 + 바깥 빛</summary>
         void DrawTarget(Vector2 g, float rGui, Color c, bool dashed, float a, string label)
         {
@@ -82,9 +108,14 @@ namespace SalvageRun.Orbit
             var rr = new Rect(g.x - r, g.y - r, r * 2, r * 2);
             GUI.color = new Color(c.r, c.g, c.b, (dashed ? 0.1f : 0.2f) * a); GUI.DrawTexture(new Rect(g.x - r - 14, g.y - r - 14, r * 2 + 28, r * 2 + 28), texDisc);   // 은은한 바탕 빛
             GUI.color = new Color(c.r, c.g, c.b, a);
-            if (dashed) GUI.DrawTexture(rr, texDash);   // 회전은 화면 배율과 겹쳐 자리가 어긋났다 — 맥박만
-            else GUI.DrawTexture(rr, texRing);
-            float k = r * 0.78f, L = Mathf.Max(8, r * 0.22f), th = dashed ? 2 : 3;
+            if (dashed)
+            {   // 🔔 10-17 시안 A — 예고는 점선 + 밖으로 퍼지는 물결 (곧 무언가 온다)
+                GUI.DrawTexture(rr, texDash);
+                for (int w = 0; w < 2; w++) { float ph = Mathf.Repeat(Time.unscaledTime / 1.4f + w * 0.5f, 1f), rw = r * (0.8f + 0.6f * ph); GUI.color = new Color(c.r, c.g, c.b, a * 0.5f * (1 - ph)); GUI.DrawTexture(new Rect(g.x - rw, g.y - rw, rw * 2, rw * 2), texRing); }
+                GUI.color = new Color(c.r, c.g, c.b, a);
+            }
+            // 발생(금고 호송대 · 사고 자리)은 동그라미 없이 굵은 꺾쇠 넷 — 「조준 중」 (10-17 시안 A)
+            float k = r * (dashed ? 0.78f : 0.9f), L = Mathf.Max(8, r * (dashed ? 0.22f : 0.3f)), th = dashed ? 2 : 4;
             for (int sx = -1; sx <= 1; sx += 2) for (int sy = -1; sy <= 1; sy += 2)
             {
                 float cx = g.x + sx * k, cy = g.y + sy * k;
@@ -104,7 +135,7 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것
         // 충돌 · 대충돌 = 있는 잔해 그림 둘이 다가와 부딪쳐 폭발 · 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 호송대 = 예인선이 앞장
-        static Texture2D[] exTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
+        static Texture2D cargoFuel, cargoVault; static Texture2D[] exTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
         float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; float tugAt = -99; Vector2 tugStart; int tugDir = 1; bool tugFuel;
         static Texture2D LoadTex(string p) => Resources.Load<Texture2D>(p);
         void EnsureActTex()
@@ -148,14 +179,10 @@ namespace SalvageRun.Orbit
                     break;
                 }
                 case 2:
-                {   // 🌪 부서진 화물선이 왼쪽 끝에서 흔들리며 고철을 쏟는다 (폭풍 40개 · 약 5초)
-                    float life = going ? 5.5f - tg : 99, a = Mathf.Clamp01(tw / 0.4f) * Mathf.Clamp01(life / 0.6f);
-                    if (a > 0 && (!going || tg < 5.5f))
-                    {
-                        float shake = going ? 3f : 1.2f;
-                        var p = new Vector2(36 + Mathf.Sin(now * 31) * shake, actPos.y + Mathf.Sin(now * 23) * shake);
-                        ActSprite(tWreck, p, 118, false, a);
-                    }
+                {   // 🌪 10-17 사장님 「큰 것 하나 + 자잘한 것들이 오른쪽 → 왼쪽으로 슥」 — 거대한 난파 화물선이 화면을 가로지르며 고철을 흘린다
+                    if (!going) break;                                               // 예고 동안은 띠 · 표적만 (오른쪽 밖에서 들어온다)
+                    float x = 1010 - (float)SweepSim.StormShipV * tg, a = Mathf.Clamp01(tg / 0.3f) * Mathf.Clamp01((x + 220) / 160f);
+                    if (a > 0) { var p = new Vector2(x + 90, (float)sim.StormY + Mathf.Sin(now * 2.3f) * 6); ActSprite(tWreck, p, 260, true, a * 0.92f); }
                     break;
                 }
             }
@@ -163,8 +190,20 @@ namespace SalvageRun.Orbit
             if (now - tugAt < 7f)
             {
                 float t = now - tugAt;
-                if (tugFuel) { var p = tugStart + new Vector2(tugDir * 170 * t, -28); ActSprite(tShuttle, p, 78, tugDir < 0, Mathf.Clamp01(t / 0.3f)); }   // ⛽ 연료통을 싣고 가는 셔틀
-                else { var p = tugStart + new Vector2(tugDir * (90 + 190 * t), 0); ActSprite(tTug, p, 84, tugDir < 0, Mathf.Clamp01(t / 0.3f)); }
+                float fa = Mathf.Clamp01(t / 0.3f);
+                if (cargoFuel == null) { cargoFuel = LoadTex("junk/junk_fuel"); cargoVault = LoadTex("junk/junk_vault"); }
+                if (tugFuel)
+                {   // ⛽ 10-17 사장님 「더 큰 걸 끌고 가게」 — 셔틀 밑에 큰 연료 탱크를 매달고 (연료통 잔해는 그대로 하나)
+                    var p = tugStart + new Vector2(tugDir * 170 * t, -34); var tk = p + new Vector2(-tugDir * 46, 30);
+                    Line(SimGui(p + new Vector2(-tugDir * 14, 10)), SimGui(tk), new Color(0.75f, 0.8f, 0.9f, 0.7f * fa), 2);
+                    ActSprite(cargoFuel, tk, 54, tugDir < 0, fa); ActSprite(tShuttle, p, 96, tugDir < 0, fa);
+                }
+                else
+                {   // 🚚 금고 호송대 — 예인선이 행렬 바로 앞에서(전엔 90px 떨어져 멀리서 따로 오는 것 같았다) 큰 금고 컨테이너를 끈다
+                    var p = tugStart + new Vector2(tugDir * (78 + 190 * t), -6); var ct = p + new Vector2(-tugDir * 58, 4);
+                    Line(SimGui(p + new Vector2(-tugDir * 20, 4)), SimGui(ct), new Color(0.95f, 0.8f, 0.45f, 0.75f * fa), 2);
+                    ActSprite(cargoVault, ct, 62, tugDir < 0, fa); ActSprite(tTug, p, 104, tugDir < 0, fa);
+                }
             }
         }
 
