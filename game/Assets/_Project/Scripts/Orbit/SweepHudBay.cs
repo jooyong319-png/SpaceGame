@@ -710,6 +710,8 @@ namespace SalvageRun.Orbit
                 case "e_vault": return "+" + (50 * l) + "%";
                 case "e_convoy": return l <= 0 ? Loc.T("없음") : l == 1 ? Loc.T("호송대 +1") : l == 2 ? Loc.T("+ 큰 금고") : Loc.T("+ 두 줄");
                 case "s_tanker": return l <= 0 ? Loc.T("없음") : l == 1 ? Loc.T("보급선 +1") : l == 2 ? Loc.T("+ 연료통 둘") : Loc.T("+ 셔틀 두 대");
+                case "b_tank": return l <= 0 ? Loc.T("없음") : "×" + (0.5f + 0.25f * (l - 1)).ToString("0.##");
+                case "b_det": return l <= 0 ? Loc.T("없음") : Loc.T("몫") + " " + l;
                 case "e_att": return "+" + (40 * l) + "%";
                 case "e_quest": return "+" + (25 + 10 * l) + "%";
                 case "e_talk": return Loc.T("기한 +") + l + Loc.T("판");

@@ -138,8 +138,8 @@ namespace SalvageRun.Orbit.Sim
             w[Vault] *= (1 + 0.5 * Lv("e_vault")) * (1 + Part("vault"));
             w[Fuel] = 0;                                                  // 🔴 연료는 궤도에 안 떠 있다 — 지구에서 보급한다
             if (!R.clean && S.bill < 1) w[Vault] = 0;                     // 금고는 청구서 1 뒤
-            if (!R.clean && S.bill < 2 && S.orbit == 0) w[Tank] = 0;      // 폭발 탱크는 폭탄이 온 뒤
-            w[Tank] *= 0.5;                                               // 💥 09-27 밤 「너무 셈」 — 폭발 탱크 절반
+            if (!R.clean) w[Tank] *= TankK;                                // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬을 찍어야 나오게」 — 「폭발 탱크」 칸 (없으면 0)
+            else w[Tank] *= 0.5;                                          // 💥 09-27 밤 「너무 셈」 — 폭발 탱크 절반
             if (!BigsOn && !R.clean) w[Big] = 0;
             double sum = 0; foreach (var x in w) sum += x;
             double v = Rnd() * sum;
@@ -150,9 +150,10 @@ namespace SalvageRun.Orbit.Sim
         Att PickAtt()
         {
             var list = new List<Att> { Att.Pouch, Att.Pouch };
-            if (DronesOn) list.Add(Att.Beacon);                                 // 자석 부착물은 없앴다 (09-26) · 신호기는 드론이 있을 때만 (09-27 — 없으면 아무 일도 없었다)
-            if (S.orbit >= 2 || R.clean) { list.Add(Att.Det); list.Add(Att.Ice); }   // 기폭 장치 둘 → 하나 (09-27 밤)
-            if (S.orbit == 2) { list.Add(Att.Ice); list.Add(Att.Ice); }             // 화성 — 얼음 껍질
+            if (DronesOn && (Lv("d_sig") > 0 || R.clean)) list.Add(Att.Beacon);   // 자석 부착물은 없앴다 (09-26) · 🔔 신호기는 「신호 증폭」 칸부터 (10-17 사장님 「스킬을 찍어야 나오게」)
+            if (DetOn) for (int i = 0; i < (R.clean ? 1 : Lv("b_det")); i++) list.Add(Att.Det);   // 💣 「기폭 장치」 칸 — 단계마다 한 몫 더
+            if (IceOn) list.Add(Att.Ice);                                          // 🧊 얼음 껍질은 「냉동 빔」부터
+            if (IceOn && S.orbit == 2) { list.Add(Att.Ice); list.Add(Att.Ice); }    // 화성 — 얼음 껍질
             if (Rank >= 4 || R.clean) { list.Add(Att.Armor); list.Add(Att.Armor); }          // 목성부터 (순위)
             if (S.orbit == 3) list.Add(Att.Armor);                                   // 목성 — 장갑판
             return list[rng.Next(list.Count)];
@@ -189,7 +190,7 @@ namespace SalvageRun.Orbit.Sim
             switch (kind)
             {
                 case 0: Spawn(Sat, a0, mid, null, false, 1); for (int i = 0; i < 13; i++) Spawn(Chip, a0 + Rnd(-0.11, 0.11), mid + Rnd(-22, 22), Att.None, false, 1); break;
-                case 1: for (int i = 0; i < 8; i++) Spawn(Tank, a0 + i * 0.1, mid + 12, Att.None, false, 1); break;
+                case 1: for (int i = 0; i < 8; i++) Spawn(TankOn ? Tank : Sat, a0 + i * 0.1, mid + 12, Att.None, false, 1); break;
                 case 2:
                 {
                     var ring = new Junk[6];
@@ -210,9 +211,9 @@ namespace SalvageRun.Orbit.Sim
                 }
                     break;
                 case 4:
-                    Spawn(BigsOn || R.clean ? Big : Rocket, a0, mid, Att.Ice, false, 1);
-                    Spawn(BigsOn || R.clean ? Big : Rocket, a0 + 0.2, mid + 18, Att.Det, false, 1);
-                    for (int i = 0; i < 10; i++) Spawn(Rnd() < 0.5 ? Sat : Rocket, a0 + Rnd(-0.2, 0.4), mid + Rnd(-40, 40), Rnd() < 0.3 ? Att.Armor : Rnd() < 0.3 ? Att.Det : Att.None, false, 1);
+                    Spawn(BigsOn || R.clean ? Big : Rocket, a0, mid, IceOn ? Att.Ice : Att.None, false, 1);
+                    Spawn(BigsOn || R.clean ? Big : Rocket, a0 + 0.2, mid + 18, DetOn ? Att.Det : Att.None, false, 1);
+                    for (int i = 0; i < 10; i++) Spawn(Rnd() < 0.5 ? Sat : Rocket, a0 + Rnd(-0.2, 0.4), mid + Rnd(-40, 40), Rnd() < 0.3 ? Att.Armor : DetOn && Rnd() < 0.3 ? Att.Det : Att.None, false, 1);
                     break;
             }
         }
@@ -261,7 +262,7 @@ namespace SalvageRun.Orbit.Sim
             if (r.fuel > 0) r.fuel -= dt * FuelIdle;                       // ⛽ 가만히 있어도 조금씩 — 쏠 때 더 닳는다 (09-26 사장님 「공격에 연료를 닳게」)
 
             // 🌀 블랙홀 스킬 — 누르면 그 자리에 열려 3초 빨아들이고 저절로 터진다. 칸은 시간 따라 찬다
-            r.holeCd = 0;                                               // 시간으로는 안 찬다 — Strike 에서 확률로
+            if (r.holeCd > 0) r.holeCd -= dt;                            // 10-17 사장님 「블랙홀 너프」 — 터진 뒤 HoleRest 초는 안 열린다
             if (r.holding && (r.holdT >= HoleDur || r.fuel <= 0)) Release();
 
             Schedule(dt);
@@ -378,8 +379,8 @@ namespace SalvageRun.Orbit.Sim
                     Emit(SwEv.Ring, x, y, ev == 1 ? 70 : 120, 1);
                     for (int i = 0; i < n; i++)
                     {
-                        int k = Rnd() < 0.7 ? Chip : Rnd() < 0.5 ? Sat : Tank;
-                        SpawnFree(k, x, y, Rnd(-220, 220), Rnd(-160, 160), Rnd(1, 1.8), ev == 4 && k == Sat && Rnd() < 0.5 ? Att.Det : Att.None);
+                        int k = Rnd() < 0.7 ? Chip : Rnd() < 0.5 || !TankOn ? Sat : Tank;
+                        SpawnFree(k, x, y, Rnd(-220, 220), Rnd(-160, 160), Rnd(1, 1.8), ev == 4 && k == Sat && DetOn && Rnd() < 0.5 ? Att.Det : Att.None);
                     }
                     break;
                 }
@@ -509,7 +510,7 @@ namespace SalvageRun.Orbit.Sim
             r.packBest = Math.Max(r.packBest, n); M.bestPack = Math.Max(M.bestPack, n);
             if (n >= 50) Record("pack50", Loc.T("중력 폭탄 하나에 잔해 ") + n + Loc.T("개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」"), Loc.T("민간 청소선이 중력 폭탄 하나로 잔해 ") + n + Loc.T("개를 한데 모아 터뜨렸다."));
             if (n >= 100) Record("pack100", Loc.T("잔해 ") + n + Loc.T("개를 한 점에 — 「작은 블랙홀을 봤다」"), Loc.T("지상 관측소에서도 한 점으로 빨려 드는 빛이 보였다고 한다."));
-            double mult = 1 + n * PackK;
+            double mult = Math.Min(PackMax, 1 + n * PackK);
             dmgCat = 11;
             foreach (var d in r.packed)
             {
@@ -522,7 +523,7 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);
             dmgCat = 11; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK, false); dmgCat = -1;
             if ((Lv("k_bh") > 0 || FamT(FamHole) >= 3) && !r.twin && r.fuel > 0) { r.twin = true; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
-            else r.twin = false;
+            else { r.twin = false; r.holeCd = HoleRest; }
             // 모이다 만 것들은 궤도로 돌아간다
             foreach (var d in r.junk) if (d.free && !d.dead && d.capT <= 0) d.capT = 0.6;
         }

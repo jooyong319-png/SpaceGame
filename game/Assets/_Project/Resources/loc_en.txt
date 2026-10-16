@@ -212,7 +212,7 @@
 드론 수거	Drone Salvage
 드론이 부순 잔해 값 +25% (단계마다)	Debris broken by drones is worth +25% (per level)
 신호 증폭	Signal Boost
-깜빡이는 신호기 잔해를 부수면 드론이 그쪽으로 집결 — 3초, 단계마다 +2초	Breaking debris with a blinking beacon draws drones to it — 3s, +2s per level
+신호기 잔해 등장 · 부수면 드론이 그쪽으로 집결 — 3초, 단계마다 +2초	Beacon debris appears · breaking one draws drones to it — 3s, +2s per level
 드론 등급	Drone Grade
 드론이 더 큰 잔해도 한 번에 수집 — 조각 → 죽은 위성 → 금고 위성 → 로켓 동체	Drones collect bigger debris in one hit — scrap → dead satellite → vault satellite → rocket body
 급유 드론	Refuel Drone
@@ -238,7 +238,7 @@
 폭발 번짐	Blast Spread
 무기 폭발(기뢰 · 분열탄 · 번개 각성 …)이 옆으로 또 터질 확률 +7% · 번지는 한도 +15 (단계마다)	Weapon blasts (mines · cluster · lightning awakening …) +7% chance to set off another · spread limit +15 (per level)
 압축 보너스	Compression Bonus
-블랙홀이 많이 삼킬수록 폭발 값 증가 — 하나마다 +2%, 단계마다 +1.2% 추가	The more a black hole swallows, the more its burst pays — +2% per item, +1.2% more per level
+블랙홀이 많이 삼킬수록 폭발 값 증가 — 하나마다 +2%, 단계마다 +1.2% 추가 · 최대 ×3	The more a black hole swallows, the more its burst pays — +2% per item, +1.2% more per level · up to ×3
 궤도 확장	Wider Orbit
 궤도 폭 +10% (단계마다) — 잔해도 그만큼 증가	Orbit width +10% (per level) — and that much more debris
 고철 시세	Scrap Market
@@ -371,7 +371,7 @@
 기뢰 각성	Mine Awakening
 기뢰끼리 레이저 울타리로 연결	Mines link up with laser fences
 냉동 빔	Freeze Beam
-공격 시 8% — 조준점에 서리 원, 0.7초 동안 빙결 · 언 잔해 피해 2배 · 부서지면 산산조각	8% on attack — a frost circle freezes for 0.7s · frozen takes ×2 · shatters when broken
+공격 시 8% — 조준점에 서리 원, 0.7초 동안 빙결 · 언 잔해 피해 2배 · 부서지면 산산조각 · 얼음 껍질 잔해 등장	8% on attack — a frost circle freezes for 0.7s · frozen takes ×2 · shatters when broken · ice-shell debris appears
 냉동 빔 강화	Freeze Beam Upgrade
 첫 칸: 확률 ×1.5 · 빙결 시간 증가 / 둘째 칸: 언 잔해 ×2.5	First: chance ×1.5 · freezes longer / Second: frozen takes ×2.5
 냉동 빔 각성	Freeze Beam Awakening
@@ -1937,3 +1937,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 <size=15><b><color=#ffdf95>다음 속보가 여기에 미리 뜸</color></b></size>	<size=15><b><color=#ffdf95>The next headline shows up here early</color></b></size>
 얼음 결정 · 부서지면 파편이 흩어짐	Ice crystals · broken debris scatters shards
 얼음 결정	Ice crystals
+궤도에 빨간 폭발 탱크 등장 · 부수면 둘레가 터짐 · 단계마다 더 자주	Red explosive tanks appear in orbit · they blow up their surroundings · more often per level
+기폭 장치	Detonators
+잔해에 기폭 장치가 붙어 나옴 · 부수면 터짐 · 단계마다 더 자주	Debris comes with detonators · they explode when broken · more often per level
+몫	Share

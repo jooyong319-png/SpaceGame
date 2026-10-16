@@ -627,7 +627,7 @@ namespace SalvageRun.Orbit.Sim
         void OpenHole()
         {
             var r = R;
-            if (r.holding || r.fuel <= 0 || (!BombsOn && !r.clean)) return;
+            if (r.holding || r.holeCd > 0 || r.fuel <= 0 || (!BombsOn && !r.clean)) return;
             r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.ax; r.hy = r.ay; r.shots++;   // Release 가 하나 뺀다
             Emit(SwEv.SkillReady, r.ax, r.ay, 1);
         }

@@ -28,7 +28,7 @@ namespace SalvageRun.Orbit.Sim
             foreach (var w in new[] { "frz" }) Add(FamFrost, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             foreach (var w in new[] { "laser", "chain", "rail" }) Add(FamShock, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             foreach (var w in new[] { "mine", "clus" }) Add(FamBlast, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
-            Add(FamBlast, "b_br", "b_chain", "q_meteor");
+            Add(FamBlast, "b_br", "b_chain", "q_meteor", "b_tank", "b_det");
             foreach (var w in new[] { "vac", "mag" }) Add(FamHole, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             Add(FamHole, "b_n", "s_speed", "b_pr", "b_cap", "b_pf", "b_pack", "q_sling", "m_bh", "i_bh", "k_bh");
             Add(FamDrone, "d_n", "d_spd", "d_reach", "d_mag", "d_sig", "d_grade", "d_fix", "d_pair", "d_fact", "m_drone", "m_dcount", "i_drone", "k_drone", "x_arm_drone", "x_drone_bh");

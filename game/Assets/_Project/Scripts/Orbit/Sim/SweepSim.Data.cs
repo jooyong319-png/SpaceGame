@@ -68,7 +68,7 @@ namespace SalvageRun.Orbit.Sim
             N("d_spd", "drone", Loc.T("드론 속도"), Loc.T("드론 수집 간격 −10% (단계마다)"), new[] { "d_n" }, 2, 300, 1.6, 6, 1, 1),
             N("d_reach", "drone", Loc.T("드론 거리"), Loc.T("드론 탐색 거리 80, 단계마다 +15"), new[] { "d_n" }, 3, 660, 1.6, 5, 1, 3),
             N("d_mag", "drone", Loc.T("드론 수거"), Loc.T("드론이 부순 잔해 값 +25% (단계마다)"), new[] { "d_spd" }, 3, 900, 1.6, 5, 2, 0),
-            N("d_sig", "drone", Loc.T("신호 증폭"), Loc.T("깜빡이는 신호기 잔해를 부수면 드론이 그쪽으로 집결 — 3초, 단계마다 +2초"), new[] { "d_spd", "d_reach" }, 3, 700, 1.7, 3, 2, 2),
+            N("d_sig", "drone", Loc.T("신호 증폭"), Loc.T("신호기 잔해 등장 · 부수면 드론이 그쪽으로 집결 — 3초, 단계마다 +2초"), new[] { "d_spd", "d_reach" }, 3, 700, 1.7, 3, 2, 2),
             N("d_grade", "drone", Loc.T("드론 등급"), Loc.T("드론이 더 큰 잔해도 한 번에 수집 — 조각 → 죽은 위성 → 금고 위성 → 로켓 동체"), new[] { "d_reach" }, 5, 4500, 2.0, 3, 2, 4),
             N("d_fix", "drone", Loc.T("급유 드론"), Loc.T("드론이 연료 보충 — 연료 +1초 (단계마다)"), new[] { "d_mag" }, 4, 2000, 1.8, 3, 3, 1),
             N("d_pair", "drone", Loc.T("편대"), Loc.T("드론이 한 번에 2개씩 공격"), new[] { "d_mag", "d_grade" }, 6, 18000, 1, 1, 3, 3),
@@ -81,7 +81,7 @@ namespace SalvageRun.Orbit.Sim
             N("b_pf", "bh", Loc.T("흡입 세기"), Loc.T("흡수력 +25% (단계마다) — 먼 잔해도 빠르게 끌려옴"), new[] { "b_pr" }, 4, 1800, 1.6, 5, 2, 0),
             N("b_br", "bh", Loc.T("폭발 반경"), Loc.T("모든 폭발(블랙홀 · 무기 · 폭탄) 범위 +15% (단계마다)"), new[] { "b_cap" }, 4, 1800, 1.6, 6, 3, 1),
             N("b_chain", "bh", Loc.T("폭발 번짐"), Loc.T("무기 폭발(기뢰 · 분열탄 · 번개 각성 …)이 옆으로 또 터질 확률 +7% · 번지는 한도 +15 (단계마다)"), new[] { "b_br" }, 4, 2700, 1.6, 8, 3, 3),
-            N("b_pack", "bh", Loc.T("압축 보너스"), Loc.T("블랙홀이 많이 삼킬수록 폭발 값 증가 — 하나마다 +2%, 단계마다 +1.2% 추가"), new[] { "b_chain", "b_pf" }, 5, 7500, 1.7, 5, 4, 2),
+            N("b_pack", "bh", Loc.T("압축 보너스"), Loc.T("블랙홀이 많이 삼킬수록 폭발 값 증가 — 하나마다 +2%, 단계마다 +1.2% 추가 · 최대 ×3"), new[] { "b_chain", "b_pf" }, 5, 7500, 1.7, 5, 4, 2),
             N("o_wide", "eco", Loc.T("궤도 확장"), Loc.T("궤도 폭 +10% (단계마다) — 잔해도 그만큼 증가"), new string[0], 1, 20, 1.9, 6, 0, 4),
             N("e_val", "eco", Loc.T("고철 시세"), Loc.T("부순 것 값 ×1.25 (단계마다 곱한다) — 지구에선 한 칸, 관문을 부술 때마다 한 칸 더"), new string[0], 1, 120, 1.9, 10, 0, 2),
             N("e_vault", "eco", Loc.T("금고 감별"), Loc.T("금고 위성이 나올 확률 +50% (단계마다)"), new[] { "e_val" }, 2, 360, 1.6, 6, 1, 0),
@@ -158,7 +158,7 @@ namespace SalvageRun.Orbit.Sim
             N("w_mine", "arm", Loc.T("기뢰"), Loc.T("공격 시 8% — 조준점에 기뢰 설치 · 잔해가 지나가면 폭발 (3개까지)"), new[] { "w_hub" }, 1, 3500, 1, 1, 0, 0),
             N("w_mine_u", "arm", Loc.T("기뢰 강화"), Loc.T("첫 칸: 확률 ×1.5 · 기뢰 +2 / 둘째 칸: 폭발 반경 +40%"), new[] { "w_mine" }, 1, 8400, 4, 2, 0, 0),
             N("w_mine_a", "arm", Loc.T("기뢰 각성"), Loc.T("기뢰끼리 레이저 울타리로 연결"), new[] { "w_mine_u" }, 1, 84000, 1, 1, 0, 0),
-            N("w_frz", "arm", Loc.T("냉동 빔"), Loc.T("공격 시 8% — 조준점에 서리 원, 0.7초 동안 빙결 · 언 잔해 피해 2배 · 부서지면 산산조각"), new[] { "w_hub" }, 1, 3500, 1, 1, 0, 0),
+            N("w_frz", "arm", Loc.T("냉동 빔"), Loc.T("공격 시 8% — 조준점에 서리 원, 0.7초 동안 빙결 · 언 잔해 피해 2배 · 부서지면 산산조각 · 얼음 껍질 잔해 등장"), new[] { "w_hub" }, 1, 3500, 1, 1, 0, 0),
             N("w_frz_u", "arm", Loc.T("냉동 빔 강화"), Loc.T("첫 칸: 확률 ×1.5 · 빙결 시간 증가 / 둘째 칸: 언 잔해 ×2.5"), new[] { "w_frz" }, 1, 8400, 4, 2, 0, 0),
             N("w_frz_a", "arm", Loc.T("냉동 빔 각성"), Loc.T("산산조각 파편도 옆을 빙결 (끝없는 연쇄)"), new[] { "w_frz_u" }, 1, 84000, 1, 1, 0, 0),
             N("w_clus", "arm", Loc.T("분열탄"), Loc.T("공격 시 6% — 조준점에 떨어져 파편 6개로 분열"), new[] { "w_hub" }, 1, 4000, 1, 1, 0, 0),
@@ -207,8 +207,10 @@ namespace SalvageRun.Orbit.Sim
             N("l_again", "eco", Loc.T("다시 긁기"), Loc.T("즉석 복권 꽝이면 25% 확률로 공짜 표 1장"), new[] { "l_free" }, 1, 4000, 1, 1, 0, 0),
             N("e_convoy", "eco", Loc.T("호송 계약"), Loc.T("판마다 금고 호송대가 한 번 더 지나감 · 2단계 큰 금고 컨테이너 · 3단계 두 줄"), new[] { "e_att" }, 3, 900, 2.2, 3, 1, 0),   // 🚚 10-17 사장님 「금고차 · 연료선은 스킬로 · 다양하게」
             N("s_tanker", "claw", Loc.T("연료 보급 계약"), Loc.T("판마다 연료 보급선이 한 번 더 · 2단계 연료통 둘 · 3단계 셔틀 두 대"), new[] { "c_fuel" }, 3, 300, 2.2, 3, 1, 0),
+            N("b_tank", "bh", Loc.T("폭발 탱크"), Loc.T("궤도에 빨간 폭발 탱크 등장 · 부수면 둘레가 터짐 · 단계마다 더 자주"), new[] { "b_n" }, 1, 300, 2.0, 3, 1, 0),   // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬에 넣고 찍어야 나오게」
+            N("b_det", "bh", Loc.T("기폭 장치"), Loc.T("잔해에 기폭 장치가 붙어 나옴 · 부수면 터짐 · 단계마다 더 자주"), new[] { "b_tank" }, 2, 900, 2.0, 3, 1, 0),
         };
-        public const int NodeCount = 138;   // 10-17 호송 계약 · 연료 보급 계약 (끝에 붙임 — 저장은 순서로 읽는다)
+        public const int NodeCount = 140;   // 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("번개"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동 빔"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건") };
@@ -253,6 +255,8 @@ namespace SalvageRun.Orbit.Sim
             { "e_val", new TreeSpot { par = "R", tile = 0, x = -1, y = 1, dx = 0, dy = 1 } },
             { "e_convoy", new TreeSpot { par = "e_att", tile = 1, x = -2, y = 6, dx = -1, dy = 0 } },
             { "s_tanker", new TreeSpot { par = "c_fuel", tile = 2, x = -3, y = -2, dx = -1, dy = 0 } },
+            { "b_tank", new TreeSpot { par = "b_n", tile = 3, x = 1, y = 1, dx = 0, dy = 1 } },
+            { "b_det", new TreeSpot { par = "b_tank", tile = 3, x = 2, y = 3, dx = 1, dy = 0 } },
             { "e_vault", new TreeSpot { par = "e_val", tile = 4, x = -2, y = 4, dx = -1, dy = 0 } },
             { "e_att", new TreeSpot { par = "e_val", tile = 5, x = -2, y = 5, dx = -1, dy = 0 } },
             { "e_quest", new TreeSpot { par = "e_val", tile = 2, x = -2, y = 2, dx = -1, dy = 0 } },
