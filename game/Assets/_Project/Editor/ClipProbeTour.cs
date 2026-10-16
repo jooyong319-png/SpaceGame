@@ -74,6 +74,7 @@ namespace SalvageRun.EditorTools
                 acts.Add(g => { Close(g); g.hud.flow = 4; });
                 for (int s = 0; s < SweepSim.Ships.Length; s++) { int ss = s; acts.Add(g => { Close(g); g.sim.M.careerOpen = true; g.hud.TestHangar(0, ss); }); }
                 acts.Add(g => { g.sim.M.careerOpen = true; g.hud.TestHangar(1, 0); });
+                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(3); }); acts.Add(g => { });   // 🎟 10-16 미리보기 · 넘기기 화면
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(0); });
                 acts.Add(g => g.hud.TestLotto(1));
                 acts.Add(g => g.hud.TestLotto(2));

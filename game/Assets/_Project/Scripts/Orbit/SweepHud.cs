@@ -42,6 +42,13 @@ namespace SalvageRun.Orbit
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
         public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = (scoop ? Loc.T("특종 — ") : "") + head; }
         public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
+        /// <summary>🚨 10-16 사장님 「납부일이면 브금 바뀌는 건 좋은데 화면도 위기처럼 빨갛게」 · 시안 YYfKJNRbyJJEF2p7QKqp4m A안 — 화면 네 변만 붉게, 1.4초마다 숨쉰다. 음악과 같은 조건</summary>
+        void DueGlow()
+        {
+            if (lobby || sim.M.won || !sim.R.over || !sim.S.overdue || sim.M.cleanReady) return;
+            float b = reduceMotion ? 0.6f : 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.4f));
+            float ex = vw * 0.22f, ey = (RefH + oy * 2) * 0.22f; GUI.color = new Color(1f, 0.16f, 0.12f, 0.55f * b); GUI.DrawTexture(new Rect(-ex, -oy - ey, vw + ex * 2, RefH + oy * 2 + ey * 2), texVignette); GUI.color = Color.white;   // 10-16 화면 가득 번졌다 — 그림을 키워 가장자리에만
+        }
         public void OnWon() { endStage = 0; newsOpen = false; }
 
         public void OnRunEnd()
@@ -171,6 +178,7 @@ namespace SalvageRun.Orbit
                 OfferWin();                                                      // 🎁 스테이지 보상
                 FamWatch();                                                      // 🧬 계열 단계 알림
             }
+            DueGlow();                                                         // 🚨 납부일 — 가장자리가 붉게 숨쉰다
             if (!sim.M.won) NewsBanner();
             if (newsOpen) News();
             RepayOverlay();

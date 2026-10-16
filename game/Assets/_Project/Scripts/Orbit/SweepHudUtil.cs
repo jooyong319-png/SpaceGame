@@ -108,10 +108,30 @@ namespace SalvageRun.Orbit
         }
         static readonly HashSet<string> probeSeen = new HashSet<string>();
         static void Lbl(Rect r, string s) => Lbl(r, s, GUI.skin.label);
-        static void Lbl(Rect r, string s, GUIStyle st) { GUI.Label(r, s, st); if (Probe) ProbeFit(r, s, st); }
+        static void Lbl(Rect r, string s, GUIStyle st) { int n = OuterSize(s), f0 = st.fontSize; if (n > 0 && f0 > n) st.fontSize = n; GUI.Label(r, s, st); if (Probe) ProbeFit(r, s, st); st.fontSize = f0; }
+        /// <summary>🔤 10-16 사장님 빌드에서 글자 아래가 잘림 — 글 전체가 &lt;size=N&gt; 안에 있으면 그 N 을 꼴 기본 크기로 잠깐 바꿔 그린다.
+        /// 꼴 기본 크기(예 14)로 줄 높이를 재서 작은 글(11)도 14 높이 줄을 차지했고, 큰 화면(1.8배)에서 칸 아래로 잘렸다. 글 안 가장 큰 크기를 쓴다 · 태그 밖 글자가 있으면 0(그대로)</summary>
+        static int OuterSize(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s[0] != '<' || s.IndexOf("<size=", System.StringComparison.Ordinal) < 0) return 0;
+            int depth = 0, mx = 0;
+            for (int i = 0; i < s.Length; )
+            {
+                if (s[i] == '<')
+                {
+                    int j = s.IndexOf('>', i); if (j < 0) return 0;
+                    if (string.CompareOrdinal(s, i, "<size=", 0, 6) == 0) { depth++; if (int.TryParse(s.Substring(i + 6, j - i - 6), out int v) && v > mx) mx = v; }
+                    else if (string.CompareOrdinal(s, i, "</size>", 0, 7) == 0) depth--;
+                    i = j + 1; continue;
+                }
+                if (depth <= 0) return 0;
+                i++;
+            }
+            return mx;
+        }
         static void Lbl(Rect r, GUIContent c, GUIStyle st) => GUI.Label(r, c, st);
         static bool Bt(Rect r, string s) => Bt(r, s, GUI.skin.button);
-        static bool Bt(Rect r, string s, GUIStyle st) { if (Probe && st != GUIStyle.none) ProbeFit(r, s, st); return GUI.Button(r, s, st); }
+        static bool Bt(Rect r, string s, GUIStyle st) { int n = OuterSize(s), f0 = st.fontSize; if (n > 0 && f0 > n && st != GUIStyle.none) st.fontSize = n; if (Probe && st != GUIStyle.none) ProbeFit(r, s, st); bool hit = GUI.Button(r, s, st); st.fontSize = f0; return hit; }
         static bool Bt(Rect r, GUIContent c, GUIStyle st) => GUI.Button(r, c, st);
         /// <summary>🔍 10-10 글이 바깥 상자(이름표 · 띠)를 벗어나는지 — 칸은 넉넉해도 상자 밖으로 나가 잘려 보이던 관문 이름표를 못 잡았다</summary>
         static void ProbeIn(Rect box, Rect r, string s, GUIStyle st)

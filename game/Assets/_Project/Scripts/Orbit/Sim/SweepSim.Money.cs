@@ -77,6 +77,19 @@ namespace SalvageRun.Orbit.Sim
         public void DebugScratchWin(int w) => scratchWin = w;                     // 시험용 — 이 등수로 받기
         public string ScratchText;                                               // 받은 것 한 줄 (화면에 띄운다)
         /// <summary>한 장 산다 — 돌려주는 값 = 9칸의 그림 (등수 번호 0~7 · null = 못 삼). win = 당첨 등수 (0 = 1등 · -1 꽝)</summary>
+        // 🎟 10-16 사장님 「계속 공짜로 넘길 수 있게 · 원하는 미리보기 칸이 나오면 사는 거야 · 자유를 주는 거」
+        // 다음 표를 미리 만들어 두고(등수 · 9칸이 이미 정해짐) 칸 하나(투시경이면 둘)를 보여 준다. 넘기기는 공짜 · 사면 바로 그 표
+        int[] nextCells, nextPeek; int nextWin = -1;
+        public int[] NextCells { get { if (nextCells == null) RollNext(); return nextCells; } }
+        public int[] NextPeek { get { if (nextCells == null) RollNext(); return nextPeek; } }
+        public void ScratchSkip() => RollNext();
+        void RollNext()
+        {
+            nextCells = MakeTicket(out nextWin);
+            int n = Lv("l_more") > 0 ? 2 : 1; var idx = new List<int>();
+            while (idx.Count < n) { int c = luck.Next(ScratchCells); if (!idx.Contains(c)) idx.Add(c); }
+            nextPeek = idx.ToArray();
+        }
         public int[] ScratchBuy(out int win)
         {
             win = -1;
@@ -87,9 +100,15 @@ namespace SalvageRun.Orbit.Sim
             else if (Lv("l_free") > 0 && S.scratchFree < 2) S.scratchFree++;
             else S.scratchN++;
             S.cash -= cost;
+            if (nextCells == null) RollNext();
+            var cells0 = nextCells; win = nextWin; scratchWin = win; nextCells = null;   // 보던 표를 그대로 산다 · 다음 표는 새로
+            return cells0;
+        }
+        int[] MakeTicket(out int win)
+        {
+            win = -1;
             double u = luck.NextDouble() / (1 + 0.3 * Lv("l_luck")), acc = 0;    // 행운의 긁개 — 단계마다 +30% (10-06 · 등수가 늘어 +50% 는 과했다)
             for (int k = 0; k < ScratchOdds.Length; k++) { acc += ScratchOdds[k]; if (u < acc) { win = k; break; } }
-            scratchWin = win;
             // 9칸 — 당첨 그림 셋 + 나머지는 같은 그림이 둘까지만 (다른 셋이 생기지 않게)
             // ★ 와일드 별 — 있으면 당첨 셋 중 하나가 별이 되고, 나머지는 한 장씩만 (둘 + 별이 뜻밖의 당첨이 되지 않게)
             bool star = Lv("l_wild") > 0 && luck.NextDouble() < 0.08;

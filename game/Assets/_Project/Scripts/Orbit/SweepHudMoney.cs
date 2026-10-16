@@ -22,6 +22,8 @@ namespace SalvageRun.Orbit
         {
             if (step == 0) { lottoOpen = true; scGrid = sim.ScratchBuy(out scWin); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; }
             else if (step == 1) { for (int c = 0; c < ScCells; c++) for (int b = 0; b < ScCols * ScRows; b++) if (c < 5 || (b + c) % 3 != 0 && c == 5) scCoat[c, b] = true; }
+            else if (step == 3) { lottoOpen = true; scGrid = null; scDone = false; }
+            else if (step < 0) lottoOpen = false;   // 10-16 미리보기(안 산 다음 표)
             else if (step == 2) { lottoPick.Clear(); lottoPick.AddRange(new[] { 3, 7, 11 }); sim.LottoBuy(3, 7, 11); lottoPick.Clear(); lottoPick.AddRange(new[] { 2, 5 }); }
         }
         /// <summary>에디터 시험용 — rank 등 당첨 표를 펼친다 (reveal = 몇 칸까지 긁어 둘지 · 9 = 다)</summary>
@@ -110,13 +112,14 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1f, 0.83f, 0.45f, 0.55f); GUI.DrawTexture(new Rect(card.x, card.yMax - 34, card.width, 34), white); GUI.color = Color.white;
             Lbl(new Rect(card.x + 14, card.y + 6, 300, 26), Loc.T("<size=17><b><color=#3a0f33>궤도 즉석 복권</color></b></size>"), label);
             Lbl(new Rect(card.x, card.y + 9, card.width - 14, 20), Loc.T("<size=11><color=#6a2a5c>같은 그림 3개 = 당첨</color></size>"), cost);
-            string band = scGrid == null ? Loc.T("한 장 사서 긁어 보세요") : scDone ? (scRank >= 0 ? ScratchNum(sim.ScratchText) ?? scBannerTxt : Loc.T("꽝 — 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
+            string band = scGrid == null ? Loc.T("넘기기는 공짜 · 마음에 드는 칸이 보이면 구매") : scDone ? (scRank >= 0 ? ScratchNum(sim.ScratchText) ?? scBannerTxt : Loc.T("꽝 — 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
             {   // 10-10 영어 당첨 문구는 가장 작게 줄여도 한 줄에 안 들어가 앞뒤가 잘렸다(「.st — Gold Vault…」) — 안 들어가면 두 줄로
                 string bi = "<color=#5a2050>" + (scDone && scRank >= 0 ? scBannerTxt : band) + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
                 if (center.CalcSize(new GUIContent(bt)).x <= card.width - 16) Lbl(new Rect(card.x + 8, card.yMax - 30, card.width - 16, 26), bt, center);
                 else { var bw = new GUIStyle(center) { wordWrap = true, fontSize = 10 }; Lbl(new Rect(card.x + 8, card.yMax - 31, card.width - 16, 28), "<size=10>" + bi + "</size>", bw); }
             }
             float gap = 10, gx = card.x + 18, gy = card.y + 38, cw = (464 - gap * 2) / 3, ch = (290 - gap * 2) / 3;
+            if (scGrid == null) LottoPreview(gx, gy, cw, ch, gap);   // 🎟 10-16 아직 안 산 다음 표 — 미리 보이는 칸만 열려 있다
             int nRev = 0, stars = 0; var revCnt = new int[SweepSim.ScratchSym.Length]; var rev = new bool[ScCells];
             for (int c = 0; c < ScCells && scGrid != null; c++)
             {
@@ -210,14 +213,26 @@ namespace SalvageRun.Orbit
             // 아래 — 사기 · 다 긁기 · 결과 · 표값
             bool can = S.cash >= sim.ScratchCost;
             string costTxt = sim.ScratchCost <= 0 ? Loc.T("공짜") : KNum.Fmt(sim.ScratchCost);
-            string buyTxt = "<size=15>" + (scGrid == null ? Loc.T("복권 1장 구매") : Loc.T("한 장 더")) + " · " + costTxt + "</size>";
+            string buyTxt = "<size=15>" + Loc.T("이 표 구매") + " · " + costTxt + "</size>";
             var bb = new Rect(r.x + 20, r.yMax - 50, 220, 36);
             if (scGrid != null && !scDone)
             {
                 if (Bt(new Rect(bb.x, bb.y, 180, 36), Loc.T("<size=14>한 번에 다 긁기</size>"), btn)) for (int c = 0; c < ScCells; c++) for (int b = 0; b < ScCols * ScRows; b++) scCoat[c, b] = true;
             }
-            else if (Bt(bb, buyTxt, can ? btn : btnOff) && can)
-            { scGrid = sim.ScratchBuy(out scWin); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; scGot = 0; scRank = -1; scBannerTxt = null; scPeek = sim.Lv("l_more") > 0 ? Random.Range(0, ScCells) : -1; OrbitSfx.Play("buy", 0.5f); }
+            else if (scDone)
+            {   // 다 긁은 뒤 — 다음 표(미리보기)로
+                if (Bt(bb, Loc.T("<size=15>다음 표 보기</size>"), btn)) { scGrid = null; scDone = false; scRank = -1; scBannerTxt = null; OrbitSfx.Play("tick", 0.6f); }
+            }
+            else
+            {   // 미리보기 — 넘기기는 공짜 · 사면 바로 이 표
+                if (Bt(bb, buyTxt, can ? btn : btnOff) && can)
+                {
+                    var pk = sim.NextPeek; scGrid = sim.ScratchBuy(out scWin); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; scGot = 0; scRank = -1; scBannerTxt = null; scPeek = -1;
+                    foreach (int c in pk) for (int b = 0; b < ScCols * ScRows; b++) scCoat[c, b] = true;   // 보고 산 칸은 열린 채로
+                    OrbitSfx.Play("buy", 0.5f);
+                }
+                if (Bt(new Rect(bb.xMax + 10, bb.y, 170, 36), Loc.T("<size=14>넘기기 · 공짜</size>"), btnOffC)) { sim.ScratchSkip(); OrbitSfx.Play("tick", 0.5f); lpFlip = Time.unscaledTime; }
+            }
             if (scDone)
             {
                 float k = Mathf.Clamp01((Time.unscaledTime - scDoneT) / 0.25f);
@@ -227,6 +242,37 @@ namespace SalvageRun.Orbit
             }
             string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("이번 장 ") + KNum.Fmt(sim.ScratchPrice) + Loc.T(" · 다음 장 ") + KNum.Fmt(sim.ScratchNextPrice);
             Lbl(new Rect(r.xMax - 360, r.yMax - 50, 240, 36), "<size=11><color=#9a8ca6>" + pr + Loc.T("\n출동하면 표값 원래대로") + "</color></size>", small);
+        }
+        float lpFlip = -9;
+        /// <summary>🎟 아직 안 산 다음 표 — 은박 아홉 칸 중 미리 보이는 칸(1 · 투시경이면 2)만 그림이 보인다</summary>
+        void LottoPreview(float gx, float gy, float cw, float ch, float gap)
+        {
+            var cells = sim.NextCells; var pk = sim.NextPeek;
+            float fl = Mathf.Clamp01((Time.unscaledTime - lpFlip) / 0.18f);   // 넘길 때 살짝 번쩍
+            for (int c = 0; c < ScCells; c++)
+            {
+                var cr = new Rect(gx + (c % 3) * (cw + gap), gy + (c / 3) * (ch + gap), cw, ch);
+                GUI.color = new Color(0.23f, 0.06f, 0.2f); GUI.DrawTexture(new Rect(cr.x - 3, cr.y - 3, cr.width + 6, cr.height + 6), white);
+                bool open = System.Array.IndexOf(pk, c) >= 0;
+                if (open)
+                {
+                    GUI.color = new Color(0.44f, 0.83f, 0.91f); GUI.DrawTexture(new Rect(cr.x - 5, cr.y - 5, cr.width + 10, cr.height + 10), white);
+                    GUI.color = new Color(1f, 0.97f, 0.93f); GUI.DrawTexture(cr, white); GUI.color = Color.white;
+                    int sym = cells[c];
+                    if (sym == SweepSim.ScratchStar) Lbl(new Rect(cr.x, cr.y + 4, cr.width, cr.height - 24), "<size=36><color=#7a4ad8>★</color></size>", center);
+                    else { var ic = scIcon[Mathf.Clamp(sym, 0, scIcon.Length - 1)]; if (ic != null) { float isz = Mathf.Min(cr.width, cr.height) * 0.62f; GUI.DrawTexture(new Rect(cr.center.x - isz / 2, cr.center.y - isz / 2 - 7, isz, isz), ic, ScaleMode.ScaleToFit); } }
+                    Lbl(new Rect(cr.x, cr.yMax - 19, cr.width, 18), "<size=10><color=#5a2050>" + (sym == SweepSim.ScratchStar ? Loc.T("와일드") : SweepSim.ScratchSym[sym]) + "</color></size>", center);
+                    var tg = new Rect(cr.x + 2, cr.y + 2, 52, 15); GUI.color = new Color(0.44f, 0.83f, 0.91f); GUI.DrawTexture(tg, white); GUI.color = Color.white;
+                    Lbl(new Rect(tg.x, tg.y - 2, tg.width, tg.height + 4), Loc.T("<size=10><color=#0d2a33>미리보기</color></size>"), center);
+                }
+                else
+                {
+                    GUI.color = new Color(0.77f, 0.77f, 0.81f); GUI.DrawTexture(cr, white);
+                    GUI.color = new Color(1, 1, 1, 0.08f); for (float yy = cr.y + 3; yy < cr.yMax; yy += 6) GUI.DrawTexture(new Rect(cr.x, yy, cr.width, 2), white);
+                    GUI.color = Color.white; Lbl(cr, "<size=22><color=#8d8d99>?</color></size>", center);
+                }
+                if (fl < 1) { GUI.color = new Color(1, 1, 1, 0.5f * (1 - fl)); GUI.DrawTexture(cr, white); GUI.color = Color.white; }
+            }
         }
         string ScPrize(int k)
         {

@@ -45,6 +45,7 @@ namespace SalvageRun.Orbit
         public int TileOf(string id) { if (gtiles == null) return -1; int n = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == n) return k; return -1; }   // 에디터 시험용 — 노드 이름으로 칸 번호
         static readonly Vector2Int[] Dirs8 = { new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(1, 0), new Vector2Int(1, 1), new Vector2Int(0, 1), new Vector2Int(-1, 1), new Vector2Int(-1, 0), new Vector2Int(-1, -1) };
         string lastBuyBranch = "";
+        int bayLastFrame = -9;   // 정비고를 막 열었는지 (앞 프레임에 안 그렸으면)
         Vector2 camC; float camZ = 1f, userZ = 1f; Vector2 pan; bool dragging, dragMoved; int dragBtn; Vector2 dragFrom, dragStart;
 
         static Vector2Int Rot(Vector2Int d, int k) { int i = System.Array.IndexOf(Dirs8, d); return Dirs8[((i + k) % 8 + 8) % 8]; }
@@ -246,6 +247,14 @@ namespace SalvageRun.Orbit
             var wantC = (lo + hi) / 2f;
             camZ = Mathf.Lerp(camZ, wantZ, 1 - Mathf.Exp(-Time.deltaTime * 4));
             camC = Vector2.Lerp(camC, wantC, 1 - Mathf.Exp(-Time.deltaTime * 4));
+            if (bayLastFrame < Time.frameCount - 1)
+            {   // 🔍 10-16 사장님 「너무 멀다 · 최근에 찍은 칸 쪽으로 266%」 — 정비고에 들어올 때마다 마지막으로 산 칸을 가운데에
+                camZ = wantZ; camC = wantC;
+                string lid = PlayerPrefs.GetString("orbit.lastTile", ""); int lk = lid.Length > 0 ? TileOf(lid) : -1;
+                if (lk < 0 || st[lk] == 0) for (int k = 0; k < nT; k++) if (gtiles[k].stat < 0) { lk = k; break; }   // 기록이 없으면 가운데(청소선) 칸
+                if (lk >= 0 && st[lk] != 0) { userZ = 2.66f; pan = -((Vector2)gtiles[lk].cell - camC) * cellPx * camZ * userZ; }
+            }
+            bayLastFrame = Time.frameCount;
             var ev = Event.current;
             // 🔍 확대 (09-24 사장님 「PC 게임이니 확대」) — 휠 = 마우스 자리를 중심으로 0.6~3배 · 끌기(왼쪽/오른쪽) = 이동 · [+][−][맞춤]
             void ZoomAt(Vector2 at, float nz)
@@ -395,6 +404,7 @@ namespace SalvageRun.Orbit
                 {
                     int times = shift ? 5 : 1; double cash0 = sim.S.cash;
                     while (times-- > 0 && sim.State(t.stat) == NodeSt.Can) sim.BuyTile(t.stat);
+                    PlayerPrefs.SetString("orbit.lastTile", n.id);   // 다음에 정비고를 열면 이 칸을 가운데로
                     BuyAnim(k, cash0 - sim.S.cash >= 1 ? "-" + KNum.Short(cash0 - sim.S.cash) : null);
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「증권 · 가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
                     else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 — 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
