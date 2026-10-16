@@ -88,7 +88,7 @@ namespace SalvageRun.Orbit.Sim
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone, tourDone; public int insiderN, meteorAt = 80, meteors, weaponKills, goldN;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
-        public double ev1T = -1, ev2T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn, collector;
+        public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn, collector;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)
         public bool over, holding, clean, contractOk;

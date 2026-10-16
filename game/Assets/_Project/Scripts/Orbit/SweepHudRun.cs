@@ -14,6 +14,25 @@ namespace SalvageRun.Orbit
         string cBigTxt; float cBigT; int cBigSize; Color cBigC;
         /// <summary>가운데 큰 글자 한 줄 — 떠 있는 게 더 크거나 같으면 새 것은 버린다 (막 사라지는 중이면 바꾼다)</summary>
         public void Big(string t, float dur, int size, Color c) { if (cBigT > 0.35f && size < cBigSize) return; cBigTxt = t; cBigT = dur; cBigSize = size; cBigC = c; }
+        /// <summary>🧲 10-17 사장님 「견인빔 너무 별로」 — 전엔 조각이 슬며시 움직이기만 해 켜진 줄도 몰랐다. 조준점 둘레 범위 고리 + 끌려오는 조각마다 빛줄기</summary>
+        void TowBeam()
+        {
+            var R = sim.R; double tr = sim.TowR; if (tr <= 0 || R.over || R.fuel <= 0 || Event.current.type != EventType.Repaint) return;
+            var aim = SimGui(new Vector2((float)R.ax, (float)R.ay)); float rr = Mathf.Abs(SimGui(new Vector2((float)(R.ax + tr), (float)R.ay)).x - aim.x);
+            float pl = 0.5f + 0.5f * Mathf.Sin(Time.time * 5);
+            GUI.color = new Color(0.55f, 0.9f, 1f, 0.10f + 0.06f * pl); GUI.DrawTexture(new Rect(aim.x - rr, aim.y - rr * 0.6f, rr * 2, rr * 1.2f), texRing);
+            int n = 0;
+            foreach (var d in R.junk)
+            {
+                if (d.dead || d.k != SweepSim.Chip || !d.free || d.capT < 0.3) continue;
+                double dx = R.ax - d.x, dy = R.ay - d.y; if (dx * dx + dy * dy > tr * tr) continue;
+                var p = SimGui(new Vector2((float)d.x, (float)d.y));
+                Line(aim, p, new Color(0.6f, 0.92f, 1f, 0.35f), 1.5f);
+                GUI.color = new Color(0.75f, 0.97f, 1f, 0.7f); GUI.DrawTexture(new Rect(p.x - 3, p.y - 3, 6, 6), texDisc);
+                if (++n >= 40) break;
+            }
+            GUI.color = Color.white;
+        }
         void Effects()
         {
             if (game.edgeGlow > 0.01f && !reduceMotion) { GUI.color = new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.22f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
@@ -48,6 +67,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(vw / 2 - 300, 74, 600, 56), cBigTxt, chainSt);
             }
             EventFx();   // 📍 10-10 사건 띠 · 표적
+            TowBeam();   // 🧲 10-17 견인 빔이 보이게
             if (bannerT > 0 && banner != null && !sim.R.over)
             {
                 var c = bannerKind == -1 ? SweepGame.Amber2 : new Color(1f, 0.55f, 0.48f, Mathf.Sin(Time.time * 12) > -0.3f ? 1 : 0.55f);
@@ -419,8 +439,7 @@ namespace SalvageRun.Orbit
             int il = sim.Lv("a_read");
             if (il > 0)
             {
-                var nn = mk.NextNews; string who = nn.up != null ? string.Join(" ", nn.up) : string.Join(" ", nn.down);
-                string tip = Loc.T("다음 출동 중 속보") + (il >= 2 ? " · " + (nn.up != null ? Loc.T("<color=#ff5c5c>오를</color>") : Loc.T("<color=#5494ff>내릴</color>")) + Loc.T(" 쪽: ") + SecName(nn) : "") + (il >= 3 ? (Loc.En ? " · \"" + nn.head + "\"" : " · 「" + nn.head + "」") : "");
+                string tip = InsiderTip();
                 Marquee(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<color=#e8c77e>내부자</color> ") + tip, 11, label);
                 y += 20;
             }
@@ -443,6 +462,13 @@ namespace SalvageRun.Orbit
         // 🗞 속보 띠 — 새 증권 속보가 뜨면 화면 위 가운데에 5초 (창을 닫아 둬도)
         float lastNewsSeen = -1, newsBanner;
         MarketNews bannerNews;
+        /// <summary>📰 내부자 정보 한 줄 — 출동 중 시세 창 · 조종실 궤도일보 모니터가 같이 쓴다 (10-17)</summary>
+        string InsiderTip()
+        {
+            int il = sim.Lv("a_read"); var mk = sim.Mk; if (il <= 0 || mk == null) return null;
+            var nn = mk.NextNews;
+            return Loc.T("다음 출동 중 속보") + (il >= 2 ? " · " + (nn.up != null ? Loc.T("<color=#ff5c5c>오를</color>") : Loc.T("<color=#5494ff>내릴</color>")) + Loc.T(" 쪽: ") + SecName(nn) : "") + (il >= 3 ? (Loc.En ? " · \"" + nn.head + "\"" : " · 「" + nn.head + "」") : "");
+        }
         void NewsBanner()
         {
             if (!sim.StockOpen || sim.Mk == null) return;

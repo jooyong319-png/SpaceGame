@@ -145,7 +145,7 @@ namespace SalvageRun.Orbit
         static readonly Color BpBg = new Color(0.039f, 0.086f, 0.149f), BpMinor = new Color(0.055f, 0.133f, 0.22f), BpMajor = new Color(0.07f, 0.188f, 0.322f),
             BpBox = new Color(0.043f, 0.102f, 0.173f), BpEdge = new Color(0.114f, 0.227f, 0.361f), BpTile = new Color(0.169f, 0.29f, 0.431f), BpWire = new Color(0.169f, 0.329f, 0.502f), BpStrip = new Color(0.031f, 0.071f, 0.122f);
         const float PanelW = 226;
-        int panelK = -1, pendingBuy = -1;
+        int panelK = -1, pendingBuy = -1; float panelHoverAt;
         readonly Dictionary<int, float> tileDenyT = new Dictionary<int, float>();
         readonly List<(Vector2 p, string s, Color c)> costLbls = new List<(Vector2, string, Color)>();
         GUIStyle pTitle, pBody, pRight;
@@ -408,8 +408,9 @@ namespace SalvageRun.Orbit
                     BuyAnim(k, cash0 - sim.S.cash >= 1 ? "-" + KNum.Short(cash0 - sim.S.cash) : null);
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「증권 · 가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
                     else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 — 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
+                    else if (n.id == "a_read" && sim.S.lv[t.stat] == 1) { roomGo = 2; roomGoAt = Time.unscaledTime + 0.5f; FocusInsider(); }   // 📰 10-17 조종실로 넘어가 모니터에 조명
                     else if (n.id == "a_open") { roomGo = 4; roomGoAt = Time.unscaledTime + 0.5f; Guide(Loc.T("직접 매수 해금 — 증권에서 원하는 종목 매수 가능")); }
-                    nodePulse[t.stat] = 1; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.15f); lastBuyBranch = n.branch; panelK = k;
+                    nodePulse[t.stat] = 1; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.15f); lastBuyBranch = n.branch; panelK = k; panelHoverAt = Time.unscaledTime;
                     if (SweepSim.KeyNodes.Contains(n.id)) BuyFx(pc, new Color(0.71f, 0.61f, 1f), true, Loc.T("핵심 해금!"));   // 핵심 칸만 큰 글자 — 나머지는 도장으로
                 }
                 else if (clicked && ns != NodeSt.Max)
@@ -529,7 +530,8 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, y, right - x, 18), Loc.T("<size=11><color=#8a93a3>휠 = 확대 · 끌기 = 이동 · Shift+누르기 = 다섯 번</color></size>"), pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
             }
             if (hover < 0 && TestTip >= 0 && TestTip < nT && st[TestTip] != 0) hover = TestTip;   // 에디터 시험용 — 이 칸 설명을 띄운다
-            if (hover >= 0) panelK = hover;
+            if (hover >= 0) { panelK = hover; panelHoverAt = Time.unscaledTime; }
+            else if (panelK >= 0 && Time.unscaledTime - panelHoverAt > 1.5f && testTip < 0) panelK = -1;   // 🧬 10-17 사장님 「계열 판이 보일 일이 없어」 — 칸에서 손을 떼면 1.5초 뒤 계열 판으로
             BayPanel(pr, panelK, st);
         }
 
@@ -706,6 +708,8 @@ namespace SalvageRun.Orbit
                 case "o_wide": return Loc.T("궤도 폭 +") + (10 * l) + "%";
                 case "e_val": return "×" + Mathf.Pow(1.25f, l).ToString("0.00");
                 case "e_vault": return "+" + (50 * l) + "%";
+                case "e_convoy": return l <= 0 ? Loc.T("없음") : l == 1 ? Loc.T("호송대 +1") : l == 2 ? Loc.T("+ 큰 금고") : Loc.T("+ 두 줄");
+                case "s_tanker": return l <= 0 ? Loc.T("없음") : l == 1 ? Loc.T("보급선 +1") : l == 2 ? Loc.T("+ 연료통 둘") : Loc.T("+ 셔틀 두 대");
                 case "e_att": return "+" + (40 * l) + "%";
                 case "e_quest": return "+" + (25 + 10 * l) + "%";
                 case "e_talk": return Loc.T("기한 +") + l + Loc.T("판");

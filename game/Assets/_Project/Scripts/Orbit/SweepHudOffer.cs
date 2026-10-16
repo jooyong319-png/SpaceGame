@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit
     /// </summary>
     public partial class SweepHud
     {
-        float offerSeen = -1; int offerHover = -1;
+        float offerSeen = -1; int offerHover = -1; GUIStyle cmpSt;
         bool OfferUp => sim.S.offer != null && sim.S.offer.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !hireOpen && !loanOpen;
         public void TestOffer(bool gold) { sim.S.gateStage = gold; sim.DebugRollOffer(); offerSeen = Time.unscaledTime - 1; }   // 에디터 시험용
 
@@ -36,7 +36,7 @@ namespace SalvageRun.Orbit
             string sub = (gold ? Loc.T("관문을 깬 스테이지 · 한 구간 위 확률") : Loc.T("카드마다 등급을 따로 굴림")) + "  <color=#5f6878>(" + Parts.RarName[0] + " " + Pc(odds[0]) + " · " + Parts.RarName[1] + " " + Pc(odds[1]) + " · " + Parts.RarName[2] + " " + Pc(odds[2]) + " · " + Parts.RarName[3] + " " + Pc(odds[3]) + ")</color>";
             Lbl(new Rect(vw / 2 - 400, 64, 800, 22), Fit("<color=#8a96aa>" + sub + "</color>", 12, 790, center, 9), center);
 
-            int n = sim.S.offer.Count; float cw = 212, ch = 304, gap = 22, x0 = vw / 2 - (cw * n + gap * (n - 1)) / 2, y0 = 100 + (1 - k) * 30;
+            int n = sim.S.offer.Count; float cw = 212, ch = 320, gap = 22, x0 = vw / 2 - (cw * n + gap * (n - 1)) / 2, y0 = 100 + (1 - k) * 30;
             offerHover = -1;
             for (int i = 0; i < n; i++)
             {
@@ -49,7 +49,11 @@ namespace SalvageRun.Orbit
                 Frame(r, new Color(rc.r, rc.g, rc.b, k), ov ? 3 : 2);
                 GUI.color = new Color(1, 1, 1, k);
                 Lbl(new Rect(r.x + 9, r.y + 3, r.width - 18, 20), "<size=12><color=#" + ColorUtility.ToHtmlStringRGB(rc) + ">◆ " + Parts.RarName[d.rar] + "</color></size>", label);
-                Lbl(new Rect(r.x + 9, r.y + 3, r.width - 18, 20), "<size=11><color=#8a96aa>" + Parts.SlotName[d.slot] + " " + Loc.T("칸") + "</color></size>", cost);
+                {   // 🔩 10-17 시안 B — 어느 칸에 끼는지 색 딱지로 크게 (전엔 회색 작은 글이라 몰랐다)
+                    var sc = SlotCol[d.slot]; string st = "<size=12><b><color=#1a1206>" + Parts.SlotName[d.slot] + " " + Loc.T("칸") + "</color></b></size>";
+                    float sw = label.CalcSize(new GUIContent(st)).x + 14; var sr = new Rect(r.xMax - sw - 6, r.y + 3, sw, 18);
+                    GUI.color = new Color(sc.r, sc.g, sc.b, k); GUI.DrawTexture(sr, white); GUI.color = new Color(1, 1, 1, k); Lbl(new Rect(sr.x, sr.y - 1, sr.width, 20), st, center);
+                }
                 var ic = ItemTex(id);
                 GUI.color = new Color(rc.r, rc.g, rc.b, 0.16f * k); GUI.DrawTexture(new Rect(r.center.x - 50, r.y + 34, 100, 100), texDisc);
                 GUI.color = new Color(1, 1, 1, k);
@@ -59,22 +63,43 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 6, r.y + 140, r.width - 12, 24), Fit("<b>" + d.name + "</b>", 17, r.width - 14, ns, 11), ns);
                 var ds = new GUIStyle(center) { wordWrap = true, alignment = TextAnchor.UpperCenter };
                 Lbl(new Rect(r.x + 12, r.y + 170, r.width - 24, 60), "<size=13><color=#9ff0bf>" + d.desc.Replace(" · ", "\n") + "</color></size>", ds);
-                GUI.color = new Color(0.16f, 0.2f, 0.27f, k); GUI.DrawTexture(new Rect(r.x + 12, r.yMax - 64, r.width - 24, 1), white); GUI.color = new Color(1, 1, 1, k);
-                int old = sim.S.parts != null && sim.S.parts.Length == 5 ? sim.S.parts[d.slot] : -1;
-                string now = old < 0 ? Loc.T("빈 칸 → 바로 장착") : Loc.T("교체") + " · " + Parts.Defs[old].name + " · " + Loc.T("고철") + " +" + KNum.Short(sim.ScrapValue(old));
-                if (old < 0 || center.CalcSize(new GUIContent("<size=9>" + now + "</size>")).x <= r.width - 18)
-                    Lbl(new Rect(r.x + 8, r.yMax - 60, r.width - 16, 18), Fit("<color=#8a96aa>" + now + "</color>", 11, r.width - 18, center, 8), center);
-                else
-                {   // 10-10 영어 「Replaces · High-Explosive Chamber · Scrap +10」이 카드보다 넓어 앞뒤가 잘림 — 이름 / 고철 두 줄
-                    Lbl(new Rect(r.x + 8, r.yMax - 65, r.width - 16, 16), Fit("<color=#8a96aa>" + Loc.T("교체") + " · " + Parts.Defs[old].name + "</color>", 10, r.width - 18, center, 8), center);
-                    Lbl(new Rect(r.x + 8, r.yMax - 52, r.width - 16, 16), "<size=10><color=#8a96aa>" + Loc.T("고철") + " +" + KNum.Short(sim.ScrapValue(old)) + "</color></size>", center);
+                GUI.color = new Color(0.16f, 0.2f, 0.27f, k); GUI.DrawTexture(new Rect(r.x + 12, r.yMax - 86, r.width - 24, 1), white); GUI.color = new Color(1, 1, 1, k);
+                {   // 🔩 지금 끼운 것 → 바뀌는 것 (시안 B)
+                    int old = sim.S.parts != null && sim.S.parts.Length == 5 ? sim.S.parts[d.slot] : -1;
+                    string l1 = old < 0 ? Loc.T("<color=#9ff0bf>빈 칸에 바로 장착</color>") : "<color=#ff9b8f>" + Loc.T("지금") + " " + Parts.Defs[old].name + " " + Loc.T("빠짐") + "</color> <color=#5f6878>· " + Loc.T("고철") + " +" + KNum.Short(sim.ScrapValue(old)) + "</color>";
+                    var cl = PartCompare(id).Split('\n'); string l2 = cl.Length > 1 ? cl[1] : cl[0];
+                    Lbl(new Rect(r.x + 8, r.yMax - 84, r.width - 16, 18), Fit(l1, 11, r.width - 18, center, 7), center);
+                    if (cmpSt == null) cmpSt = new GUIStyle(center) { wordWrap = true, fontSize = 10, alignment = TextAnchor.UpperCenter };   // 영어 비교 줄은 두 줄까지 (10-17 잘림 검사)
+                    string l2w = "<size=11>" + l2 + "</size>";
+                    if (label.CalcSize(new GUIContent(l2w)).x > r.width - 18)
+                        for (int fs = 10; fs >= 8; fs--)
+                        {
+                            var wl = KWrapRich(l2, fs, r.width - 18).Split('\n');
+                            l2w = "<size=" + fs + ">" + (wl.Length > 2 ? wl[0] + "\n" + wl[1] + "…" : string.Join("\n", wl)) + "</size>";
+                            if (wl.Length <= 2) break;
+                        }
+                    Lbl(new Rect(r.x + 8, r.yMax - 66, r.width - 16, 32), l2w, cmpSt);
                 }
-                var b = new Rect(r.x + 14, r.yMax - 36, r.width - 28, 26);
+                var b = new Rect(r.x + 14, r.yMax - 33, r.width - 28, 24);
                 GUI.color = ov ? new Color(0.24f, 0.47f, 0.31f, k) : new Color(0.12f, 0.16f, 0.22f, k); GUI.DrawTexture(b, white);
                 Frame(b, ov ? new Color(0.63f, 0.94f, 0.75f, k) : new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
                 Lbl(b, "<size=13>" + (ov ? Loc.T("▸ 이걸로 장착") : Loc.T("고르기")) + "</size>", center);
                 if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; return; }
             }
+            {   // 🔩 내 다섯 칸 — 카드에 올린 칸이 빛난다 (시안 B)
+                float bw = 150, bg = 8, bx = vw / 2 - (bw * 5 + bg * 4) / 2, by = y0 + ch + 12;
+                int hs2 = offerHover >= 0 && offerHover < n ? Parts.Defs[sim.S.offer[offerHover]].slot : -1;
+                for (int sl = 0; sl < 5; sl++)
+                {
+                    var br = new Rect(bx + sl * (bw + bg), by, bw, 34); var sc = SlotCol[sl]; bool on = sl == hs2;
+                    int cur = sim.S.parts != null && sim.S.parts.Length == 5 ? sim.S.parts[sl] : -1;
+                    GUI.color = on ? new Color(sc.r * 0.3f, sc.g * 0.3f, sc.b * 0.3f, k) : new Color(0.06f, 0.08f, 0.12f, k); GUI.DrawTexture(br, white);
+                    Frame(br, new Color(sc.r, sc.g, sc.b, (on ? 1f : 0.35f) * k), on ? 2 : 1); GUI.color = new Color(1, 1, 1, k);
+                    Lbl(new Rect(br.x + 8, br.y + 1, br.width - 12, 16), "<size=10><color=#" + ColorUtility.ToHtmlStringRGB(sc) + ">" + Parts.SlotName[sl] + "</color></size>", label);
+                    Lbl(new Rect(br.x + 8, br.y + 15, br.width - 12, 18), Fit(cur < 0 ? Loc.T("<color=#5f6878>비어 있음</color>") : "<color=#e8edf3>" + Parts.Defs[cur].name + "</color>", 11, br.width - 14, label, 8), label);
+                }
+            }
+            y0 += 46;
             Lbl(new Rect(vw / 2 - 400, y0 + ch + 12, 800, 20), Fit("<color=#8a96aa>" + Loc.T("칸이 차 있으면 지금 부품과 바꿔 끼움 — 빠진 부품은 고철로 팔림") + "</color>", 12, 790, center, 9), center);
             double skip = double.MaxValue; foreach (var id in sim.S.offer) skip = System.Math.Min(skip, sim.ScrapValue(id));
             var sb = new Rect(vw / 2 - 120, y0 + ch + 40, 240, 30);

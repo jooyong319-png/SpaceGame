@@ -56,6 +56,28 @@ static class Program
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (double.TryParse(Environment.GetEnvironmentVariable("LOANMULT"), out double lm)) SweepSim.LoanMult = lm;
         if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 6; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && SweepSim.ZoneNeed(i)) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + ":" + SweepSim.Nodes[i].first); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" ", ids)); } return; }
+        if (args.Length > 0 && args[0] == "cert")
+        {   // 🛰 10-17 관문을 깬 판에 공로주 기록이 남는지 (사장님 「보스 잡았는데 아무것도 없다」)
+            var sim = new SweepSim(null, null, 7); sim.AutoSellGifts = false;
+            sim.S.bill = 3; sim.S.cash = 1e12; sim.StartRun();
+            var gj = sim.GateJunk; Console.WriteLine("gate=" + (gj != null) + " ready=" + sim.GateReady + " mk=" + (sim.Mk != null) + " frontier=" + sim.Frontier);
+            if (gj != null)
+            {
+                gj.hp = 0; var km = typeof(SweepSim).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                km.Invoke(sim, new object[] { gj, 0, 1.0 });
+                Console.WriteLine("after kill: gateStock=" + sim.R.gateStock + " amt=" + sim.R.gateAmt + " dead=" + gj.dead);
+                for (int i = 0; i < 3000 && !sim.R.over; i++) { sim.R.fuel = 0; sim.Tick(0.05, 480, 300, false, false); }
+                Console.WriteLine("run over=" + (sim.LastRun ?? sim.R).over + " gateStock=" + (sim.LastRun ?? sim.R).gateStock + " earned=" + (sim.LastRun ?? sim.R).Earned);
+            }
+            return;
+        }
+        if (args.Length > 0 && args[0] == "cells")
+        {   // 🌳 10-17 트리 빈자리 찾기 — 칸이 차지한 자리를 격자로 (. = 빈 곳)
+            var occ = new Dictionary<(int, int), string>();
+            for (int i = 0; i < SweepSim.NodeCount; i++) { var id = SweepSim.Nodes[i].id; if (!SweepSim.Layout.TryGetValue(id, out var pl)) continue; int n = SweepSim.Tiles(i); for (int j = 1; j <= n; j++) occ[(pl.x + pl.dx * (j - 1), pl.y + pl.dy * (j - 1))] = id; }
+            for (int y = -12; y <= 12; y++) { var sb = new System.Text.StringBuilder(); sb.Append(y.ToString().PadLeft(3) + " "); for (int x = -10; x <= 8; x++) sb.Append(occ.TryGetValue((x, y), out var o) ? (o.Length > 6 ? o.Substring(0, 6) : o).PadRight(7) : ".      "); Console.WriteLine(sb); }
+            return;
+        }
         if (args.Length > 0 && args[0] == "econ") { Econ(args.Length > 1 && int.TryParse(args[1], out int en) ? en : 10); return; }   // 💰 경제 진단 — 돈이 남는지 · 칸이 싼지 · 판 길이
         if (args.Length > 0 && args[0] == "bal") { Balance(args.Length > 1 && int.TryParse(args[1], out int bn) ? bn : 20); return; }   // 📊 밸런스 보고서
         if (args.Length > 0 && args[0] == "test") { Environment.ExitCode = Tests.RunAll(args.Length > 1 && int.TryParse(args[1], out int tn) ? tn : 12); return; }   // 🧪 헤드리스 테스트

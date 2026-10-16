@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit.Sim
         // ───────────────────────── 궤도 셋 (§4-1)
         // 🪐 행성 다섯 — 궤도 자리 (09-23 사장님 「여러 행성을 청소해 주는 느낌」). 청구서를 갚으면 허가증이 팔리고, 돈 내고 연다
         // spin 궤도 도는 빠르기 · hp 잔해 체력 배율 · pull 안쪽으로 끌리는 힘(목성) · gap 띠 가운데 빈 틈(토성 두 겹 고리) · storm 모래 폭풍(화성, 화면만)
-        public struct OrbitDef { public string name, desc; public double bi, bo, mult, att, spin, hp, pull, gap, permit; public int sell; public bool storm; public double[] mix; public int nMin, nMax; public int[] forms, events; }
+        public struct OrbitDef { public string name, desc; public double bi, bo, mult, att, spin, hp, pull, gap, permit; public int sell; public bool storm, shard; public double[] mix; public int nMin, nMax; public int[] forms, events; }
         public static readonly OrbitDef[] Orbits =
         {
             new OrbitDef { name = Loc.T("지구"), desc = Loc.T("기본 궤도"),                         bi = 150, bo = 296, mult = 1, att = 0.10, spin = 1,    hp = 1,   sell = 0, permit = 0,       mix = new double[] { 60, 22, 4, 2, 5, 4, 1.2 },  nMin = 127, nMax = 212, forms = new[] { 0, 0 },       events = new[] { 0, 1 } },
@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit.Sim
             new OrbitDef { name = Loc.T("목성"), desc = Loc.T("잔해를 안쪽으로 모으는 중력 · 장갑판"), bi = 188, bo = 357, mult = 4.5, att = 0.30, spin = 1.3,  hp = 1.6, sell = 5, permit = 2000000,  pull = 9, mix = new double[] { 40, 18, 10, 6, 5, 8, 2.5 }, nMin = 238, nMax = 392, forms = new[] { 3, 4, 1 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("토성"), desc = Loc.T("두 겹 고리 · 케이블 망"),            bi = 150, bo = 345, mult = 6.5, att = 0.30, spin = 0.9,  hp = 2.0, sell = 6, permit = 6000000, gap = 0.28, mix = new double[] { 38, 18, 8, 8, 5, 6, 3 }, nMin = 257, nMax = 415, forms = new[] { 2, 2, 3, 4 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("소행성대"), desc = Loc.T("암석 무리 · 단단한 잔해 · 광석"),     bi = 140, bo = 330, mult = 3.2, att = 0.28, spin = 1.2,  hp = 1.45, sell = 4, permit = 200000,   mix = new double[] { 44, 20, 12, 4, 5, 7, 2 },   nMin = 205, nMax = 350, forms = new[] { 1, 3, 0 }, events = new[] { 2, 3 } },
-            new OrbitDef { name = Loc.T("천왕성"), desc = Loc.T("옆으로 누운 궤도 · 얼음 결정"),       bi = 180, bo = 380, mult = 10, att = 0.35, spin = 0.8,  hp = 2.8, sell = 8, permit = 15000000, pull = 6, mix = new double[] { 34, 18, 10, 9, 5, 8, 4 }, nMin = 280, nMax = 440, forms = new[] { 2, 3, 4 }, events = new[] { 3, 4 } },
+            new OrbitDef { name = Loc.T("천왕성"), desc = Loc.T("얼음 결정 · 부서지면 파편이 흩어짐"),   bi = 180, bo = 380, mult = 10, att = 0.35, spin = 0.8,  hp = 2.8, sell = 8, permit = 15000000, shard = true,   /* 10-17 사장님 「천왕성부터 쓰레기 쭉 모이는 것 빼고 다른 효과」 — 당김(pull 6) 대신 얼음 결정 */ mix = new double[] { 34, 18, 10, 9, 5, 8, 4 }, nMin = 280, nMax = 440, forms = new[] { 2, 3, 4 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("해왕성"), desc = Loc.T("초속 폭풍 · 무거운 잔해"),           bi = 175, bo = 390, mult = 15, att = 0.38, spin = 1.4,  hp = 3.8, sell = 10, permit = 30000000, storm = true, mix = new double[] { 32, 16, 10, 10, 5, 9, 5 }, nMin = 300, nMax = 460, forms = new[] { 3, 4, 2 }, events = new[] { 4, 3 } },
             new OrbitDef { name = Loc.T("카이퍼 벨트"), desc = Loc.T("태양계 끝 · 고대 탐사선 · 혜성"),   bi = 150, bo = 400, mult = 24, att = 0.40, spin = 0.6,  hp = 5.2, sell = 14, permit = 60000000, gap = 0.2, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("오르트 구름"), desc = Loc.T("얼음 혜성 떼 · 단단하고 느림"),   bi = 155, bo = 410, mult = 24, att = 0.42, spin = 0.5,  hp = 7.2, sell = 18, permit = 60000000, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
@@ -205,8 +205,10 @@ namespace SalvageRun.Orbit.Sim
             // 🎟 10-06 복권 칸 둘 더 — 맨 뒤에만 (저장 규칙)
             N("l_wild", "eco", Loc.T("와일드 별"), Loc.T("즉석 복권 8% 확률로 한 칸이 ★ — 아무 그림으로 쳐 줌"), new[] { "l_luck" }, 1, 6000, 1, 1, 0, 0),
             N("l_again", "eco", Loc.T("다시 긁기"), Loc.T("즉석 복권 꽝이면 25% 확률로 공짜 표 1장"), new[] { "l_free" }, 1, 4000, 1, 1, 0, 0),
+            N("e_convoy", "eco", Loc.T("호송 계약"), Loc.T("판마다 금고 호송대가 한 번 더 지나감 · 2단계 큰 금고 컨테이너 · 3단계 두 줄"), new[] { "e_att" }, 3, 900, 2.2, 3, 1, 0),   // 🚚 10-17 사장님 「금고차 · 연료선은 스킬로 · 다양하게」
+            N("s_tanker", "claw", Loc.T("연료 보급 계약"), Loc.T("판마다 연료 보급선이 한 번 더 · 2단계 연료통 둘 · 3단계 셔틀 두 대"), new[] { "c_fuel" }, 3, 300, 2.2, 3, 1, 0),
         };
-        public const int NodeCount = 136;
+        public const int NodeCount = 138;   // 10-17 호송 계약 · 연료 보급 계약 (끝에 붙임 — 저장은 순서로 읽는다)
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("번개"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동 빔"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건") };
@@ -249,6 +251,8 @@ namespace SalvageRun.Orbit.Sim
             { "b_pack", new TreeSpot { par = "b_chain", tile = 5, x = 9, y = 8, dx = 0, dy = 1 } },
             { "o_wide", new TreeSpot { par = "c_fuel", tile = 1, x = -2, y = -1, dx = -1, dy = 0 } },
             { "e_val", new TreeSpot { par = "R", tile = 0, x = -1, y = 1, dx = 0, dy = 1 } },
+            { "e_convoy", new TreeSpot { par = "e_att", tile = 1, x = -2, y = 6, dx = -1, dy = 0 } },
+            { "s_tanker", new TreeSpot { par = "c_fuel", tile = 2, x = -3, y = -2, dx = -1, dy = 0 } },
             { "e_vault", new TreeSpot { par = "e_val", tile = 4, x = -2, y = 4, dx = -1, dy = 0 } },
             { "e_att", new TreeSpot { par = "e_val", tile = 5, x = -2, y = 5, dx = -1, dy = 0 } },
             { "e_quest", new TreeSpot { par = "e_val", tile = 2, x = -2, y = 2, dx = -1, dy = 0 } },

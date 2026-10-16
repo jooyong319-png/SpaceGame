@@ -38,6 +38,8 @@ namespace SalvageRun.Orbit.Sim
             {
                 r.ev1 = ev[rng.Next(ev.Length)]; r.ev1T = Rnd(6, 9);
                 if (r.max >= 24) { r.ev2 = ev[rng.Next(ev.Length)]; r.ev2T = Rnd(13, 16); }
+                if (Lv("s_tanker") > 0) { r.ev3 = 0; r.ev3T = Rnd(3.5, 5); }        // ⛽ 연료 보급 계약 — 판 앞쪽에 한 번 더
+                if (Lv("e_convoy") > 0) { r.ev4 = 3; r.ev4T = Rnd(10, 12); }        // 🚚 호송 계약 — 판 가운데 한 번 더
             }
             r.collector = false;                                        // 추심선은 대출로 바뀌며 쉰다
             // 블랙박스 — 청구서 2 뒤 · 판마다 25%
@@ -202,6 +204,9 @@ namespace SalvageRun.Orbit.Sim
                     for (int i = 0; i < 5; i++) { var v = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * i * 30, y0 + Rnd(-8, 8), vx, 0, 99); v.convoy = true; }
                     var e1 = SpawnFree(Sat, x0 + (ltr ? 1 : -1) * 30, y0, vx, 0, 99, Att.Armor); e1.convoy = true;
                     var e2 = SpawnFree(Sat, x0 - (ltr ? 1 : -1) * 170, y0, vx, 0, 99, Att.Armor); e2.convoy = true;
+                    int cv = Lv("e_convoy");
+                    if (cv >= 2) { var bg = SpawnFree(Big, x0 - (ltr ? 1 : -1) * 60, y0 - 26, vx, 0, 99); bg.convoy = true; }   // 🚚 큰 금고 컨테이너 (잔해로)
+                    if (cv >= 3) for (int i = 0; i < 5; i++) { var v2 = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * (i * 30 + 15), y0 + 44 + Rnd(-6, 6), vx, 0, 99); v2.convoy = true; }   // 두 줄
                 }
                     break;
                 case 4:
@@ -284,6 +289,11 @@ namespace SalvageRun.Orbit.Sim
             r.chainT -= dt;
             if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding) { ChainPay(); r.chain = 0; r.tier = 0; }
 
+            if (shardQ.Count > 0)
+            {   // ❄ 얼음 결정 — 부서진 자리에서 파편 셋이 튀어 나간다 (연쇄 거리)
+                foreach (var q in shardQ) { for (int i = 0; i < 3; i++) { double a = Rnd(0, Math.PI * 2), sp = Rnd(60, 130); SpawnFree(Chip, q.x, q.y, Math.Cos(a) * sp, Math.Sin(a) * sp * Tilt, 1.4); } Emit(SwEv.Shatter, q.x, q.y, 0, 2); }
+                shardQ.Clear();
+            }
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
             r.junk.RemoveAll(d => d.dead && !r.packed.Contains(d));
             int target = r.clean ? 400 : JunkTarget, alive = Alive();
@@ -323,6 +333,8 @@ namespace SalvageRun.Orbit.Sim
             }
             Check(ref r.ev1T, ref r.ev1Warn, r.ev1);
             Check(ref r.ev2T, ref r.ev2Warn, r.ev2);
+            Check(ref r.ev3T, ref r.ev3Warn, r.ev3);
+            Check(ref r.ev4T, ref r.ev4Warn, r.ev4);
             if (r.collector && r.t > 6) { r.collector = false; Collector(); }
             if (StormOn && r.stormLeft <= 0) { r.stormLeft = 1; r.stormT = 0.15; }       // 폭풍 동안 고철 줄기
             if (r.stormLeft > 0)
@@ -353,6 +365,9 @@ namespace SalvageRun.Orbit.Sim
                     bool ltr = Rnd() < 0.5; double y0 = EY - Bo * Tilt * Rnd(0.5, 0.8), x0 = ltr ? -30 : 990;
                     Emit(SwEv.EvAt, ltr ? 90 : 870, y0, 55, 0, ltr ? "▶" : "◀");
                     var f = SpawnFree(Fuel, x0, y0, (ltr ? 1 : -1) * 170, 0, 99); f.convoy = true;
+                    int tk = Lv("s_tanker");
+                    if (tk >= 2) { var f2 = SpawnFree(Fuel, x0 - (ltr ? 1 : -1) * 46, y0 + 30, (ltr ? 1 : -1) * 170, 0, 99); f2.convoy = true; }   // 큰 탱크 — 연료통 둘
+                    if (tk >= 3) { var f3 = SpawnFree(Fuel, x0 - (ltr ? 1 : -1) * 260, y0 + 60, (ltr ? 1 : -1) * 170, 0, 99); f3.convoy = true; }   // 셔틀 두 대
                     break;
                 }            // ⛽ 09-27 사장님 「연료통이 한 번에 많이 날아오지 말고 하나만」 — 다섯이 와도 한 판 되찾는 한도(25%)에 막혀 한두 개만 찼다
                 case 1:

@@ -1919,3 +1919,21 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 공짜 복권	Free tickets
 장!	!
 공짜 표 다 쓰면 닫기	Use all free tickets to close
+<color=#9ff0bf>빈 칸에 바로 장착</color>	<color=#9ff0bf>Empty slot · equips now</color>
+지금	Now
+빠짐	comes out
+<color=#5f6878>비어 있음</color>	<color=#5f6878>Empty</color>
+호송 계약	Convoy Contract
+판마다 금고 호송대가 한 번 더 지나감 · 2단계 큰 금고 컨테이너 · 3단계 두 줄	One more vault convoy each run · Lv2 big vault container · Lv3 two rows
+연료 보급 계약	Tanker Contract
+판마다 연료 보급선이 한 번 더 · 2단계 연료통 둘 · 3단계 셔틀 두 대	One more fuel shuttle each run · Lv2 two canisters · Lv3 two shuttles
+호송대 +1	Convoy +1
++ 큰 금고	+ big vault
++ 두 줄	+ two rows
+보급선 +1	Shuttle +1
++ 연료통 둘	+ two canisters
++ 셔틀 두 대	+ two shuttles
+다음 속보가 여기에 미리 뜸	The next headline shows up here early
+<size=15><b><color=#ffdf95>다음 속보가 여기에 미리 뜸</color></b></size>	<size=15><b><color=#ffdf95>The next headline shows up here early</color></b></size>
+얼음 결정 · 부서지면 파편이 흩어짐	Ice crystals · broken debris scatters shards
+얼음 결정	Ice crystals

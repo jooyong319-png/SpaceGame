@@ -180,7 +180,7 @@ namespace SalvageRun.Orbit
         {
             try
             {
-                var S = sim.S; var R = sim.R; var g = sim.GateJunk;
+                var S = sim.S; var R = sim.LastRun ?? sim.R; var g = sim.GateJunk;
                 double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_")) continue; h += System.Math.Min(S.lv[i], nd.max); m += nd.max; }
                 string path = PlayLogPath;
                 if (System.IO.File.Exists(path)) { string head; using (var rd = new System.IO.StreamReader(path)) head = rd.ReadLine(); if (head != PlayLogHead) System.IO.File.Move(path, path.Replace(".tsv", "_old_" + System.DateTime.Now.ToString("MMdd_HHmm") + ".tsv")); }   // 칸이 바뀌면 옛 기록은 따로 보관

@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit.Sim
             foreach (var w in new[] { "vac", "mag" }) Add(FamHole, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             Add(FamHole, "b_n", "s_speed", "b_pr", "b_cap", "b_pf", "b_pack", "q_sling", "m_bh", "i_bh", "k_bh");
             Add(FamDrone, "d_n", "d_spd", "d_reach", "d_mag", "d_sig", "d_grade", "d_fix", "d_pair", "d_fact", "m_drone", "m_dcount", "i_drone", "k_drone", "x_arm_drone", "x_drone_bh");
-            Add(FamMoney, "e_val", "e_vault", "e_att", "e_quest", "e_talk", "e_tip", "e_save", "e_guard", "e_used", "e_shop", "a_open", "a_auto", "a_read", "a_ins", "a_big",
+            Add(FamMoney, "e_val", "e_convoy", "s_tanker", "e_vault", "e_att", "e_quest", "e_talk", "e_tip", "e_save", "e_guard", "e_used", "e_shop", "a_open", "a_auto", "a_read", "a_ins", "a_big",
                 "q_insider", "q_rage", "q_front", "q_debt", "q_tour", "q_gold", "l_more", "l_luck", "l_free", "l_jack", "l_wild", "l_again", "m_val", "i_eco", "k_eco", "x_eco_route", "x_bh_eco");
             return m;
         }

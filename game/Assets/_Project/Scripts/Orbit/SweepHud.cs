@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit
 
         public void OnRunEnd()
         {
-            bankruptArmed = false; last = sim.R; resultT = 2.6f; flow = 1;
+            bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1;
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
             if (last.gateStock >= 0) { certOpen = true; certStampT = -1; }
             freeGot = sim.S.freeTix - freeAtGo; freePopAt = freeGot > 0 ? Time.unscaledTime + 1.6f : -1;   // 🎟 10-16 사장님 「공짜 복권 얻은 줄도 모르겠어 · 끝나면 바로 까게」   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
@@ -184,6 +184,7 @@ namespace SalvageRun.Orbit
                 GUI.enabled = true;
                 if (loanOpen) LoanWin();
                 FreeLottoPop();
+                InsiderFocus();
                 if (lottoOpen) LottoWin();
                 if (hireOpen) HireWin();
                 if (certOpen && flow == 1) CertWin();

@@ -245,13 +245,14 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Rail, sx, sy, hit.Count, 0, null, sx + ux * len, sy + uy * len);
         }
 
+        public double TowR => Lv("c_magnet") > 0 ? Math.Max(ClawR, PickR) + 40 + 20 * Lv("c_magnet") : 0;   // 🧲 견인 빔 반지름 (화면에도 그린다)
         void Claw(double dt)
         {
             var r = R;
             r.next -= dt;
             if (Lv("c_magnet") > 0)
             {
-                double mr = Math.Max(ClawR, PickR) + 40 + 20 * Lv("c_magnet");
+                double mr = TowR;
                 foreach (var d in r.junk)
                 {
                     if (d.dead || d.k != Chip) continue;
@@ -631,6 +632,7 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.SkillReady, r.ax, r.ay, 1);
         }
 
+        readonly List<(double x, double y)> shardQ = new List<(double x, double y)>();
         public static double VolleyGateK = 0.35;                                // 전탄 발사 중 관문이 받는 피해 배수
         public static long DbgHits, DbgOneShot, DbgKills;                      // 📊 봇 진단 (tools/pacing econ) — 맞은 수 · 한 방 · 부서진 수
         void Hit(Junk d, int dmg, int src, bool spread)
@@ -710,6 +712,7 @@ namespace SalvageRun.Orbit.Sim
             DbgKills++;
             if (d.dead) return;
             d.dead = true;
+            if (Orbits[S.orbit].shard && d.k != Chip && Rnd() < 0.35) shardQ.Add((d.x, d.y));   // ❄ 천왕성 얼음 결정 — 파편은 판 틱에서 뿌린다 (목록을 도는 중일 수 있다)
             if (d.frz > 0 && (Lv("w_frz") > 0 || Ship == 5) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
             var r = R;
             r.broke++; M.broken++;
@@ -796,9 +799,10 @@ namespace SalvageRun.Orbit.Sim
             double v = r.chainBank; r.chainBank = 0;
             Emit(SwEv.ChainPay, r.chainX, r.chainY, v, r.chain);
         }
+        public SweepRun LastRun;                                                // 🛰 10-17 막 끝난 판 — 관문을 깨면 EndRun 안에서 다음 행성 Preview() 가 R 을 새것으로 바꿔, 결산이 빈 판(벌이 0 · 공로주 없음)을 읽었다
         void EndRun()
         {
-            var r = R;
+            var r = R; LastRun = r;
             ChainPay();                                                         // 판이 끝나도 남은 연쇄 보너스는 준다
             r.over = true; M.totalRuns++;
             if (r.clean)
