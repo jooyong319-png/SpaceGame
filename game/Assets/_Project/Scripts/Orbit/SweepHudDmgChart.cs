@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
 
             bool tall = RT.height > 200;                                        // 🗂 10-17 「다음 청구서」 판을 빼고 피해 판을 위아래로 크게 — 도넛 크게 · 한 줄에 하나 + 막대
             // 도넛 — 결과가 열리며 한 바퀴 차오른다
-            var dr = tall ? new Rect(RT.x + 18, RT.y + 44, 150, 150) : new Rect(RT.x + 14, RT.y + 28, 86, 86);
+            var dr = tall ? new Rect(RT.x + 18, RT.y + 34 + Mathf.Max(10, (RT.height - 34 - 150) / 2), 150, 150) : new Rect(RT.x + 14, RT.y + 28, 86, 86);   // 10-17 큰 판에선 도넛을 위아래 가운데로
             float k = Mathf.Clamp01(tally);
             if (Event.current.type == EventType.Repaint && (donutTex == null || Mathf.Abs(k - donutK) > 0.01f)) { donutK = k; BuildDonut(tot, k); }
             if (donutTex != null) GUI.DrawTexture(dr, donutTex);
@@ -51,7 +51,8 @@ namespace SalvageRun.Orbit
                 float tx = dr.xMax + 18, tw = RT.xMax - 14 - tx, trh = Mathf.Min(22f, (RT.height - 40) / Mathf.Max(1, dmgItems.Count));
                 for (int i = 0; i < dmgItems.Count; i++)
                 {
-                    var it = dmgItems[i]; float y = RT.y + 34 + i * trh, share = (float)(it.v / tot);
+                    float ty0 = dmgItems.Count <= 4 ? dr.center.y - dmgItems.Count * trh / 2 : RT.y + 34;   // 10-17 줄이 적으면 도넛 옆 가운데에 (한 줄이면 판 위에만 붙어 휑했다)
+                    var it = dmgItems[i]; float y = ty0 + i * trh, share = (float)(it.v / tot);
                     GUI.color = it.c; GUI.DrawTexture(new Rect(tx, y + 5, 9, 9), white);
                     GUI.color = new Color(it.c.r, it.c.g, it.c.b, 0.28f); GUI.DrawTexture(new Rect(tx + 13, y + trh - 5, (tw - 13) * share * k, 3), white); GUI.color = Color.white;
                     string pc = (share * 100).ToString(share < 0.1 ? "0.0" : "0") + "%";

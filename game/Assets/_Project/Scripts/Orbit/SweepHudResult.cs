@@ -39,6 +39,31 @@ namespace SalvageRun.Orbit
             return k >= 0 && k < resJunk.Length ? resJunk[k] : null;
         }
 
+        /// <summary>📈 10-17 사장님 「결산 빈 곳에 주식을 좀 더 자세히」 — 가장 많이 움직인 종목 줄 + 이번 판 속보 (칸이 남는 만큼)</summary>
+        void StockDetail(Rect L, ref float ly, int maxRows, float keep)
+        {
+            var st = sim.Mk.M.st; float bottom = L.yMax - 8 - keep;   // keep = 아래 「빚 상환으로 떼인 것」 줄 자리
+            var mv = new List<int>(); for (int i = 0; i < runStockSh.Length; i++) if (runStockSh[i] > 0 && runStockPx[i] > 0) mv.Add(i);
+            mv.Sort((a, b) => System.Math.Abs(runStockSh[b] * (st[b].price - runStockPx[b])).CompareTo(System.Math.Abs(runStockSh[a] * (st[a].price - runStockPx[a]))));
+            MarketNews nw = null; foreach (var n in sim.Mk.M.news) if (n.t >= runMkClock) nw = n;
+            int rows = Mathf.Min(maxRows, mv.Count, Mathf.FloorToInt((bottom - ly) / 18));   // 종목 줄이 먼저 · 속보는 남으면
+            for (int r = 0; r < rows; r++)
+            {
+                int i = mv[r]; double p = runStockPx[i], d = runStockSh[i] * (st[i].price - p), pc = (st[i].price / p - 1) * 100;
+                string hx = d >= 0 ? "#ff5c5c" : "#5494ff", ar = d >= 0 ? "▲" : "▼";
+                string right = "<size=13><color=" + hx + ">" + (pc >= 0 ? "+" : "") + pc.ToString("0.0") + "%</color>  <color=#8a93a3>" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "</color></size>";
+                float rw = cost.CalcSize(new GUIContent(right)).x;
+                Lbl(new Rect(L.x + 26, ly - 2, L.width - 52 - rw, 21), Fit("<color=" + hx + ">" + ar + "</color> <color=#c8d0dc>" + Market.Defs[i].name + "</color>", 13, L.width - 56 - rw, label, 9), label);
+                Lbl(new Rect(L.x + 26, ly - 2, L.width - 44, 21), right, cost);   // 줄 간격 18 · 글자 칸 21 (13 크기 줄 높이)
+                ly += 18;
+            }
+            if (nw != null && ly + 18 <= bottom)
+            {
+                Lbl(new Rect(L.x + 26, ly - 1, L.width - 44, 21), Fit(Loc.T("<color=#ffc65a>속보</color>") + " <color=#8a93a3>" + Loc.TC(nw.head) + "</color>", 12, L.width - 44, label, 8), label);
+                ly += 20;
+            }
+        }
+
         void FlowResult()
         {
             var S = sim.S; var R = last;
@@ -69,7 +94,7 @@ namespace SalvageRun.Orbit
             GUI.matrix = mBig;
 
             // 왼쪽 — 이번 출동: 부순 것 종류별 · 합계
-            var L = new Rect(cx - 420, 140, 410, R.gateStock >= 0 ? 272 : 250);   // 🛰 관문 보상 띠가 들어가면 조금 길게 (아래 단추는 420)
+            var L = new Rect(cx - 420, 132, 410, 282);                          // 🛰 관문 보상 띠 · 📈 종목별 줄 (아래 단추는 420)   // 🛰 관문 보상 띠가 들어가면 조금 길게 (아래 단추는 420)
             Panel2(L, null);
             float y = L.y + 14;
             void Line2(string k, string v) { Lbl(new Rect(L.x + 18, y, L.width - 36, 26), "<size=18>" + k + "</size>", label); Lbl(new Rect(L.x + 18, y, L.width - 36, 26), "<size=18>" + v + "</size>", cost); y += 34; }
@@ -115,7 +140,9 @@ namespace SalvageRun.Orbit
                     Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), Loc.T("<size=16>내 주식 이번 판</size>"), label);
                     Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), "<size=16><color=" + hx + ">" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "  (" + (d >= 0 ? "+" : "") + (d / v0 * 100).ToString("0.0") + "%)</color></size>", cost);
                     ly2 += 28;
+                    StockDetail(L, ref ly2, R.gateStock >= 0 ? 0 : 3, R.cut >= 1 ? 24 : 0);
                 }
+                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5a6475>주식 없음 · 조종실에서 매수</color></size>"), label); ly2 += 24; }
             }
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
             if (R.gateStock >= 0 && R.gateStock < Market.Defs.Length)
@@ -154,7 +181,7 @@ namespace SalvageRun.Orbit
             // 오른쪽 위 — 📊 무기별 피해 원그래프 (09-27 사장님 「출동 결과에서 어떤 무기들이 데미지 넣었는지 원그래프 · 블랙홀 기타 다 포함 · 잔잔바리는 기타로」)
             // 연체가 이어져 사실상 못 갚는 벽 — 아래에 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
             bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
-            var RT = new Rect(cx + 10, 140, 410, stuck ? 120 : 250);           // 10-17 사장님 「다음 청구서 판 필요?」 → 빼고 피해 판을 아래까지
+            var RT = new Rect(cx + 10, 132, 410, stuck ? 120 : 282);           // 10-17 사장님 「다음 청구서 판 필요?」 → 빼고 피해 판을 아래까지
             Panel2(RT, Loc.T("이번 판 피해 — 곳별"));
             DmgChart(RT, R, tally);
             var RB = new Rect(cx + 10, 270, 410, 120);
