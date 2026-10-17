@@ -10,7 +10,7 @@
 > 보고: 바퀴마다 개발 현황 페이지(Jd5GLFEgpK4DoA9MawawhZ)는 건드리지 않고, 보고 페이지 하나(아래 주소)를 계속 갱신한다.
 > 커밋: git -c user.name=jooyco -c user.email=jooyco319@gmail.com commit · 끝줄 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
-보고 페이지: https://claude.ai/artifact/AGnFyvzBFJKki5FFArQKhW (10-10 저녁 · 계정이 바뀌면 안 보일 수 있음 — 그때 지금 계정으로 새로 올리고 여기 적기). 예전 57tjcute9pSHbbTMtUxrT8 · HkHjiJW4FZWAp2f7iPKRUu
+보고 페이지: https://claude.ai/artifact/YTVpoNncEvM7SpQC2PjRQ3 (10-17 · 지금 계정) · 옛 AGnFyvzBFJKki5FFArQKhW (10-10 저녁 · 계정이 바뀌면 안 보일 수 있음 — 그때 지금 계정으로 새로 올리고 여기 적기). 예전 57tjcute9pSHbbTMtUxrT8 · HkHjiJW4FZWAp2f7iPKRUu
 - 갱신 방법: scratchpad/polish/entries.json 끝에 한 줄 추가(id · title · kind ok|mk|no · commit · desc · imgs) → 그림은 scratchpad/polish/ 에 저장 → python build.py → Artifact 를 url 위 주소로 다시 올림(files 에 새 그림만 추가)
 - 캡처 요령: 스크립트 안에서 상태를 바꾼 뒤 40프레임 이상 기다렸다 찍기(같은 프레임에 찍으면 이전 화면) · 결산은 h.OnRunEnd() 후 flow=1 · 가게는 lobby=false · flow=5 · 첫 방문 대사는 M.flags 에 "dlg:shop" 넣어 끔
 - 찍기 요령 3: EditorApplication.update 는 게임 프레임보다 훨씬 자주 돈다 → 기다림은 프레임 수 말고 timeSinceStartup 초로
@@ -44,6 +44,9 @@
 - [x] 잘림 검사에 출동 중 관문 이름표 · 사건 띠 장면 넣기 (10-10 사장님이 직접 찾은 관문 이름표 잘림을 검사가 못 잡음)
   - 검사가 글의 칸만 보고 바깥 상자는 안 봤음 → 「상자 밖」 검사(ProbeIn) 추가 · 관문 11개 × 방어막/열림 · 사건 5종 예고 띠 · 발생 이름표를 한 · 영으로
   - 바로 15곳 찾아 고침: 예고 띠 큰 제목 아래 잘림(칸 36→40) · 영어 관문 6곳 「→ 다음 행성」이 「%」를 덮음(맞춤 크기) · 영어 「Earth」가 「Settings」 단추에 가려짐 · 예고 띠가 뜨면 위쪽 관문 이름표가 띠 제목을 덮음(띠 아래로)
+
+- [x] 10-17 새 칸 넷(폭발 탱크 · 기폭 장치 · 호송 계약 · 연료 보급 계약)이 아이콘 없이 빈 네모 → IconAlias 로 비슷한 칸 아이콘 빌림 (c66052d). 새 칸을 붙이면 IconAlias 도 꼭
+  - 캡처용 SweepHud.TileOfNode(id) — RunCommand 는 System.Reflection 금지라 gtiles 를 못 읽음
 
 ## 훑을 화면 (위부터)
 - [x] 로비 (한 · 영)
