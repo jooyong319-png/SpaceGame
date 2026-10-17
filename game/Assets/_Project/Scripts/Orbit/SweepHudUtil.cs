@@ -56,7 +56,9 @@ namespace SalvageRun.Orbit
             for (int guard = 0; guard < 3; guard++)
             {
                 string last = lines[n - 1], prev = lines[n - 2];
-                if (System.Text.RegularExpressions.Regex.Replace(last, "<[^>]+>|\\s", "").Length > 3) return;   // 공백 빼고 세 글자 이하면 짧다
+                string lp = System.Text.RegularExpressions.Regex.Replace(last, "<[^>]+>", "").Trim();
+                bool shortLast = lp.Replace(" ", "").Length <= 3 || (lp.IndexOf(' ') < 0 && lp.Length <= 5);   // 공백 빼고 세 글자 이하 · 또는 낱말 하나 다섯 글자 이하(「×1.3」)
+                if (!shortLast) return;
                 int sp = prev.LastIndexOf(' '); if (sp <= 0) return;
                 string cand = prev.Substring(sp + 1) + " " + last;
                 if (!fits(cand)) return;
