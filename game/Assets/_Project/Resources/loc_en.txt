@@ -216,7 +216,7 @@
 드론 등급	Drone Grade
 드론이 더 큰 잔해도 한 번에 수집 — 조각 → 죽은 위성 → 금고 위성 → 로켓 동체	Drones collect bigger debris in one hit — scrap → dead satellite → vault satellite → rocket body
 급유 드론	Refuel Drone
-드론이 연료 보충 — 연료 +1초 (단계마다)	Drones top up your fuel — fuel +1s (per level)
+드론이 부순 잔해에서 연료를 주워 옴 · 6% 확률로 연료 +0.5초 (단계마다 +6%)	Drones scavenge fuel from what they break · 6% chance of +0.5s fuel (+6% per level)
 편대	Formation
 드론이 한 번에 2개씩 공격	Drones hit two targets at once
 드론 공장	Drone Factory
@@ -228,7 +228,7 @@
 블랙홀 빈도	Black Hole Rate
 블랙홀이 열리는 확률 +0.25% (단계마다)	Black hole chance +0.25% (per level)
 흡입 반경	Pull Radius
-블랙홀 흡수 범위 260, 단계마다 +30 — 큰 잔해 · 장갑판도 흡수	Black hole pull range 260, +30 per level — even large wrecks and armor get pulled in
+블랙홀 흡수 범위 260, 단계마다 +30 · 큰 잔해 · 장갑판은 가운데서 갈려 나감	Black hole pull range 260, +30 per level · large wrecks and armor get ground down in the middle
 블랙홀 용량	Black Hole Capacity
 블랙홀이 터지기 전까지 삼킬 수 있는 잔해 40개 → 단계마다 +15개	Debris a black hole can swallow before bursting: 40, +15 per level
 흡입 세기	Pull Strength
@@ -272,7 +272,7 @@
 달 항로	Moon Route
 달 궤도 해금 — 값 ×3 · 느린 궤도 · 금고 위성 많음	Unlocks lunar orbit — value ×3 · slow orbit · many vault satellites
 화성 항로	Mars Route
-화성 궤도 — 값 ×9 · 모래 폭풍 · 얼음 껍질 · 큰 잔해	Mars orbit — value ×9 · dust storms · ice shells · large wrecks
+화성 궤도 — 값 ×9 · 모래 폭풍 · 큰 잔해	Mars orbit — value ×9 · dust storms · large wrecks
 목성 항로	Jupiter Route
 목성 궤도 — 값 ×81 · 안쪽으로 모으는 중력 · 장갑판	Jupiter orbit — value ×81 · gravity pulls inward · armor plates
 토성 항로	Saturn Route
@@ -1066,7 +1066,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=15><b>속보</b></size>	<size=15><b>Breaking</b></size>
 <size=9><color=#8a7fb0>공격 	<size=9><color=#8a7fb0>Attack 
 달 — 느린 궤도 · 금고 위성이 많아 노려 볼 만함	Moon — slow orbit · lots of vault satellites, go for them
-화성 — 판 중간에 모래 폭풍 · 얼음 껍질은 먼저 깨 둘 것	Mars — a dust storm hits mid-run · crack the ice shells first
+화성 — 판 중간에 모래 폭풍 · 큰 잔해 많음	Mars — a dust storm hits mid-run · lots of large wrecks
 목성 — 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에	Jupiter — gravity pulls debris inward · open black holes on the inner edge
 토성 — 고리가 두 겹 · 가운데 틈은 비어 있음	Saturn — double rings · the gap in the middle is empty
 소행성대 — 단단한 암석과 광석 많음	Asteroid Belt — lots of hard rock and ore
@@ -1941,3 +1941,5 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 기폭 장치	Detonators
 잔해에 기폭 장치가 붙어 나옴 · 부수면 터짐 · 단계마다 더 자주	Debris comes with detonators · they explode when broken · more often per level
 몫	Share
+연료 +0.5초	Fuel +0.5s
+최대	Max

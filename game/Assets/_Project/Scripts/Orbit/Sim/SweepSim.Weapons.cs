@@ -683,6 +683,7 @@ namespace SalvageRun.Orbit.Sim
                     if (best == null) break;
                     Emit(SwEv.Beam, dr.x, dr.y, 0, 0, null, best.x, best.y);
                     Hit(best, grade, 1, false);
+                    if (best.dead && Lv("d_fix") > 0 && Rnd() < 0.06 * Lv("d_fix") && AddFuel(0.5) > 0) Emit(SwEv.Pop, best.x, best.y - 10, 0, 1, Loc.T("연료 +0.5초"));   // ⛽ 10-17 급유 드론 — 전엔 드론과 상관없이 연료통 +1초였다
                     if (Lv("x_arm_drone") > 0) OnHit(0.3);
                 }
             }

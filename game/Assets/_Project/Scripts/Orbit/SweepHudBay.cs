@@ -110,7 +110,7 @@ namespace SalvageRun.Orbit
             return 0;
         }
 
-        static readonly string[] PlanetHint = { "", Loc.T("달 — 느린 궤도 · 금고 위성이 많아 노려 볼 만함"), Loc.T("화성 — 판 중간에 모래 폭풍 · 얼음 껍질은 먼저 깨 둘 것"), Loc.T("목성 — 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에"), Loc.T("토성 — 고리가 두 겹 · 가운데 틈은 비어 있음") , Loc.T("소행성대 — 단단한 암석과 광석 많음"), Loc.T("천왕성 — 옆으로 누운 궤도 · 얼음 결정"), Loc.T("해왕성 — 초속 폭풍이 잔해를 흩뜨림"), Loc.T("카이퍼 벨트 — 태양계 끝 · 고대 탐사선과 혜성"), Loc.T("오르트 구름 — 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 열쇠"), Loc.T("태양권 계면 — 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5"), Loc.T("성간 공간 — 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부") };
+        static readonly string[] PlanetHint = { "", Loc.T("달 — 느린 궤도 · 금고 위성이 많아 노려 볼 만함"), Loc.T("화성 — 판 중간에 모래 폭풍 · 큰 잔해 많음"), Loc.T("목성 — 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에"), Loc.T("토성 — 고리가 두 겹 · 가운데 틈은 비어 있음") , Loc.T("소행성대 — 단단한 암석과 광석 많음"), Loc.T("천왕성 — 옆으로 누운 궤도 · 얼음 결정"), Loc.T("해왕성 — 초속 폭풍이 잔해를 흩뜨림"), Loc.T("카이퍼 벨트 — 태양계 끝 · 고대 탐사선과 혜성"), Loc.T("오르트 구름 — 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 열쇠"), Loc.T("태양권 계면 — 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5"), Loc.T("성간 공간 — 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부") };
         static Texture2D iconTex;
         void DrawIcon(Rect r, string id)
         {
@@ -693,7 +693,7 @@ namespace SalvageRun.Orbit
                 case "d_mag": return "+" + (25 * l) + "%";
                 case "d_sig": return (3 + 2 * l) + Loc.T("초");
                 case "d_grade": return Loc.T("피해 ") + (1 + l);
-                case "d_fix": return "+" + l + Loc.T("초");
+                case "d_fix": return (6 * l) + "%";
                 case "d_pair": return l > 0 ? Loc.T("둘씩") : Loc.T("하나씩");
                 case "d_fact": return "+" + l + Loc.T("대");
                 case "b_n": return Loc.T("공격마다 +") + (0.2f * l).ToString("0.#") + "%";
@@ -704,7 +704,7 @@ namespace SalvageRun.Orbit
                 case "b_pf": return "×" + (1 + 0.25f * l).ToString("0.00");
                 case "b_br": return "+" + (15 * l) + "%";
                 case "b_chain": return (25 + 7 * l) + "%";
-                case "b_pack": return Loc.T("개당 +") + (2 + 1.2f * l).ToString("0.0") + "%";
+                case "b_pack": return Loc.T("개당 +") + (2 + 1.2f * l).ToString("0.0") + "% · " + Loc.T("최대") + " ×3";
                 case "o_wide": return Loc.T("궤도 폭 +") + (10 * l) + "%";
                 case "e_val": return "×" + Mathf.Pow(1.25f, l).ToString("0.00");
                 case "e_vault": return "+" + (50 * l) + "%";

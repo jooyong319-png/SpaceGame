@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit.Sim
         public double LoanCap => M.cleanReady || S.bill >= Bills.Length - 1 ? 0 :   // 마지막 할부(완납)엔 대출이 안 된다 — 빚으로 빚을 끝내면 끝없이 갚기만 한다
              Math.Max(0, Math.Floor(BillAmount * (1 + 0.2 * Up(7)) - S.debt / LoanMult));   // 한도 = 지금 청구서 금액 − 남은 원금
         /// <summary>📒 10-17 사장님 「경제 밸런스 설계안」 디버그 로그 — 판과 판 사이에 나간 돈 (저장 안 함 · playlog 가 쓰고 비운다)</summary>
-        public class RunSpend { public double bill, route, skill, loan, repay; public readonly List<string> bought = new List<string>(); public int lastOrbit = -1, orbitRun; }
+        public class RunSpend { public double bill, route, skill, loan, repay, shop, luck, stockBuy, stockSell; public readonly List<string> bought = new List<string>(); public int lastOrbit = -1, orbitRun; }
         public readonly RunSpend Spend = new RunSpend();
 
         public bool TakeLoan(double amt)
@@ -54,8 +54,8 @@ namespace SalvageRun.Orbit.Sim
             if (!StockOpen || Mk == null) return;
             S.cash += Mk.Update(dt, Lv("a_auto") > 0 ? 0.0008 : 0, LuckAt, StockFee, StockDiv);
         }
-        public void StockBuy(int i, double frac) { if (!StockBuyOpen) return; double money = Math.Floor(S.cash * frac); if (money < 1) return; S.cash -= Mk.Buy(i, money, StockFee); }
-        public void StockSell(int i, double frac) { if (!StockOpen) return; S.cash += Math.Floor(Mk.Sell(i, frac, StockFee)); }
+        public void StockBuy(int i, double frac) { if (!StockBuyOpen) return; double money = Math.Floor(S.cash * frac); if (money < 1) return; double sb = Mk.Buy(i, money, StockFee); S.cash -= sb; Spend.stockBuy += sb; }
+        public void StockSell(int i, double frac) { if (!StockOpen) return; double ss = Math.Floor(Mk.Sell(i, frac, StockFee)); S.cash += ss; Spend.stockSell += ss; }
 
         // 🎟 즉석 복권 · 🎱 궤도 로또 (09-23 사장님 「복권 두 가지 다」) — 게임 안 돈만
         readonly Random luck = new Random();                              // 게임 난수와 따로 — 봇 영향 없음
@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit.Sim
             if (S.freeTix > 0) S.freeTix--;                                    // 공짜 표부터 — 값은 안 오른다
             else if (Lv("l_free") > 0 && S.scratchFree < 2) S.scratchFree++;
             else S.scratchN++;
-            S.cash -= cost;
+            S.cash -= cost; Spend.luck += cost;
             if (nextCells == null) RollNext();
             var cells0 = nextCells; win = nextWin; scratchWin = win; nextCells = null;   // 보던 표를 그대로 산다 · 다음 표는 새로
             return cells0;
@@ -168,7 +168,7 @@ namespace SalvageRun.Orbit.Sim
         public bool LottoBuy(int a, int b, int c)
         {
             if (S.lotto.Count >= 3 || S.cash < LottoPrice || a == b || b == c || a == c) return false;
-            S.cash -= LottoPrice;
+            S.cash -= LottoPrice; Spend.luck += LottoPrice;
             S.lotto.Add(new LottoTicket { a = a, b = b, c = c, round = S.lottoRound, price = LottoPrice });
             return true;
         }
@@ -327,7 +327,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.over || !ShopOpen || S.shop == null || k < 0 || k >= S.shop.Count) return false;
             int id = S.shop[k]; double p = ShelfPrice(k);
             if (S.cash < p) return false;
-            S.cash -= p; S.shop.RemoveAt(k);
+            S.cash -= p; Spend.shop += p; S.shop.RemoveAt(k);
             if (k == S.shopSale) S.shopSale = -1; else if (k < S.shopSale) S.shopSale--;
             if (id == Parts.Key) { S.keys++; return true; }
             if (IsCons(id))
@@ -345,7 +345,7 @@ namespace SalvageRun.Orbit.Sim
             S.parts[Parts.Defs[id].slot] = id;
             return true;
         }
-        public bool RerollShop() { if (!R.over || !ShopOpen || S.cash < RerollPrice) return false; S.cash -= RerollPrice; if (!S.freeRoll) S.rolls++; S.freeRoll = false; RollShop(); return true; }
+        public bool RerollShop() { if (!R.over || !ShopOpen || S.cash < RerollPrice) return false; Spend.shop += RerollPrice; S.cash -= RerollPrice; if (!S.freeRoll) S.rolls++; S.freeRoll = false; RollShop(); return true; }
         public int TotalLv { get { int n = 0; foreach (var l in S.lv) n += l; return n; } }
         public double Widen => 1 + 0.1 * Lv("o_wide");      // 🔴 정비소에서 산다 (사장님 09-23: "맵 크기도 여기서 늘리게")
         public double Bo => Orbits[S.orbit].bi + (Orbits[S.orbit].bo - Orbits[S.orbit].bi) * Widen;
