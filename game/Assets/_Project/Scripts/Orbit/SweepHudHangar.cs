@@ -147,7 +147,7 @@ namespace SalvageRun.Orbit
                 Frame(r, max ? new Color(0.3f, 0.6f, 0.42f) : can ? new Color(0.45f, 0.37f, 0.12f) : new Color(0.15f, 0.18f, 0.26f), can ? 2 : 1);
                 GUI.color = Color.white;
                 var t = UpTex(i); if (t != null) GUI.DrawTexture(new Rect(r.x + 10, r.y + 10, 56, 56), t);   // 10-08 시안 3: 테두리 · 아이콘 · 글 사이 여백
-                Lbl(new Rect(r.x + 76, r.y + 4, r.width - 80, 20), "<size=13><b>" + u.name + "</b></size>", label);
+                Lbl(new Rect(r.x + 76, r.y + 4, r.width - 80, 20), "<size=13><b>" + (Loc.En ? System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(u.name) : u.name) + "</b></size>", label);   // 10-18 루프 Q5 — 영어 카드 제목은 모두 Title Case (「Loan limit」만 달랐다 · 번역은 대출 창과 같이 써서 그대로)
                 var ws = new GUIStyle(label) { wordWrap = true, fontSize = 10 };   // 10-11 줄 높이를 글자 크기로 (영어 둘째 줄이 단계 막대에 닿았다)
                 Lbl(new Rect(r.x + 76, r.y + 22, r.width - 80, 36), "<color=#8d99b8>" + KWrap(u.desc, 10, r.width - 86) + "</color>", ws);
                 float pw = Mathf.Min(10, (r.width - 84) / u.max - 2);
