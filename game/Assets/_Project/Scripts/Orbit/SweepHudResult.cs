@@ -140,22 +140,22 @@ namespace SalvageRun.Orbit
                     Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), Loc.T("<size=16>내 주식 이번 판</size>"), label);
                     Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), "<size=16><color=" + hx + ">" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "  (" + (d >= 0 ? "+" : "") + (d / v0 * 100).ToString("0.0") + "%)</color></size>", cost);
                     ly2 += 28;
-                    StockDetail(L, ref ly2, R.gateStock >= 0 ? 0 : 3, R.cut >= 1 ? 24 : 0);
+                    StockDetail(L, ref ly2, 3, (R.cut >= 1 ? 24 : 0) + (R.gateStock >= 0 && R.gateStock < Market.Defs.Length ? 46 : 0));   // 10-18 루프 Q2 — 관문 띠 · 빚 상환 줄 자리를 먼저 남기고 남는 칸에만
                 }
                 else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5a6475>주식 없음 · 조종실에서 매수</color></size>"), label); ly2 += 24; }
             }
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
             if (R.gateStock >= 0 && R.gateStock < Market.Defs.Length)
             {   // 🛰 10-10 관문 보상 — 열쇠 · 공로주 (사장님 「받은 줄도 모르겠다」) · 금색 띠로 눈에 띄게
-                var gb = new Rect(L.x + 12, ly2 - 2, L.width - 24, 46);
+                var gb = new Rect(L.x + 12, ly2 - 2, L.width - 24, 42);
                 float gp = 0.5f + 0.5f * Mathf.Sin(Time.time * 4);
                 GUI.color = new Color(0.32f, 0.24f, 0.06f, 0.9f); GUI.DrawTexture(gb, white); GUI.color = Color.white;
                 Frame(gb, Color.Lerp(SweepGame.Amber, Color.white, gp * 0.3f), 2);
-                Lbl(new Rect(gb.x + 10, gb.y + 3, gb.width - 20, 20), Loc.T("<size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>"), label);
-                Lbl(new Rect(gb.x + 10, gb.y + 3, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>열쇠 +1</color></size>"), cost);
+                Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>"), label);
+                Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>열쇠 +1</color></size>"), cost);
                 string gs = Market.Defs[R.gateStock].name + "  " + R.gateShares.ToString(R.gateShares < 10 ? "0.#" : "#,0") + Loc.T("주") + "  <color=#9ff0bf>(+" + KNum.Fmt(R.gateAmt) + ")</color>";
-                Lbl(new Rect(gb.x + 10, gb.y + 23, gb.width - 20, 20), Fit(Loc.T("<color=#c8d0dc>공로주 </color>") + "<color=#ffffff>" + gs + "</color>", 13, gb.width - 20, label, 9), label);
-                ly2 += 52;
+                Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(Loc.T("<color=#c8d0dc>공로주 </color>") + "<color=#ffffff>" + gs + "</color>", 13, gb.width - 20, label, 9), label);
+                ly2 += 46;
             }
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>빚 상환으로 떼인 것</size>"), label);
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), "<size=14><color=#ee7766>-" + KNum.Fmt(R.cut) + "</color></size>", cost);

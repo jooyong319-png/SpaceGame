@@ -20,6 +20,7 @@ namespace SalvageRun.Orbit
             else if (Time.unscaledTime - certStampT > 0.5f) CertClose();
         }
         void CertStamp() { certStampT = Time.unscaledTime; OrbitSfx.Play("clank", 1f); OrbitSfx.Play("coin", 0.7f); game.shake = Mathf.Max(game.shake, 0.18f); }
+        public void TestCertClose() { if (certOpen) CertClose(); }   // 에디터 캡처용 — 관문 판 결산을 찍으려고
         void CertClose() { certOpen = false; resultAt = Time.time; flyers.Clear(); OrbitSfx.Play("buy", 0.8f); }   // 결산 숫자는 지금부터 올라간다
 
         void CertWin()
