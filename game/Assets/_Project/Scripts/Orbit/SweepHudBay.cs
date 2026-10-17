@@ -22,6 +22,7 @@ namespace SalvageRun.Orbit
         class GTile { public int stat, j, lpar = -1; public List<int> xpar = new List<int>(); public Vector2Int cell; public Vector2Int inDir; }
         static List<GTile> gtiles;
         public int TestTip = -1;                                               // 에디터 시험용 — 마우스 없이 칸 설명 띄우기
+        public int TileOfNode(string id) { if (gtiles == null) return -1; int ni = System.Array.FindIndex(SweepSim.Nodes, n => n.id == id); return gtiles.FindIndex(t => t.stat == ni && t.j == 1); }   // 에디터 시험용 — 칸 id → TestTip 번호
         // ✨ 09-29 사장님 「스킬 찍을 때 이펙트 + 애니」 — 칸 튕김 · 흰빛 · 다음 칸으로 흐르는 빛 · 쓴 돈이 떠오른다 (화려하되 정돈)
         readonly Dictionary<int, float> tileBuyT = new Dictionary<int, float>();   // 칸(타일) 번호 → 산 시각
         readonly List<(int from, int to, float t0)> buyFlows = new List<(int, int, float)>();
