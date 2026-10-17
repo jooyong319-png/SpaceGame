@@ -61,11 +61,27 @@ namespace SalvageRun.Orbit
             bool ov = r.Contains(Event.current.mousePosition);
             GUI.color = settingsOpen || ov ? new Color(0.24f, 0.19f, 0.08f, 0.95f) : new Color(0.08f, 0.1f, 0.13f, 0.85f); GUI.DrawTexture(r, white);
             Frame(r, settingsOpen ? SweepGame.Amber : new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
-            Lbl(r, "<size=12><color=" + (settingsOpen ? "#ffdf95" : "#c8d0dc") + Loc.T(">설정</color></size>"), center);
+            GUI.color = settingsOpen || ov ? new Color(1f, 0.87f, 0.58f) : new Color(0.78f, 0.82f, 0.86f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, 16, 16), GearTex()); GUI.color = Color.white;   // ⚙ 10-17 사장님 시안 A1 — 영어 「Settings」가 정비고 · 증권 테를 덮었다
+            if (ov && !settingsOpen) { string tip = "<size=12><color=#c8d0dc>" + Loc.T("설정") + "</color></size>"; float tw = center.CalcSize(new GUIContent(tip)).x + 12; var tr = new Rect(r.x - tw - 4, r.y, tw, 22); GUI.color = new Color(0.08f, 0.1f, 0.13f, 0.95f); GUI.DrawTexture(tr, white); GUI.color = Color.white; Lbl(tr, tip, center); }   // 말풍선
             if (Bt(r, GUIContent.none, GUIStyle.none)) { settingsOpen = !settingsOpen; OrbitSfx.Play("tick", 0.8f); }
             if (settingsOpen) SettingsWin();
         }
-        float SettingsW => Mathf.Max(50, center.CalcSize(new GUIContent("<size=12>" + Loc.T("설정") + "</size>")).x + 12);   // 🌐 영어 Settings 는 넓다 — 출동 위 줄 행성 이름도 이 왼쪽에서 끝난다
+        float SettingsW => 22;                                                // ⚙ 정사각 톱니 — 한 · 영 폭이 같다 (출동 위 줄 행성 이름도 이 왼쪽에서 끝난다)
+        static Texture2D gearTex;
+        static Texture2D GearTex()
+        {
+            if (gearTex != null) return gearTex;
+            const int N = 16; var px = new Color32[N * N];
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            {
+                float dx = x + 0.5f - N / 2f, dy = y + 0.5f - N / 2f, d = Mathf.Sqrt(dx * dx + dy * dy), a = Mathf.Atan2(dy, dx);
+                bool tooth = Mathf.Cos(a * 8) > 0.35f;
+                bool on = (d >= 2.6f && d <= 5.2f) || (tooth && d > 5.2f && d <= 7.4f);
+                px[y * N + x] = on ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+            }
+            gearTex = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            gearTex.SetPixels32(px); gearTex.Apply(); return gearTex;
+        }   // 🌐 영어 Settings 는 넓다 — 출동 위 줄 행성 이름도 이 왼쪽에서 끝난다
         public void TestSettings() => settingsOpen = true;   // 에디터 캡처용
         int roomGo; float roomGoAt;                                         // 🧭 새 방을 사면 그 방으로 (0.5초 뒤)
         void RoomGoTick() { if (roomGoAt > 0 && Time.unscaledTime >= roomGoAt) { roomGoAt = 0; if (sim.R.over && !sim.M.careerOpen) GoFlow(roomGo); } }

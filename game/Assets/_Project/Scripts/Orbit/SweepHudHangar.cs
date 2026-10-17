@@ -109,15 +109,17 @@ namespace SalvageRun.Orbit
             while (dfs > 9 && KWrap(sd.desc, dfs, I.width - 6).Split('\n').Length > 3) dfs--;   // 10-10 영어 미사일선 넉 줄이 「Damage」 막대에 닿음 — 석 줄에 들 때까지
             dsty.fontSize = dfs;
             Lbl(new Rect(I.x, I.y + 62, I.width, 70), "<size=" + dfs + "><color=#c4cce2>" + KWrap(sd.desc, dfs, I.width - 6) + "</color></size>", dsty);
+            // 📐 10-17 사장님 시안 K1 — 능력 막대 · 안내는 미리보기 아래로 (미리보기 밑이 비고 오른쪽 안내가 아래 구석에 떨어져 있었다)
+            var U = new Rect(st.x + 10, st.yMax + 12, st.width - 20, body.yMax - st.yMax - 24);
             string[] lab = { Loc.T("피해"), Loc.T("넓이"), Loc.T("연쇄") };
             for (int k = 0; k < 3; k++)
             {
-                float yy = I.y + 134 + k * 20;
-                Lbl(new Rect(I.x, yy - 3, 50, 18), "<size=11><color=#8d99b8>" + lab[k] + "</color></size>", label);
-                for (int p = 0; p < 5; p++) { GUI.color = p < ShipStat[hangarPick][k] ? ac : new Color(0.14f, 0.17f, 0.27f); GUI.DrawTexture(new Rect(I.x + 50 + p * 30, yy, 26, 10), white); }
+                float yy = U.y + 4 + k * 20;
+                Lbl(new Rect(U.x, yy - 4, 60, 20), "<size=11><color=#8d99b8>" + lab[k] + "</color></size>", label);
+                for (int p = 0; p < 5; p++) { GUI.color = p < ShipStat[hangarPick][k] ? ac : new Color(0.14f, 0.17f, 0.27f); GUI.DrawTexture(new Rect(U.x + 64 + p * 36, yy, 32, 10), white); }
                 GUI.color = Color.white;
             }
-            var bb = new Rect(I.x, I.y + 206, 220, 40);
+            var bb = new Rect(I.x, I.y + 140, 220, 40);
             if (mine) { var mb = new Rect(bb.x, bb.y, I.width, bb.height); Lbl(mb, Fit("<color=#6fe3a0>" + (hangarPick == sim.Ship ? Loc.T("지금 타는 배") : Loc.T("보유 중 — 아래 [출발]로 이 배 탑승")) + "</color>", 13, mb.width - 4, label, 10), label); }
             else
             {
@@ -127,7 +129,9 @@ namespace SalvageRun.Orbit
                 GUI.enabled = true;
             }
             dsty.fontSize = 10;
-            Lbl(new Rect(I.x, I.y + 256, I.width, 130), HangarHintWrap(Loc.T("<size=10><color=#5a6475>트리의 빔 칸 셋은 배의 무기에 맞게 바뀜.\n무기고의 보조 무기는 어느 배든 그대로.") + (hangarPick == 5 ? Loc.T("\n<color=#8fd8ff>무기고 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 서리 포도 강화.</color>") : hangarPick == 6 ? Loc.T("\n<color=#ffa040>무기고 분열탄 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 포탄도 강화.</color>") : "") + "</color></size>", I.width - 4), dsty);
+            Lbl(new Rect(U.x, U.y + 64, U.width, U.yMax - U.y - 64), HangarHintWrap(Loc.T("<size=10><color=#5a6475>트리의 빔 칸 셋은 배의 무기에 맞게 바뀜.\n무기고의 보조 무기는 어느 배든 그대로.") + "</color></size>", U.width - 4), dsty);
+            string extra = hangarPick == 5 ? Loc.T("\n<color=#8fd8ff>무기고 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 서리 포도 강화.</color>") : hangarPick == 6 ? Loc.T("\n<color=#ffa040>무기고 분열탄 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 포탄도 강화.</color>") : null;
+            if (extra != null) { dsty.fontSize = 11; Lbl(new Rect(I.x, I.y + 190, I.width, 80), "<size=11>" + KWrapRich(extra.TrimStart('\n'), 11, I.width - 6) + "</size>", dsty); }   // 배마다 붙는 안내는 오른쪽 (미리보기 아래엔 두 줄만 들어간다)
         }
 
         void HangarUps(Rect body)
