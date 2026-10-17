@@ -65,11 +65,13 @@ namespace SalvageRun.Orbit.Sim
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
-            S.cash -= TileCost(i); S.lv[i] = Infinite(i) ? S.lv[i] + 1 : TileLv(i, NextTile(i)); infN = -1;
+            double paid = TileCost(i); S.cash -= paid; S.lv[i] = Infinite(i) ? S.lv[i] + 1 : TileLv(i, NextTile(i)); infN = -1;
             var id = Nodes[i].id;
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             if (id == "e_shop") MerchantArrive();                       // 🧳 칸을 사면 상인이 바로 한 번 들른다
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
+            if (pi > 0) Spend.route += paid; else Spend.skill += paid;          // 📒 디버그 로그
+            Spend.bought.Add(id);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
             return true;

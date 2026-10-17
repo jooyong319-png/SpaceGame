@@ -10,6 +10,7 @@ namespace SalvageRun.Orbit.Sim
         public bool PayBill()
         {
             if (!R.over || S.bill >= Bills.Length || S.cash < BillAmount) return false;
+            Spend.bill += BillAmount;
             S.cash -= BillAmount;
             FinishBill();
             return true;

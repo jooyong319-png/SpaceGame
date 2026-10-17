@@ -18,10 +18,15 @@ namespace SalvageRun.Orbit.Sim
             S.debt = 0; M.cleanReady = true; } }   // 청구서도 빚도 다 갚아야 청산 출동
         public double LoanCap => M.cleanReady || S.bill >= Bills.Length - 1 ? 0 :   // 마지막 할부(완납)엔 대출이 안 된다 — 빚으로 빚을 끝내면 끝없이 갚기만 한다
              Math.Max(0, Math.Floor(BillAmount * (1 + 0.2 * Up(7)) - S.debt / LoanMult));   // 한도 = 지금 청구서 금액 − 남은 원금
+        /// <summary>📒 10-17 사장님 「경제 밸런스 설계안」 디버그 로그 — 판과 판 사이에 나간 돈 (저장 안 함 · playlog 가 쓰고 비운다)</summary>
+        public class RunSpend { public double bill, route, skill, loan, repay; public readonly List<string> bought = new List<string>(); public int lastOrbit = -1, orbitRun; }
+        public readonly RunSpend Spend = new RunSpend();
+
         public bool TakeLoan(double amt)
         {
             amt = Math.Min(Math.Ceiling(amt), LoanCap);
             if (amt <= 0) return false;
+            Spend.loan += amt;
             S.cash += amt; S.debt += amt * LoanMult; M.loans++; LogLoan(0, amt);
             return true;
         }
@@ -204,7 +209,7 @@ namespace SalvageRun.Orbit.Sim
         {
             double p = Math.Min(S.cash, S.debt);
             if (p <= 0) return false;
-            S.cash -= p; S.debt -= p; LogLoan(2, p);
+            S.cash -= p; S.debt -= p; LogLoan(2, p); Spend.repay += p;
             CheckClean();
             return true;
         }
