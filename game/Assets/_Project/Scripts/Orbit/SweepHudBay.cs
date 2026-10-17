@@ -189,15 +189,17 @@ namespace SalvageRun.Orbit
             if (string.IsNullOrEmpty(s) || w < 20) return s;
             if (kwrapSt == null) kwrapSt = new GUIStyle(label) { wordWrap = false, richText = false };
             kwrapSt.fontSize = size;
-            var sb = new System.Text.StringBuilder(); string line = "", plain = "";
+            var lines = new List<string>(); string line = "", plain = "";
             foreach (var word in s.Split(' '))
             {
                 string wp = System.Text.RegularExpressions.Regex.Replace(word, "<[^>]+>", "");
                 string tp = plain.Length == 0 ? wp : plain + " " + wp;
-                if (plain.Length > 0 && kwrapSt.CalcSize(new GUIContent(tp)).x > w) { sb.Append(line).Append('\n'); line = word; plain = wp; }
+                if (plain.Length > 0 && kwrapSt.CalcSize(new GUIContent(tp)).x > w) { lines.Add(line); line = word; plain = wp; }
                 else { line = line.Length == 0 ? word : line + " " + word; plain = tp; }
             }
-            return sb.Append(line).ToString();
+            lines.Add(line);
+            Widow(lines, l => kwrapSt.CalcSize(new GUIContent(System.Text.RegularExpressions.Regex.Replace(l, "<[^>]+>", ""))).x <= w);   // 10-18 짧은 낱말 홀로 남기 막기
+            return string.Join("\n", lines);
         }
 
         void Bay()

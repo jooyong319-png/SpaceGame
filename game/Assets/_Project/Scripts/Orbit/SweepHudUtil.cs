@@ -36,16 +36,32 @@ namespace SalvageRun.Orbit
             foreach (var para in s.Split('\n'))
             {
                 if (sb.Length > 0) sb.Append('\n');
-                string line = "";
+                var lines = new List<string>(); string line = "";
                 foreach (var word in para.Split(' '))
                 {
                     string t = line.Length == 0 ? word : line + " " + word;
-                    if (line.Length > 0 && kwrapSt.CalcSize(new GUIContent(t)).x > w) { sb.Append(line).Append('\n'); line = word; }
+                    if (line.Length > 0 && kwrapSt.CalcSize(new GUIContent(t)).x > w) { lines.Add(line); line = word; }
                     else line = t;
                 }
-                sb.Append(line);
+                lines.Add(line);
+                Widow(lines, l => kwrapSt.CalcSize(new GUIContent(l)).x <= w);
+                sb.Append(string.Join("\n", lines));
             }
             return sb.ToString();
+        }
+        /// <summary>10-18 마지막 줄에 짧은 낱말 하나만 남으면(「셔틀 두 / 대」) 앞 줄 끝 낱말을 같이 내린다</summary>
+        static void Widow(List<string> lines, System.Func<string, bool> fits)
+        {
+            int n = lines.Count; if (n < 2) return;
+            for (int guard = 0; guard < 3; guard++)
+            {
+                string last = lines[n - 1], prev = lines[n - 2];
+                if (System.Text.RegularExpressions.Regex.Replace(last, "<[^>]+>|\\s", "").Length > 3) return;   // 공백 빼고 세 글자 이하면 짧다
+                int sp = prev.LastIndexOf(' '); if (sp <= 0) return;
+                string cand = prev.Substring(sp + 1) + " " + last;
+                if (!fits(cand)) return;
+                lines[n - 2] = prev.Substring(0, sp); lines[n - 1] = cand;
+            }
         }
 
         public bool CockpitView => (flow >= 2 && flow <= 5) && sim != null && sim.R.over && !sim.M.careerOpen && !sim.M.won;   // 조종실 — 카메라가 물러나 지구가 창 가운데 (09-23 부활)
