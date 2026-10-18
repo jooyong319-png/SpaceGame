@@ -460,14 +460,24 @@ namespace SalvageRun.Orbit.Sim
         public static long DbgHarpShot, DbgHarpHit, DbgHarpMiss, DbgRest, DbgFire;               // 📊 봇 진단 — 쏜 수 · 맞힌 수 · 빗나감          // 그림용 — 배 · 맞힌 자리들 (x, y 차례로). 쏠 때마다 새로
         /// <summary>작살이 고를 표적 점수 — 가까울수록 · 비쌀수록 · 깎였을수록 (가장 가까운 것만 고르면 흔한 작은 파편만 맞히고, 단단한 금고엔 피해를 흩뿌렸다 · 봇 10-18)</summary>
         public static double HarpoonBoomK = 4;                                    // 폭발 탱크 · 기폭 장치 점수 배수 — 연쇄 폭발(휩쓸린 것 값 ×2)을 일으켜야 예전 한 줄 관통만큼 번다 (봇 10-18)
-        double HarpoonScore(Junk d, double dist) => Math.Sqrt(Types[d.k].val) / (1 + dist / 60) * (1 + 3.0 * (1 - (double)d.hp / Math.Max(1, d.max))) * (d.k == Tank || d.att == Att.Det ? HarpoonBoomK : 1);
+        double HarpoonScore(Junk d, double dist) => Math.Sqrt(Types[d.k].val) / (1 + dist / 60) * (1 + 3.0 * (1 - (double)d.hp / Math.Max(1, d.max))) * (d.k == Tank || d.att == Att.Det || d.k == Fuel || d.att == Att.FuelPod ? HarpoonBoomK : 1);   // 폭발물 · 연료는 먼저
         void Harpoon()
         {
             var r = R;
             double sx = ShipX, sy = ShipY;
             HarpoonPath.Clear(); HarpoonPath.Add(sx); HarpoonPath.Add(sy);
             Junk cur = null; double bd = 0;
-            foreach (var d in r.junk)
+            {   // 🎯 10-18 사장님 「위에 연료선 이런 걸 못 먹네」 — 커서 바로 아래 잔해는 값과 상관없이 첫 방 (겨눈 걸 맞힌다)
+                Junk under = null; double ud = double.MaxValue;
+                foreach (var d in r.junk)
+                {
+                    if (d.dead || (d.sig == GateSig && !GateReady)) continue;
+                    double dx = d.x - r.ax, dy = d.y - r.ay, dd = Math.Sqrt(dx * dx + dy * dy);
+                    if (dd <= Types[d.k].r + 12 && dd < ud) { ud = dd; under = d; }
+                }
+                cur = under;
+            }
+            if (cur == null) foreach (var d in r.junk)
             {
                 if (d.dead) continue;
                 double dx = d.x - r.ax, dy = d.y - r.ay, dd = Math.Sqrt(dx * dx + dy * dy), gr = HarpoonGrab + Types[d.k].r;
