@@ -124,6 +124,7 @@ namespace SalvageRun.Orbit.Sim
             foreach (var p in n.par) if (S.lv[NodeIx[p]] <= 0) return NodeSt.Hidden;
             var pl = Layout[n.id];
             if (pl.par != "R" && S.lv[NodeIx[pl.par]] < TileLv(NodeIx[pl.par], pl.tile)) return NodeSt.Hidden;
+            if (IsWeaponNode(n.id) && WeaponFull) return NodeSt.Locked;   // 🔫 10-18 무기는 3개까지
             if (n.id == "w_slot2" && !AnyWeapon) return NodeSt.Poor;   // 10-10 갈림길 뒤 무기고 바로 아래 — 무기 없이 열쇠를 쓰지 않게
             if (KeyNodes.Contains(n.id) && S.keys < 1) return NodeSt.Poor;          // ◆ 열쇠가 없다
             return S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;

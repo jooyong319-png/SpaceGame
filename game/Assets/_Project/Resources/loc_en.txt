@@ -311,7 +311,7 @@
 ✦ 자석 펄스 3단계	✦ Magnet Pulse Tier 3
 ✦ 레일건 3단계	✦ Railgun Tier 3
 무기고	Arsenal
-처음부터 열림 — 무기 8개 모두 여기서 바로 뻗음 · 구매한 무기는 공격 시 확률로 함께 발동 · 한 계열을 골라 쭉 파기 가능	Open from the start — all 8 weapons branch right from here · bought weapons have a chance to fire with your shots · pick one family and dig deep
+처음부터 열림 · 무기 8종 중 3개까지 구매 · 값은 모두 같음 · 구매한 무기는 공격 시 확률로 함께 발동	Open from the start · own up to 3 of the 8 weapons · all cost the same · owned weapons have a chance to fire with your shots
 레이저	Laser
 공격 시 12% — 조준점을 0.7초 동안 태움	12% on attack — burns the aim point for 0.7s
 레이저 강화	Laser Upgrade
@@ -1949,3 +1949,5 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 관문 부순 뒤	After the gate falls
 빚 +	Debt +
 (판 수입 30%씩 상환)	(30% of run income repays it)
+무기 3개 보유 중	3 weapons owned
+<color=#ffb36b>무기는 3개까지 · 더 구매 불가</color>	<color=#ffb36b>Up to 3 weapons · no more</color>

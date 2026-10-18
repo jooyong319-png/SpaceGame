@@ -105,6 +105,9 @@ namespace SalvageRun.Orbit.Sim
             int c = dmgCat >= 0 ? dmgCat : src == 1 ? 9 : src == 2 ? 10 : 0;
             R.dmgBy[c] += amt; DbgCat[c] += amt;
         }
+        public const int WeaponMax = 3;   // 🔫 10-18 사장님 「무기는 3개로」 · 8종 중 3개까지 구매
+        public bool WeaponFull => OwnedWeapons >= WeaponMax;
+        public static bool IsWeaponNode(string id) => Array.IndexOf(WeaponNode, id) > 0;
         public int OwnedWeapons { get { int n = 0; for (int w = 1; w < ProcBase.Length; w++) if (WeaponOwned(w)) n++; return n; } }
         public int VolleyLv => Math.Min(3, Lv("v_volley"));
         static readonly double[] VolleyDur = { 0, 0.5, 0.8, 1.1 }, VolleyGap = { 0, 0.16, 0.12, 0.09 }, VolleyFill = { 0, 0.5, 0.75, 1 };   // 3단계 = 09-26 전의 세기
