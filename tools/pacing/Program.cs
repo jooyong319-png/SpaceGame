@@ -73,6 +73,19 @@ static class Program
             }
             return;
         }
+        if (args.Length > 0 && args[0] == "prices")
+        {   // 💰 10-18 행성 구역마다 칸 화면 값 (첫 단계 · 마지막 단계) — 물가는 산 칸 0
+            var sim = new SweepSim(null, null, 1);
+            foreach (int zi in new[] { 0, 3, 4, 7, 11 })
+            {
+                sim.S.planets = 0; for (int q = 1; q <= zi; q++) sim.S.planets |= 1 << SweepSim.OrbitOrder[q];
+                var list = new List<(double first, double last, string name)>();
+                for (int i = 0; i < SweepSim.NodeCount; i++) { var n = SweepSim.Nodes[i]; if (n.id.StartsWith("p_") || SweepSim.Retired(i)) continue; int mx = Math.Min(n.max, 30); list.Add((sim.CostOf(i, 0), sim.CostOf(i, mx - 1), n.name + " (" + n.max + ")")); }
+                Console.WriteLine($"## {SweepSim.ZoneName[zi]} 구역");
+                foreach (var x in list.OrderByDescending(x => x.last).Take(5)) Console.WriteLine($"   마지막 {x.last,22:N0}   첫 {x.first,20:N0}   {x.name}");
+            }
+            return;
+        }
         if (args.Length > 0 && args[0] == "cells")
         {   // 🌳 10-17 트리 빈자리 찾기 — 칸이 차지한 자리를 격자로 (. = 빈 곳)
             var occ = new Dictionary<(int, int), string>();
