@@ -176,7 +176,6 @@ namespace SalvageRun.Orbit.Sim
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
         /// <summary>📈 상장된 종목 — 그 행성 항로가 열려야 (소행성 광업 · 심우주 탐사 · 10-02)</summary>
         public bool StockListed(int i) => i >= 0 && i < Market.Defs.Length && (Open(Market.Defs[i].orbit) || Mk != null && i < Mk.M.st.Count && Mk.M.st[i].shares > 0);   // 공로주로 받으면 바로 보인다
-        public bool OnSale(int i) => false;                                      // 🛰 허가증은 없앴다 — 관문을 부숴야 열린다
         public double FuelMax => Math.Max(10, Math.Min(FuelCap, FuelRaw) * (1 + FuelTankPct * Lv("c_fuel") + 0.05 * Up(1)) + Part("fuel"));   // ⛽ 연료 탱크 = 용량 +6% (상한 위에 곱한다 — 09-26 사장님 「용량이 몇 퍼센트 늘었다가 맞을 듯」)
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;

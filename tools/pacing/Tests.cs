@@ -123,7 +123,6 @@ static class Tests
                         case 10: sim.SetOrbit(rng.Next(SweepSim.Orbits.Length)); break;
                         case 11: if (sim.CanBankrupt && rng.NextDouble() < .3) sim.Bankrupt(); break;
                     }
-                    for (int pi = 1; pi < SweepSim.Orbits.Length; pi++) if (rng.NextDouble() < .3) sim.BuyPermit(pi);
                     steps++;
                     Check(sim, at);
                 }
@@ -248,7 +247,6 @@ static class Tests
                 if (sim.M.careerOpen) { sim.M.credit += 50; for (int i = 0; i < SweepSim.UpCount; i++) sim.BuyUp(i); sim.BuyShip(1); sim.SelectShip(c % 2); sim.CloseCareer(); }
                 sim.S.cash += 1e7; sim.S.keys += 2;
                 for (int k = 0; k < 200; k++) BuyCheapest(sim, sim.ZoneOpen);
-                for (int pi = 1; pi < SweepSim.Orbits.Length; pi++) sim.BuyPermit(pi);
                 for (int k = 0; k < 100; k++) BuyCheapest(sim, sim.ZoneOpen);
                 while (sim.S.bill < 3 && sim.PayBill()) { }
                 PlayRun(sim, rng, false);

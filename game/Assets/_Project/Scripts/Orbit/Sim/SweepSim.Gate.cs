@@ -80,12 +80,6 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 — ") + Orbits[next].name + Loc.T(" 항로"));
             AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + Loc.T("이(가) 부서졌다. ") + Orbits[next].name + Loc.T(" 항로가 열렸다."));
         }
-        public static double PermitCost(int orbit) => orbit <= 0 ? 0 : Nodes[NodeIx[PlanetNode[orbit]]].first;   // 항로 값은 트리 칸 값 하나 — Orbits.permit 은 표시에 섞여 실제 값과 달랐다 (09-25 밸런스)
-        public bool BuyPermit(int i)
-        {
-            if (!R.over || !OnSale(i) || S.cash < PermitCost(i)) return false;
-            return BuyTile(NodeIx[PlanetNode[i]]);
-        }
         void PlanetBought(int i)
         {
             S.planets |= 1 << i;

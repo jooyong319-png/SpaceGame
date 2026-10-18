@@ -574,7 +574,7 @@ namespace SalvageRun.Orbit
             int from = t.j == 1 ? 0 : SweepSim.TileLv(t.stat, t.j - 1), to = SweepSim.TileLv(t.stat, t.j);
             bool inf = SweepSim.Infinite(t.stat);
             if (vis == 3 && !inf) Text(Loc.T("<color=#8a93a3>지금</color>  <color=#ffdf95>") + Val(n.id, to) + "</color>", pBody, 6);   // 산 칸은 지금 값만
-            else Text("<color=#8a93a3>" + Loc.T("지금 ") + "</color>" + Val(n.id, from) + "\n<color=#8a93a3>" + Loc.T("구매 후 ") + "</color><color=#ffdf95>" + Val(n.id, to) + "</color>", pBody, 6);
+            else Text("<color=#8a93a3>" + Loc.T("지금 ") + "</color>" + Val(n.id, from) + "\n<color=#8a93a3>" + (n.id.StartsWith("p_") ? Loc.T("관문 부순 뒤") + " " : Loc.T("구매 후 ")) + "</color><color=#ffdf95>" + Val(n.id, to) + "</color>", pBody, 6);
             Rule();
             int b = System.Array.IndexOf(SweepSim.BranchIds, n.branch);
             string foot;

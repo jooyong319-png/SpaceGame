@@ -17,11 +17,9 @@ static class Hand
     public static void Load()
     {
         if (Environment.GetEnvironmentVariable("HAND") == "0") return;
-        var paths = new List<string>
-        {
-            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "playlog.tsv"),                                   // 에디터 기록 (SalvageRun/playlog.tsv)
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "jooco", "Orbit Sweeper", "playlog.tsv"),   // 빌드 기록
-        };
+        // 🖱 10-18 빌드 기록만 (playlog.tsv + 칸이 바뀌며 옮겨 둔 playlog_old_*.tsv). 에디터 기록은 캡처 · 시험 판이 섞여 손이 거의 안 누른 것처럼 나왔다
+        string bd = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "jooco", "Orbit Sweeper");
+        var paths = Directory.Exists(bd) ? Directory.GetFiles(bd, "playlog*.tsv").ToList() : new List<string>();
         var extra = Environment.GetEnvironmentVariable("HANDLOG"); if (!string.IsNullOrEmpty(extra)) paths.Add(extra);
         double[] sr = new double[13], sh = new double[13], sg = new double[13]; int[] ng = new int[13];
         foreach (var p in paths.Select(Path.GetFullPath).Distinct())

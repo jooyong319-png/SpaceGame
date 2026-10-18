@@ -1946,3 +1946,4 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 <color=#ffc65a>속보</color>	<color=#ffc65a>News</color>
 <size=13><color=#5a6475>주식 없음 · 조종실에서 매수</color></size>	<size=13><color=#5a6475>No stocks · buy from the cockpit</color></size>
 <color=#ffdf95>주식 지급!</color>	<color=#ffdf95>shares awarded!</color>
+관문 부순 뒤	After the gate falls
