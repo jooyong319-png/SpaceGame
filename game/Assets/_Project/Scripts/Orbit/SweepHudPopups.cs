@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
 
         // ★ 1면 조작 — 조종실 창 위에 신문 두 장. 고른 기사가 증권 속보로 나간다
         bool frontOpen;
-        public void TestOpen(string w, bool v) { if (w == "front") { frontOpen = v; if (v && (sim.S.front1 < 0 || sim.S.front2 < 0)) { sim.S.front1 = 0; sim.S.front2 = 1; } } else if (w == "bank") bankruptArmed = v; else if (w == "glass") { glassOpen = v; glassT = v ? 5f : 0; } }   // 에디터 시험용 — 비공개 창 열기
+        public void TestOpen(string w, bool v) { if (w == "front") { frontOpen = v; if (v && (sim.S.front1 < 0 || sim.S.front2 < 0)) { sim.S.front1 = 0; sim.S.front2 = 1; } } else if (w == "bank") bankruptArmed = v; else if (w == "glass") { glassOpen = v; glassT = v ? 5f : 0; } else if (w == "loan") loanOpen = v; }   // 에디터 시험용 — 비공개 창 열기
         void FrontPick()
         {
             var S = sim.S;
