@@ -40,6 +40,8 @@ static class Program
 
     static void Main(string[] args)
     {
+        { double v; string e;   // 🏹 작살 숫자 맞추기용 — HARP=첫방,감소,반경,더튀기
+          if ((e = Environment.GetEnvironmentVariable("HARP")) != null) { var p = e.Split(','); SweepSim.HarpoonFirst = double.Parse(p[0]); SweepSim.HarpoonDecay = double.Parse(p[1]); SweepSim.HarpoonHopBase = double.Parse(p[2]); SweepSim.HarpoonExtraN = double.Parse(p[3]); if (p.Length > 5) { SweepSim.HarpoonPerLv = double.Parse(p[4]); SweepSim.HarpoonPerPlanet = double.Parse(p[5]); } if (p.Length > 6) SweepSim.HarpoonBoomK = double.Parse(p[6]); } }
         SweepSim.BotEarn = double.TryParse(Environment.GetEnvironmentVariable("EARN"), out double be) ? be : 3;   // 🤖 사장님은 연쇄로 봇의 약 3배를 번다 (09-26 첫 청구서 기록)
         Hand.Load();                                                                                     // 🖱 playlog 에 사장님 손 기록이 있으면 봇이 따라 한다 (09-29)
         if (double.TryParse(Environment.GetEnvironmentVariable("DVAL"), out double dv)) SweepSim.DroneValK = dv;   // 🛸 드론 값 몫 맞춤용
@@ -282,6 +284,8 @@ static class Program
         string Q(IEnumerable<double> xs) { var a = xs.Where(x => x >= 0).OrderBy(x => x).ToList(); if (a.Count == 0) return "   -"; return $"{a[a.Count / 2],5:0}분 ({a[a.Count / 10],3:0}~{a[a.Count * 9 / 10],3:0}) {(a.Count < n ? a.Count + "/" + n : "")}"; }
         Console.WriteLine($"📊 밸런스 — 씨앗 {n}   (가운데값 · 10%~90%)");
         Console.WriteLine("  " + Hand.Summary());
+        Console.WriteLine($"  🏹 작살 쏨 {SweepSim.DbgHarpShot} · 맞힘 {SweepSim.DbgHarpHit} · 빗나감 {SweepSim.DbgHarpMiss} · 쉼 {SweepSim.DbgRest} · 발사 {SweepSim.DbgFire}");
+        Console.WriteLine("  ☠ 종류별 부숨 " + string.Join(" ", SweepSim.DbgKillK.Take(8)) + "  💰 " + string.Join(" ", SweepSim.DbgPayK.Take(8).Select(x => x.ToString("0"))));
         Console.WriteLine($"  🚀 미사일 호출 {SweepSim.DbgMisCall} · 발사 {SweepSim.DbgMisF} · 명중 {SweepSim.DbgMisH} · 맞음 {SweepSim.DbgHits} · 부숨 {SweepSim.DbgKills}");
         { double tw = SweepSim.DbgCat.Sum(); Console.WriteLine("  🔫 피해 몫  " + string.Join("  ", Enumerable.Range(0, SweepSim.DmgCatN).Select(i => SweepSim.DmgCatName[i] + " " + (SweepSim.DbgCat[i] / Math.Max(1, tw) * 100).ToString("0.0") + "%"))); }
         Console.WriteLine("  끝(빚 청산)      " + Q(rs.Select(r => r.won ? r.minutes : -1)));

@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
                     {
                         curW = 0;
                         if (sim.Ship == 1) { ScatterFx(at, (float)e.v, e.k == 1); break; }   // 🚀 산탄선 (09-26)
-                        if (sim.Ship == 2) { HarpoonFx(PxToWorld(e.x2, e.y2), (int)e.v); break; }   // 🚀 작살선
+                        if (sim.Ship == 2) { HarpoonFx((int)e.v); break; }   // 🚀 작살선 — 욘두 화살 (경로는 sim.HarpoonPath)
                         if (sim.Ship == 3) { TeslaFx(); break; }                                   // 🚀 전격선
                         if (sim.Ship == 4) { if (e.k == 1) MissileLaunchFx(); break; }             // 🚀 미사일선
                         if (sim.Ship == 5) { if (e.k == 1) OrbitSfx.Play("tick", 0.3f, 0.06f); break; }   // ❄ 냉동선 — 그림은 냉동 빔(Laser) 것을 쓴다
@@ -441,22 +441,45 @@ namespace SalvageRun.Orbit
             else OrbitSfx.Play("tick", 0.4f, 0.05f);
         }
 
-        // 🚀 작살선 — 작살 머리가 한 줄로 날아가고 밧줄이 따라가다 감긴다 · 꿰뚫은 수만큼 탁탁 (09-26)
-        void HarpoonFx(Vector3 end, int hits)
+        // 🚀 작살선 — 10-18 사장님 「욘두 화살처럼」: 화살이 맞힌 자리들을 꺾여 이어 날고 붉은 꼬리를 남긴 뒤 크게 휘어 배로 돌아온다
+        //    판정은 sim.Harpoon 이 쏘는 순간 끝냈다 — 여기선 그 길을 시간차로 그리기만 한다 (조각 수: 구간마다 6조각 × 꼬리 · 머리)
+        void HarpoonFx(int hits)
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
-            var teal = new Color(0.45f, 0.95f, 0.9f);
-            Add(glow, muzzle, 0.8f, new Color(0.6f, 1f, 0.95f, 0.8f), 7, 0.09f);                              // 포구 불빛
-            var head = Add(pixel, muzzle, 0.05f, new Color(0.9f, 1f, 1f, 1f), 9, 0.2f); head.a = muzzle; head.b = end; head.size = 0.13f;   // 작살 머리
-            var rope = Add(pixel, (muzzle + end) / 2, 0.05f, new Color(0.84f, 0.7f, 0.45f, 0.85f), 8, 0.32f); rope.a = muzzle; rope.b = end; rope.size = 0.045f;   // 밧줄
-            var dir = (end - muzzle).normalized;
-            for (int i = 0; i < Mathf.Min(hits, 8); i++)                                                    // 꿰뚫은 자리 — 앞에서부터 차례로
+            var path = sim.HarpoonPath;
+            var pts = new System.Collections.Generic.List<Vector3> { muzzle };
+            for (int i = 2; i + 1 < path.Count; i += 2) pts.Add(PxToWorld(path[i], path[i + 1]));
+            pts.Add(muzzle);                                                                                  // 돌아오기
+            var red = new Color(1f, 0.32f, 0.26f, 0.8f); var head = new Color(1f, 0.86f, 0.8f, 1f);
+            Add(glow, muzzle, 0.7f, new Color(1f, 0.45f, 0.35f, 0.8f), 7, 0.09f);                           // 포구 불빛
+            float t = 0; const int Steps = 6;
+            for (int s = 0; s + 1 < pts.Count; s++)
             {
-                var p = muzzle + dir * ((end - muzzle).magnitude * (0.35f + 0.08f * i));
-                var h = Add(glow, p, 0.34f, new Color(teal.r, teal.g, teal.b, 0.8f), 7, 0.15f); h.age = -0.04f - 0.025f * i;
+                bool back = s == pts.Count - 2;
+                float T = s == 0 ? 0.12f : back ? 0.24f : 0.08f;
+                Vector3 a = pts[s], b = pts[s + 1], ab = b - a, nrm = new Vector3(-ab.y, ab.x, 0).normalized;
+                float bend = back ? 0.55f : s == 0 ? 0.08f : 0.28f;                                           // 꺾여 날기 — 돌아올 땐 크게 휜다
+                var ctl = (a + b) / 2 + nrm * ab.magnitude * bend * (s % 2 == 0 ? 1 : -1);
+                Vector3 prev = a;
+                for (int q = 1; q <= Steps; q++)
+                {
+                    float u = q / (float)Steps;
+                    var cur = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * ctl + u * u * b;
+                    float at = t + T * (q - 1) / Steps;
+                    var tr = Add(pixel, (prev + cur) / 2, 0.06f, red, 8, 0.4f); tr.a = prev; tr.b = cur; tr.size = 0.13f; tr.age = -at;            // 붉은 꼬리 (그어진 뒤 사라짐)
+                    var hd = Add(pixel, prev, 0.05f, head, 9, T / Steps + 0.03f); hd.a = prev; hd.b = cur; hd.size = 0.09f; hd.age = -at;   // 화살 머리
+                    var hg = Add(glow, cur, 0.42f, new Color(1f, 0.38f, 0.3f, 0.7f), 7, 0.1f); hg.age = -at;   // 머리 빛 (지나간 자리 잠깐)
+                    prev = cur;
+                }
+                t += T;
+                if (!back && s < pts.Count - 2 && hits > 0)
+                {
+                    var rg = Add(ring, b, 0.55f, new Color(1f, 0.4f, 0.32f, 0.9f), 5, 0.22f); rg.age = -t;         // 맞힌 자리 — 짧은 고리
+                    var gl = Add(glow, b, 0.35f, new Color(1f, 0.6f, 0.5f, 0.8f), 7, 0.12f); gl.age = -t;
+                }
             }
-            if (hits > 0) { OrbitSfx.Play("clank", 0.7f, 0.05f); shake = Mathf.Max(shake, 0.04f + 0.01f * Mathf.Min(hits, 5)); }
-            else OrbitSfx.Play("tick", 0.4f, 0.05f);
+            if (hits > 0) { OrbitSfx.Play("whoosh", 0.45f, 0.08f); OrbitSfx.Play("clank", 0.55f, 0.05f); shake = Mathf.Max(shake, 0.03f + 0.01f * Mathf.Min(hits, 5)); }
+            else OrbitSfx.Play("whoosh", 0.3f, 0.08f);
         }
 
         // 🚀 전격선 — 쏠 때 포구 번쩍 (구체는 DrawOrbs 가 매 판 그린다 · 09-27)

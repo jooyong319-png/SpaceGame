@@ -274,11 +274,11 @@ namespace SalvageRun.Orbit.Sim
             VolleyTick(dt);
             if (r.next > 0) return;
             if (ManualFire && !FireHeld) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
-            if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
+            if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; DbgRest++; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
             double over = Lv("c_over") > 0 && r.fuel < 5 ? 0.5 : 1;
             r.next = Gap * over * Rate(0);                                    // 기본 공격 간격
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
-            Fire(0); Procs();
+            DbgFire++; Fire(0); Procs();
             if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); }
         }
         // 👆 수동 사격 — 누를 때마다 조준점에 한 방 더 (위력 ×1.5 · 0.2초 간격). 무기 발동 · 전탄 게이지도 굴러간다 (09-24 사장님 37번 「클릭에 요소」)
@@ -450,38 +450,59 @@ namespace SalvageRun.Orbit.Sim
             if (hit && crit) Emit(SwEv.Crit, r.ax, r.ay - R0 - 8);
             if (hit) OnHit(1);
         }
-        /// <summary>🚀 작살선 — 포구에서 조준 방향으로 한 줄 꿰뚫기. 뚫을 때마다 피해 −15% (09-26)</summary>
-        public double HarpoonL => (340 + 30 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
-        public double HarpoonW => 7 + 1.5 * Lv("c_rad");
-        public int HarpoonN => 3 + Lv("c_rad");                                    // 한 번에 꿰뚫는 개수 (관문은 세지 않는다)
-        public const double HarpoonDecay = 0.8;                                 // 뚫을 때마다 남는 피해 (봇으로 맞춤)
+        /// <summary>🚀 작살선 — 10-18 사장님 「욘두 화살처럼」: 조준점 가까운 잔해부터 맞히고, 가까운 다음 잔해로 꺾여 이어 튄다. 튈 때마다 피해 ×0.8 · 다 튀면 배로 돌아온다 (예전 09-26 은 조준 방향 한 줄 관통)</summary>
+        public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 2, HarpoonPerPlanet = 1;
+        public double HarpoonHop => (HarpoonHopBase + 15 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));   // 다음 표적까지 튀는 반경
+        public double HarpoonGrab => HarpoonHop;                                // 조준점에서 첫 표적을 찾는 반경 (+ 잔해 크기) — 찾아가는 화살이라 튀는 반경과 같게
+        public int HarpoonN => 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * Lv("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」)                                    // 한 번에 맞히는 수 (관문에 닿으면 거기서 끝)
+        public static double HarpoonDecay = 0.9, HarpoonFirst = 2.5;            // 튈 때마다 남는 피해 · 첫 방 배수 (10-18 사장님 「작살은 첫 1방이 매우 강해야 메리트」)
+        public readonly List<double> HarpoonPath = new List<double>();
+        public static long DbgHarpShot, DbgHarpHit, DbgHarpMiss, DbgRest, DbgFire;               // 📊 봇 진단 — 쏜 수 · 맞힌 수 · 빗나감          // 그림용 — 배 · 맞힌 자리들 (x, y 차례로). 쏠 때마다 새로
+        /// <summary>작살이 고를 표적 점수 — 가까울수록 · 비쌀수록 · 깎였을수록 (가장 가까운 것만 고르면 흔한 작은 파편만 맞히고, 단단한 금고엔 피해를 흩뿌렸다 · 봇 10-18)</summary>
+        public static double HarpoonBoomK = 4;                                    // 폭발 탱크 · 기폭 장치 점수 배수 — 연쇄 폭발(휩쓸린 것 값 ×2)을 일으켜야 예전 한 줄 관통만큼 번다 (봇 10-18)
+        double HarpoonScore(Junk d, double dist) => Math.Sqrt(Types[d.k].val) / (1 + dist / 60) * (1 + 3.0 * (1 - (double)d.hp / Math.Max(1, d.max))) * (d.k == Tank || d.att == Att.Det ? HarpoonBoomK : 1);
         void Harpoon()
         {
             var r = R;
-            double sx = ShipX, sy = ShipY, dx = r.ax - sx, dy = r.ay - sy, len = Math.Sqrt(dx * dx + dy * dy);
-            if (len < 1) return;
-            double ux = dx / len, uy = dy / len, L = HarpoonL, W = HarpoonW;
-            var hits = new List<(double t, Junk d)>();
+            double sx = ShipX, sy = ShipY;
+            HarpoonPath.Clear(); HarpoonPath.Add(sx); HarpoonPath.Add(sy);
+            Junk cur = null; double bd = 0;
             foreach (var d in r.junk)
             {
                 if (d.dead) continue;
-                double px = d.x - sx, py = d.y - sy, t = px * ux + py * uy;
-                if (t < 0 || t > L) continue;
-                if (Math.Abs(px * uy - py * ux) > W + Types[d.k].r) continue;
-                hits.Add((t, d));
+                double dx = d.x - r.ax, dy = d.y - r.ay, dd = Math.Sqrt(dx * dx + dy * dy), gr = HarpoonGrab + Types[d.k].r;
+                if (d.sig == GateSig) { if (GateReady && dd <= gr) { cur = d; break; } continue; }   // 🛰 깰 수 있는 관문이 근처면 먼저 들른다 (세지 않음 — 예전 한 줄 관통도 관문을 덤으로 쳤다) · 방어막 관문은 건너뛴다
+                if (dd > gr) continue;
+                double sc = HarpoonScore(d, Math.Max(0, dd - Types[d.k].r));   // 🎯 찾아가는 화살 — 조준점 근처에서 가깝고 · 비싸고 · 깎인 것
+                if (sc > bd) { bd = sc; cur = d; }
             }
-            hits.Sort((a, b) => a.t.CompareTo(b.t));
+            var hits = new List<Junk>();
             bool crit = Rnd() < Crit;
-            int n = 0;
-            foreach (var h in hits)
+            double hop = HarpoonHop;
+            int n = 0;                                                          // 관문은 세지 않는다 (예전 한 줄 관통과 같게)
+            while (cur != null && hits.Count < HarpoonN + 2)
             {
-                bool gate = h.d.sig == GateSig;
-                if (!gate && n >= HarpoonN) continue;
-                Hit(h.d, Math.Max(1, RoundP(Pow * (gate ? 1 : Math.Pow(HarpoonDecay, n)) * (crit ? CritX : 1))), 0, true);   // 🛰 관문은 늘 제 위력
+                bool gate = cur.sig == GateSig;
+                Hit(cur, Math.Max(1, RoundP(Pow * (hits.Count == 0 ? HarpoonFirst : gate ? 1 : Math.Pow(HarpoonDecay, n)) * (crit ? CritX : 1))), 0, true);   // 🎯 첫 방은 세게 · 튈수록 약하게 · 🛰 관문은 늘 제 위력
+                hits.Add(cur); HarpoonPath.Add(cur.x); HarpoonPath.Add(cur.y);
                 if (!gate) n++;
+                if (n >= HarpoonN) break;
+                Junk nx = null; double ns = 0;
+                foreach (var d in r.junk)
+                {
+                    if (d.dead || hits.Contains(d) || d.sig == GateSig) continue;   // 튀는 대상에 관문은 없다
+                    double dx = d.x - cur.x, dy = d.y - cur.y, dd = Math.Sqrt(dx * dx + dy * dy);
+                    if (dd > hop) continue;
+                    double sc = HarpoonScore(d, dd);       // 🎯 가까울수록 · 비쌀수록 — 가장 가까운 것만 고르면 흔한 작은 파편만 맞혔다 (봇: 큰 잔해 3656 → 1)
+                    if (sc > ns) { ns = sc; nx = d; }
+                }
+                cur = nx;
             }
-            Emit(SwEv.Strike, r.ax, r.ay, hits.Count, hits.Count > 0 ? 1 : 0, null, sx + ux * L, sy + uy * L);
-            if (hits.Count > 0 && crit) Emit(SwEv.Crit, hits[0].d.x, hits[0].d.y - 20);
+            DbgHarpShot++; DbgHarpHit += hits.Count; if (hits.Count == 0) DbgHarpMiss++;
+            if (hits.Count == 0) { HarpoonPath.Add(r.ax); HarpoonPath.Add(r.ay); }   // 빗나감 — 조준점까지 갔다 돌아온다
+            int lp = HarpoonPath.Count - 2;
+            Emit(SwEv.Strike, r.ax, r.ay, hits.Count, hits.Count > 0 ? 1 : 0, null, HarpoonPath[lp], HarpoonPath[lp + 1]);
+            if (hits.Count > 0 && crit) Emit(SwEv.Crit, hits[0].x, hits[0].y - 20);
             if (hits.Count > 0) OnHit(1);
         }
         /// <summary>🚀 전격선 — 전기 구체를 던진다: 날아가며 번개로 지지고, 닿으면 머물다 터진다 (09-27)</summary>
@@ -706,8 +727,10 @@ namespace SalvageRun.Orbit.Sim
         }
 
         bool blastW, redBlast; int shatterDepth, redGen;                                // redBlast = 폭발 탱크 · 기폭 장치 (휩쓸린 것 값 ×2)
+        public static long[] DbgKillK = new long[16]; public static double[] DbgPayK = new double[16]; public static double DbgFuelGot;
         void Kill(Junk d, int src, double mult)
         {
+            DbgKillK[d.k]++;
             if (d.sig == GateSig) { if (!GateReady) { d.hp = d.max; return; } if (d.hp > 0) return; GateBroken(d); }
             if (!d.dead && d.hp > 0) Tally(d.hp, src);                          // 블랙홀 · 행성 특성처럼 체력을 안 깎고 없애는 것   // 🛡 방어막 — 폭발 · 얼음 파편은 Hit 를 안 거쳐서 여기서 막는다   // 🛰 관문은 빨려 들거나 휩쓸려 사라지지 않는다
             DbgKills++;
@@ -779,7 +802,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             if (v <= 0) return;
-            v *= BotEarn;
+            v *= BotEarn; DbgPayK[d.k] += v;
             if (d.att == Att.Tag && S.bill < Bills.Length)
             {
                 double toBill = v * 1.5;

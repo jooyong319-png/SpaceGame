@@ -45,6 +45,7 @@ namespace SalvageRun.Orbit.Sim
         public void DebugHit(Junk d, int dmg) => Hit(d, dmg, 0, true);             // 시험용
         public void DebugBlast(double x, double y) { for (int i = 0; i < 40; i++) DoBlast(x, y, 80); }   // 시험용
         public void DebugKill(Junk d) => Kill(d, 0, 1);                                   // 시험용
+        public void DebugStrike(double ax, double ay) { R.ax = ax; R.ay = ay; Strike(); }   // 시험용 — 조준점에 주 무기 한 발 (작살선 캡처)
         public bool DebugBreakGate() { var g = GateJunk; if (g == null) return false; g.hp = 0; Kill(g, 0, 1); return true; }   // 시험용
         void GateHit(Junk d)
         {   // 칠 때마다 가끔 비싼 파편이 떨어진다 — 관문을 치는 판도 손해만은 아니게
