@@ -46,13 +46,10 @@ namespace SalvageRun.Orbit
                         if (sim.Ship == 5) { if (e.k == 1) OrbitSfx.Play("tick", 0.3f, 0.06f); break; }   // ❄ 냉동선 — 그림은 냉동 빔(Laser) 것을 쓴다
                         if (sim.Ship == 6) break;                                                  // 🎆 분열탄선 — 그림은 분열탄(Shell) 것을 쓴다
                         bool spot = e.v <= SweepSim.PickR + 0.1;      // 아직 좁은 빔 — 한 점
-                        Beam(at, e.k == 1);
-                        if (e.k == 1) RingFx(at, Amber2, spot ? 0.26f : 0.22f, (float)e.v * 2 / PxPerUnit);
+                        PulseBolt(at, spot ? 0 : (float)e.v, e.k == 1);   // ⚡ 10-18 사장님 시안 B · B-1 — 펄스 볼트 (범위가 있으면 굵게 + 범위만큼 충격 고리)
                         if (e.k == 1)
                         {
-                            OrbitSfx.Play(spot ? "clank" : "tick", spot ? 0.5f : 0.45f, 0.05f);
-                            shake = Mathf.Max(shake, spot ? 0.045f : 0.035f);
-                            Burst(at, Amber2, spot ? 3 : 5, 2.2f);
+                            Burst(at, new Color(0.6f, 1f, 0.92f), spot ? 3 : 5, 2.2f);   // 불똥은 청록으로 (소리 · 흔들림은 PulseBolt 가)
                         }
                         break;
                     }
@@ -406,6 +403,25 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>🔴 빔 — 화면 아래 선체(포구)에서 조준점까지 (사장님 09-23: "집게보단 우주선에서 빔 쏘는 느낌")</summary>
+        // ⚡ 기본 무기 — 청록 펄스 볼트가 꼬리를 끌고 날아가 꽂힌다 (10-18 시안 UKB2b6EiDbnkwgGAfZKC5A B · B-1)
+        //    radiusPx = 0 → 한 점: 작은 충격 고리 · 잔불 / 범위 칸이 있으면 볼트가 굵어지고 떨어진 자리에서 범위 원만큼 충격 고리가 퍼진다
+        void PulseBolt(Vector3 at, float radiusPx, bool hit)
+        {
+            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
+            float rw = radiusPx / PxPerUnit, fat = 1 + Mathf.Clamp01(radiusPx / 80f);   // 범위가 클수록 굵게 (최대 2배)
+            const float Fly = 0.09f;
+            var teal = new Color(0.55f, 1f, 0.92f, 1f);
+            Add(glow, muzzle, 0.5f * fat, new Color(0.5f, 1f, 0.9f, 0.7f), 7, 0.07f);                                            // 포구 번쩍
+            var halo = Add(pixel, muzzle, 0.05f, new Color(0.35f, 0.95f, 0.85f, 0.45f), 9, Fly + 0.05f); halo.a = muzzle; halo.b = at; halo.size = 0.16f * fat;   // 빛 꼬리
+            var core = Add(pixel, muzzle, 0.05f, new Color(0.9f, 1f, 0.98f, 1f), 9, Fly + 0.05f); core.a = muzzle; core.b = at; core.size = 0.06f * fat;        // 볼트 심
+            if (!hit) { var mi = Add(glow, at, 0.25f, new Color(0.5f, 0.9f, 0.85f, 0.4f), 7, 0.12f); mi.age = -Fly; OrbitSfx.Play("tick", 0.3f, 0.05f); return; }
+            var hot = Add(glow, at, (0.45f + rw * 0.25f) * fat, new Color(1f, 0.82f, 0.55f, 0.85f), 7, 0.2f); hot.age = -Fly;    // 꽂힌 자리 잔불
+            var r1 = Add(ring, at, 0.1f, new Color(teal.r, teal.g, teal.b, 0.9f), 5, rw > 0 ? 0.32f : 0.2f, rw > 0 ? rw * 3.2f : 0.7f); r1.age = -Fly;   // 충격 고리 — 범위 원만큼
+            if (rw > 0) { var r2 = Add(ring, at, 0.1f, new Color(0.8f, 1f, 0.96f, 0.5f), 5, 0.26f, rw * 2f); r2.age = -Fly - 0.02f; }   // 안쪽 고리
+            OrbitSfx.Play(rw > 0 ? "zap" : "clank", rw > 0 ? 0.35f : 0.45f, 0.06f);
+            shake = Mathf.Max(shake, rw > 0 ? 0.04f + rw * 0.01f : 0.035f);
+        }
+
         void Beam(Vector3 at, bool hit)
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);   // 청소선에서 나간다 (09-24)
