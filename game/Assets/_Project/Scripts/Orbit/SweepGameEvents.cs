@@ -416,8 +416,8 @@ namespace SalvageRun.Orbit
             var core = Add(pixel, muzzle, 0.05f, new Color(0.9f, 1f, 0.98f, 1f), 9, Fly + 0.05f); core.a = muzzle; core.b = at; core.size = 0.06f * fat;        // 볼트 심
             if (!hit) { var mi = Add(glow, at, 0.25f, new Color(0.5f, 0.9f, 0.85f, 0.4f), 7, 0.12f); mi.age = -Fly; OrbitSfx.Play("tick", 0.3f, 0.05f); return; }
             var hot = Add(glow, at, (0.45f + rw * 0.25f) * fat, new Color(1f, 0.82f, 0.55f, 0.85f), 7, 0.2f); hot.age = -Fly;    // 꽂힌 자리 잔불
-            var r1 = Add(ring, at, 0.1f, new Color(teal.r, teal.g, teal.b, 0.9f), 5, rw > 0 ? 0.32f : 0.2f, rw > 0 ? rw * 3.2f : 0.7f); r1.age = -Fly;   // 충격 고리 — 범위 원만큼
-            if (rw > 0) { var r2 = Add(ring, at, 0.1f, new Color(0.8f, 1f, 0.96f, 0.5f), 5, 0.26f, rw * 2f); r2.age = -Fly - 0.02f; }   // 안쪽 고리
+            var r1 = Add(ring, at, 0.1f, new Color(teal.r, teal.g, teal.b, 0.9f), 5, rw > 0 ? 0.32f : 0.2f, rw > 0 ? rw * 2f : 0.7f); r1.age = -Fly;   // 충격 고리 — 지름 = 판정 원 (10-18 사장님 「터지는 범위가 타격 범위보다 큼」 · 전엔 ×3.2)
+            if (rw > 0) { var r2 = Add(ring, at, 0.1f, new Color(0.8f, 1f, 0.96f, 0.5f), 5, 0.26f, rw * 1.3f); r2.age = -Fly - 0.02f; }   // 안쪽 고리
             OrbitSfx.Play(rw > 0 ? "zap" : "clank", rw > 0 ? 0.35f : 0.45f, 0.06f);
             shake = Mathf.Max(shake, rw > 0 ? 0.04f + rw * 0.01f : 0.035f);
         }

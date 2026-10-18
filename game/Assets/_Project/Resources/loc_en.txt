@@ -1805,7 +1805,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 <size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>	<size=14><b><color=#ffdf95>🛰 Gate reward</color></b></size>
 <size=13><color=#d8ccff>열쇠 +1</color></size>	<size=13><color=#d8ccff>Key +1</color></size>
 <color=#c8d0dc>공로주 </color>	<color=#c8d0dc>Merit shares </color>
-궤도 항로 개통 공로주	Route Opening Merit Shares
+궤도 항로 개통 공로주 지급!	Route Opening Merit Shares Granted!
 주권 · 무기명 · 양도 가능	Share certificate · bearer · transferable
  붕괴	 destroyed
  항로를 민간 청소선이 열었다. 이 공로로 아래 주식을 지급함.	 route opened by a private sweeper. For this merit, the shares below are granted.
@@ -1907,7 +1907,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 </color> <color=#9fdcff>· 방어막</color>	</color> <color=#9fdcff>· Shield</color>
 청구서를 한 장도 못 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.	Closed before paying a single bill. The debt is gone; the pilot's experience remains.
 증권으로	To Stocks
-넘기기는 공짜 · 마음에 드는 칸이 보이면 구매	Skipping is free · buy when you like the preview
+미리보기 칸 확인 후 구매	Check the preview, then buy
 이 표 구매	Buy this ticket
 <size=15>다음 표 보기</size>	<size=15>Next ticket</size>
 <size=14>넘기기 · 공짜</size>	<size=14>Skip · free</size>
@@ -1947,3 +1947,5 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 <size=13><color=#5a6475>주식 없음 · 조종실에서 매수</color></size>	<size=13><color=#5a6475>No stocks · buy from the cockpit</color></size>
 <color=#ffdf95>주식 지급!</color>	<color=#ffdf95>shares awarded!</color>
 관문 부순 뒤	After the gate falls
+빚 +	Debt +
+(판 수입 30%씩 상환)	(30% of run income repays it)

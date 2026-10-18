@@ -122,7 +122,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1f, 0.83f, 0.45f, 0.55f); GUI.DrawTexture(new Rect(card.x, card.yMax - 34, card.width, 34), white); GUI.color = Color.white;
             Lbl(new Rect(card.x + 14, card.y + 6, 300, 26), Loc.T("<size=17><b><color=#3a0f33>궤도 즉석 복권</color></b></size>"), label);
             Lbl(new Rect(card.x, card.y + 9, card.width - 14, 20), Loc.T("<size=11><color=#6a2a5c>같은 그림 3개 = 당첨</color></size>"), cost);
-            string band = scGrid == null ? Loc.T("넘기기는 공짜 · 마음에 드는 칸이 보이면 구매") : scDone ? (scRank >= 0 ? ScratchNum(sim.ScratchText) ?? scBannerTxt : Loc.T("꽝 — 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
+            string band = scGrid == null ? Loc.T("미리보기 칸 확인 후 구매") : scDone ? (scRank >= 0 ? ScratchNum(sim.ScratchText) ?? scBannerTxt : Loc.T("꽝 — 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
             {   // 10-10 영어 당첨 문구는 가장 작게 줄여도 한 줄에 안 들어가 앞뒤가 잘렸다(「.st — Gold Vault…」) — 안 들어가면 두 줄로
                 string bi = "<color=#5a2050>" + (scDone && scRank >= 0 ? scBannerTxt : band) + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
                 if (center.CalcSize(new GUIContent(bt)).x <= card.width - 16) Lbl(new Rect(card.x + 8, card.yMax - 30, card.width - 16, 26), bt, center);
@@ -234,14 +234,13 @@ namespace SalvageRun.Orbit
                 if (Bt(bb, Loc.T("<size=15>다음 표 보기</size>"), btn)) { scGrid = null; scDone = false; scRank = -1; scBannerTxt = null; OrbitSfx.Play("tick", 0.6f); }
             }
             else
-            {   // 미리보기 — 넘기기는 공짜 · 사면 바로 이 표
+            {   // 미리보기 — 사면 바로 이 표 (10-18 사장님 「다른 거 보기는 없애도 될 듯」 · 넘기기 단추 뺌)
                 if (Bt(bb, buyTxt, can ? btn : btnOff) && can)
                 {
                     var pk = sim.NextPeek; scGrid = sim.ScratchBuy(out scWin); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; scGot = 0; scRank = -1; scBannerTxt = null; scPeek = -1;
                     foreach (int c in pk) for (int b = 0; b < ScCols * ScRows; b++) scCoat[c, b] = true;   // 보고 산 칸은 열린 채로
                     OrbitSfx.Play("buy", 0.5f);
                 }
-                if (Bt(new Rect(bb.xMax + 10, bb.y, 170, 36), Loc.T("<size=14>넘기기 · 공짜</size>"), btnOffC)) { sim.ScratchSkip(); OrbitSfx.Play("tick", 0.5f); lpFlip = Time.unscaledTime; }
             }
             if (scDone)
             {

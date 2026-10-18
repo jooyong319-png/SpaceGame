@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             var hc = new GUIStyle(paperHead) { alignment = TextAnchor.UpperCenter };
             paperHead.fontSize = 22; hc.fontSize = 22;
-            Lbl(new Rect(r.x, r.y + 30, r.width, 32), Fit(Loc.T("궤도 항로 개통 공로주"), 22, r.width - 60, hc, 14), hc);
+            Lbl(new Rect(r.x, r.y + 30, r.width, 32), Fit(Loc.T("궤도 항로 개통 공로주 지급!"), 22, r.width - 60, hc, 14), hc);
             var sc = new GUIStyle(paperSmall) { alignment = TextAnchor.UpperCenter }; sc.fontSize = 11;
             Lbl(new Rect(r.x, r.y + 62, r.width, 18), Loc.T("주권 · 무기명 · 양도 가능"), sc);
             GUI.DrawTexture(new Rect(r.x + 36, r.y + 84, r.width - 72, 2), texInk);
