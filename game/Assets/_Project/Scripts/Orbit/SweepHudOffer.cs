@@ -74,7 +74,8 @@ namespace SalvageRun.Orbit
                     if (label.CalcSize(new GUIContent(l2w)).x > r.width - 18)
                         for (int fs = 10; fs >= 8; fs--)
                         {
-                            var wl = KWrapRich(l2, fs, r.width - 18).Split('\n');
+                            string l2k = string.Join(" · ", System.Array.ConvertAll(l2.Split(new[] { " · " }, System.StringSplitOptions.None), it => it.Replace(' ', '\u00A0')));   // 10-18 루프 R4 — 「서리 / 원」처럼 항목 안에서 끊기지 않게 (항목 사이 「 · 」에서만)
+                            var wl = KWrapRich(l2k, fs, r.width - 18).Split('\n');
                             l2w = "<size=" + fs + ">" + (wl.Length > 2 ? wl[0] + "\n" + wl[1] + "…" : string.Join("\n", wl)) + "</size>";
                             if (wl.Length <= 2) break;
                         }
