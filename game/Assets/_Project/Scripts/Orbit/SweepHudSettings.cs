@@ -55,7 +55,7 @@ namespace SalvageRun.Orbit
         void VolumeButton()                                                     // 이름은 그대로 — 이제 ⚙ 설정 단추
         {
             if (vol < 0) LoadSettings();
-            if (lobby) { if (settingsOpen) SettingsWin(); return; }            // 로비엔 메뉴에 설정이 있다 — 구석 단추는 숨김
+            if (lobby || (sim.M.won && endStage == 2)) { if (settingsOpen) SettingsWin(); return; }            // 로비엔 메뉴에 설정이 있다 — 구석 단추는 숨김 · 10-18 엔딩 크레딧 동안도
             float sw = SettingsW;
             var r = new Rect(vw - 8 - sw, 8, sw, 22);
             bool ov = r.Contains(Event.current.mousePosition);
