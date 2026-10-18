@@ -153,8 +153,8 @@ namespace SalvageRun.Orbit
                 Frame(gb, Color.Lerp(SweepGame.Amber, Color.white, gp * 0.3f), 2);
                 Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>"), label);
                 Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>열쇠 +1</color></size>"), cost);
-                string gs = Market.Defs[R.gateStock].name + "  " + R.gateShares.ToString(R.gateShares < 10 ? "0.#" : "#,0") + Loc.T("주") + "  <color=#9ff0bf>(+" + KNum.Fmt(R.gateAmt) + ")</color>";
-                Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(Loc.T("<color=#c8d0dc>공로주 </color>") + "<color=#ffffff>" + gs + "</color>", 13, gb.width - 20, label, 9), label);
+                string gs = "<color=#ffffff>" + Market.Defs[R.gateStock].name + "</color> " + Loc.T("<color=#ffdf95>주식 지급!</color>") + "  <color=#9ff0bf>+" + KNum.Fmt(R.gateAmt) + "</color>";   // 10-18 사장님 「~주라고 하니 이해 안 됨」 — 주 수 대신 「○○ 주식 지급!」 · 값
+                Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(gs, 13, gb.width - 20, label, 9), label);
                 ly2 += 46;
             }
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>빚 상환으로 떼인 것</size>"), label);
