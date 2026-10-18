@@ -83,6 +83,7 @@ static class Program
                 for (int i = 0; i < SweepSim.NodeCount; i++) { var n = SweepSim.Nodes[i]; if (n.id.StartsWith("p_") || SweepSim.Retired(i)) continue; int mx = Math.Min(n.max, 30); list.Add((sim.CostOf(i, 0), sim.CostOf(i, mx - 1), n.name + " (" + n.max + ")")); }
                 Console.WriteLine($"## {SweepSim.ZoneName[zi]} 구역");
                 foreach (var x in list.OrderByDescending(x => x.last).Take(5)) Console.WriteLine($"   마지막 {x.last,22:N0}   첫 {x.first,20:N0}   {x.name}");
+                Console.WriteLine("   무기 첫 값: " + string.Join(" · ", SweepSim.WeaponNode.Where(w => w != null).Select(w => { int wi = Array.FindIndex(SweepSim.Nodes, n => n.id == w); return SweepSim.Nodes[wi].name + " " + sim.CostOf(wi, 0).ToString("N0"); })));   // 🔫 10-19 8종 같은 값인지
             }
             return;
         }
