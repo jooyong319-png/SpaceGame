@@ -119,11 +119,15 @@ namespace SalvageRun.Orbit
                 v.color = c;
                 float r = (float)SweepSim.Types[d.k].r;
                 float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (d.hit > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == 2 ? 1.9f : d.sig == 3 ? 1.5f : d.sig == 6 ? 1.5f : d.sig == 9 ? 0.7f : d.sig == SweepSim.GateSig ? 1.7f : 1f);   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 · 🛰 관문은 큰 잔해의 세 배 남짓   // 그림은 둘레가 비어 있어 1.3배
+                if (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel)) size *= 1.6f;   // 🚚 10-19 사장님 「끌고 가는 연료 · 금고를 크게」
                 v.transform.localScale = new Vector3(size / Mathf.Max(0.01f, s.bounds.size.x), size / Mathf.Max(0.01f, s.bounds.size.x) * (px == null && d.k == SweepSim.Fuel ? 1.6f : 1f), 1);
                 v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg);
                 int order = 10 + Mathf.Clamp((int)(d.y / 6), 0, 99);
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
+                while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.7f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
+                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel); cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
+                if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * 1.3f / thickRing.bounds.size.x; var cc = d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (0.7f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder + 2; }
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
                 if (d.att == Att.None || d.att == Att.Cable) { av.enabled = false; continue; }
                 av.enabled = true;
@@ -159,7 +163,7 @@ namespace SalvageRun.Orbit
                 av.color = ac;
                 av.sortingOrder = v.sortingOrder + 1;
             }
-            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; }
+            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; if (i < cvViews.Count) cvViews[i].enabled = false; }
 
             // 케이블 — 이어진 둘 사이 가는 선
             int cn = 0;
@@ -304,7 +308,8 @@ namespace SalvageRun.Orbit
                 float sc = r * 0.9f * (1f - 0.16f * wind + 0.14f * retKick);                   // 1.2 → 0.9 (09-26 정돈 4: 꺾쇠가 잔해 여러 개를 덮었다)                   // 장전될수록 조여들고 · 쏘면 벌어진다
                 reticleView.transform.position = at; reticleView.transform.rotation = Quaternion.identity;
                 reticleView.transform.localScale = Vector3.one * sc / retSpr.bounds.size.x;
-                reticleView.color = fuel ? new Color(1f, 1f, 1f, auto ? 0.45f + 0.4f * wind : 0.85f) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
+                float heat = (float)sim.SpinFrac;                                          // 🔥 예열 포신 — 달아오를수록 주황
+                reticleView.color = fuel ? Color.Lerp(new Color(1f, 1f, 1f, auto ? 0.45f + 0.4f * wind : 0.85f), new Color(1f, 0.55f, 0.22f, 0.95f), heat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
                 claw.enabled = false;                                                      // 가운데 도는 표시는 조준경 가운데 점이 대신한다
             }
             float ang = wind * Mathf.PI * 2 + Mathf.PI / 2;

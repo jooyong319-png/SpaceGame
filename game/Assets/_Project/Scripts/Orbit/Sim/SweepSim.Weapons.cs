@@ -103,7 +103,7 @@ namespace SalvageRun.Orbit.Sim
         public double FrzMul => ((Lv("w_frz_u") >= 2 ? 2.5 : 2) + (FamT(FamFrost) >= 1 ? 0.5 : 0)) * (1 + Part("frz"));
 
         // ❄ 냉동선 — 무기고 냉동 빔을 매번 쏜다. 한 방은 약하고, 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 그대로 세게 한다 (09-27)
-        public static double FrostGap = 0.3, FrostK = 0.42, FrostGateK = 0.9, FrostHold = 1.0;
+        public static double FrostGap = 0.3, FrostK = 0.34, FrostGateK = 0.9, FrostHold = 1.0;   // 10-19 사장님 소감 14 · 16 「냉동선이 너무 셈 · 깨고도 돈이 남음」 FrostK 0.42 → 0.34
         public double FrostR => (44 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (Lv("w_frz_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("frz")) * (FamT(FamFrost) >= 2 ? 1.2 : 1) * (1 + Part("frost"));
         void FrostShot()
         {
@@ -269,6 +269,8 @@ namespace SalvageRun.Orbit.Sim
                 r.shipA += da * Math.Min(1, dt * 3);
             }
             if (r.clickCd > 0) r.clickCd -= dt;
+            bool spinHeld = Lv("c_spin") > 0 && (ManualFire ? FireHeld : MouseHeld) && r.fuel > 0;   // 🔥 예열 포신 — 누르고 있으면 달아오르고 떼면 두 배로 빨리 식는다
+            r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : Math.Max(0, r.spin - dt * 2);
             for (int cw = 1; cw <= 5; cw += 2)                                  // 이어서 쏘는 확률 효과 (레이저 1 · 청소기 3 · 냉동 5)
                 if (r.chan[cw] > 0) { r.chan[cw] -= dt; r.chanNext[cw] -= dt; if (r.chanNext[cw] <= 0) { r.chanNext[cw] = Gap * 0.25; Emit(SwEv.Proc, r.chanX[cw], r.chanY[cw], cw, 2); FireAt(cw, r.chanX[cw], r.chanY[cw]); } }   // kk 2 = 이어 쏘기 (포대만)
             VolleyTick(dt);
@@ -276,13 +278,17 @@ namespace SalvageRun.Orbit.Sim
             if (ManualFire && !FireHeld) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
             if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; DbgRest++; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
             double over = Lv("c_over") > 0 && r.fuel < 5 ? 0.5 : 1;
-            r.next = Gap * over * Rate(0);                                    // 기본 공격 간격
-            r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
+            r.next = Gap * over * Rate(0) / (1 + SpinMax * SpinFrac);         // 기본 공격 간격 · 예열 포신만큼 빨라짐
+            r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next * (Ship == 4 ? 0.75 : 1)); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
             DbgFire++; Fire(0); Procs();
             if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); }
         }
         // 👆 수동 사격 — 누를 때마다 조준점에 한 방 더 (위력 ×1.5 · 0.2초 간격). 무기 발동 · 전탄 게이지도 굴러간다 (09-24 사장님 37번 「클릭에 요소」)
         public void PressFire() { var r = R; if (r == null || r.over) return; r.presses++; r.tapCombo = r.t - r.lastPress <= 0.3 ? Math.Min(10, r.tapCombo + 1) : 0; r.lastPress = r.t; if (r.t - r.lastShot >= 0.12) r.next = 0; }   // 👆 누르는 순간 바로 쏜다 (너무 빠른 연타는 0.12초로 막음)
+        public bool MouseHeld;                                                  // 🔥 마우스 왼쪽을 누르고 있나 (자동 조준이어도) — 예열 포신
+        public const double SpinT = 2;
+        public double SpinMax => 0.3 * Lv("c_spin");
+        public double SpinFrac => R == null || Lv("c_spin") <= 0 ? 0 : R.spin / SpinT;
         public bool ManualFire, FireHeld = true;                               // 👆 수동 공격 (설정) · 지금 누르고 있나 — 게임이 매 프레임 넣는다. 봇 · 시험은 자동
         public bool ClickShot(double x, double y)
         {
@@ -530,7 +536,7 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
         // 🚀 10-10 사장님 「유도 미사일만의 특성」 → A 일제 사격: 한 번에 여러 발이 퍼져 조준점 둘레의 서로 다른 잔해를 하나씩 (간격은 길게)
-        public static double MissileGap = 1.0, MissileK = 0.7, MissileSpeed = 620; public static int MissileBase = 3;   // 10-10 사장님 「처음부터 개수가 많아 셈 — 범위 찍으면 늘게」: 6 + 범위/2 → 3 + 범위 (봇: 1대 2장 · 2대 5장 · 3대 11장)
+        public static double MissileGap = 1.0, MissileK = 0.8, MissileSpeed = 620; public static int MissileBase = 4;   // 10-19 사장님 소감 11 「미사일선 약하고 연료가 빨리 닳음」 0.7 → 0.8 · 3 → 4발 · 쏠 때 연료 −25% |   // 10-10 사장님 「처음부터 개수가 많아 셈 — 범위 찍으면 늘게」: 6 + 범위/2 → 3 + 범위 (봇: 1대 2장 · 2대 5장 · 3대 11장)
         public double LockR => (160 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
         public int MissileN => MissileBase + Lv("c_rad");
         // 🎯 10-10 사장님 「자동으로 잡으니 우선순위를 잘」 — 과녁 고르는 순서
@@ -781,7 +787,9 @@ namespace SalvageRun.Orbit.Sim
             { double cm = Math.Min(r.chain, 200 + Part("combo")) / 200.0;          // 잇달아 부수면 값이 더 붙는다 (최대 ×2 · 어떤 무기든)
               if (!r.clean && cm > 0) { r.chainBank += v * cm * BotEarn; r.chainX = d.x; r.chainY = d.y; }   // 💰 09-27 사장님 「연쇄 끝나면 돈을 파파팍」 — 보너스 합계만 세어 두었다가 연쇄가 끝날 때 보여 준다 (돈은 바로 들어간다 · 경제 그대로)
               v *= 1 + cm; }
+            if (d.convoy && d.k == Vault) v *= ConvoyVaultK;
             Pay(d, src, v, d.x, d.y, true);
+            if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 금고 +") + KFmt(v));
             if (d.att == Att.Pouch && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 0, Loc.T("금고 상자 +") + KFmt(v));
             Emit(SwEv.Broke, d.x, d.y, 0, d.k * 100 + (int)d.att);
             if (d.k == Fuel && AddFuel(3) > 0) Emit(SwEv.Pop, d.x, d.y, 0, 1, Loc.T("연료 +3초"));

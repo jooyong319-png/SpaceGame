@@ -192,7 +192,7 @@
 빔 범위	Beam Range
 빔이 점에서 원으로 — 반지름 25, 단계마다 +5 · 원 안을 한꺼번에 타격	The beam becomes a circle, not a point — radius 25, +5 per level · everything inside is hit
 빔 증폭	Beam Boost
-빔 화력 +8% (단계마다)	Beam firepower +8% (per level)
+빔 화력 +10% (단계마다)	Beam firepower +10% (per level)
 연료 탱크	Fuel Tank
 연료 용량 +3% (단계마다) — 쏠 수 있는 양 · 판 길이 증가	Fuel capacity +3% (per level) — more shots · longer runs
 치명타	Critical Hit
@@ -544,37 +544,37 @@
 산탄 퍼짐	Scatter Spread
 퍼지는 원 반지름 +6 (단계마다) — 처음부터 38	Spread circle radius +6 (per level) — starts at 38
 산탄 증폭	Scatter Boost
-산탄 화력 +8% (단계마다)	Scatter firepower +8% (per level)
+산탄 화력 +10% (단계마다)	Scatter firepower +10% (per level)
 작살 위력	Harpoon Power
 작살 피해 +1 (단계마다) — 첫 방 ×2.5 · 튈 때마다 10%씩 약해짐	Harpoon damage +1 (per level) — first hit ×2.5 · weakens 10% per hop
 작살 튀기	Harpoon Ricochet
 튀는 수 +2 · 튀는 반경 +15 (단계마다) — 처음 3개, 먼 행성일수록 +1	Hops +2 · hop range +15 (per level) — starts at 3, +1 per farther planet
 작살 증폭	Harpoon Boost
-작살 화력 +8% (단계마다)	Harpoon firepower +8% (per level)
+작살 화력 +10% (단계마다)	Harpoon firepower +10% (per level)
 미사일 위력	Missile Power
 미사일 한 발 피해 +1 (단계마다)	Damage per missile +1 (per level)
 탐지 범위	Lock Range
 조준점 둘레 고르는 범위 +10 (단계마다) — 세 단계마다 한 번에 한 발 더	Target search range around the aim point +10 (per level) — one more missile every three levels
 미사일 증폭	Missile Boost
-미사일 화력 +8% (단계마다)	Missile firepower +8% (per level)
+미사일 화력 +10% (단계마다)	Missile firepower +10% (per level)
 서리 위력	Frost Power
 서리 피해 +1 (단계마다) — 언 잔해 피해 2배	Frost damage +1 (per level) — frozen debris takes double
 서리 원	Frost Circle
 서리 원 반지름 +6 (단계마다) — 처음 44	Frost circle radius +6 (per level) — starts at 44
 냉기 증폭	Cold Boost
-서리 화력 +8% (단계마다)	Frost firepower +8% (per level)
+서리 화력 +10% (단계마다)	Frost firepower +10% (per level)
 포탄 위력	Shell Power
 포탄 · 파편 피해 +1 (단계마다)	Shell · fragment damage +1 (per level)
 파편 수	Fragment Count
 포탄 폭발 +5 (단계마다) — 세 단계마다 파편 하나 더 · 처음 넷	Shell blast +5 (per level) — one more fragment every three levels · starts at four
 분열 증폭	Cluster Boost
-포탄 화력 +8% (단계마다)	Shell firepower +8% (per level)
+포탄 화력 +10% (단계마다)	Shell firepower +10% (per level)
 전기 위력	Electric Power
 번개 · 터지는 피해 +1 (단계마다)	Lightning · burst damage +1 (per level)
 구체 크기	Orb Size
 번개가 닿는 범위 +10 · 터지는 범위 +8 (단계마다) — 세 단계마다 번개 한 줄 더	Lightning reach +10 · burst radius +8 (per level) — one more bolt every three levels
 전기 증폭	Electric Boost
-전기 화력 +8% (단계마다)	Electric firepower +8% (per level)
+전기 화력 +10% (단계마다)	Electric firepower +10% (per level)
 금고 위성 2개	2 vault satellites
 로켓 동체 6개	6 rocket bodies
 조각 150개	150 scrap
@@ -1951,3 +1951,19 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 (판 수입 30%씩 상환)	(30% of run income repays it)
 무기 3개 보유 중	3 weapons owned
 <color=#ffb36b>무기는 3개까지 · 더 구매 불가</color>	<color=#ffb36b>Up to 3 weapons · no more</color>
+우대 계좌	Preferred Account
+주식 거래 수수료 1% → 0.6%	Stock trading fee 1% → 0.6%
+han|사는 것도 파는 것도 *처음부터* 돼요. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|You can *buy and sell* from day one. Break a gate and that planet's *merit shares* come in too.
+예열 포신	Spin-Up Barrel
+공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released
+호송 금고 +	Convoy vault +
+yoon|첫 출동 수고했어. 번 돈은 *정비고*에서 스킬로 바꿔.	yoon|Good first run. Spend what you earned on skills in the *Workshop*.
+yoon|왼쪽 *[정비고로]* 탭. 지금 깜빡이는 거.	yoon|The *[To Workshop]* tab on the left. The blinking one.
+go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지.	go|This is the Workshop. Every *skill node* that grows your ship is here.
+go|밝은 칸이 *지금 살 수 있는 칸*. 누르면 오른쪽에 설명이 뜨고, 아래 *구매* 단추로 산다.	go|Bright nodes are *ones you can buy now*. Click one for details on the right, then hit *Buy* below.
+go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고.	go|Buy the same node again to level it up. Nodes get a bit pricier the more you buy.
+go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|In the Armory you can pick *up to three* weapons. They all cost the same, so take what suits you.
+go|다 봤으면 조종실 오른쪽 *[증권으로]* 탭도 가 봐. 한 주임이 기다린다.	go|When you're done, try the *[To Stocks]* tab on the right of the cockpit. Han is waiting.
+han|이제 준비 끝이에요! 조종실로 돌아가서 *출동* 누르시면 돼요.	han|You're all set! Head back to the cockpit and hit *Launch*.
+go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어.	go|The wandering trader is here! There's always at least one good item today.
+go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골라.	go|*One refresh is free*. The trader leaves when you launch, so pick now.

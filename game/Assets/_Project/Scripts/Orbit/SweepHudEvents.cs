@@ -135,7 +135,7 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것
         // 충돌 · 대충돌 = 있는 잔해 그림 둘이 다가와 부딪쳐 폭발 · 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 호송대 = 예인선이 앞장
-        static Texture2D cargoFuel, cargoVault; static Texture2D[] exTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
+        static Texture2D[] exTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
         float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; float tugAt = -99; Vector2 tugStart; int tugDir = 1; bool tugFuel;
         static Texture2D LoadTex(string p) => Resources.Load<Texture2D>(p);
         void EnsureActTex()
@@ -153,6 +153,15 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, a);
             GUI.DrawTextureWithTexCoords(new Rect(g.x - s / 2, g.y - s / 2, s, s), t, flip ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1));
             GUI.color = Color.white;
+        }
+        /// <summary>🚚 예인선 → 가장 가까운 호송대 잔해(금고 · 연료통)까지 끄는 줄</summary>
+        void TowLine(Vector2 from, int kind, Color c)
+        {
+            if (c.a <= 0.01f) return;
+            Junk best = null; float bd = 1e9f;
+            foreach (var d in sim.R.junk) { if (d.dead || !d.convoy || d.k != kind) continue; float dd = (new Vector2((float)d.x, (float)d.y) - from).sqrMagnitude; if (dd < bd) { bd = dd; best = d; } }
+            if (best == null || bd > 220 * 220) return;
+            Line(SimGui(from), SimGui(new Vector2((float)best.x, (float)best.y)), c, 3);
         }
         static float EaseIn(float k) { k = Mathf.Clamp01(k); return k * k; }
         void EventActors()
@@ -191,18 +200,17 @@ namespace SalvageRun.Orbit
             {
                 float t = now - tugAt;
                 float fa = Mathf.Clamp01(t / 0.3f);
-                if (cargoFuel == null) { cargoFuel = LoadTex("junk/junk_fuel"); cargoVault = LoadTex("junk/junk_vault"); }
                 if (tugFuel)
                 {   // ⛽ 10-17 사장님 「더 큰 걸 끌고 가게」 — 셔틀 밑에 큰 연료 탱크를 매달고 (연료통 잔해는 그대로 하나)
-                    var p = tugStart + new Vector2(tugDir * 170 * t, -34); var tk = p + new Vector2(-tugDir * 46, 30);
-                    Line(SimGui(p + new Vector2(-tugDir * 14, 10)), SimGui(tk), new Color(0.75f, 0.8f, 0.9f, 0.7f * fa), 2);
-                    ActSprite(cargoFuel, tk, 54, tugDir < 0, fa); ActSprite(tShuttle, p, 96, tugDir < 0, fa);
+                    var p = tugStart + new Vector2(tugDir * 170 * t, -34);   // 10-19 사장님 「큰 아이콘 대신 굵은 초록 테두리 · 끄는 연료를 크게」 — 장식 짐 그림은 빼고, 쏴서 먹는 연료통(크게 · 초록 고리)에 줄을 잇는다
+                    TowLine(p + new Vector2(-tugDir * 14, 10), SweepSim.Fuel, new Color(0.55f, 1f, 0.6f, 0.75f * fa));
+                    ActSprite(tShuttle, p, 96, tugDir < 0, fa);
                 }
                 else
                 {   // 🚚 금고 호송대 — 예인선이 행렬 바로 앞에서(전엔 90px 떨어져 멀리서 따로 오는 것 같았다) 큰 금고 컨테이너를 끈다
-                    var p = tugStart + new Vector2(tugDir * (78 + 190 * t), -6); var ct = p + new Vector2(-tugDir * 58, 4);
-                    Line(SimGui(p + new Vector2(-tugDir * 20, 4)), SimGui(ct), new Color(0.95f, 0.8f, 0.45f, 0.75f * fa), 2);
-                    ActSprite(cargoVault, ct, 62, tugDir < 0, fa); ActSprite(tTug, p, 104, tugDir < 0, fa);
+                    var p = tugStart + new Vector2(tugDir * (78 + 190 * t), -6);   // 10-19 장식 금고 그림 빼고 — 쏴서 먹는 금고(크게 · 금색 고리)에 줄
+                    TowLine(p + new Vector2(-tugDir * 20, 4), SweepSim.Vault, new Color(1f, 0.82f, 0.4f, 0.8f * fa));
+                    ActSprite(tTug, p, 104, tugDir < 0, fa);
                 }
             }
         }

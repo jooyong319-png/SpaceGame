@@ -27,6 +27,7 @@ namespace SalvageRun.Orbit.Sim
             void Add(int f, params string[] ids) { foreach (var id in ids) m[id] = f; }
             foreach (var w in new[] { "frz" }) Add(FamFrost, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             foreach (var w in new[] { "laser", "chain", "rail" }) Add(FamShock, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
+            Add(FamShock, "c_spin");
             foreach (var w in new[] { "mine", "clus" }) Add(FamBlast, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             Add(FamBlast, "b_br", "b_chain", "q_meteor", "b_tank", "b_det");
             foreach (var w in new[] { "vac", "mag" }) Add(FamHole, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");

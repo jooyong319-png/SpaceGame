@@ -210,6 +210,7 @@ static class Program
                     if (rng.NextDouble() < Hand.Rate[hb] * Dt) { tapHold = 0.1; sim.FireHeld = true; sim.PressFire(); }   // 사장님 초당 누름만큼 — 누르는 순간은 누르고 있는 것
                     sim.FireHeld = segHeld || tapHold > 0;
                 }
+                else sim.MouseHeld = ((int)R.t) % 2 == 0;                     // 🔥 10-19 손 기록이 없으면 사장님처럼 절반쯤 누르고 있다 (1초씩 번갈아 · 난수는 안 씀)
                 if (++ticks > 20000) { if (!quiet) Console.WriteLine($"  ⚠ 판이 안 끝난다: 연료 {R.fuel:0.0} 붙잡음 {R.holding} 연쇄대기 {R.pend.Count} 잔해 {R.junk.Count}"); break; }
                 retarget -= Dt;
                 var gj = gateRun ? sim.GateJunk : null;

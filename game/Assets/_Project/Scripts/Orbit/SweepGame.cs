@@ -26,6 +26,8 @@ namespace SalvageRun.Orbit
         Sprite deadSat, wreck, droneArt;
         readonly List<SpriteRenderer> views = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> attViews = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> cvViews = new List<SpriteRenderer>();   // 🚚 호송대 금고 · 연료통 — 굵은 금색 · 초록 고리 (10-19)
+        static Sprite thickRing;
         readonly List<SpriteRenderer> droneViews = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> cableViews = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> podViews = new List<SpriteRenderer>();
@@ -332,7 +334,7 @@ namespace SalvageRun.Orbit
             if (autoMode && sim.VolleyReady) sim.FireVolley();
             if ((SweepHud.VolleyReq || kb != null && kb.spaceKey.wasPressedThisFrame) && hud != null && !hud.Blocking) sim.FireVolley();
             SweepHud.VolleyReq = false;
-            sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
+            sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
             if (TestAim && hud != null && !hud.Blocking) { aimPx = TestPx; aimOn = true; holdOn = TestHold; sim.FireHeld = true; return; }   // 에디터 시험용 (MCP 자동 플레이)
             if (mouse == null || hud == null || hud.Blocking) return;
             Vector2 sp = mouse.position.ReadValue();
@@ -342,7 +344,7 @@ namespace SalvageRun.Orbit
             bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overStock && !hud.overVolley && mouse.leftButton.isPressed;
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
-            sim.FireHeld = manual || autoAiming && !hud.manualFire;
+            sim.FireHeld = manual || autoAiming && !hud.manualFire; sim.MouseHeld = manual;
             if (manual && mouse.leftButton.wasPressedThisFrame) sim.PressFire();   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;

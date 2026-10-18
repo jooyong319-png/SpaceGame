@@ -80,6 +80,25 @@ namespace SalvageRun.Orbit
             return s;
         }
 
+        /// <summary>❄ 육각 얼음 결정 — 흰 테두리 + 옅은 하늘색 속 (10-19 냉동선 시안 D)</summary>
+        public static Sprite HexCrystal(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            float c = (size - 1) * 0.5f, R = size * 0.5f;
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
+            {
+                float ax = Mathf.Abs(x - c) / R, ay = Mathf.Abs(y - c) / R;
+                float d = Mathf.Max(ax, ax * 0.5f + ay * 0.866f);                      // 육각 거리 (꼭짓점이 옆)
+                float edge = Mathf.Clamp01((1 - d) * size * 0.5f), rim = Mathf.Clamp01((d - 0.8f) * size * 0.5f);
+                byte a = (byte)(255 * edge * Mathf.Lerp(0.42f, 1f, rim));
+                px[y * size + x] = rim > 0.5f ? new Color32(255, 255, 255, a) : new Color32(170, 220, 255, a);
+            }
+            tex.SetPixels32(px); tex.Apply();
+            var s = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size); s.hideFlags = HideFlags.HideAndDontSave;
+            return s;
+        }
+
         public static Sprite Ring(int size, float inner)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };

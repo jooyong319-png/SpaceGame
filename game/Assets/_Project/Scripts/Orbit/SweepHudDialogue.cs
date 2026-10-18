@@ -47,9 +47,24 @@ namespace SalvageRun.Orbit
                         Loc.T("han|종목은 여덟 개 — 먼 항로가 열리면 새로 상장되는 것도 있어요. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요."),
                         Loc.T("han|중요한 거 하나! 시세는 *대표님이 출동해 있을 때만* 움직여요. 조종실에 계실 땐 장이 멈춰 있어요. 위에 「시세 멈춤」 보이시죠?"),
                         Loc.T("han|사고파는 건 여기, *조종실에서만*. 출동 중엔 S 키로 시세만 볼 수 있어요."),
-                        Loc.T("han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]* 칸부터. 관문을 부수면 그 행성 *공로주*도 들어와요."),
+                        Loc.T("han|사는 것도 파는 것도 *처음부터* 돼요. 관문을 부수면 그 행성 *공로주*도 들어와요."),
                         Loc.T("han|왼쪽 아래 속보요. ▲면 오르고 ▼면 내려요. 속보보다 먼저 사 두면… 그게 투자죠."),
                         Loc.T("han|아, 너무 자주 사고팔면 수수료가 다 저희 몫이에요. 헤헤.") } },
+                    // 🧭 10-19 사장님 소감 6 · 7 · 9 — 첫 출동 뒤 정비고 → 증권 → 출동 안내 · 정비고 첫 설명 · 상인 온 날 가게부터
+                    { "tour1", new[] {
+                        Loc.T("yoon|첫 출동 수고했어. 번 돈은 *정비고*에서 스킬로 바꿔."),
+                        Loc.T("yoon|왼쪽 *[정비고로]* 탭. 지금 깜빡이는 거.") } },
+                    { "bay", new[] {
+                        Loc.T("go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지."),
+                        Loc.T("go|밝은 칸이 *지금 살 수 있는 칸*. 누르면 오른쪽에 설명이 뜨고, 아래 *구매* 단추로 산다."),
+                        Loc.T("go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고."),
+                        Loc.T("go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로."),
+                        Loc.T("go|다 봤으면 조종실 오른쪽 *[증권으로]* 탭도 가 봐. 한 주임이 기다린다.") } },
+                    { "tour3", new[] {
+                        Loc.T("han|이제 준비 끝이에요! 조종실로 돌아가서 *출동* 누르시면 돼요.") } },
+                    { "merch", new[] {
+                        Loc.T("go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어."),
+                        Loc.T("go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골라.") } },
                     { "shop", new[] {
                         Loc.T("go|어서 와. 고물상 고 영감이다. 궤도에서 주운 것 중에 쓸 만한 건 다 여기 있지."),
                         Loc.T("go|네 배엔 칸이 다섯이야. *사출기 · 레이더 · 부적 · 선체 · 엔진*. 칸마다 하나씩만 끼운다."),
@@ -137,6 +152,7 @@ namespace SalvageRun.Orbit
         Rect dlgSkipR, dlgLogR; GUIStyle dlgText;
         public bool DlgOn => dlgId != null;
         public void TestDlg(string id) => DlgStart(id, true);          // 에디터 시험용
+        public void TestDlgEnd() { if (dlgId != null) DlgEnd(); }       // 에디터 시험용 — 대화 닫기 (안내 탭 캡처)
         public void TestDlgLine(int i) { if (dlgId != null) { dlgI = Mathf.Clamp(i, 0, Scenes[dlgId].Length - 1); dlgShown = 9999; } }   // 에디터 시험용 — 그 줄을 다 보인 채로
         public int TestDlgCount => dlgId != null ? Scenes[dlgId].Length : 0;
 
@@ -185,7 +201,9 @@ namespace SalvageRun.Orbit
 
         // 언제 뜨나 — 방에 처음 들어갈 때 한 번 · 청구서를 갚고 조종실로 돌아왔을 때 (출동 중 · 로비 · 결산 화면엔 안 뜬다)
         // 🗨 10-10 사장님 「조종실을 지나갈 때마다 NPC 가 말한다」 — 밀린 대사는 출동에서 돌아와 조종실에 왔을 때만 (방을 오가는 길엔 안 나옴)
-        bool dlgWindow; int dlgLastFlow = -1;
+        bool dlgWindow, merchGreeted; int dlgLastFlow = -1;
+        /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 2 = 증권 탭 깜빡 · 0 = 없음</summary>
+        int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done") ? 2 : 0;
         void DlgTriggers()
         {
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
@@ -198,11 +216,17 @@ namespace SalvageRun.Orbit
             }
             if (sim.M.won) return;
             if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터 (10-02)
+            if (!sim.S.merchant) merchGreeted = false;                          // 🧳 10-19 사장님 소감 6 「상인이 왔으면 가게부터 · NPC 가 말해야」
+            else if (!merchGreeted && sim.ShopOpen && (flow == 1 || flow == 2) && !OfferUp && paidT <= 0 && !certOpen && !loanOpen && !lottoOpen && !newsOpen)
+            { merchGreeted = true; GoFlow(5); bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); return; }
             if (flow == 2 && dlgWindow && !OfferUp && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (flow == 2 && dlgWindow && sim.S.runs > 0) DlgStart("fuel");
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
+            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId != null) return;
-            if (flow == 4 && sim.StockOpen) DlgStart("stock");
+            if (flow == 3) { if (sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("tour:stock")) sim.M.flags.Add("tour:stock"); DlgStart("bay"); }   // 🧭 정비고 첫 설명 (10-19 소감 7)
+            else if (flow == 4 && sim.StockOpen && !sim.M.flags.Contains("dlg:stock")) DlgStart("stock");
+            else if (flow == 4 && sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done")) { sim.M.flags.Add("tour:done"); DlgStart("tour3"); }   // 🧭 증권 다음 — 출동
             else if (flow == 5 && sim.ShopOpen) DlgStart("shop");
             else if (newsOpen) DlgStart("news");
         }

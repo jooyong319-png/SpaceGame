@@ -39,8 +39,8 @@ namespace SalvageRun.Orbit.Sim
         // 📈 궤도 증권 — 규칙은 Market.cs. 여기선 돈 · 칸과 잇는다
         public Market Mk;
         public bool StockOpen => true;                                           // 📈 10-02 증권 화면 · 시세 · 매도는 처음부터 (사은품 · 공로주를 팔 수 있게 · wiki/plan-stocks.md)
-        public bool StockBuyOpen => Lv("a_open") > 0;                           // [증권 계좌] 칸 = 직접 매수
-        public double StockFee => Part("fee0") > 0 ? 0 : new[] { 0.01, 0.006, 0.003, 0 }[Math.Min(3, Lv("a_big"))];
+        public bool StockBuyOpen => true;                                        // 📈 10-19 사장님 「주식은 처음부터 매수 · 매도」 · [증권 계좌] 칸은 우대 계좌(수수료)로
+        public double StockFee => Part("fee0") > 0 ? 0 : Lv("a_big") > 0 ? new[] { 0.01, 0.006, 0.003, 0 }[Math.Min(3, Lv("a_big"))] : Lv("a_open") > 0 ? 0.006 : 0.01;
         public double StockDiv => 0.0003 * Lv("a_big") + Part("div");
         public double LuckAt => new[] { 0, 0.6, 0.7, 0.8 }[Math.Min(3, Lv("a_ins"))];   // 🍀 행운의 부적 — 내 종목 나쁜 속보를 좋은 속보로 (09-24 사장님 「자동 매도 말고 오를 확률」)
         void MakeMarket()

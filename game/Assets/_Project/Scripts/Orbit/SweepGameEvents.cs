@@ -135,6 +135,7 @@ namespace SalvageRun.Orbit
                             var wide = Add(pixel, s0, 0.05f, new Color(hc.r, hc.g, hc.b, hc.a * 0.6f), 8, 0.22f); wide.a = s0; wide.b = s1; wide.size = w * 1.8f;   // 굵어졌다가 가늘어진다
                             for (int q = 0; q < 3; q++) Add(pixel, s1, 0.06f, new Color(1f, 0.82f, 0.55f), 0, 0.25f).v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(1.5f, 3f));
                         }
+                        if (spot && ice && sim.Ship == 5) { CrystalFx(s0, s1, spotR); if (cr) Star(s1, hc, 0.5f, 7, 0.16f); break; }   // ❄ 10-19 냉동선 — 시안 D 결정 성장 (사장님 「D 좋네」)
                         if (spot && ice && Time.time - lastIceShot > 0.15f)
                         {   // ❄ 냉동 — 얼음 탄 세 발이 0.03초 간격으로 꽂힌다 (0.08초 안에 닿음 · 규칙은 즉시)
                             lastIceShot = Time.time;
@@ -405,6 +406,27 @@ namespace SalvageRun.Orbit
         /// <summary>🔴 빔 — 화면 아래 선체(포구)에서 조준점까지 (사장님 09-23: "집게보단 우주선에서 빔 쏘는 느낌")</summary>
         // ⚡ 기본 무기 — 청록 펄스 볼트가 꼬리를 끌고 날아가 꽂힌다 (10-18 시안 UKB2b6EiDbnkwgGAfZKC5A B · B-1)
         //    radiusPx = 0 → 한 점: 작은 충격 고리 · 잔불 / 범위 칸이 있으면 볼트가 굵어지고 떨어진 자리에서 범위 원만큼 충격 고리가 퍼진다
+        // ❄ 냉동선 — 가는 빛줄기가 닿으면 조준점에서 육각 얼음 결정이 바깥으로 번져 나간다 (10-19 시안 7bWrRbYbSSEEkjGauvmpKq D)
+        static Sprite hexCrystal;
+        void CrystalFx(Vector3 from, Vector3 at, float rw)
+        {
+            if (hexCrystal == null) hexCrystal = HexCrystal(64);
+            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : from;
+            const float Fly = 0.07f;
+            var core = Add(pixel, muzzle, 0.05f, new Color(0.75f, 0.92f, 1f, 0.9f), 9, Fly + 0.04f); core.a = muzzle; core.b = at; core.size = 0.05f;   // 가는 빛줄기
+            int n = Mathf.Clamp(Mathf.RoundToInt(6 + rw * 1.5f), 6, 13);   // 0.3초마다 쏜다 — 앞 결정이 사라지기 전에 겹치지 않게 적게 · 짧게
+            float big = Mathf.Clamp(rw * 0.2f, 0.16f, 0.95f);                               // 결정 크기 — 범위가 넓으면 결정도 크게 (점처럼 흩어지지 않게)
+            for (int q = 0; q < n; q++)
+            {
+                float u = Mathf.Pow(Random.value, 0.6f), a = Random.value * Mathf.PI * 2;
+                var p = at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * rw * u;
+                float sz = big * Random.Range(0.7f, 1.2f) * (0.8f + 0.4f * (1 - u));
+                var h = Add(hexCrystal, p, 0.02f, new Color(1f, 1f, 1f, 0.85f), 5, Random.Range(0.22f, 0.28f), sz); h.age = -Fly - u * 0.1f;   // 가운데부터 바깥으로
+            }
+            var flash = Add(glow, at, 0.35f + rw * 0.4f, new Color(0.75f, 0.92f, 1f, 0.55f), 7, 0.18f); flash.age = -Fly;
+            if (Random.value < 0.35f) OrbitSfx.PlayPitch("tick", 0.14f, 2.9f + Random.value * 0.3f);
+        }
+
         void PulseBolt(Vector3 at, float radiusPx, bool hit)
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
