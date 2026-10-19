@@ -45,6 +45,10 @@ namespace SalvageRun.Orbit.Sim
         public void DebugHit(Junk d, int dmg) => Hit(d, dmg, 0, true);             // 시험용
         public void DebugBlast(double x, double y) { for (int i = 0; i < 40; i++) DoBlast(x, y, 80); }   // 시험용
         public void DebugKill(Junk d) => Kill(d, 0, 1);                                   // 시험용
+        /// <summary>📰 10-19 신문 조사 — 받침이 있으면 「이」 없으면 「가」 (「보이저 탐사선이(가)」가 그대로 나왔다)</summary>
+        static string Ga(string w) { if (string.IsNullOrEmpty(w)) return "가"; char c = w[w.Length - 1]; return c < 0xAC00 || c > 0xD7A3 || (c - 0xAC00) % 28 == 0 ? "가" : "이"; }
+        /// <summary>📰 영어 — 모음으로 시작하는 이름 앞이면 「issued a」 → 「issued an」</summary>
+        static string AnFix(string lead, string name) => Loc.En && !string.IsNullOrEmpty(name) && "AEIOU".IndexOf(char.ToUpperInvariant(name[0])) >= 0 && lead.EndsWith(" a ") ? lead.Substring(0, lead.Length - 2) + "an " : lead;
         public void DebugEvent(int ev) => FireEvent(ev);                                   // 시험용 — 사건 바로 (호송대 · 연료선 캡처)
         public void DebugStrike(double ax, double ay) { R.ax = ax; R.ay = ay; Strike(); }   // 시험용 — 조준점에 주 무기 한 발 (작살선 캡처)
         public bool DebugBreakGate() { var g = GateJunk; if (g == null) return false; g.hp = 0; Kill(g, 0, 1); return true; }   // 시험용
@@ -79,7 +83,7 @@ namespace SalvageRun.Orbit.Sim
             if (Mk != null && gsi >= 0) Mk.GameEvent(gnm + Loc.T(", 항로 개통 호재"), Orbits[next].name + Loc.T(" 항로가 열렸다 — 민간 청소선이 관문을 치웠다."), new[] { gid }, null, 0.18f);   // 들고 있으면 다음 출동 동안 오른다
             Emit(SwEv.Pop, d.x, d.y - 30, 0, 3, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 열쇠 +1 · 공로주 ") + gnm + " +" + Math.Round(bonus));
             Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 — ") + Orbits[next].name + Loc.T(" 항로"));
-            AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + Loc.T("이(가) 부서졌다. ") + Orbits[next].name + Loc.T(" 항로가 열렸다."));
+            AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + (Loc.En ? "" : Ga(GateName)) + Loc.T("이(가) 부서졌다. ").Replace("이(가)", "") + Orbits[next].name + Loc.T(" 항로가 열렸다."));
         }
         void PlanetBought(int i)
         {
@@ -87,7 +91,7 @@ namespace SalvageRun.Orbit.Sim
             // 🎬 막 전환 (09-24 레벨 설계) — 목성 = 2막 외행성 · 해왕성 = 3막 심우주
             if (i == 3) { Emit(SwEv.Act, 0, 0, 2, 0, Loc.T("2막 · 외행성")); AddNews(null, Loc.T("외행성 면허 발급 — 청소선, 목성 너머로"), Loc.T("궤도청이 외행성 청소 면허를 내줬다. 정비고 바깥 고리가 열렸다는 소문이다.")); }
             if (i == 7) { Emit(SwEv.Act, 0, 0, 3, 0, Loc.T("3막 · 심우주")); AddNews(null, Loc.T("심우주 진입 — 해왕성 궤도에 민간 청소선"), Loc.T("태양이 점처럼 보이는 곳까지 왔다. 마지막 청구서가 기다린다.")); }
-            AddNews(null, Orbits[i].name + Loc.T(" 청소 허가 — 민간 청소선 첫 진입"), Loc.T("케슬러 금융이 ") + Orbits[i].name + Loc.T(" 궤도 청소 허가증을 내줬다. ") + Orbits[i].desc + Loc.T(". 값은 지구의 ") + PlanetMulOf(i).ToString("N0") + Loc.T("배라고 한다."));
+            AddNews(null, Orbits[i].name + Loc.T(" 청소 허가 — 민간 청소선 첫 진입"), AnFix(Loc.T("케슬러 금융이 "), Orbits[i].name) + Orbits[i].name + Loc.T(" 궤도 청소 허가증을 내줬다. ") + Orbits[i].desc + Loc.T(". 값은 지구의 ") + PlanetMulOf(i).ToString("N0") + Loc.T("배라고 한다."));
             S.orbit = i; RollContract(); Preview();
             if (Mk != null && StockOpen) { string[] sec = { "", Loc.T("달"), Loc.T("화성"), Loc.T("목성"), Loc.T("관광"), Loc.T("화성"), Loc.T("목성"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광") }; Mk.GameEvent(Loc.T("민간 청소선 ") + Orbits[i].name + Loc.T(" 진출"), Loc.T("궤도 청소부가 ") + Orbits[i].name + Loc.T(" 청소 허가를 땄다. 관련 업계가 들썩인다."), new[] { sec[i], "ship" }, null, 0.14f); }
         }
