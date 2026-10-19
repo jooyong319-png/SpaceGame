@@ -91,7 +91,7 @@ static class Program
         {   // 🌳 10-17 트리 빈자리 찾기 — 칸이 차지한 자리를 격자로 (. = 빈 곳)
             var occ = new Dictionary<(int, int), string>();
             for (int i = 0; i < SweepSim.NodeCount; i++) { var id = SweepSim.Nodes[i].id; if (!SweepSim.Layout.TryGetValue(id, out var pl)) continue; int n = SweepSim.Tiles(i); for (int j = 1; j <= n; j++) occ[(pl.x + pl.dx * (j - 1), pl.y + pl.dy * (j - 1))] = id; }
-            for (int y = -12; y <= 12; y++) { var sb = new System.Text.StringBuilder(); sb.Append(y.ToString().PadLeft(3) + " "); for (int x = -10; x <= 8; x++) sb.Append(occ.TryGetValue((x, y), out var o) ? (o.Length > 6 ? o.Substring(0, 6) : o).PadRight(7) : ".      "); Console.WriteLine(sb); }
+            for (int y = -14; y <= 14; y++) { var sb = new System.Text.StringBuilder(); sb.Append(y.ToString().PadLeft(3) + " "); for (int x = -13; x <= 11; x++) sb.Append(occ.TryGetValue((x, y), out var o) ? (o.Length > 6 ? o.Substring(0, 6) : o).PadRight(7) : ".      "); Console.WriteLine(sb); }
             return;
         }
         if (args.Length > 0 && args[0] == "econ") { Econ(args.Length > 1 && int.TryParse(args[1], out int en) ? en : 10); return; }   // 💰 경제 진단 — 돈이 남는지 · 칸이 싼지 · 판 길이

@@ -269,6 +269,7 @@ namespace SalvageRun.Orbit.Sim
                 r.shipA += da * Math.Min(1, dt * 3);
             }
             if (r.clickCd > 0) r.clickCd -= dt;
+            BountyTick(dt);
             bool spinHeld = Lv("c_spin") > 0 && (ManualFire ? FireHeld : MouseHeld) && r.fuel > 0;   // 🔥 예열 포신 — 누르고 있으면 달아오르고 떼면 두 배로 빨리 식는다
             r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : Math.Max(0, r.spin - dt * 2);
             for (int cw = 1; cw <= 5; cw += 2)                                  // 이어서 쏘는 확률 효과 (레이저 1 · 청소기 3 · 냉동 5)
@@ -278,10 +279,34 @@ namespace SalvageRun.Orbit.Sim
             if (ManualFire && !FireHeld) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
             if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; DbgRest++; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
             double over = Lv("c_over") > 0 && r.fuel < 5 ? 0.5 : 1;
+            double breath = BreathFrac;                                       // 😮‍💨 숨 고르기 — 쉬었다 쏜 첫 방 (lastShot 이 바뀌기 전에 잼)
             r.next = Gap * over * Rate(0) / (1 + SpinMax * SpinFrac);         // 기본 공격 간격 · 예열 포신만큼 빨라짐
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next * (Ship == 4 ? 0.75 : 1)); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
-            DbgFire++; Fire(0); Procs();
+            if (breath > 0) { clickMul = 1 + (1 + Lv("c_breath")) * breath; if (breath >= 1) Emit(SwEv.Pop, r.ax, r.ay - 24, 0, 4, Loc.T("충전 한 방!")); }
+            DbgFire++; Fire(0); clickMul = 1; Procs();
             if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); }
+            if (r.ignite) { r.ignite = false; r.pend.Add(new Blast { x = r.ax, y = r.ay, t = 0.05, R = 60 + 15 * (Lv("b_ignite") - 1), w = true }); }   // 🔥 연쇄 점화 — 같은 종류 셋 뒤 첫 방이 폭발
+        }
+        /// <summary>😮‍💨 숨 고르기 — 마지막 기본 공격 뒤 1초부터 차서 3초에 가득 (0~1)</summary>
+        public double BreathFrac => R == null || Lv("c_breath") <= 0 ? 0 : Math.Max(0, Math.Min(1, (R.t - R.lastShot - 1) / 2));
+        /// <summary>🕳 수동 블랙홀 — 오른쪽 단추 · 판마다 단계만큼</summary>
+        public bool ManualHole()
+        {
+            var r = R; if (r == null || r.over || Lv("b_manual") <= 0 || r.manualHoles >= Lv("b_manual") || r.holding || r.fuel <= 0) return false;
+            r.manualHoles++; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.ax; r.hy = r.ay; r.shots++;
+            Emit(SwEv.SkillReady, r.ax, r.ay, 1); return true;
+        }
+        /// <summary>🎯 현상금 — 판 5초부터 잔해 하나에 표 · 15초 안에 못 깨면 옮김 · 판마다 한 번</summary>
+        void BountyTick(double dt)
+        {
+            var r = R; if (Lv("e_bounty") <= 0 || r.bountyDone || r.t < 5) return;
+            r.bountyT -= dt;
+            if (r.bountyJ != null && !r.bountyJ.dead && r.bountyT > 0) return;
+            if (r.bountyJ != null) r.bountyJ.bounty = false;
+            Junk pick = null; int seen = 0;
+            foreach (var d in r.junk) { if (d.dead || d.sig == GateSig || d.fade < 0.9 || d.convoy) continue; seen++; if (rng.Next(seen) == 0) pick = d; }
+            r.bountyJ = pick; r.bountyT = 15;
+            if (pick != null) { pick.bounty = true; Emit(SwEv.Pop, pick.x, pick.y - 18, 0, 4, Loc.T("현상금!")); }
         }
         // 👆 수동 사격 — 누를 때마다 조준점에 한 방 더 (위력 ×1.5 · 0.2초 간격). 무기 발동 · 전탄 게이지도 굴러간다 (09-24 사장님 37번 「클릭에 요소」)
         public void PressFire() { var r = R; if (r == null || r.over) return; r.presses++; r.tapCombo = r.t - r.lastPress <= 0.3 ? Math.Min(10, r.tapCombo + 1) : 0; r.lastPress = r.t; if (r.t - r.lastShot >= 0.12) r.next = 0; }   // 👆 누르는 순간 바로 쏜다 (너무 빠른 연타는 0.12초로 막음)
@@ -713,8 +738,10 @@ namespace SalvageRun.Orbit.Sim
                     Junk best = null; double bd = reach * reach;
                     foreach (var d in r.junk)
                     {
-                        if (d.dead || d.hp > grade || Types[d.k].big || d.k == Fuel || d.k == Tank || d.att == Att.Det || d.att == Att.Armor || d.att == Att.FuelPod) continue;   // 💥 폭탄은 드론이 안 건드린다 (09-27 — 가만히 있어도 터졌다)   // 🔴 한 방에 부술 수 있는 것만 줍는다
+                        if (d.dead || d.hp > grade || Types[d.k].big || (d.k == Fuel && Lv("d_escort") <= 0) || d.k == Tank || d.att == Att.Det || d.att == Att.Armor || d.att == Att.FuelPod) continue;   // 💥 폭탄은 드론이 안 건드린다 (09-27 — 가만히 있어도 터졌다)   // 🔴 한 방에 부술 수 있는 것만 줍는다
                         double dx = d.x - dr.x, dy = d.y - dr.y, dd = dx * dx + dy * dy;
+                        if (dd > reach * reach) continue;
+                        if (Lv("d_escort") > 0 && (d.k == Vault || d.k == Fuel || d.bounty)) dd *= 0.15 / Lv("d_escort");   // 🛡 호위 드론 — 금고 · 연료통 · 현상금 먼저
                         if (dd < bd) { bd = dd; best = d; }
                     }
                     if (best == null) break;
@@ -754,6 +781,12 @@ namespace SalvageRun.Orbit.Sim
             d.dead = true;
             if (Orbits[S.orbit].shard && d.k != Chip && Rnd() < 0.35) shardQ.Add((d.x, d.y));   // ❄ 천왕성 얼음 결정 — 파편은 판 틱에서 뿌린다 (목록을 도는 중일 수 있다)
             if (d.frz > 0 && (Lv("w_frz") > 0 || Ship == 5) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
+            if (d.frz > 0 && Lv("f_perma") > 0 && shatterDepth < 40)
+            {   // 🧊 영구 동토 — 붙어 있던 언 잔해까지 같이 깨짐 (한 번에 6개까지)
+                int n = 0; shatterDepth++;
+                for (int i = 0; i < R.junk.Count && n < 6; i++) { var o = R.junk[i]; if (o.dead || o == d || o.frz <= 0 || o.sig == GateSig) continue; double dx = o.x - d.x, dy = o.y - d.y; if (dx * dx + dy * dy > 46 * 46) continue; n++; Kill(o, src, 1); }
+                shatterDepth--;
+            }
             var r = R;
             r.broke++; M.broken++;
             if (r.clean) r.cleanKills++;
@@ -762,6 +795,8 @@ namespace SalvageRun.Orbit.Sim
             // 연쇄 = 잇달아 부순 수 (어떤 무기든 · 1.6초 안에 다음 것을 부수면 이어진다)
             {
                 r.chain++; r.chainT = 1.6;
+                if (Lv("s_recycle") > 0 && r.chain % 10 == 0 && r.recycleGot < 15) { double got = AddFuel(Math.Min(15 - r.recycleGot, 1 + 0.5 * (Lv("s_recycle") - 1))); r.recycleGot += got; if (got > 0) Emit(SwEv.Pop, d.x, d.y - 12, 0, 1, Loc.T("연료 +") + got.ToString("0.#") + Loc.T("초")); }   // ♻ 연료 재활용
+                if (src == 0 && Lv("b_ignite") > 0) { if (d.k == r.igniteK) r.igniteN++; else { r.igniteK = d.k; r.igniteN = 1; } if (r.igniteN >= 3 && !r.ignite) { r.ignite = true; r.igniteN = 0; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("점화!")); } }   // 🔥 연쇄 점화
                 r.chainBest = Math.Max(r.chainBest, r.chain); M.bestChain = Math.Max(M.bestChain, r.chain);
                 int tier = r.chain >= 200 ? 4 : r.chain >= 80 ? 3 : r.chain >= 30 ? 2 : r.chain >= 10 ? 1 : 0;
                 if (tier > r.tier) { r.tier = tier; Emit(SwEv.Tier, d.x, d.y, r.chain, tier); }
@@ -788,6 +823,8 @@ namespace SalvageRun.Orbit.Sim
               if (!r.clean && cm > 0) { r.chainBank += v * cm * BotEarn; r.chainX = d.x; r.chainY = d.y; }   // 💰 09-27 사장님 「연쇄 끝나면 돈을 파파팍」 — 보너스 합계만 세어 두었다가 연쇄가 끝날 때 보여 준다 (돈은 바로 들어간다 · 경제 그대로)
               v *= 1 + cm; }
             if (d.convoy && d.k == Vault) v *= ConvoyVaultK;
+            if (Lv("e_brink") > 0 && r.fuel > 0 && r.fuel <= 2 + Lv("e_brink") && d.sig != GateSig) { v *= 2; if (!r.brinkSaid) { r.brinkSaid = true; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("벼랑 끝! 값 ×2")); } }   // 🔥 벼랑 끝
+            if (d.bounty) { d.bounty = false; r.bountyDone = true; double pay = Math.Max(v * 20, (r.earnClaw + r.earnDrone + r.earnBlast) * (0.15 + 0.1 * (Lv("e_bounty") - 1))); v += pay; Emit(SwEv.Pop, d.x, d.y - 20, 0, 4, Loc.T("현상금 +") + KFmt(pay)); }   // 🎯 현상금
             Pay(d, src, v, d.x, d.y, true);
             if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 금고 +") + KFmt(v));
             if (d.att == Att.Pouch && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 0, Loc.T("금고 상자 +") + KFmt(v));

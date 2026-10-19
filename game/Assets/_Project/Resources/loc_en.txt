@@ -1970,3 +1970,30 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 최대 공격 속도	Max attack speed
 거래 수수료	Trading fee
 튀는 수	Bounces
+숨 고르기	Deep Breath
+손을 떼고 1초 쉬면 충전 · 3초에 가득 · 다음 첫 방 피해 ×3 (단계마다 ×1 더)	Rest 1s to start charging · full in 3s · next first shot ×3 damage (+×1 per level)
+연료 재활용	Fuel Recycler
+연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 한 판 최대 +15초	Every 10 chain: fuel +1s (+0.5s per level) · up to +15s per run
+벼랑 끝	Last Stand
+연료 3초 남으면 부순 것 값 ×2 (단계마다 +1초)	Below 3s of fuel, everything you break is worth ×2 (+1s per level)
+현상금	Bounty
+판마다 잔해 하나에 현상금 표 · 깨면 판 수입 +15% (단계마다 +10%) · 15초 안에 못 깨면 옮겨 감	Each run one piece of debris gets a bounty · break it for +15% run income (+10% per level) · moves after 15s
+수동 블랙홀	Manual Black Hole
+오른쪽 단추로 조준점에 블랙홀을 직접 엶 · 판마다 1번 (단계마다 +1)	Right-click to open a black hole at your aim · once per run (+1 per level)
+연쇄 점화	Chain Ignition
+같은 종류 잔해를 3개 연달아 깨면 다음 방이 폭발탄 · 폭발 범위 60 (단계마다 +15)	Break 3 of the same kind in a row and your next shot explodes · radius 60 (+15 per level)
+영구 동토	Permafrost
+언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)	When frozen debris breaks, frozen debris touching it breaks too (up to 6)
+호위 드론	Escort Drones
+드론이 금고 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)	Drones go for vaults, fuel cans and bounties first (from farther per level)
+충전 한 방!	Charged shot!
+현상금!	Bounty!
+현상금 +	Bounty +
+점화!	Ignite!
+벼랑 끝! 값 ×2	Last stand! Value ×2
+충전 한 방	Charged shot
+연쇄 10마다 연료	Fuel per 10 chain
+초 이하 값 ×2	s or less: value ×2
+판 수입	Run income
+판마다	Per run
+수동 블랙홀 · 출동 중 오른쪽 단추로 조준점에 블랙홀	Manual black hole · right-click during a run to open one at your aim

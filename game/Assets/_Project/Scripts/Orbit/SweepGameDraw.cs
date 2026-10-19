@@ -126,8 +126,8 @@ namespace SalvageRun.Orbit
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
                 while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.8f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
-                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel); cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
-                if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * 1.18f / thickRing.bounds.size.x; var cc = d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (0.6f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder + 2; }   // 10-19 다듬기 S8: 두 개가 붙으면 「OO」로 겹쳐 금고를 가렸다 → 얇고 작게
+                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty; cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
+                if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * 1.18f / thickRing.bounds.size.x; var cc = d.bounty ? new Color(1f, 0.92f, 0.2f) : d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (d.bounty ? 0.6f + 0.4f * Mathf.Sin(t * 12f) : 0.6f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder + 2; }   // 10-19 다듬기 S8: 두 개가 붙으면 「OO」로 겹쳐 금고를 가렸다 → 얇고 작게
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
                 if (d.att == Att.None || d.att == Att.Cable) { av.enabled = false; continue; }
                 av.enabled = true;
@@ -309,7 +309,8 @@ namespace SalvageRun.Orbit
                 reticleView.transform.position = at; reticleView.transform.rotation = Quaternion.identity;
                 reticleView.transform.localScale = Vector3.one * sc / retSpr.bounds.size.x;
                 float heat = (float)sim.SpinFrac;                                          // 🔥 예열 포신 — 달아오를수록 붉게 · 최고 속도면 깜빡 (10-19 T2: 그림이 원래 주황이라 주황 물들이기는 티가 안 났다)
-                reticleView.color = fuel ? Color.Lerp(new Color(1f, 1f, 1f, auto ? 0.45f + 0.4f * wind : 0.85f), new Color(1f, 0.32f, 0.26f, heat >= 0.99f ? 0.75f + 0.25f * Mathf.Sin(t * 18f) : 0.95f), heat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
+                float br = (float)sim.BreathFrac;                                          // 😮‍💨 숨 고르기 — 차오를수록 하늘색
+                reticleView.color = fuel && br > 0 ? Color.Lerp(new Color(1f, 1f, 1f, 0.85f), new Color(0.45f, 0.95f, 1f, 1f), br) : fuel ? Color.Lerp(new Color(1f, 1f, 1f, auto ? 0.45f + 0.4f * wind : 0.85f), new Color(1f, 0.32f, 0.26f, heat >= 0.99f ? 0.75f + 0.25f * Mathf.Sin(t * 18f) : 0.95f), heat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
                 claw.enabled = false;                                                      // 가운데 도는 표시는 조준경 가운데 점이 대신한다
             }
             float ang = wind * Mathf.PI * 2 + Mathf.PI / 2;

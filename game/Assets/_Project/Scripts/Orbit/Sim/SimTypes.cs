@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit.Sim
         public int id, k, hp, max, sp = -1;                                   // sp = 종 (모습 · 등급) — SweepSim.Spc
         public Att att;
         public double a, rr, ws, x, y, vx, vy, capT, fade, hit, rot, vr, tr, frz;   // frz = 얼어 있는 시간 (냉동 빔)
-        public bool free, dead, convoy;
+        public bool free, dead, convoy, bounty;   // bounty = 🎯 현상금 표 (10-20)
         public Junk link1, link2;
         public int sig, grp; public double sigCd;                               // 🪐 행성 특성 (SweepTraits.cs) — 특성 번호 · 무리 · 광석 흘리기 간격
     }
@@ -97,7 +97,8 @@ namespace SalvageRun.Orbit.Sim
         public string contractText; public int contractProg, contractTarget;     // 지난 판 의뢰 — 결산에 성공/실패를 보여 준다
         public int cVault, cFuel, cChip, cSat, cTank, cBig, cTag;
         public int cleanKills, cleanGoal = 1; public double dmgDone, lastShot = -9;
-        public int tapCombo; public double lastPress = -9, spin;   // 🔥 spin = 예열 포신 — 누르고 있던 초 (떼면 식음)
+        public int tapCombo; public double lastPress = -9, spin;
+        public Junk bountyJ; public double bountyT, recycleGot; public bool bountyDone, ignite, brinkSaid; public int igniteK = -1, igniteN, manualHoles;   // 🆕 10-20 새 스킬 — 현상금 · 연쇄 점화 · 연료 재활용 · 벼랑 끝 · 수동 블랙홀   // 🔥 spin = 예열 포신 — 누르고 있던 초 (떼면 식음)
         public double chainBank, chainX = 480, chainY = 300;                     // 💰 연쇄 보너스 — 연쇄 동안 모았다가 끝날 때 한꺼번에 (09-27)                   // ★ 연타 장인 (09-27) — 0.3초 안에 다시 누른 수
         public readonly List<Junk> junk = new List<Junk>();
         public readonly List<Junk> packed = new List<Junk>();
