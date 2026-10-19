@@ -279,7 +279,7 @@ namespace SalvageRun.Orbit
             oy += 18;
             var go = new Rect(ob.x + 8, oy, ob.width - 16, 34);
             newStockBadge = 0;                                                     // 증권을 봤다
-            bool buyLock = ordSide == 0 && !sim.StockBuyOpen;                       // 📈 10-02 매수는 [증권 계좌] 칸 뒤 · 매도는 처음부터
+            bool buyLock = ordSide == 0 && !sim.StockBuyOpen;                       // 📈 10-19 매수 · 매도 처음부터 — buyLock 은 늘 거짓 (옛 안내 글은 안 나옴)
             bool can = buyLock ? false : ordSide == 0 ? money >= 1 : ss.shares > 0;
             bool gov = can && go.Contains(Event.current.mousePosition);
             GUI.color = !can ? new Color(0.12f, 0.13f, 0.16f) : ordSide == 0 ? (gov ? new Color(0.9f, 0.25f, 0.25f) : new Color(0.77f, 0.17f, 0.17f)) : (gov ? new Color(0.25f, 0.5f, 1f) : new Color(0.18f, 0.4f, 0.85f));

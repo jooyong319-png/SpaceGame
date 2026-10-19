@@ -424,7 +424,7 @@ namespace SalvageRun.Orbit
             if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Loc.T("<size=12><color=#8a9bb3>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>"), center);   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
             else
             {
-                bool en0 = GUI.enabled; GUI.enabled = en0 && sim.StockBuyOpen;          // 매수는 [증권 계좌] 칸 뒤 (10-02)
+                bool en0 = GUI.enabled; GUI.enabled = en0 && sim.StockBuyOpen;          // 10-19 매수는 처음부터 (StockBuyOpen 늘 참)
                 for (int k = 0; k < 4; k++) if (Bt(new Rect(r.x + 12 + k * (bw + 2), y, bw, 28), Loc.T("<size=12><color=#9ff0bf>매수 ") + bl[k] + "</color></size>", btn)) TradeBuy(si, bf[k], new Vector2(r.x + 12 + k * (bw + 2) + bw / 2, y + 14));
                 GUI.enabled = ss.shares > 0 && en0;
                 if (Bt(new Rect(r.x + 12 + 4 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>절반 매도</color></size>"), btn)) TradeSell(si, 0.5, new Vector2(r.x + 12 + 4 * (bw + 2) + 6 + bw / 2, y + 14));

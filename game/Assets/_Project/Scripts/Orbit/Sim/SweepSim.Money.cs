@@ -83,7 +83,7 @@ namespace SalvageRun.Orbit.Sim
         public string ScratchText;                                               // 받은 것 한 줄 (화면에 띄운다)
         /// <summary>한 장 산다 — 돌려주는 값 = 9칸의 그림 (등수 번호 0~7 · null = 못 삼). win = 당첨 등수 (0 = 1등 · -1 꽝)</summary>
         // 🎟 10-16 사장님 「계속 공짜로 넘길 수 있게 · 원하는 미리보기 칸이 나오면 사는 거야 · 자유를 주는 거」
-        // 다음 표를 미리 만들어 두고(등수 · 9칸이 이미 정해짐) 칸 하나(투시경이면 둘)를 보여 준다. 넘기기는 공짜 · 사면 바로 그 표
+        // 다음 표를 미리 만들어 두고(등수 · 9칸이 이미 정해짐) 칸 하나(투시경이면 둘)를 보여 준다. 사면 바로 그 표 (10-18 넘기기 단추 뺌)
         int[] nextCells, nextPeek; int nextWin = -1;
         public int[] NextCells { get { if (nextCells == null) RollNext(); return nextCells; } }
         public int[] NextPeek { get { if (nextCells == null) RollNext(); return nextPeek; } }
