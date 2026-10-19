@@ -414,8 +414,8 @@ namespace SalvageRun.Orbit
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : from;
             const float Fly = 0.07f;
             var core = Add(pixel, muzzle, 0.05f, new Color(0.75f, 0.92f, 1f, 0.9f), 9, Fly + 0.04f); core.a = muzzle; core.b = at; core.size = 0.05f;   // 가는 빛줄기
-            int n = Mathf.Clamp(Mathf.RoundToInt(6 + rw * 1.5f), 6, 13);   // 0.3초마다 쏜다 — 앞 결정이 사라지기 전에 겹치지 않게 적게 · 짧게
-            float big = Mathf.Clamp(rw * 0.2f, 0.16f, 0.95f);                               // 결정 크기 — 범위가 넓으면 결정도 크게 (점처럼 흩어지지 않게)
+            int n = Mathf.Clamp(Mathf.RoundToInt(7 + rw * 1.5f), 7, 13);   // 0.3초마다 쏜다 — 앞 결정이 사라지기 전에 겹치지 않게 적게 · 짧게
+            float big = Mathf.Clamp(rw * 0.35f, 0.26f, 0.95f);                               // 결정 크기 — 범위가 넓으면 결정도 크게 (점처럼 흩어지지 않게)
             for (int q = 0; q < n; q++)
             {
                 float u = Mathf.Pow(Random.value, 0.6f), a = Random.value * Mathf.PI * 2;
