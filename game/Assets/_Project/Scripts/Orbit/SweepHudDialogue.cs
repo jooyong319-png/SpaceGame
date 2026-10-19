@@ -207,7 +207,7 @@ namespace SalvageRun.Orbit
         void DlgTriggers()
         {
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
-            if (dlgId != null || lobby || !sim.R.over || sim.M.careerOpen) return;
+            if (dlgId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen || lottoOpen || loanOpen) return;   // 10-19 Y1 설정 창 위에 대사가 겹쳐 떴다
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
@@ -223,7 +223,7 @@ namespace SalvageRun.Orbit
             if (flow == 2 && dlgWindow && !OfferUp && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (flow == 2 && dlgWindow && sim.S.runs > 0) DlgStart("fuel");
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
-            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 🧭 첫 출동 뒤 — 정비고부터
+            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 (오래 한 저장에 「첫 출동 수고했어」가 떴다)   // 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId != null) return;
             if (flow == 3) { if (sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("tour:stock")) sim.M.flags.Add("tour:stock"); DlgStart("bay"); }   // 🧭 정비고 첫 설명 (10-19 소감 7)
             else if (flow == 4 && sim.StockOpen && !sim.M.flags.Contains("dlg:stock")) DlgStart("stock");
