@@ -232,8 +232,10 @@ namespace SalvageRun.Orbit
             {   // 🪐 09-30 사장님 「행성 설명 잘림」 — 20글자에서 「…」로 잘랐다. 두 줄까지 접고, 그래도 넘치면 한 치수 작게
                 if (descWrap == null) descWrap = new GUIStyle(center) { wordWrap = true };
                 var dr = new Rect(p.x + 6, p.y + 102, p.width - 12, 27);
-                string dt = "<color=#7fcfe0>" + so.desc + "</color>"; descWrap.fontSize = 9;   // 10-10 크기를 글 안 <size> 에만 두면 줄 바꿀 자리를 다른 크기로 재 영어 첫 줄이 판 밖으로 나갔다
-                if (descWrap.CalcHeight(new GUIContent(dt), dr.width) > dr.height + 1) descWrap.fontSize = 8;
+                descWrap.fontSize = 9;   // 10-10 크기를 글 안 <size> 에만 두면 줄 바꿀 자리를 다른 크기로 재 영어 첫 줄이 판 밖으로 나갔다
+                string kw = KWrap(so.desc, 9, dr.width - 4, descWrap);   // 10-20 「값이 가 / 장 큼」 — 유니티 줄바꿈은 낱말 가운데서 자른다 → 낱말 단위로 미리 접음
+                if (kw.Split('\n').Length > 2) { descWrap.fontSize = 8; kw = KWrap(so.desc, 8, dr.width - 4, descWrap); }
+                string dt = "<color=#7fcfe0>" + kw + "</color>";
                 Lbl(dr, dt, descWrap);
             }
             // 점 — 어디쯤인지
