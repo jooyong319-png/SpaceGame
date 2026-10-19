@@ -75,7 +75,7 @@ namespace SalvageRun.Orbit
                 int min = Mathf.RoundToInt((float)sim.M.playSeconds / 60f);
                 string info = Loc.T("궤도 청소부 ") + sim.M.company + Loc.T("대 · 청구서 ") + Mathf.Min(sim.S.bill + 1, SweepSim.Bills.Length) + "/" + SweepSim.Bills.Length + " · " + (min >= 60 ? min / 60 + Loc.T("시간 ") + min % 60 + Loc.T("분") : min + Loc.T("분"));
                 if (Btn(Loc.T("이어하기"), info, true)) LobbyContinue();
-                if (Btn(Loc.T("새로 시작"), Loc.T("처음부터 — 지금 회사와 기록 삭제"), false)) { wipeAsk = true; OrbitSfx.Play("tick", 0.7f); }
+                if (Btn(Loc.T("새로 시작"), Loc.T("처음부터 · 지금 회사와 기록 삭제"), false)) { wipeAsk = true; OrbitSfx.Play("tick", 0.7f); }
             }
             else if (Btn(Loc.T("시작하기"), Loc.T("빚내서 산 청소선 한 척으로 궤도 청소"), true)) LobbyContinue();
             if (Btn(Loc.T("설정"), null, false)) { settingsOpen = true; OrbitSfx.Play("tick", 0.6f); }

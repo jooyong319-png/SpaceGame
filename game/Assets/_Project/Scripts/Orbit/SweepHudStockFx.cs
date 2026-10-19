@@ -263,7 +263,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 14, r.y + 8, r.width - 28, 20), Loc.T("<size=14><color=#ffdf95>공로주 지급</color></size>"), label);
             Lbl(new Rect(r.x + 14, r.y + 30, r.width - 28, 24), "<size=15>" + Market.Defs[sim.GiftStock].name + "</size>", label);
             Lbl(new Rect(r.x + 14, r.y + 30, r.width - 28, 24), "<size=17><b><color=#e8d8c0>+" + KNum.Fmt(sim.GiftAmt) + "</color></b></size>", cost);
-            Lbl(new Rect(r.x + 14, r.y + 58, r.width - 28, 32), Fit(Loc.T("<color=#ff5c5c>호재 — 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>증권에서 매도 가능</color>"), 11, r.width - 28, small, 9), small);
+            Lbl(new Rect(r.x + 14, r.y + 58, r.width - 28, 32), Fit(Loc.T("<color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>증권에서 매도 가능</color>"), 11, r.width - 28, small, 9), small);
             GUI.color = Color.white;
         }
 }

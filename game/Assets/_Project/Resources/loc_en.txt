@@ -901,17 +901,17 @@
 ><color=#ffdf95><b>의뢰</b></color>  	><color=#ffdf95><b>Job</b></color>  
 <color=#6fcf97><b>성공! 판 수입 +	<color=#6fcf97><b>Done! Run income +
 <color=#8a93a3>성공하면 +	<color=#8a93a3>If done +
-왼쪽 단추를 누르고 있으면 청소선이 발사 — 잔해 위를 조준	Your sweeper fires while you hold the left button — aim at the debris
-궤도 위에 커서를 대면 청소선이 빔 발사 — 처음엔 한 점씩	Point the cursor at the orbit and the sweeper fires its beam — one point at a time at first
-블랙홀 해금 — 공격 시 가끔 자동으로 열려 잔해 흡수	A black hole opened — it sometimes opens on its own when you fire and pulls debris in
-드론 자동 수집 — 한 번에 부서지는 잔해만	Drones auto-collect — only debris that breaks in one hit
+왼쪽 단추를 누르고 있으면 청소선이 발사 · 잔해 위를 조준	Your sweeper fires while you hold the left button · aim at the debris
+궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩	Point the cursor at the orbit and the sweeper fires its beam · one point at a time at first
+블랙홀 해금 · 공격 시 가끔 자동으로 열려 잔해 흡수	A black hole opened · it sometimes opens on its own when you fire and pulls debris in
+드론 자동 수집 · 한 번에 부서지는 잔해만	Drones auto-collect · only debris that breaks in one hit
 시험 속도 ×3	Test speed ×3
 로	 
 으로	 
 를	 
 을	 
 조준점 하나 → 넓은 착탄 → 한 번에 여럿	One aim point → wide impact → many at once
-자동 수집 — 한 번에 부서지는 잔해만	Auto-collect — only debris that breaks in one hit
+자동 수집 · 한 번에 부서지는 잔해만	Auto-collect · only debris that breaks in one hit
 블랙홀 스킬 · 지구에서 연료 보급	Black hole skill · fuel supply from Earth
 돈 · 청구서 · 대출 · 기사	Cash · bills · loans · news
 연료 바닥!	Out of fuel!
@@ -1054,7 +1054,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=11><color=#8a9bb3>돈 	<size=11><color=#8a9bb3>Cash 
  · 수수료 	 · fee 
 전부	All
-<size=12><color=#8a9bb3>출동 중엔 시세 확인만 — 거래는 조종실 증권에서</color></size>	<size=12><color=#8a9bb3>During a run you can only watch prices — trade at the Exchange in the cockpit</color></size>
+<size=12><color=#8a9bb3>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>	<size=12><color=#8a9bb3>During a run you can only watch prices · trade at the Exchange in the cockpit</color></size>
 <size=12><color=#9ff0bf>매수 	<size=12><color=#9ff0bf>Buy 
 <size=12><color=#ffb3a8>절반 매도</color></size>	<size=12><color=#ffb3a8>Sell half</color></size>
 <size=12><color=#ffb3a8>전부 매도</color></size>	<size=12><color=#ffb3a8>Sell all</color></size>
@@ -1306,7 +1306,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 시간 	Time 
 이어하기	Continue
 새로 시작	New Game
-처음부터 — 지금 회사와 기록 삭제	Start over — wipes company and records
+처음부터 · 지금 회사와 기록 삭제	Start over · wipes company and records
 시작하기	Start
 빚내서 산 청소선 한 척으로 궤도 청소	One sweeper bought on debt — clean up the orbit
 설정	Settings
@@ -1714,7 +1714,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
  항로가 열렸다 — 민간 청소선이 관문을 치웠다.	 route is open — a civilian sweeper cleared the gate.
  항로 · 열쇠 +1 · 공로주 	 route · key +1 · reward stock 
 <size=14><color=#ffdf95>공로주 지급</color></size>	<size=14><color=#ffdf95>Reward Stock</color></size>
-<color=#ff5c5c>호재 — 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>증권에서 매도 가능</color>	<color=#ff5c5c>Good news — new route · rises next run</color>\n<color=#8a93a3>Sell anytime at the Exchange</color>
+<color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>증권에서 매도 가능</color>	<color=#ff5c5c>Good news · new route · rises next run</color>\n<color=#8a93a3>Sell anytime at the Exchange</color>
 매수 잠김	Buy locked
 <color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>	<color=#c8b88a>Buy the [Brokerage Account] node to unlock buying</color>
 han|궤도 증권 한 주임입니다! 케슬러 사은품 주식, 잘 들어와 있네요 대표님.	han|Han from Orbit Exchange! Your Kessler gift shares arrived safely, boss.
@@ -1836,7 +1836,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 교체	Replaces
 ▸ 이걸로 장착	▸ Equip this
 고르기	Pick
-칸이 차 있으면 지금 부품과 바꿔 끼움 — 빠진 부품은 고철로 팔림	Filled slots swap out the current part — the old one sells for scrap
+칸이 차 있으면 지금 부품과 바꿔 끼움 · 빠진 부품은 고철로 팔림	Filled slots swap out the current part · the old one sells for scrap
 건너뛰기	Skip
 떠돌이 상인 도착	Traveling merchant arrived
 다음 출동 전까지만 머묾	Stays until your next launch
@@ -1864,7 +1864,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 적금 이자 +2% · 상인 물건 −15%	Savings interest +2% · merchant prices −15%
 모든 값 ×1.2	All value ×1.2
 점	pts
-빌드 — 계열	Build — Families
+빌드 · 계열	Build · Families
 칸 단계 · 끼운 부품 · 타는 배가 점수 — 3 · 6 · 9점마다 보너스	Node levels · equipped parts · your ship add points — bonus at 3 · 6 · 9
 계열	family
 냉각 선체	Cryo Hull

@@ -101,7 +101,7 @@ namespace SalvageRun.Orbit
                 }
             }
             y0 += 46;
-            Lbl(new Rect(vw / 2 - 400, y0 + ch + 12, 800, 20), Fit("<color=#8a96aa>" + Loc.T("칸이 차 있으면 지금 부품과 바꿔 끼움 — 빠진 부품은 고철로 팔림") + "</color>", 12, 790, center, 9), center);
+            Lbl(new Rect(vw / 2 - 400, y0 + ch + 12, 800, 20), Fit("<color=#8a96aa>" + Loc.T("칸이 차 있으면 지금 부품과 바꿔 끼움 · 빠진 부품은 고철로 팔림") + "</color>", 12, 790, center, 9), center);
             double skip = double.MaxValue; foreach (var id in sim.S.offer) skip = System.Math.Min(skip, sim.ScrapValue(id));
             var sb = new Rect(vw / 2 - 120, y0 + ch + 40, 240, 30);
             GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
