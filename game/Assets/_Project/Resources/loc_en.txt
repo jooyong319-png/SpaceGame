@@ -1128,7 +1128,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <color=#ff6b5a>특종</color>	<color=#ff6b5a>Scoop</color>
 <color=#8a93a3>세상</color>	<color=#8a93a3>World</color>
 <color=#ffdf95>호외</color>	<color=#ffdf95>Extra</color>
-<color=#f2c14e>우리</color>	<color=#f2c14e>Us</color>
+<color=#f2c14e>우리</color>	<color=#f2c14e>Ours</color>
 모은 기사 	Articles 
  · 특종 	 · scoops 
  / 6 · 파산해도 유지	 / 6 · kept after bankruptcy
