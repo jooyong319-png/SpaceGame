@@ -182,7 +182,7 @@ namespace SalvageRun.Orbit
             // 연체가 이어져 사실상 못 갚는 벽 — 아래에 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
             bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
             var RT = new Rect(cx + 10, 132, 410, stuck ? 120 : 282);           // 10-17 사장님 「다음 청구서 판 필요?」 → 빼고 피해 판을 아래까지
-            Panel2(RT, Loc.T("이번 판 피해 — 곳별"));
+            Panel2(RT, Loc.T("이번 판 피해 · 곳별"));
             DmgChart(RT, R, tally);
             var RB = new Rect(cx + 10, 270, 410, 120);
             if (stuck)
@@ -223,7 +223,7 @@ namespace SalvageRun.Orbit
                 if (sim.M.cleanReady) { Lbl(r, Loc.T("<size=20><color=#6fcf97>빚 청산</color></size>"), center); return; }
                 // 청구서는 끝 — 남은 빚을 갚아야 청산 출동
                 Lbl(new Rect(r.x, r.y + 6, r.width, 30), Loc.T("<size=22><color=#ffdf95>빚 ") + KNum.Fmt(S.debt) + "</color></size>", center);
-                Lbl(new Rect(r.x, r.y + 38, r.width, 22), "<size=13>" + (S.cash > 0 ? Loc.T("눌러서 갚기 — 다 갚으면 청산 출동") : Loc.T("다 갚으면 청산 출동")) + "</size>", center);
+                Lbl(new Rect(r.x, r.y + 38, r.width, 22), "<size=13>" + (S.cash > 0 ? Loc.T("눌러서 갚기 · 다 갚으면 청산 출동") : Loc.T("다 갚으면 청산 출동")) + "</size>", center);
                 if (Bt(r, GUIContent.none, GUIStyle.none)) Repay();
                 return;
             }
@@ -245,7 +245,7 @@ namespace SalvageRun.Orbit
             else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Fmt(need) + Loc.T(" 받아 갚기</color>");
             Lbl(new Rect(r.x, r.y + 38, r.width, 22), Fit(sub, 13, r.width - 12, center, 9), center);   // 10-18 대출 금액이 길면 홀로그램 왼쪽 밖으로 넘쳤다
             if (loanPay) Lbl(new Rect(r.x, r.yMax + 1, r.width, 20), Fit(Loc.T("빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + " " + Loc.T("(판 수입 30%씩 상환)"), 11, r.width - 12, center, 8), center);
-            if (dueNag > 0) Lbl(new Rect(r.x - 40, r.y - 22, r.width + 80, 18), Loc.T("<color=#ff9b8f><size=12>납부일 — 먼저 갚거나 · 대출받거나 · 파산</size></color>"), center);
+            if (dueNag > 0) Lbl(new Rect(r.x - 40, r.y - 22, r.width + 80, 18), Loc.T("<color=#ff9b8f><size=12>납부일: 먼저 갚거나 · 대출받거나 · 파산</size></color>"), center);
             if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
         }
 

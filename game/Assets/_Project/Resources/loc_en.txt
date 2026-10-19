@@ -920,7 +920,7 @@
  <color=#ff8a7a>새 기록!</color>	 <color=#ff8a7a>New record!</color>
 <size=24>합계</size>	<size=24>Total</size>
 <size=16>내 주식 이번 판</size>	<size=16>My stocks this run</size>
-이번 판 피해 — 곳별	Damage this run — by source
+이번 판 피해 · 곳별	Damage this run · by source
 <size=11><color=#ee7766>빚 상환으로 떼인 것 -	<size=11><color=#ee7766>Taken for debt -
 <color=#f2c14e>빔 	<color=#f2c14e>Beam 
 <color=#6fd3e8>드론 	<color=#6fd3e8>Drones 
@@ -940,7 +940,7 @@
 <size=20><color=#6fcf97>납부 완료!</color></size>	<size=20><color=#6fcf97>Paid!</color></size>
 <size=20><color=#6fcf97>빚 청산</color></size>	<size=20><color=#6fcf97>Debt Cleared</color></size>
 <size=22><color=#ffdf95>빚 	<size=22><color=#ffdf95>Debt 
-눌러서 갚기 — 다 갚으면 청산 출동	Click to repay — clear it for the clearance run
+눌러서 갚기 · 다 갚으면 청산 출동	Click to repay · clear it for the clearance run
 다 갚으면 청산 출동	Clear it for the clearance run
 <color=#ffb3a8>오늘 납부일</color>	<color=#ffb3a8>Due today</color>
 판 남음	 runs left
@@ -949,7 +949,7 @@
  받아 갚기</color>	 to pay</color>
 <size=11>빚 +	<size=11>Debt +
  (판 수입 30%씩 상환)</size>	 (30% of run income repays it)</size>
-<color=#ff9b8f><size=12>납부일 — 먼저 갚거나 · 대출받거나 · 파산</size></color>	<color=#ff9b8f><size=12>Due day — pay first · take a loan · or go bankrupt</size></color>
+<color=#ff9b8f><size=12>납부일: 먼저 갚거나 · 대출받거나 · 파산</size></color>	<color=#ff9b8f><size=12>Due day: pay first · take a loan · or go bankrupt</size></color>
 <size=13><color=#8a9bb3>돈</color></size>  	<size=13><color=#8a9bb3>Cash</color></size>  
 <color=#ffdf95>납부 완료</color> · 	<color=#ffdf95>Paid</color> · 
 부품 가게	Parts Shop
@@ -962,7 +962,7 @@
 납부일	Due Day
 청산	Clear
 출동	Launch
->납부일 — 왼쪽 홀로그램 청구서: 납부 · 대출 · 또는 파산</color>	>Due day — the hologram bill on the left: pay · loan · or bankrupt</color>
+>납부일: 왼쪽 홀로그램 청구서에서 납부 · 대출 · 또는 파산</color>	>Due day: pay, loan or go bankrupt on the hologram bill (left)</color>
 Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch · window = your current orbit · orbit width 
 % · 한 판 	% · per run 
 <size=16><b>궤도 로또 	<size=16><b>Orbit Lotto draw 
@@ -1493,7 +1493,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=12><color=#c8d0dc>정비고에서 [증권 계좌] 칸 구매 시 해금</color></size>	<size=12><color=#c8d0dc>Buy the [Brokerage Account] node in the Workshop to open</color></size>
 <size=14>‹ 정비고로</size>	<size=14>‹ To Workshop</size>
 <size=12><b><color=#bff4ff>NAV // 항로</color></b></size>	<size=12><b><color=#bff4ff>NAV // ROUTE</color></b></size>
-<size=12><color=#bff4ff>청산 출동 — 항로 고정</color></size>	<size=12><color=#bff4ff>Clearance run — route locked</color></size>
+<size=12><color=#bff4ff>청산 출동 · 항로 고정</color></size>	<size=12><color=#bff4ff>Clearance run · route locked</color></size>
   <color=#ffb3a8>다음</color>	  <color=#ffb3a8>Next</color>
 값 ×	Value ×
 체력 ×	HP ×
@@ -1501,7 +1501,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 중력	Gravity
 고리 틈	Ring gap
 부착물 	Attachments 
-% — 부수면 해금	% — break it to open
+% · 부수면 해금	% · break it to open
 장 납부 시 관문 방어막 해제	 paid, the gate shield drops
 <size=11><color=#8a93a3>앞 행성 관문부터</color></size>	<size=11><color=#8a93a3>Previous planet's gate first</color></size>
 <size=10><color=#7fcfe0>의뢰</color> <color=#dff8ff>	<size=10><color=#7fcfe0>Job</color> <color=#dff8ff>
@@ -1537,8 +1537,8 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 지금 파산	Bankrupt now
 파산	Bankrupt
 🛰 관문 붕괴	🛰 Gate destroyed
-외행성 면허 — 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계	Outer planet license — the Workshop's 16-node outer ring is open · multiplier nodes · weapon tier 3
-심우주 — 해왕성 너머 카이퍼 벨트까지 · 마지막 청구서 대기 중	Deep space — past Neptune to the Kuiper Belt · the final bill awaits
+외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계	Outer planet license: the Workshop's 16-node outer ring is open · multiplier nodes · weapon tier 3
+심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 청구서 대기 중	Deep space: past Neptune to the Kuiper Belt · the final bill awaits
  · 열쇠 +1 · 정비고 한 칸씩 더	 · key +1 · one more Workshop node per line
 자동 상환 · 판 수입 30%	Auto-repay · 30% of run income
 KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT

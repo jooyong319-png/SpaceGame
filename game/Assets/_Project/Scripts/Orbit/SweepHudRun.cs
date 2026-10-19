@@ -187,7 +187,7 @@ namespace SalvageRun.Orbit
                 Vector3 sp = game.WorldToScreen(game.PxToWorld(p.px.x, p.px.y));
                 var c = p.c; c.a = 1 - p.age * p.age;
                 pop.normal.textColor = c; pop.fontSize = Mathf.RoundToInt(p.size);
-                float ph = Mathf.Max(24, p.size * 1.3f); Lbl(new Rect(sp.x / scale - 120, (Screen.height - sp.y) / scale - oy - ph / 2, 240, ph), p.text, pop);   // 큰 숫자는 칸을 글자만큼
+                float ph = Mathf.Max(28, p.size * 1.45f); Lbl(new Rect(sp.x / scale - 120, (Screen.height - sp.y) / scale - oy - ph / 2, 240, ph), p.text, pop);   // 큰 숫자는 칸을 글자만큼
             }
         }
 
