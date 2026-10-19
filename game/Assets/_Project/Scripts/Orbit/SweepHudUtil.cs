@@ -37,7 +37,7 @@ namespace SalvageRun.Orbit
             {
                 if (sb.Length > 0) sb.Append('\n');
                 var lines = new List<string>(); string line = "";
-                foreach (var word in para.Split(' '))
+                foreach (var word in DotGlue(para))
                 {
                     string t = line.Length == 0 ? word : line + " " + word;
                     if (line.Length > 0 && kwrapSt.CalcSize(new GUIContent(t)).x > w) { lines.Add(line); line = word; }
@@ -126,7 +126,46 @@ namespace SalvageRun.Orbit
         }
         static readonly HashSet<string> probeSeen = new HashSet<string>();
         static void Lbl(Rect r, string s) => Lbl(r, s, GUI.skin.label);
-        static void Lbl(Rect r, string s, GUIStyle st) { int n = OuterSize(s), f0 = st.fontSize; if (n > 0 && f0 > n) st.fontSize = n; GUI.Label(r, s, st); if (Probe) ProbeFit(r, s, st); st.fontSize = f0; }
+        static void Lbl(Rect r, string s, GUIStyle st) { int n = OuterSize(s), f0 = st.fontSize; if (n > 0 && f0 > n) st.fontSize = n; if (st.wordWrap && !Loc.En) { string k = AutoWrapK(s, st, r.width); if (!ReferenceEquals(k, s) && k != s && st.CalcHeight(new GUIContent(k), r.width) <= Mathf.Max(r.height, st.CalcHeight(new GUIContent(s), r.width)) + 1) s = k; } GUI.Label(r, s, st); if (Probe) ProbeFit(r, s, st); st.fontSize = f0; }   // 낱말 단위로 접어 줄이 늘면 칸 높이 안일 때만 (정비고 칸 설명 판은 원래 줄 수로 높이를 잡았다)
+        // 🔤 10-20 유니티 wordWrap 은 한국어 낱말 가운데서 자른다(「값이 가 / 장 큼」) — 줄바꿈 꼴이면 그리기 전에 낱말 단위로 미리 접는다 · 이미 맞는 줄은 그대로
+        /// <summary>10-20 구분점 「·」은 앞 낱말에 붙여 줄 머리로 내려가지 않게 (「…않는 곳 / · 드문드문」)</summary>
+        static List<string> DotGlue(string para)
+        {
+            var words = new List<string>();
+            foreach (var wd in para.Split(' ')) { if (words.Count > 0 && (wd == "·" || System.Text.RegularExpressions.Regex.Replace(wd, "<[^>]+>", "") == "·")) words[words.Count - 1] += " " + wd; else words.Add(wd); }
+            return words;
+        }
+        static readonly Dictionary<string, string> autoWrapCache = new Dictionary<string, string>();
+        static GUIStyle autoWrapSt;
+        static string AutoWrapK(string s, GUIStyle st, float w)
+        {
+            if (string.IsNullOrEmpty(s) || w < 40) return s;
+            bool kor = false; foreach (char ch in s) if (ch >= '가' && ch <= '힣') { kor = true; break; }
+            if (!kor) return s;
+            string key = s + "|" + st.fontSize + "|" + (int)w + "|" + (st.font != null ? st.font.GetInstanceID() : 0) + "|" + (int)st.fontStyle;
+            if (autoWrapCache.TryGetValue(key, out var hit)) return hit;
+            if (autoWrapSt == null) autoWrapSt = new GUIStyle { wordWrap = false, richText = true };
+            autoWrapSt.font = st.font; autoWrapSt.fontSize = st.fontSize; autoWrapSt.fontStyle = st.fontStyle;
+            float lim = w - 2;
+            var sb = new System.Text.StringBuilder();
+            foreach (var para in s.Split('\n'))
+            {
+                if (sb.Length > 0) sb.Append('\n');
+                if (autoWrapSt.CalcSize(new GUIContent(para)).x <= lim) { sb.Append(para); continue; }
+                var lines = new List<string>(); string line = "";
+                foreach (var word in DotGlue(para))
+                {
+                    string t = line.Length == 0 ? word : line + " " + word;
+                    if (line.Length > 0 && autoWrapSt.CalcSize(new GUIContent(t)).x > lim) { lines.Add(line); line = word; }
+                    else line = t;
+                }
+                lines.Add(line);
+                Widow(lines, l => autoWrapSt.CalcSize(new GUIContent(l)).x <= lim);
+                sb.Append(string.Join("\n", lines));
+            }
+            if (autoWrapCache.Count > 3000) autoWrapCache.Clear();
+            return autoWrapCache[key] = sb.ToString();
+        }
         /// <summary>🔤 10-16 사장님 빌드에서 글자 아래가 잘림 — 글 전체가 &lt;size=N&gt; 안에 있으면 그 N 을 꼴 기본 크기로 잠깐 바꿔 그린다.
         /// 꼴 기본 크기(예 14)로 줄 높이를 재서 작은 글(11)도 14 높이 줄을 차지했고, 큰 화면(1.8배)에서 칸 아래로 잘렸다. 글 안 가장 큰 크기를 쓴다 · 태그 밖 글자가 있으면 0(그대로)</summary>
         static int OuterSize(string s)

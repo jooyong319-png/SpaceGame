@@ -190,7 +190,7 @@ namespace SalvageRun.Orbit
             if (kwrapSt == null) kwrapSt = new GUIStyle(label) { wordWrap = false, richText = false };
             kwrapSt.fontSize = size;
             var lines = new List<string>(); string line = "", plain = "";
-            foreach (var word in s.Split(' '))
+            foreach (var word in DotGlue(s))
             {
                 string wp = System.Text.RegularExpressions.Regex.Replace(word, "<[^>]+>", "");
                 string tp = plain.Length == 0 ? wp : plain + " " + wp;
