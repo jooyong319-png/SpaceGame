@@ -82,7 +82,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.82f); GUI.DrawTexture(new Rect(cx - 230, 78, 460, 80), white); GUI.color = Color.white;   // 지구 위에서도 읽히게
                 Lbl(new Rect(cx - 220, 82, 440, 16), "<size=11><color=#9fdcff>" + (coachStep == 1 ? Loc.T("연습 1 / 2") : Loc.T("연습 2 / 2")) + "</color></size>", center);
                 Lbl(new Rect(cx - 220, 98, 440, 32), "<size=24><color=#ffdf95>" + (coachStep == 1 ? Loc.T("쭉 누르기") : Loc.T("연타")) + "</color></size>", center);
-                Lbl(new Rect(cx - 220, 132, 440, 20), "<size=13><color=#c9d2de>" + (coachStep == 1 ? Loc.T("왼쪽 단추를 누르고 있기 — 0.5초마다 한 발") : Loc.T("누를 때마다 바로 한 발 · 다섯 번")) + "</color></size>", center);
+                Lbl(new Rect(cx - 220, 132, 440, 20), "<size=13><color=#c9d2de>" + (coachStep == 1 ? Loc.T("왼쪽 단추를 누르고 있기 · 0.5초마다 한 발") : Loc.T("누를 때마다 바로 한 발 · 다섯 번")) + "</color></size>", center);
             }
             if (coachStep == 1)
             {   // 🖱 마우스 그림 — 왼쪽 단추가 빛나고, 누르고 있는 동안 둘레 고리가 2초 동안 찬다

@@ -1743,7 +1743,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 연습 2 / 2	Practice 2 / 2
 쭉 누르기	Hold
 연타	Tap fast
-왼쪽 단추를 누르고 있기 — 0.5초마다 한 발	Hold the left button — one shot every 0.5s
+왼쪽 단추를 누르고 있기 · 0.5초마다 한 발	Hold the left button · one shot every 0.5s
 누를 때마다 바로 한 발 · 다섯 번	One shot per press · five times
 <size=12>건너뛰기</size>	<size=12>Skip</size>
 등!	!
