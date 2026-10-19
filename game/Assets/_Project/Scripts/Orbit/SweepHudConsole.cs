@@ -301,7 +301,6 @@ namespace SalvageRun.Orbit
                     GUI.color = Color.white;
                     if (!S.rerolled && HoloBtn(new Rect(p.xMax - 52, p.y + 174, 44, 20), Loc.T("<size=10>바꾸기</size>"), Holo, true, fl)) sim.Reroll();
                 }
-                else Lbl(new Rect(p.x + 10, p.y + 172, p.width - 20, 24), Loc.T("<size=10><color=#7fcfe0>의뢰는 청구서 2장 이후 시작</color></size>"), small);
             }
             GUI.color = Color.white;
         }
