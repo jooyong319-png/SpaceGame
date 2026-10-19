@@ -412,7 +412,7 @@ namespace SalvageRun.Orbit
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「증권 · 가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
                     else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 — 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
                     else if (n.id == "a_read" && sim.S.lv[t.stat] == 1) { roomGo = 2; roomGoAt = Time.unscaledTime + 0.5f; FocusInsider(); }   // 📰 10-17 조종실로 넘어가 모니터에 조명
-                    else if (n.id == "a_open") { roomGo = 4; roomGoAt = Time.unscaledTime + 0.5f; Guide(Loc.T("직접 매수 해금 — 증권에서 원하는 종목 매수 가능")); }
+                    else if (n.id == "a_open") Guide(Loc.T("거래 수수료") + " 1% → 0.6%");   // 10-19 매수는 처음부터 — 증권 방으로 넘기지 않음
                     nodePulse[t.stat] = 1; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.15f); lastBuyBranch = n.branch; panelK = k; panelHoverAt = Time.unscaledTime;
                     if (SweepSim.KeyNodes.Contains(n.id)) BuyFx(pc, new Color(0.71f, 0.61f, 1f), true, Loc.T("핵심 해금!"));   // 핵심 칸만 큰 글자 — 나머지는 도장으로
                 }
@@ -632,15 +632,16 @@ namespace SalvageRun.Orbit
                     switch (sim.Ship)
                     {
                         case 1: return Loc.T("반지름 ") + (38 + 6 * l);
-                        case 2: return Loc.T("관통") + " " + (3 + l) + (Loc.En ? "" : "개");
+                        case 2: return Loc.T("튀는 수") + " " + (int)(3 + SweepSim.HarpoonExtraN + SweepSim.HarpoonPerLv * l + SweepSim.HarpoonPerPlanet * sim.Rank);   // 10-19 욘두 화살 — 옛 「관통」
                         case 3: return Loc.T("번개") + " " + (2 + l / 3) + (Loc.En ? "" : "줄") + " · " + Loc.T("범위") + " " + (70 + 10 * l);
                         case 4: return Loc.T("미사일") + " " + (SweepSim.MissileBase + l) + (Loc.En ? "" : "발");
                         case 5: return Loc.T("서리 원 +").TrimEnd('+', ' ') + " " + (44 + 6 * l);   // 문장 꼴 「Frost circle」 (「서리 원」 번역은 칸 이름이라 「Frost Circle」)
                         case 6: return Loc.T("파편") + " " + (4 + l / 3) + (Loc.En ? "" : "개");
                     }
                     return l > 0 ? Loc.T("반지름 ") + (20 + 5 * l) : Loc.T("한 점");
-                case "c_spd": return Loc.T("화력 +") + 8 * l + "%";
-                case "a_open": return l > 0 ? Loc.T("열림") : Loc.T("잠김");
+                case "c_spd": return Loc.T("화력 +") + 10 * l + "%";   // 10-19 +8 → +10
+                case "c_spin": return l > 0 ? Loc.T("최대 공격 속도") + " +" + 30 * l + "%" : Loc.T("없음");
+                case "a_open": return Loc.T("거래 수수료") + " " + (l > 0 ? "0.6%" : "1%");   // 10-19 증권 계좌(해금) → 우대 계좌
                 case "w_hub": return l > 0 ? Loc.T("무기 효과 열림") : Loc.T("잠김");
                 case "w_laser": case "w_chain": return ProcTxt(id, l);
                 case "w_laser_e": case "w_chain_e": case "w_vac_e": case "w_mine_e": case "w_frz_e": case "w_clus_e": case "w_mag_e": case "w_rail_e": return l > 0 ? Loc.T("특화 ") + l + Loc.T("단계") : Loc.T("없음");   // ◇ 무기 특화
