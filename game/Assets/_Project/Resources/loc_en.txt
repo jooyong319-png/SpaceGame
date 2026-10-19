@@ -2012,7 +2012,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 조준점 한가운데 잔해 피해 ×2	Debris dead-center of your aim takes ×2
 단단한 잔해의 약점 점을 맞히면 한 방에 파괴 · 약점은 3초마다 이동	Hit the weak point on tough debris to break it in one shot · moves every 3s
 사건 예고 2초 → 5초 · 사건 잔해 값 +30%	Event warning 2s → 5s · event debris value +30%
-판마다 주사위 · 화력 · 값 · 연료 중 하나 ×2 · 다른 하나 ×0.7	Dice each run · one of firepower, value or fuel ×2 · another ×0.7
+판마다 화력 · 값 · 연료 중 하나 ×2 · 하나 ×0.7	Each run: one of power, value, fuel ×2 · one ×0.7
 빚이 있으면 모든 값 +40% · 없으면 −10%	In debt: all value +40% · debt-free: −10%
 빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴	Escaping convoys and supply ships get pulled back once
 연료가 바닥나면 한 번 3초 되살아남	When fuel runs out, revive once for 3s

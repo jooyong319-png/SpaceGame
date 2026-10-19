@@ -111,7 +111,7 @@ namespace SalvageRun.Orbit
             float body = 0; int nShown = 0;
             for (int i = 0; i < counts.Length; i++) if (counts[i] > 0) { body += 26 + label.CalcSize(new GUIContent(CntTxt(counts[i], shortC))).x; nShown++; }
             float gapX = nShown > 1 ? Mathf.Clamp((L.width - 54 - body) / (nShown - 1), 2, 14) : 14;
-            for (int i = 0; i < counts.Length; i++)
+            for (int i = 0; i < counts.Length && nShown > 1; i++)   // 10-20 한 종류뿐이면 「부순 것」 숫자와 같은 줄이라 안 그린다
             {
                 if (counts[i] <= 0) continue;
                 string ct = CntTxt(Mathf.RoundToInt(counts[i] * tally), shortC);
@@ -122,7 +122,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(ix + 26, y + 2, tw + 4, 20), ct, label);
                 ix += 26 + tw + gapX;
             }
-            if (need > 0) y += 32;   // 10-09 다듬기 P2: 부순 것이 없으면 빈 아이콘 줄 자리를 남기지 않는다
+            if (need > 0 && nShown > 1) y += 32;   // 10-09 다듬기 P2: 부순 것이 없으면 빈 아이콘 줄 자리를 남기지 않는다
             Line2(Loc.T("최대 연쇄"), R.chainBest + (R.chainBest > prevBestChain && R.chainBest >= 10 ? Loc.T(" <color=#ff8a7a>새 기록!</color>") : ""));
             y += 6;
             GUI.color = new Color(0.16f, 0.2f, 0.27f); GUI.DrawTexture(new Rect(L.x + 18, y, L.width - 36, 1.5f), white); GUI.color = Color.white;
