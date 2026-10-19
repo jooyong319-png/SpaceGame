@@ -308,8 +308,8 @@ namespace SalvageRun.Orbit
                 float sc = r * 0.9f * (1f - 0.16f * wind + 0.14f * retKick);                   // 1.2 → 0.9 (09-26 정돈 4: 꺾쇠가 잔해 여러 개를 덮었다)                   // 장전될수록 조여들고 · 쏘면 벌어진다
                 reticleView.transform.position = at; reticleView.transform.rotation = Quaternion.identity;
                 reticleView.transform.localScale = Vector3.one * sc / retSpr.bounds.size.x;
-                float heat = (float)sim.SpinFrac;                                          // 🔥 예열 포신 — 달아오를수록 주황
-                reticleView.color = fuel ? Color.Lerp(new Color(1f, 1f, 1f, auto ? 0.45f + 0.4f * wind : 0.85f), new Color(1f, 0.55f, 0.22f, 0.95f), heat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
+                float heat = (float)sim.SpinFrac;                                          // 🔥 예열 포신 — 달아오를수록 붉게 · 최고 속도면 깜빡 (10-19 T2: 그림이 원래 주황이라 주황 물들이기는 티가 안 났다)
+                reticleView.color = fuel ? Color.Lerp(new Color(1f, 1f, 1f, auto ? 0.45f + 0.4f * wind : 0.85f), new Color(1f, 0.32f, 0.26f, heat >= 0.99f ? 0.75f + 0.25f * Mathf.Sin(t * 18f) : 0.95f), heat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
                 claw.enabled = false;                                                      // 가운데 도는 표시는 조준경 가운데 점이 대신한다
             }
             float ang = wind * Mathf.PI * 2 + Mathf.PI / 2;
