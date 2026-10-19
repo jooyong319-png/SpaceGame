@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.1f, 0.03f, 0.1f, 0.8f * a); GUI.DrawTexture(new Rect(c.x - 260, c.y - 80, 520, 150), white); Frame(new Rect(c.x - 260, c.y - 80, 520, 150), new Color(1f, 0.87f, 0.58f, a), 2);   // 글자가 빛줄기 · 표에 묻히지 않게
                 GUI.color = new Color(1, 1, 1, a);
                 Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#ffdf95>" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 10-10 튀어나올 때 글자만 2.4배로 커지고 칸은 그대로라 넘쳤다
-                if (sim.ScratchText != null || scBannerTxt != null) Lbl(new Rect(c.x - 300, c.y + 30, 600, 30), "<size=20>" + scBannerTxt + "</size>", center);
+                if (sim.ScratchText != null || scBannerTxt != null) Lbl(new Rect(c.x - 340, c.y + 30, 680, 30), Fit(scBannerTxt ?? "", 20, 672, center, 14), center);   // 10-19 영어 1등 문구가 600 을 넘었다 → 넓히고 넘치면 줄임
             }
             GUI.color = Color.white;
         }
@@ -250,7 +250,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 250, r.yMax - 52, mw, 36), Fit(msg, scRank < 0 ? 20 : Mathf.RoundToInt(Mathf.Lerp(24, 16, k)), mw, center, 9), center);   // 오른쪽 표값 안내와 안 겹치게
             }
             string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("이번 장 ") + KNum.Fmt(sim.ScratchPrice) + Loc.T(" · 다음 장 ") + KNum.Fmt(sim.ScratchNextPrice);
-            Lbl(new Rect(r.xMax - 360, r.yMax - 50, 240, 36), "<size=11><color=#9a8ca6>" + pr + Loc.T("\n출동하면 표값 원래대로") + "</color></size>", small);
+            Lbl(new Rect(r.xMax - 360, r.yMax - 60, 215, 52), "<size=11><color=#9a8ca6>" + pr + Loc.T("\n출동하면 표값 원래대로") + "</color></size>", small);
         }
         float lpFlip = -9; int lottoFreeBanner; float lottoFreeT;
         /// <summary>🎟 아직 안 산 다음 표 — 은박 아홉 칸 중 미리 보이는 칸(1 · 투시경이면 2)만 그림이 보인다</summary>

@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit
                 Frame(cg, new Color(1f, 0.76f, 0.35f, (0.25f + 0.5f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
                 GUI.color = new Color(1, 1, 1, Mathf.Min(1, (float)R.chainT * 3));
                 Lbl(new Rect(cg.x + 8, cg.y + 4, 60, 18), Loc.T("<size=11><color=#8a93a3>연쇄</color></size>"), label);
-                Lbl(new Rect(cg.x + 8, cg.y + 1, cg.width - 16, 26), "<size=" + (17 + tier) + "><b><color=#ffdf95>" + R.chain + "</color></b></size>", cost);
+                Lbl(new Rect(cg.x + 8, cg.y - 3, cg.width - 16, 32), "<size=" + (17 + tier) + "><b><color=#ffdf95>" + R.chain + "</color></b></size>", cost);
                 Lbl(new Rect(cg.x + 8, cg.y + 31, cg.width - 16, 18), Loc.T("<size=10><color=#8a93a3>최고 ") + Mathf.Max(R.chainBest, sim.M.bestChain) + "</color></size>", cost);
                 GUI.color = Color.white;
                 chainDone:;
@@ -64,7 +64,7 @@ namespace SalvageRun.Orbit
             {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
                 cBigT -= Time.unscaledDeltaTime;
                 chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(cBigC.r, cBigC.g, cBigC.b, Mathf.Min(1, cBigT * 2.5f));
-                Lbl(new Rect(vw / 2 - 300, 74, 600, 56), cBigTxt, chainSt);
+                Lbl(new Rect(vw / 2 - 360, 66, 720, 72), cBigTxt, chainSt);   // 10-19 잘림 검사: 「케슬러 연쇄 ×200」이 600×56 을 넘었다
             }
             EventFx();   // 📍 10-10 사건 띠 · 표적
             TowBeam();   // 🧲 10-17 견인 빔이 보이게
@@ -187,7 +187,7 @@ namespace SalvageRun.Orbit
                 Vector3 sp = game.WorldToScreen(game.PxToWorld(p.px.x, p.px.y));
                 var c = p.c; c.a = 1 - p.age * p.age;
                 pop.normal.textColor = c; pop.fontSize = Mathf.RoundToInt(p.size);
-                Lbl(new Rect(sp.x / scale - 120, (Screen.height - sp.y) / scale - oy - 12, 240, 24), p.text, pop);
+                float ph = Mathf.Max(24, p.size * 1.3f); Lbl(new Rect(sp.x / scale - 120, (Screen.height - sp.y) / scale - oy - ph / 2, 240, ph), p.text, pop);   // 큰 숫자는 칸을 글자만큼
             }
         }
 
