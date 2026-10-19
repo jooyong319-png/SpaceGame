@@ -125,9 +125,9 @@ namespace SalvageRun.Orbit
                 int order = 10 + Mathf.Clamp((int)(d.y / 6), 0, 99);
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
-                while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.7f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
+                while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.8f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
                 var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel); cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
-                if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * 1.3f / thickRing.bounds.size.x; var cc = d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (0.7f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder + 2; }
+                if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * 1.18f / thickRing.bounds.size.x; var cc = d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (0.6f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder + 2; }   // 10-19 다듬기 S8: 두 개가 붙으면 「OO」로 겹쳐 금고를 가렸다 → 얇고 작게
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
                 if (d.att == Att.None || d.att == Att.Cable) { av.enabled = false; continue; }
                 av.enabled = true;
