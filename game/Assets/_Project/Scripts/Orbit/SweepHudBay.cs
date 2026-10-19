@@ -220,7 +220,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(ox + Mathf.Max(38, 22 + cashLw), 6, 240, 32), "<color=#ffdf95>" + KNum.Fmt(shown) + "</color>", big);
             big.fontSize = 20;
             var cp = RoomPt(new Vector2(ox + 60, 22)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale);
-            if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady)
+            if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && S.overdue)   // 10-20 뺄 것 8 — 평소엔 조종실에서 · 납부일에만 여기도
             {
                 string bl = Loc.T("청구서 · ") + SweepSim.Bills[S.bill].t + " <color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color>" + (S.overdue ? Loc.T("  <color=#ff8a7a>오늘 납부일</color>") : " · " + Loc.RunsLeft(S.billDue)) + (S.debt > 0 ? Loc.T("  <color=#ffb3a8>빚 ") + KNum.Fmt(S.debt) + "</color>" : "") + (S.cash >= sim.BillAmount ? Loc.T("  <color=#6fcf97>▶ 눌러서 갚기</color>") : "");
                 bool loanPay = S.overdue && S.cash < sim.BillAmount && sim.BillAmount - S.cash <= sim.LoanCap;
@@ -521,6 +521,7 @@ namespace SalvageRun.Orbit
                     : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>— 마지막 항로 · 한도 없음</color></size>");
                 if (endX - x > 30) Marquee(new Rect(x, y + 1, endX - x, 22), zs.Replace("</size>", ""), 12, label);   // 🛰 09-26 구역 칸 개수 → 관문 · 길면 흐른다
             }
+            if (!sim.M.flags.Contains("bayv6"))   // 10-20 뺄 것 10 — 처음 다섯 번만
             {   // 아래 줄 — 알림표 · 조작
                 float y = area.yMax + 6, x = ox + 16;
                 void LegendKey(Color c, bool hollow, string s)

@@ -36,6 +36,7 @@ namespace SalvageRun.Orbit
             if (to == flow) return;
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
             slideFrom = strip ? flow : -1; slideAt = Time.unscaledTime; flow = to;
+            if (to == 3) for (int i = 1; i <= 6; i++) if (!sim.M.flags.Contains("bayv" + i)) { sim.M.flags.Add("bayv" + i); break; }   // 정비고 몇 번째 — 범례는 다섯 번까지
             if (strip) OrbitSfx.Play("tick", 0.5f, 0.3f, 0.02f);
         }
 

@@ -198,6 +198,7 @@ namespace SalvageRun.Orbit
         {
             if (!sim.StockOpen || sim.Mk == null) return;
             MyStocks();
+            if (myIdx.Count == 0) return;                                   // 10-20 뺄 것 5 — 종목이 없으면 빈 모니터를 안 띄운다
             int n = Mathf.Min(3, myIdx.Count);
             var r = new Rect(ox + 598, 50, 156, 30 + Mathf.Max(1, n) * 17 + 22);
             bool ov = r.Contains(Event.current.mousePosition);

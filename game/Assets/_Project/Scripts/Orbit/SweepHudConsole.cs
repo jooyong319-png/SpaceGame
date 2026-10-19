@@ -333,7 +333,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             bool cur = Mathf.Repeat(Time.unscaledTime, 1f) < 0.55f;
             float x = sc.x + 6, w = sc.width - 12;
-            Lbl(new Rect(x, sc.y + 2, w, 18), Loc.T("<size=11><color=#8dff9a>> 출동 #") + S.runs + Loc.T(" 기록</color></size>"), label);
+            Lbl(new Rect(x, sc.y + 2, w, 18), "<size=11><color=#8dff9a>> " + (Loc.En ? "Fleet " + sim.M.company + Loc.T("대 · 출동 #") : sim.M.company + Loc.T("대 · 출동 #")) + S.runs + "</color></size>", label);   // 10-20 뺄 것 4 — 황동 명판 대신 몇 대째를 여기
             if (S.lastBroke < 0) Lbl(new Rect(x, sc.y + 24, w, 40), Loc.T("<size=11><color=#8dff9a>기록 없음") + (cur ? "▮" : "") + "</color></size>", label);
             else
             {

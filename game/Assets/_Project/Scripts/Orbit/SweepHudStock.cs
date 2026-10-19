@@ -21,6 +21,7 @@ namespace SalvageRun.Orbit
         readonly List<StockCandle> cBuf = new List<StockCandle>(); readonly List<float> vBuf = new List<float>();
         GUIStyle rR;
 
+        readonly List<int> newsRows = new List<int>(), newsCnt = new List<int>();
         void Box(Rect r) { GUI.color = PanelC; GUI.DrawTexture(r, white); Frame(r, LineC, 1); }
         void L(float x, float y, float w, string s) => Lbl(new Rect(x, y, w, 22), s, label);
         void Rt(float x, float y, float w, string s) => Lbl(new Rect(x, y, w, 22), s, rR);
@@ -110,12 +111,20 @@ namespace SalvageRun.Orbit
             GUI.color = LineC; GUI.DrawTexture(new Rect(ls.x + 6, ny, ls.width - 12, 1), white); GUI.color = Color.white;
             L(ls.x + 8, ny + 4, 120, Loc.T("<size=11><b><color=#ff8a7a>속보</color></b></size>"));
             int nShow = Mathf.Max(1, Mathf.FloorToInt((ls.yMax - (sim.Lv("a_read") > 0 && open ? 40 : 4) - (ny + 24)) / 30f));   // 남은 높이만큼 — 내부자 줄 · 종목 열 줄이면 줄어든다
-            for (int k = 0; k < nShow && k < MS.news.Count; k++)
+            newsRows.Clear(); newsCnt.Clear();
+            for (int j = MS.news.Count - 1, seen = 0; j >= 0 && seen < 60; j--, seen++)   // 10-20 뺄 것 17 — 같은 제목은 한 줄 「×2」
             {
-                var nw = MS.news[MS.news.Count - 1 - k];
+                int f = newsRows.FindIndex(q => MS.news[q].head == MS.news[j].head);
+                if (f >= 0) { newsCnt[f]++; continue; }
+                if (newsRows.Count >= nShow) break;
+                newsRows.Add(j); newsCnt.Add(1);
+            }
+            for (int k = 0; k < newsRows.Count; k++)
+            {
+                var nw = MS.news[newsRows[k]];
                 float yy = ny + 24 + k * 30;
                 string mark = nw.dir > 0 ? "<color=" + UpHex + ">▲</color> " : nw.dir < 0 ? "<color=" + DnHex + ">▼</color> " : "";
-                L(ls.x + 8, yy, ls.width - 16, "<size=11>" + mark + (k == 0 ? "<color=#ffdf95>" : "<color=#c8d0dc>") + Clip(Loc.TC(nw.head), 15) + "</color></size>");
+                L(ls.x + 8, yy, ls.width - 16, "<size=11>" + mark + (k == 0 ? "<color=#ffdf95>" : "<color=#c8d0dc>") + Clip(Loc.TC(nw.head), newsCnt[k] > 1 ? 12 : 15) + "</color>" + (newsCnt[k] > 1 ? " <color=#8a93a3>×" + newsCnt[k] + "</color>" : "") + "</size>");
                 L(ls.x + 20, yy + 14, ls.width - 28, "<size=9><color=#5f6878>" + Mathf.Max(0, Mathf.RoundToInt(MS.clock - nw.t)) + Loc.T("초 전") + (nw.rumor ? Loc.T(" · 소문") : "") + "</color></size>");
             }
             if (MS.news.Count == 0) L(ls.x + 8, ny + 24, ls.width - 16, Loc.T("<size=11><color=#5f6878>아직 속보 없음</color></size>"));
@@ -294,7 +303,7 @@ namespace SalvageRun.Orbit
             if (buyLock) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Fit(Loc.T("<color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>"), 10, ob.width - 8, center, 8), center);
             else if (open) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Loc.T("<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>매매는 조종실에서만 · 출동 중엔 잠김</color></size>"), center);
             // ⏸ 차트 위 — 지금은 멈춰 있다
-            if (open)
+            if (open && new Rect(top.xMax - 150, top.y + 2, 150, 34).Contains(Event.current.mousePosition))   // 10-20 뺄 것 16 — 위 「■ 시세 멈춤」과 같은 말이라 마우스 올릴 때만
             {
                 var pz = new Rect(g.x + g.width / 2 - 150, g.y + g.height / 2 - 20, 300, 40);   // 10-19 X1 위쪽이면 「최고 ○○」 표시를 가렸다 — 최고는 늘 맨 위 · 최저는 맨 아래라 가운데는 비어 있다
                 GUI.color = new Color(0.1f, 0.08f, 0.03f, 0.82f); GUI.DrawTexture(pz, white); Frame(pz, new Color(1f, 0.81f, 0.43f, 0.8f), 1); GUI.color = Color.white;

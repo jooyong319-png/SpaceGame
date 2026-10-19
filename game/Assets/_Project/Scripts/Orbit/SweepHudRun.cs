@@ -181,6 +181,7 @@ namespace SalvageRun.Orbit
         void Notices()
         {
             float y = AnchorOn ? 164 : 102;                                    // 속보 앵커가 떠 있으면 그 아래
+            if (evWarnT > 0) y = Mathf.Max(y, 118);                            // 10-20 뺄 것 2 — 예고 띠 밑에 깔려 흐리게 비쳤다
             foreach (var q in game.notices)
             {
                 float a = Mathf.Clamp01(q.t / 0.12f) * Mathf.Clamp01((2.8f - q.t) / 0.5f), sx = (1 - Mathf.Clamp01(q.t / 0.15f)) * -30;
@@ -231,8 +232,7 @@ namespace SalvageRun.Orbit
             }
             else if (sim.M.endless)
                 Item(Loc.T("무한 궤도"), "<color=#d8ccff>" + sim.M.depth + Loc.T("층</color>  <color=#8a93a3>최고 ") + sim.M.bestDepth + Loc.T("층</color>"), label);   // 빚은 끝났다 — 청구서 대신 층
-            else if (S.bill < SweepSim.Bills.Length)
-                Item(Loc.T("청구서"), KNum.Fmt(sim.BillAmount) + " · " + S.billDue + (Loc.En && S.billDue == 1 ? " run" : Loc.T("판")) + (S.debt > 0 ? Loc.T(" <color=#ee7766>빚 상환 ") + Mathf.RoundToInt((float)sim.Cut * 100) + "%</color>" : ""), label);
+            // 10-20 사장님 「추천안대로」 뺄 것 1 — 출동 중엔 청구서를 안 보인다 (조종실 · 정비고에 있음)
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
                 var gj = sim.GateJunk;

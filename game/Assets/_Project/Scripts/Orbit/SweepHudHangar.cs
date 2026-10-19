@@ -35,7 +35,7 @@ namespace SalvageRun.Orbit
 
             // 머리 — 파산 · 신용
             Lbl(new Rect(w.x, w.y, 600, 34), "<size=26><b><color=#" + ah + Loc.T(">격납고</color></b></size>   <size=13>") + (M.company > 1 ? "<color=#ff9b8f>" + (M.company - 1) + Loc.T("대 파산</color> <color=#5a6475>→</color> ") : "") + "<color=#ffdf95>" + M.company + Loc.T("대 청소선</color></size>"), label);
-            Lbl(new Rect(w.x, w.y + 34, 700, 20), Loc.T("<size=11><color=#8a9bb3>잃은 것: 돈 · 트리 · 청구서 · 면허 · 열쇠     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>"), label);
+            if (M.company <= 2) Lbl(new Rect(w.x, w.y + 34, 700, 20), Loc.T("<size=11><color=#8a9bb3>잃은 것: 돈 · 트리 · 청구서 · 면허 · 열쇠     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>"), label);
             var cr = new Rect(w.xMax - 170, w.y + 2, 170, 34);
             GUI.color = new Color(0.14f, 0.11f, 0.04f); GUI.DrawTexture(cr, white); Frame(cr, new Color(0.35f, 0.28f, 0.07f), 2); GUI.color = Color.white;
             Lbl(cr, Loc.T("<size=13><color=#8a9bb3>신용</color>  <size=20><b><color=#ffdf95>") + M.credit.ToString("0") + "</color></b></size></size>", center);
@@ -56,9 +56,7 @@ namespace SalvageRun.Orbit
             // 아래 — 되돌려 받기 · 출발
             int spent = sim.UpSpent;
             var rb = new Rect(w.x, w.yMax - 60, 240, 44);
-            GUI.enabled = spent > 0;
-            if (Bt(rb, spent > 0 ? Loc.T("<size=14>강화 전부 되돌려 받기 <color=#ffdf95>+") + spent + "</color></size>" : Loc.T("<size=14><color=#5a6475>되돌려 받을 강화 없음</color></size>"), btnC)) { sim.RefundUps(); OrbitSfx.Play("pick", 0.8f); }
-            GUI.enabled = true;
+            if (spent > 0 && Bt(rb, Loc.T("<size=14>강화 전부 되돌려 받기 <color=#ffdf95>+") + spent + "</color></size>", btnC)) { sim.RefundUps(); OrbitSfx.Play("pick", 0.8f); }   // 10-20 뺄 것 18 — 받을 게 없으면 꺼진 단추도 안 보인다
             int goShip = sim.ShipOwned(hangarPick) ? hangarPick : sim.Ship;          // 안 산 배를 보고 있으면 지금 타는 배로 나간다
             var go = new Rect(w.xMax - 346, w.yMax - 64, 346, 52);   // 🌐 영어 「(2) Old Sweeper  Launch ▸」
             if (Bt(go, "(" + M.company + Loc.T("대) ") + SweepSim.Ships[goShip].name + Ro(SweepSim.Ships[goShip].name) + Loc.T(" 출발 ▸"), bigBtn))
