@@ -50,7 +50,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.25f, 0.08f, 0.3f, 0.95f * Mathf.Clamp01(lottoToast)); GUI.DrawTexture(tr, white); GUI.color = new Color(1, 1, 1, Mathf.Clamp01(lottoToast));
             Frame(tr, SweepGame.Mag, 2);
             Lbl(new Rect(tr.x, tr.y + 5, tr.width, 24), Loc.T("<size=16><b>궤도 로또 ") + S.lottoLastRound + Loc.T("회 당첨 번호  ") + S.lottoLast[0] + " · " + S.lottoLast[1] + " · " + S.lottoLast[2] + "</b></size>", center);
-            Lbl(new Rect(tr.x, tr.y + 31, tr.width, 22), "<size=14>" + (S.lottoLastWin > 0 ? "<color=#6fcf97>" + S.lottoLastHit + Loc.T("개 맞음 · +") + KNum.Fmt(S.lottoLastWin) + "</color>" : Loc.T("<color=#ee7766>꽝 — 맞힌 번호 없음</color>")) + "</size>", center);
+            Lbl(new Rect(tr.x, tr.y + 31, tr.width, 22), "<size=14>" + (S.lottoLastWin > 0 ? "<color=#6fcf97>" + S.lottoLastHit + Loc.T("개 맞음 · +") + KNum.Fmt(S.lottoLastWin) + "</color>" : Loc.T("<color=#ee7766>꽝 · 맞힌 번호 없음</color>")) + "</size>", center);
             GUI.color = Color.white;
         }
 
@@ -122,7 +122,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1f, 0.83f, 0.45f, 0.55f); GUI.DrawTexture(new Rect(card.x, card.yMax - 34, card.width, 34), white); GUI.color = Color.white;
             Lbl(new Rect(card.x + 14, card.y + 6, 300, 26), Loc.T("<size=17><b><color=#3a0f33>궤도 즉석 복권</color></b></size>"), label);
             Lbl(new Rect(card.x, card.y + 9, card.width - 14, 20), Loc.T("<size=11><color=#6a2a5c>같은 그림 3개 = 당첨</color></size>"), cost);
-            string band = scGrid == null ? Loc.T("미리보기 칸 확인 후 구매") : scDone ? (scRank >= 0 ? ScratchNum(sim.ScratchText) ?? scBannerTxt : Loc.T("꽝 — 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
+            string band = scGrid == null ? Loc.T("미리보기 칸 확인 후 구매") : scDone ? (scRank >= 0 ? ScratchNum(sim.ScratchText) ?? scBannerTxt : Loc.T("꽝 · 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
             {   // 10-10 영어 당첨 문구는 가장 작게 줄여도 한 줄에 안 들어가 앞뒤가 잘렸다(「.st — Gold Vault…」) — 안 들어가면 두 줄로
                 string bi = "<color=#5a2050>" + (scDone && scRank >= 0 ? scBannerTxt : band) + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
                 if (center.CalcSize(new GUIContent(bt)).x <= card.width - 16) Lbl(new Rect(card.x + 8, card.yMax - 30, card.width - 16, 26), bt, center);
@@ -185,7 +185,7 @@ namespace SalvageRun.Orbit
             if (scUse) { scUse = false; ev.Use(); }
             // 당첨표 — 1~8등 · 실제 금액
             var pt = new Rect(r.xMax - 360, r.y + 52, 340, 8 * 36);
-            Lbl(new Rect(pt.x, pt.y - 2, pt.width, 18), Loc.T("<size=12><color=#f3c8ff>당첨표 — 같은 그림 3개</color></size>"), label);
+            Lbl(new Rect(pt.x, pt.y - 2, pt.width, 18), Loc.T("<size=12><color=#f3c8ff>당첨표 · 같은 그림 3개</color></size>"), label);
             for (int k = 0; k < 8; k++)
             {
                 var row = new Rect(pt.x, pt.y + 20 + k * 36, pt.width, 34);
@@ -386,7 +386,7 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw / 2 - 280, 70, 560, 440);
             GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.99f); GUI.DrawTexture(r, white); GUI.color = Color.white;
             Frame(r, new Color(0.62f, 0.5f, 0.3f), 2);
-            title.fontSize = 22; Lbl(new Rect(r.x, r.y + 12, r.width, 30), Loc.T("<color=#ffdf95>케슬러 금융 — 대출 창구</color>"), title);
+            title.fontSize = 22; Lbl(new Rect(r.x, r.y + 12, r.width, 30), Loc.T("<color=#ffdf95>케슬러 금융 · 대출 창구</color>"), title);
             {   // 10-10 다듬기: 영어 부제가 창 테두리에 닿았다 — 창 폭 안으로 맞춤
                 string sub = Loc.T("<size=12>받은 돈의 ") + SweepSim.LoanMult + Loc.T("배 상환 · 빚이 있으면 판 수입의 ") + Mathf.RoundToInt((float)(sim.Lv("e_guard") > 0 ? 20 : 30)) + Loc.T("% 자동 차감</size>");
                 sub = sub.Replace("<size=12>", "").Replace("</size>", "");
@@ -414,7 +414,7 @@ namespace SalvageRun.Orbit
             if (Bt(new Rect(cx + 340, by, 168, 36), (S.debt > 0 ? Loc.T("<size=12>빚 갚기 −") + KNum.Fmt(System.Math.Min(S.cash, S.debt)) + "</size>" : Loc.T("<size=12>갚을 빚 없음</size>")), btnC)) Repay();
             GUI.enabled = true;
             Lbl(new Rect(cx + 4, by + 38, 500, 20), S.bill >= SweepSim.Bills.Length - 1
-                ? Loc.T("<size=11><color=#ff9b8f>마지막 할부(완납)엔 대출 불가 — 직접 갚거나, 못 갚으면 파산</color></size>")
+                ? Loc.T("<size=11><color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color></size>")
                 : Loc.T("<size=11>받으면 빚 +") + KNum.Fmt(quarter * SweepSim.LoanMult) + Loc.T(" · 한도 = 지금 청구서 − 남은 원금</size>"), small);
             // 내역
             float hy = by + 64;
@@ -488,7 +488,7 @@ namespace SalvageRun.Orbit
             // 사은품 — 빨간 테
             var gb = new Rect(r.x + 30, r.y + 196, r.width - 60, 30 + 22 * SweepSim.HireGift.Length);
             GUI.color = new Color(0.72f, 0.26f, 0.18f); Frame(gb, GUI.color, 2); GUI.color = Color.white;
-            paperSmall.fontSize = 12; Lbl(new Rect(gb.x + 10, gb.y + 6, gb.width - 20, 18), Loc.T("<color=#b8432f>계약 사은품 — 케슬러 그룹 주식</color>"), paperSmall);
+            paperSmall.fontSize = 12; Lbl(new Rect(gb.x + 10, gb.y + 6, gb.width - 20, 18), Loc.T("<color=#b8432f>계약 사은품 · 케슬러 그룹 주식</color>"), paperSmall);
             for (int i = 0; i < SweepSim.HireGift.Length; i++)
             {
                 int si = System.Array.FindIndex(Market.Defs, x => x.id == SweepSim.HireGift[i].id);

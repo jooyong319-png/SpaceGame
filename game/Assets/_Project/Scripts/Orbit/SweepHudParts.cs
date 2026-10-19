@@ -308,7 +308,7 @@ namespace SalvageRun.Orbit
                     if (d.k[i] == "crit") h += Loc.T(" (지금 ×") + sim.CritX + ")";
                     sb.Append("<color=#ffdf95>" + v + "</color>  " + h + "\n");
                 }
-                sb.Append("\n" + "<color=#8a93a3>" + Parts.SlotName[d.slot] + Loc.T(" 칸에 하나만 장착. 이미 장착한 게 있으면 교체 — 빠지는 부품은 사라짐.</color>"));
+                sb.Append("\n" + "<color=#8a93a3>" + Parts.SlotName[d.slot] + Loc.T(" 칸에 하나만 장착. 이미 장착한 게 있으면 교체 · 빠지는 부품은 사라짐.</color>"));
             }
             if (tipStyle == null) tipStyle = new GUIStyle(small) { wordWrap = true, richText = true, fontSize = 12 };
             float tw = 300; string tipTxt = string.Join("\n", System.Array.ConvertAll(sb.ToString().Split('\n'), ln => KWrapRich(ln, 12, tw - 24)));   // 낱말 단위 (10-10 「피 / 해」 「교 / 체」로 끊겼다)

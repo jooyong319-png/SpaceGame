@@ -968,7 +968,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=16><b>궤도 로또 	<size=16><b>Orbit Lotto draw 
 회 당첨 번호  	 winning numbers  
 개 맞음 · +	 matched · +
-<color=#ee7766>꽝 — 맞힌 번호 없음</color>	<color=#ee7766>No luck — not a single match</color>
+<color=#ee7766>꽝 · 맞힌 번호 없음</color>	<color=#ee7766>No luck · not a single match</color>
 <size=18><b><color=#f3c8ff>즉석 복권</color></b></size>	<size=18><b><color=#f3c8ff>Scratch Ticket</color></b></size>
 <size=13><color=#8a9bb3>돈</color> 	<size=13><color=#8a9bb3>Cash</color> 
 닫기	Close
@@ -1023,7 +1023,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=10><color=#c42420>케슬러 금융</color></size>	<size=10><color=#c42420>Kessler Finance</color></size>
 취소	Cancel
 <size=11><color=#8a7f6a>서명하면 도장과 함께 입금</color></size>	<size=11><color=#8a7f6a>Sign to get stamped and receive the cash</color></size>
-<color=#ffdf95>케슬러 금융 — 대출 창구</color>	<color=#ffdf95>Kessler Finance — Loan Desk</color>
+<color=#ffdf95>케슬러 금융 · 대출 창구</color>	<color=#ffdf95>Kessler Finance · Loan Desk</color>
 <size=12>받은 돈의 	<size=12>Repay 
 배 상환 · 빚이 있으면 판 수입의 	× what you borrow · while in debt, 
 % 자동 차감</size>	% of run income is taken automatically</size>
@@ -1033,7 +1033,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=12>한도까지 +	<size=12>Max +
 <size=12>빚 갚기 −	<size=12>Repay −
 <size=12>갚을 빚 없음</size>	<size=12>No debt to repay</size>
-<size=11><color=#ff9b8f>마지막 할부(완납)엔 대출 불가 — 직접 갚거나, 못 갚으면 파산</color></size>	<size=11><color=#ff9b8f>No loans for the final installment — pay it yourself, or go bankrupt</color></size>
+<size=11><color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color></size>	<size=11><color=#ff9b8f>No loans for the final installment · pay it yourself, or go bankrupt</color></size>
 <size=11>받으면 빚 +	<size=11>Borrowing adds debt +
  · 한도 = 지금 청구서 − 남은 원금</size>	 · limit = current bill − remaining principal</size>
 내역	History
@@ -1065,17 +1065,17 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=11><color=#e8c77e>내부자</color> 	<size=11><color=#e8c77e>Insider</color> 
 <size=15><b>속보</b></size>	<size=15><b>Breaking</b></size>
 <size=9><color=#8a7fb0>공격 	<size=9><color=#8a7fb0>Attack 
-달 — 느린 궤도 · 금고 위성이 많아 노려 볼 만함	Moon — slow orbit · lots of vault satellites, go for them
-화성 — 판 중간에 모래 폭풍 · 큰 잔해 많음	Mars — a dust storm hits mid-run · lots of large wrecks
-목성 — 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에	Jupiter — gravity pulls debris inward · open black holes on the inner edge
-토성 — 고리가 두 겹 · 가운데 틈은 비어 있음	Saturn — double rings · the gap in the middle is empty
-소행성대 — 단단한 암석과 광석 많음	Asteroid Belt — lots of hard rock and ore
-천왕성 — 옆으로 누운 궤도 · 얼음 결정	Uranus — sideways orbit · ice crystals
-해왕성 — 초속 폭풍이 잔해를 흩뜨림	Neptune — supersonic storms scatter debris
-카이퍼 벨트 — 태양계 끝 · 고대 탐사선과 혜성	Kuiper Belt — edge of the system · ancient probes and comets
-오르트 구름 — 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 열쇠	Oort Cloud — icy comet swarms are tough · hit a comet head for a key
-태양권 계면 — 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5	Heliopause — solar wind pushes debris to one side · value ×1.5 during storms
-성간 공간 — 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부	Interstellar Space — sparse, but each piece is worth a lot · break one crystal and all matching ones break
+달 · 느린 궤도 · 금고 위성이 많아 노려 볼 만함	Moon · slow orbit · lots of vault satellites, go for them
+화성 · 판 중간에 모래 폭풍 · 큰 잔해 많음	Mars · a dust storm hits mid-run · lots of large wrecks
+목성 · 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에	Jupiter · gravity pulls debris inward · open black holes on the inner edge
+토성 · 고리가 두 겹 · 가운데 틈은 비어 있음	Saturn · double rings · the gap in the middle is empty
+소행성대 · 단단한 암석과 광석 많음	Asteroid Belt · lots of hard rock and ore
+천왕성 · 옆으로 누운 궤도 · 얼음 결정	Uranus · sideways orbit · ice crystals
+해왕성 · 초속 폭풍이 잔해를 흩뜨림	Neptune · supersonic storms scatter debris
+카이퍼 벨트 · 태양계 끝 · 고대 탐사선과 혜성	Kuiper Belt · edge of the system · ancient probes and comets
+오르트 구름 · 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 열쇠	Oort Cloud · icy comet swarms are tough · hit a comet head for a key
+태양권 계면 · 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5	Heliopause · solar wind pushes debris to one side · value ×1.5 during storms
+성간 공간 · 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부	Interstellar Space · sparse, but each piece is worth a lot · break one crystal and all matching ones break
 청구서 · 	Bill · 
   <color=#ff8a7a>오늘 납부일</color>	  <color=#ff8a7a>Due today</color>
   <color=#ffb3a8>빚 	  <color=#ffb3a8>Debt 
@@ -1083,7 +1083,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
   <color=#6fcf97>▶ 대출 	  <color=#6fcf97>▶ loan 
 궤도일보	Orbit Daily
 <size=10><b>장착 중</b></size>	<size=10><b>Equipped</b></size>
-전탄 발사 해금 — 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)	Full Salvo unlocked — when the gauge fills during a run, press Space or the center console button (needs two weapons)
+전탄 발사 해금 · 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)	Full Salvo unlocked · when the gauge fills during a run, press Space or the center console button (needs two weapons)
 핵심 해금!	Key unlock!
 해금!	Unlocked!
  먼저	 first
@@ -1109,17 +1109,17 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 장을 갚으면 나타나는 	 is paid, revealing the 
  관문을 부수면 해금	 gate — break it to unlock
 앞 항로부터	Previous route first
-<color=#ffb36b>행성 한도 — 	<color=#ffb36b>Planet limit — break 
+<color=#ffb36b>행성 한도 · 	<color=#ffb36b>Planet limit · break 
  부수면 한 칸 더</color>	 for one more node</color>
  항로를 열면 해금</color>	 route to unlock</color>
-<color=#ff9b8f>목성 항로를 열면 — 외행성 면허</color>	<color=#ff9b8f>Opens with the Jupiter Route — outer planet license</color>
+<color=#ff9b8f>목성 항로를 열면 · 외행성 면허</color>	<color=#ff9b8f>Opens with the Jupiter Route · outer planet license</color>
 <color=#ff9b8f>청구서 	<color=#ff9b8f>Pay bill 
 을 갚으면 해금</color>	 to unlock</color>
 」 먼저 구매 필요	" first to unlock
 앞 칸 먼저 구매 필요	Buy the previous node first
 </color>  <color=#ff9b8f>+ 열쇠 1 (없음)</color>	</color>  <color=#ff9b8f>+ 1 key (none)</color>
   <color=#d8ccff>+ 열쇠 1</color>	  <color=#d8ccff>+ 1 key</color>
-열쇠 0 — 청구서를 갚거나 파산하면 +1	0 keys — +1 from paying a bill or going bankrupt
+열쇠 0 · 청구서를 갚거나 파산하면 +1	0 keys · +1 from paying a bill or going bankrupt
 가진 열쇠 	Keys 
  · ◆ 핵심 칸은 파산해도 유지	 · ◆ key nodes survive bankruptcy
 <color=#ffffff>속보</color>	<color=#ffffff>Breaking</color>
@@ -1288,7 +1288,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 피해	Damage
 넓이	Area
 지금 타는 배	Currently flying
-보유 중 — 아래 [출발]로 이 배 탑승	Owned — press [Launch] below to fly this ship
+보유 중 · 아래 [출발]로 이 배 탑승	Owned · press [Launch] below to fly this ship
 <size=15>구매 · 신용 	<size=15>Buy · credit 
 <size=13><color=#5a6475>신용 	<size=13><color=#5a6475>Needs credit 
  필요 (지금 	 (you have 
@@ -1298,7 +1298,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=11><color=#8d99b8>회사가 바뀌어도 유지 · 단계마다 값 상승 · 언제든 전액 환불 후 다시 구성 가능</color></size>	<size=11><color=#8d99b8>Kept across companies · price rises per level · refund everything anytime to rebuild</color></size>
 <size=11><color=#6fe3a0>최대</color></size>	<size=11><color=#6fe3a0>MAX</color></size>
 >신용 	>Credit 
-<size=10><color=#5a6475>신용은 파산 시 지급 — 갚은 청구서가 많을수록 많이 (쌓인 신용 × 	<size=10><color=#5a6475>Credit is earned on bankruptcy — more bills paid, more credit (accrued credit × 
+<size=10><color=#5a6475>신용은 파산 시 지급 · 갚은 청구서가 많을수록 많이 (쌓인 신용 × 	<size=10><color=#5a6475>Credit is earned on bankruptcy · more bills paid, more credit (accrued credit × 
 궤도 청소부	Orbit Sweeper
 <color=#ffdf95>궤도 청소부</color>	<color=#ffdf95>Orbit Sweeper</color>
 궤도 청소부 	Orbit Sweeper 
@@ -1385,7 +1385,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <color=#8a93a3>칸에 장착하지 않음. 구매해 두면 다음 출동 시작 때 자동으로 사용되고 사라짐.</color>	<color=#8a93a3>Doesn't go in a slot. Buy it and it's used automatically when your next run starts, then gone.</color>
  칸</color>	 slot</color>
  (지금 ×	 (now ×
- 칸에 하나만 장착. 이미 장착한 게 있으면 교체 — 빠지는 부품은 사라짐.</color>	 slot holds only one. If something is equipped it's replaced — the removed part is gone.</color>
+ 칸에 하나만 장착. 이미 장착한 게 있으면 교체 · 빠지는 부품은 사라짐.</color>	 slot holds only one. If something is equipped it's replaced · the removed part is gone.</color>
 케슬러 금융 윤 대리야. 청소선 할부 시작이다. 첫 청구서는 연료비.	Yoon from Kessler Finance. Your sweeper installments start now. First bill: fuel.
 어, 갚았네? …다음 것도 부탁해.	Oh, you paid? …Please do the next one too.
 할부 1회 확인. 생각보다 성실하네.	Installment 1 confirmed. More diligent than I thought.
@@ -1487,7 +1487,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 수익률	Return
 주</size>	 sh</size>
 <size=10><color=#8ab4ff>전부 매도</color></size>	<size=10><color=#8ab4ff>Sell all</color></size>
-<size=12><color=#5f6878>보유 종목 없음 — 왼쪽에서 종목을 고르고 오른쪽에서 매수</color></size>	<size=12><color=#5f6878>No holdings — pick a stock on the left and buy on the right</color></size>
+<size=12><color=#5f6878>보유 종목 없음 · 왼쪽에서 종목을 고르고 오른쪽에서 매수</color></size>	<size=12><color=#5f6878>No holdings · pick a stock on the left and buy on the right</color></size>
 종목 · 휠로 넘기기</color></size>	stocks · scroll with the wheel</color></size>
 <size=20><b><color=#ffdf95>잠김 · 증권 계좌 없음</color></b></size>	<size=20><b><color=#ffdf95>Locked · no brokerage account</color></b></size>
 <size=12><color=#c8d0dc>정비고에서 [증권 계좌] 칸 구매 시 해금</color></size>	<size=12><color=#c8d0dc>Buy the [Brokerage Account] node in the Workshop to open</color></size>
@@ -1559,7 +1559,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 🛰 청구서 	🛰 Bill 
 장 뒤 관문	 then the gate
 항로 먼저	Route first
-행성 한도 — 	Planet limit — 
+행성 한도 · 	Planet limit · 
  부수면 한 칸 더	 break for one more
 목성 항로 먼저	Jupiter Route first
  항로 먼저	 route first
@@ -1618,7 +1618,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 발동률 ×1.5	Proc rate ×1.5
 초 · 초당 	s · shots/s 
 발	 
-열림 — 항로 다이얼에서 선택	Open — pick it on the route dial
+열림 · 항로 다이얼에서 선택	Open · pick it on the route dial
 내 종목 봉마다 +0.08% 쪽으로	My stocks drift +0.08% per candle
 다음 속보까지 시간	Time to next breaking news
 + 업종	+ sector
@@ -1728,7 +1728,7 @@ han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]
  1척	 ×1
 12장 · 첫 장 	12 bills · first: 
 청소선 소유권 이전	Ship ownership transfers to you
-<color=#b8432f>계약 사은품 — 케슬러 그룹 주식</color>	<color=#b8432f>Signing gift — Kessler Group shares</color>
+<color=#b8432f>계약 사은품 · 케슬러 그룹 주식</color>	<color=#b8432f>Signing gift · Kessler Group shares</color>
 평가 	Value 
 <size=16>서명</size>	<size=16>Sign</size>
 <size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>	<size=11><color=#8a7f6a>Sign to get stamped and receive the gift shares</color></size>
@@ -1749,11 +1749,11 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 등!	!
 <size=11><color=#6a2a5c>같은 그림 3개 = 당첨</color></size>	<size=11><color=#6a2a5c>3 of a kind = win</color></size>
 한 장 사서 긁어 보세요	Buy a ticket and scratch it
-꽝 — 다음 장은 출동 전까지 값이 오름	No luck — the next ticket costs more until you launch
+꽝 · 다음 장은 출동 전까지 값이 오름	No luck · the next ticket costs more until you launch
 누른 채 문질러 긁기	Hold and rub to scratch
 <size=10><color=#5a2050>하나 더!</color></size>	<size=10><color=#5a2050>One more!</color></size>
 <size=12><color=#7a5a86>긁기</color></size>	<size=12><color=#7a5a86>Scratch</color></size>
-<size=12><color=#f3c8ff>당첨표 — 같은 그림 3개</color></size>	<size=12><color=#f3c8ff>Prizes — 3 of a kind</color></size>
+<size=12><color=#f3c8ff>당첨표 · 같은 그림 3개</color></size>	<size=12><color=#f3c8ff>Prizes · 3 of a kind</color></size>
 등	th
 <size=10><color=#8a7a96>판 벌이 = 지금 평균 판 수입 · 화력 · 연료는 다음 판 한 번 · 겹치지 않음</color></size>	<size=10><color=#8a7a96>Run pay = your average run income · firepower and fuel apply to the next run only · no stacking</color></size>
 <color=#8a93a3>꽝</color>	<color=#8a93a3>No luck</color>
