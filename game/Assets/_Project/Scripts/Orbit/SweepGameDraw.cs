@@ -127,6 +127,9 @@ namespace SalvageRun.Orbit
                 v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
                 while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.8f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
                 var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty; cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
+                while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));
+                var wv = weakViews[n - 1]; bool wOn = sim.HasWeak(d); wv.enabled = wOn;   // 🎯 약점 탐지기 — 빨간 점
+                if (wOn) { sim.WeakPt(d, out double wx, out double wy); wv.transform.position = PxToWorld(wx, wy); wv.transform.localScale = Vector3.one * (0.09f + 0.03f * Mathf.Sin(t * 10f)) / disc.bounds.size.x; wv.color = new Color(1f, 0.25f, 0.2f, (float)d.fade); wv.sortingOrder = v.sortingOrder + 3; }
                 if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * 1.18f / thickRing.bounds.size.x; var cc = d.bounty ? new Color(1f, 0.92f, 0.2f) : d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (d.bounty ? 0.6f + 0.4f * Mathf.Sin(t * 12f) : 0.6f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder + 2; }   // 10-19 다듬기 S8: 두 개가 붙으면 「OO」로 겹쳐 금고를 가렸다 → 얇고 작게
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
                 if (d.att == Att.None || d.att == Att.Cable) { av.enabled = false; continue; }
@@ -163,7 +166,7 @@ namespace SalvageRun.Orbit
                 av.color = ac;
                 av.sortingOrder = v.sortingOrder + 1;
             }
-            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; if (i < cvViews.Count) cvViews[i].enabled = false; }
+            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; if (i < cvViews.Count) cvViews[i].enabled = false; if (i < weakViews.Count) weakViews[i].enabled = false; }
 
             // 케이블 — 이어진 둘 사이 가는 선
             int cn = 0;

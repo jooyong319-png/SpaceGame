@@ -280,13 +280,35 @@ namespace SalvageRun.Orbit.Sim
             if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; DbgRest++; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
             double over = Lv("c_over") > 0 && r.fuel < 5 ? 0.5 : 1;
             double breath = BreathFrac;                                       // 😮‍💨 숨 고르기 — 쉬었다 쏜 첫 방 (lastShot 이 바뀌기 전에 잼)
-            r.next = Gap * over * Rate(0) / (1 + SpinMax * SpinFrac);         // 기본 공격 간격 · 예열 포신만큼 빨라짐
+            r.next = Gap * over * Rate(0) / (1 + SpinMax * SpinFrac) * (1 - Math.Min(0, Part("rate")));         // 기본 공격 간격 · 예열 포신만큼 빨라짐
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next * (Ship == 4 ? 0.75 : 1)); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
             if (breath > 0) { clickMul = 1 + (1 + Lv("c_breath")) * breath; if (breath >= 1) Emit(SwEv.Pop, r.ax, r.ay - 24, 0, 4, Loc.T("충전 한 방!")); }
             DbgFire++; Fire(0); clickMul = 1; Procs();
             if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); }
+            if (Part("ricochet") > 0) Ricochet();
             if (r.ignite) { r.ignite = false; r.pend.Add(new Blast { x = r.ax, y = r.ay, t = 0.05, R = 60 + 15 * (Lv("b_ignite") - 1), w = true }); }   // 🔥 연쇄 점화 — 같은 종류 셋 뒤 첫 방이 폭발
         }
+        /// <summary>↪ 도탄 사출구 — 조준점에서 가장 가까운 옆 잔해(12~110px)로 한 번 튐 · 피해 50%</summary>
+        void Ricochet()
+        {
+            var r = R; Junk best = null; double bd = 110 * 110;
+            foreach (var d in r.junk)
+            {
+                if (d.dead || d.fade < 0.6 || d.sig == GateSig) continue;
+                double dx = d.x - r.ax, dy = d.y - r.ay, dd = dx * dx + dy * dy;
+                if (dd < 144 || dd >= bd) continue; bd = dd; best = d;
+            }
+            if (best == null) return;
+            Emit(SwEv.Beam, r.ax, r.ay, 0, 0, null, best.x, best.y);
+            Hit(best, Math.Max(1, RoundP(Pow * 0.5)), 0, false);
+        }
+        /// <summary>🎯 약점 탐지기 — 약점 점 자리 (3초마다 옮김)</summary>
+        public void WeakPt(Junk d, out double wx, out double wy)
+        {
+            double a = d.id * 2.39 + Math.Floor((R != null ? R.t : 0) / 3) * 1.7, rr = Types[d.k].r * 0.6;
+            wx = d.x + Math.Cos(a) * rr; wy = d.y + Math.Sin(a) * rr * 0.8;
+        }
+        public bool HasWeak(Junk d) => Part("weak") > 0 && !d.dead && d.max >= 3 && d.sig != GateSig;
         /// <summary>😮‍💨 숨 고르기 — 마지막 기본 공격 뒤 1초부터 차서 3초에 가득 (0~1)</summary>
         public double BreathFrac => R == null || Lv("c_breath") <= 0 ? 0 : Math.Max(0, Math.Min(1, (R.t - R.lastShot - 1) / 2));
         /// <summary>🕳 수동 블랙홀 — 오른쪽 단추 · 판마다 단계만큼</summary>
@@ -702,6 +724,12 @@ namespace SalvageRun.Orbit.Sim
             if (d.dead) return;
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
             if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);                        // 언 것은 두 배
+            if (src == 0 && R != null && d.sig != GateSig)
+            {
+                double ax = d.x - R.ax, ay = d.y - R.ay, dd = ax * ax + ay * ay, rr = Types[d.k].r + 6;
+                if (Part("snipe") > 0 && dd <= rr * rr) dmg *= 2;                                 // 🔭 저격 조준기 — 한가운데
+                if (HasWeak(d)) { WeakPt(d, out double wx, out double wy); double ex = wx - R.ax, ey = wy - R.ay; if (ex * ex + ey * ey <= 10 * 10) { dmg = Math.Max(dmg, d.hp); Emit(SwEv.Pop, d.x, d.y - 18, 0, 4, Loc.T("약점!")); } }   // 🎯 약점 탐지기
+            }
             if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 — 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
             if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 3); if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
@@ -823,6 +851,7 @@ namespace SalvageRun.Orbit.Sim
               if (!r.clean && cm > 0) { r.chainBank += v * cm * BotEarn; r.chainX = d.x; r.chainY = d.y; }   // 💰 09-27 사장님 「연쇄 끝나면 돈을 파파팍」 — 보너스 합계만 세어 두었다가 연쇄가 끝날 때 보여 준다 (돈은 바로 들어간다 · 경제 그대로)
               v *= 1 + cm; }
             if (d.convoy && d.k == Vault) v *= ConvoyVaultK;
+            if (d.convoy && Part("foresee") > 0) v *= 1.3;                      // 📡 사건 예보기
             if (Lv("e_brink") > 0 && r.fuel > 0 && r.fuel <= 2 + Lv("e_brink") && d.sig != GateSig) { v *= 2; if (!r.brinkSaid) { r.brinkSaid = true; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("벼랑 끝! 값 ×2")); } }   // 🔥 벼랑 끝
             if (d.bounty) { d.bounty = false; r.bountyDone = true; double pay = Math.Max(v * 20, (r.earnClaw + r.earnDrone + r.earnBlast) * (0.15 + 0.1 * (Lv("e_bounty") - 1))); v += pay; Emit(SwEv.Pop, d.x, d.y - 20, 0, 4, Loc.T("현상금 +") + KFmt(pay)); }   // 🎯 현상금
             Pay(d, src, v, d.x, d.y, true);

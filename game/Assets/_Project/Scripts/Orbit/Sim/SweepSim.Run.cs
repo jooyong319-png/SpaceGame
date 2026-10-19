@@ -16,6 +16,13 @@ namespace SalvageRun.Orbit.Sim
             S.runs++; S.rerolled = false; S.merchant = false;                     // 🧳 출동하면 상인이 떠난다
             var r = new SweepRun { clean = clean };
             r.max = r.fuel = clean ? 45 : FuelMax + S.nFuel;
+            if (Part("dice") > 0 && !clean)
+            {   // 🎲 도박사의 주사위 — 판마다 하나 ×2 · 다른 하나 ×0.7
+                r.diceUp = rng.Next(3); r.diceDown = (r.diceUp + 1 + rng.Next(2)) % 3;
+                if (r.diceUp == 2) r.max = r.fuel = r.fuel * 2; else if (r.diceDown == 2) r.max = r.fuel = r.fuel * 0.7;
+                string[] nm = { Loc.T("화력"), Loc.T("값"), Loc.T("연료") };
+                Emit(SwEv.Pop, EX, EY - 150, 0, 4, Loc.T("주사위") + " · " + nm[r.diceUp] + " ×2 · " + nm[r.diceDown] + " ×0.7");
+            }
             r.consDmg = S.nDmg; r.consVal = S.nVal; S.nFuel = S.nDmg = S.nVal = 0;   // 🧃 가게 소모품 — 이번 판
             r.maxShots = clean ? 6 : Bombs; r.shots = 0;   // 블랙홀은 스킬 — 한 칸 들고 나가서 시간 따라 찬다
             int nfuel = clean ? 0 : Lv("c_find");
@@ -259,7 +266,7 @@ namespace SalvageRun.Orbit.Sim
             // ★ 떠돌이 소행성
             if (r.rockT > 0 && r.t >= r.rockT) { r.rockT = -1; var o = Orbits[S.orbit]; var rk = Spawn(Big, Rnd(0, 6.28), (o.bi + Bo) / 2, Att.Rock, false, 0.7); rk.hp = rk.max = (int)Math.Round(rk.max * 2.5); Emit(SwEv.Mark, rk.x, rk.y, 55, 1, Loc.T("떠돌이 소행성이 궤도에 끼어들었다!")); }   // 📍 10-10 그 자리에 노란 표적
             if (aim) { r.ax = ax; r.ay = ay; }
-            if (r.fuel > 0) r.fuel -= dt * FuelIdle;                       // ⛽ 가만히 있어도 조금씩 — 쏠 때 더 닳는다 (09-26 사장님 「공격에 연료를 닳게」)
+            if (r.fuel > 0 && !(Part("fueleco") > 0 && r.t - r.lastShot > 0.5)) r.fuel -= dt * FuelIdle;   // 🌿 절약 엔진 — 쉬는 동안은 안 닳음                       // ⛽ 가만히 있어도 조금씩 — 쏠 때 더 닳는다 (09-26 사장님 「공격에 연료를 닳게」)
 
             // 🌀 블랙홀 스킬 — 누르면 그 자리에 열려 3초 빨아들이고 저절로 터진다. 칸은 시간 따라 찬다
             if (r.holeCd > 0) r.holeCd -= dt;                            // 10-17 사장님 「블랙홀 너프」 — 터진 뒤 HoleRest 초는 안 열린다
@@ -303,6 +310,7 @@ namespace SalvageRun.Orbit.Sim
             r.formT -= dt;
             if (r.formT <= 0) { r.formT = 9; if (alive < target + 40) { var f = Orbits[S.orbit].forms; Formation(f[rng.Next(f.Length)], Rnd(0, Math.PI * 2)); } }
 
+            if (r.fuel <= 0 && !r.clean && Part("revive") > 0 && !r.revived && r.endT <= 0) { r.revived = true; r.fuel = 3; Emit(SwEv.Pop, EX, EY - 140, 0, 1, Loc.T("방패 작동! 연료 +3초")); Emit(SwEv.SkillReady, EX, EY, 3); }   // 🛡 방패 선체
             if (r.fuel <= 0 && !r.holding && r.pend.Count == 0)
             {
                 if (r.clean) { r.cleanKills = Math.Max(r.cleanKills, r.cleanGoal); DoBlast(EX, EY, 420); EndRun(); return; }   // 청산 출동은 연료를 다 쓰면 끝 — 늘 성공
@@ -329,7 +337,7 @@ namespace SalvageRun.Orbit.Sim
             void Check(ref double t, ref bool warned, int ev)
             {
                 if (t < 0 || ev < 0) return;
-                if (!warned && r.t >= t - 2) { warned = true; EventSpot(ev, out double wx, out double wy, out double wr); Emit(SwEv.EvWarn, wx, wy, wr, ev, EventNames[ev] + "\n" + EventHint[ev]); }
+                if (!warned && r.t >= t - (Part("foresee") > 0 ? 5 : 2)) {   /* 📡 사건 예보기 — 5초 전 */ warned = true; EventSpot(ev, out double wx, out double wy, out double wr); Emit(SwEv.EvWarn, wx, wy, wr, ev, EventNames[ev] + "\n" + EventHint[ev]); }
                 if (r.t >= t) { t = -1; FireEvent(ev); }
             }
             Check(ref r.ev1T, ref r.ev1Warn, r.ev1);
@@ -440,7 +448,11 @@ namespace SalvageRun.Orbit.Sim
                 if (d.free)
                 {
                     d.x += d.vx * dt; d.y += d.vy * dt; if (d.sig != 9 && !d.convoy) { d.vx *= 1 - 0.9 * dt; d.vy *= 1 - 0.9 * dt; }   // 혜성 · 호송대는 줄지 않고 가로지른다
-                    if (d.convoy && (d.x < -60 || d.x > 1020)) { d.dead = true; continue; }   // 🚚 놓친 호송대는 빠져나간다
+                    if (d.convoy && (d.x < -60 || d.x > 1020))
+                    {
+                        if (Part("magnet") > 0 && !d.pulled) { d.pulled = true; d.vx = -d.vx * 0.8; d.x = Math.Max(-55, Math.Min(1015, d.x)); Emit(SwEv.Pop, Math.Max(40, Math.Min(920, d.x)), d.y - 14, 0, 1, Loc.T("자석 · 끌어옴!")); }   // 🧲 자석 선체
+                        else { d.dead = true; continue; }
+                    }   // 🚚 놓친 호송대는 빠져나간다
                     if (d.capT > 0) { d.capT -= dt; if (d.capT <= 0) Recapture(d, o.bi, Bo); }
                 }
                 else

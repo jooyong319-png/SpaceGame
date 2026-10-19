@@ -26,7 +26,8 @@ namespace SalvageRun.Orbit
         Sprite deadSat, wreck, droneArt;
         readonly List<SpriteRenderer> views = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> attViews = new List<SpriteRenderer>();
-        readonly List<SpriteRenderer> cvViews = new List<SpriteRenderer>();   // 🚚 호송대 금고 · 연료통 — 굵은 금색 · 초록 고리 (10-19)
+        readonly List<SpriteRenderer> cvViews = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> weakViews = new List<SpriteRenderer>();   // 🎯 약점 점 (10-20)   // 🚚 호송대 금고 · 연료통 — 굵은 금색 · 초록 고리 (10-19)
         static Sprite thickRing;
         readonly List<SpriteRenderer> droneViews = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> cableViews = new List<SpriteRenderer>();
@@ -345,7 +346,6 @@ namespace SalvageRun.Orbit
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
             sim.FireHeld = manual || autoAiming && !hud.manualFire; sim.MouseHeld = manual;
-            if (inside && mouse.rightButton.wasPressedThisFrame && !sim.R.over) sim.ManualHole();   // 🕳 10-20 수동 블랙홀 — 오른쪽 단추
             if (manual && mouse.leftButton.wasPressedThisFrame) sim.PressFire();   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;

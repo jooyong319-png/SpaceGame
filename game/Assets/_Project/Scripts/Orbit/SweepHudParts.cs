@@ -270,6 +270,7 @@ namespace SalvageRun.Orbit
             return Loc.T("<color=#8a9bb3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것") + " " + amt + "</color>";   // 다른 카드의 「빈 칸에 끼움 / 크기 +20%」 꼴
         }
 
+        static readonly Dictionary<string, string> RuleName = new Dictionary<string, string> { { "ricochet", "도탄" }, { "snipe", "저격" }, { "weak", "약점 탐지" }, { "foresee", "사건 예보" }, { "dice", "주사위" }, { "debtor", "빚쟁이" }, { "magnet", "자석" }, { "revive", "방패" }, { "rampage", "폭주" }, { "fueleco", "연료 절약" } };
         string PartCompare(int id)
         {
             var np = Parts.Defs[id]; int cur = sim.S.parts != null ? sim.S.parts[np.slot] : -1;
@@ -280,6 +281,8 @@ namespace SalvageRun.Orbit
             foreach (var k in order)
             {
                 double d = sum[k]; if (System.Math.Abs(d) < 1e-9) continue;
+                if (RuleName.TryGetValue(k, out var rn)) { outp.Add("<color=" + (d > 0 ? "#9ff0bf" : "#ff9b8f") + ">" + Loc.T(rn) + " " + (d > 0 ? Loc.T("켜짐") : Loc.T("꺼짐")) + "</color>"); continue; }   // 🆕 10-20 규칙 장비 — 켜짐 · 꺼짐
+                if (k == "rate") { outp.Add("<color=" + (d < 0 ? "#ff9b8f" : "#9ff0bf") + ">" + Loc.T("공격 간격") + " " + (d < 0 ? "+" : "−") + System.Math.Round(System.Math.Abs(d) * 100) + "%</color>"); continue; }
                 var fn = FxName.TryGetValue(k, out var f) ? f : new[] { k, "" };
                 if (k == "frost" || k == "spread") fn = new[] { Loc.T(k == "frost" ? "서리 원 +" : "폭발 번짐 +").TrimEnd('+', ' '), fn[1] };   // 문장 꼴 「Frost circle」 (「서리 원」 「폭발 번짐」 번역은 칸 이름 꼴)
                 double shown = k == "fuel" || k == "combo" || k == "zap" ? d : d * 100;

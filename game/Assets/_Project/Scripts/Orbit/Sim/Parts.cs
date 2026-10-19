@@ -44,13 +44,13 @@ namespace SalvageRun.Orbit.Sim
         {
             switch (k)
             {
-                case "dmg": case "spd": return Loc.T("화력 +") + Pc(v) + "%";
-                case "rad": return Loc.T("크기 +") + Pc(v) + "%";
+                case "dmg": case "spd": return v < 0 ? Loc.T("화력") + " −" + Pc(-v) + "%" : Loc.T("화력 +") + Pc(v) + "%";
+                case "rad": return v < 0 ? Loc.T("크기") + " −" + Pc(-v) + "%" : Loc.T("크기 +") + Pc(v) + "%";
                 case "fuel": return Loc.T("연료 ") + (v >= 0 ? "+" : "−") + System.Math.Round(System.Math.Abs(v), 1) + Loc.T("초");
                 case "crit": return Loc.T("치명 +") + Pc(v) + "%";
                 case "dbl": return Pc(v) + Loc.T("% 확률로 한 발 더");
-                case "drone": return Loc.T("드론 몫 +") + Pc(v) + "%";
-                case "val": return Loc.T("모든 값 +") + Pc(v) + "%";
+                case "drone": return v < 0 ? Loc.T("드론 몫") + " −" + Pc(-v) + "%" : Loc.T("드론 몫 +") + Pc(v) + "%";
+                case "val": return v < 0 ? Loc.T("모든 값") + " −" + Pc(-v) + "%" : Loc.T("모든 값 +") + Pc(v) + "%";
                 case "vault": return Loc.T("금고 위성 +") + Pc(v) + "%";
                 case "att": return Loc.T("부착물 +") + Pc(v) + "%";
                 case "hole": return Loc.T("블랙홀 확률 +") + Pc(v) + "%";
@@ -65,6 +65,17 @@ namespace SalvageRun.Orbit.Sim
                 case "zap": return Loc.T("번개 튀는 수 +") + System.Math.Round(v);
                 case "blast": return Loc.T("폭발 범위 +") + Pc(v) + "%";
                 case "spread": return Loc.T("폭발 번짐 +") + Pc(v) + "%";
+                case "ricochet": return Loc.T("맞힌 잔해에서 옆 잔해로 한 번 튐 (피해 50%)");
+                case "rate": return Loc.T("공격 간격 +") + Pc(-v) + "%";
+                case "snipe": return Loc.T("조준점 한가운데 잔해 피해 ×2");
+                case "weak": return Loc.T("단단한 잔해의 약점 점을 맞히면 한 방에 파괴 · 약점은 3초마다 이동");
+                case "foresee": return Loc.T("사건 예고 2초 → 5초 · 사건 잔해 값 +30%");
+                case "dice": return Loc.T("판마다 주사위 · 화력 · 값 · 연료 중 하나 ×2 · 다른 하나 ×0.7");
+                case "debtor": return Loc.T("빚이 있으면 모든 값 +40% · 없으면 −10%");
+                case "magnet": return Loc.T("빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴");
+                case "revive": return Loc.T("연료가 바닥나면 한 번 3초 되살아남");
+                case "rampage": return Loc.T("10초마다 화력 +10% (최대 ×2) · 처음 10초 화력 −30%");
+                case "fueleco": return Loc.T("쏘지 않는 동안 연료가 안 닳음");
             }
             return k + " +" + v;
         }
@@ -114,6 +125,17 @@ namespace SalvageRun.Orbit.Sim
             P(0, 0, Loc.T("고폭 연소실"), "", "blast", 0.12),
             P(2, 1, Loc.T("연쇄 장약 선체"), "", "spread", 0.08),
             P(1, 2, Loc.T("집속탄 사출구"), "", "blast", 0.10, "spread", 0.06),
+            // 🆕 10-20 규칙을 바꾸는 장비 (사장님 「장비도 다양하게」 · 시안 RspS62HifCtjcZygv3k1Fe) — 켜짐 키는 1 · 대가는 음수(등급 배수 안 곱함)
+            P(1, 2, Loc.T("도탄 사출구"), "", "ricochet", 1, "rate", -0.20),
+            P(1, 1, Loc.T("저격 조준기"), "", "snipe", 1, "rad", -0.30),
+            P(3, 2, Loc.T("약점 탐지기"), "", "weak", 1),
+            P(3, 1, Loc.T("사건 예보기"), "", "foresee", 1, "val", -0.05),
+            P(4, 3, Loc.T("도박사의 주사위"), "", "dice", 1),
+            P(4, 2, Loc.T("빚쟁이 부적"), "", "debtor", 1),
+            P(2, 2, Loc.T("자석 선체"), "", "magnet", 1, "fuel", -2),
+            P(2, 1, Loc.T("방패 선체"), "", "revive", 1, "drone", -0.20),
+            P(0, 3, Loc.T("폭주 엔진"), "", "rampage", 1),
+            P(0, 1, Loc.T("절약 엔진"), "", "fueleco", 1, "dmg", -0.10),
         };
         // 📖 효과마다 판에서 무슨 뜻인지 (09-26 사장님 「가게 아이템 설명이 더 자세했으면」) — 카드에 올리면 옆 창에
         public static readonly System.Collections.Generic.Dictionary<string, string> Help = new System.Collections.Generic.Dictionary<string, string>
