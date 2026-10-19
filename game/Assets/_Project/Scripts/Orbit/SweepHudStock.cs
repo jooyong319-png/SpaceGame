@@ -144,7 +144,12 @@ namespace SalvageRun.Orbit
             L(cb.x + 10, cb.y + 8, cnW + 4, cnT);
             L(cb.x + 10, cb.y + 28, 330, "<size=10><color=#5f6878>" + sd.sector + " · " + sd.desc + (sd.div > 0 && sd.desc.IndexOf("배당") < 0 && sd.desc.IndexOf("ividend") < 0 ? Loc.T(" · 배당") : "") + "</color></size>");   // 설명에 이미 「배당」이 있으면 또 붙이지 않는다
             Lbl(new Rect(cb.x + pxX, cb.y + 2, 130, 36), "<size=24><b>" + Tone(sch, Px(ss.price)) + "</b></size>", label);
-            L(cb.x + pxX + 110, cb.y + 12, 130, "<size=11>" + Tone(sch, (sch >= 0 ? "▲ " : "▼ ") + Px(System.Math.Abs(ss.price - ref0))) + " " + Pct(sch) + "</size>");
+            {   // 10-20 영어 종목 이름이 길면 등락 끝이 「6s」 탭 밑에 깔렸다 — 모자라면 퍼센트만
+                string chg = "<size=11>" + Tone(sch, (sch >= 0 ? "▲ " : "▼ ") + Px(System.Math.Abs(ss.price - ref0))) + " " + Pct(sch) + "</size>";
+                float chX = cb.x + pxX + 110, lim = cb.xMax - 8 - 3 * 38 - 6;
+                if (chX + label.CalcSize(new GUIContent(chg)).x > lim) chg = "<size=11>" + Pct(sch) + "</size>";
+                L(chX, cb.y + 12, Mathf.Max(40, lim - chX), chg);
+            }
             for (int k = 0; k < 3; k++)
             {
                 var tb = new Rect(cb.xMax - 8 - (3 - k) * 38, cb.y + 8, 36, 22);
