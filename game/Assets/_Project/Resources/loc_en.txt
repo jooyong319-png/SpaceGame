@@ -2032,3 +2032,5 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 폭주	Rampage
 연료 절약	Fuel saving
 공격 간격	Attack interval
+정조준!	Bullseye!
+연료 절약 중	Saving fuel

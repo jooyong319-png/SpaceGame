@@ -15,7 +15,7 @@ namespace SalvageRun.Orbit
         static readonly Color EvRed = new Color(1f, 0.36f, 0.31f), EvGold = new Color(1f, 0.81f, 0.43f);
         static Color EvCol(int ev) => ev == 0 || ev == 3 ? EvGold : EvRed;
 
-        float evWarnT, evGoT; int evWarnEv = -1, evGoEv = -1; string evWarnName, evWarnHint, evGoName, evGoArrow;
+        float evWarnT, evGoT, evWarnDur = 2.2f; int evWarnEv = -1, evGoEv = -1; string evWarnName, evWarnHint, evGoName, evGoArrow;
         Vector2 evWarnPos, evGoPos; float evWarnR, evGoR;
         class EvMark { public Vector2 p; public float r, t; public Color c; public string label; }
         readonly System.Collections.Generic.List<EvMark> evMarks = new System.Collections.Generic.List<EvMark>();
@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit
 
         public void EventWarn(int ev, double x, double y, double rad, string text)
         {
-            evWarnEv = ev; evWarnT = 2.2f;
+            evWarnEv = ev; evWarnT = evWarnDur = sim.Part("foresee") > 0 ? 5.2f : 2.2f;   // 📡 사건 예보기 — 띠도 5초 (10-20)
             var parts = (text ?? "").Split('\n'); evWarnName = parts[0]; evWarnHint = parts.Length > 1 ? parts[1] : "";
             evWarnPos = new Vector2((float)x, (float)y); evWarnR = (float)rad;
             actEv = ev; actWarnAt = Time.unscaledTime; actPos = evWarnPos; actR = evWarnR;   // 🎬 등장 시작
@@ -243,7 +243,7 @@ namespace SalvageRun.Orbit
             if (evWarnT > 0)
             {
                 evWarnT -= dt; var c = EvCol(evWarnEv);
-                float age = 2.2f - evWarnT, open = Mathf.Clamp01(age / 0.2f) * Mathf.Clamp01(evWarnT / 0.3f);
+                float age = evWarnDur - evWarnT, open = Mathf.Clamp01(age / 0.2f) * Mathf.Clamp01(evWarnT / 0.3f);
                 if (evWarnR > 0)
                 {
                     var g = SimGui(evWarnPos); float rg = Mathf.Abs(SimGui(evWarnPos + new Vector2(evWarnR, 0)).x - g.x);

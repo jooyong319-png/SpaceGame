@@ -347,7 +347,7 @@ namespace SalvageRun.Orbit.Sim
             r.ax = ox; r.ay = oy;
             return true;
         }
-        double clickMul = 1;
+        double clickMul = 1, snipeSaid = -9;
         void Fire2(double dt)
         {
             var r = R; int w2 = S.weapon2;
@@ -727,7 +727,7 @@ namespace SalvageRun.Orbit.Sim
             if (src == 0 && R != null && d.sig != GateSig)
             {
                 double ax = d.x - R.ax, ay = d.y - R.ay, dd = ax * ax + ay * ay, rr = Types[d.k].r + 6;
-                if (Part("snipe") > 0 && dd <= rr * rr) dmg *= 2;                                 // 🔭 저격 조준기 — 한가운데
+                if (Part("snipe") > 0 && dd <= rr * rr) { dmg *= 2; if (R.t - snipeSaid > 0.6) { snipeSaid = R.t; Emit(SwEv.Pop, d.x, d.y - 16, 0, 4, Loc.T("정조준!")); } }                                 // 🔭 저격 조준기 — 한가운데
                 if (HasWeak(d)) { WeakPt(d, out double wx, out double wy); double ex = wx - R.ax, ey = wy - R.ay; if (ex * ex + ey * ey <= 10 * 10) { dmg = Math.Max(dmg, d.hp); Emit(SwEv.Pop, d.x, d.y - 18, 0, 4, Loc.T("약점!")); } }   // 🎯 약점 탐지기
             }
             if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 — 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막

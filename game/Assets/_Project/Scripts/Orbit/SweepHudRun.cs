@@ -36,6 +36,21 @@ namespace SalvageRun.Orbit
         void Effects()
         {
             if (game.edgeGlow > 0.01f && !reduceMotion) { GUI.color = new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.22f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
+            if (!sim.R.over && sim.Lv("e_brink") > 0 && sim.R.fuel > 0 && sim.R.fuel <= 2 + sim.Lv("e_brink") && !reduceMotion)
+            {   // 🔥 벼랑 끝 — 값 ×2 인 동안 가장자리 금빛 깜빡
+                GUI.color = new Color(1f, 0.8f, 0.25f, 0.07f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f));   // 미니멀 — 화면을 덮지 않게 옅게 GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); GUI.color = Color.white;
+            }
+            if (!sim.R.over && sim.Lv("b_ignite") > 0)
+            {   // 🔥 연쇄 점화 — 조준점 아래 점 셋 (같은 종류 몇 개째) · 점화되면 셋 다 주황
+                var a = SimGui(new Vector2((float)sim.R.ax, (float)sim.R.ay + 30));
+                for (int i = 0; i < 3; i++)
+                {
+                    bool on = sim.R.ignite || i < sim.R.igniteN;
+                    GUI.color = on ? (sim.R.ignite ? new Color(1f, 0.55f, 0.2f, 0.95f) : new Color(1f, 0.85f, 0.4f, 0.9f)) : new Color(1f, 1f, 1f, 0.25f);
+                    GUI.DrawTexture(new Rect(a.x - 14 + i * 10, a.y, 7, 7), texDisc);
+                }
+                GUI.color = Color.white;
+            }
             if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.7 → 0.3 (블룸이 있어 화면이 하얗게 날아갔다)
             GUI.color = Color.white;
             var R = sim.R;
@@ -261,7 +276,16 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(x, 14, 40, 20), Loc.T("연료"), dim);
             GUI.DrawTexture(new Rect(x + 34, 19, 160, 9), texBar);
             float fk = Mathf.Clamp01((float)(R.fuel / R.max));
-            GUI.DrawTexture(new Rect(x + 34, 19, 160 * fk, 9), R.fuel < 6 ? texRed : texAmber);
+            bool saving = sim.Part("fueleco") > 0 && R.t - R.lastShot > 0.5 && R.fuel > 0;   // 🌿 절약 엔진 — 쉬는 동안 초록
+            if (saving) { GUI.color = new Color(0.45f, 0.95f, 0.55f); GUI.DrawTexture(new Rect(x + 34, 19, 160 * fk, 9), white); GUI.color = Color.white; }
+            else GUI.DrawTexture(new Rect(x + 34, 19, 160 * fk, 9), R.fuel < 6 ? texRed : texAmber);
+            {   // 🆕 10-20 연료 막대 아래 — 폭주 엔진 단계 · 이번 판 주사위
+                var tags = new List<string>();
+                if (sim.Part("rampage") > 0) tags.Add("<color=" + (sim.RampK < 1 ? "#ff9b8f" : "#ffb36b") + ">" + Loc.T("폭주") + " ×" + sim.RampK.ToString("0.0") + "</color>");
+                if (R.diceUp >= 0) { string[] nm = { Loc.T("화력"), Loc.T("값"), Loc.T("연료") }; tags.Add("<color=#ffdf95>" + Loc.T("주사위") + " " + nm[R.diceUp] + " ×2</color> <color=#ff9b8f>" + nm[R.diceDown] + " ×0.7</color>"); }
+                if (saving) tags.Add("<color=#9ff0bf>" + Loc.T("연료 절약 중") + "</color>");
+                if (tags.Count > 0) Lbl(new Rect(x + 34, 28, 360, 16), "<size=10>" + string.Join("  ", tags) + "</size>", dim);
+            }
             x += 210;
             if (false && R.maxShots > 0 && sim.HoleChance > 0)                     // 위 줄 덜기 — 블랙홀 %는 칸 툴팁으로 (09-24 9번)
             {
