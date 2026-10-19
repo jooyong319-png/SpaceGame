@@ -296,7 +296,7 @@ namespace SalvageRun.Orbit
             // ⏸ 차트 위 — 지금은 멈춰 있다
             if (open)
             {
-                var pz = new Rect(g.x + g.width / 2 - 150, g.y + 6, 300, 40);
+                var pz = new Rect(g.x + g.width / 2 - 150, g.y + g.height / 2 - 20, 300, 40);   // 10-19 X1 위쪽이면 「최고 ○○」 표시를 가렸다 — 최고는 늘 맨 위 · 최저는 맨 아래라 가운데는 비어 있다
                 GUI.color = new Color(0.1f, 0.08f, 0.03f, 0.82f); GUI.DrawTexture(pz, white); Frame(pz, new Color(1f, 0.81f, 0.43f, 0.8f), 1); GUI.color = Color.white;
                 Lbl(new Rect(pz.x, pz.y + 1, pz.width, 22), Loc.T("<size=13><b><color=#ffcf6e>■ 시세 멈춤</color></b></size>"), center);
                 Lbl(new Rect(pz.x, pz.y + 20, pz.width, 16), Loc.T("<size=10><color=#c8b88a>출동하면 다시 변동 · 지금 매수하면 출동 중 시세 변동</color></size>"), center);
