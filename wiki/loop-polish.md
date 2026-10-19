@@ -20,6 +20,16 @@
 - 번역 줄 끝 공백은 편집 중 사라지기 쉽다(로더는 안 지움) → 키 · 값 끝에 공백 두지 말고 코드에서 " " 를 붙일 것 · 파이썬 heredoc 으로 
  넣지 말 것(진짜 줄바꿈이 됨)
 
+## 🔴 10-20 밤 최우선 — 스킬 자리 재배치 (사장님 「효과 대비 비싼 칸이 많다 · 가치 낮은 건 밑으로 · 가치에 따라 자리 개선」 · 「루프 걸고 알아서 쭉」 후 주무심)
+- 도구: tools/pacing/Worth.cs (`dotnet bin/Release/net10.0/pacing.dll worth 40` · 봇 씨앗 8 진행 중 청구서 2 · 4 · 7 · 9장째 상태를 떠서 칸마다 「한 칸 더」 판 벌이 % · 본전 판 수). 앞 칸이 없으면 앞 칸부터 채운 상태를 기준(Fill). Program.cs 에 ShopHook · "worth" 모드 · Nearest/Densest internal 추가 (아직 커밋 안 함)
+- 판 10번 결과(scratchpad/worth10.txt) 먼저 본 것: 빔 증폭(c_spd) 초반 0% 인데 예열 포신 · 치명타 · 한 발 더의 길목 · 궤도 확장 −6% · 치명타 · ◆ 과열 사격 −% · 흡입 반경 · 흡입 세기 · 기폭 장치 · 드론 거리 ≈0 인데 뒤 칸(연쇄 점화 +70% · 드론 등급)의 길목 · 진공 청소기 · 분열탄 · 자석 펄스 · 연쇄 점화 · 견인 빔 · 숨 고르기 · 연료 재활용은 값 대비 셈
+- 할 것: ① worth 40 다시 돌려(10-20 밤 실행 검사 오류로 못 돌림) 표 확정 ② 「약한 칸이 센 칸의 길을 막는 곳」 정리 → 약한 칸은 가지 끝으로, 센 칸은 줄기 쪽으로 (TreeSpot par/tile/x/y 만 바꿈 · 값은 EffFirst 로 자리 따라 정해짐 = 앞으로 오면 싸짐 → 이것도 시안에 적기) ③ 지금 트리 · 바꾼 트리 그림(값어치 색) 시안 → 사장님 고르기 ④ 승인 뒤 적용 · 봇 bal 로 끝까지 비교
+- [x] ① ~ ③ 끝 (10-20 밤): 판 40번 표 scratchpad/worth40.txt · 요약 worth_sum.txt · 그림 scratchpad/treemap.py (worth_sum 색 · 겹침 검사 · `dump` 로 C# 줄)
+  - 시안: https://claude.ai/artifact/WHSieSNuRxpBuPtoviCT1D — 옮기는 것 일곱 A~G (연쇄 점화 · 급유 드론 · 흡입 세기↔블랙홀 용량 · 폭발 번짐 · 견인 빔 · 벼랑 끝 · ✦ 연료 탱크 증설) · 손해 칸 여섯(신호 증폭 · 폭발 반경 · ◆ 과열 사격 · ◆ 벌떼 · 드론 등급 · 연타 장인)은 숫자 문제로 따로
+  - 봇: RELAYOUT=1 이면 Worth.Moves 적용(TreeSpot + Nodes[i].par 바꾸고 firstEff · zone 캐시 비움) · movecost 로 첫 값 비교 · bal 12 두 배치 같음(청구서 8장까지 똑같음)
+  - ④ 사장님 고르기 대기 → 고르면 Worth.Moves 그대로 SweepSim.Data.cs 의 Layout 줄 · N(...) 앞 칸 목록에 옮겨 적기 (treemap.py dump)
+- 주의: 스킬 숫자(효과 · 값)는 보류 중 — 자리만 바꾼다. 저장은 칸 순서로 읽으니 Nodes 순서 · NodeCount 는 그대로
+
 ## 10-20 뺄 것 훑기 (사장님 「미니멀 · 뺄 것 찾아 · 루프」)
 - 시안: https://claude.ai/artifact/Y7oapvcCaHwbfLkot8CbnY (후보 18 · 번호로 고르기 대기) · 원본 scratchpad/trimpage/
 - [x] 조종실 항로 카드 「의뢰는 청구서 2장 이후 시작」 — 의뢰는 09-26 없앰(ContractsOn=false), 안내만 남았음 → 지움
