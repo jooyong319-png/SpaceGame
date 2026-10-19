@@ -29,6 +29,7 @@ namespace SalvageRun.Orbit
         string KWrap(string s, int size, float w, GUIStyle measure = null, bool bold = false)   // 10-10 measure — 실제 그리는 꼴(신문 글꼴 · 굵게)로 재야 줄 끝에서 또 쪼개지지 않는다
         {
             if (string.IsNullOrEmpty(s) || s.IndexOf('<') >= 0 || w < 20) return s;
+            w = w * 0.97f - 2;   // 10-20 재는 폭과 그리는 폭이 몇 px 달라 칸에 꽉 찬 줄을 유니티가 또 접었다(「점점 / 빨라짐 ·」) — 조금 여유
             if (kwrapSt == null) kwrapSt = new GUIStyle(label) { wordWrap = false, richText = false };
             kwrapSt.font = (measure ?? label).font; kwrapSt.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             kwrapSt.fontSize = size;
@@ -145,8 +146,8 @@ namespace SalvageRun.Orbit
             string key = s + "|" + st.fontSize + "|" + (int)w + "|" + (st.font != null ? st.font.GetInstanceID() : 0) + "|" + (int)st.fontStyle;
             if (autoWrapCache.TryGetValue(key, out var hit)) return hit;
             if (autoWrapSt == null) autoWrapSt = new GUIStyle { wordWrap = false, richText = true };
-            autoWrapSt.font = st.font; autoWrapSt.fontSize = st.fontSize; autoWrapSt.fontStyle = st.fontStyle;
-            float lim = w - 2;
+            autoWrapSt.font = st.font != null ? st.font : GUI.skin.font; autoWrapSt.fontSize = st.fontSize; autoWrapSt.fontStyle = st.fontStyle;   // 꼴에 글꼴이 없으면 그릴 때는 스킨 글꼴 — 같은 꼴로 재야 접은 줄을 유니티가 또 접지 않는다
+            float lim = w * 0.97f - 2;
             var sb = new System.Text.StringBuilder();
             foreach (var para in s.Split('\n'))
             {

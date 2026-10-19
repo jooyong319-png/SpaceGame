@@ -187,6 +187,7 @@ namespace SalvageRun.Orbit
         string KWrapRich(string s, int size, float w)
         {
             if (string.IsNullOrEmpty(s) || w < 20) return s;
+            w = w * 0.97f - 2;   // 10-20 KWrap 과 같은 여유
             if (kwrapSt == null) kwrapSt = new GUIStyle(label) { wordWrap = false, richText = false };
             kwrapSt.fontSize = size;
             var lines = new List<string>(); string line = "", plain = "";
@@ -548,7 +549,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.027f, 0.059f, 0.102f, 0.97f); GUI.DrawTexture(pr, white); GUI.color = BpEdge; GUI.DrawTexture(new Rect(pr.x, pr.y, 1, pr.height), white); GUI.color = Color.white;
             if (pTitle == null) { pTitle = new GUIStyle(label) { fontSize = 16, wordWrap = true }; pBody = new GUIStyle(label) { fontSize = 12, wordWrap = true }; }
             float x = pr.x + 14, w = pr.width - 28, y = pr.y + 12;
-            void Text(string s, GUIStyle gs, float gap) { float h = gs.CalcHeight(new GUIContent(s), w); Lbl(new Rect(x, y, w, h), s, gs); y += h + gap; }
+            void Text(string s, GUIStyle gs, float gap) { if (!Loc.En) s = AutoWrapK(s, gs, w); float h = gs.CalcHeight(new GUIContent(s), w); Lbl(new Rect(x, y, w, h), s, gs); y += h + gap; }   // 10-20 높이도 낱말 단위로 접은 글로 잰다 (Lbl 안전장치에 걸려 낱말 가운데 줄바꿈이 남았다)
             void Rule() { GUI.color = BpEdge; GUI.DrawTexture(new Rect(x, y, w, 1), white); GUI.color = Color.white; y += 9; }
             if (k < 0 || k >= gtiles.Count || st[k] == 0 || gtiles[k].stat < 0)
             {
