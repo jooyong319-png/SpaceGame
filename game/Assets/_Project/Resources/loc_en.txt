@@ -1828,7 +1828,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 미사일	Missiles
 파편	Fragments
 스테이지	Stage
-클리어 — 보급품 하나 고르기	clear — pick one supply
+클리어 · 보급품 하나 고르기	clear · pick one supply
 관문을 깬 스테이지 · 한 구간 위 확률	Gate stage · one tier better odds
 카드마다 등급을 따로 굴림	Each card rolls its own rarity
 칸	slot

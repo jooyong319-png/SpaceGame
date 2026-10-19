@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
             }
             GUI.color = new Color(1, 1, 1, k);
             var tc = gold ? "#ffdf95" : "#bff4ff";
-            string head = Loc.T("스테이지") + " " + sim.S.bill + " " + Loc.T("클리어 — 보급품 하나 고르기");
+            string head = Loc.T("스테이지") + " " + sim.S.bill + " " + Loc.T("클리어 · 보급품 하나 고르기");
             var hs = new GUIStyle(center) { fontSize = 26 };
             Lbl(new Rect(vw / 2 - 400, 26, 800, 40), Fit("<color=" + tc + ">" + head + "</color>", 26, 790, hs, 16), hs);
             var odds = SweepSim.OfferOdds[Mathf.Clamp(sim.OfferTierShown, 0, SweepSim.OfferOdds.Length - 1)];
