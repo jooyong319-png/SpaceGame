@@ -11,7 +11,7 @@
 > 보고: 바퀴마다 개발 현황 페이지(Jd5GLFEgpK4DoA9MawawhZ)는 건드리지 않고, 보고 페이지 하나(아래 주소)를 계속 갱신한다.
 > 커밋: git -c user.name=jooyco -c user.email=jooyco319@gmail.com commit · 끝줄 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
-보고 페이지: https://claude.ai/artifact/YTVpoNncEvM7SpQC2PjRQ3 (10-17 · 지금 계정) · 옛 AGnFyvzBFJKki5FFArQKhW (10-10 저녁 · 계정이 바뀌면 안 보일 수 있음 — 그때 지금 계정으로 새로 올리고 여기 적기). 예전 57tjcute9pSHbbTMtUxrT8 · HkHjiJW4FZWAp2f7iPKRUu
+보고 페이지: https://claude.ai/artifact/2zPMgahfD6R7EFhaQVB6MJ (10-19 · 지금 계정 · 원본 scratchpad/report1019/index.html — 바퀴마다 section 추가 후 같은 경로로 다시 올림) · 옛 YTVpoNncEvM7SpQC2PjRQ3 (10-17) · 옛 AGnFyvzBFJKki5FFArQKhW (10-10 저녁 · 계정이 바뀌면 안 보일 수 있음 — 그때 지금 계정으로 새로 올리고 여기 적기). 예전 57tjcute9pSHbbTMtUxrT8 · HkHjiJW4FZWAp2f7iPKRUu
 - 갱신 방법: scratchpad/polish/entries.json 끝에 한 줄 추가(id · title · kind ok|mk|no · commit · desc · imgs) → 그림은 scratchpad/polish/ 에 저장 → python build.py → Artifact 를 url 위 주소로 다시 올림(files 에 새 그림만 추가)
 - 캡처 요령: 스크립트 안에서 상태를 바꾼 뒤 40프레임 이상 기다렸다 찍기(같은 프레임에 찍으면 이전 화면) · 결산은 h.OnRunEnd() 후 flow=1 · 가게는 lobby=false · flow=5 · 첫 방문 대사는 M.flags 에 "dlg:shop" 넣어 끔
 - 찍기 요령 3: EditorApplication.update 는 게임 프레임보다 훨씬 자주 돈다 → 기다림은 프레임 수 말고 timeSinceStartup 초로
@@ -115,7 +115,8 @@
   - Data.cs 67 · Builds.cs 4 = 71곳 「 — 」 → 「 · 」 (영어 71줄 같이). 줄표로 글을 자르는 코드 없음 확인 · 봇 빌드 · 번역 빠짐 · 잘림 검사 0곳
 - [x] W1. 나머지 HUD(출동 중 · 사건 · 설정 · 로비 · 보급품 · 증서 · 계열판) 화면 글 긴 줄표 — 대사 · 뉴스 · 무전은 그대로
   - 7파일 10곳 → 「·」(영어도) · 신문 머리 「특종 — 」은 그대로. 잘림 검사 0곳
-- [ ] W2. 다듬기 보고 페이지 — 예전 YTVpoNncEvM7SpQC2PjRQ3 은 지금 계정에서 안 보임 → 지금 계정으로 새로 만들어 10-19 바퀴(S3~V3) 정리 · 주소를 위 「보고 페이지」 줄에
+- [x] W2. 다듬기 보고 페이지 — 예전 YTVpoNncEvM7SpQC2PjRQ3 은 지금 계정에서 안 보임 → 지금 계정으로 새로 만들어 10-19 바퀴(S3~V3) 정리 · 주소를 위 「보고 페이지」 줄에
+  - 새 페이지 2zPMgahfD6R7EFhaQVB6MJ (S3 ~ W1 · 전후 그림 7장 원본 크기 한 줄에 하나)
 - [ ] W3. 5회차 훑기 — 이른 판(첫 회사 · 지구 · 칸 적음) 저장으로 조종실 · 정비고 · 결산 (오늘은 후반 저장만 봄)
 
 ## 훑을 화면 (위부터)
