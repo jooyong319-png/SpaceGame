@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit
             Radio(RadioLines[Mathf.Clamp(paid, 0, RadioLines.Length - 1)]);
         }
         public void RadioOverdue(int bill) => Radio(bill < 5 ? Loc.T("기한 지났다? 납부든 대출이든 오늘 정해.") : Loc.T("기한이 지났습니다. 창구는 열려 있어요, 대표님."));
-        public void RadioBankrupt() => Radio(Loc.T("…파산 접수했어. 다음 회사도 우리가 빌려줄게. 그게 우리 일이니까."));
+        public void RadioBankrupt() { }   // 10-21 새 회사 첫 대사(「또 왔네…」)와 같은 순간 · 같은 사람이라 두 번 말하고, 격납고 · 계약서를 덮었다 — 무전은 뺌 (미니멀)
         /// <summary>에디터 시험용 — 무전 k 번째 줄을 다 찍힌 채로 (0~12 청구서 · 13 · 14 연체 · 15 파산)</summary>
         public void TestRadio(int k)
         {
@@ -144,9 +144,10 @@ namespace SalvageRun.Orbit
         void RadioBox()
         {
             if (!sim.M.flags.Contains("g:yoon0") && sim.S.bill == 0 && flow == 2 && sim.R.over && !lobby) { sim.M.flags.Add("g:yoon0"); DlgStart("pro", true); }   // 첫 인사 — 대화 장면으로
-            if (radioPending && flow == 2 && sim.R.over && !lobby && radioT <= 0) { radioPending = false; radioT = 7f; OrbitSfx.Play("tick", 0.6f, 0.02f, 0f); }
+            if (radioPending && flow == 2 && sim.R.over && !lobby && !sim.M.careerOpen && radioT <= 0) { radioPending = false; radioT = 7f; OrbitSfx.Play("tick", 0.6f, 0.02f, 0f); }
             if (radioT <= 0 || radioLine == null) return;
             if (flow != 2) { radioT = 0; return; }
+            if (sim.M.careerOpen) return;   // 10-21 파산 무전이 격납고 「영구 강화」 탭 · 배 이름을 덮었다 — 격납고를 닫고 새 조종실에서
             radioT -= Time.unscaledDeltaTime;
             float age = 7f - radioT, a = Mathf.Clamp01(age / 0.25f) * Mathf.Clamp01(radioT / 0.5f);
             if (radioTex == null) radioTex = Resources.Load<Texture2D>("news/yoon");
