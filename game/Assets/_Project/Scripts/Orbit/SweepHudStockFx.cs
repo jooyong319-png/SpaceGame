@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit
                 float w = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (st.push > 0 ? 14 : 5));
                 var c = st.push > 0 ? Color.Lerp(UpCol, new Color(1f, 0.7f, 0.3f), w) : Color.Lerp(DnCol, new Color(0.75f, 0.9f, 1f), w * 0.6f);
                 GUI.color = new Color(c.r, c.g, c.b, 0.18f); GUI.DrawTexture(new Rect(row.x - 3, row.y - 3, row.width + 6, row.height + 6), white);
-                Frame(row, c, 1.5f + w);
+                Frame(new Rect(row.x - 2, row.y - 2, row.width + 4, row.height + 4), c, 1.5f + w);   // 10-21 테가 줄 안쪽이면 아래 분류 글을 덮었다 (4:3 영어 Belt · Mining)
             }
         }
 
