@@ -92,7 +92,7 @@ namespace SalvageRun.Orbit
                 string pxT = "<size=12>" + Tone(ch, Px(st.price)) + "</size>";
                 float nameW = row.width - 52 - rR.CalcSize(new GUIContent(pxT)).x - 10;
                 L(row.x + 4, row.y + 1, nameW, Fit((st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + arrow, Loc.En ? 10 : 12, nameW, label, 8));
-                L(row.x + 4, row.y + rowH - 20, row.width - 112, Fit("<color=#5f6878>" + d.sector + " · " + d.desc + "</color>", 9, row.width - 112, label, 6));
+                L(row.x + 4, row.y + Mathf.Max(rowH - 20, 16), row.width - 112, Fit("<color=#5f6878>" + d.sector + " · " + d.desc + "</color>", 9, row.width - 112, label, 6));   // 10-21 열 줄(32)이면 이름과 겹쳤다 — 이름 밑 16 아래로
                 Rt(row.x, row.y + 1, row.width - 52, pxT);
                 Rt(row.x, row.y + 1, row.width - 4, "<size=11>" + Tone(ch, (ch >= 0 ? "+" : "") + (ch * 100).ToString("0.0") + "%") + "</size>");
                 // 작은 선 차트 (최근 20봉)
