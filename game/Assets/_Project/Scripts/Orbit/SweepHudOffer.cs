@@ -79,7 +79,7 @@ namespace SalvageRun.Orbit
                             l2w = "<size=" + fs + ">" + (wl.Length > 2 ? wl[0] + "\n" + wl[1] + "…" : string.Join("\n", wl)) + "</size>";
                             if (wl.Length <= 2) break;
                         }
-                    Lbl(new Rect(r.x + 8, r.yMax - 66, r.width - 16, 32), l2w, cmpSt);
+                    if (old >= 0) Lbl(new Rect(r.x + 8, r.yMax - 66, r.width - 16, 32), l2w, cmpSt);   // 10-21 빈 칸이면 위 설명과 똑같은 줄이라 안 그린다 (미니멀)
                 }
                 var b = new Rect(r.x + 14, r.yMax - 33, r.width - 28, 24);
                 GUI.color = ov ? new Color(0.24f, 0.47f, 0.31f, k) : new Color(0.12f, 0.16f, 0.22f, k); GUI.DrawTexture(b, white);

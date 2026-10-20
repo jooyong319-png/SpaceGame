@@ -2015,7 +2015,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 판마다 화력/값/연료 중 하나 ×2 · 하나 ×0.7	Each run: one of power, value, fuel ×2 · one ×0.7
 빚이 있으면 모든 값 +40% · 없으면 −10%	In debt: all value +40% · debt-free: −10%
 빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴	Pulls escaping convoys back once
-연료가 바닥나면 한 번 3초 되살아남	Out of fuel: revive once for 3s
+연료가 바닥나면 한 번 3초 되살아남	Revive once for 3s
 10초마다 화력 +10% (최대 ×2) · 처음 10초 화력 −30%	Firepower +10%/10s (max ×2) · first 10s −30%
 쏘지 않는 동안 연료가 안 닳음	No fuel drain while not shooting
 값	Value
