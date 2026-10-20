@@ -98,6 +98,7 @@ namespace SalvageRun.Orbit
             GUI.color = bg;                                                   // 테 밖 — 넓은 화면에서 삐져나온 내용 가리기
             GUI.DrawTexture(new Rect(0, 0, fr.x, RefH), white); GUI.DrawTexture(new Rect(fr.xMax, 0, vw - fr.xMax, RefH), white);
             GUI.DrawTexture(new Rect(fr.x, 0, fr.width, fr.y), white); GUI.DrawTexture(new Rect(fr.x, fr.yMax, fr.width, RefH - fr.yMax), white);
+            if (oy > 0) { GUI.color = Color.black; GUI.DrawTexture(new Rect(0, -oy, vw, oy), white); GUI.DrawTexture(new Rect(0, RefH, vw, oy), white); }   // 10-20 4:3 창 — 위아래 띠에 트리 칸이 삐져나왔다
             GUI.color = Color.white;
             float tw = monTex.width, th = monTex.height, u = MonB / tw, v = MonB / th, b = MonBd;
             float[] xs = { fr.x, fr.x + b, fr.xMax - b, fr.xMax }, ys = { fr.y, fr.y + b, fr.yMax - b, fr.yMax };
