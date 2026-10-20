@@ -2035,3 +2035,4 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 정조준!	Bullseye!
 연료 절약 중	Saving fuel
 대 · 출동 #	 · Run #
+판이 끝나면 한 층 아래로	Each run goes one floor deeper

@@ -217,6 +217,13 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 6, r.y + 36, r.width - 12, 22), "<size=11>" + SweepSim.Bills[paidBill - 1].perk + "</size>", center);
                 return;
             }
+            if (sim.M.endless)
+            {   // 10-20 무한 궤도엔 빚도 청구서도 없다 — 「빚 0 · 눌러서 갚기 · 다 갚으면 청산 출동」이 떴다
+                GUI.color = new Color(0.16f, 0.12f, 0.3f); GUI.DrawTexture(r, white); GUI.color = Color.white; Frame(r, new Color(0.62f, 0.5f, 1f), 2);
+                Lbl(new Rect(r.x, r.y + 6, r.width, 30), "<size=22><color=#d8ccff>" + Loc.T("무한 궤도") + " " + sim.M.depth + Loc.T("층") + "</color></size>", center);
+                Lbl(new Rect(r.x, r.y + 38, r.width, 22), "<size=13>" + Loc.T("판이 끝나면 한 층 아래로") + "</size>", center);
+                return;
+            }
             if (sim.M.cleanReady || S.bill >= SweepSim.Bills.Length)
             {
                 GUI.color = new Color(0.1f, 0.3f, 0.18f); GUI.DrawTexture(r, white); GUI.color = Color.white;
