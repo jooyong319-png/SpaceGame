@@ -1533,7 +1533,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=12><b><color=#ffd2c8>대출로도 납부 불가 ▼</color></b></size>	<size=12><b><color=#ffd2c8>Can't pay even with a loan ▼</color></b></size>
 <size=10><color=#c8d0dc>잠김</color></size>	<size=10><color=#c8d0dc>Locked</color></size>
 3장부터	From bill 3
-누르면 파산 · 신용 +	Click to go bankrupt · credit +
+누르면 파산 · 신용 +	Go bankrupt · credit +
 지금 파산	Bankrupt now
 파산	Bankrupt
 🛰 관문 붕괴	🛰 Gate destroyed

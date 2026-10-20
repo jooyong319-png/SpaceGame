@@ -554,11 +554,13 @@ namespace SalvageRun.Orbit
             }
             // 명판
             string pl = !can ? Loc.T("3장부터") : glassK > 0.95f ? Loc.T("누르면 파산 · 신용 +") + sim.S.creditPending * SweepSim.CreditK : stuck ? Loc.T("지금 파산") : Loc.T("파산");
-            string pi = "<b><color=#ffb3a8>" + pl + "</color></b>";
-            float pw = Mathf.Clamp(center.CalcSize(new GUIContent("<size=10>" + pi + "</size>")).x + 12, r.width + 12, 150);   // 10-10 유리창을 열면 글이 길어져 딱지 양쪽으로 잘렸다 — 글만큼 넓히고(최대 150) 그래도 넘치면 작게
-            var plate = new Rect(r.center.x - pw / 2, box.yMax + 3, pw, 18);
+            bool two = pl.IndexOf(" · ") > 0;   // 10-20 유리를 열면 「누르면 파산 · 신용 +270」이 넓어져 출동 단추를 덮었다 — 두 줄로
+            string[] pls = two ? pl.Split(new[] { " · " }, System.StringSplitOptions.None) : new[] { pl };
+            float lw = 0; foreach (var l in pls) lw = Mathf.Max(lw, center.CalcSize(new GUIContent("<size=10><b>" + l + "</b></size>")).x);
+            float pw = Mathf.Clamp(lw + 12, r.width + 12, 150);   // 10-10 유리창을 열면 글이 길어져 딱지 양쪽으로 잘렸다 — 글만큼 넓히고(최대 150) 그래도 넘치면 작게
+            var plate = new Rect(r.center.x - pw / 2, box.yMax + 3, pw, two ? 30 : 18);
             GUI.color = new Color(0.12f, 0.04f, 0.04f, 0.9f); GUI.DrawTexture(plate, white); Frame(plate, new Color(0.7f, 0.18f, 0.12f), 1); GUI.color = Color.white;
-            Lbl(plate, Fit(pi, 10, pw - 6, center, 7), center);
+            for (int li = 0; li < pls.Length; li++) Lbl(new Rect(plate.x, plate.y + 1 + li * 13, plate.width, 16), Fit("<b><color=#ffb3a8>" + pls[li] + "</color></b>", 10, pw - 6, center, 7), center);
         }
 
         // 🎬 막 전환 카드 — 화면 가운데 3.5초 (09-24 레벨 설계: 목성 = 2막 · 해왕성 = 3막)

@@ -215,7 +215,7 @@ namespace SalvageRun.Orbit
             float x = 14;
             void Item(string k, string v, GUIStyle st = null)
             {
-                Lbl(new Rect(x, 14, 80, 20), k, dim); float kw = dim.CalcSize(new GUIContent(k)).x;
+                float kw = dim.CalcSize(new GUIContent(k)).x; Lbl(new Rect(x, 14, Mathf.Max(80, kw + 4), 20), k, dim);
                 var s = st ?? big; float w = s.CalcSize(new GUIContent(v)).x;
                 Lbl(new Rect(x + kw + 6, 7, w + 4, 32), v, s); x += kw + w + 24;
             }
