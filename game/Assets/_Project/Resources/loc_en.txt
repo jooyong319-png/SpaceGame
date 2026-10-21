@@ -1305,6 +1305,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <color=#ffdf95>궤도 청소부</color>	<color=#ffdf95>Orbit Sweeper</color>
 궤도 청소부 	Orbit Sweeper 
 대 · 청구서 	 · bill 
+대 · 무한 궤도 	 · Endless 
 시간 	Time 
 이어하기	Continue
 새로 시작	New Game
