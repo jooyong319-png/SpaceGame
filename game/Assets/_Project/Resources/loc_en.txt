@@ -1539,7 +1539,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 지금 파산	Bankrupt now
 파산	Bankrupt
 🛰 관문 붕괴	🛰 Gate destroyed
-외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계	Outer planet license: the Workshop's 16-node outer ring is open · multiplier nodes · weapon tier 3
+외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계	Outer planet license: 16 outer Workshop nodes · multiplier nodes · weapon tier 3
 심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 청구서 대기 중	Deep space: past Neptune to the Kuiper Belt · the final bill awaits
  · 열쇠 +1 · 정비고 한 칸씩 더	 · key +1 · one more Workshop node per line
 자동 상환 · 판 수입 30%	Auto-repay · 30% of run income
