@@ -1724,7 +1724,7 @@ han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]
 <color=#9ff0bf>주식 매도 시 납부 가능</color>	<color=#9ff0bf>Payable if you sell stock</color>
 청소선 할부 계약서	Sweeper Installment Contract
 물건	Item
-완납 시	When paid off
+완납 시	Paid off
  1척	 ×1
 12장 · 첫 장 	12 bills · first: 
 청소선 소유권 이전	Ship ownership transfers to you
