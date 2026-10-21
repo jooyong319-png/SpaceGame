@@ -163,7 +163,7 @@ namespace SalvageRun.Orbit
             if (sim.Practice) { anchorAt = Time.unscaledTime; return; }   // 누르기 연습 중엔 미뤘다가 끝나면 — 연습 판 옆을 덮었다
             float a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((3.4f - t) / 0.4f);
             float slide = (1 - Mathf.Clamp01(t / 0.25f)) * -300;
-            var r = flow == 1 ? new Rect(12 + slide, RefH - 80, 360, 58) : new Rect(12 + slide, 100, 380, 58);   // 결산은 아래 단추 줄 밑 · 빚 단추(~383) 앞까지 (10-12 「Upgrades」 단추 아래를 덮었다)   // 10-12 300 → 380 — 영어 긴 제목이 셋째 줄에서 잘렸다   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다
+            var r = flow == 1 ? new Rect(12 + slide, RefH - 80, 360, 58) : new Rect(12 + slide, evWarnT > 0 ? 118 : 100, 380, 58);   // 결산은 아래 단추 줄 밑 · 빚 단추(~383) 앞까지 (10-12 「Upgrades」 단추 아래를 덮었다)   // 10-12 300 → 380 — 영어 긴 제목이 셋째 줄에서 잘렸다   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다   // 10-22 사건 예고 띠(46~110)가 떠 있으면 그 아래로 · 띠 아래 테를 덮었다
             GUI.color = new Color(0.07f, 0.09f, 0.13f, 0.92f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.7f, 0.09f, 0.06f, a), 1);
             var face = new Rect(r.x + 2, r.y + 2, 54, r.height - 4);
