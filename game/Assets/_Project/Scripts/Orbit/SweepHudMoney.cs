@@ -409,9 +409,9 @@ namespace SalvageRun.Orbit
             double quarter = System.Math.Min(sim.LoanCap, System.Math.Ceiling(sim.BillAmount * 0.25));
             float by = r.y + 146;
             GUI.enabled = quarter > 0;
-            if (Bt(new Rect(cx + 4, by, 160, 36), Loc.T("<size=12>대출 +") + KNum.Fmt(quarter) + "</size>", btnC)) RequestLoan(quarter, false);
+            if (Bt(new Rect(cx + 4, by, 160, 36), (quarter > 0 ? Loc.T("<size=12>대출 +") + KNum.Fmt(quarter) + "</size>" : Loc.T("<size=12>대출</size>")), btnC)) RequestLoan(quarter, false);   // 10-21 한도 0 이면 「+0」 빼기
             GUI.enabled = sim.LoanCap > 0;
-            if (Bt(new Rect(cx + 172, by, 160, 36), Loc.T("<size=12>한도까지 +") + KNum.Fmt(sim.LoanCap) + "</size>", btnC)) RequestLoan(sim.LoanCap, false);
+            if (Bt(new Rect(cx + 172, by, 160, 36), (sim.LoanCap > 0 ? Loc.T("<size=12>한도까지 +") + KNum.Fmt(sim.LoanCap) + "</size>" : Loc.T("<size=12>한도까지</size>")), btnC)) RequestLoan(sim.LoanCap, false);
             GUI.enabled = S.debt > 0 && S.cash > 0;
             if (Bt(new Rect(cx + 340, by, 168, 36), (S.debt > 0 ? Loc.T("<size=12>빚 갚기 −") + KNum.Fmt(System.Math.Min(S.cash, S.debt)) + "</size>" : Loc.T("<size=12>갚을 빚 없음</size>")), btnC)) Repay();
             GUI.enabled = true;

@@ -1031,6 +1031,8 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 가진 돈	Cash on hand
 <size=12>대출 +	<size=12>Borrow +
 <size=12>한도까지 +	<size=12>Max +
+<size=12>대출</size>	<size=12>Borrow</size>
+<size=12>한도까지</size>	<size=12>Max</size>
 <size=12>빚 갚기 −	<size=12>Repay −
 <size=12>갚을 빚 없음</size>	<size=12>No debt to repay</size>
 <size=11><color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color></size>	<size=11><color=#ff9b8f>No loans for the final installment · pay it yourself, or go bankrupt</color></size>
