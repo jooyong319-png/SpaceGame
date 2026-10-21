@@ -101,10 +101,11 @@ namespace SalvageRun.Orbit
                 float a = Mathf.Clamp01(be / 0.2f) * Mathf.Clamp01((2.6f - be) / 0.5f); var c = new Vector2(vw / 2, RefH / 2);
                 for (int i = 0; i < 18; i++) { float ang = i * 20 + be * 30; var d = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)); Line(c + d * 60, c + d * 420, new Color(1f, 0.87f, 0.58f, 0.16f * a), 26); }
                 float sc = reduceMotion ? 1 : Mathf.Lerp(2.4f, 1f, Mathf.Clamp01(be / 0.35f));
-                GUI.color = new Color(0.1f, 0.03f, 0.1f, 0.8f * a); GUI.DrawTexture(new Rect(c.x - 260, c.y - 80, 520, 150), white); Frame(new Rect(c.x - 260, c.y - 80, 520, 150), new Color(1f, 0.87f, 0.58f, a), 2);   // 글자가 빛줄기 · 표에 묻히지 않게
+                string sub = sim.ScratchText != null || scBannerTxt != null ? Fit(scBannerTxt ?? "", 20, 672, center, 14) : null; float bw = sub != null ? Mathf.Max(520, center.CalcSize(new GUIContent(sub)).x + 40) : 520;   // 10-21 아래 줄(680)이 상자(520) 밖으로 나왔다 · 상자를 글만큼
+                GUI.color = new Color(0.1f, 0.03f, 0.1f, 0.8f * a); GUI.DrawTexture(new Rect(c.x - bw / 2, c.y - 80, bw, 150), white); Frame(new Rect(c.x - bw / 2, c.y - 80, bw, 150), new Color(1f, 0.87f, 0.58f, a), 2);   // 글자가 빛줄기 · 표에 묻히지 않게
                 GUI.color = new Color(1, 1, 1, a);
                 Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#ffdf95>" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 10-10 튀어나올 때 글자만 2.4배로 커지고 칸은 그대로라 넘쳤다
-                if (sim.ScratchText != null || scBannerTxt != null) Lbl(new Rect(c.x - 340, c.y + 30, 680, 30), Fit(scBannerTxt ?? "", 20, 672, center, 14), center);   // 10-19 영어 1등 문구가 600 을 넘었다 → 넓히고 넘치면 줄임
+                if (sub != null) Lbl(new Rect(c.x - 340, c.y + 30, 680, 30), sub, center);   // 10-19 영어 1등 문구가 600 을 넘었다 → 넓히고 넘치면 줄임
             }
             GUI.color = Color.white;
         }
