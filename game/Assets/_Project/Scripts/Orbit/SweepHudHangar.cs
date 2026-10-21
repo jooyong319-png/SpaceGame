@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
             if (spent > 0 && Bt(rb, Loc.T("<size=14>강화 전부 되돌려 받기 <color=#ffdf95>+") + spent + "</color></size>", btnC)) { sim.RefundUps(); OrbitSfx.Play("pick", 0.8f); }   // 10-20 뺄 것 18 — 받을 게 없으면 꺼진 단추도 안 보인다
             int goShip = sim.ShipOwned(hangarPick) ? hangarPick : sim.Ship;          // 안 산 배를 보고 있으면 지금 타는 배로 나간다
             var go = new Rect(w.xMax - 346, w.yMax - 64, 346, 52);   // 🌐 영어 「(2) Old Sweeper  Launch ▸」
-            if (Bt(go, "(" + M.company + Loc.T("대) ") + SweepSim.Ships[goShip].name + Ro(SweepSim.Ships[goShip].name) + Loc.T(" 출발 ▸"), bigBtn))
+            if (Bt(go, Fit("(" + M.company + Loc.T("대) ") + SweepSim.Ships[goShip].name + (Loc.En ? " · Launch ▸" : Ro(SweepSim.Ships[goShip].name) + Loc.T(" 출발 ▸")), 22, go.width - 24, bigBtn, 14), bigBtn))   // 10-22 영어는 조사(으로)가 빈칸이 돼 「Old Sweeper  Launch」 두 칸 띄어 어색했다
             {
                 sim.SelectShip(goShip); sim.CloseCareer(); flow = 2; hangarPick = -1; hangarTab = 0; game.Save();   // 09-26 사장님 「조종실이 첫 화면으로」
             }
