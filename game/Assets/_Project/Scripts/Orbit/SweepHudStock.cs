@@ -90,11 +90,12 @@ namespace SalvageRun.Orbit
                 string arrow = st.pushLeft > 0 ? (st.push > 0 ? " <color=" + UpHex + ">▲</color>" : " <color=" + DnHex + ">▼</color>") : "";
                 // 10-09 다듬기: 영어 이름 · 설명이 길면 가격 · 작은 차트와 겹쳤다 (Saturn Ring Tours1,017.2) — 가격 앞 · 차트 앞까지만
                 string pxT = "<size=12>" + Tone(ch, Px(st.price)) + "</size>";
-                float nameW = row.width - 52 - rR.CalcSize(new GUIContent(pxT)).x - 10;
+                string chT = "<size=11>" + Tone(ch, (ch >= 0 ? "+" : "") + (ch * 100).ToString("0.0") + "%") + "</size>"; float pxR = row.width - Mathf.Max(52, rR.CalcSize(new GUIContent(chT)).x + 10);   // 10-21 「+338.3%」처럼 등락률이 길면 가격에 붙었다
+                float nameW = pxR - rR.CalcSize(new GUIContent(pxT)).x - 10;
                 L(row.x + 4, row.y + 1, nameW, Fit((st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + arrow, Loc.En ? 10 : 12, nameW, label, 8));
                 L(row.x + 4, row.y + Mathf.Max(rowH - 20, 16), row.width - 112, Fit("<color=#5f6878>" + d.sector + " · " + d.desc + "</color>", 9, row.width - 112, label, 6));   // 10-21 열 줄(32)이면 이름과 겹쳤다 — 이름 밑 16 아래로
-                Rt(row.x, row.y + 1, row.width - 52, pxT);
-                Rt(row.x, row.y + 1, row.width - 4, "<size=11>" + Tone(ch, (ch >= 0 ? "+" : "") + (ch * 100).ToString("0.0") + "%") + "</size>");
+                Rt(row.x, row.y + 1, pxR, pxT);
+                Rt(row.x, row.y + 1, row.width - 4, chT);
                 // 작은 선 차트 (최근 20봉)
                 float sx = row.x + row.width - 104, sw = 48, sy = row.y + rowH - 18, sh = 12;
                 int n0 = Mathf.Max(0, st.hist.Count - 20); float lo = float.MaxValue, hi = float.MinValue;
@@ -340,8 +341,9 @@ namespace SalvageRun.Orbit
                 Rt(bb.x, ry, cx2[2], "<size=11>" + Px(avg) + "</size>");
                 Rt(bb.x, ry, cx2[3], "<size=11>" + Tone(st.price - avg, Px(st.price)) + "</size>");
                 // 10-09 다듬기: 「+2667만 5973」처럼 길면 옆 칸과 겹쳤다 — 길면 짧은 꼴(2667만)로
-                Rt(bb.x, ry, cx2[4], "<size=11>" + (KNum.Fmt(val).Length > 8 ? KNum.Short(val) : KNum.Fmt(val)) + "</size>");
-                Rt(bb.x, ry, cx2[5], "<size=11>" + Tone(pl, (pl >= 0 ? "+" : "-") + (KNum.Fmt(System.Math.Abs(pl)).Length > 7 ? KNum.Short(System.Math.Abs(pl)) : KNum.Fmt(System.Math.Abs(pl))))   /* KNum.Short 는 음수를 0 으로 만든다 */ + "</size>");
+                string FitNum(string full, string shortT, float colW) => rR.CalcSize(new GUIContent("<size=11>" + full + "</size>")).x <= colW ? full : shortT;   // 10-21 글자 수로 자르니 「+5조 6900억」은 「+5조」, 「-1조 946억」은 그대로 섞였다 · 칸 폭으로 잰다
+                Rt(bb.x, ry, cx2[4], "<size=11>" + FitNum(KNum.Fmt(val), KNum.Short(val), cx2[4] - cx2[3] - 16) + "</size>");
+                Rt(bb.x, ry, cx2[5], "<size=11>" + Tone(pl, FitNum((pl >= 0 ? "+" : "-") + KNum.Fmt(System.Math.Abs(pl)), (pl >= 0 ? "+" : "-") + KNum.Short(System.Math.Abs(pl)), cx2[5] - cx2[4] - 16))   /* KNum.Short 는 음수를 0 으로 만든다 */ + "</size>");
                 Rt(bb.x, ry, cx2[6], "<size=11>" + Pct(val / st.cost - 1) + "</size>");
                 if (Bt(rr, GUIContent.none, GUIStyle.none)) MS.sel = i;
                 if (Bt(new Rect(bb.xMax - 90, ry, 82, 18), Loc.T("<size=10><color=#8ab4ff>전부 매도</color></size>"), btnOff)) TradeSell(i, 1, new Vector2(bb.xMax - 49, ry + 9));
