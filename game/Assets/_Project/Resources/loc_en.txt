@@ -1019,8 +1019,8 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 돈으로 입금	Goes to your cash
 서명	Signature
 <color=#8a7f6a>마우스로 그어 서명</color>	<color=#8a7f6a>Drag the mouse here to sign</color>
-<size=26><b><color=#c42420>승인</color></b></size>	<size=26><b><color=#c42420>APPROVED</color></b></size>
-<size=10><color=#c42420>케슬러 금융</color></size>	<size=10><color=#c42420>Kessler Finance</color></size>
+<size=26><b><color=#c42420>승인</color></b></size>	<size=26><b><color=#c42420>OK</color></b></size>
+<size=10><color=#c42420>케슬러 금융</color></size>	<size=10><color=#c42420>KESSLER</color></size>
 취소	Cancel
 <size=11><color=#8a7f6a>서명하면 도장과 함께 입금</color></size>	<size=11><color=#8a7f6a>Sign to get stamped and receive the cash</color></size>
 <color=#ffdf95>케슬러 금융 · 대출 창구</color>	<color=#ffdf95>Kessler Finance · Loan Desk</color>
