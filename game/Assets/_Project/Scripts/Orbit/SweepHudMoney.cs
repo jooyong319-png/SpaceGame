@@ -522,7 +522,7 @@ namespace SalvageRun.Orbit
                 for (int i = 1; i < signPts.Count; i++)
                     if (signPts[i - 1].x >= 0 && signPts[i].x >= 0) Line(signPts[i - 1], signPts[i], new Color(0.1f, 0.14f, 0.35f), 2.6f);
             }
-            else if (!done && Bt(new Rect(r.center.x - 70, sa.y + 30, 140, 40), Loc.T("<size=16>서명</size>"), btn)) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }
+            else if (!done && Bt(new Rect(r.center.x - 70, sa.y + 30, 140, 40), Loc.T("<size=16>서명</size>"), btnC)) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 10-21 글자가 왼쪽에 붙었다 · 가운데 꼴로
             if (!done) Lbl(new Rect(r.x + 20, r.yMax - 40, r.width - 40, 30), Loc.T("<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>"), paperBody);
             if (done)
             {
