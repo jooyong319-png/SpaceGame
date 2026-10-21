@@ -180,7 +180,7 @@ namespace SalvageRun.Orbit
         // 📣 알림줄 — 왼쪽 위 의뢰 카드 아래, 한 줄씩 (정돈 2)
         void Notices()
         {
-            float y = AnchorOn ? 164 : 102;                                    // 속보 앵커가 떠 있으면 그 아래
+            float y = AnchorOn ? (evWarnT > 0 ? 182 : 164) : 102;              // 속보 앵커가 떠 있으면 그 아래 · 10-22 예고 띠로 앵커가 118 로 내려가면 첫 알림이 앵커 밑에 깔렸다
             if (evWarnT > 0) y = Mathf.Max(y, 118);                            // 10-20 뺄 것 2 — 예고 띠 밑에 깔려 흐리게 비쳤다
             foreach (var q in game.notices)
             {
