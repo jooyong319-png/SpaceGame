@@ -128,7 +128,7 @@ namespace SalvageRun.Orbit
             }
             dsty.fontSize = 10;
             Lbl(new Rect(U.x, U.y + 64, U.width, U.yMax - U.y - 64), HangarHintWrap(Loc.T("<size=10><color=#5a6475>트리의 빔 칸 셋은 배의 무기에 맞게 바뀜.\n무기고의 보조 무기는 어느 배든 그대로.") + "</color></size>", U.width - 4), dsty);
-            string extra = hangarPick == 5 ? Loc.T("\n<color=#8fd8ff>무기고 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 서리 포도 강화.</color>") : hangarPick == 6 ? Loc.T("\n<color=#ffa040>무기고 분열탄 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 포탄도 강화.</color>") : null;
+            string extra = hangarPick == 5 ? Loc.T("\n<color=#8fd8ff>무기고 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 서리 포까지 강화.</color>") : hangarPick == 6 ? Loc.T("\n<color=#ffa040>무기고 분열탄 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 포탄도 강화.</color>") : null;
             if (extra != null) { dsty.fontSize = 11; Lbl(new Rect(I.x, I.y + 190, I.width, 80), "<size=11>" + KWrapRich(extra.TrimStart('\n'), 11, I.width - 6) + "</size>", dsty); }   // 배마다 붙는 안내는 오른쪽 (미리보기 아래엔 두 줄만 들어간다)
         }
 
