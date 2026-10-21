@@ -33,8 +33,10 @@ namespace SalvageRun.Orbit
             if (ic != null) GUI.DrawTexture(new Rect(x, y, 24, 24), ic, ScaleMode.ScaleToFit);
             else { GUI.color = c; GUI.DrawTexture(new Rect(x + 4, y + 4, 16, 16), texDisc); }
             GUI.color = Color.white;
-            Lbl(new Rect(x + 30, y, 90, 20), "<size=13><color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color></size>", label);
-            Lbl(new Rect(x + 30, y, w - 30, 20), "<size=12><color=" + (tier > 0 ? "#ffdf95" : "#6f7a8c") + ">" + Pts(pts) + (tier > 0 ? " · " + TierTxt(tier) : "") + "</color></size>", cost);
+            string ptT = "<size=12><color=" + (tier > 0 ? "#ffdf95" : "#6f7a8c") + ">" + Pts(pts) + (tier > 0 ? " · " + TierTxt(tier) : "") + "</color></size>";
+            float nmW = w - 30 - cost.CalcSize(new GUIContent(ptT)).x - 8;   // 10-22 영어 「Black Hole」이 점수 「14 pts」에 붙었다 · 이름은 점수 앞까지
+            Lbl(new Rect(x + 30, y, nmW, 20), Fit("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color>", 13, nmW, label, 10), label);
+            Lbl(new Rect(x + 30, y, w - 30, 20), ptT, cost);
             float bx = x + 30, bw = w - 30, seg = bw / 9f;
             for (int i = 0; i < 9; i++)
             {
