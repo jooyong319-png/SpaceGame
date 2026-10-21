@@ -29,6 +29,7 @@ namespace SalvageRun.Orbit
             rpOwed = System.Math.Max(rpOwed, rpFrom);
             for (int i = 0; i < rpPix.Length; i++) rpPix[i] = new Vector4(Random.value, Random.value, (Random.value - 0.5f) * 420, -Random.value * 320);
         }
+        bool RpMiniOn => rpAt >= 0 && rpMini;
         void RepayOverlay()
         {
             if (rpAt < 0) return;
@@ -37,7 +38,7 @@ namespace SalvageRun.Orbit
             float end = rpMini ? tLast + 1.3f : rpFull ? tBoom + 1.9f : tStamp + 1.3f;
             if (t > end) { rpAt = -1; return; }
             float alpha = Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01((end - t) / 0.35f);
-            var sh = rpMini ? new Rect(vw / 2 - 130, 64, 260, 70) : new Rect(vw / 2 - 160, 170, 320, 170);
+            var sh = rpMini ? (flow == 1 ? new Rect(12, 14, 260, 70) : new Rect(vw / 2 - 130, 64, 260, 70)) : new Rect(vw / 2 - 160, 170, 320, 170);   // 10-22 결산에선 가운데(64)가 「연료 바닥!」 제목과 두 판 윗머리를 덮었다 → 왼쪽 위 빈자리 · 그동안 앵커는 기다림
             Vector2 from = rpMini ? new Vector2(vw / 2, 330) : new Vector2(vw / 2, 16);
             Vector2 to = new Vector2(sh.center.x, sh.y + (rpMini ? 42 : 72));
             int arrived = 0; float lastHit = -9;
@@ -55,8 +56,9 @@ namespace SalvageRun.Orbit
                 for (float y = s.y + 2; y < s.yMax; y += 4) GUI.DrawTexture(new Rect(s.x, y, s.width, 1), white);
                 Frame(s, new Color(HoloRed.r, HoloRed.g, HoloRed.b, 0.9f * alpha), 1.5f);
                 GUI.color = new Color(1, 1, 1, alpha);
-                Lbl(new Rect(s.x + 11, s.y + 8, s.width - 22, 20), "<size=12><b><color=#ffd0c8>" + (rpMini ? Loc.T("자동 상환 · 판 수입 30%") : Loc.T("KESSLER // 빚 명세서")) + "</color></b></size>", label);
-                Lbl(new Rect(s.x + 14, s.y + 8, s.width - 28, 20), "<size=11><color=#ffb3a8>−" + KNum.Fmt(rpFrom - rpTo) + "</color></size>", cost);
+                string rpAmt = "<size=11><color=#ffb3a8>−" + KNum.Fmt(rpFrom - rpTo) + "</color></size>"; float rpAmtW = cost.CalcSize(new GUIContent(rpAmt)).x;
+                Lbl(new Rect(s.x + 11, s.y + 8, s.width - 22, 20), Fit("<b><color=#ffd0c8>" + (rpMini ? Loc.T("자동 상환 · 판 수입 30%") : Loc.T("KESSLER // 빚 명세서")) + "</color></b>", 12, s.width - 36 - rpAmtW, label, 8), label);   // 10-22 영어 「Auto-repay · 30% of run income」 끝이 오른쪽 금액과 겹쳤다 — 제목은 금액 앞까지
+                Lbl(new Rect(s.x + 14, s.y + 8, s.width - 28, 20), rpAmt, cost);
                 if (rpMini) Lbl(new Rect(s.x + 14, s.y + 28, s.width - 28, 34), Loc.T("<size=24><b><color=#ffffff>빚 ") + KNum.Fmt(cur) + "</color></b></size>", label);
                 else
                 {

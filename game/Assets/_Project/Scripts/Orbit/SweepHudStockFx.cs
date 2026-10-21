@@ -160,7 +160,8 @@ namespace SalvageRun.Orbit
         {   // 🎙 위 왼쪽 의뢰 카드 아래 — 얇게 (09-26 정돈 7: 아래 왼쪽에서 포대 둘을 덮었다)
             float t = Time.unscaledTime - anchorAt;
             if (t < 0 || t > 3.4f || anchorHead == null) return;
-            if (sim.Practice) { anchorAt = Time.unscaledTime; return; }   // 누르기 연습 중엔 미뤘다가 끝나면 — 연습 판 옆을 덮었다
+            if (sim.Practice) { anchorAt = Time.unscaledTime; return; }
+            if (flow == 1 && RpMiniOn) { anchorAt = Time.unscaledTime; return; }   // 10-22 결산 자동 상환 명세서가 같은 왼쪽 위 자리 — 끝나면 읽는다   // 누르기 연습 중엔 미뤘다가 끝나면 — 연습 판 옆을 덮었다
             float a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((3.4f - t) / 0.4f);
             float slide = (1 - Mathf.Clamp01(t / 0.25f)) * -300;
             var r = flow == 1 ? new Rect(12 + slide, 14, 360, 58) : new Rect(12 + slide, evWarnT > 0 ? 118 : 100, 380, 58);   // 결산은 아래 단추 줄 밑 · 빚 단추(~383) 앞까지 (10-12 「Upgrades」 단추 아래를 덮었다)   // 10-12 300 → 380 — 영어 긴 제목이 셋째 줄에서 잘렸다   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다   // 10-22 사건 예고 띠(46~110)가 떠 있으면 그 아래로 · 띠 아래 테를 덮었다   // 10-22 결산 아래에선 「업그레이드」 단추와 뉴스 줄 사이에 2px 로 끼었다 → 왼쪽 위 빈자리(오른쪽 위 돈 칸과 짝 · 판은 95 부터)
