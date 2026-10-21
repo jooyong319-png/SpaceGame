@@ -35,10 +35,10 @@ namespace SalvageRun.Orbit
         public void RadioOverdue(int bill) => Radio(bill < 5 ? Loc.T("기한 지났다? 납부든 대출이든 오늘 정해.") : Loc.T("기한이 지났습니다. 창구는 열려 있어요, 대표님."));
         public void RadioBankrupt() { }   // 10-21 새 회사 첫 대사(「또 왔네…」)와 같은 순간 · 같은 사람이라 두 번 말하고, 격납고 · 계약서를 덮었다 — 무전은 뺌 (미니멀)
         /// <summary>에디터 시험용 — 무전 k 번째 줄을 다 찍힌 채로 (0~12 청구서 · 13 · 14 연체 · 15 파산)</summary>
-        public void TestRadio(int k)
+        public void TestRadio(int k, float hold = 0.6f)
         {
             if (k < RadioLines.Length) Radio(RadioLines[k]); else if (k <= RadioLines.Length + 1) RadioOverdue(k == RadioLines.Length ? 1 : 9); else RadioBankrupt();
-            radioPending = false; radioT = 0.6f;
+            radioPending = false; radioT = hold;
         }
         public int TestRadioCount => RadioLines.Length + 3;
 
