@@ -67,8 +67,7 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(HoloRed.r, HoloRed.g, HoloRed.b, 0.2f * alpha); GUI.DrawTexture(new Rect(s.x + 14, s.y + 104, s.width - 28, 9), white);
                     GUI.color = new Color(0.62f, 0.94f, 0.75f, alpha); GUI.DrawTexture(new Rect(s.x + 14, s.y + 104, (s.width - 28) * paid, 9), white);
                     GUI.color = new Color(1, 1, 1, alpha);
-                    Lbl(new Rect(s.x + 14, s.y + 118, s.width - 28, 20), Loc.T("<size=11><color=#ffd0c8>갚은 비율</color></size>"), label);
-                    Lbl(new Rect(s.x + 14, s.y + 118, s.width - 28, 20), "<size=11><color=#9ff0bf>" + Mathf.RoundToInt(paid * 100) + "%</color></size>", cost);
+                    Lbl(new Rect(s.x + 14, s.y + 118, s.width - 28, 20), Loc.T("<size=11><color=#ffd0c8>갚은 비율</color></size>") + "  <size=11><color=#9ff0bf>" + Mathf.RoundToInt(paid * 100) + "%</color></size>", label);   // 10-22 오른쪽 끝 %가 「상환」 · 「완납」 도장 밑에 깔렸다 — 글 바로 뒤로
                 }
                 // 도장
                 if (!rpMini && t > tStamp)
