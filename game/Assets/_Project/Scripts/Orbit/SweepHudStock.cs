@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit
         static string Pct(double v) => (v >= 0 ? "<color=" + UpHex + ">+" : "<color=" + DnHex + ">") + (v * 100).ToString("0.00") + "%</color>";
         static string Tone(double v, string s) => "<color=" + (v > 0 ? UpHex : v < 0 ? DnHex : "#9aa4b4") + ">" + s + "</color>";
         static string Px(double p) => p >= 20 ? p.ToString("#,0.0") : p.ToString("0.00");
-        int stTf; int ordSide; float ordFrac = 0.25f;
+        int stTf; int ordSide; float ordFrac = 0.25f; public void TestStockSide(int side, float frac) { ordSide = side; ordFrac = frac; }   // 에디터 시험용 — 매도 칸 캡처
         static readonly int[] TfN = { 1, 5, 10 };
         static readonly string[] TfName = { Loc.T("6초"), Loc.T("30초"), Loc.T("1분") };
         static readonly Color PanelC = new Color(0.066f, 0.086f, 0.118f), LineC = new Color(0.13f, 0.16f, 0.21f);
@@ -277,7 +277,7 @@ namespace SalvageRun.Orbit
             double money = System.Math.Floor(S.cash * ordFrac), shBuy = money * (1 - fee) / System.Math.Max(0.01, ss.price);
             double shSell = ss.shares * ordFrac, got = shSell * ss.price * (1 - fee);
             L(ob.x + 10, oy, 80, "<size=11><color=#8a9bb3>" + (ordSide == 0 ? Loc.T("금액") : Loc.T("수량")) + "</color></size>");
-            Rt(ob.x, oy, ob.width - 10, "<size=13><b>" + (ordSide == 0 ? KNum.Fmt(money) : shSell.ToString("0.#") + Loc.T("주")) + "</b></size>");
+            Rt(ob.x, oy, ob.width - 10, "<size=13><b>" + (ordSide == 0 ? KNum.Fmt(money) : shSell.ToString("#,0.#") + Loc.T("주")) + "</b></size>");   // 10-21 잔고표처럼 쉼표 (3382023546주 → 3,382,023,546주)
             oy += 22;
             float fw = (ob.width - 16 - 9) / 4f; float[] fr = { 0.1f, 0.25f, 0.5f, 1f }; string[] fl = { "10%", "25%", "50%", Loc.T("전부") };
             for (int k = 0; k < 4; k++)
