@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit
             if (Event.current.type == EventType.Repaint && (donutTex == null || Mathf.Abs(k - donutK) > 0.01f)) { donutK = k; BuildDonut(tot, k); }
             if (donutTex != null) GUI.DrawTexture(dr, donutTex);
             Lbl(new Rect(dr.x, dr.center.y - 18, dr.width, 18), Fit(Loc.T("<color=#8a93a3>총 피해</color>"), 11, dr.width - 30, center, 8), center);   // 10-09 다듬기: 영어 「Total damage」가 고리 밖으로 나갔다 — 구멍 폭에 맞춤
-            Lbl(new Rect(dr.x - 6, dr.center.y - 2, dr.width + 12, 20), "<size=11><color=#ffdf95>" + KNum.Short(tot * k) + "</color></size>", center);
+            Lbl(new Rect(dr.x - 6, dr.center.y - 2, dr.width + 12, 20), "<size=11><color=#ffdf95>" + KNum.ShortDec(tot * k) + "</color></size>", center);
 
             if (tall)
             {
@@ -56,7 +56,7 @@ namespace SalvageRun.Orbit
                     GUI.color = it.c; GUI.DrawTexture(new Rect(tx, y + 5, 9, 9), white);
                     GUI.color = new Color(it.c.r, it.c.g, it.c.b, 0.28f); GUI.DrawTexture(new Rect(tx + 13, y + trh - 5, (tw - 13) * share * k, 3), white); GUI.color = Color.white;
                     string pc = (share * 100).ToString(share < 0.1 ? "0.0" : "0") + "%";
-                    string val = "<size=12><color=#6f7a8c>" + KNum.Short(it.v) + "</color>  <color=#e7ecf8>" + pc + "</color></size>";
+                    string val = "<size=12><color=#6f7a8c>" + KNum.ShortDec(it.v) + "</color>  <color=#e7ecf8>" + pc + "</color></size>";
                     float vw = cost.CalcSize(new GUIContent(val)).x;
                     Lbl(new Rect(tx + 13, y - 1, tw - 19 - vw, 20), Fit(i == 0 ? "<color=#ffdf95>" + it.n + " ★</color>" : "<color=#c8d0dc>" + it.n + "</color>", 13, tw - 19 - vw, label, 8), label);
                     Lbl(new Rect(tx + 13, y - 1, tw - 13, 20), val, cost);
@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
                 float x = lx + col * cw, y = ly + row * rh;
                 GUI.color = it.c; GUI.DrawTexture(new Rect(x, y + 5, 9, 9), white); GUI.color = Color.white;
                 string pc = (it.v / tot * 100).ToString(it.v / tot < 0.1 ? "0.0" : "0") + "%";
-                string val = "<size=11><color=#6f7a8c>" + KNum.Short(it.v) + "</color> <color=#e7ecf8>" + pc + "</color></size>";
+                string val = "<size=11><color=#6f7a8c>" + KNum.ShortDec(it.v) + "</color> <color=#e7ecf8>" + pc + "</color></size>";
                 float vw = cost.CalcSize(new GUIContent(val)).x;   // 10-09 다듬기: 영어 이름이 길면 숫자와 붙었다 (Blast·Chain90.9B) — 이름은 숫자 앞까지만
                 Lbl(new Rect(x + 13, y - 1, cw - 19 - vw, 20), Fit(i == 0 ? "<color=#ffdf95>" + it.n + " ★</color>" : "<color=#c8d0dc>" + it.n + "</color>", 11, cw - 19 - vw, label, 7), label);   // 10-10 큰 피해 숫자 옆 「Cluster Bomb」 — 8 로도 넘쳤다
                 Lbl(new Rect(x + 13, y - 1, cw - 16, 20), val, cost);

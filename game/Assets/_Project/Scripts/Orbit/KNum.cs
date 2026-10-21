@@ -22,6 +22,16 @@ namespace SalvageRun.Orbit
             if (v < 10000) return ((long)System.Math.Max(0, v)).ToString();
             string f = Fmt(v); int sp = f.IndexOf(' '); return sp > 0 ? f.Substring(0, sp) : f;
         }
+        /// <summary>10-21 위 단위 하나 · 한 자리 수면 소수 한 자리 (1.9조) — Short 는 1.9조 · 1.1조가 둘 다 「1조」였다 (결산 원그래프)</summary>
+        public static string ShortDec(double v)
+        {
+            if (v < 0) return "-" + ShortDec(-v);
+            if (Sim.Loc.En) return En(v);
+            if (v < 10000) return ((long)System.Math.Max(0, v)).ToString();
+            int t = System.Math.Min((int)System.Math.Floor(System.Math.Log10(v) / 4), Units.Length - 1);
+            double hi = v / System.Math.Pow(10, 4 * t);
+            return (hi < 10 ? (System.Math.Floor(hi * 10) / 10).ToString("0.#") : System.Math.Floor(hi).ToString("0")) + Units[t];
+        }
         /// <summary>10-11 Sim 이 글에 붙인 돈(「+1600」 「+1,234,567」)을 단위로 — Sim 은 봇도 같이 써서 KNum 을 못 부른다</summary>
         public static string MoneyIn(string t) => t == null ? null : System.Text.RegularExpressions.Regex.Replace(t, @"\+(\d[\d,]{3,})", m => "+" + Fmt(double.Parse(m.Groups[1].Value.Replace(",", ""))));
         public static string Fmt(double v)
