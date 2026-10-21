@@ -247,7 +247,8 @@ namespace SalvageRun.Orbit
                 float k = Mathf.Clamp01((Time.unscaledTime - scDoneT) / 0.25f);
                 string msg = scRank < 0 ? (scBannerTxt != null ? "<color=#9ff0bf>" + scBannerTxt + "</color>" : Loc.T("<color=#8a93a3>꽝</color>")) : "<color=#ffdf95>" + scBannerTxt + "</color>";   // ↺ 다시 긁기 문구
                 float mw = Mathf.Min(280, r.xMax - 360 - 10 - (r.x + 250));   // 10-10 오른쪽 표값 안내가 280 보다 앞에서 시작해 당첨 문구와 겹쳤다
-                Lbl(new Rect(r.x + 250, r.yMax - 52, mw, 36), Fit(msg, scRank < 0 ? 20 : Mathf.RoundToInt(Mathf.Lerp(24, 16, k)), mw, center, 9), center);   // 오른쪽 표값 안내와 안 겹치게
+                if (center.CalcSize(new GUIContent("<size=9>" + msg + "</size>")).x > mw) { int cut = msg.LastIndexOf(" · "); if (cut > 0) msg = msg.Substring(0, cut) + "\n" + msg.Substring(cut + 3); }   // 10-21 영어 1등 「… · +65T · Kessler's Gold Tooth」가 9 크기로도 넘쳤다 · 마지막 · 에서 두 줄
+                Lbl(new Rect(r.x + 250, r.yMax - 52, mw, 36), Fit(msg,scRank < 0 ? 20 : Mathf.RoundToInt(Mathf.Lerp(24, 16, k)), mw, center, 9), center);   // 오른쪽 표값 안내와 안 겹치게
             }
             string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("이번 장 ") + KNum.Short(sim.ScratchPrice) + Loc.T(" · 다음 장 ") + KNum.Short(sim.ScratchNextPrice);   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
             Lbl(new Rect(r.xMax - 360, r.yMax - 60, 215, 52), "<size=11><color=#9a8ca6>" + pr + Loc.T("\n출동하면 표값 원래대로") + "</color></size>", small);

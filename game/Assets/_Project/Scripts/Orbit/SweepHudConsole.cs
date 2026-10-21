@@ -547,7 +547,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.55f, 0.58f, 0.62f); GUI.DrawTexture(new Rect(cx - 8, by + 1 - glassK * 2, 16, 3), white);   // 경첩
             }
             GUI.color = Color.white;
-            if (!can && glassK < 0.05f) Lbl(new Rect(cx - 30, by - 10, 60, 18), Loc.T("<size=10><color=#c8d0dc>잠김</color></size>"), center);
+            // 10-21 유리 위 「잠김」 글씨 뺌 · 아래 이름표 「3장부터」와 같은 말이고 유리 테와 엉켜 지저분했다
             if (ovGlass && Bt(new Rect(cx - 36, by - 18, 72, 50), GUIContent.none, GUIStyle.none))
             {
                 if (can) { glassOpen = true; glassT = 5f; OrbitSfx.Play("clank", 0.8f); } else OrbitSfx.Play("tick", 0.5f, 0.1f, 0.02f);
