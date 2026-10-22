@@ -86,7 +86,7 @@ namespace SalvageRun.Orbit
 
         int[] gmemo; int treeHover = -1;
         /// <summary>이 칸을 막고 있는 앞 칸 (아직 안 산 부모 칸) — 없으면 -1</summary>
-        public int testFocusK = -1, testHoverK = -1; public float testFocusDx;   // 에디터 시험용 — 이 칸을 가로 자리 dx(−0.5~0.5)로 · 이 칸에 마우스
+        public int testFocusK = -1, testHoverK = -1; public float testFocusDx, testZoom = -1;   // 에디터 시험용 — 이 칸을 가로 자리 dx(−0.5~0.5)로 · 이 칸에 마우스
         public int[] TestLockedWithBlocker() { if (gtiles == null) return null; for (int k = 0; k < gtiles.Count; k++) { int s = GTileState(k); if (gtiles[k].stat < 0 || s == 3 || !(s == 1 || sim.State(gtiles[k].stat) == NodeSt.Hidden)) continue; int b = BlockTile(k); if (b >= 0 && GTileState(b) != 0) return new[] { k, b }; } return null; }   // 에디터 시험용 — 「먼저 이 칸」이 뜨는 {잠긴 칸, 막는 칸}
         int BlockTile(int k)
         {
@@ -278,6 +278,7 @@ namespace SalvageRun.Orbit
                 if (dragMoved) { pan += ev.mousePosition - dragFrom; dragFrom = ev.mousePosition; ev.Use(); }
             }
             if (ev.type == EventType.MouseUp && dragging && ev.button == dragBtn) { dragging = false; if (dragMoved) ev.Use(); }
+            if (testZoom > 0) userZ = testZoom;   // 에디터 시험용
             if (testFocusK >= 0 && testFocusK < nT) pan = -((Vector2)gtiles[testFocusK].cell - camC) * cellPx * camZ * userZ + new Vector2(area.width * testFocusDx, 0);   // 에디터 시험용
             float zz = camZ * userZ;
             Vector2 ToScr(Vector2Int c) => area.center + pan + ((Vector2)c - camC) * cellPx * zz;
