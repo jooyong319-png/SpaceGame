@@ -182,7 +182,10 @@
   - d3d12 「Unrecoverable GPU device error」 · GPU 공유 메모리 버퍼 16.7GB > 한도 15.6GB · 새벽부터 플레이 모드 수백 번 촬영하며 쌓인 것으로 봄
   - 저장 무사: sweep.state · sweep.meta 가 촬영 직전 백업과 바이트까지 같음 (레지스트리 해시 비교)
   - Unity 다시 켜기는 사장님 몫 (켜지기 전까지 바퀴는 Unity 없이 할 수 있는 것만)
-- [ ] 다음: 코드 점검 — 그리기마다 new Texture2D / new Material / new Mesh 를 만들고 Destroy 안 하는 곳 (플레이 모드 드나들 때 쌓이는지) · Unity 없이 grep 으로
+- [x] 코드 점검 · 텍스처 누수 (10-22 낮 · grep): 큰 누수 없음
+  - pixRT(RenderTexture)는 화면 크기 바뀔 때 Release · Destroy 하고 새로 · 잔해 · 행성 · 커서 그림은 static 캐시
+  - 플레이 모드 들어갈 때 도메인 리로드 끔(EnterPlayModeOptions 1) · SweepHud 초기화마다 1×1 텍스처 20여 개 + 64×64 하나(HideAndDontSave)가 새로 생겨 남음 · 몇 KB 라 원인 아님 (고칠 만큼 아님)
+  - 16.7GB 는 「Buffer」 항목 · IMGUI 동적 버퍼(D3D12 scratch) 쪽 · 에디터 안쪽으로 봄 · 그때 SlimeEscape 에디터도 같이 켜져 있었음
 - [ ] 그다음: 증권 화면 종목 상세(차트) 큰 값 · 영어 · 21:9 (Unity 켜진 뒤 · 촬영 묶음을 짧게)
 
 ## 할 것
