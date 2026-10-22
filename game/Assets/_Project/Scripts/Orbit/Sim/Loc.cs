@@ -51,7 +51,7 @@ namespace SalvageRun.Orbit.Sim
                 }
                 if (hit != null) { sb.Append(map[hit]); i += hit.Length; } else sb.Append(s[i++]);
             }
-            return tc[s] = sb.ToString();
+            return tc[s] = System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @"\b([Aa]) (?=[AEIOU])", "$1n ");   // 10-23 한국어로 만든 기사를 영어로 조각 번역하면 「issued a Interstellar」 — 모음 앞 a → an (만들 때 고치는 AnFix 는 한국어 기사엔 안 걸린다)
         }
         static Dictionary<string, string> tc; static Dictionary<char, List<string>> byFirst;
         static bool TcMatch(string s, int i, string k) => k.Length <= s.Length - i && string.CompareOrdinal(s, i, k, 0, k.Length) == 0 && (k.Length > 1 || (i == 0 || !Ko(s[i - 1])) && (i + 1 >= s.Length || !Ko(s[i + 1])));   // 한 글자(「달」)는 앞뒤가 한글이 아닌 낱말일 때만
