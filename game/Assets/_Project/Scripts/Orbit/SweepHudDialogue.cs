@@ -153,6 +153,7 @@ namespace SalvageRun.Orbit
         public bool DlgOn => dlgId != null;
         public void TestDlg(string id) => DlgStart(id, true);          // 에디터 시험용
         public void TestDlgEnd() { if (dlgId != null) DlgEnd(); }       // 에디터 시험용 — 대화 닫기 (안내 탭 캡처)
+        public void TestDlgLog(bool on) { if (dlgId != null) dlgLog = on; }   // 에디터 시험용 — 「기록」 창
         public void TestDlgLine(int i) { if (dlgId != null) { dlgI = Mathf.Clamp(i, 0, Scenes[dlgId].Length - 1); dlgShown = 9999; } }   // 에디터 시험용 — 그 줄을 다 보인 채로
         public int TestDlgCount => dlgId != null ? Scenes[dlgId].Length : 0;
 
