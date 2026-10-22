@@ -192,6 +192,7 @@
 - [x] 번역 짝 점검 (10-22 낮 · Unity 꺼짐 · scratchpad/locmiss.py): 코드 Loc.T("한글…") 문구가 모두 loc_en 키에 있음 · 빠진 것 0 (Loc.cs 의 「한국어」는 언어 이름)
 - [x] 영어에만 긴 줄표 (10-22 낮 · Unity 꺼짐 · scratchpad/endash.py): 7개 중 UI 2개 영어만 고침 · 정비고 「 gate · break it to unlock」 · 로비 「Clean the orbit with one sweeper bought on debt」(더 짧음) · 대사 4 · 뉴스 1 은 그대로
   - 🔴 Unity 켜지면 로비 영어 단추 아래 글 길이 한 번 보기
+- [x] 영어 칸에 한글 남은 줄 (10-22 낮 · Unity 꺼짐 · scratchpad/enhangul.py): 0 · 빈칸 9개는 조사 · 단위(로 · 을 · 장 · 개 · 단계 · 판 수입의)라 일부러 비운 것
 - [ ] 그다음: 증권 화면 종목 상세(차트) 큰 값 · 영어 · 21:9 (Unity 켜진 뒤 · 촬영 묶음을 짧게)
 
 ## 할 것
