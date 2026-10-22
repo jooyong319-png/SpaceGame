@@ -75,7 +75,7 @@ namespace SalvageRun.Orbit
             }
             else lottoFreeBanner = 0;
             bool mustUse = lottoFreeBanner > 0 && sim.S.freeTix > 0;   // 🎟 10-16 사장님 「판 끝나면 얻은 공짜 복권 다 쓰게」 — 다 쓸 때까지 못 닫음
-            if (mustUse) Lbl(new Rect(r.xMax - 140, r.yMax - 50, 126, 36), Fit("<color=#ffdf95>" + Loc.T("공짜 표 다 쓰면 닫기") + "</color>", 11, 120, center, 9), center);
+            if (mustUse) Lbl(new Rect(r.xMax - 184, r.yMax - 50, 170, 36), Fit("<color=#ffdf95>" + Loc.T("공짜 표 다 쓰면 닫기") + "</color>", 11, 164, center, 9), center);   // 10-23 영어 「Use all free tickets to close」가 126 칸 양끝에서 잘렸다 → 왼쪽 안내 글 끝까지 넓힘
             else if (Bt(new Rect(r.xMax - 106, r.yMax - 50, 92, 36), Loc.T("닫기"), btnOffC)) lottoOpen = false;
             ScratchFx();
         }
