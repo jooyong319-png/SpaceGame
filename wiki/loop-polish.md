@@ -182,16 +182,17 @@
   - d3d12 「Unrecoverable GPU device error」 · GPU 공유 메모리 버퍼 16.7GB > 한도 15.6GB · 새벽부터 플레이 모드 수백 번 촬영하며 쌓인 것으로 봄
   - 저장 무사: sweep.state · sweep.meta 가 촬영 직전 백업과 바이트까지 같음 (레지스트리 해시 비교)
   - Unity 다시 켜기는 사장님 몫 (켜지기 전까지 바퀴는 Unity 없이 할 수 있는 것만)
+  - 10-22 20:42 사장님이 다시 켬 · 연결 · 컴파일 정상
 - [x] 코드 점검 · 텍스처 누수 (10-22 낮 · grep): 큰 누수 없음
   - pixRT(RenderTexture)는 화면 크기 바뀔 때 Release · Destroy 하고 새로 · 잔해 · 행성 · 커서 그림은 static 캐시
   - 플레이 모드 들어갈 때 도메인 리로드 끔(EnterPlayModeOptions 1) · SweepHud 초기화마다 1×1 텍스처 20여 개 + 64×64 하나(HideAndDontSave)가 새로 생겨 남음 · 몇 KB 라 원인 아님 (고칠 만큼 아님)
   - 16.7GB 는 「Buffer」 항목 · IMGUI 동적 버퍼(D3D12 scratch) 쪽 · 에디터 안쪽으로 봄 · 그때 SlimeEscape 에디터도 같이 켜져 있었음
 - [x] UI 말투 「한 방」 3곳 (10-22 낮 · Unity 꺼짐 · 글자만): 「충전 한 방(!)」 → 「충전탄(!)」 · 「약점 점을 맞히면 한 방에 파괴」 → 「약점을 맞히면 한 번에 파괴」 · loc_en 키 같이 (영어 값 그대로)
   - 대사(yoon| · go| · anc|) · 뉴스 · 「인용」 속 「한 방 · 샀다 · 살 수」는 문장 그대로라 둠
-  - 🔴 Unity 꺼진 채라 컴파일 못 함 → 켜지면 맨 먼저 컴파일 · 플레이 중 Loc.T 3개 영어 확인
+  - 10-22 20:4x Unity 재시작 뒤 확인: 컴파일 오류 0 · 플레이 중 Loc.T 3개 모두 영어 (Charged shot · Hit weak points…)
 - [x] 번역 짝 점검 (10-22 낮 · Unity 꺼짐 · scratchpad/locmiss.py): 코드 Loc.T("한글…") 문구가 모두 loc_en 키에 있음 · 빠진 것 0 (Loc.cs 의 「한국어」는 언어 이름)
 - [x] 영어에만 긴 줄표 (10-22 낮 · Unity 꺼짐 · scratchpad/endash.py): 7개 중 UI 2개 영어만 고침 · 정비고 「 gate · break it to unlock」 · 로비 「Clean the orbit with one sweeper bought on debt」(더 짧음) · 대사 4 · 뉴스 1 은 그대로
-  - 🔴 Unity 켜지면 로비 영어 단추 아래 글 길이 한 번 보기
+  - 재시작 뒤 확인: 두 영어 문구 정상 · 로비 「시작하기」는 저장 없을 때만 떠서 못 찍음 (새 문구가 더 짧아 넘칠 일 없음)
 - [x] 영어 칸에 한글 남은 줄 (10-22 낮 · Unity 꺼짐 · scratchpad/enhangul.py): 0 · 빈칸 9개는 조사 · 단위(로 · 을 · 장 · 개 · 단계 · 판 수입의)라 일부러 비운 것
 - [x] UI 「~다」 끝맺음 점검 (10-22 오후 · Unity 꺼짐 · scratchpad/dafinal.py): 57개 모두 뉴스 본문 · 청구서 소감 · 사건 알림(문장 그대로) 또는 「~마다」 오탐 · UI 단추 · 설명엔 없음
   - Unity 없이 할 문구 점검은 다 함 (번역 짝 · 영어 줄표 · 영어 칸 한글 · ~다) → Unity 켜질 때까지 바퀴는 확인만
