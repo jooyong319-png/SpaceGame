@@ -410,7 +410,7 @@ namespace SalvageRun.Orbit.Sim
                     p.up = true;
                     p.a = Rnd(0, Math.PI * 2); p.rr = Orbits[S.orbit].bi * 0.8;
                     p.x = EX + Math.Cos(p.a) * p.rr; p.y = EY + Math.Sin(p.a) * p.rr * Tilt;
-                    Emit(SwEv.Supply, p.x, p.y, 0, p.kind, p.kind == 1 ? Loc.T("지구 보급 — 폭탄") : Loc.T("지구 보급 — 연료"));
+                    Emit(SwEv.Supply, p.x, p.y, 0, p.kind, p.kind == 1 ? Loc.T("지구 보급 · 폭탄") : Loc.T("지구 보급 · 연료"));
                     continue;
                 }
                 // ⛽ 09-26 사장님 「궤도 따라 쭉 움직이면서 밖으로 — 안 먹으면 없어진다 · 빠르게」 — 조준점을 대야 먹는다
@@ -433,7 +433,7 @@ namespace SalvageRun.Orbit.Sim
             var hosts = R.junk.FindAll(d => !d.dead && IsHost(d.k) && d.att == Att.None);
             hosts.Sort((p, q) => Types[q.k].val.CompareTo(Types[p.k].val));
             for (int i = 0; i < Math.Min(6, hosts.Count); i++) { hosts[i].att = Att.Tag; Emit(SwEv.Ring, hosts[i].x, hosts[i].y, 18, 1); }
-            Emit(SwEv.Collector, 0, 0, 0, 0, Loc.T("추심선의 압류 딱지 — 부수면 빚 감소"));
+            Emit(SwEv.Collector, 0, 0, 0, 0, Loc.T("추심선의 압류 딱지 · 부수면 빚 감소"));
         }
 
         void Motion(double dt)

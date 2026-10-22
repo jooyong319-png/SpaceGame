@@ -730,7 +730,7 @@ namespace SalvageRun.Orbit.Sim
                 if (Part("snipe") > 0 && dd <= rr * rr) { dmg *= 2; if (R.t - snipeSaid > 0.6) { snipeSaid = R.t; Emit(SwEv.Pop, d.x, d.y - 16, 0, 4, Loc.T("정조준!")); } }                                 // 🔭 저격 조준기 — 한가운데
                 if (HasWeak(d)) { WeakPt(d, out double wx, out double wy); double ex = wx - R.ax, ey = wy - R.ay; if (ex * ex + ey * ey <= 10 * 10) { dmg = Math.Max(dmg, d.hp); Emit(SwEv.Pop, d.x, d.y - 18, 0, 4, Loc.T("약점!")); } }   // 🎯 약점 탐지기
             }
-            if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 — 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
+            if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 · 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
             if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 3); if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
             Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
@@ -873,7 +873,7 @@ namespace SalvageRun.Orbit.Sim
                 case Att.BBox:
                     M.scoops++; S.creditPending += 1;
                     AddNews("s" + M.scoops);
-                    Emit(SwEv.Pop, d.x, d.y - 14, 0, 3, Loc.T("블랙박스 — 특종 제보!"));
+                    Emit(SwEv.Pop, d.x, d.y - 14, 0, 3, Loc.T("블랙박스 · 특종 제보!"));
                     break;
             }
             TraitOnKill(d);                                                     // 🪐 위성 줄 · 결정 공명 · 금고 · 얼음 · 혜성

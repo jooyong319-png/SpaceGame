@@ -519,7 +519,7 @@ namespace SalvageRun.Orbit
                     ? "<color=#8a93a3>" + Loc.T("</color> 한 줄 ") + sim.TileCap + Loc.T("칸까지 · <color=#ffb36b>🛰 청구서 ") + sim.GateBill + Loc.T("장 납부 시 ") + sim.GateName + Loc.T(" 방어막 해제</color></size>")
                     : sim.HasGate
                     ? "<color=#8a93a3>" + Loc.T("</color> 한 줄 ") + sim.TileCap + Loc.T("칸까지 · <color=#ffb36b>🛰 ") + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
-                    : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>— 마지막 항로 · 한도 없음</color></size>");
+                    : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>· 마지막 항로 · 한도 없음</color></size>");
                 if (endX - x > 30) Marquee(new Rect(x, y + 1, endX - x, 22), zs.Replace("</size>", ""), 12, label);   // 🛰 09-26 구역 칸 개수 → 관문 · 길면 흐른다
             }
             if (!sim.M.flags.Contains("bayv6"))   // 10-20 뺄 것 10 — 처음 다섯 번만

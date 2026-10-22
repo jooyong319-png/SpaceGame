@@ -36,7 +36,7 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(box, texCard);
             // 목록
             var lr = new Rect(box.x + 10, box.y + 34, 300, box.height - 70);
-            Lbl(new Rect(box.x + 12, box.y + 8, 300, 20), Loc.T("궤도일보 — 기사 목록"), label);
+            Lbl(new Rect(box.x + 12, box.y + 8, 300, 20), Loc.T("궤도일보 · 기사 목록"), label);
             int total = M.news.Count;
             newsScroll = GUI.BeginScrollView(lr, newsScroll, new Rect(0, 0, 280, total * 40));
             for (int j = 0; j < total; j++)
@@ -160,12 +160,12 @@ namespace SalvageRun.Orbit
                 var pr = new Rect(ox + 130, 40, 700, 500);
                 GUI.DrawTexture(pr, texPaper);
                 float x = pr.x + 30, w = pr.width - 60, y = pr.y + 20;
-                paperHead.fontSize = 40; Lbl(new Rect(x, y, w, 54), Loc.T("궤도일보 — 호외"), paperHead);
+                paperHead.fontSize = 40; Lbl(new Rect(x, y, w, 54), Loc.T("궤도일보 · 호외"), paperHead);
                 y += 56; GUI.DrawTexture(new Rect(x, y, w, 4), texInk); y += 20;
                 paperHead.fontSize = 46; Lbl(new Rect(x, y, w, 62), Loc.T("궤도 청소율 100%"), paperHead); y += 70;
                 Lbl(new Rect(x, y, w, 90), Loc.T("지구 둘레에 쓰레기가 하나도 없다. 주식회사 궤도 청소부 (") + M.company + Loc.T("대)가 청소선 할부를 끝까지 갚고, 마지막 출동에서 궤도를 전부 치웠다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔다."), paperBody); y += 100;
                 if (M.scoops >= 6) { paperHead.fontSize = 24; string kx = Loc.T("케슬러 그룹, 궤도 사업 전면 철수"); float kh = paperHead.CalcHeight(new GUIContent(kx), w) + 6; Lbl(new Rect(x, y, w, kh), kx, paperHead); y += kh; }   // 10-10 영어는 두 줄 — 높이 60 이면 y 꼬리가 잘렸다
-                else Lbl(new Rect(x, y, w, 20), Loc.T("(특종 ") + M.scoops + Loc.T(" / 6 — 블랙박스를 더 모으면 한 줄이 더 붙는다)"), paperSmall);
+                else Lbl(new Rect(x, y, w, 20), Loc.T("(특종 ") + M.scoops + Loc.T(" / 6 · 블랙박스를 더 모으면 한 줄이 더 붙는다)"), paperSmall);
                 if (Bt(new Rect(pr.center.x - 100, pr.yMax - 70, 200, 44), Loc.T("다음"), bigBtn)) { endStage = 2; creditT = 0; }
                 return;
             }
@@ -194,7 +194,7 @@ namespace SalvageRun.Orbit
             if (Bt(new Rect(cx - 10, 500, 220, 44), Fit(Loc.T("<color=#d8ccff>무한 궤도로 ▸</color>"), 22, 204, bigBtn, 12), bigBtn)) { sim.EnterEndless(); flow = 2; OrbitSfx.Play("launch", 0.8f); }   // 10-10 영어가 양쪽으로 잘렸다 — 칸에 맞춤
             if (Bt(new Rect(cx + 220, 500, 200, 44), Fit(Loc.T("새 회사로 · ★") + M.legend, 22, 184, bigBtn, 12), bigBtn)) { game.NewGame(true); }
             if (Bt(new Rect(cx + 430, 506, 180, 32), Fit(Loc.T("<size=12>기록까지 모두 지우기</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 168, btnC, 9), btnC)) { game.WipeAll(); }
-            Lbl(new Rect(cx, 552, cw, 18), Loc.T("<size=11><color=#8a93a3>★ 전설 경력 ") + M.legend + Loc.T(" — 다음 회사부터 모든 값 +") + (M.legend * 10) + Loc.T("% · 처음 열쇠 +") + M.legend + "</color></size>", center);
+            Lbl(new Rect(cx, 552, cw, 18), Loc.T("<size=11><color=#8a93a3>★ 전설 경력 ") + M.legend + Loc.T(" · 다음 회사부터 모든 값 +") + (M.legend * 10) + Loc.T("% · 처음 열쇠 +") + M.legend + "</color></size>", center);
         }
     }
 }

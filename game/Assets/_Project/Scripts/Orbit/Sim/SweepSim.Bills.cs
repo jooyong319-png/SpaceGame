@@ -25,7 +25,7 @@ namespace SalvageRun.Orbit.Sim
             S.billDue = S.bill < Bills.Length ? Bills[S.bill].due + Lv("e_talk") : 0;
             string nid = "bill" + S.bill;
             AddNews(nid);
-            Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 — ") + b.perk + Loc.T(" · 열쇠 +1"));
+            Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 · ") + b.perk + Loc.T(" · 열쇠 +1"));
             RollOffer();                                                     // 🎁 스테이지 보상
             if (S.bill % MerchantEvery == 0) MerchantArrive();               // 🧳 청구서 두 장마다 상인
             CheckClean();
@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit.Sim
             M.careerOpen = true;
             Preview();
             if (M.company == 2) AddNews("company2");
-            Emit(SwEv.Bankrupt, 0, 0, M.company, 0, Loc.T("주식회사 궤도 청소부 (") + (M.company - 1) + Loc.T("대) — 파산 · 신용 ") + M.credit);
+            Emit(SwEv.Bankrupt, 0, 0, M.company, 0, Loc.T("주식회사 궤도 청소부 (") + (M.company - 1) + Loc.T("대) · 파산 · 신용 ") + M.credit);
             return true;
         }
 
