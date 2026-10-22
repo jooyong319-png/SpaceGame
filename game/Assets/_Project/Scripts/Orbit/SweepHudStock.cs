@@ -182,10 +182,12 @@ namespace SalvageRun.Orbit
             var g = new Rect(cb.x + 8, cb.y + 66, cb.width - 66, 212);
             var vr = new Rect(g.x, g.yMax + 8, g.width, 60);
             float Yp(float v) => g.yMax - g.height * (v - plo) / (phi - plo);
+            float tagY = Mathf.Clamp(Yp((float)ss.price), g.y + 2, g.yMax - 2);   // 현재가 꼬리표 자리 (아래에서 그린다)
             for (int k = 0; k <= 4; k++)
             {
                 float gy = g.y + g.height * k / 4f;
                 GUI.color = new Color(1, 1, 1, 0.05f); GUI.DrawTexture(new Rect(g.x, gy, g.width, 1), white); GUI.color = Color.white;
+                if (Mathf.Abs(gy - tagY) < 16) continue;   // 10-23 눈금 「78.5」가 현재가 꼬리표 밑에 반쯤 깔렸다 — 겹치면 눈금 글자만 뺀다
                 Lbl(new Rect(g.xMax + 4, gy - 9, 54, 18), "<size=10><color=#5f6878>" + Px(phi - (phi - plo) * k / 4f) + "</color></size>", label);
             }
             GUI.color = new Color(1, 1, 1, 0.06f); GUI.DrawTexture(new Rect(vr.x, vr.y - 4, vr.width, 1), white); GUI.color = Color.white;
