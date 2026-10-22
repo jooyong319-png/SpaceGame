@@ -86,6 +86,8 @@ namespace SalvageRun.Orbit
 
         int[] gmemo; int treeHover = -1;
         /// <summary>이 칸을 막고 있는 앞 칸 (아직 안 산 부모 칸) — 없으면 -1</summary>
+        public int testFocusK = -1, testHoverK = -1; public float testFocusDx;   // 에디터 시험용 — 이 칸을 가로 자리 dx(−0.5~0.5)로 · 이 칸에 마우스
+        public int[] TestLockedWithBlocker() { if (gtiles == null) return null; for (int k = 0; k < gtiles.Count; k++) { int s = GTileState(k); if (gtiles[k].stat < 0 || s == 3 || !(s == 1 || sim.State(gtiles[k].stat) == NodeSt.Hidden)) continue; int b = BlockTile(k); if (b >= 0 && GTileState(b) != 0) return new[] { k, b }; } return null; }   // 에디터 시험용 — 「먼저 이 칸」이 뜨는 {잠긴 칸, 막는 칸}
         int BlockTile(int k)
         {
             var t = gtiles[k];
@@ -276,6 +278,7 @@ namespace SalvageRun.Orbit
                 if (dragMoved) { pan += ev.mousePosition - dragFrom; dragFrom = ev.mousePosition; ev.Use(); }
             }
             if (ev.type == EventType.MouseUp && dragging && ev.button == dragBtn) { dragging = false; if (dragMoved) ev.Use(); }
+            if (testFocusK >= 0 && testFocusK < nT) pan = -((Vector2)gtiles[testFocusK].cell - camC) * cellPx * camZ * userZ + new Vector2(area.width * testFocusDx, 0);   // 에디터 시험용
             float zz = camZ * userZ;
             Vector2 ToScr(Vector2Int c) => area.center + pan + ((Vector2)c - camC) * cellPx * zz;
             Vector2 ToScrF(Vector2 c) => area.center + pan + (c - camC) * cellPx * zz;
@@ -465,6 +468,7 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white;
             }
             if (testTip >= 0) { for (int k = 0; k < nT; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == testTipId) hover = k; }   // 에디터 시험용
+            if (testHoverK >= 0 && testHoverK < nT) hover = testHoverK;   // 에디터 시험용
             treeHover = hover;
             if (hover >= 0 && gtiles[hover].stat >= 0 && st[hover] != 3 && (st[hover] == 1 || sim.State(gtiles[hover].stat) == NodeSt.Hidden))
             {   // 🔗 막고 있는 칸을 깜빡 — 「먼저 이것」
@@ -473,7 +477,7 @@ namespace SalvageRun.Orbit
                 {
                     var bp = ToScr(gtiles[bk].cell); float bp2 = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8), bs = tile * (1.3f + 0.2f * bp2);
                     Brackets(new Rect(bp.x - bs / 2, bp.y - bs / 2, bs, bs), new Color(1f, 0.6f, 0.55f, 0.5f + 0.4f * bp2), 9 * zz, 2);
-                    Lbl(new Rect(bp.x - 60, bp.y - tile * 0.5f - 20, 120, 18), Loc.T("<size=11><b><color=#ff9b8f>먼저 이 칸</color></b></size>"), center);
+                    Lbl(new Rect(Mathf.Clamp(bp.x - 60, area.x + 2, area.xMax - 122), bp.y - tile * 0.5f - 20, 120, 18), Loc.T("<size=11><b><color=#ff9b8f>먼저 이 칸</color></b></size>"), center);   // 10-22 영역 오른쪽 끝 칸이면 글자 절반이 오른쪽 판 밑으로 — 영역 안으로
                 }
             }
             // 영역 밖 띠 — 넘어간 칸을 덮고 머리 · 줄 · 판 · 아래 안내를 다시 그린다
