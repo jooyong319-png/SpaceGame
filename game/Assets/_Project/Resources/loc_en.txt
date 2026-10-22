@@ -1789,7 +1789,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 즉석 복권 8% 확률로 한 칸이 ★ · 아무 그림으로 쳐 줌	8% chance a box is ★ · counts as any symbol
 다시 긁기	Scratch Again
 즉석 복권 꽝이면 25% 확률로 공짜 표 1장	25% chance of a free ticket when you lose
-꽝 — 다시 긁기! 공짜 표 1장	No luck — Scratch Again! 1 free ticket
+꽝 · 다시 긁기! 공짜 표 1장	No luck · Scratch Again! 1 free ticket
  · 잭팟!	 · Jackpot!
 <size=10><color=#5a2050>와일드</color></size>	<size=10><color=#5a2050>Wild</color></size>
 <size=9><color=#06202a>투시</color></size>	<size=9><color=#06202a>Peek</color></size>

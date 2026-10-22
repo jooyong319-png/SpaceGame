@@ -131,11 +131,11 @@ namespace SalvageRun.Orbit.Sim
             int w = scratchWin; scratchWin = -1; ScratchText = null;
             if (w < 0)
             {   // ↺ 다시 긁기 — 꽝이면 25% 로 공짜 표
-                if (Lv("l_again") > 0 && luck.NextDouble() < 0.25) { S.freeTix++; ScratchText = Loc.T("꽝 — 다시 긁기! 공짜 표 1장"); }
+                if (Lv("l_again") > 0 && luck.NextDouble() < 0.25) { S.freeTix++; ScratchText = Loc.T("꽝 · 다시 긁기! 공짜 표 1장"); }
                 return 0;
             }
             double got = ScratchMoney(w), R0 = ShopBase;
-            string head = RankName(w + 1) + " — " + ScratchSym[w] + Loc.T(" 셋");
+            string head = RankName(w + 1) + " · " + ScratchSym[w] + Loc.T(" 셋");   // 10-22 긴 줄표 빼기 (게임 문구 규칙)
             switch (w)
             {
                 case 0: ScratchText = head + " · +" + Math.Round(got) + " · " + FreePart(); break;
