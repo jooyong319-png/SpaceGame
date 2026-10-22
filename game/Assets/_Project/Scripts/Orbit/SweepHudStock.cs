@@ -66,7 +66,11 @@ namespace SalvageRun.Orbit
             double tv = mk.TotalValue(), tc = 0; foreach (var st in MS.st) tc += st.cost;
             string exT = Loc.T("<size=17><b><color=#dde3ea>궤도 증권</color></b></size>"); float exW = label.CalcSize(new GUIContent(exT)).x;   // 🌐 제목 폭만큼 민다
             Lbl(new Rect(top.x + 12, top.y + 8, exW + 4, 28), exT, label);   // L() 은 높이 22 — 17 크기 제목은 26
-            L(top.x + Mathf.Max(120, 12 + exW + 14), top.y + 10, 300, Loc.T("<size=12><color=#8a9bb3>궤도 종합</color>  <b>") + idx.ToString("#,0.00") + "</b>  " + Tone(idx - idx0, (idx >= idx0 ? "▲ " : "▼ ") + System.Math.Abs(idx - idx0).ToString("0.00")) + " " + Pct(idx / idx0 - 1) + "</size>");
+            {   // 10-22 변동폭에 쉼표가 없었고(3469513.71) · 값이 크면 「내 주식」 글자를 덮었다 → 쉼표 · 「내 주식」 앞까지 Fit
+                float ix = top.x + Mathf.Max(120, 12 + exW + 14), iw = top.x + 420 - 10 - ix;
+                string it = Loc.T("<size=12><color=#8a9bb3>궤도 종합</color>  <b>").Replace("<size=12>", "") + idx.ToString("#,0.00") + "</b>  " + Tone(idx - idx0, (idx >= idx0 ? "▲ " : "▼ ") + System.Math.Abs(idx - idx0).ToString("#,0.00")) + " " + Pct(idx / idx0 - 1);
+                L(ix, top.y + 10, iw, Fit(it, 12, iw, label, 9));
+            }
             L(top.x + 420, top.y + 10, 280, Loc.T("<size=12><color=#8a9bb3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>");
             L(top.x + 720, top.y + 10, 160, Loc.T("<size=12><color=#8a9bb3>돈</color>  <b><color=#ffdf95>") + KNum.Fmt(S.cash) + "</color></b></size>");
             Rt(top.x, top.y + 10, top.width - 12, "<size=12>" + (open ? Loc.T("<color=#ffcf6e><b>■ 시세 멈춤</b></color>") : Loc.T("<color=#8a9bb3>휴장</color>")) + "</size>");   // 조종실에선 시장이 안 흐른다 — 「장중 · 다음 봉」은 틀린 말이었다 (09-25 사장님 「정지돼 있는 걸 보여 줘」)
