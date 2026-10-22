@@ -68,7 +68,7 @@ namespace SalvageRun.Orbit.Sim
                 case "ricochet": return Loc.T("맞힌 잔해에서 옆 잔해로 한 번 튐 (피해 50%)");
                 case "rate": return Loc.T("공격 간격 +") + Pc(-v) + "%";
                 case "snipe": return Loc.T("조준점 한가운데 잔해 피해 ×2");
-                case "weak": return Loc.T("단단한 잔해의 약점 점을 맞히면 한 방에 파괴 · 약점은 3초마다 이동");
+                case "weak": return Loc.T("단단한 잔해의 약점을 맞히면 한 번에 파괴 · 약점은 3초마다 이동");
                 case "foresee": return Loc.T("사건 예고 2초 → 5초 · 사건 잔해 값 +30%");
                 case "dice": return Loc.T("판마다 화력/값/연료 중 하나 ×2 · 하나 ×0.7");
                 case "debtor": return Loc.T("빚이 있으면 모든 값 +40% · 없으면 −10%");

@@ -648,7 +648,7 @@ namespace SalvageRun.Orbit
                     }
                     return l > 0 ? Loc.T("반지름 ") + (20 + 5 * l) : Loc.T("한 점");
                 case "c_spd": return Loc.T("화력 +") + 10 * l + "%";   // 10-19 +8 → +10
-                case "c_breath": return l > 0 ? Loc.T("충전 한 방") + " ×" + (2 + l) : Loc.T("없음");
+                case "c_breath": return l > 0 ? Loc.T("충전탄") + " ×" + (2 + l) : Loc.T("없음");
                 case "s_recycle": return l > 0 ? Loc.T("연쇄 10마다 연료") + " +" + (1 + 0.5 * (l - 1)).ToString("0.#") + Loc.T("초") : Loc.T("없음");
                 case "e_brink": return l > 0 ? Loc.T("연료") + " " + (2 + l) + Loc.T("초 이하 값 ×2") : Loc.T("없음");
                 case "e_bounty": return l > 0 ? Loc.T("판 수입") + " +" + (5 + 10 * l) + "%" : Loc.T("없음");
