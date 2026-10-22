@@ -14,6 +14,7 @@ namespace SalvageRun.Orbit
         static string Pct(double v) => (v >= 0 ? "<color=" + UpHex + ">+" : "<color=" + DnHex + ">") + (v * 100).ToString("0.00") + "%</color>";
         static string Tone(double v, string s) => "<color=" + (v > 0 ? UpHex : v < 0 ? DnHex : "#9aa4b4") + ">" + s + "</color>";
         static string Px(double p) => p >= 20 ? p.ToString("#,0.0") : p.ToString("0.00");
+        public void TestStockTf(int k) => stTf = k;   // 에디터 시험용 — 봉 간격 (0 6초 · 1 30초 · 2 1분)
         int stTf; int ordSide; float ordFrac = 0.25f; public void TestStockSide(int side, float frac) { ordSide = side; ordFrac = frac; }   // 에디터 시험용 — 매도 칸 캡처
         static readonly int[] TfN = { 1, 5, 10 };
         static readonly string[] TfName = { Loc.T("6초"), Loc.T("30초"), Loc.T("1분") };
