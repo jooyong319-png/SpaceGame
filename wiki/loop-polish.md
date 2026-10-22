@@ -190,6 +190,8 @@
   - 대사(yoon| · go| · anc|) · 뉴스 · 「인용」 속 「한 방 · 샀다 · 살 수」는 문장 그대로라 둠
   - 🔴 Unity 꺼진 채라 컴파일 못 함 → 켜지면 맨 먼저 컴파일 · 플레이 중 Loc.T 3개 영어 확인
 - [x] 번역 짝 점검 (10-22 낮 · Unity 꺼짐 · scratchpad/locmiss.py): 코드 Loc.T("한글…") 문구가 모두 loc_en 키에 있음 · 빠진 것 0 (Loc.cs 의 「한국어」는 언어 이름)
+- [x] 영어에만 긴 줄표 (10-22 낮 · Unity 꺼짐 · scratchpad/endash.py): 7개 중 UI 2개 영어만 고침 · 정비고 「 gate · break it to unlock」 · 로비 「Clean the orbit with one sweeper bought on debt」(더 짧음) · 대사 4 · 뉴스 1 은 그대로
+  - 🔴 Unity 켜지면 로비 영어 단추 아래 글 길이 한 번 보기
 - [ ] 그다음: 증권 화면 종목 상세(차트) 큰 값 · 영어 · 21:9 (Unity 켜진 뒤 · 촬영 묶음을 짧게)
 
 ## 할 것

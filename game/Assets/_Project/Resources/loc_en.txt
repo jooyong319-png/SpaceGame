@@ -1109,7 +1109,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 번 구매 · 반복 구매 가능</color>	 bought · repeatable</color>
 <color=#6fcf97>보유 중</color>	<color=#6fcf97>Owned</color>
 장을 갚으면 나타나는 	 is paid, revealing the 
- 관문을 부수면 해금	 gate — break it to unlock
+ 관문을 부수면 해금	 gate · break it to unlock
 앞 항로부터	Previous route first
 <color=#ffb36b>행성 한도 · 	<color=#ffb36b>Planet limit · break 
  부수면 한 칸 더</color>	 for one more node</color>
@@ -1311,7 +1311,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 새로 시작	New Game
 처음부터 · 지금 회사와 기록 삭제	Start over · wipes company and records
 시작하기	Start
-빚내서 산 청소선 한 척으로 궤도 청소	One sweeper bought on debt — clean up the orbit
+빚내서 산 청소선 한 척으로 궤도 청소	Clean the orbit with one sweeper bought on debt
 설정	Settings
 끝내기	Quit
 <size=11><color=#5f6878>v0.9 · 오늘도 궤도는 깨끗합니다 · Space = 이어하기</color></size>	<size=11><color=#5f6878>v0.9 · The orbit is clean today, too · Space = continue</color></size>
