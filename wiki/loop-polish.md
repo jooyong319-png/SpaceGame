@@ -193,6 +193,8 @@
 - [x] 영어에만 긴 줄표 (10-22 낮 · Unity 꺼짐 · scratchpad/endash.py): 7개 중 UI 2개 영어만 고침 · 정비고 「 gate · break it to unlock」 · 로비 「Clean the orbit with one sweeper bought on debt」(더 짧음) · 대사 4 · 뉴스 1 은 그대로
   - 🔴 Unity 켜지면 로비 영어 단추 아래 글 길이 한 번 보기
 - [x] 영어 칸에 한글 남은 줄 (10-22 낮 · Unity 꺼짐 · scratchpad/enhangul.py): 0 · 빈칸 9개는 조사 · 단위(로 · 을 · 장 · 개 · 단계 · 판 수입의)라 일부러 비운 것
+- [x] UI 「~다」 끝맺음 점검 (10-22 오후 · Unity 꺼짐 · scratchpad/dafinal.py): 57개 모두 뉴스 본문 · 청구서 소감 · 사건 알림(문장 그대로) 또는 「~마다」 오탐 · UI 단추 · 설명엔 없음
+  - Unity 없이 할 문구 점검은 다 함 (번역 짝 · 영어 줄표 · 영어 칸 한글 · ~다) → Unity 켜질 때까지 바퀴는 확인만
 - [ ] 그다음: 증권 화면 종목 상세(차트) 큰 값 · 영어 · 21:9 (Unity 켜진 뒤 · 촬영 묶음을 짧게)
 
 ## 할 것
