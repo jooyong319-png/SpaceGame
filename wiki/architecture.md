@@ -67,6 +67,26 @@ tools/pacing/Program.cs  페이스 봇 (dotnet · 또는 에디터 안에서)
 - 가져오기: Sprite · Point · 무압축 · 밉맵 없음. 두 장이 조금씩 다르게 나오면(입 벌린 앵커) **바뀐 부분만 오려 붙인다** — 통째로 바꾸면 깜빡인다.
 - 애니메이션을 뽑을 땐 사장님께 먼저 여쭌다 (자리 비우실 때 「마음대로」 허락은 그때만).
 
+### 🎥 에디터 촬영 (다듬기 루프 09-29 ~ 10-25에서 모은 요령)
+
+- 틀: prefs 백업(`sweep.state` · `sweep.meta` · `orbit.lastTile` → `sweep.backup.*`) → `AspectTour.SetSize(w,h)` → EnterPlaymode → `EditorApplication.update` 단계 기계 → `ScreenCapture.CaptureScreenshot` → `Done()`에서 prefs · 크기 되돌림. 새 게임 촬영은 `sweep.state.good` · `sweep.meta.good`도 백업 · **`WipeAll` 금지**
+- 기다림은 프레임 수 말고 `timeSinceStartup` 초로 (update 는 게임 프레임보다 자주 돈다)
+- **찍기와 바꾸기는 다른 단계로** — `CaptureScreenshot`은 프레임 끝에 찍어서 같은 단계에서 언어 · 화면을 바꾸면 바뀐 뒤가 찍힌다
+- 🔴 **한 번에 두세 장** — 10-22 플레이 모드를 수백 번 드나들다 d3d12 GPU 메모리(16.7GB)로 유니티가 죽었다(저장은 백업 덕에 무사)
+- `loc_en.txt`만 고치면 번역을 다시 안 읽는다 → `RequestScriptReload` 뒤 찍기 · 에디터 정지 중엔 Loc 표가 비어 `Loc.T`가 한글 그대로 → 번역 확인은 플레이 중에 · `Loc.Reset()` 금지
+- 언어만 바꿔 찍으면 이미 떠 있던 사건 띠 · 기사 · 증서는 옛 언어 그대로 (촬영 탓 · 고칠 것 아님)
+- 부품 가게는 `S.merchant=true`일 때만 열림(`TestTip=-1` · `flow=5`) · `MerchantArrive()`는 인사 대사가 떠서 `TestDlgEnd()` 먼저
+- 결산: 출동 뒤 `R.fuel=0` → 약 3.5초 · 증서는 `TestCertClose()` · 공짜 표가 있으면 복권 창이 먼저 덮음(`S.freeTix=0`) · 자동 상환 명세서는 `S.debt`를 먼저 넣어야 뜸(1.4~2.3초)
+- `TestSettings`로 연 설정 창은 다음 창을 열어도 안 닫힘 → 맨 끝에 · 에디터 마우스가 카드 위에 있으면 설명 창이 찍힌다
+- 시험 훅: `TestOpen("glass"|"loan"|…, bool)` · `TestCert` · `TestEnd` · `TestLotto` · `TestLottoWin(등-1, 9)` · `TestHire` · `TestHangar(탭, 배)` · `TestTip` · `TestBuyAsk` · `TestRadio(k, hold)` · `TestStockSide(면, 비율)` · `TestStockTf(0|1|2)` · `TestDlg(id)` · `TestDlgLine` · `TestDlgLog` · `TestDlgEnd` · `EventWarn` · `Anchor` · 정비고 `testZoom` · `testFocusK/Dx` · `testHoverK` · `TestLockedWithBlocker()` · `wipeAsk`
+- 관문이 없는 저장에서 관문 찍기: 출동 중 잔해 하나를 `k=Big · sig=GateSig`로 바꾼다 · 판정 원은 `WorldToScreen` 좌표를 적어 PIL 로 그린다 (10-25 `scratchpad/gatehit`)
+- 글자 잘림 검사 `ClipProbeTour.Run()` → `Builds/clip_probe.txt` · 번역 빠짐 `tools/locmiss.py` · 영어 칸 한글 · 줄표 검사 스크립트는 10-22 루프 기록
+
+### 🤖 GPT (Codex CLI · 10-25)
+
+- `codex` (npm 전역 · ChatGPT 로그인 · 기본 모델 gpt-6-astra · `image_generation` 켜짐). 부를 땐 `codex exec --skip-git-repo-check "…"` — 기본이 읽기 전용 · 사진은 `-i 파일` · 깊게는 `-c model_reasoning_effort=high` · 코드 검토는 `codex review`
+- 역할: 영어 검수 · 큰 그림(스팀은 사장님 말씀 전까지 X) · 두 번째 눈. 파일 · PixelLab 은 Claude 만. 사용량 한도가 있다
+
 ## 도트 격자
 
 카메라가 `pixRT`(모니터 높이 ÷ 정수 ≈ 540줄)에 그리고 OnGUI가 `ViewRect`에 키워 그린다. 마우스 ↔ 월드는 `ScreenToWorld` · `WorldToScreen`을 거친다. 시안 좌표는 1280×720(`TW(mx,my)`), HUD는 높이 600 기준(`RefH`).
