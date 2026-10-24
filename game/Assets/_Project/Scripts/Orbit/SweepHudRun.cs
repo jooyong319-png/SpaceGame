@@ -446,7 +446,7 @@ namespace SalvageRun.Orbit
             y += 22;
             float bw = (r.width - 24 - 12) / 6f;
             string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f };
-            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Loc.T("<size=12><color=#8a9bb3>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>"), center);   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
+            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Fit(Loc.T("<size=12><color=#8a9bb3>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>").Replace("<size=12>", "").Replace("</size>", ""), 12, r.width - 24, center, 9), center);   // 10-25 영어가 창 양끝에서 잘렸다   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
             else
             {
                 bool en0 = GUI.enabled; GUI.enabled = en0 && sim.StockBuyOpen;          // 10-19 매수는 처음부터 (StockBuyOpen 늘 참)
