@@ -23,7 +23,7 @@
 관광	Tourism
 테마주	Theme stock
 화성 모래 폭풍 장기화 — 제련 설비 멈춰	Mars dust storm drags on — smelters halted
-화성 적도 일대의 모래 폭풍이 한 달째. 제련소 굴뚝이 멈췄다.	The equatorial dust storm on Mars enters its second month. The smelter stacks have gone cold.
+화성 적도 일대의 모래 폭풍이 한 달째. 제련소 굴뚝이 멈췄다.	The equatorial dust storm on Mars has raged for a month now. The smelter stacks have gone cold.
 화성 제련소, 신형 용광로 가동	Mars Smelter fires up new furnace
 고철을 두 배 빠르게 녹이는 용광로가 불을 붙였다.	A furnace that melts scrap twice as fast has been lit.
 달 기지 확장 승인	Lunar base expansion approved
@@ -31,7 +31,7 @@
 달 기지 누수 사고	Lunar base leak
 달 기지 3구역에서 공기가 샜다. 다친 사람은 없다.	Air leaked in Sector 3 of the lunar base. No one was hurt.
 목성 폭풍 속 선박 실종	Ship missing in Jupiter storm
-목성 대적점 근처에서 화물선 두 척과 연락이 끊겼다.	Contact lost with two freighters near the Great Red Spot.
+목성 대적점 근처에서 화물선 두 척과 연락이 끊겼다.	Contact was lost with two freighters near the Great Red Spot.
 목성 선박, 초대형 계약 따내	Jupiter Shipping lands mega contract
 목성 수소 운송 10년 계약. 역대 최대 규모다.	A ten-year hydrogen haulage deal. The largest ever.
 토성 고리 관광 예약 폭주	Saturn ring tours sell out
@@ -44,7 +44,7 @@
 정유 궤도 공장이 너무 많이 만들었다.	The orbital refineries made far too much.
 케슬러 금융, 금리 인상	Kessler Finance raises rates
 빌려준 돈의 이자를 올렸다. 청소 업계는 한숨.	Interest on loans is going up. The sweeping trade sighs.
-케슬러 금융 회계 의혹	Kessler Finance accounting scandal
+케슬러 금융 회계 의혹	Kessler Finance accounting allegations
 장부에 이상한 구멍이 있다는 내부 제보가 나왔다.	An insider tip says there are odd holes in the books.
 청소선 조선, 수주 잔고 사상 최대	Sweeper Shipyard order book hits record
 주문이 밀려 3년 치 일감이 쌓였다.	Orders are backed up three years deep.
@@ -52,12 +52,12 @@
 충돌 사고가 잇따르며 보험금 청구가 쏟아진다.	A string of collisions has claims pouring in.
 궤도 보험, 보험료 인상 승인	Orbit Insurance premium hike approved
 파편 사고가 잦아지자 당국이 보험료 인상을 허락했다.	With debris strikes rising, regulators allowed higher premiums.
-무사고 100일 — 보험사 실적 호조	100 days without accident — insurer profits soar
+무사고 100일 — 보험사 실적 호조	100 accident-free days — insurer profits soar
 석 달 넘게 큰 충돌이 없었다. 보험사 금고가 두둑하다.	Over three months with no big collision. The insurer's vault is fat.
 청소선 조선, 선체 결함 리콜	Sweeper Shipyard recalls hulls
-지난해 만든 청소선 절반에서 용접 결함이 나왔다.	Weld defects found in half the sweepers built last year.
+지난해 만든 청소선 절반에서 용접 결함이 나왔다.	Weld defects were found in half the sweepers built last year.
 조선소 노동자 파업	Shipyard workers strike
-청소선 조선 궤도 조선소가 멈췄다. 임금 협상은 난항.	The Sweeper Shipyard orbital dock has stopped. Wage talks are stuck.
+청소선 조선 궤도 조선소가 멈췄다. 임금 협상은 난항.	Sweeper Shipyard's orbital yard has halted. Wage talks have stalled.
 [소문] 화성 금맥 발견?	[Rumor] Gold vein on Mars?
 확인되지 않은 소문. 화성 제련소가 금맥을 찾았다는 이야기가 돈다.	Unconfirmed rumor: Mars Smelter may have struck a gold vein.
 [소문] 목성 선박 부도 임박?	[Rumor] Jupiter Shipping near default?
@@ -86,7 +86,7 @@
 쌍발 사출구	Twin Muzzle
 35% 확률로 한 발 더	35% chance to fire one extra shot
 대구경 사출구	Wide Muzzle
-크기 +20% (집게 원 · 레이저 굵기 · 번개 거리)	Size +20% (beam circle · laser width · lightning reach)
+크기 +20% (집게 원 · 레이저 굵기 · 번개 거리)	Size +20% (claw circle · laser width · lightning reach)
 고속 사출구	Rapid Muzzle
 화력 +8%	Firepower +8%
 삼연발 포탑	Triple Turret
@@ -131,9 +131,9 @@
 연쇄 보너스 상한 +150 · 치명 +6%	Chain bonus cap +150 · Crit +6%
 화력 · 1회 공격 피해. 큰 잔해 · 장갑판을 더 적은 타격으로 파괴	Firepower · HP removed per hit. Breaks big wrecks and armor in fewer hits
 화력 · 1회 공격 피해 (연사 삭제 · 이 부품도 화력으로 계산)	Firepower · HP removed per hit (rapid fire was removed · this part counts as firepower too)
-크기 · 1회 공격 범위 (집게 원 · 레이저 굵기 · 번개 거리). 뭉친 잔해를 한 번에	Size · area one shot covers (beam circle · laser width · lightning reach). Clears clusters at once
-연료 · 한 판에 쓸 수 있는 연료. 많을수록 판이 길어짐	Fuel · how much you can fire per run. More fuel means longer runs
-치명 · 이 확률로 피해 몇 배	Crit · at this chance a hit deals multiple damage
+크기 · 1회 공격 범위 (집게 원 · 레이저 굵기 · 번개 거리). 뭉친 잔해를 한 번에	Size · area one shot covers (claw circle · laser width · lightning reach). Clears clusters at once
+연료 · 한 판에 쓸 수 있는 연료. 많을수록 판이 길어짐	Fuel · fuel available per run. More fuel means longer runs
+치명 · 이 확률로 피해 몇 배	Crit · chance to deal several times normal damage
 한 발 더 · 쏠 때마다 이 확률로 같은 자리에 한 번 더	Extra shot · each shot has this chance to fire again at the same spot
 드론 몫 · 드론이 부순 잔해 값 추가	Drone earnings · debris broken by drones is worth this much more
 모든 값 · 무엇을 부수든 받는 돈이 이만큼 더	All value · everything you break pays this much more
