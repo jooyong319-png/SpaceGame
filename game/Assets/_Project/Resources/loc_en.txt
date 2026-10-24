@@ -204,13 +204,13 @@
 과부하	Overdrive
 연료가 5초 남으면 공격 속도 2배	Fires twice as fast when 5 seconds of fuel remain
 드론 격납고	Drone Bay
-드론 해금 · 첫 칸 2대, 이후 단계마다 1대씩 추가 · 한 번에 부서지는 잔해를 자동으로 파괴	Unlocks drones · two at first, +1 per level · auto-break debris that dies in one hit
+드론 해금 · 첫 칸 2대, 이후 단계마다 1대씩 추가 · 한 번에 부서지는 잔해를 자동으로 파괴	Unlocks drones · two at first, +1 per level · auto-break debris destroyed in one hit
 드론 속도	Drone Speed
 드론 수집 간격 −10% (단계마다)	Drone pickup interval −10% (per level)
 드론 거리	Drone Reach
 드론 탐색 거리 80, 단계마다 +15	Drone search range 80, +15 per level
 드론 수거	Drone Salvage
-드론이 부순 잔해 값 +25% (단계마다)	Debris broken by drones is worth +25% (per level)
+드론이 부순 잔해 값 +25% (단계마다)	Debris broken by drones is worth 25% more (per level)
 신호 증폭	Signal Boost
 신호기 잔해 등장 · 부수면 드론이 그쪽으로 집결 · 3초, 단계마다 +2초	Beacon debris appears · breaking one draws drones to it · 3s, +2s per level
 드론 등급	Drone Grade
@@ -224,7 +224,7 @@
 블랙홀	Black Hole
 공격 시 가끔 블랙홀이 자동으로 열려 둘레 잔해를 흡수한 뒤 폭발 · 단계마다 더 자주	Firing sometimes opens a black hole that pulls in nearby debris, then bursts · more often per level
 연료 보급	Fuel Supply
-판마다 연료 보급선이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Each run a fuel supply pod circles the orbit (+1 per level) · aim at it for +4s fuel, or it's gone
+판마다 연료 보급선이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Each run a fuel supply ship circles the orbit (+1 per level) · aim at it for +4s fuel before it vanishes
 블랙홀 빈도	Black Hole Rate
 블랙홀이 열리는 확률 +0.25% (단계마다)	Black hole chance +0.25% (per level)
 흡입 반경	Pull Radius
@@ -232,7 +232,7 @@
 블랙홀 용량	Black Hole Capacity
 블랙홀이 터지기 전까지 삼킬 수 있는 잔해 40개 → 단계마다 +15개	Debris a black hole can swallow before bursting: 40, +15 per level
 흡입 세기	Pull Strength
-흡수력 +25% (단계마다) · 먼 잔해도 빠르게 끌려옴	Pull force +25% (per level) · far debris comes in faster
+흡수력 +25% (단계마다) · 먼 잔해도 빠르게 끌려옴	Pull force +25% (per level) · distant debris comes in faster
 폭발 반경	Blast Radius
 모든 폭발(블랙홀 · 무기 · 폭탄) 범위 +15% (단계마다)	All explosions (black hole · weapons · bombs) +15% radius (per level)
 폭발 번짐	Blast Spread
@@ -242,7 +242,7 @@
 궤도 확장	Wider Orbit
 궤도 폭 +10% (단계마다) · 잔해도 그만큼 증가	Orbit width +10% (per level) · and that much more debris
 고철 시세	Scrap Market
-부순 것 값 ×1.25 (단계마다 곱한다) · 지구에선 한 칸, 관문을 부술 때마다 한 칸 더	Value of everything ×1.25 (multiplies per level) · one level on Earth, one more per gate broken
+부순 것 값 ×1.25 (단계마다 곱한다) · 지구에선 한 칸, 관문을 부술 때마다 한 칸 더	Debris value ×1.25 (multiplies per level) · one level on Earth, one more per gate broken
 금고 감별	Vault Spotting
 금고 위성이 나올 확률 +50% (단계마다)	Vault satellite chance +50% (per level)
 부착물 감별	Attachment Spotting
@@ -260,15 +260,15 @@
 중고 거래	Used Parts
 정비고 모든 칸 값 −5%	All Workshop nodes −5% cost
 증권 계좌	Brokerage Account
-궤도 증권 해금 — 조종실에서 거래, 출동 중엔 S로 시세 확인	Opens the Orbit Exchange — trade in the cockpit, press S during a run to view prices
+궤도 증권 해금 — 조종실에서 거래, 출동 중엔 S로 시세 확인	Opens the Orbit Exchange · trade in the cockpit · press S during a run to view prices
 개미의 기도	Ant's Prayer
 보유 종목이 조금씩 더 오르는 쪽으로 움직임	Stocks you own drift a little more upward
 내부자 정보	Insider Info
-다음 속보 미리 확인 · 시간 · 업종 · 제목	Know the next breaking news in advance · time · sector · headline
+다음 속보 미리 확인 · 시간 · 업종 · 제목	Preview the next news alert · time · sector · headline
 행운의 부적	Lucky Charm
 내 종목에 걸릴 나쁜 속보 회피 (60 · 70 · 80%)	Dodge bad news hitting your stocks (60 · 70 · 80%)
 큰손 계좌	Whale Account
-수수료 감소 · 배당 추가	Lower fees and dividends
+수수료 감소 · 배당 추가	Lower fees · added dividends
 달 항로	Moon Route
 달 궤도 해금 · 값 ×3 · 느린 궤도 · 금고 위성 많음	Unlocks lunar orbit · value ×3 · slow orbit · many vault satellites
 화성 항로	Mars Route
