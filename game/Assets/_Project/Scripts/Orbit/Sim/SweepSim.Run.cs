@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit.Sim
             int nf = Math.Min(forms.Length, 2 + (Rnd() < 0.5 ? 1 : 0));
             for (int i = 0; i < nf; i++) Formation(forms[i], i * 2.1 + Rnd(0, 1.5));
             if (S.runs == 1 && M.company == 1) { Formation(0, 0.5); Formation(0, 1.0); }   // 첫 판 — 커서 가까이 무리 둘 (§10)
-            int target = clean ? 400 : JunkTarget;
+            int target = clean ? JunkCap : JunkTarget;   // 10-25 청산 출동도 상한 (400 → 200 · 값은 JunkCapMul ×2)
             while (Alive() < target) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
@@ -304,7 +304,7 @@ namespace SalvageRun.Orbit.Sim
             }
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
             r.junk.RemoveAll(d => d.dead && !r.packed.Contains(d));
-            int target = r.clean ? 400 : JunkTarget, alive = Alive();
+            int target = r.clean ? JunkCap : JunkTarget, alive = Alive();
             r.refill = Math.Min(6, r.refill + dt * target * RefillRate);
             while (alive < target && r.refill >= 1) { Spawn(-1, -1, -1, null, true); alive++; r.refill -= 1; }
             r.formT -= dt;

@@ -359,7 +359,8 @@ namespace SalvageRun.Orbit.Sim
         public int CareerCost(int i) => M.career[i] < Careers[i].cost.Length ? Careers[i].cost[M.career[i]] : -1;
         public int Unread { get { int n = 0; foreach (var it in M.news) if (!it.read) n++; return n; } }
         public Contract? CurContract => ContractsOn && S.contract >= 0 && S.contract < Contracts.Length ? Contracts[S.contract] : (Contract?)null;
-        public int JunkTarget
+        public const int JunkCap = 200;                                       // 🧹 10-25 사장님 「맵에 너무 많아」 → 화면 잔해 상한 고정 (바깥 궤도 · 궤도 확장 최대면 630개 넘게 떠 있었다)
+        int JunkRaw
         {
             get
             {
@@ -369,6 +370,8 @@ namespace SalvageRun.Orbit.Sim
                 return (int)(Math.Max(o.nMin, Math.Min(o.nMax, n)) * area);
             }
         }
+        public int JunkTarget => Math.Min(JunkRaw, JunkCap);
+        public double JunkCapMul => R != null && R.clean ? 400.0 / JunkCap : Math.Max(1.0, (double)JunkRaw / JunkCap);   // 줄어든 만큼 한 개 값을 올려 판 벌이는 그대로
 
     }
 }
