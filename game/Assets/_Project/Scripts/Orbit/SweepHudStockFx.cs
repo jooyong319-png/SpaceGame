@@ -229,6 +229,7 @@ namespace SalvageRun.Orbit
             chipArea = new Rect(right, y, 0, 0);
             if (sim.Grit > 0.005) { var gr = new Rect(right - 130, y, 130, 22); GUI.color = new Color(0.2f, 0.05f, 0.05f, 0.85f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.4f, 0.3f), 1); GUI.color = Color.white; Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width, 20), Loc.T("<size=12><color=#ffb3a8>근성 화력 <b>+") + Mathf.RoundToInt((float)sim.Grit * 100) + "%</b></color></size>", label); y += 25; }
             if (!sim.StockOpen || sim.Mk == null) return;
+            if (stockOpen) return;                                              // 10-25 S 시세 창이 열려 있으면 같은 내용 · 창 안 가격 칸을 덮었다
             MyStocks();
             if (myIdx.Count == 0) return;
             void Chip(string txt, bool hot)
