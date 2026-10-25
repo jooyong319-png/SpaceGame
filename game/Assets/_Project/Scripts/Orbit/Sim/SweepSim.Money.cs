@@ -276,8 +276,8 @@ namespace SalvageRun.Orbit.Sim
             int id = S.frontPick; S.frontPick = -1;
             if (id < 0 || id >= Market.NewsBook.Length || Mk == null) return;
             var nd = Market.NewsBook[id]; string h = nd.head.Replace(Loc.T("[소문] "), "");
-            Mk.Publish(Loc.T("오늘 1면 — ") + h, nd.body, nd.up, nd.down, nd.size * 1.5f, false);   // 조작한 1면은 세게 (09-24 사장님 7번 「안 되는 것 같다」)
-            AddNews(null, Loc.T("오늘 1면 — ") + h, Loc.T("궤도일보 1면. (편집장은 청소선에서 온 제보라고만 했다)"));
+            Mk.Publish(Loc.T("오늘 1면 · ") + h, nd.body, nd.up, nd.down, nd.size * 1.5f, false);   // 조작한 1면은 세게 (09-24 사장님 7번 「안 되는 것 같다」)
+            AddNews(null, Loc.T("오늘 1면 · ") + h, Loc.T("궤도일보 1면. (편집장은 청소선에서 온 제보라고만 했다)"));
         }
         // 🔩 가게 v2 (09-24 사장님 24번 「너무 비싸기만 하다 · 판마다 바뀌고 · 돈으로 바꾸고 · 가격 다양하게」)
         public double ShopBase => Math.Max(80, Math.Round((S.runAvg > 0 ? S.runAvg : BillAmount * 0.15) / 10) * 10);   // 💰 09-26 사장님 「전설이 너무 싸」 — 청구서가 아니라 한 판 벌이에 묶는다

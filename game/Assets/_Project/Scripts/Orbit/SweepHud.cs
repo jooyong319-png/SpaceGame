@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
         Texture2D texInk, white, texDim, texCard, texCard2, texRed, texAmber, texBar, texPaper, texDisc, texRing, texVignette;
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
-        public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = (scoop ? Loc.T("특종 — ") : "") + head; }
+        public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = (scoop ? Loc.T("특종 · ") : "") + head; }
         public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
         /// <summary>🚨 10-16 사장님 「납부일이면 브금 바뀌는 건 좋은데 화면도 위기처럼 빨갛게」 · 시안 YYfKJNRbyJJEF2p7QKqp4m A안 — 화면 네 변만 붉게, 1.4초마다 숨쉰다. 음악과 같은 조건</summary>
         void DueGlow()

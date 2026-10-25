@@ -659,6 +659,7 @@
 이번 회 당첨 번호는 	This draw's winning numbers: 
 [소문] 	[Rumor] 
 오늘 1면 — 	Today's front page — 
+오늘 1면 · 	Today's front page · 
 궤도일보 1면. (편집장은 청소선에서 온 제보라고만 했다)	Orbit Daily front page. (The editor only said the tip came from a sweeper.)
 연료 캔	Fuel Can
 복권 묶음	Ticket Bundle
@@ -821,6 +822,7 @@
 블랙박스 · 특종 제보!	Black box · scoop tip!
 무한 궤도 	Endless Orbit 
 층 — 심연 보급	F · abyss supply
+층 · 심연 보급	F · abyss supply
 깊은 궤도에서 낡은 열쇠 하나가 떠올랐다. (열쇠 +1)	An old key floated up from the deep orbit. (Key +1)
 위성 줄	Satellite Line
 대적점	Great Red Spot
@@ -848,6 +850,7 @@
 운석!	Meteor!
 개 관통!	 pierced!
 특종 — 	Scoop · 
+특종 · 	Scoop · 
 <color=#ffffff>발사 중!</color>	<color=#ffffff>Firing!</color>
 <color=#2a1400>전탄 발사 · Space</color>	<color=#2a1400>Full Salvo · Space</color>
 <color=#8a7a5a>전탄 	<color=#8a7a5a>Salvo 
@@ -903,7 +906,7 @@
 <color=#8a93a3>성공하면 +	<color=#8a93a3>If done +
 왼쪽 단추를 누르고 있으면 청소선이 발사 · 잔해 위를 조준	Your sweeper fires while you hold the left button · aim at the debris
 궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩	Point the cursor at the orbit and the sweeper fires its beam · one point at a time at first
-블랙홀 해금 · 공격 시 가끔 자동으로 열려 잔해 흡수	A black hole opened · it sometimes opens on its own when you fire and pulls debris in
+블랙홀 해금 · 공격 시 가끔 자동으로 열려 잔해 흡수	Black hole unlocked · sometimes opens when you fire and pulls debris in
 드론 자동 수집 · 한 번에 부서지는 잔해만	Drones auto-collect · only debris that breaks in one hit
 시험 속도 ×3	Test speed ×3
 로	 
@@ -929,7 +932,7 @@
 <color=#6fcf97>성공 +	<color=#6fcf97>Done +
 <color=#ee7766>실패 	<color=#ee7766>Failed 
 <color=#ee7766>빚 상환으로 떼인 것 -	<color=#ee7766>Taken for debt -
-<color=#ff9b8f>대출 한도로도 납부 불가</color>	<color=#ff9b8f>Can't pay even with the loan limit</color>
+<color=#ff9b8f>대출 한도로도 납부 불가</color>	<color=#ff9b8f>Can't pay even with the max loan</color>
 <size=13>파산하면 빚이 사라지고 <color=#ffdf95>신용 +	<size=13>Going bankrupt clears the debt and gives <color=#ffdf95>credit +
 <size=13>격납고에서 신용으로 새 배 · 영구 강화 구매</size>	<size=13>Spend credit in the Hangar on new ships · permanent upgrades</size>
 <color=#ffb3a8>정말? 한 번 더 누르면 파산</color>	<color=#ffb3a8>Really? Press again to go bankrupt</color>
@@ -962,8 +965,8 @@
 납부일	Due Day
 청산	Clear
 출동	Launch
->납부일: 왼쪽 홀로그램 청구서에서 납부 · 대출 · 또는 파산</color>	>Due day: pay, loan or go bankrupt on the hologram bill (left)</color>
-Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch · window = your current orbit · orbit width 
+>납부일: 왼쪽 홀로그램 청구서에서 납부 · 대출 · 또는 파산</color>	>Due day: pay, borrow or go bankrupt via the hologram bill (left)</color>
+Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch · window = your current orbit · orbit expansion 
 % · 한 판 	% · per run 
 <size=16><b>궤도 로또 	<size=16><b>Orbit Lotto draw 
 회 당첨 번호  	 winning numbers  
@@ -993,7 +996,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=22><color=#8a93a3>꽝</color></size>	<size=22><color=#8a93a3>No luck</color></size>
 <size=15><b>제 	<size=15><b>Draw # 
 회</b> · <color=#ffdf95>출동 다녀오면 바로 추첨</color></size>	</b> · <color=#ffdf95>drawn right after your next run</color></size>
-<size=11><color=#8a9bb3>1~12 중 셋 · 한 장 	<size=11><color=#8a9bb3>Pick 3 of 1–12 · ticket 
+<size=11><color=#8a9bb3>1~12 중 셋 · 한 장 	<size=11><color=#8a9bb3>Pick 3 from 1–12 · ticket 
  · 한 회 3장까지 · 셋 다 ×60 · 둘 ×2 · 하나 ×0.3</color></size>	 · up to 3 per draw · all three ×60 · two ×2 · one ×0.3</color></size>
 <size=14>이 번호로 구매</size>	<size=14>Buy these numbers</size>
 이번 회는 3장까지	Up to 3 tickets per draw
@@ -1022,7 +1025,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=26><b><color=#c42420>승인</color></b></size>	<size=26><b><color=#c42420>OK</color></b></size>
 <size=10><color=#c42420>케슬러 금융</color></size>	<size=10><color=#c42420>KESSLER</color></size>
 취소	Cancel
-<size=11><color=#8a7f6a>서명하면 도장과 함께 입금</color></size>	<size=11><color=#8a7f6a>Sign to get stamped and receive the cash</color></size>
+<size=11><color=#8a7f6a>서명하면 도장과 함께 입금</color></size>	<size=11><color=#8a7f6a>Sign to stamp it and receive the cash</color></size>
 <color=#ffdf95>케슬러 금융 · 대출 창구</color>	<color=#ffdf95>Kessler Finance · Loan Desk</color>
 <size=12>받은 돈의 	<size=12>Repay 
 배 상환 · 빚이 있으면 판 수입의 	× what you borrow · while in debt, 

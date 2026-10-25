@@ -924,7 +924,7 @@ namespace SalvageRun.Orbit.Sim
             if (M.endless)
             {   // ∞ 무한 궤도 — 판이 끝날 때마다 한 층 아래로
                 M.depth++; if (M.depth > M.bestDepth) M.bestDepth = M.depth;
-                if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 — 심연 보급"), Loc.T("깊은 궤도에서 낡은 열쇠 하나가 떠올랐다. (열쇠 +1)")); }
+                if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 · 심연 보급"), Loc.T("깊은 궤도에서 낡은 열쇠 하나가 떠올랐다. (열쇠 +1)")); }
             }
             var c = CurContract;
             if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }
