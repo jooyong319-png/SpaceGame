@@ -460,8 +460,7 @@ namespace SalvageRun.Orbit
             GUI.enabled = !loanOpen;
             y += 32;
             // 🙏 개미의 기도 · 🍀 행운의 부적 (칸을 사야)
-            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), "<size=11>" + LuckLine() + "</size>", label);
-            y += 22;
+            if (sim.Lv("a_auto") > 0 || sim.Lv("a_ins") > 0) { Lbl(new Rect(r.x + 12, y, r.width - 24, 20), "<size=11>" + LuckLine() + "</size>", label); y += 22; }   // 10-26 GPT 의견 · 미니멀: 출동 중엔 살 수 없는 「잠김」 두 칸은 빼고, 가진 것만 (증권 방엔 그대로)
             // 내부자 정보
             int il = sim.Lv("a_read");
             if (il > 0)
