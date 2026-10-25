@@ -1971,38 +1971,38 @@ go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비�
 go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|In the Armory you can pick *up to three* weapons. They all cost the same, so take what suits you.
 go|다 봤으면 조종실 오른쪽 *[증권으로]* 탭도 가 봐. 한 주임이 기다린다.	go|When you're done, try the *[To Stocks]* tab on the right of the cockpit. Han is waiting.
 han|이제 준비 끝이에요! 조종실로 돌아가서 *출동* 누르시면 돼요.	han|You're all set! Head back to the cockpit and hit *Launch*.
-go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어.	go|The wandering trader is here! There's always at least one good item today.
+go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어.	go|The wandering trader is here! There's at least one good item today.
 go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골라.	go|*One refresh is free*. The trader leaves when you launch, so pick now.
 최대 공격 속도	Max attack speed
 거래 수수료	Trading fee
 튀는 수	Bounces
 숨 고르기	Deep Breath
-손을 떼고 1초 쉬면 충전 · 3초에 가득 · 다음 첫 방 피해 ×3 (단계마다 ×1 더)	Rest 1s to start charging · full in 3s · next first shot ×3 damage (+×1 per level)
+손을 떼고 1초 쉬면 충전 · 3초에 가득 · 다음 첫 방 피해 ×3 (단계마다 ×1 더)	Stop firing 1s to charge · full in 3s · next shot ×3 damage (+×1 per level)
 연료 재활용	Fuel Recycler
-연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 한 판 최대 +15초	Every 10 chain: fuel +1s (+0.5s per level) · up to +15s per run
+연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 한 판 최대 +15초	Every 10 in a chain: fuel +1s (+0.5s per level) · max +15s per run
 벼랑 끝	Last Stand
 연료 3초 남으면 부순 것 값 ×2 (단계마다 +1초)	Below 3s of fuel, everything you break is worth ×2 (+1s per level)
 현상금	Bounty
 판마다 잔해 하나에 현상금 표 · 깨면 판 수입 +15% (단계마다 +10%) · 15초 안에 못 깨면 옮겨 감	Each run one piece of debris gets a bounty · break it for +15% run income (+10% per level) · moves after 15s
 수동 블랙홀	Manual Black Hole
-오른쪽 단추로 조준점에 블랙홀을 직접 엶 · 판마다 1번 (단계마다 +1)	Right-click to open a black hole at your aim · once per run (+1 per level)
+오른쪽 단추로 조준점에 블랙홀을 직접 엶 · 판마다 1번 (단계마다 +1)	Right-click to open a black hole at the aim point · once per run (+1 per level)
 연쇄 점화	Chain Ignition
 같은 종류 잔해를 3개 연달아 깨면 다음 방이 폭발탄 · 폭발 범위 60 (단계마다 +15)	Break 3 of the same kind in a row and your next shot explodes · radius 60 (+15 per level)
 영구 동토	Permafrost
 언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)	When frozen debris breaks, frozen debris touching it breaks too (up to 6)
 호위 드론	Escort Drones
-드론이 금고 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)	Drones go for vaults, fuel cans and bounties first (from farther per level)
+드론이 금고 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)	Drones prioritize vaults, fuel cans and bounties (range grows per level)
 충전탄!	Charged shot!
 현상금!	Bounty!
 현상금 +	Bounty +
 점화!	Ignite!
 벼랑 끝! 값 ×2	Last stand! Value ×2
 충전탄	Charged shot
-연쇄 10마다 연료	Fuel per 10 chain
+연쇄 10마다 연료	Fuel per 10 in a chain
 초 이하 값 ×2	s or less: value ×2
 판 수입	Run income
 판마다	Per run
-수동 블랙홀 · 출동 중 오른쪽 단추로 조준점에 블랙홀	Manual black hole · right-click during a run to open one at your aim
+수동 블랙홀 · 출동 중 오른쪽 단추로 조준점에 블랙홀	Manual black hole · right-click during a run to open one at the aim point
 도탄 사출구	Ricochet Muzzle
 저격 조준기	Sniper Scope
 약점 탐지기	Weak-Point Scanner
@@ -2015,12 +2015,12 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 절약 엔진	Eco Engine
 맞힌 잔해에서 옆 잔해로 한 번 튐 (피해 50%)	Bounces once (50% dmg)
 공격 간격 +	Attack interval +
-조준점 한가운데 잔해 피해 ×2	Debris dead-center of your aim takes ×2
+조준점 한가운데 잔해 피해 ×2	Debris at the aim point center takes ×2 damage
 단단한 잔해의 약점을 맞히면 한 번에 파괴 · 약점은 3초마다 이동	Hit weak points: one-shot · move every 3s
-사건 예고 2초 → 5초 · 사건 잔해 값 +30%	Event warning 5s · event debris +30%
-판마다 화력/값/연료 중 하나 ×2 · 하나 ×0.7	Each run: one of power, value, fuel ×2 · one ×0.7
+사건 예고 2초 → 5초 · 사건 잔해 값 +30%	Event warning 5s · event debris value +30%
+판마다 화력/값/연료 중 하나 ×2 · 하나 ×0.7	Each run: one of firepower, value, fuel ×2 · one ×0.7
 빚이 있으면 모든 값 +40% · 없으면 −10%	In debt: all values +40% · debt-free: −10%
-빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴	Pulls escaping convoys back once
+빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴	Pulls fleeing convoys and supply ships back once
 연료가 바닥나면 한 번 3초 되살아남	Revive once for 3s
 10초마다 화력 +10% (최대 ×2) · 처음 10초 화력 −30%	Firepower +10%/10s (max ×2) · first 10s −30%
 쏘지 않는 동안 연료가 안 닳음	No fuel drain while not shooting
