@@ -787,26 +787,26 @@
 보급 놓침	Missed the supply
 블랙홀!	Black hole!
 연료 +4초	Fuel +4s
-추심선의 압류 딱지 · 부수면 빚 감소	A collector ship leaves seizure tags · break them to reduce your bill
+추심선의 압류 딱지 · 부수면 빚 감소	A collector ship leaves seizure tags · break them to reduce your debt
 중력 폭탄 하나에 잔해 	One gravity bomb, 
-개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」	 debris — maker: "that's not what we built it for"
+개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」	 debris pieces — maker: "That's not what we built it for"
 민간 청소선이 중력 폭탄 하나로 잔해 	A civilian sweeper gathered 
-개를 한데 모아 터뜨렸다.	 debris with one gravity bomb and blew them up.
+개를 한데 모아 터뜨렸다.	 debris pieces with one gravity bomb and blew them up.
 잔해 	Packed 
-개를 한 점에 — 「작은 블랙홀을 봤다」	 debris into one point — "I saw a tiny black hole"
+개를 한 점에 — 「작은 블랙홀을 봤다」	 debris pieces into one point — "I saw a tiny black hole"
 지상 관측소에서도 한 점으로 빨려 드는 빛이 보였다고 한다.	Ground observatories reportedly saw light being sucked into a single point.
 개 압축 · ×	 compressed · ×
 청소선이 부른 운석, 궤도를 쓸고 지나가	Sweeper-summoned meteor sweeps the orbit
-궤도 청소부가 작은 운석을 끌어와 잔해 더미에 떨어뜨렸다. 지구 연료공사는 「보험 청구가 늘 것」이라며 울상.	Orbit Sweeper dragged in a small meteor and dropped it on a debris pile. Earth Fuel Corp frowns: "insurance claims will rise."
-운석 낙하 — 궤도 연료 수송로 마비	Meteor strike — orbital fuel route paralyzed
+궤도 청소부가 작은 운석을 끌어와 잔해 더미에 떨어뜨렸다. 지구 연료공사는 「보험 청구가 늘 것」이라며 울상.	Orbit Sweeper dragged in a small meteor and dropped it on a debris pile. Earth Fuel Corp frowns: "Insurance claims will rise."
+운석 낙하 — 궤도 연료 수송로 마비	Meteor strike halts orbital fuel transport
 청소선이 부른 운석 여파로 연료 수송이 늦어진다.	Fuel deliveries are delayed after the sweeper's meteor.
 압축 고철탄!	Compressed scrap shell!
 방어막 · 청구서 	Shield · until bill 
 장 뒤	 is paid
-30년 떠다닌 우주선 잔해, 드디어 사라져	30-year-old spacecraft wreck finally gone
-큰 잔해 하나가 궤도에서 사라졌다. 청소업계는 「보험료가 아깝지 않다」고 했다.	A large wreck has vanished from orbit. The industry said "worth the insurance."
-민간 청소선, 잔해 	Civilian sweeper chain-destroys 
-개 연쇄 파괴	 debris
+30년 떠다닌 우주선 잔해, 드디어 사라져	Spacecraft wreck is gone after 30 years adrift
+큰 잔해 하나가 궤도에서 사라졌다. 청소업계는 「보험료가 아깝지 않다」고 했다.	A large wreck has vanished from orbit. The industry said, "Worth the premiums."
+민간 청소선, 잔해 	Civilian sweeper's chain reaction destroys 
+개 연쇄 파괴	 debris pieces
  — 지상에서도 보였다	 — visible from the ground
 폭발이 폭발을 불렀다. 궤도일보 관측팀은 「케슬러 연쇄를 일부러 일으킨 첫 사례」라고 적었다.	Explosions triggered explosions. The Orbit Daily observation team called it "the first deliberate Kessler cascade."
 관광객이 몰려든다!	Tourists are flocking in!
@@ -814,13 +814,13 @@
 궤도 청소부의 연쇄 파괴를 보려는 관광선이 줄을 섰다.	Tour ships lined up to watch Orbit Sweeper's chain destruction.
 황금! 공짜 복권 +1	Gold! Free ticket +1
 열쇠 +1!	Key +1!
-떠돌이 소행성 속에서 이상한 열쇠가 나왔다	A strange key found inside a rogue asteroid
+떠돌이 소행성 속에서 이상한 열쇠가 나왔다	A strange key emerges from a rogue asteroid
 청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.	A glinting piece of metal was found inside an asteroid the sweeper broke. Kessler Finance said, "It's not ours."
 돈 뭉치 +	Cash bundle +
 금고 상자 +	Strongbox +
 블랙박스 · 특종 제보!	Black box · scoop tip!
 무한 궤도 	Endless Orbit 
-층 — 심연 보급	F — abyss supply
+층 — 심연 보급	F · abyss supply
 깊은 궤도에서 낡은 열쇠 하나가 떠올랐다. (열쇠 +1)	An old key floated up from the deep orbit. (Key +1)
 위성 줄	Satellite Line
 대적점	Great Red Spot
@@ -847,7 +847,7 @@
 청구서 -	Bill -
 운석!	Meteor!
 개 관통!	 pierced!
-특종 — 	Scoop — 
+특종 — 	Scoop · 
 <color=#ffffff>발사 중!</color>	<color=#ffffff>Firing!</color>
 <color=#2a1400>전탄 발사 · Space</color>	<color=#2a1400>Full Salvo · Space</color>
 <color=#8a7a5a>전탄 	<color=#8a7a5a>Salvo 
@@ -885,11 +885,11 @@
 돈	Cash
 궤도 청소율	Orbit Cleared
 무한 궤도	Endless Orbit
-층</color>  <color=#8a93a3>최고 	F</color>  <color=#8a93a3>best 
+층</color>  <color=#8a93a3>최고 	F</color>  <color=#8a93a3>Best 
 층</color>	F</color>
 청구서	Bill
 판	 runs
- <color=#ee7766>빚 상환 	 <color=#ee7766>Debt cut 
+ <color=#ee7766>빚 상환 	 <color=#ee7766>Debt paid 
 </color> <color=#9fdcff>· 방어막</color></size>	</color> <color=#9fdcff>· Shield</color></size>
 <size=10><color=#9fdcff>청구서 	<size=10><color=#9fdcff>Unlocks after bill 
 장 납부 시 해제</color></size>	 is paid</color></size>
