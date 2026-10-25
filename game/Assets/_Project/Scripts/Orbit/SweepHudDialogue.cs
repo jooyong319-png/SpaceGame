@@ -328,7 +328,7 @@ namespace SalvageRun.Orbit
             }
             if (dlgLog)
             {
-                var lr = new Rect(vw / 2 - 360, 60, 720, by - 110);
+                var lr = new Rect(bx + 152, 60, Mathf.Min(720, bw - 152), by - 110);   // 10-26 가운데(vw/2-360)였을 때 왼쪽 아래 모서리가 초상화 얼굴을 덮었다 — 초상화 오른쪽부터
                 GUI.color = new Color(0.03f, 0.04f, 0.06f, 0.97f); GUI.DrawTexture(lr, white); Frame(lr, new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
                 Lbl(new Rect(lr.x + 18, lr.y + 10, 400, 20), Loc.T("<size=12><color=#8a93a3>기록 · 이 장면에서 지나간 대사 · 누르면 닫힘</color></size>"), label);
                 var sb = new System.Text.StringBuilder();
