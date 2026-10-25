@@ -63,6 +63,7 @@ namespace SalvageRun.Orbit
                 if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); if (tier == 2) Big(Loc.T("연쇄 ") + R.chain + "!", 1.0f, 40, new Color(1f, 0.87f, 0.58f)); }   // 📍 10-10 30 연쇄도 가운데에
                 chainPopT -= Time.unscaledDeltaTime;
                 var cg = new Rect(vw - 150, 38, 138, 50);
+                if (stockOpen) cg.x = StockRect.x - cg.width - 8;                    // 10-26 S 시세 창이 연쇄 상자 아래쪽을 덮어 윗머리만 삐져나왔다 — 창 왼쪽으로
                 if (evWarnT > 0) goto chainDone;                                      // 10-10 사건 예고 띠 밑에서 숫자가 줄무늬 사이로 비쳤다 — 띠가 있는 2초는 쉼
                 GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.85f * Mathf.Min(1, (float)R.chainT * 3)); GUI.DrawTexture(cg, white);
                 Frame(cg, new Color(1f, 0.76f, 0.35f, (0.25f + 0.5f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
@@ -244,6 +245,7 @@ namespace SalvageRun.Orbit
                     if (gTop < gMinY) gTop = gY0 + 90;                                  // 관문이 화면 위쪽이면 그림 아래로
                     var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp(gTop, gMinY, RefH - 120), 220, gH);   // 10-10 방어막이면 두 줄 — 30 이면 아랫줄이 잘렸다 · 사건 예고 띠가 떠 있으면 띠 아래로 (띠 제목을 덮었다)
                     if (chipArea.width > 0 && gr.yMax > chipArea.yMin - 4 && gr.y < chipArea.yMax + 4 && gr.xMax > chipArea.xMin - 6) gr.x = Mathf.Max(8, chipArea.xMin - 6 - gr.width);   // 10-10 오른쪽 위 관문 이름표가 주식 칩을 덮었다 — 칩 왼쪽으로
+                    if (stockOpen && gr.xMax > StockRect.x - 6 && gr.y < StockRect.yMax) gr.x = Mathf.Max(8, StockRect.x - 6 - gr.width);   // 10-26 4:3 에서 S 시세 창 밑에 반쯤 깔렸다 — 창 왼쪽으로
                     if (sim.Practice && gr.y < 162 && gr.xMax > vw / 2 - 236 && gr.x < vw / 2 + 236) gr.y = 162;   // 누르기 연습 판(위 가운데) 밑에 깔렸다
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.85f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
                     if (!sim.GateReady)
