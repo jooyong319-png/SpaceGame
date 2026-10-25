@@ -1158,23 +1158,23 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 기록	Records
 분 · 회사 	 min · company # 
 대 · 최고 연쇄 	 · best chain 
-<color=#d8ccff>★ 전설 경력 	<color=#d8ccff>★ Legend career 
+<color=#d8ccff>★ 전설 경력 	<color=#d8ccff>★ Legendary career 
 <size=11><color=#5f6878>누르고 있으면 빨리</color></size>	<size=11><color=#5f6878>Hold to speed up</color></size>
 <size=11>넘기기</size>	<size=11>Skip</size>
 궤도일보 · 호외	Orbit Daily · Extra
 지구 둘레에 쓰레기가 하나도 없다. 주식회사 궤도 청소부 (	Not a single piece of junk around Earth. Orbit Sweeper Inc. (#
-대)가 청소선 할부를 끝까지 갚고, 마지막 출동에서 궤도를 전부 치웠다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔다.	) paid off the sweeper's installments to the end and cleared the whole orbit on its final run. Kessler Launch announced no launches this quarter.
+대)가 청소선 할부를 끝까지 갚고, 마지막 출동에서 궤도를 전부 치웠다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔다.	) paid off the sweeper in full and cleared the whole orbit on its final run. Kessler Launch announced no launches this quarter.
 케슬러 그룹, 궤도 사업 전면 철수	Kessler Group pulls out of the orbital business entirely
 (특종 	(Scoops 
  / 6 · 블랙박스를 더 모으면 한 줄이 더 붙는다)	 / 6 · collect more black boxes for another line)
 다음	Next
-빚 청산	Debt Cleared
+빚 청산	Debt cleared
 대) — 청소선은 이제 조종사의 것이다	) — the sweeper now belongs to its pilot
 걸린 시간   	Time taken   
 분	 min
 출동 · 파산   	Runs · bankruptcies   
 부순 잔해   	Debris broken   
-최대 연쇄 · 최대 압축   	Best chain · best compress   
+최대 연쇄 · 최대 압축   	Best chain · best compression   
 기사 · 특종   	Articles · scoops   
 지난 회사들	Past companies
 대)  	)  
@@ -1185,7 +1185,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <color=#d8ccff>무한 궤도로 ▸</color>	<color=#d8ccff>To Endless Orbit ▸</color>
 새 회사로 · ★	New company · ★
 <size=12>기록까지 모두 지우기</size>	<size=12>Erase everything, records too</size>
-<size=11><color=#8a93a3>★ 전설 경력 	<size=11><color=#8a93a3>★ Legend career 
+<size=11><color=#8a93a3>★ 전설 경력 	<size=11><color=#8a93a3>★ Legendary career 
  · 다음 회사부터 모든 값 +	 · all value from the next company +
 % · 처음 열쇠 +	% · starting keys +
 윤 대리	Yoon
@@ -1195,10 +1195,10 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 궤도 증권	Orbit Exchange
 서 기자	Reporter Seo
 yoon|케슬러 금융 윤 대리야. 이 청소선, 할부로 산 거 알지?	yoon|Yoon from Kessler Finance. You know you bought this sweeper on installments, right?
-yoon|지구 궤도가 쓰레기로 꽉 찼어. 위성 하나가 부서지면 그 파편이 또 다른 걸 부수고… 업계에선 그걸 *케슬러 현상*이라고 불러.	yoon|Earth's orbit is packed with junk. One satellite breaks, its shards break another… The industry calls it the *Kessler Syndrome*.
+yoon|지구 궤도가 쓰레기로 꽉 찼어. 위성 하나가 부서지면 그 파편이 또 다른 걸 부수고… 업계에선 그걸 *케슬러 현상*이라고 불러.	yoon|Earth's orbit is packed with junk. When one satellite breaks, its shards break another… The industry calls it *Kessler syndrome*.
 yoon|…이름이 우리 회사랑 같은 건 우연이야. 아마도.	yoon|…The name matching our company is a coincidence. Probably.
 yoon|청구서는 *열두 장*. 다 갚으면 이 배는 네 거다.	yoon|There are *twelve bills*. Pay them all and the ship is yours.
-yoon|가운데 노란 단추가 *출동*. 쏘는 법은 나가면 무전으로 알려 줄게. 잔해를 부수면 돈이 되고.	yoon|The yellow button in the middle is *Launch*. I'll radio you how to shoot once you're out there. Breaking debris makes money.
+yoon|가운데 노란 단추가 *출동*. 쏘는 법은 나가면 무전으로 알려 줄게. 잔해를 부수면 돈이 되고.	yoon|The yellow button in the middle is *Launch*. I'll explain how to shoot over the radio once you're out there. Breaking debris makes money.
 yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게.	yoon|The first bill is fuel. Within five runs. …I'm not expecting much.
 han|궤도 증권 한 주임입니다! 계좌 개설 축하드려요, 대표님.	han|Han here, Orbit Exchange! Congrats on opening your account, boss.
 han|종목은 여덟 개. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|Eight stocks. All tied to orbital work. Clear a lot of Jupiter and *Jupiter Shipping* rises; a meteor falls and *Earth Fuel Corp* wobbles.
