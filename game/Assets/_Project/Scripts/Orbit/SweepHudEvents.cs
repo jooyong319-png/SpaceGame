@@ -126,6 +126,7 @@ namespace SalvageRun.Orbit
             {
                 string t = "<size=22><b>" + label + "</b></size>"; float w = pop.CalcSize(new GUIContent(t)).x + 20;
                 var lb = new Rect(Mathf.Clamp(g.x - w / 2, 4, vw - w - 4), Mathf.Max(34, g.y - r - 40), w, 32);
+                if (stockOpen && lb.Overlaps(StockRect)) lb.x = Mathf.Max(4, StockRect.x - 6 - w);   // 10-26 S 시세 창이 오른쪽 위 사건 이름표(「연료 보급선 ◀」)를 덮었다 — 창 왼쪽으로
                 GUI.color = new Color(0.04f, 0.02f, 0.03f, 0.85f * a); GUI.DrawTexture(lb, white);
                 GUI.color = Color.white; Frame(lb, new Color(c.r, c.g, c.b, a), 2);
                 pop.fontSize = 22; pop.normal.textColor = new Color(c.r, c.g, c.b, a); Lbl(lb, t, pop);
