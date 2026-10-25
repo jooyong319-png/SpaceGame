@@ -478,7 +478,10 @@ namespace SalvageRun.Orbit
                 {
                     var bp = ToScr(gtiles[bk].cell); float bp2 = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8), bs = tile * (1.3f + 0.2f * bp2);
                     Brackets(new Rect(bp.x - bs / 2, bp.y - bs / 2, bs, bs), new Color(1f, 0.6f, 0.55f, 0.5f + 0.4f * bp2), 9 * zz, 2);
-                    Lbl(new Rect(Mathf.Clamp(bp.x - 60, area.x + 2, area.xMax - 122), bp.y - tile * 0.5f - 20, 120, 18), Loc.T("<size=11><b><color=#ff9b8f>먼저 이 칸</color></b></size>"), center);   // 10-22 영역 오른쪽 끝 칸이면 글자 절반이 오른쪽 판 밑으로 — 영역 안으로
+                    string bfT = Loc.T("<size=11><b><color=#ff9b8f>먼저 이 칸</color></b></size>"); float bfW = center.CalcSize(new GUIContent(bfT)).x + 12;
+                    var bfR = new Rect(Mathf.Clamp(bp.x - bfW / 2, area.x + 2, area.xMax - bfW - 2), bp.y - tile * 0.75f - 22, bfW, 18);   // 10-26 꺾쇠가 칸의 1.5배까지 커져 글자와 겹쳤다(영어 「Buy this first」) — 꺾쇠 바깥 위 · 어두운 바탕
+                    GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.85f); GUI.DrawTexture(bfR, white); GUI.color = Color.white;
+                    Lbl(bfR, bfT, center);   // 10-22 영역 오른쪽 끝 칸이면 글자 절반이 오른쪽 판 밑으로 — 영역 안으로
                 }
             }
             // 영역 밖 띠 — 넘어간 칸을 덮고 머리 · 줄 · 판 · 아래 안내를 다시 그린다
