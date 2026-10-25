@@ -106,9 +106,9 @@
 부착물 레이더	Attachment Radar
 부착물 +40%	Attachments +40%
 고철 감정기	Scrap Appraiser
-모든 값 +12%	All value +12%
+모든 값 +12%	All values +12%
 심우주 레이더	Deep Space Radar
-모든 값 +20% · 금고 위성 +50%	All value +20% · Vault satellites +50%
+모든 값 +20% · 금고 위성 +50%	All values +20% · Vault satellites +50%
 케슬러의 금니	Kessler's Gold Tooth
 판 벌이에서 빚 갚는 데 떼 가는 몫 −10%	Share of run earnings taken for debt −10%
 행운 동전	Lucky Coin
@@ -118,7 +118,7 @@
 연쇄 부적	Chain Charm
 연쇄 보너스 상한 +100 (최대 ×2.5)	Chain bonus cap +100 (up to ×2.5)
 황금 나사	Golden Screw
-모든 값 +15% · 화력 +10%	All value +15% · Firepower +10%
+모든 값 +15% · 화력 +10%	All values +15% · Firepower +10%
 이온 추진기	Ion Thruster
 화력 +25%	Firepower +25%
 산탄 사출구	Scatter Muzzle
@@ -126,7 +126,7 @@
 공명 선체	Resonant Hull
 드론 몫 +40% · 블랙홀 확률 +0.8%	Drone earnings +40% · Black hole chance +0.8%
 금맥 탐지기	Gold Detector
-모든 값 +15% · 부착물 +50%	All value +15% · Attachments +50%
+모든 값 +15% · 부착물 +50%	All values +15% · Attachments +50%
 연쇄 목걸이	Chain Necklace
 연쇄 보너스 상한 +150 · 치명 +6%	Chain bonus cap +150 · Crit +6%
 화력 · 1회 공격 피해. 큰 잔해 · 장갑판을 더 적은 타격으로 파괴	Firepower · HP removed per hit. Breaks big wrecks and armor in fewer hits
@@ -136,7 +136,7 @@
 치명 · 이 확률로 피해 몇 배	Crit · chance to deal several times normal damage
 한 발 더 · 쏠 때마다 이 확률로 같은 자리에 한 번 더	Extra shot · each shot has this chance to fire again at the same spot
 드론 몫 · 드론이 부순 잔해 값 추가	Drone earnings · debris broken by drones is worth this much more
-모든 값 · 무엇을 부수든 받는 돈이 이만큼 더	All value · everything you break pays this much more
+모든 값 · 무엇을 부수든 받는 돈이 이만큼 더	All values · everything you break pays this much more
 금고 위성 · 노란 금고 위성을 부술 때 받는 돈이 더	Vault satellites · the yellow vault satellites pay more
 부착물 · 잔해에 붙은 금 · 연료통 같은 부착물이 더 자주 · 더 비싸게	Attachments · gold, fuel pods and other attachments appear more often and pay more
 빚 상환 몫 · 빚이 있을 때 판 수입에서 떼 가는 비율 감소 (빚이 없으면 효과 없음)	Debt share · lowers the cut taken from run earnings while in debt (no effect without debt)
@@ -298,7 +298,7 @@
 ✦ 사건의 지평선	✦ Event Horizon
 블랙홀 발동 +30% · 범위 +15% (목성 항로 뒤)	Black hole trigger +30% · radius +15% (after Jupiter Route)
 ✦ 시세 조작	✦ Market Rigging
-모든 값 ×1.5 (곱한다) (목성 항로 뒤)	All value ×1.5 (multiplies) (after Jupiter Route)
+모든 값 ×1.5 (곱한다) (목성 항로 뒤)	All values ×1.5 (multiplies) (after Jupiter Route)
 ✦ 심우주 항법	✦ Deep Space Navigation
 행성마다 붙는 값 배수(×3 · ×9 …)가 ×1.25 (목성 항로 뒤)	Planet value multipliers (×3 · ×9 …) ×1.25 (after Jupiter Route)
 ✦ 레이저 3단계	✦ Laser Tier 3
@@ -333,7 +333,7 @@
 ◆ 쌍둥이 블랙홀	◆ Twin Black Hole
 블랙홀이 터지면 그 자리에 한 번 더 열림 · 대신 열리는 확률 −30%	A burst black hole opens once more on the spot · but opening chance −30%
 ◆ 큰손	◆ Big Spender
-모든 값 +25% · 대신 청구서 +10%	All value +25% · but bills +10%
+모든 값 +25% · 대신 청구서 +10%	All values +25% · but bills +10%
 ◆ 궤도 공명	◆ Orbital Resonance
 행성 값 배수 +15% · 대신 잔해 체력 +20%	Planet value multiplier +15% · but debris HP +20%
 ◆ 무기 공명	◆ Weapon Resonance
@@ -413,7 +413,7 @@
 ✦ 블랙홀 증폭	✦ Black Hole Amp
 블랙홀 확률 +0.2% (단계마다 · 5단계)	Black hole chance +0.2% (per level · 5 levels)
 ✦ 시세 증폭	✦ Market Amp
-모든 값 +8% (단계마다 · 5단계)	All value +8% (per level · 5 levels)
+모든 값 +8% (단계마다 · 5단계)	All values +8% (per level · 5 levels)
 ✦ 궤도 증폭	✦ Orbit Amp
 행성 값 배수 +5% (단계마다 · 5단계)	Planet value multiplier +5% (per level · 5 levels)
 레이저 특화	Laser Mastery
@@ -1186,7 +1186,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 새 회사로 · ★	New company · ★
 <size=12>기록까지 모두 지우기</size>	<size=12>Erase everything, records too</size>
 <size=11><color=#8a93a3>★ 전설 경력 	<size=11><color=#8a93a3>★ Legendary career 
- · 다음 회사부터 모든 값 +	 · all value from the next company +
+ · 다음 회사부터 모든 값 +	 · all values from the next company +
 % · 처음 열쇠 +	% · starting keys +
 윤 대리	Yoon
 고 영감	Old Go
@@ -1803,8 +1803,8 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 누르면 그 기사로	Click to read
 <color=#8a9bb3>정비고 ◆ 칸에 사용 · 열쇠 	<color=#8a9bb3>Used on ◆ Workshop nodes · keys 
 # 10-09 다듬기 P3
-<color=#8a9bb3>칸에 장착하지 않음\n여러 개 구매하면 합산</color>	<color=#8a9bb3>No slot needed\nBuying more stacks</color>
-<color=#8a9bb3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것	<color=#8a9bb3>Buying more stacks</color>\n<color=#9ff0bf>Stocked
+<color=#8a9bb3>칸에 장착하지 않음\n여러 개 구매하면 합산</color>	<color=#8a9bb3>No slot needed\nEffects stack</color>
+<color=#8a9bb3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것	<color=#8a9bb3>Effects stack</color>\n<color=#9ff0bf>Stocked
 <size=14>빚 상환으로 떼인 것</size>	<size=14>Taken for debt</size>
 <color=#8a93a3>총 피해</color>	<color=#8a93a3>Total</color>
 격납고에서 신용으로 새 배 · 영구 강화 구매	Spend credit in the Hangar on ships · upgrades
@@ -1857,7 +1857,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 레이저 · 번개 · 레일건 발동 ×1.5	Laser · lightning · railgun proc ×1.5
 번개 튀는 수 +3 · 전격선 번개 +1줄	Lightning +3 jumps · Tesla +1 bolt
 번개 각성 · 튄 자리마다 폭발	Lightning awakened: jumps explode
-모든 폭발 범위 +20%	All blast radius +20%
+모든 폭발 범위 +20%	All blast radii +20%
 폭발 번짐 +15% · 번지는 한도 +40	Blast spread +15% · spread cap +40
 분열탄 각성 · 파편이 한 번 더 분열	Cluster awakened: shards split again
 블랙홀 확률 ×1.3	Black hole chance ×1.3
@@ -1866,9 +1866,9 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 드론 +2대	+2 drones
 드론 속도 +30%	Drone speed +30%
 드론이 부순 값 ×1.5	Drone salvage value ×1.5
-모든 값 +10%	All value +10%
-적금 이자 +2% · 상인 물건 −15%	Savings interest +2% · merchant −15%
-모든 값 ×1.2	All value ×1.2
+모든 값 +10%	All values +10%
+적금 이자 +2% · 상인 물건 −15%	Savings interest +2% · prices −15%
+모든 값 ×1.2	All values ×1.2
 점	pts
 빌드 · 계열	Build · Families
 칸 단계 · 끼운 부품 · 타는 배가 점수 — 3 · 6 · 9점마다 보너스	Node levels · equipped parts · your ship add points — bonus at 3 · 6 · 9
@@ -1906,9 +1906,9 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 부품 가게 해금 — 늘 열림 · 출동마다 진열 바뀜 · 청구서 두 장마다 떠돌이 상인(희귀 이상 한 칸 · 공짜 새로고침) · 부품 칸 5개에 구매해서 장착	Parts shop — always open · stock changes every run · a traveling merchant visits every two bills (one rare+ slot · free reroll) · buy parts for your five slots
 출동마다 진열 바뀜 · 청구서 두 장마다 떠돌이 상인 · 카드에 올리면 장착할 칸이 깜빡임	Stock changes every run · merchant every two bills · hover a card to blink its slot
 go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. 그날은 좋은 물건이 하나는 꼭 끼어 있고, 새로고침 한 번은 공짜다.	go|Every two bills a *traveling merchant* drops off goods here. That day there's always at least one good piece, and one reroll is free.
-모든 무기의 발동 확률 ×1.5 · 무기 하나 이상 보유 시 구매 가능	All weapons trigger ×1.5 · needs at least one weapon
-열쇠 필요	Needs a key
-무기 하나 이상 필요	Needs a weapon first
+모든 무기의 발동 확률 ×1.5 · 무기 하나 이상 보유 시 구매 가능	Weapon trigger chance ×1.5 · requires a weapon
+열쇠 필요	Key required
+무기 하나 이상 필요	Weapon required
 오늘 납부일	Due today
 </color> <color=#9fdcff>· 방어막</color>	</color> <color=#9fdcff>· Shield</color>
 청구서를 한 장도 못 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.	Closed before paying a single bill. The debt is gone; the pilot's experience remains.
@@ -1927,7 +1927,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 공짜 표 다 쓰면 닫기	Use all free tickets to close
 <color=#9ff0bf>빈 칸에 바로 장착</color>	<color=#9ff0bf>Empty slot · equips now</color>
 지금	Now
-빠짐	comes out
+빠짐	removed
 <color=#5f6878>비어 있음</color>	<color=#5f6878>Empty</color>
 호송 계약	Convoy Contract
 판마다 금고 호송대가 한 번 더 지나감 · 2단계 큰 금고 컨테이너 · 3단계 두 줄	One more vault convoy each run · Lv2 big vault container · Lv3 two rows
@@ -2019,7 +2019,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 단단한 잔해의 약점을 맞히면 한 번에 파괴 · 약점은 3초마다 이동	Hit weak points: one-shot · move every 3s
 사건 예고 2초 → 5초 · 사건 잔해 값 +30%	Event warning 5s · event debris +30%
 판마다 화력/값/연료 중 하나 ×2 · 하나 ×0.7	Each run: one of power, value, fuel ×2 · one ×0.7
-빚이 있으면 모든 값 +40% · 없으면 −10%	In debt: all value +40% · debt-free: −10%
+빚이 있으면 모든 값 +40% · 없으면 −10%	In debt: all values +40% · debt-free: −10%
 빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴	Pulls escaping convoys back once
 연료가 바닥나면 한 번 3초 되살아남	Revive once for 3s
 10초마다 화력 +10% (최대 ×2) · 처음 10초 화력 −30%	Firepower +10%/10s (max ×2) · first 10s −30%
