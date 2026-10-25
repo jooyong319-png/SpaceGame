@@ -148,7 +148,7 @@ namespace SalvageRun.Orbit
         readonly List<string> dlgQueue = new List<string>();                   // 조종실로 돌아오면 차례로
         public void SawEvent(int k) { string id = "ev" + k; if (!sim.M.flags.Contains("dlg:" + id) && !dlgQueue.Contains(id)) dlgQueue.Add(id); }
         public void SawChain() { if (!sim.M.flags.Contains("dlg:chain") && !dlgQueue.Contains("chain")) dlgQueue.Add("chain"); }
-        string dlgId, dlgPend; int dlgI; float dlgShown, dlgHold, dlgRep, dlgAge, dlgPendT; bool dlgLog;
+        string dlgId, dlgPend; int dlgI; float dlgShown, dlgFullT, dlgAge, dlgPendT, dlgGap; bool dlgLog;
         Rect dlgSkipR, dlgLogR; GUIStyle dlgText;
         public bool DlgOn => dlgId != null;
         public void TestDlg(string id) => DlgStart(id, true);          // 에디터 시험용
@@ -163,10 +163,10 @@ namespace SalvageRun.Orbit
             string f = "dlg:" + id;
             if (!force && sim.M.flags.Contains(f)) return;
             if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f);
-            dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgHold = 0;
+            dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgFullT = 0;
             OrbitSfx.Play("tick", 0.6f, 0.02f, 0f);
         }
-        void DlgEnd() { dlgId = null; dlgLog = false; game.Save(); }
+        void DlgEnd() { dlgId = null; dlgLog = false; dlgGap = 0.8f; game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
 
         static string DlgWhoOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? "yoon" : ln.Substring(0, p); }
         static string DlgTextOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? ln : ln.Substring(p + 1); }
@@ -208,6 +208,7 @@ namespace SalvageRun.Orbit
         void DlgTriggers()
         {
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
+            if (dlgGap > 0) { dlgGap -= Time.unscaledDeltaTime; return; }
             if (dlgId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen || lottoOpen || loanOpen) return;   // 10-19 Y1 설정 창 위에 대사가 겹쳐 떴다
             if (dlgPend != null)
             {
@@ -239,8 +240,8 @@ namespace SalvageRun.Orbit
             float dt = Time.unscaledDeltaTime; dlgAge += dt;
             var lines = Scenes[dlgId];
             string t = DlgTextOf(lines[dlgI]);
-            if (dlgShown < DlgLen(t)) dlgShown += dt * 32;
-            if (dlgAge < 0.25f) return true;                                   // 방에 들어온 그 클릭이 첫 줄을 넘기지 않게
+            if (dlgShown < DlgLen(t)) dlgShown += dt * 32; else dlgFullT += dt;
+            if (dlgAge < 0.6f) return true;                                    // 방에 들어온 그 클릭이 첫 줄을 넘기지 않게 (10-25 0.25 → 0.6 · 쏘던 연타가 이어졌다)
             bool adv = false;
             if (kb != null)
             {
@@ -252,16 +253,10 @@ namespace SalvageRun.Orbit
             {
                 var mp = ms.position.ReadValue(); var gp = new Vector2(mp.x / scale, (Screen.height - mp.y) / scale - oy);
                 if (ms.leftButton.wasPressedThisFrame)
-                {
-                    dlgHold = 0; dlgRep = 0;
+                {   // 10-25 「누르고 있으면 빨리」 뺐다 — 쏘던 손 그대로 대사가 몰아서 넘어갔다 · 한 번 누를 때 한 줄
                     if (dlgSkipR.Contains(gp)) { OrbitSfx.Play("tick", 0.5f); DlgEnd(); return true; }
                     if (dlgLogR.Contains(gp)) { dlgLog = !dlgLog; OrbitSfx.Play("tick", 0.4f); return true; }
                     adv = true;
-                }
-                else if (ms.leftButton.isPressed && !dlgLog)
-                {   // 누르고 있으면 빨리
-                    dlgHold += dt;
-                    if (dlgHold > 0.45f) { dlgRep -= dt; if (dlgRep <= 0) { dlgRep = 0.14f; adv = true; } }
                 }
             }
             if (adv) DlgAdvance();
@@ -274,8 +269,9 @@ namespace SalvageRun.Orbit
             if (dlgLog) { dlgLog = false; return; }
             var lines = Scenes[dlgId];
             int total = DlgLen(DlgTextOf(lines[dlgI]));
-            if (dlgShown < total) { dlgShown = total; return; }
-            dlgI++; dlgShown = 0;
+            if (dlgShown < total) { dlgShown = total; dlgFullT = 0; return; }
+            if (dlgFullT < 0.35f) return;                                      // 다 보인 줄은 잠깐은 머문다 — 두 번 빨리 눌러 한 줄을 못 읽고 지나갔다
+            dlgI++; dlgShown = 0; dlgFullT = 0;
             if (dlgI >= lines.Length) DlgEnd();
             else OrbitSfx.Play("tick", 0.35f, 0.02f, 0f);
         }
