@@ -96,7 +96,7 @@ namespace SalvageRun.Orbit
             if (big != null && white != null) return;
             var font = Resources.Load<Font>("Galmuri11");
             GUIStyle S(int size, Color c, TextAnchor a = TextAnchor.UpperLeft)
-            { var s = new GUIStyle(GUI.skin.label) { font = font, fontSize = size, alignment = a, richText = true, wordWrap = false }; s.normal.textColor = c; return s; }
+            { var s = new GUIStyle(GUI.skin.label) { font = font, fontSize = size, alignment = a, richText = true, wordWrap = false }; s.normal.textColor = s.hover.textColor = c; return s; }   // 10-25 hover 색이 기본(밝은 회색)이라 마우스를 올리면 증서 종이 위 종목 이름이 흰 글씨로 사라졌다
             var text = new Color(0.87f, 0.89f, 0.92f); var gray = new Color(0.51f, 0.56f, 0.64f);
             big = S(20, Color.white); label = S(14, text); dim = S(12, gray); small = S(11, gray); small.wordWrap = true;
             cost = S(13, SweepGame.Amber, TextAnchor.UpperRight); head = S(12, gray); title = S(34, SweepGame.Amber2, TextAnchor.MiddleCenter);
