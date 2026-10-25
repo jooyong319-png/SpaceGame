@@ -1215,7 +1215,7 @@ go|…근데 요즘 주워 오는 것마다 *케슬러 발사* 딱지가 붙어 
 anc|궤도일보 서 기자입니다. 아, 대표님이시죠? 저희 신문 늘 봐 주셔서 감사해요.	anc|Reporter Seo, Orbit Daily. Oh, you're the boss? Thanks for always reading our paper.
 anc|대표님이 한 일은 전부 기사가 돼요. 조종실 오른쪽 위 모니터를 누르면 지난 기사를 볼 수 있어요.	anc|Everything you do becomes news. Click the monitor at the top right of the cockpit to read past articles.
 anc|「*내일 1면 고르기*」를 누르면 다음 출동 때 어느 기사가 1면에 실릴지 정하실 수 있어요. 1면 소식은 시세를 더 크게 흔들어요.	anc|Press "*Pick tomorrow's front page*" to choose which story leads on your next run. Front page news shakes prices harder.
-anc|…사실 제보 하나를 받았는데요. 케슬러 발사 위성이 *수명보다 훨씬 일찍* 부서진대요. 확인되면 꼭 1면에 싣고 싶어요.	anc|…Actually, I got a tip. Kessler Launch satellites are breaking down *way before their rated lifespan*. If it checks out, I want it on the front page.
+anc|…사실 제보 하나를 받았는데요. 케슬러 발사 위성이 *수명보다 훨씬 일찍* 부서진대요. 확인되면 꼭 1면에 싣고 싶어요.	anc|…Actually, I got a tip. Kessler Launch satellites are breaking down *much sooner than rated*. If it checks out, I want it on the front page.
 yoon|아, 하나 알려 줄게. 이제 청소선은 *쏠 때마다 연료*를 먹어.	yoon|Oh, one more thing. The sweeper now *burns fuel with every shot*.
 yoon|손을 떼면 안 쏘고 연료도 덜 닳아. 가만히 있어도 조금씩은 닳지만.	yoon|Let go and it stops firing and burns less. It still drains a little even when idle.
 yoon|그러니까 *뭉친 데*를 골라서 쏴. 같은 연료로 더 많이 부수는 게 실력이야.	yoon|So aim at *clusters*. Breaking more with the same fuel — that's skill.
@@ -1223,7 +1223,7 @@ yoon|왼쪽 단추를 *누르고 있는 동안* 쏴. 전탄 발사는 한 번에
 anc|방금 왼쪽에서 흘러온 건 *연료 보급선*이에요.	anc|That thing drifting in from the left is a *fuel supply ship*.
 anc|연료통을 부수면 연료가 차요. 판이 그만큼 길어지죠.	anc|Break the fuel canister to refuel. Your run gets that much longer.
 anc|오른쪽 위 *충돌 사고* 보셨죠? 위성끼리 부딪쳐 파편 서른 개가 한꺼번에 쏟아져요.	anc|See the *collision* top right? Satellites crashed and thirty shards spilled out at once.
-anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿 — *연쇄*가 붙어요.	anc|Hit the cluster before it spreads — many at once, and a *chain* kicks in.
+anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿 — *연쇄*가 붙어요.	anc|Hit the cluster before it spreads — break several at once to start a *chain*.
 anc|*파편 폭풍*은 왼쪽에서 고철이 줄줄이 쏟아지는 거예요.	anc|A *debris storm* is scrap pouring in from the left.
 anc|크기가 큰 무기로 길목을 막고 서 있으면 저절로 쓸려 들어와요.	anc|Park a big weapon in its path and the scrap sweeps right in.
 anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 돌아요.	anc|A *vault convoy* passed by. Several vault satellites circling in a line.
@@ -1249,8 +1249,8 @@ anc|증거가 없어서 아직 기사로는 못 써요. 궤도에서 이상한 �
 yoon|다섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels wrong to talk casually to someone on their fifth bill.
 yoon|앞으로는 *대표님*이라고 부를게요.	yoon|From now on I'll call you *boss*.
 yoon|그리고 대표님. 이건 제 혼잣말인데요.	yoon|And boss. This is me talking to myself.
-yoon|이번 분기에 케슬러 발사가 위성을 *두 배로* 쏜대요. 싸구려 부품으로.	yoon|This quarter Kessler Launch will fire *twice as many* satellites. With cheap parts.
-yoon|쓰레기가 늘면 청소선이 더 필요하고, 청소선이 늘면 대출도 늘죠. …저희 그룹은 *양쪽에서* 다 벌어요.	yoon|More junk means more sweepers, more sweepers means more loans. …Our group profits *from both ends*.
+yoon|이번 분기에 케슬러 발사가 위성을 *두 배로* 쏜대요. 싸구려 부품으로.	yoon|This quarter Kessler Launch will launch *twice as many* satellites. With cheap parts.
+yoon|쓰레기가 늘면 청소선이 더 필요하고, 청소선이 늘면 대출도 늘죠. …저희 그룹은 *양쪽에서* 다 벌어요.	yoon|More junk means more sweepers; more sweepers means more loans. …Our group profits *from both ends*.
 yoon|못 들은 걸로 해 주세요. 저는 창구 직원일 뿐이니까.	yoon|Pretend you didn't hear that. I'm just a teller.
 han|대표님, 한 주임이에요! 케슬러 금융 주식 보셨어요?	han|Boss, it's Han! Did you see Kessler Finance stock?
 han|청소선 대출이 늘 때마다 오른대요. *쓰레기가 많을수록 돈 버는 회사*라니, 웃기죠?	han|It goes up every time sweeper loans grow. *A company that profits from more junk* — funny, right?
@@ -1264,7 +1264,7 @@ go|케슬러 발사가 일부러 약하게 만든 설계도가 통째로 들어 
 go|이걸 누구한테 줄지는 네가 정해라. 난 고물상이지 기자가 아니거든.	go|Who gets it is your call. I'm a junk dealer, not a reporter.
 yoon|대표님이 칩을 가지고 계신 거, 알고 있어요.	yoon|I know you have the chip, boss.
 yoon|…걱정 마세요. 저도 이제 *어느 편인지* 정했으니까.	yoon|…Don't worry. I've decided *whose side I'm on* too.
-yoon|이건 창구 직원 말고, 제 이름으로 드리는 거예요. *케슬러 발사 내부 문서*.	yoon|This isn't from a teller, it's from me. *Kessler Launch internal documents*.
+yoon|이건 창구 직원 말고, 제 이름으로 드리는 거예요. *케슬러 발사 내부 문서*.	yoon|This isn't from a teller; it's from me. *Kessler Launch internal documents*.
 yoon|고 영감님 칩이랑 같이 보면… 1면에 실을지는 대표님이 정하세요.	yoon|Put it together with Old Go's chip… whether it runs on the front page is up to you.
 anc|궤도일보 호외입니다! *케슬러 그룹, 궤도 사업 전면 철수!*	anc|Orbit Daily extra! *Kessler Group pulls out of the orbital business entirely!*
 yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 봬요.	yoon|…I quit as of today, too. Next time, see you in orbit, not at the counter.
@@ -1314,12 +1314,12 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 새로 시작	New Game
 처음부터 · 지금 회사와 기록 삭제	Start over · wipes company and records
 시작하기	Start
-빚내서 산 청소선 한 척으로 궤도 청소	Clean the orbit with one sweeper bought on debt
+빚내서 산 청소선 한 척으로 궤도 청소	Clean the orbit with one sweeper bought on credit
 설정	Settings
 끝내기	Quit
 <size=11><color=#5f6878>v0.9 · 오늘도 궤도는 깨끗합니다 · Space = 이어하기</color></size>	<size=11><color=#5f6878>v0.9 · The orbit is clean today, too · Space = continue</color></size>
 <size=20><b><color=#ffb3a8>정말 처음부터 할까요?</color></b></size>	<size=20><b><color=#ffb3a8>Really start over?</color></b></size>
-<size=13>아래 내용이 모두 삭제되며 되돌릴 수 없음</size>	<size=13>Everything below will be erased and can't be undone</size>
+<size=13>아래 내용이 모두 삭제되며 되돌릴 수 없음</size>	<size=13>Everything below will be erased. This can't be undone.</size>
 대) · 청구서 	) · bill 
 \n모은 기사 	\nArticles 
  · 무한 궤도 	 · Endless Orbit 
@@ -1867,7 +1867,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영�
 드론 속도 +30%	Drone speed +30%
 드론이 부순 값 ×1.5	Drone salvage value ×1.5
 모든 값 +10%	All value +10%
-적금 이자 +2% · 상인 물건 −15%	Savings interest +2% · merchant prices −15%
+적금 이자 +2% · 상인 물건 −15%	Savings interest +2% · merchant −15%
 모든 값 ×1.2	All value ×1.2
 점	pts
 빌드 · 계열	Build · Families
