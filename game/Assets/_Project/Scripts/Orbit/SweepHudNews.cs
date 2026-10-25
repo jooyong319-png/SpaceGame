@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit
             }
             GUI.EndScrollView();
             int scoops = 0; foreach (var it in M.news) if (it.kind == "scoop") scoops++;
-            Lbl(new Rect(box.x + 12, box.yMax - 30, 300, 18), Loc.T("모은 기사 ") + total + Loc.T(" · 특종 ") + scoops + Loc.T(" / 6 · 파산해도 유지"), small);
+            Lbl(new Rect(box.x + 12, box.yMax - 30, 300, 18), Fit(Loc.T("모은 기사 ") + total + Loc.T(" · 특종 ") + scoops + Loc.T(" / 6 · 파산해도 유지"), 11, 296, small), small);   // 10-25 영어가 두 줄로 넘쳤다
             // 전문
             if (newsSel < 0 && total > 0) { newsSel = total - 1; M.news[newsSel].read = true; }
             var pr = new Rect(box.x + 322, box.y + 36, box.width - 332, box.height - 46);   // 10-08 시안 2: 닫기를 종이 위 줄로 — 종이 모서리를 덮지 않게

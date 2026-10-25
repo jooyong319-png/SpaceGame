@@ -481,7 +481,7 @@
 베테랑 조종사	Veteran Pilot
 연료 +20%	Fuel +20%
 단골 고객	Loyal Customer
-모든 값 ×1.3	All value ×1.3
+모든 값 ×1.3	All values ×1.3
 정비 요령	Maintenance Tricks
 트리 -15%	Tree -15%
 드론 +1 (해금 뒤)	+1 drone (after unlock)
@@ -495,14 +495,14 @@
 범위	Range
 주 무기 범위 +4%	Main weapon range +4%
 시작 돈	Starting Cash
-새 회사 시작 돈 +60	Start cash +60 per company
+새 회사 시작 돈 +60	Starting cash +60 per company
 행운	Luck
 치명타 확률 +3%	Crit chance +3%
 시세	Market Value
-모든 값 +6%	All value +6%
+모든 값 +6%	All values +6%
 청구 기한	Bill Deadline
 첫 청구서 기한 +1판	First bill due +1 run
-대출 한도	Loan limit
+대출 한도	Loan Limit
 대출 한도 +20%	Loan limit +20%
 가게 할인	Shop Discount
 가게 값 −5%	Shop prices −5%
@@ -511,7 +511,7 @@
 연쇄 반경	Chain Radius
 폭발 · 연쇄 반경 +6%	Blast · chain radius +6%
 예비 열쇠	Spare Key
-새 회사 시작 열쇠 +1	Start keys +1 per company
+새 회사 시작 열쇠 +1	Starting keys +1 per company
 낡은 청소선	Old Sweeper
 빔	Beam
 처음부터 있는 배. 한 점을 겨누는 빔 · 특출난 건 없지만 모자란 것도 없음	The ship you start with. A beam aimed at one point · nothing flashy, nothing lacking
@@ -530,7 +530,7 @@
 미사일선	Missile Ship
 유도 미사일	Homing Missiles
 쫓기	Seek
-누르고 있으면 작은 미사일이 연속 발사되어 조준점 둘레 잔해를 스스로 추적 — 빗나가지 않지만 한 발이 약함	Hold to launch a stream of small missiles that pick and chase debris around the aim point — never miss, but each is small
+누르고 있으면 작은 미사일이 연속 발사되어 조준점 둘레 잔해를 스스로 추적 — 빗나가지 않지만 한 발이 약함	Hold to launch small missiles that track debris around the aim point · they never miss, but each hit is weak
 냉동선	Frost Ship
 서리 포	Frost Cannon
 얼려 깨기	Freeze & Shatter
@@ -554,7 +554,7 @@
 미사일 위력	Missile Power
 미사일 한 발 피해 +1 (단계마다)	Damage per missile +1 (per level)
 탐지 범위	Lock Range
-조준점 둘레 고르는 범위 +10 (단계마다) — 세 단계마다 한 번에 한 발 더	Target search range around the aim point +10 (per level) — one more missile every three levels
+조준점 둘레 고르는 범위 +10 (단계마다) — 세 단계마다 한 번에 한 발 더	Target search range around the aim point +10 (per level) · one more missile per volley every three levels
 미사일 증폭	Missile Boost
 미사일 화력 +10% (단계마다)	Missile firepower +10% (per level)
 서리 위력	Frost Power
@@ -1133,7 +1133,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <color=#f2c14e>우리</color>	<color=#f2c14e>Ours</color>
 모은 기사 	Articles 
  · 특종 	 · scoops 
- / 6 · 파산해도 유지	 / 6 · kept after bankruptcy
+ / 6 · 파산해도 유지	 / 6 · kept if bankrupt
 일째 · 	 · day 
 대 시절	 era
 특종	Scoop
