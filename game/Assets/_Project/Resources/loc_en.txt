@@ -1572,7 +1572,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 앞 칸 먼저	Previous node first
 열쇠 없음	No key
 돈 부족 · 	Not enough cash · 
-<size=12><color=#8a9bb3>공격 시 함께 발동</color></size>	<size=12><color=#8a9bb3>Fire along with your attacks</color></size>
+<size=12><color=#8a9bb3>공격 시 함께 발동</color></size>	<size=12><color=#8a9bb3>Triggers on attack</color></size>
 <size=12><color=#5f6878>구매한 무기 없음</color></size>	<size=12><color=#5f6878>No weapons owned</color></size>
 <size=12><color=#ffb3ea>★ 내일 1면</color>  	<size=12><color=#ffb3ea>★ Tomorrow's front page</color>  
   <color=#8a93a3>· 출동하면 발행</color></size>	  <color=#8a93a3>· published when you launch</color></size>
@@ -1590,7 +1590,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 <size=12><color=#ffb3a8>근성 화력 <b>+	<size=12><color=#ffb3a8>Grit firepower <b>+
 <size=12><color=#9ff0bf>●</color> 장 열림 · <color=#8a9bb3>매매는 조종실</color></size>	<size=12><color=#9ff0bf>●</color> Market open · <color=#8a9bb3>trade in the cockpit</color></size>
 <size=12>내 주식 <b>	<size=12>My stocks <b>
-<size=12><color=#9fe8ff>행성 투자 값 <b>+20%</b></color></size>	<size=12><color=#9fe8ff>Planet investing value <b>+20%</b></color></size>
+<size=12><color=#9fe8ff>행성 투자 값 <b>+20%</b></color></size>	<size=12><color=#9fe8ff>Planet investment value <b>+20%</b></color></size>
 <size=12><color=#ff8a7a>분노 화력 <b>+	<size=12><color=#ff8a7a>Rage firepower <b>+
 전탄 발사 준비 · Space	Full salvo ready · Space
 치명타!	Crit!
@@ -1603,14 +1603,14 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 한 점	Point
 열림	Open
 잠김	Locked
-무기 효과 열림	Weapon effects open
+무기 효과 열림	Weapon effects unlocked
 발동 	Proc 
 특화 	Specialty lv 
 단계	 
 없음	None
 굵기 +50%	Width +50%
 굵기 +50% · 열 축적	Width +50% · heat buildup
-7번 튐	Bounces 7 times
+7번 튐	7 bounces
 7번 · 튈수록 ×1.2	7 bounces · ×1.2 per bounce
 각성!	Awakened!
 부품 가게 열림	Parts Shop open
@@ -1635,7 +1635,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 반경 +	Radius +
 마지막 5초 ×2	Last 5s ×2
 대	 drones
-초마다	s each
+초마다	s interval
 거리 	Reach 
 둘씩	Two at a time
 하나씩	One at a time
