@@ -240,7 +240,9 @@ namespace SalvageRun.Orbit
                 if (gj != null)
                 {
                     Vector3 gsp = game.WorldToScreen(game.PxToWorld(gj.x, gj.y));    // 🛰 관문 바로 위에 따라다닌다 (09-26 — 위 가운데 막대가 화면을 가렸다)
-                    var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp((Screen.height - gsp.y) / scale - oy - 84, evWarnT > 0 ? 116 : 60, RefH - 120), 220, sim.GateReady ? 30 : 42);   // 10-10 방어막이면 두 줄 — 30 이면 아랫줄이 잘렸다 · 사건 예고 띠가 떠 있으면 띠 아래로 (띠 제목을 덮었다)
+                    float gH = sim.GateReady ? 30 : 42, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 10-25 잔해가 1.3배로 커져 이름표가 관문 그림(육각 막 반지름 84) 위쪽을 가렸다 — 그림 바깥 위로
+                    if (gTop < gMinY) gTop = gY0 + 90;                                  // 관문이 화면 위쪽이면 그림 아래로
+                    var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp(gTop, gMinY, RefH - 120), 220, gH);   // 10-10 방어막이면 두 줄 — 30 이면 아랫줄이 잘렸다 · 사건 예고 띠가 떠 있으면 띠 아래로 (띠 제목을 덮었다)
                     if (chipArea.width > 0 && gr.yMax > chipArea.yMin - 4 && gr.y < chipArea.yMax + 4 && gr.xMax > chipArea.xMin - 6) gr.x = Mathf.Max(8, chipArea.xMin - 6 - gr.width);   // 10-10 오른쪽 위 관문 이름표가 주식 칩을 덮었다 — 칩 왼쪽으로
                     if (sim.Practice && gr.y < 162 && gr.xMax > vw / 2 - 236 && gr.x < vw / 2 + 236) gr.y = 162;   // 누르기 연습 판(위 가운데) 밑에 깔렸다
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.85f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
