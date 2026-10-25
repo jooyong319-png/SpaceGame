@@ -409,7 +409,7 @@ namespace SalvageRun.Orbit
                 RowFx(i, row); if (i < stockRowPos.Length) stockRowPos[i] = new Vector2(row.xMax - 50, row.center.y);
                 double ch = mk.Change(i, 20);
                 string arrow = st.pushLeft > 0 ? (st.push > 0 ? " <color=#ff5c5c>▲</color>" : " <color=#5494ff>▼</color>") : "";
-                Lbl(new Rect(row.x + 6, row.y + 1, 170, 20), "<size=13>" + (st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + "</size>" + arrow, label);
+                Lbl(new Rect(row.x + 6, row.y + 1, 170, 20), Fit((st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + arrow, 13, 160, label, 10), label);   // 10-25 영어 「Sweeper Shipyard ▲」 화살표가 업종 글자에 붙었다
                 Lbl(new Rect(row.x + 170, row.y + 1, 80, 20), "<size=10><color=#5f6878>" + d.sector + "</color></size>", label);
                 Lbl(new Rect(row.x, row.y + 1, row.width - 80, 20), "<size=13>" + st.price.ToString("0.0") + "</size>", cost);
                 Lbl(new Rect(row.x, row.y + 1, row.width - 6, 20), "<size=13>" + (ch >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + (ch * 100).ToString("0.0") + "%</color></size>", cost);
@@ -439,7 +439,7 @@ namespace SalvageRun.Orbit
             float py = Mathf.Clamp(Yp((float)ss.price), g.y + 2, g.yMax - 2);
             GUI.color = new Color(1f, 0.87f, 0.58f, 0.95f); GUI.DrawTexture(new Rect(g.xMax + 2, py - 8, 50, 16), white); GUI.color = Color.white;
             Lbl(new Rect(g.xMax + 2, py - 8, 50, 16), "<size=10><b><color=#2a1a05>" + ss.price.ToString("0.0") + "</color></b></size>", center);
-            Lbl(new Rect(g.x + 4, g.y + 2, 200, 16), "<size=11><color=#8a9bb3>" + Market.Defs[si].name + " · " + Market.Defs[si].desc + "</color></size>", small);
+            Lbl(new Rect(g.x + 4, g.y + 2, g.width - 8, 16), "<size=11><color=#8a9bb3>" + Market.Defs[si].name + " · " + Market.Defs[si].desc + "</color></size>", small);
             // 보유 · 사고팔기
             float y = g.yMax + 6;
             string hold = ss.shares > 0 ? Loc.T("보유 ") + KNum.Fmt(ss.shares * ss.price) + "  " + (ss.shares * ss.price >= ss.cost ? "<color=#ff5c5c>+" : "<color=#5494ff>") + ((ss.shares * ss.price / ss.cost - 1) * 100).ToString("0.0") + "%</color>" : Loc.T("<color=#5f6878>보유 없음</color>");
@@ -474,6 +474,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, 0.08f); GUI.DrawTexture(new Rect(r.x + 10, y + 2, r.width - 20, 1), white); GUI.color = Color.white;
             for (int k = 0; k < 3 && k < MS.news.Count; k++)
             {
+                if (y + 5 + k * 18 + 16 > r.yMax - 2) break;                       // 10-25 내부자 줄이 있으면 셋째 줄이 창 밖으로 넘쳤다
                 var nw = MS.news[MS.news.Count - 1 - k];
                 if (k == 0) Marquee(new Rect(r.x + 12, y + 5, r.width - 24, 18), "<color=#ffdf95>" + Loc.TC(nw.head) + "</color>", 11, label);   // 맨 윗줄만 흐른다 — 셋이 다 흐르면 어지럽다
                 else Lbl(new Rect(r.x + 12, y + 5 + k * 18, r.width - 24, 18), "<size=11><color=#8a9bb3>" + Clip(Loc.TC(nw.head), 30) + "</color></size>", label);

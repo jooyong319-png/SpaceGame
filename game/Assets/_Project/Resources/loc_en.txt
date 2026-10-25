@@ -639,7 +639,7 @@
 . 값은 지구의 	. Value is said to be 
 배라고 한다.	× Earth's.
 민간 청소선 	Civilian sweeper heads to 
- 진출	 !
+ 진출	!
 궤도 청소부가 	Orbit Sweeper won a 
  청소 허가를 땄다. 관련 업계가 들썩인다.	 cleanup permit. Related sectors are buzzing.
 조	T
@@ -1371,9 +1371,9 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 크기	Size
 치명	Crit
 드론 몫	Drone earnings
-모든 값	All value
+모든 값	All values
 부착물	Attachments
-빚 갚는 몫	Debt share
+빚 갚는 몫	Debt repayment share
 수수료 0	Zero fees
 배당	Dividend
 연쇄 상한	Chain cap
@@ -1416,7 +1416,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
  / 5번	 / 5
 조종실로	To Cockpit
 정비고	Workshop
-시세는 출동 중에만 변동 · 여기서 매수하고, 출동 중엔 S로 보며 매도	Prices only move during runs · buy here, watch with S during a run, then sell
+시세는 출동 중에만 변동 · 매매는 여기서, 출동 중엔 S로 시세만 확인	Prices only move during runs · trade here, check prices with S during runs
 <size=11><color=#ffc2b8>빚 명세서</color></size>	<size=11><color=#ffc2b8>Debt Statement</color></size>
 <size=12><b><color=#bff4ff>KESSLER // 청구</color></b></size>	<size=12><b><color=#bff4ff>KESSLER // BILL</color></b></size>
 <size=12><color=#d8ccff>무한 궤도</color></size>	<size=12><color=#d8ccff>Endless Orbit</color></size>
@@ -1438,7 +1438,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 대출로	Loan
  빌려 납부 · 빚 +	 borrowed to pay · debt +
  부족</color>	 short</color>
-<color=#9ff0bf>지금 납부 가능</color>	<color=#9ff0bf>You can pay now</color>
+<color=#9ff0bf>지금 납부 가능</color>	<color=#9ff0bf>Payment available</color>
 <color=#7fcfe0>대출 한도 부족</color>	<color=#7fcfe0>Loan limit too low</color>
 6초	6s
 30초	30s
@@ -1465,7 +1465,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 </color>   저가 <color=	</color>   Low <color=
 </color>   거래량 	</color>   Volume 
      <color=#f2c14e>— 5이평</color>  <color=#b69cff>— 20이평</color>	     <color=#f2c14e>— MA5</color>  <color=#b69cff>— MA20</color>
-  <color=#ffdf95>- - 내 평균</color>	  <color=#ffdf95>- - my avg</color>
+  <color=#ffdf95>- - 내 평균</color>	  <color=#ffdf95>- - My avg</color>
 >최고 	>High 
 >최저 	>Low 
 분 전	m ago
@@ -1484,7 +1484,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=10><color=#9ff0bf>●</color> <color=#c8d0dc>매매는 조종실에서만 · 출동 중엔 잠김</color></size>	<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>Cockpit-only trading · locked on runs</color></size>
 <size=13><b><color=#ffcf6e>■ 시세 멈춤</color></b></size>	<size=13><b><color=#ffcf6e>■ Prices frozen</color></b></size>
 <size=10><color=#c8b88a>출동하면 다시 변동 · 지금 매수하면 출동 중 시세 변동</color></size>	<size=10><color=#c8b88a>Resumes on launch · buy now to ride the swings</color></size>
-내 잔고	My Holdings
+내 잔고	My holdings
 보유	Holdings
 평균가	Avg price
 현재가	Price
