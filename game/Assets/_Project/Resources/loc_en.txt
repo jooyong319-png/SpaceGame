@@ -1658,7 +1658,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 금고 위성 +	Vault satellite +
 부착물 +	Attachments +
 연쇄 보너스 상한 +	Chain bonus cap +
-빚 갚는 몫 −	Debt repay share −
+빚 갚는 몫 −	Debt repayment share −
 주식 수수료 0	Stock fee 0
 배당 +	Dividend +
 둘이 같음 — 잭팟! 표값 2배	A pair — jackpot! Double the ticket price
@@ -1671,9 +1671,9 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
  공짜	 free
 황금 셋! 판 벌이 × 10 + 	Three gold! Run earnings × 10 + 
 연료 +2초	Fuel +2s
-<color=#bff4ff>출동하면 지금 궤도 · </color><color=#ffdf95>	<color=#bff4ff>Launch goes to · </color><color=#ffdf95>
+<color=#bff4ff>출동하면 지금 궤도 · </color><color=#ffdf95>	<color=#bff4ff>Launch orbit · </color><color=#ffdf95>
  · 오늘도 궤도는 깨끗합니다 · Space = 이어하기</color></size>	 · The orbit is clean today, too · Space = continue</color></size>
-저장 파일 손상 · 마지막 정상 저장으로 복구	Your save was damaged, so the last good save was restored
+저장 파일 손상 · 마지막 정상 저장으로 복구	Save damaged · last good save restored
 저장을 읽지 못해 새로 시작 · 손상된 저장은 따로 보관	Could not read your save, starting fresh · the damaged save was kept aside
 창 비율	Window ratio
 창 크기	Window size
@@ -1688,7 +1688,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 아직 · 잠김	Not yet · locked
 <size=11><color=#8a93a3>휠 = 확대 · 끌기 = 이동 · Shift+누르기 = 다섯 번</color></size>	<size=11><color=#8a93a3>Wheel = zoom · Drag = move · Shift+click = ×5</color></size>
 <color=#e8f1fb>청소선</color>	<color=#e8f1fb>Sweeper</color>
-여기서 다섯 갈래로 뻗어 나감. 칸에 마우스를 올리면 여기에 설명 표시 — 꺾쇠가 움직이는 칸은 지금 구매 가능.	Five branches grow from here. Hover a tile to see it here — tiles with moving corner marks are available now.
+여기서 다섯 갈래로 뻗어 나감. 칸에 마우스를 올리면 여기에 설명 표시 — 꺾쇠가 움직이는 칸은 지금 구매 가능.	Five branches grow from here. Hover over a tile for details — tiles with moving corner marks are available now.
 지금 	Now 
 구매 후 	After: 
 <color=#ff9b8f>+ 열쇠 1 (없음)</color>	<color=#ff9b8f>+ 1 key (you have none)</color>
@@ -1724,27 +1724,27 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 매수 잠김	Buy locked
 <color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>	<color=#c8b88a>Buy the [Brokerage Account] node to unlock buying</color>
 han|궤도 증권 한 주임입니다! 케슬러 사은품 주식, 잘 들어와 있네요 대표님.	han|Han from Orbit Exchange! Your Kessler gift shares arrived safely, boss.
-han|종목은 여덟 개 — 먼 항로가 열리면 새로 상장되는 것도 있어요. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|Eight stocks — more get listed as far routes open. All tied to orbit work. Clean up Jupiter and *Jupiter Shipping* climbs; drop a meteor and *Earth Fuel Corp* wobbles.
+han|종목은 여덟 개 — 먼 항로가 열리면 새로 상장되는 것도 있어요. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|Eight stocks — more get listed as distant routes open. All tied to orbit work. Clean up Jupiter and *Jupiter Shipping* climbs; when a meteor falls, *Earth Fuel Corp* wobbles.
 han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]* 칸부터. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|For now you can only *sell*. To buy, get the *[Brokerage Account]* node in the Workshop first. Break a gate and you get that planet's *reward stock* too.
 직접 매수 해금 — 증권에서 원하는 종목 매수 가능	Buying unlocked — buy any stock at the Exchange
 <color=#9ff0bf>주식 매도 시 납부 가능</color>	<color=#9ff0bf>Payable if you sell stock</color>
 청소선 할부 계약서	Sweeper Installment Contract
 물건	Item
-완납 시	Paid off
+완납 시	Upon payoff
  1척	 ×1
 12장 · 첫 장 	12 bills · first: 
 청소선 소유권 이전	Ship ownership transfers to you
 <color=#b8432f>계약 사은품 · 케슬러 그룹 주식</color>	<color=#b8432f>Signing gift · Kessler Group shares</color>
 평가 	Value 
 <size=16>서명</size>	<size=16>Sign</size>
-<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>	<size=11><color=#8a7f6a>Sign to get stamped and receive the gift shares</color></size>
+<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>	<size=11><color=#8a7f6a>Sign to stamp the contract and get gift shares</color></size>
 yoon|그럼 계약서부터. 여기 서명.	yoon|Contract first, then. Sign here.
 yoon|그건 사은품. 우리 그룹 주식이야. *증권* 쪽에서 언제든 팔 수 있어 — 청구서 낼 때 보태든가.	yoon|That's a gift. Our group's shares. Sell them anytime at the *Exchange* — put it toward a bill, whatever.
 yoon|또 왔네. 같은 배, 같은 조건. 서명만 해.	yoon|You again. Same ship, same terms. Just sign.
 yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영업이거든.	yoon|Same gift, too. We hand out our shares even when you go bust — that's sales.
 <color=#ff8a7a>새 주식 	<color=#ff8a7a>New shares 
 잠깐, 시간 멈춰 놨어. 왼쪽 단추를 <color=#ffdf95>쭉 누르고</color> 있어 봐.	Hold on, I froze time. Try <color=#ffdf95>holding</color> the left button.
-<size=13><color=#9fdcff>⏸ 시간 멈춤 · 연료 그대로</color></size>	<size=13><color=#9fdcff>⏸ Time frozen · fuel kept</color></size>
+<size=13><color=#9fdcff>⏸ 시간 멈춤 · 연료 그대로</color></size>	<size=13><color=#9fdcff>⏸ Time frozen · no fuel use</color></size>
 연습 1 / 2	Practice 1 / 2
 연습 2 / 2	Practice 2 / 2
 쭉 누르기	Hold
