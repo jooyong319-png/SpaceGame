@@ -203,6 +203,8 @@ namespace SalvageRun.Orbit
         // 언제 뜨나 — 방에 처음 들어갈 때 한 번 · 청구서를 갚고 조종실로 돌아왔을 때 (출동 중 · 로비 · 결산 화면엔 안 뜬다)
         // 🗨 10-10 사장님 「조종실을 지나갈 때마다 NPC 가 말한다」 — 밀린 대사는 출동에서 돌아와 조종실에 왔을 때만 (방을 오가는 길엔 안 나옴)
         bool dlgWindow, merchGreeted; int dlgLastFlow = -1;
+        // 💬 10-25 사장님 「조종실을 안 들르고 계속 출동하면 대사가 쌓였다가 한꺼번에」 → 출동 뒤 대사(사건 · 연쇄 · 연료 · 관문)는 그 판 결산 화면에서 바로 (결산 숫자가 다 오른 뒤 · 증서 · 상환 명세서 · 뉴스가 닫힌 뒤)
+        bool DlgNow => !OfferUp && !hireOpen && (flow == 2 && dlgWindow || flow == 1 && resultT <= 0 && !certOpen && !RpMiniOn && !newsOpen && !loanOpen && !lottoOpen);
         /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 2 = 증권 탭 깜빡 · 0 = 없음</summary>
         int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done") ? 2 : 0;
         void DlgTriggers()
@@ -222,9 +224,9 @@ namespace SalvageRun.Orbit
             else if (!merchGreeted && sim.ShopOpen && (flow == 1 || flow == 2) && (sim.S.offer == null || sim.S.offer.Count == 0) && paidT <= 0 && !certOpen && !loanOpen && !lottoOpen && !newsOpen)
             { merchGreeted = true; GoFlow(5);   // 10-19 T3: 부품 고르기(청구서 보상)가 남았으면 먼저 — 결산(flow 1)에선 OfferUp 이 거짓이라 가게에서 겹쳐 떴다
               bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); return; }
-            if (flow == 2 && dlgWindow && !OfferUp && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
-            if (flow == 2 && dlgWindow && sim.S.runs > 0) DlgStart("fuel");
-            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
+            if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
+            if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
+            if (dlgId == null && DlgNow && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 (오래 한 저장에 「첫 출동 수고했어」가 떴다)   // 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId != null) return;
             if (flow == 3) { if (sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("tour:stock")) sim.M.flags.Add("tour:stock"); DlgStart("bay"); }   // 🧭 정비고 첫 설명 (10-19 소감 7)
