@@ -55,7 +55,7 @@ namespace SalvageRun.Orbit
                 if (ratio >= 0.3)
                 {
                     bigAt = Time.unscaledTime + 0.3f; bigPlayed = false; bigTxt = ratio >= 0.5 ? Loc.T("초대박!") : Loc.T("대박!");
-                    bigSub = Market.Defs[i].name + " +" + (ratio * 100).ToString("0.0") + "%";
+                    bigSub = Market.Defs[i].name + " +" + P1(ratio).ToString("0.0") + "%";
                     for (int k = 0; k < rain.Length; k++) rain[k] = new Vector4(Random.value * vw, -Random.value * 200, 120 + Random.value * 160, Random.value);
                 }
             }
@@ -191,7 +191,9 @@ namespace SalvageRun.Orbit
             myIdx.Sort((a, b) => MyPct(b).CompareTo(MyPct(a)));
         }
         double MyTotal() { double v = 0, c = 0; foreach (var s in sim.Mk.M.st) if (s.shares > 0) { v += s.shares * s.price; c += s.cost; } return c > 0 ? v / c - 1 : 0; }
-        static string PctTxt(double v) => "<color=" + (v >= 0 ? UpHex : DnHex) + ">" + (v >= 0 ? "+" : "−") + System.Math.Abs(v * 100).ToString("0.0") + "%</color>";
+        /// <summary>비율 → 소수 한 자리 % (반올림 뒤 0 이면 0 — 10-26 「−0.0%」가 떴다)</summary>
+        public static double P1(double ratio) { double p = System.Math.Round(ratio * 100, 1); return p == 0 ? 0 : p; }
+        static string PctTxt(double v) { double p = P1(v); return p == 0 ? "<color=#9a8a70>0.0%</color>" : "<color=" + (p > 0 ? UpHex : DnHex) + ">" + (p > 0 ? "+" : "−") + System.Math.Abs(p).ToString("0.0") + "%</color>"; }
         bool Hot(int i) { var s = sim.Mk.M.st[i]; return s.pushLeft > 0 && s.push > 0; }
 
         /// <summary>조종실 — 창 오른쪽 위 주황 LED 시세판 (증권 탭 쪽). 누르면 증권 방으로</summary>

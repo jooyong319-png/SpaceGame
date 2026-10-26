@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
                 string arrow = st.pushLeft > 0 ? (st.push > 0 ? " <color=" + UpHex + ">▲</color>" : " <color=" + DnHex + ">▼</color>") : "";
                 // 10-09 다듬기: 영어 이름 · 설명이 길면 가격 · 작은 차트와 겹쳤다 (Saturn Ring Tours1,017.2) — 가격 앞 · 차트 앞까지만
                 string pxT = "<size=12>" + Tone(ch, Px(st.price)) + "</size>";
-                string chT = "<size=11>" + Tone(ch, (ch >= 0 ? "+" : "") + (ch * 100).ToString("0.0") + "%") + "</size>"; float pxR = row.width - Mathf.Max(52, rR.CalcSize(new GUIContent(chT)).x + 10);   // 10-21 「+338.3%」처럼 등락률이 길면 가격에 붙었다
+                string chT = "<size=11>" + Tone(ch, (P1(ch) >= 0 ? "+" : "") + P1(ch).ToString("0.0") + "%") + "</size>"; float pxR = row.width - Mathf.Max(52, rR.CalcSize(new GUIContent(chT)).x + 10);   // 10-21 「+338.3%」처럼 등락률이 길면 가격에 붙었다
                 float nameW = pxR - rR.CalcSize(new GUIContent(pxT)).x - 10;
                 L(row.x + 4, row.y + 1, nameW, Fit((st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + arrow, Loc.En ? 10 : 12, nameW, label, 8));
                 L(row.x + 4, row.y + Mathf.Max(rowH - 20, 16), row.width - 112, Fit("<color=#5f6878>" + d.sector + " · " + d.desc + "</color>", 9, row.width - 112, label, 6));   // 10-21 열 줄(32)이면 이름과 겹쳤다 — 이름 밑 16 아래로

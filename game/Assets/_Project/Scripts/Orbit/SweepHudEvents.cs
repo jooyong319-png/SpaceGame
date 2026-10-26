@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
             if (ev != 0 && ev != 3) OrbitSfx.Play("collide", 0.8f);
         }
         /// <summary>호송대처럼 발생 순간에야 자리가 정해지는 것</summary>
-        public void EventAt(double x, double y, double rad, string arrow) { tugAt = Time.unscaledTime; tugFuel = evGoEv == 0; tugDir = arrow == "◀" ? -1 : 1; tugStart = new Vector2(tugDir > 0 ? -30 : 990, (float)y); evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad; evGoT = Mathf.Max(evGoT, 1.8f); evGoArrow = arrow; }
+        public void EventAt(double x, double y, double rad, string arrow) { tugAt = (float)sim.R.t; tugFuel = evGoEv == 0; tugDir = arrow == "◀" ? -1 : 1; tugStart = new Vector2(tugDir > 0 ? -30 : 990, (float)y); evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad; evGoT = Mathf.Max(evGoT, 1.8f); evGoArrow = arrow; }
         /// <summary>떠돌이 소행성 · 운석 — 작은 표적 하나</summary>
         public void MarkAt(double x, double y, double rad, Color c, string label)
         {
@@ -197,9 +197,10 @@ namespace SalvageRun.Orbit
                 }
             }
             // 🚚 호송대 앞 예인선 — 행렬과 같은 속도 190px/초
-            if (now - tugAt < 7f)
+            float tugT = (float)sim.R.t - tugAt;   // 10-26 사장님 「보급선 뒤 물건이 뒤처져 따라간다」 — 셔틀은 실제 시간, 연료통은 게임 시간이라 연습 · 대화로 시간이 멈추면 셔틀만 앞서 갔다 → 게임 시간으로
+            if (tugT >= 0 && tugT < 7f)
             {
-                float t = now - tugAt;
+                float t = tugT;
                 float fa = Mathf.Clamp01(t / 0.3f);
                 if (tugFuel)
                 {   // ⛽ 10-17 사장님 「더 큰 걸 끌고 가게」 — 셔틀 밑에 큰 연료 탱크를 매달고 (연료통 잔해는 그대로 하나)
@@ -254,7 +255,7 @@ namespace SalvageRun.Orbit
                 if (h > 1)
                 {
                     var band = new Rect(0, y0 + (64 - h) / 2, vw, h);
-                    GUI.color = new Color(0.04f, 0.02f, 0.03f, Time.unscaledTime - tugAt < 7f ? 0.6f : 0.94f); GUI.DrawTexture(band, white);   // 10-10 0.8 이면 아래 연쇄 상자 숫자가 비쳤다 · 10-19 U1 호송대 · 보급 셔틀이 지나가는 동안은 반투명(띠 밑으로 짐이 가렸다)
+                    GUI.color = new Color(0.04f, 0.02f, 0.03f, sim.R.t - tugAt < 7f ? 0.6f : 0.94f); GUI.DrawTexture(band, white);   // 10-10 0.8 이면 아래 연쇄 상자 숫자가 비쳤다 · 10-19 U1 호송대 · 보급 셔틀이 지나가는 동안은 반투명(띠 밑으로 짐이 가렸다)
                     GUI.color = new Color(c.r, c.g, c.b, 0.28f);
                     float sw = 210, sc = Time.unscaledTime * 1.5f;
                     GUI.DrawTextureWithTexCoords(new Rect(0, band.y, sw, h), texStripe, new Rect(sc, 0, sw / 32f, h / 32f));

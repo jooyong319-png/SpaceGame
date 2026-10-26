@@ -1228,7 +1228,7 @@ yoon|왼쪽 단추를 *누르고 있는 동안* 쏴. 전탄 발사는 한 번에
 anc|방금 왼쪽에서 흘러온 건 *연료 보급선*이에요.	anc|That thing drifting in from the left is a *fuel supply ship*.
 anc|연료통을 부수면 연료가 차요. 판이 그만큼 길어지죠.	anc|Break the fuel canister to refuel. Your run gets that much longer.
 anc|오른쪽 위 *충돌 사고* 보셨죠? 위성끼리 부딪쳐 파편 서른 개가 한꺼번에 쏟아져요.	anc|See the *collision* top right? Satellites crashed and thirty shards spilled out at once.
-anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿 — *연쇄*가 붙어요.	anc|Hit the cluster before it spreads — break several at once to start a *chain*.
+anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿. *연쇄*가 붙어요.	anc|Hit the cluster before it spreads — break several at once to start a *chain*.
 anc|*파편 폭풍*은 왼쪽에서 고철이 줄줄이 쏟아지는 거예요.	anc|A *debris storm* is scrap pouring in from the left.
 anc|크기가 큰 무기로 길목을 막고 서 있으면 저절로 쓸려 들어와요.	anc|Park a big weapon in its path and the scrap sweeps right in.
 anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 돌아요.	anc|A *vault convoy* passed by. Several vault satellites circling in a line.
@@ -1729,7 +1729,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 매수 잠김	Buy locked
 <color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>	<color=#c8b88a>Buy the [Brokerage Account] node to unlock buying</color>
 han|궤도 증권 한 주임입니다! 케슬러 사은품 주식, 잘 들어와 있네요 대표님.	han|Han from Orbit Exchange! Your Kessler gift shares arrived safely, boss.
-han|종목은 여덟 개 — 먼 항로가 열리면 새로 상장되는 것도 있어요. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|Eight stocks — more get listed as distant routes open. All tied to orbit work. Clean up Jupiter and *Jupiter Shipping* climbs; when a meteor falls, *Earth Fuel Corp* wobbles.
+han|종목은 여덟 개. 먼 항로가 열리면 새로 상장되는 것도 있어요. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|Eight stocks — more get listed as distant routes open. All tied to orbit work. Clean up Jupiter and *Jupiter Shipping* climbs; when a meteor falls, *Earth Fuel Corp* wobbles.
 han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]* 칸부터. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|For now you can only *sell*. To buy, get the *[Brokerage Account]* node in the Workshop first. Break a gate and you get that planet's *reward stock* too.
 직접 매수 해금 — 증권에서 원하는 종목 매수 가능	Buying unlocked — buy any stock at the Exchange
 <color=#9ff0bf>주식 매도 시 납부 가능</color>	<color=#9ff0bf>Payable if you sell stock</color>
@@ -1744,9 +1744,9 @@ han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]
 <size=16>서명</size>	<size=16>Sign</size>
 <size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>	<size=11><color=#8a7f6a>Sign to stamp the contract and get gift shares</color></size>
 yoon|그럼 계약서부터. 여기 서명.	yoon|Contract first, then. Sign here.
-yoon|그건 사은품. 우리 그룹 주식이야. *증권* 쪽에서 언제든 팔 수 있어 — 청구서 낼 때 보태든가.	yoon|That's a gift. Our group's shares. Sell them anytime at the *Exchange* — put it toward a bill, whatever.
+yoon|그건 사은품. 우리 그룹 주식이야. *증권* 쪽에서 언제든 팔 수 있어. 청구서 낼 때 보태든가.	yoon|That's a gift. Our group's shares. Sell them anytime at the *Exchange* — put it toward a bill, whatever.
 yoon|또 왔네. 같은 배, 같은 조건. 서명만 해.	yoon|You again. Same ship, same terms. Just sign.
-yoon|사은품도 그대로. 우리 주식은 망해도 또 줘 — 그게 영업이거든.	yoon|Same gift, too. We hand out our shares even when you go bust — that's sales.
+yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업이거든.	yoon|Same gift, too. We hand out our shares even when you go bust — that's sales.
 <color=#ff8a7a>새 주식 	<color=#ff8a7a>New shares 
 잠깐, 시간 멈춰 놨어. 왼쪽 단추를 <color=#ffdf95>쭉 누르고</color> 있어 봐.	Hold on, I froze time. Try <color=#ffdf95>holding</color> the left button.
 <size=13><color=#9fdcff>⏸ 시간 멈춤 · 연료 그대로</color></size>	<size=13><color=#9fdcff>⏸ Time frozen · no fuel use</color></size>

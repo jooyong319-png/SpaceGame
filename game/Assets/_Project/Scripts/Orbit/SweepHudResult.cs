@@ -138,7 +138,7 @@ namespace SalvageRun.Orbit
                 {
                     double d = v1 - v0; string hx = d >= 0 ? "#ff5c5c" : "#5494ff";
                     Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), Loc.T("<size=16>내 주식 이번 판</size>"), label);
-                    Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), "<size=16><color=" + hx + ">" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "  (" + (d >= 0 ? "+" : "") + (d / v0 * 100).ToString("0.0") + "%)</color></size>", cost);
+                    Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), "<size=16><color=" + hx + ">" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "  (" + (P1(d / v0) >= 0 ? "+" : "") + P1(d / v0).ToString("0.0") + "%)</color></size>", cost);
                     ly2 += 28;
                     StockDetail(L, ref ly2, 3, (R.cut >= 1 ? 24 : 0) + (R.gateStock >= 0 && R.gateStock < Market.Defs.Length ? 46 : 0));   // 10-18 루프 Q2 — 관문 띠 · 빚 상환 줄 자리를 먼저 남기고 남는 칸에만
                 }
