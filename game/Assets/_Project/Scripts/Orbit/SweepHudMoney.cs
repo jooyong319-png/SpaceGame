@@ -385,7 +385,8 @@ namespace SalvageRun.Orbit
             var S = sim.S;
             if (pendLoan > 0) { Contract(); return; }
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
-            var r = new Rect(vw / 2 - 280, 70, 560, 440);
+            int logRows = S.loanLog == null || S.loanLog.Count == 0 ? 1 : Mathf.Min(8, S.loanLog.Count);
+            var r = new Rect(vw / 2 - 280, 70, 560, Mathf.Max(340, 296 + logRows * 20));   // 10-26 내역 두 줄에도 440 이라 아래가 텅 비었다 → 내역 줄 수만큼
             GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.99f); GUI.DrawTexture(r, white); GUI.color = Color.white;
             Frame(r, new Color(0.62f, 0.5f, 0.3f), 2);
             title.fontSize = 22; Lbl(new Rect(r.x, r.y + 12, r.width, 30), Loc.T("<color=#ffdf95>케슬러 금융 · 대출 창구</color>"), title);
