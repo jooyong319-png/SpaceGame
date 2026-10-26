@@ -286,7 +286,8 @@ namespace SalvageRun.Orbit
                 var fn = FxName.TryGetValue(k, out var f) ? f : new[] { k, "" };
                 if (k == "frost" || k == "spread") fn = new[] { Loc.T(k == "frost" ? "서리 원 +" : "폭발 번짐 +").TrimEnd('+', ' '), fn[1] };   // 문장 꼴 「Frost circle」 (「서리 원」 「폭발 번짐」 번역은 칸 이름 꼴)
                 double shown = k == "fuel" || k == "combo" || k == "zap" ? d : d * 100;
-                outp.Add("<color=" + (d > 0 ? "#9ff0bf" : "#ff9b8f") + ">" + fn[0] + (k == "fee0" ? (d > 0 ? Loc.T(" 켜짐") : Loc.T(" 꺼짐")) : " " + (d > 0 ? "+" : "−") + System.Math.Round(System.Math.Abs(shown), System.Math.Abs(shown) < 10 ? 1 : 0) + fn[1]) + "</color>");
+                bool down = k == "cut" ? d > 0 : d < 0;                                // 10-26 「빚 갚는 몫」은 값이 줄이는 양 — 카드 위 「−15%」인데 아래 줄은 「+15%」로 거꾸로 나왔다
+                outp.Add("<color=" + (d > 0 ? "#9ff0bf" : "#ff9b8f") + ">" + fn[0] + (k == "fee0" ? (d > 0 ? Loc.T(" 켜짐") : Loc.T(" 꺼짐")) : " " + (down ? "−" : "+") + System.Math.Round(System.Math.Abs(shown), System.Math.Abs(shown) < 10 ? 1 : 0) + fn[1]) + "</color>");
             }
             if (cur == id) return Loc.T("<color=#8a9bb3>지금 장착한 것과 같음</color>");
             string head = cur >= 0 ? Loc.T("<color=#8a9bb3>지금 <color=#8a7f99>") + Parts.Defs[cur].name + Loc.T("</color> 빠짐</color>\n") : Loc.T("<color=#8a9bb3>빈 칸에 끼움</color>\n");
