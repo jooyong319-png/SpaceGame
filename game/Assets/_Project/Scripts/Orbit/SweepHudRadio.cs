@@ -117,7 +117,7 @@ namespace SalvageRun.Orbit
                 int n = Mathf.Clamp(Mathf.CeilToInt((coachEnd - Time.unscaledTime) / 0.8f), 1, 3);
                 float f = 1 - Mathf.Repeat((coachEnd - Time.unscaledTime) / 0.8f, 1);
                 GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.82f); GUI.DrawTexture(new Rect(cx - 62, 158, 124, 124), texDisc); GUI.color = Color.white;   // 지구 위에서도 읽히게
-                Lbl(new Rect(cx - 80, 170, 160, 100), "<size=" + Mathf.RoundToInt(Mathf.Lerp(96, 72, Mathf.Clamp01(f * 4))) + "><color=#ffdf95>" + n + "</color></size>", center);
+                Lbl(new Rect(cx - 80, 155, 160, 130), "<size=" + Mathf.RoundToInt(Mathf.Lerp(96, 72, Mathf.Clamp01(f * 4))) + "><color=#ffdf95>" + n + "</color></size>", center);
             }
             bool skipOn = frozen && coachStep < 3 && Time.unscaledTime - coachT0 > 5f;
             if (skipOn) { GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.82f); GUI.DrawTexture(new Rect(vw - 124, RefH - 154, 108, 36), white); Frame(new Rect(vw - 124, RefH - 154, 108, 36), new Color(0.79f, 0.82f, 0.87f, 0.35f), 1); GUI.color = Color.white; }   // 우주 배경에 묻혀 안 보였다
