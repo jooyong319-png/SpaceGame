@@ -626,6 +626,8 @@
  붕괴 — 민간 청소선이 해냈다	 destroyed — a civilian sweeper did it
  궤도를 막고 있던 	 orbit's blocker, the 
 이(가) 부서졌다. 	, has been destroyed. 
+이 부서졌다. 	, has been destroyed. 
+가 부서졌다. 	, has been destroyed. 
  항로가 열렸다.	 route is now open.
 2막 · 외행성	Act 2 · Outer Planets
 외행성 면허 발급 — 청소선, 목성 너머로	Outer planet license issued — sweeper heads past Jupiter
