@@ -48,8 +48,9 @@ namespace SalvageRun.Orbit
             string line = tier >= 3 ? "<color=#" + FamHex(f) + ">" + SweepSim.FamBonus[f][2] + "</color>"
                         : "<color=#8a96aa>" + Loc.T("다음") + " " + Pts(SweepSim.FamStep[tier]) + " · </color><color=#c4cce2>" + SweepSim.FamBonus[f][tier] + "</color>";
             var lw = new GUIStyle(label) { wordWrap = true, fontSize = 10 };   // 줄 높이를 글자 크기로 재게 (<size> 로만 주면 큰 글자로 쟀다)
-            Lbl(new Rect(bx, y + 27, bw, 30), KWrapRich(line.Replace(" → ", "→"), 10, bw - 4), lw);   // 낱말 단위 (「서 / 리 원」으로 끊겼다) · 화살표는 앞뒤 숫자와 붙여 「×2 → / ×2.5」로 안 끊기게 (10-11)   // 영어 보너스는 두 줄
-            return y + 58;
+            string wl = KWrapRich(line.Replace(" → ", "→"), 10, bw - 4);
+            Lbl(new Rect(bx, y + 27, bw, 30), wl, lw);   // 낱말 단위 (「서 / 리 원」으로 끊겼다) · 화살표는 앞뒤 숫자와 붙여 「×2 → / ×2.5」로 안 끊기게 (10-11)   // 영어 보너스는 두 줄
+            return y + (lw.CalcHeight(new GUIContent(wl), bw) > 18 ? 64 : 54);   // 10-26 두 줄이면 다음 계열 이름에 붙었다 — 한 줄은 줄이고 두 줄은 띄움
         }
 
         void FamBoard(float x, float y, float w)
