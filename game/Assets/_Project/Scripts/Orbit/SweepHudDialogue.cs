@@ -149,7 +149,7 @@ namespace SalvageRun.Orbit
         public void SawEvent(int k) { string id = "ev" + k; if (!sim.M.flags.Contains("dlg:" + id) && !dlgQueue.Contains(id)) dlgQueue.Add(id); }
         public void SawChain() { if (!sim.M.flags.Contains("dlg:chain") && !dlgQueue.Contains("chain")) dlgQueue.Add("chain"); }
         string dlgId, dlgPend; int dlgI; float dlgShown, dlgFullT, dlgAge, dlgPendT, dlgGap; bool dlgLog;
-        Rect dlgSkipR, dlgLogR; GUIStyle dlgText;
+        Rect dlgSkipR, dlgLogR; GUIStyle dlgText; static Texture2D dlgShade;
         public bool DlgOn => dlgId != null;
         public void TestDlg(string id) => DlgStart(id, true);          // 에디터 시험용
         public void TestDlgEnd() { if (dlgId != null) DlgEnd(); }       // 에디터 시험용 — 대화 닫기 (안내 탭 캡처)
@@ -291,11 +291,17 @@ namespace SalvageRun.Orbit
             string ln = lines[dlgI], t = DlgTextOf(ln); var w = Who[DlgWhoOf(ln)];
             ColorUtility.TryParseHtmlString(w.hex, out var c);
             int total = DlgLen(t); bool talking = dlgShown < total;
-            if (dlgText == null) dlgText = new GUIStyle(label) { fontSize = 18, wordWrap = true, richText = true, alignment = TextAnchor.UpperLeft };
+            if (dlgText == null) dlgText =new GUIStyle(label) { fontSize = 18, wordWrap = true, richText = true, alignment = TextAnchor.UpperLeft };
             dlgText.normal.textColor = new Color(0.91f, 0.93f, 0.95f);
 
             // 뒤를 조금 어둡게 — 아래로 갈수록 진하게
-            for (int i = 0; i < 12; i++) { GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.22f + 0.05f * i); GUI.DrawTexture(new Rect(0, RefH * i / 12f, vw, RefH / 12f + 1), white); }
+            if (dlgShade == null)   // 10-26 띠 12개를 1px 겹쳐 그려 겹친 줄이 가로줄로 보였다 → 한 장 그러데이션
+            {
+                dlgShade = new Texture2D(1, 64, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < 64; y++) dlgShade.SetPixel(0, y, new Color(1, 1, 1, 0.22f + 0.55f * (1 - y / 63f)));
+                dlgShade.Apply();
+            }
+            GUI.color = new Color(0.02f, 0.03f, 0.05f, 1); GUI.DrawTexture(new Rect(0, 0, vw, RefH), dlgShade);
             float bw = Mathf.Min(900, vw - 40), bh = 132, bx = vw / 2 - bw / 2, by = RefH - bh - 16;
             var box = new Rect(bx, by, bw, bh);
 
