@@ -217,6 +217,7 @@ namespace SalvageRun.Orbit
                 if (st.clipping == TextClipping.Clip && sz.x > r.width + 3) why = "w " + r.width.ToString("0") + "→" + sz.x.ToString("0");
                 else if (sz.y > r.height + 3) why = "h " + r.height.ToString("0") + "→" + sz.y.ToString("0");
             }
+            if (why == null && Loc.En && !s.Contains("한국어") && !s.Contains("Language")) foreach (char ch in s) if (ch >= 0xAC00 && ch <= 0xD7A3) { why = "한글"; break; }   // 10-26 영어 화면에 섞인 한국어도 같이 (「Miner가 부서졌다」)
             if (why == null) return;
             var f = new System.Diagnostics.StackTrace(true).GetFrame(2);
             string at = f != null ? System.IO.Path.GetFileName(f.GetFileName() ?? "?") + ":" + f.GetFileLineNumber() : "?";

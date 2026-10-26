@@ -80,7 +80,7 @@ tools/pacing/Program.cs  페이스 봇 (dotnet · 또는 에디터 안에서)
 - `TestSettings`로 연 설정 창은 다음 창을 열어도 안 닫힘 → 맨 끝에 · 에디터 마우스가 카드 위에 있으면 설명 창이 찍힌다
 - 시험 훅: `TestOpen("glass"|"loan"|…, bool)` · `TestCert` · `TestEnd` · `TestLotto` · `TestLottoWin(등-1, 9)` · `TestHire` · `TestHangar(탭, 배)` · `TestTip` · `TestBuyAsk` · `TestRadio(k, hold)` · `TestStockSide(면, 비율)` · `TestStockTf(0|1|2)` · `TestDlg(id)` · `TestDlgLine` · `TestDlgLog` · `TestDlgEnd` · `EventWarn` · `Anchor` · 정비고 `testZoom` · `testFocusK/Dx` · `testHoverK` · `TestLockedWithBlocker()` · `wipeAsk`
 - 관문이 없는 저장에서 관문 찍기: 출동 중 잔해 하나를 `k=Big · sig=GateSig`로 바꾼다 · 판정 원은 `WorldToScreen` 좌표를 적어 PIL 로 그린다 (10-25 `scratchpad/gatehit`)
-- 글자 잘림 검사 `ClipProbeTour.Run()` → `Builds/clip_probe.txt` · 번역 빠짐 `tools/locmiss.py` · 영어 칸 한글 · 줄표 검사 스크립트는 10-22 루프 기록
+- 글자 잘림 검사 `ClipProbeTour.Run()` → `Builds/clip_probe.txt` (10-26부터 영어 화면에 그려진 한글도 「[한글]」로 같이 · 언어 고르기 줄은 뺌) · 번역 빠짐 `tools/locmiss.py` · 줄표 검사 스크립트는 10-22 루프 기록
 
 ### 🤖 GPT (Codex CLI · 10-25)
 
