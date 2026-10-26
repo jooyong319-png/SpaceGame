@@ -359,7 +359,7 @@ namespace SalvageRun.Orbit.Sim
         public int CareerCost(int i) => M.career[i] < Careers[i].cost.Length ? Careers[i].cost[M.career[i]] : -1;
         public int Unread { get { int n = 0; foreach (var it in M.news) if (!it.read) n++; return n; } }
         public Contract? CurContract => ContractsOn && S.contract >= 0 && S.contract < Contracts.Length ? Contracts[S.contract] : (Contract?)null;
-        public static int FormOver = 40;                                     // 🤖 10-26 무리가 상한을 넘어 들어오는 몫 (봇 FORMOVER 비교용)
+        public static int FormOver = 0;                                      // 🧹 10-26 사장님 결정 2B — 무리도 상한에서 멈춤 (전엔 40 · 첫 판 80 → 약 100개) · 봇 FORMOVER 비교용
         public const int JunkCapMax = 200;                                    // 🧹 10-25 사장님 「맵에 너무 많아」 → 화면 잔해 상한 (바깥 궤도 · 궤도 확장 최대면 630개 넘게 떠 있었다)
         public int JunkCap => Math.Min(JunkCapMax, 80 + 10 * S.bill);        // 10-25 사장님 「초반에는 더 적게」 — 첫 청구서 80 · 한 장마다 +10 · 12장째 200
         int JunkRaw
@@ -373,7 +373,8 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         public int JunkTarget => Math.Min(JunkRaw, JunkCap);
-        public double JunkCapMul => R != null && R.clean ? 400.0 / JunkCap : Math.Max(1.0, (double)JunkRaw / JunkCap);   // 줄어든 만큼 한 개 값을 올려 판 벌이는 그대로
+        public static double FormValK = 20;                                   // 🧹 10-26 무리가 상한을 넘어 들어오던 몫(40 · 평균 약 20개)을 값으로 — 상한 80 이면 ×1.25 · 200 이면 ×1.1 (봇 FORMVAL)
+        public double JunkCapMul => R != null && R.clean ? 400.0 / JunkCap : Math.Max(1.0, (double)JunkRaw / JunkCap) * (JunkCap + FormValK) / JunkCap;   // 줄어든 만큼 한 개 값을 올려 판 벌이는 그대로
 
     }
 }

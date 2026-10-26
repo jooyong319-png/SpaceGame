@@ -11,7 +11,8 @@ namespace SalvageRun.Orbit.Sim
         public const int GateSig = 100;                                          // 관문 잔해 표시 (Junk.sig)
         public const double GateVis = 1.7;                                      // 🛰 관문 그림 배율 — 판정 반지름도 같이 (10-25 사장님 「보스 타격 범위가 안 맞네」 · 그림만 1.7배였다)
         public const double GateHitR = 2.1;                                      // 판정은 그림 몸통에 맞춰 — 1.7배로는 몸통 가장자리가 남았다 (관문 그림은 둘레 빈칸이 다른 잔해보다 적다)
-        public static double Rad(Junk d) => Types[d.k].r * (d.sig == GateSig ? GateHitR : 1);
+        public static double SigVis(int sig) => sig == 2 ? 1.9 : sig == 3 || sig == 6 ? 1.5 : sig == 9 ? 0.7 : 1;   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 — 그림 · 판정 같이 (10-26 사장님 결정 4A · 전엔 그림만)
+        public static double Rad(Junk d) => Types[d.k].r * (d.sig == GateSig ? GateHitR : SigVis(d.sig));
         public const double GateK = 10;                                          // 관문 체력 = 큰 잔해 × 60 (봇으로 맞춤)
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool HasGate => Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음

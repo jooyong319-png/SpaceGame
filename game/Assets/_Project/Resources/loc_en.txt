@@ -245,6 +245,7 @@
 부순 것 값 ×1.25 (단계마다 곱한다) · 지구에선 한 칸, 관문을 부술 때마다 한 칸 더	Debris value ×1.25 (multiplies per level) · one level on Earth, one more per gate broken
 금고 감별	Vault Spotting
 금고 위성이 나올 확률 +50% (단계마다)	Vault satellite chance +50% (per level)
+금고 위성 +50% (단계마다) · 2배 넘으면 금고 값으로	Vault satellites +50% (per level) · beyond 2×, vaults are worth more instead
 부착물 감별	Attachment Spotting
 잔해에 금고 상자 · 기폭 장치 같은 부착물이 붙을 확률 +40% (단계마다)	Chance of attachments like strongboxes and detonators +40% (per level)
 의뢰 게시판	Job Board
@@ -924,6 +925,8 @@
 최대 연쇄	Best chain
  <color=#ff8a7a>새 기록!</color>	 <color=#ff8a7a>New record!</color>
 <size=24>합계</size>	<size=24>Total</size>
+<size=24>이번 판 벌이</size>	<size=24>This Run</size>
+총 피해	Total damage
 <size=16>내 주식 이번 판</size>	<size=16>My stocks this run</size>
 이번 판 피해 · 곳별	Damage this run · by source
 <size=11><color=#ee7766>빚 상환으로 떼인 것 -	<size=11><color=#ee7766>Taken for debt -

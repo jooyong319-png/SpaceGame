@@ -84,7 +84,7 @@ namespace SalvageRun.Orbit
             var m = new Rect(w.center.x - 200, w.center.y - 90, 400, 180);
             GUI.color = new Color(0.043f, 0.063f, 0.09f, 0.98f); GUI.DrawTexture(m, white); Frame(m, SweepGame.Amber, 2); GUI.color = Color.white;
             Lbl(new Rect(m.x, m.y + 18, m.width, 26), "<size=17><b>" + nm + "</b></size>", center);
-            Lbl(new Rect(m.x, m.y + 46, m.width, 22), Loc.T("<size=14>가격 · <color=#ffdf95>") + KNum.Fmt(price) + "</color></size>", center);
+            Lbl(new Rect(m.x, m.y + 46, m.width, 22), Loc.T("<size=14>가격 · <color=#ffdf95>") + KNum.Short(price) + "</color></size>", center);   // 10-26 사장님 결정 9A — 카드와 같은 짧은 값 (전엔 「1745억 3176만」)
             var cb = new Rect(m.x + 70, m.y + 84, 18, 18);
             GUI.color = new Color(0.1f, 0.13f, 0.18f); GUI.DrawTexture(cb, white); Frame(cb, SweepGame.Amber, 1); GUI.color = Color.white;
             if (buyAskChk) { GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(cb.x + 4, cb.y + 4, 10, 10), white); GUI.color = Color.white; }

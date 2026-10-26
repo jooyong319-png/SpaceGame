@@ -123,9 +123,9 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1f, 0.83f, 0.45f, 0.55f); GUI.DrawTexture(new Rect(card.x, card.yMax - 34, card.width, 34), white); GUI.color = Color.white;
             Lbl(new Rect(card.x + 14, card.y + 6, 300, 26), Loc.T("<size=17><b><color=#3a0f33>궤도 즉석 복권</color></b></size>"), label);
             Lbl(new Rect(card.x, card.y + 9, card.width - 14, 20), Loc.T("<size=11><color=#6a2a5c>같은 그림 3개 = 당첨</color></size>"), cost);
-            string band = scGrid == null ? Loc.T("미리보기 칸 확인 후 구매") : scDone ? (scRank >= 0 ? ScratchNum(sim.ScratchText) ?? scBannerTxt : Loc.T("꽝 · 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
+            string band = scGrid == null ? Loc.T("미리보기 칸 확인 후 구매") : scDone ? (scBannerTxt ?? Loc.T("꽝 · 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
             {   // 10-10 영어 당첨 문구는 가장 작게 줄여도 한 줄에 안 들어가 앞뒤가 잘렸다(「.st — Gold Vault…」) — 안 들어가면 두 줄로
-                string bi = "<color=#5a2050>" + (scDone && scRank >= 0 ? scBannerTxt : band) + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
+                string bi = "<color=#5a2050>" + band + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
                 if (center.CalcSize(new GUIContent(bt)).x <= card.width - 16) Lbl(new Rect(card.x + 8, card.yMax - 30, card.width - 16, 26), bt, center);
                 else { var bw = new GUIStyle(center) { wordWrap = true, fontSize = 10 }; Lbl(new Rect(card.x + 8, card.yMax - 31, card.width - 16, 28), "<size=10>" + bi + "</size>", bw); }
             }
@@ -243,14 +243,7 @@ namespace SalvageRun.Orbit
                     OrbitSfx.Play("buy", 0.5f);
                 }
             }
-            if (scDone)
-            {
-                float k = Mathf.Clamp01((Time.unscaledTime - scDoneT) / 0.25f);
-                string msg = scRank < 0 ? (scBannerTxt != null ? "<color=#9ff0bf>" + scBannerTxt + "</color>" : Loc.T("<color=#8a93a3>꽝</color>")) : "<color=#ffdf95>" + scBannerTxt + "</color>";   // ↺ 다시 긁기 문구
-                float mw = Mathf.Min(280, r.xMax - 360 - 10 - (r.x + 250));   // 10-10 오른쪽 표값 안내가 280 보다 앞에서 시작해 당첨 문구와 겹쳤다
-                if (center.CalcSize(new GUIContent("<size=9>" + msg + "</size>")).x > mw) { int cut = msg.LastIndexOf(" · "); if (cut > 0) msg = msg.Substring(0, cut) + "\n" + msg.Substring(cut + 3); }   // 10-21 영어 1등 「… · +65T · Kessler's Gold Tooth」가 9 크기로도 넘쳤다 · 마지막 · 에서 두 줄
-                Lbl(new Rect(r.x + 250, r.yMax - 52, mw, 36), Fit(msg,scRank < 0 ? 20 : Mathf.RoundToInt(Mathf.Lerp(24, 16, k)), mw, center, 9), center);   // 오른쪽 표값 안내와 안 겹치게
-            }
+            // 10-26 사장님 결정 8A — 맨 아래 결과 줄 뺌 (가운데 번쩍 · 표 아래 띠와 같은 말을 세 번 했다) · 다시 긁기 문구도 표 아래 띠로
             string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("이번 장 ") + KNum.Short(sim.ScratchPrice) + Loc.T(" · 다음 장 ") + KNum.Short(sim.ScratchNextPrice);   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
             Lbl(new Rect(r.xMax - 360, r.yMax - 60, 215, 52), "<size=11><color=#9a8ca6>" + pr + Loc.T("\n출동하면 표값 원래대로") + "</color></size>", small);
         }

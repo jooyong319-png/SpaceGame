@@ -79,12 +79,12 @@ namespace SalvageRun.Orbit
             }
         }
         /// <summary>종목 줄 바탕 — 봉 번쩍 + 속보 여파가 남아 있으면 불(급등) · 얼음(급락) 테두리</summary>
-        void RowFx(int i, Rect row)
+        void RowFx(int i, Rect row, bool pushFrame = true)   // pushFrame=false: 출동 중 S 창 — 10-26 사장님 결정 7A · 사건은 이름 옆 화살표만 (테두리 셋이 눈을 갈랐다)
         {
             if (i >= rowFlash.Length) return;
             if (rowFlash[i] > 0) { var c = rowFlashUp[i] ? UpCol : DnCol; GUI.color = new Color(c.r, c.g, c.b, rowFlash[i] * 0.5f); GUI.DrawTexture(row, white); GUI.color = Color.white; }
             var st = sim.Mk.M.st[i];
-            if (st.pushLeft > 0)
+            if (st.pushLeft > 0 && pushFrame)
             {
                 float w = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (st.push > 0 ? 14 : 5));
                 var c = st.push > 0 ? Color.Lerp(UpCol, new Color(1f, 0.7f, 0.3f), w) : Color.Lerp(DnCol, new Color(0.75f, 0.9f, 1f), w * 0.6f);

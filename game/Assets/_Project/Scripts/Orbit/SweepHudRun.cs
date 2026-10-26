@@ -408,7 +408,7 @@ namespace SalvageRun.Orbit
                 var row = new Rect(r.x + 8, r.y + 34 + vi * rowH, r.width - 16, rowH - 1);
                 bool sel = MS.sel == i;
                 if (sel) { GUI.color = new Color(0.2f, 0.35f, 0.26f, 0.6f); GUI.DrawTexture(row, white); GUI.color = Color.white; }
-                RowFx(i, row); if (i < stockRowPos.Length) stockRowPos[i] = new Vector2(row.xMax - 50, row.center.y);
+                RowFx(i, row, false); if (i < stockRowPos.Length) stockRowPos[i] = new Vector2(row.xMax - 50, row.center.y);
                 double ch = mk.Change(i, 20);
                 string arrow = st.pushLeft > 0 ? (st.push > 0 ? " <color=#ff5c5c>▲</color>" : " <color=#5494ff>▼</color>") : "";
                 Lbl(new Rect(row.x + 6, row.y + 1, 170, 20), Fit((st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + arrow, 13, 160, label, 10), label);   // 10-25 영어 「Sweeper Shipyard ▲」 화살표가 업종 글자에 붙었다

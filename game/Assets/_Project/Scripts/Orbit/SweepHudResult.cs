@@ -128,7 +128,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.16f, 0.2f, 0.27f); GUI.DrawTexture(new Rect(L.x + 18, y, L.width - 36, 1.5f), white); GUI.color = Color.white;
             y += 12;
             var totalPos = new Vector2(L.xMax - 60, y + 14);
-            Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>합계</size>"), label);
+            Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>이번 판 벌이</size>"), label);   // 10-26 사장님 결정 6A — 「합계」가 아래 주식까지 더한 값인지 헷갈렸다
             Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#6fcf97>+" + KNum.Fmt(gained * tally) + "</color></size>", cost);
             float ly2 = y + 42;   // 합계 아래 줄 — 주식 · 빚 상환이 차례로
             if (sim.Mk != null && runStockSh != null && runStockSh.Length == sim.Mk.M.st.Count)

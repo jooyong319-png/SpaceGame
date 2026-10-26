@@ -138,11 +138,15 @@ namespace SalvageRun.Orbit.Sim
             return best;
         }
 
+        public static double VaultCountMax = 2;                               // 시험에서 99 로 두면 예전(한도 없음)
+        double VaultW => (1 + 0.5 * Lv("e_vault")) * (1 + Part("vault"));   // 금고 감별 칸 × 금고 부품 — 감별 ×4 · 부품 ×3.25 가 겹치면 화면 잔해 73% 가 금고였다
+        public double VaultValK => Math.Max(1, VaultW / VaultCountMax);
+        double VaultK(Junk d) => d.k == Vault && !d.convoy && d.sig == 0 ? VaultValK : 1;   // 🪙 2배 넘는 금고 몫 — 부술 때 · 블랙홀 붕괴 둘 다
         int PickType()
         {
             var o = Orbits[S.orbit];
             double[] w = (double[])o.mix.Clone();
-            w[Vault] *= (1 + 0.5 * Lv("e_vault")) * (1 + Part("vault"));
+            w[Vault] *= Math.Min(VaultCountMax, VaultW);                  // 🪙 10-26 사장님 결정 3A — 금고 수는 2배까지 · 넘는 몫은 금고 값(VaultValK)으로
             w[Fuel] = 0;                                                  // 🔴 연료는 궤도에 안 떠 있다 — 지구에서 보급한다
             if (!R.clean && S.bill < 1) w[Vault] = 0;                     // 금고는 청구서 1 뒤
             if (!R.clean) w[Tank] *= TankK;                                // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬을 찍어야 나오게」 — 「폭발 탱크」 칸 (없으면 0)
@@ -175,7 +179,7 @@ namespace SalvageRun.Orbit.Sim
             Att at = att ?? Att.None;
             if (att == null && Lv("q_gold") > 0 && IsHost(k) && Rnd() < 0.012) at = Att.Gold;
             if (att == null && at == Att.None && IsHost(k) && Rnd() < (R.clean ? 0.35 : o.att * (1 + 0.4 * Lv("e_att")) * (1 + Part("att")))) at = PickAtt();
-            int hp = (int)Math.Round(Types[k].hp * (k == Fuel || k == Tank ? 1 : HpMul)) + (at == Att.Ice ? 2 : 0);   // 청구서를 갚을수록 단단해진다
+            int hp = (int)Math.Min(HpCap, Math.Round(Types[k].hp * (k == Fuel || k == Tank ? 1 : HpMul))) + (at == Att.Ice ? 2 : 0);   // 청구서를 갚을수록 단단해진다 · 10-26 무한 궤도 115층 아래에서 int 를 넘어 음수가 됐다 → HpCap 에서 멈춤
             var d = new Junk { id = ++R.idc, k = k, sp = PickSpecies(k), hp = hp, max = hp, att = at, a = a, rr = rr, ws = ws > 0 ? ws : Rnd(0.92, 1.08), rot = Rnd(0, 6), vr = Rnd(-1, 1) };
             Place(d);
             R.junk.Add(d);
@@ -191,6 +195,8 @@ namespace SalvageRun.Orbit.Sim
             return d;
         }
 
+        public static int FormRoom = 14;                                        // 가장 큰 무리(위성 하나 + 조각 열셋) · 봇 FORMROOM 비교용
+        int FormSize(int kind) => kind == 0 ? 14 : kind == 1 ? 8 : kind == 2 ? 6 : kind == 3 ? 7 + (Lv("e_convoy") >= 2 ? 1 : 0) + (Lv("e_convoy") >= 3 ? 5 : 0) : 12;
         void Formation(int kind, double a0)
         {
             var o = Orbits[S.orbit]; double mid = (o.bi + Bo) / 2;
@@ -304,11 +310,11 @@ namespace SalvageRun.Orbit.Sim
             }
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
             r.junk.RemoveAll(d => d.dead && !r.packed.Contains(d));
-            int target = r.clean ? JunkCap : JunkTarget, alive = Alive();
+            int target = r.clean ? JunkCap : JunkTarget, alive = Alive(), fill = r.clean ? target : Math.Max(target / 2, target - FormRoom);   // 🧹 10-26 평소 잔해는 무리 하나 들어올 자리를 비워 두고 채운다 — 상한에서 멈춘 무리가 거의 안 나왔다
             r.refill = Math.Min(6, r.refill + dt * target * RefillRate);
-            while (alive < target && r.refill >= 1) { Spawn(-1, -1, -1, null, true); alive++; r.refill -= 1; }
+            while (alive < fill && r.refill >= 1) { Spawn(-1, -1, -1, null, true); alive++; r.refill -= 1; }
             r.formT -= dt;
-            if (r.formT <= 0) { r.formT = 9; if (alive < target + FormOver) { var f = Orbits[S.orbit].forms; Formation(f[rng.Next(f.Length)], Rnd(0, Math.PI * 2)); } }
+            if (r.formT <= 0) { r.formT = 9; var f = Orbits[S.orbit].forms; int fk = f[rng.Next(f.Length)]; if (alive + FormSize(fk) <= target + FormOver) Formation(fk, Rnd(0, Math.PI * 2)); }   // 10-26 사장님 결정 2B — 무리도 상한 안에서만
 
             if (r.fuel <= 0 && !r.clean && Part("revive") > 0 && !r.revived && r.endT <= 0) { r.revived = true; r.fuel = 3; Emit(SwEv.Pop, EX, EY - 140, 0, 1, Loc.T("방패 작동! 연료 +3초")); Emit(SwEv.SkillReady, EX, EY, 3); }   // 🛡 방패 선체
             if (r.fuel <= 0 && !r.holding && r.pend.Count == 0)
@@ -508,7 +514,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 // 붕괴 — 절반은 절반 값으로 흩어지고, 나머지는 그 자리에서 터진다
                 int lost = r.packed.Count / 2;
-                for (int i = 0; i < lost; i++) { var d = r.packed[0]; r.packed.RemoveAt(0); Pay(d, 2, Types[d.k].val * ValMult * 0.5, r.hx, r.hy, false); }
+                for (int i = 0; i < lost; i++) { var d = r.packed[0]; r.packed.RemoveAt(0); Pay(d, 2, Types[d.k].val * ValMult * VaultK(d) * 0.5, r.hx, r.hy, false); }
                 Emit(SwEv.Collapse, r.hx, r.hy, lost);
                 Release();
             }
