@@ -2047,3 +2047,5 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 연료 절약 중	Saving fuel
 대 · 출동 #	 · Run #
 판이 끝나면 한 층 아래로	Each run goes one floor deeper
+구매 · 청소선	Purchased · Sweeper
+궤도 청소부 · 영업 시작	Orbit Sweeper · Open for Business

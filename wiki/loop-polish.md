@@ -39,10 +39,11 @@
 | 개편 | 잔해 상한 80 + 청구서마다 10(최대 200) · 크기 1.3배 · 관문 판정 2.1배 — **해 보시고 숫자** | `SweepSim.Money.cs` JunkCap · `SweepSim.Data.cs` JunkSize · `SweepSim.Gate.cs` GateHitR |
 | 스킬 자리 | 재배치 시안 1 / A~G / 3 | https://claude.ai/artifact/WHSieSNuRxpBuPtoviCT1D (봇 `RELAYOUT=1` · `Worth.Moves`) |
 | 봇 시험 1번 | 「봇이 끝까지 간다」 — 10-25 잔해 개편 뒤 400판 안에 못 끝내는 씨앗이 많다(예전 방식 7/12 · 10-26 결정 적용 뒤 4/12). 개편 숫자 정하실 때 같이 | `tools/pacing` test |
-| 오프닝 연출 | 계약 뒤 정비고 가운데 청소선 칸 「구매」 → 빛이 줄기 따라 사방으로 (사장님 10-27) · A 줄기만 / B + 충격파 · 흔들림 | https://claude.ai/artifact/3S2FUkdU24Qm3P2DJpeRSp · 칸 배치 `SweepHud.ExportTiles()` |
 | 복권 투시경 | 칸 하나 미리 보기가 의미 없음 — 새 효과 | [[todo]] I |
 
 ## 할 것
+
+- [x] 10-27 오프닝 연출(사장님 「좋다 ㄱ」 · A안) — 계약 도장 뒤 정비고 청소선 칸 「구매」 → 빛이 줄기 따라 사방으로 → 트리 전체 → 「영업 시작」 → 사은품 · 윤 대리 대사 (4.6초 · 누르면 건너뜀 · 게임 시간 안 건드림 · 출동 · 대사 막음) `SweepHudOpening.cs` · B안(충격파 · 흔들림)은 `SweepHud.OpeningWave` · 사진 opening_game · opening_game2
 
 - [x] 10-27 정비고: 새 게임이면 옛 회사의 마지막 칸(지금 실루엣)이 가운데로 왔다 → 산 칸일 때만 · 아니면 청소선 칸 (opening/5_bay_root_center)
 

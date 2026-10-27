@@ -532,9 +532,9 @@ namespace SalvageRun.Orbit
                 GUI.matrix = m; GUI.color = Color.white;
                 if (Time.unscaledTime - hireSignT > 1.0f)
                 {
-                    sim.SignHire(); OrbitSfx.Play("buy", 0.8f);
-                    hireOpen = false; hireSignT = -1; signPts.Clear(); hireFlyT = Time.unscaledTime; newStockBadge = SweepSim.HireGift.Length;
-                    DlgStart(quick ? "re2" : "pro2", quick); game.Save();
+                    sim.SignHire();
+                    hireOpen = false; hireSignT = -1; signPts.Clear(); game.Save();
+                    OpeningStart(quick);   // 🌱 10-27 오프닝 — 끝나면 사은품 주식 · 윤 대리 대사 (OpeningEnd)
                 }
             }
         }
