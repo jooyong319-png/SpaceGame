@@ -86,6 +86,7 @@ namespace SalvageRun.Orbit
 
         int[] gmemo; int treeHover = -1;
         /// <summary>이 칸을 막고 있는 앞 칸 (아직 안 산 부모 칸) — 없으면 -1</summary>
+        public static string ExportTiles() { if (gtiles == null) return ""; var sb = new System.Text.StringBuilder(); foreach (var t in gtiles) sb.Append(t.cell.x + " " + t.cell.y + " " + (t.lpar >= 0 ? gtiles[t.lpar].cell.x + " " + gtiles[t.lpar].cell.y : "_ _") + " " + (t.stat < 0 ? "root" : SweepSim.Nodes[t.stat].id) + " " + (t.stat < 0 ? "ffcf6b" : ColorUtility.ToHtmlStringRGB(VisCol(SweepSim.Nodes[t.stat].id))) + ";"); return sb.ToString(); }   // 에디터 시험용 — 시안에 쓸 칸 배치
         public int testFocusK = -1, testHoverK = -1; public float testFocusDx, testZoom = -1;   // 에디터 시험용 — 이 칸을 가로 자리 dx(−0.5~0.5)로 · 이 칸에 마우스
         public int[] TestLockedWithBlocker() { if (gtiles == null) return null; for (int k = 0; k < gtiles.Count; k++) { int s = GTileState(k); if (gtiles[k].stat < 0 || s == 3 || !(s == 1 || sim.State(gtiles[k].stat) == NodeSt.Hidden)) continue; int b = BlockTile(k); if (b >= 0 && GTileState(b) != 0) return new[] { k, b }; } return null; }   // 에디터 시험용 — 「먼저 이 칸」이 뜨는 {잠긴 칸, 막는 칸}
         int BlockTile(int k)
@@ -257,7 +258,7 @@ namespace SalvageRun.Orbit
             {   // 🔍 10-16 사장님 「너무 멀다 · 최근에 찍은 칸 쪽으로 266%」 — 정비고에 들어올 때마다 마지막으로 산 칸을 가운데에
                 camZ = wantZ; camC = wantC;
                 string lid = PlayerPrefs.GetString("orbit.lastTile", ""); int lk = lid.Length > 0 ? TileOf(lid) : -1;
-                if (lk < 0 || st[lk] == 0) for (int k = 0; k < nT; k++) if (gtiles[k].stat < 0) { lk = k; break; }   // 기록이 없으면 가운데(청소선) 칸
+                if (lk < 0 || st[lk] != 3) for (int k = 0; k < nT; k++) if (gtiles[k].stat < 0) { lk = k; break; }   // 기록이 없으면 가운데(청소선) 칸 · 10-27 새 게임이면 옛 회사의 마지막 칸(지금은 실루엣)이 가운데로 왔다 → 산 칸일 때만
                 if (lk >= 0 && st[lk] != 0) { userZ = 2.66f; pan = -((Vector2)gtiles[lk].cell - camC) * cellPx * camZ * userZ; }
             }
             bayLastFrame = Time.frameCount;
