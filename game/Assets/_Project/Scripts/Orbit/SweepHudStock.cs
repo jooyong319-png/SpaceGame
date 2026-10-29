@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit
                 string it = Loc.T("<size=12><color=#8a9bb3>궤도 종합</color>  <b>").Replace("<size=12>", "") + idx.ToString("#,0.00") + "</b>  " + Tone(idx - idx0, (idx >= idx0 ? "▲ " : "▼ ") + System.Math.Abs(idx - idx0).ToString("#,0.00")) + " " + Pct(idx / idx0 - 1);
                 L(ix, top.y + 10, iw, Fit(it, 12, iw, label, 9));
             }
-            L(top.x + 420, top.y + 10, 280, Loc.T("<size=12><color=#8a9bb3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>");
+            L(top.x + 420, top.y + 10, 280, Fit((Loc.T("<size=12><color=#8a9bb3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 280, label, 9));   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
             L(top.x + 720, top.y + 10, 160, Loc.T("<size=12><color=#8a9bb3>돈</color>  <b><color=#ffdf95>") + KNum.Fmt(S.cash) + "</color></b></size>");
             Rt(top.x, top.y + 10, top.width - 12, "<size=12>" + (open ? Loc.T("<color=#ffcf6e><b>■ 시세 멈춤</b></color>") : Loc.T("<color=#8a9bb3>휴장</color>")) + "</size>");   // 조종실에선 시장이 안 흐른다 — 「장중 · 다음 봉」은 틀린 말이었다 (09-25 사장님 「정지돼 있는 걸 보여 줘」)
 

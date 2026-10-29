@@ -175,7 +175,7 @@ namespace SalvageRun.Orbit
             if (atx != null) { GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(face.x + 1, face.yMax - 52, 52, 52), atx); }
             GUI.color = new Color(1, 1, 1, a);
             Lbl(new Rect(r.x + 62, r.y + 3, r.width - 68, 18), Loc.T("<size=11><b><color=#ff5c5c>● 속보</color></b></size>"), label);
-            string ah = null; for (int fs = 12; fs >= 10 && ah == null; fs--) { string tt = "<size=" + fs + "><color=#e8edf3>" + KWrap(anchorHead, fs, r.width - 68, small) + "</color></size>"; if (fs == 10 || small.CalcHeight(new GUIContent(tt), r.width - 68) <= 36) ah = tt; }   // 낱말 단위 · 두 줄이 넘으면 한 치수씩
+            string ah = null; for (int fs = 12; fs >= 10 && ah == null; fs--) { string tt = "<size=" + fs + "><color=#e8edf3>" + KWrap(Loc.TC(anchorHead), fs, r.width - 68, small) + "</color></size>"; if (fs == 10 || small.CalcHeight(new GUIContent(tt), r.width - 68) <= 36) ah = tt; }   // 낱말 단위 · 두 줄이 넘으면 한 치수씩
             Lbl(new Rect(r.x + 62, r.y + 20, r.width - 68, 36), ah, small);
             GUI.color = Color.white;
         }
