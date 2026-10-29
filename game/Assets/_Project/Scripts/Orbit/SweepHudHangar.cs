@@ -102,7 +102,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(I.x, I.y, I.width, 30), Fit("<b><color=#" + ah + ">" + sd.name + "</color></b>", 22, SweepSim.ShipFam[hangarPick] >= 0 ? I.width - 118 : I.width, label, 14), label);   // 10-10 영어 「Missile Ship」이 계열 딱지와 겹침 — 딱지 앞까지
             if (SweepSim.ShipFam[hangarPick] >= 0) FamChip(new Rect(I.xMax - 110, I.y + 6, 110, 20), SweepSim.ShipFam[hangarPick], "+" + Pts(2));   // 🧬 배 = 계열 2점
             Lbl(new Rect(I.x, I.y + 34, I.width, 20), Fit(Loc.T("<size=12><color=#e7ecf8>기본 무기 · ").Replace("<size=12>", "") + sd.weapon + "</color>   <color=#8d99b8>" + sd.trait + "</color>", 12, I.width - 4, label), label);   // 🌐 영어는 길다 — 줄여서 한 줄에
-            var dsty = new GUIStyle(label) { wordWrap = true, fontSize = Loc.En ? 11 : 12 };   // 10-11 줄 높이를 글자 크기로 (설명 줄 사이가 넓었다)
+            var dsty = Re(ref stHgD, label); dsty.wordWrap = true; dsty.fontSize = Loc.En ? 11 : 12;   // 10-11 줄 높이를 글자 크기로 (설명 줄 사이가 넓었다)
             int dfs = Loc.En ? 11 : 12;   // 🌐 영어 설명은 길다 — 한 치수 작게
             while (dfs > 9 && KWrap(sd.desc, dfs, I.width - 6).Split('\n').Length > 3) dfs--;   // 10-10 영어 미사일선 넉 줄이 「Damage」 막대에 닿음 — 석 줄에 들 때까지
             dsty.fontSize = dfs;
@@ -146,7 +146,7 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white;
                 var t = UpTex(i); if (t != null) GUI.DrawTexture(new Rect(r.x + 10, r.y + 10, 56, 56), t);   // 10-08 시안 3: 테두리 · 아이콘 · 글 사이 여백
                 Lbl(new Rect(r.x + 76, r.y + 4, r.width - 80, 20), "<size=13><b>" + (Loc.En ? System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(u.name) : u.name) + "</b></size>", label);   // 10-18 루프 Q5 — 영어 카드 제목은 모두 Title Case (「Loan limit」만 달랐다 · 번역은 대출 창과 같이 써서 그대로)
-                var ws = new GUIStyle(label) { wordWrap = true, fontSize = 10 };   // 10-11 줄 높이를 글자 크기로 (영어 둘째 줄이 단계 막대에 닿았다)
+                var ws = Re(ref stHgW, label); ws.wordWrap = true; ws.fontSize = 10;   // 10-11 줄 높이를 글자 크기로 (영어 둘째 줄이 단계 막대에 닿았다)
                 Lbl(new Rect(r.x + 76, r.y + 22, r.width - 80, 36), "<color=#8d99b8>" + KWrap(u.desc, 10, r.width - 86) + "</color>", ws);
                 float pw = Mathf.Min(10, (r.width - 84) / u.max - 2);
                 for (int k = 0; k < u.max; k++) { GUI.color = k < lv ? new Color(1f, 0.81f, 0.29f) : new Color(0.14f, 0.17f, 0.27f); GUI.DrawTexture(new Rect(r.x + 76 + k * (pw + 2), r.y + 58, pw, 6), white); }

@@ -128,7 +128,7 @@ namespace SalvageRun.Orbit
             {   // 10-10 영어 당첨 문구는 가장 작게 줄여도 한 줄에 안 들어가 앞뒤가 잘렸다(「.st — Gold Vault…」) — 안 들어가면 두 줄로
                 string bi = "<color=#5a2050>" + band + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
                 if (center.CalcSize(new GUIContent(bt)).x <= card.width - 16) Lbl(new Rect(card.x + 8, card.yMax - 30, card.width - 16, 26), bt, center);
-                else { var bw = new GUIStyle(center) { wordWrap = true, fontSize = 10 }; Lbl(new Rect(card.x + 8, card.yMax - 31, card.width - 16, 28), "<size=10>" + bi + "</size>", bw); }
+                else { var bw = Re(ref stLtB, center); bw.wordWrap = true; bw.fontSize = 10; Lbl(new Rect(card.x + 8, card.yMax - 31, card.width - 16, 28), "<size=10>" + bi + "</size>", bw); }
             }
             float gap = 10, gx = card.x + 18, gy = card.y + 38, cw = (464 - gap * 2) / 3, ch = (290 - gap * 2) / 3;
             if (scGrid == null) LottoPreview(gx, gy, cw, ch, gap);   // 🎟 10-16 아직 안 산 다음 표 — 미리 보이는 칸만 열려 있다
@@ -310,7 +310,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), white); GUI.color = Color.white;
             GUI.DrawTexture(r, texPaper);
             GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
-            paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("대출 계약서"), new GUIStyle(paperHead) { alignment = TextAnchor.UpperCenter });
+            paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("대출 계약서"), PaperHeadC());
             paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
             string[] k = { Loc.T("빌리는 돈"), Loc.T("갚을 돈"), Loc.T("갚는 법"), Loc.T("쓰는 곳") };
             string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * SweepSim.LoanMult) + "  (" + SweepSim.LoanMult + Loc.T("배)"), Loc.T("판 수입의 ") + (sim.Lv("e_guard") > 0 ? 20 : 30) + Loc.T("%가 자동으로"), pendPay ? Loc.T("청구서 즉시 납부") : Loc.T("돈으로 입금") };
@@ -471,7 +471,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), white); GUI.color = Color.white;
             GUI.DrawTexture(r, texPaper);
             GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
-            paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("청소선 할부 계약서"), new GUIStyle(paperHead) { alignment = TextAnchor.UpperCenter });
+            paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("청소선 할부 계약서"), PaperHeadC());
             paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
             string[] k = { Loc.T("물건"), Loc.T("청구서"), Loc.T("완납 시") };
             string[] v = { SweepSim.Ships[sim.Ship].name + Loc.T(" 1척"), Loc.T("12장 · 첫 장 ") + SweepSim.Bills[0].t + " " + KNum.Fmt(sim.BillAmount), Loc.T("청소선 소유권 이전") };
@@ -490,7 +490,7 @@ namespace SalvageRun.Orbit
             {
                 int si = System.Array.FindIndex(Market.Defs, x => x.id == SweepSim.HireGift[i].id);
                 paperBody.fontSize = 14; Lbl(new Rect(gb.x + 10, gb.y + 26 + i * 22, 200, 20), si >= 0 ? Market.Defs[si].name : "", paperBody);
-                Lbl(new Rect(gb.x + 10, gb.y + 26 + i * 22, gb.width - 20, 20), Loc.T("평가 ") + KNum.Fmt(SweepSim.HireGift[i].amt), new GUIStyle(paperBody) { alignment = TextAnchor.UpperRight });
+                Lbl(new Rect(gb.x + 10, gb.y + 26 + i * 22, gb.width - 20, 20), Loc.T("평가 ") + KNum.Fmt(SweepSim.HireGift[i].amt), PaperBodyR());
             }
             hireGiftPos = new Vector2(gb.center.x, gb.center.y);
             // 서명
@@ -512,13 +512,13 @@ namespace SalvageRun.Orbit
                         ev.Use();
                     }
                     else if (ev.type == EventType.MouseUp && signing) { signing = false; ev.Use(); if (signLen > 140) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); } }
-                    if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#4a3f2a>마우스로 그어 서명</color>"), new GUIStyle(paperBody) { alignment = TextAnchor.UpperCenter });
+                    if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#4a3f2a>마우스로 그어 서명</color>"), PaperBodyC());
                 }
                 for (int i = 1; i < signPts.Count; i++)
                     if (signPts[i - 1].x >= 0 && signPts[i].x >= 0) Line(signPts[i - 1], signPts[i], new Color(0.1f, 0.14f, 0.35f), 2.6f);
             }
             else if (!done && Bt(new Rect(r.center.x - 70, sa.y + 30, 140, 40), Loc.T("<size=16>서명</size>"), btnC)) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 10-21 글자가 왼쪽에 붙었다 · 가운데 꼴로
-            if (!done) Lbl(new Rect(sa.x, sa.yMax + 8, sa.width, 30), Loc.T("<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>"), new GUIStyle(paperBody) { alignment = TextAnchor.UpperCenter });   // 10-29 GPT 「해야 할 일이 흐리고 안내가 멀다」 — 서명 칸 바로 아래
+            if (!done) Lbl(new Rect(sa.x, sa.yMax + 8, sa.width, 30), Loc.T("<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>"), PaperBodyC());   // 10-29 GPT 「해야 할 일이 흐리고 안내가 멀다」 — 서명 칸 바로 아래
             if (done)
             {
                 float k2 = Mathf.Clamp01((Time.unscaledTime - hireSignT) / 0.18f), sc = Mathf.Lerp(2.2f, 1f, k2);

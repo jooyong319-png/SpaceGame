@@ -30,7 +30,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, k);
             var tc = gold ? "#ffdf95" : "#bff4ff";
             string head = Loc.T("스테이지") + " " + sim.S.bill + " " + Loc.T("클리어 · 보급품 하나 고르기");
-            var hs = new GUIStyle(center) { fontSize = 26 };
+            var hs = Re(ref stOfH, center); hs.fontSize = 26;
             Lbl(new Rect(vw / 2 - 400, 26, 800, 40), Fit("<color=" + tc + ">" + head + "</color>", 26, 790, hs, 16), hs);
             var odds = SweepSim.OfferOdds[Mathf.Clamp(sim.OfferTierShown, 0, SweepSim.OfferOdds.Length - 1)];
             string sub = (gold ? Loc.T("관문을 깬 스테이지 · 한 구간 위 확률") : Loc.T("카드마다 등급을 따로 굴림")) + "  <color=#5f6878>(" + Parts.RarName[0] + " " + Pc(odds[0]) + " · " + Parts.RarName[1] + " " + Pc(odds[1]) + " · " + Parts.RarName[2] + " " + Pc(odds[2]) + " · " + Parts.RarName[3] + " " + Pc(odds[3]) + ")</color>";
@@ -59,9 +59,9 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1, 1, 1, k);
                 if (ic != null) GUI.DrawTexture(new Rect(r.center.x - 37, r.y + 46 - (ov && !reduceMotion ? 3 : 0), 74, 74), ic, ScaleMode.ScaleToFit);
                 { int pf = SweepSim.PartFam(id); if (pf >= 0) FamChip(new Rect(r.x + 10, r.y + 28, 90, 18), pf); }   // 🧬 계열
-                var ns = new GUIStyle(center) { fontSize = 17 };
+                var ns = Re(ref stOfN, center); ns.fontSize = 17;
                 Lbl(new Rect(r.x + 6, r.y + 140, r.width - 12, 24), Fit("<b>" + d.name + "</b>", 17, r.width - 14, ns, 11), ns);
-                var ds = new GUIStyle(center) { wordWrap = true, alignment = TextAnchor.UpperCenter };
+                var ds = Re(ref stOfD, center); ds.wordWrap = true; ds.alignment = TextAnchor.UpperCenter;
                 Lbl(new Rect(r.x + 12, r.y + 170, r.width - 24, 60), "<size=13><color=#9ff0bf>" + d.desc.Replace(" · ", "\n") + "</color></size>", ds);
                 GUI.color = new Color(0.16f, 0.2f, 0.27f, k); GUI.DrawTexture(new Rect(r.x + 12, r.yMax - 86, r.width - 24, 1), white); GUI.color = new Color(1, 1, 1, k);
                 {   // 🔩 지금 끼운 것 → 바뀌는 것 (시안 B)

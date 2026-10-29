@@ -14,19 +14,20 @@ namespace SalvageRun.Orbit
 
         void LobbyContinue() { lobby = false; flow = 2; OrbitSfx.Play("launch", 0.6f); }
 
-        GUIStyle lobSmall;   // 로비 작은 줄 — 기본 크기 11 (줄 높이가 맞게)
+        GUIStyle lobSmall; static Texture2D lobShade;   // 로비 작은 줄 — 기본 크기 11 (줄 높이가 맞게)
         void Lobby()
         {
             float dt = Time.unscaledDeltaTime; lobbyT += dt;
             bool en0 = GUI.enabled; GUI.enabled = en0 && !wipeAsk;
             float a = Mathf.Clamp01(lobbyT / 0.6f);
             // 왼쪽 어두운 판 — 오른쪽으로 갈수록 옅게
-            for (int i = 0; i < 24; i++)
+            if (lobShade == null)   // 10-29 띠 24개를 1px 겹쳐 그려 겹친 자리가 세로 줄로 비쳤다(목성 위) → 한 장 그러데이션
             {
-                float k = i / 23f;
-                GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.92f * (1 - Mathf.SmoothStep(0f, 1f, (k - 0.42f) / 0.58f)) * a);   // 이름 · 단추 뒤는 진하게, 오른쪽으로 옅게
-                GUI.DrawTexture(new Rect(i * vw * 0.025f, 0, vw * 0.025f + 1, RefH), white);
+                lobShade = new Texture2D(64, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                for (int i = 0; i < 64; i++) { float k = i / 63f * 0.6f / 0.575f; lobShade.SetPixel(i, 0, new Color(1, 1, 1, 0.92f * (1 - Mathf.SmoothStep(0f, 1f, (k - 0.42f) / 0.58f)))); }   // 이름 · 단추 뒤는 진하게, 오른쪽으로 옅게 (전엔 화면 60% 폭)
+                lobShade.Apply();
             }
+            GUI.color = new Color(0.02f, 0.03f, 0.05f, a); GUI.DrawTexture(new Rect(0, 0, vw * 0.6f, RefH), lobShade);
             // 🚀 10-07 지금 타는 배가 지구 쪽으로 — 오른쪽 아래 빈 곳에 (격납고 도트 그대로 · 움직임 줄이기면 멈춤)
             var shipTx = HullTex(Mathf.Clamp(sim.Ship, 0, HullName.Length - 1));
             if (shipTx != null)

@@ -37,10 +37,10 @@ namespace SalvageRun.Orbit
             foreach (var p in new[] { new Vector2(r.x + 17, r.y + 17), new Vector2(r.xMax - 17, r.y + 17), new Vector2(r.x + 17, r.yMax - 17), new Vector2(r.xMax - 17, r.yMax - 17) })
                 GUI.DrawTexture(new Rect(p.x - 7, p.y - 7, 14, 14), texDisc);
             GUI.color = Color.white;
-            var hc = new GUIStyle(paperHead) { alignment = TextAnchor.UpperCenter };
+            var hc = Re(ref stCeH, paperHead); hc.alignment = TextAnchor.UpperCenter;
             paperHead.fontSize = 22; hc.fontSize = 22;
             Lbl(new Rect(r.x, r.y + 30, r.width, 32), Fit(Loc.T("궤도 항로 개통 공로주 지급!"), 22, r.width - 60, hc, 14), hc);
-            var sc = new GUIStyle(paperSmall) { alignment = TextAnchor.UpperCenter }; sc.fontSize = 11;
+            var sc = Re(ref stCeS, paperSmall); sc.alignment = TextAnchor.UpperCenter; sc.fontSize = 11;
             Lbl(new Rect(r.x, r.y + 62, r.width, 18), Loc.T("주권 · 무기명 · 양도 가능"), sc);
             GUI.DrawTexture(new Rect(r.x + 36, r.y + 84, r.width - 72, 2), texInk);
             // 관문 그림 + 사연
@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
             if (gt != null) GUI.DrawTexture(new Rect(r.x + 36, r.y + 98, 92, 92), gt, ScaleMode.ScaleToFit);
             paperBody.fontSize = 16; Lbl(new Rect(r.x + 140, r.y + 104, r.width - 170, 24), Fit((R.gateName ?? "") + Loc.T(" 붕괴"), 16, r.width - 170, paperBody, 11), paperBody);
             paperSmall.fontSize = 11;
-            var ws = new GUIStyle(paperSmall) { wordWrap = true };
+            var ws = Re(ref stCeW, paperSmall); ws.wordWrap = true;
             Lbl(new Rect(r.x + 140, r.y + 132, r.width - 170, 50), (R.gateRoute ?? "") + Loc.T(" 항로를 민간 청소선이 열었다. 이 공로로 아래 주식을 지급함."), ws);
             // 주식 칸
             var bx = new Rect(r.x + 36, r.y + 204, r.width - 72, 92);
@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit
             {
                 float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5);
                 GUI.color = new Color(red.r, red.g, red.b, 0.35f + 0.35f * pulse); GUI.DrawTexture(new Rect(c.x - 40, c.y - 40, 80, 80), texRing); GUI.color = Color.white;
-                var sc2 = new GUIStyle(paperBody) { alignment = TextAnchor.MiddleCenter }; sc2.fontSize = 13;
+                var sc2 = Re(ref stCeS2, paperBody); sc2.alignment = TextAnchor.MiddleCenter; sc2.fontSize = 13;
                 Lbl(new Rect(c.x - 40, c.y - 12, 80, 24), Loc.T("<color=#b8432f>도장</color>"), sc2);
                 var b = new Rect(vw / 2 - 120, r.yMax + 14, 240, 46);
                 GUI.color = new Color(0.47f, 0.12f, 0.1f); GUI.DrawTexture(b, white); GUI.color = Color.white; Frame(b, new Color(1f, 0.82f, 0.47f, 0.6f + 0.4f * pulse), 2);
@@ -86,7 +86,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(red.r, red.g, red.b, 0.9f * k2);
                 GUI.DrawTexture(new Rect(c.x - 50, c.y - 50, 100, 100), texRing);
                 GUI.DrawTexture(new Rect(c.x - 40, c.y - 40, 80, 80), texRing);
-                var st = new GUIStyle(paperHead) { alignment = TextAnchor.MiddleCenter }; st.fontSize = 26;
+                var st = Re(ref stCeT, paperHead); st.alignment = TextAnchor.MiddleCenter; st.fontSize = 26;
                 st.normal.textColor = new Color(red.r, red.g, red.b, 0.95f * k2);
                 GUI.color = Color.white;
                 Lbl(new Rect(c.x - 50, c.y - 26, 100, 34), Loc.T("지급"), st);
@@ -113,7 +113,7 @@ namespace SalvageRun.Orbit
                 var p = Vector2.Lerp(from, to, u * u) - new Vector2(0, Mathf.Sin(u * Mathf.PI) * 60);
                 var pr = new Rect(p.x - 18, p.y - 11, 36, 22);
                 GUI.color = new Color(1, 1, 1, 1 - u * 0.6f); GUI.DrawTexture(pr, texPaper); Frame(pr, gold, 2);
-                var ps = new GUIStyle(paperBody) { alignment = TextAnchor.MiddleCenter }; ps.fontSize = 11; Lbl(pr, Loc.T("주"), ps);
+                var ps = Re(ref stCeP, paperBody); ps.alignment = TextAnchor.MiddleCenter; ps.fontSize = 11; Lbl(pr, Loc.T("주"), ps);
                 GUI.color = Color.white;
             }
             if (t > 0.5f)

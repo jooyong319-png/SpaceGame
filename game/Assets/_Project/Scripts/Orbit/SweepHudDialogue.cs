@@ -339,7 +339,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(lr.x + 18, lr.y + 10, 400, 20), Loc.T("<size=12><color=#8a93a3>기록 · 이 장면에서 지나간 대사 · 누르면 닫힘</color></size>"), label);
                 var sb = new System.Text.StringBuilder();
                 for (int i = Mathf.Max(0, dlgI - 7); i <= dlgI; i++) { var ww = Who[DlgWhoOf(lines[i])]; sb.Append("<color=" + ww.hex + ">" + ww.name + "</color>  " + DlgTextOf(lines[i]).Replace("*", "") + "\n\n"); }
-                var ls = new GUIStyle(dlgText) { fontSize = 14 };
+                var ls = Re(ref stDlgLog, dlgText); ls.fontSize = 14;
                 Lbl(new Rect(lr.x + 18, lr.y + 36, lr.width - 36, lr.height - 46), sb.ToString(), ls);
             }
         }
