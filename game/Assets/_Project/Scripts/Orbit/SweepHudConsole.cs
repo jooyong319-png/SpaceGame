@@ -506,10 +506,10 @@ namespace SalvageRun.Orbit
                 bbPressK = Mathf.MoveTowards(bbPressK, ovA && can && Mouse.current != null && Mouse.current.leftButton.isPressed ? 1 : 0, Time.unscaledDeltaTime / 0.1f);
                 bool pr = glassK > 0.95f && bbPressK > 0.01f;
                 int fi = Mathf.Clamp(Mathf.RoundToInt((pr ? bbPressK : glassK) * 3), 0, 3);
-                float aw = 88, ah = aw * 50f / 72f, ap = aw / 72f;                         // 그림 1칸 = 1.22 (홀로그램 받침과 같은 알갱이)
+                float aw = 88, ah = aw * 52f / 72f, ap = aw / 72f;                         // 그림 1칸 = 1.22 (홀로그램 받침과 같은 알갱이) · 10-29 새 그림은 칸 72×52 (50 → 52 · 바닥 자리는 그대로)
                 if (can && glassK > 0.95f) { float gp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8); GUI.color = new Color(1f, 0.3f, 0.2f, 0.16f + 0.14f * gp); GUI.DrawTexture(new Rect(cx - 56, by - 16, 112, 64), texDisc); }   // 열리면 뒤에서 붉게 숨 쉼
                 GUI.color = can ? Color.white : new Color(0.62f, 0.6f, 0.6f);
-                GUI.DrawTextureWithTexCoords(new Rect(cx - aw / 2, r.y + 16 - 6 * ap, aw, ah), bbAnim, new Rect(fi / 4f, pr ? 0f : 0.5f, 1f / 4f, 0.5f));
+                GUI.DrawTextureWithTexCoords(new Rect(cx - aw / 2, r.y + 16 - 8 * ap, aw, ah), bbAnim, new Rect(fi / 4f, pr ? 0f : 0.5f, 1f / 4f, 0.5f));
             }
             else {
             GUI.color = new Color(0.95f, 0.75f, 0.1f); GUI.DrawTexture(new Rect(cx - 45, by, 90, 36), texDisc);
