@@ -397,7 +397,7 @@ namespace SalvageRun.Orbit
             double tv = mk.TotalValue(), tc = 0; foreach (var st in MS.st) tc += st.cost;
             RowTick(); stockCashPos = new Vector2(r.xMax - 60, r.y + 18);
             Lbl(new Rect(r.x + 12, r.y + 6, 200, 24), Loc.T("<size=16><b><color=#9ff0bf>궤도 증권</color></b></size>"), label);
-            Lbl(new Rect(r.x + 12, r.y + 6, r.width - 24, 24), Loc.T("<size=12><color=#8a9bb3>평가</color> ") + KNum.Fmt(tv) + (tc > 0 ? "  " + (P1(tv / tc - 1) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(tv / tc - 1).ToString("0.0") + "%</color>" : "") + "</size>", cost);
+            Lbl(new Rect(r.x + 12, r.y + 6, r.width - 24, 24), Loc.T("<size=12><color=#a9b6c9>평가</color> ") + KNum.Fmt(tv) + (tc > 0 ? "  " + (P1(tv / tc - 1) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(tv / tc - 1).ToString("0.0") + "%</color>" : "") + "</size>", cost);
             // 종목 여덟 — 이름 · 가격 · 최근 20봉 등락 · 보유 표시
             var vis = new List<int>(); for (int i = 0; i < MS.st.Count; i++) if (sim.StockListed(i)) vis.Add(i);   // 상장된 종목만 (10-02)
             if (!sim.StockListed(MS.sel)) MS.sel = 0;
@@ -412,7 +412,7 @@ namespace SalvageRun.Orbit
                 double ch = mk.Change(i, 20);
                 string arrow = st.pushLeft > 0 ? (st.push > 0 ? " <color=#ff5c5c>▲</color>" : " <color=#5494ff>▼</color>") : "";
                 Lbl(new Rect(row.x + 6, row.y + 1, 170, 20), Fit((st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + arrow, 13, 160, label, 10), label);   // 10-25 영어 「Sweeper Shipyard ▲」 화살표가 업종 글자에 붙었다
-                Lbl(new Rect(row.x + 170, row.y + 1, 80, 20), "<size=10><color=#5f6878>" + d.sector + "</color></size>", label);
+                Lbl(new Rect(row.x + 170, row.y + 1, 80, 20), "<size=10><color=#8592a6>" + d.sector + "</color></size>", label);
                 Lbl(new Rect(row.x, row.y + 1, row.width - 80, 20), "<size=13>" + st.price.ToString("0.0") + "</size>", cost);
                 Lbl(new Rect(row.x, row.y + 1, row.width - 6, 20), "<size=13>" + (P1(ch) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(ch).ToString("0.0") + "%</color></size>", cost);
                 if (Bt(row, GUIContent.none, GUIStyle.none)) { MS.sel = i; OrbitSfx.Play("tick", 0.4f); }
@@ -441,16 +441,16 @@ namespace SalvageRun.Orbit
             float py = Mathf.Clamp(Yp((float)ss.price), g.y + 2, g.yMax - 2);
             GUI.color = new Color(1f, 0.87f, 0.58f, 0.95f); GUI.DrawTexture(new Rect(g.xMax + 2, py - 8, 50, 16), white); GUI.color = Color.white;
             Lbl(new Rect(g.xMax + 2, py - 8, 50, 16), "<size=10><b><color=#2a1a05>" + ss.price.ToString("0.0") + "</color></b></size>", center);
-            Lbl(new Rect(g.x + 4, g.y + 2, g.width - 8, 16), "<size=11><color=#8a9bb3>" + Market.Defs[si].name + " · " + Market.Defs[si].desc + "</color></size>", small);
+            Lbl(new Rect(g.x + 4, g.y + 2, g.width - 8, 16), "<size=11><color=#a9b6c9>" + Market.Defs[si].name + " · " + Market.Defs[si].desc + "</color></size>", small);
             // 보유 · 사고팔기
             float y = g.yMax + 6;
             string hold = ss.shares > 0 ? Loc.T("보유 ") + KNum.Fmt(ss.shares * ss.price) + "  " + (P1(ss.shares * ss.price / ss.cost - 1) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(ss.shares * ss.price / ss.cost - 1).ToString("0.0") + "%</color>" : Loc.T("<color=#5f6878>보유 없음</color>");
             Lbl(new Rect(r.x + 12, y, r.width - 24, 20), "<size=12>" + hold + "</size>", label);
-            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<size=11><color=#8a9bb3>돈 ") + KNum.Fmt(S.cash) + Loc.T(" · 수수료 ") + (sim.StockFee * 100).ToString("0.#") + "%</color></size>", cost);
+            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<size=11><color=#a9b6c9>돈 ") + KNum.Fmt(S.cash) + Loc.T(" · 수수료 ") + (sim.StockFee * 100).ToString("0.#") + "%</color></size>", cost);
             y += 22;
             float bw = (r.width - 24 - 12) / 6f;
             string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f };
-            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Fit(Loc.T("<size=12><color=#8a9bb3>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>").Replace("<size=12>", "").Replace("</size>", ""), 12, r.width - 24, center, 9), center);   // 10-25 영어가 창 양끝에서 잘렸다   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
+            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Fit(Loc.T("<size=12><color=#a9b6c9>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>").Replace("<size=12>", "").Replace("</size>", ""), 12, r.width - 24, center, 9), center);   // 10-25 영어가 창 양끝에서 잘렸다   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
             else
             {
                 bool en0 = GUI.enabled; GUI.enabled = en0 && sim.StockBuyOpen;          // 10-19 매수는 처음부터 (StockBuyOpen 늘 참)
@@ -478,7 +478,7 @@ namespace SalvageRun.Orbit
                 if (y + 5 + k * 18 + 16 > r.yMax - 2) break;                       // 10-25 내부자 줄이 있으면 셋째 줄이 창 밖으로 넘쳤다
                 var nw = MS.news[MS.news.Count - 1 - k];
                 if (k == 0) Marquee(new Rect(r.x + 12, y + 5, r.width - 24, 18), "<color=#ffdf95>" + Loc.TC(nw.head) + "</color>", 11, label);   // 맨 윗줄만 흐른다 — 셋이 다 흐르면 어지럽다
-                else Lbl(new Rect(r.x + 12, y + 5 + k * 18, r.width - 24, 18), "<size=11><color=#8a9bb3>" + Clip(Loc.TC(nw.head), 30) + "</color></size>", label);
+                else Lbl(new Rect(r.x + 12, y + 5 + k * 18, r.width - 24, 18), "<size=11><color=#a9b6c9>" + Clip(Loc.TC(nw.head), 30) + "</color></size>", label);
             }
         }
         static string SecName(NewsDef nn)

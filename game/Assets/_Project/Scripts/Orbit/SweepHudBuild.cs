@@ -33,12 +33,13 @@ namespace SalvageRun.Orbit
             if (ic != null) GUI.DrawTexture(new Rect(x, y, 24, 24), ic, ScaleMode.ScaleToFit);
             else { GUI.color = c; GUI.DrawTexture(new Rect(x + 4, y + 4, 16, 16), texDisc); }
             GUI.color = Color.white;
-            string ptT = "<size=12><color=" + (tier > 0 ? "#ffdf95" : "#6f7a8c") + ">" + Pts(pts) + (tier > 0 ? " · " + TierTxt(tier) : "") + "</color></size>";
+            string ptT = "<size=12><color=" + (tier > 0 ? "#ffdf95" : "#6f7a8c") + ">" + Pts(pts) + (tier >= 3 ? " · " + Loc.T("최대") : tier > 0 ? " · " + TierTxt(tier) : "") + "</color></size>";
             float nmW = w - 30 - cost.CalcSize(new GUIContent(ptT)).x - 8;   // 10-22 영어 「Black Hole」이 점수 「14 pts」에 붙었다 · 이름은 점수 앞까지
             Lbl(new Rect(x + 30, y, nmW, 20), Fit("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color>", 13, nmW, label, 10), label);
             Lbl(new Rect(x + 30, y, w - 30, 20), ptT, cost);
             float bx = x + 30, bw = w - 30, seg = bw / 9f;
-            for (int i = 0; i < 9; i++)
+            if (tier >= 3) { GUI.color = new Color(c.r, c.g, c.b, 0.7f); GUI.DrawTexture(new Rect(bx + 1, y + 22, bw - 2, 2), white); }   // 10-29 GPT 「다 채운 계열도 막대가 꽉 차 점수 차이를 못 읽는다」 — 다 채우면 가는 한 줄 · 「최대」
+            else for (int i = 0; i < 9; i++)
             {
                 bool on = i < pts;
                 GUI.color = on ? c : new Color(0.12f, 0.16f, 0.22f); GUI.DrawTexture(new Rect(bx + i * seg + 1, y + 21, seg - 2, 5), white);

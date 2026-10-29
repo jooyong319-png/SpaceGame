@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit
                         float s = 14, q = (x * 0.57735f - y / 3f) / s * 2, r2 = y * 2f / 3f / s * 2;
                         float fq = q - Mathf.Floor(q), fr = r2 - Mathf.Floor(r2), fs = (-q - r2) - Mathf.Floor(-q - r2);
                         bool line = fq < 0.08f || fr < 0.08f || fs < 0.08f;
-                        a = (line ? 0.45f : 0.07f) * Mathf.Lerp(0.35f, 1f, hd / R);
+                        a = (line ? 0.2f : 0.04f) * Mathf.Lerp(0.35f, 1f, hd / R);   // 10-29 GPT 「안쪽 격자가 밝아 관문 그림을 가린다」 — 0.45/0.07 → 0.2/0.04 (테두리는 그대로)
                     }
                 }
                 px[y * n + x] = new Color(1, 1, 1, a);

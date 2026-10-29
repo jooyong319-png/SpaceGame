@@ -238,13 +238,15 @@ namespace SalvageRun.Orbit
             double need = sim.BillAmount - S.cash;
             bool loanPay = !can && S.overdue && need <= sim.LoanCap;
             float pulse = can ? 0.5f + 0.5f * Mathf.Sin(Time.time * 5) : 0;
-            GUI.color = can ? Color.Lerp(new Color(0.42f, 0.1f, 0.1f), new Color(0.6f, 0.16f, 0.14f), pulse) : new Color(0.18f, 0.055f, 0.06f);
+            bool hot = S.overdue;   // 10-29 GPT 「빨강이 늘 위험처럼 읽힌다」 — 납부일만 빨강, 평소엔 호박색
+            GUI.color = hot ? (can ? Color.Lerp(new Color(0.42f, 0.1f, 0.1f), new Color(0.6f, 0.16f, 0.14f), pulse) : new Color(0.18f, 0.055f, 0.06f))
+                            : (can ? Color.Lerp(new Color(0.36f, 0.26f, 0.07f), new Color(0.5f, 0.37f, 0.11f), pulse) : new Color(0.15f, 0.11f, 0.04f));
             GUI.DrawTexture(r, white);
             float fill = Mathf.Clamp01((float)(S.cash / System.Math.Max(1, sim.BillAmount)));   // 10-08 시안 1-2 B: 모은 돈만큼 단추가 차오른다
-            if (!can && fill > 0) { GUI.color = new Color(0.47f, 0.14f, 0.13f); GUI.DrawTexture(new Rect(r.x, r.y, r.width * fill, r.height), white); }
-            if (!can) { GUI.color = new Color(0.43f, 0.16f, 0.16f); for (float tx = r.x + r.width / 10; tx < r.xMax - 1; tx += r.width / 10) GUI.DrawTexture(new Rect(tx, r.yMax - 4, 1, 4), white); }
+            if (!can && fill > 0) { GUI.color = hot ? new Color(0.47f, 0.14f, 0.13f) : new Color(0.4f, 0.3f, 0.1f); GUI.DrawTexture(new Rect(r.x, r.y, r.width * fill, r.height), white); }
+            if (!can) { GUI.color = hot ? new Color(0.43f, 0.16f, 0.16f) : new Color(0.38f, 0.29f, 0.12f); for (float tx = r.x + r.width / 10; tx < r.xMax - 1; tx += r.width / 10) GUI.DrawTexture(new Rect(tx, r.yMax - 4, 1, 4), white); }
             GUI.color = Color.white;
-            Frame(r, can ? Color.Lerp(SweepGame.Red, Color.white, pulse * 0.5f) : new Color(0.5f, 0.2f, 0.18f), 2);
+            Frame(r, can ? Color.Lerp(hot ? SweepGame.Red : SweepGame.Amber, Color.white, pulse * 0.5f) : hot ? new Color(0.5f, 0.2f, 0.18f) : new Color(0.45f, 0.36f, 0.18f), 2);
             Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);
             string sub = S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
             if (!can && !loanPay) sub = "<color=#ffd278>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;

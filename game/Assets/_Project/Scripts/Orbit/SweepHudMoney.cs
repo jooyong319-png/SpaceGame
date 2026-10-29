@@ -15,6 +15,7 @@ namespace SalvageRun.Orbit
         readonly List<int> lottoPick = new List<int>();
         const int ScCols = 7, ScRows = 4, ScCells = SweepSim.ScratchCells;  // 🎟 10-06 창 9칸(3×3) · 칸마다 은박 조각 7×4
         static Texture2D[] scIcon; bool scUse;
+        static float ScIconK(Texture2D t) => Mathf.Clamp(Mathf.Max(t.width, t.height) / 64f, 0.5f, 1f);   // 10-29 GPT 「고철만 픽셀이 굵다」 — 32px 그림(고철 · 연료통)을 64px 그림과 같은 크기로 늘려 픽셀이 두 배였다 → 픽셀 크기를 맞춘다
         static readonly string[] ScIconPath = { "junk/junk_vault_gold", "junk/junk_vault", "shop/part_0", "shop/key", "junk/junk_rocket", "junk/junk_sat", "junk/junk_fuel", "junk/junk_chip_a" };   // 1등 → 8등
         // 10-11 당첨 문구의 「+1600」 같은 돈은 당첨표처럼 단위로 (영어 표 1.6K ↔ 문구 1600 · 끝판엔 「+1200000000000」)
         static string ScratchNum(string t) => KNum.MoneyIn(t);
@@ -157,7 +158,7 @@ namespace SalvageRun.Orbit
                 else
                 {
                     var ic = scIcon[Mathf.Clamp(sym, 0, scIcon.Length - 1)];
-                    if (ic != null) { float isz = Mathf.Min(cr.width, cr.height) * 0.62f; GUI.DrawTexture(new Rect(cr.center.x - isz / 2, cr.center.y - isz / 2 - 7, isz, isz), ic, ScaleMode.ScaleToFit); }
+                    if (ic != null) { float isz = Mathf.Min(cr.width, cr.height) * 0.62f * ScIconK(ic); GUI.DrawTexture(new Rect(cr.center.x - isz / 2, cr.center.y - isz / 2 - 7, isz, isz), ic, ScaleMode.ScaleToFit); }
                     Lbl(new Rect(cr.x, cr.yMax - 19, cr.width, 18), "<size=10><color=#5a2050>" + SweepSim.ScratchSym[sym] + "</color></size>", center);
                 }
                 if (reach) { var tg = new Rect(cr.xMax - 58, cr.y + 2, 56, 15); GUI.color = new Color(1f, 0.87f, 0.58f); GUI.DrawTexture(tg, white); GUI.color = Color.white; Lbl(new Rect(tg.x, tg.y - 2, tg.width, tg.height + 4), Loc.T("<size=10><color=#5a2050>하나 더!</color></size>"), center); }
@@ -194,7 +195,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1, 1, 1, 0.08f); GUI.DrawTexture(new Rect(row.x, row.yMax, row.width, 1), white); GUI.color = Color.white;
                 string rc = k == 0 ? "#ffdf95" : "#c9b3d6";
                 Lbl(new Rect(row.x + 4, row.y + 8, 36, 18), "<size=12><color=" + rc + ">" + SweepSim.RankName(k + 1) + "</color></size>", label);
-                if (scIcon[k] != null) GUI.DrawTexture(new Rect(row.x + 42, row.y + 4, 26, 26), scIcon[k], ScaleMode.ScaleToFit);
+                if (scIcon[k] != null) { float ik = 26 * ScIconK(scIcon[k]); GUI.DrawTexture(new Rect(row.x + 55 - ik / 2, row.y + 17 - ik / 2, ik, ik), scIcon[k], ScaleMode.ScaleToFit); }
                 Lbl(new Rect(row.x + 74, row.y + 1, 200, 18), "<size=12><color=" + (k == 0 ? "#ffdf95" : "#efe6f3") + ">" + SweepSim.ScratchSym[k] + "</color></size>", label);
                 Lbl(new Rect(row.x + 74, row.y + 15, row.width - 120, 22), Fit("<color=#9a8ca6>" + ScPrize(k) + "</color>", 10, row.width - 120, label, 8), label);   // 10-09 다듬기: 높이 16 이면 글자 아래가 잘렸다
                 Lbl(new Rect(row.x, row.y + 8, row.width - 6, 18), "<size=10><color=#9a8ca6>" + (SweepSim.ScratchOdds[k] * 100 * (1 + 0.3f * sim.Lv("l_luck"))).ToString(SweepSim.ScratchOdds[k] < 0.01 ? "0.0" : "0") + "%</color></size>", cost);   // 10-10 실제는 단계마다 +30% (SweepSim.Money) — 표만 +50% 로 부풀려 보였다
@@ -264,7 +265,7 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(1f, 0.97f, 0.93f); GUI.DrawTexture(cr, white); GUI.color = Color.white;
                     int sym = cells[c];
                     if (sym == SweepSim.ScratchStar) Lbl(new Rect(cr.x, cr.y + 4, cr.width, cr.height - 24), "<size=36><color=#7a4ad8>★</color></size>", center);
-                    else { var ic = scIcon[Mathf.Clamp(sym, 0, scIcon.Length - 1)]; if (ic != null) { float isz = Mathf.Min(cr.width, cr.height) * 0.62f; GUI.DrawTexture(new Rect(cr.center.x - isz / 2, cr.center.y - isz / 2 - 7, isz, isz), ic, ScaleMode.ScaleToFit); } }
+                    else { var ic = scIcon[Mathf.Clamp(sym, 0, scIcon.Length - 1)]; if (ic != null) { float isz = Mathf.Min(cr.width, cr.height) * 0.62f * ScIconK(ic); GUI.DrawTexture(new Rect(cr.center.x - isz / 2, cr.center.y - isz / 2 - 7, isz, isz), ic, ScaleMode.ScaleToFit); } }
                     Lbl(new Rect(cr.x, cr.yMax - 19, cr.width, 18), "<size=10><color=#5a2050>" + (sym == SweepSim.ScratchStar ? Loc.T("와일드") : SweepSim.ScratchSym[sym]) + "</color></size>", center);
                     var tg = new Rect(cr.x + 2, cr.y + 2, 52, 15); GUI.color = new Color(0.44f, 0.83f, 0.91f); GUI.DrawTexture(tg, white); GUI.color = Color.white;
                     Lbl(new Rect(tg.x, tg.y - 2, tg.width, tg.height + 4), Loc.T("<size=10><color=#0d2a33>미리보기</color></size>"), center);
@@ -343,7 +344,7 @@ namespace SalvageRun.Orbit
                     signing = false; ev.Use();
                     if (signLen > 140) { signT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 쾅 — 도장
                 }
-                if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#8a7f6a>마우스로 그어 서명</color>"), paperBody);
+                if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#4a3f2a>마우스로 그어 서명</color>"), paperBody);
             }
             for (int i = 1; i < signPts.Count; i++)
                 if (signPts[i - 1].x >= 0 && signPts[i].x >= 0) Line(signPts[i - 1], signPts[i], new Color(0.1f, 0.14f, 0.35f), 2.6f);
@@ -466,7 +467,7 @@ namespace SalvageRun.Orbit
         {
             bool quick = sim.M.company > 1;
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
-            var r = new Rect(vw / 2 - 220, 26, 440, 520);
+            var r = new Rect(vw / 2 - 220, RefH / 2 - 236, 440, 472);   // 10-29 사은품 안내를 서명 칸 바로 아래로 옮기며 빈 아래쪽(48)을 줄이고 가운데로
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), white); GUI.color = Color.white;
             GUI.DrawTexture(r, texPaper);
             GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
@@ -511,13 +512,13 @@ namespace SalvageRun.Orbit
                         ev.Use();
                     }
                     else if (ev.type == EventType.MouseUp && signing) { signing = false; ev.Use(); if (signLen > 140) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); } }
-                    if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#8a7f6a>마우스로 그어 서명</color>"), new GUIStyle(paperBody) { alignment = TextAnchor.UpperCenter });
+                    if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#4a3f2a>마우스로 그어 서명</color>"), new GUIStyle(paperBody) { alignment = TextAnchor.UpperCenter });
                 }
                 for (int i = 1; i < signPts.Count; i++)
                     if (signPts[i - 1].x >= 0 && signPts[i].x >= 0) Line(signPts[i - 1], signPts[i], new Color(0.1f, 0.14f, 0.35f), 2.6f);
             }
             else if (!done && Bt(new Rect(r.center.x - 70, sa.y + 30, 140, 40), Loc.T("<size=16>서명</size>"), btnC)) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 10-21 글자가 왼쪽에 붙었다 · 가운데 꼴로
-            if (!done) Lbl(new Rect(r.x + 20, r.yMax - 40, r.width - 40, 30), Loc.T("<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>"), paperBody);
+            if (!done) Lbl(new Rect(sa.x, sa.yMax + 8, sa.width, 30), Loc.T("<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>"), new GUIStyle(paperBody) { alignment = TextAnchor.UpperCenter });   // 10-29 GPT 「해야 할 일이 흐리고 안내가 멀다」 — 서명 칸 바로 아래
             if (done)
             {
                 float k2 = Mathf.Clamp01((Time.unscaledTime - hireSignT) / 0.18f), sc = Mathf.Lerp(2.2f, 1f, k2);

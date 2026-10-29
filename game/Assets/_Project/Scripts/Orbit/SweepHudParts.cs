@@ -206,8 +206,8 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 62, r.y + 66, r.width - 68, 46), "<size=" + dFs + ">" + dTxt + "</size>", small);
                 // 지금 것 → 바뀌는 것
                 float sepY = r.y + Mathf.Clamp(66 + small.CalcHeight(new GUIContent("<size=" + dFs + ">" + dTxt + "</size>"), r.width - 68) + 4, 100, 112), cmpH = r.yMax - 42 - (sepY + 3);   // 10-12 설명이 짧으면 비교 줄을 위로 — 영어 「Replaces Frost Crystal」 다섯 줄이 단추 위 58 칸을 넘었다
-                GUI.color = new Color(0.2f, 0.23f, 0.29f); GUI.DrawTexture(new Rect(r.x + 10, sepY, r.width - 20, 1), white); GUI.color = Color.white;
                 string cmp = key ? Loc.T("<color=#8a9bb3>정비고 ◆ 칸에 사용 · 열쇠 ") + S.keys + (Loc.En ? "" : "개") + "</color>" : cn ? ConsHeldLine(id) : PartCompare(id);   // 10-09 다듬기 P3: 띠 「다음 출동 한 번용」과 같은 말 대신 이미 모아 둔 양
+                if (cmp.Length > 0) { GUI.color = new Color(0.2f, 0.23f, 0.29f); GUI.DrawTexture(new Rect(r.x + 10, sepY, r.width - 20, 1), white); GUI.color = Color.white; }   // 10-29 아래 글이 없으면 구분선도 없이
                 { string ct = null; for (int fs = 11; fs >= 9 && ct == null; fs--) { string t = "<size=" + fs + ">" + string.Join("\n", System.Array.ConvertAll(cmp.Split('\n'), ln => KWrapRich(ln, fs, r.width - 24))) + "</size>"; if (fs == 9 || small.CalcHeight(new GUIContent(t), r.width - 20) <= cmpH) ct = t; } Lbl(new Rect(r.x + 10, sepY + 3, r.width - 20, cmpH), ct, small); }   // 10-10 낱말 단위 · 넘치면 한 치수씩   // 10-10 영어 「Now Attachment Radar is removed…」 넉 줄이면 한 치수 작게
                 double price = sim.ShelfPrice(k); bool can = S.cash >= price;
                 var bb = new Rect(r.x + 10, r.yMax - 38, r.width - 20, 28);
@@ -265,7 +265,7 @@ namespace SalvageRun.Orbit
         {
             var S = sim.S; int c = id - SweepSim.Cons0;
             int v = c == 0 ? S.nFuel : c == 1 ? S.freeTix : c == 2 ? S.nDmg : S.nVal;
-            if (v <= 0) return Loc.T("<color=#8a9bb3>칸에 장착하지 않음\n여러 개 구매하면 합산</color>");
+            if (v <= 0) return "";   // 10-29 GPT 「카드마다 같은 규칙 글」 — 위 띠 「다음 출동 한 번용」이 말해 준다 · 사 두면 아래 「모아 둔 것」
             string amt = c == 0 ? "+" + v + Loc.T("초") : c == 1 ? v + (Loc.En ? " tickets" : "장") : "+" + v + "%";
             return Loc.T("<color=#8a9bb3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것") + " " + amt + "</color>";   // 다른 카드의 「빈 칸에 끼움 / 크기 +20%」 꼴
         }
