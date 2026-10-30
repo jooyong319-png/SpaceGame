@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit
             if (game.edgeGlow > 0.01f && !reduceMotion) { GUI.color = new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.22f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
             if (!sim.R.over && sim.Lv("e_brink") > 0 && sim.R.fuel > 0 && sim.R.fuel <= 2 + sim.Lv("e_brink") && !reduceMotion)
             {   // 🔥 벼랑 끝 — 값 ×2 인 동안 가장자리 금빛 깜빡
-                GUI.color = new Color(1f, 0.8f, 0.25f, 0.07f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f));   // 미니멀 — 화면을 덮지 않게 옅게 GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); GUI.color = Color.white;
+                GUI.color = new Color(1f, 0.8f, 0.25f, 0.07f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); GUI.color = Color.white;   // 미니멀 — 화면을 덮지 않게 옅게 · 10-31 그리기가 주석 뒤로 밀려 안 보였다 (10-20 ~)
             }
             if (!sim.R.over && sim.Lv("b_ignite") > 0)
             {   // 🔥 연쇄 점화 — 조준점 아래 점 셋 (같은 종류 몇 개째) · 점화되면 셋 다 주황

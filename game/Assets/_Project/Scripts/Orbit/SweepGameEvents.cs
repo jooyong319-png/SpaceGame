@@ -111,7 +111,7 @@ namespace SalvageRun.Orbit
                     {   OrbitSfx.Play("whoosh", 0.7f, 0.5f, 0.02f);   // 🔊 10-16 소리 없던 것
                         var ts = Prop(ref touristSpr, "tourist");
                         var p = Add(ts != null ? ts : droneArt, PxToWorld(-40, 120), ts != null ? 1.3f : 0.9f, ts != null ? Color.white : new Color(0.6f, 0.85f, 1f), 6, 4f);
-                        p.sr.transform.rotation = Quaternion.Euler(0, 0, ts != null ? 0 : -90); p.sr.sortingOrder = 85;   // 🛳 관광 셔틀 (픽셀랩) p.v = new Vector3(1040f / PxPerUnit / 4f, -0.1f, 0);
+                        p.sr.transform.rotation = Quaternion.Euler(0, 0, ts != null ? 0 : -90); p.sr.sortingOrder = 85; p.v = new Vector3(1040f / PxPerUnit / 4f, -0.1f, 0);   // 🛳 관광 셔틀 (픽셀랩) · 10-31 이동이 주석 뒤로 밀려 화면 밖에 서 있었다 (09-26 ~)
                         break;
                     }
                     case SwEv.Laser:
@@ -148,7 +148,7 @@ namespace SalvageRun.Orbit
                             if (animBurn != null)
                             {
                                 if (burnView == null) burnView = Make(animBurn[0], s1, 1f, Color.white, 59);
-                                burnView.transform.position = s1; burnView.transform.localScale = Vector3.one * spotR * 1.1f / FullW(animBurn[0]); burnView.color = new Color(1, 1, 1, 0.8f);   // 🔴 태우는 점이 레이저 범위의 2배로 커서 조준점에 큰 주황 공 — 절반 · 조금 투명 (09-26 「너무 큰 게」) burnT = 0.18f;
+                                burnView.transform.position = s1; burnView.transform.localScale = Vector3.one * spotR * 1.1f / FullW(animBurn[0]); burnView.color = new Color(1, 1, 1, 0.8f); burnT = 0.18f;   // 🔴 태우는 점이 레이저 범위의 2배로 커서 조준점에 큰 주황 공 — 절반 · 조금 투명 (09-26 「너무 큰 게」) · 10-31 burnT 가 주석 뒤로 밀려 한 번도 안 켜졌다
                             }
                             else { Add(glow, s1, spotR * 2.6f, new Color(1f, 0.35f, 0.25f, 0.55f), 7, 0.12f); Add(glow, s1, spotR * 1.1f, new Color(1f, 0.95f, 0.85f, 0.9f), 7, 0.09f); }
                             if (Random.value < 0.5f) Add(pixel, s1, 0.07f, new Color(1f, 0.7f, 0.4f), 0, 0.3f).v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(1.5f, 3.5f));
