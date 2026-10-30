@@ -449,7 +449,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<size=11><color=#a9b6c9>돈 ") + KNum.Fmt(S.cash) + Loc.T(" · 수수료 ") + (sim.StockFee * 100).ToString("0.#") + "%</color></size>", cost);
             y += 22;
             float bw = (r.width - 24 - 12) / 6f;
-            string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f };
+            string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f }; bool enW = GUI.enabled;
             if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Fit(Loc.T("<size=12><color=#a9b6c9>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>").Replace("<size=12>", "").Replace("</size>", ""), 12, r.width - 24, center, 9), center);   // 10-25 영어가 창 양끝에서 잘렸다   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
             else
             {
@@ -459,7 +459,7 @@ namespace SalvageRun.Orbit
                 if (Bt(new Rect(r.x + 12 + 4 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>절반 매도</color></size>"), btn)) TradeSell(si, 0.5, new Vector2(r.x + 12 + 4 * (bw + 2) + 6 + bw / 2, y + 14));
                 if (Bt(new Rect(r.x + 12 + 5 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>전부 매도</color></size>"), btn)) TradeSell(si, 1, new Vector2(r.x + 12 + 5 * (bw + 2) + 6 + bw / 2, y + 14));
             }
-            GUI.enabled = !loanOpen;
+            GUI.enabled = enW && !loanOpen;                                     // 10-31 그대로 true 로 풀어 모달 뒤 단추가 살아났다
             y += 32;
             // 🙏 개미의 기도 · 🍀 행운의 부적 (칸을 사야)
             if (sim.Lv("a_auto") > 0 || sim.Lv("a_ins") > 0) { Lbl(new Rect(r.x + 12, y, r.width - 24, 20), "<size=11>" + LuckLine() + "</size>", label); y += 22; }   // 10-26 GPT 의견 · 미니멀: 출동 중엔 살 수 없는 「잠김」 두 칸은 빼고, 가진 것만 (증권 방엔 그대로)
