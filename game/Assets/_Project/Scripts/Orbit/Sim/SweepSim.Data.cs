@@ -448,7 +448,15 @@ namespace SalvageRun.Orbit.Sim
         public int Up(int i) => M.up != null && i < M.up.Length ? M.up[i] : 0;
         public static int UpCostAt(int i, int l) => (int)Math.Round(Ups[i].cost * Math.Pow(UpGrow, l));
         public int UpCost(int i) => Up(i) < Ups[i].max ? UpCostAt(i, Up(i)) : -1;
-        public bool BuyUp(int i) { int c = UpCost(i); if (c < 0 || M.credit < c) return false; M.credit -= c; M.up[i]++; return true; }
+        public bool BuyUp(int i) { int c = UpCost(i); if (c < 0 || M.credit < c) return false; M.credit -= c; M.up[i]++; GrantStartUps(); return true; }
+        /// <summary>🛠 10-31 파산 직후 산 시작 강화도 이번 회사에 — 출동 전이면 아직 안 준 단계만 준다 (환불 뒤 다시 사도 두 번 받지 않는다)</summary>
+        void GrantStartUps()
+        {
+            var g = S.startUp; if (S.runs > 0 || g == null || g.Length != 3) return;
+            if (Up(3) > g[0]) { S.cash += 60 * (Up(3) - g[0]); g[0] = Up(3); }
+            if (Up(11) > g[1]) { S.keys += Up(11) - g[1]; g[1] = Up(11); }
+            if (Up(6) > g[2]) { S.billDue += Up(6) - g[2]; g[2] = Up(6); }
+        }
         public int UpSpent { get { int t = 0; for (int i = 0; i < UpCount; i++) for (int l = 0; l < Up(i); l++) t += UpCostAt(i, l); return t; } }
         public void RefundUps() { M.credit += UpSpent; for (int i = 0; i < UpCount; i++) M.up[i] = 0; }   // 언제든 전부 돌려받아 다시 짠다
 

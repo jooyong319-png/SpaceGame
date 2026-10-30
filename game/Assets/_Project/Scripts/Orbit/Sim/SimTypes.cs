@@ -47,6 +47,7 @@ namespace SalvageRun.Orbit.Sim
         public bool hired;                                               // ✍ 할부 계약서에 서명했나 — 사은품 주식 (회사마다 · 10-02)
         public int[] lv = new int[SweepSim.NodeCount];
         public int planets = 1;                                          // 연 행성 (비트) — 지구는 늘
+        public int[] startUp;                                            // 🛠 이 회사에 이미 준 시작 강화 단계 — 돈 · 열쇠 · 기한 (10-31 파산 직후 산 강화를 바로 주려고)
         public MarketState market;                                       // 📈 궤도 증권 — 회사마다 (파산하면 새 장)
         public int scratchRun = -1, scratchN, scratchFree;               // 🎟 즉석 복권 — 이번 판에 산 장수(값이 오른다) · 공짜로 쓴 장수 (10-06)
         public int freeTix;                                              // 🎟 공짜 표 (황금 잔해 · 복권 묶음 — 출동해도 남는다 · 09-27)
