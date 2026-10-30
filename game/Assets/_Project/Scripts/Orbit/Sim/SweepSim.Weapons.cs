@@ -404,7 +404,7 @@ namespace SalvageRun.Orbit.Sim
                 if (d.dead) continue;
                 double dx = d.x - cx, dy = d.y - cy, rr = rad + Rad(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
-                int dmg = (int)per + (Rnd() < per - (int)per ? 1 : 0);
+                int dmg = RoundP(per);
                 if (dmg <= 0) continue;
                 any = true; pierce = awk; Hit(d, dmg, 0, true); pierce = false;
             }
@@ -433,7 +433,7 @@ namespace SalvageRun.Orbit.Sim
                 hit.Add(cur);
                 Emit(SwEv.Bolt, px, py, j, crit ? 1 : 0, null, cur.x, cur.y);
                 px = cur.x; py = cur.y;
-                Hit(cur, Math.Max(1, (int)Math.Round(dmg)), 0, true);
+                Hit(cur, Math.Max(1, (int)Math.Min(DmgCap, Math.Round(dmg))), 0, true);
                 if (awk && r.chain < ChainMax) r.pend.Add(new Blast { mul = wMul, wid = 2, x = px, y = py, t = 0.05 + 0.03 * j, R = 30, w = true });
                 if (u >= 2) dmg *= 1.2;
                 Junk nx = null; double nd = hop * hop;

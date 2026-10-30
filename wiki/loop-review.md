@@ -24,8 +24,9 @@
 - [x] 1b 숨 고르기 · 클릭 배수가 미사일 · 전격 · 포탄 주 무기에 안 붙음 (GPT 10) → Missile · Orb.mul · 포탄 dk 에 곱함 · 봇 214분 · 15/20 그대로 (봇은 기본 배만 · 세 배는 사장님 손 확인)
 - [x] 1c 파산 직후 산 시작 돈 · 열쇠 · 기한 강화가 이번 회사에 안 붙음 (GPT 11) → S.startUp · 출동 전 BuyUp 이면 안 준 단계만 지급 · 환불 뒤 재구매로 두 번 못 받음 · 환불해도 이미 준 몫은 회수 안 함 · 시험 통과 · 봇 218분 · 13/20 (전 214 · 15/20 · 20판 오차 범위)
 - [x] 2 코드: Sim 핵심 — SweepSim.cs · Run · Money · Bills · Gate · SimTypes (Weapons 의 Hit · Kill · EndRun 까지)
-- [ ] 2a 2번 수정 커밋 뒤 `codex review` + 봇 전후 (GPT 분석 끝난 뒤 · 무리 위치가 조금 달라졌다)
-- [ ] 3 코드: Sim 무기 · 데이터 — Weapons · Data · Tree · Parts · Builds · SweepTraits · Market · Loc
+- [x] 2a 2번 · GPT 지적 수정분 `codex review` + 봇 전후 — 끝 (빈틈 1건 반영)
+- [ ] 2b 그 뒤 세 커밋(0a516c4..f1c0a80) GPT 검토 — 10-31 사용 한도 · **08:06 뒤에** 다시 (`git diff` 는 저장소 안에서 돌리게)
+- [x] 3 코드: Sim 무기 · 데이터 — Weapons · Data · Tree · Parts · Builds · SweepTraits · Market · Loc (레이저 · 번개 넘침 · 미사일 설명 3발 → 4발 · 큰 버그 없음)
 - [ ] 4 코드: 저장 · 불러오기 · 판 사이 static 누수 (SweepGame · SweepHud 저장 경로) — 옛 세션이 못 본 곳
 - [ ] 5 코드: 창 겹침 · 클릭이 뒤로 새는 곳 (SweepHud* 입력) — 옛 세션이 못 본 곳
 - [ ] 6 코드: 그리기 · 연출 — SweepGame* · OrbitFxArt · OrbitArt · PlanetArt · 소리
@@ -52,6 +53,9 @@
 - 뒤로(낮음 · 결정): GPT 2 앞 버전 저장 · 3 출동 중 종료 시 벌이만 남음 · 4 안 긁은 복권 소실 · 15 조합 기사 언어 · 16 주식 차트 매 OnGUI 재계산
 - 버림: GPT 14 폭발에 얼음 배수 없음 — 폭발 고유 규칙, 설계대로
 - 봇 전(bb9d5f1) → 후: bal 20 완납 가운데 209분 → 214분 · 13/20 → 15/20. 호송대가 늘었는데 벌이 곡선은 거의 그대로(화성 36 · 천왕성 68 분). test 실패 4건은 전후 같음 = 결정 대기 표 「봇 시험 1번」
+- ✅ 레이저 `(int)per` · 번개 `(int)Math.Round(dmg)` 도 넘침(레이저는 피해 0 · 번개는 1) → RoundP · DmgCap
+- ✅ 미사일선 설명 · 칸 설명 「처음 3발」 ↔ 실제 MissileBase 4 (10-19 값만 바뀜) → 한 · 영 4발
+- 확인만: Hit 은 전부 번호 루프 · 목록 밖에서 불려 foreach 중 변경 없음 · Market.OnNews 는 구독이 없는 죽은 이벤트(뉴스는 sim 이벤트) · 계열 보너스 18줄은 코드와 설명이 맞음 · 칸 값 물가 캐시는 관문 항로 칸 뒤 다음 구매까지 한 단계 낡음(0.8% · 그대로)
 - 낮음 · 그대로: 가게를 다 산 뒤 껐다 켜면 진열이 새로 참(Run 생성자 ShopOpen + 빈 진열) · AddFuel 주석 60% ↔ 코드 25% · 지구 보급 글자는 탱크가 차도 「연료 +4초」 · StormOn 주석 22초 ↔ 코드 13초
 
 ## 지난 바퀴
