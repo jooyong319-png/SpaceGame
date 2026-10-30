@@ -215,12 +215,13 @@ namespace SalvageRun.Orbit.Sim
                 {   // 🚚 09-26 사장님 「궤도 안 타고 쭉 지나가서 못 먹을 수도」 — 화면 위쪽을 한쪽에서 다른 쪽으로, 놓치면 빠져나간다
                     bool ltr = Rnd() < 0.5; double y0 = EY - Bo * Tilt * Rnd(0.55, 0.85), vx = (ltr ? 1 : -1) * 190, x0 = ltr ? -30 : 990;
                     Emit(SwEv.EvAt, ltr ? 90 : 870, y0, 70, 3, ltr ? "▶" : "◀");                              // 📍 10-10 들어오는 쪽에 표적
-                    for (int i = 0; i < 5; i++) { var v = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * i * 30, y0 + Rnd(-8, 8), vx, 0, 99); v.convoy = true; }
+                    const double gapV = 50;                                         // 10-31 금고 간격 30 → 50 — 뒤쪽이 지워져 둘만 올 때 맞춘 값이라 다섯이 오니 고리가 겹쳐 금고를 가렸다
+                    for (int i = 0; i < 5; i++) { var v = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * i * gapV, y0 + Rnd(-8, 8), vx, 0, 99); v.convoy = true; }
                     var e1 = SpawnFree(Sat, x0 + (ltr ? 1 : -1) * 30, y0, vx, 0, 99, Att.Armor); e1.convoy = true;
-                    var e2 = SpawnFree(Sat, x0 - (ltr ? 1 : -1) * 170, y0, vx, 0, 99, Att.Armor); e2.convoy = true;
+                    var e2 = SpawnFree(Sat, x0 - (ltr ? 1 : -1) * (gapV * 5), y0, vx, 0, 99, Att.Armor); e2.convoy = true;
                     int cv = Lv("e_convoy");
-                    if (cv >= 2) { var bg = SpawnFree(Big, x0 - (ltr ? 1 : -1) * 60, y0 - 26, vx, 0, 99); bg.convoy = true; }   // 🚚 큰 금고 컨테이너 (잔해로)
-                    if (cv >= 3) for (int i = 0; i < 5; i++) { var v2 = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * (i * 30 + 15), y0 + 44 + Rnd(-6, 6), vx, 0, 99); v2.convoy = true; }   // 두 줄
+                    if (cv >= 2) { var bg = SpawnFree(Big, x0 - (ltr ? 1 : -1) * gapV * 2, y0 - 26, vx, 0, 99); bg.convoy = true; }   // 🚚 큰 금고 컨테이너 (잔해로)
+                    if (cv >= 3) for (int i = 0; i < 5; i++) { var v2 = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * (i * gapV + gapV / 2), y0 + 44 + Rnd(-6, 6), vx, 0, 99); v2.convoy = true; }   // 두 줄
                 }
                     break;
                 case 4:
