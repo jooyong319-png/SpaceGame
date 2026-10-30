@@ -149,7 +149,7 @@ namespace SalvageRun.Orbit.Sim
             w[Vault] *= Math.Min(VaultCountMax, VaultW);                  // 🪙 10-26 사장님 결정 3A — 금고 수는 2배까지 · 넘는 몫은 금고 값(VaultValK)으로
             w[Fuel] = 0;                                                  // 🔴 연료는 궤도에 안 떠 있다 — 지구에서 보급한다
             if (!R.clean && S.bill < 1) w[Vault] = 0;                     // 금고는 청구서 1 뒤
-            if (!R.clean) w[Tank] *= TankK;                                // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬을 찍어야 나오게」 — 「폭발 탱크」 칸 (없으면 0)
+            if (!R.clean) w[Tank] *= TankOn ? TankK : 0;                   // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬을 찍어야 나오게」 — 「폭발 탱크」 칸 (없으면 0 · 10-31 TankK 만 곱해 0.25 로 나왔다)
             else w[Tank] *= 0.5;                                          // 💥 09-27 밤 「너무 셈」 — 폭발 탱크 절반
             if (!BigsOn && !R.clean) w[Big] = 0;
             double sum = 0; foreach (var x in w) sum += x;
@@ -242,6 +242,7 @@ namespace SalvageRun.Orbit.Sim
             r.fuel = practiceFuel;                                              // 연료 그대로 (연타 PressFire 가 쓴 것도 여기서 되돌린다)
             if (aim) { r.ax = ax; r.ay = ay; }
             if (aim && r.fuel > 0) Claw(dt);
+            VolleyTick(dt);
             if (r.orbs.Count > 0) OrbTick(dt);
             if (r.missiles.Count > 0) MissileTick(dt);
             for (int i = 0; i < r.pend.Count; i++) r.pend[i].t -= dt;
@@ -284,6 +285,7 @@ namespace SalvageRun.Orbit.Sim
             Motion(dt);
             if (r.holding) Pull(dt);
             if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
+            VolleyTick(dt);                                                    // 10-31 Claw 밖으로 — 커서가 전탄 단추 위면 조준이 꺼져 발사가 멈췄다
             Mines(dt);
             if (r.magHole > 0) { r.magHole -= dt; if (r.magHole <= 0 && !r.holding && r.fuel > 0) { r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.magX; r.hy = r.magY; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 1); } }   // 자석 각성 — 모인 자리에 블랙홀                           // 블랙홀이 열려 있어도 빔은 계속
             Drones(dt);
@@ -454,7 +456,7 @@ namespace SalvageRun.Orbit.Sim
                 if (d.free)
                 {
                     d.x += d.vx * dt; d.y += d.vy * dt; if (d.sig != 9 && !d.convoy) { d.vx *= 1 - 0.9 * dt; d.vy *= 1 - 0.9 * dt; }   // 혜성 · 호송대는 줄지 않고 가로지른다
-                    if (d.convoy && (d.x < -60 || d.x > 1020))
+                    if (d.convoy && (d.vx < 0 ? d.x < -60 : d.x > 1020))   // 10-31 나가는 쪽만 — 화면 밖에서 들어오는 뒤쪽 배가 첫 틱에 지워져 금고 5개 중 2개만 왔다
                     {
                         if (Part("magnet") > 0 && !d.pulled) { d.pulled = true; d.vx = -d.vx * 0.8; d.x = Math.Max(-55, Math.Min(1015, d.x)); Emit(SwEv.Pop, Math.Max(40, Math.Min(920, d.x)), d.y - 14, 0, 1, Loc.T("자석 · 끌어옴!")); }   // 🧲 자석 선체
                         else { d.dead = true; continue; }

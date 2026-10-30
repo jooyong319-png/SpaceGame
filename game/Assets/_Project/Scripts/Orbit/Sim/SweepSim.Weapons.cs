@@ -241,7 +241,7 @@ namespace SalvageRun.Orbit.Sim
                 hit.Add(d);
             }
             hit.Sort((a, b) => ((a.x - sx) * ux + (a.y - sy) * uy).CompareTo((b.x - sx) * ux + (b.y - sy) * uy));
-            foreach (var d in hit) { pierce = true; Hit(d, Math.Max(1, (int)Math.Round(dmg)), 0, true); pierce = false; if (grow) dmg *= 1.15; }
+            foreach (var d in hit) { pierce = true; Hit(d, Math.Max(1, (int)Math.Min(DmgCap, Math.Round(dmg))), 0, true); pierce = false; if (grow) dmg *= 1.15; }
             Emit(SwEv.Rail, sx, sy, hit.Count, 0, null, sx + ux * len, sy + uy * len);
         }
 
@@ -274,7 +274,6 @@ namespace SalvageRun.Orbit.Sim
             r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : Math.Max(0, r.spin - dt * 2);
             for (int cw = 1; cw <= 5; cw += 2)                                  // 이어서 쏘는 확률 효과 (레이저 1 · 청소기 3 · 냉동 5)
                 if (r.chan[cw] > 0) { r.chan[cw] -= dt; r.chanNext[cw] -= dt; if (r.chanNext[cw] <= 0) { r.chanNext[cw] = Gap * 0.25; Emit(SwEv.Proc, r.chanX[cw], r.chanY[cw], cw, 2); FireAt(cw, r.chanX[cw], r.chanY[cw]); } }   // kk 2 = 이어 쏘기 (포대만)
-            VolleyTick(dt);
             if (r.next > 0) return;
             if (ManualFire && !FireHeld) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
             if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; DbgRest++; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
@@ -723,7 +722,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (d.dead) return;
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
-            if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);                        // 언 것은 두 배
+            if (d.frz > 0) dmg = (int)Math.Min(DmgCap, Math.Round(dmg * FrzMul));      // 언 것은 두 배 · 뒤의 정조준 ×2 까지 int 안
             if (src == 0 && R != null && d.sig != GateSig)
             {
                 double ax = d.x - R.ax, ay = d.y - R.ay, dd = ax * ax + ay * ay, rr = Rad(d) + 6;

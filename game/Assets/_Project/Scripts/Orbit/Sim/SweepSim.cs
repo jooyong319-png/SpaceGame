@@ -31,6 +31,7 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < CareerCount; i++) { for (int l = 0; l < M.career[i] && l < Careers[i].cost.Length; l++) M.credit += Careers[i].cost[l]; M.career[i] = 0; }   // 옛 경력 → 신용 환불 (09-26)
             if (M.shipsOwned == 0) M.shipsOwned = 1;
             for (int i = 1; i < Ships.Length; i++) if (ShipGone(i) && (M.shipsOwned & (1 << i)) != 0) { M.shipsOwned &= ~(1 << i); M.credit += Ships[i].price; if (M.ship == i) M.ship = 0; }   // 🚫 지운 배 — 산 값은 신용으로 돌려준다
+            bool oldSave = s != null && s.version < 22;
             if (s != null && s.version == 20 && s.lv != null && s.lv.Length == 35)
             {
                 // 판 20 → 21: 「궤도 확장」 칸이 「고철 시세」 앞에 끼었다 — 레벨을 한 칸씩 밀어 옮긴다 (사장님 저장을 지키려고)
@@ -66,9 +67,9 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
-            if (S.bill >= 1 && S.lv[NodeIx["d_n"]] == 0) S.lv[NodeIx["d_n"]] = 1;        // 옛 저장 — 청구서로 받은 것들은 칸으로 옮겨 준다
-            if (S.bill >= 2 && S.lv[NodeIx["b_n"]] == 0) S.lv[NodeIx["b_n"]] = 1;
-            if (S.bill >= 2 && S.lv[NodeIx["e_quest"]] == 0) S.lv[NodeIx["e_quest"]] = 1;
+            if (oldSave && S.bill >= 1 && S.lv[NodeIx["d_n"]] == 0) S.lv[NodeIx["d_n"]] = 1;        // 옛 저장 — 청구서로 받은 것들은 칸으로 옮겨 준다 (10-31 지금 저장까지 껐다 켜면 공짜로 받았다)
+            if (oldSave && S.bill >= 2 && S.lv[NodeIx["b_n"]] == 0) S.lv[NodeIx["b_n"]] = 1;
+            if (oldSave && S.bill >= 2 && S.lv[NodeIx["e_quest"]] == 0) S.lv[NodeIx["e_quest"]] = 1;
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             if (ShopOpen && (S.shop == null || S.shop.Count == 0)) RollShop();
             if (M.news.Count == 0) AddNews("first_run");
