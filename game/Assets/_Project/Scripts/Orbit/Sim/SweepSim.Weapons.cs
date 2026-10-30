@@ -784,7 +784,7 @@ namespace SalvageRun.Orbit.Sim
         void DoBlast(double x, double y, double Rb, bool chainable = true)
         {
             Emit(SwEv.Blast, x, y, Rb, redBlast ? 2 : 0);                    // k 2 = 빨간 폭발 — 그림 하나로
-            var list = R.junk;
+            var list = R.junk; int bd = BlastDmg;
             for (int i = 0; i < list.Count; i++)
             {
                 var d = list[i];
@@ -793,7 +793,7 @@ namespace SalvageRun.Orbit.Sim
                 if (dx * dx + dy * dy > rr * rr) continue;
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
                 if (Types[d.k].big) { Tally(Math.Min(3, Math.Max(0, d.hp)), 2); d.hp -= 3; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
-                else { Tally(Math.Min(BlastDmg, Math.Max(0, d.hp)), 2); d.hp -= BlastDmg; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
+                else { Tally(Math.Min(bd, Math.Max(0, d.hp)), 2); d.hp -= bd; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
             }
         }
 

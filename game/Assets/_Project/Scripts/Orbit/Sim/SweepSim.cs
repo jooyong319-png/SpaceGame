@@ -92,8 +92,9 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.08, 0.08, 0.06, 0.05, 0.04 };
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
         static readonly string[] ProcUp = { null, "w_laser_u", "w_chain_u", "w_vac_u", "w_mine_u", "w_frz_u", "w_clus_u", "w_mag_u", "w_rail_u" };
-        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1) * FamProcK(w) * (1 + PartProc(w));
-        void FireW(int w) { wMul = w > 0 && Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
+        static readonly string[] ProcX = { null, "w_laser_x", "w_chain_x", "w_vac_x", "w_mine_x", "w_frz_x", "w_clus_x", "w_mag_x", "w_rail_x" };
+        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcX[w]) > 0 ? 2 : 1) * FamProcK(w) * (1 + PartProc(w));
+        void FireW(int w) { wMul = w > 0 && Lv(ProcX[w]) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
         // 📊 피해를 준 곳 — 0 주 무기 · 1~8 무기고(레이저 · 번개 · 진공 · 기뢰 · 냉동 · 분열탄 · 자석 · 레일건) · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성 (09-27 사장님 「출동 결과에 무기별 피해 원그래프」)
         public const int DmgCatN = 13;
         public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("레이저"), Loc.T("번개"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
@@ -196,10 +197,11 @@ namespace SalvageRun.Orbit.Sim
         public double Rage { get { if (Lv("q_rage") <= 0 || Mk == null) return 0; double v = 0, c = 0; foreach (var s in Mk.M.st) if (s.shares > 0) { v += s.shares * s.price; c += s.cost; } return c > 0 ? Math.Min(0.5, Math.Max(0, 1 - v / c)) : 0; } }   // ★ 물린 개미의 분노
         public double Grit => Lv("q_debt") > 0 && S.debt > 0 ? Math.Min(0.15, S.debt / Math.Max(1, BillAmount) * 0.1) : 0;   // ★ 빚쟁이의 근성
         public double Pow => ClawDmg * DmgMul * clickMul;                                  // 무기 화력 (소수는 확률로)
-        int RoundP(double v) => (int)v + (Rnd() < v - (int)v ? 1 : 0);
+        public const double DmgCap = 5e8;                                       // 🛡 10-31 한 방 한도 — 정조준 · 얼음 ×2 가 겹쳐도 int 안 (넘으면 음수 · 피해 1 · 폭발이 체력을 채웠다)
+        int RoundP(double v) => v >= DmgCap ? (int)DmgCap : (int)v + (Rnd() < v - (int)v ? 1 : 0);
         public const double HpCap = int.MaxValue / 8;                         // 🛡 10-26 잔해 체력 한도 — 뒤에서 ×3 (월면 금고 · 광석) 해도 int 안
         public double HpMul => ((1 + 0.35 * S.bill) * Orbits[S.orbit].hp) * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1);   // 잔해 체력 배율 — 청구서 한 장마다 +35% (09-26 사장님 「너무 쉽게 부서진다」 — 한 방 비율 80~97% 였다)
-        public int BlastDmg => 2 + (int)Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
+        public int BlastDmg => 2 + (int)Math.Min(DmgCap, Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK)));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
         public static double BlastPowK = 1;
         public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
         public int CritX => (Lv("x_claw_arm") > 0 ? 4 : 3) + Lv("m_crit");
@@ -207,7 +209,7 @@ namespace SalvageRun.Orbit.Sim
         public double DroneCd => Math.Max(0.4, 1 - 0.1 * Lv("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1) * (FamT(FamDrone) >= 2 ? 0.7 : 1);
         public double Reach => 80 + 15 * Lv("d_reach");
         public int Grade => 1 + Lv("d_grade");
-        public int DroneDmg => (int)Math.Ceiling(2 * Grade * HpMul) * (Lv("x_arm_drone") > 0 ? 2 : 1);   // 🛸 09-27 드론 한 방도 잔해 단단함을 따라 — 등급 1 조각 · 2 죽은 위성 · 3 금고 · 4 로켓 (예전엔 1~4 고정이라 화성부터 칠 게 없었다)
+        public int DroneDmg => (int)Math.Min(HpCap, Math.Ceiling(2 * Grade * HpMul)) * (Lv("x_arm_drone") > 0 ? 2 : 1);   // 🛸 09-27 드론 한 방도 잔해 단단함을 따라 — 등급 1 조각 · 2 죽은 위성 · 3 금고 · 4 로켓 (예전엔 1~4 고정이라 화성부터 칠 게 없었다)
         public double DroneMag => (1 + 0.25 * Lv("d_mag")) * (1 + Part("drone")) * (Lv("k_drone") > 0 ? 0.75 : 1) * (1 + 0.10 * Lv("i_drone")) * Math.Pow(1.5, Lv("m_drone")) * (FamT(FamDrone) >= 3 ? 1.5 : 1);
         public static double DroneValK = 0.4;                                     // 🛸 09-27 드론이 부순 값 몫 — 드론이 다시 일하게 되면서 난이도를 지키려고 (봇 끝 시간 맞춤)
         public int Bombs => BombsOn ? Math.Min(6, 2 + Lv("b_n") + (S.bill >= 7 ? 1 : 0) + Cr(4)) : 0;

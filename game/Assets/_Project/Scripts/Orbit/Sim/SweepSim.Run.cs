@@ -174,7 +174,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var o = Orbits[S.orbit];
             if (k < 0) k = PickType();
-            if (a < 0) a = Rnd(0, Math.PI * 2);
+            if (a == -1) a = Rnd(0, Math.PI * 2);   // 10-31 -1 만 「아무 자리」 — 무리 가장자리의 음수 각도까지 잡혀 일부가 흩어졌다
             if (rr < 0) { double u = Rnd(); if (o.gap > 0) u = u < 0.5 ? u * (1 - o.gap) : 0.5 * (1 - o.gap) + o.gap + (u - 0.5) * (1 - o.gap); rr = o.bi + u * (Bo - o.bi); }   // 토성 — 가운데 틈을 비운다                  // 띠 안 아무 곳에서 서서히 나타난다 (가장자리에서만 들어오면 바깥에 쏠린다)
             Att at = att ?? Att.None;
             if (att == null && Lv("q_gold") > 0 && IsHost(k) && Rnd() < 0.012) at = Att.Gold;

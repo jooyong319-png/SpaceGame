@@ -139,7 +139,7 @@ namespace SalvageRun.Orbit.Sim
             switch (w)
             {
                 case 0: ScratchText = head + " · +" + Math.Round(got) + " · " + FreePart(); break;
-                case 2: ScratchText = head + " · " + FreePart() + Loc.T(" 무료"); break;
+                case 2: ScratchText = head + " · " + FreePart(); break;
                 case 3: S.keys++; ScratchText = head + Loc.T(" · 열쇠 1"); break;
                 case 5: if (S.nDmg < 30) { S.nDmg = 30; ScratchText = head + Loc.T(" · 다음 판 화력 +30%"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 돈으로 +") + got; } break;   // 겹치지 않는다
                 case 6: if (S.nFuel < 10) { S.nFuel = 10; ScratchText = head + Loc.T(" · 다음 판 연료 +10초"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 돈으로 +") + got; } break;
@@ -155,12 +155,19 @@ namespace SalvageRun.Orbit.Sim
             if (S.shop != null) foreach (var id in S.shop) if (id >= 0 && id < Parts.Defs.Length) pick.Add(id);
             bool shelf = pick.Count > 0;
             if (!shelf) for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].rar <= 1 && (S.parts == null || Array.IndexOf(S.parts, i) < 0)) pick.Add(i);
-            if (pick.Count == 0) return Loc.T("부품");
+            if (pick.Count == 0) return Loc.T("부품") + Loc.T(" 무료");
             int got = pick[luck.Next(pick.Count)];
             if (shelf) { int k = S.shop.IndexOf(got); S.shop.RemoveAt(k); if (k == S.shopSale) S.shopSale = -1; else if (k < S.shopSale) S.shopSale--; }
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
-            S.parts[Parts.Defs[got].slot] = got;
-            return Parts.Defs[got].name;
+            int slot = Parts.Defs[got].slot, old = S.parts[slot];
+            if (old >= 0 && Parts.Defs[old].rar >= Parts.Defs[got].rar)
+            {   // 10-31 끼고 있던 더 좋은 부품을 말없이 덮어쓰던 것 — 돈으로 준다
+                double sv = ScrapValue(got); S.cash += sv;
+                return Parts.Defs[got].name + Loc.T(" · 더 좋은 부품 보유 · 돈으로 +") + Math.Round(sv);
+            }
+            if (old >= 0) S.cash += ScrapValue(old);                            // 빠진 부품은 고철 값 (PickOffer 와 같게)
+            S.parts[slot] = got;
+            return Parts.Defs[got].name + Loc.T(" 무료");
         }
 
         public double LottoPrice => Math.Max(20, Math.Round(BillAmount * 0.03));
@@ -362,12 +369,13 @@ namespace SalvageRun.Orbit.Sim
         public static int FormOver = 0;                                      // 🧹 10-26 사장님 결정 2B — 무리도 상한에서 멈춤 (전엔 40 · 첫 판 80 → 약 100개) · 봇 FORMOVER 비교용
         public const int JunkCapMax = 200;                                    // 🧹 10-25 사장님 「맵에 너무 많아」 → 화면 잔해 상한 (바깥 궤도 · 궤도 확장 최대면 630개 넘게 떠 있었다)
         public int JunkCap => Math.Min(JunkCapMax, 80 + 10 * S.bill);        // 10-25 사장님 「초반에는 더 적게」 — 첫 청구서 80 · 한 장마다 +10 · 12장째 200
+        static readonly int[] JunkByBill = { 90, 110, 130, 150, 175, 200, 230, 260, 260 };
         int JunkRaw
         {
             get
             {
                 var o = Orbits[S.orbit];
-                int n = new[] { 90, 110, 130, 150, 175, 200, 230, 260, 260 }[Math.Min(8, S.bill)];
+                int n = JunkByBill[Math.Min(8, S.bill)];
                 double area = (Bo * Bo - o.bi * o.bi) / (o.bo * o.bo - o.bi * o.bi);       // 넓어진 만큼 더 많이
                 return (int)(Math.Max(o.nMin, Math.Min(o.nMax, n)) * area);
             }
