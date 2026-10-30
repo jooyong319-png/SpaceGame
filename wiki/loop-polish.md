@@ -40,6 +40,7 @@
 | 스킬 자리 | 재배치 시안 1 / A~G / 3 | https://claude.ai/artifact/WHSieSNuRxpBuPtoviCT1D (봇 `RELAYOUT=1` · `Worth.Moves`) |
 | 봇 시험 1번 | 「봇이 끝까지 간다」 — 10-25 잔해 개편 뒤 400판 안에 못 끝내는 씨앗이 많다(예전 방식 7/12 · 10-26 결정 적용 뒤 4/12). 개편 숫자 정하실 때 같이 | `tools/pacing` test |
 | 복권 투시경 | 칸 하나 미리 보기가 의미 없음 — 새 효과 | [[todo]] I |
+| 옛 코드 삭제 | 살비지런 시절 코드 Scripts/Run · Data · Meta · UI · Core 29파일 1만 1600줄 + Tests 2파일 1800줄 + GreyboxMenu 가 지금 게임에서 안 쓰인다(10-31 조사: Orbit 참조 0 · 빌드 씬 참조 0). 지금도 컴파일돼 빌드에 들어간다. 지우기 전 태그만 달면 git 에서 되살릴 수 있다 — 지울까 | [[loop-review]] 7번 |
 
 ## 할 것
 
