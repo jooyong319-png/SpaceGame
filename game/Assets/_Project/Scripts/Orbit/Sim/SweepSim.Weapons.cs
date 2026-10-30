@@ -127,7 +127,7 @@ namespace SalvageRun.Orbit.Sim
         public int ClusN => 4 + Lv("c_rad") / 3 + (Lv("w_clus_u") >= 1 ? 2 : 0) + We("clus");
         void ClusShot()
         {
-            var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast); double xk = Lv("w_clus_x") > 0 ? 2 : 1;
+            var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast); double xk = (Lv("w_clus_x") > 0 ? 2 : 1) * clickMul;
             double ax = r.ax, ay = r.ay, R0 = (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk });
@@ -577,7 +577,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R;
             double sx = ShipX, sy = ShipY, dx = r.ax - sx, dy = r.ay - sy, len = Math.Sqrt(dx * dx + dy * dy);
             if (len < 1) return;
-            r.orbs.Add(new Orb { x = sx, y = sy, tx = r.ax, ty = r.ay, vx = dx / len * OrbSpeed, vy = dy / len * OrbSpeed, zap = 0.05 });
+            r.orbs.Add(new Orb { x = sx, y = sy, tx = r.ax, ty = r.ay, vx = dx / len * OrbSpeed, vy = dy / len * OrbSpeed, zap = 0.05, mul = clickMul });   // 10-31 mul = 쏠 때의 숨 고르기 · 클릭 배수 (맞을 땐 clickMul 이 이미 1)
             Emit(SwEv.Strike, r.ax, r.ay, 0, 1);
         }
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
@@ -629,7 +629,7 @@ namespace SalvageRun.Orbit.Sim
             for (int k = 0; k < pick.Count; k++)
             {
                 double sp = (k - (n - 1) / 2.0) / Math.Max(1, n - 1);              // 부채꼴로 퍼져 나간다
-                DbgMisF++; r.missiles.Add(new Missile { x = ShipX, y = ShipY, vx = sp * 520 + Rnd(-40, 40), vy = -300 + Math.Abs(sp) * 80, tg = pick[k], life = 3 });
+                DbgMisF++; r.missiles.Add(new Missile { x = ShipX, y = ShipY, vx = sp * 520 + Rnd(-40, 40), vy = -300 + Math.Abs(sp) * 80, tg = pick[k], life = 3, mul = clickMul });
             }
             Emit(SwEv.Strike, r.ax, r.ay, 0, pick.Count > 0 ? 1 : 0);
         }
@@ -645,7 +645,7 @@ namespace SalvageRun.Orbit.Sim
                 if (L < 12 + Rad(m.tg) * 0.6)
                 {
                     bool crit = Rnd() < Crit;
-                    DbgMisH++; Hit(m.tg, Math.Max(1, RoundP(Pow * MissileK * (crit ? CritX : 1))), 0, true);
+                    DbgMisH++; Hit(m.tg, Math.Max(1, RoundP(Pow * MissileK * m.mul * (crit ? CritX : 1))), 0, true);
                     Emit(SwEv.Ring, m.x, m.y, 14, 4);
                     if (crit) Emit(SwEv.Crit, m.x, m.y - 16);
                     OnHit(0.25);
@@ -681,14 +681,14 @@ namespace SalvageRun.Orbit.Sim
                     {
                         var d = near[k].d; bool crit = Rnd() < Crit;
                         Emit(SwEv.Bolt, o.x, o.y, 0, crit ? 1 : 0, null, d.x, d.y);
-                        Hit(d, Math.Max(1, RoundP(Pow * ZapK * (crit ? CritX : 1))), 0, true);
+                        Hit(d, Math.Max(1, RoundP(Pow * ZapK * o.mul * (crit ? CritX : 1))), 0, true);
                     }
                     if (near.Count > 0) OnHit(0.3);
                 }
                 if (o.there && o.t >= OrbHover)
                 {   // 💥 펑
                     double br = BurstR; bool crit = Rnd() < Crit;
-                    foreach (var d in r.junk.ToArray()) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, lim = br + Rad(d); if (ex * ex + ey * ey < lim * lim) Hit(d, Math.Max(1, RoundP(Pow * BurstK * (crit ? CritX : 1))), 0, true); }
+                    foreach (var d in r.junk.ToArray()) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, lim = br + Rad(d); if (ex * ex + ey * ey < lim * lim) Hit(d, Math.Max(1, RoundP(Pow * BurstK * o.mul * (crit ? CritX : 1))), 0, true); }
                     Emit(SwEv.Ring, o.x, o.y, br, 3);
                     r.orbs.RemoveAt(i);
                 }
