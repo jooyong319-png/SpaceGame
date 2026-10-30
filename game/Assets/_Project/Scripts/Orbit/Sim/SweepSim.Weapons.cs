@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
                 d.capT = 0.5; d.vx += dx * 1.2; d.vy += dy * 1.2;                     // 가운데로 끌려온다
                 int dmg = RoundP(per * (dist < 16 ? 4 : 1)); if (dmg <= 0) continue;   // 가운데 닿으면 흡수
                 bool was = d.dead; Hit(d, dmg, 0, true); any = true;
-                if (!was && d.dead && awk) { r.vacAmmo++; if (r.vacAmmo >= 25) { r.vacAmmo = 0; r.pend.Add(new Blast { wid = 3, x = cx, y = cy, t = 0.25, R = 70, w = true }); Emit(SwEv.Bolt, ShipX, ShipY, 0, 1, null, cx, cy); Emit(SwEv.Pop, cx, cy - 20, 0, 3, Loc.T("압축 고철탄!")); } }
+                if (!was && d.dead && awk) { r.vacAmmo++; if (r.vacAmmo >= 25) { r.vacAmmo = 0; r.pend.Add(new Blast { mul = wMul, wid = 3, x = cx, y = cy, t = 0.25, R = 70, w = true }); Emit(SwEv.Bolt, ShipX, ShipY, 0, 1, null, cx, cy); Emit(SwEv.Pop, cx, cy - 20, 0, 3, Loc.T("압축 고철탄!")); } }
             }
             vacMul = 1;
             Emit(SwEv.Vac, cx, cy, rad, 0);
@@ -42,7 +42,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; int u = Lv("w_mine_u");
             int cap = 3 + (u >= 1 ? 2 : 0) + We("mine");
             if (r.mines.Count >= cap) r.mines.RemoveAt(0);
-            r.mines.Add(new Blast { x = r.ax, y = r.ay, t = 0.4, R = (45 + 0.25 * ClawR) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
+            r.mines.Add(new Blast { mul = wMul, x = r.ax, y = r.ay, t = 0.4, R = (45 + 0.25 * ClawR) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
             Emit(SwEv.Ring, r.ax, r.ay, 18, 3);
         }
         void Mines(double dt)
@@ -57,7 +57,7 @@ namespace SalvageRun.Orbit.Sim
                 foreach (var d in r.junk) { if (d.dead || d.fade < 0.35) continue; double dx = d.x - m.x, dy = d.y - m.y; if (dx * dx + dy * dy < 18 * 18) { boom = true; break; } }
                 if (!boom) continue;
                 r.mines.RemoveAt(i);
-                r.pend.Add(new Blast { wid = 4, x = m.x, y = m.y, t = 0.01, R = m.R, w = true });
+                r.pend.Add(new Blast { mul = m.mul, wid = 4, x = m.x, y = m.y, t = 0.01, R = m.R, w = true });
                 OnHit(1);
             }
             // 각성 — 기뢰끼리 레이저 울타리 (지나가는 것을 태운다)
@@ -182,7 +182,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast);
             double ax = r.ax, ay = r.ay;
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
-            r.pend.Add(new Blast { wid = 6, x = ax, y = ay, t = 0.35, R = 42 + 0.2 * ClawR, w = true });
+            r.pend.Add(new Blast { mul = wMul, wid = 6, x = ax, y = ay, t = 0.35, R = 42 + 0.2 * ClawR, w = true });
             int n = 6 + (u >= 1 ? 3 : 0) + 2 * We("clus");
             var targets = new List<Junk>();
             if (u >= 2) { foreach (var d in r.junk) if (!d.dead) { double dx = d.x - ax, dy = d.y - ay; if (dx * dx + dy * dy < 150 * 150) targets.Add(d); } }
@@ -192,9 +192,9 @@ namespace SalvageRun.Orbit.Sim
                 if (u >= 2 && targets.Count > 0) { var t = targets[rng.Next(targets.Count)]; fx = t.x; fy = t.y; }
                 else { double a = k * Math.PI * 2 / n + Rnd(-0.2, 0.2), d = Rnd(55, 110); fx = ax + Math.Cos(a) * d; fy = ay + Math.Sin(a) * d * Tilt; }
                 double t0 = 0.5 + k * 0.04;
-                r.pend.Add(new Blast { wid = 6, x = fx, y = fy, t = t0, R = 22, w = true });
+                r.pend.Add(new Blast { mul = wMul, wid = 6, x = fx, y = fy, t = t0, R = 22, w = true });
                 Emit(SwEv.Shell, ax, ay, t0, 1, null, fx, fy);                       // 🚀 자탄 — 화면만 (터진 자리 → 파편 자리, t0에 떨어짐)
-                if (awk) for (int j = 0; j < 3; j++) r.pend.Add(new Blast { wid = 6, x = fx + Rnd(-35, 35), y = fy + Rnd(-25, 25), t = t0 + 0.18 + j * 0.03, R = 14, w = true });
+                if (awk) for (int j = 0; j < 3; j++) r.pend.Add(new Blast { mul = wMul, wid = 6, x = fx + Rnd(-35, 35), y = fy + Rnd(-25, 25), t = t0 + 0.18 + j * 0.03, R = 14, w = true });
             }
             OnHit(1);
         }
@@ -213,7 +213,7 @@ namespace SalvageRun.Orbit.Sim
                 d.vx = dx * 1.9; d.vy = dy * 1.9; d.capT = 1.1; n++;
             }
             Emit(SwEv.Ring, cx, cy, Rr, 2);
-            r.pend.Add(new Blast { wid = 7, x = cx, y = cy, t = 0.55, R = 50 + (u >= 2 ? Math.Min(60, n * 1.5) : 0), w = true });
+            r.pend.Add(new Blast { mul = wMul, wid = 7, x = cx, y = cy, t = 0.55, R = 50 + (u >= 2 ? Math.Min(60, n * 1.5) : 0), w = true });
             if (awk && !r.holding) { r.magHole = 0.6; r.magX = cx; r.magY = cy; }
             OnHit(1);
         }
@@ -410,7 +410,7 @@ namespace SalvageRun.Orbit.Sim
             }
             Emit(SwEv.Laser, sx, sy, rad, (crit ? 1 : 0) + (awk ? 2 : 0) + 64, null, cx, cy);
             r.heat = any ? Math.Min(1.8, r.heat + 0.04) : 1;
-            if (any && We("laser") >= 3 && Rnd() < 0.25) r.pend.Add(new Blast { wid = 1, x = cx, y = cy, t = 0.05, R = rad * 1.4, w = true });   // ◇ 3단계 — 태운 자리가 터진다
+            if (any && We("laser") >= 3 && Rnd() < 0.25) r.pend.Add(new Blast { mul = wMul, wid = 1, x = cx, y = cy, t = 0.05, R = rad * 1.4, w = true });   // ◇ 3단계 — 태운 자리가 터진다
             if (any) OnHit(0.25);
         }
 
@@ -434,7 +434,7 @@ namespace SalvageRun.Orbit.Sim
                 Emit(SwEv.Bolt, px, py, j, crit ? 1 : 0, null, cur.x, cur.y);
                 px = cur.x; py = cur.y;
                 Hit(cur, Math.Max(1, (int)Math.Round(dmg)), 0, true);
-                if (awk && r.chain < ChainMax) r.pend.Add(new Blast { wid = 2, x = px, y = py, t = 0.05 + 0.03 * j, R = 30, w = true });
+                if (awk && r.chain < ChainMax) r.pend.Add(new Blast { mul = wMul, wid = 2, x = px, y = py, t = 0.05 + 0.03 * j, R = 30, w = true });
                 if (u >= 2) dmg *= 1.2;
                 Junk nx = null; double nd = hop * hop;
                 foreach (var d in r.junk) { if (d.dead || hit.Contains(d)) continue; double dx = d.x - px, dy = d.y - py, dd = dx * dx + dy * dy; if (dd < nd) { nd = dd; nx = d; } }

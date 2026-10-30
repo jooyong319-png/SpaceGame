@@ -251,7 +251,7 @@ namespace SalvageRun.Orbit.Sim
                 var p = r.pend[i]; if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
                 if (p.dk > 0) { ShellBurst(p.x, p.y, p.R, p.dk); continue; }
-                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; DoBlast(p.x, p.y, p.R * BlastK); dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
+                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; wMul = p.mul; DoBlast(p.x, p.y, p.R * BlastK); wMul = 1; dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;
             if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding) { ChainPay(); r.chain = 0; r.tier = 0; }
@@ -300,7 +300,7 @@ namespace SalvageRun.Orbit.Sim
                 if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
                 if (p.dk > 0) { ShellBurst(p.x, p.y, p.R, p.dk); continue; }        // 🎆 분열탄선 포탄 · 파편
-                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; DoBlast(p.x, p.y, p.R * BlastK); dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
+                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; wMul = p.mul; DoBlast(p.x, p.y, p.R * BlastK); wMul = 1; dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;
             if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding) { ChainPay(); r.chain = 0; r.tier = 0; }
