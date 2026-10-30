@@ -74,6 +74,12 @@ namespace SalvageRun.Orbit.Sim
             if (ShopOpen && (S.shop == null || S.shop.Count == 0)) RollShop();
             if (M.news.Count == 0) AddNews("first_run");
             if (ContractsOn && (S.contract < 0 || S.contract < Contracts.Length && Contracts[S.contract].orbit < 0)) RollContract();     // 의뢰가 비었거나 이제 없는 압류 딱지 의뢰면 새로
+            if (S.inRun)
+            {   // 🔌 10-31 출동 중에 꺼졌다 — 그 판은 끝난 것으로: 기한 한 판 · 깬 관문의 항로 (같은 관문을 또 깨면 보상이 두 번이었다)
+                S.inRun = false;
+                if (!M.cleanReady && S.bill < Bills.Length && !S.overdue && --S.billDue <= 0) S.overdue = true;
+                OpenGateNext();
+            }
             Preview();
         }
 

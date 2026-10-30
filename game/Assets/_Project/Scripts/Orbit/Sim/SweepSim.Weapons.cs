@@ -907,11 +907,12 @@ namespace SalvageRun.Orbit.Sim
             double v = r.chainBank; r.chainBank = 0;
             Emit(SwEv.ChainPay, r.chainX, r.chainY, v, r.chain);
         }
-        public SweepRun LastRun;                                                // 🛰 10-17 막 끝난 판 — 관문을 깨면 EndRun 안에서 다음 행성 Preview() 가 R 을 새것으로 바꿔, 결산이 빈 판(벌이 0 · 공로주 없음)을 읽었다
+        void OpenGateNext() { if (S.gateNext <= 0) return; int nx = S.gateNext; S.gateNext = 0; int pn = NodeIx[PlanetNode[nx]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; PlanetBought(nx); }
+        public SweepRun LastRun;                                              // 🛰 10-17 막 끝난 판 — 관문을 깨면 EndRun 안에서 다음 행성 Preview() 가 R 을 새것으로 바꿔, 결산이 빈 판(벌이 0 · 공로주 없음)을 읽었다
         void EndRun()
         {
-            var r = R; LastRun = r;
-            ChainPay();                                                         // 판이 끝나도 남은 연쇄 보너스는 준다
+            var r = R; LastRun = r; S.inRun = false;
+            ChainPay();                                                        // 판이 끝나도 남은 연쇄 보너스는 준다
             r.over = true; M.totalRuns++;
             if (r.clean)
             {
@@ -947,7 +948,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.clean && R.Earned > 0) S.runAvg = S.runAvg <= 0 ? R.Earned : S.runAvg * 0.6 + R.Earned * 0.4;   // 💰 가게 값 기준
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
             S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
-            if (S.gateNext > 0) { int nx = S.gateNext; S.gateNext = 0; int pn = NodeIx[PlanetNode[nx]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; PlanetBought(nx); }
+            OpenGateNext();
             S.rolls = 0;
             if (ShopOpen) { RollShop(); S.freeRoll = false; }                 // 🛒 10-10 밤 진열은 판마다 바뀜 · 공짜 새로고침은 상인 오는 날만 (MerchantArrive)
             if (Lv("q_front") > 0 && Mk != null && StockOpen) { S.front1 = rng.Next(Market.NewsBook.Length); do S.front2 = rng.Next(Market.NewsBook.Length); while (S.front2 == S.front1); }
