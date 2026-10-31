@@ -224,7 +224,7 @@ namespace SalvageRun.Orbit
             if (sim.R.over) { evWarnT = evGoT = 0; evMarks.Clear(); actEv = -1; tugs.Clear(); return; }
             EnsureEvTex();
             EventActors();
-            float dt = Time.unscaledDeltaTime;
+            float dt = UiDt;
             // ② 발생 — 표적 · 이름표 · 가장자리 빛
             if (evGoT > 0)
             {

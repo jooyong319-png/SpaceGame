@@ -61,7 +61,7 @@ namespace SalvageRun.Orbit
                 int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
                 if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f)); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
                 if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); if (tier == 2) Big(Loc.T("연쇄 ") + R.chain + "!", 1.0f, 40, new Color(1f, 0.87f, 0.58f)); }   // 📍 10-10 30 연쇄도 가운데에
-                chainPopT -= Time.unscaledDeltaTime;
+                chainPopT -= UiDt;
                 var cg = new Rect(vw - 150, 38, 138, 50);
                 if (stockOpen) cg.x = StockRect.x - cg.width - 8;                    // 10-26 S 시세 창이 연쇄 상자 아래쪽을 덮어 윗머리만 삐져나왔다 — 창 왼쪽으로
                 if (evWarnT > 0) goto chainDone;                                      // 10-10 사건 예고 띠 밑에서 숫자가 줄무늬 사이로 비쳤다 — 띠가 있는 2초는 쉼
@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit
             if (game.kessText != null) { Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 48 : 56, new Color(1f, 0.6f, 0.3f)); game.kessText = null; }   // 케슬러 단계도 같은 통로 (정돈 6)
             if (cBigT > 0 && !R.over)
             {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
-                cBigT -= Time.unscaledDeltaTime;
+                cBigT -= UiDt;
                 chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(cBigC.r, cBigC.g, cBigC.b, Mathf.Min(1, cBigT * 2.5f));
                 Lbl(new Rect(vw / 2 - 360, 66, 720, 72), cBigTxt, chainSt);   // 10-19 잘림 검사: 「케슬러 연쇄 ×200」이 600×56 을 넘었다
             }
@@ -312,7 +312,7 @@ namespace SalvageRun.Orbit
                 int pr = sim.ContractProgress(R); bool ok = pr >= c.Value.target;
                 if (R != cardRun) { cardRun = R; cardOk = false; }
                 if (ok && !cardOk) { cardOk = true; cardFlash = 1.6f; OrbitSfx.Play("buy", 0.9f); OrbitSfx.Play("coin", 0.6f); }
-                cardFlash = Mathf.Max(0, cardFlash - Time.deltaTime);
+                cardFlash = Mathf.Max(0, cardFlash - UiDt);
                 float big2 = Mathf.Clamp01(1 - ((float)R.t - 3f) / 0.6f);                     // 출발 3초는 크게
                 var cr = new Rect(12, 44, 262 + 60 * big2, 44 + 6 * big2);
                 GUI.color = ok ? new Color(0.06f, 0.16f, 0.1f, 0.92f) : new Color(0.05f, 0.06f, 0.09f, 0.88f); GUI.DrawTexture(cr, white);
@@ -509,7 +509,7 @@ namespace SalvageRun.Orbit
                 lastNewsSeen = ns[ns.Count - 1].t;
             }
             if (newsBanner <= 0 || bannerNews == null) return;
-            newsBanner -= Time.unscaledDeltaTime;
+            newsBanner -= UiDt;
             if (!sim.R.over || flow == 1) return;                         // 결산 화면도 앵커가 읽는다 — 띠가 「연료 바닥!」 제목을 덮었다 · 출동 중엔 앵커가 읽는다 — 위 띠가 의뢰 카드를 가렸다 (09-25 점검)
             float a = Mathf.Clamp01(newsBanner / 0.5f) * Mathf.Clamp01((5.5f - newsBanner) / 0.25f);
             var b = new Rect(vw / 2 - 300, 50, 600, 46);

@@ -163,13 +163,13 @@ namespace SalvageRun.Orbit
             // 합계 → 돈 칸으로 날아가는 「+」
             if (tally < 1)
             {
-                flyT -= Time.deltaTime;
+                flyT -= UiDt;
                 if (flyT <= 0 && gained > 0) { flyT = 0.1f; flyers.Add(new Flyer { a = ToBase(totalPos) + new Vector2(Random.Range(-20f, 20f), 0), b = new Vector2(money.x + 40, money.center.y), txt = "+" + KNum.Fmt(System.Math.Max(1, System.Math.Round(gained / 30))) }); OrbitSfx.Play("coin", 0.25f, 0.04f, 0.15f); }
             }
             GUI.matrix = mBase;
             for (int i = flyers.Count - 1; i >= 0; i--)
             {
-                var f = flyers[i]; f.t += Time.deltaTime * 1.6f;
+                var f = flyers[i]; f.t += UiDt * 1.6f;
                 if (f.t >= 1) { flyers.RemoveAt(i); game.creditPulse = 1; continue; }
                 float e = f.t * f.t * (3 - 2 * f.t);
                 var p = Vector2.Lerp(f.a, f.b, e) + new Vector2(0, -Mathf.Sin(e * Mathf.PI) * 60);

@@ -252,8 +252,8 @@ namespace SalvageRun.Orbit
             var size = (hi - lo + Vector2.one * 2f) * cellPx;
             float wantZ = Mathf.Clamp(Mathf.Min(area.width / size.x, area.height / size.y), 0.45f, 1.15f);
             var wantC = (lo + hi) / 2f;
-            camZ = Mathf.Lerp(camZ, wantZ, 1 - Mathf.Exp(-Time.deltaTime * 4));
-            camC = Vector2.Lerp(camC, wantC, 1 - Mathf.Exp(-Time.deltaTime * 4));
+            camZ = Mathf.Lerp(camZ, wantZ, 1 - Mathf.Exp(-UiDt * 4));
+            camC = Vector2.Lerp(camC, wantC, 1 - Mathf.Exp(-UiDt * 4));
             if (bayLastFrame < Time.frameCount - 1)
             {   // 🔍 10-16 사장님 「너무 멀다 · 최근에 찍은 칸 쪽으로 266%」 — 정비고에 들어올 때마다 마지막으로 산 칸을 가운데에
                 camZ = wantZ; camC = wantC;

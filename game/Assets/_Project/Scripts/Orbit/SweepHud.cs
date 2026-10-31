@@ -156,6 +156,9 @@ namespace SalvageRun.Orbit
             if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (lottoOpen) { if (!LottoMustUse) lottoOpen = false; } else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
         }
 
+        /// <summary>10-31 OnGUI 시계 — 프레임당 Layout · Repaint 두 번에 마우스 이벤트마다 더 돌아 움직이면 빨라졌다. 그릴 때 한 번만 재고 지금 체감(×2)은 그대로 (사장님 결정)</summary>
+        static float UiDt => Event.current.type == EventType.Repaint ? Time.unscaledDeltaTime * 2 : 0;
+
         void OnGUI()
         {
             if (sim == null) return;
@@ -215,11 +218,12 @@ namespace SalvageRun.Orbit
         // 🧭 안내 띠 — 새 방이 생기거나 처음 들어갈 때 한 번 (09-24 사장님 32번 「사면 자연스럽게 이용하게」)
         string guideMsg; float guideT;
         public void Guide(string msg) { guideMsg = msg; guideT = 6f; OrbitSfx.Play("supply", 0.6f); }
+        public float TestGuideT => guideT;   // 에디터 시험용 — 시계가 마우스에 안 빨라지는지
         void GuideOnce(string flag, string msg) { if (sim.M.flags.Contains("g:" + flag)) return; sim.M.flags.Add("g:" + flag); Guide(msg); }
         void GuideBar()
         {
             if (guideT <= 0 || guideMsg == null) return;
-            guideT -= Time.unscaledDeltaTime;
+            guideT -= UiDt;
             float a = Mathf.Clamp01(guideT / 0.5f) * Mathf.Clamp01((6f - guideT) / 0.25f);
             var r = new Rect(vw / 2 - 300, 64, 600, 36);
             GUI.color = new Color(0.06f, 0.08f, 0.05f, 0.94f * a); GUI.DrawTexture(r, white);

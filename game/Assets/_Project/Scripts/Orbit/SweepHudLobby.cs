@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit
         GUIStyle lobSmall; static Texture2D lobShade;   // 로비 작은 줄 — 기본 크기 11 (줄 높이가 맞게)
         void Lobby()
         {
-            float dt = Time.unscaledDeltaTime; lobbyT += dt;
+            float dt = UiDt; lobbyT += dt;
             bool en0 = GUI.enabled; GUI.enabled = en0 && !wipeAsk;
             float a = Mathf.Clamp01(lobbyT / 0.6f);
             // 왼쪽 어두운 판 — 오른쪽으로 갈수록 옅게

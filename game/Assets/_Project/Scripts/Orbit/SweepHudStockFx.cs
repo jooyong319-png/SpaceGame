@@ -75,7 +75,7 @@ namespace SalvageRun.Orbit
             {
                 int n = ms[i].hist.Count;
                 if (rowHist[i] != n) { if (rowHist[i] != 0 && n > 0) { var c = ms[i].hist[n - 1]; rowFlash[i] = 0.45f; rowFlashUp[i] = c.c >= c.o; } rowHist[i] = n; }
-                rowFlash[i] = Mathf.Max(0, rowFlash[i] - Time.unscaledDeltaTime * 0.5f);
+                rowFlash[i] = Mathf.Max(0, rowFlash[i] - UiDt * 0.5f);
             }
         }
         /// <summary>종목 줄 바탕 — 봉 번쩍 + 속보 여파가 남아 있으면 불(급등) · 얼음(급락) 테두리</summary>

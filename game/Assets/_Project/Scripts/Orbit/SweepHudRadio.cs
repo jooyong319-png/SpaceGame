@@ -148,7 +148,7 @@ namespace SalvageRun.Orbit
             if (radioT <= 0 || radioLine == null) return;
             if (flow != 2) { radioT = 0; return; }
             if (sim.M.careerOpen) return;   // 10-21 파산 무전이 격납고 「영구 강화」 탭 · 배 이름을 덮었다 — 격납고를 닫고 새 조종실에서
-            radioT -= Time.unscaledDeltaTime;
+            radioT -= UiDt;
             float age = 7f - radioT, a = Mathf.Clamp01(age / 0.25f) * Mathf.Clamp01(radioT / 0.5f);
             if (radioTex == null) radioTex = Resources.Load<Texture2D>("news/yoon");
             var r = new Rect(ox + 176, sim.S.front1 >= 0 && frontOpen ? 228 : 80, 416, 84);   // 10-12 왼쪽 기록 판(~ox+170)과 「MY STOCK」 판(ox+598~) 사이 — 460 폭이면 주식 판을 반쯤 덮었다            // 1면 고르기 창이 떠 있으면 그 아래                                   // 창 위쪽 가운데 — 홀로그램 · 파산 단추를 안 가린다

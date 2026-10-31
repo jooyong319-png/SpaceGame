@@ -490,7 +490,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.45f, 0.05f, 0.04f, 0.95f); GUI.DrawTexture(tag, white); Frame(tag, new Color(1f, 0.35f, 0.25f), 2); GUI.color = Color.white;
                 Lbl(tag, tagTxt, center);
             }
-            float dt = Time.unscaledDeltaTime;
+            float dt = UiDt;
             if (glassOpen) { glassT -= dt; if (glassT <= 0 || !can) glassOpen = false; }
             glassK = Mathf.MoveTowards(glassK, glassOpen ? 1 : 0, dt / 0.25f);
             // 🧯 누운 단추 — 출동 단추처럼 비스듬히 내려다본 모양 (09-24 사장님 14번)
@@ -503,7 +503,7 @@ namespace SalvageRun.Orbit
             if (art)
             {
                 bool ovA = glassK > 0.95f && new Rect(cx - 22, by + 2, 44, 26).Contains(Event.current.mousePosition);
-                bbPressK = Mathf.MoveTowards(bbPressK, ovA && can && Mouse.current != null && Mouse.current.leftButton.isPressed ? 1 : 0, Time.unscaledDeltaTime / 0.1f);
+                bbPressK = Mathf.MoveTowards(bbPressK, ovA && can && Mouse.current != null && Mouse.current.leftButton.isPressed ? 1 : 0, UiDt / 0.1f);
                 bool pr = glassK > 0.95f && bbPressK > 0.01f;
                 int fi = Mathf.Clamp(Mathf.RoundToInt((pr ? bbPressK : glassK) * 3), 0, 3);
                 float aw = 88, ah = aw * 52f / 72f, ap = aw / 72f;                         // 그림 1칸 = 1.22 (홀로그램 받침과 같은 알갱이) · 10-29 새 그림은 칸 72×52 (50 → 52 · 바닥 자리는 그대로)
@@ -570,7 +570,7 @@ namespace SalvageRun.Orbit
         void ActCard()
         {
             if (actT <= 0) return;
-            actT -= Time.unscaledDeltaTime;
+            actT -= UiDt;
             float k = Mathf.Clamp01((3.5f - actT) / 0.35f) * Mathf.Clamp01(actT / 0.6f);      // 들어오고 · 사라지고
             float cy = RefH * 0.42f, h = 150 * k;
             GUI.color = new Color(0, 0, 0, 0.72f * k); GUI.DrawTexture(new Rect(0, cy - h / 2, vw, h), white);

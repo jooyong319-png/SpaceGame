@@ -125,7 +125,7 @@ namespace SalvageRun.Orbit
             var M = sim.M;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             bool fast = (kb != null && kb.spaceKey.isPressed) || (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed);
-            creditT += Time.unscaledDeltaTime * (fast ? 6 : 1);
+            creditT += UiDt * (fast ? 6 : 1);
             GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             double minutes = 0; foreach (var h in M.history) minutes += h.minutes;
             string[,] rows =
