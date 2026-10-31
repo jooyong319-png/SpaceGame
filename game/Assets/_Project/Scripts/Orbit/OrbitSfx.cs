@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, float> lastAt = new Dictionary<string, float>();
         readonly List<AudioSource> voices = new List<AudioSource>();
-        int next;
+        readonly float[] voiceEnd = new float[12];
         public bool Muted { get; private set; }
 
         void Awake()
@@ -77,9 +77,8 @@ namespace SalvageRun.Orbit
             float now = Time.unscaledTime;
             if (I.lastAt.TryGetValue(name, out var last) && now - last < minGap) return;
             I.lastAt[name] = now;
-            var v = I.voices[I.next];
-            I.next = (I.next + 1) % I.voices.Count;
-            v.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+            float pc = 1f + Random.Range(-pitchJitter, pitchJitter); var v = I.Voice(clip, pc, now);
+            v.pitch = pc;
             v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(now));
         }
         // 🔉 10-16 사장님 「나중 가면 효과음이 너무 시끄러워」 — 0.4초 안에 소리가 많이 겹칠수록 하나하나를 줄인다 (한두 개일 땐 그대로)
@@ -92,12 +91,25 @@ namespace SalvageRun.Orbit
         public static float SfxVol = 1f;
         const float SfxBase = 0.6f;                                       // 🎚 효과음 전체 — 09-25 측정: 출동 중 평균 0.22 · 최고 1.0(찢어짐)                                   // ⚙ 설정 — 효과음 크기
 
+        /// <summary>11-01 가장 먼저 끝나는 음성을 고른다. 차례로 돌려 쓰면 pitch 가 재생 중인 소리까지 바꿔 2.4초 고비 저음이 파괴음 음높이로 끌려 올라갔다</summary>
+        AudioSource Voice(AudioClip clip, float pitch, float now)
+        {
+            int b = 0; for (int i = 1; i < voices.Count; i++) if (voiceEnd[i] < voiceEnd[b]) b = i;
+            voiceEnd[b] = now + clip.length / Mathf.Max(0.1f, pitch); return voices[b];
+        }
+        /// <summary>11-01 연쇄 고비 소리 — 겹침 줄임에 묻히지 않게 하한 0.7 (가장 큰 순간에 가장 작아졌다)</summary>
+        public static void PlayAccent(string name, float volume, float pitch = 1f)
+        {
+            if (I == null || I.Muted || !I.clips.TryGetValue(name, out var clip)) return;
+            float now = Time.unscaledTime; var v = I.Voice(clip, pitch, now);
+            v.pitch = pitch;
+            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Mathf.Max(0.7f, Busy(now)));
+        }
         /// <summary>음높이를 정해서 (경매 띡띡 — 오를수록 높게)</summary>
         public static void PlayPitch(string name, float volume, float pitch)
         {
             if (I == null || I.Muted || !I.clips.TryGetValue(name, out var clip)) return;
-            var v = I.voices[I.next];
-            I.next = (I.next + 1) % I.voices.Count;
+            var v = I.Voice(clip, pitch, Time.unscaledTime);
             v.pitch = pitch;
             v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(Time.unscaledTime));
         }
@@ -109,8 +121,7 @@ namespace SalvageRun.Orbit
             float now = Time.unscaledTime;
             if (I.lastAt.TryGetValue(name, out var last) && now - last < minGap) return;
             I.lastAt[name] = now;
-            var v = I.voices[I.next];
-            I.next = (I.next + 1) % I.voices.Count;
+            var v = I.Voice(clip, pitch, now);
             v.pitch = pitch;
             v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(now));
         }

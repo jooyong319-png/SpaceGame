@@ -404,9 +404,9 @@ namespace SalvageRun.Orbit
             switch (tier)
             {
                 case 1: shake = Mathf.Max(shake, 0.06f); break;
-                case 2: hud?.SawChain(); edgeGlow = Mathf.Max(edgeGlow, 0.7f); trackWave = 1; if (!calm) punch = 0.7f; OrbitSfx.PlayPitch("collide", 0.9f, 0.62f); break;   // 11-01 손맛 시안 2 — 궤도선이 안에서 밖으로 · 낮은 소리
-                case 3: edgeGlow = 1f; bandLit = 1f; trackWave = 1; if (!calm) punch = 0.85f; kessT = 1.4f; kessText = Loc.T("케슬러!"); OrbitSfx.Play("cine", 1f); break;
-                case 4: if (!calm) { flash = 1f; punch = 1f; } bandLit = 1f; trackWave = 1; rimLit = 1f; kessT = 2.4f; kessText = Loc.T("케슬러 연쇄"); OrbitSfx.Play("ending", 0.9f); break;
+                case 2: hud?.SawChain(); edgeGlow = Mathf.Max(edgeGlow, 0.7f); trackWave = 1; if (!calm) punch = 0.7f; OrbitSfx.PlayAccent("collide", 0.9f, 0.62f); break;   // 11-01 손맛 시안 2 — 궤도선이 안에서 밖으로 · 낮은 소리
+                case 3: edgeGlow = 1f; bandLit = 1f; trackWave = 1; if (!calm) punch = 0.85f; kessT = 1.4f; kessText = Loc.T("케슬러!"); OrbitSfx.PlayAccent("cine", 1f); break;
+                case 4: if (!calm) { flash = 1f; punch = 1f; } bandLit = 1f; trackWave = 1; rimLit = 1f; kessT = 2.4f; kessText = Loc.T("케슬러 연쇄"); OrbitSfx.PlayAccent("ending", 0.9f); break;
             }
         }
 
