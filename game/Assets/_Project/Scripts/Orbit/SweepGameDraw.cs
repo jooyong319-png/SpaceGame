@@ -55,7 +55,7 @@ namespace SalvageRun.Orbit
                 sunCore.transform.localScale = Vector3.one * 0.5f * pulse / disc.bounds.size.x;
             }
             float inner = (float)(o.bi / sim.Bo);
-            if (Mathf.Abs(inner - bandInner) > 0.001f) { bandInner = inner; bandSprite = Ring(256, inner); band.sprite = bandSprite; }
+            if (Mathf.Abs(inner - bandInner) > 0.001f) { bandInner = inner; var oldBand = bandSprite; bandSprite = Ring(256, inner); band.sprite = bandSprite; if (oldBand != null) { Destroy(oldBand.texture); Destroy(oldBand); } }   // 10-31 행성을 옮길 때마다 텍스처가 남았다
             float outer = (float)sim.Bo * 2 / PxPerUnit;
             band.transform.localScale = new Vector3(outer / bandSprite.bounds.size.x, outer * (float)SweepSim.Tilt / bandSprite.bounds.size.y, 1);
             Color bc = BandCol[pi];
