@@ -215,7 +215,7 @@ namespace SalvageRun.Orbit
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
-                if (dlgPendT <= 0 && (sim.M.won || flow == 2 && dlgWindow && !OfferUp) && paidT <= 0) { var p = dlgPend; dlgPend = null; DlgStart(p, true); }
+                if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !OfferUp) && paidT <= 0) { var p = dlgPend; dlgPend = null; DlgStart(p, true); }   // 10-31 dlgWindow 를 뺌 — 정비고에서 납부하고 돌아오면 창이 안 열려 여기서 멈춰 뒤 대사 · 상인 인사까지 다 막혔다
                 return;
             }
             if (sim.M.won) return;
@@ -229,12 +229,14 @@ namespace SalvageRun.Orbit
             if (dlgId == null && DlgNow && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 (오래 한 저장에 「첫 출동 수고했어」가 떴다)   // 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId != null) return;
-            if (flow == 3) { if (sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("tour:stock")) sim.M.flags.Add("tour:stock"); DlgStart("bay"); }   // 🧭 정비고 첫 설명 (10-19 소감 7)
+            if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 10-31 정비고에서 신문을 열면 아래 flow 3 에 걸려 영영 안 나왔다
+            else if (flow == 3) { if (sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("tour:stock")) sim.M.flags.Add("tour:stock"); DlgStart("bay"); }   // 🧭 정비고 첫 설명 (10-19 소감 7)
             else if (flow == 4 && sim.StockOpen && !sim.M.flags.Contains("dlg:stock")) DlgStart("stock");
             else if (flow == 4 && sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done")) { sim.M.flags.Add("tour:done"); DlgStart("tour3"); }   // 🧭 증권 다음 — 출동
             else if (flow == 5 && sim.ShopOpen) DlgStart("shop");
-            else if (newsOpen) DlgStart("news");
         }
+        /// <summary>10-31 새 게임 — 지난 회사에서 밀린 대사 · 무전이 새 회사로 넘어오지 않게</summary>
+        public void DlgReset() { dlgQueue.Clear(); dlgPend = null; dlgId = null; dlgGap = 0; dlgLog = false; radioPending = false; radioT = 0; radioLine = null; }
 
         bool DlgUpdate(Keyboard kb)
         {

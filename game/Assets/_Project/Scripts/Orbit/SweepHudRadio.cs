@@ -29,11 +29,11 @@ namespace SalvageRun.Orbit
         public void Radio(string line) { radioLine = line; radioPending = true; }
         public void RadioPaid(int paid)
         {   // 💬 청구서를 갚으면 한 줄 무전 대신 대화 장면 — 조종실로 돌아오면 뜬다 (SweepHudDialogue.cs)
-            if (paid > 0 && Scenes.ContainsKey("b" + paid)) { dlgPend = "b" + paid; dlgPendT = 1.2f; if (flow == 2) dlgWindow = true; return; }   // 조종실에서 갚았으면 바로
+            if (paid > 0 && Scenes.ContainsKey("b" + paid)) { if (dlgPend != null && !dlgQueue.Contains(dlgPend)) dlgQueue.Add(dlgPend); dlgPend = "b" + paid; dlgPendT = 1.2f; if (flow == 2) dlgWindow = true; return; }   // 조종실에서 갚았으면 바로 · 10-31 앞 대사가 안 끝났으면 줄 세운다 (덮어써 사라졌다)
             Radio(RadioLines[Mathf.Clamp(paid, 0, RadioLines.Length - 1)]);
         }
         public void RadioOverdue(int bill) => Radio(bill < 5 ? Loc.T("기한 지났다? 납부든 대출이든 오늘 정해.") : Loc.T("기한이 지났습니다. 창구는 열려 있어요, 대표님."));
-        public void RadioBankrupt() { }   // 10-21 새 회사 첫 대사(「또 왔네…」)와 같은 순간 · 같은 사람이라 두 번 말하고, 격납고 · 계약서를 덮었다 — 무전은 뺌 (미니멀)
+        public void RadioBankrupt() { radioPending = false; radioT = 0; radioLine = null; }   // 10-21 새 회사 첫 대사(「또 왔네…」)와 같은 순간 · 같은 사람이라 두 번 말하고, 격납고 · 계약서를 덮었다 — 무전은 뺌 (미니멀) · 10-31 지난 회사의 연체 독촉이 다음 회사에서 나오던 것도 비운다
         /// <summary>에디터 시험용 — 무전 k 번째 줄을 다 찍힌 채로 (0~12 청구서 · 13 · 14 연체 · 15 파산)</summary>
         public void TestRadio(int k, float hold = 0.6f)
         {

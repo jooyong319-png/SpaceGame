@@ -220,7 +220,7 @@ namespace SalvageRun.Orbit
                 m.company = old.company + 1;
                 m.legend = old.legend; m.bestDepth = old.bestDepth;               // ★ 전설 경력 · 무한 궤도 최고 층은 남는다
             }
-            sim = new SweepSim(null, m);
+            sim = new SweepSim(null, m); if (hud != null) hud.DlgReset();
             if (keepRecords) sim.S.keys += m.legend;                             // ★ 하나당 처음 열쇠 +1
             Save();
         }
@@ -230,7 +230,7 @@ namespace SalvageRun.Orbit
             PlayerPrefs.DeleteKey(StateKey); PlayerPrefs.DeleteKey(MetaKey);
             PlayerPrefs.DeleteKey(StateKey + ".good"); PlayerPrefs.DeleteKey(MetaKey + ".good");   // 💾 지운 진행이 「되살리기」로 돌아오지 않게
             PlayerPrefs.Save();
-            sim = new SweepSim();
+            sim = new SweepSim(); if (hud != null) hud.DlgReset();
         }
 
         void OnApplicationQuit() { Save(); }
