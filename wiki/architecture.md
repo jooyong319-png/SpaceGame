@@ -1,33 +1,39 @@
 # architecture — 코드 어디에 뭐가 있나 (궤도 청소부)
 
-> **2026-09-24 새로 썼다.** 게임 규칙은 [[game]]이 정본이고, 여기는 코드 지도 · 도구 · 함정만.
+> **2026-09-24 새로 썼다 · 10-31 코드와 다시 맞췄다.** 게임 규칙은 [[game]]이 정본이고, 여기는 코드 지도 · 도구 · 함정만.
 > 옛 살비지런 코드 지도는 [[archive/salvagerun-0902/architecture]]. **문서와 코드가 다르면 코드가 맞다.**
 
 ## 폴더
 
 ```
 game/Assets/_Project/
-  Scripts/Orbit/
-    Sim/SweepSim.cs      🔴 규칙 전부 (순수 C#, 유니티 없음) — 트리 · 행성 · 청구서 · 무기 · 연쇄 · 파산 · 가게 · 복권 · 무한 궤도
-    Sim/Market.cs        증권 — 종목 8 · 봉 · 뉴스가 주가를 민다
-    Sim/Parts.cs         부품 22종
-    SweepGame.cs         화면 — 카메라 · 도트 격자 · 스프라이트 · 연출(사건 → 효과) · 포대 · 입력
-    SweepHud.cs          OnGUI 본체 — 출동 HUD · 결산 · 정비고 트리 · 설정 · 엔딩 · 크레딧 (partial)
-    SweepHudRooms.cs     조종실 소품 · 방 넘기기(Strip) · 증권 방 · 홀로그램 · 파산 단추 · 막 카드
-    SweepHudParts.cs     부품 가게 방
-    SweepHudStockFx.cs   증권 연출 · 속보 앵커 · 내 주식 칩
-    SweepHudLobby.cs     로비
-    OrbitSfx.cs          소리 합성 (파일 없음)
-    PlanetArt.cs · OrbitArt.cs · KNum.cs
-  Resources/             ship · junk · att · anim · planet_anim · bgparts · news (픽셀랩 그림) · ArtUnused/
-  Editor/PaceBotTmp.cs   ⚠️ 봇 돌릴 때만 잠깐 — 커밋 금지, 끝나면 지운다
-tools/pacing/Program.cs  페이스 봇 (dotnet · 또는 에디터 안에서)
+  Scripts/Orbit/Sim/     🔴 규칙 (순수 C# · 유니티 없음 · 봇이 그대로 컴파일) · partial SweepSim
+    SweepSim.cs          파생 숫자 · 저장 옮기기(생성자)
+    SweepSim.Run.cs      출동 · 잔해 뿌리기 · 한 걸음(Tick) · 사건 · 블랙홀
+    SweepSim.Weapons.cs  무기 · Hit · Kill · 폭발 · 판 끝(EndRun)
+    SweepSim.Money.cs    대출 · 증권 · 복권 · 스테이지 보상 · 가게 · 잔해 상한
+    SweepSim.Bills.cs    청구서 · 파산 · 궤도일보 기사
+    SweepSim.Gate.cs     관문 · 공로주 · 행성 허가
+    SweepSim.Tree.cs     칸 값 · 칸 상태 · 구역
+    SweepSim.Builds.cs   계열 6
+    SweepSim.Data.cs     표 — 행성 · 칸 · 청구서 · 영구 강화 · 배
+    SweepTraits.cs       행성 특성 · SimTypes.cs 저장 모양 · Market.cs 증권(종목 10) · Parts.cs 부품 46종 · Loc.cs 언어
+  Scripts/Orbit/         화면
+    SweepGame.cs         부팅 · 저장 · 입력 · 카메라 · SweepGameDraw 궤도 · 잔해 · SweepGameEvents 사건 → 연출 · SweepGameArt · Shapes 그림
+    SweepHud.cs          OnGUI 순서 · 모달 막기 · 출동 시작 (partial · 방마다 파일)
+    SweepHudCockpit · Console 조종실 | Bay 정비고 | Parts 가게 | Stock · StockFx 증권 | Money 복권 · 대출 · 계약서 | Result · Cert 결산 · 증서
+    SweepHudRun 출동 위 줄 · 주식 창 | News 궤도일보 · 엔딩 | Hangar 격납고 | Lobby · Settings · Dialogue · Radio · Opening
+    OrbitSfx · OrbitMusic 소리 합성 | PlanetArt · OrbitArt · OrbitFxArt 코드 그림 | KNum 숫자 | LocBoot
+  Scripts/Run · Data · Meta · UI · Core   ⛔ 옛 살비지런 코드 — 안 쓰인다 ([[loop-polish]] 결정 대기)
+  Resources/             ship · junk · att · anim · planet_anim · bgparts · news (픽셀랩 그림) · loc_en.txt
+  Editor/                ClipProbeTour 글자 잘림 검사 · AspectTour 화면 비율 · WinBuild · WebGLBuild
+tools/pacing/            봇 · 시험 — Program · Tests · Hand · Worth
 ```
 
 ## 데이터 흐름
 
 `SweepSim.Tick()` → `Events` 큐(`SwEv`) → `SweepGame.Consume()`이 연출 · 소리로 바꾼다. 화면은 sim을 **읽기만** 한다.
-저장은 PlayerPrefs `sweep.state` · `sweep.meta` (JSON). 새 필드는 기본값으로 채워진다.
+저장은 PlayerPrefs `sweep.state` · `sweep.meta` (JSON · 5초마다 · 약 19만 바이트 · 한 번 3ms). 새 필드는 기본값으로 채워진다. 켤 때 잘 읽힌 저장은 `.good` 으로 복사 · 깨지면 그걸로 되살림. 출동 중에 꺼진 판은 `S.inRun` 으로 켤 때 끝난 것으로 친다.
 방 번호 `hud.flow`: 0 출동 · 1 결산 · 2 조종실 · 3 정비고 · 4 증권 · 5 부품 가게. `hud.lobby`가 켜져 있으면 로비.
 
 ## 도구
@@ -37,6 +43,8 @@ tools/pacing/Program.cs  페이스 봇 (dotnet · 또는 에디터 안에서)
 - 🔴 **먼저 `EditorApplication.isPlaying` 확인** — 사장님이 플레이 중이면 멈추고 말씀드린다. 유니티 끄지 않기.
 - **컴파일**: `AssetDatabase.Refresh(ForceSynchronousImport); UnityEditor.Compilation.CompilationPipeline.RequestScriptCompilation();` → `%LOCALAPPDATA%/Unity/Editor/Editor.log`의 「Domain Reload Profiling」 줄 수가 늘 때까지 기다림 → 그다음 명령은 따로.
 - **플레이 캡처**: `sweep.state/meta`를 `sweep.backup.*`에 복사 → Play → `EditorApplication.update`로 단계 진행 → `ScreenCapture.CaptureScreenshot` → 끝나면 되돌림. 🔴 **찍는 틱과 화면을 바꾸는 틱을 나눌 것** (같은 틱이면 바뀐 첫 프레임이 찍힌다).
+- 🔴 시험 플레이를 멈추면 게임이 한 번 더 저장한다 → 멈춘 **뒤** 백업으로 되돌린다. 새 게임 촬영은 `.good` 도 백업 · 첫 판 연습이 시뮬을 멈추니 `M.flags` 에 `coach` · `g:yoon0` 을 넣고 찍는다.
+- 키 입력 시험: `InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.Space))` → 다음 단계에 빈 상태로 뗀다 (10-31 설정창 뒤 Space · 대조 시험까지 됨). 파일에 못 쓰니 결과는 `EditorPrefs` 에 적어 다음 명령에서 읽는다.
 - 시험용 훅: `hud.TestLotto` · `TestEnd` · `testTip/testTipId` · `testShopHot`(가게 깜빡일 칸) · `Deny/WhyNot` · `game.TestAim`.
 - RunCommand 안에서 `System.Reflection` 네임스페이스는 막혀 있다 (`Type.GetMethod`는 된다).
 
@@ -44,14 +52,14 @@ tools/pacing/Program.cs  페이스 봇 (dotnet · 또는 에디터 안에서)
 
 - `tools/pacing/Program.cs`를 `sed`로 `public static class PaceBotTmp` · `public static void Main`으로 바꿔 `Assets/_Project/Editor/PaceBotTmp.cs`에 복사 → 컴파일 → 스레드에서 `Type.GetType("PaceBotTmp, SalvageRun.Editor").GetMethod("Main")` 실행, `Console.SetOut`으로 파일에.
 - 🔴 끝나면 `Console.SetOut(new StreamWriter(Console.OpenStandardOutput()){AutoFlush=true})`로 되돌린다 — 안 하면 다음 컴파일이 `ObjectDisposedException`.
-- 재는 것: 끝나는 분 · 파산 수 · 행성 허가 시각. 재미 · 난이도는 안 잰다.
+- 재는 것: 끝나는 분 · 파산 수 · 행성 허가 시각. 재미 · 난이도는 안 잰다. 🔴 비교는 **60판 이상 · 청구서 11장까지 시간**으로 — 마지막 12장은 71~302분으로 흩어져 20판 가운데값은 40분씩 움직인다(10-31). 지금은 `dotnet build -c Release -o <스크래치>` 뒤 `dotnet <스크래치>/pacing.dll bal 60` 이 된다.
 
 ### 🧪 헤드리스 테스트 (유니티 없이 · 09-25)
 
 - `cd tools/pacing && dotnet run -c Release -- test [씨앗 수]` — 기본 12. 유니티가 켜져 있어도 된다 (Sim 폴더를 그대로 컴파일).
 - ⚠️ 윈도우 「애플리케이션 제어」가 `bin/` 의 새 dll 을 막을 때가 있다 (0x800711C7) → `dotnet build -c Release -o <스크래치 폴더>` 뒤 `dotnet <폴더>/pacing.dll test 100`.
 - ① 봇 N판 끝까지(분 분포 · 파산) ② 무작위 손 퍼징(아무 칸 · 대출 · 복권 · 가게 · 파산 · 행성 · 수동 사격 — 걸음마다 돈 · 빚 · 칸 레벨 · 가격 · 구역 검사) ③ 밀린 저장 옮기기 ④ 구역이 끝까지 차례로 열리는가 ⑤ 무한 궤도 ⑥ 파산 10연속 + 다시 불러오기 ⑦ 무한 궤도 60층 ⑧ 가게 소모품 ⑨ 복권 칸 ⑩ 수동 사격 ⑪ 트리 배치(같은 자리에 칸 둘 · 한 자리에 쌓인 단계).
-- 통과하면 끝 줄 「✅ 모두 통과」, 실패하면 씨앗 · 걸음을 찍고 종료 코드 1. 첫 실행에 무한 궤도 → 청산 출동 버그를 잡았다.
+- 통과하면 끝 줄 「✅ 모두 통과」, 실패하면 씨앗 · 걸음을 찍고 종료 코드 1. 첫 실행에 무한 궤도 → 청산 출동 버그를 잡았다. ⚠ 10-31 현재 「봇이 끝까지 간다」 2~4건 실패는 알려진 것 ([[loop-polish]] 봇 시험 1번).
 - 🔴 규칙(Sim)을 고치면 커밋 전에 한 번 돌린다.
 
 ### 🎚 소리 크기 재기 (유니티 플레이 · 09-25)
@@ -93,9 +101,9 @@ tools/pacing/Program.cs  페이스 봇 (dotnet · 또는 에디터 안에서)
 
 ## 🔴 반복해서 밟은 함정
 
-1. **python 패치로 줄 가운데에 `//` 주석을 넣지 말 것** — 뒤 코드를 삼켜 컴파일이 깨지고, 봇이 옛 코드를 돌렸다 (두 번).
+1. 🔴 **줄 가운데에 `//` 주석을 넣지 말 것** — 뒤 코드를 삼킨다. 컴파일이 깨지면 그나마 낫고, **통과하면 몇 주씩 묻힌다** (10-31 관광 셔틀 · 레이저 태우는 점 · 벼랑 끝 금빛 3곳). 검사: `//` 뒤가 `대입;` 이나 `함수(…);` 로 끝나는 줄 grep.
 2. **python 문자열 안의 `\n`** — C# 문자열에 실제 줄바꿈으로 들어가 깨진다. `chr(92)+'n'`로.
-3. **모달 뒤 버튼** — OnGUI는 먼저 그린 버튼이 클릭을 가져간다. 모달이 뜨면 뒤를 `GUI.enabled=false`로 (뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다).
+3. **모달 뒤 버튼** — OnGUI는 먼저 그린 버튼이 클릭을 가져간다. 모달이 뜨면 뒤를 `GUI.enabled=false`로 (뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다). 키는 Update 에서 읽으니 `GUI.enabled` 로 안 막힌다 → `hud.ModalUp`. 맨 나중에 그리는 설정창은 뒤를 그리는 동안 마우스 이벤트를 `Ignore` 로 숨겼다 되돌린다(10-31).
 4. **시뮬이 조준점을 잠깐 바꾸면**(FireAt) 포구 위치 비교가 빗나간다 — 연출 쪽은 「지금 쏘는 무기」(`curW`)로 판단.
 5. **구역 「다 찍기」 조건에 봇이 안 사는 칸이 들어가면** 봇이 끝나지 않는다 (906분).
 6. PlayerPrefs 되돌리기를 빼먹으면 사장님 저장이 망가진다. 🔴 **`isPlaying=false` 한 틱 안에서 되돌리면 안 된다** — 게임이 꺼지면서 한 번 더 저장해 덮어쓴다(09-25). 플레이가 완전히 멈춘 뒤 되돌리고 `sweep.state == sweep.backup.state` 확인.
@@ -105,7 +113,8 @@ tools/pacing/Program.cs  페이스 봇 (dotnet · 또는 에디터 안에서)
 
 9. 🔴 **이 프로젝트는 플레이 들어갈 때 도메인 재로드를 안 한다**(`EnterPlayModeOptions = DisableDomainReload`) — static 필드가 플레이 사이에 남는다. 코드로 만든 Sprite · Texture를 static에 담으면 플레이를 멈출 때 유니티가 지워 「지워진 Sprite」 오류가 난다 → `== null`이면 다시 만들고 `hideFlags = HideAndDontSave`. (09-26 `OrbitFxArt` 자석 · 얼음, 로그 1,200번 · 랙)
 10. 🔴 **사장님 플레이 중에 스크립트를 고치면** 예전엔 유니티가 플레이 도중 다시 컴파일해 `tracks` 같은 배열이 날아가고 매 프레임 NullReference(로그 10만 8천 번 · 랙). 09-26 에디터 설정 「플레이 중 스크립트 변경」을 **플레이 끝난 뒤 컴파일**(`EditorPrefs ScriptCompilationDuringPlay = 1`)로 바꿨다. 되돌리기 = 0.
-11. 랙이 나면 먼저 `%LOCALAPPDATA%/Unity/Editor/Editor.log`에서 `(Filename: … Line: N)`을 줄별로 센다 — 매 프레임 오류가 가장 흔한 원인.
+11. 🔴 **화면 밖에서 들어오는 것을 「화면을 벗어났다」로 지우지 말 것** — 호송대 뒤쪽이 첫 틱에 지워져 금고 5개 중 2개만 왔다(10-19 ~ 10-31). 나가는 방향일 때만 지운다.
+12. 랙이 나면 먼저 `%LOCALAPPDATA%/Unity/Editor/Editor.log`에서 `(Filename: … Line: N)`을 줄별로 센다 — 매 프레임 오류가 가장 흔한 원인.
 
 ## 태그
 
