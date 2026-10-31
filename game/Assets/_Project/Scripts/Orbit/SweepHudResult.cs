@@ -247,7 +247,7 @@ namespace SalvageRun.Orbit
             if (!can) { GUI.color = hot ? new Color(0.43f, 0.16f, 0.16f) : new Color(0.38f, 0.29f, 0.12f); for (float tx = r.x + r.width / 10; tx < r.xMax - 1; tx += r.width / 10) GUI.DrawTexture(new Rect(tx, r.yMax - 4, 1, 4), white); }
             GUI.color = Color.white;
             Frame(r, can ? Color.Lerp(hot ? SweepGame.Red : SweepGame.Amber, Color.white, pulse * 0.5f) : hot ? new Color(0.5f, 0.2f, 0.18f) : new Color(0.45f, 0.36f, 0.18f), 2);
-            Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);
+            Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95><size=15>" + Loc.T("청구 ") + "</size>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);   // 11-01 GPT 「184 가 뭔지 모르겠다」
             string sub = S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
             if (!can && !loanPay) sub = "<color=#ffcf6e>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;
             if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");

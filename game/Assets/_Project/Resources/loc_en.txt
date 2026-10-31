@@ -2059,3 +2059,4 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 <color=#8a93a3>한도 = 청구서 − 남은 원금</color>	<color=#8a93a3>Limit = bill − principal left</color>
 준 피해	Damage dealt
 <size=11><color=#8a93a3>호가 보기</color></size>	<size=11><color=#8a93a3>Order book</color></size>
+청구 	Bill 
