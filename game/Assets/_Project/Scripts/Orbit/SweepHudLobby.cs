@@ -69,6 +69,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1, 1, 1, a);
                 Lbl(new Rect(r.x + 16, r.y + (sub == null ? 6 : 4), r.width - 32, 28), "<size=" + (primary ? 19 : 16) + "><b>" + (primary ? "<color=#ffdf95>" + main + "</color>" : main) + "</b></size>", label);
                 if (sub != null) Lbl(new Rect(r.x + 16, r.y + 29, r.width - 24, 22), "<color=#8a93a3>" + Fit(sub, 11, r.width - 26, lobSmall) + "</color>", lobSmall);   // 10-16 사장님 빌드에서 아래가 잘림 — 꼴 기본 크기(14)로 줄 높이를 재서
+                if (primary) Lbl(new Rect(r.x, r.y + 6, r.width - 14, 18), "<size=11><color=#8a93a3>Space</color></size>", cost);   // 11-01 키 안내는 그 단추에
                 return Bt(r, GUIContent.none, GUIStyle.none);
             }
             if (HasProgress)
@@ -81,7 +82,7 @@ namespace SalvageRun.Orbit
             else if (Btn(Loc.T("시작하기"), Loc.T("빚내서 산 청소선 한 척으로 궤도 청소"), true)) LobbyContinue();
             if (Btn(Loc.T("설정"), null, false)) { settingsOpen = true; OrbitSfx.Play("tick", 0.6f); }
             if (Btn(Loc.T("끝내기"), null, false)) { game.Save(); Application.Quit(); }
-            Lbl(new Rect(x, RefH - 36, 500, 22), "<size=11><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다 · Space = 이어하기</color></size>"), lobSmall);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서 (09-29)
+            Lbl(new Rect(x, RefH - 36, 500, 22), "<size=11><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다</color></size>"), lobSmall);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서 (09-29)
             GUI.enabled = en0;
             GUI.color = Color.white;
             if (wipeAsk) WipeConfirm();

@@ -1677,7 +1677,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 황금 셋! 판 벌이 × 10 + 	Three gold! Run earnings × 10 + 
 연료 +2초	Fuel +2s
 <color=#bff4ff>출동하면 지금 궤도 · </color><color=#ffdf95>	<color=#bff4ff>Launch orbit · </color><color=#ffdf95>
- · 오늘도 궤도는 깨끗합니다 · Space = 이어하기</color></size>	 · The orbit is clean today, too · Space = continue</color></size>
+ · 오늘도 궤도는 깨끗합니다</color></size>	 · The orbit is clean today, too</color></size>
 저장 파일 손상 · 마지막 정상 저장으로 복구	Save damaged · last good save restored
 저장을 읽지 못해 새로 시작 · 손상된 저장은 따로 보관	Could not read your save, starting fresh · the damaged save was kept aside
 창 비율	Window ratio
