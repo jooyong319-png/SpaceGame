@@ -67,7 +67,7 @@ namespace SalvageRun.Orbit
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
             if (last.gateStock >= 0) { certOpen = true; certStampT = -1; }
             freeGot = sim.S.freeTix - freeAtGo; freePopAt = freeGot > 0 ? Time.unscaledTime + 1.6f : -1;   // 🎟 10-16 사장님 「공짜 복권 얻은 줄도 모르겠어 · 끝나면 바로 까게」   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
-            resultAt = Time.time; endCash = sim.S.cash; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
+            resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
             if (!sim.M.flags.Contains("hint_claw")) sim.M.flags.Add("hint_claw");

@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
 
 
         // ── 결산 화면 — Bills Must Be Paid 결산 틀 (사장님이 보여 주신 화면): 제목 · 왼쪽 성적과 합계 · 오른쪽 부순 것 · 다음 해금 · 아래 버튼 셋
-        float resultAt, flyT; double endCash, gained;
+        float resultAt, flyT; double gained;   // 10-31 돈 칸이 판 끝 값을 들고 있어 결산에서 청구서를 내도 안 줄었다 → 지금 돈을 읽는다
         class Flyer { public Vector2 a, b; public float t; public string txt; }
         readonly List<Flyer> flyers = new List<Flyer>();
 
@@ -80,7 +80,7 @@ namespace SalvageRun.Orbit
             {   // 10-08 시안 1: 무엇의 숫자인지 · 10-09 다듬기: 「-5113억 4567만」처럼 길면 칸을 넘었다 — 숫자만 칸에 맞춰 줄인다
                 string ml = Loc.T("<size=13><color=#8a9bb3>돈</color></size>  ");
                 float mlw = MoneyStyle().CalcSize(new GUIContent(ml)).x;
-                Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), ml + Fit("<color=#ffdf95>" + KNum.Fmt(endCash - gained * (1 - tally)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12), MoneyStyle());
+                Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), ml + Fit("<color=#ffdf95>" + KNum.Fmt(sim.S.cash - gained * (1 - tally)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12), MoneyStyle());
             }
             big.fontSize = 20;
 
