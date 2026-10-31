@@ -184,7 +184,7 @@
 대충돌	Great Collision
 왼쪽에서 연료통 하나 · 부수면 연료 충전	A fuel canister from the left · break it to refuel
 오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄	Thirty fragments top right · sweep them while clumped for a chain
-왼쪽에서 고철 쏟아짐 · 길목 차단	Scrap pours in from the left · block the path
+큰 화물선이 고철을 뿌리며 지나감 · 길목 차단	A big freighter drops scrap as it passes · block its path
 금고 위성 행렬 통과 · 놓치기 전에	A line of vault satellites passes · get them before they leave
 오른쪽 위에 파편 60개 · 폭탄 위성 섞임	Sixty fragments top right · bomb satellites mixed in
 빔 위력	Beam Power
@@ -1214,7 +1214,7 @@ han|아, 너무 자주 사고팔면 수수료가 다 저희 몫이에요. 헤헤
 go|어서 와. 고물상 고 영감이다. 궤도에서 주운 것 중에 쓸 만한 건 다 여기 있지.	go|Welcome. I'm Old Go, the junk dealer. Anything useful found in orbit ends up here.
 go|네 배엔 칸이 다섯이야. *사출기 · 레이더 · 부적 · 선체 · 엔진*. 칸마다 하나씩만 끼운다.	go|Your ship has five slots. *Launcher · Radar · Charm · Hull · Engine*. One per slot.
 go|카드에 손 올려 봐. 어디에 끼우는지 왼쪽 배 그림에서 깜빡일 거다.	go|Hover over a card. The slot it goes into will blink on the ship on the left.
-go|진열은 *출동 한 번 다녀오면* 바뀐다. 빨간 띠 붙은 건 오늘만 반값이고.	go|Stock changes *after each run*. The ones with a red band are half price today only.
+go|빨간 띠 붙은 건 오늘만 반값이야. 출동하면 *상인이 떠나니까* 그 전에 골라.	go|The ones with a red band are half price today only. The merchant *leaves when you launch*, so pick first.
 go|「다음 출동 한 번용」은 칸에 안 끼워. 사 두면 *다음 출동 때 저절로* 쓰이고 끝이야. 복권 묶음, 연료 캔 같은 것.	go|"Next run only" items don't go in a slot. Buy them and they're *used up on your next run*. Like ticket bundles and fuel cans.
 go|…근데 요즘 주워 오는 것마다 *케슬러 발사* 딱지가 붙어 있어. 새것 같은데 벌써 고물이야. 이상하지?	go|…Funny thing, though. Everything I pick up lately has a *Kessler Launch* tag. Looks brand new, already junk. Strange, huh?
 anc|궤도일보 서 기자입니다. 아, 대표님이시죠? 저희 신문 늘 봐 주셔서 감사해요.	anc|Reporter Seo, Orbit Daily. Oh, you're the boss? Thanks for always reading our paper.
@@ -1229,7 +1229,7 @@ anc|방금 왼쪽에서 흘러온 건 *연료 보급선*이에요.	anc|That thin
 anc|연료통을 부수면 연료가 차요. 판이 그만큼 길어지죠.	anc|Break the fuel canister to refuel. Your run gets that much longer.
 anc|오른쪽 위 *충돌 사고* 보셨죠? 위성끼리 부딪쳐 파편 서른 개가 한꺼번에 쏟아져요.	anc|See the *collision* top right? Satellites crashed and thirty shards spilled out at once.
 anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿. *연쇄*가 붙어요.	anc|Hit the cluster before it spreads. Break several at once to start a *chain*.
-anc|*파편 폭풍*은 왼쪽에서 고철이 줄줄이 쏟아지는 거예요.	anc|A *debris storm* is scrap pouring in from the left.
+anc|*파편 폭풍*은 큰 화물선이 화면을 가로지르며 고철을 쏟아 내는 거예요.	anc|A *debris storm* is a big freighter crossing the screen and dumping scrap.
 anc|크기가 큰 무기로 길목을 막고 서 있으면 저절로 쓸려 들어와요.	anc|Park a big weapon in its path and the scrap sweeps right in.
 anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 돌아요.	anc|A *vault convoy* passed by. Several vault satellites circling in a line.
 anc|놓치기 전에 부수면 큰돈이에요. 금고는 값이 여러 배거든요.	anc|Break them before they leave — big money. Vaults are worth many times more.
@@ -1969,14 +1969,14 @@ han|사는 것도 파는 것도 *처음부터* 돼요. 관문을 부수면 그 �
 예열 포신	Spin-Up Barrel
 공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released
 호송 금고 +	Convoy vault +
-yoon|첫 출동 수고했어. 번 돈은 *정비고*에서 스킬로 바꿔.	yoon|Good first run. Spend what you earned on skills in the *Workshop*.
+yoon|첫 출동 수고했어. 번 돈은 *정비고*에서 스킬로 바꿔. 청구서 낼 돈은 남겨 두고.	yoon|Good first run. Spend what you earned on skills in the *Workshop*. Keep enough for the bill.
 yoon|왼쪽 *[정비고로]* 탭. 지금 깜빡이는 거.	yoon|The *[To Workshop]* tab on the left. The blinking one.
 go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지.	go|This is the Workshop. Every *skill node* that grows your ship is here.
 go|밝은 칸이 *지금 살 수 있는 칸*. 누르면 오른쪽에 설명이 뜨고, 아래 *구매* 단추로 산다.	go|Bright nodes are *ones you can buy now*. Click one for details on the right, then hit *Buy* below.
 go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고.	go|Buy the same node again to level it up. Nodes get a bit pricier the more you buy.
 go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|In the Armory you can pick *up to three* weapons. They all cost the same, so take what suits you.
 go|다 봤으면 조종실 오른쪽 *[증권으로]* 탭도 가 봐. 한 주임이 기다린다.	go|When you're done, try the *[To Stocks]* tab on the right of the cockpit. Han is waiting.
-han|이제 준비 끝이에요! 조종실로 돌아가서 *출동* 누르시면 돼요.	han|You're all set! Head back to the cockpit and hit *Launch*.
+han|오늘은 구경만 하셔도 돼요. 조종실로 돌아가서 *출동* 누르시면 됩니다!	han|Just looking is fine today. Head back to the cockpit and hit *Launch*!
 go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어.	go|The wandering trader is here! There's at least one good item today.
 go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골라.	go|*One refresh is free*. The trader leaves when you launch, so pick now.
 최대 공격 속도	Max attack speed
@@ -2023,7 +2023,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 공격 간격 +	Attack interval +
 조준점 한가운데 잔해 피해 ×2	Dead-center hits deal ×2 damage
 단단한 잔해의 약점을 맞히면 한 번에 파괴 · 약점은 3초마다 이동	Hit weak points: one-shot · move every 3s
-사건 예고 2초 → 5초 · 사건 잔해 값 +30%	Event warning 5s · event debris value +30%
+사건 예고 2초 → 5초 · 사건 잔해 값 +30%	Warning 5s · event debris +30%
 판마다 화력/값/연료 중 하나 ×2 · 하나 ×0.7	Each run: one of firepower, value, fuel ×2 · one ×0.7
 빚이 있으면 모든 값 +40% · 없으면 −10%	In debt: all values +40% · debt-free: −10%
 빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴	Pulls fleeing convoys and supply ships back once
