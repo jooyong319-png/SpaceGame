@@ -190,22 +190,19 @@ namespace SalvageRun.Orbit
                 if (key || !cn && Parts.Defs[id].rar >= 2) { GUI.color = new Color(rc.r, rc.g, rc.b, 0.06f + 0.05f * Mathf.Sin(Time.unscaledTime * 4)); GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), white); }
                 // 어디로 가나 — 칸 색 띠
                 Color dc = slot >= 0 ? SlotCol[slot] : rc;
-                string dt = key ? Loc.T("열쇠 +1 · 핵심 칸 하나") : cn ? Loc.T("다음 출동 한 번용") : SlotMark[slot] + " " + Parts.SlotName[slot] + Loc.T("에 끼움");
-                var db = new Rect(r.x + 8, r.y + 8, 0, 20); db.width = Mathf.Min(r.width - 16, label.CalcSize(new GUIContent("<size=12><b>" + dt + "</b></size>")).x + 14);
-                GUI.color = new Color(dc.r, dc.g, dc.b, 0.2f); GUI.DrawTexture(db, white); Frame(db, dc, 1);
-                GUI.color = Color.white; Lbl(new Rect(db.x + 7, db.y + 1, db.width, 18), "<size=12><b><color=#" + ColorUtility.ToHtmlStringRGB(dc) + ">" + dt + "</color></b></size>", label);
-                if (!key && !cn) Lbl(new Rect(r.x, r.y + 28, r.width - 10, 18), "<size=10><color=#" + ColorUtility.ToHtmlStringRGB(rc) + ">" + RarStar[Parts.Defs[id].rar] + " " + Parts.RarName[Parts.Defs[id].rar] + "</color></size>", cost);
+                string dt = key ? Loc.T("열쇠 +1 · 핵심 칸 하나") : cn ? Loc.T("다음 출동 한 번용") : Parts.SlotName[slot];
+                Lbl(new Rect(r.x, r.y + 7, r.width - 10, 20), "<size=13><b><color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(dc, Color.white, 0.3f)) + ">" + dt + "</color></b></size>", cost);   // 11-01 칩 · 등급 글자를 뺐다 — 등급은 테두리 색으로
                 if (sale) { float sw = Mathf.Max(78, label.CalcSize(new GUIContent(Loc.T("<size=11><b>오늘의 반값</b></size>"))).x + 10); var sr = new Rect(r.xMax - sw - 6, r.y - 9, sw, 17); GUI.color = new Color(0.8f, 0.18f, 0.14f); GUI.DrawTexture(sr, white); GUI.color = Color.white; Lbl(sr, Loc.T("<size=11><b>오늘의 반값</b></size>"), center); }
                 string nm = key ? Loc.T("양자 열쇠") : cn ? SweepSim.ConsName[id - SweepSim.Cons0] : Parts.Defs[id].name;
                 var itx = ItemTex(id);
-                if (itx != null) { GUI.color = new Color(1, 1, 1, 0.08f); GUI.DrawTexture(new Rect(r.x + 8, r.y + 46, 48, 48), texDisc); GUI.color = Color.white; GUI.DrawTexture(new Rect(r.x + 6, r.y + 44, 52, 52), itx); }
+                if (itx != null) { GUI.color = new Color(1, 1, 1, 0.08f); GUI.DrawTexture(new Rect(r.x + 8, r.y + 30, 48, 48), texDisc); GUI.color = Color.white; GUI.DrawTexture(new Rect(r.x + 6, r.y + 28, 52, 52), itx); }
                 int nmFs = 15; while (nmFs > 9 &&label.CalcSize(new GUIContent("<size=" + nmFs + "><b>" + nm + "</b></size>")).x > r.width - 68) nmFs--;   // 🌐 긴 이름은 글자를 줄인다
-                Lbl(new Rect(r.x + 62, r.y + 44, r.width - 68, 22), "<size=" + nmFs + "><b><color=#ffffff>" + nm + "</color></b></size>", label);
+                Lbl(new Rect(r.x + 62, r.y + 28, r.width - 68, 22), "<size=" + nmFs + "><b><color=#ffffff>" + nm + "</color></b></size>", label);
                 string desc = key ? Loc.T("◆ 보라 테두리 핵심 칸 하나 해금") : cn ? SweepSim.ConsDesc[id - SweepSim.Cons0] : Parts.Defs[id].desc;
                 string dTxt = "<color=#c8d0dc>" + desc + "</color>"; int dFs = small.CalcHeight(new GUIContent("<size=11>" + dTxt + "</size>"), r.width - 68) > 44 ? 10 : 11;   // 🌐 세 줄이 넘으면 한 단계 작게
-                Lbl(new Rect(r.x + 62, r.y + 66, r.width - 68, 46), "<size=" + dFs + ">" + dTxt + "</size>", small);
+                Lbl(new Rect(r.x + 62, r.y + 50, r.width - 68, 46), "<size=" + dFs + ">" + dTxt + "</size>", small);
                 // 지금 것 → 바뀌는 것
-                float sepY = r.y + Mathf.Clamp(66 + small.CalcHeight(new GUIContent("<size=" + dFs + ">" + dTxt + "</size>"), r.width - 68) + 4, 100, 112), cmpH = r.yMax - 42 - (sepY + 3);   // 10-12 설명이 짧으면 비교 줄을 위로 — 영어 「Replaces Frost Crystal」 다섯 줄이 단추 위 58 칸을 넘었다
+                float sepY = r.y + Mathf.Clamp(50 + small.CalcHeight(new GUIContent("<size=" + dFs + ">" + dTxt + "</size>"), r.width - 68) + 4, 84, 96), cmpH = r.yMax - 42 - (sepY + 3);   // 10-12 설명이 짧으면 비교 줄을 위로 — 영어 「Replaces Frost Crystal」 다섯 줄이 단추 위 58 칸을 넘었다
                 string cmp = key ? Loc.T("<color=#8a93a3>정비고 ◆ 칸에 사용 · 열쇠 ") + S.keys + (Loc.En ? "" : "개") + "</color>" : cn ? ConsHeldLine(id) : PartCompare(id);   // 10-09 다듬기 P3: 띠 「다음 출동 한 번용」과 같은 말 대신 이미 모아 둔 양
                 if (cmp.Length > 0) { GUI.color = new Color(0.2f, 0.23f, 0.29f); GUI.DrawTexture(new Rect(r.x + 10, sepY, r.width - 20, 1), white); GUI.color = Color.white; }   // 10-29 아래 글이 없으면 구분선도 없이
                 { string ct = null; for (int fs = 11; fs >= 9 && ct == null; fs--) { string t = "<size=" + fs + ">" + string.Join("\n", System.Array.ConvertAll(cmp.Split('\n'), ln => KWrapRich(ln, fs, r.width - 24))) + "</size>"; if (fs == 9 || small.CalcHeight(new GUIContent(t), r.width - 20) <= cmpH) ct = t; } Lbl(new Rect(r.x + 10, sepY + 3, r.width - 20, cmpH), ct, small); }   // 10-10 낱말 단위 · 넘치면 한 치수씩   // 10-10 영어 「Now Attachment Radar is removed…」 넉 줄이면 한 치수 작게

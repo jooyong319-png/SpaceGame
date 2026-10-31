@@ -45,7 +45,7 @@ namespace SalvageRun.Orbit
         public static Vector2 TestPx;
 
         // 도파민 사다리 (§5)
-        public float flash, edgeGlow, bandLit, rimLit, shake, creditPulse, kessT, tallyPulse;
+        public float trackWave, flash, edgeGlow, bandLit, rimLit, shake, creditPulse, kessT, tallyPulse;
         public double runTally; SweepRun tallyRun;                         // 💰 「이번 판」 계산대 (시안 DbsvFEEy1K5ddbZsM61B2y)
         public string kessText;
 
@@ -291,6 +291,7 @@ namespace SalvageRun.Orbit
             flash = Mathf.MoveTowards(flash, 0, dt * 1.5f);
             edgeGlow = Mathf.MoveTowards(edgeGlow, 0, dt * 0.5f);
             bandLit = Mathf.MoveTowards(bandLit, 0, dt * 0.6f);
+            trackWave = Mathf.MoveTowards(trackWave, 0, dt * 1.6f);
             rimLit = Mathf.MoveTowards(rimLit, 0, dt * 0.5f);
             kessT = Mathf.MoveTowards(kessT, 0, dt);
             // 조종실에선 카메라가 물러나 지구가 창 가운데 오게 (창 = SweepHud.Win)

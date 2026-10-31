@@ -93,6 +93,7 @@ namespace SalvageRun.Orbit
             return -1;
         }
         string TileName(int k) { var t = gtiles[k]; if (t.stat < 0) return Loc.T("청소선"); return sim.NodeName(t.stat) + (SweepSim.Tiles(t.stat) > 1 ? " " + Roman[t.j] : ""); }
+        string PlainName(int k) { string s = TileName(k); int i = 0; while (i < s.Length && !char.IsLetter(s[i])) i++; return s.Substring(i); }   // 11-01 이름표에는 ◆ · 🚀 같은 머리 표시를 뺀다
         int GTileState(int k)   // 0 안 보임 · 1 실루엣 · 2 다음 칸 · 3 산 것 (한 번 그릴 때 한 번만 계산 — 부모를 거슬러 가는 재귀가 겹치면 기하급수로 느려진다)
         {
             if (gmemo[k] >= 0) return gmemo[k];
@@ -401,7 +402,7 @@ namespace SalvageRun.Orbit
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.Weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
                 if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.yMax - 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
                 if (showCost && (next && !lockedTile || inf && owned))
-                    costLbls.Add((new Vector2(pc.x, r.yMax), (inf && owned ? "∞" + sim.S.lv[t.stat] + " · " : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
+                    costLbls.Add((new Vector2(pc.x, r.yMax), (can && zz >= 1f ? PlainName(k) + "\n" : "") + (inf && owned ? "∞" + sim.S.lv[t.stat] + " · " : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
                 GUI.color = Color.white;
                 if (inArea && r.Contains(ev.mousePosition)) hover = k;
                 bool clicked = !isRoot && (next || inf && owned) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
@@ -426,8 +427,8 @@ namespace SalvageRun.Orbit
             // 💲 값 딱지 — 칸을 다 그린 뒤 맨 위에 (옆 칸에 깔리지 않게)
             foreach (var (cp, cs, cc) in costLbls)
             {
-                string ct = "<size=11><color=#" + ColorUtility.ToHtmlStringRGB(cc) + ">" + cs + "</color></size>";
-                float cw = center.CalcSize(new GUIContent(ct)).x + 8; var cr = new Rect(cp.x - cw / 2, cp.y - 7, cw, 16);
+                string ct = "<size=12><color=#" + ColorUtility.ToHtmlStringRGB(cc) + ">" + cs + "</color></size>";   // 11-01 살 수 있는 칸은 이름 · 값 두 줄 (아이콘만으로는 뜻을 몰랐다)
+                float cw = center.CalcSize(new GUIContent(ct)).x + 8; var cr = new Rect(cp.x - cw / 2, cp.y - 7, cw, cs.IndexOf('\n') >= 0 ? 36 : 20);
                 GUI.color = new Color(BpStrip.r, BpStrip.g, BpStrip.b, 0.92f); GUI.DrawTexture(cr, white); GUI.color = Color.white; Lbl(cr, ct, center);
             }
             costLbls.Clear();

@@ -67,7 +67,9 @@ namespace SalvageRun.Orbit
             {
                 float rk = Mathf.Lerp(inner, 1f, k / 4f), w = outer * rk; bool edgeK = k == 0 || k == 4;
                 tracks[k].transform.localScale = new Vector3(w / thinRing.bounds.size.x, w * tilt / thinRing.bounds.size.y, 1);
-                var tc = Color.Lerp(bc, Color.white, 0.45f); tc.a = (edgeK ? 0.34f : 0.12f) + bandLit * 0.15f; tracks[k].color = tc;
+                var tc = Color.Lerp(bc, Color.white, 0.45f); tc.a = (edgeK ? 0.34f : 0.12f) + bandLit * 0.15f;
+                if (trackWave > 0) { float wv = Mathf.Clamp01(1 - Mathf.Abs(k / 4f - (1 - trackWave) * 1.25f) * 3.2f); if (wv > 0) { tc = Color.Lerp(tc, new Color(1f, 0.87f, 0.58f, 0.9f), wv); } }   // 11-01 고비 — 금빛이 안쪽 궤도선에서 바깥으로 지나간다
+                tracks[k].color = tc;
             }
             // 빛점 — 안쪽 궤도일수록 빨리 돈다 (케플러 느낌). 뒤쪽 반은 행성 뒤로
             for (int i = 0; i < trackDots.Length; i++)

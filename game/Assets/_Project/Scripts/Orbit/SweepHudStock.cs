@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
             return s;
         }
 
-        int holdScroll;
+        int holdScroll; bool obOpen;
         void StockRoom()
         {
             GUI.color = Th.room; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;   // 🎨 배 테마
@@ -244,9 +244,13 @@ namespace SalvageRun.Orbit
 
             // ── 오른쪽 — 호가 · 주문
             var ob = new Rect(X0 + 726, 54, 226, 380); Box(ob);
-            L(ob.x + 8, ob.y + 4, 80, Loc.T("<size=10><color=#5f6878>호가</color></size>"));
-            Rt(ob.x, ob.y + 4, ob.width - 8, Loc.T("<size=10><color=#5f6878>잔량</color></size>"));
+            var obh = new Rect(ob.x + 4, ob.y + 2, ob.width - 8, 22);   // 11-01 호가는 분위기용 값 — 기본은 접고 누르면 편다
+            L(obh.x + 4, obh.y + 2, 200, Loc.T("<size=11><color=#8a93a3>호가 보기</color></size>")); Rt(obh.x, obh.y + 2, obh.width - 4, "<size=11><color=#8a93a3>" + (obOpen ? "▾" : "▸") + "</color></size>");
+            if (Bt(obh, GUIContent.none, GUIStyle.none)) { obOpen = !obOpen; OrbitSfx.Play("tick", 0.3f); }
             double tk = ss.price >= 100 ? 0.5 : ss.price >= 20 ? 0.1 : 0.01;
+            var mid = new Rect(ob.x + 4, ob.y + 22 + 5 * 17, ob.width - 8, 20);
+            if (obOpen)
+            {
             int seed = ss.hist.Count * 31 + si * 7 + Mathf.FloorToInt(Time.unscaledTime * 1.5f);
             float Q(int k) => 120 + Hash(seed * 0.37f + k * 1.91f) * 1880;
             float qmax = 2000;
@@ -258,7 +262,6 @@ namespace SalvageRun.Orbit
                 L(rr.x + 6, rr.y - 2, 100, "<size=11>" + Tone(pp - ref0, Px(pp)) + "</size>");
                 Rt(rr.x, rr.y - 2, rr.width - 6, "<size=11><color=#c8d0dc>" + Mathf.RoundToInt(q) + "</color></size>");
             }
-            var mid = new Rect(ob.x + 4, ob.y + 22 + 5 * 17, ob.width - 8, 20);
             GUI.color = new Color(1, 1, 1, 0.05f); GUI.DrawTexture(mid, white); Frame(mid, sch >= 0 ? UpCol : DnCol, 1);
             Lbl(mid, "<size=13><b>" + Tone(sch, Px(ss.price)) + "</b></size>", center);
             for (int k = 0; k < 5; k++)          // 아래 = 사자 (빨강)
@@ -269,8 +272,9 @@ namespace SalvageRun.Orbit
                 Rt(rr.x, rr.y - 2, rr.width - 6, "<size=11>" + Tone(pp - ref0, Px(pp)) + "</size>");
                 L(rr.x + 6, rr.y - 2, 100, "<size=11><color=#c8d0dc>" + Mathf.RoundToInt(q) + "</color></size>");
             }
+            }
             // 주문
-            float oy = mid.yMax + 2 + 5 * 17 + 8;
+            float oy = obOpen ? mid.yMax + 2 + 5 * 17 + 8 : ob.y + 32;
             float hw = (ob.width - 16) / 2;
             for (int k = 0; k < 2; k++)
             {

@@ -45,15 +45,9 @@ namespace SalvageRun.Orbit
                 bool ov = r.Contains(Event.current.mousePosition); if (ov) offerHover = i;
                 GUI.color = new Color(0, 0, 0, 0.5f * k); GUI.DrawTexture(new Rect(r.x + 4, r.y + 5, r.width, r.height), white);
                 GUI.color = new Color(0.047f, 0.063f, 0.094f, k); GUI.DrawTexture(r, white);
-                GUI.color = new Color(rc.r * 0.28f, rc.g * 0.28f, rc.b * 0.28f, k); GUI.DrawTexture(new Rect(r.x, r.y, r.width, 24), white);
                 Frame(r, new Color(rc.r, rc.g, rc.b, k), ov ? 3 : 2);
                 GUI.color = new Color(1, 1, 1, k);
-                Lbl(new Rect(r.x + 9, r.y + 3, r.width - 18, 20), "<size=12><color=#" + ColorUtility.ToHtmlStringRGB(rc) + ">◆ " + Parts.RarName[d.rar] + "</color></size>", label);
-                {   // 🔩 10-17 시안 B — 어느 칸에 끼는지 색 딱지로 크게 (전엔 회색 작은 글이라 몰랐다)
-                    var sc = SlotCol[d.slot]; string st = "<size=12><b><color=#1a1206>" + Parts.SlotName[d.slot] + " " + Loc.T("칸") + "</color></b></size>";
-                    float sw = label.CalcSize(new GUIContent(st)).x + 14; var sr = new Rect(r.xMax - sw - 6, r.y + 3, sw, 18);
-                    GUI.color = new Color(sc.r, sc.g, sc.b, k); GUI.DrawTexture(sr, white); GUI.color = new Color(1, 1, 1, k); Lbl(new Rect(sr.x, sr.y - 1, sr.width, 20), st, center);
-                }
+                { var sc = SlotCol[d.slot]; Lbl(new Rect(r.x, r.y + 6, r.width - 10, 20), "<size=13><b><color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(sc, Color.white, 0.3f)) + ">" + Parts.SlotName[d.slot] + "</color></b></size>", cost); }   // 11-01 색 역할 정리: 등급 = 테두리 · 칸 = 작은 글자 (가게와 같게)
                 var ic = ItemTex(id);
                 GUI.color = new Color(rc.r, rc.g, rc.b, 0.16f * k); GUI.DrawTexture(new Rect(r.center.x - 50, r.y + 34, 100, 100), texDisc);
                 GUI.color = new Color(1, 1, 1, k);
