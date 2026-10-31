@@ -45,7 +45,7 @@ namespace SalvageRun.Orbit
         public static Vector2 TestPx;
 
         // 도파민 사다리 (§5)
-        public float trackWave, flash, edgeGlow, bandLit, rimLit, shake, creditPulse, kessT, tallyPulse;
+        public float punch, trackWave, flash, edgeGlow, bandLit, rimLit, shake, creditPulse, kessT, tallyPulse;
         public double runTally; SweepRun tallyRun;                         // 💰 「이번 판」 계산대 (시안 DbsvFEEy1K5ddbZsM61B2y)
         public string kessText;
 
@@ -291,7 +291,7 @@ namespace SalvageRun.Orbit
             flash = Mathf.MoveTowards(flash, 0, dt * 1.5f);
             edgeGlow = Mathf.MoveTowards(edgeGlow, 0, dt * 0.5f);
             bandLit = Mathf.MoveTowards(bandLit, 0, dt * 0.6f);
-            trackWave = Mathf.MoveTowards(trackWave, 0, dt * 1.6f);
+            trackWave = Mathf.MoveTowards(trackWave, 0, dt * 1.6f); punch = Mathf.MoveTowards(punch, 0, dt * 4f);
             rimLit = Mathf.MoveTowards(rimLit, 0, dt * 0.5f);
             kessT = Mathf.MoveTowards(kessT, 0, dt);
             // 조종실에선 카메라가 물러나 지구가 창 가운데 오게 (창 = SweepHud.Win)
@@ -309,7 +309,7 @@ namespace SalvageRun.Orbit
             float wantSize = cockpit ? 9.6f : (float)sim.ViewHalf;   // 아래 계기판 몫만큼 물린다 (sim.ViewHalf 와 같은 식)   // 09-24 「화면에 작게 보인다」 — 더 당긴다 (띠는 30% 넓어짐)
             OrthoBase = Mathf.Lerp(OrthoBase, wantSize, 1 - Mathf.Exp(-dt * (widenRevealT > 0 ? 1.6f : 5f)));
             NarrowK = Mathf.Max(1f, SweepHud.MinAspect / Mathf.Max(0.1f, (float)Screen.width / Mathf.Max(1, Screen.height)));   // 📐 16:9보다 좁으면 (16:10 · 4:3 · 5:4) 화면 글자처럼 16:9 폭이 다 들어가게 넓게 본다 — 위아래는 띠
-            cam.orthographicSize = OrthoBase * NarrowK;
+            cam.orthographicSize = OrthoBase * NarrowK * (1 - 0.03f * punch * punch);   // 11-01 손맛 시안 2 — 고비에 0.25초 살짝 당김 · 카메라만 (sim 시간 그대로) · 커서 아래 세계 좌표가 같이 움직여 조준은 안 어긋난다
             float camY = cockpit ? -0.3f * OrthoBase : -0.1f * OrthoBase;   // 출동 중엔 궤도가 계기판 위로
             camBase = Mathf.Lerp(camBase, camY, 1 - Mathf.Exp(-dt * 5f));
             float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / 600f : 0f;   // 옆 방으로 밀리면 창밖도 같이
@@ -317,7 +317,7 @@ namespace SalvageRun.Orbit
             foreach (var bp in bgParts) bp.sr.transform.position = new Vector3(bp.at.x + camX * bp.par, bp.at.y + camBase * bp.par, 0);   // 멀리 있는 것은 카메라를 거의 따라온다
             if (bgView != null)
             {
-                float bh = cam.orthographicSize * 2f, bw = bh * cam.aspect; var bs = bgView.sprite.bounds.size;
+                float bh = OrthoBase * NarrowK * 2f, bw = bh * cam.aspect; var bs = bgView.sprite.bounds.size;
                 bgView.transform.position = new Vector3(camX * 0.9f, camBase * 0.9f, 0);        // 살짝 느리게 — 멀리 있는 느낌
                 bgView.transform.localScale = Vector3.one * Mathf.Max(bw / bs.x, bh / bs.y) * 1.12f;
             }
@@ -351,7 +351,7 @@ namespace SalvageRun.Orbit
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;
             Vector3 w = ScreenToWorld(sp);
-            aimPx = new Vector2(480 + (w.x - cam.transform.position.x) * PxPerUnit, 310 - (w.y - cam.transform.position.y) * PxPerUnit);
+            aimPx = new Vector2(480 + w.x * PxPerUnit, 310 - w.y * PxPerUnit);   // 11-01 PxToWorld 의 역변환 — 카메라 위치를 또 빼서 조준 · 착탄이 커서보다 54px 위였다 (1080p · 측정)
             aimOn = true;
             if (hud.overSkill || hud.overAuto || hud.overStock || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
             else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
