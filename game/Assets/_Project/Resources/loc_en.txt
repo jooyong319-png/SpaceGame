@@ -990,7 +990,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=18><color=#5a2050>한 장 사서 긁어 보세요</color></size>	<size=18><color=#5a2050>Buy a ticket and scratch it</color></size>
 <size=13><color=#7a5a86>긁기</color></size>	<size=13><color=#7a5a86>Scratch</color></size>
 화력 +30%	Firepower +30%
-<size=10><color=#8a7a96>× = 판 벌이 · 부품은 가게 진열에서 하나 무료 장착 · 황금은 부품도 하나</color></size>	<size=10><color=#8a7a96>× = run income · Part = one free item from the shop · Gold also gives a part</color></size>
+<size=10><color=#b0a4bc>× = 판 벌이 · 부품은 가게 진열에서 하나 무료 장착 · 황금은 부품도 하나</color></size>	<size=10><color=#b0a4bc>× = run income · Part = one free item from the shop · Gold also gives a part</color></size>
 복권 1장 구매	Buy a ticket
 한 장 더	One more
 공짜	Free
@@ -1766,7 +1766,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 <size=12><color=#7a5a86>긁기</color></size>	<size=12><color=#7a5a86>Scratch</color></size>
 <size=12><color=#f3c8ff>당첨표 · 같은 그림 3개</color></size>	<size=12><color=#f3c8ff>Prizes · 3 of a kind</color></size>
 등	th
-<size=10><color=#8a7a96>판 벌이 = 지금 평균 판 수입 · 화력 · 연료는 다음 판 한 번 · 겹치지 않음</color></size>	<size=10><color=#8a7a96>Run pay = your average run income · firepower and fuel apply to the next run only · no stacking</color></size>
+<size=10><color=#b0a4bc>판 벌이 = 지금 평균 판 수입 · 화력 · 연료는 다음 판 한 번 · 겹치지 않음</color></size>	<size=10><color=#b0a4bc>Run pay = your average run income · firepower and fuel apply to the next run only · no stacking</color></size>
 <color=#8a93a3>꽝</color>	<color=#8a93a3>No luck</color>
 공짜 표 	Free tickets 
 이번 장 	This ticket 
@@ -2057,3 +2057,4 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 <size=16>서명하고 시작</size>	<size=16>Sign & Start</size>
 <size=11><color=#ffb3a8>빚 +	<size=11><color=#ffb3a8>Debt +
 <color=#8a93a3>한도 = 청구서 − 남은 원금</color>	<color=#8a93a3>Limit = bill − principal left</color>
+준 피해	Damage dealt

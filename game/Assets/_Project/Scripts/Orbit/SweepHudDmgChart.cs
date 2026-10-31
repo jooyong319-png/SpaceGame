@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
             {   // 10-26 사장님 결정 5A — 피해원이 하나면 100% 한 색 도넛 대신 이름 · 총 피해만
                 var one = dmgItems[0]; float cy = RT.y + 14 + (RT.height - 14) / 2;
                 Lbl(new Rect(RT.x + 14, cy - 34, RT.width - 28, 32), Fit("<color=#ffdf95>" + one.n + "</color>", 22, RT.width - 28, center, 12), center);   // 10-31 하나뿐이면 ★(1등 표시)는 낯선 기호일 뿐
-                Lbl(new Rect(RT.x + 14, cy + 2, RT.width - 28, 26), "<size=16><color=#8a93a3>" + Loc.T("총 피해") + "</color>  <color=#e7ecf8>" + KNum.ShortDec(one.v * Mathf.Clamp01(tally)) + "</color></size>", center);
+                Lbl(new Rect(RT.x + 14, cy + 2, RT.width - 28, 26), "<size=16><color=#8a93a3>" + Loc.T("준 피해") + "</color>  <color=#e7ecf8>" + KNum.ShortDec(one.v * Mathf.Clamp01(tally)) + "</color></size>", center);
                 return;
             }
             bool tall = RT.height > 200;                                        // 🗂 10-17 「다음 청구서」 판을 빼고 피해 판을 위아래로 크게 — 도넛 크게 · 한 줄에 하나 + 막대
