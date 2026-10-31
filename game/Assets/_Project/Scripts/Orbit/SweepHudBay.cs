@@ -428,7 +428,7 @@ namespace SalvageRun.Orbit
             foreach (var (cp, cs, cc) in costLbls)
             {
                 string ct = "<size=12><color=#" + ColorUtility.ToHtmlStringRGB(cc) + ">" + cs + "</color></size>";   // 11-01 살 수 있는 칸은 이름 · 값 두 줄 (아이콘만으로는 뜻을 몰랐다)
-                float cw = center.CalcSize(new GUIContent(ct)).x + 8; bool two = cs.IndexOf('\n') >= 0; var cr = new Rect(cp.x - cw / 2, cp.y - (two ? 23 : 7), cw, two ? 36 : 20);   // 11-01 두 줄이면 16 위로 — 아래 칸을 덮었다
+                float cw = center.CalcSize(new GUIContent(ct)).x + 8; bool two = cs.IndexOf('\n') >= 0; var cr = new Rect(cp.x - cw / 2, cp.y - (two ? 15 : 7), cw, two ? 36 : 20);   // 11-01 두 줄이면 8 위로 — 아래 칸을 덮었다 · 16 은 칸이 작을 때 아이콘을 가렸다
                 GUI.color = new Color(BpStrip.r, BpStrip.g, BpStrip.b, 0.92f); GUI.DrawTexture(cr, white); GUI.color = Color.white; Lbl(cr, ct, center);
             }
             costLbls.Clear();
