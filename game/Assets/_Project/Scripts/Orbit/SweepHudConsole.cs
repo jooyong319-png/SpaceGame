@@ -553,7 +553,7 @@ namespace SalvageRun.Orbit
                 if (can) { glassOpen = true; glassT = 5f; OrbitSfx.Play("clank", 0.8f); } else OrbitSfx.Play("tick", 0.5f, 0.1f, 0.02f);
             }
             // 명판
-            string pl = !can ? Loc.T("3장부터") : glassK > 0.95f ? Loc.T("누르면 파산 · 신용 +") + sim.S.creditPending * SweepSim.CreditK : stuck ? Loc.T("지금 파산") : Loc.T("파산");
+            string pl = !can ? Loc.T("파산 · 3장부터") : glassK > 0.95f ? Loc.T("누르면 파산 · 신용 +") + sim.S.creditPending * SweepSim.CreditK : stuck ? Loc.T("지금 파산") : Loc.T("파산");
             bool two = pl.IndexOf(" · ") > 0;   // 10-20 유리를 열면 「누르면 파산 · 신용 +270」이 넓어져 출동 단추를 덮었다 — 두 줄로
             string[] pls = two ? pl.Split(new[] { " · " }, System.StringSplitOptions.None) : new[] { pl };
             float lw = 0; foreach (var l in pls) lw = Mathf.Max(lw, center.CalcSize(new GUIContent("<size=10><b>" + l + "</b></size>")).x);
