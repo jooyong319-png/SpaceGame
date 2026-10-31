@@ -43,9 +43,9 @@ namespace SalvageRun.Orbit
             }
 
             // 판 — 반투명 · 주사선 · 위아래로 훑는 빛 띠
-            GUI.color = new Color(0.02f, 0.035f, 0.05f, 0.6f * fl); GUI.DrawTexture(p, white);          // 어두운 바탕 (09-24 글자 점검)
+            GUI.color = new Color(0.02f, 0.035f, 0.05f, 0.72f * fl); GUI.DrawTexture(p, white);          // 어두운 바탕 (09-24 글자 점검 · 11-01 0.6 → 0.72)
             GUI.color = new Color(0.1f, 0.45f, 0.58f, 0.2f * fl); GUI.DrawTexture(p, white);
-            GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.06f * fl);
+            GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.025f * fl);   // 11-01 글 뒤 주사선 0.06 → 0.025 (design-rules)
             for (float y = p.y + 2; y < p.yMax; y += 4) GUI.DrawTexture(new Rect(p.x, y, p.width, 1), white);
             if (!reduceMotion) { GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.08f * fl); GUI.DrawTexture(new Rect(p.x, p.y + Mathf.Repeat(t * 50, p.height - 8), p.width, 8), white); }
             Frame(p, new Color(Holo.r, Holo.g, Holo.b, 0.8f * fl), 1.5f);
@@ -174,9 +174,9 @@ namespace SalvageRun.Orbit
                 GUI.DrawTexture(new Rect(ex - bwid / 2, y, bwid, step + 0.5f), white);
             }
             Emitter(ex, ey, emW / 140f, hc, fl);
-            GUI.color = new Color(0.02f, 0.035f, 0.05f, 0.6f * fl); GUI.DrawTexture(p, white);          // 어두운 바탕 — 뒤가 비쳐 글자와 겹치지 않게 (09-24 글자 점검)
+            GUI.color = new Color(0.02f, 0.035f, 0.05f, 0.72f * fl); GUI.DrawTexture(p, white);          // 어두운 바탕 — 뒤가 비쳐 글자와 겹치지 않게 (09-24 글자 점검)
             GUI.color = new Color(hc.r * 0.3f, hc.g * 0.4f, hc.b * 0.5f, (hover ? 0.34f : 0.22f) * fl); GUI.DrawTexture(p, white);
-            GUI.color = new Color(hc.r, hc.g, hc.b, 0.06f * fl);
+            GUI.color = new Color(hc.r, hc.g, hc.b, 0.025f * fl);
             for (float y = p.y + 2; y < p.yMax; y += 4) GUI.DrawTexture(new Rect(p.x, y, p.width, 1), white);
             if (!reduceMotion) { GUI.color = new Color(hc.r, hc.g, hc.b, 0.08f * fl); GUI.DrawTexture(new Rect(p.x, p.y + Mathf.Repeat(Time.unscaledTime * 50 + p.x, p.height - 8), p.width, 8), white); }
             Frame(p, new Color(hc.r, hc.g, hc.b, (hover ? 1f : 0.8f) * fl), hover ? 2f : 1.5f);
