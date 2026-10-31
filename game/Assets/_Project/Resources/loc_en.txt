@@ -1613,8 +1613,8 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 특화 	Specialty lv 
 단계	 
 없음	None
-굵기 +50%	Width +50%
-굵기 +50% · 열 축적	Width +50% · heat buildup
+굵기 +40%	Width +40%
+굵기 +40% · 열 축적	Width +40% · heat buildup
 7번 튐	7 bounces
 7번 · 튈수록 ×1.2	7 bounces · ×1.2 per bounce
 각성!	Awakened!

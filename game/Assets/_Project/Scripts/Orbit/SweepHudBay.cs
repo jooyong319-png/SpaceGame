@@ -663,7 +663,7 @@ namespace SalvageRun.Orbit
                 case "w_hub": return l > 0 ? Loc.T("무기 효과 열림") : Loc.T("잠김");
                 case "w_laser": case "w_chain": return ProcTxt(id, l);
                 case "w_laser_e": case "w_chain_e": case "w_vac_e": case "w_mine_e": case "w_frz_e": case "w_clus_e": case "w_mag_e": case "w_rail_e": return l > 0 ? Loc.T("특화 ") + l + Loc.T("단계") : Loc.T("없음");   // ◇ 무기 특화
-                case "w_laser_u": return new[] { Loc.T("없음"), Loc.T("굵기 +50%"), Loc.T("굵기 +50% · 열 축적") }[Mathf.Min(2, l)];
+                case "w_laser_u": return new[] { Loc.T("없음"), Loc.T("굵기 +40%"), Loc.T("굵기 +40% · 열 축적") }[Mathf.Min(2, l)];
                 case "w_chain_u": return new[] { Loc.T("없음"), Loc.T("7번 튐"), Loc.T("7번 · 튈수록 ×1.2") }[Mathf.Min(2, l)];
                 case "w_laser_a": case "w_chain_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
                 case "e_shop": return l > 0 ? Loc.T("새로고침 반값") : Loc.T("없음");
@@ -710,23 +710,23 @@ namespace SalvageRun.Orbit
                 case "c_double": return (10 * l) + "%";
                 case "c_magnet": return l > 0 ? Loc.T("반경 +") + (40 + 20 * l) : Loc.T("없음");
                 case "c_over": return l > 0 ? Loc.T("마지막 5초 ×2") : Loc.T("없음");
-                case "d_n": return (2 + l) + Loc.T("대");
+                case "d_n": return l > 0 ? (1 + l) + Loc.T("대") : Loc.T("없음");   // 10-31 실제는 DroneCount = 1 + 단계 · 전엔 안 산 칸도 2대 · 첫 칸 3대로 보였다
                 case "d_spd": return Mathf.Max(0.4f, 1 - 0.1f * l).ToString("0.0") + Loc.T("초마다");
                 case "d_reach": return Loc.T("거리 ") + (80 + 15 * l);
                 case "d_mag": return "+" + (25 * l) + "%";
                 case "d_sig": return (3 + 2 * l) + Loc.T("초");
-                case "d_grade": return Loc.T("피해 ") + (1 + l);
+                case "d_grade": return Loc.T("피해 ") + "×" + (1 + l);   // 10-31 실제 피해는 잔해 단단함을 따라 커진다(DroneDmg) — 배수로
                 case "d_fix": return (6 * l) + "%";
                 case "d_pair": return l > 0 ? Loc.T("둘씩") : Loc.T("하나씩");
                 case "d_fact": return "+" + l + Loc.T("대");
                 case "b_n": return Loc.T("공격마다 +") + (0.2f * l).ToString("0.#") + "%";
                 case "c_find": return Loc.T("판마다 ") + l + Loc.T("번");
-                case "s_speed": return Loc.T("공격마다 ") + (1.2f + 0.25f * l).ToString("0.##") + "%";
+                case "s_speed": return Loc.T("공격마다 ") + (1.2f + 0.2f * sim.Lv("b_n") + 0.25f * l).ToString("0.##") + "%";
                 case "b_pr": return Loc.T("반경 ") + (260 + 30 * l);
                 case "b_cap": return (40 + 15 * l) + Loc.T("개");
                 case "b_pf": return "×" + (1 + 0.25f * l).ToString("0.00");
                 case "b_br": return "+" + (15 * l) + "%";
-                case "b_chain": return (25 + 7 * l) + "%";
+                case "b_chain": return Mathf.Min(85, 30 + 7 * l) + "%";
                 case "b_pack": return Loc.T("개당 +") + (2 + 1.2f * l).ToString("0.0") + "% · " + Loc.T("최대") + " ×3";
                 case "o_wide": return Loc.T("궤도 폭 +") + (10 * l) + "%";
                 case "e_val": return "×" + Mathf.Pow(1.25f, l).ToString("0.00");
