@@ -179,7 +179,7 @@ namespace SalvageRun.Orbit
                     Lbl(r, Loc.T("<size=13><color=#3f4652>판매 완료</color></size>"), center);
                     continue;
                 }
-                int id = S.shop[k]; bool key = id == Parts.Key, cn = SweepSim.IsCons(id), sale = k == S.shopSale;
+                int id = S.shop[k]; bool key = id == Parts.Key, cn = SweepSim.IsCons(id), sale = k == S.shopSale && sim.ShelfPrice(k) < sim.PartPrice(id);   // 11-01 최저가 10 이면 값이 그대로인데 「반값」이 떴다
                 int slot = key || cn ? -1 : Parts.Defs[id].slot;
                 Color rc = key ? KeyCol : cn ? new Color(0.44f, 0.81f, 0.59f) : RarCol[Parts.Defs[id].rar];
                 bool ov = r.Contains(Event.current.mousePosition);

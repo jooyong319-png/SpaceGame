@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit
         static readonly Color EvRed = new Color(1f, 0.36f, 0.31f), EvGold = new Color(1f, 0.81f, 0.43f);
         static Color EvCol(int ev) => ev == 0 || ev == 3 ? EvGold : EvRed;
 
-        float evWarnT, evGoT, evWarnDur = 2.2f; int evWarnEv = -1, evGoEv = -1; string evWarnName, evWarnHint, evGoName, evGoArrow;
+        GUIStyle evHintSt; float evWarnT, evGoT, evWarnDur = 2.2f; int evWarnEv = -1, evGoEv = -1; string evWarnName, evWarnHint, evGoName, evGoArrow;
         Vector2 evWarnPos, evGoPos; float evWarnR, evGoR;
         class EvMark { public Vector2 p; public float r, t; public Color c; public string label; }
         readonly System.Collections.Generic.List<EvMark> evMarks = new System.Collections.Generic.List<EvMark>();
@@ -274,7 +274,7 @@ namespace SalvageRun.Orbit
                         float hw = label.CalcSize(new GUIContent(hn)).x, tx = vw / 2 - (nw + 16 + hw + 34) / 2;
                         var nr = new Rect(tx - 4, band.center.y - 19, nw + 8, 38); var hr = new Rect(tx + nw + 16, band.center.y - 19, hw + 6, 38);   // 띠가 열리는 동안에도 글자 칸은 그대로
                         Lbl(nr, nm, center);
-                        var hs = new GUIStyle(label) { alignment = TextAnchor.MiddleLeft }; Lbl(hr, hn, hs);
+                        var hs = evHintSt ?? (evHintSt = new GUIStyle(label) { alignment = TextAnchor.MiddleLeft }); Lbl(hr, hn, hs);
                         if (open >= 1) { var bx = new Rect(vw / 2 - 340, band.y, 680, 42); ProbeIn(bx, nr, nm, center); ProbeIn(bx, hr, hn, hs); }   // 🔍 띠 가운데 680 (양옆 줄무늬)
                         // 카운트다운 2 → 1
                         int cd = Mathf.Max(1, Mathf.CeilToInt(evWarnT - 0.2f));
