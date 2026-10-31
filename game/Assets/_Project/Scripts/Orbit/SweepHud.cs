@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
         public bool Blocking => sim != null && (sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || bayOpen || settingsOpen);
-        public bool ModalUp => settingsOpen || hireOpen || buyAsk >= 0 || OfferUp;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
+        public bool ModalUp => settingsOpen || hireOpen || buyAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
 
         // 결산
         bool bankruptArmed; public bool newsOpen, manualFire = true;
@@ -147,7 +147,7 @@ namespace SalvageRun.Orbit
                 else if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed) && !settingsOpen && !wipeAsk) LobbyContinue();   // 09-27 Alt+Enter 가 출발로 먹었다
                 return;
             }
-            if (certOpen && flow == 1) { if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) CertKey(); }
+            if (certOpen && flow == 1) { if (!settingsOpen && kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) CertKey(); }   // 11-01 설정창 뒤 증서에 도장이 찍혔다
             else if (kb != null && kb.spaceKey.wasPressedThisFrame && sim.R.over && !sim.M.careerOpen && !sim.M.won && !newsOpen && !ModalUp && paidT < 2.4f)
             {
                 if (loanOpen || lottoOpen) { } else if (flow == 2) Go(); else if (flow >= 3 && flow <= 5) GoFlow(2); else flow = 2;   // Space — 결과 · 정비소 → 조종실, 조종실 → 출동

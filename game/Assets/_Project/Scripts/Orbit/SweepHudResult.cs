@@ -193,7 +193,7 @@ namespace SalvageRun.Orbit
                 var bb = new Rect(RB.x + 16, RB.y + 76, RB.width - 32, 34);
                 if (Bt(bb, bankruptArmed ? Loc.T("<color=#ffb3a8>정말? 한 번 더 누르면 파산</color>") : Loc.T("<color=#ffb3a8>파산하고 새 회사로 ▸</color>"), btn))
                 {
-                    if (bankruptArmed) { sim.Bankrupt(); bankruptArmed = false; flow = 2; } else bankruptArmed = true;
+                    if (bankruptArmed) { sim.Bankrupt(); scGrid = null; scDone = false; bankruptArmed = false; flow = 2; } else bankruptArmed = true;
                 }
             }
 

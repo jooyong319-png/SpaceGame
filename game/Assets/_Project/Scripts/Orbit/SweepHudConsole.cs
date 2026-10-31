@@ -487,7 +487,7 @@ namespace SalvageRun.Orbit
             if (!art && can && glassK > 0.95f) { GUI.color = new Color(1f, 0.3f, 0.2f, 0.18f + 0.18f * pulse); GUI.DrawTexture(new Rect(cx - 50, by - 12, 100, 56), texDisc); }   // 그림 단추는 빛 번짐을 그림 뒤에 (위에 덮으면 벌겋게 뭉개짐)
             GUI.color = Color.white;
             if (glassK > 0.95f && Bt(btn, GUIContent.none, GUIStyle.none) && can)
-            { sim.Bankrupt(); glassOpen = false; glassK = 0; bankruptArmed = false; flow = 2; OrbitSfx.Play("break", 1f); return; }
+            { sim.Bankrupt(); scGrid = null; scDone = false; glassOpen = false; glassK = 0; bankruptArmed = false; flow = 2; OrbitSfx.Play("break", 1f); return; }   // 11-01 안 긁은 표를 새 회사에서 받을 수 있었다
             // 유리 돔 — 뒤 경첩으로 젖혀 선다 (열릴수록 위로 올라가며 납작한 테만 보임)
             float gy = by - 16 - glassK * 26, gh2 = Mathf.Lerp(40, 10, glassK);
             var glass = new Rect(cx - 33, gy, 66, gh2);
