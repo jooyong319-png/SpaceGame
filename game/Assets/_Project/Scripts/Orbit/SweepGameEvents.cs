@@ -177,7 +177,8 @@ namespace SalvageRun.Orbit
                         break;
                     case SwEv.Volley:
                     {   // 🚀 전탄 발사 — 멈칫 · 번쩍 · 흔들림 · 큰 글자
-                        flash = Mathf.Max(flash, 0.55f); shake = Mathf.Max(shake, 0.35f);   // 멈춤 0.22 → 0.08 (09-26 「전탄 발사 랙」)
+                        flash = Mathf.Max(flash, 0.35f); shake = Mathf.Max(shake, 0.35f);   // 멈춤 0.22 → 0.08 (09-26 「전탄 발사 랙」)   // 11-01 GPT 「화면 전체 빛이 조준점을 지운다」 0.55 → 0.35 · 빛은 포구로
+                        { var mz = ShotFrom(); Add(glow, mz, 1.8f, new Color(1f, 0.85f, 0.55f, 0.95f), 7, 0.22f); Star(mz, new Color(1f, 0.93f, 0.7f), 0.9f, 10, 0.16f); }
                         if (hud != null) hud.Big(Loc.T("전탄 발사!"), 1f, 34, new Color(1f, 0.87f, 0.58f));
                         OrbitSfx.Play("launch", 1f); OrbitSfx.Play("blast", 0.8f, 0.1f);
                         break;

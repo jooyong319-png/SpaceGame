@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit
             {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
                 cBigT -= UiDt;
                 chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(cBigC.r, cBigC.g, cBigC.b, Mathf.Min(1, cBigT * 2.5f));
-                Lbl(new Rect(vw / 2 - 360, 66, 720, 72), cBigTxt, chainSt);   // 10-19 잘림 검사: 「케슬러 연쇄 ×200」이 600×56 을 넘었다
+                Lbl(new Rect(vw / 2 - 360, evWarnT > 0 ? 92 : 66, 720, 72), cBigTxt, chainSt);   // 11-01 사건 띠가 뜨면 띠 아래로 — 띠 밑에 깔려 안 읽혔다 ·   // 10-19 잘림 검사: 「케슬러 연쇄 ×200」이 600×56 을 넘었다
             }
             EventFx();   // 📍 10-10 사건 띠 · 표적
             TowBeam();   // 🧲 10-17 견인 빔이 보이게
