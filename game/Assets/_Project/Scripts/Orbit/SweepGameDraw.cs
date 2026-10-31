@@ -138,7 +138,7 @@ namespace SalvageRun.Orbit
                 if (d.att == Att.Ice || d.att == Att.Armor)
                 {   // 원 대신 쓰레기 색 — 얼음 = 하늘빛 · 장갑 = 쇳빛 (09-24)
                     av.enabled = false;
-                    var vc = v.color; v.color = Color.Lerp(vc, d.att == Att.Ice ? new Color(0.62f, 0.88f, 1f, vc.a) : new Color(0.55f, 0.6f, 0.7f, vc.a), 0.55f);
+                    var vc = v.color; if (d.hit <= 0) v.color = Color.Lerp(vc, d.att == Att.Ice ? new Color(0.62f, 0.88f, 1f, vc.a) : new Color(0.55f, 0.6f, 0.7f, vc.a), 0.55f);   // 11-01 맞는 순간은 흰색 그대로 — 색을 섞으면 번쩍임이 묻혔다
                     continue;
                 }
                 else
