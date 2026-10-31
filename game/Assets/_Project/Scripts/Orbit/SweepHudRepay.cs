@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit
             Vector2 to = new Vector2(sh.center.x, sh.y + (rpMini ? 42 : 72));
             int arrived = 0; float lastHit = -9;
             for (int i = 0; i < rpN; i++) { float ta = 0.25f + i * RpGap + RpFly; if (t >= ta) { arrived++; lastHit = ta; } }
-            while (rpHit < arrived) { rpHit++; OrbitSfx.PlayPitch("pick", 0.45f, 0.9f + rpHit * 0.035f); }
+            while (rpHit < arrived) { rpHit++; OrbitSfx.PlayAt("pick", 0.45f, 0.9f + rpHit * 0.035f, 0.03f); }
             double cur = rpFrom - (rpFrom - rpTo) * arrived / rpN;
             bool gone = rpFull && t > tBoom;
             if (!rpMini) { GUI.color = new Color(0, 0, 0, 0.5f * alpha); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }

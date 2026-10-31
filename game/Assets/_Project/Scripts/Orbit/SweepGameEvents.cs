@@ -223,7 +223,7 @@ namespace SalvageRun.Orbit
                         var c1 = (s0 + s1) / 2 + new Vector3(bend, 0, 0); c1.y = Mathf.Max(s0.y, s1.y) + 1.2f;   // 위로 튀어 나갔다가 휘어 떨어진다
                         var mf = OrbitFxArt.Missile;
                         missiles.Add(new Missile { sr = Make(mf[0], s0, 0.66f, Color.white, 62), p0 = s0, p1 = c1, p2 = s1, dur = 0.35f });
-                        OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);
+                        OrbitSfx.PlayAt("launch", 0.3f, 2.2f, 0.05f);   // 11-01 전탄은 한 프레임에 여러 발 — 같은 소리가 같은 위상으로 겹쳐 20발이면 찢어짐 선을 넘었다
                         break;
                     }
                     case SwEv.Rail:
@@ -541,7 +541,7 @@ namespace SalvageRun.Orbit
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
             Add(glow, muzzle, 0.55f, new Color(1f, 0.7f, 0.45f, 0.8f), 7, 0.08f);
             for (int i = 0; i < 3; i++) { var sm = Add(glow, muzzle, 0.3f, new Color(0.7f, 0.7f, 0.75f, 0.5f), 0, 0.5f); sm.v = new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.2f), 0); }
-            OrbitSfx.PlayPitch("launch", 0.18f, 2.2f);
+            OrbitSfx.PlayAt("launch", 0.18f, 2.2f, 0.05f);
         }
         void DrawMissiles()
         {

@@ -100,7 +100,7 @@ namespace SalvageRun.Orbit
             {
                 var c = fxCoins[i]; float k = (now - c.t0) / CoinFly;
                 if (k < 0) continue;
-                if (k >= 1) { fxCoins.RemoveAt(i); OrbitSfx.PlayPitch("pick", 0.3f, 1f + Random.value * 0.3f); continue; }
+                if (k >= 1) { fxCoins.RemoveAt(i); OrbitSfx.PlayAt("pick", 0.3f, 1f + Random.value * 0.3f, 0.03f); continue; }
                 float u = 1 - k; var m = new Vector2((c.a.x + c.b.x) / 2 + (i * 53 % 140 - 70), Mathf.Min(c.a.y, c.b.y) - 50);
                 var p = u * u * c.a + 2 * u * k * m + k * k * c.b;
                 GUI.color = new Color(1f, 0.82f, 0.4f, 0.35f); GUI.DrawTexture(new Rect(p.x - 11, p.y - 11, 22, 22), texDisc);
