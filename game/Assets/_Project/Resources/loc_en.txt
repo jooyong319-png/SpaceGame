@@ -2055,3 +2055,5 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 다음 	Next 
 납부 먼저	Pay First
 <size=16>서명하고 시작</size>	<size=16>Sign & Start</size>
+<size=11><color=#ffb3a8>빚 +	<size=11><color=#ffb3a8>Debt +
+<color=#8a93a3>한도 = 청구서 − 남은 원금</color>	<color=#8a93a3>Limit = bill − principal left</color>
