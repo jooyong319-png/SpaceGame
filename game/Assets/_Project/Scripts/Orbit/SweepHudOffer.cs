@@ -34,7 +34,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(vw / 2 - 400, 26, 800, 40), Fit("<color=" + tc + ">" + head + "</color>", 26, 790, hs, 16), hs);
             var odds = SweepSim.OfferOdds[Mathf.Clamp(sim.OfferTierShown, 0, SweepSim.OfferOdds.Length - 1)];
             string sub = (gold ? Loc.T("관문을 깬 스테이지 · 한 구간 위 확률") : Loc.T("카드마다 등급을 따로 굴림")) + "  <color=#5f6878>(" + Parts.RarName[0] + " " + Pc(odds[0]) + " · " + Parts.RarName[1] + " " + Pc(odds[1]) + " · " + Parts.RarName[2] + " " + Pc(odds[2]) + " · " + Parts.RarName[3] + " " + Pc(odds[3]) + ")</color>";
-            Lbl(new Rect(vw / 2 - 400, 64, 800, 22), Fit("<color=#8a96aa>" + sub + "</color>", 12, 790, center, 9), center);
+            Lbl(new Rect(vw / 2 - 400, 64, 800, 22), Fit("<color=#8a93a3>" + sub + "</color>", 12, 790, center, 9), center);
 
             int n = sim.S.offer.Count; float cw = 212, ch = 320, gap = 22, x0 = vw / 2 - (cw * n + gap * (n - 1)) / 2, y0 = 100 + (1 - k) * 30;
             offerHover = -1;
@@ -101,11 +101,11 @@ namespace SalvageRun.Orbit
                 }
             }
             y0 += 46;
-            Lbl(new Rect(vw / 2 - 400, y0 + ch + 12, 800, 20), Fit("<color=#8a96aa>" + Loc.T("칸이 차 있으면 지금 부품과 바꿔 끼움 · 빠진 부품은 고철로 팔림") + "</color>", 12, 790, center, 9), center);
+            Lbl(new Rect(vw / 2 - 400, y0 + ch + 12, 800, 20), Fit("<color=#8a93a3>" + Loc.T("칸이 차 있으면 지금 부품과 바꿔 끼움 · 빠진 부품은 고철로 팔림") + "</color>", 12, 790, center, 9), center);
             double skip = double.MaxValue; foreach (var id in sim.S.offer) skip = System.Math.Min(skip, sim.ScrapValue(id));
             var sb = new Rect(vw / 2 - 120, y0 + ch + 40, 240, 30);
             GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
-            if (Bt(sb, Fit("<color=#aab4c3>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
+            if (Bt(sb, Fit("<color=#a9b6c9>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
             GUI.color = Color.white;
         }
         static string Pc(double v) => (v * 100).ToString(v < 0.01 ? "0.0" : "0") + "%";
@@ -120,11 +120,11 @@ namespace SalvageRun.Orbit
             if (tugTex != null) GUI.DrawTexture(new Rect(ox + 560, 178 + bob, 112, 112 * tugTex.height / (float)tugTex.width), tugTex, ScaleMode.ScaleToFit);
             var band = new Rect(ox + 190, 50, 270, 40);   // 출동 기록 화면 · 키링(ox+490) 사이
             GUI.color = new Color(0.16f, 0.09f, 0.04f, 0.94f); GUI.DrawTexture(band, white); Frame(band, new Color(1f, 0.75f, 0.35f), 2); GUI.color = Color.white;
-            Lbl(new Rect(band.x, band.y, band.width, 24), Fit("<color=#ffd68c>" + Loc.T("떠돌이 상인 도착") + "</color>", 15, band.width - 10, center, 10), center);
-            Lbl(new Rect(band.x, band.y + 20, band.width, 18), Fit("<color=#e6c8a0>" + Loc.T("다음 출동 전까지만 머묾") + "</color>", 11, band.width - 10, center, 8), center);
+            Lbl(new Rect(band.x, band.y, band.width, 24), Fit("<color=#ffdf95>" + Loc.T("떠돌이 상인 도착") + "</color>", 15, band.width - 10, center, 10), center);
+            Lbl(new Rect(band.x, band.y + 20, band.width, 18), Fit("<color=#e8c9a0>" + Loc.T("다음 출동 전까지만 머묾") + "</color>", 11, band.width - 10, center, 8), center);
             var b = new Rect(ox + 360, 292, 170, 34); float p = 0.5f + 0.5f * Mathf.Sin(t * 4);
             GUI.color = new Color(0.27f, 0.16f, 0.05f, 0.95f); GUI.DrawTexture(b, white); Frame(b, new Color(1f, 0.78f, 0.4f, 0.6f + 0.4f * p), 2); GUI.color = Color.white;
-            if (Bt(b, Fit("<color=#ffe6aa>" + Loc.T("상인에게 가기 ▸") + "</color>", 14, b.width - 10, center, 9), center)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
+            if (Bt(b, Fit("<color=#ffdf95>" + Loc.T("상인에게 가기 ▸") + "</color>", 14, b.width - 10, center, 9), center)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
         }
     }
 }

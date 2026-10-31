@@ -931,7 +931,7 @@
 이번 판 피해 · 곳별	Damage this run · by source
 <size=11><color=#ee7766>빚 상환으로 떼인 것 -	<size=11><color=#ee7766>Taken for debt -
 <color=#f2c14e>빔 	<color=#f2c14e>Beam 
-<color=#6fd3e8>드론 	<color=#6fd3e8>Drones 
+<color=#7fcfe0>드론 	<color=#7fcfe0>Drones 
 <color=#b69cff>폭발 	<color=#b69cff>Blasts 
 의뢰 · 	Job · 
 <color=#6fcf97>성공 +	<color=#6fcf97>Done +
@@ -958,7 +958,7 @@
 <size=11>빚 +	<size=11>Debt +
  (판 수입 30%씩 상환)</size>	 (30% of run income repays it)</size>
 <color=#ff9b8f><size=12>납부일: 먼저 갚거나 · 대출받거나 · 파산</size></color>	<color=#ff9b8f><size=12>Due day: pay first · take a loan · or go bankrupt</size></color>
-<size=13><color=#8a9bb3>돈</color></size>  	<size=13><color=#8a9bb3>Cash</color></size>  
+<size=13><color=#8a93a3>돈</color></size>  	<size=13><color=#8a93a3>Cash</color></size>  
 <color=#ffdf95>납부 완료</color> · 	<color=#ffdf95>Paid</color> · 
 부품 가게	Parts Shop
 <color=#f2c14e>정비 	<color=#f2c14e>Workshop 
@@ -978,7 +978,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 개 맞음 · +	 matched · +
 <color=#ee7766>꽝 · 맞힌 번호 없음</color>	<color=#ee7766>No luck · not a single match</color>
 <size=18><b><color=#f3c8ff>즉석 복권</color></b></size>	<size=18><b><color=#f3c8ff>Scratch Ticket</color></b></size>
-<size=13><color=#8a9bb3>돈</color> 	<size=13><color=#8a9bb3>Cash</color> 
+<size=13><color=#8a93a3>돈</color> 	<size=13><color=#8a93a3>Cash</color> 
 닫기	Close
 <size=13>한 장 <color=#ffdf95>	<size=13>Ticket <color=#ffdf95>
 </color> · 같은 그림 셋 = 당첨 · 둘 = 표값 돌려받기</size>	</color> · three alike = win · a pair = refund</size>
@@ -1001,7 +1001,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=22><color=#8a93a3>꽝</color></size>	<size=22><color=#8a93a3>No luck</color></size>
 <size=15><b>제 	<size=15><b>Draw # 
 회</b> · <color=#ffdf95>출동 다녀오면 바로 추첨</color></size>	</b> · <color=#ffdf95>drawn right after your next run</color></size>
-<size=11><color=#8a9bb3>1~12 중 셋 · 한 장 	<size=11><color=#8a9bb3>Pick 3 from 1–12 · ticket 
+<size=11><color=#8a93a3>1~12 중 셋 · 한 장 	<size=11><color=#8a93a3>Pick 3 from 1–12 · ticket 
  · 한 회 3장까지 · 셋 다 ×60 · 둘 ×2 · 하나 ×0.3</color></size>	 · up to 3 per draw · all three ×60 · two ×2 · one ×0.3</color></size>
 <size=14>이 번호로 구매</size>	<size=14>Buy these numbers</size>
 이번 회는 3장까지	Up to 3 tickets per draw
@@ -1011,7 +1011,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=12><color=#5f4f66>빈 칸</color></size>	<size=12><color=#5f4f66>Empty</color></size>
 <size=13>지난 	<size=13>Last draw # 
 회 당첨 번호  <b><color=#f3c8ff>	 winning numbers  <b><color=#f3c8ff>
-<color=#8a9bb3>그 회차엔 표 없음</color>	<color=#8a9bb3>No tickets that draw</color>
+<color=#8a93a3>그 회차엔 표 없음</color>	<color=#8a93a3>No tickets that draw</color>
 <color=#ee7766>꽝</color>	<color=#ee7766>No luck</color>
 대출 계약서	Loan Agreement
 채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (	Creditor Kessler Finance · Debtor Orbit Sweeper Inc. (#
@@ -1276,39 +1276,39 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 기록 닫기	Close log
 건너뛰기 ▸▸	Skip ▸▸
 <size=12><color=#8a93a3>기록 · 이 장면에서 지나간 대사 · 누르면 닫힘</color></size>	<size=12><color=#8a93a3>Log · lines from this scene · click to close</color></size>
-<size=12><color=#5a6475>이번 판 피해 없음</color></size>	<size=12><color=#5a6475>No damage dealt this run</color></size>
+<size=12><color=#5f6878>이번 판 피해 없음</color></size>	<size=12><color=#5f6878>No damage dealt this run</color></size>
 기타	Other
 <size=11><color=#8a93a3>총 피해</color></size>	<size=11><color=#8a93a3>Total damage</color></size>
 >격납고</color></b></size>   <size=13>	>Hangar</color></b></size>   <size=13>
-대 파산</color> <color=#5a6475>→</color> 	 bankrupt</color> <color=#5a6475>→</color> 
+대 파산</color> <color=#5f6878>→</color> 	 bankrupt</color> <color=#5f6878>→</color> 
 대 청소선</color></size>	 sweeper</color></size>
-<size=11><color=#8a9bb3>잃은 것: 돈 · 트리 · 청구서 · 면허 · 열쇠     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>	<size=11><color=#8a9bb3>Lost: cash · tree · bills · licenses · keys     Kept: credit · permanent upgrades · ships · articles · records</color></size>
-<size=13><color=#8a9bb3>신용</color>  <size=20><b><color=#ffdf95>	<size=13><color=#8a9bb3>Credit</color>  <size=20><b><color=#ffdf95>
+<size=11><color=#8a93a3>잃은 것: 돈 · 트리 · 청구서 · 면허 · 열쇠     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>	<size=11><color=#8a93a3>Lost: cash · tree · bills · licenses · keys     Kept: credit · permanent upgrades · ships · articles · records</color></size>
+<size=13><color=#8a93a3>신용</color>  <size=20><b><color=#ffdf95>	<size=13><color=#8a93a3>Credit</color>  <size=20><b><color=#ffdf95>
 영구 강화	Upgrades
 <size=14>강화 전부 되돌려 받기 <color=#ffdf95>+	<size=14>Refund all upgrades <color=#ffdf95>+
-<size=14><color=#5a6475>되돌려 받을 강화 없음</color></size>	<size=14><color=#5a6475>No upgrades to refund</color></size>
+<size=14><color=#5f6878>되돌려 받을 강화 없음</color></size>	<size=14><color=#5f6878>No upgrades to refund</color></size>
 대) 	) 
  출발 ▸	 Launch ▸
 <color=#6fe3a0>타는 중</color>	<color=#6fe3a0>Active</color>
-<color=#8d99b8>보유</color>	<color=#8d99b8>Owned</color>
+<color=#8a93a3>보유</color>	<color=#8a93a3>Owned</color>
 <color=#ffdf95>신용 	<color=#ffdf95>Credit 
-<size=11><color=#5a6475>새 배는 차례로 입고</color></size>	<size=11><color=#5a6475>More ships arrive over time</color></size>
-<size=10><color=#5a6475>조종실 미리보기</color></size>	<size=10><color=#5a6475>Cockpit preview</color></size>
+<size=11><color=#5f6878>새 배는 차례로 입고</color></size>	<size=11><color=#5f6878>More ships arrive over time</color></size>
+<size=10><color=#5f6878>조종실 미리보기</color></size>	<size=10><color=#5f6878>Cockpit preview</color></size>
 <size=12><color=#e7ecf8>기본 무기 · 	<size=12><color=#e7ecf8>Main weapon · 
 피해	Damage
 넓이	Area
 지금 타는 배	Currently flying
 보유 중 · 아래 [출발]로 이 배 탑승	Owned · press [Launch] below to fly this ship
 <size=15>구매 · 신용 	<size=15>Buy · credit 
-<size=13><color=#5a6475>신용 	<size=13><color=#5a6475>Needs credit 
+<size=13><color=#5f6878>신용 	<size=13><color=#5f6878>Needs credit 
  필요 (지금 	 (you have 
-<size=10><color=#5a6475>트리의 빔 칸 셋은 배의 무기에 맞게 바뀜.\n무기고의 보조 무기는 어느 배든 그대로.	<size=10><color=#5a6475>The tree's three beam nodes change to fit the ship's weapon.\nArsenal side weapons stay the same on any ship.
+<size=10><color=#5f6878>트리의 빔 칸 셋은 배의 무기에 맞게 바뀜.\n무기고의 보조 무기는 어느 배든 그대로.	<size=10><color=#5f6878>The tree's three beam nodes change to fit the ship's weapon.\nArsenal side weapons stay the same on any ship.
 \n<color=#8fd8ff>무기고 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 서리 포까지 강화.</color>	\n<color=#8fd8ff>The Arsenal freeze beam line (upgrade · awakening · mastery · tier 3) also powers this ship's frost cannon.</color>
 \n<color=#ffa040>무기고 분열탄 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 포탄도 강화.</color>	\n<color=#ffa040>The Arsenal cluster bomb line (upgrade · awakening · mastery · tier 3) also powers this ship's shells.</color>
-<size=11><color=#8d99b8>회사가 바뀌어도 유지 · 단계마다 값 상승 · 언제든 전액 환불 후 다시 구성 가능</color></size>	<size=11><color=#8d99b8>Kept across companies · price rises per level · refund everything anytime to rebuild</color></size>
+<size=11><color=#8a93a3>회사가 바뀌어도 유지 · 단계마다 값 상승 · 언제든 전액 환불 후 다시 구성 가능</color></size>	<size=11><color=#8a93a3>Kept across companies · price rises per level · refund everything anytime to rebuild</color></size>
 <size=11><color=#6fe3a0>최대</color></size>	<size=11><color=#6fe3a0>MAX</color></size>
 >신용 	>Credit 
-<size=10><color=#5a6475>신용은 파산 시 지급 · 갚은 청구서가 많을수록 많이 (쌓인 신용 × 	<size=10><color=#5a6475>Credit is earned on bankruptcy · more bills paid, more credit (accrued credit × 
+<size=10><color=#5f6878>신용은 파산 시 지급 · 갚은 청구서가 많을수록 많이 (쌓인 신용 × 	<size=10><color=#5f6878>Credit is earned on bankruptcy · more bills paid, more credit (accrued credit × 
 궤도 청소부	Orbit Sweeper
 <color=#ffdf95>궤도 청소부</color>	<color=#ffdf95>Orbit Sweeper</color>
 궤도 청소부 	Orbit Sweeper 
@@ -1333,7 +1333,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=14><color=#ffb3a8>지우고 새로 시작</color></size>	<size=14><color=#ffb3a8>Erase and start over</color></size>
 <size=14>취소</size>	<size=14>Cancel</size>
 <size=12><color=#d8ccff>열쇠 <b>	<size=12><color=#d8ccff>Keys <b>
-<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a9bb3>	<size=12><color=#ffdf95>Parts Shop ▸</color>  <color=#8a9bb3>
+<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a93a3>	<size=12><color=#ffdf95>Parts Shop ▸</color>  <color=#8a93a3>
 양자 열쇠	Quantum Key
 열쇠 +1	Key +1
 <size=14>구입하시겠습니까? · <color=#ffdf95>	<size=14>Buy this? · <color=#ffdf95>
@@ -1343,27 +1343,27 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=12>돈 부족</size>	<size=12>Not enough cash</size>
 <size=14>가격 · <color=#ffdf95>	<size=14>Price · <color=#ffdf95>
 <size=15>취소</size>	<size=15>Cancel</size>
-<size=24><b><color=#ffdf95>떠돌이 상인</color></b></size>  <size=12><color=#8a9bb3>출동하면 떠남 · 청구서 두 장마다 들름 · 카드에 올리면 장착할 칸이 깜빡임</color></size>	<size=24><b><color=#ffdf95>Traveling Merchant</color></b></size>  <size=12><color=#8a9bb3>Leaves when you launch · visits every two bills · hover a card to see its slot blink</color></size>
-<size=14><color=#8a9bb3>돈</color> <color=#ffdf95>	<size=14><color=#8a9bb3>Cash</color> <color=#ffdf95>
+<size=24><b><color=#ffdf95>떠돌이 상인</color></b></size>  <size=12><color=#8a93a3>출동하면 떠남 · 청구서 두 장마다 들름 · 카드에 올리면 장착할 칸이 깜빡임</color></size>	<size=24><b><color=#ffdf95>Traveling Merchant</color></b></size>  <size=12><color=#8a93a3>Leaves when you launch · visits every two bills · hover a card to see its slot blink</color></size>
+<size=14><color=#8a93a3>돈</color> <color=#ffdf95>	<size=14><color=#8a93a3>Cash</color> <color=#ffdf95>
 </color>   <color=#d8ccff>열쇠 	</color>   <color=#d8ccff>Keys 
-<size=11><color=#8a9bb3>내 청소선 · 부품 칸 다섯</color></size>	<size=11><color=#8a9bb3>My sweeper · five part slots</color></size>
+<size=11><color=#8a93a3>내 청소선 · 부품 칸 다섯</color></size>	<size=11><color=#8a93a3>My sweeper · five part slots</color></size>
 <size=12><color=#3f4652>비어 있음</color></size>	<size=12><color=#3f4652>Empty</color></size>
 연료 +	Fuel +
 초  	s  
 화력 +	Firepower +
 값 +	Value +
-<size=11><color=#8a9bb3>다음 출동 때 쓰일 것</color>  	<size=11><color=#8a9bb3>Used on next run</color>  
+<size=11><color=#8a93a3>다음 출동 때 쓰일 것</color>  	<size=11><color=#8a93a3>Used on next run</color>  
 <color=#3f4652>없음</color>	<color=#3f4652>None</color>
-<size=11><color=#8a9bb3>오늘의 진열</color></size>	<size=11><color=#8a9bb3>Stock</color></size>
+<size=11><color=#8a93a3>오늘의 진열</color></size>	<size=11><color=#8a93a3>Stock</color></size>
 <size=13><color=#3f4652>판매 완료</color></size>	<size=13><color=#3f4652>Sold</color></size>
 열쇠 +1 · 핵심 칸 하나	Key +1 · one key node
 다음 출동 한 번용	Next run only
 에 끼움	 slot
 <size=11><b>오늘의 반값</b></size>	<size=11><b>Half price today</b></size>
 ◆ 보라 테두리 핵심 칸 하나 해금	◆ Opens one key node
-<color=#8a9bb3>정비고 ◆ 칸에 사용 · 가진 열쇠 	<color=#8a9bb3>Used on ◆ Workshop nodes · keys held 
-<color=#8a9bb3>구매해 두면 <color=#9ff0bf>다음 출동 때 자동</color> 사용 · 1회용</color>	<color=#8a9bb3>Buy now and it's <color=#9ff0bf>used automatically next run</color> · single use</color>
- <color=#ffb0a0>(반값)</color>	 <color=#ffb0a0>(half)</color>
+<color=#8a93a3>정비고 ◆ 칸에 사용 · 가진 열쇠 	<color=#8a93a3>Used on ◆ Workshop nodes · keys held 
+<color=#8a93a3>구매해 두면 <color=#9ff0bf>다음 출동 때 자동</color> 사용 · 1회용</color>	<color=#8a93a3>Buy now and it's <color=#9ff0bf>used automatically next run</color> · single use</color>
+ <color=#ffb3a8>(반값)</color>	 <color=#ffb3a8>(half)</color>
 >구입 · 	>Buy · 
  — 돈 모자람</color></size>	 · need cash</color></size>
  · 돈 부족</color></size>	 · need cash</color></size>
@@ -1384,11 +1384,11 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 연쇄 상한	Chain cap
  켜짐	 on
  꺼짐	 off
-<color=#8a9bb3>지금 장착한 것과 같음</color>	<color=#8a9bb3>Same as what's equipped</color>
-<color=#8a9bb3>지금 <color=#8a7f99>	<color=#8a9bb3>Replaces <color=#8a7f99>
+<color=#8a93a3>지금 장착한 것과 같음</color>	<color=#8a93a3>Same as what's equipped</color>
+<color=#8a93a3>지금 <color=#8a7f99>	<color=#8a93a3>Replaces <color=#8a7f99>
 </color> 빠짐</color>\n	</color></color>\n
-<color=#8a9bb3>빈 칸에 끼움</color>\n	<color=#8a9bb3>Goes into an empty slot</color>\n
-<color=#8a9bb3>달라지는 것 없음</color>	<color=#8a9bb3>No change</color>
+<color=#8a93a3>빈 칸에 끼움</color>\n	<color=#8a93a3>Goes into an empty slot</color>\n
+<color=#8a93a3>달라지는 것 없음</color>	<color=#8a93a3>No change</color>
 <color=#d8ccff>양자 열쇠</color>	<color=#d8ccff>Quantum Key</color>
 정비고의 보라 테두리 ◆ 핵심 칸 하나 해금. 핵심 칸은 돈만으로 구매 불가.	Opens one purple-bordered ◆ key node in the Workshop. Key nodes can't be bought with cash alone.
 개	 
@@ -1422,7 +1422,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 조종실로	To Cockpit
 정비고	Workshop
 시세는 출동 중에만 변동 · 매매는 여기서, 출동 중엔 S로 시세만 확인	Prices only move during runs · trade here, check prices with S during runs
-<size=11><color=#ffc2b8>빚 명세서</color></size>	<size=11><color=#ffc2b8>Debt Statement</color></size>
+<size=11><color=#ffb3a8>빚 명세서</color></size>	<size=11><color=#ffb3a8>Debt Statement</color></size>
 <size=12><b><color=#bff4ff>KESSLER // 청구</color></b></size>	<size=12><b><color=#bff4ff>KESSLER // BILL</color></b></size>
 <size=12><color=#d8ccff>무한 궤도</color></size>	<size=12><color=#d8ccff>Endless Orbit</color></size>
 층</color></b></size>	F</color></b></size>
@@ -1449,11 +1449,11 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 30초	30s
 1분	1m
 <size=17><b><color=#dde3ea>궤도 증권</color></b></size>	<size=17><b><color=#dde3ea>Orbit Exchange</color></b></size>
-<size=12><color=#8a9bb3>궤도 종합</color>  <b>	<size=12><color=#8a9bb3>Index</color>  <b>
-<size=12><color=#8a9bb3>내 주식</color>  <b>	<size=12><color=#8a9bb3>My stocks</color>  <b>
-<size=12><color=#8a9bb3>돈</color>  <b><color=#ffdf95>	<size=12><color=#8a9bb3>Cash</color>  <b><color=#ffdf95>
+<size=12><color=#8a93a3>궤도 종합</color>  <b>	<size=12><color=#8a93a3>Index</color>  <b>
+<size=12><color=#8a93a3>내 주식</color>  <b>	<size=12><color=#8a93a3>My stocks</color>  <b>
+<size=12><color=#8a93a3>돈</color>  <b><color=#ffdf95>	<size=12><color=#8a93a3>Cash</color>  <b><color=#ffdf95>
 <color=#ffcf6e><b>■ 시세 멈춤</b></color>	<color=#ffcf6e><b>■ Prices frozen</b></color>
-<color=#8a9bb3>휴장</color>	<color=#8a9bb3>Closed</color>
+<color=#8a93a3>휴장</color>	<color=#8a93a3>Closed</color>
 <size=10><color=#5f6878>종목</color></size>	<size=10><color=#5f6878>Stock</color></size>
 <size=10><color=#5f6878>현재가</color></size>	<size=10><color=#5f6878>Price</color></size>
 <size=10><color=#5f6878>등락</color></size>	<size=10><color=#5f6878>Change</color></size>
@@ -1465,7 +1465,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 >내릴</color>	>down</color>
 <size=10><color=#e8c77e>내부자</color> 	<size=10><color=#e8c77e>Insider</color> 
  · 배당	 · dividend
-<size=10><color=#8a9bb3>시가 	<size=10><color=#8a9bb3>Open 
+<size=10><color=#8a93a3>시가 	<size=10><color=#8a93a3>Open 
    고가 <color=	   High <color=
 </color>   저가 <color=	</color>   Low <color=
 </color>   거래량 	</color>   Volume 
@@ -1541,7 +1541,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=9><color=#8a6a30>잠김</color></size>	<size=9><color=#8a6a30>Locked</color></size>
 <size=10><b><color=#ffe0dc>파산</color></b></size>	<size=10><b><color=#ffe0dc>Bankrupt</color></b></size>
 <size=9><color=#ff9b8f>한 번 더 → 파산</color></size>	<size=9><color=#ff9b8f>Once more → bankrupt</color></size>
-<size=12><b><color=#ffd2c8>대출로도 납부 불가 ▼</color></b></size>	<size=12><b><color=#ffd2c8>Can't pay even with a loan ▼</color></b></size>
+<size=12><b><color=#ffd0c8>대출로도 납부 불가 ▼</color></b></size>	<size=12><b><color=#ffd0c8>Can't pay even with a loan ▼</color></b></size>
 <size=10><color=#c8d0dc>잠김</color></size>	<size=10><color=#c8d0dc>Locked</color></size>
 파산 · 3장부터	Bankrupt: bill 3+
 누르면 파산 · 신용 +	Go bankrupt · credit +
@@ -1563,7 +1563,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 >내 종목 ↑</color>	>my stocks ↑</color>
 <color=#3f4652>개미의 기도 · 잠김</color>	<color=#3f4652>Ant's Prayer · locked</color>
 <color=#9ff0bf>행운의 부적 	<color=#9ff0bf>Lucky Charm 
-</color> <color=#8a9bb3>나쁜 속보 	</color> <color=#8a9bb3>dodge bad news 
+</color> <color=#8a93a3>나쁜 속보 	</color> <color=#8a93a3>dodge bad news 
 % 피하기</color>	%</color>
 <color=#3f4652>행운의 부적 · 잠김</color>	<color=#3f4652>Lucky Charm · locked</color>
  관문을 부수면	 gate to break
@@ -1577,7 +1577,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 앞 칸 먼저	Previous node first
 열쇠 없음	No key
 돈 부족 · 	Not enough cash · 
-<size=12><color=#8a9bb3>공격 시 함께 발동</color></size>	<size=12><color=#8a9bb3>Triggers on attack</color></size>
+<size=12><color=#8a93a3>공격 시 함께 발동</color></size>	<size=12><color=#8a93a3>Triggers on attack</color></size>
 <size=12><color=#5f6878>구매한 무기 없음</color></size>	<size=12><color=#5f6878>No weapons owned</color></size>
 <size=12><color=#ffb3ea>★ 내일 1면</color>  	<size=12><color=#ffb3ea>★ Tomorrow's front page</color>  
   <color=#8a93a3>· 출동하면 발행</color></size>	  <color=#8a93a3>· published when you launch</color></size>
@@ -1593,7 +1593,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 <size=9><color=#7a6a55>외 	<size=9><color=#7a6a55>+ 
 >증권 가기 ›</color></size>	>Exchange ›</color></size>
 <size=12><color=#ffb3a8>근성 화력 <b>+	<size=12><color=#ffb3a8>Grit firepower <b>+
-<size=12><color=#9ff0bf>●</color> 장 열림 · <color=#8a9bb3>매매는 조종실</color></size>	<size=12><color=#9ff0bf>●</color> Market open · <color=#8a9bb3>trade in the cockpit</color></size>
+<size=12><color=#9ff0bf>●</color> 장 열림 · <color=#8a93a3>매매는 조종실</color></size>	<size=12><color=#9ff0bf>●</color> Market open · <color=#8a93a3>trade in the cockpit</color></size>
 <size=12>내 주식 <b>	<size=12>My stocks <b>
 <size=12><color=#9fe8ff>행성 투자 값 <b>+20%</b></color></size>	<size=12><color=#9fe8ff>Planet investment value <b>+20%</b></color></size>
 <size=12><color=#ff8a7a>분노 화력 <b>+	<size=12><color=#ff8a7a>Rage firepower <b>+
@@ -1807,10 +1807,10 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 # 10-08 시안 적용
 % 확보	% saved
 누르면 그 기사로	Click to read
-<color=#8a9bb3>정비고 ◆ 칸에 사용 · 열쇠 	<color=#8a9bb3>Used on ◆ Workshop nodes · keys 
+<color=#8a93a3>정비고 ◆ 칸에 사용 · 열쇠 	<color=#8a93a3>Used on ◆ Workshop nodes · keys 
 # 10-09 다듬기 P3
-<color=#8a9bb3>칸에 장착하지 않음\n여러 개 구매하면 합산</color>	<color=#8a9bb3>No slot needed\nEffects stack</color>
-<color=#8a9bb3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것	<color=#8a9bb3>Effects stack</color>\n<color=#9ff0bf>Stocked
+<color=#8a93a3>칸에 장착하지 않음\n여러 개 구매하면 합산</color>	<color=#8a93a3>No slot needed\nEffects stack</color>
+<color=#8a93a3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것	<color=#8a93a3>Effects stack</color>\n<color=#9ff0bf>Stocked
 <size=14>빚 상환으로 떼인 것</size>	<size=14>Taken for debt</size>
 <color=#8a93a3>총 피해</color>	<color=#8a93a3>Total</color>
 격납고에서 신용으로 새 배 · 영구 강화 구매	Spend credit in the Hangar on ships · upgrades
@@ -1956,7 +1956,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 연료 +0.5초	Fuel +0.5s
 최대	Max
 <color=#ffc65a>속보</color>	<color=#ffc65a>News</color>
-<size=13><color=#5a6475>주식 없음 · 조종실에서 매수</color></size>	<size=13><color=#5a6475>No stocks · buy from the cockpit</color></size>
+<size=13><color=#5f6878>주식 없음 · 조종실에서 매수</color></size>	<size=13><color=#5f6878>No stocks · buy from the cockpit</color></size>
 <color=#ffdf95>주식 지급!</color>	<color=#ffdf95>shares awarded!</color>
 관문 부순 뒤	After the gate falls
 빚 +	Debt +
@@ -2051,7 +2051,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 구매 · 청소선	Purchased · Sweeper
 궤도 청소부 · 영업 시작	Orbit Sweeper · Open for Business
 yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[To Stocks]* tab on the right too. Your gift shares are in there.
-<size=12><color=#bfecff>피해 없음</color></size>	<size=12><color=#bfecff>No damage</color></size>
+<size=12><color=#bff4ff>피해 없음</color></size>	<size=12><color=#bff4ff>No damage</color></size>
 다음 	Next 
 납부 먼저	Pay First
 <size=16>서명하고 시작</size>	<size=16>Sign & Start</size>

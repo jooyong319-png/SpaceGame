@@ -421,7 +421,7 @@ namespace SalvageRun.Orbit
                 double ch = mk.Change(i, 20);
                 string arrow = st.pushLeft > 0 ? (st.push > 0 ? " <color=#ff5c5c>▲</color>" : " <color=#5494ff>▼</color>") : "";
                 Lbl(new Rect(row.x + 6, row.y + 1, 170, 20), Fit((st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + arrow, 13, 160, label, 10), label);   // 10-25 영어 「Sweeper Shipyard ▲」 화살표가 업종 글자에 붙었다
-                Lbl(new Rect(row.x + 170, row.y + 1, 80, 20), "<size=10><color=#8592a6>" + d.sector + "</color></size>", label);
+                Lbl(new Rect(row.x + 170, row.y + 1, 80, 20), "<size=10><color=#8a93a3>" + d.sector + "</color></size>", label);
                 Lbl(new Rect(row.x, row.y + 1, row.width - 80, 20), "<size=13>" + st.price.ToString("0.0") + "</size>", cost);
                 Lbl(new Rect(row.x, row.y + 1, row.width - 6, 20), "<size=13>" + (P1(ch) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(ch).ToString("0.0") + "%</color></size>", cost);
                 if (Bt(row, GUIContent.none, GUIStyle.none)) { MS.sel = i; OrbitSfx.Play("tick", 0.4f); }
@@ -514,7 +514,7 @@ namespace SalvageRun.Orbit
             var a = SimGui(game.aimPx);
             Brackets(new Rect(a.x - 22, a.y - 22, 44, 44), new Color(0.62f, 0.86f, 1f), 12, 3);
             const float u = 2; Padlock(new Vector2(a.x - 3.5f * u, a.y - 3.5f * u), u, new Color(0.62f, 0.86f, 1f));
-            string t = Loc.T("<size=12><color=#bfecff>피해 없음</color></size>"); float w = center.CalcSize(new GUIContent(t)).x + 14;
+            string t = Loc.T("<size=12><color=#bff4ff>피해 없음</color></size>"); float w = center.CalcSize(new GUIContent(t)).x + 14;
             var r = new Rect(Mathf.Min(a.x + 28, vw - w - 8), a.y - 11, w, 22);
             GUI.color = new Color(0.03f, 0.06f, 0.09f, 0.92f); GUI.DrawTexture(r, white); Frame(r, new Color(0.62f, 0.86f, 1f, 0.9f), 1); GUI.color = Color.white;
             Lbl(r, t, center);

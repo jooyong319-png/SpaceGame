@@ -69,12 +69,12 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(top.x + 12, top.y + 8, exW + 4, 28), exT, label);   // L() 은 높이 22 — 17 크기 제목은 26
             {   // 10-22 변동폭에 쉼표가 없었고(3469513.71) · 값이 크면 「내 주식」 글자를 덮었다 → 쉼표 · 「내 주식」 앞까지 Fit
                 float ix = top.x + Mathf.Max(120, 12 + exW + 14), iw = top.x + 420 - 10 - ix;
-                string it = Loc.T("<size=12><color=#8a9bb3>궤도 종합</color>  <b>").Replace("<size=12>", "") + idx.ToString("#,0.00") + "</b>  " + Tone(idx - idx0, (idx >= idx0 ? "▲ " : "▼ ") + System.Math.Abs(idx - idx0).ToString("#,0.00")) + " " + Pct(idx / idx0 - 1);
+                string it = Loc.T("<size=12><color=#8a93a3>궤도 종합</color>  <b>").Replace("<size=12>", "") + idx.ToString("#,0.00") + "</b>  " + Tone(idx - idx0, (idx >= idx0 ? "▲ " : "▼ ") + System.Math.Abs(idx - idx0).ToString("#,0.00")) + " " + Pct(idx / idx0 - 1);
                 L(ix, top.y + 10, iw, Fit(it, 12, iw, label, 9));
             }
-            L(top.x + 420, top.y + 10, 280, Fit((Loc.T("<size=12><color=#8a9bb3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 280, label, 9));   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
-            L(top.x + 720, top.y + 10, 160, Loc.T("<size=12><color=#8a9bb3>돈</color>  <b><color=#ffdf95>") + KNum.Fmt(S.cash) + "</color></b></size>");
-            Rt(top.x, top.y + 10, top.width - 12, "<size=12>" + (open ? Loc.T("<color=#ffcf6e><b>■ 시세 멈춤</b></color>") : Loc.T("<color=#8a9bb3>휴장</color>")) + "</size>");   // 조종실에선 시장이 안 흐른다 — 「장중 · 다음 봉」은 틀린 말이었다 (09-25 사장님 「정지돼 있는 걸 보여 줘」)
+            L(top.x + 420, top.y + 10, 280, Fit((Loc.T("<size=12><color=#8a93a3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 280, label, 9));   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
+            L(top.x + 720, top.y + 10, 160, Loc.T("<size=12><color=#8a93a3>돈</color>  <b><color=#ffdf95>") + KNum.Fmt(S.cash) + "</color></b></size>");
+            Rt(top.x, top.y + 10, top.width - 12, "<size=12>" + (open ? Loc.T("<color=#ffcf6e><b>■ 시세 멈춤</b></color>") : Loc.T("<color=#8a93a3>휴장</color>")) + "</size>");   // 조종실에선 시장이 안 흐른다 — 「장중 · 다음 봉」은 틀린 말이었다 (09-25 사장님 「정지돼 있는 걸 보여 줘」)
 
             // ── 왼쪽 — 종목표 · 속보 · 내부자
             var ls = new Rect(X0 + 8, 54, 214, 538); Box(ls);
@@ -179,7 +179,7 @@ namespace SalvageRun.Orbit
             int n = cBuf.Count;
             float lo2 = float.MaxValue, hi2 = float.MinValue, vmax = 1, vsum = 0; int iHi = 0, iLo = 0;
             for (int k = 0; k < n; k++) { if (cBuf[k].h > hi2) { hi2 = cBuf[k].h; iHi = k; } if (cBuf[k].l < lo2) { lo2 = cBuf[k].l; iLo = k; } vmax = Mathf.Max(vmax, vBuf[k]); vsum += vBuf[k]; }
-            L(cb.x + 10, cb.y + 44, 480, Loc.T("<size=10><color=#8a9bb3>시가 ") + Px(cBuf[0].o) + Loc.T("   고가 <color=") + UpHex + ">" + Px(hi2) + Loc.T("</color>   저가 <color=") + DnHex + ">" + Px(lo2) + Loc.T("</color>   거래량 ") + KNum.Fmt(vsum) + Loc.T("     <color=#f2c14e>— 5이평</color>  <color=#b69cff>— 20이평</color>") + (ss.shares > 0 ? Loc.T("  <color=#ffdf95>- - 내 평균</color>") : "") + "</color></size>");
+            L(cb.x + 10, cb.y + 44, 480, Loc.T("<size=10><color=#8a93a3>시가 ") + Px(cBuf[0].o) + Loc.T("   고가 <color=") + UpHex + ">" + Px(hi2) + Loc.T("</color>   저가 <color=") + DnHex + ">" + Px(lo2) + Loc.T("</color>   거래량 ") + KNum.Fmt(vsum) + Loc.T("     <color=#f2c14e>— 5이평</color>  <color=#b69cff>— 20이평</color>") + (ss.shares > 0 ? Loc.T("  <color=#ffdf95>- - 내 평균</color>") : "") + "</color></size>");
             float pad = (hi2 - lo2) * 0.08f + 0.01f; float plo = lo2 - pad, phi = hi2 + pad;
             var g = new Rect(cb.x + 8, cb.y + 66, cb.width - 66, 212);
             var vr = new Rect(g.x, g.yMax + 8, g.width, 60);
@@ -284,7 +284,7 @@ namespace SalvageRun.Orbit
             double fee = sim.StockFee;
             double money = System.Math.Floor(S.cash * ordFrac), shBuy = money * (1 - fee) / System.Math.Max(0.01, ss.price);
             double shSell = ss.shares * ordFrac, got = shSell * ss.price * (1 - fee);
-            L(ob.x + 10, oy, 80, "<size=11><color=#8a9bb3>" + (ordSide == 0 ? Loc.T("금액") : Loc.T("수량")) + "</color></size>");
+            L(ob.x + 10, oy, 80, "<size=11><color=#8a93a3>" + (ordSide == 0 ? Loc.T("금액") : Loc.T("수량")) + "</color></size>");
             Rt(ob.x, oy, ob.width - 10, "<size=13><b>" + (ordSide == 0 ? KNum.Fmt(money) : shSell.ToString("#,0.#") + Loc.T("주")) + "</b></size>");   // 10-21 잔고표처럼 쉼표 (3382023546주 → 3,382,023,546주)
             oy += 22;
             float fw = (ob.width - 16 - 9) / 4f; float[] fr = { 0.1f, 0.25f, 0.5f, 1f }; string[] fl = { "10%", "25%", "50%", Loc.T("전부") };
@@ -293,12 +293,12 @@ namespace SalvageRun.Orbit
                 var fb = new Rect(ob.x + 8 + k * (fw + 3), oy, fw, 24);
                 bool on = Mathf.Approximately(ordFrac, fr[k]);
                 GUI.color = on ? new Color(0.16f, 0.21f, 0.29f) : new Color(0.09f, 0.11f, 0.15f); GUI.DrawTexture(fb, white); GUI.color = Color.white;
-                Lbl(fb, "<size=11>" + (on ? "<color=#dde3ea>" : "<color=#8a9bb3>") + fl[k] + "</color></size>", center);
+                Lbl(fb, "<size=11>" + (on ? "<color=#dde3ea>" : "<color=#8a93a3>") + fl[k] + "</color></size>", center);
                 if (Bt(fb, GUIContent.none, GUIStyle.none)) ordFrac = fr[k];
             }
             oy += 28;
             L(ob.x + 10, oy, ob.width - 20, Loc.T("<size=10><color=#5f6878>수수료 ") + (fee * 100).ToString("0.#") + "%</color></size>");
-            Rt(ob.x, oy, ob.width - 10, "<size=10><color=#8a9bb3>" + (ordSide == 0 ? Loc.T("약 ") + (shBuy >= 10000 ? KNum.Short(shBuy) : shBuy.ToString("#,0.#")) + Loc.T("주") : Loc.T("받을 돈 ") + KNum.Fmt(got)) + "</color></size>");
+            Rt(ob.x, oy, ob.width - 10, "<size=10><color=#8a93a3>" + (ordSide == 0 ? Loc.T("약 ") + (shBuy >= 10000 ? KNum.Short(shBuy) : shBuy.ToString("#,0.#")) + Loc.T("주") : Loc.T("받을 돈 ") + KNum.Fmt(got)) + "</color></size>");
             oy += 18;
             var go = new Rect(ob.x + 8, oy, ob.width - 16, 34);
             newStockBadge = 0;                                                     // 증권을 봤다
@@ -359,7 +359,7 @@ namespace SalvageRun.Orbit
             if (rows == 0) L(bb.x + 10, bb.y + 30, 500, Loc.T("<size=12><color=#5f6878>보유 종목 없음 · 왼쪽에서 종목을 고르고 오른쪽에서 매수</color></size>"));
             if (held > 5)
             {
-                L(bb.x + 10, bb.y + 22 + 5 * 20, 260, "<size=10><color=#8a9bb3>" + (holdScroll + 1) + "–" + (holdScroll + rows) + " / " + held + Loc.T("종목 · 휠로 넘기기</color></size>"));
+                L(bb.x + 10, bb.y + 22 + 5 * 20, 260, "<size=10><color=#8a93a3>" + (holdScroll + 1) + "–" + (holdScroll + rows) + " / " + held + Loc.T("종목 · 휠로 넘기기</color></size>"));
                 if (holdScroll > 0 && Bt(new Rect(bb.x + 200, bb.y + 20 + 5 * 20, 26, 18), "<size=10>▲</size>", btnOff)) holdScroll--;
                 if (more > 0 && Bt(new Rect(bb.x + 230, bb.y + 20 + 5 * 20, 26, 18), "<size=10>▼</size>", btnOff)) holdScroll++;
             }

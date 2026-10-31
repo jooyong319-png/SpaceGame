@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 5, r.width, r.height), white);
             GUI.color = PlateCol; GUI.DrawTexture(r, white); GUI.color = Color.white;
             Frame(r, hover ? hot : Bezel, hover ? 2.5f : 2f);
-            Lbl(new Rect(r.x + 10, r.y + 6 - 3, r.width - 20, 22), "<size=11><color=#8a9bb3>" + cap + "</color></size>", label);
+            Lbl(new Rect(r.x + 10, r.y + 6 - 3, r.width - 20, 22), "<size=11><color=#8a93a3>" + cap + "</color></size>", label);
             if (!string.IsNullOrEmpty(right)) Lbl(new Rect(r.x + 10, r.y + 6 - 3, r.width - 20, 22), "<size=11>" + right + "</size>", cost);
             return clickable && Bt(r, GUIContent.none, GUIStyle.none);
         }
@@ -117,7 +117,7 @@ namespace SalvageRun.Orbit
 
             // 위 — 돈 (창 위 가운데)
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
-            Lbl(new Rect(ox + 330, 2, 300, 28), Loc.T("<size=13><color=#8a9bb3>돈</color></size>  ") + KNum.Fmt(shown), bigC ?? (bigC = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter }));   // 10-08 프레임마다 새로 만들던 것
+            Lbl(new Rect(ox + 330, 2, 300, 28), Loc.T("<size=13><color=#8a93a3>돈</color></size>  ") + KNum.Fmt(shown), bigC ?? (bigC = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter }));   // 10-08 프레임마다 새로 만들던 것
             big.fontSize = 20;
             CreditScreen = new Vector2((ox + 480) * scale, Screen.height - (16 + oy) * scale);   // 화면 좌표(아래가 0) — 위쪽 돈 자리 (예전엔 위아래가 뒤집혀 아래로 갔다)
             // 창 안 — 납부 완료 알림

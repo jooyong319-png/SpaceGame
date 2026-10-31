@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit
             Frame(money, SweepGame.Amber * new Color(1, 1, 1, 0.6f), 1.5f);
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
             {   // 10-08 시안 1: 무엇의 숫자인지 · 10-09 다듬기: 「-5113억 4567만」처럼 길면 칸을 넘었다 — 숫자만 칸에 맞춰 줄인다
-                string ml = Loc.T("<size=13><color=#8a9bb3>돈</color></size>  ");
+                string ml = Loc.T("<size=13><color=#8a93a3>돈</color></size>  ");
                 float mlw = MoneyStyle().CalcSize(new GUIContent(ml)).x;
                 Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), ml + Fit("<color=#ffdf95>" + KNum.Fmt(sim.S.cash - gained * (1 - tally)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12), MoneyStyle());
             }
@@ -142,7 +142,7 @@ namespace SalvageRun.Orbit
                     ly2 += 28;
                     StockDetail(L, ref ly2, 3, (R.cut >= 1 ? 24 : 0) + (R.gateStock >= 0 && R.gateStock < Market.Defs.Length ? 46 : 0));   // 10-18 루프 Q2 — 관문 띠 · 빚 상환 줄 자리를 먼저 남기고 남는 칸에만
                 }
-                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5a6475>주식 없음 · 조종실에서 매수</color></size>"), label); ly2 += 24; }
+                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5f6878>주식 없음 · 조종실에서 매수</color></size>"), label); ly2 += 24; }
             }
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
             if (R.gateStock >= 0 && R.gateStock < Market.Defs.Length)
@@ -249,7 +249,7 @@ namespace SalvageRun.Orbit
             Frame(r, can ? Color.Lerp(hot ? SweepGame.Red : SweepGame.Amber, Color.white, pulse * 0.5f) : hot ? new Color(0.5f, 0.2f, 0.18f) : new Color(0.45f, 0.36f, 0.18f), 2);
             Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);
             string sub = S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
-            if (!can && !loanPay) sub = "<color=#ffd278>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;
+            if (!can && !loanPay) sub = "<color=#ffcf6e>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;
             if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");
             else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Fmt(need) + Loc.T(" 받아 갚기</color>");
             Lbl(new Rect(r.x, r.y + 38, r.width, 22), Fit(sub, 13, r.width - 12, center, 9), center);   // 10-18 대출 금액이 길면 홀로그램 왼쪽 밖으로 넘쳤다

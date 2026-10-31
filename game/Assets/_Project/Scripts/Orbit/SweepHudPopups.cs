@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit
             for (int w = 1; w < SweepSim.ProcBase.Length; w++) if (sim.ProcChance(w) > 0) list.Add(w);
             var b = new Rect(r.x, r.y, 190, 26 + 18 * System.Math.Max(1, list.Count));
             GUI.color = new Color(0.07f, 0.08f, 0.11f, 0.94f); GUI.DrawTexture(b, white); Frame(b, new Color(0.25f, 0.28f, 0.34f), 1); GUI.color = Color.white;
-            Lbl(new Rect(b.x + 8, b.y + 3, 180, 20), Loc.T("<size=12><color=#8a9bb3>공격 시 함께 발동</color></size>"), label);
+            Lbl(new Rect(b.x + 8, b.y + 3, 180, 20), Loc.T("<size=12><color=#8a93a3>공격 시 함께 발동</color></size>"), label);
             if (list.Count == 0) Lbl(new Rect(b.x + 8, b.y + 22, 180, 18), Loc.T("<size=12><color=#5f6878>구매한 무기 없음</color></size>"), label);
             for (int i = 0; i < list.Count; i++)
             {

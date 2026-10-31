@@ -36,8 +36,8 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(HoloRed.r, HoloRed.g, HoloRed.b, (gh ? 0.22f : 0.1f) * fl); GUI.DrawTexture(g, white);
                 Frame(g, new Color(HoloRed.r, HoloRed.g, HoloRed.b, (gh ? 0.9f : 0.55f) * fl), 1);
                 GUI.color = new Color(1, 1, 1, fl);
-                Lbl(new Rect(g.x + 8, g.y + 3, g.width - 16, 22), Loc.T("<size=11><color=#ffc2b8>빚 명세서</color></size>"), label);
-                Lbl(new Rect(g.x + 8, g.y + 3, g.width - 16, 22), "<size=12><color=#ffc2b8>" + KNum.Fmt(S.debt) + " ▸</color></size>", cost);
+                Lbl(new Rect(g.x + 8, g.y + 3, g.width - 16, 22), Loc.T("<size=11><color=#ffb3a8>빚 명세서</color></size>"), label);
+                Lbl(new Rect(g.x + 8, g.y + 3, g.width - 16, 22), "<size=12><color=#ffb3a8>" + KNum.Fmt(S.debt) + " ▸</color></size>", cost);
                 GUI.color = Color.white;
                 if (Bt(g, GUIContent.none, GUIStyle.none)) loanOpen = true;
             }
@@ -70,7 +70,7 @@ namespace SalvageRun.Orbit
             {
                 Lbl(new Rect(x, y0 + 30, w, 20), Loc.T("<size=12><color=#7fcfe0>청구서는 끝</color></size>"), label);
                 Lbl(new Rect(x, y0 + 52, w, 20), Loc.T("<size=11><color=#7fcfe0>남은 빚</color></size>"), label);
-                Lbl(new Rect(x, y0 + 68, w, 36), "<size=28><b><color=#ffc2b8>" + KNum.Fmt(S.debt) + "</color></b></size>", label);
+                Lbl(new Rect(x, y0 + 68, w, 36), "<size=28><b><color=#ffb3a8>" + KNum.Fmt(S.debt) + "</color></b></size>", label);
                 Lbl(new Rect(x, y0 + 110, w, 40), Loc.T("<size=11><color=#bff4ff>다 갚으면 청산 출동</color></size>"), label);
                 GUI.color = Color.white;
                 if (HoloBtn(new Rect(x, y0 + 196, w, 30), Loc.T("대출 창구 ▸"), Holo, true, fl)) loanOpen = true;
@@ -98,7 +98,7 @@ namespace SalvageRun.Orbit
                 if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);
                 GUI.color = new Color(1, 1, 1, fl);
                 bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
-                string foot = loanOk ? (loanOv ? "<color=#ffc2b8>" + KNum.Fmt(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + "</color>" : "<color=#7fcfe0>" + KNum.Fmt(need) + Loc.T(" 부족</color>")) : can ? Loc.T("<color=#9ff0bf>지금 납부 가능</color>") : Loc.T("<color=#7fcfe0>대출 한도 부족</color>");   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
+                string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Fmt(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + "</color>" : "<color=#7fcfe0>" + KNum.Fmt(need) + Loc.T(" 부족</color>")) : can ? Loc.T("<color=#9ff0bf>지금 납부 가능</color>") : Loc.T("<color=#7fcfe0>대출 한도 부족</color>");   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
                 if (!can && !loanOv && sim.Mk != null && sim.S.cash + sim.Mk.TotalValue() * (1 - sim.StockFee) >= sim.BillAmount) foot = Loc.T("<color=#9ff0bf>주식 매도 시 납부 가능</color>");   // 📈 10-02 주식이 청구서 돈
                 Lbl(new Rect(x - 6, y0 + 224, w + 12, 18), "<size=10>" + foot + "</size>", center);
                 GUI.color = Color.white;
@@ -315,7 +315,7 @@ namespace SalvageRun.Orbit
             float fl = Flick(5.3f);
             HoloBase(p, ox + 624, 524, 100, Holo, fl, ov);                                  // 분홍 → 다른 홀로그램과 같은 청록 (09-26 정돈 10)
             GUI.color = new Color(1, 1, 1, fl);
-            Lbl(new Rect(p.x, p.y + 6, p.width, 18), "<size=11><b><color=#bff3ff>SCRATCH</color></b></size>", center);
+            Lbl(new Rect(p.x, p.y + 6, p.width, 18), "<size=11><b><color=#bff4ff>SCRATCH</color></b></size>", center);
             Lbl(new Rect(p.x, p.y + 26, p.width, 32), Loc.T("<size=22><b><color=#e8fbff>복권</color></b></size>"), center);
             Lbl(new Rect(p.x, p.y + 62, p.width, 18), (sim.ScratchLeft > 0 ? Loc.T("<size=10><color=#7fcfe0>공짜 표 ") + sim.ScratchLeft + Loc.T("장</color></size>") : Loc.T("<size=10><color=#7fcfe0>한 장 ") + KNum.Short(sim.ScratchPrice) + "</color></size>"), center);
             GUI.color = Color.white;
@@ -439,7 +439,7 @@ namespace SalvageRun.Orbit
                 float sp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f);
                 GUI.color = new Color(1f, 0.2f, 0.15f, 0.22f + 0.3f * sp); GUI.DrawTexture(new Rect(r.center.x - 70, r.y - 22, 140, 110), texDisc);
                 GUI.color = Color.white;
-                string tagTxt = Loc.T("<size=12><b><color=#ffd2c8>대출로도 납부 불가 ▼</color></b></size>");
+                string tagTxt = Loc.T("<size=12><b><color=#ffd0c8>대출로도 납부 불가 ▼</color></b></size>");
                 float tagW = Mathf.Max(140, label.CalcSize(new GUIContent(tagTxt)).x + 16);   // 🌐 영어가 길다
                 var tag = new Rect(r.center.x - tagW / 2, r.y - 44 - 4 * sp, tagW, 22);
                 GUI.color = new Color(0.45f, 0.05f, 0.04f, 0.95f); GUI.DrawTexture(tag, white); Frame(tag, new Color(1f, 0.35f, 0.25f), 2); GUI.color = Color.white;

@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(1f, 0.66f, 0.94f, 0.85f), 1.5f);
             GUI.color = Color.white;
             Lbl(new Rect(r.x + 20, r.y + 12, 200, 30), Loc.T("<size=18><b><color=#f3c8ff>즉석 복권</color></b></size>"), label);
-            Lbl(new Rect(r.x, r.y + 16, r.width - 20, 24), Loc.T("<size=13><color=#8a9bb3>돈</color> ") + KNum.Fmt(S.cash) + "</size>", cost);
+            Lbl(new Rect(r.x, r.y + 16, r.width - 20, 24), Loc.T("<size=13><color=#8a93a3>돈</color> ") + KNum.Fmt(S.cash) + "</size>", cost);
             Scratch(r, ev);
             if (lottoFreeBanner > 0 && sim.ScratchLeft > 0)
             {   // 🎟 10-16 이번 판에 얻은 공짜 표 — 창 위에 크게 (사장님 「얻은 줄도 모르겠어」)

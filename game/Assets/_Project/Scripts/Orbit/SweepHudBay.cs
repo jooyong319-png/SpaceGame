@@ -447,7 +447,7 @@ namespace SalvageRun.Orbit
                         var sr = new Rect(p.x - hs, p.y - hs, hs * 2, hs * 2);
                         GUI.color = new Color(0.04f, 0.09f, 0.15f, 0.55f * al); GUI.DrawTexture(sr, white);
                         Frame(sr, new Color(1f, 0.76f, 0.31f, al), Mathf.Max(1.5f, 2 * zz));
-                        GUI.color = new Color(1, 1, 1, al); Lbl(sr, "<size=" + Mathf.Clamp(Mathf.RoundToInt(12 * zz * sc), 9, 26) + "><color=#f2c24f>" + Loc.T("승인") + "</color></size>", center);
+                        GUI.color = new Color(1, 1, 1, al); Lbl(sr, "<size=" + Mathf.Clamp(Mathf.RoundToInt(12 * zz * sc), 9, 26) + "><color=#f2c14e>" + Loc.T("승인") + "</color></size>", center);
                         GUI.matrix = m0; GUI.color = Color.white;
                     }
                 }
@@ -499,7 +499,7 @@ namespace SalvageRun.Orbit
                 {
                     int filled = 0; foreach (var pp in S.parts) if (pp >= 0) filled++;
                     var b = new Rect(endX - 150, y - 1, 150, 26); endX = b.x - 6;
-                    if (BpBtn(b, Loc.T("<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a9bb3>") + filled + "/5</color></size>", true)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
+                    if (BpBtn(b, Loc.T("<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a93a3>") + filled + "/5</color></size>", true)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
                 }
                 if (S.keys > 0 || sim.ShopOpen)
                 {
@@ -564,7 +564,7 @@ namespace SalvageRun.Orbit
             var t = gtiles[k]; var n = SweepSim.Nodes[t.stat]; var ns = sim.State(t.stat); int vis = st[k];
             if (vis == 1)
             {
-                Text("<color=#8aa0b8>?</color>", pTitle, 8);
+                Text("<color=#8a93a3>?</color>", pTitle, 8);
                 int bk = BlockTile(k);
                 Text("<color=#c9c3b6>" + KWrapRich(bk >= 0 ? (Loc.En ? "\"" : "「") + TileName(bk) + Loc.T("」 구매 시 공개") : Loc.T("앞 칸 구매 시 공개"), 12, w) + "</color>", pBody, 0);
                 return;

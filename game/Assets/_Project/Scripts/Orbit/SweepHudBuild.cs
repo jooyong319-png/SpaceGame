@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit
             }
             GUI.color = Color.white;
             string line = tier >= 3 ? "<color=#" + FamHex(f) + ">" + SweepSim.FamBonus[f][2] + "</color>"
-                        : "<color=#8a96aa>" + Loc.T("다음") + " " + Pts(SweepSim.FamStep[tier]) + " · </color><color=#c4cce2>" + SweepSim.FamBonus[f][tier] + "</color>";
+                        : "<color=#8a93a3>" + Loc.T("다음") + " " + Pts(SweepSim.FamStep[tier]) + " · </color><color=#c8d0dc>" + SweepSim.FamBonus[f][tier] + "</color>";
             var lw = Re(ref stFamLw, label); lw.wordWrap = true; lw.fontSize = 10;   // 줄 높이를 글자 크기로 재게 (<size> 로만 주면 큰 글자로 쟀다)
             string wl = KWrapRich(line.Replace(" → ", "→"), 10, bw - 4);
             Lbl(new Rect(bx, y + 27, bw, 30), wl, lw);   // 낱말 단위 (「서 / 리 원」으로 끊겼다) · 화살표는 앞뒤 숫자와 붙여 「×2 → / ×2.5」로 안 끊기게 (10-11)   // 영어 보너스는 두 줄
@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
             var p = sim.FamPoints();
             Lbl(new Rect(x, y, w, 22), "<size=16><color=#e8f1fb>" + Loc.T("빌드 · 계열") + "</color></size>", label); y += 24;
             var ws = Re(ref stFamWs, label); ws.wordWrap = true; ws.fontSize = 10;   // 10-11 줄 높이를 글자 크기로
-            Lbl(new Rect(x, y, w, 40), "<size=10><color=#8a96aa>" + string.Join("\n", System.Array.ConvertAll(Loc.T("점수 = 칸 단계 · 끼운 부품 · 타는 배\n3 · 6 · 9점마다 보너스").Split('\n'), ln => KWrap(ln, 10, w))) + "</color></size>", ws); y += 42;
+            Lbl(new Rect(x, y, w, 40), "<size=10><color=#8a93a3>" + string.Join("\n", System.Array.ConvertAll(Loc.T("점수 = 칸 단계 · 끼운 부품 · 타는 배\n3 · 6 · 9점마다 보너스").Split('\n'), ln => KWrap(ln, 10, w))) + "</color></size>", ws); y += 42;
             // 점수 높은 계열부터
             var order = new int[SweepSim.FamCount]; for (int i = 0; i < order.Length; i++) order[i] = i;
             System.Array.Sort(order, (a, b) => p[b] != p[a] ? p[b].CompareTo(p[a]) : a.CompareTo(b));
@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit
             if (f < 0) return;
             var ic = FamIcon(f);
             if (ic != null) GUI.DrawTexture(new Rect(r.x, r.y + (r.height - 16) / 2, 16, 16), ic, ScaleMode.ScaleToFit);
-            Lbl(new Rect(r.x + 19, r.y, r.width - 19, r.height), Fit("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color>" + (tail != null ? "<color=#8a96aa> " + tail + "</color>" : ""), 11, r.width - 21, label, 8), label);
+            Lbl(new Rect(r.x + 19, r.y, r.width - 19, r.height), Fit("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color>" + (tail != null ? "<color=#8a93a3> " + tail + "</color>" : ""), 11, r.width - 21, label, 8), label);
         }
 
         // 단계가 오르면 위쪽 띠로 알린다 (칸을 사거나 부품을 끼운 그 순간)

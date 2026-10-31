@@ -48,7 +48,7 @@ namespace SalvageRun.Orbit
             bool ov = b.Contains(Event.current.mousePosition);
             GUI.color = ov ? new Color(0.26f, 0.2f, 0.1f) : new Color(0.18f, 0.14f, 0.08f); GUI.DrawTexture(b, white); Frame(b, SweepGame.Amber, ov ? 2 : 1);
             int filled = 0; foreach (var p in S.parts) if (p >= 0) filled++;
-            Lbl(b, Loc.T("<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a9bb3>") + filled + "/5</color></size>", center);
+            Lbl(b, Loc.T("<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a93a3>") + filled + "/5</color></size>", center);
             GUI.color = Color.white;
             if (Bt(b, GUIContent.none, GUIStyle.none)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
         }
@@ -107,16 +107,16 @@ namespace SalvageRun.Orbit
             var w = new Rect(ox + 50, 14, 860, 572);
             // 제목 · 부제 · 돈 — 부제는 제목과 돈 사이에 맞춤 (10-10 영어 부제가 「Cash 500M · Keys 0」을 덮음)
             string ttl = "<size=24><b><color=#ffdf95>" + (S.merchant ? (Loc.En ? "Traveling Merchant" : "떠돌이 상인") : Loc.T("부품 가게")) + "</color></b></size>";
-            string money = Loc.T("<size=14><color=#8a9bb3>돈</color> <color=#ffdf95>") + KNum.Fmt(S.cash) + Loc.T("</color>   <color=#d8ccff>열쇠 ") + S.keys + "</color></size>";
+            string money = Loc.T("<size=14><color=#8a93a3>돈</color> <color=#ffdf95>") + KNum.Fmt(S.cash) + Loc.T("</color>   <color=#d8ccff>열쇠 ") + S.keys + "</color></size>";
             float ttlW = label.CalcSize(new GUIContent(ttl)).x, moneyW = cost.CalcSize(new GUIContent(money)).x;
             float subW = w.width - ttlW - moneyW - 28;
             Lbl(new Rect(w.x, w.y, ttlW + 4, 34), ttl, label);
-            Lbl(new Rect(w.x + ttlW + 10, w.y + 4, subW, 26), Fit("<color=#8a9bb3>" + (S.merchant ? Loc.T("출동하면 떠남 · 청구서 두 장마다 들름 · 카드에 올리면 장착할 칸이 깜빡임") : Loc.T("출동마다 진열 바뀜 · 청구서 두 장마다 떠돌이 상인 · 카드에 올리면 장착할 칸이 깜빡임")) + "</color>", 12, subW, label, 9), label);
+            Lbl(new Rect(w.x + ttlW + 10, w.y + 4, subW, 26), Fit("<color=#8a93a3>" + (S.merchant ? Loc.T("출동하면 떠남 · 청구서 두 장마다 들름 · 카드에 올리면 장착할 칸이 깜빡임") : Loc.T("출동마다 진열 바뀜 · 청구서 두 장마다 떠돌이 상인 · 카드에 올리면 장착할 칸이 깜빡임")) + "</color>", 12, subW, label, 9), label);
             Lbl(new Rect(w.x, w.y + 6, w.width, 24), money, cost);
             // 🚀 내 청소선 — 그림 위에 부품 칸 다섯 (09-25 사장님 「어디에 들어가는지 이해가 어렵다」 · 시안 https://claude.ai/artifact/6bRbq2eUNE6dXqsSgqvHND)
             if (shipTex == null) shipTex = Resources.Load<Texture2D>("ship/hull");
             var L = new Rect(w.x, w.y + 60, 250, 162);
-            Lbl(new Rect(L.x, L.y - 22, L.width, 20), Loc.T("<size=11><color=#8a9bb3>내 청소선 · 부품 칸 다섯</color></size>"), label);
+            Lbl(new Rect(L.x, L.y - 22, L.width, 20), Loc.T("<size=11><color=#8a93a3>내 청소선 · 부품 칸 다섯</color></size>"), label);
             GUI.color = new Color(0.04f, 0.05f, 0.075f); GUI.DrawTexture(L, white); Frame(L, new Color(0.15f, 0.18f, 0.23f), 1);
             var hr = new Rect(L.x + 5, L.y + 4, 240, 150);
             if (shipTex != null) { GUI.color = new Color(1, 1, 1, 0.92f); GUI.DrawTexture(hr, shipTex); }
@@ -158,17 +158,17 @@ namespace SalvageRun.Orbit
                 var d = Parts.Defs[id];
                 float nmX = Mathf.Max(100, 46 + slotW + 8);
                 Lbl(new Rect(r.x + nmX, r.y - 1, r.width - nmX - 4, 20), Fit("<b><color=#" + ColorUtility.ToHtmlStringRGB(RarCol[d.rar]) + ">" + d.name + "</color></b>", 12, r.width - nmX - 6, label, 9), label);   // 10-10 영어 「Kessler's Gold Tooth」가 칸을 넘었다
-                Lbl(new Rect(r.x + 46, r.y + 17, r.width - 50, 20), Fit("<color=#aab4c3>" + d.desc + "</color>", 10, r.width - 52, label, 7), label);   // 10-10 영어 「75% chance of an extra shot · Size +38%」가 칸을 넘었다
+                Lbl(new Rect(r.x + 46, r.y + 17, r.width - 50, 20), Fit("<color=#a9b6c9>" + d.desc + "</color>", 10, r.width - 52, label, 7), label);   // 10-10 영어 「75% chance of an extra shot · Size +38%」가 칸을 넘었다
             }
             // 🧃 다음 판 소모품
             string cons = (S.nFuel > 0 ? Loc.T("연료 +") + S.nFuel + Loc.T("초  ") : "") + (S.nDmg > 0 ? Loc.T("화력 +") + S.nDmg + "%  " : "") + (S.nVal > 0 ? Loc.T("값 +") + S.nVal + "%" : "");
             var tray = new Rect(L.x, L.yMax + 8 + 5 * 43 + 2, L.width, 26); consRect = tray;
             DashFrame(tray, new Color(0.2f, 0.24f, 0.3f));
-            Lbl(new Rect(tray.x + 8, tray.y + 4, tray.width - 12, 18), Loc.T("<size=11><color=#8a9bb3>다음 출동 때 쓰일 것</color>  ") + (cons.Length > 0 ? "<color=#9ff0bf><b>" + cons + "</b></color>" : Loc.T("<color=#3f4652>없음</color>")) + "</size>", label);
+            Lbl(new Rect(tray.x + 8, tray.y + 4, tray.width - 12, 18), Loc.T("<size=11><color=#8a93a3>다음 출동 때 쓰일 것</color>  ") + (cons.Length > 0 ? "<color=#9ff0bf><b>" + cons + "</b></color>" : Loc.T("<color=#3f4652>없음</color>")) + "</size>", label);
 
             // 진열 여섯 — 3 × 2, 오른쪽
             var RR = new Rect(w.x + 266, w.y + 60, w.width - 266, 0);
-            Lbl(new Rect(RR.x, RR.y - 22, RR.width, 20), Loc.T("<size=11><color=#8a9bb3>오늘의 진열</color></size>"), label);   // 설명은 제목 줄로 — 「오늘의 반값」 띠에 가려졌다
+            Lbl(new Rect(RR.x, RR.y - 22, RR.width, 20), Loc.T("<size=11><color=#8a93a3>오늘의 진열</color></size>"), label);   // 설명은 제목 줄로 — 「오늘의 반값」 띠에 가려졌다
             float cw = (RR.width - 2 * 12) / 3, ch2 = 228;   // 10-12 222 → 228 — 비교 줄 다섯 줄(교체 · 손익 넷)이 단추 밑으로 들어갔다
             for (int k = 0; k < 6; k++)
             {
@@ -206,12 +206,12 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 62, r.y + 66, r.width - 68, 46), "<size=" + dFs + ">" + dTxt + "</size>", small);
                 // 지금 것 → 바뀌는 것
                 float sepY = r.y + Mathf.Clamp(66 + small.CalcHeight(new GUIContent("<size=" + dFs + ">" + dTxt + "</size>"), r.width - 68) + 4, 100, 112), cmpH = r.yMax - 42 - (sepY + 3);   // 10-12 설명이 짧으면 비교 줄을 위로 — 영어 「Replaces Frost Crystal」 다섯 줄이 단추 위 58 칸을 넘었다
-                string cmp = key ? Loc.T("<color=#8a9bb3>정비고 ◆ 칸에 사용 · 열쇠 ") + S.keys + (Loc.En ? "" : "개") + "</color>" : cn ? ConsHeldLine(id) : PartCompare(id);   // 10-09 다듬기 P3: 띠 「다음 출동 한 번용」과 같은 말 대신 이미 모아 둔 양
+                string cmp = key ? Loc.T("<color=#8a93a3>정비고 ◆ 칸에 사용 · 열쇠 ") + S.keys + (Loc.En ? "" : "개") + "</color>" : cn ? ConsHeldLine(id) : PartCompare(id);   // 10-09 다듬기 P3: 띠 「다음 출동 한 번용」과 같은 말 대신 이미 모아 둔 양
                 if (cmp.Length > 0) { GUI.color = new Color(0.2f, 0.23f, 0.29f); GUI.DrawTexture(new Rect(r.x + 10, sepY, r.width - 20, 1), white); GUI.color = Color.white; }   // 10-29 아래 글이 없으면 구분선도 없이
                 { string ct = null; for (int fs = 11; fs >= 9 && ct == null; fs--) { string t = "<size=" + fs + ">" + string.Join("\n", System.Array.ConvertAll(cmp.Split('\n'), ln => KWrapRich(ln, fs, r.width - 24))) + "</size>"; if (fs == 9 || small.CalcHeight(new GUIContent(t), r.width - 20) <= cmpH) ct = t; } Lbl(new Rect(r.x + 10, sepY + 3, r.width - 20, cmpH), ct, small); }   // 10-10 낱말 단위 · 넘치면 한 치수씩   // 10-10 영어 「Now Attachment Radar is removed…」 넉 줄이면 한 치수 작게
                 double price = sim.ShelfPrice(k); bool can = S.cash >= price;
                 var bb = new Rect(r.x + 10, r.yMax - 38, r.width - 20, 28);
-                string ptxt = KNum.Short(price) + (sale ? Loc.T(" <color=#ffb0a0>(반값)</color>") : "");   // 원래 값은 카드 위 「오늘의 반값」 띠가 말해 준다 — 단추가 좁다
+                string ptxt = KNum.Short(price) + (sale ? Loc.T(" <color=#ffb3a8>(반값)</color>") : "");   // 원래 값은 카드 위 「오늘의 반값」 띠가 말해 준다 — 단추가 좁다
                 bool clickBtn = Bt(bb, can ? "<size=" + (sale ? 13 : 14) + Loc.T(">구입 · ") + ptxt + "</size>" : "<size=12><color=#ff9b8f>" + ptxt + Loc.T(" · 돈 부족</color></size>"), can ? btn : btnOff);
                 bool clickCard = Bt(r, GUIContent.none, GUIStyle.none);          // 🛒 09-27 사장님 「물건 칸 전체를 클릭하면 구입하시겠습니까?」
                 if ((clickBtn || clickCard) && buyAsk < 0)
@@ -267,7 +267,7 @@ namespace SalvageRun.Orbit
             int v = c == 0 ? S.nFuel : c == 1 ? S.freeTix : c == 2 ? S.nDmg : S.nVal;
             if (v <= 0) return "";   // 10-29 GPT 「카드마다 같은 규칙 글」 — 위 띠 「다음 출동 한 번용」이 말해 준다 · 사 두면 아래 「모아 둔 것」
             string amt = c == 0 ? "+" + v + Loc.T("초") : c == 1 ? v + (Loc.En ? " tickets" : "장") : "+" + v + "%";
-            return Loc.T("<color=#8a9bb3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것") + " " + amt + "</color>";   // 다른 카드의 「빈 칸에 끼움 / 크기 +20%」 꼴
+            return Loc.T("<color=#8a93a3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것") + " " + amt + "</color>";   // 다른 카드의 「빈 칸에 끼움 / 크기 +20%」 꼴
         }
 
         static readonly Dictionary<string, string> RuleName = new Dictionary<string, string> { { "ricochet", "도탄" }, { "snipe", "저격" }, { "weak", "약점 탐지" }, { "foresee", "사건 예보" }, { "dice", "주사위" }, { "debtor", "빚쟁이" }, { "magnet", "자석" }, { "revive", "방패" }, { "rampage", "폭주" }, { "fueleco", "연료 절약" } };
@@ -289,9 +289,9 @@ namespace SalvageRun.Orbit
                 bool down = k == "cut" ? d > 0 : d < 0;                                // 10-26 「빚 갚는 몫」은 값이 줄이는 양 — 카드 위 「−15%」인데 아래 줄은 「+15%」로 거꾸로 나왔다
                 outp.Add("<color=" + (d > 0 ? "#9ff0bf" : "#ff9b8f") + ">" + fn[0] + (k == "fee0" ? (d > 0 ? Loc.T(" 켜짐") : Loc.T(" 꺼짐")) : " " + (down ? "−" : "+") + System.Math.Round(System.Math.Abs(shown), System.Math.Abs(shown) < 10 ? 1 : 0) + fn[1]) + "</color>");
             }
-            if (cur == id) return Loc.T("<color=#8a9bb3>지금 장착한 것과 같음</color>");
-            string head = cur >= 0 ? Loc.T("<color=#8a9bb3>지금 <color=#8a7f99>") + Parts.Defs[cur].name + Loc.T("</color> 빠짐</color>\n") : Loc.T("<color=#8a9bb3>빈 칸에 끼움</color>\n");
-            return head + (outp.Count > 0 ? string.Join(" · ", outp) : Loc.T("<color=#8a9bb3>달라지는 것 없음</color>"));
+            if (cur == id) return Loc.T("<color=#8a93a3>지금 장착한 것과 같음</color>");
+            string head = cur >= 0 ? Loc.T("<color=#8a93a3>지금 <color=#8a7f99>") + Parts.Defs[cur].name + Loc.T("</color> 빠짐</color>\n") : Loc.T("<color=#8a93a3>빈 칸에 끼움</color>\n");
+            return head + (outp.Count > 0 ? string.Join(" · ", outp) : Loc.T("<color=#8a93a3>달라지는 것 없음</color>"));
         }
     
         // 📖 가게 카드 자세히 — 올리면 옆에 (09-26 사장님 「설명이 더 자세했으면」)
