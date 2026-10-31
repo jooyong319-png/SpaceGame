@@ -16,10 +16,8 @@ namespace SalvageRun.EditorTools
         {
             var rows = new List<Sprite[]>
             {
-                new[] { OrbitArt.Drone(), OrbitArt.FriendlySat(), OrbitArt.DeadSat(), OrbitArt.BigWreck(), OrbitArt.Station() },
+                new[] { OrbitArt.Drone(), OrbitArt.DeadSat(), OrbitArt.BigWreck() },
                 OrbitArt.Debris(),
-                new[] { OrbitArt.Structure("yard"), OrbitArt.Structure("scanner"), OrbitArt.Structure("board"), OrbitArt.Structure("salvager"), OrbitArt.Structure("recycle") },
-                new[] { OrbitArt.Structure("grade2"), OrbitArt.Structure("swarm"), OrbitArt.Structure("refinery"), OrbitArt.Structure("cap") },
             };
             const int S = 6, pad = 10, cell = 44 * S;
             int W = pad + 6 * (cell + pad), H = pad + rows.Count * (cell + pad);

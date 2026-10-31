@@ -428,51 +428,6 @@ namespace SalvageRun.Orbit
             GUI.EndGroup();
         }
 
-        // 🟨 회사 명판 — 황동판 · 파산은 빨간 안전덮개 (A)
-        void BrassPlate(Rect r)
-        {
-            var S = sim.S; var M = sim.M;
-            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 5, r.width, r.height), white);
-            GUI.color = new Color(0.66f, 0.51f, 0.22f); GUI.DrawTexture(r, white);
-            GUI.color = new Color(0.9f, 0.77f, 0.46f, 0.7f); GUI.DrawTexture(new Rect(r.x, r.y, r.width, r.height * 0.38f), white);
-            GUI.color = new Color(1f, 0.95f, 0.8f, 0.6f); GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1), white);
-            GUI.color = new Color(0.38f, 0.28f, 0.1f); GUI.DrawTexture(new Rect(r.x, r.yMax - 2, r.width, 2), white);
-            foreach (var sp in new[] { new Vector2(r.x + 4, r.y + 4), new Vector2(r.xMax - 10, r.y + 4), new Vector2(r.x + 4, r.yMax - 10), new Vector2(r.xMax - 10, r.yMax - 10) })
-            { GUI.color = new Color(0.4f, 0.3f, 0.12f); GUI.DrawTexture(new Rect(sp.x, sp.y, 6, 6), texDisc); GUI.color = new Color(1, 1, 1, 0.35f); GUI.DrawTexture(new Rect(sp.x + 1, sp.y + 1, 2, 2), texDisc); }
-            GUI.color = Color.white;
-            Lbl(new Rect(r.x + 14, r.y + 6, r.width - 24, 22), Loc.T("<size=13><b><color=#3b2a08>궤도 청소부 ") + M.company + Loc.T("대</color></b></size>"), label);
-            Lbl(new Rect(r.x + 14, r.y + 26, r.width - 24, 20), Loc.T("<size=10><color=#4a360c>쌓인 신용 +") + S.creditPending * SweepSim.CreditK + "</color></size>", label);
-            GUI.color = Color.white; return;                                   // 파산은 출동 단추 왼쪽 위 유리 덮개 단추로 옮겼다 (09-24)
-#pragma warning disable CS0162
-            var cv = new Rect(r.xMax - 48, r.y + 7, 36, r.height - 14);
-            bool can = sim.CanBankrupt, ov = can && cv.Contains(Event.current.mousePosition);
-            if (!can)
-            {
-                GUI.color = new Color(0.25f, 0.2f, 0.12f); GUI.DrawTexture(cv, white); Frame(cv, new Color(0.35f, 0.27f, 0.12f), 1);
-                Lbl(cv, Loc.T("<size=9><color=#8a6a30>잠김</color></size>"), center);
-            }
-            else if (!bankruptArmed)
-            {
-                GUI.color = new Color(0.2f, 0.05f, 0.04f); GUI.DrawTexture(cv, white);
-                GUI.color = new Color(1f, 0.25f, 0.18f, ov ? 0.7f : 0.5f); GUI.DrawTexture(cv, white);
-                GUI.color = new Color(0, 0, 0, 0.22f); for (float yy = cv.y + 3; yy < cv.yMax; yy += 6) GUI.DrawTexture(new Rect(cv.x, yy, cv.width, 2), white);
-                Frame(cv, new Color(0.75f, 0.15f, 0.1f), ov ? 2 : 1.5f);
-                Lbl(cv, Loc.T("<size=10><b><color=#ffe0dc>파산</color></b></size>"), center);
-                if (Bt(cv, GUIContent.none, GUIStyle.none)) { bankruptArmed = true; OrbitSfx.Play("tick", 0.7f, 0.2f, 0.02f); }
-            }
-            else
-            {
-                GUI.color = new Color(1f, 0.25f, 0.18f, 0.5f); GUI.DrawTexture(new Rect(cv.x, cv.y - 12, cv.width, 8), white);
-                GUI.color = new Color(0.12f, 0.03f, 0.03f); GUI.DrawTexture(cv, white);
-                float gl = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 8);
-                GUI.color = new Color(1f, 0.2f, 0.15f, gl); GUI.DrawTexture(new Rect(cv.x + 6, cv.y + 5, cv.width - 12, cv.height - 10), texDisc);
-                GUI.color = Color.white;
-                Lbl(new Rect(cv.x - 30, cv.yMax + 1, cv.width + 36, 16), Loc.T("<size=9><color=#ff9b8f>한 번 더 → 파산</color></size>"), center);
-                if (Bt(cv, GUIContent.none, GUIStyle.none)) { sim.Bankrupt(); bankruptArmed = false; flow = 2; }
-            }
-            GUI.color = Color.white;
-        }
-
         // 🧯 유리 덮개 파산 단추 — 유리를 누르면 젖혀 열리고, 빨간 단추를 누르면 파산 (09-24 사장님). 5초 안 누르면 다시 닫힌다
         float glassK, glassT; bool glassOpen;
         void BankruptGlass(Rect r)

@@ -45,7 +45,7 @@ namespace SalvageRun.Orbit
         public static Vector2 TestPx;
 
         // 도파민 사다리 (§5)
-        public float hitStop, slowMo, flash, edgeGlow, bandLit, rimLit, shake, creditPulse, kessT, tallyPulse;
+        public float flash, edgeGlow, bandLit, rimLit, shake, creditPulse, kessT, tallyPulse;
         public double runTally; SweepRun tallyRun;                         // 💰 「이번 판」 계산대 (시안 DbsvFEEy1K5ddbZsM61B2y)
         public string kessText;
 
@@ -269,7 +269,7 @@ namespace SalvageRun.Orbit
             {
                 float sdt = dt * timeScale;
                 if (hud != null && hud.launchT > 0) sdt = 0;                   // 🚀 출발 연출 중 — 판은 아직
-                hitStop = 0; slowMo = 0;   // ⏯ 10-10 사장님 — 연출용 멈칫(히트스톱) · 「케슬러!」 슬로모션 빼기. 남는 멈춤은 무전 · 대화와 창 벗어났을 때뿐 (번쩍임 · 흔들림은 그대로)
+                // ⏯ 10-10 사장님 — 연출용 멈칫(히트스톱) · 「케슬러!」 슬로모션 빼기. 남는 멈춤은 무전 · 대화와 창 벗어났을 때뿐 (번쩍임 · 흔들림은 그대로)
                 int steps = Mathf.Max(1, Mathf.CeilToInt(sdt / 0.03f));
                 PerfSw.Restart();
                 if (sdt > 0) { for (int i = 0; i < steps; i++) sim.Tick(sdt / steps, aimPx.x, aimPx.y, aimOn, holdOn || castPending); castPending = false; }   // 히트스톱 중에 누른 것도 멈춤이 풀리면 열린다
@@ -359,7 +359,7 @@ namespace SalvageRun.Orbit
         Vector2 lastMouse, autoTarget; float idleT, autoRetarget, autoDwell, autoBanT; int autoHp; Junk autoJunk, autoBan, prevAuto;
         public bool autoAiming, autoMode;
         public static float ShakeMul = 1f, FlashMul = 1f;               // ⚙ 설정 — 흔들림 · 번쩍임
-        float brokeWinT, brokeStopT; int brokeWinN;                                   // 💥 최근 0.25초 부서진 수 — 적을 때만 굵은 연출
+        float brokeWinT; int brokeWinN;                                   // 💥 최근 0.25초 부서진 수 — 적을 때만 굵은 연출
         public void ToggleAuto() { autoMode = !autoMode; PlayerPrefs.SetInt("orbit.auto", autoMode ? 1 : 0); PlayerPrefs.Save(); OrbitSfx.Play("tick", 0.7f); }
         void AutoAim(int al)
         {
