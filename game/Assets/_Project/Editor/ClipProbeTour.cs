@@ -18,12 +18,16 @@ namespace SalvageRun.EditorTools
         public static string OutPath => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(Application.dataPath)), "Builds", "clip_probe.txt");
         public static bool Running { get; private set; }
 
+        const string Hold = "probe.hold.";
+        static readonly string[] Keys = { "sweep.state", "sweep.meta", "sweep.state.good", "sweep.meta.good", "orbit.lastTile" };
+
         [MenuItem("SalvageRun/글자 잘림 검사 (한 · 영 전 화면)")]
         public static void Run()
         {
             if (EditorApplication.isPlaying || Running) { Debug.Log("[잘림 검사] 플레이 중이라 건너뜀"); return; }
-            PlayerPrefs.SetString("sweep.backup.state", PlayerPrefs.GetString("sweep.state", ""));
-            PlayerPrefs.SetString("sweep.backup.meta", PlayerPrefs.GetString("sweep.meta", ""));
+            // 11-01 검사가 넣는 시험 값(legend 12 · bestDepth 56789)이 사장님 저장에 남았다 — 중간에 끊긴 뒤 다시 돌면 더러운 값을 백업으로 덮었다. 전용 키는 비어 있을 때만 받는다
+            if (PlayerPrefs.HasKey(Hold + "sweep.meta")) Debug.LogWarning("[잘림 검사] 지난 검사가 끊겼다 — 그때 백업을 그대로 쓴다");
+            else foreach (var k in Keys) PlayerPrefs.SetString(Hold + k, PlayerPrefs.GetString(k, ""));
             oldLang = PlayerPrefs.GetInt(LocBoot.Key, -1);
             PlayerPrefs.SetInt(LocBoot.Key, 0); PlayerPrefs.Save();
             f = 0; step = -1; built = false; acts = null; Running = true;
@@ -178,8 +182,7 @@ namespace SalvageRun.EditorTools
         static void Done()
         {
             EditorApplication.update -= Step;
-            PlayerPrefs.SetString("sweep.state", PlayerPrefs.GetString("sweep.backup.state", ""));
-            PlayerPrefs.SetString("sweep.meta", PlayerPrefs.GetString("sweep.backup.meta", ""));
+            foreach (var k in Keys) { PlayerPrefs.SetString(k, PlayerPrefs.GetString(Hold + k, "")); PlayerPrefs.DeleteKey(Hold + k); }
             if (oldLang < 0) PlayerPrefs.DeleteKey(LocBoot.Key); else PlayerPrefs.SetInt(LocBoot.Key, oldLang);
             PlayerPrefs.Save();
             Running = false;

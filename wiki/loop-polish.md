@@ -40,6 +40,7 @@
 | 스킬 자리 | 재배치 시안 1 / A~G / 3 | https://claude.ai/artifact/WHSieSNuRxpBuPtoviCT1D (봇 `RELAYOUT=1` · `Worth.Moves`) |
 | 봇 시험 1번 | 「봇이 끝까지 간다」 — 10-25 잔해 개편 뒤 400판 안에 못 끝내는 씨앗이 많다(예전 방식 7/12 · 10-26 결정 적용 뒤 4/12). 개편 숫자 정하실 때 같이 | `tools/pacing` test |
 | 복권 투시경 | 칸 하나 미리 보기가 의미 없음 — 새 효과 | [[todo]] I |
+| 에디터 저장 오염 | 잘림 검사 시험 값이 남은 것으로 보임: legend 13(10대인데 · 값 ×2.3) · bestDepth 56789. 빌드 저장은 별개. 에디터로 플레이할 때 벌이가 부풀려 보임 · 원래 값을 몰라 안 고침. 새 회사로 시작하거나 값을 정해 주시면 고침 | PlayerPrefs `sweep.meta` · `.good` |
 | 벼랑 끝 금빛 | 10-31 복구했는데 켠 화면과 끈 화면 차이가 아주 작다. 해 보시고 진하게 할지 | `SweepHudRun.cs` Effects |
 
 ## 할 것
