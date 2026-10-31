@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit
                 var b = new Rect(r.x + 14, r.yMax - 33, r.width - 28, 24);
                 GUI.color = ov ? new Color(0.24f, 0.47f, 0.31f, k) : new Color(0.12f, 0.16f, 0.22f, k); GUI.DrawTexture(b, white);
                 Frame(b, ov ? new Color(0.63f, 0.94f, 0.75f, k) : new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
-                Lbl(b, "<size=13>" + (ov ? Loc.T("▸ 이걸로 장착") : Loc.T("고르기")) + "</size>", center);
+                Lbl(b, "<size=13>" + (ov ? Loc.T("▸ 이걸로 장착") : Loc.T("이걸로 장착")) + "</size>", center);
                 if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; return; }
             }
             {   // 🔩 내 다섯 칸 — 카드에 올린 칸이 빛난다 (시안 B)
