@@ -1972,7 +1972,7 @@ han|사는 것도 파는 것도 *처음부터* 돼요. 관문을 부수면 그 �
 yoon|첫 출동 수고했어. 번 돈은 *정비고*에서 스킬로 바꿔. 청구서 낼 돈은 남겨 두고.	yoon|Good first run. Spend what you earned on skills in the *Workshop*. Keep enough for the bill.
 yoon|왼쪽 *[정비고로]* 탭. 지금 깜빡이는 거.	yoon|The *[To Workshop]* tab on the left. The blinking one.
 go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지.	go|This is the Workshop. Every *skill node* that grows your ship is here.
-go|밝은 칸이 *지금 살 수 있는 칸*. 누르면 오른쪽에 설명이 뜨고, 아래 *구매* 단추로 산다.	go|Bright nodes are *ones you can buy now*. Click one for details on the right, then hit *Buy* below.
+go|노란 틀이 붙은 칸이 *지금 살 수 있는 칸*. 손을 올리면 오른쪽에 설명이 뜨고, *누르면 바로 산다*.	go|Tiles with a *yellow frame* are ready to buy. Hover for details on the right, and *click to buy at once*.
 go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고.	go|Buy the same node again to level it up. Nodes get a bit pricier the more you buy.
 go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|In the Armory you can pick *up to three* weapons. They all cost the same, so take what suits you.
 go|다 봤으면 조종실로 돌아가서 다시 *출동*해.	go|When you're done, head back to the cockpit and *launch* again.
