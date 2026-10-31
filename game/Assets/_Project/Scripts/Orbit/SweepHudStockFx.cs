@@ -164,7 +164,7 @@ namespace SalvageRun.Orbit
             if (flow == 1 && RpMiniOn) { anchorAt = Time.unscaledTime; return; }   // 10-22 결산 자동 상환 명세서가 같은 왼쪽 위 자리 — 끝나면 읽는다   // 누르기 연습 중엔 미뤘다가 끝나면 — 연습 판 옆을 덮었다
             float a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((3.4f - t) / 0.4f);
             float slide = (1 - Mathf.Clamp01(t / 0.25f)) * -300;
-            var r = flow == 1 ? new Rect(12 + slide, 14, 360, 58) : new Rect(12 + slide, evWarnT > 0 ? 118 : 100, 380, 58);   // 결산은 아래 단추 줄 밑 · 빚 단추(~383) 앞까지 (10-12 「Upgrades」 단추 아래를 덮었다)   // 10-12 300 → 380 — 영어 긴 제목이 셋째 줄에서 잘렸다   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다   // 10-22 사건 예고 띠(46~110)가 떠 있으면 그 아래로 · 띠 아래 테를 덮었다   // 10-22 결산 아래에선 「업그레이드」 단추와 뉴스 줄 사이에 2px 로 끼었다 → 왼쪽 위 빈자리(오른쪽 위 돈 칸과 짝 · 판은 95 부터)
+            var r = flow == 1 ? new Rect(12 + slide, 14, 360, 58) : new Rect(12 + slide, 100, 380, 58);   // 결산은 아래 단추 줄 밑 · 빚 단추(~383) 앞까지 (10-12 「Upgrades」 단추 아래를 덮었다)   // 10-12 300 → 380 — 영어 긴 제목이 셋째 줄에서 잘렸다   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다   // 10-22 사건 예고 띠(46~110)가 떠 있으면 그 아래로 · 띠 아래 테를 덮었다   // 10-22 결산 아래에선 「업그레이드」 단추와 뉴스 줄 사이에 2px 로 끼었다 → 왼쪽 위 빈자리(오른쪽 위 돈 칸과 짝 · 판은 95 부터)
             GUI.color = new Color(0.07f, 0.09f, 0.13f, 0.92f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.7f, 0.09f, 0.06f, a), 1);
             var face = new Rect(r.x + 2, r.y + 2, 54, r.height - 4);
@@ -202,7 +202,7 @@ namespace SalvageRun.Orbit
             if (!sim.StockOpen || sim.Mk == null) return;
             MyStocks();
             if (myIdx.Count == 0) return;                                   // 10-20 뺄 것 5 — 종목이 없으면 빈 모니터를 안 띄운다
-            int n = Mathf.Min(3, myIdx.Count);
+            int n = Mathf.Min(1, myIdx.Count);   // 11-01 GPT 「조종실 정보가 많다」 — 합계 · 1위 한 종목만 · 나머지는 증권에서
             var r = new Rect(ox + 598, 50, 156, 30 + Mathf.Max(1, n) * 17 + 22);
             bool ov = r.Contains(Event.current.mousePosition);
             GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 4, r.width, r.height), white);
@@ -218,7 +218,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 9, y - 1, r.width - 18, 18), "<size=11><b>" + PctTxt(MyPct(i)) + "</b></size>", ledR ?? cost);
             }
             if (n == 0) Lbl(new Rect(r.x + 9, r.y + 26, r.width - 18, 18), Loc.T("<size=11><color=#7a6a55>보유 종목 없음</color></size>"), label);
-            if (myIdx.Count > 3) Lbl(new Rect(r.x + 9, r.yMax - 21, r.width - 18, 16), Loc.T("<size=9><color=#7a6a55>외 ") + (myIdx.Count - 3) + "</color></size>", label);
+            if (myIdx.Count > n) Lbl(new Rect(r.x + 9, r.yMax - 21, r.width - 18, 16), Loc.T("<size=9><color=#7a6a55>외 ") + (myIdx.Count - n) + "</color></size>", label);
             Lbl(new Rect(r.x + 9, r.yMax - 22, r.width - 18, 20), "<size=11><color=" + (ov ? "#ffdf95" : "#9a8a70") + Loc.T(">증권 가기 ›</color></size>"), ledR ?? cost);
             if (Bt(r, GUIContent.none, GUIStyle.none)) GoFlow(4);
         }
@@ -250,7 +250,7 @@ namespace SalvageRun.Orbit
             Chip(Loc.T("<size=12>내 주식 <b>") + PctTxt(MyTotal()) + "</b></size>", false);
             if (sim.PlanetStockBonus > 1) Chip(Loc.T("<size=12><color=#9fe8ff>행성 투자 값 <b>+20%</b></color></size>"), false);
             if (sim.Rage > 0.005) Chip(Loc.T("<size=12><color=#ff8a7a>분노 화력 <b>+") + Mathf.RoundToInt((float)sim.Rage * 100) + "%</b></color></size>", true);
-            for (int k = 0; k < Mathf.Min(3, myIdx.Count); k++) { int i = myIdx[k]; Chip("<size=12>" + StockShort(Market.Defs[i].name, 7) + " <b>" + PctTxt(MyPct(i)) + (Hot(i) ? " ▲" : "") + "</b></size>", Hot(i)); }
+            for (int k = 0; k < Mathf.Min(3, myIdx.Count); k++) { int i = myIdx[k]; if (!Hot(i)) continue; Chip("<size=12>" + StockShort(Market.Defs[i].name, 7) + " <b>" + PctTxt(MyPct(i)) + (Hot(i) ? " ▲" : "") + "</b></size>", Hot(i)); }
         }
     
         // 📈 공로주 카드 — 관문이 부서지면 오른쪽 위에서 들어와 4초 (10-02 · 시안 FZdzHK3LpK8q7TgnsfpXt8)

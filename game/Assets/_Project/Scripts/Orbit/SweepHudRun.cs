@@ -212,7 +212,7 @@ namespace SalvageRun.Orbit
             {
                 Vector3 sp = game.WorldToScreen(game.PxToWorld(p.px.x, p.px.y));
                 var c = p.c; c.a = 1 - p.age * p.age;
-                float py = (Screen.height - sp.y) / scale - oy; if (evWarnT > 0 && py > 30 && py < 126) c.a *= 0.12f;   // 10-21 사건 띠보다 늦게 그려 띠 설명 글 위에 숫자가 얹혔다 (4:3 연료 보급선)
+                float py = (Screen.height - sp.y) / scale - oy; if (evWarnT > 0 && py > 30 && py < 104) c.a *= 0.12f;   // 10-21 사건 띠보다 늦게 그려 띠 설명 글 위에 숫자가 얹혔다 (4:3 연료 보급선)
                 pop.normal.textColor = c; pop.fontSize = Mathf.RoundToInt(p.size);
                 float ph = Mathf.Max(28, p.size * 1.45f), pw = Mathf.Max(240, pop.CalcSize(new GUIContent(p.text)).x + 8); Lbl(new Rect(sp.x / scale - pw / 2, (Screen.height - sp.y) / scale - oy - ph / 2, pw, ph), p.text, pop);   // 큰 숫자는 칸을 글자만큼 · 10-21 긴 글(연쇄 보너스)은 폭도 글자만큼
             }

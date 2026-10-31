@@ -140,7 +140,7 @@ namespace SalvageRun.Orbit
 
             // ② 출동 보고 — 초록 브라운관 · ③ 궤도일보 — LED 전광판 · ④ 회사 명판 — 황동판 (09-24 사장님 BBA)
             CrtReport(new Rect(ox + 12, 34, 158, 120));
-            LedNews(new Rect(ox + 769, 36, 176, 150));
+            bool ledTall = InsiderTip() != null || (sim.S.front1 >= 0 && sim.S.front2 >= 0 && sim.Mk != null && !frontOpen); LedNews(new Rect(ox + 769, 36, 176, ledTall ? 150 : 94));
             MyStockBoard();                                             // 📈 내 주식 시세판
             FrontPick();                                                // ★ 1면 조작
 

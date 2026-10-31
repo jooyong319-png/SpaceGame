@@ -98,7 +98,7 @@ namespace SalvageRun.Orbit
                 if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);
                 GUI.color = new Color(1, 1, 1, fl);
                 bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
-                string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Fmt(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + "</color>" : "<color=#7fcfe0>" + KNum.Fmt(need) + Loc.T(" 부족</color>")) : can ? Loc.T("<color=#9ff0bf>지금 납부 가능</color>") : Loc.T("<color=#7fcfe0>대출 한도 부족</color>");   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
+                string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Fmt(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + "</color>" : "<color=#7fcfe0>" + KNum.Fmt(need) + Loc.T(" 부족</color>")) : can ? "" : Loc.T("<color=#7fcfe0>대출 한도 부족</color>");   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
                 if (!can && !loanOv && sim.Mk != null && sim.S.cash + sim.Mk.TotalValue() * (1 - sim.StockFee) >= sim.BillAmount) foot = Loc.T("<color=#9ff0bf>주식 매도 시 납부 가능</color>");   // 📈 10-02 주식이 청구서 돈
                 Lbl(new Rect(x - 6, y0 + 224, w + 12, 18), "<size=11>" + foot + "</size>", center);
                 GUI.color = Color.white;
@@ -391,16 +391,14 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 18), (Loc.En ? "<size=10><color=#ffab3d>NEWS · Day " + S.runs + "</color></size>" : "<size=10><color=#ffab3d>ORBIT NEWS · " + S.runs + "일째</color></size>"), label);
             if (unread > 0) Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 18), Loc.T("<size=10><color=#ff5a3a>●</color> <color=#ffab3d>새 ") + unread + "</color></size>", ledR);
             string a = M.news.Count > 0 ? (unread > 0 ? Loc.T("속보 ▸ ") : "") + Loc.TC(M.news[M.news.Count - 1].head) : Loc.T("오늘은 조용함");
-            string b = M.news.Count > 1 ? Loc.TC(M.news[M.news.Count - 2].head) + (M.news.Count > 2 ? "  ▸  " + Loc.TC(M.news[M.news.Count - 3].head) : "") : Loc.T("궤도 청소부 영업 중");
             LedStrip(new Rect(r.x + 8, r.y + 26, r.width - 16, 34), a, 15, 38f);
-            string itp = InsiderTip();
+            string itp = InsiderTip();   // 11-01 지난 기사 둘째 줄을 뺐다 — 평소엔 머리기사 하나 · 내부자가 있을 때만 둘째 줄
             if (itp != null)
             {   // 📰 10-17 사장님 「다음 속보 미리보기 — 조종석에 보여 줄 필요가」 · 모니터 둘째 줄을 내부자 줄로
                 insiderRect = new Rect(r.x + 8, r.y + 66, r.width - 16, 26);
                 GUI.color = new Color(0.16f, 0.12f, 0.04f); GUI.DrawTexture(insiderRect, white); Frame(insiderRect, new Color(0.91f, 0.78f, 0.49f, 0.7f), 1); GUI.color = Color.white;
                 Marquee(new Rect(insiderRect.x + 4, insiderRect.y + 3, insiderRect.width - 8, 20), Loc.T("<color=#e8c77e>내부자</color> ") + itp, 12, label);
             }
-            else LedStrip(new Rect(r.x + 8, r.y + 66, r.width - 16, 26), b, 12, 26f);
             if (S.front1 >= 0 && S.front2 >= 0 && sim.Mk != null && !frontOpen)
             {   // ★ 내일 1면 — 창을 띄우지 않고 모니터 아랫줄 단추 하나 (09-26 정돈 9: 조종실에 올 때마다 창문 한가운데를 덮었다)
                 var fb = new Rect(r.x + 6, r.yMax - 28, r.width - 12, 22); float pp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5);

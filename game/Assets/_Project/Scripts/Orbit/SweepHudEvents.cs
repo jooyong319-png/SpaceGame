@@ -253,13 +253,13 @@ namespace SalvageRun.Orbit
                     var g = SimGui(evWarnPos); float rg = Mathf.Abs(SimGui(evWarnPos + new Vector2(evWarnR, 0)).x - g.x);
                     DrawTarget(g, rg, c, true, Mathf.Clamp01(age / 0.3f), null);
                 }
-                float h = 64 * open, y0 = 46;
+                float h = 42 * open, y0 = 46;   // 11-01 GPT 두 번 지적 「띠가 전장을 가린다」 — 64 → 42 · 이름과 설명을 한 줄로
                 if (h > 1)
                 {
-                    var band = new Rect(0, y0 + (64 - h) / 2, vw, h);
+                    var band = new Rect(0, y0 + (42 - h) / 2, vw, h);
                     GUI.color = new Color(0.04f, 0.02f, 0.03f, TugOn ? 0.6f : 0.94f); GUI.DrawTexture(band, white);   // 10-10 0.8 이면 아래 연쇄 상자 숫자가 비쳤다 · 10-19 U1 호송대 · 보급 셔틀이 지나가는 동안은 반투명(띠 밑으로 짐이 가렸다)
                     GUI.color = new Color(c.r, c.g, c.b, 0.28f);
-                    float sw = 210, sc = Time.unscaledTime * 1.5f;
+                    float sw = 120, sc = Time.unscaledTime * 1.5f;
                     GUI.DrawTextureWithTexCoords(new Rect(0, band.y, sw, h), texStripe, new Rect(sc, 0, sw / 32f, h / 32f));
                     GUI.DrawTextureWithTexCoords(new Rect(vw - sw, band.y, sw, h), texStripe, new Rect(-sc, 0, sw / 32f, h / 32f));
                     GUI.color = c; GUI.DrawTexture(new Rect(0, band.y, vw, 3), white); GUI.DrawTexture(new Rect(0, band.yMax - 3, vw, 3), white);
@@ -267,17 +267,19 @@ namespace SalvageRun.Orbit
                     if (open > 0.6f)
                     {
                         bool blink = Mathf.Sin(Time.unscaledTime * 14) > -0.4f;
-                        string nm = "<size=30><b><color=#" + ColorUtility.ToHtmlStringRGB(blink ? c : Color.Lerp(c, Color.white, 0.4f)) + ">!! " + evWarnName + "</color></b></size>";
+                        string nm = "<size=24><b><color=#" + ColorUtility.ToHtmlStringRGB(blink ? c : Color.Lerp(c, Color.white, 0.4f)) + ">!! " + evWarnName + "</color></b></size>";
                         center.fontSize = 13; float nw = center.CalcSize(new GUIContent(nm)).x;
-                        Lbl(new Rect(vw / 2 - 360, band.y, 720, 40), nm, center);
-                        string hn = Fit("<color=#f5efe5>" + evWarnHint + "</color>", 14, 700, center, 10);
-                        Lbl(new Rect(vw / 2 - 360, band.y + 38, 720, 22), hn, center);
-                        if (open >= 1) { var bx = new Rect(vw / 2 - 340, band.y, 680, band.height - 3); ProbeIn(bx, new Rect(vw / 2 - 360, band.y, 720, 40), nm, center); ProbeIn(bx, new Rect(vw / 2 - 360, band.y + 38, 720, 22), hn, center); }   // 🔍 띠 가운데 680 (양옆 줄무늬 · 카운트다운 자리)
+                        string hn = Fit("<color=#f5efe5>" + evWarnHint + "</color>", 14, 680 - nw - 16 - 34, label, 10);
+                        float hw = label.CalcSize(new GUIContent(hn)).x, tx = vw / 2 - (nw + 16 + hw + 34) / 2;
+                        var nr = new Rect(tx - 4, band.center.y - 19, nw + 8, 38); var hr = new Rect(tx + nw + 16, band.center.y - 19, hw + 6, 38);   // 띠가 열리는 동안에도 글자 칸은 그대로
+                        Lbl(nr, nm, center);
+                        var hs = new GUIStyle(label) { alignment = TextAnchor.MiddleLeft }; Lbl(hr, hn, hs);
+                        if (open >= 1) { var bx = new Rect(vw / 2 - 340, band.y, 680, 42); ProbeIn(bx, nr, nm, center); ProbeIn(bx, hr, hn, hs); }   // 🔍 띠 가운데 680 (양옆 줄무늬)
                         // 카운트다운 2 → 1
                         int cd = Mathf.Max(1, Mathf.CeilToInt(evWarnT - 0.2f));
-                        var cr = new Rect(vw / 2 + Mathf.Min(340, nw / 2 + 18), band.y + 6, 34, 34);
+                        var cr = new Rect(hr.xMax + 6, band.center.y - 13, 26, 26);
                         GUI.color = c; GUI.DrawTexture(cr, texRing); GUI.color = Color.white;
-                        Lbl(cr, "<size=20><b><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + cd + "</color></b></size>", center);
+                        Lbl(cr, "<size=15><b><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + cd + "</color></b></size>", center);
                     }
                     GUI.color = Color.white;
                 }

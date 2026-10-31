@@ -102,7 +102,7 @@ namespace SalvageRun.Orbit
                 float a = Mathf.Clamp01(be / 0.2f) * Mathf.Clamp01((2.6f - be) / 0.5f); var c = new Vector2(vw / 2, RefH / 2);
                 for (int i = 0; i < 18; i++) { float ang = i * 20 + be * 30; var d = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)); Line(c + d * 60, c + d * 420, new Color(1f, 0.87f, 0.58f, 0.16f * a), 26); }
                 float sc = reduceMotion ? 1 : Mathf.Lerp(2.4f, 1f, Mathf.Clamp01(be / 0.35f));
-                string sub = sim.ScratchText != null || scBannerTxt != null ? Fit(scBannerTxt ?? "", 20, 672, center, 14) : null; float bw = sub != null ? Mathf.Max(520, center.CalcSize(new GUIContent(sub)).x + 40) : 520;   // 10-21 아래 줄(680)이 상자(520) 밖으로 나왔다 · 상자를 글만큼
+                string sub = sim.ScratchText != null || scBannerTxt != null ? Fit(scBannerTxt ?? "", 20, 672, center, 12) : null; float bw = sub != null ? Mathf.Max(520, center.CalcSize(new GUIContent(sub)).x + 40) : 520;   // 10-21 아래 줄(680)이 상자(520) 밖으로 나왔다 · 상자를 글만큼
                 GUI.color = new Color(0.1f, 0.03f, 0.1f, 0.8f * a); GUI.DrawTexture(new Rect(c.x - bw / 2, c.y - 80, bw, 150), white); Frame(new Rect(c.x - bw / 2, c.y - 80, bw, 150), new Color(1f, 0.87f, 0.58f, a), 2);   // 글자가 빛줄기 · 표에 묻히지 않게
                 GUI.color = new Color(1, 1, 1, a);
                 Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#ffdf95>" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 10-10 튀어나올 때 글자만 2.4배로 커지고 칸은 그대로라 넘쳤다
@@ -128,7 +128,7 @@ namespace SalvageRun.Orbit
             {   // 10-10 영어 당첨 문구는 가장 작게 줄여도 한 줄에 안 들어가 앞뒤가 잘렸다(「.st — Gold Vault…」) — 안 들어가면 두 줄로
                 string bi = "<color=#5a2050>" + band + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
                 if (center.CalcSize(new GUIContent(bt)).x <= card.width - 16) Lbl(new Rect(card.x + 8, card.yMax - 30, card.width - 16, 26), bt, center);
-                else { var bw = Re(ref stLtB, center); bw.wordWrap = true; bw.fontSize = 10; Lbl(new Rect(card.x + 8, card.yMax - 31, card.width - 16, 28), "<size=10>" + bi + "</size>", bw); }
+                else { var bw = Re(ref stLtB, center); bw.wordWrap = true; bw.fontSize = 10; Lbl(new Rect(card.x + 8, card.yMax - 34, card.width - 16, 32), "<size=10>" + bi + "</size>", bw); }
             }
             float gap = 10, gx = card.x + 18, gy = card.y + 38, cw = (464 - gap * 2) / 3, ch = (290 - gap * 2) / 3;
             if (scGrid == null) LottoPreview(gx, gy, cw, ch, gap);   // 🎟 10-16 아직 안 산 다음 표 — 미리 보이는 칸만 열려 있다
