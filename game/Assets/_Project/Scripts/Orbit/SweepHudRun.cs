@@ -252,7 +252,7 @@ namespace SalvageRun.Orbit
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
                         float sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f), gx = gsp.x / scale, gy = (Screen.height - gsp.y) / scale - oy;
                         if (texHex == null) texHex = MakeHex(128);                        // 🛡 10-17 시안 A — 동그라미 대신 육각 막 · 벌집 무늬가 맥박
-                        GUI.color = new Color(0.45f, 0.82f, 1f, 0.55f + 0.3f * sp); GUI.DrawTexture(new Rect(gx - 84, gy - 84, 168, 168), texHex);
+                        GUI.color = new Color(0.45f, 0.82f, 1f, 0.55f + 0.3f * sp); GUI.DrawTexture(new Rect(gx - 97, gy - 97, 194, 194), texHex);
                         GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);   // 10-10 고리가 이름표를 덮어 글자가 흐렸다 — 이름표를 위로
                         GUI.color = Color.white;
                         string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color>"), 11, gr.width - 16, label, 8), g2 = Fit(Loc.T("<size=10><color=#9fdcff>청구서 ").Replace("<size=10>", "") + sim.GateBill + Loc.T("장 납부 시 해제</color></size>").Replace("</size>", ""), 10, gr.width - 16, label, 8);

@@ -80,18 +80,18 @@ namespace SalvageRun.Orbit
         static Texture2D MakeHex(int n)
         {
             var t = new Texture2D(n, n) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Point }; var px = new Color[n * n];
-            float R = n / 2f - 2;
+            float R = (n / 2f - 2) * 0.8660254f;                                     // 10-31 위아래 변까지 잰 거리라 좌우 꼭짓점(R ÷ 0.866)이 그림 밖으로 잘렸다
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
             {
                 float dx = Mathf.Abs(x - n / 2f + 0.5f), dy = Mathf.Abs(y - n / 2f + 0.5f);
-                float hd = Mathf.Max(dx * 0.8660254f + dy * 0.5f, dy);              // 꼭짓점이 위아래인 육각 거리
+                float hd = Mathf.Max(dx * 0.8660254f + dy * 0.5f, dy);              // 위아래가 변 · 꼭짓점이 좌우인 육각 거리
                 float a = 0;
                 if (hd <= R)
                 {
-                    if (hd > R - 4) a = 1;                                            // 테두리
+                    if (hd > R - 3.5f) a = 1;                                            // 테두리
                     else
                     {   // 벌집 — 작은 육각 격자 선
-                        float s = 14, q = (x * 0.57735f - y / 3f) / s * 2, r2 = y * 2f / 3f / s * 2;
+                        float s = 12, q = (x * 0.57735f - y / 3f) / s * 2, r2 = y * 2f / 3f / s * 2;
                         float fq = q - Mathf.Floor(q), fr = r2 - Mathf.Floor(r2), fs = (-q - r2) - Mathf.Floor(-q - r2);
                         bool line = fq < 0.08f || fr < 0.08f || fs < 0.08f;
                         a = (line ? 0.2f : 0.04f) * Mathf.Lerp(0.35f, 1f, hd / R);   // 10-29 GPT 「안쪽 격자가 밝아 관문 그림을 가린다」 — 0.45/0.07 → 0.2/0.04 (테두리는 그대로)
