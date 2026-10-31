@@ -64,11 +64,11 @@ namespace SalvageRun.Orbit
                             Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), 6, 4f);
                             if (brokeWinN == 1 && Time.time - brokeStopT > 0.5f && (sim.R == null || sim.R.volleyT <= 0)) { brokeStopT = Time.time; hitStop = Mathf.Max(hitStop, 0.015f); }   // 🐢 09-26 사장님 「해왕성 · 전탄 발사 랙」 — 멈칫이 연달아 걸려 끊겨 보였다 → 0.5초에 한 번 · 절반 · 전탄 중엔 없음
                             shake = Mathf.Max(shake, 0.07f);
-                            OrbitSfx.Play("clank", 0.55f, 0.08f, 0.02f);
+                            BreakSnd("clank", 0.55f, 0.08f, 0.02f);
                         }
                         Burst(at, JunkColor(k), k == SweepSim.Big ? 30 : k == SweepSim.Vault ? 10 : k == SweepSim.Chip ? 1 : 3, k == SweepSim.Big ? 6f : 3f);
                         if (att != Att.None && att != Att.Cable) Burst(at, AttColor(att), 3, 3.5f);
-                        OrbitSfx.Play(k == SweepSim.Big ? "break" : k == SweepSim.Vault ? "unit" : k == SweepSim.Chip ? "pick" : "clank", k == SweepSim.Chip ? 0.3f : 0.7f, 0.03f);
+                        if (k == SweepSim.Big || k == SweepSim.Vault) OrbitSfx.Play(k == SweepSim.Big ? "break" : "unit", 0.7f, 0.03f); else BreakSnd(k == SweepSim.Chip ? "pick" : "clank", k == SweepSim.Chip ? 0.3f : 0.7f, 0.03f, 0.06f);
                         if (k == SweepSim.Big) shake = Mathf.Max(shake, 0.2f);
                         break;
                     }
@@ -389,6 +389,14 @@ namespace SalvageRun.Orbit
         {   // 🛰 관문 잔해 — 픽셀랩 Resources/gate/gate_0~7 (항로 순위)
             if (gatePx.TryGetValue(n, out var s) && s != null) return s;
             s = Resources.Load<Sprite>("gate/gate_" + Mathf.Clamp(n, 0, 10)); gatePx[n] = s; return s;
+        }
+        // 🎵 11-01 사장님 시안 1 — 연쇄가 쌓일수록 부서지는 소리가 음계로 오른다 (다섯 개마다 한 단 · 그림 · 규칙은 그대로)
+        static readonly int[] ChainScale = { 0, 2, 4, 7, 9, 12, 14, 16 };
+        void BreakSnd(string name, float vol, float gap, float jitter)
+        {
+            int chain = sim.R != null ? sim.R.chain : 0;
+            if (chain < 5) { OrbitSfx.Play(name, vol, gap, jitter); return; }
+            OrbitSfx.PlayAt(name, vol, Mathf.Pow(2f, ChainScale[Mathf.Min(ChainScale.Length - 1, chain / 5)] / 12f), Mathf.Max(gap, 0.05f));
         }
         void OnTier(int tier)
         {

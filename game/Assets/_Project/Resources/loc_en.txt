@@ -1975,7 +1975,7 @@ go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지.	g
 go|밝은 칸이 *지금 살 수 있는 칸*. 누르면 오른쪽에 설명이 뜨고, 아래 *구매* 단추로 산다.	go|Bright nodes are *ones you can buy now*. Click one for details on the right, then hit *Buy* below.
 go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고.	go|Buy the same node again to level it up. Nodes get a bit pricier the more you buy.
 go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|In the Armory you can pick *up to three* weapons. They all cost the same, so take what suits you.
-go|다 봤으면 조종실 오른쪽 *[증권으로]* 탭도 가 봐. 한 주임이 기다린다.	go|When you're done, try the *[To Stocks]* tab on the right of the cockpit. Han is waiting.
+go|다 봤으면 조종실로 돌아가서 다시 *출동*해.	go|When you're done, head back to the cockpit and *launch* again.
 han|오늘은 구경만 하셔도 돼요. 조종실로 돌아가서 *출동* 누르시면 됩니다!	han|Just looking is fine today. Head back to the cockpit and hit *Launch*!
 go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어.	go|The wandering trader is here! There's at least one good item today.
 go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골라.	go|*One refresh is free*. The trader leaves when you launch, so pick now.
@@ -2050,3 +2050,6 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 판이 끝나면 한 층 아래로	Each run goes one floor deeper
 구매 · 청소선	Purchased · Sweeper
 궤도 청소부 · 영업 시작	Orbit Sweeper · Open for Business
+yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[To Stocks]* tab on the right too. Your gift shares are in there.
+<size=12><color=#bfecff>피해 없음</color></size>	<size=12><color=#bfecff>No damage</color></size>
+다음 	Next 

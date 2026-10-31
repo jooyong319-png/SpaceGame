@@ -69,7 +69,16 @@ namespace SalvageRun.Orbit
                 Frame(cg, new Color(1f, 0.76f, 0.35f, (0.25f + 0.5f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
                 GUI.color = new Color(1, 1, 1, Mathf.Min(1, (float)R.chainT * 3));
                 Lbl(new Rect(cg.x + 8, cg.y + 4, 60, 18), Loc.T("<size=11><color=#8a93a3>연쇄</color></size>"), label);
-                Lbl(new Rect(cg.x + 8, cg.y - 3, cg.width - 16, 32), "<size=" + (17 + tier) + "><b><color=#ffdf95>" + R.chain + "</color></b></size>", cost);
+                int popSz = Mathf.RoundToInt(6 * Mathf.Clamp01(chainPopT / 0.6f));   // 11-01 시안 2 — 숫자는 고비를 넘을 때만 튄다 (매번 튀면 눈이 피곤)
+                Lbl(new Rect(cg.x + 8, cg.y - 3 - popSz / 2, cg.width - 16, 32 + popSz), "<size=" + (17 + tier + popSz) + "><b><color=#ffdf95>" + R.chain + "</color></b></size>", cost);
+                {   // 다음 고비까지 남은 양
+                    int cLo = R.chain >= 200 ? 200 : R.chain >= 80 ? 80 : R.chain >= 30 ? 30 : 10, cHi = R.chain >= 80 ? 200 : R.chain >= 30 ? 80 : 30;
+                    float cK = cHi > cLo ? Mathf.Clamp01((R.chain - cLo) / (float)(cHi - cLo)) : 1, ca = Mathf.Min(1, (float)R.chainT * 3);
+                    GUI.color = new Color(0.14f, 0.19f, 0.24f, ca); GUI.DrawTexture(new Rect(cg.x + 8, cg.y + 28, cg.width - 16, 3), white);
+                    GUI.color = new Color(1f, tier >= 2 ? 0.7f : 0.87f, tier >= 2 ? 0.42f : 0.58f, ca); GUI.DrawTexture(new Rect(cg.x + 8, cg.y + 28, (cg.width - 16) * cK, 3), white);
+                    GUI.color = new Color(1, 1, 1, ca);
+                    if (cHi > cLo) Lbl(new Rect(cg.x + 8, cg.y + 31, 70, 18), "<size=10><color=#8a93a3>" + Loc.T("다음 ") + cHi + "</color></size>", label);
+                }
                 Lbl(new Rect(cg.x + 8, cg.y + 31, cg.width - 16, 18), Loc.T("<size=10><color=#8a93a3>최고 ") + Mathf.Max(R.chainBest, sim.M.bestChain) + "</color></size>", cost);
                 GUI.color = Color.white;
                 chainDone:;
@@ -497,6 +506,18 @@ namespace SalvageRun.Orbit
             int il = sim.Lv("a_read"); var mk = sim.Mk; if (il <= 0 || mk == null) return null;
             var nn = mk.NextNews;
             return Loc.T("다음 출동 중 속보") + (il >= 2 ? " · " + (nn.up != null ? Loc.T("<color=#ff5c5c>오를</color>") : Loc.T("<color=#5494ff>내릴</color>")) + Loc.T(" 쪽: ") + SecName(nn) : "") + (il >= 3 ? (Loc.En ? " · \"" + nn.head + "\"" : " · 「" + nn.head + "」") : "");
+        }
+        /// <summary>🛡 11-01 시안 A — 방어막 관문을 겨누면 조준점에 자물쇠 · 「피해 없음」 (푸른 조준점은 SweepGame.DrawTools)</summary>
+        void ShieldAimTag()
+        {
+            if (!game.AimOnShield) return;
+            var a = SimGui(game.aimPx);
+            Brackets(new Rect(a.x - 22, a.y - 22, 44, 44), new Color(0.62f, 0.86f, 1f), 12, 3);
+            const float u = 2; Padlock(new Vector2(a.x - 3.5f * u, a.y - 3.5f * u), u, new Color(0.62f, 0.86f, 1f));
+            string t = Loc.T("<size=12><color=#bfecff>피해 없음</color></size>"); float w = center.CalcSize(new GUIContent(t)).x + 14;
+            var r = new Rect(Mathf.Min(a.x + 28, vw - w - 8), a.y - 11, w, 22);
+            GUI.color = new Color(0.03f, 0.06f, 0.09f, 0.92f); GUI.DrawTexture(r, white); Frame(r, new Color(0.62f, 0.86f, 1f, 0.9f), 1); GUI.color = Color.white;
+            Lbl(r, t, center);
         }
         void NewsBanner()
         {

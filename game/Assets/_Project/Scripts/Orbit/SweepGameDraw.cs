@@ -240,6 +240,23 @@ namespace SalvageRun.Orbit
             for (int i = drs.Count; i < droneGlows.Count; i++) droneGlows[i].enabled = false;
         }
 
+        /// <summary>🛡 11-01 방어막 관문만 겨누고 있나 — 그 안에 잔해가 있으면 평소 조준점 (읽기만 한다)</summary>
+        public bool AimOnShield;
+        bool CalcAimOnShield()
+        {
+            var g = sim.GateJunk; if (g == null || sim.GateReady) return false;
+            double gx = g.x - aimPx.x, gy = g.y - aimPx.y, gr = SweepSim.Rad(g);
+            if (gx * gx + gy * gy > gr * gr) return false;
+            double reach = System.Math.Max(sim.ClawR, SweepSim.PickR);
+            foreach (var d in sim.R.junk)
+            {
+                if (d.dead || d == g) continue;
+                double dx = d.x - aimPx.x, dy = d.y - aimPx.y, rr = reach + SweepSim.Rad(d), dd = dx * dx + dy * dy;
+                if (dd <= rr * rr && (sim.ClawR > 0 || dd < gx * gx + gy * gy)) return false;   // 범위가 없으면 가장 가까운 하나만 맞는다 (Strike)
+            }
+            return true;
+        }
+
         void DrawTools()
         {
             var R = sim.R;
@@ -290,6 +307,7 @@ namespace SalvageRun.Orbit
                 // 소용돌이 — 모인 것들이 가운데서 돈다
                 if (Random.value < 0.5f && n > 0) { float a = Random.value * 6.28f, rr = core * 0.8f; var p = Add(pixel, hp + new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * rr, 0.06f, Grey, 0, 0.3f); p.v = new Vector3(-Mathf.Sin(a), Mathf.Cos(a)) * 2f; }
             }
+            AimOnShield = show && CalcAimOnShield();
             if (!show) return;
             var at = PxToWorld(aimPx.x, aimPx.y);
             bool area = sim.ClawR > 0, auto = sim.AutoClaw;
@@ -314,6 +332,7 @@ namespace SalvageRun.Orbit
                 float heat = (float)sim.SpinFrac;                                          // 🔥 예열 포신 — 달아오를수록 붉게 · 최고 속도면 깜빡 (10-19 T2: 그림이 원래 주황이라 주황 물들이기는 티가 안 났다)
                 float br = (float)sim.BreathFrac;                                          // 😮‍💨 숨 고르기 — 차오를수록 하늘색
                 reticleView.color = fuel && br > 0 ? Color.Lerp(new Color(1f, 1f, 1f, 0.85f), new Color(0.45f, 0.95f, 1f, 1f), br) : fuel ? Color.Lerp(new Color(1f, 1f, 1f, auto ? 0.45f + 0.4f * wind : 0.85f), new Color(1f, 0.32f, 0.26f, heat >= 0.99f ? 0.75f + 0.25f * Mathf.Sin(t * 18f) : 0.95f), heat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
+                if (AimOnShield) reticleView.enabled = false;                              // 🛡 11-01 방어막 관문 — 그림이 원래 주황이라 색을 곱하면 푸르게 안 된다 · 꺾쇠는 hud.ShieldAimTag 가
                 claw.enabled = false;                                                      // 가운데 도는 표시는 조준경 가운데 점이 대신한다
             }
             float ang = wind * Mathf.PI * 2 + Mathf.PI / 2;

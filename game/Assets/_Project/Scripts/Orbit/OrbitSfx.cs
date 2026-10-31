@@ -104,6 +104,19 @@ namespace SalvageRun.Orbit
             v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(Time.unscaledTime));
         }
 
+        /// <summary>11-01 연쇄 음높이 — 정한 음높이에 간격 제한까지 (초당 수백 개 부서질 때 소음이 안 되게)</summary>
+        public static void PlayAt(string name, float volume, float pitch, float minGap)
+        {
+            if (I == null || I.Muted || !I.clips.TryGetValue(name, out var clip)) return;
+            float now = Time.unscaledTime;
+            if (I.lastAt.TryGetValue(name, out var last) && now - last < minGap) return;
+            I.lastAt[name] = now;
+            var v = I.voices[I.next];
+            I.next = (I.next + 1) % I.voices.Count;
+            v.pitch = pitch;
+            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(now));
+        }
+
         public void ToggleMute()
         {
             Muted = !Muted;

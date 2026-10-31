@@ -58,7 +58,9 @@ namespace SalvageRun.Orbit
                         Loc.T("go|밝은 칸이 *지금 살 수 있는 칸*. 누르면 오른쪽에 설명이 뜨고, 아래 *구매* 단추로 산다."),
                         Loc.T("go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고."),
                         Loc.T("go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로."),
-                        Loc.T("go|다 봤으면 조종실 오른쪽 *[증권으로]* 탭도 가 봐. 한 주임이 기다린다.") } },
+                        Loc.T("go|다 봤으면 조종실로 돌아가서 다시 *출동*해.") } },
+                    { "tour2", new[] {                                            // 🧭 11-01 사장님 결정 — 증권 안내는 둘째 판 뒤로 (첫 귀환에 대사 17줄이 몰렸다)
+                        Loc.T("yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있어.") } },
                     { "tour3", new[] {
                         Loc.T("han|오늘은 구경만 하셔도 돼요. 조종실로 돌아가서 *출동* 누르시면 됩니다!") } },
                     { "merch", new[] {
@@ -226,9 +228,10 @@ namespace SalvageRun.Orbit
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
             if (dlgId == null && DlgNow && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 (오래 한 저장에 「첫 출동 수고했어」가 떴다)   // 🧭 첫 출동 뒤 — 정비고부터
+            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs >= 2 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && !sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("dlg:stock")) { sim.M.flags.Add("tour:stock"); DlgStart("tour2"); }
             if (dlgId != null) return;
             if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 10-31 정비고에서 신문을 열면 아래 flow 3 에 걸려 영영 안 나왔다
-            else if (flow == 3) { if (sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("tour:stock")) sim.M.flags.Add("tour:stock"); DlgStart("bay"); }   // 🧭 정비고 첫 설명 (10-19 소감 7)
+            else if (flow == 3) DlgStart("bay");   // 🧭 정비고 첫 설명 (10-19 소감 7)
             else if (flow == 4 && sim.StockOpen && !sim.M.flags.Contains("dlg:stock")) DlgStart("stock");
             else if (flow == 4 && sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done")) { sim.M.flags.Add("tour:done"); DlgStart("tour3"); }   // 🧭 증권 다음 — 출동
             else if (flow == 5 && sim.ShopOpen) DlgStart("shop");
