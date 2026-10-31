@@ -90,7 +90,8 @@ namespace SalvageRun.Orbit
                 var row = new Rect(ls.x + 4, ls.y + 24 + vi * rowH, ls.width - 8, rowH - 2);
                 if (MS.sel == i) { GUI.color = new Color(0.11f, 0.15f, 0.21f); GUI.DrawTexture(row, white); GUI.color = Color.white; }
                 else if (row.Contains(Event.current.mousePosition)) { GUI.color = new Color(1, 1, 1, 0.04f); GUI.DrawTexture(row, white); GUI.color = Color.white; }
-                RowFx(i, row); if (i < stockRowPos.Length) stockRowPos[i] = RoomPt(new Vector2(row.xMax - 40, row.center.y));
+                RowFx(i, row); if (MS.sel == i) { GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(row.x, row.y, 3, row.height), white); GUI.color = Color.white; }   // 11-01 고른 종목 — 속보 테두리와 헷갈렸다
+                if (i < stockRowPos.Length) stockRowPos[i] = RoomPt(new Vector2(row.xMax - 40, row.center.y));
                 double ch = mk.Change(i, 20);
                 string arrow = st.pushLeft > 0 ? (st.push > 0 ? " <color=" + UpHex + ">▲</color>" : " <color=" + DnHex + ">▼</color>") : "";
                 // 10-09 다듬기: 영어 이름 · 설명이 길면 가격 · 작은 차트와 겹쳤다 (Saturn Ring Tours1,017.2) — 가격 앞 · 차트 앞까지만

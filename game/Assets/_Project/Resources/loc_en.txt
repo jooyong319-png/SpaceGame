@@ -1739,7 +1739,7 @@ han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]
  1척	 ×1
 12장 · 첫 장 	12 bills · first: 
 청소선 소유권 이전	Ship ownership transfers to you
-<color=#b8432f>계약 사은품 · 케슬러 그룹 주식</color>	<color=#b8432f>Signing gift · Kessler Group shares</color>
+<color=#7a5f30>계약 사은품 · 케슬러 그룹 주식</color>	<color=#7a5f30>Signing gift · Kessler Group shares</color>
 평가 	Value 
 <size=16>서명</size>	<size=16>Sign</size>
 <size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>	<size=11><color=#8a7f6a>Sign to stamp the contract and get gift shares</color></size>
@@ -2053,3 +2053,5 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[To Stocks]* tab on the right too. Your gift shares are in there.
 <size=12><color=#bfecff>피해 없음</color></size>	<size=12><color=#bfecff>No damage</color></size>
 다음 	Next 
+납부 먼저	Pay First
+<size=16>서명하고 시작</size>	<size=16>Sign & Start</size>

@@ -112,6 +112,7 @@ namespace SalvageRun.Orbit
                 float bw = Mathf.Min(80, (w.width - 190) / opts.Length - 4);   // 단추가 넷이어도 창 안에
                 for (int k = 0; k < opts.Length; k++)
                     if (Bt(new Rect(w.x + 170 + k * (bw + 4), y, bw, 26), Fit(k == cur ? "<color=#ffdf95>" + opts[k] + "</color>" : opts[k], 12, bw - 6, k == cur ? btn : btnOff, 9), k == cur ? btn : btnOff)) { cur = k; changed = true; OrbitSfx.Play("tick", 0.6f); }
+                if (cur >= 0 && cur < opts.Length) { GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(w.x + 170 + cur * (bw + 4), y + 24, bw, 2), white); GUI.color = Color.white; }   // 11-01 글자 색으로만 구분했다
                 y += 40; return cur;
             }
             Slider(Loc.T("전체 소리"), ref vol);

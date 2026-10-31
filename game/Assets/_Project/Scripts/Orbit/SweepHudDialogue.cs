@@ -329,11 +329,10 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(box.xMax - 40, by + bh - 30, 24, 24), "<size=16><color=" + w.hex + ">▼</color></size>", center);
 
             // 기록 · 건너뛰기
-            dlgLogR = new Rect(box.xMax - 214, by - 30, 86, 24); dlgSkipR = new Rect(box.xMax - 120, by - 30, 120, 24);
+            dlgLogR = new Rect(box.xMax - 190, by + bh - 28, 60, 22); dlgSkipR = new Rect(box.xMax - 130, by + bh - 28, 90, 22);   // 11-01 창 위에 떠서 뒤 판에 걸쳤다 — 창 안 아래 줄로
             foreach (var (r, s) in new[] { (dlgLogR, dlgLog ? Loc.T("기록 닫기") : Loc.T("기록")), (dlgSkipR, Loc.T("건너뛰기 ▸▸")) })
             {
-                GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.9f); GUI.DrawTexture(r, white); Frame(r, new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
-                Lbl(r, "<size=12><color=#aab3c2>" + s + "</color></size>", center);
+                Lbl(r, "<size=11><color=#8a93a3>" + s + "</color></size>", center);
             }
             if (dlgLog)
             {
