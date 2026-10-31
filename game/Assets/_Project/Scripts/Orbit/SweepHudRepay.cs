@@ -30,6 +30,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < rpPix.Length; i++) rpPix[i] = new Vector4(Random.value, Random.value, (Random.value - 0.5f) * 420, -Random.value * 320);
         }
         bool RpMiniOn => rpAt >= 0 && rpMini;
+        string CutTxt(string s) => s.Replace("30%", Mathf.RoundToInt((float)sim.CutRate * 100) + "%");   // 10-31 번역 글의 30% 를 실제 몫으로 (칸 · 부품으로 줄어든다)
         void RepayOverlay()
         {
             if (rpAt < 0) return;
@@ -57,7 +58,7 @@ namespace SalvageRun.Orbit
                 Frame(s, new Color(HoloRed.r, HoloRed.g, HoloRed.b, 0.9f * alpha), 1.5f);
                 GUI.color = new Color(1, 1, 1, alpha);
                 string rpAmt = "<size=11><color=#ffb3a8>−" + KNum.Fmt(rpFrom - rpTo) + "</color></size>"; float rpAmtW = cost.CalcSize(new GUIContent(rpAmt)).x;
-                Lbl(new Rect(s.x + 11, s.y + 8, s.width - 22, 20), Fit("<b><color=#ffd0c8>" + (rpMini ? Loc.T("자동 상환 · 판 수입 30%") : Loc.T("KESSLER // 빚 명세서")) + "</color></b>", 12, s.width - 36 - rpAmtW, label, 8), label);   // 10-22 영어 「Auto-repay · 30% of run income」 끝이 오른쪽 금액과 겹쳤다 — 제목은 금액 앞까지
+                Lbl(new Rect(s.x + 11, s.y + 8, s.width - 22, 20), Fit("<b><color=#ffd0c8>" + (rpMini ? CutTxt(Loc.T("자동 상환 · 판 수입 30%")) : Loc.T("KESSLER // 빚 명세서")) + "</color></b>", 12, s.width - 36 - rpAmtW, label, 8), label);   // 10-22 영어 「Auto-repay · 30% of run income」 끝이 오른쪽 금액과 겹쳤다 — 제목은 금액 앞까지
                 Lbl(new Rect(s.x + 14, s.y + 8, s.width - 28, 20), rpAmt, cost);
                 if (rpMini) Lbl(new Rect(s.x + 14, s.y + 28, s.width - 28, 34), Loc.T("<size=24><b><color=#ffffff>빚 ") + KNum.Fmt(cur) + "</color></b></size>", label);
                 else
