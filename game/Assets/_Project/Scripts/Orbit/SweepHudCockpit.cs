@@ -145,7 +145,7 @@ namespace SalvageRun.Orbit
             FrontPick();                                                // ★ 1면 조작
 
             // ⑤ ‹ 정비고로 · 증권 하러 가기 › — 화면 양옆 탭 (누르면 옆 방으로 슥)
-            int canN = 0; for (int b = 0; b < 4; b++) canN += CanCount(b);
+            int canN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) if (sim.State(i) == NodeSt.Can) canN++;   // 10-31 가지 넷만 세어 무기 · 항로 · 연료 칸이 빠졌다
             if (sim.ShopOpen) { if (NavTab(false, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), canN > 0 ? Loc.T("<color=#f2c14e>정비 ") + canN + (Loc.En && canN == 1 ? " node</color>" : Loc.T("칸</color>")) : "", SweepGame.Amber)) GoFlow(5); }   // 한 칸씩 — 정비고 ‹ 가게 ‹ 조종실 › 증권 (09-25 사장님: 곧장 정비고로 가니 이상하다)
             else if (NavTab(false, Loc.T("정비고로"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
             if (TourStage > 0 && dlgId == null) TourTab(TourStage == 2);         // 🧭 10-19 첫 출동 안내 — 갈 탭이 깜빡인다
@@ -158,7 +158,7 @@ namespace SalvageRun.Orbit
             {
                 float cxm = ox + 480, fy0 = 458, fw = 150, fh = 62, side = 16;
                 var hit = new Rect(cxm - fw / 2, fy0, fw, fh + side);
-                bool hover = !due && hit.Contains(Event.current.mousePosition);
+                bool hover = !due && paidT < 2.4f && hit.Contains(Event.current.mousePosition);   // 10-31 납부 직후 0.6초는 눌리지 않는데 눌리는 그림이 나왔다
                 bool press = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
                 float dip = press ? 10 : 0;                                   // 누르면 몸통이 받침 속으로
                 float glow = due ? 0 : 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f);
