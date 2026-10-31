@@ -166,7 +166,7 @@ namespace SalvageRun.Orbit
                     continue;
                 }
                 var pos = Vector3.Lerp(m.a, m.b, u * u); m.sr.transform.position = pos; m.sr.transform.Rotate(0, 0, 540f * dt);
-                Add(pixel, pos, 0.1f, new Color(1f, 0.55f + 0.3f * Random.value, 0.2f, 0.9f), 0, 0.3f).v = (m.a - m.b).normalized * 0.8f + (Vector3)(Random.insideUnitCircle * 0.3f);
+                if (Random.value < dt * 60f) Add(pixel, pos, 0.1f, new Color(1f, 0.55f + 0.3f * Random.value, 0.2f, 0.9f), 0, 0.3f).v = (m.a - m.b).normalized * 0.8f + (Vector3)(Random.insideUnitCircle * 0.3f);   // 11-01 프레임마다 하나면 30fps 꼬리가 절반 — 60fps 기준 밀도로
             }
             for (int i = lateBolts.Count - 1; i >= 0; i--) { var b = lateBolts[i]; b.delay -= dt; if (b.delay <= 0) { DrawBolt(b); lateBolts.RemoveAt(i); } }
             for (int i = missiles.Count - 1; i >= 0; i--)

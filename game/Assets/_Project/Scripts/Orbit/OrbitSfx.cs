@@ -95,6 +95,7 @@ namespace SalvageRun.Orbit
         AudioSource Voice(AudioClip clip, float pitch, float now)
         {
             int b = 0; for (int i = 1; i < voices.Count; i++) if (voiceEnd[i] < voiceEnd[b]) b = i;
+            if (voiceEnd[b] > now) voices[b].Stop();   // 12개가 다 차면 곧 끝날 소리를 끊는다 — 그냥 두면 음높이가 바뀐다
             voiceEnd[b] = now + clip.length / Mathf.Max(0.1f, pitch); return voices[b];
         }
         /// <summary>11-01 연쇄 고비 소리 — 겹침 줄임에 묻히지 않게 하한 0.7 (가장 큰 순간에 가장 작아졌다)</summary>
