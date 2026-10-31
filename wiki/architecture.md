@@ -45,6 +45,7 @@ tools/pacing/            봇 · 시험 — Program · Tests · Hand · Worth
 - **플레이 캡처**: `sweep.state/meta`를 `sweep.backup.*`에 복사 → Play → `EditorApplication.update`로 단계 진행 → `ScreenCapture.CaptureScreenshot` → 끝나면 되돌림. 🔴 **찍는 틱과 화면을 바꾸는 틱을 나눌 것** (같은 틱이면 바뀐 첫 프레임이 찍힌다).
 - 🔴 시험 플레이를 멈추면 게임이 한 번 더 저장한다 → 멈춘 **뒤** 백업으로 되돌린다. 새 게임 촬영은 `.good` 도 백업 · 첫 판 연습이 시뮬을 멈추니 `M.flags` 에 `coach` · `g:yoon0` 을 넣고 찍는다.
 - 키 입력 시험: `InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.Space))` → 다음 단계에 빈 상태로 뗀다 (10-31 설정창 뒤 Space · 대조 시험까지 됨). 파일에 못 쓰니 결과는 `EditorPrefs` 에 적어 다음 명령에서 읽는다.
+- 마우스 클릭 시험: `typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView")` 창을 `EditorWindow.GetWindow` 로 잡아 `SendEvent(new Event { type = EventType.MouseDown … })` · `MouseUp` (창 크기 비율로 자리 계산 · 10-31 격납고 구매 대조 시험)
 - 시험용 훅: `hud.TestLotto` · `TestEnd` · `testTip/testTipId` · `testShopHot`(가게 깜빡일 칸) · `Deny/WhyNot` · `game.TestAim`.
 - RunCommand 안에서 `System.Reflection` 네임스페이스는 막혀 있다 (`Type.GetMethod`는 된다).
 
