@@ -243,6 +243,7 @@ static class Program
             hold = false;
             if (Environment.GetEnvironmentVariable("DBG") == "gate" && sim.S.bill < 4) Console.WriteLine($"  {Min(),5:0.0}분 청구서 {sim.S.bill} 관문판 {gateRun} 관문 {(sim.GateJunk != null ? sim.GateJunk.hp + "/" + sim.GateJunk.max : "-")} max {sim.S.gateMax:0} 돈 {sim.S.cash:0} 청구 {sim.BillAmount:0} 살칸없음 {CappedOut(sim)} 화력 {sim.Pow:0.0}");
             if (R.clean) { log.Add($"{Min(),6:0.0}분  ✨ 청산 출동 끝 — 빚 청산"); break; }
+            if (Environment.GetEnvironmentVariable("DBG") == "first" && sim.M.company == 1 && sim.S.bill < 3) { int canN = 0, ownN = 0; double cmin = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { if (sim.S.lv[i] > 0) ownN++; if (sim.State(i) == NodeSt.Can) { canN++; double c = sim.TileCost(i); if (cmin == 0 || c < cmin) cmin = c; } } Console.WriteLine($"FIRST	{seed}	{sim.S.runs}	{Min():0.0}	{R.t:0}	{R.Earned:0}	{sim.S.cash:0}	{sim.S.bill}	{sim.BillAmount:0}	{sim.S.billDue}	{ownN}	{canN}	{cmin:0}"); }   // 🧭 11-01 첫 30분 실측
             segEarn[seg] += R.Earned; segRuns[seg]++;
             if (econOn && R.Earned > 0)
             {

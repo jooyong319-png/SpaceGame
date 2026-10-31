@@ -91,6 +91,8 @@ tools/pacing/            봇 · 시험 — Program · Tests · Hand · Worth
 - 관문이 없는 저장에서 관문 찍기: 출동 중 잔해 하나를 `k=Big · sig=GateSig`로 바꾼다 · 판정 원은 `WorldToScreen` 좌표를 적어 PIL 로 그린다 (10-25 `scratchpad/gatehit`)
 - 글자 잘림 검사 `ClipProbeTour.Run()` → `Builds/clip_probe.txt` (10-26부터 영어 화면에 그려진 한글도 「[한글]」로 같이 · 언어 고르기 줄은 뺌) · 번역 빠짐 `tools/locmiss.py` · 줄표 검사 스크립트는 10-22 루프 기록
 
+- 봇 첫 회사 판별 기록: `DBG=first dotnet pacing.dll <씨앗>` → `FIRST` 줄(판 · 분 · 판초 · 벌이 · 돈 · 청구서 · 금액 · 기한 · 산 칸 · 살 칸 · 최저가) · 11-01
+
 ### 🤖 GPT (Codex CLI · 10-25)
 
 - `codex` (npm 전역 · ChatGPT 로그인 · 기본 모델 gpt-6-astra · `image_generation` 켜짐). 부를 땐 `codex exec --skip-git-repo-check "…"` — 기본이 읽기 전용 · 사진은 `-i 파일` · 깊게는 `-c model_reasoning_effort=high` · 코드 검토는 `codex review`
