@@ -525,12 +525,12 @@ namespace SalvageRun.Orbit
             if (actT <= 0) return;
             actT -= UiDt;
             float k = Mathf.Clamp01((3.5f - actT) / 0.35f) * Mathf.Clamp01(actT / 0.6f);      // 들어오고 · 사라지고
-            float cy = RefH * 0.42f, h = 150 * k;
+            float cy = RefH * 0.42f + 14, h = 150 * k;   // 11-01 위 공로주 카드 아랫줄을 잘랐다
             GUI.color = new Color(0, 0, 0, 0.72f * k); GUI.DrawTexture(new Rect(0, cy - h / 2, vw, h), white);
             Color ac = actN == 1 ? new Color(1f, 0.6f, 0.4f) : actN == 2 ? new Color(1f, 0.76f, 0.35f) : new Color(0.55f, 0.75f, 1f);
             GUI.color = new Color(ac.r, ac.g, ac.b, k); GUI.DrawTexture(new Rect(0, cy - h / 2, vw, 2), white); GUI.DrawTexture(new Rect(0, cy + h / 2 - 2, vw, 2), white);
             float sweep = (3.5f - actT) * 900 % (vw + 400) - 200;                                  // 지나가는 빛줄기
-            GUI.color = new Color(ac.r, ac.g, ac.b, 0.25f * k); GUI.DrawTexture(new Rect(sweep, cy - h / 2, 120, h), white);
+            for (int sw = 0; sw < 3; sw++) { float sw2 = 150 - sw * 50; GUI.color = new Color(ac.r, ac.g, ac.b, 0.09f * k); GUI.DrawTexture(new Rect(sweep + (150 - sw2) / 2, cy - h / 2, sw2, h), white); }   // 11-01 딱딱한 사각형이었다 — 세 겹으로 가장자리를 푼다
             GUI.color = new Color(1, 1, 1, k);
             string hex = ColorUtility.ToHtmlStringRGB(ac);
             string t1 = actN == 1 ? Loc.T("🛰 관문 붕괴") : actN == 2 ? Loc.T("2막 · 외행성") : Loc.T("3막 · 심우주");
