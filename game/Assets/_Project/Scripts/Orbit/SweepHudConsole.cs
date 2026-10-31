@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit
 
             GUI.color = new Color(1, 1, 1, fl);
             float x = p.x + 12, w = p.width - 24, y0 = p.y + 8;
-            Lbl(new Rect(x, y0, w, 20), paidT > 0 ? Loc.T("<size=12><b><color=#bff4ff>KESSLER // 다음 청구</color></b></size>") : Loc.T("<size=12><b><color=#bff4ff>KESSLER // 청구</color></b></size>"), label);   // 11-01 GPT 「납부 직후 부족 글자가 납부 실패처럼 읽힌다」
+            Lbl(new Rect(x, y0, w, 20), paidT > 0 ? Loc.T("<size=12><b><color=#bff4ff>다음 청구서</color></b></size>") : Loc.T("<size=12><b><color=#bff4ff>KESSLER // 청구</color></b></size>"), label);   // 11-01 GPT 「납부 직후 부족 글자가 납부 실패처럼 읽힌다」
             if (M.endless)
             {   // ∞ 무한 궤도 — 청구서 자리에 층
                 Lbl(new Rect(x, y0 + 26, w, 20), Loc.T("<size=12><color=#d8ccff>무한 궤도</color></size>"), label);

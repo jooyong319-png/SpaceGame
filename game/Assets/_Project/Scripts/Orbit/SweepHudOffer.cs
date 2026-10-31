@@ -99,8 +99,8 @@ namespace SalvageRun.Orbit
             double skip = double.MaxValue; foreach (var id in sim.S.offer) skip = System.Math.Min(skip, sim.ScrapValue(id));
             var sb = new Rect(vw / 2 - 120, y0 + ch + 40, 240, 30);
             GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
-            Frame(sb, new Color(0.55f, 0.62f, 0.72f), 1);   // 11-01 꺼진 단추처럼 보였다
-            if (Bt(sb, Fit("<color=#dde3ea>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
+            Frame(sb, new Color(0.55f, 0.62f, 0.72f, k), 1);   // 11-01 꺼진 단추처럼 보였다
+            if (k > 0 && Bt(sb, Fit("<color=#dde3ea>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
             GUI.color = Color.white;
         }
         static string Pc(double v) => (v * 100).ToString(v < 0.01 ? "0.0" : "0") + "%";

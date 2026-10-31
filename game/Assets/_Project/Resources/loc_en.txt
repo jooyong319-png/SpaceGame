@@ -2061,4 +2061,4 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 <size=11><color=#8a93a3>호가 보기</color></size>	<size=11><color=#8a93a3>Order book</color></size>
 청구 	Bill 
 이걸로 장착	Equip this
-<size=12><b><color=#bff4ff>KESSLER // 다음 청구</color></b></size>	<size=12><b><color=#bff4ff>KESSLER // NEXT BILL</color></b></size>
+<size=12><b><color=#bff4ff>다음 청구서</color></b></size>	<size=12><b><color=#bff4ff>NEXT BILL</color></b></size>
