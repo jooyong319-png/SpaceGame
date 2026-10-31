@@ -426,7 +426,7 @@ namespace SalvageRun.Orbit
             // 💲 값 딱지 — 칸을 다 그린 뒤 맨 위에 (옆 칸에 깔리지 않게)
             foreach (var (cp, cs, cc) in costLbls)
             {
-                string ct = "<size=10><color=#" + ColorUtility.ToHtmlStringRGB(cc) + ">" + cs + "</color></size>";
+                string ct = "<size=11><color=#" + ColorUtility.ToHtmlStringRGB(cc) + ">" + cs + "</color></size>";
                 float cw = center.CalcSize(new GUIContent(ct)).x + 8; var cr = new Rect(cp.x - cw / 2, cp.y - 7, cw, 16);
                 GUI.color = new Color(BpStrip.r, BpStrip.g, BpStrip.b, 0.92f); GUI.DrawTexture(cr, white); GUI.color = Color.white; Lbl(cr, ct, center);
             }
