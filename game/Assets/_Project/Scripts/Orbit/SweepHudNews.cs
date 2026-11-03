@@ -183,7 +183,7 @@ namespace SalvageRun.Orbit
                 Loc.T("기사 · 특종   ") + M.news.Count + " · " + M.scoops + " / 6",
             };
             for (int i = 0; i < rows.Length; i++) Lbl(new Rect(cx, 140 + i * 24, cw, 22), rows[i], center);
-            Lbl(new Rect(cx, 272, cw, 18), Loc.T("지난 회사들"), head);
+            if (M.history.Count > 0) Lbl(new Rect(cx, 272, cw, 18), Loc.T("지난 회사들"), head);   // 11-04 한 번에 깨면 아래가 비어 제목만 떴다
             for (int i = 0; i < M.history.Count && i < 8; i++)
             {
                 var h = M.history[i];

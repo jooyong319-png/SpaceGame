@@ -233,6 +233,7 @@ namespace SalvageRun.Orbit
         Rect chipArea;                                                          // 10-10 이번 프레임 칩들이 차지한 곳 — 관문 이름표가 피해 간다
         void MyStockChips()
         {
+            if (sim.GiftStock >= 0 && Time.unscaledTime - giftT0 <= 4.5f) { chipArea = new Rect(vw - 14, 124, 0, 0); return; }   // 🥞 11-04 공로주 카드(92~188) 아래로 칩 끝이 삐져나왔다 · 카드가 있는 4초는 쉼
             float y = 124, right = vw - 14;                                   // 연쇄 계기 · 압축 막대 아래
             chipArea = new Rect(right, y, 0, 0);
             if (sim.Grit > 0.005) { var gr = new Rect(right - 130, y, 130, 22); GUI.color = new Color(0.2f, 0.05f, 0.05f, 0.85f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.4f, 0.3f), 1); GUI.color = Color.white; Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width, 20), Loc.T("<size=12><color=#ffb3a8>근성 화력 <b>+") + Mathf.RoundToInt((float)sim.Grit * 100) + "%</b></color></size>", label); y += 25; }
