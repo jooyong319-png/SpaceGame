@@ -126,7 +126,7 @@ namespace SalvageRun.Orbit
                 v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg);
                 int order = 10 + Mathf.Clamp((int)(d.y / 6), 0, 99);
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
-                v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
+                v.sortingOrder = (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty) ? 110 : behind ? 3 : order;      // 지구 뒤로 지나가는 것 · 🥞 11-04 호송 금고 · 연료통 · 현상금은 놓치면 손해 — 관문(10~109)과 지구에 가려지지 않게 맨 앞
                 while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.8f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
                 var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty; cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
                 while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));

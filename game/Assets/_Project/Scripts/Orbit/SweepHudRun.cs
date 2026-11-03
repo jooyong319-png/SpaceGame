@@ -200,7 +200,7 @@ namespace SalvageRun.Orbit
                 string t = q.text + (q.n > 1 ? "  ×" + q.n : "");
                 float w = label.CalcSize(new GUIContent("<size=13><b>" + t + "</b></size>")).x + 22;
                 var r = new Rect(12 + sx, y, w, 22);
-                GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.8f * a); GUI.DrawTexture(r, white);
+                GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.95f * a); GUI.DrawTexture(r, white);
                 GUI.color = new Color(q.c.r, q.c.g, q.c.b, a); GUI.DrawTexture(new Rect(r.x, r.y, 3, r.height), white);
                 GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(r.x + 10, r.y + 1, w, 20), "<size=13><b><color=#" + ColorUtility.ToHtmlStringRGB(q.c) + ">" + t + "</color></b></size>", label);
                 y += 25;
@@ -268,7 +268,8 @@ namespace SalvageRun.Orbit
                     var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp(gTop, gMinY, RefH - 120), 220, gH);   // 10-10 방어막이면 두 줄 — 30 이면 아랫줄이 잘렸다 · 사건 예고 띠가 떠 있으면 띠 아래로 (띠 제목을 덮었다)
                     if (chipArea.width > 0 && gr.yMax > chipArea.yMin - 4 && gr.y < chipArea.yMax + 4 && gr.xMax > chipArea.xMin - 6) gr.x = Mathf.Max(8, chipArea.xMin - 6 - gr.width);   // 10-10 오른쪽 위 관문 이름표가 주식 칩을 덮었다 — 칩 왼쪽으로
                     if (stockOpen && gr.xMax > StockRect.x - 6 && gr.y < StockRect.yMax) gr.x = Mathf.Max(8, StockRect.x - 6 - gr.width);   // 10-26 4:3 에서 S 시세 창 밑에 반쯤 깔렸다 — 창 왼쪽으로
-                    GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.85f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
+                    if (AnchorOn && gr.x < 398 && gr.yMax > 94 && gr.y < 164) gr.x = 398;   // 🥞 11-04 속보 앵커(왼쪽 위 12~392)가 이름표를 덮었다 — 오른쪽으로 피한다
+                    GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
                     if (!sim.GateReady)
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
                         GUI.color = Color.white;
@@ -354,8 +355,9 @@ namespace SalvageRun.Orbit
             if (hint != null)
             {   // 궤도 · 포대 위에서도 읽히게 — 글자 폭만큼 어두운 띠 (09-26 밤 둘러보기)
                 float hw = center.CalcSize(new GUIContent(hint)).x + 28;
-                GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.72f); GUI.DrawTexture(new Rect(vw / 2 - hw / 2, RefH - 72, hw, 24), white); GUI.color = Color.white;
-                Lbl(new Rect(vw / 2 - 360, RefH - 70, 720, 20), hint, center);
+                bool hintLeft = hw <= vw / 2 - 70; float hx = hintLeft ? vw / 2 - 56 - hw : vw / 2 - hw / 2, hy = hintLeft ? RefH - 72 : RefH - 150;   // 🥞 11-04 포탑을 덮었다 — 왼쪽으로 비키고 · 길면 포탑 위로
+                GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.82f); GUI.DrawTexture(new Rect(hx, hy, hw, 24), white); GUI.color = Color.white;
+                Lbl(new Rect(hx, hy + 2, hw, 20), hint, center);
             }
             if (game.timeScale > 1) Lbl(new Rect(vw - 120, RefH - 46, 106, 18), Loc.T("시험 속도 ×3"), cost);
         }
