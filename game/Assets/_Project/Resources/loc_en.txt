@@ -2118,3 +2118,5 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 블랙홀이 터지기 전까지 삼킬 수 있는 잔해 40개 → 단계마다 +15개 · 넘치면 절반은 값 절반	Debris a black hole can swallow before bursting: 40, +15 per level · overflow pays half for half of it
 조준점에 서리 원 폭발 · 언 잔해는 직격 피해 2배 (폭발 제외), 언 채 부서지면 산산조각 나 주변 타격	A frost circle bursts at the aim point · frozen debris takes double direct damage (not blasts) · frozen kills shatter and hit nearby debris
 번 돈	Earned
+<size=18><color=#9fd4ff><b>초속 폭풍</b></color></size>  <size=13><color=#cfe8ff>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#9fd4ff><b>Supersonic Storm</b></color></size>  <size=13><color=#cfe8ff>Value ×1.5 · debris rushes in</color></size>
+<size=18><color=#ffb080><b>태양풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#ffb080><b>Solar Wind</b></color></size>  <size=13><color=#ffd0b0>Value ×1.5 · debris rushes in</color></size>
