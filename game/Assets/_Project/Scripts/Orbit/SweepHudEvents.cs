@@ -138,7 +138,7 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것
         // 충돌 · 대충돌 = 있는 잔해 그림 둘이 다가와 부딪쳐 폭발 · 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 호송대 = 예인선이 앞장
-        static Texture2D[] exTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
+        static Texture2D[] exTex, blastTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
         float actGoSim, actWarnSim; float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; readonly List<(float at, Vector2 start, int dir, bool fuel)> tugs = new List<(float, Vector2, int, bool)>();   // 10-29 사장님 「호송선 지나가던 중 하나 더 나오면 가던 게 사라짐」 — 한 대만 기억해 새 것이 덮었다 → 여러 대
         bool TugOn { get { foreach (var g in tugs) if (sim.R.t - g.at < 7f) return true; return false; } }
         static Texture2D LoadTex(string p) => Resources.Load<Texture2D>(p);
@@ -146,6 +146,7 @@ namespace SalvageRun.Orbit
         {
             if (exTex != null) return;
             exTex = new Texture2D[9]; for (int i = 0; i < 9; i++) exTex[i] = LoadTex("anim/explode_" + i);
+            blastTex = new Texture2D[14]; for (int i = 0; i < 14; i++) blastTex[i] = LoadTex("anim/blast_" + i);
             tShuttle = LoadTex("event/ev_shuttle"); tWreck = LoadTex("event/ev_wreck"); tTug = LoadTex("event/ev_tug");
             tSatA = LoadTex("junk/junk_sat"); tSatB = LoadTex("junk/junk_sat_comm"); tStation = LoadTex("junk/junk_big_station"); tBig = LoadTex("junk/junk_big");
         }
@@ -195,7 +196,11 @@ namespace SalvageRun.Orbit
                         ActSprite(big ? tStation : tSatA, actPos + new Vector2(-far, -far * 0.22f) * (1 - k), sz, false, Mathf.Clamp01(tw / 0.3f));
                         ActSprite(big ? tBig : tSatB, actPos + new Vector2(far, far * 0.18f) * (1 - k), sz, true, Mathf.Clamp01(tw / 0.3f));
                     }
-                    if (going && tg < 0.75f)
+                    if (going && big && tg < 1f)
+                    {   // 💥 11-04 대충돌 전용 다단 폭발 (PixelLab · 14프레임 14fps) — 표적 원(r120)을 덮는 크기
+                        actOrder = 112; ActSprite(blastTex[Mathf.Clamp((int)(tg * 14), 0, 13)], actPos, 280, false, 1); actOrder = 9;
+                    }
+                    else if (going && !big && tg < 0.75f)
                     {
                         int f = Mathf.Clamp((int)(tg / 0.75f * 9), 0, 8);
                         actOrder = 112; ActSprite(exTex[f], actPos, Mathf.Min(actR * 2.2f, 190), false, 1); actOrder = 9;
