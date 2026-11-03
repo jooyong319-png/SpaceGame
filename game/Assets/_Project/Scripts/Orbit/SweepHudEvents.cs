@@ -224,7 +224,6 @@ namespace SalvageRun.Orbit
         {
             if (sim.R.over) { evWarnT = evGoT = 0; evMarks.Clear(); actEv = -1; tugs.Clear(); return; }
             EnsureEvTex();
-            EventActors();
             float dt = UiDt;
             // ② 발생 — 표적 · 이름표 · 가장자리 빛
             if (evGoT > 0)
@@ -258,7 +257,7 @@ namespace SalvageRun.Orbit
                 if (h > 1)
                 {
                     var band = new Rect(0, y0 + (42 - h) / 2, vw, h);
-                    GUI.color = new Color(0.04f, 0.02f, 0.03f, TugOn ? 0.6f : 0.94f); GUI.DrawTexture(band, white);   // 10-10 0.8 이면 아래 연쇄 상자 숫자가 비쳤다 · 10-19 U1 호송대 · 보급 셔틀이 지나가는 동안은 반투명(띠 밑으로 짐이 가렸다)
+                    GUI.color = new Color(0.04f, 0.02f, 0.03f, TugOn ? 0.82f : 0.94f); GUI.DrawTexture(band, white);   // 10-10 0.8 이면 아래 연쇄 상자 숫자가 비쳤다 · 10-19 U1 호송대 · 보급 셔틀이 지나가는 동안은 반투명(띠 밑으로 짐이 가렸다)
                     GUI.color = new Color(c.r, c.g, c.b, 0.28f);
                     float sw = 120, sc = Time.unscaledTime * 1.5f;
                     GUI.DrawTextureWithTexCoords(new Rect(0, band.y, sw, h), texStripe, new Rect(sc, 0, sw / 32f, h / 32f));

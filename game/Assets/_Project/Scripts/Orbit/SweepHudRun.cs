@@ -54,6 +54,7 @@ namespace SalvageRun.Orbit
             if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.7 → 0.3 (블룸이 있어 화면이 하얗게 날아갔다)
             GUI.color = Color.white;
             var R = sim.R;
+            if (!R.over) { GateShieldFx(); EnsureEvTex(); EventActors(); }   // 🥞 11-04 사장님 「레이어 문제」 — 방어막 → 지나가는 배 → 연쇄 글자 → 경고 띠 순서 (전엔 방어막이 맨 위 · 배가 연쇄 글자를 덮었다)
             if (!R.over && R.chain >= 10 && R.chainT > 0)
             {
                 int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
@@ -221,6 +222,17 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 출동 중 위 띠
 
+        /// <summary>🛡 관문 둘레 푸른 막 — 관문 그림의 일부라 배 · 띠 · 글자보다 아래</summary>
+        void GateShieldFx()
+        {
+            var gj = sim.GateJunk;
+            if (gj == null || sim.Practice || sim.GateReady) return;
+            Vector3 gsp = game.WorldToScreen(game.PxToWorld(gj.x, gj.y));
+            float sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f), gx = gsp.x / scale, gy = (Screen.height - gsp.y) / scale - oy;
+            if (texHex == null) texHex = MakeHex(128);   // 🛡 10-17 시안 A — 동그라미 대신 육각 막 · 벌집 무늬가 맥박
+            GUI.color = new Color(0.45f, 0.82f, 1f, 0.55f + 0.3f * sp); GUI.DrawTexture(new Rect(gx - 97, gy - 97, 194, 194), texHex);
+            GUI.color = Color.white;
+        }
         void RunHud()
         {
             var S = sim.S; var R = sim.R;
@@ -259,10 +271,6 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.85f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
                     if (!sim.GateReady)
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
-                        float sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f), gx = gsp.x / scale, gy = (Screen.height - gsp.y) / scale - oy;
-                        if (texHex == null) texHex = MakeHex(128);                        // 🛡 10-17 시안 A — 동그라미 대신 육각 막 · 벌집 무늬가 맥박
-                        GUI.color = new Color(0.45f, 0.82f, 1f, 0.55f + 0.3f * sp); GUI.DrawTexture(new Rect(gx - 97, gy - 97, 194, 194), texHex);
-                        GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);   // 10-10 고리가 이름표를 덮어 글자가 흐렸다 — 이름표를 위로
                         GUI.color = Color.white;
                         string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color>"), 11, gr.width - 16, label, 8), g2 = Fit(Loc.T("<size=10><color=#9fdcff>청구서 ").Replace("<size=10>", "") + sim.GateBill + Loc.T("장 납부 시 해제</color></size>").Replace("</size>", ""), 10, gr.width - 16, label, 8);
                         Lbl(new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label);
