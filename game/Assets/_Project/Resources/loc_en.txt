@@ -2095,3 +2095,4 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄	Sixty fragments top right · sweep them while clumped for a chain
 판마다 연료 보급 캡슐이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Fuel capsules orbit each run (+1 capsule per level) · Aim at one for +4s of fuel; missed capsules disappear
 지구 보급 · 블랙홀	Earth supply · Black hole
+금고 위성 행렬 통과 · 놓치기 전에 격파	A line of vault satellites passes · destroy them before they leave
