@@ -115,6 +115,7 @@ namespace SalvageRun.Orbit
                 if (Bt(row, GUIContent.none, GUIStyle.none)) { MS.sel = i; OrbitSfx.Play("tick", 0.4f); }
             }
             float ny = ls.y + 24 + vis.Count * rowH + 6;
+            tutTop = top; tutList = Rect.MinMaxRect(ls.x, ls.y, ls.xMax, ny); tutNews = Rect.MinMaxRect(ls.x, ny, ls.xMax, ls.yMax); tutFrozen = new Rect(top.xMax - 122, top.y + 4, 118, 30);   // 🎓 튜토리얼 강조 구역
             GUI.color = LineC; GUI.DrawTexture(new Rect(ls.x + 6, ny, ls.width - 12, 1), white); GUI.color = Color.white;
             L(ls.x + 8, ny + 4, 120, Loc.T("<size=11><b><color=#ff8a7a>속보</color></b></size>"));
             int nShow = Mathf.Max(1, Mathf.FloorToInt((ls.yMax - (sim.Lv("a_read") > 0 && open ? 40 : 4) - (ny + 24)) / 30f));   // 남은 높이만큼 — 내부자 줄 · 종목 열 줄이면 줄어든다
@@ -145,7 +146,7 @@ namespace SalvageRun.Orbit
 
             // ── 가운데 — 봉 차트 · 이동평균 · 거래량
             int si = Mathf.Clamp(MS.sel, 0, MS.st.Count - 1); var ss = MS.st[si]; var sd = Market.Defs[si];
-            var cb = new Rect(X0 + 228, 54, 492, 380); Box(cb);
+            var cb = new Rect(X0 + 228, 54, 492, 380); Box(cb); tutChart = cb;
             double sch = mk.Change(si, 20), ref0 = ss.price / (1 + sch);
             string cnT = "<size=15><b>" + sd.name + "</b></size>"; float cnW = label.CalcSize(new GUIContent(cnT)).x, pxX = Mathf.Max(136, 10 + cnW + 12);   // 🌐 종목 이름 폭만큼 값을 민다
             L(cb.x + 10, cb.y + 8, cnW + 4, cnT);
@@ -243,7 +244,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(vr.xMax + 4, vr.y + 6, 54, 22), Loc.T("<size=10><color=#7a8494>거래량</color></size>"), label);
 
             // ── 오른쪽 — 호가 · 주문
-            var ob = new Rect(X0 + 726, 54, 226, 380); Box(ob);
+            var ob = new Rect(X0 + 726, 54, 226, 380); Box(ob); tutOrder = ob;
             var obh = new Rect(ob.x + 4, ob.y + 2, ob.width - 8, 22);   // 11-01 호가는 분위기용 값 — 기본은 접고 누르면 편다
             L(obh.x + 4, obh.y + 2, 200, Loc.T("<size=11><color=#8a93a3>호가 보기</color></size>")); Rt(obh.x, obh.y + 2, obh.width - 4, "<size=11><color=#8a93a3>" + (obOpen ? "▾" : "▸") + "</color></size>");
             if (Bt(obh, GUIContent.none, GUIStyle.none)) { obOpen = !obOpen; OrbitSfx.Play("tick", 0.3f); }
@@ -330,7 +331,7 @@ namespace SalvageRun.Orbit
             }
 
             // ── 아래 — 내 잔고
-            var bb = new Rect(X0 + 228, 440, 724, 152); Box(bb);
+            var bb = new Rect(X0 + 228, 440, 724, 152); Box(bb); tutHold = bb;
             float[] cx2 = { 10, 230, 305, 380, 470, 550, 624 };
             string[] hd = { Loc.T("내 잔고"), Loc.T("보유"), Loc.T("평균가"), Loc.T("현재가"), Loc.T("평가금액"), Loc.T("손익"), Loc.T("수익률") };
             for (int k = 0; k < hd.Length; k++) { if (k == 0) L(bb.x + cx2[0], bb.y + 4, 120, "<size=10><color=#5f6878>" + hd[0] + "</color></size>"); else Rt(bb.x, bb.y + 4, cx2[k], "<size=10><color=#5f6878>" + hd[k] + "</color></size>"); }

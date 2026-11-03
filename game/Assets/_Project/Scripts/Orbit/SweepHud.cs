@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
         public bool Blocking => sim != null && (sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || bayOpen || settingsOpen);
-        public bool ModalUp => settingsOpen || hireOpen || buyAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
+        public bool ModalUp => settingsOpen || hireOpen || buyAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
 
         // 결산
         bool bankruptArmed; public bool newsOpen, manualFire = true;
@@ -171,7 +171,8 @@ namespace SalvageRun.Orbit
             if (oy > 0.5f && Event.current.type == EventType.Repaint) { GUI.color = new Color(0.01f, 0.012f, 0.02f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, oy + 4), white); GUI.DrawTexture(new Rect(-4, RefH, vw + 8, oy + 4), white); GUI.color = Color.white; }
             if (dlgId != null && (Event.current.isMouse || Event.current.isKey || Event.current.type == EventType.ScrollWheel)) Event.current.Use();   // 대화 중엔 뒤 단추가 눌리지 않게
             var ev0 = Event.current; var heldEv = EventType.Ignore;
-            if (settingsOpen && (ev0.isMouse || ev0.type == EventType.ScrollWheel)) { heldEv = ev0.type; ev0.type = EventType.Ignore; }   // 10-31 설정창은 맨 나중에 그려 뒤 단추가 클릭을 먼저 받았다 (격납고 구매 · 전탄) — 설정 차례까지 마우스를 숨긴다
+            if (settingsOpen && (ev0.isMouse || ev0.type == EventType.ScrollWheel)) { heldEv = ev0.type; ev0.type = EventType.Ignore; }
+            else TutHoldBegin(ev0);   // 🎓 튜토리얼 — 강조 구역 밖 마우스는 튜토리얼 차례까지 숨긴다   // 10-31 설정창은 맨 나중에 그려 뒤 단추가 클릭을 먼저 받았다 (격납고 구매 · 전탄) — 설정 차례까지 마우스를 숨긴다
             Effects();
             if (lobby && sim.R.over && !sim.M.won)
             {   // 🚪 로비 — 켜면 여기부터
@@ -211,6 +212,7 @@ namespace SalvageRun.Orbit
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
             if (heldEv != EventType.Ignore) ev0.type = heldEv;
             VolumeButton();
+            TutDraw();                                                         // 🎓 11-04 증권 · 정비고 첫 입장 튜토리얼
             DlgDraw();                                                         // 💬 맨 위
         }
 

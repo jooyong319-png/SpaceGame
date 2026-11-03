@@ -140,7 +140,7 @@ namespace SalvageRun.Orbit
                 if (nw != ws) { PlayerPrefs.SetInt("orbit.win", nw); PlayerPrefs.Save(); ApplyScreen(); }
             }
             Lbl(new Rect(w.x + 24, w.yMax - 30, w.width - 48, 20), Loc.T("<size=11><color=#8a93a3>저장은 자동 · M = 소리 끄기 · Esc = 닫기</color></size>"), label);
-            if (!lobby && sim.R.over && Bt(new Rect(w.x + 24, w.yMax - 66, 130, 26), Loc.T("<size=12>설명 다시 보기</size>"), btnOffC)) { sim.M.flags.Remove("dlg:stock"); sim.M.flags.Remove("dlg:shop"); sim.M.flags.Remove("dlg:news"); settingsOpen = false; OrbitSfx.Play("tick", 0.6f); }   // 💬 증권 · 가게 · 신문 설명을 다시 — 그 방에 다시 들어가면 뜬다
+            if (!lobby && sim.R.over && Bt(new Rect(w.x + 24, w.yMax - 66, 130, 26), Loc.T("<size=12>설명 다시 보기</size>"), btnOffC)) { TutReset(); sim.M.flags.Remove("dlg:shop"); sim.M.flags.Remove("dlg:news"); settingsOpen = false; OrbitSfx.Play("tick", 0.6f); }   // 💬 증권 · 가게 · 신문 설명을 다시 — 그 방에 다시 들어가면 뜬다
             if (!lobby && sim.R.over && Bt(new Rect(w.xMax - 154, w.yMax - 66, 130, 26), Loc.T("<size=12>로비로 나가기</size>"), btnOff)) { game.Save(); settingsOpen = false; lobby = true; lobbyT = 0; }
             if (changed) SaveSettings();
         }

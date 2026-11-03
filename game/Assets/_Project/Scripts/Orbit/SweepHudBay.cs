@@ -209,7 +209,7 @@ namespace SalvageRun.Orbit
             var S = sim.S;
             float right = ox + 948;                                          // 오른쪽 세로 탭(ox+964) · 모니터 테(8) 앞에서 멈춘다
             var pr = new Rect(right - PanelW, 84, PanelW, 460);
-            var area = new Rect(0, 84, pr.x - 2, 460);
+            var area = new Rect(0, 84, pr.x - 2, 460); tutBayPanel = pr;
             GUI.color = BpBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             void BayHead()
             {
@@ -359,7 +359,7 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white;
             }
             // 칸
-            int hover = -1;
+            int hover = -1; tutTileK = -1;
             bool shift = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
             bool showCost = zz >= 0.6f;
             var m0 = GUI.matrix;
@@ -382,6 +382,7 @@ namespace SalvageRun.Orbit
                 float grow = isRoot ? 0 : nodePulse[t.stat] * 6 * zz;
                 float sz = ((isRoot ? tile * 1.25f : diamond ? tile * 0.92f : tile) + grow) * BuyScale(k);
                 var r = new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz);
+                if (can && tutTileK < 0 && area.Contains(pc)) { tutTileK = k; tutTile = r; }   // 🎓 튜토리얼 — 처음 보이는 살 수 있는 칸
                 if (diamond) GUI.matrix = m0 * Matrix4x4.TRS(new Vector3(pc.x, pc.y, 0), Quaternion.Euler(0, 0, 45), Vector3.one) * Matrix4x4.TRS(new Vector3(-pc.x, -pc.y, 0), Quaternion.identity, Vector3.one);
                 GUI.color = owned ? Color.Lerp(BpBox, bcol, 0.3f) : sil ? BpBg : BpBox; GUI.DrawTexture(r, circle ? texDisc : white);
                 float bfl = BuyFlash(k); if (bfl > 0) { GUI.color = new Color(1f, 0.85f, 0.5f, 0.55f * bfl); GUI.DrawTexture(r, circle ? texDisc : white); }   // ✨ 산 순간 금빛
@@ -526,6 +527,7 @@ namespace SalvageRun.Orbit
                     : sim.HasGate
                     ? "<color=#8a93a3>" + Loc.T("</color> 한 줄 ") + sim.TileCap + Loc.T("칸까지 · <color=#ffb36b>🛰 ") + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
                     : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>· 마지막 항로 · 한도 없음</color></size>");
+                tutBayInfo = Rect.MinMaxRect(ox + 10, y - 3, endX, y + 25);   // 🎓
                 if (endX - x > 30) Marquee(new Rect(x, y + 1, endX - x, 22), zs.Replace("</size>", ""), 12, label);   // 🛰 09-26 구역 칸 개수 → 관문 · 길면 흐른다
             }
             if (!sim.M.flags.Contains("bayv6"))   // 10-20 뺄 것 10 — 처음 다섯 번만

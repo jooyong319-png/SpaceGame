@@ -211,7 +211,7 @@ namespace SalvageRun.Orbit
         {
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
             if (dlgGap > 0) { dlgGap -= Time.unscaledDeltaTime; return; }
-            if (dlgId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen || lottoOpen || loanOpen) return;   // 10-19 Y1 설정 창 위에 대사가 겹쳐 떴다
+            if (dlgId != null || tutId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen || lottoOpen || loanOpen) return;   // 10-19 Y1 설정 창 위에 대사가 겹쳐 떴다
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
@@ -231,8 +231,8 @@ namespace SalvageRun.Orbit
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs >= 2 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && !sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("dlg:stock")) { sim.M.flags.Add("tour:stock"); DlgStart("tour2"); }
             if (dlgId != null) return;
             if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 10-31 정비고에서 신문을 열면 아래 flow 3 에 걸려 영영 안 나왔다
-            else if (flow == 3) DlgStart("bay");   // 🧭 정비고 첫 설명 (10-19 소감 7)
-            else if (flow == 4 && sim.StockOpen && !sim.M.flags.Contains("dlg:stock")) DlgStart("stock");
+            else if (flow == 3) { if (!sim.M.flags.Contains("dlg:bay")) TutStart("bay"); }   // 🎓 11-04 대사 5줄 → 직접 해 보는 튜토리얼   // 🧭 정비고 첫 설명 (10-19 소감 7)
+            else if (flow == 4 && sim.StockOpen && sim.Mk != null && !sim.M.flags.Contains("dlg:stock")) TutStart("stock");   // 🎓 11-04 대사 6줄 → 튜토리얼
             else if (flow == 4 && sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done")) { sim.M.flags.Add("tour:done"); DlgStart("tour3"); }   // 🧭 증권 다음 — 출동
             else if (flow == 5 && sim.ShopOpen) DlgStart("shop");
         }
