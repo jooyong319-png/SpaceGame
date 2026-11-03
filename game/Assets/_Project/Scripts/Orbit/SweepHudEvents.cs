@@ -206,7 +206,7 @@ namespace SalvageRun.Orbit
                 {   // 🌪 10-17 사장님 「큰 것 하나 + 자잘한 것들이 오른쪽 → 왼쪽으로 슥」 — 거대한 난파 화물선이 화면을 가로지르며 고철을 흘린다
                     if (!going) break;                                               // 예고 동안은 띠 · 표적만 (오른쪽 밖에서 들어온다)
                     float sg = (float)sim.R.t - actGoSim, x = 1010 - (float)SweepSim.StormShipV * sg, a = Mathf.Clamp01(sg / 0.3f) * Mathf.Clamp01((x + 220) / 160f);   // 11-04 고철과 같은 게임 시간 (멈추면 배만 앞서 갔다)
-                    if (a > 0) { var p = new Vector2(x + 90, (float)sim.StormY + Mathf.Sin(now * 2.3f) * 6); ActSprite(tWreck, p, 260, true, a * 0.92f); }
+                    if (a > 0) { var p = new Vector2(x + 90, (float)sim.StormY + Mathf.Sin(now * 2.3f) * 6); ActSprite(tWreck, p, 260, false, a * 0.95f);   /* 🎨 11-04 256px 새 그림 — 앞머리가 왼쪽 */ }
                     break;
                 }
             }
