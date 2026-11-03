@@ -223,15 +223,15 @@ namespace SalvageRun.Orbit
                 float fa = Mathf.Clamp01(t / 0.3f);
                 if (tugFuel)
                 {   // ⛽ 10-17 사장님 「더 큰 걸 끌고 가게」 — 셔틀 밑에 큰 연료 탱크를 매달고 (연료통 잔해는 그대로 하나)
-                    var p = tugStart + new Vector2(tugDir * 170 * t, -34);   // 10-19 사장님 「큰 아이콘 대신 굵은 초록 테두리 · 끄는 연료를 크게」 — 장식 짐 그림은 빼고, 쏴서 먹는 연료통(크게 · 초록 고리)에 줄을 잇는다
-                    TowLine(p + new Vector2(-tugDir * 14, 10), SweepSim.Fuel, new Color(0.55f, 1f, 0.6f, 0.75f * fa));
-                    ActSprite(tShuttle, p, 96, tugDir < 0, fa);
+                    var p = tugStart + new Vector2(tugDir * (92 + 170 * t), -10);   /* 🎨 11-04 연료통 앞에서 줄로 끈다 — 바로 위에 붙어 장착 장비처럼 보였다 */   // 10-19 사장님 「큰 아이콘 대신 굵은 초록 테두리 · 끄는 연료를 크게」 — 장식 짐 그림은 빼고, 쏴서 먹는 연료통(크게 · 초록 고리)에 줄을 잇는다
+                    TowLine(p + new Vector2(-tugDir * 30, 8), SweepSim.Fuel, new Color(0.55f, 1f, 0.6f, 0.75f * fa));
+                    actOrder = 109; ActSprite(tShuttle, p, 96, tugDir < 0, fa); actOrder = 9;   // 🥞 11-04 관문 · 잔해 뒤로 숨으면 다시 「연료만 지나감」 — 끄는 표적(110)과 조준점 바로 아래
                 }
                 else
                 {   // 🚚 금고 호송대 — 예인선이 행렬 바로 앞에서(전엔 90px 떨어져 멀리서 따로 오는 것 같았다) 큰 금고 컨테이너를 끈다
                     var p = tugStart + new Vector2(tugDir * (78 + 190 * t), -6);   // 10-19 장식 금고 그림 빼고 — 쏴서 먹는 금고(크게 · 금색 고리)에 줄
-                    TowLine(p + new Vector2(-tugDir * 20, 4), SweepSim.Vault, new Color(1f, 0.82f, 0.4f, 0.8f * fa));
-                    ActSprite(tTug, p, 104, tugDir < 0, fa);
+                    TowLine(p + new Vector2(-tugDir * 44, -8), SweepSim.Vault, new Color(1f, 0.82f, 0.4f, 0.8f * fa));
+                    actOrder = 109; ActSprite(tTug, p, 104, tugDir < 0, fa); actOrder = 9;
                 }
             }
         }
