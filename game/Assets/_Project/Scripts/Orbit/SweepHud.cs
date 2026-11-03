@@ -173,6 +173,7 @@ namespace SalvageRun.Orbit
             var ev0 = Event.current; var heldEv = EventType.Ignore;
             if (settingsOpen && (ev0.isMouse || ev0.type == EventType.ScrollWheel)) { heldEv = ev0.type; ev0.type = EventType.Ignore; }
             else TutHoldBegin(ev0);   // 🎓 튜토리얼 — 강조 구역 밖 마우스는 튜토리얼 차례까지 숨긴다   // 10-31 설정창은 맨 나중에 그려 뒤 단추가 클릭을 먼저 받았다 (격납고 구매 · 전탄) — 설정 차례까지 마우스를 숨긴다
+            if (!sim.R.over) Storm();   // 🥞 11-04 모래 폭풍은 세계 바로 위 · 띠와 글자를 덮지 않게
             Effects();
             if (lobby && sim.R.over && !sim.M.won)
             {   // 🚪 로비 — 켜면 여기부터
@@ -182,7 +183,7 @@ namespace SalvageRun.Orbit
                 VolumeButton();
                 return;
             }
-            if (!sim.R.over) { Storm(); WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); MyStockChips(); ShieldAimTag(); }   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
+            if (!sim.R.over) { WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); MyStockChips(); ShieldAimTag(); }   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
             if (sim.M.won) Ending();
             else if (sim.M.careerOpen) Hangar();
             else if (sim.R.over)

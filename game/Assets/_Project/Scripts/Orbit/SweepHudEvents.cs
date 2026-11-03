@@ -153,15 +153,26 @@ namespace SalvageRun.Orbit
         void ActSprite(Texture2D t, Vector2 p, float size, bool flip, float a)
         {
             if (t == null || a <= 0.01f) return;
-            var g = SimGui(p); float s = Mathf.Abs(SimGui(p + new Vector2(size, 0)).x - g.x);
-            GUI.color = new Color(1, 1, 1, a);
-            GUI.DrawTextureWithTexCoords(new Rect(g.x - s / 2, g.y - s / 2, s, s), t, flip ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1));
-            GUI.color = Color.white;
+            if (!actWorld) return;   // 🥞 11-04 세계 층으로 — 글자 층에 그리면 조준점 · 탄 · 폭발 · 잔해를 전부 덮었다
+            if (!actSpr.TryGetValue(t, out var sp)) { sp = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), t.width, 0, SpriteMeshType.FullRect); actSpr[t] = sp; }
+            if (actSprN >= actPool.Count) { var go = new GameObject("act"); go.transform.SetParent(game.transform); actPool.Add(go.AddComponent<SpriteRenderer>()); }
+            var sr = actPool[actSprN++]; Vector3 wp = game.PxToWorld(p.x, p.y); float ws = Mathf.Abs(game.PxToWorld(p.x + size, p.y).x - wp.x);
+            sr.enabled = true; sr.sprite = sp; sr.flipX = flip; sr.sortingOrder = actOrder; sr.color = new Color(actTint.r, actTint.g, actTint.b, actTint.a * a);
+            sr.transform.position = wp; sr.transform.localScale = Vector3.one * ws;
+        }
+        readonly List<SpriteRenderer> actPool = new List<SpriteRenderer>(); readonly Dictionary<Texture2D, Sprite> actSpr = new Dictionary<Texture2D, Sprite>();
+        int actSprN, actOrder = 9; bool actWorld; Color actTint = Color.white;
+        /// <summary>🥞 지나가는 배 · 방어막 · 사건 폭발을 세계에 놓는다 (SweepGame.LateUpdate). 순서: 지구 &lt; 배 9 &lt; 잔해 10~109 · 호송 표적 110 &lt; 폭발 112 &lt; 조준점 130 &lt; 글자 층</summary>
+        public void ActorsWorld()
+        {
+            actSprN = 0;
+            if (sim != null && sim.R != null && !sim.R.over) { actWorld = true; GateShieldFx(); EventActors(); actWorld = false; }
+            for (int i = actSprN; i < actPool.Count; i++) actPool[i].enabled = false;
         }
         /// <summary>🚚 예인선 → 가장 가까운 호송대 잔해(금고 · 연료통)까지 끄는 줄</summary>
         void TowLine(Vector2 from, int kind, Color c)
         {
-            if (c.a <= 0.01f) return;
+            if (c.a <= 0.01f || actWorld) return;
             Junk best = null; float bd = 1e9f;
             foreach (var d in sim.R.junk) { if (d.dead || !d.convoy || d.k != kind) continue; float dd = (new Vector2((float)d.x, (float)d.y) - from).sqrMagnitude; if (dd < bd) { bd = dd; best = d; } }
             if (best == null || bd > 220 * 220) return;
@@ -187,7 +198,7 @@ namespace SalvageRun.Orbit
                     if (going && tg < 0.75f)
                     {
                         int f = Mathf.Clamp((int)(tg / 0.75f * 9), 0, 8);
-                        ActSprite(exTex[f], actPos, Mathf.Min(actR * 2.2f, 190), false, 1);
+                        actOrder = 112; ActSprite(exTex[f], actPos, Mathf.Min(actR * 2.2f, 190), false, 1); actOrder = 9;
                     }
                     break;
                 }

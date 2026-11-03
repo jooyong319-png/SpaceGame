@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit
             if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.7 → 0.3 (블룸이 있어 화면이 하얗게 날아갔다)
             GUI.color = Color.white;
             var R = sim.R;
-            if (!R.over) { GateShieldFx(); EnsureEvTex(); EventActors(); }   // 🥞 11-04 사장님 「레이어 문제」 — 방어막 → 지나가는 배 → 연쇄 글자 → 경고 띠 순서 (전엔 방어막이 맨 위 · 배가 연쇄 글자를 덮었다)
+            if (!R.over) { EnsureEvTex(); EventActors(); }   // 🥞 11-04 사장님 「레이어 문제」 — 방어막 → 지나가는 배 → 연쇄 글자 → 경고 띠 순서 (전엔 방어막이 맨 위 · 배가 연쇄 글자를 덮었다)
             if (!R.over && R.chain >= 10 && R.chainT > 0)
             {
                 int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
@@ -126,7 +126,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1f, 0.72f - (i % 3) * 0.08f, 0.45f, (0.25f + (i % 4) * 0.1f) * a); GUI.DrawTexture(new Rect(x, y, len, i % 5 == 0 ? 3 : 2), white);
             }
             GUI.color = Color.white;
-            if (ph > 14 && ph < 19.5f) Lbl(new Rect(0, 40, vw, 26), Loc.T("<size=18><color=#ffb080><b>모래 폭풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>"), center);
+            if (ph > 14 && ph < 19.5f && evWarnT <= 0) Lbl(new Rect(0, 40, vw, 26), Loc.T("<size=18><color=#ffb080><b>모래 폭풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>"), center);
         }
 
         // 🚀 출발 1.3초 — 조종실 선체가 커지며 밖으로 날아가고, 별 줄기가 쏟아지고, 행성 이름이 뜬다 (사장님 「출발 후가 2% 빠진 느낌」)
@@ -227,11 +227,12 @@ namespace SalvageRun.Orbit
         {
             var gj = sim.GateJunk;
             if (gj == null || sim.Practice || sim.GateReady) return;
-            Vector3 gsp = game.WorldToScreen(game.PxToWorld(gj.x, gj.y));
-            float sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f), gx = gsp.x / scale, gy = (Screen.height - gsp.y) / scale - oy;
+            float sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f);
             if (texHex == null) texHex = MakeHex(128);   // 🛡 10-17 시안 A — 동그라미 대신 육각 막 · 벌집 무늬가 맥박
-            GUI.color = new Color(0.45f, 0.82f, 1f, 0.55f + 0.3f * sp); GUI.DrawTexture(new Rect(gx - 97, gy - 97, 194, 194), texHex);
-            GUI.color = Color.white;
+            var gp = new Vector2((float)gj.x, (float)gj.y); float pk = Mathf.Abs(SimGui(gp + new Vector2(100, 0)).x - SimGui(gp).x) / 100; if (!(pk > 0.01f)) return;
+            actTint = new Color(0.45f, 0.82f, 1f, 0.55f + 0.3f * sp); actOrder = 10 + Mathf.Clamp((int)(gj.y / 6), 0, 99) + 1;
+            ActSprite(texHex, gp, 194 / pk, false, 1);
+            actTint = Color.white; actOrder = 9;
         }
         void RunHud()
         {
