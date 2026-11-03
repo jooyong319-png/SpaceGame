@@ -41,6 +41,7 @@ namespace SalvageRun.Orbit
             // 이름 · 길이(초) · 파형
             Make("pick", 0.07f, t => Sweep(t, 900, 1500, 0.07f) * Env(t, 0.004f, 0.03f) * 0.5f);
             Make("tick", 0.03f, t => N() * Env(t, 0.001f, 0.008f) * 0.35f);
+            Make("talk", 0.06f, t => (Square(t, 480) * 0.3f + Mathf.Sin(6.2832f * 960 * t) * 0.35f) * Env(t, 0.003f, 0.018f) * 0.55f);   // 💬 11-04 NPC 대사 한 글자씩 — 말하는 사람마다 음높이만 다르게
             Make("coin", 0.16f, t => (Mathf.Sin(6.2832f * 1568 * t) + 0.6f * Mathf.Sin(6.2832f * 2093 * t)) * Env(t, 0.002f, 0.05f) * 0.35f);
             Make("blast", 0.32f, t => (Sweep(t, 140, 45, 0.32f) * 0.8f + N() * 0.5f * Env(t, 0.001f, 0.05f)) * Env(t, 0.003f, 0.09f));
             Make("clank", 0.14f, t => (Square(t, 230) * 0.4f + Mathf.Sin(6.2832f * 1310 * t) * 0.3f + N() * 0.3f) * Env(t, 0.001f, 0.04f) * 0.6f);

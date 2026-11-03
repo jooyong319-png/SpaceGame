@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
             void Flag(string f) { if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f); }
             if (tutId == "stock") { Flag("dlg:stock"); Flag("tour:done"); }
             else if (tutId == "bay") Flag("dlg:bay");
-            tutId = null; tutSteps = null;
+            tutId = null; tutSteps = null; tutTalkKey = null;
             if (!TutChain) return;                                              // 🎓 11-04 첫 시작 이어 보기 — 정비고 → 증권 → 조종실
             if (!sim.M.flags.Contains("dlg:stock")) GoFlow(4);
             else { sim.M.flags.Remove("tour:chain"); GoFlow(2); }
@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
         bool TutSettled => tutId != null && Mathf.Abs(ViewX - RoomX(tutId == "stock" ? 4 : 3)) < 0.01f;
 
         /// <summary>11-04 사장님 「아무 데나 눌러도 넘어가게 · 너무 불편해」 — 튜토리얼 중 마우스는 전부 튜토리얼 몫 · 누르면 다음 (건너뛰기 글자 위면 끝)</summary>
-        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1;
+        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutTalkEnd;
         void TutHoldBegin(Event ev)
         {
             if (!TutSettled || !(ev.isMouse || ev.type == EventType.ScrollWheel)) return;
@@ -93,6 +93,7 @@ namespace SalvageRun.Orbit
             if (kbd != null && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
             if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutSkip(); return; }
             if (tutNextReq) { tutNextReq = false; TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; }
+            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutTalkEnd = Time.unscaledTime + 0.4f; } if (Time.unscaledTime < tutTalkEnd) TalkBlip(s.who, 0.09f); }
             Rect h = s.hole(); h = new Rect(h.x - 4, h.y - 4, h.width + 8, h.height + 8);
             Rect h2 = s.hole2 != null ? s.hole2() : Rect.zero;
             tutHoleNow = h; tutHole2Now = h2;

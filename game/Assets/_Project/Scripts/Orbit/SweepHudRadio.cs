@@ -135,6 +135,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 76, r.y + 5, 300, 18), Loc.T("<size=11><color=#ffdf95><b>케슬러 금융 · 윤 대리</b></color>  <color=#5fa37d>● 무전</color></size>"), label);
             string line = CoachLines[Mathf.Clamp(coachStep, 1, 3)]; int nch = Mathf.Clamp(Mathf.FloorToInt(coachAge * 40), 0, line.Length);
             string shown = line.Substring(0, nch);
+            if (Event.current.type == EventType.Repaint && nch < line.Length && line[nch] != ' ') TalkBlip("yoon", 0.1f);
             int lt = shown.LastIndexOf('<'), gtx = shown.LastIndexOf('>'); if (lt > gtx) shown = shown.Substring(0, lt);   // 찍다 만 태그 조각은 빼고
             if (shown.LastIndexOf("<color") > shown.LastIndexOf("</color>")) shown += "</color>";
             Lbl(new Rect(r.x + 76, r.y + 24, r.width - 86, 44), "<size=13><color=#e8edf3>" + shown + "</color></size>", small);
@@ -163,6 +164,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 90, r.y + 6, r.width - 100, 18), Loc.T("<size=11><color=#ffdf95><b>케슬러 금융 · 윤 대리</b></color>  <color=#5fa37d>● 무전</color></size>"), label);
             string wl = KWrap(radioLine, 13, r.width - 100, small);                         // 10-12 폭을 줄이자 「대표/님」처럼 낱말 가운데서 끊겼다
             int n = Mathf.Clamp(Mathf.FloorToInt(age * 28), 0, wl.Length);                   // 타자 치듯
+            if (Event.current.type == EventType.Repaint && n < wl.Length && !char.IsWhiteSpace(wl[n])) TalkBlip("yoon", 0.1f);
             Lbl(new Rect(r.x + 90, r.y + 26, r.width - 100, 54), "<size=13><color=#e8edf3>" + wl.Substring(0, n) + "</color></size>", small);
             GUI.color = Color.white;
         }

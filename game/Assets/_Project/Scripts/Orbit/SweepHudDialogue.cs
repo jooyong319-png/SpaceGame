@@ -152,6 +152,9 @@ namespace SalvageRun.Orbit
         string dlgId, dlgPend; int dlgI; float dlgShown, dlgFullT, dlgAge, dlgPendT, dlgGap; bool dlgLog;
         Rect dlgSkipR, dlgLogR; GUIStyle dlgText; static Texture2D dlgShade;
         public bool DlgOn => dlgId != null;
+        /// <summary>11-04 사장님 「NPC 대사 나올 때 사운드」 — 글자가 찍힐 때 짧은 소리 · 윤 대리 기준으로 고 영감은 낮게 · 한 주임은 높게</summary>
+        static float TalkPitch(string who) => who == "go" ? 0.74f : who == "han" ? 1.22f : who == "anc" ? 1.1f : 1f;
+        static void TalkBlip(string who, float gap = 0.085f) => OrbitSfx.PlayAt("talk", 0.32f, TalkPitch(who) * Random.Range(0.97f, 1.03f), gap);
         public void TestDlg(string id) => DlgStart(id, true);          // 에디터 시험용
         public void TestDlgEnd() { if (dlgId != null) DlgEnd(); }       // 에디터 시험용 — 대화 닫기 (안내 탭 캡처)
         public void TestDlgLog(bool on) { if (dlgId != null) dlgLog = on; }   // 에디터 시험용 — 「기록」 창
@@ -246,7 +249,7 @@ namespace SalvageRun.Orbit
             float dt = Time.unscaledDeltaTime; dlgAge += dt;
             var lines = Scenes[dlgId];
             string t = DlgTextOf(lines[dlgI]);
-            if (dlgShown < DlgLen(t)) dlgShown += dt * 32; else dlgFullT += dt;
+            if (dlgShown < DlgLen(t)) { dlgShown += dt * 32; var vis = t.Replace("*", ""); int ci = Mathf.Clamp(Mathf.FloorToInt(dlgShown), 0, vis.Length - 1); if (!char.IsWhiteSpace(vis[ci])) TalkBlip(DlgWhoOf(lines[dlgI])); } else dlgFullT += dt;
             if (dlgAge < 0.6f) return true;                                    // 방에 들어온 그 클릭이 첫 줄을 넘기지 않게 (10-25 0.25 → 0.6 · 쏘던 연타가 이어졌다)
             bool adv = false;
             if (kb != null)
