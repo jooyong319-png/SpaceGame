@@ -335,7 +335,7 @@ namespace SalvageRun.Orbit.Sim
             switch (ev)
             {
                 case 1: case 4: x = EX + Math.Cos(-0.5) * mid; y = EY + Math.Sin(-0.5) * mid * Tilt; rad = ev == 1 ? 75 : 120; return;   // 충돌 · 대충돌 — 오른쪽 위
-                case 2: x = EX - Bo + 30; y = EY; rad = Bo * Tilt * 0.75; return;                         // 파편 폭풍 — 왼쪽 줄기
+                case 2: x = 820; y = StormY; rad = 70; return;   // 파편 폭풍 — 화물선이 들어오는 오른쪽 (11-04 왼쪽에 표적이 떠 배와 반대였다 · 표시 전용)
                 default: x = y = 0; rad = -1; return;
             }
         }

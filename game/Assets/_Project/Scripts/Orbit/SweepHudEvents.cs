@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
         }
         public void EventGo(int ev, double x, double y, double rad, string name)
         {
-            evGoEv = ev; evGoT = 1.8f; evGoName = name; evGoArrow = null; evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad;
+            evGoEv = ev; evGoT = 1.8f; evGoName = name; evGoArrow = ev == 2 ? "◀" : null; evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad;
             if (actEv != ev) { actEv = ev; actWarnAt = Time.unscaledTime - 2f; actPos = evGoPos; actR = evGoR; }
             actGoAt = Time.unscaledTime; actGoSim = (float)sim.R.t;
             if (evWarnEv == ev) evWarnT = Mathf.Min(evWarnT, 0.25f);                 // 띠는 접혀 들어간다
