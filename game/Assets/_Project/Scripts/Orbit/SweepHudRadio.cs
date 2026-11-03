@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit
 
         // 🖱 누르기 연습 — 첫 출동 3초 뒤 시간이 멈추고 쭉 누르기(2초) → 연타(5번) → 3 · 2 · 1 재개 (10-06 · 시안 A4mdNF9eHBPTRXKCpUater)
         // 멈춘 동안은 시계 · 연료 · 잔해가 그대로 (sim.Practice) — 내 발사만 움직여서 누르는 법과 결과가 한눈에. 처음 회사 첫 판에 한 번. [건너뛰기]는 5초 뒤
-        int coachStep; float coachHold, coachEnd, coachAge, coachT0; double coachLastPress = -9; int coachTapN;
+        int coachStep; float coachHold, coachEnd, coachAge, coachT0; int coachLastPress = -1; int coachTapN;   // 11-04 연습 중엔 r.t 가 멈춰 lastPress 가 안 바뀜 → 누른 횟수(presses)로 센다
         static readonly string[] CoachLines =
         {
             "",
@@ -52,17 +52,17 @@ namespace SalvageRun.Orbit
             Loc.T("좋아. 급할 땐 <color=#ffdf95>연타</color>! 누를 때마다 바로 한 발이야."),
             Loc.T("그거야. 연타는 빠른 대신 <color=#ffdf95>연료도 빨리 닳아</color>. 알아서 섞어 써."),
         };
-        public void TestCoach(int step, int taps) { coachStep = step; coachAge = 9; coachTapN = taps; coachT0 = Time.unscaledTime - 9; coachLastPress = sim.R != null ? sim.R.lastPress : -9; coachEnd = Time.unscaledTime + (step == 3 ? 2.4f : 99); sim.Practice = true; }   // 에디터 캡처용 — 연습 k 단계를 바로
+        public void TestCoach(int step, int taps) { coachStep = step; coachAge = 9; coachTapN = taps; coachT0 = Time.unscaledTime - 9; coachLastPress = sim.R != null ? sim.R.presses : -9; coachEnd = Time.unscaledTime + (step == 3 ? 2.4f : 99); sim.Practice = true; }   // 에디터 캡처용 — 연습 k 단계를 바로
         void CoachDone() { sim.Practice = false; sim.M.flags.Add("coach"); coachStep = 0; }
         bool CoachBox()
         {
             var R = sim.R;
             if (R == null || R.over || R.clean || sim.M.flags.Contains("coach") || sim.M.company > 1 || sim.S.runs > 1 || !manualFire) { if (coachStep != 0) sim.Practice = false; coachStep = 0; return false; }
-            if (coachStep == 0) { if (R.t < 3) return false; coachStep = 1; coachHold = 0; coachAge = 0; coachTapN = 0; coachLastPress = R.lastPress; coachT0 = Time.unscaledTime; sim.Practice = true; OrbitSfx.Play("tick", 0.7f); }
+            if (coachStep == 0) { if (R.t < 3) return false; coachStep = 1; coachHold = 0; coachAge = 0; coachTapN = 0; coachLastPress = R.presses; coachT0 = Time.unscaledTime; sim.Practice = true; OrbitSfx.Play("tick", 0.7f); }
             if (Event.current.type == EventType.Repaint)
             {   // OnGUI 는 한 프레임에 여러 번 — 세기는 그릴 때 한 번만
                 float dt = Time.unscaledDeltaTime; coachAge += dt;
-                bool pressed = R.lastPress != coachLastPress; coachLastPress = R.lastPress;
+                bool pressed = R.presses != coachLastPress; coachLastPress = R.presses;
                 if (coachStep == 1) { coachHold = sim.FireHeld ? coachHold + dt : 0; if (coachHold >= 2f) { coachStep = 2; coachAge = 0; coachTapN = 0; OrbitSfx.Play("tick", 0.6f); } }
                 else if (coachStep == 2) { if (pressed) { coachTapN++; OrbitSfx.Play("tick", 0.35f, 0.05f, 0.2f); } if (coachTapN >= 5) { coachStep = 3; coachAge = 0; coachEnd = Time.unscaledTime + 2.4f; OrbitSfx.Play("buy", 0.5f); } }
                 else if (Time.unscaledTime > coachEnd) { sim.Practice = false; if (Time.unscaledTime > coachEnd + 2.2f) { CoachDone(); return false; } }
