@@ -156,6 +156,7 @@ namespace SalvageRun.Orbit
         static Texture2D[] anchorTex;                                   // 픽셀랩 앵커 둘 — a 남 · b 여, 0 입 닫음 · 1 입 벌림 (09-24 사장님 「기자도 도트로」)
         public void Anchor(string head) { anchorAt = Time.unscaledTime; anchorHead = head; anchorWho = 1 - anchorWho; }   // 속보마다 번갈아
         public bool AnchorOn => anchorHead != null && Time.unscaledTime - anchorAt >= 0 && Time.unscaledTime - anchorAt <= 3.4f;
+        float anchorDim;
         void AnchorBox()
         {   // 🎙 위 왼쪽 의뢰 카드 아래 — 얇게 (09-26 정돈 7: 아래 왼쪽에서 포대 둘을 덮었다)
             float t = Time.unscaledTime - anchorAt;
@@ -166,6 +167,10 @@ namespace SalvageRun.Orbit
             float a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((3.4f - t) / 0.4f);
             float slide = (1 - Mathf.Clamp01(t / 0.25f)) * -300;
             var r = flow == 1 ? new Rect(12 + slide, 14, 360, 58) : new Rect(12 + slide, 100, 380, 58);   // 결산은 아래 단추 줄 밑 · 빚 단추(~383) 앞까지 (10-12 「Upgrades」 단추 아래를 덮었다)   // 10-12 300 → 380 — 영어 긴 제목이 셋째 줄에서 잘렸다   // 결산 화면에선 왼쪽 아래 빈자리 — 위에선 결산 판을 가렸다   // 10-22 사건 예고 띠(46~110)가 떠 있으면 그 아래로 · 띠 아래 테를 덮었다   // 10-22 결산 아래에선 「업그레이드」 단추와 뉴스 줄 사이에 2px 로 끼었다 → 왼쪽 위 빈자리(오른쪽 위 돈 칸과 짝 · 판은 95 부터)
+            bool anchorOver = false;
+            if (!sim.R.over) foreach (var cd in sim.R.junk) { if (cd.dead || !cd.convoy) continue; var cg = SimGui(new Vector2((float)cd.x, (float)cd.y)); if (cg.x > r.x - 30 && cg.x < r.xMax + 30 && cg.y > r.y - 30 && cg.y < r.yMax + 30) { anchorOver = true; break; } }
+            anchorDim = Mathf.MoveTowards(anchorDim, anchorOver ? 1 : 0, UiDt * 6);   // 🥞 11-04 호송 금고 · 연료통이 지나가는 동안 카드를 옅게 (놓치면 손해인 표적을 가렸다)
+            a *= Mathf.Lerp(1f, 0.22f, anchorDim);
             GUI.color = new Color(0.05f, 0.07f, 0.1f, 0.98f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.7f, 0.09f, 0.06f, a), 1);
             var face = new Rect(r.x + 2, r.y + 2, 54, r.height - 4);
