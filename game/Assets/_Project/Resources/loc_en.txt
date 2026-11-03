@@ -2078,3 +2078,10 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 <size=13><color=#1c1405>다음 ▸</color></size>	<size=13><color=#1c1405>Next ▸</color></size>
 <size=11><color=#8a93a3>튜토리얼 건너뛰기</color></size>	<size=11><color=#8a93a3>Skip tutorial</color></size>
 산 주식은 여기 쌓여요. *평가금액*이 지금 팔면 받는 돈이에요.	Shares you buy show up here. *Value* is what you get if you sell right now.
+종목을 누르면 가운데에 그 종목 시세가 떠요.	Click a stock and its price chart shows up in the middle.
+*25%*를 고르고 *[매수]*를 누르면 가진 돈의 4분의 1로 사요.	Pick *25%* and press *[Buy]* to spend a quarter of your cash.
+돈이 없으면 *[매도]*로 사은품 주식을 팔아 돈으로 바꿀 수 있어요.	No cash? Use *[Sell]* to turn your free shares into money.
+출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.	Launch, come back and *sell what went up*. That profit can help pay bills too.
+노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.	Nodes with a *yellow frame* are ready to buy. *Click one to buy it*.
+다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.	When you are done, leave by the *right tab* and launch again.
+<size=12><color=#ffdf95>아무 데나 눌러 넘기기 ▸</color></size>	<size=12><color=#ffdf95>Click anywhere to continue ▸</color></size>
