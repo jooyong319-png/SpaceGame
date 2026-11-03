@@ -129,9 +129,11 @@ namespace SalvageRun.Orbit
                 title.fontSize = 16; string pt2 = Fit(pb.perk, 16, 340, title, 10);
                 float pw = Mathf.Min(360, Mathf.Max(title.CalcSize(new GUIContent(pt1)).x, title.CalcSize(new GUIContent(pt2)).x) + 32);
                 var pr = new Rect(ox + 480 - pw / 2, 170, pw, 62);
-                GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.86f * Mathf.Clamp01(paidT / 0.4f)); GUI.DrawTexture(pr, white); Frame(pr, new Color(1f, 0.87f, 0.58f, 0.6f * Mathf.Clamp01(paidT / 0.4f)), 1); GUI.color = Color.white;
+                float pa = Mathf.Clamp01(paidT / 0.4f); bool paEn = GUI.enabled; GUI.enabled = true;   // 11-04 보상 창이 뜨기 전 0.6초 동안 입력 잠금 때문에 글자가 회색이었고, 사라질 때 바탕만 먼저 빠져 글자가 지구와 엉켰다
+                GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.86f * pa); GUI.DrawTexture(pr, white); Frame(pr, new Color(1f, 0.87f, 0.58f, 0.6f * pa), 1); GUI.color = new Color(1, 1, 1, pa);
                 title.fontSize = 24; Lbl(new Rect(pr.x, pr.y + 4, pr.width, 32), pt1, title);
                 title.fontSize = 16; Lbl(new Rect(pr.x, pr.y + 36, pr.width, 22), pt2, title);
+                GUI.color = Color.white; GUI.enabled = paEn;
             }
 
             bool due = S.overdue && !M.cleanReady;

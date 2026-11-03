@@ -33,6 +33,7 @@ namespace SalvageRun.Orbit
             {
                 var g = new Rect(p.x + 14, p.y - 24, p.width, 30);
                 bool gh = g.Contains(Event.current.mousePosition);
+                GUI.color = new Color(0.02f, 0.035f, 0.05f, 0.72f * fl); GUI.DrawTexture(g, white);   // 11-04 창 밖 잔해가 금액 뒤로 비쳤다 (판 바탕과 같은 값)
                 GUI.color = new Color(HoloRed.r, HoloRed.g, HoloRed.b, (gh ? 0.22f : 0.1f) * fl); GUI.DrawTexture(g, white);
                 Frame(g, new Color(HoloRed.r, HoloRed.g, HoloRed.b, (gh ? 0.9f : 0.55f) * fl), 1);
                 GUI.color = new Color(1, 1, 1, fl);
@@ -428,6 +429,7 @@ namespace SalvageRun.Orbit
 
         // 🧯 유리 덮개 파산 단추 — 유리를 누르면 젖혀 열리고, 빨간 단추를 누르면 파산 (09-24 사장님). 5초 안 누르면 다시 닫힌다
         float glassK, glassT; bool glassOpen;
+        public void TestGlass(bool v) { glassOpen = v; glassT = 99f; }   // 에디터 캡처용
         void BankruptGlass(Rect r)
         {
             bool can = sim.CanBankrupt;
@@ -439,7 +441,7 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white;
                 string tagTxt = Loc.T("<size=12><b><color=#ffd0c8>대출로도 납부 불가 ▼</color></b></size>");
                 float tagW = Mathf.Max(140, label.CalcSize(new GUIContent(tagTxt)).x + 16);   // 🌐 영어가 길다
-                var tag = new Rect(r.center.x - tagW / 2, r.y - 44 - 4 * sp, tagW, 22);
+                var tag = new Rect(Mathf.Max(ox + 299, r.center.x - tagW / 2), r.y - 44 - 4 * sp, tagW, 22);   // 11-04 청구서 판을 덮지 않게
                 GUI.color = new Color(0.45f, 0.05f, 0.04f, 0.95f); GUI.DrawTexture(tag, white); Frame(tag, new Color(1f, 0.35f, 0.25f), 2); GUI.color = Color.white;
                 Lbl(tag, tagTxt, center);
             }
