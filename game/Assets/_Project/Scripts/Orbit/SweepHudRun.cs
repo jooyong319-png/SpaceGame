@@ -11,9 +11,9 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 연출 (도파민 사다리 §5)
 
         int chainHund, chainTierSeen; float chainPopT;
-        string cBigTxt; float cBigT; int cBigSize; Color cBigC;
+        string cBigTxt; float cBigT; int cBigSize; Color cBigC; bool cBigChain;
         /// <summary>가운데 큰 글자 한 줄 — 떠 있는 게 더 크거나 같으면 새 것은 버린다 (막 사라지는 중이면 바꾼다)</summary>
-        public void Big(string t, float dur, int size, Color c) { if (cBigT > 0.35f && size < cBigSize) return; cBigTxt = t; cBigT = dur; cBigSize = size; cBigC = c; }
+        public void Big(string t, float dur, int size, Color c, bool chain = false) { if (cBigT > 0.35f && size < cBigSize) return; cBigTxt = t; cBigT = dur; cBigSize = size; cBigC = c; cBigChain = chain; }
         /// <summary>🧲 10-17 사장님 「견인빔 너무 별로」 — 전엔 조각이 슬며시 움직이기만 해 켜진 줄도 몰랐다. 조준점 둘레 범위 고리 + 끌려오는 조각마다 빛줄기</summary>
         void TowBeam()
         {
@@ -59,12 +59,12 @@ namespace SalvageRun.Orbit
                 int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
                 // 200 넘으면 큰 글자는 200 · 500 · 1000 · 2000 · 5000 … 넘을 때만 1.5초 — 그 사이엔 위쪽 작은 계수기 (09-24: 콤보가 판 내내 가운데를 덮었다)
                 int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
-                if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f)); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
-                if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); if (tier == 2) Big(Loc.T("연쇄 ") + R.chain + "!", 1.0f, 40, new Color(1f, 0.87f, 0.58f)); }   // 📍 10-10 30 연쇄도 가운데에
+                if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f), true); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
+                if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); if (tier == 2) Big(Loc.T("연쇄 ") + R.chain + "!", 1.0f, 40, new Color(1f, 0.87f, 0.58f), true); }   // 📍 10-10 30 연쇄도 가운데에
                 chainPopT -= UiDt;
                 var cg = new Rect(vw - 150, 38, 138, 50);
                 if (stockOpen) cg.x = StockRect.x - cg.width - 8;                    // 10-26 S 시세 창이 연쇄 상자 아래쪽을 덮어 윗머리만 삐져나왔다 — 창 왼쪽으로
-                if (evWarnT > 0) goto chainDone;                                      // 10-10 사건 예고 띠 밑에서 숫자가 줄무늬 사이로 비쳤다 — 띠가 있는 2초는 쉼
+                if (evWarnT > 0 || cBigChain && cBigT > 0) goto chainDone;                                      // 10-10 사건 예고 띠 밑에서 숫자가 줄무늬 사이로 비쳤다 — 띠가 있는 2초는 쉼
                 GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.85f * Mathf.Min(1, (float)R.chainT * 3)); GUI.DrawTexture(cg, white);
                 Frame(cg, new Color(1f, 0.76f, 0.35f, (0.25f + 0.5f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
                 GUI.color = new Color(1, 1, 1, Mathf.Min(1, (float)R.chainT * 3));
@@ -84,11 +84,11 @@ namespace SalvageRun.Orbit
                 chainDone:;
             }
             else { chainHund = 0; chainTierSeen = 0; }
-            if (game.kessText != null) { Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 48 : 56, new Color(1f, 0.6f, 0.3f)); game.kessText = null; }   // 케슬러 단계도 같은 통로 (정돈 6)
+            if (game.kessText != null) { Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 48 : 56, new Color(1f, 0.6f, 0.3f), true); game.kessText = null; }   // 케슬러 단계도 같은 통로 (정돈 6)
             if (cBigT > 0 && !R.over)
             {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
                 cBigT -= UiDt;
-                float bigY = evWarnT > 0 ? 92 : 66; chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(0.05f, 0.03f, 0.02f, 0.85f * Mathf.Min(1, cBigT * 2.5f)); Lbl(new Rect(vw / 2 - 358, bigY + 3, 720, 72), cBigTxt, chainSt);   // 11-01 번쩍일 때 밝은 배경에 묻혔다 — 어두운 그림자 한 겹
+                float bigY = evWarnT > 0 ? 92 : 66; chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(0.05f, 0.03f, 0.02f, 0.85f * Mathf.Min(1, cBigT * 2.5f)); Lbl(new Rect(vw / 2 - 359, bigY + 1, 720, 72), cBigTxt, chainSt);   // 11-01 번쩍일 때 밝은 배경에 묻혔다 — 어두운 그림자 한 겹
                 chainSt.normal.textColor = new Color(cBigC.r, cBigC.g, cBigC.b, Mathf.Min(1, cBigT * 2.5f));
                 Lbl(new Rect(vw / 2 - 360, bigY, 720, 72), cBigTxt, chainSt);   // 11-01 사건 띠가 뜨면 띠 아래로 — 띠 밑에 깔려 안 읽혔다 ·   // 10-19 잘림 검사: 「케슬러 연쇄 ×200」이 600×56 을 넘었다
             }
