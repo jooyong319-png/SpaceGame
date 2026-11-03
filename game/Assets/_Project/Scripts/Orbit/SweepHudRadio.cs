@@ -145,10 +145,10 @@ namespace SalvageRun.Orbit
         void RadioBox()
         {
             if (!sim.M.flags.Contains("g:yoon0") && sim.S.bill == 0 && flow == 2 && sim.R.over && !lobby) { sim.M.flags.Add("g:yoon0"); DlgStart("pro", true); }   // 첫 인사 — 대화 장면으로
-            if (radioPending && flow == 2 && sim.R.over && !lobby && !sim.M.careerOpen && radioT <= 0) { radioPending = false; radioT = 7f; OrbitSfx.Play("tick", 0.6f, 0.02f, 0f); }
+            if (radioPending && flow == 2 && sim.R.over && !lobby && !sim.M.careerOpen && radioT <= 0 && !WindowUp) { radioPending = false; radioT = 7f; OrbitSfx.Play("tick", 0.6f, 0.02f, 0f); }
             if (radioT <= 0 || radioLine == null) return;
             if (flow != 2) { radioT = 0; return; }
-            if (sim.M.careerOpen) return;   // 10-21 파산 무전이 격납고 「영구 강화」 탭 · 배 이름을 덮었다 — 격납고를 닫고 새 조종실에서
+            if (sim.M.careerOpen || WindowUp) return;   // 10-21 파산 무전이 격납고 「영구 강화」 탭 · 배 이름을 덮었다 — 격납고를 닫고 새 조종실에서
             radioT -= UiDt;
             float age = 7f - radioT, a = Mathf.Clamp01(age / 0.25f) * Mathf.Clamp01(radioT / 0.5f);
             if (radioTex == null) radioTex = Resources.Load<Texture2D>("news/yoon");

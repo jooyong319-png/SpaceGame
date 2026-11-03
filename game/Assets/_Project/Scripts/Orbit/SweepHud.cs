@@ -20,6 +20,7 @@ namespace SalvageRun.Orbit
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
         public bool Blocking => sim != null && (sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || bayOpen || settingsOpen);
+        bool WindowUp => loanOpen || lottoOpen || newsOpen || OfferUp || hireOpen || certOpen && flow == 1;   // 🥞 11-04 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
         public bool ModalUp => settingsOpen || hireOpen || buyAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
 
         // 결산
@@ -211,10 +212,10 @@ namespace SalvageRun.Orbit
             ActCard();
             GuideBar();
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
-            if (heldEv != EventType.Ignore) ev0.type = heldEv;
-            VolumeButton();
             TutDraw();                                                         // 🎓 11-04 증권 · 정비고 첫 입장 튜토리얼
             DlgDraw();                                                         // 💬 맨 위
+            if (heldEv != EventType.Ignore) ev0.type = heldEv;
+            VolumeButton();
         }
 
         SweepRun cardRun; bool cardOk; float cardFlash;
@@ -226,6 +227,7 @@ namespace SalvageRun.Orbit
         void GuideBar()
         {
             if (guideT <= 0 || guideMsg == null) return;
+            if (WindowUp) return;
             guideT -= UiDt;
             float a = Mathf.Clamp01(guideT / 0.5f) * Mathf.Clamp01((6f - guideT) / 0.25f);
             var r = new Rect(vw / 2 - 300, 64, 600, 36);

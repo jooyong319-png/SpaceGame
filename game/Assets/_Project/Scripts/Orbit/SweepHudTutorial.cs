@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit
             if (!TutSettled && flow == (tutId == "stock" ? 4 : 3)) return;   // 방이 미끄러져 들어오는 중
             var s = tutSteps[tutStep];
             var kbd = UnityEngine.InputSystem.Keyboard.current;
-            if (kbd != null && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
+            if (kbd != null && !settingsOpen && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
             if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutSkip(); return; }
             if (tutNextReq) { tutNextReq = false; TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; }
             if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutTalkEnd = Time.unscaledTime + 0.4f; } if (Time.unscaledTime < tutTalkEnd) TalkBlip(s.who, 0.09f); }
