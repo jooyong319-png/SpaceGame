@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit.Sim
             new[] { Loc.T("레이저 · 번개 · 레일건 발동 ×1.5"), Loc.T("번개 튀는 수 +3 · 전격선 번개 +1줄"), Loc.T("번개 각성 · 튄 자리마다 폭발") },
             new[] { Loc.T("모든 폭발 범위 +20%"), Loc.T("폭발 번짐 +15% · 번지는 한도 +40"), Loc.T("분열탄 각성 · 파편이 한 번 더 분열") },
             new[] { Loc.T("블랙홀 확률 ×1.3"), Loc.T("흡입 반경 +30% · 용량 +20"), Loc.T("쌍둥이 블랙홀 · 터진 자리에 한 번 더") },
-            new[] { Loc.T("드론 +2대"), Loc.T("드론 속도 +30%"), Loc.T("드론이 부순 값 ×1.5") },
+            new[] { Loc.T("드론 +2대"), Loc.T("드론 수집 간격 −30%"), Loc.T("드론이 부순 값 ×1.5") },
             new[] { Loc.T("모든 값 +10%"), Loc.T("적금 이자 +2% · 상인 물건 −15%"), Loc.T("모든 값 ×1.2") },
         };
         static readonly Dictionary<string, int> FamOfNode = BuildFamOfNode();

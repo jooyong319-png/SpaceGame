@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit.Sim
                 case "rate": return Loc.T("공격 간격 +") + Pc(-v) + "%";
                 case "snipe": return Loc.T("조준점 한가운데 잔해 피해 ×2");
                 case "weak": return Loc.T("단단한 잔해의 약점을 맞히면 한 번에 파괴 · 약점은 3초마다 이동");
-                case "foresee": return Loc.T("사건 예고 2초 → 5초 · 사건 잔해 값 +30%");
+                case "foresee": return Loc.T("사건 예고 2초 → 5초 · 호송 잔해 값 +30%");
                 case "dice": return Loc.T("판마다 화력/값/연료 중 하나 ×2 · 하나 ×0.7");
                 case "debtor": return Loc.T("빚이 있으면 모든 값 +40% · 없으면 −10%");
                 case "magnet": return Loc.T("빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴");
@@ -152,7 +152,7 @@ namespace SalvageRun.Orbit.Sim
             { "att",   Loc.T("부착물 · 잔해에 붙은 금 · 연료통 같은 부착물이 더 자주 · 더 비싸게") },
             { "cut",   Loc.T("빚 상환 몫 · 빚이 있을 때 판 수입에서 떼 가는 비율 감소 (빚이 없으면 효과 없음)") },
             { "fee0",  Loc.T("수수료 0 · 증권 거래 수수료 없음") },
-            { "div",   Loc.T("배당 · 판마다 보유 주식 값의 이 비율만큼 돈 지급") },
+            { "div",   Loc.T("배당 · 출동 중 6초마다 보유 주식 값의 이 비율만큼 돈 지급") },
             { "combo", Loc.T("연쇄 보너스 상한 · 긴 연쇄의 값 배수 상한 증가") },
             { "hole",  Loc.T("블랙홀 · 공격마다 이 확률로 블랙홀이 자동으로 열려 주변을 흡수") },
             { "frost", Loc.T("서리 원 · 냉동 빔 · 냉동선 서리가 얼리는 범위") },

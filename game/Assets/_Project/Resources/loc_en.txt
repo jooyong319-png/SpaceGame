@@ -2107,3 +2107,14 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 <size=15>구매</size>	<size=15>Buy</size>
 >구매 · 	>Buy · 
 가게 구매	Shop Purchase
+단계마다 사거리 +120	Range +120 per level
+무기로 잔해 80개 파괴마다 운석 낙하 (한 판 3번까지) · 대폭발 · 궤도일보 1면 · 연료공사 주가 ↓	Every 80 pieces destroyed by weapons: meteor strike (up to 3 per run) · huge blast · front page news · Fuel Corp stock ↓
+사건 예고 2초 → 5초 · 호송 잔해 값 +30%	Warning 5s · convoy debris +30%
+배당 · 출동 중 6초마다 보유 주식 값의 이 비율만큼 돈 지급	Dividend · every 6s on a run you get this share of your stock value as cash
+드론 수집 간격 −30%	Drone collect interval −30%
+판마다 잔해 하나에 현상금 표 · 깨면 그때까지 번 돈의 15% (단계마다 +10%) · 최소 그 잔해 값 ×20 · 15초 안에 못 깨면 옮겨 감	Each run one piece of debris gets a bounty · break it for 15% of what you earned so far (+10% per level) · at least 20× its value · moves if not broken in 15s
+연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 연료 회복은 모두 합쳐 한 판 최대 연료의 25%	Every 10 in a chain: fuel +1s (+0.5s per level) · all fuel recovery shares a limit of 25% of max fuel per run
+블랙박스(특종) 나올 확률 +10% (단계마다) · 모두 6개까지	Black box (scoop) chance +10% (per level) · six in total
+블랙홀이 터지기 전까지 삼킬 수 있는 잔해 40개 → 단계마다 +15개 · 넘치면 절반은 값 절반	Debris a black hole can swallow before bursting: 40, +15 per level · overflow pays half for half of it
+조준점에 서리 원 폭발 · 언 잔해는 직격 피해 2배 (폭발 제외), 언 채 부서지면 산산조각 나 주변 타격	A frost circle bursts at the aim point · frozen debris takes double direct damage (not blasts) · frozen kills shatter and hit nearby debris
+번 돈	Earned
