@@ -2088,3 +2088,8 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 yoon|나가기 전에 *정비고*랑 *증권*부터 둘러봐. 데려다줄게.	yoon|Before you head out, take a look at the *Workshop* and the *Exchange*. I will walk you there.
 출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 이제 조종실로 모셔다 드릴게요!	Launch, come back and *sell what went up*. That is your profit. Now let me take you to the cockpit!
 다음은 *증권*이다. 한 주임한테 데려다주지.	Next up is the *Exchange*. I will take you to Han.
+anc|방금 지나간 건 *연료 보급선*이에요.	anc|That thing passing by was a *fuel supply ship*.
+anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 지나가요.	anc|A *vault convoy* just went by. Several vault satellites passing in a line.
+anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요.	anc|That was a *great collision*! Sixty fragments all at once.
+anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|Hit the clump before it scatters for a huge *chain*.
+오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄	Sixty fragments top right · sweep them while clumped for a chain

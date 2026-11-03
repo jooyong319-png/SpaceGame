@@ -84,11 +84,12 @@ namespace SalvageRun.Orbit
                         Loc.T("yoon|아, 하나 알려 줄게. 이제 청소선은 *쏠 때마다 연료*를 먹어."),
                         Loc.T("yoon|손을 떼면 안 쏘고 연료도 덜 닳아. 가만히 있어도 조금씩은 닳지만."),
                         Loc.T("yoon|그러니까 *뭉친 데*를 골라서 쏴. 같은 연료로 더 많이 부수는 게 실력이야.") } },
-                    { "ev0", new[] { Loc.T("anc|방금 왼쪽에서 흘러온 건 *연료 보급선*이에요."), Loc.T("anc|연료통을 부수면 연료가 차요. 판이 그만큼 길어지죠.") } },
+                    { "ev0", new[] { Loc.T("anc|방금 지나간 건 *연료 보급선*이에요."), Loc.T("anc|연료통을 부수면 연료가 차요. 판이 그만큼 길어지죠.") } },
                     { "ev1", new[] { Loc.T("anc|오른쪽 위 *충돌 사고* 보셨죠? 위성끼리 부딪쳐 파편 서른 개가 한꺼번에 쏟아져요."), Loc.T("anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿. *연쇄*가 붙어요.") } },
                     { "ev2", new[] { Loc.T("anc|*파편 폭풍*은 큰 화물선이 화면을 가로지르며 고철을 쏟아 내는 거예요."), Loc.T("anc|크기가 큰 무기로 길목을 막고 서 있으면 저절로 쓸려 들어와요.") } },
-                    { "ev3", new[] { Loc.T("anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 돌아요."), Loc.T("anc|놓치기 전에 부수면 큰돈이에요. 금고는 값이 여러 배거든요.") } },
+                    { "ev3", new[] { Loc.T("anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 지나가요."), Loc.T("anc|놓치기 전에 부수면 큰돈이에요. 금고는 값이 여러 배거든요.") } },
                     { "ev4", new[] { Loc.T("anc|방금 건 *대충돌*이에요! 파편 예순 개에 폭탄 달린 위성까지."), Loc.T("anc|폭탄 위성이 터지면 주변이 한꺼번에 날아가요. 연쇄 대박 기회예요.") } },
+                    { "ev4b", new[] { Loc.T("anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요."), Loc.T("anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.") } },
                     { "gate", new[] {
                         Loc.T("yoon|궤도에 떠 있는 커다란 거 봤어? 저게 *관문*이야. 저게 버티고 있는 동안은 다음 행성 항로가 막혀 있어."),
                         Loc.T("yoon|*직접 겨눠서* 쳐야 깎여. 연쇄나 폭발, 드론으로는 조금밖에 안 들어가."),
@@ -147,7 +148,7 @@ namespace SalvageRun.Orbit
         }
 
         readonly List<string> dlgQueue = new List<string>();                   // 조종실로 돌아오면 차례로
-        public void SawEvent(int k) { string id = "ev" + k; if (!sim.M.flags.Contains("dlg:" + id) && !dlgQueue.Contains(id)) dlgQueue.Add(id); }
+        public void SawEvent(int k) { string id = "ev" + k; if (k == 4 && !sim.DetOn) id = "ev4b";   /* 🗣 11-04 폭탄 위성은 「기폭 장치」 칸을 사야 나온다 */ if (!sim.M.flags.Contains("dlg:" + id) && !dlgQueue.Contains(id)) dlgQueue.Add(id); }
         public void SawChain() { if (!sim.M.flags.Contains("dlg:chain") && !dlgQueue.Contains("chain")) dlgQueue.Add("chain"); }
         string dlgId, dlgPend; int dlgI; float dlgShown, dlgFullT, dlgAge, dlgPendT, dlgGap; bool dlgLog;
         Rect dlgSkipR, dlgLogR; GUIStyle dlgText; static Texture2D dlgShade;

@@ -25,7 +25,7 @@ namespace SalvageRun.Orbit
         public void EventWarn(int ev, double x, double y, double rad, string text)
         {
             evWarnEv = ev; evWarnT = evWarnDur = sim.Part("foresee") > 0 ? 5.2f : 2.2f;   // 📡 사건 예보기 — 띠도 5초 (10-20)
-            var parts = (text ?? "").Split('\n'); evWarnName = parts[0]; evWarnHint = parts.Length > 1 ? parts[1] : "";
+            var parts = (text ?? "").Split('\n'); evWarnName = parts[0]; evWarnHint = parts.Length > 1 ? parts[1] : ""; if (ev == 4 && !sim.DetOn) evWarnHint = Loc.T("오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄");   /* 🗣 11-04 폭탄 위성은 「기폭 장치」 칸을 사야 나온다 */
             evWarnPos = new Vector2((float)x, (float)y); evWarnR = (float)rad;
             actEv = ev; actWarnAt = Time.unscaledTime; actPos = evWarnPos; actR = evWarnR;   // 🎬 등장 시작
             OrbitSfx.Play(ev == 0 || ev == 3 ? "grab" : "danger", 0.9f);
