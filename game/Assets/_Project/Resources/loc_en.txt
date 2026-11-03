@@ -2096,3 +2096,11 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 판마다 연료 보급 캡슐이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Fuel capsules orbit each run (+1 capsule per level) · Aim at one for +4s of fuel; missed capsules disappear
 지구 보급 · 블랙홀	Earth supply · Black hole
 금고 위성 행렬 통과 · 놓치기 전에 격파	A line of vault satellites passes · destroy them before they leave
+공격 시 22% · 조준점을 0.7초 동안 태움	22% on attack · burns the aim point for 0.7s
+공격 시 18% · 조준점에서 옆으로 5번 튐	18% on attack · jumps sideways five times from the aim point
+공격 시 14% · 조준점에 소용돌이, 0.7초 동안 흡수 · 삼킨 잔해 값 +30%	14% on attack · a vortex at the aim point sucks for 0.7s · swallowed debris +30% value
+공격 시 14% · 조준점에 기뢰 설치 · 잔해가 지나가면 폭발 (3개까지)	14% on attack · drops a mine at the aim point · boom when debris passes (up to 3)
+공격 시 14% · 조준점에 서리 원, 0.7초 동안 빙결 · 언 잔해 피해 2배 · 부서지면 산산조각 · 얼음 껍질 잔해 등장	14% on attack · frost circle freezes for 0.7s · frozen debris takes ×2 damage · shatters · ice-shell debris appears
+공격 시 11% · 조준점에 떨어져 파편 6개로 분열	11% on attack · lands at the aim point and splits into six fragments
+공격 시 9% · 주변 잔해를 한 점으로 끌어모은 뒤 쾅	9% on attack · pulls nearby debris into one point, then boom
+공격 시 7% · 한 줄 관통, 매우 강하고 장갑도 관통	7% on attack · pierces a whole line, hits very hard and goes through armor
