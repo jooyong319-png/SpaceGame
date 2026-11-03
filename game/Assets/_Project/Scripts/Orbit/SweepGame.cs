@@ -241,6 +241,7 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 매 프레임
 
+        static Sprite vaultBigPx;
         void LateUpdate() { if (hud != null) hud.ActorsWorld(); }   // 🥞 11-04 지나가는 배 · 방어막을 세계 층에
         void Update()
         {
