@@ -224,6 +224,8 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (sim.M.won) return;
+            if (TutChain && sim.S.runs > 0) sim.M.flags.Remove("tour:chain");
+            else if (TutChain && flow == 2 && tutId == null && !OfferUp) { GoFlow(sim.M.flags.Contains("dlg:bay") ? 4 : 3); return; }   // 🎓 11-04 이어 보기 도중 껐다 켜면 조종실로 돌아와 설명 없이 출동할 수 있었다
             if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터 (10-02)
             if (!sim.S.merchant) merchGreeted = false;                          // 🧳 10-19 사장님 소감 6 「상인이 왔으면 가게부터 · NPC 가 말해야」
             else if (!merchGreeted && sim.ShopOpen && (flow == 1 || flow == 2) && (sim.S.offer == null || sim.S.offer.Count == 0) && paidT <= 0 && !certOpen && !loanOpen && !lottoOpen && !newsOpen)

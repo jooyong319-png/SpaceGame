@@ -541,6 +541,7 @@ namespace SalvageRun.Orbit
                 lastNewsSeen = ns[ns.Count - 1].t;
             }
             if (newsBanner <= 0 || bannerNews == null) return;
+            if (sim.R.over && WindowUp) return;   // 11-04 창 뒤에서 시간만 흘러 닫으면 이미 사라져 있었다
             newsBanner -= UiDt;
             if (!sim.R.over || flow == 1 || WindowUp) return;                         // 결산 화면도 앵커가 읽는다 — 띠가 「연료 바닥!」 제목을 덮었다 · 출동 중엔 앵커가 읽는다 — 위 띠가 의뢰 카드를 가렸다 (09-25 점검)
             float a = Mathf.Clamp01(newsBanner / 0.5f) * Mathf.Clamp01((5.5f - newsBanner) / 0.25f);

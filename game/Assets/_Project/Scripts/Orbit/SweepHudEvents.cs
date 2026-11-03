@@ -216,7 +216,7 @@ namespace SalvageRun.Orbit
                 }
             }
             // 🚚 호송대 앞 예인선 — 행렬과 같은 속도 190px/초
-            tugs.RemoveAll(g => sim.R.t - g.at >= 7f || sim.R.t + 0.01 < g.at);   // 11-04 사장님 「연료선이라는데 연료만 지나감」 — at 은 float 라 반올림으로 지금보다 커지면 첫 프레임에 지워졌다 (새 판에서 시간이 되돌아간 것만 거른다)
+            tugs.RemoveAll(g => sim.R.t - g.at >= 9f || sim.R.t + 0.01 < g.at);   // 11-04 사장님 「연료선이라는데 연료만 지나감」 — at 은 float 라 반올림으로 지금보다 커지면 첫 프레임에 지워졌다 (새 판에서 시간이 되돌아간 것만 거른다)
             foreach (var (tugAt, tugStart, tugDir, tugFuel) in tugs)
             {
                 float t = (float)sim.R.t - tugAt;   // 10-26 사장님 「보급선 뒤 물건이 뒤처져 따라간다」 — 셔틀은 실제 시간, 연료통은 게임 시간이라 연습 · 대화로 시간이 멈추면 셔틀만 앞서 갔다 → 게임 시간으로
