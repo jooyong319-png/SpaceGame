@@ -31,7 +31,7 @@ namespace SalvageRun.Orbit
                 tutSteps.Add(new TutStep { who = "han", hole = () => tutOrder,
                     text = () => sim.S.cash >= 1 ? Loc.T("*25%*를 고르고 *[매수]*를 누르면 가진 돈의 4분의 1로 사요.") : Loc.T("돈이 없으면 *[매도]*로 사은품 주식을 팔아 돈으로 바꿀 수 있어요."),
                     enter = () => { ordSide = sim.S.cash >= 1 ? 0 : 1; ordFrac = 0.25f; } });
-                tutSteps.Add(new TutStep { who = "han", hole = () => TabRect(false), text = () => Loc.T("출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.") });
+                tutSteps.Add(new TutStep { who = "han", hole = () => TabRect(false), text = () => TutChain ? Loc.T("출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 이제 조종실로 모셔다 드릴게요!") : Loc.T("출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.") });
             }
             else
             {
@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
                     text = () => tutTileK >= 0 ? Loc.T("노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.") : Loc.T("돈이 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.") });
                 tutSteps.Add(new TutStep { who = "go", hole = () => tutBayPanel, text = () => Loc.T("칸을 사면 *계열 점수*가 쌓여. 3 · 6 · 9점마다 보너스가 붙는다.") });
                 tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.") });
-                tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => Loc.T("다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.") });
+                tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => TutChain ? Loc.T("다음은 *증권*이다. 한 주임한테 데려다주지.") : Loc.T("다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.") });
             }
             tutSteps[0].enter?.Invoke();
         }
@@ -50,6 +50,24 @@ namespace SalvageRun.Orbit
             if (tutId == "stock") { Flag("dlg:stock"); Flag("tour:done"); }
             else if (tutId == "bay") Flag("dlg:bay");
             tutId = null; tutSteps = null;
+            if (!TutChain) return;                                              // 🎓 11-04 첫 시작 이어 보기 — 정비고 → 증권 → 조종실
+            if (!sim.M.flags.Contains("dlg:stock")) GoFlow(4);
+            else { sim.M.flags.Remove("tour:chain"); GoFlow(2); }
+        }
+        /// <summary>11-04 사장님 「처음 NPC 말 끝나고 자연스럽게 스킬 → 증권」 — 첫 회사 계약 대사(pro2)가 끝나면 정비고로 데려간다</summary>
+        bool TutChain => sim.M.flags.Contains("tour:chain");
+        void TutChainBegin()
+        {
+            if (sim.M.company > 1 || sim.S.runs > 0 || sim.M.flags.Contains("dlg:bay") && sim.M.flags.Contains("dlg:stock")) return;
+            sim.M.flags.Add("tour:chain"); GoFlow(sim.M.flags.Contains("dlg:bay") ? 4 : 3);
+        }
+        /// <summary>건너뛰기 — 이어 보기 중이면 남은 튜토리얼까지 다 넘기고 조종실로</summary>
+        void TutSkip()
+        {
+            bool chain = TutChain; TutEnd();
+            if (!chain) return;
+            foreach (var f in new[] { "dlg:bay", "dlg:stock", "tour:done" }) if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f);
+            sim.M.flags.Remove("tour:chain"); GoFlow(2);
         }
 
         bool TutSettled => tutId != null && Mathf.Abs(ViewX - RoomX(tutId == "stock" ? 4 : 3)) < 0.01f;
@@ -73,7 +91,7 @@ namespace SalvageRun.Orbit
             var s = tutSteps[tutStep];
             var kbd = UnityEngine.InputSystem.Keyboard.current;
             if (kbd != null && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
-            if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutEnd(); return; }
+            if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutSkip(); return; }
             if (tutNextReq) { tutNextReq = false; TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; }
             Rect h = s.hole(); h = new Rect(h.x - 4, h.y - 4, h.width + 8, h.height + 8);
             Rect h2 = s.hole2 != null ? s.hole2() : Rect.zero;
@@ -123,6 +141,6 @@ namespace SalvageRun.Orbit
         public void TestTutNext() { if (tutId != null) TutAdvance(); }
 
         /// <summary>설정 「튜토리얼 다시 보기」 — 다음에 그 방에 들어가면 다시 시작</summary>
-        public void TutReset() { sim.M.flags.Remove("dlg:bay"); sim.M.flags.Remove("dlg:stock"); sim.M.flags.Remove("tour:done"); }
+        public void TutReset() { sim.M.flags.Remove("tour:chain"); sim.M.flags.Remove("dlg:bay"); sim.M.flags.Remove("dlg:stock"); sim.M.flags.Remove("tour:done"); }
     }
 }

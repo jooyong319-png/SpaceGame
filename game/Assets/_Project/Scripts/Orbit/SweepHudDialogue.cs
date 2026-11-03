@@ -39,7 +39,8 @@ namespace SalvageRun.Orbit
                     { "pro2", new[] {                                             // ✍ 계약서에 서명한 뒤 (10-02)
                         Loc.T("yoon|그건 사은품. 우리 그룹 주식이야. *증권* 쪽에서 언제든 팔 수 있어. 청구서 낼 때 보태든가."),
                         Loc.T("yoon|가운데 노란 단추가 *출동*. 쏘는 법은 나가면 무전으로 알려 줄게. 잔해를 부수면 돈이 되고."),
-                        Loc.T("yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게.") } },
+                        Loc.T("yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게."),
+                        Loc.T("yoon|나가기 전에 *정비고*랑 *증권*부터 둘러봐. 데려다줄게.") } },   // 🎓 11-04 끝나면 정비고 → 증권 튜토리얼로 이어진다
                     { "re1", new[] { Loc.T("yoon|또 왔네. 같은 배, 같은 조건. 서명만 해.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
                     { "re2", new[] { Loc.T("yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업이거든.") } },   // 계약서 뒤
                     { "stock", new[] {
@@ -166,7 +167,7 @@ namespace SalvageRun.Orbit
             dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgFullT = 0;
             OrbitSfx.Play("tick", 0.6f, 0.02f, 0f);
         }
-        void DlgEnd() { dlgId = null; dlgLog = false; dlgGap = 0.8f; game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
+        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = 0.8f; if (was == "pro2") TutChainBegin(); game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
 
         static string DlgWhoOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? "yoon" : ln.Substring(0, p); }
         static string DlgTextOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? ln : ln.Substring(p + 1); }

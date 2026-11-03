@@ -2085,3 +2085,6 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.	Nodes with a *yellow frame* are ready to buy. *Click one to buy it*.
 다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.	When you are done, leave by the *right tab* and launch again.
 <size=12><color=#ffdf95>아무 데나 눌러 넘기기 ▸</color></size>	<size=12><color=#ffdf95>Click anywhere to continue ▸</color></size>
+yoon|나가기 전에 *정비고*랑 *증권*부터 둘러봐. 데려다줄게.	yoon|Before you head out, take a look at the *Workshop* and the *Exchange*. I will walk you there.
+출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 이제 조종실로 모셔다 드릴게요!	Launch, come back and *sell what went up*. That is your profit. Now let me take you to the cockpit!
+다음은 *증권*이다. 한 주임한테 데려다주지.	Next up is the *Exchange*. I will take you to Han.
