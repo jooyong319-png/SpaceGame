@@ -34,7 +34,7 @@ namespace SalvageRun.Orbit
         {
             evGoEv = ev; evGoT = 1.8f; evGoName = name; evGoArrow = null; evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad;
             if (actEv != ev) { actEv = ev; actWarnAt = Time.unscaledTime - 2f; actPos = evGoPos; actR = evGoR; }
-            actGoAt = Time.unscaledTime;
+            actGoAt = Time.unscaledTime; actGoSim = (float)sim.R.t;
             if (evWarnEv == ev) evWarnT = Mathf.Min(evWarnT, 0.25f);                 // 띠는 접혀 들어간다
             OrbitSfx.Play(ev == 0 || ev == 3 ? "supply" : "blast", 1f);
             if (ev != 0 && ev != 3) OrbitSfx.Play("collide", 0.8f);
@@ -139,7 +139,7 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것
         // 충돌 · 대충돌 = 있는 잔해 그림 둘이 다가와 부딪쳐 폭발 · 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 호송대 = 예인선이 앞장
         static Texture2D[] exTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
-        float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; readonly List<(float at, Vector2 start, int dir, bool fuel)> tugs = new List<(float, Vector2, int, bool)>();   // 10-29 사장님 「호송선 지나가던 중 하나 더 나오면 가던 게 사라짐」 — 한 대만 기억해 새 것이 덮었다 → 여러 대
+        float actGoSim; float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; readonly List<(float at, Vector2 start, int dir, bool fuel)> tugs = new List<(float, Vector2, int, bool)>();   // 10-29 사장님 「호송선 지나가던 중 하나 더 나오면 가던 게 사라짐」 — 한 대만 기억해 새 것이 덮었다 → 여러 대
         bool TugOn { get { foreach (var g in tugs) if (sim.R.t - g.at < 7f) return true; return false; } }
         static Texture2D LoadTex(string p) => Resources.Load<Texture2D>(p);
         void EnsureActTex()
@@ -205,7 +205,7 @@ namespace SalvageRun.Orbit
                 case 2:
                 {   // 🌪 10-17 사장님 「큰 것 하나 + 자잘한 것들이 오른쪽 → 왼쪽으로 슥」 — 거대한 난파 화물선이 화면을 가로지르며 고철을 흘린다
                     if (!going) break;                                               // 예고 동안은 띠 · 표적만 (오른쪽 밖에서 들어온다)
-                    float x = 1010 - (float)SweepSim.StormShipV * tg, a = Mathf.Clamp01(tg / 0.3f) * Mathf.Clamp01((x + 220) / 160f);
+                    float sg = (float)sim.R.t - actGoSim, x = 1010 - (float)SweepSim.StormShipV * sg, a = Mathf.Clamp01(sg / 0.3f) * Mathf.Clamp01((x + 220) / 160f);   // 11-04 고철과 같은 게임 시간 (멈추면 배만 앞서 갔다)
                     if (a > 0) { var p = new Vector2(x + 90, (float)sim.StormY + Mathf.Sin(now * 2.3f) * 6); ActSprite(tWreck, p, 260, true, a * 0.92f); }
                     break;
                 }
