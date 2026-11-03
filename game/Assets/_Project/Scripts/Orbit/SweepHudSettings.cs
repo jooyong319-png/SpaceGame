@@ -123,7 +123,7 @@ namespace SalvageRun.Orbit
                 if (nl != sl) { LocBoot.Apply(nl); OrbitSfx.Play("tick", 0.6f); }
             }
             shakeLv = Pick(Loc.T("화면 흔들림"), shakeLv, new[] { Loc.T("켬"), Loc.T("줄임"), Loc.T("끔") });
-            { int sq = PlayerPrefs.GetInt("orbit.shopQuick", 0), nq = Pick(Loc.T("가게 구입"), sq, new[] { Loc.T("묻기"), Loc.T("바로") }); if (nq != sq) { PlayerPrefs.SetInt("orbit.shopQuick", nq); PlayerPrefs.Save(); } }   // 🛒 09-27 「다음부터 바로 구매」 되돌리기
+            { int sq = PlayerPrefs.GetInt("orbit.shopQuick", 0), nq = Pick(Loc.T("가게 구매"), sq, new[] { Loc.T("묻기"), Loc.T("바로") }); if (nq != sq) { PlayerPrefs.SetInt("orbit.shopQuick", nq); PlayerPrefs.Save(); } }   // 🛒 09-27 「다음부터 바로 구매」 되돌리기
             flashLv = Pick(Loc.T("번쩍임"), flashLv, new[] { Loc.T("켬"), Loc.T("줄임") });
             int fs = PlayerPrefs.GetInt("orbit.screen", 0);
             int nf = Pick(Loc.T("화면"), fs, new[] { Loc.T("전체 화면"), Loc.T("창") });

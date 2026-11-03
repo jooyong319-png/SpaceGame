@@ -2104,3 +2104,6 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 공격 시 11% · 조준점에 떨어져 파편 6개로 분열	11% on attack · lands at the aim point and splits into six fragments
 공격 시 9% · 주변 잔해를 한 점으로 끌어모은 뒤 쾅	9% on attack · pulls nearby debris into one point, then boom
 공격 시 7% · 한 줄 관통, 매우 강하고 장갑도 관통	7% on attack · pierces a whole line, hits very hard and goes through armor
+<size=15>구매</size>	<size=15>Buy</size>
+>구매 · 	>Buy · 
+가게 구매	Shop Purchase

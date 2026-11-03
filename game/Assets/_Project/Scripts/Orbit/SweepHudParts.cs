@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit
             if (buyAskChk) { GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(cb.x + 4, cb.y + 4, 10, 10), white); GUI.color = Color.white; }
             Lbl(new Rect(cb.xMax + 8, cb.y - 2, 260, 22), Loc.T("<size=13>다음부터 묻지 않고 바로 구매</size>"), label);
             if (Bt(new Rect(cb.x - 4, cb.y - 4, 290, 26), GUIContent.none, GUIStyle.none)) { buyAskChk = !buyAskChk; OrbitSfx.Play("tick", 0.5f); }
-            if (Bt(new Rect(m.x + 60, m.yMax - 52, 130, 36), can ? Loc.T("<size=15>구입</size>") : Loc.T("<size=12>돈 부족</size>"), can ? btnC : btnOffC) && can)
+            if (Bt(new Rect(m.x + 60, m.yMax - 52, 130, 36), can ? Loc.T("<size=15>구매</size>") : Loc.T("<size=12>돈 부족</size>"), can ? btnC : btnOffC) && can)
             {
                 if (buyAskChk) { PlayerPrefs.SetInt("orbit.shopQuick", 1); PlayerPrefs.Save(); }
                 int k = buyAsk; buyAsk = -1; ShopBuy(k, buyAskR, w);
@@ -209,7 +209,7 @@ namespace SalvageRun.Orbit
                 double price = sim.ShelfPrice(k); bool can = S.cash >= price;
                 var bb = new Rect(r.x + 10, r.yMax - 38, r.width - 20, 28);
                 string ptxt = KNum.Short(price) + (sale ? Loc.T(" <color=#ffb3a8>(반값)</color>") : "");   // 원래 값은 카드 위 「오늘의 반값」 띠가 말해 준다 — 단추가 좁다
-                bool clickBtn = Bt(bb, can ? "<size=" + (sale ? 13 : 14) + Loc.T(">구입 · ") + ptxt + "</size>" : "<size=12><color=#ff9b8f>" + ptxt + Loc.T(" · 돈 부족</color></size>"), can ? btn : btnOff);
+                bool clickBtn = Bt(bb, can ? "<size=" + (sale ? 13 : 14) + Loc.T(">구매 · ") + ptxt + "</size>" : "<size=12><color=#ff9b8f>" + ptxt + Loc.T(" · 돈 부족</color></size>"), can ? btn : btnOff);
                 bool clickCard = Bt(r, GUIContent.none, GUIStyle.none);          // 🛒 09-27 사장님 「물건 칸 전체를 클릭하면 구입하시겠습니까?」
                 if ((clickBtn || clickCard) && buyAsk < 0)
                 {
