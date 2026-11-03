@@ -1918,7 +1918,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 오늘 납부일	Due today
 </color> <color=#9fdcff>· 방어막</color>	</color> <color=#9fdcff>· Shield</color>
 청구서를 한 장도 못 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.	Closed before paying a single bill. The debt is gone; the pilot's experience remains.
-증권으로	To Stocks
+증권으로	To Exchange
 미리보기 칸 확인 후 구매	Check the preview, then buy
 이 표 구매	Buy this ticket
 <size=15>다음 표 보기</size>	<size=15>Next ticket</size>
@@ -2065,14 +2065,14 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 대표님 사은품 주식이 여기 있어요. *평가금액*이 지금 팔면 받는 돈이에요.	Your free shares are here, boss. *Value* is what you get if you sell right now.
 종목 하나를 *눌러 보세요*. 가운데에 그 종목 시세가 떠요.	*Click a stock*. Its price chart shows up in the middle.
 시세는 *대표님이 출동해 있을 때만* 움직여요. 지금은 오른쪽 위처럼 멈춰 있어요.	Prices only move *while you are out on a run*. Right now they are frozen, see the top right.
-*▲ 속보*가 붙은 종목이 올라요. 대표님이 목성을 많이 치우면 *목성 선박*이 오르는 식이에요.	Stocks with *▲ news* go up. Clear lots of Jupiter debris and *Jupiter Shipping* climbs.
+*▲ 속보*가 붙은 종목이 올라요. 대표님이 목성을 많이 치우면 *목성 선박*이 오르는 식이에요.	Stocks marked *▲ Breaking* go up. Clear lots of debris around Jupiter, and *Jupiter Shipping* rises!
 *25%*를 누르고 *[매수]*. 가진 돈의 4분의 1로 사는 거예요.	Pick *25%* and hit *[Buy]*. That spends a quarter of your cash.
 돈이 없으면 *[매도]*로 사은품 주식을 조금 팔아 보세요. 그게 돈이 돼요.	No cash? Use *[Sell]* to sell a few free shares. That turns into money.
 이제 출동하세요. 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.	Now launch. When you are back, *sell what went up* and keep the profit. It can help pay bills too.
 노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *눌러서* 사 봐.	Nodes with a *yellow frame* are ready to buy. *Click one* to buy it.
-돈이 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.	Once you have the cash, nodes get a yellow frame. *Click to buy at once*.
+돈이 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.	Got enough cash? A yellow frame appears around nodes you can afford. *One click buys a node*.
 칸을 사면 *계열 점수*가 쌓여. 3 · 6 · 9점마다 보너스가 붙는다.	Each node adds *family points*. You get a bonus at 3, 6 and 9 points.
-이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.	Each planet caps *how many nodes per line*. Break the gate to unlock more.
+이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.	Each planet limits *how many nodes you can buy per line*. Destroy the gate to raise that limit.
 다 됐으면 *오른쪽 탭*으로 나가서 다시 출동해.	When you are done, leave by the *right tab* and launch again.
 <size=12><color=#70d4e8>▸ 빛나는 곳을 눌러 보세요</color></size>	<size=12><color=#70d4e8>▸ Click the glowing area</color></size>
 <size=13><color=#1c1405>다음 ▸</color></size>	<size=13><color=#1c1405>Next ▸</color></size>
@@ -2081,17 +2081,17 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 종목을 누르면 가운데에 그 종목 시세가 떠요.	Click a stock and its price chart shows up in the middle.
 *25%*를 고르고 *[매수]*를 누르면 가진 돈의 4분의 1로 사요.	Pick *25%* and press *[Buy]* to spend a quarter of your cash.
 돈이 없으면 *[매도]*로 사은품 주식을 팔아 돈으로 바꿀 수 있어요.	No cash? Use *[Sell]* to turn your free shares into money.
-출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.	Launch, come back and *sell what went up*. That profit can help pay bills too.
+출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.	Launch, come back, and *sell enough shares to cash out your gains*. You can put that cash toward your bills, too.
 노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.	Nodes with a *yellow frame* are ready to buy. *Click one to buy it*.
 다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.	When you are done, leave by the *right tab* and launch again.
 <size=12><color=#ffdf95>아무 데나 눌러 넘기기 ▸</color></size>	<size=12><color=#ffdf95>Click anywhere to continue ▸</color></size>
 yoon|나가기 전에 *정비고*랑 *증권*부터 둘러봐. 데려다줄게.	yoon|Before you head out, take a look at the *Workshop* and the *Exchange*. I will walk you there.
-출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 이제 조종실로 모셔다 드릴게요!	Launch, come back and *sell what went up*. That is your profit. Now let me take you to the cockpit!
+출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 이제 조종실로 모셔다 드릴게요!	Launch, come back, and *sell enough shares to cash out your gains*. Now let me take you to the cockpit!
 다음은 *증권*이다. 한 주임한테 데려다주지.	Next up is the *Exchange*. I will take you to Han.
-anc|방금 지나간 건 *연료 보급선*이에요.	anc|That thing passing by was a *fuel supply ship*.
-anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 지나가요.	anc|A *vault convoy* just went by. Several vault satellites passing in a line.
-anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요.	anc|That was a *great collision*! Sixty fragments all at once.
+anc|방금 지나간 건 *연료 보급선*이에요.	anc|That was a *fuel supply ship* that just passed by.
+anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 지나가요.	anc|A *vault convoy* just passed by. It is a line of satellites carrying vaults.
+anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요.	anc|That was a *great collision*! Sixty fragments burst out at once!
 anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|Hit the clump before it scatters for a huge *chain*.
 오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄	Sixty fragments top right · sweep them while clumped for a chain
-판마다 연료 보급 캡슐이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Each run a fuel capsule circles the orbit (+1 per level) · aim at it for +4s fuel before it vanishes
+판마다 연료 보급 캡슐이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Fuel capsules orbit each run (+1 capsule per level) · Aim at one for +4s of fuel; missed capsules disappear
 지구 보급 · 블랙홀	Earth supply · Black hole
