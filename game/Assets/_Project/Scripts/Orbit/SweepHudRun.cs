@@ -192,12 +192,15 @@ namespace SalvageRun.Orbit
         }
 
         // 📣 알림줄 — 왼쪽 위 의뢰 카드 아래, 한 줄씩 (정돈 2)
+        Rect noteBox;
         void Notices()
         {
             float y = AnchorOn ? (evWarnT > 0 ? 182 : 164) : 102;              // 속보 앵커가 떠 있으면 그 아래 · 10-22 예고 띠로 앵커가 118 로 내려가면 첫 알림이 앵커 밑에 깔렸다
             if (evWarnT > 0) y = Mathf.Max(y, 118);                            // 10-20 뺄 것 2 — 예고 띠 밑에 깔려 흐리게 비쳤다
+            noteBox = new Rect(12, y, 0, game.notices.Count * 25);
             foreach (var q in game.notices)
             {
+                noteBox.width = Mathf.Max(noteBox.width, label.CalcSize(new GUIContent("<size=13><b>" + q.text + (q.n > 1 ? "  ×" + q.n : "") + "</b></size>")).x + 22);
                 float a = Mathf.Clamp01(q.t / 0.12f) * Mathf.Clamp01((2.8f - q.t) / 0.5f), sx = (1 - Mathf.Clamp01(q.t / 0.15f)) * -30;
                 string t = q.text + (q.n > 1 ? "  ×" + q.n : "");
                 float w = label.CalcSize(new GUIContent("<size=13><b>" + t + "</b></size>")).x + 22;
@@ -272,6 +275,7 @@ namespace SalvageRun.Orbit
                     if (chipArea.width > 0 && gr.yMax > chipArea.yMin - 4 && gr.y < chipArea.yMax + 4 && gr.xMax > chipArea.xMin - 6) gr.x = Mathf.Max(8, chipArea.xMin - 6 - gr.width);   // 10-10 오른쪽 위 관문 이름표가 주식 칩을 덮었다 — 칩 왼쪽으로
                     if (stockOpen && gr.xMax > StockRect.x - 6 && gr.y < StockRect.yMax) gr.x = Mathf.Max(8, StockRect.x - 6 - gr.width);   // 10-26 4:3 에서 S 시세 창 밑에 반쯤 깔렸다 — 창 왼쪽으로
                     if (AnchorOn && gr.x < 398 && gr.yMax > 94 && gr.y < 164) gr.x = 398;   // 🥞 11-04 속보 앵커(왼쪽 위 12~392)가 이름표를 덮었다 — 오른쪽으로 피한다
+                    if (game.notices.Count > 0 && gr.x < noteBox.xMax + 6 && gr.yMax > noteBox.y && gr.y < noteBox.yMax) gr.x = noteBox.xMax + 6;   // 🥞 11-04 알림 끝을 이름표가 덮었다
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
                     if (!sim.GateReady)
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
