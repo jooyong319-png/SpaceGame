@@ -27,13 +27,13 @@ namespace SalvageRun.Orbit
             evWarnEv = ev; evWarnT = evWarnDur = sim.Part("foresee") > 0 ? 5.2f : 2.2f;   // 📡 사건 예보기 — 띠도 5초 (10-20)
             var parts = (text ?? "").Split('\n'); evWarnName = parts[0]; evWarnHint = parts.Length > 1 ? parts[1] : ""; if (ev == 4 && !sim.DetOn) evWarnHint = Loc.T("오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄");   /* 🗣 11-04 폭탄 위성은 「기폭 장치」 칸을 사야 나온다 */
             evWarnPos = new Vector2((float)x, (float)y); evWarnR = (float)rad;
-            actEv = ev; actWarnAt = Time.unscaledTime; actPos = evWarnPos; actR = evWarnR;   // 🎬 등장 시작
+            actEv = ev; actWarnAt = Time.unscaledTime; actWarnSim = (float)sim.R.t; actPos = evWarnPos; actR = evWarnR;   // 🎬 등장 시작
             OrbitSfx.Play(ev == 0 || ev == 3 ? "grab" : "danger", 0.9f);
         }
         public void EventGo(int ev, double x, double y, double rad, string name)
         {
             evGoEv = ev; evGoT = 1.8f; evGoName = name; evGoArrow = ev == 2 ? "◀" : null; evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad;
-            if (actEv != ev) { actEv = ev; actWarnAt = Time.unscaledTime - 2f; actPos = evGoPos; actR = evGoR; }
+            if (actEv != ev) { actEv = ev; actWarnAt = Time.unscaledTime - 2f; actWarnSim = (float)sim.R.t - 2f; actPos = evGoPos; actR = evGoR; }
             actGoAt = Time.unscaledTime; actGoSim = (float)sim.R.t;
             if (evWarnEv == ev) evWarnT = Mathf.Min(evWarnT, 0.25f);                 // 띠는 접혀 들어간다
             OrbitSfx.Play(ev == 0 || ev == 3 ? "supply" : "blast", 1f);
@@ -139,7 +139,7 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것
         // 충돌 · 대충돌 = 있는 잔해 그림 둘이 다가와 부딪쳐 폭발 · 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 호송대 = 예인선이 앞장
         static Texture2D[] exTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
-        float actGoSim; float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; readonly List<(float at, Vector2 start, int dir, bool fuel)> tugs = new List<(float, Vector2, int, bool)>();   // 10-29 사장님 「호송선 지나가던 중 하나 더 나오면 가던 게 사라짐」 — 한 대만 기억해 새 것이 덮었다 → 여러 대
+        float actGoSim, actWarnSim; float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; readonly List<(float at, Vector2 start, int dir, bool fuel)> tugs = new List<(float, Vector2, int, bool)>();   // 10-29 사장님 「호송선 지나가던 중 하나 더 나오면 가던 게 사라짐」 — 한 대만 기억해 새 것이 덮었다 → 여러 대
         bool TugOn { get { foreach (var g in tugs) if (sim.R.t - g.at < 7f) return true; return false; } }
         static Texture2D LoadTex(string p) => Resources.Load<Texture2D>(p);
         void EnsureActTex()
@@ -182,7 +182,7 @@ namespace SalvageRun.Orbit
         void EventActors()
         {
             EnsureActTex();
-            float now = Time.unscaledTime, tw = now - actWarnAt, tg = now - actGoAt;
+            float now = Time.unscaledTime, tw = (float)sim.R.t - actWarnSim, tg = (float)sim.R.t - actGoSim;   // 11-04 게임 시간 — 창 밖으로 나가 판이 멈추면 사건과 어긋났다
             bool going = actGoAt > actWarnAt;
             switch (actEv)
             {
