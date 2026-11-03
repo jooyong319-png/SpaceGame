@@ -46,7 +46,8 @@ namespace SalvageRun.Orbit
 
         // 도파민 사다리 (§5)
         public float punch, trackWave, flash, edgeGlow, bandLit, rimLit, shake, creditPulse, kessT, tallyPulse;
-        public double runTally; SweepRun tallyRun;                         // 💰 「이번 판」 계산대 (시안 DbsvFEEy1K5ddbZsM61B2y)
+        public double runTally; SweepRun tallyRun; public double RunTallyNow => sim != null && sim.R == tallyRun ? runTally : 0;   // 11-04 새 판 첫 돈이 들어올 때까지 지난 판 벌이가 남아 보였다
+        // 💰 「이번 판」 계산대 (시안 DbsvFEEy1K5ddbZsM61B2y)
         public string kessText;
 
         class P { public SpriteRenderer sr; public Vector3 v, a, b; public float age, life, size; public Color c; public int kind; }
