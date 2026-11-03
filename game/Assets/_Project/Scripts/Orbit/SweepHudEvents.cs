@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
             if (ev != 0 && ev != 3) OrbitSfx.Play("collide", 0.8f);
         }
         /// <summary>호송대처럼 발생 순간에야 자리가 정해지는 것</summary>
-        public void EventAt(double x, double y, double rad, string arrow) { int dir = arrow == "◀" ? -1 : 1; tugs.Add(((float)sim.R.t, new Vector2(dir > 0 ? -30 : 990, (float)y), dir, evGoEv == 0)); if (tugs.Count > 4) tugs.RemoveAt(0); evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad; evGoT = Mathf.Max(evGoT, 1.8f); evGoArrow = arrow; }
+        public void EventAt(double x, double y, double rad, string arrow) { int dir = arrow == "◀" ? -1 : 1; tugs.Add(((float)sim.R.t, new Vector2(dir > 0 ? -30 : 990, (float)y), dir, evGoEv == 0)); if (evGoEv == 0 && sim.Lv("s_tanker") >= 3) tugs.Add(((float)sim.R.t, new Vector2((dir > 0 ? -30 : 990) - dir * 260, (float)y + 60), dir, true));   /* 11-04 3단계 「셔틀 두 대」 — 연료통만 두 줄이고 셔틀은 한 대였다 */ if (tugs.Count > 6) tugs.RemoveAt(0); evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad; evGoT = Mathf.Max(evGoT, 1.8f); evGoArrow = arrow; }
         /// <summary>떠돌이 소행성 · 운석 — 작은 표적 하나</summary>
         public void MarkAt(double x, double y, double rad, Color c, string label)
         {
