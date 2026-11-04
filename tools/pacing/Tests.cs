@@ -21,6 +21,7 @@ static class Tests
         var sw = Stopwatch.StartNew();
         Console.WriteLine($"🧪 헤드리스 테스트 — 씨앗 {n}");
         Section("1. 봇이 끝까지 간다", () => Bots(n));
+        SweepSim.TilesUseCash = true;   // ♻ 11-04 아래 시험은 돈으로 칸을 산다
         Section("2. 무작위 손 (퍼징)", () => Fuzz(n));
         Section("3. 밀린 저장 옮기기", Migration);
         Section("4. 행성 관문 · 한도", Zones);

@@ -143,6 +143,9 @@ static class Program
             }
             if (!sim.M.cleanReady)
             {
+                SweepSim.TilesUseCash = false;
+                // ♻ 11-04 봇은 고철을 판다 — 기한이 다가오면 전부, 아니면 지금 구역이 아닌 것만 (칸 값은 지금 구역 고철로)
+                { int zoneOrbit = SweepSim.OrbitOrder[Math.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]; for (int si = 0; si < sim.Mk.M.st.Count; si++) if (sim.S.overdue || sim.S.billDue <= 1) sim.StockSell(si, 1); }
                 int dueWas = sim.S.billDue, billWas = sim.S.bill; bool overWas = sim.S.overdue;
                 if (sim.PayBill()) { rec.slack[billWas].Add(overWas ? -1 : dueWas); rec.win[billWas].Add(overWas ? -1 : dueWas); }
                 BotPickOffer(sim);
@@ -173,14 +176,14 @@ static class Program
                 {
                     int zb = -1; double zc = double.MaxValue;
                     for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == sim.ZoneOpen && SweepSim.ZoneNeed(i) && sim.S.lv[i] == 0 && sim.State(i) == NodeSt.Can && sim.TileCost(i) < zc) { zc = sim.TileCost(i); zb = i; }
-                    if (zb < 0 || reserve == double.MaxValue || sim.S.cash - zc < reserve) break;
+                    if (zb < 0 || reserve == double.MaxValue) break;
                     sim.Buy(zb);
                 }
                 for (int loop = 0; loop < 60; loop++)
                 {
                     int best = -1; double bc = double.MaxValue;
                     for (int i = 0; i < SweepSim.NodeCount; i++) if (!SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.Nodes[i].id != "e_shop" && BotWeaponOk(sim, i) && sim.State(i) == NodeSt.Can && sim.TileCost(i) < bc) { bc = sim.TileCost(i); best = i; }
-                    if (best < 0 || reserve == double.MaxValue || sim.S.cash - bc < reserve) break;
+                    if (best < 0 || reserve == double.MaxValue) break;
                     sim.Buy(best);
                 }
             }

@@ -66,7 +66,7 @@ namespace SalvageRun.Orbit.Sim
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
-            double paid = TileCost(i); S.cash -= paid; S.lv[i] = Infinite(i) ? S.lv[i] + 1 : TileLv(i, NextTile(i)); infN = -1;
+            double paid = TileCost(i); if (TilesUseCash || Mk == null) S.cash -= paid; else Mk.M.st[ZoneScrap(i)].shares = Math.Max(0, Mk.M.st[ZoneScrap(i)].shares - paid); S.lv[i] = Infinite(i) ? S.lv[i] + 1 : TileLv(i, NextTile(i)); infN = -1;
             var id = Nodes[i].id;
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             if (id == "e_shop") MerchantArrive();                       // 🧳 칸을 사면 상인이 바로 한 번 들른다
@@ -127,7 +127,7 @@ namespace SalvageRun.Orbit.Sim
             if (IsWeaponNode(n.id) && WeaponFull) return NodeSt.Locked;   // 🔫 10-18 무기는 3개까지
             if (n.id == "w_slot2" && !AnyWeapon) return NodeSt.Poor;   // 10-10 갈림길 뒤 무기고 바로 아래 — 무기 없이 열쇠를 쓰지 않게
             if (KeyNodes.Contains(n.id) && S.keys < 1) return NodeSt.Poor;          // ◆ 열쇠가 없다
-            return S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
+            return (TilesUseCash || Mk == null ? S.cash : ScrapHave(i)) >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
         }
         public bool Buy(int i) => BuyTile(i);
         public bool AnyWeapon { get { for (int w = 1; w < WeaponNode.Length; w++) if (WeaponOwned(w)) return true; return false; } }

@@ -840,7 +840,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.att == Att.Gold) { v *= 3; if (r.goldN < 3) { r.goldN++; S.freeTix++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("황금! 공짜 복권 +1")); } }   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다
             if (d.att == Att.Rock)
             {
-                if (Rnd() < 0.4) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("열쇠 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 열쇠가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
+                if (false) { Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("코어 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 코어가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
                 else { double cash = ShopBase * 0.4; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("돈 뭉치 +") + Math.Round(cash).ToString("N0")); }
             }
             if (d.att == Att.Pouch) v *= PouchK;                                // 💰 09-27 「다른 것도 의미 있게」 — 돈 주머니 ×2 → ×2.5 · 늘 숫자가 뜬다
@@ -855,8 +855,8 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("e_brink") > 0 && r.fuel > 0 && r.fuel <= 2 + Lv("e_brink") && d.sig != GateSig) { v *= 2; if (!r.brinkSaid) { r.brinkSaid = true; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("벼랑 끝! 값 ×2")); } }   // 🔥 벼랑 끝
             if (d.bounty) { d.bounty = false; r.bountyDone = true; double pay = Math.Max(v * 20, (r.earnClaw + r.earnDrone + r.earnBlast) * (0.15 + 0.1 * (Lv("e_bounty") - 1))); v += pay; Emit(SwEv.Pop, d.x, d.y - 20, 0, 4, Loc.T("현상금 +") + KFmt(pay)); }   // 🎯 현상금
             Pay(d, src, v, d.x, d.y, true);
-            if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 금고 +") + KFmt(v));
-            if (d.att == Att.Pouch && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 0, Loc.T("금고 상자 +") + KFmt(v));
+            if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 압축 고철 +") + KFmt(v));
+            if (d.att == Att.Pouch && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 0, Loc.T("고철 상자 +") + KFmt(v));
             Emit(SwEv.Broke, d.x, d.y, 0, d.k * 100 + (int)d.att);
             if (d.k == Fuel && AddFuel(3) > 0) Emit(SwEv.Pop, d.x, d.y, 0, 1, Loc.T("연료 +3초"));
             if (d.k == Tank && r.pend.Count < PendCap && (!redBlast || redGen < RedGenMax)) r.pend.Add(new Blast { x = d.x, y = d.y, t = 0.05, R = TankR, red = true, gen = redBlast ? redGen + 1 : 1 });   // 💥 09-27 사장님 「빨간 폭탄 안 터지는 것도 있나?」 — 연쇄 한도(지구 40)를 넘으면 조용히 안 터졌다. 이제 늘 (렉 막는 건 대기 폭발 수로)
@@ -895,8 +895,8 @@ namespace SalvageRun.Orbit.Sim
                 Emit(SwEv.Coin, x, y, toBill, 3);
                 return;
             }
-            double cutAmt = Math.Min(v * Cut, S.debt), got = v - cutAmt;
-            S.cash += got; r.cut += cutAmt; S.debt -= cutAmt;
+            double cutAmt = 0, got = v;   // ♻ 11-04 자동 상환 없앰
+            if (Mk != null) Mk.AddScrap(S.orbit, got); else S.cash += got;   // ♻ 부수면 돈이 아니라 그 행성 고철
             if (src == 0) r.earnClaw += got; else if (src == 1) r.earnDrone += got; else r.earnBlast += got;
             if (coin) Emit(SwEv.Coin, x, y, got, src + (cutAmt > 0 ? 10 : 0));
         }
@@ -925,7 +925,6 @@ namespace SalvageRun.Orbit.Sim
             if (M.endless)
             {   // ∞ 무한 궤도 — 판이 끝날 때마다 한 층 아래로
                 M.depth++; if (M.depth > M.bestDepth) M.bestDepth = M.depth;
-                if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 · 심연 보급"), Loc.T("깊은 궤도에서 낡은 열쇠 하나가 떠올랐다. (열쇠 +1)")); }
             }
             var c = CurContract;
             if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }

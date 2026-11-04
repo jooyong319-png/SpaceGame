@@ -45,7 +45,12 @@ namespace SalvageRun.Orbit.Sim
         public double LuckAt => new[] { 0, 0.6, 0.7, 0.8 }[Math.Min(3, Lv("a_ins"))];   // 🍀 행운의 부적 — 내 종목 나쁜 속보를 좋은 속보로 (09-24 사장님 「자동 매도 말고 오를 확률」)
         void MakeMarket()
         {
-            if (S.market == null) S.market = new MarketState { seed = 1 + (int)(M.playSeconds * 7) % 100000 + M.company * 131 };
+            if (S.market != null && !S.market.scrapEra)   // ♻ 11-04 옛 저장 — 들고 있던 주식은 돈으로 바꿔 주고 시장을 새로
+            {
+                foreach (var old in S.market.st) if (old.shares > 0) S.cash += old.shares * old.price;
+                S.market = null;
+            }
+            if (S.market == null) S.market = new MarketState { seed = 1 + (int)(M.playSeconds * 7) % 100000 + M.company * 131, scrapEra = true };
             Mk = new Market(S.market) { Listed = StockListed };
         }
         /// <summary>시장 시간 — 판 중이든 조종실이든 (계좌를 열었을 때만). 배당 · 자동 매도 돈은 바로 들어온다</summary>
@@ -54,15 +59,20 @@ namespace SalvageRun.Orbit.Sim
             if (!StockOpen || Mk == null) return;
             S.cash += Mk.Update(dt, Lv("a_auto") > 0 ? 0.0008 : 0, LuckAt, StockFee, StockDiv);
         }
-        public void StockBuy(int i, double frac) { if (!StockBuyOpen) return; double money = Math.Floor(S.cash * frac); if (money < 1) return; double sb = Mk.Buy(i, money, StockFee); S.cash -= sb; Spend.stockBuy += sb; }
-        public void StockSell(int i, double frac) { if (!StockOpen) return; double ss = Math.Floor(Mk.Sell(i, frac, StockFee)); S.cash += ss; Spend.stockSell += ss; }
+        string Mk_ScrapName() => Market.Defs[Math.Max(0, S.orbit)].name;
+        public double ScrapRef => Math.Max(100, S.runAvg * 2);   // ♻ 시세가 얼마나 움직이나의 기준 — 판 벌이 두 번 몫
+        public static bool TilesUseCash;   // 시험용 — 칸을 돈으로 산다 (퍼징 · 옛 시험)
+        public int ZoneScrap(int i) => OrbitOrder[Math.Min(Zone[i], OrbitOrder.Length - 1)];   // ♻ 칸 값은 그 구역 행성의 고철로
+        public double ScrapHave(int i) => Mk != null ? Mk.M.st[ZoneScrap(i)].shares : 0;
+        public void StockBuy(int i, double frac) { if (!StockBuyOpen) return; double money = Math.Floor(S.cash * frac); if (money < 1) return; double sb = Mk.Buy(i, money, StockFee, ScrapRef); S.cash -= sb; Spend.stockBuy += sb; }
+        public void StockSell(int i, double frac) { if (!StockOpen) return; double ss = Math.Floor(Mk.Sell(i, frac, StockFee, ScrapRef)); S.cash += ss; Spend.stockSell += ss; }
 
         // 🎟 즉석 복권 · 🎱 궤도 로또 (09-23 사장님 「복권 두 가지 다」) — 게임 안 돈만
         readonly Random luck = new Random();                              // 게임 난수와 따로 — 봇 영향 없음
         // 🎟 10-06 개편 (사장님 「상품 개수를 늘리고 1등을 판 벌이 기준으로」 · 시안 Kd11dtfKUykpWiS1P8TLdz)
         //    창 9칸(3×3) · 같은 그림 3개 = 당첨 · 1~8등 · 상품은 판 벌이(평균 판 수입) 기준.
         //    장수 제한 없음 — 한 판 안에서 살수록 표값 ×1.3 (출동하면 원래대로). 돈 기대값 ≈ 표값의 0.73 + 물건.
-        public static readonly string[] ScratchSym = { Loc.T("황금 금고"), Loc.T("금고"), Loc.T("부품"), Loc.T("열쇠"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
+        public static readonly string[] ScratchSym = { Loc.T("황금 고철"), Loc.T("압축 고철"), Loc.T("부품"), Loc.T("고철 더미"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
         public static readonly double[] ScratchOdds = { 0.001, 0.006, 0.015, 0.02, 0.03, 0.04, 0.06, 0.10 };   // 등수마다 당첨 확률
         public static readonly double[] ScratchK = { 20, 5, 0, 0, 1, 0, 0, 0.3 };                              // 돈 상품 = 판 벌이 × K
         public const int ScratchCells = 9;
@@ -140,7 +150,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 case 0: ScratchText = head + " · +" + Math.Round(got) + " · " + FreePart(); break;
                 case 2: ScratchText = head + " · " + FreePart(); break;
-                case 3: S.keys++; ScratchText = head + Loc.T(" · 열쇠 1"); break;
+                case 3: if (Mk != null) Mk.AddScrap(S.orbit, R0); else S.cash += R0; ScratchText = head + " · " + Mk_ScrapName() + " +" + Math.Round(R0); break;   // ♻ 11-04 코어는 관문에서만 · 고철로
                 case 5: if (S.nDmg < 30) { S.nDmg = 30; ScratchText = head + Loc.T(" · 다음 판 화력 +30%"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 돈으로 +") + got; } break;   // 겹치지 않는다
                 case 6: if (S.nFuel < 10) { S.nFuel = 10; ScratchText = head + Loc.T(" · 다음 판 연료 +10초"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 돈으로 +") + got; } break;
                 default: ScratchText = head + " · +" + Math.Round(got); break;
@@ -312,7 +322,7 @@ namespace SalvageRun.Orbit.Sim
             for (int c = 0; c < 2; c++) { int ci; do ci = Cons0 + rng.Next(ConsName.Length); while (S.shop.Contains(ci)); S.shop.Add(ci); }   // 🧃 소모품 둘 (싸다)
             for (int n = 0; n < 4; n++)
             {
-                if (!key && Rnd() < 0.18) { S.shop.Add(Parts.Key); key = true; continue; }
+                
                 for (int t = 0; t < 30; t++)
                 {
                     double u = Rnd(); int rar = u < 0.62 ? 0 : u < 0.87 ? 1 : u < 0.96 ? 2 : 3;   // 일반 · 희귀 · 영웅 · 전설 — 처음부터 다 나온다, 막는 건 값 (09-26 사장님 「진열에는 나와도 됨」)

@@ -35,7 +35,7 @@ namespace SalvageRun.Orbit
 
             // 머리 — 파산 · 신용
             Lbl(new Rect(w.x, w.y, 600, 34), "<size=26><b><color=#" + ah + Loc.T(">격납고</color></b></size>   <size=13>") + (M.company > 1 ? "<color=#ff9b8f>" + (M.company - 1) + Loc.T("대 파산</color> <color=#5f6878>→</color> ") : "") + "<color=#ffdf95>" + M.company + Loc.T("대 청소선</color></size>"), label);
-            if (M.company <= 2) Lbl(new Rect(w.x, w.y + 34, 700, 20), Loc.T("<size=11><color=#8a93a3>잃은 것: 돈 · 트리 · 청구서 · 면허 · 열쇠     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>"), label);
+            if (M.company <= 2) Lbl(new Rect(w.x, w.y + 34, 700, 20), Loc.T("<size=11><color=#8a93a3>잃은 것: 돈 · 트리 · 청구서 · 면허 · 코어     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>"), label);
             var cr = new Rect(w.xMax - 170, w.y + 2, 170, 34);
             GUI.color = new Color(0.14f, 0.11f, 0.04f); GUI.DrawTexture(cr, white); Frame(cr, new Color(0.35f, 0.28f, 0.07f), 2); GUI.color = Color.white;
             Lbl(cr, Loc.T("<size=13><color=#8a93a3>신용</color>  <size=20><b><color=#ffdf95>") + M.credit.ToString("0") + "</color></b></size></size>", center);

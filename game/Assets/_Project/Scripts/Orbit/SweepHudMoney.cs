@@ -286,7 +286,7 @@ namespace SalvageRun.Orbit
             {
                 case 0: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (sim.Lv("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m) + Loc.T(" + 부품");
                 case 2: return Loc.T("가게 부품 1 무료");
-                case 3: return Loc.T("열쇠 1");
+                case 3: return Loc.T("코어 1");
                 case 5: return Loc.T("다음 판 화력 +30%");
                 case 6: return Loc.T("다음 판 연료 +10초");
                 default: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (k <= 1 && sim.Lv("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m);   // 10-31 잭팟은 1 · 2등만 (ScratchMoney)

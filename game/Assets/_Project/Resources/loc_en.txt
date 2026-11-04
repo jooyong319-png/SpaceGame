@@ -53,7 +53,7 @@
 궤도 보험, 보험료 인상 승인	Orbit Insurance premium hike approved
 파편 사고가 잦아지자 당국이 보험료 인상을 허락했다.	With debris strikes rising, regulators allowed higher premiums.
 무사고 100일 — 보험사 실적 호조	100 accident-free days — insurer profits soar
-석 달 넘게 큰 충돌이 없었다. 보험사 금고가 두둑하다.	Over three months with no big collision. The insurer's vault is fat.
+석 달 넘게 큰 충돌이 없었다. 보험사 압축 고철이 두둑하다.	Over three months with no big collision. The insurer's scrap bale is fat.
 청소선 조선, 선체 결함 리콜	Sweeper Shipyard recalls hulls
 지난해 만든 청소선 절반에서 용접 결함이 나왔다.	Weld defects were found in half the sweepers built last year.
 조선소 노동자 파업	Shipyard workers strike
@@ -101,14 +101,14 @@
 화력 +6% · 연료 −1초	Firepower +6% · Fuel −1s
 블랙홀 코일	Black Hole Coil
 블랙홀 확률 +0.6%	Black hole chance +0.6%
-금고 레이더	Vault Radar
-금고 위성 +50%	Vault satellites +50%
+압축 고철 레이더	Scrap Bale Radar
+압축 고철 +50%	Scrap Bale satellites +50%
 부착물 레이더	Attachment Radar
 부착물 +40%	Attachments +40%
 고철 감정기	Scrap Appraiser
 모든 값 +12%	All values +12%
 심우주 레이더	Deep Space Radar
-모든 값 +20% · 금고 위성 +50%	All values +20% · Vault satellites +50%
+모든 값 +20% · 압축 고철 +50%	All values +20% · Scrap Bale satellites +50%
 케슬러의 금니	Kessler's Gold Tooth
 판 벌이에서 빚 갚는 데 떼 가는 몫 −10%	Share of run earnings taken for debt −10%
 행운 동전	Lucky Coin
@@ -137,7 +137,7 @@
 한 발 더 · 쏠 때마다 이 확률로 같은 자리에 한 번 더	Extra shot · each shot has this chance to fire again at the same spot
 드론 몫 · 드론이 부순 잔해 값 추가	Drone earnings · debris broken by drones is worth this much more
 모든 값 · 무엇을 부수든 받는 돈이 이만큼 더	All values · everything you break pays this much more
-금고 위성 · 노란 금고 위성을 부술 때 받는 돈이 더	Vault satellites · the yellow vault satellites pay more
+압축 고철 · 노란 압축 고철을 부술 때 받는 돈이 더	Scrap Bale satellites · the yellow scrap bales pay more
 부착물 · 잔해에 붙은 금 · 연료통 같은 부착물이 더 자주 · 더 비싸게	Attachments · gold, fuel pods and other attachments appear more often and pay more
 빚 상환 몫 · 빚이 있을 때 판 수입에서 떼 가는 비율 감소 (빚이 없으면 효과 없음)	Debt share · lowers the cut taken from run earnings while in debt (no effect without debt)
 수수료 0 · 증권 거래 수수료 없음	Zero fees · no fee when trading on the Exchange
@@ -147,13 +147,13 @@
 조각	Scrap
 죽은 위성	Dead Satellite
 로켓 동체	Rocket Body
-금고 위성	Vault Satellite
+압축 고철	Scrap Bale
 연료통	Fuel Canister
 폭발 탱크	Explosive Tank
 큰 잔해	Large Wreck
 지구	Earth
 기본 궤도	Home orbit
-느린 궤도 · 금고 위성 많음	Slow orbit · lots of vault satellites
+느린 궤도 · 압축 고철 많음	Slow orbit · lots of scrap bales
 모래 폭풍 · 얼음 껍질	Dust storms · ice shells
 잔해를 안쪽으로 모으는 중력 · 장갑판	Gravity pulls debris inward · armor plates
 토성	Saturn
@@ -180,12 +180,12 @@
 연료 보급선	Fuel Supply Ship
 충돌 사고	Collision
 파편 폭풍	Debris Storm
-금고 호송대	Vault Convoy
+고철 호송대	Scrap Convoy
 대충돌	Great Collision
 왼쪽에서 연료통 하나 · 부수면 연료 충전	A fuel canister from the left · break it to refuel
 오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄	Thirty fragments top right · sweep them while clumped for a chain
 큰 화물선이 고철을 뿌리며 지나감 · 길목 차단	A big freighter scatters scrap as it passes · block its path
-금고 위성 행렬 통과 · 놓치기 전에	A line of vault satellites passes · get them before they leave
+압축 고철 행렬 통과 · 놓치기 전에	A line of scrap bales passes · get them before they leave
 오른쪽 위에 파편 60개 · 폭탄 위성 섞임	Sixty fragments top right · bomb satellites mixed in
 빔 위력	Beam Power
 1회 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴	Damage per hit +1 (per level) · break tough debris in fewer hits
@@ -214,7 +214,7 @@
 신호 증폭	Signal Boost
 신호기 잔해 등장 · 부수면 드론이 그쪽으로 집결 · 3초, 단계마다 +2초	Beacon debris appears · breaking one draws drones to it · 3s, +2s per level
 드론 등급	Drone Grade
-드론이 더 큰 잔해도 한 번에 수집 · 조각 → 죽은 위성 → 금고 위성 → 로켓 동체	Drones collect bigger debris in one hit · scrap → dead satellite → vault satellite → rocket body
+드론이 더 큰 잔해도 한 번에 수집 · 조각 → 죽은 위성 → 압축 고철 → 로켓 동체	Drones collect bigger debris in one hit · scrap → dead satellite → scrap bale → rocket body
 급유 드론	Refuel Drone
 드론이 부순 잔해에서 연료를 주워 옴 · 6% 확률로 연료 +0.5초 (단계마다 +6%)	Drones scavenge fuel from what they break · 6% chance of +0.5s fuel (+6% per level)
 편대	Formation
@@ -243,11 +243,11 @@
 궤도 폭 +10% (단계마다) · 잔해도 그만큼 증가	Orbit width +10% (per level) · and that much more debris
 고철 시세	Scrap Market
 부순 것 값 ×1.25 (단계마다 곱한다) · 지구에선 한 칸, 관문을 부술 때마다 한 칸 더	Debris value ×1.25 (multiplies per level) · one level on Earth, one more per gate broken
-금고 감별	Vault Spotting
-금고 위성이 나올 확률 +50% (단계마다)	Vault satellite chance +50% (per level)
-금고 위성 +50% (단계마다) · 2배 넘으면 금고 값으로	Vault satellites +50% per level · above 2×, vault value goes up instead
+압축 고철 감별	Scrap Bale Spotting
+압축 고철이 나올 확률 +50% (단계마다)	Scrap Bale satellite chance +50% (per level)
+압축 고철 +50% (단계마다) · 2배 넘으면 압축 고철 값으로	Scrap Bale satellites +50% per level · above 2×, scrap bale value goes up instead
 부착물 감별	Attachment Spotting
-잔해에 금고 상자 · 기폭 장치 같은 부착물이 붙을 확률 +40% (단계마다)	Chance of attachments like strongboxes and detonators +40% (per level)
+잔해에 고철 상자 · 기폭 장치 같은 부착물이 붙을 확률 +40% (단계마다)	Chance of attachments like strongboxes and detonators +40% (per level)
 의뢰 게시판	Job Board
 출동마다 의뢰 카드 · 성공 시 판 수입 증가 · 단계마다 보상 +10%	A job card every run · complete it for bonus income · reward +10% per level
 청구서 협상	Bill Negotiation
@@ -271,7 +271,7 @@
 큰손 계좌	Whale Account
 수수료 감소 · 배당 추가	Lower fees · added dividends
 달 항로	Moon Route
-달 궤도 해금 · 값 ×3 · 느린 궤도 · 금고 위성 많음	Unlocks lunar orbit · value ×3 · slow orbit · many vault satellites
+달 궤도 해금 · 값 ×3 · 느린 궤도 · 압축 고철 많음	Unlocks lunar orbit · value ×3 · slow orbit · many scrap bales
 화성 항로	Mars Route
 화성 궤도 · 값 ×9 · 모래 폭풍 · 큰 잔해	Mars orbit · value ×9 · dust storms · large wrecks
 목성 항로	Jupiter Route
@@ -354,7 +354,7 @@
 ★ 관광 명소	★ Tourist Spot
 한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고리 관광 주가 ↑	Exceed a chain of 100 in one run to draw tourists · Saturn Ring Tours stock ↑
 ★ 떠돌이 소행성	★ Rogue Asteroid
-가끔 소행성 출현 · 부수면 열쇠(40%) 또는 돈 뭉치	Sometimes an asteroid drifts in · break it for a key (40%) or a wad of cash
+가끔 소행성 출현 · 부수면 코어(40%) 또는 돈 뭉치	Sometimes an asteroid drifts in · break it for a core (40%) or a wad of cash
 ★ 황금 잔해	★ Golden Debris
 가끔 금빛 잔해 출현 · 값 ×3 · 부수면 공짜 즉석 복권 (한 판 3장까지)	Golden debris sometimes appears · value ×3 · breaking one gives a free scratch ticket (up to 3 per run)
 ★ 연타 장인	★ Rapid Tapper
@@ -511,8 +511,8 @@
 관문에 주는 피해 +10%	Damage to gates +10%
 연쇄 반경	Chain Radius
 폭발 · 연쇄 반경 +6%	Blast · chain radius +6%
-예비 열쇠	Spare Key
-새 회사 시작 열쇠 +1	Starting keys +1 per company
+예비 코어	Spare Core
+새 회사 시작 코어 +1	Starting cores +1 per company
 낡은 청소선	Old Sweeper
 빔	Beam
 처음부터 있는 배. 한 점을 겨누는 빔 · 특출난 건 없지만 모자란 것도 없음	The ship you start with. A beam aimed at one point · nothing flashy, nothing lacking
@@ -576,11 +576,11 @@
 번개가 닿는 범위 +10 · 터지는 범위 +8 (단계마다) · 세 단계마다 번개 한 줄 더	Lightning reach +10 · burst radius +8 (per level) · one more bolt every three levels
 전기 증폭	Electric Boost
 전기 화력 +10% (단계마다)	Electric firepower +10% (per level)
-금고 위성 2개	2 vault satellites
+압축 고철 2개	2 scrap bales
 로켓 동체 6개	6 rocket bodies
 조각 150개	150 scrap
 죽은 위성 20개	20 dead satellites
-금고 위성 5개	5 vault satellites
+압축 고철 5개	5 scrap bales
 조각 250개	250 scrap
 죽은 위성 30개	30 dead satellites
 연쇄 40	Chain 40
@@ -589,17 +589,17 @@
 큰 잔해 3개	3 large wrecks
 연쇄 150	Chain 150
 한 번에 60개 압축	Compress 60 at once
-금고 위성 12개	12 vault satellites
+압축 고철 12개	12 scrap bales
 연쇄 200	Chain 200
 큰 잔해 4개	4 large wrecks
 조각 400개	400 scrap
 폭발 탱크 20개	20 explosive tanks
 연쇄 100	Chain 100
-금고 위성 14개	14 vault satellites
+압축 고철 14개	14 scrap bales
 연쇄 250	Chain 250
 죽은 위성 60개	60 dead satellites
 큰 잔해 5개	5 large wrecks
-금고 위성 18개	18 vault satellites
+압축 고철 18개	18 scrap bales
 연쇄 300	Chain 300
 압류 딱지 5개	5 seizure tags
 주 무기	Main weapon
@@ -621,7 +621,7 @@
 혜성 채굴 기지	Comet Mining Base
 보이저 탐사선	Voyager Probe
 🛰 관문 붕괴! 	🛰 Gate destroyed! 
- 항로 · 열쇠 +1 · +	 route · key +1 · +
+ 항로 · 코어 +1 · +	 route · core +1 · +
  붕괴 · 	 destroyed · 
  항로	 route
  붕괴 — 민간 청소선이 해냈다	 destroyed — a civilian sweeper did it
@@ -652,8 +652,8 @@
 빚은 끝났다. 이제 누가 더 깊이 내려가는지만 남았다.	The debt is over. All that's left is who can dive the deepest.
 고철	Scrap
 위성	Satellite
-금고	Vault
-열쇠	Key
+압축 고철	Scrap Bale
+코어	Core
 부품	Part
 황금	Gold
 궤도 로또 	Orbit Lotto 
@@ -677,7 +677,7 @@
 다음 출동 한 판 동안 모든 무기 화력 +20%	All weapons deal +20% damage next run
 다음 출동 한 판 동안 부순 잔해 값 +15%	Everything you break is worth 15% more for the next run only
  납부 완료 · 	 paid · 
- · 열쇠 +1	 · key +1
+ · 코어 +1	 · core +1
 궤도 청소부 (	Orbit Sweeper (#
 대), 출동 	), bankrupt after 
 번 만에 파산	 runs
@@ -705,7 +705,7 @@
 큰 잔해를 건드리려면 보험이 필수다. 업계 유일의 청소선 보험사는 케슬러 보험. 보험료는 올해만 두 번 올랐다.	You need insurance to touch big wrecks. The only sweeper insurer in the business is Kessler Insurance. Premiums have gone up twice this year alone.
 청소선 조종사, 인기 직업 7위	Sweeper pilot is the 7th most popular job
 「빚만 없으면 1위」라는 댓글이 가장 많은 추천을 받았다.	The top comment: "It'd be #1 if not for the debt."
-정지궤도 금고 위성, 주인은 누구?	Geostationary vault satellites — who owns them?
+정지궤도 압축 고철, 주인은 누구?	Geostationary scrap bales — who owns them?
 정지궤도를 가득 메운 금빛 위성들. 등록부에는 소유자 대신 담보 번호만 적혀 있다.	Golden satellites fill geostationary orbit. The registry lists collateral numbers instead of owners.
 궤도 청소부 (2대)도 파산 — 「이 회사는 망해도 온다」	Orbit Sweeper (#2) bankrupt too — "this company comes back even when it fails"
 업계 반응은 엇갈린다. 「미련하다」와 「무섭다」. 케슬러 금융은 논평을 거부했다.	Industry reactions are split: "foolish" and "terrifying." Kessler Finance declined to comment.
@@ -721,8 +721,8 @@
 세 회사는 같은 건물 12층, 13층, 14층을 쓴다. 엘리베이터는 하나다.	The three companies occupy floors 12, 13 and 14 of the same building. There is one elevator.
 궤도 청소부 (0대) 사장 인터뷰	Interview: CEO of Orbit Sweeper (#0)
 「할부는 끝까지 갚아라. 그래야 배가 네 것이 된다. 나는 못 했다.」 — 첫 번째 궤도 청소부 사장이 처음으로 입을 열었다.	"Pay every installment. That's how the ship becomes yours. I couldn't." — the very first Orbit Sweeper CEO speaks for the first time.
-금고 위성 속은 비어 있었다 — 담보 서류만	The vault satellites were empty — only collateral papers
-금고 위성 수백 기가 대출 담보로 궤도에 「보관」 중이다. 부서진 금고 안에서 나온 건 금이 아니라 서류 뭉치였다.	Hundreds of vault satellites are "stored" in orbit as loan collateral. What came out of a broken vault wasn't gold, but a stack of paperwork.
+압축 고철 속은 비어 있었다 — 담보 서류만	The scrap bales were empty — only collateral papers
+압축 고철 수백 기가 대출 담보로 궤도에 「보관」 중이다. 부서진 압축 고철 안에서 나온 건 금이 아니라 서류 뭉치였다.	Hundreds of scrap bales are "stored" in orbit as loan collateral. What came out of a broken scrap bale wasn't gold, but a stack of paperwork.
 내부 문서: 「쓰레기 1% 늘 때 대출 3% 는다」	Internal memo: "1% more junk, 3% more loans"
 케슬러 그룹 전략 회의록이 새어 나왔다. 궤도가 더러울수록 청소선이 팔리고, 청소선이 팔릴수록 대출이 나간다.	Minutes from a Kessler Group strategy meeting leaked. The dirtier the orbit, the more sweepers sell; the more sweepers sell, the more loans go out.
 추심선 선장 익명 인터뷰 — 「우린 치우러 가는 게 아니다」	Anonymous collection captain: "We don't go there to clean"
@@ -756,9 +756,9 @@
 성간 탐사 로켓	Interstellar Probe Rocket
 통신 위성	Comms Satellite
 가스 결정	Gas Crystal
-은행 위성	Bank Satellite
-금괴 캡슐	Gold Bar Capsule
-고대 금고	Ancient Vault
+압축 위성	Bale Satellite
+황동 덩어리	Brass Lump
+고대 압축 고철	Ancient Scrap Bale
 정거장 모듈	Station Module
 채굴 플랫폼	Mining Platform
 원반 정거장	Disc Station
@@ -767,23 +767,23 @@
 얼음 화물선	Ice Freighter
 외계 유물	Alien Relic
 폭풍 속 탐사차	Storm Rover
-월면 금고	Lunar Vault
+월면 압축 고철	Lunar Scrap Bale
 광맥 소행성	Ore Asteroid
 고리 얼음 덩이	Ring Ice Chunk
 혜성 얼음 조각	Comet Ice Shard
 얼어붙은 관측 위성	Frozen Observation Satellite
 혜성 포획 로켓	Comet Capture Rocket
-얼음 속 금고	Vault in Ice
+얼음 속 압축 고철	Scrap Bale in Ice
 혜성 채굴선	Comet Mining Ship
 플라스마 결정	Plasma Crystal
 태양풍 측정기	Solar Wind Gauge
 빛돛 로켓	Lightsail Rocket
-자기장 금고	Magnetic Vault
+자기장 압축 고철	Magnetic Scrap Bale
 태양 돛 잔해	Solar Sail Wreck
 암흑 물질 조각	Dark Matter Shard
 성간 신호탑	Interstellar Beacon
 세대선 엔진	Generation Ship Engine
-외계 보물 상자	Alien Treasure Chest
+외계 고철 덩어리	Alien Scrap Lump
 외계 모선 파편	Alien Mothership Fragment
 떠돌이 소행성이 궤도에 끼어들었다!	A rogue asteroid drifted into orbit!
 지구 보급 · 폭탄	Earth supply · bomb
@@ -817,34 +817,34 @@
 토성 고리 관광객, 청소선 구경 러시	Saturn ring tourists rush to watch the sweeper
 궤도 청소부의 연쇄 파괴를 보려는 관광선이 줄을 섰다.	Tour ships lined up to watch Orbit Sweeper's chain destruction.
 황금! 공짜 복권 +1	Gold! Free ticket +1
-열쇠 +1!	Key +1!
-떠돌이 소행성 속에서 이상한 열쇠가 나왔다	A strange key emerges from a rogue asteroid
+코어 +1!	Core +1!
+떠돌이 소행성 속에서 이상한 코어가 나왔다	A strange core emerges from a rogue asteroid
 청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.	A glinting piece of metal was found inside an asteroid the sweeper broke. Kessler Finance said, "It's not ours."
 돈 뭉치 +	Cash bundle +
-금고 상자 +	Strongbox +
+고철 상자 +	Strongbox +
 블랙박스 · 특종 제보!	Black box · scoop tip!
 무한 궤도 	Endless Orbit 
 층 — 심연 보급	F · abyss supply
 층 · 심연 보급	F · abyss supply
-깊은 궤도에서 낡은 열쇠 하나가 떠올랐다. (열쇠 +1)	An old key floated up from the deep orbit. (Key +1)
+깊은 궤도에서 낡은 코어 하나가 떠올랐다. (코어 +1)	An old core floated up from the deep orbit. (Core +1)
 위성 줄	Satellite Line
 대적점	Great Red Spot
 결정 공명	Crystal Resonance
 돌풍	Gust
 혜성 통과	Comet Pass
 줄지어 도는 위성 · 하나를 부수면 줄 전체가 차례로 폭발	Satellites in a line · break one and the whole line pops in turn
-느린 큰 금고 · 값 ×3, 부서지면 둘레 조각까지 파괴	Slow big vault · value ×3, breaks nearby scrap as it shatters
+느린 큰 압축 고철 · 값 ×3, 부서지면 둘레 조각까지 파괴	Slow big scrap bale · value ×3, breaks nearby scrap as it shatters
 폭풍 동안만 나타나는 탐사차 · 값 ×5, 폭풍이 끝나면 묻힘	A rover that appears only during storms · value ×5, buried when the storm ends
 큰 광맥 소행성 · 맞을 때마다 광석을 흘림	Big ore asteroid · drops ore every time it's hit
 붉은 소용돌이 · 안의 잔해 값 ×2, 대신 천천히 빨려 듦	Red vortex · debris inside ×2 value, but slowly sucked in
 고리 얼음 덩이 · 부수면 둘레 빙결 (한 번에 깨짐)	Ring ice chunk · freezes its surroundings when broken (breaks in one hit)
 결정 공명 · 결정 하나를 부수면 같은 결정 전부 파괴	Crystal resonance · break one crystal and all matching crystals shatter
 돌풍 · 가끔 잔해가 한쪽으로 쏠림	Gust · debris sometimes drifts to one side
-혜성 통과 · 꼬리에 닿은 잔해가 부서지고, 머리를 맞히면 열쇠	Comet pass · debris touching the tail breaks; hit the head for a key
+혜성 통과 · 꼬리에 닿은 잔해가 부서지고, 머리를 맞히면 코어	Comet pass · debris touching the tail breaks; hit the head for a core
 탐사차가 모래에 묻힘	The rover was buried in sand
 ★ 돌풍 · 잔해가 한쪽으로 쏠림	★ Gust · debris drifts to one side
 결정 공명 ×	Crystal resonance ×
-혜성에서 열쇠 +1!	Key +1 from the comet!
+혜성에서 코어 +1!	Core +1 from the comet!
 혜성 조각 +	Comet fragment +
 == 궤도 청소부 rev17 ==	== Orbit Sweeper rev17 ==
 연쇄 	Chain 
@@ -1075,7 +1075,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=11><color=#e8c77e>내부자</color> 	<size=11><color=#e8c77e>Insider</color> 
 <size=15><b>속보</b></size>	<size=15><b>Breaking</b></size>
 <size=9><color=#8a7fb0>공격 	<size=9><color=#8a7fb0>Attack 
-달 · 느린 궤도 · 금고 위성이 많아 노려 볼 만함	Moon · slow orbit · lots of vault satellites, go for them
+달 · 느린 궤도 · 압축 고철이 많아 노려 볼 만함	Moon · slow orbit · lots of scrap bales, go for them
 화성 · 판 중간에 모래 폭풍 · 큰 잔해 많음	Mars · a dust storm hits mid-run · lots of large wrecks
 목성 · 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에	Jupiter · gravity pulls debris inward · open black holes on the inner edge
 토성 · 고리가 두 겹 · 가운데 틈은 비어 있음	Saturn · double rings · the gap in the middle is empty
@@ -1083,7 +1083,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 천왕성 · 옆으로 누운 궤도 · 얼음 결정	Uranus · sideways orbit · ice crystals
 해왕성 · 초속 폭풍이 잔해를 흩뜨림	Neptune · supersonic storms scatter debris
 카이퍼 벨트 · 태양계 끝 · 고대 탐사선과 혜성	Kuiper Belt · edge of the system · ancient probes and comets
-오르트 구름 · 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 열쇠	Oort Cloud · icy comet swarms are tough · hit a comet head for a key
+오르트 구름 · 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 코어	Oort Cloud · icy comet swarms are tough · hit a comet head for a core
 태양권 계면 · 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5	Heliopause · solar wind pushes debris to one side · value ×1.5 during storms
 성간 공간 · 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부	Interstellar Space · sparse, but each piece is worth a lot · break one crystal and all matching ones break
 청구서 · 	Bill · 
@@ -1127,10 +1127,10 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 을 갚으면 해금</color>	 to unlock</color>
 」 먼저 구매 필요	" first to unlock
 앞 칸 먼저 구매 필요	Buy the previous node first
-</color>  <color=#ff9b8f>+ 열쇠 1 (없음)</color>	</color>  <color=#ff9b8f>+ 1 key (none)</color>
-  <color=#d8ccff>+ 열쇠 1</color>	  <color=#d8ccff>+ 1 key</color>
-열쇠 0 · 청구서를 갚거나 파산하면 +1	0 keys · +1 from paying a bill or going bankrupt
-가진 열쇠 	Keys 
+</color>  <color=#ff9b8f>+ 코어 1 (없음)</color>	</color>  <color=#ff9b8f>+ 1 core (none)</color>
+  <color=#d8ccff>+ 코어 1</color>	  <color=#d8ccff>+ 1 core</color>
+코어 0 · 관문을 부수면 +1	Cores 0 · break a gate for +1
+가진 코어 	Cores 
  · ◆ 핵심 칸은 파산해도 유지	 · ◆ key nodes survive bankruptcy
 <color=#ffffff>속보</color>	<color=#ffffff>Breaking</color>
 궤도일보 · 	Orbit Daily · 
@@ -1192,7 +1192,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=12>기록까지 모두 지우기</size>	<size=12>Erase everything, records too</size>
 <size=11><color=#8a93a3>★ 전설 경력 	<size=11><color=#8a93a3>★ Legendary career 
  · 다음 회사부터 모든 값 +	 · all values from the next company +
-% · 처음 열쇠 +	% · starting keys +
+% · 처음 코어 +	% · starting cores +
 윤 대리	Yoon
 고 영감	Old Go
 고물상 · 부품 가게	Junk dealer · Parts Shop
@@ -1231,14 +1231,14 @@ anc|오른쪽 위 *충돌 사고* 보셨죠? 위성끼리 부딪쳐 파편 서�
 anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿. *연쇄*가 붙어요.	anc|Hit the cluster before it spreads. Break several at once to start a *chain*.
 anc|*파편 폭풍*은 큰 화물선이 화면을 가로지르며 고철을 쏟아 내는 거예요.	anc|A *debris storm* happens when a big freighter crosses the screen, dumping scrap.
 anc|크기가 큰 무기로 길목을 막고 서 있으면 저절로 쓸려 들어와요.	anc|Park a big weapon in its path and the scrap sweeps right in.
-anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 돌아요.	anc|A *vault convoy* passed by. Several vault satellites circling in a line.
-anc|놓치기 전에 부수면 큰돈이에요. 금고는 값이 여러 배거든요.	anc|Break them before they leave — big money. Vaults are worth many times more.
+anc|*고철 호송대*가 지나갔어요. 압축 고철 여러 대가 줄지어 돌아요.	anc|A *scrap convoy* passed by. Several scrap bales circling in a line.
+anc|놓치기 전에 부수면 큰돈이에요. 압축 고철은 값이 여러 배거든요.	anc|Break them before they leave — big money. Scrap Bales are worth many times more.
 anc|방금 건 *대충돌*이에요! 파편 예순 개에 폭탄 달린 위성까지.	anc|That was a *great collision*! Sixty shards and satellites with bombs attached.
 anc|폭탄 위성이 터지면 주변이 한꺼번에 날아가요. 연쇄 대박 기회예요.	anc|When a bomb satellite blows, everything around it goes. Huge chain chance.
 yoon|궤도에 떠 있는 커다란 거 봤어? 저게 *관문*이야. 저게 버티고 있는 동안은 다음 행성 항로가 막혀 있어.	yoon|See that big thing floating in orbit? That's a *gate*. While it stands, the route to the next planet is blocked.
 yoon|*직접 겨눠서* 쳐야 깎여. 연쇄나 폭발, 드론으로는 조금밖에 안 들어가.	yoon|You have to *aim at it directly* to wear it down. Chains, blasts and drones barely scratch it.
 yoon|대신 *한 판 안에* 부숴야 해. 못 부수면 다음 판엔 체력이 다시 가득 차. 치다 보면 비싼 파편도 떨어지고.	yoon|But you have to break it *within one run*. Fail, and it's back to full HP next run. Hit it enough and pricey shards fall off, too.
-yoon|부수면 다음 행성 항로가 열리고, 열쇠 하나랑 두둑한 보너스. 정비고도 *한 줄에 한 칸씩 더* 찍을 수 있게 돼.	yoon|Break it and the next planet's route opens, plus a key and a fat bonus. The Workshop also lets you buy *one more node per line*.
+yoon|부수면 다음 행성 항로가 열리고, 코어 하나랑 두둑한 보너스. 정비고도 *한 줄에 한 칸씩 더* 찍을 수 있게 돼.	yoon|Break it and the next planet's route opens, plus a core and a fat bonus. The Workshop also lets you buy *one more node per line*.
 yoon|연쇄 봤어? 부서진 조각이 옆 잔해를 또 부수는 거야.	yoon|Saw that chain? Broken pieces smash the debris next to them.
 yoon|연쇄가 길수록 값에 *배수*가 붙어. 30 · 80 · 200을 넘을 때 화면이 번쩍이는 게 그거야.	yoon|The longer the chain, the bigger the *multiplier* on value. The screen flashes when you pass 30 · 80 · 200.
 yoon|뭉친 데를 노려. 한 방이 수십 방 값을 한다.	yoon|Aim for clusters. One shot can be worth dozens.
@@ -1282,7 +1282,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 >격납고</color></b></size>   <size=13>	>Hangar</color></b></size>   <size=13>
 대 파산</color> <color=#5f6878>→</color> 	 bankrupt</color> <color=#5f6878>→</color> 
 대 청소선</color></size>	 sweeper</color></size>
-<size=11><color=#8a93a3>잃은 것: 돈 · 트리 · 청구서 · 면허 · 열쇠     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>	<size=11><color=#8a93a3>Lost: cash · tree · bills · licenses · keys     Kept: credit · permanent upgrades · ships · articles · records</color></size>
+<size=11><color=#8a93a3>잃은 것: 돈 · 트리 · 청구서 · 면허 · 코어     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>	<size=11><color=#8a93a3>Lost: cash · tree · bills · licenses · cores     Kept: credit · permanent upgrades · ships · articles · records</color></size>
 <size=13><color=#8a93a3>신용</color>  <size=20><b><color=#ffdf95>	<size=13><color=#8a93a3>Credit</color>  <size=20><b><color=#ffdf95>
 영구 강화	Upgrades
 <size=14>강화 전부 되돌려 받기 <color=#ffdf95>+	<size=14>Refund all upgrades <color=#ffdf95>+
@@ -1332,10 +1332,10 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 \n최고 연쇄 	\nBest chain 
 <size=14><color=#ffb3a8>지우고 새로 시작</color></size>	<size=14><color=#ffb3a8>Erase and start over</color></size>
 <size=14>취소</size>	<size=14>Cancel</size>
-<size=12><color=#d8ccff>열쇠 <b>	<size=12><color=#d8ccff>Keys <b>
+<size=12><color=#d8ccff>코어 <b>	<size=12><color=#d8ccff>Cores <b>
 <size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a93a3>	<size=12><color=#ffdf95>Parts Shop ▸</color>  <color=#8a93a3>
-양자 열쇠	Quantum Key
-열쇠 +1	Key +1
+양자 코어	Quantum Core
+코어 +1	Core +1
 <size=14>구입하시겠습니까? · <color=#ffdf95>	<size=14>Buy this? · <color=#ffdf95>
 <size=13>다음부터 묻지 않고 바로 구매</size>	<size=13>Don't ask again, buy instantly</size>
 <size=15>구입</size>	<size=15>Buy</size>
@@ -1345,7 +1345,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=15>취소</size>	<size=15>Cancel</size>
 <size=24><b><color=#ffdf95>떠돌이 상인</color></b></size>  <size=12><color=#8a93a3>출동하면 떠남 · 청구서 두 장마다 들름 · 카드에 올리면 장착할 칸이 깜빡임</color></size>	<size=24><b><color=#ffdf95>Traveling Merchant</color></b></size>  <size=12><color=#8a93a3>Leaves when you launch · visits every two bills · hover a card to see its slot blink</color></size>
 <size=14><color=#8a93a3>돈</color> <color=#ffdf95>	<size=14><color=#8a93a3>Cash</color> <color=#ffdf95>
-</color>   <color=#d8ccff>열쇠 	</color>   <color=#d8ccff>Keys 
+</color>   <color=#d8ccff>코어 	</color>   <color=#d8ccff>Cores 
 <size=11><color=#8a93a3>내 청소선 · 부품 칸 다섯</color></size>	<size=11><color=#8a93a3>My sweeper · five part slots</color></size>
 <size=12><color=#3f4652>비어 있음</color></size>	<size=12><color=#3f4652>Empty</color></size>
 연료 +	Fuel +
@@ -1356,12 +1356,12 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <color=#3f4652>없음</color>	<color=#3f4652>None</color>
 <size=11><color=#8a93a3>오늘의 진열</color></size>	<size=11><color=#8a93a3>Stock</color></size>
 <size=13><color=#3f4652>판매 완료</color></size>	<size=13><color=#3f4652>Sold</color></size>
-열쇠 +1 · 핵심 칸 하나	Key +1 · one key node
+코어 +1 · 핵심 칸 하나	Core +1 · one core node
 다음 출동 한 번용	Next run only
 에 끼움	 slot
 <size=11><b>오늘의 반값</b></size>	<size=11><b>Half price today</b></size>
 ◆ 보라 테두리 핵심 칸 하나 해금	◆ Opens one key node
-<color=#8a93a3>정비고 ◆ 칸에 사용 · 가진 열쇠 	<color=#8a93a3>Used on ◆ Workshop nodes · keys held 
+<color=#8a93a3>정비고 ◆ 칸에 사용 · 가진 코어 	<color=#8a93a3>Used on ◆ Workshop nodes · cores held 
 <color=#8a93a3>구매해 두면 <color=#9ff0bf>다음 출동 때 자동</color> 사용 · 1회용</color>	<color=#8a93a3>Buy now and it's <color=#9ff0bf>used automatically next run</color> · single use</color>
  <color=#ffb3a8>(반값)</color>	 <color=#ffb3a8>(half)</color>
 >구입 · 	>Buy · 
@@ -1389,7 +1389,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 </color> 빠짐</color>\n	</color></color>\n
 <color=#8a93a3>빈 칸에 끼움</color>\n	<color=#8a93a3>Goes into an empty slot</color>\n
 <color=#8a93a3>달라지는 것 없음</color>	<color=#8a93a3>No change</color>
-<color=#d8ccff>양자 열쇠</color>	<color=#d8ccff>Quantum Key</color>
+<color=#d8ccff>양자 코어</color>	<color=#d8ccff>Quantum Core</color>
 정비고의 보라 테두리 ◆ 핵심 칸 하나 해금. 핵심 칸은 돈만으로 구매 불가.	Opens one purple-bordered ◆ key node in the Workshop. Key nodes can't be bought with cash alone.
 개	 
 </color>  <color=#8a93a3>다음 출동 한 번용</color>	</color>  <color=#8a93a3>Next run only</color>
@@ -1428,7 +1428,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 층</color></b></size>	F</color></b></size>
 <size=11><color=#bff4ff>최고 	<size=11><color=#bff4ff>Best 
 층 · ★ 	F · ★ 
-<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 값 ×1.15\n5층마다 열쇠 +1</color></size>	<size=11><color=#7fcfe0>One floor deeper after every run\nHP ×1.15 · value ×1.15 per floor\nKey +1 every 5 floors</color></size>
+<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 값 ×1.15\n5층마다 코어 +1</color></size>	<size=11><color=#7fcfe0>One floor deeper after every run\nHP ×1.15 · value ×1.15 per floor\nCore +1 every 5 floors</color></size>
 <size=22><color=#9ff0bf>빚 청산!</color></size>\n<size=12><color=#bff4ff>청산 출동만 남음</color></size>	<size=22><color=#9ff0bf>Debt Cleared!</color></size>\n<size=12><color=#bff4ff>Clearance run left</color></size>
 <size=12><color=#7fcfe0>청구서는 끝</color></size>	<size=12><color=#7fcfe0>No more bills</color></size>
 <size=11><color=#7fcfe0>남은 빚</color></size>	<size=11><color=#7fcfe0>Remaining debt</color></size>
@@ -1550,7 +1550,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 🛰 관문 붕괴	🛰 Gate destroyed
 외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계	Outer planet license: 16 outer Workshop nodes · multiplier nodes · weapon tier 3
 심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 청구서 대기 중	Deep space: past Neptune to the Kuiper Belt · the final bill awaits
- · 열쇠 +1 · 정비고 한 칸씩 더	 · key +1 · one more Workshop node per line
+ · 코어 +1 · 정비고 한 칸씩 더	 · core +1 · one more Workshop node per line
 자동 상환 · 판 수입 30%	Auto-repay · 30% of run income
 KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 <size=24><b><color=#ffffff>빚 	<size=24><b><color=#ffffff>Debt 
@@ -1575,7 +1575,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 목성 항로 먼저	Jupiter Route first
  항로 먼저	 route first
 앞 칸 먼저	Previous node first
-열쇠 없음	No key
+코어 없음	No core
 돈 부족 · 	Not enough cash · 
 <size=12><color=#8a93a3>공격 시 함께 발동</color></size>	<size=12><color=#8a93a3>Triggers on attack</color></size>
 <size=12><color=#5f6878>구매한 무기 없음</color></size>	<size=12><color=#5f6878>No weapons owned</color></size>
@@ -1660,7 +1660,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 % 확률로 한 발 더	% chance of an extra shot
 드론 몫 +	Drone share +
 모든 값 +	All values +
-금고 위성 +	Vault satellite +
+압축 고철 +	Scrap Bale satellite +
 부착물 +	Attachments +
 연쇄 보너스 상한 +	Chain bonus cap +
 빚 갚는 몫 −	Debt repayment share −
@@ -1670,8 +1670,8 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 둘이 같음 — 표값 환불	A pair — ticket price refunded
 고철 셋 — 판 벌이 × 0.2	Three scrap — run earnings × 0.2
 위성 셋 — 다음 판 화력 +30%	Three satellites — next run firepower +30%
-금고 셋 — 판 벌이 × 1	Three vaults — run earnings × 1
-열쇠 셋 — 열쇠 1개	Three keys — 1 key
+압축 고철 셋 — 판 벌이 × 1	Three scrap bales — run earnings × 1
+코어 셋 — 코어 1개	Three cores — 1 core
 부품 셋 — 	Three parts — 
  공짜	 free
 황금 셋! 판 벌이 × 10 + 	Three gold! Run earnings × 10 + 
@@ -1696,7 +1696,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 여기서 다섯 갈래로 뻗어 나감. 칸에 마우스를 올리면 여기에 설명 표시 — 꺾쇠가 움직이는 칸은 지금 구매 가능.	Five branches grow from here. Hover over a tile for details — tiles with moving corner marks are available now.
 지금 	Now 
 구매 후 	After: 
-<color=#ff9b8f>+ 열쇠 1 (없음)</color>	<color=#ff9b8f>+ 1 key (you have none)</color>
+<color=#ff9b8f>+ 코어 1 (없음)</color>	<color=#ff9b8f>+ 1 core (you have none)</color>
 돈이 	Short by 
  부족	 short
 구매 · 	Buy · 
@@ -1722,7 +1722,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 확인되지 않은 소문. 외행성 탐사권을 혼자 따냈다는 이야기.	Unconfirmed. Talk is they won every outer-planet survey right.
 , 항로 개통 호재	: new route opens, stock rallies
  항로가 열렸다 — 민간 청소선이 관문을 치웠다.	 route is open — a civilian sweeper cleared the gate.
- 항로 · 열쇠 +1 · 공로주 	 route · key +1 · merit shares 
+ 항로 · 코어 +1 · 공로주 	 route · core +1 · merit shares 
 <size=14><color=#ffdf95>공로주 지급</color></size>	<size=14><color=#ffdf95>Merit Shares</color></size>
 <color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>증권에서 매도 가능</color>	<color=#ff5c5c>Good news · new route · rises next run</color>\n<color=#8a93a3>Sell anytime at the Exchange</color>
 매수 잠김	Buy locked
@@ -1774,13 +1774,13 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 판 벌이 × 	Run pay × 
  + 부품	 + a part
 가게 부품 1 무료	1 free shop part
-열쇠 1	1 key
-황금 금고	Gold Vault
+코어 1	1 core
+황금 고철	Gold Scrap Bale
 로켓	Rocket
 등 — 	th — 
  셋	 ×3
  무료	 free
- · 열쇠 1	 · 1 key
+ · 코어 1	 · 1 core
  · 다음 판 화력 +30%	 · next run firepower +30%
  · 이미 걸려 있어 돈으로 +	 · already active, paid as cash +
  · 더 좋은 부품 보유 · 돈으로 +	 · better part equipped, paid as cash +
@@ -1806,7 +1806,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 # 10-08 시안 적용
 % 확보	% saved
 누르면 그 기사로	Click to read
-<color=#8a93a3>정비고 ◆ 칸에 사용 · 열쇠 	<color=#8a93a3>Used on ◆ Workshop nodes · keys 
+<color=#8a93a3>정비고 ◆ 칸에 사용 · 코어 	<color=#8a93a3>Used on ◆ Workshop nodes · cores 
 # 10-09 다듬기 P3
 <color=#8a93a3>칸에 장착하지 않음\n여러 개 구매하면 합산</color>	<color=#8a93a3>No slot needed\nEffects stack</color>
 <color=#8a93a3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것	<color=#8a93a3>Effects stack</color>\n<color=#9ff0bf>Stocked
@@ -1814,13 +1814,13 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 <color=#8a93a3>총 피해</color>	<color=#8a93a3>Total</color>
 격납고에서 신용으로 새 배 · 영구 강화 구매	Spend credit in the Hangar on ships · upgrades
 <size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>	<size=14><b><color=#ffdf95>🛰 Gate reward</color></b></size>
-<size=13><color=#d8ccff>열쇠 +1</color></size>	<size=13><color=#d8ccff>Key +1</color></size>
+<size=13><color=#d8ccff>코어 +1</color></size>	<size=13><color=#d8ccff>Core +1</color></size>
 <color=#c8d0dc>공로주 </color>	<color=#c8d0dc>Merit shares </color>
 궤도 항로 개통 공로주 지급!	Route Opening Merit Shares Granted!
 주권 · 무기명 · 양도 가능	Share certificate · bearer · transferable
  붕괴	 destroyed
  항로를 민간 청소선이 열었다. 이 공로로 아래 주식을 지급함.	 route opened by a private sweeper. For this merit, the shares below are granted.
-<color=#6e46aa>+ 열쇠 1개</color>	<color=#6e46aa>+ 1 Key</color>
+<color=#6e46aa>+ 코어 1개</color>	<color=#6e46aa>+ 1 Core</color>
 발행 · 궤도청 · 케슬러 증권 대행	Issued by the Orbit Authority · agent Kessler Securities
 수령인 · 주식회사 궤도 청소부 (	Recipient · Orbit Sweeper Inc. (
 <color=#b8432f>도장</color>	<color=#b8432f>Stamp</color>
@@ -1912,7 +1912,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 출동마다 진열 바뀜 · 청구서 두 장마다 떠돌이 상인 · 카드에 올리면 장착할 칸이 깜빡임	Stock changes every run · merchant every two bills · hover a card to blink its slot
 go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. 그날은 좋은 물건이 하나는 꼭 끼어 있고, 새로고침 한 번은 공짜다.	go|Every two bills a *traveling merchant* drops off goods here. That day there's always at least one good piece, and one reroll is free.
 모든 무기의 발동 확률 ×1.5 · 무기 하나 이상 보유 시 구매 가능	Weapon trigger chance ×1.5 · requires a weapon
-열쇠 필요	Key required
+코어 필요	Core required
 무기 하나 이상 필요	Weapon required
 오늘 납부일	Due today
 </color> <color=#9fdcff>· 방어막</color>	</color> <color=#9fdcff>· Shield</color>
@@ -1935,11 +1935,11 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 빠짐	out
 <color=#5f6878>비어 있음</color>	<color=#5f6878>Empty</color>
 호송 계약	Convoy Contract
-판마다 금고 호송대가 한 번 더 지나감 · 2단계 큰 금고 컨테이너 · 3단계 두 줄	One more vault convoy each run · Lv2 big vault container · Lv3 two rows
+판마다 고철 호송대가 한 번 더 지나감 · 2단계 큰 고철 컨테이너 · 3단계 두 줄	One more scrap convoy each run · Lv2 big scrap bale container · Lv3 two rows
 연료 보급 계약	Tanker Contract
 판마다 연료 보급선이 한 번 더 · 2단계 연료통 둘 · 3단계 셔틀 두 대	One more fuel shuttle each run · Lv2 two canisters · Lv3 two shuttles
 호송대 +1	Convoy +1
-+ 큰 금고	+ big vault
++ 큰 압축 고철	+ big scrap bale
 + 두 줄	+ two rows
 보급선 +1	Shuttle +1
 + 연료통 둘	+ two canisters
@@ -1967,7 +1967,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 han|사는 것도 파는 것도 *처음부터* 돼요. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|You can *buy and sell* from day one. Break a gate and that planet's *merit shares* come in too.
 예열 포신	Spin-Up Barrel
 공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released
-호송 금고 +	Convoy vault +
+호송 압축 고철 +	Convoy scrap bale +
 yoon|첫 출동 수고했어. 번 돈은 *정비고*에서 스킬로 바꿔. 청구서 낼 돈은 남겨 두고.	yoon|Good first run. Spend what you earned on skills in the *Workshop*. Keep enough for the bill.
 yoon|왼쪽 *[정비고로]* 탭. 지금 깜빡이는 거.	yoon|The *[To Workshop]* tab on the left. The blinking one.
 go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지.	go|This is the Workshop. Every *skill node* that grows your ship is here.
@@ -1996,7 +1996,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 영구 동토	Permafrost
 언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)	When frozen debris breaks, frozen debris touching it breaks too (up to 6)
 호위 드론	Escort Drones
-드론이 금고 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)	Drones prioritize vaults, fuel cans and bounties (range grows per level)
+드론이 압축 고철 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)	Drones prioritize scrap bales, fuel cans and bounties (range grows per level)
 충전탄!	Charged shot!
 현상금!	Bounty!
 현상금 +	Bounty +
@@ -2049,7 +2049,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 판이 끝나면 한 층 아래로	Each run goes one floor deeper
 구매 · 청소선	Purchased · Sweeper
 궤도 청소부 · 영업 시작	Orbit Sweeper · Open for Business
-yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[To Exchange]* tab on the right too. Your gift shares are in there.
+yoon|오른쪽 *[거래소로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[To Exchange]* tab on the right too. Your gift shares are in there.
 <size=12><color=#bff4ff>피해 없음</color></size>	<size=12><color=#bff4ff>No damage</color></size>
 다음 	Next 
 납부 먼저	Pay First
@@ -2088,13 +2088,13 @@ yoon|나가기 전에 *정비고*랑 *증권*부터 둘러봐. 데려다줄게.	
 출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 이제 조종실로 모셔다 드릴게요!	Launch, come back, and *sell enough shares to cash out your gains*. Now let me take you to the cockpit!
 다음은 *증권*이다. 한 주임한테 데려다주지.	Next up is the *Exchange*. I will take you to Han.
 anc|방금 지나간 건 *연료 보급선*이에요.	anc|That was a *fuel supply ship* that just passed by.
-anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 지나가요.	anc|A *vault convoy* just passed by. It is a line of satellites carrying vaults.
+anc|*고철 호송대*가 지나갔어요. 압축 고철 여러 대가 줄지어 지나가요.	anc|A *scrap convoy* just passed by. It is a line of satellites carrying scrap bales.
 anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요.	anc|That was a *great collision*! Sixty fragments burst out at once!
 anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|Hit the clump before it scatters for a huge *chain*.
 오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄	Sixty fragments top right · sweep them while clumped for a chain
 판마다 연료 보급 캡슐이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Fuel capsules orbit each run (+1 capsule per level) · Aim at one for +4s of fuel; missed capsules disappear
 지구 보급 · 블랙홀	Earth supply · Black hole
-금고 위성 행렬 통과 · 놓치기 전에 격파	A line of vault satellites passes · destroy them before they leave
+압축 고철 행렬 통과 · 놓치기 전에 격파	A line of scrap bales passes · destroy them before they leave
 공격 시 22% · 조준점을 0.7초 동안 태움	22% on attack · burns the aim point for 0.7s
 공격 시 18% · 조준점에서 옆으로 5번 튐	18% on attack · jumps sideways five times from the aim point
 공격 시 14% · 조준점에 소용돌이, 0.7초 동안 흡수 · 삼킨 잔해 값 +30%	14% on attack · a vortex at the aim point sucks for 0.7s · swallowed debris +30% value
@@ -2119,3 +2119,37 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 번 돈	Earned
 <size=18><color=#9fd4ff><b>초속 폭풍</b></color></size>  <size=13><color=#cfe8ff>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#9fd4ff><b>Supersonic Storm</b></color></size>  <size=13><color=#cfe8ff>Value ×1.5 · debris rushes in</color></size>
 <size=18><color=#ffb080><b>태양풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#ffb080><b>Solar Wind</b></color></size>  <size=13><color=#ffd0b0>Value ×1.5 · debris rushes in</color></size>
+시작 고철	Starting Scrap
+새 회사 시작 지구 고철 +60	New company starts with +60 Earth scrap
+지구 고철	Earth Scrap
+달 고철	Moon Scrap
+화성 고철	Mars Scrap
+목성 고철	Jupiter Scrap
+토성 고철	Saturn Scrap
+소행성 고철	Asteroid Scrap
+천왕성 고철	Uranus Scrap
+해왕성 고철	Neptune Scrap
+카이퍼 고철	Kuiper Scrap
+오르트 고철	Oort Scrap
+태양권 고철	Heliosphere Scrap
+성간 고철	Interstellar Scrap
+<size=18><color=#ffdf95>고철 거래소</color></size>	<size=18><color=#ffdf95>Scrap Exchange</color></size>
+<color=#ffc35a>시세 멈춤 · 출동 중에만 변동</color>	<color=#ffc35a>Prices frozen · move only on runs</color>
+<color=#a89a84>돈</color>  <color=#ffdf95>	<color=#a89a84>Cash</color>  <color=#ffdf95>
+<size=11><color=#ffc35a>고철 시세</color></size>	<size=11><color=#ffc35a>Scrap Prices</color></size>
+어느 고철을 보시겠어요?	Which scrap can I help with?
+오늘 값 좋아요. 파시겠어요?	Good price today. Selling?
+오늘은 값이 낮아요.	Prices are low today.
+시세는 평소와 비슷해요.	Prices look about usual.
+구매	Buy
+판매	Sell
+받을 고철 	Get scrap 
+낼 고철 	Give scrap 
+거래 뒤 시세 	Price after 
+내는 돈	You pay
+받는 돈	You get
+창구에 내기	Hand it over
+거래소로	To Exchange
+<size=24>모은 고철</size>	<size=24>Scrap Collected</size>
+ · 지금 팔면	 · if sold now
+<size=10><color=#5fa37d>이번 판 고철</color></size>	<size=10><color=#5fa37d>Run Scrap</color></size>

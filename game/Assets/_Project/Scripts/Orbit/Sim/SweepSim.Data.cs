@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit.Sim
             new DType { name = Loc.T("조각"),      hp = 2,  val = 1,   r = 4 * JunkSize },
             new DType { name = Loc.T("죽은 위성"), hp = 4,  val = 6,   r = 7 * JunkSize },
             new DType { name = Loc.T("로켓 동체"), hp = 7,  val = 14,  r = 9 * JunkSize,  heavy = true },
-            new DType { name = Loc.T("금고 위성"), hp = 6,  val = 40,  r = 8 * JunkSize },
+            new DType { name = Loc.T("압축 고철"), hp = 6,  val = 40,  r = 8 * JunkSize },
             new DType { name = Loc.T("연료통"),    hp = 1,  val = 0,   r = 6 * JunkSize },
             new DType { name = Loc.T("폭발 탱크"), hp = 1,  val = 2,   r = 6 * JunkSize },
             new DType { name = Loc.T("큰 잔해"),   hp = 30, val = 180, r = 17 * JunkSize, big = true },
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly OrbitDef[] Orbits =
         {
             new OrbitDef { name = Loc.T("지구"), desc = Loc.T("기본 궤도"),                         bi = 150, bo = 296, mult = 1, att = 0.10, spin = 1,    hp = 1,   sell = 0,       mix = new double[] { 60, 22, 4, 2, 5, 4, 1.2 },  nMin = 127, nMax = 212, forms = new[] { 0, 0 },       events = new[] { 0, 1 } },
-            new OrbitDef { name = Loc.T("달"),   desc = Loc.T("느린 궤도 · 금고 위성 많음"),       bi = 118, bo = 277, mult = 1.5, att = 0.15, spin = 0.6,  hp = 1.1, sell = 2,     mix = new double[] { 48, 22, 6, 9, 5, 4, 1.2 },  nMin = 144, nMax = 244, forms = new[] { 0, 1 },       events = new[] { 0, 3 } },
+            new OrbitDef { name = Loc.T("달"),   desc = Loc.T("느린 궤도 · 압축 고철 많음"),       bi = 118, bo = 277, mult = 1.5, att = 0.15, spin = 0.6,  hp = 1.1, sell = 2,     mix = new double[] { 48, 22, 6, 9, 5, 4, 1.2 },  nMin = 144, nMax = 244, forms = new[] { 0, 1 },       events = new[] { 0, 3 } },
             new OrbitDef { name = Loc.T("화성"), desc = Loc.T("모래 폭풍 · 얼음 껍질"),             bi = 132, bo = 314, mult = 2.2, att = 0.25, spin = 1.1,  hp = 1.3, sell = 3,    storm = true, mix = new double[] { 48, 22, 12, 3, 5, 7, 1.5 }, nMin = 172, nMax = 316, forms = new[] { 1, 2, 0 }, events = new[] { 2, 1 } },
             new OrbitDef { name = Loc.T("목성"), desc = Loc.T("잔해를 안쪽으로 모으는 중력 · 장갑판"), bi = 188, bo = 357, mult = 4.5, att = 0.30, spin = 1.3,  hp = 1.6, sell = 5,  pull = 9, mix = new double[] { 40, 18, 10, 6, 5, 8, 2.5 }, nMin = 238, nMax = 392, forms = new[] { 3, 4, 1 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("토성"), desc = Loc.T("두 겹 고리 · 케이블 망"),            bi = 150, bo = 345, mult = 6.5, att = 0.30, spin = 0.9,  hp = 2.0, sell = 6, gap = 0.28, mix = new double[] { 38, 18, 8, 8, 5, 6, 3 }, nMin = 257, nMax = 415, forms = new[] { 2, 2, 3, 4 }, events = new[] { 3, 4 } },
@@ -42,8 +42,8 @@ namespace SalvageRun.Orbit.Sim
             new OrbitDef { name = Loc.T("성간 공간"), desc = Loc.T("태양 빛이 닿지 않는 곳 · 드문드문하지만 값이 가장 큼"),   bi = 165, bo = 430, mult = 24, att = 0.46, spin = 0.4,  hp = 13, sell = 28, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
         };
         public static readonly string[] FormNames = { Loc.T("무리"), Loc.T("탱크 사슬"), Loc.T("케이블 망"), Loc.T("호송대"), Loc.T("난파 구역") };
-        public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("금고 호송대"), Loc.T("대충돌") };
-        public static readonly string[] EventHint = { Loc.T("보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철을 뿌리며 지나감 · 길목 차단"), Loc.T("금고 위성 행렬 통과 · 놓치기 전에 격파"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
+        public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("고철 호송대"), Loc.T("대충돌") };
+        public static readonly string[] EventHint = { Loc.T("보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철을 뿌리며 지나감 · 길목 차단"), Loc.T("압축 고철 행렬 통과 · 놓치기 전에 격파"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
         public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4, VolleyFuel = 2;   // ⛽ 연료 — 가만히 · 쏠 때(간격 비례) · 클릭 한 방 · 전탄
         bool TargetNear(double x, double y)
         {   // 조준점 근처에 부술 잔해가 있나 — 없으면 주 무기가 쉰다
@@ -70,7 +70,7 @@ namespace SalvageRun.Orbit.Sim
             N("d_reach", "drone", Loc.T("드론 거리"), Loc.T("드론 탐색 거리 80, 단계마다 +15"), new[] { "d_n" }, 3, 660, 1.6, 5, 1, 3),
             N("d_mag", "drone", Loc.T("드론 수거"), Loc.T("드론이 부순 잔해 값 +25% (단계마다)"), new[] { "d_spd" }, 3, 900, 1.6, 5, 2, 0),
             N("d_sig", "drone", Loc.T("신호 증폭"), Loc.T("신호기 잔해 등장 · 부수면 드론이 그쪽으로 집결 · 3초, 단계마다 +2초"), new[] { "d_spd", "d_reach" }, 3, 700, 1.7, 3, 2, 2),
-            N("d_grade", "drone", Loc.T("드론 등급"), Loc.T("드론이 더 큰 잔해도 한 번에 수집 · 조각 → 죽은 위성 → 금고 위성 → 로켓 동체"), new[] { "d_reach" }, 5, 4500, 2.0, 3, 2, 4),
+            N("d_grade", "drone", Loc.T("드론 등급"), Loc.T("드론이 더 큰 잔해도 한 번에 수집 · 조각 → 죽은 위성 → 압축 고철 → 로켓 동체"), new[] { "d_reach" }, 5, 4500, 2.0, 3, 2, 4),
             N("d_fix", "drone", Loc.T("급유 드론"), Loc.T("드론이 부순 잔해에서 연료를 주워 옴 · 6% 확률로 연료 +0.5초 (단계마다 +6%)"), new[] { "d_mag" }, 4, 2000, 1.8, 3, 3, 1),
             N("d_pair", "drone", Loc.T("편대"), Loc.T("드론이 한 번에 2개씩 공격"), new[] { "d_mag", "d_grade" }, 6, 18000, 1, 1, 3, 3),
             N("d_fact", "drone", Loc.T("드론 공장"), Loc.T("드론 +1대 (단계마다)"), new[] { "d_pair" }, 6, 30000, 2.5, 2, 4, 2),
@@ -85,8 +85,8 @@ namespace SalvageRun.Orbit.Sim
             N("b_pack", "bh", Loc.T("압축 보너스"), Loc.T("블랙홀이 많이 삼킬수록 폭발 값 증가 · 하나마다 +2%, 단계마다 +1.2% 추가 · 최대 ×3"), new[] { "b_chain", "b_pf" }, 5, 7500, 1.7, 5, 4, 2),
             N("o_wide", "eco", Loc.T("궤도 확장"), Loc.T("궤도 폭 +10% (단계마다) · 잔해도 그만큼 증가"), new string[0], 1, 20, 1.9, 6, 0, 4),
             N("e_val", "eco", Loc.T("고철 시세"), Loc.T("부순 것 값 ×1.25 (단계마다 곱한다) · 지구에선 한 칸, 관문을 부술 때마다 한 칸 더"), new string[0], 1, 120, 1.9, 10, 0, 2),
-            N("e_vault", "eco", Loc.T("금고 감별"), Loc.T("금고 위성 +50% (단계마다) · 2배 넘으면 금고 값으로"), new[] { "e_val" }, 2, 360, 1.6, 6, 1, 0),
-            N("e_att", "eco", Loc.T("부착물 감별"), Loc.T("잔해에 금고 상자 · 기폭 장치 같은 부착물이 붙을 확률 +40% (단계마다)"), new[] { "e_val" }, 3, 1200, 1.7, 5, 1, 2),
+            N("e_vault", "eco", Loc.T("압축 고철 감별"), Loc.T("압축 고철 +50% (단계마다) · 2배 넘으면 압축 고철 값으로"), new[] { "e_val" }, 2, 360, 1.6, 6, 1, 0),
+            N("e_att", "eco", Loc.T("부착물 감별"), Loc.T("잔해에 고철 상자 · 기폭 장치 같은 부착물이 붙을 확률 +40% (단계마다)"), new[] { "e_val" }, 3, 1200, 1.7, 5, 1, 2),
             N("e_quest", "eco", Loc.T("의뢰 게시판"), Loc.T("출동마다 의뢰 카드 · 성공 시 판 수입 증가 · 단계마다 보상 +10%"), new[] { "e_val" }, 1, 250, 2.4, 4, 1, 4),
             N("e_talk", "eco", Loc.T("청구서 협상"), Loc.T("청구서 기한 +1판 (단계마다)"), new[] { "e_vault" }, 4, 3600, 3.0, 2, 2, 0),
             N("e_tip", "eco", Loc.T("제보망"), Loc.T("블랙박스(특종) 나올 확률 +10% (단계마다) · 모두 6개까지"), new[] { "e_att" }, 3, 1500, 1.8, 3, 2, 2),
@@ -100,7 +100,7 @@ namespace SalvageRun.Orbit.Sim
             N("a_ins", "eco", Loc.T("행운의 부적"), Loc.T("내 종목에 걸릴 나쁜 속보 회피 (60 · 70 · 80%)"), new[] { "a_read" }, 3, 4000, 2.5, 3, 1, 1),
             N("a_big", "eco", Loc.T("큰손 계좌"), Loc.T("수수료 감소 · 배당 추가"), new[] { "a_ins" }, 4, 20000, 3, 3, 1, 1),
             // 🪐 항로 (09-24 사장님 「청구서로 늘리는 방식 말고 정비고에서 통일」) — 옛 허가증. 값은 허가증 값 그대로
-            N("p_moon", "route", Loc.T("달 항로"), Loc.T("달 궤도 해금 · 값 ×3 · 느린 궤도 · 금고 위성 많음"), new string[0], 1, 0, 1, 1, 0, 0),
+            N("p_moon", "route", Loc.T("달 항로"), Loc.T("달 궤도 해금 · 값 ×3 · 느린 궤도 · 압축 고철 많음"), new string[0], 1, 0, 1, 1, 0, 0),
             N("p_mars", "route", Loc.T("화성 항로"), Loc.T("화성 궤도 · 값 ×9 · 모래 폭풍 · 큰 잔해"), new[] { "p_moon" }, 1, 0, 1, 1, 0, 0),
             N("p_jup", "route", Loc.T("목성 항로"), Loc.T("목성 궤도 · 값 ×81 · 안쪽으로 모으는 중력 · 장갑판"), new[] { "p_belt" }, 1, 0, 1, 1, 0, 0),
             N("p_sat", "route", Loc.T("토성 항로"), Loc.T("토성 궤도 · 값 ×243 · 두 겹 고리 · 케이블 망"), new[] { "p_jup" }, 1, 0, 1, 1, 0, 0),
@@ -149,7 +149,7 @@ namespace SalvageRun.Orbit.Sim
             N("q_meteor", "bh", Loc.T("★ 운석 호출"), Loc.T("무기로 잔해 80개 파괴마다 운석 낙하 (한 판 3번까지) · 대폭발 · 궤도일보 1면 · 연료공사 주가 ↓"), new[] { "b_chain" }, 1, 150000, 1, 1, 0, 0),
             N("q_sling", "bh", Loc.T("★ 중력 새총"), Loc.T("블랙홀 폭발 시 흡수한 잔해를 사방으로 발사"), new[] { "b_pack" }, 1, 250000, 1, 1, 0, 0),
             N("q_tour", "route", Loc.T("★ 관광 명소"), Loc.T("한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고리 관광 주가 ↑"), new[] { "p_sat" }, 1, 3000000, 1, 1, 0, 0),
-            N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 열쇠(40%) 또는 돈 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
+            N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 코어(40%) 또는 돈 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
             N("q_gold", "hull", Loc.T("★ 황금 잔해"), Loc.T("가끔 금빛 잔해 출현 · 값 ×3 · 부수면 공짜 즉석 복권 (한 판 3장까지)"), new[] { "o_wide" }, 1, 40000, 1, 1, 0, 0),
             N("q_lazy", "drone", Loc.T("★ 연타 장인"), Loc.T("0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화"), new[] { "d_fix" }, 1, 80000, 1, 1, 0, 0),
             // ⚔ 무기 여섯 더 (09-24 설계서 4단계)
@@ -206,7 +206,7 @@ namespace SalvageRun.Orbit.Sim
             // 🎟 10-06 복권 칸 둘 더 — 맨 뒤에만 (저장 규칙)
             N("l_wild", "eco", Loc.T("와일드 별"), Loc.T("즉석 복권 8% 확률로 한 칸이 ★ · 아무 그림으로 쳐 줌"), new[] { "l_luck" }, 1, 6000, 1, 1, 0, 0),
             N("l_again", "eco", Loc.T("다시 긁기"), Loc.T("즉석 복권 꽝이면 25% 확률로 공짜 표 1장"), new[] { "l_free" }, 1, 4000, 1, 1, 0, 0),
-            N("e_convoy", "eco", Loc.T("호송 계약"), Loc.T("판마다 금고 호송대가 한 번 더 지나감 · 2단계 큰 금고 컨테이너 · 3단계 두 줄"), new[] { "e_att" }, 3, 900, 2.2, 3, 1, 0),   // 🚚 10-17 사장님 「금고차 · 연료선은 스킬로 · 다양하게」
+            N("e_convoy", "eco", Loc.T("호송 계약"), Loc.T("판마다 고철 호송대가 한 번 더 지나감 · 2단계 큰 고철 컨테이너 · 3단계 두 줄"), new[] { "e_att" }, 3, 900, 2.2, 3, 1, 0),   // 🚚 10-17 사장님 「금고차 · 연료선은 스킬로 · 다양하게」
             N("s_tanker", "claw", Loc.T("연료 보급 계약"), Loc.T("판마다 연료 보급선이 한 번 더 · 2단계 연료통 둘 · 3단계 셔틀 두 대"), new[] { "c_fuel" }, 3, 300, 2.2, 3, 1, 0),
             N("b_tank", "bh", Loc.T("폭발 탱크"), Loc.T("궤도에 빨간 폭발 탱크 등장 · 부수면 둘레가 터짐 · 단계마다 더 자주"), new[] { "b_n" }, 1, 300, 2.0, 3, 1, 0),   // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬에 넣고 찍어야 나오게」
             N("b_det", "bh", Loc.T("기폭 장치"), Loc.T("잔해에 기폭 장치가 붙어 나옴 · 부수면 터짐 · 단계마다 더 자주"), new[] { "b_tank" }, 2, 900, 2.0, 3, 1, 0),
@@ -218,7 +218,7 @@ namespace SalvageRun.Orbit.Sim
             N("b_manual", "bh", Loc.T("수동 블랙홀"), Loc.T("오른쪽 단추로 조준점에 블랙홀을 직접 엶 · 판마다 1번 (단계마다 +1)"), new[] { "b_br" }, 2, 1500, 2.2, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("b_ignite", "bh", Loc.T("연쇄 점화"), Loc.T("같은 종류 잔해를 3개 연달아 깨면 다음 방이 폭발탄 · 폭발 범위 60 (단계마다 +15)"), new[] { "b_det" }, 2, 900, 2.0, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("f_perma", "arm", Loc.T("영구 동토"), Loc.T("언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)"), new[] { "w_frz" }, 2, 1200, 1, 1, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
-            N("d_escort", "drone", Loc.T("호위 드론"), Loc.T("드론이 금고 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)"), new[] { "d_n" }, 2, 600, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
+            N("d_escort", "drone", Loc.T("호위 드론"), Loc.T("드론이 압축 고철 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)"), new[] { "d_n" }, 2, 600, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
         };
         public const int NodeCount = 149;   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
@@ -441,7 +441,7 @@ namespace SalvageRun.Orbit.Sim
             new Upg { id = "shop",  name = Loc.T("가게 할인"), desc = Loc.T("가게 값 −5%"),                   max = 3, cost = 3 },
             new Upg { id = "gate",  name = Loc.T("관문 파쇄"), desc = Loc.T("관문에 주는 피해 +10%"),         max = 6, cost = 3 },
             new Upg { id = "chain", name = Loc.T("연쇄 반경"), desc = Loc.T("폭발 · 연쇄 반경 +6%"),          max = 6, cost = 3 },
-            new Upg { id = "key",   name = Loc.T("예비 열쇠"), desc = Loc.T("새 회사 시작 열쇠 +1"),  max = 2, cost = 8 },
+            new Upg { id = "key",   name = Loc.T("시작 고철"), desc = Loc.T("새 회사 시작 지구 고철 +60"),  max = 2, cost = 8 },
         };
         public const int UpCount = 12;
         public const double UpGrow = 1.5, CreditK = 2;                          // 단계마다 값 ×1.5 · 파산 신용 = 쌓인 신용 × 2 (봇으로 맞춤)
@@ -454,7 +454,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var g = S.startUp; if (S.runs > 0 || g == null || g.Length != 3) return;
             if (Up(3) > g[0]) { S.cash += 60 * (Up(3) - g[0]); g[0] = Up(3); }
-            if (Up(11) > g[1]) { S.keys += Up(11) - g[1]; g[1] = Up(11); }
+            if (Up(11) > g[1]) { if (Mk != null) Mk.AddScrap(0, 60 * (Up(11) - g[1])); g[1] = Up(11); }
             if (Up(6) > g[2]) { S.billDue += Up(6) - g[2]; g[2] = Up(6); }
         }
         public int UpSpent { get { int t = 0; for (int i = 0; i < UpCount; i++) for (int l = 0; l < Up(i); l++) t += UpCostAt(i, l); return t; } }
@@ -525,11 +525,11 @@ namespace SalvageRun.Orbit.Sim
         public struct Contract { public int orbit, kind, target; public string text; }
         public static readonly Contract[] Contracts =
         {
-            new Contract { orbit = 0, kind = 0, target = 2,   text = Loc.T("금고 위성 2개") },
+            new Contract { orbit = 0, kind = 0, target = 2,   text = Loc.T("압축 고철 2개") },
             new Contract { orbit = 0, kind = 1, target = 6,   text = Loc.T("로켓 동체 6개") },
             new Contract { orbit = 0, kind = 2, target = 150, text = Loc.T("조각 150개") },
             new Contract { orbit = 0, kind = 3, target = 20,  text = Loc.T("죽은 위성 20개") },
-            new Contract { orbit = 1, kind = 0, target = 5,   text = Loc.T("금고 위성 5개") },
+            new Contract { orbit = 1, kind = 0, target = 5,   text = Loc.T("압축 고철 5개") },
             new Contract { orbit = 1, kind = 2, target = 250, text = Loc.T("조각 250개") },
             new Contract { orbit = 1, kind = 3, target = 30,  text = Loc.T("죽은 위성 30개") },
             new Contract { orbit = 2, kind = 4, target = 40,  text = Loc.T("연쇄 40") },
@@ -538,17 +538,17 @@ namespace SalvageRun.Orbit.Sim
             new Contract { orbit = 3, kind = 7, target = 3,   text = Loc.T("큰 잔해 3개") },
             new Contract { orbit = 3, kind = 4, target = 150, text = Loc.T("연쇄 150") },
             new Contract { orbit = 3, kind = 6, target = 60,  text = Loc.T("한 번에 60개 압축") },
-            new Contract { orbit = 4, kind = 0, target = 12,  text = Loc.T("금고 위성 12개") },
+            new Contract { orbit = 4, kind = 0, target = 12,  text = Loc.T("압축 고철 12개") },
             new Contract { orbit = 4, kind = 4, target = 200, text = Loc.T("연쇄 200") },
             new Contract { orbit = 4, kind = 7, target = 4,   text = Loc.T("큰 잔해 4개") },
             new Contract { orbit = 5, kind = 2, target = 400, text = Loc.T("조각 400개") },
             new Contract { orbit = 5, kind = 5, target = 20,  text = Loc.T("폭발 탱크 20개") },
             new Contract { orbit = 5, kind = 4, target = 100, text = Loc.T("연쇄 100") },
-            new Contract { orbit = 6, kind = 0, target = 14,  text = Loc.T("금고 위성 14개") },
+            new Contract { orbit = 6, kind = 0, target = 14,  text = Loc.T("압축 고철 14개") },
             new Contract { orbit = 6, kind = 4, target = 250, text = Loc.T("연쇄 250") },
             new Contract { orbit = 7, kind = 3, target = 60,  text = Loc.T("죽은 위성 60개") },
             new Contract { orbit = 7, kind = 7, target = 5,   text = Loc.T("큰 잔해 5개") },
-            new Contract { orbit = 8, kind = 0, target = 18,  text = Loc.T("금고 위성 18개") },
+            new Contract { orbit = 8, kind = 0, target = 18,  text = Loc.T("압축 고철 18개") },
             new Contract { orbit = 8, kind = 4, target = 300, text = Loc.T("연쇄 300") },
             new Contract { orbit = -1, kind = 8, target = 5,  text = Loc.T("압류 딱지 5개") },
         };

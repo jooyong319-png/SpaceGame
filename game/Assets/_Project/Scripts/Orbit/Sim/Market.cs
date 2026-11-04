@@ -31,6 +31,7 @@ namespace SalvageRun.Orbit.Sim
         public List<MarketNews> news = new List<MarketNews>();            // 최근 속보 (창에 보인다)
         public float candleT, newsT = 20, clock;
         public int seed = 1, sel;
+        public bool scrapEra;                                              // ♻ 11-04 고철 시장 (옛 주식 저장과 구별)
         public float takeProfit = 0.2f, stopLoss = 0.15f;                 // 자동 매도 기준 (칸을 사야 쓴다)
         public int nextNews = -1; public float nextNewsT;                 // 다음 속보 (내부자 정보가 미리 본다)
     }
@@ -41,20 +42,23 @@ namespace SalvageRun.Orbit.Sim
     public class Market
     {
         public const float CandleSec = 6f;
+        public static double RevertK = 0.02, PriceFloor = 0.35, ImpactK = 0.06;   // ♻ 11-04 임시 값 — 사장님 플레이로 맞춘다 · 바닥 시세 · 많이 사고팔 때 움직임
         public const int Keep = 240;                                    // 1분 봉 24개 (증권 방 09-24)
         public static readonly StockDef[] Defs =
         {
-            new StockDef { id = "kes",   name = Loc.T("케슬러 금융"),   sector = Loc.T("금융"), desc = Loc.T("안정 · 배당"),     mu = 0.0010, vol = 0.016, div = 0.0012 },
-            new StockDef { id = "ins",   name = Loc.T("궤도 보험"),     sector = Loc.T("금융"), desc = Loc.T("안정"),            mu = 0.0010, vol = 0.022, div = 0.0006 },
-            new StockDef { id = "fuel",  name = Loc.T("지구 연료공사"), sector = Loc.T("연료"), desc = Loc.T("경기 민감"),     mu = 0.0012, vol = 0.032, div = 0 },
-            new StockDef { id = "ship",  name = Loc.T("청소선 조선"),   sector = Loc.T("조선"), desc = Loc.T("성장주"),          mu = 0.0020, vol = 0.042, div = 0 },
-            new StockDef { id = "moon",  name = Loc.T("달 기지 조합"),  sector = Loc.T("달"),   desc = Loc.T("무난"),            mu = 0.0015, vol = 0.034, div = 0 },
-            new StockDef { id = "mars",  name = Loc.T("화성 제련소"),   sector = Loc.T("화성"), desc = Loc.T("변동 큼"),        mu = 0.0018, vol = 0.055, div = 0 },
-            new StockDef { id = "jup",   name = Loc.T("목성 선박"),     sector = Loc.T("목성"), desc = Loc.T("대박 아니면 쪽박"), mu = 0.0008, vol = 0.085, div = 0 },
-            new StockDef { id = "sat",   name = Loc.T("토성 고리 관광"), sector = Loc.T("관광"), desc = Loc.T("테마주"),          mu = 0.0012, vol = 0.07,  div = 0 },
-            // 🛰 10-02 관문 공로주 — 먼 항로가 열리면 상장 (wiki/plan-stocks.md) · 뒤에 붙인다 (옛 저장의 보유 주식 순서가 그대로)
-            new StockDef { id = "belt",  name = Loc.T("소행성 광업"),   sector = Loc.T("소행성대"), desc = Loc.T("광산주"),     mu = 0.0016, vol = 0.05,  div = 0, orbit = 5 },
-            new StockDef { id = "deep",  name = Loc.T("심우주 탐사"),   sector = Loc.T("심우주"), desc = Loc.T("꿈의 주식"),     mu = 0.0014, vol = 0.075, div = 0, orbit = 6 },
+            // ♻ 11-04 사장님 — 주식을 없애고 행성마다 고철 하나. 번호 = 행성 번호(Orbits) · 그 행성 항로가 열리면 공개 · vol 은 임시 값
+            new StockDef { id = "earth", name = Loc.T("지구 고철"), sector = Loc.T("지구"), desc = Loc.T("지구"), mu = 0, vol = 0.020, div = 0, orbit = 0 },
+            new StockDef { id = "moon", name = Loc.T("달 고철"), sector = Loc.T("달"), desc = Loc.T("달"), mu = 0, vol = 0.024, div = 0, orbit = 1 },
+            new StockDef { id = "mars", name = Loc.T("화성 고철"), sector = Loc.T("화성"), desc = Loc.T("화성"), mu = 0, vol = 0.034, div = 0, orbit = 2 },
+            new StockDef { id = "jup", name = Loc.T("목성 고철"), sector = Loc.T("목성"), desc = Loc.T("목성"), mu = 0, vol = 0.042, div = 0, orbit = 3 },
+            new StockDef { id = "sat", name = Loc.T("토성 고철"), sector = Loc.T("관광"), desc = Loc.T("관광"), mu = 0, vol = 0.038, div = 0, orbit = 4 },
+            new StockDef { id = "belt", name = Loc.T("소행성 고철"), sector = Loc.T("소행성대"), desc = Loc.T("소행성대"), mu = 0, vol = 0.030, div = 0, orbit = 5 },
+            new StockDef { id = "ura", name = Loc.T("천왕성 고철"), sector = Loc.T("천왕성"), desc = Loc.T("천왕성"), mu = 0, vol = 0.036, div = 0, orbit = 6 },
+            new StockDef { id = "nep", name = Loc.T("해왕성 고철"), sector = Loc.T("해왕성"), desc = Loc.T("해왕성"), mu = 0, vol = 0.040, div = 0, orbit = 7 },
+            new StockDef { id = "kui", name = Loc.T("카이퍼 고철"), sector = Loc.T("카이퍼 벨트"), desc = Loc.T("카이퍼 벨트"), mu = 0, vol = 0.044, div = 0, orbit = 8 },
+            new StockDef { id = "oort", name = Loc.T("오르트 고철"), sector = Loc.T("오르트 구름"), desc = Loc.T("오르트 구름"), mu = 0, vol = 0.046, div = 0, orbit = 9 },
+            new StockDef { id = "helio", name = Loc.T("태양권 고철"), sector = Loc.T("태양권 계면"), desc = Loc.T("태양권 계면"), mu = 0, vol = 0.050, div = 0, orbit = 10 },
+            new StockDef { id = "inter", name = Loc.T("성간 고철"), sector = Loc.T("성간 공간"), desc = Loc.T("성간 공간"), mu = 0, vol = 0.055, div = 0, orbit = 11 },
         };
         // 🗞 증권 속보 — up / down 은 종목 id 또는 업종 이름. size = 몇 봉에 걸쳐 오를 · 내릴 총 크기
         public static readonly NewsDef[] NewsBook =
@@ -74,7 +78,7 @@ namespace SalvageRun.Orbit.Sim
             new NewsDef { head = Loc.T("청소선 조선, 수주 잔고 사상 최대"), body = Loc.T("주문이 밀려 3년 치 일감이 쌓였다."), up = new[] { "ship" }, size = 0.2f },
             new NewsDef { head = Loc.T("궤도 파편 경보 — 보험 청구 급증"), body = Loc.T("충돌 사고가 잇따르며 보험금 청구가 쏟아진다."), down = new[] { "ins" }, up = new[] { "ship" }, size = 0.14f },
             new NewsDef { head = Loc.T("궤도 보험, 보험료 인상 승인"), body = Loc.T("파편 사고가 잦아지자 당국이 보험료 인상을 허락했다."), up = new[] { "ins" }, size = 0.16f },
-            new NewsDef { head = Loc.T("무사고 100일 — 보험사 실적 호조"), body = Loc.T("석 달 넘게 큰 충돌이 없었다. 보험사 금고가 두둑하다."), up = new[] { "ins", "kes" }, size = 0.14f },
+            new NewsDef { head = Loc.T("무사고 100일 — 보험사 실적 호조"), body = Loc.T("석 달 넘게 큰 충돌이 없었다. 보험사 압축 고철이 두둑하다."), up = new[] { "ins", "kes" }, size = 0.14f },
             new NewsDef { head = Loc.T("청소선 조선, 선체 결함 리콜"), body = Loc.T("지난해 만든 청소선 절반에서 용접 결함이 나왔다."), down = new[] { "ship" }, size = 0.2f },
             new NewsDef { head = Loc.T("조선소 노동자 파업"), body = Loc.T("청소선 조선 궤도 조선소가 멈췄다. 임금 협상은 난항."), down = new[] { "ship" }, size = 0.15f },
             new NewsDef { head = Loc.T("[소문] 화성 금맥 발견?"), body = Loc.T("확인되지 않은 소문. 화성 제련소가 금맥을 찾았다는 이야기가 돈다."), up = new[] { "mars" }, size = 0.3f, rumor = true },
@@ -102,7 +106,7 @@ namespace SalvageRun.Orbit.Sim
             {   // 모자란 종목만 뒤에 붙인다 — 새 종목이 늘어도 옛 저장의 보유 주식은 그대로 (10-02)
                 for (int i = M.st.Count; i < Defs.Length; i++)
                 {
-                    var s = new StockState { price = 40 + rng.NextDouble() * 160 };
+                    var s = new StockState { price = 0.8 + rng.NextDouble() * 0.4 };   // ♻ 시세 1 = 잔해 값 그대로 (벌이 곡선 유지)
                     // 지난 봉 40개를 미리 — 처음 열어도 차트가 있다
                     for (int k = 0; k < 120; k++) { StartCandle(s); for (int j = 0; j < 12; j++) Wiggle(i, s, CandleSec / 12); Close(s); }
                     M.st.Add(s);
@@ -120,9 +124,9 @@ namespace SalvageRun.Orbit.Sim
         void Wiggle(int i, StockState s, double dt, double extra = 0)
         {
             var d = Defs[i]; double k = dt / CandleSec;
-            double drift = d.mu + extra + (s.pushLeft > 0 ? s.push : 0);
+            double drift = d.mu + extra + (s.pushLeft > 0 ? s.push : 0) - RevertK * Math.Log(Math.Max(0.01, s.price));   // ♻ 1 쪽으로 돌아온다 (고철은 오르기만 하면 안 된다)
             s.price *= Math.Exp(drift * k - 0.5 * d.vol * d.vol * k + d.vol * Math.Sqrt(k) * N());
-            s.price = Math.Max(0.5, s.price);
+            s.price = Math.Max(PriceFloor, s.price);
             s.ch = Math.Max(s.ch, (float)s.price); s.cl = Math.Min(s.cl, (float)s.price);
         }
 
@@ -200,24 +204,28 @@ namespace SalvageRun.Orbit.Sim
         public NewsDef NextNews => NewsBook[Math.Max(0, M.nextNews)];
         public float NextNewsIn => M.nextNewsT - M.newsT;
 
-        public double Buy(int i, double money, double fee)
+        public double Buy(int i, double money, double fee, double refMoney = 0)
         {
             if (money <= 0) return 0;
             var s = M.st[i];
             s.shares += money * (1 - fee) / s.price; s.cost += money;
+            if (refMoney > 0) { s.price *= Math.Exp(ImpactK * money / refMoney); }   // ♻ 많이 사면 오른다
             return money;
         }
-        public double Sell(int i, double frac, double fee)
+        public double Sell(int i, double frac, double fee, double refMoney = 0)
         {
             var s = M.st[i];
             if (s.shares <= 0) return 0;
             frac = Math.Min(1, Math.Max(0, frac));
             double sh = s.shares * frac, got = sh * s.price * (1 - fee);
             s.cost *= 1 - frac; s.shares -= sh;
+            if (refMoney > 0) s.price = Math.Max(PriceFloor, s.price * Math.Exp(-ImpactK * sh * s.price / refMoney));   // ♻ 많이 팔면 내린다 · 다음 출동 동안 RevertK 로 회복
             if (s.shares < 1e-9) { s.shares = 0; s.cost = 0; }
             return got;
         }
         /// <summary>주식을 거저 준다 — 금액만큼 지금 값으로 (사은품 · 공로주 · 10-02). 평균가 계산에는 받은 값으로 들어간다</summary>
+        public static double PriceAfter(double price, double trade, double refMoney, bool buy) => refMoney <= 0 ? price : Math.Max(PriceFloor, price * Math.Exp((buy ? 1 : -1) * ImpactK * trade / refMoney));
+        public void AddScrap(int i, double qty) { if (qty > 0) M.st[i].shares += qty; }
         public void Gift(int i, double money) { if (money <= 0) return; var s = M.st[i]; s.shares += money / s.price; s.cost += money; }
         public double Value(int i) => M.st[i].shares * M.st[i].price;
         public double TotalValue() { double v = 0; for (int i = 0; i < M.st.Count; i++) v += Value(i); return v; }

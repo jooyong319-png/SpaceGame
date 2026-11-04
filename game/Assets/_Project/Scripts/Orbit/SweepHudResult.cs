@@ -128,10 +128,18 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.16f, 0.2f, 0.27f); GUI.DrawTexture(new Rect(L.x + 18, y, L.width - 36, 1.5f), white); GUI.color = Color.white;
             y += 12;
             var totalPos = new Vector2(L.xMax - 60, y + 14);
-            Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>이번 판 벌이</size>"), label);   // 10-26 사장님 결정 6A — 「합계」가 아래 주식까지 더한 값인지 헷갈렸다
-            Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#6fcf97>+" + KNum.Fmt(gained * tally) + "</color></size>", cost);
+            Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>모은 고철</size>"), label);   // 10-26 사장님 결정 6A — 「합계」가 아래 주식까지 더한 값인지 헷갈렸다
+            Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#ffc9a8>+" + KNum.Fmt(gained * tally) + "</color></size>", cost);
             float ly2 = y + 42;   // 합계 아래 줄 — 주식 · 빚 상환이 차례로
-            if (sim.Mk != null && runStockSh != null && runStockSh.Length == sim.Mk.M.st.Count)
+            if (sim.Mk != null)
+            {   // ♻ 11-04 지금 팔면 — 이번 판 고철 · 지금 시세
+                int ro = Mathf.Clamp(sim.S.orbit, 0, sim.Mk.M.st.Count - 1); var ic = ScrapIcon(ro);
+                if (ic != null) GUI.DrawTexture(new Rect(L.x + 18, ly2, 24, 24), ic);
+                Lbl(new Rect(L.x + 46, ly2, L.width - 64, 24), "<size=14>" + Market.Defs[ro].name + Loc.T(" · 지금 팔면") + "</size>", label);
+                Lbl(new Rect(L.x + 18, ly2, L.width - 36, 24), "<size=14><color=#ffdf95>" + KNum.Fmt(gained * sim.Mk.M.st[ro].price) + "</color></size>", cost);
+                ly2 += 28;
+            }
+            if (false)
             {   // 📈 내 주식 이번 판 — 출발 때 들고 있던 주식이 얼마나 움직였나 (09-24 사장님 4번)
                 double v0 = 0, v1 = 0; for (int i = 0; i < runStockSh.Length; i++) { v0 += runStockSh[i] * runStockPx[i]; v1 += runStockSh[i] * sim.Mk.M.st[i].price; }
                 if (v0 > 0)
@@ -152,7 +160,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.32f, 0.24f, 0.06f, 0.9f); GUI.DrawTexture(gb, white); GUI.color = Color.white;
                 Frame(gb, Color.Lerp(SweepGame.Amber, Color.white, gp * 0.3f), 2);
                 Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>"), label);
-                Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>열쇠 +1</color></size>"), cost);
+                Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>코어 +1</color></size>"), cost);
                 string gs = "<color=#ffffff>" + Market.Defs[R.gateStock].name + "</color> " + Loc.T("<color=#ffdf95>주식 지급!</color>") + "  <color=#9ff0bf>+" + KNum.Fmt(R.gateAmt) + "</color>";   // 10-18 사장님 「~주라고 하니 이해 안 됨」 — 주 수 대신 「○○ 주식 지급!」 · 값
                 Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(gs, 13, gb.width - 20, label, 9), label);
                 ly2 += 46;

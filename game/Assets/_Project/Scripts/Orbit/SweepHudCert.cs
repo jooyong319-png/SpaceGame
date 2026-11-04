@@ -61,7 +61,7 @@ namespace SalvageRun.Orbit
                 paperSmall.fontSize = 12; Lbl(new Rect(bx.x + 12, bx.y + 8 + i * 26, 60, 20), k[i], paperSmall);
                 paperBody.fontSize = 16; Lbl(new Rect(bx.x + 76, bx.y + 5 + i * 26, bx.width - 180, 24), Fit(v[i], 16, bx.width - 180, paperBody, 10), paperBody);
             }
-            Lbl(new Rect(bx.xMax - 104, bx.y + 31, 96, 24), Loc.T("<color=#6e46aa>+ 열쇠 1개</color>"), paperBody);
+            Lbl(new Rect(bx.xMax - 104, bx.y + 31, 96, 24), Loc.T("<color=#6e46aa>+ 코어 1개</color>"), paperBody);
             paperSmall.fontSize = 10;
             Lbl(new Rect(r.x + 36, r.y + 304, r.width - 72, 16), Loc.T("발행 · 궤도청 · 케슬러 증권 대행"), paperSmall);
             GUI.DrawTexture(new Rect(r.x + 190, r.y + 410, r.width - 226, 1), texInk);

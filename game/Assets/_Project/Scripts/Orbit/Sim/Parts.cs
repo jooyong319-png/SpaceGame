@@ -51,7 +51,7 @@ namespace SalvageRun.Orbit.Sim
                 case "dbl": return Pc(v) + Loc.T("% 확률로 한 발 더");
                 case "drone": return v < 0 ? Loc.T("드론 몫") + " −" + Pc(-v) + "%" : Loc.T("드론 몫 +") + Pc(v) + "%";
                 case "val": return v < 0 ? Loc.T("모든 값") + " −" + Pc(-v) + "%" : Loc.T("모든 값 +") + Pc(v) + "%";
-                case "vault": return Loc.T("금고 위성 +") + Pc(v) + "%";
+                case "vault": return Loc.T("압축 고철 +") + Pc(v) + "%";
                 case "att": return Loc.T("부착물 +") + Pc(v) + "%";
                 case "hole": return Loc.T("블랙홀 확률 +") + Pc(v) + "%";
                 case "combo": return Loc.T("연쇄 보너스 상한 +") + System.Math.Round(v);
@@ -100,10 +100,10 @@ namespace SalvageRun.Orbit.Sim
             P(2, 1, Loc.T("흡착 선체"), Loc.T("드론 몫 +25%"), "drone", 0.25),
             P(2, 0, Loc.T("경량 선체"), Loc.T("화력 +6% · 연료 −1초"), "spd", 0.06, "fuel", -1),
             P(2, 1, Loc.T("블랙홀 코일"), Loc.T("블랙홀 확률 +0.6%"), "hole", 0.006),
-            P(3, 0, Loc.T("금고 레이더"), Loc.T("금고 위성 +50%"), "vault", 0.5),
+            P(3, 0, Loc.T("압축 고철 레이더"), Loc.T("압축 고철 +50%"), "vault", 0.5),
             P(3, 0, Loc.T("부착물 레이더"), Loc.T("부착물 +40%"), "att", 0.4),
             P(3, 1, Loc.T("고철 감정기"), Loc.T("모든 값 +12%"), "val", 0.12),
-            P(3, 3, Loc.T("심우주 레이더"), Loc.T("모든 값 +20% · 금고 위성 +50%"), "val", 0.20, "vault", 0.5),
+            P(3, 3, Loc.T("심우주 레이더"), Loc.T("모든 값 +20% · 압축 고철 +50%"), "val", 0.20, "vault", 0.5),
             P(4, 1, Loc.T("케슬러의 금니"), Loc.T("판 벌이에서 빚 갚는 데 떼 가는 몫 −10%"), "cut", 0.10),
             P(4, 0, Loc.T("행운 동전"), Loc.T("치명 +4% · 연쇄 보너스 상한 +30"), "crit", 0.04, "combo", 30),
             P(4, 1, Loc.T("증권사 배지"), Loc.T("주식 수수료 0 · 배당 +0.05%"), "fee0", 1, "div", 0.0005),
@@ -148,7 +148,7 @@ namespace SalvageRun.Orbit.Sim
             { "dbl",   Loc.T("한 발 더 · 쏠 때마다 이 확률로 같은 자리에 한 번 더") },
             { "drone", Loc.T("드론 몫 · 드론이 부순 잔해 값 추가") },
             { "val",   Loc.T("모든 값 · 무엇을 부수든 받는 돈이 이만큼 더") },
-            { "vault", Loc.T("금고 위성 · 노란 금고 위성을 부술 때 받는 돈이 더") },
+            { "vault", Loc.T("압축 고철 · 노란 압축 고철을 부술 때 받는 돈이 더") },
             { "att",   Loc.T("부착물 · 잔해에 붙은 금 · 연료통 같은 부착물이 더 자주 · 더 비싸게") },
             { "cut",   Loc.T("빚 상환 몫 · 빚이 있을 때 판 수입에서 떼 가는 비율 감소 (빚이 없으면 효과 없음)") },
             { "fee0",  Loc.T("수수료 0 · 증권 거래 수수료 없음") },
