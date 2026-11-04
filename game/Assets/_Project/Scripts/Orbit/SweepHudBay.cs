@@ -109,7 +109,7 @@ namespace SalvageRun.Orbit
         }
         string TileName(int k) { var t = gtiles[k]; if (t.stat < 0) return Loc.T("청소선"); return sim.NodeName(t.stat) + (SweepSim.Tiles(t.stat) > 1 ? " " + Roman[t.j] : ""); }
         string PlainName(int k) { string s = TileName(k); int i = 0; while (i < s.Length && !char.IsLetter(s[i])) i++; return s.Substring(i); }   // 11-01 이름표에는 ◆ · 🚀 같은 머리 표시를 뺀다
-        int GTileState(int k)   // 0 안 보임 · 1 실루엣 · 2 다음 칸 · 3 산 것 (한 번 그릴 때 한 번만 계산 — 부모를 거슬러 가는 재귀가 겹치면 기하급수로 느려진다)
+        int GTileState(int k)   // 0 안 보임 · 1 실루엣 · 2 다음 칸 · 3 산 것 · 4 미리보기 (이 행성에서 열 수 있는 칸 · 11-05) (한 번 그릴 때 한 번만 계산 — 부모를 거슬러 가는 재귀가 겹치면 기하급수로 느려진다)
         {
             if (gmemo[k] >= 0) return gmemo[k];
             return gmemo[k] = GTileCalc(k);
@@ -123,7 +123,15 @@ namespace SalvageRun.Orbit
             foreach (var x in t.xpar) if (GTileState(x) != 3) parOwned = false;
             if (parOwned) return 2;
             if (t.lpar >= 0 && GTileState(t.lpar) == 2) return 1;
-            return 0;
+            return Preview(t) ? 4 : 0;
+        }
+        // 🔭 11-05 사장님 「행성마다 찍을 수 있는 게 넓어지니 미리보기로」 — 지금 행성에서 살 수 있는 칸은 아주 흐린 그림으로 (값 · 자물쇠 · 선 없음)
+        bool Preview(GTile t)
+        {
+            if (t.stat < 0 || SweepSim.Retired(t.stat)) return false;
+            var ns = sim.State(t.stat); if (ns == NodeSt.Locked || ns == NodeSt.Max) return false;   // 다른 행성 구역 · 닫힌 계열 · 다 산 칸
+            if (SweepSim.Tiles(t.stat) > 1 && !sim.M.endless) { int cap = SweepSim.Nodes[t.stat].id == "e_val" ? 1 + sim.ZoneOpen : sim.TileCap; if (t.j > cap) return false; }   // 행성 한도 너머 칸
+            return true;
         }
 
         static readonly string[] PlanetHint = { "", Loc.T("달 · 느린 궤도 · 압축 고철이 많아 노려 볼 만함"), Loc.T("화성 · 판 중간에 모래 폭풍 · 큰 잔해 많음"), Loc.T("목성 · 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에"), Loc.T("토성 · 고리가 두 겹 · 가운데 틈은 비어 있음") , Loc.T("소행성대 · 단단한 암석과 광석 많음"), Loc.T("천왕성 · 옆으로 누운 궤도 · 얼음 결정"), Loc.T("해왕성 · 초속 폭풍이 잔해를 흩뜨림"), Loc.T("카이퍼 벨트 · 태양계 끝 · 고대 탐사선과 혜성"), Loc.T("오르트 구름 · 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 코어"), Loc.T("태양권 계면 · 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5"), Loc.T("성간 공간 · 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부") };
@@ -275,7 +283,7 @@ namespace SalvageRun.Orbit
             {
                 if (k == 0) { if (gmemo == null || gmemo.Length != nT) gmemo = new int[nT]; System.Array.Fill(gmemo, -1); }
                 st[k] = GTileState(k);
-                if (st[k] == 0) continue;
+                if (st[k] == 0 || st[k] == 4) continue;   // 🔭 미리보기는 맞추기에서 뺀다 (초반 화면이 멀어지지 않게)
                 lo = Vector2.Min(lo, gtiles[k].cell); hi = Vector2.Max(hi, gtiles[k].cell);
             }
             // 화면 맞추기 — 보이는 칸이 다 들어오게 (끌면 옮겨진다)
@@ -331,7 +339,7 @@ namespace SalvageRun.Orbit
             // 선 — 안 산 길은 점선 · 둘 다 산 것이면 금색
             for (int k = 0; k < nT; k++)
             {
-                if (st[k] == 0) continue;
+                if (st[k] == 0 || st[k] == 4) continue;   // 🔭 미리보기 칸엔 선 없음
                 var t = gtiles[k];
                 var pars = new List<int>(t.xpar); if (t.lpar >= 0) pars.Add(t.lpar);
                 foreach (var pk in pars)
@@ -423,6 +431,17 @@ namespace SalvageRun.Orbit
                 float grow = isRoot ? 0 : nodePulse[t.stat] * 6 * zz;
                 float sz = ((isRoot ? cellPx * zz * 2.3f : diamond ? tile * 0.92f : tile) + grow) * BuyScale(k);   // 🖥 11-04 가운데 = CPU 칩 (옆 기둥 x ±1 을 덮어 선이 칩 다리에서 나온다)
                 var r = new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz);
+                if (st[k] == 4)
+                {   // 🔭 미리보기 — 바탕 · 테 · 값 없이 그림만 아주 흐리게. 마우스를 올리면 이름과 「먼저 이 칸」
+                    bool ph = inArea && r.Contains(ev.mousePosition); float pi0 = sz * 0.62f;
+                    int pli = System.Array.IndexOf(SweepSim.PlanetNode, n.id);
+                    GUI.color = ph ? new Color(0.42f, 0.48f, 0.56f) : new Color(0.19f, 0.25f, 0.33f);
+                    if (pli > 0) { var plr = new Rect(pc.x - pi0 * 0.62f, pc.y - pi0 * 0.62f, pi0 * 1.24f, pi0 * 1.24f); var ps = PlanetArt.Icon(pli); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
+                    else DrawIcon(new Rect(pc.x - pi0 / 2, pc.y - pi0 / 2, pi0, pi0), n.id);
+                    GUI.color = Color.white;
+                    if (ph) hover = k;
+                    continue;
+                }
                 if (isRoot) { GUI.color = new Color(0.78f, 0.62f, 0.3f); float pw = Mathf.Max(2f, 5 * zz), pl = 9 * zz; for (int q = 0; q < 7; q++) { float o = r.x + sz * (q + 1) / 8f - pw / 2, o2 = r.y + sz * (q + 1) / 8f - pw / 2; GUI.DrawTexture(new Rect(o, r.y - pl, pw, pl), white); GUI.DrawTexture(new Rect(o, r.yMax, pw, pl), white); GUI.DrawTexture(new Rect(r.x - pl, o2, pl, pw), white); GUI.DrawTexture(new Rect(r.xMax, o2, pl, pw), white); } }   // 칩 다리 — 네 변에 일곱 개씩
                 if (can && tutTileK < 0 && area.Contains(pc)) { tutTileK = k; tutTile = r; }   // 🎓 튜토리얼 — 처음 보이는 살 수 있는 칸
                 if (diamond) GUI.matrix = m0 * Matrix4x4.TRS(new Vector3(pc.x, pc.y, 0), Quaternion.Euler(0, 0, 45), Vector3.one) * Matrix4x4.TRS(new Vector3(-pc.x, -pc.y, 0), Quaternion.identity, Vector3.one);
@@ -604,6 +623,13 @@ namespace SalvageRun.Orbit
                 return;
             }
             var t = gtiles[k]; var n = SweepSim.Nodes[t.stat]; var ns = sim.State(t.stat); int vis = st[k];
+            if (vis == 4)
+            {   // 🔭 미리보기 칸 — 이름과 무엇을 먼저 사야 하는지만
+                Text("<color=#8a93a3>" + KWrap(TileName(k), 16, w) + "</color>", pTitle, 8);
+                int pbk = BlockTile(k);
+                Text("<color=#c9c3b6>" + KWrapRich(pbk >= 0 ? (Loc.En ? "\"" : "「") + TileName(pbk) + Loc.T("」 구매 시 열림") : Loc.T("앞 칸 구매 시 열림"), 12, w) + "</color>", pBody, 0);
+                return;
+            }
             if (vis == 1)
             {
                 Text("<color=#8a93a3>?</color>", pTitle, 8);
