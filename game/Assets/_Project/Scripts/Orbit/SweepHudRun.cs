@@ -270,7 +270,7 @@ namespace SalvageRun.Orbit
                 if (gj != null && !sim.Practice)
                 {
                     Vector3 gsp = game.WorldToScreen(game.PxToWorld(gj.x, gj.y));    // 🛰 관문 바로 위에 따라다닌다 (09-26 — 위 가운데 막대가 화면을 가렸다)
-                    float gH = sim.GateReady ? 30 : 42, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 10-25 잔해가 1.3배로 커져 이름표가 관문 그림(육각 막 반지름 84) 위쪽을 가렸다 — 그림 바깥 위로
+                    float gH = sim.GateReady ? 30 : 22, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 10-25 잔해가 1.3배로 커져 이름표가 관문 그림(육각 막 반지름 84) 위쪽을 가렸다 — 그림 바깥 위로
                     if (gTop < gMinY) gTop = gY0 + 90;                                  // 관문이 화면 위쪽이면 그림 아래로
                     var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp(gTop, gMinY, RefH - 120), 220, gH);   // 10-10 방어막이면 두 줄 — 30 이면 아랫줄이 잘렸다 · 사건 예고 띠가 떠 있으면 띠 아래로 (띠 제목을 덮었다)
                     if (chipArea.width > 0 && gr.yMax > chipArea.yMin - 4 && gr.y < chipArea.yMax + 4 && gr.xMax > chipArea.xMin - 6) gr.x = Mathf.Max(8, chipArea.xMin - 6 - gr.width);   // 10-10 오른쪽 위 관문 이름표가 주식 칩을 덮었다 — 칩 왼쪽으로
@@ -282,13 +282,12 @@ namespace SalvageRun.Orbit
                         if (nRight > vw - 8 || stockOpen && nRight > StockRect.x - 6 || chipArea.width > 0 && nRight > chipArea.xMin - 6 && gr.y < chipArea.yMax + 4) gr.y = noteBox.yMax + 4;
                         else gr.x = noteBox.xMax + 6;
                     }
-                    GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
+                    GUI.color = new Color(0.05f, 0.04f, 0.04f, sim.GateReady ? 0.92f : 0.7f); GUI.DrawTexture(gr, white); Frame(gr, sim.GateReady ? new Color(1f, 0.6f, 0.4f, 0.8f) : new Color(0.62f, 0.86f, 1f, 0.5f), 1);   // 🧭 11-05 GPT 2차 「방어막 설명창이 조준 공간을 가린다」 — 방어막이면 한 줄 · 옅게
                     if (!sim.GateReady)
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
                         GUI.color = Color.white;
-                        string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color>"), 11, gr.width - 16, label, 8), g2 = Fit(Loc.T("<size=10><color=#9fdcff>청구서 ").Replace("<size=10>", "") + sim.GateBill + Loc.T("장 납부 시 해제</color></size>").Replace("</size>", ""), 10, gr.width - 16, label, 8);
-                        Lbl(new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label);
-                        Lbl(new Rect(gr.x + 8, gr.y + 20, gr.width - 16, 20), g2, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 20, gr.width - 16, 20), g2, label);
+                        string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color> <color=#9fdcff>· 🔒 " + (Loc.En ? "after bill " + sim.GateBill : "청구서 " + sim.GateBill + "장") + "</color>", 11, gr.width - 16, label, 8);
+                        Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 20), g1, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 20), g1, label);
                         goto gateDone;
                     }
                     float gk = Mathf.Clamp01((float)gj.hp / Mathf.Max(1, gj.max));
