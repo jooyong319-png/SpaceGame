@@ -213,24 +213,32 @@ namespace SalvageRun.Orbit
             GUI.color = BpBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             void BayHead()
             {
-            // 머리 — 돈 · 청구서 · 궤도일보
+            // 머리 — 궤도일보 · 청구서 · 열쇠 · 돈
             GUI.color = BpStrip; GUI.DrawTexture(new Rect(0, 0, vw, 46), white); GUI.color = BpEdge; GUI.DrawTexture(new Rect(0, 46, vw, 1), white); GUI.color = Color.white;
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
-            float cashLw = dim.CalcSize(new GUIContent(Loc.T("돈"))).x;   // 🌐 이름 폭만큼 띄운다 (영어 Cash 는 더 길다)
-            Lbl(new Rect(ox + 16, 12, cashLw + 4, 20), Loc.T("돈"), dim);
-            Lbl(new Rect(ox + Mathf.Max(38, 22 + cashLw), 6, 240, 32), "<color=#ffdf95>" + KNum.Fmt(shown) + "</color>", big);
+            // 11-04 사장님 「돈 · 열쇠는 오른쪽 위로」 — 오른쪽 판 끝에 맞춘다 · 폭은 지금 값 · 목표 값 중 넓은 쪽 (큰 값이 글자가 더 적을 수 있다: 8.8Qa < 8.79Qa)
+            float headR = Mathf.Min(right, vw - 66), cashLw = dim.CalcSize(new GUIContent(Loc.T("돈"))).x;
+            float cashW = Mathf.Max(big.CalcSize(new GUIContent(KNum.Fmt(shown))).x, big.CalcSize(new GUIContent(KNum.Fmt(S.cash))).x), cashX = headR - cashW;
+            Lbl(new Rect(cashX - cashLw - 8, 12, cashLw + 4, 20), Loc.T("돈"), dim);
+            Lbl(new Rect(cashX, 6, cashW + 4, 32), "<color=#ffdf95>" + KNum.Fmt(shown) + "</color>", big);
             big.fontSize = 20;
-            var cp = RoomPt(new Vector2(ox + 60, 22)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale);
+            float headEnd = cashX - cashLw - 18;
+            if (S.keys > 0 || sim.ShopOpen)
+            {
+                var kr = new Rect(headEnd - 70, 9, 70, 28); headEnd = kr.x - 8;
+                GUI.color = new Color(0.08f, 0.07f, 0.15f); GUI.DrawTexture(kr, white); Frame(kr, new Color(KeyCol.r, KeyCol.g, KeyCol.b, 0.7f), 1); GUI.color = Color.white;
+                Lbl(kr, Loc.T("<size=12><color=#d8ccff>열쇠 <b>") + S.keys + "</b></color></size>", center);
+            }
+            var cp = RoomPt(new Vector2(cashX + cashW / 2, 22)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale);
             if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && S.overdue)   // 10-20 뺄 것 8 — 평소엔 조종실에서 · 납부일에만 여기도
             {
                 string bl = Loc.T("청구서 · ") + SweepSim.Bills[S.bill].t + " <color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color>" + (S.overdue ? Loc.T("  <color=#ff8a7a>오늘 납부일</color>") : " · " + Loc.RunsLeft(S.billDue)) + (S.debt > 0 ? Loc.T("  <color=#ffb3a8>빚 ") + KNum.Fmt(S.debt) + "</color>" : "") + (S.cash >= sim.BillAmount ? Loc.T("  <color=#6fcf97>▶ 눌러서 갚기</color>") : "");
                 bool loanPay = S.overdue && S.cash < sim.BillAmount && sim.BillAmount - S.cash <= sim.LoanCap;
                 if (loanPay) bl += Loc.T("  <color=#6fcf97>▶ 대출 ") + KNum.Fmt(sim.BillAmount - S.cash) + Loc.T(" 받아 갚기</color>");
-                if (BpBtn(new Rect(ox + 240, 8, 500, 30), Fit(bl, 13, 492, center, 9), S.cash >= sim.BillAmount || loanPay)) { if (S.cash >= sim.BillAmount) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }   // 10-10 큰 돈 · 마지막 청구서 · 납부일 · 빚이 다 붙으면 칸을 넘었다
+                float billX = ox + 150, billW = headEnd - billX; if (BpBtn(new Rect(billX, 8, billW, 30), Fit(bl, 13, billW - 8, center, 8), S.cash >= sim.BillAmount || loanPay)) { if (S.cash >= sim.BillAmount) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }   // 10-10 큰 돈 · 마지막 청구서 · 납부일 · 빚이 다 붙으면 칸을 넘었다
             }
             int unreadN = sim.Unread;
-            // 오른쪽 끝은 ⚙ 설정 단추(vw-58) 앞에서 멈춘다 — 겹쳐서 설정을 누르면 신문이 열렸다 (09-28)
-            if (BpBtn(new Rect(ox + 750, 8, Mathf.Min(166, vw - 66 - (ox + 750)), 30), Loc.T("궤도일보") + (unreadN > 0 ? "  <color=#ff8a7a>● " + unreadN + "</color>" : ""))) { newsOpen = true; newsSel = -1; }
+            if (BpBtn(new Rect(ox + 12, 8, 130, 30), Loc.T("궤도일보") + (unreadN > 0 ? "  <color=#ff8a7a>● " + unreadN + "</color>" : ""))) { newsOpen = true; newsSel = -1; }
             }
 
             bool inArea = area.Contains(Event.current.mousePosition);
@@ -488,7 +496,7 @@ namespace SalvageRun.Orbit
             GUI.color = BpEdge; GUI.DrawTexture(new Rect(0, area.y - 1, vw, 1), white); GUI.DrawTexture(new Rect(0, area.yMax, vw, 1), white);
             GUI.color = Color.white;
             BayHead();
-            {   // 둘째 줄 — 구역 진행 · 관문 · 열쇠 · 부품 가게 · 확대
+            {   // 둘째 줄 — 구역 진행 · 관문 · 부품 가게 · 확대
                 float y = 54, zx = right - 166;
                 GUI.color = new Color(0.07f, 0.06f, 0.11f);
                 float bw3 = 36;
@@ -502,12 +510,6 @@ namespace SalvageRun.Orbit
                     int filled = 0; foreach (var pp in S.parts) if (pp >= 0) filled++;
                     var b = new Rect(endX - 150, y - 1, 150, 26); endX = b.x - 6;
                     if (BpBtn(b, Loc.T("<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a93a3>") + filled + "/5</color></size>", true)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
-                }
-                if (S.keys > 0 || sim.ShopOpen)
-                {
-                    var kr = new Rect(endX - 70, y - 1, 70, 26); endX = kr.x - 6;
-                    GUI.color = new Color(0.08f, 0.07f, 0.15f); GUI.DrawTexture(kr, white); Frame(kr, new Color(KeyCol.r, KeyCol.g, KeyCol.b, 0.7f), 1); GUI.color = Color.white;
-                    Lbl(kr, Loc.T("<size=12><color=#d8ccff>열쇠 <b>") + S.keys + "</b></color></size>", center);
                 }
                 GUI.color = Color.white;
                 int zo = sim.ZoneOpen, zl = sim.ZoneLeft(zo), zt = 0; for (int i = 0; i < SweepSim.Nodes.Length; i++) if (SweepSim.Zone[i] == zo && SweepSim.ZoneNeed(i)) zt++;
