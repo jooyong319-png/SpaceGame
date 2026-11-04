@@ -110,7 +110,43 @@ static class Program
 
     public class Result { public bool won; public double minutes; public int bankrupt, bill; public double[] billAt = new double[13], planetAt = new double[12]; public List<double> bankAt = new List<double>(); public List<int> bankBill = new List<int>(); public double earn50, tree; public List<int>[] slack = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(), win = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(); }
     public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || nd.id == "e_quest") continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
+    static string KNum(double v) => v >= 1e9 ? (v / 1e9).ToString("0.#") + "G" : v >= 1e6 ? (v / 1e6).ToString("0.#") + "M" : v >= 1e3 ? (v / 1e3).ToString("0.#") + "K" : v.ToString("0");
     static bool quiet;
+    // 🧠 11-04 똑똑한 봇 (SMART=1) — 사장님 「전략적으로 어떻게 하면 좋은지 분석해서 봇을」
+    //  ① 관문은 열리면 늘 노린다  ② 청구서는 기한 안에 갚을 수 있을 때만 모은다 (못 갚을 거면 고철을 칸에 넣어 큰다)
+    //  ③ 팔 땐 필요한 만큼만 · 기한 전부터 나눠서 · 지금 구역 고철은 맨 나중
+    public static bool Smart = Environment.GetEnvironmentVariable("SMART") == "1";
+    static readonly bool ownZoneInit = SweepSim.OwnZoneCost = Environment.GetEnvironmentVariable("OWNZONE") == "1";
+    static double smartInc;                                               // 출동 한 번 벌이 (돈 값어치 · 이동 평균)
+    static double ScrapValue(SweepSim sim) { double v = 0; foreach (var st in sim.Mk.M.st) v += st.shares * st.price; return v; }
+    static double BillNeed(SweepSim sim) => sim.S.bill >= SweepSim.Bills.Length ? 0 : Math.Max(0, sim.BillAmount - sim.S.cash);
+    static double FutureInc(SweepSim sim) => smartInc * Math.Max(0, sim.S.overdue ? 0 : sim.S.billDue - 1);
+    static void SellWorth(SweepSim sim, double want)
+    {
+        int zo = SweepSim.OrbitOrder[Math.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)];
+        var order = new List<int>(); for (int i = 0; i < sim.Mk.M.st.Count; i++) if (i != zo) order.Add(i); order.Add(zo);
+        foreach (int si in order)
+        {
+            if (want <= 0) break; var st = sim.Mk.M.st[si]; double v = st.shares * st.price; if (v <= 0) continue;
+            double c0 = sim.S.cash; sim.StockSell(si, Math.Min(1, want / v)); want -= sim.S.cash - c0;
+        }
+    }
+    static void SmartSell(SweepSim sim)
+    {
+        double need = BillNeed(sim); if (need <= 0) return;
+        bool due = sim.S.overdue || sim.S.billDue <= 1; double val = ScrapValue(sim);
+        if (due) { if (val >= need) SellWorth(sim, need * 1.06); return; }   // 기한 — 모자라면 안 판다 (대출 · 파산 쪽으로)
+        if (val + FutureInc(sim) < need) return;                         // 기한 안에 못 모은다 — 고철은 칸에
+        SellWorth(sim, need / Math.Max(1, sim.S.billDue) * 1.06);        // 미리 조금씩 (시세가 덜 내려간다)
+    }
+    static bool SmartCan(SweepSim sim, int i)
+    {
+        double need = BillNeed(sim); if (need <= 0) return true;
+        double val = ScrapValue(sim), fut = FutureInc(sim);
+        if (val + fut < need) return true;                               // 못 갚는 청구서 — 아끼지 않는다
+        double cost = sim.TileCost(i) * sim.Mk.M.st[sim.ZoneScrap(i)].price;
+        return val - cost + fut >= need;
+    }
     public static Func<SweepSim, bool> ShopHook;
     public static Result RunQuiet(int seed) { quiet = true; try { return Run(seed, false); } finally { quiet = false; } }
 
@@ -145,7 +181,8 @@ static class Program
             {
                 SweepSim.TilesUseCash = false;
                 // ♻ 11-04 봇은 고철을 판다 — 기한이 다가오면 전부, 아니면 지금 구역이 아닌 것만 (칸 값은 지금 구역 고철로)
-                { int zoneOrbit = SweepSim.OrbitOrder[Math.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]; double zsell = double.TryParse(Environment.GetEnvironmentVariable("ZSELL"), out double zsv) ? zsv : 0; for (int si = 0; si < sim.Mk.M.st.Count; si++) { if (sim.S.overdue || sim.S.billDue <= 1) sim.StockSell(si, 1); else if (zsell > 0) sim.StockSell(si, si == zoneOrbit ? zsell : 1); } }   // ZSELL = 판마다 지금 구역 고철을 이만큼 팔기 (다른 구역은 다) · 11-04 봇 조사
+                if (Smart) SmartSell(sim); else { int zoneOrbit = SweepSim.OrbitOrder[Math.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]; double zsell = double.TryParse(Environment.GetEnvironmentVariable("ZSELL"), out double zsv) ? zsv : 0; for (int si = 0; si < sim.Mk.M.st.Count; si++) { if (sim.S.overdue || sim.S.billDue <= 1) sim.StockSell(si, 1); else if (zsell > 0) sim.StockSell(si, si == zoneOrbit ? zsell : 1); } }   // ZSELL = 판마다 지금 구역 고철을 이만큼 팔기 (다른 구역은 다) · 11-04 봇 조사
+                if (Environment.GetEnvironmentVariable("DBG") == "scrap" && sim.M.company == 1) { int cp = Array.FindIndex(SweepSim.Nodes, x => x.id == "c_pow"); Console.WriteLine($"  {Min(),5:0.0}분 출동 {sim.S.runs} 돈 {sim.S.cash:0} 지구고철 {sim.Mk.M.st[0].shares:0} 시세 {sim.Mk.M.st[0].price:0.00} 구역 {sim.ZoneOpen} 궤도 {sim.S.orbit} c_pow lv{sim.S.lv[cp]} 값 {sim.TileCost(cp):0} 상태 {sim.State(cp)} 청구서 {sim.S.bill} 기한 {sim.S.billDue}"); }
                 int dueWas = sim.S.billDue, billWas = sim.S.bill; bool overWas = sim.S.overdue;
                 if (sim.PayBill()) { rec.slack[billWas].Add(overWas ? -1 : dueWas); rec.win[billWas].Add(overWas ? -1 : dueWas); }
                 BotPickOffer(sim);
@@ -176,16 +213,29 @@ static class Program
                 {
                     int zb = -1; double zc = double.MaxValue;
                     for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == sim.ZoneOpen && SweepSim.ZoneNeed(i) && sim.S.lv[i] == 0 && sim.State(i) == NodeSt.Can && sim.TileCost(i) < zc) { zc = sim.TileCost(i); zb = i; }
-                    if (zb < 0 || reserve == double.MaxValue) break;
+                    if (zb < 0 || (Smart ? !SmartCan(sim, zb) : reserve == double.MaxValue)) break;
                     sim.Buy(zb);
                 }
                 for (int loop = 0; loop < 60; loop++)
                 {
                     int best = -1; double bc = double.MaxValue;
                     for (int i = 0; i < SweepSim.NodeCount; i++) if (!SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.Nodes[i].id != "e_shop" && BotWeaponOk(sim, i) && sim.State(i) == NodeSt.Can && sim.TileCost(i) < bc) { bc = sim.TileCost(i); best = i; }
-                    if (best < 0 || reserve == double.MaxValue) break;
+                    if (Environment.GetEnvironmentVariable("DBG") == "buy" && sim.M.company == 1) Console.WriteLine($"    살 칸 {(best >= 0 ? SweepSim.Nodes[best].id + " " + bc.ToString("0") : "없음")} 지구고철 {sim.Mk.M.st[0].shares:0} 구역 {sim.ZoneOpen} smart {(best >= 0 && Smart ? SmartCan(sim, best) : false)}");
+                    if (best < 0 || (Smart ? !SmartCan(sim, best) : reserve == double.MaxValue)) break;
                     sim.Buy(best);
                 }
+            }
+            if (Environment.GetEnvironmentVariable("DBG") == "zone" && sim.S.runs % 4 == 0)
+            {   // 🧠 구역마다 — 살 수 있음 / 고철 모자람 / 잠김 · 그 구역 고철 보유
+                var sb = new System.Text.StringBuilder($"  {Min(),5:0.0}분 {sim.M.company}대 청구서 {sim.S.bill} 열린구역 {sim.ZoneOpen} 궤도 {sim.S.orbit} |");
+                for (int z = 0; z <= Math.Min(5, sim.ZoneOpen); z++)
+                {
+                    int can = 0, poor = 0, lk = 0, own = 0, tot = 0; double minPoor = double.MaxValue;
+                    for (int i = 0; i < SweepSim.NodeCount; i++) { if (SweepSim.Zone[i] != z || SweepSim.Nodes[i].id.StartsWith("p_")) continue; tot++; var st = sim.State(i); if (sim.S.lv[i] > 0) own++; if (st == NodeSt.Can) can++; else if (st == NodeSt.Poor) { poor++; minPoor = Math.Min(minPoor, sim.TileCost(i)); } else if (st == NodeSt.Locked) lk++; }
+                    int zo = SweepSim.OrbitOrder[Math.Min(z, SweepSim.OrbitOrder.Length - 1)];
+                    sb.Append($" 구역{z} 보유{own}/{tot} 가능{can} 모자람{poor}(최소 {(minPoor < 1e300 ? KNum(minPoor) : "-")}) 잠김{lk} 고철{KNum(sim.Mk.M.st[zo].shares)} |");
+                }
+                Console.WriteLine(sb);
             }
             if (econOn)
             {   // 💰 가게를 나설 때 — 열린 칸(항로 제외)이 얼마나 남았고 얼마인가
@@ -208,7 +258,7 @@ static class Program
             sim.StartRun();
             var R = sim.R;
             int hb = Math.Min(12, sim.S.bill);
-            bool gateRun = sim.GateJunk != null && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && rng.NextDouble() < (Hand.On ? Hand.GateAim[hb] : 0.35);   // 🖱 사장님이 관문을 노린 비율   // 🛰 청구서 기한이 넉넉할 때 가끔 관문만 노린다   // 🛰 사람처럼 — 트리에서 한도까지 다 샀고 청구서가 급하지 않으면 관문만 노린다
+            bool gateRun = sim.GateJunk != null && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && rng.NextDouble() < (Smart || Environment.GetEnvironmentVariable("GATE") == "1" ? 1 : Hand.On ? Hand.GateAim[hb] : 0.35);   // GATE=1 열리면 늘 관문 (11-04 봇 조사)   // 🖱 사장님이 관문을 노린 비율   // 🛰 청구서 기한이 넉넉할 때 가끔 관문만 노린다   // 🛰 사람처럼 — 트리에서 한도까지 다 샀고 청구서가 급하지 않으면 관문만 노린다
             long h0 = SweepSim.DbgHits, o0 = SweepSim.DbgOneShot, k0 = SweepSim.DbgKills;
             long ticks = 0; double handSeg = 0, tapHold = 0; bool segHeld = true;
             sim.ManualFire = Hand.On; sim.FireHeld = true;                    // 🖱 손 기록이 있으면 게임처럼 수동 사격 — 누르고 있을 때만 빔
@@ -247,6 +297,7 @@ static class Program
             if (Environment.GetEnvironmentVariable("DBG") == "gate" && sim.S.bill < 4) Console.WriteLine($"  {Min(),5:0.0}분 청구서 {sim.S.bill} 관문판 {gateRun} 관문 {(sim.GateJunk != null ? sim.GateJunk.hp + "/" + sim.GateJunk.max : "-")} max {sim.S.gateMax:0} 돈 {sim.S.cash:0} 청구 {sim.BillAmount:0} 살칸없음 {CappedOut(sim)} 화력 {sim.Pow:0.0}");
             if (R.clean) { log.Add($"{Min(),6:0.0}분  ✨ 청산 출동 끝 — 빚 청산"); break; }
             if (Environment.GetEnvironmentVariable("DBG") == "first" && sim.M.company == 1 && sim.S.bill < 3) { int canN = 0, ownN = 0; double cmin = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { if (sim.S.lv[i] > 0) ownN++; if (sim.State(i) == NodeSt.Can) { canN++; double c = sim.TileCost(i); if (cmin == 0 || c < cmin) cmin = c; } } Console.WriteLine($"FIRST	{seed}	{sim.S.runs}	{Min():0.0}	{R.t:0}	{R.Earned:0}	{sim.S.cash:0}	{sim.S.bill}	{sim.BillAmount:0}	{sim.S.billDue}	{ownN}	{canN}	{cmin:0}"); }   // 🧭 11-01 첫 30분 실측
+            { double sp = sim.Mk.M.st[sim.S.orbit].price; smartInc = smartInc <= 0 ? R.Earned * sp : 0.7 * smartInc + 0.3 * R.Earned * sp; }
             segEarn[seg] += R.Earned; segRuns[seg]++;
             if (econOn && R.Earned > 0)
             {
