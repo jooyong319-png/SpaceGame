@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit.Sim
         public bool PayBill()
         {
             if (!R.over || S.bill >= Bills.Length || S.cash < BillAmount) return false;
-            Spend.bill += BillAmount;
+            Spend.bill += BillAmount; Eco("청구서", "bill" + (S.bill + 1), 1, S.cash, S.cash - BillAmount, BillAmount);
             S.cash -= BillAmount;
             FinishBill();
             return true;
@@ -36,7 +36,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.over || !CanBankrupt) return false;
             M.history.Add(new PastCompany { company = M.company, bill = S.bill, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60 });
             M.credit += S.creditPending * CreditK;
-            M.bankrupt++;
+            M.bankrupt++; Eco("파산", "bill" + S.bill, S.runs, S.debt, 0, S.cash);
             AddNews(M.bankrupt == 1 ? "bankrupt1" : M.bankrupt == 2 ? "bankrupt2" : null, Loc.T("궤도 청소부 (") + M.company + Loc.T("대), 출동 ") + S.runs + Loc.T("번 만에 파산"), S.bill <= 0 ? Loc.T("청구서를 한 장도 못 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.") : Loc.T("청구서 ") + S.bill + Loc.T("장을 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다."));   // 10-11 0장이면 「청구서 0장을 갚고」가 됐다
             M.company++;
             double carry = Lv("x_bh_eco") > 0 ? Math.Floor(S.cash * 0.1) : 0; int keepPart = -1;

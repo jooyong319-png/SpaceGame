@@ -21,13 +21,17 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>📒 10-17 사장님 「경제 밸런스 설계안」 디버그 로그 — 판과 판 사이에 나간 돈 (저장 안 함 · playlog 가 쓰고 비운다)</summary>
         public class RunSpend { public double bill, route, skill, loan, repay, shop, luck, stockBuy, stockSell; public readonly List<string> bought = new List<string>(); public int lastOrbit = -1, orbitRun; }
         public readonly RunSpend Spend = new RunSpend();
+        /// <summary>📒 11-04 사장님 「빌드에서 할 거니까 로그 잘 남게」 — 판 사이 경제 행동 하나하나 (종류 · 대상 · 양 · 전 · 후 · 금액). SweepGame 이 playlog_eco.tsv 로 쓴다 · 봇은 안 씀</summary>
+        public Action<string, string, double, double, double, double> EcoLog;
+        public void Eco(string kind, string what, double qty = 0, double before = 0, double after = 0, double amt = 0) { if (EcoLog == null) return; try { EcoLog(kind, what, qty, before, after, amt); } catch { } }
+        public string ScrapId(int i) => i >= 0 && i < Market.Defs.Length ? Market.Defs[i].id : "cash";
 
         public bool TakeLoan(double amt)
         {
             amt = Math.Min(Math.Ceiling(amt), LoanCap);
             if (amt <= 0) return false;
             Spend.loan += amt;
-            S.cash += amt; S.debt += amt * LoanMult; M.loans++; LogLoan(0, amt);
+            S.cash += amt; S.debt += amt * LoanMult; M.loans++; LogLoan(0, amt); Eco("대출", "", amt, S.debt - amt * LoanMult, S.debt, amt);
             return true;
         }
         void LogLoan(int kind, double amt)
@@ -65,13 +69,13 @@ namespace SalvageRun.Orbit.Sim
         public static bool TilesUseCash;   // 시험용 — 칸을 돈으로 산다 (퍼징 · 옛 시험)
         public int ZoneScrap(int i) => OrbitOrder[Math.Min(Zone[i], OrbitOrder.Length - 1)];   // ♻ 칸 값은 그 구역 행성의 고철로
         public double ScrapHave(int i) => Mk != null ? Mk.M.st[ZoneScrap(i)].shares : 0;
-        public void StockBuy(int i, double frac) { if (!StockBuyOpen) return; double money = Math.Floor(S.cash * frac); if (money < 1) return; double sb = Mk.Buy(i, money, StockFee, ScrapRef); S.cash -= sb; Spend.stockBuy += sb; }
+        public void StockBuy(int i, double frac) { if (!StockBuyOpen) return; double money = Math.Floor(S.cash * frac); if (money < 1) return; double q0 = Mk.M.st[i].shares, p0 = Mk.M.st[i].price; double sb = Mk.Buy(i, money, StockFee, ScrapRef); S.cash -= sb; Spend.stockBuy += sb; Eco("고철구매", ScrapId(i), Mk.M.st[i].shares - q0, p0, Mk.M.st[i].price, sb); }
         public void StockSell(int i, double frac)
         {   // 🆕 11-04 첫 납품(새 고철 첫 판매: 수수료 없음 · 판매 기준 한 번만큼 하락 없음) · 분할 출하(출동마다 채워지는 무충격 몫)
             if (!StockOpen) return;
             var t = SellTerms(i, frac);
             if (t.sv > 0) { S.splitLeft = Math.Max(0, S.splitLeft - Math.Max(0, t.free - (t.first ? ScrapRef : 0))); if (t.first) S.firstSold |= 1 << i; }
-            double ss = Math.Floor(Mk.Sell(i, frac, t.fee, t.rf)); S.cash += ss; Spend.stockSell += ss;
+            double q0 = Mk.M.st[i].shares, p0 = Mk.M.st[i].price; double ss = Math.Floor(Mk.Sell(i, frac, t.fee, t.rf)); S.cash += ss; Spend.stockSell += ss; Eco(t.first ? "고철판매첫" : "고철판매", ScrapId(i), q0 - Mk.M.st[i].shares, p0, Mk.M.st[i].price, ss);
         }
         /// <summary>판매 조건 — 거래소 견적과 실제 판매가 같은 계산을 쓴다 (sv 판매 금액 · free 하락 없는 몫 · rf 하락 기준 0 = 하락 없음)</summary>
         public (double sv, double free, double fee, double rf, bool first) SellTerms(int i, double frac)
@@ -130,7 +134,7 @@ namespace SalvageRun.Orbit.Sim
             if (S.freeTix > 0) S.freeTix--;                                    // 공짜 표부터 — 값은 안 오른다
             else if (Lv("l_free") > 0 && S.scratchFree < 2) S.scratchFree++;
             else S.scratchN++;
-            S.cash -= cost; Spend.luck += cost;
+            S.cash -= cost; Spend.luck += cost; Eco("복권긁기", "", 1, 0, 0, cost);
             if (nextCells == null) RollNext();
             var cells0 = nextCells; win = nextWin; scratchWin = win; nextCells = null;   // 보던 표를 그대로 산다 · 다음 표는 새로
             return cells0;
@@ -201,7 +205,7 @@ namespace SalvageRun.Orbit.Sim
         public bool LottoBuy(int a, int b, int c)
         {
             if (S.lotto.Count >= 3 || S.cash < LottoPrice || a == b || b == c || a == c) return false;
-            S.cash -= LottoPrice; Spend.luck += LottoPrice;
+            Eco("로또", "", 1, 0, 0, LottoPrice); S.cash -= LottoPrice; Spend.luck += LottoPrice;
             S.lotto.Add(new LottoTicket { a = a, b = b, c = c, round = S.lottoRound, price = LottoPrice });
             return true;
         }
@@ -242,7 +246,7 @@ namespace SalvageRun.Orbit.Sim
         {
             double p = Math.Min(S.cash, S.debt);
             if (p <= 0) return false;
-            S.cash -= p; S.debt -= p; LogLoan(2, p); Spend.repay += p;
+            S.cash -= p; S.debt -= p; LogLoan(2, p); Spend.repay += p; Eco("빚상환", "", p, S.debt + p, S.debt, p);
             CheckClean();
             return true;
         }
@@ -360,7 +364,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.over || !ShopOpen || S.shop == null || k < 0 || k >= S.shop.Count) return false;
             int id = S.shop[k]; double p = ShelfPrice(k);
             if (S.cash < p) return false;
-            S.cash -= p; Spend.shop += p; S.shop.RemoveAt(k);
+            S.cash -= p; Spend.shop += p; S.shop.RemoveAt(k); Eco("부품", id == Parts.Key ? "key" : id >= 0 && id < Parts.Defs.Length ? Parts.Defs[id].name : id.ToString(), 1, 0, 0, p);
             if (k == S.shopSale) S.shopSale = -1; else if (k < S.shopSale) S.shopSale--;
             if (id == Parts.Key) { S.keys++; return true; }
             if (IsCons(id))

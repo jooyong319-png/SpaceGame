@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit
             {
                 SweepHud.ApplyScreen();                                                 // 🖥 09-27 설정에 저장한 화면 · 창 크기로 (처음엔 전체 화면)
             }
-            Load();
+            Load(); HookEco("시작");
             cam = Camera.main;
             if (cam == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; cam = go.AddComponent<Camera>(); }
             cam.orthographic = true; cam.orthographicSize = 6f; OrthoBase = 6f;
@@ -179,7 +179,7 @@ namespace SalvageRun.Orbit
         // 🖱 09-29 「내가 클릭하는 횟수 기반으로 시뮬」 — 손 기록 칸을 더하고 빌드에서도 남긴다
         //    에디터: SalvageRun/playlog.tsv · 빌드: %USERPROFILE%/AppData/LocalLow/jooco/Orbit Sweeper/playlog.tsv
         public static string PlayLogPath => Application.isEditor ? Application.dataPath + "/../../playlog.tsv" : Application.persistentDataPath + "/playlog.tsv";
-        const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t기한\t연체\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배\t행성판\t청구서납부\t항로구매\t스킬구매\t대출\t빚상환\t산칸\t가게\t복권\t주식매수\t주식매도";   // 📒 10-17 뒤 일곱 칸 = 이 판 앞에 쓴 돈 (경제 밸런스 설계안)
+        const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t기한\t연체\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배\t행성판\t청구서납부\t항로구매\t스킬구매\t대출\t빚상환\t산칸\t가게\t복권\t고철매수돈\t고철판매돈\t파산수\t고철행성\t고철시세\t의뢰보너스\t적금\t보유고철값\t보유고철";   // ♻ 11-04 고철 경제 칸 (벌이 · 항로/스킬구매 = 고철 개수 · 보유고철 = 행성:개수@시세)   // 📒 10-17 뒤 일곱 칸 = 이 판 앞에 쓴 돈 (경제 밸런스 설계안)
         void PlayLog()
         {
             try
@@ -195,10 +195,45 @@ namespace SalvageRun.Orbit
                 System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.company + "\t" + S.runs + "\t" + S.bill + "\t" + System.Math.Round(sim.BillAmount) + "\t" + S.billDue + "\t" + (S.overdue ? 1 : 0) + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + System.Math.Round(S.debt) + "\t" + SweepSim.Orbits[S.orbit].name + "\t" + sim.ZoneOpen + "\t" + (g != null ? g.hp + "/" + g.max : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
                     + "\t" + F(rt, "0.0") + "\t" + (R != null ? R.presses : 0) + "\t" + F(rt > 0 ? R.presses / rt : 0, "0.00") + "\t" + F(rt > 0 ? R.heldT / rt * 100 : 0, "0") + "\t" + F(R != null ? R.gateT : 0, "0.0") + "\t" + F(R != null && R.gateT > 0 ? R.gateAimT / R.gateT * 100 : 0, "0") + "\t" + sim.Ship
                     + "\t" + sp.orbitRun + "\t" + System.Math.Round(sp.bill) + "\t" + System.Math.Round(sp.route) + "\t" + System.Math.Round(sp.skill) + "\t" + System.Math.Round(sp.loan) + "\t" + System.Math.Round(sp.repay) + "\t" + string.Join(";", sp.bought)
-                    + "\t" + System.Math.Round(sp.shop) + "\t" + System.Math.Round(sp.luck) + "\t" + System.Math.Round(sp.stockBuy) + "\t" + System.Math.Round(sp.stockSell) + "\n");
+                    + "\t" + System.Math.Round(sp.shop) + "\t" + System.Math.Round(sp.luck) + "\t" + System.Math.Round(sp.stockBuy) + "\t" + System.Math.Round(sp.stockSell) + "\t" + sim.M.bankrupt + "\t" + sim.ScrapId(S.orbit) + "\t" + F(sim.Mk != null ? sim.Mk.M.st[S.orbit].price : 0, "0.000")
+                    + "\t" + System.Math.Round(R != null ? R.bonus : 0) + "\t" + System.Math.Round(R != null ? R.interest : 0) + "\t" + System.Math.Round(ScrapWorth()) + "\t" + ScrapList() + "\n");
                 sp.bill = sp.route = sp.skill = sp.loan = sp.repay = sp.shop = sp.luck = sp.stockBuy = sp.stockSell = 0; sp.bought.Clear();
             }
             catch (System.Exception e) { Debug.LogWarning("playlog " + e.Message); }
+        }
+
+        // 📒 11-04 사장님 「빌드에서 할 거니까 로그 잘 남게」 — 판 사이에 한 일 하나하나 (판매 · 구매 · 칸 · 청구서 · 대출 · 파산)
+        //    에디터: SalvageRun/playlog_eco.tsv · 빌드: playlog.tsv 옆
+        public static string EcoLogPath => PlayLogPath.Replace("playlog.tsv", "playlog_eco.tsv");
+        const string EcoHead = "시각\t분\t회사\t판\t청구서\t기한\t돈\t빚\t종류\t대상\t양\t전\t후\t금액";
+        static string F2(double v) => System.Math.Abs(v) >= 100 ? System.Math.Round(v).ToString(System.Globalization.CultureInfo.InvariantCulture) : v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+        double ScrapWorth() { double v = 0; if (sim.Mk != null) foreach (var st in sim.Mk.M.st) v += st.shares * st.price; return v; }
+        string ScrapList()
+        {
+            if (sim.Mk == null) return "-";
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < sim.Mk.M.st.Count; i++) { var st = sim.Mk.M.st[i]; if (st.shares < 0.5) continue; if (sb.Length > 0) sb.Append(';'); sb.Append(sim.ScrapId(i)).Append(':').Append(System.Math.Round(st.shares)).Append('@').Append(F2(st.price)); }
+            return sb.Length > 0 ? sb.ToString() : "-";
+        }
+        void HookEco(string why)
+        {
+            if (sim == null) return;
+            sim.EcoLog = EcoWrite;
+            EcoWrite(why, Application.isEditor ? "editor" : "build " + Application.version, 0, 0, 0, 0);
+            EcoWrite("보유", ScrapList(), 0, 0, 0, ScrapWorth());
+        }
+        void EcoWrite(string kind, string what, double qty, double before, double after, double amt)
+        {
+            try
+            {
+                string path = EcoLogPath;
+                if (System.IO.File.Exists(path)) { string head; using (var rd = new System.IO.StreamReader(path)) head = rd.ReadLine(); if (head != EcoHead) System.IO.File.Move(path, path.Replace(".tsv", "_old_" + System.DateTime.Now.ToString("MMdd_HHmm") + ".tsv")); }
+                if (!System.IO.File.Exists(path)) System.IO.File.AppendAllText(path, EcoHead + "\n");
+                var S = sim.S; var ic = System.Globalization.CultureInfo.InvariantCulture;
+                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm:ss") + "\t" + (sim.M.playSeconds / 60).ToString("0.0", ic) + "\t" + sim.M.company + "\t" + S.runs + "\t" + S.bill + "\t" + S.billDue + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(S.debt)
+                    + "\t" + kind + "\t" + what + "\t" + F2(qty) + "\t" + F2(before) + "\t" + F2(after) + "\t" + F2(amt) + "\n");
+            }
+            catch (System.Exception e) { Debug.LogWarning("playlog_eco " + e.Message); }
         }
 
         public void Save()
@@ -221,7 +256,7 @@ namespace SalvageRun.Orbit
                 m.company = old.company + 1;
                 m.legend = old.legend; m.bestDepth = old.bestDepth;               // ★ 전설 경력 · 무한 궤도 최고 층은 남는다
             }
-            sim = new SweepSim(null, m); if (hud != null) hud.DlgReset();
+            sim = new SweepSim(null, m); if (hud != null) hud.DlgReset(); HookEco("다음 회사");
             // ♻ 11-04 코어는 관문에서만 (전설 ★ 시작 코어 없앰)                             // ★ 하나당 처음 열쇠 +1
             Save();
         }
@@ -231,7 +266,7 @@ namespace SalvageRun.Orbit
             PlayerPrefs.DeleteKey(StateKey); PlayerPrefs.DeleteKey(MetaKey);
             PlayerPrefs.DeleteKey(StateKey + ".good"); PlayerPrefs.DeleteKey(MetaKey + ".good");   // 💾 지운 진행이 「되살리기」로 돌아오지 않게
             PlayerPrefs.Save();
-            sim = new SweepSim(); if (hud != null) hud.DlgReset();
+            sim = new SweepSim(); if (hud != null) hud.DlgReset(); HookEco("전부 지움");
         }
 
         void OnApplicationQuit() { Save(); }

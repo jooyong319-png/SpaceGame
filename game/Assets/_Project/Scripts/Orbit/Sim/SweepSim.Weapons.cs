@@ -923,7 +923,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 M.won = true; M.cleanReady = false; M.legend++;                   // ★ 전설 경력
                 M.history.Add(new PastCompany { company = M.company, bill = S.bill, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, won = true });
-                AddNews("clean");
+                AddNews("clean"); Eco("청산완료", "", S.runs, 0, 0, M.playSeconds / 60);
                 Emit(SwEv.Won);
                 return;
             }
@@ -942,7 +942,7 @@ namespace SalvageRun.Orbit.Sim
                 else if (!S.overdue)
                 {
                     S.billDue--;
-                    if (S.billDue <= 0) { S.overdue = true; S.overRuns = 0; Emit(SwEv.Overdue); }   // 납부일 — 갚거나 · 대출받아 갚거나 · 파산 (연체 이자 · 추심은 없앴다)
+                    if (S.billDue <= 0) { S.overdue = true; S.overRuns = 0; Eco("연체", "bill" + (S.bill + 1), 0, S.cash, 0, BillAmount); Emit(SwEv.Overdue); }   // 납부일 — 갚거나 · 대출받아 갚거나 · 파산 (연체 이자 · 추심은 없앴다)
                 }
                 else S.overRuns++;
             }
