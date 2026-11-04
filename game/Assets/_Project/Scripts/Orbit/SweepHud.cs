@@ -220,17 +220,18 @@ namespace SalvageRun.Orbit
 
         SweepRun cardRun; bool cardOk; float cardFlash;
         // 🧭 안내 띠 — 새 방이 생기거나 처음 들어갈 때 한 번 (09-24 사장님 32번 「사면 자연스럽게 이용하게」)
-        string guideMsg; float guideT;
-        public void Guide(string msg) { guideMsg = msg; guideT = 6f; OrbitSfx.Play("supply", 0.6f); }
+        string guideMsg; float guideT; int guideRoom = -1;   // 11-04 방 전용 안내는 그 방을 나가면 끝
+        public void Guide(string msg) { guideMsg = msg; guideT = 6f; guideRoom = -1; OrbitSfx.Play("supply", 0.6f); }
         public float TestGuideT => guideT;   // 에디터 시험용 — 시계가 마우스에 안 빨라지는지
-        void GuideOnce(string flag, string msg) { if (sim.M.flags.Contains("g:" + flag)) return; sim.M.flags.Add("g:" + flag); Guide(msg); }
+        void GuideOnce(string flag, string msg) { if (sim.M.flags.Contains("g:" + flag)) return; sim.M.flags.Add("g:" + flag); Guide(msg); guideRoom = flow; }
         void GuideBar()
         {
             if (guideT <= 0 || guideMsg == null) return;
+            if (guideRoom >= 0 && (flow != guideRoom || sim.M.careerOpen || !sim.R.over)) { guideT = 0; return; }
             if (WindowUp) return;
             guideT -= UiDt;
             float a = Mathf.Clamp01(guideT / 0.5f) * Mathf.Clamp01((6f - guideT) / 0.25f);
-            var r = new Rect(vw / 2 - 300, 64, 600, 36);
+            var r = new Rect(vw / 2 - 300, guideRoom == 4 ? 496 : 64, 600, 36);   // 11-04 증권에선 위 칸이 차트 머리와 매수 탭을 덮었다 · 보유 칸 아래 빈 자리로
             GUI.color = new Color(0.06f, 0.08f, 0.05f, 0.94f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.44f, 0.81f, 0.59f, a * (0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6))), 2);
             GUI.color = new Color(1, 1, 1, a); Lbl(r, Fit("<color=#bff4d0>" + guideMsg + "</color>", 14, r.width - 16, center, 10), center);   // 10-11 길면 글자를 줄인다
