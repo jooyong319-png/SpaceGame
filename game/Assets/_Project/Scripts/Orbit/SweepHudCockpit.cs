@@ -198,7 +198,7 @@ namespace SalvageRun.Orbit
             }
 
             // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속 (09-24 사장님)
-            if (!sim.M.cleanReady && sim.S.bill < SweepSim.Bills.Length) BankruptGlass(new Rect(ox + 480 - 75 - 96, 404, 70, 78));   // 10-21 청구서를 다 갚으면 파산은 없다 · 「3장부터」 이름표가 남아 헷갈렸다
+            if (!sim.M.cleanReady && sim.S.bill < SweepSim.Bills.Length && sim.CanBankrupt) BankruptGlass(   /* 🧭 11-05 GPT — 못 쓰는 파산 단추(「3장부터」)는 숨김 */new Rect(ox + 480 - 75 - 96, 404, 70, 78));   // 10-21 청구서를 다 갚으면 파산은 없다 · 「3장부터」 이름표가 남아 헷갈렸다
             // 🎟 복권 — 분홍 홀로그램 (출동 버튼 오른쪽)
             LottoHolo();
             // 아래 한 줄

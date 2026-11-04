@@ -214,14 +214,14 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 4, r.width, r.height), white);
             GUI.color = new Color(0.045f, 0.035f, 0.028f, 0.96f); GUI.DrawTexture(r, white);
             Frame(r, ov ? Amber3 : new Color(0.17f, 0.15f, 0.13f), 3);
-            Lbl(new Rect(r.x + 9, r.y + 6, r.width - 18, 18), "<size=10><color=#ffab3d>MY STOCK</color></size>", label);
-            if (n > 0) Lbl(new Rect(r.x + 9, r.y + 5, r.width - 18, 18), "<size=12><b>" + PctTxt(MyTotal()) + "</b></size>", ledR ?? cost);
+            Lbl(new Rect(r.x + 9, r.y + 6, r.width - 18, 18), Loc.T("<size=10><color=#ffab3d>내 고철</color></size>"), label);   // ♻ 11-05 GPT 「MY STOCK 0.0%」 — 고철은 주워 오니 수익률이 늘 0% · 개수와 판매 값으로
+            if (n > 0) Lbl(new Rect(r.x + 9, r.y + 5, r.width - 18, 18), "<size=12><b><color=#ffdf95>≈ " + KNum.Short(sim.Mk.TotalValue()) + "</color></b></size>", ledR ?? cost);
             for (int k = 0; k < n; k++)
             {
                 int i = myIdx[k]; float y = r.y + 26 + k * 17;
                 if (Hot(i)) { GUI.color = new Color(1f, 0.36f, 0.36f, 0.14f + 0.1f * Mathf.Sin(Time.unscaledTime * 10)); GUI.DrawTexture(new Rect(r.x + 4, y, r.width - 8, 16), white); GUI.color = Color.white; }
                 Lbl(new Rect(r.x + 9, y - 1, r.width - 18, 18), "<size=11><b><color=#e8d8c0>" + StockShort(Market.Defs[i].name, 7) + "</color></b></size>", label);
-                Lbl(new Rect(r.x + 9, y - 1, r.width - 18, 18), "<size=11><b>" + PctTxt(MyPct(i)) + "</b></size>", ledR ?? cost);
+                Lbl(new Rect(r.x + 9, y - 1, r.width - 18, 18), "<size=11><b><color=#e8d8c0>" + KNum.Short(sim.Mk.M.st[i].shares) + "</color></b></size>", ledR ?? cost);
             }
             if (n == 0) Lbl(new Rect(r.x + 9, r.y + 26, r.width - 18, 18), Loc.T("<size=11><color=#7a6a55>들고 있는 고철 없음</color></size>"), label);
             if (myIdx.Count > n) Lbl(new Rect(r.x + 9, r.yMax - 21, r.width - 18, 16), Loc.T("<size=9><color=#7a6a55>외 ") + (myIdx.Count - n) + "</color></size>", label);
