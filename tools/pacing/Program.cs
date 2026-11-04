@@ -113,6 +113,9 @@ static class Program
     public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || nd.id == "e_quest") continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
     static string KNum(double v) => v >= 1e9 ? (v / 1e9).ToString("0.#") + "G" : v >= 1e6 ? (v / 1e6).ToString("0.#") + "M" : v >= 1e3 ? (v / 1e3).ToString("0.#") + "K" : v.ToString("0");
     static bool quiet;
+    static int FeelOwn(SweepSim sim) { int n = 0; for (int i = 0; i < SweepSim.NodeCount; i++) if (sim.S.lv[i] > 0) n++; return n; }
+    static int FeelW(SweepSim sim) { int n = 0; foreach (var w in SweepSim.WeaponNode) if (w != null && sim.Lv(w) > 0) n++; return n; }
+    static readonly bool Feel = Environment.GetEnvironmentVariable("FEEL") == "1"; static readonly long[] FeelEv = new long[64];   // 🎆 손맛 곡선 진단
     // 🧠 11-04 똑똑한 봇 (SMART=1) — 사장님 「전략적으로 어떻게 하면 좋은지 분석해서 봇을」
     //  ① 관문은 열리면 늘 노린다  ② 청구서는 기한 안에 갚을 수 있을 때만 모은다 (못 갚을 거면 고철을 칸에 넣어 큰다)
     //  ③ 팔 땐 필요한 만큼만 · 기한 전부터 나눠서 · 지금 구역 고철은 맨 나중
@@ -163,6 +166,7 @@ static class Program
     {
         var sim = new SweepSim(null, null, seed);
         sim.AutoSellGifts = true;                                          // 📈 공로주 · 사은품은 받자마자 판다 (10-02 · 돈 보상과 같게)
+        if (double.TryParse(Environment.GetEnvironmentVariable("COSTMUL"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double cmul)) SweepSim.CostMul = cmul;   // 🎆 11-05 칸 값 배수 실험 (게임 값은 3.8)
         bool hire = Environment.GetEnvironmentVariable("HIRE") != "0";   // HIRE=0 → 사은품 없이 (전후 비교용)
         if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 127; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)
         var rng = new Random(seed * 31 + 1);
@@ -300,13 +304,19 @@ static class Program
                 bool cast = false;
                 if (!R.holding && R.shots > 0 && R.t > 3 && R.fuel > 4 && rng.NextDouble() < Dt / 2.5) { Densest(sim, rng, ref tx, ref ty); ax = tx; ay = ty; cast = true; }
                 sim.Tick(Dt, ax, ay, true, cast);
-                while (sim.Events.Count > 0) sim.Events.Dequeue();
+                while (sim.Events.Count > 0) { var fe = sim.Events.Dequeue(); if (Feel) FeelEv[(int)fe.kind]++; }
             }
             hold = false;
             if (Environment.GetEnvironmentVariable("DBG") == "gate" && sim.S.bill < 4) Console.WriteLine($"  {Min(),5:0.0}분 청구서 {sim.S.bill} 관문판 {gateRun} 관문 {(sim.GateJunk != null ? sim.GateJunk.hp + "/" + sim.GateJunk.max : "-")} max {sim.S.gateMax:0} 돈 {sim.S.cash:0} 청구 {sim.BillAmount:0} 살칸없음 {CappedOut(sim)} 화력 {sim.Pow:0.0}");
             if (R.clean) { log.Add($"{Min(),6:0.0}분  ✨ 청산 출동 끝 — 빚 청산"); break; }
             if (Environment.GetEnvironmentVariable("DBG") == "first" && sim.M.company == 1 && sim.S.bill < 3) { int canN = 0, ownN = 0; double cmin = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { if (sim.S.lv[i] > 0) ownN++; if (sim.State(i) == NodeSt.Can) { canN++; double c = sim.TileCost(i); if (cmin == 0 || c < cmin) cmin = c; } } Console.WriteLine($"FIRST	{seed}	{sim.S.runs}	{Min():0.0}	{R.t:0}	{R.Earned:0}	{sim.S.cash:0}	{sim.S.bill}	{sim.BillAmount:0}	{sim.S.billDue}	{ownN}	{canN}	{cmin:0}"); }   // 🧭 11-01 첫 30분 실측
             { double sp = sim.Mk.M.st[sim.S.orbit].price; smartInc = smartInc <= 0 ? R.Earned * sp : 0.7 * smartInc + 0.3 * R.Earned * sp; }
+            if (Feel && (sim.M.totalRuns <= 5 || sim.M.totalRuns % 10 == 0))
+            {   // 🎆 11-05 사장님 「처음엔 답답하게 · 점점 도파민」 — 판마다 화면에 터지는 것 세기
+                double rt = Math.Max(1, R.t); string F(SwEv k) => (FeelEv[(int)k] / rt).ToString("0.00");
+                Console.WriteLine($"FEEL\t{sim.S.runs}\t{Min():0.0}\t{sim.S.bill}\t{rt:0}\t{(SweepSim.DbgHits - h0) / rt:0.00}\t{(SweepSim.DbgKills - k0) / rt:0.00}\t{sim.Pow:0.0}\t{R.chainBest}\t{F(SwEv.Blast)}\t{F(SwEv.Proc)}\t{F(SwEv.Laser)}\t{F(SwEv.Bolt)}\t{F(SwEv.Shatter)}\t{F(SwEv.Crit)}\t{F(SwEv.Collapse)}\t{F(SwEv.Volley)}\t{F(SwEv.Rail)}\t{F(SwEv.Vac)}\t{(int)(R.Earned)}\t{FeelW(sim)}\t{TreePct(sim):0}\t{F(SwEv.Beam)}\t{F(SwEv.Ring)}\t{F(SwEv.Broke)}\t{F(SwEv.Strike)}\t{F(SwEv.ChainPay)}\t{sim.M.company}\t{sim.M.totalRuns}\t{FeelOwn(sim)}\t{SweepSim.NodeCount}\t{sim.S.lv[Array.FindIndex(SweepSim.Nodes, x => x.id == "w_hub")]}");
+            }
+            if (Feel) Array.Clear(FeelEv, 0, FeelEv.Length);
             segEarn[seg] += R.Earned; segRuns[seg]++;
             if (econOn && R.Earned > 0)
             {
