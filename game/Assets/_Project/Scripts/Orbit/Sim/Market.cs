@@ -212,7 +212,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (money <= 0) return 0;
             var s = M.st[i];
-            s.shares += money * (1 - fee) / s.price; s.cost += money;
+            s.shares += BuyQty(s.price, money, fee, refMoney); s.cost += money;   // 11-04 사는 동안 오른 평균값으로 (크게 사서 바로 팔기 이득 막음)
             if (refMoney > 0) { s.price *= Math.Exp(ImpactK * money / refMoney); s.sold = Math.Max(0, s.sold - ImpactK * money / refMoney); }   // ♻ 많이 사면 오른다
             return money;
         }
@@ -221,13 +221,17 @@ namespace SalvageRun.Orbit.Sim
             var s = M.st[i];
             if (s.shares <= 0) return 0;
             frac = Math.Min(1, Math.Max(0, frac));
-            double sh = s.shares * frac, got = sh * s.price * (1 - fee);
+            double sh = s.shares * frac, got = SellGot(s.price, sh, fee, refMoney);   // 11-04 파는 동안 내린 평균값으로 (한 번에 다 팔기도 하락을 겪음)
             s.cost *= 1 - frac; s.shares -= sh;
             if (refMoney > 0) { double p0 = s.price; s.price = Math.Max(PriceFloor, s.price * Math.Exp(-ImpactK * sh * s.price / refMoney)); s.sold += Math.Log(p0 / s.price); }   // ♻ 많이 팔면 내린다 · 다음 출동 동안 RevertK 로 회복
             if (s.shares < 1e-9) { s.shares = 0; s.cost = 0; }
             return got;
         }
         /// <summary>주식을 거저 준다 — 금액만큼 지금 값으로 (사은품 · 공로주 · 10-02). 평균가 계산에는 받은 값으로 들어간다</summary>
+        static double AvgK(double x) => x < 1e-9 ? 1 : (1 - Math.Exp(-x)) / x;   // 시세가 exp 로 움직이는 동안의 평균 배수
+        /// <summary>판매 금액 · 구매 수량 — 거래소 견적과 실제 거래가 같은 계산 (refMoney 0 = 시세 안 움직임)</summary>
+        public static double SellGot(double price, double qty, double fee, double refMoney) { double x = refMoney > 0 ? ImpactK * qty * price / refMoney : 0; return qty * Math.Max(PriceFloor, price * AvgK(x)) * (1 - fee); }
+        public static double BuyQty(double price, double money, double fee, double refMoney) { double x = refMoney > 0 ? ImpactK * money / refMoney : 0; return money * (1 - fee) / Math.Max(0.01, price) * AvgK(x); }
         public static double PriceAfter(double price, double trade, double refMoney, bool buy) => refMoney <= 0 ? price : Math.Max(PriceFloor, price * Math.Exp((buy ? 1 : -1) * ImpactK * trade / refMoney));
         public void AddScrap(int i, double qty) { if (qty > 0) M.st[i].shares += qty; }
         public void Gift(int i, double money) { if (money <= 0) return; var s = M.st[i]; s.shares += money / s.price; s.cost += money; }

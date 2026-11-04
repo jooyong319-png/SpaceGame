@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit.Sim
         void MineLay()
         {
             var r = R; int u = Lv("w_mine_u");
-            int cap = (3 + (u >= 1 ? 2 : 0) + We("mine")) * (Lv("w_mine_x") > 0 ? 2 : 1);
+            int cap = 3 + (u >= 1 ? 2 : 0) + We("mine");
             if (r.mines.Count >= cap) r.mines.RemoveAt(0);
             r.mines.Add(new Blast { mul = wMul, x = r.ax, y = r.ay, t = 0.4, R = (45 + 0.25 * ClawR) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
             Emit(SwEv.Ring, r.ax, r.ay, 18, 3);
@@ -58,6 +58,7 @@ namespace SalvageRun.Orbit.Sim
                 if (!boom) continue;
                 r.mines.RemoveAt(i);
                 r.pend.Add(new Blast { mul = m.mul, wid = 4, x = m.x, y = m.y, t = 0.01, R = m.R, w = true });
+                if (Lv("w_mine_x") > 0) r.pend.Add(new Blast { mul = m.mul, wid = 4, x = m.x, y = m.y, t = 0.35, R = m.R * 0.6, w = true });   // ✦ 한 번 더 작게
                 OnHit(1);
             }
             // 각성 — 기뢰끼리 레이저 울타리 (지나가는 것을 태운다)
@@ -228,7 +229,7 @@ namespace SalvageRun.Orbit.Sim
             double ux = dx0 / L0, uy = dy0 / L0, len = L0 + 420 + 120 * We("rail");
             RailLine(sx, sy, ux, uy, len, u >= 2);
             if (awk || We("rail") >= 3) { double ex = sx + ux * (L0 + 40), ey = sy + uy * (L0 + 40), a = Math.Atan2(uy, ux) + Math.PI + Rnd(-0.6, 0.6); RailLine(ex, ey, Math.Cos(a), Math.Sin(a), 360, u >= 2); }
-            if (Lv("w_rail_x") > 0) { double ex = sx + ux * L0, ey = sy + uy * L0, a = Math.Atan2(uy, ux) + Math.PI * 0.5 * (Rnd() < 0.5 ? 1 : -1) + Rnd(-0.4, 0.4); RailLine(ex, ey, Math.Cos(a), Math.Sin(a), 360, u >= 2); }   // ✦ 끝에서 한 번 더
+            if (Lv("w_rail_x") > 0) RailLine(sx + ux * len, sy + uy * len, -ux, -uy, len, u >= 2);   // ✦ 끝에서 같은 길로 돌아옴 (11-04 GPT 「대상 없으면 허무」)
             OnHit(1);
         }
         void RailLine(double sx, double sy, double ux, double uy, double len, bool grow)

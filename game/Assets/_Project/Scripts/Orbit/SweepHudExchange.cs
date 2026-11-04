@@ -114,9 +114,9 @@ namespace SalvageRun.Orbit
             }
 
             // 가운데 — 구매 · 판매
-            double fee = sim.StockFee, money = System.Math.Floor(S.cash * ordFrac), qtyBuy = money * (1 - fee) / System.Math.Max(0.01, ss.price);
+            double fee = sim.StockFee, money = System.Math.Floor(S.cash * ordFrac), qtyBuy = Market.BuyQty(ss.price, money, fee, sim.ScrapRef);
             var sterm = sim.SellTerms(si, ordFrac);   // 🆕 11-04 견적도 첫 납품 · 분할 출하를 그대로 (실제 판매와 같은 계산)
-            double qtySell = ss.shares * ordFrac, got = qtySell * ss.price * (1 - sterm.fee);
+            double qtySell = ss.shares * ordFrac, got = Market.SellGot(ss.price, qtySell, sterm.fee, sterm.rf);
             var od = new Rect(X0 + 364, by, 308, 110); tutOrder = od;
             GUI.color = new Color(0.094f, 0.066f, 0.04f); GUI.DrawTexture(od, white); Frame(od, new Color(0.43f, 0.35f, 0.2f), 2); GUI.color = Color.white;
             float hw = (od.width - 16) / 2;

@@ -2224,11 +2224,11 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 발동 확률 ×2 · 위력 ×2 · 태우는 원 반지름 ×1.5 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · burn radius ×1.5 (after Jupiter Route)
 발동 확률 ×2 · 위력 ×2 · 튀는 횟수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · jumps ×2 (after Jupiter Route)
 발동 확률 ×2 · 위력 ×2 · 큰 잔해도 빨아들임 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · pulls in large debris too (after Jupiter Route)
-발동 확률 ×2 · 위력 ×2 · 깔아 두는 기뢰 수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · max mines ×2 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 터진 자리에서 한 번 더 작게 터짐 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · a smaller second blast where it went off (after Jupiter Route)
 발동 확률 ×2 · 위력 ×2 · 언 잔해가 깨질 때 튀는 반지름 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · frozen shatter radius ×2 (after Jupiter Route)
 발동 확률 ×2 · 위력 ×2 · 파편 수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · fragments ×2 (after Jupiter Route)
 발동 확률 ×2 · 위력 ×2 · 모은 자리에서 한 번 더 터짐 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · gathered spot blows up twice (after Jupiter Route)
-발동 확률 ×2 · 위력 ×2 · 끝에서 한 번 더 튕김 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · one more ricochet at the end (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 끝에서 같은 길로 돌아옴 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · shot returns along the same line (after Jupiter Route)
 모든 화력 +10% (단계마다) · 무기 · 폭발 포함	All firepower +10% (per level) · weapons and blasts too
 빔 한 방 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴	Beam damage per hit +1 (per level) · break tough debris in fewer hits
 ✦ 긴 지평선	✦ Long Horizon
