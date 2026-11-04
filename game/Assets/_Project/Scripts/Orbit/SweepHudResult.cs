@@ -132,16 +132,14 @@ namespace SalvageRun.Orbit
             y += 12;
             var totalPos = new Vector2(L.xMax - 60, y + 14);
             Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>모은 고철</size>"), label);   // 10-26 사장님 결정 6A — 「합계」가 아래 주식까지 더한 값인지 헷갈렸다
-            Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#ffc9a8>+" + KNum.Fmt(gained * tally) + "</color></size>", cost);
-            float ly2 = y + 42;   // 합계 아래 줄 — 주식 · 빚 상환이 차례로
+            string gtx = "<size=26><color=#ffc9a8>+" + KNum.Fmt(gained * tally) + "</color></size>";
+            Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), gtx, cost);
             if (sim.Mk != null)
-            {   // ♻ 11-04 지금 팔면 — 이번 판 고철 · 지금 시세
-                int ro = Mathf.Clamp(sim.S.orbit, 0, sim.Mk.M.st.Count - 1); var ic = ScrapIcon(ro);
-                if (ic != null) GUI.DrawTexture(new Rect(L.x + 18, ly2, 24, 24), ic);
-                Lbl(new Rect(L.x + 46, ly2, L.width - 64, 24), "<size=14>" + Market.Defs[ro].name + Loc.T(" · 지금 팔면") + "</size>", label);
-                Lbl(new Rect(L.x + 18, ly2, L.width - 36, 24), "<size=14><color=#ffdf95>" + KNum.Fmt(gained * sim.Mk.M.st[ro].price) + "</color></size>", cost);
-                ly2 += 28;
+            {   // ♻ 11-05 사장님 「지금 팔면 얼마인지 노출할 필요가 있나?」 — 줄을 빼고 어느 행성 고철인지만 숫자 앞 아이콘으로
+                var ic = ScrapIcon(Mathf.Clamp(sim.S.orbit, 0, sim.Mk.M.st.Count - 1));
+                if (ic != null) { float gw = cost.CalcSize(new GUIContent(gtx)).x; GUI.DrawTexture(new Rect(L.xMax - 18 - gw - 34, y + 2, 28, 28), ic); }
             }
+            float ly2 = y + 42;   // 합계 아래 줄 — 빚 상환
             if (false)
             {   // 📈 내 주식 이번 판 — 출발 때 들고 있던 주식이 얼마나 움직였나 (09-24 사장님 4번)
                 double v0 = 0, v1 = 0; for (int i = 0; i < runStockSh.Length; i++) { v0 += runStockSh[i] * runStockPx[i]; v1 += runStockSh[i] * sim.Mk.M.st[i].price; }
