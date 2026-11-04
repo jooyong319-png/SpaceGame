@@ -116,6 +116,15 @@ static class Program
     //  ① 관문은 열리면 늘 노린다  ② 청구서는 기한 안에 갚을 수 있을 때만 모은다 (못 갚을 거면 고철을 칸에 넣어 큰다)
     //  ③ 팔 땐 필요한 만큼만 · 기한 전부터 나눠서 · 지금 구역 고철은 맨 나중
     public static bool Smart = Environment.GetEnvironmentVariable("SMART") == "1";
+    static readonly bool billFitInit = BillFit();
+    static bool BillFit()
+    {   // 🧪 BILLFIT=1 — 청구서를 「판 벌이 × 3 × (기한/4)」 로 (SMART+OWNZONE 6씨앗 판 벌이 · 11-04) · 시험용
+        if (Environment.GetEnvironmentVariable("BILLFIT") != "1") return false;
+        double[] inc = { 62, 1107, 3830, 10572, 47883, 113330, 155211, 351906, 1061914, 1778366, 3339407, 3483070 };
+        double k = double.TryParse(Environment.GetEnvironmentVariable("BILLX"), out double bx) ? bx : 3;
+        for (int b = 0; b < SweepSim.BillK.Length; b++) SweepSim.BillK[b] = inc[b] * k * SweepSim.Bills[b].due / 4 / (SweepSim.Bills[b].m * SweepSim.BillMul);
+        return true;
+    }
     static readonly bool ownZoneInit = SweepSim.OwnZoneCost = Environment.GetEnvironmentVariable("OWNZONE") == "1";
     static double smartInc;                                               // 출동 한 번 벌이 (돈 값어치 · 이동 평균)
     static double ScrapValue(SweepSim sim) { double v = 0; foreach (var st in sim.Mk.M.st) v += st.shares * st.price; return v; }
