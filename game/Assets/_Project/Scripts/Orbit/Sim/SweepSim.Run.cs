@@ -39,6 +39,7 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
             if (!clean && !M.endless) SpawnGate();                            // 🛰 관문 — 가장 먼 행성에서만
             if (Lv("q_rock") > 0 && !clean && Rnd() < 0.35) r.rockT = Rnd(5, 12);
+            r.roam = Lv("r_roam") > 0 && !clean && S.lastOrbit >= 0 && S.lastOrbit != S.orbit;   // 🆕 순회 회수
             // 사건 — 10~14초, 22~26초 (연료 40 넘을 때만)
             var ev = o.events;
             if (S.bill >= 1 || clean)                                     // 판 중 사건 — 첫 청구서를 갚은 뒤부터 (09-26 조작부터 익히게)

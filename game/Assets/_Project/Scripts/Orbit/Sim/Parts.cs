@@ -50,7 +50,7 @@ namespace SalvageRun.Orbit.Sim
                 case "crit": return Loc.T("치명 +") + Pc(v) + "%";
                 case "dbl": return Pc(v) + Loc.T("% 확률로 한 발 더");
                 case "drone": return v < 0 ? Loc.T("드론 몫") + " −" + Pc(-v) + "%" : Loc.T("드론 몫 +") + Pc(v) + "%";
-                case "val": return v < 0 ? Loc.T("모든 값") + " −" + Pc(-v) + "%" : Loc.T("모든 값 +") + Pc(v) + "%";
+                case "val": return v < 0 ? Loc.T("모든 고철") + " −" + Pc(-v) + "%" : Loc.T("모든 고철 +") + Pc(v) + "%";
                 case "vault": return Loc.T("압축 고철 +") + Pc(v) + "%";
                 case "att": return Loc.T("부착물 +") + Pc(v) + "%";
                 case "hole": return Loc.T("블랙홀 확률 +") + Pc(v) + "%";
@@ -71,7 +71,7 @@ namespace SalvageRun.Orbit.Sim
                 case "weak": return Loc.T("단단한 잔해의 약점을 맞히면 한 번에 파괴 · 약점은 3초마다 이동");
                 case "foresee": return Loc.T("사건 예고 2초 → 5초 · 호송 잔해 값 +30%");
                 case "dice": return Loc.T("판마다 화력/값/연료 중 하나 ×2 · 하나 ×0.7");
-                case "debtor": return Loc.T("빚이 있으면 모든 값 +40% · 없으면 −10%");
+                case "debtor": return Loc.T("빚이 있으면 모든 고철 +40% · 없으면 −10%");
                 case "magnet": return Loc.T("빠져나가던 호송대 · 보급선이 한 번 끌려 돌아옴");
                 case "revive": return Loc.T("연료가 바닥나면 한 번 3초 되살아남");
                 case "rampage": return Loc.T("10초마다 화력 +10% (최대 ×2) · 처음 10초 화력 −30%");
@@ -102,18 +102,18 @@ namespace SalvageRun.Orbit.Sim
             P(2, 1, Loc.T("블랙홀 코일"), Loc.T("블랙홀 확률 +0.6%"), "hole", 0.006),
             P(3, 0, Loc.T("압축 고철 레이더"), Loc.T("압축 고철 +50%"), "vault", 0.5),
             P(3, 0, Loc.T("부착물 레이더"), Loc.T("부착물 +40%"), "att", 0.4),
-            P(3, 1, Loc.T("고철 감정기"), Loc.T("모든 값 +12%"), "val", 0.12),
-            P(3, 3, Loc.T("심우주 레이더"), Loc.T("모든 값 +20% · 압축 고철 +50%"), "val", 0.20, "vault", 0.5),
+            P(3, 1, Loc.T("고철 감정기"), Loc.T("모든 고철 +12%"), "val", 0.12),
+            P(3, 3, Loc.T("심우주 레이더"), Loc.T("모든 고철 +20% · 압축 고철 +50%"), "val", 0.20, "vault", 0.5),
             P(4, 1, Loc.T("케슬러의 금니"), Loc.T("많이 팔 때 시세가 덜 내려감 (하락 −33%)"), "cut", 0.10),
             P(4, 0, Loc.T("행운 동전"), Loc.T("치명 +4% · 연쇄 보너스 상한 +30"), "crit", 0.04, "combo", 30),
             P(4, 1, Loc.T("거래상 배지"), Loc.T("고철 수수료 0 · 배당 +0.05%"), "fee0", 1, "div", 0.0005),
             P(4, 1, Loc.T("연쇄 부적"), Loc.T("연쇄 보너스 상한 +100 (최대 ×2.5)"), "combo", 100),
-            P(4, 3, Loc.T("황금 나사"), Loc.T("모든 값 +15% · 화력 +10%"), "val", 0.15, "dmg", 0.10),
+            P(4, 3, Loc.T("황금 나사"), Loc.T("모든 고철 +15% · 화력 +10%"), "val", 0.15, "dmg", 0.10),
             // 👑 영웅 (09-26) — 효과 둘, 전설 바로 아래. 새 번호는 맨 뒤에만
             P(0, 2, Loc.T("이온 추진기"), Loc.T("화력 +25%"), "dmg", 0.25),
             P(1, 2, Loc.T("산탄 사출구"), Loc.T("45% 확률로 한 발 더 · 크기 +15%"), "dbl", 0.30, "rad", 0.15),
             P(2, 2, Loc.T("공명 선체"), Loc.T("드론 몫 +40% · 블랙홀 확률 +0.8%"), "drone", 0.40, "hole", 0.008),
-            P(3, 2, Loc.T("금맥 탐지기"), Loc.T("모든 값 +15% · 부착물 +50%"), "val", 0.15, "att", 0.5),
+            P(3, 2, Loc.T("금맥 탐지기"), Loc.T("모든 고철 +15% · 부착물 +50%"), "val", 0.15, "att", 0.5),
             P(4, 2, Loc.T("연쇄 목걸이"), Loc.T("연쇄 보너스 상한 +150 · 치명 +6%"), "combo", 150, "crit", 0.06),
             // 🧬 10-10 계열 부품 — 얼음 · 전기 · 폭발을 부품으로도 파게 (첫 효과 키가 계열을 정한다 — PartFam)
             P(2, 0, Loc.T("냉각 선체"), "", "frost", 0.15),
@@ -146,8 +146,8 @@ namespace SalvageRun.Orbit.Sim
             { "fuel",  Loc.T("연료 · 한 판에 쓸 수 있는 연료. 많을수록 판이 길어짐") },
             { "crit",  Loc.T("치명 · 이 확률로 피해 몇 배") },
             { "dbl",   Loc.T("한 발 더 · 쏠 때마다 이 확률로 같은 자리에 한 번 더") },
-            { "drone", Loc.T("드론 몫 · 드론이 부순 잔해 값 추가") },
-            { "val",   Loc.T("모든 값 · 무엇을 부수든 받는 돈이 이만큼 더") },
+            { "drone", Loc.T("드론 몫 · 드론이 모은 고철 추가") },
+            { "val",   Loc.T("모든 고철 · 무엇을 부수든 받는 고철이 이만큼 더") },
             { "vault", Loc.T("압축 고철 · 노란 압축 고철을 부술 때 받는 돈이 더") },
             { "att",   Loc.T("부착물 · 잔해에 붙은 금 · 연료통 같은 부착물이 더 자주 · 더 비싸게") },
             { "cut",   Loc.T("판매 하락 · 고철을 많이 팔 때 시세가 내려가는 폭 감소") },

@@ -213,7 +213,7 @@ namespace SalvageRun.Orbit.Sim
         public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
         public int CritX => (Lv("x_claw_arm") > 0 ? 4 : 3) + Lv("m_crit");
         public int DroneCount => DronesOn ? 1 + Lv("d_n") + Lv("d_fact") + Cr(3) + (Lv("k_drone") > 0 ? 4 : 0) + 2 * Lv("m_dcount") + (FamT(FamDrone) >= 1 ? 2 : 0) : 0;   // 격납고 첫 칸 = 두 대 · 🧬 드론 1단계 +2
-        public double DroneCd => Math.Max(0.4, 1 - 0.1 * Lv("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1) * (FamT(FamDrone) >= 2 ? 0.7 : 1);
+        public double DroneCd => Math.Max(0.4, 1 - 0.1 * Lv("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1) * (FamT(FamDrone) >= 2 ? 0.7 : 1) * (R != null && R.markT > R.t ? 1 / (1.3 + 0.15 * (Lv("d_mark") - 1)) : 1);   // 🆕 회수 표식
         public double Reach => 80 + 15 * Lv("d_reach");
         public int Grade => 1 + Lv("d_grade");
         public int DroneDmg => (int)Math.Min(HpCap, Math.Ceiling(2 * Grade * HpMul)) * (Lv("x_arm_drone") > 0 ? 2 : 1);   // 🛸 09-27 드론 한 방도 잔해 단단함을 따라 — 등급 1 조각 · 2 죽은 위성 · 3 금고 · 4 로켓 (예전엔 1~4 고정이라 화성부터 칠 게 없었다)

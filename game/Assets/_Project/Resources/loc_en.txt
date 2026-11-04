@@ -2156,3 +2156,67 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 판매 하락 −	Sale drop −
 고철 수수료 0	Scrap fee 0
 고철 더미	Scrap Heap
+<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 고철 ×1.15\n5층마다 코어 +1</color></size>	<size=11><color=#7fcfe0>One floor deeper after every run\nHP ×1.15 · scrap ×1.15 per floor\nCore +1 every 5 floors</color></size>
+ · 다음 회사부터 모든 고철 +	 · all values from the next company +
+모든 고철	All scrap
+모든 고철 +	All scrap +
+빚이 있으면 모든 고철 +40% · 없으면 −10%	In debt: all values +40% · debt-free: −10%
+모든 고철 +12%	All scrap +12%
+모든 고철 +20% · 압축 고철 +50%	All scrap +20% · Scrap Bale satellites +50%
+모든 고철 +15% · 화력 +10%	All scrap +15% · Firepower +10%
+모든 고철 +15% · 부착물 +50%	All scrap +15% · Attachments +50%
+드론 몫 · 드론이 모은 고철 추가	Drone earnings · debris broken by drones is worth this much more
+모든 고철 · 무엇을 부수든 받는 고철이 이만큼 더	All scrap · everything you break yields this much more
+모든 고철 +10%	All scrap +10%
+모든 고철 ×1.2	All scrap ×1.2
+드론이 모은 고철 +25% (단계마다)	Scrap from drone kills +25% (per level)
+블랙홀이 많이 삼킬수록 폭발 고철 증가 · 하나마다 +2%, 단계마다 +1.2% 추가 · 최대 ×3	The more a black hole swallows, the more its burst yields · +2% per item, +1.2% more per level · up to ×3
+부순 고철 ×1.25 (단계마다 곱한다) · 지구에선 한 칸, 관문을 부술 때마다 한 칸 더	Scrap from debris ×1.25 (multiplies per level) · one level on Earth, one more per gate broken
+달 궤도 해금 · 고철 ×3 · 느린 궤도 · 압축 고철 많음	Unlocks lunar orbit · scrap ×3 · slow orbit · many scrap bales
+화성 궤도 · 고철 ×9 · 모래 폭풍 · 큰 잔해	Mars orbit · scrap ×9 · dust storms · large wrecks
+목성 궤도 · 고철 ×81 · 안쪽으로 모으는 중력 · 장갑판	Jupiter orbit · scrap ×81 · gravity pulls inward · armor plates
+토성 궤도 · 고철 ×243 · 두 겹 고리 · 케이블 망	Saturn orbit · scrap ×243 · double rings · cable nets
+화성과 목성 사이 소행성대 · 고철 ×27 · 단단한 암석 · 광석	The belt between Mars and Jupiter · scrap ×27 · hard rock · ore
+천왕성 궤도 · 고철 ×729 · 옆으로 누운 궤도 · 얼음 결정	Uranus orbit · scrap ×729 · sideways orbit · ice crystals
+해왕성 궤도 · 고철 ×2187 · 초속 폭풍 · 무거운 잔해	Neptune orbit · scrap ×2187 · supersonic storms · heavy debris
+태양계 끝 카이퍼 벨트 · 고철 ×6561 · 고대 탐사선 · 혜성	The Kuiper Belt at the system's edge · scrap ×6561 · ancient probes · comets
+드론이 모은 고철 ×1.5 (목성 항로 뒤)	Scrap from drone kills ×1.5 (after Jupiter Route)
+모든 고철 ×1.5 (곱한다) (목성 항로 뒤)	All scrap ×1.5 (multiplies) (after Jupiter Route)
+행성마다 붙는 고철 배수(×3 · ×9 …)가 ×1.25 (목성 항로 뒤)	Planet scrap multipliers (×3 · ×9 …) ×1.25 (after Jupiter Route)
+모든 고철 +25% · 대신 청구서 +10%	All scrap +25% · but bills +10%
+행성 고철 배수 +15% · 대신 잔해 체력 +20%	Planet scrap multiplier +15% · but debris HP +20%
+가끔 금빛 잔해 출현 · 고철 ×3 · 부수면 공짜 즉석 복권 (한 판 3장까지)	Golden debris sometimes appears · scrap ×3 · breaking one gives a free scratch ticket (up to 3 per run)
+드론이 모은 고철 +10% (단계마다 · 5단계)	Scrap from drone kills +10% (per level · 5 levels)
+모든 고철 +8% (단계마다 · 5단계)	All scrap +8% (per level · 5 levels)
+행성 고철 배수 +5% (단계마다 · 5단계)	Planet scrap multiplier +5% (per level · 5 levels)
+태양계 바깥 얼음 혜성 떼 · 고철 ×19683 · 단단하고 느림	Icy comet swarms beyond the system · scrap ×19683 · tough and slow
+태양풍이 부딪히는 경계 · 고철 ×59049 · 출렁이는 잔해	Where the solar wind hits the edge · scrap ×59049 · debris sways
+태양 빛이 닿지 않는 곳 · 고철 ×177147 · 드문드문 · 가장 비쌈	Beyond the sunlight · scrap ×177147 · sparse · the most valuable
+연료 3초 남으면 부순 고철 ×2 (단계마다 +1초)	Below 3s of fuel, everything you break yields ×2 scrap (+1s per level)
+모든 고철 ×1.3	All scrap ×1.3
+모든 고철 +6%	All scrap +6%
+다음 판 모든 고철 +15%	Next run all values +15%
+느린 큰 압축 고철 · 고철 ×3, 부서지면 둘레 조각까지 파괴	Slow big scrap bale · scrap ×3, breaks nearby scrap as it shatters
+폭풍 동안만 나타나는 탐사차 · 고철 ×5, 폭풍이 끝나면 묻힘	A rover that appears only during storms · scrap ×5, buried when the storm ends
+고철 회수율	Scrap Recovery
+판이 끝날 때 들고 있는 이 행성 고철에 이자 2% (단계마다) · 한 판 모은 만큼까지	At run end, 2% interest on the scrap of this planet you hold (per level) · up to what you collected this run
+판마다 잔해 하나에 현상금 표 · 깨면 이번 판 고철의 15% (단계마다 +10%) · 최소 그 잔해 고철 ×20 · 15초 안에 못 깨면 옮겨 감	Each run one piece of debris gets a bounty · break it for 15% of this run's scrap (+10% per level) · at least ×20 its scrap · moves after 15s
+가끔 소행성 출현 · 부수면 고철 뭉치	Sometimes an asteroid drifts in · break it for a lump of scrap
+다음 속보 미리 확인 · 시간 · 행성 · 제목	Preview the next news alert · time · planet · headline
+치명타 피해 +1배 (단계마다) (목성 항로 뒤)	Crit damage +1× (per level) (after Jupiter Route)
+고철 적금	Scrap Savings
+순회 회수	Roaming Haul
+직전 출동과 다른 행성이면 고철 +15% (단계마다)	Scrap +15% when you fly a different planet than last run (per level)
+분할 출하	Split Shipment
+출동마다 처음 파는 고철 일부는 시세가 안 내려감 (단계마다 더 많이)	Each run, your first scrap sales don't push the price down (more per level)
+첫 납품	First Delivery
+새 고철을 처음 팔 때 수수료 없음 · 시세도 덜 내려감	First sale of each new scrap: no fee · smaller price drop
+회수 표식	Salvage Mark
+빔으로 큰 잔해를 부수면 3초 동안 드론 속도 +30% (단계마다 +15%)	Break a large wreck with the beam: drones +30% speed for 3s (+15% per level)
+고철 뭉치 +	Scrap lump +
+이번 판 고철	This run's scrap
++ 행성	+ planet
+다른 행성이면 고철 +	Other planet: scrap +
+출동마다 하락 없는 판매 	Sales without price drop per run 
+3초 드론 속도 +	3s drone speed +
+<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 고철 ×1.15</color></size>	<size=11><color=#7fcfe0>One floor deeper after every run\nHP ×1.15 · scrap ×1.15 per floor</color></size>

@@ -841,7 +841,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.att == Att.Rock)
             {
                 if (false) { Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("코어 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 코어가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
-                else { double cash = ShopBase * 0.4; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("돈 뭉치 +") + Math.Round(cash).ToString("N0")); }
+                else { double lump = ShopBase * 0.4; v += lump; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("고철 뭉치 +") + KFmt(lump)); }   // ♻ 11-04 돈 뭉치 → 고철 뭉치 (부수면 돈이 안 나온다)
             }
             if (d.att == Att.Pouch) v *= PouchK;                                // 💰 09-27 「다른 것도 의미 있게」 — 돈 주머니 ×2 → ×2.5 · 늘 숫자가 뜬다
             if (src == 1) v *= DroneMag * DroneValK;
@@ -853,6 +853,8 @@ namespace SalvageRun.Orbit.Sim
             v *= VaultK(d);                                                     // 🪙 10-26 2배 넘는 금고 몫은 값으로 (PickType)
             if (d.convoy && Part("foresee") > 0) v *= 1.3;                      // 📡 사건 예보기
             if (Lv("e_brink") > 0 && r.fuel > 0 && r.fuel <= 2 + Lv("e_brink") && d.sig != GateSig) { v *= 2; if (!r.brinkSaid) { r.brinkSaid = true; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("벼랑 끝! 값 ×2")); } }   // 🔥 벼랑 끝
+            if (r.roam) v *= 1 + 0.15 * Lv("r_roam");                          // 🆕 11-04 순회 회수
+            if (src == 0 && Lv("d_mark") > 0 && (d.k == Big || d.k == Vault || d.k == Rocket)) r.markT = r.t + 3;   // 🆕 11-04 회수 표식
             if (d.bounty) { d.bounty = false; r.bountyDone = true; double pay = Math.Max(v * 20, (r.earnClaw + r.earnDrone + r.earnBlast) * (0.15 + 0.1 * (Lv("e_bounty") - 1))); v += pay; Emit(SwEv.Pop, d.x, d.y - 20, 0, 4, Loc.T("현상금 +") + KFmt(pay)); }   // 🎯 현상금
             Pay(d, src, v, d.x, d.y, true);
             if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 압축 고철 +") + KFmt(v));
@@ -928,8 +930,9 @@ namespace SalvageRun.Orbit.Sim
             }
             var c = CurContract;
             if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }
-            if (c != null && ContractProgress(r) >= c.Value.target) { r.contractOk = true; r.bonus = Math.Ceiling(r.Earned * (0.25 + 0.1 * Lv("e_quest"))); S.cash += r.bonus; }
-            double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; }   // 🧬 돈 2단계 +2%
+            if (c != null && ContractProgress(r) >= c.Value.target) { r.contractOk = true; r.bonus = Math.Ceiling(r.Earned * (0.25 + 0.1 * Lv("e_quest"))); if (Mk != null) Mk.AddScrap(S.orbit, r.bonus); else S.cash += r.bonus; }   // ♻ 11-04 의뢰 보너스도 고철
+            double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { if (Mk != null) { r.interest = Math.Min(r.Earned, Math.Floor(Mk.M.st[S.orbit].shares * ir)); Mk.AddScrap(S.orbit, r.interest); } else { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; } }   // ♻ 11-04 고철 적금 — 들고 있는 이 행성 고철에 (돈 이자는 판매 말고 돈이 생기는 길이었다)
+            S.lastOrbit = S.orbit; S.splitLeft = ScrapRef * 0.5 * Lv("e_split");   // 🆕 11-04 순회 회수 · 분할 출하 (출동마다 채움)   // 🧬 돈 2단계 +2%
             if (S.bill < Bills.Length)
             {
                 if (BillAmount <= 0) FinishBill();              // 압류 딱지로 다 갚았다

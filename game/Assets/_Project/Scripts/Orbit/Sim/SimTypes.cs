@@ -34,6 +34,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public int version = 22;
         public int weapon, weapon2 = -1, keys, front1 = -1, front2 = -1, frontPick = -1;       // ★ 1면 조작 — 고를 기사 둘                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
+        public int lastOrbit = -1, firstSold; public double splitLeft;   // 🆕 11-04 순회 회수(지난 출동 행성) · 첫 납품(판 적 있는 고철 비트) · 분할 출하(남은 무충격 판매 금액)
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
         public List<int> offer = new List<int>(); public bool merchant, gateStage;   // 🎁 10-10 스테이지 보상(고를 부품 셋) · 떠돌이 상인이 와 있나 · 이번 스테이지에 관문을 깼나
@@ -88,6 +89,7 @@ namespace SalvageRun.Orbit.Sim
         public readonly double[] chan = new double[9], chanNext = new double[9], chanX = new double[9], chanY = new double[9];   // 이어서 쏘는 확률 효과 · 그 무기의 목표
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
+        public bool roam; public double markT = -1;   // 🆕 11-04 순회 회수 켜짐 · 회수 표식 끝나는 시각
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone, tourDone; public int insiderN, meteorAt = 80, meteors, weaponKills, goldN;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn, collector;

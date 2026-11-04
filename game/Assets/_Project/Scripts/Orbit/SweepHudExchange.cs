@@ -115,7 +115,8 @@ namespace SalvageRun.Orbit
 
             // 가운데 — 구매 · 판매
             double fee = sim.StockFee, money = System.Math.Floor(S.cash * ordFrac), qtyBuy = money * (1 - fee) / System.Math.Max(0.01, ss.price);
-            double qtySell = ss.shares * ordFrac, got = qtySell * ss.price * (1 - fee);
+            var sterm = sim.SellTerms(si, ordFrac);   // 🆕 11-04 견적도 첫 납품 · 분할 출하를 그대로 (실제 판매와 같은 계산)
+            double qtySell = ss.shares * ordFrac, got = qtySell * ss.price * (1 - sterm.fee);
             var od = new Rect(X0 + 364, by, 308, 110); tutOrder = od;
             GUI.color = new Color(0.094f, 0.066f, 0.04f); GUI.DrawTexture(od, white); Frame(od, new Color(0.43f, 0.35f, 0.2f), 2); GUI.color = Color.white;
             float hw = (od.width - 16) / 2;
@@ -134,8 +135,9 @@ namespace SalvageRun.Orbit
                 Lbl(fb, "<size=12>" + (on ? "<color=#ffdf95>" : "<color=#d9cdb7>") + fl[k] + "</color></size>", center);
                 if (Bt(fb, GUIContent.none, GUIStyle.none)) ordFrac = fr[k];
             }
-            double trade = ordSide == 0 ? money : got, after = Market.PriceAfter(ss.price, trade, sim.ScrapRef, ordSide == 0);
+            double trade = ordSide == 0 ? money : got, after = ordSide == 0 ? Market.PriceAfter(ss.price, trade, sim.ScrapRef, true) : Market.PriceAfter(ss.price, sterm.sv, sterm.rf, false);
             string info = (ordSide == 0 ? Loc.T("받을 고철 ") + KNum.Short(qtyBuy) : Loc.T("낼 고철 ") + KNum.Short(qtySell)) + "   " + Loc.T("거래 뒤 시세 ") + Px(after);
+            if (ordSide != 0 && sterm.sv > 0 && sterm.free > 0) info += "   " + (sterm.first ? Loc.T("첫 납품") : Loc.T("분할 출하"));   // 🆕 하락이 덜한 이유
             Lbl(new Rect(od.x, od.y + 78, od.width, 26), Fit("<color=#b7a78c>" + info + "</color>", 11, od.width - 10, center, 8), center);
 
             // 오른쪽 — 금액 · 내기

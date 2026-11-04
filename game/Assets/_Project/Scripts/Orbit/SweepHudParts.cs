@@ -251,7 +251,7 @@ namespace SalvageRun.Orbit
         static readonly Dictionary<string, string[]> FxName = new Dictionary<string, string[]>
         {
             { "dmg", new[] { Loc.T("화력"), "%" } }, { "spd", new[] { Loc.T("화력"), "%" } }, { "rad", new[] { Loc.T("크기"), "%" } }, { "fuel", new[] { Loc.T("연료"), Loc.T("초") } }, { "crit", new[] { Loc.T("치명"), "%" } },
-            { "dbl", new[] { Loc.T("한 발 더"), "%" } }, { "drone", new[] { Loc.T("드론 몫"), "%" } }, { "val", new[] { Loc.T("모든 값"), "%" } }, { "vault", new[] { Loc.T("압축 고철 +").Replace(" +", ""), "%" } }, { "att", new[] { Loc.T("부착물"), "%" } },
+            { "dbl", new[] { Loc.T("한 발 더"), "%" } }, { "drone", new[] { Loc.T("드론 몫"), "%" } }, { "val", new[] { Loc.T("모든 고철"), "%" } }, { "vault", new[] { Loc.T("압축 고철 +").Replace(" +", ""), "%" } }, { "att", new[] { Loc.T("부착물"), "%" } },
             { "cut", new[] { Loc.T("빚 갚는 몫"), "%" } }, { "fee0", new[] { Loc.T("수수료 0"), "" } }, { "div", new[] { Loc.T("배당"), "%" } }, { "combo", new[] { Loc.T("연쇄 상한"), "" } }, { "hole", new[] { Loc.T("블랙홀"), "%" } },
             { "frost", new[] { Loc.T("서리 원"), "%" } }, { "frz", new[] { Loc.T("언 잔해 피해"), "%" } }, { "frzp", new[] { Loc.T("냉동 빔 발동"), "%" } }, { "shockp", new[] { Loc.T("전기 무기 발동"), "%" } },
             { "zap", new[] { Loc.T("번개 튀는 수"), "" } }, { "blast", new[] { Loc.T("폭발 범위"), "%" } }, { "spread", new[] { Loc.T("폭발 번짐"), "%" } },

@@ -690,7 +690,7 @@ namespace SalvageRun.Orbit
                 case "c_breath": return l > 0 ? Loc.T("충전탄") + " ×" + (2 + l) : Loc.T("없음");
                 case "s_recycle": return l > 0 ? Loc.T("연쇄 10마다 연료") + " +" + (1 + 0.5 * (l - 1)).ToString("0.#") + Loc.T("초") : Loc.T("없음");
                 case "e_brink": return l > 0 ? Loc.T("연료") + " " + (2 + l) + Loc.T("초 이하 값 ×2") : Loc.T("없음");
-                case "e_bounty": return l > 0 ? Loc.T("번 돈") + " +" + (5 + 10 * l) + "%" : Loc.T("없음");
+                case "e_bounty": return l > 0 ? Loc.T("이번 판 고철") + " +" + (5 + 10 * l) + "%" : Loc.T("없음");
                 case "b_manual": return l > 0 ? Loc.T("판마다") + " " + l + Loc.T("번") : Loc.T("없음");
                 case "b_ignite": return l > 0 ? Loc.T("폭발 범위") + " " + (45 + 15 * l) : Loc.T("없음");
                 case "c_spin": return l > 0 ? Loc.T("최대 공격 속도") + " +" + 30 * l + "%" : Loc.T("없음");
@@ -737,7 +737,7 @@ namespace SalvageRun.Orbit
                 case "q_insider": case "q_rage": case "q_front": case "q_debt": case "q_meteor": case "q_sling": case "q_tour": case "q_rock": case "q_gold": case "q_lazy": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "p_moon": case "p_mars": case "p_jup": case "p_sat": return l > 0 ? Loc.T("열림 · 항로 다이얼에서 선택") : Loc.T("잠김");
                 case "a_auto": return l > 0 ? Loc.T("내 고철 봉마다 +0.08% 쪽으로") : Loc.T("없음");
-                case "a_read": return new[] { Loc.T("없음"), Loc.T("다음 속보까지 시간"), Loc.T("+ 업종"), Loc.T("+ 제목까지") }[Mathf.Min(3, l)];
+                case "a_read": return new[] { Loc.T("없음"), Loc.T("다음 속보까지 시간"), Loc.T("+ 행성"), Loc.T("+ 제목까지") }[Mathf.Min(3, l)];
                 case "a_ins": return l == 0 ? Loc.T("없음") : Loc.T("나쁜 속보 피하기 ") + new[] { 0, 60, 70, 80 }[Mathf.Min(3, l)] + "%";
                 case "a_big": return Loc.T("수수료 ") + new[] { "1", "0.6", "0.3", "0" }[Mathf.Min(3, l)] + Loc.T("% · 배당 +") + (0.03f * l).ToString("0.00") + "%";
                 case "c_fuel": return "+" + Mathf.RoundToInt((float)(SweepSim.FuelTankPct * l * 100)) + "%";
@@ -775,6 +775,10 @@ namespace SalvageRun.Orbit
                 case "e_talk": return Loc.T("기한 +") + l + Loc.T("판");
                 case "e_tip": return (25 + 10 * l) + "%";
                 case "e_save": return Loc.T("이자 ") + (2 * l) + "%";
+                case "r_roam": return l > 0 ? Loc.T("다른 행성이면 고철 +") + (15 * l) + "%" : Loc.T("없음");
+                case "e_split": return l > 0 ? Loc.T("출동마다 하락 없는 판매 ") + KNum.Short(sim.ScrapRef * 0.5 * l) : Loc.T("없음");
+                case "e_first": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
+                case "d_mark": return l > 0 ? Loc.T("3초 드론 속도 +") + (15 + 15 * l) + "%" : Loc.T("없음");
                 case "e_guard": return Loc.T("상환 ") + (l > 0 ? 20 : 30) + "%";
                 case "e_used": return "-" + (5 * l) + "%";
                 case "l_more": case "l_free": case "l_jack": case "l_wild": case "l_again": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");   // 🎟 10-06 복권 칸

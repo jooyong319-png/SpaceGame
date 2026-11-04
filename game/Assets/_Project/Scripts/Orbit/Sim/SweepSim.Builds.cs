@@ -18,7 +18,7 @@ namespace SalvageRun.Orbit.Sim
             new[] { Loc.T("모든 폭발 범위 +20%"), Loc.T("폭발 번짐 +15% · 번지는 한도 +40"), Loc.T("분열탄 각성 · 파편이 한 번 더 분열") },
             new[] { Loc.T("블랙홀 확률 ×1.3"), Loc.T("흡입 반경 +30% · 용량 +20"), Loc.T("쌍둥이 블랙홀 · 터진 자리에 한 번 더") },
             new[] { Loc.T("드론 +2대"), Loc.T("드론 수집 간격 −30%"), Loc.T("드론이 부순 값 ×1.5") },
-            new[] { Loc.T("모든 값 +10%"), Loc.T("적금 이자 +2% · 상인 물건 −15%"), Loc.T("모든 값 ×1.2") },
+            new[] { Loc.T("모든 고철 +10%"), Loc.T("적금 이자 +2% · 상인 물건 −15%"), Loc.T("모든 고철 ×1.2") },
         };
         static readonly Dictionary<string, int> FamOfNode = BuildFamOfNode();
         static Dictionary<string, int> BuildFamOfNode()
@@ -29,6 +29,7 @@ namespace SalvageRun.Orbit.Sim
             foreach (var w in new[] { "laser", "chain", "rail" }) Add(FamShock, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             Add(FamShock, "c_spin", "c_breath", "s_recycle");
             Add(FamMoney, "e_brink", "e_bounty"); Add(FamHole, "b_manual"); Add(FamBlast, "b_ignite"); Add(FamFrost, "f_perma"); Add(FamDrone, "d_escort");   // 🆕 10-20
+            Add(FamMoney, "r_roam", "e_split", "e_first"); Add(FamDrone, "d_mark");   // 🆕 11-04
             foreach (var w in new[] { "mine", "clus" }) Add(FamBlast, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             Add(FamBlast, "b_br", "b_chain", "q_meteor", "b_tank", "b_det");
             foreach (var w in new[] { "vac", "mag" }) Add(FamHole, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");

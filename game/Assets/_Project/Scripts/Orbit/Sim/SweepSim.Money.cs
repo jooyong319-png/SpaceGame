@@ -65,7 +65,22 @@ namespace SalvageRun.Orbit.Sim
         public int ZoneScrap(int i) => OrbitOrder[Math.Min(Zone[i], OrbitOrder.Length - 1)];   // ♻ 칸 값은 그 구역 행성의 고철로
         public double ScrapHave(int i) => Mk != null ? Mk.M.st[ZoneScrap(i)].shares : 0;
         public void StockBuy(int i, double frac) { if (!StockBuyOpen) return; double money = Math.Floor(S.cash * frac); if (money < 1) return; double sb = Mk.Buy(i, money, StockFee, ScrapRef); S.cash -= sb; Spend.stockBuy += sb; }
-        public void StockSell(int i, double frac) { if (!StockOpen) return; double ss = Math.Floor(Mk.Sell(i, frac, StockFee, ScrapRef)); S.cash += ss; Spend.stockSell += ss; }
+        public void StockSell(int i, double frac)
+        {   // 🆕 11-04 첫 납품(새 고철 첫 판매: 수수료 없음 · 판매 기준 한 번만큼 하락 없음) · 분할 출하(출동마다 채워지는 무충격 몫)
+            if (!StockOpen) return;
+            var t = SellTerms(i, frac);
+            if (t.sv > 0) { S.splitLeft = Math.Max(0, S.splitLeft - Math.Max(0, t.free - (t.first ? ScrapRef : 0))); if (t.first) S.firstSold |= 1 << i; }
+            double ss = Math.Floor(Mk.Sell(i, frac, t.fee, t.rf)); S.cash += ss; Spend.stockSell += ss;
+        }
+        /// <summary>판매 조건 — 거래소 견적과 실제 판매가 같은 계산을 쓴다 (sv 판매 금액 · free 하락 없는 몫 · rf 하락 기준 0 = 하락 없음)</summary>
+        public (double sv, double free, double fee, double rf, bool first) SellTerms(int i, double frac)
+        {
+            var st = Mk.M.st[i]; double sv = st.shares * Math.Min(1, Math.Max(0, frac)) * st.price;
+            bool first = Lv("e_first") > 0 && i < 31 && (S.firstSold & (1 << i)) == 0 && sv > 0;
+            double free = Math.Min(sv, S.splitLeft + (first ? ScrapRef : 0));
+            double rf = sv - free <= 1e-9 ? 0 : ScrapRef * sv / (sv - free);
+            return (sv, free, first ? 0 : StockFee, rf, first);
+        }
 
         // 🎟 즉석 복권 · 🎱 궤도 로또 (09-23 사장님 「복권 두 가지 다」) — 게임 안 돈만
         readonly Random luck = new Random();                              // 게임 난수와 따로 — 봇 영향 없음
@@ -300,7 +315,7 @@ namespace SalvageRun.Orbit.Sim
         public double ShopBase => Math.Max(80, Math.Round((S.runAvg > 0 ? S.runAvg : BillAmount * 0.15) / 10) * 10);   // 💰 09-26 사장님 「전설이 너무 싸」 — 청구서가 아니라 한 판 벌이에 묶는다
         public const int Cons0 = 200;
         public static readonly string[] ConsName = { Loc.T("연료 캔"), Loc.T("복권 묶음"), Loc.T("과부하 탄창"), Loc.T("감정 할인권") };
-        public static readonly string[] ConsDesc = { Loc.T("다음 판 연료 +10초"), Loc.T("공짜 즉석 복권 +3장"), Loc.T("다음 판 화력 +20%"), Loc.T("다음 판 모든 값 +15%") };
+        public static readonly string[] ConsDesc = { Loc.T("다음 판 연료 +10초"), Loc.T("공짜 즉석 복권 +3장"), Loc.T("다음 판 화력 +20%"), Loc.T("다음 판 모든 고철 +15%") };
         static readonly double[] ConsPrice = { 0.12, 0.1, 0.22, 0.25 };   // 09-26 밤 절반으로
         public static readonly string[] ConsHelp = { Loc.T("다음 출동 한 판만 연료 +10초. 이후 사라짐"), Loc.T("공짜 즉석 복권 3장. 조종실 복권기에서 긁기 · 표값 없음"), Loc.T("다음 출동 한 판 동안 모든 무기 화력 +20%"), Loc.T("다음 출동 한 판 동안 부순 잔해 값 +15%") };   // 📖 가게 카드 자세히
         public static bool IsCons(int id) => id >= Cons0 && id < Cons0 + ConsName.Length;
