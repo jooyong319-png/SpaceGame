@@ -122,10 +122,11 @@ namespace SalvageRun.Orbit
             float hw = (od.width - 16) / 2;
             for (int k = 0; k < 2; k++)
             {
-                var tb = new Rect(od.x + 6 + k * (hw + 4), od.y + 6, hw, 32); bool on = ordSide == k;
-                GUI.color = on ? (k == 0 ? new Color(0.2f, 0.28f, 0.4f) : new Color(0.49f, 0.25f, 0.13f)) : new Color(0.14f, 0.1f, 0.06f); GUI.DrawTexture(tb, white); Frame(tb, on ? new Color(0.85f, 0.59f, 0.17f) : new Color(0.35f, 0.26f, 0.16f), 1); GUI.color = Color.white;
-                Lbl(tb, "<size=13>" + (on ? "<color=#ffe9cc>" : "<color=#a89a84>") + (k == 0 ? Loc.T("구매") : Loc.T("판매")) + "</color></size>", center);
-                if (Bt(tb, GUIContent.none, GUIStyle.none)) { ordSide = k; OrbitSfx.Play("tick", 0.3f); }
+                int side = 1 - k;   // 🧭 11-05 GPT 「청구를 내러 온 사람에게 기본이 구매」 — 왼쪽이 판매 · 처음 열면 판매
+                var tb = new Rect(od.x + 6 + k * (hw + 4), od.y + 6, hw, 32); bool on = ordSide == side;
+                GUI.color = on ? (side == 0 ? new Color(0.2f, 0.28f, 0.4f) : new Color(0.49f, 0.25f, 0.13f)) : new Color(0.14f, 0.1f, 0.06f); GUI.DrawTexture(tb, white); Frame(tb, on ? new Color(0.85f, 0.59f, 0.17f) : new Color(0.35f, 0.26f, 0.16f), 1); GUI.color = Color.white;
+                Lbl(tb, "<size=13>" + (on ? "<color=#ffe9cc>" : "<color=#a89a84>") + (side == 0 ? Loc.T("구매") : Loc.T("판매")) + "</color></size>", center);
+                if (Bt(tb, GUIContent.none, GUIStyle.none)) { ordSide = side; OrbitSfx.Play("tick", 0.3f); }
             }
             float[] fr = { 0.1f, 0.25f, 0.5f, 1f }; string[] fl = { "10%", "25%", "50%", Loc.T("전부") }; float fw = (od.width - 21) / 4f;
             for (int k = 0; k < 4; k++)
@@ -138,18 +139,19 @@ namespace SalvageRun.Orbit
             double trade = ordSide == 0 ? money : got, after = ordSide == 0 ? Market.PriceAfter(ss.price, trade, sim.ScrapRef, true) : Market.PriceAfter(ss.price, sterm.sv, sterm.rf, false);
             string info = (ordSide == 0 ? Loc.T("받을 고철 ") + KNum.Short(qtyBuy) : Loc.T("낼 고철 ") + KNum.Short(qtySell)) + "   " + Loc.T("거래 뒤 시세 ") + Px(after);
             if (ordSide != 0 && sterm.sv > 0 && sterm.free > 0) info += "   " + (sterm.first ? Loc.T("첫 납품") : Loc.T("분할 출하"));   // 🆕 하락이 덜한 이유
+            if (S.bill < SweepSim.Bills.Length && S.cash < sim.BillAmount) info += "   <color=#ff9b8f>" + Loc.T("청구까지 ") + KNum.Short(sim.BillAmount - S.cash) + Loc.T(" 부족") + "</color>";   // 🧭 11-05 GPT — 얼마를 팔아야 하는지
             Lbl(new Rect(od.x, od.y + 78, od.width, 26), Fit("<color=#b7a78c>" + info + "</color>", 11, od.width - 10, center, 8), center);
 
             // 오른쪽 — 금액 · 내기
             var pr = new Rect(X0 + 681, by, 261, 36);
             GUI.color = new Color(0.094f, 0.066f, 0.04f); GUI.DrawTexture(pr, white); Frame(pr, new Color(0.43f, 0.35f, 0.2f), 2); GUI.color = Color.white;
             Lbl(new Rect(pr.x + 8, pr.y + 8, 80, 20), "<size=11><color=#a89a84>" + (ordSide == 0 ? Loc.T("내는 돈") : Loc.T("받는 돈")) + "</color></size>", label);
-            Lbl(new Rect(pr.x + 70, pr.y, pr.width - 78, pr.height), Fit("<color=#ffdf95>" + (ordSide == 0 ? "-" : "+") + KNum.Fmt(trade) + "</color>", 16, pr.width - 80, rRStyle(), 9), rRStyle());
+            Lbl(new Rect(pr.x + 70, pr.y, pr.width - 78, pr.height), Fit("<color=#ffdf95>" + KNum.Fmt(trade) + "</color>", 16, pr.width - 80, rRStyle(), 9), rRStyle());
             var go = new Rect(X0 + 681, by + 42, 261, 68);
             bool can = ordSide == 0 ? money >= 1 : ss.shares > 0;
             bool gov = can && go.Contains(Event.current.mousePosition);
             GUI.color = !can ? new Color(0.16f, 0.13f, 0.1f) : gov ? new Color(0.86f, 0.42f, 0.22f) : new Color(0.78f, 0.35f, 0.17f); GUI.DrawTexture(go, white); Frame(go, !can ? new Color(0.29f, 0.23f, 0.15f) : new Color(0.48f, 0.18f, 0.07f), 3); GUI.color = Color.white;
-            Lbl(go, "<size=20>" + (can ? "<color=#fff4e2>" : "<color=#7a6c58>") + Loc.T("창구에 내기") + "</color></size>", center);
+            Lbl(go, "<size=20>" + (can ? "<color=#fff4e2>" : "<color=#7a6c58>") + (Loc.En ? (ordSide == 0 ? "Buy " + KNum.Short(qtyBuy) + " scrap" : "Sell " + KNum.Short(qtySell) + " scrap") : "고철 " + KNum.Short(ordSide == 0 ? qtyBuy : qtySell) + (ordSide == 0 ? "개 구매" : "개 판매")) + "</color></size>", center);   // 🧭 11-05 GPT 「창구에 내기는 구매인지 판매인지 안 보임」
             if (Bt(go, GUIContent.none, GUIStyle.none) && can)
             {
                 if (ordSide == 0) TradeBuy(si, ordFrac, go.center);
