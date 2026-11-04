@@ -215,7 +215,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.045f, 0.035f, 0.028f, 0.96f); GUI.DrawTexture(r, white);
             Frame(r, ov ? Amber3 : new Color(0.17f, 0.15f, 0.13f), 3);
             Lbl(new Rect(r.x + 9, r.y + 6, r.width - 18, 18), Loc.T("<size=10><color=#ffab3d>내 고철</color></size>"), label);   // ♻ 11-05 GPT 「MY STOCK 0.0%」 — 고철은 주워 오니 수익률이 늘 0% · 개수와 판매 값으로
-            if (n > 0) Lbl(new Rect(r.x + 9, r.y + 5, r.width - 18, 18), "<size=12><b><color=#ffdf95>≈ " + KNum.Short(sim.Mk.TotalValue()) + "</color></b></size>", ledR ?? cost);
+            if (n > 0) Lbl(new Rect(r.x + 9, r.y + 5, r.width - 18, 18), Loc.T("<size=10><color=#8a7a5e>팔면 </color></size>") + "<size=12><b><color=#ffdf95>" + KNum.Short(sim.Mk.TotalValue()) + "</color></b></size>"   /* 🧭 11-05 GPT 「≈126 이 고철 수량처럼」 — 돈 색 · 「팔면」 */, ledR ?? cost);
             for (int k = 0; k < n; k++)
             {
                 int i = myIdx[k]; float y = r.y + 26 + k * 17;

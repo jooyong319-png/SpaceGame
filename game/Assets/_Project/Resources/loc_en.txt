@@ -2299,3 +2299,5 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
  <b>시세 ▲</b>	 <b>price ▲</b>
 <size=16><b><color=#9ff0bf>시세</color></b></size>	<size=16><b><color=#9ff0bf>Prices</color></b></size>
 <size=16><b><color=#5fa37d>시세</color></b></size>	<size=16><b><color=#5fa37d>Prices</color></b></size>
+대출	Loan
+<size=10><color=#8a7a5e>팔면 </color></size>	<size=10><color=#8a7a5e>sells for </color></size>

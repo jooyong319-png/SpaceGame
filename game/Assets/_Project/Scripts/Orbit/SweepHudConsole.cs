@@ -98,7 +98,7 @@ namespace SalvageRun.Orbit
                 bool sellGo = !can && sim.Mk != null && S.cash + sim.Mk.TotalValue() * (1 - sim.StockFee) >= sim.BillAmount;   // 11-05 다 팔아도 모자라면 「고철 팔기」를 안 띄운다 (연체 화면에서 27 로 81 을 못 채움)   // 🧭 11-05 GPT — 돈이 모자라면 꺼진 「납부」 대신 「고철 팔기」 (거래소로)
                 if (sellGo) { if (HoloBtn(new Rect(x, y0 + 190, bw, 32), Loc.T("고철 팔기"), Holo, true, fl)) GoFlow(4); }
                 else if (HoloBtn(new Rect(x, y0 + 190, bw, 32), Loc.T("납부"), Holo, can, fl)) sim.PayBill();
-                if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);
+                if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출"), HoloRed, loanOk, fl)) RequestLoan(need, true);
                 GUI.color = new Color(1, 1, 1, fl);
                 bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
                 string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Fmt(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + "</color>" : "<color=#7fcfe0>" + KNum.Fmt(need) + Loc.T(" 부족</color>")) : can ? "" : Loc.T("<color=#7fcfe0>대출 한도 부족</color>");   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
@@ -516,8 +516,9 @@ namespace SalvageRun.Orbit
             float lw = 0; foreach (var l in pls) lw = Mathf.Max(lw, center.CalcSize(new GUIContent("<size=10><b>" + l + "</b></size>")).x);
             float pw = Mathf.Clamp(lw + 12, r.width + 12, 150);   // 10-10 유리창을 열면 글이 길어져 딱지 양쪽으로 잘렸다 — 글만큼 넓히고(최대 150) 그래도 넘치면 작게
             var plate = new Rect(r.center.x - pw / 2, box.yMax + 3, pw, two ? 30 : 18);
-            GUI.color = new Color(0.12f, 0.04f, 0.04f, 0.9f); GUI.DrawTexture(plate, white); Frame(plate, new Color(0.7f, 0.18f, 0.12f), 1); GUI.color = Color.white;
-            for (int li = 0; li < pls.Length; li++) Lbl(new Rect(plate.x, plate.y + 1 + li * 13, plate.width, 16), Fit("<b><color=#ffb3a8>" + pls[li] + "</color></b>", 10, pw - 6, center, 7), center);
+            bool loud = stuck || glassK > 0.95f;   // 🧭 11-05 GPT 「납부일에 파산이 가장 눈에 띈다」 — 대출로 갚을 수 있으면 낮은 대비 · 막혔을 때만 빨강
+            GUI.color = loud ? new Color(0.12f, 0.04f, 0.04f, 0.9f) : new Color(0.07f, 0.06f, 0.06f, 0.85f); GUI.DrawTexture(plate, white); Frame(plate, loud ? new Color(0.7f, 0.18f, 0.12f) : new Color(0.3f, 0.22f, 0.2f), 1); GUI.color = Color.white;
+            for (int li = 0; li < pls.Length; li++) Lbl(new Rect(plate.x, plate.y + 1 + li * 13, plate.width, 16), Fit("<b><color=" + (loud ? "#ffb3a8" : "#8a7a76") + ">" + pls[li] + "</color></b>", 10, pw - 6, center, 7), center);
         }
 
         // 🎬 막 전환 카드 — 화면 가운데 3.5초 (09-24 레벨 설계: 목성 = 2막 · 해왕성 = 3막)
