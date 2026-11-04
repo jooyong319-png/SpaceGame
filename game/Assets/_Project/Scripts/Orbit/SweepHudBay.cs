@@ -24,6 +24,7 @@ namespace SalvageRun.Orbit
         readonly List<(int from, int to, float t0)> buyFlows = new List<(int, int, float)>();
         readonly List<(int k, string txt, float t0)> buyCoins = new List<(int, string, float)>();
         const float FlowLen = 0.45f, PingLen = 0.4f;
+        public void TestPanZero() { pan = Vector2.zero; }   // 에디터 시험용 — 보이는 칸 전체 가운데로
         public void TestBuyFx(int k) { if (gtiles != null && k >= 0 && k < gtiles.Count) BuyAnim(k, "-1.2K"); }   // 에디터 시험용
         void BuyAnim(int k, string spent)
         {

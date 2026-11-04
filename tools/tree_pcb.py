@@ -1,5 +1,10 @@
 # 정비고 트리 CPU 회로 배치 (11-04) — 칸은 가로줄 · 가지는 직각 · 칩 좌우로. 실행: python tools/tree_pcb.py
-import re, collections, json, sys
+import re, collections, json, sys, random
+# 11-04 사장님 「초반에 칸 간격이 너무 넓다」 — 씨앗마다 가지 순서 · 위아래를 섞어 보고 얕은 칸이 칩에 가까운 배치를 고른다
+#   python tools/tree_pcb.py <씨앗>  (씨앗 없으면 옛 순서 그대로) · 결과 점수 = 얕은 칸일수록 무겁게 잰 칩까지 거리
+SEED=int(sys.argv[1]) if len(sys.argv)>1 else None
+rnd=random.Random(SEED)
+QUIET='q' in sys.argv[2:]
 from PIL import Image, ImageDraw
 R='C:/Make_Game/SalvageRun/game/Assets/_Project/Scripts/Orbit/Sim/'
 OUT='C:/Make_Game/SalvageRun/tools/tree_out/'   # 결과(pcb2.json · pcb2.png) — 커밋 안 함 · 게임 반영은 Data.cs TreeSpot 의 x y dx dy 를 이 json 으로 바꾼다
@@ -7,9 +12,10 @@ s=open(R+'SweepSim.Data.cs',encoding='utf-8').read()
 lay={}
 for m in re.finditer(r'\{ "(\w+)", new TreeSpot \{ par = "(\w+)", tile = (\d+), x = (-?\d+), y = (-?\d+), dx = (-?\d+), dy = (-?\d+) \} \}',s):
     lay[m.group(1)]=dict(par=m.group(2),tile=int(m.group(3)))
-maxv={}
+maxv={}; costv={}
 for m in re.finditer(r'N\("(\w+)",\s*"(\w+)",[^\n]*?(?:new\[\]\s*\{[^}]*\}|new string\[0\])\s*,\s*(\d+)\s*,\s*([^,]+),\s*([^,]+),\s*(\d+)\s*,',s):
     maxv[m.group(1)]=(int(m.group(6)),m.group(2))
+    costv[m.group(1)]=float(m.group(4))
 T=lambda i:min(maxv.get(i,(1,''))[0],5)
 br=lambda i:maxv.get(i,(0,'?'))[1]
 RET={'e_quest','b_manual'}
@@ -18,12 +24,12 @@ kids=collections.defaultdict(list)
 for i in ids: kids[lay[i]['par']].append(i)
 GAP=0
 PREFER_STRAIGHT=False
-def layout(i):
+def layout(i, only=0):   # only = -1 위로만 · +1 아래로만 (칩 바로 옆 가지)
     """첫 칸 (0,0) · +x 로 자람. 반환: cells {(x,y):(id,j)}, rel {id:(x,y,dirflag)} 자식은 dir 'h'"""
     cells={(j,0):(i,j) for j in range(T(i))}; pos={i:(0,0)}; conn=set()
-    ch=sorted(kids[i],key=lambda c:(-min(lay[c]['tile'],T(i)),-len(layout_cache(c)[0])))
+    ch=sorted(kids[i],key=lambda c:(-min(lay[c]['tile'],T(i)),-len(layout_cache(c, only)[0])) if SEED is None else (-min(lay[c]['tile'],T(i)),rnd.random()))
     for c in ch:
-        sc,sp,sk=layout_cache(c); a=max(0,min(lay[c]['tile'],T(i))-1)
+        sc,sp,sk=layout_cache(c, only); a=max(0,min(lay[c]['tile'],T(i))-1)
         best=None
         if PREFER_STRAIGHT and a==T(i)-1 and (T(i),0) not in conn and all((x+T(i),y) not in cells and (x+T(i),y) not in conn for (x,y) in sc) and all((x+T(i),y) not in cells for (x,y) in sk):
             best=(T(i),0,[])   # 끝 칸 뒤로 곧게 이어 붙이기
@@ -36,8 +42,9 @@ def layout(i):
             return [(a+q,0) for q in range(1,ox-a)]+[(ox,0)]+[(ox,st*q) for q in range(1,abs(oy))]
         for k in range(1,400):
             if best: break
-            for sh in (1,2,3,4,5,0):
-                for sgn in (-1,1):
+            sgs=(only,) if only else (-1,1) if SEED is None or rnd.random()<0.5 else (1,-1)
+            for sh in ((1,2,3,4,5,6,7,8) if only else (1,2,3,4,5,0)):
+                for sgn in sgs:
                     oy=sgn*k; ox=a+sh
                     if not fits(ox,oy): continue
                     v=vroute(ox,oy)
@@ -55,12 +62,24 @@ def layout(i):
         for k2,(x,y) in sp.items(): pos[k2]=(x+ox,y+oy)
     return cells,pos,conn
 _c={}
-def layout_cache(i):
-    if i not in _c: _c[i]=layout(i)
-    return _c[i]
+def layout_cache(i, only=0):
+    if (i,only) not in _c: _c[(i,only)]=layout(i, only)
+    return _c[(i,only)]
 W={i:len(layout_cache(i)[0]) for i in kids['R']}
-print(W)
+if not QUIET: print(W)
 sides={'R':['c_pow','w_hub','b_n'],'L':['e_val','d_n','p_moon','c_fuel']}
+if SEED is not None:
+    rl=list(kids['R']); rnd.shuffle(rl); sides={'R':[],'L':[]}
+    for r in rl: sides['R' if (sum(W[x] for x in sides['R'])<=sum(W[x] for x in sides['L'])) != (rnd.random()<0.25) else 'L'].append(r)
+    sides={k:[r for r in v] for k,v in sides.items()}
+# 칩 바로 옆 — 쪽마다 위로만 자라는 가지(칩 가운데 줄) 하나 · 아래로만 자라는 가지(한 줄 아래) 하나
+plan=[]
+if SEED is not None and '--hug' in sys.argv:
+    HUG=['c_pow','w_hub','e_val','d_n']   # 처음부터 보이는 뿌리 — 칩 바로 옆에 고정
+    hug=HUG[:]; rnd.shuffle(hug); free=[r for r in kids['R'] if r not in HUG]; rnd.shuffle(free)
+    plan=[('R',hug[0],-1),('R',hug[1],1),('L',hug[2],-1),('L',hug[3],1)]+[(rnd.choice('RL'),r,0) for r in free]
+else:
+    plan=[(sd,r,0) for sd,lst in sides.items() for r in lst]
 # 변환: 로컬 (x 자람 방향, y 옆) → 세계
 def tf(side,x,y):
     if side=='R': return (x,y)
@@ -69,12 +88,12 @@ def tf(side,x,y):
     if side=='D': return (y,x)
 G={}; P={}; DIR={}; conn=set()
 chip={(x,y) for x in (-1,0,1) for y in (-1,0,1)}
-for side,lst in sides.items():
-    for r in lst:
-        sc,sp,sk=layout_cache(r)
+for side,r,only in plan:
+    if True:
+        sc,sp,sk=layout_cache(r, only)
         best=None
         for k in range(0,400):
-            for sgn in ((0,) if k==0 else (-1,1)):
+            for sgn in ((0,) if k==0 else (only,) if only else ((-1,1) if SEED is None or rnd.random()<0.5 else (1,-1))):
                 oy=sgn*k; base=2
                 pts=[tf(side,x+base,y+oy) for (x,y) in sc]; ks=[tf(side,x+base,y+oy) for (x,y) in sk]
                 lane=[tf(side,1,q) for q in (range(0,oy+(1 if oy>0 else -1),1 if oy>0 else -1) if oy else [])]
@@ -89,7 +108,15 @@ for side,lst in sides.items():
             P[k2]=tf(side,x+base,y+oy); DIR[k2]={'R':(1,0),'L':(-1,0),'U':(0,-1),'D':(0,1)}[side]
 assert len(G)==sum(T(i) for i in ids),(len(G),sum(T(i) for i in ids))
 xs=[c[0] for c in G]; ys=[c[1] for c in G]
-print('x',min(xs),max(xs),'y',min(ys),max(ys),'cells',len(G))
+depth={}
+def dep(i):
+    if i in depth: return depth[i]
+    pr=lay[i]['par']; depth[i]=0 if pr=='R' or pr not in lay else dep(pr)+1; return depth[i]
+cost=0
+for (x,y),(i,j) in G.items(): cost+=(abs(x)+abs(y))*0.55**(dep(i)+j*0.5)
+early=sum((abs(P[i][0])+abs(P[i][1]))/(1+(15 if i.startswith('p_') else costv.get(i,50))/15)**0.5*(1 if dep(i)==0 else 0.6 if dep(i)==1 else 0.3) for i in ids if dep(i)<=2)   # 초반 칸 — 싼 칸 · 얕은 칸일수록 무겁게   # 초반에 보이는 칸 — 뿌리 첫 칸 + 그다음 첫 칸
+if QUIET: print('EARLY %.1f COST %.2f seed %s box %d %d'%(early,cost,SEED,max(xs)-min(xs),max(ys)-min(ys))); raise SystemExit
+print('x',min(xs),max(xs),'y',min(ys),max(ys),'cells',len(G),'cost %.2f'%cost,'early %.1f'%early)
 json.dump({i:[P[i][0],P[i][1],DIR[i][0],DIR[i][1]] for i in ids},open(OUT+'pcb2.json','w'))
 col={'claw':(255,195,90),'drone':(120,220,160),'bh':(180,130,255),'eco':(255,220,110),'route':(120,190,255),'arm':(255,120,100),'hull':(170,180,195),'cross':(230,230,230),'?':(150,150,150)}
 mx=max(-min(xs),max(xs))+2; my=max(-min(ys),max(ys))+2
