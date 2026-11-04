@@ -1610,7 +1610,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 잠김	Locked
 무기 효과 열림	Weapon effects unlocked
 발동 	Proc 
-특화 	Specialty lv 
+특화 	Mastery lv 
 단계	 
 없음	None
 굵기 +40%	Width +40%
@@ -1713,7 +1713,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 소행성 채굴선 충돌 — 광구 폐쇄	Mining ships collide — claim shut down
 채굴선 두 척이 암석 사이에서 부딪혔다. 광구가 닫혔다.	Two mining ships crashed between the rocks. The claim is closed.
 [소문] 소행성대 희토류 독점?	[Rumor] Belt rare-earth monopoly?
-확인되지 않은 소문. 소행성 광업이 희토류 광구를 통째로 샀다는 말.	Unconfirmed. Word is Belt Mining bought up every rare-earth claim.
+확인되지 않은 소문. 소행성 광업이 희토류 광구를 통째로 샀다는 말.	Unconfirmed. Word is Belt Mining bought a whole rare-earth claim.
 심우주 탐사, 외계 신호 해독	Deep Space Survey decodes alien signal
 천왕성 너머에서 잡힌 신호의 첫 줄을 풀었다고 밝혔다.	The company says it cracked the first line of a signal caught beyond Uranus.
 심우주 탐사선 통신 두절	Deep space probe goes silent
@@ -1722,14 +1722,14 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 확인되지 않은 소문. 외행성 탐사권을 혼자 따냈다는 이야기.	Unconfirmed. Talk is they won every outer-planet survey right.
 , 항로 개통 호재	: new route opens, stock rallies
  항로가 열렸다 — 민간 청소선이 관문을 치웠다.	 route is open — a civilian sweeper cleared the gate.
- 항로 · 열쇠 +1 · 공로주 	 route · key +1 · reward stock 
-<size=14><color=#ffdf95>공로주 지급</color></size>	<size=14><color=#ffdf95>Reward Stock</color></size>
+ 항로 · 열쇠 +1 · 공로주 	 route · key +1 · merit shares 
+<size=14><color=#ffdf95>공로주 지급</color></size>	<size=14><color=#ffdf95>Merit Shares</color></size>
 <color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>증권에서 매도 가능</color>	<color=#ff5c5c>Good news · new route · rises next run</color>\n<color=#8a93a3>Sell anytime at the Exchange</color>
 매수 잠김	Buy locked
 <color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>	<color=#c8b88a>Buy the [Brokerage Account] node to unlock buying</color>
 han|궤도 증권 한 주임입니다! 케슬러 사은품 주식, 잘 들어와 있네요 대표님.	han|Han from Orbit Exchange! Your Kessler gift shares arrived safely, boss.
 han|종목은 여덟 개. 먼 항로가 열리면 새로 상장되는 것도 있어요. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|There are eight stocks. Some only get listed when you unlock distant routes. They're all tied to orbital work. Clear lots of debris around Jupiter and *Jupiter Shipping* climbs; when a meteor falls, *Earth Fuel Corp* wobbles.
-han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]* 칸부터. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|For now you can only *sell*. To buy, get the *[Brokerage Account]* node in the Workshop first. Break a gate and you get that planet's *reward stock* too.
+han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]* 칸부터. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|For now you can only *sell*. To buy, get the *[Brokerage Account]* node in the Workshop first. Break a gate and you get that planet's *merit shares* too.
 직접 매수 해금 — 증권에서 원하는 종목 매수 가능	Buying unlocked — buy any stock at the Exchange
 <color=#9ff0bf>주식 매도 시 납부 가능</color>	<color=#9ff0bf>Payable if you sell stock</color>
 청소선 할부 계약서	Sweeper Installment Contract
@@ -1894,7 +1894,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 번개 튀는 수 +	Lightning jumps +
 폭발 범위 +	Blast size +
 폭발 번짐 +	Blast spread +
-서리 원 · 냉동 빔 · 냉동선 서리가 얼리는 범위	Frost circle · area frozen by the freeze beam and the Cryo ship's frost
+서리 원 · 냉동 빔 · 냉동선 서리가 얼리는 범위	Frost circle · area frozen by Freeze Beam and the Frost Ship
 언 잔해 피해 · 얼어 있는 잔해에 주는 피해 배수가 더	Frozen debris damage · bigger damage multiplier on frozen debris
 냉동 빔 발동 · 공격할 때 냉동 빔이 함께 나갈 확률	Freeze beam trigger · chance the freeze beam fires with each attack
 전기 무기 발동 · 레이저 · 번개 · 레일건이 함께 나갈 확률	Electric weapon trigger · chance to fire lasers, lightning and railguns with each attack
@@ -1973,10 +1973,10 @@ yoon|왼쪽 *[정비고로]* 탭. 지금 깜빡이는 거.	yoon|The *[To Worksho
 go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지.	go|This is the Workshop. Every *skill node* that grows your ship is here.
 go|노란 틀이 붙은 칸이 *지금 살 수 있는 칸*. 손을 올리면 오른쪽에 설명이 뜨고, *누르면 바로 산다*.	go|Tiles with a *yellow frame* are ready to buy. Hover for details on the right, and *click to buy at once*.
 go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고.	go|Buy the same node again to level it up. Nodes get a bit pricier the more you buy.
-go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|In the Armory you can pick *up to three* weapons. They all cost the same, so take what suits you.
+go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|In the Arsenal you can pick *up to three* weapons. They all cost the same, so take what suits you.
 go|다 봤으면 조종실로 돌아가서 다시 *출동*해.	go|When you're done, head back to the cockpit and *launch* again.
 han|오늘은 구경만 하셔도 돼요. 조종실로 돌아가서 *출동* 누르시면 됩니다!	han|Just looking is fine today. Head back to the cockpit and hit *Launch*!
-go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어.	go|The wandering trader is here! There's at least one good item today.
+go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어.	go|The traveling merchant is here! There's at least one good item today.
 go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골라.	go|*One refresh is free*. The trader leaves when you launch, so pick now.
 최대 공격 속도	Max attack speed
 거래 수수료	Trading fee
@@ -2049,7 +2049,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 판이 끝나면 한 층 아래로	Each run goes one floor deeper
 구매 · 청소선	Purchased · Sweeper
 궤도 청소부 · 영업 시작	Orbit Sweeper · Open for Business
-yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[To Stocks]* tab on the right too. Your gift shares are in there.
+yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[To Exchange]* tab on the right too. Your gift shares are in there.
 <size=12><color=#bff4ff>피해 없음</color></size>	<size=12><color=#bff4ff>No damage</color></size>
 다음 	Next 
 납부 먼저	Pay First
@@ -2063,7 +2063,7 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 <size=12><b><color=#bff4ff>다음 청구서</color></b></size>	<size=12><b><color=#bff4ff>NEXT BILL</color></b></size>
 대표님 사은품 주식이 여기 있어요. *평가금액*이 지금 팔면 받는 돈이에요.	Your free shares are here, boss. *Value* is what you get if you sell right now.
 종목 하나를 *눌러 보세요*. 가운데에 그 종목 시세가 떠요.	*Click a stock*. Its price chart shows up in the middle.
-시세는 *대표님이 출동해 있을 때만* 움직여요. 지금은 오른쪽 위처럼 멈춰 있어요.	Prices only move *while you are out on a run*. Right now they are frozen, see the top right.
+시세는 *대표님이 출동해 있을 때만* 움직여요. 지금은 오른쪽 위처럼 멈춰 있어요.	Prices only move *while you are out on a run*. Right now they are frozen; see the top right.
 *▲ 속보*가 붙은 종목이 올라요. 대표님이 목성을 많이 치우면 *목성 선박*이 오르는 식이에요.	Stocks marked *▲ Breaking* go up. Clear lots of debris around Jupiter, and *Jupiter Shipping* rises!
 *25%*를 누르고 *[매수]*. 가진 돈의 4분의 1로 사는 거예요.	Pick *25%* and hit *[Buy]*. That spends a quarter of your cash.
 돈이 없으면 *[매도]*로 사은품 주식을 조금 팔아 보세요. 그게 돈이 돼요.	No cash? Use *[Sell]* to sell a few free shares. That turns into money.
