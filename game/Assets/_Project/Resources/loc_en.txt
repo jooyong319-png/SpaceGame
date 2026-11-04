@@ -1704,7 +1704,6 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 보유 중	Owned
 
 소행성 광업	Belt Mining
-소행성대	Belt
 광산주	Mining
 심우주 탐사	Deep Space Survey
 심우주	Deep space
