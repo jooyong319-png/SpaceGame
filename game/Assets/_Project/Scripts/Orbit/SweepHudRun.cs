@@ -294,9 +294,9 @@ namespace SalvageRun.Orbit
                     float gk = Mathf.Clamp01((float)gj.hp / Mathf.Max(1, gj.max));
                     GUI.color = new Color(0.2f, 0.12f, 0.1f); GUI.DrawTexture(new Rect(gr.x + 6, gr.yMax - 9, gr.width - 12, 5), white);
                     GUI.color = new Color(1f, 0.55f, 0.35f); GUI.DrawTexture(new Rect(gr.x + 6, gr.yMax - 9, (gr.width - 12) * gk, 5), white); GUI.color = Color.white;
-                    string g3 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color> <color=#8a93a3>→ " + sim.NextName + "</color>", 11, gr.width - 50, label, 8);   // 10-10 영어 관문 이름이 길어 「%」를 덮었다
-                    Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label); ProbeIn(new Rect(gr.x, gr.y, gr.width - 34, gr.height), new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label);   // 오른쪽 34 는 「100%」 자리
-                    Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), "<size=11>" + Mathf.CeilToInt(gk * 100) + "%</size>", cost);
+                    string g3 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color> <color=#8a93a3>→ " + sim.NextName + "</color>", 11, gr.width - 76, label, 8);   // 10-10 영어 관문 이름이 길어 「%」를 덮었다 · 11-05 「내구」 자리만큼 더
+                    Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label); ProbeIn(new Rect(gr.x, gr.y, gr.width - 60, gr.height), new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label);   // 오른쪽 34 는 「100%」 자리
+                    Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), "<size=11>" + Loc.T("<color=#8a93a3>내구</color> ") + Mathf.CeilToInt(gk * 100) + "%</size>", cost);   // 🧭 11-05 GPT 2차 「100% 가 이동 진행률처럼」 — 관문 내구도
                     gateDone:;
                 }
             }

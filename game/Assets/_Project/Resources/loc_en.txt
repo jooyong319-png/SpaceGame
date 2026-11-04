@@ -2304,3 +2304,4 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 거래 후 청구 납부 가능	Bill payable after trade
 거래 후 	After trade: 
 아직 0점	No points yet
+<color=#8a93a3>내구</color> 	<color=#8a93a3>HP</color> 
