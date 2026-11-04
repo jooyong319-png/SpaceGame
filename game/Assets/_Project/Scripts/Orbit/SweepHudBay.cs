@@ -72,10 +72,24 @@ namespace SalvageRun.Orbit
                 t.lpar = pl.par == "R" ? 0 : first[pl.par] + pl.tile - 1;
                 foreach (var p in n.par) if (p != pl.par) t.xpar.Add(first[p]);
             }
-            busHub = first.TryGetValue("w_hub", out var bh) ? bh : -1;
+            busHub = -1;   // ♻ 11-04 회로 배치 — 모든 선이 직각이라 무기고 배선을 따로 두지 않는다
+            cellSet.Clear(); foreach (var g in gtiles) cellSet.Add(g.cell);
         }
 
         // 🔫 10-10 무기고 갈림길 — 무기고에서 뻗는 무기 줄은 곧은 선 대신 배선(아래 · 오른쪽 · 세로 줄기 · 가지)으로 (곧은 선 여덟 개가 다른 칸을 가로질렀다)
+        static readonly HashSet<Vector2Int> cellSet = new HashSet<Vector2Int>();
+        // ⚡ 11-04 회로 선 — 같은 줄이면 곧게 · 아니면 세로 먼저 꺾고, 그 길에 칸이 있으면 가로 먼저 (배치 도구 pcb2.py 와 같은 규칙) · 가운데 칩에서는 옆 기둥(x ±1)을 타고 나간다
+        static readonly List<Vector2> wireBuf = new List<Vector2>();
+        static List<Vector2> WirePath(Vector2Int a, Vector2Int b, bool fromRoot)
+        {
+            wireBuf.Clear(); wireBuf.Add(a);
+            if (fromRoot) { int sx = b.x >= 0 ? 1 : -1; if (b.y != 0) { wireBuf.Add(new Vector2(sx, 0)); wireBuf.Add(new Vector2(sx, b.y)); } wireBuf.Add(b); return wireBuf; }
+            if (a.x == b.x || a.y == b.y) { wireBuf.Add(b); return wireBuf; }
+            bool vBlocked = false; int sy = b.y > a.y ? 1 : -1, sxx = b.x > a.x ? 1 : -1;
+            for (int y = a.y + sy; y != b.y + sy && !vBlocked; y += sy) if (cellSet.Contains(new Vector2Int(a.x, y))) vBlocked = true;
+            for (int x = a.x + sxx; x != b.x && !vBlocked; x += sxx) if (cellSet.Contains(new Vector2Int(x, b.y))) vBlocked = true;
+            wireBuf.Add(vBlocked ? new Vector2(b.x, a.y) : new Vector2(a.x, b.y)); wireBuf.Add(b); return wireBuf;
+        }
         static int busHub = -1; readonly List<(int k, int s)> busKids = new List<(int, int)>();
         bool OnBus(int k, int pk) { if (pk != busHub || busHub < 0) return false; var h = gtiles[busHub].cell; var c = gtiles[k].cell; return c.x > h.x + 1 && c.y < h.y; }
         Vector2[] BusPath(int k) { var h = gtiles[busHub].cell; var c = gtiles[k].cell; return new Vector2[] { h, new Vector2(h.x, h.y - 1), new Vector2(h.x + 2, h.y - 1), new Vector2(h.x + 2, c.y), c }; }
@@ -275,7 +289,8 @@ namespace SalvageRun.Orbit
                 camZ = wantZ; camC = wantC;
                 string lid = PlayerPrefs.GetString("orbit.lastTile", ""); int lk = lid.Length > 0 ? TileOf(lid) : -1;
                 if (lk < 0 || st[lk] != 3) for (int k = 0; k < nT; k++) if (gtiles[k].stat < 0) { lk = k; break; }   // 기록이 없으면 가운데(청소선) 칸 · 10-27 새 게임이면 옛 회사의 마지막 칸(지금은 실루엣)이 가운데로 왔다 → 산 칸일 때만
-                if (lk >= 0 && st[lk] != 0) { userZ = 2.66f; pan = -((Vector2)gtiles[lk].cell - camC) * cellPx * camZ * userZ; }
+                if (lk >= 0 && st[lk] != 0) { userZ = gtiles[lk].stat < 0 ? 1.4f : 2.66f;   // 🖥 11-04 가운데가 큰 칩이 되어 266% 면 칩만 보였다(GPT) → 칩일 때는 140% 로 첫 가지까지
+ pan = -((Vector2)gtiles[lk].cell - camC) * cellPx * camZ * userZ; }
             }
             bayLastFrame = Time.frameCount;
             var ev = Event.current;
@@ -323,15 +338,21 @@ namespace SalvageRun.Orbit
                     if (st[pk] == 0) continue;
                     bool gold = st[k] == 3 && st[pk] == 3;
                     if (OnBus(k, pk)) { busKids.Add((k, gold ? 2 : st[k] == 1 || pk != t.lpar ? 0 : 1)); continue; }
-                    var a = ToScr(gtiles[pk].cell); var b = ToScr(t.cell);
-                    if (!gold && pk != t.lpar)
-                    {   // ✕ 연결 칸의 둘째 선 — 안 샀으면 흐리게, 마우스를 올린 칸 것만 밝게 (09-26 정돈 15)
-                        bool hl = treeHover == k || treeHover == pk;
-                        DashLine(a, b, new Color(BpWire.r, BpWire.g, BpWire.b, hl ? 1f : 0.4f), (hl ? 2f : 1.2f) * zz, 3 * zz);
-                        continue;
+                    var wp = WirePath(gtiles[pk].cell, t.cell, pk == 0);
+                    for (int wi = 1; wi < wp.Count; wi++)
+                    {
+                        var a = ToScrF(wp[wi - 1]); var b = ToScrF(wp[wi]);
+                        if (!gold && pk != t.lpar)
+                        {   // ✕ 연결 칸의 둘째 선 — 안 샀으면 흐리게, 마우스를 올린 칸 것만 밝게 (09-26 정돈 15)
+                            bool hl = treeHover == k || treeHover == pk;
+                            DashLine(a, b, new Color(BpWire.r, BpWire.g, BpWire.b, hl ? 1f : 0.4f), (hl ? 2f : 1.2f) * zz, 3 * zz);
+                            continue;
+                        }
+                        if (gold) Line(a, b, SweepGame.Amber, 2.5f * zz);
+                        else DashLine(a, b, new Color(BpWire.r, BpWire.g, BpWire.b, st[k] == 1 ? 0.4f : 1f), 1.5f * zz, 4 * zz);
                     }
-                    if (gold) Line(a, b, SweepGame.Amber, 2.5f * zz);
-                    else DashLine(a, b, new Color(BpWire.r, BpWire.g, BpWire.b, st[k] == 1 ? 0.4f : 1f), 1.5f * zz, 4 * zz);
+                    if (pk == t.lpar && st[k] != 1)
+                        for (int wi = 1; wi < wp.Count - 1; wi++) { var c = ToScrF(wp[wi]); float ds = Mathf.Max(3f, 6 * zz); GUI.color = gold ? SweepGame.Amber : BpWire; GUI.DrawTexture(new Rect(c.x - ds / 2, c.y - ds / 2, ds, ds), white); GUI.color = Color.white; }   // ⚡ 11-04 GPT 「교차가 연결인지 헷갈림」 — 꺾이는(갈라지는) 자리에만 점 · 그냥 지나가는 교차엔 점이 없다
                 }
             }
             if (busKids.Count > 0)
@@ -399,8 +420,9 @@ namespace SalvageRun.Orbit
                 var pc = ToScr(t.cell);
                 if (tileDenyT.TryGetValue(k, out var dt0)) { float de = Time.unscaledTime - dt0; if (de > 0.32f) tileDenyT.Remove(k); else if (!reduceMotion) pc.x += Mathf.Sin(de * 60) * 4 * (1 - de / 0.32f); }   // 🚫 안 되는 칸 — 도리도리
                 float grow = isRoot ? 0 : nodePulse[t.stat] * 6 * zz;
-                float sz = ((isRoot ? tile * 1.25f : diamond ? tile * 0.92f : tile) + grow) * BuyScale(k);
+                float sz = ((isRoot ? cellPx * zz * 2.3f : diamond ? tile * 0.92f : tile) + grow) * BuyScale(k);   // 🖥 11-04 가운데 = CPU 칩 (옆 기둥 x ±1 을 덮어 선이 칩 다리에서 나온다)
                 var r = new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz);
+                if (isRoot) { GUI.color = new Color(0.78f, 0.62f, 0.3f); float pw = Mathf.Max(2f, 5 * zz), pl = 9 * zz; for (int q = 0; q < 7; q++) { float o = r.x + sz * (q + 1) / 8f - pw / 2, o2 = r.y + sz * (q + 1) / 8f - pw / 2; GUI.DrawTexture(new Rect(o, r.y - pl, pw, pl), white); GUI.DrawTexture(new Rect(o, r.yMax, pw, pl), white); GUI.DrawTexture(new Rect(r.x - pl, o2, pl, pw), white); GUI.DrawTexture(new Rect(r.xMax, o2, pl, pw), white); } }   // 칩 다리 — 네 변에 일곱 개씩
                 if (can && tutTileK < 0 && area.Contains(pc)) { tutTileK = k; tutTile = r; }   // 🎓 튜토리얼 — 처음 보이는 살 수 있는 칸
                 if (diamond) GUI.matrix = m0 * Matrix4x4.TRS(new Vector3(pc.x, pc.y, 0), Quaternion.Euler(0, 0, 45), Vector3.one) * Matrix4x4.TRS(new Vector3(-pc.x, -pc.y, 0), Quaternion.identity, Vector3.one);
                 GUI.color = owned ? Color.Lerp(BpBox, bcol, 0.3f) : sil ? BpBg : BpBox; GUI.DrawTexture(r, circle ? texDisc : white);
@@ -409,12 +431,13 @@ namespace SalvageRun.Orbit
                 else if (sil) DashFrame(r, new Color(0.14f, 0.28f, 0.44f));
                 else if (lockedTile) DashFrame(r, new Color(0.3f, 0.42f, 0.58f));
                 else Frame(r, owned ? bcol : BpTile, owned ? 1.5f : 1f);
+                if (isRoot) { var die = new Rect(r.x + sz * 0.22f, r.y + sz * 0.22f, sz * 0.56f, sz * 0.56f); Frame(die, new Color(bcol.r, bcol.g, bcol.b, 0.45f), 1f); GUI.color = new Color(bcol.r, bcol.g, bcol.b, 0.8f); GUI.DrawTexture(new Rect(r.x + 6 * zz, r.y + 6 * zz, 6 * zz, 6 * zz), white); GUI.color = Color.white; }   // 칩 안쪽 다이 테 · 1번 다리 점
                 GUI.matrix = m0;
                 if (can) { float br = (5 + 3 * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f + k * 0.3f))) * zz; Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1.5f, 2 * zz)); }   // 살 수 있다 — 꺾쇠가 숨 쉰다
                 else if (k == panelK && !isRoot && !sil) Brackets(new Rect(r.x - 5 * zz, r.y - 5 * zz, r.width + 10 * zz, r.height + 10 * zz), new Color(0.91f, 0.95f, 0.98f), 9 * zz, Mathf.Max(1.5f, 2 * zz));   // 판에 보이는 칸
                 // 아이콘 — 칸 안에 글자 없이 (시안에서 구운 tree_icons.png)
                 GUI.color = owned ? new Color(1f, 0.96f, 0.86f) : next ? (lockedTile ? new Color(0.3f, 0.36f, 0.44f) : new Color(0.74f, 0.8f, 0.88f)) : new Color(0.16f, 0.22f, 0.3f);
-                float isz = sz * 0.62f;
+                float isz = isRoot ? sz * 0.4f : sz * 0.62f;
                 int planetI = isRoot ? -1 : System.Array.IndexOf(SweepSim.PlanetNode, n.id);
                 if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
