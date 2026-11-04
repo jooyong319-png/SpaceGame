@@ -2289,3 +2289,5 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 고철 인도증 · 거래소 판매 가능	Scrap delivery note · sellable on the exchange
 발행 · 궤도청 · 고철 거래소 대행	Issued by the Orbit Agency · via the Scrap Exchange
 <color=#ffdf95>지급</color>	<color=#ffdf95>granted</color>
+ 부족 · 	 short · 
+고철이 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.	Got enough scrap? A yellow frame appears around nodes you can afford. *One click buys a node*.
