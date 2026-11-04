@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
                 bool can = S.cash >= sim.BillAmount; double need = sim.BillAmount - S.cash;
                 bool loanOk = !can && sim.LoanCap > 0 && need <= sim.LoanCap;
                 float bw = (w - 6) / 2;
-                bool sellGo = !can && sim.Mk != null && sim.Mk.TotalValue() >= 1;   // 🧭 11-05 GPT — 돈이 모자라면 꺼진 「납부」 대신 「고철 팔기」 (거래소로)
+                bool sellGo = !can && sim.Mk != null && S.cash + sim.Mk.TotalValue() * (1 - sim.StockFee) >= sim.BillAmount;   // 11-05 다 팔아도 모자라면 「고철 팔기」를 안 띄운다 (연체 화면에서 27 로 81 을 못 채움)   // 🧭 11-05 GPT — 돈이 모자라면 꺼진 「납부」 대신 「고철 팔기」 (거래소로)
                 if (sellGo) { if (HoloBtn(new Rect(x, y0 + 190, bw, 32), Loc.T("고철 팔기"), Holo, true, fl)) GoFlow(4); }
                 else if (HoloBtn(new Rect(x, y0 + 190, bw, 32), Loc.T("납부"), Holo, can, fl)) sim.PayBill();
                 if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);

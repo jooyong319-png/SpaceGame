@@ -253,11 +253,10 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 8, r.y + 1, r.width, 20), txt, label);
                 y += 25;
             }
-            Chip(Loc.T("<size=12><color=#9ff0bf>●</color> 장 열림 · <color=#8a93a3>매매는 조종실</color></size>"), false);   // 출동 중엔 시세만 — 사고팔기는 돌아가서 (09-25 사장님 「출발에선 못 산다는 걸 모르겠다」)
-            Chip(Loc.T("<size=12>내 고철 <b>") + PctTxt(MyTotal()) + "</b></size>", false);
+            // ♻ 11-05 「장 열림 · 매매는 조종실」 · 「내 고철 0.0%」 칩 뺌 — 주식 시대 잔재 (고철 개수는 왼쪽 위에)   // 출동 중엔 시세만 — 사고팔기는 돌아가서 (09-25 사장님 「출발에선 못 산다는 걸 모르겠다」)
             if (sim.PlanetStockBonus > 1) Chip(Loc.T("<size=12><color=#9fe8ff>행성 투자 값 <b>+20%</b></color></size>"), false);
             if (sim.Rage > 0.005) Chip(Loc.T("<size=12><color=#ff8a7a>분노 화력 <b>+") + Mathf.RoundToInt((float)sim.Rage * 100) + "%</b></color></size>", true);
-            for (int k = 0; k < Mathf.Min(3, myIdx.Count); k++) { int i = myIdx[k]; if (!Hot(i)) continue; Chip("<size=12>" + StockShort(Market.Defs[i].name, 7) + " <b>" + PctTxt(MyPct(i)) + (Hot(i) ? " ▲" : "") + "</b></size>", Hot(i)); }
+            for (int k = 0; k < Mathf.Min(3, myIdx.Count); k++) { int i = myIdx[k]; if (!Hot(i)) continue; Chip("<size=12>" + StockShort(Market.Defs[i].name, 7) + Loc.T(" <b>시세 ▲</b>") + "</size>", true); }
         }
     
         // 📈 공로주 카드 — 관문이 부서지면 오른쪽 위에서 들어와 4초 (10-02 · 시안 FZdzHK3LpK8q7TgnsfpXt8)

@@ -413,9 +413,8 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw - 134, RefH - 50, 92, 38);
             bool on = stockOpen, ov = r.Contains(Event.current.mousePosition);
             Lcd(r, ov ? 0.6f : on ? 0.35f : 0);
-            Lbl(new Rect(r.x, r.y, r.width, 24), on ? Loc.T("<size=16><b><color=#9ff0bf>고철</color></b></size>") : Loc.T("<size=16><b><color=#5fa37d>고철</color></b></size>"), center);
-            double pl = 0; for (int i = 0; i < sim.Mk.M.st.Count; i++) { var st = sim.Mk.M.st[i]; pl += st.shares * st.price - st.cost; }
-            Lbl(new Rect(r.x, r.y + 20, r.width, 18), "<size=10>" + (sim.Mk.TotalValue() > 0 ? (pl >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + KNum.Fmt(pl) + "</color>" : "<color=#5f6878>S</color>") + "</size>", center);
+            Lbl(new Rect(r.x, r.y, r.width, 24), on ? Loc.T("<size=16><b><color=#9ff0bf>시세</color></b></size>") : Loc.T("<size=16><b><color=#5fa37d>시세</color></b></size>"), center);   // ♻ 11-05 시세 창을 여는 단추 · 「고철 +2164」(주식 손익)가 「이번 판 고철」과 헷갈렸다
+            Lbl(new Rect(r.x, r.y + 20, r.width, 18), "<size=10><color=#5f6878>S</color></size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none)) { stockOpen = !stockOpen; OrbitSfx.Play("tick", 0.6f); }
             overStock = ov || (stockOpen && StockRect.Contains(Event.current.mousePosition));
             if (stockOpen) StockWin(StockRect);
