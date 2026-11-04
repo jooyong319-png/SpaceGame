@@ -431,13 +431,13 @@ namespace SalvageRun.Orbit
                 if (circle) { GUI.color = owned ? bcol : sil ? BpEdge : BpTile; GUI.DrawTexture(r, texRing); GUI.color = Color.white; }
                 else if (sil) DashFrame(r, new Color(0.14f, 0.28f, 0.44f));
                 else if (lockedTile) DashFrame(r, new Color(0.3f, 0.42f, 0.58f));
-                else Frame(r, owned ? bcol : BpTile, owned ? 1.5f : 1f);
+                else Frame(r, owned ? bcol : can ? SweepGame.Amber : BpTile, owned ? 1.5f : can ? 2f : 1f);   // 🧭 11-05 GPT 「살 수 있는 칸이 작은 꺾쇠뿐」 — 호박색 굵은 테
                 if (isRoot) { var die = new Rect(r.x + sz * 0.22f, r.y + sz * 0.22f, sz * 0.56f, sz * 0.56f); Frame(die, new Color(bcol.r, bcol.g, bcol.b, 0.45f), 1f); GUI.color = new Color(bcol.r, bcol.g, bcol.b, 0.8f); GUI.DrawTexture(new Rect(r.x + 6 * zz, r.y + 6 * zz, 6 * zz, 6 * zz), white); GUI.color = Color.white; }   // 칩 안쪽 다이 테 · 1번 다리 점
                 GUI.matrix = m0;
                 if (can) { float br = (5 + 3 * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f + k * 0.3f))) * zz; Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1.5f, 2 * zz)); }   // 살 수 있다 — 꺾쇠가 숨 쉰다
                 else if (k == panelK && !isRoot && !sil) Brackets(new Rect(r.x - 5 * zz, r.y - 5 * zz, r.width + 10 * zz, r.height + 10 * zz), new Color(0.91f, 0.95f, 0.98f), 9 * zz, Mathf.Max(1.5f, 2 * zz));   // 판에 보이는 칸
                 // 아이콘 — 칸 안에 글자 없이 (시안에서 구운 tree_icons.png)
-                GUI.color = owned ? new Color(1f, 0.96f, 0.86f) : next ? (lockedTile ? new Color(0.3f, 0.36f, 0.44f) : new Color(0.74f, 0.8f, 0.88f)) : new Color(0.16f, 0.22f, 0.3f);
+                GUI.color = owned ? new Color(1f, 0.96f, 0.86f) : can ? new Color(1f, 0.93f, 0.75f) : next ? (lockedTile ? new Color(0.3f, 0.36f, 0.44f) : new Color(0.62f, 0.68f, 0.76f)) : new Color(0.16f, 0.22f, 0.3f);   // 살 수 있으면 아이콘도 밝게 · 못 사는 다음 칸은 한 단계 어둡게
                 float isz = isRoot ? sz * 0.4f : sz * 0.62f;
                 int planetI = isRoot ? -1 : System.Array.IndexOf(SweepSim.PlanetNode, n.id);
                 if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
