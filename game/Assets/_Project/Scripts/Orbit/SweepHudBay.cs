@@ -162,7 +162,7 @@ namespace SalvageRun.Orbit
         const float PanelW = 226;
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
         readonly Dictionary<int, float> tileDenyT = new Dictionary<int, float>();
-        readonly List<(Vector2 p, string s, Color c)> costLbls = new List<(Vector2, string, Color)>();
+        readonly List<(Vector2 p, string s, Color c, int ic)> costLbls = new List<(Vector2, string, Color, int)>();   // ic = 값 고철 행성 (-1 = 아이콘 없음)
         GUIStyle pTitle, pBody, pRight;
 
         bool BpBtn(Rect r, string s, bool hot = false)
@@ -445,16 +445,16 @@ namespace SalvageRun.Orbit
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.Weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
                 if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.yMax - 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
                 if (showCost && (next && !lockedTile || inf && owned))
-                    costLbls.Add((new Vector2(pc.x, r.yMax), (can && zz >= 1f ? PlainName(k) + "\n" : "") + (inf && owned ? "∞" + sim.S.lv[t.stat] + " · " : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
+                    costLbls.Add((new Vector2(pc.x, r.yMax), (can && zz >= 1f ? PlainName(k) + "\n" : "") + (inf && owned ? "∞" + sim.S.lv[t.stat] + " · " : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f), SweepSim.TilesUseCash ? -1 : sim.ZoneScrap(t.stat)));   // 값은 칸 아래에 바로 · 11-04 고철 아이콘
                 GUI.color = Color.white;
                 if (inArea && r.Contains(ev.mousePosition)) hover = k;
                 bool clicked = !isRoot && (next || inf && owned) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
                 if (clicked && ns == NodeSt.Can)
                 {
-                    int times = shift ? 5 : 1; double cash0 = sim.S.cash;
+                    int times = shift ? 5 : 1; double cash0 = sim.S.cash, scr0 = sim.ScrapHave(t.stat);
                     while (times-- > 0 && sim.State(t.stat) == NodeSt.Can) sim.BuyTile(t.stat);
                     PlayerPrefs.SetString("orbit.lastTile", n.id);   // 다음에 정비고를 열면 이 칸을 가운데로
-                    BuyAnim(k, cash0 - sim.S.cash >= 1 ? "-" + KNum.Short(cash0 - sim.S.cash) : null);
+                    double spent = SweepSim.TilesUseCash ? cash0 - sim.S.cash : scr0 - sim.ScrapHave(t.stat); BuyAnim(k, spent >= 1 ? "-" + KNum.Short(spent) : null);   // 11-04 칸은 고철로 산다
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「증권 · 가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
                     else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 · 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
                     else if (n.id == "a_read" && sim.S.lv[t.stat] == 1) { roomGo = 2; roomGoAt = Time.unscaledTime + 0.5f; FocusInsider(); }   // 📰 10-17 조종실로 넘어가 모니터에 조명
@@ -468,11 +468,13 @@ namespace SalvageRun.Orbit
             }
             pendingBuy = -1;
             // 💲 값 딱지 — 칸을 다 그린 뒤 맨 위에 (옆 칸에 깔리지 않게)
-            foreach (var (cp, cs, cc) in costLbls)
+            foreach (var (cp, cs, cc, ci) in costLbls)
             {
                 string ct = "<size=12><color=#" + ColorUtility.ToHtmlStringRGB(cc) + ">" + cs + "</color></size>";   // 11-01 살 수 있는 칸은 이름 · 값 두 줄 (아이콘만으로는 뜻을 몰랐다)
-                float cw = center.CalcSize(new GUIContent(ct)).x + 8; bool two = cs.IndexOf('\n') >= 0; var cr = new Rect(cp.x - cw / 2, cp.y - (two ? 15 : 7), cw, two ? 36 : 20);   // 11-01 두 줄이면 8 위로 — 아래 칸을 덮었다 · 16 은 칸이 작을 때 아이콘을 가렸다
-                GUI.color = new Color(BpStrip.r, BpStrip.g, BpStrip.b, 0.92f); GUI.DrawTexture(cr, white); GUI.color = Color.white; Lbl(cr, ct, center);
+                var cic = ScrapIcon(ci); float cw = center.CalcSize(new GUIContent(ct)).x + 8 + (cic != null ? 15 : 0); bool two = cs.IndexOf('\n') >= 0; var cr = new Rect(cp.x - cw / 2, cp.y - (two ? 15 : 7), cw, two ? 36 : 20);   // 11-01 두 줄이면 8 위로 — 아래 칸을 덮었다 · 16 은 칸이 작을 때 아이콘을 가렸다
+                GUI.color = new Color(BpStrip.r, BpStrip.g, BpStrip.b, 0.92f); GUI.DrawTexture(cr, white); GUI.color = Color.white;
+                if (cic != null) { GUI.DrawTexture(new Rect(cr.x + 3, cr.yMax - 17, 14, 14), cic); cr.xMin += 14; }   // ♻ 무슨 고철로 사는지
+                Lbl(cr, ct, center);
             }
             costLbls.Clear();
             // ✨ 「승인」 도장 · 잉크 번짐 · 다음 칸에 닿은 선 끝 상자 · 쓴 돈이 금색으로 떠오른다

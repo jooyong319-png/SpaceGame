@@ -2242,3 +2242,50 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 % 회피</color>	% dodge</color>
 화력 증폭	Firepower Amp
 공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음 · 연타 중엔 유지	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released · kept while tapping
+화성 모래 폭풍 장기화, 제련 설비 멈춰	Mars dust storm drags on, smelters halt
+달 뒷면 기지를 넓히느라 고철 자재가 대량으로 필요하다.	Expanding the base on the far side of the Moon requires huge amounts of scrap.
+목성 폭풍 속 회수선 실종	Salvage ships lost in Jupiter storm
+목성 대적점 근처에서 고철 회수선 두 척과 연락이 끊겼다.	Contact was lost with two salvage ships near the Great Red Spot.
+목성 수소 공장, 고철 대량 주문	Jupiter hydrogen plant orders scrap in bulk
+새 수소 공장을 짓느라 목성 고철을 몽땅 사들인다.	Jupiter scrap is being bought up to build a new hydrogen plant.
+관광선을 새로 짓느라 토성 고철이 귀해졌다.	New tour ships are being built and Saturn scrap is getting scarce.
+토성 관광선 충돌, 운항 중단	Saturn tour ship collides, tours halted
+연료 과잉 생산, 값 폭락	Fuel glut, prices crash
+지구 궤도 청소 할당제 시행	Earth orbit cleanup quotas begin
+청소 할당이 늘어 지구 고철이 시장에 쏟아진다.	Bigger cleanup quotas are flooding the market with Earth scrap.
+지구 고철 재활용 의무화	Earth scrap recycling made mandatory
+새 법으로 지구 고철을 다시 쓰는 공장이 늘었다.	A new law has more factories reusing Earth scrap.
+화성 조선소, 주문 사상 최대	Mars shipyard hits record orders
+주문이 밀려 3년 치 일감이 쌓였다. 화성 고철이 모자란다.	The shipyard has a three-year order backlog. Mars scrap is running short.
+궤도 파편 경보, 충돌 사고 급증	Debris alert, collisions surge
+충돌 사고가 잇따르며 부서진 달 고철이 쏟아진다.	A series of collisions is flooding the market with Moon scrap.
+달 공장, 압축 고철 수요 급증	Moon factories see surge in demand for baled scrap
+달 공장이 압축 고철로 벽을 쌓기 시작했다.	Moon factories have started building walls from baled scrap.
+무사고 100일, 궤도 공장 쉬지 않고 가동	100 accident-free days, orbital factories run nonstop
+석 달 넘게 큰 충돌이 없었다. 지구 · 달 공장이 고철을 찾는다.	No big collisions in over three months. Earth and Moon plants want scrap.
+화성 조선소, 선체 결함 리콜	Mars shipyard issues recall over hull defects
+화성 조선소 노동자 파업	Mars shipyard workers strike
+조선소가 멈췄다. 임금 협상은 난항.	The shipyard has shut down. Wage talks have stalled.
+[소문] 목성 회수 회사 부도 임박?	[Rumor] Jupiter salvage firm near bankruptcy?
+확인되지 않은 소문. 목성 고철 회수 회사가 돈이 말랐다는 말이 돈다.	Unconfirmed. Word is a Jupiter scrap salvage company has run out of money.
+소행성 채굴선 충돌, 광구 폐쇄	Asteroid mining ships collide, mining site closed
+해왕성 탐사, 외계 신호 해독	Neptune probe decodes alien signal
+해왕성 너머에서 잡힌 신호의 첫 줄을 풀었다. 탐사선을 더 짓는다.	The first line of a signal picked up from beyond Neptune has been decoded. More probes are being built.
+해왕성 탐사선 통신 두절	Neptune probe goes silent
+[소문] 해왕성 탐사권 독점 계약?	[Rumor] Exclusive Neptune survey deal?
+확인되지 않은 소문. 탐사권을 한 회사가 혼자 따냈다는 이야기.	Unconfirmed. Word is one company took all the survey rights.
+천왕성 창고 냉각기 고장	Uranus depot coolers fail
+쌓아 둔 얼음 고철이 녹아 버렸다. 천왕성 고철이 귀해졌다.	The stockpiled ice scrap melted. Uranus scrap is suddenly scarce.
+천왕성 궤도 대청소 시작	Massive cleanup begins in Uranus orbit
+대규모 청소로 천왕성 고철이 시장에 쏟아진다.	A massive sweep is flooding the market with Uranus scrap.
+카이퍼 벨트 얼음 광산 개장	Kuiper Belt ice mine opens
+새 광산이 버팀목으로 쓸 카이퍼 고철을 찾는다.	The new mine wants Kuiper scrap for its supports.
+[소문] 오르트 고철에 희귀 금속?	[Rumor] Rare metals in Oort scrap?
+확인되지 않은 소문. 오르트 고철에서 희귀 금속이 나왔다는 말.	Unconfirmed. Word is rare metals turned up in Oort scrap.
+태양풍 폭풍, 태양권 회수선 대피	Solar storm, salvage ships evacuate the Heliopause
+회수선이 모두 물러났다. 태양권 고철이 끊겼다.	All salvage ships have withdrawn. The supply of Heliosphere Scrap has dried up.
+성간 화물선 도착, 고철 대량 하역	Interstellar freighter arrives, unloads massive scrap shipment
+성간 공간에서 온 화물선이 고철을 잔뜩 내렸다.	A freighter from interstellar space dumped a huge load of scrap.
+고철 인도증 · 거래소 판매 가능	Scrap delivery note · sellable on the exchange
+발행 · 궤도청 · 고철 거래소 대행	Issued by the Orbit Agency · via the Scrap Exchange
+<color=#ffdf95>지급</color>	<color=#ffdf95>granted</color>

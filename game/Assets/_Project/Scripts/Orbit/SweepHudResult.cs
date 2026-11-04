@@ -161,7 +161,7 @@ namespace SalvageRun.Orbit
                 Frame(gb, Color.Lerp(SweepGame.Amber, Color.white, gp * 0.3f), 2);
                 Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>"), label);
                 Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>코어 +1</color></size>"), cost);
-                string gs = "<color=#ffffff>" + Market.Defs[R.gateStock].name + "</color> " + Loc.T("<color=#ffdf95>고철 지급!</color>") + "  <color=#9ff0bf>+" + KNum.Fmt(R.gateAmt) + "</color>";   // 10-18 사장님 「~주라고 하니 이해 안 됨」 — 주 수 대신 「○○ 주식 지급!」 · 값
+                string gs = "<color=#ffffff>" + Market.Defs[R.gateStock].name + " " + KNum.Short(R.gateShares) + Loc.T("개").Trim() + "</color> " + Loc.T("<color=#ffdf95>지급</color>") + "  <color=#9ff0bf>" + Loc.T("평가 ") + KNum.Fmt(R.gateAmt) + "</color>";   // 11-04 「지구 고철 고철 지급」 겹침   // 10-18 사장님 「~주라고 하니 이해 안 됨」 — 주 수 대신 「○○ 주식 지급!」 · 값
                 Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(gs, 13, gb.width - 20, label, 9), label);
                 ly2 += 46;
             }
