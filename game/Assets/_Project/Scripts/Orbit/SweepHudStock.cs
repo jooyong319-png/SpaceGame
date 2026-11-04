@@ -350,7 +350,7 @@ namespace SalvageRun.Orbit
                 var rr = new Rect(bb.x + 4, ry, bb.width - 100, 19);
                 if (MS.sel == i) { GUI.color = new Color(0.11f, 0.15f, 0.21f); GUI.DrawTexture(rr, white); GUI.color = Color.white; }
                 L(bb.x + cx2[0], ry, 200, "<size=11>" + Market.Defs[i].name + "</size>");
-                Rt(bb.x, ry, cx2[1], "<size=11>" + st.shares.ToString("#,0.#") + Loc.T("주</size>"));
+                Rt(bb.x, ry, cx2[1], "<size=11>" + (st.shares >= 1e6 ? KNum.ShortDec(st.shares) : st.shares.ToString("#,0.#")) + Loc.T("주</size>"));   // 11-04 후반엔 33,063,441,804,409.3 주까지 자라 영어에서 종목 이름과 겹쳤다
                 Rt(bb.x, ry, cx2[2], "<size=11>" + Px(avg) + "</size>");
                 Rt(bb.x, ry, cx2[3], "<size=11>" + Tone(st.price - avg, Px(st.price)) + "</size>");
                 // 10-09 다듬기: 「+2667만 5973」처럼 길면 옆 칸과 겹쳤다 — 길면 짧은 꼴(2667만)로
