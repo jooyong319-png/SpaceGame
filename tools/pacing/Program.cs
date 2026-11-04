@@ -145,7 +145,7 @@ static class Program
             {
                 SweepSim.TilesUseCash = false;
                 // ♻ 11-04 봇은 고철을 판다 — 기한이 다가오면 전부, 아니면 지금 구역이 아닌 것만 (칸 값은 지금 구역 고철로)
-                { int zoneOrbit = SweepSim.OrbitOrder[Math.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]; for (int si = 0; si < sim.Mk.M.st.Count; si++) if (sim.S.overdue || sim.S.billDue <= 1) sim.StockSell(si, 1); }
+                { int zoneOrbit = SweepSim.OrbitOrder[Math.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]; double zsell = double.TryParse(Environment.GetEnvironmentVariable("ZSELL"), out double zsv) ? zsv : 0; for (int si = 0; si < sim.Mk.M.st.Count; si++) { if (sim.S.overdue || sim.S.billDue <= 1) sim.StockSell(si, 1); else if (zsell > 0) sim.StockSell(si, si == zoneOrbit ? zsell : 1); } }   // ZSELL = 판마다 지금 구역 고철을 이만큼 팔기 (다른 구역은 다) · 11-04 봇 조사
                 int dueWas = sim.S.billDue, billWas = sim.S.bill; bool overWas = sim.S.overdue;
                 if (sim.PayBill()) { rec.slack[billWas].Add(overWas ? -1 : dueWas); rec.win[billWas].Add(overWas ? -1 : dueWas); }
                 BotPickOffer(sim);
