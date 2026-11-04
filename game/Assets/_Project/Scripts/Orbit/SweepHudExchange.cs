@@ -139,7 +139,11 @@ namespace SalvageRun.Orbit
             double trade = ordSide == 0 ? money : got, after = ordSide == 0 ? Market.PriceAfter(ss.price, trade, sim.ScrapRef, true) : Market.PriceAfter(ss.price, sterm.sv, sterm.rf, false);
             string info = (ordSide == 0 ? Loc.T("받을 고철 ") + KNum.Short(qtyBuy) : Loc.T("낼 고철 ") + KNum.Short(qtySell)) + "   " + Loc.T("거래 뒤 시세 ") + Px(after);
             if (ordSide != 0 && sterm.sv > 0 && sterm.free > 0) info += "   " + (sterm.first ? Loc.T("첫 납품") : Loc.T("분할 출하"));   // 🆕 하락이 덜한 이유
-            if (S.bill < SweepSim.Bills.Length && S.cash < sim.BillAmount) info += "   <color=#ff9b8f>" + Loc.T("청구까지 ") + KNum.Short(sim.BillAmount - S.cash) + Loc.T(" 부족") + "</color>";   // 🧭 11-05 GPT — 얼마를 팔아야 하는지
+            if (S.bill < SweepSim.Bills.Length && S.cash < sim.BillAmount)
+            {   // 🧭 11-05 GPT 2차 — 거래 뒤 기준 (고른 양을 팔면 청구서까지 얼마 남나)
+                double cashAfter = S.cash + (ordSide == 0 ? -money : got), shortAfter = sim.BillAmount - cashAfter;
+                info += "   " + (shortAfter <= 0 ? "<color=#9ff0bf>" + Loc.T("거래 후 청구 납부 가능") + "</color>" : "<color=#ff9b8f>" + Loc.T("거래 후 ") + KNum.Short(shortAfter) + Loc.T(" 부족") + "</color>");
+            }
             Lbl(new Rect(od.x, od.y + 78, od.width, 26), Fit("<color=#b7a78c>" + info + "</color>", 11, od.width - 10, center, 8), center);
 
             // 오른쪽 — 금액 · 내기

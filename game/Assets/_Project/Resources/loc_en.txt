@@ -2301,3 +2301,5 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 <size=16><b><color=#5fa37d>시세</color></b></size>	<size=16><b><color=#5fa37d>Prices</color></b></size>
 대출	Loan
 <size=10><color=#8a7a5e>팔면 </color></size>	<size=10><color=#8a7a5e>sells for </color></size>
+거래 후 청구 납부 가능	Bill payable after trade
+거래 후 	After trade: 
