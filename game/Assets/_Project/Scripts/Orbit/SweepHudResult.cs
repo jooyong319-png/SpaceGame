@@ -157,7 +157,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(gs, 13, gb.width - 20, label, 9), label);
                 ly2 += 46;
             }
-            if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>빚 상환으로 떼인 것</size>"), label);
+            if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>자동 상환</size>"), label);
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), "<size=14><color=#ee7766>-" + KNum.Fmt(R.cut) + "</color></size>", cost);
 
             // 합계 → 돈 칸으로 날아가는 「+」
@@ -182,7 +182,7 @@ namespace SalvageRun.Orbit
             // 연체가 이어져 사실상 못 갚는 벽 — 아래에 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
             bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
             var RT = new Rect(cx + 10, 132, 410, stuck ? 120 : 282);           // 10-17 사장님 「다음 청구서 판 필요?」 → 빼고 피해 판을 아래까지
-            Panel2(RT, Loc.T("이번 판 피해 · 곳별"));
+            Panel2(RT, Loc.T("이번 판 피해 · 출처별"));
             DmgChart(RT, R, tally);
             var RB = new Rect(cx + 10, 270, 410, 120);
             if (stuck)

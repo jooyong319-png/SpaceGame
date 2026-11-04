@@ -187,7 +187,7 @@ namespace SalvageRun.Orbit
             if (scUse) { scUse = false; ev.Use(); }
             // 당첨표 — 1~8등 · 실제 금액
             var pt = new Rect(r.xMax - 360, r.y + 52, 340, 8 * 36);
-            Lbl(new Rect(pt.x, pt.y - 2, pt.width, 18), Loc.T("<size=12><color=#f3c8ff>당첨표 · 같은 그림 3개</color></size>"), label);
+            Lbl(new Rect(pt.x, pt.y - 2, pt.width, 18), Loc.T("<size=12><color=#f3c8ff>당첨표</color></size>"), label);
             for (int k = 0; k < 8; k++)
             {
                 var row = new Rect(pt.x, pt.y + 20 + k * 36, pt.width, 34);

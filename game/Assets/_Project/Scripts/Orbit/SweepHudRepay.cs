@@ -34,6 +34,7 @@ namespace SalvageRun.Orbit
         void RepayOverlay()
         {
             if (rpAt < 0) return;
+            if (rpMini && flow != 1) { rpAt = -1; return; }   // 11-04 결산의 자동 상환 표가 다른 방까지 따라와 가게 머리를 덮었다 (돈은 이미 빠졌고 그림만)
             float t = Time.unscaledTime - rpAt; if (t < 0) return;
             float tLast = 0.25f + (rpN - 1) * RpGap + RpFly, tStamp = tLast + 0.05f, tBoom = tStamp + 0.55f;
             float end = rpMini ? tLast + 1.3f : rpFull ? tBoom + 1.9f : tStamp + 1.3f;

@@ -928,7 +928,7 @@
 <size=24>이번 판 벌이</size>	<size=24>Run Earnings</size>
 총 피해	Total damage
 <size=16>내 주식 이번 판</size>	<size=16>My stocks this run</size>
-이번 판 피해 · 곳별	Damage this run · by source
+이번 판 피해 · 출처별	Damage this run · by source
 <size=11><color=#ee7766>빚 상환으로 떼인 것 -	<size=11><color=#ee7766>Taken for debt -
 <color=#f2c14e>빔 	<color=#f2c14e>Beam 
 <color=#7fcfe0>드론 	<color=#7fcfe0>Drones 
@@ -1308,7 +1308,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=11><color=#8a93a3>회사가 바뀌어도 유지 · 단계마다 값 상승 · 언제든 전액 환불 후 다시 구성 가능</color></size>	<size=11><color=#8a93a3>Kept across companies · price rises per level · refund everything anytime to rebuild</color></size>
 <size=11><color=#6fe3a0>최대</color></size>	<size=11><color=#6fe3a0>MAX</color></size>
 >신용 	>Credit 
-<size=10><color=#5f6878>신용은 파산 시 지급 · 갚은 청구서가 많을수록 많이 (쌓인 신용 × 	<size=10><color=#5f6878>Credit is earned on bankruptcy · more bills paid, more credit (accrued credit × 
+<size=10><color=#8a93a3>신용은 파산 시 지급 · 갚은 청구서가 많을수록 많이 (쌓인 신용 × 	<size=10><color=#8a93a3>Credit is earned on bankruptcy · more bills paid, more credit (accrued credit × 
 궤도 청소부	Orbit Sweeper
 <color=#ffdf95>궤도 청소부</color>	<color=#ffdf95>Orbit Sweeper</color>
 궤도 청소부 	Orbit Sweeper 
@@ -1764,7 +1764,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 누른 채 문질러 긁기	Hold and rub to scratch
 <size=10><color=#5a2050>하나 더!</color></size>	<size=10><color=#5a2050>One more!</color></size>
 <size=12><color=#7a5a86>긁기</color></size>	<size=12><color=#7a5a86>Scratch</color></size>
-<size=12><color=#f3c8ff>당첨표 · 같은 그림 3개</color></size>	<size=12><color=#f3c8ff>Prizes · 3 of a kind</color></size>
+<size=12><color=#f3c8ff>당첨표</color></size>	<size=12><color=#f3c8ff>Prizes</color></size>
 등	th
 <size=10><color=#b0a4bc>판 벌이 = 지금 평균 판 수입 · 화력 · 연료는 다음 판 한 번 · 겹치지 않음</color></size>	<size=10><color=#b0a4bc>Run pay = your average run income · firepower and fuel apply to the next run only · no stacking</color></size>
 <color=#8a93a3>꽝</color>	<color=#8a93a3>No luck</color>
@@ -1811,7 +1811,7 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 # 10-09 다듬기 P3
 <color=#8a93a3>칸에 장착하지 않음\n여러 개 구매하면 합산</color>	<color=#8a93a3>No slot needed\nEffects stack</color>
 <color=#8a93a3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것	<color=#8a93a3>Effects stack</color>\n<color=#9ff0bf>Stocked
-<size=14>빚 상환으로 떼인 것</size>	<size=14>Taken for debt</size>
+<size=14>자동 상환</size>	<size=14>Auto repayment</size>
 <color=#8a93a3>총 피해</color>	<color=#8a93a3>Total</color>
 격납고에서 신용으로 새 배 · 영구 강화 구매	Spend credit in the Hangar on ships · upgrades
 <size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>	<size=14><b><color=#ffdf95>🛰 Gate reward</color></b></size>

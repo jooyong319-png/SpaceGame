@@ -218,7 +218,7 @@ namespace SalvageRun.Orbit
                     else { buyAsk = k; buyAskR = r; buyAskChk = false; OrbitSfx.Play("tick", 0.6f); }
                 }
             }
-            if (tipK >= 0 && S.shop != null && tipK < S.shop.Count && buyAsk < 0) ShopTip(S.shop[tipK], tipR);
+            if (tipK >= 0 && S.shop != null && tipK < S.shop.Count && buyAsk < 0 && !DlgOn) ShopTip(S.shop[tipK], tipR);
             tipK = -1;
             if (askOpen) { GUI.enabled = true; BuyAskWin(w); GUI.enabled = false; }
             // 새로고침 — 판마다 한 번 공짜

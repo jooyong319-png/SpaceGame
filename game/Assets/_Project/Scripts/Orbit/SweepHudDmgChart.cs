@@ -63,7 +63,7 @@ namespace SalvageRun.Orbit
                     GUI.color = it.c; GUI.DrawTexture(new Rect(tx, y + 5, 9, 9), white);
                     GUI.color = new Color(it.c.r, it.c.g, it.c.b, 0.28f); GUI.DrawTexture(new Rect(tx + 13, y + trh - 5, (tw - 13) * share * k, 3), white); GUI.color = Color.white;
                     string pc = (share * 100).ToString(share < 0.1 ? "0.0" : "0") + "%";
-                    string val = "<size=12><color=#6f7a8c>" + KNum.ShortDec(it.v) + "</color>  <color=#e7ecf8>" + pc + "</color></size>";
+                    string val = "<size=12><color=#9aa4b4>" + KNum.ShortDec(it.v) + "</color>  <color=#e7ecf8>" + pc + "</color></size>";
                     float vw = cost.CalcSize(new GUIContent(val)).x;
                     Lbl(new Rect(tx + 13, y - 1, tw - 19 - vw, 20), Fit(i == 0 ? "<color=#ffdf95>" + it.n + " ★</color>" : "<color=#c8d0dc>" + it.n + "</color>", 13, tw - 19 - vw, label, 8), label);
                     Lbl(new Rect(tx + 13, y - 1, tw - 13, 20), val, cost);
