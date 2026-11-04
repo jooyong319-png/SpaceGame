@@ -63,7 +63,23 @@ namespace SalvageRun.Orbit
             // 점수 높은 계열부터
             var order = new int[SweepSim.FamCount]; for (int i = 0; i < order.Length; i++) order[i] = i;
             System.Array.Sort(order, (a, b) => p[b] != p[a] ? p[b].CompareTo(p[a]) : a.CompareTo(b));
-            foreach (int f in order) y = FamRow(x, y, w, f, p[f]);
+            foreach (int f in order) if (p[f] > 0) y = FamRow(x, y, w, f, p[f]);
+            // 🧭 11-05 GPT 2차 「0점 계열이 넓게 자리를 차지」 — 아직 0점인 계열은 아이콘 · 이름만 두 칸씩 한 줄
+            bool any0 = false; foreach (int f in order) if (p[f] <= 0) any0 = true;
+            if (any0)
+            {
+                y += 4; Lbl(new Rect(x, y, w, 16), "<size=10><color=#5f6878>" + Loc.T("아직 0점") + "</color></size>", label); y += 18;
+                int col = 0; float cw = w / 2;
+                foreach (int f in order)
+                {
+                    if (p[f] > 0) continue;
+                    var ic = FamIcon(f); float cx = x + col * cw;
+                    if (ic != null) { GUI.color = new Color(1, 1, 1, 0.55f); GUI.DrawTexture(new Rect(cx, y + 1, 18, 18), ic, ScaleMode.ScaleToFit); GUI.color = Color.white; }
+                    Lbl(new Rect(cx + 22, y, cw - 24, 20), "<size=12><color=#7d8796>" + SweepSim.FamName[f] + "</color></size>", label);
+                    if (++col == 2) { col = 0; y += 24; }
+                }
+                if (col != 0) y += 24;
+            }
         }
 
         /// <summary>칸 · 부품 · 배에 붙는 작은 계열 딱지</summary>
