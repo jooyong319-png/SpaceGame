@@ -269,24 +269,26 @@ namespace SalvageRun.Orbit
                     var g = SimGui(evWarnPos); float rg = Mathf.Abs(SimGui(evWarnPos + new Vector2(evWarnR, 0)).x - g.x);
                     DrawTarget(g, rg, c, true, Mathf.Clamp01(age / 0.3f), null);
                 }
-                float h = 42 * open, y0 = 46;   // 11-01 GPT 두 번 지적 「띠가 전장을 가린다」 — 64 → 42 · 이름과 설명을 한 줄로
+                // 🧭 11-05 GPT 2차 「배너가 위쪽 목표(보급 셔틀)를 가린다」 — 화면 폭 띠 → 글자 폭만큼 가운데 알약 · 36 높이 · 제목 18
+                bool blink = Mathf.Sin(Time.unscaledTime * 14) > -0.4f;
+                string nm = "<size=18><b><color=#" + ColorUtility.ToHtmlStringRGB(blink ? c : Color.Lerp(c, Color.white, 0.4f)) + ">!! " + evWarnName + "</color></b></size>";
+                center.fontSize = 13; float nw = center.CalcSize(new GUIContent(nm)).x;
+                string hn = Fit("<color=#f5efe5>" + evWarnHint + "</color>", 13, 680 - nw - 16 - 34, label, 10);
+                float hw = label.CalcSize(new GUIContent(hn)).x, cw = nw + 16 + hw + 34, bw = cw + 56;
+                float h = 36 * open, y0 = 48;
                 if (h > 1)
                 {
-                    var band = new Rect(0, y0 + (42 - h) / 2, vw, h);
-                    GUI.color = new Color(0.04f, 0.02f, 0.03f, TugOn ? 0.82f : 0.94f); GUI.DrawTexture(band, white);   // 10-10 0.8 이면 아래 연쇄 상자 숫자가 비쳤다 · 10-19 U1 호송대 · 보급 셔틀이 지나가는 동안은 반투명(띠 밑으로 짐이 가렸다)
+                    var band = new Rect(vw / 2 - bw / 2, y0 + (36 - h) / 2, bw, h);
+                    GUI.color = new Color(0.04f, 0.02f, 0.03f, TugOn ? 0.78f : 0.9f); GUI.DrawTexture(band, white);
                     GUI.color = new Color(c.r, c.g, c.b, 0.28f);
-                    float sw = 120, sc = Time.unscaledTime * 1.5f;
-                    GUI.DrawTextureWithTexCoords(new Rect(0, band.y, sw, h), texStripe, new Rect(sc, 0, sw / 32f, h / 32f));
-                    GUI.DrawTextureWithTexCoords(new Rect(vw - sw, band.y, sw, h), texStripe, new Rect(-sc, 0, sw / 32f, h / 32f));
-                    GUI.color = c; GUI.DrawTexture(new Rect(0, band.y, vw, 3), white); GUI.DrawTexture(new Rect(0, band.yMax - 3, vw, 3), white);
+                    float sw = 20, sc = Time.unscaledTime * 1.5f;
+                    GUI.DrawTextureWithTexCoords(new Rect(band.x, band.y, sw, h), texStripe, new Rect(sc, 0, sw / 32f, h / 32f));
+                    GUI.DrawTextureWithTexCoords(new Rect(band.xMax - sw, band.y, sw, h), texStripe, new Rect(-sc, 0, sw / 32f, h / 32f));
+                    GUI.color = c; GUI.DrawTexture(new Rect(band.x, band.y, bw, 2), white); GUI.DrawTexture(new Rect(band.x, band.yMax - 2, bw, 2), white);
                     GUI.color = new Color(1, 1, 1, open);
                     if (open > 0.6f)
                     {
-                        bool blink = Mathf.Sin(Time.unscaledTime * 14) > -0.4f;
-                        string nm = "<size=24><b><color=#" + ColorUtility.ToHtmlStringRGB(blink ? c : Color.Lerp(c, Color.white, 0.4f)) + ">!! " + evWarnName + "</color></b></size>";
-                        center.fontSize = 13; float nw = center.CalcSize(new GUIContent(nm)).x;
-                        string hn = Fit("<color=#f5efe5>" + evWarnHint + "</color>", 14, 680 - nw - 16 - 34, label, 10);
-                        float hw = label.CalcSize(new GUIContent(hn)).x, tx = vw / 2 - (nw + 16 + hw + 34) / 2;
+                        float tx = vw / 2 - cw / 2;
                         var nr = new Rect(tx - 4, band.center.y - 19, nw + 8, 38); var hr = new Rect(tx + nw + 16, band.center.y - 19, hw + 6, 38);   // 띠가 열리는 동안에도 글자 칸은 그대로
                         Lbl(nr, nm, center);
                         var hs = evHintSt ?? (evHintSt = new GUIStyle(label) { alignment = TextAnchor.MiddleLeft }); Lbl(hr, hn, hs);
