@@ -579,7 +579,7 @@ namespace SalvageRun.Orbit
             if (R.shots < R.maxShots && !R.clean) Lbl(new Rect(r.x - 20, r.yMax + 1, r.width + 40, 16), Loc.T("<size=9><color=#8a7fb0>공격 ") + (sim.HoleChance * 100).ToString("0.#") + "%</color></size>", center);   // 확률로 찬다
             if (R.holding)
             {
-                float k = 1 - Mathf.Clamp01((float)(R.holdT / SweepSim.HoleDur));
+                float k = 1 - Mathf.Clamp01((float)(R.holdT / sim.HoleDur));
                 GUI.color = SweepGame.Violet; GUI.DrawTexture(new Rect(r.x, r.yMax - 4, r.width * k, 4), white);
             }
             GUI.color = ready ? new Color(0.85f, 0.78f, 1f) : new Color(0.35f, 0.33f, 0.42f);

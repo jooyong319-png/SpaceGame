@@ -2220,3 +2220,25 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 출동마다 하락 없는 판매 	Sales without price drop per run 
 3초 드론 속도 +	3s drone speed +
 <size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 고철 ×1.15</color></size>	<size=11><color=#7fcfe0>One floor deeper after every run\nHP ×1.15 · scrap ×1.15 per floor</color></size>
+
+발동 확률 ×2 · 위력 ×2 · 태우는 원 반지름 ×1.5 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · burn radius ×1.5 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 튀는 횟수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · jumps ×2 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 큰 잔해도 빨아들임 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · pulls in large debris too (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 깔아 두는 기뢰 수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · max mines ×2 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 언 잔해가 깨질 때 튀는 반지름 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · frozen shatter radius ×2 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 파편 수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · fragments ×2 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 모은 자리에서 한 번 더 터짐 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · gathered spot blows up twice (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 끝에서 한 번 더 튕김 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · one more ricochet at the end (after Jupiter Route)
+모든 화력 +10% (단계마다) · 무기 · 폭발 포함	All firepower +10% (per level) · weapons and blasts too
+빔 한 방 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴	Beam damage per hit +1 (per level) · break tough debris in fewer hits
+✦ 긴 지평선	✦ Long Horizon
+블랙홀이 열려 있는 시간 +0.4초 (단계마다 · 5단계)	Black holes stay open +0.4s (per level · 5 levels)
+들고 있는 고철 시세가 0.8 아래로 떨어지면 빠르게 회복 (판매 하락은 그대로)	Scrap you hold recovers fast when its price drops below 0.8 (sale drops still apply)
+내 고철에 걸릴 나쁜 속보 회피 (60 · 70 · 80%) · 막으면 화면에 알림	Dodge bad news on scrap you hold (60 · 70 · 80%) · shows when it saves you
+행운의 부적 · 악재 회피	Lucky Charm · bad news dodged
+열린 시간 	Open 
+회복 기준 0.8	Recovers below 0.8
+>회복 기준 0.8</color>	>recovers below 0.8</color>
+% 회피</color>	% dodge</color>
+화력 증폭	Firepower Amp
+공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음 · 연타 중엔 유지	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released · kept while tapping

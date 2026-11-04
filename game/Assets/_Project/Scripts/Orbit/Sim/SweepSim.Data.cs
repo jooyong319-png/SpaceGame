@@ -57,9 +57,9 @@ namespace SalvageRun.Orbit.Sim
         // 🔴 정비고 네 칸 × 아홉 = 36칸 (사장님 09-23: "강화하는 것도 더 넓히고 더 많게"). depth = 행(0~4) · lane = 열(0~4)
         public static readonly Node[] Nodes =
         {
-            N("c_pow", "claw", Loc.T("빔 위력"), Loc.T("1회 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴"), new string[0], 1, 3, 1.6, 12, 0, 2),
+            N("c_pow", "claw", Loc.T("빔 위력"), Loc.T("빔 한 방 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴"), new string[0], 1, 3, 1.6, 12, 0, 2),
             N("c_rad", "claw", Loc.T("빔 범위"), Loc.T("빔이 점에서 원으로 · 반지름 25, 단계마다 +5 · 원 안을 한꺼번에 타격"), new[] { "c_pow" }, 1, 9, 1.7, 8, 1, 3),
-            N("c_spd", "claw", Loc.T("빔 증폭"), Loc.T("빔 화력 +10% (단계마다)"), new[] { "c_pow" }, 2, 40, 1.6, 7, 1, 1),
+            N("c_spd", "claw", Loc.T("화력 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함"), new[] { "c_pow" }, 2, 40, 1.6, 7, 1, 1),
             N("c_fuel", "claw", Loc.T("연료 탱크"), Loc.T("연료 용량 +3% (단계마다) · 쏠 수 있는 양 · 판 길이 증가"), new[] { "c_rad" }, 1, 20, 1.6, 10, 2, 4),
             N("c_crit", "claw", Loc.T("치명타"), Loc.T("치명 확률 +5% (단계마다) · 치명이면 피해 ×3"), new[] { "c_spd" }, 3, 600, 1.6, 6, 3, 0),
             N("c_double", "claw", Loc.T("한 발 더"), Loc.T("쏠 때 10% 확률로 같은 자리에 한 발 더 (단계마다 +10%) · 연료는 한 발 값만"), new[] { "c_spd" }, 3, 900, 1.7, 5, 3, 2),
@@ -95,9 +95,9 @@ namespace SalvageRun.Orbit.Sim
             N("e_used", "eco", Loc.T("중고 거래"), Loc.T("정비고 모든 칸 값 −5%"), new[] { "e_save" }, 4, 6000, 2.0, 3, 3, 3),
             // 📈 증권 줄기 (09-23 사장님 「진짜 주식처럼 · 정비소에서 이점을」) — 맨 끝에 붙여 옛 저장의 칸 순서를 안 흔든다 (경매 칸 자리를 그대로 썼다)
             N("a_open", "eco", Loc.T("우대 계좌"), Loc.T("고철 거래 수수료 1% → 0.6%"), new[] { "e_val" }, 2, 100, 1, 1, 1, 1),   // 10-16 사장님 「콘텐츠는 초반에 빨리」 500 → 100 (지구 구역)
-            N("a_auto", "eco", Loc.T("개미의 기도"), Loc.T("들고 있는 고철 시세가 조금씩 더 오르는 쪽으로 움직임"), new[] { "a_open" }, 2, 800, 1, 1, 1, 1),
+            N("a_auto", "eco", Loc.T("개미의 기도"), Loc.T("들고 있는 고철 시세가 0.8 아래로 떨어지면 빠르게 회복 (판매 하락은 그대로)"), new[] { "a_open" }, 2, 800, 1, 1, 1, 1),
             N("a_read", "eco", Loc.T("내부자 정보"), Loc.T("다음 속보 미리 확인 · 시간 · 행성 · 제목"), new[] { "a_auto" }, 2, 1500, 2.5, 3, 1, 1),
-            N("a_ins", "eco", Loc.T("행운의 부적"), Loc.T("내 고철에 걸릴 나쁜 속보 회피 (60 · 70 · 80%)"), new[] { "a_read" }, 3, 4000, 2.5, 3, 1, 1),
+            N("a_ins", "eco", Loc.T("행운의 부적"), Loc.T("내 고철에 걸릴 나쁜 속보 회피 (60 · 70 · 80%) · 막으면 화면에 알림"), new[] { "a_read" }, 3, 4000, 2.5, 3, 1, 1),
             N("a_big", "eco", Loc.T("큰손 계좌"), Loc.T("수수료 감소 · 들고 있는 고철에 배당 추가"), new[] { "a_ins" }, 4, 20000, 3, 3, 1, 1),
             // 🪐 항로 (09-24 사장님 「청구서로 늘리는 방식 말고 정비고에서 통일」) — 옛 허가증. 값은 허가증 값 그대로
             N("p_moon", "route", Loc.T("달 항로"), Loc.T("달 궤도 해금 · 고철 ×3 · 느린 궤도 · 압축 고철 많음"), new string[0], 1, 0, 1, 1, 0, 0),
@@ -117,14 +117,14 @@ namespace SalvageRun.Orbit.Sim
             N("m_bh", "bh", Loc.T("✦ 사건의 지평선"), Loc.T("블랙홀 발동 +30% · 범위 +15% (목성 항로 뒤)"), new[] { "k_bh" }, 1, 10000000, 6, 3, 0, 0),
             N("m_val", "eco", Loc.T("✦ 시세 조작"), Loc.T("모든 고철 ×1.5 (곱한다) (목성 항로 뒤)"), new[] { "k_eco" }, 1, 12000000, 6, 3, 0, 0),
             N("m_route", "route", Loc.T("✦ 심우주 항법"), Loc.T("행성마다 붙는 고철 배수(×3 · ×9 …)가 ×1.25 (목성 항로 뒤)"), new[] { "k_route" }, 1, 16000000, 6, 3, 0, 0),
-            N("w_laser_x", "arm", Loc.T("✦ 레이저 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_laser_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_chain_x", "arm", Loc.T("✦ 번개 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_chain_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_vac_x", "arm", Loc.T("✦ 진공 청소기 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_vac_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_mine_x", "arm", Loc.T("✦ 기뢰 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_mine_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_frz_x", "arm", Loc.T("✦ 냉동 빔 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_frz_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_clus_x", "arm", Loc.T("✦ 분열탄 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_clus_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_mag_x", "arm", Loc.T("✦ 자석 펄스 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_mag_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_rail_x", "arm", Loc.T("✦ 레일건 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_rail_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_laser_x", "arm", Loc.T("✦ 레이저 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 태우는 원 반지름 ×1.5 (목성 항로 뒤)"), new[] { "w_laser_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_chain_x", "arm", Loc.T("✦ 번개 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 튀는 횟수 2배 (목성 항로 뒤)"), new[] { "w_chain_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_vac_x", "arm", Loc.T("✦ 진공 청소기 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 큰 잔해도 빨아들임 (목성 항로 뒤)"), new[] { "w_vac_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_mine_x", "arm", Loc.T("✦ 기뢰 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 깔아 두는 기뢰 수 2배 (목성 항로 뒤)"), new[] { "w_mine_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_frz_x", "arm", Loc.T("✦ 냉동 빔 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 언 잔해가 깨질 때 튀는 반지름 2배 (목성 항로 뒤)"), new[] { "w_frz_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_clus_x", "arm", Loc.T("✦ 분열탄 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 파편 수 2배 (목성 항로 뒤)"), new[] { "w_clus_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_mag_x", "arm", Loc.T("✦ 자석 펄스 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 모은 자리에서 한 번 더 터짐 (목성 항로 뒤)"), new[] { "w_mag_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_rail_x", "arm", Loc.T("✦ 레일건 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 끝에서 한 번 더 튕김 (목성 항로 뒤)"), new[] { "w_rail_e" }, 1, 8000000, 1, 1, 0, 0),
             // ⚔ 무기고 (09-24 설계서 2단계) — 지금 빔 칸(화력 · 크기 · 연사 · 치명 · 두 번)은 모든 무기 공통
             N("w_hub", "arm", Loc.T("무기고"), Loc.T("처음부터 열림 · 무기 8종 중 3개까지 구매 · 값은 모두 같음 · 구매한 무기는 공격 시 확률로 함께 발동"), new string[0], 1, 300, 1, 1, 0, 0),
             N("w_laser", "arm", Loc.T("레이저"), Loc.T("공격 시 22% · 조준점을 0.7초 동안 태움"), new[] { "w_hub" }, 1, 3500, 1, 1, 0, 0),
@@ -151,7 +151,7 @@ namespace SalvageRun.Orbit.Sim
             N("q_tour", "route", Loc.T("★ 관광 명소"), Loc.T("한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고철 시세 ↑"), new[] { "p_sat" }, 1, 3000000, 1, 1, 0, 0),
             N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 고철 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
             N("q_gold", "hull", Loc.T("★ 황금 잔해"), Loc.T("가끔 금빛 잔해 출현 · 고철 ×3 · 부수면 공짜 즉석 복권 (한 판 3장까지)"), new[] { "o_wide" }, 1, 40000, 1, 1, 0, 0),
-            N("q_lazy", "drone", Loc.T("★ 연타 장인"), Loc.T("0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화"), new[] { "d_fix" }, 1, 80000, 1, 1, 0, 0),
+            N("q_lazy", "claw", Loc.T("★ 연타 장인"), Loc.T("0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화"), new[] { "c_spin" }, 1, 80000, 1, 1, 0, 0),
             // ⚔ 무기 여섯 더 (09-24 설계서 4단계)
             N("w_vac", "arm", Loc.T("진공 청소기"), Loc.T("공격 시 14% · 조준점에 소용돌이, 0.7초 동안 흡수 · 삼킨 잔해 값 +30%"), new[] { "w_hub" }, 1, 3500, 1, 1, 0, 0),
             N("w_vac_u", "arm", Loc.T("진공 청소기 강화"), Loc.T("첫 칸: 확률 ×1.5 · 소용돌이 +30% / 둘째 칸: 삼킨 것 값 +60%"), new[] { "w_vac" }, 1, 8400, 4, 2, 0, 0),
@@ -180,7 +180,7 @@ namespace SalvageRun.Orbit.Sim
             N("x_route_claw", "claw", Loc.T("◆ 교차: 궤도 폭격"), Loc.T("행성이 멀수록 화력 증가 (달 +5% · 화성 +10% · 목성 +20% · 토성부터 +35%) (항로 × 청소선)"), new[] { "c_double", "p_moon" }, 1, 900000, 1, 1, 0, 0),
             N("i_claw", "claw", Loc.T("✦ 화력 증폭"), Loc.T("모든 무기 화력 +10% (단계마다 · 5단계)"), new[] { "k_claw" }, 1, 2000000, 2.0, 5, 0, 0),
             N("i_drone", "drone", Loc.T("✦ 드론 증폭"), Loc.T("드론이 모은 고철 +10% (단계마다 · 5단계)"), new[] { "k_drone" }, 1, 2000000, 2.0, 5, 0, 0),
-            N("i_bh", "bh", Loc.T("✦ 블랙홀 증폭"), Loc.T("블랙홀 확률 +0.2% (단계마다 · 5단계)"), new[] { "k_bh" }, 1, 2000000, 2.0, 5, 0, 0),
+            N("i_bh", "bh", Loc.T("✦ 긴 지평선"), Loc.T("블랙홀이 열려 있는 시간 +0.4초 (단계마다 · 5단계)"), new[] { "k_bh" }, 1, 2000000, 2.0, 5, 0, 0),
             N("i_eco", "eco", Loc.T("✦ 시세 증폭"), Loc.T("모든 고철 +8% (단계마다 · 5단계)"), new[] { "k_eco" }, 1, 2000000, 2.0, 5, 0, 0),
             N("i_route", "route", Loc.T("✦ 궤도 증폭"), Loc.T("행성 고철 배수 +5% (단계마다 · 5단계)"), new[] { "k_route" }, 1, 2000000, 2.0, 5, 0, 0),
             // ⚠️ 새 칸은 늘 맨 뒤에 — 저장은 칸 번호로 레벨을 들고 있다 (09-25 중간에 끼웠다가 옛 저장이 밀린 일)
@@ -210,7 +210,7 @@ namespace SalvageRun.Orbit.Sim
             N("s_tanker", "claw", Loc.T("연료 보급 계약"), Loc.T("판마다 연료 보급선이 한 번 더 · 2단계 연료통 둘 · 3단계 셔틀 두 대"), new[] { "c_fuel" }, 3, 300, 2.2, 3, 1, 0),
             N("b_tank", "bh", Loc.T("폭발 탱크"), Loc.T("궤도에 빨간 폭발 탱크 등장 · 부수면 둘레가 터짐 · 단계마다 더 자주"), new[] { "b_n" }, 1, 300, 2.0, 3, 1, 0),   // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬에 넣고 찍어야 나오게」
             N("b_det", "bh", Loc.T("기폭 장치"), Loc.T("잔해에 기폭 장치가 붙어 나옴 · 부수면 터짐 · 단계마다 더 자주"), new[] { "b_tank" }, 2, 900, 2.0, 3, 1, 0),
-            N("c_spin", "claw", Loc.T("예열 포신"), Loc.T("공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음"), new[] { "c_spd" }, 2, 400, 1.8, 3, 1, 0),   // 🔥 10-19 사장님 소감 8 「누르고 있으면 점점 빨라지게 · 최대 속도」
+            N("c_spin", "claw", Loc.T("예열 포신"), Loc.T("공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음 · 연타 중엔 유지"), new[] { "c_spd" }, 2, 400, 1.8, 3, 1, 0),   // 🔥 10-19 사장님 소감 8 「누르고 있으면 점점 빨라지게 · 최대 속도」
             N("c_breath", "claw", Loc.T("숨 고르기"), Loc.T("손을 떼고 1초 쉬면 충전 · 3초에 가득 · 다음 첫 방 피해 ×3 (단계마다 ×1 더)"), new[] { "c_spin" }, 2, 400, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("s_recycle", "claw", Loc.T("연료 재활용"), Loc.T("연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 연료 회복은 모두 합쳐 한 판 최대 연료의 25%"), new[] { "s_tanker" }, 2, 300, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("e_brink", "eco", Loc.T("벼랑 끝"), Loc.T("연료 3초 남으면 부순 고철 ×2 (단계마다 +1초)"), new[] { "e_convoy" }, 2, 900, 2.0, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
@@ -243,19 +243,19 @@ namespace SalvageRun.Orbit.Sim
             { "c_rad", new TreeSpot { par = "c_pow", tile = 2, x = 4, y = 3, dx = 1, dy = 0 } },
             { "c_spd", new TreeSpot { par = "c_pow", tile = 2, x = 6, y = -1, dx = 1, dy = 0 } },
             { "c_fuel", new TreeSpot { par = "R", tile = 0, x = -2, y = 11, dx = -1, dy = 0 } },
-            { "c_breath", new TreeSpot { par = "c_spin", tile = 3, x = 11, y = -4, dx = 1, dy = 0 } },
+            { "c_breath", new TreeSpot { par = "c_spin", tile = 3, x = 11, y = -5, dx = 1, dy = 0 } },
             { "s_recycle", new TreeSpot { par = "s_tanker", tile = 3, x = -8, y = 11, dx = -1, dy = 0 } },
             { "e_brink", new TreeSpot { par = "e_convoy", tile = 3, x = -11, y = 0, dx = -1, dy = 0 } },
             { "e_bounty", new TreeSpot { par = "e_convoy", tile = 2, x = -10, y = 2, dx = -1, dy = 0 } },
             { "b_manual", new TreeSpot { par = "b_br", tile = 4, x = -40, y = -42, dx = 1, dy = 0 } },
-            { "b_ignite", new TreeSpot { par = "b_det", tile = 1, x = 8, y = -11, dx = 1, dy = 0 } },
+            { "b_ignite", new TreeSpot { par = "b_det", tile = 1, x = 8, y = -12, dx = 1, dy = 0 } },
             { "f_perma", new TreeSpot { par = "w_frz", tile = 1, x = 4, y = 10, dx = 1, dy = 0 } },
             { "d_escort", new TreeSpot { par = "d_n", tile = 5, x = -7, y = 4, dx = -1, dy = 0 } },
             { "r_roam", new TreeSpot { par = "p_mars", tile = 1, x = -4, y = -10, dx = -1, dy = 0 } },
             { "e_split", new TreeSpot { par = "e_guard", tile = 1, x = -17, y = 0, dx = -1, dy = 0 } },
             { "e_first", new TreeSpot { par = "a_open", tile = 1, x = -5, y = -3, dx = -1, dy = 0 } },
             { "d_mark", new TreeSpot { par = "d_sig", tile = 3, x = -15, y = 7, dx = -1, dy = 0 } },
-            { "c_spin", new TreeSpot { par = "c_spd", tile = 2, x = 8, y = -3, dx = 1, dy = 0 } },   // 🔥 10-19 빔 증폭 둘째 칸 왼쪽
+            { "c_spin", new TreeSpot { par = "c_spd", tile = 2, x = 8, y = -4, dx = 1, dy = 0 } },   // 🔥 10-19 빔 증폭 둘째 칸 왼쪽
             { "c_crit", new TreeSpot { par = "c_spd", tile = 2, x = 10, y = 0, dx = 1, dy = 0 } },
             { "c_double", new TreeSpot { par = "c_spd", tile = 4, x = 10, y = -2, dx = 1, dy = 0 } },
             { "c_magnet", new TreeSpot { par = "c_rad", tile = 3, x = 7, y = 2, dx = 1, dy = 0 } },
@@ -263,27 +263,27 @@ namespace SalvageRun.Orbit.Sim
             { "d_n", new TreeSpot { par = "R", tile = 0, x = -2, y = 5, dx = -1, dy = 0 } },
             { "d_spd", new TreeSpot { par = "d_n", tile = 2, x = -7, y = 7, dx = -1, dy = 0 } },
             { "d_reach", new TreeSpot { par = "d_n", tile = 4, x = -6, y = 6, dx = -1, dy = 0 } },
-            { "d_mag", new TreeSpot { par = "d_spd", tile = 3, x = -13, y = 9, dx = -1, dy = 0 } },
+            { "d_mag", new TreeSpot { par = "d_spd", tile = 3, x = -14, y = 9, dx = -1, dy = 0 } },
             { "d_sig", new TreeSpot { par = "d_spd", tile = 5, x = -12, y = 6, dx = -1, dy = 0 } },
             { "d_grade", new TreeSpot { par = "d_reach", tile = 3, x = -9, y = 5, dx = -1, dy = 0 } },
             { "d_fix", new TreeSpot { par = "d_mag", tile = 2, x = -16, y = 8, dx = -1, dy = 0 } },
             { "d_pair", new TreeSpot { par = "d_sig", tile = 3, x = -15, y = 5, dx = -1, dy = 0 } },
             { "d_fact", new TreeSpot { par = "d_pair", tile = 1, x = -16, y = 4, dx = -1, dy = 0 } },
-            { "b_n", new TreeSpot { par = "R", tile = 0, x = 2, y = -7, dx = 1, dy = 0 } },
+            { "b_n", new TreeSpot { par = "R", tile = 0, x = 2, y = -8, dx = 1, dy = 0 } },
             { "c_find", new TreeSpot { par = "c_fuel", tile = 5, x = -7, y = 10, dx = -1, dy = 0 } },
-            { "s_speed", new TreeSpot { par = "b_n", tile = 4, x = 7, y = -6, dx = 1, dy = 0 } },
-            { "b_pr", new TreeSpot { par = "b_n", tile = 2, x = 4, y = -4, dx = 1, dy = 0 } },
-            { "b_cap", new TreeSpot { par = "b_n", tile = 4, x = 6, y = -8, dx = 1, dy = 0 } },
-            { "b_pf", new TreeSpot { par = "b_pr", tile = 5, x = 9, y = -5, dx = 1, dy = 0 } },
-            { "b_br", new TreeSpot { par = "b_cap", tile = 3, x = 9, y = -9, dx = 1, dy = 0 } },
-            { "b_chain", new TreeSpot { par = "b_br", tile = 2, x = 11, y = -10, dx = 1, dy = 0 } },
-            { "b_pack", new TreeSpot { par = "b_chain", tile = 5, x = 16, y = -11, dx = 1, dy = 0 } },
+            { "s_speed", new TreeSpot { par = "b_n", tile = 4, x = 7, y = -7, dx = 1, dy = 0 } },
+            { "b_pr", new TreeSpot { par = "b_n", tile = 2, x = 4, y = -5, dx = 1, dy = 0 } },
+            { "b_cap", new TreeSpot { par = "b_n", tile = 4, x = 6, y = -9, dx = 1, dy = 0 } },
+            { "b_pf", new TreeSpot { par = "b_pr", tile = 5, x = 9, y = -6, dx = 1, dy = 0 } },
+            { "b_br", new TreeSpot { par = "b_cap", tile = 3, x = 9, y = -10, dx = 1, dy = 0 } },
+            { "b_chain", new TreeSpot { par = "b_br", tile = 2, x = 11, y = -11, dx = 1, dy = 0 } },
+            { "b_pack", new TreeSpot { par = "b_chain", tile = 5, x = 16, y = -12, dx = 1, dy = 0 } },
             { "o_wide", new TreeSpot { par = "c_fuel", tile = 1, x = -3, y = 9, dx = -1, dy = 0 } },
             { "e_val", new TreeSpot { par = "R", tile = 0, x = -2, y = 0, dx = -1, dy = 0 } },
             { "e_convoy", new TreeSpot { par = "e_att", tile = 1, x = -8, y = 1, dx = -1, dy = 0 } },
             { "s_tanker", new TreeSpot { par = "c_fuel", tile = 2, x = -5, y = 12, dx = -1, dy = 0 } },
-            { "b_tank", new TreeSpot { par = "b_n", tile = 3, x = 4, y = -9, dx = 1, dy = 0 } },
-            { "b_det", new TreeSpot { par = "b_tank", tile = 3, x = 7, y = -10, dx = 1, dy = 0 } },
+            { "b_tank", new TreeSpot { par = "b_n", tile = 3, x = 4, y = -10, dx = 1, dy = 0 } },
+            { "b_det", new TreeSpot { par = "b_tank", tile = 3, x = 7, y = -11, dx = 1, dy = 0 } },
             { "e_vault", new TreeSpot { par = "e_val", tile = 4, x = -9, y = 3, dx = -1, dy = 0 } },
             { "e_att", new TreeSpot { par = "e_val", tile = 5, x = -7, y = -1, dx = -1, dy = 0 } },
             { "e_quest", new TreeSpot { par = "e_val", tile = 2, x = -40, y = -40, dx = 1, dy = 0 } },
@@ -313,7 +313,7 @@ namespace SalvageRun.Orbit.Sim
             { "m_fuel", new TreeSpot { par = "k_claw", tile = 1, x = 17, y = -4, dx = 1, dy = 0 } },
             { "m_drone", new TreeSpot { par = "k_drone", tile = 1, x = -19, y = 4, dx = -1, dy = 0 } },
             { "m_dcount", new TreeSpot { par = "k_drone", tile = 1, x = -22, y = 4, dx = -1, dy = 0 } },
-            { "m_bh", new TreeSpot { par = "k_bh", tile = 1, x = 12, y = -6, dx = 1, dy = 0 } },
+            { "m_bh", new TreeSpot { par = "k_bh", tile = 1, x = 12, y = -7, dx = 1, dy = 0 } },
             { "m_val", new TreeSpot { par = "k_eco", tile = 1, x = -14, y = -4, dx = -1, dy = 0 } },
             { "m_route", new TreeSpot { par = "k_route", tile = 1, x = -7, y = -13, dx = -1, dy = 0 } },
             { "w_laser_x", new TreeSpot { par = "w_laser_e", tile = 3, x = 12, y = 7, dx = 1, dy = 0 } },
@@ -335,7 +335,7 @@ namespace SalvageRun.Orbit.Sim
             { "e_shop", new TreeSpot { par = "e_save", tile = 2, x = -9, y = -2, dx = -1, dy = 0 } },
             { "k_claw", new TreeSpot { par = "c_over", tile = 1, x = 16, y = -2, dx = 1, dy = 0 } },
             { "k_drone", new TreeSpot { par = "d_fact", tile = 2, x = -18, y = 3, dx = -1, dy = 0 } },
-            { "k_bh", new TreeSpot { par = "s_speed", tile = 4, x = 11, y = -7, dx = 1, dy = 0 } },
+            { "k_bh", new TreeSpot { par = "s_speed", tile = 4, x = 11, y = -8, dx = 1, dy = 0 } },
             { "k_eco", new TreeSpot { par = "e_used", tile = 3, x = -13, y = -5, dx = -1, dy = 0 } },
             { "k_route", new TreeSpot { par = "p_sat", tile = 1, x = -6, y = -14, dx = -1, dy = 0 } },
             { "w_slot2", new TreeSpot { par = "w_hub", tile = 1, x = 3, y = 16, dx = 1, dy = 0 } },
@@ -343,12 +343,12 @@ namespace SalvageRun.Orbit.Sim
             { "q_rage", new TreeSpot { par = "a_big", tile = 3, x = -15, y = -9, dx = -1, dy = 0 } },
             { "q_front", new TreeSpot { par = "e_tip", tile = 3, x = -15, y = -3, dx = -1, dy = 0 } },
             { "q_debt", new TreeSpot { par = "e_guard", tile = 1, x = -17, y = 2, dx = -1, dy = 0 } },
-            { "q_meteor", new TreeSpot { par = "b_chain", tile = 5, x = 16, y = -9, dx = 1, dy = 0 } },
-            { "q_sling", new TreeSpot { par = "b_pack", tile = 5, x = 21, y = -12, dx = 1, dy = 0 } },
+            { "q_meteor", new TreeSpot { par = "b_chain", tile = 5, x = 16, y = -10, dx = 1, dy = 0 } },
+            { "q_sling", new TreeSpot { par = "b_pack", tile = 5, x = 21, y = -13, dx = 1, dy = 0 } },
             { "q_tour", new TreeSpot { par = "p_sat", tile = 1, x = -6, y = -11, dx = -1, dy = 0 } },
             { "q_rock", new TreeSpot { par = "p_jup", tile = 1, x = -7, y = -11, dx = -1, dy = 0 } },
             { "q_gold", new TreeSpot { par = "o_wide", tile = 5, x = -8, y = 8, dx = -1, dy = 0 } },
-            { "q_lazy", new TreeSpot { par = "d_fix", tile = 3, x = -19, y = 7, dx = -1, dy = 0 } },
+            { "q_lazy", new TreeSpot { par = "c_spin", tile = 3, x = 11, y = -3, dx = 1, dy = 0 } },
             { "w_vac", new TreeSpot { par = "w_hub", tile = 1, x = 2, y = 8, dx = 1, dy = 0 } },
             { "w_vac_u", new TreeSpot { par = "w_vac", tile = 1, x = 3, y = 7, dx = 1, dy = 0 } },
             { "w_vac_a", new TreeSpot { par = "w_vac_u", tile = 2, x = 5, y = 6, dx = 1, dy = 0 } },
@@ -383,13 +383,13 @@ namespace SalvageRun.Orbit.Sim
             { "w_rail_a", new TreeSpot { par = "w_rail_u", tile = 2, x = 10, y = 17, dx = 1, dy = 0 } },
             { "x_claw_arm", new TreeSpot { par = "c_magnet", tile = 3, x = 10, y = 1, dx = 1, dy = 0 } },
             { "x_arm_drone", new TreeSpot { par = "d_grade", tile = 3, x = -12, y = 4, dx = -1, dy = 0 } },
-            { "x_drone_bh", new TreeSpot { par = "d_fix", tile = 3, x = -19, y = 9, dx = -1, dy = 0 } },
-            { "x_bh_eco", new TreeSpot { par = "k_bh", tile = 1, x = 15, y = -6, dx = 1, dy = 0 } },
+            { "x_drone_bh", new TreeSpot { par = "d_fix", tile = 3, x = -19, y = 7, dx = -1, dy = 0 } },
+            { "x_bh_eco", new TreeSpot { par = "k_bh", tile = 1, x = 15, y = -7, dx = 1, dy = 0 } },
             { "x_eco_route", new TreeSpot { par = "e_tip", tile = 3, x = -15, y = -1, dx = -1, dy = 0 } },
             { "x_route_claw", new TreeSpot { par = "c_double", tile = 5, x = 15, y = -3, dx = 1, dy = 0 } },
             { "i_claw", new TreeSpot { par = "k_claw", tile = 1, x = 17, y = -3, dx = 1, dy = 0 } },
             { "i_drone", new TreeSpot { par = "k_drone", tile = 1, x = -19, y = 2, dx = -1, dy = 0 } },
-            { "i_bh", new TreeSpot { par = "k_bh", tile = 1, x = 12, y = -8, dx = 1, dy = 0 } },
+            { "i_bh", new TreeSpot { par = "k_bh", tile = 1, x = 12, y = -9, dx = 1, dy = 0 } },
             { "i_eco", new TreeSpot { par = "k_eco", tile = 1, x = -14, y = -6, dx = -1, dy = 0 } },
             { "i_route", new TreeSpot { par = "k_route", tile = 1, x = -7, y = -15, dx = -1, dy = 0 } },
         };
@@ -491,37 +491,37 @@ namespace SalvageRun.Orbit.Sim
         {
             { "c_pow", new[] { Loc.T("산탄 위력"), Loc.T("알 하나 피해 +1 (단계마다) · 가까이 쏠수록 강함") } },
             { "c_rad", new[] { Loc.T("산탄 퍼짐"), Loc.T("퍼지는 원 반지름 +6 (단계마다) · 처음부터 38") } },
-            { "c_spd", new[] { Loc.T("산탄 증폭"), Loc.T("산탄 화력 +10% (단계마다)") } },
+            { "c_spd", new[] { Loc.T("산탄 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
         static readonly System.Collections.Generic.Dictionary<string, string[]> HarpoonNode = new System.Collections.Generic.Dictionary<string, string[]>
         {
             { "c_pow", new[] { Loc.T("작살 위력"), Loc.T("작살 피해 +1 (단계마다) · 첫 방 ×2.5 · 튈 때마다 10%씩 약해짐") } },
             { "c_rad", new[] { Loc.T("작살 튀기"), Loc.T("튀는 수 +2 · 튀는 반경 +15 (단계마다) · 처음 3개, 먼 행성일수록 +1") } },
-            { "c_spd", new[] { Loc.T("작살 증폭"), Loc.T("작살 화력 +10% (단계마다)") } },
+            { "c_spd", new[] { Loc.T("작살 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
         static readonly System.Collections.Generic.Dictionary<string, string[]> MissileNode = new System.Collections.Generic.Dictionary<string, string[]>
         {
             { "c_pow", new[] { Loc.T("미사일 위력"), Loc.T("미사일 한 발 피해 +1 (단계마다)") } },
             { "c_rad", new[] { Loc.T("탐지 범위 · 발 수"), Loc.T("한 번에 미사일 +1발 · 고르는 범위 +10 (단계마다) · 처음 4발") } },   // 10-10 사장님 「발 수는 범위 쪽에」
-            { "c_spd", new[] { Loc.T("미사일 증폭"), Loc.T("미사일 화력 +10% (단계마다)") } },
+            { "c_spd", new[] { Loc.T("미사일 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
         static readonly System.Collections.Generic.Dictionary<string, string[]> FrostNode = new System.Collections.Generic.Dictionary<string, string[]>
         {
             { "c_pow", new[] { Loc.T("서리 위력"), Loc.T("서리 피해 +1 (단계마다) · 언 잔해 피해 2배") } },
             { "c_rad", new[] { Loc.T("서리 원"), Loc.T("서리 원 반지름 +6 (단계마다) · 처음 44") } },
-            { "c_spd", new[] { Loc.T("냉기 증폭"), Loc.T("서리 화력 +10% (단계마다)") } },
+            { "c_spd", new[] { Loc.T("냉기 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
         static readonly System.Collections.Generic.Dictionary<string, string[]> ClusNode = new System.Collections.Generic.Dictionary<string, string[]>
         {
             { "c_pow", new[] { Loc.T("포탄 위력"), Loc.T("포탄 · 파편 피해 +1 (단계마다)") } },
             { "c_rad", new[] { Loc.T("파편 수"), Loc.T("포탄 폭발 +5 (단계마다) · 세 단계마다 파편 하나 더 · 처음 넷") } },
-            { "c_spd", new[] { Loc.T("분열 증폭"), Loc.T("포탄 화력 +10% (단계마다)") } },
+            { "c_spd", new[] { Loc.T("분열 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
         static readonly System.Collections.Generic.Dictionary<string, string[]> TeslaNode = new System.Collections.Generic.Dictionary<string, string[]>
         {
             { "c_pow", new[] { Loc.T("전기 위력"), Loc.T("번개 · 터지는 피해 +1 (단계마다)") } },
             { "c_rad", new[] { Loc.T("구체 크기"), Loc.T("번개가 닿는 범위 +10 · 터지는 범위 +8 (단계마다) · 세 단계마다 번개 한 줄 더") } },
-            { "c_spd", new[] { Loc.T("전기 증폭"), Loc.T("전기 화력 +10% (단계마다)") } },
+            { "c_spd", new[] { Loc.T("전기 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
         System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == 1 ? ScatterNode : Ship == 2 ? HarpoonNode : Ship == 3 ? TeslaNode : Ship == 4 ? MissileNode : Ship == 5 ? FrostNode : Ship == 6 ? ClusNode : null;
         public string NodeName(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;

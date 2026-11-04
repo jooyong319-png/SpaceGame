@@ -17,7 +17,8 @@ namespace SalvageRun.Orbit.Sim
     {
         public double price = 100, shares, cost;                          // cost = 들고 있는 주식에 들인 돈 (평균 매수가 = cost / shares)
         public float co, ch, cl;                                          // 서고 있는 봉
-        public float push; public int pushLeft;                           // 뉴스 여파 — 봉마다 더해지는 기울기 · 남은 봉
+        public float push; public int pushLeft;
+        public double sold;                                               // 판매로 내린 몫 (로그) — 개미의 기도는 이만큼 바닥을 낮춰 본다 (11-04 GPT 「팔고 기다렸다 다시 팔기」)                           // 뉴스 여파 — 봉마다 더해지는 기울기 · 남은 봉
         public List<StockCandle> hist = new List<StockCandle>();
     }
 
@@ -42,7 +43,7 @@ namespace SalvageRun.Orbit.Sim
     public class Market
     {
         public const float CandleSec = 6f;
-        public static double RevertK = 0.02, PriceFloor = 0.35, ImpactK = 0.06;   // ♻ 11-04 임시 값 — 사장님 플레이로 맞춘다 · 바닥 시세 · 많이 사고팔 때 움직임
+        public static double FloorK = 0.3, RevertK = 0.02, PriceFloor = 0.35, ImpactK = 0.06;   // ♻ 11-04 임시 값 — 사장님 플레이로 맞춘다 · 바닥 시세 · 많이 사고팔 때 움직임
         public const int Keep = 240;                                    // 1분 봉 24개 (증권 방 09-24)
         public static readonly StockDef[] Defs =
         {
@@ -124,7 +125,8 @@ namespace SalvageRun.Orbit.Sim
         void Wiggle(int i, StockState s, double dt, double extra = 0)
         {
             var d = Defs[i]; double k = dt / CandleSec;
-            double drift = d.mu + extra + (s.pushLeft > 0 ? s.push : 0) - RevertK * Math.Log(Math.Max(0.01, s.price));   // ♻ 1 쪽으로 돌아온다 (고철은 오르기만 하면 안 된다)
+            double drift = d.mu + (s.pushLeft > 0 ? s.push : 0) - RevertK * Math.Log(Math.Max(0.01, s.price)) + (extra > 0 && s.price < extra * Math.Exp(-s.sold) ? FloorK * Math.Log(extra * Math.Exp(-s.sold) / s.price) : 0);   // extra = 개미의 기도 바닥 (판매 하락분은 빼고)
+            s.sold *= Math.Max(0, 1 - RevertK * k);   // ♻ 1 쪽으로 돌아온다 (고철은 오르기만 하면 안 된다)
             s.price *= Math.Exp(drift * k - 0.5 * d.vol * d.vol * k + d.vol * Math.Sqrt(k) * N());
             s.price = Math.Max(PriceFloor, s.price);
             s.ch = Math.Max(s.ch, (float)s.price); s.cl = Math.Min(s.cl, (float)s.price);
@@ -171,6 +173,7 @@ namespace SalvageRun.Orbit.Sim
         public void GameEvent(string head, string body, string[] up, string[] down, float size) => Publish(head, body, up, down, size, false);
 
         /// <summary>시간이 흐른다. 돌려주는 값 = 배당 · 자동 매도로 들어온 돈</summary>
+        public int LuckN;   // 행운의 부적이 막은 수 (알림용)
         public double Update(double dt, double holdDrift, double luck, double fee, double divBonus)
         {
             double got = 0;
@@ -183,7 +186,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     var good = new List<int>();
                     for (int k = 0; k < NewsBook.Length; k++) if (!HitsHeld(NewsBook[k].down)) good.Add(k);
-                    if (good.Count > 0) nd = NewsBook[good[rng.Next(good.Count)]];
+                    if (good.Count > 0) { nd = NewsBook[good[rng.Next(good.Count)]]; LuckN++; }
                 }
                 Publish(nd.head, nd.body, nd.up, nd.down, nd.size, nd.rumor); RollNews();
             }
@@ -210,7 +213,7 @@ namespace SalvageRun.Orbit.Sim
             if (money <= 0) return 0;
             var s = M.st[i];
             s.shares += money * (1 - fee) / s.price; s.cost += money;
-            if (refMoney > 0) { s.price *= Math.Exp(ImpactK * money / refMoney); }   // ♻ 많이 사면 오른다
+            if (refMoney > 0) { s.price *= Math.Exp(ImpactK * money / refMoney); s.sold = Math.Max(0, s.sold - ImpactK * money / refMoney); }   // ♻ 많이 사면 오른다
             return money;
         }
         public double Sell(int i, double frac, double fee, double refMoney = 0)
@@ -220,7 +223,7 @@ namespace SalvageRun.Orbit.Sim
             frac = Math.Min(1, Math.Max(0, frac));
             double sh = s.shares * frac, got = sh * s.price * (1 - fee);
             s.cost *= 1 - frac; s.shares -= sh;
-            if (refMoney > 0) s.price = Math.Max(PriceFloor, s.price * Math.Exp(-ImpactK * sh * s.price / refMoney));   // ♻ 많이 팔면 내린다 · 다음 출동 동안 RevertK 로 회복
+            if (refMoney > 0) { double p0 = s.price; s.price = Math.Max(PriceFloor, s.price * Math.Exp(-ImpactK * sh * s.price / refMoney)); s.sold += Math.Log(p0 / s.price); }   // ♻ 많이 팔면 내린다 · 다음 출동 동안 RevertK 로 회복
             if (s.shares < 1e-9) { s.shares = 0; s.cost = 0; }
             return got;
         }

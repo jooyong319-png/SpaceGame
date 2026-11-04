@@ -57,7 +57,8 @@ namespace SalvageRun.Orbit.Sim
         public void MarketTick(double dt)
         {
             if (!StockOpen || Mk == null) return;
-            S.cash += Mk.Update(dt, Lv("a_auto") > 0 ? 0.0008 : 0, LuckAt, StockFee, StockDiv);
+            int luck0 = Mk.LuckN; S.cash += Mk.Update(dt, Lv("a_auto") > 0 ? 0.8 : 0, LuckAt, StockFee, StockDiv);   // 개미의 기도 = 바닥 0.8 아래 회복
+            if (Mk.LuckN > luck0 && R != null) Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("행운의 부적 · 악재 회피"));
         }
         string Mk_ScrapName() => Market.Defs[Math.Max(0, S.orbit)].name;
         public double ScrapRef => Math.Max(100, S.runAvg * 2) / Math.Max(0.33, CutRate / 0.3);   // ♻ 물량 조절 · 금니 — 많이 팔 때 덜 내려감 (옛 상환 몫 값을 그대로 비율로)   // ♻ 시세가 얼마나 움직이나의 기준 — 판 벌이 두 번 몫

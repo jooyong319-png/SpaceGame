@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit.Sim
             vacMul = (u >= 2 ? 1.6 : 1.3) + 0.2 * We("vac");
             for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
             {
-                var d = r.junk[ji]; if (d.dead || Types[d.k].big) continue;
+                var d = r.junk[ji]; if (d.dead || (Types[d.k].big && Lv("w_vac_x") <= 0)) continue;
                 double dx = cx - d.x, dy = cy - d.y, dist = Math.Sqrt(dx * dx + dy * dy);
                 if (dist > rad + Rad(d)) continue;
                 if (!d.free) { d.free = true; d.vx = d.vy = 0; }
@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit.Sim
         void MineLay()
         {
             var r = R; int u = Lv("w_mine_u");
-            int cap = 3 + (u >= 1 ? 2 : 0) + We("mine");
+            int cap = (3 + (u >= 1 ? 2 : 0) + We("mine")) * (Lv("w_mine_x") > 0 ? 2 : 1);
             if (r.mines.Count >= cap) r.mines.RemoveAt(0);
             r.mines.Add(new Blast { mul = wMul, x = r.ax, y = r.ay, t = 0.4, R = (45 + 0.25 * ClawR) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
             Emit(SwEv.Ring, r.ax, r.ay, 18, 3);
@@ -131,7 +131,7 @@ namespace SalvageRun.Orbit.Sim
             double ax = r.ax, ay = r.ay, R0 = (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk });
-            int n = ClusN;
+            int n = ClusN * (Lv("w_clus_x") > 0 ? 2 : 1);
             var targets = new List<Junk>();
             if (u >= 2) { foreach (var d in r.junk) if (!d.dead) { double dx = d.x - ax, dy = d.y - ay; if (dx * dx + dy * dy < 130 * 130) targets.Add(d); } }
             for (int k = 0; k < n; k++)
@@ -167,7 +167,7 @@ namespace SalvageRun.Orbit.Sim
             for (int ji = 0, jn = R.junk.Count; ji < jn && ji < R.junk.Count; ji++)
             {
                 var q = R.junk[ji]; if (q.dead || q == d) continue;
-                double dx = q.x - d.x, dy = q.y - d.y; if (dx * dx + dy * dy > 34 * 34) continue;
+                double dx = q.x - d.x, dy = q.y - d.y, sr = Lv("w_frz_x") > 0 ? 68 : 34; if (dx * dx + dy * dy > sr * sr) continue;
                 if (awk && q.frz <= 0) q.frz = 2;
                 if (q.sig == GateSig && !GateReady) continue;
                 { int sd = Math.Max(1, RoundP(Pow * 0.6)); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
@@ -183,7 +183,7 @@ namespace SalvageRun.Orbit.Sim
             double ax = r.ax, ay = r.ay;
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { mul = wMul, wid = 6, x = ax, y = ay, t = 0.35, R = 42 + 0.2 * ClawR, w = true });
-            int n = 6 + (u >= 1 ? 3 : 0) + 2 * We("clus");
+            int n = (6 + (u >= 1 ? 3 : 0) + 2 * We("clus")) * (Lv("w_clus_x") > 0 ? 2 : 1);
             var targets = new List<Junk>();
             if (u >= 2) { foreach (var d in r.junk) if (!d.dead) { double dx = d.x - ax, dy = d.y - ay; if (dx * dx + dy * dy < 150 * 150) targets.Add(d); } }
             for (int k = 0; k < n; k++)
@@ -214,6 +214,7 @@ namespace SalvageRun.Orbit.Sim
             }
             Emit(SwEv.Ring, cx, cy, Rr, 2);
             r.pend.Add(new Blast { mul = wMul, wid = 7, x = cx, y = cy, t = 0.55, R = 50 + (u >= 2 ? Math.Min(60, n * 1.5) : 0), w = true });
+            if (Lv("w_mag_x") > 0) r.pend.Add(new Blast { mul = wMul, wid = 7, x = cx, y = cy, t = 0.9, R = 65, w = true });   // ✦ 한 번 더
             if (awk && !r.holding) { r.magHole = 0.6; r.magX = cx; r.magY = cy; }
             OnHit(1);
         }
@@ -227,6 +228,7 @@ namespace SalvageRun.Orbit.Sim
             double ux = dx0 / L0, uy = dy0 / L0, len = L0 + 420 + 120 * We("rail");
             RailLine(sx, sy, ux, uy, len, u >= 2);
             if (awk || We("rail") >= 3) { double ex = sx + ux * (L0 + 40), ey = sy + uy * (L0 + 40), a = Math.Atan2(uy, ux) + Math.PI + Rnd(-0.6, 0.6); RailLine(ex, ey, Math.Cos(a), Math.Sin(a), 360, u >= 2); }
+            if (Lv("w_rail_x") > 0) { double ex = sx + ux * L0, ey = sy + uy * L0, a = Math.Atan2(uy, ux) + Math.PI * 0.5 * (Rnd() < 0.5 ? 1 : -1) + Rnd(-0.4, 0.4); RailLine(ex, ey, Math.Cos(a), Math.Sin(a), 360, u >= 2); }   // ✦ 끝에서 한 번 더
             OnHit(1);
         }
         void RailLine(double sx, double sy, double ux, double uy, double len, bool grow)
@@ -271,7 +273,7 @@ namespace SalvageRun.Orbit.Sim
             if (r.clickCd > 0) r.clickCd -= dt;
             BountyTick(dt);
             bool spinHeld = Lv("c_spin") > 0 && (ManualFire ? FireHeld : MouseHeld) && r.fuel > 0;   // 🔥 예열 포신 — 누르고 있으면 달아오르고 떼면 두 배로 빨리 식는다
-            r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : Math.Max(0, r.spin - dt * 2);
+            r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : r.t - r.lastPress <= 0.35 ? r.spin : Math.Max(0, r.spin - dt * 2);   // 연타 중엔 안 식음 (★ 연타 장인과 같이 쓰게 · 11-04)
             for (int cw = 1; cw <= 5; cw += 2)                                  // 이어서 쏘는 확률 효과 (레이저 1 · 청소기 3 · 냉동 5)
                 if (r.chan[cw] > 0) { r.chan[cw] -= dt; r.chanNext[cw] -= dt; if (r.chanNext[cw] <= 0) { r.chanNext[cw] = Gap * 0.25; Emit(SwEv.Proc, r.chanX[cw], r.chanY[cw], cw, 2); FireAt(cw, r.chanX[cw], r.chanY[cw]); } }   // kk 2 = 이어 쏘기 (포대만)
             if (r.next > 0) return;
@@ -390,7 +392,7 @@ namespace SalvageRun.Orbit.Sim
 
         // 🔴 레이저 — 청소선에서 조준점 너머까지. 네 배 자주 · 한 번은 화력의 0.3 (소수는 확률로)
         // 🔴 레이저 — 빔은 조준점에서 멈추고 끝의 작은 원만 태운다 (09-24 사장님: 화면 끝까지 한 줄로 쓸던 것이 말이 안 됐다)
-        public double LaserR => (12 + 0.25 * Math.Max(ClawR, PickR * 0.6)) * (Lv("w_laser_u") >= 1 ? 1.4 : 1) * (Lv("w_laser_a") > 0 ? 1.5 : 1) * (1 + 0.2 * We("laser"));
+        public double LaserR => (12 + 0.25 * Math.Max(ClawR, PickR * 0.6)) * (Lv("w_laser_u") >= 1 ? 1.4 : 1) * (Lv("w_laser_a") > 0 ? 1.5 : 1) * (1 + 0.2 * We("laser")) * (Lv("w_laser_x") > 0 ? 1.5 : 1);
         void Laser()
         {
             var r = R;
@@ -424,7 +426,7 @@ namespace SalvageRun.Orbit.Sim
             foreach (var d in r.junk) { if (d.dead) continue; double dx = d.x - r.ax, dy = d.y - r.ay, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; cur = d; } }
             if (cur == null) { Emit(SwEv.Strike, r.ax, r.ay, PickR, 0); return; }
             bool crit = Rnd() < Crit;
-            int jumps = 5 + (u >= 1 ? 2 : 0) + 2 * We("chain") + (FamT(FamShock) >= 2 ? 3 : 0) + (int)Math.Round(Part("zap"));
+            int jumps = 5 + (u >= 1 ? 2 : 0) + 2 * We("chain") + (FamT(FamShock) >= 2 ? 3 : 0) + (int)Math.Round(Part("zap")); if (Lv("w_chain_x") > 0) jumps *= 2;
             double dmg = Pow * 1.3 * (crit ? CritX : 1);
             double px = ShipX, py = ShipY;
             var hit = new List<Junk>();
