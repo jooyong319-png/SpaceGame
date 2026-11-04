@@ -258,11 +258,11 @@ namespace SalvageRun.Orbit
             Frame(r, can ? Color.Lerp(hot ? SweepGame.Red : SweepGame.Amber, Color.white, pulse * 0.5f) : hot ? new Color(0.5f, 0.2f, 0.18f) : new Color(0.45f, 0.36f, 0.18f), 2);
             Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95><size=15>" + Loc.T("청구 ") + "</size>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);   // 11-01 GPT 「184 가 뭔지 모르겠다」
             string sub = S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
-            if (!can && !loanPay) sub = "<color=#ffcf6e>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;
+            if (!can && !loanPay) sub = "<color=#ffcf6e>" + KNum.Short(need) + Loc.T(" 부족") + "</color> · " + sub;   // 🧭 11-05 GPT 「49% 확보」 — 고철 합계 아래라 고철로 내는 줄 안다 · 돈이 얼마 모자란지
             if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");
             else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Fmt(need) + Loc.T(" 받아 갚기</color>");
             Lbl(new Rect(r.x, r.y + 38, r.width, 22), Fit(sub, 13, r.width - 12, center, 9), center);   // 10-18 대출 금액이 길면 홀로그램 왼쪽 밖으로 넘쳤다
-            if (loanPay) Lbl(new Rect(r.x, r.yMax + 1, r.width, 20), Fit(Loc.T("빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + " " + CutTxt(Loc.T("(판 수입 30%씩 상환)")), 11, r.width - 12, center, 8), center);
+            if (loanPay) Lbl(new Rect(r.x, r.yMax + 1, r.width, 20), Fit(Loc.T("빚 +") + KNum.Fmt(need * SweepSim.LoanMult), 11, r.width - 12, center, 8), center);
             if (dueNag > 0) Lbl(new Rect(r.x - 40, r.y - 22, r.width + 80, 18), Loc.T("<color=#ff9b8f><size=12>납부일: 먼저 갚거나 · 대출받거나 · 파산</size></color>"), center);
             if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
         }
