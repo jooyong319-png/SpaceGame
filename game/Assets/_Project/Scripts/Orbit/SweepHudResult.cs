@@ -78,9 +78,12 @@ namespace SalvageRun.Orbit
             Frame(money, SweepGame.Amber * new Color(1, 1, 1, 0.6f), 1.5f);
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
             {   // 10-08 시안 1: 무엇의 숫자인지 · 10-09 다듬기: 「-5113억 4567만」처럼 길면 칸을 넘었다 — 숫자만 칸에 맞춰 줄인다
-                string ml = Loc.T("<size=13><color=#8a93a3>돈</color></size>  ");
+                // ♻ 11-05 사장님 「출동 끝나면 돈이 -로」 — gained 는 이제 고철 개수인데 돈에서 빼며 올라가 「돈 0 − 고철 259」가 보였다 → 이번 행성 고철 보유가 올라간다
+                int sro = sim.Mk != null ? sim.S.orbit : -1;
+                string ml = sro >= 0 ? "<size=13><color=#8a93a3>" + Market.Defs[sro].name + "</color></size>  " : Loc.T("<size=13><color=#8a93a3>돈</color></size>  ");
+                double mv = sro >= 0 ? sim.Mk.M.st[sro].shares - gained * (1 - tally) : sim.S.cash - gained * (1 - tally);
                 float mlw = MoneyStyle().CalcSize(new GUIContent(ml)).x;
-                Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), ml + Fit("<color=#ffdf95>" + KNum.Fmt(sim.S.cash - gained * (1 - tally)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12), MoneyStyle());
+                Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), ml + Fit("<color=#ffdf95>" + KNum.Fmt(System.Math.Max(0, mv)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12), MoneyStyle());
             }
             big.fontSize = 20;
 
