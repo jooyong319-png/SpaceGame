@@ -275,7 +275,12 @@ namespace SalvageRun.Orbit
                     if (chipArea.width > 0 && gr.yMax > chipArea.yMin - 4 && gr.y < chipArea.yMax + 4 && gr.xMax > chipArea.xMin - 6) gr.x = Mathf.Max(8, chipArea.xMin - 6 - gr.width);   // 10-10 오른쪽 위 관문 이름표가 주식 칩을 덮었다 — 칩 왼쪽으로
                     if (stockOpen && gr.xMax > StockRect.x - 6 && gr.y < StockRect.yMax) gr.x = Mathf.Max(8, StockRect.x - 6 - gr.width);   // 10-26 4:3 에서 S 시세 창 밑에 반쯤 깔렸다 — 창 왼쪽으로
                     if (AnchorOn && gr.x < 398 && gr.yMax > 94 && gr.y < 164) gr.x = 398;   // 🥞 11-04 속보 앵커(왼쪽 위 12~392)가 이름표를 덮었다 — 오른쪽으로 피한다
-                    if (game.notices.Count > 0 && gr.x < noteBox.xMax + 6 && gr.yMax > noteBox.y && gr.y < noteBox.yMax) gr.x = noteBox.xMax + 6;   // 🥞 11-04 알림 끝을 이름표가 덮었다
+                    if (game.notices.Count > 0 && gr.x < noteBox.xMax + 6 && gr.yMax > noteBox.y && gr.y < noteBox.yMax)   // 🥞 11-04 알림 끝을 이름표가 덮었다 · 옆자리가 없으면 알림 아래로
+                    {
+                        float nRight = noteBox.xMax + 6 + gr.width;
+                        if (nRight > vw - 8 || stockOpen && nRight > StockRect.x - 6 || chipArea.width > 0 && nRight > chipArea.xMin - 6 && gr.y < chipArea.yMax + 4) gr.y = noteBox.yMax + 4;
+                        else gr.x = noteBox.xMax + 6;
+                    }
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
                     if (!sim.GateReady)
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
