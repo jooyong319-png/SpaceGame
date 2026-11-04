@@ -201,7 +201,7 @@ namespace SalvageRun.Orbit.Sim
         double wMul = 1;
         double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Rage + Grit + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)
-        public double Rage { get { if (Lv("q_rage") <= 0 || Mk == null) return 0; double v = 0, c = 0; foreach (var s in Mk.M.st) if (s.shares > 0) { v += s.shares * s.price; c += s.cost; } return c > 0 ? Math.Min(0.5, Math.Max(0, 1 - v / c)) : 0; } }   // ★ 물린 개미의 분노
+        public double Rage { get { if (Lv("q_rage") <= 0 || Mk == null) return 0; double v = 0, c = 0; foreach (var s in Mk.M.st) if (s.shares > 0) { v += s.shares * s.price; c += s.shares; } return c > 0 ? Math.Min(0.5, Math.Max(0, 1 - v / c)) : 0; } }   // ★ 물린 개미의 분노   // ♻ 11-04 분노는 평소 시세 1 기준
         public double Grit => Lv("q_debt") > 0 && S.debt > 0 ? Math.Min(0.15, S.debt / Math.Max(1, BillAmount) * 0.1) : 0;   // ★ 빚쟁이의 근성
         public double Pow => ClawDmg * DmgMul * clickMul;                                  // 무기 화력 (소수는 확률로)
         public const double DmgCap = 5e8;                                       // 🛡 10-31 한 방 한도 — 정조준 · 얼음 ×2 가 겹쳐도 int 안 (넘으면 음수 · 피해 1 · 폭발이 체력을 채웠다)
@@ -258,7 +258,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🔥 폭주 엔진 — 처음 10초 ×0.7 · 그 뒤 10초마다 +10% (최대 ×2)</summary>
         public double RampK => R == null || Part("rampage") <= 0 ? 1 : R.t < 10 ? 0.7 : Math.Min(2, 1 + 0.1 * Math.Floor(R.t / 10));
         public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val")) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * PlanetStockBonus * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
-        public double PlanetStockBonus { get { if (Lv("x_eco_route") <= 0 || Mk == null || S.orbit == 0) return 1; string[] ids = { "", "moon", "mars", "jup", "sat", "belt", "deep", "deep", "belt", "belt", "deep", "deep" }; if (ids[S.orbit] == "") return 1; for (int i = 0; i < Market.Defs.Length && i < Mk.M.st.Count; i++) if (Market.Defs[i].id == ids[S.orbit] && Mk.M.st[i].shares > 0) return 1.2; return 1; } }   // 새 행성은 종목이 없다
+        public double PlanetStockBonus { get { if (Lv("x_eco_route") <= 0 || Mk == null || S.orbit < 0 || S.orbit >= Mk.M.st.Count) return 1; return Mk.M.st[S.orbit].price > 1 ? 1.2 : 1; } }   // ♻ 11-04 지금 행성 고철이 평소보다 비싸면
         public double CutRate => Math.Max(0.1, (Lv("e_guard") > 0 || Cr(5) > 0 ? 0.2 : 0.3) - Part("cut"));   // 화면에도 이 값 (10-31 부품 몫이 빠진 30% 로 보였다)
         public double Cut => 0;   // ♻ 11-04 사장님 「자동 상환 없에자」   // 빚이 있으면 판 수입에서 떼어 상환
     }

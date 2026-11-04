@@ -145,12 +145,12 @@ namespace SalvageRun.Orbit
                 if (v0 > 0)
                 {
                     double d = v1 - v0; string hx = d >= 0 ? "#ff5c5c" : "#5494ff";
-                    Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), Loc.T("<size=16>내 주식 이번 판</size>"), label);
+                    Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), Loc.T("<size=16>내 고철 이번 판</size>"), label);
                     Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), "<size=16><color=" + hx + ">" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "  (" + (P1(d / v0) >= 0 ? "+" : "") + P1(d / v0).ToString("0.0") + "%)</color></size>", cost);
                     ly2 += 28;
                     StockDetail(L, ref ly2, 3, (R.cut >= 1 ? 24 : 0) + (R.gateStock >= 0 && R.gateStock < Market.Defs.Length ? 46 : 0));   // 10-18 루프 Q2 — 관문 띠 · 빚 상환 줄 자리를 먼저 남기고 남는 칸에만
                 }
-                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5f6878>주식 없음 · 조종실에서 매수</color></size>"), label); ly2 += 24; }
+                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5f6878>고철 없음 · 조종실에서 구매</color></size>"), label); ly2 += 24; }
             }
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
             if (R.gateStock >= 0 && R.gateStock < Market.Defs.Length)
@@ -161,7 +161,7 @@ namespace SalvageRun.Orbit
                 Frame(gb, Color.Lerp(SweepGame.Amber, Color.white, gp * 0.3f), 2);
                 Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>"), label);
                 Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>코어 +1</color></size>"), cost);
-                string gs = "<color=#ffffff>" + Market.Defs[R.gateStock].name + "</color> " + Loc.T("<color=#ffdf95>주식 지급!</color>") + "  <color=#9ff0bf>+" + KNum.Fmt(R.gateAmt) + "</color>";   // 10-18 사장님 「~주라고 하니 이해 안 됨」 — 주 수 대신 「○○ 주식 지급!」 · 값
+                string gs = "<color=#ffffff>" + Market.Defs[R.gateStock].name + "</color> " + Loc.T("<color=#ffdf95>고철 지급!</color>") + "  <color=#9ff0bf>+" + KNum.Fmt(R.gateAmt) + "</color>";   // 10-18 사장님 「~주라고 하니 이해 안 됨」 — 주 수 대신 「○○ 주식 지급!」 · 값
                 Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(gs, 13, gb.width - 20, label, 9), label);
                 ly2 += 46;
             }

@@ -55,8 +55,8 @@ namespace SalvageRun.Orbit.Sim
                 case "att": return Loc.T("부착물 +") + Pc(v) + "%";
                 case "hole": return Loc.T("블랙홀 확률 +") + Pc(v) + "%";
                 case "combo": return Loc.T("연쇄 보너스 상한 +") + System.Math.Round(v);
-                case "cut": return Loc.T("빚 갚는 몫 −") + Pc(v) + "%";
-                case "fee0": return Loc.T("주식 수수료 0");
+                case "cut": return Loc.T("판매 하락 −") + Pc(v / 0.3) + "%";
+                case "fee0": return Loc.T("고철 수수료 0");
                 case "div": return Loc.T("배당 +") + System.Math.Round(v * 100, 3) + "%";
                 case "frost": return Loc.T("서리 원 +") + Pc(v) + "%";
                 case "frz": return Loc.T("언 잔해 피해 +") + Pc(v) + "%";
@@ -104,9 +104,9 @@ namespace SalvageRun.Orbit.Sim
             P(3, 0, Loc.T("부착물 레이더"), Loc.T("부착물 +40%"), "att", 0.4),
             P(3, 1, Loc.T("고철 감정기"), Loc.T("모든 값 +12%"), "val", 0.12),
             P(3, 3, Loc.T("심우주 레이더"), Loc.T("모든 값 +20% · 압축 고철 +50%"), "val", 0.20, "vault", 0.5),
-            P(4, 1, Loc.T("케슬러의 금니"), Loc.T("판 벌이에서 빚 갚는 데 떼 가는 몫 −10%"), "cut", 0.10),
+            P(4, 1, Loc.T("케슬러의 금니"), Loc.T("많이 팔 때 시세가 덜 내려감 (하락 −33%)"), "cut", 0.10),
             P(4, 0, Loc.T("행운 동전"), Loc.T("치명 +4% · 연쇄 보너스 상한 +30"), "crit", 0.04, "combo", 30),
-            P(4, 1, Loc.T("증권사 배지"), Loc.T("주식 수수료 0 · 배당 +0.05%"), "fee0", 1, "div", 0.0005),
+            P(4, 1, Loc.T("거래상 배지"), Loc.T("고철 수수료 0 · 배당 +0.05%"), "fee0", 1, "div", 0.0005),
             P(4, 1, Loc.T("연쇄 부적"), Loc.T("연쇄 보너스 상한 +100 (최대 ×2.5)"), "combo", 100),
             P(4, 3, Loc.T("황금 나사"), Loc.T("모든 값 +15% · 화력 +10%"), "val", 0.15, "dmg", 0.10),
             // 👑 영웅 (09-26) — 효과 둘, 전설 바로 아래. 새 번호는 맨 뒤에만
@@ -150,9 +150,9 @@ namespace SalvageRun.Orbit.Sim
             { "val",   Loc.T("모든 값 · 무엇을 부수든 받는 돈이 이만큼 더") },
             { "vault", Loc.T("압축 고철 · 노란 압축 고철을 부술 때 받는 돈이 더") },
             { "att",   Loc.T("부착물 · 잔해에 붙은 금 · 연료통 같은 부착물이 더 자주 · 더 비싸게") },
-            { "cut",   Loc.T("빚 상환 몫 · 빚이 있을 때 판 수입에서 떼 가는 비율 감소 (빚이 없으면 효과 없음)") },
-            { "fee0",  Loc.T("수수료 0 · 증권 거래 수수료 없음") },
-            { "div",   Loc.T("배당 · 출동 중 6초마다 보유 주식 값의 이 비율만큼 돈 지급") },
+            { "cut",   Loc.T("판매 하락 · 고철을 많이 팔 때 시세가 내려가는 폭 감소") },
+            { "fee0",  Loc.T("수수료 0 · 고철 거래 수수료 없음") },
+            { "div",   Loc.T("배당 · 출동 중 6초마다 들고 있는 고철 값의 이 비율만큼 돈 지급") },
             { "combo", Loc.T("연쇄 보너스 상한 · 긴 연쇄의 값 배수 상한 증가") },
             { "hole",  Loc.T("블랙홀 · 공격마다 이 확률로 블랙홀이 자동으로 열려 주변을 흡수") },
             { "frost", Loc.T("서리 원 · 냉동 빔 · 냉동선 서리가 얼리는 범위") },

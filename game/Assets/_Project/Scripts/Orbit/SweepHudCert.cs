@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             var hc = Re(ref stCeH, paperHead); hc.alignment = TextAnchor.UpperCenter;
             paperHead.fontSize = 22; hc.fontSize = 22;
-            Lbl(new Rect(r.x, r.y + 30, r.width, 32), Fit(Loc.T("궤도 항로 개통 공로주 지급!"), 22, r.width - 60, hc, 14), hc);
+            Lbl(new Rect(r.x, r.y + 30, r.width, 32), Fit(Loc.T("궤도 항로 개통 공로 고철 지급!"), 22, r.width - 60, hc, 14), hc);
             var sc = Re(ref stCeS, paperSmall); sc.alignment = TextAnchor.UpperCenter; sc.fontSize = 11;
             Lbl(new Rect(r.x, r.y + 62, r.width, 18), Loc.T("주권 · 무기명 · 양도 가능"), sc);
             GUI.DrawTexture(new Rect(r.x + 36, r.y + 84, r.width - 72, 2), texInk);
@@ -50,11 +50,11 @@ namespace SalvageRun.Orbit
             paperBody.fontSize = 16; Lbl(new Rect(r.x + 140, r.y + 104, r.width - 170, 24), Fit((R.gateName ?? "") + Loc.T(" 붕괴"), 16, r.width - 170, paperBody, 11), paperBody);
             paperSmall.fontSize = 11;
             var ws = Re(ref stCeW, paperSmall); ws.wordWrap = true;
-            Lbl(new Rect(r.x + 140, r.y + 132, r.width - 170, 50), (R.gateRoute ?? "") + Loc.T(" 항로를 민간 청소선이 열었다. 이 공로로 아래 주식을 지급함."), ws);
+            Lbl(new Rect(r.x + 140, r.y + 132, r.width - 170, 50), (R.gateRoute ?? "") + Loc.T(" 항로를 민간 청소선이 열었다. 이 공로로 아래 고철을 지급함."), ws);
             // 주식 칸
             var bx = new Rect(r.x + 36, r.y + 204, r.width - 72, 92);
             Frame(bx, ink, 2);
-            string[] k = { Loc.T("종목"), Loc.T("수량"), Loc.T("평가") };
+            string[] k = { Loc.T("고철"), Loc.T("수량"), Loc.T("평가") };
             string[] v = { Market.Defs[R.gateStock].name, R.gateShares.ToString(R.gateShares < 10 ? "0.#" : "#,0") + Loc.T("주"), "<color=#2f7a46>" + KNum.Fmt(R.gateAmt) + "</color>" };
             for (int i = 0; i < 3; i++)
             {
@@ -63,7 +63,7 @@ namespace SalvageRun.Orbit
             }
             Lbl(new Rect(bx.xMax - 104, bx.y + 31, 96, 24), Loc.T("<color=#6e46aa>+ 코어 1개</color>"), paperBody);
             paperSmall.fontSize = 10;
-            Lbl(new Rect(r.x + 36, r.y + 304, r.width - 72, 16), Loc.T("발행 · 궤도청 · 케슬러 증권 대행"), paperSmall);
+            Lbl(new Rect(r.x + 36, r.y + 304, r.width - 72, 16), Loc.T("발행 · 궤도청 · 케슬러 거래소 대행"), paperSmall);
             GUI.DrawTexture(new Rect(r.x + 190, r.y + 410, r.width - 226, 1), texInk);
             Lbl(new Rect(r.x + 190, r.y + 414, r.width - 226, 16), Loc.T("수령인 · 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
             // 도장

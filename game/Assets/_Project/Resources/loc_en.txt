@@ -110,11 +110,11 @@
 심우주 레이더	Deep Space Radar
 모든 값 +20% · 압축 고철 +50%	All values +20% · Scrap Bale satellites +50%
 케슬러의 금니	Kessler's Gold Tooth
-판 벌이에서 빚 갚는 데 떼 가는 몫 −10%	Share of run earnings taken for debt −10%
+많이 팔 때 시세가 덜 내려감 (하락 −33%)	Bulk sales drop the price less (−33%)
 행운 동전	Lucky Coin
 치명 +4% · 연쇄 보너스 상한 +30	Crit +4% · Chain bonus cap +30
-증권사 배지	Broker Badge
-주식 수수료 0 · 배당 +0.05%	Zero stock fees · Dividend +0.05%
+거래상 배지	Trader Badge
+고철 수수료 0 · 배당 +0.05%	Zero scrap fees · Dividend +0.05%
 연쇄 부적	Chain Charm
 연쇄 보너스 상한 +100 (최대 ×2.5)	Chain bonus cap +100 (up to ×2.5)
 황금 나사	Golden Screw
@@ -139,8 +139,8 @@
 모든 값 · 무엇을 부수든 받는 돈이 이만큼 더	All values · everything you break pays this much more
 압축 고철 · 노란 압축 고철을 부술 때 받는 돈이 더	Scrap Bale satellites · the yellow scrap bales pay more
 부착물 · 잔해에 붙은 금 · 연료통 같은 부착물이 더 자주 · 더 비싸게	Attachments · gold, fuel pods and other attachments appear more often and pay more
-빚 상환 몫 · 빚이 있을 때 판 수입에서 떼 가는 비율 감소 (빚이 없으면 효과 없음)	Debt share · lowers the cut taken from run earnings while in debt (no effect without debt)
-수수료 0 · 증권 거래 수수료 없음	Zero fees · no fee when trading on the Exchange
+판매 하락 · 고철을 많이 팔 때 시세가 내려가는 폭 감소	Sale drop · bulk scrap sales lower the price less
+수수료 0 · 고철 거래 수수료 없음	Zero fees · no fee when trading scrap
 배당 · 판마다 보유 주식 값의 이 비율만큼 돈 지급	Dividend · every run you get this share of your stock value as cash
 연쇄 보너스 상한 · 긴 연쇄의 값 배수 상한 증가	Chain bonus cap · raises the ceiling of the value bonus from long chains
 블랙홀 · 공격마다 이 확률로 블랙홀이 자동으로 열려 주변을 흡수	Black hole · each shot has this chance to open a black hole that pulls in nearby debris
@@ -256,20 +256,20 @@
 블랙박스(특종) 나올 확률 +10% (단계마다)	Black box (scoop) chance +10% (per level)
 적금	Savings
 판이 끝날 때 가진 돈에 이자 2% (단계마다) · 한 판 벌이만큼까지	2% interest on your cash at the end of each run (per level) · up to one run's earnings
-상환 조절	Repayment Control
-판 벌이에서 빚 갚는 데 떼 가는 몫 30% → 20%	Share of run earnings taken for debt 30% → 20%
+물량 조절	Bulk Seller
+많이 팔 때 시세가 덜 내려감 (하락 −33%)	Bulk sales drop the price less (−33%)
 중고 거래	Used Parts
 정비고 모든 칸 값 −5%	All Workshop nodes −5% cost
 증권 계좌	Brokerage Account
 궤도 증권 해금 — 조종실에서 거래, 출동 중엔 S로 시세 확인	Opens the Orbit Exchange · trade in the cockpit · press S during a run to view prices
 개미의 기도	Ant's Prayer
-보유 종목이 조금씩 더 오르는 쪽으로 움직임	Stocks you own drift a little more upward
+들고 있는 고철 시세가 조금씩 더 오르는 쪽으로 움직임	Scrap you hold drifts slightly upward in price
 내부자 정보	Insider Info
 다음 속보 미리 확인 · 시간 · 업종 · 제목	Preview the next news alert · time · sector · headline
 행운의 부적	Lucky Charm
-내 종목에 걸릴 나쁜 속보 회피 (60 · 70 · 80%)	Dodge bad news hitting your stocks (60 · 70 · 80%)
+내 고철에 걸릴 나쁜 속보 회피 (60 · 70 · 80%)	Dodge bad news on scrap you hold (60 · 70 · 80%)
 큰손 계좌	Whale Account
-수수료 감소 · 배당 추가	Lower fees · added dividends
+수수료 감소 · 들고 있는 고철에 배당 추가	Lower fees · dividends on scrap you hold
 달 항로	Moon Route
 달 궤도 해금 · 값 ×3 · 느린 궤도 · 압축 고철 많음	Unlocks lunar orbit · value ×3 · slow orbit · many scrap bales
 화성 항로	Mars Route
@@ -340,11 +340,11 @@
 ◆ 무기 공명	◆ Weapon Resonance
 모든 무기의 발동 확률 ×1.5	Trigger chance of all weapons ×1.5
 ★ 내부자 거래	★ Insider Trading
-공격 적중 시 가끔(0.5%) 보유 종목 하나 +1% · 「누군가 청소선을 보고 샀다」	Sometimes (0.5%) a hit bumps one of your stocks +1% · "someone saw the sweeper and bought"
+공격 적중 시 가끔(0.5%) 들고 있는 고철 하나 시세 +1% · 「누군가 청소선을 보고 샀다」	Hits sometimes (0.5%) push one scrap you hold +1% · "someone saw the sweeper and bought"
 ★ 물린 개미의 분노	★ Bagholder's Rage
-내 주식 손해가 클수록 화력 증가 (손해 % 만큼 · 최대 +50%)	The more your stocks are down, the higher your firepower (by the loss % · up to +50%)
+들고 있는 고철 시세가 평소(1)보다 낮을수록 화력 증가 (낮은 % 만큼 · 최대 +50%)	The further your held scrap trades below normal (1), the more firepower (up to +50%)
 ★ 1면 조작	★ Front Page Rigging
-출동이 끝나면 궤도일보 1면을 둘 중 선택 · 고른 기사가 주가에 영향	After a run, pick tomorrow's Orbit Daily front page from two · the story moves prices
+출동이 끝나면 궤도일보 1면을 둘 중 선택 · 고른 기사가 고철 시세에 영향	After a run, pick tomorrow's Orbit Daily front page from two · the story moves scrap prices
 ★ 빚쟁이의 근성	★ Debtor's Grit
 빚이 많을수록 화력 증가 (최대 +15%)	The more debt, the higher your firepower (up to +15%)
 ★ 운석 호출	★ Meteor Call
@@ -352,7 +352,7 @@
 ★ 중력 새총	★ Gravity Slingshot
 블랙홀 폭발 시 흡수한 잔해를 사방으로 발사	When a black hole bursts, it fires the swallowed debris in all directions
 ★ 관광 명소	★ Tourist Spot
-한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고리 관광 주가 ↑	Exceed a chain of 100 in one run to draw tourists · Saturn Ring Tours stock ↑
+한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고철 시세 ↑	Exceed a chain of 100 in one run to draw tourists · Saturn Scrap price ↑
 ★ 떠돌이 소행성	★ Rogue Asteroid
 가끔 소행성 출현 · 부수면 코어(40%) 또는 돈 뭉치	Sometimes an asteroid drifts in · break it for a core (40%) or a wad of cash
 ★ 황금 잔해	★ Golden Debris
@@ -404,7 +404,7 @@
 ◆ 교차: 파산 보험	◆ Cross: Bankruptcy Insurance
 파산 시 돈의 10%와 가장 좋은 부품 하나를 다음 대로 승계 (블랙홀 × 경영)	On bankruptcy, carry 10% of your cash and your best part to the next company (Black Hole × Business)
 ◆ 교차: 행성 투자	◆ Cross: Planet Investing
-지금 궤도 행성의 종목(달 · 화성 · 목성 · 토성)을 들고 있으면 그 판 값 +20% (경영 × 항로)	Holding the current planet's stock (Moon · Mars · Jupiter · Saturn) gives +20% value that run (Business × Routes)
+지금 궤도 행성의 고철 시세가 평소(1)보다 높으면 그 판 값 +20% (경영 × 항로)	If this planet's scrap trades above normal (1), that run's value +20% (Economy × Route)
 ◆ 교차: 궤도 폭격	◆ Cross: Orbital Bombardment
 행성이 멀수록 화력 증가 (달 +5% · 화성 +10% · 목성 +20% · 토성부터 +35%) (항로 × 청소선)	Farther planets raise firepower (Moon +5% · Mars +10% · Jupiter +20% · Saturn and beyond +35%) (Routes × Sweeper)
 ✦ 화력 증폭	✦ Firepower Amp
@@ -927,7 +927,7 @@
 <size=24>합계</size>	<size=24>Total</size>
 <size=24>이번 판 벌이</size>	<size=24>Run Earnings</size>
 총 피해	Total damage
-<size=16>내 주식 이번 판</size>	<size=16>My stocks this run</size>
+<size=16>내 고철 이번 판</size>	<size=16>My scrap this run</size>
 이번 판 피해 · 출처별	Damage this run · by source
 <size=11><color=#ee7766>빚 상환으로 떼인 것 -	<size=11><color=#ee7766>Taken for debt -
 <color=#f2c14e>빔 	<color=#f2c14e>Beam 
@@ -1055,19 +1055,19 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 <size=11>출동 	<size=11>Run 
 청소선	Sweeper
 >시험 · 자동 	>Test · auto 
-<size=16><b><color=#9ff0bf>주식</color></b></size>	<size=16><b><color=#9ff0bf>Stocks</color></b></size>
-<size=16><b><color=#5fa37d>주식</color></b></size>	<size=16><b><color=#5fa37d>Stocks</color></b></size>
-<size=16><b><color=#9ff0bf>궤도 증권</color></b></size>	<size=16><b><color=#9ff0bf>Orbit Exchange</color></b></size>
+<size=16><b><color=#9ff0bf>고철</color></b></size>	<size=16><b><color=#9ff0bf>Scrap</color></b></size>
+<size=16><b><color=#5fa37d>고철</color></b></size>	<size=16><b><color=#5fa37d>Scrap</color></b></size>
+<size=16><b><color=#9ff0bf>고철 거래소</color></b></size>	<size=16><b><color=#9ff0bf>Orbit Exchange</color></b></size>
 <size=12><color=#a9b6c9>평가</color> 	<size=12><color=#a9b6c9>Value</color> 
 보유 	Holding 
 <color=#5f6878>보유 없음</color>	<color=#5f6878>None held</color>
 <size=11><color=#a9b6c9>돈 	<size=11><color=#a9b6c9>Cash 
  · 수수료 	 · fee 
 전부	All
-<size=12><color=#a9b6c9>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>	<size=12><color=#a9b6c9>Watch only during runs · Trade at the cockpit Exchange</color></size>
-<size=12><color=#9ff0bf>매수 	<size=12><color=#9ff0bf>Buy 
-<size=12><color=#ffb3a8>절반 매도</color></size>	<size=12><color=#ffb3a8>Sell half</color></size>
-<size=12><color=#ffb3a8>전부 매도</color></size>	<size=12><color=#ffb3a8>Sell all</color></size>
+<size=12><color=#a9b6c9>출동 중엔 시세 확인만 · 거래는 조종실 거래소에서</color></size>	<size=12><color=#a9b6c9>Watch only during runs · Trade at the cockpit Exchange</color></size>
+<size=12><color=#9ff0bf>구매 	<size=12><color=#9ff0bf>Buy 
+<size=12><color=#ffb3a8>절반 판매</color></size>	<size=12><color=#ffb3a8>Sell half</color></size>
+<size=12><color=#ffb3a8>전부 판매</color></size>	<size=12><color=#ffb3a8>Sell all</color></size>
 다음 출동 중 속보	News during next run
 <color=#ff5c5c>오를</color>	<color=#ff5c5c>up</color>
 <color=#5494ff>내릴</color>	<color=#5494ff>down</color>
@@ -1197,7 +1197,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 고 영감	Old Go
 고물상 · 부품 가게	Junk dealer · Parts Shop
 한 주임	Han
-궤도 증권	Orbit Exchange
+고철 거래소	Orbit Exchange
 서 기자	Reporter Seo
 yoon|케슬러 금융 윤 대리야. 이 청소선, 할부로 산 거 알지?	yoon|Yoon from Kessler Finance. You know you bought this sweeper on installments, right?
 yoon|지구 궤도가 쓰레기로 꽉 찼어. 위성 하나가 부서지면 그 파편이 또 다른 걸 부수고… 업계에선 그걸 *케슬러 현상*이라고 불러.	yoon|Earth's orbit is packed with junk. When one satellite breaks, its shards break another… The industry calls it *Kessler syndrome*.
@@ -1206,7 +1206,7 @@ yoon|청구서는 *열두 장*. 다 갚으면 이 배는 네 거다.	yoon|There 
 yoon|가운데 노란 단추가 *출동*. 쏘는 법은 나가면 무전으로 알려 줄게. 잔해를 부수면 돈이 되고.	yoon|The yellow button in the middle is *Launch*. I'll explain how to shoot over the radio once you're out there. Breaking debris makes money.
 yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게.	yoon|The first bill is fuel. Within five runs. …I'm not expecting much.
 han|궤도 증권 한 주임입니다! 계좌 개설 축하드려요, 대표님.	han|Han here, Orbit Exchange! Congrats on opening your account, boss.
-han|종목은 여덟 개. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|Eight stocks. All tied to orbital work. Clear a lot of Jupiter and *Jupiter Shipping* rises; a meteor falls and *Earth Fuel Corp* wobbles.
+han|고철은 행성마다 하나. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 고철*이 오르고, 운석이 떨어지면 *지구 고철*이 휘청해요.	han|One scrap per planet. All tied to orbital work. Clear lots of Jupiter and *Jupiter Scrap* rises; a meteor falls and *Earth Scrap* wobbles.
 han|중요한 거 하나! 시세는 *대표님이 출동해 있을 때만* 움직여요. 조종실에 계실 땐 장이 멈춰 있어요. 위에 「시세 멈춤」 보이시죠?	han|One important thing! Prices only move *while you're out on a run*. While you're in the cockpit, the market is frozen. See "Prices frozen" up top?
 han|사고파는 건 여기, *조종실에서만*. 출동 중엔 S 키로 시세만 볼 수 있어요.	han|You can only trade here, *in the cockpit*. During a run, press S to just watch prices.
 han|왼쪽 아래 속보요. ▲면 오르고 ▼면 내려요. 속보보다 먼저 사 두면… 그게 투자죠.	han|Breaking news, bottom left. ▲ means up, ▼ means down. Buy before the news… that's investing.
@@ -1257,7 +1257,7 @@ yoon|그리고 대표님. 이건 제 혼잣말인데요.	yoon|And boss. This is 
 yoon|이번 분기에 케슬러 발사가 위성을 *두 배로* 쏜대요. 싸구려 부품으로.	yoon|This quarter Kessler Launch will launch *twice as many* satellites. With cheap parts.
 yoon|쓰레기가 늘면 청소선이 더 필요하고, 청소선이 늘면 대출도 늘죠. …저희 그룹은 *양쪽에서* 다 벌어요.	yoon|More junk means more sweepers; more sweepers means more loans. …Our group profits *from both ends*.
 yoon|못 들은 걸로 해 주세요. 저는 창구 직원일 뿐이니까.	yoon|Pretend you didn't hear that. I'm just a teller.
-han|대표님, 한 주임이에요! 케슬러 금융 주식 보셨어요?	han|Boss, it's Han! Did you see Kessler Finance stock?
+han|대표님, 한 주임이에요! 고철 시세 보셨어요?	han|Boss, it's Han! Seen the scrap prices?
 han|청소선 대출이 늘 때마다 오른대요. *쓰레기가 많을수록 돈 버는 회사*라니, 웃기죠?	han|It goes up every time sweeper loans grow. *A company that profits from more junk* — funny, right?
 han|…웃으면 안 되나? 헤헤.	han|…Is it wrong to laugh? Hehe.
 anc|대표님, 서 기자예요. 케슬러 쪽에서 취재를 막고 있어요.	anc|Boss, Reporter Seo. Kessler is blocking my reporting.
@@ -1560,7 +1560,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 ><b><color=#ffdf95>완납!</color></b></size>	><b><color=#ffdf95>Paid off!</color></b></size>
 <size=14><color=#ffe9b0>케슬러 금융에 진 빚 전액 상환</color></size>	<size=14><color=#ffe9b0>You paid off everything owed to Kessler Finance</color></size>
 <color=#ffdf95>개미의 기도</color> <color=	<color=#ffdf95>Ant's Prayer</color> <color=
->내 종목 ↑</color>	>my stocks ↑</color>
+>내 고철 ↑</color>	>my scrap ↑</color>
 <color=#3f4652>개미의 기도 · 잠김</color>	<color=#3f4652>Ant's Prayer · locked</color>
 <color=#9ff0bf>행운의 부적 	<color=#9ff0bf>Lucky Charm 
 </color> <color=#8a93a3>나쁜 속보 	</color> <color=#8a93a3>dodge bad news 
@@ -1589,12 +1589,12 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 대박!	Big win!
 손절	Stop loss
 <size=11><b><color=#ff5c5c>● 속보</color></b></size>	<size=11><b><color=#ff5c5c>● Breaking</color></b></size>
-<size=11><color=#7a6a55>보유 종목 없음</color></size>	<size=11><color=#7a6a55>No holdings</color></size>
+<size=11><color=#7a6a55>들고 있는 고철 없음</color></size>	<size=11><color=#7a6a55>No holdings</color></size>
 <size=9><color=#7a6a55>외 	<size=9><color=#7a6a55>+ 
->증권 가기 ›</color></size>	>Exchange ›</color></size>
+>거래소 가기 ›</color></size>	>Exchange ›</color></size>
 <size=12><color=#ffb3a8>근성 화력 <b>+	<size=12><color=#ffb3a8>Grit firepower <b>+
 <size=12><color=#9ff0bf>●</color> 장 열림 · <color=#8a93a3>매매는 조종실</color></size>	<size=12><color=#9ff0bf>●</color> Market open · <color=#8a93a3>trade in the cockpit</color></size>
-<size=12>내 주식 <b>	<size=12>My stocks <b>
+<size=12>내 고철 <b>	<size=12>My scrap <b>
 <size=12><color=#9fe8ff>행성 투자 값 <b>+20%</b></color></size>	<size=12><color=#9fe8ff>Planet investment value <b>+20%</b></color></size>
 <size=12><color=#ff8a7a>분노 화력 <b>+	<size=12><color=#ff8a7a>Rage firepower <b>+
 전탄 발사 준비 · Space	Full salvo ready · Space
@@ -1630,7 +1630,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 초 · 초당 	s · shots/s 
 발	 
 열림 · 항로 다이얼에서 선택	Open · pick it on the route dial
-내 종목 봉마다 +0.08% 쪽으로	My stocks drift +0.08% per candle
+내 고철 봉마다 +0.08% 쪽으로	My scrap drift +0.08% per candle
 다음 속보까지 시간	Time to next breaking news
 + 업종	+ sector
 + 제목까지	+ headline
@@ -1722,30 +1722,30 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 확인되지 않은 소문. 외행성 탐사권을 혼자 따냈다는 이야기.	Unconfirmed. Talk is they won every outer-planet survey right.
 , 항로 개통 호재	: new route opens, stock rallies
  항로가 열렸다 — 민간 청소선이 관문을 치웠다.	 route is open — a civilian sweeper cleared the gate.
- 항로 · 코어 +1 · 공로주 	 route · core +1 · merit shares 
-<size=14><color=#ffdf95>공로주 지급</color></size>	<size=14><color=#ffdf95>Merit Shares</color></size>
-<color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>증권에서 매도 가능</color>	<color=#ff5c5c>Good news · new route · rises next run</color>\n<color=#8a93a3>Sell anytime at the Exchange</color>
+ 항로 · 코어 +1 · 공로 고철 	 route · core +1 · merit scrap 
+<size=14><color=#ffdf95>공로 고철 지급</color></size>	<size=14><color=#ffdf95>Merit Scrap</color></size>
+<color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>거래소에서 판매 가능</color>	<color=#ff5c5c>Good news · new route · rises next run</color>\n<color=#8a93a3>Sell anytime at the Exchange</color>
 매수 잠김	Buy locked
 <color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>	<color=#c8b88a>Buy the [Brokerage Account] node to unlock buying</color>
-han|궤도 증권 한 주임입니다! 케슬러 사은품 주식, 잘 들어와 있네요 대표님.	han|Han from Orbit Exchange! Your Kessler gift shares arrived safely, boss.
+han|고철 거래소 한 주임입니다! 케슬러 사은품 고철, 잘 들어와 있네요 대표님.	han|Han from the Scrap Exchange! Your Kessler gift scrap came in fine, boss.
 han|종목은 여덟 개. 먼 항로가 열리면 새로 상장되는 것도 있어요. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|There are eight stocks. Some only get listed when you unlock distant routes. They're all tied to orbital work. Clear lots of debris around Jupiter and *Jupiter Shipping* climbs; when a meteor falls, *Earth Fuel Corp* wobbles.
 han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]* 칸부터. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|For now you can only *sell*. To buy, get the *[Brokerage Account]* node in the Workshop first. Break a gate and you get that planet's *merit shares* too.
 직접 매수 해금 — 증권에서 원하는 종목 매수 가능	Buying unlocked — buy any stock at the Exchange
-<color=#9ff0bf>주식 매도 시 납부 가능</color>	<color=#9ff0bf>Payable if you sell stock</color>
+<color=#9ff0bf>고철 판매 시 납부 가능</color>	<color=#9ff0bf>Payable if you sell scrap</color>
 청소선 할부 계약서	Sweeper Installment Contract
 물건	Item
 완납 시	Upon payoff
  1척	 ×1
 12장 · 첫 장 	12 bills · first: 
 청소선 소유권 이전	Ship ownership transfers to you
-<color=#7a5f30>계약 사은품 · 케슬러 그룹 주식</color>	<color=#7a5f30>Signing gift · Kessler Group shares</color>
+<color=#7a5f30>계약 사은품 · 케슬러 그룹 고철</color>	<color=#7a5f30>Signing gift · Kessler Group scrap</color>
 평가 	Value 
 <size=16>서명</size>	<size=16>Sign</size>
-<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>	<size=11><color=#8a7f6a>Sign to stamp the contract and get gift shares</color></size>
+<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 고철 지급</color></size>	<size=11><color=#8a7f6a>Sign to stamp the contract and get gift scrap</color></size>
 yoon|그럼 계약서부터. 여기 서명.	yoon|Contract first, then. Sign here.
-yoon|그건 사은품. 우리 그룹 주식이야. *증권* 쪽에서 언제든 팔 수 있어. 청구서 낼 때 보태든가.	yoon|That's a gift. Shares in our group. Sell them anytime at the *Exchange*. Put the money toward a bill.
+yoon|그건 사은품. 지구 고철이야. *거래소*에서 언제든 팔 수 있어. 청구서 낼 때 보태든가.	yoon|That's a gift. Earth scrap. Sell it any time at the *Exchange*. Put it toward your bills.
 yoon|또 왔네. 같은 배, 같은 조건. 서명만 해.	yoon|You again. Same ship, same terms. Just sign.
-yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업이거든.	yoon|Same gift, too. Go bust and we'll give you shares again. That's sales.
+yoon|사은품도 그대로. 고철은 망해도 또 줘. 그게 영업이거든.	yoon|Same gift too. You get the scrap again even after you go under. That's sales.
 <color=#ff8a7a>새 주식 	<color=#ff8a7a>New shares 
 잠깐, 시간 멈춰 놨어. 마우스 왼쪽 단추를 <color=#ffdf95>쭉 누르고</color> 있어 봐.	Hold on, I froze time. Try <color=#ffdf95>holding</color> the left mouse button.
 <size=13><color=#9fdcff>⏸ 시간 멈춤 · 연료 그대로</color></size>	<size=13><color=#9fdcff>⏸ Time frozen · no fuel use</color></size>
@@ -1816,19 +1816,19 @@ yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업�
 <size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>	<size=14><b><color=#ffdf95>🛰 Gate reward</color></b></size>
 <size=13><color=#d8ccff>코어 +1</color></size>	<size=13><color=#d8ccff>Core +1</color></size>
 <color=#c8d0dc>공로주 </color>	<color=#c8d0dc>Merit shares </color>
-궤도 항로 개통 공로주 지급!	Route Opening Merit Shares Granted!
+궤도 항로 개통 공로 고철 지급!	Route Opening Merit Scrap Granted!
 주권 · 무기명 · 양도 가능	Share certificate · bearer · transferable
  붕괴	 destroyed
- 항로를 민간 청소선이 열었다. 이 공로로 아래 주식을 지급함.	 route opened by a private sweeper. For this merit, the shares below are granted.
+ 항로를 민간 청소선이 열었다. 이 공로로 아래 고철을 지급함.	 route opened by a private sweeper. For this merit, the scrap below are granted.
 <color=#6e46aa>+ 코어 1개</color>	<color=#6e46aa>+ 1 Core</color>
-발행 · 궤도청 · 케슬러 증권 대행	Issued by the Orbit Authority · agent Kessler Securities
+발행 · 궤도청 · 케슬러 거래소 대행	Issued by the Orbit Authority · agent Kessler Exchange
 수령인 · 주식회사 궤도 청소부 (	Recipient · Orbit Sweeper Inc. (
 <color=#b8432f>도장</color>	<color=#b8432f>Stamp</color>
 <b>도장 쾅!</b>  <color=#e8c9a0>클릭 · Space</color>	<b>Stamp it!</b>  <color=#e8c9a0>Click · Space</color>
 지급	PAID
 궤도청	Orbit Auth.
 <b>받기 ▸ 결산으로</b>	<b>Collect ▸ Results</b>
-종목	Stock
+고철	Scrap
 평가	Value
 보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전	Supply shuttle passing overhead · break the canister to refuel
 한 번에 미사일 여러 발(처음 4발 · 범위 칸마다 +1)이 부채꼴로 퍼져, 조준점 둘레의 서로 다른 잔해를 하나씩 스스로 추적 · 흩어진 무리를 한꺼번에	A salvo fans out (4 missiles, +1 per Lock Range level), each homing on different debris near your aim · clears scattered clusters
@@ -1955,15 +1955,15 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 연료 +0.5초	Fuel +0.5s
 최대	Max
 <color=#ffc65a>속보</color>	<color=#ffc65a>News</color>
-<size=13><color=#5f6878>주식 없음 · 조종실에서 매수</color></size>	<size=13><color=#5f6878>No stocks · buy from the cockpit</color></size>
-<color=#ffdf95>주식 지급!</color>	<color=#ffdf95>shares awarded!</color>
+<size=13><color=#5f6878>고철 없음 · 조종실에서 구매</color></size>	<size=13><color=#5f6878>No scrap · buy from the cockpit</color></size>
+<color=#ffdf95>고철 지급!</color>	<color=#ffdf95>scrap awarded!</color>
 관문 부순 뒤	After the gate falls
 빚 +	Debt +
 (판 수입 30%씩 상환)	(30% of run income repays it)
 무기 3개 보유 중	3 weapons owned
 <color=#ffb36b>무기는 3개까지 · 더 구매 불가</color>	<color=#ffb36b>Up to 3 weapons · no more</color>
 우대 계좌	Preferred Account
-주식 거래 수수료 1% → 0.6%	Stock trading fee 1% → 0.6%
+고철 거래 수수료 1% → 0.6%	Scrap trade fee 1% → 0.6%
 han|사는 것도 파는 것도 *처음부터* 돼요. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|You can *buy and sell* from day one. Break a gate and that planet's *merit shares* come in too.
 예열 포신	Spin-Up Barrel
 공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released
@@ -2049,7 +2049,7 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 판이 끝나면 한 층 아래로	Each run goes one floor deeper
 구매 · 청소선	Purchased · Sweeper
 궤도 청소부 · 영업 시작	Orbit Sweeper · Open for Business
-yoon|오른쪽 *[거래소로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[To Exchange]* tab on the right too. Your gift shares are in there.
+yoon|오른쪽 *[거래소로]* 탭도 봐 둬. 사은품 고철이 거기 있어.	yoon|Check the *[To Exchange]* tab on the right. Your gift scrap is there.
 <size=12><color=#bff4ff>피해 없음</color></size>	<size=12><color=#bff4ff>No damage</color></size>
 다음 	Next 
 납부 먼저	Pay First
@@ -2061,10 +2061,10 @@ yoon|오른쪽 *[거래소로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 청구 	Bill 
 이걸로 장착	Equip this
 <size=12><b><color=#bff4ff>다음 청구서</color></b></size>	<size=12><b><color=#bff4ff>NEXT BILL</color></b></size>
-대표님 사은품 주식이 여기 있어요. *평가금액*이 지금 팔면 받는 돈이에요.	Your free shares are here, boss. *Value* is what you get if you sell right now.
+대표님 사은품 고철이 여기 있어요. 숫자는 들고 있는 양이에요.	Your gift scrap is here, boss. The number is how much you hold.
 종목 하나를 *눌러 보세요*. 가운데에 그 종목 시세가 떠요.	*Click a stock*. Its price chart shows up in the middle.
 시세는 *대표님이 출동해 있을 때만* 움직여요. 지금은 오른쪽 위처럼 멈춰 있어요.	Prices only move *while you are out on a run*. Right now they are frozen; see the top right.
-*▲ 속보*가 붙은 종목이 올라요. 대표님이 목성을 많이 치우면 *목성 선박*이 오르는 식이에요.	Stocks marked *▲ Breaking* go up. Clear lots of debris around Jupiter, and *Jupiter Shipping* rises!
+*▲ 속보*가 붙은 고철이 올라요. 대표님이 목성을 많이 치우면 *목성 고철*이 오르는 식이에요.	Scrap marked *▲ Breaking* goes up. Clear lots of debris around Jupiter, and *Jupiter Scrap* rises!
 *25%*를 누르고 *[매수]*. 가진 돈의 4분의 1로 사는 거예요.	Pick *25%* and hit *[Buy]*. That spends a quarter of your cash.
 돈이 없으면 *[매도]*로 사은품 주식을 조금 팔아 보세요. 그게 돈이 돼요.	No cash? Use *[Sell]* to sell a few free shares. That turns into money.
 이제 출동하세요. 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.	Now launch. When you are back, *sell what went up* and keep the profit. It can help pay bills too.
@@ -2076,17 +2076,17 @@ yoon|오른쪽 *[거래소로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 <size=12><color=#70d4e8>▸ 빛나는 곳을 눌러 보세요</color></size>	<size=12><color=#70d4e8>▸ Click the glowing area</color></size>
 <size=13><color=#1c1405>다음 ▸</color></size>	<size=13><color=#1c1405>Next ▸</color></size>
 <size=11><color=#8a93a3>튜토리얼 건너뛰기</color></size>	<size=11><color=#8a93a3>Skip tutorial</color></size>
-산 주식은 여기 쌓여요. *평가금액*이 지금 팔면 받는 돈이에요.	Shares you buy show up here. *Value* is what you get if you sell right now.
-종목을 누르면 가운데에 그 종목 시세가 떠요.	Click a stock and its price chart shows up in the middle.
-*25%*를 고르고 *[매수]*를 누르면 가진 돈의 4분의 1로 사요.	Pick *25%* and press *[Buy]* to spend a quarter of your cash.
-돈이 없으면 *[매도]*로 사은품 주식을 팔아 돈으로 바꿀 수 있어요.	No cash? Use *[Sell]* to turn your free shares into money.
+산 고철은 여기 쌓여요. 숫자는 들고 있는 양이에요.	Scrap you buy piles up here. The number is how much you hold.
+고철을 누르면 오른쪽 판에 그 고철 시세가 떠요.	Click a scrap and its chart shows on the right board.
+*[구매]*에서 *25%*를 고르고 *[창구에 내기]*를 누르면 가진 돈의 4분의 1로 사요.	Pick *[Buy]*, *25%*, then *[Hand it over]* to spend a quarter of your cash.
+돈이 없으면 *[판매]*로 사은품 고철을 팔아 돈으로 바꿀 수 있어요.	No cash? Use *[Sell]* to turn your gift scrap into money.
 출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.	Launch, come back, and *sell enough shares to cash out your gains*. You can put that cash toward your bills, too.
 노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.	Nodes with a *yellow frame* are ready to buy. *Click one to buy it*.
 다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.	When you are done, leave by the *right tab* and launch again.
 <size=12><color=#ffdf95>아무 데나 눌러 넘기기 ▸</color></size>	<size=12><color=#ffdf95>Click anywhere to continue ▸</color></size>
-yoon|나가기 전에 *정비고*랑 *증권*부터 둘러봐. 데려다줄게.	yoon|Before you head out, take a look at the *Workshop* and the *Exchange*. I will walk you there.
+yoon|나가기 전에 *정비고*랑 *거래소*부터 둘러봐. 데려다줄게.	yoon|Before you head out, take a look at the *Workshop* and the *Exchange*. I will walk you there.
 출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 이제 조종실로 모셔다 드릴게요!	Launch, come back, and *sell enough shares to cash out your gains*. Now let me take you to the cockpit!
-다음은 *증권*이다. 한 주임한테 데려다주지.	Next up is the *Exchange*. I will take you to Han.
+다음은 *거래소*이다. 한 주임한테 데려다주지.	Next up is the *Exchange*. I will take you to Han.
 anc|방금 지나간 건 *연료 보급선*이에요.	anc|That was a *fuel supply ship* that just passed by.
 anc|*고철 호송대*가 지나갔어요. 압축 고철 여러 대가 줄지어 지나가요.	anc|A *scrap convoy* just passed by. It is a line of satellites carrying scrap bales.
 anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요.	anc|That was a *great collision*! Sixty fragments burst out at once!
@@ -2107,9 +2107,9 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 >구매 · 	>Buy · 
 가게 구매	Shop Purchase
 단계마다 사거리 +120	Range +120 per level
-무기로 잔해 80개 파괴마다 운석 낙하 (한 판 3번까지) · 대폭발 · 궤도일보 1면 · 연료공사 주가 ↓	Every 80 pieces destroyed by weapons: meteor strike (up to 3 per run) · huge blast · front page news · Fuel Corp stock ↓
+무기로 잔해 80개 파괴마다 운석 낙하 (한 판 3번까지) · 대폭발 · 궤도일보 1면 · 지구 고철 시세 ↓	Every 80 pieces destroyed by weapons: meteor strike (up to 3 per run) · huge blast · front page news · Earth Scrap price ↓
 사건 예고 2초 → 5초 · 호송 잔해 값 +30%	Warning 5s · convoy debris +30%
-배당 · 출동 중 6초마다 보유 주식 값의 이 비율만큼 돈 지급	Dividend · every 6s on a run you get this share of your stock value as cash
+배당 · 출동 중 6초마다 들고 있는 고철 값의 이 비율만큼 돈 지급	Dividend · every 6s on a run you get this share of your held scrap value as cash
 드론 수집 간격 −30%	Drone collect interval −30%
 판마다 잔해 하나에 현상금 표 · 깨면 그때까지 번 돈의 15% (단계마다 +10%) · 최소 그 잔해 값 ×20 · 15초 안에 못 깨면 옮겨 감	Each run one piece of debris gets a bounty · break it for 15% of what you earned so far (+10% per level) · at least 20× its value · moves if not broken in 15s
 연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 연료 회복은 모두 합쳐 한 판 최대 연료의 25%	Every 10 in a chain: fuel +1s (+0.5s per level) · all fuel recovery shares a limit of 25% of max fuel per run
@@ -2153,3 +2153,6 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 <size=24>모은 고철</size>	<size=24>Scrap Collected</size>
  · 지금 팔면	 · if sold now
 <size=10><color=#5fa37d>이번 판 고철</color></size>	<size=10><color=#5fa37d>Run Scrap</color></size>
+판매 하락 −	Sale drop −
+고철 수수료 0	Scrap fee 0
+고철 더미	Scrap Heap

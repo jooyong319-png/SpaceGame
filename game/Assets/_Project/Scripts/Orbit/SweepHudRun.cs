@@ -412,7 +412,7 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw - 134, RefH - 50, 92, 38);
             bool on = stockOpen, ov = r.Contains(Event.current.mousePosition);
             Lcd(r, ov ? 0.6f : on ? 0.35f : 0);
-            Lbl(new Rect(r.x, r.y, r.width, 24), on ? Loc.T("<size=16><b><color=#9ff0bf>주식</color></b></size>") : Loc.T("<size=16><b><color=#5fa37d>주식</color></b></size>"), center);
+            Lbl(new Rect(r.x, r.y, r.width, 24), on ? Loc.T("<size=16><b><color=#9ff0bf>고철</color></b></size>") : Loc.T("<size=16><b><color=#5fa37d>고철</color></b></size>"), center);
             double pl = 0; for (int i = 0; i < sim.Mk.M.st.Count; i++) { var st = sim.Mk.M.st[i]; pl += st.shares * st.price - st.cost; }
             Lbl(new Rect(r.x, r.y + 20, r.width, 18), "<size=10>" + (sim.Mk.TotalValue() > 0 ? (pl >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + KNum.Fmt(pl) + "</color>" : "<color=#5f6878>S</color>") + "</size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none)) { stockOpen = !stockOpen; OrbitSfx.Play("tick", 0.6f); }
@@ -427,7 +427,7 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(0.3f, 0.55f, 0.4f), 2);
             double tv = mk.TotalValue(), tc = 0; foreach (var st in MS.st) tc += st.cost;
             RowTick(); stockCashPos = new Vector2(r.xMax - 60, r.y + 18);
-            Lbl(new Rect(r.x + 12, r.y + 6, 200, 24), Loc.T("<size=16><b><color=#9ff0bf>궤도 증권</color></b></size>"), label);
+            Lbl(new Rect(r.x + 12, r.y + 6, 200, 24), Loc.T("<size=16><b><color=#9ff0bf>고철 거래소</color></b></size>"), label);
             Lbl(new Rect(r.x + 12, r.y + 6, r.width - 24, 24), Loc.T("<size=12><color=#a9b6c9>평가</color> ") + KNum.Fmt(tv) + (tc > 0 ? "  " + (P1(tv / tc - 1) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(tv / tc - 1).ToString("0.0") + "%</color>" : "") + "</size>", cost);
             // 종목 여덟 — 이름 · 가격 · 최근 20봉 등락 · 보유 표시
             var vis = new List<int>(); for (int i = 0; i < MS.st.Count; i++) if (sim.StockListed(i)) vis.Add(i);   // 상장된 종목만 (10-02)
@@ -481,14 +481,14 @@ namespace SalvageRun.Orbit
             y += 22;
             float bw = (r.width - 24 - 12) / 6f;
             string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f }; bool enW = GUI.enabled;
-            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Fit(Loc.T("<size=12><color=#a9b6c9>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>").Replace("<size=12>", "").Replace("</size>", ""), 12, r.width - 24, center, 9), center);   // 10-25 영어가 창 양끝에서 잘렸다   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
+            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Fit(Loc.T("<size=12><color=#a9b6c9>출동 중엔 시세 확인만 · 거래는 조종실 거래소에서</color></size>").Replace("<size=12>", "").Replace("</size>", ""), 12, r.width - 24, center, 9), center);   // 10-25 영어가 창 양끝에서 잘렸다   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
             else
             {
                 bool en0 = GUI.enabled; GUI.enabled = en0 && sim.StockBuyOpen;          // 10-19 매수는 처음부터 (StockBuyOpen 늘 참)
-                for (int k = 0; k < 4; k++) if (Bt(new Rect(r.x + 12 + k * (bw + 2), y, bw, 28), Loc.T("<size=12><color=#9ff0bf>매수 ") + bl[k] + "</color></size>", btn)) TradeBuy(si, bf[k], new Vector2(r.x + 12 + k * (bw + 2) + bw / 2, y + 14));
+                for (int k = 0; k < 4; k++) if (Bt(new Rect(r.x + 12 + k * (bw + 2), y, bw, 28), Loc.T("<size=12><color=#9ff0bf>구매 ") + bl[k] + "</color></size>", btn)) TradeBuy(si, bf[k], new Vector2(r.x + 12 + k * (bw + 2) + bw / 2, y + 14));
                 GUI.enabled = ss.shares > 0 && en0;
-                if (Bt(new Rect(r.x + 12 + 4 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>절반 매도</color></size>"), btn)) TradeSell(si, 0.5, new Vector2(r.x + 12 + 4 * (bw + 2) + 6 + bw / 2, y + 14));
-                if (Bt(new Rect(r.x + 12 + 5 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>전부 매도</color></size>"), btn)) TradeSell(si, 1, new Vector2(r.x + 12 + 5 * (bw + 2) + 6 + bw / 2, y + 14));
+                if (Bt(new Rect(r.x + 12 + 4 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>절반 판매</color></size>"), btn)) TradeSell(si, 0.5, new Vector2(r.x + 12 + 4 * (bw + 2) + 6 + bw / 2, y + 14));
+                if (Bt(new Rect(r.x + 12 + 5 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>전부 판매</color></size>"), btn)) TradeSell(si, 1, new Vector2(r.x + 12 + 5 * (bw + 2) + 6 + bw / 2, y + 14));
             }
             GUI.enabled = enW && !loanOpen;                                     // 10-31 그대로 true 로 풀어 모달 뒤 단추가 살아났다
             y += 32;

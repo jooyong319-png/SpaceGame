@@ -60,7 +60,7 @@ namespace SalvageRun.Orbit.Sim
             S.cash += Mk.Update(dt, Lv("a_auto") > 0 ? 0.0008 : 0, LuckAt, StockFee, StockDiv);
         }
         string Mk_ScrapName() => Market.Defs[Math.Max(0, S.orbit)].name;
-        public double ScrapRef => Math.Max(100, S.runAvg * 2);   // ♻ 시세가 얼마나 움직이나의 기준 — 판 벌이 두 번 몫
+        public double ScrapRef => Math.Max(100, S.runAvg * 2) / Math.Max(0.33, CutRate / 0.3);   // ♻ 물량 조절 · 금니 — 많이 팔 때 덜 내려감 (옛 상환 몫 값을 그대로 비율로)   // ♻ 시세가 얼마나 움직이나의 기준 — 판 벌이 두 번 몫
         public static bool TilesUseCash;   // 시험용 — 칸을 돈으로 산다 (퍼징 · 옛 시험)
         public int ZoneScrap(int i) => OrbitOrder[Math.Min(Zone[i], OrbitOrder.Length - 1)];   // ♻ 칸 값은 그 구역 행성의 고철로
         public double ScrapHave(int i) => Mk != null ? Mk.M.st[ZoneScrap(i)].shares : 0;

@@ -145,7 +145,8 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>📰 출동마다 속보 하나 — 출동 5~14초 사이에 터진다 (09-26 사장님 「미리 알아도 출발한 뒤엔 못 사서 의미가 없다」 → 출발 전에 사 두게)</summary>
         public void ArmNews(double t) { if (M.nextNews < 0) RollNews(); M.newsT = 0; M.nextNewsT = (float)t; }
 
-        bool Hits(int i, string[] keys) { if (keys == null) return false; foreach (var k in keys) if (k == Defs[i].id || k == Defs[i].sector) return true; return false; }
+        static string Alias(string k) => k == "kes" || k == "fuel" ? "earth" : k == "ins" ? "moon" : k == "ship" ? "mars" : k == "deep" ? "nep" : k;   // ♻ 옛 종목 이름 → 고철
+        bool Hits(int i, string[] keys) { if (keys == null) return false; foreach (var k0 in keys) { var k = Alias(k0); if (k == Defs[i].id || k == Defs[i].sector) return true; } return false; }
 
         /// <summary>속보를 낸다 — 주가는 뒤따라 3~5봉에 걸쳐 움직인다. 소문은 40% 로 틀린다 (반대로 움직인다)</summary>
         public void Publish(string head, string body, string[] up, string[] down, float size, bool rumor)

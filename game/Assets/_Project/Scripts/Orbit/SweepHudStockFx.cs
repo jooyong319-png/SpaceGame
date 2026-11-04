@@ -223,9 +223,9 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 9, y - 1, r.width - 18, 18), "<size=11><b><color=#e8d8c0>" + StockShort(Market.Defs[i].name, 7) + "</color></b></size>", label);
                 Lbl(new Rect(r.x + 9, y - 1, r.width - 18, 18), "<size=11><b>" + PctTxt(MyPct(i)) + "</b></size>", ledR ?? cost);
             }
-            if (n == 0) Lbl(new Rect(r.x + 9, r.y + 26, r.width - 18, 18), Loc.T("<size=11><color=#7a6a55>보유 종목 없음</color></size>"), label);
+            if (n == 0) Lbl(new Rect(r.x + 9, r.y + 26, r.width - 18, 18), Loc.T("<size=11><color=#7a6a55>들고 있는 고철 없음</color></size>"), label);
             if (myIdx.Count > n) Lbl(new Rect(r.x + 9, r.yMax - 21, r.width - 18, 16), Loc.T("<size=9><color=#7a6a55>외 ") + (myIdx.Count - n) + "</color></size>", label);
-            Lbl(new Rect(r.x + 9, r.yMax - 22, r.width - 18, 20), "<size=11><color=" + (ov ? "#ffdf95" : "#9a8a70") + Loc.T(">증권 가기 ›</color></size>"), ledR ?? cost);
+            Lbl(new Rect(r.x + 9, r.yMax - 22, r.width - 18, 20), "<size=11><color=" + (ov ? "#ffdf95" : "#9a8a70") + Loc.T(">거래소 가기 ›</color></size>"), ledR ?? cost);
             if (Bt(r, GUIContent.none, GUIStyle.none)) GoFlow(4);
         }
 
@@ -254,7 +254,7 @@ namespace SalvageRun.Orbit
                 y += 25;
             }
             Chip(Loc.T("<size=12><color=#9ff0bf>●</color> 장 열림 · <color=#8a93a3>매매는 조종실</color></size>"), false);   // 출동 중엔 시세만 — 사고팔기는 돌아가서 (09-25 사장님 「출발에선 못 산다는 걸 모르겠다」)
-            Chip(Loc.T("<size=12>내 주식 <b>") + PctTxt(MyTotal()) + "</b></size>", false);
+            Chip(Loc.T("<size=12>내 고철 <b>") + PctTxt(MyTotal()) + "</b></size>", false);
             if (sim.PlanetStockBonus > 1) Chip(Loc.T("<size=12><color=#9fe8ff>행성 투자 값 <b>+20%</b></color></size>"), false);
             if (sim.Rage > 0.005) Chip(Loc.T("<size=12><color=#ff8a7a>분노 화력 <b>+") + Mathf.RoundToInt((float)sim.Rage * 100) + "%</b></color></size>", true);
             for (int k = 0; k < Mathf.Min(3, myIdx.Count); k++) { int i = myIdx[k]; if (!Hot(i)) continue; Chip("<size=12>" + StockShort(Market.Defs[i].name, 7) + " <b>" + PctTxt(MyPct(i)) + (Hot(i) ? " ▲" : "") + "</b></size>", Hot(i)); }
@@ -272,10 +272,10 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw - 12 - 280 + (1 - k) * 320, 92, 280, 96);
             GUI.color = new Color(0.05f, 0.07f, 0.11f, 0.96f * a); GUI.DrawTexture(r, white); Frame(r, new Color(1f, 0.87f, 0.58f, a), 1.5f);
             GUI.color = new Color(1, 1, 1, a);
-            Lbl(new Rect(r.x + 14, r.y + 8, r.width - 28, 20), Loc.T("<size=14><color=#ffdf95>공로주 지급</color></size>"), label);
+            Lbl(new Rect(r.x + 14, r.y + 8, r.width - 28, 20), Loc.T("<size=14><color=#ffdf95>공로 고철 지급</color></size>"), label);
             Lbl(new Rect(r.x + 14, r.y + 30, r.width - 28, 24), "<size=15>" + Market.Defs[sim.GiftStock].name + "</size>", label);
             Lbl(new Rect(r.x + 14, r.y + 30, r.width - 28, 24), "<size=17><b><color=#e8d8c0>+" + KNum.Fmt(sim.GiftAmt) + "</color></b></size>", cost);
-            Lbl(new Rect(r.x + 14, r.y + 58, r.width - 28, 32), Fit(Loc.T("<color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>증권에서 매도 가능</color>"), 11, r.width - 28, small, 9), small);
+            Lbl(new Rect(r.x + 14, r.y + 58, r.width - 28, 32), Fit(Loc.T("<color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>거래소에서 판매 가능</color>"), 11, r.width - 28, small, 9), small);
             GUI.color = Color.white;
         }
 }
