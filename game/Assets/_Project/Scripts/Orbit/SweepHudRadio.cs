@@ -54,10 +54,11 @@ namespace SalvageRun.Orbit
         };
         public void TestCoach(int step, int taps) { coachStep = step; coachAge = 9; coachTapN = taps; coachT0 = Time.unscaledTime - 9; coachLastPress = sim.R != null ? sim.R.presses : -9; coachEnd = Time.unscaledTime + (step == 3 ? 2.4f : 99); sim.Practice = true; }   // 에디터 캡처용 — 연습 k 단계를 바로
         void CoachDone() { sim.Practice = false; sim.M.flags.Add("coach"); coachStep = 0; }
+        const bool CoachOn = false;   // 🎓 11-05 사장님 「출발에서 튜토리얼 빼자」 — 첫 출동 「연습 1/2 쭉 누르기 · 2/2 연타」(시간 멈춤 · 무전) 끔. 되살리려면 true
         bool CoachBox()
         {
             var R = sim.R;
-            if (R == null || R.over || R.clean || sim.M.flags.Contains("coach") || sim.M.company > 1 || sim.S.runs > 1 || !manualFire) { if (coachStep != 0) sim.Practice = false; coachStep = 0; return false; }
+            if (!CoachOn || R == null || R.over || R.clean || sim.M.flags.Contains("coach") || sim.M.company > 1 || sim.S.runs > 1 || !manualFire) { if (coachStep != 0) sim.Practice = false; coachStep = 0; return false; }
             if (coachStep == 0) { if (R.t < 3) return false; coachStep = 1; coachHold = 0; coachAge = 0; coachTapN = 0; coachLastPress = R.presses; coachT0 = Time.unscaledTime; sim.Practice = true; OrbitSfx.Play("tick", 0.7f); }
             if (Event.current.type == EventType.Repaint)
             {   // OnGUI 는 한 프레임에 여러 번 — 세기는 그릴 때 한 번만
