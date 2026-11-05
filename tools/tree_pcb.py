@@ -115,7 +115,13 @@ def dep(i):
 cost=0
 for (x,y),(i,j) in G.items(): cost+=(abs(x)+abs(y))*0.55**(dep(i)+j*0.5)
 early=sum((abs(P[i][0])+abs(P[i][1]))/(1+(15 if i.startswith('p_') else costv.get(i,50))/15)**0.5*(1 if dep(i)==0 else 0.6 if dep(i)==1 else 0.3) for i in ids if dep(i)<=2)   # 초반 칸 — 싼 칸 · 얕은 칸일수록 무겁게   # 초반에 보이는 칸 — 뿌리 첫 칸 + 그다음 첫 칸
-if QUIET: print('EARLY %.1f COST %.2f seed %s box %d %d'%(early,cost,SEED,max(xs)-min(xs),max(ys)-min(ys))); raise SystemExit
+def anc(i):
+    pr=lay[i]['par']
+    if pr=='R' or pr not in P: return (0,0)
+    x,y=P[pr]; dx,dy=DIR[pr]; t=max(0,min(lay[i]['tile'],T(pr))-1); return (x+dx*t,y+dy*t)
+cheap=[i for i in ids if not i.startswith('p_') and costv.get(i,1e9)<2500]
+near=sum(abs(P[i][0])+abs(P[i][1]) for i in cheap)/max(1,len(cheap)); wl=sum(abs(P[i][0]-anc(i)[0])+abs(P[i][1]-anc(i)[1]) for i in cheap)/max(1,len(cheap))   # 🆕 11-05 「스킬이 너무 멀다」 — 싼 칸의 칩 거리 · 선 길이
+if QUIET: print('EARLY %.1f COST %.2f NEAR %.2f WIRE %.2f seed %s box %d %d'%(early,cost,near,wl,SEED,max(xs)-min(xs),max(ys)-min(ys))); raise SystemExit
 print('x',min(xs),max(xs),'y',min(ys),max(ys),'cells',len(G),'cost %.2f'%cost,'early %.1f'%early)
 json.dump({i:[P[i][0],P[i][1],DIR[i][0],DIR[i][1]] for i in ids},open(OUT+'pcb2.json','w'))
 col={'claw':(255,195,90),'drone':(120,220,160),'bh':(180,130,255),'eco':(255,220,110),'route':(120,190,255),'arm':(255,120,100),'hull':(170,180,195),'cross':(230,230,230),'?':(150,150,150)}
