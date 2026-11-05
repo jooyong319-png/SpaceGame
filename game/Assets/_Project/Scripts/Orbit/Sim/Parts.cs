@@ -57,13 +57,16 @@ namespace SalvageRun.Orbit.Sim
                 case "combo": return Loc.T("연쇄 보너스 상한 +") + System.Math.Round(v);
                 case "cut": return Loc.T("판매 하락 −") + Pc(v / 0.3) + "%";
                 case "fee0": return Loc.T("고철 수수료 0");
-                case "div": return Loc.T("배당 +") + System.Math.Round(v * 100, 3) + "%";
+                case "div": return Loc.T("보유 고철 이자 +") + System.Math.Round(v * 100, 3) + "%";
                 case "frost": return Loc.T("서리 원 +") + Pc(v) + "%";
                 case "frz": return Loc.T("언 잔해 피해 +") + Pc(v) + "%";
                 case "frzp": return Loc.T("냉동 빔 발동 +") + Pc(v) + "%";
                 case "shockp": return Loc.T("전기 무기 발동 +") + Pc(v) + "%";
                 case "zap": return Loc.T("번개 튀는 수 +") + System.Math.Round(v);
                 case "whip": return Loc.T("채찍 길이 +") + Pc(v) + "%";
+                case "chill": return Loc.T("맞힌 잔해 ") + Pc(v) + Loc.T("% 확률로 빙결");
+                case "charge": return Loc.T("레이저 충전 +") + Pc(v) + Loc.T("% 빠르게");
+                case "holo": return Loc.T("홀로 포대 +") + System.Math.Round(v, 1) + Loc.T("초");
                 case "blast": return Loc.T("폭발 범위 +") + Pc(v) + "%";
                 case "spread": return Loc.T("폭발 번짐 +") + Pc(v) + "%";
                 case "ricochet": return Loc.T("맞힌 잔해에서 옆 잔해로 한 번 튐 (피해 50%)");
@@ -94,12 +97,12 @@ namespace SalvageRun.Orbit.Sim
             P(0, 3, Loc.T("핵융합 엔진"), Loc.T("화력 +20% · 연료 +4초"), "dmg", 0.20, "fuel", 4),
             P(1, 1, Loc.T("쌍발 사출구"), Loc.T("35% 확률로 한 발 더"), "dbl", 0.35),
             P(1, 0, Loc.T("대구경 사출구"), Loc.T("크기 +20% (집게 원 · 빔 굵기 · 채찍 길이)"), "rad", 0.20),
-            P(1, 0, Loc.T("고속 사출구"), Loc.T("화력 +8%"), "spd", 0.08),
+            P(1, 0, Loc.T("고속 사출구"), Loc.T("레이저 충전 +30% 빠르게 · 화력 +4%"), "charge", 0.30, "spd", 0.04),   // 11-05 화력만 있던 것 — 레이저선용
             P(1, 3, Loc.T("삼연발 포탑"), Loc.T("60% 확률로 한 발 더 · 화력 +10%"), "dbl", 0.60, "dmg", 0.10),
             P(1, 1, Loc.T("치명 조준경"), Loc.T("치명 +8%"), "crit", 0.08),
             P(2, 0, Loc.T("보강 선체"), Loc.T("연료 +3초"), "fuel", 3),
             P(2, 1, Loc.T("흡착 선체"), Loc.T("드론 몫 +25%"), "drone", 0.25),
-            P(2, 0, Loc.T("경량 선체"), Loc.T("화력 +6% · 연료 −1초"), "spd", 0.06, "fuel", -1),
+            P(2, 0, Loc.T("경량 선체"), Loc.T("홀로 포대 +1초 · 화력 +4%"), "holo", 1.0, "spd", 0.04),   // 11-05 화력만 있던 것 — 홀로 포대용
             P(2, 1, Loc.T("블랙홀 코일"), Loc.T("블랙홀 확률 +0.6%"), "hole", 0.006),
             P(3, 0, Loc.T("압축 고철 레이더"), Loc.T("압축 고철 +50%"), "vault", 0.5),
             P(3, 0, Loc.T("부착물 레이더"), Loc.T("부착물 +40%"), "att", 0.4),
@@ -117,9 +120,9 @@ namespace SalvageRun.Orbit.Sim
             P(3, 2, Loc.T("금맥 탐지기"), Loc.T("모든 고철 +15% · 부착물 +50%"), "val", 0.15, "att", 0.5),
             P(4, 2, Loc.T("연쇄 목걸이"), Loc.T("연쇄 보너스 상한 +150 · 치명 +6%"), "combo", 150, "crit", 0.06),
             // 🧬 10-10 계열 부품 — 얼음 · 전기 · 폭발을 부품으로도 파게 (첫 효과 키가 계열을 정한다 — PartFam)
-            P(2, 0, Loc.T("냉각 선체"), "", "frost", 0.15),
-            P(1, 1, Loc.T("극저온 사출구"), "", "frz", 0.15, "frost", 0.10),
-            P(4, 2, Loc.T("서리 결정"), "", "frost", 0.12, "frz", 0.12),   // 11-05 냉동 빔 뺌 — 냉동선 몫으로
+            P(2, 0, Loc.T("냉각 선체"), "", "chill", 0.06, "frost", 0.10),   // 11-05 냉동 빔이 빠져 — 어느 배든 맞힌 잔해를 얼린다
+            P(1, 1, Loc.T("극저온 사출구"), "", "frz", 0.15, "chill", 0.05),
+            P(4, 2, Loc.T("서리 결정"), "", "chill", 0.08, "frz", 0.12),
             P(3, 0, Loc.T("전도 레이더"), "", "shockp", 0.12),
             P(1, 1, Loc.T("테슬라 코일"), "", "whip", 0.3),   // 11-05 번개 뺌 — 전자 채찍 길이
             P(4, 2, Loc.T("전기 부적"), "", "shockp", 0.10, "whip", 0.12),
@@ -162,6 +165,9 @@ namespace SalvageRun.Orbit.Sim
             { "shockp", Loc.T("전기 무기 발동 · 전자 채찍 · 레일건이 함께 나갈 확률") },
             { "zap",   Loc.T("번개 튀는 수 · 번개가 옆 잔해로 튀는 횟수") },
             { "whip",  Loc.T("채찍 길이 · 전자 채찍이 닿는 거리") },
+            { "chill", Loc.T("빙결 · 배의 기본 공격이 맞힌 잔해를 잠깐 얼림 (언 잔해는 피해 2배 · 최대 30%)") },
+            { "charge", Loc.T("레이저 충전 · 레이저선 빔이 차는 빠르기") },
+            { "holo",  Loc.T("홀로 포대 · 떠 있는 시간") },
             { "blast", Loc.T("폭발 범위 · 기뢰 · 궤도 포격 · 미사일 같은 모든 폭발의 크기") },
             { "spread", Loc.T("폭발 번짐 · 무기 폭발이 부순 잔해에서 또 터질 확률") },
         };

@@ -2366,3 +2366,16 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 길이 +30% · 왕복	Reach +30% · both ways
 4초	4s
 4초 · 2개	4s · 2 turrets
+레이저 충전 +30% 빠르게 · 화력 +4%	Laser charge 30% faster · firepower +4%
+홀로 포대 +1초 · 화력 +4%	Holo Turret +1s · firepower +4%
+보유 고철 이자 +	Interest on held scrap +
+맞힌 잔해 	Freeze on hit 
+% 확률로 빙결	% chance
+레이저 충전 +	Laser charge +
+% 빠르게	% faster
+홀로 포대 +	Holo Turret +
+빙결 · 배의 기본 공격이 맞힌 잔해를 잠깐 얼림 (언 잔해는 피해 2배 · 최대 30%)	Freeze · your ship's main attack briefly freezes debris it hits (frozen debris takes double damage · max 30%)
+레이저 충전 · 레이저선 빔이 차는 빠르기	Laser charge · how fast the Laser Ship's beam charges
+홀로 포대 · 떠 있는 시간	Holo Turret · how long it stays
+빙결	Freeze
+레이저 충전	Laser charge

@@ -656,6 +656,8 @@ namespace SalvageRun.Orbit.Sim
             {
                 double ax = d.x - R.ax, ay = d.y - R.ay, dd = ax * ax + ay * ay, rr = Rad(d) + 6;
                 if (Part("snipe") > 0 && dd <= rr * rr) { dmg *= 2; if (R.t - snipeSaid > 0.6) { snipeSaid = R.t; Emit(SwEv.Pop, d.x, d.y - 16, 0, 4, Loc.T("정조준!")); } }                                 // 🔭 저격 조준기 — 한가운데
+                if (dmgCat <= 0 && d.frz <= 0 && d.hp > dmg)   // ❄ 11-05 빙결 부품 (이번 방에 안 부서질 것만) — 배의 기본 공격만 · 이미 언 건 다시 안 얼림 · 최대 30% · 레이저선은 0.1초마다 맞혀 ¼
+                { double ch = Math.Min(0.3, Part("chill")) * (Ship == LaserShip ? 0.25 : 1); if (ch > 0 && Rnd() < ch) { d.frz = 1.2; Emit(SwEv.Shatter, d.x, d.y, 0, 1); } }
                 if (HasWeak(d)) { WeakPt(d, out double wx, out double wy); double ex = wx - R.ax, ey = wy - R.ay; if (ex * ex + ey * ey <= 10 * 10) { dmg = Math.Max(dmg, d.hp); Emit(SwEv.Pop, d.x, d.y - 18, 0, 4, Loc.T("약점!")); } }   // 🎯 약점 탐지기
             }
             if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 · 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
