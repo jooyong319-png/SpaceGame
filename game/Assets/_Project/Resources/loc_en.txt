@@ -2379,3 +2379,4 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 홀로 포대 · 떠 있는 시간	Holo Turret · how long it stays
 빙결	Freeze
 레이저 충전	Laser charge
+납부 가능	Can pay

@@ -92,8 +92,18 @@ namespace SalvageRun.Orbit
             var kbd = UnityEngine.InputSystem.Keyboard.current;
             if (kbd != null && !settingsOpen && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
             if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutSkip(); return; }
-            if (tutNextReq) { tutNextReq = false; TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; }
-            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutTalkEnd = Time.unscaledTime + 0.4f; } if (Time.unscaledTime < tutTalkEnd) TalkBlip(s.who, 0.09f); }
+            int tLen = DlgLen(s.text());
+            if (tutNextReq) { tutNextReq = false; if (tutShown < tLen && !reduceMotion) tutShown = tLen; else { TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; tLen = DlgLen(s.text()); } }   // 💬 다 나오기 전에 누르면 먼저 다 보여 준다
+            {   // 💬 11-05 사장님 「튜토리얼도 NPC 가 말하는 것처럼 따따따딱」 — 한 글자씩 · 글자마다 말소리
+                string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; }
+                if (reduceMotion) tutShown = tLen;
+                if (ev.type == EventType.Repaint && tutShown < tLen)
+                {
+                    int before = Mathf.FloorToInt(tutShown); tutShown = Mathf.Min(tLen, tutShown + Time.unscaledDeltaTime * 32);
+                    var vis = s.text().Replace("*", ""); int ci = Mathf.Clamp(Mathf.FloorToInt(tutShown), 0, vis.Length - 1);
+                    if (Mathf.FloorToInt(tutShown) > before && !char.IsWhiteSpace(vis[ci])) TalkBlip(s.who, 0.06f);
+                }
+            }
             Rect h = s.hole(); h = new Rect(h.x - 4, h.y - 4, h.width + 8, h.height + 8);
             Rect h2 = s.hole2 != null ? s.hole2() : Rect.zero;
             tutHoleNow = h; tutHole2Now = h2;
@@ -125,7 +135,7 @@ namespace SalvageRun.Orbit
             float nw = label.CalcSize(new GUIContent(nm)).x + 22; var nr = new Rect(box.x + 92, box.y - 24, nw, 24);
             GUI.color = c; GUI.DrawTexture(nr, white); GUI.color = Color.white; Lbl(new Rect(nr.x + 11, nr.y + 3, nw, 20), nm, label);
             string t = s.text().Replace("*", "\u0001");
-            { var sb = new System.Text.StringBuilder(); bool on = false; foreach (char ch in t) { if (ch == '\u0001') { sb.Append(on ? "</color>" : "<color=" + w.hex + ">"); on = !on; } else sb.Append(ch); } t = sb.ToString(); }
+            { var sb = new System.Text.StringBuilder(); bool on = false; int vis = 0, lim = Mathf.FloorToInt(tutShown); foreach (char ch in t) { if (ch == '\u0001') { sb.Append(on ? "</color>" : "<color=" + w.hex + ">"); on = !on; } else { if (vis >= lim) break; sb.Append(ch); vis++; } } if (on) sb.Append("</color>"); t = sb.ToString(); }   // 보인 글자까지만 · 열린 색은 닫는다
             if (tutBody == null) tutBody = new GUIStyle(label) { fontSize = 15, wordWrap = true, richText = true, alignment = TextAnchor.UpperLeft };
             tutBody.normal.textColor = new Color(0.91f, 0.93f, 0.95f);
             Lbl(new Rect(box.x + 92, box.y + 10, bw - 104, 64), "<size=15>" + t + "</size>", tutBody);
@@ -137,7 +147,7 @@ namespace SalvageRun.Orbit
             var kb = new Rect(box.x + 132, box.yMax - 25, 120, 20); tutSkipRect = kb;
             Lbl(kb, Loc.T("<size=11><color=#8a93a3>튜토리얼 건너뛰기</color></size>"), label);
         }
-        GUIStyle tutBody;
+        GUIStyle tutBody; float tutShown;
         public string TestTut => tutId == null ? "-" : tutId + ":" + tutStep;                 // 에디터 시험용
         public void TestTutNext() { if (tutId != null) TutAdvance(); }
 

@@ -40,6 +40,17 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.07f, 0.05f, 0.03f, 0.95f); GUI.DrawTexture(cashR, white); Frame(cashR, new Color(0.35f, 0.26f, 0.16f), 1); GUI.color = Color.white;
             Lbl(cashR, Fit(Loc.T("<color=#a89a84>돈</color>  <color=#ffdf95>") + KNum.Fmt(S.cash) + "</color>", 15, 190, center, 9), center);
             tutTop = sign;
+            if (S.bill < SweepSim.Bills.Length)
+            {   // 🧾 11-05 사장님 「거래소에서 내 청구서가 얼마 남은지 보여야겠어」 — 돈 아래 · 청구서 이름 · 남은 출동 · 부족한 돈 · 막대
+                var b = SweepSim.Bills[S.bill]; var br = new Rect(X0 + 700, 40, 200, 50);
+                GUI.color = new Color(0.07f, 0.05f, 0.03f, 0.95f); GUI.DrawTexture(br, white); Frame(br, new Color(0.35f, 0.26f, 0.16f), 1); GUI.color = Color.white;
+                Lbl(new Rect(br.x + 8, br.y + 3, br.width - 16, 16), Fit("<color=#a89a84>" + Loc.T("청구서") + " · " + b.t + "</color>   <color=#ffc35a>" + Loc.RunsLeft(S.billDue) + "</color>", 10, br.width - 16, label, 7), label);
+                double need = sim.BillAmount - S.cash;
+                Lbl(new Rect(br.x + 8, br.y + 17, br.width - 16, 20), Fit(need <= 0 ? "<color=#9ff0bf>" + Loc.T("납부 가능") + "  " + KNum.Fmt(sim.BillAmount) + "</color>" : "<color=#ff9b8f>" + KNum.Fmt(need) + Loc.T(" 부족") + "</color>  <color=#7a6c58>/ " + KNum.Fmt(sim.BillAmount) + "</color>", 13, br.width - 16, label, 8), label);
+                float prog = Mathf.Clamp01((float)(S.cash / System.Math.Max(1, sim.BillAmount)));
+                GUI.color = new Color(0.25f, 0.19f, 0.12f); GUI.DrawTexture(new Rect(br.x + 8, br.yMax - 9, br.width - 16, 4), white);
+                GUI.color = prog >= 1 ? new Color(0.62f, 0.94f, 0.75f) : new Color(1f, 0.76f, 0.35f); GUI.DrawTexture(new Rect(br.x + 8, br.yMax - 9, (br.width - 16) * prog, 4), white); GUI.color = Color.white;
+            }
 
             // 왼쪽 시세판
             var bd = new Rect(X0 + 12, 140, 171, 235); tutList = bd;

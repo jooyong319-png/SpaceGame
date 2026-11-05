@@ -647,6 +647,17 @@ namespace SalvageRun.Orbit.Sim
         readonly List<(double x, double y)> shardQ = new List<(double x, double y)>();
         public static double VolleyGateK = 0.35;                                // 전탄 발사 중 관문이 받는 피해 배수
         public static long DbgHits, DbgOneShot, DbgKills;                      // 📊 봇 진단 (tools/pacing econ) — 맞은 수 · 한 방 · 부서진 수
+        // ♻ 11-05 사장님 「달 갔다고 그 전 고철이 안 나오면 안 되지」 — 30% 는 아직 살 칸이 남은 이전 행성 고철로
+        public static double OldScrapShare = 0.3;
+        readonly List<int> oldZones = new List<int>(); double oldZonesAt = -1; SweepRun oldZonesRun;
+        int DropScrap()
+        {
+            int cur = S.orbit, cz = Array.IndexOf(OrbitOrder, cur);
+            if (cz <= 0 || R == null) return cur;
+            if (oldZonesRun != R || R.t - oldZonesAt > 2) { oldZonesRun = R; oldZonesAt = R.t; oldZones.Clear(); for (int z = 0; z < cz; z++) if (ZoneLeft(z) > 0) oldZones.Add(z); }   // 2초마다 다시 센다
+            if (oldZones.Count == 0 || Rnd() >= OldScrapShare) return cur;
+            return OrbitOrder[oldZones[rng.Next(oldZones.Count)]];
+        }
         void Hit(Junk d, int dmg, int src, bool spread)
         {
             if (d.dead) return;
@@ -829,7 +840,7 @@ namespace SalvageRun.Orbit.Sim
                 return;
             }
             double cutAmt = 0, got = v;   // ♻ 11-04 자동 상환 없앰
-            if (Mk != null) Mk.AddScrap(S.orbit, got); else S.cash += got;   // ♻ 부수면 돈이 아니라 그 행성 고철
+            if (Mk != null) Mk.AddScrap(DropScrap(), got); else S.cash += got;   // ♻ 부수면 돈이 아니라 그 행성 고철 · 11-05 이전 행성 고철도 섞여 떨어짐
             if (src == 0) r.earnClaw += got; else if (src == 1) r.earnDrone += got; else r.earnBlast += got;
             if (coin) Emit(SwEv.Coin, x, y, got, src + (cutAmt > 0 ? 10 : 0));
         }
