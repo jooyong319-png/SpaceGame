@@ -60,7 +60,9 @@ namespace SalvageRun.Orbit
                         if (Time.time - brokeWinT > 0.25f) { brokeWinT = Time.time; brokeWinN = 0; }
                         if (++brokeWinN <= 4)
                         {
-                            Add(glow, at, 0.6f * OrthoBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;
+                            float bk = k == SweepSim.Big ? 2.2f : k == SweepSim.Vault ? 1.5f : 1f;   // 💥 11-05 타격감 — 큰 것일수록 번쩍 · 흰 충격 고리
+                            Add(glow, at, 0.6f * bk * OrthoBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;
+                            RingFx(at, new Color(1f, 0.96f, 0.86f, 0.85f), 0.16f, 0.42f * bk);
                             Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), 6, 4f);
                             shake = Mathf.Max(shake, 0.07f);
                             BreakSnd("clank", 0.55f, 0.08f, 0.02f);
