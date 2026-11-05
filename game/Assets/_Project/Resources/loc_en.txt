@@ -2305,3 +2305,12 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 거래 후 	After trade: 
 아직 0점	No points yet
 <color=#8a93a3>내구</color> 	<color=#8a93a3>HP</color> 
+레이저선	Laser Ship
+충전 레이저	Charge Laser
+모아 쓸기	Charge & Sweep
+누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐	Hold to charge · when full, a thick beam fires to the edge of the screen and follows your aim. Letting go drains the charge
+레이저 위력	Laser Power
+빔 피해 +1 (단계마다)	Beam damage +1 (per level)
+빔 굵기	Beam Width
+빔이 굵어짐 (단계마다)	Thicker beam (per level)
+레이저 증폭	Laser Amp

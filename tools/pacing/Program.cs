@@ -168,7 +168,7 @@ static class Program
         sim.AutoSellGifts = true;                                          // 📈 공로주 · 사은품은 받자마자 판다 (10-02 · 돈 보상과 같게)
         if (double.TryParse(Environment.GetEnvironmentVariable("COSTMUL"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double cmul)) SweepSim.CostMul = cmul;   // 🎆 11-05 칸 값 배수 실험 (게임 값은 3.8)
         bool hire = Environment.GetEnvironmentVariable("HIRE") != "0";   // HIRE=0 → 사은품 없이 (전후 비교용)
-        if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 127; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)
+        if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 255; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)
         var rng = new Random(seed * 31 + 1);
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
         bool hold = false;

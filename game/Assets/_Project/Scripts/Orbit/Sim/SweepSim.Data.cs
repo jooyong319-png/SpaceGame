@@ -480,6 +480,7 @@ namespace SalvageRun.Orbit.Sim
             new ShipDef { id = "missile", name = Loc.T("미사일선"),    weapon = Loc.T("유도 미사일"), trait = Loc.T("일제 사격"), price = 60, desc = Loc.T("한 번에 미사일 여러 발(처음 4발 · 범위 칸마다 +1)이 부채꼴로 퍼져, 조준점 둘레의 서로 다른 잔해를 하나씩 스스로 추적 · 흩어진 무리를 한꺼번에") },   // 09-27 사장님 「유도 미사일이 그나마 낫네」 (시안 X4byMmYEwkfh7u9rat8pML)
             new ShipDef { id = "frost",   name = Loc.T("냉동선"),      weapon = Loc.T("서리 포"), trait = Loc.T("얼려 깨기"), price = 70, desc = Loc.T("조준점에 서리 원 폭발 · 언 잔해는 직격 피해 2배 (폭발 제외), 언 채 부서지면 산산조각 나 주변 타격") },   // 09-27 사장님 「냉동이랑 분열탄선은 할만할듯」 (시안 MTRmPv5Fe9bgvb1Xcq4Tii)
             new ShipDef { id = "cluster", name = Loc.T("분열탄선"),    weapon = Loc.T("분열 포탄"), trait = Loc.T("흩뿌리기"), price = 100, desc = Loc.T("포탄이 조준점에 떨어져 폭발 후 파편 4개로 분열 · 몰린 곳에 강함. 낙하 중 잔해가 움직임") },
+            new ShipDef { id = "laser",   name = Loc.T("레이저선"),    weapon = Loc.T("충전 레이저"), trait = Loc.T("모아 쓸기"), price = 80, desc = Loc.T("누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐") },   // 🔴 11-05 사장님 「꾹 누르면 레이저처럼 쭉」 (배 번호 7)
         };
         public static bool ShipGone(int i) => Ships[i].id == "scatter";       // 🚫 10-17 사장님 「산탄선 진짜 별로 · 지워도 될 듯」 — 번호가 밀리지 않게 목록에서만 뺀다
         public int Ship => M.ship >= 0 && M.ship < Ships.Length && ShipOwned(M.ship) && !ShipGone(M.ship) ? M.ship : 0;
@@ -523,7 +524,13 @@ namespace SalvageRun.Orbit.Sim
             { "c_rad", new[] { Loc.T("구체 크기"), Loc.T("번개가 닿는 범위 +10 · 터지는 범위 +8 (단계마다) · 세 단계마다 번개 한 줄 더") } },
             { "c_spd", new[] { Loc.T("전기 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
-        System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == 1 ? ScatterNode : Ship == 2 ? HarpoonNode : Ship == 3 ? TeslaNode : Ship == 4 ? MissileNode : Ship == 5 ? FrostNode : Ship == 6 ? ClusNode : null;
+        static readonly System.Collections.Generic.Dictionary<string, string[]> LaserNode = new System.Collections.Generic.Dictionary<string, string[]>
+        {
+            { "c_pow", new[] { Loc.T("레이저 위력"), Loc.T("빔 피해 +1 (단계마다)") } },
+            { "c_rad", new[] { Loc.T("빔 굵기"), Loc.T("빔이 굵어짐 (단계마다)") } },
+            { "c_spd", new[] { Loc.T("레이저 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
+        };
+        System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == LaserShip ? LaserNode : Ship == 1 ? ScatterNode : Ship == 2 ? HarpoonNode : Ship == 3 ? TeslaNode : Ship == 4 ? MissileNode : Ship == 5 ? FrostNode : Ship == 6 ? ClusNode : null;
         public string NodeName(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;
         public string NodeDesc(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
         public double ShipGateK => Ship == 1 ? 0.6 : Ship == 2 ? 1.0 : Ship == 3 ? 2.0 : Ship == 4 ? 0.4 : Ship == 5 ? FrostGateK : Ship == 6 ? ClusGateK : 1;   // 미사일은 날아가는 사이 흩어져 관문엔 덜 박힌다 · 전격 한 발 ≈ 빔 × 2 (번개 여럿 + 펑) · 미사일 한 발 = 빔 × MissileK         // 🛰 관문 체력은 배 무기가 한 방에 주는 만큼으로 (산탄 한 알은 약하다)

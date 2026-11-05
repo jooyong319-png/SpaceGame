@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit.Sim
             return m;
         }
         public static int NodeFam(string id) => id != null && FamOfNode.TryGetValue(id, out int f) ? f : -1;
-        public static readonly int[] ShipFam = { -1, FamBlast, FamShock, FamShock, FamBlast, FamFrost, FamBlast };   // 낡은 · 산탄 · 작살 · 전격 · 미사일 · 냉동 · 분열탄
+        public static readonly int[] ShipFam = { -1, FamBlast, FamShock, FamShock, FamBlast, FamFrost, FamBlast, FamShock };   // 낡은 · 산탄 · 작살 · 전격 · 미사일 · 냉동 · 분열탄 · 레이저
         public static int PartFam(int id)
         {
             if (id < 0 || id >= Parts.Defs.Length) return -1;

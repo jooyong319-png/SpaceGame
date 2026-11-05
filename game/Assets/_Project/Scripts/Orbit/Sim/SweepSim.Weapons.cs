@@ -277,6 +277,7 @@ namespace SalvageRun.Orbit.Sim
             r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : r.t - r.lastPress <= 0.35 ? r.spin : Math.Max(0, r.spin - dt * 2);   // 연타 중엔 안 식음 (★ 연타 장인과 같이 쓰게 · 11-04)
             for (int cw = 1; cw <= 5; cw += 2)                                  // 이어서 쏘는 확률 효과 (레이저 1 · 청소기 3 · 냉동 5)
                 if (r.chan[cw] > 0) { r.chan[cw] -= dt; r.chanNext[cw] -= dt; if (r.chanNext[cw] <= 0) { r.chanNext[cw] = Gap * 0.25; Emit(SwEv.Proc, r.chanX[cw], r.chanY[cw], cw, 2); FireAt(cw, r.chanX[cw], r.chanY[cw]); } }   // kk 2 = 이어 쏘기 (포대만)
+            if (Ship == LaserShip) { LaserShipTick(dt); return; }            // 🔴 11-05 레이저선 — 누르고 있으면 충전 · 차면 빔
             if (r.next > 0) return;
             if (ManualFire && !FireHeld) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
             if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; DbgRest++; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
@@ -342,7 +343,7 @@ namespace SalvageRun.Orbit.Sim
         public bool ClickShot(double x, double y)
         {
             var r = R; if (r != null && !r.over && !ManualFire) r.presses++;   // 🖱 손 기록 — 자동 사격 설정에서 누른 것도 센다
-            if (r == null || r.over || r.clickCd > 0 || r.fuel <= 0 || ManualFire) return false;   // 수동 공격일 땐 누르는 게 곧 사격 — 따로 한 방은 없다
+            if (r == null || r.over || r.clickCd > 0 || r.fuel <= 0 || ManualFire || Ship == LaserShip) return false;   // 수동 공격일 땐 누르는 게 곧 사격 — 따로 한 방은 없다
             r.clickCd = 0.3; double ox = r.ax, oy = r.ay; r.ax = x; r.ay = y;
             r.fuel = Math.Max(0, r.fuel - ClickFuel);                         // ⛽ 손으로 쏘면 한 방에 더
             clickMul = 1.3; Fire(0); clickMul = 1; Procs();
@@ -456,6 +457,7 @@ namespace SalvageRun.Orbit.Sim
             if (Ship == 4) { MissileFire(); return; }
             if (Ship == 5) { FrostShot(); return; }
             if (Ship == 6) { ClusShot(); return; }
+            if (Ship == LaserShip) { LzStrike(); return; }
             if (ClawR <= 0)
             {
                 // 범위가 없으면 커서 밑의 하나만
