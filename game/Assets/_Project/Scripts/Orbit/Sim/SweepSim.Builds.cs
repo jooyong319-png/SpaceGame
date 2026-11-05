@@ -13,11 +13,11 @@ namespace SalvageRun.Orbit.Sim
         public static readonly int[] FamStep = { 3, 6, 9 };
         public static readonly string[][] FamBonus =
         {
-            new[] { Loc.T("언 잔해 피해 ×2 → ×2.5"), Loc.T("냉동 빔 발동 ×1.5 · 서리 원 +20%"), Loc.T("냉동 빔 각성 · 산산조각이 옆을 얼림") },
-            new[] { Loc.T("레이저 · 번개 · 레일건 발동 ×1.5"), Loc.T("번개 튀는 수 +3 · 전격선 번개 +1줄"), Loc.T("번개 각성 · 튄 자리마다 폭발") },
-            new[] { Loc.T("모든 폭발 범위 +20%"), Loc.T("폭발 번짐 +15% · 번지는 한도 +40"), Loc.T("분열탄 각성 · 파편이 한 번 더 분열") },
+            new[] { Loc.T("언 잔해 피해 ×2 → ×2.5"), Loc.T("서리 원 +20%"), Loc.T("산산조각이 옆을 얼림") },
+            new[] { Loc.T("전자 채찍 · 레일건 발동 ×1.5"), Loc.T("채찍 길이 +30% · 전격선 번개 +1줄"), Loc.T("전자 채찍 각성 · 한 바퀴") },
+            new[] { Loc.T("모든 폭발 범위 +20%"), Loc.T("폭발 번짐 +15% · 번지는 한도 +40"), Loc.T("궤도 포격 각성 · 분열탄선 파편 더") },
             new[] { Loc.T("블랙홀 확률 ×1.3"), Loc.T("흡입 반경 +30% · 용량 +20"), Loc.T("쌍둥이 블랙홀 · 터진 자리에 한 번 더") },
-            new[] { Loc.T("드론 +2대"), Loc.T("드론 수집 간격 −30%"), Loc.T("드론이 부순 값 ×1.5") },
+            new[] { Loc.T("드론 +2대"), Loc.T("드론 수집 간격 −30%"), Loc.T("드론이 부순 값 ×1.5 · 홀로 포대 각성") },
             new[] { Loc.T("모든 고철 +10%"), Loc.T("적금 이자 +2% · 상인 물건 −15%"), Loc.T("모든 고철 ×1.2") },
         };
         static readonly Dictionary<string, int> FamOfNode = BuildFamOfNode();
@@ -25,12 +25,12 @@ namespace SalvageRun.Orbit.Sim
         {
             var m = new Dictionary<string, int>();
             void Add(int f, params string[] ids) { foreach (var id in ids) m[id] = f; }
-            foreach (var w in new[] { "frz" }) Add(FamFrost, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
-            foreach (var w in new[] { "laser", "chain", "rail" }) Add(FamShock, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
+            foreach (var w in new[] { "holo" }) Add(FamDrone, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
+            foreach (var w in new[] { "whip", "rail" }) Add(FamShock, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             Add(FamShock, "c_spin", "c_breath", "s_recycle");
             Add(FamMoney, "e_brink", "e_bounty"); Add(FamHole, "b_manual"); Add(FamBlast, "b_ignite"); Add(FamFrost, "f_perma"); Add(FamDrone, "d_escort");   // 🆕 10-20
             Add(FamMoney, "r_roam", "e_split", "e_first"); Add(FamDrone, "d_mark");   // 🆕 11-04
-            foreach (var w in new[] { "mine", "clus" }) Add(FamBlast, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
+            foreach (var w in new[] { "mine", "orb" }) Add(FamBlast, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             Add(FamBlast, "b_br", "b_chain", "q_meteor", "b_tank", "b_det");
             foreach (var w in new[] { "vac", "mag" }) Add(FamHole, "w_" + w, "w_" + w + "_u", "w_" + w + "_a", "w_" + w + "_e", "w_" + w + "_x");
             Add(FamHole, "b_n", "s_speed", "b_pr", "b_cap", "b_pf", "b_pack", "q_sling", "m_bh", "i_bh", "k_bh");
@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit.Sim
             switch (Parts.Defs[id].k[0])
             {
                 case "fuel": case "frost": case "frz": case "frzp": return FamFrost;   // 냉각 · 연료
-                case "crit": case "dbl": case "shockp": case "zap": return FamShock;
+                case "crit": case "dbl": case "shockp": case "zap": case "whip": return FamShock;
                 case "rad": case "combo": case "blast": case "spread": return FamBlast;
                 case "hole": return FamHole;
                 case "drone": return FamDrone;
@@ -73,8 +73,8 @@ namespace SalvageRun.Orbit.Sim
             if (R == null || R.over || famRun != R || famAt != R.t) { var p = FamPoints(); for (int i = 0; i < FamCount; i++) famT[i] = TierOf(p[i]); if (R != null && !R.over) { famRun = R; famAt = R.t; } else famRun = null; }
             return famT[f];
         }
-        double FamProcK(int w) => w == 5 ? (FamT(FamFrost) >= 2 ? 1.5 : 1) : (w == 1 || w == 2 || w == 8) ? (FamT(FamShock) >= 1 ? 1.5 : 1) : 1;
-        double PartProc(int w) => w == 5 ? Part("frzp") : (w == 1 || w == 2 || w == 8) ? Part("shockp") : 0;   // 계열 부품 — 그 계열 무기 발동 +%
+        double FamProcK(int w) => (w == 2 || w == 8) ? (FamT(FamShock) >= 1 ? 1.5 : 1) : 1;
+        double PartProc(int w) => (w == 2 || w == 8) ? Part("shockp") : 0;   // 계열 부품 — 그 계열 무기 발동 +%
         bool Awk(string w, int fam) => Lv("w_" + w + "_a") > 0 || FamT(fam) >= 3;   // 3단계 보너스 = 그 무기 각성
     }
 }

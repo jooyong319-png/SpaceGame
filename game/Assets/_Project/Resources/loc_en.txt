@@ -2314,3 +2314,55 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 빔 굵기	Beam Width
 빔이 굵어짐 (단계마다)	Thicker beam (per level)
 레이저 증폭	Laser Amp
+궤도 포격	Orbital Strike
+전자 채찍	Arc Whip
+홀로 포대	Holo Turret
+✦ 궤도 포격 3단계	✦ Orbital Strike III
+발동 확률 ×2 · 위력 ×2 · 범위 ×1.3 (목성 항로 뒤)	Proc chance ×2 · power ×2 · radius ×1.3 (after the Jupiter route)
+✦ 전자 채찍 3단계	✦ Arc Whip III
+발동 확률 ×2 · 위력 ×2 · 길이 ×1.3 (목성 항로 뒤)	Proc chance ×2 · power ×2 · reach ×1.3 (after the Jupiter route)
+✦ 홀로 포대 3단계	✦ Holo Turret III
+발동 확률 ×2 · 위력 ×2 · 포대 하나 더 (목성 항로 뒤)	Proc chance ×2 · power ×2 · one more turret (after the Jupiter route)
+공격 시 22% · 잠시 뒤 하늘에서 빛기둥이 떨어져 크게 폭발	22% chance on attack · a beam of light strikes from above after a short delay, causing a large explosion
+궤도 포격 강화	Orbital Strike+
+첫 칸: 확률 ×1.5 · 폭발 범위 +30% / 둘째 칸: 한 발 더 떨어짐	Tile 1: chance ×1.5 · blast radius +30% / Tile 2: one additional strike
+궤도 포격 각성	Orbital Strike Awakened
+떨어진 자리가 1.5초 동안 세 번 더 터짐	Three additional explosions occur at the impact site over 1.5s
+공격 시 18% · 조준점에서 빛 채찍이 반원을 그리며 닿는 잔해를 모두 벰	18% chance on attack · a whip of light sweeps a semicircle from your aim point, slicing through all debris it touches
+전자 채찍 강화	Arc Whip+
+첫 칸: 확률 ×1.5 · 길이 +30% / 둘째 칸: 되돌아오며 한 번 더 벰	Tile 1: chance ×1.5 · reach +30% / Tile 2: cuts again on the way back
+전자 채찍 각성	Arc Whip Awakened
+한 바퀴를 다 휘두름 · 장갑판도 벰	Sweeps a full circle · cuts through armor
+공격 시 14% · 조준점 옆에 홀로그램 포대가 3초 동안 나타나 근처 잔해를 쏨	14% chance on attack · a holographic turret appears beside your aim point for 3s and fires at nearby debris
+홀로 포대 강화	Holo Turret+
+첫 칸: 확률 ×1.5 · 4초 동안 / 둘째 칸: 포대 2개까지	Tile 1: chance ×1.5 · lasts 4s / Tile 2: up to 2 turrets
+홀로 포대 각성	Holo Turret Awakened
+포대가 두 배 빨리 쏨	Turrets fire twice as fast
+궤도 포격 특화	Orbital Strike Mastery
+범위 +15% · 위력 +15% · 3단계: 둘레에 작은 포격 넷	Radius +15% · power +15% · Lv3: four small strikes around it
+전자 채찍 특화	Arc Whip Mastery
+길이 +15% · 위력 +15% · 3단계: 채찍 끝이 터짐	Reach +15% · power +15% · Lv3: the whip tip explodes
+홀로 포대 특화	Holo Turret Mastery
+사거리 +15% · 위력 +15% · 3단계: 사라질 때 폭발	Range +15% · power +15% · Lv3: explodes when it fades
+서리 원 +20%	Frost ring +20%
+산산조각이 옆을 얼림	Shattering freezes nearby debris
+전자 채찍 · 레일건 발동 ×1.5	Arc Whip · Railgun proc chance ×1.5
+채찍 길이 +30% · 전격선 번개 +1줄	Whip reach +30% · Tesla Ship fires 1 additional bolt
+전자 채찍 각성 · 한 바퀴	Arc Whip awakened · full circle
+궤도 포격 각성 · 분열탄선 파편 더	Orbital Strike awakened · more Cluster Ship shards
+드론이 부순 값 ×1.5 · 홀로 포대 각성	Drone kill value ×1.5 · Holo Turret awakened
+채찍 길이 +	Whip reach +
+크기 +20% (집게 원 · 빔 굵기 · 채찍 길이)	Size +20% (claw area · beam width · whip reach)
+전기 부적	Shock Charm
+크기 · 1회 공격 범위 (집게 원 · 빔 굵기 · 채찍 길이). 뭉친 잔해를 한 번에	Size · area covered by each attack (claw area · beam width · whip reach). Hit clusters of debris all at once
+서리 원 · 냉동선 서리가 얼리는 범위	Frost ring · area frozen by the Frost Ship's frost
+전기 무기 발동 · 전자 채찍 · 레일건이 함께 나갈 확률	Electric weapon proc chance · chance for Arc Whip and Railgun to activate alongside your attack
+채찍 길이 · 전자 채찍이 닿는 거리	Whip reach · how far the Arc Whip goes
+폭발 범위 · 기뢰 · 궤도 포격 · 미사일 같은 모든 폭발의 크기	Blast radius · size of all explosions, including those from Mine, Orbital Strike, and missiles
+채찍 길이	Whip reach
+범위 +30%	Radius +30%
+범위 +30% · 두 발	Radius +30% · 2 strikes
+길이 +30%	Reach +30%
+길이 +30% · 왕복	Reach +30% · both ways
+4초	4s
+4초 · 2개	4s · 2 turrets

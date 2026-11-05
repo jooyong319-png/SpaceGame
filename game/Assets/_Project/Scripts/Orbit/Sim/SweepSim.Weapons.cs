@@ -81,35 +81,15 @@ namespace SalvageRun.Orbit.Sim
             }
         }
 
-        // ❄ 냉동 빔 — 맞은 것이 얼어 멈춘다. 언 것은 무엇에 맞든 두 배로 아프다. 부서지면 산산조각
-        // ❄ 냉동 빔 — 빔은 조준점까지, 거기서 서리 원이 퍼진다. 원 안이 언다 (09-24 「얼음은 좀 이상해」 — 한 줄 전체가 얼던 것을 원으로)
-        public double FrzR => (34 + 0.5 * ClawR) * (Lv("w_frz_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("frz")) * (FamT(FamFrost) >= 2 ? 1.2 : 1) * (1 + Part("frost"));
-        void Freeze()
-        {
-            var r = R; int u = Lv("w_frz_u");
-            double sx = ShipX, sy = ShipY, cx = r.ax, cy = r.ay, rad = FrzR;
-            bool any = false;
-            for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
-            {
-                var d = r.junk[ji]; if (d.dead) continue;
-                double dx = d.x - cx, dy = d.y - cy; if (dx * dx + dy * dy > (rad + Rad(d)) * (rad + Rad(d))) continue;
-                bool fresh = d.frz <= 0;
-                d.frz = (u >= 1 ? 4 : 2.5) + 0.5 * We("frz"); any = true;
-                if (fresh) Emit(SwEv.Shatter, d.x, d.y, 0, 1);
-                int dmg = RoundP(Pow * 0.12); if (dmg > 0) Hit(d, dmg, 0, true);
-            }
-            Emit(SwEv.Laser, sx, sy, rad, 32 | 64, null, cx, cy);
-            if (any) OnHit(0.25);
-        }
-        public double FrzMul => ((Lv("w_frz_u") >= 2 ? 2.5 : 2) + (FamT(FamFrost) >= 1 ? 0.5 : 0)) * (1 + Part("frz"));
+        public double FrzMul => (2 + (FamT(FamFrost) >= 1 ? 0.5 : 0)) * (1 + Part("frz"));
 
         // ❄ 냉동선 — 무기고 냉동 빔을 매번 쏜다. 한 방은 약하고, 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 그대로 세게 한다 (09-27)
         public static double FrostGap = 0.3, FrostK = 0.34, FrostGateK = 0.9, FrostHold = 1.0;   // 10-19 사장님 소감 14 · 16 「냉동선이 너무 셈 · 깨고도 돈이 남음」 FrostK 0.42 → 0.34
-        public double FrostR => (44 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (Lv("w_frz_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("frz")) * (FamT(FamFrost) >= 2 ? 1.2 : 1) * (1 + Part("frost"));
+        public double FrostR => (44 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (FamT(FamFrost) >= 2 ? 1.2 : 1) * (1 + Part("frost"));
         void FrostShot()
         {
-            var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostHold + (Lv("w_frz_u") >= 1 ? 0.5 : 0) + 0.25 * We("frz");
-            bool crit = Rnd() < Crit, any = false; int dmg = Math.Max(1, RoundP(Pow * FrostK * (Lv("w_frz_x") > 0 ? 2 : 1) * (crit ? CritX : 1)));
+            var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostHold;
+            bool crit = Rnd() < Crit, any = false; int dmg = Math.Max(1, RoundP(Pow * FrostK * (crit ? CritX : 1)));
             for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
             {
                 var d = r.junk[ji]; if (d.dead) continue;
@@ -164,11 +144,11 @@ namespace SalvageRun.Orbit.Sim
         }
         void Shatter(Junk d)                                                  // 언 것이 부서질 때 — 옆을 친다 (각성: 옆도 얼린다)
         {
-            bool awk = Awk("frz", FamFrost);
+            bool awk = FamT(FamFrost) >= 3;
             for (int ji = 0, jn = R.junk.Count; ji < jn && ji < R.junk.Count; ji++)
             {
                 var q = R.junk[ji]; if (q.dead || q == d) continue;
-                double dx = q.x - d.x, dy = q.y - d.y, sr = Lv("w_frz_x") > 0 ? 68 : 34; if (dx * dx + dy * dy > sr * sr) continue;
+                double dx = q.x - d.x, dy = q.y - d.y, sr = 34; if (dx * dx + dy * dy > sr * sr) continue;
                 if (awk && q.frz <= 0) q.frz = 2;
                 if (q.sig == GateSig && !GateReady) continue;
                 { int sd = Math.Max(1, RoundP(Pow * 0.6)); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
@@ -388,65 +368,9 @@ namespace SalvageRun.Orbit.Sim
         }
         public double ShipX { get { MountPx(Weapon, 0, out _, out _, out var x, out _); return x; } }
         public double ShipY { get { MountPx(Weapon, 0, out _, out _, out _, out var y); return y; } }
-        void Fire(int w) { switch (w) { case 1: Laser(); break; case 2: Chain(); break; case 3: Vac(); break; case 4: MineLay(); break; case 5: Freeze(); break; case 6: Cluster(); break; case 7: MagPulse(); break; case 8: Rail(); break; default: Strike(); break; } }
+        void Fire(int w) { switch (w) { case 1: Orbital(); break; case 2: Whip(); break; case 3: Vac(); break; case 4: MineLay(); break; case 5: HoloSpawn(); break; case 6: Cluster(); break; case 7: MagPulse(); break; case 8: Rail(); break; default: Strike(); break; } }
         double Rate(int w) => FireRate[Math.Min(w, FireRate.Length - 1)] * (w == 8 && Lv("w_rail_u") >= 1 ? 0.75 : 1);
         bool pierce;                                                       // 레이저 각성 — 장갑판 한도 무시
-
-        // 🔴 레이저 — 청소선에서 조준점 너머까지. 네 배 자주 · 한 번은 화력의 0.3 (소수는 확률로)
-        // 🔴 레이저 — 빔은 조준점에서 멈추고 끝의 작은 원만 태운다 (09-24 사장님: 화면 끝까지 한 줄로 쓸던 것이 말이 안 됐다)
-        public double LaserR => (12 + 0.25 * Math.Max(ClawR, PickR * 0.6)) * (Lv("w_laser_u") >= 1 ? 1.4 : 1) * (Lv("w_laser_a") > 0 ? 1.5 : 1) * (1 + 0.2 * We("laser")) * (Lv("w_laser_x") > 0 ? 1.5 : 1);
-        void Laser()
-        {
-            var r = R;
-            int u = Lv("w_laser_u"); bool awk = Lv("w_laser_a") > 0;
-            double sx = ShipX, sy = ShipY, cx = r.ax, cy = r.ay, rad = LaserR;
-            bool crit = Rnd() < Crit, any = false;
-            double per = Pow * 0.36 * (u >= 2 ? r.heat : 1) * (crit ? CritX : 1) * (1 + 0.15 * We("laser"));
-            for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)   // 부서지며 조각이 새로 붙어도 괜찮게 (번호로 돈다)
-            {
-                var d = r.junk[ji];
-                if (d.dead) continue;
-                double dx = d.x - cx, dy = d.y - cy, rr = rad + Rad(d);
-                if (dx * dx + dy * dy > rr * rr) continue;
-                int dmg = RoundP(per);
-                if (dmg <= 0) continue;
-                any = true; pierce = awk; Hit(d, dmg, 0, true); pierce = false;
-            }
-            Emit(SwEv.Laser, sx, sy, rad, (crit ? 1 : 0) + (awk ? 2 : 0) + 64, null, cx, cy);
-            r.heat = any ? Math.Min(1.8, r.heat + 0.04) : 1;
-            if (any && We("laser") >= 3 && Rnd() < 0.25) r.pend.Add(new Blast { mul = wMul, wid = 1, x = cx, y = cy, t = 0.05, R = rad * 1.4, w = true });   // ◇ 3단계 — 태운 자리가 터진다
-            if (any) OnHit(0.25);
-        }
-
-        // ⚡ 번개 — 조준점 근처 하나를 치고 가까운 것으로 튄다
-        void Chain()
-        {
-            var r = R;
-            int u = Lv("w_chain_u"); bool awk = Awk("chain", FamShock);
-            double reach0 = 70 + 0.5 * ClawR, hop = 115 + 0.6 * ClawR;
-            Junk cur = null; double bd = reach0 * reach0;
-            foreach (var d in r.junk) { if (d.dead) continue; double dx = d.x - r.ax, dy = d.y - r.ay, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; cur = d; } }
-            if (cur == null) { Emit(SwEv.Strike, r.ax, r.ay, PickR, 0); return; }
-            bool crit = Rnd() < Crit;
-            int jumps = 5 + (u >= 1 ? 2 : 0) + 2 * We("chain") + (FamT(FamShock) >= 2 ? 3 : 0) + (int)Math.Round(Part("zap")); if (Lv("w_chain_x") > 0) jumps *= 2;
-            double dmg = Pow * 1.3 * (crit ? CritX : 1);
-            double px = ShipX, py = ShipY;
-            var hit = new List<Junk>();
-            for (int j = 0; j <= jumps && cur != null; j++)
-            {
-                hit.Add(cur);
-                Emit(SwEv.Bolt, px, py, j, crit ? 1 : 0, null, cur.x, cur.y);
-                px = cur.x; py = cur.y;
-                Hit(cur, Math.Max(1, (int)Math.Min(DmgCap, Math.Round(dmg))), 0, true);
-                if (awk && r.chain < ChainMax) r.pend.Add(new Blast { mul = wMul, wid = 2, x = px, y = py, t = 0.05 + 0.03 * j, R = 30, w = true });
-                if (u >= 2) dmg *= 1.2;
-                Junk nx = null; double nd = hop * hop;
-                foreach (var d in r.junk) { if (d.dead || hit.Contains(d)) continue; double dx = d.x - px, dy = d.y - py, dd = dx * dx + dy * dy; if (dd < nd) { nd = dd; nx = d; } }
-                cur = nx;
-            }
-            if (crit) Emit(SwEv.Crit, r.ax, r.ay - 20);
-            OnHit(1);
-        }
 
         void Strike()
         {
@@ -812,7 +736,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.dead) return;
             d.dead = true;
             if (Orbits[S.orbit].shard && d.k != Chip && Rnd() < 0.35) shardQ.Add((d.x, d.y));   // ❄ 천왕성 얼음 결정 — 파편은 판 틱에서 뿌린다 (목록을 도는 중일 수 있다)
-            if (d.frz > 0 && (Lv("w_frz") > 0 || Ship == 5) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
+            if (d.frz > 0 && (Ship == 5) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
             if (d.frz > 0 && Lv("f_perma") > 0 && shatterDepth < 40)
             {   // 🧊 영구 동토 — 붙어 있던 언 잔해까지 같이 깨짐 (한 번에 6개까지)
                 int n = 0; shatterDepth++;

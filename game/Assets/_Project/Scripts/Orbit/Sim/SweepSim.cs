@@ -65,6 +65,7 @@ namespace SalvageRun.Orbit.Sim
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
             else if (S.lv.Length > NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
+            for (int i = 0; i < NodeCount; i++) if (Retired(i)) S.lv[i] = 0;          // 11-05 뺀 칸(분열탄 · 영구 동토)은 비운다
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
             if (oldSave && S.bill >= 1 && S.lv[NodeIx["d_n"]] == 0) S.lv[NodeIx["d_n"]] = 1;        // 옛 저장 — 청구서로 받은 것들은 칸으로 옮겨 준다 (10-31 지금 저장까지 껐다 켜면 공짜로 받았다)
@@ -98,13 +99,13 @@ namespace SalvageRun.Orbit.Sim
         public int Weapon => 0;                                                // 🔫 늘 기본 공격 (09-24 사장님 「기본 공격에 효과가 붙는 방식 · % 확률로」). S.weapon 은 옛 저장용
         public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.08, 0.08, 0.06, 0.05, 0.04 };
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
-        static readonly string[] ProcUp = { null, "w_laser_u", "w_chain_u", "w_vac_u", "w_mine_u", "w_frz_u", "w_clus_u", "w_mag_u", "w_rail_u" };
-        static readonly string[] ProcX = { null, "w_laser_x", "w_chain_x", "w_vac_x", "w_mine_x", "w_frz_x", "w_clus_x", "w_mag_x", "w_rail_x" };
+        static readonly string[] ProcUp = { null, "w_orb_u", "w_whip_u", "w_vac_u", "w_mine_u", "w_holo_u", "w_clus_u", "w_mag_u", "w_rail_u" };
+        static readonly string[] ProcX = { null, "w_orb_x", "w_whip_x", "w_vac_x", "w_mine_x", "w_holo_x", "w_clus_x", "w_mag_x", "w_rail_x" };
         public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcX[w]) > 0 ? 2 : 1) * FamProcK(w) * (1 + PartProc(w));
         void FireW(int w) { wMul = w > 0 && Lv(ProcX[w]) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
         // 📊 피해를 준 곳 — 0 주 무기 · 1~8 무기고(레이저 · 번개 · 진공 · 기뢰 · 냉동 · 분열탄 · 자석 · 레일건) · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성 (09-27 사장님 「출동 결과에 무기별 피해 원그래프」)
         public const int DmgCatN = 13;
-        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("레이저"), Loc.T("번개"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
+        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
         int dmgCat = -1;                                                         // 지금 피해를 주는 곳 (-1 = src 로 정한다)
         public static readonly double[] DbgCat = new double[DmgCatN];           // 봇 진단 — 모든 판 합
         void Tally(double amt, int src)
@@ -174,14 +175,14 @@ namespace SalvageRun.Orbit.Sim
                 // 🎯 포대마다 다른 목표 (09-24 사장님 전탄 B안) — 조준점 둘레의 다른 쓰레기를 골라 친다
                 if (!PickNear(r.ax, r.ay, 170, out double tx, out double ty)) { tx = r.ax; ty = r.ay; }
                 Emit(SwEv.Proc, tx, ty - 26, w, 0);                                   // 먼저 알린다 — 화면이 그 무기 포대에서 쏘게
-                if (w == 1 || w == 3 || w == 5) { r.chan[w] = 0.7; r.chanNext[w] = 0; r.chanX[w] = tx; r.chanY[w] = ty; }   // 레이저 · 청소기 · 냉동 = 0.7초 동안 이어서
+                if (w == 3) { r.chan[w] = 0.7; r.chanNext[w] = 0; r.chanX[w] = tx; r.chanY[w] = ty; }   // 레이저 · 청소기 · 냉동 = 0.7초 동안 이어서
                 else FireAt(w, tx, ty);
             }
         }
         public bool Equip(int w) { if (!WeaponOwned(w) || R != null && !R.over) return false; S.weapon = w; if (S.weapon2 == w) S.weapon2 = -1; return true; }
         public bool Equip2(int w) { if (Lv("w_slot2") <= 0 || w >= 0 && (!WeaponOwned(w) || w == S.weapon) || R != null && !R.over) return false; S.weapon2 = w; return true; }
         public bool ContractsOn => false;                                       // 의뢰는 없앴다 (09-26 사장님 「의미 없다」) — e_quest 칸은 트리에서 뺀다
-        public static bool Retired(int i) => Nodes[i].id == "e_quest" || Nodes[i].id == "b_manual";   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
+        public static bool Retired(int i) { var id = Nodes[i].id; return id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus"); }   // 11-05 분열탄 · 영구 동토 뺌 (분열탄선 · 냉동 빔과 겹침)   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
         public bool BigsOn => S.orbit >= 2;                              // 큰 잔해는 화성부터 (행성의 성격)
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
@@ -232,7 +233,7 @@ namespace SalvageRun.Orbit.Sim
         public double PackK => 0.02 + 0.012 * Lv("b_pack");
         public bool TankOn => R.clean || Lv("b_tank") > 0;                       // 💥 10-17 사장님 「폭탄 · 기폭 · 얼음 · 신호기는 스킬을 찍어야 나오게」
         public bool DetOn => R.clean || Lv("b_det") > 0;
-        public bool IceOn => R.clean || Lv("w_frz") > 0;
+        public bool IceOn => R.clean || Ship == 5;   // ❄ 얼음 껍질 잔해 — 냉동선일 때 (11-05 냉동 빔 뺌)
         public double TankK => 0.25 + 0.25 * Lv("b_tank");                       // 1단계 0.5 (예전 그대로) · 2단계 0.75 · 3단계 1
         public const double PackMax = 3, HoleRest = 4;                   // 10-17 사장님 「블랙홀 너프」 — 압축 값은 ×3 까지 · 터진 뒤 4초 쉼 (전엔 끝없음 · 바로 다시)
         // 🔴 한 번 터질 때 이어지는 연쇄의 한계 — 도파민 사다리(§5)가 구간마다 한 단계씩 열리게

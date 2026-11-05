@@ -322,7 +322,8 @@ namespace SalvageRun.Orbit
             DrawTools();
             DrawOrbs();                                                       // ⚡ 전격선 구체
             DrawMissiles();                                                   // 🚀 미사일선
-            DrawLaserShip(dt);                                                // 🔴 레이저선 — 충전 · 빔
+            DrawLaserShip(dt);
+            DrawHolos(dt);                                                    // 🛰 홀로 포대                                                // 🔴 레이저선 — 충전 · 빔
             PerfDraw = PerfDraw * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             UpdateFx(dt);
             PerfUfx = PerfUfx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfFxN = fx.Count;

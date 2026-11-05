@@ -699,11 +699,11 @@ namespace SalvageRun.Orbit
                 case "c_spin": return l > 0 ? Loc.T("최대 공격 속도") + " +" + 30 * l + "%" : Loc.T("없음");
                 case "a_open": return Loc.T("거래 수수료") + " " + (l > 0 ? "0.6%" : "1%");   // 10-19 증권 계좌(해금) → 우대 계좌
                 case "w_hub": return l > 0 ? Loc.T("무기 효과 열림") : Loc.T("잠김");
-                case "w_laser": case "w_chain": return ProcTxt(id, l);
-                case "w_laser_e": case "w_chain_e": case "w_vac_e": case "w_mine_e": case "w_frz_e": case "w_clus_e": case "w_mag_e": case "w_rail_e": return l > 0 ? Loc.T("특화 ") + l + Loc.T("단계") : Loc.T("없음");   // ◇ 무기 특화
-                case "w_laser_u": return new[] { Loc.T("없음"), Loc.T("굵기 +40%"), Loc.T("굵기 +40% · 열 축적") }[Mathf.Min(2, l)];
-                case "w_chain_u": return new[] { Loc.T("없음"), Loc.T("7번 튐"), Loc.T("7번 · 튈수록 ×1.2") }[Mathf.Min(2, l)];
-                case "w_laser_a": case "w_chain_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
+                case "w_orb": case "w_whip": return ProcTxt(id, l);
+                case "w_orb_e": case "w_whip_e": case "w_vac_e": case "w_mine_e": case "w_holo_e": case "w_clus_e": case "w_mag_e": case "w_rail_e": return l > 0 ? Loc.T("특화 ") + l + Loc.T("단계") : Loc.T("없음");   // ◇ 무기 특화
+                case "w_orb_u": return new[] { Loc.T("없음"), Loc.T("범위 +30%"), Loc.T("범위 +30% · 두 발") }[Mathf.Min(2, l)];
+                case "w_whip_u": return new[] { Loc.T("없음"), Loc.T("길이 +30%"), Loc.T("길이 +30% · 왕복") }[Mathf.Min(2, l)];
+                case "w_orb_a": case "w_whip_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
                 case "e_shop": return l > 0 ? Loc.T("새로고침 반값") : Loc.T("없음");
                 case "x_claw_arm": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_arm_drone": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
@@ -722,9 +722,9 @@ namespace SalvageRun.Orbit
                 case "w_mine": return ProcTxt(id, l);
                 case "w_mine_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
                 case "w_mine_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
-                case "w_frz": return ProcTxt(id, l);
-                case "w_frz_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
-                case "w_frz_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
+                case "w_holo": return ProcTxt(id, l);
+                case "w_holo_u": return new[] { Loc.T("없음"), Loc.T("4초"), Loc.T("4초 · 2개") }[Mathf.Min(2, l)];
+                case "w_holo_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
                 case "w_clus": return ProcTxt(id, l);
                 case "w_clus_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
                 case "w_clus_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");

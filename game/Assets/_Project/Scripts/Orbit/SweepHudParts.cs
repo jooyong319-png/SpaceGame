@@ -254,7 +254,7 @@ namespace SalvageRun.Orbit
             { "dbl", new[] { Loc.T("한 발 더"), "%" } }, { "drone", new[] { Loc.T("드론 몫"), "%" } }, { "val", new[] { Loc.T("모든 고철"), "%" } }, { "vault", new[] { Loc.T("압축 고철 +").Replace(" +", ""), "%" } }, { "att", new[] { Loc.T("부착물"), "%" } },
             { "cut", new[] { Loc.T("빚 갚는 몫"), "%" } }, { "fee0", new[] { Loc.T("수수료 0"), "" } }, { "div", new[] { Loc.T("배당"), "%" } }, { "combo", new[] { Loc.T("연쇄 상한"), "" } }, { "hole", new[] { Loc.T("블랙홀"), "%" } },
             { "frost", new[] { Loc.T("서리 원"), "%" } }, { "frz", new[] { Loc.T("언 잔해 피해"), "%" } }, { "frzp", new[] { Loc.T("냉동 빔 발동"), "%" } }, { "shockp", new[] { Loc.T("전기 무기 발동"), "%" } },
-            { "zap", new[] { Loc.T("번개 튀는 수"), "" } }, { "blast", new[] { Loc.T("폭발 범위"), "%" } }, { "spread", new[] { Loc.T("폭발 번짐"), "%" } },
+            { "zap", new[] { Loc.T("번개 튀는 수"), "" } }, { "whip", new[] { Loc.T("채찍 길이"), "%" } }, { "blast", new[] { Loc.T("폭발 범위"), "%" } }, { "spread", new[] { Loc.T("폭발 번짐"), "%" } },
         };
         /// <summary>진열 부품을 끼우면 — 지금 부품이 빠지고 무엇이 오르고 내리나</summary>
         /// <summary>1회용 카드 아래 줄 — 이미 모아 둔 양 (여러 개 사면 합산: BuyPart 의 nFuel · freeTix · nDmg · nVal)</summary>
