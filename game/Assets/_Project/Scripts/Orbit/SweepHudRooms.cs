@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
                 else if (f == 3)
                 {
                     GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-                    bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 10-07 모니터 테 안으로
+                    bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg); ScrapPanel(ox + 62, 90, SweepSim.OrbitOrder[Mathf.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]);   // 🖥 10-07 모니터 테 안으로 · ♻ 11-05 고철 판은 방 안에서 그려 같이 미끄러진다 (밖에서 그렸더니 혼자 먼저 떴다)
                     // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
                     if (sim.ShopOpen) { if (NavTab(true, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), "", SweepGame.Amber)) GoFlow(5); }
                     else if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);

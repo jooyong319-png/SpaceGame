@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit
             scrapSeenOk = true;
         }
 
-        /// <summary>화면마다 자리 — 거래소는 앞 카운터 · 조종실은 「내 고철」 모니터에 있다</summary>
+        /// <summary>출동 · 결과 자리 — 정비고는 Strip 방 안 · 거래소는 앞 카운터 · 조종실은 「내 고철」 모니터</summary>
         void ScrapPanels()
         {
             if (sim.Mk == null || sim.M.won || sim.M.careerOpen) return;
@@ -63,7 +63,6 @@ namespace SalvageRun.Orbit
                 ScrapListFill(); int cols = Mathf.Max(1, (scrapList.Count + 2) / 3); const float cw = 76;
                 ScrapPanel(vw - 90 - cols * (cw + 3), 8, sim.S.orbit, 3, cw, resultTally);
             }
-            else if (flow == 3) ScrapPanel(ox + 62, 90, SweepSim.OrbitOrder[Mathf.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]);
         }
     }
 }
