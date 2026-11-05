@@ -253,7 +253,7 @@ namespace SalvageRun.Orbit
             big.fontSize = 22;                                                         // 도트 글꼴은 11의 배수에서만 또렷하다 — 크기 대신 색으로 번쩍 (정돈 5)
             big.normal.textColor = Color.Lerp(Color.white, new Color(1f, 0.87f, 0.58f), Mathf.Clamp01(game.creditPulse * 2));
             float x0 = x;
-            if (sim.Mk != null) Item(Market.Defs[S.orbit].name, KNum.Fmt(sim.Mk.M.st[S.orbit].shares));   // ♻ 11-05 출동 중엔 고철만 번다 — 「돈 0」 대신 이 행성 고철이 실시간으로
+            if (sim.Mk != null) { }   // ♻ 11-05 출동 중엔 고철만 번다 — 「돈 0」 대신 이 행성 고철이 실시간으로
             else Item(Loc.T("돈"), KNum.Fmt(shown));
             big.normal.textColor = Color.white; big.fontSize = 20;
             CreditScreen = new Vector2((x0 + 50) * scale, Screen.height - (22 + oy) * scale);

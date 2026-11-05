@@ -245,16 +245,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.08f, 0.07f, 0.15f); GUI.DrawTexture(kr, white); Frame(kr, new Color(KeyCol.r, KeyCol.g, KeyCol.b, 0.7f), 1); GUI.color = Color.white;
                 Lbl(kr, Loc.T("<size=12><color=#d8ccff>코어 <b>") + S.keys + "</b></color></size>", center);
             }
-            {   // ♻ 11-04 지금 구역 고철 — 칸은 이걸로 산다
-                int zo = SweepSim.OrbitOrder[Mathf.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)];
-                double have = sim.Mk != null ? sim.Mk.M.st[zo].shares : 0;
-                string st = "<color=#ffc9a8>" + KNum.Fmt(have) + "</color>";
-                float sw = big.CalcSize(new GUIContent(KNum.Fmt(have))).x * 0.8f + 34;
-                var sr = new Rect(headEnd - sw, 9, sw, 28); headEnd = sr.x - 8;
-                GUI.color = new Color(0.13f, 0.08f, 0.05f); GUI.DrawTexture(sr, white); Frame(sr, new Color(0.66f, 0.33f, 0.16f), 1); GUI.color = Color.white;
-                var ic = ScrapIcon(zo); if (ic != null) GUI.DrawTexture(new Rect(sr.x + 3, sr.y + 2, 24, 24), ic);
-                Lbl(new Rect(sr.x + 28, sr.y, sr.width - 30, sr.height), Fit(st, 16, sr.width - 32, label, 9), label);
-            }
+            // ♻ 11-05 고철은 왼쪽 고철 판으로 (ScrapPanels)
             var cp = RoomPt(new Vector2(cashX + cashW / 2, 22)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale);
             if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && S.overdue)   // 10-20 뺄 것 8 — 평소엔 조종실에서 · 납부일에만 여기도
             {

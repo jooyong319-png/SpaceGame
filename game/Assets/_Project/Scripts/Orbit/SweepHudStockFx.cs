@@ -206,25 +206,21 @@ namespace SalvageRun.Orbit
         void MyStockBoard()
         {
             if (!sim.StockOpen || sim.Mk == null) return;
-            MyStocks();
-            if (myIdx.Count == 0) return;                                   // 10-20 뺄 것 5 — 종목이 없으면 빈 모니터를 안 띄운다
-            int n = Mathf.Min(1, myIdx.Count);   // 11-01 GPT 「조종실 정보가 많다」 — 합계 · 1위 한 종목만 · 나머지는 증권에서
-            var r = new Rect(ox + 598, 50, 156, 30 + Mathf.Max(1, n) * 17 + 22);
+            ScrapListFill();
+            if (scrapList.Count == 0) return;                                   // 10-20 뺄 것 5 — 종목이 없으면 빈 모니터를 안 띄운다
+            int n = scrapList.Count, bCols = n > 4 ? 2 : 1, bRows = (n + bCols - 1) / bCols;   // ♻ 11-05 사장님 「고철 여러 가지 계속 표시」 — 전부 · 다섯부터 두 줄
+            var r = new Rect(ox + 598, 50, 156, 26 + bRows * 20 + 22);
             bool ov = r.Contains(Event.current.mousePosition);
             GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 4, r.width, r.height), white);
             GUI.color = new Color(0.045f, 0.035f, 0.028f, 0.96f); GUI.DrawTexture(r, white);
             Frame(r, ov ? Amber3 : new Color(0.17f, 0.15f, 0.13f), 3);
             Lbl(new Rect(r.x + 9, r.y + 6, r.width - 18, 18), Loc.T("<size=10><color=#ffab3d>내 고철</color></size>"), label);   // ♻ 11-05 GPT 「MY STOCK 0.0%」 — 고철은 주워 오니 수익률이 늘 0% · 개수와 판매 값으로
             if (n > 0) Lbl(new Rect(r.x + 9, r.y + 5, r.width - 18, 18), Loc.T("<size=10><color=#8a7a5e>팔면 </color></size>") + "<size=12><b><color=#ffdf95>" + KNum.Short(sim.Mk.TotalValue()) + "</color></b></size>"   /* 🧭 11-05 GPT 「≈126 이 고철 수량처럼」 — 돈 색 · 「팔면」 */, ledR ?? cost);
-            for (int k = 0; k < n; k++)
             {
-                int i = myIdx[k]; float y = r.y + 26 + k * 17;
-                if (Hot(i)) { GUI.color = new Color(1f, 0.36f, 0.36f, 0.14f + 0.1f * Mathf.Sin(Time.unscaledTime * 10)); GUI.DrawTexture(new Rect(r.x + 4, y, r.width - 8, 16), white); GUI.color = Color.white; }
-                Lbl(new Rect(r.x + 9, y - 1, r.width - 18, 18), "<size=11><b><color=#e8d8c0>" + StockShort(Market.Defs[i].name, 7) + "</color></b></size>", label);
-                Lbl(new Rect(r.x + 9, y - 1, r.width - 18, 18), "<size=11><b><color=#e8d8c0>" + KNum.Short(sim.Mk.M.st[i].shares) + "</color></b></size>", ledR ?? cost);
+                float cellW = (r.width - 12 - (bCols - 1) * 3) / bCols;
+                for (int k = 0; k < n; k++) { int i = scrapList[k]; ScrapCell(new Rect(r.x + 6 + k / bRows * (cellW + 3), r.y + 25 + k % bRows * 20, cellW, 18), i, i == sim.S.orbit, sim.Mk.M.st[i].shares, 12); }
+                scrapSeenOk = true;
             }
-            if (n == 0) Lbl(new Rect(r.x + 9, r.y + 26, r.width - 18, 18), Loc.T("<size=11><color=#7a6a55>들고 있는 고철 없음</color></size>"), label);
-            if (myIdx.Count > n) Lbl(new Rect(r.x + 9, r.yMax - 21, r.width - 18, 16), Loc.T("<size=9><color=#7a6a55>외 ") + (myIdx.Count - n) + "</color></size>", label);
             Lbl(new Rect(r.x + 9, r.yMax - 22, r.width - 18, 20), "<size=11><color=" + (ov ? "#ffdf95" : "#9a8a70") + Loc.T(">거래소 가기 ›</color></size>"), ledR ?? cost);
             if (Bt(r, GUIContent.none, GUIStyle.none)) GoFlow(4);
         }

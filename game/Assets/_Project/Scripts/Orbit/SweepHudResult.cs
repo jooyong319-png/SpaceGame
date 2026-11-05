@@ -12,6 +12,7 @@ namespace SalvageRun.Orbit
 
 
         // ── 결산 화면 — Bills Must Be Paid 결산 틀 (사장님이 보여 주신 화면): 제목 · 왼쪽 성적과 합계 · 오른쪽 부순 것 · 다음 해금 · 아래 버튼 셋
+        float resultTally = 1f;
         float resultAt, flyT; double gained;   // 10-31 돈 칸이 판 끝 값을 들고 있어 결산에서 청구서를 내도 안 줄었다 → 지금 돈을 읽는다
         class Flyer { public Vector2 a, b; public float t; public string txt; }
         readonly List<Flyer> flyers = new List<Flyer>();
@@ -69,21 +70,20 @@ namespace SalvageRun.Orbit
             var S = sim.S; var R = last;
             GUI.color = new Color(0, 0, 0, 0.72f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             if (certOpen) resultAt = Time.time;   // 🛰 증서를 받는 동안엔 결산 숫자가 기다린다
-            float t = Time.time - resultAt, tally = Mathf.Clamp01((t - 0.35f) / 1.3f);
+            float t = Time.time - resultAt, tally = Mathf.Clamp01((t - 0.35f) / 1.3f); resultTally = tally;
             float cx = vw / 2;
 
             // 돈 칸 — 오른쪽 위. 합계가 여기로 날아와 더해진다
             var money = new Rect(vw - 300, 14, 210, 44);                        // 오른쪽 끝은 소리 버튼 자리
-            GUI.color = new Color(0.14f, 0.12f, 0.08f, 0.95f); GUI.DrawTexture(money, white); GUI.color = Color.white;
-            Frame(money, SweepGame.Amber * new Color(1, 1, 1, 0.6f), 1.5f);
+            if (sim.Mk == null) { GUI.color = new Color(0.14f, 0.12f, 0.08f, 0.95f); GUI.DrawTexture(money, white); GUI.color = Color.white; Frame(money, SweepGame.Amber * new Color(1, 1, 1, 0.6f), 1.5f); }   // ♻ 11-05 고철은 이 자리의 고철 판으로
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
             {   // 10-08 시안 1: 무엇의 숫자인지 · 10-09 다듬기: 「-5113억 4567만」처럼 길면 칸을 넘었다 — 숫자만 칸에 맞춰 줄인다
                 // ♻ 11-05 사장님 「출동 끝나면 돈이 -로」 — gained 는 이제 고철 개수인데 돈에서 빼며 올라가 「돈 0 − 고철 259」가 보였다 → 이번 행성 고철 보유가 올라간다
                 int sro = sim.Mk != null ? sim.S.orbit : -1;
                 string ml = sro >= 0 ? "<size=13><color=#8a93a3>" + Market.Defs[sro].name + "</color></size>  " : Loc.T("<size=13><color=#8a93a3>돈</color></size>  ");
-                double mv = sro >= 0 ? sim.Mk.M.st[sro].shares - gained * (1 - tally) : sim.S.cash - gained * (1 - tally);
+                double mv = sro >= 0 ? sim.Mk.M.st[sro].shares - RunGain(sro) * (1 - tally) : sim.S.cash - gained * (1 - tally);   // 11-05 이전 행성 고철이 섞여 떨어져 — 이 행성 몫만
                 float mlw = MoneyStyle().CalcSize(new GUIContent(ml)).x;
-                Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), ml + Fit("<color=#ffdf95>" + KNum.Fmt(System.Math.Max(0, mv)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12), MoneyStyle());
+                if (sim.Mk == null) Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), ml + Fit("<color=#ffdf95>" + KNum.Fmt(System.Math.Max(0, mv)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12), MoneyStyle());
             }
             big.fontSize = 20;
 
@@ -137,9 +137,28 @@ namespace SalvageRun.Orbit
             if (sim.Mk != null)
             {   // ♻ 11-05 사장님 「지금 팔면 얼마인지 노출할 필요가 있나?」 — 줄을 빼고 어느 행성 고철인지만 숫자 앞 아이콘으로
                 var ic = ScrapIcon(Mathf.Clamp(sim.S.orbit, 0, sim.Mk.M.st.Count - 1));
-                if (ic != null) { float gw = cost.CalcSize(new GUIContent(gtx)).x; GUI.DrawTexture(new Rect(L.xMax - 18 - gw - 34, y + 2, 28, 28), ic); }
+                int gainKinds = 0; for (int gi = 0; gi < sim.Mk.M.st.Count; gi++) if (RunGain(gi) >= 1) gainKinds++;   // 여러 고철이면 아이콘 하나로 말하지 않는다 (오른쪽 판에 나뉘어 나온다)
+                if (ic != null && gainKinds <= 1) { float gw = cost.CalcSize(new GUIContent(gtx)).x; GUI.DrawTexture(new Rect(L.xMax - 18 - gw - 34, y + 2, 28, 28), ic); }
             }
             float ly2 = y + 42;   // 합계 아래 줄 — 빚 상환
+            if (sim.Mk != null)
+            {   // ♻ 11-05 이전 행성 고철이 섞여 떨어진다 — 종류별로 얼마나 벌었나
+                int gainN = 0; foreach (int gi in SweepSim.OrbitOrder) if (RunGain(gi) >= 1) gainN++;
+                if (gainN >= 2)
+                {
+                    float gx = L.xMax - 18;
+                    for (int oi = SweepSim.OrbitOrder.Length - 1; oi >= 0; oi--)
+                    {
+                        int gi = SweepSim.OrbitOrder[oi]; if (RunGain(gi) < 1) continue;
+                        string gs0 = "<size=14><color=#" + ColorUtility.ToHtmlStringRGB(ScrapCol[gi]) + ">+" + KNum.Short(RunGain(gi) * tally) + "</color></size>";
+                        float gw0 = label.CalcSize(new GUIContent(gs0)).x + 2; if (gx - gw0 - 22 < L.x + 18) break; gx -= gw0;   // 판 밖으로 넘치면 멈춘다 (오른쪽 위 판에 다 있다)
+                        Lbl(new Rect(gx, ly2, gw0 + 2, 22), gs0, label);
+                        var gic = ScrapIcon(gi); gx -= 22; if (gic != null) GUI.DrawTexture(new Rect(gx, ly2 + 1, 20, 20), gic);
+                        gx -= 10;
+                    }
+                    ly2 += 26;
+                }
+            }
             if (false)
             {   // 📈 내 주식 이번 판 — 출발 때 들고 있던 주식이 얼마나 움직였나 (09-24 사장님 4번)
                 double v0 = 0, v1 = 0; for (int i = 0; i < runStockSh.Length; i++) { v0 += runStockSh[i] * runStockPx[i]; v1 += runStockSh[i] * sim.Mk.M.st[i].price; }

@@ -202,6 +202,7 @@ namespace SalvageRun.Orbit
                 OfferWin();                                                      // 🎁 스테이지 보상
                 FamWatch();                                                      // 🧬 계열 단계 알림
             }
+            if (!lobby) ScrapPanels();                                         // ♻ 11-05 고철 판 — 출동 · 결과 · 조종실 · 정비고
             DueGlow();                                                         // 🚨 납부일 — 가장자리가 붉게 숨쉰다
             if (!sim.M.won) NewsBanner();
             if (newsOpen) News();
