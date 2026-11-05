@@ -173,6 +173,9 @@ namespace SalvageRun.Orbit
                         if (e.k == 0) { Add(glow, ShotFrom(), 0.3f * OrthoBase / 6f, pc, 7, 0.18f).sr.sortingOrder = 150; }
                         break;
                     }
+                    case SwEv.Orb: OrbFx(e, at); break;                              // 🔫 11-05 새 보조 무기
+                    case SwEv.Whip: WhipFx(e, at); break;
+                    case SwEv.Holo: HoloFx(e, at); break;
                     case SwEv.TraitFx:
                         if (e.k == 2) { Burst(at, new Color(1f, 0.85f, 0.35f), 22, 6f); RingFx(at, new Color(1f, 0.85f, 0.35f), 0.35f, (float)e.v * 2 / PxPerUnit); OrbitSfx.Play("coin", 0.8f); shake = Mathf.Max(shake, 0.12f); }   // 🌕 월면 금고 — 금화
                         else if (e.k == 6) { var ff = OrbitFxArt.Frost; var fr = Make(ff[0], at, (float)e.v * 2 / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = fr, f = ff, fps = 18 }); OrbitSfx.PlayPitch("tick", 0.4f, 2.6f); }   // 🧊 고리 얼음 — 둘레가 언다

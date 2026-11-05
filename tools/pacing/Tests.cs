@@ -140,14 +140,14 @@ static class Tests
     static void Migration()
     {
         // 09-24 밤 배치(130칸 · 새 칸 12개가 106번에)로 저장된 판을 만든다 → 불러오면 id 기준으로 제자리
-        var ids = new[] { "w_laser_e", "w_chain_e", "w_vac_e", "w_mine_e", "w_frz_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack" };
+        var ids = new[] { "w_orb_e", "w_whip_e", "w_vac_e", "w_mine_e", "w_holo_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack" };
         var old = new[] { "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw", "i_claw", "i_drone", "i_bh", "i_eco", "i_route" };
         var want = new Dictionary<string, int>();
         var s = new SweepState(); s.lv = new int[130];
         for (int k = 0; k < 106; k++) s.lv[k] = 0;
         s.lv[Ix("c_pow")] = 5; want["c_pow"] = 5;                     // 앞쪽은 그대로
         int[] eVals = { 3, 2, 1, 3, 0, 2, 0, 1 }, lVals = { 3, 2, 1, 1 }, oVals = { 1, 1, 0, 1, 0, 0, 1, 4, 0, 7, 2, 0 };
-        for (int j = 0; j < 8; j++) { s.lv[106 + j] = eVals[j]; want[ids[j]] = eVals[j]; }
+        for (int j = 0; j < 8; j++) { s.lv[106 + j] = eVals[j]; want[ids[j]] = ids[j] == "w_clus_e" ? 0 : eVals[j]; }   // 11-05 분열탄은 뺀 칸 — 불러오면 비운다
         for (int j = 0; j < 4; j++) { s.lv[114 + j] = lVals[j]; want[ids[8 + j]] = Math.Min(lVals[j], SweepSim.Nodes[Ix(ids[8 + j])].max); }   // 10-06 복권 단골(3) → 투시경(1) — 최대치로 잘린다
         for (int j = 0; j < 12; j++) { s.lv[118 + j] = oVals[j]; want[old[j]] = Math.Min(oVals[j], SweepSim.Nodes[Ix(old[j])].max); }   // 예전 ∞ 칸은 5단계로 잘린다 (09-26)
         var sim = new SweepSim(s, null, 1);
@@ -159,7 +159,7 @@ static class Tests
         // 옛 118칸 판 — 뒤에 붙기만
         var s118 = new SweepState(); s118.lv = new int[118]; s118.lv[Ix("i_bh")] = 9;
         var sim118 = new SweepSim(s118, null, 1);
-        if (sim118.Lv("i_bh") != 5 || sim118.Lv("w_laser_e") != 0) Fail($"118칸 판: i_bh {sim118.Lv("i_bh")} · w_laser_e {sim118.Lv("w_laser_e")}");
+        if (sim118.Lv("i_bh") != 5 || sim118.Lv("w_orb_e") != 0) Fail($"118칸 판: i_bh {sim118.Lv("i_bh")} · w_orb_e {sim118.Lv("w_orb_e")}");
         // 10-08 옛 134칸 판 (와일드 별 · 한 장 더 칸이 생기기 전) — 뒤에 붙기만 · 앞 칸 그대로
         var s134 = new SweepState(); s134.lv = new int[134]; s134.lv[Ix("l_jack")] = 1; s134.lv[Ix("c_pow")] = 3;
         var sim134 = new SweepSim(s134, null, 1);
