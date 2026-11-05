@@ -287,6 +287,7 @@ namespace SalvageRun.Orbit
             DrawTools();
             DrawOrbs();                                                       // ⚡ 전격선 구체
             DrawMissiles();                                                   // 🚀 미사일선
+            DrawLaserShip(dt);                                                // 🔴 레이저선 — 충전 · 빔
             PerfDraw = PerfDraw * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             UpdateFx(dt);
             PerfUfx = PerfUfx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfFxN = fx.Count;
@@ -340,8 +341,8 @@ namespace SalvageRun.Orbit
             if (autoMode && sim.VolleyReady) sim.FireVolley();
             if ((SweepHud.VolleyReq || kb != null && kb.spaceKey.wasPressedThisFrame) && hud != null && !hud.Blocking) sim.FireVolley();
             SweepHud.VolleyReq = false;
-            sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
-            if (TestAim && hud != null && !hud.Blocking) { aimPx = TestPx; aimOn = true; holdOn = TestHold; sim.FireHeld = true; return; }   // 에디터 시험용 (MCP 자동 플레이)
+            sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false; sim.LzAuto = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
+            if (TestAim && hud != null && !hud.Blocking) { aimPx = TestPx; aimOn = true; holdOn = TestHold; sim.FireHeld = true; sim.MouseHeld = TestHold; return; }   // 에디터 시험용 (MCP 자동 플레이)
             if (mouse == null || hud == null || hud.Blocking) return;
             Vector2 sp = mouse.position.ReadValue();
             bool inside = !(sp.x < 0 || sp.y < 0 || sp.x > Screen.width || sp.y > Screen.height);

@@ -2119,3 +2119,198 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 번 돈	Earned
 <size=18><color=#9fd4ff><b>초속 폭풍</b></color></size>  <size=13><color=#cfe8ff>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#9fd4ff><b>Supersonic Storm</b></color></size>  <size=13><color=#cfe8ff>Value ×1.5 · debris rushes in</color></size>
 <size=18><color=#ffb080><b>태양풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#ffb080><b>Solar Wind</b></color></size>  <size=13><color=#ffd0b0>Value ×1.5 · debris rushes in</color></size>
+시작 고철	Starting Scrap
+새 회사 시작 지구 고철 +60	New company starts with +60 Earth scrap
+지구 고철	Earth Scrap
+달 고철	Moon Scrap
+화성 고철	Mars Scrap
+목성 고철	Jupiter Scrap
+토성 고철	Saturn Scrap
+소행성 고철	Asteroid Scrap
+천왕성 고철	Uranus Scrap
+해왕성 고철	Neptune Scrap
+카이퍼 고철	Kuiper Scrap
+오르트 고철	Oort Scrap
+태양권 고철	Heliosphere Scrap
+성간 고철	Interstellar Scrap
+<size=18><color=#ffdf95>고철 거래소</color></size>	<size=18><color=#ffdf95>Scrap Exchange</color></size>
+<color=#ffc35a>시세 멈춤 · 출동 중에만 변동</color>	<color=#ffc35a>Prices frozen · move only on runs</color>
+<color=#a89a84>돈</color>  <color=#ffdf95>	<color=#a89a84>Cash</color>  <color=#ffdf95>
+<size=11><color=#ffc35a>고철 시세</color></size>	<size=11><color=#ffc35a>Scrap Prices</color></size>
+어느 고철을 보시겠어요?	Which scrap can I help with?
+오늘 값 좋아요. 파시겠어요?	Good price today. Selling?
+오늘은 값이 낮아요.	Prices are low today.
+시세는 평소와 비슷해요.	Prices look about usual.
+구매	Buy
+판매	Sell
+받을 고철 	Get scrap 
+낼 고철 	Give scrap 
+거래 뒤 시세 	Price after 
+내는 돈	You pay
+받는 돈	You get
+창구에 내기	Hand it over
+거래소로	To Exchange
+<size=24>모은 고철</size>	<size=24>Scrap Collected</size>
+ · 지금 팔면	 · if sold now
+<size=10><color=#5fa37d>이번 판 고철</color></size>	<size=10><color=#5fa37d>Run Scrap</color></size>
+판매 하락 −	Sale drop −
+고철 수수료 0	Scrap fee 0
+고철 더미	Scrap Heap
+<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 고철 ×1.15\n5층마다 코어 +1</color></size>	<size=11><color=#7fcfe0>One floor deeper after every run\nHP ×1.15 · scrap ×1.15 per floor\nCore +1 every 5 floors</color></size>
+ · 다음 회사부터 모든 고철 +	 · all values from the next company +
+모든 고철	All scrap
+모든 고철 +	All scrap +
+빚이 있으면 모든 고철 +40% · 없으면 −10%	In debt: all values +40% · debt-free: −10%
+모든 고철 +12%	All scrap +12%
+모든 고철 +20% · 압축 고철 +50%	All scrap +20% · Scrap Bale satellites +50%
+모든 고철 +15% · 화력 +10%	All scrap +15% · Firepower +10%
+모든 고철 +15% · 부착물 +50%	All scrap +15% · Attachments +50%
+드론 몫 · 드론이 모은 고철 추가	Drone earnings · debris broken by drones is worth this much more
+모든 고철 · 무엇을 부수든 받는 고철이 이만큼 더	All scrap · everything you break yields this much more
+모든 고철 +10%	All scrap +10%
+모든 고철 ×1.2	All scrap ×1.2
+드론이 모은 고철 +25% (단계마다)	Scrap from drone kills +25% (per level)
+블랙홀이 많이 삼킬수록 폭발 고철 증가 · 하나마다 +2%, 단계마다 +1.2% 추가 · 최대 ×3	The more a black hole swallows, the more its burst yields · +2% per item, +1.2% more per level · up to ×3
+부순 고철 ×1.25 (단계마다 곱한다) · 지구에선 한 칸, 관문을 부술 때마다 한 칸 더	Scrap from debris ×1.25 (multiplies per level) · one level on Earth, one more per gate broken
+달 궤도 해금 · 고철 ×3 · 느린 궤도 · 압축 고철 많음	Unlocks lunar orbit · scrap ×3 · slow orbit · many scrap bales
+화성 궤도 · 고철 ×9 · 모래 폭풍 · 큰 잔해	Mars orbit · scrap ×9 · dust storms · large wrecks
+목성 궤도 · 고철 ×81 · 안쪽으로 모으는 중력 · 장갑판	Jupiter orbit · scrap ×81 · gravity pulls inward · armor plates
+토성 궤도 · 고철 ×243 · 두 겹 고리 · 케이블 망	Saturn orbit · scrap ×243 · double rings · cable nets
+화성과 목성 사이 소행성대 · 고철 ×27 · 단단한 암석 · 광석	The belt between Mars and Jupiter · scrap ×27 · hard rock · ore
+천왕성 궤도 · 고철 ×729 · 옆으로 누운 궤도 · 얼음 결정	Uranus orbit · scrap ×729 · sideways orbit · ice crystals
+해왕성 궤도 · 고철 ×2187 · 초속 폭풍 · 무거운 잔해	Neptune orbit · scrap ×2187 · supersonic storms · heavy debris
+태양계 끝 카이퍼 벨트 · 고철 ×6561 · 고대 탐사선 · 혜성	The Kuiper Belt at the system's edge · scrap ×6561 · ancient probes · comets
+드론이 모은 고철 ×1.5 (목성 항로 뒤)	Scrap from drone kills ×1.5 (after Jupiter Route)
+모든 고철 ×1.5 (곱한다) (목성 항로 뒤)	All scrap ×1.5 (multiplies) (after Jupiter Route)
+행성마다 붙는 고철 배수(×3 · ×9 …)가 ×1.25 (목성 항로 뒤)	Planet scrap multipliers (×3 · ×9 …) ×1.25 (after Jupiter Route)
+모든 고철 +25% · 대신 청구서 +10%	All scrap +25% · but bills +10%
+행성 고철 배수 +15% · 대신 잔해 체력 +20%	Planet scrap multiplier +15% · but debris HP +20%
+가끔 금빛 잔해 출현 · 고철 ×3 · 부수면 공짜 즉석 복권 (한 판 3장까지)	Golden debris sometimes appears · scrap ×3 · breaking one gives a free scratch ticket (up to 3 per run)
+드론이 모은 고철 +10% (단계마다 · 5단계)	Scrap from drone kills +10% (per level · 5 levels)
+모든 고철 +8% (단계마다 · 5단계)	All scrap +8% (per level · 5 levels)
+행성 고철 배수 +5% (단계마다 · 5단계)	Planet scrap multiplier +5% (per level · 5 levels)
+태양계 바깥 얼음 혜성 떼 · 고철 ×19683 · 단단하고 느림	Icy comet swarms beyond the system · scrap ×19683 · tough and slow
+태양풍이 부딪히는 경계 · 고철 ×59049 · 출렁이는 잔해	Where the solar wind hits the edge · scrap ×59049 · debris sways
+태양 빛이 닿지 않는 곳 · 고철 ×177147 · 드문드문 · 가장 비쌈	Beyond the sunlight · scrap ×177147 · sparse · the most valuable
+연료 3초 남으면 부순 고철 ×2 (단계마다 +1초)	Below 3s of fuel, everything you break yields ×2 scrap (+1s per level)
+모든 고철 ×1.3	All scrap ×1.3
+모든 고철 +6%	All scrap +6%
+다음 판 모든 고철 +15%	Next run all values +15%
+느린 큰 압축 고철 · 고철 ×3, 부서지면 둘레 조각까지 파괴	Slow big scrap bale · scrap ×3, breaks nearby scrap as it shatters
+폭풍 동안만 나타나는 탐사차 · 고철 ×5, 폭풍이 끝나면 묻힘	A rover that appears only during storms · scrap ×5, buried when the storm ends
+고철 회수율	Scrap Recovery
+판이 끝날 때 들고 있는 이 행성 고철에 이자 2% (단계마다) · 한 판 모은 만큼까지	At run end, 2% interest on the scrap of this planet you hold (per level) · up to what you collected this run
+판마다 잔해 하나에 현상금 표 · 깨면 이번 판 고철의 15% (단계마다 +10%) · 최소 그 잔해 고철 ×20 · 15초 안에 못 깨면 옮겨 감	Each run one piece of debris gets a bounty · break it for 15% of this run's scrap (+10% per level) · at least ×20 its scrap · moves after 15s
+가끔 소행성 출현 · 부수면 고철 뭉치	Sometimes an asteroid drifts in · break it for a lump of scrap
+다음 속보 미리 확인 · 시간 · 행성 · 제목	Preview the next news alert · time · planet · headline
+치명타 피해 +1배 (단계마다) (목성 항로 뒤)	Crit damage +1× (per level) (after Jupiter Route)
+고철 적금	Scrap Savings
+순회 회수	Roaming Haul
+직전 출동과 다른 행성이면 고철 +15% (단계마다)	Scrap +15% when you fly a different planet than last run (per level)
+분할 출하	Split Shipment
+출동마다 처음 파는 고철 일부는 시세가 안 내려감 (단계마다 더 많이)	Each run, your first scrap sales don't push the price down (more per level)
+첫 납품	First Delivery
+새 고철을 처음 팔 때 수수료 없음 · 시세도 덜 내려감	First sale of each new scrap: no fee · smaller price drop
+회수 표식	Salvage Mark
+빔으로 큰 잔해를 부수면 3초 동안 드론 속도 +30% (단계마다 +15%)	Break a large wreck with the beam: drones +30% speed for 3s (+15% per level)
+고철 뭉치 +	Scrap lump +
+이번 판 고철	This run's scrap
++ 행성	+ planet
+다른 행성이면 고철 +	Other planet: scrap +
+출동마다 하락 없는 판매 	Sales without price drop per run 
+3초 드론 속도 +	3s drone speed +
+<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 고철 ×1.15</color></size>	<size=11><color=#7fcfe0>One floor deeper after every run\nHP ×1.15 · scrap ×1.15 per floor</color></size>
+
+발동 확률 ×2 · 위력 ×2 · 태우는 원 반지름 ×1.5 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · burn radius ×1.5 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 튀는 횟수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · jumps ×2 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 큰 잔해도 빨아들임 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · pulls in large debris too (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 터진 자리에서 한 번 더 작게 터짐 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · a smaller second blast where it went off (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 언 잔해가 깨질 때 튀는 반지름 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · frozen shatter radius ×2 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 파편 수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · fragments ×2 (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 모은 자리에서 한 번 더 터짐 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · gathered spot blows up twice (after Jupiter Route)
+발동 확률 ×2 · 위력 ×2 · 끝에서 같은 길로 돌아옴 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · shot returns along the same line (after Jupiter Route)
+모든 화력 +10% (단계마다) · 무기 · 폭발 포함	All firepower +10% (per level) · weapons and blasts too
+빔 한 방 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴	Beam damage per hit +1 (per level) · break tough debris in fewer hits
+✦ 긴 지평선	✦ Long Horizon
+블랙홀이 열려 있는 시간 +0.4초 (단계마다 · 5단계)	Black holes stay open +0.4s (per level · 5 levels)
+들고 있는 고철 시세가 0.8 아래로 떨어지면 빠르게 회복 (판매 하락은 그대로)	Scrap you hold recovers fast when its price drops below 0.8 (sale drops still apply)
+내 고철에 걸릴 나쁜 속보 회피 (60 · 70 · 80%) · 막으면 화면에 알림	Dodge bad news on scrap you hold (60 · 70 · 80%) · shows when it saves you
+행운의 부적 · 악재 회피	Lucky Charm · bad news dodged
+열린 시간 	Open 
+회복 기준 0.8	Recovers below 0.8
+>회복 기준 0.8</color>	>recovers below 0.8</color>
+% 회피</color>	% dodge</color>
+화력 증폭	Firepower Amp
+공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음 · 연타 중엔 유지	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released · kept while tapping
+화성 모래 폭풍 장기화, 제련 설비 멈춰	Mars dust storm drags on, smelters halt
+달 뒷면 기지를 넓히느라 고철 자재가 대량으로 필요하다.	Expanding the base on the far side of the Moon requires huge amounts of scrap.
+목성 폭풍 속 회수선 실종	Salvage ships lost in Jupiter storm
+목성 대적점 근처에서 고철 회수선 두 척과 연락이 끊겼다.	Contact was lost with two salvage ships near the Great Red Spot.
+목성 수소 공장, 고철 대량 주문	Jupiter hydrogen plant orders scrap in bulk
+새 수소 공장을 짓느라 목성 고철을 몽땅 사들인다.	Jupiter scrap is being bought up to build a new hydrogen plant.
+관광선을 새로 짓느라 토성 고철이 귀해졌다.	New tour ships are being built and Saturn scrap is getting scarce.
+토성 관광선 충돌, 운항 중단	Saturn tour ship collides, tours halted
+연료 과잉 생산, 값 폭락	Fuel glut, prices crash
+지구 궤도 청소 할당제 시행	Earth orbit cleanup quotas begin
+청소 할당이 늘어 지구 고철이 시장에 쏟아진다.	Bigger cleanup quotas are flooding the market with Earth scrap.
+지구 고철 재활용 의무화	Earth scrap recycling made mandatory
+새 법으로 지구 고철을 다시 쓰는 공장이 늘었다.	A new law has more factories reusing Earth scrap.
+화성 조선소, 주문 사상 최대	Mars shipyard hits record orders
+주문이 밀려 3년 치 일감이 쌓였다. 화성 고철이 모자란다.	The shipyard has a three-year order backlog. Mars scrap is running short.
+궤도 파편 경보, 충돌 사고 급증	Debris alert, collisions surge
+충돌 사고가 잇따르며 부서진 달 고철이 쏟아진다.	A series of collisions is flooding the market with Moon scrap.
+달 공장, 압축 고철 수요 급증	Moon factories see surge in demand for baled scrap
+달 공장이 압축 고철로 벽을 쌓기 시작했다.	Moon factories have started building walls from baled scrap.
+무사고 100일, 궤도 공장 쉬지 않고 가동	100 accident-free days, orbital factories run nonstop
+석 달 넘게 큰 충돌이 없었다. 지구 · 달 공장이 고철을 찾는다.	No big collisions in over three months. Earth and Moon plants want scrap.
+화성 조선소, 선체 결함 리콜	Mars shipyard issues recall over hull defects
+화성 조선소 노동자 파업	Mars shipyard workers strike
+조선소가 멈췄다. 임금 협상은 난항.	The shipyard has shut down. Wage talks have stalled.
+[소문] 목성 회수 회사 부도 임박?	[Rumor] Jupiter salvage firm near bankruptcy?
+확인되지 않은 소문. 목성 고철 회수 회사가 돈이 말랐다는 말이 돈다.	Unconfirmed. Word is a Jupiter scrap salvage company has run out of money.
+소행성 채굴선 충돌, 광구 폐쇄	Asteroid mining ships collide, mining site closed
+해왕성 탐사, 외계 신호 해독	Neptune probe decodes alien signal
+해왕성 너머에서 잡힌 신호의 첫 줄을 풀었다. 탐사선을 더 짓는다.	The first line of a signal picked up from beyond Neptune has been decoded. More probes are being built.
+해왕성 탐사선 통신 두절	Neptune probe goes silent
+[소문] 해왕성 탐사권 독점 계약?	[Rumor] Exclusive Neptune survey deal?
+확인되지 않은 소문. 탐사권을 한 회사가 혼자 따냈다는 이야기.	Unconfirmed. Word is one company took all the survey rights.
+천왕성 창고 냉각기 고장	Uranus depot coolers fail
+쌓아 둔 얼음 고철이 녹아 버렸다. 천왕성 고철이 귀해졌다.	The stockpiled ice scrap melted. Uranus scrap is suddenly scarce.
+천왕성 궤도 대청소 시작	Massive cleanup begins in Uranus orbit
+대규모 청소로 천왕성 고철이 시장에 쏟아진다.	A massive sweep is flooding the market with Uranus scrap.
+카이퍼 벨트 얼음 광산 개장	Kuiper Belt ice mine opens
+새 광산이 버팀목으로 쓸 카이퍼 고철을 찾는다.	The new mine wants Kuiper scrap for its supports.
+[소문] 오르트 고철에 희귀 금속?	[Rumor] Rare metals in Oort scrap?
+확인되지 않은 소문. 오르트 고철에서 희귀 금속이 나왔다는 말.	Unconfirmed. Word is rare metals turned up in Oort scrap.
+태양풍 폭풍, 태양권 회수선 대피	Solar storm, salvage ships evacuate the Heliopause
+회수선이 모두 물러났다. 태양권 고철이 끊겼다.	All salvage ships have withdrawn. The supply of Heliosphere Scrap has dried up.
+성간 화물선 도착, 고철 대량 하역	Interstellar freighter arrives, unloads massive scrap shipment
+성간 공간에서 온 화물선이 고철을 잔뜩 내렸다.	A freighter from interstellar space dumped a huge load of scrap.
+고철 인도증 · 거래소 판매 가능	Scrap delivery note · sellable on the exchange
+발행 · 궤도청 · 고철 거래소 대행	Issued by the Orbit Agency · via the Scrap Exchange
+<color=#ffdf95>지급</color>	<color=#ffdf95>granted</color>
+ 부족 · 	 short · 
+고철이 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.	Got enough scrap? A yellow frame appears around nodes you can afford. *One click buys a node*.
+청구까지 	Bill 
+고철 팔기	Sell scrap
+<size=10><color=#ffab3d>내 고철</color></size>	<size=10><color=#ffab3d>MY SCRAP</color></size>
+돈으로 직접 갚기	Repay manually with cash
+배 상환 · 돈으로 직접 갚기</size>	× what you borrow · repay with cash</size>
+ <b>시세 ▲</b>	 <b>price ▲</b>
+<size=16><b><color=#9ff0bf>시세</color></b></size>	<size=16><b><color=#9ff0bf>Prices</color></b></size>
+<size=16><b><color=#5fa37d>시세</color></b></size>	<size=16><b><color=#5fa37d>Prices</color></b></size>
+대출	Loan
+<size=10><color=#8a7a5e>팔면 </color></size>	<size=10><color=#8a7a5e>sells for </color></size>
+거래 후 청구 납부 가능	Bill payable after trade
+거래 후 	After trade: 
+아직 0점	No points yet
+<color=#8a93a3>내구</color> 	<color=#8a93a3>HP</color> 
+레이저선	Laser Ship
+충전 레이저	Charge Laser
+모아 쓸기	Charge & Sweep
+누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐	Hold to charge · when full, a thick beam fires to the edge of the screen and follows your aim. Letting go drains the charge
+레이저 위력	Laser Power
+빔 피해 +1 (단계마다)	Beam damage +1 (per level)
+빔 굵기	Beam Width
+빔이 굵어짐 (단계마다)	Thicker beam (per level)
+레이저 증폭	Laser Amp

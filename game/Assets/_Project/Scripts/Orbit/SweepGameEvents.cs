@@ -44,6 +44,7 @@ namespace SalvageRun.Orbit
                         if (sim.Ship == 3) { TeslaFx(); break; }                                   // 🚀 전격선
                         if (sim.Ship == 4) { if (e.k == 1) MissileLaunchFx(); break; }             // 🚀 미사일선
                         if (sim.Ship == 5) { if (e.k == 1) OrbitSfx.Play("tick", 0.3f, 0.06f); break; }   // ❄ 냉동선 — 그림은 냉동 빔(Laser) 것을 쓴다
+                        if (sim.Ship == SweepSim.LaserShip) { LzFlash(); break; }              // 🔴 레이저선 — 전탄 · 한 발 더는 짧은 빔
                         if (sim.Ship == 6) break;                                                  // 🎆 분열탄선 — 그림은 분열탄(Shell) 것을 쓴다
                         bool spot = e.v <= SweepSim.PickR + 0.1;      // 아직 좁은 빔 — 한 점
                         PulseBolt(at, spot ? 0 : (float)e.v, e.k == 1);   // ⚡ 10-18 사장님 시안 B · B-1 — 펄스 볼트 (범위가 있으면 굵게 + 범위만큼 충격 고리)
