@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit.Sim
     {
         // ☄ 궤도 포격 — 잠시 뒤 하늘에서 빛기둥이 떨어져 크게 터진다
         public static double OrbDelay = 0.6, OrbK = 2.2;
-        public double OrbR => (44 + 0.3 * ClawR) * (Lv("w_orb_u") >= 1 ? 1.3 : 1) * (1 + 0.15 * We("orb")) * (Lv("w_orb_x") > 0 ? 1.3 : 1);
+        public double OrbR => (44 + 0.3 * ClawR) * (Lv("w_orb_u") >= 1 ? 1.3 : 1) * (1 + 0.15 * We("orb")) * (Lv("w_orb_x") > 0 ? 1.3 : 1) * BlastK;   // 폭발 범위 칸 · 부품도 먹게 (11-05)
         void Orbital()
         {
             var r = R; double x = r.ax, y = r.ay, rad = OrbR, dk = OrbK * wMul * (1 + 0.15 * We("orb")) * clickMul;
@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit.Sim
         void HoloSpawn()
         {
             var r = R; double a = Rnd(0, Math.PI * 2);
-            var h = new Holo { x = r.ax + Math.Cos(a) * 46, y = r.ay + Math.Sin(a) * 46 * Tilt, t = HoloT + (Lv("w_holo_u") >= 1 ? 1 : 0), next = 0.15, mul = wMul, tx = r.ax, ty = r.ay };
+            var h = new Holo { x = r.ax + Math.Cos(a) * 46, y = r.ay + Math.Sin(a) * 46 * Tilt, t = HoloT + (Lv("w_holo_u") >= 1 ? 1 : 0) + Part("holo"), next = 0.15, mul = wMul, tx = r.ax, ty = r.ay };
             if (r.holos.Count >= HoloMax) r.holos.RemoveAt(0);
             r.holos.Add(h);
             Emit(SwEv.Holo, h.x, h.y, 0, 0);

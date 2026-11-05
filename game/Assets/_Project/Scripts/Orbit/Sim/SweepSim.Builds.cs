@@ -45,10 +45,12 @@ namespace SalvageRun.Orbit.Sim
             if (id < 0 || id >= Parts.Defs.Length) return -1;
             switch (Parts.Defs[id].k[0])
             {
-                case "fuel": case "frost": case "frz": case "frzp": return FamFrost;   // 냉각 · 연료
+                case "fuel": case "frost": case "frz": case "frzp": case "chill": return FamFrost;   // 냉각 · 연료
                 case "crit": case "dbl": case "shockp": case "zap": case "whip": return FamShock;
                 case "rad": case "combo": case "blast": case "spread": return FamBlast;
                 case "hole": return FamHole;
+                case "holo": return FamDrone;
+                case "charge": return FamShock;
                 case "drone": return FamDrone;
                 case "val": case "vault": case "att": case "cut": case "fee0": case "div": return FamMoney;
             }
