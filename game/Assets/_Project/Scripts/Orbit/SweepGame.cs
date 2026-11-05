@@ -27,6 +27,7 @@ namespace SalvageRun.Orbit
         readonly List<SpriteRenderer> views = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> attViews = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> cvViews = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> crackViews = new List<SpriteRenderer>(); Sprite[] crackSpr; readonly Dictionary<int, double> hitSeen = new Dictionary<int, double>();   // 💥 11-05 금 무늬
         readonly List<SpriteRenderer> weakViews = new List<SpriteRenderer>();   // 🎯 약점 점 (10-20)   // 🚚 호송대 금고 · 연료통 — 굵은 금색 · 초록 고리 (10-19)
         static Sprite thickRing;
         readonly List<SpriteRenderer> droneViews = new List<SpriteRenderer>();

@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
 
             // 이름 · 길이(초) · 파형
             Make("pick", 0.07f, t => Sweep(t, 900, 1500, 0.07f) * Env(t, 0.004f, 0.03f) * 0.5f);
-            Make("tick", 0.03f, t => N() * Env(t, 0.001f, 0.008f) * 0.35f);
+            Make("tick", 0.03f, t => N() * Env(t, 0.001f, 0.008f) * 0.35f); Make("hit", 0.06f, t => (Mathf.Sin(6.2832f * 1250 * t) * 0.55f + Mathf.Sin(6.2832f * 2500 * t) * 0.2f + N() * 0.25f * Env(t, 0.001f, 0.006f)) * Env(t, 0.001f, 0.022f) * 0.5f);
             Make("talk", 0.06f, t => (Square(t, 480) * 0.3f + Mathf.Sin(6.2832f * 960 * t) * 0.35f) * Env(t, 0.003f, 0.018f) * 0.55f);   // 💬 11-04 NPC 대사 한 글자씩 — 말하는 사람마다 음높이만 다르게
             Make("coin", 0.16f, t => (Mathf.Sin(6.2832f * 1568 * t) + 0.6f * Mathf.Sin(6.2832f * 2093 * t)) * Env(t, 0.002f, 0.05f) * 0.35f);
             Make("blast", 0.32f, t => (Sweep(t, 140, 45, 0.32f) * 0.8f + N() * 0.5f * Env(t, 0.001f, 0.05f)) * Env(t, 0.003f, 0.09f));
@@ -80,6 +80,16 @@ namespace SalvageRun.Orbit
             I.lastAt[name] = now;
             float pc = 1f + Random.Range(-pitchJitter, pitchJitter); var v = I.Voice(clip, pc, now);
             v.pitch = pc;
+            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(now));
+        }
+        /// <summary>💥 11-05 타격감 — 음높이를 정해서 (깎인 만큼 올라가는 「틱」)</summary>
+        public static void PlayPitch(string name, float volume, float pitch, float minGap = 0.04f)
+        {
+            if (I == null || I.Muted || !I.clips.TryGetValue(name, out var clip)) return;
+            float now = Time.unscaledTime; string key = name + "~p";
+            if (I.lastAt.TryGetValue(key, out var last) && now - last < minGap) return;
+            I.lastAt[key] = now;
+            var v = I.Voice(clip, pitch, now); v.pitch = pitch;
             v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(now));
         }
         // 🔉 10-16 사장님 「나중 가면 효과음이 너무 시끄러워」 — 0.4초 안에 소리가 많이 겹칠수록 하나하나를 줄인다 (한두 개일 땐 그대로)

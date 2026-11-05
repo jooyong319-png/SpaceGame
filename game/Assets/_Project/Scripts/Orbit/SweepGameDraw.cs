@@ -135,6 +135,21 @@ namespace SalvageRun.Orbit
                 var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty; cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
                 while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));
                 var wv = weakViews[n - 1]; bool wOn = sim.HasWeak(d); wv.enabled = wOn;   // 🎯 약점 탐지기 — 빨간 점
+                {   // 💥 11-05 사장님 「타격감」 — 깎인 만큼 금이 늘어난다 (1/3 · 2/3 · 거의) · 한 방에 부서지는 건 없음
+                    if (crackSpr == null) crackSpr = new[] { null, Crack(1), Crack(2), Crack(3) };
+                    while (crackViews.Count < n) crackViews.Add(Make(crackSpr[1], Vector3.zero, 0.1f, Color.white, 12));
+                    if (live && d.max > 1 && d.hp > 0) { hitSeen.TryGetValue(d.id, out double hs); if (d.hit > hs + 0.02) OrbitSfx.PlayPitch("hit", 0.3f, 0.8f + 0.8f * dmg); hitSeen[d.id] = d.hit; }   // 💥 새로 맞음 — 깎일수록 높은 「틱」 (부서지기 직전에 차오른다)
+                    var crv = crackViews[n - 1]; int cst = d.max > 1 && d.hp > 0 ? (dmg >= 0.66f ? 3 : dmg >= 0.33f ? 2 : dmg > 0.001f ? 1 : 0) : 0;
+                    crv.enabled = cst > 0 && d.fade > 0.5;
+                    if (crv.enabled)
+                    {
+                        if (crv.sprite != crackSpr[cst]) crv.sprite = crackSpr[cst];
+                        crv.transform.position = pos; crv.transform.rotation = v.transform.rotation;
+                        crv.transform.localScale = Vector3.one * size * 0.75f / crv.sprite.bounds.size.x;
+                        crv.color = d.hit > 0.07 ? new Color(1f, 0.97f, 0.85f, (float)d.fade) : new Color(0.86f, 0.74f, 0.6f, 0.8f * (float)d.fade);   // 옅은 금 + 짙은 테두리 (어두운 금은 무늬에 묻혔다) · 맞은 직후만 더 밝게
+                        crv.sortingOrder = v.sortingOrder + 1;
+                    }
+                }
                 if (wOn) { sim.WeakPt(d, out double wx, out double wy); wv.transform.position = PxToWorld(wx, wy); wv.transform.localScale = Vector3.one * (0.09f + 0.03f * Mathf.Sin(t * 10f)) / disc.bounds.size.x; wv.color = new Color(1f, 0.25f, 0.2f, (float)d.fade); wv.sortingOrder = v.sortingOrder + 3; }
                 if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * (d.k == SweepSim.Vault && !d.bounty ? 1.08f : 1.18f) / thickRing.bounds.size.x; var cc = d.bounty ? new Color(1f, 0.92f, 0.2f) : d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (d.bounty ? 0.6f + 0.4f * Mathf.Sin(t * 12f) : d.k == SweepSim.Vault ? 0.42f + 0.16f * Mathf.Sin(t * 6f) : 0.6f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder - 1; }   // 10-19 다듬기 S8: 두 개가 붙으면 「OO」로 겹쳐 금고를 가렸다 → 얇고 작게
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
@@ -172,7 +187,7 @@ namespace SalvageRun.Orbit
                 av.color = ac;
                 av.sortingOrder = v.sortingOrder + 1;
             }
-            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; if (i < cvViews.Count) cvViews[i].enabled = false; if (i < weakViews.Count) weakViews[i].enabled = false; }
+            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; if (i < cvViews.Count) cvViews[i].enabled = false; if (i < weakViews.Count) weakViews[i].enabled = false; if (i < crackViews.Count) crackViews[i].enabled = false; }
 
             // 케이블 — 이어진 둘 사이 가는 선
             int cn = 0;
