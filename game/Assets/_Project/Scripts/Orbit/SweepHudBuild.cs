@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🧬 10-10 계열(빌드) 화면 — 정비고 오른쪽 판(칸을 안 골랐을 때) · 칸 설명 · 보상 카드의 계열 표시 · 단계가 오르면 알림.
+    /// 🧬 10-10 계열(빌드) 화면 — 정비소 오른쪽 판(칸을 안 골랐을 때) · 칸 설명 · 보상 카드의 계열 표시 · 단계가 오르면 알림.
     /// 규칙은 SweepSim.Builds.cs (칸 단계 · 부품 · 배를 세어 3 / 6 / 9 점마다 보너스).
     /// </summary>
     public partial class SweepHud

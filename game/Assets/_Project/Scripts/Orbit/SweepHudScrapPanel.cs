@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit
             scrapSeenOk = true;
         }
 
-        /// <summary>출동 · 결과 자리 — 정비고는 Strip 방 안 · 거래소는 앞 카운터 · 조종실은 「내 고철」 모니터</summary>
+        /// <summary>출동 · 결과 자리 — 정비소는 Strip 방 안 · 거래소는 앞 카운터 · 조종실은 「내 고철」 모니터</summary>
         void ScrapPanels()
         {
             if (sim.Mk == null || sim.M.won || sim.M.careerOpen) return;

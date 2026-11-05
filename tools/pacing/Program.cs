@@ -145,6 +145,7 @@ static class Program
     }
     static void SmartSell(SweepSim sim)
     {
+        if (sim.S.bill >= SweepSim.Bills.Length) { if (sim.S.debt > sim.S.cash) SellWorth(sim, (sim.S.debt - sim.S.cash) * 1.06); return; }   // 11-06 청구서가 끝나면 빚 갚을 만큼 판다
         double need = BillNeed(sim); if (need <= 0) return;
         bool due = sim.S.overdue || sim.S.billDue <= 1; double val = ScrapValue(sim);
         if (due) { if (val >= need) SellWorth(sim, need * 1.06); return; }   // 기한 — 모자라면 안 판다 (대출 · 파산 쪽으로)
@@ -165,7 +166,9 @@ static class Program
     static Result Run(int seed, bool verbose)
     {
         var sim = new SweepSim(null, null, seed);
-        sim.AutoSellGifts = true;                                          // 📈 공로주 · 사은품은 받자마자 판다 (10-02 · 돈 보상과 같게)
+        sim.AutoSellGifts = false;                                         // 11-06 실제처럼 고철로 받는다 · 📈 공로주 · 사은품은 받자마자 판다 (10-02 · 돈 보상과 같게)
+        { var bc = Environment.GetEnvironmentVariable("BILLCURVE"); if (!string.IsNullOrEmpty(bc)) { var q = bc.Split(','); double b0 = double.Parse(q[0], System.Globalization.CultureInfo.InvariantCulture), rr = double.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture); for (int b = 0; b < SweepSim.BillK.Length; b++) SweepSim.BillK[b] = b0 * Math.Pow(rr, b) / (SweepSim.Bills[b].m * SweepSim.BillMul); } }   // 🧾 11-06 청구서 곡선 실험 (첫 금액,배수)
+        if (double.TryParse(Environment.GetEnvironmentVariable("ATK"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double atkEnv)) SweepSim.AtkBase = atkEnv;   // 🔫 11-06 첫 공격 간격 배수 실험
         if (double.TryParse(Environment.GetEnvironmentVariable("COSTMUL"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double cmul)) SweepSim.CostMul = cmul;   // 🎆 11-05 칸 값 배수 실험 (게임 값은 3.8)
         bool hire = Environment.GetEnvironmentVariable("HIRE") != "0";   // HIRE=0 → 사은품 없이 (전후 비교용)
         if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 255; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)

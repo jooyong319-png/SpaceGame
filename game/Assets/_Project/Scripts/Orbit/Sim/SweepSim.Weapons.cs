@@ -263,7 +263,7 @@ namespace SalvageRun.Orbit.Sim
             if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; DbgRest++; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
             double over = Lv("c_over") > 0 && r.fuel < 5 ? 0.5 : 1;
             double breath = BreathFrac;                                       // 😮‍💨 숨 고르기 — 쉬었다 쏜 첫 방 (lastShot 이 바뀌기 전에 잼)
-            r.next = Gap * over * Rate(0) / (1 + SpinMax * SpinFrac) * (1 - Math.Min(0, Part("rate")));         // 기본 공격 간격 · 예열 포신만큼 빨라짐
+            r.next = Gap * AtkK * over * Rate(0) / (1 + SpinMax * SpinFrac) * (1 - Math.Min(0, Part("rate")));         // 기본 공격 간격 · 예열 포신만큼 빨라짐
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next * (Ship == 4 ? 0.75 : 1)); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
             if (breath > 0) { clickMul = 1 + (1 + Lv("c_breath")) * breath; if (breath >= 1) Emit(SwEv.Pop, r.ax, r.ay - 24, 0, 4, Loc.T("충전탄!")); }
             DbgFire++; Fire(0); clickMul = 1; Procs();
@@ -873,7 +873,7 @@ namespace SalvageRun.Orbit.Sim
             var c = CurContract;
             if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }
             if (c != null && ContractProgress(r) >= c.Value.target) { r.contractOk = true; r.bonus = Math.Ceiling(r.Earned * (0.25 + 0.1 * Lv("e_quest"))); if (Mk != null) Mk.AddScrap(S.orbit, r.bonus); else S.cash += r.bonus; }   // ♻ 11-04 의뢰 보너스도 고철
-            double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { if (Mk != null) { r.interest = Math.Min(r.Earned, Math.Floor(Mk.M.st[S.orbit].shares * ir)); Mk.AddScrap(S.orbit, r.interest); } else { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; } }   // ♻ 11-04 고철 적금 — 들고 있는 이 행성 고철에 (돈 이자는 판매 말고 돈이 생기는 길이었다)
+            double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { if (Mk != null) { r.interest = Math.Min(r.Earned * 0.2, Math.Floor(Mk.M.st[S.orbit].shares * ir)); Mk.AddScrap(S.orbit, r.interest); } else { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; } }   // ♻ 11-04 고철 적금 — 들고 있는 이 행성 고철에 (돈 이자는 판매 말고 돈이 생기는 길이었다)
             S.lastOrbit = S.orbit; S.splitLeft = ScrapRef * 0.5 * Lv("e_split");   // 🆕 11-04 순회 회수 · 분할 출하 (출동마다 채움)   // 🧬 돈 2단계 +2%
             if (S.bill < Bills.Length)
             {

@@ -19,160 +19,147 @@ namespace SalvageRun.Orbit
             var MS = mk.M; var S = sim.S;
             float X0 = ox;
             GUI.color = new Color(0.1f, 0.07f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-            if (exBg == null) exBg = Pix("exchange/bg");
+            if (exBg == null) { exBg = Pix("exchange/bg_clean"); exNpc = new Texture2D[9]; for (int i = 0; i < 9; i++) exNpc[i] = Pix("exchange/npc_" + i); }
             float bgW = 1032, bgH = 576;   // 688x384 의 1.5배 — 양옆은 조금 잘린다
             if (exBg != null) GUI.DrawTexture(new Rect(X0 + 480 - bgW / 2, 0, bgW, bgH), exBg);
-
-            exList.Clear(); for (int i = 0; i < MS.st.Count; i++) if (sim.StockListed(i)) exList.Add(i);
-            if (!sim.StockListed(MS.sel)) MS.sel = exList.Count > 0 ? exList[0] : 0;
-            int si = MS.sel; var ss = MS.st[si];
-            double ch = mk.Change(si, 30);
-            newStockBadge = 0;
-
-            // 위 — 간판 · 시세 멈춤 · 돈
-            var sign = new Rect(X0 + 332, 4, 296, 32);
-            GUI.color = new Color(0.11f, 0.075f, 0.04f); GUI.DrawTexture(sign, white); Frame(sign, new Color(0.85f, 0.59f, 0.17f), 2); GUI.color = Color.white;
-            Lbl(sign, Loc.T("<size=18><color=#ffdf95>고철 거래소</color></size>"), center);
-            tutFrozen = new Rect(X0 + 12, 6, 200, 30);
-            GUI.color = new Color(0.07f, 0.05f, 0.03f, 0.95f); GUI.DrawTexture(tutFrozen, white); Frame(tutFrozen, new Color(0.35f, 0.26f, 0.16f), 1); GUI.color = Color.white;
-            Lbl(tutFrozen, Fit(Loc.T("<color=#ffc35a>시세 멈춤 · 출동 중에만 변동</color>"), 11, 190, center, 8), center);
-            var cashR = new Rect(X0 + 700, 6, 200, 30);
-            GUI.color = new Color(0.07f, 0.05f, 0.03f, 0.95f); GUI.DrawTexture(cashR, white); Frame(cashR, new Color(0.35f, 0.26f, 0.16f), 1); GUI.color = Color.white;
-            Lbl(cashR, Fit(Loc.T("<color=#a89a84>돈</color>  <color=#ffdf95>") + KNum.Fmt(S.cash) + "</color>", 15, 190, center, 9), center);
-            tutTop = sign;
-            if (S.bill < SweepSim.Bills.Length)
-            {   // 🧾 11-05 사장님 「거래소에서 내 청구서가 얼마 남은지 보여야겠어」 — 돈 아래 · 청구서 이름 · 남은 출동 · 부족한 돈 · 막대
-                var b = SweepSim.Bills[S.bill]; var br = new Rect(X0 + 700, 40, 200, 50);
-                GUI.color = new Color(0.07f, 0.05f, 0.03f, 0.95f); GUI.DrawTexture(br, white); Frame(br, new Color(0.35f, 0.26f, 0.16f), 1); GUI.color = Color.white;
-                Lbl(new Rect(br.x + 8, br.y + 3, br.width - 16, 16), Fit("<color=#a89a84>" + Loc.T("청구서") + " · " + b.t + "</color>   <color=#ffc35a>" + Loc.RunsLeft(S.billDue) + "</color>", 10, br.width - 16, label, 7), label);
-                double need = sim.BillAmount - S.cash;
-                Lbl(new Rect(br.x + 8, br.y + 17, br.width - 16, 20), Fit(need <= 0 ? "<color=#9ff0bf>" + Loc.T("납부 가능") + "  " + KNum.Fmt(sim.BillAmount) + "</color>" : "<color=#ff9b8f>" + KNum.Fmt(need) + Loc.T(" 부족") + "</color>  <color=#7a6c58>/ " + KNum.Fmt(sim.BillAmount) + "</color>", 13, br.width - 16, label, 8), label);
-                float prog = Mathf.Clamp01((float)(S.cash / System.Math.Max(1, sim.BillAmount)));
-                GUI.color = new Color(0.25f, 0.19f, 0.12f); GUI.DrawTexture(new Rect(br.x + 8, br.yMax - 9, br.width - 16, 4), white);
-                GUI.color = prog >= 1 ? new Color(0.62f, 0.94f, 0.75f) : new Color(1f, 0.76f, 0.35f); GUI.DrawTexture(new Rect(br.x + 8, br.yMax - 9, (br.width - 16) * prog, 4), white); GUI.color = Color.white;
+            {   // 🖼 11-06 직원은 따로 — 몇 초마다 숨 쉬고 눈을 깜빡인다 · 납품 중엔 계속
+                exIdle -= UiDt; if (exIdle <= 0) { exIdle = Random.Range(2.6f, 5f); exNpcT = 0; }
+                exNpcT += UiDt * (exPour >= 0 ? 16f : 9f); int nf = exPour >= 0 ? (int)exNpcT % 9 : Mathf.Min(8, (int)exNpcT);
+                if (reduceMotion || nf >= 8) nf = 0;
+                var nt = exNpc[nf]; float ns = bgW / 688f; if (nt != null) GUI.DrawTexture(new Rect(X0 + 480 - bgW / 2 + 284 * ns, 142 * ns - (exPour >= 0 ? 2 : 0), 120 * ns, 148 * ns), nt);
             }
 
-            // 왼쪽 시세판
-            var bd = new Rect(X0 + 12, 140, 171, 235); tutList = bd;
-            GUI.color = new Color(0.035f, 0.04f, 0.05f); GUI.DrawTexture(bd, white); GUI.color = Color.white;
-            Lbl(new Rect(bd.x, bd.y + 2, bd.width, 18), Loc.T("<size=11><color=#ffc35a>고철 시세</color></size>"), center);
-            int rowsN = 5, maxTop = Mathf.Max(0, exList.Count - rowsN);
-            if (Event.current.type == EventType.ScrollWheel && bd.Contains(Event.current.mousePosition)) { exTop += Event.current.delta.y > 0 ? 1 : -1; Event.current.Use(); }
-            exTop = Mathf.Clamp(exTop, 0, maxTop);
-            for (int k = 0; k < rowsN && exTop + k < exList.Count; k++)
+            // 🧭 11-06 사장님 「너무 불편 · 도파민 · 최대한 미니멀 · 설명 없이」 + GPT 「한 번에 쏟아붓기」 — 위 청구서 막대 · 아래 내 고철 · 큰 단추 하나
+            exList.Clear(); for (int i = 0; i < MS.st.Count; i++) if (MS.st[i].shares >= 1 || ordSide == 0 && sim.StockListed(i)) exList.Add(i);
+            bool buying = ordSide == 0;
+            if (exList.Count > 0 && !exList.Contains(MS.sel)) MS.sel = exList[0];
+            bool hasBill = S.bill < SweepSim.Bills.Length;
+            double bill = hasBill ? sim.BillAmount : 0, need = System.Math.Max(0, bill - S.cash);
+
+            // 돈이 차오르는 숫자 — 연출 동안만 천천히
+            if (exPour >= 0) { exPour += UiDt / exPourDur; if (exPour >= 1) { exPour = -1; if (hasBill && S.cash >= bill && exCash0 < bill) { exBarHit = 1; OrbitSfx.Play("unit", 0.9f); game.shake = Mathf.Max(game.shake, 0.12f); } } }
+            double cashShow = exPour >= 0 ? exCash0 + (S.cash - exCash0) * (1 - (1 - exPour) * (1 - exPour)) : S.cash;
+
+            // 위 — 청구서 막대 (돈이 차면 끝)
+            var barR = new Rect(X0 + 270, 10, 420, 58);
+            GUI.color = new Color(0.05f, 0.04f, 0.03f, 0.94f); GUI.DrawTexture(barR, white); Frame(barR, new Color(0.43f, 0.35f, 0.2f), 2); GUI.color = Color.white;
+            if (hasBill)
             {
-                int i = exList[exTop + k]; var st = MS.st[i]; double c30 = mk.Change(i, 30);
-                var rr = new Rect(bd.x + 2, bd.y + 22 + k * 42, bd.width - 4, 41);
-                if (MS.sel == i) { GUI.color = new Color(0.2f, 0.15f, 0.08f); GUI.DrawTexture(rr, white); }
+                float prog = Mathf.Clamp01((float)(cashShow / System.Math.Max(1, bill))); bool full = cashShow >= bill;
+                Lbl(new Rect(barR.x + 12, barR.y + 5, 250, 20), Fit("<color=#a89a84>" + SweepSim.Bills[S.bill].t + "</color>  <color=#ffc35a>" + Loc.RunsLeft(S.billDue) + "</color>", 13, 250, label, 9), label);
+                Lbl(new Rect(barR.xMax - 212, barR.y + 5, 200, 20), Fit((full ? "<color=#9ff0bf>" : "<color=#ffdf95>") + KNum.Fmt(cashShow) + "</color><color=#8a7a5e> / " + KNum.Fmt(bill) + "</color>", 14, 200, rRStyle(), 9), rRStyle());
+                var track = new Rect(barR.x + 12, barR.y + 30, barR.width - 24, 18);
+                GUI.color = new Color(0.17f, 0.13f, 0.08f); GUI.DrawTexture(track, white);
+                GUI.color = full ? new Color(0.45f, 0.9f, 0.6f) : new Color(1f, 0.72f, 0.28f); GUI.DrawTexture(new Rect(track.x, track.y, track.width * prog, track.height), white);
+                if (exPour >= 0) { GUI.color = new Color(1, 1, 1, 0.5f); GUI.DrawTexture(new Rect(track.x + track.width * prog - 3, track.y, 3, track.height), white); }
+                if (exBarHit > 0) { exBarHit -= UiDt * 1.6f; GUI.color = new Color(1, 1, 1, Mathf.Clamp01(exBarHit)); GUI.DrawTexture(new Rect(track.x - 3, track.y - 3, track.width + 6, track.height + 6), white); Frame(new Rect(barR.x - 2, barR.y - 2, barR.width + 4, barR.height + 4), new Color(0.6f, 1f, 0.75f, Mathf.Clamp01(exBarHit)), 3); }
+                GUI.color = Color.white; tutTop = barR;
+            }
+            else Lbl(barR, "<color=#ffdf95>" + KNum.Fmt(cashShow) + "</color>", center);
+
+            // 아래 — 내 고철 카드: 그림 · 몇 개 · 지금 값. 누르면 잠금(안 팖)
+            const float cw = 112, chh = 60, cgap = 6; int perRow = 8, rows = (exList.Count + perRow - 1) / perRow;
+            float btnY = 526, rowsTop = btnY - 8 - rows * (chh + cgap) + cgap;
+            for (int k = 0; k < exList.Count; k++)
+            {
+                int i = exList[k], row = k / perRow, inRow = row < rows - 1 ? perRow : exList.Count - row * perRow, col = k % perRow; var st = MS.st[i];
+                var c = new Rect(X0 + 480 - (inRow * (cw + cgap) - cgap) / 2 + col * (cw + cgap), rowsTop + row * (chh + cgap), cw, chh);
+                stockRowPos[i] = c.center;
+                bool locked = !buying && (exLock & (1 << i)) != 0, sel = buying && MS.sel == i, ov = c.Contains(Event.current.mousePosition);
+                double c30 = mk.Change(i, 30), val = st.shares * st.price;
+                GUI.color = locked ? new Color(0.05f, 0.05f, 0.06f, 0.97f) : sel ? new Color(0.24f, 0.18f, 0.1f, 0.98f) : ov ? new Color(0.17f, 0.13f, 0.08f, 0.98f) : new Color(0.1f, 0.075f, 0.045f, 0.98f); GUI.DrawTexture(c, white);
+                Frame(c, sel ? new Color(1f, 0.76f, 0.35f) : locked ? new Color(0.3f, 0.32f, 0.36f) : c30 >= 0.05 ? new Color(0.45f, 0.9f, 0.6f, 0.9f) : new Color(0.35f, 0.26f, 0.16f), sel ? 2 : 1); GUI.color = locked ? new Color(1, 1, 1, 0.35f) : Color.white;
+                var ic = ScrapIcon(i); if (ic != null) GUI.DrawTexture(new Rect(c.x + 3, c.y + 7, 46, 46), ic);
+                Lbl(new Rect(c.x + 50, c.y + 6, cw - 54, 24), Fit("<color=#fff0cf>" + KNum.Short(st.shares) + "</color>", 17, cw - 56, rRStyle(), 9), rRStyle());
+                Lbl(new Rect(c.x + 50, c.y + 31, cw - 54, 22), Fit((c30 >= 0.05 ? "<color=#9ff0bf>" + Loc.T("팔면") + " ▲" : c30 <= -0.05 ? "<color=#ff9b8f>" + Loc.T("팔면") + " ▼" : "<color=#ffc35a>" + Loc.T("팔면") + " ") + KNum.Short(val) + "</color>", 12, cw - 56, rRStyle(), 8), rRStyle());
                 GUI.color = Color.white;
-                var ic = ScrapIcon(i); if (ic != null) GUI.DrawTexture(new Rect(rr.x + 2, rr.y + 4, 32, 32), ic);
-                Lbl(new Rect(rr.x + 36, rr.y + 2, 90, 18), Fit("<color=#d9cdb7>" + Market.Defs[i].name + "</color>", 11, 90, label, 8), label);
-                Lbl(new Rect(rr.x + 36, rr.y + 18, 70, 20), "<size=14><color=#ffc35a>" + Px(st.price) + "</color></size>", label);
-                Lbl(new Rect(rr.xMax - 70, rr.y + 20, 66, 18), "<size=10>" + Tone(c30, (c30 >= 0 ? "▲" : "▼") + (System.Math.Abs(c30) * 100).ToString("0.0")) + "</size>", rRStyle());
-                if (Bt(rr, GUIContent.none, GUIStyle.none)) { MS.sel = i; OrbitSfx.Play("tick", 0.3f); }
-            }
-
-            // 오른쪽 차트판
-            var cb = new Rect(X0 + 777, 140, 171, 235); tutChart = cb;
-            GUI.color = new Color(0.03f, 0.05f, 0.04f); GUI.DrawTexture(cb, white); GUI.color = Color.white;
-            var sic = ScrapIcon(si); if (sic != null) GUI.DrawTexture(new Rect(cb.x + 4, cb.y + 4, 24, 24), sic);
-            Lbl(new Rect(cb.x + 30, cb.y + 5, cb.width - 34, 20), Fit("<color=#d9f0df>" + Market.Defs[si].name + "</color>", 12, cb.width - 36, label, 8), label);
-            Lbl(new Rect(cb.x + 6, cb.y + 28, cb.width - 12, 24), "<size=16><color=#ffc35a>" + Px(ss.price) + "</color></size>  <size=10>" + Tone(ch, (ch >= 0 ? "▲ " : "▼ ") + (System.Math.Abs(ch) * 100).ToString("0.0") + "%") + "</size>", label);
-            var g = new Rect(cb.x + 6, cb.y + 56, cb.width - 12, 134);
-            int n = Mathf.Min(24, ss.hist.Count); int start = ss.hist.Count - n;
-            float lo = float.MaxValue, hi = float.MinValue;
-            for (int k = 0; k < n; k++) { lo = Mathf.Min(lo, ss.hist[start + k].l); hi = Mathf.Max(hi, ss.hist[start + k].h); }
-            if (n > 0)
-            {
-                float pad = Mathf.Max(0.001f, (hi - lo) * 0.08f); lo -= pad; hi += pad;
-                float Yp(float v) => g.yMax - (v - lo) / Mathf.Max(0.0001f, hi - lo) * g.height;
-                float cw = g.width / n;
-                for (int k = 0; k < n; k++)
+                if (locked) Padlock(new Vector2(c.x + 16, c.y + 19), 3, new Color(0.85f, 0.88f, 0.95f));
+                if (Bt(c, GUIContent.none, GUIStyle.none) && exPour < 0)
                 {
-                    var c = ss.hist[start + k]; bool up = c.c >= c.o; float cx = g.x + (k + 0.5f) * cw;
-                    GUI.color = up ? UpCol : DnCol;
-                    GUI.DrawTexture(new Rect(cx - 0.5f, Yp(c.h), 1, Mathf.Max(1, Yp(c.l) - Yp(c.h))), white);
-                    float yt = Yp(Mathf.Max(c.o, c.c)), yb = Yp(Mathf.Min(c.o, c.c));
-                    GUI.DrawTexture(new Rect(cx - cw * 0.35f, yt, cw * 0.7f, Mathf.Max(1.5f, yb - yt)), white);
+                    if (buying) MS.sel = i; else exLock ^= 1 << i;
+                    OrbitSfx.Play("tick", 0.4f);
                 }
-                GUI.color = Color.white;
-            }
-            string newsLine = ""; for (int k = MS.news.Count - 1; k >= 0 && newsLine == ""; k--) newsLine = Loc.TC(MS.news[k].head);
-            tutNews = new Rect(cb.x + 4, cb.yMax - 42, cb.width - 8, 40);
-            Lbl(tutNews, "<size=10><color=#a9c4b3>" + KWrap(newsLine, 10, tutNews.width) + "</color></size>", small);
-
-            // 말풍선 — 직원이 값을 말해 준다
-            var bub = new Rect(X0 + 524, 186, 204, 44);
-            GUI.color = new Color(1f, 0.957f, 0.886f); GUI.DrawTexture(bub, white); Frame(bub, new Color(0.14f, 0.1f, 0.06f), 2); GUI.color = Color.white;
-            string say = ss.shares <= 0 ? Loc.T("어느 고철을 보시겠어요?") : ch >= 0.05 ? Loc.T("오늘 값 좋아요. 파시겠어요?") : ch <= -0.05 ? Loc.T("오늘은 값이 낮아요.") : Loc.T("시세는 평소와 비슷해요.");
-            Lbl(new Rect(bub.x + 6, bub.y, bub.width - 12, bub.height), "<color=#241a10>" + KWrap(say, 12, bub.width - 12) + "</color>", center);
-
-            // 앞 카운터 — 내 고철
-            float by = 482;
-            var tray = new Rect(X0 + 18, by, 338, 110); tutHold = tray;
-            GUI.color = new Color(0.094f, 0.066f, 0.04f); GUI.DrawTexture(tray, white); Frame(tray, new Color(0.35f, 0.26f, 0.16f), 2); GUI.color = Color.white;
-            int shown = Mathf.Min(4, exList.Count), tTop = Mathf.Clamp(exTop, 0, Mathf.Max(0, exList.Count - 4)); float tw = (tray.width - 12) / 4f;
-            for (int k = 0; k < shown; k++)
-            {
-                int i = exList[tTop + k]; var st = MS.st[i];
-                var c = new Rect(tray.x + 4 + k * tw, tray.y + 4, tw - 2, tray.height - 8);
-                bool on = MS.sel == i;
-                GUI.color = on ? new Color(0.2f, 0.16f, 0.1f) : new Color(0.06f, 0.043f, 0.027f); GUI.DrawTexture(c, white); Frame(c, on ? new Color(1f, 0.76f, 0.35f) : new Color(0.29f, 0.23f, 0.15f), on ? 2 : 1); GUI.color = Color.white;
-                var ic = ScrapIcon(i); if (ic != null) GUI.DrawTexture(new Rect(c.center.x - 24, c.y + 4, 48, 48), ic);
-                Lbl(new Rect(c.x, c.y + 54, c.width, 18), Fit("<color=#d9cdb7>" + Market.Defs[i].name + "</color>", 10, c.width - 4, center, 7), center);
-                Lbl(new Rect(c.x, c.y + 72, c.width, 20), Fit("<color=#fff0cf>" + KNum.Short(st.shares) + "</color>", 13, c.width - 4, center, 8), center);
-                if (Bt(c, GUIContent.none, GUIStyle.none)) { MS.sel = i; OrbitSfx.Play("tick", 0.3f); }
             }
 
-            // 가운데 — 구매 · 판매
-            double fee = sim.StockFee, money = System.Math.Floor(S.cash * ordFrac), qtyBuy = Market.BuyQty(ss.price, money, fee, sim.ScrapRef);
-            var sterm = sim.SellTerms(si, ordFrac);   // 🆕 11-04 견적도 첫 납품 · 분할 출하를 그대로 (실제 판매와 같은 계산)
-            double qtySell = ss.shares * ordFrac, got = Market.SellGot(ss.price, qtySell, sterm.fee, sterm.rf);
-            var od = new Rect(X0 + 364, by, 308, 110); tutOrder = od;
-            GUI.color = new Color(0.094f, 0.066f, 0.04f); GUI.DrawTexture(od, white); Frame(od, new Color(0.43f, 0.35f, 0.2f), 2); GUI.color = Color.white;
-            float hw = (od.width - 16) / 2;
+            // 큰 단추 — 판매 모드: 필요한 만큼 · 전부 / 구매 모드: 절반 · 전부
+            var tabS = new Rect(X0 + 90, btnY, 74, 27); var tabB = new Rect(X0 + 90, btnY + 29, 74, 27);
             for (int k = 0; k < 2; k++)
             {
-                int side = 1 - k;   // 🧭 11-05 GPT 「청구를 내러 온 사람에게 기본이 구매」 — 왼쪽이 판매 · 처음 열면 판매
-                var tb = new Rect(od.x + 6 + k * (hw + 4), od.y + 6, hw, 32); bool on = ordSide == side;
-                GUI.color = on ? (side == 0 ? new Color(0.2f, 0.28f, 0.4f) : new Color(0.49f, 0.25f, 0.13f)) : new Color(0.14f, 0.1f, 0.06f); GUI.DrawTexture(tb, white); Frame(tb, on ? new Color(0.85f, 0.59f, 0.17f) : new Color(0.35f, 0.26f, 0.16f), 1); GUI.color = Color.white;
-                Lbl(tb, "<size=13>" + (on ? "<color=#ffe9cc>" : "<color=#a89a84>") + (side == 0 ? Loc.T("구매") : Loc.T("판매")) + "</color></size>", center);
-                if (Bt(tb, GUIContent.none, GUIStyle.none)) { ordSide = side; OrbitSfx.Play("tick", 0.3f); }
+                var tb = k == 0 ? tabS : tabB; bool on = buying == (k == 1);
+                GUI.color = on ? new Color(0.27f, 0.2f, 0.11f) : new Color(0.08f, 0.06f, 0.04f, 0.95f); GUI.DrawTexture(tb, white); Frame(tb, on ? new Color(0.85f, 0.59f, 0.17f) : new Color(0.29f, 0.23f, 0.15f), 1); GUI.color = Color.white;
+                Lbl(tb, "<size=12>" + (on ? "<color=#ffdf95>" : "<color=#8a7a5e>") + (k == 0 ? Loc.T("판매") : Loc.T("구매")) + "</color></size>", center);
+                if (Bt(tb, GUIContent.none, GUIStyle.none)) { ordSide = k == 0 ? 1 : 0; OrbitSfx.Play("tick", 0.3f); }
             }
-            float[] fr = { 0.1f, 0.25f, 0.5f, 1f }; string[] fl = { "10%", "25%", "50%", Loc.T("전부") }; float fw = (od.width - 21) / 4f;
-            for (int k = 0; k < 4; k++)
+            var mainB = new Rect(X0 + 170, btnY, 460, 56); var allB = new Rect(X0 + 636, btnY, 240, 56);
+            if (!buying)
             {
-                var fb = new Rect(od.x + 6 + k * (fw + 3), od.y + 42, fw, 32); bool on = Mathf.Approximately(ordFrac, fr[k]);
-                GUI.color = on ? new Color(0.2f, 0.16f, 0.1f) : new Color(0.08f, 0.06f, 0.04f); GUI.DrawTexture(fb, white); Frame(fb, on ? new Color(0.85f, 0.59f, 0.17f) : new Color(0.29f, 0.23f, 0.15f), 1); GUI.color = Color.white;
-                Lbl(fb, "<size=12>" + (on ? "<color=#ffdf95>" : "<color=#d9cdb7>") + fl[k] + "</color></size>", center);
-                if (Bt(fb, GUIContent.none, GUIStyle.none)) ordFrac = fr[k];
+                double all = sim.BulkQuote(-1, exLock), needGot = need > 0 ? sim.BulkQuote(need, exLock) : 0;
+                bool canPay = hasBill && S.cash >= bill;
+                string mainTxt = canPay ? Loc.T("조종실로 · 청구서 납부") : need > 0 && all > 0 ? (all >= need ? Loc.T("부족한 만큼 판매") : Loc.T("전부 판매")) + "  +" + KNum.Short(all >= need ? needGot : all) : Loc.T("판매할 고철 없음");
+                bool mainOn = (canPay || need > 0 && all > 0) && exPour < 0;
+                if (ExBtn(mainB, mainTxt, mainOn, canPay ? new Color(0.2f, 0.55f, 0.35f) : new Color(0.78f, 0.35f, 0.17f), 20))
+                {
+                    if (canPay) GoFlow(2); else ExPour(all >= need ? need : -1);
+                }
+                if (ExBtn(allB, Loc.T("모두 판매") + "  +" + KNum.Short(all), all > 0 && exPour < 0, new Color(0.42f, 0.26f, 0.13f), 16)) ExPour(-1);
             }
-            double trade = ordSide == 0 ? money : got, after = ordSide == 0 ? Market.PriceAfter(ss.price, trade, sim.ScrapRef, true) : Market.PriceAfter(ss.price, sterm.sv, sterm.rf, false);
-            string info = (ordSide == 0 ? Loc.T("받을 고철 ") + KNum.Short(qtyBuy) : Loc.T("낼 고철 ") + KNum.Short(qtySell)) + "   " + Loc.T("거래 뒤 시세 ") + Px(after);
-            if (ordSide != 0 && sterm.sv > 0 && sterm.free > 0) info += "   " + (sterm.first ? Loc.T("첫 납품") : Loc.T("분할 출하"));   // 🆕 하락이 덜한 이유
-            if (S.bill < SweepSim.Bills.Length && S.cash < sim.BillAmount)
-            {   // 🧭 11-05 GPT 2차 — 거래 뒤 기준 (고른 양을 팔면 청구서까지 얼마 남나)
-                double cashAfter = S.cash + (ordSide == 0 ? -money : got), shortAfter = sim.BillAmount - cashAfter;
-                info += "   " + (shortAfter <= 0 ? "<color=#9ff0bf>" + Loc.T("거래 후 청구 납부 가능") + "</color>" : "<color=#ff9b8f>" + Loc.T("거래 후 ") + KNum.Short(shortAfter) + Loc.T(" 부족") + "</color>");
+            else
+            {
+                if (ExBtn(mainB, Loc.T("돈 절반으로 구매") + "  +" + KNum.Short(Market.BuyQty(MS.st[MS.sel].price, S.cash * 0.5, sim.StockFee, sim.ScrapRef)), S.cash >= 2, new Color(0.25f, 0.38f, 0.58f), 20)) TradeBuy(MS.sel, 0.5f, mainB.center);
+                if (ExBtn(allB, Loc.T("돈 전부") + "  +" + KNum.Short(Market.BuyQty(MS.st[MS.sel].price, S.cash, sim.StockFee, sim.ScrapRef)), S.cash >= 1, new Color(0.18f, 0.27f, 0.42f), 16)) TradeBuy(MS.sel, 1f, allB.center);
             }
-            Lbl(new Rect(od.x, od.y + 78, od.width, 26), Fit("<color=#b7a78c>" + info + "</color>", 11, od.width - 10, center, 8), center);
 
-            // 오른쪽 — 금액 · 내기
-            var pr = new Rect(X0 + 681, by, 261, 36);
-            GUI.color = new Color(0.094f, 0.066f, 0.04f); GUI.DrawTexture(pr, white); Frame(pr, new Color(0.43f, 0.35f, 0.2f), 2); GUI.color = Color.white;
-            Lbl(new Rect(pr.x + 8, pr.y + 8, 80, 20), "<size=11><color=#a89a84>" + (ordSide == 0 ? Loc.T("내는 돈") : Loc.T("받는 돈")) + "</color></size>", label);
-            Lbl(new Rect(pr.x + 70, pr.y, pr.width - 78, pr.height), Fit("<color=#ffdf95>" + KNum.Fmt(trade) + "</color>", 16, pr.width - 80, rRStyle(), 9), rRStyle());
-            var go = new Rect(X0 + 681, by + 42, 261, 68);
-            bool can = ordSide == 0 ? money >= 1 : ss.shares > 0;
-            bool gov = can && go.Contains(Event.current.mousePosition);
-            GUI.color = !can ? new Color(0.16f, 0.13f, 0.1f) : gov ? new Color(0.86f, 0.42f, 0.22f) : new Color(0.78f, 0.35f, 0.17f); GUI.DrawTexture(go, white); Frame(go, !can ? new Color(0.29f, 0.23f, 0.15f) : new Color(0.48f, 0.18f, 0.07f), 3); GUI.color = Color.white;
-            Lbl(go, "<size=20>" + (can ? "<color=#fff4e2>" : "<color=#7a6c58>") + (Loc.En ? (ordSide == 0 ? "Buy " + KNum.Short(qtyBuy) + " scrap" : "Sell " + KNum.Short(qtySell) + " scrap") : "고철 " + KNum.Short(ordSide == 0 ? qtyBuy : qtySell) + (ordSide == 0 ? "개 구매" : "개 판매")) + "</color></size>", center);   // 🧭 11-05 GPT 「창구에 내기는 구매인지 판매인지 안 보임」
-            if (Bt(go, GUIContent.none, GUIStyle.none) && can)
+            // 쏟아붓는 연출 — 카드에서 고철이 창구로 날아간다
+            for (int k = exFly.Count - 1; k >= 0; k--)
             {
-                if (ordSide == 0) TradeBuy(si, ordFrac, go.center);
-                else TradeSell(si, ordFrac, go.center);
+                var f = exFly[k]; f.t += UiDt;
+                if (f.t < 0) continue;
+                float u = f.t / 0.42f; if (u >= 1) { exFly.RemoveAt(k); exHits++; OrbitSfx.PlayPitch("tick", 0.35f, 0.9f + Mathf.Min(0.9f, exHits * 0.035f)); continue; }
+                float eu = u * u; var at = Vector2.Lerp(f.from, f.to, eu) + new Vector2(0, -Mathf.Sin(u * Mathf.PI) * 70);
+                float z = Mathf.Lerp(30, 16, eu); var tx = ScrapIcon(f.i); if (tx != null) GUI.DrawTexture(new Rect(X0 * 0 + at.x - z / 2, at.y - z / 2, z, z), tx);
+            }
+            if (exSayT > 0)
+            {   // 받은 돈 — 창구에 크게
+                exSayT -= UiDt; float pp = Mathf.Clamp01(exSayT / 0.5f); GUI.color = new Color(1, 1, 1, pp);
+                Lbl(new Rect(X0 + 280, 172 - (1 - pp) * 22, 400, 60), "<size=44><b><color=#ffdf95>+" + KNum.Fmt(exGot) + "</color></b></size>", center); GUI.color = Color.white;
             }
             if (NavTab(false, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
+        }
+        // ── 거래소 상태
+        class ExFly { public int i; public Vector2 from, to; public float t; }
+        readonly List<ExFly> exFly = new List<ExFly>();
+        static Texture2D[] exNpc; float exIdle = 1.5f, exNpcT = 99, exBarHit;
+        int exLock, exHits; float exPour = -1, exPourDur = 1f, exSayT; double exCash0, exGot;
+        readonly List<(int i, double qty)> exSold = new List<(int i, double qty)>();
+        public void TestExPour(double want) => ExPour(want);   // 에디터 캡처용
+        bool ExBtn(Rect r, string text, bool on, Color col, int size)
+        {
+            bool ov = on && r.Contains(Event.current.mousePosition);
+            GUI.color = !on ? new Color(0.13f, 0.11f, 0.09f, 0.97f) : ov ? Color.Lerp(col, Color.white, 0.14f) : col; GUI.DrawTexture(r, white);
+            Frame(r, on ? Color.Lerp(col, Color.black, 0.45f) : new Color(0.25f, 0.2f, 0.14f), 3); GUI.color = Color.white;
+            Lbl(r, Fit((on ? "<color=#fff4e2>" : "<color=#6d6152>") + text + "</color>", size, r.width - 16, center, 9), center);
+            return Bt(r, GUIContent.none, GUIStyle.none) && on;
+        }
+        /// <summary>한 번에 납품 — 거래는 바로 끝나고, 화면은 양에 따라 0.7~1.3초 동안 쏟아진다 (적게 팔면 달그락 · 많이 팔면 폭포)</summary>
+        void ExPour(double want)
+        {
+            if (sim.R != null && !sim.R.over) return;
+            exCash0 = sim.S.cash; exSold.Clear(); var pos = new Dictionary<int, Vector2>();
+            foreach (int i in sim.SellOrder(exLock)) pos[i] = stockRowPos[i];
+            exGot = sim.BulkSell(want, exLock, exSold); if (exGot <= 0) return;
+            double tq = 0; foreach (var q in exSold) tq += q.qty;
+            int n = Mathf.Clamp(4 + Mathf.RoundToInt(5 * Mathf.Log10((float)exGot + 1)), 6, 40);   // 많이 팔수록 많이
+            exFly.Clear(); exHits = 0; int made = 0;
+            var to = new Vector2(ox + 480, 370);
+            foreach (var q in exSold)
+            {
+                int m = Mathf.Max(1, Mathf.RoundToInt(n * (float)(q.qty / System.Math.Max(1, tq))));
+                for (int k = 0; k < m && made < 40; k++, made++)
+                    exFly.Add(new ExFly { i = q.i, from = pos[q.i] + new Vector2(Random.Range(-18f, 18f), Random.Range(-10f, 10f)), to = to + new Vector2(Random.Range(-26f, 26f), Random.Range(-8f, 8f)), t = -made * 0.022f });
+            }
+            exPourDur = Mathf.Clamp(0.5f + made * 0.022f, 0.7f, 1.3f); exPour = 0; exSayT = exPourDur + 1.1f;
+            OrbitSfx.Play("grab", 0.7f); OrbitSfx.PlayPitch("whoosh", 0.3f, 0.8f);
+            Coins(Mathf.Min(26, made), to, new Vector2(ox + 480, 40), 0.03f);
         }
         GUIStyle RRSt;
         GUIStyle rRStyle() { if (RRSt == null) RRSt = new GUIStyle(label) { alignment = TextAnchor.MiddleRight }; return RRSt; }

@@ -31,7 +31,7 @@ namespace SalvageRun.Orbit.Sim
             }
             bool held = LzHeld && r.fuel > 0;
             if (!held) { r.lzCharge = Math.Max(0, r.lzCharge - dt * 3 / LzChargeT); return; }
-            r.lzCharge += dt / LzChargeT * (1 + SpinMax * SpinFrac) * (1 + Part("charge"));   // 🔩 고속 사출구           // 🔥 예열 포신이 있으면 더 빨리 찬다
+            r.lzCharge += dt / (LzChargeT * AtkK) * (1 + SpinMax * SpinFrac) * (1 + Part("charge"));   // 🔩 고속 사출구           // 🔥 예열 포신이 있으면 더 빨리 찬다
             r.fuel = Math.Max(0, r.fuel - ShotFuel * dt * 0.5);
             if (r.lzCharge >= 1) { r.lzCharge = 1; r.lzBeam = LzBeamT; r.lzTick = 0; r.lzProc = 0; DbgFire++; }
         }

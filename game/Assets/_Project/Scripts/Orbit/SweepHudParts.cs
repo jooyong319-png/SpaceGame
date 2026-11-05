@@ -6,7 +6,7 @@ namespace SalvageRun.Orbit
 {
     /// <summary>
     /// 🔩 부품 가게 · 🔑 열쇠 · ◆ 핵심 칸 (09-24 설계서 3단계).
-    /// 정비고 왼쪽 위 [부품 가게] → 창: 위에 청소선 부품 칸 다섯, 아래 진열 셋 (출동마다 바뀜) · 새로고침. 산 부품은 제 칸으로 날아가 끼워진다.
+    /// 정비소 왼쪽 위 [부품 가게] → 창: 위에 청소선 부품 칸 다섯, 아래 진열 셋 (출동마다 바뀜) · 새로고침. 산 부품은 제 칸으로 날아가 끼워진다.
     /// </summary>
     public partial class SweepHud
     {
@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
             t = Resources.Load<Texture2D>(n); itemTex[id] = t; return t;
         }
 
-        /// <summary>정비고 왼쪽 위 — [부품 가게] · 열쇠 수</summary>
+        /// <summary>정비소 왼쪽 위 — [부품 가게] · 열쇠 수</summary>
         void PartsButton(Rect r)
         {
             var S = sim.S;
@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit
             if (Bt(b, GUIContent.none, GUIStyle.none)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
         }
 
-        // 🏪 부품 가게 방 — 정비고 오른쪽 (09-24 사장님 24번 · 시안 https://claude.ai/artifact/CthkM2c8KDnFcaxG8m5zJt)
+        // 🏪 부품 가게 방 — 정비소 오른쪽 (09-24 사장님 24번 · 시안 https://claude.ai/artifact/CthkM2c8KDnFcaxG8m5zJt)
         // 🛒 구입 확인 — 「다음부터 묻지 않고 바로 구매」 체크박스 (09-27). 설정에서 되돌린다
         int buyAsk = -1; Rect buyAskR; bool buyAskChk;
         public void TestBuyAsk(int k) { buyAsk = k; buyAskChk = true; }   // 에디터 캡처용
@@ -203,7 +203,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 62, r.y + 50, r.width - 68, 46), "<size=" + dFs + ">" + dTxt + "</size>", small);
                 // 지금 것 → 바뀌는 것
                 float sepY = r.y + Mathf.Clamp(50 + small.CalcHeight(new GUIContent("<size=" + dFs + ">" + dTxt + "</size>"), r.width - 68) + 4, 84, 96), cmpH = r.yMax - 42 - (sepY + 3);   // 10-12 설명이 짧으면 비교 줄을 위로 — 영어 「Replaces Frost Crystal」 다섯 줄이 단추 위 58 칸을 넘었다
-                string cmp = key ? Loc.T("<color=#8a93a3>정비고 ◆ 칸에 사용 · 코어 ") + S.keys + (Loc.En ? "" : "개") + "</color>" : cn ? ConsHeldLine(id) : PartCompare(id);   // 10-09 다듬기 P3: 띠 「다음 출동 한 번용」과 같은 말 대신 이미 모아 둔 양
+                string cmp = key ? Loc.T("<color=#8a93a3>정비소 ◆ 칸에 사용 · 코어 ") + S.keys + (Loc.En ? "" : "개") + "</color>" : cn ? ConsHeldLine(id) : PartCompare(id);   // 10-09 다듬기 P3: 띠 「다음 출동 한 번용」과 같은 말 대신 이미 모아 둔 양
                 if (cmp.Length > 0) { GUI.color = new Color(0.2f, 0.23f, 0.29f); GUI.DrawTexture(new Rect(r.x + 10, sepY, r.width - 20, 1), white); GUI.color = Color.white; }   // 10-29 아래 글이 없으면 구분선도 없이
                 { string ct = null; for (int fs = 11; fs >= 9 && ct == null; fs--) { string t = "<size=" + fs + ">" + string.Join("\n", System.Array.ConvertAll(cmp.Split('\n'), ln => KWrapRich(ln, fs, r.width - 24))) + "</size>"; if (fs == 9 || small.CalcHeight(new GUIContent(t), r.width - 20) <= cmpH) ct = t; } Lbl(new Rect(r.x + 10, sepY + 3, r.width - 20, cmpH), ct, small); }   // 10-10 낱말 단위 · 넘치면 한 치수씩   // 10-10 영어 「Now Attachment Radar is removed…」 넉 줄이면 한 치수 작게
                 double price = sim.ShelfPrice(k); bool can = S.cash >= price;
@@ -296,7 +296,7 @@ namespace SalvageRun.Orbit
         void ShopTip(int id, Rect card)
         {
             var sb = new System.Text.StringBuilder();
-            if (id == Parts.Key) sb.Append(Loc.T("<color=#d8ccff>양자 코어</color>") + "\n\n" + Loc.T("정비고의 보라 테두리 ◆ 핵심 칸 하나 해금. 핵심 칸은 돈만으로 구매 불가.") + "\n" + Loc.T("가진 코어 ") + sim.S.keys + Loc.T("개"));
+            if (id == Parts.Key) sb.Append(Loc.T("<color=#d8ccff>양자 코어</color>") + "\n\n" + Loc.T("정비소의 보라 테두리 ◆ 핵심 칸 하나 해금. 핵심 칸은 돈만으로 구매 불가.") + "\n" + Loc.T("가진 코어 ") + sim.S.keys + Loc.T("개"));
             else if (SweepSim.IsCons(id)) sb.Append("<color=#9ff0bf>" + SweepSim.ConsName[id - SweepSim.Cons0] + Loc.T("</color>  <color=#8a93a3>다음 출동 한 번용</color>") + "\n\n" + SweepSim.ConsHelp[id - SweepSim.Cons0] + "\n\n" + Loc.T("<color=#8a93a3>칸에 장착하지 않음. 구매해 두면 다음 출동 시작 때 자동으로 사용되고 사라짐.</color>"));
             else
             {

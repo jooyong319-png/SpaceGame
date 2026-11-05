@@ -263,7 +263,7 @@ namespace SalvageRun.Orbit
             }
             else if (sim.M.endless)
                 Item(Loc.T("무한 궤도"), "<color=#d8ccff>" + sim.M.depth + Loc.T("층</color>  <color=#8a93a3>최고 ") + sim.M.bestDepth + Loc.T("층</color>"), label);   // 빚은 끝났다 — 청구서 대신 층
-            // 10-20 사장님 「추천안대로」 뺄 것 1 — 출동 중엔 청구서를 안 보인다 (조종실 · 정비고에 있음)
+            // 10-20 사장님 「추천안대로」 뺄 것 1 — 출동 중엔 청구서를 안 보인다 (조종실 · 정비소에 있음)
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
                 var gj = sim.GateJunk;
@@ -282,6 +282,7 @@ namespace SalvageRun.Orbit
                         if (nRight > vw - 8 || stockOpen && nRight > StockRect.x - 6 || chipArea.width > 0 && nRight > chipArea.xMin - 6 && gr.y < chipArea.yMax + 4) gr.y = noteBox.yMax + 4;
                         else gr.x = noteBox.xMax + 6;
                     }
+                    if (!sim.GateReady) goto gateDone;   // 11-06 GPT — 잠긴 관문 이름표가 목표처럼 보였다 · 겨누면 「피해 없음」이 알려 준다
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, sim.GateReady ? 0.92f : 0.7f); GUI.DrawTexture(gr, white); Frame(gr, sim.GateReady ? new Color(1f, 0.6f, 0.4f, 0.8f) : new Color(0.62f, 0.86f, 1f, 0.5f), 1);   // 🧭 11-05 GPT 2차 「방어막 설명창이 조준 공간을 가린다」 — 방어막이면 한 줄 · 옅게
                     if (!sim.GateReady)
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
@@ -360,7 +361,7 @@ namespace SalvageRun.Orbit
             string hint = null;
             if (R.clean) hint = null; else
             if (CoachBox()) hint = null; else
-            if (!sim.M.flags.Contains("hint_claw") && R.t < 12) hint = manualFire ? Loc.T("마우스 왼쪽 단추를 누르고 있으면 청소선이 발사 · 잔해 위를 조준") : Loc.T("궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩");
+            if (!sim.M.flags.Contains("hint_claw") && R.t < 12) hint = manualFire ? Loc.T("커서를 잔해에 대면 저절로 발사") : Loc.T("궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩");
             else if (sim.BombsOn && !sim.M.flags.Contains("hint_bomb") && R.t < 14) hint = Loc.T("블랙홀 해금 · 공격 시 가끔 자동으로 열려 잔해 흡수");
             else if (sim.DronesOn && !sim.M.flags.Contains("hint_drone") && R.t < 8) hint = Loc.T("드론 자동 수집 · 한 번에 부서지는 잔해만");
             else if (sim.S.orbit > 0 && !sim.M.flags.Contains("hint_p" + sim.S.orbit) && R.t < 8) hint = PlanetHint[sim.S.orbit];   // 새 행성 첫 판

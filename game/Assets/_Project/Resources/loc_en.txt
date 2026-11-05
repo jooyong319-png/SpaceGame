@@ -259,7 +259,7 @@
 물량 조절	Bulk Seller
 많이 팔 때 시세가 덜 내려감 (하락 −33%)	Bulk sales drop the price less (−33%)
 중고 거래	Used Parts
-정비고 모든 칸 값 −5%	All Workshop nodes −5% cost
+정비소 모든 칸 값 −5%	All Workshop nodes −5% cost
 증권 계좌	Brokerage Account
 궤도 증권 해금 — 조종실에서 거래, 출동 중엔 S로 시세 확인	Opens the Orbit Exchange · trade in the cockpit · press S during a run to view prices
 개미의 기도	Ant's Prayer
@@ -632,7 +632,7 @@
  항로가 열렸다.	 route is now open.
 2막 · 외행성	Act 2 · Outer Planets
 외행성 면허 발급 — 청소선, 목성 너머로	Outer planet license issued — sweeper heads past Jupiter
-궤도청이 외행성 청소 면허를 내줬다. 정비고 바깥 고리가 열렸다는 소문이다.	The Orbit Authority granted an outer planet cleanup license. Word is the Workshop's outer ring has opened.
+궤도청이 외행성 청소 면허를 내줬다. 정비소 바깥 고리가 열렸다는 소문이다.	The Orbit Authority granted an outer planet cleanup license. Word is the Workshop's outer ring has opened.
 3막 · 심우주	Act 3 · Deep Space
 심우주 진입 — 해왕성 궤도에 민간 청소선	Into deep space — a civilian sweeper in Neptune orbit
 태양이 점처럼 보이는 곳까지 왔다. 마지막 청구서가 기다린다.	The sun is just a dot out here. The final bill awaits.
@@ -963,7 +963,7 @@
 부품 가게	Parts Shop
 <color=#f2c14e>정비 	<color=#f2c14e>Workshop 
 칸</color>	 nodes</color>
-정비고로	To Workshop
+정비소로	To Workshop
 <color=#f2c14e>구매 가능 	<color=#f2c14e>Buyable 
 증권 하러 가기	Go trade stocks
 <color=#5f6878>잠김</color>	<color=#5f6878>Locked</color>
@@ -1238,7 +1238,7 @@ anc|폭탄 위성이 터지면 주변이 한꺼번에 날아가요. 연쇄 대�
 yoon|궤도에 떠 있는 커다란 거 봤어? 저게 *관문*이야. 저게 버티고 있는 동안은 다음 행성 항로가 막혀 있어.	yoon|See that big thing floating in orbit? That's a *gate*. While it stands, the route to the next planet is blocked.
 yoon|*직접 겨눠서* 쳐야 깎여. 연쇄나 폭발, 드론으로는 조금밖에 안 들어가.	yoon|You have to *aim at it directly* to wear it down. Chains, blasts and drones barely scratch it.
 yoon|대신 *한 판 안에* 부숴야 해. 못 부수면 다음 판엔 체력이 다시 가득 차. 치다 보면 비싼 파편도 떨어지고.	yoon|But you have to break it *within one run*. Fail, and it's back to full HP next run. Hit it enough and pricey shards fall off, too.
-yoon|부수면 다음 행성 항로가 열리고, 코어 하나랑 두둑한 보너스. 정비고도 *한 줄에 한 칸씩 더* 찍을 수 있게 돼.	yoon|Break it and the next planet's route opens, plus a core and a fat bonus. The Workshop also lets you buy *one more node per line*.
+yoon|부수면 다음 행성 항로가 열리고, 코어 하나랑 두둑한 보너스. 정비소도 *한 줄에 한 칸씩 더* 찍을 수 있게 돼.	yoon|Break it and the next planet's route opens, plus a core and a fat bonus. The Workshop also lets you buy *one more node per line*.
 yoon|연쇄 봤어? 부서진 조각이 옆 잔해를 또 부수는 거야.	yoon|Saw that chain? Broken pieces smash the debris next to them.
 yoon|연쇄가 길수록 값에 *배수*가 붙어. 30 · 80 · 200을 넘을 때 화면이 번쩍이는 게 그거야.	yoon|The longer the chain, the bigger the *multiplier* on value. The screen flashes when you pass 30 · 80 · 200.
 yoon|뭉친 데를 노려. 한 방이 수십 방 값을 한다.	yoon|Aim for clusters. One shot can be worth dozens.
@@ -1361,7 +1361,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 에 끼움	 slot
 <size=11><b>오늘의 반값</b></size>	<size=11><b>Half price today</b></size>
 ◆ 보라 테두리 핵심 칸 하나 해금	◆ Opens one key node
-<color=#8a93a3>정비고 ◆ 칸에 사용 · 가진 코어 	<color=#8a93a3>Used on ◆ Workshop nodes · cores held 
+<color=#8a93a3>정비소 ◆ 칸에 사용 · 가진 코어 	<color=#8a93a3>Used on ◆ Workshop nodes · cores held 
 <color=#8a93a3>구매해 두면 <color=#9ff0bf>다음 출동 때 자동</color> 사용 · 1회용</color>	<color=#8a93a3>Buy now and it's <color=#9ff0bf>used automatically next run</color> · single use</color>
  <color=#ffb3a8>(반값)</color>	 <color=#ffb3a8>(half)</color>
 >구입 · 	>Buy · 
@@ -1390,7 +1390,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <color=#8a93a3>빈 칸에 끼움</color>\n	<color=#8a93a3>Goes into an empty slot</color>\n
 <color=#8a93a3>달라지는 것 없음</color>	<color=#8a93a3>No change</color>
 <color=#d8ccff>양자 코어</color>	<color=#d8ccff>Quantum Core</color>
-정비고의 보라 테두리 ◆ 핵심 칸 하나 해금. 핵심 칸은 돈만으로 구매 불가.	Opens one purple-bordered ◆ key node in the Workshop. Key nodes can't be bought with cash alone.
+정비소의 보라 테두리 ◆ 핵심 칸 하나 해금. 핵심 칸은 돈만으로 구매 불가.	Opens one purple-bordered ◆ key node in the Workshop. Key nodes can't be bought with cash alone.
 개	 
 </color>  <color=#8a93a3>다음 출동 한 번용</color>	</color>  <color=#8a93a3>Next run only</color>
 <color=#8a93a3>칸에 장착하지 않음. 구매해 두면 다음 출동 시작 때 자동으로 사용되고 사라짐.</color>	<color=#8a93a3>Doesn't go in a slot. Buy it and it's used automatically when your next run starts, then gone.</color>
@@ -1420,7 +1420,7 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
  / 2초	 / 2s
  / 5번	 / 5
 조종실로	To Cockpit
-정비고	Workshop
+정비소	Workshop
 시세는 출동 중에만 변동 · 매매는 여기서, 출동 중엔 S로 시세만 확인	Prices only move during runs · trade here, check prices with S during runs
 <size=11><color=#ffb3a8>빚 명세서</color></size>	<size=11><color=#ffb3a8>Debt Statement</color></size>
 <size=12><b><color=#bff4ff>KESSLER // 청구</color></b></size>	<size=12><b><color=#bff4ff>KESSLER // BILL</color></b></size>
@@ -1501,8 +1501,8 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=12><color=#5f6878>보유 종목 없음 · 왼쪽에서 종목을 고르고 오른쪽에서 매수</color></size>	<size=12><color=#5f6878>No holdings · pick a stock on the left and buy on the right</color></size>
 종목 · 휠로 넘기기</color></size>	stocks · scroll with the wheel</color></size>
 <size=20><b><color=#ffdf95>잠김 · 증권 계좌 없음</color></b></size>	<size=20><b><color=#ffdf95>Locked · no brokerage account</color></b></size>
-<size=12><color=#c8d0dc>정비고에서 [증권 계좌] 칸 구매 시 해금</color></size>	<size=12><color=#c8d0dc>Buy the [Brokerage Account] node in the Workshop to open</color></size>
-<size=14>‹ 정비고로</size>	<size=14>‹ To Workshop</size>
+<size=12><color=#c8d0dc>정비소에서 [증권 계좌] 칸 구매 시 해금</color></size>	<size=12><color=#c8d0dc>Buy the [Brokerage Account] node in the Workshop to open</color></size>
+<size=14>‹ 정비소로</size>	<size=14>‹ To Workshop</size>
 <size=12><b><color=#bff4ff>NAV // 항로</color></b></size>	<size=12><b><color=#bff4ff>NAV // ROUTE</color></b></size>
 <size=12><color=#bff4ff>청산 출동 · 항로 고정</color></size>	<size=12><color=#bff4ff>Clearance run · route locked</color></size>
   <color=#ffb3a8>다음</color>	  <color=#ffb3a8>Next</color>
@@ -1548,9 +1548,9 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 지금 파산	Bankrupt now
 파산	Bankrupt
 🛰 관문 붕괴	🛰 Gate destroyed
-외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계	Outer planet license: 16 outer Workshop nodes · multiplier nodes · weapon tier 3
+외행성 면허: 정비소 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계	Outer planet license: 16 outer Workshop nodes · multiplier nodes · weapon tier 3
 심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 청구서 대기 중	Deep space: past Neptune to the Kuiper Belt · the final bill awaits
- · 코어 +1 · 정비고 한 칸씩 더	 · core +1 · one more Workshop node per line
+ · 코어 +1 · 정비소 한 칸씩 더	 · core +1 · one more Workshop node per line
 자동 상환 · 판 수입 30%	Auto-repay · 30% of run income
 KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 <size=24><b><color=#ffffff>빚 	<size=24><b><color=#ffffff>Debt 
@@ -1726,10 +1726,10 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 <size=14><color=#ffdf95>공로 고철 지급</color></size>	<size=14><color=#ffdf95>Merit Scrap</color></size>
 <color=#ff5c5c>호재 · 항로 개통 · 다음 출동 동안 상승</color>\n<color=#8a93a3>거래소에서 판매 가능</color>	<color=#ff5c5c>Good news · new route · rises next run</color>\n<color=#8a93a3>Sell anytime at the Exchange</color>
 매수 잠김	Buy locked
-<color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>	<color=#c8b88a>Buy the [Brokerage Account] node to unlock buying</color>
+<color=#c8b88a>정비소 [증권 계좌] 칸 구매 시 직접 매수 해금</color>	<color=#c8b88a>Buy the [Brokerage Account] node to unlock buying</color>
 han|고철 거래소 한 주임입니다! 케슬러 사은품 고철, 잘 들어와 있네요 대표님.	han|Han from the Scrap Exchange! Your Kessler gift scrap came in fine, boss.
 han|종목은 여덟 개. 먼 항로가 열리면 새로 상장되는 것도 있어요. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요.	han|There are eight stocks. Some only get listed when you unlock distant routes. They're all tied to orbital work. Clear lots of debris around Jupiter and *Jupiter Shipping* climbs; when a meteor falls, *Earth Fuel Corp* wobbles.
-han|지금은 *매도만* 돼요. 직접 사시려면 정비고 *[증권 계좌]* 칸부터. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|For now you can only *sell*. To buy, get the *[Brokerage Account]* node in the Workshop first. Break a gate and you get that planet's *merit shares* too.
+han|지금은 *매도만* 돼요. 직접 사시려면 정비소 *[증권 계좌]* 칸부터. 관문을 부수면 그 행성 *공로주*도 들어와요.	han|For now you can only *sell*. To buy, get the *[Brokerage Account]* node in the Workshop first. Break a gate and you get that planet's *merit shares* too.
 직접 매수 해금 — 증권에서 원하는 종목 매수 가능	Buying unlocked — buy any stock at the Exchange
 <color=#9ff0bf>고철 판매 시 납부 가능</color>	<color=#9ff0bf>Payable if you sell scrap</color>
 청소선 할부 계약서	Sweeper Installment Contract
@@ -1806,7 +1806,7 @@ yoon|사은품도 그대로. 고철은 망해도 또 줘. 그게 영업이거든
 # 10-08 시안 적용
 % 확보	% saved
 누르면 그 기사로	Click to read
-<color=#8a93a3>정비고 ◆ 칸에 사용 · 코어 	<color=#8a93a3>Used on ◆ Workshop nodes · cores 
+<color=#8a93a3>정비소 ◆ 칸에 사용 · 코어 	<color=#8a93a3>Used on ◆ Workshop nodes · cores 
 # 10-09 다듬기 P3
 <color=#8a93a3>칸에 장착하지 않음\n여러 개 구매하면 합산</color>	<color=#8a93a3>No slot needed\nEffects stack</color>
 <color=#8a93a3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것	<color=#8a93a3>Effects stack</color>\n<color=#9ff0bf>Stocked
@@ -1968,9 +1968,9 @@ han|사는 것도 파는 것도 *처음부터* 돼요. 관문을 부수면 그 �
 예열 포신	Spin-Up Barrel
 공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released
 호송 압축 고철 +	Convoy scrap bale +
-yoon|첫 출동 수고했어. 번 돈은 *정비고*에서 스킬로 바꿔. 청구서 낼 돈은 남겨 두고.	yoon|Good first run. Spend what you earned on skills in the *Workshop*. Keep enough for the bill.
-yoon|왼쪽 *[정비고로]* 탭. 지금 깜빡이는 거.	yoon|The *[To Workshop]* tab on the left. The blinking one.
-go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지.	go|This is the Workshop. Every *skill node* that grows your ship is here.
+yoon|첫 출동 수고했어. 번 돈은 *정비소*에서 스킬로 바꿔. 청구서 낼 돈은 남겨 두고.	yoon|Good first run. Spend what you earned on skills in the *Workshop*. Keep enough for the bill.
+yoon|왼쪽 *[정비소로]* 탭. 지금 깜빡이는 거.	yoon|The *[To Workshop]* tab on the left. The blinking one.
+go|여기가 정비소다. 배를 키우는 *스킬 칸*이 다 여기 있지.	go|This is the Workshop. Every *skill node* that grows your ship is here.
 go|노란 틀이 붙은 칸이 *지금 살 수 있는 칸*. 손을 올리면 오른쪽에 설명이 뜨고, *누르면 바로 산다*.	go|Tiles with a *yellow frame* are ready to buy. Hover for details on the right, and *click to buy at once*.
 go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고.	go|Buy the same node again to level it up. Nodes get a bit pricier the more you buy.
 go|무기고에선 무기를 *세 개까지* 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|In the Arsenal you can pick *up to three* weapons. They all cost the same, so take what suits you.
@@ -2084,7 +2084,7 @@ yoon|오른쪽 *[거래소로]* 탭도 봐 둬. 사은품 고철이 거기 있�
 노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.	Nodes with a *yellow frame* are ready to buy. *Click one to buy it*.
 다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.	When you are done, leave by the *right tab* and launch again.
 <size=12><color=#ffdf95>아무 데나 눌러 넘기기 ▸</color></size>	<size=12><color=#ffdf95>Click anywhere to continue ▸</color></size>
-yoon|나가기 전에 *정비고*랑 *거래소*부터 둘러봐. 데려다줄게.	yoon|Before you head out, take a look at the *Workshop* and the *Exchange*. I will walk you there.
+yoon|나가기 전에 *정비소*랑 *거래소*부터 둘러봐. 데려다줄게.	yoon|Before you head out, take a look at the *Workshop* and the *Exchange*. I will walk you there.
 출동하고 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 이제 조종실로 모셔다 드릴게요!	Launch, come back, and *sell enough shares to cash out your gains*. Now let me take you to the cockpit!
 다음은 *거래소*이다. 한 주임한테 데려다주지.	Next up is the *Exchange*. I will take you to Han.
 anc|방금 지나간 건 *연료 보급선*이에요.	anc|That was a *fuel supply ship* that just passed by.
@@ -2380,3 +2380,30 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 빙결	Freeze
 레이저 충전	Laser charge
 납부 가능	Can pay
+연사 장치	Rapid Feed
+공격 속도 +19% (단계마다 · 곱연산) · 레이저선은 충전이 빨라짐	Attack speed +19% per level (stacks) · Laser Ship charges faster
+쏠수록 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다)	Speeds up as you fire · full in 2s · up to +30% attack speed per level
+쏘지 않고 1초 쉬면 충전 · 3초에 가득 · 다음 첫 방 피해 ×3 (단계마다 ×1 더)	Rest 1s without firing to charge · full in 3s · next shot ×3 damage (+×1 per level)
+저절로 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임	Charges by itself · when full, a thick beam fires to the screen edge and follows your aim
+커서를 잔해에 대면 저절로 발사	Point at debris to fire automatically
+yoon|커서 둘레에 잔해가 없으면 안 쏘고 연료도 덜 닳아. 가만히 있어도 조금씩은 닳지만.	yoon|No debris near the cursor means no shots and less fuel burned. It still drains a little while idle.
+공격 속도	Attack speed
+
+무기로 잔해 80개 파괴마다 운석 낙하 (한 판 3번까지) · 대폭발 · 지구 고철 시세 ↓	Every 80 pieces destroyed by weapons: meteor strike (up to 3 per run) · huge blast· Earth Scrap price ↓
+고철 거래 수수료 감소 (단계마다)	Lower scrap trade fee per level
+고철 수수료 0	No scrap fee
+납부하러 가기	Go pay the bill
+청구서만큼 판매	Sell enough for the bill
+전부 판매	Sell everything
+판매할 고철 없음	No scrap to sell
+돈 절반으로 구매	Buy with half cash
+돈 전부	All cash
+<size=26><b><color=#b6ffd0>납부 가능</color></b></size>	<size=26><b><color=#b6ffd0>READY TO PAY</color></b></size>
+항로	Route
+청구서 납부 가능	Bill can be paid
+납부일 · 고철을 팔면 납부 가능	Due · sell scrap to pay
+납부일 · 대출 또는 파산	Due · take a loan or go bankrupt
+조종실로 · 청구서 납부	To cockpit · pay bill
+부족한 만큼 판매	Sell what you need
+모두 판매	Sell all
+팔면	Sell

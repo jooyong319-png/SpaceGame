@@ -162,7 +162,7 @@ namespace SalvageRun.Orbit
             float t = Time.unscaledTime - anchorAt;
             if (t < 0 || t > 3.4f || anchorHead == null) return;
             if (sim.Practice || WindowUp || flow == 2 && sim.R.over && radioT > 0) { anchorAt = Time.unscaledTime; return; }   // 🥞 11-04 창 · 무전과 겹치면 기다린다
-            if (sim.R.over && flow >= 3) return;   // 🥞 11-04 정비고 · 증권 · 가게의 왼쪽 목록을 덮었다 (증권엔 속보 칸이 따로 있다)
+            if (sim.R.over && flow >= 3) return;   // 🥞 11-04 정비소 · 증권 · 가게의 왼쪽 목록을 덮었다 (증권엔 속보 칸이 따로 있다)
             if (flow == 1 && RpMiniOn) { anchorAt = Time.unscaledTime; return; }   // 10-22 결산 자동 상환 명세서가 같은 왼쪽 위 자리 — 끝나면 읽는다   // 누르기 연습 중엔 미뤘다가 끝나면 — 연습 판 옆을 덮었다
             float a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((3.4f - t) / 0.4f);
             float slide = (1 - Mathf.Clamp01(t / 0.25f)) * -300;
@@ -203,13 +203,15 @@ namespace SalvageRun.Orbit
         bool Hot(int i) { var s = sim.Mk.M.st[i]; return s.pushLeft > 0 && s.push > 0; }
 
         /// <summary>조종실 — 창 오른쪽 위 주황 LED 시세판 (증권 탭 쪽). 누르면 증권 방으로</summary>
+        GUIStyle ledR;
         void MyStockBoard()
         {
+            if (ledR == null) ledR = new GUIStyle(label) { alignment = TextAnchor.UpperRight };
             if (!sim.StockOpen || sim.Mk == null) return;
             ScrapListFill();
             if (scrapList.Count == 0) return;                                   // 10-20 뺄 것 5 — 종목이 없으면 빈 모니터를 안 띄운다
             int n = scrapList.Count, bCols = n > 4 ? 2 : 1, bRows = (n + bCols - 1) / bCols;   // ♻ 11-05 사장님 「고철 여러 가지 계속 표시」 — 전부 · 다섯부터 두 줄
-            var r = new Rect(ox + 598, 50, 156, 26 + bRows * 20 + 22);
+            var r = new Rect(ox + 790, 36, 156, 26 + bRows * 20 + 22);   // 11-06 일보 모니터 자리로 — 창을 안 가린다
             bool ov = r.Contains(Event.current.mousePosition);
             GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 4, r.width, r.height), white);
             GUI.color = new Color(0.045f, 0.035f, 0.028f, 0.96f); GUI.DrawTexture(r, white);

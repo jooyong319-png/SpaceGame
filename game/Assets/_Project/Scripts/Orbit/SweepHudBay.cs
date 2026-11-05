@@ -5,10 +5,10 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🌳 정비고 트리 — 칸 그래프 · 아이콘 · 설명 · 칸 수치 (09-28 나눔)
+    // 🌳 정비소 트리 — 칸 그래프 · 아이콘 · 설명 · 칸 수치 (09-28 나눔)
     public partial class SweepHud
     {
-        // ───────────────────────────────── 정비고 — 네 칸 · 칸마다 카드 (설명 창 없이 카드에 다)
+        // ───────────────────────────────── 정비소 — 네 칸 · 칸마다 카드 (설명 창 없이 카드에 다)
 
         // ───────────────────────────────── 정비소 — 가운데 한 칸에서 격자로 뻗는 트리 (사장님이 보여 주신 Bills Must Be Paid 트리)
         // 🔴 칸 = 한 번 사기. 레벨이 여럿인 능력은 칸 여러 개가 한 줄로 이어진다 (Ⅰ Ⅱ Ⅲ …)
@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit
         public int TileOf(string id) { if (gtiles == null) return -1; int n = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == n) return k; return -1; }   // 에디터 시험용 — 노드 이름으로 칸 번호
         static readonly Vector2Int[] Dirs8 = { new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(1, 0), new Vector2Int(1, 1), new Vector2Int(0, 1), new Vector2Int(-1, 1), new Vector2Int(-1, 0), new Vector2Int(-1, -1) };
         string lastBuyBranch = "";
-        int bayLastFrame = -9;   // 정비고를 막 열었는지 (앞 프레임에 안 그렸으면)
+        int bayLastFrame = -9;   // 정비소를 막 열었는지 (앞 프레임에 안 그렸으면)
         Vector2 camC; float camZ = 1f, userZ = 1f; Vector2 pan; bool dragging, dragMoved; int dragBtn; Vector2 dragFrom, dragStart;
 
         static Vector2Int Rot(Vector2Int d, int k) { int i = System.Array.IndexOf(Dirs8, d); return Dirs8[((i + k) % 8 + 8) % 8]; }
@@ -84,6 +84,7 @@ namespace SalvageRun.Orbit
         static List<Vector2> WirePath(Vector2Int a, Vector2Int b, bool fromRoot)
         {
             wireBuf.Clear(); wireBuf.Add(a);
+            if (fromRoot && b.x == 0) { wireBuf.Add(b); return wireBuf; }   // 11-06 가운데 세로축은 칩에서 곧장
             if (fromRoot) { int sx = b.x >= 0 ? 1 : -1; if (b.y != 0) { wireBuf.Add(new Vector2(sx, 0)); wireBuf.Add(new Vector2(sx, b.y)); } wireBuf.Add(b); return wireBuf; }
             if (a.x == b.x || a.y == b.y) { wireBuf.Add(b); return wireBuf; }
             bool vBlocked = false; int sy = b.y > a.y ? 1 : -1, sxx = b.x > a.x ? 1 : -1;
@@ -259,15 +260,11 @@ namespace SalvageRun.Orbit
             bool inArea = area.Contains(Event.current.mousePosition);
             int nT = gtiles.Count;
             int[] st = new int[nT];
-            // 🪐 지금 행성까지의 판 — 새 행성이 열리면 정비고에 와서 넓어진다
+            // 🪐 지금 행성까지의 판 — 새 행성이 열리면 정비소에 와서 넓어진다
             {
                 int zo = sim.ZoneOpen; bool settled = Mathf.Abs(ViewX - RoomX(3)) < 0.01f;
                 if (plZone < 0 || zo < plZone) { plZone = zo; plSnap = true; }
                 else if (zo > plZone && settled) { plZone = zo; revealAt = Time.unscaledTime; OrbitSfx.Play("unit", 0.7f); }
-                Vector2 tLo = new Vector2(-1, -1), tHi = new Vector2(1, 1);
-                for (int k = 1; k < nT; k++) { var gt = gtiles[k]; if (gt.stat >= 0 && SweepSim.Zone[gt.stat] <= plZone) { tLo = Vector2.Min(tLo, gt.cell); tHi = Vector2.Max(tHi, gt.cell); } }
-                if (plSnap) { plLo = tLo; plHi = tHi; plSnap = false; }
-                float pk = 1 - Mathf.Exp(-UiDt * 2.5f); plLo = Vector2.Lerp(plLo, tLo, pk); plHi = Vector2.Lerp(plHi, tHi, pk);
             }
             Vector2 lo = new Vector2(1e9f, 1e9f), hi = new Vector2(-1e9f, -1e9f);
             for (int k = 0; k < nT; k++)
@@ -276,6 +273,11 @@ namespace SalvageRun.Orbit
                 st[k] = GTileState(k);
                 if (st[k] == 0) continue;
                 lo = Vector2.Min(lo, gtiles[k].cell); hi = Vector2.Max(hi, gtiles[k].cell);
+            }
+            {   // 🪐 11-06 사장님 「공백이 너무 많아」 — 판은 지금 보이는 칸만큼 · 칸을 살 때마다 조금씩 넓어진다
+                Vector2 tLo = Vector2.Min(lo, new Vector2(-1, -1)), tHi = Vector2.Max(hi, new Vector2(1, 1));
+                if (plSnap) { plLo = tLo; plHi = tHi; plSnap = false; }
+                float pk = 1 - Mathf.Exp(-UiDt * 2.5f); plLo = Vector2.Lerp(plLo, tLo, pk); plHi = Vector2.Lerp(plHi, tHi, pk);
             }
             // 화면 맞추기 — 보이는 칸이 다 들어오게 (끌면 옮겨진다)
             float cellPx = 64f;
@@ -286,7 +288,7 @@ namespace SalvageRun.Orbit
             camZ = Mathf.Lerp(camZ, wantZ, 1 - Mathf.Exp(-UiDt * 4));
             camC = Vector2.Lerp(camC, wantC, 1 - Mathf.Exp(-UiDt * 4));
             if (bayLastFrame < Time.frameCount - 1)
-            {   // 🔍 10-16 사장님 「너무 멀다 · 최근에 찍은 칸 쪽으로 266%」 — 정비고에 들어올 때마다 마지막으로 산 칸을 가운데에
+            {   // 🔍 10-16 사장님 「너무 멀다 · 최근에 찍은 칸 쪽으로 266%」 — 정비소에 들어올 때마다 마지막으로 산 칸을 가운데에
                 camZ = wantZ; camC = wantC;
                 userZ = 2.3f; pan = Vector2.zero;   // 들어올 때마다 칩이 가운데 · 230% (끌면 옮겨진다)
             }
@@ -461,11 +463,11 @@ namespace SalvageRun.Orbit
                 {
                     int times = shift ? 5 : 1; double cash0 = sim.S.cash, scr0 = sim.ScrapHave(t.stat);
                     while (times-- > 0 && sim.State(t.stat) == NodeSt.Can) sim.BuyTile(t.stat);
-                    PlayerPrefs.SetString("orbit.lastTile", n.id);   // 다음에 정비고를 열면 이 칸을 가운데로
+                    PlayerPrefs.SetString("orbit.lastTile", n.id);   // 다음에 정비소를 열면 이 칸을 가운데로
                     double spent = SweepSim.TilesUseCash ? cash0 - sim.S.cash : scr0 - sim.ScrapHave(t.stat); BuyAnim(k, spent >= 1 ? "-" + KNum.Short(spent) : null);   // 11-04 칸은 고철로 산다
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「증권 · 가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
                     else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 · 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
-                    else if (n.id == "a_read" && sim.S.lv[t.stat] == 1) { roomGo = 2; roomGoAt = Time.unscaledTime + 0.5f; FocusInsider(); }   // 📰 10-17 조종실로 넘어가 모니터에 조명
+                       // 📰 10-17 조종실로 넘어가 모니터에 조명
                     else if (n.id == "b_manual" && sim.S.lv[t.stat] == 1) Guide(Loc.T("수동 블랙홀 · 출동 중 오른쪽 단추로 조준점에 블랙홀"));
                     else if (n.id == "a_open") Guide(Loc.T("거래 수수료") + " 1% → 0.6%");   // 10-19 매수는 처음부터 — 증권 방으로 넘기지 않음
                     nodePulse[t.stat] = 1; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.15f); lastBuyBranch = n.branch; panelK = k; panelHoverAt = Time.unscaledTime;
@@ -588,8 +590,6 @@ namespace SalvageRun.Orbit
                     string t = "<size=11><color=#8a93a3>" + s + "</color></size>"; float w = label.CalcSize(new GUIContent(t)).x;
                     Lbl(new Rect(x + 16, y, w + 4, 18), t, label); x += w + 34;
                 }
-                LegendKey(SweepGame.Amber, false, Loc.T("보유 칸")); LegendKey(SweepGame.Amber, true, Loc.T("구매 가능")); LegendKey(BpTile, false, Loc.T("아직 · 잠김"));
-                Lbl(new Rect(x, y, right - x, 18), Loc.T("<size=11><color=#8a93a3>휠 = 확대 · 끌기 = 이동 · Shift+누르기 = 다섯 번</color></size>"), pRight ?? (pRight = LabelR()));
             }
             if (hover < 0 && TestTip >= 0 && TestTip < nT && st[TestTip] != 0) hover = TestTip;   // 에디터 시험용 — 이 칸 설명을 띄운다
             // 11-05 사장님 「오른쪽 말고 마우스를 올린 자리에」 — 칸 옆 말풍선 (누르는 건 칸 자체 · 판은 눌리지 않는다)
@@ -710,6 +710,7 @@ namespace SalvageRun.Orbit
                 case "e_bounty": return l > 0 ? Loc.T("이번 판 고철") + " +" + (5 + 10 * l) + "%" : Loc.T("없음");
                 case "b_manual": return l > 0 ? Loc.T("판마다") + " " + l + Loc.T("번") : Loc.T("없음");
                 case "b_ignite": return l > 0 ? Loc.T("폭발 범위") + " " + (45 + 15 * l) : Loc.T("없음");
+                case "c_rate": return l > 0 ? Loc.T("공격 속도") + " +" + Mathf.RoundToInt((float)(sim.AtkK > 0 ? (SweepSim.AtkBase / (SweepSim.AtkBase * System.Math.Pow(System.Math.Pow(1 / SweepSim.AtkBase, 0.2), l)) - 1) * 100 : 0)) + "%" : Loc.T("없음");
                 case "c_spin": return l > 0 ? Loc.T("최대 공격 속도") + " +" + 30 * l + "%" : Loc.T("없음");
                 case "a_open": return Loc.T("거래 수수료") + " " + (l > 0 ? "0.6%" : "1%");   // 10-19 증권 계좌(해금) → 우대 계좌
                 case "w_hub": return l > 0 ? Loc.T("무기 효과 열림") : Loc.T("잠김");
@@ -756,7 +757,7 @@ namespace SalvageRun.Orbit
                 case "a_auto": return l > 0 ? Loc.T("회복 기준 0.8") : Loc.T("없음");
                 case "a_read": return new[] { Loc.T("없음"), Loc.T("다음 속보까지 시간"), Loc.T("+ 행성"), Loc.T("+ 제목까지") }[Mathf.Min(3, l)];
                 case "a_ins": return l == 0 ? Loc.T("없음") : Loc.T("나쁜 속보 피하기 ") + new[] { 0, 60, 70, 80 }[Mathf.Min(3, l)] + "%";
-                case "a_big": return Loc.T("수수료 ") + new[] { "1", "0.6", "0.3", "0" }[Mathf.Min(3, l)] + Loc.T("% · 배당 +") + (0.03f * l).ToString("0.00") + "%";
+                case "a_big": return Loc.T("수수료 ") + new[] { "1", "0.6", "0.3", "0" }[Mathf.Min(3, l)] + "%";
                 case "c_fuel": return "+" + Mathf.RoundToInt((float)(SweepSim.FuelTankPct * l * 100)) + "%";
                 case "c_crit": return (5 * l) + "%";
                 case "c_double": return (10 * l) + "%";

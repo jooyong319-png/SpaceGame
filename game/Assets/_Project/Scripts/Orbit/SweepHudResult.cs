@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit
     // 🧾 결산 화면 (09-28 나눔)
     public partial class SweepHud
     {
-        // ───────────────────────────────── ① 결산 · ② 청구서 · ③ 정비고 아래 줄
+        // ───────────────────────────────── ① 결산 · ② 청구서 · ③ 정비소 아래 줄
 
 
         // ── 결산 화면 — Bills Must Be Paid 결산 틀 (사장님이 보여 주신 화면): 제목 · 왼쪽 성적과 합계 · 오른쪽 부순 것 · 다음 해금 · 아래 버튼 셋
@@ -225,9 +225,9 @@ namespace SalvageRun.Orbit
                 }
             }
 
-            // 아래 버튼 셋 — [정비고로] [청구서] [계속]
+            // 아래 버튼 셋 — [정비소로] [청구서] [계속]
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
-            if (Bt(new Rect(x0, yb, w, 66), Loc.T("정비고로"), bigBtn)) GoFlow(3);   // 11-05 사장님 「왜 비활성 같은 색이야」 — 흐리게 한 것 되돌림 (조종실로 쪽 호박색 테만 강조)   // 🧭 11-05 GPT 2차 「아래 셋이 다 같은 단추」 — 정비고는 한 단계 더 흐리게   // 11-01 다음 행동(조종실 · Space)을 가장 세게
+            if (Bt(new Rect(x0, yb, w, 66), Loc.T("정비소로"), bigBtn)) GoFlow(3);   // 11-05 사장님 「왜 비활성 같은 색이야」 — 흐리게 한 것 되돌림 (조종실로 쪽 호박색 테만 강조)   // 🧭 11-05 GPT 2차 「아래 셋이 다 같은 단추」 — 정비소는 한 단계 더 흐리게   // 11-01 다음 행동(조종실 · Space)을 가장 세게
             BillButton(new Rect(x0 + w + gap, yb, w, 66));
             { var nr = new Rect(x0 + (w + gap) * 2, yb, w, 66); float np = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3f); Frame(new Rect(nr.x - 3, nr.y - 3, nr.width + 6, nr.height + 6), new Color(SweepGame.Amber.r, SweepGame.Amber.g, SweepGame.Amber.b, 0.55f + 0.35f * np), 2); }   // 다음 행동 — 호박색 테가 숨 쉰다
             if (Bt(new Rect(x0 + (w + gap) * 2, yb, w, 66), Loc.T("조종실로 ▸"), bigBtn)) flow = 2;

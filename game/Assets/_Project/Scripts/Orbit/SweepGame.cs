@@ -98,6 +98,7 @@ namespace SalvageRun.Orbit
             cam.transform.position = new Vector3(0, 0, -10);
             // 🟦 640×360 도트 격자 — 게임 화면은 작은 그림에 그려 도트 그대로 키운다 (09-24 사장님 「픽셀 개수를 안 정해서 지저분」). 글자(HUD)는 화면 해상도 그대로
             EnsurePixRT();
+            EnsureScreenFx();                                                 // 🖥 11-06 화면 효과
             var pc = new GameObject("Present Camera").AddComponent<Camera>();
             pc.clearFlags = CameraClearFlags.SolidColor; pc.backgroundColor = Color.black; pc.cullingMask = 0; pc.depth = cam.depth + 1; pc.orthographic = true;
             if (FindFirstObjectByType<Light2D>() == null) { var l = new GameObject("Global Light 2D").AddComponent<Light2D>(); l.lightType = Light2D.LightType.Global; }
@@ -323,6 +324,7 @@ namespace SalvageRun.Orbit
             DrawOrbs();                                                       // ⚡ 전격선 구체
             DrawMissiles();                                                   // 🚀 미사일선
             DrawLaserShip(dt);
+            DrawSkyShots(dt); DrawLashes(dt); DrawSeqFx(dt);                                 // ☄ 궤도 포격 · ⚡ 전자 채찍
             DrawHolos(dt);                                                    // 🛰 홀로 포대                                                // 🔴 레이저선 — 충전 · 빔
             PerfDraw = PerfDraw * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             UpdateFx(dt);
@@ -384,18 +386,17 @@ namespace SalvageRun.Orbit
             bool inside = !(sp.x < 0 || sp.y < 0 || sp.x > Screen.width || sp.y > Screen.height);
             if ((sp - lastMouse).sqrMagnitude > 4) { idleT = 0; lastMouse = sp; } else idleT += Time.deltaTime;
             // 🎯 자동 조준 — 사면 늘 스스로 잔해를 찾는다. 왼쪽 단추를 누르고 있을 때만 마우스로 직접 (사장님 「마우스 따라다니는데?」)
-            bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overStock && !hud.overVolley && mouse.leftButton.isPressed;
+            bool manual = !autoMode;   // 11-06 사장님 「마우스 클릭 없이 자동으로」 — 늘 쏜다 · 조준은 커서
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
             sim.FireHeld = manual || autoAiming && !hud.manualFire; sim.MouseHeld = manual;
-            if (manual && mouse.leftButton.wasPressedThisFrame) sim.PressFire();   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
+            //   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;
             Vector3 w = ScreenToWorld(sp);
             aimPx = new Vector2(480 + w.x * PxPerUnit, 310 - w.y * PxPerUnit);   // 11-01 PxToWorld 의 역변환 — 카메라 위치를 또 빼서 조준 · 착탄이 커서보다 54px 위였다 (1080p · 측정)
             aimOn = true;
             if (hud.overSkill || hud.overAuto || hud.overStock || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
-            else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
         }
 
         Vector2 lastMouse, autoTarget; float idleT, autoRetarget, autoDwell, autoBanT; int autoHp; Junk autoJunk, autoBan, prevAuto;

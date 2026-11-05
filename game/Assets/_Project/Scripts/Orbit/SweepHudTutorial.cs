@@ -21,6 +21,7 @@ namespace SalvageRun.Orbit
 
         void TutStart(string id)
         {
+            sim.M.flags.Add("dlg:" + id); if (id == id) return;   // 11-06 사장님 「튜토리얼 없이도 알아서」 — 끔
             tutId = id; tutStep = 0; tutSteps = new List<TutStep>();
             if (id == "stock")
             {
@@ -49,11 +50,11 @@ namespace SalvageRun.Orbit
             if (tutId == "stock") { Flag("dlg:stock"); Flag("tour:done"); }
             else if (tutId == "bay") Flag("dlg:bay");
             tutId = null; tutSteps = null; tutTalkKey = null;
-            if (!TutChain) return;                                              // 🎓 11-04 첫 시작 이어 보기 — 정비고 → 증권 → 조종실
+            if (!TutChain) return;                                              // 🎓 11-04 첫 시작 이어 보기 — 정비소 → 증권 → 조종실
             if (!sim.M.flags.Contains("dlg:stock")) GoFlow(4);
             else { sim.M.flags.Remove("tour:chain"); GoFlow(2); }
         }
-        /// <summary>11-04 사장님 「처음 NPC 말 끝나고 자연스럽게 스킬 → 증권」 — 첫 회사 계약 대사(pro2)가 끝나면 정비고로 데려간다</summary>
+        /// <summary>11-04 사장님 「처음 NPC 말 끝나고 자연스럽게 스킬 → 증권」 — 첫 회사 계약 대사(pro2)가 끝나면 정비소로 데려간다</summary>
         bool TutChain => sim.M.flags.Contains("tour:chain");
         void TutChainBegin()
         {

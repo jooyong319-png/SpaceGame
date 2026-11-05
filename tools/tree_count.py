@@ -8,12 +8,13 @@ maxv, pars, cost = {}, {}, {}
 for m in re.finditer(r'N\("(\w+)",\s*"(\w+)",[^\n]*?(new\[\]\s*\{[^}]*\}|new string\[0\])\s*,\s*(\d+)\s*,\s*([^,]+),\s*([^,]+),\s*(\d+)\s*,', src):
     maxv[m[1]] = int(m[7]); pars[m[1]] = re.findall(r'"(\w+)"', m[3]); cost[m[1]] = float(m[5])
 T = lambda i: min(maxv.get(i, 1), 5)
-RET = lambda i: i in ('e_quest', 'b_manual', 'f_perma') or i.startswith('w_clus')
+RET = lambda i: i in ('e_quest', 'b_manual', 'f_perma', 'q_lazy', 'q_front') or i.startswith('w_clus')
 ids = [i for i in lay if not RET(i)]
 def tc(i, j): L = lay[i]; return (L['x'] + L['dx'] * (j - 1), L['y'] + L['dy'] * (j - 1))
 cells = {tc(i, j): i for i in ids for j in range(1, T(i) + 1)}
 def path(a, b, root):
     """꺾이는 점들 — SweepHudBay.WirePath 와 같음"""
+    if root and b[0] == 0: return [a, b]
     if root:
         sx = 1 if b[0] >= 0 else -1
         return [a, (sx, 0), (sx, b[1]), b] if b[1] != 0 else [a, b]

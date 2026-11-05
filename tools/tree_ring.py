@@ -5,9 +5,9 @@
 #   ・다른 가지 칸에 옆으로 붙으면 벌점 · 막히면 선이 칸 밑을 지나가게(큰 벌점)
 #   실행: python tools/tree_compact2.py [시도 수]        → tools/tree_out/compact2.png
 #         python tools/tree_compact2.py [시도 수] apply  → Data.cs TreeSpot 의 x y dx dy 를 바꾼다
-import re, sys, collections, math, random
+import re, sys, collections, math, random, os
 from PIL import Image, ImageDraw
-R = 'C:/Make_Game/SalvageRun/game/Assets/_Project/Scripts/Orbit/Sim/'
+R = os.environ.get('TREE_DATA', 'C:/Make_Game/SalvageRun/game/Assets/_Project/Scripts/Orbit/Sim/')   # 실험할 땐 복사본 폴더
 OUT = 'C:/Make_Game/SalvageRun/tools/tree_out/'
 src = open(R + 'SweepSim.Data.cs', encoding='utf-8').read()
 spot_re = re.compile(r'\{ "(\w+)", new TreeSpot \{ par = "(\w+)", tile = (\d+), x = (-?\d+), y = (-?\d+), dx = (-?\d+), dy = (-?\d+) \} \}')
@@ -16,13 +16,13 @@ maxv, costv, brv = {}, {}, {}
 for m in re.finditer(r'N\("(\w+)",\s*"(\w+)",[^\n]*?(new\[\]\s*\{[^}]*\}|new string\[0\])\s*,\s*(\d+)\s*,\s*([^,]+),\s*([^,]+),\s*(\d+)\s*,', src):
     brv[m.group(1)] = m.group(2); maxv[m.group(1)] = int(m.group(7)); costv[m.group(1)] = float(m.group(5))
 T = lambda i: min(maxv.get(i, 1), 5)
-RET = lambda i: i in ('e_quest', 'b_manual', 'f_perma') or i.startswith('w_clus')
+RET = lambda i: i in ('e_quest', 'b_manual', 'f_perma', 'q_lazy', 'q_front') or i.startswith('w_clus')
 ids = [i for i in lay if not RET(i)]
 for k_, i in enumerate(lay):
     if i.startswith('p_'): costv[i] = 400 + 5 * k_   # 🛰 항로 칸은 관문을 부숴야 — 바깥쪽
 isroot = lambda i: lay[i]['par'] == 'R' or lay[i]['par'] not in lay
 ZONE = {l.split()[0]: int(l.split()[1]) for l in open(OUT + 'zones.txt', encoding='utf-8') if l.strip()}   # 게임에서 뽑은 칸별 구역
-zoneT = collections.Counter(ZONE[i] * 1 for i in ids for _ in range(T(i))); DENS = 2.3; ASP = 1.5
+zoneT = collections.Counter(ZONE[i] * 1 for i in ids for _ in range(T(i))); DENS = float(os.environ.get('DENS', '2.3')); ASP = 1.5
 RIN, ROUT, cum = {}, {}, 0
 for z in sorted(zoneT):
     RIN[z] = math.sqrt(cum * DENS / (math.pi * ASP)) + (2.2 if cum else 0); cum += zoneT[z]; ROUT[z] = math.sqrt(cum * DENS / (math.pi * ASP)) + 2.2
@@ -197,7 +197,7 @@ for si, zmax in enumerate(STAGES):
             c = Q(tc(i, j)); rr = k * 0.38; dr.rectangle([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], fill=c0)
     sheet.paste(im, ((si % 2) * (PW + 10), (si // 2) * (PH + 10)))
     print(names[si], 'tiles', len(vc), 'box %.0fx%.0f' % (rx * 2, ry * 2))
-sheet.save(OUT + 'ring.png'); print(sheet.size)
+sheet.save(os.environ.get('RING_PNG', OUT + 'ring.png')); print(sheet.size)
 
 if 'apply' in sys.argv:
     extra = {}
