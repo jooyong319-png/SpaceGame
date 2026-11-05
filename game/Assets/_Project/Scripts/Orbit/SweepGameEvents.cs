@@ -440,7 +440,8 @@ namespace SalvageRun.Orbit
         void PulseBolt(Vector3 at, float radiusPx, bool hit)
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
-            float rw = radiusPx / PxPerUnit, fat = 1 + Mathf.Clamp01(radiusPx / 80f);   // 범위가 클수록 굵게 (최대 2배)
+            float pg = PowGrow();   // 💥 11-05 사장님 「처음엔 답답 → 점점 도파민」 — 위력 1 → 10 따라 0 → 1 (그림만)
+            float rw = radiusPx / PxPerUnit, fat = (1 + Mathf.Clamp01(radiusPx / 80f)) * (0.8f + 0.8f * pg);   // 범위가 클수록 굵게 (최대 2배) · 위력이 오를수록 0.8 → 1.6배
             const float Fly = 0.09f;
             var teal = new Color(0.55f, 1f, 0.92f, 1f);
             Add(glow, muzzle, 0.5f * fat, new Color(0.5f, 1f, 0.9f, 0.7f), 7, 0.07f);                                            // 포구 번쩍
@@ -450,9 +451,15 @@ namespace SalvageRun.Orbit
             var hot = Add(glow, at, (0.45f + rw * 0.25f) * fat, new Color(1f, 0.82f, 0.55f, 0.85f), 7, 0.2f); hot.age = -Fly;    // 꽂힌 자리 잔불
             var r1 = Add(ring, at, 0.1f, new Color(teal.r, teal.g, teal.b, 0.9f), 5, rw > 0 ? 0.32f : 0.2f, rw > 0 ? rw * 2f : 0.7f); r1.age = -Fly;   // 충격 고리 — 지름 = 판정 원 (10-18 사장님 「터지는 범위가 타격 범위보다 큼」 · 전엔 ×3.2)
             if (rw > 0) { var r2 = Add(ring, at, 0.1f, new Color(0.8f, 1f, 0.96f, 0.5f), 5, 0.26f, rw * 1.3f); r2.age = -Fly - 0.02f; }   // 안쪽 고리
+            if (pg > 0.05f && !(hud != null && hud.reduceMotion) && fx.Count < 1500)
+                for (int k = 0, n = Mathf.RoundToInt(2 + 8 * pg); k < n; k++) { var sp = Add(pixel, at, 0.06f + 0.05f * pg, new Color(1f, 0.85f + 0.1f * Random.value, 0.5f), 0, 0.22f + 0.12f * pg); sp.v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(1.5f, 2.5f + 3f * pg)); sp.age = -Fly; }   // 불똥 — 위력이 오를수록 많고 멀리
+            if (pg > 0.3f) { var wf = Add(glow, at, 0.35f + 0.55f * pg, new Color(1f, 1f, 0.95f, 0.4f + 0.45f * pg), 7, 0.06f); wf.age = -Fly; }   // 맞는 순간 흰 섬광 — 성장 후에만 (불똥보다 잘 읽힌다 · GPT)
             OrbitSfx.Play(rw > 0 ? "zap" : "clank", rw > 0 ? 0.35f : 0.45f, 0.06f);
-            shake = Mathf.Max(shake, rw > 0 ? 0.04f + rw * 0.01f : 0.035f);
+            shake = Mathf.Max(shake, (rw > 0 ? 0.04f + rw * 0.01f : 0.035f) * (0.6f + 0.9f * pg));   // 흔들림 — 처음엔 약하게, 위력이 오르면 1.5배 (GPT: 연사 피로 주의)
         }
+
+        /// <summary>💥 11-05 성장 체감 — 위력 1 → 0, 10 이상 → 1 (로그 눈금 · 처음 몇 번 오를 때도 티가 나게)</summary>
+        float PowGrow() => Mathf.Clamp01(Mathf.Log(Mathf.Max(1f, (float)sim.Pow)) / Mathf.Log(10f));
 
         void Beam(Vector3 at, bool hit)
         {
