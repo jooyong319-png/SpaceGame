@@ -59,22 +59,11 @@ namespace SalvageRun.Orbit.Sim
         }
 
         /// <summary>계열 점수 — 칸 단계(칸마다 3까지) + 장착 부품 1 + 배 2</summary>
-        public int[] FamPoints()
-        {
-            var p = new int[FamCount];
-            for (int i = 0; i < Nodes.Length && i < S.lv.Length; i++) { int f = NodeFam(Nodes[i].id); if (f >= 0 && S.lv[i] > 0) p[f] += Math.Min(3, S.lv[i]); }
-            if (S.parts != null) foreach (var id in S.parts) { int f = PartFam(id); if (f >= 0) p[f]++; }
-            int sf = Ship >= 0 && Ship < ShipFam.Length ? ShipFam[Ship] : -1; if (sf >= 0) p[sf] += 2;
-            return p;
-        }
+        public int[] FamPoints() => new int[FamCount];   // 11-05 사장님 「이 시스템 제거」 — 계열 점수 · 보너스 없음
         public static int TierOf(int pts) { int t = 0; foreach (var s in FamStep) if (pts >= s) t++; return t; }
         // 판 도중엔 틱마다 한 번만 센다 (블랙홀 확률 · 드론 · 발동 확률이 맞힐 때마다 묻는다)
         readonly int[] famT = new int[FamCount]; double famAt = -1; SweepRun famRun;
-        public int FamT(int f)
-        {
-            if (R == null || R.over || famRun != R || famAt != R.t) { var p = FamPoints(); for (int i = 0; i < FamCount; i++) famT[i] = TierOf(p[i]); if (R != null && !R.over) { famRun = R; famAt = R.t; } else famRun = null; }
-            return famT[f];
-        }
+        public int FamT(int f) => 0;
         double FamProcK(int w) => (w == 2 || w == 8) ? (FamT(FamShock) >= 1 ? 1.5 : 1) : 1;
         double PartProc(int w) => (w == 2 || w == 8) ? Part("shockp") : 0;   // 계열 부품 — 그 계열 무기 발동 +%
         bool Awk(string w, int fam) => Lv("w_" + w + "_a") > 0 || FamT(fam) >= 3;   // 3단계 보너스 = 그 무기 각성

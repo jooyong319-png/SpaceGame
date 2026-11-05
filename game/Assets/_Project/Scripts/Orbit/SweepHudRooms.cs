@@ -59,10 +59,10 @@ namespace SalvageRun.Orbit
                 else if (f == 3)
                 {
                     GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-                    bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg); ScrapPanel(ox + 62, 90, SweepSim.OrbitOrder[Mathf.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]);   // 🖥 10-07 모니터 테 안으로 · ♻ 11-05 고철 판은 방 안에서 그려 같이 미끄러진다 (밖에서 그렸더니 혼자 먼저 떴다)
+                    Bay(); if (oy > 0) { GUI.color = Color.black; GUI.DrawTexture(new Rect(0, -oy, vw, oy), white); GUI.DrawTexture(new Rect(0, RefH, vw, oy), white); GUI.color = Color.white; } ScrapPanel(14, bayTop + 6, SweepSim.OrbitOrder[Mathf.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]);   // 🖥 10-07 모니터 테 안으로 · ♻ 11-05 고철 판은 방 안에서 그려 같이 미끄러진다 (밖에서 그렸더니 혼자 먼저 떴다)
                     // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
-                    if (sim.ShopOpen) { if (NavTab(true, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), "", SweepGame.Amber)) GoFlow(5); }
-                    else if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
+                    if (sim.ShopOpen) { if (NavTab(true, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), "", SweepGame.Amber, true)) GoFlow(5); }
+                    else if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber, true)) GoFlow(2);
                 }
                 else if (f == 5)
                 {
@@ -130,9 +130,10 @@ namespace SalvageRun.Orbit
             var ar = new Rect(right ? x - 40 + bob : x + w + 8 - bob, 282, 32, 32);
             Lbl(ar, "<size=26><color=#" + ColorUtility.ToHtmlStringRGB(col) + ">" + (right ? "▶" : "◀") + "</color></size>", center);
         }
-        bool NavTab(bool right, string word, string sub, Color col)
+        const float NavTabW = 42;
+        bool NavTab(bool right, string word, string sub, Color col, bool edge = false)
         {
-            float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4);
+            float w = NavTabW, x = edge ? vw - w - 2 : right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4);   // edge — 정비고는 화면 끝에 (11-05)
             var r = new Rect(x, 170, w, 260);
             bool ov = r.Contains(Event.current.mousePosition);
             bool green = col.g > col.r * 1.2f;                                  // 🖼 10-07 픽셀랩 금속 판 — 주황(정비고 · 가게 · 조종실) · 초록(증권)

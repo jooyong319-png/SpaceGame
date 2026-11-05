@@ -15,7 +15,7 @@ namespace SalvageRun.Orbit
         Rect tutTop, tutList, tutNews, tutChart, tutOrder, tutHold, tutFrozen, tutBayPanel, tutBayInfo, tutTile; int tutTileK = -1;
         public bool TutOn => tutId != null;
 
-        Rect TabRect(bool right) { float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4); return new Rect(x, 170, w, 260); }
+        Rect TabRect(bool right) { float w = 42, x = right && flow == 3 ? vw - w - 2 : right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4); return new Rect(x, 170, w, 260); }
         double SharesSum() { double s = 0; if (sim.Mk != null) foreach (var st in sim.Mk.M.st) s += st.shares; return s; }
         double LvSum() { double s = 0; foreach (var l in sim.S.lv) s += l; return s; }
 
@@ -35,9 +35,8 @@ namespace SalvageRun.Orbit
             }
             else
             {
-                tutSteps.Add(new TutStep { who = "go", hole = () => tutTileK >= 0 ? tutTile : tutBayPanel,
+                tutSteps.Add(new TutStep { who = "go", hole = () => tutTileK >= 0 ? tutTile : tutBayInfo,
                     text = () => tutTileK >= 0 ? Loc.T("노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.") : Loc.T("고철이 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.") });
-                tutSteps.Add(new TutStep { who = "go", hole = () => tutBayPanel, text = () => Loc.T("칸을 사면 *계열 점수*가 쌓여. 3 · 6 · 9점마다 보너스가 붙는다.") });
                 tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.") });
                 tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => TutChain ? Loc.T("다음은 *거래소*이다. 한 주임한테 데려다주지.") : Loc.T("다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.") });
             }

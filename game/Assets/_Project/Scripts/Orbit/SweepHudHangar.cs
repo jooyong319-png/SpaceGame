@@ -99,8 +99,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(st.x + 8, st.y + 4, 200, 18), Loc.T("<size=10><color=#5f6878>조종실 미리보기</color></size>"), label);
 
             var I = new Rect(st.xMax + 18, body.y + 14, body.xMax - st.xMax - 30, body.height - 28);
-            Lbl(new Rect(I.x, I.y, I.width, 30), Fit("<b><color=#" + ah + ">" + sd.name + "</color></b>", 22, SweepSim.ShipFam[hangarPick] >= 0 ? I.width - 118 : I.width, label, 14), label);   // 10-10 영어 「Missile Ship」이 계열 딱지와 겹침 — 딱지 앞까지
-            if (SweepSim.ShipFam[hangarPick] >= 0) FamChip(new Rect(I.xMax - 110, I.y + 6, 110, 20), SweepSim.ShipFam[hangarPick], "+" + Pts(2));   // 🧬 배 = 계열 2점
+            Lbl(new Rect(I.x, I.y, I.width, 30), Fit("<b><color=#" + ah + ">" + sd.name + "</color></b>", 22, I.width, label, 14), label);   // 10-10 영어 「Missile Ship」이 계열 딱지와 겹침 — 딱지 앞까지
             Lbl(new Rect(I.x, I.y + 34, I.width, 20), Fit(Loc.T("<size=12><color=#e7ecf8>기본 무기 · ").Replace("<size=12>", "") + sd.weapon + "</color>   <color=#8a93a3>" + sd.trait + "</color>", 12, I.width - 4, label), label);   // 🌐 영어는 길다 — 줄여서 한 줄에
             var dsty = Re(ref stHgD, label); dsty.wordWrap = true; dsty.fontSize = Loc.En ? 11 : 12;   // 10-11 줄 높이를 글자 크기로 (설명 줄 사이가 넓었다)
             int dfs = Loc.En ? 11 : 12;   // 🌐 영어 설명은 길다 — 한 치수 작게
