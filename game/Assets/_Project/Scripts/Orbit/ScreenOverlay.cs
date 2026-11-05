@@ -7,6 +7,7 @@ namespace SalvageRun.Orbit
     {
         public static bool Off;   // 에디터 캡처용 — 전후 비교
         public static float ScanA = 0.2f, GrilleA = 0.1f, VigA = 0.6f, BandA = 0.06f;
+        public static float ScanK = 1;   // 화면마다 — 글자가 많은 곳은 주사선을 줄인다 (GPT: 작은 글자 획이 끊긴다)
         Texture2D scan, grille, vig, band;
 
         void Build()
@@ -41,8 +42,8 @@ namespace SalvageRun.Orbit
             GUI.matrix = Matrix4x4.identity;
             int w = Screen.width, h = Screen.height, n = Mathf.Max(1, h / 720);   // 정수 칸 — 물결무늬 방지
             var full = new Rect(0, 0, w, h); float t = Time.unscaledTime, flick = 1 + 0.06f * Mathf.Sin(t * 47f) + 0.04f * Mathf.Sin(t * 13f);
-            GUI.color = new Color(1, 1, 1, GrilleA); GUI.DrawTextureWithTexCoords(full, grille, new Rect(0, 0, w / (3f * n), 1));
-            GUI.color = new Color(1, 1, 1, ScanA * flick); GUI.DrawTextureWithTexCoords(full, scan, new Rect(0, 0, 1, h / (3f * n)));
+            GUI.color = new Color(1, 1, 1, GrilleA * ScanK); GUI.DrawTextureWithTexCoords(full, grille, new Rect(0, 0, w / (3f * n), 1));
+            GUI.color = new Color(1, 1, 1, ScanA * ScanK * flick); GUI.DrawTextureWithTexCoords(full, scan, new Rect(0, 0, 1, h / (3f * n)));
             float bh = h * 0.22f, by = Mathf.Repeat(t * 0.09f, 1.3f) * h - bh;
             GUI.color = new Color(1, 1, 1, BandA); GUI.DrawTexture(new Rect(0, by, w, bh), band);
             GUI.color = new Color(1, 1, 1, VigA); GUI.DrawTexture(full, vig);
