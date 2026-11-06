@@ -141,7 +141,7 @@ namespace SalvageRun.Orbit
                     ly2 += 28;
                     StockDetail(L, ref ly2, 3, (R.cut >= 1 ? 24 : 0) + (R.gateStock >= 0 && R.gateStock < Market.Defs.Length ? 46 : 0));   // 10-18 루프 Q2 — 관문 띠 · 빚 상환 줄 자리를 먼저 남기고 남는 칸에만
                 }
-                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5f6878>주식 없음 · 증권에서 매수</color></size>"), label); ly2 += 24; }
+                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5f6878>보유 주식 없음 · 증권에서 매수</color></size>"), label); ly2 += 24; }
             }
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
             if (R.gateStock >= 0 && R.gateStock < Market.Defs.Length)

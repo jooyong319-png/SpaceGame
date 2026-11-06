@@ -2413,11 +2413,11 @@ Space 꾹 = 청구서 납부 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	
 건 금액 	Stake 
 익절 	Take profit 
 청산 	Liquidated 
-익절!	Profit!
+익절!	Target reached!
 <size=12><color=#8a93a3>누르면 닫기</color></size>	<size=12><color=#8a93a3>Click to close</color></size>
 결판까지 다른 조작 불가	Locked until it ends
-증권으로 ▸	To Exchange ▸
-레버리지 진행 중	Leverage running
+증권으로 ▸	Exchange ▸
+레버리지 진행 중	Leverage in progress
 위 선 	Upper 
 청산선 	Liquidation 
 <size=10><color=#c8b88a>선에 닿을 때까지 다른 조작 불가</color></size>	<size=10><color=#c8b88a>Locked until a line is hit</color></size>
@@ -2450,3 +2450,26 @@ han|중요한 거 하나! 시세는 *대표님이 출동 나가면 멈춰요*. �
 새 대출의 갚을 빚 3배 → 2.7배	New loans owe 2.7× instead of 3×
 대출 할인 · 장착 중 받는 대출의 갚을 빚 배수 감소 (받은 뒤 떼어도 그대로)	Loan discount · loans taken while equipped owe less (stays after unequipping)
 대출 할인	Loan discount
+
+<size=10><color=#c8b88a>시작 후 목표선 · 청산선까지 조작 불가</color></size>	<size=10><color=#c8b88a>Controls locked until a line is reached</color></size>
+<size=10><color=#c8b88a>목표선 · 청산선까지 조작 불가</color></size>	<size=10><color=#c8b88a>Controls locked until a line is reached</color></size>
+<size=10><color=#ff9b8f>보유 종목 레버리지 불가</color></size>	<size=10><color=#ff9b8f>Leverage unavailable for held stocks</color></size>
+목표선 	Target 
+목표선 · +	Target · +
+성공 확률 약 	Win chance ~
+<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동 시 장 마감</color></size>	<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>Market closes on launch</color></size>
+출동 외 시세 변동 · 출동 중 장 마감	Prices move between runs · market closed during runs
+<size=13><color=#5f6878>보유 주식 없음 · 증권에서 매수</color></size>	<size=13><color=#5f6878>No stocks held · buy at the exchange</color></size>
+회사당 대출 3회 · 청구서 전액 대출 후 즉시 납부 · 대출액의 	3 loans per company · full bill paid at once · repay 
+배 직접 상환	× yourself
+<color=#ff9b8f>대출 3회 소진 · 파산 후 새 회사에서 3회</color>	<color=#ff9b8f>All 3 loans used · 3 more after bankruptcy</color>
+<color=#7fcfe0>대출 3회 소진</color>	<color=#7fcfe0>All 3 loans used</color>
+대출 창구에서 직접 상환	Repay manually at the loan desk
+Space 길게 · 청구서 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	Hold Space · pay bill · Window · current orbit · Orbit expansion 
+구매 후 청구서 	Bill short after purchase by 
+직접 상환 시 낸 오르브의 1.25배만큼 빚 감소	Each Orb repaid clears 1.25 Orbs of debt
+신규 대출 상환액 3배 → 2.7배	New loan repayment: 3× → 2.7×
+보유 종목 상승 쪽 보정 · 레버리지 미적용	Slight upward bias for held stocks · excludes leverage
+공격 적중 시 0.5% 확률로 보유 종목 하나 +1% · 출동 후 반영	Each hit: 0.5% chance to boost a held stock +1% · applied after the run
+<size=11><color=#8a93a3>건 금액</color></size>	<size=11><color=#8a93a3>Stake</color></size>
+<size=11><color=#8a93a3>배율</color></size>	<size=11><color=#8a93a3>Multiplier</color></size>

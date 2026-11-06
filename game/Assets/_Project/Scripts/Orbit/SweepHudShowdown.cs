@@ -43,9 +43,9 @@ namespace SalvageRun.Orbit
                 double pnl = sim.SdPnl;
                 Lbl(new Rect(x, oy + 4, w, 24), "<size=15><b><color=#ffdf95>" + Loc.T("레버리지 진행 중") + " ×" + S.sdLev + "</color></b></size>", center);
                 Lbl(new Rect(x, oy + 34, w, 34), "<size=24><b>" + (pnl >= 0 ? "<color=#ff8a8a>+" : "<color=#8ab4ff>") + KNum.Fmt(pnl) + "</color></b></size>", center);
-                Lbl(new Rect(x + 2, oy + 76, w, 18), "<size=12><color=#9ff0bf>" + Loc.T("위 선 ") + Px((float)sim.SdUp) + " · +" + KNum.Fmt(S.sdStake * (S.sdLev - 1)) + "</color></size>", label);
+                Lbl(new Rect(x + 2, oy + 76, w, 18), "<size=12><color=#9ff0bf>" + Loc.T("목표선 ") + Px((float)sim.SdUp) + " · +" + KNum.Fmt(S.sdStake * (S.sdLev - 1)) + "</color></size>", label);
                 Lbl(new Rect(x + 2, oy + 96, w, 18), "<size=12><color=#ff8a7a>" + Loc.T("청산선 ") + Px((float)sim.SdDn) + " · -" + KNum.Fmt(S.sdStake) + "</color></size>", label);
-                Lbl(new Rect(x, oy + 126, w, 18), Loc.T("<size=10><color=#c8b88a>선에 닿을 때까지 다른 조작 불가</color></size>"), center);
+                Lbl(new Rect(x, oy + 126, w, 18), Loc.T("<size=10><color=#c8b88a>목표선 · 청산선까지 조작 불가</color></size>"), center);
                 return;
             }
             double stake = System.Math.Floor(S.cash * sdFrac); int lev = SweepSim.SdLev[sdLevI];
@@ -71,17 +71,17 @@ namespace SalvageRun.Orbit
                 if (Bt(fb, GUIContent.none, GUIStyle.none)) { sdLevI = k; OrbitSfx.Play("tick", 0.3f); }
             }
             oy += 36;
-            Lbl(new Rect(x + 2, oy, w, 18), "<size=12><color=#9ff0bf>" + Loc.T("위 선 ") + Px((float)SweepSim.SdUpOf(price, si, lev)) + " · +" + KNum.Fmt(stake * (lev - 1)) + "</color></size>", label);
+            Lbl(new Rect(x + 2, oy, w, 18), "<size=12><color=#9ff0bf>" + Loc.T("목표선 ") + Px((float)SweepSim.SdUpOf(price, si, lev)) + " · +" + KNum.Fmt(stake * (lev - 1)) + "</color></size>", label);
             Lbl(new Rect(x + 2, oy + 18, w, 18), "<size=12><color=#ff8a7a>" + Loc.T("청산선 ") + Px((float)SweepSim.SdDnOf(price, si)) + " · -" + KNum.Fmt(stake) + "</color></size>", label);
-            Lbl(new Rect(x, oy + 18, w - 2, 18), "<size=11><color=#8a93a3>" + Loc.T("성공 약 ") + Mathf.RoundToInt(100f / lev) + "%</color></size>", rR ?? label);
-            oy += 44;
+            Lbl(new Rect(x + 2, oy + 36, w - 2, 18), "<size=11><color=#8a93a3>" + Loc.T("성공 확률 약 ") + Mathf.RoundToInt(100f / lev) + "%</color></size>", label);   // 11-07 청산선 줄과 겹쳐 아래 줄로
+            oy += 60;
             var go = new Rect(x, oy, w, 38);
             bool held = sim.SdHeld(si), can = sim.SdCan(stake) && !held;
             bool ov = can && go.Contains(Event.current.mousePosition);
             GUI.color = can ? (ov ? new Color(1f, 0.82f, 0.4f) : SweepGame.Amber) : new Color(0.12f, 0.13f, 0.16f); GUI.DrawTexture(go, white); GUI.color = Color.white;
             Lbl(go, "<size=16><b>" + (can ? "<color=#1c1405>" : "<color=#5f6878>") + Loc.T("레버리지 시작") + "</color></b></size>", center);
             if (can && Bt(go, GUIContent.none, GUIStyle.none) && sim.SdStart(si, stake, lev)) OrbitSfx.Play("launch", 0.6f);
-            Lbl(new Rect(x, go.yMax + 3, w, 18), held ? Loc.T("<size=10><color=#ff9b8f>보유 중인 종목은 레버리지 불가</color></size>") : Loc.T("<size=10><color=#c8b88a>시작하면 선에 닿을 때까지 다른 조작 불가</color></size>"), center);
+            Lbl(new Rect(x, go.yMax + 3, w, 18), held ? Loc.T("<size=10><color=#ff9b8f>보유 종목 레버리지 불가</color></size>") : Loc.T("<size=10><color=#c8b88a>시작 후 목표선 · 청산선까지 조작 불가</color></size>"), center);
         }
 
         /// <summary>차트 위 — 위 선 · 시작가 · 청산선 (걸려 있는 종목일 때)</summary>
@@ -99,7 +99,7 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white;
                 if (tag.Length > 0) Lbl(new Rect(Mathf.Min(x0 + 4, g.xMax - 160), y - 18, 220, 18), tag, label);
             }
-            HLine((float)sim.SdUp, new Color(0.62f, 0.94f, 0.75f, 0.95f), "<size=11><color=#9ff0bf>" + Loc.T("위 선 · +") + KNum.Fmt(S.sdStake * (S.sdLev - 1)) + "</color></size>", false);
+            HLine((float)sim.SdUp, new Color(0.62f, 0.94f, 0.75f, 0.95f), "<size=11><color=#9ff0bf>" + Loc.T("목표선 · +") + KNum.Fmt(S.sdStake * (S.sdLev - 1)) + "</color></size>", false);
             HLine((float)S.sdP0, new Color(0.8f, 0.85f, 0.95f, 0.6f), "", true);
             HLine((float)sim.SdDn, new Color(1f, 0.45f, 0.4f, 0.95f), "<size=11><color=#ff8a7a>" + Loc.T("청산선 · -") + KNum.Fmt(S.sdStake) + "</color></size>", false);
         }

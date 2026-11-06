@@ -332,7 +332,7 @@ namespace SalvageRun.Orbit
             }
 
             if (buyLock) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Fit(Loc.T("<color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>"), 10, ob.width - 8, center, 8), center);
-            else if (open) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Loc.T("<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동하면 장이 닫힘</color></size>"), center);
+            else if (open) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Loc.T("<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동 시 장 마감</color></size>"), center);
             }   // 🎰 숏다운 탭이 아닐 때만 주문
             // ⏸ 차트 위 — 지금은 멈춰 있다
             if (false && open && new Rect(top.xMax - 150, top.y + 2, 150, 34).Contains(Event.current.mousePosition))   // 11-07 장이 조종실에서 열려 「시세 멈춤」 설명 뺌   // 10-20 뺄 것 16 — 위 「■ 시세 멈춤」과 같은 말이라 마우스 올릴 때만

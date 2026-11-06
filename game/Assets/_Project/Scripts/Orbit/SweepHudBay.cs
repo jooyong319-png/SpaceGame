@@ -655,7 +655,7 @@ namespace SalvageRun.Orbit
             {   // 💸 11-07 GPT 돈 점검 6 — 납부일 · 마지막 판에 사면 청구서 돈이 모자라게 되면 미리 알린다
                 var S0 = sim.S; double bill0 = sim.BillAmount, left0 = S0.cash - sim.TileCost(t.stat);
                 if (ns == NodeSt.Can && S0.bill < SweepSim.Bills.Length && !sim.M.cleanReady && (S0.overdue || S0.billDue <= 1) && S0.cash >= bill0 && left0 < bill0)
-                    foot = (foot.Length > 0 ? foot + "\n" : "") + "<color=#ffb36b>" + Loc.T("사면 청구서 ") + KNum.Need(bill0 - left0) + Loc.T(" 부족") + "</color>";
+                    foot = (foot.Length > 0 ? foot + "\n" : "") + "<color=#ffb36b>" + Loc.T("구매 후 청구서 ") + KNum.Need(bill0 - left0) + Loc.T(" 부족") + "</color>";
             }
             bool keyNote = vis != 3 && SweepSim.KeyNodes.Contains(n.id) && ns != NodeSt.Locked && ns != NodeSt.Hidden;
             if (foot.Length > 0 || keyNote) Rule();   // 아래 줄이 없으면 구분선도 없음
