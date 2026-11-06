@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit.Sim
         public Market Mk;
         public bool StockOpen => true;                                           // 📈 10-02 증권 화면 · 시세 · 매도는 처음부터 (사은품 · 공로주를 팔 수 있게 · wiki/plan-stocks.md)
         public bool StockBuyOpen => true;                                        // 📈 10-19 사장님 「주식은 처음부터 매수 · 매도」 · [증권 계좌] 칸은 우대 계좌(수수료)로
-        public double StockFee => Part("fee0") > 0 ? 0 : Lv("a_big") > 0 ? new[] { 0.01, 0.006, 0.003, 0 }[Math.Min(3, Lv("a_big"))] : Lv("a_open") > 0 ? 0.006 : 0.01;
+        public double StockFee => Part("fee0") > 0 || Lv("l_free") > 0 ? 0 : Lv("a_big") > 0 ? new[] { 0.01, 0.006, 0.003, 0 }[Math.Min(3, Lv("a_big"))] : Lv("a_open") > 0 ? 0.006 : 0.01;
         public double StockDiv => 0;   // 11-06 배당 폐지 — 주식 시절 잔재 · 들고만 있어도 돈이 생겼다
         public double LuckAt => new[] { 0, 0.6, 0.7, 0.8 }[Math.Min(3, Lv("a_ins"))];   // 🍀 행운의 부적 — 내 종목 나쁜 속보를 좋은 속보로 (09-24 사장님 「자동 매도 말고 오를 확률」)
         void MakeMarket()
@@ -139,10 +139,10 @@ namespace SalvageRun.Orbit.Sim
         static double RoundPrice(double v) => v < 100 ? Math.Round(v) : Math.Round(v / 10) * 10;   // 작은 값은 1 단위 — 10 단위면 초반 ×1.3 이 안 보였다
         public double ScratchPrice => Math.Max(10, RoundPrice(ScratchBase * Math.Pow(ScratchGrow, ScratchPaidN)));
         public double ScratchNextPrice => Math.Max(10, RoundPrice(ScratchBase * Math.Pow(ScratchGrow, ScratchPaidN + 1)));
-        public int ScratchLeft => S.freeTix + (Lv("l_free") > 0 ? Math.Max(0, 2 - ScratchFreeUsed) : 0);   // 공짜로 긁을 수 있는 장수 (돈 내고는 제한 없음)
+        public int ScratchLeft => S.freeTix + (LottoOff("l_free") > 0 ? Math.Max(0, 2 - ScratchFreeUsed) : 0);   // 공짜로 긁을 수 있는 장수 (돈 내고는 제한 없음)
         public double ScratchCost => ScratchLeft > 0 ? 0 : ScratchPrice;
         public double ScratchPrize => Math.Max(20, Math.Min(ShopBase, BillAmount * 0.025));   // 11-06 복권도 벌이가 아니라 청구서에 묶는다
-        public double ScratchMoney(int tier) => Math.Round(ScratchPrize * ScratchK[tier] * (Lv("l_jack") > 0 && tier <= 1 ? 3 : 1));   // 잭팟 — 1 · 2등만 ×3
+        public double ScratchMoney(int tier) => Math.Round(ScratchPrize * ScratchK[tier] * (LottoOff("l_jack") > 0 && tier <= 1 ? 3 : 1));   // 잭팟 — 1 · 2등만 ×3
         int scratchWin = -1;                                                     // 긁어서 다 보이면 받는다
         public void DebugScratchWin(int w) => scratchWin = w;                     // 시험용 — 이 등수로 받기
         public string ScratchText;                                               // 받은 것 한 줄 (화면에 띄운다)
@@ -156,7 +156,7 @@ namespace SalvageRun.Orbit.Sim
         void RollNext()
         {
             nextCells = MakeTicket(out nextWin);
-            int n = Lv("l_more") > 0 ? 2 : 1; var idx = new List<int>();
+            int n = LottoOff("l_more") > 0 ? 2 : 1; var idx = new List<int>();
             while (idx.Count < n) { int c = luck.Next(ScratchCells); if (!idx.Contains(c)) idx.Add(c); }
             nextPeek = idx.ToArray();
         }
@@ -167,7 +167,7 @@ namespace SalvageRun.Orbit.Sim
             double cost = ScratchCost;
             if (S.scratchRun != S.runs) { S.scratchRun = S.runs; S.scratchN = 0; S.scratchFree = 0; }
             if (S.freeTix > 0) S.freeTix--;                                    // 공짜 표부터 — 값은 안 오른다
-            else if (Lv("l_free") > 0 && S.scratchFree < 2) S.scratchFree++;
+            else if (LottoOff("l_free") > 0 && S.scratchFree < 2) S.scratchFree++;
             else S.scratchN++;
             S.cash -= cost; Spend.luck += cost; Eco("복권긁기", "", 1, 0, 0, cost);
             if (nextCells == null) RollNext();
@@ -177,11 +177,11 @@ namespace SalvageRun.Orbit.Sim
         int[] MakeTicket(out int win)
         {
             win = -1;
-            double u = luck.NextDouble() / (1 + 0.3 * Lv("l_luck")), acc = 0;    // 행운의 긁개 — 단계마다 +30% (10-06 · 등수가 늘어 +50% 는 과했다)
+            double u = luck.NextDouble() / (1 + 0.3 * LottoOff("l_luck")), acc = 0;    // 행운의 긁개 — 단계마다 +30% (10-06 · 등수가 늘어 +50% 는 과했다)
             for (int k = 0; k < ScratchOdds.Length; k++) { acc += ScratchOdds[k]; if (u < acc) { win = k; break; } }
             // 9칸 — 당첨 그림 셋 + 나머지는 같은 그림이 둘까지만 (다른 셋이 생기지 않게)
             // ★ 와일드 별 — 있으면 당첨 셋 중 하나가 별이 되고, 나머지는 한 장씩만 (둘 + 별이 뜻밖의 당첨이 되지 않게)
-            bool star = Lv("l_wild") > 0 && luck.NextDouble() < 0.08;
+            bool star = LottoOff("l_wild") > 0 && luck.NextDouble() < 0.08;
             int cap = star ? 1 : 2;
             var cells = new List<int>(); var cnt = new int[ScratchSym.Length];
             if (win >= 0) { cells.Add(win); cells.Add(win); cells.Add(star ? ScratchStar : win); cnt[win] = 99; }
@@ -196,7 +196,7 @@ namespace SalvageRun.Orbit.Sim
             int w = scratchWin; scratchWin = -1; ScratchText = null;
             if (w < 0)
             {   // ↺ 다시 긁기 — 꽝이면 25% 로 공짜 표
-                if (Lv("l_again") > 0 && luck.NextDouble() < 0.25) { S.freeTix++; ScratchText = Loc.T("꽝 · 다시 긁기! 공짜 표 1장"); }
+                if (LottoOff("l_again") > 0 && luck.NextDouble() < 0.25) { S.freeTix++; ScratchText = Loc.T("꽝 · 다시 긁기! 공짜 표 1장"); }
                 return 0;
             }
             double got = ScratchMoney(w), R0 = ScratchPrize;
@@ -210,7 +210,7 @@ namespace SalvageRun.Orbit.Sim
                 case 6: if (S.nFuel < 10) { S.nFuel = 10; ScratchText = head + Loc.T(" · 다음 판 연료 +10초"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 돈으로 +") + got; } break;
                 default: ScratchText = head + " · +" + Math.Round(got); break;
             }
-            if (w <= 1 && Lv("l_jack") > 0) ScratchText += Loc.T(" · 잭팟!");
+            if (w <= 1 && LottoOff("l_jack") > 0) ScratchText += Loc.T(" · 잭팟!");
             got = Math.Round(got); S.cash += got;
             return got;
         }

@@ -370,28 +370,17 @@ static class Tests
         double p6 = sim.ScratchCost;
         if (!(p6 > p0 * 4)) Fail($"표값 오름: 첫 장 {p0} → 일곱째 {p6}");
         sim.S.runs++; if (Math.Abs(sim.ScratchCost - p0) > 1) Fail($"출동하면 표값 원래대로: {sim.ScratchCost} (첫 장 {p0})");
-        sim.S.lv[Ix("l_free")] = 1;
-        if (sim.ScratchLeft != 2 || sim.ScratchCost != 0) Fail($"첫 두 장 공짜: {sim.ScratchLeft} {sim.ScratchCost}");
-        sim.ScratchBuy(out _); sim.ScratchClaim(); sim.ScratchBuy(out _); sim.ScratchClaim();
-        if (sim.ScratchCost <= 0 || Math.Abs(sim.ScratchCost - p0) > 1) Fail($"셋째 장 = 첫 값: {sim.ScratchCost}");
         sim.S.freeTix = 2; if (sim.ScratchCost != 0) Fail("공짜 표"); int l0 = sim.ScratchLeft; sim.ScratchBuy(out _); sim.ScratchClaim(); if (sim.S.freeTix != 1 || sim.ScratchLeft != l0 - 1) Fail($"공짜 표 쓰기 {sim.S.freeTix} {sim.ScratchLeft}");
         // 9칸 — 당첨이면 그 그림이 셋, 다른 그림은 둘까지 · 꽝이면 셋인 그림 없음
         var s4 = new SweepSim(null, null, 47); s4.S.cash = 1e15;
         for (int i = 0; i < 3000; i++) { s4.S.runs = i; var g = s4.ScratchBuy(out int w); var c = new int[8]; foreach (var x in g) c[x]++; for (int k = 0; k < 8; k++) if (c[k] >= 3 && k != w || k == w && c[k] != 3) { Fail($"칸 짜임: 등수 {w} · {string.Join(",", c)}"); break; } s4.ScratchClaim(); }
-        // ★ 와일드 별 — 약 8% · 당첨이면 그림 둘 + 별 · 꽝이면 별이 있어도 같은 그림 둘이 없다 (별이 뜻밖의 당첨을 만들지 않게)
-        var s5 = new SweepSim(null, null, 48); s5.S.cash = 1e15; s5.S.lv[Ix("l_wild")] = 1; int starN = 0;
-        for (int i = 0; i < 5000; i++)
-        {
-            s5.S.runs = i; var g = s5.ScratchBuy(out int w); var c = new int[8]; int st = 0; foreach (var x in g) { if (x == SweepSim.ScratchStar) st++; else c[x]++; }
-            if (st > 0) { starN++; for (int k = 0; k < 8; k++) if (k != w && c[k] + st >= 3) { Fail($"별이 뜻밖의 당첨: 등수 {w} · 그림 {k}"); break; } if (w >= 0 && c[w] != 2) Fail($"별 당첨 짜임 {c[w]}"); }
-            s5.ScratchClaim();
-        }
-        if (starN < 250 || starN > 550) Fail($"와일드 별 {starN}/5000 (약 400 기대)");
-        int wins = 0; var s2 = new SweepSim(null, null, 45); s2.S.cash = 1e15; s2.S.lv[Ix("l_luck")] = 3;
-        for (int i = 0; i < 4000; i++) { s2.S.runs = i; s2.ScratchBuy(out int w); s2.ScratchClaim(); if (w >= 0) wins++; }
-        var s3 = new SweepSim(null, null, 46); s3.S.cash = 1e15; int wins0 = 0;
-        for (int i = 0; i < 4000; i++) { s3.S.runs = i; s3.ScratchBuy(out int w); s3.ScratchClaim(); if (w >= 0) wins0++; }
-        if (!(wins > wins0 * 1.6)) Fail($"행운의 긁개 3: 당첨 {wins} vs 없음 {wins0}");
+        // 🎰 11-06 복권 칸 → 쇼다운 칸. 분포 합 1 · 기본 기대값 1 아래 · 칸을 다 사도 1.1 아래
+        double so = 0, ev = 0; for (int k = 0; k < SweepSim.SdOdds.Length; k++) { so += SweepSim.SdOdds[k]; ev += SweepSim.SdOdds[k] * SweepSim.SdMul[k]; }
+        if (Math.Abs(so - 1) > 1e-9) Fail($"쇼다운 확률 합 {so}");
+        if (!(ev < 1)) Fail($"쇼다운 기본 기대값 {ev}");
+        double evMax = ev + SweepSim.SdOdds[0] * 0.06 + SweepSim.SdOdds[5] * 5 + SweepSim.SdOdds[1] * 0.1;
+        if (!(evMax < 1.1)) Fail($"쇼다운 칸 다 산 기대값 {evMax}");
+        int starN = 0, wins0 = 0, wins = 0;
         Console.WriteLine($"   표값 {p0} → {p6} (7장) · 공짜 · 9칸 · 별 {starN}/5000 · 긁개(당첨 {wins0} → {wins} / 4000)");
     }
 

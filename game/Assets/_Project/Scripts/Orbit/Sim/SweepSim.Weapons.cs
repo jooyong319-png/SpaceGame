@@ -779,7 +779,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_tour") > 0 && !r.tourDone && r.chain >= 100) { r.tourDone = true; Emit(SwEv.Pop, EX, EY - 120, 0, 4, Loc.T("관광객이 몰려든다!")); Emit(SwEv.Tourist, 0, 0); if (Mk != null) Mk.GameEvent(Loc.T("토성 고리 관광객, 청소선 구경 러시"), Loc.T("궤도 청소부의 연쇄 파괴를 보려는 관광선이 줄을 섰다."), new[] { "sat" }, null, 0.12f); }
             mult *= TraitMult(d);                                               // 🪐 월면 금고 ×3 · 탐사차 ×5 · 혜성 ×4 · 대적점 안 ×2
             double v = Types[d.k].val * ValMult * mult * vacMul;
-            if (d.att == Att.Gold) { v *= 3; if (r.goldN < 3) { r.goldN++; S.freeTix++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("황금! 공짜 복권 +1")); } }   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다
+            if (d.att == Att.Gold) { v *= 3; if (r.goldN < 3) { r.goldN++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("황금!")); } }   // 🎰 11-06 복권 → 쇼다운으로 · 공짜 표 없음   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다
             if (d.att == Att.Rock)
             {
                 if (false) { Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("코어 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 코어가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
@@ -840,7 +840,7 @@ namespace SalvageRun.Orbit.Sim
                 return;
             }
             double cutAmt = 0, got = v;   // ♻ 11-04 자동 상환 없앰
-            if (Mk != null) Mk.AddScrap(DropScrap(), got); else S.cash += got;   // ♻ 부수면 돈이 아니라 그 행성 고철 · 11-05 이전 행성 고철도 섞여 떨어짐
+            if (Mk != null) { int di = DropScrap(); Mk.AddScrap(di, got); if (di < r.haul.Length) r.haul[di] += got; } else S.cash += got;   // ♻ 부수면 돈이 아니라 그 행성 고철 · 11-05 이전 행성 고철도 섞여 떨어짐
             if (src == 0) r.earnClaw += got; else if (src == 1) r.earnDrone += got; else r.earnBlast += got;
             if (coin) Emit(SwEv.Coin, x, y, got, src + (cutAmt > 0 ? 10 : 0));
         }
@@ -857,7 +857,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R; LastRun = r; S.inRun = false;
             ChainPay();                                                        // 판이 끝나도 남은 연쇄 보너스는 준다
-            r.over = true; M.totalRuns++;
+            r.over = true; M.totalRuns++; S.sdRebound = false;   // 🎰 재기 추진력은 한 판만
             if (r.clean)
             {
                 M.won = true; M.cleanReady = false; M.legend++;                   // ★ 전설 경력
@@ -872,7 +872,7 @@ namespace SalvageRun.Orbit.Sim
             }
             var c = CurContract;
             if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }
-            if (c != null && ContractProgress(r) >= c.Value.target) { r.contractOk = true; r.bonus = Math.Ceiling(r.Earned * (0.25 + 0.1 * Lv("e_quest"))); if (Mk != null) Mk.AddScrap(S.orbit, r.bonus); else S.cash += r.bonus; }   // ♻ 11-04 의뢰 보너스도 고철
+            if (c != null && ContractProgress(r) >= c.Value.target) { r.contractOk = true; r.bonus = Math.Ceiling(r.Earned * (0.25 + 0.1 * Lv("e_quest"))); if (Mk != null) { Mk.AddScrap(S.orbit, r.bonus); r.haul[S.orbit] += r.bonus; } else S.cash += r.bonus; }   // ♻ 11-04 의뢰 보너스도 고철
             double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { if (Mk != null) { r.interest = Math.Min(r.Earned * 0.2, Math.Floor(Mk.M.st[S.orbit].shares * ir)); Mk.AddScrap(S.orbit, r.interest); } else { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; } }   // ♻ 11-04 고철 적금 — 들고 있는 이 행성 고철에 (돈 이자는 판매 말고 돈이 생기는 길이었다)
             S.lastOrbit = S.orbit; S.splitLeft = ScrapRef * 0.5 * Lv("e_split");   // 🆕 11-04 순회 회수 · 분할 출하 (출동마다 채움)   // 🧬 돈 2단계 +2%
             if (S.bill < Bills.Length)

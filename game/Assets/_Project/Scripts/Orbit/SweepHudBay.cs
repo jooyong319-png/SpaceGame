@@ -817,8 +817,10 @@ namespace SalvageRun.Orbit
                 case "d_mark": return l > 0 ? Loc.T("3초 드론 속도 +") + (15 + 15 * l) + "%" : Loc.T("없음");
                 case "e_guard": return Loc.T("상환 ") + (l > 0 ? 20 : 30) + "%";
                 case "e_used": return "-" + (5 * l) + "%";
-                case "l_more": case "l_free": case "l_jack": case "l_wild": case "l_again": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");   // 🎟 10-06 복권 칸
-                case "l_luck": return Loc.T("당첨 +") + (30 * l) + "%";
+                case "l_more": return Loc.T("거는 몫") + " " + (l > 0 ? 75 : 50) + "%";   // 🎰 11-06 복권 칸 → 쇼다운 칸
+                case "l_jack": return Loc.T("최고 배수") + " ×" + (l > 0 ? 15 : 10);
+                case "l_free": case "l_wild": case "l_again": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");   // 🎟 10-06 복권 칸
+                case "l_luck": return Loc.T("청산 회수") + " " + (2 * l) + "%";
             }
             return l.ToString();
         }

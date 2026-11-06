@@ -211,7 +211,8 @@ namespace SalvageRun.Orbit
             bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
             var RT = new Rect(cx + 10, 132, 410, stuck ? 120 : 282);           // 10-17 사장님 「다음 청구서 판 필요?」 → 빼고 피해 판을 아래까지
             double dmgTot = 0; for (int di = 0; di < SweepSim.DmgCatN; di++) dmgTot += R.dmgBy[di];
-            if (dmgTot > 0 || stuck) { Panel2(RT, Loc.T("이번 판 피해 · 출처별")); DmgChart(RT, R, tally); }   // 🧭 11-05 GPT 3차 — 피해가 없으면 빈 판을 안 그린다
+            if (!stuck && ShowdownPanel(RT, R)) { }   // 🎰 11-06 결산 쇼다운 — 걸 수 있으면 피해 그래프 자리에
+            else if (dmgTot > 0 || stuck) { Panel2(RT, Loc.T("이번 판 피해 · 출처별")); DmgChart(RT, R, tally); }   // 🧭 11-05 GPT 3차 — 피해가 없으면 빈 판을 안 그린다
             var RB = new Rect(cx + 10, 270, 410, 120);
             if (stuck)
             {

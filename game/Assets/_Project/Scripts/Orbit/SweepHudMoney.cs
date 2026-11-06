@@ -198,7 +198,7 @@ namespace SalvageRun.Orbit
                 if (scIcon[k] != null) { float ik = 26 * ScIconK(scIcon[k]); GUI.DrawTexture(new Rect(row.x + 55 - ik / 2, row.y + 17 - ik / 2, ik, ik), scIcon[k], ScaleMode.ScaleToFit); }
                 Lbl(new Rect(row.x + 74, row.y + 1, 200, 18), "<size=12><color=" + (k == 0 ? "#ffdf95" : "#efe6f3") + ">" + SweepSim.ScratchSym[k] + "</color></size>", label);
                 Lbl(new Rect(row.x + 74, row.y + 15, row.width - 120, 22), Fit("<color=#c8bcd4>" + ScPrize(k) + "</color>", 10, row.width - 120, label, 8), label);   // 10-09 다듬기: 높이 16 이면 글자 아래가 잘렸다
-                Lbl(new Rect(row.x, row.y + 8, row.width - 6, 18), "<size=10><color=#c8bcd4>" + (SweepSim.ScratchOdds[k] * 100 * (1 + 0.3f * sim.Lv("l_luck"))).ToString(SweepSim.ScratchOdds[k] < 0.01 ? "0.0" : "0") + "%</color></size>", cost);   // 10-10 실제는 단계마다 +30% (SweepSim.Money) — 표만 +50% 로 부풀려 보였다
+                Lbl(new Rect(row.x, row.y + 8, row.width - 6, 18), "<size=10><color=#c8bcd4>" + (SweepSim.ScratchOdds[k] * 100 * (1 + 0.3f * sim.LottoOff("l_luck"))).ToString(SweepSim.ScratchOdds[k] < 0.01 ? "0.0" : "0") + "%</color></size>", cost);   // 10-10 실제는 단계마다 +30% (SweepSim.Money) — 표만 +50% 로 부풀려 보였다
             }
             Lbl(new Rect(pt.x, pt.y + 20 + 8 * 36 + 4, pt.width, 30), Loc.T("<size=10><color=#b0a4bc>판 벌이 = 지금 평균 판 수입 · 화력 · 연료는 다음 판 한 번 · 겹치지 않음</color></size>"), small);
             // 다 보이면 받는다 — 당첨 그림 셋이 보이면 바로
@@ -284,12 +284,12 @@ namespace SalvageRun.Orbit
             double m = sim.ScratchMoney(k);
             switch (k)
             {
-                case 0: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (sim.Lv("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m) + Loc.T(" + 부품");
+                case 0: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (sim.LottoOff("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m) + Loc.T(" + 부품");
                 case 2: return Loc.T("가게 부품 1 무료");
                 case 3: return Loc.T("코어 1");
                 case 5: return Loc.T("다음 판 화력 +30%");
                 case 6: return Loc.T("다음 판 연료 +10초");
-                default: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (k <= 1 && sim.Lv("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m);   // 10-31 잭팟은 1 · 2등만 (ScratchMoney)
+                default: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (k <= 1 && sim.LottoOff("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m);   // 10-31 잭팟은 1 · 2등만 (ScratchMoney)
             }
         }
 

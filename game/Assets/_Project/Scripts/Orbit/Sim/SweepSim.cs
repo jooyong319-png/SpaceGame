@@ -200,7 +200,7 @@ namespace SalvageRun.Orbit.Sim
         public double Part(string k) => Parts.Sum(S.parts, k);
         public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK;   // 🆕 10-20 주사위 · 폭주 엔진   // ✦ 과충전 포신 · 무기 3단계 위력
         double wMul = 1;
-        double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Rage + Grit + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
+        double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Rage + Grit + (SdReboundK - 1) + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         // 🔫 11-06 사장님 「공격 속도를 초반엔 정말 답답하게 · 늘어나는 스킬」 — 기본 간격 × AtkK · 연사 장치 다섯 칸을 다 사면 옛 간격(×1)
         public static double AtkBase = 2.4;
         public double AtkK => AtkBase * Math.Pow(Math.Pow(1 / AtkBase, 1 / 5.0), Lv("c_rate"));

@@ -143,6 +143,7 @@ static class Program
             double c0 = sim.S.cash; sim.StockSell(si, Math.Min(1, want / v)); want -= sim.S.cash - c0;
         }
     }
+    public static int SdN; public static double SdIn, SdOut;   // 🎰 11-06 쇼다운 건 횟수 · 건 돈 · 받은 돈
     static void SmartSell(SweepSim sim)
     {
         if (sim.S.bill >= SweepSim.Bills.Length) { if (sim.S.debt > sim.S.cash) SellWorth(sim, (sim.S.debt - sim.S.cash) * 1.06); return; }   // 11-06 청구서가 끝나면 빚 갚을 만큼 판다
@@ -196,6 +197,7 @@ static class Program
             if (!sim.M.cleanReady)
             {
                 SweepSim.TilesUseCash = false;
+                { string sd = Environment.GetEnvironmentVariable("SD"); if (sim.SdCan) { if (sd == "1" || sd == "2" && sim.S.cash < sim.BillAmount) { sim.SdBet(); SdN++; SdIn += sim.LastRun.sdStake; SdOut += sim.LastRun.sdPay; } else sim.SdTake(); } }   // 🎰 11-06 결산 쇼다운 — SD=1 늘 · 2 돈이 모자랄 때만 · 없으면 안 건다
                 // ♻ 11-04 봇은 고철을 판다 — 기한이 다가오면 전부, 아니면 지금 구역이 아닌 것만 (칸 값은 지금 구역 고철로)
                 if (Smart) SmartSell(sim); else { int zoneOrbit = SweepSim.OrbitOrder[Math.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]; double zsell = double.TryParse(Environment.GetEnvironmentVariable("ZSELL"), out double zsv) ? zsv : 0; for (int si = 0; si < sim.Mk.M.st.Count; si++) { if (sim.S.overdue || sim.S.billDue <= 1) sim.StockSell(si, 1); else if (zsell > 0) sim.StockSell(si, si == zoneOrbit ? zsell : 1); } }   // ZSELL = 판마다 지금 구역 고철을 이만큼 팔기 (다른 구역은 다) · 11-04 봇 조사
                 if (Environment.GetEnvironmentVariable("DBG") == "scrap" && sim.M.company == 1) { int cp = Array.FindIndex(SweepSim.Nodes, x => x.id == "c_pow"); Console.WriteLine($"  {Min(),5:0.0}분 출동 {sim.S.runs} 돈 {sim.S.cash:0} 지구고철 {sim.Mk.M.st[0].shares:0} 시세 {sim.Mk.M.st[0].price:0.00} 구역 {sim.ZoneOpen} 궤도 {sim.S.orbit} c_pow lv{sim.S.lv[cp]} 값 {sim.TileCost(cp):0} 상태 {sim.State(cp)} 청구서 {sim.S.bill} 기한 {sim.S.billDue}"); }
@@ -395,6 +397,7 @@ static class Program
         string Q(IEnumerable<double> xs) { var a = xs.Where(x => x >= 0).OrderBy(x => x).ToList(); if (a.Count == 0) return "   -"; return $"{a[a.Count / 2],5:0}분 ({a[a.Count / 10],3:0}~{a[a.Count * 9 / 10],3:0}) {(a.Count < n ? a.Count + "/" + n : "")}"; }
         Console.WriteLine($"📊 밸런스 — 씨앗 {n}   (가운데값 · 10%~90%)");
         Console.WriteLine("  " + Hand.Summary());
+        Console.WriteLine($"  🎰 쇼다운 {SdN}번 · 건 돈 {SdIn:0} · 받은 돈 {SdOut:0} · 돌려받은 비율 {(SdIn > 0 ? SdOut / SdIn : 0):0.000}");
         Console.WriteLine($"  🏹 작살 쏨 {SweepSim.DbgHarpShot} · 맞힘 {SweepSim.DbgHarpHit} · 빗나감 {SweepSim.DbgHarpMiss} · 쉼 {SweepSim.DbgRest} · 발사 {SweepSim.DbgFire}");
         Console.WriteLine("  ☠ 종류별 부숨 " + string.Join(" ", SweepSim.DbgKillK.Take(8)) + "  💰 " + string.Join(" ", SweepSim.DbgPayK.Take(8).Select(x => x.ToString("0"))));
         Console.WriteLine($"  🚀 미사일 호출 {SweepSim.DbgMisCall} · 발사 {SweepSim.DbgMisF} · 명중 {SweepSim.DbgMisH} · 맞음 {SweepSim.DbgHits} · 부숨 {SweepSim.DbgKills}");

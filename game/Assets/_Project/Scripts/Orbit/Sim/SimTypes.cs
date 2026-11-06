@@ -45,6 +45,7 @@ namespace SalvageRun.Orbit.Sim
         public double cash, billAmount = -1, creditPending, startedAt, debt;   // debt = 갚아야 할 빚 (대출 × 배수)
         public int runs, orbit, bill, billDue = 5, overRuns, contract = -1;
         public bool overdue, rerolled;
+        public int sdLoseRun; public bool sdRebound;   // 🎰 연속 청산 · 다음 판 재기 추진력
         public bool hired;                                               // ✍ 할부 계약서에 서명했나 — 사은품 주식 (회사마다 · 10-02)
         public int[] lv = new int[SweepSim.NodeCount];
         public int planets = 1;                                          // 연 행성 (비트) — 지구는 늘
@@ -68,7 +69,7 @@ namespace SalvageRun.Orbit.Sim
         public int[] career = new int[SweepSim.CareerCount];              // 옛 경력 (09-26 영구 강화로 바꿨다 — 불러올 때 신용으로 돌려준다)
         public int[] up = new int[SweepSim.UpCount];                      // 🛠 격납고 영구 강화 (09-26 사장님 「뱀서처럼」)
         public int ship, shipsOwned = 1;                                   // 🚀 고른 청소선 · 가진 배 (비트)
-        public int company = 1, bankrupt, loans, bestChain, bestPack, totalRuns, scoops;
+        public int company = 1, bankrupt, loans, bestChain, bestPack, totalRuns, scoops, sdBets, sdBig;
         public int legend, depth, bestDepth; public bool endless;          // ★ 전설 경력(청산마다) · ∞ 무한 궤도 층 (09-24 사장님 12 · 26번)
         public double bestAuc;                                           // 고철 경매 최고 배수
         public List<string> perm = new List<string>();                    // 🔑 ◆ 핵심 칸 — 파산해도 남는다 (09-24 사장님 「열쇠가 떡벽」 → 파산하면 강해진다)
@@ -87,6 +88,8 @@ namespace SalvageRun.Orbit.Sim
     public class SweepRun
     {
         public readonly double[] chan = new double[9], chanNext = new double[9], chanX = new double[9], chanY = new double[9];   // 이어서 쏘는 확률 효과 · 그 무기의 목표
+        public readonly double[] haul = new double[12], sdSold = new double[12];   // 🎰 11-06 이번 판 고철 (종류별) · 쇼다운에 판 양
+        public int sdState; public double sdStake, sdMul, sdPay, sdPeak;   // 🎰 0 고르는 중 · 1 고철로 받음 · 2 걸었음
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
         public bool roam; public double markT = -1;   // 🆕 11-04 순회 회수 켜짐 · 회수 표식 끝나는 시각
