@@ -8,6 +8,9 @@ namespace SalvageRun.Orbit.Sim
     {
         // ── 대출 (연체 대신) — 언제든 받을 수 있다. 받은 돈 × 배수를 판 수입에서 조금씩 갚는다
         public static double LoanMult = 3;
+        /// <summary>11-07 케슬러의 금니 — 새 대출의 갚을 빚 배수 3 → 2.7 (임시) · 상환 할인(e_guard) — 직접 갚을 때 낸 돈의 1.25배만큼 빚이 준다 (임시)</summary>
+        public double LoanMultNow => LoanMult * (1 - Part("cut"));
+        public double RepayK => Lv("e_guard") > 0 ? 1.25 : 1;
         public void EnterEndless()
         {
             M.won = false; M.endless = true; if (M.depth < 1) M.depth = 1; if (M.bestDepth < M.depth) M.bestDepth = M.depth;
@@ -30,7 +33,7 @@ namespace SalvageRun.Orbit.Sim
             if (amt <= 0) return false;
             S.loanN++;
             Spend.loan += amt;
-            S.cash += amt; S.debt += amt * LoanMult; M.loans++; LogLoan(0, amt);
+            S.cash += amt; S.debt += amt * LoanMultNow; M.loans++; LogLoan(0, amt);
             return true;
         }
         void LogLoan(int kind, double amt)
@@ -216,9 +219,9 @@ namespace SalvageRun.Orbit.Sim
         }
         public bool RepayDebt()
         {
-            double p = Math.Min(S.cash, S.debt);
+            double p = Math.Min(S.cash, Math.Ceiling(S.debt / RepayK));   // 상환 할인 — 낸 돈 × RepayK 만큼 빚이 준다
             if (p <= 0) return false;
-            S.cash -= p; S.debt -= p; LogLoan(2, p); Spend.repay += p;
+            S.cash -= p; S.debt = Math.Max(0, S.debt - p * RepayK); LogLoan(2, p * RepayK); Spend.repay += p;
             CheckClean();
             return true;
         }

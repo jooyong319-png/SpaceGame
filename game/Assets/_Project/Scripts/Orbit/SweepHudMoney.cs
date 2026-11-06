@@ -313,7 +313,7 @@ namespace SalvageRun.Orbit
             paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("대출 계약서"), PaperHeadC());
             paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
             string[] k = { Loc.T("빌리는 오르브"), Loc.T("갚을 오르브"), Loc.T("갚는 법"), Loc.T("쓰는 곳") };
-            string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * SweepSim.LoanMult) + "  (" + SweepSim.LoanMult + Loc.T("배)"), Loc.T("대출 창구에서 직접"), pendPay ? Loc.T("청구서 즉시 납부") : Loc.T("오르브로 입금") };
+            string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * sim.LoanMultNow) + "  (" + sim.LoanMultNow + Loc.T("배)"), Loc.T("대출 창구에서 직접"), pendPay ? Loc.T("청구서 즉시 납부") : Loc.T("오르브로 입금") };
             for (int i = 0; i < 4; i++)
             {
                 float y = r.y + 92 + i * 34;
@@ -385,7 +385,7 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(0.62f, 0.5f, 0.3f), 2);
             title.fontSize = 22; Lbl(new Rect(r.x, r.y + 12, r.width, 30), Loc.T("<color=#ffdf95>케슬러 금융 · 대출 창구</color>"), title);
             {   // 10-10 다듬기: 영어 부제가 창 테두리에 닿았다 — 창 폭 안으로 맞춤
-                string sub = Loc.T("회사마다 3번 · 지금 청구서 금액을 빌려 바로 납부 · 받은 오르브의 ") + SweepSim.LoanMult + Loc.T("배를 직접 갚기");   // 💳 11-07
+                string sub = Loc.T("회사마다 3번 · 지금 청구서 금액을 빌려 바로 납부 · 받은 오르브의 ") + sim.LoanMultNow + Loc.T("배를 직접 갚기");   // 💳 11-07
                 sub = sub.Replace("<size=12>", "").Replace("</size>", "");
                 Lbl(new Rect(r.x + 24, r.y + 44, r.width - 48, 18), Fit(sub, 12, r.width - 48, center, 9), center);
             }
@@ -410,7 +410,7 @@ namespace SalvageRun.Orbit
             GUI.enabled = true;
             string why = S.bill >= SweepSim.Bills.Length - 1 ? Loc.T("<color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color>")
                        : sim.LoansLeft <= 0 ? Loc.T("<color=#ff9b8f>이 회사 대출 3번 다 씀 · 파산하면 새 회사에서 다시 3번</color>")
-                       : "<color=#ffb3a8>" + Loc.T("갚을 빚 +") + KNum.Fmt(sim.LoanCap * SweepSim.LoanMult) + "</color>";
+                       : "<color=#ffb3a8>" + Loc.T("갚을 빚 +") + KNum.Fmt(sim.LoanCap * sim.LoanMultNow) + "</color>";
             Lbl(new Rect(cx + 4, by + 37, 328, 20), Fit(why, 11, 324, center, 8), center);
             // 내역
             float hy = by + 64;
@@ -422,7 +422,7 @@ namespace SalvageRun.Orbit
                 for (int i = 0; i < 8 && i < log.Count; i++)
                 {
                     var e = log[log.Count - 1 - i];
-                    string what = e.kind == 0 ? Loc.T("<color=#ffdf95>대출 +") + KNum.Fmt(e.amt) + Loc.T("</color>  → 빚 +") + KNum.Fmt(e.amt * SweepSim.LoanMult)
+                    string what = e.kind == 0 ? Loc.T("<color=#ffdf95>대출 +") + KNum.Fmt(e.amt) + Loc.T("</color>  → 빚 +") + KNum.Fmt(e.amt * sim.LoanMultNow)
                                 : e.kind == 1 ? Loc.T("<color=#6fcf97>판 수입에서 상환 −") + KNum.Fmt(e.amt) + "</color>"
                                 : Loc.T("<color=#6fcf97>직접 상환 −") + KNum.Fmt(e.amt) + "</color>";
                     Lbl(new Rect(cx + 4, hy + 26 + i * 20, 90, 18), Loc.T("<size=11>출동 ") + e.run + "</size>", small);
