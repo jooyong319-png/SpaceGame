@@ -2400,3 +2400,5 @@ Space 꾹 = 청구서 납부 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	
 <color=#ff9b8f>이 회사 대출 3번 다 씀 · 파산하면 새 회사에서 다시 3번</color>	<color=#ff9b8f>All 3 loans used · a new company gets 3 again</color>
 <color=#7fcfe0>대출 3번 다 씀</color>	<color=#7fcfe0>All 3 loans used</color>
 <color=#7fcfe0>마지막 할부는 대출 불가</color>	<color=#7fcfe0>No loan on the final installment</color>
+ · 갚을 빚 	 · debt 
+ · 빚 없음	 · no debt

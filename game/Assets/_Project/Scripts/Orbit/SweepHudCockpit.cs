@@ -142,6 +142,7 @@ namespace SalvageRun.Orbit
 
             // ② 출동 보고 — 초록 브라운관 · ③ 궤도일보 — LED 전광판 · ④ 회사 명판 — 황동판 (09-24 사장님 BBA)
             CrtReport(new Rect(ox + 12, 34, 158, 120));
+            LoanSlips();                                                       // 💳 11-07 받은 대출만큼 창 왼쪽 위에 대출증
             bool ledTall = InsiderTip() != null || (sim.S.front1 >= 0 && sim.S.front2 >= 0 && sim.Mk != null && !frontOpen); LedNews(new Rect(ox + 769, 36, 176, ledTall ? 150 : 94));
             MyStockBoard();                                             // 📈 내 주식 시세판
             FrontPick();                                                // ★ 1면 조작
@@ -206,5 +207,33 @@ namespace SalvageRun.Orbit
             if (due || sim.S.runs < 3 && sim.M.company <= 1) Lbl(new Rect(ox + 200, 570 - 3, 560, 26), "<size=12>" + tip + "</size>", center);   // 안내 줄은 처음 세 판 · 납부일만 (정돈 13)
         }
 
-    }
+    
+        // 💳 11-07 사장님 「대출 받으면 조종석 창문 왼쪽 위에 대출증이 하나씩 붙게」 — 회사마다 최대 3장 (PixelLab)
+        static Texture2D loanSlipTex; int slipSeen = -1; float slipAt = -9;
+        void LoanSlips()
+        {
+            int n = Mathf.Min(sim.S.loanN, SweepSim.LoanMax);
+            if (slipSeen < 0 || n < slipSeen) slipSeen = n;
+            if (n > slipSeen) { slipSeen = n; slipAt = Time.unscaledTime; OrbitSfx.Play("clank", 0.5f, 0.05f, 0f); }
+            if (n <= 0) return;
+            if (loanSlipTex == null) { loanSlipTex = Resources.Load<Texture2D>("cockpit/loan_slip"); if (loanSlipTex != null) loanSlipTex.filterMode = FilterMode.Point; }
+            if (loanSlipTex == null) return;
+            for (int i = 0; i < n; i++)
+            {
+                float w = 24, h = 36, x = ox + 214 + i * 30, y = 42 + (i % 2) * 4;   // 그림 1칸 = 화면 2픽셀 (1080p) · 살짝 들쭉날쭉
+                float e = Time.unscaledTime - slipAt, sc = i == n - 1 && e < 0.3f && !reduceMotion ? Mathf.Lerp(1.8f, 1f, e / 0.3f) : 1;
+                var r = new Rect(x + w / 2 - w * sc / 2, y - (sc - 1) * 10, w * sc, h * sc);
+                GUI.color = new Color(0, 0, 0, 0.35f); GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, r.width, r.height), loanSlipTex);
+                GUI.color = Color.white; GUI.DrawTexture(r, loanSlipTex);
+            }
+            var all = new Rect(ox + 210, 38, 30 * n + 4, 48);
+            if (all.Contains(Event.current.mousePosition))
+            {   // 마우스를 올리면 몇 번 썼는지 · 남은 빚 (GPT 검토)
+                string tip = Loc.T("대출 ") + n + "/" + SweepSim.LoanMax + (sim.S.debt > 0 ? Loc.T(" · 갚을 빚 ") + KNum.Fmt(sim.S.debt) : Loc.T(" · 빚 없음"));
+                float tw = label.CalcSize(new GUIContent("<size=12>" + tip + "</size>")).x + 16; var tr = new Rect(all.x, all.yMax + 4, tw, 22);
+                GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.95f); GUI.DrawTexture(tr, white); Frame(tr, new Color(1f, 0.7f, 0.66f, 0.8f), 1); GUI.color = Color.white;
+                Lbl(tr, "<size=12><color=#ffd0c8>" + tip + "</color></size>", center);
+            }
+        }
+}
 }
