@@ -255,9 +255,9 @@ namespace SalvageRun.Orbit
             if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && S.overdue)   // 10-20 뺄 것 8 — 평소엔 조종실에서 · 납부일에만 여기도
             {
                 string bl = Loc.T("청구서 · ") + SweepSim.Bills[S.bill].t + " <color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color>" + (S.overdue ? Loc.T("  <color=#ff8a7a>오늘 납부일</color>") : " · " + Loc.RunsLeft(S.billDue)) + (S.debt > 0 ? Loc.T("  <color=#ffb3a8>빚 ") + KNum.Fmt(S.debt) + "</color>" : "") + (S.cash >= sim.BillAmount ? Loc.T("  <color=#6fcf97>▶ 눌러서 갚기</color>") : "");
-                bool loanPay = S.overdue && S.cash < sim.BillAmount && sim.BillAmount - S.cash <= sim.LoanCap;
-                if (loanPay) bl += Loc.T("  <color=#6fcf97>▶ 대출 ") + KNum.Need(sim.BillAmount - S.cash) + Loc.T(" 받아 갚기</color>");
-                float billX = ox + 150, billW = headEnd - billX; if (BpBtn(new Rect(billX, 8, billW, 30), Fit(bl, 13, billW - 8, center, 8), S.cash >= sim.BillAmount || loanPay)) { if (S.cash >= sim.BillAmount) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }   // 10-10 큰 돈 · 마지막 청구서 · 납부일 · 빚이 다 붙으면 칸을 넘었다
+                bool loanPay = S.overdue && S.cash < sim.BillAmount && sim.LoanCap > 0;
+                if (loanPay) bl += Loc.T("  <color=#6fcf97>▶ 대출 ") + KNum.Fmt(sim.LoanCap) + Loc.T(" 받아 갚기</color>");
+                float billX = ox + 150, billW = headEnd - billX; if (BpBtn(new Rect(billX, 8, billW, 30), Fit(bl, 13, billW - 8, center, 8), S.cash >= sim.BillAmount || loanPay)) { if (S.cash >= sim.BillAmount) sim.PayBill(); else if (loanPay) RequestLoan(sim.LoanCap, true); }   // 10-10 큰 돈 · 마지막 청구서 · 납부일 · 빚이 다 붙으면 칸을 넘었다
             }
             int unreadN = sim.Unread;
             if (BpBtn(new Rect(ox + 12, 8, 130, 30), Loc.T("궤도일보") + (unreadN > 0 ? "  <color=#ff8a7a>● " + unreadN + "</color>" : ""))) { newsOpen = true; newsSel = -1; }

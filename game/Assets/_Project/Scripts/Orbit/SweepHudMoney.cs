@@ -313,7 +313,7 @@ namespace SalvageRun.Orbit
             paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("대출 계약서"), PaperHeadC());
             paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
             string[] k = { Loc.T("빌리는 돈"), Loc.T("갚을 돈"), Loc.T("갚는 법"), Loc.T("쓰는 곳") };
-            string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * SweepSim.LoanMult) + "  (" + SweepSim.LoanMult + Loc.T("배)"), Loc.T("판 수입의 ") + Mathf.RoundToInt((float)sim.CutRate * 100) + Loc.T("%가 자동으로"), pendPay ? Loc.T("청구서 즉시 납부") : Loc.T("돈으로 입금") };
+            string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * SweepSim.LoanMult) + "  (" + SweepSim.LoanMult + Loc.T("배)"), Loc.T("대출 창구에서 직접"), pendPay ? Loc.T("청구서 즉시 납부") : Loc.T("돈으로 입금") };
             for (int i = 0; i < 4; i++)
             {
                 float y = r.y + 92 + i * 34;
@@ -385,14 +385,14 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(0.62f, 0.5f, 0.3f), 2);
             title.fontSize = 22; Lbl(new Rect(r.x, r.y + 12, r.width, 30), Loc.T("<color=#ffdf95>케슬러 금융 · 대출 창구</color>"), title);
             {   // 10-10 다듬기: 영어 부제가 창 테두리에 닿았다 — 창 폭 안으로 맞춤
-                string sub = Loc.T("<size=12>받은 돈의 ") + SweepSim.LoanMult + Loc.T("배 상환 · 빚이 있으면 판 수입의 ") + Mathf.RoundToInt((float)sim.CutRate * 100) + Loc.T("% 자동 차감</size>");
+                string sub = Loc.T("회사마다 3번 · 지금 청구서 금액을 빌려 바로 납부 · 받은 돈의 ") + SweepSim.LoanMult + Loc.T("배를 직접 갚기");   // 💳 11-07
                 sub = sub.Replace("<size=12>", "").Replace("</size>", "");
                 Lbl(new Rect(r.x + 24, r.y + 44, r.width - 48, 18), Fit(sub, 12, r.width - 48, center, 9), center);
             }
             // 숫자 셋
             float cx = r.x + 24, cw = (r.width - 48) / 3;
-            string[] k = { Loc.T("갚을 빚"), Loc.T("대출 한도"), Loc.T("가진 돈") };
-            string[] v = { KNum.Fmt(S.debt), KNum.Fmt(sim.LoanCap), KNum.Fmt(S.cash) };
+            string[] k = { Loc.T("갚을 빚"), Loc.T("남은 대출"), Loc.T("가진 돈") };
+            string[] v = { KNum.Fmt(S.debt), sim.LoansLeft + " / " + SweepSim.LoanMax, KNum.Fmt(S.cash) };
             for (int i = 0; i < 3; i++)
             {
                 var cr = new Rect(cx + i * cw + 4, r.y + 72, cw - 8, 60);
@@ -400,24 +400,18 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(cr.x, cr.y + 4, cr.width, 20), "<size=11>" + k[i] + "</size>", center);
                 Lbl(new Rect(cr.x, cr.y + 24, cr.width, 30), "<size=20><color=" + (i == 0 && S.debt > 0 ? "#ffb3a8" : "#ffdf95") + ">" + v[i] + "</color></size>", center);
             }
-            // 받기 · 갚기
-            double shortBy = System.Math.Ceiling(sim.BillAmount - S.cash - 1e-6); bool shortPay = S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && shortBy > 0 && shortBy <= sim.LoanCap;   // 11-07 GPT 돈 점검 2
-            double quarter = shortPay ? shortBy : System.Math.Min(sim.LoanCap, System.Math.Ceiling(sim.BillAmount * 0.25));
+            // 받기 · 갚기 — 💳 11-07 대출은 청구서 금액 그대로 한 가지 (빌려 바로 납부)
             float by = r.y + 146;
-            GUI.enabled = quarter > 0;
-            if (Bt(new Rect(cx + 4, by, 160, 36), (shortPay ? Fit(Loc.T("부족분 +") + KNum.Fmt(quarter), 12, 152, center, 9) : quarter > 0 ? Loc.T("<size=12>대출 +") + KNum.Fmt(quarter) + "</size>" : Loc.T("<size=12>대출</size>")), btnC)) RequestLoan(quarter, shortPay);   // 10-21 한도 0 이면 「+0」 빼기
-            GUI.enabled = sim.LoanCap > 0;
-            if (Bt(new Rect(cx + 172, by, 160, 36), (sim.LoanCap > 0 ? Loc.T("<size=12>한도까지 +") + KNum.Fmt(sim.LoanCap) + "</size>" : Loc.T("<size=12>한도까지</size>")), btnC)) RequestLoan(sim.LoanCap, false);
+            bool canLoan = sim.LoanCap > 0;
+            GUI.enabled = canLoan;
+            if (Bt(new Rect(cx + 4, by, 328, 36), canLoan ? Fit(Loc.T("청구서 금액 빌려 납부 +") + KNum.Fmt(sim.LoanCap), 12, 318, center, 9) : Loc.T("<size=12>대출 불가</size>"), btnC)) RequestLoan(sim.LoanCap, true);
             GUI.enabled = S.debt > 0 && S.cash > 0;
             if (Bt(new Rect(cx + 340, by, 168, 36), (S.debt > 0 ? Loc.T("<size=12>빚 갚기 −") + KNum.Fmt(System.Math.Min(S.cash, S.debt)) + "</size>" : Loc.T("<size=12>갚을 빚 없음</size>")), btnC)) Repay();
             GUI.enabled = true;
-            if (S.bill >= SweepSim.Bills.Length - 1) Lbl(new Rect(cx + 4, by + 38, 500, 20), Loc.T("<size=11><color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color></size>"), small);
-            else
-            {   // 11-01 받으면 늘어나는 빚을 단추마다 바로 아래에
-                if (quarter > 0) Lbl(new Rect(cx + 4, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(quarter * SweepSim.LoanMult) + "</color></size>", center);
-                if (sim.LoanCap > 0) Lbl(new Rect(cx + 172, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(sim.LoanCap * SweepSim.LoanMult) + "</color></size>", center);
-                Lbl(new Rect(cx + 340, by + 37, 168, 20), Fit(Loc.T("<color=#8a93a3>한도 = 청구서 − 남은 원금</color>"), 11, 164, center, 8), center);
-            }
+            string why = S.bill >= SweepSim.Bills.Length - 1 ? Loc.T("<color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color>")
+                       : sim.LoansLeft <= 0 ? Loc.T("<color=#ff9b8f>이 회사 대출 3번 다 씀 · 파산하면 새 회사에서 다시 3번</color>")
+                       : "<color=#ffb3a8>" + Loc.T("빚 +") + KNum.Fmt(sim.LoanCap * SweepSim.LoanMult) + "</color>";
+            Lbl(new Rect(cx + 4, by + 37, 328, 20), Fit(why, 11, 324, center, 8), center);
             // 내역
             float hy = by + 64;
             Lbl(new Rect(cx + 4, hy - 2, 300, 22), Loc.T("내역"), label);

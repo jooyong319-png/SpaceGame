@@ -16,16 +16,19 @@ namespace SalvageRun.Orbit.Sim
         }
         void CheckClean() { if (!M.endless && S.bill >= Bills.Length && S.debt <= 0.5) {   // ∞ 무한 궤도엔 청산이 없다 (09-25 헤드리스 테스트가 잡음 — 다음 판이 청산 출동이 되어 엔딩이 또 떴다)
             S.debt = 0; M.cleanReady = true; } }   // 청구서도 빚도 다 갚아야 청산 출동
-        public double LoanCap => M.cleanReady || S.bill >= Bills.Length - 1 ? 0 :   // 마지막 할부(완납)엔 대출이 안 된다 — 빚으로 빚을 끝내면 끝없이 갚기만 한다
-             Math.Max(0, Math.Floor(BillAmount * (1 + 0.2 * Up(7)) - S.debt / LoanMult));   // 한도 = 지금 청구서 금액 − 남은 원금
+        // 💳 11-07 사장님 — 대출은 회사마다 딱 3번 · 한 번에 지금 청구서 금액 그대로 (빌려 바로 납부) · 자동 차감 없이 직접 갚기 · 마지막 할부(완납)엔 대출 없음
+        public const int LoanMax = 3;
+        public int LoansLeft => Math.Max(0, LoanMax - S.loanN);
+        public double LoanCap => M.cleanReady || S.bill >= Bills.Length - 1 || LoansLeft <= 0 ? 0 : Math.Ceiling(BillAmount);
         /// <summary>📒 10-17 사장님 「경제 밸런스 설계안」 디버그 로그 — 판과 판 사이에 나간 돈 (저장 안 함 · playlog 가 쓰고 비운다)</summary>
         public class RunSpend { public double bill, route, skill, loan, repay, shop, luck, stockBuy, stockSell; public readonly List<string> bought = new List<string>(); public int lastOrbit = -1, orbitRun; }
         public readonly RunSpend Spend = new RunSpend();
 
         public bool TakeLoan(double amt)
         {
-            amt = Math.Min(Math.Ceiling(amt), LoanCap);
+            amt = LoanCap;                                                   // 금액은 늘 지금 청구서 금액 (amt 는 옛 호출 호환용)
             if (amt <= 0) return false;
+            S.loanN++;
             Spend.loan += amt;
             S.cash += amt; S.debt += amt * LoanMult; M.loans++; LogLoan(0, amt);
             return true;
@@ -207,9 +210,8 @@ namespace SalvageRun.Orbit.Sim
         public bool LoanAndPay()
         {
             if (S.cash >= BillAmount) return PayBill();
-            double need = BillAmount - S.cash;
-            if (need > LoanCap) return false;
-            TakeLoan(need);
+            if (LoanCap <= 0) return false;
+            TakeLoan(LoanCap);
             return PayBill();
         }
         public bool RepayDebt()
