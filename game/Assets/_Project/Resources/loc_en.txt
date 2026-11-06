@@ -2442,3 +2442,4 @@ han|중요한 거 하나! 시세는 *대표님이 출동 나가면 멈춰요*. �
 대출 가능	Loans left
 대출로 납부 · 	Pay with loan · 
 갚을 빚 +	Debt +
+<color=#8a93a3>누르면 건너뛰기</color>	<color=#8a93a3>Click to skip</color>
