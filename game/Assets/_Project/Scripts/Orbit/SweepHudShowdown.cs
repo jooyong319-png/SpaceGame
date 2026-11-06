@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
             if (S.sdOn)
             {   // 진행 중 — 지금 손익 · 두 선
                 double pnl = sim.SdPnl;
-                Lbl(new Rect(x, oy + 4, w, 24), "<size=15><b><color=#ffdf95>" + Loc.T("숏다운 진행 중") + " ×" + S.sdLev + "</color></b></size>", center);
+                Lbl(new Rect(x, oy + 4, w, 24), "<size=15><b><color=#ffdf95>" + Loc.T("레버리지 진행 중") + " ×" + S.sdLev + "</color></b></size>", center);
                 Lbl(new Rect(x, oy + 34, w, 34), "<size=24><b>" + (pnl >= 0 ? "<color=#ff8a8a>+" : "<color=#8ab4ff>") + KNum.Fmt(pnl) + "</color></b></size>", center);
                 Lbl(new Rect(x + 2, oy + 76, w, 18), "<size=12><color=#9ff0bf>" + Loc.T("위 선 ") + Px((float)sim.SdUp) + " · +" + KNum.Fmt(S.sdStake * (S.sdLev - 1)) + "</color></size>", label);
                 Lbl(new Rect(x + 2, oy + 96, w, 18), "<size=12><color=#ff8a7a>" + Loc.T("청산선 ") + Px((float)sim.SdDn) + " · -" + KNum.Fmt(S.sdStake) + "</color></size>", label);
@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit
             bool can = sim.SdCan(stake);
             bool ov = can && go.Contains(Event.current.mousePosition);
             GUI.color = can ? (ov ? new Color(1f, 0.82f, 0.4f) : SweepGame.Amber) : new Color(0.12f, 0.13f, 0.16f); GUI.DrawTexture(go, white); GUI.color = Color.white;
-            Lbl(go, "<size=16><b>" + (can ? "<color=#1c1405>" : "<color=#5f6878>") + Loc.T("숏다운 시작") + "</color></b></size>", center);
+            Lbl(go, "<size=16><b>" + (can ? "<color=#1c1405>" : "<color=#5f6878>") + Loc.T("레버리지 시작") + "</color></b></size>", center);
             if (can && Bt(go, GUIContent.none, GUIStyle.none) && sim.SdStart(si, stake, lev)) OrbitSfx.Play("launch", 0.6f);
             Lbl(new Rect(x, go.yMax + 3, w, 18), Loc.T("<size=10><color=#c8b88a>시작하면 선에 닿을 때까지 다른 조작 불가</color></size>"), center);
         }
@@ -114,7 +114,7 @@ namespace SalvageRun.Orbit
             var br = new Rect(vw / 2 - bw2 * sc / 2, 230 - 40 * sc, bw2 * sc, 90 * sc);
             GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.95f); GUI.DrawTexture(br, white); Frame(br, sdRes > 0 ? SweepGame.Amber : new Color(1f, 0.4f, 0.35f), 3); GUI.color = Color.white;
             Lbl(new Rect(br.x, br.y + 8 * sc, br.width, 50 * sc), big2, title);
-            Lbl(new Rect(br.x, br.yMax - 26 * sc, br.width, 20), "<size=11><color=#8a93a3>" + Loc.T("숏다운") + " ×" + sdResLev + (t > 0.8f ? " · " + Loc.T("누르면 닫기") : "") + "</color></size>", center);
+            Lbl(new Rect(br.x, br.yMax - 26 * sc, br.width, 20), "<size=11><color=#8a93a3>" + Loc.T("레버리지") + " ×" + sdResLev + (t > 0.8f ? " · " + Loc.T("누르면 닫기") : "") + "</color></size>", center);
         }
     }
 }

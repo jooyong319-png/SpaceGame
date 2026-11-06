@@ -285,7 +285,7 @@ namespace SalvageRun.Orbit
                 var tb = new Rect(ob.x + 8 + k * hw, oy, hw, 26);
                 bool on = ordSide == k;
                 GUI.color = on ? (k == 0 ? new Color(0.28f, 0.09f, 0.09f) : k == 1 ? new Color(0.08f, 0.14f, 0.3f) : new Color(0.3f, 0.22f, 0.05f)) : new Color(0.09f, 0.11f, 0.15f); GUI.DrawTexture(tb, white); GUI.color = Color.white;
-                Lbl(tb, "<size=13><b>" + (on ? (k == 0 ? "<color=#ff8a8a>" : k == 1 ? "<color=#8ab4ff>" : "<color=#ffdf95>") : "<color=#5f6878>") + (k == 0 ? Loc.T("매수") : k == 1 ? Loc.T("매도") : Loc.T("숏다운")) + "</color></b></size>", center);
+                Lbl(tb, "<size=13><b>" + (on ? (k == 0 ? "<color=#ff8a8a>" : k == 1 ? "<color=#8ab4ff>" : "<color=#ffdf95>") : "<color=#5f6878>") + (k == 0 ? Loc.T("매수") : k == 1 ? Loc.T("매도") : Loc.T("레버리지")) + "</color></b></size>", center);
                 if (Bt(tb, GUIContent.none, GUIStyle.none)) { ordSide = k; OrbitSfx.Play("tick", 0.3f); }
             }
             oy += 32;
