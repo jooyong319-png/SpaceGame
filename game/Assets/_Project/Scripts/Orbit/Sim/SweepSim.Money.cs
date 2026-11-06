@@ -370,7 +370,7 @@ namespace SalvageRun.Orbit.Sim
         public Contract? CurContract => ContractsOn && S.contract >= 0 && S.contract < Contracts.Length ? Contracts[S.contract] : (Contract?)null;
         public static int FormOver = 0;                                      // 🧹 10-26 사장님 결정 2B — 무리도 상한에서 멈춤 (전엔 40 · 첫 판 80 → 약 100개) · 봇 FORMOVER 비교용
         public const int JunkCapMax = 200;                                    // 🧹 10-25 사장님 「맵에 너무 많아」 → 화면 잔해 상한 (바깥 궤도 · 궤도 확장 최대면 630개 넘게 떠 있었다)
-        public int JunkCap => Math.Min(JunkCapMax, 80 + 10 * S.bill);        // 10-25 사장님 「초반에는 더 적게」 — 첫 청구서 80 · 한 장마다 +10 · 12장째 200
+        public int JunkCap => Math.Min(JunkCapMax, 50 + 15 * S.bill);   // 11-07 사장님 「초반 쓰레기 더 줄이자」 — 첫 청구서 80 → 50 · 한 장마다 +15 (3장째부터 전과 비슷 · 끝은 200 그대로) · 값은 JunkCapMul 이 채운다        // 10-25 사장님 「초반에는 더 적게」 — 첫 청구서 80 · 한 장마다 +10 · 12장째 200
         static readonly int[] JunkByBill = { 90, 110, 130, 150, 175, 200, 230, 260, 260 };
         int JunkRaw
         {
