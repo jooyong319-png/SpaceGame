@@ -212,6 +212,10 @@ namespace SalvageRun.Orbit
         static Texture2D orbTex;
         /// <summary>🪙 11-07 오르브 아이콘 — 금액 앞 「오르브」 글자 대신 (PixelLab)</summary>
         void OrbIco(float x, float y, float s = 16) { if (orbTex == null) { orbTex = Resources.Load<Texture2D>("cockpit/orb"); if (orbTex != null) orbTex.filterMode = FilterMode.Point; } if (orbTex != null) { float d = s * 0.4f, b = s + d; var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x - d, y - d / 2, b, b), orbTex); GUI.color = c; } }   // 11-07 사장님 「더 크게」 — 자리는 그대로 · 오른쪽 끝을 맞춘 채 1.4배
+        static Texture2D coreTex;
+        /// <summary>🔮 11-07 코어 아이콘 (가게 「양자 코어」 그림) — 「코어 N」 글자 대신</summary>
+        void CoreIco(float x, float y, float s = 18) { if (coreTex == null) { coreTex = Resources.Load<Texture2D>("shop/key"); if (coreTex != null) coreTex.filterMode = FilterMode.Point; } if (coreTex != null) { var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x, y, s, s), coreTex); GUI.color = c; } }
+        void CoreBox(Rect kr, int n) { string t = "<size=13><b><color=#d8ccff>" + n + "</color></b></size>"; float tw = center.CalcSize(new GUIContent(t)).x, x0 = kr.center.x - (tw + 22) / 2; CoreIco(x0, kr.center.y - 10, 20); Lbl(new Rect(x0 + 22, kr.y, tw + 4, kr.height), t, center); }
         static Texture2D loanSlipTex; int slipSeen = -1; float slipAt = -9;
         void LoanSlips()
         {

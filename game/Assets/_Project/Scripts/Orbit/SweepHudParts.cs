@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
             {
                 var kr = new Rect(r.x, r.y, 70, r.height);
                 GUI.color = new Color(0.16f, 0.12f, 0.24f); GUI.DrawTexture(kr, white); Frame(kr, KeyCol, 1);
-                Lbl(kr, Loc.T("<size=12><color=#d8ccff>코어 <b>") + S.keys + "</b></color></size>", center);
+                CoreBox(kr, S.keys);
                 GUI.color = Color.white;
             }
             if (!sim.ShopOpen) return;
@@ -107,12 +107,12 @@ namespace SalvageRun.Orbit
             var w = new Rect(ox + 50, 14, 860, 572);
             // 제목 · 부제 · 돈 — 부제는 제목과 돈 사이에 맞춤 (10-10 영어 부제가 「Cash 500M · Keys 0」을 덮음)
             string ttl = "<size=24><b><color=#ffdf95>" + (S.merchant ? (Loc.En ? "Traveling Merchant" : "떠돌이 상인") : Loc.T("부품 가게")) + "</color></b></size>";
-            string money = "<size=14><color=#ffdf95>" + KNum.Fmt(S.cash) + Loc.T("</color>   <color=#d8ccff>코어 ") + S.keys + "</color></size>";
+            string money = "<size=14><color=#ffdf95>" + KNum.Fmt(S.cash) + "</color>        <color=#d8ccff>" + S.keys + "</color></size>";   // 🔮 코어 아이콘이 들어갈 자리 (아래에서 그림)
             float ttlW = label.CalcSize(new GUIContent(ttl)).x, moneyW = cost.CalcSize(new GUIContent(money)).x + 20;
             float subW = w.width - ttlW - moneyW - 28;
             Lbl(new Rect(w.x, w.y, ttlW + 4, 34), ttl, label);
             Lbl(new Rect(w.x + ttlW + 10, w.y + 4, subW, 26), Fit("<color=#8a93a3>" + (S.merchant ? Loc.T("출동하면 떠남 · 청구서 두 장마다 들름 · 카드에 올리면 장착할 칸이 깜빡임") : Loc.T("출동마다 진열 바뀜 · 청구서 두 장마다 떠돌이 상인 · 카드에 올리면 장착할 칸이 깜빡임")) + "</color>", 12, subW, label, 9), label);
-            Lbl(new Rect(w.x, w.y + 6, w.width, 24), money, cost); OrbIco(w.xMax - moneyW, w.y + 7);
+            Lbl(new Rect(w.x, w.y + 6, w.width, 24), money, cost); OrbIco(w.xMax - moneyW, w.y + 7); { float kw = cost.CalcSize(new GUIContent("<size=14>" + S.keys + "</size>")).x; CoreIco(w.xMax - kw - 22, w.y + 7, 18); }
             // 🚀 내 청소선 — 그림 위에 부품 칸 다섯 (09-25 사장님 「어디에 들어가는지 이해가 어렵다」 · 시안 https://claude.ai/artifact/6bRbq2eUNE6dXqsSgqvHND)
             if (shipTex == null) shipTex = Resources.Load<Texture2D>("ship/hull");
             var L = new Rect(w.x, w.y + 60, 250, 162);

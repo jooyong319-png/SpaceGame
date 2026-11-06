@@ -249,7 +249,7 @@ namespace SalvageRun.Orbit
             {
                 var kr = new Rect(headEnd - 70, 9, 70, 28); headEnd = kr.x - 8;
                 GUI.color = new Color(0.08f, 0.07f, 0.15f); GUI.DrawTexture(kr, white); Frame(kr, new Color(KeyCol.r, KeyCol.g, KeyCol.b, 0.7f), 1); GUI.color = Color.white;
-                Lbl(kr, Loc.T("<size=12><color=#d8ccff>코어 <b>") + S.keys + "</b></color></size>", center);
+                CoreBox(kr, S.keys);
             }
             var cp = RoomPt(new Vector2(cashX + cashW / 2, 22)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale);
             if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && S.overdue)   // 10-20 뺄 것 8 — 평소엔 조종실에서 · 납부일에만 여기도
