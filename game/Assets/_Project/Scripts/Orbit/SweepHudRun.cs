@@ -245,7 +245,7 @@ namespace SalvageRun.Orbit
             float x = 14;
             void Item(string k, string v, GUIStyle st = null)
             {
-                float kw = dim.CalcSize(new GUIContent(k)).x; Lbl(new Rect(x, 14, Mathf.Max(80, kw + 4), 20), k, dim);
+                float kw = k == null ? 18 : dim.CalcSize(new GUIContent(k)).x; if (k == null) OrbIco(x, 12); else Lbl(new Rect(x, 14, Mathf.Max(80, kw + 4), 20), k, dim);   // k == null → 🪙 오르브 아이콘
                 var s = st ?? big; float w = s.CalcSize(new GUIContent(v)).x;
                 Lbl(new Rect(x + kw + 6, s == big ? 7 : 14, w + 4, 32), v, s); x += kw + w + 24;   // 10-21 작은 글자 값(무한 궤도 60층)은 이름표 높이에 · 위로 떠 보였다
             }
@@ -253,7 +253,7 @@ namespace SalvageRun.Orbit
             big.fontSize = 22;                                                         // 도트 글꼴은 11의 배수에서만 또렷하다 — 크기 대신 색으로 번쩍 (정돈 5)
             big.normal.textColor = Color.Lerp(Color.white, new Color(1f, 0.87f, 0.58f), Mathf.Clamp01(game.creditPulse * 2));
             float x0 = x;
-            Item(Loc.T("오르브"), KNum.Fmt(shown));
+            Item(null, KNum.Fmt(shown));
             big.normal.textColor = Color.white; big.fontSize = 20;
             CreditScreen = new Vector2((x0 + 50) * scale, Screen.height - (22 + oy) * scale);
             if (R.clean)
@@ -477,7 +477,7 @@ namespace SalvageRun.Orbit
             float y = g.yMax + 6;
             string hold = ss.shares > 0 ? Loc.T("보유 ") + KNum.Fmt(ss.shares * ss.price) + "  " + (P1(ss.shares * ss.price / ss.cost - 1) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(ss.shares * ss.price / ss.cost - 1).ToString("0.0") + "%</color>" : Loc.T("<color=#5f6878>보유 없음</color>");
             Lbl(new Rect(r.x + 12, y, r.width - 24, 20), "<size=12>" + hold + "</size>", label);
-            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<size=11><color=#a9b6c9>오르브 ") + KNum.Fmt(S.cash) + Loc.T(" · 수수료 ") + (sim.StockFee * 100).ToString("0.#") + "%</color></size>", cost);
+            { string ct = "<size=11><color=#a9b6c9>" + KNum.Fmt(S.cash) + Loc.T(" · 수수료 ") + (sim.StockFee * 100).ToString("0.#") + "%</color></size>"; float ocw = cost.CalcSize(new GUIContent(ct)).x; Lbl(new Rect(r.x + 12, y, r.width - 24, 20), ct, cost); OrbIco(r.xMax - 12 - ocw - 16, y + 2, 14); }   // 🪙 오른쪽 정렬 — 글자 왼쪽에 아이콘
             y += 22;
             float bw = (r.width - 24 - 12) / 6f;
             string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f }; bool enW = GUI.enabled;

@@ -117,7 +117,7 @@ namespace SalvageRun.Orbit
 
             // 위 — 돈 (창 위 가운데)
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
-            Lbl(new Rect(ox + 330, 2, 300, 28), Loc.T("<size=13><color=#8a93a3>오르브</color></size>  ") + KNum.Fmt(shown), bigC ?? (bigC = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter }));   // 10-08 프레임마다 새로 만들던 것
+            { var cs = bigC ?? (bigC = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter }); string nv = KNum.Fmt(shown); float nw = cs.CalcSize(new GUIContent(nv)).x, x0 = ox + 480 - (nw + 24) / 2; OrbIco(x0, 8); Lbl(new Rect(x0 + 24, 2, nw + 4, 28), nv, cs); }   // 10-08 프레임마다 새로 만들던 것
             big.fontSize = 20;
             CreditScreen = new Vector2((ox + 480) * scale, Screen.height - (16 + oy) * scale);   // 화면 좌표(아래가 0) — 위쪽 돈 자리 (예전엔 위아래가 뒤집혀 아래로 갔다)
             // 창 안 — 납부 완료 알림
@@ -209,6 +209,9 @@ namespace SalvageRun.Orbit
 
     
         // 💳 11-07 사장님 「대출 받으면 조종석 창문 왼쪽 위에 대출증이 하나씩 붙게」 — 회사마다 최대 3장 (PixelLab)
+        static Texture2D orbTex;
+        /// <summary>🪙 11-07 오르브 아이콘 — 금액 앞 「오르브」 글자 대신 (PixelLab)</summary>
+        void OrbIco(float x, float y, float s = 16) { if (orbTex == null) { orbTex = Resources.Load<Texture2D>("cockpit/orb"); if (orbTex != null) orbTex.filterMode = FilterMode.Point; } if (orbTex != null) { var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x, y, s, s), orbTex); GUI.color = c; } }
         static Texture2D loanSlipTex; int slipSeen = -1; float slipAt = -9;
         void LoanSlips()
         {

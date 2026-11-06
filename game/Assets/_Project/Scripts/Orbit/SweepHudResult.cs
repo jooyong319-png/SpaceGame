@@ -78,9 +78,8 @@ namespace SalvageRun.Orbit
             Frame(money, SweepGame.Amber * new Color(1, 1, 1, 0.6f), 1.5f);
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
             {   // 10-08 시안 1: 무엇의 숫자인지 · 10-09 다듬기: 「-5113억 4567만」처럼 길면 칸을 넘었다 — 숫자만 칸에 맞춰 줄인다
-                string ml = Loc.T("<size=13><color=#8a93a3>오르브</color></size>  ");
-                float mlw = MoneyStyle().CalcSize(new GUIContent(ml)).x;
-                Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), ml + Fit("<color=#ffdf95>" + KNum.Fmt(sim.S.cash - gained * (1 - tally)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12), MoneyStyle());
+                float mlw = 24;
+                { string nt = Fit("<color=#ffdf95>" + KNum.Fmt(sim.S.cash - gained * (1 - tally)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12); float nw = MoneyStyle().CalcSize(new GUIContent(nt)).x, ox0 = money.center.x - (nw + mlw) / 2; OrbIco(ox0, money.y + 15); Lbl(new Rect(ox0 + mlw, money.y + 6, nw + 4, 34), nt, MoneyStyle()); }
             }
             big.fontSize = 20;
 

@@ -239,9 +239,9 @@ namespace SalvageRun.Orbit
             GUI.color = BpStrip; GUI.DrawTexture(new Rect(0, 0, vw, 46), white); GUI.color = BpEdge; GUI.DrawTexture(new Rect(0, 46, vw, 1), white); GUI.color = Color.white;
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
             // 11-04 사장님 「돈 · 열쇠는 오른쪽 위로」 — 오른쪽 판 끝에 맞춘다 · 폭은 지금 값 · 목표 값 중 넓은 쪽 (큰 값이 글자가 더 적을 수 있다: 8.8Qa < 8.79Qa)
-            float headR = Mathf.Min(right, vw - 66), cashLw = dim.CalcSize(new GUIContent(Loc.T("오르브"))).x;
+            float headR = Mathf.Min(right, vw - 66), cashLw = 16f;
             float cashW = Mathf.Max(big.CalcSize(new GUIContent(KNum.Fmt(shown))).x, big.CalcSize(new GUIContent(KNum.Fmt(S.cash))).x), cashX = headR - cashW;
-            Lbl(new Rect(cashX - cashLw - 8, 12, cashLw + 4, 20), Loc.T("오르브"), dim);
+            OrbIco(cashX - cashLw - 8, 14);
             Lbl(new Rect(cashX, 6, cashW + 4, 32), "<color=#ffdf95>" + KNum.Fmt(shown) + "</color>", big);
             big.fontSize = 20;
             float headEnd = cashX - cashLw - 18;
