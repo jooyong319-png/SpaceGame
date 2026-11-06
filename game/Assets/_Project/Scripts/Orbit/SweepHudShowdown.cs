@@ -76,12 +76,12 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(x, oy + 18, w - 2, 18), "<size=11><color=#8a93a3>" + Loc.T("확률 약 ") + Mathf.RoundToInt(100f / lev) + "%</color></size>", rR ?? label);
             oy += 44;
             var go = new Rect(x, oy, w, 38);
-            bool can = sim.SdCan(stake);
+            bool held = sim.SdHeld(si), can = sim.SdCan(stake) && !held;
             bool ov = can && go.Contains(Event.current.mousePosition);
             GUI.color = can ? (ov ? new Color(1f, 0.82f, 0.4f) : SweepGame.Amber) : new Color(0.12f, 0.13f, 0.16f); GUI.DrawTexture(go, white); GUI.color = Color.white;
             Lbl(go, "<size=16><b>" + (can ? "<color=#1c1405>" : "<color=#5f6878>") + Loc.T("레버리지 시작") + "</color></b></size>", center);
             if (can && Bt(go, GUIContent.none, GUIStyle.none) && sim.SdStart(si, stake, lev)) OrbitSfx.Play("launch", 0.6f);
-            Lbl(new Rect(x, go.yMax + 3, w, 18), Loc.T("<size=10><color=#c8b88a>시작하면 선에 닿을 때까지 다른 조작 불가</color></size>"), center);
+            Lbl(new Rect(x, go.yMax + 3, w, 18), held ? Loc.T("<size=10><color=#ff9b8f>보유 중인 종목은 레버리지 불가</color></size>") : Loc.T("<size=10><color=#c8b88a>시작하면 선에 닿을 때까지 다른 조작 불가</color></size>"), center);
         }
 
         /// <summary>차트 위 — 위 선 · 시작가 · 청산선 (걸려 있는 종목일 때)</summary>

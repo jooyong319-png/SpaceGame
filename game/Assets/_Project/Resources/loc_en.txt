@@ -2430,3 +2430,4 @@ han|중요한 거 하나! 시세는 *대표님이 출동 나가면 멈춰요*. �
 <color=#9ff0bf><b>● 장 열림</b></color>	<color=#9ff0bf><b>● Market open</b></color>
 <size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동하면 장이 닫힘</color></size>	<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>Market closes when you launch</color></size>
 ▶▶ 출동 중 시세	▶▶ Run-time prices
+<size=10><color=#ff9b8f>보유 중인 종목은 레버리지 불가</color></size>	<size=10><color=#ff9b8f>No leverage on a stock you hold</color></size>

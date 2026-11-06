@@ -18,15 +18,17 @@ namespace SalvageRun.Orbit.Sim
         public double SdUp => SdUpOf(S.sdP0, S.sdStock, S.sdLev);
         public double SdDn => SdDnOf(S.sdP0, S.sdStock);
         public bool SdCan(double stake) => R != null && R.over && Mk != null && !S.sdOn && stake >= 1 && stake <= S.cash;
+        /// <summary>11-07 사장님 — 매수해 들고 있는 종목엔 레버리지를 못 건다 (장기 보유와 단기 도박을 떼어 둠)</summary>
+        public bool SdHeld(int stock) => Mk != null && stock >= 0 && stock < Mk.M.st.Count && Mk.M.st[stock].shares > 0;
         /// <summary>지금 값으로 친 손익 (화면용) — 청산선이면 −건 금액, 위 선이면 +건 금액×(L−1)</summary>
         public double SdPnl => S.sdOn && Mk != null ? S.sdStake * (Mk.M.st[S.sdStock].price / S.sdP0 - 1) / SdA(S.sdStock) : 0;
 
         public bool SdStart(int stock, double stake, int lev)
         {
             stake = Math.Floor(stake);
-            if (!SdCan(stake) || stock < 0 || stock >= Mk.M.st.Count) return false;
+            if (!SdCan(stake) || stock < 0 || stock >= Mk.M.st.Count || SdHeld(stock)) return false;
             S.cash -= stake;
-            S.sdOn = true; S.sdStock = stock; S.sdLev = lev; S.sdStake = stake; S.sdP0 = Mk.M.st[stock].price; S.sdLast = 0; S.sdClock = Mk.M.clock;
+            S.sdOn = true; S.sdStock = stock; S.sdLev = lev; S.sdStake = stake; S.sdP0 = Mk.M.st[stock].price; S.sdLast = 0; S.sdClock = Mk.M.clock; S.sdCandleT = 0; S.sdCandles = 0;
             S.sdSpeed = SdSpeed;
             return true;
         }
@@ -35,7 +37,7 @@ namespace SalvageRun.Orbit.Sim
         public void SdTick(double dt)
         {
             if (!S.sdOn || Mk == null) return;
-            S.cash += Mk.Update(dt * S.sdSpeed, Lv("a_auto") > 0 ? 0.0008 : 0, LuckAt, StockFee, StockDiv);
+            double ct = S.sdCandleT; if (Mk.UpdateOne(S.sdStock, dt * S.sdSpeed, ref ct)) S.sdCandles++; S.sdCandleT = ct;   // 11-07 그 종목 하나만 빨리 · 다른 종목 · 배당은 멈춤
             double p = Mk.M.st[S.sdStock].price;
             if (p >= SdUp) { S.sdOn = false; S.sdLast = 1; S.sdLastPay = Math.Floor(S.sdStake * S.sdLev); S.cash += S.sdLastPay; }
             else if (p <= SdDn) { S.sdOn = false; S.sdLast = -1; S.sdLastPay = 0; }

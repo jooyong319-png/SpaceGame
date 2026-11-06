@@ -126,6 +126,13 @@ namespace SalvageRun.Orbit.Sim
             s.ch = Math.Max(s.ch, (float)s.price); s.cl = Math.Min(s.cl, (float)s.price);
         }
 
+        /// <summary>📈 11-07 레버리지 — 그 종목 하나만 흐른다 (다른 종목 · 배당 · 속보는 멈춤). 봉이 닫히면 true</summary>
+        public bool UpdateOne(int i, double dt, ref double candleT)
+        {
+            var s = M.st[i]; Wiggle(i, s, dt); candleT += dt;
+            if (candleT < CandleSec) return false;
+            candleT -= CandleSec; Close(s); return true;
+        }
         static void Close(StockState s)
         {
             s.hist.Add(new StockCandle { o = s.co, h = s.ch, l = s.cl, c = (float)s.price });

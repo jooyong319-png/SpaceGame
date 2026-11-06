@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit.Sim
         public int layout;                                               // 칸 배치 판 — 2 = 새 칸 12개가 맨 뒤 (09-25). 0 이면 옮겨 준다   // 🔩 가게 v2 — 오늘의 반값 칸 · 판마다 공짜 새로고침 · 🧃 소모품(다음 판)                             // 가게 진열 (Parts.Key = 열쇠)                                                   // ⚔ 장착한 무기 (0 집게 빔 · 1 레이저 · 2 번개)
         public double cash, billAmount = -1, creditPending, startedAt, debt;   // debt = 갚아야 할 빚 (대출 × 배수)
         public int runs, orbit, bill, billDue = 5, overRuns, contract = -1, loanN;
-        public bool sdOn; public int sdStock, sdLev = 2, sdLast; public double sdP0, sdStake, sdSpeed = 1, sdLastPay, sdClock;   // 🎰 11-07 숏다운 — 걸려 있는 동안 (저장돼서 껐다 켜도 이어짐)   // loanN = 이 회사에서 받은 대출 횟수 (11-07 회사마다 3번)
+        public bool sdOn; public int sdStock, sdLev = 2, sdLast; public double sdP0, sdStake, sdSpeed = 1, sdLastPay, sdClock, sdCandleT; public int sdCandles;   // 🎰 11-07 숏다운 — 걸려 있는 동안 (저장돼서 껐다 켜도 이어짐)   // loanN = 이 회사에서 받은 대출 횟수 (11-07 회사마다 3번)
         public bool overdue, rerolled;
         public bool hired;                                               // ✍ 할부 계약서에 서명했나 — 사은품 주식 (회사마다 · 10-02)
         public int[] lv = new int[SweepSim.NodeCount];

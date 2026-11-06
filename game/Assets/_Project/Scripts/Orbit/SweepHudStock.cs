@@ -199,7 +199,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, 0.06f); GUI.DrawTexture(new Rect(vr.x, vr.y - 4, vr.width, 1), white); GUI.color = Color.white;
             float cw = g.width / 48f; int off = 48 - n;
             float Cx(int k) => g.x + (off + k) * cw + cw / 2;
-            if (sim.S.sdOn && sim.S.sdStock == si) { int back = Mathf.FloorToInt((float)((MS.clock - sim.S.sdClock) / Market.CandleSec)); SdChartLines(g, v => Yp(v), si, Cx(Mathf.Clamp(n - 1 - back, 0, n - 1)) - cw / 2); }   // 🎰 건 봉부터 오른쪽으로만
+            if (sim.S.sdOn && sim.S.sdStock == si) { int back = sim.S.sdCandles; SdChartLines(g, v => Yp(v), si, Cx(Mathf.Clamp(n - 1 - back, 0, n - 1)) - cw / 2); }   // 🎰 건 봉부터 오른쪽으로만
             for (int k = 0; k < n; k++)
             {
                 var c = cBuf[k]; float cx = Cx(k); bool up = c.c >= c.o;
