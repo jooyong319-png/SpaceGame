@@ -2379,3 +2379,8 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 홀로 포대 · 떠 있는 시간	Holo Turret · how long it stays
 빙결	Freeze
 레이저 충전	Laser charge
+갚을 빚	Debt to repay
+부족분 +	Shortfall +
+<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동 중엔 매매 잠김</color></size>	<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>Trading locked during runs</color></size>
+<size=13><color=#5f6878>주식 없음 · 증권에서 매수</color></size>	<size=13><color=#5f6878>No stocks · buy at the exchange</color></size>
+사면 청구서 	Buying leaves the bill short by 

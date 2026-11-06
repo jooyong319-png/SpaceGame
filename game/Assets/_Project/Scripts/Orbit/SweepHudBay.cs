@@ -256,7 +256,7 @@ namespace SalvageRun.Orbit
             {
                 string bl = Loc.T("청구서 · ") + SweepSim.Bills[S.bill].t + " <color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color>" + (S.overdue ? Loc.T("  <color=#ff8a7a>오늘 납부일</color>") : " · " + Loc.RunsLeft(S.billDue)) + (S.debt > 0 ? Loc.T("  <color=#ffb3a8>빚 ") + KNum.Fmt(S.debt) + "</color>" : "") + (S.cash >= sim.BillAmount ? Loc.T("  <color=#6fcf97>▶ 눌러서 갚기</color>") : "");
                 bool loanPay = S.overdue && S.cash < sim.BillAmount && sim.BillAmount - S.cash <= sim.LoanCap;
-                if (loanPay) bl += Loc.T("  <color=#6fcf97>▶ 대출 ") + KNum.Fmt(sim.BillAmount - S.cash) + Loc.T(" 받아 갚기</color>");
+                if (loanPay) bl += Loc.T("  <color=#6fcf97>▶ 대출 ") + KNum.Need(sim.BillAmount - S.cash) + Loc.T(" 받아 갚기</color>");
                 float billX = ox + 150, billW = headEnd - billX; if (BpBtn(new Rect(billX, 8, billW, 30), Fit(bl, 13, billW - 8, center, 8), S.cash >= sim.BillAmount || loanPay)) { if (S.cash >= sim.BillAmount) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }   // 10-10 큰 돈 · 마지막 청구서 · 납부일 · 빚이 다 붙으면 칸을 넘었다
             }
             int unreadN = sim.Unread;
@@ -650,8 +650,13 @@ namespace SalvageRun.Orbit
             else if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) foot = Loc.T("<color=#ff9b8f>+ 열쇠 1 (없음)</color>");   // 돈은 되는데 열쇠가 없다
             else if (ns == NodeSt.Poor && SweepSim.Nodes[t.stat].id == "w_slot2" && !sim.AnyWeapon) foot = "<color=#ff9b8f>" + Loc.T("무기 하나 이상 필요") + "</color>";
             else if (ns == NodeSt.Poor && SweepSim.KeyNodes.Contains(SweepSim.Nodes[t.stat].id) && sim.S.keys < 1 && sim.S.cash >= sim.TileCost(t.stat)) foot = "<color=#ff9b8f>" + Loc.T("열쇠 필요") + "</color>";
-            else if (ns == NodeSt.Poor) foot = "<color=#ff9b8f>" + Loc.T("돈 ") + KNum.Fmt(sim.TileCost(t.stat) - sim.S.cash) + Loc.T(" 부족") + "</color>";
+            else if (ns == NodeSt.Poor) foot = "<color=#ff9b8f>" + Loc.T("돈 ") + KNum.Need(sim.TileCost(t.stat) - sim.S.cash) + Loc.T(" 부족") + "</color>";
             else foot = SweepSim.KeyNodes.Contains(n.id) ? Loc.T("  <color=#d8ccff>+ 열쇠 1</color>").Trim() : "";
+            {   // 💸 11-07 GPT 돈 점검 6 — 납부일 · 마지막 판에 사면 청구서 돈이 모자라게 되면 미리 알린다
+                var S0 = sim.S; double bill0 = sim.BillAmount, left0 = S0.cash - sim.TileCost(t.stat);
+                if (ns == NodeSt.Can && S0.bill < SweepSim.Bills.Length && !sim.M.cleanReady && (S0.overdue || S0.billDue <= 1) && S0.cash >= bill0 && left0 < bill0)
+                    foot = (foot.Length > 0 ? foot + "\n" : "") + "<color=#ffb36b>" + Loc.T("사면 청구서 ") + KNum.Need(bill0 - left0) + Loc.T(" 부족") + "</color>";
+            }
             bool keyNote = vis != 3 && SweepSim.KeyNodes.Contains(n.id) && ns != NodeSt.Locked && ns != NodeSt.Hidden;
             if (foot.Length > 0 || keyNote) Rule();   // 아래 줄이 없으면 구분선도 없음
             if (foot.Length > 0) Text(KWrapRich(foot, 12, w), pBody, 6);

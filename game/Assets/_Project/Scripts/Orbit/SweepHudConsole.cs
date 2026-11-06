@@ -93,13 +93,13 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, y0 + 150, w, 36), "<size=11><color=#7fcfe0>" + KWrap(b.perk, 11, w) + "</color></size>", small);   // 두 줄까지 (09-30 「…」 대신)
                 GUI.color = Color.white;
                 bool can = S.cash >= sim.BillAmount; double need = sim.BillAmount - S.cash;
-                bool loanOk = !can && sim.LoanCap > 0 && need <= sim.LoanCap;
+                bool loanOk = !can && sim.LoanCap > 0 && need <= sim.LoanCap && (due || S.billDue <= 1);   // 11-07 GPT 돈 점검 6 — 기한 전엔 꺼 둔다 (대출 창구는 위 게이지로 언제든)
                 float bw = (w - 6) / 2;
                 if (HoloBtn(new Rect(x, y0 + 190, bw, 32), Loc.T("납부"), Holo, can, fl)) sim.PayBill();
                 if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);
                 GUI.color = new Color(1, 1, 1, fl);
                 bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
-                string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Fmt(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + "</color>" : "<color=#7fcfe0>" + KNum.Fmt(need) + Loc.T(" 부족</color>")) : can ? "" : Loc.T("<color=#7fcfe0>대출 한도 부족</color>");   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
+                string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Need(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Need(need * SweepSim.LoanMult) + "</color>" : "<color=#7fcfe0>" + KNum.Need(need) + Loc.T(" 부족</color>")) : can ? "" : !(due || S.billDue <= 1) ? "<color=#7fcfe0>" + KNum.Need(need) + Loc.T(" 부족</color>") : Loc.T("<color=#7fcfe0>대출 한도 부족</color>");   // 11-07 기한 전엔 대출 단추가 꺼져 있어 「한도 부족」이 거짓말이었다   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
                 if (!can && !loanOv && sim.Mk != null && sim.S.cash + sim.Mk.TotalValue() * (1 - sim.StockFee) >= sim.BillAmount) foot = Loc.T("<color=#9ff0bf>주식 매도 시 납부 가능</color>");   // 📈 10-02 주식이 청구서 돈
                 if (paidT <= 0) Lbl(new Rect(x - 6, y0 + 224, w + 12, 18), "<size=11>" + foot + "</size>", center);
                 GUI.color = Color.white;

@@ -142,7 +142,7 @@ namespace SalvageRun.Orbit
                     ly2 += 28;
                     StockDetail(L, ref ly2, 3, (R.cut >= 1 ? 24 : 0) + (R.gateStock >= 0 && R.gateStock < Market.Defs.Length ? 46 : 0));   // 10-18 루프 Q2 — 관문 띠 · 빚 상환 줄 자리를 먼저 남기고 남는 칸에만
                 }
-                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5f6878>주식 없음 · 조종실에서 매수</color></size>"), label); ly2 += 24; }
+                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5f6878>주식 없음 · 증권에서 매수</color></size>"), label); ly2 += 24; }
             }
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
             if (R.gateStock >= 0 && R.gateStock < Market.Defs.Length)
@@ -251,7 +251,7 @@ namespace SalvageRun.Orbit
             string sub = S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
             if (!can && !loanPay) sub = "<color=#ffcf6e>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;
             if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");
-            else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Fmt(need) + Loc.T(" 받아 갚기</color>");
+            else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Need(need) + Loc.T(" 받아 갚기</color>");
             Lbl(new Rect(r.x, r.y + 38, r.width, 22), Fit(sub, 13, r.width - 12, center, 9), center);   // 10-18 대출 금액이 길면 홀로그램 왼쪽 밖으로 넘쳤다
             if (loanPay) Lbl(new Rect(r.x, r.yMax + 1, r.width, 20), Fit(Loc.T("빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + " " + CutTxt(Loc.T("(판 수입 30%씩 상환)")), 11, r.width - 12, center, 8), center);
             if (dueNag > 0) Lbl(new Rect(r.x - 40, r.y - 22, r.width + 80, 18), Loc.T("<color=#ff9b8f><size=12>납부일: 먼저 갚거나 · 대출받거나 · 파산</size></color>"), center);

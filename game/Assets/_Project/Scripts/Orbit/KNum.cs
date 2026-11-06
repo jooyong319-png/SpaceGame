@@ -34,6 +34,8 @@ namespace SalvageRun.Orbit
         }
         /// <summary>10-11 Sim 이 글에 붙인 돈(「+1600」 「+1,234,567」)을 단위로 — Sim 은 봇도 같이 써서 KNum 을 못 부른다</summary>
         public static string MoneyIn(string t) => t == null ? null : System.Text.RegularExpressions.Regex.Replace(t, @"\+(\d[\d,]{3,})", m => "+" + Fmt(double.Parse(m.Groups[1].Value.Replace(",", ""))));
+        /// <summary>11-07 모자란 돈 · 갚을 돈 — 올림 (46198.86 이 「4만 6198 부족」으로 보이면 그만큼 마련해도 모자랐다)</summary>
+        public static string Need(double v) => Fmt(System.Math.Ceiling(v - 1e-6));
         public static string Fmt(double v)
         {
             if (double.IsNaN(v) || double.IsInfinity(v)) return "∞";

@@ -391,7 +391,7 @@ namespace SalvageRun.Orbit
             }
             // 숫자 셋
             float cx = r.x + 24, cw = (r.width - 48) / 3;
-            string[] k = { Loc.T("지금 빚"), Loc.T("대출 한도"), Loc.T("가진 돈") };
+            string[] k = { Loc.T("갚을 빚"), Loc.T("대출 한도"), Loc.T("가진 돈") };
             string[] v = { KNum.Fmt(S.debt), KNum.Fmt(sim.LoanCap), KNum.Fmt(S.cash) };
             for (int i = 0; i < 3; i++)
             {
@@ -401,10 +401,11 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(cr.x, cr.y + 24, cr.width, 30), "<size=20><color=" + (i == 0 && S.debt > 0 ? "#ffb3a8" : "#ffdf95") + ">" + v[i] + "</color></size>", center);
             }
             // 받기 · 갚기
-            double quarter = System.Math.Min(sim.LoanCap, System.Math.Ceiling(sim.BillAmount * 0.25));
+            double shortBy = System.Math.Ceiling(sim.BillAmount - S.cash - 1e-6); bool shortPay = S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && shortBy > 0 && shortBy <= sim.LoanCap;   // 11-07 GPT 돈 점검 2
+            double quarter = shortPay ? shortBy : System.Math.Min(sim.LoanCap, System.Math.Ceiling(sim.BillAmount * 0.25));
             float by = r.y + 146;
             GUI.enabled = quarter > 0;
-            if (Bt(new Rect(cx + 4, by, 160, 36), (quarter > 0 ? Loc.T("<size=12>대출 +") + KNum.Fmt(quarter) + "</size>" : Loc.T("<size=12>대출</size>")), btnC)) RequestLoan(quarter, false);   // 10-21 한도 0 이면 「+0」 빼기
+            if (Bt(new Rect(cx + 4, by, 160, 36), (shortPay ? Fit(Loc.T("부족분 +") + KNum.Fmt(quarter), 12, 152, center, 9) : quarter > 0 ? Loc.T("<size=12>대출 +") + KNum.Fmt(quarter) + "</size>" : Loc.T("<size=12>대출</size>")), btnC)) RequestLoan(quarter, shortPay);   // 10-21 한도 0 이면 「+0」 빼기
             GUI.enabled = sim.LoanCap > 0;
             if (Bt(new Rect(cx + 172, by, 160, 36), (sim.LoanCap > 0 ? Loc.T("<size=12>한도까지 +") + KNum.Fmt(sim.LoanCap) + "</size>" : Loc.T("<size=12>한도까지</size>")), btnC)) RequestLoan(sim.LoanCap, false);
             GUI.enabled = S.debt > 0 && S.cash > 0;
