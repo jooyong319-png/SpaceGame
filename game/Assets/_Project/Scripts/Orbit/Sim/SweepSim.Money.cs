@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit.Sim
         // 🎟 10-06 개편 (사장님 「상품 개수를 늘리고 1등을 판 벌이 기준으로」 · 시안 Kd11dtfKUykpWiS1P8TLdz)
         //    창 9칸(3×3) · 같은 그림 3개 = 당첨 · 1~8등 · 상품은 판 벌이(평균 판 수입) 기준.
         //    장수 제한 없음 — 한 판 안에서 살수록 표값 ×1.3 (출동하면 원래대로). 돈 기대값 ≈ 표값의 0.73 + 물건.
-        public static readonly string[] ScratchSym = { Loc.T("황금 금고"), Loc.T("금고"), Loc.T("부품"), Loc.T("열쇠"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
+        public static readonly string[] ScratchSym = { Loc.T("황금 금고"), Loc.T("금고"), Loc.T("부품"), Loc.T("코어"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
         public static readonly double[] ScratchOdds = { 0.001, 0.006, 0.015, 0.02, 0.03, 0.04, 0.06, 0.10 };   // 등수마다 당첨 확률
         public static readonly double[] ScratchK = { 20, 5, 0, 0, 1, 0, 0, 0.3 };                              // 돈 상품 = 판 벌이 × K
         public const int ScratchCells = 9;
@@ -143,7 +143,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 case 0: ScratchText = head + " · +" + Math.Round(got) + " · " + FreePart(); break;
                 case 2: ScratchText = head + " · " + FreePart(); break;
-                case 3: S.keys++; ScratchText = head + Loc.T(" · 열쇠 1"); break;
+                case 3: S.keys++; ScratchText = head + Loc.T(" · 코어 1"); break;
                 case 5: if (S.nDmg < 30) { S.nDmg = 30; ScratchText = head + Loc.T(" · 다음 판 화력 +30%"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 오르브로 +") + got; } break;   // 겹치지 않는다
                 case 6: if (S.nFuel < 10) { S.nFuel = 10; ScratchText = head + Loc.T(" · 다음 판 연료 +10초"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 오르브로 +") + got; } break;
                 default: ScratchText = head + " · +" + Math.Round(got); break;

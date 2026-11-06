@@ -768,7 +768,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.att == Att.Gold) { v *= 3; if (r.goldN < 3) { r.goldN++; S.freeTix++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("황금! 공짜 복권 +1")); } }   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다
             if (d.att == Att.Rock)
             {
-                if (Rnd() < 0.4) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("열쇠 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 열쇠가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
+                if (Rnd() < 0.4) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("코어 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 코어가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
                 else { double cash = ShopBase * 0.4; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("오르브 뭉치 +") + Math.Round(cash).ToString("N0")); }
             }
             if (d.att == Att.Pouch) v *= PouchK;                                // 💰 09-27 「다른 것도 의미 있게」 — 돈 주머니 ×2 → ×2.5 · 늘 숫자가 뜬다
@@ -853,7 +853,7 @@ namespace SalvageRun.Orbit.Sim
             if (M.endless)
             {   // ∞ 무한 궤도 — 판이 끝날 때마다 한 층 아래로
                 M.depth++; if (M.depth > M.bestDepth) M.bestDepth = M.depth;
-                if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 · 심연 보급"), Loc.T("깊은 궤도에서 낡은 열쇠 하나가 떠올랐다. (열쇠 +1)")); }
+                if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 · 심연 보급"), Loc.T("깊은 궤도에서 낡은 코어 하나가 떠올랐다. (코어 +1)")); }
             }
             var c = CurContract;
             if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }

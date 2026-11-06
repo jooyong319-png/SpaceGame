@@ -61,7 +61,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, y0 + 26, w, 20), Loc.T("<size=12><color=#d8ccff>무한 궤도</color></size>"), label);
                 Lbl(new Rect(x, y0 + 44, w, 44), "<size=34><b><color=#e6dcff>" + M.depth + Loc.T("층</color></b></size>"), label);
                 Lbl(new Rect(x, y0 + 92, w, 20), Loc.T("<size=11><color=#bff4ff>최고 ") + M.bestDepth + Loc.T("층 · ★ ") + M.legend + "</color></size>", label);
-                Lbl(new Rect(x, y0 + 116, w, 80), Loc.T("<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 값 ×1.15\n5층마다 열쇠 +1</color></size>"), small);   // 10-10 영어는 다섯 줄 — 60 이면 넘쳤다 (무한 궤도엔 아래 납부 단추가 없다)
+                Lbl(new Rect(x, y0 + 116, w, 80), Loc.T("<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.15 · 값 ×1.15\n5층마다 코어 +1</color></size>"), small);   // 10-10 영어는 다섯 줄 — 60 이면 넘쳤다 (무한 궤도엔 아래 납부 단추가 없다)
             }
             else if (M.cleanReady)
             {
@@ -538,7 +538,7 @@ namespace SalvageRun.Orbit
             string t1 = actN == 1 ? Loc.T("🛰 관문 붕괴") : actN == 2 ? Loc.T("2막 · 외행성") : Loc.T("3막 · 심우주");
             string t2 = actN == 2 ? Loc.T("외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계") : Loc.T("심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 청구서 대기 중");
             Lbl(new Rect(0, cy - 48, vw, 60), "<size=40><b><color=#" + hex + ">" + t1 + "</color></b></size>", center);
-            if (actN == 1) t2 = (actSub ?? "") + Loc.T(" · 열쇠 +1 · 정비고 한 칸씩 더");
+            if (actN == 1) t2 = (actSub ?? "") + Loc.T(" · 코어 +1 · 정비고 한 칸씩 더");
             Lbl(new Rect(0, cy + 16, vw, 26), "<size=15><color=#dfe6ef>" + t2 + "</color></size>", center);
             GUI.color = Color.white;
         }

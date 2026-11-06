@@ -151,7 +151,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.32f, 0.24f, 0.06f, 0.9f); GUI.DrawTexture(gb, white); GUI.color = Color.white;
                 Frame(gb, Color.Lerp(SweepGame.Amber, Color.white, gp * 0.3f), 2);
                 Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>"), label);
-                Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>열쇠 +1</color></size>"), cost);
+                Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>코어 +1</color></size>"), cost);
                 string gs = "<color=#ffffff>" + Market.Defs[R.gateStock].name + "</color> " + Loc.T("<color=#ffdf95>주식 지급!</color>") + "  <color=#9ff0bf>+" + KNum.Fmt(R.gateAmt) + "</color>";   // 10-18 사장님 「~주라고 하니 이해 안 됨」 — 주 수 대신 「○○ 주식 지급!」 · 값
                 Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(gs, 13, gb.width - 20, label, 9), label);
                 ly2 += 46;

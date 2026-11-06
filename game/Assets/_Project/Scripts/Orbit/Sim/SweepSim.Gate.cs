@@ -85,7 +85,7 @@ namespace SalvageRun.Orbit.Sim
             if (gsi >= 0 && Mk != null && gsi < Mk.M.st.Count && !AutoSellGifts) { R.gateStock = gsi; R.gateAmt = bonus; R.gateShares = bonus / Mk.M.st[gsi].price; R.gateIdx = Frontier; R.gateName = GateName; R.gateRoute = Orbits[next].name; }
             GiftShares(gid, bonus);
             if (Mk != null && gsi >= 0) Mk.GameEvent(gnm + Loc.T(", 항로 개통 호재"), Orbits[next].name + Loc.T(" 항로가 열렸다 — 민간 청소선이 관문을 치웠다."), new[] { gid }, null, 0.18f);   // 들고 있으면 다음 출동 동안 오른다
-            Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 열쇠 +1 · 공로주 ") + gnm + " +" + Math.Round(bonus));
+            Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 코어 +1 · 공로주 ") + gnm + " +" + Math.Round(bonus));
             Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 항로"));
             AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + (Loc.En ? "" : Ga(GateName)) + Loc.T("이(가) 부서졌다. ").Replace("이(가)", "") + Orbits[next].name + Loc.T(" 항로가 열렸다."));
         }

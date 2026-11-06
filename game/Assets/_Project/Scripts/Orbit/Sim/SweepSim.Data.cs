@@ -149,7 +149,7 @@ namespace SalvageRun.Orbit.Sim
             N("q_meteor", "bh", Loc.T("★ 운석 호출"), Loc.T("무기로 잔해 80개 파괴마다 운석 낙하 (한 판 3번까지) · 대폭발 · 궤도일보 1면 · 연료공사 주가 ↓"), new[] { "e_guard" }, 1, 150000, 1, 1, 0, 0),
             N("q_sling", "bh", Loc.T("★ 중력 새총"), Loc.T("블랙홀 폭발 시 흡수한 잔해를 사방으로 발사"), new[] { "e_shop" }, 1, 250000, 1, 1, 0, 0),
             N("q_tour", "route", Loc.T("★ 관광 명소"), Loc.T("한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고리 관광 주가 ↑"), new[] { "p_sat" }, 1, 3000000, 1, 1, 0, 0),
-            N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 열쇠(40%) 또는 오르브 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
+            N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 코어(40%) 또는 오르브 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
             N("q_gold", "hull", Loc.T("★ 황금 잔해"), Loc.T("가끔 금빛 잔해 출현 · 값 ×3 · 부수면 공짜 즉석 복권 (한 판 3장까지)"), new[] { "k_eco" }, 1, 40000, 1, 1, 0, 0),
             N("q_lazy", "drone", Loc.T("★ 연타 장인"), Loc.T("0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화"), new[] { "c_spin" }, 1, 80000, 1, 1, 0, 0),
             // ⚔ 무기 여섯 더 (09-24 설계서 4단계)
@@ -441,7 +441,7 @@ namespace SalvageRun.Orbit.Sim
             new Upg { id = "shop",  name = Loc.T("가게 할인"), desc = Loc.T("가게 값 −5%"),                   max = 3, cost = 3 },
             new Upg { id = "gate",  name = Loc.T("관문 파쇄"), desc = Loc.T("관문에 주는 피해 +10%"),         max = 6, cost = 3 },
             new Upg { id = "chain", name = Loc.T("연쇄 반경"), desc = Loc.T("폭발 · 연쇄 반경 +6%"),          max = 6, cost = 3 },
-            new Upg { id = "key",   name = Loc.T("예비 열쇠"), desc = Loc.T("새 회사 시작 열쇠 +1"),  max = 2, cost = 8 },
+            new Upg { id = "key",   name = Loc.T("예비 코어"), desc = Loc.T("새 회사 시작 코어 +1"),  max = 2, cost = 8 },
         };
         public const int UpCount = 12;
         public const double UpGrow = 1.5, CreditK = 2;                          // 단계마다 값 ×1.5 · 파산 신용 = 쌓인 신용 × 2 (봇으로 맞춤)

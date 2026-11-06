@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit.Sim
             Loc.T("고리 얼음 덩이 · 부수면 둘레 빙결 (한 번에 깨짐)"),
             Loc.T("결정 공명 · 결정 하나를 부수면 같은 결정 전부 파괴"),
             Loc.T("돌풍 · 가끔 잔해가 한쪽으로 쏠림"),
-            Loc.T("혜성 통과 · 꼬리에 닿은 잔해가 부서지고, 머리를 맞히면 열쇠"),
+            Loc.T("혜성 통과 · 꼬리에 닿은 잔해가 부서지고, 머리를 맞히면 코어"),
         };
         public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 9; case 10: return 8; case 11: return 7; case 8: return 9; default: return 0; } }
         public int Trait => R == null || R.clean ? 0 : TraitOf(S.orbit);
@@ -191,7 +191,7 @@ namespace SalvageRun.Orbit.Sim
                     break;
                 case 9:   // 혜성 머리 — 열쇠 (가끔 돈 뭉치)
                     r.comet = null;
-                    if (Rnd() < 0.35) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("혜성에서 열쇠 +1!")); }
+                    if (Rnd() < 0.35) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("혜성에서 코어 +1!")); }
                     else { double cash = ShopBase * 0.3; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("혜성 조각 +") + Math.Round(cash).ToString("N0")); }
                     break;
             }

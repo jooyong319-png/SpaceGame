@@ -194,7 +194,7 @@ namespace SalvageRun.Orbit
             if (Bt(new Rect(cx - 10, 500, 220, 44), Fit(Loc.T("<color=#d8ccff>무한 궤도로 ▸</color>"), 22, 204, bigBtn, 12), bigBtn)) { sim.EnterEndless(); flow = 2; OrbitSfx.Play("launch", 0.8f); }   // 10-10 영어가 양쪽으로 잘렸다 — 칸에 맞춤
             if (Bt(new Rect(cx + 220, 500, 200, 44), Fit(Loc.T("새 회사로 · ★") + M.legend, 22, 184, bigBtn, 12), bigBtn)) { game.NewGame(true); }
             if (Bt(new Rect(cx + 430, 506, 180, 32), Fit(Loc.T("<size=12>기록까지 모두 지우기</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 168, btnC, 9), btnC)) { game.WipeAll(); }
-            Lbl(new Rect(cx, 552, cw, 18), Loc.T("<size=11><color=#8a93a3>★ 전설 경력 ") + M.legend + Loc.T(" · 다음 회사부터 모든 값 +") + (M.legend * 10) + Loc.T("% · 처음 열쇠 +") + M.legend + "</color></size>", center);
+            Lbl(new Rect(cx, 552, cw, 18), Loc.T("<size=11><color=#8a93a3>★ 전설 경력 ") + M.legend + Loc.T(" · 다음 회사부터 모든 값 +") + (M.legend * 10) + Loc.T("% · 처음 코어 +") + M.legend + "</color></size>", center);
         }
     }
 }
