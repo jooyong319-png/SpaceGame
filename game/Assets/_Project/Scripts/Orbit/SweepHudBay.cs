@@ -653,19 +653,37 @@ namespace SalvageRun.Orbit
             else if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) foot = Loc.T("<color=#ff9b8f>+ 코어 1 (없음)</color>");   // 돈은 되는데 열쇠가 없다
             else if (ns == NodeSt.Poor && SweepSim.Nodes[t.stat].id == "w_slot2" && !sim.AnyWeapon) foot = "<color=#ff9b8f>" + Loc.T("무기 하나 이상 필요") + "</color>";
             else if (ns == NodeSt.Poor && SweepSim.KeyNodes.Contains(SweepSim.Nodes[t.stat].id) && sim.S.keys < 1 && sim.ScrapHave(t.stat) >= sim.TileCost(t.stat)) foot = "<color=#ff9b8f>" + Loc.T("코어 필요") + "</color>";
-            else if (ns == NodeSt.Poor) foot = "<color=#ff9b8f>" + Market.Defs[sim.ZoneScrap(t.stat)].name + " " + KNum.Fmt(sim.TileCost(t.stat) - sim.ScrapHave(t.stat)) + Loc.T(" 부족") + "</color>";   // ♻ 11-04 칸 값은 그 구역 고철
+            else if (ns == NodeSt.Poor) foot = "\u0001";   // ♻ 11-06 사장님 「글 대신 아이템 그림」 — 아래에서 아이콘 + 숫자로 그린다
             else foot = SweepSim.KeyNodes.Contains(n.id) ? Loc.T("  <color=#d8ccff>+ 코어 1</color>").Trim() : "";
             bool keyNote = vis != 3 && SweepSim.KeyNodes.Contains(n.id) && ns != NodeSt.Locked && ns != NodeSt.Hidden;
             if (foot.Length > 0 || keyNote) Rule();   // 아래 줄이 없으면 구분선도 없음
-            if (foot.Length > 0) Text(KWrapRich(foot, 12, w), pBody, 6);
+            var zic = ScrapIcon(sim.ZoneScrap(t.stat));
+            if (foot == "\u0001")
+            {
+                string ft = "<color=#ff9b8f>" + KNum.Fmt(sim.TileCost(t.stat) - sim.ScrapHave(t.stat)) + Loc.T(" 부족") + "</color>";
+                if (zic != null) { GUI.DrawTexture(new Rect(x, y - 1, 18, 18), zic); Lbl(new Rect(x + 22, y, w - 22, 18), ft, pBody); }
+                else Lbl(new Rect(x, y, w, 18), "<color=#ff9b8f>" + Market.Defs[sim.ZoneScrap(t.stat)].name + "</color> " + ft, pBody);
+                y += 24;
+            }
+            else if (foot.Length > 0) Text(KWrapRich(foot, 12, w), pBody, 6);
             if (keyNote) Text("<size=11><color=#b9a9ee>" + KWrap(sim.S.keys < 1 ? Loc.T("코어 0 · 관문을 부수면 +1") : Loc.T("가진 코어 ") + sim.S.keys + Loc.T(" · ◆ 핵심 칸은 파산해도 유지"), 11, w) + "</color></size>", pBody, 6);
             // 값 표시 — 사는 건 칸을 눌러서
             y += 4; var bb = new Rect(x, y, w, 30); tipEndY = bb.yMax + 12;
             bool canBuy = (vis == 2 || inf && vis == 3) && ns == NodeSt.Can;
+            bool priced = !(vis == 3 && !inf) && ns != NodeSt.Locked && ns != NodeSt.Hidden && zic != null;   // 11-06 값 단추도 고철 이름 대신 아이콘
             string bt = vis == 3 && !inf ? Loc.T("보유 중") : ns == NodeSt.Locked || ns == NodeSt.Hidden ? Loc.T("잠김") : Loc.T("구매 · ") + Market.Defs[sim.ZoneScrap(t.stat)].name + " " + KNum.Fmt(sim.TileCost(t.stat));
             bool ov = false;
             GUI.color = canBuy ? (ov ? new Color(1f, 0.82f, 0.4f) : SweepGame.Amber) : BpBox; GUI.DrawTexture(bb, white); if (!canBuy) Frame(bb, BpEdge, 1); GUI.color = Color.white;
-            Lbl(bb, Fit("<color=#" + (canBuy ? "1c1405" : "56708f") + ">" + bt + "</color>", 14, bb.width - 10, center, 10), center);
+            string btr = "<color=#" + (canBuy ? "1c1405" : "56708f") + ">" + bt + "</color>";
+            if (!priced) Lbl(bb, Fit(btr, 14, bb.width - 10, center, 10), center);
+            else
+            {
+                string tc = canBuy ? "1c1405" : "56708f", hs = "<size=14><color=#" + tc + ">" + Loc.T("구매") + "</color></size>", ns2 = "<size=14><color=#" + tc + ">" + KNum.Fmt(sim.TileCost(t.stat)) + "</color></size>";
+                float hw = center.CalcSize(new GUIContent(hs)).x, nw = center.CalcSize(new GUIContent(ns2)).x, tot = hw + 10 + 18 + 4 + nw, bx = bb.center.x - tot / 2;
+                Lbl(new Rect(bx, bb.y, hw, bb.height), hs, center);
+                GUI.color = canBuy ? Color.white : new Color(1, 1, 1, 0.55f); GUI.DrawTexture(new Rect(bx + hw + 10, bb.y + 6, 18, 18), zic); GUI.color = Color.white;
+                Lbl(new Rect(bx + hw + 32, bb.y, nw, bb.height), ns2, center);
+            }
         }
 
         void Line(Vector2 a, Vector2 b, Color col, float w)
