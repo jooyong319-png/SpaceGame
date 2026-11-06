@@ -31,8 +31,8 @@ namespace SalvageRun.Orbit.Sim
             var o = Orbits[S.orbit];
             var forms = o.forms;
             int nf = Math.Min(forms.Length, 2 + (Rnd() < 0.5 ? 1 : 0));
-            for (int i = 0; i < nf; i++) Formation(forms[i], i * 2.1 + Rnd(0, 1.5));
-            if (S.runs == 1 && M.company == 1) { Formation(0, 0.5); Formation(0, 1.0); }   // 첫 판 — 커서 가까이 무리 둘 (§10)
+            if (FormationsOn) for (int i = 0; i < nf; i++) Formation(forms[i], i * 2.1 + Rnd(0, 1.5));   // 11-07 사장님 B안 — 무리 없이 흩어지게
+            if (FormationsOn && S.runs == 1 && M.company == 1) { Formation(0, 0.5); Formation(0, 1.0); }   // 첫 판 — 커서 가까이 무리 둘 (§10)
             int target = clean ? JunkCap : JunkTarget;   // 10-25 청산 출동도 상한 (400 → 200 · 값은 JunkCapMul ×2)
             while (Alive() < target) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;
@@ -195,6 +195,7 @@ namespace SalvageRun.Orbit.Sim
             return d;
         }
 
+        public static bool FormationsOn = false;                               // 🧹 11-07 사장님 「쓰레기가 뭉쳐 있다」 → B안: 무리(덩어리) 없이 전부 흩어져 나온다 · 호송대 이벤트는 그대로 · 되살리려면 true
         public static int FormRoom = 14;                                        // 가장 큰 무리(위성 하나 + 조각 열셋) · 봇 FORMROOM 비교용
         int FormSize(int kind) => kind == 0 ? 14 : kind == 1 ? 8 : kind == 2 ? 6 : kind == 3 ? 7 + (Lv("e_convoy") >= 2 ? 1 : 0) + (Lv("e_convoy") >= 3 ? 5 : 0) : 12;
         void Formation(int kind, double a0)
@@ -314,11 +315,11 @@ namespace SalvageRun.Orbit.Sim
             }
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
             r.junk.RemoveAll(d => d.dead && !r.packed.Contains(d));
-            int target = r.clean ? JunkCap : JunkTarget, alive = Alive(), fill = r.clean ? target : Math.Max(target / 2, target - FormRoom);   // 🧹 10-26 평소 잔해는 무리 하나 들어올 자리를 비워 두고 채운다 — 상한에서 멈춘 무리가 거의 안 나왔다
+            int target = r.clean ? JunkCap : JunkTarget, alive = Alive(), fill = r.clean || !FormationsOn ? target : Math.Max(target / 2, target - FormRoom);   // 🧹 10-26 평소 잔해는 무리 하나 들어올 자리를 비워 두고 채운다 — 상한에서 멈춘 무리가 거의 안 나왔다
             r.refill = Math.Min(6, r.refill + dt * target * RefillRate);
             while (alive < fill && r.refill >= 1) { Spawn(-1, -1, -1, null, true); alive++; r.refill -= 1; }
             r.formT -= dt;
-            if (r.formT <= 0) { r.formT = 9; var f = Orbits[S.orbit].forms; int fk = f[rng.Next(f.Length)]; if (alive + FormSize(fk) <= target + FormOver) Formation(fk, Rnd(0, Math.PI * 2)); }   // 10-26 사장님 결정 2B — 무리도 상한 안에서만
+            if (FormationsOn && r.formT <= 0) { r.formT = 9; var f = Orbits[S.orbit].forms; int fk = f[rng.Next(f.Length)]; if (alive + FormSize(fk) <= target + FormOver) Formation(fk, Rnd(0, Math.PI * 2)); }   // 10-26 사장님 결정 2B — 무리도 상한 안에서만
 
             if (r.fuel <= 0 && !r.clean && Part("revive") > 0 && !r.revived && r.endT <= 0) { r.revived = true; r.fuel = 3; Emit(SwEv.Pop, EX, EY - 140, 0, 1, Loc.T("방패 작동! 연료 +3초")); Emit(SwEv.SkillReady, EX, EY, 3); }   // 🛡 방패 선체
             if (r.fuel <= 0 && !r.holding && r.pend.Count == 0)
