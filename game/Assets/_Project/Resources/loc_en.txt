@@ -2431,3 +2431,10 @@ han|중요한 거 하나! 시세는 *대표님이 출동 나가면 멈춰요*. �
 <size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동하면 장이 닫힘</color></size>	<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>Market closes when you launch</color></size>
 ▶▶ 출동 중 시세	▶▶ Run-time prices
 <size=10><color=#ff9b8f>보유 중인 종목은 레버리지 불가</color></size>	<size=10><color=#ff9b8f>No leverage on a stock you hold</color></size>
+주식 매매 수수료 1% → 0.6%	Stock trading fee 1% → 0.6%
+보유 종목 시세가 조금 더 오르는 쪽으로 · 레버리지엔 없음	Held stocks lean slightly upward · not for leverage
+다음 속보 미리 확인 · 단계마다 시각 · 업종 · 제목	Preview the next news · time · sector · headline by level
+보유 종목 악재 속보 회피 60 · 70 · 80% · 출동 중 속보 포함	Dodge bad news on held stocks 60 · 70 · 80% · includes run news
+수수료 0.6 · 0.3 · 0% · 배당 증가	Fee 0.6 · 0.3 · 0% · more dividends
+공격 적중 시 가끔(0.5%) 보유 종목 하나 +1% · 출동 뒤 시세에 반영	Hits sometimes (0.5%) push a held stock +1% · applied after the run
+누르면 건너뛰기	Click to skip

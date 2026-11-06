@@ -282,7 +282,7 @@ namespace SalvageRun.Orbit
                 }
                 else sim.MarketTick(dt);
             }
-            else if (sim.StockOpen && sim.Mk != null) { hud.mkCatch += dt; hud.mkCatchTotal = hud.mkCatch; sim.Mk.NewsTick(dt); }   // 출동 중엔 장이 닫힘 — 흐른 시간만 모아 두고 속보는 그대로 뜬다   // 📈 11-07 사장님 「출동 중엔 멈추고 출동 안 할 때만 움직이게」 (레버리지 중엔 빨리)
+            else if (sim.StockOpen && sim.Mk != null) { hud.mkCatch += dt; hud.mkCatchTotal = hud.mkCatch; sim.Mk.NewsLuck = sim.LuckAt; sim.Mk.NewsTick(dt); }   // 출동 중엔 장이 닫힘 — 흐른 시간만 모아 두고 속보는 그대로 뜬다   // 📈 11-07 사장님 「출동 중엔 멈추고 출동 안 할 때만 움직이게」 (레버리지 중엔 빨리)
             if (!sim.R.over)
             {
                 float sdt = dt * timeScale;
@@ -346,6 +346,8 @@ namespace SalvageRun.Orbit
             if (saveTimer > 5f) { saveTimer = 0; Save(); }
         }
 
+        /// <summary>⏩ 돌려 보기를 한 번에 끝낸다 (누르면 건너뛰기)</summary>
+        public void CatchUpNow() { if (sim.Mk == null || hud.mkCatch <= 0) return; double left = hud.mkCatch; while (left > 0) { double st = System.Math.Min(left, 1.0); sim.MarketTick(st); left -= st; } hud.mkCatch = 0; hud.mkHold = 0; }
         void ReadAim()
         {
             var mouse = Mouse.current;

@@ -178,8 +178,21 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!Frozen) { Frozen = true; frozenT = 0; }
             frozenT += dt; M.newsT += (float)dt;
-            if (M.newsT >= M.nextNewsT) { var nd = NewsBook[M.nextNews]; Publish(nd.head, nd.body, nd.up, nd.down, nd.size, nd.rumor); RollNews(); }
+            if (M.newsT >= M.nextNewsT)
+            {
+                var nd = NewsBook[M.nextNews];
+                if (NewsLuck > 0 && HitsHeld(nd.down) && rng.NextDouble() < NewsLuck)   // 🍀 행운의 부적 — 출동 중 속보에도 (11-07 빠져 있던 것)
+                {
+                    var good = new List<int>(); for (int k = 0; k < NewsBook.Length; k++) if (!HitsHeld(NewsBook[k].down)) good.Add(k);
+                    if (good.Count > 0) nd = NewsBook[good[rng.Next(good.Count)]];
+                }
+                Publish(nd.head, nd.body, nd.up, nd.down, nd.size, nd.rumor); RollNews();
+            }
         }
+        public double NewsLuck;
+        /// <summary>장이 닫혀 있으면 돌려 볼 때 그 시각에 · 열려 있으면 바로 — 값 한 번 올림 (★ 내부자 거래)</summary>
+        public void Bump(int i, double mul) { if (Frozen) bumps.Add((M.clock + frozenT, i, mul)); else M.st[i].price *= mul; }
+        readonly List<(double at, int i, double mul)> bumps = new List<(double, int, double)>();
 
         /// <summary>내 게임에서 일어난 일 → 속보 (행성 허가 · 파산 · 큰 연쇄 …)</summary>
         public void GameEvent(string head, string body, string[] up, string[] down, float size) => Publish(head, body, up, down, size, false);
@@ -189,6 +202,7 @@ namespace SalvageRun.Orbit.Sim
         {
             double got = 0; Frozen = false;
             M.clock += (float)dt; M.candleT += (float)dt; M.newsT += (float)dt;
+            for (int k = bumps.Count - 1; k >= 0; k--) if (bumps[k].at <= M.clock) { M.st[bumps[k].i].price *= bumps[k].mul; bumps.RemoveAt(k); }
             for (int k = deferred.Count - 1; k >= 0; k--) if (deferred[k].at <= M.clock) { var q = deferred[k]; M.st[q.i].push = q.push; M.st[q.i].pushLeft = q.n; deferred.RemoveAt(k); }   // ⏩ 출동 중 속보가 그 시각에 반영
             for (int i = 0; i < M.st.Count; i++) Wiggle(i, M.st[i], dt, M.st[i].shares > 0 ? holdDrift : 0);
             if (M.newsT >= M.nextNewsT)

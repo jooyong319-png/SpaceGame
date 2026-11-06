@@ -629,7 +629,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_insider") > 0 && r.insiderN < 15 && Mk != null && StockOpen && Rnd() < 0.005 * share)
             {
                 var own = new List<int>(); for (int i = 0; i < Mk.M.st.Count; i++) if (Mk.M.st[i].shares > 0) own.Add(i);
-                if (own.Count > 0) { int i = own[rng.Next(own.Count)]; Mk.M.st[i].price *= 1.01; r.insiderN++; Emit(SwEv.Pop, ShipX, ShipY - 16, 0, 4, Market.Defs[i].name + " +1%"); }
+                if (own.Count > 0) { int i = own[rng.Next(own.Count)]; Mk.Bump(i, 1.01); r.insiderN++; Emit(SwEv.Pop, ShipX, ShipY - 16, 0, 4, Market.Defs[i].name + " +1%"); }   // 11-07 장이 닫혀 있으면 돌려 볼 때 반영
             }
         }
         /// <summary>블랙홀이 저절로 열린다 — 조준점에서 3초 빨아들이고 터진다 (하나씩만)</summary>
