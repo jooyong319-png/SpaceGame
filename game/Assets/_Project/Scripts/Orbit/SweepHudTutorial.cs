@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
         bool TutSettled => tutId != null && Mathf.Abs(ViewX - RoomX(tutId == "stock" ? 4 : 3)) < 0.01f;
 
         /// <summary>11-04 사장님 「아무 데나 눌러도 넘어가게 · 너무 불편해」 — 튜토리얼 중 마우스는 전부 튜토리얼 몫 · 누르면 다음 (건너뛰기 글자 위면 끝)</summary>
-        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutTalkEnd;
+        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutTalkEnd, tutShown, tutLen;   // 💬 11-07 사장님 「NPC 말하는 방식 통일」 — 대화창처럼 한 글자씩
         void TutHoldBegin(Event ev)
         {
             if (!TutSettled || !(ev.isMouse || ev.type == EventType.ScrollWheel)) return;
@@ -92,8 +92,8 @@ namespace SalvageRun.Orbit
             var kbd = UnityEngine.InputSystem.Keyboard.current;
             if (kbd != null && !settingsOpen && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
             if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutSkip(); return; }
-            if (tutNextReq) { tutNextReq = false; TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; }
-            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutTalkEnd = Time.unscaledTime + 0.4f; } if (Time.unscaledTime < tutTalkEnd) TalkBlip(s.who, 0.09f); }
+            if (tutNextReq) { tutNextReq = false; if (tutShown < tutLen) tutShown = tutLen; else { TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; } }   // 다 안 나왔으면 먼저 다 보이기
+            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; } if (tutShown < tutLen) { tutShown += Time.unscaledDeltaTime * 32; TalkBlip(s.who, 0.09f); } }   // 대화창과 같은 빠르기 (초당 32자)
             Rect h = s.hole(); h = new Rect(h.x - 4, h.y - 4, h.width + 8, h.height + 8);
             Rect h2 = s.hole2 != null ? s.hole2() : Rect.zero;
             tutHoleNow = h; tutHole2Now = h2;
@@ -124,8 +124,8 @@ namespace SalvageRun.Orbit
             string nm = "<size=14><b><color=#11151d>" + w.name + "</color></b></size>  <size=11><color=#2a2f3a>" + w.sub + "</color></size>";
             float nw = label.CalcSize(new GUIContent(nm)).x + 22; var nr = new Rect(box.x + 92, box.y - 24, nw, 24);
             GUI.color = c; GUI.DrawTexture(nr, white); GUI.color = Color.white; Lbl(new Rect(nr.x + 11, nr.y + 3, nw, 20), nm, label);
-            string t = s.text().Replace("*", "\u0001");
-            { var sb = new System.Text.StringBuilder(); bool on = false; foreach (char ch in t) { if (ch == '\u0001') { sb.Append(on ? "</color>" : "<color=" + w.hex + ">"); on = !on; } else sb.Append(ch); } t = sb.ToString(); }
+            string raw = s.text(); tutLen = DlgLen(raw);
+            string t = DlgReveal(raw, w.hex, reduceMotion ? 9999 : Mathf.FloorToInt(tutShown));   // 💬 대화창과 같은 한 글자씩 · *강조* 색
             if (tutBody == null) tutBody = new GUIStyle(label) { fontSize = 15, wordWrap = true, richText = true, alignment = TextAnchor.UpperLeft };
             tutBody.normal.textColor = new Color(0.91f, 0.93f, 0.95f);
             Lbl(new Rect(box.x + 92, box.y + 10, bw - 104, 64), "<size=15>" + t + "</size>", tutBody);
