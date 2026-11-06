@@ -430,6 +430,13 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case 7: p.sr.color = new Color(p.c.r, p.c.g, p.c.b, p.c.a * (1 - k)); break;
+                    case 13:     // 매 프레임 다시 그리는 선 — 흐려지지 않는다 (11-06)
+                    {
+                        tr.position = (p.a + p.b) / 2; var d13 = p.b - p.a;
+                        tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d13.y, d13.x) * Mathf.Rad2Deg);
+                        tr.localScale = new Vector3(d13.magnitude / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
+                        break;
+                    }
                     case 9:      // 산탄 알 — 포구에서 닿는 자리까지 짧은 굵은 선이 날아간다
                     {
                         float u = Mathf.Clamp01(p.age / Mathf.Max(0.01f, p.life - 0.05f)), h = Mathf.Min(1, u), tl = Mathf.Clamp01(u - 0.4f);

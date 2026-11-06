@@ -98,6 +98,7 @@ namespace SalvageRun.Orbit
             cam.transform.position = new Vector3(0, 0, -10);
             // 🟦 640×360 도트 격자 — 게임 화면은 작은 그림에 그려 도트 그대로 키운다 (09-24 사장님 「픽셀 개수를 안 정해서 지저분」). 글자(HUD)는 화면 해상도 그대로
             EnsurePixRT();
+            EnsureScreenFx();                                                 // 🖥 11-06 화면 효과
             var pc = new GameObject("Present Camera").AddComponent<Camera>();
             pc.clearFlags = CameraClearFlags.SolidColor; pc.backgroundColor = Color.black; pc.cullingMask = 0; pc.depth = cam.depth + 1; pc.orthographic = true;
             if (FindFirstObjectByType<Light2D>() == null) { var l = new GameObject("Global Light 2D").AddComponent<Light2D>(); l.lightType = Light2D.LightType.Global; }
@@ -288,6 +289,7 @@ namespace SalvageRun.Orbit
             DrawOrbs();                                                       // ⚡ 전격선 구체
             DrawMissiles();                                                   // 🚀 미사일선
             DrawLaserShip(dt);
+            DrawSkyShots(dt); DrawLashes(dt); DrawSeqFx(dt);                                 // ☄ 궤도 포격 · ⚡ 전자 채찍
             DrawHolos(dt);                                                    // 🛰 홀로 포대                                                // 🔴 레이저선 — 충전 · 빔
             PerfDraw = PerfDraw * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             UpdateFx(dt);
