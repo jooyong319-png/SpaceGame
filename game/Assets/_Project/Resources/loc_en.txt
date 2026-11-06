@@ -2402,3 +2402,26 @@ Space 꾹 = 청구서 납부 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	
 <color=#7fcfe0>마지막 할부는 대출 불가</color>	<color=#7fcfe0>No loan on the final installment</color>
  · 갚을 빚 	 · debt 
  · 빚 없음	 · no debt
+건 금액	Stake
+배율	Leverage
+위 선 · 	Upper line · 
+아래 선 · 청산 	Lower line · liquidated 
+확률 약 	Chance ~
+숏다운 시작	Start Showdown
+<size=10><color=#c8b88a>시작하면 끝날 때까지 다른 조작 불가</color></size>	<size=10><color=#c8b88a>Once started, nothing else until it ends</color></size>
+숏다운	Showdown
+건 금액 	Stake 
+익절 	Take profit 
+청산 	Liquidated 
+익절!	Profit!
+<size=12><color=#8a93a3>누르면 닫기</color></size>	<size=12><color=#8a93a3>Click to close</color></size>
+결판까지 다른 조작 불가	Locked until it ends
+증권으로 ▸	To Exchange ▸
+숏다운 진행 중	Showdown running
+위 선 	Upper 
+청산선 	Liquidation 
+<size=10><color=#c8b88a>선에 닿을 때까지 다른 조작 불가</color></size>	<size=10><color=#c8b88a>Locked until a line is hit</color></size>
+<size=10><color=#c8b88a>시작하면 선에 닿을 때까지 다른 조작 불가</color></size>	<size=10><color=#c8b88a>Once started, locked until a line is hit</color></size>
+위 선 · +	Upper · +
+청산선 · -	Liquidation · -
+누르면 닫기	Click to close

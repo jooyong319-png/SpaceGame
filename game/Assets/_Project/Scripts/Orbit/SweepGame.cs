@@ -269,7 +269,8 @@ namespace SalvageRun.Orbit
                 else mw = !hud.lobby && sim.S.overdue && !sim.M.cleanReady ? "due" : "cockpit";
                 OrbitMusic.Want(mw);
             }
-            if (sim.R != null && !sim.R.over) sim.MarketTick(dt);          // 📈 시장은 출동 중에만 흐른다 (09-24 사장님 「끝난 상태에선 움직이지 않게」)
+            if (sim.R != null && !sim.R.over) sim.MarketTick(dt);
+            else if (sim.S.sdOn) sim.SdTick(dt);                                // 🎰 11-07 숏다운 — 걸려 있는 동안만 시장이 빨리 흐른다          // 📈 시장은 출동 중에만 흐른다 (09-24 사장님 「끝난 상태에선 움직이지 않게」)
             if (!sim.R.over)
             {
                 float sdt = dt * timeScale;

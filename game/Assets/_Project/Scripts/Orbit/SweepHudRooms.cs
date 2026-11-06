@@ -15,8 +15,8 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 좌우로 밀리는 세 방
         int slideFrom = -1; float slideAt = -9;
         const float SlideLen = 0.45f;
-        static readonly int[] Rooms = { 3, 5, 2, 4 };                         // 정비고 · 🏪 가게 · 조종실 · 증권 (가게는 사야 생긴다)
-        float RoomX(int f) => f == 3 ? (sim.ShopOpen ? -2 : -1) : f == 5 ? -1 : f == 4 ? 1 : 0;
+        static readonly int[] Rooms = { 4, 3, 2, 5 };                         // 정비고 · 🏪 가게 · 조종실 · 증권 (가게는 사야 생긴다)
+        float RoomX(int f) => f == 3 ? -1 : f == 5 ? 1 : f == 4 ? -2 : 0;   // 🧭 11-07 사장님 — 왼쪽부터 증권 · 정비고 · 조종실 · 가게
         float ViewX
         {
             get
@@ -30,8 +30,10 @@ namespace SalvageRun.Orbit
         /// <summary>조종실이 화면에서 밀려난 만큼 (기준 px) — 카메라도 같이 밀어 창밖 행성이 따라간다</summary>
         public float CockpitDx => CockpitView ? -ViewX * vw : 0;
 
+        public bool postRun;                                                  // 🧭 11-07 사장님 「출동 → 결과 → 증권 → 정비고 → 조종실 반드시」 — 조종실에 닿으면 풀림
         public void GoFlow(int to)
         {
+            if (to == 2) postRun = false;
             lobby = false;
             if (to == flow) return;
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
@@ -43,12 +45,13 @@ namespace SalvageRun.Orbit
         void NavKeys(Keyboard kb)
         {
             if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || loanOpen || lottoOpen || newsOpen || ModalUp) return;
-            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 2) GoFlow(sim.ShopOpen ? 5 : 3); else if (flow == 5) GoFlow(3); else if (flow == 4) GoFlow(2); }
-            if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 2) GoFlow(4); else if (flow == 3) GoFlow(sim.ShopOpen ? 5 : 2); else if (flow == 5) GoFlow(2); }
+            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 5) GoFlow(2); else if (flow == 2) GoFlow(3); else if (flow == 3 && !postRun) GoFlow(4); }
+            if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 4) GoFlow(3); else if (flow == 3) GoFlow(2); else if (flow == 2 && sim.ShopOpen) GoFlow(5); }
         }
 
         void Strip()
         {
+            if (flow == 2) postRun = false;                                   // 🧭 파산 · 엔딩 등으로 조종실에 바로 온 경우도 풀림
             var m0 = GUI.matrix; float v = ViewX;
             foreach (int f in Rooms)
             {
@@ -61,16 +64,15 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
                     bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 10-07 모니터 테 안으로
                     // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
-                    if (sim.ShopOpen) { if (NavTab(true, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), "", SweepGame.Amber)) GoFlow(5); }
-                    else if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
+                    if (!postRun && NavTab(false, Loc.T("증권으로"), "", new Color(0.62f, 0.94f, 0.75f))) GoFlow(4);   // 🧭 증권은 정비고 왼쪽
+                    if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 조종실 오른쪽
                 }
                 else if (f == 5)
                 {
                     if (!sim.ShopOpen) continue;
                     ShopRoom(); GUI.enabled = true;                              // 🛒 구입 확인 창이 막아 둔 것을 풀어 준다
                     // 가게 안내 줄은 뺐다 — 카드 머리를 덮었고, 고 영감 대화(dlg:shop)가 같은 말을 한다 (09-26)
-                    if (NavTab(false, Loc.T("정비고"), "", SweepGame.Amber)) GoFlow(3);
-                    if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
+                    if (NavTab(false, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 맨 오른쪽 — 왼쪽 옆이 조종실
                 }
                 else { StockRoom(); if (flow == 4 && sim.StockOpen && tutId == null) GuideOnce("stock", Loc.T("시세는 출동 중에만 변동 · 매매는 여기서, 출동 중엔 S로 시세만 확인")); }
             }

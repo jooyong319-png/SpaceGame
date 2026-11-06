@@ -149,10 +149,10 @@ namespace SalvageRun.Orbit
 
             // ⑤ ‹ 정비고로 · 증권 하러 가기 › — 화면 양옆 탭 (누르면 옆 방으로 슥)
             int canN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) if (sim.State(i) == NodeSt.Can) canN++;   // 10-31 가지 넷만 세어 무기 · 항로 · 연료 칸이 빠졌다
-            if (sim.ShopOpen) { if (NavTab(false, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), canN > 0 ? Loc.T("<color=#f2c14e>정비 ") + canN + (Loc.En && canN == 1 ? " node</color>" : Loc.T("칸</color>")) : "", SweepGame.Amber)) GoFlow(5); }   // 한 칸씩 — 정비고 ‹ 가게 ‹ 조종실 › 증권 (09-25 사장님: 곧장 정비고로 가니 이상하다)
-            else if (NavTab(false, Loc.T("정비고로"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
-            if (TourStage > 0 && dlgId == null) TourTab(TourStage == 2);         // 🧭 10-19 첫 출동 안내 — 갈 탭이 깜빡인다
-            if (NavTab(true, Loc.T("증권으로"), newStockBadge > 0 ? Loc.T("<color=#ff8a7a>새 주식 ") + newStockBadge + "</color>" : "", new Color(0.62f, 0.94f, 0.75f))) GoFlow(4);
+            if (NavTab(false, Loc.T("정비고로"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
+            if (sim.ShopOpen && NavTab(true, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), "", SweepGame.Amber)) GoFlow(5);   // 🧭 11-07 가게는 조종실 오른쪽
+            if (TourStage > 0 && dlgId == null) TourTab(false);   // 11-07 증권도 왼쪽         // 🧭 10-19 첫 출동 안내 — 갈 탭이 깜빡인다
+            // 🧭 11-07 증권은 정비고 왼쪽으로 옮김 — 조종실 오른쪽 탭 없음
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();

@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit
         public bool reduceMotion;
         public bool Blocking => sim != null && (sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || bayOpen || settingsOpen);
         bool WindowUp => loanOpen || lottoOpen || newsOpen || OfferUp || hireOpen || certOpen && flow == 1;   // 🥞 11-04 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
-        public bool ModalUp => settingsOpen || hireOpen || buyAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
+        public bool ModalUp => SdOn || settingsOpen || hireOpen || buyAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
 
         // 결산
         bool bankruptArmed; public bool newsOpen, manualFire = true;
@@ -64,7 +64,7 @@ namespace SalvageRun.Orbit
 
         public void OnRunEnd()
         {
-            bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1;
+            bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1; postRun = true;   // 🧭 11-07 결과 → 증권 → 정비고 → 조종실
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
             if (last.gateStock >= 0) { certOpen = true; certStampT = -1; }
             freeGot = sim.S.freeTix - freeAtGo; freePopAt = freeGot > 0 ? Time.unscaledTime + 1.6f : -1;   // 🎟 10-16 사장님 「공짜 복권 얻은 줄도 모르겠어 · 끝나면 바로 까게」   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
@@ -161,6 +161,7 @@ namespace SalvageRun.Orbit
         {
             if (sim == null) return;
             Styles();
+            SdSwallow();                                                       // 🎰 숏다운 중 — 입력을 삼킨다
             float asp = Screen.width / (float)Mathf.Max(1, Screen.height);
             if (asp < MinAspect) { scale = Screen.width / (RefH * MinAspect); vw = RefH * MinAspect; oy = (Screen.height / scale - RefH) / 2; }   // 📐 09-29 16:9보다 좁으면(16:10 · 4:3 · 5:4) 16:9 폭이 다 들어가게 줄이고 위아래는 띠 — 16:10 에서 증권 왼쪽 탭이 판 밑에 깔리고 설정 단추가 「시세 멈춤」을 덮었다
             else { scale = Screen.height / RefH; vw = Screen.width / scale; oy = 0; }
@@ -213,6 +214,7 @@ namespace SalvageRun.Orbit
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
             TutDraw();                                                         // 🎓 11-04 증권 · 정비고 첫 입장 튜토리얼
             DlgDraw();                                                         // 💬 맨 위
+            SdResult();                                                        // 🎰 11-07 숏다운 결판 판 — 무엇보다 위
             if (heldEv != EventType.Ignore) ev0.type = heldEv;
             VolumeButton();
         }

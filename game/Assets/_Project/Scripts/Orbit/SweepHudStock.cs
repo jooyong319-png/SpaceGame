@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
             StockRoomIn();
             GUI.enabled = en0;
             if (fr) RoomFrameEnd(Th.room);
-            if (NavTab(false, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
+            if (NavTab(true, Loc.T("정비고로"), "", SweepGame.Amber)) GoFlow(3);   // 🧭 11-07 증권은 맨 왼쪽 — 오른쪽 옆이 정비고
         }
         void StockRoomIn()
         {
@@ -145,6 +145,7 @@ namespace SalvageRun.Orbit
             }
 
             // ── 가운데 — 봉 차트 · 이동평균 · 거래량
+            if (sim.S.sdOn) { MS.sel = sim.S.sdStock; ordSide = 2; stTf = 0; }   // 🎰 걸려 있는 동안 그 종목 · 숏다운 탭 고정
             int si = Mathf.Clamp(MS.sel, 0, MS.st.Count - 1); var ss = MS.st[si]; var sd = Market.Defs[si];
             var cb = new Rect(X0 + 228, 54, 492, 380); Box(cb); tutChart = cb;
             double sch = mk.Change(si, 20), ref0 = ss.price / (1 + sch);
@@ -181,6 +182,7 @@ namespace SalvageRun.Orbit
             float lo2 = float.MaxValue, hi2 = float.MinValue, vmax = 1, vsum = 0; int iHi = 0, iLo = 0;
             for (int k = 0; k < n; k++) { if (cBuf[k].h > hi2) { hi2 = cBuf[k].h; iHi = k; } if (cBuf[k].l < lo2) { lo2 = cBuf[k].l; iLo = k; } vmax = Mathf.Max(vmax, vBuf[k]); vsum += vBuf[k]; }
             L(cb.x + 10, cb.y + 44, 480, Loc.T("<size=10><color=#8a93a3>시가 ") + Px(cBuf[0].o) + Loc.T("   고가 <color=") + UpHex + ">" + Px(hi2) + Loc.T("</color>   저가 <color=") + DnHex + ">" + Px(lo2) + Loc.T("</color>   거래량 ") + KNum.Fmt(vsum) + Loc.T("     <color=#f2c14e>— 5이평</color>  <color=#b69cff>— 20이평</color>") + (ss.shares > 0 ? Loc.T("  <color=#ffdf95>- - 내 평균</color>") : "") + "</color></size>");
+            if (sim.S.sdOn && sim.S.sdStock == si) { lo2 = Mathf.Min(lo2, (float)sim.SdDn); hi2 = Mathf.Max(hi2, (float)sim.SdUp); }   // 🎰 두 선이 차트 안에
             float pad = (hi2 - lo2) * 0.08f + 0.01f; float plo = lo2 - pad, phi = hi2 + pad;
             var g = new Rect(cb.x + 8, cb.y + 66, cb.width - 66, 212);
             var vr = new Rect(g.x, g.yMax + 8, g.width, 60);
@@ -196,6 +198,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, 0.06f); GUI.DrawTexture(new Rect(vr.x, vr.y - 4, vr.width, 1), white); GUI.color = Color.white;
             float cw = g.width / 48f; int off = 48 - n;
             float Cx(int k) => g.x + (off + k) * cw + cw / 2;
+            if (sim.S.sdOn && sim.S.sdStock == si) { int back = Mathf.FloorToInt((float)((MS.clock - sim.S.sdClock) / Market.CandleSec)); SdChartLines(g, v => Yp(v), si, Cx(Mathf.Clamp(n - 1 - back, 0, n - 1)) - cw / 2); }   // 🎰 건 봉부터 오른쪽으로만
             for (int k = 0; k < n; k++)
             {
                 var c = cBuf[k]; float cx = Cx(k); bool up = c.c >= c.o;
@@ -276,16 +279,17 @@ namespace SalvageRun.Orbit
             }
             // 주문
             float oy = obOpen ? mid.yMax + 2 + 5 * 17 + 8 : ob.y + 32;
-            float hw = (ob.width - 16) / 2;
-            for (int k = 0; k < 2; k++)
+            float hw = (ob.width - 16) / 3;   // 🎰 11-07 매수 · 매도 · 숏다운
+            for (int k = 0; k < 3; k++)
             {
                 var tb = new Rect(ob.x + 8 + k * hw, oy, hw, 26);
                 bool on = ordSide == k;
-                GUI.color = on ? (k == 0 ? new Color(0.28f, 0.09f, 0.09f) : new Color(0.08f, 0.14f, 0.3f)) : new Color(0.09f, 0.11f, 0.15f); GUI.DrawTexture(tb, white); GUI.color = Color.white;
-                Lbl(tb, "<size=13><b>" + (on ? (k == 0 ? "<color=#ff8a8a>" : "<color=#8ab4ff>") : "<color=#5f6878>") + (k == 0 ? Loc.T("매수") : Loc.T("매도")) + "</color></b></size>", center);
+                GUI.color = on ? (k == 0 ? new Color(0.28f, 0.09f, 0.09f) : k == 1 ? new Color(0.08f, 0.14f, 0.3f) : new Color(0.3f, 0.22f, 0.05f)) : new Color(0.09f, 0.11f, 0.15f); GUI.DrawTexture(tb, white); GUI.color = Color.white;
+                Lbl(tb, "<size=13><b>" + (on ? (k == 0 ? "<color=#ff8a8a>" : k == 1 ? "<color=#8ab4ff>" : "<color=#ffdf95>") : "<color=#5f6878>") + (k == 0 ? Loc.T("매수") : k == 1 ? Loc.T("매도") : Loc.T("숏다운")) + "</color></b></size>", center);
                 if (Bt(tb, GUIContent.none, GUIStyle.none)) { ordSide = k; OrbitSfx.Play("tick", 0.3f); }
             }
             oy += 32;
+            if (ordSide == 2) SdOrder(ob, oy, si, ss.price); else {
             double fee = sim.StockFee;
             double money = System.Math.Floor(S.cash * ordFrac), shBuy = money * (1 - fee) / System.Math.Max(0.01, ss.price);
             double shSell = ss.shares * ordFrac, got = shSell * ss.price * (1 - fee);
@@ -321,6 +325,7 @@ namespace SalvageRun.Orbit
 
             if (buyLock) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Fit(Loc.T("<color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>"), 10, ob.width - 8, center, 8), center);
             else if (open) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Loc.T("<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동 중엔 매매 잠김</color></size>"), center);
+            }   // 🎰 숏다운 탭이 아닐 때만 주문
             // ⏸ 차트 위 — 지금은 멈춰 있다
             if (open && new Rect(top.xMax - 150, top.y + 2, 150, 34).Contains(Event.current.mousePosition))   // 10-20 뺄 것 16 — 위 「■ 시세 멈춤」과 같은 말이라 마우스 올릴 때만
             {
