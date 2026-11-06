@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
             oy += 36;
             Lbl(new Rect(x + 2, oy, w, 18), "<size=12><color=#9ff0bf>" + Loc.T("위 선 ") + Px((float)SweepSim.SdUpOf(price, si, lev)) + " · +" + KNum.Fmt(stake * (lev - 1)) + "</color></size>", label);
             Lbl(new Rect(x + 2, oy + 18, w, 18), "<size=12><color=#ff8a7a>" + Loc.T("청산선 ") + Px((float)SweepSim.SdDnOf(price, si)) + " · -" + KNum.Fmt(stake) + "</color></size>", label);
-            Lbl(new Rect(x, oy + 18, w - 2, 18), "<size=11><color=#8a93a3>" + Loc.T("확률 약 ") + Mathf.RoundToInt(100f / lev) + "%</color></size>", rR ?? label);
+            Lbl(new Rect(x, oy + 18, w - 2, 18), "<size=11><color=#8a93a3>" + Loc.T("성공 약 ") + Mathf.RoundToInt(100f / lev) + "%</color></size>", rR ?? label);
             oy += 44;
             var go = new Rect(x, oy, w, 38);
             bool held = sim.SdHeld(si), can = sim.SdCan(stake) && !held;
@@ -109,6 +109,7 @@ namespace SalvageRun.Orbit
         {
             if (sdResT < 0) return;
             float t = Time.unscaledTime - sdResT;
+            if (t > 4f) { sdResT = -1; return; }                               // 4초 뒤 저절로 닫힘
             string big2 = sdRes > 0 ? "<color=#ffdf95>" + Loc.T("익절!") + "  +" + KNum.Fmt(sdResPay) + "</color>" : "<color=#ff8a7a>" + Loc.T("청산") + "  -" + KNum.Fmt(sdResStake) + "</color>";
             title.fontSize = 34; float bw2 = title.CalcSize(new GUIContent(big2)).x + 80;
             float sc = reduceMotion ? 1 : Mathf.Lerp(1.4f, 1f, Mathf.Clamp01(t / 0.2f));

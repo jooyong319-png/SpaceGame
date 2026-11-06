@@ -2438,3 +2438,7 @@ han|중요한 거 하나! 시세는 *대표님이 출동 나가면 멈춰요*. �
 수수료 0.6 · 0.3 · 0% · 배당 증가	Fee 0.6 · 0.3 · 0% · more dividends
 공격 적중 시 가끔(0.5%) 보유 종목 하나 +1% · 출동 뒤 시세에 반영	Hits sometimes (0.5%) push a held stock +1% · applied after the run
 누르면 건너뛰기	Click to skip
+성공 약 	Win ~
+대출 가능	Loans left
+대출로 납부 · 	Pay with loan · 
+갚을 빚 +	Debt +

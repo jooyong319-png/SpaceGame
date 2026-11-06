@@ -391,8 +391,8 @@ namespace SalvageRun.Orbit
             }
             // 숫자 셋
             float cx = r.x + 24, cw = (r.width - 48) / 3;
-            string[] k = { Loc.T("갚을 빚"), Loc.T("남은 대출"), Loc.T("가진 오르브") };
-            string[] v = { KNum.Fmt(S.debt), sim.LoansLeft + " / " + SweepSim.LoanMax, KNum.Fmt(S.cash) };
+            string[] k = { Loc.T("갚을 빚"), Loc.T("대출 가능"), Loc.T("가진 오르브") };
+            string[] v = { KNum.Fmt(S.debt), sim.LoansLeft + (Loc.En ? "" : "회"), KNum.Fmt(S.cash) };
             for (int i = 0; i < 3; i++)
             {
                 var cr = new Rect(cx + i * cw + 4, r.y + 72, cw - 8, 60);
@@ -404,13 +404,13 @@ namespace SalvageRun.Orbit
             float by = r.y + 146;
             bool canLoan = sim.LoanCap > 0;
             GUI.enabled = canLoan;
-            if (Bt(new Rect(cx + 4, by, 328, 36), canLoan ? Fit(Loc.T("청구서 금액 빌려 납부 +") + KNum.Fmt(sim.LoanCap), 12, 318, center, 9) : Loc.T("<size=12>대출 불가</size>"), btnC)) RequestLoan(sim.LoanCap, true);
+            if (Bt(new Rect(cx + 4, by, 328, 36), canLoan ? Fit(Loc.T("대출로 납부 · ") + KNum.Fmt(sim.LoanCap), 12, 318, center, 9) : Loc.T("<size=12>대출 불가</size>"), btnC)) RequestLoan(sim.LoanCap, true);
             GUI.enabled = S.debt > 0 && S.cash > 0;
             if (Bt(new Rect(cx + 340, by, 168, 36), (S.debt > 0 ? Loc.T("<size=12>빚 갚기 −") + KNum.Fmt(System.Math.Min(S.cash, S.debt)) + "</size>" : Loc.T("<size=12>갚을 빚 없음</size>")), btnC)) Repay();
             GUI.enabled = true;
             string why = S.bill >= SweepSim.Bills.Length - 1 ? Loc.T("<color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color>")
                        : sim.LoansLeft <= 0 ? Loc.T("<color=#ff9b8f>이 회사 대출 3번 다 씀 · 파산하면 새 회사에서 다시 3번</color>")
-                       : "<color=#ffb3a8>" + Loc.T("빚 +") + KNum.Fmt(sim.LoanCap * SweepSim.LoanMult) + "</color>";
+                       : "<color=#ffb3a8>" + Loc.T("갚을 빚 +") + KNum.Fmt(sim.LoanCap * SweepSim.LoanMult) + "</color>";
             Lbl(new Rect(cx + 4, by + 37, 328, 20), Fit(why, 11, 324, center, 8), center);
             // 내역
             float hy = by + 64;

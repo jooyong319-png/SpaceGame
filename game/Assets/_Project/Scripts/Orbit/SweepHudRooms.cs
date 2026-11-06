@@ -34,6 +34,7 @@ namespace SalvageRun.Orbit
         public void GoFlow(int to)
         {
             if (to == 2) postRun = false;
+            sdResT = -1; payHold = 0;                                          // 11-07 GPT — 레버리지 결과 판 · 납부 게이지는 방을 옮기면 닫힘
             lobby = false;
             if (to == flow) return;
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
