@@ -39,7 +39,6 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
             if (!clean && !M.endless) SpawnGate();                            // 🛰 관문 — 가장 먼 행성에서만
             if (Lv("q_rock") > 0 && !clean && Rnd() < 0.35) r.rockT = Rnd(5, 12);
-            r.roam = Lv("r_roam") > 0 && !clean && S.lastOrbit >= 0 && S.lastOrbit != S.orbit;   // 🆕 순회 회수
             // 사건 — 10~14초, 22~26초 (연료 40 넘을 때만)
             var ev = o.events;
             if (S.bill >= 1 || clean)                                     // 판 중 사건 — 첫 청구서를 갚은 뒤부터 (09-26 조작부터 익히게)
@@ -90,10 +89,10 @@ namespace SalvageRun.Orbit.Sim
             new Species { name = Loc.T("통신 위성"),        art = "junk_sat_comm",     kind = Sat,    tier = 0 },
             new Species { name = Loc.T("달 착륙선 잔해"),   art = "junk_sat_lander",   kind = Sat,    tier = 1 },
             new Species { name = Loc.T("가스 결정"),        art = "junk_chip_gas",     kind = Chip,   tier = 4 },
-            new Species { name = Loc.T("압축 위성"),        art = "junk_vault_bank",   kind = Vault,  tier = 0 },
-            new Species { name = Loc.T("압축 고철"),        art = "junk_vault",        kind = Vault,  tier = 2 },
-            new Species { name = Loc.T("황동 덩어리"),        art = "junk_vault_gold",   kind = Vault,  tier = 4 },
-            new Species { name = Loc.T("고대 압축 고철"),        art = "junk_vault_ancient", kind = Vault, tier = 7 },
+            new Species { name = Loc.T("은행 위성"),        art = "junk_vault_bank",   kind = Vault,  tier = 0 },
+            new Species { name = Loc.T("금고 위성"),        art = "junk_vault",        kind = Vault,  tier = 2 },
+            new Species { name = Loc.T("금괴 캡슐"),        art = "junk_vault_gold",   kind = Vault,  tier = 4 },
+            new Species { name = Loc.T("고대 금고"),        art = "junk_vault_ancient", kind = Vault, tier = 7 },
             new Species { name = Loc.T("정거장 모듈"),      art = "junk_big_station",  kind = Big,    tier = 0 },
             new Species { name = Loc.T("채굴 플랫폼"),      art = "junk_big_mine",     kind = Big,    tier = 2 },
             new Species { name = Loc.T("원반 정거장"),      art = "junk_big",          kind = Big,    tier = 3 },
@@ -102,24 +101,24 @@ namespace SalvageRun.Orbit.Sim
             new Species { name = Loc.T("얼음 화물선"),      art = "junk_big_ice",      kind = Big,    tier = 7 },
             new Species { name = Loc.T("외계 유물"),        art = "junk_big_relic",    kind = Big,    tier = 8 },
             new Species { name = Loc.T("폭풍 속 탐사차"),   art = "junk_sig_rover",    kind = Sat,    tier = 99 },   // 🪐 행성 특성 전용 (99 = 무작위로 안 나옴)
-            new Species { name = Loc.T("월면 압축 고철"),        art = "junk_sig_moonvault", kind = Vault, tier = 99 },
+            new Species { name = Loc.T("월면 금고"),        art = "junk_sig_moonvault", kind = Vault, tier = 99 },
             new Species { name = Loc.T("광맥 소행성"),      art = "junk_sig_ore",      kind = Big,    tier = 99 },
             new Species { name = Loc.T("고리 얼음 덩이"),   art = "junk_sig_ice",      kind = Rocket, tier = 99 },
             // 🪐 09-27 사장님 「어느 순간부터 쓰레기 종류가 고정」 — 등급이 카이퍼(8)까지뿐이라 새 행성 셋에선 카이퍼 잔해만 나왔다 (픽셀랩)
             new Species { name = Loc.T("혜성 얼음 조각"),   art = "junk_oort_chip",    kind = Chip,   tier = 9 },
             new Species { name = Loc.T("얼어붙은 관측 위성"), art = "junk_oort_sat",   kind = Sat,    tier = 9 },
             new Species { name = Loc.T("혜성 포획 로켓"),   art = "junk_oort_rocket",  kind = Rocket, tier = 9 },
-            new Species { name = Loc.T("얼음 속 압축 고철"),     art = "junk_oort_vault",   kind = Vault,  tier = 9 },
+            new Species { name = Loc.T("얼음 속 금고"),     art = "junk_oort_vault",   kind = Vault,  tier = 9 },
             new Species { name = Loc.T("혜성 채굴선"),      art = "junk_oort_big",     kind = Big,    tier = 9 },
             new Species { name = Loc.T("플라스마 결정"),    art = "junk_helio_chip",   kind = Chip,   tier = 10 },
             new Species { name = Loc.T("태양풍 측정기"),    art = "junk_helio_sat",    kind = Sat,    tier = 10 },
             new Species { name = Loc.T("빛돛 로켓"),        art = "junk_helio_rocket", kind = Rocket, tier = 10 },
-            new Species { name = Loc.T("자기장 압축 고철"),      art = "junk_helio_vault",  kind = Vault,  tier = 10 },
+            new Species { name = Loc.T("자기장 금고"),      art = "junk_helio_vault",  kind = Vault,  tier = 10 },
             new Species { name = Loc.T("태양 돛 잔해"),     art = "junk_helio_big",    kind = Big,    tier = 10 },
             new Species { name = Loc.T("암흑 물질 조각"),   art = "junk_inter_chip",   kind = Chip,   tier = 11 },
             new Species { name = Loc.T("성간 신호탑"),      art = "junk_inter_sat",    kind = Sat,    tier = 11 },
             new Species { name = Loc.T("세대선 엔진"),      art = "junk_inter_rocket", kind = Rocket, tier = 11 },
-            new Species { name = Loc.T("외계 고철 덩어리"),   art = "junk_inter_vault",  kind = Vault,  tier = 11 },
+            new Species { name = Loc.T("외계 보물 상자"),   art = "junk_inter_vault",  kind = Vault,  tier = 11 },
             new Species { name = Loc.T("외계 모선 파편"),   art = "junk_inter_big",    kind = Big,    tier = 11 },
         };
         public int Rank => Math.Max(0, Array.IndexOf(OrbitOrder, S.orbit));      // 가까운 → 먼 순위
@@ -252,7 +251,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 var p = r.pend[i]; if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
-                if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }   // wid — 궤도 포격 · 채찍 끝 · 홀로 포대도 제 몫으로 센다
+                if (p.dk > 0) { ShellBurst(p.x, p.y, p.R, p.dk); continue; }
                 blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; wMul = p.mul; DoBlast(p.x, p.y, p.R * BlastK); wMul = 1; dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;
@@ -289,7 +288,6 @@ namespace SalvageRun.Orbit.Sim
             if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
             VolleyTick(dt);                                                    // 10-31 Claw 밖으로 — 커서가 전탄 단추 위면 조준이 꺼져 발사가 멈췄다
             Mines(dt);
-            HoloTick(dt);                                                      // 🛰 홀로 포대 (11-05)
             if (r.magHole > 0) { r.magHole -= dt; if (r.magHole <= 0 && !r.holding && r.fuel > 0) { r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.magX; r.hy = r.magY; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 1); } }   // 자석 각성 — 모인 자리에 블랙홀                           // 블랙홀이 열려 있어도 빔은 계속
             Drones(dt);
             if (r.orbs.Count > 0) OrbTick(dt);                                  // ⚡ 전격선
@@ -302,7 +300,7 @@ namespace SalvageRun.Orbit.Sim
                 var p = r.pend[i];
                 if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
-                if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }   // wid — 궤도 포격 · 채찍 끝 · 홀로 포대도 제 몫으로 센다        // 🎆 분열탄선 포탄 · 파편
+                if (p.dk > 0) { ShellBurst(p.x, p.y, p.R, p.dk); continue; }        // 🎆 분열탄선 포탄 · 파편
                 blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; wMul = p.mul; DoBlast(p.x, p.y, p.R * BlastK); wMul = 1; dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;

@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit.Sim
         public bool PayBill()
         {
             if (!R.over || S.bill >= Bills.Length || S.cash < BillAmount) return false;
-            Spend.bill += BillAmount; Eco("청구서", "bill" + (S.bill + 1), 1, S.cash, S.cash - BillAmount, BillAmount);
+            Spend.bill += BillAmount;
             S.cash -= BillAmount;
             FinishBill();
             return true;
@@ -20,12 +20,12 @@ namespace SalvageRun.Orbit.Sim
         {
             var b = Bills[S.bill];
             S.creditPending += b.credit;
-            S.bill++;   // ♻ 11-04 코어(옛 열쇠)는 관문에서만 ·                                              // 🔑 청구서마다 열쇠 1 (파산 없이도 조금씩 열린다)
+            S.bill++; S.keys++;                                              // 🔑 청구서마다 열쇠 1 (파산 없이도 조금씩 열린다)
             S.overdue = false; S.overRuns = 0; S.billAmount = -1;
             S.billDue = S.bill < Bills.Length ? Bills[S.bill].due + Lv("e_talk") : 0;
             string nid = "bill" + S.bill;
             AddNews(nid);
-            Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 · ") + b.perk + Loc.T(" · 코어 +1"));
+            Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 · ") + b.perk + Loc.T(" · 열쇠 +1"));
             RollOffer();                                                     // 🎁 스테이지 보상
             if (S.bill % MerchantEvery == 0) MerchantArrive();               // 🧳 청구서 두 장마다 상인
             CheckClean();
@@ -36,7 +36,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.over || !CanBankrupt) return false;
             M.history.Add(new PastCompany { company = M.company, bill = S.bill, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60 });
             M.credit += S.creditPending * CreditK;
-            M.bankrupt++; Eco("파산", "bill" + S.bill, S.runs, S.debt, 0, S.cash);
+            M.bankrupt++;
             AddNews(M.bankrupt == 1 ? "bankrupt1" : M.bankrupt == 2 ? "bankrupt2" : null, Loc.T("궤도 청소부 (") + M.company + Loc.T("대), 출동 ") + S.runs + Loc.T("번 만에 파산"), S.bill <= 0 ? Loc.T("청구서를 한 장도 못 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.") : Loc.T("청구서 ") + S.bill + Loc.T("장을 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다."));   // 10-11 0장이면 「청구서 0장을 갚고」가 됐다
             M.company++;
             double carry = Lv("x_bh_eco") > 0 ? Math.Floor(S.cash * 0.1) : 0; int keepPart = -1;
@@ -44,9 +44,9 @@ namespace SalvageRun.Orbit.Sim
             scratchWin = -1; ScratchText = null;   // 11-01 안 긁은 복권 당첨을 새 회사로 들고 갔다
             S = new SweepState { startedAt = M.playSeconds, layout = 2 };   // layout 2 — 빠뜨리면 다음에 켤 때 밀린 옛 저장으로 알고 칸을 옮겼다 (09-25 테스트 짜다 발견)
             if (carry > 0) S.cash += carry;
-            S.cash += 60 * Up(3); S.billDue += Up(6); S.startUp = new[] { Up(3), Up(11), Up(6) }; ApplyPerm();   // 🛠 영구 강화 — 예비 열쇠 · 시작 돈 · 첫 기한 (열쇠 이월 · 파산 열쇠는 09-26 §7 로 뺐다)
+            S.keys += Up(11); S.cash += 60 * Up(3); S.billDue += Up(6); S.startUp = new[] { Up(3), Up(11), Up(6) }; ApplyPerm();   // 🛠 영구 강화 — 예비 열쇠 · 시작 돈 · 첫 기한 (열쇠 이월 · 파산 열쇠는 09-26 §7 로 뺐다)
             if (keepPart >= 0) S.parts[Parts.Defs[keepPart].slot] = keepPart;   // ◆ 파산 보험 — 돈 10% · 제일 좋은 부품 하나
-            MakeMarket(); if (Up(11) > 0) Mk.AddScrap(0, 60 * Up(11));   // ♻ 시작 고철
+            MakeMarket();
             M.careerOpen = true;
             Preview();
             if (M.company == 2) AddNews("company2");
@@ -102,7 +102,7 @@ namespace SalvageRun.Orbit.Sim
             new Story { id = "company2", kind = "us", head = Loc.T("망한 이름 그대로, 다시 문 열어"), body = Loc.T("「이번엔 다르다.」 주식회사 궤도 청소부 (2대)가 같은 배, 같은 빚, 조금 더 능숙한 조종사로 다시 출범했다.") },
             new Story { id = "bill4", kind = "us", head = Loc.T("청소선 보험료 두 배로 — 보험사는 케슬러 보험"), body = Loc.T("큰 잔해를 건드리려면 보험이 필수다. 업계 유일의 청소선 보험사는 케슬러 보험. 보험료는 올해만 두 번 올랐다.") },
             new Story { id = "bill5", kind = "world", head = Loc.T("청소선 조종사, 인기 직업 7위"), body = Loc.T("「빚만 없으면 1위」라는 댓글이 가장 많은 추천을 받았다.") },
-            new Story { id = "bill6", kind = "us", head = Loc.T("정지궤도 압축 고철, 주인은 누구?"), body = Loc.T("정지궤도를 가득 메운 금빛 위성들. 등록부에는 소유자 대신 담보 번호만 적혀 있다.") },
+            new Story { id = "bill6", kind = "us", head = Loc.T("정지궤도 금고 위성, 주인은 누구?"), body = Loc.T("정지궤도를 가득 메운 금빛 위성들. 등록부에는 소유자 대신 담보 번호만 적혀 있다.") },
             new Story { id = "bankrupt2", kind = "us", head = Loc.T("궤도 청소부 (2대)도 파산 — 「이 회사는 망해도 온다」"), body = Loc.T("업계 반응은 엇갈린다. 「미련하다」와 「무섭다」. 케슬러 금융은 논평을 거부했다.") },
             new Story { id = "bill7", kind = "us", head = Loc.T("케슬러 금융, 할부 금리 인상 — 「한 업체 때문」"), body = Loc.T("케슬러 금융은 업체 이름을 밝히지 않았다. 다만 「망해도 다시 오는 회사가 있다」고 덧붙였다.") },
             new Story { id = "bill8", kind = "us", head = Loc.T("청소선 할부 완납 — 케슬러 금융 창사 이래 처음"), body = Loc.T("마지막 할부금이 들어왔다. 청소선은 이제 조종사의 것이다. 케슬러 금융은 「확인 중」이라고만 답했다.") },
@@ -110,7 +110,7 @@ namespace SalvageRun.Orbit.Sim
             new Story { id = "s1", kind = "scoop", head = Loc.T("추심선, 궤도에 잔해 버리는 모습 포착"), body = Loc.T("한 청소선의 블랙박스에 찍힌 영상이다. 붉은 추심선이 중궤도를 지나며 폐연료 탱크 수십 개를 떨어뜨린다. 버린 자리는 다음 날 「청소 구역」으로 지정됐다.") },
             new Story { id = "s2", kind = "scoop", head = Loc.T("케슬러 발사 · 금융 · 보험, 등기 주소가 같다"), body = Loc.T("세 회사는 같은 건물 12층, 13층, 14층을 쓴다. 엘리베이터는 하나다.") },
             new Story { id = "s3", kind = "scoop", head = Loc.T("궤도 청소부 (0대) 사장 인터뷰"), body = Loc.T("「할부는 끝까지 갚아라. 그래야 배가 네 것이 된다. 나는 못 했다.」 — 첫 번째 궤도 청소부 사장이 처음으로 입을 열었다.") },
-            new Story { id = "s4", kind = "scoop", head = Loc.T("압축 고철 속은 비어 있었다 — 담보 서류만"), body = Loc.T("압축 고철 수백 기가 대출 담보로 궤도에 「보관」 중이다. 부서진 압축 고철 안에서 나온 건 금이 아니라 서류 뭉치였다.") },
+            new Story { id = "s4", kind = "scoop", head = Loc.T("금고 위성 속은 비어 있었다 — 담보 서류만"), body = Loc.T("금고 위성 수백 기가 대출 담보로 궤도에 「보관」 중이다. 부서진 금고 안에서 나온 건 금이 아니라 서류 뭉치였다.") },
             new Story { id = "s5", kind = "scoop", head = Loc.T("내부 문서: 「쓰레기 1% 늘 때 대출 3% 는다」"), body = Loc.T("케슬러 그룹 전략 회의록이 새어 나왔다. 궤도가 더러울수록 청소선이 팔리고, 청소선이 팔릴수록 대출이 나간다.") },
             new Story { id = "s6", kind = "scoop", head = Loc.T("추심선 선장 익명 인터뷰 — 「우린 치우러 가는 게 아니다」"), body = Loc.T("「딱지를 붙이고, 가끔은 떨어뜨리고 온다. 회사가 그러라고 한다.」 그는 이번 달을 끝으로 그만둔다고 했다.") },
         };

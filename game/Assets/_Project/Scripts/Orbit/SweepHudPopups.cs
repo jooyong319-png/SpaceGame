@@ -24,8 +24,7 @@ namespace SalvageRun.Orbit
             if (st == NodeSt.Locked && SweepSim.Ring4(n.id) && sim.Lv("p_jup") <= 0) return Loc.T("목성 항로 먼저");
             if (st == NodeSt.Locked && z > sim.ZoneOpen) return SweepSim.ZoneName[z] + Loc.T(" 항로 먼저");
             if (st == NodeSt.Hidden) return Loc.T("앞 칸 먼저");
-            if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) return Loc.T("코어 없음");
-            if (!SweepSim.TilesUseCash && sim.Mk != null) return Market.Defs[sim.ZoneScrap(i)].name + Loc.T(" 부족 · ") + KNum.Fmt(System.Math.Ceiling(sim.TileCost(i) - sim.ScrapHave(i)));   // ♻ 11-05 칸은 고철로 산다 — 「돈 부족」이 떴다
+            if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) return Loc.T("열쇠 없음");
             return Loc.T("돈 부족 · ") + KNum.Fmt(sim.TileCost(i) - sim.S.cash);
         }
         void BuyFxDraw()
@@ -53,7 +52,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
 
-        // ⚔ 무기 단추 — 정비소 왼쪽 위. 산 무기만 (무기고를 사야 보인다)
+        // ⚔ 무기 단추 — 정비고 왼쪽 위. 산 무기만 (무기고를 사야 보인다)
         /// <summary>⚔ 무기 고르기 — 평소엔 「무기 ▾」 한 칸, 누르면 산 무기 목록이 펼쳐진다 (아홉 개가 트리를 덮지 않게)</summary>
         // 🔫 무기 효과판 — 산 무기와 발동 확률 (09-24: 무기를 골라 끼우던 목록을 없앴다)
         void WeaponBar(Rect r)

@@ -119,8 +119,8 @@ namespace SalvageRun.Orbit
         string LuckLine()
         {
             int p = sim.Lv("a_auto"), c = sim.Lv("a_ins");
-            return (p > 0 ? Loc.T("<color=#ffdf95>개미의 기도</color> <color=") + UpHex + Loc.T(">회복 기준 0.8</color>") : Loc.T("<color=#3f4652>개미의 기도 · 잠김</color>")) + "   " +
-                   (c > 0 ? Loc.T("<color=#9ff0bf>행운의 부적 ") + c + Loc.T("</color> <color=#8a93a3>나쁜 속보 ") + new[] { 0, 60, 70, 80 }[Mathf.Min(3, c)] + Loc.T("% 회피</color>") : Loc.T("<color=#3f4652>행운의 부적 · 잠김</color>"));
+            return (p > 0 ? Loc.T("<color=#ffdf95>개미의 기도</color> <color=") + UpHex + Loc.T(">내 종목 ↑</color>") : Loc.T("<color=#3f4652>개미의 기도 · 잠김</color>")) + "   " +
+                   (c > 0 ? Loc.T("<color=#9ff0bf>행운의 부적 ") + c + Loc.T("</color> <color=#8a93a3>나쁜 속보 ") + new[] { 0, 60, 70, 80 }[Mathf.Min(3, c)] + Loc.T("% 피하기</color>") : Loc.T("<color=#3f4652>행운의 부적 · 잠김</color>"));
         }
 
     }

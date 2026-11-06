@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
         {
             public Color32 bg, plate, rim, edge, deskTop, deskBot;          // 조종실 벽 (BuildHull)
             public Color rivet, plateCol, bezel, screen;                     // 리벳 · 계기판
-            public Color room, scan, bayTint;                                // 방 바탕 · 주사선 · 정비소 덧칠
+            public Color room, scan, bayTint;                                // 방 바탕 · 주사선 · 정비고 덧칠
             public Color btnFace, btnHover, btnWall, btnGlow; public string btnInk;   // 출동 단추
             public Color accent;                                             // 테두리 · 탭 강조
             public int deco;                                                 // 창틀 무늬 — 0 없음 · 1 경고 줄무늬 · 2 밧줄 · 3 군용 (남색에 하늘색 선) · 4 붉은 화살 · 5 성에 · 6 주황 띠

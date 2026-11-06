@@ -224,7 +224,7 @@ namespace SalvageRun.Orbit
             if (k == SweepSim.Chip) { var c = chipPx[(id & 0x7fffffff) % 3]; return c; }
             return k > 0 && k < junkPx.Length ? junkPx[k] : null;
         }
-        static readonly string[] TurName = { "claw", "clus", "bolt", "vac", "mine", "holo", "clus", "mag", "rail" };   // 11-05 1 궤도 포격 = 옛 분열탄 포대 · 5 홀로 포대 (냉동 포대를 초록으로)
+        static readonly string[] TurName = { "claw", "laser", "bolt", "vac", "mine", "frz", "clus", "mag", "rail" };
         static readonly float[] TurW = { 44, 56, 56, 40, 22, 48, 90, 50, 60 };     // 시안 px 가로 — 포신 끝이 sim 포구 길이에 오도록
         static readonly Sprite[] turSpr = new Sprite[9]; static readonly bool[] turTried = new bool[9];
         static Sprite TurSprite(int w) { if (w < 0 || w > 8) return null; if (!turTried[w]) { turTried[w] = true; turSpr[w] = Resources.Load<Sprite>("ship/turret_" + TurName[w]); } return turSpr[w]; }
@@ -258,7 +258,7 @@ namespace SalvageRun.Orbit
             sim.MountPx(w, turFire, out _, out _, out var tx, out var ty);
             var p = PxToWorld(tx, ty); Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150; return p;
         }
-        public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.82f, 0.4f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.55f, 1f, 0.55f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, _ => new Color(1f, 0.76f, 0.35f) };
+        public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, _ => new Color(1f, 0.76f, 0.35f) };
         void DrawTurret(bool on)
         {
             turN = 0;
@@ -300,7 +300,7 @@ namespace SalvageRun.Orbit
                 else switch (w)
                 {
                     case 0: { var b = B(0); float a = A(0);
-                        if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>(sim.Ship == 1 ? "ship/turret_scatter" : sim.Ship == SweepSim.LaserShip ? "ship/turret_laser" : "ship/turret_claw") ?? Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
+                        if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>(sim.Ship == 1 ? "ship/turret_scatter" : "ship/turret_claw") ?? Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
                         if (turClawSpr != null) { TSprite(turClawSpr, TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); break; }   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
                         TDisc(b, 28, new Color(0.106f, 0.133f, 0.176f), 0); TBarrel(b, a, 52, 16, c, recoil[0]); break; }
                     case 1: for (int i = 0; i < n; i++) { var b = B(i); TBox(TW((float)M[i * 3], 666), 56, 32, 0, edge, -2); TBox(TW((float)M[i * 3], 666), 52, 28, 0, plateC, -1); TDisc(b, 16, new Color(0.106f, 0.133f, 0.176f), 0);
@@ -430,13 +430,6 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case 7: p.sr.color = new Color(p.c.r, p.c.g, p.c.b, p.c.a * (1 - k)); break;
-                    case 13:     // 매 프레임 다시 그리는 선 — 흐려지지 않는다 (11-06)
-                    {
-                        tr.position = (p.a + p.b) / 2; var d13 = p.b - p.a;
-                        tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d13.y, d13.x) * Mathf.Rad2Deg);
-                        tr.localScale = new Vector3(d13.magnitude / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
-                        break;
-                    }
                     case 9:      // 산탄 알 — 포구에서 닿는 자리까지 짧은 굵은 선이 날아간다
                     {
                         float u = Mathf.Clamp01(p.age / Mathf.Max(0.01f, p.life - 0.05f)), h = Mathf.Min(1, u), tl = Mathf.Clamp01(u - 0.4f);

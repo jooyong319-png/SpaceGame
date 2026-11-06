@@ -16,7 +16,7 @@ static class Hand
 
     public static void Load()
     {
-        if (Environment.GetEnvironmentVariable("HAND") != "1") return;   // 11-06 자동 발사 — 손 기록은 이제 안 쓴다 (HAND=1 이면 옛 방식)
+        if (Environment.GetEnvironmentVariable("HAND") == "0") return;
         // 🖱 10-18 빌드 기록만 (playlog.tsv + 칸이 바뀌며 옮겨 둔 playlog_old_*.tsv). 에디터 기록은 캡처 · 시험 판이 섞여 손이 거의 안 누른 것처럼 나왔다
         string bd = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "jooco", "Orbit Sweeper");
         var paths = Directory.Exists(bd) ? Directory.GetFiles(bd, "playlog*.tsv").ToList() : new List<string>();

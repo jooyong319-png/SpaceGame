@@ -6,7 +6,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 09-24 사장님 시안 확정 — 조종실 양옆이 방이다: 정비소(왼쪽) ← 조종실 → 증권(오른쪽), 화살표를 누르면 화면이 슥 밀린다.
+    /// 09-24 사장님 시안 확정 — 조종실 양옆이 방이다: 정비고(왼쪽) ← 조종실 → 증권(오른쪽), 화살표를 누르면 화면이 슥 밀린다.
     /// 청구서는 조종대 위 홀로그램 (C안) · [납부] 한 번 · 모자라면 [대출로] → 계약서.
     /// 증권 방 = 진짜 증권 앱처럼: 종합지수 · 종목표 · 봉 차트(6초/30초/1분) + 이동평균 · 거래량 · 호가 · 주문 · 잔고 · 속보. 한국식 색 (오름 빨강 · 내림 파랑).
     /// </summary>
@@ -15,7 +15,7 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 좌우로 밀리는 세 방
         int slideFrom = -1; float slideAt = -9;
         const float SlideLen = 0.45f;
-        static readonly int[] Rooms = { 3, 5, 2, 4 };                         // 정비소 · 🏪 가게 · 조종실 · 증권 (가게는 사야 생긴다)
+        static readonly int[] Rooms = { 3, 5, 2, 4 };                         // 정비고 · 🏪 가게 · 조종실 · 증권 (가게는 사야 생긴다)
         float RoomX(int f) => f == 3 ? (sim.ShopOpen ? -2 : -1) : f == 5 ? -1 : f == 4 ? 1 : 0;
         float ViewX
         {
@@ -32,12 +32,11 @@ namespace SalvageRun.Orbit
 
         public void GoFlow(int to)
         {
-            if (to == 4 && flow != 4 && sim.Mk != null && sim.S.orbit >= 0 && sim.S.orbit < sim.Mk.M.st.Count && sim.Mk.M.st[sim.S.orbit].shares >= 1) sim.Mk.M.sel = sim.S.orbit;   // 📈 11-06 GPT — 거래소에 들어가면 방금 다녀온 행성 종목
             lobby = false;
             if (to == flow) return;
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
             slideFrom = strip ? flow : -1; slideAt = Time.unscaledTime; flow = to;
-            if (to == 3) for (int i = 1; i <= 6; i++) if (!sim.M.flags.Contains("bayv" + i)) { sim.M.flags.Add("bayv" + i); break; }   // 정비소 몇 번째 — 범례는 다섯 번까지
+            if (to == 3) for (int i = 1; i <= 6; i++) if (!sim.M.flags.Contains("bayv" + i)) { sim.M.flags.Add("bayv" + i); break; }   // 정비고 몇 번째 — 범례는 다섯 번까지
             if (strip) OrbitSfx.Play("tick", 0.5f, 0.3f, 0.02f);
         }
 
@@ -60,25 +59,25 @@ namespace SalvageRun.Orbit
                 else if (f == 3)
                 {
                     GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-                    Bay(); if (oy > 0) { GUI.color = Color.black; GUI.DrawTexture(new Rect(0, -oy, vw, oy), white); GUI.DrawTexture(new Rect(0, RefH, vw, oy), white); GUI.color = Color.white; } ScrapPanel(14, bayTop + 6, SweepSim.OrbitOrder[Mathf.Min(sim.ZoneOpen, SweepSim.OrbitOrder.Length - 1)]);   // 🖥 10-07 모니터 테 안으로 · ♻ 11-05 고철 판은 방 안에서 그려 같이 미끄러진다 (밖에서 그렸더니 혼자 먼저 떴다)
+                    bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 10-07 모니터 테 안으로
                     // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
-                    if (sim.ShopOpen) { if (NavTab(true, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), "", SweepGame.Amber, true)) GoFlow(5); }
-                    else if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber, true)) GoFlow(2);
+                    if (sim.ShopOpen) { if (NavTab(true, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), "", SweepGame.Amber)) GoFlow(5); }
+                    else if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
                 }
                 else if (f == 5)
                 {
                     if (!sim.ShopOpen) continue;
                     ShopRoom(); GUI.enabled = true;                              // 🛒 구입 확인 창이 막아 둔 것을 풀어 준다
                     // 가게 안내 줄은 뺐다 — 카드 머리를 덮었고, 고 영감 대화(dlg:shop)가 같은 말을 한다 (09-26)
-                    if (NavTab(false, Loc.T("정비소"), "", SweepGame.Amber)) GoFlow(3);
+                    if (NavTab(false, Loc.T("정비고"), "", SweepGame.Amber)) GoFlow(3);
                     if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
                 }
-                else { ExchangeRoom();  }
+                else { StockRoom(); if (flow == 4 && sim.StockOpen && tutId == null) GuideOnce("stock", Loc.T("시세는 출동 중에만 변동 · 매매는 여기서, 출동 중엔 S로 시세만 확인")); }
             }
             GUI.matrix = m0;
         }
 
-        // 🖥 10-07 증권 · 정비소 = 모니터 화면 — 남색 강철 테(PixelLab) 바깥 8칸을 원래 크기로, 원래 여백(8) 자리에. 테 밖은 방 바탕색으로 가린다
+        // 🖥 10-07 증권 · 정비고 = 모니터 화면 — 남색 강철 테(PixelLab) 바깥 8칸을 원래 크기로, 원래 여백(8) 자리에. 테 밖은 방 바탕색으로 가린다
         //    (처음엔 내용을 0.94배로 줄였더니 도트 글꼴 획이 빠졌다 → 축소 없음 · 사장님 「잘려 글자가」)
         static Texture2D monTex; Matrix4x4 roomM0; bool roomFramed;
         const float RoomK = 1f, MonB = 8, MonBd = 8;                         // 내용 배율(1 = 그대로) · 테 그림 가장자리(그림 칸) · 그릴 굵기
@@ -113,7 +112,7 @@ namespace SalvageRun.Orbit
         }
 
         static readonly Texture2D[] tabTex = new Texture2D[2]; static GUIStyle tabStyle;
-        /// <summary>화면 가장자리 세로 탭 — ‹ 정비소로 · 증권 하러 가기 ›</summary>
+        /// <summary>화면 가장자리 세로 탭 — ‹ 정비고로 · 증권 하러 가기 ›</summary>
         string TabSub(string sub, float w)
         {   // 낱말마다 한 줄 · 줄마다 폭에 맞춤 · 색은 줄마다 다시 (태그가 줄 사이에 걸치지 않게)
             var m = System.Text.RegularExpressions.Regex.Match(sub, "<color=(#[0-9a-fA-F]+)>");
@@ -131,13 +130,12 @@ namespace SalvageRun.Orbit
             var ar = new Rect(right ? x - 40 + bob : x + w + 8 - bob, 282, 32, 32);
             Lbl(ar, "<size=26><color=#" + ColorUtility.ToHtmlStringRGB(col) + ">" + (right ? "▶" : "◀") + "</color></size>", center);
         }
-        const float NavTabW = 42;
-        bool NavTab(bool right, string word, string sub, Color col, bool edge = false)
+        bool NavTab(bool right, string word, string sub, Color col)
         {
-            float w = NavTabW, x = edge ? vw - w - 2 : right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4);   // edge — 정비소는 화면 끝에 (11-05)
+            float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4);
             var r = new Rect(x, 170, w, 260);
             bool ov = r.Contains(Event.current.mousePosition);
-            bool green = col.g > col.r * 1.2f;                                  // 🖼 10-07 픽셀랩 금속 판 — 주황(정비소 · 가게 · 조종실) · 초록(증권)
+            bool green = col.g > col.r * 1.2f;                                  // 🖼 10-07 픽셀랩 금속 판 — 주황(정비고 · 가게 · 조종실) · 초록(증권)
             if (tabTex[green ? 1 : 0] == null) tabTex[green ? 1 : 0] = Resources.Load<Texture2D>(green ? "cockpit/tab_green" : "cockpit/tab_amber");
             var tt = tabTex[green ? 1 : 0];
             if (tt != null)

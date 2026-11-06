@@ -99,35 +99,6 @@ namespace SalvageRun.Orbit
             return s;
         }
 
-        /// <summary>💥 11-05 타격감 — 금 무늬 (1 · 2 · 3단계). 흰 픽셀 · 그릴 때 어두운 색을 입힌다</summary>
-        public static Sprite Crack(int stage)
-        {
-            const int N = 24; var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[N * N]; var rnd = new System.Random(7);
-            int arms = stage == 1 ? 2 : stage == 2 ? 4 : 6; int len = stage == 1 ? 5 : stage == 2 ? 7 : 9;
-            for (int a = 0; a < arms; a++)
-            {
-                double ang = a * System.Math.PI * 2 / arms + rnd.NextDouble() * 0.8; double x = N / 2, y = N / 2;
-                int al = a == 0 ? len + 3 : len;   // 대표 금 하나는 길게 (GPT 11-05)
-                for (int st = 0; st < al; st++)
-                {
-                    ang += (rnd.NextDouble() - 0.5) * 0.9; x += System.Math.Cos(ang); y += System.Math.Sin(ang);
-                    int ix = (int)System.Math.Round(x), iy = (int)System.Math.Round(y); if (ix < 0 || iy < 0 || ix >= N || iy >= N) break;
-                    px[iy * N + ix] = new Color32(255, 255, 255, 255);
-                    if (stage == 3 && st == len / 2) { double b = ang + 1.1; double bx = x, by = y; for (int q = 0; q < 3; q++) { bx += System.Math.Cos(b); by += System.Math.Sin(b); int jx = (int)System.Math.Round(bx), jy = (int)System.Math.Round(by); if (jx >= 0 && jy >= 0 && jx < N && jy < N) px[jy * N + jx] = new Color32(255, 255, 255, 255); } }
-                }
-            }
-            var ol = (Color32[])px.Clone();   // 짙은 테두리 1px — 흰 물체 위에서 밝은 금이 묻히지 않게
-            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
-            {
-                if (px[y * N + x].a > 0) continue;
-                bool near = (x > 0 && px[y * N + x - 1].a == 255) || (x < N - 1 && px[y * N + x + 1].a == 255) || (y > 0 && px[(y - 1) * N + x].a == 255) || (y < N - 1 && px[(y + 1) * N + x].a == 255);
-                if (near) ol[y * N + x] = new Color32(40, 28, 24, 210);
-            }
-            tex.SetPixels32(ol); tex.Apply();
-            var s = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N); s.hideFlags = HideFlags.HideAndDontSave;
-            return s;
-        }
         public static Sprite Ring(int size, float inner)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };

@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         // ───────────────────────────────── 조종실 — 첫 화면 (사장님 09-23: "첫 화면 자체를 우주선 화면 컨셉으로 · 유저 친화적으로")
-        // 가운데 창 = 지금 내 궤도 (사면 바로 창밖에 보인다) · 계기판마다 할 일 하나 · 강화는 정비소(네 칸 · 36칸)
+        // 가운데 창 = 지금 내 궤도 (사면 바로 창밖에 보인다) · 계기판마다 할 일 하나 · 강화는 정비고(네 칸 · 36칸)
 
         public bool bayOpen; int bayTab;
         // 🧹 10-29 매 프레임 new GUIStyle 을 만들던 22곳 — 한 번 만들고 쓸 때마다 원본 글자 크기만 다시 받아 온다 (GC 끊김)
@@ -75,7 +75,7 @@ namespace SalvageRun.Orbit
         }
 
         public bool CockpitView => (flow >= 2 && flow <= 5) && sim != null && sim.R.over && !sim.M.careerOpen && !sim.M.won;   // 조종실 — 카메라가 물러나 지구가 창 가운데 (09-23 부활)
-        public int flow;                         // 0 출동 중 · 1 결산 · 2 조종실 · 3 정비소(왼쪽 끝) · 5 부품 가게(정비소 오른쪽) · 4 증권(오른쪽 방)
+        public int flow;                         // 0 출동 중 · 1 결산 · 2 조종실 · 3 정비고(왼쪽 끝) · 5 부품 가게(정비고 오른쪽) · 4 증권(오른쪽 방)
         static readonly Color[] BranchCol = { SweepGame.Amber, SweepGame.Cyan, SweepGame.Violet, SweepGame.Green };
         static readonly string[] BayDesc = { Loc.T("조준점 하나 → 넓은 착탄 → 한 번에 여럿"), Loc.T("자동 수집 · 한 번에 부서지는 잔해만"), Loc.T("블랙홀 스킬 · 지구에서 연료 보급"), Loc.T("돈 · 청구서 · 대출 · 기사") };
         public static readonly Rect Win = new Rect(200, 44, 560, 344);
@@ -136,7 +136,7 @@ namespace SalvageRun.Orbit
         }
         static readonly HashSet<string> probeSeen = new HashSet<string>();
         static void Lbl(Rect r, string s) => Lbl(r, s, GUI.skin.label);
-        static void Lbl(Rect r, string s, GUIStyle st) { int n = OuterSize(s), f0 = st.fontSize; if (n > 0 && f0 > n) st.fontSize = n; if (st.wordWrap && !Loc.En) { string k = AutoWrapK(s, st, r.width); if (!ReferenceEquals(k, s) && k != s && st.CalcHeight(new GUIContent(k), r.width) <= Mathf.Max(r.height, st.CalcHeight(new GUIContent(s), r.width)) + 1) s = k; } GUI.Label(r, s, st); if (Probe) ProbeFit(r, s, st); st.fontSize = f0; }   // 낱말 단위로 접어 줄이 늘면 칸 높이 안일 때만 (정비소 칸 설명 판은 원래 줄 수로 높이를 잡았다)
+        static void Lbl(Rect r, string s, GUIStyle st) { int n = OuterSize(s), f0 = st.fontSize; if (n > 0 && f0 > n) st.fontSize = n; if (st.wordWrap && !Loc.En) { string k = AutoWrapK(s, st, r.width); if (!ReferenceEquals(k, s) && k != s && st.CalcHeight(new GUIContent(k), r.width) <= Mathf.Max(r.height, st.CalcHeight(new GUIContent(s), r.width)) + 1) s = k; } GUI.Label(r, s, st); if (Probe) ProbeFit(r, s, st); st.fontSize = f0; }   // 낱말 단위로 접어 줄이 늘면 칸 높이 안일 때만 (정비고 칸 설명 판은 원래 줄 수로 높이를 잡았다)
         // 🔤 10-20 유니티 wordWrap 은 한국어 낱말 가운데서 자른다(「값이 가 / 장 큼」) — 줄바꿈 꼴이면 그리기 전에 낱말 단위로 미리 접는다 · 이미 맞는 줄은 그대로
         /// <summary>10-20 구분점 「·」은 앞 낱말에 붙여 줄 머리로 내려가지 않게 (「…않는 곳 / · 드문드문」)</summary>
         static List<string> DotGlue(string para)

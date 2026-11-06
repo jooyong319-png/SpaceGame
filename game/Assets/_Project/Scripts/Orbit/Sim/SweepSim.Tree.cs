@@ -8,11 +8,10 @@ namespace SalvageRun.Orbit.Sim
     {
         // ───────────────────────── 트리
         public double Cost(int i) => CostAt(i, S.lv[i]);
-        public static double CostMul = 3.8;                                   // 💰 10-19 사장님 소감 10 「값이 너무 비싼데 성능이 구려」 4.5 → 3.8 · 09-26 「아직도 너무 싸」 — 칸 값 전체 배수                                   // 💰 09-26 사장님 「아직도 너무 싸」 — 칸 값 전체 배수 (봇으로 맞춤)
+        public const double CostMul = 3.8;                                   // 💰 10-19 사장님 소감 10 「값이 너무 비싼데 성능이 구려」 4.5 → 3.8 · 09-26 「아직도 너무 싸」 — 칸 값 전체 배수                                   // 💰 09-26 사장님 「아직도 너무 싸」 — 칸 값 전체 배수 (봇으로 맞춤)
         public double CostOf(int i, int l) => CostAt(i, l);                   // 봇 · 시험용 — 지금 상태에서 i 칸 l 단계 값
-        double CostAt(int i, int l) { var n = Nodes[i]; return Math.Ceiling(CostMul * ZoneCostK[Math.Min(Math.Min(ZoneOpen, Zone[i]), ZoneCostK.Length - 1)] * EffFirst(i) * Math.Pow(n.mult, l) * (1 - 0.15 * Cr(2)) * (1 - 0.05 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" ? BhCostK : 1) * Inflation); }
+        double CostAt(int i, int l) { var n = Nodes[i]; return Math.Ceiling(CostMul * ZoneCostK[Math.Min(ZoneOpen, ZoneCostK.Length - 1)] * EffFirst(i) * Math.Pow(n.mult, l) * (1 - 0.15 * Cr(2)) * (1 - 0.05 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" ? BhCostK : 1) * Inflation); }
         // 💸 10-17 사장님 「구매할수록 점점 비싸지게」 — 이번 회사에서 산 단계 수만큼 모든 칸 값이 오른다 (벌이가 곱으로 불어나 값을 앞지르던 것)
-        // ♻ 11-04 칸 값 배수 = 그 칸 구역 (예전엔 열린 구역 — 돈 경제 때 「진도 따라 전부 비싸짐」. 고철이 행성별이라 예전 구역 칸을 영영 못 샀다)
         public static double InflateK = 0.008;   // 10-19 0.012 → 0.008
         double Inflation { get { if (infS != S) { infS = S; infN = -1; } if (infN < 0) { infN = 0; foreach (var v in S.lv) infN += Math.Max(0, v); } return Math.Pow(1 + InflateK, infN); } }
         int infN = -1; object infS;
@@ -67,13 +66,13 @@ namespace SalvageRun.Orbit.Sim
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
-            double paid = TileCost(i); int lv0 = S.lv[i], zs = TilesUseCash || Mk == null ? -1 : ZoneScrap(i); if (TilesUseCash || Mk == null) S.cash -= paid; else Mk.M.st[ZoneScrap(i)].shares = Math.Max(0, Mk.M.st[ZoneScrap(i)].shares - paid); S.lv[i] = Infinite(i) ? S.lv[i] + 1 : TileLv(i, NextTile(i)); infN = -1;
+            double paid = TileCost(i); S.cash -= paid; S.lv[i] = Infinite(i) ? S.lv[i] + 1 : TileLv(i, NextTile(i)); infN = -1;
             var id = Nodes[i].id;
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             if (id == "e_shop") MerchantArrive();                       // 🧳 칸을 사면 상인이 바로 한 번 들른다
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
             if (pi > 0) Spend.route += paid; else Spend.skill += paid;          // 📒 디버그 로그
-            Spend.bought.Add(id); Eco("칸", id + "@" + ScrapId(zs), S.lv[i] - lv0, lv0, S.lv[i], paid);   // 📒 금액 = 고철 개수 (cash 면 돈)
+            Spend.bought.Add(id);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
             return true;
@@ -128,7 +127,7 @@ namespace SalvageRun.Orbit.Sim
             if (IsWeaponNode(n.id) && WeaponFull) return NodeSt.Locked;   // 🔫 10-18 무기는 3개까지
             if (n.id == "w_slot2" && !AnyWeapon) return NodeSt.Poor;   // 10-10 갈림길 뒤 무기고 바로 아래 — 무기 없이 열쇠를 쓰지 않게
             if (KeyNodes.Contains(n.id) && S.keys < 1) return NodeSt.Poor;          // ◆ 열쇠가 없다
-            return (TilesUseCash || Mk == null ? S.cash : ScrapHave(i)) >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
+            return S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
         }
         public bool Buy(int i) => BuyTile(i);
         public bool AnyWeapon { get { for (int w = 1; w < WeaponNode.Length; w++) if (WeaponOwned(w)) return true; return false; } }

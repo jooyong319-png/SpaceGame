@@ -21,7 +21,6 @@ static class Tests
         var sw = Stopwatch.StartNew();
         Console.WriteLine($"🧪 헤드리스 테스트 — 씨앗 {n}");
         Section("1. 봇이 끝까지 간다", () => Bots(n));
-        SweepSim.TilesUseCash = true;   // ♻ 11-04 아래 시험은 돈으로 칸을 산다
         Section("2. 무작위 손 (퍼징)", () => Fuzz(n));
         Section("3. 밀린 저장 옮기기", Migration);
         Section("4. 행성 관문 · 한도", Zones);
@@ -141,14 +140,14 @@ static class Tests
     static void Migration()
     {
         // 09-24 밤 배치(130칸 · 새 칸 12개가 106번에)로 저장된 판을 만든다 → 불러오면 id 기준으로 제자리
-        var ids = new[] { "w_orb_e", "w_whip_e", "w_vac_e", "w_mine_e", "w_holo_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack" };
+        var ids = new[] { "w_laser_e", "w_chain_e", "w_vac_e", "w_mine_e", "w_frz_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack" };
         var old = new[] { "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw", "i_claw", "i_drone", "i_bh", "i_eco", "i_route" };
         var want = new Dictionary<string, int>();
         var s = new SweepState(); s.lv = new int[130];
         for (int k = 0; k < 106; k++) s.lv[k] = 0;
         s.lv[Ix("c_pow")] = 5; want["c_pow"] = 5;                     // 앞쪽은 그대로
         int[] eVals = { 3, 2, 1, 3, 0, 2, 0, 1 }, lVals = { 3, 2, 1, 1 }, oVals = { 1, 1, 0, 1, 0, 0, 1, 4, 0, 7, 2, 0 };
-        for (int j = 0; j < 8; j++) { s.lv[106 + j] = eVals[j]; want[ids[j]] = ids[j] == "w_clus_e" ? 0 : eVals[j]; }   // 11-05 분열탄은 뺀 칸 — 불러오면 비운다
+        for (int j = 0; j < 8; j++) { s.lv[106 + j] = eVals[j]; want[ids[j]] = eVals[j]; }
         for (int j = 0; j < 4; j++) { s.lv[114 + j] = lVals[j]; want[ids[8 + j]] = Math.Min(lVals[j], SweepSim.Nodes[Ix(ids[8 + j])].max); }   // 10-06 복권 단골(3) → 투시경(1) — 최대치로 잘린다
         for (int j = 0; j < 12; j++) { s.lv[118 + j] = oVals[j]; want[old[j]] = Math.Min(oVals[j], SweepSim.Nodes[Ix(old[j])].max); }   // 예전 ∞ 칸은 5단계로 잘린다 (09-26)
         var sim = new SweepSim(s, null, 1);
@@ -160,7 +159,7 @@ static class Tests
         // 옛 118칸 판 — 뒤에 붙기만
         var s118 = new SweepState(); s118.lv = new int[118]; s118.lv[Ix("i_bh")] = 9;
         var sim118 = new SweepSim(s118, null, 1);
-        if (sim118.Lv("i_bh") != 5 || sim118.Lv("w_orb_e") != 0) Fail($"118칸 판: i_bh {sim118.Lv("i_bh")} · w_orb_e {sim118.Lv("w_orb_e")}");
+        if (sim118.Lv("i_bh") != 5 || sim118.Lv("w_laser_e") != 0) Fail($"118칸 판: i_bh {sim118.Lv("i_bh")} · w_laser_e {sim118.Lv("w_laser_e")}");
         // 10-08 옛 134칸 판 (와일드 별 · 한 장 더 칸이 생기기 전) — 뒤에 붙기만 · 앞 칸 그대로
         var s134 = new SweepState(); s134.lv = new int[134]; s134.lv[Ix("l_jack")] = 1; s134.lv[Ix("c_pow")] = 3;
         var sim134 = new SweepSim(s134, null, 1);
@@ -370,17 +369,28 @@ static class Tests
         double p6 = sim.ScratchCost;
         if (!(p6 > p0 * 4)) Fail($"표값 오름: 첫 장 {p0} → 일곱째 {p6}");
         sim.S.runs++; if (Math.Abs(sim.ScratchCost - p0) > 1) Fail($"출동하면 표값 원래대로: {sim.ScratchCost} (첫 장 {p0})");
+        sim.S.lv[Ix("l_free")] = 1;
+        if (sim.ScratchLeft != 2 || sim.ScratchCost != 0) Fail($"첫 두 장 공짜: {sim.ScratchLeft} {sim.ScratchCost}");
+        sim.ScratchBuy(out _); sim.ScratchClaim(); sim.ScratchBuy(out _); sim.ScratchClaim();
+        if (sim.ScratchCost <= 0 || Math.Abs(sim.ScratchCost - p0) > 1) Fail($"셋째 장 = 첫 값: {sim.ScratchCost}");
         sim.S.freeTix = 2; if (sim.ScratchCost != 0) Fail("공짜 표"); int l0 = sim.ScratchLeft; sim.ScratchBuy(out _); sim.ScratchClaim(); if (sim.S.freeTix != 1 || sim.ScratchLeft != l0 - 1) Fail($"공짜 표 쓰기 {sim.S.freeTix} {sim.ScratchLeft}");
         // 9칸 — 당첨이면 그 그림이 셋, 다른 그림은 둘까지 · 꽝이면 셋인 그림 없음
         var s4 = new SweepSim(null, null, 47); s4.S.cash = 1e15;
         for (int i = 0; i < 3000; i++) { s4.S.runs = i; var g = s4.ScratchBuy(out int w); var c = new int[8]; foreach (var x in g) c[x]++; for (int k = 0; k < 8; k++) if (c[k] >= 3 && k != w || k == w && c[k] != 3) { Fail($"칸 짜임: 등수 {w} · {string.Join(",", c)}"); break; } s4.ScratchClaim(); }
-        // 🎰 11-06 복권 칸 → 쇼다운 칸. 분포 합 1 · 기본 기대값 1 아래 · 칸을 다 사도 1.1 아래
-        double so = 0, ev = 0; for (int k = 0; k < SweepSim.SdOdds.Length; k++) { so += SweepSim.SdOdds[k]; ev += SweepSim.SdOdds[k] * SweepSim.SdMul[k]; }
-        if (Math.Abs(so - 1) > 1e-9) Fail($"쇼다운 확률 합 {so}");
-        if (!(ev < 1)) Fail($"쇼다운 기본 기대값 {ev}");
-        double evMax = (ev + SweepSim.SdOdds[5] * 5 + SweepSim.SdOdds[1] * 0.1 + SweepSim.SdOdds[4] * 1) * 1.03;   // 잭팟 · 단골 · 큰손 · 시세 감각 3단계 (청산은 늘 0)
-        if (!(evMax < 1.1)) Fail($"쇼다운 칸 다 산 기대값 {evMax}");
-        int starN = 0, wins0 = 0, wins = 0;
+        // ★ 와일드 별 — 약 8% · 당첨이면 그림 둘 + 별 · 꽝이면 별이 있어도 같은 그림 둘이 없다 (별이 뜻밖의 당첨을 만들지 않게)
+        var s5 = new SweepSim(null, null, 48); s5.S.cash = 1e15; s5.S.lv[Ix("l_wild")] = 1; int starN = 0;
+        for (int i = 0; i < 5000; i++)
+        {
+            s5.S.runs = i; var g = s5.ScratchBuy(out int w); var c = new int[8]; int st = 0; foreach (var x in g) { if (x == SweepSim.ScratchStar) st++; else c[x]++; }
+            if (st > 0) { starN++; for (int k = 0; k < 8; k++) if (k != w && c[k] + st >= 3) { Fail($"별이 뜻밖의 당첨: 등수 {w} · 그림 {k}"); break; } if (w >= 0 && c[w] != 2) Fail($"별 당첨 짜임 {c[w]}"); }
+            s5.ScratchClaim();
+        }
+        if (starN < 250 || starN > 550) Fail($"와일드 별 {starN}/5000 (약 400 기대)");
+        int wins = 0; var s2 = new SweepSim(null, null, 45); s2.S.cash = 1e15; s2.S.lv[Ix("l_luck")] = 3;
+        for (int i = 0; i < 4000; i++) { s2.S.runs = i; s2.ScratchBuy(out int w); s2.ScratchClaim(); if (w >= 0) wins++; }
+        var s3 = new SweepSim(null, null, 46); s3.S.cash = 1e15; int wins0 = 0;
+        for (int i = 0; i < 4000; i++) { s3.S.runs = i; s3.ScratchBuy(out int w); s3.ScratchClaim(); if (w >= 0) wins0++; }
+        if (!(wins > wins0 * 1.6)) Fail($"행운의 긁개 3: 당첨 {wins} vs 없음 {wins0}");
         Console.WriteLine($"   표값 {p0} → {p6} (7장) · 공짜 · 9칸 · 별 {starN}/5000 · 긁개(당첨 {wins0} → {wins} / 4000)");
     }
 

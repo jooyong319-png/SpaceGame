@@ -65,7 +65,6 @@ namespace SalvageRun.Orbit.Sim
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
             else if (S.lv.Length > NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
-            for (int i = 0; i < NodeCount; i++) if (Retired(i)) S.lv[i] = 0;          // 11-05 뺀 칸(분열탄 · 영구 동토)은 비운다
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
             if (oldSave && S.bill >= 1 && S.lv[NodeIx["d_n"]] == 0) S.lv[NodeIx["d_n"]] = 1;        // 옛 저장 — 청구서로 받은 것들은 칸으로 옮겨 준다 (10-31 지금 저장까지 껐다 켜면 공짜로 받았다)
@@ -93,19 +92,19 @@ namespace SalvageRun.Orbit.Sim
 
         // ───────────────────────── 파생 숫자
         public int Seg => Math.Min(8, S.bill + 1);
-        public bool DronesOn => Lv("d_n") > 0;                        // 해금은 전부 정비소 (09-24) — 드론 격납고
+        public bool DronesOn => Lv("d_n") > 0;                        // 해금은 전부 정비고 (09-24) — 드론 격납고
         public bool BombsOn => Lv("b_n") > 0;
         public bool WeaponOwned(int w) => w == 0 || (w < WeaponNode.Length && Lv(WeaponNode[w]) > 0);
         public int Weapon => 0;                                                // 🔫 늘 기본 공격 (09-24 사장님 「기본 공격에 효과가 붙는 방식 · % 확률로」). S.weapon 은 옛 저장용
         public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.08, 0.08, 0.06, 0.05, 0.04 };
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
-        static readonly string[] ProcUp = { null, "w_orb_u", "w_whip_u", "w_vac_u", "w_mine_u", "w_holo_u", "w_clus_u", "w_mag_u", "w_rail_u" };
-        static readonly string[] ProcX = { null, "w_orb_x", "w_whip_x", "w_vac_x", "w_mine_x", "w_holo_x", "w_clus_x", "w_mag_x", "w_rail_x" };
+        static readonly string[] ProcUp = { null, "w_laser_u", "w_chain_u", "w_vac_u", "w_mine_u", "w_frz_u", "w_clus_u", "w_mag_u", "w_rail_u" };
+        static readonly string[] ProcX = { null, "w_laser_x", "w_chain_x", "w_vac_x", "w_mine_x", "w_frz_x", "w_clus_x", "w_mag_x", "w_rail_x" };
         public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcX[w]) > 0 ? 2 : 1) * FamProcK(w) * (1 + PartProc(w));
         void FireW(int w) { wMul = w > 0 && Lv(ProcX[w]) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
         // 📊 피해를 준 곳 — 0 주 무기 · 1~8 무기고(레이저 · 번개 · 진공 · 기뢰 · 냉동 · 분열탄 · 자석 · 레일건) · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성 (09-27 사장님 「출동 결과에 무기별 피해 원그래프」)
         public const int DmgCatN = 13;
-        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
+        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("레이저"), Loc.T("번개"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
         int dmgCat = -1;                                                         // 지금 피해를 주는 곳 (-1 = src 로 정한다)
         public static readonly double[] DbgCat = new double[DmgCatN];           // 봇 진단 — 모든 판 합
         void Tally(double amt, int src)
@@ -175,14 +174,14 @@ namespace SalvageRun.Orbit.Sim
                 // 🎯 포대마다 다른 목표 (09-24 사장님 전탄 B안) — 조준점 둘레의 다른 쓰레기를 골라 친다
                 if (!PickNear(r.ax, r.ay, 170, out double tx, out double ty)) { tx = r.ax; ty = r.ay; }
                 Emit(SwEv.Proc, tx, ty - 26, w, 0);                                   // 먼저 알린다 — 화면이 그 무기 포대에서 쏘게
-                if (w == 3) { r.chan[w] = 0.7; r.chanNext[w] = 0; r.chanX[w] = tx; r.chanY[w] = ty; }   // 레이저 · 청소기 · 냉동 = 0.7초 동안 이어서
+                if (w == 1 || w == 3 || w == 5) { r.chan[w] = 0.7; r.chanNext[w] = 0; r.chanX[w] = tx; r.chanY[w] = ty; }   // 레이저 · 청소기 · 냉동 = 0.7초 동안 이어서
                 else FireAt(w, tx, ty);
             }
         }
         public bool Equip(int w) { if (!WeaponOwned(w) || R != null && !R.over) return false; S.weapon = w; if (S.weapon2 == w) S.weapon2 = -1; return true; }
         public bool Equip2(int w) { if (Lv("w_slot2") <= 0 || w >= 0 && (!WeaponOwned(w) || w == S.weapon) || R != null && !R.over) return false; S.weapon2 = w; return true; }
         public bool ContractsOn => false;                                       // 의뢰는 없앴다 (09-26 사장님 「의미 없다」) — e_quest 칸은 트리에서 뺀다
-        public static bool Retired(int i) { var id = Nodes[i].id; return id == "e_quest" || id == "b_manual" || id == "f_perma" || id == "q_lazy" || id == "q_front" || id.StartsWith("w_clus"); }   // 11-05 분열탄 · 영구 동토 뺌 (분열탄선 · 냉동 빔과 겹침)   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
+        public static bool Retired(int i) => Nodes[i].id == "e_quest" || Nodes[i].id == "b_manual";   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
         public bool BigsOn => S.orbit >= 2;                              // 큰 잔해는 화성부터 (행성의 성격)
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
@@ -200,12 +199,9 @@ namespace SalvageRun.Orbit.Sim
         public double Part(string k) => Parts.Sum(S.parts, k);
         public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK;   // 🆕 10-20 주사위 · 폭주 엔진   // ✦ 과충전 포신 · 무기 3단계 위력
         double wMul = 1;
-        double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Rage + Grit + (SdReboundK - 1) + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
-        // 🔫 11-06 사장님 「공격 속도를 초반엔 정말 답답하게 · 늘어나는 스킬」 — 기본 간격 × AtkK · 연사 장치 다섯 칸을 다 사면 옛 간격(×1)
-        public static double AtkBase = 2.4;
-        public double AtkK => AtkBase * Math.Pow(Math.Pow(1 / AtkBase, 1 / 5.0), Lv("c_rate"));
+        double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Rage + Grit + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)
-        public double Rage { get { if (Lv("q_rage") <= 0 || Mk == null) return 0; double v = 0, c = 0; foreach (var s in Mk.M.st) if (s.shares > 0) { v += s.shares * s.price; c += s.shares; } return c > 0 ? Math.Min(0.5, Math.Max(0, 1 - v / c)) : 0; } }   // ★ 물린 개미의 분노   // ♻ 11-04 분노는 평소 시세 1 기준
+        public double Rage { get { if (Lv("q_rage") <= 0 || Mk == null) return 0; double v = 0, c = 0; foreach (var s in Mk.M.st) if (s.shares > 0) { v += s.shares * s.price; c += s.cost; } return c > 0 ? Math.Min(0.5, Math.Max(0, 1 - v / c)) : 0; } }   // ★ 물린 개미의 분노
         public double Grit => Lv("q_debt") > 0 && S.debt > 0 ? Math.Min(0.15, S.debt / Math.Max(1, BillAmount) * 0.1) : 0;   // ★ 빚쟁이의 근성
         public double Pow => ClawDmg * DmgMul * clickMul;                                  // 무기 화력 (소수는 확률로)
         public const double DmgCap = 5e8;                                       // 🛡 10-31 한 방 한도 — 정조준 · 얼음 ×2 가 겹쳐도 int 안 (넘으면 음수 · 피해 1 · 폭발이 체력을 채웠다)
@@ -217,7 +213,7 @@ namespace SalvageRun.Orbit.Sim
         public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
         public int CritX => (Lv("x_claw_arm") > 0 ? 4 : 3) + Lv("m_crit");
         public int DroneCount => DronesOn ? 1 + Lv("d_n") + Lv("d_fact") + Cr(3) + (Lv("k_drone") > 0 ? 4 : 0) + 2 * Lv("m_dcount") + (FamT(FamDrone) >= 1 ? 2 : 0) : 0;   // 격납고 첫 칸 = 두 대 · 🧬 드론 1단계 +2
-        public double DroneCd => Math.Max(0.4, 1 - 0.1 * Lv("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1) * (FamT(FamDrone) >= 2 ? 0.7 : 1) * (R != null && R.markT > R.t ? 1 / (1.3 + 0.15 * (Lv("d_mark") - 1)) : 1);   // 🆕 회수 표식
+        public double DroneCd => Math.Max(0.4, 1 - 0.1 * Lv("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1) * (FamT(FamDrone) >= 2 ? 0.7 : 1);
         public double Reach => 80 + 15 * Lv("d_reach");
         public int Grade => 1 + Lv("d_grade");
         public int DroneDmg => (int)Math.Min(HpCap, Math.Ceiling(2 * Grade * HpMul)) * (Lv("x_arm_drone") > 0 ? 2 : 1);   // 🛸 09-27 드론 한 방도 잔해 단단함을 따라 — 등급 1 조각 · 2 죽은 위성 · 3 금고 · 4 로켓 (예전엔 1~4 고정이라 화성부터 칠 게 없었다)
@@ -231,12 +227,12 @@ namespace SalvageRun.Orbit.Sim
         public double BlastK => (1 + 0.15 * Lv("b_br")) * (1 + 0.06 * Up(10)) * (FamT(FamBlast) >= 1 ? 1.2 : 1) * (1 + Part("blast"));
         public double ChainP => Math.Min(0.85, 0.3 + 0.07 * Lv("b_chain") + (FamT(FamBlast) >= 2 ? 0.15 : 0) + Part("spread"));    // 무기 폭발이 또 번질 확률
         public double HoleCd => 16 - 1.5 * Lv("s_speed");     // (옛 시간 충전 — 이제 안 쓴다)
-        public double HoleChance => R.clean ? 0.05 : Lv("b_n") <= 0 ? 0 : (0.012 + 0.002 * Lv("b_n") + 0.0025 * Lv("s_speed") + Part("hole")) * (Lv("k_bh") > 0 ? 0.7 : 1) * (1 + 0.3 * Lv("m_bh")) * (FamT(FamHole) >= 1 ? 1.3 : 1);   // 🌀 블랙홀 — 집게가 맞힐 때 이 확률로 그 자리에 저절로 열린다 (09-24 사장님 「자동으로 바닥에 깔리는 걸로」 · Q 스킬 없앰)
-        public double HoleDur => 3 + 0.4 * Lv("i_bh");   // ✦ 긴 지평선 (11-04 빈도 칸이 많아 지속으로)                           // 열려 있는 시간 — 끝나면 저절로 터진다
+        public double HoleChance => R.clean ? 0.05 : Lv("b_n") <= 0 ? 0 : (0.012 + 0.002 * Lv("b_n") + 0.0025 * Lv("s_speed") + Part("hole") + 0.002 * Lv("i_bh")) * (Lv("k_bh") > 0 ? 0.7 : 1) * (1 + 0.3 * Lv("m_bh")) * (FamT(FamHole) >= 1 ? 1.3 : 1);   // 🌀 블랙홀 — 집게가 맞힐 때 이 확률로 그 자리에 저절로 열린다 (09-24 사장님 「자동으로 바닥에 깔리는 걸로」 · Q 스킬 없앰)
+        public const double HoleDur = 3;                           // 열려 있는 시간 — 끝나면 저절로 터진다
         public double PackK => 0.02 + 0.012 * Lv("b_pack");
         public bool TankOn => R.clean || Lv("b_tank") > 0;                       // 💥 10-17 사장님 「폭탄 · 기폭 · 얼음 · 신호기는 스킬을 찍어야 나오게」
         public bool DetOn => R.clean || Lv("b_det") > 0;
-        public bool IceOn => R.clean || Ship == 5;   // ❄ 얼음 껍질 잔해 — 냉동선일 때 (11-05 냉동 빔 뺌)
+        public bool IceOn => R.clean || Lv("w_frz") > 0;
         public double TankK => 0.25 + 0.25 * Lv("b_tank");                       // 1단계 0.5 (예전 그대로) · 2단계 0.75 · 3단계 1
         public const double PackMax = 3, HoleRest = 4;                   // 10-17 사장님 「블랙홀 너프」 — 압축 값은 ×3 까지 · 터진 뒤 4초 쉼 (전엔 끝없음 · 바로 다시)
         // 🔴 한 번 터질 때 이어지는 연쇄의 한계 — 도파민 사다리(§5)가 구간마다 한 단계씩 열리게
@@ -255,16 +251,15 @@ namespace SalvageRun.Orbit.Sim
         public const double PlanetBase = 3, ZoneCostBase = 2.3;
         public static readonly double[] ZoneCostK = { 1.2, 1.7, 7.4, 51, 100, 175, 400, 3400, 22560, 76500, 139000, 199000 };   // 🪜 09-27 밤 사장님 「싸지는 구간」 — 소행성대 16→51 (목성 앞에서 확 싸졌다) · 카이퍼부터 3600~6000 → 2.3만~20만 (벌이는 행성마다 열 배 넘게 느는데 배수는 거의 그대로라 트리가 공짜처럼). 봇 24판 128분 · 파산 4.3 · 트리 97%
           // 💰 09-27 칸 값 배수 — 열린 관문 수마다 (봇으로 「가장 싼 칸 ≈ 판 벌이 0.6판」에 맞춤 · 예전 2.3^관문)                   // 행성 한 칸 = 벌이 ×3 · 관문을 부술 때마다 아직 안 산 칸 값 ×3 (봇으로 맞춤)
-        public static double PlanetLate = 2;   // 11-06 토성 뒤로는 벌이 배수를 줄인다 (후반 폭주)
-        public static double PlanetMul(int rank) => Math.Pow(PlanetBase, Math.Min(rank, 7)) * Math.Pow(PlanetLate, Math.Max(0, rank - 7));
+        public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank);
         public static double PlanetMulOf(int orbit) => PlanetMul(Math.Max(0, Array.IndexOf(OrbitOrder, orbit)));                                   // 💰 09-26 고철 시세 묶음 · 의뢰 폐지로 줄어든 벌이를 되돌린다 (봇으로 맞춤)
         /// <summary>🎲 도박사의 주사위 — 0 화력 · 1 값 · 2 연료</summary>
         public double DiceK(int i) => R == null || Part("dice") <= 0 || R.diceUp < 0 ? 1 : i == R.diceUp ? 2 : i == R.diceDown ? 0.7 : 1;
         /// <summary>🔥 폭주 엔진 — 처음 10초 ×0.7 · 그 뒤 10초마다 +10% (최대 ×2)</summary>
         public double RampK => R == null || Part("rampage") <= 0 ? 1 : R.t < 10 ? 0.7 : Math.Min(2, 1 + 0.1 * Math.Floor(R.t / 10));
         public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val")) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * PlanetStockBonus * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
-        public double PlanetStockBonus { get { if (Lv("x_eco_route") <= 0 || Mk == null || S.orbit < 0 || S.orbit >= Mk.M.st.Count) return 1; return Mk.M.st[S.orbit].price > 1 ? 1.2 : 1; } }   // ♻ 11-04 지금 행성 고철이 평소보다 비싸면
+        public double PlanetStockBonus { get { if (Lv("x_eco_route") <= 0 || Mk == null || S.orbit == 0) return 1; string[] ids = { "", "moon", "mars", "jup", "sat", "belt", "deep", "deep", "belt", "belt", "deep", "deep" }; if (ids[S.orbit] == "") return 1; for (int i = 0; i < Market.Defs.Length && i < Mk.M.st.Count; i++) if (Market.Defs[i].id == ids[S.orbit] && Mk.M.st[i].shares > 0) return 1.2; return 1; } }   // 새 행성은 종목이 없다
         public double CutRate => Math.Max(0.1, (Lv("e_guard") > 0 || Cr(5) > 0 ? 0.2 : 0.3) - Part("cut"));   // 화면에도 이 값 (10-31 부품 몫이 빠진 30% 로 보였다)
-        public double Cut => 0;   // ♻ 11-04 사장님 「자동 상환 없에자」   // 빚이 있으면 판 수입에서 떼어 상환
+        public double Cut => S.debt > 0 ? CutRate : 0;   // 빚이 있으면 판 수입에서 떼어 상환
     }
 }

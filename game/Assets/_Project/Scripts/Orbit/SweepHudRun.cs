@@ -253,8 +253,7 @@ namespace SalvageRun.Orbit
             big.fontSize = 22;                                                         // 도트 글꼴은 11의 배수에서만 또렷하다 — 크기 대신 색으로 번쩍 (정돈 5)
             big.normal.textColor = Color.Lerp(Color.white, new Color(1f, 0.87f, 0.58f), Mathf.Clamp01(game.creditPulse * 2));
             float x0 = x;
-            if (sim.Mk != null) { }   // ♻ 11-05 출동 중엔 고철만 번다 — 「돈 0」 대신 이 행성 고철이 실시간으로
-            else Item(Loc.T("돈"), KNum.Fmt(shown));
+            Item(Loc.T("돈"), KNum.Fmt(shown));
             big.normal.textColor = Color.white; big.fontSize = 20;
             CreditScreen = new Vector2((x0 + 50) * scale, Screen.height - (22 + oy) * scale);
             if (R.clean)
@@ -263,14 +262,14 @@ namespace SalvageRun.Orbit
             }
             else if (sim.M.endless)
                 Item(Loc.T("무한 궤도"), "<color=#d8ccff>" + sim.M.depth + Loc.T("층</color>  <color=#8a93a3>최고 ") + sim.M.bestDepth + Loc.T("층</color>"), label);   // 빚은 끝났다 — 청구서 대신 층
-            // 10-20 사장님 「추천안대로」 뺄 것 1 — 출동 중엔 청구서를 안 보인다 (조종실 · 정비소에 있음)
+            // 10-20 사장님 「추천안대로」 뺄 것 1 — 출동 중엔 청구서를 안 보인다 (조종실 · 정비고에 있음)
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
                 var gj = sim.GateJunk;
                 if (gj != null && !sim.Practice)
                 {
                     Vector3 gsp = game.WorldToScreen(game.PxToWorld(gj.x, gj.y));    // 🛰 관문 바로 위에 따라다닌다 (09-26 — 위 가운데 막대가 화면을 가렸다)
-                    float gH = sim.GateReady ? 30 : 22, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 10-25 잔해가 1.3배로 커져 이름표가 관문 그림(육각 막 반지름 84) 위쪽을 가렸다 — 그림 바깥 위로
+                    float gH = sim.GateReady ? 30 : 42, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 10-25 잔해가 1.3배로 커져 이름표가 관문 그림(육각 막 반지름 84) 위쪽을 가렸다 — 그림 바깥 위로
                     if (gTop < gMinY) gTop = gY0 + 90;                                  // 관문이 화면 위쪽이면 그림 아래로
                     var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp(gTop, gMinY, RefH - 120), 220, gH);   // 10-10 방어막이면 두 줄 — 30 이면 아랫줄이 잘렸다 · 사건 예고 띠가 떠 있으면 띠 아래로 (띠 제목을 덮었다)
                     if (chipArea.width > 0 && gr.yMax > chipArea.yMin - 4 && gr.y < chipArea.yMax + 4 && gr.xMax > chipArea.xMin - 6) gr.x = Mathf.Max(8, chipArea.xMin - 6 - gr.width);   // 10-10 오른쪽 위 관문 이름표가 주식 칩을 덮었다 — 칩 왼쪽으로
@@ -282,21 +281,21 @@ namespace SalvageRun.Orbit
                         if (nRight > vw - 8 || stockOpen && nRight > StockRect.x - 6 || chipArea.width > 0 && nRight > chipArea.xMin - 6 && gr.y < chipArea.yMax + 4) gr.y = noteBox.yMax + 4;
                         else gr.x = noteBox.xMax + 6;
                     }
-                    if (!sim.GateReady) goto gateDone;   // 11-06 GPT — 잠긴 관문 이름표가 목표처럼 보였다 · 겨누면 「피해 없음」이 알려 준다
-                    GUI.color = new Color(0.05f, 0.04f, 0.04f, sim.GateReady ? 0.92f : 0.7f); GUI.DrawTexture(gr, white); Frame(gr, sim.GateReady ? new Color(1f, 0.6f, 0.4f, 0.8f) : new Color(0.62f, 0.86f, 1f, 0.5f), 1);   // 🧭 11-05 GPT 2차 「방어막 설명창이 조준 공간을 가린다」 — 방어막이면 한 줄 · 옅게
+                    GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
                     if (!sim.GateReady)
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
                         GUI.color = Color.white;
-                        string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color> <color=#9fdcff>· 🔒 " + (Loc.En ? "after bill " + sim.GateBill : "청구서 " + sim.GateBill + "장") + "</color>", 11, gr.width - 16, label, 8);
-                        Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 20), g1, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 20), g1, label);
+                        string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color>"), 11, gr.width - 16, label, 8), g2 = Fit(Loc.T("<size=10><color=#9fdcff>청구서 ").Replace("<size=10>", "") + sim.GateBill + Loc.T("장 납부 시 해제</color></size>").Replace("</size>", ""), 10, gr.width - 16, label, 8);
+                        Lbl(new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label);
+                        Lbl(new Rect(gr.x + 8, gr.y + 20, gr.width - 16, 20), g2, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 20, gr.width - 16, 20), g2, label);
                         goto gateDone;
                     }
                     float gk = Mathf.Clamp01((float)gj.hp / Mathf.Max(1, gj.max));
                     GUI.color = new Color(0.2f, 0.12f, 0.1f); GUI.DrawTexture(new Rect(gr.x + 6, gr.yMax - 9, gr.width - 12, 5), white);
                     GUI.color = new Color(1f, 0.55f, 0.35f); GUI.DrawTexture(new Rect(gr.x + 6, gr.yMax - 9, (gr.width - 12) * gk, 5), white); GUI.color = Color.white;
-                    string g3 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color> <color=#8a93a3>→ " + sim.NextName + "</color>", 11, gr.width - 76, label, 8);   // 10-10 영어 관문 이름이 길어 「%」를 덮었다 · 11-05 「내구」 자리만큼 더
-                    Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label); ProbeIn(new Rect(gr.x, gr.y, gr.width - 60, gr.height), new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label);   // 오른쪽 34 는 「100%」 자리
-                    Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), "<size=11>" + Loc.T("<color=#8a93a3>내구</color> ") + Mathf.CeilToInt(gk * 100) + "%</size>", cost);   // 🧭 11-05 GPT 2차 「100% 가 이동 진행률처럼」 — 관문 내구도
+                    string g3 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color> <color=#8a93a3>→ " + sim.NextName + "</color>", 11, gr.width - 50, label, 8);   // 10-10 영어 관문 이름이 길어 「%」를 덮었다
+                    Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label); ProbeIn(new Rect(gr.x, gr.y, gr.width - 34, gr.height), new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label);   // 오른쪽 34 는 「100%」 자리
+                    Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), "<size=11>" + Mathf.CeilToInt(gk * 100) + "%</size>", cost);
                     gateDone:;
                 }
             }
@@ -306,7 +305,7 @@ namespace SalvageRun.Orbit
                 TallyScreen = new Vector2(tr.center.x * scale, Screen.height - (tr.center.y + oy) * scale);
                 float pu = game.tallyPulse;
                 Lcd(tr, pu);
-                Lbl(new Rect(tr.x + 8, tr.y, tr.width, 18), Loc.T("<size=10><color=#5fa37d>이번 판 고철</color></size>"), label);
+                Lbl(new Rect(tr.x + 8, tr.y, tr.width, 18), Loc.T("<size=10><color=#5fa37d>이번 판</color></size>"), label);
                 Lbl(new Rect(tr.x, tr.y + 12, tr.width - 8, 28), "<size=" + (15 + Mathf.RoundToInt(pu * 3)) + "><b><color=#ffc35a>" + (game.RunTallyNow > 0 ? "+" + KNum.Fmt(game.RunTallyNow) : "—") + "</color></b></size>", cost);
             }
             Lbl(new Rect(x, 14, 40, 20), Loc.T("연료"), dim);
@@ -361,7 +360,7 @@ namespace SalvageRun.Orbit
             string hint = null;
             if (R.clean) hint = null; else
             if (CoachBox()) hint = null; else
-            if (!sim.M.flags.Contains("hint_claw") && R.t < 12) hint = manualFire ? Loc.T("커서를 잔해에 대면 저절로 발사") : Loc.T("궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩");
+            if (!sim.M.flags.Contains("hint_claw") && R.t < 12) hint = manualFire ? Loc.T("마우스 왼쪽 단추를 누르고 있으면 청소선이 발사 · 잔해 위를 조준") : Loc.T("궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩");
             else if (sim.BombsOn && !sim.M.flags.Contains("hint_bomb") && R.t < 14) hint = Loc.T("블랙홀 해금 · 공격 시 가끔 자동으로 열려 잔해 흡수");
             else if (sim.DronesOn && !sim.M.flags.Contains("hint_drone") && R.t < 8) hint = Loc.T("드론 자동 수집 · 한 번에 부서지는 잔해만");
             else if (sim.S.orbit > 0 && !sim.M.flags.Contains("hint_p" + sim.S.orbit) && R.t < 8) hint = PlanetHint[sim.S.orbit];   // 새 행성 첫 판
@@ -413,8 +412,9 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw - 134, RefH - 50, 92, 38);
             bool on = stockOpen, ov = r.Contains(Event.current.mousePosition);
             Lcd(r, ov ? 0.6f : on ? 0.35f : 0);
-            Lbl(new Rect(r.x, r.y, r.width, 24), on ? Loc.T("<size=16><b><color=#9ff0bf>시세</color></b></size>") : Loc.T("<size=16><b><color=#5fa37d>시세</color></b></size>"), center);   // ♻ 11-05 시세 창을 여는 단추 · 「고철 +2164」(주식 손익)가 「이번 판 고철」과 헷갈렸다
-            Lbl(new Rect(r.x, r.y + 20, r.width, 18), "<size=10><color=#5f6878>S</color></size>", center);
+            Lbl(new Rect(r.x, r.y, r.width, 24), on ? Loc.T("<size=16><b><color=#9ff0bf>주식</color></b></size>") : Loc.T("<size=16><b><color=#5fa37d>주식</color></b></size>"), center);
+            double pl = 0; for (int i = 0; i < sim.Mk.M.st.Count; i++) { var st = sim.Mk.M.st[i]; pl += st.shares * st.price - st.cost; }
+            Lbl(new Rect(r.x, r.y + 20, r.width, 18), "<size=10>" + (sim.Mk.TotalValue() > 0 ? (pl >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + KNum.Fmt(pl) + "</color>" : "<color=#5f6878>S</color>") + "</size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none)) { stockOpen = !stockOpen; OrbitSfx.Play("tick", 0.6f); }
             overStock = ov || (stockOpen && StockRect.Contains(Event.current.mousePosition));
             if (stockOpen) StockWin(StockRect);
@@ -427,7 +427,7 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(0.3f, 0.55f, 0.4f), 2);
             double tv = mk.TotalValue(), tc = 0; foreach (var st in MS.st) tc += st.cost;
             RowTick(); stockCashPos = new Vector2(r.xMax - 60, r.y + 18);
-            Lbl(new Rect(r.x + 12, r.y + 6, 200, 24), Loc.T("<size=16><b><color=#9ff0bf>고철 거래소</color></b></size>"), label);
+            Lbl(new Rect(r.x + 12, r.y + 6, 200, 24), Loc.T("<size=16><b><color=#9ff0bf>궤도 증권</color></b></size>"), label);
             Lbl(new Rect(r.x + 12, r.y + 6, r.width - 24, 24), Loc.T("<size=12><color=#a9b6c9>평가</color> ") + KNum.Fmt(tv) + (tc > 0 ? "  " + (P1(tv / tc - 1) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(tv / tc - 1).ToString("0.0") + "%</color>" : "") + "</size>", cost);
             // 종목 여덟 — 이름 · 가격 · 최근 20봉 등락 · 보유 표시
             var vis = new List<int>(); for (int i = 0; i < MS.st.Count; i++) if (sim.StockListed(i)) vis.Add(i);   // 상장된 종목만 (10-02)
@@ -481,14 +481,14 @@ namespace SalvageRun.Orbit
             y += 22;
             float bw = (r.width - 24 - 12) / 6f;
             string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f }; bool enW = GUI.enabled;
-            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Fit(Loc.T("<size=12><color=#a9b6c9>출동 중엔 시세 확인만 · 거래는 조종실 거래소에서</color></size>").Replace("<size=12>", "").Replace("</size>", ""), 12, r.width - 24, center, 9), center);   // 10-25 영어가 창 양끝에서 잘렸다   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
+            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Fit(Loc.T("<size=12><color=#a9b6c9>출동 중엔 시세 확인만 · 거래는 조종실 증권에서</color></size>").Replace("<size=12>", "").Replace("</size>", ""), 12, r.width - 24, center, 9), center);   // 10-25 영어가 창 양끝에서 잘렸다   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
             else
             {
                 bool en0 = GUI.enabled; GUI.enabled = en0 && sim.StockBuyOpen;          // 10-19 매수는 처음부터 (StockBuyOpen 늘 참)
-                for (int k = 0; k < 4; k++) if (Bt(new Rect(r.x + 12 + k * (bw + 2), y, bw, 28), Loc.T("<size=12><color=#9ff0bf>구매 ") + bl[k] + "</color></size>", btn)) TradeBuy(si, bf[k], new Vector2(r.x + 12 + k * (bw + 2) + bw / 2, y + 14));
+                for (int k = 0; k < 4; k++) if (Bt(new Rect(r.x + 12 + k * (bw + 2), y, bw, 28), Loc.T("<size=12><color=#9ff0bf>매수 ") + bl[k] + "</color></size>", btn)) TradeBuy(si, bf[k], new Vector2(r.x + 12 + k * (bw + 2) + bw / 2, y + 14));
                 GUI.enabled = ss.shares > 0 && en0;
-                if (Bt(new Rect(r.x + 12 + 4 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>절반 판매</color></size>"), btn)) TradeSell(si, 0.5, new Vector2(r.x + 12 + 4 * (bw + 2) + 6 + bw / 2, y + 14));
-                if (Bt(new Rect(r.x + 12 + 5 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>전부 판매</color></size>"), btn)) TradeSell(si, 1, new Vector2(r.x + 12 + 5 * (bw + 2) + 6 + bw / 2, y + 14));
+                if (Bt(new Rect(r.x + 12 + 4 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>절반 매도</color></size>"), btn)) TradeSell(si, 0.5, new Vector2(r.x + 12 + 4 * (bw + 2) + 6 + bw / 2, y + 14));
+                if (Bt(new Rect(r.x + 12 + 5 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>전부 매도</color></size>"), btn)) TradeSell(si, 1, new Vector2(r.x + 12 + 5 * (bw + 2) + 6 + bw / 2, y + 14));
             }
             GUI.enabled = enW && !loanOpen;                                     // 10-31 그대로 true 로 풀어 모달 뒤 단추가 살아났다
             y += 32;
@@ -579,7 +579,7 @@ namespace SalvageRun.Orbit
             if (R.shots < R.maxShots && !R.clean) Lbl(new Rect(r.x - 20, r.yMax + 1, r.width + 40, 16), Loc.T("<size=9><color=#8a7fb0>공격 ") + (sim.HoleChance * 100).ToString("0.#") + "%</color></size>", center);   // 확률로 찬다
             if (R.holding)
             {
-                float k = 1 - Mathf.Clamp01((float)(R.holdT / sim.HoleDur));
+                float k = 1 - Mathf.Clamp01((float)(R.holdT / SweepSim.HoleDur));
                 GUI.color = SweepGame.Violet; GUI.DrawTexture(new Rect(r.x, r.yMax - 4, r.width * k, 4), white);
             }
             GUI.color = ready ? new Color(0.85f, 0.78f, 1f) : new Color(0.35f, 0.33f, 0.42f);

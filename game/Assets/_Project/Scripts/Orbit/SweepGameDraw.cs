@@ -98,9 +98,6 @@ namespace SalvageRun.Orbit
                 var v = views[n]; var av = attViews[n]; n++;
                 v.enabled = true;
                 var pos = PxToWorld(d.x, d.y);
-                // 💥 11-05 사장님 「타격감 좀 잡아보자」 — 맞으면 포대 반대쪽으로 움찔 + 살짝 비틀림 (그림만 · Sim 그대로 · 움직임 줄이기면 끔)
-                float hk = d.hit > 0 && !(hud != null && hud.reduceMotion) ? Mathf.Clamp01((float)(d.hit / 0.12)) : 0f;
-                if (hk > 0) { var kd = pos - TW(640, 668); kd.z = 0; pos += kd.normalized * (0.09f * hk * hk); }
                 v.transform.position = pos;
                 Sprite s; Color c = Color.white;
                 var px = d.sig == SweepSim.GateSig ? GatePx(sim.Frontier) : d.sp >= 0 ? SpeciesPx(d.sp) : null; if (px == null) px = JunkPx(d.k, d.id);   // 🛰 관문은 전용 그림   // 종 그림 먼저                                                // 🛰 픽셀랩 쓰레기 그림이 있으면 그걸로
@@ -127,7 +124,7 @@ namespace SalvageRun.Orbit
                 float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (d.hit > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == SweepSim.GateSig ? (float)SweepSim.GateVis : (float)SweepSim.SigVis(d.sig));   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 · 🛰 관문은 큰 잔해의 세 배 남짓   // 그림은 둘레가 비어 있어 1.3배
                 if (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel)) size *= 1.6f; if (d.convoy && d.k == SweepSim.Big) size *= 1.25f;   // 🚚 10-19 사장님 「끌고 가는 연료 · 금고를 크게」
                 v.transform.localScale = new Vector3(size / Mathf.Max(0.01f, s.bounds.size.x), size / Mathf.Max(0.01f, s.bounds.size.x) * (px == null && d.k == SweepSim.Fuel ? 1.6f : 1f), 1);
-                v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg + (hk > 0 ? Mathf.Sin(hk * Mathf.PI) * 12f * ((d.id & 1) == 0 ? 1f : -1f) : 0f));
+                v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg);
                 int order = 10 + Mathf.Clamp((int)(d.y / 6), 0, 99);
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty) ? 110 : d.convoy && d.k == SweepSim.Big ? 113 : behind ? 3 : order;      // 지구 뒤로 지나가는 것 · 🥞 11-04 호송 금고 · 연료통 · 현상금은 놓치면 손해 — 관문(10~109)과 지구에 가려지지 않게 맨 앞
@@ -135,9 +132,6 @@ namespace SalvageRun.Orbit
                 var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty; cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
                 while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));
                 var wv = weakViews[n - 1]; bool wOn = sim.HasWeak(d); wv.enabled = wOn;   // 🎯 약점 탐지기 — 빨간 점
-                {   // 💥 11-05 사장님 「타격감」 — 깎인 만큼 금이 늘어난다 (1/3 · 2/3 · 거의) · 한 방에 부서지는 건 없음
-                    if (live && d.max > 1 && d.hp > 0) { hitSeen.TryGetValue(d.id, out double hs); if (d.hit > hs + 0.02) OrbitSfx.PlayPitch("hit", 0.3f, 0.8f + 0.8f * dmg); hitSeen[d.id] = d.hit; }   // 💥 새로 맞음 — 깎일수록 높은 「틱」 (부서지기 직전에 차오른다)
-                }
                 if (wOn) { sim.WeakPt(d, out double wx, out double wy); wv.transform.position = PxToWorld(wx, wy); wv.transform.localScale = Vector3.one * (0.09f + 0.03f * Mathf.Sin(t * 10f)) / disc.bounds.size.x; wv.color = new Color(1f, 0.25f, 0.2f, (float)d.fade); wv.sortingOrder = v.sortingOrder + 3; }
                 if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * (d.k == SweepSim.Vault && !d.bounty ? 1.08f : 1.18f) / thickRing.bounds.size.x; var cc = d.bounty ? new Color(1f, 0.92f, 0.2f) : d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (d.bounty ? 0.6f + 0.4f * Mathf.Sin(t * 12f) : d.k == SweepSim.Vault ? 0.42f + 0.16f * Mathf.Sin(t * 6f) : 0.6f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder - 1; }   // 10-19 다듬기 S8: 두 개가 붙으면 「OO」로 겹쳐 금고를 가렸다 → 얇고 작게
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
@@ -175,7 +169,7 @@ namespace SalvageRun.Orbit
                 av.color = ac;
                 av.sortingOrder = v.sortingOrder + 1;
             }
-            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; if (i < cvViews.Count) cvViews[i].enabled = false; if (i < weakViews.Count) weakViews[i].enabled = false; if (i < crackViews.Count) crackViews[i].enabled = false; }
+            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; if (i < cvViews.Count) cvViews[i].enabled = false; if (i < weakViews.Count) weakViews[i].enabled = false; }
 
             // 케이블 — 이어진 둘 사이 가는 선
             int cn = 0;

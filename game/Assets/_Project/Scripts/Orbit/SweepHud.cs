@@ -168,7 +168,6 @@ namespace SalvageRun.Orbit
             if (asp < MinAspect) { scale = Screen.width / (RefH * MinAspect); vw = RefH * MinAspect; oy = (Screen.height / scale - RefH) / 2; }   // 📐 09-29 16:9보다 좁으면(16:10 · 4:3 · 5:4) 16:9 폭이 다 들어가게 줄이고 위아래는 띠 — 16:10 에서 증권 왼쪽 탭이 판 밑에 깔리고 설정 단추가 「시세 멈춤」을 덮었다
             else { scale = Screen.height / RefH; vw = Screen.width / scale; oy = 0; }
             ox = Mathf.Max(0, (vw - 960) / 2);
-            ScreenOverlay.ScanK = sim.R != null && !sim.R.over ? 1f : flow == 3 ? 0.35f : flow == 2 ? 0.6f : 0.8f;
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, oy * scale, 0), Quaternion.identity, new Vector3(scale, scale, 1));
             if (oy > 0.5f && Event.current.type == EventType.Repaint) { GUI.color = new Color(0.01f, 0.012f, 0.02f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, oy + 4), white); GUI.DrawTexture(new Rect(-4, RefH, vw + 8, oy + 4), white); GUI.color = Color.white; }
             if (dlgId != null && (Event.current.isMouse || Event.current.isKey || Event.current.type == EventType.ScrollWheel)) Event.current.Use();   // 대화 중엔 뒤 단추가 눌리지 않게
@@ -192,28 +191,28 @@ namespace SalvageRun.Orbit
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
                 GUI.enabled = !loanOpen && !lottoOpen && !newsOpen && !settingsOpen && !hireOpen && openT < 0 && !(certOpen && flow == 1) && !OfferUp;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
-                if (flow == 1) FlowResult(); else Strip();                    // 정비소 ← 조종실 → 증권 (좌우로 밀린다)
+                if (flow == 1) FlowResult(); else Strip();                    // 정비고 ← 조종실 → 증권 (좌우로 밀린다)
                 GUI.enabled = true;
                 if (loanOpen) LoanWin();
                 FreeLottoPop();
+                InsiderFocus();
                 if (lottoOpen) LottoWin();
                 if (hireOpen) HireWin();
                 if (certOpen && flow == 1) CertWin();
                 OfferWin();                                                      // 🎁 스테이지 보상
-                // 11-05 계열 시스템 제거 — FamWatch 뺌
-                //                                                      // 🧬 계열 단계 알림
+                FamWatch();                                                      // 🧬 계열 단계 알림
             }
-            if (!lobby) ScrapPanels();                                         // ♻ 11-05 고철 판 — 출동 · 결과 · 조종실 · 정비소
             DueGlow();                                                         // 🚨 납부일 — 가장자리가 붉게 숨쉰다
             if (!sim.M.won) NewsBanner();
             if (newsOpen) News();
             RepayOverlay();
             if (sim.Mk != null) { StockFxOverlay(); if (sim.StockOpen) AnchorBox(); }
             BuyFxDraw(); GiftCard(); HireFly(); Opening();                                               // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든)   // 📈 증권 연출 · 🎙 속보 앵커                                            // 💸 빚 갚기 연출
+            if (!sim.M.won && sim.R.over && !(flow == 2 || flow == 4 || (flow == 3 && monTex != null))) Ticker();   // 정비고는 모니터 테 안 — 머리의 궤도일보 단추로 (10-07)          // 출동 중엔 계기판 위라 안 그림 — 속보는 앵커가 읽는다          // 조종실엔 궤도일보 모니터가 있다 — 아래 한 줄과 겹친다
             ActCard();
             GuideBar();
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
-            TutDraw();                                                         // 🎓 11-04 증권 · 정비소 첫 입장 튜토리얼
+            TutDraw();                                                         // 🎓 11-04 증권 · 정비고 첫 입장 튜토리얼
             DlgDraw();                                                         // 💬 맨 위
             if (heldEv != EventType.Ignore) ev0.type = heldEv;
             VolumeButton();

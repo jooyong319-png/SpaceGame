@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
     {
         bool certOpen; float certStampT = -1;
         static Texture2D[] certGate;
-        public void TestCert(int stock, int gate) { if (last == null) last = sim.LastRun ?? sim.R; last.gateStock = stock; last.gateIdx = gate; last.gateAmt = 18400; last.gateShares = 99; last.gateName = SweepSim.GateNames[Mathf.Clamp(gate, 0, SweepSim.GateNames.Length - 1)]; last.gateRoute = SweepSim.Orbits[1].name; certOpen = true; certStampT = -1; flow = 1; }   // 에디터 시험용
+        public void TestCert(int stock, int gate) { last.gateStock = stock; last.gateIdx = gate; last.gateAmt = 18400; last.gateShares = 99; last.gateName = SweepSim.GateNames[Mathf.Clamp(gate, 0, SweepSim.GateNames.Length - 1)]; last.gateRoute = SweepSim.Orbits[1].name; certOpen = true; certStampT = -1; flow = 1; }   // 에디터 시험용
 
         void CertKey()
         {
@@ -39,9 +39,9 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             var hc = Re(ref stCeH, paperHead); hc.alignment = TextAnchor.UpperCenter;
             paperHead.fontSize = 22; hc.fontSize = 22;
-            Lbl(new Rect(r.x, r.y + 30, r.width, 32), Fit(Loc.T("궤도 항로 개통 공로 고철 지급!"), 22, r.width - 60, hc, 14), hc);
+            Lbl(new Rect(r.x, r.y + 30, r.width, 32), Fit(Loc.T("궤도 항로 개통 공로주 지급!"), 22, r.width - 60, hc, 14), hc);
             var sc = Re(ref stCeS, paperSmall); sc.alignment = TextAnchor.UpperCenter; sc.fontSize = 11;
-            Lbl(new Rect(r.x, r.y + 62, r.width, 18), Loc.T("고철 인도증 · 거래소 판매 가능"), sc);
+            Lbl(new Rect(r.x, r.y + 62, r.width, 18), Loc.T("주권 · 무기명 · 양도 가능"), sc);
             GUI.DrawTexture(new Rect(r.x + 36, r.y + 84, r.width - 72, 2), texInk);
             // 관문 그림 + 사연
             if (certGate == null) { certGate = new Texture2D[11]; for (int i = 0; i < 11; i++) certGate[i] = Resources.Load<Texture2D>("gate/gate_" + i); }
@@ -50,20 +50,20 @@ namespace SalvageRun.Orbit
             paperBody.fontSize = 16; Lbl(new Rect(r.x + 140, r.y + 104, r.width - 170, 24), Fit((R.gateName ?? "") + Loc.T(" 붕괴"), 16, r.width - 170, paperBody, 11), paperBody);
             paperSmall.fontSize = 11;
             var ws = Re(ref stCeW, paperSmall); ws.wordWrap = true;
-            Lbl(new Rect(r.x + 140, r.y + 132, r.width - 170, 50), (R.gateRoute ?? "") + Loc.T(" 항로를 민간 청소선이 열었다. 이 공로로 아래 고철을 지급함."), ws);
+            Lbl(new Rect(r.x + 140, r.y + 132, r.width - 170, 50), (R.gateRoute ?? "") + Loc.T(" 항로를 민간 청소선이 열었다. 이 공로로 아래 주식을 지급함."), ws);
             // 주식 칸
             var bx = new Rect(r.x + 36, r.y + 204, r.width - 72, 92);
             Frame(bx, ink, 2);
-            string[] k = { Loc.T("고철"), Loc.T("수량"), Loc.T("평가") };
-            string[] v = { Market.Defs[R.gateStock].name, R.gateShares.ToString(R.gateShares < 10 ? "0.#" : "#,0") + Loc.T("개"), "<color=#2f7a46>" + KNum.Fmt(R.gateAmt) + "</color>" };
+            string[] k = { Loc.T("종목"), Loc.T("수량"), Loc.T("평가") };
+            string[] v = { Market.Defs[R.gateStock].name, R.gateShares.ToString(R.gateShares < 10 ? "0.#" : "#,0") + Loc.T("주"), "<color=#2f7a46>" + KNum.Fmt(R.gateAmt) + "</color>" };
             for (int i = 0; i < 3; i++)
             {
                 paperSmall.fontSize = 12; Lbl(new Rect(bx.x + 12, bx.y + 8 + i * 26, 60, 20), k[i], paperSmall);
                 paperBody.fontSize = 16; Lbl(new Rect(bx.x + 76, bx.y + 5 + i * 26, bx.width - 180, 24), Fit(v[i], 16, bx.width - 180, paperBody, 10), paperBody);
             }
-            Lbl(new Rect(bx.xMax - 104, bx.y + 31, 96, 24), Loc.T("<color=#6e46aa>+ 코어 1개</color>"), paperBody);
+            Lbl(new Rect(bx.xMax - 104, bx.y + 31, 96, 24), Loc.T("<color=#6e46aa>+ 열쇠 1개</color>"), paperBody);
             paperSmall.fontSize = 10;
-            Lbl(new Rect(r.x + 36, r.y + 304, r.width - 72, 16), Loc.T("발행 · 궤도청 · 고철 거래소 대행"), paperSmall);
+            Lbl(new Rect(r.x + 36, r.y + 304, r.width - 72, 16), Loc.T("발행 · 궤도청 · 케슬러 증권 대행"), paperSmall);
             GUI.DrawTexture(new Rect(r.x + 190, r.y + 410, r.width - 226, 1), texInk);
             Lbl(new Rect(r.x + 190, r.y + 414, r.width - 226, 16), Loc.T("수령인 · 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
             // 도장
@@ -105,7 +105,7 @@ namespace SalvageRun.Orbit
                 }
                 GUI.color = Color.white;
             }
-            // 고철 꾸러미가 오른쪽 위로 날아간다 (11-04 주식 종이 → 고철 아이콘)
+            // 주식 종이가 오른쪽 위로 날아간다
             for (int i = 0; i < 5; i++)
             {
                 float u = Mathf.Clamp01((t - 0.35f - i * 0.08f) / 0.7f); if (u <= 0 || u >= 1) continue;
@@ -113,7 +113,7 @@ namespace SalvageRun.Orbit
                 var p = Vector2.Lerp(from, to, u * u) - new Vector2(0, Mathf.Sin(u * Mathf.PI) * 60);
                 var pr = new Rect(p.x - 18, p.y - 11, 36, 22);
                 GUI.color = new Color(1, 1, 1, 1 - u * 0.6f); GUI.DrawTexture(pr, texPaper); Frame(pr, gold, 2);
-                var sic = ScrapIcon(R.gateStock); if (sic != null) GUI.DrawTexture(new Rect(pr.center.x - 9, pr.center.y - 9, 18, 18), sic);
+                var ps = Re(ref stCeP, paperBody); ps.alignment = TextAnchor.MiddleCenter; ps.fontSize = 11; Lbl(pr, Loc.T("주"), ps);
                 GUI.color = Color.white;
             }
             if (t > 0.5f)

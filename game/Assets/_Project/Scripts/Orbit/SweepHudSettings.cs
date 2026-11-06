@@ -61,7 +61,7 @@ namespace SalvageRun.Orbit
             bool ov = r.Contains(Event.current.mousePosition);
             GUI.color = settingsOpen || ov ? new Color(0.24f, 0.19f, 0.08f, 0.95f) : new Color(0.08f, 0.1f, 0.13f, 0.85f); GUI.DrawTexture(r, white);
             Frame(r, settingsOpen ? SweepGame.Amber : new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
-            GUI.color = settingsOpen || ov ? new Color(1f, 0.87f, 0.58f) : new Color(0.78f, 0.82f, 0.86f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, 16, 16), GearTex()); GUI.color = Color.white;   // ⚙ 10-17 사장님 시안 A1 — 영어 「Settings」가 정비소 · 증권 테를 덮었다
+            GUI.color = settingsOpen || ov ? new Color(1f, 0.87f, 0.58f) : new Color(0.78f, 0.82f, 0.86f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, 16, 16), GearTex()); GUI.color = Color.white;   // ⚙ 10-17 사장님 시안 A1 — 영어 「Settings」가 정비고 · 증권 테를 덮었다
             if (ov && !settingsOpen) { string tip = "<size=12><color=#c8d0dc>" + Loc.T("설정") + "</color></size>"; float tw = center.CalcSize(new GUIContent(tip)).x + 12; var tr = new Rect(r.x - tw - 4, r.y, tw, 22); GUI.color = new Color(0.08f, 0.1f, 0.13f, 0.95f); GUI.DrawTexture(tr, white); GUI.color = Color.white; Lbl(tr, tip, center); }   // 말풍선
             if (Bt(r, GUIContent.none, GUIStyle.none)) { settingsOpen = !settingsOpen; OrbitSfx.Play("tick", 0.8f); }
             if (settingsOpen) SettingsWin();

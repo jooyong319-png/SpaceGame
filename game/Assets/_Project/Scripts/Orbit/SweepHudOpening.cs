@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    /// <summary>🌱 10-27 사장님 「계약하고 시작할 때 정비소 가운데 스킬을 사는 느낌 · 사방으로 쫙」 — 시안 https://claude.ai/artifact/3S2FUkdU24Qm3P2DJpeRSp A안.
+    /// <summary>🌱 10-27 사장님 「계약하고 시작할 때 정비고 가운데 스킬을 사는 느낌 · 사방으로 쫙」 — 시안 https://claude.ai/artifact/3S2FUkdU24Qm3P2DJpeRSp A안.
     /// 도장 뒤 계약서가 닫히면 청소선 칸을 「구매」하고, 빛이 줄기를 따라 바깥으로 번지며 트리 전체가 켜진다 (약 4.6초 · 누르면 건너뜀).
     /// 게임 시간은 건드리지 않는다 — 조종실 위에 그리기만 (멈칫 · 슬로모션 없음).</summary>
     public partial class SweepHud
@@ -84,7 +84,7 @@ namespace SalvageRun.Orbit
                 if (isRoot)
                 {
                     float sc = 1, e = t - OpenPress;
-                    if (e > 0 && e < 0.42f && !reduceMotion) { float u = e / 0.42f; sc = u < 0.3f ? Mathf.Lerp(1, 0.84f, u / 0.3f) : u < 0.65f ? Mathf.Lerp(0.84f, 1.12f, Mathf.SmoothStep(0, 1, (u - 0.3f) / 0.35f)) : Mathf.Lerp(1.12f, 1, (u - 0.65f) / 0.35f); }   // 정비소 칸 살 때와 같은 도장 움직임
+                    if (e > 0 && e < 0.42f && !reduceMotion) { float u = e / 0.42f; sc = u < 0.3f ? Mathf.Lerp(1, 0.84f, u / 0.3f) : u < 0.65f ? Mathf.Lerp(0.84f, 1.12f, Mathf.SmoothStep(0, 1, (u - 0.3f) / 0.35f)) : Mathf.Lerp(1.12f, 1, (u - 0.65f) / 0.35f); }   // 정비고 칸 살 때와 같은 도장 움직임
                     float al = Mathf.Clamp01(t / 0.35f), s = tile * 1.25f * sc; var r = new Rect(p.x - s / 2, p.y - s / 2, s, s);
                     GUI.color = new Color(0.35f, 0.3f, 0.16f, al); GUI.DrawTexture(r, white);
                     Frame(r, new Color(1f, 0.81f, 0.42f, al), Mathf.Max(2, 3 * z));
