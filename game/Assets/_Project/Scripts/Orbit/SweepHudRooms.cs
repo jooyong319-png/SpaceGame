@@ -32,6 +32,7 @@ namespace SalvageRun.Orbit
 
         public void GoFlow(int to)
         {
+            if (to == 4 && flow != 4 && sim.Mk != null && sim.S.orbit >= 0 && sim.S.orbit < sim.Mk.M.st.Count && sim.Mk.M.st[sim.S.orbit].shares >= 1) sim.Mk.M.sel = sim.S.orbit;   // 📈 11-06 GPT — 거래소에 들어가면 방금 다녀온 행성 종목
             lobby = false;
             if (to == flow) return;
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
