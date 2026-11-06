@@ -144,8 +144,8 @@ namespace SalvageRun.Orbit.Sim
                 case 0: ScratchText = head + " · +" + Math.Round(got) + " · " + FreePart(); break;
                 case 2: ScratchText = head + " · " + FreePart(); break;
                 case 3: S.keys++; ScratchText = head + Loc.T(" · 열쇠 1"); break;
-                case 5: if (S.nDmg < 30) { S.nDmg = 30; ScratchText = head + Loc.T(" · 다음 판 화력 +30%"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 돈으로 +") + got; } break;   // 겹치지 않는다
-                case 6: if (S.nFuel < 10) { S.nFuel = 10; ScratchText = head + Loc.T(" · 다음 판 연료 +10초"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 돈으로 +") + got; } break;
+                case 5: if (S.nDmg < 30) { S.nDmg = 30; ScratchText = head + Loc.T(" · 다음 판 화력 +30%"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 오르브로 +") + got; } break;   // 겹치지 않는다
+                case 6: if (S.nFuel < 10) { S.nFuel = 10; ScratchText = head + Loc.T(" · 다음 판 연료 +10초"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 오르브로 +") + got; } break;
                 default: ScratchText = head + " · +" + Math.Round(got); break;
             }
             if (w <= 1 && Lv("l_jack") > 0) ScratchText += Loc.T(" · 잭팟!");
@@ -166,7 +166,7 @@ namespace SalvageRun.Orbit.Sim
             if (old >= 0 && Parts.Defs[old].rar >= Parts.Defs[got].rar)
             {   // 10-31 끼고 있던 더 좋은 부품을 말없이 덮어쓰던 것 — 돈으로 준다
                 double sv = ScrapValue(got); S.cash += sv;
-                return Parts.Defs[got].name + Loc.T(" · 더 좋은 부품 보유 · 돈으로 +") + Math.Round(sv);
+                return Parts.Defs[got].name + Loc.T(" · 더 좋은 부품 보유 · 오르브로 +") + Math.Round(sv);
             }
             if (old >= 0) S.cash += ScrapValue(old);                            // 빠진 부품은 고철 값 (PickOffer 와 같게)
             S.parts[slot] = got;

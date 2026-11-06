@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public const int FamFrost = 0, FamShock = 1, FamBlast = 2, FamHole = 3, FamDrone = 4, FamMoney = 5, FamCount = 6;
-        public static readonly string[] FamName = { Loc.T("얼음"), Loc.T("전기"), Loc.T("폭발"), Loc.T("블랙홀"), Loc.T("드론"), Loc.T("돈") };
+        public static readonly string[] FamName = { Loc.T("얼음"), Loc.T("전기"), Loc.T("폭발"), Loc.T("블랙홀"), Loc.T("드론"), Loc.T("오르브") };
         public static readonly int[] FamStep = { 3, 6, 9 };
         public static readonly string[][] FamBonus =
         {

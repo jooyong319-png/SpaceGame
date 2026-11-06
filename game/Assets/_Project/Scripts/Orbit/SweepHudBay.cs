@@ -239,9 +239,9 @@ namespace SalvageRun.Orbit
             GUI.color = BpStrip; GUI.DrawTexture(new Rect(0, 0, vw, 46), white); GUI.color = BpEdge; GUI.DrawTexture(new Rect(0, 46, vw, 1), white); GUI.color = Color.white;
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
             // 11-04 사장님 「돈 · 열쇠는 오른쪽 위로」 — 오른쪽 판 끝에 맞춘다 · 폭은 지금 값 · 목표 값 중 넓은 쪽 (큰 값이 글자가 더 적을 수 있다: 8.8Qa < 8.79Qa)
-            float headR = Mathf.Min(right, vw - 66), cashLw = dim.CalcSize(new GUIContent(Loc.T("돈"))).x;
+            float headR = Mathf.Min(right, vw - 66), cashLw = dim.CalcSize(new GUIContent(Loc.T("오르브"))).x;
             float cashW = Mathf.Max(big.CalcSize(new GUIContent(KNum.Fmt(shown))).x, big.CalcSize(new GUIContent(KNum.Fmt(S.cash))).x), cashX = headR - cashW;
-            Lbl(new Rect(cashX - cashLw - 8, 12, cashLw + 4, 20), Loc.T("돈"), dim);
+            Lbl(new Rect(cashX - cashLw - 8, 12, cashLw + 4, 20), Loc.T("오르브"), dim);
             Lbl(new Rect(cashX, 6, cashW + 4, 32), "<color=#ffdf95>" + KNum.Fmt(shown) + "</color>", big);
             big.fontSize = 20;
             float headEnd = cashX - cashLw - 18;
@@ -650,7 +650,7 @@ namespace SalvageRun.Orbit
             else if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) foot = Loc.T("<color=#ff9b8f>+ 열쇠 1 (없음)</color>");   // 돈은 되는데 열쇠가 없다
             else if (ns == NodeSt.Poor && SweepSim.Nodes[t.stat].id == "w_slot2" && !sim.AnyWeapon) foot = "<color=#ff9b8f>" + Loc.T("무기 하나 이상 필요") + "</color>";
             else if (ns == NodeSt.Poor && SweepSim.KeyNodes.Contains(SweepSim.Nodes[t.stat].id) && sim.S.keys < 1 && sim.S.cash >= sim.TileCost(t.stat)) foot = "<color=#ff9b8f>" + Loc.T("열쇠 필요") + "</color>";
-            else if (ns == NodeSt.Poor) foot = "<color=#ff9b8f>" + Loc.T("돈 ") + KNum.Need(sim.TileCost(t.stat) - sim.S.cash) + Loc.T(" 부족") + "</color>";
+            else if (ns == NodeSt.Poor) foot = "<color=#ff9b8f>" + Loc.T("오르브 ") + KNum.Need(sim.TileCost(t.stat) - sim.S.cash) + Loc.T(" 부족") + "</color>";
             else foot = SweepSim.KeyNodes.Contains(n.id) ? Loc.T("  <color=#d8ccff>+ 열쇠 1</color>").Trim() : "";
             {   // 💸 11-07 GPT 돈 점검 6 — 납부일 · 마지막 판에 사면 청구서 돈이 모자라게 되면 미리 알린다
                 var S0 = sim.S; double bill0 = sim.BillAmount, left0 = S0.cash - sim.TileCost(t.stat);
@@ -709,7 +709,7 @@ namespace SalvageRun.Orbit
                 case "c_breath": return l > 0 ? Loc.T("충전탄") + " ×" + (2 + l) : Loc.T("없음");
                 case "s_recycle": return l > 0 ? Loc.T("연쇄 10마다 연료") + " +" + (1 + 0.5 * (l - 1)).ToString("0.#") + Loc.T("초") : Loc.T("없음");
                 case "e_brink": return l > 0 ? Loc.T("연료") + " " + (2 + l) + Loc.T("초 이하 값 ×2") : Loc.T("없음");
-                case "e_bounty": return l > 0 ? Loc.T("번 돈") + " +" + (5 + 10 * l) + "%" : Loc.T("없음");
+                case "e_bounty": return l > 0 ? Loc.T("번 오르브") + " +" + (5 + 10 * l) + "%" : Loc.T("없음");
                 case "b_manual": return l > 0 ? Loc.T("판마다") + " " + l + Loc.T("번") : Loc.T("없음");
                 case "b_ignite": return l > 0 ? Loc.T("폭발 범위") + " " + (45 + 15 * l) : Loc.T("없음");
                 case "c_spin": return l > 0 ? Loc.T("최대 공격 속도") + " +" + 30 * l + "%" : Loc.T("없음");

@@ -253,7 +253,7 @@ namespace SalvageRun.Orbit
             big.fontSize = 22;                                                         // 도트 글꼴은 11의 배수에서만 또렷하다 — 크기 대신 색으로 번쩍 (정돈 5)
             big.normal.textColor = Color.Lerp(Color.white, new Color(1f, 0.87f, 0.58f), Mathf.Clamp01(game.creditPulse * 2));
             float x0 = x;
-            Item(Loc.T("돈"), KNum.Fmt(shown));
+            Item(Loc.T("오르브"), KNum.Fmt(shown));
             big.normal.textColor = Color.white; big.fontSize = 20;
             CreditScreen = new Vector2((x0 + 50) * scale, Screen.height - (22 + oy) * scale);
             if (R.clean)
@@ -477,7 +477,7 @@ namespace SalvageRun.Orbit
             float y = g.yMax + 6;
             string hold = ss.shares > 0 ? Loc.T("보유 ") + KNum.Fmt(ss.shares * ss.price) + "  " + (P1(ss.shares * ss.price / ss.cost - 1) >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + P1(ss.shares * ss.price / ss.cost - 1).ToString("0.0") + "%</color>" : Loc.T("<color=#5f6878>보유 없음</color>");
             Lbl(new Rect(r.x + 12, y, r.width - 24, 20), "<size=12>" + hold + "</size>", label);
-            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<size=11><color=#a9b6c9>돈 ") + KNum.Fmt(S.cash) + Loc.T(" · 수수료 ") + (sim.StockFee * 100).ToString("0.#") + "%</color></size>", cost);
+            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<size=11><color=#a9b6c9>오르브 ") + KNum.Fmt(S.cash) + Loc.T(" · 수수료 ") + (sim.StockFee * 100).ToString("0.#") + "%</color></size>", cost);
             y += 22;
             float bw = (r.width - 24 - 12) / 6f;
             string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f }; bool enW = GUI.enabled;

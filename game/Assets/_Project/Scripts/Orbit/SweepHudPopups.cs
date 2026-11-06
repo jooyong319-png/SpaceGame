@@ -25,7 +25,7 @@ namespace SalvageRun.Orbit
             if (st == NodeSt.Locked && z > sim.ZoneOpen) return SweepSim.ZoneName[z] + Loc.T(" 항로 먼저");
             if (st == NodeSt.Hidden) return Loc.T("앞 칸 먼저");
             if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) return Loc.T("열쇠 없음");
-            return Loc.T("돈 부족 · ") + KNum.Need(sim.TileCost(i) - sim.S.cash);
+            return Loc.T("오르브 부족 · ") + KNum.Need(sim.TileCost(i) - sim.S.cash);
         }
         void BuyFxDraw()
         {

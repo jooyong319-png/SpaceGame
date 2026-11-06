@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
                 L(ix, top.y + 10, iw, Fit(it, 12, iw, label, 9));
             }
             L(top.x + 420, top.y + 10, 280, Fit((Loc.T("<size=12><color=#8a93a3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 280, label, 9));   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
-            L(top.x + 720, top.y + 10, 160, Loc.T("<size=12><color=#8a93a3>돈</color>  <b><color=#ffdf95>") + KNum.Fmt(S.cash) + "</color></b></size>");
+            L(top.x + 720, top.y + 10, 160, Loc.T("<size=12><color=#8a93a3>오르브</color>  <b><color=#ffdf95>") + KNum.Fmt(S.cash) + "</color></b></size>");
             Rt(top.x, top.y + 10, top.width - 12, "<size=12>" + (open ? Loc.T("<color=#ffcf6e><b>■ 시세 멈춤</b></color>") : Loc.T("<color=#8a93a3>휴장</color>")) + "</size>");   // 조종실에선 시장이 안 흐른다 — 「장중 · 다음 봉」은 틀린 말이었다 (09-25 사장님 「정지돼 있는 걸 보여 줘」)
 
             // ── 왼쪽 — 종목표 · 속보 · 내부자
@@ -303,7 +303,7 @@ namespace SalvageRun.Orbit
             }
             oy += 28;
             L(ob.x + 10, oy, ob.width - 20, Loc.T("<size=10><color=#5f6878>수수료 ") + (fee * 100).ToString("0.#") + "%</color></size>");
-            Rt(ob.x, oy, ob.width - 10, "<size=10><color=#8a93a3>" + (ordSide == 0 ? Loc.T("약 ") + (shBuy >= 10000 ? KNum.Short(shBuy) : shBuy.ToString("#,0.#")) + Loc.T("주") : Loc.T("받을 돈 ") + KNum.Fmt(got)) + "</color></size>");
+            Rt(ob.x, oy, ob.width - 10, "<size=10><color=#8a93a3>" + (ordSide == 0 ? Loc.T("약 ") + (shBuy >= 10000 ? KNum.Short(shBuy) : shBuy.ToString("#,0.#")) + Loc.T("주") : Loc.T("받을 오르브 ") + KNum.Fmt(got)) + "</color></size>");
             oy += 18;
             var go = new Rect(ob.x + 8, oy, ob.width - 16, 34);
             newStockBadge = 0;                                                     // 증권을 봤다

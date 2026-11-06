@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit.Sim
             new NewsDef { head = Loc.T("토성 관광선 충돌 — 운항 중단"), body = Loc.T("고리 파편에 관광선이 긁혔다. 당분간 운항을 쉰다."), down = new[] { "sat", "ins" }, size = 0.3f },
             new NewsDef { head = Loc.T("지구 연료값 급등"), body = Loc.T("궤도 연료 값이 한 주 만에 40% 뛰었다."), up = new[] { "fuel" }, down = new[] { "ship", "sat" }, size = 0.16f },
             new NewsDef { head = Loc.T("연료 과잉 생산 — 값 폭락"), body = Loc.T("정유 궤도 공장이 너무 많이 만들었다."), down = new[] { "fuel" }, up = new[] { "ship" }, size = 0.14f },
-            new NewsDef { head = Loc.T("케슬러 금융, 금리 인상"), body = Loc.T("빌려준 돈의 이자를 올렸다. 청소 업계는 한숨."), up = new[] { "kes" }, down = new[] { "ship" }, size = 0.1f },
+            new NewsDef { head = Loc.T("케슬러 금융, 금리 인상"), body = Loc.T("빌려준 오르브의 이자를 올렸다. 청소 업계는 한숨."), up = new[] { "kes" }, down = new[] { "ship" }, size = 0.1f },
             new NewsDef { head = Loc.T("케슬러 금융 회계 의혹"), body = Loc.T("장부에 이상한 구멍이 있다는 내부 제보가 나왔다."), down = new[] { "kes", "ins" }, size = 0.14f },
             new NewsDef { head = Loc.T("청소선 조선, 수주 잔고 사상 최대"), body = Loc.T("주문이 밀려 3년 치 일감이 쌓였다."), up = new[] { "ship" }, size = 0.2f },
             new NewsDef { head = Loc.T("궤도 파편 경보 — 보험 청구 급증"), body = Loc.T("충돌 사고가 잇따르며 보험금 청구가 쏟아진다."), down = new[] { "ins" }, up = new[] { "ship" }, size = 0.14f },

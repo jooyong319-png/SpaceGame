@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(1f, 0.66f, 0.94f, 0.85f), 1.5f);
             GUI.color = Color.white;
             Lbl(new Rect(r.x + 20, r.y + 12, 200, 30), Loc.T("<size=18><b><color=#f3c8ff>즉석 복권</color></b></size>"), label);
-            Lbl(new Rect(r.x, r.y + 16, r.width - 20, 24), Loc.T("<size=13><color=#8a93a3>돈</color> ") + KNum.Fmt(S.cash) + "</size>", cost);
+            Lbl(new Rect(r.x, r.y + 16, r.width - 20, 24), Loc.T("<size=13><color=#8a93a3>오르브</color> ") + KNum.Fmt(S.cash) + "</size>", cost);
             Scratch(r, ev);
             if (lottoFreeBanner > 0 && sim.ScratchLeft > 0)
             {   // 🎟 10-16 이번 판에 얻은 공짜 표 — 창 위에 크게 (사장님 「얻은 줄도 모르겠어」)
@@ -312,8 +312,8 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
             paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("대출 계약서"), PaperHeadC());
             paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
-            string[] k = { Loc.T("빌리는 돈"), Loc.T("갚을 돈"), Loc.T("갚는 법"), Loc.T("쓰는 곳") };
-            string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * SweepSim.LoanMult) + "  (" + SweepSim.LoanMult + Loc.T("배)"), Loc.T("대출 창구에서 직접"), pendPay ? Loc.T("청구서 즉시 납부") : Loc.T("돈으로 입금") };
+            string[] k = { Loc.T("빌리는 오르브"), Loc.T("갚을 오르브"), Loc.T("갚는 법"), Loc.T("쓰는 곳") };
+            string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * SweepSim.LoanMult) + "  (" + SweepSim.LoanMult + Loc.T("배)"), Loc.T("대출 창구에서 직접"), pendPay ? Loc.T("청구서 즉시 납부") : Loc.T("오르브로 입금") };
             for (int i = 0; i < 4; i++)
             {
                 float y = r.y + 92 + i * 34;
@@ -385,13 +385,13 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(0.62f, 0.5f, 0.3f), 2);
             title.fontSize = 22; Lbl(new Rect(r.x, r.y + 12, r.width, 30), Loc.T("<color=#ffdf95>케슬러 금융 · 대출 창구</color>"), title);
             {   // 10-10 다듬기: 영어 부제가 창 테두리에 닿았다 — 창 폭 안으로 맞춤
-                string sub = Loc.T("회사마다 3번 · 지금 청구서 금액을 빌려 바로 납부 · 받은 돈의 ") + SweepSim.LoanMult + Loc.T("배를 직접 갚기");   // 💳 11-07
+                string sub = Loc.T("회사마다 3번 · 지금 청구서 금액을 빌려 바로 납부 · 받은 오르브의 ") + SweepSim.LoanMult + Loc.T("배를 직접 갚기");   // 💳 11-07
                 sub = sub.Replace("<size=12>", "").Replace("</size>", "");
                 Lbl(new Rect(r.x + 24, r.y + 44, r.width - 48, 18), Fit(sub, 12, r.width - 48, center, 9), center);
             }
             // 숫자 셋
             float cx = r.x + 24, cw = (r.width - 48) / 3;
-            string[] k = { Loc.T("갚을 빚"), Loc.T("남은 대출"), Loc.T("가진 돈") };
+            string[] k = { Loc.T("갚을 빚"), Loc.T("남은 대출"), Loc.T("가진 오르브") };
             string[] v = { KNum.Fmt(S.debt), sim.LoansLeft + " / " + SweepSim.LoanMax, KNum.Fmt(S.cash) };
             for (int i = 0; i < 3; i++)
             {

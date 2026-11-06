@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit
             if (buyAskChk) { GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(cb.x + 4, cb.y + 4, 10, 10), white); GUI.color = Color.white; }
             Lbl(new Rect(cb.xMax + 8, cb.y - 2, 260, 22), Loc.T("<size=13>다음부터 묻지 않고 바로 구매</size>"), label);
             if (Bt(new Rect(cb.x - 4, cb.y - 4, 290, 26), GUIContent.none, GUIStyle.none)) { buyAskChk = !buyAskChk; OrbitSfx.Play("tick", 0.5f); }
-            if (Bt(new Rect(m.x + 60, m.yMax - 52, 130, 36), can ? Loc.T("<size=15>구매</size>") : Loc.T("<size=12>돈 부족</size>"), can ? btnC : btnOffC) && can)
+            if (Bt(new Rect(m.x + 60, m.yMax - 52, 130, 36), can ? Loc.T("<size=15>구매</size>") : Loc.T("<size=12>오르브 부족</size>"), can ? btnC : btnOffC) && can)
             {
                 if (buyAskChk) { PlayerPrefs.SetInt("orbit.shopQuick", 1); PlayerPrefs.Save(); }
                 int k = buyAsk; buyAsk = -1; ShopBuy(k, buyAskR, w);
@@ -107,7 +107,7 @@ namespace SalvageRun.Orbit
             var w = new Rect(ox + 50, 14, 860, 572);
             // 제목 · 부제 · 돈 — 부제는 제목과 돈 사이에 맞춤 (10-10 영어 부제가 「Cash 500M · Keys 0」을 덮음)
             string ttl = "<size=24><b><color=#ffdf95>" + (S.merchant ? (Loc.En ? "Traveling Merchant" : "떠돌이 상인") : Loc.T("부품 가게")) + "</color></b></size>";
-            string money = Loc.T("<size=14><color=#8a93a3>돈</color> <color=#ffdf95>") + KNum.Fmt(S.cash) + Loc.T("</color>   <color=#d8ccff>열쇠 ") + S.keys + "</color></size>";
+            string money = Loc.T("<size=14><color=#8a93a3>오르브</color> <color=#ffdf95>") + KNum.Fmt(S.cash) + Loc.T("</color>   <color=#d8ccff>열쇠 ") + S.keys + "</color></size>";
             float ttlW = label.CalcSize(new GUIContent(ttl)).x, moneyW = cost.CalcSize(new GUIContent(money)).x;
             float subW = w.width - ttlW - moneyW - 28;
             Lbl(new Rect(w.x, w.y, ttlW + 4, 34), ttl, label);
@@ -209,7 +209,7 @@ namespace SalvageRun.Orbit
                 double price = sim.ShelfPrice(k); bool can = S.cash >= price;
                 var bb = new Rect(r.x + 10, r.yMax - 38, r.width - 20, 28);
                 string ptxt = KNum.Short(price) + (sale ? Loc.T(" <color=#ffb3a8>(반값)</color>") : "");   // 원래 값은 카드 위 「오늘의 반값」 띠가 말해 준다 — 단추가 좁다
-                bool clickBtn = Bt(bb, can ? "<size=" + (sale ? 13 : 14) + Loc.T(">구매 · ") + ptxt + "</size>" : "<size=12><color=#ff9b8f>" + ptxt + Loc.T(" · 돈 부족</color></size>"), can ? btn : btnOff);
+                bool clickBtn = Bt(bb, can ? "<size=" + (sale ? 13 : 14) + Loc.T(">구매 · ") + ptxt + "</size>" : "<size=12><color=#ff9b8f>" + ptxt + Loc.T(" · 오르브 부족</color></size>"), can ? btn : btnOff);
                 bool clickCard = Bt(r, GUIContent.none, GUIStyle.none);          // 🛒 09-27 사장님 「물건 칸 전체를 클릭하면 구입하시겠습니까?」
                 if ((clickBtn || clickCard) && buyAsk < 0)
                 {
@@ -296,7 +296,7 @@ namespace SalvageRun.Orbit
         void ShopTip(int id, Rect card)
         {
             var sb = new System.Text.StringBuilder();
-            if (id == Parts.Key) sb.Append(Loc.T("<color=#d8ccff>양자 열쇠</color>") + "\n\n" + Loc.T("정비고의 보라 테두리 ◆ 핵심 칸 하나 해금. 핵심 칸은 돈만으로 구매 불가.") + "\n" + Loc.T("가진 열쇠 ") + sim.S.keys + Loc.T("개"));
+            if (id == Parts.Key) sb.Append(Loc.T("<color=#d8ccff>양자 열쇠</color>") + "\n\n" + Loc.T("정비고의 보라 테두리 ◆ 핵심 칸 하나 해금. 핵심 칸은 오르브만으로 구매 불가.") + "\n" + Loc.T("가진 열쇠 ") + sim.S.keys + Loc.T("개"));
             else if (SweepSim.IsCons(id)) sb.Append("<color=#9ff0bf>" + SweepSim.ConsName[id - SweepSim.Cons0] + Loc.T("</color>  <color=#8a93a3>다음 출동 한 번용</color>") + "\n\n" + SweepSim.ConsHelp[id - SweepSim.Cons0] + "\n\n" + Loc.T("<color=#8a93a3>칸에 장착하지 않음. 구매해 두면 다음 출동 시작 때 자동으로 사용되고 사라짐.</color>"));
             else
             {

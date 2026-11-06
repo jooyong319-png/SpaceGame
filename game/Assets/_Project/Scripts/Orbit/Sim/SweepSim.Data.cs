@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit.Sim
             N("e_quest", "eco", Loc.T("의뢰 게시판"), Loc.T("출동마다 의뢰 카드 · 성공 시 판 수입 증가 · 단계마다 보상 +10%"), new[] { "e_val" }, 1, 250, 2.4, 4, 1, 4),
             N("e_talk", "eco", Loc.T("청구서 협상"), Loc.T("청구서 기한 +1판 (단계마다)"), new[] { "e_vault" }, 4, 3600, 3.0, 2, 2, 0),
             N("e_tip", "eco", Loc.T("제보망"), Loc.T("블랙박스(특종) 나올 확률 +10% (단계마다) · 모두 6개까지"), new[] { "e_att" }, 3, 1500, 1.8, 3, 2, 2),
-            N("e_save", "eco", Loc.T("적금"), Loc.T("판이 끝날 때 가진 돈에 이자 2% (단계마다) · 한 판 벌이만큼까지"), new[] { "b_n" }, 4, 2500, 1.9, 5, 2, 4),
+            N("e_save", "eco", Loc.T("적금"), Loc.T("판이 끝날 때 가진 오르브에 이자 2% (단계마다) · 한 판 벌이만큼까지"), new[] { "b_n" }, 4, 2500, 1.9, 5, 2, 4),
             N("e_guard", "eco", Loc.T("상환 조절"), Loc.T("판 벌이에서 빚 갚는 데 떼 가는 몫 30% → 20%"), new[] { "e_talk", "e_tip" }, 5, 9000, 1, 1, 3, 1),
             N("e_used", "eco", Loc.T("중고 거래"), Loc.T("정비고 모든 칸 값 −5%"), new[] { "e_save" }, 4, 6000, 2.0, 3, 3, 3),
             // 📈 증권 줄기 (09-23 사장님 「진짜 주식처럼 · 정비소에서 이점을」) — 맨 끝에 붙여 옛 저장의 칸 순서를 안 흔든다 (경매 칸 자리를 그대로 썼다)
@@ -149,7 +149,7 @@ namespace SalvageRun.Orbit.Sim
             N("q_meteor", "bh", Loc.T("★ 운석 호출"), Loc.T("무기로 잔해 80개 파괴마다 운석 낙하 (한 판 3번까지) · 대폭발 · 궤도일보 1면 · 연료공사 주가 ↓"), new[] { "e_guard" }, 1, 150000, 1, 1, 0, 0),
             N("q_sling", "bh", Loc.T("★ 중력 새총"), Loc.T("블랙홀 폭발 시 흡수한 잔해를 사방으로 발사"), new[] { "e_shop" }, 1, 250000, 1, 1, 0, 0),
             N("q_tour", "route", Loc.T("★ 관광 명소"), Loc.T("한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고리 관광 주가 ↑"), new[] { "p_sat" }, 1, 3000000, 1, 1, 0, 0),
-            N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 열쇠(40%) 또는 돈 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
+            N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 열쇠(40%) 또는 오르브 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
             N("q_gold", "hull", Loc.T("★ 황금 잔해"), Loc.T("가끔 금빛 잔해 출현 · 값 ×3 · 부수면 공짜 즉석 복권 (한 판 3장까지)"), new[] { "k_eco" }, 1, 40000, 1, 1, 0, 0),
             N("q_lazy", "drone", Loc.T("★ 연타 장인"), Loc.T("0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화"), new[] { "c_spin" }, 1, 80000, 1, 1, 0, 0),
             // ⚔ 무기 여섯 더 (09-24 설계서 4단계)
@@ -175,7 +175,7 @@ namespace SalvageRun.Orbit.Sim
             N("x_claw_arm", "claw", Loc.T("◆ 교차: 사격 통제"), Loc.T("모든 무기 치명 +10% · 치명타는 ×4 (청소선 × 무기고)"), new[] { "c_magnet", "w_hub" }, 1, 400000, 1, 1, 0, 0),
             N("x_arm_drone", "drone", Loc.T("◆ 교차: 드론 사수"), Loc.T("드론 공격으로도 블랙홀 · 내부자 거래 발동 · 드론 피해 ×2 (무기고 × 드론)"), new[] { "d_reach", "w_hub" }, 1, 600000, 1, 1, 0, 0),
             N("x_drone_bh", "drone", Loc.T("◆ 교차: 블랙홀 견인"), Loc.T("블랙홀이 열려 있는 동안 드론 속도 2배 (드론 × 블랙홀)"), new[] { "d_fix", "b_n" }, 1, 500000, 1, 1, 0, 0),
-            N("x_bh_eco", "bh", Loc.T("◆ 교차: 파산 보험"), Loc.T("파산 시 돈의 10%와 가장 좋은 부품 하나를 다음 대로 승계 (블랙홀 × 경영)"), new[] { "p_jup", "e_save" }, 1, 800000, 1, 1, 0, 0),
+            N("x_bh_eco", "bh", Loc.T("◆ 교차: 파산 보험"), Loc.T("파산 시 오르브의 10%와 가장 좋은 부품 하나를 다음 대로 승계 (블랙홀 × 경영)"), new[] { "p_jup", "e_save" }, 1, 800000, 1, 1, 0, 0),
             N("x_eco_route", "eco", Loc.T("◆ 교차: 행성 투자"), Loc.T("지금 궤도 행성의 종목(달 · 화성 · 목성 · 토성)을 들고 있으면 그 판 값 +20% (경영 × 항로)"), new[] { "e_tip", "p_mars" }, 1, 700000, 1, 1, 0, 0),
             N("x_route_claw", "claw", Loc.T("◆ 교차: 궤도 폭격"), Loc.T("행성이 멀수록 화력 증가 (달 +5% · 화성 +10% · 목성 +20% · 토성부터 +35%) (항로 × 청소선)"), new[] { "c_double", "p_moon" }, 1, 900000, 1, 1, 0, 0),
             N("i_claw", "claw", Loc.T("✦ 화력 증폭"), Loc.T("모든 무기 화력 +10% (단계마다 · 5단계)"), new[] { "k_claw" }, 1, 2000000, 2.0, 5, 0, 0),
@@ -214,7 +214,7 @@ namespace SalvageRun.Orbit.Sim
             N("c_breath", "claw", Loc.T("숨 고르기"), Loc.T("손을 떼고 1초 쉬면 충전 · 3초에 가득 · 다음 첫 방 피해 ×3 (단계마다 ×1 더)"), new[] { "c_spin" }, 2, 400, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("s_recycle", "claw", Loc.T("연료 재활용"), Loc.T("연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 연료 회복은 모두 합쳐 한 판 최대 연료의 25%"), new[] { "s_speed" }, 2, 300, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("e_brink", "eco", Loc.T("벼랑 끝"), Loc.T("연료 3초 남으면 부순 것 값 ×2 (단계마다 +1초)"), new[] { "e_convoy" }, 2, 900, 2.0, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
-            N("e_bounty", "eco", Loc.T("현상금"), Loc.T("판마다 잔해 하나에 현상금 표 · 깨면 그때까지 번 돈의 15% (단계마다 +10%) · 최소 그 잔해 값 ×20 · 15초 안에 못 깨면 옮겨 감"), new[] { "e_used" }, 2, 600, 2.0, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
+            N("e_bounty", "eco", Loc.T("현상금"), Loc.T("판마다 잔해 하나에 현상금 표 · 깨면 그때까지 번 오르브의 15% (단계마다 +10%) · 최소 그 잔해 값 ×20 · 15초 안에 못 깨면 옮겨 감"), new[] { "e_used" }, 2, 600, 2.0, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("b_manual", "bh", Loc.T("수동 블랙홀"), Loc.T("오른쪽 단추로 조준점에 블랙홀을 직접 엶 · 판마다 1번 (단계마다 +1)"), new[] { "b_br" }, 2, 1500, 2.2, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("b_ignite", "bh", Loc.T("연쇄 점화"), Loc.T("같은 종류 잔해를 3개 연달아 깨면 다음 방이 폭발탄 · 폭발 범위 60 (단계마다 +15)"), new[] { "c_double" }, 2, 900, 2.0, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("f_perma", "arm", Loc.T("영구 동토"), Loc.T("언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)"), new[] { "w_holo" }, 2, 1200, 1, 1, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
@@ -433,7 +433,7 @@ namespace SalvageRun.Orbit.Sim
             new Upg { id = "dmg",   name = Loc.T("화력"),      desc = Loc.T("모든 무기 피해 +8%"),            max = 8, cost = 2 },
             new Upg { id = "fuel",  name = Loc.T("연료"),      desc = Loc.T("연료 용량 +5%"),                 max = 6, cost = 2 },
             new Upg { id = "rad",   name = Loc.T("범위"),      desc = Loc.T("주 무기 범위 +4%"),              max = 6, cost = 2 },
-            new Upg { id = "cash",  name = Loc.T("시작 돈"),   desc = Loc.T("새 회사 시작 돈 +60"),   max = 3, cost = 3 },
+            new Upg { id = "cash",  name = Loc.T("시작 오르브"),   desc = Loc.T("새 회사 시작 오르브 +60"),   max = 3, cost = 3 },
             new Upg { id = "luck",  name = Loc.T("행운"),      desc = Loc.T("치명타 확률 +3%"),               max = 6, cost = 3 },
             new Upg { id = "val",   name = Loc.T("시세"),      desc = Loc.T("모든 값 +6%"),                   max = 8, cost = 3 },
             new Upg { id = "due",   name = Loc.T("청구 기한"), desc = Loc.T("첫 청구서 기한 +1판"),           max = 2, cost = 6 },
