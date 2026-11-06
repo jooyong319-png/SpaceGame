@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.Lerp(SweepGame.Amber, new Color(1f, 0.9f, 0.6f), pu * 0.35f); GUI.DrawTexture(bb, white); GUI.color = Color.white;
                 Lbl(bb, Fit("<color=#1c1405><b>" + KNum.Fmt(q) + " " + Loc.T("걸기") + "</b></color>", 18, bb.width - 12, center, 11), center);
                 var ic = ScrapIcon(Mathf.Clamp(sim.S.orbit, 0, 11));
-                string sub = "<size=12><color=#8a93a3>" + Loc.T("고철") + " " + Mathf.RoundToInt((float)(1 - sim.SdFrac) * 100) + "% " + Loc.T("보관") + "</color></size>";   // 11-06 GPT — 남는 쪽을 말한다
+                string sub = "<size=12><color=#8a93a3>" + Loc.T("이번 판 고철 전부") + "</color></size>";   // 11-06 사장님 「번 걸 다」   // 11-06 GPT — 남는 쪽을 말한다
                 float sw = label.CalcSize(new GUIContent(sub)).x; float sx = P.center.x - (sw + 20) / 2;
                 if (ic != null) GUI.DrawTexture(new Rect(sx, P.yMax - 19, 16, 16), ic);
                 Lbl(new Rect(sx + 20, P.yMax - 20, sw + 4, 18), sub, label);
@@ -102,7 +102,7 @@ namespace SalvageRun.Orbit
                 else
                 {
                     Lbl(new Rect(chart.x, chart.y + 6, chart.width, 60), "<size=" + big + "><b><color=#5494ff>" + Loc.T("청산") + "</color></b></size>", center);
-                    Lbl(new Rect(chart.x, chart.y + 62, chart.width, 30), "<size=18><color=#8a93a3>+" + KNum.Fmt(R.sdPay) + "</color></size>", center);   // 11-06 GPT — 받은 돈 기준으로 통일 (청산은 +0 · 보험이면 회수분)
+                    Lbl(new Rect(chart.x, chart.y + 62, chart.width, 30), "<size=18><color=#8a93a3>-" + KNum.Fmt(R.sdStake) + "</color></size>", center);   // 11-06 청산은 무조건 전부 잃음   // 11-06 GPT — 받은 돈 기준으로 통일 (청산은 +0 · 보험이면 회수분)
                     SdKeptLine(new Rect(chart.x, chart.y + 92, chart.width, 22));
                 }
             }

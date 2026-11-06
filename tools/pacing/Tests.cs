@@ -378,7 +378,7 @@ static class Tests
         double so = 0, ev = 0; for (int k = 0; k < SweepSim.SdOdds.Length; k++) { so += SweepSim.SdOdds[k]; ev += SweepSim.SdOdds[k] * SweepSim.SdMul[k]; }
         if (Math.Abs(so - 1) > 1e-9) Fail($"쇼다운 확률 합 {so}");
         if (!(ev < 1)) Fail($"쇼다운 기본 기대값 {ev}");
-        double evMax = ev + SweepSim.SdOdds[0] * 0.06 + SweepSim.SdOdds[5] * 5 + SweepSim.SdOdds[1] * 0.1;
+        double evMax = (ev + SweepSim.SdOdds[5] * 5 + SweepSim.SdOdds[1] * 0.1 + SweepSim.SdOdds[4] * 1) * 1.03;   // 잭팟 · 단골 · 큰손 · 시세 감각 3단계 (청산은 늘 0)
         if (!(evMax < 1.1)) Fail($"쇼다운 칸 다 산 기대값 {evMax}");
         int starN = 0, wins0 = 0, wins = 0;
         Console.WriteLine($"   표값 {p0} → {p6} (7장) · 공짜 · 9칸 · 별 {starN}/5000 · 긁개(당첨 {wins0} → {wins} / 4000)");

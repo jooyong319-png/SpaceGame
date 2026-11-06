@@ -16,14 +16,15 @@ namespace SalvageRun.Orbit.Sim
         readonly Random sdRng = new Random(7177);                          // 게임 난수와 따로
 
         SweepRun SR => LastRun;                                             // 결산이 읽는 판 (관문을 깨면 R 은 다음 행성 미리보기로 바뀐다)
-        public double SdFrac => Lv("l_more") > 0 ? 0.75 : 0.5;              // 과감한 결산
+        public double SdFrac => 1;                                          // 11-06 사장님 「이번 판 번 걸 다 써야 해」
         public double SdTopMul => Lv("l_jack") > 0 ? 15 : 10;               // 잭팟 — 최고 배수 ×15 (11-06 GPT: 기대값이 1을 크게 넘지 않게)
-        public double SdRefund => 0.02 * Lv("l_luck");                      // 청산 보험 — 청산이면 건 돈 2% (단계마다)
+        public double SdRefund => 0;                                        // 11-06 사장님 「청산은 무조건 100%」
+        public double SdPriceK => 1 + 0.01 * Lv("l_luck");                  // 시세 감각 — 걸 때 판매가 +1% (단계마다)
         public int LottoOff(string id) => 0;                                 // 🎟 복권 칸 id 를 쇼다운이 물려받음 · 옛 복권 효과는 꺼짐
         public bool SdNoImpact => false;                                    // 11-06 GPT — 판매 조건은 거래소와 같게 (수수료 면제는 StockFee 로)
 
         /// <summary>이번 판에 건다면 팔 고철 양 (종류별)</summary>
-        double SdQty(int i) => SR != null && i < SR.haul.Length && Mk != null && i < Mk.M.st.Count ? Math.Floor(Math.Min(Mk.M.st[i].shares, SR.haul[i] * SdFrac)) : 0;
+        double SdQty(int i) => SR != null && i < SR.haul.Length && Mk != null && i < Mk.M.st.Count ? Math.Min(Mk.M.st[i].shares, SR.haul[i] * SdFrac) : 0;   // 번 것 전부 (소수까지)
         public double SdQtyTotal { get { double q = 0; if (SR == null) return 0; for (int i = 0; i < SR.haul.Length; i++) q += SdQty(i); return q; } }
         public double SdHaulTotal { get { double q = 0; if (SR == null) return 0; for (int i = 0; i < SR.haul.Length; i++) q += SR.haul[i]; return q; } }
 
@@ -31,8 +32,8 @@ namespace SalvageRun.Orbit.Sim
         public double SdQuote()
         {
             if (Mk == null || SR == null) return 0; double m = 0;
-            for (int i = 0; i < SR.haul.Length && i < Mk.M.st.Count; i++) { double q = SdQty(i); if (q < 1) continue; var st = Mk.M.st[i]; m += SdNoImpact ? q * st.price : Market.SellGot(st.price, q, StockFee, ScrapRef); }
-            return Math.Floor(m);
+            for (int i = 0; i < SR.haul.Length && i < Mk.M.st.Count; i++) { double q = SdQty(i); if (q <= 0) continue; var st = Mk.M.st[i]; m += SdNoImpact ? q * st.price : Market.SellGot(st.price, q, StockFee, ScrapRef); }
+            return Math.Floor(m * SdPriceK);
         }
         public bool SdCan => SR != null && SR.over && !S.inRun && !SR.clean && SR.sdState == 0 && Mk != null && SdQuote() >= 1;
 
@@ -46,17 +47,17 @@ namespace SalvageRun.Orbit.Sim
             double stake = 0;
             for (int i = 0; i < SR.haul.Length && i < Mk.M.st.Count; i++)
             {
-                double q = SdQty(i); if (q < 1) continue; var st = Mk.M.st[i];
+                double q = SdQty(i); if (q <= 0) continue; var st = Mk.M.st[i];
                 if (SdNoImpact) { stake += q * st.price; st.cost *= 1 - q / st.shares; st.shares -= q; }
                 else stake += Mk.Sell(i, q / st.shares, StockFee, ScrapRef);
                 SR.sdSold[i] = q;
             }
-            stake = Math.Floor(stake);
+            stake = Math.Floor(stake * SdPriceK);
             double u = sdRng.NextDouble(), acc = 0; int k = 0;
             double[] odds = SdOdds;   // 11-06 GPT — 분포는 고정 (행운 표식 뺌)
             for (k = 0; k < odds.Length - 1; k++) { acc += odds[k]; if (u < acc) break; }
             if (SdForce >= 0) { k = SdForce; SdForce = -1; }   // 에디터 캡처용
-            double mul = k == SdMul.Length - 1 ? SdTopMul : k == 1 && Lv("l_again") > 0 ? 1.6 : SdMul[k];   // 단골 — ×1.5 → ×1.6
+            double mul = k == SdMul.Length - 1 ? SdTopMul : k == 1 && Lv("l_again") > 0 ? 1.6 : k == 4 && Lv("l_more") > 0 ? 6 : SdMul[k];   // 큰손 — ×5 → ×6   // 단골 — ×1.5 → ×1.6
             double pay = Math.Floor(stake * mul);
             if (mul <= 0) { pay = Math.Floor(stake * SdRefund); S.sdLoseRun++; S.sdRebound = Lv("l_wild") > 0; }
             else S.sdLoseRun = 0;
