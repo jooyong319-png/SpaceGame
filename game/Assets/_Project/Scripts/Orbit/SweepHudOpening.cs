@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         public static bool OpeningWave = false;                                 // B안 — 충격파 고리 + 흔들림 (사장님이 A안 골라 꺼 둠)
-        float openT = -1; bool openQuick; int[] openDepth; bool[] openFired; Vector2 openLo, openHi; float openStep;
+        float openT = -1; bool openQuick; int[] openDepth; bool[] openFired, openIn; Vector2 openLo, openHi; float openStep;
         readonly List<(Vector2 cell, Vector2 v, float t0, Color c)> openSparks = new List<(Vector2, Vector2, float, Color)>();
         public bool OpeningOn => openT >= 0;
         const float OpenPress = 0.6f, OpenSpread = 1.1f, OpenSettle = 3.2f, OpenOut = 4.2f, OpenEnd = 4.6f;
@@ -20,7 +20,9 @@ namespace SalvageRun.Orbit
             if (gtiles == null) BuildGraph();
             int n = gtiles.Count;
             var kids = new List<int>[n]; int root = -1;
-            for (int i = 0; i < n; i++) { if (gtiles[i].stat < 0) root = i; if (gtiles[i].lpar >= 0) (kids[gtiles[i].lpar] ??= new List<int>()).Add(i); }
+            openIn = new bool[n]; int zo = sim.ZoneOpen;   // 11-07 사장님 「처음 스킬 열리는 애니 이상함」 — 회로 배치에선 트리 전체가 화면 밖으로 사선을 그었다 → 열린 행성 칸만 · 직각 선 · 칩 가운데
+            for (int i = 0; i < n; i++) openIn[i] = gtiles[i].stat < 0 || SweepSim.Zone[gtiles[i].stat] <= zo && !SweepSim.Nodes[gtiles[i].stat].id.StartsWith("p_");   // 행성 칸은 그림이 없어 빈 네모로 보였다
+            for (int i = 0; i < n; i++) { if (gtiles[i].stat < 0) root = i; if (gtiles[i].lpar >= 0 && openIn[i] && openIn[gtiles[i].lpar]) (kids[gtiles[i].lpar] ??= new List<int>()).Add(i); }
             openDepth = new int[n]; for (int i = 0; i < n; i++) openDepth[i] = -1;
             int maxD = 1;
             if (root >= 0)
@@ -28,10 +30,11 @@ namespace SalvageRun.Orbit
                 var q = new Queue<int>(); openDepth[root] = 0; q.Enqueue(root);
                 while (q.Count > 0) { int i = q.Dequeue(); if (kids[i] == null) continue; foreach (int j in kids[i]) if (openDepth[j] < 0) { openDepth[j] = openDepth[i] + 1; if (openDepth[j] > maxD) maxD = openDepth[j]; q.Enqueue(j); } }
             }
-            for (int i = 0; i < n; i++) if (openDepth[i] < 0) openDepth[i] = maxD;
+            for (int i = 0; i < n; i++) if (openDepth[i] < 0) { openDepth[i] = maxD; openIn[i] = false; }   // 열린 칸끼리 이어지지 않으면 뺀다
             openStep = 1.9f / maxD;
             openLo = new Vector2(1e9f, 1e9f); openHi = new Vector2(-1e9f, -1e9f);
-            foreach (var t in gtiles) { openLo = Vector2.Min(openLo, t.cell); openHi = Vector2.Max(openHi, t.cell); }
+            for (int i = 0; i < n; i++) if (openIn[i]) { openLo = Vector2.Min(openLo, gtiles[i].cell); openHi = Vector2.Max(openHi, gtiles[i].cell); }
+            { var ext = Vector2.Max(new Vector2(Mathf.Abs(openLo.x), Mathf.Abs(openLo.y)), new Vector2(Mathf.Abs(openHi.x), Mathf.Abs(openHi.y))); ext = Vector2.Max(ext, new Vector2(2, 2)); openLo = -ext; openHi = ext; }   // 칩이 늘 가운데
             openFired = new bool[n]; openSparks.Clear();
             openQuick = quick; openT = Time.unscaledTime; openPressSfx = openSpreadSfx = false;
         }
@@ -56,8 +59,8 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.02f, 0.03f, 0.06f, Mathf.Clamp01(t / 0.3f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             // 카메라 — 청소선 칸 크게에서 트리 전체로
             float fitZ = Mathf.Min(vw / ((openHi.x - openLo.x + 2) * 64f), RefH / ((openHi.y - openLo.y + 2) * 64f));
-            float zk = OpenEase((t - 1.0f) / 2.2f), z = Mathf.Lerp(1.35f, fitZ, zk);
-            Vector2 cc = (openLo + openHi) / 2f * zk;
+            float zk = OpenEase((t - 1.0f) / 2.2f), z = Mathf.Lerp(Mathf.Max(1.35f, fitZ), fitZ, zk);
+            Vector2 cc = Vector2.zero;
             Vector2 sh = Vector2.zero;
             if (OpeningWave && !reduceMotion && t > OpenPress && t < OpenPress + 0.38f) { float a = (1 - (t - OpenPress) / 0.38f) * 4; sh = new Vector2(Random.Range(-a, a), Random.Range(-a, a)); }
             Vector2 P(Vector2 c) => new Vector2(vw / 2, RefH / 2) + (c - cc) * 64f * z + sh;
@@ -66,29 +69,36 @@ namespace SalvageRun.Orbit
             // 줄기 — 어둡게 깔고, 빛이 부모 → 자식으로 흐른다
             for (int i = 0; i < n; i++)
             {
-                var g = gtiles[i]; if (g.lpar < 0) continue;
-                Vector2 a = P(gtiles[g.lpar].cell), b = P(g.cell);
+                var g = gtiles[i]; if (g.lpar < 0 || !openIn[i]) continue;
                 float k = (t - (Lit(i) - openStep)) / openStep;
                 if (k <= 0) continue;
                 Color c = VisCol(SweepSim.Nodes[g.stat].id);
                 float glow = k < 1 ? 1 : Mathf.Max(0.15f, 1 - (t - Lit(i)) * 0.9f) * (1 - fade * 0.7f);
-                var m = Vector2.Lerp(a, b, Mathf.Min(1, k));
-                Line(a, m, new Color(c.r, c.g, c.b, glow), Mathf.Max(1.5f, 3.6f * z));
+                var wp = WirePath(gtiles[g.lpar].cell, g.cell, gtiles[g.lpar].stat < 0);   // ⚡ 정비소와 같은 직각 회로 선
+                float tot = 0; for (int q = 1; q < wp.Count; q++) tot += (wp[q] - wp[q - 1]).magnitude;
+                float want = tot * Mathf.Min(1, k); Vector2 m = P(wp[0]);
+                for (int q = 1; q < wp.Count && want > 0; q++)
+                {
+                    float sl = (wp[q] - wp[q - 1]).magnitude, u = Mathf.Min(1, want / Mathf.Max(0.001f, sl)); want -= sl;
+                    var pa = P(wp[q - 1]); m = P(Vector2.Lerp(wp[q - 1], wp[q], u));
+                    Line(pa, m, new Color(c.r, c.g, c.b, glow), Mathf.Max(1.5f, 3.6f * z));
+                }
                 if (k < 1) { GUI.color = Color.white; float d = Mathf.Max(3, 7 * z); GUI.DrawTexture(new Rect(m.x - d / 2, m.y - d / 2, d, d), texDisc); GUI.color = Color.white; }
             }
             // 칸
             float tile = 46f * z;
             for (int i = 0; i < n; i++)
             {
-                var g = gtiles[i]; bool isRoot = g.stat < 0; var p = P(g.cell);
+                var g = gtiles[i]; bool isRoot = g.stat < 0; var p = P(g.cell); if (!openIn[i]) continue;
                 if (isRoot)
                 {
                     float sc = 1, e = t - OpenPress;
                     if (e > 0 && e < 0.42f && !reduceMotion) { float u = e / 0.42f; sc = u < 0.3f ? Mathf.Lerp(1, 0.84f, u / 0.3f) : u < 0.65f ? Mathf.Lerp(0.84f, 1.12f, Mathf.SmoothStep(0, 1, (u - 0.3f) / 0.35f)) : Mathf.Lerp(1.12f, 1, (u - 0.65f) / 0.35f); }   // 정비고 칸 살 때와 같은 도장 움직임
-                    float al = Mathf.Clamp01(t / 0.35f), s = tile * 1.25f * sc; var r = new Rect(p.x - s / 2, p.y - s / 2, s, s);
+                    float al = Mathf.Clamp01(t / 0.35f), s = 64f * z * 2.3f * sc; var r = new Rect(p.x - s / 2, p.y - s / 2, s, s);   // 🖥 정비소와 같은 CPU 칩 크기
+                    { GUI.color = new Color(0.78f, 0.62f, 0.3f, al); float pw = Mathf.Max(2f, 5 * z), pl = 9 * z; for (int q = 0; q < 7; q++) { float o = r.x + s * (q + 1) / 8f - pw / 2, o2 = r.y + s * (q + 1) / 8f - pw / 2; GUI.DrawTexture(new Rect(o, r.y - pl, pw, pl), white); GUI.DrawTexture(new Rect(o, r.yMax, pw, pl), white); GUI.DrawTexture(new Rect(r.x - pl, o2, pl, pw), white); GUI.DrawTexture(new Rect(r.xMax, o2, pl, pw), white); } }
                     GUI.color = new Color(0.35f, 0.3f, 0.16f, al); GUI.DrawTexture(r, white);
                     Frame(r, new Color(1f, 0.81f, 0.42f, al), Mathf.Max(2, 3 * z));
-                    GUI.color = new Color(1f, 0.96f, 0.86f, al); float isz = s * 0.62f; DrawIcon(new Rect(p.x - isz / 2, p.y - isz / 2, isz, isz), "R");
+                    GUI.color = new Color(1f, 0.96f, 0.86f, al); float isz = s * 0.4f; DrawIcon(new Rect(p.x - isz / 2, p.y - isz / 2, isz, isz), "R");
                     float fl = t > OpenPress ? Mathf.Clamp01(1 - (t - OpenPress) / 0.25f) : 0;
                     if (fl > 0) { GUI.color = new Color(1f, 1f, 1f, fl * 0.85f); GUI.DrawTexture(r, white); }
                     GUI.color = Color.white;
