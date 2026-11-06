@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit.Sim
     public partial class SweepSim
     {
         public static readonly int[] SdLev = { 2, 3, 5, 10 };
-        public static double SdK = 2, SdSpeed = 5;                             // 임시 — 선 거리(흔들림 몇 배) · 시장 빠르기
+        public static double SdK = 2, SdSpeed = 4;                             // 임시 — 선 거리(흔들림 몇 배) · 시장 빠르기
         public static double SdA(int stock) => SdK * Math.Max(0.005, Market.Defs[stock].vol);
         public static double SdUpOf(double p0, int stock, int lev) => p0 * (1 + SdA(stock) * (lev - 1));
         public static double SdDnOf(double p0, int stock) => p0 * (1 - SdA(stock));
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
             if (!SdCan(stake) || stock < 0 || stock >= Mk.M.st.Count || SdHeld(stock)) return false;
             S.cash -= stake;
             S.sdOn = true; S.sdStock = stock; S.sdLev = lev; S.sdStake = stake; S.sdP0 = Mk.M.st[stock].price; S.sdLast = 0; S.sdClock = Mk.M.clock; S.sdCandleT = 0; S.sdCandles = 0;
-            S.sdSpeed = SdSpeed;
+            S.sdSpeed = SdSpeed * (lev - 1);                                   // 11-07 배율이 클수록 선이 멀어 오래 걸렸다(×10 평균 40초 · 길면 2분) → 평균 약 6~7초로 맞춤 (확률은 그대로)
             return true;
         }
 
