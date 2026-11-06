@@ -335,7 +335,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(vw - 330, 100, 316, 18), Loc.T("압축 ") + R.packed.Count + Loc.T(" / 붕괴 ") + sim.Cap, cost);
             }
             AutoSwitch();
-            if (sim.StockOpen) StockSwitch();
+            stockOpen = false; overStock = false;                              // 📈 11-07 사장님 「출발에서는 증권을 볼 수 없게」 — 주식 단추 · 창 뺌
             var c = sim.CurContract;
             if (c != null && !R.clean)
             {   // 📋 의뢰 카드 — 왼쪽 위 돈 아래, 막대 · 성공하면 초록 번쩍 (09-24 사장님 8번 「있는 줄도 몰랐다」)

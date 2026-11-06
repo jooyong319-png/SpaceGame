@@ -154,7 +154,9 @@ namespace SalvageRun.Orbit.Sim
                 if (dir == 0) continue;
                 if (wrong) dir = -dir;
                 var s = M.st[i];
-                s.push = dir * size / n * (0.7f + (float)rng.NextDouble() * 0.6f); s.pushLeft = n;
+                float pu = dir * size / n * (0.7f + (float)rng.NextDouble() * 0.6f);
+                if (Frozen) deferred.Add((M.clock + frozenT, i, pu, n));     // ⏩ 출동 중 속보 — 값은 나중에 돌려 볼 때 그 시각에
+                else { s.push = pu; s.pushLeft = n; }
             }
             M.news.Add(new MarketNews { head = head, body = body, dir = up != null ? 1 : -1, rumor = rumor, t = M.clock });
             if (M.news.Count > 8) M.news.RemoveAt(0);
@@ -162,14 +164,25 @@ namespace SalvageRun.Orbit.Sim
         }
         public event Action<string, string> OnNews;
 
+        // ⏩ 11-07 사장님 「출동 중엔 장이 닫히고, 끝나고 증권에서 출동 시간만큼 빠르게 · 속보는 출동 중에 나오고 그걸 돌려 볼 때 반영」
+        public bool Frozen; double frozenT; readonly List<(double at, int i, float push, int n)> deferred = new List<(double, int, float, int)>();
+        /// <summary>출동 중 — 값은 그대로, 속보 시계만 흐른다</summary>
+        public void NewsTick(double dt)
+        {
+            if (!Frozen) { Frozen = true; frozenT = 0; }
+            frozenT += dt; M.newsT += (float)dt;
+            if (M.newsT >= M.nextNewsT) { var nd = NewsBook[M.nextNews]; Publish(nd.head, nd.body, nd.up, nd.down, nd.size, nd.rumor); RollNews(); }
+        }
+
         /// <summary>내 게임에서 일어난 일 → 속보 (행성 허가 · 파산 · 큰 연쇄 …)</summary>
         public void GameEvent(string head, string body, string[] up, string[] down, float size) => Publish(head, body, up, down, size, false);
 
         /// <summary>시간이 흐른다. 돌려주는 값 = 배당 · 자동 매도로 들어온 돈</summary>
         public double Update(double dt, double holdDrift, double luck, double fee, double divBonus)
         {
-            double got = 0;
+            double got = 0; Frozen = false;
             M.clock += (float)dt; M.candleT += (float)dt; M.newsT += (float)dt;
+            for (int k = deferred.Count - 1; k >= 0; k--) if (deferred[k].at <= M.clock) { var q = deferred[k]; M.st[q.i].push = q.push; M.st[q.i].pushLeft = q.n; deferred.RemoveAt(k); }   // ⏩ 출동 중 속보가 그 시각에 반영
             for (int i = 0; i < M.st.Count; i++) Wiggle(i, M.st[i], dt, M.st[i].shares > 0 ? holdDrift : 0);
             if (M.newsT >= M.nextNewsT)
             {

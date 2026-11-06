@@ -258,7 +258,7 @@ namespace SalvageRun.Orbit
             {
                 if (Application.isEditor && kb.f2Key.wasPressedThisFrame) timeScale = timeScale > 1f ? 1f : 3f;   // 🔧 3배속은 시험용 — 출시 빌드에선 안 된다
                 if (kb.mKey.wasPressedThisFrame && OrbitSfx.I != null) OrbitSfx.I.ToggleMute();
-                if (kb.sKey.wasPressedThisFrame && hud != null) { if (sim.R.over) { if (hud.ModalUp) { } else if (hud.flow == 2) hud.GoFlow(4); else if (hud.flow == 4) hud.GoFlow(2); } else if (sim.StockOpen) hud.stockOpen = !hud.stockOpen; }   // 📈 판 중 = 주식 창 · 조종실 = 증권 방
+                if (kb.sKey.wasPressedThisFrame && hud != null) { if (sim.R.over) { if (hud.ModalUp) { } else if (hud.flow == 2) hud.GoFlow(4); else if (hud.flow == 4) hud.GoFlow(2); } }   // 📈 11-07 출동 중엔 증권을 볼 수 없다   // 📈 판 중 = 주식 창 · 조종실 = 증권 방
             }
             ReadAim();
             if (hud != null && sim != null)
@@ -269,8 +269,20 @@ namespace SalvageRun.Orbit
                 else mw = !hud.lobby && sim.S.overdue && !sim.M.cleanReady ? "due" : "cockpit";
                 OrbitMusic.Want(mw);
             }
-            if (sim.R != null && !sim.R.over) sim.MarketTick(dt);
-            else if (sim.S.sdOn) sim.SdTick(dt);                                // 🎰 11-07 숏다운 — 걸려 있는 동안만 시장이 빨리 흐른다          // 📈 시장은 출동 중에만 흐른다 (09-24 사장님 「끝난 상태에선 움직이지 않게」)
+            if (sim.R == null || sim.R.over)
+            {
+                if (sim.S.sdOn) sim.SdTick(dt);
+                else if (hud.mkCatch > 0)
+                {   // ⏩ 11-07 사장님 「출동이 끝나고 증권에 오면 출동 시간만큼을 빠르게 돌려 보여 준다」 — 약 4초 · 속보가 뜨면 잠깐 멈춤
+                    if (hud.flow == 4 && sim.Mk != null)
+                    {
+                        if (hud.mkHold > 0) hud.mkHold -= dt;
+                        else { int n0 = sim.Mk.M.news.Count; double step = System.Math.Min(hud.mkCatch, dt * Mathf.Max(1f, hud.mkCatchTotal / 4f)); sim.MarketTick(step); hud.mkCatch -= (float)step; if (sim.Mk.M.news.Count > n0) hud.mkHold = 1.6f; }
+                    }
+                }
+                else sim.MarketTick(dt);
+            }
+            else if (sim.StockOpen && sim.Mk != null) { hud.mkCatch += dt; hud.mkCatchTotal = hud.mkCatch; sim.Mk.NewsTick(dt); }   // 출동 중엔 장이 닫힘 — 흐른 시간만 모아 두고 속보는 그대로 뜬다   // 📈 11-07 사장님 「출동 중엔 멈추고 출동 안 할 때만 움직이게」 (레버리지 중엔 빨리)
             if (!sim.R.over)
             {
                 float sdt = dt * timeScale;

@@ -74,7 +74,8 @@ namespace SalvageRun.Orbit
             }
             L(top.x + 420, top.y + 10, 280, Fit((Loc.T("<size=12><color=#8a93a3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 280, label, 9));   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
             OrbIco(top.x + 720, top.y + 13); L(top.x + 740, top.y + 10, 140, "<size=12><b><color=#ffdf95>" + KNum.Fmt(S.cash) + "</color></b></size>");
-            Rt(top.x, top.y + 10, top.width - 12, "<size=12>" + (open ? Loc.T("<color=#ffcf6e><b>■ 시세 멈춤</b></color>") : Loc.T("<color=#8a93a3>휴장</color>")) + "</size>");   // 조종실에선 시장이 안 흐른다 — 「장중 · 다음 봉」은 틀린 말이었다 (09-25 사장님 「정지돼 있는 걸 보여 줘」)
+            if (mkCatch > 0) Rt(top.x, top.y + 10, top.width - 12, "<size=12><color=#ffcf6e><b>" + Loc.T("▶▶ 출동 중 시세") + " " + Mathf.RoundToInt(100f * (1 - mkCatch / Mathf.Max(0.01f, mkCatchTotal))) + "%</b></color></size>"); else
+            Rt(top.x, top.y + 10, top.width - 12, "<size=12>" + (open ? Loc.T("<color=#9ff0bf><b>● 장 열림</b></color>") : Loc.T("<color=#8a93a3>휴장</color>")) + "</size>");   // 조종실에선 시장이 안 흐른다 — 「장중 · 다음 봉」은 틀린 말이었다 (09-25 사장님 「정지돼 있는 걸 보여 줘」)
 
             // ── 왼쪽 — 종목표 · 속보 · 내부자
             var ls = new Rect(X0 + 8, 54, 214, 538); Box(ls);
@@ -324,10 +325,10 @@ namespace SalvageRun.Orbit
             }
 
             if (buyLock) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Fit(Loc.T("<color=#c8b88a>정비고 [증권 계좌] 칸 구매 시 직접 매수 해금</color>"), 10, ob.width - 8, center, 8), center);
-            else if (open) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Loc.T("<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동 중엔 매매 잠김</color></size>"), center);
+            else if (open) Lbl(new Rect(ob.x + 4, go.yMax + 3, ob.width - 8, 18), Loc.T("<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동하면 장이 닫힘</color></size>"), center);
             }   // 🎰 숏다운 탭이 아닐 때만 주문
             // ⏸ 차트 위 — 지금은 멈춰 있다
-            if (open && new Rect(top.xMax - 150, top.y + 2, 150, 34).Contains(Event.current.mousePosition))   // 10-20 뺄 것 16 — 위 「■ 시세 멈춤」과 같은 말이라 마우스 올릴 때만
+            if (false && open && new Rect(top.xMax - 150, top.y + 2, 150, 34).Contains(Event.current.mousePosition))   // 11-07 장이 조종실에서 열려 「시세 멈춤」 설명 뺌   // 10-20 뺄 것 16 — 위 「■ 시세 멈춤」과 같은 말이라 마우스 올릴 때만
             {
                 var pz = new Rect(g.x + g.width / 2 - 150, g.y + g.height / 2 - 20, 300, 40);   // 10-19 X1 위쪽이면 「최고 ○○」 표시를 가렸다 — 최고는 늘 맨 위 · 최저는 맨 아래라 가운데는 비어 있다
                 GUI.color = new Color(0.1f, 0.08f, 0.03f, 0.82f); GUI.DrawTexture(pz, white); Frame(pz, new Color(1f, 0.81f, 0.43f, 0.8f), 1); GUI.color = Color.white;

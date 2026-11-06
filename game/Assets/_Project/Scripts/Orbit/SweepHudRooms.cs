@@ -74,7 +74,7 @@ namespace SalvageRun.Orbit
                     // 가게 안내 줄은 뺐다 — 카드 머리를 덮었고, 고 영감 대화(dlg:shop)가 같은 말을 한다 (09-26)
                     if (NavTab(false, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 맨 오른쪽 — 왼쪽 옆이 조종실
                 }
-                else { StockRoom(); if (flow == 4 && sim.StockOpen && tutId == null) GuideOnce("stock", Loc.T("시세는 출동 중에만 변동 · 매매는 여기서, 출동 중엔 S로 시세만 확인")); }
+                else { StockRoom(); if (flow == 4 && sim.StockOpen && tutId == null) GuideOnce("stock", Loc.T("시세는 출동하지 않을 때만 변동 · 출동 중엔 장이 닫힘")); }
             }
             GUI.matrix = m0;
         }

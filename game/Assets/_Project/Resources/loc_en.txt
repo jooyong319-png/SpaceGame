@@ -2425,3 +2425,8 @@ Space 꾹 = 청구서 납부 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	
 위 선 · +	Upper · +
 청산선 · -	Liquidation · -
 누르면 닫기	Click to close
+han|중요한 거 하나! 시세는 *대표님이 출동 나가면 멈춰요*. 조종실에 계실 때만 장이 열려 있어요.	han|One important thing! Prices *freeze while you are out on a run*. The market is only open while you are in the cockpit.
+시세는 출동하지 않을 때만 변동 · 출동 중엔 장이 닫힘	Prices move only between runs · the market closes during runs
+<color=#9ff0bf><b>● 장 열림</b></color>	<color=#9ff0bf><b>● Market open</b></color>
+<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동하면 장이 닫힘</color></size>	<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>Market closes when you launch</color></size>
+▶▶ 출동 중 시세	▶▶ Run-time prices

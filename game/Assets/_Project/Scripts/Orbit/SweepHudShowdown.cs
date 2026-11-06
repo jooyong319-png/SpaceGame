@@ -7,6 +7,7 @@ namespace SalvageRun.Orbit
     /// 차트 위 선(익절) · 아래 선(청산)에 닿을 때까지 다른 조작은 막힌다. 결판은 SweepSim.SdTick.</summary>
     public partial class SweepHud
     {
+        public float mkCatch, mkCatchTotal, mkHold;                            // ⏩ 출동 동안 밀린 시장 시간 (증권에 오면 빠르게 돌림)
         int sdLevI = 0; float sdFrac = 0.25f; float sdResT = -1; int sdRes; double sdResPay, sdResStake; int sdResLev;
         static readonly float[] SdFracs = { 0.1f, 0.25f, 0.5f, 1f };
         /// <summary>걸려 있거나 결과 판이 떠 있는 동안 — 입력 잠금</summary>
