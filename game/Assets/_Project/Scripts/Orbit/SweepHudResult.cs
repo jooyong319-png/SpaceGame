@@ -202,7 +202,6 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.86f, 0.86f, 0.86f); if (Bt(new Rect(x0, yb, w, 66), Loc.T("정비고로"), bigBtn)) GoFlow(3); GUI.color = Color.white;   // 11-01 다음 행동(조종실 · Space)을 가장 세게
             BillButton(new Rect(x0 + w + gap, yb, w, 66));
             if (Bt(new Rect(x0 + (w + gap) * 2, yb, w, 66), Loc.T("조종실로 ▸"), bigBtn)) flow = 2;
-            Lbl(new Rect(x0 + (w + gap) * 2, yb + 68, w, 16), "<size=10>Space</size>", center);
             GUI.matrix = mBase;
         }
 
@@ -262,7 +261,6 @@ namespace SalvageRun.Orbit
         {
             float y = 512;
             if (Bt(new Rect(ox + 700, y, 246, 62), Loc.T("조종실로 ▸"), bigBtn)) GoFlow(2);
-            Lbl(new Rect(ox + 700, y + 64, 246, 14), "<size=10>Space</size>", center);
         }
 
     }
