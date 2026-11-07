@@ -2547,3 +2547,4 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 꾹 눌러 청구서 납부	Hold to pay the bill
 구매 가능 	Can buy 
 한도로 잠김 	Capped 
+자동 조종 해금 · 출동 중 V 로 AUTO 켜고 끄기 · 오른쪽 아래 칩	Autopilot unlocked · press V during a run to toggle AUTO · chip at bottom right
