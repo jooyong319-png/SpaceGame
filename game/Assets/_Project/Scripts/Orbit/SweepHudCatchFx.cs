@@ -15,7 +15,7 @@ namespace SalvageRun.Orbit
         const float CtIntro = 1.3f, CtEnd = 3.2f;
         public bool CatchFresh => ctStart < 0 && !ctAsk && mkCatch > 0;
         // 🎰 11-07 사장님 시안 A 「출동 끝나고 바로 레버리지 · 실제 주식으로」 — 돌리기 전에 걸기 카드 · 돌려 보기가 곧 결판
-        bool ctAsk; int ctPick = -1, ctSideSel = 1, ctLevI = 1, ctFracI = 1, ctBet = -1, ctBetRes, ctBetSide = 1, ctBetLev = 2; float ctBeatAcc, ctBeatT = -9; double ctTgt, ctLiq, ctBetP0;
+        bool ctAsk; int ctPick = -1, ctSideSel = 1, ctLevI = 1, ctFracI = 1, ctBet = -1, ctBetRes, ctBetSide = 1, ctBetLev = 2; float ctBeatAcc, ctBeatT = -9, ctAskT; double ctTgt, ctLiq, ctBetP0;
         readonly List<float> ctBetHist = new List<float>();
         public bool CatchAsking => ctAsk;
         public void TestCatchBet(int stock, int levI, int side, int fracI) { ctPick = stock; ctLevI = levI; ctSideSel = side; ctFracI = fracI; var st = sim.Mk.M.st; int lev = SweepSim.SdLev[levI]; if (sim.CatchBetStart(stock, System.Math.Floor(sim.S.cash * SdFracs[fracI]), lev, side)) { ctBet = stock; ctBetP0 = st[stock].price; ctTgt = sim.SdTgt; ctLiq = sim.SdLiq; ctBetSide = side; ctBetLev = lev; ctBetRes = 0; ctBetHist.Clear(); CatchGo(); } }   // 에디터 시험용
@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
             ctTot.Clear(); ctBet = -1; ctBetRes = 0; ctBetHist.Clear();
             ctAsk = sim.StockOpen && sim.S.cash >= 10 && !sim.M.won && !sim.S.sdOn;   // 걸 돈이 있으면 먼저 묻는다
             if (ctPick < 0 || !sim.StockListed(ctPick)) ctPick = sim.Mk.M.sel;
-            if (ctAsk) OrbitSfx.Play("supply", 0.6f); else CatchGo();
+            if (ctAsk) { ctAskT = Time.unscaledTime; OrbitSfx.Play("supply", 0.6f); } else CatchGo();
         }
         /// <summary>걸기 카드에서 고른 뒤(또는 못 걸 때) — 시작 카드 · 빨리 감기 시작</summary>
         void CatchGo()
@@ -247,6 +247,7 @@ namespace SalvageRun.Orbit
         {
             var O = new Rect(X0 + 8, 54, 944, 538);
             var st = sim.Mk.M.st; var S = sim.S;
+            if (Time.unscaledTime - ctAskT < 0.35f && Event.current.type == EventType.MouseDown) Event.current.Use();   // 11-07 다듬기 4 — 뜬 직후 0.35초는 클릭 무시 (앞 화면에서 누르던 손이 카드를 누르지 않게)
             GUI.color = new Color(0.02f, 0.025f, 0.035f, 0.93f); GUI.DrawTexture(O, white); GUI.color = Color.white;
             var c = new Rect(O.center.x - 330, O.y + 70, 660, 390);
             GUI.color = new Color(0.04f, 0.05f, 0.075f, 0.98f); GUI.DrawTexture(c, white); Frame(c, SweepGame.Amber, 2); GUI.color = Color.white;
@@ -302,7 +303,7 @@ namespace SalvageRun.Orbit
             if (can && Bt(go, GUIContent.none, GUIStyle.none) && sim.CatchBetStart(ctPick, stake, lev, ctSideSel))
             { ctBet = ctPick; ctBetP0 = st[ctPick].price; ctTgt = sim.SdTgt; ctLiq = sim.SdLiq; ctBetSide = ctSideSel; ctBetLev = lev; ctBetRes = 0; ctBetHist.Clear(); OrbitSfx.Play("launch", 0.6f); CatchGo(); }
             GUI.color = new Color(0.1f, 0.12f, 0.17f); GUI.DrawTexture(no, white); Frame(no, new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
-            Lbl(no, "<size=16><color=#dde3ea>" + Loc.T("그냥 보기") + "</color></size>", center);
+            Lbl(no, "<size=16><color=#dde3ea>" + Loc.T("안 걸고 보기") + "</color></size>", center);
             if (Bt(no, GUIContent.none, GUIStyle.none)) { OrbitSfx.Play("tick", 0.5f); CatchGo(); }
         }
 

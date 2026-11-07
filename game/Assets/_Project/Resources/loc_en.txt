@@ -2543,3 +2543,4 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 거의 다 왔다!	Almost there!
 익절	Take profit
 정산	Settled
+안 걸고 보기	Watch without betting
