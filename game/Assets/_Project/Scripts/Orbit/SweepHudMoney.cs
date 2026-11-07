@@ -225,27 +225,30 @@ namespace SalvageRun.Orbit
             // 아래 — 사기 · 다 긁기 · 결과 · 표값
             bool can = sim.ScratchLeft > 0;                                    // 🎟 11-07 공짜 표만
                         string buyTxt = can ? "<size=15>" + Loc.T("이 표 긁기") + " · " + Loc.T("공짜") + "</size>" : "<size=15>" + Loc.T("공짜 표 없음") + "</size>";
-            var bb = new Rect(r.x + 20, r.yMax - 50, 220, 36);
+            var bb = new Rect(r.center.x - 130, r.yMax - 50, 260, 36);          // 🎟 11-07 밤 사장님 「표 긁기 단추 가운데 · Space 로 넘어가게」
+            bool space = ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Space; if (space) ev.Use();
+            string spT = " <size=11><color=#8a7f9a>Space</color></size>";
             if (scGrid != null && !scDone)
             {
-                if (Bt(new Rect(bb.x, bb.y, 180, 36), Loc.T("<size=14>한 번에 다 긁기</size>"), btn)) for (int c = 0; c < ScCells; c++) for (int b = 0; b < ScCols * ScRows; b++) scCoat[c, b] = true;
+                if (Bt(bb, Loc.T("<size=14>한 번에 다 긁기</size>") + spT, btnC) || space) for (int c = 0; c < ScCells; c++) for (int b = 0; b < ScCols * ScRows; b++) scCoat[c, b] = true;
             }
             else if (scDone)
             {   // 다 긁은 뒤 — 다음 표(미리보기)로
-                if (Bt(bb, Loc.T("<size=15>다음 표 보기</size>"), btn)) { scGrid = null; scDone = false; scRank = -1; scBannerTxt = null; OrbitSfx.Play("tick", 0.6f); }
+                if (Bt(bb, Loc.T("<size=15>다음 표 보기</size>") + spT, btnC) || space) { scGrid = null; scDone = false; scRank = -1; scBannerTxt = null; OrbitSfx.Play("tick", 0.6f); }
             }
             else
             {   // 미리보기 — 사면 바로 이 표 (10-18 사장님 「다른 거 보기는 없애도 될 듯」 · 넘기기 단추 뺌)
-                if (Bt(bb, buyTxt, can ? btn : btnOff) && can)
+                bool paidBuy = !can && Bt(new Rect(r.x + 20, r.yMax - 50, 190, 36), "<size=13>" + Loc.T("표 구매") + " · " + KNum.Fmt(sim.ScratchPrice) + "</size>", S.cash >= sim.ScratchPrice ? btnC : btnOffC) && S.cash >= sim.ScratchPrice;   // 💸 돈 내고 사기 — 왼쪽 아래 따로 (Space 로는 안 산다)
+                if (Bt(bb, buyTxt + (can ? spT : ""), can ? btnC : btnOffC) && can || space && can || paidBuy)
                 {
-                    var pk = sim.NextPeek; scGrid = sim.ScratchBuy(out scWin); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; scGot = 0; scRank = -1; scBannerTxt = null; scPeek = -1;
+                    var pk = sim.NextPeek; scGrid = sim.ScratchBuy(out scWin, paidBuy); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; scGot = 0; scRank = -1; scBannerTxt = null; scPeek = -1;
                     foreach (int c in pk) for (int b = 0; b < ScCols * ScRows; b++) scCoat[c, b] = true;   // 보고 산 칸은 열린 채로
                     OrbitSfx.Play("buy", 0.5f);
                 }
             }
             // 10-26 사장님 결정 8A — 맨 아래 결과 줄 뺌 (가운데 번쩍 · 표 아래 띠와 같은 말을 세 번 했다) · 다시 긁기 문구도 표 아래 띠로
             string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("공짜 표는 황금 잔해 · 가게에서");   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
-            Lbl(new Rect(r.xMax - 360, r.yMax - 60, 215, 52), "<size=11><color=#c8bcd4>" + pr + "</color></size>", small);
+            Lbl(new Rect(r.center.x + 142, r.yMax - 60, 200, 52), "<size=11><color=#c8bcd4>" + pr + "</color></size>", small);   // 11-07 밤 단추가 가운데로 와 그 오른쪽에
         }
         float lpFlip = -9; int lottoFreeBanner; float lottoFreeT;
         /// <summary>🎟 아직 안 산 다음 표 — 은박 아홉 칸 중 미리 보이는 칸(1 · 투시경이면 2)만 그림이 보인다</summary>
@@ -390,8 +393,8 @@ namespace SalvageRun.Orbit
             }
             // 숫자 셋
             float cx = r.x + 24, cw = (r.width - 48) / 3;
-            string[] k = { Loc.T("갚을 빚"), Loc.T("대출 가능"), Loc.T("가진 오르브") };
-            string[] v = { KNum.Fmt(S.debt), sim.LoansLeft + (Loc.En ? "" : "회"), KNum.Fmt(S.cash) };
+            string[] k = { Loc.T("갚을 빚"), Loc.T("받은 대출"), Loc.T("가진 오르브") };
+            string[] v = { KNum.Fmt(S.debt), S.loanN + (Loc.En ? "" : "회"), KNum.Fmt(S.cash) };
             for (int i = 0; i < 3; i++)
             {
                 var cr = new Rect(cx + i * cw + 4, r.y + 72, cw - 8, 60);
@@ -408,7 +411,6 @@ namespace SalvageRun.Orbit
             if (Bt(new Rect(cx + 340, by, 168, 36), (S.debt > 0 ? Loc.T("<size=12>빚 갚기 −") + KNum.Fmt(System.Math.Min(S.cash, S.debt)) + "</size>" : Loc.T("<size=12>갚을 빚 없음</size>")), btnC)) Repay();
             GUI.enabled = true;
             string why = S.bill >= SweepSim.Bills.Length - 1 ? Loc.T("<color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color>")
-                       : sim.LoansLeft <= 0 ? Loc.T("<color=#ff9b8f>대출 3회 소진 · 파산 후 새 회사에서 3회</color>")
                        : "<color=#ffb3a8>" + Loc.T("갚을 빚 +") + KNum.Fmt(sim.LoanCap * sim.LoanMultNow) + "</color>";
             Lbl(new Rect(cx + 4, by + 37, 328, 20), Fit(why, 11, 324, center, 8), center);
             // 내역

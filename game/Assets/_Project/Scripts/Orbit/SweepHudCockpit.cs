@@ -219,7 +219,7 @@ namespace SalvageRun.Orbit
         static Texture2D loanSlipTex; int slipSeen = -1; float slipAt = -9;
         void LoanSlips()
         {
-            int n = Mathf.Min(sim.S.loanN, SweepSim.LoanMax);
+            int n = Mathf.Min(sim.S.loanN, 10);   // 💳 11-07 밤 한도 없앰 — 창문엔 10장까지만 붙인다
             if (slipSeen < 0 || n < slipSeen) slipSeen = n;
             if (n > slipSeen) { slipSeen = n; slipAt = Time.unscaledTime; OrbitSfx.Play("clank", 0.5f, 0.05f, 0f); }
             if (n <= 0) return;
@@ -236,7 +236,7 @@ namespace SalvageRun.Orbit
             var all = new Rect(ox + 210, 38, 30 * n + 4, 48);
             if (all.Contains(Event.current.mousePosition))
             {   // 마우스를 올리면 몇 번 썼는지 · 남은 빚 (GPT 검토)
-                string tip = Loc.T("대출 ") + n + "/" + SweepSim.LoanMax + (sim.S.debt > 0 ? Loc.T(" · 갚을 빚 ") + KNum.Fmt(sim.S.debt) : Loc.T(" · 빚 없음"));
+                string tip = Loc.T("대출 ") + sim.S.loanN + Loc.T("번") + (sim.S.debt > 0 ? Loc.T(" · 갚을 빚 ") + KNum.Fmt(sim.S.debt) : Loc.T(" · 빚 없음"));
                 float tw = label.CalcSize(new GUIContent("<size=12>" + tip + "</size>")).x + 16; var tr = new Rect(all.x, all.yMax + 4, tw, 22);
                 GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.95f); GUI.DrawTexture(tr, white); Frame(tr, new Color(1f, 0.7f, 0.66f, 0.8f), 1); GUI.color = Color.white;
                 Lbl(tr, "<size=12><color=#ffd0c8>" + tip + "</color></size>", center);
