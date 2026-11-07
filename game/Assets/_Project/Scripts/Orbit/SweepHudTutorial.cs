@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit
     // 강조 구역은 각 방이 그린 실제 사각형(tut* 필드)을 받아 쓴다 — 좌표를 따로 적지 않는다
     public partial class SweepHud
     {
-        class TutStep { public string who; public Func<string> text; public Func<Rect> hole, hole2; public Action enter; }
+        class TutStep { public string who; public Func<string> text; public Func<Rect> hole, hole2; public Action enter; public string face; public bool scare; }
         string tutId; int tutStep; List<TutStep> tutSteps; Rect tutHoleNow, tutHole2Now, tutBoxNow;
         Rect tutTop, tutList, tutNews, tutChart, tutOrder, tutHold, tutFrozen, tutBayPanel, tutBayInfo, tutTile; int tutTileK = -1;
         public bool TutOn => tutId != null;
@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
                     text = () => sim.S.cash >= 1 ? Loc.T("*25%*를 고르고 *[매수]*를 누르면 가진 오르브의 4분의 1로 사요.") : Loc.T("오르브가 없으면 *[매도]*로 사은품 주식을 팔아 오르브로 바꿀 수 있어요."),
                     enter = () => { ordSide = sim.S.cash >= 1 ? 0 : 1; ordFrac = 0.25f; } });
                 tutSteps.Add(new TutStep { who = "han", hole = () => tutOrder, text = () => Loc.T("*[레버리지]*는 한 방 승부예요. *목표선*에 닿으면 건 오르브의 배율만큼 돌려받고, *청산선*에 닿으면 전부 잃어요. 들고 있는 종목엔 못 걸어요."), enter = () => { ordSide = 2; } });   // 📈 11-07 레버리지
-                tutSteps.Add(new TutStep { who = "han", hole = () => tutOrder, text = () => Loc.T("근데 대표님, 이건 *정말 무서운 거예요*. ×10이면 열에 아홉은 *청산*이에요. 여기서 회사를 통째로 날린 분, 제가 여럿 봤어요."), enter = () => { ordSide = 2; } });   // 😨 11-07 사장님 「레버리지는 정말 무서운 거라며 겁을 줘」
+                tutSteps.Add(new TutStep { who = "han", hole = () => tutOrder, text = () => Loc.T("근데 대표님, 이건 *정말 무서운 거예요*. ×10이면 열에 아홉은 *청산*이에요. 여기서 회사를 통째로 날린 분, 제가 여럿 봤어요."), enter = () => { ordSide = 2; }, face = "news/han_scared", scare = true });   // 😨 11-07 사장님 「레버리지는 정말 무서운 거라며 겁을 줘」
                 tutSteps.Add(new TutStep { who = "han", hole = () => TabRect(true), text = () => TutChain ? Loc.T("출동하고 돌아오면 *증권부터* 들르게 돼요. 주식을 팔면 오르브로 받아요. 이제 조종실로 모셔다 드릴게요!") : Loc.T("출동하고 돌아오면 *증권부터* 들르게 돼요. 주식을 팔아 청구서에 보탤 수도 있어요."), enter = () => { ordSide = 0; } });   // 11-07 증권은 맨 왼쪽 · 첫 둘러보기는 정비고 → 증권 → 조종실
             }
             else
@@ -75,7 +75,7 @@ namespace SalvageRun.Orbit
         bool TutSettled => tutId != null && Mathf.Abs(ViewX - RoomX(tutId == "stock" ? 4 : 3)) < 0.01f;
 
         /// <summary>11-04 사장님 「아무 데나 눌러도 넘어가게 · 너무 불편해」 — 튜토리얼 중 마우스는 전부 튜토리얼 몫 · 누르면 다음 (건너뛰기 글자 위면 끝)</summary>
-        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutTalkEnd, tutShown, tutLen;   // 💬 11-07 사장님 「NPC 말하는 방식 통일」 — 대화창처럼 한 글자씩
+        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutTalkEnd, tutShown, tutLen, tutStepT;   // 💬 11-07 사장님 「NPC 말하는 방식 통일」 — 대화창처럼 한 글자씩
         void TutHoldBegin(Event ev)
         {
             if (!TutSettled || !(ev.isMouse || ev.type == EventType.ScrollWheel)) return;
@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
             if (kbd != null && !settingsOpen && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
             if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutSkip(); return; }
             if (tutNextReq) { tutNextReq = false; if (tutShown < tutLen) tutShown = tutLen; else { TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; } }   // 다 안 나왔으면 먼저 다 보이기
-            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; } if (tutShown < tutLen) { tutShown += Time.unscaledDeltaTime * 32; TalkBlip(s.who, 0.09f); } }   // 대화창과 같은 빠르기 (초당 32자)
+            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; tutStepT = Time.unscaledTime; if (s.scare) OrbitSfx.Play("warn", 0.8f); } if (tutShown < tutLen) { tutShown += Time.unscaledDeltaTime * 32; TalkBlip(s.who, 0.09f); } }   // 대화창과 같은 빠르기 (초당 32자)
             Rect h = s.hole(); h = new Rect(h.x - 4, h.y - 4, h.width + 8, h.height + 8);
             Rect h2 = s.hole2 != null ? s.hole2() : Rect.zero;
             tutHoleNow = h; tutHole2Now = h2;
@@ -108,26 +108,27 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(Rect.MinMaxRect(-4, h.y, h.x, h.yMax), white);
             GUI.DrawTexture(Rect.MinMaxRect(h.xMax, h.y, vw + 4, h.yMax), white);
             float p = reduceMotion ? 1 : 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5.5f);
-            Frame(h, Color.Lerp(SweepGame.Amber, new Color(1f, 0.95f, 0.78f), p * 0.5f), 2);
+            Frame(h, s.scare ? Color.Lerp(new Color(1f, 0.3f, 0.25f), new Color(1f, 0.6f, 0.5f), p) : Color.Lerp(SweepGame.Amber, new Color(1f, 0.95f, 0.78f), p * 0.5f), s.scare ? 3 : 2);   // 😨 겁주는 단계는 빨간 테
             if (h2.width > 0) Frame(new Rect(h2.x - 3, h2.y - 3, h2.width + 6, h2.height + 6), SweepGame.Amber, 2);
             GUI.color = Color.white;
 
             // 대사 상자 — 구멍과 안 겹치는 자리 (아래 → 위 · 구멍 반대쪽)
-            var w = Who[s.who]; var c = ColorUtility.TryParseHtmlString(w.hex, out var wc) ? wc : SweepGame.Amber;
+            var w = Who[s.who]; var c = ColorUtility.TryParseHtmlString(w.hex, out var wc) ? wc : SweepGame.Amber; if (s.scare) c = new Color(1f, 0.42f, 0.36f);
             float bw = 520, bh = 104;
             float bx = h.center.x < ox + 480 ? ox + 960 - bw - 24 : ox + 24;
             var box = new Rect(bx, RefH - bh - 22, bw, bh);
             if (box.Overlaps(h)) box.y = 60;
             if (box.Overlaps(h)) box.x = Mathf.Clamp(h.center.x < ox + 480 ? h.xMax + 16 : h.x - bw - 16, 8, vw - bw - 8);
+            if (s.scare && !reduceMotion) { float st = Time.unscaledTime - tutStepT; if (st < 0.5f) box.x += Mathf.Sin(st * 70f) * 7f * (1 - st / 0.5f); }   // 😨 처음 0.5초 덜덜
             tutBoxNow = new Rect(box.x, box.y - 26, box.width, box.height + 26);
             GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.97f); GUI.DrawTexture(box, white); Frame(box, c, 2); GUI.color = Color.white;
-            var face = DlgFace(w, 0);
+            var face = s.face != null ? (Resources.Load<Texture2D>(s.face) ?? DlgFace(w, 0)) : DlgFace(w, 0);
             if (face != null) GUI.DrawTexture(new Rect(box.x + 10, box.y + 12, 72, 72), face);
             string nm = "<size=14><b><color=#11151d>" + w.name + "</color></b></size>  <size=11><color=#2a2f3a>" + w.sub + "</color></size>";
             float nw = label.CalcSize(new GUIContent(nm)).x + 22; var nr = new Rect(box.x + 92, box.y - 24, nw, 24);
             GUI.color = c; GUI.DrawTexture(nr, white); GUI.color = Color.white; Lbl(new Rect(nr.x + 11, nr.y + 3, nw, 20), nm, label);
             string raw = s.text(); tutLen = DlgLen(raw);
-            string t = DlgReveal(raw, w.hex, reduceMotion ? 9999 : Mathf.FloorToInt(tutShown));   // 💬 대화창과 같은 한 글자씩 · *강조* 색
+            string t = DlgReveal(raw, s.scare ? "#ff8a7a" : w.hex, reduceMotion ? 9999 : Mathf.FloorToInt(tutShown));   // 💬 대화창과 같은 한 글자씩 · *강조* 색
             if (tutBody == null) tutBody = new GUIStyle(label) { fontSize = 15, wordWrap = true, richText = true, alignment = TextAnchor.UpperLeft };
             tutBody.normal.textColor = new Color(0.91f, 0.93f, 0.95f);
             Lbl(new Rect(box.x + 92, box.y + 10, bw - 104, 64), "<size=15>" + t + "</size>", tutBody);
