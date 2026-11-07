@@ -170,7 +170,7 @@ namespace SalvageRun.Orbit.Sim
             var pick = new List<int>();
             if (S.shop != null) foreach (var id in S.shop) if (id >= 0 && id < Parts.Defs.Length) pick.Add(id);
             bool shelf = pick.Count > 0;
-            if (!shelf) for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].rar <= 1 && (S.parts == null || Array.IndexOf(S.parts, i) < 0)) pick.Add(i);
+            if (!shelf) for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].rar <= 1 && PartUseful(i) && (S.parts == null || Array.IndexOf(S.parts, i) < 0)) pick.Add(i);
             if (pick.Count == 0) return Loc.T("부품") + Loc.T(" 무료");
             int got = pick[luck.Next(pick.Count)];
             if (shelf) { int k = S.shop.IndexOf(got); S.shop.RemoveAt(k); if (k == S.shopSale) S.shopSale = -1; else if (k < S.shopSale) S.shopSale--; }
@@ -252,6 +252,26 @@ namespace SalvageRun.Orbit.Sim
         public int OfferTier => Math.Min(OfferOdds.Length - 1, Math.Max(0, (S.bill - 1) / 3) + (S.gateStage ? 1 : 0));   // 관문을 깬 스테이지는 한 구간 위
         public bool OfferGold; public int OfferTierShown, OfferFam = -1;
         public void DebugRollOffer() => RollOffer();                            // 시험용                                                  // 화면용 — 관문 스테이지 보상이었나
+        /// <summary>11-07 사장님 「주무기 관련 아이템이 내가 낀 무기가 아닌 게 많이 나온다」 — 무기 · 배 전용 효과는 지금 쓸 수 있을 때만 진열</summary>
+        public bool WeaponOn(int w) => S.weapon == w || S.weapon2 == w;
+        public bool PartUseful(int id)
+        {
+            if (id < 0 || id >= Parts.Defs.Length) return false;
+            foreach (var k in Parts.Defs[id].k)
+                switch (k)
+                {
+                    case "charge": if (Ship != LaserShip) return false; break;                 // 레이저선
+                    case "holo": if (!WeaponOn(5)) return false; break;                        // 홀로 포대
+                    case "whip": if (!WeaponOn(2)) return false; break;                        // 전자 채찍
+                    case "shockp": if (!WeaponOn(2) && !WeaponOn(8)) return false; break;     // 채찍 · 레일건
+                    case "frost": if (Ship != 5) return false; break;                          // 냉동선 서리 원
+                    case "drone": if (!DronesOn) return false; break;
+                    case "hole": if (Lv("b_n") <= 0) return false; break;                     // 블랙홀
+                    case "blast": case "spread": if (!WeaponOn(1) && !WeaponOn(4) && Ship != 4 && Ship != 6) return false; break;   // 궤도 포격 · 기뢰 · 미사일선 · 분열탄선
+                    case "fee0": case "div": if (!StockOpen) return false; break;              // 주식을 끄면 증권사 배지는 안 나옴
+                }
+            return true;
+        }
         void RollOffer()
         {
             if (S.offer == null) S.offer = new List<int>();
@@ -267,7 +287,7 @@ namespace SalvageRun.Orbit.Sim
                 {   // 그 등급에 남은 칸이 없으면 한 등급 아래로
                     var pool = new List<int>();
                     for (int pass = 0; pass < 2 && pool.Count == 0; pass++)
-                        for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].rar == down && !slots.Contains(Parts.Defs[i].slot) && (S.parts == null || Array.IndexOf(S.parts, i) < 0) && (pass == 1 || k != 0 || top < 0 || PartFam(i) == top)) pool.Add(i);
+                        for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].rar == down && !slots.Contains(Parts.Defs[i].slot) && (S.parts == null || Array.IndexOf(S.parts, i) < 0) && PartUseful(i) && (pass == 1 || k != 0 || top < 0 || PartFam(i) == top)) pool.Add(i);
                     if (pool.Count > 0) { int id = pool[rng.Next(pool.Count)]; S.offer.Add(id); slots.Add(Parts.Defs[id].slot); }
                 }
             }
@@ -318,6 +338,16 @@ namespace SalvageRun.Orbit.Sim
         }
         public double ShelfPrice(int k) => S.shop == null || k < 0 || k >= S.shop.Count ? 0 : Math.Max(10, Math.Round(PartPrice(S.shop[k]) * (k == S.shopSale ? 0.5 : 1) / 10) * 10);
         public double RerollPrice => S.freeRoll ? 0 : Math.Round(ShopBase * 0.15 * Math.Pow(2, S.rolls) * (Lv("e_shop") > 0 ? 0.5 : 1) / 10) * 10;   // 누를수록 두 배 · 출동하면 처음부터 (09-26)
+        // 🛒 11-07 가게 진열 등급 — 청구서 단계마다 (일반 · 희귀 · 영웅 · 전설) · 값 임시 (사장님 플레이로 맞춤)
+        public static readonly double[][] ShopOdds =
+        {
+            new[] { 0.80, 0.17, 0.03, 0.00 },   // 청구서 1~3장
+            new[] { 0.55, 0.32, 0.11, 0.02 },   // 4~6
+            new[] { 0.30, 0.40, 0.23, 0.07 },   // 7~9
+            new[] { 0.15, 0.35, 0.35, 0.15 },   // 10~12
+        };
+        public int ShopTier => Math.Min(ShopOdds.Length - 1, Math.Max(0, S.bill / 3));
+        int ShopSpecialRar => ShopTier == 0 ? 1 : 2;                             // 상인 「이번만」 칸 — 초반엔 희귀 이상 · 그 뒤엔 영웅 이상
         public void RollShop()
         {
             if (S.shop == null) S.shop = new List<int>();
@@ -330,17 +360,17 @@ namespace SalvageRun.Orbit.Sim
                 if (!key && Rnd() < 0.18) { S.shop.Add(Parts.Key); key = true; continue; }
                 for (int t = 0; t < 30; t++)
                 {
-                    double u = Rnd(); int rar = u < 0.62 ? 0 : u < 0.87 ? 1 : u < 0.96 ? 2 : 3;   // 일반 · 희귀 · 영웅 · 전설 — 처음부터 다 나온다, 막는 건 값 (09-26 사장님 「진열에는 나와도 됨」)
+                    double u = Rnd(), acc = 0; int rar = 0; var so = ShopOdds[ShopTier]; for (int q = 0; q < 4; q++) { acc += so[q]; rar = q; if (u < acc) break; }   // 🛒 11-07 사장님 「초반엔 싼 물건 위주 · 후반엔 비싼 것 위주」 (전: 늘 62 · 25 · 9 · 4%)   // 일반 · 희귀 · 영웅 · 전설 — 처음부터 다 나온다, 막는 건 값 (09-26 사장님 「진열에는 나와도 됨」)
                     int id = rng.Next(Parts.Defs.Length);
-                    if (Parts.Defs[id].rar != rar || used.Contains(id) || S.shop.Contains(id)) continue;
+                    if (Parts.Defs[id].rar != rar || used.Contains(id) || S.shop.Contains(id) || !PartUseful(id)) continue;
                     S.shop.Add(id); break;
                 }
             }
             if (S.merchant)
             {   // 🧳 10-10 상인의 「이번만」 칸 — 진열에 영웅 이상이 하나도 없으면 하나를 바꿔 넣는다 (상인 오는 날만)
                 int hi = -1; bool has = false;
-                for (int k = 0; k < S.shop.Count; k++) { int id = S.shop[k]; if (id >= 0 && id < Parts.Defs.Length) { if (Parts.Defs[id].rar >= 2) has = true; else hi = k; } }
-                if (!has && hi >= 0) for (int t = 0; t < 60; t++) { int id = rng.Next(Parts.Defs.Length); if (Parts.Defs[id].rar >= 2 && !used.Contains(id) && !S.shop.Contains(id)) { S.shop[hi] = id; break; } }
+                for (int k = 0; k < S.shop.Count; k++) { int id = S.shop[k]; if (id >= 0 && id < Parts.Defs.Length) { if (Parts.Defs[id].rar >= ShopSpecialRar) has = true; else hi = k; } }
+                if (!has && hi >= 0) for (int t = 0; t < 60; t++) { int id = rng.Next(Parts.Defs.Length); if (Parts.Defs[id].rar >= ShopSpecialRar && !used.Contains(id) && !S.shop.Contains(id) && PartUseful(id)) { S.shop[hi] = id; break; } }
             }
             S.shopSale = S.shop.Count > 0 ? rng.Next(S.shop.Count) : -1;         // 오늘의 반값 한 칸
         }

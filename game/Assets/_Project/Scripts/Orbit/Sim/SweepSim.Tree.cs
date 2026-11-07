@@ -132,7 +132,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public bool Buy(int i) => BuyTile(i);
         // 🌳 11-07 두 갈래 트리 — 「★ 주포 특화」(t_main) vs 종합 장비(드론 · 보조 무기 · 블랙홀). 공통(빔 · 연료 · 항로 · 경제)은 둘 다
-        public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && (Nodes[NodeIx[id]].branch == "drone" || Nodes[NodeIx[id]].branch == "arm" || Nodes[NodeIx[id]].branch == "bh");
+        public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 11-07 사장님 「블랙홀 · 드론까진 열려 있게」 — 주포 특화가 잠그는 건 보조 무기(무기고)만
         public bool MainChosen => NodeIx.ContainsKey("t_main") && Lv("t_main") > 0;
         public bool GeneralChosen { get { for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
         public bool TreeLocked(int i) { var id = Nodes[i].id; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }

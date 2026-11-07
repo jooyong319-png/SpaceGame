@@ -140,7 +140,7 @@ namespace SalvageRun.Orbit
                     while (crackViews.Count < n) crackViews.Add(Make(crackSpr[1], Vector3.zero, 0.1f, Color.white, 12));
                     if (live && d.max > 1 && d.hp > 0) { hitSeen.TryGetValue(d.id, out double hs); if (d.hit > hs + 0.02) OrbitSfx.PlayPitch("hit", 0.3f, 0.8f + 0.8f * dmg); hitSeen[d.id] = d.hit; }   // 💥 새로 맞음 — 깎일수록 높은 「틱」 (부서지기 직전에 차오른다)
                     var crv = crackViews[n - 1]; int cst = d.max > 1 && d.hp > 0 ? (dmg >= 0.66f ? 3 : dmg >= 0.33f ? 2 : dmg > 0.001f ? 1 : 0) : 0;
-                    crv.enabled = cst > 0 && d.fade > 0.5;
+                    crv.enabled = false;   // 11-07 사장님 「금 가는 연출 제거」 (전: cst > 0 && d.fade > 0.5 · 맞을 때 「틱」 소리는 그대로)
                     if (crv.enabled)
                     {
                         if (crv.sprite != crackSpr[cst]) crv.sprite = crackSpr[cst];

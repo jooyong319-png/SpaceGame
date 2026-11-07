@@ -2579,3 +2579,13 @@ han|대표님, 한 주임이에요! 케슬러 금융 소식 들으셨어요?	han
 <color=#7a5f30>계약 사은품</color>	<color=#7a5f30>Signing gift</color>
 3장	3 tickets
 <size=11><color=#8a7f6a>서명하면 도장과 함께 공짜 복권 지급</color></size>	<size=11><color=#8a7f6a>Sign to stamp it and get free tickets</color></size>
+<size=20><b><color=#ffdf95>★ 주포 특화로 갈까요?</color></b></size>	<size=20><b><color=#ffdf95>Go ★ Main Gun Focus?</color></b></size>
+<size=12><color=#ff9b8f>한 번 고르면 되돌릴 수 없음</color></size>	<size=12><color=#ff9b8f>This choice can't be undone</color></size>
+<size=15><b><color=#ffdf95>예</color></b></size>	<size=15><b><color=#ffdf95>Yes</color></b></size>
+<size=15>아니요</size>	<size=15>No</size>
+<size=20><b><color=#ffdf95>보조 무기 쪽으로 갈까요?</color></b></size>	<size=20><b><color=#ffdf95>Go the sub-weapon route?</color></b></size>
+<size=14><color=#c8d0dc>주포 하나를 끝까지 강화 · 드론 · 블랙홀은 그대로\n보조 무기 칸은 잠김</color></size>	<size=14><color=#c8d0dc>Push your main gun all the way · drones and black holes stay open\nSub-weapon tiles get locked</color></size>
+<size=14><color=#c8d0dc>보조 무기를 여럿 끼우는 길\n★ 주포 특화 칸은 잠김</color></size>	<size=14><color=#c8d0dc>Equip several sub-weapons\nThe ★ Main Gun Focus tile gets locked</color></size>
+보조 무기를 이미 고름	Sub-weapon route already chosen
+주포 특화를 고름 · 보조 무기 잠김	Main Gun Focus chosen · sub-weapons locked
+주포 하나를 끝까지 · 사면 보조 무기 칸이 잠기고 주포 진화 칸이 열림 · 드론 · 블랙홀은 그대로	Take one main gun all the way · locks sub-weapon tiles, opens main gun evolutions · drones and black holes stay

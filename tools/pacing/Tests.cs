@@ -32,6 +32,7 @@ static class Tests
         Section("10. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
         Section("11. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
         Section("12. 행성 특성 — 행성마다 나오나", Traits);
+        Section("13. 부품 — 낀 무기 · 배에 맞는 것만", PartFit);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -151,6 +152,7 @@ static class Tests
         for (int j = 0; j < 4; j++) { s.lv[114 + j] = lVals[j]; want[ids[8 + j]] = Math.Min(lVals[j], SweepSim.Nodes[Ix(ids[8 + j])].max); }   // 10-06 복권 단골(3) → 투시경(1) — 최대치로 잘린다
         for (int j = 0; j < 12; j++) { s.lv[118 + j] = oVals[j]; want[old[j]] = Math.Min(oVals[j], SweepSim.Nodes[Ix(old[j])].max); }   // 예전 ∞ 칸은 5단계로 잘린다 (09-26)
         var sim = new SweepSim(s, null, 1);
+        foreach (var key in want.Keys.ToList()) if (SweepSim.Retired(Ix(key))) want[key] = 0;   // 뺀 칸(11-07 투시경 등)은 불러오면 비운다
         foreach (var kv in want) if (sim.Lv(kv.Key) != kv.Value) Fail($"옮기기: {kv.Key} = {sim.Lv(kv.Key)} (기대 {kv.Value})");
         if (sim.S.layout != 2) Fail($"옮기기: layout {sim.S.layout}");
         // 한 번 옮긴 판은 다시 옮기지 않는다
@@ -310,6 +312,30 @@ static class Tests
         Console.WriteLine("   연료 캔 · 복권 묶음 · 과부하 탄창 · 감정 할인권");
     }
 
+    // 13 — 11-07 사장님 「주무기 관련 아이템이 내가 낀 무기가 아닌 게 많이 나온다」
+    static void PartFit()
+    {
+        var sim = new SweepSim(null, null, 41); sim.S.cash = 1e12;
+        int bad = 0, seen = 0;
+        for (int t = 0; t < 600; t++)
+        {
+            sim.DebugRollOffer(); sim.MerchantArrive();
+            var all = new List<int>(sim.S.offer); all.AddRange(sim.S.shop);
+            foreach (var id in all)
+            {
+                if (id < 0 || id >= Parts.Defs.Length) continue; seen++;
+                foreach (var k in Parts.Defs[id].k) if (k == "charge" || k == "holo" || k == "whip" || k == "shockp" || k == "frost" || k == "drone" || k == "hole" || k == "blast" || k == "spread" || k == "fee0") { bad++; break; }
+            }
+        }
+        Console.WriteLine($"   기본 배 · 집게 빔만 — 부품 {seen}장 중 안 맞는 것 {bad}");
+        if (bad > 0) Fail($"낀 무기와 상관없는 부품 {bad}장");
+        if (seen < 1000) Fail($"부품이 너무 적게 나옴 {seen}");
+        // 🛒 11-07 가게 — 초반엔 싼 등급 위주 · 후반엔 비싼 등급 위주
+        double Avg(int bill) { sim.S.bill = bill; double sum = 0; int c = 0; for (int t = 0; t < 400; t++) { sim.MerchantArrive(); foreach (var id in sim.S.shop) if (id >= 0 && id < Parts.Defs.Length) { sum += Parts.Defs[id].rar; c++; } } return c > 0 ? sum / c : 0; }
+        double a0 = Avg(0), a1 = Avg(4), a2 = Avg(7), a3 = Avg(10);
+        Console.WriteLine($"   가게 진열 등급 평균 — 청구서 1~3장 {a0:0.00} · 4~6 {a1:0.00} · 7~9 {a2:0.00} · 10~12 {a3:0.00} (0 일반 ~ 3 전설)");
+        if (!(a0 < a1 && a1 < a2 && a2 < a3)) Fail("가게 등급이 단계마다 오르지 않음");
+    }
     // 9 — 복권 칸
     // 🌳 트리 배치 — 한 자리에 칸이 둘이면 「같은 곳을 두 번 눌러야」 한다 (09-25 사장님 · 26곳이 겹쳐 있었다)
     static void TreeLayout()

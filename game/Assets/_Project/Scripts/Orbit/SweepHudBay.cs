@@ -172,6 +172,33 @@ namespace SalvageRun.Orbit
         const float PanelW = 226; float bayTop = 84, tipEndY;
         int plZone = -1; bool plSnap; Vector2 plLo, plHi; float revealAt = -99; const float RevealLen = 1.2f, RevealSpd = 26f;
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
+        // 🔀 11-07 사장님 「주포 특화 선택할 때 예 · 아니요 모달로 물어보자」 — 갈림을 정하는 칸(★ 주포 특화 · 종합 쪽 첫 전투 칸)은 사기 전에 묻는다
+        int branchAsk = -1; bool branchOk;
+        public void TestBranchAsk(string id) { if (gtiles == null) BuildGraph(); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { branchAsk = k; return; } }   // 에디터 시험용
+        bool BranchAskNeeded(int i)
+        {
+            if (sim.MainChosen || sim.GeneralChosen) return false;
+            var id = SweepSim.Nodes[i].id; return id == "t_main" || SweepSim.IsGeneralCombat(id);
+        }
+        void BranchAskDraw()
+        {
+            if (branchAsk < 0 || gtiles == null || branchAsk >= gtiles.Count) { branchAsk = -1; return; }
+            bool main = SweepSim.Nodes[gtiles[branchAsk].stat].id == "t_main";
+            var ev = Event.current;
+            GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
+            var w = new Rect(vw / 2 - 250, RefH / 2 - 120, 500, 230);
+            GUI.color = new Color(0.05f, 0.06f, 0.08f, 0.98f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.81f, 0.42f), 2); GUI.color = Color.white;
+            Lbl(new Rect(w.x, w.y + 20, w.width, 30), main ? Loc.T("<size=20><b><color=#ffdf95>★ 주포 특화로 갈까요?</color></b></size>") : Loc.T("<size=20><b><color=#ffdf95>보조 무기 쪽으로 갈까요?</color></b></size>"), center);
+            Lbl(new Rect(w.x + 30, w.y + 64, w.width - 60, 60), main ? Loc.T("<size=14><color=#c8d0dc>주포 하나를 끝까지 강화 · 드론 · 블랙홀은 그대로\n보조 무기 칸은 잠김</color></size>") : Loc.T("<size=14><color=#c8d0dc>보조 무기를 여럿 끼우는 길\n★ 주포 특화 칸은 잠김</color></size>"), center);
+            Lbl(new Rect(w.x + 30, w.y + 126, w.width - 60, 22), Loc.T("<size=12><color=#ff9b8f>한 번 고르면 되돌릴 수 없음</color></size>"), center);
+            var al = btn.alignment; btn.alignment = TextAnchor.MiddleCenter;
+            bool yes = Bt(new Rect(w.x + 30, w.yMax - 62, 205, 40), Loc.T("<size=15><b><color=#ffdf95>예</color></b></size>"), btn);
+            bool no = Bt(new Rect(w.xMax - 235, w.yMax - 62, 205, 40), Loc.T("<size=15>아니요</size>"), btn);
+            btn.alignment = al;
+            if (ev.type == EventType.KeyDown && (ev.keyCode == KeyCode.Return || ev.keyCode == KeyCode.KeypadEnter)) { yes = true; ev.Use(); }
+            if (yes) { pendingBuy = branchAsk; branchOk = true; branchAsk = -1; }
+            else if (no) { branchAsk = -1; OrbitSfx.Play("tick", 0.6f); }
+        }
         readonly Dictionary<int, float> tileDenyT = new Dictionary<int, float>();
         readonly List<(Vector2 p, string s, Color c)> costLbls = new List<(Vector2, string, Color)>();
         GUIStyle pTitle, pBody, pRight;
@@ -464,7 +491,8 @@ namespace SalvageRun.Orbit
                     costLbls.Add((new Vector2(pc.x, r.yMax), (can && zz >= 1f ? PlainName(k) + "\n" : "") + (inf && owned ? "∞" + sim.S.lv[t.stat] + " · " : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
                 GUI.color = Color.white;
                 if (inArea && r.Contains(ev.mousePosition)) hover = k;
-                bool clicked = !isRoot && (next || inf && owned) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
+                bool clicked = !isRoot && (next || inf && owned) && (pendingBuy == k || branchAsk < 0 && inArea && Bt(r, GUIContent.none, GUIStyle.none));
+                if (clicked && ns == NodeSt.Can && BranchAskNeeded(t.stat) && !(branchOk && pendingBuy == k)) { branchAsk = k; clicked = false; OrbitSfx.Play("tick", 0.6f); }   // 🔀 갈림 칸은 먼저 묻는다
                 if (clicked && ns == NodeSt.Can)
                 {
                     int times = shift ? 5 : 1; double cash0 = sim.S.cash;
@@ -483,7 +511,7 @@ namespace SalvageRun.Orbit
                 else if (clicked && ns != NodeSt.Max)
                 { OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); tileDenyT[k] = Time.unscaledTime; int bk = ns == NodeSt.Hidden ? BlockTile(k) : -1; Deny(pc, bk >= 0 ? TileName(bk) + Loc.T(" 먼저") : WhyNot(t.stat)); }   // 🚫 안 눌리는 칸 — 왜 안 되는지 그 자리에 (09-25 사장님 「안 눌리는 게 있던데」)
             }
-            pendingBuy = -1;
+            pendingBuy = -1; branchOk = false;
             // 💲 값 딱지 — 칸을 다 그린 뒤 맨 위에 (옆 칸에 깔리지 않게)
             foreach (var (cp, cs, cc) in costLbls)
             {
@@ -667,7 +695,7 @@ namespace SalvageRun.Orbit
             else if (vis == 3) foot = "";   // 10-21 아래 단추가 이미 「보유 중」 · 두 번 쓰지 않음
             else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : Loc.T("청구서 ") + sim.GateBill + Loc.T("장을 갚으면 나타나는 ")) + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
             else if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) foot = Loc.T("<color=#ffb36b>무기는 3개까지 · 더 구매 불가</color>");
-            else if (ns == NodeSt.Locked && sim.TreeLocked(t.stat)) foot = "<color=#ffb36b>" + (n.id == "t_main" ? Loc.T("종합 장비(드론 · 보조 무기 · 블랙홀)를 이미 고름") : Loc.T("주포 특화를 고름 · 이 칸은 종합 장비")) + "</color>";   // 🌳 두 갈래
+            else if (ns == NodeSt.Locked && sim.TreeLocked(t.stat)) foot = "<color=#ffb36b>" + (n.id == "t_main" ? Loc.T("보조 무기를 이미 고름") : Loc.T("주포 특화를 고름 · 보조 무기 잠김")) + "</color>";   // 🌳 두 갈래
             else if (ns == NodeSt.Locked && sim.CapLocked(t.stat)) foot = Loc.T("<color=#ffb36b>행성 한도 · ") + sim.GateName + Eul(sim.GateName) + Loc.T(" 부수면 한 칸 더</color>");
             else if (ns == NodeSt.Locked && SweepSim.Zone[t.stat] > sim.ZoneOpen) foot = "<color=#ff9b8f>" + SweepSim.ZoneName[SweepSim.Zone[t.stat]] + Loc.T(" 항로를 열면 해금</color>");
             else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 항로를 열면 · 외행성 면허</color>") : Loc.T("<color=#ff9b8f>청구서 ") + SweepSim.BranchNeed[b] + Loc.T("을 갚으면 해금</color>");

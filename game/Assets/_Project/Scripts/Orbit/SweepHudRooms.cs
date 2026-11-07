@@ -66,8 +66,10 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
                     bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 10-07 모니터 테 안으로
                     // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
+                    bool en3 = GUI.enabled; if (branchAsk >= 0) GUI.enabled = false;   // 🔀 갈림 확인 창이 떠 있으면 뒤 탭은 안 눌림
                     if (sim.StockOpen && NavTab(false, Loc.T("증권으로"), "", new Color(0.62f, 0.94f, 0.75f))) GoFlow(4);   // 🧭 증권은 정비고 왼쪽 · 11-07 사장님 「출동 뒤 정비고에서 증권 단추가 안 보임」 → 출동 뒤에도 돌아갈 수 있게
                     if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 조종실 오른쪽
+                    GUI.enabled = en3; BranchAskDraw();
                 }
                 else if (f == 5)
                 {

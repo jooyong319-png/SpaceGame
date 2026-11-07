@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit
         public bool reduceMotion;
         public bool Blocking => sim != null && (sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || bayOpen || settingsOpen);
         bool WindowUp => loanOpen || lottoOpen || newsOpen || OfferUp || hireOpen || certOpen && flow == 1;   // 🥞 11-04 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
-        public bool ModalUp => SdOn || settingsOpen || hireOpen || buyAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
+        public bool ModalUp => SdOn || settingsOpen || hireOpen || buyAsk >= 0 || branchAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
 
         // 결산
         bool bankruptArmed; public bool newsOpen, manualFire = true;
@@ -149,7 +149,7 @@ namespace SalvageRun.Orbit
             if (certOpen && flow == 1) { if (!settingsOpen && kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) CertKey(); }   // 11-01 설정창 뒤 증서에 도장이 찍혔다
             else PayHoldTick(kb);                                              // ⌨ 11-07 사장님 — Space 로 화면을 넘기지 않는다 · 출동 밖에선 꾹 눌러 청구서 납부
             if (sim.R.over && paidT < 2.4f) NavKeys(kb);                 // ← → 조종실 양옆 방
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (lottoOpen) { if (!LottoMustUse) lottoOpen = false; } else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (branchAsk >= 0) branchAsk = -1; else if (lottoOpen) { if (!LottoMustUse) lottoOpen = false; } else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
         }
 
         /// <summary>10-31 OnGUI 시계 — 프레임당 Layout · Repaint 두 번에 마우스 이벤트마다 더 돌아 움직이면 빨라졌다. 그릴 때 한 번만 재고 지금 체감(×2)은 그대로 (사장님 결정)</summary>
