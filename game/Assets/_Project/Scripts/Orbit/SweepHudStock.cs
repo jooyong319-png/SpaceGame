@@ -72,16 +72,9 @@ namespace SalvageRun.Orbit
                 string it = Loc.T("<size=12><color=#8a93a3>궤도 종합</color>  <b>").Replace("<size=12>", "") + idx.ToString("#,0.00") + "</b>  " + Tone(idx - idx0, (idx >= idx0 ? "▲ " : "▼ ") + System.Math.Abs(idx - idx0).ToString("#,0.00")) + " " + Pct(idx / idx0 - 1);
                 L(ix, top.y + 10, iw, Fit(it, 12, iw, label, 9));
             }
-            L(top.x + 420, top.y + 10, mkCatch > 0 ? 134 : 280, Fit((Loc.T("<size=12><color=#8a93a3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, mkCatch > 0 ? 134 : 280, label, 9));   // 11-07 돌려 보는 동안은 진행 막대 자리까지 줄인다 (겹쳤다)   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
+            L(top.x + 420, top.y + 10, 280, Fit((Loc.T("<size=12><color=#8a93a3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 280, label, 9));   // 11-07 돌려 보는 동안은 진행 막대 자리까지 줄인다 (겹쳤다)   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
             OrbIco(top.x + 720, top.y + 13); L(top.x + 740, top.y + 10, 140, "<size=12><b><color=#ffdf95>" + KNum.Fmt(S.cash) + "</color></b></size>");
             if (mkCatch > 0 && Event.current.type == EventType.MouseDown && !SdOn) { game.CatchUpNow(); Event.current.Use(); }   // ⏩ 누르면 돌려 보기 바로 끝 (GPT)
-            if (mkCatch > 0)
-            {   // ⏩ 돌려 보기 — 위 줄 가운데(내 주식과 오르브 사이)에 진행 · 차트 위에 건너뛰기 안내 (11-07 오르브 금액과 겹쳤다)
-                float pr = 1 - mkCatch / Mathf.Max(0.01f, mkCatchTotal);
-                var pb = new Rect(top.x + 560, top.y + 12, 150, 20);
-                GUI.color = new Color(0.2f, 0.16f, 0.06f, 0.9f); GUI.DrawTexture(pb, white); GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(pb.x, pb.yMax - 3, pb.width * pr, 3), white); GUI.color = Color.white;
-                Lbl(pb, "<size=11><color=#ffcf6e><b>" + Loc.T("▶▶ 출동 중 시세") + " " + Mathf.RoundToInt(100f * pr) + "%</b></color></size>", center);
-            }
             Rt(top.x, top.y + 10, top.width - 12, "<size=12>" + (mkCatch > 0 ? Loc.T("<color=#8a93a3>누르면 건너뛰기</color>") : open ? Loc.T("<color=#9ff0bf><b>● 장 열림</b></color>") : Loc.T("<color=#8a93a3>휴장</color>")) + "</size>");   // 조종실에선 시장이 안 흐른다 — 「장중 · 다음 봉」은 틀린 말이었다 (09-25 사장님 「정지돼 있는 걸 보여 줘」)
 
             // ── 왼쪽 — 종목표 · 속보 · 내부자

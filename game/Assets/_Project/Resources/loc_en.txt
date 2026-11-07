@@ -2517,3 +2517,8 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 숏 시작	Go Short
 롱	Long
 숏	Short
+내 주식 합계	My stocks total
+출동하는 동안의 시세	The market while you were out
+출동 시간	Run time
+빨리 감기	Fast-forward
+출동하는 동안	While out

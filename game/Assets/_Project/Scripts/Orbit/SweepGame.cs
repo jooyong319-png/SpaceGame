@@ -274,10 +274,11 @@ namespace SalvageRun.Orbit
                 if (sim.S.sdOn) sim.SdTick(dt);
                 else if (hud.mkCatch > 0)
                 {   // ⏩ 11-07 사장님 「출동이 끝나고 증권에 오면 출동 시간만큼을 빠르게 돌려 보여 준다」 — 약 4초 · 속보가 뜨면 잠깐 멈춤
-                    if (hud.flow == 4 && sim.Mk != null)
+                    if (hud.flow == 4 && sim.Mk != null && hud.StockSettled)   // 11-07 방이 다 미끄러져 들어온 뒤에 시작 (들어오는 동안 앞부분이 지나가 「연출하는 줄도 몰랐다」)
                     {
                         if (hud.mkHold > 0) hud.mkHold -= dt;
-                        else { if (hud.CatchFresh) hud.CatchBegin(); var lf0 = sim.Mk.LastFired; double step = System.Math.Min(hud.mkCatch, dt * Mathf.Max(1f, hud.mkCatchTotal / 4f)); sim.MarketTick(step); hud.mkCatch -= (float)step; if (sim.Mk.LastFired != null && sim.Mk.LastFired != lf0) { hud.mkHold = 1.6f; hud.CatchNews(sim.Mk.LastFired); } if (hud.mkCatch <= 0) hud.CatchDone(); }   // 11-07 출동 중 속보는 목록엔 이미 있고 값만 나중이라 멈춤이 안 걸렸다 → 값이 반영되기 시작한 속보(LastFired)로
+                        else if (hud.CatchFresh) hud.CatchBegin();
+                        else { var lf0 = sim.Mk.LastFired; double step = System.Math.Min(hud.mkCatch, dt * Mathf.Max(1f, hud.mkCatchTotal / 5f)); sim.MarketTick(step); hud.mkCatch -= (float)step; if (sim.Mk.LastFired != null && sim.Mk.LastFired != lf0) { hud.mkHold = 1.6f; hud.CatchNews(sim.Mk.LastFired); } if (hud.mkCatch <= 0) hud.CatchDone(); }   // 11-07 출동 중 속보는 목록엔 이미 있고 값만 나중이라 멈춤이 안 걸렸다 → 값이 반영되기 시작한 속보(LastFired)로
                     }
                 }
                 else sim.MarketTick(dt);
