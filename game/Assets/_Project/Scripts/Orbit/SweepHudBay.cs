@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit
         public int TileOf(string id) { if (gtiles == null) return -1; int n = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == n) return k; return -1; }   // 에디터 시험용 — 노드 이름으로 칸 번호
         static readonly Vector2Int[] Dirs8 = { new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(1, 0), new Vector2Int(1, 1), new Vector2Int(0, 1), new Vector2Int(-1, 1), new Vector2Int(-1, 0), new Vector2Int(-1, -1) };
         string lastBuyBranch = "";
-        int bayLastFrame = -9;   // 정비고를 막 열었는지 (앞 프레임에 안 그렸으면)
+        int bayLastFrame = -9, bayCntFrame = -1, bayCanN, bayCapN;   // 정비고를 막 열었는지 (앞 프레임에 안 그렸으면)
         Vector2 camC; float camZ = 1f, userZ = 1f; Vector2 pan; bool dragging, dragMoved; int dragBtn; Vector2 dragFrom, dragStart;
 
         static Vector2Int Rot(Vector2Int d, int k) { int i = System.Array.IndexOf(Dirs8, d); return Dirs8[((i + k) % 8 + 8) % 8]; }
@@ -291,7 +291,7 @@ namespace SalvageRun.Orbit
             if (bayLastFrame < Time.frameCount - 1)
             {   // 🔍 10-16 사장님 「너무 멀다 · 최근에 찍은 칸 쪽으로 266%」 — 정비소에 들어올 때마다 마지막으로 산 칸을 가운데에
                 camZ = wantZ; camC = wantC;
-                userZ = 2.3f; pan = Vector2.zero;   // 들어올 때마다 칩이 가운데 · 230% (끌면 옮겨진다)
+                float span = Mathf.Max(Mathf.Max(Mathf.Abs(lo.x), Mathf.Abs(hi.x)), Mathf.Max(Mathf.Abs(lo.y), Mathf.Abs(hi.y))); userZ = Mathf.Clamp(2.3f * 6f / Mathf.Max(6f, span), 1f, 2.3f); pan = Vector2.zero;   // 11-07 사장님 「스킬 찍은 게 많아질수록 확대가 바뀌어야」 — 보이는 칸이 넓을수록 처음 확대를 줄임 (작을 땐 230% 그대로)   // 들어올 때마다 칩이 가운데 · 230% (끌면 옮겨진다)
             }
             bayLastFrame = Time.frameCount;
             var ev = Event.current;
@@ -579,7 +579,8 @@ namespace SalvageRun.Orbit
                     ? "<color=#8a93a3>" + Loc.T("</color> 한 줄 ") + sim.TileCap + Loc.T("칸까지 · <color=#ffb36b>🛰 ") + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
                     : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>· 마지막 항로 · 한도 없음</color></size>");
                 {   // 🧮 11-07 다듬기 5 — 사장님 「찍을 게 없다」 → 지금 살 수 있는 칸 · 행성 한도로 잠긴 칸 수를 윗줄에 (칸마다 이유는 말풍선에 이미 있다)
-                    int canN = 0, capN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var ns = sim.State(i); if (ns == NodeSt.Can) canN++; else if (ns == NodeSt.Locked && sim.CapLocked(i)) capN++; }
+                    if (bayCntFrame != Time.frameCount) { bayCntFrame = Time.frameCount; bayCanN = 0; bayCapN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var ns = sim.State(i); if (ns == NodeSt.Can) bayCanN++; else if (ns == NodeSt.Locked && sim.CapLocked(i)) bayCapN++; } }   // 한 프레임에 한 번만 (OnGUI 는 이벤트마다 여러 번 돈다)
+                    int canN = bayCanN, capN = bayCapN;
                     string cnt = "<color=#ffdf95>" + Loc.T("구매 가능 ") + canN + "</color>" + (capN > 0 ? "  <color=#ffb36b>" + Loc.T("한도로 잠김 ") + capN + "</color>" : "") + "  <color=#3a4a5e>|</color> ";
                     zs = cnt + zs;
                 }
