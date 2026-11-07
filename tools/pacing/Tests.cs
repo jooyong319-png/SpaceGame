@@ -245,6 +245,7 @@ static class Tests
         for (int seed = 1; seed <= n; seed++)
         {
             var sim = new SweepSim(null, null, seed * 17); var rng = new Random(seed);
+            { sim.S.bill = 3; sim.S.overdue = true; if (sim.CanBankrupt) Fail($"씨앗 {seed}: 첫 회사인데 파산할 수 있음"); if (sim.LoanCap < sim.BillAmount - sim.S.cash) Fail($"씨앗 {seed}: 첫 회사인데 모자란 만큼 빌릴 수 없음"); sim.S.bill = 0; sim.S.overdue = false; sim.M.company = 2; }   // 🎓 11-08 첫 회사(연수) 보호 — 파산 시험은 둘째 회사부터
             for (int c = 0; c < 10; c++)
             {
                 if (sim.M.careerOpen) { sim.M.credit += 50; for (int i = 0; i < SweepSim.UpCount; i++) sim.BuyUp(i); sim.BuyShip(1); sim.SelectShip(c % 2); sim.CloseCareer(); }

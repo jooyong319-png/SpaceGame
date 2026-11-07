@@ -47,7 +47,7 @@ static class Program
     }
 
     static void Main(string[] args)
-    {
+    { { var bv = Environment.GetEnvironmentVariable("BILLV"); if (bv != null) { var q = bv.Split(','); for (int k = 0; k < q.Length && k < SweepSim.BillK.Length; k++) SweepSim.BillK[k] = double.Parse(q[k]); } } { var duev = Environment.GetEnvironmentVariable("DUEV"); if (duev != null) { var q = duev.Split(','); for (int k = 0; k < q.Length && k < SweepSim.Bills.Length; k++) SweepSim.Bills[k].due = int.Parse(q[k]); } }   // 🎓 11-08 청구서 BillK 통째 실험 if (double.TryParse(Environment.GetEnvironmentVariable("BILLK"), out double bk)) for (int q = 0; q < SweepSim.BillK.Length; q++) SweepSim.BillK[q] *= bk; if (double.TryParse(Environment.GetEnvironmentVariable("TLM"), out double tlm)) SweepSim.TraineeLoanMult = tlm;   // 🎓 11-08 청구서 배율 · 첫 회사 빚 배수 실험
         { double v; string e;   // 🏹 작살 숫자 맞추기용 — HARP=첫방,감소,반경,더튀기
           if ((e = Environment.GetEnvironmentVariable("HARP")) != null) { var p = e.Split(','); SweepSim.HarpoonFirst = double.Parse(p[0]); SweepSim.HarpoonDecay = double.Parse(p[1]); SweepSim.HarpoonHopBase = double.Parse(p[2]); SweepSim.HarpoonExtraN = double.Parse(p[3]); if (p.Length > 5) { SweepSim.HarpoonPerLv = double.Parse(p[4]); SweepSim.HarpoonPerPlanet = double.Parse(p[5]); } if (p.Length > 6) SweepSim.HarpoonBoomK = double.Parse(p[6]); } }
         SweepSim.BotEarn = double.TryParse(Environment.GetEnvironmentVariable("EARN"), out double be) ? be : 1;   // 🤖 10-18 사장님 「×3 말고 공속(연타)이 더 정확」 — 벌이 곱은 1, 대신 사장님 빌드 기록의 초당 누름으로 쏜다 (예전 ×3 · 09-26 첫 청구서 기록)
@@ -133,7 +133,7 @@ static class Program
         bool hold = false;
         var log = new List<string>();
         var segEarn = new double[9]; var segRuns = new int[9]; var segSplit = new double[9, 3];
-        double Min() => (sim.M.playSeconds + shopClock) / 60;
+        double Min() => (sim.M.playSeconds + shopClock) / 60; bool nopay = Environment.GetEnvironmentVariable("NOPAY") == "1";
 
         var rec = new Result(); for (int k = 0; k < 13; k++) rec.billAt[k] = -1; for (int k = 0; k < 12; k++) rec.planetAt[k] = -1;
         void Mark() { if (rec.billAt[sim.S.bill] < 0) for (int k = 0; k <= sim.S.bill; k++) if (rec.billAt[k] < 0) rec.billAt[k] = Min(); for (int pi = 0; pi < 12; pi++) if (rec.planetAt[pi] < 0 && sim.Open(pi)) rec.planetAt[pi] = Min(); }
@@ -149,10 +149,11 @@ static class Program
                 while (bought) { bought = false; int best = -1, bc = 999; for (int i = 0; i < SweepSim.UpCount; i++) { int c = sim.UpCost(i); if (c > 0 && c <= sim.M.credit && c < bc) { bc = c; best = i; } } if (best >= 0) { sim.BuyUp(best); bought = true; } }   // 🛠 격납고 — 싼 영구 강화부터
                 sim.CloseCareer();
             }
+            if (nopay && sim.S.overdue && !sim.M.cleanReady) { sim.S.cash += sim.BillAmount; sim.PayBill(); }   // 🎓 11-08 기준 봇 — 청구서는 기한 날 공짜로 넘어간다 (성장만 잰다)
             if (!sim.M.cleanReady)
             {
                 int dueWas = sim.S.billDue, billWas = sim.S.bill; bool overWas = sim.S.overdue;
-                if (sim.PayBill()) { rec.slack[billWas].Add(overWas ? -1 : dueWas); rec.win[billWas].Add(overWas ? -1 : dueWas); }
+                if (!nopay && sim.PayBill()) { rec.slack[billWas].Add(overWas ? -1 : dueWas); rec.win[billWas].Add(overWas ? -1 : dueWas); }
                 BotPickOffer(sim);
                 if (sim.S.bill != billWas) log.Add($"{Min(),6:0.0}분  {sim.M.company}대  청구서 {sim.S.bill} 갚음  (출동 {sim.S.runs})");
                 // 납부일 — 모자라면 대출받아 갚는다. 한도가 모자라면 파산
