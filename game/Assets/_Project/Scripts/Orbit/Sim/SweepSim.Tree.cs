@@ -74,6 +74,7 @@ namespace SalvageRun.Orbit.Sim
             if (pi > 0) Spend.route += paid; else Spend.skill += paid;          // 📒 디버그 로그
             Spend.bought.Add(id);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
+            if (id == "t_main" && !FormChosen && OldShip >= 2 && OldShip < FormNode.Length && FormNode[OldShip] != null) { int fi = NodeIx[FormNode[OldShip]]; S.lv[fi] = 1; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("타던 배의 주포 그대로 · ") + Nodes[fi].name); }   // 🔫 11-08 옛 저장에서 산 배 — 그 형태를 공짜로
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
             return true;
         }
@@ -110,7 +111,7 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         public int ZoneOpen { get { int oi = 0; while (oi + 1 < OrbitOrder.Length && (S.planets & (1 << OrbitOrder[oi + 1])) != 0) oi++; return oi; } }
-        public static bool ZoneNeed(int i) { var id = Nodes[i].id; return !id.StartsWith("p_") && id != "e_shop" && !KeyNodes.Contains(id) && !Infinite(i) && !Ring4(id) && !(id.StartsWith("w_") && id != "w_hub") && !id.StartsWith("l_") && id != "t_main" && !id.StartsWith("m2_"); }   // 무기 특화 · 복권 칸은 더 파고드는 선택 — 다 찍기에서 뺀다 (09-25 밸런스: 토성 구역 3480만 중 1800만이 레일건 특화)
+        public static bool ZoneNeed(int i) { var id = Nodes[i].id; return !id.StartsWith("p_") && id != "e_shop" && !KeyNodes.Contains(id) && !Infinite(i) && !Ring4(id) && !(id.StartsWith("w_") && id != "w_hub") && !id.StartsWith("l_") && id != "t_main" && !id.StartsWith("m2_") && !IsForm(id); }   // 무기 특화 · 복권 칸은 더 파고드는 선택 — 다 찍기에서 뺀다 (09-25 밸런스: 토성 구역 3480만 중 1800만이 레일건 특화)
         public int ZoneLeft(int z) { int c = 0; for (int i = 0; i < Nodes.Length; i++) if (Zone[i] == z && ZoneNeed(i) && S.lv[i] <= 0) c++; return c; }
 
         public NodeSt State(int i)
@@ -137,7 +138,7 @@ namespace SalvageRun.Orbit.Sim
         public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 11-07 사장님 「블랙홀 · 드론까진 열려 있게」 — 주포 특화가 잠그는 건 보조 무기(무기고)만
         public bool MainChosen => NodeIx.ContainsKey("t_main") && Lv("t_main") > 0;
         public bool GeneralChosen { get { for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
-        public bool TreeLocked(int i) { var id = Nodes[i].id; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }
+        public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }
         public bool AnyWeapon { get { for (int w = 1; w < WeaponNode.Length; w++) if (WeaponOwned(w)) return true; return false; } }
 
     }

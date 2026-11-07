@@ -2610,3 +2610,8 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 유지비 	Upkeep 
 판 뒤 자동 납부	 runs until auto-pay
 못 내면 무한 궤도 끝	Can't pay = Endless Orbit ends
+◇ 주포 형태 · 	◇ Main gun · 
+ 주포로 갈까요?	 as your main gun?
+<size=12><color=#ff9b8f>다른 형태 다섯은 잠김 · 한 번 고르면 되돌릴 수 없음</color></size>	<size=12><color=#ff9b8f>The other five lock · this can't be undone</color></size>
+타던 배의 주포 그대로 · 	Your old ship's gun · 
+출발 ▸	Launch ▸

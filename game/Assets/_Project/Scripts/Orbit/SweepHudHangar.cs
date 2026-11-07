@@ -41,10 +41,11 @@ namespace SalvageRun.Orbit
             Lbl(cr, Loc.T("<size=13><color=#8a93a3>신용</color>  <size=20><b><color=#ffdf95>") + M.credit.ToString("0") + "</color></b></size></size>", center);
 
             // 탭
+            hangarTab = 1;                                                        // 🔫 11-08 배 가게를 없앴다 — 영구 강화만 (배는 주포 특화의 주포 형태로)
             string[] tabs = { Loc.T("청소선"), Loc.T("영구 강화") };
-            for (int t = 0; t < 2; t++)
+            for (int t = 1; t < 2; t++)
             {
-                var tr = new Rect(w.x + t * 128, w.y + 62, 120, 30); bool on = hangarTab == t;
+                var tr = new Rect(w.x, w.y + 62, 120, 30); bool on = hangarTab == t;
                 GUI.color = on ? new Color(0.1f, 0.13f, 0.2f) : new Color(0.05f, 0.065f, 0.1f); GUI.DrawTexture(tr, white);
                 Frame(tr, on ? ac : new Color(0.17f, 0.22f, 0.34f), 2); GUI.color = Color.white;
                 if (Bt(tr, "<size=14>" + (on ? "<color=#e7ecf8>" : "<color=#8a93a3>") + tabs[t] + "</color></size>", center)) { hangarTab = t; OrbitSfx.Play("tick", 0.5f); }
@@ -59,7 +60,7 @@ namespace SalvageRun.Orbit
             if (spent > 0 && Bt(rb, Loc.T("<size=14>강화 전부 되돌려 받기 <color=#ffdf95>+") + spent + "</color></size>", btnC)) { sim.RefundUps(); OrbitSfx.Play("pick", 0.8f); }   // 10-20 뺄 것 18 — 받을 게 없으면 꺼진 단추도 안 보인다
             int goShip = sim.ShipOwned(hangarPick) ? hangarPick : sim.Ship;          // 안 산 배를 보고 있으면 지금 타는 배로 나간다
             var go = new Rect(w.xMax - 346, w.yMax - 64, 346, 52);   // 🌐 영어 「(2) Old Sweeper  Launch ▸」
-            if (Bt(go, Fit("(" + M.company + Loc.T("대) ") + SweepSim.Ships[goShip].name + (Loc.En ? " · Launch ▸" : Ro(SweepSim.Ships[goShip].name) + Loc.T(" 출발 ▸")), 22, go.width - 24, bigBtn, 14), bigBtn))   // 10-22 영어는 조사(으로)가 빈칸이 돼 「Old Sweeper  Launch」 두 칸 띄어 어색했다
+            if (Bt(go, Fit("(" + M.company + Loc.T("대) ") + (Loc.En ? "Launch ▸" : Loc.T("출발 ▸")), 22, go.width - 24, bigBtn, 14), bigBtn))   // 10-22 영어는 조사(으로)가 빈칸이 돼 「Old Sweeper  Launch」 두 칸 띄어 어색했다
             {
                 sim.SelectShip(goShip); sim.CloseCareer(); flow = 2; hangarPick = -1; hangarTab = 0; game.Save();   // 09-26 사장님 「조종실이 첫 화면으로」
             }

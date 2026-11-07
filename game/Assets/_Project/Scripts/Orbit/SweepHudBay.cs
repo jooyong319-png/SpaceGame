@@ -173,25 +173,36 @@ namespace SalvageRun.Orbit
         int plZone = -1; bool plSnap; Vector2 plLo, plHi; float revealAt = -99; const float RevealLen = 1.2f, RevealSpd = 26f;
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
         // 🔀 11-07 사장님 「주포 특화 선택할 때 예 · 아니요 모달로 물어보자」 — 갈림을 정하는 칸(★ 주포 특화 · 종합 쪽 첫 전투 칸)은 사기 전에 묻는다
-        int branchAsk = -1; bool branchOk;
+        int branchAsk = -1; bool branchOk; GUIStyle stBranchD;
         const float FamW = 176;
         public void TestBranchAsk(string id) { if (gtiles == null) BuildGraph(); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { branchAsk = k; return; } }   // 에디터 시험용
         bool BranchAskNeeded(int i)
         {
+            var id = SweepSim.Nodes[i].id;
+            if (SweepSim.IsForm(id)) return !sim.FormChosen;                     // 🔫 11-08 주포 형태도 한 번 고르면 끝
             if (sim.MainChosen || sim.GeneralChosen) return false;
-            var id = SweepSim.Nodes[i].id; return id == "t_main" || SweepSim.IsGeneralCombat(id);
+            return id == "t_main" || SweepSim.IsGeneralCombat(id);
         }
         void BranchAskDraw()
         {
             if (branchAsk < 0 || gtiles == null || branchAsk >= gtiles.Count) { branchAsk = -1; return; }
-            bool main = SweepSim.Nodes[gtiles[branchAsk].stat].id == "t_main";
+            var bn = SweepSim.Nodes[gtiles[branchAsk].stat]; bool main = bn.id == "t_main", form = SweepSim.IsForm(bn.id);
             var ev = Event.current;
             GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             var w = new Rect(vw / 2 - 250, RefH / 2 - 120, 500, 230);
             GUI.color = new Color(0.05f, 0.06f, 0.08f, 0.98f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.81f, 0.42f), 2); GUI.color = Color.white;
+            if (form)
+            {   // 🔫 주포 형태 — 이름 · 옛 배 설명 · 다른 다섯 잠김
+                Lbl(new Rect(w.x, w.y + 20, w.width, 30), "<size=20><b><color=#ffdf95>" + bn.name.Replace(Loc.T("◇ 주포 형태 · "), "") + Loc.T(" 주포로 갈까요?") + "</color></b></size>", center);
+                var dw = Re(ref stBranchD, center); dw.wordWrap = true; dw.fontSize = 13;
+                Lbl(new Rect(w.x + 30, w.y + 58, w.width - 60, 66), "<color=#c8d0dc>" + bn.desc + "</color>", dw);
+                Lbl(new Rect(w.x + 30, w.y + 126, w.width - 60, 22), Loc.T("<size=12><color=#ff9b8f>다른 형태 다섯은 잠김 · 한 번 고르면 되돌릴 수 없음</color></size>"), center);
+            }
+            else {
             Lbl(new Rect(w.x, w.y + 20, w.width, 30), main ? Loc.T("<size=20><b><color=#ffdf95>★ 주포 특화로 갈까요?</color></b></size>") : Loc.T("<size=20><b><color=#ffdf95>보조 무기 쪽으로 갈까요?</color></b></size>"), center);
             Lbl(new Rect(w.x + 30, w.y + 64, w.width - 60, 60), main ? Loc.T("<size=14><color=#c8d0dc>주포 하나를 끝까지 강화 · 드론 · 블랙홀은 그대로\n보조 무기 칸은 잠김</color></size>") : Loc.T("<size=14><color=#c8d0dc>보조 무기를 여럿 끼우는 길\n★ 주포 특화 칸은 잠김</color></size>"), center);
             Lbl(new Rect(w.x + 30, w.y + 126, w.width - 60, 22), Loc.T("<size=12><color=#ff9b8f>한 번 고르면 되돌릴 수 없음</color></size>"), center);
+            }
             var al = btn.alignment; btn.alignment = TextAnchor.MiddleCenter;
             bool yes = Bt(new Rect(w.x + 30, w.yMax - 62, 205, 40), Loc.T("<size=15><b><color=#ffdf95>예</color></b></size>"), btn);
             bool no = Bt(new Rect(w.xMax - 235, w.yMax - 62, 205, 40), Loc.T("<size=15>아니요</size>"), btn);

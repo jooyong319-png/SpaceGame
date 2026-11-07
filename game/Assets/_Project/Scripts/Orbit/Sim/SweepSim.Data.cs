@@ -224,14 +224,20 @@ namespace SalvageRun.Orbit.Sim
             N("m2_rate", "claw", Loc.T("고속 충전"), Loc.T("주포 발사 간격 −6% (단계마다) · 주포 특화"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),
             N("m2_lens", "claw", Loc.T("집속 렌즈"), Loc.T("주포 빔 굵기 +6 (단계마다) · 한꺼번에 맞히는 범위 · 주포 특화"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),
             N("m2_fuel", "claw", Loc.T("연료 효율"), Loc.T("쏠 때 드는 연료 −8% (단계마다) · 주포 특화"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),
+            N("f_harpoon", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("작살"), Loc.T("조준점 가까운 잔해부터 맞히고 꺾여 날아 다음 잔해로 이어 튀는 작살 · 튈수록 약해짐. 모여 있는 잔해에 강함"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 2번 주포 · 여섯 중 하나 · 값 임시
+            N("f_tesla", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("전기 구체"), Loc.T("조준점으로 전기 구체 투척 · 날아가며 둘레 잔해에 번개, 도착하면 잠시 머문 뒤 폭발"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 3번 주포 · 여섯 중 하나 · 값 임시
+            N("f_missile", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("유도 미사일"), Loc.T("한 번에 미사일 여러 발(처음 4발 · 범위 칸마다 +1)이 부채꼴로 퍼져, 조준점 둘레의 서로 다른 잔해를 하나씩 스스로 추적 · 흩어진 무리를 한꺼번에"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 4번 주포 · 여섯 중 하나 · 값 임시
+            N("f_frost", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("서리 포"), Loc.T("조준점에 서리 원 폭발 · 언 잔해는 직격 피해 2배 (폭발 제외), 언 채 부서지면 산산조각 나 주변 타격"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 5번 주포 · 여섯 중 하나 · 값 임시
+            N("f_clus", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("분열 포탄"), Loc.T("포탄이 조준점에 떨어져 폭발 후 파편 4개로 분열 · 몰린 곳에 강함. 낙하 중 잔해가 움직임"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 6번 주포 · 여섯 중 하나 · 값 임시
+            N("f_laser", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("충전 레이저"), Loc.T("누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 7번 주포 · 여섯 중 하나 · 값 임시
         };
-        public const int NodeCount = 154;   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
+        public const int NodeCount = 160;   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건") };
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
-        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "t_main", "k_claw" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
+        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "t_main", "k_claw" }, { "f_harpoon", "c_double" }, { "f_tesla", "w_whip" }, { "f_missile", "w_orb" }, { "f_frost", "c_rad" }, { "f_clus", "b_br" }, { "f_laser", "c_spd" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11 };          // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이)
         // ───────────────────────── 정비소 트리 자리 (손으로 격자에 놓았다 · 시안 https://claude.ai/artifact/NLZseBQWXKMGfuAmFDFJcR)
@@ -245,7 +251,13 @@ namespace SalvageRun.Orbit.Sim
             { "m2_pow", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 3, dx = -1, dy = 0 } },   // 🌳 주포 특화 기초 — 칩 아래 빈 두 줄
             { "m2_rate", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 3, dx = 1, dy = 0 } },
             { "m2_lens", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 4, dx = -1, dy = 0 } },
-            { "m2_fuel", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 4, dx = 1, dy = 0 } },   // 🌳 칩 바로 아래 (빈 줄)
+            { "m2_fuel", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 4, dx = 1, dy = 0 } },
+            { "f_harpoon", new TreeSpot { par = "t_main", tile = 1, x = -3, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_tesla", new TreeSpot { par = "t_main", tile = 1, x = -2, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_missile", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_frost", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_clus", new TreeSpot { par = "t_main", tile = 1, x = 3, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_laser", new TreeSpot { par = "t_main", tile = 1, x = 4, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄   // 🌳 칩 바로 아래 (빈 줄)
             { "c_rad", new TreeSpot { par = "c_pow", tile = 1, x = -2, y = -1, dx = -1, dy = 0 } },
             { "c_spd", new TreeSpot { par = "c_pow", tile = 1, x = -2, y = 1, dx = -1, dy = 0 } },
             { "c_fuel", new TreeSpot { par = "R", tile = 0, x = 2, y = 0, dx = 1, dy = 0 } },
@@ -485,7 +497,14 @@ namespace SalvageRun.Orbit.Sim
             new ShipDef { id = "laser",   name = Loc.T("레이저선"),    weapon = Loc.T("충전 레이저"), trait = Loc.T("모아 쓸기"), price = 80, desc = Loc.T("누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐") },   // 🔴 11-05 사장님 「꾹 누르면 레이저처럼 쭉」 (배 번호 7)
         };
         public static bool ShipGone(int i) => Ships[i].id == "scatter";       // 🚫 10-17 사장님 「산탄선 진짜 별로 · 지워도 될 듯」 — 번호가 밀리지 않게 목록에서만 뺀다
-        public int Ship => M.ship >= 0 && M.ship < Ships.Length && ShipOwned(M.ship) && !ShipGone(M.ship) ? M.ship : 0;
+        // 🔫 11-08 배 가게를 없애고 주포 특화의 「주포 형태」 칸으로 — 배 번호는 그대로 (탄 · 그림 · 소리 코드는 Ship 을 본다)
+        public static readonly string[] FormNode = { null, null, "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser" };
+        static int[] formIx;
+        public int FormShip { get { if (formIx == null) { formIx = new int[FormNode.Length]; for (int k = 0; k < FormNode.Length; k++) { formIx[k] = -1; if (FormNode[k] != null) for (int q = 0; q < Nodes.Length; q++) if (Nodes[q].id == FormNode[k]) formIx[k] = q; } } for (int k = 2; k < formIx.Length; k++) if (formIx[k] >= 0 && S.lv[formIx[k]] > 0) return k; return 0; } }
+        public bool FormChosen => FormShip > 0;
+        public static bool IsForm(string id) => Array.IndexOf(FormNode, id) > 1;
+        public int Ship => FormShip;
+        public int OldShip => M.ship >= 0 && M.ship < Ships.Length && ShipOwned(M.ship) && !ShipGone(M.ship) ? M.ship : 0;
         public bool ShipOwned(int i) => i == 0 || (M.shipsOwned & (1 << i)) != 0;
         public bool BuyShip(int i) { if (i <= 0 || i >= Ships.Length || ShipGone(i) || ShipOwned(i) || M.credit < Ships[i].price) return false; M.credit -= Ships[i].price; M.shipsOwned |= 1 << i; M.ship = i; return true; }
         public void SelectShip(int i) { if (i >= 0 && i < Ships.Length && ShipOwned(i)) M.ship = i; }
