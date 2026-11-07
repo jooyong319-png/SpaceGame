@@ -346,8 +346,8 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.62f, 0.94f, 0.75f, 0.95f * a * dim); GUI.DrawTexture(new Rect(g.x, Y(ctTgt) - 1.5f, g.width + 80, 3), white);
             GUI.color = new Color(1f, 0.42f, 0.36f, 0.95f * a * dim); GUI.DrawTexture(new Rect(g.x, Y(ctLiq) - 1.5f, g.width + 80, 3), white);
             GUI.color = new Color(1, 1, 1, a);
-            Lbl(new Rect(g.xMax + 4, Y(ctTgt) - 20, 86, 18), "<size=11><color=#9ff0bf>" + Loc.T("목표선") + "</color></size>", label);
-            Lbl(new Rect(g.xMax + 4, Y(ctLiq) + 3, 86, 18), "<size=11><color=#ff8a7a>" + Loc.T("청산선") + "</color></size>", label);
+            Lbl(new Rect(g.x + 4, Y(ctTgt) - 20, 86, 18), "<size=11><color=#9ff0bf>" + Loc.T("목표선") + "</color></size>", label);
+            Lbl(new Rect(g.x + 4, Y(ctLiq) + 3, 86, 18), "<size=11><color=#ff8a7a>" + Loc.T("청산선") + "</color></size>", label);
             int nc = Mathf.Max(1, (n + Per - 1) / Per), slots = Mathf.Max(nc + 2, 36); float cw = g.width / slots;
             for (int j = 0; j < nc; j++)
             {   // 봉 — 표본 3개를 봉 하나로

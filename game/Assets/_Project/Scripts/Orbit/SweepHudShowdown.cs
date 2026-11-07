@@ -124,7 +124,7 @@ namespace SalvageRun.Orbit
             if (sdResT < 0) return;
             float t = Time.unscaledTime - sdResT;
             if (t > 4f) { sdResT = -1; return; }                               // 4초 뒤 저절로 닫힘
-            string big2 = sdRes == 2 ? (sdResPay >= sdResStake ? "<color=#ffdf95>" + Loc.T("정산") + "  +" + KNum.Fmt(sdResPay - sdResStake) + "</color>" : "<color=#8ab4ff>" + Loc.T("정산") + "  -" + KNum.Fmt(sdResStake - sdResPay) + "</color>") : sdRes > 0 ? "<color=#ffdf95>" + Loc.T("익절!") + "  +" + KNum.Fmt(sdResPay) + "</color>" : "<color=#ff8a7a>" + Loc.T("청산") + "  -" + KNum.Fmt(sdResStake) + "</color>";
+            string big2 = sdRes == 2 ? (sdResPay >= sdResStake ? "<color=#ffdf95>" + Loc.T("정산") + "  +" + KNum.Fmt(sdResPay - sdResStake) + "</color>" : "<color=#8ab4ff>" + Loc.T("정산") + "  -" + KNum.Fmt(sdResStake - sdResPay) + "</color>") : sdRes > 0 ? "<color=#ffdf95>" + Loc.T("익절!") + "  +" + KNum.Fmt(sdResPay - sdResStake) + "</color>" : "<color=#ff8a7a>" + Loc.T("청산") + "  -" + KNum.Fmt(sdResStake) + "</color>";   // 11-07 다듬기 3 — 목표선 · 카드는 이익(+건 금액×(배율−1))인데 결과는 원금 포함이라 숫자가 달라 보였다 → 이익으로
             title.fontSize = 34; float bw2 = title.CalcSize(new GUIContent(big2)).x + 80;
             float sc = reduceMotion ? 1 : Mathf.Lerp(1.4f, 1f, Mathf.Clamp01(t / 0.2f));
             var br = new Rect(vw / 2 - bw2 * sc / 2, 230 - 40 * sc, bw2 * sc, 90 * sc);
