@@ -67,7 +67,7 @@ namespace SalvageRun.Orbit
                     float bw = (cb.width - 40) * sc, bh = 70 * sc;
                     var br = new Rect(cb.center.x - bw / 2 + jx, cb.y + cb.height * 0.5f - bh / 2, bw, bh);
                     GUI.color = new Color(c.r * 0.15f, c.g * 0.15f, c.b * 0.15f, 0.93f * a); GUI.DrawTexture(br, white);
-                    GUI.color = new Color(c.r, c.g, c.b, a); Frame(br, GUI.color, 3); GUI.DrawTexture(new Rect(br.x, br.y, 64 * sc, br.height), white);
+                    Frame(br, new Color(c.r, c.g, c.b, a), 3); GUI.color = new Color(c.r, c.g, c.b, a); GUI.DrawTexture(new Rect(br.x, br.y, 64 * sc, br.height), white);   // Frame 이 색을 흰색으로 돌려놔 ▼ 칸이 하얗게 나왔다
                     GUI.color = new Color(1, 1, 1, a);
                     Lbl(new Rect(br.x, br.y, 64 * sc, br.height), "<size=" + Mathf.RoundToInt(30 * sc) + "><b><color=#ffffff>" + (up ? "▲" : "▼") + "</color></b></size>", center);
                     string hx = up ? "#ff8a8a" : "#8ab4ff";

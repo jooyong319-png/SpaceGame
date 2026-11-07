@@ -2510,3 +2510,10 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 출동 중 시세 반영 완료	Market caught up
 내 주식	My stocks
 궤도 종합	Index
+*[레버리지]*는 한 방 승부예요. *롱*은 오르면, *숏*은 내리면 벌어요. *목표선*에 닿으면 배율만큼 돌려받고, *청산선*에 닿으면 전부 잃어요.	*[Leverage]* is a one-shot bet. *Long* wins if it rises, *Short* wins if it falls. Hit the *target line* and you get your stake times the multiplier. Hit the *liquidation line* and you lose it all.
+롱 ▲ 오르면	Long ▲ Up
+숏 ▼ 내리면	Short ▼ Down
+롱 시작	Go Long
+숏 시작	Go Short
+롱	Long
+숏	Short

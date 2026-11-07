@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit
                 string it = Loc.T("<size=12><color=#8a93a3>궤도 종합</color>  <b>").Replace("<size=12>", "") + idx.ToString("#,0.00") + "</b>  " + Tone(idx - idx0, (idx >= idx0 ? "▲ " : "▼ ") + System.Math.Abs(idx - idx0).ToString("#,0.00")) + " " + Pct(idx / idx0 - 1);
                 L(ix, top.y + 10, iw, Fit(it, 12, iw, label, 9));
             }
-            L(top.x + 420, top.y + 10, 280, Fit((Loc.T("<size=12><color=#8a93a3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 280, label, 9));   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
+            L(top.x + 420, top.y + 10, mkCatch > 0 ? 134 : 280, Fit((Loc.T("<size=12><color=#8a93a3>내 주식</color>  <b>") + KNum.Fmt(tv) + "</b>" + (tc > 0 ? "  " + Tone(tv - tc, (tv >= tc ? "+" : "") + KNum.Fmt(tv - tc)) + " " + Pct(tv / tc - 1) : "") + "</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, mkCatch > 0 ? 134 : 280, label, 9));   // 11-07 돌려 보는 동안은 진행 막대 자리까지 줄인다 (겹쳤다)   // 10-29 잘림 검사 — 금액 · 변동이 길면 6 넘쳤다
             OrbIco(top.x + 720, top.y + 13); L(top.x + 740, top.y + 10, 140, "<size=12><b><color=#ffdf95>" + KNum.Fmt(S.cash) + "</color></b></size>");
             if (mkCatch > 0 && Event.current.type == EventType.MouseDown && !SdOn) { game.CatchUpNow(); Event.current.Use(); }   // ⏩ 누르면 돌려 보기 바로 끝 (GPT)
             if (mkCatch > 0)
@@ -190,7 +190,8 @@ namespace SalvageRun.Orbit
             float lo2 = float.MaxValue, hi2 = float.MinValue, vmax = 1, vsum = 0; int iHi = 0, iLo = 0;
             for (int k = 0; k < n; k++) { if (cBuf[k].h > hi2) { hi2 = cBuf[k].h; iHi = k; } if (cBuf[k].l < lo2) { lo2 = cBuf[k].l; iLo = k; } vmax = Mathf.Max(vmax, vBuf[k]); vsum += vBuf[k]; }
             L(cb.x + 10, cb.y + 44, 480, Loc.T("<size=10><color=#8a93a3>시가 ") + Px(cBuf[0].o) + Loc.T("   고가 <color=") + UpHex + ">" + Px(hi2) + Loc.T("</color>   저가 <color=") + DnHex + ">" + Px(lo2) + Loc.T("</color>   거래량 ") + KNum.Fmt(vsum) + Loc.T("     <color=#f2c14e>— 5이평</color>  <color=#b69cff>— 20이평</color>") + (ss.shares > 0 ? Loc.T("  <color=#ffdf95>- - 내 평균</color>") : "") + "</color></size>");
-            if (sim.S.sdOn && sim.S.sdStock == si) { lo2 = Mathf.Min(lo2, (float)sim.SdDn); hi2 = Mathf.Max(hi2, (float)sim.SdUp); }   // 🎰 두 선이 차트 안에
+            float hiC = hi2, loC = lo2;                                         // 11-07 레버리지 선으로 넓히기 전 진짜 최고 · 최저 (숏 목표선이 「최저」로 찍혔다)
+            if (sim.S.sdOn && sim.S.sdStock == si) { lo2 = Mathf.Min(lo2, (float)System.Math.Min(sim.SdTgt, sim.SdLiq)); hi2 = Mathf.Max(hi2, (float)System.Math.Max(sim.SdTgt, sim.SdLiq)); }   // 🎰 두 선이 차트 안에
             float pad = (hi2 - lo2) * 0.08f + 0.01f; float plo = lo2 - pad, phi = hi2 + pad;
             var g = new Rect(cb.x + 8, cb.y + 66, cb.width - 66, 212);
             var vr = new Rect(g.x, g.yMax + 8, g.width, 60);
@@ -235,8 +236,8 @@ namespace SalvageRun.Orbit
             // 최고 · 최저 표시
             if (n > 0)
             {
-                Lbl(new Rect(Mathf.Clamp(Cx(iHi) - 40, g.x, g.xMax - 80), Yp(hi2) - 16, 80, 16), "<size=10><color=" + UpHex + Loc.T(">최고 ") + Px(hi2) + "</color></size>", center);
-                Lbl(new Rect(Mathf.Clamp(Cx(iLo) - 40, g.x, g.xMax - 80), Yp(lo2) + 1, 80, 16), "<size=10><color=" + DnHex + Loc.T(">최저 ") + Px(lo2) + "</color></size>", center);
+                Lbl(new Rect(Mathf.Clamp(Cx(iHi) - 40, g.x, g.xMax - 80), Yp(hiC) - 16, 80, 16), "<size=10><color=" + UpHex + Loc.T(">최고 ") + Px(hiC) + "</color></size>", center);
+                Lbl(new Rect(Mathf.Clamp(Cx(iLo) - 40, g.x, g.xMax - 80), Yp(loC) + 1, 80, 16), "<size=10><color=" + DnHex + Loc.T(">최저 ") + Px(loC) + "</color></size>", center);
             }
             // 내 평균가 점선 · 현재가 꼬리표
             if (ss.shares > 0)

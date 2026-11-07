@@ -13,22 +13,24 @@ namespace SalvageRun.Orbit.Sim
         public static readonly int[] SdLev = { 2, 3, 5, 10 };
         public static double SdK = 2, SdSpeed = 4;                             // 임시 — 선 거리(흔들림 몇 배) · 시장 빠르기
         public static double SdA(int stock) => SdK * Math.Max(0.005, Market.Defs[stock].vol);
-        public static double SdUpOf(double p0, int stock, int lev) => p0 * (1 + SdA(stock) * (lev - 1));
-        public static double SdDnOf(double p0, int stock) => p0 * (1 - SdA(stock));
-        public double SdUp => SdUpOf(S.sdP0, S.sdStock, S.sdLev);
-        public double SdDn => SdDnOf(S.sdP0, S.sdStock);
+        /// <summary>11-07 사장님 「롱 숏 포지션」 — side 1 롱(오르면 이김) · -1 숏(내리면 이김). 선은 방향만 뒤집는다 (확률 약 1/L 그대로)</summary>
+        /// 숏은 롱의 거울(비율) — 시세는 % 로 움직여서, 같은 금액 간격이면 ×10 숏 성공이 롱의 절반쯤(7% 대 13%)이었다
+        public static double SdTgtOf(double p0, int stock, int lev, int side) { double m = 1 + SdA(stock) * (lev - 1); return side >= 0 ? p0 * m : p0 / m; }
+        public static double SdLiqOf(double p0, int stock, int side) { double m = 1 - SdA(stock); return side >= 0 ? p0 * m : p0 / m; }
+        public double SdTgt => SdTgtOf(S.sdP0, S.sdStock, S.sdLev, S.sdSide);
+        public double SdLiq => SdLiqOf(S.sdP0, S.sdStock, S.sdSide);
         public bool SdCan(double stake) => R != null && R.over && Mk != null && !S.sdOn && stake >= 1 && stake <= S.cash;
         /// <summary>11-07 사장님 — 매수해 들고 있는 종목엔 레버리지를 못 건다 (장기 보유와 단기 도박을 떼어 둠)</summary>
         public bool SdHeld(int stock) => Mk != null && stock >= 0 && stock < Mk.M.st.Count && Mk.M.st[stock].shares > 0;
         /// <summary>지금 값으로 친 손익 (화면용) — 청산선이면 −건 금액, 위 선이면 +건 금액×(L−1)</summary>
-        public double SdPnl => S.sdOn && Mk != null ? S.sdStake * (Mk.M.st[S.sdStock].price / S.sdP0 - 1) / SdA(S.sdStock) : 0;
+        public double SdPnl { get { if (!S.sdOn || Mk == null) return 0; double r = Mk.M.st[S.sdStock].price / S.sdP0; if (S.sdSide < 0) r = 1 / r; return S.sdStake * (r - 1) / SdA(S.sdStock); } }   // 숏은 거울 비율로
 
-        public bool SdStart(int stock, double stake, int lev)
+        public bool SdStart(int stock, double stake, int lev, int side = 1)
         {
             stake = Math.Floor(stake);
             if (!SdCan(stake) || stock < 0 || stock >= Mk.M.st.Count || SdHeld(stock)) return false;
             S.cash -= stake;
-            S.sdOn = true; S.sdStock = stock; S.sdLev = lev; S.sdStake = stake; S.sdP0 = Mk.M.st[stock].price; S.sdLast = 0; S.sdClock = Mk.M.clock; S.sdCandleT = 0; S.sdCandles = 0;
+            S.sdOn = true; S.sdStock = stock; S.sdLev = lev; S.sdSide = side >= 0 ? 1 : -1; S.sdStake = stake; S.sdP0 = Mk.M.st[stock].price; S.sdLast = 0; S.sdClock = Mk.M.clock; S.sdCandleT = 0; S.sdCandles = 0;
             S.sdSpeed = SdSpeed * (lev - 1);                                   // 11-07 배율이 클수록 선이 멀어 오래 걸렸다(×10 평균 40초 · 길면 2분) → 평균 약 6~7초로 맞춤 (확률은 그대로)
             return true;
         }
@@ -39,8 +41,9 @@ namespace SalvageRun.Orbit.Sim
             if (!S.sdOn || Mk == null) return;
             double ct = S.sdCandleT; if (Mk.UpdateOne(S.sdStock, dt * S.sdSpeed, ref ct)) S.sdCandles++; S.sdCandleT = ct;   // 11-07 그 종목 하나만 빨리 · 다른 종목 · 배당은 멈춤
             double p = Mk.M.st[S.sdStock].price;
-            if (p >= SdUp) { S.sdOn = false; S.sdLast = 1; S.sdLastPay = Math.Floor(S.sdStake * S.sdLev); S.cash += S.sdLastPay; }
-            else if (p <= SdDn) { S.sdOn = false; S.sdLast = -1; S.sdLastPay = 0; }
+            int sd = S.sdSide >= 0 ? 1 : -1;
+            if ((p - SdTgt) * sd >= 0) { S.sdOn = false; S.sdLast = 1; S.sdLastPay = Math.Floor(S.sdStake * S.sdLev); S.cash += S.sdLastPay; }
+            else if ((p - SdLiq) * sd <= 0) { S.sdOn = false; S.sdLast = -1; S.sdLastPay = 0; }
         }
     }
 }
