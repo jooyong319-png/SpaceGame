@@ -100,6 +100,7 @@ namespace SalvageRun.Orbit
         int[] gmemo; int treeHover = -1;
         /// <summary>이 칸을 막고 있는 앞 칸 (아직 안 산 부모 칸) — 없으면 -1</summary>
         public static string ExportTiles() { if (gtiles == null) return ""; var sb = new System.Text.StringBuilder(); foreach (var t in gtiles) sb.Append(t.cell.x + " " + t.cell.y + " " + (t.lpar >= 0 ? gtiles[t.lpar].cell.x + " " + gtiles[t.lpar].cell.y : "_ _") + " " + (t.stat < 0 ? "root" : SweepSim.Nodes[t.stat].id) + " " + (t.stat < 0 ? "ffcf6b" : ColorUtility.ToHtmlStringRGB(VisCol(SweepSim.Nodes[t.stat].id))) + ";"); return sb.ToString(); }   // 에디터 시험용 — 시안에 쓸 칸 배치
+        public void TestHoverNode(string id) { if (gtiles == null) BuildGraph(); testHoverK = -1; for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { testHoverK = k; testFocusK = k; break; } }   // 에디터 시험용 — 칸 이름으로 말풍선
         public int testFocusK = -1, testHoverK = -1; public float testFocusDx, testZoom = -1;   // 에디터 시험용 — 이 칸을 가로 자리 dx(−0.5~0.5)로 · 이 칸에 마우스
         public int[] TestLockedWithBlocker() { if (gtiles == null) return null; for (int k = 0; k < gtiles.Count; k++) { int s = GTileState(k); if (gtiles[k].stat < 0 || s == 3 || !(s == 1 || sim.State(gtiles[k].stat) == NodeSt.Hidden)) continue; int b = BlockTile(k); if (b >= 0 && GTileState(b) != 0) return new[] { k, b }; } return null; }   // 에디터 시험용 — 「먼저 이 칸」이 뜨는 {잠긴 칸, 막는 칸}
         int BlockTile(int k)
@@ -643,6 +644,17 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white; y += 14;
             }
             Text("<color=#c9c3b6>" + KWrap(sim.NodeDesc(t.stat), 12, w) + "</color>", pBody, 10);
+            if (n.id == "t_main")
+            {   // 🌳 11-07 사장님 「스킬에서 고르게 · 미리보기 보여 주면서」 — 굵은 주포가 잔해를 쓸고 지나가는 작은 그림
+                var pv = new Rect(x, y, w, 96); y += 104; float tt = Time.unscaledTime;
+                GUI.color = new Color(0.02f, 0.035f, 0.06f, 1f); GUI.DrawTexture(pv, white); Frame(pv, BpEdge, 1);
+                for (int q = 0; q < 14; q++) { float jx = pv.x + 14 + (q * 37 % (int)(pv.width - 28)), jy = pv.y + 10 + (q * 23 % 56); float hit = Mathf.Repeat(tt * 0.7f - q * 0.07f, 1f); GUI.color = hit < 0.12f ? new Color(1f, 0.85f, 0.5f) : new Color(0.55f, 0.6f, 0.68f); GUI.DrawTexture(new Rect(jx, jy, 5, 5), white); }
+                var o = new Vector2(pv.center.x, pv.yMax - 8); float ang = -90 + Mathf.Sin(tt * 1.4f) * 55, len = pv.height - 14, thick = 4 + 5 * (0.5f + 0.5f * Mathf.Sin(tt * 3f));
+                var tip = o + new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)) * len;
+                Line(o, tip, new Color(1f, 0.75f, 0.3f, 0.55f), thick * 2.2f); Line(o, tip, new Color(1f, 0.95f, 0.8f, 0.95f), thick * 0.7f);
+                GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(o.x - 6, o.y - 4, 12, 8), white); GUI.color = Color.white;
+                Lbl(new Rect(pv.x + 6, pv.y + 2, pv.width - 12, 16), "<size=10><color=#ffcf6e>" + Loc.T("주포 하나를 끝까지") + "</color></size>", label);
+            }
             Rule();
             int from = t.j == 1 ? 0 : SweepSim.TileLv(t.stat, t.j - 1), to = SweepSim.TileLv(t.stat, t.j);
             bool inf = SweepSim.Infinite(t.stat);
@@ -706,6 +718,11 @@ namespace SalvageRun.Orbit
             switch (id)
             {
                 case "c_pow": return Loc.T("피해 ") + (1 + l);
+                case "m2_pow": return Loc.T("주포 피해 +") + (15 * l) + "%";
+                case "m2_rate": return Loc.T("발사 간격 −") + (6 * l) + "%";
+                case "m2_lens": return Loc.T("빔 굵기 +") + (6 * l);
+                case "m2_fuel": return Loc.T("쏠 때 연료 −") + (8 * l) + "%";
+                case "t_main": return l > 0 ? Loc.T("주포 특화") : Loc.T("고르지 않음");
                 case "c_rad":   // 10-10 배마다 범위 칸이 늘리는 게 다르다 — 전엔 모든 배에 빔 반지름(20+5×단계)을 보였다
                     switch (sim.Ship)
                     {

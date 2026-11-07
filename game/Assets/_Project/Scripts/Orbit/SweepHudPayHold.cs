@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit
                 if (!PayHoldOk || sim.S.cash < sim.BillAmount || mkCatch > 0 || CatchAsking || SdOn || tutId != null || dlgId != null || flow == 1 || flow == 2) return;   // 조종실은 청구서 판 「납부 · Space」 단추로
                 float pa = reduceMotion ? 1 : 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 3f);
                 string tx = "<size=13><color=#ffdf95>" + Loc.T("꾹 눌러 청구서 납부") + " · <b>" + KNum.Fmt(sim.BillAmount) + "</b></color></size>";
-                float tw = label.CalcSize(new GUIContent(tx)).x, kw = 58, hw = kw + 10 + tw + 20, hx = vw / 2 - hw / 2, hy = RefH - 124;
+                float tw = label.CalcSize(new GUIContent(tx)).x, kw = 58, hw = kw + 10 + tw + 20, hx = vw / 2 - hw / 2, hy = flow == 3 ? RefH - 50 : RefH - 124;   // 정비고는 트리 판 아래 빈 줄 (칸을 가렸다)
                 var hr = new Rect(hx, hy, hw, 30);
                 GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.85f * pa); GUI.DrawTexture(hr, white); Frame(hr, new Color(1f, 0.81f, 0.43f, 0.55f * pa), 1);
                 var kc = new Rect(hx + 8, hy + 5, kw, 20); GUI.color = new Color(1f, 0.86f, 0.52f, 1f); GUI.DrawTexture(kc, white);
