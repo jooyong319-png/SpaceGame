@@ -74,7 +74,7 @@ namespace SalvageRun.Orbit
                 float k = (t - (Lit(i) - openStep)) / openStep;
                 if (k <= 0) continue;
                 Color c = VisCol(SweepSim.Nodes[g.stat].id);
-                float glow = k < 1 ? 1 : Mathf.Max(0.15f, 1 - (t - Lit(i)) * 0.9f) * (1 - fade * 0.7f);
+                float glow = k < 1 ? 1 : Mathf.Max(0.5f, 1 - (t - Lit(i)) * 0.9f) * (1 - fade * 0.25f);   // 11-07 사장님 「왜 스킬끼리 안 이어져 있음」 — 끝에 선이 5%까지 꺼져 칸만 떠 보였다 → 반은 남긴다
                 var wp = WirePath(gtiles[g.lpar].cell, g.cell, gtiles[g.lpar].stat < 0);   // ⚡ 정비소와 같은 직각 회로 선
                 float tot = 0; for (int q = 1; q < wp.Count; q++) tot += (wp[q] - wp[q - 1]).magnitude;
                 float want = tot * Mathf.Min(1, k); Vector2 m = P(wp[0]);
@@ -119,7 +119,7 @@ namespace SalvageRun.Orbit
                 }
                 bool firstRing = openDepth[i] == 1;
                 float e2 = t - li, pop = e2 < 0.18f && !reduceMotion ? 1 + 0.25f * Mathf.Sin(e2 / 0.18f * Mathf.PI) : 1;
-                float bright = firstRing ? 1 : Mathf.Max(0.28f, 1 - e2 * 0.8f) * (1 - fade * 0.5f);
+                float bright = firstRing ? 1 : Mathf.Max(0.55f, 1 - e2 * 0.8f) * (1 - fade * 0.25f);
                 float ss = tile * pop; var rr = new Rect(p.x - ss / 2, p.y - ss / 2, ss, ss);
                 GUI.color = new Color(BpBox.r, BpBox.g, BpBox.b, Mathf.Clamp01(e2 * 4)); GUI.DrawTexture(rr, white);
                 Frame(rr, new Color(c.r, c.g, c.b, bright), Mathf.Max(1, 2 * z));

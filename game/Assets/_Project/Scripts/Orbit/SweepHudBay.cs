@@ -353,7 +353,7 @@ namespace SalvageRun.Orbit
                     if (st[pk] == 0) continue;
                     bool gold = st[k] == 3 && st[pk] == 3;
                     if (OnBus(k, pk)) { busKids.Add((k, gold ? 2 : st[k] == 1 || pk != t.lpar ? 0 : 1)); continue; }
-                    var wkey = ((long)pk << 32) | (uint)k; if (!wireCache.TryGetValue(wkey, out var wp)) wireCache[wkey] = wp = WirePath(gtiles[pk].cell, t.cell, pk == 0);   // 선 경로는 칸이 안 바뀌면 그대로 — 한 번만 계산
+                    var wkey = ((long)pk << 32) | (uint)k; if (!wireCache.TryGetValue(wkey, out var wp)) wireCache[wkey] = wp = new List<Vector2>(WirePath(gtiles[pk].cell, t.cell, pk == 0));   // 선 경로는 칸이 안 바뀌면 그대로 — 한 번만 계산   // 11-07 사장님 「왜 스킬끼리 안 이어져 있음」 — WirePath 는 공용 버퍼라 복사 안 하면 전부 마지막 선 하나가 됐다
                     for (int wi = 1; wi < wp.Count; wi++)
                     {
                         var a = ToScrF(wp[wi - 1]); var b = ToScrF(wp[wi]);
