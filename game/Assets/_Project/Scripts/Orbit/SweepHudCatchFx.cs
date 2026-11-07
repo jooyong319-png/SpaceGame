@@ -13,7 +13,15 @@ namespace SalvageRun.Orbit
         float ctStart = -1, ctDoneT = -1, ctNewsT = -1, ctSampT; double ctV0, ctIdx0, ctD, ctPct, ctIdxPct; bool ctHad; MarketNews ctNews; int ctTick, ctCntN;
         readonly List<int> ctIds = new List<int>(); double[] ctPx0; readonly List<float>[] ctHist = new List<float>[4]; readonly List<float> ctTot = new List<float>();
         const float CtIntro = 1.3f, CtEnd = 3.2f;
-        public bool CatchFresh => ctStart < 0 && mkCatch > 0;
+        public bool CatchFresh => ctStart < 0 && !ctAsk && mkCatch > 0;
+        // 🎰 11-07 사장님 시안 A 「출동 끝나고 바로 레버리지 · 실제 주식으로」 — 돌리기 전에 걸기 카드 · 돌려 보기가 곧 결판
+        bool ctAsk; int ctPick = -1, ctSideSel = 1, ctLevI = 1, ctFracI = 1, ctBet = -1, ctBetRes, ctBetSide = 1, ctBetLev = 2; float ctBeatAcc, ctBeatT = -9; double ctTgt, ctLiq, ctBetP0;
+        readonly List<float> ctBetHist = new List<float>();
+        public bool CatchAsking => ctAsk;
+        public void TestCatchBet(int stock, int levI, int side, int fracI) { ctPick = stock; ctLevI = levI; ctSideSel = side; ctFracI = fracI; var st = sim.Mk.M.st; int lev = SweepSim.SdLev[levI]; if (sim.CatchBetStart(stock, System.Math.Floor(sim.S.cash * SdFracs[fracI]), lev, side)) { ctBet = stock; ctBetP0 = st[stock].price; ctTgt = sim.SdTgt; ctLiq = sim.SdLiq; ctBetSide = side; ctBetLev = lev; ctBetRes = 0; ctBetHist.Clear(); CatchGo(); } }   // 에디터 시험용
+        /// <summary>건 종목이 선에 가까울수록 돌려 보기를 느리게 (긴박)</summary>
+        public float CatchSlow { get { double c = CatchClose; return c < 0.025 ? 0.3f : c < 0.05 ? 0.55f : 1f; } }
+        double CatchClose { get { if (sim == null || !sim.S.sdOn || !sim.S.sdCatch || sim.Mk == null) return 1; double p = sim.Mk.M.st[sim.S.sdStock].price; return System.Math.Min(System.Math.Abs(ctTgt - p) / p, System.Math.Abs(p - ctLiq) / p); } }
         public bool StockSettled => Mathf.Abs(ViewX - RoomX(4)) < 0.01f;
 
         public void CatchBegin()
@@ -29,7 +37,16 @@ namespace SalvageRun.Orbit
             if (!ctHad) for (int i = 0; i < st.Count && ctIds.Count < 4; i++) if (sim.StockListed(i)) ctIds.Add(i);   // 주식이 없으면 상장 종목 넷
             if (ctIds.Count > 4) ctIds.RemoveRange(4, ctIds.Count - 4);
             for (int k = 0; k < 4; k++) { if (ctHist[k] == null) ctHist[k] = new List<float>(); ctHist[k].Clear(); }
-            ctTot.Clear(); CatchSample();
+            ctTot.Clear(); ctBet = -1; ctBetRes = 0; ctBetHist.Clear();
+            ctAsk = sim.StockOpen && sim.S.cash >= 10 && !sim.M.won && !sim.S.sdOn;   // 걸 돈이 있으면 먼저 묻는다
+            if (ctPick < 0 || !sim.StockListed(ctPick)) ctPick = sim.Mk.M.sel;
+            if (ctAsk) OrbitSfx.Play("supply", 0.6f); else CatchGo();
+        }
+        /// <summary>걸기 카드에서 고른 뒤(또는 못 걸 때) — 시작 카드 · 빨리 감기 시작</summary>
+        void CatchGo()
+        {
+            ctAsk = false; ctStart = Time.unscaledTime; ctTick = 0; ctSampT = 0; ctBeatAcc = 0;
+            CatchSample();
             mkHold = CtIntro;                                                  // 시작 카드 동안은 멈춰 둔다
             OrbitSfx.Play("ffwd", 0.9f); OrbitSfx.Play("whoosh", 0.5f);
         }
@@ -38,6 +55,7 @@ namespace SalvageRun.Orbit
             var st = sim.Mk.M.st;
             for (int k = 0; k < ctIds.Count; k++) ctHist[k].Add((float)st[ctIds[k]].price);
             ctTot.Add((float)CatchPl());
+            if (ctBet >= 0) ctBetHist.Add((float)st[ctBet].price);
         }
         /// <summary>돌려 보기 시작 뒤 손익 — 주식이 있으면 내 주식 금액 · 없으면 궤도 종합 % (×100)</summary>
         double CatchPl()
@@ -58,7 +76,7 @@ namespace SalvageRun.Orbit
             if (ctStart < 0 || sim.Mk == null) return;
             CatchSample();
             double v1 = sim.Mk.TotalValue();
-            ctD = CatchPl(); ctPct = ctV0 > 0 ? ctD / ctV0 : 0;   // 합계 판과 같은 값 (평가금액은 수수료를 빼서 달랐다) ctIdxPct = ctIdx0 > 0 ? IndexAt(0) / ctIdx0 - 1 : 0;
+            ctD = CatchPl(); ctPct = ctV0 > 0 ? ctD / ctV0 : 0; ctIdxPct = ctIdx0 > 0 ? IndexAt(0) / ctIdx0 - 1 : 0;   // 합계 판과 같은 값 (평가금액은 수수료를 빼서 달랐다)
             ctStart = -1; ctDoneT = Time.unscaledTime; ctNewsT = -1;
             OrbitSfx.Play("tapestop", 0.8f); ctCntN = 0;
         }
@@ -110,7 +128,8 @@ namespace SalvageRun.Orbit
                 float a = run ? Mathf.Clamp01((t - 0.5f) / 0.35f) : 1 - Mathf.Clamp01((te - (CtEnd - 0.5f)) / 0.5f);
                 if (reduceMotion) a = a > 0 ? 1 : 0;
                 GUI.color = new Color(0.05f, 0.065f, 0.095f, 0.97f * a); GUI.DrawTexture(O, white); GUI.color = Color.white;
-                if (a > 0.02f)
+                if (a > 0.02f && ctBet >= 0) CatchBetDraw(O, a, run, intro, now, pr);
+                else if (a > 0.02f)
                 {
                     float gap = 8, LW = O.width * 0.48f;
                     int n = ctIds.Count; int cols = n <= 2 ? 1 : 2, rows = n <= 1 ? 1 : 2;
@@ -223,5 +242,162 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white;
             }
         }
+        /// <summary>🎰 걸기 카드 — 돌려 보기 전에 (증권 방 좌표 · X0 = 방 왼쪽)</summary>
+        void CatchAskDraw(float X0)
+        {
+            var O = new Rect(X0 + 8, 54, 944, 538);
+            var st = sim.Mk.M.st; var S = sim.S;
+            GUI.color = new Color(0.02f, 0.025f, 0.035f, 0.93f); GUI.DrawTexture(O, white); GUI.color = Color.white;
+            var c = new Rect(O.center.x - 330, O.y + 70, 660, 390);
+            GUI.color = new Color(0.04f, 0.05f, 0.075f, 0.98f); GUI.DrawTexture(c, white); Frame(c, SweepGame.Amber, 2); GUI.color = Color.white;
+            Lbl(new Rect(c.x, c.y + 14, c.width, 30), "<size=22><b><color=#ffffff>" + Loc.T("출동한 동안의 시세에 걸어 보시겠어요?") + "</color></b></size>", center);
+            Lbl(new Rect(c.x, c.y + 46, c.width, 20), "<size=12><color=#c8b88a>" + Loc.T("출동") + " " + Clock(mkCatchTotal) + " · " + Loc.T("돌려 보는 동안 결판") + "</color></size>", center);
+            float x = c.x + 20, w = c.width - 40, y = c.y + 76;
+            var vis = new List<int>(); for (int i = 0; i < st.Count; i++) if (sim.StockListed(i)) vis.Add(i);
+            if (!vis.Contains(ctPick) && vis.Count > 0) ctPick = vis[0];
+            int cols = 4; float bw = (w - 6 * (cols - 1)) / cols;
+            for (int k = 0; k < vis.Count; k++)
+            {   // 종목
+                int i = vis[k]; var b = new Rect(x + (k % cols) * (bw + 6), y + (k / cols) * 40, bw, 34); bool on = ctPick == i;
+                GUI.color = on ? new Color(0.36f, 0.26f, 0.06f) : new Color(0.09f, 0.11f, 0.15f); GUI.DrawTexture(b, white); if (on) Frame(b, SweepGame.Amber, 1); GUI.color = Color.white;
+                Lbl(new Rect(b.x, b.y + 2, b.width, 18), Fit((on ? "<color=#ffdf95>" : "<color=#c8d0dc>") + "<b>" + Market.Defs[i].name + "</b></color>", 13, b.width - 8, center, 9), center);
+                Lbl(new Rect(b.x, b.y + 18, b.width, 14), "<size=10><color=#8a93a3>" + Px((float)st[i].price) + (st[i].shares > 0 ? " · " + Loc.T("보유") : "") + "</color></size>", center);
+                if (Bt(b, GUIContent.none, GUIStyle.none)) { ctPick = i; OrbitSfx.Play("tick", 0.3f); }
+            }
+            y += ((vis.Count + cols - 1) / cols) * 40 + 8;
+            float hw = (w - 6) / 2;
+            for (int k = 0; k < 2; k++)
+            {   // 롱 · 숏
+                int sd = k == 0 ? 1 : -1; var b = new Rect(x + k * (hw + 6), y, hw, 34); bool on = ctSideSel == sd;
+                GUI.color = on ? (sd > 0 ? new Color(0.55f, 0.13f, 0.13f) : new Color(0.12f, 0.25f, 0.55f)) : new Color(0.09f, 0.11f, 0.15f); GUI.DrawTexture(b, white); if (on) Frame(b, sd > 0 ? new Color(1f, 0.45f, 0.45f) : new Color(0.5f, 0.7f, 1f), 1); GUI.color = Color.white;
+                Lbl(b, "<size=15><b>" + (on ? "<color=#ffffff>" : sd > 0 ? "<color=#a85a5a>" : "<color=#5a76a8>") + (sd > 0 ? Loc.T("롱 ▲ 오르면") : Loc.T("숏 ▼ 내리면")) + "</color></b></size>", center);
+                if (Bt(b, GUIContent.none, GUIStyle.none)) { ctSideSel = sd; OrbitSfx.Play("tick", 0.3f); }
+            }
+            y += 42;
+            float qw = (w - 6 * 7) / 8; string[] fl = { "10%", "25%", "50%", Loc.T("전부") };
+            for (int k = 0; k < 4; k++)
+            {   // 배율
+                var b = new Rect(x + k * (qw + 6), y, qw, 32); bool on = ctLevI == k;
+                GUI.color = on ? new Color(0.36f, 0.26f, 0.06f) : new Color(0.09f, 0.11f, 0.15f); GUI.DrawTexture(b, white); if (on) Frame(b, SweepGame.Amber, 1); GUI.color = Color.white;
+                Lbl(b, "<size=15><b>" + (on ? "<color=#ffdf95>" : "<color=#8a93a3>") + "×" + SweepSim.SdLev[k] + "</color></b></size>", center);
+                if (Bt(b, GUIContent.none, GUIStyle.none)) { ctLevI = k; OrbitSfx.Play("tick", 0.3f); }
+            }
+            for (int k = 0; k < 4; k++)
+            {   // 건 금액
+                var b = new Rect(x + (k + 4) * (qw + 6), y, qw, 32); bool on = ctFracI == k;
+                GUI.color = on ? new Color(0.16f, 0.21f, 0.29f) : new Color(0.09f, 0.11f, 0.15f); GUI.DrawTexture(b, white); GUI.color = Color.white;
+                Lbl(b, "<size=13>" + (on ? "<color=#dde3ea>" : "<color=#8a93a3>") + fl[k] + "</color></size>", center);
+                if (Bt(b, GUIContent.none, GUIStyle.none)) { ctFracI = k; OrbitSfx.Play("tick", 0.3f); }
+            }
+            y += 44;
+            int lev = SweepSim.SdLev[ctLevI], pi = Mathf.Max(0, ctPick); double stake = System.Math.Floor(S.cash * SdFracs[ctFracI]), p = st[pi].price;
+            Lbl(new Rect(x, y, w, 20), "<size=13><color=#8a93a3>" + Loc.T("건 금액") + "  </color><b><color=#ffdf95>" + KNum.Fmt(stake) + "</color></b></size>", label);
+            Lbl(new Rect(x, y, w, 20), "<size=13><color=#9ff0bf>" + Loc.T("목표선 ") + Px((float)SweepSim.SdTgtOf(p, pi, lev, ctSideSel)) + " · +" + KNum.Fmt(stake * (lev - 1)) + "</color>    <color=#ff8a7a>" + Loc.T("청산선 ") + Px((float)SweepSim.SdLiqOf(p, pi, ctSideSel)) + " · -" + KNum.Fmt(stake) + "</color></size>", rR ?? label);
+            y += 24;
+            Lbl(new Rect(x, y, w, 18), "<size=11><color=#8a93a3>" + Loc.T("성공 확률 약 ") + Mathf.RoundToInt(100f / lev) + "% · " + Loc.T("선에 안 닿으면 끝난 자리에서 정산") + "</color></size>", center);
+            var go = new Rect(x, c.yMax - 60, (w - 10) / 2, 44); var no = new Rect(go.xMax + 10, go.y, go.width, 44);
+            bool can = stake >= 1 && ctPick >= 0;
+            GUI.color = can ? (go.Contains(Event.current.mousePosition) ? new Color(1f, 0.82f, 0.4f) : SweepGame.Amber) : new Color(0.12f, 0.13f, 0.16f); GUI.DrawTexture(go, white); GUI.color = Color.white;
+            Lbl(go, "<size=17><b>" + (can ? "<color=#1c1405>" : "<color=#5f6878>") + Loc.T("걸고 돌려 보기") + "</color></b></size>", center);
+            if (can && Bt(go, GUIContent.none, GUIStyle.none) && sim.CatchBetStart(ctPick, stake, lev, ctSideSel))
+            { ctBet = ctPick; ctBetP0 = st[ctPick].price; ctTgt = sim.SdTgt; ctLiq = sim.SdLiq; ctBetSide = ctSideSel; ctBetLev = lev; ctBetRes = 0; ctBetHist.Clear(); OrbitSfx.Play("launch", 0.6f); CatchGo(); }
+            GUI.color = new Color(0.1f, 0.12f, 0.17f); GUI.DrawTexture(no, white); Frame(no, new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
+            Lbl(no, "<size=16><color=#dde3ea>" + Loc.T("그냥 보기") + "</color></size>", center);
+            if (Bt(no, GUIContent.none, GUIStyle.none)) { OrbitSfx.Play("tick", 0.5f); CatchGo(); }
+        }
+
+        /// <summary>🎰 건 돌려 보기 — 왼쪽 건 종목 봉 차트(목표선 · 청산선 · 남은 거리 · 맥박) · 오른쪽 시계 · 보유 종목 작게</summary>
+        void CatchBetDraw(Rect O, float a, bool run, bool intro, float now, float pr)
+        {
+            var st = sim.Mk.M.st; bool live = sim.S.sdOn && sim.S.sdCatch;
+            double cur = st[ctBet].price, close = live ? CatchClose : 1;
+            bool nearLiq = System.Math.Abs(cur - ctLiq) < System.Math.Abs(ctTgt - cur);
+            if (run && !intro && Event.current.type == EventType.Repaint)
+            {   // 맥박 — 가까울수록 빨리 · 소리
+                float hz = close < 0.025 ? 3.2f : close < 0.05 ? 2f : 1.1f;
+                ctBeatAcc += Time.unscaledDeltaTime * hz;
+                if (ctBeatAcc >= 1) { ctBeatAcc -= 1; ctBeatT = now; if (live && close < 0.08) OrbitSfx.PlayAt("ffblip", close < 0.03 ? 0.7f : 0.45f, 0.45f, 0f); }
+                int tk = Mathf.FloorToInt(pr * 24); if (tk > ctTick) { ctTick = tk; if (!live || close >= 0.08) OrbitSfx.PlayAt("ffblip", 0.35f, 0.75f + pr * 0.8f, 0f); }
+            }
+            float beat = reduceMotion ? 0 : Mathf.Clamp01(1 - (now - ctBeatT) * 3f);
+            float jx = !reduceMotion && live && close < 0.025 ? Random.Range(-2.5f, 2.5f) : 0;
+            float gap = 8;
+            var L = new Rect(O.x + gap + jx, O.y + gap, O.width * 0.66f - gap * 1.5f, O.height - gap * 2);
+            var Rr = Rect.MinMaxRect(O.x + O.width * 0.66f + gap * 0.5f, O.y + gap, O.xMax - gap, O.yMax - gap);
+            if (live && close < 0.08)
+            {   // 가장자리 — 가까운 선 색으로 숨 쉰다
+                float inten = (float)((0.08 - close) / 0.08), e = 10 + 16 * inten; var ec = nearLiq ? new Color(1f, 0.27f, 0.23f) : new Color(0.47f, 0.94f, 0.67f);
+                GUI.color = new Color(ec.r, ec.g, ec.b, (0.1f + 0.35f * beat) * inten * a);
+                GUI.DrawTexture(new Rect(O.x, O.y, O.width, e), white); GUI.DrawTexture(new Rect(O.x, O.yMax - e, O.width, e), white); GUI.DrawTexture(new Rect(O.x, O.y, e, O.height), white); GUI.DrawTexture(new Rect(O.xMax - e, O.y, e, O.height), white);
+            }
+            GUI.color = new Color(0.07f, 0.09f, 0.135f, a); GUI.DrawTexture(L, white);
+            Color fc = !live ? new Color(0.14f, 0.17f, 0.23f, a) : close < 0.04 ? (nearLiq ? new Color(1f, 0.36f, 0.36f, a) : new Color(0.62f, 0.94f, 0.75f, a)) : new Color(1f, 0.75f, 0.3f, (0.5f + 0.4f * beat) * a);
+            Frame(L, fc, 2 + 2 * beat);
+            GUI.color = new Color(1, 1, 1, a);
+            Lbl(new Rect(L.x + 14, L.y + 10, L.width - 28, 26), "<size=18><b><color=#ffffff>" + Market.Defs[ctBet].name + "</color>  <color=" + (ctBetSide > 0 ? "#ff8a8a" : "#8ab4ff") + ">" + SdSideName(ctBetSide) + " ×" + ctBetLev + "</color></b></size>", label);
+            var g = new Rect(L.x + 12, L.y + 44, L.width - 92, L.height - 58);
+            int n = ctBetHist.Count; const int Per = 3;
+            float lo = (float)System.Math.Min(ctLiq, ctTgt), hi = (float)System.Math.Max(ctLiq, ctTgt);
+            for (int i = 0; i < n; i++) { lo = Mathf.Min(lo, ctBetHist[i]); hi = Mathf.Max(hi, ctBetHist[i]); }
+            float pad = (hi - lo) * 0.06f + 0.0001f; lo -= pad; hi += pad;
+            float Y(double v) => g.yMax - (float)((v - lo) / (hi - lo)) * g.height;
+            GUI.color = new Color(0.87f, 0.89f, 0.92f, 0.3f * a); for (float xx = g.x; xx < g.xMax; xx += 8) GUI.DrawTexture(new Rect(xx, Y(ctBetP0), 4, 1), white);
+            float dim = live ? 1 : 0.45f;
+            GUI.color = new Color(0.62f, 0.94f, 0.75f, 0.95f * a * dim); GUI.DrawTexture(new Rect(g.x, Y(ctTgt) - 1.5f, g.width + 80, 3), white);
+            GUI.color = new Color(1f, 0.42f, 0.36f, 0.95f * a * dim); GUI.DrawTexture(new Rect(g.x, Y(ctLiq) - 1.5f, g.width + 80, 3), white);
+            GUI.color = new Color(1, 1, 1, a);
+            Lbl(new Rect(g.xMax + 4, Y(ctTgt) - 20, 86, 18), "<size=11><color=#9ff0bf>" + Loc.T("목표선") + "</color></size>", label);
+            Lbl(new Rect(g.xMax + 4, Y(ctLiq) + 3, 86, 18), "<size=11><color=#ff8a7a>" + Loc.T("청산선") + "</color></size>", label);
+            int nc = Mathf.Max(1, (n + Per - 1) / Per), slots = Mathf.Max(nc + 2, 36); float cw = g.width / slots;
+            for (int j = 0; j < nc; j++)
+            {   // 봉 — 표본 3개를 봉 하나로
+                int i0 = j * Per, i1 = Mathf.Min(n - 1, i0 + Per); if (i0 >= n) break;
+                float o = ctBetHist[i0], c = ctBetHist[i1], h = Mathf.Max(o, c), l = Mathf.Min(o, c);
+                for (int q = i0; q <= i1; q++) { h = Mathf.Max(h, ctBetHist[q]); l = Mathf.Min(l, ctBetHist[q]); }
+                var col = c >= o ? CtUp : CtDn; GUI.color = new Color(col.r, col.g, col.b, a);
+                float cx = g.x + j * cw + cw / 2;
+                GUI.DrawTexture(new Rect(cx - 0.75f, Y(h), 1.5f, Mathf.Max(1, Y(l) - Y(h))), white);
+                float ty = Y(Mathf.Max(o, c)), by = Y(Mathf.Min(o, c)); GUI.DrawTexture(new Rect(cx - cw * 0.36f, ty, cw * 0.72f, Mathf.Max(2, by - ty)), white);
+            }
+            {   // 지금 값 딱지
+                float cy = Y(cur); var tag = new Rect(g.xMax + 4, cy - 10, 70, 20); var tc = cur >= ctBetP0 ? CtUp : CtDn;
+                GUI.color = new Color(tc.r, tc.g, tc.b, a); GUI.DrawTexture(tag, white); GUI.color = new Color(1, 1, 1, a); Lbl(tag, "<size=12><b><color=#ffffff>" + Px((float)cur) + "</color></b></size>", center);
+            }
+            if (live && !intro)
+            {   // 남은 거리 — 가까운 쪽을 크게
+                double dT = System.Math.Abs(ctTgt - cur) / cur * 100, dL = System.Math.Abs(cur - ctLiq) / cur * 100; bool tNear = dT < dL;
+                var bx = new Rect(g.x + 6, g.y + 4, 230, 58); GUI.color = new Color(0.03f, 0.04f, 0.06f, 0.88f * a); GUI.DrawTexture(bx, white); GUI.color = new Color(1, 1, 1, a);
+                Lbl(new Rect(bx.x + 10, bx.y + 4, bx.width - 20, 26), "<size=" + (tNear ? 17 : 13) + "><b><color=#9ff0bf>" + Loc.T("목표까지") + "  " + dT.ToString("0.0") + "%</color></b></size>", label);
+                Lbl(new Rect(bx.x + 10, bx.y + 30, bx.width - 20, 26), "<size=" + (!tNear ? 17 : 13) + "><b><color=#ff8a7a>" + Loc.T("청산까지") + "  " + dL.ToString("0.0") + "%</color></b></size>", label);
+                if (close < 0.03)
+                {
+                    GUI.color = new Color(1, 1, 1, (0.45f + 0.55f * beat) * a);
+                    Lbl(new Rect(g.x, g.center.y - 40, g.width, 80), "<size=52><b>" + (nearLiq ? "<color=#ff5c5c>" + Loc.T("위험!") : "<color=#9ff0bf>" + Loc.T("거의 다 왔다!")) + "</color></b></size>", center);
+                }
+            }
+            else if (!live && ctBetRes != 0)
+            {   // 결판 뒤 — 차트 위 도장
+                string stamp = ctBetRes == 1 ? "<color=#ffdf95>" + Loc.T("익절") : ctBetRes == -1 ? "<color=#ff6a5a>" + Loc.T("청산") : "<color=#c8d0dc>" + Loc.T("정산");
+                GUI.color = new Color(1, 1, 1, 0.85f * a); Lbl(new Rect(g.x, g.center.y - 36, g.width, 72), "<size=46><b>" + stamp + "</color></b></size>", center);
+            }
+            GUI.color = new Color(1, 1, 1, a);
+            var pill = new Rect(Rr.x, Rr.y, Rr.width, 40);
+            GUI.color = new Color(0.05f, 0.04f, 0.02f, 0.96f * a); GUI.DrawTexture(pill, white); Frame(pill, new Color(1f, 0.75f, 0.3f, 0.85f * a), 2); GUI.color = new Color(1, 1, 1, a);
+            Lbl(pill, "<size=17><b><color=#ffcf6e>▶▶ " + Clock(mkCatchTotal - mkCatch) + "</color><color=#8a7a55> / " + Clock(mkCatchTotal) + "</color></b></size>", center);
+            GUI.color = new Color(1f, 0.81f, 0.43f, a); GUI.DrawTexture(new Rect(pill.x + 2, pill.yMax - 4, (pill.width - 4) * pr, 2), white);
+            float yy = pill.yMax + 10, ph = (Rr.yMax - pill.yMax - 10 - 16) / 3; int shown = 0;
+            for (int k = 0; k < ctIds.Count && shown < 3; k++)
+            {   // 오른쪽 — 다른 종목 작게
+                int i = ctIds[k]; if (i == ctBet) continue;
+                var r = new Rect(Rr.x, yy, Rr.width, ph); yy = r.yMax + 8; shown++;
+                GUI.color = new Color(0.07f, 0.09f, 0.135f, a); GUI.DrawTexture(r, white); Frame(r, new Color(0.14f, 0.17f, 0.23f, a), 1); GUI.color = new Color(1, 1, 1, a);
+                double pc = ctPx0[i] > 0 ? st[i].price / ctPx0[i] - 1 : 0; string hx = pc >= 0 ? "#ff5c5c" : "#5494ff";
+                Lbl(new Rect(r.x + 8, r.y + 4, r.width - 16, 20), Fit("<b><color=#dde3ea>" + Market.Defs[i].name + "</color></b>", 12, r.width * 0.6f, label, 9), label);
+                Lbl(new Rect(r.x + 8, r.y + 4, r.width - 16, 20), "<size=12><b><color=" + hx + ">" + (pc >= 0 ? "+" : "") + (pc * 100).ToString("0.0") + "%</color></b></size>", rR ?? label);
+                CtLine(new Rect(r.x + 8, r.y + 28, r.width - 16, r.height - 34), ctHist[k], (float)ctPx0[i], false, 1.5f);
+            }
+            GUI.color = Color.white;
+        }
+
     }
 }

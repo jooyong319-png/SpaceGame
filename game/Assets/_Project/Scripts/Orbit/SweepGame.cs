@@ -271,14 +271,15 @@ namespace SalvageRun.Orbit
             }
             if (sim.R == null || sim.R.over)
             {
-                if (sim.S.sdOn) sim.SdTick(dt);
+                if (sim.S.sdOn && !sim.S.sdCatch) sim.SdTick(dt);
                 else if (hud.mkCatch > 0)
                 {   // ⏩ 11-07 사장님 「출동이 끝나고 증권에 오면 출동 시간만큼을 빠르게 돌려 보여 준다」 — 약 4초 · 속보가 뜨면 잠깐 멈춤
                     if (hud.flow == 4 && sim.Mk != null && hud.StockSettled)   // 11-07 방이 다 미끄러져 들어온 뒤에 시작 (들어오는 동안 앞부분이 지나가 「연출하는 줄도 몰랐다」)
                     {
                         if (hud.mkHold > 0) hud.mkHold -= dt;
                         else if (hud.CatchFresh) hud.CatchBegin();
-                        else { var lf0 = sim.Mk.LastFired; double step = System.Math.Min(hud.mkCatch, dt * Mathf.Max(1f, hud.mkCatchTotal / 5f)); sim.MarketTick(step); hud.mkCatch -= (float)step; if (sim.Mk.LastFired != null && sim.Mk.LastFired != lf0) { hud.mkHold = 1.6f; hud.CatchNews(sim.Mk.LastFired); } if (hud.mkCatch <= 0) hud.CatchDone(); }   // 11-07 출동 중 속보는 목록엔 이미 있고 값만 나중이라 멈춤이 안 걸렸다 → 값이 반영되기 시작한 속보(LastFired)로
+                        else if (hud.CatchAsking) { }                               // 🎰 걸기 카드가 떠 있는 동안은 멈춤
+                        else { var lf0 = sim.Mk.LastFired; double step = System.Math.Min(hud.mkCatch, dt * Mathf.Max(1f, hud.mkCatchTotal / 5f) * hud.CatchSlow); sim.MarketTick(step); hud.mkCatch -= (float)step; if (sim.S.sdOn && sim.S.sdCatch) sim.SdCheck(); if (sim.Mk.LastFired != null && sim.Mk.LastFired != lf0) { hud.mkHold = 1.6f; hud.CatchNews(sim.Mk.LastFired); } if (hud.mkCatch <= 0) { sim.CatchBetSettle(); hud.CatchDone(); } }   // 11-07 출동 중 속보는 목록엔 이미 있고 값만 나중이라 멈춤이 안 걸렸다 → 값이 반영되기 시작한 속보(LastFired)로   // 🎰 건 종목이 선에 닿았나 · 가까우면 느리게
                     }
                 }
                 else sim.MarketTick(dt);
@@ -348,7 +349,7 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>⏩ 돌려 보기를 한 번에 끝낸다 (누르면 건너뛰기)</summary>
-        public void CatchUpNow() { if (sim.Mk == null || hud.mkCatch <= 0) return; double left = hud.mkCatch; while (left > 0) { double st = System.Math.Min(left, 1.0); sim.MarketTick(st); left -= st; } hud.mkCatch = 0; hud.mkHold = 0; hud.CatchDone(); }
+        public void CatchUpNow() { if (sim.Mk == null || hud.mkCatch <= 0) return; double left = hud.mkCatch; while (left > 0) { double st = System.Math.Min(left, 1.0); sim.MarketTick(st); left -= st; if (sim.S.sdOn && sim.S.sdCatch) sim.SdCheck(); } sim.CatchBetSettle(); hud.mkCatch = 0; hud.mkHold = 0; hud.CatchDone(); }
         void ReadAim()
         {
             var mouse = Mouse.current;

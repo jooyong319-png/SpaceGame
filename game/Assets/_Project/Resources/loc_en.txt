@@ -2530,3 +2530,16 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 꽝	No win
 ★ 자동 조종	★ Autopilot
 출동 중 V 키로 AUTO 켜고 끄기 · 켜면 스스로 조준하고 쏨	Press V during a run to toggle AUTO · aims and fires by itself
+출동한 동안의 시세에 걸어 보시겠어요?	Bet on the market from your run?
+돌려 보는 동안 결판	settles during the replay
+선에 안 닿으면 끝난 자리에서 정산	if no line is hit, settles where it ends
+걸고 돌려 보기	Bet and replay
+그냥 보기	Just watch
+목표선	Target
+청산선	Liquidation
+목표까지	To target
+청산까지	To liquidation
+위험!	Danger!
+거의 다 왔다!	Almost there!
+익절	Take profit
+정산	Settled

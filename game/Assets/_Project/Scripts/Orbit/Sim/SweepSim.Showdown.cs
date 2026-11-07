@@ -25,12 +25,30 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>지금 값으로 친 손익 (화면용) — 청산선이면 −건 금액, 위 선이면 +건 금액×(L−1)</summary>
         public double SdPnl { get { if (!S.sdOn || Mk == null) return 0; double r = Mk.M.st[S.sdStock].price / S.sdP0; if (S.sdSide < 0) r = 1 / r; return S.sdStake * (r - 1) / SdA(S.sdStock); } }   // 숏은 거울 비율로
 
+        /// <summary>⏩ 11-07 사장님 「출동 끝나고 바로 레버리지 · 실제 주식으로 (출동 중 속보를 잘 본 사람이 유리하게 · 알려 줄 필요는 없음)」
+        /// 돌려 보기 전에 건다 — 시장을 따로 빨리 돌리지 않고 돌려 보기(출동 중 실제 시세 · 속보)가 곧 결판. 들고 있는 종목도 됨</summary>
+        public bool CatchBetStart(int stock, double stake, int lev, int side)
+        {
+            stake = Math.Floor(stake);
+            if (!SdCan(stake) || stock < 0 || stock >= Mk.M.st.Count) return false;
+            S.cash -= stake;
+            S.sdOn = true; S.sdCatch = true; S.sdStock = stock; S.sdLev = lev; S.sdSide = side >= 0 ? 1 : -1; S.sdStake = stake; S.sdP0 = Mk.M.st[stock].price; S.sdLast = 0; S.sdClock = Mk.M.clock; S.sdCandleT = 0; S.sdCandles = 0; S.sdSpeed = 1;
+            return true;
+        }
+        /// <summary>돌려 보기가 끝났는데 선에 안 닿았으면 — 그 자리 손익으로 정산 (S.sdLast = 2 · 받은 돈 S.sdLastPay)</summary>
+        public void CatchBetSettle()
+        {
+            if (!S.sdOn || !S.sdCatch) return;
+            double pay = Math.Max(0, Math.Floor(S.sdStake + SdPnl));
+            S.sdOn = false; S.sdCatch = false; S.sdLast = 2; S.sdLastPay = pay; S.cash += pay;
+        }
+
         public bool SdStart(int stock, double stake, int lev, int side = 1)
         {
             stake = Math.Floor(stake);
             if (!SdCan(stake) || stock < 0 || stock >= Mk.M.st.Count || SdHeld(stock)) return false;
             S.cash -= stake;
-            S.sdOn = true; S.sdStock = stock; S.sdLev = lev; S.sdSide = side >= 0 ? 1 : -1; S.sdStake = stake; S.sdP0 = Mk.M.st[stock].price; S.sdLast = 0; S.sdClock = Mk.M.clock; S.sdCandleT = 0; S.sdCandles = 0;
+            S.sdOn = true; S.sdCatch = false; S.sdStock = stock; S.sdLev = lev; S.sdSide = side >= 0 ? 1 : -1; S.sdStake = stake; S.sdP0 = Mk.M.st[stock].price; S.sdLast = 0; S.sdClock = Mk.M.clock; S.sdCandleT = 0; S.sdCandles = 0;
             S.sdSpeed = SdSpeed * (lev - 1);                                   // 11-07 배율이 클수록 선이 멀어 오래 걸렸다(×10 평균 40초 · 길면 2분) → 평균 약 6~7초로 맞춤 (확률은 그대로)
             return true;
         }
@@ -40,10 +58,17 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!S.sdOn || Mk == null) return;
             double ct = S.sdCandleT; if (Mk.UpdateOne(S.sdStock, dt * S.sdSpeed, ref ct)) S.sdCandles++; S.sdCandleT = ct;   // 11-07 그 종목 하나만 빨리 · 다른 종목 · 배당은 멈춤
+            SdCheck();
+        }
+
+        /// <summary>선에 닿았나 — 닿으면 결판 (S.sdLast = 1 익절 · −1 청산)</summary>
+        public void SdCheck()
+        {
+            if (!S.sdOn || Mk == null) return;
             double p = Mk.M.st[S.sdStock].price;
             int sd = S.sdSide >= 0 ? 1 : -1;
-            if ((p - SdTgt) * sd >= 0) { S.sdOn = false; S.sdLast = 1; S.sdLastPay = Math.Floor(S.sdStake * S.sdLev); S.cash += S.sdLastPay; }
-            else if ((p - SdLiq) * sd <= 0) { S.sdOn = false; S.sdLast = -1; S.sdLastPay = 0; }
+            if ((p - SdTgt) * sd >= 0) { S.sdOn = false; S.sdCatch = false; S.sdLast = 1; S.sdLastPay = Math.Floor(S.sdStake * S.sdLev); S.cash += S.sdLastPay; }
+            else if ((p - SdLiq) * sd <= 0) { S.sdOn = false; S.sdCatch = false; S.sdLast = -1; S.sdLastPay = 0; }
         }
     }
 }

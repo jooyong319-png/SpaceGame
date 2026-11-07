@@ -59,6 +59,7 @@ namespace SalvageRun.Orbit
             bool open = sim.StockOpen, en = GUI.enabled;
             GUI.enabled = en && open;
             float X0 = ox;
+            if (CatchAsking) { CatchAskDraw(X0); GUI.enabled = true; return; }   // 🎰 돌려 보기 전 걸기 카드 — 뒤 판은 안 그린다
             RowTick(); stockCashPos = RoomPt(new Vector2(X0 + 8 + 780, 28));
 
             // ── 머리 — 종합지수 · 내 계좌 · 돈 · 다음 봉

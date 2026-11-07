@@ -21,8 +21,8 @@ namespace SalvageRun.Orbit
             if (sim == null) return;
             if (sim.S.sdLast != 0 && sdResT < 0)
             {   // 결판 — 결과 판을 띄운다
-                sdRes = sim.S.sdLast; sdResPay = sim.S.sdLastPay; sdResStake = sim.S.sdStake; sdResLev = sim.S.sdLev; sdResSide = sim.S.sdSide; sim.S.sdLast = 0; sdResT = Time.unscaledTime;
-                OrbitSfx.Play(sdRes > 0 ? "buy" : "blast", 0.9f); if (sdRes > 0) game.creditPulse = 1; game.Save();
+                sdRes = sim.S.sdLast; if (ctBet >= 0) ctBetRes = sdRes; sdResPay = sim.S.sdLastPay; sdResStake = sim.S.sdStake; sdResLev = sim.S.sdLev; sdResSide = sim.S.sdSide; sim.S.sdLast = 0; sdResT = Time.unscaledTime;
+                bool won = sdRes == 1 || sdRes == 2 && sdResPay >= sdResStake; OrbitSfx.Play(won ? "buy" : "blast", 0.9f); if (won) game.creditPulse = 1; game.Save();
             }
             if (!SdOn) return;
             if (sim.S.sdOn && flow != 4 && !lobby) GoFlow(4);                   // 껐다 켜도 걸려 있으면 증권으로
@@ -124,11 +124,11 @@ namespace SalvageRun.Orbit
             if (sdResT < 0) return;
             float t = Time.unscaledTime - sdResT;
             if (t > 4f) { sdResT = -1; return; }                               // 4초 뒤 저절로 닫힘
-            string big2 = sdRes > 0 ? "<color=#ffdf95>" + Loc.T("익절!") + "  +" + KNum.Fmt(sdResPay) + "</color>" : "<color=#ff8a7a>" + Loc.T("청산") + "  -" + KNum.Fmt(sdResStake) + "</color>";
+            string big2 = sdRes == 2 ? (sdResPay >= sdResStake ? "<color=#ffdf95>" + Loc.T("정산") + "  +" + KNum.Fmt(sdResPay - sdResStake) + "</color>" : "<color=#8ab4ff>" + Loc.T("정산") + "  -" + KNum.Fmt(sdResStake - sdResPay) + "</color>") : sdRes > 0 ? "<color=#ffdf95>" + Loc.T("익절!") + "  +" + KNum.Fmt(sdResPay) + "</color>" : "<color=#ff8a7a>" + Loc.T("청산") + "  -" + KNum.Fmt(sdResStake) + "</color>";
             title.fontSize = 34; float bw2 = title.CalcSize(new GUIContent(big2)).x + 80;
             float sc = reduceMotion ? 1 : Mathf.Lerp(1.4f, 1f, Mathf.Clamp01(t / 0.2f));
             var br = new Rect(vw / 2 - bw2 * sc / 2, 230 - 40 * sc, bw2 * sc, 90 * sc);
-            GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.95f); GUI.DrawTexture(br, white); Frame(br, sdRes > 0 ? SweepGame.Amber : new Color(1f, 0.4f, 0.35f), 3); GUI.color = Color.white;
+            GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.95f); GUI.DrawTexture(br, white); Frame(br, sdRes == 1 || sdRes == 2 && sdResPay >= sdResStake ? SweepGame.Amber : new Color(1f, 0.4f, 0.35f), 3); GUI.color = Color.white;
             Lbl(new Rect(br.x, br.y + 8 * sc, br.width, 50 * sc), big2, title);
             Lbl(new Rect(br.x, br.yMax - 26 * sc, br.width, 20), "<size=11><color=#8a93a3>" + Loc.T("레버리지") + " ×" + sdResLev + " · " + SdSideName(sdResSide) + (t > 0.8f ? " · " + Loc.T("누르면 닫기") : "") + "</color></size>", center);
         }
