@@ -11,9 +11,14 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>11-07 케슬러의 금니 — 새 대출의 갚을 빚 배수 3 → 2.7 (임시) · 상환 할인(e_guard) — 직접 갚을 때 낸 돈의 1.25배만큼 빚이 준다 (임시)</summary>
         public double LoanMultNow => LoanMult * (1 - Part("cut"));
         public double RepayK => Lv("e_guard") > 0 ? 1.25 : 1;
+        // ∞ 11-08 사장님 「무한 궤도는 끝나는 게 없다 · 청구서라도 계속」 — 3판마다 케슬러 유지비 · 층마다 ×1.1 · 못 내면 그 층에서 끝 (값 임시)
+        public const int EndEvery = 3; public const double EndGrow = 1.1;   // 11-08 사장님 「1.3배는 과하다 · 1.1배로」
+        public double EndBillAmount => Math.Ceiling(Math.Max(10, S.endBill) * Math.Pow(EndGrow, Math.Max(0, M.depth - S.endD0)));
+        void EndBillStart() { S.endBill = Math.Max(10, S.runAvg) * EndEvery; S.endD0 = M.depth; S.endDue = EndEvery; S.endFail = false; }
         public void EnterEndless()
         {
             M.won = false; M.endless = true; if (M.depth < 1) M.depth = 1; if (M.bestDepth < M.depth) M.bestDepth = M.depth;
+            EndBillStart();
             S.orbit = MaxOrbit; RollContract(); Preview();
             AddNews(null, Loc.T("무한 궤도 개장 — 청소선, 끝없는 궤도로"), Loc.T("빚은 끝났다. 이제 누가 더 깊이 내려가는지만 남았다."));
         }
@@ -407,7 +412,7 @@ namespace SalvageRun.Orbit.Sim
         public const double BillMul = 5.1;                                   // 🧾 09-26 사장님 기록(첫 청구서 5판에 400 · 판당 150) 기준 — 봇의 약 3배로 올림                                   // 🧾 09-26 사장님 「청구서 아직 쉬움」 — 청구서 전체 배수 (봇으로 맞춤)
         void ApplyPerm() { foreach (var kid in M.perm) if (NodeIx.TryGetValue(kid, out int ki) && S.lv[ki] < Nodes[ki].max) S.lv[ki] = Nodes[ki].max; if (S.lv[NodeIx["w_hub"]] < 1) S.lv[NodeIx["w_hub"]] = 1; }   // ⚔ 무기고는 사지 않는다 — 처음부터 열려 있다 (09-26 사장님 「왜 필요한지 모르겠음」)
         public int BankruptKeys => 2 + S.bill / 2;                                // 청구서 7장째 = 열쇠 5
-        public bool CanBankrupt => !M.cleanReady && S.bill < Bills.Length && (S.bill >= 3 || S.overdue);   // 10-31 첫 청구서도 — 대출까지 다 쓰고 납부일을 맞으면 갚기 · 파산 · 출동 다 막혔다
+        public bool CanBankrupt => S.endFail || !M.cleanReady && S.bill < Bills.Length && (S.bill >= 3 || S.overdue);   // ∞ 유지비를 못 내면 파산으로 새 회사   // 10-31 첫 청구서도 — 대출까지 다 쓰고 납부일을 맞으면 갚기 · 파산 · 출동 다 막혔다
         public int CareerCost(int i) => M.career[i] < Careers[i].cost.Length ? Careers[i].cost[M.career[i]] : -1;
         public int Unread { get { int n = 0; foreach (var it in M.news) if (!it.read) n++; return n; } }
         public Contract? CurContract => ContractsOn && S.contract >= 0 && S.contract < Contracts.Length ? Contracts[S.contract] : (Contract?)null;

@@ -34,6 +34,7 @@ namespace SalvageRun.Orbit.Sim
         public bool Bankrupt()
         {
             if (!R.over || !CanBankrupt) return false;
+            if (S.endFail) { M.endless = false; M.depth = 0; }                   // ∞ 무한 궤도 끝 — 최고 층(bestDepth)은 남긴다
             M.history.Add(new PastCompany { company = M.company, bill = S.bill, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60 });
             M.credit += S.creditPending * CreditK;
             M.bankrupt++;

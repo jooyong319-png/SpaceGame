@@ -853,6 +853,13 @@ namespace SalvageRun.Orbit.Sim
             if (M.endless)
             {   // ∞ 무한 궤도 — 판이 끝날 때마다 한 층 아래로
                 M.depth++; if (M.depth > M.bestDepth) M.bestDepth = M.depth;
+                if (S.endBill <= 0) EndBillStart();                               // ∞ 옛 저장 — 유지비 시작
+                else if (--S.endDue <= 0)
+                {   // ∞ 11-08 유지비 청구서 — 자동 납부 · 못 내면 무한 궤도 끝
+                    double amt = EndBillAmount;
+                    if (S.cash >= amt) { S.cash -= amt; Spend.bill += amt; S.endDue = EndEvery; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("유지비 납부 −") + KFmt(amt)); }
+                    else { S.endFail = true; Emit(SwEv.Pop, EX, EY - 140, 0, 6, Loc.T("유지비 미납 · 무한 궤도 끝")); AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층에서 멈춤"), Loc.T("케슬러 유지비 청구서를 내지 못했다. 최고 기록 ") + M.bestDepth + Loc.T("층.")); }
+                }
                 if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 · 심연 보급"), Loc.T("깊은 궤도에서 낡은 코어 하나가 떠올랐다. (코어 +1)")); }
             }
             var c = CurContract;
