@@ -204,7 +204,7 @@ namespace SalvageRun.Orbit.Sim
         double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Grit + 0.15 * Lv("m2_pow") + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)
         public double Grit => Lv("q_debt") > 0 && S.debt > 0 ? Math.Min(0.15, S.debt / Math.Max(1, BillAmount) * 0.1) : 0;   // ★ 빚쟁이의 근성
-        public double Pow => ClawDmg * DmgMul * clickMul;                                  // 무기 화력 (소수는 확률로)
+        public double Pow => ClawDmg * DmgMul * clickMul * awkPow;   // 🔫 awkPow — 각성 한 방                                  // 무기 화력 (소수는 확률로)
         public const double DmgCap = 5e8;                                       // 🛡 10-31 한 방 한도 — 정조준 · 얼음 ×2 가 겹쳐도 int 안 (넘으면 음수 · 피해 1 · 폭발이 체력을 채웠다)
         int RoundP(double v) => v >= DmgCap ? (int)DmgCap : (int)v + (Rnd() < v - (int)v ? 1 : 0);
         public const double HpCap = int.MaxValue / 8;                         // 🛡 10-26 잔해 체력 한도 — 뒤에서 ×3 (월면 금고 · 광석) 해도 int 안

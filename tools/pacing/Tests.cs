@@ -33,6 +33,7 @@ static class Tests
         Section("11. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
         Section("12. 행성 특성 — 행성마다 나오나", Traits);
         Section("13. 부품 — 낀 무기 · 배에 맞는 것만", PartFit);
+        Section("14. 주포 형태 여섯 — 각성 · 전용 칸", FormsRun);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -335,6 +336,32 @@ static class Tests
         double a0 = Avg(0), a1 = Avg(4), a2 = Avg(7), a3 = Avg(10);
         Console.WriteLine($"   가게 진열 등급 평균 — 청구서 1~3장 {a0:0.00} · 4~6 {a1:0.00} · 7~9 {a2:0.00} · 10~12 {a3:0.00} (0 일반 ~ 3 전설)");
         if (!(a0 < a1 && a1 < a2 && a2 < a3)) Fail("가게 등급이 단계마다 오르지 않음");
+    }
+    // 14 — 11-08 주포 형태 여섯: 전용 칸 · 후기 칸을 다 산 채로 40초 · 오류 없이 · 각성이 나가는지
+    static void FormsRun()
+    {
+        var line = new List<string>();
+        string[] keys = { null, null, "fh", "ft", "fm", "ff", "fc", "fl" };
+        for (int ship = 2; ship <= 7; ship++)
+        {
+            var sim = new SweepSim(null, null, 300 + ship);
+            sim.S.planets = 31; sim.S.orbit = 4; sim.S.cash = 1e9;
+            foreach (var id in new[] { "w_hub", "t_main", SweepSim.FormNode[ship], keys[ship] + "_a", keys[ship] + "_b", keys[ship] + "_c", keys[ship] + "_x", "m3_gate", "m3_twin", "m3_heat", "m3_awk", "m3_core" })
+                sim.S.lv[Ix(id)] = SweepSim.Nodes[Ix(id)].max;
+            if (sim.Ship != ship) Fail($"형태 {ship} — Ship {sim.Ship}");
+            sim.StartRun(); sim.R.fuel = sim.R.max = 40;
+            int awk = 0; var rng = new Random(ship); double ax = 480, ay = 300;
+            for (int t = 0; t < 800 && !sim.R.over; t++)
+            {
+                if (t % 6 == 0 && sim.R.junk.Count > 0) { var j = sim.R.junk[rng.Next(sim.R.junk.Count)]; if (!j.dead) { ax = j.x; ay = j.y; } }
+                sim.Tick(0.05, ax, ay, true, true);
+                while (sim.Events.Count > 0) { var e = sim.Events.Dequeue(); if (e.kind == SwEv.Pop && e.text != null && e.text.StartsWith("각성 · ")) awk++; }
+            }
+            line.Add($"{SweepSim.Ships[ship].weapon} 부숨 {sim.R.broke} · 각성 {awk}");
+            if (awk == 0) Fail($"{SweepSim.Ships[ship].weapon}: 각성이 한 번도 안 나감");
+            if (sim.R.broke < 20) Fail($"{SweepSim.Ships[ship].weapon}: 부순 게 너무 적음 {sim.R.broke}");
+        }
+        Console.WriteLine("   " + string.Join(" · ", line));
     }
     // 9 — 복권 칸
     // 🌳 트리 배치 — 한 자리에 칸이 둘이면 「같은 곳을 두 번 눌러야」 한다 (09-25 사장님 · 26곳이 겹쳐 있었다)

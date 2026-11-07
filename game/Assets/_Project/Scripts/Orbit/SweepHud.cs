@@ -188,7 +188,7 @@ namespace SalvageRun.Orbit
                 VolumeButton();
                 return;
             }
-            if (!sim.R.over) { WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); MyStockChips(); ShieldAimTag(); }   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
+            if (!sim.R.over) { WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); MyStockChips(); ShieldAimTag(); }   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
             if (sim.M.won) Ending();
             else if (sim.M.careerOpen) Hangar();
             else if (sim.R.over)
@@ -247,6 +247,19 @@ namespace SalvageRun.Orbit
         // 🚀 전탄 게이지 — 화면 아래 가운데 (무기 둘부터). 차오르면 빨개지고, 퍼붓는 동안은 빛난다
         public static bool VolleyReq; public bool overVolley;
         // 🚀 전탄 발사 단추 — 계기판 가운데 아래. 차면 빛나며 기다리고, 누르거나 Space (09-26 사장님 「스킬처럼 수동으로」 · 시안 https://claude.ai/artifact/1hpRaMr1i8S6ABeTV4XSEP)
+        /// <summary>✨ 11-08 각성 게이지 — 주포 특화 형태의 각성 칸이 있으면 (전탄 게이지 위 · 없으면 그 자리)</summary>
+        void AwkGaugeDraw()
+        {
+            if (!sim.AwkOwned || sim.R == null) return;
+            float k = Mathf.Clamp01((float)sim.AwkGauge); bool full = k >= 1;
+            var r = new Rect(vw / 2 - 90, sim.VolleyOn ? RefH - 60 : RefH - 36, 180, sim.VolleyOn ? 20 : 30);
+            float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
+            if (full) { GUI.color = new Color(0.75f, 0.55f, 1f, 0.25f + 0.25f * p); GUI.DrawTexture(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), texDisc); }
+            GUI.color = full ? new Color(0.45f, 0.3f, 0.8f) : new Color(0.08f, 0.06f, 0.12f, 0.92f); GUI.DrawTexture(r, white);
+            Frame(r, full ? new Color(0.85f, 0.75f, 1f) : new Color(0.32f, 0.26f, 0.5f), full ? 2 : 1);
+            GUI.color = new Color(0.75f, 0.6f, 1f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 6, (r.width - 12) * k, 3), white); GUI.color = Color.white;
+            Lbl(new Rect(r.x, r.y + 1, r.width, r.height - 4), "<size=12><b><color=" + (full ? "#ffffff>" + Loc.T("각성 · 다음 사격") : "#b9a6e8>" + Loc.T("각성 ") + Mathf.FloorToInt(k * 100) + "%") + "</color></b></size>", center);
+        }
         void VolleyGauge()
         {
             overVolley = false;

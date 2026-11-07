@@ -84,16 +84,16 @@ namespace SalvageRun.Orbit.Sim
 
         // ❄ 냉동선 — 무기고 냉동 빔을 매번 쏜다. 한 방은 약하고, 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 그대로 세게 한다 (09-27)
         public static double FrostGap = 0.3, FrostK = 0.34, FrostGateK = 0.9, FrostHold = 1.0;   // 10-19 사장님 소감 14 · 16 「냉동선이 너무 셈 · 깨고도 돈이 남음」 FrostK 0.42 → 0.34
-        public double FrostR => (44 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (FamT(FamFrost) >= 2 ? 1.2 : 1) * (1 + Part("frost"));
+        public double FrostR => awkRad * (44 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (FamT(FamFrost) >= 2 ? 1.2 : 1) * (1 + Part("frost"));
         void FrostShot()
         {
-            var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostHold;
-            bool crit = Rnd() < Crit, any = false; int dmg = Math.Max(1, RoundP(Pow * FrostK * (crit ? CritX : 1)));
+            var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostHold + 0.5 * FLv('a');   // 🔫 급속 냉각
+            bool crit = Rnd() < Crit, any = false; int dmg = Math.Max(1, RoundP(Pow * FrostK * (1 + 0.1 * FLv('a')) * (crit ? CritX : 1)));
             for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
             {
                 var d = r.junk[ji]; if (d.dead) continue;
                 double dx = d.x - cx, dy = d.y - cy; if (dx * dx + dy * dy > (rad + Rad(d)) * (rad + Rad(d))) continue;
-                any = true; Hit(d, dmg, 0, true);                                   // 치고 나서 얼린다 — 다음 방부터 두 배
+                any = true; Hit(d, d.sig == GateSig ? (int)Math.Round(dmg * (1 + 0.3 * FLv('b'))) : dmg, 0, true);   // 🔫 빙점 균열   // 치고 나서 얼린다 — 다음 방부터 두 배
                 if (!d.dead) { if (d.frz <= 0) Emit(SwEv.Shatter, d.x, d.y, 0, 1); d.frz = Math.Max(d.frz, hold); }
             }
             Emit(SwEv.Laser, ShipX, ShipY, rad, 32 | 64, null, cx, cy);
@@ -107,8 +107,8 @@ namespace SalvageRun.Orbit.Sim
         public int ClusN => 4 + Lv("c_rad") / 3 + (Lv("w_clus_u") >= 1 ? 2 : 0) + We("clus");
         void ClusShot()
         {
-            var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast); double xk = (Lv("w_clus_x") > 0 ? 2 : 1) * clickMul;
-            double ax = r.ax, ay = r.ay, R0 = (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
+            var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast); double xk = (Lv("w_clus_x") > 0 ? 2 : 1) * clickMul * awkPow;
+            double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk });
             int n = ClusN;
@@ -120,10 +120,12 @@ namespace SalvageRun.Orbit.Sim
                 if (u >= 2 && targets.Count > 0) { var t = targets[rng.Next(targets.Count)]; fx = t.x; fy = t.y; }
                 else { double a = k * Math.PI * 2 / n + Rnd(-0.3, 0.3), dd = Rnd(40, 85); fx = ax + Math.Cos(a) * dd; fy = ay + Math.Sin(a) * dd * Tilt; }
                 double t0 = 0.47 + k * 0.03;
-                r.pend.Add(new Blast { x = fx, y = fy, t = t0, R = 16, dk = ClusFragK * xk });
+                r.pend.Add(new Blast { x = fx, y = fy, t = t0, R = (16 + 5 * FLv('a')) * awkRad, dk = ClusFragK * xk });   // 🔫 파편 관통
                 Emit(SwEv.Shell, ax, ay, t0, 1, null, fx, fy);
-                if (awk) for (int j = 0; j < 2; j++) r.pend.Add(new Blast { x = fx + Rnd(-28, 28), y = fy + Rnd(-20, 20), t = t0 + 0.16 + j * 0.03, R = 11, dk = ClusFragK * 0.5 * xk });
+                for (int j = 0; j < (awk ? 2 : 0) + FLv('c'); j++) r.pend.Add(   // 🔫 이차 분열
+                    new Blast { x = fx + Rnd(-28, 28), y = fy + Rnd(-20, 20), t = t0 + 0.16 + j * 0.03, R = 11, dk = ClusFragK * 0.5 * xk });
             }
+            if (FLv('b') > 0) { var gj = GateJunk; if (gj != null && GateReady) { double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < (R0 + 60) * (R0 + 60)) for (int q = 0; q < FLv('b'); q++) r.pend.Add(new Blast { x = gj.x, y = gj.y, t = 0.5 + q * 0.05, R = 18, dk = ClusFragK * xk }); } }   // 🔫 집중 파쇄
             Emit(SwEv.Strike, ax, ay, R0, 1);
             OnHit(0.5);
         }
@@ -147,10 +149,10 @@ namespace SalvageRun.Orbit.Sim
             for (int ji = 0, jn = R.junk.Count; ji < jn && ji < R.junk.Count; ji++)
             {
                 var q = R.junk[ji]; if (q.dead || q == d) continue;
-                double dx = q.x - d.x, dy = q.y - d.y, sr = 34; if (dx * dx + dy * dy > sr * sr) continue;
-                if (awk && q.frz <= 0) q.frz = 2;
+                int fc = Ship == 5 ? FLv('c') : 0; double dx = q.x - d.x, dy = q.y - d.y, sr = 34 + 12 * fc; if (dx * dx + dy * dy > sr * sr) continue;   // 🔫 빙쇄 전파
+                if ((awk || fc > 0) && q.frz <= 0) q.frz = 2;
                 if (q.sig == GateSig && !GateReady) continue;
-                { int sd = Math.Max(1, RoundP(Pow * 0.6)); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
+                { int sd = Math.Max(1, RoundP(Pow * (0.6 + 0.2 * (Ship == 5 ? FLv('c') : 0)))); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
                 q.hit = 0.12; if (q.hp <= 0) { int sv = dmgCat; dmgCat = 5; Kill(q, 0, 1); dmgCat = sv; }
             }
             Emit(SwEv.Shatter, d.x, d.y, 0, 2);
@@ -263,7 +265,7 @@ namespace SalvageRun.Orbit.Sim
             r.next = Gap * over * Rate(0) / (1 + SpinMax * SpinFrac) * (1 - Math.Min(0, Part("rate"))) * (1 - 0.06 * Lv("m2_rate"));         // 기본 공격 간격 · 예열 포신만큼 빨라짐
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next * (Ship == 4 ? 0.75 : 1) * (1 - 0.08 * Lv("m2_fuel"))); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
             if (breath > 0) { clickMul = 1 + (1 + Lv("c_breath")) * breath; if (breath >= 1) Emit(SwEv.Pop, r.ax, r.ay - 24, 0, 4, Loc.T("충전탄!")); }
-            DbgFire++; Fire(0); clickMul = 1; Procs();
+            DbgFire++; Fire(0); clickMul = 1; Procs(); MainShotAfter();   // 🔫 이중 방출 · 각성
             if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); }
             if (Part("ricochet") > 0) Ricochet();
             if (r.ignite) { r.ignite = false; r.pend.Add(new Blast { x = r.ax, y = r.ay, t = 0.05, R = 60 + 15 * (Lv("b_ignite") - 1), w = true }); }   // 🔥 연쇄 점화 — 같은 종류 셋 뒤 첫 방이 폭발
@@ -466,12 +468,12 @@ namespace SalvageRun.Orbit.Sim
             }
             var hits = new List<Junk>();
             bool crit = Rnd() < Crit;
-            double hop = HarpoonHop;
+            double hop = HarpoonHop, dec = 1 - (1 - HarpoonDecay) * Math.Max(0, 1 - 0.25 * FLv('b')); int keep = FLv('a');   // 🔫 반동 회수 · 강철 관통
             int n = 0;                                                          // 관문은 세지 않는다 (예전 한 줄 관통과 같게)
             while (cur != null && hits.Count < HarpoonN + 2)
             {
                 bool gate = cur.sig == GateSig;
-                Hit(cur, Math.Max(1, RoundP(Pow * (hits.Count == 0 ? HarpoonFirst : gate ? 1 : Math.Pow(HarpoonDecay, n)) * (crit ? CritX : 1))), 0, true);   // 🎯 첫 방은 세게 · 튈수록 약하게 · 🛰 관문은 늘 제 위력
+                Hit(cur, Math.Max(1, RoundP(Pow * (hits.Count == 0 ? HarpoonFirst : gate ? 1 : Math.Pow(dec, Math.Max(0, n - keep))) * (crit ? CritX : 1))), 0, true);   // 🎯 첫 방은 세게 · 튈수록 약하게 · 🛰 관문은 늘 제 위력
                 hits.Add(cur); HarpoonPath.Add(cur.x); HarpoonPath.Add(cur.y);
                 if (!gate) n++;
                 if (n >= HarpoonN) break;
@@ -486,6 +488,7 @@ namespace SalvageRun.Orbit.Sim
                 }
                 cur = nx;
             }
+            for (int q = 0; q < FLv('c') && hits.Count > 0 && !hits[0].dead; q++) { Hit(hits[0], Math.Max(1, RoundP(Pow * 1.2)), 0, true); HarpoonPath.Add(hits[0].x); HarpoonPath.Add(hits[0].y); }   // 🔫 귀환 작살
             DbgHarpShot++; DbgHarpHit += hits.Count; if (hits.Count == 0) DbgHarpMiss++;
             if (hits.Count == 0) { HarpoonPath.Add(r.ax); HarpoonPath.Add(r.ay); }   // 빗나감 — 조준점까지 갔다 돌아온다
             int lp = HarpoonPath.Count - 2;
@@ -496,21 +499,21 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🚀 전격선 — 전기 구체를 던진다: 날아가며 번개로 지지고, 닿으면 머물다 터진다 (09-27)</summary>
         public const double TeslaGap = 0.9, OrbSpeed = 520, OrbHover = 0.5, ZapEvery = 0.15, ZapK = 0.2, BurstK = 1.0;
         public double ZapR => (70 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
-        public int ZapN => 2 + Lv("c_rad") / 3 + (FamT(FamShock) >= 2 ? 1 : 0);
+        public int ZapN => 2 + Lv("c_rad") / 3 + (FamT(FamShock) >= 2 ? 1 : 0) + (Ship == 3 ? FLv('a') : 0);   // 🔫 잔류 전하
         public double BurstR => (55 + 8 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
         void Tesla()
         {
             var r = R;
             double sx = ShipX, sy = ShipY, dx = r.ax - sx, dy = r.ay - sy, len = Math.Sqrt(dx * dx + dy * dy);
             if (len < 1) return;
-            r.orbs.Add(new Orb { x = sx, y = sy, tx = r.ax, ty = r.ay, vx = dx / len * OrbSpeed, vy = dy / len * OrbSpeed, zap = 0.05, mul = clickMul });   // 10-31 mul = 쏠 때의 숨 고르기 · 클릭 배수 (맞을 땐 clickMul 이 이미 1)
+            r.orbs.Add(new Orb { x = sx, y = sy, tx = r.ax, ty = r.ay, vx = dx / len * OrbSpeed, vy = dy / len * OrbSpeed, zap = 0.05, mul = clickMul * awkPow });   // 10-31 mul = 쏠 때의 숨 고르기 · 클릭 배수 (맞을 땐 clickMul 이 이미 1)
             Emit(SwEv.Strike, r.ax, r.ay, 0, 1);
         }
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
         // 🚀 10-10 사장님 「유도 미사일만의 특성」 → A 일제 사격: 한 번에 여러 발이 퍼져 조준점 둘레의 서로 다른 잔해를 하나씩 (간격은 길게)
         public static double MissileGap = 1.0, MissileK = 0.8, MissileSpeed = 620; public static int MissileBase = 4;   // 10-19 사장님 소감 11 「미사일선 약하고 연료가 빨리 닳음」 0.7 → 0.8 · 3 → 4발 · 쏠 때 연료 −25% |   // 10-10 사장님 「처음부터 개수가 많아 셈 — 범위 찍으면 늘게」: 6 + 범위/2 → 3 + 범위 (봇: 1대 2장 · 2대 5장 · 3대 11장)
         public double LockR => (160 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
-        public int MissileN => MissileBase + Lv("c_rad");
+        public int MissileN => MissileBase + Lv("c_rad") + (Ship == 4 ? FLv('a') : 0);   // 🔫 분산 유도
         // 🎯 10-10 사장님 「자동으로 잡으니 우선순위를 잘」 — 과녁 고르는 순서
         //   ① 조준점 가까이 관문(방어막 풀림) — 한 번에 절반까지  ② 금고 · 연료통(값진 것)  ③ 보통 잔해  ④ 장갑(미사일은 1씩만 박힌다) — 같은 급이면 조준점에 가까운 것
         //   한 잔해엔 부술 만큼만 — 날아가는 미사일이 이미 맡은 피해를 빼고, 남은 체력 ÷ 한 발 피해 만큼만 보낸다. 다 맡겨도 남으면 앞에서부터 한 발씩 더.
@@ -555,7 +558,7 @@ namespace SalvageRun.Orbit.Sim
             for (int k = 0; k < pick.Count; k++)
             {
                 double sp = (k - (n - 1) / 2.0) / Math.Max(1, n - 1);              // 부채꼴로 퍼져 나간다
-                DbgMisF++; r.missiles.Add(new Missile { x = ShipX, y = ShipY, vx = sp * 520 + Rnd(-40, 40), vy = -300 + Math.Abs(sp) * 80, tg = pick[k], life = 3, mul = clickMul });
+                DbgMisF++; r.missiles.Add(new Missile { x = ShipX, y = ShipY, vx = sp * 520 + Rnd(-40, 40), vy = -300 + Math.Abs(sp) * 80, tg = pick[k], life = 3, mul = clickMul * awkPow });
             }
             Emit(SwEv.Strike, r.ax, r.ay, 0, pick.Count > 0 ? 1 : 0);
         }
@@ -571,7 +574,9 @@ namespace SalvageRun.Orbit.Sim
                 if (L < 12 + Rad(m.tg) * 0.6)
                 {
                     bool crit = Rnd() < Crit;
-                    DbgMisH++; Hit(m.tg, Math.Max(1, RoundP(Pow * MissileK * m.mul * (crit ? CritX : 1))), 0, true);
+                    double fk = (1 + 0.15 * FLv('b')) * (m.tg.sig == GateSig ? 1 + 0.3 * FLv('b') : 1);   // 🔫 관통 탄두
+                    DbgMisH++; Hit(m.tg, Math.Max(1, RoundP(Pow * MissileK * m.mul * fk * (crit ? CritX : 1))), 0, true);
+                    if (FLv('c') > 0) r.pend.Add(new Blast { x = m.x, y = m.y, t = 0.25, R = 16 + 6 * FLv('c'), dk = 0.25 * FLv('c') * m.mul });   // 🔫 후속 탄두
                     Emit(SwEv.Ring, m.x, m.y, 14, 4);
                     if (crit) Emit(SwEv.Crit, m.x, m.y - 16);
                     OnHit(0.25);
@@ -607,15 +612,16 @@ namespace SalvageRun.Orbit.Sim
                     {
                         var d = near[k].d; bool crit = Rnd() < Crit;
                         Emit(SwEv.Bolt, o.x, o.y, 0, crit ? 1 : 0, null, d.x, d.y);
-                        Hit(d, Math.Max(1, RoundP(Pow * ZapK * o.mul * (crit ? CritX : 1))), 0, true);
+                        Hit(d, Math.Max(1, RoundP(Pow * ZapK * o.mul * (1 + 0.2 * FLv('b') * (near.Count <= 2 ? 2 : 1)) * (crit ? CritX : 1))), 0, true);   // 🔫 집중 방전
                     }
                     if (near.Count > 0) OnHit(0.3);
                 }
-                if (o.there && o.t >= OrbHover)
+                if (o.there && o.t >= OrbHover + 0.25 * FLv('a'))   // 🔫 잔류 전하
                 {   // 💥 펑
                     double br = BurstR; bool crit = Rnd() < Crit;
                     foreach (var d in r.junk.ToArray()) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, lim = br + Rad(d); if (ex * ex + ey * ey < lim * lim) Hit(d, Math.Max(1, RoundP(Pow * BurstK * o.mul * (crit ? CritX : 1))), 0, true); }
                     Emit(SwEv.Ring, o.x, o.y, br, 3);
+                    if (FLv('c') > 0) r.pend.Add(new Blast { x = o.x, y = o.y, t = 0.35, R = br * 0.8, dk = 0.4 * FLv('c') * o.mul });   // 🔫 연쇄 폭발
                     r.orbs.RemoveAt(i);
                 }
             }
@@ -657,6 +663,7 @@ namespace SalvageRun.Orbit.Sim
                 { double ch = Math.Min(0.3, Part("chill")) * (Ship == LaserShip ? 0.25 : 1); if (ch > 0 && Rnd() < ch) { d.frz = 1.2; Emit(SwEv.Shatter, d.x, d.y, 0, 1); } }
                 if (HasWeak(d)) { WeakPt(d, out double wx, out double wy); double ex = wx - R.ax, ey = wy - R.ay; if (ex * ex + ey * ey <= 10 * 10) { dmg = Math.Max(dmg, d.hp); Emit(SwEv.Pop, d.x, d.y - 18, 0, 4, Loc.T("약점!")); } }   // 🎯 약점 탐지기
             }
+            if (src == 0 && R != null && Ship >= 2 && !(d.sig == GateSig && !GateReady)) dmg = MainHitMod(d, dmg);   // 🔫 관문 공략 · 각성 충전 (주포 특화 형태)
             if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 · 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
             if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 6);   /* 11-07 사장님 「보조 무기로 관문 깨기가 너무 쉬움」 — 1/3 → 1/6 (임시) */ if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
@@ -671,7 +678,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (spread && d.att == Att.Cable)
                 foreach (var l in new[] { d.link1, d.link2 }) if (l != null && !l.dead) Hit(l, Math.Max(1, dmg / 2), src, false);
-            if (d.hp <= 0) Kill(d, src, 1);
+            if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && Ship >= 2) MainKill(); }   // 🔫 잔열 회수 · 각성 충전
         }
 
         void Drones(double dt)

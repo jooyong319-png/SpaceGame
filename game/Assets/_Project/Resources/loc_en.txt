@@ -2615,3 +2615,72 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 <size=12><color=#ff9b8f>다른 형태 다섯은 잠김 · 한 번 고르면 되돌릴 수 없음</color></size>	<size=12><color=#ff9b8f>The other five lock · this can't be undone</color></size>
 타던 배의 주포 그대로 · 	Your old ship's gun · 
 출발 ▸	Launch ▸
+강철 관통	Steel Pierce
+첫 대상부터 단계만큼은 튀어도 안 약해짐 (1 · 2 · 3번째까지)	No damage falloff for the first bounces (1 · 2 · 3)
+반동 회수	Recoil Recovery
+튈 때마다 약해지는 정도 −25% (단계마다)	Bounce falloff −25% per level
+귀환 작살	Returning Harpoon
+다 튀고 나면 첫 대상으로 돌아와 한 번 더 (단계마다 +1)	After the last bounce, returns to hit the first target again (+1 per level)
+✨ 각성 · 작살 폭우	✨ Awaken · Harpoon Storm
+각성 게이지가 차면 둘레 잔해 여섯에 강화 작살 (주포로 맞히고 부수면 참)	When the awaken gauge fills, empowered harpoons hit six nearby targets
+잔류 전하	Lingering Charge
+구체가 더 오래 머물고 번개 한 줄 더 (단계마다)	Orb stays longer · +1 lightning bolt per level
+집중 방전	Focused Discharge
+번개 피해 +20% (단계마다) · 둘레 잔해가 둘 이하면 두 배로	Lightning +20% per level · doubled with 2 or fewer targets
+연쇄 폭발	Chain Burst
+구체가 터진 자리에 늦은 폭발 한 번 더 (단계마다 세게)	A delayed second blast where the orb burst
+✨ 각성 · 뇌운 핵	✨ Awaken · Storm Core
+각성 게이지가 차면 강화 구체 셋이 번개를 뿌리고 터짐	When the awaken gauge fills, three empowered orbs rain lightning and burst
+분산 유도	Spread Guidance
+한 번에 미사일 +1발 (단계마다) · 깨진 표적의 미사일은 다시 찾음	+1 missile per volley per level · missiles retarget
+관통 탄두	Piercing Warhead
+미사일 피해 +15% (단계마다) · 관문엔 +30% 더	Missile damage +15% per level · +30% more on gates
+후속 탄두	Follow-up Warhead
+맞은 자리에 작은 늦은 폭발 (단계마다 크고 세게)	A small delayed blast where each missile hits
+✨ 각성 · 포화 발사	✨ Awaken · Saturation
+각성 게이지가 차면 강화 미사일 일제 사격 세 번	When the awaken gauge fills, three empowered missile volleys
+급속 냉각	Flash Freeze
+언 시간 +0.5초 · 서리 피해 +10% (단계마다)	Freeze lasts +0.5s · frost damage +10% per level
+빙점 균열	Freezing Crack
+관문에 서리 피해 +30% (단계마다)	Frost damage on gates +30% per level
+빙쇄 전파	Shatter Spread
+언 잔해가 깨지면 더 넓게 · 세게 · 둘레도 얼림	Frozen debris shatters wider and harder, freezing neighbors
+✨ 각성 · 절대영도	✨ Awaken · Absolute Zero
+각성 게이지가 차면 아주 넓은 서리 폭발	When the awaken gauge fills, a huge frost blast
+파편 관통	Piercing Shards
+파편 폭발 범위 +5 (단계마다) · 뒤쪽까지	Shard blast radius +5 per level
+집중 파쇄	Focused Shatter
+관문 근처에 쏘면 관문에 파편 폭발 +1 (단계마다)	Near a gate, +1 shard blast on the gate per level
+이차 분열	Second Split
+파편이 터질 때 작은 파편 +1 (단계마다)	+1 small shard when each shard bursts, per level
+✨ 각성 · 파쇄 성운	✨ Awaken · Shatter Nebula
+각성 게이지가 차면 큰 포탄 하나와 둘레 고리 포탄	When the awaken gauge fills, one giant shell plus a ring of shells
+잔광	Afterglow
+빔이 끝난 뒤 그 자리에 잠깐 지속 피해 (단계마다 세게)	Lingering damage after the beam ends
+측면 광선	Side Rays
+빔이 나가는 동안 좌우에 약한 광선 둘 (단계마다 세게)	Two weaker rays beside the beam
+축전 유지	Charge Hold
+손을 떼도 충전이 덜 빠짐 (단계마다 −35%)	Charge drains slower when released (−35% per level)
+✨ 각성 · 천공광	✨ Awaken · Skypiercer
+각성 게이지가 차면 아주 굵은 빔이 오래	When the awaken gauge fills, a very thick, long beam
+관문 공략	Gate Breaker
+관문에 주포를 이어 맞히면 피해가 쌓임 (한 번에 +3% · 단계마다 · 20번까지)	Consecutive main-gun hits on a gate stack damage (+3% each per level · up to 20)
+이중 방출	Twin Discharge
+주포 몇 발마다 한 번 더 (5 · 4 · 3발마다)	Every few main shots, one extra (every 5 · 4 · 3)
+잔열 회수	Heat Recovery
+주포로 부수면 연료 +0.06초 (단계마다) · 판마다 1.5 · 2 · 2.5초까지	Main-gun kills restore fuel +0.06s per level · capped per run
+각성 축전	Awaken Capacitor
+각성 게이지 +25% 빠르게 (단계마다)	Awaken gauge fills 25% faster per level
+★ 노심 해방	★ Core Release
+각성이 두 배로 · 게이지 +50% 빠르게	Awakening doubles · gauge fills 50% faster
+각성 준비!	Awaken ready!
+각성 · 	Awaken · 
+ · 노심 해방	 · Core Release
+각성 · 다음 사격	Awaken · next shot
+각성 	Awaken 
+작살 폭우	Harpoon Storm
+뇌운 핵	Storm Core
+포화 발사	Saturation
+절대영도	Absolute Zero
+파쇄 성운	Shatter Nebula
+천공광	Skypiercer

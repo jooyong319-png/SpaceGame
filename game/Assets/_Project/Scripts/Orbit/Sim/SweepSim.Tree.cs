@@ -84,7 +84,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
-        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "q_auto", 10 } };   // 📌 11-07 사장님 「AUTO 는 거의 마지막 전 행성쯤」 — 값과 상관없이 이 구역 (10 = 태양권 계면)
+        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "q_auto", 10 }, { "fh_x", 4 }, { "ft_x", 4 }, { "fm_x", 4 }, { "ff_x", 4 }, { "fc_x", 4 }, { "fl_x", 4 }, { "m3_core", 7 } };   // 🔫 각성은 목성 · 노심 해방은 해왕성   // 📌 11-07 사장님 「AUTO 는 거의 마지막 전 행성쯤」 — 값과 상관없이 이 구역 (10 = 태양권 계면)
         public static int[] Zone
         {
             get
@@ -111,7 +111,7 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         public int ZoneOpen { get { int oi = 0; while (oi + 1 < OrbitOrder.Length && (S.planets & (1 << OrbitOrder[oi + 1])) != 0) oi++; return oi; } }
-        public static bool ZoneNeed(int i) { var id = Nodes[i].id; return !id.StartsWith("p_") && id != "e_shop" && !KeyNodes.Contains(id) && !Infinite(i) && !Ring4(id) && !(id.StartsWith("w_") && id != "w_hub") && !id.StartsWith("l_") && id != "t_main" && !id.StartsWith("m2_") && !IsForm(id); }   // 무기 특화 · 복권 칸은 더 파고드는 선택 — 다 찍기에서 뺀다 (09-25 밸런스: 토성 구역 3480만 중 1800만이 레일건 특화)
+        public static bool ZoneNeed(int i) { var id = Nodes[i].id; return !id.StartsWith("p_") && id != "e_shop" && !KeyNodes.Contains(id) && !Infinite(i) && !Ring4(id) && !(id.StartsWith("w_") && id != "w_hub") && !id.StartsWith("l_") && id != "t_main" && !id.StartsWith("m2_") && !IsForm(id) && FormOf(id) == null && !id.StartsWith("m3_"); }   // 무기 특화 · 복권 칸은 더 파고드는 선택 — 다 찍기에서 뺀다 (09-25 밸런스: 토성 구역 3480만 중 1800만이 레일건 특화)
         public int ZoneLeft(int z) { int c = 0; for (int i = 0; i < Nodes.Length; i++) if (Zone[i] == z && ZoneNeed(i) && S.lv[i] <= 0) c++; return c; }
 
         public NodeSt State(int i)
@@ -138,7 +138,7 @@ namespace SalvageRun.Orbit.Sim
         public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 11-07 사장님 「블랙홀 · 드론까진 열려 있게」 — 주포 특화가 잠그는 건 보조 무기(무기고)만
         public bool MainChosen => NodeIx.ContainsKey("t_main") && Lv("t_main") > 0;
         public bool GeneralChosen { get { for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
-        public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }
+        public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id.StartsWith("m3_")) return !FormChosen; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }   // 🔫 후기 칸(m3_)은 형태를 고른 뒤
         public bool AnyWeapon { get { for (int w = 1; w < WeaponNode.Length; w++) if (WeaponOwned(w)) return true; return false; } }
 
     }

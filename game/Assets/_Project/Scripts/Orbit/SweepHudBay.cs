@@ -59,6 +59,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < N.Length; i++)
             {
                 if (SweepSim.Retired(i)) continue;                             // 없앤 칸 (의뢰) — 트리에 안 그린다
+                { var fo = SweepSim.FormOf(N[i].id); if (fo != null && fo != SweepSim.FormNode[graphForm]) continue; }   // 🔫 11-08 고른 형태의 전용 칸만
                 var pl = SweepSim.Layout[N[i].id];
                 for (int j = 1; j <= SweepSim.Tiles(i); j++)
                 {
@@ -173,7 +174,7 @@ namespace SalvageRun.Orbit
         int plZone = -1; bool plSnap; Vector2 plLo, plHi; float revealAt = -99; const float RevealLen = 1.2f, RevealSpd = 26f;
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
         // 🔀 11-07 사장님 「주포 특화 선택할 때 예 · 아니요 모달로 물어보자」 — 갈림을 정하는 칸(★ 주포 특화 · 종합 쪽 첫 전투 칸)은 사기 전에 묻는다
-        int branchAsk = -1; bool branchOk; GUIStyle stBranchD;
+        int branchAsk = -1; bool branchOk; GUIStyle stBranchD; int builtForm = -1; static int graphForm;   // 🔫 BuildGraph 가 그릴 형태 (static)
         const float FamW = 176;
         public void TestBranchAsk(string id) { if (gtiles == null) BuildGraph(); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { branchAsk = k; return; } }   // 에디터 시험용
         bool BranchAskNeeded(int i)
@@ -269,7 +270,8 @@ namespace SalvageRun.Orbit
 
         void Bay()
         {
-            if (gtiles == null) BuildGraph();
+            if (gtiles != null && builtForm != sim.FormShip) gtiles = null;   // 🔫 형태를 고르거나 새 회사면 트리를 다시
+            if (gtiles == null) { graphForm = sim.FormShip; BuildGraph(); builtForm = graphForm; }
             var S = sim.S;
             float right = ox + 948;                                          // 오른쪽 세로 탭(ox+964) · 모니터 테(8) 앞에서 멈춘다
             var pr = new Rect(right - PanelW, 84, PanelW, 460);

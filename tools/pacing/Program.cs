@@ -19,7 +19,14 @@ static class Program
     static bool BotWeaponOk(SweepSim sim, int i)
     {
         var id = SweepSim.Nodes[i].id;
-        if (id == "t_main") return false;   // 🌳 11-07 봇은 종합 장비로 (주포 특화 칸은 아직 효과 없음)
+        if (int.TryParse(Environment.GetEnvironmentVariable("FORM"), out int form))
+        {   // 🔫 11-08 FORM=2~7 — 주포 특화 + 그 형태로만 (어떤 형태든 완주하나)
+            if (id == "t_main" || id == SweepSim.FormNode[form]) return true;
+            if (SweepSim.IsForm(id) || SweepSim.IsGeneralCombat(id)) return false;
+            var fo = SweepSim.FormOf(id); if (fo != null) return fo == SweepSim.FormNode[form];
+            return true;
+        }
+        if (id == "t_main") return false;   // 🌳 11-07 봇은 종합 장비로
         if (Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
         int own = 0; foreach (var w in SweepSim.WeaponNode) if (w != null && sim.S.lv[Array.FindIndex(SweepSim.Nodes, x => x.id == w)] > 0) own++;
         return own < (Environment.GetEnvironmentVariable("BOTW") is string bw ? int.Parse(bw) : 2);

@@ -8,13 +8,13 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public const int LaserShip = 7;
-        public static double LzChargeT = 1.2, LzBeamT = 1.2, LzTickT = 0.1, LzK = 0.4;
+        public static double LzChargeT = 1.2, LzBeamT = 1.2, LzTickT = 0.1, LzK = 0.48;   // 11-08 주포 형태 봇 완주 9/12 · 파산 3.4 (가장 약함) → 0.4 → 0.48 (임시)
         public bool LzAuto = true;                                              // 봇 · 시험은 늘 누른 셈 — 게임은 매 프레임 false 로 넣는다
         public bool LzHeld => LzAuto ? FireHeld : (MouseHeld || ManualFire && FireHeld);
         public double LzCharge => R == null ? 0 : R.lzCharge;
         public bool LzBeaming => R != null && R.lzBeam > 0;
         public double LzBeamLeft => R == null ? 0 : R.lzBeam / LzBeamT;
-        public double LzHalfW => 9 + 0.35 * ClawR;                               // 빔 굵기 (반) — 「빔 굵기」 칸(c_rad)
+        public double LzHalfW => (9 + 0.35 * ClawR) * (R != null && R.lzAwkT > 0 ? 3 : 1);   // 🔫 천공광 — 각성 빔은 세 배 굵게                               // 빔 굵기 (반) — 「빔 굵기」 칸(c_rad)
         public const double LzLen = 1600;                                       // 화면 끝까지
 
         void LaserShipTick(double dt)
@@ -24,23 +24,26 @@ namespace SalvageRun.Orbit.Sim
             {
                 r.lzBeam -= dt; r.lzTick -= dt; r.lzProc -= dt;
                 r.fuel = Math.Max(0, r.fuel - ShotFuel * dt); r.lastShot = r.t;
-                while (r.lzTick <= 0) { r.lzTick += LzTickT; LzBurn(1); }
+                if (r.lzAwkT > 0) r.lzAwkT -= dt;
+                while (r.lzTick <= 0) { r.lzTick += LzTickT; LzBurn(r.lzAwkT > 0 ? 2 : 1); int sd = FLv('b'); if (sd > 0) { LzBurn(0.25 * sd, 0.2); LzBurn(0.25 * sd, -0.2); } }   // 🔫 측면 광선
                 if (r.lzProc <= 0) { r.lzProc += Gap * 0.5; Procs(); }        // 보조 무기 — 빔이 나가는 동안 기본 공격과 비슷한 빈도로
-                if (r.lzBeam <= 0) { r.lzBeam = 0; r.lzCharge = 0; }
+                if (r.lzBeam <= 0) { r.lzBeam = 0; r.lzCharge = 0; r.lzAwkT = 0; if (FLv('a') > 0) { r.lzLinger = 0.6; r.lzLTick = 0; } }   // 🔫 잔광
                 return;
             }
+            if (r.lzLinger > 0) { r.lzLinger -= dt; r.lzLTick -= dt; if (r.lzLTick <= 0) { r.lzLTick += 0.15; LzBurn(0.3 * FLv('a')); } }   // 🔫 잔광 — 마지막 빔 자리
             bool held = LzHeld && r.fuel > 0;
-            if (!held) { r.lzCharge = Math.Max(0, r.lzCharge - dt * 3 / LzChargeT); return; }
-            r.lzCharge += dt / LzChargeT * (1 + SpinMax * SpinFrac) * (1 + Part("charge"));   // 🔩 고속 사출구           // 🔥 예열 포신이 있으면 더 빨리 찬다
+            if (!held) { r.lzCharge = Math.Max(0, r.lzCharge - dt * 3 / LzChargeT * Math.Max(0, 1 - 0.35 * FLv('c'))); return; }   // 🔫 축전 유지
+            r.lzCharge += dt / LzChargeT * (1 + SpinMax * SpinFrac) * (1 + Part("charge")) / (1 - 0.06 * Lv("m2_rate"));   // 🔫 11-08 고속 충전이 레이저 충전에도   // 🔩 고속 사출구           // 🔥 예열 포신이 있으면 더 빨리 찬다
             r.fuel = Math.Max(0, r.fuel - ShotFuel * dt * 0.5);
-            if (r.lzCharge >= 1) { r.lzCharge = 1; r.lzBeam = LzBeamT; r.lzTick = 0; r.lzProc = 0; DbgFire++; }
+            if (r.lzCharge >= 1) { r.lzCharge = 1; r.lzBeam = LzBeamT; r.lzTick = 0; r.lzProc = 0; DbgFire++; MainShotAfter(); }   // 🔫 이중 방출 · 각성
         }
 
         /// <summary>빔 한 번 태우기 — 청소선에서 조준 방향으로 화면 끝까지, 굵기 안의 잔해 전부</summary>
-        void LzBurn(double mul)
+        void LzBurn(double mul, double rot = 0)
         {
             var r = R;
             double sx = ShipX, sy = ShipY, dx = r.ax - sx, dy = r.ay - sy, L = Math.Sqrt(dx * dx + dy * dy) + 1e-6; dx /= L; dy /= L;
+            if (rot != 0) { double c = Math.Cos(rot), s = Math.Sin(rot), ndx = dx * c - dy * s; dy = dx * s + dy * c; dx = ndx; Emit(SwEv.Bolt, sx, sy, 0, 0, null, sx + dx * 700, sy + dy * 700); }   // 🔫 측면 광선 — 옆으로 꺾은 약한 광선 (번개 선으로 그림)
             bool crit = Rnd() < Crit, any = false; double per = Pow * LzK * mul * (crit ? CritX : 1), hw = LzHalfW;
             for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
             {

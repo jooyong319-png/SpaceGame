@@ -230,14 +230,43 @@ namespace SalvageRun.Orbit.Sim
             N("f_frost", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("서리 포"), Loc.T("조준점에 서리 원 폭발 · 언 잔해는 직격 피해 2배 (폭발 제외), 언 채 부서지면 산산조각 나 주변 타격"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 5번 주포 · 여섯 중 하나 · 값 임시
             N("f_clus", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("분열 포탄"), Loc.T("포탄이 조준점에 떨어져 폭발 후 파편 4개로 분열 · 몰린 곳에 강함. 낙하 중 잔해가 움직임"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 6번 주포 · 여섯 중 하나 · 값 임시
             N("f_laser", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("충전 레이저"), Loc.T("누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 7번 주포 · 여섯 중 하나 · 값 임시
+            N("fh_a", "claw", Loc.T("강철 관통"), Loc.T("첫 대상부터 단계만큼은 튀어도 안 약해짐 (1 · 2 · 3번째까지)"), new[] { "f_harpoon" }, 1, 800, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fh_b", "claw", Loc.T("반동 회수"), Loc.T("튈 때마다 약해지는 정도 −25% (단계마다)"), new[] { "fh_a" }, 1, 6000, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fh_c", "claw", Loc.T("귀환 작살"), Loc.T("다 튀고 나면 첫 대상으로 돌아와 한 번 더 (단계마다 +1)"), new[] { "fh_b" }, 1, 40000, 1.8, 2, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fh_x", "claw", Loc.T("✨ 각성 · 작살 폭우"), Loc.T("각성 게이지가 차면 둘레 잔해 여섯에 강화 작살 (주포로 맞히고 부수면 참)"), new[] { "fh_c" }, 1, 300000, 1.8, 1, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("ft_a", "claw", Loc.T("잔류 전하"), Loc.T("구체가 더 오래 머물고 번개 한 줄 더 (단계마다)"), new[] { "f_tesla" }, 1, 800, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("ft_b", "claw", Loc.T("집중 방전"), Loc.T("번개 피해 +20% (단계마다) · 둘레 잔해가 둘 이하면 두 배로"), new[] { "ft_a" }, 1, 6000, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("ft_c", "claw", Loc.T("연쇄 폭발"), Loc.T("구체가 터진 자리에 늦은 폭발 한 번 더 (단계마다 세게)"), new[] { "ft_b" }, 1, 40000, 1.8, 2, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("ft_x", "claw", Loc.T("✨ 각성 · 뇌운 핵"), Loc.T("각성 게이지가 차면 강화 구체 셋이 번개를 뿌리고 터짐"), new[] { "ft_c" }, 1, 300000, 1.8, 1, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fm_a", "claw", Loc.T("분산 유도"), Loc.T("한 번에 미사일 +1발 (단계마다) · 깨진 표적의 미사일은 다시 찾음"), new[] { "f_missile" }, 1, 800, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fm_b", "claw", Loc.T("관통 탄두"), Loc.T("미사일 피해 +15% (단계마다) · 관문엔 +30% 더"), new[] { "fm_a" }, 1, 6000, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fm_c", "claw", Loc.T("후속 탄두"), Loc.T("맞은 자리에 작은 늦은 폭발 (단계마다 크고 세게)"), new[] { "fm_b" }, 1, 40000, 1.8, 2, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fm_x", "claw", Loc.T("✨ 각성 · 포화 발사"), Loc.T("각성 게이지가 차면 강화 미사일 일제 사격 세 번"), new[] { "fm_c" }, 1, 300000, 1.8, 1, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("ff_a", "claw", Loc.T("급속 냉각"), Loc.T("언 시간 +0.5초 · 서리 피해 +10% (단계마다)"), new[] { "f_frost" }, 1, 800, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("ff_b", "claw", Loc.T("빙점 균열"), Loc.T("관문에 서리 피해 +30% (단계마다)"), new[] { "ff_a" }, 1, 6000, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("ff_c", "claw", Loc.T("빙쇄 전파"), Loc.T("언 잔해가 깨지면 더 넓게 · 세게 · 둘레도 얼림"), new[] { "ff_b" }, 1, 40000, 1.8, 2, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("ff_x", "claw", Loc.T("✨ 각성 · 절대영도"), Loc.T("각성 게이지가 차면 아주 넓은 서리 폭발"), new[] { "ff_c" }, 1, 300000, 1.8, 1, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fc_a", "claw", Loc.T("파편 관통"), Loc.T("파편 폭발 범위 +5 (단계마다) · 뒤쪽까지"), new[] { "f_clus" }, 1, 800, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fc_b", "claw", Loc.T("집중 파쇄"), Loc.T("관문 근처에 쏘면 관문에 파편 폭발 +1 (단계마다)"), new[] { "fc_a" }, 1, 6000, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fc_c", "claw", Loc.T("이차 분열"), Loc.T("파편이 터질 때 작은 파편 +1 (단계마다)"), new[] { "fc_b" }, 1, 40000, 1.8, 2, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fc_x", "claw", Loc.T("✨ 각성 · 파쇄 성운"), Loc.T("각성 게이지가 차면 큰 포탄 하나와 둘레 고리 포탄"), new[] { "fc_c" }, 1, 300000, 1.8, 1, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fl_a", "claw", Loc.T("잔광"), Loc.T("빔이 끝난 뒤 그 자리에 잠깐 지속 피해 (단계마다 세게)"), new[] { "f_laser" }, 1, 800, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fl_b", "claw", Loc.T("측면 광선"), Loc.T("빔이 나가는 동안 좌우에 약한 광선 둘 (단계마다 세게)"), new[] { "fl_a" }, 1, 6000, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fl_c", "claw", Loc.T("축전 유지"), Loc.T("손을 떼도 충전이 덜 빠짐 (단계마다 −35%)"), new[] { "fl_b" }, 1, 40000, 1.8, 2, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("fl_x", "claw", Loc.T("✨ 각성 · 천공광"), Loc.T("각성 게이지가 차면 아주 굵은 빔이 오래"), new[] { "fl_c" }, 1, 300000, 1.8, 1, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
+            N("m3_gate", "claw", Loc.T("관문 공략"), Loc.T("관문에 주포를 이어 맞히면 피해가 쌓임 (한 번에 +3% · 단계마다 · 20번까지)"), new[] { "t_main" }, 1, 3000, 1.8, 3, 0, 0),   // 🔫 11-08 후기 · 값 임시
+            N("m3_twin", "claw", Loc.T("이중 방출"), Loc.T("주포 몇 발마다 한 번 더 (5 · 4 · 3발마다)"), new[] { "m3_gate" }, 1, 20000, 1.8, 3, 0, 0),   // 🔫 11-08 후기 · 값 임시
+            N("m3_heat", "claw", Loc.T("잔열 회수"), Loc.T("주포로 부수면 연료 +0.06초 (단계마다) · 판마다 1.5 · 2 · 2.5초까지"), new[] { "t_main" }, 1, 3000, 1.8, 3, 0, 0),   // 🔫 11-08 후기 · 값 임시
+            N("m3_awk", "claw", Loc.T("각성 축전"), Loc.T("각성 게이지 +25% 빠르게 (단계마다)"), new[] { "m3_heat" }, 1, 20000, 1.8, 2, 0, 0),   // 🔫 11-08 후기 · 값 임시
+            N("m3_core", "claw", Loc.T("★ 노심 해방"), Loc.T("각성이 두 배로 · 게이지 +50% 빠르게"), new[] { "m3_awk" }, 1, 3000000, 1, 1, 0, 0),   // 🔫 11-08 후기 · 값 임시
         };
-        public const int NodeCount = 160;   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
+        public const int NodeCount = 189;   // 11-08 형태 전용 24 · 후기 5   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건") };
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
-        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "t_main", "k_claw" }, { "f_harpoon", "c_double" }, { "f_tesla", "w_whip" }, { "f_missile", "w_orb" }, { "f_frost", "c_rad" }, { "f_clus", "b_br" }, { "f_laser", "c_spd" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
+        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "t_main", "k_claw" }, { "fh_a", "c_double" }, { "fh_b", "c_spd" }, { "fh_c", "b_chain" }, { "fh_x", "k_claw" }, { "ft_a", "c_double" }, { "ft_b", "c_spd" }, { "ft_c", "b_chain" }, { "ft_x", "k_claw" }, { "fm_a", "c_double" }, { "fm_b", "c_spd" }, { "fm_c", "b_chain" }, { "fm_x", "k_claw" }, { "ff_a", "c_double" }, { "ff_b", "c_spd" }, { "ff_c", "b_chain" }, { "ff_x", "k_claw" }, { "fc_a", "c_double" }, { "fc_b", "c_spd" }, { "fc_c", "b_chain" }, { "fc_x", "k_claw" }, { "fl_a", "c_double" }, { "fl_b", "c_spd" }, { "fl_c", "b_chain" }, { "fl_x", "k_claw" }, { "m3_gate", "c_crit" }, { "m3_twin", "c_double" }, { "m3_heat", "c_fuel" }, { "m3_awk", "c_over" }, { "m3_core", "k_claw" }, { "f_harpoon", "c_double" }, { "f_tesla", "w_whip" }, { "f_missile", "w_orb" }, { "f_frost", "c_rad" }, { "f_clus", "b_br" }, { "f_laser", "c_spd" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11 };          // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이)
         // ───────────────────────── 정비소 트리 자리 (손으로 격자에 놓았다 · 시안 https://claude.ai/artifact/NLZseBQWXKMGfuAmFDFJcR)
@@ -252,12 +281,41 @@ namespace SalvageRun.Orbit.Sim
             { "m2_rate", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 3, dx = 1, dy = 0 } },
             { "m2_lens", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 4, dx = -1, dy = 0 } },
             { "m2_fuel", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 4, dx = 1, dy = 0 } },
-            { "f_harpoon", new TreeSpot { par = "t_main", tile = 1, x = -3, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_tesla", new TreeSpot { par = "t_main", tile = 1, x = -2, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_missile", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_frost", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_clus", new TreeSpot { par = "t_main", tile = 1, x = 3, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_laser", new TreeSpot { par = "t_main", tile = 1, x = 4, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄   // 🌳 칩 바로 아래 (빈 줄)
+            { "f_harpoon", new TreeSpot { par = "t_main", tile = 1, x = -10, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_tesla", new TreeSpot { par = "t_main", tile = 1, x = -7, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_missile", new TreeSpot { par = "t_main", tile = 1, x = -6, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_frost", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_clus", new TreeSpot { par = "t_main", tile = 1, x = 6, y = 6, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_laser", new TreeSpot { par = "t_main", tile = 1, x = 10, y = 6, dx = 0, dy = 1 } },
+            { "fh_a", new TreeSpot { par = "f_harpoon", tile = 1, x = -10, y = 7, dx = -1, dy = 0 } },
+            { "fh_b", new TreeSpot { par = "fh_a", tile = 1, x = -10, y = 8, dx = -1, dy = 0 } },
+            { "fh_c", new TreeSpot { par = "fh_b", tile = 1, x = -10, y = 9, dx = -1, dy = 0 } },
+            { "fh_x", new TreeSpot { par = "fh_c", tile = 1, x = -10, y = 10, dx = -1, dy = 0 } },
+            { "ft_a", new TreeSpot { par = "f_tesla", tile = 1, x = -7, y = 7, dx = -1, dy = 0 } },
+            { "ft_b", new TreeSpot { par = "ft_a", tile = 1, x = -7, y = 8, dx = -1, dy = 0 } },
+            { "ft_c", new TreeSpot { par = "ft_b", tile = 1, x = -7, y = 9, dx = -1, dy = 0 } },
+            { "ft_x", new TreeSpot { par = "ft_c", tile = 1, x = -7, y = 10, dx = -1, dy = 0 } },
+            { "fm_a", new TreeSpot { par = "f_missile", tile = 1, x = -6, y = 7, dx = 1, dy = 0 } },
+            { "fm_b", new TreeSpot { par = "fm_a", tile = 1, x = -6, y = 8, dx = 1, dy = 0 } },
+            { "fm_c", new TreeSpot { par = "fm_b", tile = 1, x = -6, y = 9, dx = 1, dy = 0 } },
+            { "fm_x", new TreeSpot { par = "fm_c", tile = 1, x = -6, y = 10, dx = 1, dy = 0 } },
+            { "ff_a", new TreeSpot { par = "f_frost", tile = 1, x = -1, y = 7, dx = -1, dy = 0 } },
+            { "ff_b", new TreeSpot { par = "ff_a", tile = 1, x = -1, y = 8, dx = -1, dy = 0 } },
+            { "ff_c", new TreeSpot { par = "ff_b", tile = 1, x = -1, y = 9, dx = -1, dy = 0 } },
+            { "ff_x", new TreeSpot { par = "ff_c", tile = 1, x = -1, y = 10, dx = -1, dy = 0 } },
+            { "fc_a", new TreeSpot { par = "f_clus", tile = 1, x = 6, y = 7, dx = 1, dy = 0 } },
+            { "fc_b", new TreeSpot { par = "fc_a", tile = 1, x = 6, y = 8, dx = 1, dy = 0 } },
+            { "fc_c", new TreeSpot { par = "fc_b", tile = 1, x = 6, y = 9, dx = 1, dy = 0 } },
+            { "fc_x", new TreeSpot { par = "fc_c", tile = 1, x = 6, y = 10, dx = 1, dy = 0 } },
+            { "fl_a", new TreeSpot { par = "f_laser", tile = 1, x = 10, y = 7, dx = 1, dy = 0 } },
+            { "fl_b", new TreeSpot { par = "fl_a", tile = 1, x = 10, y = 8, dx = 1, dy = 0 } },
+            { "fl_c", new TreeSpot { par = "fl_b", tile = 1, x = 10, y = 9, dx = 1, dy = 0 } },
+            { "fl_x", new TreeSpot { par = "fl_c", tile = 1, x = 10, y = 10, dx = 1, dy = 0 } },
+            { "m3_gate", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 2, dx = -1, dy = 0 } },
+            { "m3_twin", new TreeSpot { par = "m3_gate", tile = 3, x = -4, y = 2, dx = -1, dy = 0 } },
+            { "m3_heat", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 2, dx = 1, dy = 0 } },
+            { "m3_awk", new TreeSpot { par = "m3_heat", tile = 3, x = 4, y = 2, dx = 1, dy = 0 } },
+            { "m3_core", new TreeSpot { par = "m3_awk", tile = 2, x = 6, y = 2, dx = 1, dy = 0 } },   // 🔫 주포 형태 — 칩 아래 빈 줄   // 🌳 칩 바로 아래 (빈 줄)
             { "c_rad", new TreeSpot { par = "c_pow", tile = 1, x = -2, y = -1, dx = -1, dy = 0 } },
             { "c_spd", new TreeSpot { par = "c_pow", tile = 1, x = -2, y = 1, dx = -1, dy = 0 } },
             { "c_fuel", new TreeSpot { par = "R", tile = 0, x = 2, y = 0, dx = 1, dy = 0 } },
