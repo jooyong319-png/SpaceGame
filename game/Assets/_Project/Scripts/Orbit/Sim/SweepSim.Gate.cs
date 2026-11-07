@@ -74,11 +74,19 @@ namespace SalvageRun.Orbit.Sim
         }
         // ✍ 할부 계약 사은품 — 새 회사마다 케슬러 그룹 주식 (첫 청구서 정도 · 10-02 · 시안 XbhugR76DmgJ5myAa7iz41)
         public static readonly (string id, double amt)[] HireGift = { ("kes", 30), ("ship", 30) };
-        public bool SignHire() { if (S.hired) return false; S.hired = true; foreach (var g in HireGift) GiftShares(g.id, g.amt, false); return true; }
+        public bool SignHire() { if (S.hired) return false; S.hired = true; if (NoStocks) { S.freeTix += 3; return true; } foreach (var g in HireGift) GiftShares(g.id, g.amt, false); return true; }
         void GateBroken(Junk d)
         {
             int next = OrbitOrder[Frontier + 1];
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.keys++; S.gateStage = true;   // 🎁 이번 스테이지 보상은 한 구간 위
+            if (NoStocks)
+            {   // 🎟 11-07 주식을 뺀 뒤 — 공로주 자리에 공짜 복권 세 장
+                S.freeTix += 3;
+                Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 코어 +1 · 공짜 복권 +3"));
+                Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 항로"));
+                AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + (Loc.En ? "" : Ga(GateName)) + Loc.T("이(가) 부서졌다. ").Replace("이(가)", "") + Orbits[next].name + Loc.T(" 항로가 열렸다."));
+                return;
+            }
             double bonus = Math.Max(S.runAvg * 3, BillAmount * 0.3);
             string gid = GateStock[Math.Min(Frontier, GateStock.Length - 1)]; int gsi = Array.FindIndex(Market.Defs, x => x.id == gid);
             string gnm = gsi >= 0 ? Market.Defs[gsi].name : "";

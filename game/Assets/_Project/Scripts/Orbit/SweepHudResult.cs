@@ -162,7 +162,7 @@ namespace SalvageRun.Orbit
             // 아래 버튼 셋 — [정비고로] [청구서] [계속]
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
             BillButton(new Rect(x0 + (w + gap) / 2, yb, w, 66));                // 🧭 11-07 결과 다음은 증권 하나 — 정비고 · 조종실은 증권을 거쳐서
-            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), Loc.T("증권으로 ▸"), bigBtn)) GoFlow(4);
+            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), sim.StockOpen ? Loc.T("증권으로 ▸") : Loc.T("정비고로 ▸"), bigBtn)) GoFlow(4);
             GUI.matrix = mBase;
         }
 
@@ -221,7 +221,7 @@ namespace SalvageRun.Orbit
         void FlowBottom()
         {
             float y = 512;
-            if (Bt(new Rect(ox + 700, y, 246, 62), Loc.T("증권으로 ▸"), bigBtn)) GoFlow(4);   // 🧭 11-07
+            if (Bt(new Rect(ox + 700, y, 246, 62), sim.StockOpen ? Loc.T("증권으로 ▸") : Loc.T("정비고로 ▸"), bigBtn)) GoFlow(4);   // 🧭 11-07
         }
 
     }

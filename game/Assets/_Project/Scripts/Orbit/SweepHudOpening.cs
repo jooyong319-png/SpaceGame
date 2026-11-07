@@ -15,13 +15,14 @@ namespace SalvageRun.Orbit
         public bool OpeningOn => openT >= 0;
         const float OpenPress = 0.6f, OpenSpread = 1.1f, OpenSettle = 3.2f, OpenOut = 4.2f, OpenEnd = 4.6f;
 
+        public void TestOpening() => OpeningStart(false);   // 에디터 시험용
         void OpeningStart(bool quick)
         {
             if (gtiles == null) BuildGraph();
             int n = gtiles.Count;
             var kids = new List<int>[n]; int root = -1;
             openIn = new bool[n]; int zo = sim.ZoneOpen;   // 11-07 사장님 「처음 스킬 열리는 애니 이상함」 — 회로 배치에선 트리 전체가 화면 밖으로 사선을 그었다 → 열린 행성 칸만 · 직각 선 · 칩 가운데
-            for (int i = 0; i < n; i++) openIn[i] = gtiles[i].stat < 0 || SweepSim.Zone[gtiles[i].stat] <= zo && !SweepSim.Nodes[gtiles[i].stat].id.StartsWith("p_");   // 행성 칸은 그림이 없어 빈 네모로 보였다
+            for (int i = 0; i < n; i++) openIn[i] = gtiles[i].stat < 0 || !SweepSim.Nodes[gtiles[i].stat].id.StartsWith("p_") && !SweepSim.Retired(gtiles[i].stat) && Mathf.Abs(gtiles[i].cell.x) < 100;   // x 300~ 은 치워 둔 자리 (★ 연타 장인 등)   // 11-07 사장님 「스킬 전체를 보여 줘야」 → 행성 구역 상관없이 트리 전체 (선은 직각이라 사선 문제 없음)   // 행성 칸은 그림이 없어 빈 네모로 보였다
             for (int i = 0; i < n; i++) { if (gtiles[i].stat < 0) root = i; if (gtiles[i].lpar >= 0 && openIn[i] && openIn[gtiles[i].lpar]) (kids[gtiles[i].lpar] ??= new List<int>()).Add(i); }
             openDepth = new int[n]; for (int i = 0; i < n; i++) openDepth[i] = -1;
             int maxD = 1;
@@ -42,7 +43,7 @@ namespace SalvageRun.Orbit
         void OpeningEnd()
         {
             openT = -1; openSparks.Clear();
-            hireFlyT = Time.unscaledTime; newStockBadge = SweepSim.HireGift.Length;   // 원래 계약 뒤 순서 — 사은품 주식이 날아가고 윤 대리 대사
+            if (!SweepSim.NoStocks) { hireFlyT = Time.unscaledTime; newStockBadge = SweepSim.HireGift.Length; }   // 원래 계약 뒤 순서 — 사은품 주식이 날아가고 윤 대리 대사
             DlgStart(openQuick ? "re2" : "pro2", openQuick);
         }
 

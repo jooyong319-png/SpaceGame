@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
                     text = () => tutTileK >= 0 ? Loc.T("노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.") : Loc.T("오르브가 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.") });
                 tutSteps.Add(new TutStep { who = "go", hole = () => tutBayPanel, text = () => Loc.T("칸을 사면 *계열 점수*가 쌓여. 3 · 6 · 9점마다 보너스가 붙는다.") });
                 tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.") });
-                tutSteps.Add(new TutStep { who = "go", hole = () => TutChain ? TabRect(false) : TabRect(true), text = () => TutChain ? Loc.T("다음은 *증권*이다. 왼쪽 탭, 한 주임한테 데려다주지.") : Loc.T("다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.") });   // 11-07 증권은 정비고 왼쪽
+                tutSteps.Add(new TutStep { who = "go", hole = () => TutChain && sim.StockOpen ? TabRect(false) : TabRect(true), text = () => TutChain && sim.StockOpen ? Loc.T("다음은 *증권*이다. 왼쪽 탭, 한 주임한테 데려다주지.") : Loc.T("다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.") });   // 11-07 증권은 정비고 왼쪽
             }
             tutSteps[0].enter?.Invoke();
         }
@@ -53,14 +53,15 @@ namespace SalvageRun.Orbit
             else if (tutId == "bay") Flag("dlg:bay");
             tutId = null; tutSteps = null; tutTalkKey = null;
             if (!TutChain) return;                                              // 🎓 11-04 첫 시작 이어 보기 — 정비고 → 증권 → 조종실
-            if (!sim.M.flags.Contains("dlg:stock")) GoFlow(4);
+            if (!StockDone) GoFlow(4);
             else { sim.M.flags.Remove("tour:chain"); GoFlow(2); }
         }
         /// <summary>11-04 사장님 「처음 NPC 말 끝나고 자연스럽게 스킬 → 증권」 — 첫 회사 계약 대사(pro2)가 끝나면 정비고로 데려간다</summary>
         bool TutChain => sim.M.flags.Contains("tour:chain");
+        bool StockDone => !sim.StockOpen || sim.M.flags.Contains("dlg:stock");   // 🚫 11-07 주식을 끄면 증권 튜토리얼은 본 것으로
         void TutChainBegin()
         {
-            if (sim.M.company > 1 || sim.S.runs > 0 || sim.M.flags.Contains("dlg:bay") && sim.M.flags.Contains("dlg:stock")) return;
+            if (sim.M.company > 1 || sim.S.runs > 0 || sim.M.flags.Contains("dlg:bay") && StockDone) return;
             sim.M.flags.Add("tour:chain"); GoFlow(sim.M.flags.Contains("dlg:bay") ? 4 : 3);
         }
         /// <summary>건너뛰기 — 이어 보기 중이면 남은 튜토리얼까지 다 넘기고 조종실로</summary>

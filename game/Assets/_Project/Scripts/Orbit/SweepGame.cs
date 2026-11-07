@@ -91,6 +91,7 @@ namespace SalvageRun.Orbit
                 SweepHud.ApplyScreen();                                                 // 🖥 09-27 설정에 저장한 화면 · 창 크기로 (처음엔 전체 화면)
             }
             Load();
+            if (sim != null && !sim.StockOpen) { sim.CloseStocks(); Save(); }   // 🚫 11-07 주식 끔 — 옛 저장의 주식 · 레버리지는 돈으로
             if (sim != null && sim.S.sdOn && sim.S.sdCatch) { sim.CatchBetSettle(); Save(); }   // 🎰 11-07 돌려 보기에 건 채로 껐다 켜면 돌려 볼 시간이 없어 결판이 안 나고 증권에 갇혔다 → 그 자리 손익으로 정산
             cam = Camera.main;
             if (cam == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; cam = go.AddComponent<Camera>(); }
@@ -259,7 +260,7 @@ namespace SalvageRun.Orbit
             {
                 if (Application.isEditor && kb.f2Key.wasPressedThisFrame) timeScale = timeScale > 1f ? 1f : 3f;   // 🔧 3배속은 시험용 — 출시 빌드에선 안 된다
                 if (kb.mKey.wasPressedThisFrame && OrbitSfx.I != null) OrbitSfx.I.ToggleMute();
-                if (kb.sKey.wasPressedThisFrame && hud != null) { if (sim.R.over) { if (hud.ModalUp) { } else if (hud.flow == 2) hud.GoFlow(4); else if (hud.flow == 4) hud.GoFlow(2); } }   // 📈 11-07 출동 중엔 증권을 볼 수 없다   // 📈 판 중 = 주식 창 · 조종실 = 증권 방
+                if (kb.sKey.wasPressedThisFrame && hud != null && sim.StockOpen) { if (sim.R.over) { if (hud.ModalUp) { } else if (hud.flow == 2) hud.GoFlow(4); else if (hud.flow == 4) hud.GoFlow(2); } }   // 📈 11-07 출동 중엔 증권을 볼 수 없다   // 📈 판 중 = 주식 창 · 조종실 = 증권 방
             }
             ReadAim();
             if (hud != null && sim != null)

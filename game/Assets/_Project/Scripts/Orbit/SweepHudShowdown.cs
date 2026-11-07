@@ -25,7 +25,7 @@ namespace SalvageRun.Orbit
                 bool won = sdRes == 1 || sdRes == 2 && sdResPay >= sdResStake; OrbitSfx.Play(won ? "buy" : "blast", 0.9f); if (won) game.creditPulse = 1; game.Save();
             }
             if (!SdOn) return;
-            if (sim.S.sdOn && flow != 4 && !lobby) GoFlow(4);                   // 껐다 켜도 걸려 있으면 증권으로
+            if (sim.StockOpen && sim.S.sdOn && flow != 4 && !lobby) GoFlow(4);                   // 껐다 켜도 걸려 있으면 증권으로
             var ev = Event.current;
             if (ev.isMouse || ev.isKey || ev.type == EventType.ScrollWheel)
             {

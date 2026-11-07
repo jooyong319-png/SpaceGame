@@ -33,6 +33,7 @@ namespace SalvageRun.Orbit
         public bool postRun;                                                  // 🧭 11-07 사장님 「출동 → 결과 → 증권 → 정비고 → 조종실 반드시」 — 조종실에 닿으면 풀림
         public void GoFlow(int to)
         {
+            if (to == 4 && !sim.StockOpen) to = 3;                            // 🚫 11-07 주식 끔 — 증권으로 가던 길은 정비고로
             if (to == 2) postRun = false;
             sdResT = -1; payHold = 0;                                          // 11-07 GPT — 레버리지 결과 판 · 납부 게이지는 방을 옮기면 닫힘
             lobby = false;
@@ -65,7 +66,7 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
                     bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 10-07 모니터 테 안으로
                     // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
-                    if (NavTab(false, Loc.T("증권으로"), "", new Color(0.62f, 0.94f, 0.75f))) GoFlow(4);   // 🧭 증권은 정비고 왼쪽 · 11-07 사장님 「출동 뒤 정비고에서 증권 단추가 안 보임」 → 출동 뒤에도 돌아갈 수 있게
+                    if (sim.StockOpen && NavTab(false, Loc.T("증권으로"), "", new Color(0.62f, 0.94f, 0.75f))) GoFlow(4);   // 🧭 증권은 정비고 왼쪽 · 11-07 사장님 「출동 뒤 정비고에서 증권 단추가 안 보임」 → 출동 뒤에도 돌아갈 수 있게
                     if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 조종실 오른쪽
                 }
                 else if (f == 5)
@@ -75,7 +76,7 @@ namespace SalvageRun.Orbit
                     // 가게 안내 줄은 뺐다 — 카드 머리를 덮었고, 고 영감 대화(dlg:shop)가 같은 말을 한다 (09-26)
                     if (NavTab(false, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 맨 오른쪽 — 왼쪽 옆이 조종실
                 }
-                else { StockRoom(); if (flow == 4 && sim.StockOpen && tutId == null) GuideOnce("stock", Loc.T("출동 외 시세 변동 · 출동 중 장 마감")); }
+                else if (sim.StockOpen) { StockRoom(); if (flow == 4 && sim.StockOpen && tutId == null) GuideOnce("stock", Loc.T("출동 외 시세 변동 · 출동 중 장 마감")); }
             }
             GUI.matrix = m0;
         }

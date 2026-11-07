@@ -37,12 +37,12 @@ namespace SalvageRun.Orbit
                         Loc.T("yoon|청구서는 *열두 장*. 대출로 낸 건 빚이 따로 남아. 그건 직접 갚아야 해."),
                         Loc.T("yoon|그럼 계약서부터. 여기 서명.") } },
                     { "pro2", new[] {                                             // ✍ 계약서에 서명한 뒤 (10-02)
-                        Loc.T("yoon|그건 사은품. 우리 그룹 주식이야. *출동 밖에서 증권에 가면* 팔 수 있어. 청구서 낼 때 보태든가."),
+                        Loc.T("yoon|그건 사은품. *공짜 복권* 세 장. 운 좋으면 청구서 낼 때 보탬이 될지도."),
                         Loc.T("yoon|가운데 노란 단추가 *출동*. 나가면 *마우스 왼쪽 단추로 사격*해. 잔해를 부수면 오르브가 되고."),
                         Loc.T("yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게."),
-                        Loc.T("yoon|나가기 전에 *증권*이랑 *정비고*부터 둘러봐. 데려다줄게.") } },   // 🎓 11-04 끝나면 정비고 → 증권 튜토리얼로 이어진다
+                        Loc.T("yoon|나가기 전에 *정비고*부터 둘러봐. 데려다줄게.") } },   // 🎓 11-04 끝나면 정비고 → 증권 튜토리얼로 이어진다
                     { "re1", new[] { Loc.T("yoon|또 왔네. 같은 배, 같은 조건. 서명만 해.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
-                    { "re2", new[] { Loc.T("yoon|사은품도 그대로. 우리 주식은 망해도 또 줘. 그게 영업이거든.") } },   // 계약서 뒤
+                    { "re2", new[] { Loc.T("yoon|사은품도 그대로. 공짜 복권 세 장. 망해도 또 줘. 그게 영업이거든.") } },   // 계약서 뒤
                     { "stock", new[] {
                         Loc.T("han|궤도 증권 한 주임입니다! 케슬러 사은품 주식, 잘 들어와 있네요 대표님."),
                         Loc.T("han|종목은 여덟 개. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요."),
@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit
                     // 🧭 10-19 사장님 소감 6 · 7 · 9 — 첫 출동 뒤 정비고 → 증권 → 출동 안내 · 정비고 첫 설명 · 상인 온 날 가게부터
                     { "tour1", new[] {
                         Loc.T("yoon|첫 출동 수고했어. 번 오르브는 *정비고*에서 스킬로 바꿔. 청구서 낼 오르브는 남겨 두고."),
-                        Loc.T("yoon|먼저 *[증권으로]*. 주식 확인하고 나면 정비고로 가면 돼.") } },
+                        Loc.T("yoon|결과 화면에서 *[정비고로]*. 다 찍었으면 조종실로 돌아와 다시 출동.") } },
                     { "bay", new[] {
                         Loc.T("go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지."),
                         Loc.T("go|노란 틀이 붙은 칸이 *지금 살 수 있는 칸*. 마우스를 올리면 *칸 옆에 설명*이 뜨고, *누르면 바로 산다*."),
@@ -121,7 +121,7 @@ namespace SalvageRun.Orbit
                         Loc.T("yoon|쓰레기가 늘면 청소선이 더 필요하고, 청소선이 늘면 대출도 늘죠. …저희 그룹은 *양쪽에서* 다 벌어요."),
                         Loc.T("yoon|못 들은 걸로 해 주세요. 저는 창구 직원일 뿐이니까.") } },
                     { "b7", new[] { Y(7),
-                        Loc.T("han|대표님, 한 주임이에요! 케슬러 금융 주식 보셨어요?"),
+                        Loc.T("han|대표님, 한 주임이에요! 케슬러 금융 소식 들으셨어요?"),
                         Loc.T("han|청소선 대출이 늘 때마다 오른대요. *쓰레기가 많을수록 돈 버는 회사*라니, 웃기죠?"),
                         Loc.T("han|…웃으면 안 되나? 헤헤.") } },
                     { "b8", new[] { Y(8),
@@ -225,7 +225,7 @@ namespace SalvageRun.Orbit
             }
             if (sim.M.won) return;
             if (TutChain && sim.S.runs > 0) sim.M.flags.Remove("tour:chain");
-            else if (TutChain && flow == 2 && tutId == null && !OfferUp) { GoFlow(sim.M.flags.Contains("dlg:bay") ? 4 : 3); return; }   // 🎓 11-04 이어 보기 도중 껐다 켜면 조종실로 돌아와 설명 없이 출동할 수 있었다
+            else if (TutChain && flow == 2 && tutId == null && !OfferUp) { if (sim.M.flags.Contains("dlg:bay") && StockDone) sim.M.flags.Remove("tour:chain"); else GoFlow(sim.M.flags.Contains("dlg:bay") ? 4 : 3); return; }   // 🎓 11-04 이어 보기 도중 껐다 켜면 조종실로 돌아와 설명 없이 출동할 수 있었다
             if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터 (10-02)
             if (!sim.S.merchant) merchGreeted = false;                          // 🧳 10-19 사장님 소감 6 「상인이 왔으면 가게부터 · NPC 가 말해야」
             else if (!merchGreeted && sim.ShopOpen && (flow == 1 || flow == 2) && (sim.S.offer == null || sim.S.offer.Count == 0) && paidT <= 0 && !certOpen && !loanOpen && !lottoOpen && !newsOpen)
@@ -235,7 +235,7 @@ namespace SalvageRun.Orbit
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
             if (dlgId == null && DlgNow && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 (오래 한 저장에 「첫 출동 수고했어」가 떴다)   // 🧭 첫 출동 뒤 — 정비고부터
-            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs >= 2 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && !sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("dlg:stock")) { sim.M.flags.Add("tour:stock"); DlgStart("tour2"); }
+            if (dlgId == null && flow == 2 && dlgWindow && sim.StockOpen && sim.S.runs >= 2 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && !sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("dlg:stock")) { sim.M.flags.Add("tour:stock"); DlgStart("tour2"); }
             if (dlgId != null) return;
             if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 10-31 정비고에서 신문을 열면 아래 flow 3 에 걸려 영영 안 나왔다
             else if (flow == 3) { if (!sim.M.flags.Contains("dlg:bay")) TutStart("bay"); }   // 🎓 11-04 대사 5줄 → 직접 해 보는 튜토리얼   // 🧭 정비고 첫 설명 (10-19 소감 7)

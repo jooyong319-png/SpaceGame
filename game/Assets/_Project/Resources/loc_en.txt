@@ -2569,3 +2569,13 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 주포 특화	Main gun focus
 고르지 않음	Not chosen
 주포 하나를 끝까지	One main gun, all the way
+정비고로 ▸	To Workshop ▸
+ 항로 · 코어 +1 · 공짜 복권 +3	 route · core +1 · free tickets +3
+yoon|그건 사은품. *공짜 복권* 세 장. 운 좋으면 청구서 낼 때 보탬이 될지도.	yoon|That's a gift. Three *free lottery tickets*. With luck, they might help with a bill.
+yoon|나가기 전에 *정비고*부터 둘러봐. 데려다줄게.	yoon|Before you head out, take a look at the *Workshop*. I'll take you.
+yoon|사은품도 그대로. 공짜 복권 세 장. 망해도 또 줘. 그게 영업이거든.	yoon|Same gift, too. Three free tickets. Go bust and we give them again. That's sales.
+yoon|결과 화면에서 *[정비고로]*. 다 찍었으면 조종실로 돌아와 다시 출동.	yoon|Hit *[To Workshop]* on the results screen. When you're done, come back to the cockpit and launch again.
+han|대표님, 한 주임이에요! 케슬러 금융 소식 들으셨어요?	han|Boss, it's Han! Did you hear the Kessler Finance news?
+<color=#7a5f30>계약 사은품</color>	<color=#7a5f30>Signing gift</color>
+3장	3 tickets
+<size=11><color=#8a7f6a>서명하면 도장과 함께 공짜 복권 지급</color></size>	<size=11><color=#8a7f6a>Sign to stamp it and get free tickets</color></size>
