@@ -124,7 +124,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1f, 0.83f, 0.45f, 0.55f); GUI.DrawTexture(new Rect(card.x, card.yMax - 34, card.width, 34), white); GUI.color = Color.white;
             Lbl(new Rect(card.x + 14, card.y + 6, 300, 26), Loc.T("<size=17><b><color=#3a0f33>궤도 즉석 복권</color></b></size>"), label);
             Lbl(new Rect(card.x, card.y + 9, card.width - 14, 20), Loc.T("<size=11><color=#6a2a5c>같은 그림 3개 = 당첨</color></size>"), cost);
-            string band = scGrid == null ? Loc.T("미리보기 칸 확인 후 구매") : scDone ? (scBannerTxt ?? Loc.T("꽝 · 다음 장은 출동 전까지 값이 오름")) : Loc.T("누른 채 문질러 긁기");
+            string band = scGrid == null ? Loc.T("미리보기 칸 확인 후 긁기") : scDone ? (scBannerTxt ?? Loc.T("꽝")) : Loc.T("누른 채 문질러 긁기");
             {   // 10-10 영어 당첨 문구는 가장 작게 줄여도 한 줄에 안 들어가 앞뒤가 잘렸다(「.st — Gold Vault…」) — 안 들어가면 두 줄로
                 string bi = "<color=#5a2050>" + band + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
                 if (center.CalcSize(new GUIContent(bt)).x <= card.width - 16) Lbl(new Rect(card.x + 8, card.yMax - 30, card.width - 16, 26), bt, center);
@@ -223,9 +223,8 @@ namespace SalvageRun.Orbit
                 }
             }
             // 아래 — 사기 · 다 긁기 · 결과 · 표값
-            bool can = S.cash >= sim.ScratchCost;
-            string costTxt = sim.ScratchCost <= 0 ? Loc.T("공짜") : KNum.Fmt(sim.ScratchCost);
-            string buyTxt = "<size=15>" + Loc.T("이 표 구매") + " · " + costTxt + "</size>";
+            bool can = sim.ScratchLeft > 0;                                    // 🎟 11-07 공짜 표만
+                        string buyTxt = can ? "<size=15>" + Loc.T("이 표 긁기") + " · " + Loc.T("공짜") + "</size>" : "<size=15>" + Loc.T("공짜 표 없음") + "</size>";
             var bb = new Rect(r.x + 20, r.yMax - 50, 220, 36);
             if (scGrid != null && !scDone)
             {
@@ -245,8 +244,8 @@ namespace SalvageRun.Orbit
                 }
             }
             // 10-26 사장님 결정 8A — 맨 아래 결과 줄 뺌 (가운데 번쩍 · 표 아래 띠와 같은 말을 세 번 했다) · 다시 긁기 문구도 표 아래 띠로
-            string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("이번 장 ") + KNum.Short(sim.ScratchPrice) + Loc.T(" · 다음 장 ") + KNum.Short(sim.ScratchNextPrice);   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
-            Lbl(new Rect(r.xMax - 360, r.yMax - 60, 215, 52), "<size=11><color=#c8bcd4>" + pr + Loc.T("\n출동하면 표값 원래대로") + "</color></size>", small);
+            string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("공짜 표는 황금 잔해 · 가게에서");   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
+            Lbl(new Rect(r.xMax - 360, r.yMax - 60, 215, 52), "<size=11><color=#c8bcd4>" + pr + "</color></size>", small);
         }
         float lpFlip = -9; int lottoFreeBanner; float lottoFreeT;
         /// <summary>🎟 아직 안 산 다음 표 — 은박 아홉 칸 중 미리 보이는 칸(1 · 투시경이면 2)만 그림이 보인다</summary>

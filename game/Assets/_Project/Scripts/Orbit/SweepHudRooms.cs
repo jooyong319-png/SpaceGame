@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit
         void NavKeys(Keyboard kb)
         {
             if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || loanOpen || lottoOpen || newsOpen || ModalUp) return;
-            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 5) GoFlow(2); else if (flow == 2) GoFlow(3); else if (flow == 3 && !postRun) GoFlow(4); }
+            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 5) GoFlow(2); else if (flow == 2) GoFlow(3); else if (flow == 3) GoFlow(4); }
             if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 4) GoFlow(3); else if (flow == 3) GoFlow(2); else if (flow == 2 && sim.ShopOpen) GoFlow(5); }
         }
 
@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
                     bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 10-07 모니터 테 안으로
                     // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
-                    if (!postRun && NavTab(false, Loc.T("증권으로"), "", new Color(0.62f, 0.94f, 0.75f))) GoFlow(4);   // 🧭 증권은 정비고 왼쪽
+                    if (NavTab(false, Loc.T("증권으로"), "", new Color(0.62f, 0.94f, 0.75f))) GoFlow(4);   // 🧭 증권은 정비고 왼쪽 · 11-07 사장님 「출동 뒤 정비고에서 증권 단추가 안 보임」 → 출동 뒤에도 돌아갈 수 있게
                     if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 조종실 오른쪽
                 }
                 else if (f == 5)

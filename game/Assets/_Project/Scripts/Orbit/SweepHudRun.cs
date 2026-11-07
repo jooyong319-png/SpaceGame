@@ -375,7 +375,8 @@ namespace SalvageRun.Orbit
         }
 
         // 🎯 AUTO — 판 화면 오른쪽 아래 단추 · 키보드 A. 켜지면 화면 가운데에 「AUTO...」 (사장님 09-23)
-        public bool overAuto;
+        public bool overAuto; float autoPopT = -1;
+        public void AutoPop() { autoPopT = Time.unscaledTime; OrbitSfx.Play(game.autoMode ? "supply" : "tick", 0.7f); }
         void AutoSwitch()
         {
             bool on = game.autoMode;
@@ -388,13 +389,28 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(vw / 2 - 150, 250, 300, 60), "<size=44><b>AUTO" + new string('.', dots) + "</b></size>", center);
                 GUI.color = Color.white;
             }
-            // 🧪 시험용 작은 단추 — 오른쪽 아래 구석 (09-24 사장님 「오토 제거, 테스트할 겸 버튼만」) · 키보드 A 그대로
-            var r = new Rect(vw - 134, RefH - 68, 92, 14);
-            if (!on) { overAuto = false; return; }                             // 꺼져 있으면 안 그린다 — A 키로 켠다 (09-26 정돈 8)
+            // 🤖 11-07 사장님 「Auto 모드 스킬 · V 키」 — 칸이 있으면 오른쪽 아래에 AUTO 칩 (누르거나 V) · 켜고 끌 때 가운데 큰 글자
+            if (!game.AutoOwned || sim.R == null || sim.R.over) { overAuto = false; return; }
+            var r = new Rect(vw - 150, RefH - 74, 108, 24);
             overAuto = r.Contains(Event.current.mousePosition);
-            GUI.color = on ? new Color(0.3f, 0.21f, 0.06f, 0.85f) : new Color(0.05f, 0.05f, 0.08f, 0.6f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Lbl(r, "<size=9><color=" + (on ? "#ffdf95" : "#4a5260") + Loc.T(">시험 · 자동 ") + (on ? Loc.T("켬") : Loc.T("끔")) + "</color></size>", center);
-            if (Bt(r, GUIContent.none, GUIStyle.none)) game.ToggleAuto();
+            float bl = reduceMotion ? 1 : 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
+            GUI.color = on ? new Color(0.36f, 0.26f, 0.06f, 0.92f) : new Color(0.06f, 0.07f, 0.1f, 0.8f); GUI.DrawTexture(r, white);
+            Frame(r, on ? new Color(1f, 0.81f, 0.43f, 0.5f + 0.5f * bl) : new Color(0.3f, 0.34f, 0.42f, 0.8f), on ? 2 : 1); GUI.color = Color.white;
+            Lbl(r, "<size=13><b>" + (on ? "<color=#ffdf95>AUTO " + Loc.T("켬") : "<color=#8a93a3>AUTO " + Loc.T("끔")) + "</color></b></size>  <size=10><color=#6f7887>V</color></size>", center);
+            if (Bt(r, GUIContent.none, GUIStyle.none)) { game.ToggleAuto(); AutoPop(); }
+            if (autoPopT >= 0)
+            {   // 켜고 끈 순간 — 가운데 큰 글자 0.9초
+                float t = Time.unscaledTime - autoPopT;
+                if (t > 0.9f) autoPopT = -1;
+                else
+                {
+                    float k = Mathf.Clamp01(t / 0.15f), a = Mathf.Clamp01((0.9f - t) / 0.3f);
+                    float sc = reduceMotion ? 1 : Mathf.Lerp(1.5f, 1f, k);
+                    GUI.color = new Color(1, 1, 1, a);
+                    Lbl(new Rect(vw / 2 - 200, 200 - 30 * sc, 400, 60 * sc), "<size=" + Mathf.RoundToInt(40 * sc) + "><b>" + (on ? "<color=#ffdf95>AUTO " + Loc.T("켬") : "<color=#8a93a3>AUTO " + Loc.T("끔")) + "</color></b></size>", center);
+                    GUI.color = Color.white;
+                }
+            }
         }
 
         // 📈 주식 — 판 화면 오른쪽 아래 [주식] (키보드 S), 조종실 [증권]. 켜면 오른쪽에 주식 창 (사장님 「오토 도는 동안 주식창 On/Off」)

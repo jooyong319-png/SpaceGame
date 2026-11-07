@@ -52,6 +52,7 @@ namespace SalvageRun.Orbit
             OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);                                             // 내려오는 소리
         }
 
+        float SkyDim => 1f / (1f + 0.25f * Mathf.Max(0, skyShots.Count - 2));   // 동시에 떨어지는 게 많을수록 옅게
         void DrawSkyShots(float dt)
         {
             if (sim.R == null || sim.R.over) { skyShots.Clear(); return; }
@@ -65,7 +66,7 @@ namespace SalvageRun.Orbit
                     if (!o.hit) { o.hit = true; ShotImpact(o); }
                     float a = (o.t - o.delay) / SkyAfter;
                     if (a >= 1) { skyShots.RemoveAt(i); continue; }
-                    FxGlow(o.at, o.R * 2.2f, new Color(1f, 0.42f, 0.15f, 0.34f * (1 - a)), life, 38);                            // 달아오른 자리
+                    FxGlow(o.at, o.R * 1.5f, new Color(1f, 0.42f, 0.15f, 0.16f * (1 - a) * SkyDim), life, 38);   // 11-07 사장님 「이펙트가 과해서 아무것도 안 보여」 — 줄임                            // 달아오른 자리
                 }
             }
         }
@@ -76,15 +77,15 @@ namespace SalvageRun.Orbit
             EnsureWeaponArt();
             // 과녁 — 조여들며 밝아진다 (그림이 이미 궤도판처럼 납작하다)
             var lk = orbLock[(int)(o.t * 16f) % orbLock.Length];
-            if (lk != null) { var lv = Add(lk, o.at, rr * 3.2f, new Color(1, 1, 1, 0.55f + 0.45f * k), 12, life); lv.sr.sortingOrder = 44; }
-            FxGlow(o.at, o.R * 1.5f, new Color(1f, 0.42f, 0.18f, 0.04f + 0.2f * k * k), life, 38);
+            if (lk != null) { var lv = Add(lk, o.at, rr * 2.3f, new Color(1, 1, 1, (0.25f + 0.35f * k) * SkyDim), 12, life); lv.sr.sortingOrder = 44; }
+            FxGlow(o.at, o.R * 1.2f, new Color(1f, 0.42f, 0.18f, (0.03f + 0.1f * k * k) * SkyDim), life, 38);
             // 포탄 — 불꼬리가 달린 그림 · 앞머리가 정확히 떨어지는 자리로 간다
             var pos = Vector3.Lerp(o.top, o.at, fall); var dir = (o.at - o.top).normalized;
             float len = 0.5f + 5f * fall, w = 1f + 0.5f * fall, shellW = 3.1f * w;
             var sf = orbShell[(int)(o.t * 18f) % orbShell.Length];
             if (sf != null) { var sv = Add(sf, pos - dir * shellW * (63f - 37f) / 74f, shellW, Color.white, 12, life); sv.sr.sortingOrder = 100; sv.sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg); }
             if (fall > 0.2f) FxLine(pos - dir * shellW * 0.6f - dir * len, pos - dir * shellW * 0.6f, 0.1f * w, new Color(1f, 0.55f, 0.2f, 0.28f), life, 99);   // 빨라지면 꼬리 끝에 빛줄기
-            if (fx.Count < 900)
+            if (fx.Count < 500 && Random.value < SkyDim * 0.6f)
             {   // 불똥이 뒤에 남는다
                 var em = Add(pixel, pos - dir * Random.Range(0f, len * 0.5f) + (Vector3)(Random.insideUnitCircle * 0.1f), Random.Range(0.05f, 0.09f), new Color(1f, Random.Range(0.45f, 0.8f), 0.2f), 0, Random.Range(0.2f, 0.4f));
                 em.v = -dir * Random.Range(0.4f, 1.4f) + (Vector3)(Random.insideUnitCircle * 0.5f); em.sr.sortingOrder = 99;
@@ -94,9 +95,9 @@ namespace SalvageRun.Orbit
         void ShotImpact(SkyShot o)
         {
             EnsureWeaponArt();
-            FxGlow(o.at, o.R * 3.4f, new Color(1f, 0.95f, 0.8f, 0.85f), 0.12f, 120);                                        // 번쩍
-            PlaySeq(orbBlast, o.at, Mathf.Max(2.4f, o.R * 2.7f), 0.62f);                                                     // 폭발 그림 — 반지름에 맞춘다
-            shake = Mathf.Max(shake, 0.12f);
+            FxGlow(o.at, o.R * 2.0f, new Color(1f, 0.95f, 0.8f, 0.4f * SkyDim), 0.1f, 120);                                        // 번쩍
+            if (SkyDim > 0.45f || Random.value < 0.5f) PlaySeq(orbBlast, o.at, Mathf.Max(1.8f, o.R * 1.9f), 0.5f);   // 여러 발이 겹치면 폭발 그림은 반만                                                     // 폭발 그림 — 반지름에 맞춘다
+            shake = Mathf.Max(shake, 0.05f * SkyDim);
             OrbitSfx.PlayPitch("collide", 0.4f, 0.75f);
         }
 

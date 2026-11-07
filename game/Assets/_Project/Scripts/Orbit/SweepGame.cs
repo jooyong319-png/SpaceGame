@@ -360,6 +360,8 @@ namespace SalvageRun.Orbit
             if (autoMode && sim.VolleyReady) sim.FireVolley();
             if ((SweepHud.VolleyReq || kb != null && kb.spaceKey.wasPressedThisFrame) && hud != null && !hud.Blocking) sim.FireVolley();
             SweepHud.VolleyReq = false;
+            if (!AutoOwned) autoMode = false;                                  // 🤖 자동 조종 칸이 없으면 늘 꺼짐
+            else if (kb != null && kb.vKey.wasPressedThisFrame && hud != null && !hud.Blocking && !sim.R.over) { ToggleAuto(); hud.AutoPop(); }   // 🤖 V — AUTO 켜고 끄기
             sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false; sim.LzAuto = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
             if (TestAim && hud != null && !hud.Blocking) { aimPx = TestPx; aimOn = true; holdOn = TestHold; sim.FireHeld = true; sim.MouseHeld = TestHold; return; }   // 에디터 시험용 (MCP 자동 플레이)
             if (mouse == null || hud == null || hud.Blocking) return;
@@ -370,7 +372,7 @@ namespace SalvageRun.Orbit
             bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overStock && !hud.overVolley && mouse.leftButton.isPressed;
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
-            sim.FireHeld = manual || autoAiming && !hud.manualFire; sim.MouseHeld = manual;
+            sim.FireHeld = manual || autoAiming && (!hud.manualFire || AutoOwned); sim.MouseHeld = manual;   // 🤖 11-07 자동 조종 칸이 있으면 AUTO 일 때 스스로 쏜다
             if (manual && mouse.leftButton.wasPressedThisFrame) sim.PressFire();   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;
@@ -385,6 +387,7 @@ namespace SalvageRun.Orbit
         public bool autoAiming, autoMode;
         public static float ShakeMul = 1f, FlashMul = 1f;               // ⚙ 설정 — 흔들림 · 번쩍임
         float brokeWinT; int brokeWinN;                                   // 💥 최근 0.25초 부서진 수 — 적을 때만 굵은 연출
+        public bool AutoOwned => sim != null && sim.Lv("q_auto") > 0;
         public void ToggleAuto() { autoMode = !autoMode; PlayerPrefs.SetInt("orbit.auto", autoMode ? 1 : 0); PlayerPrefs.Save(); OrbitSfx.Play("tick", 0.7f); }
         void AutoAim(int al)
         {

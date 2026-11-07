@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit.Sim
         public int[] ScratchBuy(out int win)
         {
             win = -1;
-            if (S.cash < ScratchCost) return null;
+            if (ScratchLeft <= 0 || S.cash < ScratchCost) return null;           // 🎟 11-07 사장님 「공짜 복권만 · 계속 누르다 유료를 눌러 버림」 — 돈 내고는 못 산다
             double cost = ScratchCost;
             if (S.scratchRun != S.runs) { S.scratchRun = S.runs; S.scratchN = 0; S.scratchFree = 0; }
             if (S.freeTix > 0) S.freeTix--;                                    // 공짜 표부터 — 값은 안 오른다

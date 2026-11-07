@@ -48,9 +48,10 @@ namespace SalvageRun.Orbit
 
         static Vector2Int Rot(Vector2Int d, int k) { int i = System.Array.IndexOf(Dirs8, d); return Dirs8[((i + k) % 8 + 8) % 8]; }
 
+        static readonly Dictionary<long, List<Vector2>> wireCache = new Dictionary<long, List<Vector2>>();
         static void BuildGraph()
         {
-            gtiles = new List<GTile>();
+            gtiles = new List<GTile>(); wireCache.Clear();
             var N = SweepSim.Nodes;
             var first = new Dictionary<string, int>();
             gtiles.Add(new GTile { stat = -1, j = 1, cell = Vector2Int.zero });          // 가운데 — 청소선
@@ -316,6 +317,7 @@ namespace SalvageRun.Orbit
             Vector2 ToScr(Vector2Int c) => area.center + pan + ((Vector2)c - camC) * cellPx * zz;
             Vector2 ToScrF(Vector2 c) => area.center + pan + (c - camC) * cellPx * zz;
             float tile = 44f * zz;
+            if (ev.type == EventType.Repaint) {   // ⏱ 11-07 사장님 「스킬 쪽 렉」 — 모눈 · 선은 그릴 때만 (마우스가 움직일 때마다 도는 다른 이벤트에선 건너뜀)
             // 📐 모눈 — 굵은 선이 칸 자리를 지난다 (트리와 같이 움직인다) · 가는 선은 다섯 칸
             {
                 float maj = cellPx * zz, mn = maj / 5; var o = ToScr(Vector2Int.zero);
@@ -342,13 +344,14 @@ namespace SalvageRun.Orbit
             {
                 if (st[k] == 0) continue;
                 var t = gtiles[k];
-                var pars = new List<int>(t.xpar); if (t.lpar >= 0) pars.Add(t.lpar);
-                foreach (var pk in pars)
+                int np = t.xpar.Count + (t.lpar >= 0 ? 1 : 0);
+                for (int pi = 0; pi < np; pi++)
                 {
+                    int pk = pi < t.xpar.Count ? t.xpar[pi] : t.lpar;
                     if (st[pk] == 0) continue;
                     bool gold = st[k] == 3 && st[pk] == 3;
                     if (OnBus(k, pk)) { busKids.Add((k, gold ? 2 : st[k] == 1 || pk != t.lpar ? 0 : 1)); continue; }
-                    var wp = WirePath(gtiles[pk].cell, t.cell, pk == 0);
+                    var wkey = ((long)pk << 32) | (uint)k; if (!wireCache.TryGetValue(wkey, out var wp)) wireCache[wkey] = wp = WirePath(gtiles[pk].cell, t.cell, pk == 0);   // 선 경로는 칸이 안 바뀌면 그대로 — 한 번만 계산
                     for (int wi = 1; wi < wp.Count; wi++)
                     {
                         var a = ToScrF(wp[wi - 1]); var b = ToScrF(wp[wi]);
@@ -407,6 +410,7 @@ namespace SalvageRun.Orbit
                     Line(a, Vector2.Lerp(a, b, u), new Color(1f, 0.76f, 0.31f, al), 2.5f * zz);
                 }
                 GUI.color = Color.white;
+            }
             }
             // 칸
             int hover = -1; tutTileK = -1;
@@ -753,7 +757,7 @@ namespace SalvageRun.Orbit
                 case "k_claw": case "k_drone": case "k_bh": case "k_eco": case "k_route": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "w_slot2": return l > 0 ? Loc.T("발동률 ×1.5") : Loc.T("없음");
                 case "v_volley": { double[] du = { 0, 0.5, 0.8, 1.1 }, gp = { 0, 0.16, 0.12, 0.09 }, fl = { 0, 0.5, 0.75, 1 }; int q = Mathf.Clamp(l, 0, 3); return q == 0 ? Loc.T("없음") : du[q].ToString("0.0") + Loc.T("초 · 초당 ") + Mathf.RoundToInt((float)(1 / gp[q])) + Loc.T("발"); }   // 게이지 배율은 설명에 — 값 줄이 길어 잘렸다
-                case "q_insider": case "q_rage": case "q_front": case "q_debt": case "q_meteor": case "q_sling": case "q_tour": case "q_rock": case "q_gold": case "q_lazy": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
+                case "q_insider": case "q_auto": case "q_front": case "q_debt": case "q_meteor": case "q_sling": case "q_tour": case "q_rock": case "q_gold": case "q_lazy": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "p_moon": case "p_mars": case "p_jup": case "p_sat": return l > 0 ? Loc.T("열림 · 항로 다이얼에서 선택") : Loc.T("잠김");
                 case "a_auto": return l > 0 ? Loc.T("내 종목 봉마다 +0.08% 쪽으로") : Loc.T("없음");
                 case "a_read": return new[] { Loc.T("없음"), Loc.T("다음 속보까지 시간"), Loc.T("+ 업종"), Loc.T("+ 제목까지") }[Mathf.Min(3, l)];

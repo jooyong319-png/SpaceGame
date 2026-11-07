@@ -155,7 +155,12 @@ namespace SalvageRun.Orbit
         /// <summary>10-31 OnGUI 시계 — 프레임당 Layout · Repaint 두 번에 마우스 이벤트마다 더 돌아 움직이면 빨라졌다. 그릴 때 한 번만 재고 지금 체감(×2)은 그대로 (사장님 결정)</summary>
         static float UiDt => Event.current.type == EventType.Repaint ? Time.unscaledDeltaTime * 2 : 0;
 
+        public static double GuiMs; static double guiAcc; static int guiFrame; static readonly System.Diagnostics.Stopwatch guiSw = new System.Diagnostics.Stopwatch();   // ⏱ 11-07 「스킬 쪽 렉」 측정용 — OnGUI 한 프레임 합 (지수 평균)
         void OnGUI()
+        {
+            guiSw.Restart(); try { OnGUIBody(); } finally { if (Time.frameCount != guiFrame) { GuiMs = GuiMs * 0.9 + guiAcc * 0.1; guiAcc = 0; guiFrame = Time.frameCount; } guiAcc += guiSw.Elapsed.TotalMilliseconds; }   // 한 프레임의 모든 이벤트 합
+        }
+        void OnGUIBody()
         {
             if (sim == null) return;
             Styles();

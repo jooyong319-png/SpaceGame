@@ -2522,3 +2522,11 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 출동 시간	Run time
 빨리 감기	Fast-forward
 출동하는 동안	While out
+이 표 긁기	Scratch this
+공짜 표 없음	No free tickets
+공짜 표는 황금 잔해 · 가게에서	Free tickets: golden debris · shop
+<size=11><color=#7fcfe0>공짜 표 없음</color></size>	<size=11><color=#7fcfe0>No free tickets</color></size>
+미리보기 칸 확인 후 긁기	Check the preview, then scratch
+꽝	No win
+★ 자동 조종	★ Autopilot
+출동 중 V 키로 AUTO 켜고 끄기 · 켜면 스스로 조준하고 쏨	Press V during a run to toggle AUTO · aims and fires by itself
