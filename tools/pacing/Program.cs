@@ -19,6 +19,7 @@ static class Program
     static bool BotWeaponOk(SweepSim sim, int i)
     {
         var id = SweepSim.Nodes[i].id;
+        if (id == "t_main") return false;   // 🌳 11-07 봇은 종합 장비로 (주포 특화 칸은 아직 효과 없음)
         if (Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
         int own = 0; foreach (var w in SweepSim.WeaponNode) if (w != null && sim.S.lv[Array.FindIndex(SweepSim.Nodes, x => x.id == w)] > 0) own++;
         return own < (Environment.GetEnvironmentVariable("BOTW") is string bw ? int.Parse(bw) : 2);
@@ -190,7 +191,7 @@ static class Program
                 for (int i = 0; i < SweepSim.NodeCount; i++)
                 {
                     if (sim.S.lv[i] > 0) own++;
-                    if (SweepSim.Nodes[i].id.StartsWith("p_") || SweepSim.Nodes[i].id == "e_shop" || sim.State(i) != NodeSt.Can) continue;
+                    if (SweepSim.Nodes[i].id.StartsWith("p_") || SweepSim.Nodes[i].id == "e_shop" || SweepSim.Nodes[i].id == "t_main" || sim.State(i) != NodeSt.Can) continue;
                     double c = sim.TileCost(i); cn++; csum += c; if (c < cmin) cmin = c;
                 }
                 eb = Math.Min(11, sim.S.bill); eCanMin = cn > 0 ? cmin : -1; eCanSum = csum;
