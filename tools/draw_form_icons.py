@@ -213,7 +213,58 @@ def _(c):
     c.circ(48, 48, 18); c.dot(48, 48, 8)
     burst(c, 48, 48, 44, 8, int(W * 0.8))
 
+# ── 11-08 주포 전용 14 ──
+ICONS_MG = {}
+def mg(name):
+    def deco(f): ICONS_MG[name] = f; return f
+    return deco
+@mg('mg_push')
+def _(c): c.dot(26, 48, 12); c.arrow(44, 48, 86, 48, 14); c.arc(26, 48, 22, 120, 240, int(W * 0.6))
+@mg('mg_mark')
+def _(c): c.circ(42, 54, 26); c.circ(42, 54, 9); c.star(74, 22, 14, 4, inner=0.35)
+@mg('mg_chill')
+def _(c): c.dot(30, 62, 13); c.flake(66, 34, 22, int(W * 0.75))
+@mg('mg_link')
+def _(c):
+    c.dot(16, 70, 11); c.dot(80, 26, 11); c.line([(24, 64), (72, 32)], int(W * 0.45))
+    c.bolt(48, 48, 0.75)
+@mg('mg_crush')
+def _(c):
+    c.dot(48, 48, 9)
+    for a in (45, 135, 225, 315):
+        r = math.radians(a); c.arrow(48 + 40 * math.cos(r), 48 + 40 * math.sin(r), 48 + 20 * math.cos(r), 48 + 20 * math.sin(r), 9, int(W * 0.7))
+@mg('mg_ember')
+def _(c):
+    c.poly([(66, 14), (78, 34), (80, 50), (72, 62), (58, 62), (50, 50), (52, 36), (60, 42)], fill=True)
+    for x, r in ((40, 6), (26, 5), (14, 4)): c.dot(x, 70, r)
+@mg('mg_gold')
+def _(c): c.circ(48, 48, 32); c.circ(48, 48, 20, int(W * 0.55)); c.star(48, 48, 10, 4, inner=0.4)
+@mg('mg_shard')
+def _(c):
+    c.poly([(48 + 22 * math.cos(math.pi / 3 * i + math.pi / 6), 52 + 22 * math.sin(math.pi / 3 * i + math.pi / 6)) for i in range(6)], w=int(W * 0.7))
+    for x, y, a in ((18, 18, 30), (80, 20, -30), (84, 76, 200), (14, 80, 150)): c.poly([(x, y), (x + 10, y + 4), (x + 3, y + 11)], fill=True)
+@mg('mg_arc')
+def _(c): c.dot(16, 70, 10); c.dot(80, 26, 10); c.bolt(48, 48, 1.1)
+@mg('mg_collapse')
+def _(c):
+    c.star(48, 48, 18, 8, inner=0.45)
+    for a in (45, 135, 225, 315):
+        r = math.radians(a); c.arrow(48 + 44 * math.cos(r), 48 + 44 * math.sin(r), 48 + 30 * math.cos(r), 48 + 30 * math.sin(r), 8, int(W * 0.6))
+@mg('mg_drone')
+def _(c):
+    c.circ(34, 40, 12); c.line([(14, 28), (54, 28)], int(W * 0.6)); c.dot(14, 28, 5); c.dot(54, 28, 5)
+    c.circ(70, 70, 14, int(W * 0.6)); c.dot(70, 70, 5)
+@mg('mg_omen')
+def _(c): c.dot(48, 48, 8); c.arc(48, 48, 22, 200, 340, int(W * 0.7)); c.arc(48, 48, 36, 210, 330, int(W * 0.7)); c.arc(48, 48, 22, 20, 160, int(W * 0.7)); c.arc(48, 48, 36, 30, 150, int(W * 0.7))
+@mg('mg_echo')
+def _(c): c.star(36, 50, 20, 8, inner=0.5); c.star(70, 30, 11, 8, inner=0.5); c.star(74, 70, 8, 8, inner=0.5)
+@mg('mg_core')
+def _(c):
+    c.poly([(48 + 34 * math.cos(math.pi / 3 * i), 48 + 34 * math.sin(math.pi / 3 * i)) for i in range(6)], w=int(W * 0.7))
+    c.dot(48, 48, 10); c.circ(48, 48, 20, int(W * 0.5))
+
 if __name__ == '__main__':
+    if len(sys.argv) > 3 and sys.argv[3] == 'mg': ICONS = ICONS_MG
     order = list(ICONS.keys())
     sheet = Image.new('RGBA', (96 * 8, 96 * ((len(order) + 7) // 8)), (0, 0, 0, 0))
     for i, k in enumerate(order):

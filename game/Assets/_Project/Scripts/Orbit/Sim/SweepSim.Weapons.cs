@@ -265,7 +265,7 @@ namespace SalvageRun.Orbit.Sim
             r.next = Gap * over * Rate(0) / (1 + SpinMax * SpinFrac) * (1 - Math.Min(0, Part("rate"))) * (1 - 0.06 * Lv("m2_rate"));         // 기본 공격 간격 · 예열 포신만큼 빨라짐
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next * (Ship == 4 ? 0.75 : 1) * (1 - 0.08 * Lv("m2_fuel"))); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
             if (breath > 0) { clickMul = 1 + (1 + Lv("c_breath")) * breath; if (breath >= 1) Emit(SwEv.Pop, r.ax, r.ay - 24, 0, 4, Loc.T("충전탄!")); }
-            DbgFire++; Fire(0); clickMul = 1; Procs(); MainShotAfter();   // 🔫 이중 방출 · 각성
+            DbgFire++; MainShotBegin(); Fire(0); clickMul = 1; Procs(); MainShotAfter();   // 🔫 이중 방출 · 각성
             if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); }
             if (Part("ricochet") > 0) Ricochet();
             if (r.ignite) { r.ignite = false; r.pend.Add(new Blast { x = r.ax, y = r.ay, t = 0.05, R = 60 + 15 * (Lv("b_ignite") - 1), w = true }); }   // 🔥 연쇄 점화 — 같은 종류 셋 뒤 첫 방이 폭발
@@ -663,7 +663,7 @@ namespace SalvageRun.Orbit.Sim
                 { double ch = Math.Min(0.3, Part("chill")) * (Ship == LaserShip ? 0.25 : 1); if (ch > 0 && Rnd() < ch) { d.frz = 1.2; Emit(SwEv.Shatter, d.x, d.y, 0, 1); } }
                 if (HasWeak(d)) { WeakPt(d, out double wx, out double wy); double ex = wx - R.ax, ey = wy - R.ay; if (ex * ex + ey * ey <= 10 * 10) { dmg = Math.Max(dmg, d.hp); Emit(SwEv.Pop, d.x, d.y - 18, 0, 4, Loc.T("약점!")); } }   // 🎯 약점 탐지기
             }
-            if (src == 0 && R != null && Ship >= 2 && !(d.sig == GateSig && !GateReady)) dmg = MainHitMod(d, dmg);   // 🔫 관문 공략 · 각성 충전 (주포 특화 형태)
+            if (src == 0 && R != null && MainChosen && !(d.sig == GateSig && !GateReady)) dmg = MainHitMod(d, dmg);   // 🔫 관문 공략 · 각성 충전 (주포 특화 형태)
             if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 · 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
             if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 6);   /* 11-07 사장님 「보조 무기로 관문 깨기가 너무 쉬움」 — 1/3 → 1/6 (임시) */ if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
@@ -678,7 +678,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (spread && d.att == Att.Cable)
                 foreach (var l in new[] { d.link1, d.link2 }) if (l != null && !l.dead) Hit(l, Math.Max(1, dmg / 2), src, false);
-            if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && Ship >= 2) MainKill(); }   // 🔫 잔열 회수 · 각성 충전
+            if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && MainChosen) { MainKill(); MgKill(d); } }   // 🔫 잔열 회수 · 각성 충전
         }
 
         void Drones(double dt)
@@ -790,6 +790,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.convoy && Part("foresee") > 0) v *= 1.3;                      // 📡 사건 예보기
             if (Lv("e_brink") > 0 && r.fuel > 0 && r.fuel <= 2 + Lv("e_brink") && d.sig != GateSig) { v *= 2; if (!r.brinkSaid) { r.brinkSaid = true; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("벼랑 끝! 값 ×2")); } }   // 🔥 벼랑 끝
             if (d.bounty) { d.bounty = false; r.bountyDone = true; double pay = Math.Max(v * 20, (r.earnClaw + r.earnDrone + r.earnBlast) * (0.15 + 0.1 * (Lv("e_bounty") - 1))); v += pay; Emit(SwEv.Pop, d.x, d.y - 20, 0, 4, Loc.T("현상금 +") + KFmt(pay)); }   // 🎯 현상금
+            if (d.gm > 0 && src == 0 && Lv("mg_gold") > 0) { v *= 1 + Lv("mg_gold"); Emit(SwEv.Pop, d.x, d.y - 24, 0, 4, Loc.T("회수 ×") + (1 + Lv("mg_gold"))); }   // 🔫 회수 표식
             Pay(d, src, v, d.x, d.y, true);
             if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 금고 +") + KFmt(v));
             if (d.att == Att.Pouch && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 0, Loc.T("금고 상자 +") + KFmt(v));

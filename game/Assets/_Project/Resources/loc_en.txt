@@ -2687,3 +2687,33 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 3 · 6 · 9점 보너스	Bonus at 3 · 6 · 9
 판 수입의 30%가 자동으로	30% of run income, automatically
 드론이 금고 · 연료통 · 연료 보급 캡슐을 먼저 찾아감 (단계마다 더 멀리서도)	Drones prioritize vaults, fuel cans and fuel supply capsules (range grows per level)
+충격 밀치기	Impact Shove
+사격마다 처음 맞힌 잔해를 바깥으로 튕김 · 관문엔 피해 +25%	Each shot knocks its first target outward · +25% damage on gates
+표적 낙인	Target Brand
+사격마다 처음 맞힌 잔해에 낙인 · 다음 사격으로 맞히면 폭발 (단계마다 크고 세게)	Brands the first target of each shot · the next shot that hits it explodes
+냉각 탄흔	Chill Mark
+주포로 맞힌 잔해 20% 확률로 얼림 (단계마다 +20%)	Main-gun hits freeze debris 20% of the time (+20% per level)
+전하 연결	Charge Link
+다른 사격으로 맞힌 둘을 전선으로 이음 · 사이를 지나는 잔해에 피해	Links two targets hit by different shots · debris crossing the line takes damage
+잔해 압축	Debris Crush
+주포로 큰 잔해를 부수면 둘레 잔해를 한곳으로 끌어모음	Breaking big debris with the main gun pulls nearby debris together
+궤적 점화	Trail Ignite
+주포로 부순 자리에 불씨 · 주포가 닿으면 폭발 (3초 · 6개까지)	Main-gun kills leave embers · hitting one with the main gun makes it explode
+6초마다 잔해 하나에 금빛 표식 · 주포로 부수면 값 ×2 (단계마다 +1)	Every 6s a debris gets a gold mark · main-gun kill pays ×2 (+1 per level)
+빙결 파쇄	Frost Shatter
+언 잔해를 주포로 맞히면 냉기를 써서 둘레로 얼음 파편	Hitting frozen debris with the main gun bursts ice shards around it
+전하 도약	Charge Leap
+이어진 잔해를 주포로 맞히면 반대쪽에 큰 방전	Hitting a linked target discharges into the other end
+압축 붕괴	Crush Collapse
+잔해 압축이 끝나면 그 자리가 폭발 (단계마다 세게)	A crush ends in an explosion at its center
+드론 협공	Drone Pincer
+주포로 맞힌 곳에 드론이 몰려와 집중 공격 (3초마다)	Drones swarm the main gun target (every 3s)
+각성 전조	Awaken Omen
+각성 게이지가 차는 순간 조준점 둘레에 충격파	A shockwave around the aim the moment the awaken gauge fills
+각성 잔향	Awaken Echo
+각성 뒤 2초 동안 주포로 부순 자리마다 작은 폭발	For 2s after awakening, each main-gun kill makes a small blast
+핵심 노출	Core Exposure
+관문에 주포를 15번 맞히면 3초 동안 약점 · 주포 피해 ×2 (단계마다 +0.5)	15 main-gun hits on a gate expose its core for 3s · main gun ×2 (+0.5 per level)
+낙인 폭발	Brand burst
+핵심 노출!	Core exposed!
+회수 ×	Salvage ×

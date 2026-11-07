@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     {
         // ───────────────────────── 출동
         public void StartRun()
-        {
+        { MgReset();
             if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
             bool clean = M.cleanReady;
             if (Mk != null) Mk.ArmNews(Rnd(5, 14));                                 // 📰 이번 출동 중 속보 하나
@@ -283,7 +283,7 @@ namespace SalvageRun.Orbit.Sim
 
             Schedule(dt);
             TraitTick(dt);                                                   // 🪐 행성 특성
-            Supply(dt);
+            Supply(dt); MgTick(dt);   // 🔫 주포 전용 — 연결선 · 회수 표식 · 불씨
             Motion(dt);
             if (r.holding) Pull(dt);
             if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)

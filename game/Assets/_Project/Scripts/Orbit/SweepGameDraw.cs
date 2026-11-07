@@ -132,7 +132,7 @@ namespace SalvageRun.Orbit
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty) ? 110 : d.convoy && d.k == SweepSim.Big ? 113 : behind ? 3 : order;      // 지구 뒤로 지나가는 것 · 🥞 11-04 호송 금고 · 연료통 · 현상금은 놓치면 손해 — 관문(10~109)과 지구에 가려지지 않게 맨 앞
                 while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.8f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
-                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty; cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
+                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty || d.gm > 0;   // 🔫 회수 표식도 굵은 고리 cvv.enabled = cvOn;   // 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게
                 while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));
                 var wv = weakViews[n - 1]; bool wOn = sim.HasWeak(d); wv.enabled = wOn;   // 🎯 약점 탐지기 — 빨간 점
                 {   // 💥 11-05 사장님 「타격감」 — 깎인 만큼 금이 늘어난다 (1/3 · 2/3 · 거의) · 한 방에 부서지는 건 없음

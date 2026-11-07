@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!AwkOwned || R == null || awakening || R.awkG >= 1) return;
             R.awkG = Math.Min(1, R.awkG + v * (1 + 0.25 * Lv("m3_awk")) * (Lv("m3_core") > 0 ? 1.5 : 1));
-            if (R.awkG >= 1) Emit(SwEv.Pop, R.ax, R.ay - 30, 0, 4, Loc.T("각성 준비!"));
+            if (R.awkG >= 1) { Emit(SwEv.Pop, R.ax, R.ay - 30, 0, 4, Loc.T("각성 준비!")); MgOmen(); }
         }
         /// <summary>주포 한 발 뒤 — 이중 방출 · 각성 (서로 다시 터뜨리지 않는다)</summary>
         void MainShotAfter()
@@ -78,13 +78,13 @@ namespace SalvageRun.Orbit.Sim
                     awkRad = 1; break;
                 case 7: r.lzCharge = 1; r.lzBeam = LzBeamT * (core ? 2 : 1.5); r.lzAwkT = r.lzBeam; r.lzTick = 0; break;   // 천공광 — 굵은 빔
             }
-            r.ax = sx; r.ay = sy; awkPow = 1;
+            r.ax = sx; r.ay = sy; awkPow = 1; echoT = r.t + 2;   // ✨ 각성 잔향
         }
 
         /// <summary>🛰 관문 공략 · 🔥 잔열 회수 · ✨ 각성 충전 — Hit 에서 (주포 src 0 만)</summary>
         int MainHitMod(Junk d, int dmg)
         {
-            var r = R;
+            var r = R; dmg = MgHit(d, dmg);   // 🔫 주포 전용 14칸
             if (d.sig == GateSig && Lv("m3_gate") > 0)
             {
                 if (r.t - r.gateHitT > 1.2) r.gateStack = 0;

@@ -12,6 +12,7 @@ namespace SalvageRun.Orbit.Sim
         public int id, k, hp, max, sp = -1;                                   // sp = 종 (모습 · 등급) — SweepSim.Spc
         public Att att;
         public double a, rr, ws, x, y, vx, vy, capT, fade, hit, rot, vr, tr, frz;   // frz = 얼어 있는 시간 (냉동 빔)
+        public int mk, gm;                                                     // 🔫 11-08 표적 낙인(사격 번호) · 회수 표식
         public bool free, dead, convoy, bounty, pulled;   // pulled = 🧲 자석 선체로 한 번 끌려옴   // bounty = 🎯 현상금 표 (10-20)
         public Junk link1, link2;
         public int sig, grp; public double sigCd;                               // 🪐 행성 특성 (SweepTraits.cs) — 특성 번호 · 무리 · 광석 흘리기 간격

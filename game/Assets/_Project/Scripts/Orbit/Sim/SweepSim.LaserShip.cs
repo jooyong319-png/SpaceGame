@@ -35,7 +35,7 @@ namespace SalvageRun.Orbit.Sim
             if (!held) { r.lzCharge = Math.Max(0, r.lzCharge - dt * 3 / LzChargeT * Math.Max(0, 1 - 0.35 * FLv('c'))); return; }   // 🔫 축전 유지
             r.lzCharge += dt / LzChargeT * (1 + SpinMax * SpinFrac) * (1 + Part("charge")) / (1 - 0.06 * Lv("m2_rate"));   // 🔫 11-08 고속 충전이 레이저 충전에도   // 🔩 고속 사출구           // 🔥 예열 포신이 있으면 더 빨리 찬다
             r.fuel = Math.Max(0, r.fuel - ShotFuel * dt * 0.5);
-            if (r.lzCharge >= 1) { r.lzCharge = 1; r.lzBeam = LzBeamT; r.lzTick = 0; r.lzProc = 0; DbgFire++; MainShotAfter(); }   // 🔫 이중 방출 · 각성
+            if (r.lzCharge >= 1) { r.lzCharge = 1; r.lzBeam = LzBeamT; r.lzTick = 0; r.lzProc = 0; DbgFire++; MainShotBegin(); MainShotAfter(); }   // 🔫 이중 방출 · 각성
         }
 
         /// <summary>빔 한 번 태우기 — 청소선에서 조준 방향으로 화면 끝까지, 굵기 안의 잔해 전부</summary>

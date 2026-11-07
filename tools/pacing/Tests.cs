@@ -346,7 +346,7 @@ static class Tests
         {
             var sim = new SweepSim(null, null, 300 + ship);
             sim.S.planets = 31; sim.S.orbit = 4; sim.S.cash = 1e9;
-            foreach (var id in new[] { "w_hub", "t_main", SweepSim.FormNode[ship], keys[ship] + "_a", keys[ship] + "_b", keys[ship] + "_c", keys[ship] + "_x", "m3_gate", "m3_twin", "m3_heat", "m3_awk", "m3_core" })
+            foreach (var id in new[] { "w_hub", "t_main", SweepSim.FormNode[ship], keys[ship] + "_a", keys[ship] + "_b", keys[ship] + "_c", keys[ship] + "_x", "m3_gate", "m3_twin", "m3_heat", "m3_awk", "m3_core", "mg_push", "mg_mark", "mg_chill", "mg_link", "mg_crush", "mg_ember", "mg_gold", "mg_shard", "mg_arc", "mg_collapse", "mg_omen", "mg_echo", "mg_core" })
                 sim.S.lv[Ix(id)] = SweepSim.Nodes[Ix(id)].max;
             if (sim.Ship != ship) Fail($"형태 {ship} — Ship {sim.Ship}");
             sim.StartRun(); sim.R.fuel = sim.R.max = 40;
