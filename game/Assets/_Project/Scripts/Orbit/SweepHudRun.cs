@@ -301,7 +301,7 @@ namespace SalvageRun.Orbit
             }
             // 💰 이번 판 계산대 — 계기판 위, 포구 오른쪽. 금화가 여기로 날아와 한 숫자로 (시안 DbsvFEEy1K5ddbZsM61B2y)
             {
-                var tr = new Rect(vw - 312, RefH - 50, 170, 38);                      // 🟩 계기판 속 액정 (09-24 10 · 28번)
+                var tr = new Rect(vw - 182, RefH - 50, 170, 38);   // 11-07 사장님 「이번 판 얼마 번지는 오른쪽 끝으로」 (전: vw - 312)                      // 🟩 계기판 속 액정 (09-24 10 · 28번)
                 TallyScreen = new Vector2(tr.center.x * scale, Screen.height - (tr.center.y + oy) * scale);
                 float pu = game.tallyPulse;
                 Lcd(tr, pu);
@@ -391,7 +391,7 @@ namespace SalvageRun.Orbit
             }
             // 🤖 11-07 사장님 「Auto 모드 스킬 · V 키」 — 칸이 있으면 오른쪽 아래에 AUTO 칩 (누르거나 V) · 켜고 끌 때 가운데 큰 글자
             if (!game.AutoOwned || sim.R == null || sim.R.over) { overAuto = false; return; }
-            var r = new Rect(vw - 150, RefH - 74, 108, 24);
+            var r = new Rect(vw - 120, RefH - 80, 108, 24);   // 11-07 이번 판 액정이 오른쪽 끝으로 와 그 위에 붙임
             overAuto = r.Contains(Event.current.mousePosition);
             float bl = reduceMotion ? 1 : 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
             GUI.color = on ? new Color(0.36f, 0.26f, 0.06f, 0.92f) : new Color(0.06f, 0.07f, 0.1f, 0.8f); GUI.DrawTexture(r, white);

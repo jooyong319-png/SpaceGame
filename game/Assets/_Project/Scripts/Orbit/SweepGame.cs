@@ -359,8 +359,8 @@ namespace SalvageRun.Orbit
             var kb = Keyboard.current;
             if (SweepHud.CastReq || (kb != null && kb.qKey.wasPressedThisFrame && hud != null && !hud.Blocking)) castPending = true;   // 블랙홀 스킬 (Q · 아래 칸) — 커서가 창 밖이어도
             SweepHud.CastReq = false;
-            sim.VolleyManual = !autoMode;                                       // 🚀 전탄 발사 — 사람은 Space · 단추, 자동은 차면 바로 (09-26)
-            if (autoMode && sim.VolleyReady) sim.FireVolley();
+            sim.VolleyManual = !autoMode || AutoOwned;                          // 🚀 11-07 사장님 「AUTO 에서 전탄 발사는 자동 ㄴ」 — 자동 조종 칸 AUTO 는 Space 로 직접 (시험용 자동만 바로)                                       // 🚀 전탄 발사 — 사람은 Space · 단추, 자동은 차면 바로 (09-26)
+            if (autoMode && !AutoOwned && sim.VolleyReady) sim.FireVolley();
             if ((SweepHud.VolleyReq || kb != null && kb.spaceKey.wasPressedThisFrame) && hud != null && !hud.Blocking) sim.FireVolley();
             SweepHud.VolleyReq = false;
             if (!AutoOwned) autoMode = false;                                  // 🤖 자동 조종 칸이 없으면 늘 꺼짐

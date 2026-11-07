@@ -50,7 +50,7 @@ namespace SalvageRun.Orbit.Sim
             }
             r.collector = false;                                        // 추심선은 대출로 바뀌며 쉰다
             // 블랙박스 — 청구서 2 뒤 · 판마다 25%
-            if ((S.runs >= 2 || clean) && M.scoops < 6 && (clean || Rnd() < 0.25 + 0.1 * Lv("e_tip")))
+            if (!NoBlackBox && (S.runs >= 2 || clean) && M.scoops < 6 && (clean || Rnd() < 0.25 + 0.1 * Lv("e_tip")))
             {
                 var hosts = r.junk.FindAll(d => IsHost(d.k) && d.att == Att.None);
                 if (hosts.Count > 0) hosts[rng.Next(hosts.Count)].att = Att.BBox;

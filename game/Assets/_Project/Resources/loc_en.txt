@@ -2591,3 +2591,11 @@ han|대표님, 한 주임이에요! 케슬러 금융 소식 들으셨어요?	han
 주포 하나를 끝까지 · 사면 보조 무기 칸이 잠기고 주포 진화 칸이 열림 · 드론 · 블랙홀은 그대로	Take one main gun all the way · locks sub-weapon tiles, opens main gun evolutions · drones and black holes stay
 칸 · 부품마다 점수\n3 · 6 · 9점마다 보너스	Points per tile · part\nBonus at 3 · 6 · 9
 큰 화물선이 고철 · 위성 · 금고를 뿌리며 지나감 · 길목 차단	A big freighter drops scrap · satellites · vaults as it passes · block its path
+지금 행성에선 무기 	Weapons on this planet: up to 
+개까지 · 다음 행성에서 1개 더	 · 1 more at the next planet
+go|무기고에선 *행성마다 무기 하나씩* 더 고를 수 있어. 값은 다 같으니 손에 맞는 걸로.	go|At the armory you can pick *one more weapon per planet*. They all cost the same, so pick what suits you.
+처음부터 열림 · 행성마다 무기 1개씩 더 구매 가능 · 값은 모두 같음 · 구매한 무기는 공격 시 확률로 함께 발동	Open from the start · one more weapon per planet · all cost the same · owned weapons have a chance to fire with your shots
+ · 파산해도 유지	 · kept after bankruptcy
+모은 기사   	Articles   
+anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까지 파 볼게요.	anc|If only I had the *launch records*… It's not easy. I'll keep digging anyway.
+드론이 금고 · 연료통을 먼저 찾아감 (단계마다 더 멀리서도)	Drones prioritize vaults and fuel cans (range grows per level)

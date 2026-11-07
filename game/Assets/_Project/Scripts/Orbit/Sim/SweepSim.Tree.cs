@@ -83,6 +83,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
+        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "q_auto", 10 } };   // 📌 11-07 사장님 「AUTO 는 거의 마지막 전 행성쯤」 — 값과 상관없이 이 구역 (10 = 태양권 계면)
         public static int[] Zone
         {
             get
@@ -94,7 +95,8 @@ namespace SalvageRun.Orbit.Sim
                     if (z[i] > 0) return z[i] - 1;
                     var n = Nodes[i]; int v;
                     int pi = Array.IndexOf(PlanetNode, n.id);
-                    if (pi > 0) v = Math.Max(0, Array.IndexOf(OrbitOrder, pi) - 1);
+                    if (ZoneFix.TryGetValue(n.id, out int zf)) v = zf;
+                    else if (pi > 0) v = Math.Max(0, Array.IndexOf(OrbitOrder, pi) - 1);
                     else
                     {
                         v = 0; while (v < ZoneCost.Length && n.first >= ZoneCost[v]) v++;

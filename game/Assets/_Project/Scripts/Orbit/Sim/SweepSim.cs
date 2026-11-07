@@ -114,7 +114,7 @@ namespace SalvageRun.Orbit.Sim
             int c = dmgCat >= 0 ? dmgCat : src == 1 ? 9 : src == 2 ? 10 : 0;
             R.dmgBy[c] += amt; DbgCat[c] += amt;
         }
-        public const int WeaponMax = 3;   // 🔫 10-18 사장님 「무기는 3개로」 · 8종 중 3개까지 구매
+        public int WeaponMax => Math.Max(1, ZoneOpen);   // 🔫 11-07 사장님 「보조 무기는 열리고 나서 행성마다 1개씩 추가로」 — 달 1 · 화성 2 · … (전: 3개 고정)   // 🔫 10-18 사장님 「무기는 3개로」 · 8종 중 3개까지 구매
         public bool WeaponFull => OwnedWeapons >= WeaponMax;
         public static bool IsWeaponNode(string id) => Array.IndexOf(WeaponNode, id) > 0;
         public int OwnedWeapons { get { int n = 0; for (int w = 1; w < ProcBase.Length; w++) if (WeaponOwned(w)) n++; return n; } }
@@ -181,8 +181,9 @@ namespace SalvageRun.Orbit.Sim
         }
         public bool Equip(int w) { if (!WeaponOwned(w) || R != null && !R.over) return false; S.weapon = w; if (S.weapon2 == w) S.weapon2 = -1; return true; }
         public bool Equip2(int w) { if (Lv("w_slot2") <= 0 || w >= 0 && (!WeaponOwned(w) || w == S.weapon) || R != null && !R.over) return false; S.weapon2 = w; return true; }
+        public static readonly bool NoBlackBox = true;                         // 📼 11-07 사장님 「블랙박스 · 특종 의미 없다」 — 블랙박스 안 나옴 · 제보망 칸 뺌 (되살리려면 false)
         public bool ContractsOn => false;                                       // 의뢰는 없앴다 (09-26 사장님 「의미 없다」) — e_quest 칸은 트리에서 뺀다
-        public static bool Retired(int i) { var id = Nodes[i].id; return id == "l_more" || id == "c_breath" || NoStocks && StockNodes.Contains(id) || id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus"); }   // 11-05 분열탄 · 영구 동토 뺌 (분열탄선 · 냉동 빔과 겹침)   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
+        public static bool Retired(int i) { var id = Nodes[i].id; return id == "l_more" || id == "c_breath" || id == "e_bounty" || NoBlackBox && id == "e_tip" || NoStocks && StockNodes.Contains(id) || id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus"); }   // 11-05 분열탄 · 영구 동토 뺌 (분열탄선 · 냉동 빔과 겹침)   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
         public bool BigsOn => S.orbit >= 2;                              // 큰 잔해는 화성부터 (행성의 성격)
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
