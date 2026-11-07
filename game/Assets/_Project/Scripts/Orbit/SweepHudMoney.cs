@@ -387,7 +387,7 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(0.62f, 0.5f, 0.3f), 2);
             title.fontSize = 22; Lbl(new Rect(r.x, r.y + 12, r.width, 30), Loc.T("<color=#ffdf95>케슬러 금융 · 대출 창구</color>"), title);
             {   // 10-10 다듬기: 영어 부제가 창 테두리에 닿았다 — 창 폭 안으로 맞춤
-                string sub = Loc.T("<size=12>받은 돈의 ") + SweepSim.LoanMult + Loc.T("배 상환 · 빚이 있으면 판 수입의 ") + Mathf.RoundToInt((float)sim.CutRate * 100) + Loc.T("% 자동 차감</size>");   // 💳 11-08 「전으로」
+                string sub = Loc.T("<size=12>받은 돈의 ") + sim.LoanMultNow + Loc.T("배 상환 · 빚이 있으면 판 수입의 ") + Mathf.RoundToInt((float)sim.CutRate * 100) + Loc.T("% 자동 차감</size>");   // 💳 11-08 「전으로」
                 sub = sub.Replace("<size=12>", "").Replace("</size>", "");
                 Lbl(new Rect(r.x + 24, r.y + 44, r.width - 48, 18), Fit(sub, 12, r.width - 48, center, 9), center);
             }
@@ -416,8 +416,8 @@ namespace SalvageRun.Orbit
             if (S.bill >= SweepSim.Bills.Length - 1) Lbl(new Rect(cx + 4, by + 38, 500, 20), Loc.T("<size=11><color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color></size>"), small);
             else
             {   // 11-01 받으면 늘어나는 빚을 단추마다 바로 아래에
-                if (quarter > 0) Lbl(new Rect(cx + 4, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(quarter * SweepSim.LoanMult) + "</color></size>", center);
-                if (sim.LoanCap > 0) Lbl(new Rect(cx + 172, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(sim.LoanCap * SweepSim.LoanMult) + "</color></size>", center);
+                if (quarter > 0) Lbl(new Rect(cx + 4, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(quarter * sim.LoanMultNow) + "</color></size>", center);
+                if (sim.LoanCap > 0) Lbl(new Rect(cx + 172, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(sim.LoanCap * sim.LoanMultNow) + "</color></size>", center);
                 Lbl(new Rect(cx + 340, by + 37, 168, 20), Fit(Loc.T("<color=#8a93a3>한도 = 청구서 − 남은 원금</color>"), 11, 164, center, 8), center);
             }
             // 내역

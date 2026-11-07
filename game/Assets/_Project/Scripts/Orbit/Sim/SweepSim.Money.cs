@@ -31,7 +31,7 @@ namespace SalvageRun.Orbit.Sim
         // 🎓 11-08 사장님 「첫 판(첫 회사)은 무조건 청산」 (GPT 안 「연수 계약」) — 첫 회사는 파산 없음 · 못 내도 출동 · 못 낸 채 출동할 때마다 청구서 −20% · 마지막 장도 대출
         public bool Trainee => M.company <= 1 && M.legend == 0;
         public double LoanCap => M.cleanReady || S.bill >= Bills.Length - 1 && !Trainee ? 0 :   // 💳 11-08 사장님 「대출 전으로」 — 마지막 할부(완납)엔 대출이 안 된다
-             Math.Max(Trainee ? Math.Ceiling(BillAmount - S.cash) : 0, Math.Floor(BillAmount * (1 + 0.2 * Up(7)) - S.debt / LoanMult));   // 한도 = 지금 청구서 금액 − 남은 원금 · 🎓 첫 회사는 모자란 만큼은 늘 빌려 준다
+             Math.Max(Trainee ? Math.Ceiling(BillAmount - S.cash) : 0, Math.Floor(BillAmount * (1 + 0.2 * Up(7)) - S.debt / LoanMultNow));   // 한도 = 지금 청구서 금액 − 남은 원금 · 🎓 첫 회사는 모자란 만큼은 늘 빌려 준다
         /// <summary>📒 10-17 사장님 「경제 밸런스 설계안」 디버그 로그 — 판과 판 사이에 나간 돈 (저장 안 함 · playlog 가 쓰고 비운다)</summary>
         public class RunSpend { public double bill, route, skill, loan, repay, shop, luck, stockBuy, stockSell; public readonly List<string> bought = new List<string>(); public int lastOrbit = -1, orbitRun; }
         public readonly RunSpend Spend = new RunSpend();

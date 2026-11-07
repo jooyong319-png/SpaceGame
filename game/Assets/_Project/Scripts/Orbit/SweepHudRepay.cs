@@ -25,7 +25,7 @@ namespace SalvageRun.Orbit
             rpFrom = from; rpTo = System.Math.Max(0, to); rpFull = to <= 0.5; rpMini = mini && !rpFull;
             rpAt = Time.unscaledTime + delay; rpHit = 0; rpStamped = rpBoomed = false;
             rpN = rpMini ? 6 : rpFull ? 22 : 14;
-            rpOwed = 0; if (sim.S.loanLog != null) foreach (var l in sim.S.loanLog) if (l.kind == 0) rpOwed += l.amt * SweepSim.LoanMult;
+            rpOwed = 0; if (sim.S.loanLog != null) foreach (var l in sim.S.loanLog) if (l.kind == 0) rpOwed += l.amt * sim.LoanMultNow;
             rpOwed = System.Math.Max(rpOwed, rpFrom);
             for (int i = 0; i < rpPix.Length; i++) rpPix[i] = new Vector4(Random.value, Random.value, (Random.value - 0.5f) * 420, -Random.value * 320);
         }
