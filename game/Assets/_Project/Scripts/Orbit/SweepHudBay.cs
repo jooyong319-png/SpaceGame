@@ -654,6 +654,7 @@ namespace SalvageRun.Orbit
             else if (vis == 3) foot = "";   // 10-21 아래 단추가 이미 「보유 중」 · 두 번 쓰지 않음
             else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : Loc.T("청구서 ") + sim.GateBill + Loc.T("장을 갚으면 나타나는 ")) + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
             else if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) foot = Loc.T("<color=#ffb36b>무기는 3개까지 · 더 구매 불가</color>");
+            else if (ns == NodeSt.Locked && sim.TreeLocked(t.stat)) foot = "<color=#ffb36b>" + (n.id == "t_main" ? Loc.T("종합 장비(드론 · 보조 무기 · 블랙홀)를 이미 고름") : Loc.T("주포 특화를 고름 · 이 칸은 종합 장비")) + "</color>";   // 🌳 두 갈래
             else if (ns == NodeSt.Locked && sim.CapLocked(t.stat)) foot = Loc.T("<color=#ffb36b>행성 한도 · ") + sim.GateName + Eul(sim.GateName) + Loc.T(" 부수면 한 칸 더</color>");
             else if (ns == NodeSt.Locked && SweepSim.Zone[t.stat] > sim.ZoneOpen) foot = "<color=#ff9b8f>" + SweepSim.ZoneName[SweepSim.Zone[t.stat]] + Loc.T(" 항로를 열면 해금</color>");
             else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 항로를 열면 · 외행성 면허</color>") : Loc.T("<color=#ff9b8f>청구서 ") + SweepSim.BranchNeed[b] + Loc.T("을 갚으면 해금</color>");

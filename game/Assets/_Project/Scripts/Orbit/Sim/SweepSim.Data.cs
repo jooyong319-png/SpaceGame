@@ -219,14 +219,15 @@ namespace SalvageRun.Orbit.Sim
             N("b_ignite", "bh", Loc.T("연쇄 점화"), Loc.T("같은 종류 잔해를 3개 연달아 깨면 다음 방이 폭발탄 · 폭발 범위 60 (단계마다 +15)"), new[] { "c_double" }, 2, 900, 2.0, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("f_perma", "arm", Loc.T("영구 동토"), Loc.T("언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)"), new[] { "w_holo" }, 2, 1200, 1, 1, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("d_escort", "drone", Loc.T("호위 드론"), Loc.T("드론이 금고 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)"), new[] { "d_n" }, 2, 600, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
+            N("t_main", "claw", Loc.T("★ 주포 특화"), Loc.T("주포 하나를 끝까지 · 사면 드론 · 보조 무기 · 블랙홀 칸이 잠기고 주포 진화 칸이 열림"), new string[0], 1, 100, 1, 1, 0, 0),   // 🌳 11-07 사장님 「트리 두 갈래 · 기본 무기 쭉 강화 / 지금 컨셉 · 둘 중 하나 · 스킬에서 고르게」 — 맨 뒤에만 (저장 규칙) · 값 임시
         };
-        public const int NodeCount = 149;   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
+        public const int NodeCount = 150;   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건") };
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
-        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> ();   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
+        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "t_main", "k_claw" }, { "q_auto", "c_spin" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11 };          // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이)
         // ───────────────────────── 정비소 트리 자리 (손으로 격자에 놓았다 · 시안 https://claude.ai/artifact/NLZseBQWXKMGfuAmFDFJcR)
@@ -236,6 +237,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly Dictionary<string, TreeSpot> Layout = new Dictionary<string, TreeSpot>
         {
             { "c_pow", new TreeSpot { par = "R", tile = 0, x = -2, y = 0, dx = -1, dy = 0 } },
+            { "t_main", new TreeSpot { par = "R", tile = 0, x = 0, y = 2, dx = 0, dy = 1 } },   // 🌳 칩 바로 아래 (빈 줄)
             { "c_rad", new TreeSpot { par = "c_pow", tile = 1, x = -2, y = -1, dx = -1, dy = 0 } },
             { "c_spd", new TreeSpot { par = "c_pow", tile = 1, x = -2, y = 1, dx = -1, dy = 0 } },
             { "c_fuel", new TreeSpot { par = "R", tile = 0, x = 2, y = 0, dx = 1, dy = 0 } },
@@ -332,7 +334,7 @@ namespace SalvageRun.Orbit.Sim
             { "k_route", new TreeSpot { par = "p_sat", tile = 1, x = -2, y = -13, dx = 0, dy = 1 } },
             { "w_slot2", new TreeSpot { par = "w_hub", tile = 1, x = 3, y = 13, dx = 0, dy = -1 } },
             { "q_insider", new TreeSpot { par = "a_read", tile = 3, x = -6, y = -10, dx = 0, dy = 1 } },
-            { "q_rage", new TreeSpot { par = "a_big", tile = 1, x = -8, y = -12, dx = 0, dy = -1 } },
+            { "q_auto", new TreeSpot { par = "c_over", tile = 1, x = -4, y = 9, dx = -1, dy = 0 } },   // 🤖 11-07 자동 조종 — 과부하 바로 왼쪽 (q_rage 자리 키를 안 바꿔 트리에 안 나오던 것)
             { "q_front", new TreeSpot { par = "e_tip", tile = 3, x = 324, y = 300, dx = 1, dy = 0 } },
             { "q_debt", new TreeSpot { par = "l_free", tile = 1, x = 7, y = -12, dx = -1, dy = 0 } },
             { "q_meteor", new TreeSpot { par = "e_guard", tile = 1, x = -8, y = -11, dx = 0, dy = 1 } },

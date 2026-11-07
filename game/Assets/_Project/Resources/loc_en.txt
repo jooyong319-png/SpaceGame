@@ -2548,3 +2548,9 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 구매 가능 	Can buy 
 한도로 잠김 	Capped 
 자동 조종 해금 · 출동 중 V 로 AUTO 켜고 끄기 · 오른쪽 아래 칩	Autopilot unlocked · press V during a run to toggle AUTO · chip at bottom right
+★ 주포 특화	★ Main Gun Focus
+주포 하나를 끝까지 · 사면 드론 · 보조 무기 · 블랙홀 칸이 잠기고 주포 진화 칸이 열림	Push your main gun all the way · locks drones, sub-weapons and black holes, opens main gun evolutions
+종합 장비를 이미 고름	Already chose full gear
+주포 특화를 고름 · 종합 장비 잠김	Chose main gun focus · gear locked
+종합 장비(드론 · 보조 무기 · 블랙홀)를 이미 고름	Already chose full gear (drones · sub-weapons · black holes)
+주포 특화를 고름 · 이 칸은 종합 장비	Chose main gun focus · this is full gear

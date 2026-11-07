@@ -20,6 +20,7 @@ namespace SalvageRun.Orbit
             var n = SweepSim.Nodes[i]; var st = sim.State(i); int z = SweepSim.Zone[i];
             if (st == NodeSt.Locked && n.id.StartsWith("p_")) return sim.HasGate ? (sim.GateReady ? "🛰 " + sim.GateName + Loc.T(" 관문을 부수면") : Loc.T("🛰 청구서 ") + sim.GateBill + Loc.T("장 뒤 관문")) : Loc.T("항로 먼저");
             if (st == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) return Loc.T("무기 3개 보유 중");
+            if (st == NodeSt.Locked && sim.TreeLocked(i)) return n.id == "t_main" ? Loc.T("종합 장비를 이미 고름") : Loc.T("주포 특화를 고름 · 종합 장비 잠김");   // 🌳
             if (st == NodeSt.Locked && sim.CapLocked(i)) return Loc.T("행성 한도 · ") + sim.GateName + Loc.T(" 부수면 한 칸 더");
             if (st == NodeSt.Locked && SweepSim.Ring4(n.id) && sim.Lv("p_jup") <= 0) return Loc.T("목성 항로 먼저");
             if (st == NodeSt.Locked && z > sim.ZoneOpen) return SweepSim.ZoneName[z] + Loc.T(" 항로 먼저");

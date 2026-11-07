@@ -364,34 +364,31 @@ static class Tests
         var sim = new SweepSim(null, null, 44);
         sim.S.cash = 1e9;
         if (sim.ScratchLeft != 0) Fail($"처음 공짜 표 {sim.ScratchLeft}장");
-        double p0 = sim.ScratchCost;
-        for (int i = 0; i < 6; i++) { var g = sim.ScratchBuy(out _); if (g == null || g.Length != 9) Fail("9칸이 아님"); sim.ScratchClaim(); }   // 제한 없이 산다
-        double p6 = sim.ScratchCost;
-        if (!(p6 > p0 * 4)) Fail($"표값 오름: 첫 장 {p0} → 일곱째 {p6}");
-        sim.S.runs++; if (Math.Abs(sim.ScratchCost - p0) > 1) Fail($"출동하면 표값 원래대로: {sim.ScratchCost} (첫 장 {p0})");
+        // 🎟 11-07 사장님 「공짜 복권만」 — 돈 내고는 못 산다
+        if (sim.ScratchBuy(out _) != null) Fail("공짜 표 없이 샀다");
         sim.S.lv[Ix("l_free")] = 1;
         if (sim.ScratchLeft != 2 || sim.ScratchCost != 0) Fail($"첫 두 장 공짜: {sim.ScratchLeft} {sim.ScratchCost}");
-        sim.ScratchBuy(out _); sim.ScratchClaim(); sim.ScratchBuy(out _); sim.ScratchClaim();
-        if (sim.ScratchCost <= 0 || Math.Abs(sim.ScratchCost - p0) > 1) Fail($"셋째 장 = 첫 값: {sim.ScratchCost}");
+        for (int i = 0; i < 2; i++) { var g = sim.ScratchBuy(out _); if (g == null || g.Length != 9) Fail("9칸이 아님"); sim.ScratchClaim(); }
+        if (sim.ScratchBuy(out _) != null) Fail("셋째 장을 돈 내고 샀다");
         sim.S.freeTix = 2; if (sim.ScratchCost != 0) Fail("공짜 표"); int l0 = sim.ScratchLeft; sim.ScratchBuy(out _); sim.ScratchClaim(); if (sim.S.freeTix != 1 || sim.ScratchLeft != l0 - 1) Fail($"공짜 표 쓰기 {sim.S.freeTix} {sim.ScratchLeft}");
         // 9칸 — 당첨이면 그 그림이 셋, 다른 그림은 둘까지 · 꽝이면 셋인 그림 없음
         var s4 = new SweepSim(null, null, 47); s4.S.cash = 1e15;
-        for (int i = 0; i < 3000; i++) { s4.S.runs = i; var g = s4.ScratchBuy(out int w); var c = new int[8]; foreach (var x in g) c[x]++; for (int k = 0; k < 8; k++) if (c[k] >= 3 && k != w || k == w && c[k] != 3) { Fail($"칸 짜임: 등수 {w} · {string.Join(",", c)}"); break; } s4.ScratchClaim(); }
+        for (int i = 0; i < 3000; i++) { s4.S.runs = i; s4.S.freeTix = 1; var g = s4.ScratchBuy(out int w); var c = new int[8]; foreach (var x in g) c[x]++; for (int k = 0; k < 8; k++) if (c[k] >= 3 && k != w || k == w && c[k] != 3) { Fail($"칸 짜임: 등수 {w} · {string.Join(",", c)}"); break; } s4.ScratchClaim(); }
         // ★ 와일드 별 — 약 8% · 당첨이면 그림 둘 + 별 · 꽝이면 별이 있어도 같은 그림 둘이 없다 (별이 뜻밖의 당첨을 만들지 않게)
         var s5 = new SweepSim(null, null, 48); s5.S.cash = 1e15; s5.S.lv[Ix("l_wild")] = 1; int starN = 0;
         for (int i = 0; i < 5000; i++)
         {
-            s5.S.runs = i; var g = s5.ScratchBuy(out int w); var c = new int[8]; int st = 0; foreach (var x in g) { if (x == SweepSim.ScratchStar) st++; else c[x]++; }
+            s5.S.runs = i; s5.S.freeTix = 1; var g = s5.ScratchBuy(out int w); var c = new int[8]; int st = 0; foreach (var x in g) { if (x == SweepSim.ScratchStar) st++; else c[x]++; }
             if (st > 0) { starN++; for (int k = 0; k < 8; k++) if (k != w && c[k] + st >= 3) { Fail($"별이 뜻밖의 당첨: 등수 {w} · 그림 {k}"); break; } if (w >= 0 && c[w] != 2) Fail($"별 당첨 짜임 {c[w]}"); }
             s5.ScratchClaim();
         }
         if (starN < 250 || starN > 550) Fail($"와일드 별 {starN}/5000 (약 400 기대)");
         int wins = 0; var s2 = new SweepSim(null, null, 45); s2.S.cash = 1e15; s2.S.lv[Ix("l_luck")] = 3;
-        for (int i = 0; i < 4000; i++) { s2.S.runs = i; s2.ScratchBuy(out int w); s2.ScratchClaim(); if (w >= 0) wins++; }
+        for (int i = 0; i < 4000; i++) { s2.S.runs = i; s2.S.freeTix = 1; s2.ScratchBuy(out int w); s2.ScratchClaim(); if (w >= 0) wins++; }
         var s3 = new SweepSim(null, null, 46); s3.S.cash = 1e15; int wins0 = 0;
-        for (int i = 0; i < 4000; i++) { s3.S.runs = i; s3.ScratchBuy(out int w); s3.ScratchClaim(); if (w >= 0) wins0++; }
+        for (int i = 0; i < 4000; i++) { s3.S.runs = i; s3.S.freeTix = 1; s3.ScratchBuy(out int w); s3.ScratchClaim(); if (w >= 0) wins0++; }
         if (!(wins > wins0 * 1.6)) Fail($"행운의 긁개 3: 당첨 {wins} vs 없음 {wins0}");
-        Console.WriteLine($"   표값 {p0} → {p6} (7장) · 공짜 · 9칸 · 별 {starN}/5000 · 긁개(당첨 {wins0} → {wins} / 4000)");
+        Console.WriteLine($"   공짜 표만 · 9칸 · 별 {starN}/5000 · 긁개(당첨 {wins0} → {wins} / 4000)");
     }
 
     // 10 — 클릭한 판이 더 부순다
