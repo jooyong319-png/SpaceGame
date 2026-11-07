@@ -7,6 +7,8 @@ namespace SalvageRun.Orbit.Sim
     //    형태 전용 칸(fh_ 작살 · ft_ 전격 · fm_ 미사일 · ff_ 서리 · fc_ 분열 · fl_ 레이저 — a · b · c · x=각성) · 후기 m3_ · 각성 게이지
     public sealed partial class SweepSim
     {
+        /// <summary>🔫 11-08 주포 특화 갈래 칸 (★ 주포 특화 · 기초 · 형태 · 형태 전용 · 후기 · 주포 전용) — 정비고 아래쪽에서 보조 무기 칸과 같은 자리를 나눠 쓴다</summary>
+        public static bool IsMainGunNode(string id) => id == "t_main" || id.StartsWith("m2_") || id.StartsWith("m3_") || id.StartsWith("mg_") || IsForm(id) || FormOf(id) != null;
         public static readonly string[] FormKey = { null, null, "fh", "ft", "fm", "ff", "fc", "fl" };   // 배 번호 → 전용 칸 머리
         /// <summary>전용 칸이면 그 형태 칸 id (f_harpoon …) · 아니면 null</summary>
         public static string FormOf(string id)

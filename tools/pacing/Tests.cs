@@ -384,13 +384,19 @@ static class Tests
             for (int j = 1; j <= n; j++)
             {
                 var c = (pl.x + pl.dx * (j - 1), pl.y + pl.dy * (j - 1)); tiles++;
-                if (seen.TryGetValue(c, out var other)) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
+                if (seen.TryGetValue(c, out var other))
+                {   // 🔫 11-08 주포 특화 칸 ↔ 보조 무기 칸, 형태 전용끼리(다른 형태)는 한쪽만 보이니 같은 자리 허용
+                    var oid = other.Split(" #")[0];
+                    bool ok = SweepSim.IsMainGunNode(id) && SweepSim.IsGeneralCombat(oid) || SweepSim.IsMainGunNode(oid) && SweepSim.IsGeneralCombat(id)
+                           || SweepSim.FormOf(id) != null && SweepSim.FormOf(oid) != null && SweepSim.FormOf(id) != SweepSim.FormOf(oid);
+                    if (!ok) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
+                }
                 else seen[c] = id + " #" + j;
             }
         }
         // 선이 남의 칸을 가로지르면 그 칸 뒤에 이어진 것처럼 보인다 — 부모 칸 → 자식 칸 직선이 다른 칸 한가운데를 지나는 곳을 센다
         var cellOf = new Dictionary<(string, int), (int, int)>();
-        foreach (var kv in seen) { var sp = kv.Value.Split(" #"); cellOf[(sp[0], int.Parse(sp[1]))] = kv.Key; }
+        for (int i = 0; i < SweepSim.NodeCount; i++) { var id2 = SweepSim.Nodes[i].id; if (!SweepSim.Layout.TryGetValue(id2, out var pl2)) continue; for (int j = 1; j <= SweepSim.Tiles(i); j++) cellOf[(id2, j)] = (pl2.x + pl2.dx * (j - 1), pl2.y + pl2.dy * (j - 1)); }   // 11-08 겹침 허용 칸도 (seen 엔 하나만 남는다)
         int cross = 0;
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {

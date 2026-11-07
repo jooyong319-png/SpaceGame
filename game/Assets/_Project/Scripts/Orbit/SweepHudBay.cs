@@ -60,6 +60,11 @@ namespace SalvageRun.Orbit
             {
                 if (SweepSim.Retired(i)) continue;                             // 없앤 칸 (의뢰) — 트리에 안 그린다
                 { var fo = SweepSim.FormOf(N[i].id); if (fo != null && fo != SweepSim.FormNode[graphForm]) continue; }   // 🔫 11-08 고른 형태의 전용 칸만
+                {   // 🔫 11-08 사장님 「하단 보조 무기 자리가 바뀌는 방식」 — 아래쪽은 고른 길 하나만 (고르기 전엔 보조 무기 + ★ 주포 특화 한 칸)
+                    var id = N[i].id;
+                    if (SweepSim.IsMainGunNode(id) && (graphGen || !graphMain && id != "t_main")) continue;
+                    if (graphMain && SweepSim.IsGeneralCombat(id)) continue;
+                }
                 var pl = SweepSim.Layout[N[i].id];
                 for (int j = 1; j <= SweepSim.Tiles(i); j++)
                 {
@@ -72,8 +77,8 @@ namespace SalvageRun.Orbit
                 var t = gtiles[k]; var n = N[t.stat];
                 if (t.j > 1) { t.lpar = k - 1; continue; }
                 var pl = SweepSim.Layout[n.id];
-                t.lpar = pl.par == "R" ? 0 : first[pl.par] + pl.tile - 1;
-                foreach (var p in n.par) if (p != pl.par) t.xpar.Add(first[p]);
+                t.lpar = pl.par == "R" || !first.ContainsKey(pl.par) ? 0 : first[pl.par] + pl.tile - 1;   // 안 그리는 칸에 매달린 건 칩에
+                foreach (var p in n.par) if (p != pl.par && first.TryGetValue(p, out int fp)) t.xpar.Add(fp);
             }
             busHub = -1;   // ♻ 11-04 회로 배치 — 모든 선이 직각이라 무기고 배선을 따로 두지 않는다
             cellSet.Clear(); foreach (var g in gtiles) cellSet.Add(g.cell);
@@ -174,8 +179,9 @@ namespace SalvageRun.Orbit
         int plZone = -1; bool plSnap; Vector2 plLo, plHi; float revealAt = -99; const float RevealLen = 1.2f, RevealSpd = 26f;
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
         // 🔀 11-07 사장님 「주포 특화 선택할 때 예 · 아니요 모달로 물어보자」 — 갈림을 정하는 칸(★ 주포 특화 · 종합 쪽 첫 전투 칸)은 사기 전에 묻는다
-        int branchAsk = -1; bool branchOk; GUIStyle stBranchD; int builtForm = -1; static int graphForm;   // 🔫 BuildGraph 가 그릴 형태 (static)
+        int branchAsk = -1; bool branchOk; GUIStyle stBranchD; int builtForm = -1; static int graphForm; static bool graphMain, graphGen;   // 🔫 BuildGraph 가 그릴 형태 (static)
         const float FamW = 150, FamMiniH = 26 + 6 * 27 + 8;
+        public void TestFocusNode(string id) { if (gtiles == null) return; for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { testFocusK = k; testFocusDx = 0; return; } }   // 에디터 시험용
         public void TestBranchAsk(string id) { if (gtiles == null) BuildGraph(); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { branchAsk = k; return; } }   // 에디터 시험용
         bool BranchAskNeeded(int i)
         {
@@ -270,8 +276,9 @@ namespace SalvageRun.Orbit
 
         void Bay()
         {
-            if (gtiles != null && builtForm != sim.FormShip) gtiles = null;   // 🔫 형태를 고르거나 새 회사면 트리를 다시
-            if (gtiles == null) { graphForm = sim.FormShip; BuildGraph(); builtForm = graphForm; }
+            int gkey = sim.FormShip * 4 + (sim.MainChosen ? 1 : 0) + (sim.GeneralChosen ? 2 : 0);
+            if (gtiles != null && builtForm != gkey) gtiles = null;   // 🔫 길 · 형태를 고르거나 새 회사면 트리를 다시
+            if (gtiles == null) { graphForm = sim.FormShip; graphMain = sim.MainChosen; graphGen = sim.GeneralChosen; BuildGraph(); builtForm = gkey; }
             var S = sim.S;
             float right = ox + 948;                                          // 오른쪽 세로 탭(ox+964) · 모니터 테(8) 앞에서 멈춘다
             var pr = new Rect(right - PanelW, 84, PanelW, 460);
