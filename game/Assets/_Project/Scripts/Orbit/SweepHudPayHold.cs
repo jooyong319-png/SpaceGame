@@ -33,7 +33,19 @@ namespace SalvageRun.Orbit
         void PayHoldBar()
         {
             bool deny = Time.unscaledTime - payDenyT < 1.1f;
-            if (payHold <= 0 && !deny) return;
+            if (payHold <= 0 && !deny)
+            {   // 🛈 11-07 사장님 「스페이스로 돈 내는 걸 사람들이 알 방법이 없음」 — 낼 돈이 있으면 아래 가운데 작은 안내 (돌려 보기 · 대화 · 튜토리얼 중엔 숨김)
+                if (!PayHoldOk || sim.S.cash < sim.BillAmount || mkCatch > 0 || CatchAsking || SdOn || tutId != null || dlgId != null || flow == 1 || flow == 2) return;   // 조종실은 청구서 판 「납부 · Space」 단추로
+                float pa = reduceMotion ? 1 : 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 3f);
+                string tx = "<size=13><color=#ffdf95>" + Loc.T("꾹 눌러 청구서 납부") + " · <b>" + KNum.Fmt(sim.BillAmount) + "</b></color></size>";
+                float tw = label.CalcSize(new GUIContent(tx)).x, kw = 58, hw = kw + 10 + tw + 20, hx = vw / 2 - hw / 2, hy = RefH - 124;
+                var hr = new Rect(hx, hy, hw, 30);
+                GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.85f * pa); GUI.DrawTexture(hr, white); Frame(hr, new Color(1f, 0.81f, 0.43f, 0.55f * pa), 1);
+                var kc = new Rect(hx + 8, hy + 5, kw, 20); GUI.color = new Color(1f, 0.86f, 0.52f, 1f); GUI.DrawTexture(kc, white);
+                GUI.color = Color.white; Lbl(kc, "<size=12><b><color=#1c1405>Space</color></b></size>", center); GUI.color = new Color(1, 1, 1, pa);
+                Lbl(new Rect(kc.xMax + 10, hy + 4, tw + 4, 22), tx, label); GUI.color = Color.white;
+                return;
+            }
             if (!PayHoldOk) { payHold = 0; return; }
             float w = 360, h = 40, x = vw / 2 - w / 2, y = RefH - 132;
             if (deny && !reduceMotion) x += Mathf.Sin((Time.unscaledTime - payDenyT) * 50) * 5 * Mathf.Clamp01(1 - (Time.unscaledTime - payDenyT) / 0.35f);

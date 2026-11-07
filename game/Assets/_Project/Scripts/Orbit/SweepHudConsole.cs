@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
                 bool can = S.cash >= sim.BillAmount; double need = sim.BillAmount - S.cash;
                 bool loanOk = !can && sim.LoanCap > 0 && (due || S.billDue <= 1);   // 11-07 GPT 돈 점검 6 — 기한 전엔 꺼 둔다 (대출 창구는 위 게이지로 언제든)
                 float bw = (w - 6) / 2;
-                if (HoloBtn(new Rect(x, y0 + 190, bw, 32), Loc.T("납부"), Holo, can, fl)) sim.PayBill();
+                if (HoloBtn(new Rect(x, y0 + 190, bw, 32), (can ? "<size=14>" + Loc.T("납부") + "</size> <size=10>· Space</size>" : Loc.T("납부")), Holo, can, fl)) sim.PayBill();   // 11-07 사장님 「스페이스로 내는 걸 알 방법이 없음」 — 조종실은 단추에
                 if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(sim.LoanCap, true);
                 GUI.color = new Color(1, 1, 1, fl);
                 bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
