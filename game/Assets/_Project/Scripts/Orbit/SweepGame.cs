@@ -277,7 +277,7 @@ namespace SalvageRun.Orbit
                     if (hud.flow == 4 && sim.Mk != null)
                     {
                         if (hud.mkHold > 0) hud.mkHold -= dt;
-                        else { int n0 = sim.Mk.M.news.Count; double step = System.Math.Min(hud.mkCatch, dt * Mathf.Max(1f, hud.mkCatchTotal / 4f)); sim.MarketTick(step); hud.mkCatch -= (float)step; if (sim.Mk.M.news.Count > n0) hud.mkHold = 1.6f; }
+                        else { if (hud.CatchFresh) hud.CatchBegin(); var lf0 = sim.Mk.LastFired; double step = System.Math.Min(hud.mkCatch, dt * Mathf.Max(1f, hud.mkCatchTotal / 4f)); sim.MarketTick(step); hud.mkCatch -= (float)step; if (sim.Mk.LastFired != null && sim.Mk.LastFired != lf0) { hud.mkHold = 1.6f; hud.CatchNews(sim.Mk.LastFired); } if (hud.mkCatch <= 0) hud.CatchDone(); }   // 11-07 출동 중 속보는 목록엔 이미 있고 값만 나중이라 멈춤이 안 걸렸다 → 값이 반영되기 시작한 속보(LastFired)로
                     }
                 }
                 else sim.MarketTick(dt);
@@ -347,7 +347,7 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>⏩ 돌려 보기를 한 번에 끝낸다 (누르면 건너뛰기)</summary>
-        public void CatchUpNow() { if (sim.Mk == null || hud.mkCatch <= 0) return; double left = hud.mkCatch; while (left > 0) { double st = System.Math.Min(left, 1.0); sim.MarketTick(st); left -= st; } hud.mkCatch = 0; hud.mkHold = 0; }
+        public void CatchUpNow() { if (sim.Mk == null || hud.mkCatch <= 0) return; double left = hud.mkCatch; while (left > 0) { double st = System.Math.Min(left, 1.0); sim.MarketTick(st); left -= st; } hud.mkCatch = 0; hud.mkHold = 0; hud.CatchDone(); }
         void ReadAim()
         {
             var mouse = Mouse.current;

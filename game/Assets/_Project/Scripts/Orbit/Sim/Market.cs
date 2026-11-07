@@ -165,14 +165,17 @@ namespace SalvageRun.Orbit.Sim
                 if (Frozen) deferred.Add((M.clock + frozenT, i, pu, n));     // ⏩ 출동 중 속보 — 값은 나중에 돌려 볼 때 그 시각에
                 else { s.push = pu; s.pushLeft = n; }
             }
-            M.news.Add(new MarketNews { head = head, body = body, dir = up != null ? 1 : -1, rumor = rumor, t = M.clock });
+            var mn = new MarketNews { head = head, body = body, dir = up != null ? 1 : -1, rumor = rumor, t = M.clock };
+            M.news.Add(mn);
             if (M.news.Count > 8) M.news.RemoveAt(0);
+            if (Frozen) deferredNews.Add((M.clock + frozenT, mn)); else LastFired = mn;   // ⏩ 11-07 돌려 볼 때 「이 속보가 지금 반영」 연출용
             OnNews?.Invoke(head, body);
         }
         public event Action<string, string> OnNews;
 
         // ⏩ 11-07 사장님 「출동 중엔 장이 닫히고, 끝나고 증권에서 출동 시간만큼 빠르게 · 속보는 출동 중에 나오고 그걸 돌려 볼 때 반영」
         public bool Frozen; double frozenT; readonly List<(double at, int i, float push, int n)> deferred = new List<(double, int, float, int)>();
+        readonly List<(double at, MarketNews n)> deferredNews = new List<(double, MarketNews)>(); public MarketNews LastFired;   // 마지막으로 값이 반영되기 시작한 속보
         /// <summary>출동 중 — 값은 그대로, 속보 시계만 흐른다</summary>
         public void NewsTick(double dt)
         {
@@ -204,6 +207,7 @@ namespace SalvageRun.Orbit.Sim
             M.clock += (float)dt; M.candleT += (float)dt; M.newsT += (float)dt;
             for (int k = bumps.Count - 1; k >= 0; k--) if (bumps[k].at <= M.clock) { M.st[bumps[k].i].price *= bumps[k].mul; bumps.RemoveAt(k); }
             for (int k = deferred.Count - 1; k >= 0; k--) if (deferred[k].at <= M.clock) { var q = deferred[k]; M.st[q.i].push = q.push; M.st[q.i].pushLeft = q.n; deferred.RemoveAt(k); }   // ⏩ 출동 중 속보가 그 시각에 반영
+            for (int k = 0; k < deferredNews.Count; k++) if (deferredNews[k].at <= M.clock) { LastFired = deferredNews[k].n; deferredNews.RemoveAt(k); k--; }
             for (int i = 0; i < M.st.Count; i++) Wiggle(i, M.st[i], dt, M.st[i].shares > 0 ? holdDrift : 0);
             if (M.newsT >= M.nextNewsT)
             {

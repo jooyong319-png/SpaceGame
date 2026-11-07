@@ -39,31 +39,6 @@ namespace SalvageRun.Orbit
             return k >= 0 && k < resJunk.Length ? resJunk[k] : null;
         }
 
-        /// <summary>📈 10-17 사장님 「결산 빈 곳에 주식을 좀 더 자세히」 — 가장 많이 움직인 종목 줄 + 이번 판 속보 (칸이 남는 만큼)</summary>
-        void StockDetail(Rect L, ref float ly, int maxRows, float keep)
-        {
-            var st = sim.Mk.M.st; float bottom = L.yMax - 8 - keep;   // keep = 아래 「빚 상환으로 떼인 것」 줄 자리
-            var mv = new List<int>(); for (int i = 0; i < runStockSh.Length; i++) if (runStockSh[i] > 0 && runStockPx[i] > 0) mv.Add(i);
-            mv.Sort((a, b) => System.Math.Abs(runStockSh[b] * (st[b].price - runStockPx[b])).CompareTo(System.Math.Abs(runStockSh[a] * (st[a].price - runStockPx[a]))));
-            MarketNews nw = null; foreach (var n in sim.Mk.M.news) if (n.t >= runMkClock) nw = n;
-            int rows = Mathf.Min(maxRows, mv.Count, Mathf.FloorToInt((bottom - ly) / 18));   // 종목 줄이 먼저 · 속보는 남으면
-            for (int r = 0; r < rows; r++)
-            {
-                int i = mv[r]; double p = runStockPx[i], d = runStockSh[i] * (st[i].price - p), pc = (st[i].price / p - 1) * 100;
-                string hx = d >= 0 ? "#ff5c5c" : "#5494ff", ar = d >= 0 ? "▲" : "▼";
-                string right = "<size=13><color=" + hx + ">" + (pc >= 0 ? "+" : "") + pc.ToString("0.0") + "%</color>  <color=#8a93a3>" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "</color></size>";
-                float rw = cost.CalcSize(new GUIContent(right)).x;
-                Lbl(new Rect(L.x + 26, ly - 2, L.width - 52 - rw, 21), Fit("<color=" + hx + ">" + ar + "</color> <color=#c8d0dc>" + Market.Defs[i].name + "</color>", 13, L.width - 56 - rw, label, 9), label);
-                Lbl(new Rect(L.x + 26, ly - 2, L.width - 44, 21), right, cost);   // 줄 간격 18 · 글자 칸 21 (13 크기 줄 높이)
-                ly += 18;
-            }
-            if (nw != null && ly + 18 <= bottom)
-            {
-                Lbl(new Rect(L.x + 26, ly - 1, L.width - 44, 21), Fit(Loc.T("<color=#ffc65a>속보</color>") + " <color=#8a93a3>" + Loc.TC(nw.head) + "</color>", 12, L.width - 44, label, 8), label);
-                ly += 20;
-            }
-        }
-
         void FlowResult()
         {
             var S = sim.S; var R = last;
@@ -130,19 +105,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>이번 판 벌이</size>"), label);   // 10-26 사장님 결정 6A — 「합계」가 아래 주식까지 더한 값인지 헷갈렸다
             Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#6fcf97>+" + KNum.Fmt(gained * tally) + "</color></size>", cost);
             float ly2 = y + 42;   // 합계 아래 줄 — 주식 · 빚 상환이 차례로
-            if (sim.Mk != null && runStockSh != null && runStockSh.Length == sim.Mk.M.st.Count)
-            {   // 📈 내 주식 이번 판 — 출발 때 들고 있던 주식이 얼마나 움직였나 (09-24 사장님 4번)
-                double v0 = 0, v1 = 0; for (int i = 0; i < runStockSh.Length; i++) { v0 += runStockSh[i] * runStockPx[i]; v1 += runStockSh[i] * sim.Mk.M.st[i].price; }
-                if (v0 > 0)
-                {
-                    double d = v1 - v0; string hx = d >= 0 ? "#ff5c5c" : "#5494ff";
-                    Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), Loc.T("<size=16>내 주식 이번 판</size>"), label);
-                    Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), "<size=16><color=" + hx + ">" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "  (" + (P1(d / v0) >= 0 ? "+" : "") + P1(d / v0).ToString("0.0") + "%)</color></size>", cost);
-                    ly2 += 28;
-                    StockDetail(L, ref ly2, 3, (R.cut >= 1 ? 24 : 0) + (R.gateStock >= 0 && R.gateStock < Market.Defs.Length ? 46 : 0));   // 10-18 루프 Q2 — 관문 띠 · 빚 상환 줄 자리를 먼저 남기고 남는 칸에만
-                }
-                else if (sim.StockOpen) { Lbl(new Rect(L.x + 18, ly2, L.width - 36, 20), Loc.T("<size=13><color=#5f6878>보유 주식 없음 · 증권에서 매수</color></size>"), label); ly2 += 24; }
-            }
+            // 11-07 사장님 「내 주식 이번 판 빼야겠지」 — 출동 중엔 장이 닫혀 늘 +0 · 결과 다음은 어차피 증권
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
             if (R.gateStock >= 0 && R.gateStock < Market.Defs.Length)
             {   // 🛰 10-10 관문 보상 — 열쇠 · 공로주 (사장님 「받은 줄도 모르겠다」) · 금색 띠로 눈에 띄게

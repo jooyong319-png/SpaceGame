@@ -395,6 +395,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(card.x, card.y + 48, card.width, 24), Loc.T("<size=12><color=#c8d0dc>정비고에서 [증권 계좌] 칸 구매 시 해금</color></size>"), center);
                 if (Bt(new Rect(card.x + 90, card.y + 90, 180, 40), Loc.T("<size=14>‹ 정비고로</size>"), btn)) GoFlow(3);
             }
+            CatchFxDraw();                                                     // ⏩ 11-07 돌려 보기 연출
         }
 
     }
