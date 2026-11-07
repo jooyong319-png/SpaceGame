@@ -54,6 +54,33 @@ namespace SalvageRun.Orbit
             return y + (lw.CalcHeight(new GUIContent(wl), bw) > 18 ? 64 : 54);   // 10-26 두 줄이면 다음 계열 이름에 붙었다 — 한 줄은 줄이고 두 줄은 띄움
         }
 
+        /// <summary>🧬 11-08 시안 A — 트리 위에 떠 있는 작은 반투명 카드: 아이콘 · 이름 · 점수 · 막대 (보너스 설명은 칸 말풍선 · 단계 알림으로)</summary>
+        void FamMini(Rect r)
+        {
+            var p = sim.FamPoints();
+            GUI.color = new Color(0f, 0f, 0f, 0.35f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 4, r.width, r.height), white);
+            GUI.color = new Color(0.043f, 0.07f, 0.125f, 0.86f); GUI.DrawTexture(r, white); Frame(r, new Color(0.17f, 0.24f, 0.36f), 1); GUI.color = Color.white;
+            Lbl(new Rect(r.x + 10, r.y + 4, 80, 20), "<size=14><color=#e8f1fb>" + Loc.T("계열") + "</color></size>", label);
+            Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 18), "<size=10><color=#8a97ad>" + Loc.T("3 · 6 · 9점 보너스") + "</color></size>", cost);
+            var order = new int[SweepSim.FamCount]; for (int i = 0; i < order.Length; i++) order[i] = i;
+            System.Array.Sort(order, (a, b) => p[b] != p[a] ? p[b].CompareTo(p[a]) : a.CompareTo(b));
+            float y = r.y + 26;
+            foreach (int f in order)
+            {
+                int tier = SweepSim.TierOf(p[f]); var c = FamCol[f]; var ic = FamIcon(f);
+                GUI.color = p[f] > 0 ? Color.white : new Color(1, 1, 1, 0.45f);
+                if (ic != null) GUI.DrawTexture(new Rect(r.x + 8, y, 16, 16), ic, ScaleMode.ScaleToFit); else { GUI.color = c; GUI.DrawTexture(new Rect(r.x + 11, y + 3, 10, 10), texDisc); }
+                GUI.color = Color.white;
+                Lbl(new Rect(r.x + 28, y - 1, r.width - 70, 18), Fit("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color>", 12, r.width - 70, label, 9), label);
+                Lbl(new Rect(r.x + 10, y - 1, r.width - 20, 18), "<size=12><color=" + (tier > 0 ? "#ffdf95" : "#6f7a8c") + ">" + Pts(p[f]) + "</color></size>", cost);
+                float bx = r.x + 28, bw = r.width - 38, k = Mathf.Clamp01(p[f] / 9f);
+                GUI.color = new Color(0.1f, 0.14f, 0.21f); GUI.DrawTexture(new Rect(bx, y + 18, bw, 3), white);
+                GUI.color = c; GUI.DrawTexture(new Rect(bx, y + 18, bw * k, 3), white);
+                GUI.color = new Color(1, 1, 1, 0.5f); for (int m = 1; m <= 2; m++) GUI.DrawTexture(new Rect(bx + bw * m / 3f - 1, y + 17, 1, 5), white);
+                GUI.color = Color.white;
+                y += 27;
+            }
+        }
         void FamBoard(float x, float y, float w)
         {
             var p = sim.FamPoints();
