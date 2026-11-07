@@ -577,6 +577,11 @@ namespace SalvageRun.Orbit
                     : sim.HasGate
                     ? "<color=#8a93a3>" + Loc.T("</color> 한 줄 ") + sim.TileCap + Loc.T("칸까지 · <color=#ffb36b>🛰 ") + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
                     : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>· 마지막 항로 · 한도 없음</color></size>");
+                {   // 🧮 11-07 다듬기 5 — 사장님 「찍을 게 없다」 → 지금 살 수 있는 칸 · 행성 한도로 잠긴 칸 수를 윗줄에 (칸마다 이유는 말풍선에 이미 있다)
+                    int canN = 0, capN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var ns = sim.State(i); if (ns == NodeSt.Can) canN++; else if (ns == NodeSt.Locked && sim.CapLocked(i)) capN++; }
+                    string cnt = "<color=#ffdf95>" + Loc.T("구매 가능 ") + canN + "</color>" + (capN > 0 ? "  <color=#ffb36b>" + Loc.T("한도로 잠김 ") + capN + "</color>" : "") + "  <color=#3a4a5e>|</color> ";
+                    zs = cnt + zs;
+                }
                 tutBayInfo = Rect.MinMaxRect(ox + 10, y - 3, endX, y + 25);   // 🎓
                 if (endX - x > 30) Marquee(new Rect(x, y + 1, endX - x, 22), zs.Replace("</size>", ""), 12, label);   // 🛰 09-26 구역 칸 개수 → 관문 · 길면 흐른다
             }

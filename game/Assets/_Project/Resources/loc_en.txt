@@ -2545,3 +2545,5 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 정산	Settled
 안 걸고 보기	Watch without betting
 꾹 눌러 청구서 납부	Hold to pay the bill
+구매 가능 	Can buy 
+한도로 잠김 	Capped 
