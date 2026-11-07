@@ -32,6 +32,7 @@ namespace SalvageRun.Orbit
                     text = () => sim.S.cash >= 1 ? Loc.T("*25%*를 고르고 *[매수]*를 누르면 가진 오르브의 4분의 1로 사요.") : Loc.T("오르브가 없으면 *[매도]*로 사은품 주식을 팔아 오르브로 바꿀 수 있어요."),
                     enter = () => { ordSide = sim.S.cash >= 1 ? 0 : 1; ordFrac = 0.25f; } });
                 tutSteps.Add(new TutStep { who = "han", hole = () => tutOrder, text = () => Loc.T("*[레버리지]*는 한 방 승부예요. *목표선*에 닿으면 건 오르브의 배율만큼 돌려받고, *청산선*에 닿으면 전부 잃어요. 들고 있는 종목엔 못 걸어요."), enter = () => { ordSide = 2; } });   // 📈 11-07 레버리지
+                tutSteps.Add(new TutStep { who = "han", hole = () => tutOrder, text = () => Loc.T("근데 대표님, 이건 *정말 무서운 거예요*. ×10이면 열에 아홉은 *청산*이에요. 여기서 회사를 통째로 날린 분, 제가 여럿 봤어요."), enter = () => { ordSide = 2; } });   // 😨 11-07 사장님 「레버리지는 정말 무서운 거라며 겁을 줘」
                 tutSteps.Add(new TutStep { who = "han", hole = () => TabRect(true), text = () => TutChain ? Loc.T("출동하고 돌아오면 *증권부터* 들르게 돼요. 주식을 팔면 오르브로 받아요. 이제 조종실로 모셔다 드릴게요!") : Loc.T("출동하고 돌아오면 *증권부터* 들르게 돼요. 주식을 팔아 청구서에 보탤 수도 있어요."), enter = () => { ordSide = 0; } });   // 11-07 증권은 맨 왼쪽 · 첫 둘러보기는 정비고 → 증권 → 조종실
             }
             else

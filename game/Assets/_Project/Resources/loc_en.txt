@@ -2505,3 +2505,4 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 할부 2회 확인했습니다. 청소선이 조금씩 대표님 것이 되어 가네요.	Installment 2 confirmed. The ship is slowly becoming yours.
 할부 4회 확인했습니다. 완납이 얼마 안 남았네요.	Installment 4 confirmed. You're close to paying it off.
 기한 지났다? 청구서부터 확인해. 더 출동하려면 납부해야 해.	Past due? Check your bill first. You have to pay before you can launch again.
+근데 대표님, 이건 *정말 무서운 거예요*. ×10이면 열에 아홉은 *청산*이에요. 여기서 회사를 통째로 날린 분, 제가 여럿 봤어요.	But boss, this stuff is *truly scary*. At ×10, nine times out of ten it's *liquidation*. I've seen plenty of people lose their whole company here.
