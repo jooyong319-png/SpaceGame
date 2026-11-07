@@ -2685,3 +2685,5 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 파쇄 성운	Shatter Nebula
 천공광	Skypiercer
 3 · 6 · 9점 보너스	Bonus at 3 · 6 · 9
+판 수입의 30%가 자동으로	30% of run income, automatically
+드론이 금고 · 연료통 · 연료 보급 캡슐을 먼저 찾아감 (단계마다 더 멀리서도)	Drones prioritize vaults, fuel cans and fuel supply capsules (range grows per level)

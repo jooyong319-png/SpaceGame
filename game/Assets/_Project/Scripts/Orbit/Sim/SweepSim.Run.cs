@@ -430,7 +430,9 @@ namespace SalvageRun.Orbit.Sim
                 p.x = EX + Math.Cos(p.a) * p.rr; p.y = EY + Math.Sin(p.a) * p.rr * Tilt;
                 if (p.rr > Bo + 90) { p.got = true; Emit(SwEv.Pop, p.x, p.y, 0, 1, Loc.T("보급 놓침")); continue; }
                 double dx = r.ax - p.x, dy = r.ay - p.y, d = Math.Sqrt(dx * dx + dy * dy);
-                if (d <= 40)
+                bool byDrone = false;   // 🛡 11-08 사장님 「드론이 연료통은 찾아가는데 연료 보급 캡슐은 왜 못 찾아가나」 — 호위 드론이 닿으면 먹는다
+                if (p.kind == 0 && Lv("d_escort") > 0) foreach (var dr in r.drones) { double ex = dr.x - p.x, ey = dr.y - p.y; if (ex * ex + ey * ey <= 28 * 28) { byDrone = true; break; } }
+                if (d <= 40 || byDrone)
                 {
                     p.got = true;
                     if (p.kind == 1) { Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 1, Loc.T("블랙홀!")); OpenHole(); }

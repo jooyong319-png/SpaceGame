@@ -691,6 +691,7 @@ namespace SalvageRun.Orbit.Sim
                 dr.a += dt * 0.45;
                 double tx = EX + Math.Cos(dr.a) * mid, ty = EY + Math.Sin(dr.a) * mid * Tilt;
                 if (r.rushT > 0) { tx = r.rushX + Math.Cos(dr.a * 3) * 30; ty = r.rushY + Math.Sin(dr.a * 3) * 20; }
+                if (Lv("d_escort") > 0 && r.rushT <= 0) { double lim = Reach * (1 + 0.5 * Lv("d_escort")), bd = lim * lim; foreach (var p in r.pods) { if (!p.up || p.got || p.kind != 0) continue; double ex = p.x - dr.x, ey = p.y - dr.y, dd = ex * ex + ey * ey; if (dd < bd) { bd = dd; tx = p.x; ty = p.y; } } }   // 🛡 11-08 호위 드론 — 연료 보급 캡슐로 날아감
                 if (dr.x == 0 && dr.y == 0) { dr.x = tx; dr.y = ty; }
                 double kk = Math.Min(1, dt * (r.rushT > 0 ? 4 : 6)); dr.x += (tx - dr.x) * kk; dr.y += (ty - dr.y) * kk;
                 dr.cd -= dt; if (dr.cd > 0) continue;

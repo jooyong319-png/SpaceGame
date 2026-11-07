@@ -196,7 +196,7 @@ namespace SalvageRun.Orbit
             }
             bool can = S.cash >= sim.BillAmount;
             double need = sim.BillAmount - S.cash;
-            bool loanPay = !can && S.overdue && sim.LoanCap > 0;
+            bool loanPay = !can && S.overdue && need <= sim.LoanCap;
             float pulse = can ? 0.5f + 0.5f * Mathf.Sin(Time.time * 5) : 0;
             bool hot = S.overdue;   // 10-29 GPT 「빨강이 늘 위험처럼 읽힌다」 — 납부일만 빨강, 평소엔 호박색
             GUI.color = hot ? (can ? Color.Lerp(new Color(0.42f, 0.1f, 0.1f), new Color(0.6f, 0.16f, 0.14f), pulse) : new Color(0.18f, 0.055f, 0.06f))
@@ -211,11 +211,11 @@ namespace SalvageRun.Orbit
             string sub = S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
             if (!can && !loanPay) sub = "<color=#ffcf6e>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;
             if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");
-            else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Fmt(sim.LoanCap) + Loc.T(" 받아 갚기</color>");
+            else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Need(need) + Loc.T(" 받아 갚기</color>");
             Lbl(new Rect(r.x, r.y + 38, r.width, 22), Fit(sub, 13, r.width - 12, center, 9), center);   // 10-18 대출 금액이 길면 홀로그램 왼쪽 밖으로 넘쳤다
-            if (loanPay) Lbl(new Rect(r.x, r.yMax + 1, r.width, 20), Fit(Loc.T("빚 +") + KNum.Fmt(sim.LoanCap * sim.LoanMultNow), 11, r.width - 12, center, 8), center);
+            if (loanPay) Lbl(new Rect(r.x, r.yMax + 1, r.width, 20), Fit(Loc.T("빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + " " + CutTxt(Loc.T("(판 수입 30%씩 상환)")), 11, r.width - 12, center, 8), center);
             if (dueNag > 0) Lbl(new Rect(r.x - 40, r.y - 22, r.width + 80, 18), Loc.T("<color=#ff9b8f><size=12>납부일: 먼저 갚거나 · 대출받거나 · 파산</size></color>"), center);
-            if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else if (loanPay) RequestLoan(sim.LoanCap, true); }
+            if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
         }
 
         void FlowBottom()
