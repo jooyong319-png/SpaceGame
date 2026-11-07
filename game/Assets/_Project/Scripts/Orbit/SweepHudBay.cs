@@ -174,6 +174,7 @@ namespace SalvageRun.Orbit
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
         // 🔀 11-07 사장님 「주포 특화 선택할 때 예 · 아니요 모달로 물어보자」 — 갈림을 정하는 칸(★ 주포 특화 · 종합 쪽 첫 전투 칸)은 사기 전에 묻는다
         int branchAsk = -1; bool branchOk;
+        const float FamW = 176;
         public void TestBranchAsk(string id) { if (gtiles == null) BuildGraph(); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { branchAsk = k; return; } }   // 에디터 시험용
         bool BranchAskNeeded(int i)
         {
@@ -261,7 +262,8 @@ namespace SalvageRun.Orbit
             var S = sim.S;
             float right = ox + 948;                                          // 오른쪽 세로 탭(ox+964) · 모니터 테(8) 앞에서 멈춘다
             var pr = new Rect(right - PanelW, 84, PanelW, 460);
-            var area = new Rect(0, 84, right, 460); tutBayPanel = pr;   // 11-07 설명은 칸 옆 말풍선 — 트리가 오른쪽 끝까지
+            var famR = new Rect(ox + 6, 84, FamW, 460); tutFam = famR;   // 🧬 11-07 사장님 「계열 점수를 스킬 왼쪽에 나열」
+            var area = new Rect(famR.xMax + 6, 84, right - famR.xMax - 6, 460); tutBayPanel = pr;   // 11-07 설명은 칸 옆 말풍선 — 트리가 오른쪽 끝까지
             GUI.color = BpBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             void BayHead()
             {
@@ -575,6 +577,11 @@ namespace SalvageRun.Orbit
             GUI.color = BpEdge; GUI.DrawTexture(new Rect(0, area.y - 1, vw, 1), white); GUI.DrawTexture(new Rect(0, area.yMax, vw, 1), white);
             GUI.color = Color.white;
             BayHead();
+            {   // 🧬 왼쪽 계열 판 — 영역 밖 띠 위에 (넘어간 칸을 덮는다)
+                GUI.color = BpStrip; GUI.DrawTexture(new Rect(0, famR.y, famR.xMax + 6, famR.height), white);
+                GUI.color = BpEdge; GUI.DrawTexture(new Rect(famR.xMax + 5, famR.y, 1, famR.height), white); GUI.color = Color.white;
+                FamBoard(famR.x + 4, famR.y + 8, famR.width - 8);
+            }
             {   // 둘째 줄 — 구역 진행 · 관문 · 부품 가게 · 확대
                 float y = 54, zx = right - 166;
                 GUI.color = new Color(0.07f, 0.06f, 0.11f);

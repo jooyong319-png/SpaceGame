@@ -365,7 +365,8 @@ namespace SalvageRun.Orbit.Sim
                 {
                     r.stormT += 0.12; r.stormLeft--;
                     var o = Orbits[S.orbit];
-                    if (r.stormX > 0) SpawnFree(Rnd() < 0.85 ? Chip : Rnd() < 0.5 ? Sat : Rocket, r.stormX + Rnd(-20, 40), StormY + Rnd(-36, 36), Rnd(-260, -170), Rnd(-30, 30), 2.6);   // 🌪 큰 화물선 뒤로 쏟아진다
+                    double su = Rnd();   // 11-07 「뭘 떨구는지 모르겠다」 — 칩 85% → 50% · 위성 · 로켓 · 금고를 섞는다
+                    if (r.stormX > 0) SpawnFree(su < 0.5 ? Chip : su < 0.75 ? Sat : su < 0.9 ? Rocket : Vault, r.stormX + Rnd(-20, 40), StormY + Rnd(-36, 36), Rnd(-260, -170), Rnd(-30, 30), 2.6);   // 🌪 큰 화물선 뒤로 쏟아진다
                     else SpawnFree(Chip, -10, EY + Rnd(-Bo * Tilt, Bo * Tilt), Rnd(170, 240), Rnd(-20, 20), 2.6);
                 }
                 if (r.stormLeft <= 0) r.stormX = -1;
@@ -403,7 +404,7 @@ namespace SalvageRun.Orbit.Sim
                     }
                     break;
                 }
-                case 2: r.stormLeft = 40; r.stormT = 0; r.stormX = 1010; break;   // 🌪 10-17 사장님 「정말 큰 무언가랑 자잘한 것들이 오른쪽에서 왼쪽으로 슥」
+                case 2: r.stormLeft = 55; r.stormT = 0; r.stormX = 1010; break;   // 11-07 사장님 「좀 더 많이 떨구던가 · 더 강화」 — 40개(배가 화면 가운데까지) → 55개(왼쪽 끝까지)   // 🌪 10-17 사장님 「정말 큰 무언가랑 자잘한 것들이 오른쪽에서 왼쪽으로 슥」
 
                 case 3: Formation(3, Rnd(0, Math.PI * 2)); break;
             }

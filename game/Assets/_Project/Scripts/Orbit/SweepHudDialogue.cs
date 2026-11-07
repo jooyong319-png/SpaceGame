@@ -209,7 +209,8 @@ namespace SalvageRun.Orbit
         // 🗨 10-10 사장님 「조종실을 지나갈 때마다 NPC 가 말한다」 — 밀린 대사는 출동에서 돌아와 조종실에 왔을 때만 (방을 오가는 길엔 안 나옴)
         bool dlgWindow, merchGreeted; int dlgLastFlow = -1;
         // 💬 10-25 사장님 「조종실을 안 들르고 계속 출동하면 대사가 쌓였다가 한꺼번에」 → 출동 뒤 대사(사건 · 연쇄 · 연료 · 관문)는 그 판 결산 화면에서 바로 (결산 숫자가 다 오른 뒤 · 증서 · 상환 명세서 · 뉴스가 닫힌 뒤)
-        bool DlgNow => !OfferUp && !hireOpen && openT < 0 && (flow == 2 && dlgWindow || flow == 1 && resultT <= 0 && !certOpen && !RpMiniOn && !newsOpen && !loanOpen && !lottoOpen);
+        // 💬 11-07 사장님 「출동 끝나고 나오는 대사가 늦게 · 틈을 두고 나와 방해」 → 결산 숫자를 기다리지 않고 결과 화면이 뜨자마자
+        bool DlgNow => !OfferUp && !hireOpen && openT < 0 && (flow == 2 && dlgWindow || flow == 1 && !certOpen && !RpMiniOn && !newsOpen && !loanOpen && !lottoOpen);
         /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 2 = 증권 탭 깜빡 · 0 = 없음</summary>
         int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done") ? 2 : 0;
         void DlgTriggers()

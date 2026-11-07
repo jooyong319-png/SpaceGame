@@ -35,6 +35,7 @@ namespace SalvageRun.Orbit
             evGoEv = ev; evGoT = 1.8f; evGoName = name; evGoArrow = ev == 2 ? "◀" : null; evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad;
             if (actEv != ev) { actEv = ev; actWarnAt = Time.unscaledTime - 2f; actWarnSim = (float)sim.R.t - 2f; actPos = evGoPos; actR = evGoR; }
             actGoAt = Time.unscaledTime; actGoSim = (float)sim.R.t;
+            if (ev == 2) wreckSim = (float)sim.R.t;                              // 🌪 11-07 화물선은 사건 표시와 따로 — 다른 사건이 오면 배가 중간에 사라졌다
             if (evWarnEv == ev) evWarnT = Mathf.Min(evWarnT, 0.25f);                 // 띠는 접혀 들어간다
             OrbitSfx.Play(ev == 0 || ev == 3 ? "supply" : "blast", 1f);
             if (ev != 0 && ev != 3) OrbitSfx.Play("collide", 0.8f);
@@ -47,7 +48,18 @@ namespace SalvageRun.Orbit
             evMarks.Add(new EvMark { p = new Vector2((float)x, (float)y), r = (float)rad, t = 1.6f, c = c, label = label });
             if (evMarks.Count > 6) evMarks.RemoveAt(0);
         }
-        public void ClearEventFx() { evWarnT = evGoT = 0; evMarks.Clear(); }
+        public void ClearEventFx() { evWarnT = evGoT = 0; evMarks.Clear(); wreckSim = -99; }
+        float wreckSim = -99;
+        /// <summary>🌪 난파 화물선 — 오른쪽 밖에서 왼쪽 밖까지 · 잔해 위 층(107)에 (11-07 사장님 「레이어 문제 · 가다가 슥 없어짐」)</summary>
+        void WreckFx(float now)
+        {
+            if (wreckSim < -50 || sim.R == null) return;
+            float sg = (float)sim.R.t - wreckSim, x = 1010 - (float)SweepSim.StormShipV * sg;
+            if (sg < 0 || x < -260) { wreckSim = -99; return; }                  // 새 판(시간이 되돌아감) · 왼쪽 밖
+            float a = Mathf.Clamp01(sg / 0.3f) * Mathf.Clamp01((x + 260) / 120f);
+            var p = new Vector2(x + 90, (float)sim.StormY + Mathf.Sin(now * 2.3f) * 6);
+            actOrder = 107; ActSprite(tWreck, p, 260, false, a * 0.95f); actOrder = 9;   // 잔해(10~13) 위 · 예인선(108) · 조준점 아래
+        }
 
         Vector2 SimGui(Vector2 p) { var sp = game.WorldToScreen(game.PxToWorld(p.x, p.y)); return new Vector2(sp.x / scale, (Screen.height - sp.y) / scale - oy); }
 
@@ -209,12 +221,10 @@ namespace SalvageRun.Orbit
                 }
                 case 2:
                 {   // 🌪 10-17 사장님 「큰 것 하나 + 자잘한 것들이 오른쪽 → 왼쪽으로 슥」 — 거대한 난파 화물선이 화면을 가로지르며 고철을 흘린다
-                    if (!going) break;                                               // 예고 동안은 띠 · 표적만 (오른쪽 밖에서 들어온다)
-                    float sg = (float)sim.R.t - actGoSim, x = 1010 - (float)SweepSim.StormShipV * sg, a = Mathf.Clamp01(sg / 0.3f) * Mathf.Clamp01((x + 220) / 160f);   // 11-04 고철과 같은 게임 시간 (멈추면 배만 앞서 갔다)
-                    if (a > 0) { var p = new Vector2(x + 90, (float)sim.StormY + Mathf.Sin(now * 2.3f) * 6); ActSprite(tWreck, p, 260, false, a * 0.95f);   /* 🎨 11-04 256px 새 그림 — 앞머리가 왼쪽 */ }
-                    break;
+                    break;                                                           // 🌪 11-07 배는 아래 WreckFx 에서 (사건 표시가 바뀌어도 끝까지 지나간다)
                 }
             }
+            WreckFx(now);
             // 🚚 호송대 앞 예인선 — 행렬과 같은 속도 190px/초
             tugs.RemoveAll(g => sim.R.t - g.at >= 9f || sim.R.t + 0.01 < g.at);   // 11-04 사장님 「연료선이라는데 연료만 지나감」 — at 은 float 라 반올림으로 지금보다 커지면 첫 프레임에 지워졌다 (새 판에서 시간이 되돌아간 것만 거른다)
             foreach (var (tugAt, tugStart, tugDir, tugFuel) in tugs)

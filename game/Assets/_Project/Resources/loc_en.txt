@@ -2589,3 +2589,5 @@ han|대표님, 한 주임이에요! 케슬러 금융 소식 들으셨어요?	han
 보조 무기를 이미 고름	Sub-weapon route already chosen
 주포 특화를 고름 · 보조 무기 잠김	Main Gun Focus chosen · sub-weapons locked
 주포 하나를 끝까지 · 사면 보조 무기 칸이 잠기고 주포 진화 칸이 열림 · 드론 · 블랙홀은 그대로	Take one main gun all the way · locks sub-weapon tiles, opens main gun evolutions · drones and black holes stay
+칸 · 부품마다 점수\n3 · 6 · 9점마다 보너스	Points per tile · part\nBonus at 3 · 6 · 9
+큰 화물선이 고철 · 위성 · 금고를 뿌리며 지나감 · 길목 차단	A big freighter drops scrap · satellites · vaults as it passes · block its path

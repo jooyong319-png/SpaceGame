@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit.Sim
         };
         public static readonly string[] FormNames = { Loc.T("무리"), Loc.T("탱크 사슬"), Loc.T("케이블 망"), Loc.T("호송대"), Loc.T("난파 구역") };
         public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("금고 호송대"), Loc.T("대충돌") };
-        public static readonly string[] EventHint = { Loc.T("보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철을 뿌리며 지나감 · 길목 차단"), Loc.T("금고 위성 행렬 통과 · 놓치기 전에 격파"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
+        public static readonly string[] EventHint = { Loc.T("보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철 · 위성 · 금고를 뿌리며 지나감 · 길목 차단"), Loc.T("금고 위성 행렬 통과 · 놓치기 전에 격파"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
         public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4, VolleyFuel = 2;   // ⛽ 연료 — 가만히 · 쏠 때(간격 비례) · 클릭 한 방 · 전탄
         bool TargetNear(double x, double y)
         {   // 조준점 근처에 부술 잔해가 있나 — 없으면 주 무기가 쉰다
@@ -219,7 +219,7 @@ namespace SalvageRun.Orbit.Sim
             N("b_ignite", "bh", Loc.T("연쇄 점화"), Loc.T("같은 종류 잔해를 3개 연달아 깨면 다음 방이 폭발탄 · 폭발 범위 60 (단계마다 +15)"), new[] { "c_double" }, 2, 900, 2.0, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("f_perma", "arm", Loc.T("영구 동토"), Loc.T("언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)"), new[] { "w_holo" }, 2, 1200, 1, 1, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("d_escort", "drone", Loc.T("호위 드론"), Loc.T("드론이 금고 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)"), new[] { "d_n" }, 2, 600, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
-            N("t_main", "claw", Loc.T("★ 주포 특화"), Loc.T("주포 하나를 끝까지 · 사면 보조 무기 칸이 잠기고 주포 진화 칸이 열림 · 드론 · 블랙홀은 그대로"), new string[0], 1, 100, 1, 1, 0, 0),   // 🌳 11-07 사장님 「트리 두 갈래 · 기본 무기 쭉 강화 / 지금 컨셉 · 둘 중 하나 · 스킬에서 고르게」 — 맨 뒤에만 (저장 규칙) · 값 임시
+            N("t_main", "claw", Loc.T("★ 주포 특화"), Loc.T("주포 하나를 끝까지 · 사면 보조 무기 칸이 잠기고 주포 진화 칸이 열림 · 드론 · 블랙홀은 그대로"), new[] { "w_hub" }, 1, 300, 1, 1, 0, 0),   // 🌳 11-07 사장님 「트리 두 갈래 · 기본 무기 쭉 강화 / 지금 컨셉 · 둘 중 하나 · 스킬에서 고르게」 — 맨 뒤에만 (저장 규칙) · 값 임시
             N("m2_pow", "claw", Loc.T("출력 증폭"), Loc.T("주포 피해 +15% (단계마다) · 주포 특화"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),   // 🌳 11-07 주포 특화 기초 · 값 · 효과 숫자 임시
             N("m2_rate", "claw", Loc.T("고속 충전"), Loc.T("주포 발사 간격 −6% (단계마다) · 주포 특화"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),
             N("m2_lens", "claw", Loc.T("집속 렌즈"), Loc.T("주포 빔 굵기 +6 (단계마다) · 한꺼번에 맞히는 범위 · 주포 특화"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),
