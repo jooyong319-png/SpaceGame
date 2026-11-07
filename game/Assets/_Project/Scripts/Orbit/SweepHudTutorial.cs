@@ -24,14 +24,15 @@ namespace SalvageRun.Orbit
             tutId = id; tutStep = 0; tutSteps = new List<TutStep>();
             if (id == "stock")
             {
-                tutSteps.Add(new TutStep { who = "han", hole = () => tutHold, text = () => SharesSum() > 0 ? Loc.T("대표님 사은품 주식이 여기 있어요. *평가금액*이 지금 팔면 받는 오르브예요.") : Loc.T("산 주식은 여기 쌓여요. *평가금액*이 지금 팔면 받는 오르브예요.") });
+                tutSteps.Add(new TutStep { who = "han", hole = () => tutHold, text = () => SharesSum() > 0 ? Loc.T("대표님 사은품 주식이 여기 있어요. *평가금액*은 지금 시세로 친 값이에요. 팔 때는 수수료가 빠져요.") : Loc.T("산 주식은 여기 모여요. *평가금액*은 지금 시세로 친 값이고, 팔 때는 수수료가 빠져요.") });
                 tutSteps.Add(new TutStep { who = "han", hole = () => tutList, text = () => Loc.T("종목을 누르면 가운데에 그 종목 시세가 떠요.") });
-                tutSteps.Add(new TutStep { who = "han", hole = () => tutChart, hole2 = () => tutFrozen, text = () => Loc.T("시세는 *대표님이 출동해 있을 때만* 움직여요. 지금은 오른쪽 위처럼 멈춰 있어요.") });
-                tutSteps.Add(new TutStep { who = "han", hole = () => tutNews, text = () => Loc.T("*▲ 속보*가 붙은 종목이 올라요. 대표님이 목성을 많이 치우면 *목성 선박*이 오르는 식이에요.") });
+                tutSteps.Add(new TutStep { who = "han", hole = () => tutChart, hole2 = () => tutFrozen, text = () => Loc.T("시세는 *출동 밖에서* 흘러요. 출동하면 장이 닫히고, 돌아오시면 출동 시간만큼 시세를 *빠르게 돌려* 보여 드려요.") });
+                tutSteps.Add(new TutStep { who = "han", hole = () => tutNews, text = () => Loc.T("속보는 *출동 중에* 떠요. *▲*면 오르고 *▼*면 내려요. 돌려 볼 때 *속보가 떴던 시각에* 반영돼요.") });
                 tutSteps.Add(new TutStep { who = "han", hole = () => tutOrder,
                     text = () => sim.S.cash >= 1 ? Loc.T("*25%*를 고르고 *[매수]*를 누르면 가진 오르브의 4분의 1로 사요.") : Loc.T("오르브가 없으면 *[매도]*로 사은품 주식을 팔아 오르브로 바꿀 수 있어요."),
                     enter = () => { ordSide = sim.S.cash >= 1 ? 0 : 1; ordFrac = 0.25f; } });
-                tutSteps.Add(new TutStep { who = "han", hole = () => TabRect(false), text = () => TutChain ? Loc.T("출동하고 돌아와서 *오른 만큼 팔면* 그게 오르브예요. 이제 조종실로 모셔다 드릴게요!") : Loc.T("출동하고 돌아와서 *오른 만큼 팔면* 그게 오르브예요. 청구서에 보태도 되고요.") });
+                tutSteps.Add(new TutStep { who = "han", hole = () => tutOrder, text = () => Loc.T("*[레버리지]*는 한 방 승부예요. *목표선*에 닿으면 건 오르브의 배율만큼 돌려받고, *청산선*에 닿으면 전부 잃어요. 들고 있는 종목엔 못 걸어요."), enter = () => { ordSide = 2; } });   // 📈 11-07 레버리지
+                tutSteps.Add(new TutStep { who = "han", hole = () => TabRect(true), text = () => TutChain ? Loc.T("출동하고 돌아오면 *증권부터* 들르게 돼요. 주식을 팔면 오르브로 받아요. 이제 조종실로 모셔다 드릴게요!") : Loc.T("출동하고 돌아오면 *증권부터* 들르게 돼요. 주식을 팔아 청구서에 보탤 수도 있어요."), enter = () => { ordSide = 0; } });   // 11-07 증권은 맨 왼쪽 · 첫 둘러보기는 정비고 → 증권 → 조종실
             }
             else
             {
@@ -39,7 +40,7 @@ namespace SalvageRun.Orbit
                     text = () => tutTileK >= 0 ? Loc.T("노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.") : Loc.T("오르브가 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.") });
                 tutSteps.Add(new TutStep { who = "go", hole = () => tutBayPanel, text = () => Loc.T("칸을 사면 *계열 점수*가 쌓여. 3 · 6 · 9점마다 보너스가 붙는다.") });
                 tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.") });
-                tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => TutChain ? Loc.T("다음은 *증권*이다. 한 주임한테 데려다주지.") : Loc.T("다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.") });
+                tutSteps.Add(new TutStep { who = "go", hole = () => TutChain ? TabRect(false) : TabRect(true), text = () => TutChain ? Loc.T("다음은 *증권*이다. 왼쪽 탭, 한 주임한테 데려다주지.") : Loc.T("다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.") });   // 11-07 증권은 정비고 왼쪽
             }
             tutSteps[0].enter?.Invoke();
         }

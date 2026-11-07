@@ -15,9 +15,9 @@ namespace SalvageRun.Orbit
             var vol = go.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 10;
             var prof = ScriptableObject.CreateInstance<VolumeProfile>();
             var bl = prof.Add<Bloom>(true);
-            bl.threshold.Override(0.66f); bl.intensity.Override(1.25f); bl.scatter.Override(0.7f); bl.tint.Override(new Color(1f, 0.93f, 0.85f));
-            var ca = prof.Add<ChromaticAberration>(true); ca.intensity.Override(0.14f);
-            var gr = prof.Add<ColorAdjustments>(true); gr.contrast.Override(14f); gr.saturation.Override(16f); gr.postExposure.Override(0.18f);   // 주사선으로 어두워진 만큼 올린다
+            bl.threshold.Override(0.58f); bl.intensity.Override(1.9f); bl.scatter.Override(0.75f); bl.tint.Override(new Color(1f, 0.93f, 0.85f));   // 11-07 더 강하게 (전 0.66 · 1.25 · 0.7 · 색수차 0.14 · 대비 14 · 채도 16 · 노출 0.18)
+            var ca = prof.Add<ChromaticAberration>(true); ca.intensity.Override(0.26f);
+            var gr = prof.Add<ColorAdjustments>(true); gr.contrast.Override(20f); gr.saturation.Override(24f); gr.postExposure.Override(0.26f);   // 주사선으로 어두워진 만큼 올린다
             vol.sharedProfile = prof;
             ScreenVol = vol; go.AddComponent<ScreenOverlay>();
         }

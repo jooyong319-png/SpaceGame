@@ -2473,3 +2473,35 @@ Space 길게 · 청구서 납부 · 창밖 · 지금 내 궤도 · 궤도 확장
 공격 적중 시 0.5% 확률로 보유 종목 하나 +1% · 출동 후 반영	Each hit: 0.5% chance to boost a held stock +1% · applied after the run
 <size=11><color=#8a93a3>건 금액</color></size>	<size=11><color=#8a93a3>Stake</color></size>
 <size=11><color=#8a93a3>배율</color></size>	<size=11><color=#8a93a3>Multiplier</color></size>
+시세는 *조종실에 계실 때* 흘러요. 출동 나가면 장이 닫히고, 돌아오시면 그동안 시세를 *빠르게 돌려* 보여 드려요.	Prices move *while you are in the cockpit*. The market closes when you launch, and when you return I *fast-forward* what happened.
+속보는 *출동 중에* 떠요. *▲*면 오르고 *▼*면 내려요. 돌아와서 돌려 볼 때 그 자리에서 반영돼요.	News breaks *during runs*. *▲* goes up, *▼* goes down. It hits prices at that moment in the replay.
+*[레버리지]*는 한 방 승부예요. 배율을 골라 걸고, *목표선*에 닿으면 배율만큼 벌고 *청산선*에 닿으면 건 오르브를 잃어요. 들고 있는 종목엔 못 걸어요.	*[Leverage]* is one big bet. Pick a multiplier: hit the *target* and win that many times, hit *liquidation* and lose your stake. Not allowed on stocks you hold.
+출동하고 돌아오면 *증권부터* 들르게 돼요. 오른 만큼 팔면 그게 오르브예요. 이제 정비고로 모셔다 드릴게요!	After every run you stop *here first*. Sell what went up and that is your Orbs. Now, off to the Workshop!
+출동하고 돌아오면 *증권부터* 들르게 돼요. 오른 만큼 팔면 그게 오르브예요. 청구서에 보태도 되고요.	After every run you stop *here first*. Sell what went up and that is your Orbs. Put it toward your bills, too.
+다음은 *증권*이다. 왼쪽 탭, 한 주임한테 데려다주지.	Next is the *Exchange*. Left tab. I will take you to Han.
+han|출동 중엔 장이 닫혀서 증권도 못 봐요. 돌아오시면 그동안 시세를 *빠르게 돌려* 보여 드려요.	han|The market closes during runs, so no Exchange out there. When you return I *fast-forward* the prices for you.
+han|속보는 출동 중에 떠요. ▲면 오르고 ▼면 내려요. 나가기 전에 사 두면… 그게 투자죠.	han|News breaks during runs. ▲ goes up, ▼ goes down. Buy before you launch… that is investing.
+yoon|정비고 왼쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있어.	yoon|Check the *[Exchange]* tab left of the Workshop too. Your free shares are there.
+yoon|청구서는 *열두 장*. 대출로 낸 건 빚이 따로 남아. 그건 직접 갚아야 해.	yoon|*Twelve* bills. Anything paid with a loan stays as debt. You pay that back yourself.
+yoon|그건 사은품. 우리 그룹 주식이야. *출동 밖에서 증권에 가면* 팔 수 있어. 청구서 낼 때 보태든가.	yoon|That's a free gift. Our group's stock. *Go to the Exchange when you're not on a run* to sell it. Put it toward a bill if you like.
+yoon|가운데 노란 단추가 *출동*. 나가면 *마우스 왼쪽 단추로 사격*해. 잔해를 부수면 오르브가 되고.	yoon|The yellow button in the middle is *Launch*. Out there, *fire with the left mouse button*. Smash debris and it turns into Orbs.
+yoon|나가기 전에 *증권*이랑 *정비고*부터 둘러봐. 데려다줄게.	yoon|Before you head out, look around the *Exchange* and the *Workshop*. I'll take you.
+han|중요한 거 하나! *출동 밖에서는 장이 열려 있어요*. 출동하면 장이 닫히고 시세도 멈춰요.	han|One important thing! *The market is open while you're not on a run*. Launch and it closes, and prices stop.
+han|속보는 출동 중에 떠요. ▲면 오르고 ▼면 내려요. *돌아와서 시세를 돌려 볼 때* 반영돼요.	han|News pops up during runs. ▲ means up, ▼ means down. It kicks in *when you come back and the prices replay*.
+yoon|먼저 *[증권으로]*. 주식 확인하고 나면 정비고로 가면 돼.	yoon|*[To Exchange]* first. Once you've checked your shares, head to the Workshop.
+go|노란 틀이 붙은 칸이 *지금 살 수 있는 칸*. 마우스를 올리면 *칸 옆에 설명*이 뜨고, *누르면 바로 산다*.	go|Tiles with a yellow frame are *ones you can buy now*. Hover for *a description beside it*, and *click to buy*.
+han|오늘은 구경만 하셔도 돼요. *정비고를 지나 조종실로* 가시면 다시 출동할 수 있어요!	han|Just look around today if you like. *Go through the Workshop to the Cockpit* to launch again!
+yoon|*수동 사격은* 손을 떼면 멈춰. 연료도 덜 닳지. 가만히 있어도 조금씩은 닳지만.	yoon|*Manual fire* stops when you let go. Uses less fuel too. It still drains a little even if you sit still.
+yoon|그러니까 *맞힐 수 있는 잔해*를 골라서 쏴. 같은 연료로 더 많이 부수는 게 실력이야.	yoon|So pick *debris you can actually hit*. Breaking more with the same fuel, that's skill.
+anc|큰 무기로 *화물선이 지나가는 길을 겨눠 쏴 보세요*. 쏟아지는 잔해를 한꺼번에 맞힐 수 있어요.	anc|Use a big weapon and *aim at the freighter's path*. You can hit all the spilling debris at once.
+yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이 수십 방 값을 한다.	yoon|Go for debris *with other debris next to it*. Once a chain starts, one shot is worth dozens.
+대표님 사은품 주식이 여기 있어요. *평가금액*은 지금 시세로 친 값이에요. 팔 때는 수수료가 빠져요.	Your free shares are here. *Value* is what they're worth at the current price. A fee comes off when you sell.
+산 주식은 여기 모여요. *평가금액*은 지금 시세로 친 값이고, 팔 때는 수수료가 빠져요.	Shares you buy gather here. *Value* is what they're worth at the current price, and a fee comes off when you sell.
+시세는 *출동 밖에서* 흘러요. 출동하면 장이 닫히고, 돌아오시면 출동 시간만큼 시세를 *빠르게 돌려* 보여 드려요.	Prices move *when you're not on a run*. Launch and the market closes. When you're back, I'll *fast-replay* the prices for the time you were out.
+속보는 *출동 중에* 떠요. *▲*면 오르고 *▼*면 내려요. 돌려 볼 때 *속보가 떴던 시각에* 반영돼요.	News pops up *during runs*. *▲* means up, *▼* means down. In the replay it kicks in *at the moment the news came out*.
+*[레버리지]*는 한 방 승부예요. *목표선*에 닿으면 건 오르브의 배율만큼 돌려받고, *청산선*에 닿으면 전부 잃어요. 들고 있는 종목엔 못 걸어요.	*[Leverage]* is a one-shot bet. Hit the *target line* and you get your stake back times the multiplier. Hit the *liquidation line* and you lose it all. You can't bet on stocks you hold.
+출동하고 돌아오면 *증권부터* 들르게 돼요. 주식을 팔면 오르브로 받아요. 이제 조종실로 모셔다 드릴게요!	After a run you'll *stop at the Exchange first*. Sell shares and you get Orbs. Now let me take you to the Cockpit!
+출동하고 돌아오면 *증권부터* 들르게 돼요. 주식을 팔아 청구서에 보탤 수도 있어요.	After a run you'll *stop at the Exchange first*. You can sell shares to help pay a bill.
+할부 2회 확인했습니다. 청소선이 조금씩 대표님 것이 되어 가네요.	Installment 2 confirmed. The ship is slowly becoming yours.
+할부 4회 확인했습니다. 완납이 얼마 안 남았네요.	Installment 4 confirmed. You're close to paying it off.
+기한 지났다? 청구서부터 확인해. 더 출동하려면 납부해야 해.	Past due? Check your bill first. You have to pay before you can launch again.

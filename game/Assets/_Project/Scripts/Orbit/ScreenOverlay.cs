@@ -6,7 +6,7 @@ namespace SalvageRun.Orbit
     public class ScreenOverlay : MonoBehaviour
     {
         public static bool Off;   // 에디터 캡처용 — 전후 비교
-        public static float ScanA = 0.2f, GrilleA = 0.1f, VigA = 0.6f, BandA = 0.06f;
+        public static float ScanA = 0.3f, GrilleA = 0.16f, VigA = 0.78f, BandA = 0.09f;   // 11-07 사장님 「쉐이더 더 강하게」 (전 0.2 · 0.1 · 0.6 · 0.06)
         public static float ScanK = 1;   // 화면마다 — 글자가 많은 곳은 주사선을 줄인다 (GPT: 작은 글자 획이 끊긴다)
         Texture2D scan, grille, vig, band;
 
