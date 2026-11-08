@@ -424,18 +424,6 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.44f, 0.81f, 0.59f, 0.06f); for (float yy = r.y + 2; yy < r.yMax; yy += 3) GUI.DrawTexture(new Rect(r.x, yy, r.width, 1), white);
             Frame(r, Color.Lerp(new Color(0.16f, 0.26f, 0.2f), new Color(1f, 0.76f, 0.35f), glow), 1); GUI.color = Color.white;
         }
-        void StockSwitch()
-        {
-            var r = new Rect(vw - 134, RefH - 50, 92, 38);
-            bool on = stockOpen, ov = r.Contains(Event.current.mousePosition);
-            Lcd(r, ov ? 0.6f : on ? 0.35f : 0);
-            Lbl(new Rect(r.x, r.y, r.width, 24), on ? Loc.T("<size=16><b><color=#9ff0bf>주식</color></b></size>") : Loc.T("<size=16><b><color=#5fa37d>주식</color></b></size>"), center);
-            double pl = 0; for (int i = 0; i < sim.Mk.M.st.Count; i++) { var st = sim.Mk.M.st[i]; pl += st.shares * st.price - st.cost; }
-            Lbl(new Rect(r.x, r.y + 20, r.width, 18), "<size=10>" + (sim.Mk.TotalValue() > 0 ? (pl >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + KNum.Fmt(pl) + "</color>" : "<color=#5f6878>S</color>") + "</size>", center);
-            if (Bt(r, GUIContent.none, GUIStyle.none)) { stockOpen = !stockOpen; OrbitSfx.Play("tick", 0.6f); }
-            overStock = ov || (stockOpen && StockRect.Contains(Event.current.mousePosition));
-            if (stockOpen) StockWin(StockRect);
-        }
 
         void StockWin(Rect r)
         {
@@ -587,26 +575,6 @@ namespace SalvageRun.Orbit
 
         public static bool CastReq;
         public bool overSkill;
-        void SkillSlot(SweepRun R)
-        {
-            var r = new Rect(vw / 2 - 34, RefH - 92, 68, 68);
-            overSkill = r.Contains(Event.current.mousePosition);
-            bool ready = R.shots > 0 && !R.holding;
-            GUI.color = new Color(0.05f, 0.05f, 0.08f, 0.9f); GUI.DrawTexture(r, white);
-            if (R.shots < R.maxShots && !R.clean) Lbl(new Rect(r.x - 20, r.yMax + 1, r.width + 40, 16), Loc.T("<size=9><color=#8a7fb0>공격 ") + (sim.HoleChance * 100).ToString("0.#") + "%</color></size>", center);   // 확률로 찬다
-            if (R.holding)
-            {
-                float k = 1 - Mathf.Clamp01((float)(R.holdT / SweepSim.HoleDur));
-                GUI.color = SweepGame.Violet; GUI.DrawTexture(new Rect(r.x, r.yMax - 4, r.width * k, 4), white);
-            }
-            GUI.color = ready ? new Color(0.85f, 0.78f, 1f) : new Color(0.35f, 0.33f, 0.42f);
-            DrawIcon(new Rect(r.x + 12, r.y + 10, 44, 44), "b_n");
-            GUI.color = Color.white;
-            Frame(r, ready ? SweepGame.Violet : new Color(0.22f, 0.21f, 0.26f), ready && overSkill ? 3 : 2);
-            Lbl(new Rect(r.x + 4, r.y + 2, 30, 18), "<size=11>Q</size>", dim);
-            Lbl(new Rect(r.xMax - 34, r.yMax - 20, 30, 18), "<size=12>" + R.shots + "</size>", cost);
-            if (Bt(r, GUIContent.none, GUIStyle.none) && ready) CastReq = true;
-        }
 
     }
 }

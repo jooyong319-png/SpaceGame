@@ -118,19 +118,5 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>경고 줄무늬 띠 — 산탄선 방 테두리 · 조종대 가장자리</summary>
-        static Texture2D hazardTex;
-        void Hazard(Rect r, float a = 1f)
-        {
-            if (hazardTex == null)
-            {
-                hazardTex = new Texture2D(16, 16, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
-                var px = new Color32[256];
-                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) px[y * 16 + x] = ((x + y) / 8) % 2 == 0 ? new Color32(255, 204, 31, 255) : new Color32(22, 19, 12, 255);
-                hazardTex.SetPixels32(px); hazardTex.Apply();
-            }
-            GUI.color = new Color(1, 1, 1, a);
-            GUI.DrawTextureWithTexCoords(r, hazardTex, new Rect(0, 0, r.width / 16f, r.height / 16f));
-            GUI.color = Color.white;
-        }
     }
 }

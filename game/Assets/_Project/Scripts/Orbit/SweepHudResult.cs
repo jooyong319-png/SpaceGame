@@ -228,11 +228,6 @@ namespace SalvageRun.Orbit
             GoFlow(2);
         }
 
-        void FlowBottom()
-        {
-            float y = 512;
-            if (Bt(new Rect(ox + 700, y, 246, 62), sim.StockOpen ? Loc.T("증권으로 ▸") : Loc.T("다음 ▸"), bigBtn)) ResultNext();   // 🧭 11-07
-        }
 
     }
 }

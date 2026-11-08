@@ -48,7 +48,6 @@ namespace SalvageRun.Orbit
             evMarks.Add(new EvMark { p = new Vector2((float)x, (float)y), r = (float)rad, t = 1.6f, c = c, label = label });
             if (evMarks.Count > 6) evMarks.RemoveAt(0);
         }
-        public void ClearEventFx() { evWarnT = evGoT = 0; evMarks.Clear(); wreckSim = -99; }
         float wreckSim = -99;
         /// <summary>🌪 난파 화물선 — 오른쪽 밖에서 왼쪽 밖까지 · 잔해 위 층(107)에 (11-07 사장님 「레이어 문제 · 가다가 슥 없어짐」)</summary>
         void WreckFx(float now)

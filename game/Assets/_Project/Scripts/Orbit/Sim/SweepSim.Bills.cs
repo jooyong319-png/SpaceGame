@@ -55,13 +55,6 @@ namespace SalvageRun.Orbit.Sim
             return true;
         }
 
-        public bool BuyCareer(int i)
-        {
-            int c = CareerCost(i);
-            if (c < 0 || M.credit < c) return false;
-            M.credit -= c; M.career[i]++;
-            return true;
-        }
 
         public void CloseCareer() { M.careerOpen = false; }
 

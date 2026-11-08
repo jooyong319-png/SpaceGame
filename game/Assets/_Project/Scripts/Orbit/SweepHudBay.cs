@@ -46,7 +46,6 @@ namespace SalvageRun.Orbit
         int bayLastFrame = -9, bayCntFrame = -1, bayCanN, bayCapN;   // 정비고를 막 열었는지 (앞 프레임에 안 그렸으면)
         Vector2 camC; float camZ = 1f, userZ = 1f; Vector2 pan; bool dragging, dragMoved; int dragBtn; Vector2 dragFrom, dragStart;
 
-        static Vector2Int Rot(Vector2Int d, int k) { int i = System.Array.IndexOf(Dirs8, d); return Dirs8[((i + k) % 8 + 8) % 8]; }
 
         static readonly Dictionary<long, List<Vector2>> wireCache = new Dictionary<long, List<Vector2>>();
         static void BuildGraph()

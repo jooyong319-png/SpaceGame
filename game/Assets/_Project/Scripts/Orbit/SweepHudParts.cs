@@ -32,26 +32,6 @@ namespace SalvageRun.Orbit
             t = Resources.Load<Texture2D>(n); itemTex[id] = t; return t;
         }
 
-        /// <summary>정비고 왼쪽 위 — [부품 가게] · 열쇠 수</summary>
-        void PartsButton(Rect r)
-        {
-            var S = sim.S;
-            if (S.keys > 0 || sim.ShopOpen)
-            {
-                var kr = new Rect(r.x, r.y, 70, r.height);
-                GUI.color = new Color(0.16f, 0.12f, 0.24f); GUI.DrawTexture(kr, white); Frame(kr, KeyCol, 1);
-                CoreBox(kr, S.keys);
-                GUI.color = Color.white;
-            }
-            if (!sim.ShopOpen) return;
-            var b = new Rect(r.x + 76, r.y, 150, r.height);
-            bool ov = b.Contains(Event.current.mousePosition);
-            GUI.color = ov ? new Color(0.26f, 0.2f, 0.1f) : new Color(0.18f, 0.14f, 0.08f); GUI.DrawTexture(b, white); Frame(b, SweepGame.Amber, ov ? 2 : 1);
-            int filled = 0; foreach (var p in S.parts) if (p >= 0) filled++;
-            Lbl(b, Loc.T("<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a93a3>") + filled + "/5</color></size>", center);
-            GUI.color = Color.white;
-            if (Bt(b, GUIContent.none, GUIStyle.none)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
-        }
 
         // 🏪 부품 가게 방 — 정비고 오른쪽 (09-24 사장님 24번 · 시안 https://claude.ai/artifact/CthkM2c8KDnFcaxG8m5zJt)
         // 🛒 구입 확인 — 「다음부터 묻지 않고 바로 구매」 체크박스 (09-27). 설정에서 되돌린다

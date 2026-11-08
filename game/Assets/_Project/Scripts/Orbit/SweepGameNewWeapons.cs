@@ -39,10 +39,6 @@ namespace SalvageRun.Orbit
             var q = Add(pixel, a, 0.05f, c, life > 0.06f ? 8 : 13, life); q.a = a; q.b = b; q.size = w; q.sr.sortingOrder = order; return q;
         }
         P FxGlow(Vector3 at, float size, Color c, float life, int order = 100) { var q = Add(glow, at, size, c, life > 0.06f ? 7 : 12, life); q.sr.sortingOrder = order; return q; }
-        void FxTiltRing(Vector3 at, float diam, Color c, float life)
-        {   // 궤도판 기울기대로 납작한 원
-            var q = Add(ring, at, diam, c, life > 0.06f ? 7 : 12, life); var ls = q.sr.transform.localScale; ls.y *= (float)SweepSim.Tilt; q.sr.transform.localScale = ls;
-        }
 
         /// <summary>☄ 궤도 포격 — 과녁이 조여드는 동안 포탄이 비스듬히 내리꽂힌다 (폭발 판정은 Sim 이 같은 때 낸다)</summary>
         void OrbFx(SwEvent e, Vector3 at)

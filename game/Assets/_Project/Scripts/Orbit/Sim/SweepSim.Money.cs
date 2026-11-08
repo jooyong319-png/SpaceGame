@@ -109,7 +109,6 @@ namespace SalvageRun.Orbit.Sim
         int[] nextCells, nextPeek; int nextWin = -1;
         public int[] NextCells { get { if (nextCells == null) RollNext(); return nextCells; } }
         public int[] NextPeek { get { if (nextCells == null) RollNext(); return nextPeek; } }
-        public void ScratchSkip() => RollNext();
         void RollNext()
         {
             nextCells = MakeTicket(out nextWin);

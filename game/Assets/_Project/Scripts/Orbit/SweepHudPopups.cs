@@ -56,21 +56,6 @@ namespace SalvageRun.Orbit
         // ⚔ 무기 단추 — 정비고 왼쪽 위. 산 무기만 (무기고를 사야 보인다)
         /// <summary>⚔ 무기 고르기 — 평소엔 「무기 ▾」 한 칸, 누르면 산 무기 목록이 펼쳐진다 (아홉 개가 트리를 덮지 않게)</summary>
         // 🔫 무기 효과판 — 산 무기와 발동 확률 (09-24: 무기를 골라 끼우던 목록을 없앴다)
-        void WeaponBar(Rect r)
-        {
-            if (sim.Lv("w_hub") <= 0) return;
-            var list = new System.Collections.Generic.List<int>();
-            for (int w = 1; w < SweepSim.ProcBase.Length; w++) if (sim.ProcChance(w) > 0) list.Add(w);
-            var b = new Rect(r.x, r.y, 190, 26 + 18 * System.Math.Max(1, list.Count));
-            GUI.color = new Color(0.07f, 0.08f, 0.11f, 0.94f); GUI.DrawTexture(b, white); Frame(b, new Color(0.25f, 0.28f, 0.34f), 1); GUI.color = Color.white;
-            Lbl(new Rect(b.x + 8, b.y + 3, 180, 20), Loc.T("<size=12><color=#8a93a3>공격 시 함께 발동</color></size>"), label);
-            if (list.Count == 0) Lbl(new Rect(b.x + 8, b.y + 22, 180, 18), Loc.T("<size=12><color=#5f6878>구매한 무기 없음</color></size>"), label);
-            for (int i = 0; i < list.Count; i++)
-            {
-                int w = list[i]; var c = SweepGame.WeaponCol(w);
-                Lbl(new Rect(b.x + 8, b.y + 22 + i * 18, 180, 18), "<size=12><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">● " + SweepSim.WeaponName[w] + "</color>  <b>" + Mathf.RoundToInt((float)sim.ProcChance(w) * 100) + "%</b></size>", label);
-            }
-        }
 
         // ★ 1면 조작 — 조종실 창 위에 신문 두 장. 고른 기사가 증권 속보로 나간다
         bool frontOpen;

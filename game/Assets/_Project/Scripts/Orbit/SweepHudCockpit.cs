@@ -88,19 +88,6 @@ namespace SalvageRun.Orbit
         }
 
         // 계기판 — 테두리(베젤) · 제목줄 · 안쪽 어두운 화면
-        Color PlateCol => Th.plateCol; Color Bezel => Th.bezel; Color ScreenCol => Th.screen;   // 🎨 배 테마
-        bool Plate(Rect r, string cap, string right, Color hot, bool clickable)
-        {
-            bool hover = clickable && r.Contains(Event.current.mousePosition);
-            GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 5, r.width, r.height), white);
-            GUI.color = PlateCol; GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Frame(r, hover ? hot : Bezel, hover ? 2.5f : 2f);
-            Lbl(new Rect(r.x + 10, r.y + 6 - 3, r.width - 20, 22), "<size=11><color=#8a93a3>" + cap + "</color></size>", label);
-            if (!string.IsNullOrEmpty(right)) Lbl(new Rect(r.x + 10, r.y + 6 - 3, r.width - 20, 22), "<size=11>" + right + "</size>", cost);
-            return clickable && Bt(r, GUIContent.none, GUIStyle.none);
-        }
-        Rect Scr(Rect r, float top, float h) { var sr = new Rect(r.x + 8, r.y + top, r.width - 16, h); GUI.color = ScreenCol; GUI.DrawTexture(sr, white); GUI.color = Color.white; return sr; }
-        string Led(Color c) => "<color=#" + ColorUtility.ToHtmlStringRGB(c) + ">●</color> ";
 
         void Cockpit()
         {

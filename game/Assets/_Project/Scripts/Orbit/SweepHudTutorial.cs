@@ -17,7 +17,6 @@ namespace SalvageRun.Orbit
 
         Rect TabRect(bool right) { float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4); return new Rect(x, 170, w, 260); }
         double SharesSum() { double s = 0; if (sim.Mk != null) foreach (var st in sim.Mk.M.st) s += st.shares; return s; }
-        double LvSum() { double s = 0; foreach (var l in sim.S.lv) s += l; return s; }
 
         void TutStart(string id)
         {

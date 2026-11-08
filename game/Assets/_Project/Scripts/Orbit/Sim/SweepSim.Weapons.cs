@@ -293,13 +293,6 @@ namespace SalvageRun.Orbit.Sim
         public bool HasWeak(Junk d) => Part("weak") > 0 && !d.dead && d.max >= 3 && d.sig != GateSig;
         /// <summary>😮‍💨 숨 고르기 — 마지막 기본 공격 뒤 1초부터 차서 3초에 가득 (0~1)</summary>
         public double BreathFrac => R == null || Lv("c_breath") <= 0 ? 0 : Math.Max(0, Math.Min(1, (R.t - R.lastShot - 1) / 2));
-        /// <summary>🕳 수동 블랙홀 — 오른쪽 단추 · 판마다 단계만큼</summary>
-        public bool ManualHole()
-        {
-            var r = R; if (r == null || r.over || Lv("b_manual") <= 0 || r.manualHoles >= Lv("b_manual") || r.holding || r.fuel <= 0) return false;
-            r.manualHoles++; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.ax; r.hy = r.ay; r.shots++;
-            Emit(SwEv.SkillReady, r.ax, r.ay, 1); return true;
-        }
         /// <summary>🎯 현상금 — 판 5초부터 잔해 하나에 표 · 15초 안에 못 깨면 옮김 · 판마다 한 번</summary>
         void BountyTick(double dt)
         {
@@ -912,6 +905,5 @@ namespace SalvageRun.Orbit.Sim
             foreach (var dr in R.drones) { dr.a += dt * 0.45; dr.x = EX + Math.Cos(dr.a) * mid; dr.y = EY + Math.Sin(dr.a) * mid * Tilt; }
         }
 
-        public void ReadAll() { foreach (var n in M.news) n.read = true; }
     }
 }

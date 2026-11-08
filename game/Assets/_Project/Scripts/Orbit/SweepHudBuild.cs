@@ -104,17 +104,6 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(b.x + 12, yy, w - 24, 20), Fit("<size=12>" + head + body + "</size>", 12, w - 24, label, 9), label);
             }
         }
-        void FamBoard(float x, float y, float w)
-        {
-            var p = sim.FamPoints();
-            Lbl(new Rect(x, y, w, 22), "<size=16><color=#e8f1fb>" + Loc.T("빌드 · 계열") + "</color></size>", label); y += 24;
-            var ws = Re(ref stFamWs, label); ws.wordWrap = true; ws.fontSize = 10;   // 10-11 줄 높이를 글자 크기로
-            Lbl(new Rect(x, y, w, 40), "<size=10><color=#8a93a3>" + string.Join("\n", System.Array.ConvertAll(Loc.T("칸 · 부품마다 점수\n3 · 6 · 9점마다 보너스").Split('\n'), ln => KWrap(ln, 10, w))) + "</color></size>", ws); y += 34;   // 11-07 왼쪽 판으로 옮기며 짧게 (세 줄이 첫 계열에 겹쳤다)
-            // 점수 높은 계열부터
-            var order = new int[SweepSim.FamCount]; for (int i = 0; i < order.Length; i++) order[i] = i;
-            System.Array.Sort(order, (a, b) => p[b] != p[a] ? p[b].CompareTo(p[a]) : a.CompareTo(b));
-            foreach (int f in order) y = FamRow(x, y, w, f, p[f]);
-        }
 
         /// <summary>칸 · 부품 · 배에 붙는 작은 계열 딱지</summary>
         void FamChip(Rect r, int f, string tail = null)

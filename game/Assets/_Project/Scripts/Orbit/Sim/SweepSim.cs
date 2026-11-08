@@ -181,8 +181,6 @@ namespace SalvageRun.Orbit.Sim
                 else FireAt(w, tx, ty);
             }
         }
-        public bool Equip(int w) { if (!WeaponOwned(w) || R != null && !R.over) return false; S.weapon = w; if (S.weapon2 == w) S.weapon2 = -1; return true; }
-        public bool Equip2(int w) { if (Lv("w_slot2") <= 0 || w >= 0 && (!WeaponOwned(w) || w == S.weapon) || R != null && !R.over) return false; S.weapon2 = w; return true; }
         public static readonly bool NoBlackBox = true;                         // 📼 11-07 사장님 「블랙박스 · 특종 의미 없다」 — 블랙박스 안 나옴 · 제보망 칸 뺌 (되살리려면 false)
         public bool ContractsOn => false;                                       // 의뢰는 없앴다 (09-26 사장님 「의미 없다」) — e_quest 칸은 트리에서 뺀다
         public static bool Retired(int i) { var id = Nodes[i].id; return id == "l_more" || id == "c_breath" || id == "e_bounty" || id == "q_lazy" || id == "q_tour" || NoBlackBox && id == "e_tip" || NoStocks && StockNodes.Contains(id) || id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus"); }   // 11-05 분열탄 · 영구 동토 뺌 (분열탄선 · 냉동 빔과 겹침)   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
