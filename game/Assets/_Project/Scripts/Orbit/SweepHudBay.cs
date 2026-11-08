@@ -274,6 +274,7 @@ namespace SalvageRun.Orbit
             return string.Join("\n", lines);
         }
 
+        int[] baySt;
         void Bay()
         {
             int gkey = sim.FormShip * 4 + (sim.MainChosen ? 1 : 0) + (sim.GeneralChosen ? 2 : 0);
@@ -317,7 +318,8 @@ namespace SalvageRun.Orbit
 
             bool inArea = area.Contains(Event.current.mousePosition) && !famR.Contains(Event.current.mousePosition);   // 🧬 떠 있는 계열 카드 밑의 칸은 안 눌림
             int nT = gtiles.Count;
-            int[] st = new int[nT];
+            if (baySt == null || baySt.Length != nT) baySt = new int[nT];
+            int[] st = baySt;                                                // 칸 상태 — 아래 반복이 매번 모든 칸을 다시 채운다 (11-09 GUI 이벤트마다 새 배열 대신 재사용)
             Vector2 lo = new Vector2(1e9f, 1e9f), hi = new Vector2(-1e9f, -1e9f);
             for (int k = 0; k < nT; k++)
             {
