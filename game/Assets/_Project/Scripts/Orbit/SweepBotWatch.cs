@@ -7,7 +7,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     // 🤖 11-08 사장님 「봇 돌리는 거 나한테 직접 보여주진 못함? 플레이를?」 — 봇 관전 모드
-    // Ctrl+Shift+B 로 켜고 끈다 · 켜면 새 회사부터 봇이 직접 플레이 (출동 중엔 게임의 자동 조준 · 판 사이엔 tools/pacing 봇과 같은 규칙)
+    // Ctrl+Shift+B 로 켜고 끈다 (에디터에서만) · 켜면 새 회사부터 봇이 직접 플레이 (출동 중엔 게임의 자동 조준 · 판 사이엔 tools/pacing 봇과 같은 규칙)
     // 벌이 ×10 = 「사장님 봇」(빌드 기록 시간표에 맞춘 배율) · [ ] 로 1 · 2 · 4 · 8배속
     // 관전 중엔 저장 · 플레이 기록을 하지 않는다 · 끄면 장면을 다시 불러 원래 저장으로 돌아간다
     public partial class SweepGame
@@ -18,6 +18,7 @@ namespace SalvageRun.Orbit
 
         void BotWatchKeys(Keyboard kb)
         {
+            if (!Application.isEditor) return;   // 🔒 11-08 사장님 「테스트 모드는 빼고 줘」 — 빌드에선 안 켜진다 (에디터 전용)
             bool combo = (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed) && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
             if (combo && kb.bKey.wasPressedThisFrame)
             {
