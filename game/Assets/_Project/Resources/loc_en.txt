@@ -2070,6 +2070,7 @@ yoon|오른쪽 *[증권으로]* 탭도 봐 둬. 사은품 주식이 거기 있�
 이제 출동하세요. 돌아와서 *오른 만큼 팔면* 그게 돈이에요. 청구서에 보태도 되고요.	Now launch. When you are back, *sell what went up* and keep the profit. It can help pay bills too.
 노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *눌러서* 사 봐.	Nodes with a *yellow frame* are ready to buy. *Click one* to buy it.
 오르브가 모이면 노란 틀이 붙은 칸이 생겨. 그걸 *누르면 바로 산다*.	Got enough orbs? A yellow frame appears around nodes you can afford. *One click buys a node*.
+이 칸이 *다음에 살 칸*이다. 오르브가 모이면 노란 틀이 붙어. 그때 *누르면 바로 산다*.	This is *your next node*. Once you have enough orbs, it gets a yellow frame. *One click buys it*.
 칸을 사면 *계열 점수*가 쌓여. 3 · 6 · 9점마다 보너스가 붙는다.	Each node adds *family points*. You get a bonus at 3, 6 and 9 points.
 이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.	Each planet limits *how many nodes you can buy per line*. Destroy the gate to raise that limit.
 다 됐으면 *오른쪽 탭*으로 나가서 다시 출동해.	When you are done, leave by the *right tab* and launch again.

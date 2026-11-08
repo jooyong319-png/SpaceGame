@@ -464,7 +464,7 @@ namespace SalvageRun.Orbit
             }
             }
             // 칸
-            int hover = -1; tutTileK = -1;
+            int hover = -1; tutTileK = -1; tutNextK = -1; double tutNextC = double.MaxValue;
             bool shift = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
             bool showCost = zz >= 0.6f;
             var m0 = GUI.matrix;
@@ -488,7 +488,8 @@ namespace SalvageRun.Orbit
                 float sz = ((isRoot ? cellPx * zz * 2.3f : diamond ? tile * 0.92f : tile) + grow) * BuyScale(k);   // 🖥 11-04 가운데 = CPU 칩 (옆 기둥 x ±1 을 덮어 선이 칩 다리에서 나온다)
                 var r = new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz);
                 if (isRoot) { GUI.color = new Color(0.78f, 0.62f, 0.3f); float pw = Mathf.Max(2f, 5 * zz), pl = 9 * zz; for (int q = 0; q < 7; q++) { float o = r.x + sz * (q + 1) / 8f - pw / 2, o2 = r.y + sz * (q + 1) / 8f - pw / 2; GUI.DrawTexture(new Rect(o, r.y - pl, pw, pl), white); GUI.DrawTexture(new Rect(o, r.yMax, pw, pl), white); GUI.DrawTexture(new Rect(r.x - pl, o2, pl, pw), white); GUI.DrawTexture(new Rect(r.xMax, o2, pl, pw), white); } }   // 칩 다리 — 네 변에 일곱 개씩
-                if (can && tutTileK < 0 && area.Contains(pc)) { tutTileK = k; tutTile = r; }   // 🎓 튜토리얼 — 처음 보이는 살 수 있는 칸
+                if (can && tutTileK < 0 && area.Contains(pc)) { tutTileK = k; tutTile = new Rect(r.x, r.y, r.width, r.height + (zz >= 1f ? 42 : 24)); }   // 🎓 튜토리얼 — 처음 보이는 살 수 있는 칸 · 11-08 아래 이름 · 값까지 구멍에 넣는다
+                if (next && !lockedTile && !isRoot && area.Contains(pc) && sim.TileCost(t.stat) < tutNextC) { tutNextC = sim.TileCost(t.stat); tutNextK = k; tutNext = new Rect(r.x, r.y, r.width, r.height + 24); }   // 🎓 11-08 사장님 「정비소 튜토리얼 처음꺼 잘못됨」 — 살 칸이 없으면 빈 오른쪽 판(11-07 없어짐)을 가리켰다 → 다음에 살 가장 싼 칸
                 if (diamond) GUI.matrix = m0 * Matrix4x4.TRS(new Vector3(pc.x, pc.y, 0), Quaternion.Euler(0, 0, 45), Vector3.one) * Matrix4x4.TRS(new Vector3(-pc.x, -pc.y, 0), Quaternion.identity, Vector3.one);
                 GUI.color = owned ? Color.Lerp(BpBox, bcol, 0.3f) : sil ? BpBg : BpBox; GUI.DrawTexture(r, circle ? texDisc : white);
                 float bfl = BuyFlash(k); if (bfl > 0) { GUI.color = new Color(1f, 0.85f, 0.5f, 0.55f * bfl); GUI.DrawTexture(r, circle ? texDisc : white); }   // ✨ 산 순간 금빛
