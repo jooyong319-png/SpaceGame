@@ -58,7 +58,7 @@ namespace SalvageRun.Orbit
             if (!R.over && R.chain >= 10 && R.chainT > 0)
             {
                 int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
-                // 200 넘으면 큰 글자는 200 · 500 · 1000 · 2000 · 5000 … 넘을 때만 1.5초 — 그 사이엔 위쪽 작은 계수기 (09-24: 콤보가 판 내내 가운데를 덮었다)
+                // 큰 글자는 100 · 250 · 500 · 1000 · 2500 … 고비를 넘을 때만 1.1초 — 그 사이엔 위쪽 작은 계수기 (09-24: 콤보가 판 내내 가운데를 덮었다)
                 int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
                 if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f), true); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
                 if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); if (tier == 2) Big(Loc.T("연쇄 ") + R.chain + "!", 1.0f, 40, new Color(1f, 0.87f, 0.58f), true); }   // 📍 10-10 30 연쇄도 가운데에

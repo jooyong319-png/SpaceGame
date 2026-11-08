@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     {
         // ── 대출 (연체 대신) — 언제든 받을 수 있다. 받은 돈 × 배수를 판 수입에서 조금씩 갚는다
         public static double LoanMult = 3;
-        /// <summary>11-07 케슬러의 금니 — 새 대출의 갚을 빚 배수 3 → 2.7 (임시) · 상환 할인(e_guard) — 직접 갚을 때 낸 돈의 1.25배만큼 빚이 준다 (임시)</summary>
+        /// <summary>새 대출의 갚을 빚 배수 = LoanMult 그대로 · 직접 갚을 때 배수 1 (11-07 금니 2.7 · 상환 할인 1.25 임시안은 11-08 「전으로」에서 거둠)</summary>
         public double LoanMultNow => LoanMult;                               // 💳 11-08 「전으로」 — 금니 · 상환 조절은 다시 자동 상환 몫을 줄인다 (CutRate)
         public double RepayK => 1;
         // ∞ 11-08 사장님 「무한 궤도는 끝나는 게 없다 · 청구서라도 계속」 — 3판마다 케슬러 유지비 · 층마다 ×1.1 · 못 내면 그 층에서 끝 (값 임시)
@@ -24,10 +24,9 @@ namespace SalvageRun.Orbit.Sim
         }
         void CheckClean() { if (!M.endless && S.bill >= Bills.Length && S.debt <= 0.5) {   // ∞ 무한 궤도엔 청산이 없다 (09-25 헤드리스 테스트가 잡음 — 다음 판이 청산 출동이 되어 엔딩이 또 떴다)
             S.debt = 0; M.cleanReady = true; } }   // 청구서도 빚도 다 갚아야 청산 출동
-        // 💳 11-07 사장님 — 대출은 회사마다 딱 3번 · 한 번에 지금 청구서 금액 그대로 (빌려 바로 납부) · 자동 차감 없이 직접 갚기 · 마지막 할부(완납)엔 대출 없음
-        public const int LoanMax = 3;                                          // (옛 한도 · 지금은 안 씀)
+        // 💳 11-07 사장님 — 대출은 회사마다 딱 3번(그날 밤 한도 없앰 · 아래 줄) · 한 번에 지금 청구서 금액 그대로 (빌려 바로 납부) · 자동 차감 없이 직접 갚기 · 마지막 할부(완납)엔 대출 없음
         public int LoansLeft => 999;                                            // 💳 11-07 밤 사장님 「대출 3번 한도는 없애고 창문에 붙는 건 유지」
-        // 🎓 11-08 사장님 「첫 판(첫 회사)은 무조건 청산」 (GPT 안 「연수 계약」) — 첫 회사는 파산 없음 · 못 내도 출동 · 못 낸 채 출동할 때마다 청구서 −20% · 마지막 장도 대출
+        // 🎓 11-08 사장님 「첫 판(첫 회사)은 무조건 청산」 (GPT 안 「연수 계약」) — 첫 회사는 파산 없음 · 못 내도 출동 · 못 낸 채 출동할 때마다 청구서 −20% · (마지막 장 대출은 바로 아래 LoanCap 이 다시 막는다)
         public double LoanCap => M.cleanReady || S.bill >= Bills.Length - 1 ? 0 :   // 💳 11-08 사장님 「대출 전으로」 — 마지막 할부(완납)엔 대출이 안 된다
              Math.Max(0, Math.Floor(BillAmount * (1 + 0.2 * Up(7)) - S.debt / LoanMultNow));   // 한도 = 지금 청구서 금액 − 남은 원금
         /// <summary>📒 10-17 사장님 「경제 밸런스 설계안」 디버그 로그 — 판과 판 사이에 나간 돈 (저장 안 함 · playlog 가 쓰고 비운다)</summary>
@@ -229,7 +228,7 @@ namespace SalvageRun.Orbit.Sim
         public bool ShopUnlocked => true;   // 🛒 10-16 사장님 「부품 가게 너무 멀리 있어 · 콘텐츠는 초반에 빨리」 — 처음부터 열림 (「부품 거래」 칸은 새로고침 반값으로)
         public bool ShopOpen => S.merchant;                                     // 🛒 10-17 사장님 「상인 오는 날만 열리게」 — 청구서 두 장마다 떠돌이 상인 · 출동하면 떠남 (10-10 「늘 열림」에서 바꿈)
         public const int MerchantEvery = 2;                                     // 청구서 몇 장마다 상인이 들르나
-        public void MerchantArrive() { if (!ShopUnlocked) return; S.merchant = true; RollShop(); S.freeRoll = true; S.rolls = 0; Emit(SwEv.Pop, EX, EY - 140, 0, 3, Loc.T("떠돌이 상인 도착")); }
+        public void MerchantArrive() { S.merchant = true; RollShop(); S.freeRoll = true; S.rolls = 0; Emit(SwEv.Pop, EX, EY - 140, 0, 3, Loc.T("떠돌이 상인 도착")); }
 
         // 🎁 10-10 스테이지 보상 — 청구서 한 장 = 스테이지 하나. 부품 셋(서로 다른 칸) 중 하나 · 등급은 카드마다 따로 굴린다
         public static readonly double[][] OfferOdds =

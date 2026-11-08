@@ -7,6 +7,9 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 ## 진행 중
 
 ## 할 것
+1. 포구 위치 고르는 같은 식 5곳 (SweepGameEvents 443 · 478 · 503 · 543 · 551) → 작은 함수 (GPT2-5, 낮음 · CrystalFx 는 기본값이 달라 둠)
+2. 결재 도장 그리기 두 벌 (SweepHudMoney 363 · 540) → 그리기 함수 (GPT2-3, 낮음 · 0.9 / 1.0초 · 좌표는 호출부 · 전후 촬영)
+3. 서명 입력 처리 두 벌 (SweepHudMoney 343 · 522) → 함수 (GPT2-4, 중 · Event.Use 순서 · 끌기 · 다시 서명 확인)
 
 ## 보류 (안 함 · 이유)
 - Bay() 390줄 나누기 (GPT 6) — 11-09 GPT 다시 물으니 스스로 「skip」: 지역 변수 20여 개 · ev.Use() 순서 · 그리기 순서가 얽혀 나누면 인자만 옮겨 다님. 칸 상태 배열 재사용만 함
@@ -21,3 +24,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 기본 집게 · 산탄선의 같은 범위 맞히기 묶음 → AreaHit (난수는 호출부 그대로) · GPT diff 검토 「OK」 (GPT 7)
 - 11-09 줄바꿈 KWrap · AutoWrapK 의 같은 안쪽 반복 → WrapPara · AutoWrapK 캐시 키 튜플 (KWrapRich 는 태그 빼고 재는 방식이 달라 둠) — 칸 설명 셋 전후 글자 픽셀 차이 0 (GPT 4)
 - 11-09 정비고 칸 상태 배열(st) 재사용 — 정비고 전후 촬영 차이는 같은 코드 두 번 찍은 깜빡임 차이와 같은 크기
+- 11-09 GPT 두 번째 목록 — 안 쓰는 Beam() · CanPayNow · LoanMax · 늘 참인 ShopUnlocked 검사 삭제 / 코드와 안 맞던 주석 고침(사건 6~9 · 13~16초, 연쇄 100 · 250 · 500 고비 1.1초, 대출 배수 · 3번 한도) (GPT2-1 · 2 · 6 · 7 · 8)

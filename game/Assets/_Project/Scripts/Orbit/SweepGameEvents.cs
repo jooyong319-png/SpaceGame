@@ -462,16 +462,6 @@ namespace SalvageRun.Orbit
         /// <summary>💥 11-05 성장 체감 — 위력 1 → 0, 10 이상 → 1 (로그 눈금 · 처음 몇 번 오를 때도 티가 나게)</summary>
         float PowGrow() => Mathf.Clamp01(Mathf.Log(Mathf.Max(1f, (float)sim.Pow)) / Mathf.Log(10f));
 
-        void Beam(Vector3 at, bool hit)
-        {
-            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);   // 청소선에서 나간다 (09-24)
-            var core = Add(pixel, at, 0.05f, hit ? new Color(1f, 0.95f, 0.78f, 1f) : new Color(0.6f, 0.65f, 0.75f, 0.5f), 8, 0.22f);
-            core.a = muzzle; core.b = at; core.size = hit ? 0.1f : 0.05f;
-            var halo = Add(pixel, at, 0.05f, new Color(1f, 0.76f, 0.3f, hit ? 0.55f : 0.22f), 8, 0.3f);
-            halo.a = muzzle; halo.b = at; halo.size = hit ? 0.3f : 0.14f;
-            if (hit) { Add(glow, at, 0.5f, new Color(1f, 0.87f, 0.58f, 0.6f), 7, 0.18f); Zap(muzzle, at, new Color(1f, 0.8f, 0.4f), 0.14f, 0.16f, 9); Star(at, new Color(1f, 0.85f, 0.5f), 0.45f, 6, 0.14f); }   // ⚡ 빔 둘레 번개 · ✦ 맞는 자리 빛살
-        }
-
         // 🚀 산탄선 — 포구 불꽃 · 굵은 알 여덟이 날아가 조준 원 안에 흩어진다 · 닿는 자리 불똥 · 탄피 (09-26 사장님 「기본 무기 외형 바꾸자」)
         void ScatterFx(Vector3 at, float radiusPx, bool hit)
         {
