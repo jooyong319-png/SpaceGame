@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit
         }
         int freeAtGo, freeGot; float freePopAt = -1;
         bool LottoMustUse => lottoFreeBanner > 0 && sim.S.freeTix > 0;
-        static readonly bool FreeLottoAutoOpen = false;                       // 🎟 11-07 밤 사장님 「공짜 복권 바로 까는 방식 말고 조종석에서」 — 결산에서 자동으로 열지 않음
+        static readonly bool FreeLottoAutoOpen = true;                        // 🎟 11-08 사장님 「복권은 출발 끝나면 빠르게 쓰게」 — 결산에서 다시 바로 연다 · 11-07 밤 사장님 「공짜 복권 바로 까는 방식 말고 조종석에서」 — 결산에서 자동으로 열지 않음
         /// <summary>🎟 판에서 공짜 표를 얻었으면 결산에서 바로 복권 창을 연다 (증서 · 스테이지 보상 · 다른 창이 없을 때)</summary>
         void FreeLottoPop()
         {
@@ -68,7 +68,7 @@ namespace SalvageRun.Orbit
             bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1; postRun = true;   // 🧭 11-07 결과 → 증권 → 정비고 → 조종실
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
             if (last.gateStock >= 0) { certOpen = true; certStampT = -1; }
-            freeGot = sim.S.freeTix - freeAtGo; freePopAt = freeGot > 0 ? Time.unscaledTime + 1.6f : -1;   // 🎟 10-16 사장님 「공짜 복권 얻은 줄도 모르겠어 · 끝나면 바로 까게」   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
+            freeGot = sim.S.freeTix; freePopAt = freeGot > 0 ? Time.unscaledTime + 1.6f : -1;   // 🎟 11-08 이번 판에 얻은 것만이 아니라 남은 공짜 표 전부 (첫 회사 공짜 3장도)   // 🎟 10-16 사장님 「공짜 복권 얻은 줄도 모르겠어 · 끝나면 바로 까게」   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
             resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");

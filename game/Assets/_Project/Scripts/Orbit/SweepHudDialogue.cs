@@ -229,8 +229,8 @@ namespace SalvageRun.Orbit
             else if (TutChain && flow == 2 && tutId == null && !OfferUp) { if (sim.M.flags.Contains("dlg:bay") && StockDone) sim.M.flags.Remove("tour:chain"); else GoFlow(sim.M.flags.Contains("dlg:bay") ? 4 : 3); return; }   // 🎓 11-04 이어 보기 도중 껐다 켜면 조종실로 돌아와 설명 없이 출동할 수 있었다
             if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터 (10-02)
             if (!sim.S.merchant) merchGreeted = false;                          // 🧳 10-19 사장님 소감 6 「상인이 왔으면 가게부터 · NPC 가 말해야」
-            else if (!merchGreeted && sim.ShopOpen && (flow == 1 || flow == 2) && (sim.S.offer == null || sim.S.offer.Count == 0) && paidT <= 0 && !certOpen && !loanOpen && !lottoOpen && !newsOpen)
-            { merchGreeted = true; GoFlow(5);   // 10-19 T3: 부품 고르기(청구서 보상)가 남았으면 먼저 — 결산(flow 1)에선 OfferUp 이 거짓이라 가게에서 겹쳐 떴다
+            else if (!merchGreeted && sim.ShopOpen && (flow == 1 || flow == 2 || flow == 3 && tutId == null) && (sim.S.offer == null || sim.S.offer.Count == 0) && paidT <= 0 && !certOpen && !loanOpen && !lottoOpen && !newsOpen)
+            { merchGreeted = true; GoFlow(5);   // 🧳 11-08 사장님 「가게가 오면 정비소 말고 바로 가게로」 — 정비고에서 가게 칸을 사도 바로 · 10-19 T3: 부품 고르기(청구서 보상)가 남았으면 먼저 — 결산(flow 1)에선 OfferUp 이 거짓이라 가게에서 겹쳐 떴다
               bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); return; }
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");

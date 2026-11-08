@@ -2718,3 +2718,4 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 낙인 폭발	Brand burst
 핵심 노출!	Core exposed!
 회수 ×	Salvage ×
+다음 ▸	Next ▸

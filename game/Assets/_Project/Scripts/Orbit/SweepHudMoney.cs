@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit
         const int ScCols = 7, ScRows = 4, ScCells = SweepSim.ScratchCells;  // 🎟 10-06 창 9칸(3×3) · 칸마다 은박 조각 7×4
         static Texture2D[] scIcon; bool scUse;
         static float ScIconK(Texture2D t) => Mathf.Clamp(Mathf.Max(t.width, t.height) / 64f, 0.5f, 1f);   // 10-29 GPT 「고철만 픽셀이 굵다」 — 32px 그림(고철 · 연료통)을 64px 그림과 같은 크기로 늘려 픽셀이 두 배였다 → 픽셀 크기를 맞춘다
-        static readonly string[] ScIconPath = { "junk/junk_vault_gold", "junk/junk_vault", "shop/part_0", "shop/key", "junk/junk_rocket", "junk/junk_sat", "junk/junk_fuel", "junk/junk_chip_a" };   // 1등 → 8등
+        static readonly string[] ScIconPath = { "junk/junk_vault_gold", "junk/junk_vault", "shop/part_0", "cockpit/orb", "junk/junk_rocket", "junk/junk_sat", "junk/junk_fuel", "junk/junk_chip_a" };   // 1등 → 8등
         // 10-11 당첨 문구의 「+1600」 같은 돈은 당첨표처럼 단위로 (영어 표 1.6K ↔ 문구 1600 · 끝판엔 「+1200000000000」)
         static string ScratchNum(string t) => KNum.MoneyIn(t);
         public void TestLotto(int step)   // 에디터 시험용
@@ -83,7 +83,7 @@ namespace SalvageRun.Orbit
 
         // 🎟 10-06 개편 — 창 9칸 · 같은 그림 3개 · 1~8등 · 둘 보이면 「하나 더!」 · 등수별 연출 (시안 Kd11dtfKUykpWiS1P8TLdz)
         readonly List<(Vector2 p, Vector2 v, float l, Color c, float s, float g)> scParts = new List<(Vector2, Vector2, float, Color, float, float)>();
-        float scShakeT = -9, scFlashT = -9, scBannerT = -9; int scRank = -1;
+        float scShakeT = -9, scFlashT = -9, scBannerT = -9, scPow = 1; int scRank = -1;
         void ScBurst(Vector2 at, int n, float sp, float grav, params Color[] cols)
         {
             if (reduceMotion) n = Mathf.Min(n, 8);
@@ -95,17 +95,19 @@ namespace SalvageRun.Orbit
             if (Event.current.type == EventType.Repaint)
                 for (int i = scParts.Count - 1; i >= 0; i--) { var q = scParts[i]; q.v.y += q.g * dt; q.p += q.v * dt; q.l -= dt; if (q.l <= 0 || q.p.y > RefH + 20) scParts.RemoveAt(i); else scParts[i] = q; }
             foreach (var q in scParts) { GUI.color = new Color(q.c.r, q.c.g, q.c.b, Mathf.Clamp01(q.l * 2)); GUI.DrawTexture(new Rect(q.p.x, q.p.y, q.s, q.s), white); }
-            float fe = Time.unscaledTime - scFlashT; if (fe < 0.5f && !reduceMotion) { GUI.color = new Color(1, 1, 1, 0.8f * (1 - fe / 0.5f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }
+            float fe = Time.unscaledTime - scFlashT; if (fe < 0.5f && !reduceMotion) { GUI.color = new Color(1, 1, 1, 0.85f * scPow * (1 - fe / 0.5f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }
             float be = Time.unscaledTime - scBannerT;
-            if (be < 2.6f && scRank >= 0)
+            float bLen = 1.4f + 1.6f * scPow;                                   // 🎟 11-08 등수 높을수록 오래 · 크게 · 빛줄기 많이
+            if (be < bLen && scRank >= 0)
             {
-                float a = Mathf.Clamp01(be / 0.2f) * Mathf.Clamp01((2.6f - be) / 0.5f); var c = new Vector2(vw / 2, RefH / 2);
-                for (int i = 0; i < 18; i++) { float ang = i * 20 + be * 30; var d = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)); Line(c + d * 60, c + d * 420, new Color(1f, 0.87f, 0.58f, 0.16f * a), 26); }
-                float sc = reduceMotion ? 1 : Mathf.Lerp(2.4f, 1f, Mathf.Clamp01(be / 0.35f));
+                float a = Mathf.Clamp01(be / 0.2f) * Mathf.Clamp01((bLen - be) / 0.5f); var c = new Vector2(vw / 2, RefH / 2);
+                int nRay = 6 + Mathf.RoundToInt(18 * scPow); float rayL = 220 + 320 * scPow;
+                for (int i = 0; i < nRay; i++) { float ang = i * 360f / nRay + be * (30 + 60 * scPow); var d = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)); Line(c + d * 60, c + d * rayL, new Color(1f, 0.87f, 0.58f, (0.08f + 0.14f * scPow) * a), 14 + 18 * scPow); }
+                float sc = (reduceMotion ? 1 : Mathf.Lerp(1.4f + 1.2f * scPow, 1f, Mathf.Clamp01(be / 0.35f))) * (0.6f + 0.4f * scPow) + (scRank == 0 && !reduceMotion ? 0.06f * Mathf.Sin(be * 14) : 0);
                 string sub = sim.ScratchText != null || scBannerTxt != null ? Fit(scBannerTxt ?? "", 20, 672, center, 12) : null; float bw = sub != null ? Mathf.Max(520, center.CalcSize(new GUIContent(sub)).x + 40) : 520;   // 10-21 아래 줄(680)이 상자(520) 밖으로 나왔다 · 상자를 글만큼
                 GUI.color = new Color(0.1f, 0.03f, 0.1f, 0.8f * a); GUI.DrawTexture(new Rect(c.x - bw / 2, c.y - 80, bw, 150), white); Frame(new Rect(c.x - bw / 2, c.y - 80, bw, 150), new Color(1f, 0.87f, 0.58f, a), 2);   // 글자가 빛줄기 · 표에 묻히지 않게
                 GUI.color = new Color(1, 1, 1, a);
-                Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#ffdf95>" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 10-10 튀어나올 때 글자만 2.4배로 커지고 칸은 그대로라 넘쳤다
+                Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#" + (scRank == 0 && !reduceMotion ? ColorUtility.ToHtmlStringRGB(Color.HSVToRGB(Mathf.Repeat(be * 0.8f, 1), 0.45f, 1f)) : "ffdf95") + ">" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 🎟 11-08 1등은 무지개로 깜빡 ·   // 10-10 튀어나올 때 글자만 2.4배로 커지고 칸은 그대로라 넘쳤다
                 if (sub != null) Lbl(new Rect(c.x - 340, c.y + 30, 680, 30), sub, center);   // 10-19 영어 1등 문구가 600 을 넘었다 → 넓히고 넘치면 줄임
             }
             GUI.color = Color.white;
@@ -116,7 +118,7 @@ namespace SalvageRun.Orbit
             var S = sim.S;
             if (scIcon == null) { scIcon = new Texture2D[ScIconPath.Length]; for (int i = 0; i < ScIconPath.Length; i++) scIcon[i] = Resources.Load<Texture2D>(ScIconPath[i]); }
             // 표 — 분홍 바탕에 창 아홉 (흔들림은 2~5등)
-            float se = Time.unscaledTime - scShakeT, sh = se < 0.45f && !reduceMotion ? Mathf.Sin(se * 60) * 5 * (1 - se / 0.45f) : 0;
+            float se = Time.unscaledTime - scShakeT, sh = se < 0.45f && !reduceMotion ? Mathf.Sin(se * 60) * (2 + 10 * scPow) * (1 - se / 0.45f) : 0;
             var card = new Rect(r.x + 20 + sh, r.y + 52, 500, 372);
             bool gold = scDone && scRank >= 0 && scRank <= 1;
             GUI.color = gold ? new Color(1f, 0.87f, 0.58f, 0.5f + 0.3f * Mathf.Sin(Time.unscaledTime * 6)) : new Color(0.23f, 0.06f, 0.2f); GUI.DrawTexture(new Rect(card.x - 4, card.y - 4, card.width + 8, card.height + 8), white);
@@ -211,12 +213,18 @@ namespace SalvageRun.Orbit
                     var cc = new Vector2(card.center.x, card.center.y);
                     if (scRank >= 0)
                     {
-                        OrbitSfx.Play(scRank <= 1 ? "jackpot" : "win", 1f); OrbitSfx.Play("coin", 0.7f); game.creditPulse = 1;   // 10-16 당첨 전용 소리
-                        if (scRank <= 4) { ScBurst(cc, scRank <= 1 ? 120 : 50, scRank <= 1 ? 420 : 260, 300, new Color(1f, 0.87f, 0.58f), SweepGame.Amber, new Color(1f, 0.96f, 0.78f)); scShakeT = Time.unscaledTime; }
-                        if (scRank <= 1)
+                        // 🎟 11-08 사장님 「몇 등이든 당첨되면 도파민 연출 + 사운드 · 등수 높을수록 더」 — scPow 1등 1 → 8등 0.125
+                        float now = Time.unscaledTime; scPow = (8 - scRank) / 8f;
+                        if (scRank == 0) { OrbitSfx.Play("fanfare", 1f); OrbitSfx.Play("blast", 0.9f); }
+                        else if (scRank == 1) { OrbitSfx.Play("jackpot", 1f); OrbitSfx.Play("blast", 0.6f); }
+                        else if (scRank <= 4) OrbitSfx.Play("winmid", 1f);
+                        else OrbitSfx.PlayPitch("win", 0.9f, 1f + (7 - scRank) * 0.06f);
+                        OrbitSfx.Play("coin", 0.7f); game.creditPulse = 1;
+                        ScBurst(cc, Mathf.RoundToInt(16 + 170 * scPow * scPow), 180 + 280 * scPow, 300, new Color(1f, 0.87f, 0.58f), SweepGame.Amber, new Color(1f, 0.96f, 0.78f));
+                        scBannerT = now; if (scRank <= 5) scShakeT = now; if (scRank <= 3) scFlashT = now;
+                        if (scRank <= 3)
                         {
-                            scFlashT = Time.unscaledTime; scBannerT = Time.unscaledTime;
-                            for (int i = 0; i < (scRank == 0 ? 160 : 80); i++) scParts.Add((new Vector2(Random.value * vw, -10 - Random.value * 300), new Vector2((Random.value - 0.5f) * 40, 120 + Random.value * 120), 3.5f, i % 2 == 0 ? new Color(1f, 0.87f, 0.58f) : SweepGame.Amber, 4 + Random.value * 3, 120));
+                            for (int i = 0; i < (scRank == 0 ? 280 : scRank == 1 ? 150 : scRank == 2 ? 70 : 35); i++) scParts.Add((new Vector2(Random.value * vw, -10 - Random.value * 300), new Vector2((Random.value - 0.5f) * 40, 120 + Random.value * 120), 3.5f, i % 2 == 0 ? new Color(1f, 0.87f, 0.58f) : SweepGame.Amber, 4 + Random.value * 3, 120));
                         }
                     }
                     else OrbitSfx.PlayPitch("tick", 0.6f, 0.7f);
@@ -288,7 +296,6 @@ namespace SalvageRun.Orbit
             {
                 case 0: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (sim.Lv("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m) + Loc.T(" + 부품");
                 case 2: return Loc.T("가게 부품 1 무료");
-                case 3: return Loc.T("코어 1");
                 case 5: return Loc.T("다음 판 화력 +30%");
                 case 6: return Loc.T("다음 판 연료 +10초");
                 default: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (k <= 1 && sim.Lv("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m);   // 10-31 잭팟은 1 · 2등만 (ScratchMoney)

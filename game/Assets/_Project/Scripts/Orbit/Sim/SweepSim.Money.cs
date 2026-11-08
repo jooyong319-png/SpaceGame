@@ -85,9 +85,9 @@ namespace SalvageRun.Orbit.Sim
         // 🎟 10-06 개편 (사장님 「상품 개수를 늘리고 1등을 판 벌이 기준으로」 · 시안 Kd11dtfKUykpWiS1P8TLdz)
         //    창 9칸(3×3) · 같은 그림 3개 = 당첨 · 1~8등 · 상품은 판 벌이(평균 판 수입) 기준.
         //    장수 제한 없음 — 한 판 안에서 살수록 표값 ×1.3 (출동하면 원래대로). 돈 기대값 ≈ 표값의 0.73 + 물건.
-        public static readonly string[] ScratchSym = { Loc.T("황금 금고"), Loc.T("금고"), Loc.T("부품"), Loc.T("코어"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
-        public static readonly double[] ScratchOdds = { 0.001, 0.006, 0.015, 0.02, 0.03, 0.04, 0.06, 0.10 };   // 등수마다 당첨 확률
-        public static readonly double[] ScratchK = { 20, 5, 0, 0, 1, 0, 0, 0.3 };                              // 돈 상품 = 판 벌이 × K
+        public static readonly string[] ScratchSym = { Loc.T("황금 금고"), Loc.T("금고"), Loc.T("부품"), Loc.T("오르브"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
+        public static readonly double[] ScratchOdds = { 0.002, 0.008, 0.02, 0.025, 0.035, 0.045, 0.065, 0.10 };   // 등수마다 당첨 확률 · 🎟 11-08 사장님 「당첨 확률 30%까지」 합 27.2% → 30% (전: 0.001, 0.006, 0.015, 0.02, 0.03, 0.04, 0.06, 0.10)
+        public static readonly double[] ScratchK = { 20, 5, 0, 2, 1, 0, 0, 0.3 };   // 🎟 11-08 사장님 「복권 코어 빼고 돈으로」 — 4등 코어 1 → 오르브 판 벌이 × 2                              // 돈 상품 = 판 벌이 × K
         public const int ScratchCells = 9;
         public static string RankName(int n) => Loc.En ? n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th") : n + "등";   // 🌐 1등 · 1st
         public double ScratchBase => Math.Max(10, Math.Round(ShopBase * 0.15 / 10) * 10);   // 첫 장 = 판 벌이의 15%
@@ -163,7 +163,6 @@ namespace SalvageRun.Orbit.Sim
             {
                 case 0: ScratchText = head + " · +" + Math.Round(got) + " · " + FreePart(); break;
                 case 2: ScratchText = head + " · " + FreePart(); break;
-                case 3: S.keys++; ScratchText = head + Loc.T(" · 코어 1"); break;
                 case 5: if (S.nDmg < 30) { S.nDmg = 30; ScratchText = head + Loc.T(" · 다음 판 화력 +30%"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 오르브로 +") + got; } break;   // 겹치지 않는다
                 case 6: if (S.nFuel < 10) { S.nFuel = 10; ScratchText = head + Loc.T(" · 다음 판 연료 +10초"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 오르브로 +") + got; } break;
                 default: ScratchText = head + " · +" + Math.Round(got); break;
@@ -365,7 +364,7 @@ namespace SalvageRun.Orbit.Sim
             for (int c = 0; c < 2; c++) { int ci; do ci = Cons0 + rng.Next(ConsName.Length); while (S.shop.Contains(ci)); S.shop.Add(ci); }   // 🧃 소모품 둘 (싸다)
             for (int n = 0; n < 4; n++)
             {
-                if (!key && Rnd() < 0.18) { S.shop.Add(Parts.Key); key = true; continue; }
+                if (!key && Rnd() < 0.18) { key = true; }   // 🔮 11-08 사장님 「가게에서 코어 빼자」 — 진열에 안 올린다 (Rnd 는 그대로 굴려 봇 난수 순서 유지)
                 for (int t = 0; t < 30; t++)
                 {
                     double u = Rnd(), acc = 0; int rar = 0; var so = ShopOdds[ShopTier]; for (int q = 0; q < 4; q++) { acc += so[q]; rar = q; if (u < acc) break; }   // 🛒 11-07 사장님 「초반엔 싼 물건 위주 · 후반엔 비싼 것 위주」 (전: 늘 62 · 25 · 9 · 4%)   // 일반 · 희귀 · 영웅 · 전설 — 처음부터 다 나온다, 막는 건 값 (09-26 사장님 「진열에는 나와도 됨」)

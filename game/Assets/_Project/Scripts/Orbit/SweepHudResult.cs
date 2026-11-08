@@ -162,7 +162,7 @@ namespace SalvageRun.Orbit
             // 아래 버튼 셋 — [정비고로] [청구서] [계속]
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
             BillButton(new Rect(x0 + (w + gap) / 2, yb, w, 66));                // 🧭 11-07 결과 다음은 증권 하나 — 정비고 · 조종실은 증권을 거쳐서
-            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), sim.StockOpen ? Loc.T("증권으로 ▸") : Loc.T("정비고로 ▸"), bigBtn)) GoFlow(4);
+            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), sim.StockOpen ? Loc.T("증권으로 ▸") : Loc.T("다음 ▸"), bigBtn)) ResultNext();   // 🧭 11-08 사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」
             GUI.matrix = mBase;
         }
 
@@ -218,10 +218,19 @@ namespace SalvageRun.Orbit
             if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
         }
 
+        /// <summary>🧭 11-08 결산 다음 — 증권이 켜져 있으면 증권 · 상인이 와 있으면 가게(인사 대사) · 아니면 조종실</summary>
+        public void TestResultNext() => ResultNext();                          // 에디터 시험용
+        void ResultNext()
+        {
+            if (sim.StockOpen) { GoFlow(4); return; }
+            if (sim.S.merchant && sim.ShopOpen) { GoFlow(5); if (!merchGreeted) { merchGreeted = true; bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); } return; }
+            GoFlow(2);
+        }
+
         void FlowBottom()
         {
             float y = 512;
-            if (Bt(new Rect(ox + 700, y, 246, 62), sim.StockOpen ? Loc.T("증권으로 ▸") : Loc.T("정비고로 ▸"), bigBtn)) GoFlow(4);   // 🧭 11-07
+            if (Bt(new Rect(ox + 700, y, 246, 62), sim.StockOpen ? Loc.T("증권으로 ▸") : Loc.T("다음 ▸"), bigBtn)) ResultNext();   // 🧭 11-07
         }
 
     }

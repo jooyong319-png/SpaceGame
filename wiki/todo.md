@@ -36,7 +36,7 @@
 
 ## 남은 작은 것
 
-- 빌드 (사장님이 하라고 하실 때) — `Builds/OrbitSweeper_win64.zip`
+- 빌드 (사장님이 하라고 하실 때) — `Builds/OrbitSweeper_win64.zip` → 11-08부터 `\\JUDY\Game_Share` 에도 업데이트
 
 ## 태그
 
