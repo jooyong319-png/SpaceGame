@@ -670,9 +670,10 @@ namespace SalvageRun.Orbit
         /// <summary>🎬 무기 칸(강화 칸 포함 · w_orb_u 등)의 미리보기 그림 — Resources/wprev/w_무기.png · 없으면 null</summary>
         static Texture2D WPrev(string id)
         {
-            if (!id.StartsWith("w_")) return null;
-            var parts = id.Split('_'); if (parts.Length < 2) return null;
-            string b = "w_" + parts[1]; if (!SweepSim.IsWeaponNode(b)) return null;
+            string b;
+            if (SweepSim.IsForm(id)) b = id;                                   // 🎬 11-08 사장님 「어디에 넣었다는 거임?」 — 주포 형태 칸(f_harpoon …)도
+            else if (SweepSim.FormOf(id) != null) b = SweepSim.FormOf(id);      // 형태 전용 칸(fh_a …)은 그 형태 그림
+            else { if (!id.StartsWith("w_")) return null; var parts = id.Split('_'); if (parts.Length < 2) return null; b = "w_" + parts[1]; if (!SweepSim.IsWeaponNode(b)) return null; }
             if (!wprevTex.TryGetValue(b, out var tx)) { tx = Resources.Load<Texture2D>("wprev/" + b); wprevTex[b] = tx; }
             return tx;
         }
