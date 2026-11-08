@@ -25,3 +25,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 포구 위치 식 5곳 → MuzzleNow · 서명 입력 두 벌 → SignInput / SignInk · 「승인」 도장 두 벌 → ApprovalStamp (GPT2-3 · 4 · 5) — GPT diff 검토 OK · 도장은 서명을 그어야 떠서 촬영 못 함(빌드에서 대출 · 첫 계약 서명 때 확인)
 - 11-09 (GPT 한도 걸려 혼자) 저장소 전체(도구 포함)에서 한 번만 나오는 함수 23개 삭제 — 옛 경력 구매 · 무기 장착 · 수동 블랙홀(10-20 은퇴) · 조종실 판 · 경고 줄무늬 · 무기 바 · 로또 알림 · 증권 단추 · 스킬 칸 · 「으로」 조사 등 (154줄) + 따라 고아가 된 필드 6개 · 테스트 훅 · 저장 필드 · 번역 점검 LeftKorean 은 남김 · pacing 빌드 오류 0
 - 11-09 한 번만 나오는 필드 · 속성 20개 삭제 (옛 색 · 이름 배열 WeaponName · BranchNames · FormNames · TraitDesc · 옛 계산 속성 HoleCd · Seg · TotalLv · BankruptKeys 등) · 번역 점검 TrackedCount · 언어 저장 Saved · 저장 필드는 남김 · 경고 0 · pacing OK
+- 11-09 위에서 지운 것만 부르던 둘째 줄 — 판 중 옛 증권 창 StockWin(92줄) · 계열 줄 FamRow · CareerCost · recLbl · 다시 검색해 더 없음

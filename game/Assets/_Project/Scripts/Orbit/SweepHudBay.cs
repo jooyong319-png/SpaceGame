@@ -666,7 +666,7 @@ namespace SalvageRun.Orbit
             if (!wprevTex.TryGetValue(b, out var tx)) { tx = Resources.Load<Texture2D>("wprev/" + b); wprevTex[b] = tx; }
             return tx;
         }
-        Rect recLbl; readonly List<(Rect, Color)> lockLbls = new List<(Rect, Color)>();
+        readonly List<(Rect, Color)> lockLbls = new List<(Rect, Color)>();
         public int testTip = -1; public string testTipId;                  // 에디터 시험용 — 툴팁 강제로 띄우기
         /// <summary>오른쪽 고정 판 — 칸 이름 · 단계 · 설명 · 지금 ▸ 사면 · 값 · [사기] (마우스를 떼도 마지막 칸이 남는다)</summary>
         void BayPanel(Rect pr, int k, int[] st)

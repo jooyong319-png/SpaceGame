@@ -24,35 +24,6 @@ namespace SalvageRun.Orbit
         static string Pts(int n) => Loc.En ? n + (n == 1 ? " pt" : " pts") : n + "점";       // 10-10 「단계」는 다른 곳에서 빈칸으로 번역돼 있어 따로
         static string TierTxt(int t) => Loc.En ? "Tier " + t : t + "단계";
 
-        /// <summary>계열 하나 — 아이콘 · 이름 · 점수 막대(9칸, 3 · 6 · 9 마디) · 지금 보너스 또는 다음 보너스</summary>
-        float FamRow(float x, float y, float w, int f, int pts)
-        {
-            int tier = SweepSim.TierOf(pts); var c = FamCol[f];
-            var ic = FamIcon(f);
-            GUI.color = tier > 0 ? Color.white : new Color(1, 1, 1, 0.55f);
-            if (ic != null) GUI.DrawTexture(new Rect(x, y, 24, 24), ic, ScaleMode.ScaleToFit);
-            else { GUI.color = c; GUI.DrawTexture(new Rect(x + 4, y + 4, 16, 16), texDisc); }
-            GUI.color = Color.white;
-            string ptT = "<size=12><color=" + (tier > 0 ? "#ffdf95" : "#6f7a8c") + ">" + Pts(pts) + (tier >= 3 ? " · " + Loc.T("최대") : tier > 0 ? " · " + TierTxt(tier) : "") + "</color></size>";
-            float nmW = w - 30 - cost.CalcSize(new GUIContent(ptT)).x - 8;   // 10-22 영어 「Black Hole」이 점수 「14 pts」에 붙었다 · 이름은 점수 앞까지
-            Lbl(new Rect(x + 30, y, nmW, 20), Fit("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color>", 13, nmW, label, 10), label);
-            Lbl(new Rect(x + 30, y, w - 30, 20), ptT, cost);
-            float bx = x + 30, bw = w - 30, seg = bw / 9f;
-            if (tier >= 3) { GUI.color = new Color(c.r, c.g, c.b, 0.7f); GUI.DrawTexture(new Rect(bx + 1, y + 22, bw - 2, 2), white); }   // 10-29 GPT 「다 채운 계열도 막대가 꽉 차 점수 차이를 못 읽는다」 — 다 채우면 가는 한 줄 · 「최대」
-            else for (int i = 0; i < 9; i++)
-            {
-                bool on = i < pts;
-                GUI.color = on ? c : new Color(0.12f, 0.16f, 0.22f); GUI.DrawTexture(new Rect(bx + i * seg + 1, y + 21, seg - 2, 5), white);
-                if (i == 2 || i == 5 || i == 8) { GUI.color = on ? Color.white : new Color(0.3f, 0.36f, 0.45f); GUI.DrawTexture(new Rect(bx + i * seg + seg - 2, y + 19, 2, 9), white); }
-            }
-            GUI.color = Color.white;
-            string line = tier >= 3 ? "<color=#" + FamHex(f) + ">" + SweepSim.FamBonus[f][2] + "</color>"
-                        : "<color=#8a93a3>" + Loc.T("다음") + " " + Pts(SweepSim.FamStep[tier]) + " · </color><color=#c8d0dc>" + SweepSim.FamBonus[f][tier] + "</color>";
-            var lw = Re(ref stFamLw, label); lw.wordWrap = true; lw.fontSize = 10;   // 줄 높이를 글자 크기로 재게 (<size> 로만 주면 큰 글자로 쟀다)
-            string wl = KWrapRich(line.Replace(" → ", "→"), 10, bw - 4);
-            Lbl(new Rect(bx, y + 27, bw, 30), wl, lw);   // 낱말 단위 (「서 / 리 원」으로 끊겼다) · 화살표는 앞뒤 숫자와 붙여 「×2 → / ×2.5」로 안 끊기게 (10-11)   // 영어 보너스는 두 줄
-            return y + (lw.CalcHeight(new GUIContent(wl), bw) > 18 ? 64 : 54);   // 10-26 두 줄이면 다음 계열 이름에 붙었다 — 한 줄은 줄이고 두 줄은 띄움
-        }
 
         /// <summary>🧬 11-08 시안 A — 트리 위에 떠 있는 작은 반투명 카드: 아이콘 · 이름 · 점수 · 막대 (보너스 설명은 칸 말풍선 · 단계 알림으로)</summary>
         void FamMini(Rect r)
