@@ -50,7 +50,7 @@ namespace SalvageRun.Orbit.Sim
         }
         // 📈 궤도 증권 — 규칙은 Market.cs. 여기선 돈 · 칸과 잇는다
         public Market Mk;
-        public static readonly bool NoStocks = true;                            // 🚫 11-07 사장님 「주식 · 복권이 게임성을 망친다」 → 주식 통째로 끔 · 복권은 공짜 표만 (되살리려면 false)
+        // 🚫 11-07 사장님 「주식 · 복권이 게임성을 망친다」 → 주식 끔 · 11-09 「꺼 둔 기능 코드 덜어내기」로 코드째 빼는 중 (wiki/plan-remove-stocks.md · 되살리려면 git 03c3029)
         public static readonly HashSet<string> StockNodes = new HashSet<string> { "a_open", "a_auto", "a_read", "a_ins", "a_big", "q_insider", "q_front", "x_eco_route" };
         /// <summary>11-07 주식을 끈 뒤 옛 저장 — 들고 있던 주식 · 걸어 둔 레버리지는 수수료 없이 돈으로 돌려준다</summary>
         public void CloseStocks()
@@ -60,7 +60,7 @@ namespace SalvageRun.Orbit.Sim
             S.sdLast = 0;
             for (int i = 0; i < Mk.M.st.Count; i++) if (Mk.M.st[i].shares > 0) S.cash += Math.Floor(Mk.Sell(i, 1, 0));
         }
-        public bool StockOpen => !NoStocks;                                           // 📈 10-02 증권 화면 · 시세 · 매도는 처음부터 (사은품 · 공로주를 팔 수 있게 · wiki/plan-stocks.md)
+        public bool StockOpen => false;                                         // 11-09 주식 덜어내기 중 — 부르는 곳을 다 걷어 내면 지운다
         public bool StockBuyOpen => StockOpen;                                        // 📈 10-19 사장님 「주식은 처음부터 매수 · 매도」 · [증권 계좌] 칸은 우대 계좌(수수료)로
         public double StockFee => Part("fee0") > 0 ? 0 : Lv("a_big") > 0 ? new[] { 0.01, 0.006, 0.003, 0 }[Math.Min(3, Lv("a_big"))] : Lv("a_open") > 0 ? 0.006 : 0.01;
         public double StockDiv => 0.0003 * Lv("a_big") + Part("div");

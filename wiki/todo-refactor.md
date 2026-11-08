@@ -5,6 +5,7 @@
 GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor_a.txt). 큰 변경은 GPT 에게 diff 검토.
 
 ## 진행 중
+- 주식 덜어내기 (wiki/plan-remove-stocks.md 5단계) — 1 기준선(봇 씨앗 3 · 7 · 11 결과 · test) 잡음 ✔ · 2 NoStocks 분기 접기 ✔ · 다음 3 HUD 걷어 내기
 
 ## 할 것
 1. 주식 코드 덜어내기 (사장님 11-09 「꺼 둔 기능 코드 덜어내기」) — 먼저 GPT 지도(어디 · 순서 · 옛 저장 환불 · 난수 소비) 받고 단계별로

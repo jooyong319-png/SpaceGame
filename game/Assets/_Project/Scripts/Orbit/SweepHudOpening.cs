@@ -43,7 +43,6 @@ namespace SalvageRun.Orbit
         void OpeningEnd()
         {
             openT = -1; openSparks.Clear();
-            if (!SweepSim.NoStocks) { hireFlyT = Time.unscaledTime; newStockBadge = SweepSim.HireGift.Length; }   // 원래 계약 뒤 순서 — 사은품 주식이 날아가고 윤 대리 대사
             DlgStart(openQuick ? "re2" : "pro2", openQuick);
         }
 
