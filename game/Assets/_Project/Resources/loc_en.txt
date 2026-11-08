@@ -2727,3 +2727,5 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 금고 호송대 · 놓치기 전에 금고를 부수면 큰돈	Vault Convoy · Break the vaults before they're gone for big money
 대충돌 · 파편 60개 + 폭탄 위성 · 폭탄 위성을 쏘면 주변이 한꺼번에	Great Collision · 60 fragments + bomb sats · Shoot a bomb sat to blow up everything nearby
 대충돌 · 파편 60개 · 뭉친 곳을 쏘면 연쇄 대박	Great Collision · 60 fragments · Hit the cluster for a huge chain
+봇 관전 · 벌이 ×10 · 	Bot watch · earnings ×10 · 
+배속 · [ ] 빠르기 · Ctrl+Shift+B 끄기	x speed · [ ] speed · Ctrl+Shift+B to stop

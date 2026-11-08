@@ -186,6 +186,7 @@ namespace SalvageRun.Orbit
         const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t기한\t연체\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배\t행성판\t청구서납부\t항로구매\t스킬구매\t대출\t빚상환\t산칸\t가게\t복권\t주식매수\t주식매도";   // 📒 10-17 뒤 일곱 칸 = 이 판 앞에 쓴 돈 (경제 밸런스 설계안)
         void PlayLog()
         {
+            if (botWatch) return;   // 🤖 봇 관전 판은 플레이 기록에 안 남긴다
             try
             {
                 var S = sim.S; var R = sim.LastRun ?? sim.R; var g = sim.GateJunk;
@@ -207,7 +208,7 @@ namespace SalvageRun.Orbit
 
         public void Save()
         {
-            if (sim == null) return;
+            if (sim == null || botWatch) return;   // 🤖 봇 관전 중엔 저장 안 함
             PlayerPrefs.SetString(StateKey, JsonUtility.ToJson(sim.S));
             PlayerPrefs.SetString(MetaKey, JsonUtility.ToJson(sim.M));
             PlayerPrefs.Save();
@@ -260,9 +261,11 @@ namespace SalvageRun.Orbit
             {
                 if (Application.isEditor && kb.f2Key.wasPressedThisFrame) timeScale = timeScale > 1f ? 1f : 3f;   // 🔧 3배속은 시험용 — 출시 빌드에선 안 된다
                 if (kb.mKey.wasPressedThisFrame && OrbitSfx.I != null) OrbitSfx.I.ToggleMute();
+                BotWatchKeys(kb);   // 🤖 11-08 봇 관전 (Ctrl+Shift+B)
                 if (kb.sKey.wasPressedThisFrame && hud != null && sim.StockOpen) { if (sim.R.over) { if (hud.ModalUp) { } else if (hud.flow == 2) hud.GoFlow(4); else if (hud.flow == 4) hud.GoFlow(2); } }   // 📈 11-07 출동 중엔 증권을 볼 수 없다   // 📈 판 중 = 주식 창 · 조종실 = 증권 방
             }
             ReadAim();
+            BotWatchStep(dt);   // 🤖 봇 관전 — 판 사이 자동
             if (hud != null && sim != null)
             {   // 🎵 지금 화면에 맞는 곡 — 로비 · 방 = 조종실, 출동 = 행성 따라 셋, 연체 = 긴장, 엔딩 = 빚 청산
                 string mw;
@@ -363,7 +366,7 @@ namespace SalvageRun.Orbit
             if (autoMode && !AutoOwned && sim.VolleyReady) sim.FireVolley();
             if ((SweepHud.VolleyReq || kb != null && kb.spaceKey.wasPressedThisFrame) && hud != null && !hud.Blocking) sim.FireVolley();
             SweepHud.VolleyReq = false;
-            if (!AutoOwned) autoMode = false;                                  // 🤖 자동 조종 칸이 없으면 늘 꺼짐
+            if (!AutoOwned && !botWatch) autoMode = false;                     // 🤖 자동 조종 칸이 없으면 늘 꺼짐 (봇 관전은 예외)
             else if (kb != null && kb.vKey.wasPressedThisFrame && hud != null && !hud.Blocking && !sim.R.over) { ToggleAuto(); hud.AutoPop(); }   // 🤖 V — AUTO 켜고 끄기
             sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false; sim.LzAuto = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
             if (TestAim && hud != null && !hud.Blocking) { aimPx = TestPx; aimOn = true; holdOn = TestHold; sim.FireHeld = true; sim.MouseHeld = TestHold; return; }   // 에디터 시험용 (MCP 자동 플레이)
@@ -375,7 +378,7 @@ namespace SalvageRun.Orbit
             bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overStock && !hud.overVolley && mouse.leftButton.isPressed;
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
-            sim.FireHeld = manual || autoAiming && (!hud.manualFire || AutoOwned); sim.MouseHeld = manual;   // 🤖 11-07 자동 조종 칸이 있으면 AUTO 일 때 스스로 쏜다
+            sim.FireHeld = manual || autoAiming && (!hud.manualFire || AutoOwned || botWatch); sim.MouseHeld = manual;   // 🤖 11-07 자동 조종 칸이 있으면 AUTO 일 때 스스로 쏜다
             if (manual && mouse.leftButton.wasPressedThisFrame) sim.PressFire();   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;
