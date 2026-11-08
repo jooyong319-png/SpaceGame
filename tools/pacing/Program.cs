@@ -16,6 +16,7 @@ static class Program
     const double Dt = 0.05;
 
     // 🔫 10-10 무기 8개가 무기고에서 바로 뻗는다 — 사람처럼 무기는 둘까지만 골라 판다 (싼 것부터 다 사면 돈이 흩어진다)
+    public static readonly string[] GateDmgNodes = { "c_pow", "c_spd", "c_crit", "c_double", "m2_pow", "m_claw", "k_claw", "i_claw" };
     static bool BotWeaponOk(SweepSim sim, int i)
     {
         var id = SweepSim.Nodes[i].id;
@@ -47,7 +48,7 @@ static class Program
     }
 
     static void Main(string[] args)
-    { { var bv = Environment.GetEnvironmentVariable("BILLV"); if (bv != null) { var q = bv.Split(','); for (int k = 0; k < q.Length && k < SweepSim.BillK.Length; k++) SweepSim.BillK[k] = double.Parse(q[k]); } } { var duev = Environment.GetEnvironmentVariable("DUEV"); if (duev != null) { var q = duev.Split(','); for (int k = 0; k < q.Length && k < SweepSim.Bills.Length; k++) SweepSim.Bills[k].due = int.Parse(q[k]); } }   // 🎓 11-08 청구서 BillK 통째 실험 if (double.TryParse(Environment.GetEnvironmentVariable("BILLK"), out double bk)) for (int q = 0; q < SweepSim.BillK.Length; q++) SweepSim.BillK[q] *= bk;   // 🎓 11-08 청구서 배율 · 첫 회사 빚 배수 실험
+    { { var infl = Environment.GetEnvironmentVariable("INFL"); if (infl != null) SweepSim.InflateK = double.Parse(infl, System.Globalization.CultureInfo.InvariantCulture); } { var bv = Environment.GetEnvironmentVariable("BILLV"); if (bv != null) { var q = bv.Split(','); for (int k = 0; k < q.Length && k < SweepSim.BillK.Length; k++) SweepSim.BillK[k] = double.Parse(q[k]); } } { var duev = Environment.GetEnvironmentVariable("DUEV"); if (duev != null) { var q = duev.Split(','); for (int k = 0; k < q.Length && k < SweepSim.Bills.Length; k++) SweepSim.Bills[k].due = int.Parse(q[k]); } }   // 🎓 11-08 청구서 BillK 통째 실험 if (double.TryParse(Environment.GetEnvironmentVariable("BILLK"), out double bk)) for (int q = 0; q < SweepSim.BillK.Length; q++) SweepSim.BillK[q] *= bk;   // 🎓 11-08 청구서 배율 · 첫 회사 빚 배수 실험
         { double v; string e;   // 🏹 작살 숫자 맞추기용 — HARP=첫방,감소,반경,더튀기
           if ((e = Environment.GetEnvironmentVariable("HARP")) != null) { var p = e.Split(','); SweepSim.HarpoonFirst = double.Parse(p[0]); SweepSim.HarpoonDecay = double.Parse(p[1]); SweepSim.HarpoonHopBase = double.Parse(p[2]); SweepSim.HarpoonExtraN = double.Parse(p[3]); if (p.Length > 5) { SweepSim.HarpoonPerLv = double.Parse(p[4]); SweepSim.HarpoonPerPlanet = double.Parse(p[5]); } if (p.Length > 6) SweepSim.HarpoonBoomK = double.Parse(p[6]); } }
         SweepSim.BotEarn = double.TryParse(Environment.GetEnvironmentVariable("EARN"), out double be) ? be : 1;   // 🤖 10-18 사장님 「×3 말고 공속(연타)이 더 정확」 — 벌이 곱은 1, 대신 사장님 빌드 기록의 초당 누름으로 쏜다 (예전 ×3 · 09-26 첫 청구서 기록)
@@ -145,7 +146,8 @@ static class Program
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
         bool hold = false;
         var log = new List<string>();
-        double earnX = double.TryParse(Environment.GetEnvironmentVariable("EARNX"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ex0) ? ex0 : 10;   // 🖱 11-08 기본 = 사장님 봇 (빌드 기록 시간표에 맞춘 배율 10) · 예전 봇은 EARNX=1
+        double earnX = double.TryParse(Environment.GetEnvironmentVariable("EARNX"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ex0) ? ex0 : 3;   // 🖱 11-08 기본 = 사장님 봇 — 관문 판단을 넣고 나니 사장님 기록(몇 판째에 몇 장)과 맞는 배율이 10 → 3 · 예전 봇은 EARNX=1
+        double lastMain = 0;   // 🛰 11-08 지난 판 주포 피해 — 관문을 한 판에 깰 수 있나 판단
         var earnHist = new List<double>(); bool oldSave = Environment.GetEnvironmentVariable("SAVE") != "1";   // 💰 11-08 최근 판 벌이 · SAVE=1 이면 사람처럼 모으기 (해 보니 파산 2.5 → 7.4 · 키우는 게 훨씬 이득이라 기본은 예전 방식)
         var segEarn = new double[9]; var segRuns = new int[9]; var segSplit = new double[9, 3];
         double Min() => (sim.M.playSeconds + shopClock) / 60; bool nopay = Environment.GetEnvironmentVariable("NOPAY") == "1";
@@ -198,6 +200,14 @@ static class Program
                     reserve = sim.S.overdue ? double.MaxValue : Math.Max(0, Math.Min(sim.BillAmount, sim.BillAmount - 0.85 * avg * sim.S.billDue));
                 }   // 첫 청구서 전엔 아끼지 않는다 (자동 집게부터)
                 // 🪐 사람처럼 — 「지구 구역 3/6 — 다 찍으면 달 항로」 안내를 따라 구역 칸부터 채운다 (09-25 밸런스: 가장 싼 것만 사면 빔 위력만 올리다 달이 22분)
+                if (sim.GateReady && sim.HasGate && lastMain * 0.9 < sim.GateMax && Environment.GetEnvironmentVariable("OLDGATE") != "1")
+                    for (int loop = 0; loop < 20; loop++)
+                    {   // 🛰 11-08 관문이 풀렸는데 못 깨면 — 관문 피해 칸(빔 위력 · 증폭 · 치명 · 두 번 · 주포 위력 · 과충전)부터
+                        int gb = -1; double gc = double.MaxValue;
+                        for (int i = 0; i < SweepSim.NodeCount; i++) if (Array.IndexOf(GateDmgNodes, SweepSim.Nodes[i].id) >= 0 && sim.State(i) == NodeSt.Can && sim.TileCost(i) < gc) { gc = sim.TileCost(i); gb = i; }
+                        if (gb < 0 || reserve == double.MaxValue || sim.S.cash - gc < reserve) break;
+                        sim.Buy(gb);
+                    }
                 for (int loop = 0; loop < 30 && sim.ZoneLeft(sim.ZoneOpen) > 0; loop++)
                 {
                     int zb = -1; double zc = double.MaxValue;
@@ -234,7 +244,7 @@ static class Program
             sim.StartRun();
             var R = sim.R;
             int hb = Math.Min(12, sim.S.bill);
-            bool gateRun = sim.GateJunk != null && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && rng.NextDouble() < (Hand.On ? Hand.GateAim[hb] : 0.35);   // 🖱 사장님이 관문을 노린 비율   // 🛰 청구서 기한이 넉넉할 때 가끔 관문만 노린다   // 🛰 사람처럼 — 트리에서 한도까지 다 샀고 청구서가 급하지 않으면 관문만 노린다
+            bool gateRun = sim.GateJunk != null && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && (Environment.GetEnvironmentVariable("OLDGATE") == "1" ? rng.NextDouble() < (Hand.On ? Hand.GateAim[hb] : 0.35) : lastMain * 0.9 >= sim.GateMax);   // 🛰 11-08 사장님 「깰 수 있는지 판단도 못하고」 — 지난 판 주포 피해로 한 판에 깰 수 있을 때만 (OLDGATE=1 이면 예전 확률)   // 🖱 사장님이 관문을 노린 비율   // 🛰 청구서 기한이 넉넉할 때 가끔 관문만 노린다   // 🛰 사람처럼 — 트리에서 한도까지 다 샀고 청구서가 급하지 않으면 관문만 노린다
             long h0 = SweepSim.DbgHits, o0 = SweepSim.DbgOneShot, k0 = SweepSim.DbgKills;
             long ticks = 0; double handSeg = 0, tapHold = 0; bool segHeld = true;
             sim.ManualFire = Hand.On; sim.FireHeld = true;                    // 🖱 손 기록이 있으면 게임처럼 수동 사격 — 누르고 있을 때만 빔
@@ -274,6 +284,7 @@ static class Program
             if (R.clean) { log.Add($"{Min(),6:0.0}분  ✨ 청산 출동 끝 — 빚 청산"); break; }
             if (Environment.GetEnvironmentVariable("DBG") == "first" && sim.M.company == 1 && sim.S.bill < 3) { int canN = 0, ownN = 0; double cmin = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { if (sim.S.lv[i] > 0) ownN++; if (sim.State(i) == NodeSt.Can) { canN++; double c = sim.TileCost(i); if (cmin == 0 || c < cmin) cmin = c; } } Console.WriteLine($"FIRST	{seed}	{sim.S.runs}	{Min():0.0}	{R.t:0}	{R.Earned:0}	{sim.S.cash:0}	{sim.S.bill}	{sim.BillAmount:0}	{sim.S.billDue}	{ownN}	{canN}	{cmin:0}"); }   // 🧭 11-01 첫 30분 실측
             if (earnX != 1 && R.Earned > 0) sim.S.cash += R.Earned * (earnX - 1);   // 🖱 11-08 EARNX — 사장님 벌이 배율 (봇보다 잘 맞히고 잘 산다)
+            lastMain = R.dmgBy[0];
             segEarn[seg] += R.Earned; segRuns[seg]++; earnHist.Add(R.Earned); if (earnHist.Count > 3) earnHist.RemoveAt(0);
             if (econOn && R.Earned > 0)
             {

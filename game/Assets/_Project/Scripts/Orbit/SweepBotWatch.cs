@@ -12,7 +12,9 @@ namespace SalvageRun.Orbit
     // 관전 중엔 저장 · 플레이 기록을 하지 않는다 · 끄면 장면을 다시 불러 원래 저장으로 돌아간다
     public partial class SweepGame
     {
-        public bool botWatch; float botT; int botPaidRun = -1; const double BotEarnX = 10;
+        public bool botWatch; float botT; int botPaidRun = -1; const double BotEarnX = 3;   // 🖱 11-08 관문 판단을 넣고 사장님 기록과 맞는 배율 10 → 3
+        double botLastMain; bool botGateRun;   // 🛰 11-08 지난 판 주포 피해 · 이번 판에 관문을 노리나 (한 판에 깰 수 있을 때만)
+        static readonly string[] BotGateDmg = { "c_pow", "c_spd", "c_crit", "c_double", "m2_pow", "m_claw", "k_claw", "i_claw" };
 
         void BotWatchKeys(Keyboard kb)
         {
@@ -34,7 +36,7 @@ namespace SalvageRun.Orbit
             if (!botWatch || hud == null || sim == null) return;
             if (sim.M.won) return;
             if (!sim.R.over) { autoMode = true; return; }
-            if (botPaidRun != sim.S.runs && sim.S.runs > 0) { botPaidRun = sim.S.runs; if (sim.R.Earned > 0) sim.S.cash += sim.R.Earned * (BotEarnX - 1); }   // 사장님 봇 — 벌이 ×10
+            if (botPaidRun != sim.S.runs && sim.S.runs > 0) { botPaidRun = sim.S.runs; botLastMain = sim.R.dmgBy[0]; if (sim.R.Earned > 0) sim.S.cash += sim.R.Earned * (BotEarnX - 1); }   // 사장님 봇 — 벌이 ×10
             botT -= dt * Mathf.Max(1f, timeScale * 0.5f);
             if (botT > 0) return;
             botT = 0.8f;
@@ -54,6 +56,14 @@ namespace SalvageRun.Orbit
                 if (sim.S.bill >= SweepSim.Bills.Length) sim.RepayDebt();
                 sim.SetOrbit(sim.MaxOrbit);
                 double reserve = sim.S.overdue || sim.S.billDue <= 1 ? double.MaxValue : Math.Min(sim.BillAmount, sim.S.cash * 0.35);
+                if (sim.GateReady && sim.HasGate && botLastMain * 0.9 < sim.GateMax)
+                    for (int loop = 0; loop < 20; loop++)
+                    {   // 🛰 관문이 풀렸는데 못 깨면 관문 피해 칸부터 (pacing 봇과 같다)
+                        int gb = -1; double gc = double.MaxValue;
+                        for (int i = 0; i < SweepSim.NodeCount; i++) if (Array.IndexOf(BotGateDmg, SweepSim.Nodes[i].id) >= 0 && sim.State(i) == NodeSt.Can && sim.TileCost(i) < gc) { gc = sim.TileCost(i); gb = i; }
+                        if (gb < 0 || reserve == double.MaxValue || sim.S.cash - gc < reserve) break;
+                        sim.Buy(gb);
+                    }
                 for (int loop = 0; loop < 30 && sim.ZoneLeft(sim.ZoneOpen) > 0; loop++)
                 {
                     int zb = -1; double zc = double.MaxValue;
@@ -70,6 +80,7 @@ namespace SalvageRun.Orbit
                 }
             }
             if (sim.S.overdue && !sim.M.cleanReady) return;
+            botGateRun = sim.GateReady && sim.HasGate && !sim.S.overdue && sim.S.billDue >= 3 && botLastMain * 0.9 >= sim.GateMax;   // 🛰 한 판에 깰 수 있을 때만 관문
             hud.GoFlow(2); hud.Go();
         }
 
@@ -118,7 +129,7 @@ namespace SalvageRun.Orbit
             if (game == null || !game.botWatch) return;
             var r = new Rect(vw / 2 - 260, 4, 520, 26);
             GUI.color = new Color(0.25f, 0.05f, 0.3f, 0.85f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Lbl(r, "<size=13><color=#ffd6ff>" + Loc.T("봇 관전 · 벌이 ×10 · ") + game.timeScale.ToString("0") + Loc.T("배속 · [ ] 빠르기 · Ctrl+Shift+B 끄기") + "</color></size>", center);
+            Lbl(r, "<size=13><color=#ffd6ff>" + Loc.T("봇 관전 · 벌이 ×3 · ") + game.timeScale.ToString("0") + Loc.T("배속 · [ ] 빠르기 · Ctrl+Shift+B 끄기") + "</color></size>", center);
         }
     }
 }

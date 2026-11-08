@@ -398,7 +398,7 @@ namespace SalvageRun.Orbit
         void AutoAim(int al)
         {
             var R = sim.R;
-            if (botWatch && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && sim.GateJunk != null && !sim.GateJunk.dead)
+            if (botWatch && botGateRun && sim.GateJunk != null && !sim.GateJunk.dead)
             {   // 🤖 11-08 사장님 「방어막이 없는데도 관문을 치지 않아」 — 봇 관전은 pacing 봇처럼 풀린 관문을 그 판 내내 겨눈다 (자동 조준은 2초 안 깎이면 포기해서 관문을 떠났다)
                 autoTarget = new Vector2((float)sim.GateJunk.x, (float)sim.GateJunk.y);
                 aimPx = Vector2.MoveTowards(aimPx, autoTarget, 380 * Time.deltaTime * timeScale); aimOn = true; return;
