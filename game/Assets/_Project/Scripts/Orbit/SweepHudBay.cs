@@ -641,17 +641,6 @@ namespace SalvageRun.Orbit
                 tutBayInfo = Rect.MinMaxRect(ox + 10, y - 3, endX, y + 25);   // 🎓
                 if (endX - x > 30) Marquee(new Rect(x, y + 1, endX - x, 22), zs.Replace("</size>", ""), 12, label);   // 🛰 09-26 구역 칸 개수 → 관문 · 길면 흐른다
             }
-            if (!sim.M.flags.Contains("bayv6"))   // 10-20 뺄 것 10 — 처음 다섯 번만
-            {   // 아래 줄 — 알림표 · 조작
-                float y = area.yMax + 6, x = ox + 16;
-                void LegendKey(Color c, bool hollow, string s)
-                {
-                    var kr = new Rect(x, y + 4, 10, 10);
-                    if (hollow) Brackets(new Rect(kr.x - 1, kr.y - 1, 12, 12), c, 4, 1.5f); else { GUI.color = c; GUI.DrawTexture(kr, white); GUI.color = Color.white; }
-                    string t = "<size=11><color=#8a93a3>" + s + "</color></size>"; float w = label.CalcSize(new GUIContent(t)).x;
-                    Lbl(new Rect(x + 16, y, w + 4, 18), t, label); x += w + 34;
-                }
-            }
             if (hover < 0 && TestTip >= 0 && TestTip < nT && st[TestTip] != 0) hover = TestTip;   // 에디터 시험용 — 이 칸 설명을 띄운다
             // 11-05 사장님 「오른쪽 말고 마우스를 올린 자리에」 — 칸 옆 말풍선 (누르는 건 칸 자체 · 판은 눌리지 않는다)
             panelK = hover >= 0 && gtiles[hover].stat >= 0 ? hover : -1;

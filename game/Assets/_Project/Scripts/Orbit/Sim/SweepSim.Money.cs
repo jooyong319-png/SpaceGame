@@ -201,29 +201,12 @@ namespace SalvageRun.Orbit.Sim
             S.lotto.Add(new LottoTicket { a = a, b = b, c = c, round = S.lottoRound, price = LottoPrice });
             return true;
         }
-        /// <summary>출동이 끝날 때 — 추첨 날이면 번호를 뽑고 당첨금을 준다</summary>
+        /// <summary>출동이 끝날 때 — 궤도 로또는 09-24 뺐다 · 옛 저장에 남은 표만 값을 돌려준다 (11-09 추첨 코드 삭제)</summary>
         void LottoDraw()
         {
             if (S.lotto.Count == 0) return;
-            // 🎱 궤도 로또는 뺐다 (09-24) — 옛 저장에 남은 표는 값을 돌려준다
             foreach (var t in S.lotto) S.cash += t.price;
             S.lotto.Clear();
-            return;
-#pragma warning disable CS0162
-            var pool = new List<int>(); for (int i = 1; i <= 12; i++) pool.Add(i);
-            var d = new int[3]; for (int k = 0; k < 3; k++) { int j = luck.Next(pool.Count); d[k] = pool[j]; pool.RemoveAt(j); }
-            Array.Sort(d);
-            int best = 0; double win = 0;
-            foreach (var t in S.lotto)
-            {
-                int hit = 0; foreach (var x in new[] { t.a, t.b, t.c }) if (x == d[0] || x == d[1] || x == d[2]) hit++;
-                best = Math.Max(best, hit);
-                win += t.price * (hit == 3 ? 60 : hit == 2 ? 2 : hit == 1 ? 0.3 : 0);
-            }
-            win = Math.Floor(win); S.cash += win;
-            S.lottoLast = d; S.lottoLastRound = S.lottoRound; S.lottoLastHit = S.lotto.Count > 0 ? best : -1; S.lottoLastWin = win;
-            AddNews(null, Loc.T("궤도 로또 ") + S.lottoRound + Loc.T("회 — ") + d[0] + " · " + d[1] + " · " + d[2], best == 3 ? Loc.T("세 개를 다 맞힌 사람이 나왔다! 주식회사 궤도 청소부라는 소문이다.") : Loc.T("이번 회 당첨 번호는 ") + d[0] + ", " + d[1] + ", " + d[2] + ".");
-            S.lotto.Clear(); S.lottoRound++; S.lottoDrawAt = S.runs + 3;
         }
 
         public bool LoanAndPay()

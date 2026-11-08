@@ -171,7 +171,7 @@ namespace SalvageRun.Orbit
         /// <summary>🛰 홀로 포대 — k 0 나타남 · 1 사라짐 · 2 쏨 (x2,y2 = 맞은 자리)</summary>
         void HoloFx(SwEvent e, Vector3 at)
         {
-            if (e.k == 0) { RingFx(at, HoloCol, 0.3f, 1.2f); OrbitSfx.PlayPitch("supply", 0.3f, 1.6f); return; }
+            if (e.k == 0) { OrbitSfx.PlayPitch("supply", 0.3f, 1.6f); return; }
             if (e.k == 1) { Burst(at, HoloCol, 8, 3f); OrbitSfx.PlayPitch("tick", 0.25f, 0.8f); return; }
             var to = PxToWorld(e.x2, e.y2);
             var sh = Add(pixel, at, 0.05f, new Color(HoloCol.r, HoloCol.g, HoloCol.b, 0.95f), 8, 0.09f); sh.a = at; sh.b = to; sh.size = 0.1f;

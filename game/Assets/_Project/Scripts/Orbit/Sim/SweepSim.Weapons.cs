@@ -330,14 +330,6 @@ namespace SalvageRun.Orbit.Sim
             return true;
         }
         double clickMul = 1, snipeSaid = -9;
-        void Fire2(double dt)
-        {
-            var r = R; int w2 = S.weapon2;
-            if (Lv("w_slot2") <= 0 || w2 < 0 || w2 == Weapon || !WeaponOwned(w2)) return;
-            r.next2 -= dt; if (r.next2 > 0) return;
-            r.next2 = Gap * 2 * Rate(w2);                                       // 보조 무기 — 절반 빠르기
-            Fire(w2);
-        }
         // 🔫 조종실 포구 — 무기마다 모양 · 개수가 다르다 (09-24 사장님 「조종선에서 쏜다」 · 시안 DbsvFEEy1K5ddbZsM61B2y)
         // 시안 화면(1280×720) 좌표로 (x, y, 포신 길이) 셋씩. 화면 아래 가운데 = (640, 720)
         public static readonly double[][] Mounts = {

@@ -63,7 +63,6 @@ namespace SalvageRun.Orbit
                         {
                             float bk = k == SweepSim.Big ? 2.2f : k == SweepSim.Vault ? 1.5f : 1f;   // 💥 11-05 타격감 — 큰 것일수록 번쩍 · 흰 충격 고리
                             Add(glow, at, 0.6f * bk * OrthoBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;
-                            RingFx(at, new Color(1f, 0.96f, 0.86f, 0.85f), 0.16f, 0.42f * bk);
                             Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), 6, 4f);
                             shake = Mathf.Max(shake, 0.07f);
                             BreakSnd("clank", 0.55f, 0.08f, 0.02f);
@@ -177,7 +176,7 @@ namespace SalvageRun.Orbit
                     case SwEv.Whip: WhipFx(e, at); break;
                     case SwEv.Holo: HoloFx(e, at); break;
                     case SwEv.TraitFx:
-                        if (e.k == 2) { Burst(at, new Color(1f, 0.85f, 0.35f), 22, 6f); RingFx(at, new Color(1f, 0.85f, 0.35f), 0.35f, (float)e.v * 2 / PxPerUnit); OrbitSfx.Play("coin", 0.8f); shake = Mathf.Max(shake, 0.12f); }   // 🌕 월면 금고 — 금화
+                        if (e.k == 2) { Burst(at, new Color(1f, 0.85f, 0.35f), 22, 6f); OrbitSfx.Play("coin", 0.8f); shake = Mathf.Max(shake, 0.12f); }   // 🌕 월면 금고 — 금화
                         else if (e.k == 6) { var ff = OrbitFxArt.Frost; var fr = Make(ff[0], at, (float)e.v * 2 / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = fr, f = ff, fps = 18 }); OrbitSfx.PlayPitch("tick", 0.4f, 2.6f); }   // 🧊 고리 얼음 — 둘레가 언다
                         else if (e.k == 8) OrbitSfx.PlayPitch("launch", 0.35f, 0.6f);        // 🌬 돌풍
                         break;
@@ -268,7 +267,7 @@ namespace SalvageRun.Orbit
                         if (e.k == 3)
                         {   // ⚡ 전격선 구체가 터진다 — 파란 고리 · 불똥 · 번개 가시
                             var cy = new Color(0.55f, 0.88f, 1f); float rw = (float)e.v / PxPerUnit;
-                            RingFx(at, cy, 0.3f, rw * 2); Add(glow, at, rw * 1.6f, new Color(0.6f, 0.9f, 1f, 0.7f), 7, 0.16f); Burst(at, cy, 10, 4f);
+                            Add(glow, at, rw * 1.6f, new Color(0.6f, 0.9f, 1f, 0.7f), 7, 0.16f); Burst(at, cy, 10, 4f);
                             for (int zi = 0; zi < 5; zi++) Zap(at, at + (Vector3)(Random.insideUnitCircle.normalized * rw), cy, 0.12f, 0.15f, 5);
                             OrbitSfx.Play("blast", 0.45f, 0.08f); shake = Mathf.Max(shake, 0.06f);
                             break;
@@ -276,10 +275,8 @@ namespace SalvageRun.Orbit
                         LoadAnims();
                         if (e.k == 2 && sim.WeaponOwned(7)) Shot(MuzzleOf(7), at, new Color(0.78f, 0.66f, 1f), 0.16f, 0, 0.08f);   // 🧲 보라 구슬이 쏜살같이
                         if (e.k == 2) { var mf = OrbitFxArt.Magnet; var mg = Make(mf[0], at, (float)e.v * 2 / 0.75f / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = mg, f = mf, fps = 22 }); }   // 🧲 코드로 그린 자석 — 조여드는 고리 둘 (09-26)   // 🧲 픽셀랩 자석 — 조여든다
-                        else RingFx(at, e.k == 1 ? Red : e.k == 2 ? Mag : Orange, 0.45f, (float)e.v * 2 / PxPerUnit);
                         break;
                     case SwEv.Blast:
-                        RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);
                         if (e.k == 2) Fireball(at, (float)e.v / PxPerUnit * 1.6f, 99f);   // 💥 빨간 폭발 — 하나만 (09-27 여러 개로 채우니 너무 요란했다)
                         else if (e.k == 1) FireFill(at, (float)e.v / PxPerUnit);   // 🎆 분열탄선 포탄 · 파편 — 맞는 범위만큼 (09-27 「범위가 표시보다 크다」)
                         else FireFill(at, (float)e.v / PxPerUnit);                             // 💥 09-27 폭발 그림 = 맞는 범위 (전엔 상한에 막혀 1/3) · 크면 여러 개
@@ -297,7 +294,7 @@ namespace SalvageRun.Orbit
                         if (e.text != null) Note(e.text, Violet);
                         OrbitSfx.Play("break", 1f, 0.05f);
                         break;
-                    case SwEv.Shatter: RingFx(at, Ice, 0.3f, 0.6f); OrbitSfx.Play("pick", 0.7f); break;
+                    case SwEv.Shatter: OrbitSfx.Play("pick", 0.7f); break;
                     case SwEv.Warn: hud.Banner(e.text, e.k, 2.2f); OrbitSfx.Play("warn", 0.8f); break;
                     case SwEv.EvWarn: hud.EventWarn(e.k, e.x, e.y, e.v, e.text); break;          // 📍 10-10 사건 예고 — 띠 · 점선 표적 · 소리
                     case SwEv.EventGo: hud.EventGo(e.k, e.x, e.y, e.v, e.text); hud.SawEvent(e.k); break;   // 발생 — 실선 표적 · 이름표 (전엔 대사가 늘 ev0 이었다)
@@ -489,7 +486,6 @@ namespace SalvageRun.Orbit
                 var hitFx = Add(glow, p, hit ? 0.45f : 0.26f, new Color(col.r, col.g, col.b, hit ? 0.75f : 0.35f), 7, 0.16f); hitFx.age = -fly;   // 닿는 자리
                 if (hit) for (int k = 0; k < 2; k++) { var sp = Add(pixel, p, 0.05f, new Color(1f, 0.85f, 0.45f), 0, 0.3f); sp.v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(1.5f, 3.5f)); sp.age = -fly; }
             }
-            RingFx(at, col, 0.14f, rw * 2);
             for (int k = 0; k < 2; k++)                                                              // 탄피 — 옆으로 튀어 떨어진다
             {
                 float side = Random.value < 0.5f ? -1 : 1;

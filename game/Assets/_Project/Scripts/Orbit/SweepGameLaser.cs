@@ -27,7 +27,6 @@ namespace SalvageRun.Orbit
                 {   // 터지는 순간 — 포구 번쩍 · 고리 · 쿵
                     lzWas = true;
                     Add(glow, m, 1.4f * u, new Color(1f, 0.85f, 0.9f, 1f), 7, 0.16f).sr.sortingOrder = 150;
-                    RingFx(m, LzCol, 0.25f, 1.3f);
                     if (!calm) { shake = Mathf.Max(shake, 0.12f); flash = Mathf.Max(flash, 0.1f); }
                     OrbitSfx.Play("blast", 0.55f, 0.05f); OrbitSfx.PlayPitch("launch", 0.4f, 1.7f);
                 }

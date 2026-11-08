@@ -36,16 +36,6 @@ namespace SalvageRun.Orbit
             return p;
         }
 
-        // 🧹 고리 예산 — 화면에 6개까지, 옅게 · 짧게 (09-24 사장님: 「무기들이 너무 다 지저분해」)
-        int ringsAlive;
-        void RingFx(Vector3 at, Color c, float life, float grow)
-        {
-            return;                                                                    // ⭕ 고리 연출 없앰 (09-24) — 폭발 · 서리 · 자석은 도트 애니가 맡는다
-#pragma warning disable CS0162
-            if (ringsAlive >= 6) return;
-            ringsAlive++; c.a *= 0.55f;
-            Add(ring, at, 0.1f, c, 5, life * 0.7f, grow);
-        }
 
         // ───────────────────────────────── 🔫 조종실 포구 (시안 좌표 1280×720 → 월드)
         readonly List<SpriteRenderer> turPool = new List<SpriteRenderer>(); int turN, turFire;
@@ -374,7 +364,7 @@ namespace SalvageRun.Orbit
             var aS = hud == null ? Vector2.zero : sim.R != null && !sim.R.over ? hud.TallyScreen : hud.CreditScreen;   // 출동 중엔 금화가 계산대로
             Vector3 anchor = hud != null ? ScreenToWorld(aS) : Vector3.zero;
             anchor.z = 0;
-            ringsAlive = 0; fireballsThisFrame = 0; foreach (var q in fx) if (q.kind == 5) ringsAlive++;
+            fireballsThisFrame = 0;   // ⭕ 고리 연출은 09-24 없앴다 (폭발 · 서리 · 자석은 도트 애니) · 11-09 빈 RingFx 와 고리 세기 삭제
             for (int i = frameFx.Count - 1; i >= 0; i--)
             {
                 var ff = frameFx[i]; ff.t += dt; int fi = (int)(ff.t * ff.fps);

@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>판마다 — 전하 연결선 피해 · 회수 표식 · 불씨 수명</summary>
         void MgTick(double dt)
         {
-            var r = R; if (!MG) return; int lv;
+            var r = R; if (!MG) return;
             embers.RemoveAll(e => e.t < r.t);
             mgInner = true; try { MgTickIn(dt, r); } finally { mgInner = false; }
         }
