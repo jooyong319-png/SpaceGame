@@ -236,7 +236,6 @@ namespace SalvageRun.Orbit.Sim
 
         /// <summary>내부자 정보 — 다음 속보와 남은 시간 (단계가 낮으면 제목만 흐릿하게)</summary>
         public NewsDef NextNews => NewsBook[Math.Max(0, M.nextNews)];
-        public float NextNewsIn => M.nextNewsT - M.newsT;
 
         public double Buy(int i, double money, double fee)
         {

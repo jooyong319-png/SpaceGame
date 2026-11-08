@@ -41,7 +41,6 @@ namespace SalvageRun.Orbit
         float BuyFlash(int k) => tileBuyT.TryGetValue(k, out var t0) ? Mathf.Clamp01(1 - (Time.unscaledTime - t0) / 0.25f) : 0;
         public int TileCount => gtiles != null ? gtiles.Count : 0;
         public int TileOf(string id) { if (gtiles == null) return -1; int n = SweepSim.NodeAt(id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == n) return k; return -1; }   // 에디터 시험용 — 노드 이름으로 칸 번호
-        static readonly Vector2Int[] Dirs8 = { new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(1, 0), new Vector2Int(1, 1), new Vector2Int(0, 1), new Vector2Int(-1, 1), new Vector2Int(-1, 0), new Vector2Int(-1, -1) };
         string lastBuyBranch = "";
         int bayLastFrame = -9, bayCntFrame = -1, bayCanN, bayCapN;   // 정비고를 막 열었는지 (앞 프레임에 안 그렸으면)
         Vector2 camC; float camZ = 1f, userZ = 1f; Vector2 pan; bool dragging, dragMoved; int dragBtn; Vector2 dragFrom, dragStart;
@@ -667,7 +666,7 @@ namespace SalvageRun.Orbit
             if (!wprevTex.TryGetValue(b, out var tx)) { tx = Resources.Load<Texture2D>("wprev/" + b); wprevTex[b] = tx; }
             return tx;
         }
-        GUIStyle tipWrap; Rect recLbl; readonly List<(Rect, Color)> lockLbls = new List<(Rect, Color)>();
+        Rect recLbl; readonly List<(Rect, Color)> lockLbls = new List<(Rect, Color)>();
         public int testTip = -1; public string testTipId;                  // 에디터 시험용 — 툴팁 강제로 띄우기
         /// <summary>오른쪽 고정 판 — 칸 이름 · 단계 · 설명 · 지금 ▸ 사면 · 값 · [사기] (마우스를 떼도 마지막 칸이 남는다)</summary>
         void BayPanel(Rect pr, int k, int[] st)

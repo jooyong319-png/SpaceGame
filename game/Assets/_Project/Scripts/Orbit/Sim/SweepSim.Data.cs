@@ -41,7 +41,6 @@ namespace SalvageRun.Orbit.Sim
             new OrbitDef { name = Loc.T("태양권 계면"), desc = Loc.T("태양풍이 부딪히는 경계 · 출렁이는 잔해"),   bi = 160, bo = 420, mult = 24, att = 0.44, spin = 1.6,  hp = 9.6, sell = 22, storm = true, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("성간 공간"), desc = Loc.T("태양 빛이 닿지 않는 곳 · 드문드문하지만 값이 가장 큼"),   bi = 165, bo = 430, mult = 24, att = 0.46, spin = 0.4,  hp = 13, sell = 28, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
         };
-        public static readonly string[] FormNames = { Loc.T("무리"), Loc.T("탱크 사슬"), Loc.T("케이블 망"), Loc.T("호송대"), Loc.T("난파 구역") };
         public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("금고 호송대"), Loc.T("대충돌") };
         public static readonly string[] EventHint = { Loc.T("보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철 · 위성 · 금고를 뿌리며 지나감 · 길목 차단"), Loc.T("금고 위성 행렬 통과 · 놓치기 전에 격파"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
         public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4, VolleyFuel = 2;   // ⛽ 연료 — 가만히 · 쏠 때(간격 비례) · 클릭 한 방 · 전탄
@@ -277,7 +276,6 @@ namespace SalvageRun.Orbit.Sim
         public const int NodeCount = 203;   // 11-08 주포 전용 14   // 11-08 형태 전용 24 · 후기 5   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
-        public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건") };
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
         public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "t_main", "k_claw" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
@@ -500,7 +498,6 @@ namespace SalvageRun.Orbit.Sim
             => new Node { id = id, branch = br, name = name, desc = desc, par = par, seg = seg, first = first, mult = mult, max = max, depth = depth, lane = lane };
         static readonly Dictionary<string, int> NodeIx = new Dictionary<string, int>();
         public static readonly string[] BranchIds = { "claw", "drone", "bh", "eco" };
-        public static readonly string[] BranchNames = { Loc.T("빔 · 선체"), Loc.T("드론 격납고"), Loc.T("블랙홀 · 보급"), Loc.T("사무실") };
         public static readonly int[] BranchNeed = { 0, 1, 2, 0 };
 
         // ───────────────────────── 청구서 여덟 (§7-3)

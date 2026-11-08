@@ -10,7 +10,6 @@ namespace SalvageRun.Orbit
     /// </summary>
     public partial class SweepHud
     {
-        public bool partsOpen;
         static readonly Color[] RarCol = { new Color(0.72f, 0.76f, 0.82f), new Color(0.44f, 0.83f, 0.91f), new Color(0.8f, 0.45f, 1f), new Color(1f, 0.8f, 0.35f) };   // 일반 · 희귀 · 영웅(진보라 — 열쇠의 옅은 보라와 다르게) · 전설
         static readonly Color KeyCol = new Color(0.71f, 0.61f, 1f);
         struct FlyCard { public Rect a, b; public float t0; public Color c; public string txt; public int id, slot; }
@@ -19,7 +18,6 @@ namespace SalvageRun.Orbit
         static readonly string[] SlotMark = { "▼", "▲", "■", "◆", "●" };
         static readonly Vector2[] SlotAt = { new Vector2(0.5f, 0.92f), new Vector2(0.5f, 0.07f), new Vector2(0.26f, 0.81f), new Vector2(0.5f, 0.33f), new Vector2(0.5f, 0.66f) };   // hull.png 위 자리 — 꼬리 · 코 · 날개 · 창 · 해치
         static readonly Vector2[] SlotTag = { new Vector2(0.66f, 0.95f), new Vector2(0.66f, 0.05f), new Vector2(0.1f, 0.94f), new Vector2(0.72f, 0.33f), new Vector2(0.71f, 0.62f) };
-        static readonly string[] RarStar = { "◇", "◆", "◆◆", "◆◆◆" };
         static Texture2D shipTex; int shopHot = -1; readonly float[] slotFlash = { -9, -9, -9, -9, -9 }; Rect consRect;
         public int testShopHot = -1;                                         // 에디터 시험용 — 깜빡일 칸 강제로
         readonly List<FlyCard> flyCards = new List<FlyCard>();

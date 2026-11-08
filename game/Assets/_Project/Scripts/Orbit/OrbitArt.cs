@@ -22,7 +22,6 @@ namespace SalvageRun.Orbit
         static readonly Color32 Amber = new Color32(255, 196, 80, 255);
         static readonly Color32 AmberHi = new Color32(255, 236, 170, 255);
         static readonly Color32 Solar = new Color32(58, 98, 170, 255);
-        static readonly Color32 SolarHi = new Color32(104, 150, 220, 255);
         static readonly Color32 JunkL = new Color32(150, 154, 160, 255);
         static readonly Color32 JunkM = new Color32(112, 116, 124, 255);
         static readonly Color32 JunkD = new Color32(76, 80, 88, 255);

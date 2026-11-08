@@ -7,7 +7,7 @@ namespace SalvageRun.Orbit
     public partial class SweepGame
     {
         static Sprite holoSpr;
-        static readonly Color OrbCol = new Color(1f, 0.82f, 0.4f), WhipCol = new Color(0.62f, 0.85f, 1f), HoloCol = new Color(0.55f, 1f, 0.55f);
+        static readonly Color WhipCol = new Color(0.62f, 0.85f, 1f), HoloCol = new Color(0.55f, 1f, 0.55f);
 
         // 11-06 사장님 「떨어지는 것 · 채찍 이펙트 개선」 — 매 프레임 움직이는 포탄 · 휘어 나가는 채찍
         class SkyShot { public Vector3 at, top; public float R, delay, t; public bool hit; }
