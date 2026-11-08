@@ -223,7 +223,8 @@ namespace SalvageRun.Orbit
         void ResultNext()
         {
             if (sim.StockOpen) { GoFlow(4); return; }
-            if (sim.S.merchant && sim.ShopOpen) { GoFlow(5); if (!merchGreeted) { merchGreeted = true; bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); } return; }
+            bool offerLeft = sim.S.offer != null && sim.S.offer.Count > 0;   // 🧳 11-08 사장님 「상인이랑 청구가 한 번에면 이상한 연출」 — 보급품 고르기가 남았으면 조종실에서 먼저 고르고, 끝나면 DlgTriggers 가 가게로 데려간다 (가게 · 보급품 창 · 상인 대사가 한 화면에 겹쳤다)
+            if (sim.S.merchant && sim.ShopOpen && !offerLeft) { GoFlow(5); if (!merchGreeted) { merchGreeted = true; bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); } return; }
             GoFlow(2);
         }
 
