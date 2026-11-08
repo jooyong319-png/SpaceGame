@@ -389,7 +389,13 @@ namespace SalvageRun.Orbit.Sim
                 if (c1) Emit(SwEv.Crit, r.ax, r.ay - 20);
                 return;
             }
-            double R0 = ClawR; bool hit = false, crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * (crit ? CritX : 1)));
+            bool crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * (crit ? CritX : 1)));
+            AreaHit(ClawR, dmg, crit);
+        }
+        /// <summary>조준점 반경 안 잔해를 모두 같은 피해로 — 기본 집게 · 산탄선이 같이 쓴다 (11-09 GPT 지적 · 맞는 중 생긴 파편도 list.Count 로 이어서 센다)</summary>
+        void AreaHit(double R0, int dmg, bool crit)
+        {
+            var r = R; bool hit = false;
             var list = r.junk;
             for (int i = 0; i < list.Count; i++)
             {
@@ -408,19 +414,8 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             double R0 = ScatterR, dx0 = r.ax - ShipX, dy0 = r.ay - ShipY, near = Math.Max(0.6, Math.Min(1.3, 1.4 - Math.Sqrt(dx0 * dx0 + dy0 * dy0) / 560));
-            bool hit = false, crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * 0.7 * near * (crit ? CritX : 1)));
-            var list = r.junk;
-            for (int i = 0; i < list.Count; i++)
-            {
-                var d = list[i];
-                if (d.dead) continue;
-                double dx = d.x - r.ax, dy = d.y - r.ay;
-                if (dx * dx + dy * dy > (R0 + Rad(d)) * (R0 + Rad(d))) continue;
-                hit = true; Hit(d, dmg, 0, true);
-            }
-            Emit(SwEv.Strike, r.ax, r.ay, R0, hit ? 1 : 0);
-            if (hit && crit) Emit(SwEv.Crit, r.ax, r.ay - R0 - 8);
-            if (hit) OnHit(1);
+            bool crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * 0.7 * near * (crit ? CritX : 1)));
+            AreaHit(R0, dmg, crit);
         }
         /// <summary>🚀 작살선 — 10-18 사장님 「욘두 화살처럼」: 조준점 가까운 잔해부터 맞히고, 가까운 다음 잔해로 꺾여 이어 튄다. 튈 때마다 피해 ×0.8 · 다 튀면 배로 돌아온다 (예전 09-26 은 조준 방향 한 줄 관통)</summary>
         public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 2, HarpoonPerPlanet = 1;
