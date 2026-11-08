@@ -9,6 +9,7 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 ## 할 것
 
 ## 보류 (안 함 · 이유)
+- 관문 붕괴 알림 두 벌 (GPT5-2) — 한쪽이 주식 공로주 길이라 지금 안 돎
 - 주식 · 캐치 화면 할당 · 중복 (GPT4 CatchFx · StockFx) — 주식이 꺼져 지금 안 도는 길이라 득 없음
 - 트리 Infinite() · BranchOpen() 늘 같은 값 (GPT3-1) — NoStocks 같은 기능 스위치 · pacing 도구 세 파일도 써서 부르는 곳 단순화는 득보다 손해
 - 부품 표시 정보 중복 (GPT3-2) — 코어 · 소모품 분기 · 번역 시점이 얽혀 효과 대비 위험 · 다음 GPT 목록 때 다시 봄
@@ -31,3 +32,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 위에서 지운 것만 부르던 둘째 줄 — 판 중 옛 증권 창 StockWin(92줄) · 계열 줄 FamRow · CareerCost · recLbl · 다시 검색해 더 없음
 - 11-09 GPT 세 번째 목록 — 대사 글자 한 칸씩 보이기 결과 기억(같은 글자 수면 다시 안 만듦) · 기록/건너뛰기 단추 임시 배열 없앰 · 사건 표적 주석을 그림에 맞춤 (GPT3-4 · 5 · 6) — 대사 창 전후 픽셀 차이 0
 - 11-09 GPT 네 번째 목록 — 효과 조각 꾸미기 두 벌 → SetupFx · 5번 포구 배열 static · 조종실 안내 줄은 보일 때만 글을 만든다 (GPT4) · 조종실 전후 픽셀 차이 0 · OrbitMusic 은 GPT 도 깨끗하다고 함
+- 11-09 GPT 다섯 번째 — 연쇄 처리 두 벌(연습 판 · 실제 판) → ChainTick (GPT 검토 OK) · 코드와 안 맞던 주석 셋(블랙박스 조건 · 관문 체력 × 60/× 6 · 부품 등급 배수) 고침 (GPT5-1 · 3 · 4 · 5) · 「켜짐 키에도 배수가 곱해진다」는 > 0 으로만 봐서 동작 같음

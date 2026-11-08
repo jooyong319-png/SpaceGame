@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit.Sim
                 if (Lv("e_convoy") > 0) { r.ev4 = 3; r.ev4T = Rnd(10, 12); }        // 🚚 호송 계약 — 판 가운데 한 번 더
             }
             r.collector = false;                                        // 추심선은 대출로 바뀌며 쉰다
-            // 블랙박스 — 청구서 2 뒤 · 판마다 25%
+            // 블랙박스 — 두 번째 출동부터 · 판마다 25% + e_tip 단계마다 10% · 청산 출동은 반드시 (11-09 주석을 코드에 맞춤)
             if (!NoBlackBox && (S.runs >= 2 || clean) && M.scoops < 6 && (clean || Rnd() < 0.25 + 0.1 * Lv("e_tip")))
             {
                 var hosts = r.junk.FindAll(d => IsHost(d.k) && d.att == Att.None);
@@ -237,6 +237,20 @@ namespace SalvageRun.Orbit.Sim
         // 🖱 누르기 연습 (10-06 사장님 「시간을 멈추고 쭉 클릭 · 연타를 보고 넘기게」 · 시안 A4mdNF9eHBPTRXKCpUater)
         // 켜져 있으면 시계 · 연료 · 잔해 · 이벤트가 멈추고 내 발사와 맞은 잔해만 움직인다. 화면(HUD)이 켜고 끈다 — 봇은 안 쓴다
         public bool Practice; double practiceFuel = -1;
+        /// <summary>💥 연쇄 — 미뤄 둔 폭발 · 포탄 파편을 시간이 되면 터뜨리고, 연쇄가 끝나면 정산 (연습 판 · 실제 판이 같이 쓴다 · 11-09 같던 두 벌을 하나로)</summary>
+        void ChainTick(double dt, SweepRun r)
+        {
+            for (int i = 0; i < r.pend.Count; i++) r.pend[i].t -= dt;
+            for (int i = r.pend.Count - 1; i >= 0; i--)
+            {
+                var p = r.pend[i]; if (p.t > 0) continue;
+                r.pend.RemoveAt(i);
+                if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }   // wid — 궤도 포격 · 채찍 끝 · 홀로 포대도 제 몫으로 센다 · 🎆 분열탄선 포탄 · 파편
+                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; wMul = p.mul; DoBlast(p.x, p.y, p.R * BlastK); wMul = 1; dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
+            }
+            r.chainT -= dt;
+            if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding) { ChainPay(); r.chain = 0; r.tier = 0; }
+        }
         void PracticeTick(double dt, double ax, double ay, bool aim)
         {
             var r = R;
@@ -247,16 +261,7 @@ namespace SalvageRun.Orbit.Sim
             VolleyTick(dt);
             if (r.orbs.Count > 0) OrbTick(dt);
             if (r.missiles.Count > 0) MissileTick(dt);
-            for (int i = 0; i < r.pend.Count; i++) r.pend[i].t -= dt;
-            for (int i = r.pend.Count - 1; i >= 0; i--)
-            {
-                var p = r.pend[i]; if (p.t > 0) continue;
-                r.pend.RemoveAt(i);
-                if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }   // wid — 궤도 포격 · 채찍 끝 · 홀로 포대도 제 몫으로 센다
-                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; wMul = p.mul; DoBlast(p.x, p.y, p.R * BlastK); wMul = 1; dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
-            }
-            r.chainT -= dt;
-            if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding) { ChainPay(); r.chain = 0; r.tier = 0; }
+            ChainTick(dt, r);
             r.junk.RemoveAll(d => d.dead && !r.packed.Contains(d));
             r.fuel = practiceFuel;
         }
@@ -296,17 +301,7 @@ namespace SalvageRun.Orbit.Sim
             if (r.missiles.Count > 0) MissileTick(dt);                          // 🚀 미사일선
 
             // 💥 연쇄
-            for (int i = 0; i < r.pend.Count; i++) r.pend[i].t -= dt;
-            for (int i = r.pend.Count - 1; i >= 0; i--)
-            {
-                var p = r.pend[i];
-                if (p.t > 0) continue;
-                r.pend.RemoveAt(i);
-                if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }   // wid — 궤도 포격 · 채찍 끝 · 홀로 포대도 제 몫으로 센다        // 🎆 분열탄선 포탄 · 파편
-                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; wMul = p.mul; DoBlast(p.x, p.y, p.R * BlastK); wMul = 1; dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
-            }
-            r.chainT -= dt;
-            if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding) { ChainPay(); r.chain = 0; r.tier = 0; }
+            ChainTick(dt, r);
 
             if (shardQ.Count > 0)
             {   // ❄ 얼음 결정 — 부서진 자리에서 파편 셋이 튀어 나간다 (연쇄 거리)
