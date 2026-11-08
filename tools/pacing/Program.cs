@@ -71,6 +71,18 @@ static class Program
         if (int.TryParse(Environment.GetEnvironmentVariable("FORMOVER"), out int fo)) SweepSim.FormOver = fo;   // 🧹 10-26 무리 상한 넘침 비교
         if (double.TryParse(Environment.GetEnvironmentVariable("LOANMULT"), out double lm)) SweepSim.LoanMult = lm;
         if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 6; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && SweepSim.ZoneNeed(i)) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + ":" + SweepSim.Nodes[i].first); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" ", ids)); } return; }
+        if (args.Length > 0 && args[0] == "zonecost")
+        {   // 💸 11-08 행성(구역)별 칸 값 — 첫 단계 싼 것 · 가운데 · 비싼 것 · 끝까지 가운데 · 끝까지 최대 (무한 칸 · 항로 칸 빼고)
+            for (int z = 0; z < SweepSim.OrbitOrder.Length; z++)
+            {
+                var sim = new SweepSim(null, null, 1); sim.S.planets = 0; for (int q = 0; q <= z; q++) sim.S.planets |= 1 << SweepSim.OrbitOrder[q];
+                var first = new List<double>(); var full = new List<double>();
+                for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || SweepSim.Infinite(i) || SweepSim.Retired(i)) continue; double t = 0; for (int l = 0; l < nd.max; l++) t += sim.CostOf(i, l); first.Add(sim.CostOf(i, 0)); full.Add(t); }
+                first.Sort(); full.Sort();
+                Console.WriteLine($"{z}	{SweepSim.Orbits[SweepSim.OrbitOrder[z]].name}	{first[0]:0.###e+0}	{first[first.Count / 2]:0.###e+0}	{first[first.Count - 1]:0.###e+0}	{full[full.Count / 2]:0.###e+0}	{full[full.Count - 1]:0.###e+0}	{first.Count}");
+            }
+            return;
+        }
         if (args.Length > 0 && args[0] == "maxcost")
         {   // 💸 11-08 사장님 「사면 살수록 비싸지는 것 빼면 제일 비싼 스킬」 — 물가 1배 · 구역 z 기준 · 칸 하나 끝까지(무한 칸은 20단계까지)
             for (int z = 0; z < SweepSim.OrbitOrder.Length; z++)
