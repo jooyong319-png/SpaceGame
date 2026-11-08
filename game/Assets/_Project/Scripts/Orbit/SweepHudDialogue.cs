@@ -205,8 +205,14 @@ namespace SalvageRun.Orbit
             dlgWrapSrc = t; dlgWrapW = w; dlgWrapOut = sb.ToString();
             return dlgWrapOut;
         }
+        static string revT, revHex, revOut; static int revN = -1;           // 바로 전 결과 — 글자 수가 그대로면 GUI 이벤트마다 다시 만들지 않는다 (11-09 GPT)
         static string DlgReveal(string t, string hex, int n)
         {   // 한 글자씩 — *강조*는 색 태그로 바꾸고, 열린 채로 끊기면 닫아 준다
+            if (n == revN && string.Equals(t, revT) && string.Equals(hex, revHex)) return revOut;
+            revT = t; revHex = hex; revN = n; revOut = DlgRevealBuild(t, hex, n); return revOut;
+        }
+        static string DlgRevealBuild(string t, string hex, int n)
+        {
             var sb = new System.Text.StringBuilder(); bool open = false; int k = 0;
             foreach (char ch in t)
             {
@@ -351,10 +357,8 @@ namespace SalvageRun.Orbit
 
             // 기록 · 건너뛰기
             dlgLogR = new Rect(box.xMax - 190, by + bh - 28, 60, 22); dlgSkipR = new Rect(box.xMax - 130, by + bh - 28, 90, 22);   // 11-01 창 위에 떠서 뒤 판에 걸쳤다 — 창 안 아래 줄로
-            foreach (var (r, s) in new[] { (dlgLogR, dlgLog ? Loc.T("기록 닫기") : Loc.T("기록")), (dlgSkipR, Loc.T("건너뛰기 ▸▸")) })
-            {
-                Lbl(r, "<size=11><color=#8a93a3>" + s + "</color></size>", center);
-            }
+            Lbl(dlgLogR, "<size=11><color=#8a93a3>" + (dlgLog ? Loc.T("기록 닫기") : Loc.T("기록")) + "</color></size>", center);   // 11-09 두 줄 그리려고 매번 배열을 만들던 것 → 바로 두 번
+            Lbl(dlgSkipR, "<size=11><color=#8a93a3>" + Loc.T("건너뛰기 ▸▸") + "</color></size>", center);
             if (dlgLog)
             {
                 var lr = new Rect(bx + 152, 60, Mathf.Min(720, bw - 152), by - 110);   // 10-26 가운데(vw/2-360)였을 때 왼쪽 아래 모서리가 초상화 얼굴을 덮었다 — 초상화 오른쪽부터

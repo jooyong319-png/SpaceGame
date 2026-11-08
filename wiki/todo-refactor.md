@@ -9,6 +9,8 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 ## 할 것
 
 ## 보류 (안 함 · 이유)
+- 트리 Infinite() · BranchOpen() 늘 같은 값 (GPT3-1) — NoStocks 같은 기능 스위치 · pacing 도구 세 파일도 써서 부르는 곳 단순화는 득보다 손해
+- 부품 표시 정보 중복 (GPT3-2) — 코어 · 소모품 분기 · 번역 시점이 얽혀 효과 대비 위험 · 다음 GPT 목록 때 다시 봄
 - Bay() 390줄 나누기 (GPT 6) — 11-09 GPT 다시 물으니 스스로 「skip」: 지역 변수 20여 개 · ev.Use() 순서 · 그리기 순서가 얽혀 나누면 인자만 옮겨 다님. 칸 상태 배열 재사용만 함
 - 주식 코드 덜어내기 (GPT 10) — 위험 높음 · NoStocks 는 스위치라 되살릴 수 있게 둔다 · 옛 저장 환불 경로
 - 상점 카드 설명 캐시 (GPT 5) · 잔해 생성 버퍼 (GPT 8) — 효과 작고 결정성 위험 · 위 7개 끝나면 다시 본다
@@ -26,3 +28,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 (GPT 한도 걸려 혼자) 저장소 전체(도구 포함)에서 한 번만 나오는 함수 23개 삭제 — 옛 경력 구매 · 무기 장착 · 수동 블랙홀(10-20 은퇴) · 조종실 판 · 경고 줄무늬 · 무기 바 · 로또 알림 · 증권 단추 · 스킬 칸 · 「으로」 조사 등 (154줄) + 따라 고아가 된 필드 6개 · 테스트 훅 · 저장 필드 · 번역 점검 LeftKorean 은 남김 · pacing 빌드 오류 0
 - 11-09 한 번만 나오는 필드 · 속성 20개 삭제 (옛 색 · 이름 배열 WeaponName · BranchNames · FormNames · TraitDesc · 옛 계산 속성 HoleCd · Seg · TotalLv · BankruptKeys 등) · 번역 점검 TrackedCount · 언어 저장 Saved · 저장 필드는 남김 · 경고 0 · pacing OK
 - 11-09 위에서 지운 것만 부르던 둘째 줄 — 판 중 옛 증권 창 StockWin(92줄) · 계열 줄 FamRow · CareerCost · recLbl · 다시 검색해 더 없음
+- 11-09 GPT 세 번째 목록 — 대사 글자 한 칸씩 보이기 결과 기억(같은 글자 수면 다시 안 만듦) · 기록/건너뛰기 단추 임시 배열 없앰 · 사건 표적 주석을 그림에 맞춤 (GPT3-4 · 5 · 6) — 대사 창 전후 픽셀 차이 0

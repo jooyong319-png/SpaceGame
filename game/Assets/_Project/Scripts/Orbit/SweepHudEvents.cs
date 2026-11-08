@@ -112,7 +112,7 @@ namespace SalvageRun.Orbit
             }
             t.SetPixels(px); t.Apply(); return t;
         }
-        /// <summary>표적 — 점선(예고) 또는 실선(발생) 고리 + 꺾쇠 넷 + 바깥 빛</summary>
+        /// <summary>표적 — 예고는 점선 고리 + 퍼지는 물결 · 발생은 고리 없이 굵은 꺾쇠 넷 · 둘 다 꺾쇠 넷 + 바탕 빛 (11-09 주석을 그림에 맞춤)</summary>
         void DrawTarget(Vector2 g, float rGui, Color c, bool dashed, float a, string label)
         {
             float pulse = 1 + 0.06f * Mathf.Sin(Time.unscaledTime * 9);
