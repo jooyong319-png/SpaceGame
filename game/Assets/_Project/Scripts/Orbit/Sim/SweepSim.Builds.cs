@@ -58,20 +58,22 @@ namespace SalvageRun.Orbit.Sim
         }
 
         /// <summary>계열 점수 — 칸 단계(칸마다 3까지) + 장착 부품 1 + 배 2</summary>
-        public int[] FamPoints()
+        public int[] FamPoints() { var p = new int[FamCount]; FillFamPoints(p); return p; }
+        static int[] famByIx;                                                   // 칸 번호 → 계열 (11-09 매번 사전을 찾지 않게 한 번만 만든다)
+        void FillFamPoints(int[] p)
         {
-            var p = new int[FamCount];
-            for (int i = 0; i < Nodes.Length && i < S.lv.Length; i++) { int f = NodeFam(Nodes[i].id); if (f >= 0 && S.lv[i] > 0) p[f] += Math.Min(3, S.lv[i]); }
+            if (famByIx == null) { var fb = new int[Nodes.Length]; for (int i = 0; i < fb.Length; i++) fb[i] = NodeFam(Nodes[i].id); famByIx = fb; }
+            Array.Clear(p, 0, FamCount);
+            for (int i = 0; i < Nodes.Length && i < S.lv.Length; i++) { int f = famByIx[i]; if (f >= 0 && S.lv[i] > 0) p[f] += Math.Min(3, S.lv[i]); }
             if (S.parts != null) foreach (var id in S.parts) { int f = PartFam(id); if (f >= 0) p[f]++; }
             int sf = Ship >= 0 && Ship < ShipFam.Length ? ShipFam[Ship] : -1; if (sf >= 0) p[sf] += 2;
-            return p;
         }
         public static int TierOf(int pts) { int t = 0; foreach (var s in FamStep) if (pts >= s) t++; return t; }
         // 판 도중엔 틱마다 한 번만 센다 (블랙홀 확률 · 드론 · 발동 확률이 맞힐 때마다 묻는다)
-        readonly int[] famT = new int[FamCount]; double famAt = -1; SweepRun famRun;
+        readonly int[] famT = new int[FamCount], famP = new int[FamCount]; double famAt = -1; SweepRun famRun;
         public int FamT(int f)
         {
-            if (R == null || R.over || famRun != R || famAt != R.t) { var p = FamPoints(); for (int i = 0; i < FamCount; i++) famT[i] = TierOf(p[i]); if (R != null && !R.over) { famRun = R; famAt = R.t; } else famRun = null; }
+            if (R == null || R.over || famRun != R || famAt != R.t) { var p = famP; FillFamPoints(p); for (int i = 0; i < FamCount; i++) famT[i] = TierOf(p[i]); if (R != null && !R.over) { famRun = R; famAt = R.t; } else famRun = null; }
             return famT[f];
         }
         double FamProcK(int w) => (w == 2 || w == 8) ? (FamT(FamShock) >= 1 ? 1.5 : 1) : 1;
