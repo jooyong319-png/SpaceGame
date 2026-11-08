@@ -92,6 +92,7 @@ namespace SalvageRun.Orbit
                     { "ev4b", new[] { Loc.T("anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요."), Loc.T("anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.") } },
                     { "gate", new[] {
                         Loc.T("yoon|궤도에 떠 있는 커다란 거 봤어? 저게 *관문*이야. 저게 버티고 있는 동안은 다음 행성 항로가 막혀 있어."),
+                        Loc.T("yoon|처음엔 *방어막*이 씌워져 있어. 위에 적힌 청구서를 내면 풀려. 그 전엔 쳐도 안 깎여."),
                         Loc.T("yoon|*직접 겨눠서* 쳐야 깎여. 연쇄나 폭발, 드론으로는 조금밖에 안 들어가."),
                         Loc.T("yoon|대신 *한 판 안에* 부숴야 해. 못 부수면 다음 판엔 체력이 다시 가득 차. 치다 보면 비싼 파편도 떨어지고."),
                         Loc.T("yoon|부수면 다음 행성 항로가 열리고, 코어 하나랑 두둑한 보너스. 정비고도 *한 줄에 한 칸씩 더* 찍을 수 있게 돼.") } },
@@ -148,7 +149,19 @@ namespace SalvageRun.Orbit
         }
 
         readonly List<string> dlgQueue = new List<string>();                   // 조종실로 돌아오면 차례로
-        public void SawEvent(int k) { string id = "ev" + k; if (k == 4 && !sim.DetOn) id = "ev4b";   /* 🗣 11-04 폭탄 위성은 「기폭 장치」 칸을 사야 나온다 */ if (!sim.M.flags.Contains("dlg:" + id) && !dlgQueue.Contains(id)) dlgQueue.Add(id); }
+        public void SawEvent(int k)
+        {   // ⚡ 11-08 사장님 「대충돌 대사도 너무 늦게」 — 출동 뒤 조종실 대사 대신, 처음 일어난 그 순간 출동 화면 위 안내 띠로 바로 (한 번만)
+            string id = "ev" + k; if (k == 4 && !sim.DetOn) id = "ev4b";   // 🗣 11-04 폭탄 위성은 「기폭 장치」 칸을 사야 나온다
+            if (sim.M.flags.Contains("dlg:" + id)) return;
+            sim.M.flags.Add("dlg:" + id); dlgQueue.Remove(id);
+            string tip = id == "ev0" ? Loc.T("연료 보급선 · 연료통을 부수면 연료 충전")
+                : id == "ev1" ? Loc.T("충돌 사고 · 파편 30개 · 흩어지기 전에 뭉친 곳을 쏘면 연쇄")
+                : id == "ev2" ? Loc.T("파편 폭풍 · 화물선이 지나가는 길을 겨눠 쏘기")
+                : id == "ev3" ? Loc.T("금고 호송대 · 놓치기 전에 금고를 부수면 큰돈")
+                : id == "ev4" ? Loc.T("대충돌 · 파편 60개 + 폭탄 위성 · 폭탄 위성을 쏘면 주변이 한꺼번에")
+                : Loc.T("대충돌 · 파편 60개 · 뭉친 곳을 쏘면 연쇄 대박");
+            Guide(tip);
+        }
         public void SawChain() { if (!sim.M.flags.Contains("dlg:chain") && !dlgQueue.Contains("chain")) dlgQueue.Add("chain"); }
         string dlgId, dlgPend; int dlgI; float dlgShown, dlgFullT, dlgAge, dlgPendT, dlgGap; bool dlgLog;
         Rect dlgSkipR, dlgLogR; GUIStyle dlgText; static Texture2D dlgShade;
@@ -234,7 +247,7 @@ namespace SalvageRun.Orbit
               bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); return; }
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
-            if (dlgId == null && DlgNow && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
+            if (dlgId == null && DlgNow && sim.S.runs >= 2 && sim.HasGate) DlgStart("gate");   // 🛰 11-08 사장님 「관문 말하는 게 너무 늦어」 — 깰 수 있을 때(청구서 뒤)가 아니라 둘째 판 뒤에 (첫 판 뒤는 다른 설명이 많다)
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 (오래 한 저장에 「첫 출동 수고했어」가 떴다)   // 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId == null && flow == 2 && dlgWindow && sim.StockOpen && sim.S.runs >= 2 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && !sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("dlg:stock")) { sim.M.flags.Add("tour:stock"); DlgStart("tour2"); }
             if (dlgId != null) return;

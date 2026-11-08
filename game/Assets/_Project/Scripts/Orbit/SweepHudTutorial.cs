@@ -96,7 +96,7 @@ namespace SalvageRun.Orbit
             if (kbd != null && !settingsOpen && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
             if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutSkip(); return; }
             if (tutNextReq) { tutNextReq = false; if (tutShown < tutLen) tutShown = tutLen; else { TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; } }   // 다 안 나왔으면 먼저 다 보이기
-            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; tutStepT = Time.unscaledTime; if (s.scare) OrbitSfx.Play("warn", 0.8f); } if (tutShown < tutLen) { tutShown += Time.unscaledDeltaTime * 32; TalkBlip(s.who, 0.09f); } }   // 대화창과 같은 빠르기 (초당 32자)
+            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; tutStepT = Time.unscaledTime; if (s.scare) OrbitSfx.Play("warn", 0.8f); else if (tutStep == 0) { OrbitSfx.Play("unit", 0.75f); OrbitSfx.Play("supply", 0.45f); } else OrbitSfx.Play("pick", 0.5f); } if (tutShown < tutLen) { tutShown += Time.unscaledDeltaTime * 32; TalkBlip(s.who, 0.09f); } }   // 대화창과 같은 빠르기 (초당 32자)   // 🔊 11-08 사장님 「처음 정비소 연출 보여줄 때 사운드」 — 첫 장면은 화음 · 다음 단계는 강조 테가 옮겨 갈 때 짧게
             Rect h = s.hole(); h = new Rect(h.x - 4, h.y - 4, h.width + 8, h.height + 8);
             Rect h2 = s.hole2 != null ? s.hole2() : Rect.zero;
             tutHoleNow = h; tutHole2Now = h2;

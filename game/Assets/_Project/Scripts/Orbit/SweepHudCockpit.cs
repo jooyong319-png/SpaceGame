@@ -196,6 +196,14 @@ namespace SalvageRun.Orbit
                 string word = due ? Loc.T("납부 먼저") : M.cleanReady ? Loc.T("청산") : Loc.T("출동");
                 Lbl(new Rect(cxm - fw / 2, fy + 2, fw, fh - 4), "<size=" + (due ? 20 : 28) + "><b><color=" + (due ? "#6a655e" : Th.btnInk) + ">" + word + "</color></b></size>", center);
                 if (Bt(hit, GUIContent.none, GUIStyle.none) && paidT < 2.4f) Go();
+                if (!due && sim.S.runs == 0 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && tutId == null && !DlgOn)
+                {   // 🚀 11-08 사장님 「정비소 튜토 끝나면 출발 눌러서 출발하게 유도」 — 첫 출동 전까지 단추 위에 통통 튀는 화살표 · 처음 뜰 때 소리 한 번
+                    if (!sim.M.flags.Contains("g:go1")) { sim.M.flags.Add("g:go1"); OrbitSfx.Play("unit", 0.8f); }
+                    float bob = reduceMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) * 12f, ay = fy - 46 - bob;
+                    GUI.color = SweepGame.Amber; for (int q = 0; q < 6; q++) GUI.DrawTexture(new Rect(cxm - 14 + q * 2.5f, ay + q * 3, 28 - q * 5, 3), white);   // ▼ 도트 화살표
+                    GUI.color = Color.white;
+                    Lbl(new Rect(cxm - 120, ay - 30, 240, 26), "<size=16><b><color=#ffdf95>" + Loc.T("눌러서 첫 출동!") + "</color></b></size>", center);
+                }
             }
 
             // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속 (09-24 사장님)
