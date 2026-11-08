@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit
             if (gtiles == null) BuildGraph();
             int n = gtiles.Count;
             var kids = new List<int>[n]; int root = -1;
-            openIn = new bool[n]; int zo = sim.ZoneOpen;   // 11-07 사장님 「처음 스킬 열리는 애니 이상함」 — 회로 배치에선 트리 전체가 화면 밖으로 사선을 그었다 → 열린 행성 칸만 · 직각 선 · 칩 가운데
+            openIn = new bool[n];   // 11-07 사장님 「처음 스킬 열리는 애니 이상함」 — 회로 배치에선 트리 전체가 화면 밖으로 사선을 그었다 → 행성 칸 · 은퇴 칸 · 치워 둔 자리(x 100 밖)는 빼고 · 직각 선 · 칩 가운데 (11-09 주석을 코드에 맞춤 · 안 쓰던 zo 삭제)
             for (int i = 0; i < n; i++) openIn[i] = gtiles[i].stat < 0 || !SweepSim.Nodes[gtiles[i].stat].id.StartsWith("p_") && !SweepSim.Retired(gtiles[i].stat) && Mathf.Abs(gtiles[i].cell.x) < 100;   // x 300~ 은 치워 둔 자리 (★ 연타 장인 등)   // 11-07 사장님 「스킬 전체를 보여 줘야」 → 행성 구역 상관없이 트리 전체 (선은 직각이라 사선 문제 없음)   // 행성 칸은 그림이 없어 빈 네모로 보였다
             for (int i = 0; i < n; i++) { if (gtiles[i].stat < 0) root = i; if (gtiles[i].lpar >= 0 && openIn[i] && openIn[gtiles[i].lpar]) (kids[gtiles[i].lpar] ??= new List<int>()).Add(i); }
             openDepth = new int[n]; for (int i = 0; i < n; i++) openDepth[i] = -1;

@@ -66,13 +66,15 @@ namespace SalvageRun.Orbit
                     if (cmpSt == null) cmpSt = new GUIStyle(center) { wordWrap = true, fontSize = 10, alignment = TextAnchor.UpperCenter };   // 영어 비교 줄은 두 줄까지 (10-17 잘림 검사)
                     string l2w = "<size=11>" + l2 + "</size>";
                     if (label.CalcSize(new GUIContent(l2w)).x > r.width - 18)
+                    {
+                        string l2k = string.Join(" · ", System.Array.ConvertAll(l2.Split(new[] { " · " }, System.StringSplitOptions.None), it => it.Replace(' ', '\u00A0')));   // 10-18 루프 R4 — 「서리 / 원」처럼 항목 안에서 끊기지 않게 (항목 사이 「 · 」에서만) · 11-09 글자 크기마다 다시 만들던 것을 한 번만
                         for (int fs = 10; fs >= 8; fs--)
                         {
-                            string l2k = string.Join(" · ", System.Array.ConvertAll(l2.Split(new[] { " · " }, System.StringSplitOptions.None), it => it.Replace(' ', '\u00A0')));   // 10-18 루프 R4 — 「서리 / 원」처럼 항목 안에서 끊기지 않게 (항목 사이 「 · 」에서만)
                             var wl = KWrapRich(l2k, fs, r.width - 18).Split('\n');
                             l2w = "<size=" + fs + ">" + (wl.Length > 2 ? wl[0] + "\n" + wl[1] + "…" : string.Join("\n", wl)) + "</size>";
                             if (wl.Length <= 2) break;
                         }
+                    }
                     if (old >= 0) Lbl(new Rect(r.x + 8, r.yMax - 66, r.width - 16, 32), l2w, cmpSt);   // 10-21 빈 칸이면 위 설명과 똑같은 줄이라 안 그린다 (미니멀)
                 }
                 var b = new Rect(r.x + 14, r.yMax - 33, r.width - 28, 24);

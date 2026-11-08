@@ -14,12 +14,10 @@ namespace SalvageRun.Orbit
         static Texture2D[] upTex, shipHullTex;
         static readonly string[] HullName = { "ship/hull", "ship/hull_scatter", "ship/hull_harpoon", "ship/hull_tesla", "ship/hull_missile", "ship/hull_frost", "ship/hull_cluster", "ship/hull_laser" };
         static readonly Color[] ShipCol = { new Color(0.91f, 0.53f, 0.23f), new Color(1f, 0.77f, 0.23f), new Color(0.3f, 0.82f, 0.78f), new Color(0.35f, 0.78f, 1f), new Color(1f, 0.42f, 0.4f), new Color(0.56f, 0.85f, 1f), new Color(1f, 0.6f, 0.25f), new Color(1f, 0.36f, 0.56f) };
-        static readonly int[][] ShipStat = { new[] { 3, 2, 2 }, new[] { 2, 4, 4 }, new[] { 3, 3, 2 }, new[] { 3, 4, 3 }, new[] { 2, 3, 2 }, new[] { 2, 4, 3 }, new[] { 3, 4, 4 }, new[] { 4, 2, 2 } };   // 한 방 · 넓이 · 연쇄 (5칸)
 
         Texture2D UpTex(int i) { if (upTex == null) upTex = new Texture2D[SweepSim.UpCount]; if (upTex[i] == null) upTex[i] = Resources.Load<Texture2D>("hangar/up_" + i); return upTex[i]; }
         Texture2D HullTex(int i) { if (shipHullTex == null) shipHullTex = new Texture2D[HullName.Length]; if (shipHullTex[i] == null) shipHullTex[i] = Resources.Load<Texture2D>(HullName[i]); return shipHullTex[i]; }
 
-        string HangarHintWrap(string s, float w) => string.Join("\n", System.Array.ConvertAll(s.Split('\n'), ln => KWrapRich(ln, 10, w)));   // 10-10 낱말 단위 (「이 배 / 의」)
         public void TestHangar(int tab, int pick) { hangarTab = tab; hangarPick = pick; }   // 에디터 캡처용
 
         void Hangar()
@@ -52,7 +50,7 @@ namespace SalvageRun.Orbit
             }
             var body = new Rect(w.x, w.y + 102, w.width, 390);
             GUI.color = new Color(0.05f, 0.065f, 0.1f); GUI.DrawTexture(body, white); Frame(body, new Color(0.17f, 0.22f, 0.34f), 2); GUI.color = Color.white;
-            if (hangarTab == 0) HangarShips(body, ac, ah); else HangarUps(body);
+            HangarUps(body);                                                    // 11-08 배 가게 탭은 없앴다 (11-09 남아 있던 HangarShips 삭제)
 
             // 아래 — 되돌려 받기 · 출발
             int spent = sim.UpSpent;
@@ -66,72 +64,6 @@ namespace SalvageRun.Orbit
             }
         }
 
-        void HangarShips(Rect body, Color ac, string ah)
-        {
-            var M = sim.M;
-            // 왼쪽 — 배 목록
-            var L = new Rect(body.x + 12, body.y + 12, 230, body.height - 24);
-            int shown = 0; for (int i = 0; i < SweepSim.Ships.Length; i++) if (!SweepSim.ShipGone(i)) shown++;
-            for (int i = 0, row = 0; i < SweepSim.Ships.Length; i++)
-            {
-                if (SweepSim.ShipGone(i)) continue;                              // 🚫 지운 배 (산탄선)
-                var d = SweepSim.Ships[i]; bool own = sim.ShipOwned(i), on = hangarPick == i;
-                float pitch = Mathf.Min(76, (L.height - 4) / shown), rh = pitch - 6;   // 배가 늘면 칸을 줄인다 (다섯 척부터 넘쳤다)
-                var r = new Rect(L.x, L.y + row++ * pitch, L.width, rh);
-                GUI.color = on ? new Color(0.1f, 0.13f, 0.2f) : new Color(0.08f, 0.1f, 0.16f); GUI.DrawTexture(r, white);
-                Frame(r, on ? ShipCol[i] : new Color(0.15f, 0.18f, 0.26f), on ? 2 : 1);
-                var th = new Rect(r.x + 6, r.y + 4, 90 * (rh - 8) / 56, rh - 8);
-                GUI.color = new Color(0.03f, 0.04f, 0.07f); GUI.DrawTexture(th, white);
-                var ht = HullTex(i); if (ht != null) { GUI.color = own ? Color.white : new Color(0.35f, 0.35f, 0.38f); GUI.DrawTexture(th, ht, ScaleMode.ScaleToFit); }
-                GUI.color = Color.white;
-                Lbl(new Rect(r.x + 104, r.y + rh / 2 - 22, r.width - 108, 20), "<size=14><b>" + d.name + "</b></size>", label);
-                Lbl(new Rect(r.x + 104, r.y + rh / 2, r.width - 108, 20), Fit((Loc.En && !own ? "" : "<color=#8a93a3>" + d.weapon + " · </color>") + (own ? (sim.Ship == i ? Loc.T("<color=#6fe3a0>타는 중</color>") : Loc.T("<color=#8a93a3>보유</color>")) : Loc.T("<color=#ffdf95>신용 ") + d.price + "</color>"), Loc.En ? 10 : 11, r.width - 110, label, 8), label);
-                if (Bt(r, GUIContent.none, GUIStyle.none)) { hangarPick = i; OrbitSfx.Play("tick", 0.5f); }
-            }
-            if (SweepSim.Ships.Length < 5) Lbl(new Rect(L.x, L.y + SweepSim.Ships.Length * 76 + 6, L.width, 60), Loc.T("<size=11><color=#5f6878>새 배는 차례로 입고</color></size>"), label);
-
-            // 오른쪽 — 고른 배
-            var sd = SweepSim.Ships[hangarPick]; bool mine = sim.ShipOwned(hangarPick);
-            var st = new Rect(L.xMax + 16, body.y + 12, 340, 240);
-            GUI.color = new Color(0.03f, 0.04f, 0.07f); GUI.DrawTexture(st, white); Frame(st, new Color(0.17f, 0.22f, 0.34f), 2);
-            GUI.color = new Color(ac.r, ac.g, ac.b, 0.16f); GUI.DrawTexture(new Rect(st.x + 30, st.yMax - 90, st.width - 60, 88), texDisc);
-            var hb = HullTex(hangarPick); GUI.color = Color.white;
-            if (hb != null) GUI.DrawTexture(new Rect(st.x + 10, st.y + 30, st.width - 20, st.height - 36), hb, ScaleMode.ScaleToFit);
-            Lbl(new Rect(st.x + 8, st.y + 4, 200, 18), Loc.T("<size=10><color=#5f6878>조종실 미리보기</color></size>"), label);
-
-            var I = new Rect(st.xMax + 18, body.y + 14, body.xMax - st.xMax - 30, body.height - 28);
-            Lbl(new Rect(I.x, I.y, I.width, 30), Fit("<b><color=#" + ah + ">" + sd.name + "</color></b>", 22, SweepSim.ShipFam[hangarPick] >= 0 ? I.width - 118 : I.width, label, 14), label);   // 10-10 영어 「Missile Ship」이 계열 딱지와 겹침 — 딱지 앞까지
-            if (SweepSim.ShipFam[hangarPick] >= 0) FamChip(new Rect(I.xMax - 110, I.y + 6, 110, 20), SweepSim.ShipFam[hangarPick], "+" + Pts(2));   // 🧬 배 = 계열 2점
-            Lbl(new Rect(I.x, I.y + 34, I.width, 20), Fit(Loc.T("<size=12><color=#e7ecf8>기본 무기 · ").Replace("<size=12>", "") + sd.weapon + "</color>   <color=#8a93a3>" + sd.trait + "</color>", 12, I.width - 4, label), label);   // 🌐 영어는 길다 — 줄여서 한 줄에
-            var dsty = Re(ref stHgD, label); dsty.wordWrap = true; dsty.fontSize = Loc.En ? 11 : 12;   // 10-11 줄 높이를 글자 크기로 (설명 줄 사이가 넓었다)
-            int dfs = Loc.En ? 11 : 12;   // 🌐 영어 설명은 길다 — 한 치수 작게
-            while (dfs > 9 && KWrap(sd.desc, dfs, I.width - 6).Split('\n').Length > 3) dfs--;   // 10-10 영어 미사일선 넉 줄이 「Damage」 막대에 닿음 — 석 줄에 들 때까지
-            dsty.fontSize = dfs;
-            Lbl(new Rect(I.x, I.y + 62, I.width, 70), "<size=" + dfs + "><color=#c8d0dc>" + KWrap(sd.desc, dfs, I.width - 6) + "</color></size>", dsty);
-            // 📐 10-17 사장님 시안 K1 — 능력 막대 · 안내는 미리보기 아래로 (미리보기 밑이 비고 오른쪽 안내가 아래 구석에 떨어져 있었다)
-            var U = new Rect(st.x + 10, st.yMax + 12, st.width - 20, body.yMax - st.yMax - 24);
-            string[] lab = { Loc.T("피해"), Loc.T("넓이"), Loc.T("연쇄") };
-            for (int k = 0; k < 3; k++)
-            {
-                float yy = U.y + 4 + k * 20;
-                Lbl(new Rect(U.x, yy - 4, 60, 20), "<size=11><color=#8a93a3>" + lab[k] + "</color></size>", label);
-                for (int p = 0; p < 5; p++) { GUI.color = p < ShipStat[hangarPick][k] ? ac : new Color(0.14f, 0.17f, 0.27f); GUI.DrawTexture(new Rect(U.x + 64 + p * 36, yy, 32, 10), white); }
-                GUI.color = Color.white;
-            }
-            var bb = new Rect(I.x, I.y + 140, 220, 40);
-            if (mine) { var mb = new Rect(bb.x, bb.y, I.width, bb.height); Lbl(mb, Fit("<color=#6fe3a0>" + (hangarPick == sim.Ship ? Loc.T("지금 타는 배") : Loc.T("보유 중 · 아래 [출발]로 이 배 탑승")) + "</color>", 13, mb.width - 4, label, 10), label); }
-            else
-            {
-                bool can = M.credit >= sd.price;
-                GUI.enabled = can;
-                if (Bt(bb, can ? Fit(Loc.T("구매 · 신용 ") + sd.price, 15, bb.width - 12, btnC, 10) : Fit("<color=#5f6878>" + Loc.T("신용 ") + sd.price + Loc.T(" 필요 (지금 ") + M.credit.ToString("0") + ")</color>", 13, bb.width - 12, btnC, 9), btnC) && sim.BuyShip(hangarPick)) { OrbitSfx.Play("buy", 1f); OrbitSfx.Play("unit", 0.8f); }
-                GUI.enabled = true;
-            }
-            dsty.fontSize = 10;
-            Lbl(new Rect(U.x, U.y + 64, U.width, U.yMax - U.y - 64), HangarHintWrap(Loc.T("<size=10><color=#5f6878>트리의 빔 칸 셋은 배의 무기에 맞게 바뀜.\n무기고의 보조 무기는 어느 배든 그대로.") + "</color></size>", U.width - 4), dsty);
-            string extra = null;   // 11-05 냉동 빔 · 분열탄을 무기고에서 빼서 「무기고 줄이 이 배까지 강화」 안내도 뺌
-            if (extra != null) { dsty.fontSize = 11; Lbl(new Rect(I.x, I.y + 190, I.width, 80), "<size=11>" + KWrapRich(extra.TrimStart('\n'), 11, I.width - 6) + "</size>", dsty); }   // 배마다 붙는 안내는 오른쪽 (미리보기 아래엔 두 줄만 들어간다)
-        }
 
         void HangarUps(Rect body)
         {
