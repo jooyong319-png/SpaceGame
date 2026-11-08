@@ -505,14 +505,14 @@ namespace SalvageRun.Orbit.Sim
 
         // ───────────────────────── 청구서 여덟 (§7-3)
         public struct Bill { public string t, perk; public double m, credit; public int due; }
-        public static readonly Bill[] Bills =                                   // 09-24 8장 → 12장 (2시간 · 약 ×3~4씩)
+        public static readonly Bill[] Bills =                                   // 🧱 11-08 기한 5·4·4·4·5·4 → 7·8·9·9·6·6 (첫 파산 21분 · 둘째 회사가 더 멀리)   // 09-24 8장 → 12장 (2시간 · 약 ×3~4씩)
         {
-            new Bill { t = Loc.T("연료비"),           m = 45,         due = 5, credit = 2,  perk = Loc.T("케슬러 금융이 청소선 한 대를 믿어 주었다") },
-            new Bill { t = Loc.T("청소선 할부 1회"),  m = 450,        due = 4, credit = 3,  perk = Loc.T("창구 직원이 이름을 외웠다") },
-            new Bill { t = Loc.T("궤도 사용료"),      m = 1800,       due = 4, credit = 5,  perk = Loc.T("궤도청에 청소선이 정식 등록됐다") },
-            new Bill { t = Loc.T("정비비"),           m = 12000,      due = 4, credit = 6,  perk = Loc.T("정비소 단골이 됐다") },
-            new Bill { t = Loc.T("보험료"),           m = 80000,     due = 5, credit = 8,  perk = Loc.T("궤도 보험이 청소선을 받아 주었다") },
-            new Bill { t = Loc.T("청소선 할부 2회"),  m = 300000,     due = 4, credit = 10, perk = Loc.T("청소선 절반은 이제 내 것") },
+            new Bill { t = Loc.T("연료비"),           m = 45,         due = 7, credit = 2,  perk = Loc.T("케슬러 금융이 청소선 한 대를 믿어 주었다") },
+            new Bill { t = Loc.T("청소선 할부 1회"),  m = 450,        due = 8, credit = 3,  perk = Loc.T("창구 직원이 이름을 외웠다") },
+            new Bill { t = Loc.T("궤도 사용료"),      m = 1800,       due = 9, credit = 5,  perk = Loc.T("궤도청에 청소선이 정식 등록됐다") },
+            new Bill { t = Loc.T("정비비"),           m = 12000,      due = 9, credit = 6,  perk = Loc.T("정비소 단골이 됐다") },
+            new Bill { t = Loc.T("보험료"),           m = 80000,     due = 6, credit = 8,  perk = Loc.T("궤도 보험이 청소선을 받아 주었다") },
+            new Bill { t = Loc.T("청소선 할부 2회"),  m = 300000,     due = 6, credit = 10, perk = Loc.T("청소선 절반은 이제 내 것") },
             new Bill { t = Loc.T("법인세"),           m = 1200000,    due = 5, credit = 13, perk = Loc.T("세금을 내는 어엿한 회사가 됐다") },
             new Bill { t = Loc.T("청소선 할부 3회"),  m = 5000000,   due = 5, credit = 16, perk = Loc.T("케슬러 금융이 먼저 인사를 한다") },
             new Bill { t = Loc.T("외행성 면허세"),    m = 15000000,   due = 5, credit = 20, perk = Loc.T("외행성 면허가 나왔다") },
