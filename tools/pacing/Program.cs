@@ -132,6 +132,7 @@ static class Program
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
         bool hold = false;
         var log = new List<string>();
+        double earnX = double.TryParse(Environment.GetEnvironmentVariable("EARNX"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ex0) ? ex0 : 10;   // 🖱 11-08 기본 = 사장님 봇 (빌드 기록 시간표에 맞춘 배율 10) · 예전 봇은 EARNX=1
         var earnHist = new List<double>(); bool oldSave = Environment.GetEnvironmentVariable("SAVE") != "1";   // 💰 11-08 최근 판 벌이 · SAVE=1 이면 사람처럼 모으기 (해 보니 파산 2.5 → 7.4 · 키우는 게 훨씬 이득이라 기본은 예전 방식)
         var segEarn = new double[9]; var segRuns = new int[9]; var segSplit = new double[9, 3];
         double Min() => (sim.M.playSeconds + shopClock) / 60; bool nopay = Environment.GetEnvironmentVariable("NOPAY") == "1";
@@ -259,6 +260,7 @@ static class Program
             if (Environment.GetEnvironmentVariable("DBG") == "gate" && sim.S.bill < 4) Console.WriteLine($"  {Min(),5:0.0}분 청구서 {sim.S.bill} 관문판 {gateRun} 관문 {(sim.GateJunk != null ? sim.GateJunk.hp + "/" + sim.GateJunk.max : "-")} max {sim.S.gateMax:0} 돈 {sim.S.cash:0} 청구 {sim.BillAmount:0} 살칸없음 {CappedOut(sim)} 화력 {sim.Pow:0.0}");
             if (R.clean) { log.Add($"{Min(),6:0.0}분  ✨ 청산 출동 끝 — 빚 청산"); break; }
             if (Environment.GetEnvironmentVariable("DBG") == "first" && sim.M.company == 1 && sim.S.bill < 3) { int canN = 0, ownN = 0; double cmin = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { if (sim.S.lv[i] > 0) ownN++; if (sim.State(i) == NodeSt.Can) { canN++; double c = sim.TileCost(i); if (cmin == 0 || c < cmin) cmin = c; } } Console.WriteLine($"FIRST	{seed}	{sim.S.runs}	{Min():0.0}	{R.t:0}	{R.Earned:0}	{sim.S.cash:0}	{sim.S.bill}	{sim.BillAmount:0}	{sim.S.billDue}	{ownN}	{canN}	{cmin:0}"); }   // 🧭 11-01 첫 30분 실측
+            if (earnX != 1 && R.Earned > 0) sim.S.cash += R.Earned * (earnX - 1);   // 🖱 11-08 EARNX — 사장님 벌이 배율 (봇보다 잘 맞히고 잘 산다)
             segEarn[seg] += R.Earned; segRuns[seg]++; earnHist.Add(R.Earned); if (earnHist.Count > 3) earnHist.RemoveAt(0);
             if (econOn && R.Earned > 0)
             {
