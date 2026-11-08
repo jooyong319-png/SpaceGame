@@ -97,6 +97,7 @@ namespace SalvageRun.Orbit.Sim
                     var n = Nodes[i]; int v;
                     int pi = Array.IndexOf(PlanetNode, n.id);
                     if (ZoneFix.TryGetValue(n.id, out int zf)) v = zf;
+                    else if (IsWeaponNode(n.id) && NodeIx.ContainsKey("t_main")) v = Calc(NodeIx["t_main"]);   // 🔫 11-08 사장님 「보조 무기랑 주무기 같은 시점에 열리게」 — 보조 무기(첫 값 3500 → 화성)도 주포 특화와 같은 구역(달)
                     else if (pi > 0) v = Math.Max(0, Array.IndexOf(OrbitOrder, pi) - 1);
                     else
                     {
