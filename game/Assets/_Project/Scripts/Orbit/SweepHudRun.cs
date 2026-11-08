@@ -231,7 +231,7 @@ namespace SalvageRun.Orbit
         void GateShieldFx()
         {
             var gj = sim.GateJunk;
-            if (gj == null || sim.Practice || sim.GateReady) return;
+            if (gj == null || sim.GateReady) return;
             float sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f);
             if (texHex == null) texHex = MakeHex(128);   // 🛡 10-17 시안 A — 동그라미 대신 육각 막 · 벌집 무늬가 맥박
             var gp = new Vector2((float)gj.x, (float)gj.y); float pk = Mathf.Abs(SimGui(gp + new Vector2(100, 0)).x - SimGui(gp).x) / 100; if (!(pk > 0.01f)) return;
@@ -267,7 +267,7 @@ namespace SalvageRun.Orbit
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
                 var gj = sim.GateJunk;
-                if (gj != null && !sim.Practice)
+                if (gj != null)
                 {
                     Vector3 gsp = game.WorldToScreen(game.PxToWorld(gj.x, gj.y));    // 🛰 관문 바로 위에 따라다닌다 (09-26 — 위 가운데 막대가 화면을 가렸다)
                     float gH = sim.GateReady ? 30 : 42, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 10-25 잔해가 1.3배로 커져 이름표가 관문 그림(육각 막 반지름 84) 위쪽을 가렸다 — 그림 바깥 위로
@@ -360,7 +360,6 @@ namespace SalvageRun.Orbit
             // 첫 5분 — 새 장난감마다 한 줄씩만 (§10)
             string hint = null;
             if (R.clean) hint = null; else
-            if (CoachBox()) hint = null; else
             if (!sim.M.flags.Contains("hint_claw") && R.t < 12) hint = manualFire ? Loc.T("마우스 왼쪽 단추를 누르고 있으면 청소선이 발사 · 잔해 위를 조준") : Loc.T("궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩");
             else if (sim.BombsOn && !sim.M.flags.Contains("hint_bomb") && R.t < 14) hint = Loc.T("블랙홀 해금 · 공격 시 가끔 자동으로 열려 잔해 흡수");
             else if (sim.DronesOn && !sim.M.flags.Contains("hint_drone") && R.t < 8) hint = Loc.T("드론 자동 수집 · 한 번에 부서지는 잔해만");

@@ -161,7 +161,7 @@ namespace SalvageRun.Orbit
         {   // 🎙 위 왼쪽 의뢰 카드 아래 — 얇게 (09-26 정돈 7: 아래 왼쪽에서 포대 둘을 덮었다)
             float t = Time.unscaledTime - anchorAt;
             if (t < 0 || t > 3.4f || anchorHead == null) return;
-            if (sim.Practice || WindowUp || flow == 2 && sim.R.over && radioT > 0) { anchorAt = Time.unscaledTime; return; }   // 🥞 11-04 창 · 무전과 겹치면 기다린다
+            if (WindowUp || flow == 2 && sim.R.over && radioT > 0) { anchorAt = Time.unscaledTime; return; }   // 🥞 11-04 창 · 무전과 겹치면 기다린다
             if (sim.R.over && flow >= 3) return;   // 🥞 11-04 정비고 · 증권 · 가게의 왼쪽 목록을 덮었다 (증권엔 속보 칸이 따로 있다)
             if (flow == 1 && RpMiniOn) { anchorAt = Time.unscaledTime; return; }   // 10-22 결산 자동 상환 명세서가 같은 왼쪽 위 자리 — 끝나면 읽는다   // 누르기 연습 중엔 미뤘다가 끝나면 — 연습 판 옆을 덮었다
             float a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((3.4f - t) / 0.4f);

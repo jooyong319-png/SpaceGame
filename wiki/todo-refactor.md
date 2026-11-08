@@ -7,6 +7,9 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 ## 진행 중
 
 ## 할 것
+1. 주식 코드 덜어내기 (사장님 11-09 「꺼 둔 기능 코드 덜어내기」) — 먼저 GPT 지도(어디 · 순서 · 옛 저장 환불 · 난수 소비) 받고 단계별로
+2. 그 밖의 꺼 둔 스위치 — Infinite · BranchOpen · NoBlackBox 등 (지도 뒤)
+3. 에디터 도구(Editor/) · 봇 도구(tools/pacing) 다듬기 (사장님 11-09 「범위 넓혀 계속」)
 
 ## 보류 (안 함 · 이유)
 - 무전 코칭 CoachOn=false (GPT6) — 「되살리려면 true」 스위치라 남김 · 튜토리얼 주석 · GUIContent 재사용(GPT6)은 효과 작아 넘어감
@@ -35,3 +38,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 GPT 네 번째 목록 — 효과 조각 꾸미기 두 벌 → SetupFx · 5번 포구 배열 static · 조종실 안내 줄은 보일 때만 글을 만든다 (GPT4) · 조종실 전후 픽셀 차이 0 · OrbitMusic 은 GPT 도 깨끗하다고 함
 - 11-09 GPT 다섯 번째 — 연쇄 처리 두 벌(연습 판 · 실제 판) → ChainTick (GPT 검토 OK) · 코드와 안 맞던 주석 셋(블랙박스 조건 · 관문 체력 × 60/× 6 · 부품 등급 배수) 고침 (GPT5-1 · 3 · 4 · 5) · 「켜짐 키에도 배수가 곱해진다」는 > 0 으로만 봐서 동작 같음
 - 11-09 GPT 여섯 번째 — 격납고 배 가게 HangarShips(66줄, 11-08 배 없앤 뒤 안 열림) + 딸린 ShipStat · HangarHintWrap 삭제 · 보급품 비교 줄 l2k 를 글자 크기 반복 밖으로 · 오프닝 안 쓰던 zo 와 주석 고침 · 경고 0
+- 11-09 무전 코칭(출발 튜토리얼 · CoachOn=false) 코드째 삭제 + 그것만 쓰던 sim 연습 모드(Practice · PracticeTick) 삭제 (124줄) · 되살리려면 git c9ca3eb · 경고 0 · pacing OK
