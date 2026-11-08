@@ -102,6 +102,7 @@ namespace SalvageRun.Orbit.Sim
         static readonly string[] ProcUp = { null, "w_orb_u", "w_whip_u", "w_vac_u", "w_mine_u", "w_holo_u", "w_clus_u", "w_mag_u", "w_rail_u" };
         static readonly string[] ProcX = { null, "w_orb_x", "w_whip_x", "w_vac_x", "w_mine_x", "w_holo_x", "w_clus_x", "w_mag_x", "w_rail_x" };
         public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcX[w]) > 0 ? 2 : 1) * FamProcK(w) * (1 + PartProc(w));
+        public void DebugFireW(int w) => FireW(w);   // 에디터 시험용 — 무기 미리보기 촬영 (11-08)
         void FireW(int w) { wMul = w > 0 && Lv(ProcX[w]) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
         // 📊 피해를 준 곳 — 0 주 무기 · 1~8 무기고(레이저 · 번개 · 진공 · 기뢰 · 냉동 · 분열탄 · 자석 · 레일건) · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성 (09-27 사장님 「출동 결과에 무기별 피해 원그래프」)
         public const int DmgCatN = 13;

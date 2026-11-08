@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
         public bool aimOn, holdOn;
         bool castPending;
         public Vector2 aimPx;
-        public static bool TestAim, TestHold;
+        public static bool TestAim, TestHold, TestNoFire;   // TestNoFire — 무기 미리보기 촬영 때 주포는 쉼
         public static double PerfSim, PerfFx, PerfDraw, PerfUfx; public static int PerfFxN; static readonly System.Diagnostics.Stopwatch PerfSw = new System.Diagnostics.Stopwatch();   // ⏱ 렉 재기 (에디터 계측 · 09-26)
         public static Vector2 TestPx;
 
@@ -81,7 +81,7 @@ namespace SalvageRun.Orbit
 
         void Awake()
         {
-            TestAim = false; TestHold = false;                                // 시험 스위치는 Play 를 넘어 남는다 (정적) — 켜진 채 남으면 사장님 커서가 안 먹는다
+            TestAim = false; TestHold = false; TestNoFire = false;                                // 시험 스위치는 Play 를 넘어 남는다 (정적) — 켜진 채 남으면 사장님 커서가 안 먹는다
             SweepHud.CastReq = false;
             autoMode = false; PlayerPrefs.DeleteKey("orbit.auto");               // 🎯 09-29 사장님 「자동 조준은 없애고」 — 사람은 못 켠다 (에디터 캡처 도구만 autoMode 를 직접 켠다)
             Application.targetFrameRate = 60;
@@ -369,7 +369,7 @@ namespace SalvageRun.Orbit
             if (!AutoOwned && !botWatch) autoMode = false;                     // 🤖 자동 조종 칸이 없으면 늘 꺼짐 (봇 관전은 예외)
             else if (kb != null && kb.vKey.wasPressedThisFrame && hud != null && !hud.Blocking && !sim.R.over) { ToggleAuto(); hud.AutoPop(); }   // 🤖 V — AUTO 켜고 끄기
             sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false; sim.LzAuto = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
-            if (TestAim && hud != null && !hud.Blocking) { aimPx = TestPx; aimOn = true; holdOn = TestHold; sim.FireHeld = true; sim.MouseHeld = TestHold; return; }   // 에디터 시험용 (MCP 자동 플레이)
+            if (TestAim && hud != null && !hud.Blocking) { aimPx = TestPx; aimOn = true; holdOn = TestHold; sim.FireHeld = !TestNoFire; sim.MouseHeld = TestHold; return; }   // 에디터 시험용 (MCP 자동 플레이)
             if (mouse == null || hud == null || hud.Blocking) return;
             Vector2 sp = mouse.position.ReadValue();
             bool inside = !(sp.x < 0 || sp.y < 0 || sp.x > Screen.width || sp.y > Screen.height);

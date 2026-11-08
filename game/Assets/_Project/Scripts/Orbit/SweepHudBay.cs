@@ -666,6 +666,16 @@ namespace SalvageRun.Orbit
             }
         }
 
+        static readonly System.Collections.Generic.Dictionary<string, Texture2D> wprevTex = new System.Collections.Generic.Dictionary<string, Texture2D>();
+        /// <summary>🎬 무기 칸(강화 칸 포함 · w_orb_u 등)의 미리보기 그림 — Resources/wprev/w_무기.png · 없으면 null</summary>
+        static Texture2D WPrev(string id)
+        {
+            if (!id.StartsWith("w_")) return null;
+            var parts = id.Split('_'); if (parts.Length < 2) return null;
+            string b = "w_" + parts[1]; if (!SweepSim.IsWeaponNode(b)) return null;
+            if (!wprevTex.TryGetValue(b, out var tx)) { tx = Resources.Load<Texture2D>("wprev/" + b); wprevTex[b] = tx; }
+            return tx;
+        }
         GUIStyle tipWrap; Rect recLbl; readonly List<(Rect, Color)> lockLbls = new List<(Rect, Color)>();
         public int testTip = -1; public string testTipId;                  // 에디터 시험용 — 툴팁 강제로 띄우기
         /// <summary>오른쪽 고정 판 — 칸 이름 · 단계 · 설명 · 지금 ▸ 사면 · 값 · [사기] (마우스를 떼도 마지막 칸이 남는다)</summary>
@@ -708,6 +718,13 @@ namespace SalvageRun.Orbit
                 GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(o.x - 6, o.y - 4, 12, 8), white); GUI.color = Color.white;
                 Lbl(new Rect(pv.x + 6, pv.y + 2, pv.width - 12, 16), "<size=10><color=#ffcf6e>" + Loc.T("주포 하나를 끝까지") + "</color></size>", label);
             }
+            { var wpt = WPrev(n.id); if (wpt != null)
+            {   // 🎬 11-08 사장님 「각 무기별로 마우스 오버하면 어떤 스킬인지 미리보기」 — 실제 게임에서 찍은 18장 (6 × 3 판) · 초당 12장 · 끝 장면에서 잠깐 멈춤
+                float ph = Mathf.Round(w / 1.6f); var pv = new Rect(x, y, w, ph); y += ph + 8;
+                int fr = Mathf.Min(17, Mathf.FloorToInt(Time.unscaledTime * 12f) % 24);
+                GUI.color = Color.white; GUI.DrawTextureWithTexCoords(pv, wpt, new Rect((fr % 6) / 6f, 1f - (fr / 6 + 1) / 3f, 1f / 6f, 1f / 3f));
+                Frame(pv, BpEdge, 1);
+            } }
             Rule();
             int from = t.j == 1 ? 0 : SweepSim.TileLv(t.stat, t.j - 1), to = SweepSim.TileLv(t.stat, t.j);
             bool inf = SweepSim.Infinite(t.stat);
