@@ -440,7 +440,7 @@ namespace SalvageRun.Orbit
 
         void PulseBolt(Vector3 at, float radiusPx, bool hit)
         {
-            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
+            var muzzle = MuzzleNow();
             float pg = PowGrow();   // 💥 11-05 사장님 「처음엔 답답 → 점점 도파민」 — 위력 1 → 10 따라 0 → 1 (그림만)
             float rw = radiusPx / PxPerUnit, fat = (1 + Mathf.Clamp01(radiusPx / 80f)) * (0.8f + 0.8f * pg);   // 범위가 클수록 굵게 (최대 2배) · 위력이 오를수록 0.8 → 1.6배
             const float Fly = 0.09f;
@@ -462,10 +462,11 @@ namespace SalvageRun.Orbit
         /// <summary>💥 11-05 성장 체감 — 위력 1 → 0, 10 이상 → 1 (로그 눈금 · 처음 몇 번 오를 때도 티가 나게)</summary>
         float PowGrow() => Mathf.Clamp01(Mathf.Log(Mathf.Max(1f, (float)sim.Pow)) / Mathf.Log(10f));
 
+        Vector3 MuzzleNow() => sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);   // 쏘는 자리 — 출동 중엔 포구 · 아니면 화면 아래 가운데 (11-09 같은 식 다섯 곳을 하나로)
         // 🚀 산탄선 — 포구 불꽃 · 굵은 알 여덟이 날아가 조준 원 안에 흩어진다 · 닿는 자리 불똥 · 탄피 (09-26 사장님 「기본 무기 외형 바꾸자」)
         void ScatterFx(Vector3 at, float radiusPx, bool hit)
         {
-            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
+            var muzzle = MuzzleNow();
             float rw = radiusPx / PxPerUnit; var col = new Color(1f, 0.8f, 0.25f); const float fly = 0.11f;
             Add(glow, muzzle, 1.1f, new Color(1f, 0.85f, 0.4f, 0.95f), 7, 0.1f);                    // 포구 불꽃
             Star(muzzle, new Color(1f, 0.9f, 0.55f), 0.7f, 8, 0.09f);
@@ -490,7 +491,7 @@ namespace SalvageRun.Orbit
         //    판정은 sim.Harpoon 이 쏘는 순간 끝냈다 — 여기선 그 길을 시간차로 그리기만 한다 (조각 수: 구간마다 6조각 × 꼬리 · 머리)
         void HarpoonFx(int hits)
         {
-            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
+            var muzzle = MuzzleNow();
             var path = sim.HarpoonPath;
             var pts = new System.Collections.Generic.List<Vector3> { muzzle };
             for (int i = 2; i + 1 < path.Count; i += 2) pts.Add(PxToWorld(path[i], path[i + 1]));
@@ -530,7 +531,7 @@ namespace SalvageRun.Orbit
         // 🚀 전격선 — 쏠 때 포구 번쩍 (구체는 DrawOrbs 가 매 판 그린다 · 09-27)
         void TeslaFx()
         {
-            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
+            var muzzle = MuzzleNow();
             Add(glow, muzzle, 0.9f, new Color(0.6f, 0.9f, 1f, 0.9f), 7, 0.12f);
             Star(muzzle, new Color(0.75f, 0.95f, 1f), 0.5f, 6, 0.1f);
             OrbitSfx.PlayPitch("launch", 0.3f, 1.8f);
@@ -538,7 +539,7 @@ namespace SalvageRun.Orbit
         // 🚀 미사일선 — 발사 연기 · 날아가는 미사일(빨간 머리 + 꼬리 연기) · 닿으면 작은 폭발 (09-27)
         void MissileLaunchFx()
         {
-            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
+            var muzzle = MuzzleNow();
             Add(glow, muzzle, 0.55f, new Color(1f, 0.7f, 0.45f, 0.8f), 7, 0.08f);
             for (int i = 0; i < 3; i++) { var sm = Add(glow, muzzle, 0.3f, new Color(0.7f, 0.7f, 0.75f, 0.5f), 0, 0.5f); sm.v = new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.2f), 0); }
             OrbitSfx.PlayAt("launch", 0.18f, 2.2f, 0.05f);

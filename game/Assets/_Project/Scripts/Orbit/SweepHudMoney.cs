@@ -311,6 +311,39 @@ namespace SalvageRun.Orbit
             pendLoan = System.Math.Ceiling(amt); pendPay = payBill; signT = -1; signPts.Clear(); signLen = 0; signing = false;
             loanOpen = true; OrbitSfx.Play("tick", 0.6f, 0.05f, 0.02f);
         }
+        /// <summary>✍ 서명란 — 마우스로 그은 길이가 140 을 넘으면 쾅 (대출 서류 · 고용 계약이 같이 쓴다 · 11-09 같던 두 벌을 하나로)</summary>
+        void SignInput(Rect sa, ref float signAt, bool centerHint)
+        {
+            var ev = Event.current;
+            if (ev.type == EventType.MouseDown && ev.button == 0 && sa.Contains(ev.mousePosition)) { signing = true; signPts.Add(new Vector2(-1, -1)); signPts.Add(ev.mousePosition); ev.Use(); }
+            else if (ev.type == EventType.MouseDrag && signing)
+            {
+                var q = new Vector2(Mathf.Clamp(ev.mousePosition.x, sa.x, sa.xMax), Mathf.Clamp(ev.mousePosition.y, sa.y, sa.yMax));
+                var last = signPts[signPts.Count - 1];
+                if ((q - last).sqrMagnitude > 4) { signLen += (q - last).magnitude; signPts.Add(q); if (signPts.Count % 6 == 0) OrbitSfx.Play("tick", 0.15f, 0.04f, 0.3f); }
+                ev.Use();
+            }
+            else if (ev.type == EventType.MouseUp && signing)
+            {
+                signing = false; ev.Use();
+                if (signLen > 140) { signAt = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 쾅 — 도장
+            }
+            if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#4a3f2a>마우스로 그어 서명</color>"), centerHint ? PaperBodyC() : paperBody);
+        }
+        void SignInk() { for (int i = 1; i < signPts.Count; i++) if (signPts[i - 1].x >= 0 && signPts[i].x >= 0) Line(signPts[i - 1], signPts[i], new Color(0.1f, 0.14f, 0.35f), 2.6f); }
+        /// <summary>🔴 「승인」 도장 — 0.18초 동안 2.2배에서 쾅 내려앉는다 · 화면 배율(GUI.matrix) 위에서 돌린다 (RotateAroundPivot 은 배율이 걸리면 자리가 어긋났다 · 10-02)</summary>
+        void ApprovalStamp(float t0, Vector2 c)
+        {
+            float k2 = Mathf.Clamp01((Time.unscaledTime - t0) / 0.18f), sc = Mathf.Lerp(2.2f, 1f, k2);
+            var m = GUI.matrix;
+            GUI.matrix = m * Matrix4x4.TRS(c, Quaternion.Euler(0, 0, -14), new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);
+            GUI.color = new Color(0.78f, 0.14f, 0.12f, 0.85f * k2);
+            GUI.DrawTexture(new Rect(c.x - 52, c.y - 52, 104, 104), texRing);
+            GUI.DrawTexture(new Rect(c.x - 44, c.y - 44, 88, 88), texRing);
+            Lbl(new Rect(c.x - 60, c.y - 20, 120, 40), Loc.T("<size=26><b><color=#c42420>승인</color></b></size>"), center);
+            Lbl(new Rect(c.x - 60, c.y + 14, 120, 20), Loc.T("<size=10><color=#c42420>케슬러 금융</color></size>"), center);
+            GUI.matrix = m; GUI.color = Color.white;
+        }
         void Contract()
         {
             var S = sim.S;
@@ -336,41 +369,13 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0, 0, 0, 0.04f); GUI.DrawTexture(sa, white); GUI.color = Color.white;
             GUI.DrawTexture(new Rect(sa.x, sa.yMax - 22, sa.width, 2), texInk);
             paperSmall.fontSize = 11; Lbl(new Rect(sa.x, sa.yMax - 18, 200, 16), Loc.T("서명"), paperSmall);
-            var ev = Event.current;
             bool done = signT >= 0;
-            if (!done)
-            {
-                if (ev.type == EventType.MouseDown && ev.button == 0 && sa.Contains(ev.mousePosition)) { signing = true; signPts.Add(new Vector2(-1, -1)); signPts.Add(ev.mousePosition); ev.Use(); }
-                else if (ev.type == EventType.MouseDrag && signing)
-                {
-                    var q = new Vector2(Mathf.Clamp(ev.mousePosition.x, sa.x, sa.xMax), Mathf.Clamp(ev.mousePosition.y, sa.y, sa.yMax));
-                    var last = signPts[signPts.Count - 1];
-                    if ((q - last).sqrMagnitude > 4) { signLen += (q - last).magnitude; signPts.Add(q); if (signPts.Count % 6 == 0) OrbitSfx.Play("tick", 0.15f, 0.04f, 0.3f); }
-                    ev.Use();
-                }
-                else if (ev.type == EventType.MouseUp && signing)
-                {
-                    signing = false; ev.Use();
-                    if (signLen > 140) { signT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 쾅 — 도장
-                }
-                if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#4a3f2a>마우스로 그어 서명</color>"), paperBody);
-            }
-            for (int i = 1; i < signPts.Count; i++)
-                if (signPts[i - 1].x >= 0 && signPts[i].x >= 0) Line(signPts[i - 1], signPts[i], new Color(0.1f, 0.14f, 0.35f), 2.6f);
+            if (!done) SignInput(sa, ref signT, false);
+            SignInk();
             // 도장 — 쾅 찍히고 조금 뒤 돈이 들어온다
             if (done)
             {
-                float k2 = Mathf.Clamp01((Time.unscaledTime - signT) / 0.18f);
-                float sc = Mathf.Lerp(2.2f, 1f, k2);
-                var c = new Vector2(r.xMax - 110, r.y + 300);
-                var m = GUI.matrix;
-                GUI.matrix = m * Matrix4x4.TRS(c, Quaternion.Euler(0, 0, -14), new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);   // 화면 배율(GUI.matrix) 위에서 돌린다 — RotateAroundPivot 은 배율이 걸리면 자리가 어긋났다 (10-02)
-                GUI.color = new Color(0.78f, 0.14f, 0.12f, 0.85f * k2);
-                GUI.DrawTexture(new Rect(c.x - 52, c.y - 52, 104, 104), texRing);
-                GUI.DrawTexture(new Rect(c.x - 44, c.y - 44, 88, 88), texRing);
-                Lbl(new Rect(c.x - 60, c.y - 20, 120, 40), Loc.T("<size=26><b><color=#c42420>승인</color></b></size>"), center);
-                Lbl(new Rect(c.x - 60, c.y + 14, 120, 20), Loc.T("<size=10><color=#c42420>케슬러 금융</color></size>"), center);
-                GUI.matrix = m; GUI.color = Color.white;
+                ApprovalStamp(signT, new Vector2(r.xMax - 110, r.y + 300));
                 if (Time.unscaledTime - signT > 0.9f)
                 {
                     bool ok = pendPay ? sim.LoanAndPay() : sim.TakeLoan(pendLoan);
@@ -509,42 +514,20 @@ namespace SalvageRun.Orbit
             hireGiftPos = new Vector2(gb.center.x, gb.center.y);
             // 서명
             var sa = new Rect(r.x + 40, r.y + 316, r.width - 80, 100);
-            var ev = Event.current; bool done = hireSignT >= 0;
+            bool done = hireSignT >= 0;
             if (!quick)
             {
                 GUI.color = new Color(0, 0, 0, 0.04f); GUI.DrawTexture(sa, white); GUI.color = Color.white;
                 GUI.DrawTexture(new Rect(sa.x, sa.yMax - 22, sa.width, 2), texInk);
                 paperSmall.fontSize = 11; Lbl(new Rect(sa.x, sa.yMax - 18, 200, 16), Loc.T("서명"), paperSmall);
-                if (!done)
-                {
-                    if (ev.type == EventType.MouseDown && ev.button == 0 && sa.Contains(ev.mousePosition)) { signing = true; signPts.Add(new Vector2(-1, -1)); signPts.Add(ev.mousePosition); ev.Use(); }
-                    else if (ev.type == EventType.MouseDrag && signing)
-                    {
-                        var q = new Vector2(Mathf.Clamp(ev.mousePosition.x, sa.x, sa.xMax), Mathf.Clamp(ev.mousePosition.y, sa.y, sa.yMax));
-                        var last = signPts[signPts.Count - 1];
-                        if ((q - last).sqrMagnitude > 4) { signLen += (q - last).magnitude; signPts.Add(q); if (signPts.Count % 6 == 0) OrbitSfx.Play("tick", 0.15f, 0.04f, 0.3f); }
-                        ev.Use();
-                    }
-                    else if (ev.type == EventType.MouseUp && signing) { signing = false; ev.Use(); if (signLen > 140) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); } }
-                    if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#4a3f2a>마우스로 그어 서명</color>"), PaperBodyC());
-                }
-                for (int i = 1; i < signPts.Count; i++)
-                    if (signPts[i - 1].x >= 0 && signPts[i].x >= 0) Line(signPts[i - 1], signPts[i], new Color(0.1f, 0.14f, 0.35f), 2.6f);
+                if (!done) SignInput(sa, ref hireSignT, true);
+                SignInk();
             }
             else if (!done && Bt(new Rect(r.center.x - 70, sa.y + 30, 140, 40), Loc.T("<size=16>서명하고 시작</size>"), btnC)) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 10-21 글자가 왼쪽에 붙었다 · 가운데 꼴로
             if (!done) Lbl(new Rect(sa.x, sa.yMax + 8, sa.width, 30), (SweepSim.NoStocks ? Loc.T("<size=11><color=#8a7f6a>서명하면 도장과 함께 공짜 복권 지급</color></size>") : Loc.T("<size=11><color=#8a7f6a>서명하면 도장과 함께 사은품 주식 지급</color></size>")), PaperBodyC());   // 10-29 GPT 「해야 할 일이 흐리고 안내가 멀다」 — 서명 칸 바로 아래
             if (done)
             {
-                float k2 = Mathf.Clamp01((Time.unscaledTime - hireSignT) / 0.18f), sc = Mathf.Lerp(2.2f, 1f, k2);
-                var c = new Vector2(r.xMax - 110, r.y + 360);
-                var m = GUI.matrix;
-                GUI.matrix = m * Matrix4x4.TRS(c, Quaternion.Euler(0, 0, -14), new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);   // 화면 배율(GUI.matrix) 위에서 돌린다 — RotateAroundPivot 은 배율이 걸리면 자리가 어긋났다 (10-02)
-                GUI.color = new Color(0.78f, 0.14f, 0.12f, 0.85f * k2);
-                GUI.DrawTexture(new Rect(c.x - 52, c.y - 52, 104, 104), texRing);
-                GUI.DrawTexture(new Rect(c.x - 44, c.y - 44, 88, 88), texRing);
-                Lbl(new Rect(c.x - 60, c.y - 20, 120, 40), Loc.T("<size=26><b><color=#c42420>승인</color></b></size>"), center);
-                Lbl(new Rect(c.x - 60, c.y + 14, 120, 20), Loc.T("<size=10><color=#c42420>케슬러 금융</color></size>"), center);
-                GUI.matrix = m; GUI.color = Color.white;
+                ApprovalStamp(hireSignT, new Vector2(r.xMax - 110, r.y + 360));
                 if (Time.unscaledTime - hireSignT > 1.0f)
                 {
                     sim.SignHire();
