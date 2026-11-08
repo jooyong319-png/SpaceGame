@@ -18,7 +18,7 @@ namespace SalvageRun.Orbit
         class GTile { public int stat, j, lpar = -1; public List<int> xpar = new List<int>(); public Vector2Int cell; public Vector2Int inDir; }
         static List<GTile> gtiles;
         public int TestTip = -1;                                               // 에디터 시험용 — 마우스 없이 칸 설명 띄우기
-        public int TileOfNode(string id) { if (gtiles == null) return -1; int ni = System.Array.FindIndex(SweepSim.Nodes, n => n.id == id); return gtiles.FindIndex(t => t.stat == ni && t.j == 1); }   // 에디터 시험용 — 칸 id → TestTip 번호
+        public int TileOfNode(string id) { if (gtiles == null) return -1; int ni = SweepSim.NodeAt(id); return gtiles.FindIndex(t => t.stat == ni && t.j == 1); }   // 에디터 시험용 — 칸 id → TestTip 번호
         // ✨ 09-29 사장님 「스킬 찍을 때 이펙트 + 애니」 — 칸 튕김 · 흰빛 · 다음 칸으로 흐르는 빛 · 쓴 돈이 떠오른다 (화려하되 정돈)
         readonly Dictionary<int, float> tileBuyT = new Dictionary<int, float>();   // 칸(타일) 번호 → 산 시각
         readonly List<(int from, int to, float t0)> buyFlows = new List<(int, int, float)>();
@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
         float BuyScale(int k) { if (!tileBuyT.TryGetValue(k, out var t0)) return 1; float e = Time.unscaledTime - t0; if (e > 0.75f) { tileBuyT.Remove(k); return 1; } if (reduceMotion || e > 0.42f) return 1; float u = e / 0.42f; return u < 0.3f ? Mathf.Lerp(1, 0.84f, u / 0.3f) : u < 0.65f ? Mathf.Lerp(0.84f, 1.12f, Mathf.SmoothStep(0, 1, (u - 0.3f) / 0.35f)) : Mathf.Lerp(1.12f, 1, (u - 0.65f) / 0.35f); }   // 📐 도장 — 꾹 눌렸다(0.84) 튀고(1.12) 제자리 · 도장 그림 때문에 0.75초 남긴다
         float BuyFlash(int k) => tileBuyT.TryGetValue(k, out var t0) ? Mathf.Clamp01(1 - (Time.unscaledTime - t0) / 0.25f) : 0;
         public int TileCount => gtiles != null ? gtiles.Count : 0;
-        public int TileOf(string id) { if (gtiles == null) return -1; int n = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == n) return k; return -1; }   // 에디터 시험용 — 노드 이름으로 칸 번호
+        public int TileOf(string id) { if (gtiles == null) return -1; int n = SweepSim.NodeAt(id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == n) return k; return -1; }   // 에디터 시험용 — 노드 이름으로 칸 번호
         static readonly Vector2Int[] Dirs8 = { new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(1, 0), new Vector2Int(1, 1), new Vector2Int(0, 1), new Vector2Int(-1, 1), new Vector2Int(-1, 0), new Vector2Int(-1, -1) };
         string lastBuyBranch = "";
         int bayLastFrame = -9, bayCntFrame = -1, bayCanN, bayCapN;   // 정비고를 막 열었는지 (앞 프레임에 안 그렸으면)
@@ -778,7 +778,7 @@ namespace SalvageRun.Orbit
         string ProcTxt(string id, int l)
         {
             if (l <= 0) return Loc.T("잠김");
-            int ni = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id), old = sim.S.lv[ni];
+            int ni = SweepSim.NodeAt(id), old = sim.S.lv[ni];
             if (old < l) sim.S.lv[ni] = l;
             double p = sim.ProcChance(System.Array.IndexOf(SweepSim.WeaponNode, id));
             sim.S.lv[ni] = old;

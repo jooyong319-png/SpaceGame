@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit
             var id = SweepSim.Nodes[i].id;
             if (id == "t_main") return false;
             if (Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
-            int own = 0; foreach (var w in SweepSim.WeaponNode) if (w != null) { int wi = Array.FindIndex(SweepSim.Nodes, x => x.id == w); if (wi >= 0 && sim.S.lv[wi] > 0) own++; }
+            int own = 0; foreach (var w in SweepSim.WeaponNode) if (w != null) { int wi = SweepSim.NodeAt(w); if (wi >= 0 && sim.S.lv[wi] > 0) own++; }
             return own < 2;
         }
 

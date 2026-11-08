@@ -87,6 +87,7 @@ namespace SalvageRun.Orbit.Sim
         double Rnd() => rng.NextDouble();
         double Rnd(double a, double b) => a + rng.NextDouble() * (b - a);
         public int Lv(string id) => S.lv[NodeIx[id]];
+        public static int NodeAt(string id) => NodeIx.TryGetValue(id, out int i) ? i : -1;   // 칸 이름 → 번호 (없으면 -1) · 11-09 여기저기 흩어진 FindIndex 를 하나로
         int Cr(int i) => 0;                                                     // 옛 경력 — 영구 강화(Up)로 바꿨다 (09-26)
         void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0)
         { if (Events.Count < 4000) Events.Enqueue(new SwEvent { kind = k, x = x, y = y, v = v, k = kk, text = text, x2 = x2, y2 = y2 }); }

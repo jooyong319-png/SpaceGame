@@ -54,7 +54,7 @@ namespace SalvageRun.EditorTools
                 acts.Add(g =>
                 {
                     Close(g); g.hud.flow = 2; g.sim.S.overdue = false;
-                    foreach (var id in new[] { "e_shop", "a_open" }) { int i = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = 1; }
+                    foreach (var id in new[] { "e_shop", "a_open" }) { int i = SweepSim.NodeAt(id); g.sim.S.lv[i] = 1; }
                     g.sim.MerchantArrive();                                       // 🧳 10-10 가게는 상인이 와 있을 때만
                 });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestSettings(); });
@@ -65,7 +65,7 @@ namespace SalvageRun.EditorTools
                     foreach (var nid in new[] { "c_pow", "c_rad", "c_spd" })
                     {
                         int ss = sh; string id = nid;
-                        acts.Add(g => { foreach (var pid in new[] { "c_pow", "c_rad" }) { int pi = System.Array.FindIndex(SweepSim.Nodes, x => x.id == pid); if (g.sim.S.lv[pi] < 1) g.sim.S.lv[pi] = 1; } g.sim.M.shipsOwned |= 1 << ss; g.sim.M.ship = ss; g.hud.flow = 3; g.hud.TestTip = g.hud.TileOf(id); });   // 앞 칸을 사 둬야 범위 · 증폭 칸이 보인다
+                        acts.Add(g => { foreach (var pid in new[] { "c_pow", "c_rad" }) { int pi = SweepSim.NodeAt(pid); if (g.sim.S.lv[pi] < 1) g.sim.S.lv[pi] = 1; } g.sim.M.shipsOwned |= 1 << ss; g.sim.M.ship = ss; g.hud.flow = 3; g.hud.TestTip = g.hud.TileOf(id); });   // 앞 칸을 사 둬야 범위 · 증폭 칸이 보인다
                         acts.Add(g => { });
                     }
                 acts.Add(g => { g.sim.M.ship = 0; g.hud.TestTip = -1; });
