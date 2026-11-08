@@ -398,6 +398,11 @@ namespace SalvageRun.Orbit
         void AutoAim(int al)
         {
             var R = sim.R;
+            if (botWatch && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && sim.GateJunk != null && !sim.GateJunk.dead)
+            {   // 🤖 11-08 사장님 「방어막이 없는데도 관문을 치지 않아」 — 봇 관전은 pacing 봇처럼 풀린 관문을 그 판 내내 겨눈다 (자동 조준은 2초 안 깎이면 포기해서 관문을 떠났다)
+                autoTarget = new Vector2((float)sim.GateJunk.x, (float)sim.GateJunk.y);
+                aimPx = Vector2.MoveTowards(aimPx, autoTarget, 380 * Time.deltaTime * timeScale); aimOn = true; return;
+            }
             autoRetarget -= Time.deltaTime; autoBanT -= Time.deltaTime;
             // 🔴 한 잔해에 붙어 2초 동안 체력이 안 줄면 포기하고 4초 동안 다시 안 고른다 (사장님 09-24 「화성에서 오토가 멈춤」 — 얼음 껍질)
             if (autoJunk != null && !autoJunk.dead && Vector2.Distance(aimPx, new Vector2((float)autoJunk.x, (float)autoJunk.y)) < 24)
