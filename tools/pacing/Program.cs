@@ -70,6 +70,19 @@ static class Program
         if (int.TryParse(Environment.GetEnvironmentVariable("FORMOVER"), out int fo)) SweepSim.FormOver = fo;   // 🧹 10-26 무리 상한 넘침 비교
         if (double.TryParse(Environment.GetEnvironmentVariable("LOANMULT"), out double lm)) SweepSim.LoanMult = lm;
         if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 6; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && SweepSim.ZoneNeed(i)) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + ":" + SweepSim.Nodes[i].first); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" ", ids)); } return; }
+        if (args.Length > 0 && args[0] == "maxcost")
+        {   // 💸 11-08 사장님 「사면 살수록 비싸지는 것 빼면 제일 비싼 스킬」 — 물가 1배 · 구역 z 기준 · 칸 하나 끝까지(무한 칸은 20단계까지)
+            for (int z = 0; z < SweepSim.OrbitOrder.Length; z++)
+            {
+                var sim = new SweepSim(null, null, 1); sim.S.planets = 0; for (int q = 0; q <= z; q++) sim.S.planets |= 1 << SweepSim.OrbitOrder[q];
+                var rows = new List<(double tot, double one, string id, int n)>();
+                for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_")) continue; int mx = SweepSim.Infinite(i) ? 20 : nd.max; double t = 0, top = 0; for (int l = 0; l < mx; l++) { double c = sim.CostOf(i, l); t += c; top = Math.Max(top, c); } rows.Add((t, top, nd.id + " " + nd.name, mx)); }
+                rows.Sort((a, b) => b.tot.CompareTo(a.tot));
+                Console.WriteLine($"== 구역 {z} {SweepSim.Orbits[SweepSim.OrbitOrder[z]].name}");
+                foreach (var r in rows.Take(5)) Console.WriteLine($"   {r.id,-24} 단계 {r.n,2}  끝까지 {r.tot:0.###e+0}  한 단계 최대 {r.one:0.###e+0}");
+            }
+            return;
+        }
         if (args.Length > 0 && args[0] == "cert")
         {   // 🛰 10-17 관문을 깬 판에 공로주 기록이 남는지 (사장님 「보스 잡았는데 아무것도 없다」)
             var sim = new SweepSim(null, null, 7); sim.AutoSellGifts = false;
