@@ -9,6 +9,7 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 ## 할 것
 
 ## 보류 (안 함 · 이유)
+- 주식 · 캐치 화면 할당 · 중복 (GPT4 CatchFx · StockFx) — 주식이 꺼져 지금 안 도는 길이라 득 없음
 - 트리 Infinite() · BranchOpen() 늘 같은 값 (GPT3-1) — NoStocks 같은 기능 스위치 · pacing 도구 세 파일도 써서 부르는 곳 단순화는 득보다 손해
 - 부품 표시 정보 중복 (GPT3-2) — 코어 · 소모품 분기 · 번역 시점이 얽혀 효과 대비 위험 · 다음 GPT 목록 때 다시 봄
 - Bay() 390줄 나누기 (GPT 6) — 11-09 GPT 다시 물으니 스스로 「skip」: 지역 변수 20여 개 · ev.Use() 순서 · 그리기 순서가 얽혀 나누면 인자만 옮겨 다님. 칸 상태 배열 재사용만 함
@@ -29,3 +30,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 한 번만 나오는 필드 · 속성 20개 삭제 (옛 색 · 이름 배열 WeaponName · BranchNames · FormNames · TraitDesc · 옛 계산 속성 HoleCd · Seg · TotalLv · BankruptKeys 등) · 번역 점검 TrackedCount · 언어 저장 Saved · 저장 필드는 남김 · 경고 0 · pacing OK
 - 11-09 위에서 지운 것만 부르던 둘째 줄 — 판 중 옛 증권 창 StockWin(92줄) · 계열 줄 FamRow · CareerCost · recLbl · 다시 검색해 더 없음
 - 11-09 GPT 세 번째 목록 — 대사 글자 한 칸씩 보이기 결과 기억(같은 글자 수면 다시 안 만듦) · 기록/건너뛰기 단추 임시 배열 없앰 · 사건 표적 주석을 그림에 맞춤 (GPT3-4 · 5 · 6) — 대사 창 전후 픽셀 차이 0
+- 11-09 GPT 네 번째 목록 — 효과 조각 꾸미기 두 벌 → SetupFx · 5번 포구 배열 static · 조종실 안내 줄은 보일 때만 글을 만든다 (GPT4) · 조종실 전후 픽셀 차이 0 · OrbitMusic 은 GPT 도 깨끗하다고 함

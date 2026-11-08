@@ -18,26 +18,29 @@ namespace SalvageRun.Orbit
         {
             if (fx.Count >= FxCap)
             {
-                int vi = fxVictim++ % fx.Count; var vsr = fx[vi].sr;
-                vsr.sprite = s; vsr.color = c; vsr.sortingOrder = kind == 2 ? 90 : kind == 7 ? 38 : 40;
-                vsr.transform.position = at; vsr.transform.rotation = Quaternion.identity;
-                vsr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, s.bounds.size.x);
-                var vp = new P { sr = vsr, c = c, kind = kind, life = life, size = grow > 0 ? grow : size };
+                int vi = fxVictim++ % fx.Count;
+                var vp = SetupFx(fx[vi].sr, s, at, size, c, kind, life, grow);
                 fx[vi] = vp; return vp;
             }
             var sr = pool.Count > 0 ? pool.Pop() : null;
             if (sr == null) { var go = new GameObject("fx"); go.transform.SetParent(transform); sr = go.AddComponent<SpriteRenderer>(); }
             sr.gameObject.SetActive(true);
+            var p = SetupFx(sr, s, at, size, c, kind, life, grow);
+            fx.Add(p);
+            return p;
+        }
+        /// <summary>조각 하나 꾸미기 — 새로 꺼낸 것 · 4천 개가 넘어 돌려 쓰는 것 둘 다 (11-09 같던 두 벌을 하나로)</summary>
+        static P SetupFx(SpriteRenderer sr, Sprite s, Vector3 at, float size, Color c, int kind, float life, float grow)
+        {
             sr.sprite = s; sr.color = c; sr.sortingOrder = kind == 2 ? 90 : kind == 7 ? 38 : 40;
             sr.transform.position = at; sr.transform.rotation = Quaternion.identity;
             sr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, s.bounds.size.x);
-            var p = new P { sr = sr, c = c, kind = kind, life = life, size = grow > 0 ? grow : size };
-            fx.Add(p);
-            return p;
+            return new P { sr = sr, c = c, kind = kind, life = life, size = grow > 0 ? grow : size };
         }
 
 
         // ───────────────────────────────── 🔫 조종실 포구 (시안 좌표 1280×720 → 월드)
+        static readonly float[] Gun5Dx = { -52f, 52f }, Gun5Rib = { 0.35f, 0.55f, 0.75f };   // 5번 포구 — 양옆 상자 · 포신 마디 (11-09 그릴 때마다 만들던 배열)
         readonly List<SpriteRenderer> turPool = new List<SpriteRenderer>(); int turN, turFire;
         readonly float[] recoil = new float[12]; Vector3 turAim; int turW = -1;
         float TK => 2f * OrthoBase / 720f * (float)SweepSim.TurS;          // 시안 1px → 월드 (포구 크기 배율 포함)
@@ -304,9 +307,9 @@ namespace SalvageRun.Orbit
                     case 4: { TBox(TW(640, 652), 98, 58, 0, edge, -2); TBox(TW(640, 652), 94, 54, 0, plateC, -1);
                         for (int i = 0; i < n; i++) { var b = B(i); TBarrel(b, A(i), 24, 13, c, recoil[i]); TDisc(b, 8, new Color(0.106f, 0.133f, 0.176f), 3); } break; }
                     case 5: { var b = B(0); TBox(TW(640, 666), 152, 36, 0, edge, -2); TBox(TW(640, 666), 148, 32, 0, plateC, -1);
-                        foreach (float dx in new[] { -52f, 52f }) { TBox(TW(640 + dx, 658), 28, 40, 0, new Color(0.114f, 0.165f, 0.2f), 0); TBox(TW(640 + dx, 648), 20, 4, 0, new Color(c.r, c.g, c.b, 0.35f + 0.3f * pul), 1); TBox(TW(640 + dx, 658), 20, 4, 0, new Color(c.r, c.g, c.b, 0.35f + 0.3f * pul), 1); }
+                        foreach (float dx in Gun5Dx) { TBox(TW(640 + dx, 658), 28, 40, 0, new Color(0.114f, 0.165f, 0.2f), 0); TBox(TW(640 + dx, 648), 20, 4, 0, new Color(c.r, c.g, c.b, 0.35f + 0.3f * pul), 1); TBox(TW(640 + dx, 658), 20, 4, 0, new Color(c.r, c.g, c.b, 0.35f + 0.3f * pul), 1); }
                         TDisc(b, 24, new Color(0.106f, 0.133f, 0.176f), 0); float a = A(0); TBarrel(b, a, 58, 20, c, 0);
-                        foreach (float f in new[] { 0.35f, 0.55f, 0.75f }) TBox(TAlong(b, a, 58 * f), 2, 28, a, new Color(c.r, c.g, c.b, 0.8f), 4); break; }
+                        foreach (float f in Gun5Rib) TBox(TAlong(b, a, 58 * f), 2, 28, a, new Color(c.r, c.g, c.b, 0.8f), 4); break; }
                     case 6: { TBox(TW(651, 645), 140, 64, 0, edge, -2); TBox(TW(651, 645), 136, 60, 0, plateC, -1); TBox(TW(651, 645), 126, 50, 0, Metal, 0);
                         for (int i = 0; i < n; i++) { var b = B(i); TDisc(b, 8, new Color(0.35f, 0.29f, 0.16f), 1); TDisc(b, 6, new Color(0.05f, 0.067f, 0.09f), 2); if (recoil[i] > 0) TDisc(b, 16, new Color(c.r, c.g, c.b, recoil[i]), 3, glow); } break; }
                     case 7: { var b = B(0); TBox(TW(640, 668), 102, 34, 0, edge, -2); TBox(TW(640, 668), 98, 30, 0, plateC, -1); float a = A(0);
