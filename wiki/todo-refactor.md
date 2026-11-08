@@ -7,8 +7,7 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 ## 진행 중
 
 ## 할 것
-1. 줄바꿈 세 벌 (HudUtil 두 곳 + Bay) → 공통 줄 조립 · AutoWrapK 키 할당 (GPT 4, 중 · 한/영 문자열 일치)
-2. Bay() 390줄 → 단계별로 나누기 · new int[nT] 재사용 (GPT 6, 중 · 정비고 전후 촬영)
+1. Bay() 390줄 → 단계별로 나누기 · new int[nT] 재사용 (GPT 6, 중 · 정비고 전후 촬영)
 
 ## 보류 (안 함 · 이유)
 - 주식 코드 덜어내기 (GPT 10) — 위험 높음 · NoStocks 는 스위치라 되살릴 수 있게 둔다 · 옛 저장 환불 경로
@@ -20,3 +19,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 효과음 화음 배열 6개를 static 으로 (시작 때 약 20만 번 생기던 배열) · 조종실 항로 목록 · 특성 칩 · 연료 표 · 뉴스 띠 목록 재사용 (GPT 2 · 9) — 조종실 전후 촬영 같음 (scratchpad ref/route_cmp.png)
 - 11-09 계열 점수 — FillFamPoints(버퍼) · 칸 번호 → 계열 표 한 번만 (판 밖 FamT 가 부를 때마다 배열 + 사전 찾기) (GPT 1)
 - 11-09 기본 집게 · 산탄선의 같은 범위 맞히기 묶음 → AreaHit (난수는 호출부 그대로) · GPT diff 검토 「OK」 (GPT 7)
+- 11-09 줄바꿈 KWrap · AutoWrapK 의 같은 안쪽 반복 → WrapPara · AutoWrapK 캐시 키 튜플 (KWrapRich 는 태그 빼고 재는 방식이 달라 둠) — 칸 설명 셋 전후 글자 픽셀 차이 0 (GPT 4)

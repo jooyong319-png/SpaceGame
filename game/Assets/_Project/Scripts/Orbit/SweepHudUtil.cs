@@ -44,16 +44,7 @@ namespace SalvageRun.Orbit
             foreach (var para in s.Split('\n'))
             {
                 if (sb.Length > 0) sb.Append('\n');
-                var lines = new List<string>(); string line = "";
-                foreach (var word in DotGlue(para))
-                {
-                    string t = line.Length == 0 ? word : line + " " + word;
-                    if (line.Length > 0 && kwrapSt.CalcSize(new GUIContent(t)).x > w) { lines.Add(line); line = word; }
-                    else line = t;
-                }
-                lines.Add(line);
-                Widow(lines, l => kwrapSt.CalcSize(new GUIContent(l)).x <= w);
-                sb.Append(string.Join("\n", lines));
+                WrapPara(para, kwrapSt, w, sb);
             }
             return sb.ToString();
         }
@@ -145,14 +136,28 @@ namespace SalvageRun.Orbit
             foreach (var wd in para.Split(' ')) { if (words.Count > 0 && (wd == "·" || System.Text.RegularExpressions.Regex.Replace(wd, "<[^>]+>", "") == "·")) words[words.Count - 1] += " " + wd; else words.Add(wd); }
             return words;
         }
-        static readonly Dictionary<string, string> autoWrapCache = new Dictionary<string, string>();
+        /// <summary>한 문단을 낱말(띄어쓰기) 자리에서만 접어 sb 에 붙인다 — KWrap · AutoWrapK 가 같이 쓴다 (11-09 똑같던 두 벌을 하나로)</summary>
+        static void WrapPara(string para, GUIStyle st, float lim, System.Text.StringBuilder sb)
+        {
+            var lines = new List<string>(); string line = "";
+            foreach (var word in DotGlue(para))
+            {
+                string t = line.Length == 0 ? word : line + " " + word;
+                if (line.Length > 0 && st.CalcSize(new GUIContent(t)).x > lim) { lines.Add(line); line = word; }
+                else line = t;
+            }
+            lines.Add(line);
+            Widow(lines, l => st.CalcSize(new GUIContent(l)).x <= lim);
+            sb.Append(string.Join("\n", lines));
+        }
+        static readonly Dictionary<(string, int, int, int, int), string> autoWrapCache = new Dictionary<(string, int, int, int, int), string>();   // 글 · 크기 · 폭 · 글꼴 · 굵기 (11-09 이어 붙인 문자열 키 → 튜플 · 찾을 때마다 새 문자열이 안 생긴다)
         static GUIStyle autoWrapSt;
         static string AutoWrapK(string s, GUIStyle st, float w)
         {
             if (string.IsNullOrEmpty(s) || w < 40) return s;
             bool kor = false; foreach (char ch in s) if (ch >= '가' && ch <= '힣') { kor = true; break; }
             if (!kor) return s;
-            string key = s + "|" + st.fontSize + "|" + (int)w + "|" + (st.font != null ? st.font.GetInstanceID() : 0) + "|" + (int)st.fontStyle;
+            var key = (s, st.fontSize, (int)w, st.font != null ? st.font.GetInstanceID() : 0, (int)st.fontStyle);
             if (autoWrapCache.TryGetValue(key, out var hit)) return hit;
             if (autoWrapSt == null) autoWrapSt = new GUIStyle { wordWrap = false, richText = true };
             autoWrapSt.font = st.font != null ? st.font : GUI.skin.font; autoWrapSt.fontSize = st.fontSize; autoWrapSt.fontStyle = st.fontStyle;   // 꼴에 글꼴이 없으면 그릴 때는 스킨 글꼴 — 같은 꼴로 재야 접은 줄을 유니티가 또 접지 않는다
@@ -162,16 +167,7 @@ namespace SalvageRun.Orbit
             {
                 if (sb.Length > 0) sb.Append('\n');
                 if (autoWrapSt.CalcSize(new GUIContent(para)).x <= lim) { sb.Append(para); continue; }
-                var lines = new List<string>(); string line = "";
-                foreach (var word in DotGlue(para))
-                {
-                    string t = line.Length == 0 ? word : line + " " + word;
-                    if (line.Length > 0 && autoWrapSt.CalcSize(new GUIContent(t)).x > lim) { lines.Add(line); line = word; }
-                    else line = t;
-                }
-                lines.Add(line);
-                Widow(lines, l => autoWrapSt.CalcSize(new GUIContent(l)).x <= lim);
-                sb.Append(string.Join("\n", lines));
+                WrapPara(para, autoWrapSt, lim, sb);
             }
             if (autoWrapCache.Count > 3000) autoWrapCache.Clear();
             return autoWrapCache[key] = sb.ToString();
