@@ -193,6 +193,7 @@ namespace SalvageRun.Orbit
         GUIStyle descWrap;
         public void TestRoute(int k) => routeBrowse = k;                        // 에디터 시험용 — 다이얼을 k 번째 칸으로
         int routeBrowse = -1;                                                   // 보고 있는 칸 (열린 행성 + 다음 하나 안에서) · -1 = 지금 궤도
+        readonly List<int> routeVis = new List<int>(); readonly List<(string, Color)> chipBuf = new List<(string, Color)>(); readonly List<float> chipW = new List<float>();   // 11-09 OnGUI 마다 새 목록 대신 재사용
         void RouteHolo()
         {
             var S = sim.S; var M = sim.M;
@@ -200,7 +201,7 @@ namespace SalvageRun.Orbit
             float fl = Flick(2.1f);
             HoloBase(p, ox + 785, 506, 140, Holo, fl, false);
             GUI.color = new Color(1, 1, 1, fl);
-            var vis = new List<int>(); foreach (int oi2 in SweepSim.OrbitOrder) { vis.Add(oi2); if (!sim.Open(oi2)) break; }
+            var vis = routeVis; vis.Clear(); foreach (int oi2 in SweepSim.OrbitOrder) { vis.Add(oi2); if (!sim.Open(oi2)) break; }
             int cur = Mathf.Max(0, vis.IndexOf(S.orbit));
             if (routeBrowse < 0 || routeBrowse >= vis.Count) routeBrowse = cur;
             if (routeBrowse < vis.Count && sim.Open(vis[routeBrowse]) && vis[routeBrowse] != S.orbit) routeBrowse = cur;   // 다른 데서 궤도가 바뀌면 따라간다
@@ -253,7 +254,7 @@ namespace SalvageRun.Orbit
             }
             // 특성 칩
             {
-                var chips = new List<(string, Color)>();
+                var chips = chipBuf; chips.Clear();
                 int trt = SweepSim.TraitOf(show); if (trt > 0) chips.Add(("★ " + SweepSim.TraitName[trt], new Color(1f, 0.87f, 0.58f)));   // 🪐 행성 특성
                 chips.Add((Loc.T("값 ×") + KNum.Fmt(SweepSim.PlanetMulOf(show)), new Color(0.62f, 0.94f, 0.75f)));   // 📈 행성 한 칸 = ×3
                 chips.Add((Loc.T("체력 ×") + so.hp, new Color(1f, 0.7f, 0.66f)));
@@ -263,7 +264,7 @@ namespace SalvageRun.Orbit
                 if (so.gap > 0) chips.Add((Loc.T("고리 틈"), new Color(0.75f, 0.96f, 1f)));
                 chips.Add((Loc.T("부착물 ") + Mathf.RoundToInt((float)so.att * 100) + "%", new Color(0.75f, 0.96f, 1f)));
                 // 🌐 09-30 영어는 칩이 세 줄로 넘쳐 아래 의뢰 줄과 겹쳤다 — 두 줄에 들어갈 때까지 칩 글자를 줄인다
-                int cfs = 9; float lineW = 0; var widths = new List<float>();
+                int cfs = 9; float lineW = 0; var widths = chipW;
                 for (; cfs >= 7; cfs--)
                 {
                     widths.Clear(); lineW = 0; int rows = 1; float tx = p.x + 8;

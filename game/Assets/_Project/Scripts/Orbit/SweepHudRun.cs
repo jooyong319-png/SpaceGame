@@ -239,6 +239,7 @@ namespace SalvageRun.Orbit
             ActSprite(texHex, gp, 194 / pk, false, 1);
             actTint = Color.white; actOrder = 9;
         }
+        readonly List<string> fuelTags = new List<string>();   // 11-09 연료 막대 아래 표 · 재사용
         void RunHud()
         {
             var S = sim.S; var R = sim.R;
@@ -315,7 +316,7 @@ namespace SalvageRun.Orbit
             if (saving) { GUI.color = new Color(0.45f, 0.95f, 0.55f); GUI.DrawTexture(new Rect(x + 34, 19, 160 * fk, 9), white); GUI.color = Color.white; }
             else GUI.DrawTexture(new Rect(x + 34, 19, 160 * fk, 9), R.fuel < 6 ? texRed : texAmber);
             {   // 🆕 10-20 연료 막대 아래 — 폭주 엔진 단계 · 이번 판 주사위
-                var tags = new List<string>();
+                var tags = fuelTags; tags.Clear();
                 if (sim.Part("rampage") > 0) tags.Add("<color=" + (sim.RampK < 1 ? "#ff9b8f" : "#ffb36b") + ">" + Loc.T("폭주") + " ×" + sim.RampK.ToString("0.0") + "</color>");
                 if (R.diceUp >= 0) { string[] nm = { Loc.T("화력"), Loc.T("값"), Loc.T("연료") }; tags.Add("<color=#ffdf95>" + Loc.T("주사위") + " " + nm[R.diceUp] + " ×2</color> <color=#ff9b8f>" + nm[R.diceDown] + " ×0.7</color>"); }
                 if (saving) tags.Add("<color=#9ff0bf>" + Loc.T("연료 절약 중") + "</color>");

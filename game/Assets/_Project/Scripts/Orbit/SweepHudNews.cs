@@ -17,10 +17,9 @@ namespace SalvageRun.Orbit
             if (breaking) line = breakingHead;
             else
             {
-                var heads = new List<string>();
-                for (int i = sim.M.news.Count - 1; i >= 0 && heads.Count < 3; i--) heads.Add(Loc.TC(sim.M.news[i].head));
-                int k = tickI % (heads.Count + 2);
-                line = k < heads.Count ? heads[k] : SweepSim.World[(tickI * 7) % SweepSim.World.Length];
+                int nh = Mathf.Min(3, sim.M.news.Count);                        // 최근 기사 셋 (11-09 목록 없이 바로 꺼낸다)
+                int k = tickI % (nh + 2);
+                line = k < nh ? Loc.TC(sim.M.news[sim.M.news.Count - 1 - k].head) : SweepSim.World[(tickI * 7) % SweepSim.World.Length];
             }
             float y = RefH - 22;
             float x = sim.R.over ? ox + 14 : 14;

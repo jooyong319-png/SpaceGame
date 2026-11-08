@@ -48,7 +48,7 @@ namespace SalvageRun.Orbit
             Make("break", 0.6f, t => (N() * 0.7f + Sweep(t, 110, 35, 0.6f) * 0.6f) * Env(t, 0.004f, 0.18f));
             Make("collide", 0.35f, t => (N() * 0.6f + Sweep(t, 90, 40, 0.35f) * 0.4f) * Env(t, 0.002f, 0.1f) * 0.8f);
             Make("buy", 0.2f, t => (t < 0.08f ? Mathf.Sin(6.2832f * 660 * t) : Mathf.Sin(6.2832f * 990 * t)) * Env(t % 0.08f, 0.003f, 0.05f) * 0.35f);
-            Make("unit", 0.9f, t => Arp(t, new[] { 523f, 659f, 784f, 1047f }, 0.09f) * Env(t, 0.005f, 0.45f) * 0.4f);
+            Make("unit", 0.9f, t => Arp(t, ArpUnit, 0.09f) * Env(t, 0.005f, 0.45f) * 0.4f);
             Make("warn", 0.8f, t => Square(t, t % 0.4f < 0.2f ? 740 : 560) * 0.25f * Env(t % 0.4f, 0.005f, 0.15f));
             Make("lock", 1.4f, t => (Sweep(t, 70, 28, 1.4f) * 0.9f + N() * 0.5f * Env(t, 0.002f, 0.25f)) * Env(t, 0.005f, 0.5f));
             Make("cine", 2.4f, t => (Sweep(t, 55, 30, 2.4f) * 0.8f + N() * 0.35f * Env(t, 0.01f, 0.6f) + Mathf.Sin(6.2832f * 110 * t) * 0.2f * Mathf.Clamp01(t)) * Env(t, 0.01f, 1.1f));
@@ -58,10 +58,10 @@ namespace SalvageRun.Orbit
             Make("grab", 0.22f, t => (Mathf.Sin(6.2832f * 880 * t) * 0.5f + Mathf.Sin(6.2832f * 1320 * t) * 0.4f) * Env(t, 0.003f, 0.08f) * 0.45f);
             Make("danger", 0.5f, t => (Square(t, t % 0.25f < 0.125f ? 320 : 250) * 0.3f + Sweep(t, 180, 120, 0.5f) * 0.3f) * Env(t % 0.25f, 0.004f, 0.1f) * 0.7f);
             // 10-16 사장님 「복권 당첨 사운드 · 지금 소리 없는 것들 채우기」
-            Make("jackpot", 1.8f, t => (Arp(t, new[] { 1047f, 1319f, 1568f, 2093f, 2637f }, 0.07f) * 0.9f + Mathf.Sin(6.2832f * 3136 * t) * 0.12f * Mathf.Abs(Mathf.Sin(t * 40)) * Env(t, 0.35f, 0.6f) + (t > 0.4f ? N() * 0.08f * Env(t - 0.4f, 0.01f, 0.5f) * (Mathf.Sin(t * 90) > 0.7f ? 1 : 0) : 0)) * Env(t, 0.005f, 0.9f) * 0.55f);   // 1 · 2등 — 높이 오르는 화음 + 반짝 + 동전 비
-            Make("winmid", 1.1f, t => (Arp(t, new[] { 784f, 988f, 1175f, 1568f, 1976f }, 0.06f) * 0.8f + Mathf.Sin(6.2832f * 3136 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 50)) * Env(t, 0.25f, 0.3f)) * Env(t, 0.004f, 0.5f) * 0.5f);   // 🎟 11-08 사장님 「등수 높을수록 도파민」 — 5 ~ 3등
-            Make("fanfare", 3.2f, t => ((t < 0.5f ? Arp(t, new[] { 523f, 659f, 784f, 1047f, 1319f, 1568f, 2093f }, 0.06f) * 0.7f : 0) + (t >= 0.42f ? (Mathf.Sin(6.2832f * 523 * t) + Mathf.Sin(6.2832f * 659 * t) + Mathf.Sin(6.2832f * 784 * t) + 0.7f * Mathf.Sin(6.2832f * 1047 * t)) * 0.2f * (1 + 0.25f * Mathf.Sin(t * 34)) * Env(t - 0.42f, 0.03f, 1.3f) : 0) + Mathf.Sin(6.2832f * 3520 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 60)) * Env(t, 0.5f, 1.2f) + (t > 0.42f && t < 1.6f ? N() * 0.07f * (Mathf.Sin(t * 120) > 0.6f ? 1 : 0) : 0)) * 0.6f);   // 🎟 11-08 1등 — 오르는 화음 → 큰 화음 지속 + 반짝 + 동전 비
-            Make("win", 0.7f, t => Arp(t, new[] { 784f, 988f, 1175f }, 0.07f) * Env(t, 0.004f, 0.3f) * 0.55f);   // 3등 이하 당첨
+            Make("jackpot", 1.8f, t => (Arp(t, ArpJackpot, 0.07f) * 0.9f + Mathf.Sin(6.2832f * 3136 * t) * 0.12f * Mathf.Abs(Mathf.Sin(t * 40)) * Env(t, 0.35f, 0.6f) + (t > 0.4f ? N() * 0.08f * Env(t - 0.4f, 0.01f, 0.5f) * (Mathf.Sin(t * 90) > 0.7f ? 1 : 0) : 0)) * Env(t, 0.005f, 0.9f) * 0.55f);   // 1 · 2등 — 높이 오르는 화음 + 반짝 + 동전 비
+            Make("winmid", 1.1f, t => (Arp(t, ArpWinmid, 0.06f) * 0.8f + Mathf.Sin(6.2832f * 3136 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 50)) * Env(t, 0.25f, 0.3f)) * Env(t, 0.004f, 0.5f) * 0.5f);   // 🎟 11-08 사장님 「등수 높을수록 도파민」 — 5 ~ 3등
+            Make("fanfare", 3.2f, t => ((t < 0.5f ? Arp(t, ArpFanfare, 0.06f) * 0.7f : 0) + (t >= 0.42f ? (Mathf.Sin(6.2832f * 523 * t) + Mathf.Sin(6.2832f * 659 * t) + Mathf.Sin(6.2832f * 784 * t) + 0.7f * Mathf.Sin(6.2832f * 1047 * t)) * 0.2f * (1 + 0.25f * Mathf.Sin(t * 34)) * Env(t - 0.42f, 0.03f, 1.3f) : 0) + Mathf.Sin(6.2832f * 3520 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 60)) * Env(t, 0.5f, 1.2f) + (t > 0.42f && t < 1.6f ? N() * 0.07f * (Mathf.Sin(t * 120) > 0.6f ? 1 : 0) : 0)) * 0.6f);   // 🎟 11-08 1등 — 오르는 화음 → 큰 화음 지속 + 반짝 + 동전 비
+            Make("win", 0.7f, t => Arp(t, ArpWin, 0.07f) * Env(t, 0.004f, 0.3f) * 0.55f);   // 3등 이하 당첨
             Make("scratch", 0.07f, t => N() * (0.5f + 0.5f * Mathf.Sin(6.2832f * 2600 * t)) * Env(t, 0.004f, 0.025f) * 0.3f);   // 은박 긁기
             Make("zap", 0.2f, t => (N() * (Mathf.Sin(6.2832f * 70 * t) > 0.2f ? 1 : 0.15f) * 0.6f + Sweep(t, 2200, 700, 0.2f) * 0.25f) * Env(t, 0.002f, 0.06f) * 0.55f);   // 번개
             Make("whoosh", 0.9f, t => N() * Mathf.Sin(3.1416f * Mathf.Clamp01(t / 0.9f)) * (0.4f + 0.6f * Mathf.Abs(Sweep(t, 400, 120, 0.9f))) * 0.35f);   // 휙 지나감 (진공 · 관광선)
@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
             Make("newsdn", 0.5f, t => (Square(t, t < 0.14f ? 520 : t < 0.28f ? 390 : 260) * 0.24f + Sweep(t, 160, 70, 0.5f) * 0.25f) * Env(t % 0.14f, 0.003f, 0.1f) * 0.6f);   // ▼ 속보
             Make("tapestop", 0.55f, t => (Sweep(t, 1500, 60, 0.55f) * 0.4f + N() * 0.15f * Env(t, 0.005f, 0.2f)) * Env(t, 0.005f, 0.3f) * 0.55f);   // 위우웅 — 다 돌림
             Make("count", 0.025f, t => Mathf.Sin(6.2832f * 2200 * t) * Env(t, 0.001f, 0.01f) * 0.25f);   // 숫자 세는 또르르
-            Make("lose", 0.75f, t => Arp(t, new[] { 523f, 440f, 349f }, 0.12f) * Env(t, 0.004f, 0.35f) * 0.45f);   // 손해 — 내려가는 세 음
+            Make("lose", 0.75f, t => Arp(t, ArpLose, 0.12f) * Env(t, 0.004f, 0.35f) * 0.45f);   // 손해 — 내려가는 세 음
         }
 
         // ───────────────────────────────── 재생
@@ -178,6 +178,13 @@ namespace SalvageRun.Orbit
             return Mathf.Sin(6.2832f * (f0 * t + 0.5f * k * t * t));
         }
         static float Square(float t, float f) => Mathf.Sin(6.2832f * f * t) >= 0 ? 1f : -1f;
+        // 화음 음계 — 람다 안에서 new[] 하면 샘플마다(초당 44100번) 배열이 생긴다 (11-09 GPT 지적)
+        static readonly float[] ArpUnit = { 523f, 659f, 784f, 1047f };
+        static readonly float[] ArpJackpot = { 1047f, 1319f, 1568f, 2093f, 2637f };
+        static readonly float[] ArpWinmid = { 784f, 988f, 1175f, 1568f, 1976f };
+        static readonly float[] ArpFanfare = { 523f, 659f, 784f, 1047f, 1319f, 1568f, 2093f };
+        static readonly float[] ArpWin = { 784f, 988f, 1175f };
+        static readonly float[] ArpLose = { 523f, 440f, 349f };
         static float Arp(float t, float[] notes, float step)
         {
             float s = 0;
