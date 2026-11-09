@@ -70,7 +70,7 @@ static class Worth
         return R.Earned;
     }
 
-    static readonly HashSet<string> OffRun = new HashSet<string> { "e_talk", "e_guard", "e_save", "e_used", "e_shop", "a_open", "a_auto", "a_read", "a_ins", "a_big", "q_insider", "q_front", "q_tour", "l_more", "l_luck", "l_free", "l_jack", "l_wild", "l_again", "x_bh_eco", "w_hub" };
+    static readonly HashSet<string> OffRun = new HashSet<string> { "e_talk", "e_guard", "e_save", "e_used", "e_shop", "q_tour", "l_more", "l_luck", "l_free", "l_jack", "l_wild", "l_again", "x_bh_eco", "w_hub" };
 
     // 앞 칸(선행 · 자리 부모의 그 칸 단계)을 채운다 — 바꿨으면 true
     static bool Fill(SweepState s, int i, int depth)

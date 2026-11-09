@@ -49,7 +49,7 @@ static class Program
 
     static void Main(string[] args)
     { { var infl = Environment.GetEnvironmentVariable("INFL"); if (infl != null) SweepSim.InflateK = double.Parse(infl, System.Globalization.CultureInfo.InvariantCulture); } { var bv = Environment.GetEnvironmentVariable("BILLV"); if (bv != null) { var q = bv.Split(','); for (int k = 0; k < q.Length && k < SweepSim.BillK.Length; k++) SweepSim.BillK[k] = double.Parse(q[k]); } } { var duev = Environment.GetEnvironmentVariable("DUEV"); if (duev != null) { var q = duev.Split(','); for (int k = 0; k < q.Length && k < SweepSim.Bills.Length; k++) SweepSim.Bills[k].due = int.Parse(q[k]); } }   // 🎓 11-08 청구서 BillK 통째 실험 if (double.TryParse(Environment.GetEnvironmentVariable("BILLK"), out double bk)) for (int q = 0; q < SweepSim.BillK.Length; q++) SweepSim.BillK[q] *= bk;   // 🎓 11-08 청구서 배율 · 첫 회사 빚 배수 실험
-        { double v; string e;   // 🏹 작살 숫자 맞추기용 — HARP=첫방,감소,반경,더튀기
+        { string e;   // 🏹 작살 숫자 맞추기용 — HARP=첫방,감소,반경,더튀기
           if ((e = Environment.GetEnvironmentVariable("HARP")) != null) { var p = e.Split(','); SweepSim.HarpoonFirst = double.Parse(p[0]); SweepSim.HarpoonDecay = double.Parse(p[1]); SweepSim.HarpoonHopBase = double.Parse(p[2]); SweepSim.HarpoonExtraN = double.Parse(p[3]); if (p.Length > 5) { SweepSim.HarpoonPerLv = double.Parse(p[4]); SweepSim.HarpoonPerPlanet = double.Parse(p[5]); } if (p.Length > 6) SweepSim.HarpoonBoomK = double.Parse(p[6]); } }
         SweepSim.BotEarn = double.TryParse(Environment.GetEnvironmentVariable("EARN"), out double be) ? be : 1;   // 🤖 10-18 사장님 「×3 말고 공속(연타)이 더 정확」 — 벌이 곱은 1, 대신 사장님 빌드 기록의 초당 누름으로 쏜다 (예전 ×3 · 09-26 첫 청구서 기록)
         if (Environment.GetEnvironmentVariable("RELAYOUT") == "1") Worth.Apply();                     // 📐 10-20 새 배치 시안 비교
@@ -125,7 +125,7 @@ static class Program
         foreach (var s in seeds) Run(s, verbose);
     }
 
-    public class Result { public bool won; public double minutes; public int bankrupt, bill; public double[] billAt = new double[13], planetAt = new double[12]; public List<double> bankAt = new List<double>(); public List<int> bankBill = new List<int>(); public double earn50, tree; public List<int>[] slack = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(), win = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(); }
+    public class Result { public bool won; public double minutes; public int bankrupt, bill; public double[] billAt = new double[13], planetAt = new double[12]; public List<double> bankAt = new List<double>(); public List<int> bankBill = new List<int>(); public double tree; public List<int>[] slack = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(), win = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(); }
     public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || nd.id == "e_quest") continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
     static bool quiet;
     public static Func<SweepSim, bool> ShopHook;
@@ -138,7 +138,6 @@ static class Program
         if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 255; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)
         var rng = new Random(seed * 31 + 1);
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
-        bool hold = false;
         var log = new List<string>();
         double earnX = double.TryParse(Environment.GetEnvironmentVariable("EARNX"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ex0) ? ex0 : 1;   // 🖱 11-08 사장님 「x3 도 필요 없을 것 같다 · 못하는 사람 기준」 — 기본 봇 = 못하는 사람(×1) · 사장님 봇은 EARNX=3 (관문 판단 넣고 몇 판째 몇 장 기준)
         double lastMain = 0;   // 🛰 11-08 지난 판 주포 피해 — 관문을 한 판에 깰 수 있나 판단
@@ -256,7 +255,7 @@ static class Program
                 retarget -= Dt;
                 var gj = gateRun ? sim.GateJunk : null;
                 if (gj != null) { tx = gj.x; ty = gj.y; double kg = Math.Min(1, Dt * 8); ax += (tx - ax) * kg; ay += (ty - ay) * kg; }
-                else if (!hold && sim.ClawR <= 0)
+                else if (sim.ClawR <= 0)
                 {
                     // 범위가 없을 땐 가까운 것 하나에 커서를 올려 둔다 (집게는 저절로 친다)
                     if (retarget <= 0) { retarget = 0.4; Nearest(sim, ax, ay, ref tx, ref ty); }
@@ -264,8 +263,8 @@ static class Program
                 }
                 else
                 {
-                    if (!hold && retarget <= 0) { retarget = 1.5; Densest(sim, rng, ref tx, ref ty); }
-                    double k = Math.Min(1, Dt * (hold ? 1.2 : 3)); ax += (tx - ax) * k; ay += (ty - ay) * k;
+                    if (retarget <= 0) { retarget = 1.5; Densest(sim, rng, ref tx, ref ty); }
+                    double k = Math.Min(1, Dt * 3); ax += (tx - ax) * k; ay += (ty - ay) * k;
                 }
                 // 블랙홀 스킬 — 칸이 있으면 가끔 빽빽한 곳에 연다 (3초 뒤 저절로 터진다)
                 bool cast = false;
@@ -273,7 +272,6 @@ static class Program
                 sim.Tick(Dt, ax, ay, true, cast);
                 while (sim.Events.Count > 0) sim.Events.Dequeue();
             }
-            hold = false;
             if (Environment.GetEnvironmentVariable("DBG") == "gate" && sim.S.bill < 4) Console.WriteLine($"  {Min(),5:0.0}분 청구서 {sim.S.bill} 관문판 {gateRun} 관문 {(sim.GateJunk != null ? sim.GateJunk.hp + "/" + sim.GateJunk.max : "-")} max {sim.S.gateMax:0} 돈 {sim.S.cash:0} 청구 {sim.BillAmount:0} 살칸없음 {CappedOut(sim)} 화력 {sim.Pow:0.0}");
             if (R.clean) { log.Add($"{Min(),6:0.0}분  ✨ 청산 출동 끝 — 빚 청산"); break; }
             if (Environment.GetEnvironmentVariable("DBG") == "first" && sim.M.company == 1 && sim.S.bill < 3) { int canN = 0, ownN = 0; double cmin = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { if (sim.S.lv[i] > 0) ownN++; if (sim.State(i) == NodeSt.Can) { canN++; double c = sim.TileCost(i); if (cmin == 0 || c < cmin) cmin = c; } } Console.WriteLine($"FIRST	{seed}	{sim.S.runs}	{Min():0.0}	{R.t:0}	{R.Earned:0}	{sim.S.cash:0}	{sim.S.bill}	{sim.BillAmount:0}	{sim.S.billDue}	{ownN}	{canN}	{cmin:0}"); }   // 🧭 11-01 첫 30분 실측

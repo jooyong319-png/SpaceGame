@@ -45,7 +45,7 @@ namespace SalvageRun.EditorTools
         static void Build()
         {
             acts = new List<System.Action<SweepGame>>();
-            string[] scenes = { "pro", "pro2", "re1", "re2", "stock", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "ev4b", "gate", "chain", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12" };
+            string[] scenes = { "pro", "pro2", "re1", "re2", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "ev4b", "gate", "chain", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12" };
             for (int lang = 0; lang < 2; lang++)
             {
                 int L = lang;
@@ -133,7 +133,7 @@ namespace SalvageRun.EditorTools
                     S.cash = 987654321012; S.debt = 123456789012; S.overdue = true; S.bill = SweepSim.Bills.Length - 1; S.hired = true;
                     g.hud.flow = 2;
                 });
-                foreach (int fl in new[] { 2, 4, 3, 5 }) { int ff = fl; acts.Add(g => { Close(g); g.hud.flow = ff; }); acts.Add(g => { }); }
+                foreach (int fl in new[] { 2, 3, 5 }) { int ff = fl; acts.Add(g => { Close(g); g.hud.flow = ff; }); acts.Add(g => { }); }
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.loanOpen = true; });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(0); });
                 // ∞ 10-10 무한 궤도 — 깊은 층 · 큰 돈(영어가 Qi 위 자릿수를 다 늘어놓았다)
