@@ -15,11 +15,12 @@ namespace SalvageRun.Orbit.Sim
         public static double Rad(Junk d) => Types[d.k].r * (d.sig == GateSig ? GateHitR : SigVis(d.sig));
         public const double GateK = 25;                                          // 관문 체력 = 큰 잔해 × GateK 와 한 판 피해 × GateRuns 중 큰 쪽 (첫 관문은 GateK0 · GateRuns0) · 11-09 옛 주석 「× 60」을 고침
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
-        public bool HasGate => Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
+        public bool AbyssRun => M.endless && R != null && R.abyss && !R.clean && !R.over;   // 🕳 11-10 무한 궤도 5층마다 심연 관문
+        public bool HasGate => AbyssRun || Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
         public int GateBill => Frontier + 1;                                     // 🛰 09-27 관문은 그 차례 청구서를 갚아야 나타난다 (행성 하나 ≈ 청구서 한 장 · 뒤쪽 관문이 줄줄이 깨지던 것)
-        public bool GateReady => HasGate && (S.bill >= GateBill || M.cleanReady);
-        public string GateName => HasGate ? GateNames[Frontier] : "";
-        public string NextName => HasGate ? Orbits[OrbitOrder[Frontier + 1]].name : "";
+        public bool GateReady => HasGate && (AbyssRun || S.bill >= GateBill || M.cleanReady);
+        public string GateName => AbyssRun ? Loc.T("심연 관문 ") + (M.abyssN + 1) : HasGate ? GateNames[Frontier] : "";
+        public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Frontier + 1]].name : "";
         public int GateMax { get { double want = GateHpNow; if (S.gateMax <= 0 || Frontier == 0 && S.gateMax > want) S.gateMax = want; return (int)Math.Min(2e9, Math.Round(S.gateMax)); } }   // 첫 관문은 옛 저장에 큰 값이 남아 있어도 새 값으로 줄인다
         double GateHpNow => Frontier == 0 ? Math.Max(Types[Big].hp * HpMul * GateK0, GateShotDmg * FuelMax / Gap * GateRuns0) : Math.Max(Types[Big].hp * HpMul * GateK, GateShotDmg * FuelMax / Gap * GateRuns);
         // 🛰 09-28 사장님 「초반 절대 못 깬다 — 위력 3만 찍어도 지구→달 관문을 부수게」: 지구 관문은 큰 잔해 × 7.5 (≈300) · 한 판 빔 피해의 120%.
@@ -40,7 +41,8 @@ namespace SalvageRun.Orbit.Sim
         }
         void SpawnGate()
         {
-            if (!HasGate || R.clean || S.orbit != OrbitOrder[Frontier]) return;
+            if (!HasGate || R.clean || !AbyssRun && S.orbit != OrbitOrder[Frontier]) return;
+            if (AbyssRun) { S.gateMax = 0; S.gateLines = 0; }                   // 🕳 체력은 이 출동 시점 화력으로 (GPT)
             var o = Orbits[S.orbit];
             if (GateMulti) { SpawnGates3(o); return; }                           // 👾 11-10 해왕성부터 관문 셋
             var g = Spawn(Big, Rnd(0, Math.PI * 2), (o.bi + Bo) / 2, Att.None, false, 0.35);
@@ -67,6 +69,7 @@ namespace SalvageRun.Orbit.Sim
         public bool SignHire() { if (S.hired) return false; S.hired = true; S.freeTix += 3; return true; }   // 🎟 계약 사은품 = 공짜 복권 세 장 (11-07 주식 끔 · 11-09 주식 코드 덜어냄)
         void GateBroken(Junk d)
         {
+            if (AbyssRun) { AbyssCleared(d); return; }                          // 🕳
             int next = OrbitOrder[Frontier + 1];
             Mark("first_gate");                                                 // 📍 진행 기록
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys++; S.gateStage = true;   // 🎁 이번 스테이지 보상은 한 구간 위

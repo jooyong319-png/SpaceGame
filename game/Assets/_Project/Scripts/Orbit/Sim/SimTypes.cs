@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit.Sim
         public int layout;                                               // 칸 배치 판 — 2 = 새 칸 12개가 맨 뒤 (09-25). 0 이면 옮겨 준다   // 🔩 가게 v2 — 오늘의 반값 칸 · 판마다 공짜 새로고침 · 🧃 소모품(다음 판)                             // 가게 진열 (Parts.Key = 열쇠)                                                   // ⚔ 장착한 무기 (0 집게 빔 · 1 레이저 · 2 번개)
         public double cash, billAmount = -1, creditPending, startedAt, debt;   // debt = 갚아야 할 빚 (대출 × 배수)
         public int runs, orbit, bill, billDue = 5, overRuns, contract = -1, loanN;
-        public double endBill; public int endDue, endD0; public bool endFail;   // ∞ 11-08 무한 궤도 유지비 — 기준 금액 · 남은 판 · 시작 층 · 못 냄
+        public double endBill; public int endDue, endD0; public bool endFail, endWaive;   // endWaive = 🕳 심연 관문 완파 — 다음 유지비 한 번 면제 (쌓이지 않음)   // ∞ 11-08 무한 궤도 유지비 — 기준 금액 · 남은 판 · 시작 층 · 못 냄
         public bool sdOn; public int sdStock, sdLev = 2, sdLast, sdSide = 1; public bool sdCatch; public double sdP0, sdStake, sdSpeed = 1, sdLastPay, sdClock, sdCandleT; public int sdCandles;   // 🎰 11-07 숏다운 — 걸려 있는 동안 (저장돼서 껐다 켜도 이어짐)   // loanN = 이 회사에서 받은 대출 횟수 (11-07 회사마다 3번)
         public bool overdue, rerolled;
         public bool hired;                                               // ✍ 할부 계약서에 서명했나 — 사은품 주식 (회사마다 · 10-02)
@@ -75,6 +75,7 @@ namespace SalvageRun.Orbit.Sim
         public int[] up = new int[SweepSim.UpCount];                      // 🛠 격납고 영구 강화 (09-26 사장님 「뱀서처럼」)
         public int ship, shipsOwned = 1;                                   // 🚀 고른 청소선 · 가진 배 (비트)
         public int company = 1, bankrupt, loans, bestChain, bestPack, totalRuns, scoops;
+        public int abyssN, abyssDown;                                          // 🕳 11-10 심연 관문 — 깬 세트 수 · 지금 세트에서 깬 관문(비트 · 못 깨면 다음 5층으로 이어짐)
         public int legend, depth, bestDepth; public bool endless;          // ★ 전설 경력(청산마다) · ∞ 무한 궤도 층 (09-24 사장님 12 · 26번)
         public double bestAuc;                                           // 고철 경매 최고 배수
         public List<string> perm = new List<string>();                    // 🔑 ◆ 핵심 칸 — 파산해도 남는다 (09-24 사장님 「열쇠가 떡벽」 → 파산하면 강해진다)
@@ -94,6 +95,7 @@ namespace SalvageRun.Orbit.Sim
     public class SweepRun
     {
         public double knotT, knotLeft, knotX, knotY, knotBoostT, revT, revWarn, revLeft, calT, calLeft, calX, calY, calHold, mainBoostT; public bool volleyBoost;   // 🪐 11-10 후반 특성 — 매듭 · 압력 반전 · 교정
+        public bool abyss;                                               // 🕳 이번 판이 심연 관문 판 (무한 궤도 5층마다)
         public bool gensUp; public int genAlive, breaches; public double genT = -1, genZap, breachT;   // 👾 보호막 생성기 — 깔았나 · 산 수 · 해제 횟수 · 재생성 · 번개 · 해제 남은 시간
         public bool sosUsed;                                             // ◆ 비상 보급로 — 이번 판에 불렀나
         public int spareN;                                               // ◇ 예비 포신 — 주 무기 발 수 (네 발마다)

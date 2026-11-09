@@ -37,7 +37,8 @@ namespace SalvageRun.Orbit.Sim
             while (Alive() < target) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
-            if (!clean && !M.endless && !Trial) SpawnGate();                            // 🛰 관문 — 가장 먼 행성에서만
+            r.abyss = M.endless && !clean && !Trial && M.depth > 0 && M.depth % 5 == 0;   // 🕳 무한 궤도 5층마다 심연 관문
+            if (!clean && (!M.endless || r.abyss) && !Trial) SpawnGate();                            // 🛰 관문 — 가장 먼 행성에서만
             if (Lv("q_rock") > 0 && !clean && !Trial && Rnd() < 0.35) r.rockT = Rnd(5, 12);
             // 사건 — 6~9초 한 번 · 판 길이(max) 24 이상이면 13~16초에 한 번 더 (11-09 옛 주석 10~14 · 22~26초를 코드에 맞춤)
             var ev = o.events;

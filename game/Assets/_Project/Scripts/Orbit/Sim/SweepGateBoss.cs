@@ -36,8 +36,8 @@ namespace SalvageRun.Orbit.Sim
         // ───────── 👾 11-10 관문 셋 · 이동 (사장님 「맵 위에 관문 3개 · 다 부숴야 · 맵을 이동하며」 · GPT 컨펌: 각 0.45 · 깬 것 저장 · 반지름 왕복 느리고 좁게)
         public const double GateShare = 0.45;                                   // 관문 하나 체력 = GateMax × 0.45 (셋 합 1.35배)
         static readonly double[] Gate3Ws = { 0.9, -0.7, 1.2 };                   // 서로 다른 속도 · 방향
-        public bool GateMulti => HasGate && Frontier >= 7;
-        int GateDownBits { get { if (S.gateDownAt != Frontier) { S.gateDown = 0; S.gateDownAt = Frontier; } return S.gateDown; } }   // 관문 구역이 바뀌면 기록을 비운다
+        public bool GateMulti => AbyssRun || HasGate && Frontier >= 7;
+        int GateDownBits { get { if (AbyssRun) return M.abyssDown; if (S.gateDownAt != Frontier) { S.gateDown = 0; S.gateDownAt = Frontier; } return S.gateDown; } }   // 관문 구역이 바뀌면 기록을 비운다
         public bool GateIsDown(int i) => (GateDownBits >> i & 1) != 0;
         public int GateDownCount { get { int n = 0; for (int i = 0; i < 3; i++) if (GateIsDown(i)) n++; return n; } }
         public int GateMax1 => Math.Max(1, (int)Math.Round(GateMax * GateShare));
@@ -64,11 +64,19 @@ namespace SalvageRun.Orbit.Sim
 
         void GatePartBroken(Junk d)
         {
-            S.gateDown = GateDownBits | 1 << d.grp;
+            if (AbyssRun) M.abyssDown |= 1 << d.grp; else S.gateDown = GateDownBits | 1 << d.grp;
             Emit(SwEv.Ring, d.x, d.y, 160, 2);
             Emit(SwEv.Pop, d.x, d.y - 30, 0, 5, Loc.T("관문 파괴 ") + GateDownCount + "/3");
         }
 
+        /// <summary>🕳 11-10 심연 관문 셋을 다 깼다 — 코어 +2 (5층 보급 +1 과 합해 +3) · 다음 유지비 한 번 면제 · 기록 (GPT 컨펌)</summary>
+        void AbyssCleared(Junk d)
+        {
+            M.abyssN++; M.abyssDown = 0; S.keys += 2; S.endWaive = true; Mark("abyss_" + M.abyssN);
+            Emit(SwEv.Ring, d.x, d.y, 200, 2);
+            Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("심연 관문 돌파 · 코어 +2 · 다음 유지비 면제"));
+            AddNews(null, Loc.T("심연 관문 ") + M.abyssN + Loc.T(" 돌파"), Loc.T("무한 궤도 ") + M.depth + Loc.T("층의 관문 셋이 부서졌다. 케슬러가 유지비 한 번을 눈감아 주기로 했다."));
+        }
         void GateMoveTick()
         {
             if (!GateMulti || R == null) return;

@@ -2771,3 +2771,9 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 반전 전탄 ×1.6	Flip volley x1.6
 <size=12><b><color=#ffffff>반전 · 전탄 ×1.6</color></b></size>	<size=12><b><color=#ffffff>Flip · volley x1.6</color></b></size>
 <size=11><color=#ffc27a>반전 예고</color></size>	<size=11><color=#ffc27a>Flip incoming</color></size>
+심연 관문 	Abyss Gate 
+코어 +2 · 유지비 한 번 면제	Core +2 · one upkeep waived
+심연 관문 돌파 · 코어 +2 · 다음 유지비 면제	Abyss Gate broken · Core +2 · next upkeep waived
+ 돌파	 broken
+층의 관문 셋이 부서졌다. 케슬러가 유지비 한 번을 눈감아 주기로 했다.	: all three gates are down. Kessler will waive one upkeep bill.
+유지비 면제 · 심연 관문	Upkeep waived · Abyss Gate

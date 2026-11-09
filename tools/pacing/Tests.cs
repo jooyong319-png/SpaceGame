@@ -248,6 +248,23 @@ static class Tests
         if (sim.M.depth != d0 + 6) Fail($"층이 안 늘어남 {d0} → {sim.M.depth}");
         if (!(sim.HpMul > hp0)) Fail("층이 늘어도 체력이 그대로");
         Console.WriteLine($"   {d0}층 → {sim.M.depth}층 · 체력 ×{sim.HpMul / hp0:0.0}");
+        // 🕳 11-10 심연 관문 — 5층마다 관문 셋 · 하나 깨면 다음 세트로 이어짐 · 셋 다 깨면 코어 +2 · 유지비 한 번 면제
+        while (sim.M.depth % 5 != 0) { sim.StartRun(); EndRunNow(sim); }
+        sim.StartRun();
+        int n0 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n0++;
+        if (!sim.AbyssRun || n0 != 3) Fail($"심연 관문 판인데 관문 셋이 아님 (판 {sim.AbyssRun} · {n0})");
+        sim.DebugBreakGate(); EndRunNow(sim);
+        if (sim.M.abyssDown == 0) Fail("심연 관문 하나 깬 기록이 안 남음");
+        while (sim.M.depth % 5 != 0) { sim.StartRun(); if (sim.AbyssRun) Fail("5층이 아닌데 심연 관문 판"); EndRunNow(sim); }
+        sim.StartRun(); int k0 = sim.S.keys, a0 = sim.M.abyssN;
+        int n1 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n1++;
+        if (n1 != 2) Fail($"못 깬 심연 세트가 이어지지 않음 (남은 {n1})");
+        while (sim.DebugBreakGate()) { }
+        if (sim.M.abyssN != a0 + 1 || sim.S.keys < k0 + 2 || !sim.S.endWaive) Fail($"심연 관문 돌파 보상 안 됨 (세트 {sim.M.abyssN} · 코어 +{sim.S.keys - k0} · 면제 {sim.S.endWaive})");
+        EndRunNow(sim);
+        for (int i = 0; i < 4 && sim.S.endWaive; i++) { sim.StartRun(); double c0 = sim.S.cash; var R = sim.R; R.fuel = 0; long t = 0; while (!R.over && ++t < 20000) { sim.Tick(0.05, 480, 300, false, false); while (sim.Events.Count > 0) sim.Events.Dequeue(); } if (!sim.S.endWaive && sim.S.cash < c0 - 0.5 && sim.R.Earned <= 0) Fail("유지비 면제인데 돈이 나감"); }
+        if (sim.S.endWaive) Fail("유지비 면제가 안 쓰임");
+        if (sim.S.endFail || !sim.M.endless) Fail("면제 뒤 무한 궤도가 끝남");
     }
 
     // 6 — 회사 여러 대를 연달아 파산 · 파산 뒤 다시 불러와도 칸이 그대로인가

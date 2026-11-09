@@ -13,7 +13,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public static readonly string[] TraitName = { "", Loc.T("위성 줄"), Loc.T("월면 금고"), Loc.T("폭풍 속 탐사차"), Loc.T("광맥 소행성"), Loc.T("대적점"), Loc.T("고리 얼음 덩이"), Loc.T("결정 공명"), Loc.T("돌풍"), Loc.T("혜성 통과"), Loc.T("중력 매듭"), Loc.T("압력 반전"), Loc.T("심우주 교정") };
         public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 10; case 10: return 11; case 11: return 12; case 8: return 9; default: return 0; } }
-        public int Trait => R == null || R.clean ? 0 : TraitOf(S.orbit);
+        public int Trait => R == null || R.clean ? 0 : M.endless ? 10 + M.depth % 3 : TraitOf(S.orbit);   // 🕳 무한 궤도는 후반 특성 셋이 층마다 돌아감
 
         // 🔴 목성 대적점 — 화면이 읽는다
         public const double SpotR = 70;

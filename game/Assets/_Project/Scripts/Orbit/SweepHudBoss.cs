@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit
             if (bossLag < f) bossLag = f;
             bossShake -= dt; bossFlash -= dt; bossPop -= dt; bossIn = Mathf.Min(1, bossIn + dt / 0.15f);
 
-            float W = Mathf.Min(440, vw - 560) * bossIn, H = 14, top = evWarnT > 0 ? 96 : 40;
+            float W = Mathf.Min(440, vw - 560) * bossIn, H = 14, top = (evWarnT > 0 ? 96 : 40) + (sim.M.endless ? 26 : 0);   // 무한 궤도는 위 줄에 층 표시가 붙어 연료 바가 밀린다 — 한 줄 아래
             float sx = bossShake > 0 && !reduceMotion ? (Time.frameCount % 2 == 0 ? -2 : 2) : 0;
             var bar = new Rect(vw / 2 - W / 2 + 30 + sx, top, W, H);   // 왼쪽 연료 바 · 돈과 안 겹치게 조금 오른쪽
             // 이름 · 잔여 체력
@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit
             int lines = sim.GateLines1, down = sim.GateDownCount;
             var R = sim.R; Junk focus = null; double best = double.MaxValue;
             if (R != null) for (int i = 0; i < 3; i++) { var g = sim.GateOf(i); if (g == null) continue; double dx = g.x - R.ax, dy = g.y - R.ay, dd = dx * dx + dy * dy; if (dd < best) { best = dd; focus = g; } }
-            float W = Mathf.Min(400, vw - 600), H = 10, top = evWarnT > 0 ? 96 : 40, x0 = vw / 2 - W / 2 + 30;
+            float W = Mathf.Min(400, vw - 600), H = 10, top = (evWarnT > 0 ? 96 : 40) + (sim.M.endless ? 26 : 0), x0 = vw / 2 - W / 2 + 30;
             Lbl(new Rect(x0, top - 22, W, 20), "<size=14><color=#ffb36b>" + sim.GateName + "</color></size> <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>", label);
             Lbl(new Rect(x0, top - 21, W + 90, 20), "<size=12><color=#ffb36b>" + Loc.T("파괴 ") + down + "/3</color></size>", cost);
             for (int i = 0; i < 3; i++)
