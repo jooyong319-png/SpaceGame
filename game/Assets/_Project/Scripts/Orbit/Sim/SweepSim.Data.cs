@@ -641,36 +641,6 @@ namespace SalvageRun.Orbit.Sim
         public double ScatterR => (38 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));   // 산탄 — 처음부터 넓다
 
         // ───────────────────────── 의뢰 (§4-4) — kind: 0 금고 1 연료통 2 조각 3 위성 4 연쇄 5 탱크 6 압축 7 큰 잔해 8 압류
-        public struct Contract { public int orbit, kind, target; public string text; }
-        public static readonly Contract[] Contracts =
-        {
-            new Contract { orbit = 0, kind = 0, target = 2,   text = Loc.T("금고 위성 2개") },
-            new Contract { orbit = 0, kind = 1, target = 6,   text = Loc.T("로켓 동체 6개") },
-            new Contract { orbit = 0, kind = 2, target = 150, text = Loc.T("조각 150개") },
-            new Contract { orbit = 0, kind = 3, target = 20,  text = Loc.T("죽은 위성 20개") },
-            new Contract { orbit = 1, kind = 0, target = 5,   text = Loc.T("금고 위성 5개") },
-            new Contract { orbit = 1, kind = 2, target = 250, text = Loc.T("조각 250개") },
-            new Contract { orbit = 1, kind = 3, target = 30,  text = Loc.T("죽은 위성 30개") },
-            new Contract { orbit = 2, kind = 4, target = 40,  text = Loc.T("연쇄 40") },
-            new Contract { orbit = 2, kind = 5, target = 15,  text = Loc.T("폭발 탱크 15개") },
-            new Contract { orbit = 2, kind = 6, target = 25,  text = Loc.T("한 번에 25개 압축") },
-            new Contract { orbit = 3, kind = 7, target = 3,   text = Loc.T("큰 잔해 3개") },
-            new Contract { orbit = 3, kind = 4, target = 150, text = Loc.T("연쇄 150") },
-            new Contract { orbit = 3, kind = 6, target = 60,  text = Loc.T("한 번에 60개 압축") },
-            new Contract { orbit = 4, kind = 0, target = 12,  text = Loc.T("금고 위성 12개") },
-            new Contract { orbit = 4, kind = 4, target = 200, text = Loc.T("연쇄 200") },
-            new Contract { orbit = 4, kind = 7, target = 4,   text = Loc.T("큰 잔해 4개") },
-            new Contract { orbit = 5, kind = 2, target = 400, text = Loc.T("조각 400개") },
-            new Contract { orbit = 5, kind = 5, target = 20,  text = Loc.T("폭발 탱크 20개") },
-            new Contract { orbit = 5, kind = 4, target = 100, text = Loc.T("연쇄 100") },
-            new Contract { orbit = 6, kind = 0, target = 14,  text = Loc.T("금고 위성 14개") },
-            new Contract { orbit = 6, kind = 4, target = 250, text = Loc.T("연쇄 250") },
-            new Contract { orbit = 7, kind = 3, target = 60,  text = Loc.T("죽은 위성 60개") },
-            new Contract { orbit = 7, kind = 7, target = 5,   text = Loc.T("큰 잔해 5개") },
-            new Contract { orbit = 8, kind = 0, target = 18,  text = Loc.T("금고 위성 18개") },
-            new Contract { orbit = 8, kind = 4, target = 300, text = Loc.T("연쇄 300") },
-            new Contract { orbit = -1, kind = 8, target = 5,  text = Loc.T("압류 딱지 5개") },
-        };
 
     }
 }

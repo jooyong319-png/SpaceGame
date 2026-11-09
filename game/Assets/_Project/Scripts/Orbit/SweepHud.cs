@@ -216,7 +216,6 @@ namespace SalvageRun.Orbit
             VolumeButton();
         }
 
-        SweepRun cardRun; bool cardOk; float cardFlash;
         // 🧭 안내 띠 — 새 방이 생기거나 처음 들어갈 때 한 번 (09-24 사장님 32번 「사면 자연스럽게 이용하게」)
         string guideMsg; float guideT; int guideRoom = -1;   // 11-04 방 전용 안내는 그 방을 나가면 끝
         public void Guide(string msg) { guideMsg = msg; guideT = 6f; guideRoom = -1; OrbitSfx.Play("supply", 0.6f); }

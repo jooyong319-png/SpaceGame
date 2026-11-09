@@ -846,9 +846,6 @@ namespace SalvageRun.Orbit.Sim
                 }
                 if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 · 심연 보급"), Loc.T("깊은 궤도에서 낡은 코어 하나가 떠올랐다. (코어 +1)")); }
             }
-            var c = CurContract;
-            if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }
-            if (c != null && ContractProgress(r) >= c.Value.target) { r.contractOk = true; r.bonus = Math.Ceiling(r.Earned * (0.25 + 0.1 * Lv("e_quest"))); S.cash += r.bonus; }
             double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; }   // 🧬 돈 2단계 +2%
             if (S.bill < Bills.Length)
             {
@@ -862,7 +859,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (r.cut > 0) LogLoan(1, r.cut);
             S.lastClaw = r.earnClaw; S.lastDrone = r.earnDrone; S.lastBlast = r.earnBlast; S.runEarn.Add(r.earnClaw + r.earnDrone + r.earnBlast); if (S.runEarn.Count > 6) S.runEarn.RemoveAt(0); S.lastBroke = r.broke; S.lastChain = r.chainBest;
-            S.lastContract = r.contractText == null ? 0 : r.contractOk ? 1 : 2;
+            S.lastContract = 0;   // 의뢰 없음 (11-09 의뢰 코드 삭제 · 저장 필드는 그대로)
             LottoDraw();                                                // 🎱 추첨 날이면
             if (!R.clean && R.Earned > 0) S.runAvg = S.runAvg <= 0 ? R.Earned : S.runAvg * 0.6 + R.Earned * 0.4;   // 💰 가게 값 기준
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;

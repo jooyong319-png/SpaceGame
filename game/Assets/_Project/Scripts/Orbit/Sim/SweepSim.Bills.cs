@@ -59,27 +59,8 @@ namespace SalvageRun.Orbit.Sim
 
         public void SetOrbit(int i) { if (R.over && i >= 0 && i < Orbits.Length && Open(i) && i != S.orbit) { S.orbit = i; RollContract(); Preview(); } }
 
-        public void RollContract()
-        {
-            if (!ContractsOn) { S.contract = -1; return; }
-            var pool = new List<int>();
-            for (int i = 0; i < Contracts.Length; i++)
-                if (Contracts[i].orbit == S.orbit) pool.Add(i);                  // 압류 딱지 의뢰(orbit -1)는 추심선이 쉬어서 뺐다 — 딱지가 안 붙으니 못 이룬다
-            int prev = S.contract;
-            for (int t = 0; t < 6; t++) { S.contract = pool[rng.Next(pool.Count)]; if (S.contract != prev || pool.Count == 1) break; }
-        }
+        public void RollContract() => S.contract = -1;                         // 의뢰는 09-26 없앴다 (사장님 「의미 없다」) · 11-09 코드째 삭제 — 「의뢰 없음」만 남김
 
-        public bool Reroll() { if (!R.over || S.rerolled || !ContractsOn) return false; S.rerolled = true; RollContract(); return true; }
-
-        public int ContractProgress(SweepRun r)
-        {
-            var c = CurContract; if (c == null) return 0;
-            switch (c.Value.kind)
-            {
-                case 0: return r.cVault; case 1: return r.cFuel; case 2: return r.cChip; case 3: return r.cSat;
-                case 4: return r.chainBest; case 5: return r.cTank; case 6: return r.packBest; case 7: return r.cBig; default: return r.cTag;
-            }
-        }
 
         // ───────────────────────── 뉴스 — 궤도일보 (§11)
         public struct Story { public string id, kind, head, body; }

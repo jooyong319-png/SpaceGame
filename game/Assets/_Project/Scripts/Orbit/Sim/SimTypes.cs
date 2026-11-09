@@ -98,9 +98,8 @@ namespace SalvageRun.Orbit.Sim
         public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn, collector;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)
-        public bool over, holding, clean, contractOk;
+        public bool over, holding, clean;
         public double earnClaw, earnDrone, earnBlast, cut, toBill, bonus, interest;
-        public string contractText; public int contractProg, contractTarget;     // 지난 판 의뢰 — 결산에 성공/실패를 보여 준다
         public int cVault, cFuel, cChip, cSat, cTank, cBig, cTag;
         public int cleanKills, cleanGoal = 1; public double dmgDone, lastShot = -9;
         public int tapCombo; public double lastPress = -9, spin;

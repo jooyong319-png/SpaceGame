@@ -73,7 +73,6 @@ namespace SalvageRun.Orbit.Sim
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             if (ShopOpen && (S.shop == null || S.shop.Count == 0)) RollShop();
             if (M.news.Count == 0) AddNews("first_run");
-            if (ContractsOn && (S.contract < 0 || S.contract < Contracts.Length && Contracts[S.contract].orbit < 0)) RollContract();     // 의뢰가 비었거나 이제 없는 압류 딱지 의뢰면 새로
             if (S.inRun)
             {   // 🔌 10-31 출동 중에 꺼졌다 — 그 판은 끝난 것으로: 기한 한 판 · 깬 관문의 항로 (같은 관문을 또 깨면 보상이 두 번이었다)
                 S.inRun = false;
@@ -180,7 +179,6 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         public static readonly bool NoBlackBox = true;                         // 📼 11-07 사장님 「블랙박스 · 특종 의미 없다」 — 블랙박스 안 나옴 · 제보망 칸 뺌 (되살리려면 false)
-        public bool ContractsOn => false;                                       // 의뢰는 없앴다 (09-26 사장님 「의미 없다」) — e_quest 칸은 트리에서 뺀다
         public static bool Retired(int i) { var id = Nodes[i].id; return id == "l_more" || id == "c_breath" || id == "e_bounty" || id == "q_lazy" || id == "q_tour" || NoBlackBox && id == "e_tip" || StockNodes.Contains(id) || id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus"); }   // 11-05 분열탄 · 영구 동토 뺌 (분열탄선 · 냉동 빔과 겹침)   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
         public bool BigsOn => S.orbit >= 2;                              // 큰 잔해는 화성부터 (행성의 성격)
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
