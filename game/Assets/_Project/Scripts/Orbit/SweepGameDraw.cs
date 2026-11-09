@@ -120,6 +120,7 @@ namespace SalvageRun.Orbit
                 float dmg = 1f - (float)d.hp / Mathf.Max(1, d.max);
                 if (d.max > 1) c = Color.Lerp(c, new Color(0.3f, 0.26f, 0.24f), dmg * 0.55f);   // 금 간 만큼 어두워진다
                 if (d.frz > 0) c = Color.Lerp(c, Ice, 0.75f);                      // 냉동 빔 — 언 것
+                if (d.sig == SweepSim.GateSig && sim.GateBoost) c = Color.Lerp(c, sim.Trait == 5 ? new Color(1f, 0.45f, 0.3f) : new Color(0.55f, 0.85f, 1f), 0.35f + 0.2f * Mathf.Sin(t * 8));   // 🪐 11-09 대적점 안 · 돌풍 중 — 관문 피해 ×1.5 (붉게 / 바람빛으로 깜빡)
                 if (d.hit > 0) c = Color.white;
                 c.a = (float)d.fade;
                 v.color = c;

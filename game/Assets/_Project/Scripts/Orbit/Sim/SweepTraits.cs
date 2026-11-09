@@ -145,9 +145,21 @@ namespace SalvageRun.Orbit.Sim
         }
 
         // 부순 뒤 (Kill 이 부른다)
+        /// <summary>🪐 11-09 특성 ↔ 관문 (GPT 제안 · 컨펌) — 목성: 관문이 대적점 안 · 해왕성: 돌풍 동안 관문 피해 ×1.5 (화면이 관문에 표시)</summary>
+        public bool GateBoost { get { var g = GateJunk; return g != null && GateReady && (Trait == 5 && InSpot(g) || Trait == 8 && GustOn); } }
+        /// <summary>🪐 11-09 특성 잔해(무리는 첫 하나만)를 부수면 관문 최대 체력 5% 를 번개로 (GPT 8% → 봇 20씨앗으로 5%)</summary>
+        void TraitGateChip(Junk d)
+        {
+            var g = GateJunk; if (g == null || g.dead || !GateReady) return;
+            Emit(SwEv.Bolt, d.x, d.y, 1, 1, null, g.x, g.y);
+            int dmg = Math.Max(1, (int)Math.Ceiling(g.max * 0.05)), sv = dmgCat; dmgCat = 12;   // 고정 5% — Hit 의 전탄 · 빙결 · 강화 배수를 안 거친다 (GPT)
+            Tally(Math.Min(dmg, Math.Max(0, g.hp)), 2); g.hp -= dmg; g.hit = 0.15; GateHit(g); if (g.hp <= 0) Kill(g, 2, 1);
+            dmgCat = sv;
+        }
         void TraitOnKill(Junk d)
         {
             var r = R;
+            if (d.sig >= 1 && d.sig <= 9 && d.sig != 5 && d.sig != 8) TraitGateChip(d);   // 위성 줄 · 결정은 뒤따라 터지는 것(sig 10)이 안 센다 — 무리당 한 번
             switch (d.sig)
             {
                 case 1:   // 위성 줄 — 가까운 순서로 차례로
