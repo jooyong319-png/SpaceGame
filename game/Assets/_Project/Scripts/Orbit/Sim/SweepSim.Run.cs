@@ -29,10 +29,7 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < nfuel; i++) r.pods.Add(new Pod { kind = 0, t = 5 + i * 5 });
             R = r; TraitStart();
             var o = Orbits[S.orbit];
-            var forms = o.forms;
-            int nf = Math.Min(forms.Length, 2 + (Rnd() < 0.5 ? 1 : 0));
-            if (FormationsOn) for (int i = 0; i < nf; i++) Formation(forms[i], i * 2.1 + Rnd(0, 1.5));   // 11-07 사장님 B안 — 무리 없이 흩어지게
-            if (FormationsOn && S.runs == 1 && M.company == 1) { Formation(0, 0.5); Formation(0, 1.0); }   // 첫 판 — 커서 가까이 무리 둘 (§10)
+            Rnd();                                                              // 🎲 11-09 잔해 무리 개수를 뽑던 자리 — 무리는 11-07 B안으로 껐고 코드는 뺐지만 난수 한 번은 그대로 (판 결과 · 봇 씨앗 유지)
             int target = clean ? JunkCap : JunkTarget;   // 10-25 청산 출동도 상한 (400 → 200 · 값은 JunkCapMul ×2)
             while (Alive() < target) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;
@@ -195,42 +192,18 @@ namespace SalvageRun.Orbit.Sim
             return d;
         }
 
-        public static bool FormationsOn = false;                               // 🧹 11-07 사장님 「쓰레기가 뭉쳐 있다」 → B안: 무리(덩어리) 없이 전부 흩어져 나온다 · 호송대 이벤트는 그대로 · 되살리려면 true
-        public static int FormRoom = 14;                                        // 가장 큰 무리(위성 하나 + 조각 열셋) · 봇 FORMROOM 비교용
-        int FormSize(int kind) => kind == 0 ? 14 : kind == 1 ? 8 : kind == 2 ? 6 : kind == 3 ? 7 + (Lv("e_convoy") >= 2 ? 1 : 0) + (Lv("e_convoy") >= 3 ? 5 : 0) : 12;
-        void Formation(int kind, double a0)
-        {
-            var o = Orbits[S.orbit]; double mid = (o.bi + Bo) / 2;
-            switch (kind)
-            {
-                case 0: Spawn(Sat, a0, mid, null, false, 1); for (int i = 0; i < 13; i++) Spawn(Chip, a0 + Rnd(-0.11, 0.11), mid + Rnd(-22, 22), Att.None, false, 1); break;
-                case 1: for (int i = 0; i < 8; i++) Spawn(TankOn ? Tank : Sat, a0 + i * 0.1, mid + 12, Att.None, false, 1); break;
-                case 2:
-                {
-                    var ring = new Junk[6];
-                    for (int i = 0; i < 6; i++) { double an = i / 6.0 * Math.PI * 2; ring[i] = Spawn(Sat, a0 + Math.Cos(an) * 0.15, mid + Math.Sin(an) * 38, Att.Cable, false, 1); }
-                    for (int i = 0; i < 6; i++) { ring[i].link1 = ring[(i + 1) % 6]; ring[i].link2 = ring[(i + 5) % 6]; }
-                    break;
-                }
-                case 3:
-                {   // 🚚 09-26 사장님 「궤도 안 타고 쭉 지나가서 못 먹을 수도」 — 화면 위쪽을 한쪽에서 다른 쪽으로, 놓치면 빠져나간다
-                    bool ltr = Rnd() < 0.5; double y0 = EY - Bo * Tilt * Rnd(0.55, 0.85), vx = (ltr ? 1 : -1) * 190, x0 = ltr ? -30 : 990;
-                    Emit(SwEv.EvAt, ltr ? 90 : 870, y0, 70, 3, ltr ? "▶" : "◀");                              // 📍 10-10 들어오는 쪽에 표적
-                    const double gapV = 50;                                         // 10-31 금고 간격 30 → 50 — 뒤쪽이 지워져 둘만 올 때 맞춘 값이라 다섯이 오니 고리가 겹쳐 금고를 가렸다
-                    for (int i = 0; i < 5; i++) { var v = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * i * gapV, y0 + Rnd(-8, 8), vx, 0, 99); v.convoy = true; }
-                    var e1 = SpawnFree(Sat, x0 + (ltr ? 1 : -1) * 30, y0, vx, 0, 99, Att.Armor); e1.convoy = true;
-                    var e2 = SpawnFree(Sat, x0 - (ltr ? 1 : -1) * (gapV * 5), y0, vx, 0, 99, Att.Armor); e2.convoy = true;
-                    int cv = Lv("e_convoy");
-                    if (cv >= 2) { var bg = SpawnFree(Big, x0 - (ltr ? 1 : -1) * gapV * 2, y0 - 26, vx, 0, 99); bg.convoy = true; }   // 🚚 큰 금고 컨테이너 (잔해로)
-                    if (cv >= 3) for (int i = 0; i < 5; i++) { var v2 = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * (i * gapV + gapV / 2), y0 + 44 + Rnd(-6, 6), vx, 0, 99); v2.convoy = true; }   // 두 줄
-                }
-                    break;
-                case 4:
-                    Spawn(BigsOn || R.clean ? Big : Rocket, a0, mid, IceOn ? Att.Ice : Att.None, false, 1);
-                    Spawn(BigsOn || R.clean ? Big : Rocket, a0 + 0.2, mid + 18, DetOn ? Att.Det : Att.None, false, 1);
-                    for (int i = 0; i < 10; i++) Spawn(Rnd() < 0.5 ? Sat : Rocket, a0 + Rnd(-0.2, 0.4), mid + Rnd(-40, 40), Rnd() < 0.3 ? Att.Armor : DetOn && Rnd() < 0.3 ? Att.Det : Att.None, false, 1);
-                    break;
-            }
+        /// <summary>🚚 호송대 사건 — 금고 위성 줄이 화면 위쪽을 가로질러 지나간다 · 놓치면 빠져나감 (11-09 잔해 무리를 빼며 Formation(3) 에서 떼어 냄)</summary>
+        void Convoy()
+        {   // 🚚 09-26 사장님 「궤도 안 타고 쭉 지나가서 못 먹을 수도」 — 화면 위쪽을 한쪽에서 다른 쪽으로, 놓치면 빠져나간다
+            bool ltr = Rnd() < 0.5; double y0 = EY - Bo * Tilt * Rnd(0.55, 0.85), vx = (ltr ? 1 : -1) * 190, x0 = ltr ? -30 : 990;
+            Emit(SwEv.EvAt, ltr ? 90 : 870, y0, 70, 3, ltr ? "▶" : "◀");                              // 📍 10-10 들어오는 쪽에 표적
+            const double gapV = 50;                                         // 10-31 금고 간격 30 → 50 — 뒤쪽이 지워져 둘만 올 때 맞춘 값이라 다섯이 오니 고리가 겹쳐 금고를 가렸다
+            for (int i = 0; i < 5; i++) { var v = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * i * gapV, y0 + Rnd(-8, 8), vx, 0, 99); v.convoy = true; }
+            var e1 = SpawnFree(Sat, x0 + (ltr ? 1 : -1) * 30, y0, vx, 0, 99, Att.Armor); e1.convoy = true;
+            var e2 = SpawnFree(Sat, x0 - (ltr ? 1 : -1) * (gapV * 5), y0, vx, 0, 99, Att.Armor); e2.convoy = true;
+            int cv = Lv("e_convoy");
+            if (cv >= 2) { var bg = SpawnFree(Big, x0 - (ltr ? 1 : -1) * gapV * 2, y0 - 26, vx, 0, 99); bg.convoy = true; }   // 🚚 큰 금고 컨테이너 (잔해로)
+            if (cv >= 3) for (int i = 0; i < 5; i++) { var v2 = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * (i * gapV + gapV / 2), y0 + 44 + Rnd(-6, 6), vx, 0, 99); v2.convoy = true; }   // 두 줄
         }
 
         // ───────────────────────── 한 걸음
@@ -290,11 +263,9 @@ namespace SalvageRun.Orbit.Sim
             }
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
             r.junk.RemoveAll(d => d.dead && !r.packed.Contains(d));
-            int target = r.clean ? JunkCap : JunkTarget, alive = Alive(), fill = r.clean || !FormationsOn ? target : Math.Max(target / 2, target - FormRoom);   // 🧹 10-26 평소 잔해는 무리 하나 들어올 자리를 비워 두고 채운다 — 상한에서 멈춘 무리가 거의 안 나왔다
+            int target = r.clean ? JunkCap : JunkTarget, alive = Alive(), fill = target;   // 🧹 10-26 평소 잔해는 무리 하나 들어올 자리를 비워 두고 채운다 — 상한에서 멈춘 무리가 거의 안 나왔다
             r.refill = Math.Min(6, r.refill + dt * target * RefillRate);
             while (alive < fill && r.refill >= 1) { Spawn(-1, -1, -1, null, true); alive++; r.refill -= 1; }
-            r.formT -= dt;
-            if (FormationsOn && r.formT <= 0) { r.formT = 9; var f = Orbits[S.orbit].forms; int fk = f[rng.Next(f.Length)]; if (alive + FormSize(fk) <= target + FormOver) Formation(fk, Rnd(0, Math.PI * 2)); }   // 10-26 사장님 결정 2B — 무리도 상한 안에서만
 
             if (r.fuel <= 0 && !r.clean && Part("revive") > 0 && !r.revived && r.endT <= 0) { r.revived = true; r.fuel = 3; Emit(SwEv.Pop, EX, EY - 140, 0, 1, Loc.T("방패 작동! 연료 +3초")); Emit(SwEv.SkillReady, EX, EY, 3); }   // 🛡 방패 선체
             if (r.fuel <= 0 && !r.holding && r.pend.Count == 0)
@@ -381,7 +352,7 @@ namespace SalvageRun.Orbit.Sim
                 }
                 case 2: r.stormLeft = 55; r.stormT = 0; r.stormX = 1010; break;   // 11-07 사장님 「좀 더 많이 떨구던가 · 더 강화」 — 40개(배가 화면 가운데까지) → 55개(왼쪽 끝까지)   // 🌪 10-17 사장님 「정말 큰 무언가랑 자잘한 것들이 오른쪽에서 왼쪽으로 슥」
 
-                case 3: Formation(3, Rnd(0, Math.PI * 2)); break;
+                case 3: Rnd(0, Math.PI * 2); Convoy(); break;   // 각도 난수 한 번은 예전처럼 먼저 (안 쓰지만 판 결과 유지)
             }
         }
 

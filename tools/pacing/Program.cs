@@ -67,8 +67,6 @@ static class Program
         if (double.TryParse(Environment.GetEnvironmentVariable("BHC"), out double bhc)) SweepSim.BhCostK = bhc;   // 💰 블랙홀 줄 칸 값
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (double.TryParse(Environment.GetEnvironmentVariable("FORMVAL"), out double fv)) SweepSim.FormValK = fv;
-        if (int.TryParse(Environment.GetEnvironmentVariable("FORMROOM"), out int fr)) SweepSim.FormRoom = fr;
-        if (int.TryParse(Environment.GetEnvironmentVariable("FORMOVER"), out int fo)) SweepSim.FormOver = fo;   // 🧹 10-26 무리 상한 넘침 비교
         if (double.TryParse(Environment.GetEnvironmentVariable("LOANMULT"), out double lm)) SweepSim.LoanMult = lm;
         if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 6; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && SweepSim.ZoneNeed(i)) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + ":" + SweepSim.Nodes[i].first); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" ", ids)); } return; }
         if (args.Length > 0 && args[0] == "zonecost")

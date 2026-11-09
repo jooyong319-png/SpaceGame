@@ -43,3 +43,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 무한 칸(Infinite, 09-26 없앰) · 가지 열기(BranchOpen, 늘 참) 분기 삭제 — sim · 정비고 · pacing (가지 잠금 안내 글 BranchNeed 는 화면 그대로 두려고 남김) · 봇 결과 같음 · 정비고 설명 글자 전후 0
 - 11-09 의뢰(ContractsOn, 09-26 없앰) 코드 삭제 — 의뢰 데이터 27개 · 다시 굴리기 · 진행도 · 정산 · 의뢰 카드 · 조종실 의뢰 줄. RollContract 는 「의뢰 없음」 한 줄로 남김(부르는 곳 그대로) · 저장 필드 contract · rerolled · lastContract 유지 · 봇 결과 같음
 - 11-09 사장님 승인(GPT 평가 A) — 대사창 · 정비고 칸 설명 판 안쪽만 CRT 주사선 · RGB 줄 30% (ScreenOverlay.CalmHere) · 게임 화면 · 다른 HUD 세기 그대로 · 대사 글자 전후 사진으로 획 끊김 사라짐 확인 · B(첫 출동 전 정비고 설명 뒤로)는 사장님이 그대로 두기로
+- 11-09 잔해 무리(FormationsOn, 11-07 B안으로 끔) 코드 삭제 — 무리 4종 · 주기 생성 · 행성별 forms · FormRoom/FormOver · formT · 봇 FORMROOM/FORMOVER. 호송대 사건은 Convoy() 로 떼어 그대로 · 출동 시작 Rnd() 한 번 · 호송대 각도 Rnd 한 번 보존 → 봇 결과 같음

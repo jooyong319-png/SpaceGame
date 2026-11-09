@@ -92,7 +92,7 @@ namespace SalvageRun.Orbit.Sim
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone, tourDone; public int insiderN, meteorAt = 80, meteors, weaponKills, goldN;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
-        public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
+        public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double lzCharge, lzBeam, lzTick, lzProc;
         public double awkG, gateHitT = -9, heatGot, lzAwkT, lzLinger, lzLTick; public int twinN, gateStack;   // 🔫 11-08 각성 게이지 · 관문 공략 · 잔열 회수 · 레이저 각성 · 잔광                       // 🔴 11-05 레이저선 — 충전(0~1) · 남은 빔 · 다음 태우기 · 다음 보조 무기
         public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn, collector;
