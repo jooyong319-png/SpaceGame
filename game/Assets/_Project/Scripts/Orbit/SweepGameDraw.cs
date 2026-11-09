@@ -136,9 +136,9 @@ namespace SalvageRun.Orbit
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty) ? 110 : d.convoy && d.k == SweepSim.Big ? 113 : behind ? 3 : order;      // 지구 뒤로 지나가는 것 · 🥞 11-04 호송 금고 · 연료통 · 현상금은 놓치면 손해 — 관문(10~109)과 지구에 가려지지 않게 맨 앞
                 while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.8f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
-                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty || d.gm > 0; cvv.enabled = cvOn;   // 🔫 회수 표식도 굵은 고리 · 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게 · 🐞 11-08 사장님 버그 「금고 호송대를 부수면 원이 남음」 — 끄는 코드가 주석에 먹혀 있었다
+                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty || d.gm > 0 || d.sig == SweepSim.GateSig && sim.GateShielded; cvv.enabled = cvOn;   // 👾 11-09 생성기 · 보호막 관문 — 청록 고리   // 🔫 회수 표식도 굵은 고리 · 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게 · 🐞 11-08 사장님 버그 「금고 호송대를 부수면 원이 남음」 — 끄는 코드가 주석에 먹혀 있었다
                 while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));
-                var wv = weakViews[n - 1]; bool wOn = sim.HasWeak(d); wv.enabled = wOn;   // 🎯 약점 탐지기 — 빨간 점
+                var wv = weakViews[n - 1]; bool wOn = sim.HasWeak(d), gOn = d.sig == SweepSim.GenSig; wv.enabled = wOn || gOn;   // 👾 11-10 생성기 표식 (GPT 「찾기 어렵다」) — 위에 청록 점   // 🎯 약점 탐지기 — 빨간 점
                 {   // 💥 11-05 사장님 「타격감」 — 깎인 만큼 금이 늘어난다 (1/3 · 2/3 · 거의) · 한 방에 부서지는 건 없음
                     if (crackSpr == null) crackSpr = new[] { null, Crack(1), Crack(2), Crack(3) };
                     while (crackViews.Count < n) crackViews.Add(Make(crackSpr[1], Vector3.zero, 0.1f, Color.white, 12));
@@ -155,7 +155,8 @@ namespace SalvageRun.Orbit
                     }
                 }
                 if (wOn) { sim.WeakPt(d, out double wx, out double wy); wv.transform.position = PxToWorld(wx, wy); wv.transform.localScale = Vector3.one * (0.09f + 0.03f * Mathf.Sin(t * 10f)) / disc.bounds.size.x; wv.color = new Color(1f, 0.25f, 0.2f, (float)d.fade); wv.sortingOrder = v.sortingOrder + 3; }
-                if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * (d.k == SweepSim.Vault && !d.bounty ? 1.08f : 1.18f) / thickRing.bounds.size.x; var cc = d.bounty ? new Color(1f, 0.92f, 0.2f) : d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (d.bounty ? 0.6f + 0.4f * Mathf.Sin(t * 12f) : d.k == SweepSim.Vault ? 0.42f + 0.16f * Mathf.Sin(t * 6f) : 0.6f + 0.3f * Mathf.Sin(t * 6f)); cvv.color = cc; cvv.sortingOrder = v.sortingOrder - 1; }   // 10-19 다듬기 S8: 두 개가 붙으면 「OO」로 겹쳐 금고를 가렸다 → 얇고 작게
+                else if (gOn) { wv.transform.position = pos + new Vector3(0, size * 0.62f, 0); wv.transform.localScale = Vector3.one * (0.24f + 0.05f * Mathf.Sin(t * 6f + d.grp)) / disc.bounds.size.x; wv.color = new Color(0.45f, 0.95f, 1f, (float)d.fade); wv.sortingOrder = 112; }   // 👾 생성기 머리 위 — 맨 앞
+                if (cvOn) { cvv.transform.position = pos; cvv.transform.localScale = Vector3.one * size * (d.k == SweepSim.Vault && !d.bounty ? 1.08f : 1.18f) / thickRing.bounds.size.x; var cc = d.bounty ? new Color(1f, 0.92f, 0.2f) : d.k == SweepSim.Vault ? new Color(1f, 0.8f, 0.28f) : new Color(0.42f, 1f, 0.5f); cc.a = (float)d.fade * (d.bounty ? 0.6f + 0.4f * Mathf.Sin(t * 12f) : d.k == SweepSim.Vault ? 0.42f + 0.16f * Mathf.Sin(t * 6f) : 0.6f + 0.3f * Mathf.Sin(t * 6f)); if (d.sig == SweepSim.GateSig) { cc = new Color(0.45f, 0.95f, 1f, (float)d.fade * (0.5f + 0.25f * Mathf.Sin(t * 5f))); if (d.sig == SweepSim.GateSig) cvv.transform.localScale = Vector3.one * size * 0.95f / thickRing.bounds.size.x; } cvv.color = cc; cvv.sortingOrder = v.sortingOrder - 1; }   // 10-19 다듬기 S8: 두 개가 붙으면 「OO」로 겹쳐 금고를 가렸다 → 얇고 작게
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
                 if (d.att == Att.None || d.att == Att.Cable) { av.enabled = false; continue; }
                 av.enabled = true;
