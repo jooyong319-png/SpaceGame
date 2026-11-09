@@ -154,16 +154,16 @@ namespace SalvageRun.Orbit
             string cn = alive ? "<size=" + fz + "><b>×" + Lsel + "</b></size>" : "<size=14>" + Loc.T("파괴") + "</size>";
             for (int k = 0; k < 4; k++) Lbl(new Rect(bar.xMax + 8 + (k == 0 ? 1.5f : k == 1 ? -1.5f : 0), bar.y - 12 + (k == 2 ? 1.5f : k == 3 ? -1.5f : 0), 90, 34), "<color=#000000>" + cn + "</color>", label);
             Lbl(new Rect(bar.xMax + 8, bar.y - 12, 90, 34), "<color=#ffffff>" + cn + "</color>", label);
-            // 색 점 셋 — 지름 7 · 간격 16 · 아래 작은 줄 수 · 깬 건 회색 (숫자 없음)
-            float dx0 = bar.xMax + 80;
-            Lbl(new Rect(dx0 - 2, top - 20, 60, 20), "<size=11><color=#ffb36b>" + Loc.T("파괴 ") + down + "/3</color></size>", label);
+            // 색 점 셋 — 지름 7 · 간격 26 (세 자리 줄 수가 붙지 않게) · 아래 작은 줄 수 · 깬 건 회색 (숫자 없음)
+            float dx0 = bar.xMax + 92;
+            Lbl(new Rect(dx0 - 2, top - 20, 120, 20), "<size=11><color=#ffb36b>" + Loc.T("파괴 ") + down + "/3</color></size>", label);
             for (int i = 0; i < 3; i++)
             {
-                var dot = new Rect(dx0 + i * 16, top + 1, 7, 7); bool isDown = sim.GateIsDown(i) || Ls[i] == 0;
+                var dot = new Rect(dx0 + i * 26, top + 1, 7, 7); bool isDown = sim.GateIsDown(i) || Ls[i] == 0;
                 if (i == sel && alive) { GUI.color = Color.white; GUI.DrawTexture(new Rect(dot.x - 2, dot.y - 2, 11, 11), texDisc); }
                 GUI.color = Color.black; GUI.DrawTexture(new Rect(dot.x - 1, dot.y - 1, 9, 9), texDisc);
                 GUI.color = isDown ? new Color(0.4f, 0.4f, 0.44f) : SweepGame.GateCols[i]; GUI.DrawTexture(dot, texDisc); GUI.color = Color.white;
-                if (!isDown) Lbl(new Rect(dot.x - 6, top + 8, 20, 14), "<size=" + (9 + (b3Pop[i] > 0 ? 3 : 0)) + "><color=#e9e3d6>" + Ls[i] + "</color></size>", center);
+                if (!isDown) Lbl(new Rect(dot.x - 9, top + 8, 26, 14), "<size=" + (9 + (b3Pop[i] > 0 ? 3 : 0)) + "><color=#e9e3d6>" + Ls[i] + "</color></size>", center);
             }
         }
     }
