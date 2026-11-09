@@ -2777,3 +2777,4 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
  돌파	 destroyed
 층의 관문 셋이 부서졌다. 케슬러가 유지비 한 번을 눈감아 주기로 했다.	: all three gates destroyed. Kessler will waive the next upkeep bill.
 유지비 면제 · 심연 관문	Upkeep waived · Abyss Gate
+<size=9><color=#5fa37d>연료</color></size>	<size=9><color=#5fa37d>Fuel</color></size>

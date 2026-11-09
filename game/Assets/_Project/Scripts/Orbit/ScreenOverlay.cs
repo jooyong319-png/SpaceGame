@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit
         public static float CalmK = 0.3f;   // 🖥 11-09 사장님 승인 (GPT 평가 「글자 위 CRT 가 작은 글자를 가린다」) — 대사창 · 칸 설명 판 안쪽만 주사선 · RGB 줄을 이만큼
         static Rect calm; static int calmFrame = -1;
         /// <summary>이번 프레임에 글자 판이 있는 자리 (GUI 좌표 그대로 — 화면 좌표로 바꿔 둔다). 판 하나만 · 마지막에 부른 것</summary>
-        public static void CalmHere(Rect guiRect) { calm = GUIUtility.GUIToScreenRect(guiRect); calmFrame = Time.frameCount; }
+        public static void CalmHere(Rect guiRect) { Vector2 a = GUIUtility.GUIToScreenPoint(guiRect.min), b = GUIUtility.GUIToScreenPoint(guiRect.max); calm = Rect.MinMaxRect(a.x, a.y, b.x, b.y); calmFrame = Time.frameCount; }   // 11-10 GUIToScreenRect 는 크기에 배율을 안 곱해 판 윗부분만 약해졌다 (대사창 · 칸 설명 판도) → 두 모서리로
         Texture2D scan, grille, vig, band;
 
         void Build()
@@ -64,7 +64,18 @@ namespace SalvageRun.Orbit
             Lines(ScanK);
             float bh = h * 0.22f, by = Mathf.Repeat(t * 0.09f, 1.3f) * h - bh;
             GUI.color = new Color(1, 1, 1, BandA); GUI.DrawTexture(new Rect(0, by, w, bh), band);
-            GUI.color = new Color(1, 1, 1, VigA); GUI.DrawTexture(full, vig);
+            void Vig(Rect r, float a)
+            {   // 비네트도 같은 방식 — 판 안쪽은 약하게 (11-10 왼쪽 아래 액정이 모서리라 숫자 · 연료 칸이 눌렸다)
+                if (r.width <= 0 || r.height <= 0) return;
+                GUI.color = new Color(1, 1, 1, a); GUI.DrawTextureWithTexCoords(r, vig, new Rect(r.x / w, 1 - r.yMax / h, r.width / w, r.height / h));
+            }
+            if (!calmOn) { GUI.color = new Color(1, 1, 1, VigA); GUI.DrawTexture(full, vig); }
+            else
+            {
+                Vig(new Rect(0, 0, w, c.yMin), VigA); Vig(new Rect(0, c.yMax, w, h - c.yMax), VigA);
+                Vig(new Rect(0, c.yMin, c.xMin, c.height), VigA); Vig(new Rect(c.xMax, c.yMin, w - c.xMax, c.height), VigA);
+                                                                       // 판 안쪽은 비네트 없음 — 글자 판 · 액정이 모서리에 있어도 제 밝기
+            }
             GUI.color = Color.white;
         }
     }
