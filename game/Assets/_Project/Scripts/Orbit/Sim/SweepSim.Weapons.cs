@@ -45,6 +45,17 @@ namespace SalvageRun.Orbit.Sim
             r.mines.Add(new Blast { mul = wMul, x = r.ax, y = r.ay, t = 0.4, R = (45 + 0.25 * ClawR) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
             Emit(SwEv.Ring, r.ax, r.ay, 18, 3);
         }
+        /// <summary>🔗 11-09 맞물림 — 주포 분열 포탄 폭발에 닿은 기뢰는 바로 터진다 (GPT 규칙 4 · 예비 포신 분열 + 기뢰)</summary>
+        void MinesDetonate(double x, double y, double rad)
+        {
+            var r = R;
+            for (int i = r.mines.Count - 1; i >= 0; i--)
+            {
+                var m = r.mines[i]; double dx = m.x - x, dy = m.y - y; if (dx * dx + dy * dy > (rad + 18) * (rad + 18)) continue;
+                r.mines.RemoveAt(i);
+                r.pend.Add(new Blast { mul = m.mul, wid = 4, x = m.x, y = m.y, t = 0.06, R = m.R, w = true });
+            }
+        }
         void Mines(double dt)
         {
             var r = R; if (r.mines.Count == 0) return;
@@ -110,7 +121,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast); double xk = (Lv("w_clus_x") > 0 ? 2 : 1) * clickMul * awkPow;
             double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
-            r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk });
+            r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk, det = true });   // 🔗 det — 닿은 기뢰도 터진다
             int n = ClusN;
             var targets = new List<Junk>();
             if (u >= 2) { foreach (var d in r.junk) if (!d.dead) { double dx = d.x - ax, dy = d.y - ay; if (dx * dx + dy * dy < 130 * 130) targets.Add(d); } }
@@ -120,10 +131,10 @@ namespace SalvageRun.Orbit.Sim
                 if (u >= 2 && targets.Count > 0) { var t = targets[rng.Next(targets.Count)]; fx = t.x; fy = t.y; }
                 else { double a = k * Math.PI * 2 / n + Rnd(-0.3, 0.3), dd = Rnd(40, 85); fx = ax + Math.Cos(a) * dd; fy = ay + Math.Sin(a) * dd * Tilt; }
                 double t0 = 0.47 + k * 0.03;
-                r.pend.Add(new Blast { x = fx, y = fy, t = t0, R = (16 + 5 * FLv('a')) * awkRad, dk = ClusFragK * xk });   // 🔫 파편 관통
+                r.pend.Add(new Blast { x = fx, y = fy, t = t0, R = (16 + 5 * FLv('a')) * awkRad, dk = ClusFragK * xk, det = true });   // 🔫 파편 관통 · 🔗 기뢰도
                 Emit(SwEv.Shell, ax, ay, t0, 1, null, fx, fy);
                 for (int j = 0; j < (awk ? 2 : 0) + FLv('c'); j++) r.pend.Add(   // 🔫 이차 분열
-                    new Blast { x = fx + Rnd(-28, 28), y = fy + Rnd(-20, 20), t = t0 + 0.16 + j * 0.03, R = 11, dk = ClusFragK * 0.5 * xk });
+                    new Blast { x = fx + Rnd(-28, 28), y = fy + Rnd(-20, 20), t = t0 + 0.16 + j * 0.03, R = 11, dk = ClusFragK * 0.5 * xk, det = true });
             }
             if (FLv('b') > 0) { var gj = GateJunk; if (gj != null && GateReady) { double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < (R0 + 60) * (R0 + 60)) for (int q = 0; q < FLv('b'); q++) r.pend.Add(new Blast { x = gj.x, y = gj.y, t = 0.5 + q * 0.05, R = 18, dk = ClusFragK * xk }); } }   // 🔫 집중 파쇄
             Emit(SwEv.Strike, ax, ay, R0, 1);
@@ -461,10 +472,10 @@ namespace SalvageRun.Orbit.Sim
             int n = 0;                                                          // 관문은 세지 않는다 (예전 한 줄 관통과 같게)
             while (cur != null && hits.Count < HarpoonN + 2)
             {
-                bool gate = cur.sig == GateSig;
+                bool gate = cur.sig == GateSig, ice = cur.frz > 0;   // 🔗 11-09 맞물림 — 언 잔해는 꺾이는 기점: 튀는 수 · 감쇠를 안 씀 (GPT 규칙 2)
                 Hit(cur, Math.Max(1, RoundP(Pow * (hits.Count == 0 ? HarpoonFirst : gate ? 1 : Math.Pow(dec, Math.Max(0, n - keep))) * (crit ? CritX : 1))), 0, true);   // 🎯 첫 방은 세게 · 튈수록 약하게 · 🛰 관문은 늘 제 위력
                 hits.Add(cur); HarpoonPath.Add(cur.x); HarpoonPath.Add(cur.y);
-                if (!gate) n++;
+                if (!gate && !ice) n++;
                 if (n >= HarpoonN) break;
                 Junk nx = null; double ns = 0;
                 foreach (var d in r.junk)
@@ -602,7 +613,7 @@ namespace SalvageRun.Orbit.Sim
                     {
                         var d = near[k].d; bool crit = Rnd() < Crit;
                         Emit(SwEv.Bolt, o.x, o.y, 0, crit ? 1 : 0, null, d.x, d.y);
-                        Hit(d, Math.Max(1, RoundP(Pow * ZapK * o.mul * (1 + 0.2 * FLv('b') * (near.Count <= 2 ? 2 : 1)) * (crit ? CritX : 1))), 0, true);   // 🔫 집중 방전
+                        boltNow = true; Hit(d, Math.Max(1, RoundP(Pow * ZapK * o.mul * (1 + 0.2 * FLv('b') * (near.Count <= 2 ? 2 : 1)) * (crit ? CritX : 1))), 0, true); boltNow = false;   // 🔫 집중 방전 · 🔗 언 잔해를 깨면 산산조각
                     }
                     if (near.Count > 0) OnHit(0.3);
                 }
@@ -636,6 +647,7 @@ namespace SalvageRun.Orbit.Sim
         readonly List<(double x, double y)> shardQ = new List<(double x, double y)>();
         public static double VolleyGateK = 0.35;                                // 전탄 발사 중 관문이 받는 피해 배수
         public static long DbgHits, DbgOneShot, DbgKills;                      // 📊 봇 진단 (tools/pacing econ) — 맞은 수 · 한 방 · 부서진 수
+        bool boltNow;                                                          // 🔗 지금 맞히는 것이 전기 구체 번개
         void Hit(Junk d, int dmg, int src, bool spread)
         {
             if (d.dead) return;
@@ -729,7 +741,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.dead) return;
             d.dead = true;
             if (Orbits[S.orbit].shard && d.k != Chip && Rnd() < 0.35) shardQ.Add((d.x, d.y));   // ❄ 천왕성 얼음 결정 — 파편은 판 틱에서 뿌린다 (목록을 도는 중일 수 있다)
-            if (d.frz > 0 && (Ship == 5) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
+            if (d.frz > 0 && (Ship == 5 || boltNow) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }   // 🔗 11-09 맞물림 — 전기 구체 번개로 깨도 산산조각 (GPT 규칙 1)
             if (d.frz > 0 && Lv("f_perma") > 0 && shatterDepth < 40)
             {   // 🧊 영구 동토 — 붙어 있던 언 잔해까지 같이 깨짐 (한 번에 6개까지)
                 int n = 0; shatterDepth++;
