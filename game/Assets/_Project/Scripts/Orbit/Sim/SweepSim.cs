@@ -141,7 +141,7 @@ namespace SalvageRun.Orbit.Sim
         public bool FireVolley()
         {
             if (!VolleyReady) return false;
-            var r = R; r.fuel = Math.Max(0, r.fuel - VolleyFuel); r.volley = 0; r.volleyT = VolleyDur[VolleyLv]; r.volleyNext = 0.3; Emit(SwEv.Volley, r.ax, r.ay, OwnedWeapons, 0, Loc.T("전탄 발사!"));
+            var r = R; r.fuel = Math.Max(0, r.fuel - VolleyFuel); r.volley = 0; r.volleyT = VolleyDur[VolleyLv]; r.volleyNext = 0.3; r.volleyBoost = RevOn; if (RevOn) { DbgRevVolley++; Emit(SwEv.Pop, r.ax, r.ay - 40, 0, 4, Loc.T("반전 전탄 ×1.6")); } Emit(SwEv.Volley, r.ax, r.ay, OwnedWeapons, 0, Loc.T("전탄 발사!"));   // 🪐 11-10 volleyBoost = 태양권 계면 반전 중에 시작한 전탄
             return true;
         }
         void VolleyTick(double dt)

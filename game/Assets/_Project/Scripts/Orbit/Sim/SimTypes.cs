@@ -93,6 +93,7 @@ namespace SalvageRun.Orbit.Sim
 
     public class SweepRun
     {
+        public double knotT, knotLeft, knotX, knotY, knotBoostT, revT, revWarn, revLeft, calT, calLeft, calX, calY, calHold, mainBoostT; public bool volleyBoost;   // 🪐 11-10 후반 특성 — 매듭 · 압력 반전 · 교정
         public bool gensUp; public int genAlive, breaches; public double genT = -1, genZap, breachT;   // 👾 보호막 생성기 — 깔았나 · 산 수 · 해제 횟수 · 재생성 · 번개 · 해제 남은 시간
         public bool sosUsed;                                             // ◆ 비상 보급로 — 이번 판에 불렀나
         public int spareN;                                               // ◇ 예비 포신 — 주 무기 발 수 (네 발마다)

@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>👾 생성기를 다 부순 뒤 잠깐 — 관문 피해 ×1.6</summary>
         public bool GateBreach => R != null && R.breachT > 0 && GatePat == 1;
         /// <summary>👾 관문에 가는 피해 배율 (Hit · DoBlast 같이 씀) — 특성 ×1.5 와 곱해진다</summary>
-        double GatePatK => GateShielded ? ShieldK : GateBreach ? BreachK : 1;
+        double GatePatK => (GateShielded ? ShieldK : GateBreach ? BreachK : 1) * KnotGateK;   // 🪐 오르트 매듭 ×1.3 도 같이
 
         void SpawnGens(Junk g)
         {

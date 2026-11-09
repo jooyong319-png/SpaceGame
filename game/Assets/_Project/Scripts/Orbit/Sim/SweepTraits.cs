@@ -11,8 +11,8 @@ namespace SalvageRun.Orbit.Sim
     /// </summary>
     public sealed partial class SweepSim
     {
-        public static readonly string[] TraitName = { "", Loc.T("위성 줄"), Loc.T("월면 금고"), Loc.T("폭풍 속 탐사차"), Loc.T("광맥 소행성"), Loc.T("대적점"), Loc.T("고리 얼음 덩이"), Loc.T("결정 공명"), Loc.T("돌풍"), Loc.T("혜성 통과") };
-        public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 9; case 10: return 8; case 11: return 7; case 8: return 9; default: return 0; } }
+        public static readonly string[] TraitName = { "", Loc.T("위성 줄"), Loc.T("월면 금고"), Loc.T("폭풍 속 탐사차"), Loc.T("광맥 소행성"), Loc.T("대적점"), Loc.T("고리 얼음 덩이"), Loc.T("결정 공명"), Loc.T("돌풍"), Loc.T("혜성 통과"), Loc.T("중력 매듭"), Loc.T("압력 반전"), Loc.T("심우주 교정") };
+        public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 10; case 10: return 11; case 11: return 12; case 8: return 9; default: return 0; } }
         public int Trait => R == null || R.clean ? 0 : TraitOf(S.orbit);
 
         // 🔴 목성 대적점 — 화면이 읽는다
@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit.Sim
 
         void TraitStart()
         {
-            var r = R; r.sigT = 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8;   // 09-26 판이 짧아져 앞당김
+            var r = R; r.sigT = 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8; r.knotT = 4; r.revT = 5; r.calT = 4;   // 09-26 판이 짧아져 앞당김
         }
 
         void TraitTick(double dt)
@@ -49,6 +49,7 @@ namespace SalvageRun.Orbit.Sim
             }
             // 나타나기
             r.sigT -= dt;
+            if (tr >= 10) { LateTraitTick(tr, dt); return; }   // 🪐 11-10 후반 셋 (SweepTraitsLate.cs)
             if (r.sigT <= 0 && tr != 3 && tr != 5 && tr != 8) { r.sigT = Rnd(9, 12); SpawnTrait(tr); }
             switch (tr)
             {

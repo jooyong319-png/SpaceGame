@@ -34,6 +34,7 @@ static class Tests
         Section("12. 행성 특성 — 행성마다 나오나", Traits);
         Section("13. 부품 — 낀 무기 · 배에 맞는 것만", PartFit);
         Section("14. 주포 형태 여섯 — 각성 · 전용 칸", FormsRun);
+        Section("15. 후반 특성 셋 — 매듭 · 반전 · 교정 보상", LateTraits);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -492,11 +493,37 @@ static class Tests
                 if (tr == 5 && sim.SpotOn) seen = true;
                 if (tr == 8 && sim.GustOn) seen = true;
                 if (tr == 9 && sim.Comet != null) seen = true;
+                if (tr == 10 && sim.KnotOn || tr == 11 && (sim.RevWarn || sim.RevOn) || tr == 12 && sim.CalOn) seen = true;   // 🪐 11-10 후반 셋
                 while (sim.Events.Count > 0) { var e = sim.Events.Dequeue(); if (e.kind == SwEv.Pop && e.text != null && e.text.StartsWith("★")) notes++; }
             }
             if (tr > 0 && !seen) Fail($"{SweepSim.Orbits[orbit].name}: 「{SweepSim.TraitName[tr]}」이 30초 안에 안 나옴");
             line.Add($"{SweepSim.Orbits[orbit].name} {(seen ? "○" : "✕")}{(fired ? "연쇄" : "")}·알림{notes}");
         }
         Console.WriteLine("   " + string.Join(" · ", line));
+    }
+
+    /// <summary>🪐 11-10 후반 특성 셋 — 보상이 실제로 걸리나 (GPT: 출현만 보던 것)</summary>
+    static void LateTraits()
+    {
+        SweepSim Mk(int orbit) { var sim = new SweepSim(null, null, 300 + orbit); sim.S.planets = 4095; sim.S.orbit = orbit; sim.S.cash = 1e6; sim.StartRun(); sim.R.fuel = sim.R.max = 60; return sim; }
+        {   // 오르트 — 매듭 안에서 열린 블랙홀이 터지면 관문 ×1.3
+            var sim = Mk(9); { int k = SweepSim.NodeAt("b_n"); if (k >= 0) sim.S.lv[k] = 1; } for (int t = 0; t < 400 && !sim.KnotOn; t++) sim.Tick(0.05, 480, 300, false, false);
+            if (!sim.KnotOn) Fail("오르트: 매듭이 안 나옴");
+            else { var R = sim.R; sim.DebugHole(R.knotX, R.knotY); for (int t = 0; t < 100 && R.holding; t++) sim.Tick(0.05, R.knotX, R.knotY, true, false); if (!R.holding && R.knotBoostT <= 0 && R.shots == 0) Fail("오르트: 블랙홀이 안 열림"); if (R.knotBoostT <= 0) Fail("오르트: 매듭 안 블랙홀인데 관문 ×1.3 이 안 걸림"); }
+        }
+        {   // 성간 — 표식을 0.8초 겨누면 주포 ×1.5
+            var sim = Mk(11); for (int t = 0; t < 400 && !sim.CalOn; t++) sim.Tick(0.05, 480, 300, false, false);
+            if (!sim.CalOn) Fail("성간: 교정 표식이 안 나옴");
+            else { var R = sim.R; double x = R.calX, y = R.calY; for (int t = 0; t < 30; t++) sim.Tick(0.05, x, y, true, false); if (R.mainBoostT <= 0) Fail("성간: 표식을 겨눴는데 주포 ×1.5 가 안 걸림"); }
+        }
+        {   // 태양권 계면 — 반전 중 전탄은 ×1.6 · 아닐 때는 아님
+            var sim = Mk(10); foreach (var id in new[] { "v_volley", "w_orb", "w_whip" }) { int k = SweepSim.NodeAt(id); if (k >= 0) sim.S.lv[k] = 1; }
+            sim.VolleyManual = true; sim.R.volley = 1;
+            if (!sim.FireVolley()) Fail("태양권 계면: 전탄이 안 나감");
+            else if (sim.R.volleyBoost) Fail("태양권 계면: 반전 아닐 때도 ×1.6");
+            for (int t = 0; t < 600 && !sim.RevOn; t++) sim.Tick(0.05, 480, 300, false, false);
+            if (!sim.RevOn) Fail("태양권 계면: 반전이 안 옴");
+            else { sim.R.volleyT = 0; sim.R.volley = 1; if (!sim.FireVolley() || !sim.R.volleyBoost) Fail("태양권 계면: 반전 중 전탄인데 ×1.6 이 안 걸림"); }
+        }
     }
 }

@@ -260,6 +260,11 @@ namespace SalvageRun.Orbit
             overVolley = r.Contains(Event.current.mousePosition);
             float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
             if (ready) { GUI.color = new Color(1f, 0.6f, 0.25f, 0.25f + 0.25f * p); GUI.DrawTexture(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), texDisc); }
+            if (sim.RevOn || sim.RevWarn)
+            {   // 🪐 11-10 태양권 계면 — 압력 반전: 예고 동안 깜빡 · 반전 동안 흰 테 + 「반전 ×1.6」
+                bool on = sim.RevOn; if (on || p > 0.5f) { GUI.color = on ? Color.white : new Color(1f, 0.75f, 0.4f); Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), GUI.color, 2); }
+                GUI.color = Color.white; Lbl(new Rect(r.x, r.y - 22, r.width, 20), on ? Loc.T("<size=12><b><color=#ffffff>반전 · 전탄 ×1.6</color></b></size>") : Loc.T("<size=11><color=#ffc27a>반전 예고</color></size>"), center);
+            }
             GUI.color = ready ? new Color(0.95f, 0.45f + 0.15f * p, 0.18f) : firing ? new Color(0.35f, 0.28f, 0.14f) : new Color(0.1f, 0.085f, 0.06f, 0.92f); GUI.DrawTexture(r, white);
             Frame(r, ready ? new Color(1f, 0.87f, 0.58f) : new Color(0.35f, 0.29f, 0.17f), ready ? 2 : 1);
             GUI.color = new Color(0.23f, 0.17f, 0.06f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, r.width - 12, 4), white);

@@ -137,7 +137,7 @@ static class Program
         bool hire = Environment.GetEnvironmentVariable("HIRE") != "0";   // HIRE=0 → 사은품 없이 (전후 비교용)
         if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 255; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)
         var rng = new Random(seed * 31 + 1);
-        double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
+        double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0, revWait = 0;
         var log = new List<string>();
         double earnX = double.TryParse(Environment.GetEnvironmentVariable("EARNX"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ex0) ? ex0 : 1;   // 🖱 11-08 사장님 「x3 도 필요 없을 것 같다 · 못하는 사람 기준」 — 기본 봇 = 못하는 사람(×1) · 사장님 봇은 EARNX=3 (관문 판단 넣고 몇 판째 몇 장 기준)
         double lastMain = 0;   // 🛰 11-08 지난 판 주포 피해 — 관문을 한 판에 깰 수 있나 판단
@@ -269,6 +269,17 @@ static class Program
                 // 블랙홀 스킬 — 칸이 있으면 가끔 빽빽한 곳에 연다 (3초 뒤 저절로 터진다)
                 bool cast = false;
                 if (!R.holding && R.shots > 0 && R.t > 3 && R.fuel > 4 && rng.NextDouble() < Dt / 2.5) { Densest(sim, rng, ref tx, ref ty); ax = tx; ay = ty; cast = true; }
+                if (Environment.GetEnvironmentVariable("BOTLATE") != "0")
+                {   // 🪐 11-10 후반 특성에 반응 (BOTLATE=0 이면 무반응 — 비교용)
+                    if (sim.KnotOn && !R.holding) { ax += (R.knotX - ax) * Math.Min(1, Dt * 10); ay += (R.knotY - ay) * Math.Min(1, Dt * 10); }   // 오르트 — 매듭을 겨눠 블랙홀이 거기서 열리길 (블랙홀은 쏠 때 확률로 조준점에 열린다)
+                    if (sim.CalOn) { ax += (R.calX - ax) * Math.Min(1, Dt * 10); ay += (R.calY - ay) * Math.Min(1, Dt * 10); }   // 성간 — 표식을 잠깐 겨눈다
+                    if (sim.Trait == 11)
+                    {   // 태양권 계면 — 전탄을 들고 있다가 반전 때 (7초 넘게 기다리면 그냥)
+                        sim.VolleyManual = true;
+                        if (sim.VolleyReady) { revWait += Dt; if (sim.RevOn || revWait > 7) { sim.FireVolley(); revWait = 0; } } else revWait = 0;
+                    }
+                    else sim.VolleyManual = false;
+                }
                 sim.Tick(Dt, ax, ay, true, cast);
                 while (sim.Events.Count > 0) sim.Events.Dequeue();
             }
@@ -294,6 +305,7 @@ static class Program
         Mark();
         var res = rec; res.won = sim.M.won; res.minutes = Min(); res.bankrupt = sim.M.bankrupt; res.bill = sim.S.bill;
         if (quiet) return res;
+        if (Environment.GetEnvironmentVariable("DBG") == "late") Console.WriteLine($"  🪐 매듭 {SweepSim.DbgKnot} · 반전 전탄 {SweepSim.DbgRevVolley} · 교정 {SweepSim.DbgCal}");
         if (Environment.GetEnvironmentVariable("DBG") == "boss") Console.WriteLine($"  👾 보스 판 {SweepSim.DbgBossRuns} · 생성기 {SweepSim.DbgGenSpawn} · 해제 {SweepSim.DbgBreach}");
         Console.WriteLine($"── 씨앗 {seed} ── 끝 {Min():0}분 · 출동 {sim.M.totalRuns} · 파산 {sim.M.bankrupt} · 최대 연쇄 {sim.M.bestChain} · 최대 압축 {sim.M.bestPack} · 특종 {sim.M.scoops}");
         foreach (var l in log) Console.WriteLine(l);

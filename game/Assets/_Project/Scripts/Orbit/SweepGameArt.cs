@@ -84,8 +84,32 @@ namespace SalvageRun.Orbit
         class FrameFx { public SpriteRenderer sr; public Sprite[] f; public float t, fps; }
         // 🪐 행성 특성 화면 (09-26) — 대적점(붉은 점선 소용돌이) · 돌풍(바람 줄기) · 혜성 꼬리
         SpriteRenderer spotView; float gustFx;
+        SpriteRenderer knotView, calView, calFill; Sprite lateRing;
+        /// <summary>🪐 11-10 후반 특성 표식 — 오르트 매듭(보라 고리 · 소용돌이) · 성간 교정(청록 고리 · 겨누면 안이 차오름)</summary>
+        void LateTraitView()
+        {
+            var R = sim.R;
+            if (knotView == null) { knotView = Make(lateRing ??= Ring(64, 0.8f), Vector3.zero, 1f, Color.clear, 112); calView = Make(lateRing, Vector3.zero, 1f, Color.clear, 112); calFill = Make(disc, Vector3.zero, 1f, Color.clear, 111); }
+            knotView.enabled = sim.KnotOn; calView.enabled = calFill.enabled = sim.CalOn;
+            if (sim.KnotOn)
+            {
+                var c = PxToWorld(R.knotX, R.knotY); float w = (float)SweepSim.KnotR * 2 / PxPerUnit * (1f + 0.06f * Mathf.Sin(Time.time * 6));
+                knotView.transform.position = c; knotView.transform.localScale = new Vector3(w / lateRing.bounds.size.x, w * (float)SweepSim.Tilt / lateRing.bounds.size.y, 1);
+                knotView.color = new Color(0.78f, 0.55f, 1f, Mathf.Min(1f, (float)R.knotLeft) * (0.65f + 0.2f * Mathf.Sin(Time.time * 4)));
+                if (Random.value < 0.5f) { float a = Random.value * 6.283f, rr = w * 0.5f; var p = c + new Vector3(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr * (float)SweepSim.Tilt, 0); Add(pixel, p, 0.06f, new Color(0.8f, 0.6f, 1f, 0.8f), 0, 0.6f).v = (c - p) * 1.6f; }   // 안으로 감겨 드는 점
+            }
+            if (sim.CalOn)
+            {
+                var c = PxToWorld(R.calX, R.calY); float w = (float)SweepSim.CalR * 2 / PxPerUnit, k = (float)sim.CalProgress;
+                calView.transform.position = c; calView.transform.localScale = new Vector3(w / lateRing.bounds.size.x, w / lateRing.bounds.size.y, 1);
+                calView.color = new Color(0.5f, 0.95f, 1f, Mathf.Min(1f, (float)R.calLeft) * (k > 0 ? 1f : 0.55f + 0.25f * Mathf.Sin(Time.time * 5)));
+                float fw = w * Mathf.Max(0.05f, k); calFill.transform.position = c; calFill.transform.localScale = new Vector3(fw / disc.bounds.size.x, fw / disc.bounds.size.y, 1);
+                calFill.color = new Color(0.5f, 0.95f, 1f, 0.35f);
+            }
+        }
         void TraitView(SweepRun R)
         {
+            LateTraitView();
             bool spot = sim.SpotOn;
             if (spotView == null) spotView = Make(ring, Vector3.zero, 1f, new Color(1f, 0.4f, 0.28f, 0f), 6);
             spotView.enabled = spot;
