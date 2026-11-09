@@ -272,6 +272,55 @@ namespace SalvageRun.Orbit
             return string.Join("\n", lines);
         }
 
+
+        // ⭐ 11-09 다음 핵심 (사장님 「GPT 제안 전부」 · GPT 컨펌) — 아직 안 산 ★ · ◆ 칸 하나와 그 조건. 계열 판 아래 카드 · 누르면 그 칸으로 · 트리의 그 칸에 주황 고리
+        int nextKeyK = -1, nextKeyNode = -1, focusOnceK = -1; string nextKeyWhy; Rect nextKeyR;
+        static readonly Color NextKeyCol = new Color(1f, 0.7f, 0.42f);
+        void NextKeyPick()
+        {
+            nextKeyNode = -1; nextKeyK = -1; nextKeyWhy = null;
+            int bestD = int.MaxValue, bestC = 2; double bestCost = double.MaxValue;
+            for (int i = 0; i < SweepSim.NodeCount; i++)
+            {
+                var n = SweepSim.Nodes[i];
+                if (n.name.Length == 0 || (n.name[0] != '★' && n.name[0] != '◆')) continue;
+                if (sim.S.lv[i] > 0 || SweepSim.Retired(i) || sim.TreeLocked(i)) continue;
+                var ns = sim.State(i); if (ns == NodeSt.Max) continue;
+                if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) continue;   // 무기 칸이 꽉 차 못 사는 것은 빼고
+                int d = System.Math.Max(0, SweepSim.Zone[i] - sim.ZoneOpen), c = ns == NodeSt.Can ? 0 : 1; double cost = sim.TileCost(i);
+                if (d < bestD || d == bestD && (c < bestC || c == bestC && cost < bestCost)) { bestD = d; bestC = c; bestCost = cost; nextKeyNode = i; }   // 가까운 구역 → 지금 살 수 있는 것 → 싼 것 (GPT)
+            }
+            if (nextKeyNode < 0) return;
+            int ni = nextKeyNode, nt = sim.NextTile(ni);
+            for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == ni && gtiles[k].j == nt) { nextKeyK = k; break; }
+            var st = sim.State(ni); var nd = SweepSim.Nodes[ni];
+            if (st == NodeSt.Can) nextKeyWhy = Loc.T("구매 가능 ") + "· " + KNum.Fmt(sim.TileCost(ni));
+            else if (st == NodeSt.Poor) nextKeyWhy = SweepSim.KeyNodes.Contains(nd.id) && sim.S.keys < 1 ? Loc.T("코어 필요") : Loc.T("오르브 ") + KNum.Fmt(System.Math.Ceiling(sim.TileCost(ni) - sim.S.cash)) + Loc.T(" 부족");
+            else if (st == NodeSt.Hidden)
+            {
+                int pi = -1; foreach (var p in nd.par) { int q = SweepSim.NodeAt(p); if (q >= 0 && sim.S.lv[q] <= 0) { pi = q; break; } }
+                if (pi < 0) { var pl = SweepSim.Layout[nd.id]; if (pl.par != "R") pi = SweepSim.NodeAt(pl.par); }
+                nextKeyWhy = pi >= 0 ? (Loc.En ? "\"" : "「") + sim.NodeName(pi) + (Loc.En ? "\" " : "」 ") + Loc.T("선행 구매 필요") : Loc.T("앞 칸 선행 구매 필요");
+            }
+            else if (SweepSim.Ring4(nd.id) && sim.Lv("p_jup") <= 0) nextKeyWhy = SweepSim.ZoneName[4] + Loc.T(" 항로 개방 필요");
+            else if (SweepSim.Zone[ni] > sim.ZoneOpen) nextKeyWhy = SweepSim.ZoneName[SweepSim.Zone[ni]] + Loc.T(" 항로 개방 필요");
+            else if (sim.CapLocked(ni)) nextKeyWhy = Loc.T("관문 파괴 필요");
+            else nextKeyWhy = Loc.T("잠김");
+        }
+        void NextKeyCard(Rect famR)
+        {
+            nextKeyR = Rect.zero;
+            if (nextKeyNode < 0) return;
+            var r = new Rect(famR.x, famR.yMax + 6, famR.width, 62); nextKeyR = r;
+            bool hov = r.Contains(Event.current.mousePosition);
+            GUI.color = new Color(0f, 0f, 0f, 0.35f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 4, r.width, r.height), white);
+            GUI.color = new Color(0.043f, 0.07f, 0.125f, 0.9f); GUI.DrawTexture(r, white);
+            Frame(r, new Color(NextKeyCol.r, NextKeyCol.g, NextKeyCol.b, hov ? 0.95f : 0.6f), 1); GUI.color = Color.white;
+            Lbl(new Rect(r.x + 10, r.y + 4, r.width - 20, 18), "<size=11><color=#ffb36b>" + Loc.T("다음 핵심") + "</color></size>", label);
+            Lbl(new Rect(r.x + 10, r.y + 20, r.width - 20, 20), Fit("<color=#ffdf95>" + sim.NodeName(nextKeyNode) + "</color>", 14, r.width - 20, label, 10), label);
+            Lbl(new Rect(r.x + 10, r.y + 40, r.width - 20, 18), Fit("<color=#8a97ad>" + nextKeyWhy + "</color>", 11, r.width - 20, label, 8), label);
+            if (nextKeyK >= 0 && Bt(r, GUIContent.none, GUIStyle.none)) { focusOnceK = nextKeyK; OrbitSfx.Play("tick", 0.5f); }
+        }
         int[] baySt;
         void Bay()
         {
@@ -314,9 +363,10 @@ namespace SalvageRun.Orbit
             if (BpBtn(new Rect(ox + 12, 8, 130, 30), Loc.T("궤도일보") + (unreadN > 0 ? "  <color=#ff8a7a>● " + unreadN + "</color>" : ""))) { newsOpen = true; newsSel = -1; }
             }
 
-            bool inArea = area.Contains(Event.current.mousePosition) && !famR.Contains(Event.current.mousePosition);   // 🧬 떠 있는 계열 카드 밑의 칸은 안 눌림
+            bool inArea = area.Contains(Event.current.mousePosition) && !famR.Contains(Event.current.mousePosition) && !nextKeyR.Contains(Event.current.mousePosition);   // 🧬 떠 있는 계열 카드 밑의 칸은 안 눌림
             int nT = gtiles.Count;
             if (baySt == null || baySt.Length != nT) baySt = new int[nT];
+            NextKeyPick();
             int[] st = baySt;                                                // 칸 상태 — 아래 반복이 매번 모든 칸을 다시 채운다 (11-09 GUI 이벤트마다 새 배열 대신 재사용)
             Vector2 lo = new Vector2(1e9f, 1e9f), hi = new Vector2(-1e9f, -1e9f);
             for (int k = 0; k < nT; k++)
@@ -363,6 +413,7 @@ namespace SalvageRun.Orbit
             }
             if (ev.type == EventType.MouseUp && dragging && ev.button == dragBtn) { dragging = false; if (dragMoved) ev.Use(); }
             if (testZoom > 0) userZ = testZoom;   // 에디터 시험용
+            if (focusOnceK >= 0 && focusOnceK < nT) { pan = -((Vector2)gtiles[focusOnceK].cell - camC) * cellPx * camZ * userZ; focusOnceK = -1; }   // ⭐ 다음 핵심 카드를 눌렀다 — 그 칸을 가운데로 한 번
             if (testFocusK >= 0 && testFocusK < nT) pan = -((Vector2)gtiles[testFocusK].cell - camC) * cellPx * camZ * userZ + new Vector2(area.width * testFocusDx, 0);   // 에디터 시험용
             float zz = camZ * userZ;
             Vector2 ToScr(Vector2Int c) => area.center + pan + ((Vector2)c - camC) * cellPx * zz;
@@ -533,6 +584,11 @@ namespace SalvageRun.Orbit
                 { OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); tileDenyT[k] = Time.unscaledTime; int bk = ns == NodeSt.Hidden ? BlockTile(k) : -1; Deny(pc, bk >= 0 ? TileName(bk) + Loc.T(" 먼저") : WhyNot(t.stat)); }   // 🚫 안 눌리는 칸 — 왜 안 되는지 그 자리에 (09-25 사장님 「안 눌리는 게 있던데」)
             }
             pendingBuy = -1; branchOk = false;
+            if (nextKeyK >= 0 && nextKeyK < nT && st[nextKeyK] != 0)
+            {   // ⭐ 다음 핵심 칸에 주황 고리 (숨은 칸이면 카드만)
+                var nc = ToScr(gtiles[nextKeyK].cell); float rr = tile * (0.78f + 0.04f * Mathf.Sin(Time.unscaledTime * 3));
+                GUI.color = new Color(NextKeyCol.r, NextKeyCol.g, NextKeyCol.b, 0.85f); GUI.DrawTexture(new Rect(nc.x - rr, nc.y - rr, rr * 2, rr * 2), texRing); GUI.color = Color.white;
+            }
             // 💲 값 딱지 — 칸을 다 그린 뒤 맨 위에 (옆 칸에 깔리지 않게)
             foreach (var (cp, cs, cc) in costLbls)
             {
@@ -597,6 +653,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             BayHead();
             FamMini(famR);   // 🧬 떠 있는 계열 카드
+            NextKeyCard(famR);   // ⭐ 11-09 다음 핵심
             {   // 둘째 줄 — 구역 진행 · 관문 · 부품 가게 · 확대
                 float y = 54, zx = right - 166;
                 GUI.color = new Color(0.07f, 0.06f, 0.11f);
