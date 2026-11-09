@@ -750,10 +750,12 @@ namespace SalvageRun.Orbit
 
         static readonly System.Collections.Generic.Dictionary<string, Texture2D> wprevTex = new System.Collections.Generic.Dictionary<string, Texture2D>();
         /// <summary>🎬 무기 칸(강화 칸 포함 · w_orb_u 등)의 미리보기 그림 — Resources/wprev/w_무기.png · 없으면 null</summary>
+        static readonly System.Collections.Generic.Dictionary<string, string> PrevAlias = new System.Collections.Generic.Dictionary<string, string> { { "b_n", "b_n" }, { "k_after", "k_after" }, { "o_wide", "o_mega" }, { "o_mega", "o_mega" } };
         static Texture2D WPrev(string id)
         {
             string b;
-            if (SweepSim.IsForm(id)) b = id;                                   // 🎬 11-08 사장님 「어디에 넣었다는 거임?」 — 주포 형태 칸(f_harpoon …)도
+            if (PrevAlias.TryGetValue(id, out var pa)) b = pa;                    // 🎬 11-09 스킬 미리보기 (사장님 「미리보기가 필요할 스킬은 미리보기까지」 · GPT 컨펌) — 블랙홀 · 붕괴 여파 · 맵 넓어짐
+            else if (SweepSim.IsForm(id)) b = id;                                   // 🎬 11-08 사장님 「어디에 넣었다는 거임?」 — 주포 형태 칸(f_harpoon …)도
             else if (SweepSim.FormOf(id) != null) b = SweepSim.FormOf(id);      // 형태 전용 칸(fh_a …)은 그 형태 그림
             else { if (!id.StartsWith("w_")) return null; var parts = id.Split('_'); if (parts.Length < 2) return null; b = "w_" + parts[1]; if (!SweepSim.IsWeaponNode(b)) return null; }
             if (!wprevTex.TryGetValue(b, out var tx)) { tx = Resources.Load<Texture2D>("wprev/" + b); wprevTex[b] = tx; }
@@ -801,7 +803,7 @@ namespace SalvageRun.Orbit
                 GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(o.x - 6, o.y - 4, 12, 8), white); GUI.color = Color.white;
                 Lbl(new Rect(pv.x + 6, pv.y + 2, pv.width - 12, 16), "<size=10><color=#ffcf6e>" + Loc.T("주포 하나를 끝까지") + "</color></size>", label);
             }
-            { var wpt = WPrev(n.id); if (wpt != null)
+            { var wpt = WPrev(n.id == "r_spare" && sim.S.spare >= 2 && sim.S.spare <= 6 ? SweepSim.FormNode[sim.S.spare] : n.id); if (wpt != null)   // ◇ 예비 포신은 고른 형태 그림
             {   // 🎬 11-08 사장님 「각 무기별로 마우스 오버하면 어떤 스킬인지 미리보기」 — 실제 게임에서 찍은 18장 (6 × 3 판) · 초당 12장 · 끝 장면에서 잠깐 멈춤
                 float ph = Mathf.Round(w / 1.6f); var pv = new Rect(x, y, w, ph); y += ph + 8;
                 int fr = Mathf.Min(17, Mathf.FloorToInt(Time.unscaledTime * 12f) % 24);

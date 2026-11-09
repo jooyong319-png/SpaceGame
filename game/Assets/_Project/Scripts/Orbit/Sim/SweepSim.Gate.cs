@@ -52,6 +52,7 @@ namespace SalvageRun.Orbit.Sim
         static string Ga(string w) { if (string.IsNullOrEmpty(w)) return "가"; char c = w[w.Length - 1]; return c < 0xAC00 || c > 0xD7A3 || (c - 0xAC00) % 28 == 0 ? "가" : "이"; }
         /// <summary>📰 영어 — 모음으로 시작하는 이름 앞이면 「issued a」 → 「issued an」</summary>
         static string AnFix(string lead, string name) => Loc.En && !string.IsNullOrEmpty(name) && "AEIOU".IndexOf(char.ToUpperInvariant(name[0])) >= 0 && lead.EndsWith(" a ") ? lead.Substring(0, lead.Length - 2) + "an " : lead;
+        public void DebugHole(double x, double y) { R.ax = x; R.ay = y; OpenHole(); }   // 시험용 — 그 자리에 블랙홀 (11-09 스킬 미리보기 촬영)
         public void DebugEvent(int ev) => FireEvent(ev);                                   // 시험용 — 사건 바로 (호송대 · 연료선 캡처)
         public void DebugStrike(double ax, double ay) { R.ax = ax; R.ay = ay; Strike(); }   // 시험용 — 조준점에 주 무기 한 발 (작살선 캡처)
         public bool DebugBreakGate() { var g = GateJunk; if (g == null) return false; g.hp = 0; Kill(g, 0, 1); return true; }   // 시험용
