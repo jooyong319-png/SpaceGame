@@ -31,11 +31,19 @@ namespace SalvageRun.Orbit.Sim
             CheckClean();
         }
 
+        /// <summary>📍 11-09 진행 기록 — 이 일이 처음이면 총 플레이 분 · 회사 · 판을 남긴다 (회사 기록 history 와 같은 시계 M.playSeconds)</summary>
+        public void Mark(string key)
+        {
+            if (M.milestones == null) M.milestones = new List<Milestone>();
+            foreach (var m in M.milestones) if (m.key == key) return;
+            M.milestones.Add(new Milestone { key = key, minutes = M.playSeconds / 60, company = M.company, run = S.runs });
+        }
         public bool Bankrupt()
         {
             if (!R.over || !CanBankrupt) return false;
             if (S.endFail) { M.endless = false; M.depth = 0; }                   // ∞ 무한 궤도 끝 — 최고 층(bestDepth)은 남긴다
             M.history.Add(new PastCompany { company = M.company, bill = S.bill, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60 });
+            Mark("first_bankrupt");
             M.credit += S.creditPending * CreditK;
             M.bankrupt++;
             AddNews(M.bankrupt == 1 ? "bankrupt1" : M.bankrupt == 2 ? "bankrupt2" : null, Loc.T("궤도 청소부 (") + M.company + Loc.T("대), 출동 ") + S.runs + Loc.T("번 만에 파산"), S.bill <= 0 ? Loc.T("청구서를 한 장도 못 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.") : Loc.T("청구서 ") + S.bill + Loc.T("장을 갚고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다."));   // 10-11 0장이면 「청구서 0장을 갚고」가 됐다

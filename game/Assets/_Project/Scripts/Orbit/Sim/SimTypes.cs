@@ -25,6 +25,9 @@ namespace SalvageRun.Orbit.Sim
     public class PastCompany { public int company, bill, runs; public double minutes; public bool won; }
 
     [Serializable]
+    public class Milestone { public string key; public double minutes; public int company, run; }   // 📍 11-09 진행 기록 — 처음 한 번 (총 플레이 분 · 몇 대 회사 · 몇 판째)
+
+    [Serializable]
     public class LoanRec { public int kind, run; public double amt; }   // kind 0 대출 · 1 판 수입에서 자동 상환 · 2 직접 상환
 
     [Serializable]
@@ -78,6 +81,7 @@ namespace SalvageRun.Orbit.Sim
         public List<NewsItem> news = new List<NewsItem>();
         public List<string> flags = new List<string>();
         public List<PastCompany> history = new List<PastCompany>();
+        public List<Milestone> milestones = new List<Milestone>();     // 📍 11-09 진행 기록 (GPT 제안 · 사장님 「전부」) — 신규 플레이 테스트용 · milestones.tsv
     }
 
     public class Blast { public double x, y, t, R, dk, mul = 1; public bool w, red; public int gen; public int wid = -1; }   // mul = 예약할 때의 무기 3단계 위력 (터질 땐 wMul 이 이미 1 · 10-31)   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)

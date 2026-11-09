@@ -149,6 +149,8 @@ namespace SalvageRun.Orbit
             if (Bt(new Rect(vw - 90, RefH - 34, 80, 24), Loc.T("<size=11>넘기기</size>"), btnOffC) || y < -40) endStage = 1;
         }
 
+        /// <summary>📍 11-09 엔딩 「걸린 시간」 줄 끝 — 첫 파산이 몇 분이었나 (진행 기록)</summary>
+        string FirstBankruptTag() { if (sim.M.milestones != null) foreach (var m in sim.M.milestones) if (m.key == "first_bankrupt") return Loc.T(" · 첫 파산 ") + Mathf.RoundToInt((float)m.minutes) + Loc.T("분"); return ""; }
         void Ending()
         {
             var M = sim.M;
@@ -173,7 +175,7 @@ namespace SalvageRun.Orbit
             double minutes = 0; foreach (var h in M.history) minutes += h.minutes;
             string[] rows =
             {
-                Loc.T("걸린 시간   ") + Mathf.RoundToInt((float)minutes) + Loc.T("분"),
+                Loc.T("걸린 시간   ") + Mathf.RoundToInt((float)minutes) + Loc.T("분") + FirstBankruptTag(),
                 Loc.T("출동 · 파산   ") + M.totalRuns + " · " + M.bankrupt,
                 Loc.T("부순 잔해   ") + KNum.Fmt(M.broken),
                 Loc.T("최대 연쇄 · 최대 압축   ") + M.bestChain + " · " + M.bestPack,

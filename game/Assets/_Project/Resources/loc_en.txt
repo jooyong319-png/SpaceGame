@@ -2734,3 +2734,4 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 앞 칸 선행 구매 필요	Previous tile needed first
  항로 개방 필요	 route needed
 관문 파괴 필요	Break the gate
+ · 첫 파산 	 · first bankruptcy 

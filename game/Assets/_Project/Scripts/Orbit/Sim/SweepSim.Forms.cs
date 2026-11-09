@@ -52,6 +52,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>✨ 각성 — 형태마다 판을 바꾸는 큰 한 방 · 노심 해방이면 더 크게</summary>
         void Awaken()
         {
+            Mark("first_awaken");                                               // 📍 진행 기록
             var r = R; bool core = Lv("m3_core") > 0; int k = core ? 2 : 1;
             double sx = r.ax, sy = r.ay;
             Emit(SwEv.Pop, sx, sy - 44, 0, 6, Loc.T("각성 · ") + AwkName + (core ? Loc.T(" · 노심 해방") : ""));

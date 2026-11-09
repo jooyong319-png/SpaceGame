@@ -14,6 +14,7 @@ namespace SalvageRun.Orbit.Sim
             Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
             if (clean) S.orbit = MaxOrbit;
             S.runs++; S.inRun = true; S.rerolled = false; S.merchant = false;                   // 🧳 출동하면 상인이 떠난다
+            if (M.company >= 2) Mark("reborn");                                 // 📍 진행 기록 — 둘째 회사 첫 출동 (GPT: 판 수 올린 뒤라야 1판)
             var r = new SweepRun { clean = clean };
             r.max = r.fuel = clean ? 45 : FuelMax + S.nFuel;
             if (Part("dice") > 0 && !clean)

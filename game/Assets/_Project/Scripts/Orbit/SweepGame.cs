@@ -205,12 +205,28 @@ namespace SalvageRun.Orbit
             catch (System.Exception e) { Debug.LogWarning("playlog " + e.Message); }
         }
 
+        /// <summary>📍 11-09 진행 기록 — 이정표가 늘었을 때만 milestones.tsv 를 통째로 다시 쓴다 (GPT: 출동 끝이 아니라 저장할 때 · 구매 · 파산 뒤 바로 꺼도 남게)</summary>
+        int msWritten = -1;
+        void MilestonesTsv()
+        {
+            if (sim.M.milestones == null || sim.M.milestones.Count == msWritten) return;
+            msWritten = sim.M.milestones.Count;
+            try
+            {   // 📍 11-09 진행 기록 — 저장된 이정표에서 통째로 다시 쓴다 (GPT: 다시 켜도 겹치지 않고 · 쓰다 실패해도 다음 판에 채워짐)
+                var sb = new System.Text.StringBuilder("이정표\t분\t회사\t판\n");
+                if (sim.M.milestones != null) foreach (var ms in sim.M.milestones) sb.Append(ms.key).Append('\t').Append(ms.minutes.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(ms.company).Append('\t').Append(ms.run).Append('\n');
+                System.IO.File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PlayLogPath), "milestones.tsv"), sb.ToString());
+            }
+            catch (System.Exception e) { Debug.LogWarning("milestones " + e.Message); }
+        }
+
         public void Save()
         {
             if (sim == null || botWatch) return;   // 🤖 봇 관전 중엔 저장 안 함
             PlayerPrefs.SetString(StateKey, JsonUtility.ToJson(sim.S));
             PlayerPrefs.SetString(MetaKey, JsonUtility.ToJson(sim.M));
             PlayerPrefs.Save();
+            MilestonesTsv();
         }
 
         /// <summary>엔딩 뒤 새 회사 — 기사 · 기록 · 지난 회사들은 남긴다 (§9-5)</summary>

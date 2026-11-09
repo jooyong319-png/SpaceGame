@@ -17,6 +17,7 @@ namespace SalvageRun.Orbit.Sim
         void EndBillStart() { S.endBill = Math.Max(10, S.runAvg) * EndEvery; S.endD0 = M.depth; S.endDue = EndEvery; S.endFail = false; }
         public void EnterEndless()
         {
+            Mark("endless");                                                    // 📍 진행 기록
             M.won = false; M.endless = true; if (M.depth < 1) M.depth = 1; if (M.bestDepth < M.depth) M.bestDepth = M.depth;
             EndBillStart();
             S.orbit = MaxOrbit; RollContract(); Preview();

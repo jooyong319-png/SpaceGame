@@ -63,6 +63,7 @@ namespace SalvageRun.Orbit.Sim
         void GateBroken(Junk d)
         {
             int next = OrbitOrder[Frontier + 1];
+            Mark("first_gate");                                                 // 📍 진행 기록
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.keys++; S.gateStage = true;   // 🎁 이번 스테이지 보상은 한 구간 위
             // 🎟 11-07 주식을 뺀 뒤 — 공로주 자리에 공짜 복권 세 장 (11-09 공로주 길은 코드째 뺐다)
             S.freeTix += 3;
@@ -73,6 +74,7 @@ namespace SalvageRun.Orbit.Sim
 
         void PlanetBought(int i)
         {
+            Mark("planet_" + i);                                                // 📍 진행 기록
             S.planets |= 1 << i;
             // 🎬 막 전환 (09-24 레벨 설계) — 목성 = 2막 외행성 · 해왕성 = 3막 심우주
             if (i == 3) { Emit(SwEv.Act, 0, 0, 2, 0, Loc.T("2막 · 외행성")); AddNews(null, Loc.T("외행성 면허 발급 — 청소선, 목성 너머로"), Loc.T("궤도청이 외행성 청소 면허를 내줬다. 정비고 바깥 고리가 열렸다는 소문이다.")); }

@@ -65,6 +65,7 @@ namespace SalvageRun.Orbit.Sim
             double paid = TileCost(i); S.cash -= paid; S.lv[i] = TileLv(i, NextTile(i)); infN = -1;
             var id = Nodes[i].id;
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
+            Mark("first_buy"); if (IsForm(id)) Mark("form");   // 📍 진행 기록
             if (id == "e_shop") MerchantArrive();                       // 🧳 칸을 사면 상인이 바로 한 번 들른다
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
             if (pi > 0) Spend.route += paid; else Spend.skill += paid;          // 📒 디버그 로그

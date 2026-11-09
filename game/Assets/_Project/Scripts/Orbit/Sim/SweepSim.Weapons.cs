@@ -825,6 +825,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 M.won = true; M.cleanReady = false; M.legend++;                   // ★ 전설 경력
                 M.history.Add(new PastCompany { company = M.company, bill = S.bill, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, won = true });
+                Mark("clean");                                                  // 📍 진행 기록
                 AddNews("clean");
                 Emit(SwEv.Won);
                 return;
