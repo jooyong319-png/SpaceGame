@@ -94,8 +94,8 @@ namespace SalvageRun.EditorTools
                     case 5: if (Wait(40)) { Shot("2tree"); Next(); } break;
                     case 6: if (Wait(3)) { g.hud.flow = 5; Next(); } break;
                     case 7: if (Wait(40)) { Shot("3shop"); Next(); } break;
-                    case 8: if (Wait(3)) { g.hud.flow = 4; Next(); } break;
-                    case 9: if (Wait(40)) { Shot("3stock"); Next(); } break;
+                    case 8: Next(); break;                                       // 11-09 증권 방은 주식과 함께 뺐다 — 사진 없음
+                    case 9: Next(); break;
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
                     case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); Next(); } break;
                     case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); g.sim.R.fuel = 0; Next(); } break;

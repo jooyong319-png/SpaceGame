@@ -130,8 +130,7 @@ namespace SalvageRun.Orbit
             // ② 출동 보고 — 초록 브라운관 · ③ 궤도일보 — LED 전광판 · ④ 회사 명판 — 황동판 (09-24 사장님 BBA)
             CrtReport(new Rect(ox + 12, 34, 158, 120));
             LoanSlips();                                                       // 💳 11-07 받은 대출만큼 창 왼쪽 위에 대출증
-            bool ledTall = InsiderTip() != null || (sim.S.front1 >= 0 && sim.S.front2 >= 0 && sim.Mk != null && !frontOpen); LedNews(new Rect(ox + 769, 36, 176, ledTall ? 150 : 94));
-            MyStockBoard();                                             // 📈 내 주식 시세판
+            bool ledTall = (sim.S.front1 >= 0 && sim.S.front2 >= 0 && sim.Mk != null && !frontOpen); LedNews(new Rect(ox + 769, 36, 176, ledTall ? 150 : 94));
             FrontPick();                                                // ★ 1면 조작
 
             // ⑤ ‹ 정비고로 · 증권 하러 가기 › — 화면 양옆 탭 (누르면 옆 방으로 슥)

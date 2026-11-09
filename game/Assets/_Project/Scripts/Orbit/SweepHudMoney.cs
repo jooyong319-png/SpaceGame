@@ -451,7 +451,7 @@ namespace SalvageRun.Orbit
         // ✍ 청소선 할부 계약서 — 새 회사마다 (10-02 사장님 「사은품 주식」 · 시안 XbhugR76DmgJ5myAa7iz41)
         // 처음 회사: 윤 대리 첫 인사 끝 → 계약서 (마우스로 그어 서명) → pro2. 파산 뒤: re1 → 계약서 ([서명] 단추 한 번) → re2.
         // 종이 · 도장 = 대출 계약서와 같다. 서명하면 사은품 주식이 오른쪽 [증권] 탭으로 날아간다.
-        bool hireOpen; float hireSignT = -1, hireFlyT = -1; int hireCo = -1, newStockBadge;
+        bool hireOpen; float hireSignT = -1; int hireCo = -1;
         public void TestHire(bool stamped = false) { sim.S.hired = false; hireOpen = true; hireSignT = -1; signPts.Clear(); signLen = 0; signing = false; if (stamped) { for (int i = 0; i < 30; i++) signPts.Add(new Vector2(vw / 2 - 150 + i * 9, 375 + Mathf.Sin(i * 0.9f) * 18)); hireSignT = Time.unscaledTime; } }   // 에디터 시험용
         public void TestHireClose() { hireOpen = false; hireSignT = -1; signPts.Clear(); sim.S.hired = true; }   // 에디터 시험용 — 잘림 검사가 계약서를 닫는다
         bool HireTrigger()
@@ -491,7 +491,6 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.62f, 0.5f, 0.3f); Frame(gb, GUI.color, 1); GUI.color = Color.white;   // 11-01 빨간 굵은 테가 상환 조건보다 셌다
             paperSmall.fontSize = 12; Lbl(new Rect(gb.x + 10, gb.y + 6, gb.width - 20, 18), Loc.T("<color=#7a5f30>계약 사은품</color>"), paperSmall);
             paperBody.fontSize = 14; Lbl(new Rect(gb.x + 10, gb.y + 26, 200, 20), Loc.T("공짜 복권"), paperBody); Lbl(new Rect(gb.x + 10, gb.y + 26, gb.width - 20, 20), Loc.T("3장"), PaperBodyR());
-            hireGiftPos = new Vector2(gb.center.x, gb.center.y);
             // 서명
             var sa = new Rect(r.x + 40, r.y + 316, r.width - 80, 100);
             bool done = hireSignT >= 0;
@@ -514,25 +513,6 @@ namespace SalvageRun.Orbit
                     hireOpen = false; hireSignT = -1; signPts.Clear(); game.Save();
                     OpeningStart(quick);   // 🌱 10-27 오프닝 — 끝나면 사은품 주식 · 윤 대리 대사 (OpeningEnd)
                 }
-            }
-        }
-        Vector2 hireGiftPos;
-        /// <summary>사은품 주식 칩이 계약서에서 오른쪽 [증권] 탭으로 날아간다 (0.8초 · 둘이 조금씩 어긋나게)</summary>
-        void HireFly()
-        {
-            if (hireFlyT < 0) return;
-            float e = Time.unscaledTime - hireFlyT; if (e > 1.3f) { hireFlyT = -1; return; }
-            var to = new Vector2(Mathf.Min(vw - 21, ox + 964 + 21), 300);
-            for (int i = 0; i < SweepSim.HireGift.Length; i++)
-            {
-                float t = Mathf.Clamp01((e - i * 0.16f) / 0.8f); if (t <= 0 || t >= 1) continue;
-                float u = reduceMotion ? 1 : t * t * (3 - 2 * t);
-                var p = Vector2.Lerp(hireGiftPos + new Vector2(0, i * 22), to, u) - new Vector2(0, Mathf.Sin(u * Mathf.PI) * 40);
-                int si = System.Array.FindIndex(Market.Defs, x => x.id == SweepSim.HireGift[i].id);
-                string tx = "<size=12><color=#bff4d8>" + (si >= 0 ? Market.Defs[si].name : "") + " +" + KNum.Fmt(SweepSim.HireGift[i].amt) + "</color></size>";
-                float w = center.CalcSize(new GUIContent(tx)).x + 16; var rr = new Rect(p.x - w / 2, p.y - 12, w, 24);
-                GUI.color = new Color(0.04f, 0.1f, 0.08f, 0.95f); GUI.DrawTexture(rr, white); Frame(rr, new Color(0.44f, 0.81f, 0.59f), 1.5f); GUI.color = Color.white;
-                Lbl(rr, tx, center);
             }
         }
 }

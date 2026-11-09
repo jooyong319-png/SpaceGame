@@ -524,7 +524,6 @@ namespace SalvageRun.Orbit
                     BuyAnim(k, cash0 - sim.S.cash >= 1 ? "-" + KNum.Short(cash0 - sim.S.cash) : null);
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「증권 · 가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
                     else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 · 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
-                    else if (n.id == "a_read" && sim.S.lv[t.stat] == 1) { roomGo = 2; roomGoAt = Time.unscaledTime + 0.5f; FocusInsider(); }   // 📰 10-17 조종실로 넘어가 모니터에 조명
                     else if (n.id == "q_auto" && sim.S.lv[t.stat] == 1) Guide(Loc.T("자동 조종 해금 · 출동 중 V 로 AUTO 켜고 끄기 · 오른쪽 아래 칩"));
                     else if (n.id == "b_manual" && sim.S.lv[t.stat] == 1) Guide(Loc.T("수동 블랙홀 · 출동 중 오른쪽 단추로 조준점에 블랙홀"));
                     else if (n.id == "a_open") Guide(Loc.T("거래 수수료") + " 1% → 0.6%");   // 10-19 매수는 처음부터 — 증권 방으로 넘기지 않음

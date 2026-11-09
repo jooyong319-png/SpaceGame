@@ -33,9 +33,9 @@ namespace SalvageRun.Orbit
         public bool postRun;                                                  // 🧭 11-07 사장님 「출동 → 결과 → 증권 → 정비고 → 조종실 반드시」 — 조종실에 닿으면 풀림
         public void GoFlow(int to)
         {
-            if (to == 4 && !sim.StockOpen) to = 3;                            // 🚫 11-07 주식 끔 — 증권으로 가던 길은 정비고로
+            if (to == 4) to = 3;                                               // 🚫 11-07 주식 끔 — 증권으로 가던 길은 정비고로 (11-09 증권 방은 코드째 뺐다)
             if (to == 2) postRun = false;
-            sdResT = -1; payHold = 0;                                          // 11-07 GPT — 레버리지 결과 판 · 납부 게이지는 방을 옮기면 닫힘
+            payHold = 0;                                                       // 11-07 GPT — 납부 게이지는 방을 옮기면 닫힘
             lobby = false;
             if (to == flow) return;
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
@@ -78,7 +78,6 @@ namespace SalvageRun.Orbit
                     // 가게 안내 줄은 뺐다 — 카드 머리를 덮었고, 고 영감 대화(dlg:shop)가 같은 말을 한다 (09-26)
                     if (NavTab(false, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 맨 오른쪽 — 왼쪽 옆이 조종실
                 }
-                else if (sim.StockOpen) { StockRoom(); if (flow == 4 && sim.StockOpen && tutId == null) GuideOnce("stock", Loc.T("출동 외 시세 변동 · 출동 중 장 마감")); }
             }
             GUI.matrix = m0;
         }

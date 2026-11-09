@@ -117,7 +117,6 @@ namespace SalvageRun.Orbit
         {
             TestDlgEnd(); dlgQueue.Clear(); dlgPend = null;
             lottoOpen = false; loanOpen = false; newsOpen = false;
-            if (certOpen) CertClose();
             if (hireOpen) { hireOpen = false; hireSignT = -1; }
             if (tutId != null) TutSkip();
             openT = -1; merchGreeted = true;

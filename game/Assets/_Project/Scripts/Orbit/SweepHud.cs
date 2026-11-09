@@ -20,8 +20,8 @@ namespace SalvageRun.Orbit
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
         public bool Blocking => sim != null && (sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || bayOpen || settingsOpen);
-        bool WindowUp => loanOpen || lottoOpen || newsOpen || OfferUp || hireOpen || certOpen && flow == 1;   // 🥞 11-04 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
-        public bool ModalUp => SdOn || settingsOpen || hireOpen || buyAsk >= 0 || branchAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
+        bool WindowUp => loanOpen || lottoOpen || newsOpen || OfferUp || hireOpen;   // 🥞 11-04 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
+        public bool ModalUp => settingsOpen || hireOpen || buyAsk >= 0 || branchAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null;   // 10-31 뒤의 Space · 방향키 · S 를 막는다 (설정 · 계약서 · 구매 확인 · 보상 고르기 중 출동 · 방 이동이 됐다)
 
         // 결산
         bool bankruptArmed; public bool newsOpen, manualFire = true;
@@ -58,7 +58,7 @@ namespace SalvageRun.Orbit
         void FreeLottoPop()
         {
             if (!FreeLottoAutoOpen || freePopAt < 0 || Time.unscaledTime < freePopAt) return;
-            if ((flow != 1 && flow != 2) || certOpen || OfferUp || loanOpen || newsOpen || settingsOpen || hireOpen || lottoOpen || DlgOn) return;   // 결산에서 · 넘겼으면 조종실에서 · 다른 창이 닫힐 때까지 기다림
+            if ((flow != 1 && flow != 2) || OfferUp || loanOpen || newsOpen || settingsOpen || hireOpen || lottoOpen || DlgOn) return;   // 결산에서 · 넘겼으면 조종실에서 · 다른 창이 닫힐 때까지 기다림
             freePopAt = -1; lottoOpen = true; lottoFreeBanner = freeGot; lottoFreeT = Time.unscaledTime; OrbitSfx.Play("unit", 0.9f); OrbitSfx.Play("coin", 0.7f);
         }
         public void OnWon() { endStage = 0; newsOpen = false; }
@@ -67,7 +67,6 @@ namespace SalvageRun.Orbit
         {
             bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1; postRun = true;   // 🧭 11-07 결과 → 증권 → 정비고 → 조종실
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
-            if (last.gateStock >= 0) { certOpen = true; certStampT = -1; }
             freeGot = sim.S.freeTix; freePopAt = freeGot > 0 ? Time.unscaledTime + 1.6f : -1;   // 🎟 11-08 이번 판에 얻은 것만이 아니라 남은 공짜 표 전부 (첫 회사 공짜 3장도)   // 🎟 10-16 사장님 「공짜 복권 얻은 줄도 모르겠어 · 끝나면 바로 까게」   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
             resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
@@ -148,7 +147,6 @@ namespace SalvageRun.Orbit
                 else if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed) && !settingsOpen && !wipeAsk) LobbyContinue();   // 09-27 Alt+Enter 가 출발로 먹었다
                 return;
             }
-            if (certOpen && flow == 1) { if (!settingsOpen && kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) CertKey(); }   // 11-01 설정창 뒤 증서에 도장이 찍혔다
             else PayHoldTick(kb);                                              // ⌨ 11-07 사장님 — Space 로 화면을 넘기지 않는다 · 출동 밖에선 꾹 눌러 청구서 납부
             if (sim.R.over && paidT < 2.4f) NavKeys(kb);                 // ← → 조종실 양옆 방
             if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (branchAsk >= 0) branchAsk = -1; else if (lottoOpen) { if (!LottoMustUse) lottoOpen = false; } else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
@@ -166,7 +164,6 @@ namespace SalvageRun.Orbit
         {
             if (sim == null) return;
             Styles();
-            SdSwallow();                                                       // 🎰 숏다운 중 — 입력을 삼킨다
             float asp = Screen.width / (float)Mathf.Max(1, Screen.height);
             if (asp < MinAspect) { scale = Screen.width / (RefH * MinAspect); vw = RefH * MinAspect; oy = (Screen.height / scale - RefH) / 2; }   // 📐 09-29 16:9보다 좁으면(16:10 · 4:3 · 5:4) 16:9 폭이 다 들어가게 줄이고 위아래는 띠 — 16:10 에서 증권 왼쪽 탭이 판 밑에 깔리고 설정 단추가 「시세 멈춤」을 덮었다
             else { scale = Screen.height / RefH; vw = Screen.width / scale; oy = 0; }
@@ -188,31 +185,27 @@ namespace SalvageRun.Orbit
                 VolumeButton();
                 return;
             }
-            if (!sim.R.over) { WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); MyStockChips(); ShieldAimTag(); }   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
+            if (!sim.R.over) { WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); ShieldAimTag(); }   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
             if (sim.M.won) Ending();
             else if (sim.M.careerOpen) Hangar();
             else if (sim.R.over)
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
-                GUI.enabled = !loanOpen && !lottoOpen && !newsOpen && !settingsOpen && !hireOpen && openT < 0 && !(certOpen && flow == 1) && !OfferUp;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
+                GUI.enabled = !loanOpen && !lottoOpen && !newsOpen && !settingsOpen && !hireOpen && openT < 0 && !OfferUp;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
                 if (flow == 1) FlowResult(); else Strip();                    // 정비고 ← 조종실 → 증권 (좌우로 밀린다)
                 GUI.enabled = true;
                 if (loanOpen) LoanWin();
                 FreeLottoPop();
-                InsiderFocus();
                 if (lottoOpen) LottoWin();
                 if (hireOpen) HireWin();
-                if (certOpen && flow == 1) CertWin();
                 OfferWin();                                                      // 🎁 스테이지 보상
                 FamWatch();                                                      // 🧬 계열 단계 알림
             }
             DueGlow();                                                         // 🚨 납부일 — 가장자리가 붉게 숨쉰다
-            if (!sim.M.won) NewsBanner();
             if (newsOpen) News();
             RepayOverlay();
             PayHoldBar();
-            if (sim.Mk != null) { if (sim.R.over) StockFxOverlay(); if (sim.StockOpen) AnchorBox(); }   // 📈 출동 중엔 증권 연출 없음 · 속보 앵커는 뜬다 (11-07 값은 돌려 볼 때 반영)
-            BuyFxDraw(); GiftCard(); HireFly(); Opening();                                               // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든)   // 📈 증권 연출 · 🎙 속보 앵커                                            // 💸 빚 갚기 연출
+            BuyFxDraw(); Opening();                                               // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든)   // 📈 증권 연출 · 🎙 속보 앵커                                            // 💸 빚 갚기 연출
             if (!sim.M.won && sim.R.over && !(flow == 2 || flow == 4 || (flow == 3 && monTex != null))) Ticker();   // 정비고는 모니터 테 안 — 머리의 궤도일보 단추로 (10-07)          // 출동 중엔 계기판 위라 안 그림 — 속보는 앵커가 읽는다          // 조종실엔 궤도일보 모니터가 있다 — 아래 한 줄과 겹친다
             ActCard();
             GuideBar();
@@ -220,7 +213,6 @@ namespace SalvageRun.Orbit
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
             TutDraw();                                                         // 🎓 11-04 증권 · 정비고 첫 입장 튜토리얼
             DlgDraw();                                                         // 💬 맨 위
-            SdResult();                                                        // 🎰 11-07 숏다운 결판 판 — 무엇보다 위
             if (heldEv != EventType.Ignore) ev0.type = heldEv;
             VolumeButton();
         }
@@ -230,7 +222,6 @@ namespace SalvageRun.Orbit
         string guideMsg; float guideT; int guideRoom = -1;   // 11-04 방 전용 안내는 그 방을 나가면 끝
         public void Guide(string msg) { guideMsg = msg; guideT = 6f; guideRoom = -1; OrbitSfx.Play("supply", 0.6f); }
         public float TestGuideT => guideT;   // 에디터 시험용 — 시계가 마우스에 안 빨라지는지
-        void GuideOnce(string flag, string msg) { if (sim.M.flags.Contains("g:" + flag)) return; sim.M.flags.Add("g:" + flag); Guide(msg); guideRoom = flow; }
         void GuideBar()
         {
             if (guideT <= 0 || guideMsg == null) return;

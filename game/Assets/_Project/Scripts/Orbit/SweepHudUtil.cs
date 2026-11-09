@@ -65,7 +65,6 @@ namespace SalvageRun.Orbit
 
         static string Clip(string s, int n) { if (Loc.En && !HasHangul(s)) n = n * 17 / 10; return s.Length <= n ? s : s.Substring(0, n - 1) + "…"; }   // 🌐 영어 글자는 한글보다 좁다
 
-        static string StockShort(string s, int n) { if (!Loc.En) return Clip(s, n); int sp = s.IndexOf(' '); return sp > 0 ? s.Substring(0, sp) : s; }   // 10-31 영어 「Sweeper Sh…」가 등락률에 붙었다 — 첫 낱말이면 다 구분된다
 
         static bool HasHangul(string s) { foreach (char ch in s) if (ch >= 0xAC00 && ch <= 0xD7A3) return true; return false; }   // 영어 화면에 번역 안 된 한글이 섞이면 줄이지 않는다
 

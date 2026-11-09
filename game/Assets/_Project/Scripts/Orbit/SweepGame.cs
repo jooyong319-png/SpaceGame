@@ -262,7 +262,6 @@ namespace SalvageRun.Orbit
                 if (Application.isEditor && kb.f2Key.wasPressedThisFrame) timeScale = timeScale > 1f ? 1f : 3f;   // 🔧 3배속은 시험용 — 출시 빌드에선 안 된다
                 if (kb.mKey.wasPressedThisFrame && OrbitSfx.I != null) OrbitSfx.I.ToggleMute();
                 BotWatchKeys(kb);   // 🤖 11-08 봇 관전 (Ctrl+Shift+B)
-                if (kb.sKey.wasPressedThisFrame && hud != null && sim.StockOpen) { if (sim.R.over) { if (hud.ModalUp) { } else if (hud.flow == 2) hud.GoFlow(4); else if (hud.flow == 4) hud.GoFlow(2); } }   // 📈 11-07 출동 중엔 증권을 볼 수 없다   // 📈 판 중 = 주식 창 · 조종실 = 증권 방
             }
             ReadAim();
             BotWatchStep(dt);   // 🤖 봇 관전 — 판 사이 자동
@@ -274,22 +273,6 @@ namespace SalvageRun.Orbit
                 else mw = !hud.lobby && sim.S.overdue && !sim.M.cleanReady ? "due" : "cockpit";
                 OrbitMusic.Want(mw);
             }
-            if (sim.R == null || sim.R.over)
-            {
-                if (sim.S.sdOn && !sim.S.sdCatch) sim.SdTick(dt);
-                else if (hud.mkCatch > 0)
-                {   // ⏩ 11-07 사장님 「출동이 끝나고 증권에 오면 출동 시간만큼을 빠르게 돌려 보여 준다」 — 약 4초 · 속보가 뜨면 잠깐 멈춤
-                    if (hud.flow == 4 && sim.Mk != null && hud.StockSettled)   // 11-07 방이 다 미끄러져 들어온 뒤에 시작 (들어오는 동안 앞부분이 지나가 「연출하는 줄도 몰랐다」)
-                    {
-                        if (hud.mkHold > 0) hud.mkHold -= dt;
-                        else if (hud.CatchFresh) hud.CatchBegin();
-                        else if (hud.CatchAsking) { }                               // 🎰 걸기 카드가 떠 있는 동안은 멈춤
-                        else { var lf0 = sim.Mk.LastFired; double step = System.Math.Min(hud.mkCatch, dt * Mathf.Max(1f, hud.mkCatchTotal / 5f) * hud.CatchSlow); sim.MarketTick(step); hud.mkCatch -= (float)step; if (sim.S.sdOn && sim.S.sdCatch) sim.SdCheck(); if (sim.Mk.LastFired != null && sim.Mk.LastFired != lf0) { hud.mkHold = 1.6f; hud.CatchNews(sim.Mk.LastFired); } if (hud.mkCatch <= 0) { sim.CatchBetSettle(); hud.CatchDone(); } }   // 11-07 출동 중 속보는 목록엔 이미 있고 값만 나중이라 멈춤이 안 걸렸다 → 값이 반영되기 시작한 속보(LastFired)로   // 🎰 건 종목이 선에 닿았나 · 가까우면 느리게
-                    }
-                }
-                else sim.MarketTick(dt);
-            }
-            else if (sim.StockOpen && sim.Mk != null) { hud.mkCatch += dt; hud.mkCatchTotal = hud.mkCatch; sim.Mk.NewsLuck = sim.LuckAt; sim.Mk.NewsTick(dt); }   // 출동 중엔 장이 닫힘 — 흐른 시간만 모아 두고 속보는 그대로 뜬다   // 📈 11-07 사장님 「출동 중엔 멈추고 출동 안 할 때만 움직이게」 (레버리지 중엔 빨리)
             if (!sim.R.over)
             {
                 float sdt = dt * timeScale;
@@ -354,7 +337,6 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>⏩ 돌려 보기를 한 번에 끝낸다 (누르면 건너뛰기)</summary>
-        public void CatchUpNow() { if (sim.Mk == null || hud.mkCatch <= 0) return; double left = hud.mkCatch; while (left > 0) { double st = System.Math.Min(left, 1.0); sim.MarketTick(st); left -= st; if (sim.S.sdOn && sim.S.sdCatch) sim.SdCheck(); } sim.CatchBetSettle(); hud.mkCatch = 0; hud.mkHold = 0; hud.CatchDone(); }
         void ReadAim()
         {
             var mouse = Mouse.current;
@@ -375,7 +357,7 @@ namespace SalvageRun.Orbit
             bool inside = !(sp.x < 0 || sp.y < 0 || sp.x > Screen.width || sp.y > Screen.height);
             if ((sp - lastMouse).sqrMagnitude > 4) { idleT = 0; lastMouse = sp; } else idleT += Time.deltaTime;
             // 🎯 자동 조준 — 사면 늘 스스로 잔해를 찾는다. 왼쪽 단추를 누르고 있을 때만 마우스로 직접 (사장님 「마우스 따라다니는데?」)
-            bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overStock && !hud.overVolley && mouse.leftButton.isPressed;
+            bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overVolley && mouse.leftButton.isPressed;
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
             sim.FireHeld = manual || autoAiming && (!hud.manualFire || AutoOwned || botWatch); sim.MouseHeld = manual;   // 🤖 11-07 자동 조종 칸이 있으면 AUTO 일 때 스스로 쏜다
@@ -385,7 +367,7 @@ namespace SalvageRun.Orbit
             Vector3 w = ScreenToWorld(sp);
             aimPx = new Vector2(480 + w.x * PxPerUnit, 310 - w.y * PxPerUnit);   // 11-01 PxToWorld 의 역변환 — 카메라 위치를 또 빼서 조준 · 착탄이 커서보다 54px 위였다 (1080p · 측정)
             aimOn = true;
-            if (hud.overSkill || hud.overAuto || hud.overStock || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
+            if (hud.overSkill || hud.overAuto || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
             else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
         }
 

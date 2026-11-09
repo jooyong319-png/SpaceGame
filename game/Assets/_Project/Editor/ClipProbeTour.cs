@@ -75,7 +75,6 @@ namespace SalvageRun.EditorTools
                 acts.Add(g => { Close(g); g.sim.S.merchant = true; g.hud.flow = 5; });
                 for (int k = 0; k < 6; k++) { int kk = k; acts.Add(g => { g.hud.flow = 5; g.hud.testShopTip = kk; }); }
                 acts.Add(g => { g.hud.testShopTip = -1; g.hud.TestBuyAsk(0); });
-                acts.Add(g => { Close(g); g.hud.flow = 4; });
                 for (int s = 0; s < SweepSim.Ships.Length; s++) { int ss = s; acts.Add(g => { Close(g); g.sim.M.careerOpen = true; g.hud.TestHangar(0, ss); }); }
                 acts.Add(g => { g.sim.M.careerOpen = true; g.hud.TestHangar(1, 0); });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(3); }); acts.Add(g => { });   // 🎟 10-16 미리보기 · 넘기기 화면
@@ -156,8 +155,6 @@ namespace SalvageRun.EditorTools
                 for (int q = 0; q < 40; q++) acts.Add(g => { g.hud.flow = 1; });
                 foreach (bool gold in new[] { false, true }) { bool gg = gold; acts.Add(g => { Close(g); g.sim.S.offer.Clear(); g.hud.flow = 2; g.sim.S.bill = 9; g.hud.TestOffer(gg); }); for (int q = 0; q < 4; q++) acts.Add(g => { }); }   // 🎁 10-10 스테이지 보상
                 acts.Add(g => g.sim.S.offer.Clear());
-                acts.Add(g => g.hud.TestCert(1, 4)); for (int q = 0; q < 6; q++) acts.Add(g => { });   // 🛰 10-10 공로주 증서
-                acts.Add(g => g.hud.SendMessage("CertClose", SendMessageOptions.DontRequireReceiver));
                 acts.Add(g => { Close(g); g.sim.S.overdue = false; g.hud.flow = 2; });
             }
         }

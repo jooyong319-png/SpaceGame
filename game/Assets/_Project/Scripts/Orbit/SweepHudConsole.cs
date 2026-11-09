@@ -363,25 +363,7 @@ namespace SalvageRun.Orbit
 
         // 🟧 궤도일보 — LED 전광판 (B) · 글자가 흘러간다 · 누르면 신문
         GUIStyle ledSt, ledR;
-        Rect insiderRect, monRect; float insiderFocusAt = -9;
-        public void FocusInsider() { insiderFocusAt = Time.unscaledTime + 0.7f; }   // 칸을 사면 조종실로 넘어간 뒤 모니터에 조명
-        /// <summary>📰 「내부자 정보」를 산 직후 — 화면을 어둡게 하고 궤도일보 모니터 아랫줄만 밝게 · 「다음 속보가 여기에」</summary>
-        void InsiderFocus()
-        {
-            var mon = insiderRect.width > 0 ? insiderRect : monRect; if (mon.width <= 0) return;
-            float e = Time.unscaledTime - insiderFocusAt; if (e < 0 || e > 3.2f || flow != 2) return;
-            float a = Mathf.Clamp01(e / 0.3f) * Mathf.Clamp01((3.2f - e) / 0.5f);
-            var f = new Rect(mon.x - 6, mon.y - 6, mon.width + 12, mon.height + 12);
-            GUI.color = new Color(0, 0, 0, 0.6f * a);
-            GUI.DrawTexture(new Rect(0, -oy, vw, f.y + oy), white); GUI.DrawTexture(new Rect(0, f.yMax, vw, RefH + oy - f.yMax), white);
-            GUI.DrawTexture(new Rect(0, f.y, f.x, f.height), white); GUI.DrawTexture(new Rect(f.xMax, f.y, vw - f.xMax, f.height), white);
-            float pl = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6);
-            Frame(f, new Color(0.91f, 0.78f, 0.49f, (0.6f + 0.4f * pl) * a), 3);
-            GUI.color = new Color(1, 1, 1, a);
-            var lb = new Rect(f.x - 40, f.yMax + 8, f.width + 80, 26);
-            Lbl(lb, Loc.T("<size=15><b><color=#ffdf95>다음 속보가 여기에 미리 뜸</color></b></size>"), center);
-            GUI.color = Color.white;
-        }
+        Rect monRect;
         void LedNews(Rect r)
         {
             var S = sim.S; var M = sim.M;
@@ -395,13 +377,6 @@ namespace SalvageRun.Orbit
             if (unread > 0) Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 18), Loc.T("<size=10><color=#ff5a3a>●</color> <color=#ffab3d>새 ") + unread + "</color></size>", ledR);
             string a = M.news.Count > 0 ? (unread > 0 ? Loc.T("속보 ▸ ") : "") + Loc.TC(M.news[M.news.Count - 1].head) : Loc.T("오늘은 조용함");
             LedStrip(new Rect(r.x + 8, r.y + 26, r.width - 16, 34), a, 15, 38f);
-            string itp = InsiderTip();   // 11-01 지난 기사 둘째 줄을 뺐다 — 평소엔 머리기사 하나 · 내부자가 있을 때만 둘째 줄
-            if (itp != null)
-            {   // 📰 10-17 사장님 「다음 속보 미리보기 — 조종석에 보여 줄 필요가」 · 모니터 둘째 줄을 내부자 줄로
-                insiderRect = new Rect(r.x + 8, r.y + 66, r.width - 16, 26);
-                GUI.color = new Color(0.16f, 0.12f, 0.04f); GUI.DrawTexture(insiderRect, white); Frame(insiderRect, new Color(0.91f, 0.78f, 0.49f, 0.7f), 1); GUI.color = Color.white;
-                Marquee(new Rect(insiderRect.x + 4, insiderRect.y + 3, insiderRect.width - 8, 20), Loc.T("<color=#e8c77e>내부자</color> ") + itp, 12, label);
-            }
             if (S.front1 >= 0 && S.front2 >= 0 && sim.Mk != null && !frontOpen)
             {   // ★ 내일 1면 — 창을 띄우지 않고 모니터 아랫줄 단추 하나 (09-26 정돈 9: 조종실에 올 때마다 창문 한가운데를 덮었다)
                 var fb = new Rect(r.x + 6, r.yMax - 28, r.width - 12, 22); float pp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5);

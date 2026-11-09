@@ -64,7 +64,6 @@ namespace SalvageRun.Orbit
                 if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); if (tier == 2) Big(Loc.T("연쇄 ") + R.chain + "!", 1.0f, 40, new Color(1f, 0.87f, 0.58f), true); }   // 📍 10-10 30 연쇄도 가운데에
                 chainPopT -= UiDt;
                 var cg = new Rect(vw - 150, 38, 138, 50);
-                if (stockOpen) cg.x = StockRect.x - cg.width - 8;                    // 10-26 S 시세 창이 연쇄 상자 아래쪽을 덮어 윗머리만 삐져나왔다 — 창 왼쪽으로
                 if (evWarnT > 0 || cBigChain && cBigT > 0) goto chainDone;                                      // 10-10 사건 예고 띠 밑에서 숫자가 줄무늬 사이로 비쳤다 — 띠가 있는 2초는 쉼
                 GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.85f * Mathf.Min(1, (float)R.chainT * 3)); GUI.DrawTexture(cg, white);
                 Frame(cg, new Color(1f, 0.76f, 0.35f, (0.25f + 0.5f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
@@ -195,7 +194,7 @@ namespace SalvageRun.Orbit
         Rect noteBox;
         void Notices()
         {
-            float y = AnchorOn ? (evWarnT > 0 ? 182 : 164) : 102;              // 속보 앵커가 떠 있으면 그 아래 · 10-22 예고 띠로 앵커가 118 로 내려가면 첫 알림이 앵커 밑에 깔렸다
+            float y = 102;                                                     // 11-09 주식 속보 앵커(그 아래로 내리던 자리)는 주식과 함께 뺐다
             if (evWarnT > 0) y = Mathf.Max(y, 118);                            // 10-20 뺄 것 2 — 예고 띠 밑에 깔려 흐리게 비쳤다
             noteBox = new Rect(12, y, 0, game.notices.Count * 25);
             foreach (var q in game.notices)
@@ -273,13 +272,10 @@ namespace SalvageRun.Orbit
                     float gH = sim.GateReady ? 30 : 42, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 10-25 잔해가 1.3배로 커져 이름표가 관문 그림(육각 막 반지름 84) 위쪽을 가렸다 — 그림 바깥 위로
                     if (gTop < gMinY) gTop = gY0 + 90;                                  // 관문이 화면 위쪽이면 그림 아래로
                     var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp(gTop, gMinY, RefH - 120), 220, gH);   // 10-10 방어막이면 두 줄 — 30 이면 아랫줄이 잘렸다 · 사건 예고 띠가 떠 있으면 띠 아래로 (띠 제목을 덮었다)
-                    if (chipArea.width > 0 && gr.yMax > chipArea.yMin - 4 && gr.y < chipArea.yMax + 4 && gr.xMax > chipArea.xMin - 6) gr.x = Mathf.Max(8, chipArea.xMin - 6 - gr.width);   // 10-10 오른쪽 위 관문 이름표가 주식 칩을 덮었다 — 칩 왼쪽으로
-                    if (stockOpen && gr.xMax > StockRect.x - 6 && gr.y < StockRect.yMax) gr.x = Mathf.Max(8, StockRect.x - 6 - gr.width);   // 10-26 4:3 에서 S 시세 창 밑에 반쯤 깔렸다 — 창 왼쪽으로
-                    if (AnchorOn && gr.x < 398 && gr.yMax > 94 && gr.y < 164) gr.x = 398;   // 🥞 11-04 속보 앵커(왼쪽 위 12~392)가 이름표를 덮었다 — 오른쪽으로 피한다
                     if (game.notices.Count > 0 && gr.x < noteBox.xMax + 6 && gr.yMax > noteBox.y && gr.y < noteBox.yMax)   // 🥞 11-04 알림 끝을 이름표가 덮었다 · 옆자리가 없으면 알림 아래로
                     {
                         float nRight = noteBox.xMax + 6 + gr.width;
-                        if (nRight > vw - 8 || stockOpen && nRight > StockRect.x - 6 || chipArea.width > 0 && nRight > chipArea.xMin - 6 && gr.y < chipArea.yMax + 4) gr.y = noteBox.yMax + 4;
+                        if (nRight > vw - 8) gr.y = noteBox.yMax + 4;
                         else gr.x = noteBox.xMax + 6;
                     }
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f), 1);
@@ -336,7 +332,6 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(vw - 330, 100, 316, 18), Loc.T("압축 ") + R.packed.Count + Loc.T(" / 붕괴 ") + sim.Cap, cost);
             }
             AutoSwitch();
-            stockOpen = false; overStock = false;                              // 📈 11-07 사장님 「출발에서는 증권을 볼 수 없게」 — 주식 단추 · 창 뺌
             var c = sim.CurContract;
             if (c != null && !R.clean)
             {   // 📋 의뢰 카드 — 왼쪽 위 돈 아래, 막대 · 성공하면 초록 번쩍 (09-24 사장님 8번 「있는 줄도 몰랐다」)
@@ -414,8 +409,6 @@ namespace SalvageRun.Orbit
         }
 
         // 📈 주식 — 판 화면 오른쪽 아래 [주식] (키보드 S), 조종실 [증권]. 켜면 오른쪽에 주식 창 (사장님 「오토 도는 동안 주식창 On/Off」)
-        public bool stockOpen, overStock;
-        public Rect StockRect => new Rect(vw - 478, 54, 466, 470);
         void Lcd(Rect r, float glow)                                            // 🟩 계기판 액정 — 어두운 초록 · 안쪽 그림자
         {
             GUI.color = new Color(0.02f, 0.03f, 0.03f, 0.95f); GUI.DrawTexture(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), white);
@@ -432,15 +425,6 @@ namespace SalvageRun.Orbit
         }
 
         // 🗞 속보 띠 — 새 증권 속보가 뜨면 화면 위 가운데에 5초 (창을 닫아 둬도)
-        float lastNewsSeen = -1, newsBanner;
-        MarketNews bannerNews;
-        /// <summary>📰 내부자 정보 한 줄 — 출동 중 시세 창 · 조종실 궤도일보 모니터가 같이 쓴다 (10-17)</summary>
-        string InsiderTip()
-        {
-            int il = sim.Lv("a_read"); var mk = sim.Mk; if (il <= 0 || mk == null) return null;
-            var nn = mk.NextNews;
-            return Loc.T("다음 출동 중 속보") + (il >= 2 ? " · " + (nn.up != null ? Loc.T("<color=#ff5c5c>오를</color>") : Loc.T("<color=#5494ff>내릴</color>")) + Loc.T(" 쪽: ") + SecName(nn) : "") + (il >= 3 ? (Loc.En ? " · \"" + nn.head + "\"" : " · 「" + nn.head + "」") : "");
-        }
         /// <summary>🛡 11-01 시안 A — 방어막 관문을 겨누면 조준점에 자물쇠 · 「피해 없음」 (푸른 조준점은 SweepGame.DrawTools)</summary>
         void ShieldAimTag()
         {
@@ -452,32 +436,6 @@ namespace SalvageRun.Orbit
             var r = new Rect(Mathf.Min(a.x + 28, vw - w - 8), a.y - 11, w, 22);
             GUI.color = new Color(0.03f, 0.06f, 0.09f, 0.92f); GUI.DrawTexture(r, white); Frame(r, new Color(0.62f, 0.86f, 1f, 0.9f), 1); GUI.color = Color.white;
             Lbl(r, t, center);
-        }
-        void NewsBanner()
-        {
-            if (!sim.StockOpen || sim.Mk == null) return;
-            var ns = sim.Mk.M.news;
-            if (lastNewsSeen < 0) lastNewsSeen = ns.Count > 0 ? ns[ns.Count - 1].t : sim.Mk.M.clock - 0.01f;   // 켜자마자 옛 속보는 건너뛴다
-            if (ns.Count > 0 && ns[ns.Count - 1].t > lastNewsSeen)
-            {
-                bannerNews = ns[ns.Count - 1]; newsBanner = 5.5f; OrbitSfx.Play("supply", 0.5f); Anchor(Loc.TC(bannerNews.head));
-                lastNewsSeen = ns[ns.Count - 1].t;
-            }
-            if (newsBanner <= 0 || bannerNews == null) return;
-            if (sim.R.over && WindowUp) return;   // 11-04 창 뒤에서 시간만 흘러 닫으면 이미 사라져 있었다
-            newsBanner -= UiDt;
-            if (!sim.R.over || flow == 1 || WindowUp) return;                         // 결산 화면도 앵커가 읽는다 — 띠가 「연료 바닥!」 제목을 덮었다 · 출동 중엔 앵커가 읽는다 — 위 띠가 의뢰 카드를 가렸다 (09-25 점검)
-            float a = Mathf.Clamp01(newsBanner / 0.5f) * Mathf.Clamp01((5.5f - newsBanner) / 0.25f);
-            var b = new Rect(vw / 2 - 300, 50, 600, 46);
-            GUI.color = new Color(0.55f, 0.08f, 0.06f, 0.92f * a); GUI.DrawTexture(new Rect(b.x, b.y, 74, b.height), white);
-            GUI.color = new Color(0.04f, 0.04f, 0.06f, 0.92f * a); GUI.DrawTexture(new Rect(b.x + 74, b.y, b.width - 74, b.height), white);
-            GUI.color = new Color(1, 1, 1, a);
-            Lbl(new Rect(b.x, b.y, 74, b.height), Loc.T("<size=15><b>속보</b></size>"), center);
-            Marquee(new Rect(b.x + 84, b.y + 3, b.width - 94, 22), "<b>" + Loc.TC(bannerNews.head) + "</b>", 14, label);
-            string moves = "";
-            for (int i = 0; i < sim.Mk.M.st.Count; i++) { var st = sim.Mk.M.st[i]; if (st.pushLeft <= 0) continue; moves += Market.Defs[i].name + (st.push > 0 ? " <color=#ff5c5c>▲</color>  " : " <color=#5494ff>▼</color>  "); }
-            Lbl(new Rect(b.x + 84, b.y + 23, b.width - 94, 20), "<size=11>" + moves + "</size>", label);
-            GUI.color = Color.white;
         }
 
         public static bool CastReq;
