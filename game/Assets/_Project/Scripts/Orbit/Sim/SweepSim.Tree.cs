@@ -43,12 +43,10 @@ namespace SalvageRun.Orbit.Sim
 
         // 🔴 칸 = 한 번 사기 (사장님 09-23: "한 칸에 1/3 이런식 말고 무조건 다음칸으로 넘어가지는 방식")
         //    레벨이 여럿인 칸은 많아야 셋으로 나눈다 — 한 칸이 여러 레벨을 한꺼번에 올리고, 가격은 그 레벨들 값을 합친 것
-        public static bool Infinite(int i) => false;                     // ∞ 무한 칸은 없앴다 — 5단계 일반 칸 (09-26)
-        public static int Tiles(int i) => Infinite(i) ? 1 : Math.Min(Nodes[i].max, 5);
+        public static int Tiles(int i) => Math.Min(Nodes[i].max, 5);   // ∞ 무한 칸은 09-26 없앴다 (11-09 남은 분기 삭제) — 5단계 일반 칸
         /// <summary>j번째 칸을 사면 되는 레벨 — 앞 칸은 작게(1레벨), 뒤로 갈수록 크게. 12레벨이면 1 · 3 · 5 · 8 · 12</summary>
         public static int TileLv(int i, int j)
         {
-            if (Infinite(i)) return 1;
             int T = Tiles(i), max = Nodes[i].max;
             if (j >= T) return max;
             int v = Math.Max(j, (int)Math.Round(max * Math.Pow((double)j / T, 1.6)));
@@ -57,7 +55,6 @@ namespace SalvageRun.Orbit.Sim
         public int NextTile(int i) { for (int j = 1; j <= Tiles(i); j++) if (TileLv(i, j) > S.lv[i]) return j; return Tiles(i) + 1; }
         public double TileCost(int i)
         {
-            if (Infinite(i)) return CostAt(i, S.lv[i]);
             int j = NextTile(i); if (j > Tiles(i)) return 0;
             double c = 0; for (int l = S.lv[i]; l < TileLv(i, j); l++) c += CostAt(i, l);
             return c;
@@ -65,7 +62,7 @@ namespace SalvageRun.Orbit.Sim
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
-            double paid = TileCost(i); S.cash -= paid; S.lv[i] = Infinite(i) ? S.lv[i] + 1 : TileLv(i, NextTile(i)); infN = -1;
+            double paid = TileCost(i); S.cash -= paid; S.lv[i] = TileLv(i, NextTile(i)); infN = -1;
             var id = Nodes[i].id;
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             if (id == "e_shop") MerchantArrive();                       // 🧳 칸을 사면 상인이 바로 한 번 들른다
@@ -77,7 +74,6 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
             return true;
         }
-        public bool BranchOpen(string br) => true;                        // 가지는 처음부터 다 보인다 — 값으로만 막는다 (09-24)
         // 🪐 행성 구역 (09-24 사장님 6·21번 「지구에선 여기까지 · 다 찍어야 다음 행성」) — 칸마다 구역(= 항로 순위).
         //    구역은 첫 가격으로 나누고 부모보다 앞설 수 없다. 항로 칸은 앞 행성 구역. 핵심 · 무한 · 네 번째 고리는 「다 찍기」에서 뺀다
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
@@ -111,14 +107,13 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         public int ZoneOpen { get { int oi = 0; while (oi + 1 < OrbitOrder.Length && (S.planets & (1 << OrbitOrder[oi + 1])) != 0) oi++; return oi; } }
-        public static bool ZoneNeed(int i) { var id = Nodes[i].id; return !Retired(i) && !id.StartsWith("p_") && id != "e_shop" && !KeyNodes.Contains(id) && !Infinite(i) && !Ring4(id) && !(id.StartsWith("w_") && id != "w_hub") && !id.StartsWith("l_") && id != "t_main" && !id.StartsWith("m2_") && !IsForm(id) && FormOf(id) == null && !id.StartsWith("m3_") && !id.StartsWith("mg_"); }   // 무기 특화 · 복권 칸은 더 파고드는 선택 — 다 찍기에서 뺀다 (09-25 밸런스: 토성 구역 3480만 중 1800만이 레일건 특화)
+        public static bool ZoneNeed(int i) { var id = Nodes[i].id; return !Retired(i) && !id.StartsWith("p_") && id != "e_shop" && !KeyNodes.Contains(id) && !Ring4(id) && !(id.StartsWith("w_") && id != "w_hub") && !id.StartsWith("l_") && id != "t_main" && !id.StartsWith("m2_") && !IsForm(id) && FormOf(id) == null && !id.StartsWith("m3_") && !id.StartsWith("mg_"); }   // 무기 특화 · 복권 칸은 더 파고드는 선택 — 다 찍기에서 뺀다 (09-25 밸런스: 토성 구역 3480만 중 1800만이 레일건 특화)
         public int ZoneLeft(int z) { int c = 0; for (int i = 0; i < Nodes.Length; i++) if (Zone[i] == z && ZoneNeed(i) && S.lv[i] <= 0) c++; return c; }
 
         public NodeSt State(int i)
         {
             var n = Nodes[i];
             if (Retired(i)) return NodeSt.Locked;
-            if (!BranchOpen(n.branch)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
             if (Ring4(n.id) && Lv("p_jup") <= 0) return NodeSt.Locked;           // ✦ 외행성 면허 = 목성 항로
             if (Zone[i] > ZoneOpen) return NodeSt.Locked;                          // 🪐 그 행성 항로를 사야 열린다

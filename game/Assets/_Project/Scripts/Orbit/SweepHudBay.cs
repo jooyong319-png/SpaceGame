@@ -477,8 +477,7 @@ namespace SalvageRun.Orbit
                 Color bcol = isRoot ? SweepGame.Amber : VisCol(n.id);
                 bool next = st[k] == 2, owned = st[k] == 3, sil = st[k] == 1;
                 var ns = isRoot ? NodeSt.Max : sim.State(t.stat);
-                bool inf = !isRoot && SweepSim.Infinite(t.stat);
-                bool can = (next || inf && owned) && ns == NodeSt.Can;
+                bool can = next && ns == NodeSt.Can;
                 bool lockedTile = !owned && ns == NodeSt.Locked;
                 bool circle = !isRoot && n.id.StartsWith("q_");
                 bool diamond = !isRoot && !circle && n.max == 1;
@@ -510,11 +509,11 @@ namespace SalvageRun.Orbit
                 if (!isRoot && SweepSim.KeyNodes.Contains(n.id) && !sil) { float kp = sim.S.keys > 0 && next ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3 + k) : 0.3f; GUI.color = new Color(0.71f, 0.61f, 1f, owned ? 0.9f : 0.35f + 0.3f * kp); Frame(new Rect(r.x - 3 * zz, r.y - 3 * zz, r.width + 6 * zz, r.height + 6 * zz), GUI.color, 1.5f); GUI.color = Color.white; }   // 열쇠 칸 — 보라 테 · 열쇠가 있을 때만 깜빡
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.Weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
                 if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.yMax - 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
-                if (showCost && (next && !lockedTile || inf && owned))
-                    costLbls.Add((new Vector2(pc.x, r.yMax), (can && zz >= 1f ? PlainName(k) + "\n" : "") + (inf && owned ? "∞" + sim.S.lv[t.stat] + " · " : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
+                if (showCost && next && !lockedTile)
+                    costLbls.Add((new Vector2(pc.x, r.yMax), (can && zz >= 1f ? PlainName(k) + "\n" : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
                 GUI.color = Color.white;
                 if (inArea && r.Contains(ev.mousePosition)) hover = k;
-                bool clicked = !isRoot && (next || inf && owned) && (pendingBuy == k || branchAsk < 0 && inArea && Bt(r, GUIContent.none, GUIStyle.none));
+                bool clicked = !isRoot && next && (pendingBuy == k || branchAsk < 0 && inArea && Bt(r, GUIContent.none, GUIStyle.none));
                 if (clicked && ns == NodeSt.Can && BranchAskNeeded(t.stat) && !(branchOk && pendingBuy == k)) { branchAsk = k; clicked = false; OrbitSfx.Play("tick", 0.6f); }   // 🔀 갈림 칸은 먼저 묻는다
                 if (clicked && ns == NodeSt.Can)
                 {
@@ -716,13 +715,11 @@ namespace SalvageRun.Orbit
             } }
             Rule();
             int from = t.j == 1 ? 0 : SweepSim.TileLv(t.stat, t.j - 1), to = SweepSim.TileLv(t.stat, t.j);
-            bool inf = SweepSim.Infinite(t.stat);
-            if (vis == 3 && !inf) Text(Loc.T("<color=#8a93a3>지금</color>  <color=#ffdf95>") + Val(n.id, to) + "</color>", pBody, 6);   // 산 칸은 지금 값만
+            if (vis == 3) Text(Loc.T("<color=#8a93a3>지금</color>  <color=#ffdf95>") + Val(n.id, to) + "</color>", pBody, 6);   // 산 칸은 지금 값만
             else Text("<color=#8a93a3>" + Loc.T("지금 ") + "</color>" + Val(n.id, from) + "\n<color=#8a93a3>" + (n.id.StartsWith("p_") ? Loc.T("관문 부순 뒤") + " " : Loc.T("구매 후 ")) + "</color><color=#ffdf95>" + Val(n.id, to) + "</color>", pBody, 6);
             int b = System.Array.IndexOf(SweepSim.BranchIds, n.branch);
             string foot;
-            if (vis == 3 && inf) foot = "<color=#ffdf95>∞ " + sim.S.lv[t.stat] + Loc.T("번 구매 · 반복 구매 가능</color>");   // 누적 칸 — 다음 가격은 단추에
-            else if (vis == 3) foot = "";   // 10-21 아래 단추가 이미 「보유 중」 · 두 번 쓰지 않음
+            if (vis == 3) foot = "";   // 10-21 아래 단추가 이미 「보유 중」 · 두 번 쓰지 않음
             else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : Loc.T("청구서 ") + sim.GateBill + Loc.T("장을 갚으면 나타나는 ")) + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
             else if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) foot = "<color=#ffb36b>" + Loc.T("지금 행성에선 무기 ") + sim.WeaponMax + Loc.T("개까지 · 다음 행성에서 1개 더") + "</color>";
             else if (ns == NodeSt.Locked && sim.TreeLocked(t.stat)) foot = "<color=#ffb36b>" + (n.id == "t_main" ? Loc.T("보조 무기를 이미 고름") : Loc.T("주포 특화를 고름 · 보조 무기 잠김")) + "</color>";   // 🌳 두 갈래
@@ -746,8 +743,8 @@ namespace SalvageRun.Orbit
             if (keyNote) Text("<size=11><color=#b9a9ee>" + KWrap(sim.S.keys < 1 ? Loc.T("코어 0 · 청구서를 갚거나 파산하면 +1") : Loc.T("가진 코어 ") + sim.S.keys + Loc.T(" · ◆ 핵심 칸은 파산해도 유지"), 11, w) + "</color></size>", pBody, 6);
             // [사기] — 칸을 누르는 것과 같다
             y += 4; var bb = new Rect(x, y, w, 30); tipEndY = bb.yMax + 12;   // 11-07 말풍선 — 사는 건 칸을 눌러서
-            bool canBuy = (vis == 2 || inf && vis == 3) && ns == NodeSt.Can;
-            string bt = vis == 3 && !inf ? Loc.T("보유 중") : ns == NodeSt.Locked || ns == NodeSt.Hidden ? Loc.T("잠김") : Loc.T("구매 · ") + KNum.Fmt(sim.TileCost(t.stat));
+            bool canBuy = vis == 2 && ns == NodeSt.Can;
+            string bt = vis == 3 ? Loc.T("보유 중") : ns == NodeSt.Locked || ns == NodeSt.Hidden ? Loc.T("잠김") : Loc.T("구매 · ") + KNum.Fmt(sim.TileCost(t.stat));
             bool ov = false;
             GUI.color = canBuy ? (ov ? new Color(1f, 0.82f, 0.4f) : SweepGame.Amber) : BpBox; GUI.DrawTexture(bb, white); if (!canBuy) Frame(bb, BpEdge, 1); GUI.color = Color.white;
             Lbl(bb, Fit("<color=#" + (canBuy ? "1c1405" : "56708f") + ">" + bt + "</color>", 14, bb.width - 10, center, 10), center);

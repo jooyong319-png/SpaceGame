@@ -184,7 +184,7 @@ static class Tests
     {
         int best = -1; double bc = double.MaxValue;
         for (int i = 0; i < SweepSim.NodeCount; i++)
-            if (SweepSim.Zone[i] <= zmax && !SweepSim.Nodes[i].id.StartsWith("p_") && !SweepSim.Infinite(i) && sim.State(i) == NodeSt.Can && sim.TileCost(i) < bc) { bc = sim.TileCost(i); best = i; }
+            if (SweepSim.Zone[i] <= zmax && !SweepSim.Nodes[i].id.StartsWith("p_") && sim.State(i) == NodeSt.Can && sim.TileCost(i) < bc) { bc = sim.TileCost(i); best = i; }
         return best >= 0 && sim.BuyTile(best);
     }
     static string Left(SweepSim sim, int z) => string.Join(" ", Enumerable.Range(0, SweepSim.NodeCount).Where(i => SweepSim.Zone[i] == z && SweepSim.ZoneNeed(i) && sim.S.lv[i] <= 0).Select(i => SweepSim.Nodes[i].id + ":" + sim.State(i)));
@@ -198,7 +198,7 @@ static class Tests
         if (sim.State(moon) == NodeSt.Can) Fail("돈이 있어도 달 항로를 살 수 있음 (관문을 부숴야 한다)");
         for (int guard = 0; guard < 4000; guard++) if (!BuyCheapest(sim, 0)) break;
         for (int i = 0; i < SweepSim.NodeCount; i++)
-            if (!SweepSim.Infinite(i) && SweepSim.Tiles(i) > 1 && sim.S.lv[i] > SweepSim.TileLv(i, Math.Min(SweepSim.Tiles(i), sim.TileCap))) { Fail($"{SweepSim.Nodes[i].id} 가 지구 한도({sim.TileCap}칸)를 넘음"); break; }
+            if (SweepSim.Tiles(i) > 1 && sim.S.lv[i] > SweepSim.TileLv(i, Math.Min(SweepSim.Tiles(i), sim.TileCap))) { Fail($"{SweepSim.Nodes[i].id} 가 지구 한도({sim.TileCap}칸)를 넘음"); break; }
         if (sim.Open(1)) Fail("관문을 안 부쉈는데 달이 열림");
         // 관문 — 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26)
         sim.SetOrbit(0); sim.StartRun();

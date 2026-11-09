@@ -147,7 +147,7 @@ static class Worth
             {
                 var n = SweepSim.Nodes[i];
                 if (n.id.StartsWith("p_") || SweepSim.Retired(i) || s.lv[i] >= n.max) continue;
-                int nt = probe.NextTile(i); int to = SweepSim.Infinite(i) ? s.lv[i] + 1 : SweepSim.TileLv(i, nt);
+                int nt = probe.NextTile(i); int to = SweepSim.TileLv(i, nt);
                 double cost = probe.TileCost(i);
                 var s1 = (SweepState)Clone(s); bool filled = Fill(s1, i, 0);      // 앞 칸이 없으면 앞 칸부터 채운 상태가 기준 (무기 없이 무기 강화를 재면 0)
                 var s2 = (SweepState)Clone(s1); s2.lv[i] = Math.Min(n.max, Math.Max(to, s1.lv[i] + 1));

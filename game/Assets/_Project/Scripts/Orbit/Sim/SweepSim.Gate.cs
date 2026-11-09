@@ -33,7 +33,6 @@ namespace SalvageRun.Orbit.Sim
         public bool CapLocked(int i)
         {
             var n = Nodes[i]; if (n.id.StartsWith("p_") || M.endless) return false;
-            if (Infinite(i)) return S.lv[i] >= 3 * (1 + ZoneOpen);
             if (n.id == "e_val") return NextTile(i) > 1 + ZoneOpen;          // 💰 고철 시세는 따로 묶는다 — 지구 한 칸 · 관문마다 한 칸 (09-26 「이거 때문에 너무 쉬워짐」)
             return Tiles(i) > 1 && NextTile(i) > TileCap;
         }

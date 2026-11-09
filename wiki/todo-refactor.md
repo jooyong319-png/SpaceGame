@@ -40,3 +40,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 무전 코칭(출발 튜토리얼 · CoachOn=false) 코드째 삭제 + 그것만 쓰던 sim 연습 모드(Practice · PracticeTick) 삭제 (124줄) · 되살리려면 git c9ca3eb · 경고 0 · pacing OK
 - 11-09 주식 코드째 덜어냄 (5단계 · 554cb99 · c8021f4 · 이번) — 화면 5파일 · 시세 엔진 · 레버리지 · 공로주 · 내부자 · 증권 튜토리얼 · 봇 cert 모드 · 약 1900줄. 남긴 것: 저장 형식(MarketState 등) · 종목/기사 데이터 · 옛 저장 환급(Market.LegacyRefund) · 주식 칸 8개 자리(Retired) · 출동 시작 Rnd(5,14) 한 번 · 1면 고르기(옛 저장). 봇 씨앗 3 · 7 · 11 결과 처음과 같음 · test 통과(옛 주식 환급 테스트 새로) · GPT 검토: 정상 저장 · 새 게임 OK, 비정상 저장만 원금 환급으로 다름
 - 11-09 늘 켜진/꺼진 상수 접기 — 오프닝 B안 충격파(OpeningWave, 사장님이 A안 골라 꺼 둔 것) · AutoClaw · ShopUnlocked · FreeLottoAutoOpen · 봇 결과 같음
+- 11-09 무한 칸(Infinite, 09-26 없앰) · 가지 열기(BranchOpen, 늘 참) 분기 삭제 — sim · 정비고 · pacing (가지 잠금 안내 글 BranchNeed 는 화면 그대로 두려고 남김) · 봇 결과 같음 · 정비고 설명 글자 전후 0
