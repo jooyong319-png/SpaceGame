@@ -18,7 +18,8 @@ namespace SalvageRun.Orbit
         void BossBar()
         {
             var gj = sim.GateJunk;
-            if (gj == null || !sim.GateReady) { bossSeen = -1; bossShards.Clear(); return; }
+            if (gj == null || !sim.GateReady) { bossSeen = -1; bossShards.Clear(); for (int q = 0; q < 3; q++) b3Seen[q] = -1; return; }
+            if (sim.GateMulti) { BossBars3(); return; }
             int lines = sim.GateLines;
             double left = Math.Max(0, (double)gj.hp / Math.Max(1, gj.max)) * lines;
             int L = Math.Max(1, (int)Math.Ceiling(left - 1e-9)); float f = left <= 0 ? 0 : (float)(left - (L - 1));
@@ -67,6 +68,69 @@ namespace SalvageRun.Orbit
             string cn = "<size=" + fs + "><b>×" + L + "</b></size>";
             for (int k = 0; k < 4; k++) Lbl(new Rect(bar.xMax + 10 + (k == 0 ? 1.5f : k == 1 ? -1.5f : 0), bar.y - 14 + (k == 2 ? 1.5f : k == 3 ? -1.5f : 0), 120, 40), "<color=#000000>" + cn + "</color>", label);
             Lbl(new Rect(bar.xMax + 10, bar.y - 14, 120, 40), "<color=#ffffff>" + cn + "</color>", label);
+        }
+
+        // ───────── 👾 11-10 관문 셋 — 같은 크기 바 세 줄 (GPT: 합산 바 말고 · 번호 배지 = 관문 테두리 색 · 깬 줄 회색 「파괴」 · 「파괴 1/3」 · 조준점에 가까운 관문 줄만 흰 테)
+        readonly float[] b3Lag = new float[3], b3Hold = new float[3], b3Shake = new float[3], b3Flash = new float[3], b3Pop = new float[3]; readonly int[] b3Seen = { -1, -1, -1 };
+        void BossBars3()
+        {
+            bool rep = Event.current.type == EventType.Repaint; float dt = rep ? Time.unscaledDeltaTime : 0;
+            int lines = sim.GateLines1, down = sim.GateDownCount;
+            var R = sim.R; Junk focus = null; double best = double.MaxValue;
+            if (R != null) for (int i = 0; i < 3; i++) { var g = sim.GateOf(i); if (g == null) continue; double dx = g.x - R.ax, dy = g.y - R.ay, dd = dx * dx + dy * dy; if (dd < best) { best = dd; focus = g; } }
+            float W = Mathf.Min(400, vw - 600), H = 10, top = evWarnT > 0 ? 96 : 40, x0 = vw / 2 - W / 2 + 30;
+            Lbl(new Rect(x0, top - 22, W, 20), "<size=14><color=#ffb36b>" + sim.GateName + "</color></size> <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>", label);
+            Lbl(new Rect(x0, top - 21, W + 90, 20), "<size=12><color=#ffb36b>" + Loc.T("파괴 ") + down + "/3</color></size>", cost);
+            for (int i = 0; i < 3; i++)
+            {
+                float y = top + i * (H + 12); var col = SweepGame.GateCols[i];
+                var badge = new Rect(x0 - 22, y - 3, 16, 16);
+                bool isDown = sim.GateIsDown(i); var g = sim.GateOf(i);
+                GUI.color = Color.black; GUI.DrawTexture(new Rect(badge.x - 1, badge.y - 1, 18, 18), white);
+                GUI.color = isDown ? new Color(0.35f, 0.35f, 0.38f) : col; GUI.DrawTexture(badge, white); GUI.color = Color.white;
+                Lbl(new Rect(badge.x, badge.y - 1, 16, 18), "<size=12><color=#000000>" + (i + 1) + "</color></size>", center);
+                var bar = new Rect(x0, y, W, H);
+                GUI.color = Color.black; GUI.DrawTexture(new Rect(bar.x - 2, bar.y - 2, bar.width + 4, bar.height + 4), white);
+                if (isDown || g == null)
+                {
+                    GUI.color = new Color(0.16f, 0.16f, 0.18f); GUI.DrawTexture(bar, white); GUI.color = Color.white;
+                    Lbl(new Rect(bar.xMax + 10, y - 5, 80, 20), "<size=12><color=#8a8f99>" + (isDown ? Loc.T("파괴") : "—") + "</color></size>", label);
+                    b3Seen[i] = -1; continue;
+                }
+                double left = Math.Max(0, (double)g.hp / Math.Max(1, g.max)) * lines;
+                int L = Math.Max(1, (int)Math.Ceiling(left - 1e-9)); float f = left <= 0 ? 0 : (float)(left - (L - 1));
+                if (b3Seen[i] < 0) { b3Seen[i] = L; b3Lag[i] = f; }
+                if (L < b3Seen[i])
+                {
+                    bool ten = (b3Seen[i] - 1) / 10 != (L - 1) / 10; b3Seen[i] = L; bossBreaks++;
+                    b3Lag[i] = 1; b3Hold[i] = 0.08f; b3Shake[i] = 0.06f; b3Flash[i] = 0.06f; b3Pop[i] = 0.12f;
+                    for (int k = 0; k < 4; k++) bossShards.Add(new BossShard { p = new Vector2(f, i), v = new Vector2(UnityEngine.Random.Range(-110f, 110f), UnityEngine.Random.Range(-140f, -50f)), t = 0 });
+                    if (Time.unscaledTime - bossSndT > 0.125f) { bossSndT = Time.unscaledTime; OrbitSfx.PlayPitch("break", 0.4f, 1f + 0.12f * (bossBreaks % 5)); }
+                    if (ten || L == 1) OrbitSfx.Play("blast", 0.5f);
+                }
+                else if (L > b3Seen[i]) { b3Seen[i] = L; b3Lag[i] = f; }
+                if (b3Hold[i] > 0) b3Hold[i] -= dt; else if (b3Lag[i] > f) b3Lag[i] = Mathf.Max(f, b3Lag[i] - dt / 0.18f);
+                if (b3Lag[i] < f) b3Lag[i] = f;
+                b3Shake[i] -= dt; b3Flash[i] -= dt; b3Pop[i] -= dt;
+                if (b3Shake[i] > 0 && !reduceMotion) bar.x += Time.frameCount % 2 == 0 ? -2 : 2;
+                if (g == focus) { GUI.color = Color.white; GUI.DrawTexture(new Rect(bar.x - 3, bar.y - 3, bar.width + 6, bar.height + 6), white); GUI.color = Color.black; GUI.DrawTexture(new Rect(bar.x - 2, bar.y - 2, bar.width + 4, bar.height + 4), white); }   // 지금 겨눈 관문
+                GUI.color = L > 1 ? new Color(col.r * 0.42f, col.g * 0.42f, col.b * 0.42f) : new Color(0.16f, 0.08f, 0.06f); GUI.DrawTexture(bar, white);
+                GUI.color = new Color(1f, 0.96f, 0.9f, 0.8f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * b3Lag[i], bar.height), white);
+                GUI.color = (L & 1) == 0 ? col : Color.Lerp(col, Color.white, 0.25f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, bar.height), white);   // 같은 색 두 밝기로 줄이 넘어감을 보인다
+                if (b3Flash[i] > 0) { GUI.color = new Color(1, 1, 1, 0.85f); GUI.DrawTexture(bar, white); }
+                GUI.color = Color.white;
+                int fs = 15 + (b3Pop[i] > 0 ? Mathf.RoundToInt(5 * b3Pop[i] / 0.12f) : 0);
+                string cn = "<size=" + fs + "><b>×" + L + "</b></size>" + (L == 1 ? Loc.T(" <size=10><color=#ff8a7a>최종 외피</color></size>") : "");
+                Lbl(new Rect(bar.xMax + 11, y - 7, 140, 26), "<color=#000000>" + cn + "</color>", label);
+                Lbl(new Rect(bar.xMax + 10, y - 8, 140, 26), "<color=#ffffff>" + cn + "</color>", label);
+            }
+            for (int i = bossShards.Count - 1; i >= 0; i--)
+            {
+                var s = bossShards[i]; s.t += dt; if (s.t > 0.4f) { bossShards.RemoveAt(i); continue; } bossShards[i] = s;
+                float px = x0 + W * s.p.x + s.v.x * s.t, py = top + s.p.y * (H + 12) + H / 2 + s.v.y * s.t + 300 * s.t * s.t;
+                GUI.color = new Color(1, 1, 1, 1 - s.t / 0.4f); GUI.DrawTexture(new Rect(px, py, 3, 3), white);
+            }
+            GUI.color = Color.white;
         }
     }
 }

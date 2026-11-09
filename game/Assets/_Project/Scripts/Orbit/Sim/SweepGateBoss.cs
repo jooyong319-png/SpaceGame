@@ -33,8 +33,52 @@ namespace SalvageRun.Orbit.Sim
             R.genAlive = 3;                                                      // 깔린 틱에 다 부서져도 해제 · 재생성이 이어지게 (GPT)
         }
 
+        // ───────── 👾 11-10 관문 셋 · 이동 (사장님 「맵 위에 관문 3개 · 다 부숴야 · 맵을 이동하며」 · GPT 컨펌: 각 0.45 · 깬 것 저장 · 반지름 왕복 느리고 좁게)
+        public const double GateShare = 0.45;                                   // 관문 하나 체력 = GateMax × 0.45 (셋 합 1.35배)
+        static readonly double[] Gate3Ws = { 0.9, -0.7, 1.2 };                   // 서로 다른 속도 · 방향
+        public bool GateMulti => HasGate && Frontier >= 7;
+        int GateDownBits { get { if (S.gateDownAt != Frontier) { S.gateDown = 0; S.gateDownAt = Frontier; } return S.gateDown; } }   // 관문 구역이 바뀌면 기록을 비운다
+        public bool GateIsDown(int i) => (GateDownBits >> i & 1) != 0;
+        public int GateDownCount { get { int n = 0; for (int i = 0; i < 3; i++) if (GateIsDown(i)) n++; return n; } }
+        public int GateMax1 => Math.Max(1, (int)Math.Round(GateMax * GateShare));
+        public int GateLines1 => Math.Max(1, (int)Math.Ceiling(GateLines * GateShare));
+        public Junk GateOf(int i) { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead && d.grp == i) return d; return null; }
+        double GateLeft3 { get { double s = 0; for (int i = 0; i < 3; i++) { if (GateIsDown(i)) continue; var g = GateOf(i); s += g != null ? (double)g.hp / Math.Max(1, g.max) : 1; } return s / 3; } }
+        /// <summary>👾 조준점에 가장 가까운 살아 있는 관문 (관문 셋에서 집중 파쇄 등)</summary>
+        public Junk GateNear(double x, double y) { if (R == null) return null; Junk best = null; double bd = double.MaxValue; foreach (var d in R.junk) { if (d.sig != GateSig || d.dead) continue; double dx = d.x - x, dy = d.y - y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = d; } } return best; }
+        int GateOthers(Junk d) { int n = 0; foreach (var q in R.junk) if (q != d && q.sig == GateSig && !q.dead) n++; return n; }
+
+        void SpawnGates3(OrbitDef o)
+        {
+            double a0 = Rnd(0, Math.PI * 2);
+            for (int i = 0; i < 3; i++)
+            {
+                if (GateIsDown(i)) continue;
+                var g = Spawn(Big, a0 + i * 2.094, (o.bi + Bo) / 2, Att.None, false, Gate3Ws[i]);
+                g.sig = GateSig; g.grp = i; g.fade = 1;
+                if (!GateReady) { g.max = g.hp = 1; continue; }
+                g.max = GateMax1; g.hp = g.max;
+            }
+            if (GateReady) _ = GateLines;                                       // 방어막 동안엔 줄 수를 안 정한다 (GPT)
+        }
+
+        void GatePartBroken(Junk d)
+        {
+            S.gateDown = GateDownBits | 1 << d.grp;
+            Emit(SwEv.Ring, d.x, d.y, 160, 2);
+            Emit(SwEv.Pop, d.x, d.y - 30, 0, 5, Loc.T("관문 파괴 ") + GateDownCount + "/3");
+        }
+
+        void GateMoveTick()
+        {
+            if (!GateMulti || R == null) return;
+            var o = Orbits[S.orbit]; double mid = (o.bi + Bo) / 2, amp = (Bo - o.bi) * 0.25;
+            foreach (var d in R.junk) if (d.sig == GateSig && !d.dead && !d.free) { d.rr = mid + amp * Math.Sin(R.t * 2 * Math.PI * 0.1 + d.grp * 2.1); Place(d); }   // 띠 안쪽 ~ 바깥쪽을 10초에 한 번 (GPT 「느리고 좁게」)
+        }
+
         void GateBossTick(double dt)
         {
+            GateMoveTick();
             var r = R; if (GatePat != 1) return;
             var g = GateJunk;
             if (g == null || !GateReady) { foreach (var d in r.junk) if (d.sig == GenSig && !d.dead) { d.dead = true; Emit(SwEv.Broke, d.x, d.y, 0, Sat * 100); } r.breachT = 0; r.genT = -1; return; }   // 관문이 깨졌거나 아직 방어막 — 생성기 · 타이머 정리

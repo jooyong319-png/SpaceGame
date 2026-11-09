@@ -85,25 +85,26 @@ namespace SalvageRun.Orbit
 
         // 👁 10-07 사장님 「출발에서 쓰레기들 크기가 너무 작다」 — 그리는 크기만 종류별로 키운다 (맞는 판정 r 은 그대로 · 작은 것일수록 더)
         static readonly float[] KindVis = { 1.45f, 1.3f, 1.15f, 1.2f, 1.25f, 1.25f, 1f };   // 조각 · 위성 · 로켓 · 금고 · 연료통 · 탱크 · 큰 잔해
-        SpriteRenderer olK, olW; int olN = -1;
-        /// <summary>👾 11-10 관문 테두리 — Resources/gate_ol 의 검정(3px) · 흰(바깥 2px) 실루엣을 관문 뒤에 겹친다 (셰이더 없이 · 그림은 관문 그림에서 만들어 둠)</summary>
-        void GateOutline(Vector3 pos, Vector3 sc, Quaternion rot, float a)
+        readonly SpriteRenderer[] olK = new SpriteRenderer[3], olW = new SpriteRenderer[3]; readonly int[] olN = { -1, -1, -1 };
+        public static readonly Color[] GateCols = { new Color(1f, 0.8f, 0.38f), new Color(0.5f, 0.9f, 1f), new Color(1f, 0.56f, 0.69f) };   // 👾 관문 셋 — 금 · 청록 · 분홍 (위 바 번호와 같은 색)
+        /// <summary>👾 11-10 관문 테두리 — Resources/gate_ol 의 검정(3px) · 흰(바깥 2px) 실루엣을 관문 뒤에 겹친다 (셰이더 없이 · 그림은 관문 그림에서 만들어 둠) · 관문 셋이면 하나씩 색</summary>
+        void GateOutline(Junk d, Vector3 pos, Vector3 sc, Quaternion rot, float a)
         {
-            int fr = Mathf.Clamp(sim.Frontier, 0, 10);
-            if (olK == null) { olW = Make(disc, pos, 0.1f, Color.white, 114); olK = Make(disc, pos, 0.1f, Color.black, 115); }
-            if (olN != fr) { olN = fr; olK.sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olk"); olW.sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olw"); }
-            if (olK.sprite == null || olW.sprite == null) return;
-            var gj = sim.GateJunk; bool last = gj != null && sim.GateReady && (double)gj.hp / Mathf.Max(1, gj.max) * sim.GateLines <= 1;
-            Color w = !sim.GateReady ? new Color(0.62f, 0.85f, 1f) : last && Mathf.Repeat(Time.time, 0.6f) < 0.3f ? Color.white : new Color(1f, 0.8f, 0.38f);   // 방어막 = 푸른 테 · 풀림 = 금테 · 마지막 줄 = 0.6초 깜빡
-            w.a = a; olW.color = w; olK.color = new Color(0, 0, 0, a);
-            foreach (var r in new[] { olK, olW }) { r.enabled = true; r.transform.position = pos; r.transform.localScale = sc; r.transform.rotation = rot; }
-            olW.sortingOrder = 114; olK.sortingOrder = 115;
+            int fr = Mathf.Clamp(sim.Frontier, 0, 10), k = sim.GateMulti ? Mathf.Clamp(d.grp, 0, 2) : 0;
+            if (olK[k] == null) { olW[k] = Make(disc, pos, 0.1f, Color.white, 114); olK[k] = Make(disc, pos, 0.1f, Color.black, 115); }
+            if (olN[k] != fr) { olN[k] = fr; olK[k].sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olk"); olW[k].sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olw"); }
+            if (olK[k].sprite == null || olW[k].sprite == null) return;
+            int lines = sim.GateMulti ? sim.GateLines1 : sim.GateLines; bool last = sim.GateReady && (double)d.hp / Mathf.Max(1, d.max) * lines <= 1;
+            Color w = !sim.GateReady ? new Color(0.62f, 0.85f, 1f) : last && Mathf.Repeat(Time.time, 0.6f) < 0.3f ? Color.white : GateCols[k];   // 방어막 = 푸른 테 · 풀림 = 제 색 · 마지막 줄 = 0.6초 깜빡
+            w.a = a; olW[k].color = w; olK[k].color = new Color(0, 0, 0, a);
+            foreach (var r in new[] { olK[k], olW[k] }) { r.enabled = true; r.transform.position = pos; r.transform.localScale = sc; r.transform.rotation = rot; }
+            olW[k].sortingOrder = 114; olK[k].sortingOrder = 115;
         }
         void DrawJunk()
         {
             var list = sim.R.junk;
             bool live = !sim.R.over;
-            if (olK != null) { olK.enabled = false; olW.enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
+            for (int q = 0; q < 3; q++) if (olK[q] != null) { olK[q].enabled = false; olW[q].enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
             int n = 0;
             for (int i = 0; i < list.Count; i++)
             {
@@ -150,7 +151,7 @@ namespace SalvageRun.Orbit
                 int order = 10 + Mathf.Clamp((int)(d.y / 6), 0, 99);
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty) ? 110 : d.convoy && d.k == SweepSim.Big ? 113 : behind ? 3 : order;      // 지구 뒤로 지나가는 것 · 🥞 11-04 호송 금고 · 연료통 · 현상금은 놓치면 손해 — 관문(10~109)과 지구에 가려지지 않게 맨 앞
-                if (d.sig == SweepSim.GateSig) { v.sortingOrder = 116; GateOutline(pos, v.transform.localScale, v.transform.rotation, (float)d.fade); }   // 👾 11-10 사장님 「보스를 레이어 앞에 · 잘 보이는 테두리」 — 잔해 · 호송대보다 앞 + 검정 3px · 밝은 2px 테
+                if (d.sig == SweepSim.GateSig) { v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); }   // 👾 11-10 사장님 「보스를 레이어 앞에 · 잘 보이는 테두리」 — 잔해 · 호송대보다 앞 + 검정 3px · 밝은 2px 테
                 while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.8f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
                 var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty || d.gm > 0 || d.sig == SweepSim.GateSig && sim.GateShielded; cvv.enabled = cvOn;   // 👾 11-09 생성기 · 보호막 관문 — 청록 고리   // 🔫 회수 표식도 굵은 고리 · 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게 · 🐞 11-08 사장님 버그 「금고 호송대를 부수면 원이 남음」 — 끄는 코드가 주석에 먹혀 있었다
                 while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));

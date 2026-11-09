@@ -136,7 +136,7 @@ namespace SalvageRun.Orbit.Sim
                 for (int j = 0; j < (awk ? 2 : 0) + FLv('c'); j++) r.pend.Add(   // 🔫 이차 분열
                     new Blast { x = fx + Rnd(-28, 28), y = fy + Rnd(-20, 20), t = t0 + 0.16 + j * 0.03, R = 11, dk = ClusFragK * 0.5 * xk, det = true });
             }
-            if (FLv('b') > 0) { var gj = GateJunk; if (gj != null && GateReady) { double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < (R0 + 60) * (R0 + 60)) for (int q = 0; q < FLv('b'); q++) r.pend.Add(new Blast { x = gj.x, y = gj.y, t = 0.5 + q * 0.05, R = 18, dk = ClusFragK * xk }); } }   // 🔫 집중 파쇄
+            if (FLv('b') > 0) { var gj = GateNear(ax, ay); if (gj != null && GateReady) { double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < (R0 + 60) * (R0 + 60)) for (int q = 0; q < FLv('b'); q++) r.pend.Add(new Blast { x = gj.x, y = gj.y, t = 0.5 + q * 0.05, R = 18, dk = ClusFragK * xk }); } }   // 🔫 집중 파쇄
             Emit(SwEv.Strike, ax, ay, R0, 1);
             OnHit(0.5);
         }
@@ -735,7 +735,7 @@ namespace SalvageRun.Orbit.Sim
         void Kill(Junk d, int src, double mult)
         {
             DbgKillK[d.k]++;
-            if (d.sig == GateSig) { if (!GateReady) { d.hp = d.max; return; } if (d.hp > 0) return; GateBroken(d); }
+            if (d.sig == GateSig) { if (!GateReady) { d.hp = d.max; return; } if (d.hp > 0) return; if (GateMulti && GateOthers(d) > 0) GatePartBroken(d); else GateBroken(d); }   // 👾 셋 중 하나면 그것만
             if (!d.dead && d.hp > 0) Tally(d.hp, src);                          // 블랙홀 · 행성 특성처럼 체력을 안 깎고 없애는 것   // 🛡 방어막 — 폭발 · 얼음 파편은 Hit 를 안 거쳐서 여기서 막는다   // 🛰 관문은 빨려 들거나 휩쓸려 사라지지 않는다
             DbgKills++;
             if (d.dead) return;

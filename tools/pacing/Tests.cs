@@ -213,7 +213,17 @@ static class Tests
         {
             sim.S.bill = Math.Min(SweepSim.Bills.Length - 1, Math.Max(sim.S.bill, sim.GateBill));   // 그 차례 청구서까지 갚았다고 치고
             sim.SetOrbit(SweepSim.OrbitOrder[sim.Frontier]); sim.StartRun();
+            if (sim.GateMulti)
+            {   // 👾 11-10 관문 셋 — 하나만 깨고 판을 끝내면 다음 판엔 둘만 · 깬 기록은 남는다
+                int n0 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n0++;
+                if (n0 != 3) Fail($"{SweepSim.ZoneName[sim.Frontier]} 관문이 셋이 아님 ({n0})");
+                sim.DebugBreakGate(); EndRunNow(sim); sim.StartRun();
+                int n1 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n1++;
+                { var far = sim.GateOf(2); if (far != null && sim.GateNear(far.x, far.y) != far) Fail("관문 셋 — 조준점 가까운 관문을 못 찾음"); }   // 집중 파쇄가 첫 관문만 보던 것 (GPT)
+                if (n1 != 2 || sim.GateDownCount != 1) Fail($"{SweepSim.ZoneName[sim.Frontier]} 깬 관문이 다음 판에 남지 않음 (남은 {n1} · 깬 {sim.GateDownCount})");
+            }
             if (!sim.DebugBreakGate()) { Fail($"{SweepSim.ZoneName[sim.Frontier]} 판에 관문이 없음"); break; }
+            while (sim.DebugBreakGate()) { }                                    // 관문 셋이면 남은 것도
             EndRunNow(sim);
             int next = SweepSim.OrbitOrder[z + 1];
             if (!sim.Open(next)) { Fail($"관문을 부쉈는데 {SweepSim.Orbits[next].name} 가 안 열림"); break; }

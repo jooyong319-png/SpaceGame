@@ -193,7 +193,7 @@ static class Program
                     reserve = sim.S.overdue ? double.MaxValue : Math.Max(0, Math.Min(sim.BillAmount, sim.BillAmount - 0.85 * avg * sim.S.billDue));
                 }   // 첫 청구서 전엔 아끼지 않는다 (자동 집게부터)
                 // 🪐 사람처럼 — 「지구 구역 3/6 — 다 찍으면 달 항로」 안내를 따라 구역 칸부터 채운다 (09-25 밸런스: 가장 싼 것만 사면 빔 위력만 올리다 달이 22분)
-                if (sim.GateReady && sim.HasGate && lastMain * 0.9 < sim.GateMax && Environment.GetEnvironmentVariable("OLDGATE") != "1")
+                if (sim.GateReady && sim.HasGate && lastMain * 0.9 < (sim.GateMulti ? sim.GateMax1 : sim.GateMax) && Environment.GetEnvironmentVariable("OLDGATE") != "1")
                     for (int loop = 0; loop < 20; loop++)
                     {   // 🛰 11-08 관문이 풀렸는데 못 깨면 — 관문 피해 칸(빔 위력 · 증폭 · 치명 · 두 번 · 주포 위력 · 과충전)부터
                         int gb = -1; double gc = double.MaxValue;
@@ -237,7 +237,7 @@ static class Program
             sim.StartRun();
             var R = sim.R;
             int hb = Math.Min(12, sim.S.bill);
-            bool gateRun = sim.GateJunk != null && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && (Environment.GetEnvironmentVariable("OLDGATE") == "1" ? rng.NextDouble() < (Hand.On ? Hand.GateAim[hb] : 0.35) : lastMain * 0.9 >= sim.GateMax);   // 🛰 11-08 사장님 「깰 수 있는지 판단도 못하고」 — 지난 판 주포 피해로 한 판에 깰 수 있을 때만 (OLDGATE=1 이면 예전 확률)   // 🖱 사장님이 관문을 노린 비율   // 🛰 청구서 기한이 넉넉할 때 가끔 관문만 노린다   // 🛰 사람처럼 — 트리에서 한도까지 다 샀고 청구서가 급하지 않으면 관문만 노린다
+            bool gateRun = sim.GateJunk != null && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && (Environment.GetEnvironmentVariable("OLDGATE") == "1" ? rng.NextDouble() < (Hand.On ? Hand.GateAim[hb] : 0.35) : lastMain * 0.9 >= (sim.GateMulti ? sim.GateMax1 : sim.GateMax));   // 🛰 11-08 사장님 「깰 수 있는지 판단도 못하고」 — 지난 판 주포 피해로 한 판에 깰 수 있을 때만 (OLDGATE=1 이면 예전 확률)   // 🖱 사장님이 관문을 노린 비율   // 🛰 청구서 기한이 넉넉할 때 가끔 관문만 노린다   // 🛰 사람처럼 — 트리에서 한도까지 다 샀고 청구서가 급하지 않으면 관문만 노린다
             long h0 = SweepSim.DbgHits, o0 = SweepSim.DbgOneShot, k0 = SweepSim.DbgKills;
             long ticks = 0; double handSeg = 0, tapHold = 0; bool segHeld = true;
             sim.ManualFire = Hand.On; sim.FireHeld = true;                    // 🖱 손 기록이 있으면 게임처럼 수동 사격 — 누르고 있을 때만 빔

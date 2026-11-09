@@ -2755,3 +2755,7 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 최종 외피	Final hull
 잔여 체력 	HP 
   <size=11><color=#ff8a7a>최종 외피</color></size>	  <size=11><color=#ff8a7a>Final hull</color></size>
+관문 파괴 	Gate down 
+파괴 	Down 
+파괴	Down
+ <size=10><color=#ff8a7a>최종 외피</color></size>	 <size=10><color=#ff8a7a>Final hull</color></size>
