@@ -27,6 +27,8 @@ namespace SalvageRun.Orbit.Sim
         public const double GateK0 = 7.5, GateRuns0 = 1.2;   // 09-28 사장님 「아슬아슬하게 — 300까지」: ≈100 → ≈300 (위력 3 = 한 방 4, 자동 빔만으론 한 판 240 — 눌러 줘야 깬다)
         public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * Lv("c_double") + Part("dbl"));   // 🛰 처음 뜰 때 「지금 한 판 피해 × GateRuns」로 정한다 (11-09 옛 주석 × 6 을 고침)
         public const double GateRuns = 1.6;
+        /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 지금 주포 초당 피해 × 0.5초 (GPT · 초당 2줄 안팎) · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
+        public int GateLines { get { if (S.gateLines <= 0) { double dps = GateShotDmg / Math.Max(0.05, Gap); S.gateLines = (int)Math.Max(1, Math.Min(300, Math.Ceiling(GateMax / Math.Max(1e-9, dps * 0.5)))); } return S.gateLines; } }
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
         public double GateLeft { get { var g = GateJunk; return g != null ? Math.Max(0, (double)g.hp / Math.Max(1, g.max)) : S.gateFrac; } }
         public int TileCap => 3 + ZoneOpen;                                      // 🛰 행성 한도 — 지구 한 줄 세 칸, 관문 하나마다 한 칸 더
@@ -44,6 +46,7 @@ namespace SalvageRun.Orbit.Sim
             g.sig = GateSig; g.fade = 1;
             if (!GateReady) { g.max = g.hp = 1; return; }                          // 🛡 09-27 사장님 「보스가 없는데?」 — 차례 청구서 전엔 방어막 (보이기만 · 안 깨진다 · 체력은 풀릴 때 정한다)
             g.max = Math.Max(1, GateMax); g.hp = Math.Max(1, (int)Math.Round(g.max * Math.Max(0.02, S.gateFrac)));
+            _ = GateLines;                                                      // 👾 줄 수를 관문이 뜰 때 정해 저장 (화면 없는 봇도 같게 · GPT)
         }
         public void DebugHit(Junk d, int dmg) => Hit(d, dmg, 0, true);             // 시험용
         public void DebugBlast(double x, double y) { for (int i = 0; i < 40; i++) DoBlast(x, y, 80); }   // 시험용
@@ -65,7 +68,7 @@ namespace SalvageRun.Orbit.Sim
         {
             int next = OrbitOrder[Frontier + 1];
             Mark("first_gate");                                                 // 📍 진행 기록
-            S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.keys++; S.gateStage = true;   // 🎁 이번 스테이지 보상은 한 구간 위
+            S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.keys++; S.gateStage = true;   // 🎁 이번 스테이지 보상은 한 구간 위
             // 🎟 11-07 주식을 뺀 뒤 — 공로주 자리에 공짜 복권 세 장 (11-09 공로주 길은 코드째 뺐다)
             S.freeTix += 3;
             Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 코어 +1 · 공짜 복권 +3"));

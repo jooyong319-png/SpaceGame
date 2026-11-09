@@ -12,7 +12,8 @@ namespace SalvageRun.Orbit.Sim
         static readonly double[] GenDa = { 0.22, -0.22, 0 }, GenDr = { -55, -55, 75 };   // 관문 기준 자리 (각도 · 반지름)
 
         /// <summary>👾 관문 패턴 — 0 없음 · 1 보호막 생성기(폭풍 관측소) · 2~4 는 아직</summary>
-        public int GatePat => HasGate && !M.endless && R != null && !R.clean && !Trial && !TestNoBoss && Frontier == 7 ? 1 : 0;
+        public int GatePat => HasGate && !M.endless && R != null && !R.clean && !Trial && !TestNoBoss && GensOn && Frontier == 7 ? 1 : 0;
+        const bool GensOn = false;                                              // 11-10 사장님 「공격 범위가 넓어서 의미 없는 기믹」 → 끔 (틀은 남김)
         public static bool TestNoBoss;                                          // 시험용 — 전 사진 (패턴 끔)
         /// <summary>👾 생성기가 하나라도 살아 있으면 관문 보호막</summary>
         public bool GateShielded { get { if (R == null || GatePat != 1 || !GateReady) return false; foreach (var d in R.junk) if (d.sig == GenSig && !d.dead) return true; return false; } }
