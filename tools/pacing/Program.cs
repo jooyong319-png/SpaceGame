@@ -294,6 +294,7 @@ static class Program
         Mark();
         var res = rec; res.won = sim.M.won; res.minutes = Min(); res.bankrupt = sim.M.bankrupt; res.bill = sim.S.bill;
         if (quiet) return res;
+        if (Environment.GetEnvironmentVariable("DBG") == "boss") Console.WriteLine($"  👾 보스 판 {SweepSim.DbgBossRuns} · 생성기 {SweepSim.DbgGenSpawn} · 해제 {SweepSim.DbgBreach}");
         Console.WriteLine($"── 씨앗 {seed} ── 끝 {Min():0}분 · 출동 {sim.M.totalRuns} · 파산 {sim.M.bankrupt} · 최대 연쇄 {sim.M.bestChain} · 최대 압축 {sim.M.bestPack} · 특종 {sim.M.scoops}");
         foreach (var l in log) Console.WriteLine(l);
         Console.WriteLine("   구간   판   판당 수입    집게/드론/폭발");

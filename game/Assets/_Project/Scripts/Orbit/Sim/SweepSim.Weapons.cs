@@ -663,7 +663,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (src == 0 && R != null && MainChosen && !(d.sig == GateSig && !GateReady)) dmg = MainHitMod(d, dmg);   // 🔫 관문 공략 · 각성 충전 (주포 특화 형태)
             if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 · 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
-            if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 6); if (GateBoost) dmg = Math.Max(1, (int)Math.Round(dmg * 1.5));   /* 11-07 사장님 「보조 무기로 관문 깨기가 너무 쉬움」 — 1/3 → 1/6 (임시) */ if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
+            if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 6); if (GateBoost) dmg = Math.Max(1, (int)Math.Round(dmg * 1.5)); if (GatePatK != 1) dmg = Math.Max(1, (int)Math.Round(dmg * GatePatK));   /* 11-07 사장님 「보조 무기로 관문 깨기가 너무 쉬움」 — 1/3 → 1/6 (임시) */ if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
             Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
             bool fresh = d.hp >= d.max; d.hp -= dmg; d.hit = 0.12; DbgHits++; if (fresh && d.hp <= 0) DbgOneShot++;   // 📊 봇 진단 — 단단함
@@ -725,7 +725,7 @@ namespace SalvageRun.Orbit.Sim
                 double dx = d.x - x, dy = d.y - y, rr = Rb + Rad(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
-                if (Types[d.k].big) { int bh = d.sig == GateSig && GateBoost ? 5 : 3; Tally(Math.Min(bh, Math.Max(0, d.hp)), 2); d.hp -= bh; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }   // 🪐 대적점 · 돌풍 중 관문은 폭발도 ×1.5 (3 → 5)
+                if (Types[d.k].big) { int bh = d.sig == GateSig && GateBoost ? 5 : 3; if (d.sig == GateSig && GatePatK != 1) bh = Math.Max(1, (int)Math.Round(bh * GatePatK)); Tally(Math.Min(bh, Math.Max(0, d.hp)), 2); d.hp -= bh; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }   // 🪐 대적점 · 돌풍 중 관문은 폭발도 ×1.5 (3 → 5)
                 else { Tally(Math.Min(bd, Math.Max(0, d.hp)), 2); d.hp -= bd; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
             }
         }
@@ -769,6 +769,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_meteor") > 0 && r.meteors < 3 && r.weaponKills >= r.meteorAt) { r.meteorAt += 80; r.meteors++; Meteor(); }   // 무기로 부순 것만 센다 · 한 판 4번 (운석이 운석을 부르지 않게)
             // ★ 관광 명소 — 한 판에 연쇄 100
             if (Lv("q_tour") > 0 && !r.tourDone && r.chain >= 100) { r.tourDone = true; Emit(SwEv.Pop, EX, EY - 120, 0, 4, Loc.T("관광객이 몰려든다!")); Emit(SwEv.Tourist, 0, 0); }
+            if (d.sig == GenSig) mult *= 0.2;                                   // 👾 보호막 생성기 — 다시 생겨도 파밍이 안 되게 (GPT)
             mult *= TraitMult(d);                                               // 🪐 월면 금고 ×3 · 탐사차 ×5 · 혜성 ×4 · 대적점 안 ×2
             double v = Types[d.k].val * ValMult * mult * vacMul;
             if (d.att == Att.Gold) { v *= 3; if (r.goldN < 3) { r.goldN++; S.freeTix++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("황금! 공짜 복권 +1")); } }   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다

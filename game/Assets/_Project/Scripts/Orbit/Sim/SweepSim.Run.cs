@@ -242,6 +242,7 @@ namespace SalvageRun.Orbit.Sim
             TraitTick(dt);                                                   // 🪐 행성 특성
             Supply(dt); MgTick(dt);   // 🔫 주포 전용 — 연결선 · 회수 표식 · 불씨
             Motion(dt);
+            GateBossTick(dt);                                                  // 👾 후반 관문 보스 패턴
             if (r.holding) Pull(dt);
             if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
             VolleyTick(dt);                                                    // 10-31 Claw 밖으로 — 커서가 전탄 단추 위면 조준이 꺼져 발사가 멈췄다

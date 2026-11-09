@@ -2750,3 +2750,5 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 블랙홀이 터진 자리에 큰 폭발 고리 한 번 더	A large blast ring where a black hole collapses
 ◆ 금고 추적기	◆ Vault Tracker
 판마다 금고 호송대 한 번 확정	A vault convoy guaranteed every run
+보호막 해제	Shield down
+보호막 재생성	Shield restored

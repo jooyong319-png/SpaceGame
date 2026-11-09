@@ -121,6 +121,9 @@ namespace SalvageRun.Orbit
                 if (d.max > 1) c = Color.Lerp(c, new Color(0.3f, 0.26f, 0.24f), dmg * 0.55f);   // 금 간 만큼 어두워진다
                 if (d.frz > 0) c = Color.Lerp(c, Ice, 0.75f);                      // 냉동 빔 — 언 것
                 if (d.sig == SweepSim.GateSig && sim.GateBoost) c = Color.Lerp(c, sim.Trait == 5 ? new Color(1f, 0.45f, 0.3f) : new Color(0.55f, 0.85f, 1f), 0.35f + 0.2f * Mathf.Sin(t * 8));   // 🪐 11-09 대적점 안 · 돌풍 중 — 관문 피해 ×1.5 (붉게 / 바람빛으로 깜빡)
+                if (d.sig == SweepSim.GateSig && sim.GateShielded) c = Color.Lerp(c, new Color(0.35f, 0.8f, 0.95f), 0.45f);   // 👾 11-09 보호막 생성기가 살아 있음 — 청록으로 흐리게
+                if (d.sig == SweepSim.GateSig && sim.GateBreach) c = Color.Lerp(c, new Color(1f, 0.85f, 0.45f), 0.35f + 0.2f * Mathf.Sin(t * 8));   // 👾 보호막 해제 — 피해 ×1.6 (깜빡)
+                if (d.sig == SweepSim.GenSig) c = Color.Lerp(c, new Color(0.45f, 0.95f, 1f), 0.5f + 0.25f * Mathf.Sin(t * 5 + d.grp));   // 👾 생성기 — 청록 맥박
                 if (d.hit > 0) c = Color.white;
                 c.a = (float)d.fade;
                 v.color = c;
