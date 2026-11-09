@@ -782,11 +782,6 @@ namespace SalvageRun.Orbit.Sim
                     foreach (var q in r.junk) if (!q.dead && q.k == Chip) { double dx = d.x - q.x, dy = d.y - q.y; if (dx * dx + dy * dy < 8100) { q.free = true; q.vx = dx * 2.2; q.vy = dy * 2.2; q.capT = 1; } }
                     break;
                 case Att.Beacon: r.rushT = 3 + 2 * Lv("d_sig"); r.rushX = d.x; r.rushY = d.y; Emit(SwEv.Ring, d.x, d.y, 40, 2); break;
-                case Att.BBox:
-                    M.scoops++; S.creditPending += 1;
-                    AddNews("s" + M.scoops);
-                    Emit(SwEv.Pop, d.x, d.y - 14, 0, 3, Loc.T("블랙박스 · 특종 제보!"));
-                    break;
             }
             TraitOnKill(d);                                                     // 🪐 위성 줄 · 결정 공명 · 금고 · 얼음 · 혜성
         }

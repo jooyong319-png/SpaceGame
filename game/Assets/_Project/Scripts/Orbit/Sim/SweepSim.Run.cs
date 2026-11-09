@@ -46,12 +46,6 @@ namespace SalvageRun.Orbit.Sim
                 if (Lv("e_convoy") > 0) { r.ev4 = 3; r.ev4T = Rnd(10, 12); }        // 🚚 호송 계약 — 판 가운데 한 번 더
             }
             r.collector = false;                                        // 추심선은 대출로 바뀌며 쉰다
-            // 블랙박스 — 두 번째 출동부터 · 판마다 25% + e_tip 단계마다 10% · 청산 출동은 반드시 (11-09 주석을 코드에 맞춤)
-            if (!NoBlackBox && (S.runs >= 2 || clean) && M.scoops < 6 && (clean || Rnd() < 0.25 + 0.1 * Lv("e_tip")))
-            {
-                var hosts = r.junk.FindAll(d => IsHost(d.k) && d.att == Att.None);
-                if (hosts.Count > 0) hosts[rng.Next(hosts.Count)].att = Att.BBox;
-            }
             if (clean) r.cleanGoal = 8000;
             if (S.runs == 6) AddNews("run6");
             PublishFront();                                                  // 📰 조작한 1면 — 출동과 함께 발행

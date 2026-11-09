@@ -634,7 +634,6 @@ namespace SalvageRun.Orbit
                 case Att.Det: case Att.Tag: return Red;
                 case Att.Ice: return Ice;
                 case Att.Armor: return new Color(0.42f, 0.46f, 0.52f);
-                case Att.BBox: return Orange;
                 case Att.Gold: return new Color(1f, 0.84f, 0.2f);
                 case Att.Rock: return new Color(0.8f, 0.55f, 1f);
                 default: return new Color(0.56f, 0.63f, 0.72f);

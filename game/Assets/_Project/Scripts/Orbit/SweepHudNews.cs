@@ -45,8 +45,7 @@ namespace SalvageRun.Orbit
                 if (Bt(new Rect(0, j * 40, 280, 36), (it.read ? "   " : "<color=#ff6b5a>●</color> ") + kind + "  <size=12>" + Clip(Loc.TC(it.head), Loc.En ? 16 : 20) + "</size>", i == newsSel ? btn : btnOff)) { newsSel = i; it.read = true; }
             }
             GUI.EndScrollView();
-            int scoops = 0; foreach (var it in M.news) if (it.kind == "scoop") scoops++;
-            Lbl(new Rect(box.x + 12, box.yMax - 30, 300, 18), Fit(SweepSim.NoBlackBox ? Loc.T("모은 기사 ") + total + Loc.T(" · 파산해도 유지") : Loc.T("모은 기사 ") + total + Loc.T(" · 특종 ") + scoops + Loc.T(" / 6 · 파산해도 유지"), 11, 296, small), small);   // 10-25 영어가 두 줄로 넘쳤다
+            Lbl(new Rect(box.x + 12, box.yMax - 30, 300, 18), Fit(Loc.T("모은 기사 ") + total + Loc.T(" · 파산해도 유지"), 11, 296, small), small);   // 10-25 영어가 두 줄로 넘쳤다
             // 전문
             if (newsSel < 0 && total > 0) { newsSel = total - 1; M.news[newsSel].read = true; }
             var pr = new Rect(box.x + 322, box.y + 36, box.width - 332, box.height - 46);   // 10-08 시안 2: 닫기를 종이 위 줄로 — 종이 모서리를 덮지 않게
@@ -164,7 +163,6 @@ namespace SalvageRun.Orbit
                 paperHead.fontSize = 46; Lbl(new Rect(x, y, w, 62), Loc.T("궤도 청소율 100%"), paperHead); y += 70;
                 Lbl(new Rect(x, y, w, 90), Loc.T("지구 둘레에 쓰레기가 하나도 없다. 주식회사 궤도 청소부 (") + M.company + Loc.T("대)가 청소선 할부를 끝까지 갚고, 마지막 출동에서 궤도를 전부 치웠다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔다."), paperBody); y += 100;
                 if (M.scoops >= 6) { paperHead.fontSize = 24; string kx = Loc.T("케슬러 그룹, 궤도 사업 전면 철수"); float kh = paperHead.CalcHeight(new GUIContent(kx), w) + 6; Lbl(new Rect(x, y, w, kh), kx, paperHead); y += kh; }   // 10-10 영어는 두 줄 — 높이 60 이면 y 꼬리가 잘렸다
-                else if (!SweepSim.NoBlackBox) Lbl(new Rect(x, y, w, 20), Loc.T("(특종 ") + M.scoops + Loc.T(" / 6 · 블랙박스를 더 모으면 한 줄이 더 붙는다)"), paperSmall);
                 if (Bt(new Rect(pr.center.x - 100, pr.yMax - 70, 200, 44), Loc.T("다음"), bigBtn)) { endStage = 2; creditT = 0; }
                 return;
             }
@@ -179,7 +177,7 @@ namespace SalvageRun.Orbit
                 Loc.T("출동 · 파산   ") + M.totalRuns + " · " + M.bankrupt,
                 Loc.T("부순 잔해   ") + KNum.Fmt(M.broken),
                 Loc.T("최대 연쇄 · 최대 압축   ") + M.bestChain + " · " + M.bestPack,
-                SweepSim.NoBlackBox ? Loc.T("모은 기사   ") + M.news.Count : Loc.T("기사 · 특종   ") + M.news.Count + " · " + M.scoops + " / 6",
+                Loc.T("모은 기사   ") + M.news.Count,
             };
             for (int i = 0; i < rows.Length; i++) Lbl(new Rect(cx, 140 + i * 24, cw, 22), rows[i], center);
             if (M.history.Count > 0) Lbl(new Rect(cx, 272, cw, 18), Loc.T("지난 회사들"), head);   // 11-04 한 번에 깨면 아래가 비어 제목만 떴다

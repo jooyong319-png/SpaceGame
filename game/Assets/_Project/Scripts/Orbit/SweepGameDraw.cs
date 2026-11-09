@@ -165,7 +165,7 @@ namespace SalvageRun.Orbit
                 else
                 {
                     var ap = AttPx(d.att);                                                   // 🧷 픽셀랩 부착물 그림
-                    av.sprite = ap != null ? ap : d.att == Att.BBox || d.att == Att.Tag || d.att == Att.Det ? square : disc;
+                    av.sprite = ap != null ? ap : d.att == Att.Tag || d.att == Att.Det ? square : disc;
                     if (ap != null) ac = new Color(1f, 1f, 1f, (float)d.fade);
                     if ((d.att == Att.Det || d.att == Att.Beacon) && Mathf.Sin(t * 8 + d.id) < 0) ac = Color.Lerp(ac, new Color(0.35f, 0.35f, 0.4f, ac.a), 0.6f);
                     float ang = (float)d.rot + 0.9f;
