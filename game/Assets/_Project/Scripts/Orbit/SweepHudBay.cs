@@ -650,6 +650,7 @@ namespace SalvageRun.Orbit
                 tipX = Mathf.Clamp(tipX, 4, area.xMax - tipW - 4);
                 float tipY = Mathf.Clamp(tc.y - tipH / 2, bayTop + 4, area.yMax - tipH - 4);
                 BayPanel(new Rect(tipX, tipY, tipW, tipH), panelK, st);
+                if (Event.current.type == EventType.Repaint) ScreenOverlay.CalmHere(new Rect(tipX, tipY, tipW, tipH));   // 🖥 11-09 칸 설명 판 안쪽은 CRT 줄을 약하게
             }
         }
 

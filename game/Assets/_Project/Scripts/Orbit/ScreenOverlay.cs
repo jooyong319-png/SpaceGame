@@ -8,6 +8,10 @@ namespace SalvageRun.Orbit
         public static bool Off;   // 에디터 캡처용 — 전후 비교
         public static float ScanA = 0.3f, GrilleA = 0.16f, VigA = 0.78f, BandA = 0.09f;   // 11-07 사장님 「쉐이더 더 강하게」 (전 0.2 · 0.1 · 0.6 · 0.06)
         public static float ScanK = 1;   // 화면마다 — 글자가 많은 곳은 주사선을 줄인다 (GPT: 작은 글자 획이 끊긴다)
+        public static float CalmK = 0.3f;   // 🖥 11-09 사장님 승인 (GPT 평가 「글자 위 CRT 가 작은 글자를 가린다」) — 대사창 · 칸 설명 판 안쪽만 주사선 · RGB 줄을 이만큼
+        static Rect calm; static int calmFrame = -1;
+        /// <summary>이번 프레임에 글자 판이 있는 자리 (GUI 좌표 그대로 — 화면 좌표로 바꿔 둔다). 판 하나만 · 마지막에 부른 것</summary>
+        public static void CalmHere(Rect guiRect) { calm = GUIUtility.GUIToScreenRect(guiRect); calmFrame = Time.frameCount; }
         Texture2D scan, grille, vig, band;
 
         void Build()
@@ -42,8 +46,22 @@ namespace SalvageRun.Orbit
             GUI.matrix = Matrix4x4.identity;
             int w = Screen.width, h = Screen.height, n = Mathf.Max(1, h / 720);   // 정수 칸 — 물결무늬 방지
             var full = new Rect(0, 0, w, h); float t = Time.unscaledTime, flick = 1 + 0.06f * Mathf.Sin(t * 47f) + 0.04f * Mathf.Sin(t * 13f);
-            GUI.color = new Color(1, 1, 1, GrilleA * ScanK); GUI.DrawTextureWithTexCoords(full, grille, new Rect(0, 0, w / (3f * n), 1));
-            GUI.color = new Color(1, 1, 1, ScanA * ScanK * flick); GUI.DrawTextureWithTexCoords(full, scan, new Rect(0, 0, 1, h / (3f * n)));
+            bool calmOn = calmFrame == Time.frameCount && calm.width > 4 && calm.height > 4;
+            var c = calmOn ? Rect.MinMaxRect(Mathf.Max(0, calm.xMin), Mathf.Max(0, calm.yMin), Mathf.Min(w, calm.xMax), Mathf.Min(h, calm.yMax)) : Rect.zero;
+            void Lines(float k)
+            {   // 주사선 · RGB 줄 — 글자 판이 있으면 판 바깥 넷 + 판 안쪽(약하게)으로 나눠 그린다 · 무늬는 화면 전체 기준이라 이음매가 없다
+                if (!calmOn) { Piece(full, k); return; }
+                Piece(new Rect(0, 0, w, c.yMin), k); Piece(new Rect(0, c.yMax, w, h - c.yMax), k);
+                Piece(new Rect(0, c.yMin, c.xMin, c.height), k); Piece(new Rect(c.xMax, c.yMin, w - c.xMax, c.height), k);
+                Piece(c, k * CalmK);
+            }
+            void Piece(Rect r, float k)
+            {
+                if (r.width <= 0 || r.height <= 0) return;
+                GUI.color = new Color(1, 1, 1, GrilleA * k); GUI.DrawTextureWithTexCoords(r, grille, new Rect(r.x / (3f * n), 0, r.width / (3f * n), 1));
+                GUI.color = new Color(1, 1, 1, ScanA * k * flick); GUI.DrawTextureWithTexCoords(r, scan, new Rect(0, (h - r.yMax) / (3f * n), 1, r.height / (3f * n)));
+            }
+            Lines(ScanK);
             float bh = h * 0.22f, by = Mathf.Repeat(t * 0.09f, 1.3f) * h - bh;
             GUI.color = new Color(1, 1, 1, BandA); GUI.DrawTexture(new Rect(0, by, w, bh), band);
             GUI.color = new Color(1, 1, 1, VigA); GUI.DrawTexture(full, vig);

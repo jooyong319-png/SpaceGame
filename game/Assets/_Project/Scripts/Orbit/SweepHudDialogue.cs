@@ -331,6 +331,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.02f, 0.03f, 0.05f, 1); GUI.DrawTexture(new Rect(0, 0, vw, RefH), dlgShade);
             float bw = Mathf.Min(900, vw - 40), bh = 132, bx = vw / 2 - bw / 2, by = RefH - bh - 16;
             var box = new Rect(bx, by, bw, bh);
+            if (Event.current.type == EventType.Repaint) ScreenOverlay.CalmHere(box);   // 🖥 11-09 대사창 안쪽은 CRT 줄을 약하게
 
             // 초상화 — 상자 위 왼쪽에 걸쳐 선다 · 말하는 동안 살짝 들썩 (서 기자는 입도 움직인다)
             var face = DlgFace(w, talking ? Mathf.FloorToInt(Time.unscaledTime * 7) % 2 : 0);
