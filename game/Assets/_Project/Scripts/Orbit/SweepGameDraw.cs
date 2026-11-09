@@ -100,10 +100,45 @@ namespace SalvageRun.Orbit
             foreach (var r in new[] { olK[k], olW[k] }) { r.enabled = true; r.transform.position = pos; r.transform.localScale = sc; r.transform.rotation = rot; }
             olW[k].sortingOrder = 114; olK[k].sortingOrder = 115;
         }
+        // 💥 11-10 관문 파괴 손맛 (GPT 레시피) — 0.08초 하얗게 → 0.12초 줄어듦 → 파편 확산 · 테두리 색 그대로 · 마지막 관문은 크게 흔들림 + 묵직한 소리 (멈칫은 안 씀 — 10-10 사장님 · 시뮬 안 건드림)
+        class GateDie { public SpriteRenderer sr, ol; public float t, size; public Color col; public bool last, burst; }
+        readonly List<GateDie> gateDies = new List<GateDie>();
+        void GateDieFx(Vector3 at, int grp, bool last, float rot)
+        {
+            var px = GatePx(sim.Frontier); if (px == null) return;
+            float size = (float)SweepSim.Types[SweepSim.Big].r * 2.6f / PxPerUnit * KindVis[SweepSim.Big] * 1.3f * (float)SweepSim.GateVis;
+            var col = sim.GateMulti ? GateCols[Mathf.Clamp(grp, 0, 2)] : GateCols[0];
+            var sr = Make(px, at, 1f, Color.white, 118); sr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, px.bounds.size.x); sr.transform.rotation = Quaternion.Euler(0, 0, rot * Mathf.Rad2Deg);
+            var ow = Resources.Load<Sprite>("gate_ol/gate_" + Mathf.Clamp(sim.Frontier, 0, 10) + "_olw"); SpriteRenderer ol = null;
+            if (ow != null) { ol = Make(ow, at, 1f, col, 117); ol.transform.localScale = sr.transform.localScale; ol.transform.rotation = sr.transform.rotation; }
+            gateDies.Add(new GateDie { sr = sr, ol = ol, size = size, col = col, last = last });
+            shake = Mathf.Max(shake, last ? 0.35f : 0.18f);
+            Add(glow, at, size * 1.6f, new Color(1f, 0.95f, 0.8f, 0.95f), 7, 0.12f).sr.sortingOrder = 121;
+            if (last) { OrbitSfx.Play("blast", 1f); OrbitSfx.PlayPitch("break", 0.8f, 0.6f); } else { OrbitSfx.Play("blast", 0.7f); OrbitSfx.PlayPitch("break", 0.6f, 0.8f); }
+        }
+        void GateDieTick(float dt)
+        {
+            for (int i = gateDies.Count - 1; i >= 0; i--)
+            {
+                var g = gateDies[i]; g.t += dt;
+                float k = g.t < 0.08f ? 1f : Mathf.Max(0.05f, 1f - (g.t - 0.08f) / 0.12f);   // 하얗게 그대로 → 줄어듦
+                var sc = Vector3.one * g.size * k / Mathf.Max(0.01f, g.sr.sprite.bounds.size.x);
+                g.sr.transform.localScale = sc; g.sr.color = g.t < 0.08f ? new Color(3f, 3f, 3f, 1f) : Color.Lerp(Color.white, g.col, 0.5f);
+                if (g.ol != null) { g.ol.transform.localScale = sc; g.ol.color = new Color(g.col.r, g.col.g, g.col.b, k); }
+                if (!g.burst && g.t >= 0.2f)
+                {   // 파편 확산 0.25초
+                    g.burst = true; var at = g.sr.transform.position;
+                    Burst(at, g.col, g.last ? 36 : 22, g.last ? 9f : 7f); Burst(at, Color.white, g.last ? 14 : 8, 5f);
+                    Add(thickRing ?? (thickRing = Ring(64, 0.8f)), at, g.size * (g.last ? 2.2f : 1.6f), new Color(g.col.r, g.col.g, g.col.b, 0.8f), 7, 0.25f);
+                }
+                if (g.t >= 0.22f) { if (g.sr != null) Destroy(g.sr.gameObject); if (g.ol != null) Destroy(g.ol.gameObject); gateDies.RemoveAt(i); }
+            }
+        }
         void DrawJunk()
         {
             var list = sim.R.junk;
             bool live = !sim.R.over;
+            GateDieTick(Time.deltaTime);
             for (int q = 0; q < 3; q++) if (olK[q] != null) { olK[q].enabled = false; olW[q].enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
             int n = 0;
             for (int i = 0; i < list.Count; i++)

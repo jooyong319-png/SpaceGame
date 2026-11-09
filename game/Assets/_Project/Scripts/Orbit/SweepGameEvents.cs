@@ -54,6 +54,7 @@ namespace SalvageRun.Orbit
                         }
                         break;
                     }
+                    case SwEv.GateDie: GateDieFx(at, (int)e.v, e.k == 1, (float)e.x2); break;   // 💥 11-10 관문 파괴 손맛
                     case SwEv.Broke:
                     {
                         int k = e.k / 100; var att = (Att)(e.k % 100);

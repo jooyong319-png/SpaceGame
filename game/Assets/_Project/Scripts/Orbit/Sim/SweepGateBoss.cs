@@ -65,6 +65,7 @@ namespace SalvageRun.Orbit.Sim
         void GatePartBroken(Junk d)
         {
             if (AbyssRun) M.abyssDown |= 1 << d.grp; else S.gateDown = GateDownBits | 1 << d.grp;
+            Emit(SwEv.GateDie, d.x, d.y, d.grp, 0, null, d.rot);
             Emit(SwEv.Ring, d.x, d.y, 160, 2);
             Emit(SwEv.Pop, d.x, d.y - 30, 0, 5, Loc.T("관문 파괴 ") + GateDownCount + "/3");
         }
@@ -72,6 +73,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🕳 11-10 심연 관문 셋을 다 깼다 — 코어 +2 (5층 보급 +1 과 합해 +3) · 다음 유지비 한 번 면제 · 기록 (GPT 컨펌)</summary>
         void AbyssCleared(Junk d)
         {
+            Emit(SwEv.GateDie, d.x, d.y, d.grp, 1, null, d.rot);
             M.abyssN++; M.abyssDown = 0; S.keys += 2; S.endWaive = true; Mark("abyss_" + M.abyssN);
             Emit(SwEv.Ring, d.x, d.y, 200, 2);
             Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("심연 관문 돌파 · 코어 +2 · 다음 유지비 면제"));

@@ -71,6 +71,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (AbyssRun) { AbyssCleared(d); return; }                          // 🕳
             int next = OrbitOrder[Frontier + 1];
+            Emit(SwEv.GateDie, d.x, d.y, GateMulti ? d.grp : 0, 1, null, d.rot);           // 💥 11-10 관문 파괴 손맛 (마지막 관문 · k 1)
             Mark("first_gate");                                                 // 📍 진행 기록
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys++; S.gateStage = true;   // 🎁 이번 스테이지 보상은 한 구간 위
             // 🎟 11-07 주식을 뺀 뒤 — 공로주 자리에 공짜 복권 세 장 (11-09 공로주 길은 코드째 뺐다)
