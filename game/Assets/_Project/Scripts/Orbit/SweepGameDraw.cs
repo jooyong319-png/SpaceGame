@@ -96,6 +96,8 @@ namespace SalvageRun.Orbit
             if (olK[k].sprite == null || olW[k].sprite == null) return;
             int lines = sim.GateMulti ? sim.GateLines1 : sim.GateLines; bool last = sim.GateReady && (double)d.hp / Mathf.Max(1, d.max) * lines <= 1;
             Color w = !sim.GateReady ? new Color(0.62f, 0.85f, 1f) : last && Mathf.Repeat(Time.time, 0.6f) < 0.3f ? Color.white : GateCols[k];   // 방어막 = 푸른 테 · 풀림 = 제 색 · 마지막 줄 = 0.6초 깜빡
+            bool aimed = false; var R = sim.R; if (R != null && sim.GateReady && !sim.GateShielded) { double dx = d.x - R.ax, dy = d.y - R.ay, rr = SweepSim.Rad(d); aimed = dx * dx + dy * dy < rr * rr; }   // 🎯 11-10 조준점이 관문 위 — 주포가 제 위력(보조는 1/6)이라 「겨눠야 깨진다」를 알려 준다 (범위 피해로는 반응 안 함)
+            if (aimed && !(last && w == Color.white)) { w = Color.Lerp(w, Color.white, 0.55f); sc *= 1.04f; }
             w.a = a; olW[k].color = w; olK[k].color = new Color(0, 0, 0, a);
             foreach (var r in new[] { olK[k], olW[k] }) { r.enabled = true; r.transform.position = pos; r.transform.localScale = sc; r.transform.rotation = rot; }
             olW[k].sortingOrder = 114; olK[k].sortingOrder = 115;
