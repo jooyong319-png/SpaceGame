@@ -2742,3 +2742,5 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 둘째 회사부터 · 주 무기 네 발마다 고른 주포 형태가 한 발 (위력 20%) · 형태 다섯 중 하나	From your second company · every 4th main shot also fires the chosen gun form (20% power) · pick one of five
 <size=20><b><color=#ffdf95>예비 포신 형태</color></b></size>	<size=20><b><color=#ffdf95>Spare barrel form</color></b></size>
 <size=12><color=#8a97ad>주 무기 네 발마다 한 발 · 위력 20% · 이 회사 동안</color></size>	<size=12><color=#8a97ad>One shot every 4 main shots · 20% power · this company only</color></size>
+◆ 광역 궤도	◆ Wide Orbit
+궤도 폭 +50% · 잔해 상한 +100	Orbit width +50% · debris cap +100

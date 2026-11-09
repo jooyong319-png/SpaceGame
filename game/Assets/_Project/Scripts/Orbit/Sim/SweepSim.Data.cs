@@ -272,11 +272,12 @@ namespace SalvageRun.Orbit.Sim
             N("mg_omen", "claw", Loc.T("각성 전조"), Loc.T("각성 게이지가 차는 순간 조준점 둘레에 충격파"), new[] { "m3_awk" }, 1, 3000000, 1.8, 1, 0, 0),   // 🔫 11-08 주포 전용 (GPT 14) · 값 임시
             N("mg_echo", "claw", Loc.T("각성 잔향"), Loc.T("각성 뒤 2초 동안 주포로 부순 자리마다 작은 폭발"), new[] { "m3_awk" }, 1, 3000000, 1.8, 2, 0, 0),   // 🔫 11-08 주포 전용 (GPT 14) · 값 임시
             N("mg_core", "claw", Loc.T("핵심 노출"), Loc.T("관문에 주포를 15번 맞히면 3초 동안 약점 · 주포 피해 ×2 (단계마다 +0.5)"), new[] { "m3_gate" }, 1, 3000000, 1.8, 2, 0, 0),   // 🔫 11-08 주포 전용 (GPT 14) · 값 임시
-            N("r_spare", "claw", Loc.T("◇ 예비 포신"), Loc.T("둘째 회사부터 · 주 무기 네 발마다 고른 주포 형태가 한 발 (위력 20%) · 형태 다섯 중 하나"), new string[0], 1, 22, 1, 1, 0, 0),   // ◇ 11-09 둘째 회사 체감 (GPT B안 · 컨펌 · 값 100 · 위력 20%는 봇 20씨앗으로) — 맨 뒤에만 (저장 규칙)
+            N("r_spare", "claw", Loc.T("◇ 예비 포신"), Loc.T("둘째 회사부터 · 주 무기 네 발마다 고른 주포 형태가 한 발 (위력 20%) · 형태 다섯 중 하나"), new string[0], 1, 22, 1, 1, 0, 0),
+            N("o_mega", "eco", Loc.T("◆ 광역 궤도"), Loc.T("궤도 폭 +50% · 잔해 상한 +100"), new[] { "o_wide" }, 1, 15000, 1, 1, 0, 0),   // ◆ 11-09 사장님 「우주 맵이 대폭 넓어집니다 같은 것」 · 「잔해 200 한정 풀어도 됨」 (GPT 컨펌) — 맨 뒤에만 (저장 규칙)   // ◇ 11-09 둘째 회사 체감 (GPT B안 · 컨펌 · 값 100 · 위력 20%는 봇 20씨앗으로) — 맨 뒤에만 (저장 규칙)
         };
-        public const int NodeCount = 204;   // 11-09 예비 포신 r_spare   // 11-08 주포 전용 14   // 11-08 형태 전용 24 · 후기 5   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
+        public const int NodeCount = 205;   // 11-09 광역 궤도 o_mega   // 11-09 예비 포신 r_spare   // 11-08 주포 전용 14   // 11-08 형태 전용 24 · 후기 5   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
-        public static readonly HashSet<string> KeyNodes = new HashSet<string> { "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
+        public static readonly HashSet<string> KeyNodes = new HashSet<string> { "o_mega", "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
         public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "t_main", "k_claw" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
@@ -341,6 +342,7 @@ namespace SalvageRun.Orbit.Sim
             { "mg_drone", new TreeSpot { par = "mg_gold", tile = 2, x = 0, y = 19, dx = 0, dy = 1 } },
             { "mg_omen", new TreeSpot { par = "m3_awk", tile = 2, x = 6, y = 18, dx = 1, dy = 0 } },
             { "mg_echo", new TreeSpot { par = "m3_awk", tile = 1, x = 5, y = 19, dx = 1, dy = 0 } },
+            { "o_mega", new TreeSpot { par = "o_wide", tile = 5, x = 7, y = -1, dx = 1, dy = 0 } },   // ◆ 궤도 확장 줄 끝
             { "r_spare", new TreeSpot { par = "R", tile = 1, x = -2, y = -2, dx = 0, dy = -1 } },   // ◇ 청소선 왼쪽 위 빈자리 (트리 첫 화면에 보이게 · 앞 칸 없이 바로)
             { "mg_core", new TreeSpot { par = "m3_gate", tile = 3, x = -6, y = 18, dx = -1, dy = 0 } },
             { "m3_core", new TreeSpot { par = "m3_awk", tile = 2, x = 7, y = 16, dx = 1, dy = 0 } },   // 🔫 주포 형태 — 칩 아래 빈 줄   // 🌳 칩 바로 아래 (빈 줄)
