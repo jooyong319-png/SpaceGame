@@ -7,7 +7,7 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 ## 진행 중
 
 ## 할 것
-1. 그 밖의 꺼 둔 스위치 — Infinite · BranchOpen · NoBlackBox 등 (지도 뒤)
+1. 꺼 둔 스위치 덜어내기 (wiki/plan-remove-switches.md 순서) — 가지 열기 · 무한 칸 → 의뢰 → 잔해 무리(Rnd 한 번 · 호송대 보존) → 블랙박스
 2. 에디터 도구(Editor/) · 봇 도구(tools/pacing) 다듬기 (사장님 11-09 「범위 넓혀 계속」)
 
 ## 보류 (안 함 · 이유)
@@ -39,3 +39,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 GPT 여섯 번째 — 격납고 배 가게 HangarShips(66줄, 11-08 배 없앤 뒤 안 열림) + 딸린 ShipStat · HangarHintWrap 삭제 · 보급품 비교 줄 l2k 를 글자 크기 반복 밖으로 · 오프닝 안 쓰던 zo 와 주석 고침 · 경고 0
 - 11-09 무전 코칭(출발 튜토리얼 · CoachOn=false) 코드째 삭제 + 그것만 쓰던 sim 연습 모드(Practice · PracticeTick) 삭제 (124줄) · 되살리려면 git c9ca3eb · 경고 0 · pacing OK
 - 11-09 주식 코드째 덜어냄 (5단계 · 554cb99 · c8021f4 · 이번) — 화면 5파일 · 시세 엔진 · 레버리지 · 공로주 · 내부자 · 증권 튜토리얼 · 봇 cert 모드 · 약 1900줄. 남긴 것: 저장 형식(MarketState 등) · 종목/기사 데이터 · 옛 저장 환급(Market.LegacyRefund) · 주식 칸 8개 자리(Retired) · 출동 시작 Rnd(5,14) 한 번 · 1면 고르기(옛 저장). 봇 씨앗 3 · 7 · 11 결과 처음과 같음 · test 통과(옛 주식 환급 테스트 새로) · GPT 검토: 정상 저장 · 새 게임 OK, 비정상 저장만 원금 환급으로 다름
+- 11-09 늘 켜진/꺼진 상수 접기 — 오프닝 B안 충격파(OpeningWave, 사장님이 A안 골라 꺼 둔 것) · AutoClaw · ShopUnlocked · FreeLottoAutoOpen · 봇 결과 같음

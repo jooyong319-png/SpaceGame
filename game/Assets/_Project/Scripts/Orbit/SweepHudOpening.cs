@@ -9,7 +9,6 @@ namespace SalvageRun.Orbit
     /// 게임 시간은 건드리지 않는다 — 조종실 위에 그리기만 (멈칫 · 슬로모션 없음).</summary>
     public partial class SweepHud
     {
-        public static bool OpeningWave = false;                                 // B안 — 충격파 고리 + 흔들림 (사장님이 A안 골라 꺼 둠)
         float openT = -1; bool openQuick; int[] openDepth; bool[] openFired, openIn; Vector2 openLo, openHi; float openStep;
         readonly List<(Vector2 cell, Vector2 v, float t0, Color c)> openSparks = new List<(Vector2, Vector2, float, Color)>();
         public bool OpeningOn => openT >= 0;
@@ -61,9 +60,7 @@ namespace SalvageRun.Orbit
             float fitZ = Mathf.Min(vw / ((openHi.x - openLo.x + 2) * 64f), RefH / ((openHi.y - openLo.y + 2) * 64f));
             float zk = OpenEase((t - 1.0f) / 2.2f), z = Mathf.Lerp(Mathf.Max(1.35f, fitZ), fitZ, zk);
             Vector2 cc = Vector2.zero;
-            Vector2 sh = Vector2.zero;
-            if (OpeningWave && !reduceMotion && t > OpenPress && t < OpenPress + 0.38f) { float a = (1 - (t - OpenPress) / 0.38f) * 4; sh = new Vector2(Random.Range(-a, a), Random.Range(-a, a)); }
-            Vector2 P(Vector2 c) => new Vector2(vw / 2, RefH / 2) + (c - cc) * 64f * z + sh;
+            Vector2 P(Vector2 c) => new Vector2(vw / 2, RefH / 2) + (c - cc) * 64f * z;
             float Lit(int i) => OpenSpread + openDepth[i] * openStep;
             float fade = t > OpenSettle ? OpenEase((t - OpenSettle) / 0.8f) : 0;
             // 줄기 — 어둡게 깔고, 빛이 부모 → 자식으로 흐른다
@@ -114,7 +111,7 @@ namespace SalvageRun.Orbit
                 if (!openFired[i])
                 {
                     openFired[i] = true;
-                    if (!reduceMotion) for (int s = 0; s < (OpeningWave ? 7 : 4); s++) { float an = Random.Range(0f, 6.28f), sp = Random.Range(0.5f, 1.4f); openSparks.Add((g.cell, new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * sp, Time.unscaledTime, c)); }
+                    if (!reduceMotion) for (int s = 0; s < 4; s++) { float an = Random.Range(0f, 6.28f), sp = Random.Range(0.5f, 1.4f); openSparks.Add((g.cell, new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * sp, Time.unscaledTime, c)); }
                 }
                 bool firstRing = openDepth[i] == 1;
                 float e2 = t - li, pop = e2 < 0.18f && !reduceMotion ? 1 + 0.25f * Mathf.Sin(e2 / 0.18f * Mathf.PI) : 1;
@@ -134,7 +131,6 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(s.c.r, s.c.g, s.c.b, 1 - e / 0.5f); GUI.DrawTexture(new Rect(p.x - d / 2, p.y - d / 2, d, d), white);
             }
             GUI.color = Color.white;
-            if (OpeningWave && t > OpenPress && t < OpenPress + 0.98f) { float k = (t - OpenPress) / 0.98f, rad = k * Mathf.Max(vw, RefH) * 0.7f; var c0 = P(Vector2.zero); GUI.color = new Color(1f, 0.87f, 0.58f, (1 - k) * 0.8f); GUI.DrawTexture(new Rect(c0.x - rad, c0.y - rad, rad * 2, rad * 2), texRing); GUI.color = Color.white; }
             // 영업 시작
             if (t > OpenSettle)
             {

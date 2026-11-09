@@ -197,7 +197,6 @@ namespace SalvageRun.Orbit.Sim
             return true;
         }
         // 🔩 부품 가게 — 진열 셋, 출동이 끝날 때마다 새로. 값은 지금 청구서에 맞춰 오른다
-        public bool ShopUnlocked => true;   // 🛒 10-16 사장님 「부품 가게 너무 멀리 있어 · 콘텐츠는 초반에 빨리」 — 처음부터 열림 (「부품 거래」 칸은 새로고침 반값으로)
         public bool ShopOpen => S.merchant;                                     // 🛒 10-17 사장님 「상인 오는 날만 열리게」 — 청구서 두 장마다 떠돌이 상인 · 출동하면 떠남 (10-10 「늘 열림」에서 바꿈)
         public const int MerchantEvery = 2;                                     // 청구서 몇 장마다 상인이 들르나
         public void MerchantArrive() { S.merchant = true; RollShop(); S.freeRoll = true; S.rolls = 0; Emit(SwEv.Pop, EX, EY - 140, 0, 3, Loc.T("떠돌이 상인 도착")); }

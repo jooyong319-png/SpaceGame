@@ -53,11 +53,10 @@ namespace SalvageRun.Orbit
         }
         int freeAtGo, freeGot; float freePopAt = -1;
         bool LottoMustUse => lottoFreeBanner > 0 && sim.S.freeTix > 0;
-        static readonly bool FreeLottoAutoOpen = true;                        // 🎟 11-08 사장님 「복권은 출발 끝나면 빠르게 쓰게」 — 결산에서 다시 바로 연다 · 11-07 밤 사장님 「공짜 복권 바로 까는 방식 말고 조종석에서」 — 결산에서 자동으로 열지 않음
         /// <summary>🎟 판에서 공짜 표를 얻었으면 결산에서 바로 복권 창을 연다 (증서 · 스테이지 보상 · 다른 창이 없을 때)</summary>
         void FreeLottoPop()
         {
-            if (!FreeLottoAutoOpen || freePopAt < 0 || Time.unscaledTime < freePopAt) return;
+            if (freePopAt < 0 || Time.unscaledTime < freePopAt) return;
             if ((flow != 1 && flow != 2) || OfferUp || loanOpen || newsOpen || settingsOpen || hireOpen || lottoOpen || DlgOn) return;   // 결산에서 · 넘겼으면 조종실에서 · 다른 창이 닫힐 때까지 기다림
             freePopAt = -1; lottoOpen = true; lottoFreeBanner = freeGot; lottoFreeT = Time.unscaledTime; OrbitSfx.Play("unit", 0.9f); OrbitSfx.Play("coin", 0.7f);
         }
