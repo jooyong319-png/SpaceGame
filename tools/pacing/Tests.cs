@@ -168,14 +168,15 @@ static class Tests
         var sim134 = new SweepSim(s134, null, 1);
         if (sim134.S.lv.Length != SweepSim.NodeCount || sim134.Lv("l_jack") != 1 || sim134.Lv("c_pow") != 3 || sim134.Lv("l_wild") != 0 || sim134.Lv("l_again") != 0)
             Fail($"134칸 판: 길이 {sim134.S.lv.Length} · l_jack {sim134.Lv("l_jack")} · c_pow {sim134.Lv("c_pow")} · l_wild {sim134.Lv("l_wild")}");
-        // 10-08 옛 시장 (종목 2개 적던 때) — 새 종목만 뒤에 붙고 들고 있던 주식은 그대로
-        var oldM = new MarketState { seed = 7 };
-        for (int i = 0; i < Market.Defs.Length - 2; i++) oldM.st.Add(new StockState { price = 50 + i, shares = 10 + i, cost = 500 + i });
-        var mk = new Market(oldM);
-        if (mk.M.st.Count != Market.Defs.Length) Fail($"옛 시장: 종목 {mk.M.st.Count} (기대 {Market.Defs.Length})");
-        for (int i = 0; i < Market.Defs.Length - 2; i++) if (mk.M.st[i].shares != 10 + i || mk.M.st[i].cost != 500 + i) Fail($"옛 시장: {i}번 보유 {mk.M.st[i].shares} · 들인 돈 {mk.M.st[i].cost}");
-        for (int i = Market.Defs.Length - 2; i < Market.Defs.Length; i++) if (mk.M.st[i].shares != 0 || !Finite(mk.M.st[i].price) || mk.M.st[i].price <= 0) Fail($"옛 시장: 새 종목 {i} 보유 {mk.M.st[i].shares} · 값 {mk.M.st[i].price}");
-        Console.WriteLine("   130칸 · 118칸 · 134칸 · 두 번 불러오기 · 옛 시장(종목 2개 적던 때)");
+        // 11-09 주식을 코드째 뺀 뒤 — 옛 저장의 주식 · 레버리지는 켤 때 돈으로 (종목마다 내림 · 두 번 주지 않음)
+        var sOld = new SweepState(); sOld.market = new MarketState { seed = 7 };
+        for (int i = 0; i < 8; i++) sOld.market.st.Add(new StockState { price = 50.5 + i, shares = 10.3 + i, cost = 500 + i });
+        sOld.sdOn = true; sOld.sdStock = 2; sOld.sdSide = 1; sOld.sdP0 = 50.5; sOld.sdStake = 1000; sOld.cash = 7;
+        double wantRefund = 0; for (int i = 0; i < 8; i++) wantRefund += Math.Floor((10.3 + i) * (50.5 + i));
+        wantRefund += Math.Max(0, Math.Floor(1000 + 1000 * ((52.5 / 50.5) - 1) / (2 * Math.Max(0.005, Market.Defs[2].vol))));
+        var simOld = new SweepSim(sOld, null, 1); simOld.CloseStocks(); double got1 = simOld.S.cash - 7; simOld.CloseStocks(); double got2 = simOld.S.cash - 7 - got1;
+        if (Math.Abs(got1 - wantRefund) > 0.5 || got2 != 0 || simOld.S.sdOn) Fail($"옛 주식 환급: {got1} (기대 {wantRefund}) · 두 번째 {got2} · 레버리지 {simOld.S.sdOn}");
+        Console.WriteLine("   130칸 · 118칸 · 134칸 · 두 번 불러오기 · 옛 주식 환급");
     }
 
     // 사람처럼 — 지금 열린 구역까지에서 살 수 있는 가장 싼 칸 (레벨 상관없이 · 행성 항로는 빼고)

@@ -106,18 +106,6 @@ namespace SalvageRun.Orbit
             float ly2 = y + 42;   // 합계 아래 줄 — 주식 · 빚 상환이 차례로
             // 11-07 사장님 「내 주식 이번 판 빼야겠지」 — 출동 중엔 장이 닫혀 늘 +0 · 결과 다음은 어차피 증권
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
-            if (R.gateStock >= 0 && R.gateStock < Market.Defs.Length)
-            {   // 🛰 10-10 관문 보상 — 열쇠 · 공로주 (사장님 「받은 줄도 모르겠다」) · 금색 띠로 눈에 띄게
-                var gb = new Rect(L.x + 12, ly2 - 2, L.width - 24, 42);
-                float gp = 0.5f + 0.5f * Mathf.Sin(Time.time * 4);
-                GUI.color = new Color(0.32f, 0.24f, 0.06f, 0.9f); GUI.DrawTexture(gb, white); GUI.color = Color.white;
-                Frame(gb, Color.Lerp(SweepGame.Amber, Color.white, gp * 0.3f), 2);
-                Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=14><b><color=#ffdf95>🛰 관문 보상</color></b></size>"), label);
-                Lbl(new Rect(gb.x + 10, gb.y + 1, gb.width - 20, 20), Loc.T("<size=13><color=#d8ccff>코어 +1</color></size>"), cost);
-                string gs = "<color=#ffffff>" + Market.Defs[R.gateStock].name + "</color> " + Loc.T("<color=#ffdf95>주식 지급!</color>") + "  <color=#9ff0bf>+" + KNum.Fmt(R.gateAmt) + "</color>";   // 10-18 사장님 「~주라고 하니 이해 안 됨」 — 주 수 대신 「○○ 주식 지급!」 · 값
-                Lbl(new Rect(gb.x + 10, gb.y + 20, gb.width - 20, 20), Fit(gs, 13, gb.width - 20, label, 9), label);
-                ly2 += 46;
-            }
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>자동 상환</size>"), label);
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), "<size=14><color=#ee7766>-" + KNum.Fmt(R.cut) + "</color></size>", cost);
 
@@ -161,7 +149,7 @@ namespace SalvageRun.Orbit
             // 아래 버튼 셋 — [정비고로] [청구서] [계속]
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
             BillButton(new Rect(x0 + (w + gap) / 2, yb, w, 66));                // 🧭 11-07 결과 다음은 증권 하나 — 정비고 · 조종실은 증권을 거쳐서
-            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), sim.StockOpen ? Loc.T("증권으로 ▸") : Loc.T("다음 ▸"), bigBtn)) ResultNext();   // 🧭 11-08 사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」
+            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), Loc.T("다음 ▸"), bigBtn)) ResultNext();   // 🧭 11-08 사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」
             GUI.matrix = mBase;
         }
 
@@ -221,7 +209,6 @@ namespace SalvageRun.Orbit
         public void TestResultNext() => ResultNext();                          // 에디터 시험용
         void ResultNext()
         {
-            if (sim.StockOpen) { GoFlow(4); return; }
             bool offerLeft = sim.S.offer != null && sim.S.offer.Count > 0;   // 🧳 11-08 사장님 「상인이랑 청구가 한 번에면 이상한 연출」 — 보급품 고르기가 남았으면 조종실에서 먼저 고르고, 끝나면 DlgTriggers 가 가게로 데려간다 (가게 · 보급품 창 · 상인 대사가 한 화면에 겹쳤다)
             if (sim.S.merchant && sim.ShopOpen && !offerLeft) { GoFlow(5); if (!merchGreeted) { merchGreeted = true; bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); } return; }
             GoFlow(2);

@@ -48,36 +48,11 @@ namespace SalvageRun.Orbit.Sim
             S.loanLog.Add(new LoanRec { kind = kind, amt = amt, run = S.runs });
             if (S.loanLog.Count > 30) S.loanLog.RemoveAt(0);
         }
-        // 📈 궤도 증권 — 규칙은 Market.cs. 여기선 돈 · 칸과 잇는다
-        public Market Mk;
-        // 🚫 11-07 사장님 「주식 · 복권이 게임성을 망친다」 → 주식 끔 · 11-09 「꺼 둔 기능 코드 덜어내기」로 코드째 빼는 중 (wiki/plan-remove-stocks.md · 되살리려면 git 03c3029)
+        // 🚫 11-07 사장님 「주식 · 복권이 게임성을 망친다」 → 주식 끔 · 11-09 「꺼 둔 기능 코드 덜어내기」로 코드째 뺐다 (wiki/plan-remove-stocks.md · 되살리려면 git 03c3029)
+        // 주식 칸 여덟은 저장 칸 번호가 밀리지 않게 자리만 남기고 늘 Retired
         public static readonly HashSet<string> StockNodes = new HashSet<string> { "a_open", "a_auto", "a_read", "a_ins", "a_big", "q_insider", "q_front", "x_eco_route" };
-        /// <summary>11-07 주식을 끈 뒤 옛 저장 — 들고 있던 주식 · 걸어 둔 레버리지는 수수료 없이 돈으로 돌려준다</summary>
-        public void CloseStocks()
-        {
-            if (StockOpen || Mk == null) return;
-            if (S.sdOn) { S.cash += Math.Max(0, Math.Floor(S.sdStake + SdPnl)); S.sdOn = false; S.sdCatch = false; }
-            S.sdLast = 0;
-            for (int i = 0; i < Mk.M.st.Count; i++) if (Mk.M.st[i].shares > 0) S.cash += Math.Floor(Mk.Sell(i, 1, 0));
-        }
-        public bool StockOpen => false;                                         // 11-09 주식 덜어내기 중 — 부르는 곳을 다 걷어 내면 지운다
-        public bool StockBuyOpen => StockOpen;                                        // 📈 10-19 사장님 「주식은 처음부터 매수 · 매도」 · [증권 계좌] 칸은 우대 계좌(수수료)로
-        public double StockFee => Part("fee0") > 0 ? 0 : Lv("a_big") > 0 ? new[] { 0.01, 0.006, 0.003, 0 }[Math.Min(3, Lv("a_big"))] : Lv("a_open") > 0 ? 0.006 : 0.01;
-        public double StockDiv => 0.0003 * Lv("a_big") + Part("div");
-        public double LuckAt => new[] { 0, 0.6, 0.7, 0.8 }[Math.Min(3, Lv("a_ins"))];   // 🍀 행운의 부적 — 내 종목 나쁜 속보를 좋은 속보로 (09-24 사장님 「자동 매도 말고 오를 확률」)
-        void MakeMarket()
-        {
-            if (S.market == null) S.market = new MarketState { seed = 1 + (int)(M.playSeconds * 7) % 100000 + M.company * 131 };
-            Mk = new Market(S.market) { Listed = StockListed };
-        }
-        /// <summary>시장 시간 — 판 중이든 조종실이든 (계좌를 열었을 때만). 배당 · 자동 매도 돈은 바로 들어온다</summary>
-        public void MarketTick(double dt)
-        {
-            if (!StockOpen || Mk == null) return;
-            S.cash += Mk.Update(dt, Lv("a_auto") > 0 ? 0.0008 : 0, LuckAt, StockFee, StockDiv);
-        }
-        public void StockBuy(int i, double frac) { if (!StockBuyOpen) return; double money = Math.Floor(S.cash * frac); if (money < 1) return; double sb = Mk.Buy(i, money, StockFee); S.cash -= sb; Spend.stockBuy += sb; }
-        public void StockSell(int i, double frac) { if (!StockOpen) return; double ss = Math.Floor(Mk.Sell(i, frac, StockFee)); S.cash += ss; Spend.stockSell += ss; }
+        /// <summary>옛 저장 — 들고 있던 주식 · 걸어 둔 레버리지는 수수료 없이 돈으로 (게임을 켤 때 한 번)</summary>
+        public void CloseStocks() => Market.LegacyRefund(S);
 
         // 🎟 즉석 복권 · 🎱 궤도 로또 (09-23 사장님 「복권 두 가지 다」) — 게임 안 돈만
         readonly Random luck = new Random();                              // 게임 난수와 따로 — 봇 영향 없음
@@ -254,7 +229,7 @@ namespace SalvageRun.Orbit.Sim
                     case "drone": if (!DronesOn) return false; break;
                     case "hole": if (Lv("b_n") <= 0) return false; break;                     // 블랙홀
                     case "blast": case "spread": if (!WeaponOn(1) && !WeaponOn(4) && Ship != 4 && Ship != 6) return false; break;   // 궤도 포격 · 기뢰 · 미사일선 · 분열탄선
-                    case "fee0": case "div": if (!StockOpen) return false; break;              // 주식을 끄면 증권사 배지는 안 나옴
+                    case "fee0": case "div": return false;                                    // 주식을 끄면 증권사 배지는 안 나옴
                 }
             return true;
         }
@@ -292,19 +267,18 @@ namespace SalvageRun.Orbit.Sim
             S.parts[slot] = got; S.offer.Clear();
             return true;
         }
-        /// <summary>★ 1면 조작 — 고른 기사를 증권 속보로 낸다</summary>
+        /// <summary>★ 1면 조작 — 옛 저장에 남은 고르기만 (11-09 증권 속보는 뺐다 · 신문 기사로만 나간다)</summary>
         public void PickFront(int k)
         {
             int id = k == 0 ? S.front1 : S.front2; S.front1 = S.front2 = -1;
-            if (id < 0 || Mk == null) return;
-            S.frontPick = id;                                                 // 📰 내일 1면 확정 — 다음 출동을 시작할 때 발행 (시장은 출동 중에만 흐른다)
+            if (id < 0) return;
+            S.frontPick = id;                                                 // 📰 내일 1면 확정 — 다음 출동을 시작할 때 발행
         }
         void PublishFront()
         {
             int id = S.frontPick; S.frontPick = -1;
-            if (id < 0 || id >= Market.NewsBook.Length || Mk == null) return;
+            if (id < 0 || id >= Market.NewsBook.Length) return;
             var nd = Market.NewsBook[id]; string h = nd.head.Replace(Loc.T("[소문] "), "");
-            Mk.Publish(Loc.T("오늘 1면 · ") + h, nd.body, nd.up, nd.down, nd.size * 1.5f, false);   // 조작한 1면은 세게 (09-24 사장님 7번 「안 되는 것 같다」)
             AddNews(null, Loc.T("오늘 1면 · ") + h, Loc.T("궤도일보 1면. (편집장은 청소선에서 온 제보라고만 했다)"));
         }
         // 🔩 가게 v2 (09-24 사장님 24번 「너무 비싸기만 하다 · 판마다 바뀌고 · 돈으로 바꾸고 · 가격 다양하게」)

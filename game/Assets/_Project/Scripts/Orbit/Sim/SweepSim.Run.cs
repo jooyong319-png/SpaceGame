@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit.Sim
         { MgReset();
             if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
             bool clean = M.cleanReady;
-            if (Mk != null) Mk.ArmNews(Rnd(5, 14));                                 // 📰 이번 출동 중 속보 하나
+            Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
             if (clean) S.orbit = MaxOrbit;
             S.runs++; S.inRun = true; S.rerolled = false; S.merchant = false;                   // 🧳 출동하면 상인이 떠난다
             var r = new SweepRun { clean = clean };
@@ -549,7 +549,6 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Meteor, c.x, c.y);
             r.pend.Add(new Blast { x = c.x, y = c.y, t = 0.55, R = 80 });   // 한 방만 크게 (번지지 않는다 — 번지면 옛 연쇄처럼 판을 다 먹는다)
             if (M.flags == null || !M.flags.Contains("meteor1")) { M.flags.Add("meteor1"); AddNews(null, Loc.T("청소선이 부른 운석, 궤도를 쓸고 지나가"), Loc.T("궤도 청소부가 작은 운석을 끌어와 잔해 더미에 떨어뜨렸다. 지구 연료공사는 「보험 청구가 늘 것」이라며 울상.")); }
-            if (Mk != null) Mk.GameEvent(Loc.T("운석 낙하 — 궤도 연료 수송로 마비"), Loc.T("청소선이 부른 운석 여파로 연료 수송이 늦어진다."), null, new[] { "fuel" }, 0.06f);
         }
 
 

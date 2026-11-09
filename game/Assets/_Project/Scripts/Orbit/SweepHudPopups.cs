@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.92f); GUI.DrawTexture(fr, white); Frame(fr, new Color(1f, 0.36f, 0.81f, 0.7f), 1); GUI.color = Color.white;
                 Marquee(fr, Loc.T("<color=#ffb3ea>★ 내일 1면</color>  ") + Market.NewsBook[S.frontPick].head.Replace(Loc.T("[소문] "), "") + Loc.T("  <color=#8a93a3>· 출동하면 발행</color>"), 12, center);
             }
-            if (S.front1 < 0 || S.front2 < 0 || sim.Mk == null) { frontOpen = false; return; }
+            if (S.front1 < 0 || S.front2 < 0) { frontOpen = false; return; }
             if (!frontOpen) return;                                             // 궤도일보 모니터의 「★ 내일 1면 고르기」를 눌러야 뜬다
             var w = new Rect(ox + 250, 52, 460, 170);
             GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(new Rect(w.x + 4, w.y + 6, w.width, w.height), white);

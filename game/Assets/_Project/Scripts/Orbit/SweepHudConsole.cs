@@ -101,7 +101,6 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1, 1, 1, fl);
                 bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
                 string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Need(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Need(need * sim.LoanMultNow) + "</color>" : "<color=#7fcfe0>" + KNum.Need(need) + Loc.T(" 부족</color>")) : can ? "" : !(due || S.billDue <= 1) ? "<color=#7fcfe0>" + KNum.Need(need) + Loc.T(" 부족</color>") : (sim.LoansLeft <= 0 ? Loc.T("<color=#7fcfe0>대출 3회 소진</color>") : Loc.T("<color=#7fcfe0>마지막 할부는 대출 불가</color>"));   // 11-07 기한 전엔 대출 단추가 꺼져 있어 「한도 부족」이 거짓말이었다   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
-                if (!can && !loanOv && sim.Mk != null && sim.S.cash + sim.Mk.TotalValue() * (1 - sim.StockFee) >= sim.BillAmount) foot = Loc.T("<color=#9ff0bf>주식 매도 시 납부 가능</color>");   // 📈 10-02 주식이 청구서 돈
                 if (paidT <= 0) Lbl(new Rect(x - 6, y0 + 224, w + 12, 18), "<size=11>" + foot + "</size>", center);
                 GUI.color = Color.white;
             }
@@ -377,7 +376,7 @@ namespace SalvageRun.Orbit
             if (unread > 0) Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 18), Loc.T("<size=10><color=#ff5a3a>●</color> <color=#ffab3d>새 ") + unread + "</color></size>", ledR);
             string a = M.news.Count > 0 ? (unread > 0 ? Loc.T("속보 ▸ ") : "") + Loc.TC(M.news[M.news.Count - 1].head) : Loc.T("오늘은 조용함");
             LedStrip(new Rect(r.x + 8, r.y + 26, r.width - 16, 34), a, 15, 38f);
-            if (S.front1 >= 0 && S.front2 >= 0 && sim.Mk != null && !frontOpen)
+            if (S.front1 >= 0 && S.front2 >= 0 && !frontOpen)
             {   // ★ 내일 1면 — 창을 띄우지 않고 모니터 아랫줄 단추 하나 (09-26 정돈 9: 조종실에 올 때마다 창문 한가운데를 덮었다)
                 var fb = new Rect(r.x + 6, r.yMax - 28, r.width - 12, 22); float pp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5);
                 bool fov = fb.Contains(Event.current.mousePosition);

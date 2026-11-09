@@ -38,10 +38,9 @@ namespace SalvageRun.Orbit.Sim
     public struct StockDef { public string id, name, sector, desc; public double mu, vol, div; public int orbit; }   // orbit = 이 행성 항로가 열려야 상장 (0 = 처음부터)
     public struct NewsDef { public string head, body; public string[] up, down; public float size; public bool rumor; }
 
-    public class Market
+    /// <summary>11-09 주식은 코드째 뺐다 — 옛 저장을 읽고 환급하는 데 쓰는 종목 · 기사 데이터만 남김 (시세 엔진은 git 03c3029)</summary>
+    public static class Market
     {
-        public const float CandleSec = 6f;
-        public const int Keep = 240;                                    // 1분 봉 24개 (증권 방 09-24)
         public static readonly StockDef[] Defs =
         {
             new StockDef { id = "kes",   name = Loc.T("케슬러 금융"),   sector = Loc.T("금융"), desc = Loc.T("안정 · 배당"),     mu = 0.0010, vol = 0.016, div = 0.0012 },
@@ -89,180 +88,20 @@ namespace SalvageRun.Orbit.Sim
             new NewsDef { head = Loc.T("[소문] 토성 관광 정부 지원금?"), body = Loc.T("확인되지 않은 소문. 관광 업계에 지원금이 풀린다는 말."), up = new[] { "sat" }, size = 0.3f, rumor = true },
         };
 
-        public MarketState M;
-        readonly Random rng;
-
-        public Market(MarketState m)
+        /// <summary>🚫 11-07 주식을 끈 뒤 옛 저장 — 들고 있던 주식 · 걸어 둔 레버리지를 수수료 없이 돈으로 (11-09 시세 엔진을 빼며 SweepSim.CloseStocks · Market.Sell · SdPnl 에서 옮김)
+        /// 돈에 바로 더한다 · 값은 저장된 시세 그대로 · 종목마다 내림 · 다시 불러도 두 번 주지 않는다 (주식 0 · 레버리지 끔으로 저장)</summary>
+        public static void LegacyRefund(SweepState S)
         {
-            M = m ?? new MarketState();
-            if (M.seed == 0) M.seed = 1;
-            rng = new Random(M.seed * 7919 + (int)M.clock);
-            if (M.st.Count > Defs.Length) M.st.Clear();
-            if (M.st.Count < Defs.Length)
-            {   // 모자란 종목만 뒤에 붙인다 — 새 종목이 늘어도 옛 저장의 보유 주식은 그대로 (10-02)
-                for (int i = M.st.Count; i < Defs.Length; i++)
-                {
-                    var s = new StockState { price = 40 + rng.NextDouble() * 160 };
-                    // 지난 봉 40개를 미리 — 처음 열어도 차트가 있다
-                    for (int k = 0; k < 120; k++) { StartCandle(s); for (int j = 0; j < 12; j++) Wiggle(i, s, CandleSec / 12); Close(s); }
-                    M.st.Add(s);
-                }
-            }
-            foreach (var s in M.st) if (s.co <= 0) StartCandle(s);
-            if (M.nextNews < 0) RollNews();
-        }
-
-        double N() { double u1 = 1 - rng.NextDouble(), u2 = rng.NextDouble(); return Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2); }
-        static void StartCandle(StockState s) { s.co = s.ch = s.cl = (float)s.price; }
-
-        bool HitsHeld(string[] keys) { if (keys == null) return false; for (int i = 0; i < M.st.Count; i++) if (M.st[i].shares > 0 && Hits(i, keys)) return true; return false; }
-
-        void Wiggle(int i, StockState s, double dt, double extra = 0)
-        {
-            var d = Defs[i]; double k = dt / CandleSec;
-            double drift = d.mu + extra + (s.pushLeft > 0 ? s.push : 0);
-            s.price *= Math.Exp(drift * k - 0.5 * d.vol * d.vol * k + d.vol * Math.Sqrt(k) * N());
-            s.price = Math.Max(0.5, s.price);
-            s.ch = Math.Max(s.ch, (float)s.price); s.cl = Math.Min(s.cl, (float)s.price);
-        }
-
-        /// <summary>📈 11-07 레버리지 — 그 종목 하나만 흐른다 (다른 종목 · 배당 · 속보는 멈춤). 봉이 닫히면 true</summary>
-        public bool UpdateOne(int i, double dt, ref double candleT)
-        {
-            var s = M.st[i]; Wiggle(i, s, dt); candleT += dt;
-            if (candleT < CandleSec) return false;
-            candleT -= CandleSec; Close(s); return true;
-        }
-        static void Close(StockState s)
-        {
-            s.hist.Add(new StockCandle { o = s.co, h = s.ch, l = s.cl, c = (float)s.price });
-            if (s.hist.Count > Keep) s.hist.RemoveAt(0);
-            if (s.pushLeft > 0) s.pushLeft--;
-            StartCandle(s);
-        }
-
-        /// <summary>상장된 종목인가 — 시뮬레이션이 정한다 (항로가 열려야 상장). 상장 전 종목의 속보는 고르지 않는다</summary>
-        public Func<int, bool> Listed = _ => true;
-        bool NewsOk(int k) { var nd = NewsBook[k]; for (int i = 0; i < Defs.Length; i++) if (!Listed(i) && (Hits(i, nd.up) || Hits(i, nd.down))) return false; return true; }
-        void RollNews() { int k = rng.Next(NewsBook.Length); for (int t = 0; t < 20 && !NewsOk(k); t++) k = rng.Next(NewsBook.Length); M.nextNews = k; M.nextNewsT = 1e9f; M.newsT = 0; }   // 다음 속보는 정해 두고, 언제 터질지는 출동이 시작될 때 정한다 (ArmNews)
-        /// <summary>📰 출동마다 속보 하나 — 출동 5~14초 사이에 터진다 (09-26 사장님 「미리 알아도 출발한 뒤엔 못 사서 의미가 없다」 → 출발 전에 사 두게)</summary>
-        public void ArmNews(double t) { if (M.nextNews < 0) RollNews(); M.newsT = 0; M.nextNewsT = (float)t; }
-
-        bool Hits(int i, string[] keys) { if (keys == null) return false; foreach (var k in keys) if (k == Defs[i].id || k == Defs[i].sector) return true; return false; }
-
-        /// <summary>속보를 낸다 — 주가는 뒤따라 3~5봉에 걸쳐 움직인다. 소문은 40% 로 틀린다 (반대로 움직인다)</summary>
-        public void Publish(string head, string body, string[] up, string[] down, float size, bool rumor)
-        {
-            bool wrong = rumor && rng.NextDouble() < 0.4;
-            int n = 3 + rng.Next(3);
-            for (int i = 0; i < M.st.Count; i++)
+            var st = S.market != null && S.market.st.Count <= Defs.Length ? S.market.st : null;   // 종목이 더 많은 저장은 예전에도 시장을 새로 만들며 비웠다
+            if (S.sdOn)
             {
-                int dir = Hits(i, up) ? 1 : Hits(i, down) ? -1 : 0;
-                if (dir == 0) continue;
-                if (wrong) dir = -dir;
-                var s = M.st[i];
-                float pu = dir * size / n * (0.7f + (float)rng.NextDouble() * 0.6f);
-                if (Frozen) deferred.Add((M.clock + frozenT, i, pu, n));     // ⏩ 출동 중 속보 — 값은 나중에 돌려 볼 때 그 시각에
-                else { s.push = pu; s.pushLeft = n; }
+                double pnl = 0;
+                if (st != null && S.sdStock >= 0 && S.sdStock < st.Count && S.sdP0 > 0) { double r = st[S.sdStock].price / S.sdP0; if (S.sdSide < 0) r = 1 / r; pnl = S.sdStake * (r - 1) / (LegacySdK * Math.Max(0.005, Defs[S.sdStock].vol)); }
+                S.cash += Math.Max(0, Math.Floor(S.sdStake + pnl)); S.sdOn = false; S.sdCatch = false;
             }
-            var mn = new MarketNews { head = head, body = body, dir = up != null ? 1 : -1, rumor = rumor, t = M.clock };
-            M.news.Add(mn);
-            if (M.news.Count > 8) M.news.RemoveAt(0);
-            if (Frozen) deferredNews.Add((M.clock + frozenT, mn)); else LastFired = mn;   // ⏩ 11-07 돌려 볼 때 「이 속보가 지금 반영」 연출용
-            OnNews?.Invoke(head, body);
+            S.sdLast = 0;
+            if (st != null) foreach (var x in st) if (x.shares > 0) { S.cash += Math.Floor(x.shares * x.price); x.shares = 0; x.cost = 0; }   // 예전처럼 종목마다 바로 더한다 (11-09 GPT — 합계를 한 번에 더하면 소수 끝자리가 다를 수 있다)
         }
-        public event Action<string, string> OnNews;
-
-        // ⏩ 11-07 사장님 「출동 중엔 장이 닫히고, 끝나고 증권에서 출동 시간만큼 빠르게 · 속보는 출동 중에 나오고 그걸 돌려 볼 때 반영」
-        public bool Frozen; double frozenT; readonly List<(double at, int i, float push, int n)> deferred = new List<(double, int, float, int)>();
-        readonly List<(double at, MarketNews n)> deferredNews = new List<(double, MarketNews)>(); public MarketNews LastFired;   // 마지막으로 값이 반영되기 시작한 속보
-        /// <summary>출동 중 — 값은 그대로, 속보 시계만 흐른다</summary>
-        public void NewsTick(double dt)
-        {
-            if (!Frozen) { Frozen = true; frozenT = 0; }
-            frozenT += dt; M.newsT += (float)dt;
-            if (M.newsT >= M.nextNewsT)
-            {
-                var nd = NewsBook[M.nextNews];
-                if (NewsLuck > 0 && HitsHeld(nd.down) && rng.NextDouble() < NewsLuck)   // 🍀 행운의 부적 — 출동 중 속보에도 (11-07 빠져 있던 것)
-                {
-                    var good = new List<int>(); for (int k = 0; k < NewsBook.Length; k++) if (!HitsHeld(NewsBook[k].down)) good.Add(k);
-                    if (good.Count > 0) nd = NewsBook[good[rng.Next(good.Count)]];
-                }
-                Publish(nd.head, nd.body, nd.up, nd.down, nd.size, nd.rumor); RollNews();
-            }
-        }
-        public double NewsLuck;
-        /// <summary>장이 닫혀 있으면 돌려 볼 때 그 시각에 · 열려 있으면 바로 — 값 한 번 올림 (★ 내부자 거래)</summary>
-        public void Bump(int i, double mul) { if (Frozen) bumps.Add((M.clock + frozenT, i, mul)); else M.st[i].price *= mul; }
-        readonly List<(double at, int i, double mul)> bumps = new List<(double, int, double)>();
-
-        /// <summary>내 게임에서 일어난 일 → 속보 (행성 허가 · 파산 · 큰 연쇄 …)</summary>
-        public void GameEvent(string head, string body, string[] up, string[] down, float size) => Publish(head, body, up, down, size, false);
-
-        /// <summary>시간이 흐른다. 돌려주는 값 = 배당 · 자동 매도로 들어온 돈</summary>
-        public double Update(double dt, double holdDrift, double luck, double fee, double divBonus)
-        {
-            double got = 0; Frozen = false;
-            M.clock += (float)dt; M.candleT += (float)dt; M.newsT += (float)dt;
-            for (int k = bumps.Count - 1; k >= 0; k--) if (bumps[k].at <= M.clock) { M.st[bumps[k].i].price *= bumps[k].mul; bumps.RemoveAt(k); }
-            for (int k = deferred.Count - 1; k >= 0; k--) if (deferred[k].at <= M.clock) { var q = deferred[k]; M.st[q.i].push = q.push; M.st[q.i].pushLeft = q.n; deferred.RemoveAt(k); }   // ⏩ 출동 중 속보가 그 시각에 반영
-            for (int k = 0; k < deferredNews.Count; k++) if (deferredNews[k].at <= M.clock) { LastFired = deferredNews[k].n; deferredNews.RemoveAt(k); k--; }
-            for (int i = 0; i < M.st.Count; i++) Wiggle(i, M.st[i], dt, M.st[i].shares > 0 ? holdDrift : 0);
-            if (M.newsT >= M.nextNewsT)
-            {
-                var nd = NewsBook[M.nextNews];
-                if (luck > 0 && HitsHeld(nd.down) && rng.NextDouble() < luck)          // 🍀 행운의 부적 — 내 종목 악재를 피해 간다 (내 종목을 안 때리는 다른 속보로). 호재로 바꾸면 10분에 ×2 까지 나와서 약하게 (09-24 점검)
-                {
-                    var good = new List<int>();
-                    for (int k = 0; k < NewsBook.Length; k++) if (!HitsHeld(NewsBook[k].down)) good.Add(k);
-                    if (good.Count > 0) nd = NewsBook[good[rng.Next(good.Count)]];
-                }
-                Publish(nd.head, nd.body, nd.up, nd.down, nd.size, nd.rumor); RollNews();
-            }
-            if (M.candleT >= CandleSec)
-            {
-                M.candleT -= CandleSec;
-                for (int i = 0; i < M.st.Count; i++)
-                {
-                    var s = M.st[i];
-                    double div = Defs[i].div + (s.shares > 0 ? divBonus : 0);
-                    if (s.shares > 0 && div > 0) got += s.shares * s.price * div;   // 배당 — 들고 있으면 봉마다
-                    Close(s);
-                }
-            }
-            return got;
-        }
-
-        /// <summary>내부자 정보 — 다음 속보와 남은 시간 (단계가 낮으면 제목만 흐릿하게)</summary>
-        public NewsDef NextNews => NewsBook[Math.Max(0, M.nextNews)];
-
-        public double Buy(int i, double money, double fee)
-        {
-            if (money <= 0) return 0;
-            var s = M.st[i];
-            s.shares += money * (1 - fee) / s.price; s.cost += money;
-            return money;
-        }
-        public double Sell(int i, double frac, double fee)
-        {
-            var s = M.st[i];
-            if (s.shares <= 0) return 0;
-            frac = Math.Min(1, Math.Max(0, frac));
-            double sh = s.shares * frac, got = sh * s.price * (1 - fee);
-            s.cost *= 1 - frac; s.shares -= sh;
-            if (s.shares < 1e-9) { s.shares = 0; s.cost = 0; }
-            return got;
-        }
-        /// <summary>주식을 거저 준다 — 금액만큼 지금 값으로 (사은품 · 공로주 · 10-02). 평균가 계산에는 받은 값으로 들어간다</summary>
-        public void Gift(int i, double money) { if (money <= 0) return; var s = M.st[i]; s.shares += money / s.price; s.cost += money; }
-        public double Value(int i) => M.st[i].shares * M.st[i].price;
-        public double TotalValue() { double v = 0; for (int i = 0; i < M.st.Count; i++) v += Value(i); return v; }
-        public double Change(int i, int candles)
-        {
-            var s = M.st[i]; if (s.hist.Count == 0) return 0;
-            var b = s.hist[Math.Max(0, s.hist.Count - candles)].o;
-            return s.price / b - 1;
-        }
+        const double LegacySdK = 2;                                             // 옛 레버리지 선 거리 (SweepSim.SdK)
     }
 }

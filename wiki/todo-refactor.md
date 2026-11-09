@@ -5,12 +5,10 @@
 GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor_a.txt). 큰 변경은 GPT 에게 diff 검토.
 
 ## 진행 중
-- 주식 덜어내기 (wiki/plan-remove-stocks.md 5단계) — 1 기준선(봇 씨앗 3 · 7 · 11 결과 · test) 잡음 ✔ · 2 NoStocks 분기 접기 ✔ · 3 HUD 걷어 내기 ✔ (화면 파일 5개 1345줄 + 증서 · 숏다운 · 시세 틱 · 내부자 · 증권 튜토리얼 · 속보 띠) · 다음 4 저장 호환 분리
 
 ## 할 것
-1. 주식 코드 덜어내기 (사장님 11-09 「꺼 둔 기능 코드 덜어내기」) — 먼저 GPT 지도(어디 · 순서 · 옛 저장 환불 · 난수 소비) 받고 단계별로
-2. 그 밖의 꺼 둔 스위치 — Infinite · BranchOpen · NoBlackBox 등 (지도 뒤)
-3. 에디터 도구(Editor/) · 봇 도구(tools/pacing) 다듬기 (사장님 11-09 「범위 넓혀 계속」)
+1. 그 밖의 꺼 둔 스위치 — Infinite · BranchOpen · NoBlackBox 등 (지도 뒤)
+2. 에디터 도구(Editor/) · 봇 도구(tools/pacing) 다듬기 (사장님 11-09 「범위 넓혀 계속」)
 
 ## 보류 (안 함 · 이유)
 - 무전 코칭 CoachOn=false (GPT6) — 「되살리려면 true」 스위치라 남김 · 튜토리얼 주석 · GUIContent 재사용(GPT6)은 효과 작아 넘어감
@@ -40,3 +38,4 @@ GPT(codex exec -s read-only)가 처음 목록을 짰다 (scratchpad gpt_refactor
 - 11-09 GPT 다섯 번째 — 연쇄 처리 두 벌(연습 판 · 실제 판) → ChainTick (GPT 검토 OK) · 코드와 안 맞던 주석 셋(블랙박스 조건 · 관문 체력 × 60/× 6 · 부품 등급 배수) 고침 (GPT5-1 · 3 · 4 · 5) · 「켜짐 키에도 배수가 곱해진다」는 > 0 으로만 봐서 동작 같음
 - 11-09 GPT 여섯 번째 — 격납고 배 가게 HangarShips(66줄, 11-08 배 없앤 뒤 안 열림) + 딸린 ShipStat · HangarHintWrap 삭제 · 보급품 비교 줄 l2k 를 글자 크기 반복 밖으로 · 오프닝 안 쓰던 zo 와 주석 고침 · 경고 0
 - 11-09 무전 코칭(출발 튜토리얼 · CoachOn=false) 코드째 삭제 + 그것만 쓰던 sim 연습 모드(Practice · PracticeTick) 삭제 (124줄) · 되살리려면 git c9ca3eb · 경고 0 · pacing OK
+- 11-09 주식 코드째 덜어냄 (5단계 · 554cb99 · c8021f4 · 이번) — 화면 5파일 · 시세 엔진 · 레버리지 · 공로주 · 내부자 · 증권 튜토리얼 · 봇 cert 모드 · 약 1900줄. 남긴 것: 저장 형식(MarketState 등) · 종목/기사 데이터 · 옛 저장 환급(Market.LegacyRefund) · 주식 칸 8개 자리(Retired) · 출동 시작 Rnd(5,14) 한 번 · 1면 고르기(옛 저장). 봇 씨앗 3 · 7 · 11 결과 처음과 같음 · test 통과(옛 주식 환급 테스트 새로) · GPT 검토: 정상 저장 · 새 게임 OK, 비정상 저장만 원금 환급으로 다름

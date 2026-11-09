@@ -60,20 +60,6 @@ namespace SalvageRun.Orbit.Sim
         {   // 칠 때마다 가끔 비싼 파편이 떨어진다 — 관문을 치는 판도 손해만은 아니게
             if (Rnd() < 0.25) SpawnFree(Rnd() < 0.75 ? Chip : Rnd() < 0.7 ? Sat : Vault, d.x, d.y, Rnd(-120, 120), Rnd(-90, 90), 2.4);
         }
-        // 📈 10-02 관문 공로주 (사장님 「보스를 잡으면 주던 돈을 관련 주로만 전부」 · wiki/plan-stocks.md) — 관문 순위 → 종목
-        public static readonly string[] GateStock = { "moon", "mars", "belt", "jup", "sat", "deep", "deep", "belt", "belt", "deep", "deep" };
-        public bool AutoSellGifts;                                               // 봇 — 받자마자 판다 (수수료 없이 · 돈 보상과 같게)
-        public int GiftSeq, GiftStock = -1; public double GiftAmt;              // 화면 연출용 — 마지막으로 받은 주식
-        /// <summary>돈 대신 주식으로 준다 (금액만큼 · 지금 값으로). 봇이면 돈으로</summary>
-        public void GiftShares(string id, double amt, bool card = true)
-        {
-            int si = Array.FindIndex(Market.Defs, x => x.id == id);
-            if (si < 0 || Mk == null || AutoSellGifts || amt <= 0) { S.cash += Math.Max(0, amt); return; }
-            Mk.Gift(si, amt);
-            if (card) { GiftStock = si; GiftAmt = amt; GiftSeq++; }
-        }
-        // ✍ 할부 계약 사은품 — 새 회사마다 케슬러 그룹 주식 (첫 청구서 정도 · 10-02 · 시안 XbhugR76DmgJ5myAa7iz41)
-        public static readonly (string id, double amt)[] HireGift = { ("kes", 30), ("ship", 30) };
         public bool SignHire() { if (S.hired) return false; S.hired = true; S.freeTix += 3; return true; }   // 🎟 계약 사은품 = 공짜 복권 세 장 (11-07 주식 끔 · 11-09 주식 코드 덜어냄)
         void GateBroken(Junk d)
         {
@@ -94,7 +80,6 @@ namespace SalvageRun.Orbit.Sim
             if (i == 7) { Emit(SwEv.Act, 0, 0, 3, 0, Loc.T("3막 · 심우주")); AddNews(null, Loc.T("심우주 진입 — 해왕성 궤도에 민간 청소선"), Loc.T("태양이 점처럼 보이는 곳까지 왔다. 마지막 청구서가 기다린다.")); }
             AddNews(null, Orbits[i].name + Loc.T(" 청소 허가 — 민간 청소선 첫 진입"), AnFix(Loc.T("케슬러 금융이 "), Orbits[i].name) + Orbits[i].name + Loc.T(" 궤도 청소 허가증을 내줬다. ") + Orbits[i].desc + Loc.T(". 값은 지구의 ") + PlanetMulOf(i).ToString("N0") + Loc.T("배라고 한다."));
             S.orbit = i; RollContract(); Preview();
-            if (Mk != null && StockOpen) { string[] sec = { "", Loc.T("달"), Loc.T("화성"), Loc.T("목성"), Loc.T("관광"), Loc.T("화성"), Loc.T("목성"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광") }; Mk.GameEvent(Loc.T("민간 청소선 ") + Orbits[i].name + Loc.T(" 진출"), Loc.T("궤도 청소부가 ") + Orbits[i].name + Loc.T(" 청소 허가를 땄다. 관련 업계가 들썩인다."), new[] { sec[i], "ship" }, null, 0.14f); }
         }
     }
 }

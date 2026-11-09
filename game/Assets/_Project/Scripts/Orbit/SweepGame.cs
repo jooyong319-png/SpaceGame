@@ -91,8 +91,7 @@ namespace SalvageRun.Orbit
                 SweepHud.ApplyScreen();                                                 // 🖥 09-27 설정에 저장한 화면 · 창 크기로 (처음엔 전체 화면)
             }
             Load();
-            if (sim != null && !sim.StockOpen) { sim.CloseStocks(); Save(); }   // 🚫 11-07 주식 끔 — 옛 저장의 주식 · 레버리지는 돈으로
-            if (sim != null && sim.S.sdOn && sim.S.sdCatch) { sim.CatchBetSettle(); Save(); }   // 🎰 11-07 돌려 보기에 건 채로 껐다 켜면 돌려 볼 시간이 없어 결판이 안 나고 증권에 갇혔다 → 그 자리 손익으로 정산
+            if (sim != null) { sim.CloseStocks(); Save(); }                   // 🚫 11-07 주식 끔 — 옛 저장의 주식 · 레버리지는 돈으로 (11-09 시세 엔진은 뺐다 · 환급만)
             cam = Camera.main;
             if (cam == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; cam = go.AddComponent<Camera>(); }
             cam.orthographic = true; cam.orthographicSize = 6f; OrthoBase = 6f;

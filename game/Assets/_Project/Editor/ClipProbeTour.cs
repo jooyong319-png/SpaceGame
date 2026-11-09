@@ -131,7 +131,6 @@ namespace SalvageRun.EditorTools
                 {
                     Close(g); var S = g.sim.S;
                     S.cash = 987654321012; S.debt = 123456789012; S.overdue = true; S.bill = SweepSim.Bills.Length - 1; S.hired = true;
-                    if (g.sim.Mk != null) foreach (var st in g.sim.Mk.M.st) { st.shares = 123456; st.cost = 987654321; }
                     g.hud.flow = 2;
                 });
                 foreach (int fl in new[] { 2, 4, 3, 5 }) { int ff = fl; acts.Add(g => { Close(g); g.hud.flow = ff; }); acts.Add(g => { }); }
@@ -149,7 +148,6 @@ namespace SalvageRun.EditorTools
                     R.broke = R.cChip + R.cSat + R.cFuel + R.cVault + R.cTank + R.cBig; R.chainBest = 12345;
                     R.earnClaw = 9.87e11; R.earnDrone = 1.2e11; R.earnBlast = 3.4e11; R.bonus = 5e10; R.interest = 2e9; R.cut = 7.6e10;
                     for (int i = 0; i < R.dmgBy.Length; i++) R.dmgBy[i] = 1e12 / (i + 1);
-                    R.gateStock = 0; R.gateAmt = 9.9e11; R.gateShares = 123456789;   // 🛰 10-10 관문 보상 띠
                     g.sim.S.overdue = false; g.hud.OnRunEnd();
                 });
                 for (int q = 0; q < 40; q++) acts.Add(g => { g.hud.flow = 1; });

@@ -28,7 +28,6 @@ static class Worth
     static SweepSim Make(SweepState s, SweepMeta m, int seed)
     {
         var sim = new SweepSim((SweepState)Clone(s), (SweepMeta)Clone(m), seed);
-        sim.AutoSellGifts = true;
         return sim;
     }
 

@@ -96,21 +96,6 @@ static class Program
             }
             return;
         }
-        if (args.Length > 0 && args[0] == "cert")
-        {   // 🛰 10-17 관문을 깬 판에 공로주 기록이 남는지 (사장님 「보스 잡았는데 아무것도 없다」)
-            var sim = new SweepSim(null, null, 7); sim.AutoSellGifts = false;
-            sim.S.bill = 3; sim.S.cash = 1e12; sim.StartRun();
-            var gj = sim.GateJunk; Console.WriteLine("gate=" + (gj != null) + " ready=" + sim.GateReady + " mk=" + (sim.Mk != null) + " frontier=" + sim.Frontier);
-            if (gj != null)
-            {
-                gj.hp = 0; var km = typeof(SweepSim).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                km.Invoke(sim, new object[] { gj, 0, 1.0 });
-                Console.WriteLine("after kill: gateStock=" + sim.R.gateStock + " amt=" + sim.R.gateAmt + " dead=" + gj.dead);
-                for (int i = 0; i < 3000 && !sim.R.over; i++) { sim.R.fuel = 0; sim.Tick(0.05, 480, 300, false, false); }
-                Console.WriteLine("run over=" + (sim.LastRun ?? sim.R).over + " gateStock=" + (sim.LastRun ?? sim.R).gateStock + " earned=" + (sim.LastRun ?? sim.R).Earned);
-            }
-            return;
-        }
         if (args.Length > 0 && args[0] == "prices")
         {   // 💰 10-18 행성 구역마다 칸 화면 값 (첫 단계 · 마지막 단계) — 물가는 산 칸 0
             var sim = new SweepSim(null, null, 1);
@@ -151,7 +136,6 @@ static class Program
     static Result Run(int seed, bool verbose)
     {
         var sim = new SweepSim(null, null, seed);
-        sim.AutoSellGifts = true;                                          // 📈 공로주 · 사은품은 받자마자 판다 (10-02 · 돈 보상과 같게)
         bool hire = Environment.GetEnvironmentVariable("HIRE") != "0";   // HIRE=0 → 사은품 없이 (전후 비교용)
         if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 255; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)
         var rng = new Random(seed * 31 + 1);

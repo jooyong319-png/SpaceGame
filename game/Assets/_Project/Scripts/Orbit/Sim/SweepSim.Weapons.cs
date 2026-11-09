@@ -612,11 +612,6 @@ namespace SalvageRun.Orbit.Sim
         {
             if (Rnd() < share) HoleRoll();
             var r = R;
-            if (Lv("q_insider") > 0 && r.insiderN < 15 && Mk != null && StockOpen && Rnd() < 0.005 * share)
-            {
-                var own = new List<int>(); for (int i = 0; i < Mk.M.st.Count; i++) if (Mk.M.st[i].shares > 0) own.Add(i);
-                if (own.Count > 0) { int i = own[rng.Next(own.Count)]; Mk.Bump(i, 1.01); r.insiderN++; Emit(SwEv.Pop, ShipX, ShipY - 16, 0, 4, Market.Defs[i].name + " +1%"); }   // 11-07 장이 닫혀 있으면 돌려 볼 때 반영
-            }
         }
         /// <summary>블랙홀이 저절로 열린다 — 조준점에서 3초 빨아들이고 터진다 (하나씩만)</summary>
         void OpenHole()
@@ -750,7 +745,7 @@ namespace SalvageRun.Orbit.Sim
             if (src == 0) r.weaponKills++;
             if (Lv("q_meteor") > 0 && r.meteors < 3 && r.weaponKills >= r.meteorAt) { r.meteorAt += 80; r.meteors++; Meteor(); }   // 무기로 부순 것만 센다 · 한 판 4번 (운석이 운석을 부르지 않게)
             // ★ 관광 명소 — 한 판에 연쇄 100
-            if (Lv("q_tour") > 0 && !r.tourDone && r.chain >= 100) { r.tourDone = true; Emit(SwEv.Pop, EX, EY - 120, 0, 4, Loc.T("관광객이 몰려든다!")); Emit(SwEv.Tourist, 0, 0); if (Mk != null) Mk.GameEvent(Loc.T("토성 고리 관광객, 청소선 구경 러시"), Loc.T("궤도 청소부의 연쇄 파괴를 보려는 관광선이 줄을 섰다."), new[] { "sat" }, null, 0.12f); }
+            if (Lv("q_tour") > 0 && !r.tourDone && r.chain >= 100) { r.tourDone = true; Emit(SwEv.Pop, EX, EY - 120, 0, 4, Loc.T("관광객이 몰려든다!")); Emit(SwEv.Tourist, 0, 0); }
             mult *= TraitMult(d);                                               // 🪐 월면 금고 ×3 · 탐사차 ×5 · 혜성 ×4 · 대적점 안 ×2
             double v = Types[d.k].val * ValMult * mult * vacMul;
             if (d.att == Att.Gold) { v *= 3; if (r.goldN < 3) { r.goldN++; S.freeTix++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("황금! 공짜 복권 +1")); } }   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다
@@ -875,7 +870,6 @@ namespace SalvageRun.Orbit.Sim
             OpenGateNext();
             S.rolls = 0;
             if (ShopOpen) { RollShop(); S.freeRoll = false; }                 // 🛒 10-10 밤 진열은 판마다 바뀜 · 공짜 새로고침은 상인 오는 날만 (MerchantArrive)
-            if (Lv("q_front") > 0 && Mk != null && StockOpen) { S.front1 = rng.Next(Market.NewsBook.Length); do S.front2 = rng.Next(Market.NewsBook.Length); while (S.front2 == S.front1); }
             CheckClean();                                               // 판 수입에서 떼어 빚을 다 갚았을 수도
             RollContract();
             Emit(SwEv.RunEnd);
