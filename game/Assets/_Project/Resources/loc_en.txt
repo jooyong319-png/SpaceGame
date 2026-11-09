@@ -2735,3 +2735,6 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
  항로 개방 필요	 route needed
 관문 파괴 필요	Break the gate
  · 첫 파산 	 · first bankruptcy 
+시험 사격	Test fire
+<size=15><color=#ffdf95>시험 사격 · 15초</color></size>	<size=15><color=#ffdf95>Test fire · 15s</color></size>
+<size=11><color=#8a93a3>구매 아님 · 벌이 · 기록 안 남음</color></size>	<size=11><color=#8a93a3>Not a purchase · no earnings or records kept</color></size>

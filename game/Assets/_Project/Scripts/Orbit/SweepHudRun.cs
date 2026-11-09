@@ -254,6 +254,7 @@ namespace SalvageRun.Orbit
             float x0 = x;
             Item(null, KNum.Fmt(shown));
             big.normal.textColor = Color.white; big.fontSize = 20;
+            if (sim.Trial) Item(Loc.T("시험 사격"), "<color=#ffdf95>" + TrialName() + "</color>  <color=#8a93a3>" + Mathf.CeilToInt((float)R.fuel) + Loc.T("초") + "</color>", label);   // 🎯 11-09 시험 사격 중
             CreditScreen = new Vector2((x0 + 50) * scale, Screen.height - (22 + oy) * scale);
             if (R.clean)
             {

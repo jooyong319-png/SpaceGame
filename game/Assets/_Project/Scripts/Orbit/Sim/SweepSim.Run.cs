@@ -7,6 +7,8 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         // ───────────────────────── 출동
+        public bool Trial;                                                      // 🎯 11-09 주포 시험 사격 — 관문 · 사건 없이 TrialLen 초 (봇은 안 씀 · 끝나면 게임이 저장째 되돌림)
+        public const double TrialLen = 15;
         public void StartRun()
         { MgReset();
             if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
@@ -35,11 +37,11 @@ namespace SalvageRun.Orbit.Sim
             while (Alive() < target) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
-            if (!clean && !M.endless) SpawnGate();                            // 🛰 관문 — 가장 먼 행성에서만
-            if (Lv("q_rock") > 0 && !clean && Rnd() < 0.35) r.rockT = Rnd(5, 12);
+            if (!clean && !M.endless && !Trial) SpawnGate();                            // 🛰 관문 — 가장 먼 행성에서만
+            if (Lv("q_rock") > 0 && !clean && !Trial && Rnd() < 0.35) r.rockT = Rnd(5, 12);
             // 사건 — 6~9초 한 번 · 판 길이(max) 24 이상이면 13~16초에 한 번 더 (11-09 옛 주석 10~14 · 22~26초를 코드에 맞춤)
             var ev = o.events;
-            if (S.bill >= 1 || clean)                                     // 판 중 사건 — 첫 청구서를 갚은 뒤부터 (09-26 조작부터 익히게)
+            if ((S.bill >= 1 || clean) && !Trial)                         // 판 중 사건 — 첫 청구서를 갚은 뒤부터 (09-26 조작부터 익히게)
             {
                 r.ev1 = ev[rng.Next(ev.Length)]; r.ev1T = Rnd(6, 9);
                 if (r.max >= 24) { r.ev2 = ev[rng.Next(ev.Length)]; r.ev2T = Rnd(13, 16); }
@@ -262,7 +264,8 @@ namespace SalvageRun.Orbit.Sim
             r.refill = Math.Min(6, r.refill + dt * target * RefillRate);
             while (alive < fill && r.refill >= 1) { Spawn(-1, -1, -1, null, true); alive++; r.refill -= 1; }
 
-            if (r.fuel <= 0 && !r.clean && Part("revive") > 0 && !r.revived && r.endT <= 0) { r.revived = true; r.fuel = 3; Emit(SwEv.Pop, EX, EY - 140, 0, 1, Loc.T("방패 작동! 연료 +3초")); Emit(SwEv.SkillReady, EX, EY, 3); }   // 🛡 방패 선체
+            if (Trial) r.fuel = Math.Max(0, TrialLen - r.t);                    // 🎯 시험 사격 — 쏘는 만큼 닳지 않고 딱 15초
+            if (r.fuel <= 0 && !r.clean && !Trial && Part("revive") > 0 && !r.revived && r.endT <= 0) { r.revived = true; r.fuel = 3; Emit(SwEv.Pop, EX, EY - 140, 0, 1, Loc.T("방패 작동! 연료 +3초")); Emit(SwEv.SkillReady, EX, EY, 3); }   // 🛡 방패 선체
             if (r.fuel <= 0 && !r.holding && r.pend.Count == 0)
             {
                 if (r.clean) { r.cleanKills = Math.Max(r.cleanKills, r.cleanGoal); DoBlast(EX, EY, 420); EndRun(); return; }   // 청산 출동은 연료를 다 쓰면 끝 — 늘 성공

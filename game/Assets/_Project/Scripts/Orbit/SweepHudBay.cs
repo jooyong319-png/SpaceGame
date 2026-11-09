@@ -181,6 +181,13 @@ namespace SalvageRun.Orbit
         const float FamW = 150, FamMiniH = 26 + 6 * 27 + 8;
         public void TestFocusNode(string id) { if (gtiles == null) return; for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { testFocusK = k; testFocusDx = 0; return; } }   // 에디터 시험용
         public void TestBranchAsk(string id) { if (gtiles == null) BuildGraph(); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { branchAsk = k; return; } }   // 에디터 시험용
+        /// <summary>🎯 11-09 시험 사격이 끝나 정비고로 — 같은 형태의 확인 창을 다시 (GPT)</summary>
+        public void TrialBack(string formId)
+        {
+            launchT = 0; banner = null; bannerT = 0; flow = 3; bayOpen = true; postRun = false; gtiles = null;
+            BuildGraph(); TestBranchAsk(formId);
+        }
+        string TrialName() { var f = sim.FormShip; return f >= 2 ? SweepSim.Nodes[SweepSim.NodeAt(SweepSim.FormNode[f])].name.Replace(Loc.T("◇ 주포 형태 · "), "") : ""; }
         bool BranchAskNeeded(int i)
         {
             var id = SweepSim.Nodes[i].id;
@@ -194,7 +201,7 @@ namespace SalvageRun.Orbit
             var bn = SweepSim.Nodes[gtiles[branchAsk].stat]; bool main = bn.id == "t_main", form = SweepSim.IsForm(bn.id);
             var ev = Event.current;
             GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
-            var w = new Rect(vw / 2 - 250, RefH / 2 - 120, 500, 230);
+            var w = form ? new Rect(vw / 2 - 250, RefH / 2 - 150, 500, 290) : new Rect(vw / 2 - 250, RefH / 2 - 120, 500, 230);   // 🎯 형태는 시험 사격 줄만큼 길게
             GUI.color = new Color(0.05f, 0.06f, 0.08f, 0.98f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.81f, 0.42f), 2); GUI.color = Color.white;
             if (form)
             {   // 🔫 주포 형태 — 이름 · 옛 배 설명 · 다른 다섯 잠김
@@ -202,6 +209,10 @@ namespace SalvageRun.Orbit
                 var dw = Re(ref stBranchD, center); dw.wordWrap = true; dw.fontSize = 13;
                 Lbl(new Rect(w.x + 30, w.y + 58, w.width - 60, 66), "<color=#c8d0dc>" + bn.desc + "</color>", dw);
                 Lbl(new Rect(w.x + 30, w.y + 126, w.width - 60, 22), Loc.T("<size=12><color=#ff9b8f>다른 형태 다섯은 잠김 · 한 번 고르면 되돌릴 수 없음</color></size>"), center);
+                var al0 = btn.alignment; btn.alignment = TextAnchor.MiddleCenter;   // 🎯 11-09 주포 시험 사격 — 고르기 전에 15초
+                if (Bt(new Rect(w.x + 30, w.y + 160, w.width - 60, 38), Loc.T("<size=15><color=#ffdf95>시험 사격 · 15초</color></size>"), btn)) { string fid = bn.id; branchAsk = -1; OrbitSfx.Play("tick", 0.6f); game.TrialStart(fid); btn.alignment = al0; return; }
+                btn.alignment = al0;
+                Lbl(new Rect(w.x + 30, w.y + 200, w.width - 60, 20), Loc.T("<size=11><color=#8a93a3>구매 아님 · 벌이 · 기록 안 남음</color></size>"), center);
             }
             else {
             Lbl(new Rect(w.x, w.y + 20, w.width, 30), main ? Loc.T("<size=20><b><color=#ffdf95>★ 주포 특화로 갈까요?</color></b></size>") : Loc.T("<size=20><b><color=#ffdf95>보조 무기 쪽으로 갈까요?</color></b></size>"), center);

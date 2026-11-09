@@ -301,7 +301,7 @@ namespace SalvageRun.Orbit
                     case SwEv.EvAt: hud.EventAt(e.x, e.y, e.v, e.text); break;
                     case SwEv.Mark: hud.MarkAt(e.x, e.y, e.v, e.k == 1 ? new Color(1f, 0.81f, 0.43f) : new Color(1f, 0.36f, 0.31f), e.text); OrbitSfx.Play("grab", 0.9f); break;
                     case SwEv.Collector: hud.Banner(e.text, -2, 3f); CollectorShip(); OrbitSfx.Play("warn", 1f); break;
-                    case SwEv.RunEnd: Save(); hud.OnRunEnd(); PlayLog(); break;
+                    case SwEv.RunEnd: if (InTrial) { TrialEnd(); break; } Save(); hud.OnRunEnd(); PlayLog(); break;
                     case SwEv.Overdue: OrbitSfx.Play("warn", 1f); hud.RadioOverdue(sim.S.bill); break;
                     case SwEv.Act: hud.ShowAct((int)e.v, e.text); flash = Mathf.Max(flash, 0.8f); shake = Mathf.Max(shake, 0.25f); OrbitSfx.Play("ending", 1f); OrbitSfx.Play("launch", 0.8f); Save(); break;
                     case SwEv.BillPaid: hud.OnBillPaid(e.text, (int)e.v); hud.RadioPaid((int)e.v); OrbitSfx.Play("unit", 1f); OrbitSfx.Play("buy", 1f, 0.01f); Save(); break;

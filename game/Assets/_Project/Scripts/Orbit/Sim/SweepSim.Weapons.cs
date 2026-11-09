@@ -819,6 +819,7 @@ namespace SalvageRun.Orbit.Sim
         void EndRun()
         {
             var r = R; LastRun = r; S.inRun = false;
+            if (Trial) { r.over = true; Emit(SwEv.RunEnd); return; }            // 🎯 시험 사격 — 결산 · 기한 · 추첨 없이 끝 (게임이 저장째 되돌린다)
             ChainPay();                                                        // 판이 끝나도 남은 연쇄 보너스는 준다
             r.over = true; M.totalRuns++;
             if (r.clean)

@@ -220,9 +220,36 @@ namespace SalvageRun.Orbit
             catch (System.Exception e) { Debug.LogWarning("milestones " + e.Message); }
         }
 
+        // 🎯 11-09 주포 시험 사격 (GPT 제안 · 컨펌) — 형태를 고르기 전에 15초 직접 쏴 본다. 시작 전에 저장하고 S · M 을 글로 떠 두었다가
+        //    끝나면 그 글로 sim 을 통째로 다시 만든다(깊은 복사 · 판 · 잔해 · 타이머도 새로). 플레이 시간만 이어 간다. 시험 중엔 저장 안 함 → 꺼도 시험 전
+        string trialS, trialM; string trialForm;
+        public bool InTrial => trialS != null;
+        public void TrialStart(string formId)
+        {
+            if (InTrial || sim == null || !sim.R.over || !SweepSim.IsForm(formId)) return;
+            Save();
+            trialS = JsonUtility.ToJson(sim.S); trialM = JsonUtility.ToJson(sim.M); trialForm = formId;
+            sim.S.lv[SweepSim.NodeAt(formId)] = 1; sim.Trial = true;
+            hud.Go();
+            if (sim.R.over) TrialRestore();                                  // 납부일 등으로 출동이 막혔다 — 바로 되돌림
+        }
+        void TrialRestore()
+        {
+            double ps = sim.M.playSeconds;
+            string js = trialS, jm = trialM; trialS = trialM = null;
+            if (TryLoad(js, jm, out var back)) sim = back; else { Load(); Debug.LogWarning("[시험 사격] 되돌리기 실패 — 저장에서 다시 읽음"); }
+            sim.M.playSeconds = ps;
+        }
+        void TrialEnd()
+        {
+            string f = trialForm; TrialRestore();
+            hud.TrialBack(f);
+            Save();
+        }
+
         public void Save()
         {
-            if (sim == null || botWatch) return;   // 🤖 봇 관전 중엔 저장 안 함
+            if (sim == null || botWatch || InTrial) return;   // 🤖 봇 관전 중엔 저장 안 함
             PlayerPrefs.SetString(StateKey, JsonUtility.ToJson(sim.S));
             PlayerPrefs.SetString(MetaKey, JsonUtility.ToJson(sim.M));
             PlayerPrefs.Save();
