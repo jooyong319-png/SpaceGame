@@ -2744,3 +2744,9 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 <size=12><color=#8a97ad>주 무기 네 발마다 한 발 · 위력 20% · 이 회사 동안</color></size>	<size=12><color=#8a97ad>One shot every 4 main shots · 20% power · this company only</color></size>
 ◆ 광역 궤도	◆ Wide Orbit
 궤도 폭 +50% · 잔해 상한 +100	Orbit width +50% · debris cap +100
+◆ 비상 보급로	◆ Emergency Supply
+판마다 연료 30% 아래면 연료 보급선 한 번	Once per run, a fuel supply ship when fuel drops below 30%
+◆ 붕괴 여파	◆ Collapse Aftershock
+블랙홀이 터진 자리에 큰 폭발 고리 한 번 더	A large blast ring where a black hole collapses
+◆ 금고 추적기	◆ Vault Tracker
+판마다 금고 호송대 한 번 확정	A vault convoy guaranteed every run

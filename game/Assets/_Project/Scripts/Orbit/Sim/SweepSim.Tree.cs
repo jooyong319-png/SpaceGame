@@ -81,7 +81,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
-        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "q_auto", 10 }, { "r_spare", 0 }, { "o_mega", 2 }, { "fh_x", 4 }, { "ft_x", 4 }, { "fm_x", 4 }, { "ff_x", 4 }, { "fc_x", 4 }, { "fl_x", 4 }, { "m3_core", 7 }, { "mg_push", 2 }, { "mg_mark", 2 }, { "mg_chill", 2 }, { "mg_link", 2 }, { "mg_crush", 2 }, { "mg_ember", 2 }, { "mg_gold", 2 }, { "mg_shard", 5 }, { "mg_arc", 5 }, { "mg_collapse", 5 }, { "mg_drone", 5 }, { "mg_omen", 5 }, { "mg_echo", 5 }, { "mg_core", 5 } };   // 🔫 각성은 목성 · 노심 해방은 해왕성   // 📌 11-07 사장님 「AUTO 는 거의 마지막 전 행성쯤」 — 값과 상관없이 이 구역 (10 = 태양권 계면)
+        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "q_auto", 10 }, { "r_spare", 0 }, { "o_mega", 2 }, { "k_supply", 1 }, { "k_after", 5 }, { "k_vault", 7 }, { "fh_x", 4 }, { "ft_x", 4 }, { "fm_x", 4 }, { "ff_x", 4 }, { "fc_x", 4 }, { "fl_x", 4 }, { "m3_core", 7 }, { "mg_push", 2 }, { "mg_mark", 2 }, { "mg_chill", 2 }, { "mg_link", 2 }, { "mg_crush", 2 }, { "mg_ember", 2 }, { "mg_gold", 2 }, { "mg_shard", 5 }, { "mg_arc", 5 }, { "mg_collapse", 5 }, { "mg_drone", 5 }, { "mg_omen", 5 }, { "mg_echo", 5 }, { "mg_core", 5 } };   // 🔫 각성은 목성 · 노심 해방은 해왕성   // 📌 11-07 사장님 「AUTO 는 거의 마지막 전 행성쯤」 — 값과 상관없이 이 구역 (10 = 태양권 계면)
         public static int[] Zone
         {
             get

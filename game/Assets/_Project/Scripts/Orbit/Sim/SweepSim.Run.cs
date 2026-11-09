@@ -47,6 +47,7 @@ namespace SalvageRun.Orbit.Sim
                 if (r.max >= 24) { r.ev2 = ev[rng.Next(ev.Length)]; r.ev2T = Rnd(13, 16); }
                 if (Lv("s_tanker") > 0) { r.ev3 = 0; r.ev3T = Rnd(3.5, 5); }        // ⛽ 연료 보급 계약 — 판 앞쪽에 한 번 더
                 if (Lv("e_convoy") > 0) { r.ev4 = 3; r.ev4T = Rnd(10, 12); }        // 🚚 호송 계약 — 판 가운데 한 번 더
+                if (Lv("k_vault") > 0) { if (r.ev4 < 0) { r.ev4 = 3; r.ev4T = Rnd(14, 16); } else if (r.ev2 < 0) { r.ev2 = 3; r.ev2T = Rnd(17, 19); } else if (r.ev3 < 0) { r.ev3 = 3; r.ev3T = Rnd(17, 19); } else { r.ev1 = 3; } }   // ◆ 금고 추적기 — 빈 자리에 호송대 · 다 찼으면 첫 사건을 호송대로
             }
             r.collector = false;                                        // 추심선은 대출로 바뀌며 쉰다
             if (clean) r.cleanGoal = 8000;
@@ -358,6 +359,7 @@ namespace SalvageRun.Orbit.Sim
         void Supply(double dt)
         {
             var r = R;
+            if (!r.sosUsed && !r.clean && r.fuel > 0 && r.fuel < r.max * 0.3 && Lv("k_supply") > 0) { r.sosUsed = true; r.pods.Add(new Pod { kind = 0, t = r.t }); }   // ◆ 비상 보급로
             foreach (var p in r.pods)
             {
                 if (p.got) continue;
@@ -489,6 +491,7 @@ namespace SalvageRun.Orbit.Sim
                 Kill(d, 2, mult);
             }
             dmgCat = -1;
+            if (Lv("k_after") > 0) { r.pend.Add(new Blast { x = r.hx, y = r.hy, t = 0.4, R = 170, w = true, wid = 11 }); Emit(SwEv.Ring, r.hx, r.hy, 170, 2); }   // ◆ 붕괴 여파 — 0.4초 뒤 큰 폭발 고리
             if (Lv("q_sling") > 0 && n >= 3) Sling(r.hx, r.hy, Math.Min(12, 3 + n / 4));
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);

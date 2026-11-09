@@ -93,6 +93,7 @@ namespace SalvageRun.Orbit.Sim
 
     public class SweepRun
     {
+        public bool sosUsed;                                             // ◆ 비상 보급로 — 이번 판에 불렀나
         public int spareN;                                               // ◇ 예비 포신 — 주 무기 발 수 (네 발마다)
         public readonly double[] chan = new double[9], chanNext = new double[9], chanX = new double[9], chanY = new double[9];   // 이어서 쏘는 확률 효과 · 그 무기의 목표
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
