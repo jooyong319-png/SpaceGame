@@ -2738,3 +2738,7 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 시험 사격	Test fire
 <size=15><color=#ffdf95>시험 사격 · 15초</color></size>	<size=15><color=#ffdf95>Test fire · 15s</color></size>
 <size=11><color=#8a93a3>구매 아님 · 벌이 · 기록 안 남음</color></size>	<size=11><color=#8a93a3>Not a purchase · no earnings or records kept</color></size>
+◇ 예비 포신	◇ Spare barrel
+둘째 회사부터 · 주 무기 네 발마다 고른 주포 형태가 한 발 (위력 20%) · 형태 다섯 중 하나	From your second company · every 4th main shot also fires the chosen gun form (20% power) · pick one of five
+<size=20><b><color=#ffdf95>예비 포신 형태</color></b></size>	<size=20><b><color=#ffdf95>Spare barrel form</color></b></size>
+<size=12><color=#8a97ad>주 무기 네 발마다 한 발 · 위력 20% · 이 회사 동안</color></size>	<size=12><color=#8a97ad>One shot every 4 main shots · 20% power · this company only</color></size>

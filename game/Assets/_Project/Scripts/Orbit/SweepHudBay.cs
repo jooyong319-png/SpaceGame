@@ -57,6 +57,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < N.Length; i++)
             {
                 if (SweepSim.Retired(i)) continue;                             // 없앤 칸 (의뢰) — 트리에 안 그린다
+                if (N[i].id == "r_spare" && !graphSpare) continue;              // ◇ 예비 포신 — 첫 회사엔 아예 없다
                 { var fo = SweepSim.FormOf(N[i].id); if (fo != null && fo != SweepSim.FormNode[graphForm]) continue; }   // 🔫 11-08 고른 형태의 전용 칸만
                 {   // 🔫 11-08 사장님 「하단 보조 무기 자리가 바뀌는 방식」 — 아래쪽은 고른 길 하나만 (고르기 전엔 보조 무기 + ★ 주포 특화 한 칸)
                     var id = N[i].id;
@@ -177,7 +178,7 @@ namespace SalvageRun.Orbit
         int plZone = -1; bool plSnap; Vector2 plLo, plHi; float revealAt = -99; const float RevealLen = 1.2f, RevealSpd = 26f;
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
         // 🔀 11-07 사장님 「주포 특화 선택할 때 예 · 아니요 모달로 물어보자」 — 갈림을 정하는 칸(★ 주포 특화 · 종합 쪽 첫 전투 칸)은 사기 전에 묻는다
-        int branchAsk = -1; bool branchOk; GUIStyle stBranchD; int builtForm = -1; static int graphForm; static bool graphMain, graphGen;   // 🔫 BuildGraph 가 그릴 형태 (static)
+        int branchAsk = -1; bool branchOk; GUIStyle stBranchD; int builtForm = -1; static int graphForm; static bool graphMain, graphGen, graphSpare;   // 🔫 BuildGraph 가 그릴 형태 (static)
         const float FamW = 150, FamMiniH = 26 + 6 * 27 + 8;
         public void TestFocusNode(string id) { if (gtiles == null) return; for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { testFocusK = k; testFocusDx = 0; return; } }   // 에디터 시험용
         public void TestBranchAsk(string id) { if (gtiles == null) BuildGraph(); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { branchAsk = k; return; } }   // 에디터 시험용
@@ -188,10 +189,34 @@ namespace SalvageRun.Orbit
             BuildGraph(); TestBranchAsk(formId);
         }
         string TrialName() { var f = sim.FormShip; return f >= 2 ? SweepSim.Nodes[SweepSim.NodeAt(SweepSim.FormNode[f])].name.Replace(Loc.T("◇ 주포 형태 · "), "") : ""; }
+        /// <summary>◇ 11-09 예비 포신 — 형태 다섯 중 하나 (그림 · 이름) · 고르면 바로 구매</summary>
+        void SparePick()
+        {
+            var ev = Event.current;
+            GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
+            var w = new Rect(vw / 2 - 330, RefH / 2 - 150, 660, 300);
+            GUI.color = new Color(0.05f, 0.06f, 0.08f, 0.98f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.81f, 0.42f), 2); GUI.color = Color.white;
+            Lbl(new Rect(w.x, w.y + 18, w.width, 30), Loc.T("<size=20><b><color=#ffdf95>예비 포신 형태</color></b></size>"), center);
+            Lbl(new Rect(w.x, w.y + 50, w.width, 20), Loc.T("<size=12><color=#8a97ad>주 무기 네 발마다 한 발 · 위력 20% · 이 회사 동안</color></size>"), center);
+            float cw = 112, gap = 10, x0 = w.center.x - (cw * 5 + gap * 4) / 2, y0 = w.y + 84;
+            for (int k = 2; k <= 6; k++)
+            {
+                var c = new Rect(x0 + (k - 2) * (cw + gap), y0, cw, 132); bool hov = c.Contains(ev.mousePosition);
+                GUI.color = hov ? new Color(0.06f, 0.14f, 0.235f) : BpBox; GUI.DrawTexture(c, white); Frame(c, hov ? SweepGame.Amber : BpEdge, 1); GUI.color = Color.white;
+                var tx = WPrev(SweepSim.FormNode[k]); if (tx != null) { var pv = new Rect(c.x + 6, c.y + 8, c.width - 12, Mathf.Round((c.width - 12) / 1.6f)); int fr = Mathf.Min(17, Mathf.FloorToInt(Time.unscaledTime * 12f) % 24); GUI.DrawTextureWithTexCoords(pv, tx, new Rect((fr % 6) / 6f, 1f - (fr / 6 + 1) / 3f, 1f / 6f, 1f / 3f)); Frame(pv, BpEdge, 1); }   // 🎬 칸 설명 판과 같은 18장 시트
+                Lbl(new Rect(c.x + 4, c.yMax - 30, c.width - 8, 24), Fit("<color=#ffdf95>" + SweepSim.SpareName(k) + "</color>", 13, c.width - 8, center, 9), center);
+                if (Bt(c, GUIContent.none, GUIStyle.none)) { sim.S.spare = k; pendingBuy = branchAsk; branchOk = true; branchAsk = -1; OrbitSfx.Play("tick", 0.7f); return; }
+            }
+            var al = btn.alignment; btn.alignment = TextAnchor.MiddleCenter;
+            bool no = Bt(new Rect(w.center.x - 100, w.yMax - 58, 200, 40), Loc.T("<size=15>아니요</size>"), btn);
+            btn.alignment = al;
+            if (no || ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape) { branchAsk = -1; OrbitSfx.Play("tick", 0.6f); }
+        }
         bool BranchAskNeeded(int i)
         {
             var id = SweepSim.Nodes[i].id;
             if (SweepSim.IsForm(id)) return !sim.FormChosen;                     // 🔫 11-08 주포 형태도 한 번 고르면 끝
+            if (id == "r_spare") return true;                                    // ◇ 예비 포신 — 형태부터 고른다
             if (sim.MainChosen || sim.GeneralChosen) return false;
             return id == "t_main" || SweepSim.IsGeneralCombat(id);
         }
@@ -199,6 +224,7 @@ namespace SalvageRun.Orbit
         {
             if (branchAsk < 0 || gtiles == null || branchAsk >= gtiles.Count) { branchAsk = -1; return; }
             var bn = SweepSim.Nodes[gtiles[branchAsk].stat]; bool main = bn.id == "t_main", form = SweepSim.IsForm(bn.id);
+            if (bn.id == "r_spare") { SparePick(); return; }
             var ev = Event.current;
             GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             var w = form ? new Rect(vw / 2 - 250, RefH / 2 - 150, 500, 290) : new Rect(vw / 2 - 250, RefH / 2 - 120, 500, 230);   // 🎯 형태는 시험 사격 줄만큼 길게
@@ -335,9 +361,9 @@ namespace SalvageRun.Orbit
         int[] baySt;
         void Bay()
         {
-            int gkey = sim.FormShip * 4 + (sim.MainChosen ? 1 : 0) + (sim.GeneralChosen ? 2 : 0);
+            int gkey = sim.FormShip * 4 + (sim.MainChosen ? 1 : 0) + (sim.GeneralChosen ? 2 : 0) + (sim.M.company >= 2 ? 100 : 0);
             if (gtiles != null && builtForm != gkey) gtiles = null;   // 🔫 길 · 형태를 고르거나 새 회사면 트리를 다시
-            if (gtiles == null) { graphForm = sim.FormShip; graphMain = sim.MainChosen; graphGen = sim.GeneralChosen; BuildGraph(); builtForm = gkey; }
+            if (gtiles == null) { graphForm = sim.FormShip; graphMain = sim.MainChosen; graphGen = sim.GeneralChosen; graphSpare = sim.M.company >= 2; BuildGraph(); builtForm = gkey; }
             var S = sim.S;
             float right = ox + 948;                                          // 오른쪽 세로 탭(ox+964) · 모니터 테(8) 앞에서 멈춘다
             var pr = new Rect(right - PanelW, 84, PanelW, 460);

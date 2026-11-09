@@ -52,6 +52,7 @@ namespace SalvageRun.Orbit.Sim
         public bool overdue, rerolled;
         public bool hired;                                               // ✍ 할부 계약서에 서명했나 — 사은품 주식 (회사마다 · 10-02)
         public int[] lv = new int[SweepSim.NodeCount];
+        public int spare;                                                // ◇ 11-09 예비 포신 형태 (2 작살 … 6 분열 · 0 아직) — 회사마다
         public int planets = 1;                                          // 연 행성 (비트) — 지구는 늘
         public bool inRun;                                               // 출동 중에 저장됐나 — 켤 때 그 판을 끝난 것으로 친다 (10-31 끄면 벌이만 남고 기한이 안 줄었다)
         public int[] startUp;                                          // 🛠 이 회사에 이미 준 시작 강화 단계 — 돈 · 열쇠 · 기한 (10-31 파산 직후 산 강화를 바로 주려고)
@@ -86,12 +87,13 @@ namespace SalvageRun.Orbit.Sim
 
     public class Blast { public double x, y, t, R, dk, mul = 1; public bool w, red; public int gen; public int wid = -1; }   // mul = 예약할 때의 무기 3단계 위력 (터질 땐 wMul 이 이미 1 · 10-31)   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
     public class Drone { public double a, cd, x, y; }
-    public class Missile { public double x, y, vx, vy, life, age, mul = 1; public Junk tg; }   // 🚀 미사일선 (09-27)
-    public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; }   // ⚡ 전격선 구체 (09-27)
+    public class Missile { public double x, y, vx, vy, life, age, mul = 1; public Junk tg; public bool spare; }   // ◇ spare = 예비 포신이 쏜 것   // 🚀 미사일선 (09-27)
+    public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there, spare; }   // ◇ spare = 예비 포신이 쏜 것   // ⚡ 전격선 구체 (09-27)
     public class Pod { public int kind; public double t, x, y, a, rr; public bool up, got; }     // 지구 보급 — kind 0 연료 · 1 폭탄
 
     public class SweepRun
     {
+        public int spareN;                                               // ◇ 예비 포신 — 주 무기 발 수 (네 발마다)
         public readonly double[] chan = new double[9], chanNext = new double[9], chanX = new double[9], chanY = new double[9];   // 이어서 쏘는 확률 효과 · 그 무기의 목표
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
@@ -127,6 +129,7 @@ namespace SalvageRun.Orbit.Sim
     public struct SwEvent
     {
         public SwEv kind;
+        public int ship;                                                 // ◇ 11-09 예비 포신이 쏜 것이면 그 형태 (연출용 · 0 이면 지금 주포)
         public double x, y, x2, y2, v;
         public int k;
         public string text;

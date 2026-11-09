@@ -88,7 +88,7 @@ namespace SalvageRun.Orbit.Sim
         public static int NodeAt(string id) => NodeIx.TryGetValue(id, out int i) ? i : -1;   // 칸 이름 → 번호 (없으면 -1) · 11-09 여기저기 흩어진 FindIndex 를 하나로
         int Cr(int i) => 0;                                                     // 옛 경력 — 영구 강화(Up)로 바꿨다 (09-26)
         void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0)
-        { if (Events.Count < 4000) Events.Enqueue(new SwEvent { kind = k, x = x, y = y, v = v, k = kk, text = text, x2 = x2, y2 = y2 }); }
+        { if (Events.Count < 4000) Events.Enqueue(new SwEvent { kind = k, x = x, y = y, v = v, k = kk, text = text, x2 = x2, y2 = y2, ship = spareNow ? S.spare : 0 }); }
 
         // ───────────────────────── 파생 숫자
         public bool DronesOn => Lv("d_n") > 0;                        // 해금은 전부 정비고 (09-24) — 드론 격납고

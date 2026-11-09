@@ -356,9 +356,18 @@ namespace SalvageRun.Orbit.Sim
         double Rate(int w) => FireRate[Math.Min(w, FireRate.Length - 1)] * (w == 8 && Lv("w_rail_u") >= 1 ? 0.75 : 1);
         bool pierce;                                                       // 레이저 각성 — 장갑판 한도 무시
 
+        bool spareNow;
+        /// <summary>◇ 11-09 예비 포신 — 주 무기 네 발마다 고른 형태 한 발 · 위력 50% (둘째 회사 체감 · GPT B안)</summary>
+        void SpareShot()
+        {
+            spareNow = true; double sv = awkPow; awkPow = sv * 0.2;
+            switch (S.spare) { case 2: Harpoon(); break; case 3: Tesla(); break; case 4: MissileFire(); break; case 5: FrostShot(); break; case 6: ClusShot(); break; }
+            awkPow = sv; spareNow = false;
+        }
         void Strike()
         {
             var r = R;
+            if (S.spare >= 2 && !spareNow && Lv("r_spare") > 0 && ++r.spareN % 4 == 0) SpareShot();   // ◇ 예비 포신 (첫 회사 · 안 산 회사는 아무것도 안 바뀜 — 봇 난수 그대로)
             if (Ship == 1) { Scatter(); return; }
             if (Ship == 2) { Harpoon(); return; }
             if (Ship == 3) { Tesla(); return; }
@@ -486,7 +495,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R;
             double sx = ShipX, sy = ShipY, dx = r.ax - sx, dy = r.ay - sy, len = Math.Sqrt(dx * dx + dy * dy);
             if (len < 1) return;
-            r.orbs.Add(new Orb { x = sx, y = sy, tx = r.ax, ty = r.ay, vx = dx / len * OrbSpeed, vy = dy / len * OrbSpeed, zap = 0.05, mul = clickMul * awkPow });   // 10-31 mul = 쏠 때의 숨 고르기 · 클릭 배수 (맞을 땐 clickMul 이 이미 1)
+            r.orbs.Add(new Orb { spare = spareNow, x = sx, y = sy, tx = r.ax, ty = r.ay, vx = dx / len * OrbSpeed, vy = dy / len * OrbSpeed, zap = 0.05, mul = clickMul * awkPow });   // 10-31 mul = 쏠 때의 숨 고르기 · 클릭 배수 (맞을 땐 clickMul 이 이미 1)
             Emit(SwEv.Strike, r.ax, r.ay, 0, 1);
         }
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
@@ -538,7 +547,7 @@ namespace SalvageRun.Orbit.Sim
             for (int k = 0; k < pick.Count; k++)
             {
                 double sp = (k - (n - 1) / 2.0) / Math.Max(1, n - 1);              // 부채꼴로 퍼져 나간다
-                DbgMisF++; r.missiles.Add(new Missile { x = ShipX, y = ShipY, vx = sp * 520 + Rnd(-40, 40), vy = -300 + Math.Abs(sp) * 80, tg = pick[k], life = 3, mul = clickMul * awkPow });
+                DbgMisF++; r.missiles.Add(new Missile { spare = spareNow, x = ShipX, y = ShipY, vx = sp * 520 + Rnd(-40, 40), vy = -300 + Math.Abs(sp) * 80, tg = pick[k], life = 3, mul = clickMul * awkPow });
             }
             Emit(SwEv.Strike, r.ax, r.ay, 0, pick.Count > 0 ? 1 : 0);
         }
@@ -547,7 +556,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R;
             for (int i = r.missiles.Count - 1; i >= 0; i--)
             {
-                var m = r.missiles[i]; m.life -= dt; m.age += dt;
+                var m = r.missiles[i]; m.life -= dt; m.age += dt; spareNow = m.spare;   // ◇ 예비 포신 미사일은 맞을 때도 그 형태 기준 (GPT)
                 if (m.tg == null || m.tg.dead) m.tg = LockOn(m.x, m.y, 160);                 // 과녁이 먼저 부서지면 가까운 걸로
                 if (m.tg == null || m.life <= 0) { r.missiles.RemoveAt(i); continue; }
                 double dx = m.tg.x - m.x, dy = m.tg.y - m.y, L = Math.Sqrt(dx * dx + dy * dy) + 1e-6;
@@ -568,13 +577,14 @@ namespace SalvageRun.Orbit.Sim
                        m.vx += (wx - m.vx) * k; m.vy += (wy - m.vy) * k; }
                 m.x += m.vx * dt; m.y += m.vy * dt;
             }
+            spareNow = false;
         }
         void OrbTick(double dt)
         {
             var r = R;
             for (int i = r.orbs.Count - 1; i >= 0; i--)
             {
-                var o = r.orbs[i];
+                var o = r.orbs[i]; spareNow = o.spare;   // ◇ 예비 포신 구체는 맞을 때도 그 형태 기준 (GPT)
                 if (!o.there)
                 {
                     double ddx = o.tx - o.x, ddy = o.ty - o.y, rem = Math.Sqrt(ddx * ddx + ddy * ddy), step = OrbSpeed * dt;
@@ -605,6 +615,7 @@ namespace SalvageRun.Orbit.Sim
                     r.orbs.RemoveAt(i);
                 }
             }
+            spareNow = false;
         }
         void HoleRoll() { if (Rnd() < HoleChance) OpenHole(); }
         /// <summary>무기가 맞았다 — 블랙홀 · ★ 내부자 거래 (share = 레이저처럼 자주 쏘는 무기는 몫을 나눈다)</summary>
