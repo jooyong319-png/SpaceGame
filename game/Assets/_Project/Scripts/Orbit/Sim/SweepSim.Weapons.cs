@@ -431,11 +431,11 @@ namespace SalvageRun.Orbit.Sim
             AreaHit(R0, dmg, crit);
         }
         /// <summary>🚀 작살선 — 10-18 사장님 「욘두 화살처럼」: 조준점 가까운 잔해부터 맞히고, 가까운 다음 잔해로 꺾여 이어 튄다. 튈 때마다 피해 ×0.8 · 다 튀면 배로 돌아온다 (예전 09-26 은 조준 방향 한 줄 관통)</summary>
-        public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 2, HarpoonPerPlanet = 1;
+        public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 1, HarpoonPerPlanet = 1;   // 11-10 사장님 「주포 형태 초반에 너무 셈」 · GPT — 작살은 후반도 주포만의 2.7~3.7배로 혼자 셈: 범위 단계당 튀는 수 2 → 1
         public double HarpoonHop => (HarpoonHopBase + 15 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));   // 다음 표적까지 튀는 반경
         public double HarpoonGrab => HarpoonHop;                                // 조준점에서 첫 표적을 찾는 반경 (+ 잔해 크기) — 찾아가는 화살이라 튀는 반경과 같게
         public int HarpoonN => 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * Lv("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」)                                    // 한 번에 맞히는 수 (관문에 닿으면 거기서 끝)
-        public static double HarpoonDecay = 0.9, HarpoonFirst = 2.5;            // 튈 때마다 남는 피해 · 첫 방 배수 (10-18 사장님 「작살은 첫 1방이 매우 강해야 메리트」)
+        public static double HarpoonDecay = 0.9, HarpoonFirst = 1.8;   // 11-10 첫 방 2.5 → 1.8 (GPT)            // 튈 때마다 남는 피해 · 첫 방 배수 (10-18 사장님 「작살은 첫 1방이 매우 강해야 메리트」)
         public readonly List<double> HarpoonPath = new List<double>();
         public readonly List<double[]> HarpoonLog = new List<double[]>();   // 그림용 — 쏜 차례대로 경로 (한 프레임 여러 발 · 작살 폭우)
         public static long DbgHarpShot, DbgHarpHit, DbgHarpMiss, DbgRest, DbgFire;               // 📊 봇 진단 — 쏜 수 · 맞힌 수 · 빗나감          // 그림용 — 배 · 맞힌 자리들 (x, y 차례로). 쏠 때마다 새로
