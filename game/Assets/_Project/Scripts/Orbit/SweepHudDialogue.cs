@@ -35,13 +35,13 @@ namespace SalvageRun.Orbit
                         Loc.T("yoon|지구 궤도가 쓰레기로 꽉 찼어. 위성 하나가 부서지면 그 파편이 또 다른 걸 부수고… 업계에선 그걸 *케슬러 현상*이라고 불러."),
                         Loc.T("yoon|…이름이 우리 회사랑 같은 건 우연이야. 아마도."),
                         Loc.T("yoon|청구서는 *열두 장*. 대출로 낸 건 빚이 따로 남아. 그건 직접 갚아야 해."),
-                        Loc.T("yoon|그럼 계약서부터. 여기 서명.") } },
+                        Loc.T("yoon|그럼 계약서부터. 여기 도장.") } },
                     { "pro2", new[] {                                             // ✍ 계약서에 서명한 뒤 (10-02)
                         Loc.T("yoon|그건 사은품. *공짜 복권* 세 장. 운 좋으면 청구서 낼 때 보탬이 될지도."),
                         Loc.T("yoon|가운데 노란 단추가 *출동*. 나가면 *마우스 왼쪽 단추로 사격*해. 잔해를 부수면 오르브가 되고."),
                         Loc.T("yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게."),
                         Loc.T("yoon|나가기 전에 *정비고*부터 둘러봐. 데려다줄게.") } },   // 🎓 11-04 끝나면 정비고 → 증권 튜토리얼로 이어진다
-                    { "re1", new[] { Loc.T("yoon|또 왔네. 같은 배, 같은 조건. 서명만 해.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
+                    { "re1", new[] { Loc.T("yoon|또 왔네. 같은 배, 같은 조건. 도장만 찍어.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
                     { "re2", new[] { Loc.T("yoon|사은품도 그대로. 공짜 복권 세 장. 망해도 또 줘. 그게 영업이거든.") } },   // 계약서 뒤
                     // 🧭 10-19 사장님 소감 6 · 7 · 9 — 첫 출동 뒤 정비고 → 증권 → 출동 안내 · 정비고 첫 설명 · 상인 온 날 가게부터
                     { "tour1", new[] {
@@ -173,7 +173,7 @@ namespace SalvageRun.Orbit
             dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgFullT = 0;
             OrbitSfx.Play("tick", 0.6f, 0.02f, 0f);
         }
-        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = 0.8f; if (was == "pro2") TutChainBegin(); game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
+        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin(); game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
 
         static string DlgWhoOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? "yoon" : ln.Substring(0, p); }
         static string DlgTextOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? ln : ln.Substring(p + 1); }

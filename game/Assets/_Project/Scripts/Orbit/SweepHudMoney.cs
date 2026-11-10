@@ -451,7 +451,18 @@ namespace SalvageRun.Orbit
         // ✍ 청소선 할부 계약서 — 새 회사마다 (10-02 사장님 「사은품 주식」 · 시안 XbhugR76DmgJ5myAa7iz41)
         // 처음 회사: 윤 대리 첫 인사 끝 → 계약서 (마우스로 그어 서명) → pro2. 파산 뒤: re1 → 계약서 ([서명] 단추 한 번) → re2.
         // 종이 · 도장 = 대출 계약서와 같다. 서명하면 사은품 주식이 오른쪽 [증권] 탭으로 날아간다.
-        bool hireOpen; float hireSignT = -1; int hireCo = -1;
+        bool hireOpen, hireStamp2; float hireSignT = -1; int hireCo = -1;
+        /// <summary>🔴 11-10 우리 회사 도장 — 네모 인감 · 0.15초 동안 1.8배에서 쾅</summary>
+        void CompanySeal(float t0, Vector2 c)
+        {
+            float k2 = Mathf.Clamp01((Time.unscaledTime - t0) / 0.15f), sc = Mathf.Lerp(1.8f, 1f, k2);
+            var m = GUI.matrix;
+            GUI.matrix = m * Matrix4x4.TRS(c, Quaternion.Euler(0, 0, 6), new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);
+            var col = new Color(0.78f, 0.14f, 0.12f, 0.9f * k2);
+            Frame(new Rect(c.x - 34, c.y - 34, 68, 68), col, 3); Frame(new Rect(c.x - 28, c.y - 28, 56, 56), col, 1);
+            GUI.color = new Color(1, 1, 1, k2); Lbl(new Rect(c.x - 34, c.y - 26, 68, 52), Loc.T("<size=15><b><color=#c42420>궤도\n청소부</color></b></size>"), center);
+            GUI.matrix = m; GUI.color = Color.white;
+        }
         public void TestHire(bool stamped = false) { sim.S.hired = false; hireOpen = true; hireSignT = -1; signPts.Clear(); signLen = 0; signing = false; if (stamped) { for (int i = 0; i < 30; i++) signPts.Add(new Vector2(vw / 2 - 150 + i * 9, 375 + Mathf.Sin(i * 0.9f) * 18)); hireSignT = Time.unscaledTime; } }   // 에디터 시험용
         public void TestHireClose() { hireOpen = false; hireSignT = -1; signPts.Clear(); sim.S.hired = true; }   // 에디터 시험용 — 잘림 검사가 계약서를 닫는다
         bool HireTrigger()
@@ -491,23 +502,27 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.62f, 0.5f, 0.3f); Frame(gb, GUI.color, 1); GUI.color = Color.white;   // 11-01 빨간 굵은 테가 상환 조건보다 셌다
             paperSmall.fontSize = 12; Lbl(new Rect(gb.x + 10, gb.y + 6, gb.width - 20, 18), Loc.T("<color=#7a5f30>계약 사은품</color>"), paperSmall);
             paperBody.fontSize = 14; Lbl(new Rect(gb.x + 10, gb.y + 26, 200, 20), Loc.T("공짜 복권"), paperBody); Lbl(new Rect(gb.x + 10, gb.y + 26, gb.width - 20, 20), Loc.T("3장"), PaperBodyR());
-            // 서명
+            // 날인 — 11-10 사장님 「싸인 말고 도장으로」: 날인 자리를 한 번 누르면 회사 도장 쾅 → 0.3초 뒤 케슬러 금융 승인 도장 (처음 회사 · 파산 뒤 같게)
             var sa = new Rect(r.x + 40, r.y + 316, r.width - 80, 100);
             bool done = hireSignT >= 0;
-            if (!quick)
+            var seal = new Vector2(sa.x + 70, sa.y + 40);
+            GUI.color = new Color(0, 0, 0, 0.04f); GUI.DrawTexture(sa, white); GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(sa.x, sa.yMax - 22, sa.width, 2), texInk);
+            paperSmall.fontSize = 11; Lbl(new Rect(sa.x, sa.yMax - 18, 200, 16), Loc.T("채무자 날인"), paperSmall);
+            if (!done)
             {
-                GUI.color = new Color(0, 0, 0, 0.04f); GUI.DrawTexture(sa, white); GUI.color = Color.white;
-                GUI.DrawTexture(new Rect(sa.x, sa.yMax - 22, sa.width, 2), texInk);
-                paperSmall.fontSize = 11; Lbl(new Rect(sa.x, sa.yMax - 18, 200, 16), Loc.T("서명"), paperSmall);
-                if (!done) SignInput(sa, ref hireSignT, true);
-                SignInk();
+                bool hov = sa.Contains(Event.current.mousePosition); float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
+                GUI.color = new Color(0.78f, 0.14f, 0.12f, hov ? 0.75f : 0.25f + 0.25f * pulse); GUI.DrawTexture(new Rect(seal.x - 36, seal.y - 36, 72, 72), texRing); GUI.color = Color.white;
+                Lbl(new Rect(seal.x - 50, seal.y - 12, 100, 24), Loc.T("<size=13><color=#8a3a30>(인)</color></size>"), center);
+                if (Bt(sa, GUIContent.none, GUIStyle.none)) { hireSignT = Time.unscaledTime; hireStamp2 = false; OrbitSfx.Play("clank", 0.9f); }
+                Lbl(new Rect(sa.x, sa.yMax + 8, sa.width, 30), Loc.T("<size=11><color=#8a7f6a>도장 날인 시 공짜 복권 지급</color></size>"), PaperBodyC());
             }
-            else if (!done && Bt(new Rect(r.center.x - 70, sa.y + 30, 140, 40), Loc.T("<size=16>서명하고 시작</size>"), btnC)) { hireSignT = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 10-21 글자가 왼쪽에 붙었다 · 가운데 꼴로
-            if (!done) Lbl(new Rect(sa.x, sa.yMax + 8, sa.width, 30), (Loc.T("<size=11><color=#8a7f6a>서명하면 도장과 함께 공짜 복권 지급</color></size>")), PaperBodyC());   // 10-29 GPT 「해야 할 일이 흐리고 안내가 멀다」 — 서명 칸 바로 아래
+            else CompanySeal(hireSignT, seal);
             if (done)
             {
-                ApprovalStamp(hireSignT, new Vector2(r.xMax - 110, r.y + 360));
-                if (Time.unscaledTime - hireSignT > 1.0f)
+                ApprovalStamp(hireSignT + 0.3f, new Vector2(r.xMax - 110, r.y + 360));
+                if (!hireStamp2 && Time.unscaledTime - hireSignT > 0.3f) { hireStamp2 = true; OrbitSfx.Play("clank", 0.9f); }
+                if (Time.unscaledTime - hireSignT > 1.3f)
                 {
                     sim.SignHire();
                     hireOpen = false; hireSignT = -1; signPts.Clear(); game.Save();

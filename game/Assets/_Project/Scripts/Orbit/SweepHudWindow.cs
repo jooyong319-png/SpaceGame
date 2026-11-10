@@ -62,14 +62,12 @@ namespace SalvageRun.Orbit
             if (zoomInT <= 0) return;
             if (Event.current.type == EventType.Repaint) zoomInT -= Time.unscaledDeltaTime;
             float k = 1 - Mathf.Clamp01(zoomInT / ZoomLen);
-            if (k < 0.75f)
-            {
+            if (k < 1f)
+            {   // 11-10 사장님 「출발할 때 화면 깜빡이는 거 거슬림」 — 어둡게 했다 밝히던 단계를 빼고, 창이 화면을 넘을 때까지 점점 빨리 커지며 그대로 지나간다
                 var m0 = GUI.matrix; bool en = GUI.enabled; GUI.enabled = false;
-                ZoomAt(1 + 1.1f * Ease(k / 0.75f)); Cockpit();
+                ZoomAt(1 + 3.2f * k * k); Cockpit();
                 GUI.matrix = m0; GUI.enabled = en;
             }
-            float dark = k < 0.6f ? 0 : k < 0.75f ? Ease((k - 0.6f) / 0.15f) : 1 - Ease((k - 0.75f) / 0.25f);
-            if (dark > 0) { GUI.color = new Color(0.01f, 0.015f, 0.025f, dark); GUI.DrawTexture(new Rect(-ox - 20, -oy - 20, vw + 2 * ox + 40, RefH + 2 * oy + 40), white); }
             GUI.color = Color.white;
         }
 

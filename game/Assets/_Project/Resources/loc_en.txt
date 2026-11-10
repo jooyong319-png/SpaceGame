@@ -2809,3 +2809,9 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 <size=12><color=#ff9b8f>선택 무료 · 한 번 고르면 되돌릴 수 없음</color></size>	<size=12><color=#ff9b8f>Free · this choice can't be undone</color></size>
 <color=#c8d0dc>주포 형태 · 전용 칸 공개\n보조 무기 칸 잠김</color>	<color=#c8d0dc>Unlocks gun forms and its own tiles\nSub-weapon tiles locked</color>
 <color=#c8d0dc>보조 무기 여럿 장착\n주포 전용 칸 잠김</color>	<color=#c8d0dc>Equip several sub-weapons\nMain-gun tiles locked</color>
+채무자 날인	Debtor's seal
+<size=13><color=#8a3a30>(인)</color></size>	<size=13><color=#8a3a30>(seal)</color></size>
+<size=11><color=#8a7f6a>도장 날인 시 공짜 복권 지급</color></size>	<size=11><color=#8a7f6a>Stamp to get free tickets</color></size>
+<size=15><b><color=#c42420>궤도\n청소부</color></b></size>	<size=12><b><color=#c42420>ORBIT\nSWEEPER</color></b></size>
+yoon|그럼 계약서부터. 여기 도장.	yoon|Contract first, then. Stamp here.
+yoon|또 왔네. 같은 배, 같은 조건. 도장만 찍어.	yoon|You again. Same ship, same terms. Just stamp it.
