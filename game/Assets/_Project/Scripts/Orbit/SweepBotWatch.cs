@@ -65,6 +65,7 @@ namespace SalvageRun.Orbit
                         if (gb < 0 || reserve == double.MaxValue || sim.S.cash - gc < reserve) break;
                         sim.Buy(gb);
                     }
+                sim.PickGeneral();   // 🌳 11-10 강화 방향 — 봇은 보조 무기 쪽
                 for (int loop = 0; loop < 30 && sim.ZoneLeft(sim.ZoneOpen) > 0; loop++)
                 {
                     int zb = -1; double zc = double.MaxValue;

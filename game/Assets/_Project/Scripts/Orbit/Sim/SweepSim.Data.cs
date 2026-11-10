@@ -645,9 +645,9 @@ namespace SalvageRun.Orbit.Sim
             { "c_spd", new[] { Loc.T("레이저 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
         System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == LaserShip ? LaserNode : Ship == 1 ? ScatterNode : Ship == 2 ? HarpoonNode : Ship == 3 ? TeslaNode : Ship == 4 ? MissileNode : Ship == 5 ? FrostNode : Ship == 6 ? ClusNode : null;
-        public string NodeName(int i) => Nodes[i].id == "r_spare" && S.spare >= 2 && S.spare <= 6 ? Nodes[i].name + " · " + SpareName(S.spare) : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;
+        public string NodeName(int i) => Nodes[i].id == "w_hub" ? (MainChosen ? Loc.T("★ 주포 강화") : GeneralChosen ? Loc.T("★ 보조 무기 강화") : Loc.T("★ 강화 방향")) : Nodes[i].id == "r_spare" && S.spare >= 2 && S.spare <= 6 ? Nodes[i].name + " · " + SpareName(S.spare) : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;
         public static string SpareName(int k) => Nodes[NodeIx[FormNode[k]]].name.Replace(Loc.T("◇ 주포 형태 · "), "");   // ◇ 예비 포신 형태 이름
-        public string NodeDesc(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
+        public string NodeDesc(int i) => Nodes[i].id == "w_hub" && !MainChosen ? (GeneralChosen ? Nodes[i].desc : Loc.T("주포 강화 · 보조 무기 강화 중 하나 선택 · 선택 전엔 아래 칸 숨김")) : Nodes[i].id == "w_hub" ? Loc.T("주포 하나를 끝까지 · 보조 무기 칸 잠김 · 드론 · 블랙홀은 그대로") : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
         public double ShipGateK => Ship == 1 ? 0.6 : Ship == 2 ? 1.0 : Ship == 3 ? 2.0 : Ship == 4 ? 0.4 : Ship == 5 ? FrostGateK : Ship == 6 ? ClusGateK : 1;   // 미사일은 날아가는 사이 흩어져 관문엔 덜 박힌다 · 전격 한 발 ≈ 빔 × 2 (번개 여럿 + 펑) · 미사일 한 발 = 빔 × MissileK         // 🛰 관문 체력은 배 무기가 한 방에 주는 만큼으로 (산탄 한 알은 약하다)
         public double ScatterR => (38 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));   // 산탄 — 처음부터 넓다
 

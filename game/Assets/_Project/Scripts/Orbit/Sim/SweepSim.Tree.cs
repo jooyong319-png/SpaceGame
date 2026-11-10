@@ -56,6 +56,7 @@ namespace SalvageRun.Orbit.Sim
         public double TileCost(int i)
         {
             int j = NextTile(i); if (j > Tiles(i)) return 0;
+            if (Nodes[i].id == "t_main") return 0;                              // 🌳 11-10 강화 방향 고르기는 공짜 (보조 무기 쪽과 같게)
             double c = 0; for (int l = S.lv[i]; l < TileLv(i, j); l++) c += CostAt(i, l);
             return c;
         }
@@ -123,6 +124,7 @@ namespace SalvageRun.Orbit.Sim
             if (CapLocked(i)) return NodeSt.Locked;                             // 🛰 행성 한도 — 이 행성에선 여기까지
             if (n.id == "r_spare" && M.company < 2) return NodeSt.Locked;        // ◇ 예비 포신 — 둘째 회사부터
             if (TreeLocked(i)) return NodeSt.Locked;                            // 🌳 두 갈래 — 주포 특화를 고르면 종합 장비 칸이 · 종합 장비를 고르면 주포 특화가
+            if (!MainChosen && !GeneralChosen && IsGeneralCombat(n.id)) return NodeSt.Hidden;   // 🌳 11-10 강화 방향을 고르기 전엔 보조 무기 칸 숨김
             foreach (var p in n.par) if (S.lv[NodeIx[p]] <= 0) return NodeSt.Hidden;
             var pl = Layout[n.id];
             if (pl.par != "R" && S.lv[NodeIx[pl.par]] < TileLv(NodeIx[pl.par], pl.tile)) return NodeSt.Hidden;
@@ -135,8 +137,12 @@ namespace SalvageRun.Orbit.Sim
         // 🌳 11-07 두 갈래 트리 — 「★ 주포 특화」(t_main) vs 종합 장비(드론 · 보조 무기 · 블랙홀). 공통(빔 · 연료 · 항로 · 경제)은 둘 다
         public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 11-07 사장님 「블랙홀 · 드론까진 열려 있게」 — 주포 특화가 잠그는 건 보조 무기(무기고)만
         public bool MainChosen => NodeIx.ContainsKey("t_main") && Lv("t_main") > 0;
-        public bool GeneralChosen { get { for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
+        public bool GeneralChosen { get { if (S.genPick) return true; for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
         public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id.StartsWith("m3_")) return !FormChosen; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }   // 🔫 후기 칸(m3_)은 형태를 고른 뒤
+        /// <summary>🌳 11-10 강화 방향을 지금 고를 수 있나 (무기고 칸 · 달 항로 뒤)</summary>
+        public bool BranchOpen => !MainChosen && !GeneralChosen && NodeIx.ContainsKey("t_main") && Zone[NodeIx["t_main"]] <= ZoneOpen;
+        /// <summary>🌳 보조 무기 쪽으로 — 주포 특화 칸은 잠기고 무기 칸이 보인다</summary>
+        public bool PickGeneral() { if (!BranchOpen || R != null && !R.over) return false; S.genPick = true; Emit(SwEv.NodeBought, 0, 0, NodeIx["w_hub"], 1); return true; }
         public bool AnyWeapon { get { for (int w = 1; w < WeaponNode.Length; w++) if (WeaponOwned(w)) return true; return false; } }
 
     }

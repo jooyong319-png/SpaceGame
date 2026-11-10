@@ -2791,3 +2791,21 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 호송대 호출	Calls convoy
 주포 ×1.5	Main gun ×1.5
 <size=10><color=#7fe0a0>연료</color></size>	<size=10><color=#7fe0a0>Fuel</color></size>
+★ 강화 방향	★ Upgrade Path
+주포 강화 · 보조 무기 강화 중 하나 선택 · 선택 전엔 아래 칸 숨김	Pick main gun or sub-weapons · tiles below stay hidden until you pick
+주포 하나를 끝까지 · 보조 무기 칸 잠김 · 드론 · 블랙홀은 그대로	One main gun all the way · sub-weapon tiles locked · drones and black holes stay
+<size=20><b><color=#ffdf95>강화 방향</color></b></size>	<size=20><b><color=#ffdf95>Upgrade Path</color></b></size>
+<size=17><b><color=#ffdf95>주포 강화</color></b></size>	<size=17><b><color=#ffdf95>Main Gun</color></b></size>
+<size=17><b><color=#ffdf95>보조 무기 강화</color></b></size>	<size=17><b><color=#ffdf95>Sub-weapons</color></b></size>
+<color=#c8d0dc>주포 하나를 끝까지\n주포 형태 · 전용 칸 공개</color>	<color=#c8d0dc>One main gun all the way\nUnlocks gun forms and its own tiles</color>
+<color=#c8d0dc>보조 무기 여럿 장착\n공격 시 확률로 함께 발동</color>	<color=#c8d0dc>Equip several sub-weapons\nEach can fire along with your shots</color>
+강화 방향	Upgrade Path
+선택	Pick
+<color=#ffdf95>눌러서 선택</color>	<color=#ffdf95>Click to pick</color>
+ 항로를 열면 선택</color>	 route opens the pick</color>
+선택 가능	Ready to pick
+★ 주포 강화	★ Main Gun
+★ 보조 무기 강화	★ Sub-weapons
+<size=12><color=#ff9b8f>선택 무료 · 한 번 고르면 되돌릴 수 없음</color></size>	<size=12><color=#ff9b8f>Free · this choice can't be undone</color></size>
+<color=#c8d0dc>주포 형태 · 전용 칸 공개\n보조 무기 칸 잠김</color>	<color=#c8d0dc>Unlocks gun forms and its own tiles\nSub-weapon tiles locked</color>
+<color=#c8d0dc>보조 무기 여럿 장착\n주포 전용 칸 잠김</color>	<color=#c8d0dc>Equip several sub-weapons\nMain-gun tiles locked</color>
