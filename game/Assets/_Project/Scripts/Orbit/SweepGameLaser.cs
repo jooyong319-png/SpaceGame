@@ -33,17 +33,17 @@ namespace SalvageRun.Orbit
                 float k = (float)sim.LzBeamLeft, fade = Mathf.Clamp01(k * 5f);          // 끝무렵 가늘어지며 꺼진다
                 bool awk = sim.R.lzAwkT > 0;                                                 // ✨ 천공광 — 금빛
                 Color body = awk ? new Color(1f, 0.78f, 0.38f) : LzCol, hot = awk ? new Color(1f, 0.96f, 0.82f) : new Color(1f, 0.9f, 0.96f);
-                float w = (float)(sim.LzHalfW / PxPerUnit) * 2f * (awk ? 1f : 1.6f), t = Time.time,   /* 11-08 평소 빔은 판정(9px)보다 굵게 그린다 — 가늘어 보였다 */ jit = 1f + 0.08f * Mathf.Sin(t * 47f) + 0.05f * Mathf.Sin(t * 83f);
+                float w = (float)(sim.LzHalfW / PxPerUnit) * 2f, t = Time.time, jit = 1f + 0.03f * Mathf.Sin(t * 23f);   // 11-10 사장님 「처음부터 너무 큼 · 깨지는 느낌」 — 그림 폭 = 판정 폭 (전: 판정 × 1.6 × 안개 5.5 = 화면 350px 넘음) · 떨림 줄임
                 // 🎨 11-08 사장님 「레이저 연출이 너무 별로」 — 층 나누기: 바깥 안개 · 색 몸통 · 흰 심 · 달리는 빛 · 맞는 자리 불꽃
-                var haze = Add(pixel, m, 0.05f, new Color(body.r, body.g, body.b, 0.16f * fade), 8, life); haze.a = m; haze.b = far; haze.size = w * 5.5f * jit * fade;
-                var mid = Add(pixel, m, 0.05f, new Color(body.r, body.g, body.b, 0.7f * fade), 8, life); mid.a = m; mid.b = far; mid.size = w * 2.2f * jit * fade;
-                var core = Add(pixel, m, 0.05f, new Color(hot.r, hot.g, hot.b, fade), 8, life); core.a = m; core.b = far; core.size = w * 0.9f * fade;
+                var haze = Add(pixel, m, 0.05f, new Color(body.r, body.g, body.b, 0.16f * fade), 8, life); haze.a = m; haze.b = far; haze.size = w * 1.9f * jit * fade;
+                var mid = Add(pixel, m, 0.05f, new Color(body.r, body.g, body.b, 0.7f * fade), 8, life); mid.a = m; mid.b = far; mid.size = w * 1.0f * jit * fade;
+                var core = Add(pixel, m, 0.05f, new Color(hot.r, hot.g, hot.b, fade), 8, life); core.a = m; core.b = far; core.size = w * 0.4f * fade;
                 var dir = (far - m); float len = dir.magnitude; dir /= Mathf.Max(0.001f, len);
                 for (int q = 0; q < 4; q++)
                 {   // 빔을 따라 바깥으로 달리는 빛 덩어리 넷
                     float ph = Mathf.Repeat(t * 1.9f + q * 0.25f, 1f), a0 = ph * len, seg = len * 0.07f;
                     var pa = m + dir * a0; var pb = m + dir * Mathf.Min(len, a0 + seg);
-                    var pu = Add(pixel, pa, 0.05f, new Color(1f, 1f, 1f, 0.9f * fade * (1 - 0.6f * ph)), 8, life); pu.a = pa; pu.b = pb; pu.size = w * 2.4f * fade;
+                    var pu = Add(pixel, pa, 0.05f, new Color(1f, 1f, 1f, 0.9f * fade * (1 - 0.6f * ph)), 8, life); pu.a = pa; pu.b = pb; pu.size = w * 0.6f * fade;
                 }
                 // 포구 — 맥동하는 빛 두 겹
                 Add(glow, m, (1.1f + 0.25f * Mathf.Sin(t * 30f)) * u, new Color(body.r, body.g, body.b, 0.55f * fade), 7, life).sr.sortingOrder = 150;

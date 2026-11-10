@@ -161,4 +161,38 @@ static class Worth
             }
         }
     }
+
+    // 🔫 11-10 사장님 「주무기(형태)가 초반에 너무 셈 · 바꾸는 순간 말이 안 되는 성능」 — 같은 상태 · 같은 난수로 보조 무기 길 / 주포만(형태 없음) / 형태 여섯의 판 벌이 · 관문 한 방
+    public static void Forms(int reps)
+    {
+        int[] stages = { 1, 2, 3, 5, 7 };
+        var snaps = new List<(int bill, SweepState s, SweepMeta m)>();
+        int si = 0;
+        Program.ShopHook = sim =>
+        {
+            if (si >= stages.Length) return true;
+            if (sim.S.bill >= stages[si] && sim.BranchOpen | sim.GeneralChosen) { snaps.Add((sim.S.bill, (SweepState)Clone(sim.S), (SweepMeta)Clone(sim.M))); si++; }
+            return si >= stages.Length;
+        };
+        Program.RunQuiet(8);
+        Program.ShopHook = null;
+        Console.WriteLine("FORM	bill	planet	path	earn	x_vs_main	gateShot");
+        foreach (var (bill, s, m) in snaps)
+        {
+            double Avg(SweepState st) { double t = 0; for (int k = 1; k <= reps; k++) t += PlayOne(Make(st, m, 1000 + k), k); return t / reps; }
+            SweepState Strip() { var c = (SweepState)Clone(s); c.genPick = false; for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.IsGeneralCombat(SweepSim.Nodes[i].id) || SweepSim.IsMainGunNode(SweepSim.Nodes[i].id)) c.lv[i] = 0; c.lv[SweepSim.NodeAt("t_main")] = 1; return c; }
+            var probe = Make(s, m, 1); string pl = SweepSim.Orbits[probe.MaxOrbit].name;
+            Console.WriteLine($"RAD	{bill + 1}	{pl}	c_rad={s.lv[SweepSim.NodeAt("c_rad")]}	ClawR={probe.ClawR:0}	laserHalfW={probe.LzHalfW:0}	pulseR={probe.ClawR:0}");
+            var main = Strip(); double eMain = Avg(main);
+            double eGen = Avg(s);
+            Console.WriteLine($"FORM	{bill + 1}	{pl}	보조 무기 길(봇)	{eGen:0}	{eGen / Math.Max(1, eMain):0.00}	{Make(s, m, 1).GateShotDmg:0.0}");
+            Console.WriteLine($"FORM	{bill + 1}	{pl}	주포만	{eMain:0}	1.00	{Make(main, m, 1).GateShotDmg:0.0}");
+            for (int f = 2; f < SweepSim.FormNode.Length; f++)
+            {
+                var c = Strip(); c.lv[SweepSim.NodeAt(SweepSim.FormNode[f])] = 1;
+                double e = Avg(c);
+                Console.WriteLine($"FORM	{bill + 1}	{pl}	{SweepSim.SpareName(f)}	{e:0}	{e / Math.Max(1, eMain):0.00}	{Make(c, m, 1).GateShotDmg:0.0}");
+            }
+        }
+    }
 }
