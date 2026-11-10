@@ -81,6 +81,26 @@ static class Program
             }
             return;
         }
+        if (double.TryParse(Environment.GetEnvironmentVariable("INFLATE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var infk)) SweepSim.InflateK = infk;   // 💸 11-10 물가 상승 시험 (예: INFLATE=0.004)
+        if (args.Length > 0 && args[0] == "count")
+        {   // 🔢 11-10 칸 수 · 단계 합 (항로 · 없앤 칸 빼고 · 무한 칸은 따로)
+            int nodes = 0, routes = 0, inf = 0; long lv = 0; var big = new List<string>();
+            for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (SweepSim.Retired(i)) continue; if (nd.id.StartsWith("p_")) { routes++; continue; } if (nd.max >= 100) { inf++; big.Add(nd.id + ":" + nd.max); continue; } nodes++; lv += nd.max; }
+            Console.WriteLine($"칸 {nodes} · 단계 합 {lv} · 항로 {routes} · 무한(100단계+) {inf} {string.Join(",", big)}");
+            return;
+        }
+        if (args.Length > 0 && args[0] == "zoneprice")
+        {   // 💸 11-10 그 행성에서 새로 열리는 칸(Zone == z)만 — 첫 단계 값 가운데 · 가장 싼 · 가장 비싼 · 칸 수 · 그 행성 칸 끝까지 합
+            for (int z = 0; z < SweepSim.OrbitOrder.Length; z++)
+            {
+                var sim = new SweepSim(null, null, 1); sim.S.planets = 0; for (int q = 0; q <= z; q++) sim.S.planets |= 1 << SweepSim.OrbitOrder[q];
+                var first = new List<double>(); double sum = 0;
+                for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (SweepSim.Zone[i] != z || nd.id.StartsWith("p_") || SweepSim.Retired(i)) continue; first.Add(sim.CostOf(i, 0)); for (int l = 0; l < Math.Min(nd.max, 30); l++) sum += sim.CostOf(i, l); }
+                if (first.Count == 0) continue; first.Sort();
+                Console.WriteLine($"ZP	{z}	{SweepSim.Orbits[SweepSim.OrbitOrder[z]].name}	{first.Count}	{first[0]:0}	{first[first.Count / 2]:0}	{first[first.Count - 1]:0}	{sum:0}");
+            }
+            return;
+        }
         if (args.Length > 0 && args[0] == "maxcost")
         {   // 💸 11-08 사장님 「사면 살수록 비싸지는 것 빼면 제일 비싼 스킬」 — 물가 1배 · 구역 z 기준 · 칸 하나 끝까지(무한 칸은 20단계까지)
             for (int z = 0; z < SweepSim.OrbitOrder.Length; z++)
