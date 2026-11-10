@@ -187,6 +187,7 @@ static class Worth
             double eGen = Avg(s);
             Console.WriteLine($"FORM	{bill + 1}	{pl}	보조 무기 길(봇)	{eGen:0}	{eGen / Math.Max(1, eMain):0.00}	{Make(s, m, 1).GateShotDmg:0.0}");
             Console.WriteLine($"FORM	{bill + 1}	{pl}	주포만	{eMain:0}	1.00	{Make(main, m, 1).GateShotDmg:0.0}");
+            foreach (var wid in new[] { "w_orb", "w_whip" }) { var c = Strip(); c.lv[SweepSim.NodeAt("t_main")] = 0; c.genPick = true; c.lv[SweepSim.NodeAt(wid)] = 1; double e = Avg(c); Console.WriteLine($"FORM	{bill + 1}	{pl}	무기 1 · {wid}	{e:0}	{e / Math.Max(1, eMain):0.00}	-"); }
             for (int f = 2; f < SweepSim.FormNode.Length; f++)
             {
                 var c = Strip(); c.lv[SweepSim.NodeAt(SweepSim.FormNode[f])] = 1;
