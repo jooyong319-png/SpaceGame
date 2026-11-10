@@ -380,7 +380,7 @@ namespace SalvageRun.Orbit
         void OrbFuelLcd()
         {
             var R = sim.R;
-            var r = new Rect(12, RefH - 52, 190, 42);
+            var r = new Rect(12, RefH - 58, 206, 48);   // 11-10 사장님 「연료 부분 좀 더 부각」 — 높이 42 → 48
             Lcd(r, game.creditPulse);
             if (Event.current.type == EventType.Repaint) ScreenOverlay.CalmHere(r);   // 🖥 액정 안쪽은 CRT 줄을 약하게 (대사창처럼) — 모서리라 숫자 · 연료 칸이 눌려 보였다
             CreditScreen = new Vector2((r.x + 16) * scale, Screen.height - (r.y + 11 + oy) * scale);
@@ -395,22 +395,22 @@ namespace SalvageRun.Orbit
             if (fuelRun != R) { fuelRun = R; fuelLast = -1; fuelFlash = 0; }   // 새 판에 연료가 차는 걸 획득으로 보지 않게 (GPT)
             if (fuelLast >= 0 && fs > fuelLast + 0.05f) fuelFlash = 0.25f;
             fuelLast = fs; if (Event.current.type == EventType.Repaint) fuelFlash -= Time.unscaledDeltaTime;
-            float y = r.y + 27;
-            Lbl(new Rect(r.x + 7, y - 4, 30, 14), Loc.T("<size=9><color=#5fa37d>연료</color></size>"), label);
-            Color on = low ? new Color(1f, 0.36f, 0.29f) : saving ? new Color(0.45f, 0.95f, 0.55f) : new Color(1f, 0.77f, 0.35f);   // 6초 아래면 절약 중이어도 빨강 (GPT)
+            float y = r.y + 29;
+            Lbl(new Rect(r.x + 7, y - 4, 30, 14), Loc.T("<size=10><color=#7fe0a0>연료</color></size>"), label);
+            Color on = low ? new Color(1f, 0.36f, 0.29f) : saving ? new Color(0.45f, 0.9f, 1f) : new Color(0.42f, 0.95f, 0.5f);   // 11-10 사장님 「연료색으로 약간 초록스러운」 — 연료 = 초록 · 절약 중 = 청록 · 6초 아래 빨강   // 6초 아래면 절약 중이어도 빨강 (GPT)
             if (low && !reduceMotion) on *= 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 7.85f);   // 0.8초 주기 약하게 (게이지만)
             if (fuelFlash > 0) on = Color.Lerp(on, Color.white, fuelFlash / 0.25f * 0.7f);
             on.a = 1;
-            float cx = r.x + 34, cw = 10, gap = 2;
+            float cx = r.x + 34, cw = 12, gap = 2;
             for (int i = 0; i < 10; i++)
             {
-                var c = new Rect(cx + i * (cw + gap), y - 1, cw, 9);
-                GUI.color = new Color(0.1f, 0.16f, 0.12f); GUI.DrawTexture(c, white);
+                var c = new Rect(cx + i * (cw + gap), y - 2, cw, 12);
+                GUI.color = new Color(0.08f, 0.17f, 0.11f); GUI.DrawTexture(c, white);
                 float part = Mathf.Clamp01(fk * 10 - i);                         // 마지막 채워진 칸만 부드럽게 줄어든다
-                if (part > 0) { GUI.color = on; GUI.DrawTexture(new Rect(c.x, c.y, c.width * part, c.height), white); }
+                if (part > 0) { GUI.color = on; GUI.DrawTexture(new Rect(c.x, c.y, c.width * part, c.height), white); GUI.color = new Color(1, 1, 1, 0.3f); GUI.DrawTexture(new Rect(c.x, c.y, c.width * part, 2), white); }   // 윗면 빛
             }
             GUI.color = Color.white;
-            Lbl(new Rect(cx + 10 * (cw + gap) + 2, y - 5, 36, 16), "<size=10><color=" + (low ? "#ff6a5a" : "#e9e3d6") + ">" + Mathf.CeilToInt(fs) + Loc.T("초") + "</color></size>", label);
+            Lbl(new Rect(cx + 10 * (cw + gap) + 1, y - 5, 40, 18), "<size=12><color=" + (low ? "#ff6a5a" : "#bff5cf") + ">" + Mathf.CeilToInt(fs) + Loc.T("초") + "</color></size>", label);
             // 바로 위 한 줄 — 폭주 · 주사위 · 절약
             var tags = fuelTags; tags.Clear();
             if (sim.Part("rampage") > 0) tags.Add("<color=" + (sim.RampK < 1 ? "#ff9b8f" : "#ffb36b") + ">" + Loc.T("폭주") + " ×" + sim.RampK.ToString("0.0") + "</color>");

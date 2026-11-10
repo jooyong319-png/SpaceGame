@@ -2790,3 +2790,4 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 보급선 호출	Calls supply ship
 호송대 호출	Calls convoy
 주포 ×1.5	Main gun ×1.5
+<size=10><color=#7fe0a0>연료</color></size>	<size=10><color=#7fe0a0>Fuel</color></size>
