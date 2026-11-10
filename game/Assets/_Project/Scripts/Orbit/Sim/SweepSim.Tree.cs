@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit.Sim
         // ───────────────────────── 트리
         public const double CostMul = 3.8;                                   // 💰 10-19 사장님 소감 10 「값이 너무 비싼데 성능이 구려」 4.5 → 3.8 · 09-26 「아직도 너무 싸」 — 칸 값 전체 배수                                   // 💰 09-26 사장님 「아직도 너무 싸」 — 칸 값 전체 배수 (봇으로 맞춤)
         public double CostOf(int i, int l) => CostAt(i, l);                   // 봇 · 시험용 — 지금 상태에서 i 칸 l 단계 값
-        double CostAt(int i, int l) { var n = Nodes[i]; return Math.Ceiling(CostMul * ZoneCostK[Math.Min(ZoneOpen, ZoneCostK.Length - 1)] * EffFirst(i) * Math.Pow(n.mult, l) * (1 - 0.15 * Cr(2)) * (1 - 0.05 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" ? BhCostK : 1) * Inflation); }
+        double CostAt(int i, int l) { var n = Nodes[i]; return Math.Ceiling(CostMul * ZoneCostK[Math.Max(0, Math.Min(Zone[i], ZoneCostK.Length - 1))] * EffFirst(i) * Math.Pow(n.mult, l) * (1 - 0.15 * Cr(2)) * (1 - 0.05 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" ? BhCostK : 1) * Inflation); }
         // 💸 10-17 사장님 「구매할수록 점점 비싸지게」 — 이번 회사에서 산 단계 수만큼 모든 칸 값이 오른다 (벌이가 곱으로 불어나 값을 앞지르던 것)
         public static double InflateK = 0.002;   // 💸 11-10 사장님 「스킬 값이 너무 싸짐 · 다 찍힘」 → 물가 다시 켬 0.2% (봇 bal 20: 끝 147 → 187분 · 파산 2.0 → 3.0 · 20/20 완주)   // 💸 11-08 사장님 「스킬 비싸지는 건 빼도 될 것 같다」 — 물가 상승 끔 (전 0.008 · 10-19 0.012 → 0.008)
         double Inflation { get { if (infS != S) { infS = S; infN = -1; } if (infN < 0) { infN = 0; foreach (var v in S.lv) infN += Math.Max(0, v); } return Math.Pow(1 + InflateK, infN); } }
