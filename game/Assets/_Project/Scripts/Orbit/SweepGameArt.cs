@@ -391,10 +391,13 @@ namespace SalvageRun.Orbit
             }
         }
 
-        void Burst(Vector3 at, Color c, int n, float speed)
+        void Burst(Vector3 at, Color c, int n, float speed, float delay = 0)
         {
             for (int i = 0; i < n && fx.Count < 900; i++)
-                Add(pixel, at, Random.Range(0.05f, 0.1f), Color.Lerp(c, Color.white, Random.value * 0.3f), 0, Random.Range(0.35f, 0.8f)).v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(speed * 0.25f, speed));
+            {
+                var p = Add(pixel, at, Random.Range(0.05f, 0.1f), Color.Lerp(c, Color.white, Random.value * 0.3f), 0, Random.Range(0.35f, 0.8f));
+                p.v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(speed * 0.25f, speed)); p.age = -delay;   // delay — 탄이 닿을 때 튄다
+            }
         }
 
         void UpdateFx(float dt)

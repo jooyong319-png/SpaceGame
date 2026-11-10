@@ -13,9 +13,12 @@ namespace SalvageRun.Orbit
 
         void Consume()
         {
-            while (sim.Events.Count > 0)
+            LateBegin();                                                         // 🎯 11-10 탄이 닿을 때 터지게 (SweepGameLate.cs)
+            while (sim.Events.Count > 0) { var e = sim.Events.Dequeue(); if (!LateHold(e)) PlayEv(e); }
+        }
+        void PlayEv(SwEvent e)
+        {
             {
-                var e = sim.Events.Dequeue();
                 if ((e.kind == SwEv.Laser || e.kind == SwEv.Vac || e.kind == SwEv.Shell && e.k == 0 || e.kind == SwEv.Rail || e.kind == SwEv.Bolt) && sim.R != null && !sim.R.over
                     && (e.kind != SwEv.Bolt || e.v < 0.5)                                     // 번개는 첫 줄기만 — 튀는 줄기까지 포구에서 뻗으면 화면을 가르는 선이 됐다 (09-25)
                     && (curW > 0 || System.Math.Abs(e.x - sim.ShipX) < 2 && System.Math.Abs(e.y - sim.ShipY) < 2))   // 무기 포대가 쏘는 중이면 늘 그 포구에서
@@ -50,7 +53,7 @@ namespace SalvageRun.Orbit
                         PulseBolt(at, spot ? 0 : (float)e.v, e.k == 1);   // ⚡ 10-18 사장님 시안 B · B-1 — 펄스 볼트 (범위가 있으면 굵게 + 범위만큼 충격 고리)
                         if (e.k == 1)
                         {
-                            Burst(at, new Color(0.6f, 1f, 0.92f), spot ? 3 : 5, 2.2f);   // 불똥은 청록으로 (소리 · 흔들림은 PulseBolt 가)
+                            Burst(at, new Color(0.6f, 1f, 0.92f), spot ? 3 : 5, 2.2f, PulseFly);   // 불똥은 청록으로 (소리 · 흔들림은 PulseBolt 가)
                         }
                         break;
                     }
@@ -444,7 +447,7 @@ namespace SalvageRun.Orbit
             var muzzle = MuzzleNow();
             float pg = PowGrow();   // 💥 11-05 사장님 「처음엔 답답 → 점점 도파민」 — 위력 1 → 10 따라 0 → 1 (그림만)
             float rw = radiusPx / PxPerUnit, fat = (1 + Mathf.Clamp01(radiusPx / 80f)) * (0.8f + 0.8f * pg);   // 범위가 클수록 굵게 (최대 2배) · 위력이 오를수록 0.8 → 1.6배
-            const float Fly = 0.09f;
+            const float Fly = PulseFly;
             var teal = new Color(0.55f, 1f, 0.92f, 1f);
             Add(glow, muzzle, 0.5f * fat, new Color(0.5f, 1f, 0.9f, 0.7f), 7, 0.07f);                                            // 포구 번쩍
             var halo = Add(pixel, muzzle, 0.05f, new Color(0.35f, 0.95f, 0.85f, 0.45f), 9, Fly + 0.05f); halo.a = muzzle; halo.b = at; halo.size = 0.16f * fat;   // 빛 꼬리
@@ -468,7 +471,7 @@ namespace SalvageRun.Orbit
         void ScatterFx(Vector3 at, float radiusPx, bool hit)
         {
             var muzzle = MuzzleNow();
-            float rw = radiusPx / PxPerUnit; var col = new Color(1f, 0.8f, 0.25f); const float fly = 0.11f;
+            float rw = radiusPx / PxPerUnit; var col = new Color(1f, 0.8f, 0.25f); const float fly = ScatterFly;
             Add(glow, muzzle, 1.1f, new Color(1f, 0.85f, 0.4f, 0.95f), 7, 0.1f);                    // 포구 불꽃
             Star(muzzle, new Color(1f, 0.9f, 0.55f), 0.7f, 8, 0.09f);
             for (int i = 0; i < 8; i++)
@@ -493,7 +496,7 @@ namespace SalvageRun.Orbit
         void HarpoonFx(int hits)
         {
             var muzzle = MuzzleNow();
-            var path = sim.HarpoonPath;
+            System.Collections.Generic.IList<double> path = harpUse < harpFrame.Count ? harpFrame[harpUse++] : (System.Collections.Generic.IList<double>)sim.HarpoonPath;   // 11-10 발마다 제 경로 (작살 폭우 · GPT)
             var pts = new System.Collections.Generic.List<Vector3> { muzzle };
             for (int i = 2; i + 1 < path.Count; i += 2) pts.Add(PxToWorld(path[i], path[i + 1]));
             pts.Add(muzzle);                                                                                  // 돌아오기
@@ -503,7 +506,7 @@ namespace SalvageRun.Orbit
             for (int s = 0; s + 1 < pts.Count; s++)
             {
                 bool back = s == pts.Count - 2;
-                float T = s == 0 ? 0.12f : back ? 0.24f : 0.08f;
+                float T = s == 0 ? HarpFirst : back ? 0.24f : HarpHop;
                 Vector3 a = pts[s], b = pts[s + 1], ab = b - a, nrm = new Vector3(-ab.y, ab.x, 0).normalized;
                 float bend = back ? 0.55f : s == 0 ? 0.08f : 0.28f;                                           // 꺾여 날기 — 돌아올 땐 크게 휜다
                 var ctl = (a + b) / 2 + nrm * ab.magnitude * bend * (s % 2 == 0 ? 1 : -1);

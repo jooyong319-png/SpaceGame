@@ -28,8 +28,8 @@ namespace SalvageRun.Orbit.Sim
         public const double GateK0 = 7.5, GateRuns0 = 1.2;   // 09-28 사장님 「아슬아슬하게 — 300까지」: ≈100 → ≈300 (위력 3 = 한 방 4, 자동 빔만으론 한 판 240 — 눌러 줘야 깬다)
         public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * Lv("c_double") + Part("dbl"));   // 🛰 처음 뜰 때 「지금 한 판 피해 × GateRuns」로 정한다 (11-09 옛 주석 × 6 을 고침)
         public const double GateRuns = 4;                                     // 👾 11-10 사장님 「관문 체력 대폭 늘리고」 — 1.6 → 4 (주포 한 판 피해 × 4 · HP 바 줄 수도 그만큼)
-        /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 지금 주포 초당 피해 × 0.5초 (GPT · 초당 2줄 안팎) · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
-        public int GateLines { get { if (S.gateLines <= 0) { double dps = GateShotDmg / Math.Max(0.05, Gap); S.gateLines = (int)Math.Max(1, Math.Min(300, Math.Ceiling(GateMax / Math.Max(1e-9, dps * 0.5)))); } return S.gateLines; } }
+        /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 주포 세 방 · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
+        public int GateLines { get { if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 — 줄 하나 = 주포 세 방 (전: 0.5초치 = 거의 한 방)
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
         public double GateLeft { get { if (GateMulti) return GateLeft3; var g = GateJunk; return g != null ? Math.Max(0, (double)g.hp / Math.Max(1, g.max)) : S.gateFrac; } }
         public int TileCap => 3 + ZoneOpen;                                      // 🛰 행성 한도 — 지구 한 줄 세 칸, 관문 하나마다 한 칸 더

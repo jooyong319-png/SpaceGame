@@ -6,10 +6,32 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     // 👾 11-10 관문 HP 바 (사장님 「실드가 부숴지면 위에 HP 바 · ×100 처럼 피가 파파파박」 · GPT 레시피 · 시안 content/bosshp_mock.html 컨펌)
-    //    줄 하나 = 판 피해 약 0.5초치 (SweepSim.GateLines · 관문이 뜰 때 정함) → 초당 2줄 안팎. 줄이 넘어가면 ×N 즉시 · 흰 잔상 0.08초 뒤 0.18초 추격 · 바만 2px 흔들림 · 흰 선 · 파편.
+    //    줄 하나 = 주포 세 방 (SweepSim.GateLines · 관문이 뜰 때 정함 · 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」). 맞을 때마다 색 바가 줄고 흰 잔상이 0.12초 뒤 따라온다 · 줄이 넘어가면 ×N 즉시 · 바만 2px 흔들림 · 흰 선 · 파편.
     public partial class SweepHud
     {
         static readonly Color[] BossCols = { new Color(1f, 0.48f, 0.27f), new Color(1f, 0.76f, 0.29f), new Color(0.88f, 0.32f, 0.42f) };   // 밝기가 비슷한 세 색 순환
+        double bossShown = -1, bossRealPrev = -1; readonly double[] b3Shown = { -1, -1, -1 };
+        float gateTagA = 1;
+        Junk bossGate; int bossLines; string bossNm;
+        readonly List<Vector2> bossHist = new List<Vector2>(); readonly List<Vector2>[] b3Hist = { new List<Vector2>(), new List<Vector2>(), new List<Vector2>() };
+        /// <summary>🎯 11-10 탄이 닿을 때 줄게 — 지난 값들 중 「탄 나는 시간」 전 것을 보인다 (GPT · 막타 때 바가 먼저 비던 것)</summary>
+        double LateVal(List<Vector2> h, double raw)
+        {
+            float now = Time.time, d = game.LateDelay;
+            if (Event.current.type == EventType.Repaint) { h.Add(new Vector2(now, (float)raw)); while (h.Count > 2 && h[1].x <= now - 0.4f) h.RemoveAt(0); }
+            if (d <= 0 || h.Count == 0) return raw;
+            for (int i = h.Count - 1; i >= 0; i--) if (h[i].x <= now - d) return h[i].y;
+            return h[0].y;
+        }
+        /// <summary>🛰 관문 이름표 — 조준점이 24px 안이면 0.22, 70px 밖이면 1 (0.15초쯤 걸려 바뀜)</summary>
+        float GateTagAlpha(Rect gr)
+        {
+            var R = sim.R; if (R == null || R.over) return gateTagA = 1;
+            Vector3 sp = game.WorldToScreen(game.PxToWorld(R.ax, R.ay)); float mx = sp.x / scale, my = (Screen.height - sp.y) / scale - oy;
+            float dx = Mathf.Max(0, Mathf.Max(gr.x - mx, mx - gr.xMax)), dy = Mathf.Max(0, Mathf.Max(gr.y - my, my - gr.yMax)), dd = Mathf.Sqrt(dx * dx + dy * dy);
+            if (Event.current.type == EventType.Repaint) gateTagA = Mathf.MoveTowards(gateTagA, Mathf.Lerp(0.22f, 1f, Mathf.InverseLerp(24, 70, dd)), Time.unscaledDeltaTime * 6);
+            return gateTagA;
+        }
         float bossLag = 1, bossLagHold, bossShake, bossFlash, bossPop, bossIn, bossSndT; int bossSeen = -1, bossBreaks;
         struct BossShard { public Vector2 p, v; public float t; }
         readonly List<BossShard> bossShards = new List<BossShard>();
@@ -17,24 +39,29 @@ namespace SalvageRun.Orbit
         /// <summary>👾 위 가운데 큰 HP 바 — 관문이 풀려 있을 때만 (방어막 동안은 관문 위 작은 이름표 그대로)</summary>
         void BossBar()
         {
-            var gj = sim.GateJunk;
-            if (gj == null || !sim.GateReady) { bossSeen = -1; bossShards.Clear(); for (int q = 0; q < 3; q++) { b3Seen[q] = -1; b3PrevHp[q] = 0; } b3Sel = -1; return; }
-            if (sim.GateMulti) { BossBars3(); return; }
-            int lines = sim.GateLines;
-            double left = Math.Max(0, (double)gj.hp / Math.Max(1, gj.max)) * lines;
+            var gj = sim.GateJunk; bool dying = false;
+            if (gj == null && bossGate != null && game.LateGateDie) { gj = bossGate; dying = true; }   // 막타 — 파괴 연출이 뜰 때까지 바를 남긴다
+            if (gj == null || !dying && !sim.GateReady) { bossGate = null; bossHist.Clear(); for (int q = 0; q < 3; q++) b3Hist[q].Clear(); bossSeen = -1; bossShown = -1; bossRealPrev = -1; for (int q = 0; q < 3; q++) b3Shown[q] = -1; bossShards.Clear(); for (int q = 0; q < 3; q++) { b3Seen[q] = -1; b3PrevHp[q] = 0; } b3Sel = -1; return; }
+            if (!dying && sim.GateMulti) { BossBars3(); return; }
+            if (gj != bossGate) { bossGate = gj; bossHist.Clear(); }
+            int lines = dying ? bossLines : (bossLines = sim.GateLines);
+            double real = LateVal(bossHist, dying ? 0 : Math.Max(0, (double)gj.hp / Math.Max(1, gj.max)) * lines);
+            if (bossShown < 0 || real > bossShown) bossShown = real; else if (Event.current.type == EventType.Repaint) bossShown = Math.Max(real, bossShown - Math.Max(4, (bossShown - real) * 14) * Time.unscaledDeltaTime);   // 👾 11-10 던파처럼 — 색 바는 빠르게 따라가되 한꺼번에 여러 줄이 깎이면 줄이 연달아 넘어가는 게 보인다
+            if (Event.current.type == EventType.Repaint) { if (bossRealPrev >= 0 && real < bossRealPrev - 1e-6) bossLagHold = Mathf.Max(bossLagHold, 0.12f); bossRealPrev = real; }   // 맞을 때마다 흰 잔상이 0.12초 머문 뒤 따라온다 (전엔 줄이 넘어갈 때만)
+            double left = bossShown;
             int L = Math.Max(1, (int)Math.Ceiling(left - 1e-9)); float f = left <= 0 ? 0 : (float)(left - (L - 1));
             bool rep = Event.current.type == EventType.Repaint; float dt = rep ? Time.unscaledDeltaTime : 0;
             if (bossSeen < 0) { bossSeen = L; bossLag = f; bossIn = 0; bossFlash = 0.08f; }
             if (L < bossSeen)
             {   // 줄이 넘어감
                 int broke = bossSeen - L; bool ten = (bossSeen - 1) / 10 != (L - 1) / 10; bossSeen = L; bossBreaks += broke;   // ten = 10줄 경계를 지났나 (여러 줄을 한꺼번에 깎아도 · GPT)
-                bossLag = 1; bossLagHold = 0.08f; bossShake = 0.06f; bossFlash = 0.06f; bossPop = 0.12f;
+                bossLag = 1; bossLagHold = Mathf.Max(bossLagHold, 0.08f); bossShake = 0.06f; bossFlash = 0.06f; bossPop = 0.12f;
                 for (int b = 0; b < Math.Min(3, broke); b++) for (int i = 0; i < 5; i++) bossShards.Add(new BossShard { p = new Vector2(f, UnityEngine.Random.Range(0.2f, 0.8f)), v = new Vector2(UnityEngine.Random.Range(-120f, 120f), UnityEngine.Random.Range(-150f, -60f)), t = 0 });
                 if (Time.unscaledTime - bossSndT > 0.125f) { bossSndT = Time.unscaledTime; OrbitSfx.PlayPitch("break", 0.45f, 1f + 0.12f * (bossBreaks % 5)); }   // 줄 소리는 초당 8번까지
                 if (ten || L == 1) OrbitSfx.Play("blast", 0.55f);                   // 10줄마다 · 마지막 줄은 묵직하게 — 제한과 따로
             }
             else if (L > bossSeen) { bossSeen = L; bossLag = f; }
-            if (bossLagHold > 0) bossLagHold -= dt; else if (bossLag > f) bossLag = Mathf.Max(f, bossLag - dt / 0.18f);
+            if (bossLagHold > 0) bossLagHold -= dt; else if (bossLag > f) bossLag = Mathf.Max(f, bossLag - dt / 0.45f);
             if (bossLag < f) bossLag = f;
             bossShake -= dt; bossFlash -= dt; bossPop -= dt; bossIn = Mathf.Min(1, bossIn + dt / 0.15f);
 
@@ -42,9 +69,10 @@ namespace SalvageRun.Orbit
             float sx = bossShake > 0 && !reduceMotion ? (Time.frameCount % 2 == 0 ? -2 : 2) : 0;
             var bar = new Rect(vw / 2 - W / 2 + 30 + sx, top, W, H);   // 왼쪽 연료 바 · 돈과 안 겹치게 조금 오른쪽
             // 이름 · 잔여 체력
-            string nm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size> <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>" + (L == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "");
+            if (!dying) bossNm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size> <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>";   // 막타 뒤엔 다음 관문 이름이 되므로 남겨 둔다
+            string nm = bossNm + (L == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "");
             Lbl(new Rect(bar.x, top - 20, W, 20), nm, label);
-            Lbl(new Rect(bar.x, top - 19, W, 20), "<size=11><color=#cfc6b8>" + Loc.T("잔여 체력 ") + KNum.Fmt(Math.Max(0, gj.hp)) + "</color></size>", cost);
+            Lbl(new Rect(bar.x, top - 19, W, 20), "<size=11><color=#cfc6b8>" + Loc.T("잔여 체력 ") + KNum.Fmt(Math.Max(0, Math.Ceiling(real / Math.Max(1, lines) * gj.max - 1e-3))) + "</color></size>", cost);
             // 바 — 검은 테 · 갈색 겉테 · 아래 줄(다음 색 어둡게) · 흰 잔상 · 지금 줄
             GUI.color = new Color(0.42f, 0.29f, 0.21f); GUI.DrawTexture(new Rect(bar.x - 3, bar.y - 3, bar.width + 6, bar.height + 6), white);
             GUI.color = Color.black; GUI.DrawTexture(new Rect(bar.x - 2, bar.y - 2, bar.width + 4, bar.height + 4), white);
@@ -82,8 +110,10 @@ namespace SalvageRun.Orbit
             var Ls = new int[3]; var fs = new float[3]; int hit = -1, near = -1; double best = double.MaxValue;
             for (int i = 0; i < 3; i++)
             {   // 1) 상태만 — 줄 수 · 맞음 · 가까움
-                var g = sim.GateOf(i); if (g == null) { b3Seen[i] = -1; b3PrevHp[i] = 0; continue; }
-                double left = Math.Max(0, (double)g.hp / Math.Max(1, g.max)) * lines;
+                var g = sim.GateOf(i); if (g == null) { b3Seen[i] = -1; b3PrevHp[i] = 0; b3Shown[i] = -1; b3Hist[i].Clear(); continue; }
+                double real = LateVal(b3Hist[i], Math.Max(0, (double)g.hp / Math.Max(1, g.max)) * lines);
+                if (b3Shown[i] < 0 || real > b3Shown[i]) b3Shown[i] = real; else if (rep) b3Shown[i] = Math.Max(real, b3Shown[i] - Math.Max(4, (b3Shown[i] - real) * 14) * dt);   // 👾 던파처럼
+                double left = b3Shown[i];
                 Ls[i] = Math.Max(1, (int)Math.Ceiling(left - 1e-9)); fs[i] = left <= 0 ? 0 : (float)(left - (Ls[i] - 1));
                 if (b3PrevHp[i] > 0 && g.hp < b3PrevHp[i]) hit = i;
                 b3PrevHp[i] = g.hp;
@@ -94,7 +124,7 @@ namespace SalvageRun.Orbit
             if (b3Fade > 0) b3Fade -= dt;
             bool selDead = b3Sel < 0 || b3Sel > 2 || Ls[b3Sel] == 0;
             if (hit >= 0 && hit != b3Sel) { B3Pick(hit, fs); b3Lock = 0.4f; b3Cand = -1; b3DeadT = 0; }
-            else if (hit >= 0 && hit == b3Sel) b3Lock = 0.4f;
+            else if (hit >= 0 && hit == b3Sel) { b3Lock = 0.4f; b3Hold = Mathf.Max(b3Hold, 0.12f); }
             else if (selDead)
             {   // 고른 관문이 깨짐 — 0.3초 파괴 연출 뒤 다음
                 b3DeadT += dt;
@@ -110,12 +140,12 @@ namespace SalvageRun.Orbit
                 if (L < b3Seen[i])
                 {
                     bool ten = (b3Seen[i] - 1) / 10 != (L - 1) / 10; b3Seen[i] = L; bossBreaks++; b3Pop[i] = 0.12f; b3Lag[i] = 1;
-                    if (i == b3Sel) { b3Hold = 0.08f; b3Shake = 0.06f; b3Flash = 0.06f; for (int k = 0; k < 5; k++) bossShards.Add(new BossShard { p = new Vector2(f, UnityEngine.Random.Range(0.2f, 0.8f)), v = new Vector2(UnityEngine.Random.Range(-120f, 120f), UnityEngine.Random.Range(-150f, -60f)), t = 0 }); }
+                    if (i == b3Sel) { b3Hold = Mathf.Max(b3Hold, 0.08f); b3Shake = 0.06f; b3Flash = 0.06f; for (int k = 0; k < 5; k++) bossShards.Add(new BossShard { p = new Vector2(f, UnityEngine.Random.Range(0.2f, 0.8f)), v = new Vector2(UnityEngine.Random.Range(-120f, 120f), UnityEngine.Random.Range(-150f, -60f)), t = 0 }); }
                     if (Time.unscaledTime - bossSndT > 0.125f) { bossSndT = Time.unscaledTime; OrbitSfx.PlayPitch("break", 0.42f, 1f + 0.12f * (bossBreaks % 5)); }
                     if (ten || L == 1) OrbitSfx.Play("blast", 0.5f);
                 }
                 else if (L > b3Seen[i]) { b3Seen[i] = L; b3Lag[i] = f; }
-                if (i == b3Sel) { if (b3Hold > 0) b3Hold -= dt; else if (b3Lag[i] > f) b3Lag[i] = Mathf.Max(f, b3Lag[i] - dt / 0.18f); }
+                if (i == b3Sel) { if (b3Hold > 0) b3Hold -= dt; else if (b3Lag[i] > f) b3Lag[i] = Mathf.Max(f, b3Lag[i] - dt / 0.45f); }
                 else b3Lag[i] = f;
                 if (b3Lag[i] < f) b3Lag[i] = f;
                 b3Pop[i] -= dt;

@@ -143,16 +143,19 @@ namespace SalvageRun.Orbit
             GateDieTick(Time.deltaTime);
             for (int q = 0; q < 3; q++) if (olK[q] != null) { olK[q].enabled = false; olW[q].enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
             int n = 0;
+            bool lateOn = LateShip; if (lateOn) viewOf.Clear();
             for (int i = 0; i < list.Count; i++)
             {
                 var d = list[i];
                 if (d.dead) continue;
                 while (views.Count <= n) { views.Add(Make(junkArt[0], Vector3.zero, 0.2f, Color.white, 10)); attViews.Add(Make(disc, Vector3.zero, 0.1f, Color.white, 12)); }
                 var v = views[n]; var av = attViews[n]; n++;
+                if (lateOn) viewOf[d.id] = n - 1;
+                double dh = lateOn ? LateHit(d) : d.hit;   // 🎯 11-10 탄이 닿을 때 번쩍 (SweepGameLate.cs)
                 v.enabled = true;
                 var pos = PxToWorld(d.x, d.y);
                 // 💥 11-05 사장님 「타격감 좀 잡아보자」 — 맞으면 포대 반대쪽으로 움찔 + 살짝 비틀림 (그림만 · Sim 그대로 · 움직임 줄이기면 끔)
-                float hk = d.hit > 0 && !(hud != null && hud.reduceMotion) ? Mathf.Clamp01((float)(d.hit / 0.12)) : 0f;
+                float hk = dh > 0 && !(hud != null && hud.reduceMotion) ? Mathf.Clamp01((float)(dh / 0.12)) : 0f;
                 if (hk > 0) { var kd = pos - TW(640, 668); kd.z = 0; pos += kd.normalized * (0.09f * hk * hk); }
                 v.transform.position = pos;
                 Sprite s; Color c = Color.white;
@@ -177,11 +180,11 @@ namespace SalvageRun.Orbit
                 if (d.sig == SweepSim.GateSig && sim.GateShielded) c = Color.Lerp(c, new Color(0.35f, 0.8f, 0.95f), 0.45f);   // 👾 11-09 보호막 생성기가 살아 있음 — 청록으로 흐리게
                 if (d.sig == SweepSim.GateSig && sim.GateBreach) c = Color.Lerp(c, new Color(1f, 0.85f, 0.45f), 0.35f + 0.2f * Mathf.Sin(t * 8));   // 👾 보호막 해제 — 피해 ×1.6 (깜빡)
                 if (d.sig == SweepSim.GenSig) c = Color.Lerp(c, new Color(0.45f, 0.95f, 1f), 0.5f + 0.25f * Mathf.Sin(t * 5 + d.grp));   // 👾 생성기 — 청록 맥박
-                if (d.hit > 0) c = Color.white;
+                if (dh > 0) c = Color.white;
                 c.a = (float)d.fade;
                 v.color = c;
                 float r = (float)SweepSim.Types[d.k].r;
-                float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (d.hit > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == SweepSim.GateSig ? (float)SweepSim.GateVis : (float)SweepSim.SigVis(d.sig));   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 · 🛰 관문은 큰 잔해의 세 배 남짓   // 그림은 둘레가 비어 있어 1.3배
+                float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (dh > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == SweepSim.GateSig ? (float)SweepSim.GateVis : (float)SweepSim.SigVis(d.sig));   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 · 🛰 관문은 큰 잔해의 세 배 남짓   // 그림은 둘레가 비어 있어 1.3배
                 if (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel)) size *= 1.6f; if (d.convoy && d.k == SweepSim.Big) size *= 1.25f;   // 🚚 10-19 사장님 「끌고 가는 연료 · 금고를 크게」
                 v.transform.localScale = new Vector3(size / Mathf.Max(0.01f, s.bounds.size.x), size / Mathf.Max(0.01f, s.bounds.size.x) * (px == null && d.k == SweepSim.Fuel ? 1.6f : 1f), 1);
                 v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg + (hk > 0 ? Mathf.Sin(hk * Mathf.PI) * 12f * ((d.id & 1) == 0 ? 1f : -1f) : 0f));
@@ -196,7 +199,7 @@ namespace SalvageRun.Orbit
                 {   // 💥 11-05 사장님 「타격감」 — 깎인 만큼 금이 늘어난다 (1/3 · 2/3 · 거의) · 한 방에 부서지는 건 없음
                     if (crackSpr == null) crackSpr = new[] { null, Crack(1), Crack(2), Crack(3) };
                     while (crackViews.Count < n) crackViews.Add(Make(crackSpr[1], Vector3.zero, 0.1f, Color.white, 12));
-                    if (live && d.max > 1 && d.hp > 0) { hitSeen.TryGetValue(d.id, out double hs); if (d.hit > hs + 0.02) OrbitSfx.PlayPitch("hit", 0.3f, 0.8f + 0.8f * dmg); hitSeen[d.id] = d.hit; }   // 💥 새로 맞음 — 깎일수록 높은 「틱」 (부서지기 직전에 차오른다)
+                    if (live && d.max > 1 && d.hp > 0) { hitSeen.TryGetValue(d.id, out double hs); if (dh > hs + 0.02) OrbitSfx.PlayPitch("hit", 0.3f, 0.8f + 0.8f * dmg); hitSeen[d.id] = dh; }   // 💥 새로 맞음 — 깎일수록 높은 「틱」 (부서지기 직전에 차오른다)
                     var crv = crackViews[n - 1]; int cst = d.max > 1 && d.hp > 0 ? (dmg >= 0.66f ? 3 : dmg >= 0.33f ? 2 : dmg > 0.001f ? 1 : 0) : 0;
                     crv.enabled = false;   // 11-07 사장님 「금 가는 연출 제거」 (전: cst > 0 && d.fade > 0.5 · 맞을 때 「틱」 소리는 그대로)
                     if (crv.enabled)
@@ -204,7 +207,7 @@ namespace SalvageRun.Orbit
                         if (crv.sprite != crackSpr[cst]) crv.sprite = crackSpr[cst];
                         crv.transform.position = pos; crv.transform.rotation = v.transform.rotation;
                         crv.transform.localScale = Vector3.one * size * 0.75f / crv.sprite.bounds.size.x;
-                        crv.color = d.hit > 0.07 ? new Color(1f, 0.97f, 0.85f, (float)d.fade) : new Color(0.86f, 0.74f, 0.6f, 0.8f * (float)d.fade);   // 옅은 금 + 짙은 테두리 (어두운 금은 무늬에 묻혔다) · 맞은 직후만 더 밝게
+                        crv.color = dh > 0.07 ? new Color(1f, 0.97f, 0.85f, (float)d.fade) : new Color(0.86f, 0.74f, 0.6f, 0.8f * (float)d.fade);   // 옅은 금 + 짙은 테두리 (어두운 금은 무늬에 묻혔다) · 맞은 직후만 더 밝게
                         crv.sortingOrder = v.sortingOrder + 1;
                     }
                 }
@@ -218,7 +221,7 @@ namespace SalvageRun.Orbit
                 if (d.att == Att.Ice || d.att == Att.Armor)
                 {   // 원 대신 쓰레기 색 — 얼음 = 하늘빛 · 장갑 = 쇳빛 (09-24)
                     av.enabled = false;
-                    var vc = v.color; if (d.hit <= 0) v.color = Color.Lerp(vc, d.att == Att.Ice ? new Color(0.62f, 0.88f, 1f, vc.a) : new Color(0.55f, 0.6f, 0.7f, vc.a), 0.55f);   // 11-01 맞는 순간은 흰색 그대로 — 색을 섞으면 번쩍임이 묻혔다
+                    var vc = v.color; if (dh <= 0) v.color = Color.Lerp(vc, d.att == Att.Ice ? new Color(0.62f, 0.88f, 1f, vc.a) : new Color(0.55f, 0.6f, 0.7f, vc.a), 0.55f);   // 11-01 맞는 순간은 흰색 그대로 — 색을 섞으면 번쩍임이 묻혔다
                     continue;
                 }
                 else

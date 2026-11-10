@@ -437,6 +437,7 @@ namespace SalvageRun.Orbit.Sim
         public int HarpoonN => 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * Lv("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」)                                    // 한 번에 맞히는 수 (관문에 닿으면 거기서 끝)
         public static double HarpoonDecay = 0.9, HarpoonFirst = 2.5;            // 튈 때마다 남는 피해 · 첫 방 배수 (10-18 사장님 「작살은 첫 1방이 매우 강해야 메리트」)
         public readonly List<double> HarpoonPath = new List<double>();
+        public readonly List<double[]> HarpoonLog = new List<double[]>();   // 그림용 — 쏜 차례대로 경로 (한 프레임 여러 발 · 작살 폭우)
         public static long DbgHarpShot, DbgHarpHit, DbgHarpMiss, DbgRest, DbgFire;               // 📊 봇 진단 — 쏜 수 · 맞힌 수 · 빗나감          // 그림용 — 배 · 맞힌 자리들 (x, y 차례로). 쏠 때마다 새로
         /// <summary>작살이 고를 표적 점수 — 가까울수록 · 비쌀수록 · 깎였을수록 (가장 가까운 것만 고르면 흔한 작은 파편만 맞히고, 단단한 금고엔 피해를 흩뿌렸다 · 봇 10-18)</summary>
         public static double HarpoonBoomK = 4;                                    // 폭발 탱크 · 기폭 장치 점수 배수 — 연쇄 폭발(휩쓸린 것 값 ×2)을 일으켜야 예전 한 줄 관통만큼 번다 (봇 10-18)
@@ -492,6 +493,8 @@ namespace SalvageRun.Orbit.Sim
             DbgHarpShot++; DbgHarpHit += hits.Count; if (hits.Count == 0) DbgHarpMiss++;
             if (hits.Count == 0) { HarpoonPath.Add(r.ax); HarpoonPath.Add(r.ay); }   // 빗나감 — 조준점까지 갔다 돌아온다
             int lp = HarpoonPath.Count - 2;
+            if (HarpoonLog.Count >= 32) HarpoonLog.RemoveAt(0);
+            HarpoonLog.Add(HarpoonPath.ToArray());
             Emit(SwEv.Strike, r.ax, r.ay, hits.Count, hits.Count > 0 ? 1 : 0, null, HarpoonPath[lp], HarpoonPath[lp + 1]);
             if (hits.Count > 0 && crit) Emit(SwEv.Crit, hits[0].x, hits[0].y - 20);
             if (hits.Count > 0) OnHit(1);
@@ -794,7 +797,7 @@ namespace SalvageRun.Orbit.Sim
             Pay(d, src, v, d.x, d.y, true);
             if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 금고 +") + KFmt(v));
             if (d.att == Att.Pouch && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 0, Loc.T("금고 상자 +") + KFmt(v));
-            Emit(SwEv.Broke, d.x, d.y, 0, d.k * 100 + (int)d.att);
+            Emit(SwEv.Broke, d.x, d.y, d.id + 1, d.k * 100 + (int)d.att);   // v = 잔해 번호 + 1 (화면이 탄 닿을 때까지 그림을 남기는 데 씀 · 11-10)
             if (d.k == Fuel && AddFuel(3) > 0) Emit(SwEv.Pop, d.x, d.y, 0, 1, Loc.T("연료 +3초"));
             if (d.k == Tank && r.pend.Count < PendCap && (!redBlast || redGen < RedGenMax)) r.pend.Add(new Blast { x = d.x, y = d.y, t = 0.05, R = TankR, red = true, gen = redBlast ? redGen + 1 : 1 });   // 💥 09-27 사장님 「빨간 폭탄 안 터지는 것도 있나?」 — 연쇄 한도(지구 40)를 넘으면 조용히 안 터졌다. 이제 늘 (렉 막는 건 대기 폭발 수로)
             switch (d.att)
