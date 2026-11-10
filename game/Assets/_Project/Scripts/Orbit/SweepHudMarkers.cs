@@ -18,7 +18,7 @@ namespace SalvageRun.Orbit
         };
 
         /// <summary>🎯 표식 하나 — 월드 좌표(시뮬 px) · 반지름(시뮬 px) · 색 · 아이콘 · 나온 지 · 진행(0~1 · 음수면 없음) · 성공 뒤 시간(음수면 아직) · 블랙홀 기호</summary>
-        void AimMark(double sx, double sy, double sr, Color col, int icon, float age, float prog, float done, bool hole, bool aimed = false)
+        void AimMark(double sx, double sy, double sr, Color col, int icon, float age, float prog, float done, bool hole, bool aimed = false, string tag = null)
         {
             Vector3 p = game.WorldToScreen(game.PxToWorld(sx, sy)), q = game.WorldToScreen(game.PxToWorld(sx + sr, sy));
             float cx = p.x / scale, cy = (Screen.height - p.y) / scale - oy, R = Mathf.Max(12, Mathf.Abs(q.x - p.x) / scale);
@@ -65,6 +65,12 @@ namespace SalvageRun.Orbit
                 GUI.color = ink; GUI.DrawTexture(new Rect(bx - 1, by - 1, bw + 2, 6), white);
                 for (int k = 0; k < 8; k++) { GUI.color = prog * 8 > k ? c : new Color(c.r * 0.3f, c.g * 0.3f, c.b * 0.3f, fade); GUI.DrawTexture(new Rect(bx + k * (cw + 1), by, cw, 4), white); }
             }
+            if (!string.IsNullOrEmpty(tag) && done < 0)
+            {   // 보상 글자 — 진행 막대 아래 가운데 · 흰 글자 + 검은 외곽선 (11-10 사장님 「어떤 의미인지 모르겠다」 · GPT)
+                float ty = cy + h + 12; string s0 = "<size=10>" + tag + "</size>";
+                for (int k = 0; k < 4; k++) Lbl(new Rect(cx - 70 + (k == 0 ? 1 : k == 1 ? -1 : 0), ty + (k == 2 ? 1 : k == 3 ? -1 : 0), 140, 16), "<color=#000000>" + s0 + "</color>", center);
+                Lbl(new Rect(cx - 70, ty, 140, 16), "<color=#ffffff>" + s0 + "</color>", center);
+            }
             GUI.color = Color.white;
         }
 
@@ -73,12 +79,12 @@ namespace SalvageRun.Orbit
         void AimMarks()
         {
             var R = sim.R; if (R == null || R.over) return;
-            if (sim.KnotOn) AimMark(R.knotX, R.knotY, SweepSim.KnotR, new Color(0.78f, 0.55f, 1f), 3, 5f - (float)R.knotLeft, -1, -1, true, In(R.knotX, R.knotY, SweepSim.KnotR));
+            if (sim.KnotOn) AimMark(R.knotX, R.knotY, SweepSim.KnotR, new Color(0.78f, 0.55f, 1f), 3, 5f - (float)R.knotLeft, -1, -1, true, In(R.knotX, R.knotY, SweepSim.KnotR), Loc.T("관문 피해 ×1.3"));
             else if (R.knotDoneT >= 0 && R.t - R.knotDoneT < 0.5) AimMark(R.knotX, R.knotY, SweepSim.KnotR, new Color(0.78f, 0.55f, 1f), 3, 1, -1, (float)(R.t - R.knotDoneT), true);
             int ek = sim.EarlyKind; Color ec = ek == 1 ? new Color(0.6f, 1f, 0.4f) : ek == 2 ? new Color(1f, 0.62f, 0.3f) : new Color(0.55f, 0.85f, 1f); int ei = ek - 1;   // 🎯 앞쪽 — 지구 연두 안테나 · 화성 주황 수신부 · 천왕성 하늘 파형
-            if (sim.EarlyOn) AimMark(R.emX, R.emY, SweepSim.EmR, ec, ei, (float)((ek == 2 ? 1.2 : ek == 1 ? 6 : 5) - R.emLeft), (float)sim.EarlyProgress, -1, ek == 3, ek == 3 && In(R.emX, R.emY, SweepSim.EmR));
+            if (sim.EarlyOn) AimMark(R.emX, R.emY, SweepSim.EmR, ec, ei, (float)((ek == 2 ? 1.2 : ek == 1 ? 6 : 5) - R.emLeft), (float)sim.EarlyProgress, -1, ek == 3, ek == 3 && In(R.emX, R.emY, SweepSim.EmR), ek == 1 ? Loc.T("보급선 호출") : ek == 2 ? Loc.T("호송대 호출") : Loc.T("관문 피해 ×1.3"));
             else if (ek > 0 && R.emDoneT >= 0 && R.t - R.emDoneT < 0.5) AimMark(R.emX, R.emY, SweepSim.EmR, ec, ei, 1, -1, (float)(R.t - R.emDoneT), ek == 3);
-            if (sim.CalOn) AimMark(R.calX, R.calY, SweepSim.CalR, new Color(0.35f, 1f, 0.85f), 4, 4f - (float)R.calLeft, (float)sim.CalProgress, -1, false);
+            if (sim.CalOn) AimMark(R.calX, R.calY, SweepSim.CalR, new Color(0.35f, 1f, 0.85f), 4, 4f - (float)R.calLeft, (float)sim.CalProgress, -1, false, false, Loc.T("주포 ×1.5"));
             else if (R.calDoneT >= 0 && R.t - R.calDoneT < 0.5) AimMark(R.calX, R.calY, SweepSim.CalR, new Color(0.35f, 1f, 0.85f), 4, 1, -1, (float)(R.t - R.calDoneT), false);
         }
     }

@@ -27,6 +27,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R;
             if (Trait < 10) { if (r.knotBoostT > 0) r.knotBoostT -= dt; if (r.mainBoostT > 0) r.mainBoostT -= dt; }   // 후반 셋은 LateTraitTick 이 줄인다 — 앞쪽 행성에서도 보상 시간이 끝나게
             int k = EarlyKind; if (k == 0) return;
+            if (r.emCall >= 0) { bool busy = false; foreach (var d in r.junk) if (d.convoy && !d.dead) { busy = true; break; } if (!busy) { FireEvent(r.emCall); r.emCall = -1; } }   // 호송대 · 보급선이 지나가는 중이면 끝난 뒤에 (GPT — 겹치지 않게)
             if (r.emT > 0) r.emT -= dt;                                          // 나와 있는 동안에도 다음 차례 시간이 흐른다 (화성 9초 주기 · GPT)
             if (r.emLeft > 0)
             {
@@ -39,15 +40,15 @@ namespace SalvageRun.Orbit.Sim
                     if (r.emHold >= EarlyHoldNeed)
                     {
                         r.emLeft = 0; r.emHold = 0; r.emDoneT = r.t; DbgEarly++;
-                        if (k == 1) { r.emFuelN++; double got = AddFuel(r.max * 0.03); Emit(SwEv.Pop, r.emX, r.emY - 30, 0, 4, Loc.T("신호 회수 · 연료 +") + got.ToString("0.#") + Loc.T("초")); }
-                        else { r.mainBoostT = Math.Max(r.mainBoostT, 3); Emit(SwEv.Pop, r.emX, r.emY - 30, 0, 4, Loc.T("틈 포착 · 주포 ×1.5")); }
+                        r.emFuelN++; r.emCall = k == 1 ? 0 : 3;                       // 🎯 11-10 사장님 「표식을 잡으면 사건이 온다」 — 지구 = 연료 보급선 · 화성 = 금고 호송대 (기존 확률 사건은 그대로 · 추가 호출)
+                        Emit(SwEv.Pop, r.emX, r.emY - 30, 0, 4, k == 1 ? Loc.T("신호 포착 · 보급선 호출") : Loc.T("틈 포착 · 호송대 호출"));
                         Emit(SwEv.Ring, r.emX, r.emY, 60, 2);
                     }
                 }
                 if (r.emLeft <= 0) r.emHold = 0;
                 return;
             }
-            if (k == 1 && r.emFuelN >= 2) return;                                // 지구 연료는 한 판 2번까지 (GPT — 무한 유지 막기)
+            if (k == 1 && r.emFuelN >= 2 || k == 2 && r.emFuelN >= 1) return;    // 호출은 한 판 지구 2번 · 화성 1번 (호송 금고는 값이 커서 · GPT)
             if (r.emT > 0) return;
             r.emT = k == 2 ? 9 : 12; r.emLeft = k == 2 ? 1.2 : k == 1 ? 6 : 5; r.emHold = 0; EarlyPlace();
             if (!r.emSaid) { r.emSaid = true; Emit(SwEv.Pop, r.emX, r.emY - 30, 0, 3, k == 1 ? Loc.T("★ 위성 신호 · 꺾쇠 안 겨누기") : k == 2 ? Loc.T("★ 폭풍 틈 · 열릴 때 겨누기") : Loc.T("★ 공명점 · 여기서 블랙홀")); }

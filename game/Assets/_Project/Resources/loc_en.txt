@@ -2784,3 +2784,9 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 신호 회수 · 연료 +	Signal recovered · Fuel +
 틈 포착 · 주포 ×1.5	Gap caught · main gun ×1.5
 공명 · 관문 피해 ×1.3	Resonance · gate damage ×1.3
+신호 포착 · 보급선 호출	Signal caught · supply ship inbound
+틈 포착 · 호송대 호출	Gap caught · convoy inbound
+관문 피해 ×1.3	Gate damage ×1.3
+보급선 호출	Calls supply ship
+호송대 호출	Calls convoy
+주포 ×1.5	Main gun ×1.5
