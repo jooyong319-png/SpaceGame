@@ -38,6 +38,7 @@ namespace SalvageRun.Orbit
             payHold = 0;                                                       // 11-07 GPT — 납부 게이지는 방을 옮기면 닫힘
             lobby = false;
             if (to == flow) return;
+            if (flow == 1 && (to == 2 || to == 5) && !reduceMotion) zoomOutT = ZoomLen;   // 🪟 결산 → 조종실 · 가게 — 창에서 물러나며
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
             slideFrom = strip ? flow : -1; slideAt = Time.unscaledTime; flow = to;
             if (to == 3) for (int i = 1; i <= 6; i++) if (!sim.M.flags.Contains("bayv" + i)) { sim.M.flags.Add("bayv" + i); break; }   // 정비고 몇 번째 — 범례는 다섯 번까지
@@ -60,6 +61,7 @@ namespace SalvageRun.Orbit
                 float d = RoomX(f) - v;
                 if (Mathf.Abs(d) >= 0.999f) continue;
                 GUI.matrix = m0 * Matrix4x4.Translate(new Vector3(d * vw, 0, 0));
+                var zm = GUI.matrix; bool zo = f == flow && ZoomOutBegin(out zm);
                 if (f == 2) { Cockpit(); MerchantCockpit(); }
                 else if (f == 3)
                 {
@@ -73,10 +75,11 @@ namespace SalvageRun.Orbit
                 else if (f == 5)
                 {
                     if (!sim.ShopOpen) continue;
-                    ShopRoom(); GUI.enabled = true;                              // 🛒 구입 확인 창이 막아 둔 것을 풀어 준다
+                    ShopRoom(); GUI.enabled = zoomOutT <= 0;   // 🪟 줌 아웃 중엔 계속 막음                              // 🛒 구입 확인 창이 막아 둔 것을 풀어 준다
                     // 가게 안내 줄은 뺐다 — 카드 머리를 덮었고, 고 영감 대화(dlg:shop)가 같은 말을 한다 (09-26)
                     if (NavTab(false, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 맨 오른쪽 — 왼쪽 옆이 조종실
                 }
+                if (zo) ZoomOutEnd(zm);
             }
             GUI.matrix = m0;
         }
