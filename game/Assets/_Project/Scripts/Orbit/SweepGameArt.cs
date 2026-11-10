@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit
         {
             var R = sim.R;
             if (knotView == null) { knotView = Make(lateRing ??= Ring(64, 0.8f), Vector3.zero, 1f, Color.clear, 112); calView = Make(lateRing, Vector3.zero, 1f, Color.clear, 112); calFill = Make(disc, Vector3.zero, 1f, Color.clear, 111); }
-            knotView.enabled = sim.KnotOn; calView.enabled = calFill.enabled = sim.CalOn;
+            knotView.enabled = false; calView.enabled = calFill.enabled = false; return;   // 🎯 11-10 표식은 HUD 꺾쇠(SweepHudMarkers.cs)로 — 원 고리는 끔
             if (sim.KnotOn)
             {
                 var c = PxToWorld(R.knotX, R.knotY); float w = (float)SweepSim.KnotR * 2 / PxPerUnit * (1f + 0.06f * Mathf.Sin(Time.time * 6));

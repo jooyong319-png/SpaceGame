@@ -52,7 +52,7 @@ namespace SalvageRun.Orbit.Sim
                         r.calLeft -= dt;
                         double dx = r.ax - r.calX, dy = r.ay - r.calY;
                         if (dx * dx + dy * dy < CalR * CalR) r.calHold += dt; else r.calHold = Math.Max(0, r.calHold - dt * 2);
-                        if (r.calHold >= CalHold) { r.calLeft = 0; r.calHold = 0; r.mainBoostT = 5; DbgCal++; Emit(SwEv.Ring, r.calX, r.calY, 60, 2); Emit(SwEv.Pop, r.calX, r.calY - 30, 0, 4, Loc.T("교정 완료 · 주포 ×1.5")); }
+                        if (r.calHold >= CalHold) { r.calLeft = 0; r.calHold = 0; r.mainBoostT = 5; r.calDoneT = r.t; DbgCal++; Emit(SwEv.Ring, r.calX, r.calY, 60, 2); Emit(SwEv.Pop, r.calX, r.calY - 30, 0, 4, Loc.T("교정 완료 · 주포 ×1.5")); }
                         else if (r.calLeft <= 0) r.calHold = 0;
                     }
                     else if ((r.calT -= dt) <= 0) { r.calT = 10; r.calLeft = 4; r.calHold = 0; FreeSpot(out r.calX, out r.calY); Emit(SwEv.Pop, r.calX, r.calY - 30, 0, 3, Loc.T("★ 심우주 교정 · 조준 유지")); }
@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R; if (Trait != 10 || r.knotLeft <= 0) return;
             double dx = x - r.knotX, dy = y - r.knotY; if (dx * dx + dy * dy > KnotR * KnotR) return;
-            r.knotLeft = 0; r.knotBoostT = 5; DbgKnot++;
+            r.knotLeft = 0; r.knotBoostT = 5; r.knotDoneT = r.t; DbgKnot++;
             Emit(SwEv.Ring, r.knotX, r.knotY, 120, 2); Emit(SwEv.Pop, r.knotX, r.knotY - 30, 0, 4, Loc.T("매듭 붕괴 · 관문 피해 ×1.3"));
         }
     }

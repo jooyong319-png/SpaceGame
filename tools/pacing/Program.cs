@@ -272,6 +272,7 @@ static class Program
                 if (Environment.GetEnvironmentVariable("BOTLATE") != "0")
                 {   // 🪐 11-10 후반 특성에 반응 (BOTLATE=0 이면 무반응 — 비교용)
                     if (sim.KnotOn && !R.holding) { ax += (R.knotX - ax) * Math.Min(1, Dt * 10); ay += (R.knotY - ay) * Math.Min(1, Dt * 10); }   // 오르트 — 매듭을 겨눠 블랙홀이 거기서 열리길 (블랙홀은 쏠 때 확률로 조준점에 열린다)
+                    if (sim.EarlyOn) { ax += (R.emX - ax) * Math.Min(1, Dt * 10); ay += (R.emY - ay) * Math.Min(1, Dt * 10); }   // 🎯 앞쪽 표식
                     if (sim.CalOn) { ax += (R.calX - ax) * Math.Min(1, Dt * 10); ay += (R.calY - ay) * Math.Min(1, Dt * 10); }   // 성간 — 표식을 잠깐 겨눈다
                     if (sim.Trait == 11)
                     {   // 태양권 계면 — 전탄을 들고 있다가 반전 때 (7초 넘게 기다리면 그냥)
@@ -305,7 +306,7 @@ static class Program
         Mark();
         var res = rec; res.won = sim.M.won; res.minutes = Min(); res.bankrupt = sim.M.bankrupt; res.bill = sim.S.bill;
         if (quiet) return res;
-        if (Environment.GetEnvironmentVariable("DBG") == "late") Console.WriteLine($"  🪐 매듭 {SweepSim.DbgKnot} · 반전 전탄 {SweepSim.DbgRevVolley} · 교정 {SweepSim.DbgCal}");
+        if (Environment.GetEnvironmentVariable("DBG") == "late") Console.WriteLine($"  🪐 매듭 {SweepSim.DbgKnot} · 반전 전탄 {SweepSim.DbgRevVolley} · 교정 {SweepSim.DbgCal} · 앞쪽 표식 {SweepSim.DbgEarly}");
         if (Environment.GetEnvironmentVariable("DBG") == "boss") Console.WriteLine($"  👾 보스 판 {SweepSim.DbgBossRuns} · 생성기 {SweepSim.DbgGenSpawn} · 해제 {SweepSim.DbgBreach}");
         Console.WriteLine($"── 씨앗 {seed} ── 끝 {Min():0}분 · 출동 {sim.M.totalRuns} · 파산 {sim.M.bankrupt} · 최대 연쇄 {sim.M.bestChain} · 최대 압축 {sim.M.bestPack} · 특종 {sim.M.scoops}");
         foreach (var l in log) Console.WriteLine(l);

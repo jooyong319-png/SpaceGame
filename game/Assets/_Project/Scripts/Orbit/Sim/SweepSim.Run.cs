@@ -241,6 +241,7 @@ namespace SalvageRun.Orbit.Sim
 
             Schedule(dt);
             TraitTick(dt);                                                   // 🪐 행성 특성
+            EarlyMarkTick(dt);                                               // 🎯 앞쪽 행성 표식 (둘째 회사부터)
             Supply(dt); MgTick(dt);   // 🔫 주포 전용 — 연결선 · 회수 표식 · 불씨
             Motion(dt);
             GateBossTick(dt);                                                  // 👾 후반 관문 보스 패턴
@@ -481,7 +482,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             r.holding = false; r.shots--;
-            KnotCheck(r.hx, r.hy);                                             // 🪐 오르트 — 매듭 안에서 터졌나
+            KnotCheck(r.hx, r.hy); EarlyHoleCheck(r.hx, r.hy);                                             // 🪐 오르트 — 매듭 안에서 터졌나
             int n = r.packed.Count;
             r.packBest = Math.Max(r.packBest, n); M.bestPack = Math.Max(M.bestPack, n);
             if (n >= 50) Record("pack50", Loc.T("중력 폭탄 하나에 잔해 ") + n + Loc.T("개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」"), Loc.T("민간 청소선이 중력 폭탄 하나로 잔해 ") + n + Loc.T("개를 한데 모아 터뜨렸다."));

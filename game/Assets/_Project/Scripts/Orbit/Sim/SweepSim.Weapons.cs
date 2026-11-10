@@ -628,7 +628,7 @@ namespace SalvageRun.Orbit.Sim
             }
             spareNow = false;
         }
-        void HoleRoll() { if (Rnd() < HoleChance * (KnotAim ? 8 : 1)) OpenHole(); }   // 🪐 오르트 매듭을 겨누고 있으면 블랙홀이 잘 열린다
+        void HoleRoll() { if (Rnd() < HoleChance * (KnotAim || EarlyAim ? 8 : 1)) OpenHole(); }   // 🪐 오르트 매듭을 겨누고 있으면 블랙홀이 잘 열린다
         /// <summary>무기가 맞았다 — 블랙홀 · ★ 내부자 거래 (share = 레이저처럼 자주 쏘는 무기는 몫을 나눈다)</summary>
         void OnHit(double share)
         {
