@@ -195,6 +195,16 @@ namespace SalvageRun.Orbit
         readonly List<int> routeVis = new List<int>(); readonly List<(string, Color)> chipBuf = new List<(string, Color)>(); readonly List<float> chipW = new List<float>();   // 11-09 OnGUI 마다 새 목록 대신 재사용
         void RouteHolo()
         {
+            if(SweepSim.VoyageStart && !sim.M.endless)
+            {
+                var box=new Rect(ox+685,248,200,200);float flick=Flick(2.1f);HoloBase(box,ox+785,506,140,Holo,flick,false);
+                Lbl(new Rect(box.x+8,box.y+8,184,24),Loc.En?"VOYAGE // Earth":"항해 // 지구 출발",center);
+                var icon=PlanetArt.Icon(0);GUI.DrawTextureWithTexCoords(new Rect(box.x+70,box.y+40,60,60),icon.texture,SprUV(icon));
+                Lbl(new Rect(box.x+8,box.y+106,184,25),Loc.En?"Every sortie starts here":"매번 지구에서 출발",center);
+                Lbl(new Rect(box.x+8,box.y+134,184,42),Fit((Loc.En?"Farthest: ":"최고 도달: ")+SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name,13,180,center,10),center);
+                return;
+            }
+
             var S = sim.S; var M = sim.M;
             var p = new Rect(ox + 685, 248, 200, 200);
             float fl = Flick(2.1f);

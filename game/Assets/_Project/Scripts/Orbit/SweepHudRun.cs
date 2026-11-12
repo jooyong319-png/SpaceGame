@@ -238,6 +238,20 @@ namespace SalvageRun.Orbit
             actTint = Color.white; actOrder = 9;
         }
         readonly List<string> fuelTags = new List<string>();   // 11-09 연료 막대 아래 표 · 재사용
+        void VoyageOverlay()
+        {
+            var r=sim.R;if(sim.Trial || sim.M.endless)return;
+            string progress=(Loc.En?"Reached ":"이번 도달 ")+(r.reachRank+1)+"/12 · "+(Loc.En?"Best ":"최고 ")+(sim.Frontier+1)+"/12";
+            Lbl(new Rect(8,46,240,22),Fit(progress,12,236,label,10),label);
+            if(r.legNext<0)return;
+            float k=1-Mathf.Clamp01((float)(r.legT/SweepSim.LegTravel));
+            GUI.color=new Color(.015f,.03f,.055f,.88f);GUI.DrawTexture(new Rect(0,0,vw,RefH),white);
+            GUI.color=new Color(.35f,.75f,1f,.35f);
+            if(!reduceMotion)for(int n=0;n<16;n++){float yy=70+n*29;float xx=Mathf.Repeat(n*73-k*900,vw);GUI.DrawTexture(new Rect(xx,yy,90+100*k,2),white);}
+            GUI.color=Color.white;
+            Lbl(new Rect(vw/2-350,245,700,50),Fit(SweepSim.Orbits[r.legNext].name+(Loc.En?" · Approaching":" · 진입 중"),28,690,title,18),title);
+            Lbl(new Rect(vw/2-300,305,600,26),Loc.En?"Gate cleared · onward":"관문 돌파 · 다음 행성으로",center);
+        }
         void RunHud()
         {
             var S = sim.S; var R = sim.R;
@@ -336,7 +350,8 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(hx, hy + 2, hw, 20), hint, center);
             }
             if (game.timeScale > 1) Lbl(new Rect(vw - 120, RefH - 46, 106, 18), Loc.T("시험 속도 ×3"), cost);
-        }
+                    VoyageOverlay();
+}
 
         // 🎯 AUTO — 판 화면 오른쪽 아래 단추 · 키보드 A. 켜지면 화면 가운데에 「AUTO...」 (사장님 09-23)
         public bool overAuto; float autoPopT = -1;

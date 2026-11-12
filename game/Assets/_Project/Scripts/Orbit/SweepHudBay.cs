@@ -860,6 +860,7 @@ namespace SalvageRun.Orbit
             } }
             Rule();
             int from = t.j == 1 ? 0 : SweepSim.TileLv(t.stat, t.j - 1), to = SweepSim.TileLv(t.stat, t.j);
+            if(SweepSim.GradualSkill(t.stat) && vis == 2) {from=sim.S.lv[t.stat];to=sim.PurchaseLevel(t.stat);}
             bool hubPick = n.id == "w_hub" && !sim.MainChosen && !sim.GeneralChosen;   // 🌳 11-10 강화 방향을 아직 안 고름
             if (vis == 3 && n.id == "w_hub" && !sim.GeneralChosen) { }
             else if (vis == 3) Text(Loc.T("<color=#8a93a3>지금</color>  <color=#ffdf95>") + Val(n.id, to) + "</color>", pBody, 6);   // 산 칸은 지금 값만

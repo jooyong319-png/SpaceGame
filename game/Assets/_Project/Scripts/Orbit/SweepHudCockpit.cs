@@ -142,22 +142,7 @@ namespace SalvageRun.Orbit
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();
-            if (!sim.M.endless && sim.Rank >= 3)
-            {
-                var workPanel=new Rect(ox+340,322,280,80);
-                GUI.color=new Color(.025f,.06f,.085f,.9f);GUI.DrawTexture(workPanel,white);GUI.color=Color.white;
-                Frame(workPanel,new Color(.18f,.34f,.4f),1);
-                Lbl(new Rect(workPanel.x+4,326,272,20),Fit((Loc.En?"Regional salvage":"지역 인양 작업")+" · "+sim.ExpeditionSpecialty,12,268,center,9),center);
-                int completed=sim.ExpeditionStage(sim.Rank);
-                string progress=completed+"/3 · "+((int)sim.S.expeditionWork[sim.Rank])+" / "+SweepSim.ExpeditionQuota[sim.Rank];
-                Lbl(new Rect(workPanel.x+4,348,272,20),progress,center);
-                for(int stage=0;stage<3;stage++)
-                {
-                    var badge=new Rect(ox+434+stage*32,371,28,28);
-                    if(stage<completed) Lbl(badge,"✓",center);
-                    else { Frame(badge,new Color(.25f,.35f,.42f),1); Lbl(badge,(stage+1).ToString(),center); }
-                }
-            }
+
 
             // ⑦ 출동 버튼 (가운데 아래) — 받침 위에 둥근 누름 버튼, 윗면에 「출동」
             {

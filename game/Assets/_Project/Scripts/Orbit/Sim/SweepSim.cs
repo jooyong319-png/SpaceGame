@@ -81,6 +81,7 @@ namespace SalvageRun.Orbit.Sim
             }
             InitSalvage();
             InitExpedition(s != null && s.runs > 0);
+            CheckClean();
             Preview();
         }
 

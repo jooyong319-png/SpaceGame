@@ -200,7 +200,7 @@ static class Program
                     continue;
                 }
                 if (sim.S.bill >= SweepSim.Bills.Length && sim.RepayDebt()) log.Add($"{Min(),6:0.0}분  {sim.M.company}대  🏦 빚 갚는 중 · 남은 빚 {sim.S.debt:0}");
-                sim.SetOrbit(sim.MaxOrbit);
+                if(!SweepSim.VoyageStart || sim.M.endless)sim.SetOrbit(sim.MaxOrbit);
                 double reserve = PacingPolicy.Reserve(sim);
                 if (!int.TryParse(Environment.GetEnvironmentVariable("FORM"), out _)) sim.PickGeneral();
                 for (int loop=0;loop<60;loop++)

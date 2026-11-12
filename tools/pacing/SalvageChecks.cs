@@ -29,9 +29,8 @@ static class SalvageChecks
         s.StartRun();s.R.broke=1;s.R.lgBroke[0]=1;End(s);Check(s.S.keys==1 && s.S.offer.Count>0,"regional first reward retained");
         s.PickOffer(-1);s.StartRun();s.R.broke=1;End(s);Check(s.S.keys==1 && s.S.offer.Count==0,"regional reward only once");
         s=new SweepSim(null,null,7);s.S.planets|=1<<SweepSim.OrbitOrder[3];s.S.orbit=SweepSim.OrbitOrder[3];s.S.regionalRecoveryMask=4095;
-        s.S.expeditionWork[3]=SweepSim.ExpeditionQuota[3]/3.0-1;s.StartRun();s.R.broke=2;cash=s.S.cash;End(s);
-        Check(s.ExpeditionStage(3)>=1 && s.S.cash>cash,"regional work and cash retained");
-        Check(s.S.materials==0 && s.S.offer.Count==0,"milestone has no inventory management reward");
+        s.S.expeditionWork[3]=0;Check(!s.TileStageLocked(SweepSim.NodeAt("mg_link"),1),"arrival unlocks without work quota");
+        s.StartRun();s.R.broke=2;End(s);Check(s.S.materials==0,"no retired material rewards");
         Console.WriteLine($"Simplification checks: {count} passed");
     }
 }

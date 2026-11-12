@@ -22,35 +22,34 @@ namespace SalvageRun.Orbit.Sim
             if(S.regionalRecoveryVersion==0)
                 S.regionalRecoveryMask=(1<<Math.Max(0,Math.Min(12,S.bill)))-1;
             S.regionalRecoveryVersion=1;
+            if(S.voyageVersion==0)
+            {
+                if(existing) {for(int rank=0;rank<12;rank++)if(Open(OrbitOrder[rank]))S.voyageArrivalMask|=1<<rank;S.voyageComplete=Frontier==11;}
+                S.voyageVersion=1;
+            }
         }
         public int ExpeditionStage(int rank) => ExpeditionQuota[rank] == 0 ? 3 : Math.Min(3,(int)(S.expeditionWork[rank]*3/ExpeditionQuota[rank]));
-        public bool ExpeditionReady => M.endless || ExpeditionStage(Frontier) >= 3;
-        public bool CampaignWorkComplete => Frontier == 11 && ExpeditionStage(11) >= 3;
+        public bool ExpeditionReady => true;
+        public bool CampaignWorkComplete => S.voyageComplete;
         public bool BillClockRunning => M.endless || S.bill <= ZoneOpen;
-        public string GateLockReason => S.bill < GateBill
-            ? (Loc.En ? "Pay bill " : "청구서 납부 ") + GateBill
-            : (Loc.En ? "Complete regional salvage work " : "지역 인양 작업 완료 ") + ExpeditionStage(Frontier) + "/3";
+        public string GateLockReason => (Loc.En?"Pay bill ":"청구서 납부 ")+GateBill;
         public string ExpeditionSpecialty => Rank%3==0 ? (Loc.En ? "Vault recovery" : "금고 회수") : Rank%3==1 ? (Loc.En ? "Satellite cleanup" : "위성 정리") : (Loc.En ? "Chain salvage" : "연쇄 회수");
         public string ExpeditionStatus => (Loc.En ? "Salvage work " : "지역 인양 작업 ") + ExpeditionStage(Rank) + "/3 · " + (int)S.expeditionWork[Rank] + "/" + ExpeditionQuota[Rank];
+        void VoyageArrival(int rank)
+        {
+            if(Trial || R.clean || M.endless)return;
+            if(rank==11)S.voyageComplete=true;
+            int bit=1<<rank;if((S.voyageArrivalMask&bit)!=0)return;
+            S.voyageArrivalMask|=bit;
+            if(rank>=3) {double reward=RegionBudget[rank]*1.8;S.cash+=reward;Audit("arrival_reward",reward,"rank="+rank);}
+            RecoverRegionalParts(rank);
+            Audit("voyage_arrival",0,"rank="+rank);
+        }
         void AdvanceExpedition(SweepRun r)
         {
-            if (Trial || r.clean || M.endless) return;
-            for (int rank = 0; rank < ExpeditionQuota.Length; rank++)
-            {   // 🚀 11-13 항해 — 이번 판에 지나온 행성마다 따로 (전: 출발 행성 하나)
-                if (r.lgBroke[rank] <= 0) continue;
-                if (rank < 3) { RecoverRegionalParts(rank); continue; }
-                int before = ExpeditionStage(rank);
-                double work = r.lgWork[rank] + (rank % 3 == 2 ? r.lgChain[rank] * .35 : 0);
-                S.expeditionWork[rank] = Math.Min(ExpeditionQuota[rank], S.expeditionWork[rank] + Math.Max(0, work));
-                for (int stage = before; stage < ExpeditionStage(rank); stage++)
-                {
-                    double reward = RegionBudget[rank] * .6;
-                    S.cash += reward;
-                    Audit("expedition_reward", reward, "stage=" + (stage + 1));
-                    Emit(SwEv.Pop, EX, EY - 100, 0, 4, (Loc.En ? "Salvage milestone " : "인양 작업 완료 ") + (stage + 1) + "/3");
-                }
-                if (ExpeditionStage(rank) >= 1) RecoverRegionalParts(rank);
-            }
+            if(Trial || r.clean || M.endless)return;
+            // Earth reward follows the first productive sortie, not merely pressing Launch.
+            if(r.lgBroke[0]>0)VoyageArrival(0);
         }
         void RecoverRegionalParts(int rank)
         {

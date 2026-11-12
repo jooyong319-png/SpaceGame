@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -38,6 +38,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public double[] expeditionWork;
         public int expeditionVersion;
+        public int voyageVersion, voyageArrivalMask; public bool voyageComplete;
         public int regionalRecoveryVersion, regionalRecoveryMask;
         public bool[] partOwned;
         public int[] partTune;

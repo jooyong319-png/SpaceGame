@@ -15,11 +15,11 @@ namespace SalvageRun.Orbit.Sim
             if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless && CampaignWorkComplete) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
             bool clean = M.cleanReady;
             Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
-            if (clean) S.orbit = MaxOrbit;
+            if (clean) S.orbit = OrbitOrder[0];
             else if (!M.endless && !Trial && VoyageStart) S.orbit = OrbitOrder[0];   // 🚀 11-13 항해 — 판마다 지구에서 출발
             S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false; S.merchant = false;                   // 🧳 출동하면 상인이 떠난다
             if (M.company >= 2) Mark("reborn");                                 // 📍 진행 기록 — 둘째 회사 첫 출동 (GPT: 판 수 올린 뒤라야 1판)
-            var r = new SweepRun { clean = clean, startOrbit = S.orbit, startBill = S.bill, startShip = Ship };
+            var r = new SweepRun { clean = clean, startOrbit = S.orbit, startBill = S.bill, startShip = Ship, reachRank=Rank };
             PurchaseOptions(out r.affordableStart, out r.cheapestStart);
             r.max = r.fuel = clean ? 45 : FuelMax + S.nFuel;
             if (Part("dice") > 0 && !clean)
@@ -228,6 +228,7 @@ namespace SalvageRun.Orbit.Sim
         public void Tick(double dt, double ax, double ay, bool aim, bool hold)
         {
             var r = R; if (r.over) return;
+            if(r.clean && Rank<11 && r.legNext<0 && r.t >= (Rank+1)*3.5) {r.legNext=OrbitOrder[Rank+1];r.legT=LegTravel;}
             if (r.legNext >= 0) { M.playSeconds += dt; r.legT -= dt; if (r.legT <= 0) DoLeg(); return; }   // 🚀 11-13 다음 행성으로 가는 중 — 연료 · 전투 멈춤
             M.playSeconds += dt; r.t += dt;
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)

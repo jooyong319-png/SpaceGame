@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit.Sim
             var g = Spawn(Big, Rnd(0, Math.PI * 2), (o.bi + Bo) / 2, Att.None, false, 0.35);
             g.sig = GateSig; g.fade = 1;
             if (!GateReady) { g.max = g.hp = 1; return; }                          // 🛡 09-27 사장님 「보스가 없는데?」 — 차례 청구서 전엔 방어막 (보이기만 · 안 깨진다 · 체력은 풀릴 때 정한다)
-            g.max = Math.Max(1, GateMax); g.hp = Math.Max(1, (int)Math.Round(g.max * Math.Max(0.02, S.gateFrac)));
+            g.max = Math.Max(1, GateMax); g.hp = Math.Max(1, (int)Math.Round(g.max * Math.Max(0.02, Rank<Frontier?1:S.gateFrac)));
             _ = GateLines;                                                      // 👾 줄 수를 관문이 뜰 때 정해 저장 (화면 없는 봇도 같게 · GPT)
         }
         public void DebugHit(Junk d, int dmg) => Hit(d, dmg, 0, true);             // 시험용
@@ -110,7 +110,12 @@ namespace SalvageRun.Orbit.Sim
             foreach (var d in r.junk) d.dead = true;
             r.junk.Clear(); r.packed.Clear(); r.pend.Clear(); r.orbs.Clear(); r.missiles.Clear(); r.mines.Clear(); r.holos.Clear();
             r.holding = false; r.passDown = 0;
+            Array.Clear(r.chan,0,r.chan.Length);Array.Clear(r.chanNext,0,r.chanNext.Length);
+            r.sigKills.Clear();r.comet=null;r.roverUp=false;r.gustLeft=0;r.knotLeft=r.revWarn=r.revLeft=r.calLeft=r.calHold=0;
+            r.bountyJ=null;r.bountyDone=false;r.stormT=0;r.stormLeft=0;r.stormX=-1;
+            r.lzBeam=r.lzLinger=r.lzLTick=0;
             S.orbit = next; r.reachRank = Math.Max(r.reachRank, Rank);
+            VoyageArrival(Rank);Audit("voyage_leg",0,"rank="+Rank);
             TraitStart();
             while (Alive() < JunkTarget) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;

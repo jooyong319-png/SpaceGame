@@ -53,17 +53,19 @@ namespace SalvageRun.Orbit.Sim
             return Math.Min(v, max - (T - j));
         }
         public int NextTile(int i) { for (int j = 1; j <= Tiles(i); j++) if (TileLv(i, j) > S.lv[i]) return j; return Tiles(i) + 1; }
+        public static bool GradualSkill(int i) {string id=Nodes[i].id;return id=="c_pow" || id=="c_rad" || id=="c_spd" || id=="c_fuel" || id=="e_val" || id=="m2_pow" || id=="m2_rate" || id=="m2_lens" || id=="m2_fuel";}
+        public int PurchaseLevel(int i) => GradualSkill(i)?Math.Min(Nodes[i].max,S.lv[i]+1):TileLv(i,NextTile(i));
         public double TileCost(int i)
         {
             int j = NextTile(i); if (j > Tiles(i)) return 0;
             if (Nodes[i].id == "t_main") return 0;                              // 🌳 11-10 강화 방향 고르기는 공짜 (보조 무기 쪽과 같게)
-            double c = 0; for (int l = S.lv[i]; l < TileLv(i, j); l++) c += CostAt(i, l);
+            double c = 0; for (int l = S.lv[i]; l < PurchaseLevel(i); l++) c += CostAt(i, l);
             return c;
         }
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
-            double paid = TileCost(i); S.cash -= paid; S.lv[i] = TileLv(i, NextTile(i)); infN = -1;
+            double paid = TileCost(i); S.cash -= paid; S.lv[i] = PurchaseLevel(i); infN = -1;
             var id = Nodes[i].id;
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             Mark("first_buy"); if (IsForm(id)) Mark("form");   // 📍 진행 기록

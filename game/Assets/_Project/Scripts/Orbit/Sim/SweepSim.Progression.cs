@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        public const string ProgressionVersion = "1112-simple-v7";
+        public const string ProgressionVersion = "1113-voyage-v8";
         // Explicit content schedule. Prices never determine unlock regions.
         // Rank 12 is the endless campaign; node indices and saved levels stay unchanged.
         static readonly Dictionary<string, int> ProgressionZones = new Dictionary<string, int>
@@ -229,18 +229,10 @@ namespace SalvageRun.Orbit.Sim
             return Math.Max(start, desired);
         }
         public int NextZone(int i) => TileZone(i, NextTile(i));
-        public static int TileWorkStage(int i, int tile)
-        {
-            string id=Nodes[i].id; int zone=TileZone(i,tile);
-            if(zone<4 || zone>=12 || id=="q_auto" || IsForm(id)) return 0;
-            if(id.StartsWith("i_") || id=="m3_core" || id.StartsWith("w_") && (id.EndsWith("_e") || id.EndsWith("_x"))) return 2;
-            if(id.StartsWith("w_") && (id.EndsWith("_u") || id.EndsWith("_a")) || FormOf(id)!=null || id.StartsWith("mg_") || tile>1) return 1;
-            return 0;
-        }
-        public bool TileStageLocked(int i,int tile) => !M.endless && !EndlessNode(i) && ExpeditionStage(Math.Min(11,TileZone(i,tile)))<TileWorkStage(i,tile);
-        public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless : NextZone(i) > ZoneOpen || TileStageLocked(i,NextTile(i));
-        public string ProgressionHint(int i) => EndlessNode(i) ? Loc.T("무한 궤도에서 해금") : ZoneName[Math.Min(11, NextZone(i))] +
-            (NextZone(i)>ZoneOpen ? Loc.T(" 항로를 열면 해금") : (Loc.En ? " · salvage milestone " : " · 인양 작업 ") + TileWorkStage(i,NextTile(i)) + "/3");
+        public static int TileWorkStage(int i,int tile) => 0;
+        public bool TileStageLocked(int i,int tile) => false;
+        public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless : NextZone(i)>ZoneOpen;
+        public string ProgressionHint(int i) => EndlessNode(i)?Loc.T("무한 궤도에서 해금"):ZoneName[Math.Min(11,NextZone(i))]+(Loc.En?" · reach this planet to unlock":" · 도착하면 해금");
         public void PurchaseOptions(out int count, out double cheapest)
         {
             count = 0; cheapest = 0;
