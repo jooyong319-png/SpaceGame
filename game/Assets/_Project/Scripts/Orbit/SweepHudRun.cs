@@ -238,20 +238,6 @@ namespace SalvageRun.Orbit
             actTint = Color.white; actOrder = 9;
         }
         readonly List<string> fuelTags = new List<string>();   // 11-09 연료 막대 아래 표 · 재사용
-        void VoyageOverlay()
-        {
-            var r=sim.R;if(sim.Trial || sim.M.endless)return;
-            string progress=(Loc.En?"Reached ":"이번 도달 ")+(r.reachRank+1)+"/12 · "+(Loc.En?"Best ":"최고 ")+(sim.Frontier+1)+"/12";
-            Lbl(new Rect(8,46,240,22),Fit(progress,12,236,label,10),label);
-            if(r.legNext<0)return;
-            float k=1-Mathf.Clamp01((float)(r.legT/SweepSim.LegTravel));
-            GUI.color=new Color(.015f,.03f,.055f,.88f);GUI.DrawTexture(new Rect(0,0,vw,RefH),white);
-            GUI.color=new Color(.35f,.75f,1f,.35f);
-            if(!reduceMotion)for(int n=0;n<16;n++){float yy=70+n*29;float xx=Mathf.Repeat(n*73-k*900,vw);GUI.DrawTexture(new Rect(xx,yy,90+100*k,2),white);}
-            GUI.color=Color.white;
-            Lbl(new Rect(vw/2-350,245,700,50),Fit(SweepSim.Orbits[r.legNext].name+(Loc.En?" · Approaching":" · 진입 중"),28,690,title,18),title);
-            Lbl(new Rect(vw/2-300,305,600,26),Loc.En?"Gate cleared · onward":"관문 돌파 · 다음 행성으로",center);
-        }
         void RunHud()
         {
             var S = sim.S; var R = sim.R;
@@ -326,7 +312,7 @@ namespace SalvageRun.Orbit
             {
                 Lbl(new Rect(x, 14, 200, 20), Loc.T("블랙홀 <color=#b69cff>자동 ") + (sim.HoleChance * 100).ToString("0.#") + "%</color>" + (R.holding ? Loc.T("  <color=#b69cff>● 열림</color>") : ""), dim);
             }
-            { float pr = vw - 16 - SettingsW; Lbl(new Rect(pr - 196, 14, 196, 20), "<color=#8a93a3>" + SweepSim.Orbits[S.orbit].name + "</color>", cost); ProbeIn(new Rect(pr - 196, 0, 196, 40), new Rect(pr - 196, 14, 196, 20), SweepSim.Orbits[S.orbit].name, cost); }   // 10-10 영어 「Settings」 단추가 넓어 「Earth」가 가려졌다   // 회사 이름은 조종실에만 — 행성 이름만 작게
+            if (!RouteOn) { float pr = vw - 16 - SettingsW; Lbl(new Rect(pr - 196, 14, 196, 20), "<color=#8a93a3>" + SweepSim.Orbits[S.orbit].name + "</color>", cost); ProbeIn(new Rect(pr - 196, 0, 196, 40), new Rect(pr - 196, 14, 196, 20), SweepSim.Orbits[S.orbit].name, cost); }   // 🚀 11-13 항로 띠가 있으면 행성 이름은 띠에 · 10-10 영어 「Settings」 단추가 넓어 「Earth」가 가려졌다   // 회사 이름은 조종실에만 — 행성 이름만 작게
             if (R.holding)
             {
                 float k = Mathf.Clamp01((float)R.packed.Count / Mathf.Max(1, sim.Cap));
@@ -350,8 +336,8 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(hx, hy + 2, hw, 20), hint, center);
             }
             if (game.timeScale > 1) Lbl(new Rect(vw - 120, RefH - 46, 106, 18), Loc.T("시험 속도 ×3"), cost);
-                    VoyageOverlay();
-}
+            Voyage();                                                          // 🚀 11-13 항로 띠 · 도착 이름 띠 · 항해 가림 (SweepHudVoyage.cs)
+        }
 
         // 🎯 AUTO — 판 화면 오른쪽 아래 단추 · 키보드 A. 켜지면 화면 가운데에 「AUTO...」 (사장님 09-23)
         public bool overAuto; float autoPopT = -1;

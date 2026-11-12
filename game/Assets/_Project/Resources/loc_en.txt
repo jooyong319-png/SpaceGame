@@ -2913,3 +2913,5 @@ go|지역 첫 인양, 관문 돌파, 지역 작업 달성, 그리고 *출동 세
 
 yoon|결산 뒤 회수품을 고르면 *출동 준비* 화면이야. *스킬 강화*나 *장비 정비*를 마치고 재출동하면 돼.	yoon|Choose your recovered gear after the results, then open *Preparation*. Visit *Skills* or *Equipment*, and launch when ready.
 go|다 봤으면 *출동 준비*로 돌아가서 *재출동*해. 장비를 바꾸려면 *장비 정비*로 바로 가도 되고.	go|Return to *Preparation* to launch again. You can also go straight to *Equipment* to change your loadout.
+# 11-13 항해 연출
+도착	Arrived

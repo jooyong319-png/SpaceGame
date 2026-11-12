@@ -81,6 +81,7 @@ namespace SalvageRun.Orbit
                 var dc = Color.Lerp(bc, Color.white, 0.7f); dc.a = 0.55f + 0.25f * Mathf.Sin(t * 3 + i); dv.color = dc;
                 dv.transform.localScale = Vector3.one * (k == 0 || k == 4 ? 0.2f : 0.14f) / glow.bounds.size.x;
             }
+            LegWorld(pi);                                                                   // 🚀 11-13 항해 연출 (SweepGameVoyage.cs)
         }
 
         // 👁 10-07 사장님 「출발에서 쓰레기들 크기가 너무 작다」 — 그리는 크기만 종류별로 키운다 (맞는 판정 r 은 그대로 · 작은 것일수록 더)
@@ -321,6 +322,7 @@ namespace SalvageRun.Orbit
                 if (!calm && fx.Count < 1500) Add(glow, dp, 0.2f, new Color(0.44f, 0.83f, 0.91f, 0.5f), 0, 0.3f);
             }
             for (int i = drs.Count; i < droneGlows.Count; i++) droneGlows[i].enabled = false;
+            LegJunk();                                                                      // 🚀 11-13 항해 중 · 도착 직후 잔해 흐림 · 밀림
         }
 
         /// <summary>🛡 11-01 방어막 관문만 겨누고 있나 — 그 안에 잔해가 있으면 평소 조준점 (읽기만 한다)</summary>

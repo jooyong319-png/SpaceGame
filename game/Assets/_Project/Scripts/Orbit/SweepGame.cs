@@ -346,6 +346,7 @@ namespace SalvageRun.Orbit
             PerfSim = PerfSim * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             Consume();
             PerfFx = PerfFx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
+            LegTick(dt);                                                      // 🚀 11-13 항해 연출 — 다음 행성으로 가는 중인지
             DrawWorld();
             DrawJunk();
             DrawTools();
@@ -380,7 +381,7 @@ namespace SalvageRun.Orbit
             float wantSize = cockpit ? 9.6f : (float)sim.ViewHalf;   // 아래 계기판 몫만큼 물린다 (sim.ViewHalf 와 같은 식)   // 09-24 「화면에 작게 보인다」 — 더 당긴다 (띠는 30% 넓어짐)
             OrthoBase = Mathf.Lerp(OrthoBase, wantSize, 1 - Mathf.Exp(-dt * (widenRevealT > 0 ? 1.6f : 5f)));
             NarrowK = Mathf.Max(1f, SweepHud.MinAspect / Mathf.Max(0.1f, (float)Screen.width / Mathf.Max(1, Screen.height)));   // 📐 16:9보다 좁으면 (16:10 · 4:3 · 5:4) 화면 글자처럼 16:9 폭이 다 들어가게 넓게 본다 — 위아래는 띠
-            cam.orthographicSize = OrthoBase * NarrowK * (1 - 0.03f * punch * punch);   // 11-01 손맛 시안 2 — 고비에 0.25초 살짝 당김 · 카메라만 (sim 시간 그대로) · 커서 아래 세계 좌표가 같이 움직여 조준은 안 어긋난다
+            cam.orthographicSize = OrthoBase * NarrowK * (1 - 0.03f * punch * punch) * (1 - warpZoom);   // 🚀 11-13 항해 중 살짝 당김   // 11-01 손맛 시안 2 — 고비에 0.25초 살짝 당김 · 카메라만 (sim 시간 그대로) · 커서 아래 세계 좌표가 같이 움직여 조준은 안 어긋난다
             float camY = cockpit ? -0.3f * OrthoBase : -0.1f * OrthoBase;   // 출동 중엔 궤도가 계기판 위로
             camBase = Mathf.Lerp(camBase, camY, 1 - Mathf.Exp(-dt * 5f));
             float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / 600f : 0f;   // 옆 방으로 밀리면 창밖도 같이

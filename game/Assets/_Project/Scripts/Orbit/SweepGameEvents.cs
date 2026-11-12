@@ -58,6 +58,7 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case SwEv.GateDie: GateDieFx(at, (int)e.v, e.k == 1, (float)e.x2); break;   // 💥 11-10 관문 파괴 손맛
+                    case SwEv.Leg: LegArrive((int)e.v); break;   // 🚀 11-13 다음 행성 도착 (SweepGameVoyage.cs)
                     case SwEv.Broke:
                     {
                         int k = e.k / 100; var att = (Att)(e.k % 100);
