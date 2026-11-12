@@ -30,7 +30,12 @@ namespace SalvageRun.Orbit.Sim
         void AwkCharge(double v)
         {
             if (!AwkOwned || R == null || awakening || R.awkG >= 1) return;
-            R.awkG = Math.Min(1, R.awkG + v * (1 + 0.25 * Lv("m3_awk")) * (Lv("m3_core") > 0 ? 1.5 : 1));
+            double speed = (1 + .5 * Lv("m3_awk")) * (Lv("m3_core") > 0 ? 1.25 : 1);
+            R.awkBudget = Math.Min(.2 * speed, R.awkBudget + Math.Max(0, R.t - R.awkBudgetAt) * .1 * speed);
+            R.awkBudgetAt = R.t;
+            double charge = Math.Min(v * speed, R.awkBudget);
+            R.awkBudget -= charge;
+            R.awkG = Math.Min(1, R.awkG + charge);
             if (R.awkG >= 1) { Emit(SwEv.Pop, R.ax, R.ay - 30, 0, 4, Loc.T("각성 준비!")); MgOmen(); }
         }
         /// <summary>주포 한 발 뒤 — 이중 방출 · 각성 (서로 다시 터뜨리지 않는다)</summary>
@@ -56,7 +61,7 @@ namespace SalvageRun.Orbit.Sim
         void Awaken()
         {
             Mark("first_awaken");                                               // 📍 진행 기록
-            var r = R; bool core = Lv("m3_core") > 0; int k = core ? 2 : 1;
+            var r = R; r.awakenCount++; bool core = Lv("m3_core") > 0; int k = core ? 2 : 1;
             double sx = r.ax, sy = r.ay;
             Emit(SwEv.Pop, sx, sy - 44, 0, 6, Loc.T("각성 · ") + AwkName + (core ? Loc.T(" · 노심 해방") : ""));
             Emit(SwEv.Ring, sx, sy, core ? 200 : 140, 2);
@@ -107,7 +112,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R; int h = Lv("m3_heat");
             AwkCharge(0.012);
-            if (h > 0 && r.heatGot < 1 + 0.5 * h) { double add = 0.06 * h; r.fuel = Math.Min(r.max, r.fuel + add); r.heatGot += add; }
+            if (h > 0 && r.heatGot < 1 + 0.5 * h) { double add = 0.06 * h; double got = AddFuel(add, 2); r.heatGot += got; }
         }
     }
 }

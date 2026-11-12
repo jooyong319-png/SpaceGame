@@ -53,17 +53,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 20, r.y + 12, 200, 30), Loc.T("<size=18><b><color=#f3c8ff>즉석 복권</color></b></size>"), label);
             { string nv = "<size=13>" + KNum.Fmt(S.cash) + "</size>"; float nw = cost.CalcSize(new GUIContent(nv)).x; Lbl(new Rect(r.x, r.y + 16, r.width - 20, 24), nv, cost); OrbIco(r.xMax - 20 - nw - 20, r.y + 16); }
             Scratch(r, ev);
-            if (lottoFreeBanner > 0 && sim.ScratchLeft > 0)
-            {   // 🎟 10-16 이번 판에 얻은 공짜 표 — 창 위에 크게 (사장님 「얻은 줄도 모르겠어」)
-                float e = Time.unscaledTime - lottoFreeT, sc = reduceMotion ? 1 : Mathf.Lerp(1.6f, 1f, Mathf.Clamp01(e / 0.3f));
-                var fb = new Rect(r.center.x - 170 * sc, r.y - 30 * sc, 340 * sc, 46 * sc);
-                GUI.color = new Color(1f, 0.83f, 0.35f); GUI.DrawTexture(fb, white); Frame(fb, new Color(0.35f, 0.09f, 0.3f), 2); GUI.color = Color.white;
-                Lbl(fb, "<size=" + Mathf.RoundToInt(20 * sc) + "><b><color=#3a0f33>" + Loc.T("공짜 복권") + " " + sim.ScratchLeft + Loc.T("장!") + "</color></b></size>", center);
-            }
-            else lottoFreeBanner = 0;
-            bool mustUse = lottoFreeBanner > 0 && sim.S.freeTix > 0;   // 🎟 10-16 사장님 「판 끝나면 얻은 공짜 복권 다 쓰게」 — 다 쓸 때까지 못 닫음
-            if (mustUse) Lbl(new Rect(r.xMax - 184, r.yMax - 50, 170, 36), Fit("<color=#ffdf95>" + Loc.T("공짜 표 다 쓰면 닫기") + "</color>", 11, 164, center, 9), center);   // 10-23 영어 「Use all free tickets to close」가 126 칸 양끝에서 잘렸다 → 왼쪽 안내 글 끝까지 넓힘
-            else if (Bt(new Rect(r.xMax - 106, r.yMax - 50, 92, 36), Loc.T("닫기"), btnOffC)) lottoOpen = false;
+            if(Bt(new Rect(r.xMax-106,r.yMax-50,92,36),Loc.T("닫기"),btnOffC)) lottoOpen=false;
             ScratchFx();
         }
 
@@ -244,7 +234,7 @@ namespace SalvageRun.Orbit
             string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("공짜 표는 황금 잔해 · 가게에서");   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
             Lbl(new Rect(r.center.x + 142, r.yMax - 60, 200, 52), "<size=11><color=#c8bcd4>" + pr + "</color></size>", small);   // 11-07 밤 단추가 가운데로 와 그 오른쪽에
         }
-        float lpFlip = -9; int lottoFreeBanner; float lottoFreeT;
+        float lpFlip = -9;
         /// <summary>🎟 아직 안 산 다음 표 — 은박 아홉 칸 중 미리 보이는 칸(1 · 투시경이면 2)만 그림이 보인다</summary>
         void LottoPreview(float gx, float gy, float cw, float ch, float gap)
         {

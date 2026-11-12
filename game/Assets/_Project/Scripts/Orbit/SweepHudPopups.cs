@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -17,13 +17,13 @@ namespace SalvageRun.Orbit
         public void Deny(Vector2 p, string msg) { denyP = p; denyT0 = Time.unscaledTime; denyMsg = msg; }
         public string WhyNot(int i)
         {
-            var n = SweepSim.Nodes[i]; var st = sim.State(i); int z = SweepSim.Zone[i];
+            var n = SweepSim.Nodes[i]; var st = sim.State(i);
             if (st == NodeSt.Locked && n.id.StartsWith("p_")) return sim.HasGate ? (sim.GateReady ? "🛰 " + sim.GateName + Loc.T(" 관문을 부수면") : Loc.T("🛰 청구서 ") + sim.GateBill + Loc.T("장 뒤 관문")) : Loc.T("항로 먼저");
             if (st == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) return Loc.T("무기 3개 보유 중");
+            if (st == NodeSt.Locked && sim.TreeLocked(i) && (n.id == "m3_awk" || n.id == "m3_core" || n.id == "mg_omen" || n.id == "mg_echo")) return Loc.T("주포 각성 먼저");
             if (st == NodeSt.Locked && sim.TreeLocked(i)) return n.id == "t_main" ? Loc.T("보조 무기를 이미 고름") : Loc.T("주포 특화를 고름 · 보조 무기 잠김");   // 🌳
-            if (st == NodeSt.Locked && sim.CapLocked(i)) return Loc.T("행성 한도 · ") + sim.GateName + Loc.T(" 부수면 한 칸 더");
+            if (st == NodeSt.Locked && sim.ProgressionLocked(i)) return sim.ProgressionHint(i);
             if (st == NodeSt.Locked && SweepSim.Ring4(n.id) && sim.Lv("p_jup") <= 0) return Loc.T("목성 항로 먼저");
-            if (st == NodeSt.Locked && z > sim.ZoneOpen) return SweepSim.ZoneName[z] + Loc.T(" 항로 먼저");
             if (st == NodeSt.Hidden) return Loc.T("앞 칸 먼저");
             if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) return Loc.T("코어 없음");
             return Loc.T("오르브 부족 · ") + KNum.Need(sim.TileCost(i) - sim.S.cash);

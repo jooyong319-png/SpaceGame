@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -149,7 +149,9 @@ namespace SalvageRun.Orbit
             // 아래 버튼 셋 — [정비고로] [청구서] [계속]
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
             BillButton(new Rect(x0 + (w + gap) / 2, yb, w, 66));                // 🧭 11-07 결과 다음은 증권 하나 — 정비고 · 조종실은 증권을 거쳐서
-            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), Loc.T("다음 ▸"), bigBtn)) ResultNext();   // 🧭 11-08 사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」
+            int waiting=sim.S.offer.Count>0?1+sim.S.salvageTickets:0;
+            string nextLabel=waiting>0 ? (Loc.En?"Review salvage":"인양품 확인")+" · "+waiting+" ▸" : (Loc.En?"Upgrade skills ▸":"스킬 강화 ▸");
+            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), Fit(nextLabel,20,w-20,bigBtn,13), bigBtn)) ResultNext();   // 🧭 11-08 사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」
             GUI.matrix = mBase;
         }
 
@@ -195,7 +197,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             Frame(r, can ? Color.Lerp(hot ? SweepGame.Red : SweepGame.Amber, Color.white, pulse * 0.5f) : hot ? new Color(0.5f, 0.2f, 0.18f) : new Color(0.45f, 0.36f, 0.18f), 2);
             Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95><size=15>" + Loc.T("청구 ") + "</size>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);   // 11-01 GPT 「184 가 뭔지 모르겠다」
-            string sub = S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
+            string sub = !sim.BillClockRunning ? (Loc.En ? "Due timer starts on its route" : "해당 항로 진입 후 기한 시작") : S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
             if (!can && !loanPay) sub = "<color=#ffcf6e>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;
             if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");
             else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Need(need) + Loc.T(" 받아 갚기</color>");
@@ -205,14 +207,10 @@ namespace SalvageRun.Orbit
             if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
         }
 
-        /// <summary>🧭 11-08 결산 다음 — 증권이 켜져 있으면 증권 · 상인이 와 있으면 가게(인사 대사) · 아니면 조종실</summary>
+        /// <summary>결산 다음 — 회수품이 있으면 고른 뒤 바로 스킬을 강화한다</summary>
         public void TestResultNext() => ResultNext();                          // 에디터 시험용
-        void ResultNext()
-        {
-            bool offerLeft = sim.S.offer != null && sim.S.offer.Count > 0;   // 🧳 11-08 사장님 「상인이랑 청구가 한 번에면 이상한 연출」 — 보급품 고르기가 남았으면 조종실에서 먼저 고르고, 끝나면 DlgTriggers 가 가게로 데려간다 (가게 · 보급품 창 · 상인 대사가 한 화면에 겹쳤다)
-            if (sim.S.merchant && sim.ShopOpen && !offerLeft) { GoFlow(5); if (!merchGreeted) { merchGreeted = true; bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); } return; }
-            GoFlow(2);
-        }
+        void ResultNext() { GoFlow(3); }
+
 
 
     }

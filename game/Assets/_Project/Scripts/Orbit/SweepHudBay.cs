@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -132,10 +132,11 @@ namespace SalvageRun.Orbit
             if (t.stat < 0) return 3;                                   // 청소선 — 늘 있다
             if (sim.S.lv[t.stat] >= SweepSim.TileLv(t.stat, t.j)) return 3;
             {   // 🪐 11-06 사장님 「행성마다 점점 확장」 — 안 열린 행성 칸은 없는 셈 · 막 열린 행성 칸은 칩에서 바깥으로 차례로
-                int tz = SweepSim.Zone[t.stat], zv = plZone < 0 ? sim.ZoneOpen : plZone;
-                if (tz > zv) return 0;
+                int tz = SweepSim.TileZone(t.stat, t.j), zv = plZone < 0 ? sim.ZoneOpen : plZone;
+                if (SweepSim.EndlessNode(t.stat) ? !sim.M.endless : tz > zv) return 0;
                 if (tz == zv && Time.unscaledTime - revealAt < RevealLen && ((Vector2)t.cell).magnitude > (Time.unscaledTime - revealAt) * RevealSpd) return 0;
             }
+            if (sim.TileStageLocked(t.stat,t.j)) return 1;
             bool parOwned = t.lpar < 0 || GTileState(t.lpar) == 3;
             foreach (var x in t.xpar) if (GTileState(x) != 3) parOwned = false;
             if (parOwned) return 2;
@@ -351,17 +352,21 @@ namespace SalvageRun.Orbit
         void NextKeyPick()
         {
             nextKeyNode = -1; nextKeyK = -1; nextKeyWhy = null;
-            int bestD = int.MaxValue, bestC = 2; double bestCost = double.MaxValue;
+            int bestD = int.MaxValue, bestC = 2, bestP = 2; double bestCost = double.MaxValue;
             for (int i = 0; i < SweepSim.NodeCount; i++)
             {
                 var n = SweepSim.Nodes[i];
-                if (n.name.Length == 0 || (n.name[0] != '★' && n.name[0] != '◆')) continue;
+                bool major = SweepSim.IsForm(n.id) || SweepSim.FormOf(n.id) != null || n.id == "m3_core" || SweepSim.IsWeaponNode(n.id) || n.id.StartsWith("w_") && (n.id.EndsWith("_a") || n.id.EndsWith("_x"));
+                if (SweepSim.FormOf(n.id) != null && (!sim.FormChosen || SweepSim.FormOf(n.id) != SweepSim.FormNode[sim.Ship])) continue;
+                if (!major && (n.name.Length == 0 || (n.name[0] != '★' && n.name[0] != '◆'))) continue;
                 if (sim.S.lv[i] > 0 || SweepSim.Retired(i) || sim.TreeLocked(i)) continue;
                 if (!sim.MainChosen && !sim.GeneralChosen && n.id != "t_main" && (SweepSim.IsGeneralCombat(n.id) || SweepSim.IsMainGunNode(n.id))) continue;   // 🌳 11-10 강화 방향 고르기 전엔 숨은 칸
                 var ns = sim.State(i); if (ns == NodeSt.Max) continue;
                 if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) continue;   // 무기 칸이 꽉 차 못 사는 것은 빼고
-                int d = System.Math.Max(0, SweepSim.Zone[i] - sim.ZoneOpen), c = ns == NodeSt.Can ? 0 : 1; double cost = sim.TileCost(i);
-                if (d < bestD || d == bestD && (c < bestC || c == bestC && cost < bestCost)) { bestD = d; bestC = c; bestCost = cost; nextKeyNode = i; }   // 가까운 구역 → 지금 살 수 있는 것 → 싼 것 (GPT)
+                if (SweepSim.EndlessNode(i) && !sim.M.endless) continue;
+                int d = System.Math.Max(0, sim.NextZone(i) - sim.ZoneOpen), c = ns == NodeSt.Can ? 0 : 1; double cost = sim.TileCost(i);
+                int priority = major ? 0 : 1;
+                if (d < bestD || d == bestD && (priority < bestP || priority == bestP && (c < bestC || c == bestC && cost < bestCost))) { bestD = d; bestC = c; bestP = priority; bestCost = cost; nextKeyNode = i; }   // 가까운 구역 → 지금 살 수 있는 것 → 싼 것 (GPT)
             }
             if (nextKeyNode < 0) return;
             int ni = nextKeyNode, nt = sim.NextTile(ni);
@@ -378,7 +383,7 @@ namespace SalvageRun.Orbit
                 nextKeyWhy = pi >= 0 ? (Loc.En ? "\"" : "「") + sim.NodeName(pi) + (Loc.En ? "\" " : "」 ") + Loc.T("선행 구매 필요") : Loc.T("앞 칸 선행 구매 필요");
             }
             else if (SweepSim.Ring4(nd.id) && sim.Lv("p_jup") <= 0) nextKeyWhy = SweepSim.ZoneName[4] + Loc.T(" 항로 개방 필요");
-            else if (SweepSim.Zone[ni] > sim.ZoneOpen) nextKeyWhy = SweepSim.ZoneName[SweepSim.Zone[ni]] + Loc.T(" 항로 개방 필요");
+            else if (sim.ProgressionLocked(ni)) nextKeyWhy = sim.ProgressionHint(ni);
             else if (sim.CapLocked(ni)) nextKeyWhy = Loc.T("관문 파괴 필요");
             else nextKeyWhy = Loc.T("잠김");
         }
@@ -436,7 +441,8 @@ namespace SalvageRun.Orbit
             }
             int unreadN = sim.Unread;
             if (BpBtn(new Rect(ox + 12, 8, 130, 30), Loc.T("궤도일보") + (unreadN > 0 ? "  <color=#ff8a7a>● " + unreadN + "</color>" : ""))) { newsOpen = true; newsSel = -1; }
-            }
+            } // Shared maintenance header is drawn after the tree.
+
 
             bool inArea = area.Contains(Event.current.mousePosition) && !famR.Contains(Event.current.mousePosition) && !nextKeyR.Contains(Event.current.mousePosition);   // 🧬 떠 있는 계열 카드 밑의 칸은 안 눌림
             int nT = gtiles.Count;
@@ -464,7 +470,7 @@ namespace SalvageRun.Orbit
             var wantC = Vector2.zero;
             camZ = Mathf.Lerp(camZ, wantZ, 1 - Mathf.Exp(-UiDt * 4));
             camC = Vector2.Lerp(camC, wantC, 1 - Mathf.Exp(-UiDt * 4));
-            if (bayLastFrame < Time.frameCount - 1)
+            if (bayLastFrame < 0)
             {   // 🔍 10-16 사장님 「너무 멀다 · 최근에 찍은 칸 쪽으로 266%」 — 정비소에 들어올 때마다 마지막으로 산 칸을 가운데에
                 camZ = wantZ; camC = wantC;
                 float span = Mathf.Max(Mathf.Max(Mathf.Abs(lo.x), Mathf.Abs(hi.x)), Mathf.Max(Mathf.Abs(lo.y), Mathf.Abs(hi.y))); userZ = Mathf.Clamp(2.3f * 6f / Mathf.Max(6f, span), 1f, 2.3f); pan = Vector2.zero;   // 11-07 사장님 「스킬 찍은 게 많아질수록 확대가 바뀌어야」 — 보이는 칸이 넓을수록 처음 확대를 줄임 (작을 땐 230% 그대로)   // 들어올 때마다 칩이 가운데 · 230% (끌면 옮겨진다)
@@ -733,7 +739,7 @@ namespace SalvageRun.Orbit
             BayHead();
             FamMini(famR);   // 🧬 떠 있는 계열 카드
             NextKeyCard(famR);   // ⭐ 11-09 다음 핵심
-            {   // 둘째 줄 — 구역 진행 · 관문 · 부품 가게 · 확대
+            {   // 둘째 줄 — 구역 진행 · 관문 · 부품 정비 · 확대
                 float y = 54, zx = right - 166;
                 GUI.color = new Color(0.07f, 0.06f, 0.11f);
                 float bw3 = 36;
@@ -762,9 +768,9 @@ namespace SalvageRun.Orbit
                     Lbl(new Rect(x, y + 1, cw + 4, 22), zc, label); x += cw + 10;
                 }
                 string zs = sim.HasGate && !sim.GateReady
-                    ? "<color=#8a93a3>" + Loc.T("</color> 한 줄 ") + sim.TileCap + Loc.T("칸까지 · <color=#ffb36b>🛰 청구서 ") + sim.GateBill + Loc.T("장 납부 시 ") + sim.GateName + Loc.T(" 방어막 해제</color></size>")
+                    ? "<color=#ffb36b>" + sim.GateLockReason + "</color>"
                     : sim.HasGate
-                    ? "<color=#8a93a3>" + Loc.T("</color> 한 줄 ") + sim.TileCap + Loc.T("칸까지 · <color=#ffb36b>🛰 ") + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
+                    ? "<color=#8a93a3>" + Loc.T("</color> 행성별 단계 해금 · <color=#ffb36b>🛰 ") + " " + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
                     : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>· 마지막 항로 · 한도 없음</color></size>");
                 {   // 🧮 11-07 다듬기 5 — 사장님 「찍을 게 없다」 → 지금 살 수 있는 칸 · 행성 한도로 잠긴 칸 수를 윗줄에 (칸마다 이유는 말풍선에 이미 있다)
                     if (bayCntFrame != Time.frameCount) { bayCntFrame = Time.frameCount; bayCanN = 0; bayCapN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var ns = sim.State(i); if (ns == NodeSt.Can) bayCanN++; else if (ns == NodeSt.Locked && sim.CapLocked(i)) bayCapN++; } }   // 한 프레임에 한 번만 (OnGUI 는 이벤트마다 여러 번 돈다)
@@ -861,11 +867,11 @@ namespace SalvageRun.Orbit
             int b = System.Array.IndexOf(SweepSim.BranchIds, n.branch);
             string foot;
             if (vis == 3) foot = n.id != "w_hub" || sim.MainChosen || sim.GeneralChosen ? "" : sim.BranchOpen ? "" : "<color=#ff9b8f>" + SweepSim.ZoneName[SweepSim.Zone[SweepSim.NodeAt("t_main")]] + Loc.T(" 항로를 열면 선택</color>");   // 10-21 아래 단추가 이미 「보유 중」 · 두 번 쓰지 않음
-            else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : Loc.T("청구서 ") + sim.GateBill + Loc.T("장을 갚으면 나타나는 ")) + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
+            else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : sim.GateLockReason + " · ") + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
             else if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) foot = "<color=#ffb36b>" + Loc.T("지금 행성에선 무기 ") + sim.WeaponMax + Loc.T("개까지 · 다음 행성에서 1개 더") + "</color>";
             else if (ns == NodeSt.Locked && sim.TreeLocked(t.stat)) foot = "<color=#ffb36b>" + (n.id == "t_main" ? Loc.T("보조 무기를 이미 고름") : Loc.T("주포 특화를 고름 · 보조 무기 잠김")) + "</color>";   // 🌳 두 갈래
-            else if (ns == NodeSt.Locked && sim.CapLocked(t.stat)) foot = Loc.T("<color=#ffb36b>행성 한도 · ") + sim.GateName + Eul(sim.GateName) + Loc.T(" 부수면 한 칸 더</color>");
-            else if (ns == NodeSt.Locked && SweepSim.Zone[t.stat] > sim.ZoneOpen) foot = "<color=#ff9b8f>" + SweepSim.ZoneName[SweepSim.Zone[t.stat]] + Loc.T(" 항로를 열면 해금</color>");
+            else if (ns == NodeSt.Locked && sim.ProgressionLocked(t.stat)) foot = "<color=#ffb36b>" + sim.ProgressionHint(t.stat) + "</color>";
+
             else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 항로를 열면 · 외행성 면허</color>") : Loc.T("<color=#ff9b8f>청구서 ") + SweepSim.BranchNeed[b] + Loc.T("을 갚으면 해금</color>");
             else if (ns == NodeSt.Hidden) { int bk = BlockTile(k); foot = "<color=#ff9b8f>" + (bk >= 0 ? (Loc.En ? "\"" : "「") + TileName(bk) + Loc.T("」 먼저 구매 필요") : Loc.T("앞 칸 먼저 구매 필요")) + "</color>"; }   // 어느 칸인지 콕 집어 (09-25 사장님)
             else if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) foot = Loc.T("<color=#ff9b8f>+ 코어 1 (없음)</color>");   // 돈은 되는데 열쇠가 없다
@@ -881,7 +887,7 @@ namespace SalvageRun.Orbit
             bool keyNote = vis != 3 && SweepSim.KeyNodes.Contains(n.id) && ns != NodeSt.Locked && ns != NodeSt.Hidden;
             if (foot.Length > 0 || keyNote) Rule();   // 아래 줄이 없으면 구분선도 없음
             if (foot.Length > 0) Text(KWrapRich(foot, 12, w), pBody, 6);
-            if (keyNote) Text("<size=11><color=#b9a9ee>" + KWrap(sim.S.keys < 1 ? Loc.T("코어 0 · 청구서를 갚거나 파산하면 +1") : Loc.T("가진 코어 ") + sim.S.keys + Loc.T(" · ◆ 핵심 칸은 파산해도 유지"), 11, w) + "</color></size>", pBody, 6);
+            if (keyNote) Text("<size=11><color=#b9a9ee>" + KWrap(sim.S.keys < 1 ? Loc.T("코어 0 · 지역 첫 인양과 관문 돌파로 회수") : Loc.T("가진 코어 ") + sim.S.keys + Loc.T(" · ◆ 핵심 칸은 파산해도 유지"), 11, w) + "</color></size>", pBody, 6);
             // [사기] — 칸을 누르는 것과 같다
             y += 4; var bb = new Rect(x, y, w, 30); tipEndY = bb.yMax + 12;   // 11-07 말풍선 — 사는 건 칸을 눌러서
             bool canBuy = vis == 2 && ns == NodeSt.Can || hubPick && sim.BranchOpen;

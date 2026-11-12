@@ -1,0 +1,46 @@
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepGameArt.cs(94,13): warning CS0162: 접근할 수 없는 코드가 있습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,108): warning CS0169: 'SweepHud.stCeP' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(14,34): warning CS0169: 'SweepHud.bayTab' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,79): warning CS0169: 'SweepHud.stCeS' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,93): warning CS0169: 'SweepHud.stCeS2' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,18): warning CS0169: 'SweepHud.stFamLw' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,27): warning CS0169: 'SweepHud.stHgD' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,101): warning CS0169: 'SweepHud.stCeT' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,72): warning CS0169: 'SweepHud.stCeH' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(13,136): warning CS0649: 'SweepHud.TutStep.face' 필드에는 할당되지 않으므로 항상 null 기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(13,154): warning CS0649: 'SweepHud.TutStep.scare' 필드에는 할당되지 않으므로 항상 false 기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(13,115): warning CS0649: 'SweepHud.TutStep.enter' 필드에는 할당되지 않으므로 항상 null 기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudBay.cs(293,33): warning CS0169: 'SweepHud.pRight' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepGameArt.cs(86,40): warning CS0169: 'SweepGame.gustFx' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(57,103): warning CS0169: 'SweepHud.tutTalkEnd' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudBay.cs(18,137): warning CS0649: 'SweepHud.GTile.inDir' 필드에는 할당되지 않으므로 항상  기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,86): warning CS0169: 'SweepHud.stCeW' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(13,94): warning CS0649: 'SweepHud.TutStep.hole2' 필드에는 할당되지 않으므로 항상 null 기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepGameArt.cs(58,23): warning CS0169: 'SweepGame.hullSpr' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+  Validation -> C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\bin\Release\netstandard2.1\Validation.dll
+
+빌드했습니다.
+
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepGameArt.cs(94,13): warning CS0162: 접근할 수 없는 코드가 있습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,108): warning CS0169: 'SweepHud.stCeP' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(14,34): warning CS0169: 'SweepHud.bayTab' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,79): warning CS0169: 'SweepHud.stCeS' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,93): warning CS0169: 'SweepHud.stCeS2' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,18): warning CS0169: 'SweepHud.stFamLw' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,27): warning CS0169: 'SweepHud.stHgD' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,101): warning CS0169: 'SweepHud.stCeT' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,72): warning CS0169: 'SweepHud.stCeH' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(13,136): warning CS0649: 'SweepHud.TutStep.face' 필드에는 할당되지 않으므로 항상 null 기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(13,154): warning CS0649: 'SweepHud.TutStep.scare' 필드에는 할당되지 않으므로 항상 false 기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(13,115): warning CS0649: 'SweepHud.TutStep.enter' 필드에는 할당되지 않으므로 항상 null 기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudBay.cs(293,33): warning CS0169: 'SweepHud.pRight' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepGameArt.cs(86,40): warning CS0169: 'SweepGame.gustFx' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(57,103): warning CS0169: 'SweepHud.tutTalkEnd' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudBay.cs(18,137): warning CS0649: 'SweepHud.GTile.inDir' 필드에는 할당되지 않으므로 항상  기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudUtil.cs(16,86): warning CS0169: 'SweepHud.stCeW' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepHudTutorial.cs(13,94): warning CS0649: 'SweepHud.TutStep.hole2' 필드에는 할당되지 않으므로 항상 null 기본값을 사용합니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+C:\Make_Game\SalvageRun\game\Assets\_Project\Scripts\Orbit\SweepGameArt.cs(58,23): warning CS0169: 'SweepGame.hullSpr' 필드가 사용되지 않았습니다. [C:\Make_Game\SalvageRun\tools\progression-1110\unity-compile\Validation.csproj]
+    경고 19개
+    오류 0개
+
+경과 시간: 00:00:01.57

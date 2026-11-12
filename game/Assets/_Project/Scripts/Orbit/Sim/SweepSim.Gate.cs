@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -18,11 +18,27 @@ namespace SalvageRun.Orbit.Sim
         public bool AbyssRun => M.endless && R != null && R.abyss && !R.clean && !R.over;   // 🕳 11-10 무한 궤도 5층마다 심연 관문
         public bool HasGate => AbyssRun || Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
         public int GateBill => Frontier + 1;                                     // 🛰 09-27 관문은 그 차례 청구서를 갚아야 나타난다 (행성 하나 ≈ 청구서 한 장 · 뒤쪽 관문이 줄줄이 깨지던 것)
-        public bool GateReady => HasGate && (AbyssRun || S.bill >= GateBill || M.cleanReady);
+        public bool GateReady => HasGate && (AbyssRun || (S.bill >= GateBill || M.cleanReady) && ExpeditionReady);
         public string GateName => AbyssRun ? Loc.T("심연 관문 ") + (M.abyssN + 1) : HasGate ? GateNames[Frontier] : "";
         public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Frontier + 1]].name : "";
-        public int GateMax { get { double want = GateHpNow; if (S.gateMax <= 0 || Frontier == 0 && S.gateMax > want) S.gateMax = want; return (int)Math.Min(2e9, Math.Round(S.gateMax)); } }   // 첫 관문은 옛 저장에 큰 값이 남아 있어도 새 값으로 줄인다
-        double GateHpNow => Frontier == 0 ? Math.Max(Types[Big].hp * HpMul * GateK0, GateShotDmg * FuelMax / Gap * GateRuns0) : Math.Max(Types[Big].hp * HpMul * GateK, GateShotDmg * FuelMax / Gap * GateRuns);
+        // Calibrated against fixed per-region builds (tools/pacing progression-bench).
+        // Campaign bosses do not grow because the player upgraded before seeing them.
+        public static readonly double[] CampaignGateHp = { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 };
+        public int GateMax
+        {
+            get
+            {
+                double want = GateHpNow;
+                if (S.gateBalanceVersion < 1)
+                {
+                    S.gateMax = S.gateMax > 0 ? Math.Min(S.gateMax, want) : want;
+                    S.gateLines = 0; S.gateBalanceVersion = 1;
+                }
+                if (S.gateMax <= 0) S.gateMax = want;
+                return (int)Math.Min(2e9, Math.Round(S.gateMax));
+            }
+        }
+        double GateHpNow => AbyssRun ? Math.Max(Types[Big].hp * HpMul * GateK, GateShotDmg * FuelMax / Gap * GateRuns) : CampaignGateHp[Math.Min(Frontier, CampaignGateHp.Length - 1)];
         // 🛰 09-28 사장님 「초반 절대 못 깬다 — 위력 3만 찍어도 지구→달 관문을 부수게」: 지구 관문은 큰 잔해 × 7.5 (≈300) · 한 판 빔 피해의 120%.
         //    전엔 × 10 (≈405) 이라 한 방 4로 한 판(빔 60방 = 240) 안에 못 깼다 — 못 깨면 다음 판에 다시 가득 찬다.
         public const double GateK0 = 7.5, GateRuns0 = 1.2;   // 09-28 사장님 「아슬아슬하게 — 300까지」: ≈100 → ≈300 (위력 3 = 한 방 4, 자동 빔만으론 한 판 240 — 눌러 줘야 깬다)
@@ -36,8 +52,7 @@ namespace SalvageRun.Orbit.Sim
         public bool CapLocked(int i)
         {
             var n = Nodes[i]; if (n.id.StartsWith("p_") || M.endless) return false;
-            if (n.id == "e_val") return NextTile(i) > 1 + ZoneOpen;          // 💰 고철 시세는 따로 묶는다 — 지구 한 칸 · 관문마다 한 칸 (09-26 「이거 때문에 너무 쉬워짐」)
-            return Tiles(i) > 1 && NextTile(i) > TileCap;
+            return ProgressionLocked(i);
         }
         void SpawnGate()
         {
@@ -75,8 +90,8 @@ namespace SalvageRun.Orbit.Sim
             Mark("first_gate");                                                 // 📍 진행 기록
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys++; S.gateStage = true;   // 🎁 이번 스테이지 보상은 한 구간 위
             // 🎟 11-07 주식을 뺀 뒤 — 공로주 자리에 공짜 복권 세 장 (11-09 공로주 길은 코드째 뺐다)
-            S.freeTix += 3;
-            Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 코어 +1 · 공짜 복권 +3"));
+            QueueSalvage();
+            Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 코어 +1 · 인양품 +1"));
             Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 항로"));
             AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + (Loc.En ? "" : Ga(GateName)) + Loc.T("이(가) 부서졌다. ").Replace("이(가)", "") + Orbits[next].name + Loc.T(" 항로가 열렸다."));
         }

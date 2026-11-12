@@ -36,6 +36,14 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
+        public double[] expeditionWork;
+        public int expeditionVersion;
+        public int regionalRecoveryVersion, regionalRecoveryMask;
+        public bool[] partOwned;
+        public int[] partTune;
+        public int materials, salvageTickets;
+        public List<EconomyEntry> economy = new List<EconomyEntry>();
+        public int economySeq;
         public int version = 22;
         public int weapon, weapon2 = -1, keys, front1 = -1, front2 = -1, frontPick = -1;       // ★ 1면 조작 — 고를 기사 둘                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
@@ -45,6 +53,7 @@ namespace SalvageRun.Orbit.Sim
         public double runAvg; public int rolls;
         public double gateFrac = 1, gateMax, dmgAvg; public int gateNext, gateLines, gateDown, gateDownAt = -1;   // 👾 gateDown = 관문 셋 중 깬 것(비트) · gateDownAt = 그 기록의 관문 순위   // 👾 gateLines = HP 바 줄 수 (관문이 뜰 때 정함)   // gateMax = 이 관문 체력(처음 뜰 때 정한다) · dmgAvg = 판당 준 피해 평균                           // 🛰 관문 — 남은 체력(판을 넘어 남는다) · 부순 판이 끝나면 열 행성 (09-26)                                   // 💰 최근 판당 수입(가게 값 기준) · 이번 판 새로고침 횟수 (09-26)
         public bool genPick;                                                   // 🌳 11-10 강화 방향에서 보조 무기를 고름 (주포는 t_main 을 산 것)
+        public int gateBalanceVersion;
         public int gateLinesV;                                                 // 👾 11-10 줄 수 셈법 판 — 3 = 줄 하나 주포 세 방 (옛 저장은 다시 셈)
         public int layout;                                               // 칸 배치 판 — 2 = 새 칸 12개가 맨 뒤 (09-25). 0 이면 옮겨 준다   // 🔩 가게 v2 — 오늘의 반값 칸 · 판마다 공짜 새로고침 · 🧃 소모품(다음 판)                             // 가게 진열 (Parts.Key = 열쇠)                                                   // ⚔ 장착한 무기 (0 집게 빔 · 1 레이저 · 2 번개)
         public double cash, billAmount = -1, creditPending, startedAt, debt;   // debt = 갚아야 할 빚 (대출 × 배수)
@@ -96,6 +105,13 @@ namespace SalvageRun.Orbit.Sim
 
     public class SweepRun
     {
+        public int towCollected;
+        public double towValue;
+        public double awkBudget = .15, awkBudgetAt;
+        public int startOrbit, startBill, startShip, awakenCount, affordableStart, affordableEnd;
+        public double cheapestStart, cheapestEnd, gateStartHp, gateEndHp, fuelRecovered;
+        public readonly double[] fuelBy = new double[3]; // drops / supply capsules / heat
+
         public double emT = 4, emLeft, emX, emY, emA, emHold, emDoneT = -1; public int emFuelN, emCall = -1; public bool emSaid;   // emFuelN = 이번 판 호출 수 · emCall = 기다리는 호출 사건   // 🎯 11-10 앞쪽 행성 표식 (SweepEarlyMarks.cs)
         public double knotDoneT = -1, calDoneT = -1;                         // 🎯 표식 성공 시각 (화면 연출)
         public double knotT, knotLeft, knotX, knotY, knotBoostT, revT, revWarn, revLeft, calT, calLeft, calX, calY, calHold, mainBoostT; public bool volleyBoost;   // 🪐 11-10 후반 특성 — 매듭 · 압력 반전 · 교정

@@ -13,6 +13,17 @@ namespace SalvageRun.Orbit
     /// </summary>
     public partial class SweepGame : MonoBehaviour
     {
+        public static bool IsUiAudit
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return System.Environment.GetEnvironmentVariable("SALVAGE_UI_QA") == "1";
+#else
+                return false;
+#endif
+            }
+        }
         public SweepSim sim;
         public SweepHud hud;
         public Camera cam;
@@ -83,14 +94,14 @@ namespace SalvageRun.Orbit
         {
             TestAim = false; TestHold = false; TestNoFire = false;                                // 시험 스위치는 Play 를 넘어 남는다 (정적) — 켜진 채 남으면 사장님 커서가 안 먹는다
             SweepHud.CastReq = false;
-            autoMode = false; PlayerPrefs.DeleteKey("orbit.auto");               // 🎯 09-29 사장님 「자동 조준은 없애고」 — 사람은 못 켠다 (에디터 캡처 도구만 autoMode 를 직접 켠다)
+            autoMode = PlayerPrefs.GetInt("orbit.auto", 0) != 0; // Retain the player preference; unlock checks still apply.
             Application.targetFrameRate = 60;
             OrbitMusic.Ensure();                                             // 🎵 배경음 (09-25)
             if (!Application.isEditor)                                                  // 🖥 빌드는 전체 화면으로 시작 (09-24) — 창 모드 · 창 크기는 설정에서 (09-27, Alt+Enter 끔)
             {
                 SweepHud.ApplyScreen();                                                 // 🖥 09-27 설정에 저장한 화면 · 창 크기로 (처음엔 전체 화면)
             }
-            Load();
+            if (IsUiAudit) sim = new SweepSim(null,null,101); else Load();
             if (sim != null) { sim.CloseStocks(); Save(); }                   // 🚫 11-07 주식 끔 — 옛 저장의 주식 · 레버리지는 돈으로 (11-09 시세 엔진은 뺐다 · 환급만)
             cam = Camera.main;
             if (cam == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; cam = go.AddComponent<Camera>(); }
@@ -182,24 +193,30 @@ namespace SalvageRun.Orbit
         // 🖱 09-29 「내가 클릭하는 횟수 기반으로 시뮬」 — 손 기록 칸을 더하고 빌드에서도 남긴다
         //    에디터: SalvageRun/playlog.tsv · 빌드: %USERPROFILE%/AppData/LocalLow/jooco/Orbit Sweeper/playlog.tsv
         public static string PlayLogPath => Application.isEditor ? Application.dataPath + "/../../playlog.tsv" : Application.persistentDataPath + "/playlog.tsv";
-        const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t기한\t연체\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배\t행성판\t청구서납부\t항로구매\t스킬구매\t대출\t빚상환\t산칸\t가게\t복권\t주식매수\t주식매도";   // 📒 10-17 뒤 일곱 칸 = 이 판 앞에 쓴 돈 (경제 밸런스 설계안)
+        const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t기한\t연체\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배\t행성판\t청구서납부\t항로구매\t스킬구매\t대출\t빚상환\t산칸\t가게\t복권\t주식매수\t주식매도\t도착궤도\t시작청구서\t각성횟수\t회복연료\t기타회복연료\t보급연료\t잔열연료\t시작구매가능\t시작최저값\t종료구매가능\t종료최저값\t관문시작HP\t관문종료HP\t성장버전\t주포벌이\t드론벌이\t폭발벌이";   // 📒 10-17 뒤 일곱 칸 = 이 판 앞에 쓴 돈 (경제 밸런스 설계안)
         void PlayLog()
         {
-            if (botWatch) return;   // 🤖 봇 관전 판은 플레이 기록에 안 남긴다
+            if (botWatch || IsUiAudit) return;   // 🤖 봇 관전 판은 플레이 기록에 안 남긴다
             try
             {
-                var S = sim.S; var R = sim.LastRun ?? sim.R; var g = sim.GateJunk;
+                var S = sim.S; var R = sim.LastRun ?? sim.R;
                 double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_")) continue; h += System.Math.Min(S.lv[i], nd.max); m += nd.max; }
                 string path = PlayLogPath;
-                if (System.IO.File.Exists(path)) { string head; using (var rd = new System.IO.StreamReader(path)) head = rd.ReadLine(); if (head != PlayLogHead) System.IO.File.Move(path, path.Replace(".tsv", "_old_" + System.DateTime.Now.ToString("MMdd_HHmm") + ".tsv")); }   // 칸이 바뀌면 옛 기록은 따로 보관
+                if (System.IO.File.Exists(path)) { string head; using (var rd = new System.IO.StreamReader(path)) head = rd.ReadLine(); if (head != PlayLogHead) System.IO.File.Move(path, path.Replace(".tsv", "_old_" + System.DateTime.Now.ToString("MMdd_HHmmss_fff") + ".tsv")); }   // 칸이 바뀌면 옛 기록은 따로 보관
                 if (!System.IO.File.Exists(path)) System.IO.File.AppendAllText(path, PlayLogHead + "\n");
                 double rt = R != null ? R.t : 0;
-                var sp = sim.Spend; if (S.orbit != sp.lastOrbit) { sp.lastOrbit = S.orbit; sp.orbitRun = 0; } sp.orbitRun++;
+                var sp = sim.Spend; int runOrbit = R != null ? R.startOrbit : S.orbit; if (runOrbit != sp.lastOrbit) { sp.lastOrbit = runOrbit; sp.orbitRun = 0; } sp.orbitRun++;
                 string F(double v, string fmt) => v.ToString(fmt, System.Globalization.CultureInfo.InvariantCulture);
-                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.company + "\t" + S.runs + "\t" + S.bill + "\t" + System.Math.Round(sim.BillAmount) + "\t" + S.billDue + "\t" + (S.overdue ? 1 : 0) + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + System.Math.Round(S.debt) + "\t" + SweepSim.Orbits[S.orbit].name + "\t" + sim.ZoneOpen + "\t" + (g != null ? g.hp + "/" + g.max : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
-                    + "\t" + F(rt, "0.0") + "\t" + (R != null ? R.presses : 0) + "\t" + F(rt > 0 ? R.presses / rt : 0, "0.00") + "\t" + F(rt > 0 ? R.heldT / rt * 100 : 0, "0") + "\t" + F(R != null ? R.gateT : 0, "0.0") + "\t" + F(R != null && R.gateT > 0 ? R.gateAimT / R.gateT * 100 : 0, "0") + "\t" + sim.Ship
+                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.company + "\t" + S.runs + "\t" + S.bill + "\t" + System.Math.Round(sim.BillAmount) + "\t" + S.billDue + "\t" + (S.overdue ? 1 : 0) + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + System.Math.Round(S.debt) + "\t" + SweepSim.Orbits[runOrbit].name + "\t" + sim.ZoneOpen + "\t" + (R != null && R.gateStartHp > 0 ? F(R.gateEndHp, "0") + "/" + F(R.gateStartHp, "0") : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
+                    + "\t" + F(rt, "0.0") + "\t" + (R != null ? R.presses : 0) + "\t" + F(rt > 0 ? R.presses / rt : 0, "0.00") + "\t" + F(rt > 0 ? R.heldT / rt * 100 : 0, "0") + "\t" + F(R != null ? R.gateT : 0, "0.0") + "\t" + F(R != null && R.gateT > 0 ? R.gateAimT / R.gateT * 100 : 0, "0") + "\t" + (R != null ? R.startShip : sim.Ship)
                     + "\t" + sp.orbitRun + "\t" + System.Math.Round(sp.bill) + "\t" + System.Math.Round(sp.route) + "\t" + System.Math.Round(sp.skill) + "\t" + System.Math.Round(sp.loan) + "\t" + System.Math.Round(sp.repay) + "\t" + string.Join(";", sp.bought)
-                    + "\t" + System.Math.Round(sp.shop) + "\t" + System.Math.Round(sp.luck) + "\t" + System.Math.Round(sp.stockBuy) + "\t" + System.Math.Round(sp.stockSell) + "\n");
+                    + "\t" + System.Math.Round(sp.shop) + "\t" + System.Math.Round(sp.luck) + "\t" + System.Math.Round(sp.stockBuy) + "\t" + System.Math.Round(sp.stockSell)
+                    + "\t" + SweepSim.Orbits[S.orbit].name + "\t" + (R != null ? R.startBill : S.bill)
+                    + "\t" + (R != null ? R.awakenCount : 0) + "\t" + F(R != null ? R.fuelRecovered : 0, "0.00")
+                    + "\t" + F(R != null ? R.fuelBy[0] : 0, "0.00") + "\t" + F(R != null ? R.fuelBy[1] : 0, "0.00") + "\t" + F(R != null ? R.fuelBy[2] : 0, "0.00")
+                    + "\t" + (R != null ? R.affordableStart : 0) + "\t" + F(R != null ? R.cheapestStart : 0, "0")
+                    + "\t" + (R != null ? R.affordableEnd : 0) + "\t" + F(R != null ? R.cheapestEnd : 0, "0")
+                    + "\t" + F(R != null ? R.gateStartHp : 0, "0") + "\t" + F(R != null ? R.gateEndHp : 0, "0") + "\t" + SweepSim.ProgressionVersion + "\t" + F(R != null ? R.earnClaw : 0, "0") + "\t" + F(R != null ? R.earnDrone : 0, "0") + "\t" + F(R != null ? R.earnBlast : 0, "0") + "\n");
                 sp.bill = sp.route = sp.skill = sp.loan = sp.repay = sp.shop = sp.luck = sp.stockBuy = sp.stockSell = 0; sp.bought.Clear();
             }
             catch (System.Exception e) { Debug.LogWarning("playlog " + e.Message); }
@@ -249,7 +266,8 @@ namespace SalvageRun.Orbit
 
         public void Save()
         {
-            if (sim == null || botWatch || InTrial) return;   // 🤖 봇 관전 중엔 저장 안 함
+            if (sim == null || botWatch || InTrial || IsUiAudit) return;   // 🤖 봇 관전 중엔 저장 안 함
+            FlushEconomyLog();
             PlayerPrefs.SetString(StateKey, JsonUtility.ToJson(sim.S));
             PlayerPrefs.SetString(MetaKey, JsonUtility.ToJson(sim.M));
             PlayerPrefs.Save();
@@ -409,65 +427,22 @@ namespace SalvageRun.Orbit
             Vector3 w = ScreenToWorld(sp);
             aimPx = new Vector2(480 + w.x * PxPerUnit, 310 - w.y * PxPerUnit);   // 11-01 PxToWorld 의 역변환 — 카메라 위치를 또 빼서 조준 · 착탄이 커서보다 54px 위였다 (1080p · 측정)
             aimOn = true;
+            if (autoMode && manual && mouse.leftButton.wasPressedThisFrame) pilot.Order(sim, aimPx.x, aimPx.y);
             if (hud.overSkill || hud.overAuto || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
             else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
         }
 
-        Vector2 lastMouse, autoTarget; float idleT, autoRetarget, autoDwell, autoBanT; int autoHp; Junk autoJunk, autoBan, prevAuto;
+        Vector2 lastMouse; float idleT;
+        readonly SweepPilot pilot = new SweepPilot();
         public bool autoAiming, autoMode;
-        public static float ShakeMul = 1f, FlashMul = 1f;               // ⚙ 설정 — 흔들림 · 번쩍임
-        float brokeWinT; int brokeWinN;                                   // 💥 최근 0.25초 부서진 수 — 적을 때만 굵은 연출
+        public static float ShakeMul = 1f, FlashMul = 1f;
+        float brokeWinT; int brokeWinN;
         public bool AutoOwned => sim != null && sim.Lv("q_auto") > 0;
         public void ToggleAuto() { autoMode = !autoMode; PlayerPrefs.SetInt("orbit.auto", autoMode ? 1 : 0); PlayerPrefs.Save(); OrbitSfx.Play("tick", 0.7f); }
         void AutoAim(int al)
         {
-            var R = sim.R;
-            if (botWatch && botGateRun && sim.GateJunk != null && !sim.GateJunk.dead)
-            {   // 🤖 11-08 사장님 「방어막이 없는데도 관문을 치지 않아」 — 봇 관전은 pacing 봇처럼 풀린 관문을 그 판 내내 겨눈다 (자동 조준은 2초 안 깎이면 포기해서 관문을 떠났다)
-                autoTarget = new Vector2((float)sim.GateJunk.x, (float)sim.GateJunk.y);
-                aimPx = Vector2.MoveTowards(aimPx, autoTarget, 380 * Time.deltaTime * timeScale); aimOn = true; return;
-            }
-            autoRetarget -= Time.deltaTime; autoBanT -= Time.deltaTime;
-            // 🔴 한 잔해에 붙어 2초 동안 체력이 안 줄면 포기하고 4초 동안 다시 안 고른다 (사장님 09-24 「화성에서 오토가 멈춤」 — 얼음 껍질)
-            if (autoJunk != null && !autoJunk.dead && Vector2.Distance(aimPx, new Vector2((float)autoJunk.x, (float)autoJunk.y)) < 24)
-            {
-                if (autoJunk.hp < autoHp) { autoHp = autoJunk.hp; autoDwell = 0; } else autoDwell += Time.deltaTime;
-                if (autoDwell > 2f) { autoBan = autoJunk; autoBanT = 4f; autoJunk = null; autoDwell = 0; }
-            }
-            if (autoRetarget <= 0 || autoJunk == null || autoJunk.dead)
-            {
-                autoRetarget = al == 1 ? 0.9f : al == 2 ? 0.5f : 1.2f;
-                var keep = autoJunk != null && !autoJunk.dead && autoJunk.fade >= 0.5 ? autoJunk : null;
-                autoJunk = null; float best = float.MaxValue;
-                if (al < 3)
-                {
-                    foreach (var d in R.junk) { if (d.dead || d.fade < 0.5) continue; float dd = (float)((d.x - aimPx.x) * (d.x - aimPx.x) + (d.y - aimPx.y) * (d.y - aimPx.y)); if (dd < best) { best = dd; autoJunk = d; } }
-                }
-                else
-                {
-                    // 빽빽하고 가까운 곳 — 주변 60 안의 수 ÷ 거리 벌점. 지금 목표보다 확실히(35%) 나아야 옮긴다 (사장님 09-24 「여기저기 널뛰기」)
-                    float cur = keep != null ? AutoScore(keep) : -1, bestS = -1;
-                    for (int t = 0; t < 40 && R.junk.Count > 0; t++)
-                    {
-                        var c = R.junk[Random.Range(0, R.junk.Count)]; if (c.dead || c.fade < 0.5 || (autoBanT > 0 && c == autoBan)) continue;
-                        float sc = AutoScore(c);
-                        if (sc > bestS) { bestS = sc; autoJunk = c; }
-                    }
-                    if (keep != null && bestS < cur * 1.35f) autoJunk = keep;
-                }
-            }
-            if (autoJunk != prevAuto) { prevAuto = autoJunk; autoDwell = 0; autoHp = autoJunk != null ? autoJunk.hp : 0; }
-            if (autoJunk != null) autoTarget = new Vector2((float)autoJunk.x, (float)autoJunk.y);
-            float sp = al == 1 ? 170 : al == 2 ? 320 : 380;
-            aimPx = Vector2.MoveTowards(aimPx, autoTarget, sp * Time.deltaTime * timeScale);
-            aimOn = true;
-        }
-
-        float AutoScore(Junk c)
-        {
-            int n = 0; foreach (var d in sim.R.junk) if (!d.dead && (d.x - c.x) * (d.x - c.x) + (d.y - c.y) * (d.y - c.y) < 3600) n++;
-            float dist = Vector2.Distance(aimPx, new Vector2((float)c.x, (float)c.y));
-            return n / (1f + dist / 160f);
+            pilot.Aim(sim, Time.deltaTime * timeScale, out double x, out double y);
+            aimPx = new Vector2((float)x, (float)y); aimOn = true;
         }
 
         // 🟦 도트 격자 — 모니터 높이를 정수로 나눠 약 540줄 (1080p = 960×540 ×2 · 1600 = 853×533 ×3). 띠 없이 도트가 고르다 (09-24 사장님 「픽셀 수를 좀 늘리자」)

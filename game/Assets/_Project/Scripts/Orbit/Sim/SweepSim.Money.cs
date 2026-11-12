@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit.Sim
             S.orbit = MaxOrbit; RollContract(); Preview();
             AddNews(null, Loc.T("무한 궤도 개장 — 청소선, 끝없는 궤도로"), Loc.T("빚은 끝났다. 이제 누가 더 깊이 내려가는지만 남았다."));
         }
-        void CheckClean() { if (!M.endless && S.bill >= Bills.Length && S.debt <= 0.5) {   // ∞ 무한 궤도엔 청산이 없다 (09-25 헤드리스 테스트가 잡음 — 다음 판이 청산 출동이 되어 엔딩이 또 떴다)
+        void CheckClean() { if (!M.endless && S.bill >= Bills.Length && S.debt <= 0.5 && CampaignWorkComplete) {   // ∞ 무한 궤도엔 청산이 없다 (09-25 헤드리스 테스트가 잡음 — 다음 판이 청산 출동이 되어 엔딩이 또 떴다)
             S.debt = 0; M.cleanReady = true; } }   // 청구서도 빚도 다 갚아야 청산 출동
         // 💳 11-07 사장님 — 대출은 회사마다 딱 3번(그날 밤 한도 없앰 · 아래 줄) · 한 번에 지금 청구서 금액 그대로 (빌려 바로 납부) · 자동 차감 없이 직접 갚기 · 마지막 할부(완납)엔 대출 없음
         public int LoansLeft => 999;                                            // 💳 11-07 밤 사장님 「대출 3번 한도는 없애고 창문에 붙는 건 유지」
@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit.Sim
             if (amt <= 0) return false;
             S.loanN++;
             Spend.loan += amt;
-            S.cash += amt; S.debt += amt * LoanMultNow; M.loans++; LogLoan(0, amt);
+            S.cash += amt; S.debt += amt * LoanMultNow; M.loans++; LogLoan(0, amt); Audit("loan", amt);
             return true;
         }
         void LogLoan(int kind, double amt)
@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit.Sim
         //    장수 제한 없음 — 한 판 안에서 살수록 표값 ×1.3 (출동하면 원래대로). 돈 기대값 ≈ 표값의 0.73 + 물건.
         public static readonly string[] ScratchSym = { Loc.T("황금 금고"), Loc.T("금고"), Loc.T("부품"), Loc.T("오르브"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
         public static readonly double[] ScratchOdds = { 0.002, 0.008, 0.02, 0.025, 0.035, 0.045, 0.065, 0.10 };   // 등수마다 당첨 확률 · 🎟 11-08 사장님 「당첨 확률 30%까지」 합 27.2% → 30% (전: 0.001, 0.006, 0.015, 0.02, 0.03, 0.04, 0.06, 0.10)
-        public static readonly double[] ScratchK = { 20, 5, 0, 2, 1, 0, 0, 0.3 };   // 🎟 11-08 사장님 「복권 코어 빼고 돈으로」 — 4등 코어 1 → 오르브 판 벌이 × 2                              // 돈 상품 = 판 벌이 × K
+        public static readonly double[] ScratchK = { 3, 1, 0, 0.5, 0.25, 0, 0, 0.1 };   // 🎟 11-08 사장님 「복권 코어 빼고 돈으로」 — 4등 코어 1 → 오르브 판 벌이 × 2                              // 돈 상품 = 판 벌이 × K
         public const int ScratchCells = 9;
         public static string RankName(int n) => Loc.En ? n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th") : n + "등";   // 🌐 1등 · 1st
         public double ScratchBase => Math.Max(10, Math.Round(ShopBase * 0.15 / 10) * 10);   // 첫 장 = 판 벌이의 15%
@@ -74,7 +74,7 @@ namespace SalvageRun.Orbit.Sim
         public double ScratchPrice => Math.Max(10, RoundPrice(ScratchBase * Math.Pow(ScratchGrow, ScratchPaidN)));
         public int ScratchLeft => S.freeTix + (Lv("l_free") > 0 ? Math.Max(0, 2 - ScratchFreeUsed) : 0);   // 공짜로 긁을 수 있는 장수 (돈 내고는 제한 없음)
         public double ScratchCost => ScratchLeft > 0 ? 0 : ScratchPrice;
-        public double ScratchMoney(int tier) => Math.Round(ShopBase * ScratchK[tier] * (Lv("l_jack") > 0 && tier <= 1 ? 3 : 1));   // 잭팟 — 1 · 2등만 ×3
+        public double ScratchMoney(int tier) => Math.Round(ShopBase * ScratchK[tier] * (Lv("l_jack") > 0 && tier <= 1 ? 2 : 1));   // 잭팟 — 1 · 2등만 ×3
         int scratchWin = -1;                                                     // 긁어서 다 보이면 받는다
         public void DebugScratchWin(int w) => scratchWin = w;                     // 시험용 — 이 등수로 받기
         public string ScratchText;                                               // 받은 것 한 줄 (화면에 띄운다)
@@ -101,6 +101,7 @@ namespace SalvageRun.Orbit.Sim
             else if (Lv("l_free") > 0 && S.scratchFree < 2) S.scratchFree++;
             else S.scratchN++;
             S.cash -= cost; Spend.luck += cost;
+            Audit("scratch_ticket", -cost, cost == 0 ? "free" : "paid");
             if (nextCells == null) RollNext();
             var cells0 = nextCells; win = nextWin; scratchWin = win; nextCells = null;   // 보던 표를 그대로 산다 · 다음 표는 새로
             return cells0;
@@ -126,7 +127,8 @@ namespace SalvageRun.Orbit.Sim
         {
             int w = scratchWin; scratchWin = -1; ScratchText = null;
             if (w < 0)
-            {   // ↺ 다시 긁기 — 꽝이면 25% 로 공짜 표
+            {
+                Audit("scratch_result", 0, "miss");   // ↺ 다시 긁기 — 꽝이면 25% 로 공짜 표
                 if (Lv("l_again") > 0 && luck.NextDouble() < 0.25) { S.freeTix++; ScratchText = Loc.T("꽝 · 다시 긁기! 공짜 표 1장"); }
                 return 0;
             }
@@ -141,7 +143,7 @@ namespace SalvageRun.Orbit.Sim
                 default: ScratchText = head + " · +" + Math.Round(got); break;
             }
             if (w <= 1 && Lv("l_jack") > 0) ScratchText += Loc.T(" · 잭팟!");
-            got = Math.Round(got); S.cash += got;
+            got = Math.Round(got); S.cash += got; Audit("scratch_result", got, "rank=" + (w + 1));
             return got;
         }
         string FreePart()
@@ -169,7 +171,7 @@ namespace SalvageRun.Orbit.Sim
         public bool LottoBuy(int a, int b, int c)
         {
             if (S.lotto.Count >= 3 || S.cash < LottoPrice || a == b || b == c || a == c) return false;
-            S.cash -= LottoPrice; Spend.luck += LottoPrice;
+            S.cash -= LottoPrice; Spend.luck += LottoPrice; Audit("legacy_ticket",-LottoPrice);
             S.lotto.Add(new LottoTicket { a = a, b = b, c = c, round = S.lottoRound, price = LottoPrice });
             return true;
         }
@@ -177,7 +179,7 @@ namespace SalvageRun.Orbit.Sim
         void LottoDraw()
         {
             if (S.lotto.Count == 0) return;
-            foreach (var t in S.lotto) S.cash += t.price;
+            foreach (var t in S.lotto) { S.cash += t.price; Audit("legacy_ticket_refund",t.price); }
             S.lotto.Clear();
         }
 
@@ -193,7 +195,7 @@ namespace SalvageRun.Orbit.Sim
         {
             double p = Math.Min(S.cash, Math.Ceiling(S.debt / RepayK));   // 상환 할인 — 낸 돈 × RepayK 만큼 빚이 준다
             if (p <= 0) return false;
-            S.cash -= p; S.debt = Math.Max(0, S.debt - p * RepayK); LogLoan(2, p * RepayK); Spend.repay += p;
+            S.cash -= p; S.debt = Math.Max(0, S.debt - p * RepayK); LogLoan(2, p * RepayK); Spend.repay += p; Audit("debt_payment", -p);
             CheckClean();
             return true;
         }
@@ -258,13 +260,14 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>k = 0~2 고르기 · -1 건너뛰기(셋 중 제일 싼 것의 고철 값)</summary>
         public bool PickOffer(int k)
         {
+            if(!R.over)return false;
             if (S.offer == null || S.offer.Count == 0) return false;
-            if (k < 0 || k >= S.offer.Count) { double best = double.MaxValue; foreach (var id in S.offer) best = Math.Min(best, ScrapValue(id)); S.cash += best; S.offer.Clear(); return true; }
+            if (k < 0 || k >= S.offer.Count) { double best = double.MaxValue; foreach (var id in S.offer) best = Math.Min(best, ScrapValue(id)); S.cash += best; S.offer.Clear(); OpenSalvage(); return true; }
             int got = S.offer[k];
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             int slot = Parts.Defs[got].slot, old = S.parts[slot];
             if (old >= 0) S.cash += ScrapValue(old);
-            S.parts[slot] = got; S.offer.Clear();
+            S.parts[slot] = got; S.offer.Clear(); OpenSalvage();
             return true;
         }
         /// <summary>★ 1면 조작 — 옛 저장에 남은 고르기만 (11-09 증권 속보는 뺐다 · 신문 기사로만 나간다)</summary>
@@ -339,7 +342,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.over || !ShopOpen || S.shop == null || k < 0 || k >= S.shop.Count) return false;
             int id = S.shop[k]; double p = ShelfPrice(k);
             if (S.cash < p) return false;
-            S.cash -= p; Spend.shop += p; S.shop.RemoveAt(k);
+            S.cash -= p; Spend.shop += p; S.shop.RemoveAt(k); Audit("legacy_shop",-p,id.ToString());
             if (k == S.shopSale) S.shopSale = -1; else if (k < S.shopSale) S.shopSale--;
             if (id == Parts.Key) { S.keys++; return true; }
             if (IsCons(id))
@@ -360,7 +363,7 @@ namespace SalvageRun.Orbit.Sim
         public bool RerollShop() { if (!R.over || !ShopOpen || S.cash < RerollPrice) return false; Spend.shop += RerollPrice; S.cash -= RerollPrice; if (!S.freeRoll) S.rolls++; S.freeRoll = false; RollShop(); return true; }
         public double Widen => 1 + 0.1 * Lv("o_wide") + (Lv("o_mega") > 0 ? 0.5 : 0);   // ◆ 광역 궤도 +50%      // 🔴 정비소에서 산다 (사장님 09-23: "맵 크기도 여기서 늘리게")
         public double Bo => Orbits[S.orbit].bi + (Orbits[S.orbit].bo - Orbits[S.orbit].bi) * Widen;
-        public double BillAmount => S.bill < Bills.Length ? (S.billAmount >= 0 ? S.billAmount : Math.Round(Bills[S.bill].m * BillMul * BillK[S.bill])) * (Lv("k_eco") > 0 ? 1.1 : 1) : 0;
+        public double BillAmount => S.bill < Bills.Length ? (S.billAmount >= 0 ? S.billAmount : Math.Round(Bills[S.bill].m * BillMul * BillK[S.bill] * RegionValueK[S.bill])) * (Lv("k_eco") > 0 ? 1.1 : 1) : 0;
         public static double[] BillK = { 1.30719, 0.980392, 3.05011, 19.6078, 3.52941, 41.1765, 473.856, 1372.55, 2039.22, 5602.24, 14939.3, 30501.1 };   // 🧾 11-08 밤 사장님 「완납 14조 · 봇은 못하는 사람 기준(×1)」 — 사장님 기록 판 벌이 × 판 수 계단: 300 · 2250 · 2.8만 · 120만 · 144만 · 6300만 · 29억 · 350억 · 1560억 · 8000억 · 3.2조 · 14조 · 물가 없음 → 봇(×1) 첫 파산 25분 4장째 8/8 · 파산 2.3 · 엔딩 137분(88~193) · 사장님 봇(×3) 62분 · 파산 0.4 (전: 1.307, 0.6882, 14418, 19470, 4382, 18870, 141400, 220800, 373000, 1.038e+06, 3.081e+06, 2.156e+06)   // 🧾 11-08 사장님 「11 → 12 가는데 왜 줄어?」 — 완납 ×1000 → 11장의 1.5배 (32조 → 990조) · 사장님 봇: 파산 2.1 · 엔딩 166분 · 둘째 회사 엔딩 2/10   // 🧾 11-08 오후 사장님 「청구서 너무 싸다」 — 사장님 빌드 기록(첫 회사로 25분에 10장 · 파산 없음)에 맞춘 봇(EARNX=10 · 오늘 손 기록)으로 다시: 2장 ×3 · 3장 ×2000 · 4장 ×3000(벽) · 5장부터 ×1000 → 첫 파산 22분 4장째 9/10 · 파산 1.4 · 엔딩 207분(109~272) · 둘째 회사 엔딩 5/10 (전: 1.307, 0.2294, 7.209, 6.49, 4.382, 18.87, 141.4, 220.8, 373, 1038, 3081, 70)   // 🧱 11-08 사장님 「첫 회사는 무조건 파산 · 2판째엔 잘하면 엔딩 · 플레이 2시간 이상」 — 2장 ×0.1(제때) · 3~4장 그대로(첫 회사 벽 · 3장 대출 → 4장 파산) · 5~11장 ×0.3 · 완납 ×0.005(대출이 안 되는 장) · 봇 10/10 청산 · 첫 파산 21분 4장째 · 파산 2.2 · 187분 (전: 1.307, 2.294, 7.209, 6.49, 14.608, 62.906, 471.3, 736, 1243.3, 3459.5, 10270, 14000)   // 🧾 11-08 사장님 「1→4 더 완만하게 · 초반 더 쉽게」 — 판당 벌이 × (1 + 3t³) · 1~4장은 ×0.8 · 0.6 · 0.55 · 0.7 더 (임시) (전 1 + 3t²: 1.634, 3.927, 14.34, 10.89, 18.14, 80.1, 594.9, 896, 1431.5, 3723, 10270)   // 🧾 11-08 사장님 「4로 낮추자」 — 다시 1 → 4판치 (대출을 전으로 돌려서)   // 🧾 11-07 밤 사장님 「아직 쉬워 · 1 → 5 로」 — 판당 벌이 × (1 + 4t²) · 첫 장 1판치 → 열한째 5판치 (전 1 → 4: 1.634, 3.927, 14.34, 10.89, 18.14, 80.1, 594.9, 896, 1431.5, 3723, 10270)   // 🧾 11-07 사장님 「초반엔 1판으로 시작해 4판까지 · 완만하게」 → 판당 벌이 × (1 + 3t²) · 첫 장 ×1 → 열한째 ×4 (12장은 그대로) (전 4판치: 6.536, 15.25, 51.2, 34.31, 49.02, 183, 1144, 1451, 1961, 4342, 10270)   // 🧾 11-07 사장님 「더 빡세게 해야 증권을 쓴다」 → 빌드 기록(11-07) 판당 벌이 × 4 (12장은 그대로) (전: 0.8, 1.3, 3.3, 1, 1.2, 26, 245, 392, 523, 900, 2100, 14000)   // 🧾 10-17 사장님 빌드 기록(10-16) — 「판 벌이 × 약 3」 곡선 (전: 0.8, 0.45, 2, 1, 1.2, 1.3, 1.4, 5, 150, 900, 4000, 30000)   // 📈 09-26 사장님 「모든 청구서가 봇에게 간신히」 — 청구서마다 더 곱하는 수 (봇 「남긴 판」이 0~1 이 되게 맞춤)
         public static double BotEarn = 1;                                    // 🤖 봇 전용 — 사장님만큼 연쇄를 못 터뜨리니 벌이를 곱해 준다 (게임에선 늘 1)
         public const double BillMul = 5.1;                                   // 🧾 09-26 사장님 기록(첫 청구서 5판에 400 · 판당 150) 기준 — 봇의 약 3배로 올림                                   // 🧾 09-26 사장님 「청구서 아직 쉬움」 — 청구서 전체 배수 (봇으로 맞춤)

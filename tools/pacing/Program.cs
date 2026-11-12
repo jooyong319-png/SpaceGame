@@ -28,24 +28,11 @@ static class Program
             return true;
         }
         if (id == "t_main") return false;   // 🌳 11-07 봇은 종합 장비로
-        if (Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
+        if (sim.S.lv[i] > 0 || Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
         int own = 0; foreach (var w in SweepSim.WeaponNode) if (w != null && sim.S.lv[Array.FindIndex(SweepSim.Nodes, x => x.id == w)] > 0) own++;
         return own < (Environment.GetEnvironmentVariable("BOTW") is string bw ? int.Parse(bw) : 2);
     }
-    static void BotPickOffer(SweepSim sim)
-    {   // 🎁 10-10 스테이지 보상 — 제일 높은 등급 (NOOFFER=1 이면 건너뛰기)
-        if (sim.S.offer == null || sim.S.offer.Count == 0) return;
-        int best = -1; double bs = -1e9;
-        for (int k = 0; k < sim.S.offer.Count; k++)
-        {   // 빈 칸 먼저 · 높은 등급 · 연료를 깎는 부품은 피한다 · 지금 것보다 낮은 등급과는 안 바꾼다
-            var d = Parts.Defs[sim.S.offer[k]]; int old = sim.S.parts[d.slot];
-            double sc = d.rar * 10 + (old < 0 ? 25 : -10 * Parts.Defs[old].rar);
-            for (int j = 0; j < d.k.Length; j++) if (d.k[j] == "fuel" && d.v[j] < 0) sc -= 30;
-            if (sc > bs) { bs = sc; best = k; }
-        }
-        if (bs < 0) best = -1;
-        sim.PickOffer(Environment.GetEnvironmentVariable("NOOFFER") == "1" ? -1 : best);
-    }
+    static void BotPickOffer(SweepSim sim) => PacingPolicy.Workshop(sim);
 
     static void Main(string[] args)
     { { var infl = Environment.GetEnvironmentVariable("INFL"); if (infl != null) SweepSim.InflateK = double.Parse(infl, System.Globalization.CultureInfo.InvariantCulture); } { var bv = Environment.GetEnvironmentVariable("BILLV"); if (bv != null) { var q = bv.Split(','); for (int k = 0; k < q.Length && k < SweepSim.BillK.Length; k++) SweepSim.BillK[k] = double.Parse(q[k]); } } { var duev = Environment.GetEnvironmentVariable("DUEV"); if (duev != null) { var q = duev.Split(','); for (int k = 0; k < q.Length && k < SweepSim.Bills.Length; k++) SweepSim.Bills[k].due = int.Parse(q[k]); } }   // 🎓 11-08 청구서 BillK 통째 실험 if (double.TryParse(Environment.GetEnvironmentVariable("BILLK"), out double bk)) for (int q = 0; q < SweepSim.BillK.Length; q++) SweepSim.BillK[q] *= bk;   // 🎓 11-08 청구서 배율 · 첫 회사 빚 배수 실험
@@ -66,8 +53,13 @@ static class Program
         if (double.TryParse(Environment.GetEnvironmentVariable("DRONEC"), out double dcc)) SweepSim.DroneCostK = dcc;   // 💰 드론 줄 칸 값
         if (double.TryParse(Environment.GetEnvironmentVariable("BHC"), out double bhc)) SweepSim.BhCostK = bhc;   // 💰 블랙홀 줄 칸 값
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args.Length > 0 && args[0] == "progression-bench") { ProgressionBench.Run(); return; }
+        if (args.Length > 0 && args[0] == "progression-gates") { ProgressionBench.Gates(); return; }
+        if (args.Length > 0 && args[0] == "progression-check") { ProgressionTests.Run(message => throw new InvalidOperationException(message)); return; }
+        if (args.Length > 0 && args[0] == "progression") { ProgressionAudit.Dump(); return; }
         if (double.TryParse(Environment.GetEnvironmentVariable("FORMVAL"), out double fv)) SweepSim.FormValK = fv;
         if (double.TryParse(Environment.GetEnvironmentVariable("LOANMULT"), out double lm)) SweepSim.LoanMult = lm;
+        if (args.Length > 0 && args[0] == "salvage-check") { SalvageChecks.Run(); return; }
         if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 6; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && SweepSim.ZoneNeed(i)) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + ":" + SweepSim.Nodes[i].first); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" ", ids)); } return; }
         if (args.Length > 0 && args[0] == "zonecost")
         {   // 💸 11-08 행성(구역)별 칸 값 — 첫 단계 싼 것 · 가운데 · 비싼 것 · 끝까지 가운데 · 끝까지 최대 (무한 칸 · 항로 칸 빼고)
@@ -147,7 +139,7 @@ static class Program
         foreach (var s in seeds) Run(s, verbose);
     }
 
-    public class Result { public double skill, route, billPaid; public bool won; public double minutes; public int bankrupt, bill; public double[] billAt = new double[13], planetAt = new double[12]; public List<double> bankAt = new List<double>(); public List<int> bankBill = new List<int>(); public double tree; public List<int>[] slack = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(), win = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(); }
+    public class Result { public double skill, route, billPaid; public bool won; public double minutes, combatMinutes, assumedMenuMinutes; public int runs, bankrupt, bill; public double[] billAt = new double[13], planetAt = new double[12]; public List<double> bankAt = new List<double>(); public List<int> bankBill = new List<int>(); public double tree; public List<int>[] slack = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(), win = Enumerable.Range(0, 13).Select(_ => new List<int>()).ToArray(); }
     public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || nd.id == "e_quest") continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
     static bool quiet;
     public static Func<SweepSim, bool> ShopHook;
@@ -159,7 +151,8 @@ static class Program
         bool hire = Environment.GetEnvironmentVariable("HIRE") != "0";   // HIRE=0 → 사은품 없이 (전후 비교용)
         if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 255; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)
         var rng = new Random(seed * 31 + 1);
-        double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0, revWait = 0;
+        var pilot = new SweepPilot();
+        double ax = 600, ay = 360, shopClock = 0;
         var log = new List<string>();
         double earnX = double.TryParse(Environment.GetEnvironmentVariable("EARNX"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ex0) ? ex0 : 1;   // 🖱 11-08 사장님 「x3 도 필요 없을 것 같다 · 못하는 사람 기준」 — 기본 봇 = 못하는 사람(×1) · 사장님 봇은 EARNX=3 (관문 판단 넣고 몇 판째 몇 장 기준)
         double lastMain = 0;   // 🛰 11-08 지난 판 주포 피해 — 관문을 한 판에 깰 수 있나 판단
@@ -171,6 +164,7 @@ static class Program
         void Mark() { if (rec.billAt[sim.S.bill] < 0) for (int k = 0; k <= sim.S.bill; k++) if (rec.billAt[k] < 0) rec.billAt[k] = Min(); for (int pi = 0; pi < 12; pi++) if (rec.planetAt[pi] < 0 && sim.Open(pi)) rec.planetAt[pi] = Min(); }
         for (int guard = 0; guard < 400 && !sim.M.won; guard++)
         {
+            int tracePurchases = sim.Spend.bought.Count, traceAudit = sim.S.economy.Count;
             if (hire && !sim.S.hired) sim.SignHire();                       // ✍ 새 회사 — 할부 계약서 사은품
             Mark();
             if (ShopHook != null && ShopHook(sim)) break;                   // 📐 10-20 칸 값어치 재기 — 상태를 떠 가면 멈춘다
@@ -206,38 +200,15 @@ static class Program
                 }
                 if (sim.S.bill >= SweepSim.Bills.Length && sim.RepayDebt()) log.Add($"{Min(),6:0.0}분  {sim.M.company}대  🏦 빚 갚는 중 · 남은 빚 {sim.S.debt:0}");
                 sim.SetOrbit(sim.MaxOrbit);
-                // 사기 — 청구서 몫은 남겨 두고 싼 것부터
-                // 기한이 한 판 남았거나 연체 중이면 모은다 (사람도 그렇게 한다)
-                double reserve = sim.S.overdue || sim.S.billDue <= 1 ? double.MaxValue : Math.Min(sim.BillAmount, sim.S.cash * 0.35);
-                if (!oldSave && earnHist.Count > 0)
-                {   // 💰 11-08 사장님 「한 판 벌이로 못 내면 스킬 찍고 돈 또 다 없어지는 방식」 → 사람처럼: 남은 판 벌이로 모자랄 만큼은 남긴다 (SAVE=1 일 때만)
-                    double avg = 0; foreach (var e in earnHist) avg += e; avg = earnHist.Count > 0 ? avg / earnHist.Count : 0;
-                    reserve = sim.S.overdue ? double.MaxValue : Math.Max(0, Math.Min(sim.BillAmount, sim.BillAmount - 0.85 * avg * sim.S.billDue));
-                }   // 첫 청구서 전엔 아끼지 않는다 (자동 집게부터)
-                // 🪐 사람처럼 — 「지구 구역 3/6 — 다 찍으면 달 항로」 안내를 따라 구역 칸부터 채운다 (09-25 밸런스: 가장 싼 것만 사면 빔 위력만 올리다 달이 22분)
-                if (sim.GateReady && sim.HasGate && lastMain * 0.9 < (sim.GateMulti ? sim.GateMax1 : sim.GateMax) && Environment.GetEnvironmentVariable("OLDGATE") != "1")
-                    for (int loop = 0; loop < 20; loop++)
-                    {   // 🛰 11-08 관문이 풀렸는데 못 깨면 — 관문 피해 칸(빔 위력 · 증폭 · 치명 · 두 번 · 주포 위력 · 과충전)부터
-                        int gb = -1; double gc = double.MaxValue;
-                        for (int i = 0; i < SweepSim.NodeCount; i++) if (Array.IndexOf(GateDmgNodes, SweepSim.Nodes[i].id) >= 0 && sim.State(i) == NodeSt.Can && sim.TileCost(i) < gc) { gc = sim.TileCost(i); gb = i; }
-                        if (gb < 0 || reserve == double.MaxValue || sim.S.cash - gc < reserve) break;
-                        sim.Buy(gb);
-                    }
-                if (Environment.GetEnvironmentVariable("FORM") == null) sim.PickGeneral();   // 🌳 11-10 강화 방향 — 봇은 보조 무기 쪽
-                for (int loop = 0; loop < 30 && sim.ZoneLeft(sim.ZoneOpen) > 0; loop++)
+                double reserve = PacingPolicy.Reserve(sim);
+                if (!int.TryParse(Environment.GetEnvironmentVariable("FORM"), out _)) sim.PickGeneral();
+                for (int loop=0;loop<60;loop++)
                 {
-                    int zb = -1; double zc = double.MaxValue;
-                    for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == sim.ZoneOpen && SweepSim.ZoneNeed(i) && sim.S.lv[i] == 0 && sim.State(i) == NodeSt.Can && sim.TileCost(i) < zc) { zc = sim.TileCost(i); zb = i; }
-                    if (zb < 0 || reserve == double.MaxValue || sim.S.cash - zc < reserve) break;
-                    sim.Buy(zb);
+                    int best=PacingPolicy.NextSkill(sim,reserve,i=>BotWeaponOk(sim,i));
+                    if(best<0 || !sim.Buy(best)) break;
                 }
-                for (int loop = 0; loop < 60; loop++)
-                {
-                    int best = -1; double bc = double.MaxValue;
-                    for (int i = 0; i < SweepSim.NodeCount; i++) if (!SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.Nodes[i].id != "e_shop" && BotWeaponOk(sim, i) && sim.State(i) == NodeSt.Can && sim.TileCost(i) < bc) { bc = sim.TileCost(i); best = i; }
-                    if (best < 0 || reserve == double.MaxValue || sim.S.cash - bc < reserve) break;
-                    sim.Buy(best);
-                }
+                PacingPolicy.Workshop(sim);
+
             }
             if (econOn)
             {   // 💰 가게를 나설 때 — 열린 칸(항로 제외)이 얼마나 남았고 얼마인가
@@ -257,60 +228,32 @@ static class Program
 
             // ── 출동
             int seg = Math.Min(8, sim.S.bill + 1);
+            double traceWork = sim.S.expeditionWork[sim.Rank];
             sim.StartRun();
             var R = sim.R;
             int hb = Math.Min(12, sim.S.bill);
             bool gateRun = sim.GateJunk != null && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && (Environment.GetEnvironmentVariable("OLDGATE") == "1" ? rng.NextDouble() < (Hand.On ? Hand.GateAim[hb] : 0.35) : lastMain * 0.9 >= (sim.GateMulti ? sim.GateMax1 : sim.GateMax));   // 🛰 11-08 사장님 「깰 수 있는지 판단도 못하고」 — 지난 판 주포 피해로 한 판에 깰 수 있을 때만 (OLDGATE=1 이면 예전 확률)   // 🖱 사장님이 관문을 노린 비율   // 🛰 청구서 기한이 넉넉할 때 가끔 관문만 노린다   // 🛰 사람처럼 — 트리에서 한도까지 다 샀고 청구서가 급하지 않으면 관문만 노린다
             long h0 = SweepSim.DbgHits, o0 = SweepSim.DbgOneShot, k0 = SweepSim.DbgKills;
-            long ticks = 0; double handSeg = 0, tapHold = 0; bool segHeld = true;
+            long ticks = 0;
             sim.ManualFire = Hand.On; sim.FireHeld = true;                    // 🖱 손 기록이 있으면 게임처럼 수동 사격 — 누르고 있을 때만 빔
             while (!R.over)
             {
-                if (Hand.On)
-                {
-                    handSeg -= Dt; if (handSeg <= 0) { handSeg = 1; segHeld = rng.NextDouble() < Hand.Held[hb]; }   // 1초마다 「누르고 있나」를 사장님 비율로
-                    tapHold -= Dt;
-                    if (rng.NextDouble() < Hand.Rate[hb] * Dt) { tapHold = 0.1; sim.FireHeld = true; sim.PressFire(); }   // 사장님 초당 누름만큼 — 누르는 순간은 누르고 있는 것
-                    sim.FireHeld = segHeld || tapHold > 0;
-                }
-                else sim.MouseHeld = ((int)R.t) % 2 == 0;                     // 🔥 10-19 손 기록이 없으면 사장님처럼 절반쯤 누르고 있다 (1초씩 번갈아 · 난수는 안 씀)
-                if (++ticks > 20000) { if (!quiet) Console.WriteLine($"  ⚠ 판이 안 끝난다: 연료 {R.fuel:0.0} 붙잡음 {R.holding} 연쇄대기 {R.pend.Count} 잔해 {R.junk.Count}"); break; }
-                retarget -= Dt;
-                var gj = gateRun ? sim.GateJunk : null;
-                if (gj != null) { tx = gj.x; ty = gj.y; double kg = Math.Min(1, Dt * 8); ax += (tx - ax) * kg; ay += (ty - ay) * kg; }
-                else if (sim.ClawR <= 0)
-                {
-                    // 범위가 없을 땐 가까운 것 하나에 커서를 올려 둔다 (집게는 저절로 친다)
-                    if (retarget <= 0) { retarget = 0.4; Nearest(sim, ax, ay, ref tx, ref ty); }
-                    double kk = Math.Min(1, Dt * 12); ax += (tx - ax) * kk; ay += (ty - ay) * kk;
-                }
-                else
-                {
-                    if (retarget <= 0) { retarget = 1.5; Densest(sim, rng, ref tx, ref ty); }
-                    double k = Math.Min(1, Dt * 3); ax += (tx - ax) * k; ay += (ty - ay) * k;
-                }
-                // 블랙홀 스킬 — 칸이 있으면 가끔 빽빽한 곳에 연다 (3초 뒤 저절로 터진다)
+                if (++ticks > 20000) throw new InvalidOperationException("Run stalled");
+                sim.ManualFire = true; sim.FireHeld = true; sim.MouseHeld = false;
+                sim.VolleyManual = true; // Same player AUTO: volley is a manual action.
+                pilot.Aim(sim, Dt, out ax, out ay);
                 bool cast = false;
-                if (!R.holding && R.shots > 0 && R.t > 3 && R.fuel > 4 && rng.NextDouble() < Dt / 2.5) { Densest(sim, rng, ref tx, ref ty); ax = tx; ay = ty; cast = true; }
-                if (Environment.GetEnvironmentVariable("BOTLATE") != "0")
-                {   // 🪐 11-10 후반 특성에 반응 (BOTLATE=0 이면 무반응 — 비교용)
-                    if (sim.KnotOn && !R.holding) { ax += (R.knotX - ax) * Math.Min(1, Dt * 10); ay += (R.knotY - ay) * Math.Min(1, Dt * 10); }   // 오르트 — 매듭을 겨눠 블랙홀이 거기서 열리길 (블랙홀은 쏠 때 확률로 조준점에 열린다)
-                    if (sim.EarlyOn) { ax += (R.emX - ax) * Math.Min(1, Dt * 10); ay += (R.emY - ay) * Math.Min(1, Dt * 10); }   // 🎯 앞쪽 표식
-                    if (sim.CalOn) { ax += (R.calX - ax) * Math.Min(1, Dt * 10); ay += (R.calY - ay) * Math.Min(1, Dt * 10); }   // 성간 — 표식을 잠깐 겨눈다
-                    if (sim.Trait == 11)
-                    {   // 태양권 계면 — 전탄을 들고 있다가 반전 때 (7초 넘게 기다리면 그냥)
-                        sim.VolleyManual = true;
-                        if (sim.VolleyReady) { revWait += Dt; if (sim.RevOn || revWait > 7) { sim.FireVolley(); revWait = 0; } } else revWait = 0;
-                    }
-                    else sim.VolleyManual = false;
-                }
                 sim.Tick(Dt, ax, ay, true, cast);
                 while (sim.Events.Count > 0) sim.Events.Dequeue();
             }
             if (Environment.GetEnvironmentVariable("DBG") == "gate" && sim.S.bill < 4) Console.WriteLine($"  {Min(),5:0.0}분 청구서 {sim.S.bill} 관문판 {gateRun} 관문 {(sim.GateJunk != null ? sim.GateJunk.hp + "/" + sim.GateJunk.max : "-")} max {sim.S.gateMax:0} 돈 {sim.S.cash:0} 청구 {sim.BillAmount:0} 살칸없음 {CappedOut(sim)} 화력 {sim.Pow:0.0}");
+            RegionTrace.Write(seed, sim, R, traceWork, tracePurchases, traceAudit);
             if (R.clean) { log.Add($"{Min(),6:0.0}분  ✨ 청산 출동 끝 — 빚 청산"); break; }
             if (Environment.GetEnvironmentVariable("DBG") == "first" && sim.M.company == 1 && sim.S.bill < 3) { int canN = 0, ownN = 0; double cmin = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { if (sim.S.lv[i] > 0) ownN++; if (sim.State(i) == NodeSt.Can) { canN++; double c = sim.TileCost(i); if (cmin == 0 || c < cmin) cmin = c; } } Console.WriteLine($"FIRST	{seed}	{sim.S.runs}	{Min():0.0}	{R.t:0}	{R.Earned:0}	{sim.S.cash:0}	{sim.S.bill}	{sim.BillAmount:0}	{sim.S.billDue}	{ownN}	{canN}	{cmin:0}"); }   // 🧭 11-01 첫 30분 실측
             if (earnX != 1 && R.Earned > 0) sim.S.cash += R.Earned * (earnX - 1);   // 🖱 11-08 EARNX — 사장님 벌이 배율 (봇보다 잘 맞히고 잘 산다)
+            if (Environment.GetEnvironmentVariable("PROFILE") is string profile)
+                System.IO.File.AppendAllText(profile, string.Join("\t", new object[] { seed, sim.M.company, sim.S.runs, R.startOrbit, sim.ZoneOpen, R.t, R.Earned, R.affordableStart, R.cheapestStart, R.awakenCount, R.fuelRecovered, R.gateStartHp, R.gateEndHp, sim.Spend.bought.Count, string.Join(";", sim.Spend.bought) }) + "\n");
+            if (Environment.GetEnvironmentVariable("PROFILE") != null) sim.Spend.bought.Clear();
             lastMain = R.dmgBy[0];
             segEarn[seg] += R.Earned; segRuns[seg]++; earnHist.Add(R.Earned); if (earnHist.Count > 3) earnHist.RemoveAt(0);
             if (econOn && R.Earned > 0)
@@ -328,11 +271,11 @@ static class Program
 
         Mark();
         rec.skill = sim.Spend.skill; rec.route = sim.Spend.route; rec.billPaid = sim.Spend.bill;   // 💸 11-10 스킬 · 항로 · 청구서에 쓴 돈 (회사 여럿 합)
-        var res = rec; res.won = sim.M.won; res.minutes = Min(); res.bankrupt = sim.M.bankrupt; res.bill = sim.S.bill;
+        var res = rec; res.runs = sim.M.totalRuns; res.combatMinutes = sim.M.playSeconds / 60; res.assumedMenuMinutes = shopClock / 60; res.won = sim.M.won; res.minutes = Min(); res.bankrupt = sim.M.bankrupt; res.bill = sim.S.bill;
         if (quiet) return res;
         if (Environment.GetEnvironmentVariable("DBG") == "late") Console.WriteLine($"  🪐 매듭 {SweepSim.DbgKnot} · 반전 전탄 {SweepSim.DbgRevVolley} · 교정 {SweepSim.DbgCal} · 앞쪽 표식 {SweepSim.DbgEarly}");
         if (Environment.GetEnvironmentVariable("DBG") == "boss") Console.WriteLine($"  👾 보스 판 {SweepSim.DbgBossRuns} · 생성기 {SweepSim.DbgGenSpawn} · 해제 {SweepSim.DbgBreach}");
-        Console.WriteLine($"── 씨앗 {seed} ── 끝 {Min():0}분 · 출동 {sim.M.totalRuns} · 파산 {sim.M.bankrupt} · 최대 연쇄 {sim.M.bestChain} · 최대 압축 {sim.M.bestPack} · 특종 {sim.M.scoops}");
+        Console.WriteLine($"── 씨앗 {seed} ── 완주 {res.won} · 출동시간 {res.combatMinutes:0.0}분 + 가정 메뉴시간 {res.assumedMenuMinutes:0.0}분 · 출동 {sim.M.totalRuns} · 파산 {sim.M.bankrupt} · 최대 연쇄 {sim.M.bestChain} · 최대 압축 {sim.M.bestPack} · 특종 {sim.M.scoops}");
         foreach (var l in log) Console.WriteLine(l);
         Console.WriteLine("   구간   판   판당 수입    집게/드론/폭발");
         for (int s = 1; s <= 8; s++)

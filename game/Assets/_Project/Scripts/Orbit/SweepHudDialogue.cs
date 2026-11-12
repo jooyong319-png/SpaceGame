@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -236,10 +236,6 @@ namespace SalvageRun.Orbit
             if (TutChain && sim.S.runs > 0) sim.M.flags.Remove("tour:chain");
             else if (TutChain && flow == 2 && tutId == null && !OfferUp) { if (sim.M.flags.Contains("dlg:bay")) sim.M.flags.Remove("tour:chain"); else GoFlow(3); return; }   // 🎓 11-04 이어 보기 도중 껐다 켜면 조종실로 돌아와 설명 없이 출동할 수 있었다
             if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터 (10-02)
-            if (!sim.S.merchant) merchGreeted = false;                          // 🧳 10-19 사장님 소감 6 「상인이 왔으면 가게부터 · NPC 가 말해야」
-            else if (!merchGreeted && sim.ShopOpen && (flow == 1 || flow == 2 || flow == 3 && tutId == null) && (sim.S.offer == null || sim.S.offer.Count == 0) && paidT <= 0 && !loanOpen && !lottoOpen && !newsOpen)
-            { merchGreeted = true; GoFlow(5);   // 🧳 11-08 사장님 「가게가 오면 정비소 말고 바로 가게로」 — 정비고에서 가게 칸을 사도 바로 · 10-19 T3: 부품 고르기(청구서 보상)가 남았으면 먼저 — 결산(flow 1)에선 OfferUp 이 거짓이라 가게에서 겹쳐 떴다
-              bool seen = sim.M.flags.Contains("dlg:shop"); DlgStart(seen ? "merch" : "shop", seen); return; }
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
             if (dlgId == null && DlgNow && sim.S.runs >= 2 && sim.HasGate) DlgStart("gate");   // 🛰 11-08 사장님 「관문 말하는 게 너무 늦어」 — 깰 수 있을 때(청구서 뒤)가 아니라 둘째 판 뒤에 (첫 판 뒤는 다른 설명이 많다)
@@ -247,7 +243,7 @@ namespace SalvageRun.Orbit
             if (dlgId != null) return;
             if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 10-31 정비고에서 신문을 열면 아래 flow 3 에 걸려 영영 안 나왔다
             else if (flow == 3) { if (!sim.M.flags.Contains("dlg:bay")) TutStart("bay"); }   // 🎓 11-04 대사 5줄 → 직접 해 보는 튜토리얼   // 🧭 정비고 첫 설명 (10-19 소감 7)
-            else if (flow == 5 && sim.ShopOpen) DlgStart("shop");
+            else if (flow == 5 && sim.S.merchant && sim.ShopOpen) DlgStart("shop");
         }
         /// <summary>10-31 새 게임 — 지난 회사에서 밀린 대사 · 무전이 새 회사로 넘어오지 않게</summary>
         public void DlgReset() { dlgQueue.Clear(); dlgPend = null; dlgId = null; dlgGap = 0; dlgLog = false; radioPending = false; radioT = 0; radioLine = null; }

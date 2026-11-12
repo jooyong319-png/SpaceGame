@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -246,13 +246,18 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("c_magnet") > 0)
             {
                 double mr = TowR;
-                foreach (var d in r.junk)
+                int existing=r.junk.Count;
+                for(int ji=0;ji<existing;ji++)
                 {
-                    if (d.dead || d.k != Chip) continue;
-                    double dx = r.ax - d.x, dy = r.ay - d.y, dd = dx * dx + dy * dy;
-                    if (dd > mr * mr || dd < 100) continue;
-                    if (!d.free) { d.free = true; d.vx = d.vy = 0; }
-                    d.capT = 0.5; d.vx += dx * 2.5 * dt; d.vy += dy * 2.5 * dt;
+                    var d=r.junk[ji]; if(d.dead || d.k!=Chip || d.sig!=0) continue;
+                    double dx=r.ax-d.x,dy=r.ay-d.y,dd=dx*dx+dy*dy;
+                    if(dd>mr*mr) continue;
+                    if(dd<225)
+                    {
+                        double before=r.Earned; Kill(d,0,1); r.towCollected++; r.towValue+=r.Earned-before; continue;
+                    }
+                    if(!d.free) { d.free=true;d.vx=d.vy=0; }
+                    d.capT=.5; d.vx+=dx*(3+Lv("c_magnet"))*dt;d.vy+=dy*(3+Lv("c_magnet"))*dt;
                 }
             }
             // 청소선 — 조준 방향 쪽 바깥 궤도로 (무기는 여기서 나간다)
@@ -780,7 +785,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.att == Att.Rock)
             {
                 if (Rnd() < 0.4) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("코어 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 코어가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
-                else { double cash = ShopBase * 0.4; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("오르브 뭉치 +") + Math.Round(cash).ToString("N0")); }
+                else { double cash = ShopBase * 0.4; S.cash += cash; Audit("direct_drop", cash); Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("오르브 뭉치 +") + Math.Round(cash).ToString("N0")); }
             }
             if (d.att == Att.Pouch) v *= PouchK;                                // 💰 09-27 「다른 것도 의미 있게」 — 돈 주머니 ×2 → ×2.5 · 늘 숫자가 뜬다
             if (src == 1) v *= DroneMag * DroneValK;
@@ -814,8 +819,8 @@ namespace SalvageRun.Orbit.Sim
             TraitOnKill(d);                                                     // 🪐 위성 줄 · 결정 공명 · 금고 · 얼음 · 혜성
         }
 
-        // 연료는 탱크를 넘지 않고, 한 판에 되찾는 양도 탱크의 60%까지 — 판이 끝없이 길어지지 않게
-        double AddFuel(double s) { var r = R; if (r.endT > 0 || r.fuel <= 0) return 0;   /* 10-16 사장님 「끝났는데 연료를 먹으면 살아나」 — 바닥난 뒤엔 안 채운다 */ double room = Math.Max(0, r.max * 0.25 - r.fuelGot); s = Math.Min(s, Math.Min(room, r.max - r.fuel)); if (s <= 0) return 0; r.fuelGot += s; r.fuel += s; return s; }
+        // 연료는 탱크를 넘지 않고, 드롭 · 보급 · 잔열을 합쳐 한 판에 탱크의 35%까지 — 판이 끝없이 길어지지 않게
+        double AddFuel(double s, int source = 0) { var r = R; if (r.endT > 0 || r.fuel <= 0) return 0;   /* 10-16 사장님 「끝났는데 연료를 먹으면 살아나」 — 바닥난 뒤엔 안 채운다 */ double room = Math.Max(0, r.max * 0.35 - r.fuelRecovered); s = Math.Min(s, Math.Min(room, r.max - r.fuel)); if (s <= 0) return 0; r.fuelGot += s; r.fuelRecovered += s; r.fuelBy[source] += s; r.fuel += s; return s; }
 
         void Pay(Junk d, int src, double v, double x, double y, bool coin)
         {
@@ -852,7 +857,7 @@ namespace SalvageRun.Orbit.Sim
             r.over = true; M.totalRuns++;
             if (r.clean)
             {
-                M.won = true; M.cleanReady = false; M.legend++;                   // ★ 전설 경력
+                M.won = true; Audit("ending"); M.cleanReady = false; M.legend++;                   // ★ 전설 경력
                 M.history.Add(new PastCompany { company = M.company, bill = S.bill, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, won = true });
                 Mark("clean");                                                  // 📍 진행 기록
                 AddNews("clean");
@@ -872,16 +877,16 @@ namespace SalvageRun.Orbit.Sim
                 }
                 if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 · 심연 보급"), Loc.T("깊은 궤도에서 낡은 코어 하나가 떠올랐다. (코어 +1)")); }
             }
-            double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; }   // 🧬 돈 2단계 +2%
+            double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; Audit("interest", r.interest); }   // 🧬 돈 2단계 +2%
             if (S.bill < Bills.Length)
             {
                 if (BillAmount <= 0) FinishBill();              // 압류 딱지로 다 갚았다
-                else if (!S.overdue)
+                else if (!S.overdue && BillClockRunning)
                 {
                     S.billDue--;
                     if (S.billDue <= 0) { S.overdue = true; S.overRuns = 0; Emit(SwEv.Overdue); }   // 납부일 — 갚거나 · 대출받아 갚거나 · 파산 (연체 이자 · 추심은 없앴다)
                 }
-                else S.overRuns++;
+                else if (S.overdue) S.overRuns++;
             }
             if (r.cut > 0) LogLoan(1, r.cut);
             S.lastClaw = r.earnClaw; S.lastDrone = r.earnDrone; S.lastBlast = r.earnBlast; S.runEarn.Add(r.earnClaw + r.earnDrone + r.earnBlast); if (S.runEarn.Count > 6) S.runEarn.RemoveAt(0); S.lastBroke = r.broke; S.lastChain = r.chainBest;
@@ -890,6 +895,11 @@ namespace SalvageRun.Orbit.Sim
             if (!R.clean && R.Earned > 0) S.runAvg = S.runAvg <= 0 ? R.Earned : S.runAvg * 0.6 + R.Earned * 0.4;   // 💰 가게 값 기준
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
             S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
+            foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateEndHp += g.hp;
+            PurchaseOptions(out r.affordableEnd, out r.cheapestEnd);
+            AdvanceExpedition(r);
+            Audit("run_end", r.Earned, "interest=" + r.interest.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";towCount=" + r.towCollected + ";towValue=" + r.towValue.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            SalvageRunReward();
             OpenGateNext();
             S.rolls = 0;
             if (ShopOpen) { RollShop(); S.freeRoll = false; }                 // 🛒 10-10 밤 진열은 판마다 바뀜 · 공짜 새로고침은 상인 오는 날만 (MerchantArrive)

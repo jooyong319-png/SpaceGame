@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -27,7 +27,7 @@ static class Tests
         Section("5. 무한 궤도", Endless);
         Section("6. 파산만 거듭하기 · 다시 불러오기", () => Bankrupts(Math.Max(3, n / 4)));
         Section("7. 무한 궤도 60층", DeepEndless);
-        Section("8. 가게 소모품", Consumables);
+        Section("8. 기존 소모품 저장 호환", Consumables);
         Section("9. 복권 칸", Lotto);
         Section("10. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
         Section("11. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
@@ -35,6 +35,8 @@ static class Tests
         Section("13. 부품 — 낀 무기 · 배에 맞는 것만", PartFit);
         Section("14. 주포 형태 여섯 — 각성 · 전용 칸", FormsRun);
         Section("15. 후반 특성 셋 — 매듭 · 반전 · 교정 보상", LateTraits);
+        Section("16. 성장 단계 · 각성 간격 · 기록 · 저장 호환", () => ProgressionTests.Run(Fail));
+        Section("17. 단순 부품 · 저장 호환 · 성장 유지", SalvageChecks.Run);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -213,6 +215,7 @@ static class Tests
         for (int z = 0; z + 1 < SweepSim.OrbitOrder.Length; z++)
         {
             sim.S.bill = Math.Min(SweepSim.Bills.Length - 1, Math.Max(sim.S.bill, sim.GateBill));   // 그 차례 청구서까지 갚았다고 치고
+            sim.S.expeditionWork[sim.Frontier] = SweepSim.ExpeditionQuota[sim.Frontier];
             sim.SetOrbit(SweepSim.OrbitOrder[sim.Frontier]); sim.StartRun();
             if (sim.GateMulti)
             {   // 👾 11-10 관문 셋 — 하나만 깨고 판을 끝내면 다음 판엔 둘만 · 깬 기록은 남는다
@@ -224,7 +227,7 @@ static class Tests
                 if (n1 != 2 || sim.GateDownCount != 1) Fail($"{SweepSim.ZoneName[sim.Frontier]} 깬 관문이 다음 판에 남지 않음 (남은 {n1} · 깬 {sim.GateDownCount})");
             }
             if (!sim.DebugBreakGate()) { Fail($"{SweepSim.ZoneName[sim.Frontier]} 판에 관문이 없음"); break; }
-            while (sim.DebugBreakGate()) { }                                    // 관문 셋이면 남은 것도
+            for (int gateGuard=0; gateGuard<3 && sim.DebugBreakGate(); gateGuard++) { }                                    // 관문 셋이면 남은 것도
             EndRunNow(sim);
             int next = SweepSim.OrbitOrder[z + 1];
             if (!sim.Open(next)) { Fail($"관문을 부쉈는데 {SweepSim.Orbits[next].name} 가 안 열림"); break; }
@@ -320,7 +323,7 @@ static class Tests
         sim.S.cash = 1e9; sim.S.keys = 9;
         sim.BuyTile(Ix("e_shop"));
         if (!sim.ShopOpen) { sim.S.lv[Ix("e_shop")] = 1; }
-        sim.MerchantArrive();                                                // 🧳 10-10 가게는 상인이 와 있을 때만
+        sim.MerchantArrive(); // Original shop opens only while the merchant is visiting.
         double fuel0 = sim.FuelMax;
         // 진열을 소모품으로 채워 산다
         sim.S.shop.Clear(); for (int i = 0; i < 4; i++) sim.S.shop.Add(SweepSim.Cons0 + i); sim.S.shopSale = -1;
@@ -333,7 +336,7 @@ static class Tests
         if (Math.Abs(sim.R.max - (fuel0 + 10)) > 1e-6) Fail($"연료 캔: 판 연료 {sim.R.max} (기대 {fuel0 + 10})");
         if (!(sim.DmgMul > dmgOff * 1.19)) Fail($"과부하 탄창: 화력 {dmgOff} → {sim.DmgMul}");
         if (!(sim.ValMult > valOff * 1.14)) Fail($"감정 할인권: 값 {valOff} → {sim.ValMult}");
-        while (!sim.R.over) { sim.Tick(0.05, 480, 300, true, false); sim.Events.Clear(); }
+        EndRunNow(sim); // Consume the run without an unbounded fixed-cursor loop.
         if (sim.S.nFuel != 0 || sim.S.nDmg != 0 || sim.S.nVal != 0) Fail("소모품이 판 뒤에도 남음");
         sim.StartRun();
         if (Math.Abs(sim.R.max - fuel0) > 1e-6) Fail($"다음 판에도 연료 캔이 먹음 {sim.R.max}");

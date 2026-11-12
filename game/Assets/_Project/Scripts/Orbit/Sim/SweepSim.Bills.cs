@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!R.over || S.bill >= Bills.Length || S.cash < BillAmount) return false;
             Spend.bill += BillAmount;
-            S.cash -= BillAmount;
+            double paidAmount = BillAmount; S.cash -= paidAmount; Audit("bill_paid", -paidAmount);
             FinishBill();
             return true;
         }
@@ -20,13 +20,12 @@ namespace SalvageRun.Orbit.Sim
         {
             var b = Bills[S.bill];
             S.creditPending += b.credit;
-            S.bill++; S.keys++;                                              // 🔑 청구서마다 열쇠 1 (파산 없이도 조금씩 열린다)
+            S.bill++; Audit("bill_finished");                                              // Physical rewards come from regional salvage.
             S.overdue = false; S.overRuns = 0; S.billAmount = -1;
             S.billDue = S.bill < Bills.Length ? Bills[S.bill].due + Lv("e_talk") : 0;
             string nid = "bill" + S.bill;
             AddNews(nid);
-            Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 · ") + b.perk + Loc.T(" · 코어 +1"));
-            RollOffer();                                                     // 🎁 스테이지 보상
+            Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 · ") + b.perk);
             if (S.bill % MerchantEvery == 0) MerchantArrive();               // 🧳 청구서 두 장마다 상인
             CheckClean();
         }
@@ -51,10 +50,13 @@ namespace SalvageRun.Orbit.Sim
             double carry = Lv("x_bh_eco") > 0 ? Math.Floor(S.cash * 0.1) : 0; int keepPart = -1;
             if (Lv("x_bh_eco") > 0 && S.parts != null) foreach (var pid in S.parts) if (pid >= 0 && (keepPart < 0 || Parts.Defs[pid].rar > Parts.Defs[keepPart].rar)) keepPart = pid;
             scratchWin = -1; ScratchText = null;   // 11-01 안 긁은 복권 당첨을 새 회사로 들고 갔다
-            S = new SweepState { startedAt = M.playSeconds, layout = 2 };   // layout 2 — 빠뜨리면 다음에 켤 때 밀린 옛 저장으로 알고 칸을 옮겼다 (09-25 테스트 짜다 발견)
+            Audit("bankrupt"); var pendingEconomy = S.economy; int pendingSequence = S.economySeq;
+            S = new SweepState { economy=pendingEconomy, economySeq=pendingSequence, startedAt = M.playSeconds, layout = 2 };   // layout 2 — 빠뜨리면 다음에 켤 때 밀린 옛 저장으로 알고 칸을 옮겼다 (09-25 테스트 짜다 발견)
             if (carry > 0) S.cash += carry;
             S.keys += Up(11); S.cash += 60 * Up(3); S.billDue += Up(6); S.startUp = new[] { Up(3), Up(11), Up(6) }; ApplyPerm();   // 🛠 영구 강화 — 예비 열쇠 · 시작 돈 · 첫 기한 (열쇠 이월 · 파산 열쇠는 09-26 §7 로 뺐다)
             if (keepPart >= 0) S.parts[Parts.Defs[keepPart].slot] = keepPart;   // ◆ 파산 보험 — 돈 10% · 제일 좋은 부품 하나
+            InitSalvage();
+            InitExpedition(false);
             M.careerOpen = true;
             Preview();
             if (M.company == 2) AddNews("company2");

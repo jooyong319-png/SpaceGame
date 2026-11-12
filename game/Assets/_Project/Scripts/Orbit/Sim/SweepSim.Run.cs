@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -11,13 +11,14 @@ namespace SalvageRun.Orbit.Sim
         public const double TrialLen = 15;
         public void StartRun()
         { MgReset();
-            if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
+            if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless && CampaignWorkComplete) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
             bool clean = M.cleanReady;
             Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
             if (clean) S.orbit = MaxOrbit;
-            S.runs++; S.inRun = true; S.rerolled = false; S.merchant = false;                   // 🧳 출동하면 상인이 떠난다
+            S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false; S.merchant = false;                   // 🧳 출동하면 상인이 떠난다
             if (M.company >= 2) Mark("reborn");                                 // 📍 진행 기록 — 둘째 회사 첫 출동 (GPT: 판 수 올린 뒤라야 1판)
-            var r = new SweepRun { clean = clean };
+            var r = new SweepRun { clean = clean, startOrbit = S.orbit, startBill = S.bill, startShip = Ship };
+            PurchaseOptions(out r.affordableStart, out r.cheapestStart);
             r.max = r.fuel = clean ? 45 : FuelMax + S.nFuel;
             if (Part("dice") > 0 && !clean)
             {   // 🎲 도박사의 주사위 — 판마다 하나 ×2 · 다른 하나 ×0.7
@@ -38,7 +39,8 @@ namespace SalvageRun.Orbit.Sim
             foreach (var d in r.junk) d.fade = 1;
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
             r.abyss = M.endless && !clean && !Trial && M.depth > 0 && M.depth % 5 == 0;   // 🕳 무한 궤도 5층마다 심연 관문
-            if (!clean && (!M.endless || r.abyss) && !Trial) SpawnGate();                            // 🛰 관문 — 가장 먼 행성에서만
+            if (!clean && (!M.endless || r.abyss) && !Trial) SpawnGate();
+            foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateStartHp += g.hp;                            // 🛰 관문 — 가장 먼 행성에서만
             if (Lv("q_rock") > 0 && !clean && !Trial && Rnd() < 0.35) r.rockT = Rnd(5, 12);
             // 사건 — 6~9초 한 번 · 판 길이(max) 24 이상이면 13~16초에 한 번 더 (11-09 옛 주석 10~14 · 22~26초를 코드에 맞춤)
             var ev = o.events;
@@ -386,7 +388,11 @@ namespace SalvageRun.Orbit.Sim
                 {
                     p.got = true;
                     if (p.kind == 1) { Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 1, Loc.T("블랙홀!")); OpenHole(); }
-                    else { double s2 = r.endT > 0 || r.fuel <= 0 ? 0 : Math.Min(4, r.max - r.fuel); if (s2 > 0) r.fuel += s2; Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 0, Loc.T("연료 +4초")); }
+                    else
+                    {
+                        double got = AddFuel(4, 1);
+                        Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 0, got > 0 ? Loc.T("연료 +") + got.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + Loc.T("초") : Loc.T("연료 회복 한도"));
+                    }
                     continue;
                 }
             }

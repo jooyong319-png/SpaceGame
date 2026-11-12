@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -51,22 +51,12 @@ namespace SalvageRun.Orbit
             float b = reduceMotion ? 0.6f : 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.4f));
             float ex = vw * 0.22f, ey = (RefH + oy * 2) * 0.22f; GUI.color = new Color(1f, 0.16f, 0.12f, 0.55f * b); GUI.DrawTexture(new Rect(-ex, -oy - ey, vw + ex * 2, RefH + oy * 2 + ey * 2), texVignette); GUI.color = Color.white;   // 10-16 화면 가득 번졌다 — 그림을 키워 가장자리에만
         }
-        int freeAtGo, freeGot; float freePopAt = -1;
-        bool LottoMustUse => lottoFreeBanner > 0 && sim.S.freeTix > 0;
-        /// <summary>🎟 판에서 공짜 표를 얻었으면 결산에서 바로 복권 창을 연다 (증서 · 스테이지 보상 · 다른 창이 없을 때)</summary>
-        void FreeLottoPop()
-        {
-            if (freePopAt < 0 || Time.unscaledTime < freePopAt) return;
-            if ((flow != 1 && flow != 2) || OfferUp || loanOpen || newsOpen || settingsOpen || hireOpen || lottoOpen || DlgOn) return;   // 결산에서 · 넘겼으면 조종실에서 · 다른 창이 닫힐 때까지 기다림
-            freePopAt = -1; lottoOpen = true; lottoFreeBanner = freeGot; lottoFreeT = Time.unscaledTime; OrbitSfx.Play("unit", 0.9f); OrbitSfx.Play("coin", 0.7f);
-        }
         public void OnWon() { endStage = 0; newsOpen = false; }
 
         public void OnRunEnd()
         {
             bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1; postRun = true;   // 🧭 11-07 결과 → 증권 → 정비고 → 조종실
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
-            freeGot = sim.S.freeTix; freePopAt = freeGot > 0 ? Time.unscaledTime + 1.6f : -1;   // 🎟 11-08 이번 판에 얻은 것만이 아니라 남은 공짜 표 전부 (첫 회사 공짜 3장도)   // 🎟 10-16 사장님 「공짜 복권 얻은 줄도 모르겠어 · 끝나면 바로 까게」   // 🛰 10-10 관문을 깬 판 — 결산 전에 공로주 증서
             resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
@@ -78,6 +68,10 @@ namespace SalvageRun.Orbit
 
         public void Go()
         {
+            if(!sim.R.over || sim.M.careerOpen || sim.M.won) return;
+            if(sim.S.offer.Count>0 || sim.S.salvageTickets>0) { sim.OpenSalvage();GoFlow(3);return; }
+            if(ModalUp) return;
+            if(sim.S.runs>0 && sim.M.company<=1 && !sim.M.flags.Contains("dlg:bay")) { GoFlow(3);return; }
             if (openT >= 0) return;                                            // 🌱 오프닝 중엔 출동 안 함
             if (sim.S.endFail) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // ∞ 유지비를 못 냈다 — 파산으로 새 회사
             if (sim.S.overdue && !sim.M.cleanReady) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // 납부일 — 갚기 · 대출 · 파산 중 하나를 먼저
@@ -85,7 +79,6 @@ namespace SalvageRun.Orbit
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다 (09-29)
             prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack; runNewsFrom = sim.M.news.Count;
             bankruptArmed = false;
-            freeAtGo = sim.S.freeTix;                                          // 🎟 이번 판에 얻은 공짜 표를 세려고
             sim.StartRun();
             zoomInT = reduceMotion ? 0 : ZoomLen; zoomOutT = 0;               // 🪟 조종실 창으로 줌 인
             launchT = LaunchLen; OrbitSfx.Play("launch", 1f); game.shake = 0.18f;   // 🚀 출발 — 창을 뚫고 나간다
@@ -149,7 +142,7 @@ namespace SalvageRun.Orbit
             }
             else PayHoldTick(kb);                                              // ⌨ 11-07 사장님 — Space 로 화면을 넘기지 않는다 · 출동 밖에선 꾹 눌러 청구서 납부
             if (sim.R.over && paidT < 2.4f) NavKeys(kb);                 // ← → 조종실 양옆 방
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (branchAsk >= 0) branchAsk = -1; else if (lottoOpen) { if (!LottoMustUse) lottoOpen = false; } else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (branchAsk >= 0) branchAsk = -1; else if (lottoOpen) lottoOpen = false; else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
         }
 
         /// <summary>10-31 OnGUI 시계 — 프레임당 Layout · Repaint 두 번에 마우스 이벤트마다 더 돌아 움직이면 빨라졌다. 그릴 때 한 번만 재고 지금 체감(×2)은 그대로 (사장님 결정)</summary>
@@ -195,7 +188,6 @@ namespace SalvageRun.Orbit
                 if (flow == 1) FlowResult(); else Strip();   // 🪟 결산은 창틀 그대로 + 어두운 막                    // 정비고 ← 조종실 → 증권 (좌우로 밀린다)
                 GUI.enabled = true;
                 if (loanOpen) LoanWin();
-                FreeLottoPop();
                 if (lottoOpen) LottoWin();
                 if (hireOpen) HireWin();
                 OfferWin();                                                      // 🎁 스테이지 보상

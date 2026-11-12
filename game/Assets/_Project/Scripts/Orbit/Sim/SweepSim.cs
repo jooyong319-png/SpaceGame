@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -76,9 +76,11 @@ namespace SalvageRun.Orbit.Sim
             if (S.inRun)
             {   // 🔌 10-31 출동 중에 꺼졌다 — 그 판은 끝난 것으로: 기한 한 판 · 깬 관문의 항로 (같은 관문을 또 깨면 보상이 두 번이었다)
                 S.inRun = false;
-                if (!M.cleanReady && S.bill < Bills.Length && !S.overdue && --S.billDue <= 0) S.overdue = true;
+                if (!M.cleanReady && S.bill < Bills.Length && BillClockRunning && !S.overdue && --S.billDue <= 0) S.overdue = true;
                 OpenGateNext();
             }
+            InitSalvage();
+            InitExpedition(s != null && s.runs > 0);
             Preview();
         }
 
@@ -124,6 +126,15 @@ namespace SalvageRun.Orbit.Sim
         bool PickNear(double cx, double cy, double rad, out double x, out double y)
         {
             x = cx; y = cy; Junk best = null; int seen = 0;
+            if (GeneralChosen && GateReady)
+            {
+                var gate = GateNear(cx, cy);
+                if (gate != null)
+                {
+                    double gx = gate.x - cx, gy = gate.y - cy, reach = Rad(gate);
+                    if (gx * gx + gy * gy <= reach * reach) { x = gate.x; y = gate.y; return true; }
+                }
+            }
             foreach (var j in R.junk)
             {
                 if (j.dead || j.hp <= 0) continue;
@@ -191,7 +202,7 @@ namespace SalvageRun.Orbit.Sim
         public double ClawR => (Lv("c_rad") > 0 ? (20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) + 6 * Lv("m2_lens");   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리
         public int ClawDmg => 1 + Lv("c_pow");
-        public double Part(string k) => Parts.Sum(S.parts, k);
+        public double Part(string k) => Parts.Sum(S.parts,k);
         public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK;   // 🆕 10-20 주사위 · 폭주 엔진   // ✦ 과충전 포신 · 무기 3단계 위력
         double wMul = 1;
         double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Grit + 0.15 * Lv("m2_pow") + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
@@ -244,7 +255,7 @@ namespace SalvageRun.Orbit.Sim
         public const double PlanetBase = 3, ZoneCostBase = 2.3;
         public static readonly double[] ZoneCostK = { 1.5, 3, 15, 300, 6000, 60000, 600000, 8000000, 100000000, 800000000, 4000000000, 12000000000 };   // 💸 11-10 사장님 「행성 넘어가면 옛 칸까지 비싸져 일부러 안 넘어가는 게 이득 · 애매」 → 칸 자기 행성(Zone[i]) 기준 + 행성별 기본 값 계단 (봇 K안: 끝 113분 · 파산 1.8 · 첫 파산 25분 · 스킬/청구서 1.8)   // 🪜 09-27 밤 사장님 「싸지는 구간」 — 소행성대 16→51 (목성 앞에서 확 싸졌다) · 카이퍼부터 3600~6000 → 2.3만~20만 (벌이는 행성마다 열 배 넘게 느는데 배수는 거의 그대로라 트리가 공짜처럼). 봇 24판 128분 · 파산 4.3 · 트리 97%
           // 💰 09-27 칸 값 배수 — 열린 관문 수마다 (봇으로 「가장 싼 칸 ≈ 판 벌이 0.6판」에 맞춤 · 예전 2.3^관문)                   // 행성 한 칸 = 벌이 ×3 · 관문을 부술 때마다 아직 안 산 칸 값 ×3 (봇으로 맞춤)
-        public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank);
+        public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank) * RegionValueK[Math.Max(0, Math.Min(rank, 11))];
         public static double PlanetMulOf(int orbit) => PlanetMul(Math.Max(0, Array.IndexOf(OrbitOrder, orbit)));                                   // 💰 09-26 고철 시세 묶음 · 의뢰 폐지로 줄어든 벌이를 되돌린다 (봇으로 맞춤)
         /// <summary>🎲 도박사의 주사위 — 0 화력 · 1 값 · 2 연료</summary>
         public double DiceK(int i) => R == null || Part("dice") <= 0 || R.diceUp < 0 ? 1 : i == R.diceUp ? 2 : i == R.diceDown ? 0.7 : 1;

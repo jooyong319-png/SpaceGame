@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
@@ -177,7 +177,7 @@ namespace SalvageRun.Orbit
                 if (d.max > 1) c = Color.Lerp(c, new Color(0.3f, 0.26f, 0.24f), dmg * 0.55f);   // 금 간 만큼 어두워진다
                 if (d.frz > 0) c = Color.Lerp(c, Ice, 0.75f);                      // 냉동 빔 — 언 것
                 if (d.sig == SweepSim.GateSig && sim.GateBoost) c = Color.Lerp(c, sim.Trait == 5 ? new Color(1f, 0.45f, 0.3f) : new Color(0.55f, 0.85f, 1f), 0.35f + 0.2f * Mathf.Sin(t * 8));   // 🪐 11-09 대적점 안 · 돌풍 중 — 관문 피해 ×1.5 (붉게 / 바람빛으로 깜빡)
-                if (d.sig == SweepSim.GateSig && sim.GateShielded) c = Color.Lerp(c, new Color(0.35f, 0.8f, 0.95f), 0.45f);   // 👾 11-09 보호막 생성기가 살아 있음 — 청록으로 흐리게
+                if (d.sig == SweepSim.GateSig && (!sim.GateReady || sim.GateShielded)) c = Color.Lerp(c, new Color(0.35f, 0.8f, 0.95f), 0.45f);   // 👾 11-09 보호막 생성기가 살아 있음 — 청록으로 흐리게
                 if (d.sig == SweepSim.GateSig && sim.GateBreach) c = Color.Lerp(c, new Color(1f, 0.85f, 0.45f), 0.35f + 0.2f * Mathf.Sin(t * 8));   // 👾 보호막 해제 — 피해 ×1.6 (깜빡)
                 if (d.sig == SweepSim.GenSig) c = Color.Lerp(c, new Color(0.45f, 0.95f, 1f), 0.5f + 0.25f * Mathf.Sin(t * 5 + d.grp));   // 👾 생성기 — 청록 맥박
                 if (dh > 0) c = Color.white;
@@ -193,7 +193,7 @@ namespace SalvageRun.Orbit
                 v.sortingOrder = (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty) ? 110 : d.convoy && d.k == SweepSim.Big ? 113 : behind ? 3 : order;      // 지구 뒤로 지나가는 것 · 🥞 11-04 호송 금고 · 연료통 · 현상금은 놓치면 손해 — 관문(10~109)과 지구에 가려지지 않게 맨 앞
                 if (d.sig == SweepSim.GateSig) { v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); }   // 👾 11-10 사장님 「보스를 레이어 앞에 · 잘 보이는 테두리」 — 잔해 · 호송대보다 앞 + 검정 3px · 밝은 2px 테
                 while (cvViews.Count < n) { if (thickRing == null) thickRing = Ring(64, 0.8f); cvViews.Add(Make(thickRing, Vector3.zero, 0.2f, Color.white, 11)); }
-                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty || d.gm > 0 || d.sig == SweepSim.GateSig && sim.GateShielded; cvv.enabled = cvOn;   // 👾 11-09 생성기 · 보호막 관문 — 청록 고리   // 🔫 회수 표식도 굵은 고리 · 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게 · 🐞 11-08 사장님 버그 「금고 호송대를 부수면 원이 남음」 — 끄는 코드가 주석에 먹혀 있었다
+                var cvv = cvViews[n - 1]; bool cvOn = d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty || d.gm > 0 || d.sig == SweepSim.GateSig && (!sim.GateReady || sim.GateShielded); cvv.enabled = cvOn;   // 👾 11-09 생성기 · 보호막 관문 — 청록 고리   // 🔫 회수 표식도 굵은 고리 · 🚚 10-19 호송대 잔해 — 굵은 고리로 눈에 띄게 · 🐞 11-08 사장님 버그 「금고 호송대를 부수면 원이 남음」 — 끄는 코드가 주석에 먹혀 있었다
                 while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));
                 var wv = weakViews[n - 1]; bool wOn = sim.HasWeak(d), gOn = d.sig == SweepSim.GenSig; wv.enabled = wOn || gOn;   // 👾 11-10 생성기 표식 (GPT 「찾기 어렵다」) — 위에 청록 점   // 🎯 약점 탐지기 — 빨간 점
                 {   // 💥 11-05 사장님 「타격감」 — 깎인 만큼 금이 늘어난다 (1/3 · 2/3 · 거의) · 한 방에 부서지는 건 없음
@@ -327,7 +327,7 @@ namespace SalvageRun.Orbit
         public bool AimOnShield;
         bool CalcAimOnShield()
         {
-            var g = sim.GateJunk; if (g == null || sim.GateReady) return false;
+            var g = sim.GateNear(aimPx.x, aimPx.y); if (g == null || sim.GateReady) return false;
             double gx = g.x - aimPx.x, gy = g.y - aimPx.y, gr = SweepSim.Rad(g);
             if (gx * gx + gy * gy > gr * gr) return false;
             double reach = System.Math.Max(sim.ClawR, SweepSim.PickR);

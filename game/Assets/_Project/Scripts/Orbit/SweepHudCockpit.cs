@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -135,13 +135,29 @@ namespace SalvageRun.Orbit
 
             // ⑤ ‹ 정비고로 · 증권 하러 가기 › — 화면 양옆 탭 (누르면 옆 방으로 슥)
             int canN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) if (sim.State(i) == NodeSt.Can) canN++;   // 10-31 가지 넷만 세어 무기 · 항로 · 연료 칸이 빠졌다
-            if (NavTab(false, Loc.T("정비고로"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
-            if (sim.ShopOpen && NavTab(true, sim.S.merchant ? Loc.T("떠돌이 상인") : Loc.T("부품 가게"), "", SweepGame.Amber)) GoFlow(5);   // 🧭 11-07 가게는 조종실 오른쪽
+            if (NavTab(false, Loc.T("정비고"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
+            if(sim.ShopOpen && NavTab(true,Loc.T("떠돌이 상인"),"",SweepGame.Amber))GoFlow(5);
             if (TourStage > 0 && dlgId == null) TourTab(false);   // 11-07 증권도 왼쪽         // 🧭 10-19 첫 출동 안내 — 갈 탭이 깜빡인다
             // 🧭 11-07 증권은 정비고 왼쪽으로 옮김 — 조종실 오른쪽 탭 없음
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();
+            if (!sim.M.endless && sim.Rank >= 3)
+            {
+                var workPanel=new Rect(ox+340,322,280,80);
+                GUI.color=new Color(.025f,.06f,.085f,.9f);GUI.DrawTexture(workPanel,white);GUI.color=Color.white;
+                Frame(workPanel,new Color(.18f,.34f,.4f),1);
+                Lbl(new Rect(workPanel.x+4,326,272,20),Fit((Loc.En?"Regional salvage":"지역 인양 작업")+" · "+sim.ExpeditionSpecialty,12,268,center,9),center);
+                int completed=sim.ExpeditionStage(sim.Rank);
+                string progress=completed+"/3 · "+((int)sim.S.expeditionWork[sim.Rank])+" / "+SweepSim.ExpeditionQuota[sim.Rank];
+                Lbl(new Rect(workPanel.x+4,348,272,20),progress,center);
+                for(int stage=0;stage<3;stage++)
+                {
+                    var badge=new Rect(ox+434+stage*32,371,28,28);
+                    if(stage<completed) Lbl(badge,"✓",center);
+                    else { Frame(badge,new Color(.25f,.35f,.42f),1); Lbl(badge,(stage+1).ToString(),center); }
+                }
+            }
 
             // ⑦ 출동 버튼 (가운데 아래) — 받침 위에 둥근 누름 버튼, 윗면에 「출동」
             {

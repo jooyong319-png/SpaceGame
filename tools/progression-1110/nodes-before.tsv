@@ -1,0 +1,176 @@
+id	name	zone	tiles	firstCost	lastCost	parent	layoutParent	layoutTile
+c_pow	빔 위력	0	5	6	3015		R	0
+c_rad	빔 범위	0	5	52	2110	c_pow	c_pow	1
+c_spd	빔 증폭	0	5	229	3833	c_pow	c_pow	1
+c_fuel	연료 탱크	0	5	115	7850		R	0
+c_crit	치명타	1	5	6854	71867	c_spd	c_spd	2
+c_double	한 발 더	1	5	10281	85864	c_spd	c_spd	2
+c_magnet	견인 빔	2	3	1539299	4987326	c_rad	b_pf	1
+c_over	과부하	2	1	171342	171342	c_crit,c_double	c_crit	1
+d_n	드론 격납고	0	5	857	213695	c_fuel	c_fuel	1
+d_spd	드론 속도	1	5	8568	89833	d_n	d_n	2
+d_reach	드론 거리	1	5	18848	123520	d_n	d_n	2
+d_mag	드론 수거	1	5	25702	168437	e_val	e_val	1
+d_sig	신호 증폭	1	3	21675	62641	d_reach	d_reach	1
+d_grade	드론 등급	2	3	642533	2570130	d_spd	d_spd	1
+d_fix	급유 드론	2	3	285570	925247	d_mag	d_mag	2
+d_pair	편대	3	1	51402600	51402600	d_mag,d_grade	d_sig	1
+d_fact	드론 공장	3	2	85671000	214177500	d_pair	d_pair	1
+b_n	블랙홀	1	4	11423	200768		R	0
+c_find	연료 보급	1	5	6854	71948		c_fuel	1
+s_speed	블랙홀 빈도	1	4	88801	363729	b_n	b_n	3
+b_pr	흡입 반경	1	5	34155	358133	b_n	b_n	2
+b_cap	블랙홀 용량	1	5	18848	197632	b_n	b_n	1
+b_pf	흡입 세기	2	5	3346301	21930313	b_pr	b_pr	5
+b_br	폭발 반경	2	5	257013	2694977	b_cap	b_cap	2
+b_chain	폭발 번짐	2	5	385520	10348711	b_br	b_br	1
+b_pack	압축 보너스	2	5	1070888	8944160	b_chain,b_pf	b_chain	1
+o_wide	궤도 확장	0	5	132	3253		c_fuel	1
+e_val	고철 시세	1	5	1371	442320		R	0
+e_vault	금고 감별	1	5	4113	43120	e_val	e_val	2
+e_att	부착물 감별	2	5	68537	572427	e_val	e_val	1
+e_talk	청구서 협상	2	2	402900	1208698	e_vault	e_vault	5
+e_save	적금	2	5	142785	1860789	b_n	b_n	1
+e_guard	상환 조절	2	1	514026	514026	e_talk	e_talk	1
+e_used	중고 거래	2	3	342684	1370736	e_save	e_save	1
+m_claw	✦ 과충전 포신	5	3	2284560000000	82244160000000	k_claw	k_claw	1
+m_crit	✦ 정밀 조준	5	2	3655296000000	21931776000000	k_claw	k_claw	1
+m_fuel	✦ 연료 탱크 증설	5	2	1827648000000	9138240000000	k_bh	k_bh	1
+m_drone	✦ 드론 공장 확장	5	3	5711400000000	205610400000000	d_pair	d_pair	1
+m_dcount	✦ 드론 증원	5	2	6853680000000	41122080000000	b_br	b_br	1
+m_bh	✦ 사건의 지평선	5	3	5711400000000	205610400000000	k_bh	k_bh	1
+m_val	✦ 시세 조작	5	3	2741472000000	98692992000000	k_eco	k_eco	1
+m_route	✦ 심우주 항법	5	3	3655296000000	131590656000000	p_sat	p_sat	1
+w_orb_x	✦ 궤도 포격 3단계	5	1	1827648000000	1827648000000	w_orb_e	w_orb_e	3
+w_whip_x	✦ 전자 채찍 3단계	5	1	1827648000000	1827648000000	w_whip_e	w_whip_e	3
+w_vac_x	✦ 진공 청소기 3단계	5	1	1827648000000	1827648000000	w_vac_e	w_vac_e	3
+w_mine_x	✦ 기뢰 3단계	5	1	1827648000000	1827648000000	w_mine_e	w_mine_e	3
+w_holo_x	✦ 홀로 포대 3단계	5	1	1827648000000	1827648000000	w_holo_e	w_holo_e	3
+w_mag_x	✦ 자석 펄스 3단계	5	1	1827648000000	1827648000000	w_mag_e	w_mag_e	3
+w_rail_x	✦ 레일건 3단계	5	1	1827648000000	1827648000000	w_rail_e	w_rail_e	3
+w_hub	무기고	1	1	3427	3427		R	0
+w_orb	궤도 포격	1	1	39980	39980	w_hub	w_hub	1
+w_orb_u	궤도 포격 강화	2	2	479758	1919031	w_orb	w_orb	1
+w_orb_a	궤도 포격 각성	3	1	95951520	95951520	w_orb_u	w_orb_u	2
+w_whip	전자 채찍	1	1	39980	39980	w_hub	w_hub	1
+w_whip_u	전자 채찍 강화	2	2	479758	1919031	w_whip	w_whip	1
+w_whip_a	전자 채찍 각성	3	1	95951520	95951520	w_whip_u	w_whip_u	2
+e_shop	부품 거래	2	1	311986	311986	e_save	e_save	2
+k_claw	◆ 과열 사격	3	1	34268400	34268400	c_over	c_over	1
+k_drone	◆ 벌떼	3	1	197043300	197043300	q_debt	q_debt	1
+k_bh	◆ 쌍둥이 블랙홀	3	1	114228000	114228000	d_grade	d_grade	1
+k_eco	◆ 큰손	3	1	91382400	91382400	b_ignite	b_ignite	1
+k_route	◆ 궤도 공명	4	1	3426840000	3426840000	p_sat	p_sat	1
+w_slot2	◆ 무기 공명	3	1	57114000	57114000	w_hub	w_hub	1
+q_auto	★ 자동 조종	10	1	4569120000000000	4569120000000000	c_over	c_over	1
+q_debt	★ 빚쟁이의 근성	3	1	68536800	68536800	l_free	l_free	1
+q_meteor	★ 운석 호출	4	1	8567100000	8567100000	e_guard	e_guard	1
+q_sling	★ 중력 새총	4	1	14278500000	14278500000	e_shop	e_shop	1
+q_rock	★ 떠돌이 소행성	4	1	11422800000	11422800000	p_jup	p_jup	1
+q_gold	★ 황금 잔해	3	1	105089760	105089760	k_eco	k_eco	1
+w_vac	진공 청소기	1	1	39980	39980	w_hub	w_hub	1
+w_vac_u	진공 청소기 강화	2	2	479758	1919031	w_vac	w_vac	1
+w_vac_a	진공 청소기 각성	3	1	95951520	95951520	w_vac_u	w_vac_u	2
+w_mine	기뢰	1	1	39980	39980	w_hub	w_hub	1
+w_mine_u	기뢰 강화	2	2	479758	1919031	w_mine	w_mine	1
+w_mine_a	기뢰 각성	3	1	95951520	95951520	w_mine_u	w_mine_u	2
+w_holo	홀로 포대	1	1	39980	39980	w_hub	w_hub	1
+w_holo_u	홀로 포대 강화	2	2	479758	1919031	w_holo	w_holo	1
+w_holo_a	홀로 포대 각성	3	1	95951520	95951520	w_holo_u	w_holo_u	2
+w_mag	자석 펄스	1	1	39980	39980	w_hub	w_hub	1
+w_mag_u	자석 펄스 강화	2	2	479758	1919031	w_mag	w_mag	1
+w_mag_a	자석 펄스 각성	3	1	95951520	95951520	w_mag_u	w_mag_u	2
+w_rail	레일건	1	1	39980	39980	w_hub	w_hub	1
+w_rail_u	레일건 강화	2	2	479758	1919031	w_rail	w_rail	1
+w_rail_a	레일건 각성	3	1	95951520	95951520	w_rail_u	w_rail_u	2
+x_claw_arm	◆ 교차: 사격 통제	4	1	9138240000	9138240000	c_magnet,w_hub	c_magnet	1
+x_arm_drone	◆ 교차: 드론 사수	4	1	34268400000	34268400000	d_reach,w_hub	d_reach	1
+x_drone_bh	◆ 교차: 블랙홀 견인	4	1	28557000000	28557000000	d_fix,b_n	d_fix	1
+x_bh_eco	◆ 교차: 파산 보험	4	1	45691200000	45691200000	p_jup,e_save	p_jup	1
+x_route_claw	◆ 교차: 궤도 폭격	4	1	20561040000	20561040000	c_double,p_moon	c_double	1
+i_claw	✦ 화력 증폭	5	5	456912000000	7310592000000	k_claw	k_claw	1
+i_drone	✦ 드론 증폭	5	5	1142280000000	18276480000000	d_pair	d_pair	1
+i_bh	✦ 블랙홀 증폭	5	5	1142280000000	18276480000000	k_bh	k_bh	1
+i_eco	✦ 시세 증폭	5	5	456912000000	7310592000000	k_eco	k_eco	1
+i_route	✦ 궤도 증폭	5	5	456912000000	7310592000000	k_route	k_route	1
+w_orb_e	궤도 포격 특화	3	3	110344248	1765507968	w_orb_a	w_orb_a	1
+w_whip_e	전자 채찍 특화	3	3	110344248	1765507968	w_whip_a	w_whip_a	1
+w_vac_e	진공 청소기 특화	3	3	110344248	1765507968	w_vac_a	w_vac_a	1
+w_mine_e	기뢰 특화	3	3	110344248	1765507968	w_mine_a	w_mine_a	1
+w_holo_e	홀로 포대 특화	3	3	110344248	1765507968	w_holo_a	w_holo_a	1
+w_mag_e	자석 펄스 특화	3	3	110344248	1765507968	w_mag_a	w_mag_a	1
+w_rail_e	레일건 특화	3	3	110344248	1765507968	w_rail_a	w_rail_a	1
+l_luck	행운의 긁개	2	3	234879	2113905	b_det	b_det	1
+l_free	첫 장은 공짜	2	1	2430990	2430990	l_luck	l_luck	3
+l_jack	잭팟	3	1	48619796	48619796	l_luck	l_luck	3
+v_volley	🚀 전탄 발사	2	3	228456	3655296	w_hub	w_hub	1
+l_wild	와일드 별	2	1	342684	342684	l_again	l_again	1
+l_again	다시 긁기	2	1	228456	228456	d_fix	d_fix	1
+e_convoy	호송 계약	2	3	78818	381476	e_att	e_att	1
+s_tanker	연료 보급 계약	1	3	7882	38148	d_escort	d_escort	1
+b_tank	폭발 탱크	1	3	13137	52545	b_n	b_n	1
+b_det	기폭 장치	1	3	102121	408484	s_speed	s_speed	1
+c_spin	예열 포신	1	3	4570	14804	c_spd	c_spd	2
+s_recycle	연료 재활용	1	3	40849	132349	s_speed	s_speed	1
+e_brink	벼랑 끝	2	3	90640	362560	e_convoy	e_convoy	1
+b_ignite	연쇄 점화	1	3	29557	118226	c_double	c_double	1
+d_escort	호위 드론	1	3	17135	55515	d_n	d_n	2
+t_main	★ 주포 특화	1	1	3941	3941	w_hub	w_hub	1
+m2_pow	출력 증폭	1	4	4532	22266	t_main	t_main	1
+m2_rate	고속 충전	1	4	25606	125801	t_main	m2_pow	4
+m2_lens	집속 렌즈	1	4	4532	22266	t_main	t_main	1
+m2_fuel	연료 효율	1	4	25606	125801	t_main	m2_lens	4
+f_harpoon	◇ 주포 형태 · 작살	1	1	4570	4570	t_main	t_main	1
+f_tesla	◇ 주포 형태 · 전기 구체	1	1	4570	4570	t_main	t_main	1
+f_missile	◇ 주포 형태 · 유도 미사일	1	1	4570	4570	t_main	t_main	1
+f_frost	◇ 주포 형태 · 서리 포	1	1	4570	4570	t_main	t_main	1
+f_clus	◇ 주포 형태 · 분열 포탄	1	1	4570	4570	t_main	t_main	1
+f_laser	◇ 주포 형태 · 충전 레이저	1	1	4570	4570	t_main	t_main	1
+fh_a	강철 관통	1	3	9139	29608	f_harpoon	f_harpoon	1
+fh_b	반동 회수	2	3	342684	1110297	fh_a	fh_a	1
+fh_c	귀환 작살	3	2	45691200	82244160	fh_b	fh_b	1
+fh_x	✨ 각성 · 작살 폭우	4	1	6853680000	6853680000	fh_c	fh_c	1
+ft_a	잔류 전하	1	3	9139	29608	f_tesla	f_tesla	1
+ft_b	집중 방전	2	3	342684	1110297	ft_a	ft_a	1
+ft_c	연쇄 폭발	3	2	45691200	82244160	ft_b	ft_b	1
+ft_x	✨ 각성 · 뇌운 핵	4	1	6853680000	6853680000	ft_c	ft_c	1
+fm_a	분산 유도	1	3	9139	29608	f_missile	f_missile	1
+fm_b	관통 탄두	2	3	342684	1110297	fm_a	fm_a	1
+fm_c	후속 탄두	3	2	45691200	82244160	fm_b	fm_b	1
+fm_x	✨ 각성 · 포화 발사	4	1	6853680000	6853680000	fm_c	fm_c	1
+ff_a	급속 냉각	1	3	9139	29608	f_frost	f_frost	1
+ff_b	빙점 균열	2	3	342684	1110297	ff_a	ff_a	1
+ff_c	빙쇄 전파	3	2	45691200	82244160	ff_b	ff_b	1
+ff_x	✨ 각성 · 절대영도	4	1	6853680000	6853680000	ff_c	ff_c	1
+fc_a	파편 관통	1	3	9139	29608	f_clus	f_clus	1
+fc_b	집중 파쇄	2	3	342684	1110297	fc_a	fc_a	1
+fc_c	이차 분열	3	2	45691200	82244160	fc_b	fc_b	1
+fc_x	✨ 각성 · 파쇄 성운	4	1	6853680000	6853680000	fc_c	fc_c	1
+fl_a	잔광	1	3	9139	29608	f_laser	f_laser	1
+fl_b	측면 광선	2	3	342684	1110297	fl_a	fl_a	1
+fl_c	축전 유지	3	2	45691200	82244160	fl_b	fl_b	1
+fl_x	✨ 각성 · 천공광	4	1	6853680000	6853680000	fl_c	fl_c	1
+m3_gate	관문 공략	2	3	171342	555149	t_main	t_main	1
+m3_twin	이중 방출	3	3	22845600	74019744	m3_gate	m3_gate	3
+m3_heat	잔열 회수	2	3	171342	555149	t_main	t_main	1
+m3_awk	각성 축전	3	2	22845600	41122080	m3_heat	m3_heat	3
+m3_core	★ 노심 해방	7	1	91382400000000	91382400000000	m3_awk	m3_awk	2
+mg_push	충격 밀치기	2	1	342684	342684	t_main	t_main	1
+mg_mark	표적 낙인	2	2	342684	616832	m3_gate	m3_gate	1
+mg_chill	냉각 탄흔	2	2	342684	616832	m3_heat	m3_heat	1
+mg_link	전하 연결	2	2	354678	638421	m3_gate	m3_gate	2
+mg_crush	잔해 압축	2	1	354678	354678	m3_heat	m3_heat	2
+mg_ember	궤적 점화	2	2	709356	1276841	mg_mark	mg_mark	2
+mg_gold	회수 표식	2	2	394087	709356	t_main	mg_push	1
+mg_shard	빙결 파쇄	5	2	685368000000	1233662400000	mg_chill	mg_chill	2
+mg_arc	전하 도약	5	1	685368000000	685368000000	mg_link	mg_link	2
+mg_collapse	압축 붕괴	5	2	685368000000	1233662400000	mg_crush	mg_crush	1
+mg_drone	드론 협공	5	1	685368000000	685368000000	t_main	mg_gold	2
+mg_omen	각성 전조	5	1	685368000000	685368000000	m3_awk	m3_awk	2
+mg_echo	각성 잔향	5	2	685368000000	1233662400000	m3_awk	m3_awk	1
+mg_core	핵심 노출	5	2	685368000000	1233662400000	m3_gate	m3_gate	3
+r_spare	◇ 예비 포신	0	1	126	126		R	1
+o_mega	◆ 광역 궤도	2	1	856710	856710	o_wide	o_wide	5
+k_supply	◆ 비상 보급로	1	1	17135	17135		R	0
+k_after	◆ 붕괴 여파	5	1	571140000000	571140000000		R	0
+k_vault	◆ 금고 추적기	7	1	304608000000000	304608000000000		R	0

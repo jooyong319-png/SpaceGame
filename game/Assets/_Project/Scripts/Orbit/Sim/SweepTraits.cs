@@ -192,7 +192,7 @@ namespace SalvageRun.Orbit.Sim
                 case 9:   // 혜성 머리 — 열쇠 (가끔 돈 뭉치)
                     r.comet = null;
                     if (Rnd() < 0.35) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("혜성에서 코어 +1!")); }
-                    else { double cash = ShopBase * 0.3; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("혜성 조각 +") + Math.Round(cash).ToString("N0")); }
+                    else { double cash = ShopBase * 0.3; S.cash += cash; Audit("trait_drop", cash); Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("혜성 조각 +") + Math.Round(cash).ToString("N0")); }
                     break;
             }
         }

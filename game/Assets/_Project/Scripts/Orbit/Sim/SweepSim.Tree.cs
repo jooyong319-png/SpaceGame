@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit.Sim
         // ───────────────────────── 트리
         public const double CostMul = 3.8;                                   // 💰 10-19 사장님 소감 10 「값이 너무 비싼데 성능이 구려」 4.5 → 3.8 · 09-26 「아직도 너무 싸」 — 칸 값 전체 배수                                   // 💰 09-26 사장님 「아직도 너무 싸」 — 칸 값 전체 배수 (봇으로 맞춤)
         public double CostOf(int i, int l) => CostAt(i, l);                   // 봇 · 시험용 — 지금 상태에서 i 칸 l 단계 값
-        double CostAt(int i, int l) { var n = Nodes[i]; return Math.Ceiling(CostMul * ZoneCostK[Math.Max(0, Math.Min(Zone[i], ZoneCostK.Length - 1))] * EffFirst(i) * Math.Pow(n.mult, l) * (1 - 0.15 * Cr(2)) * (1 - 0.05 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" ? BhCostK : 1) * Inflation); }
+        double CostAt(int i, int l) => ScheduledCost(i, l);
         // 💸 10-17 사장님 「구매할수록 점점 비싸지게」 — 이번 회사에서 산 단계 수만큼 모든 칸 값이 오른다 (벌이가 곱으로 불어나 값을 앞지르던 것)
         public static double InflateK = 0.002;   // 💸 11-10 사장님 「스킬 값이 너무 싸짐 · 다 찍힘」 → 물가 다시 켬 0.2% (봇 bal 20: 끝 147 → 187분 · 파산 2.0 → 3.0 · 20/20 완주)   // 💸 11-08 사장님 「스킬 비싸지는 건 빼도 될 것 같다」 — 물가 상승 끔 (전 0.008 · 10-19 0.012 → 0.008)
         double Inflation { get { if (infS != S) { infS = S; infN = -1; } if (infN < 0) { infN = 0; foreach (var v in S.lv) infN += Math.Max(0, v); } return Math.Pow(1 + InflateK, infN); } }
@@ -71,7 +71,7 @@ namespace SalvageRun.Orbit.Sim
             if (id == "e_shop") MerchantArrive();                       // 🧳 칸을 사면 상인이 바로 한 번 들른다
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
             if (pi > 0) Spend.route += paid; else Spend.skill += paid;          // 📒 디버그 로그
-            Spend.bought.Add(id);
+            Spend.bought.Add(id); Audit("skill_purchase", -paid, id);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
             if (id == "t_main" && !FormChosen && OldShip >= 2 && OldShip < FormNode.Length && FormNode[OldShip] != null) { int fi = NodeIx[FormNode[OldShip]]; S.lv[fi] = 1; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("타던 배의 주포 그대로 · ") + Nodes[fi].name); }   // 🔫 11-08 옛 저장에서 산 배 — 그 형태를 공짜로
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
@@ -82,7 +82,6 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
-        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "q_auto", 10 }, { "r_spare", 0 }, { "o_mega", 2 }, { "k_supply", 1 }, { "k_after", 5 }, { "k_vault", 7 }, { "fh_x", 4 }, { "ft_x", 4 }, { "fm_x", 4 }, { "ff_x", 4 }, { "fc_x", 4 }, { "fl_x", 4 }, { "m3_core", 7 }, { "mg_push", 2 }, { "mg_mark", 2 }, { "mg_chill", 2 }, { "mg_link", 2 }, { "mg_crush", 2 }, { "mg_ember", 2 }, { "mg_gold", 2 }, { "mg_shard", 5 }, { "mg_arc", 5 }, { "mg_collapse", 5 }, { "mg_drone", 5 }, { "mg_omen", 5 }, { "mg_echo", 5 }, { "mg_core", 5 } };   // 🔫 각성은 목성 · 노심 해방은 해왕성   // 📌 11-07 사장님 「AUTO 는 거의 마지막 전 행성쯤」 — 값과 상관없이 이 구역 (10 = 태양권 계면)
         public static int[] Zone
         {
             get
@@ -94,14 +93,9 @@ namespace SalvageRun.Orbit.Sim
                     if (z[i] > 0) return z[i] - 1;
                     var n = Nodes[i]; int v;
                     int pi = Array.IndexOf(PlanetNode, n.id);
-                    if (ZoneFix.TryGetValue(n.id, out int zf)) v = zf;
-                    else if (IsWeaponNode(n.id) && NodeIx.ContainsKey("t_main")) v = Calc(NodeIx["t_main"]);   // 🔫 11-08 사장님 「보조 무기랑 주무기 같은 시점에 열리게」 — 보조 무기(첫 값 3500 → 화성)도 주포 특화와 같은 구역(달)
+                    if (ProgressionZones.TryGetValue(n.id, out int scheduled)) v = scheduled;
                     else if (pi > 0) v = Math.Max(0, Array.IndexOf(OrbitOrder, pi) - 1);
-                    else
-                    {
-                        v = 0; while (v < ZoneCost.Length && n.first >= ZoneCost[v]) v++;
-                        foreach (var p in n.par) if (!Nodes[NodeIx[p]].id.StartsWith("p_")) v = Math.Max(v, Calc(NodeIx[p]));
-                    }
+                    else v = 0; // Retired legacy nodes retain their save slot.
                     z[i] = v + 1; return v;
                 }
                 for (int i = 0; i < Nodes.Length; i++) Calc(i);
@@ -119,7 +113,7 @@ namespace SalvageRun.Orbit.Sim
             if (Retired(i)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
             if (Ring4(n.id) && Lv("p_jup") <= 0) return NodeSt.Locked;           // ✦ 외행성 면허 = 목성 항로
-            if (Zone[i] > ZoneOpen) return NodeSt.Locked;                          // 🪐 그 행성 항로를 사야 열린다
+            if (ProgressionLocked(i)) return NodeSt.Locked;                          // 🪐 그 행성 항로를 사야 열린다
             if (n.id.StartsWith("p_")) return NodeSt.Locked;                     // 🛰 항로는 관문을 부숴야 열린다 (09-26 — 구역 칸 개수 · 허가증 돈은 없앴다)
             if (CapLocked(i)) return NodeSt.Locked;                             // 🛰 행성 한도 — 이 행성에선 여기까지
             if (n.id == "r_spare" && M.company < 2) return NodeSt.Locked;        // ◇ 예비 포신 — 둘째 회사부터
@@ -138,7 +132,7 @@ namespace SalvageRun.Orbit.Sim
         public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 11-07 사장님 「블랙홀 · 드론까진 열려 있게」 — 주포 특화가 잠그는 건 보조 무기(무기고)만
         public bool MainChosen => NodeIx.ContainsKey("t_main") && Lv("t_main") > 0;
         public bool GeneralChosen { get { if (S.genPick) return true; for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
-        public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id.StartsWith("m3_")) return !FormChosen; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }   // 🔫 후기 칸(m3_)은 형태를 고른 뒤
+        public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo") return !AwkOwned; if (id.StartsWith("m3_")) return !FormChosen; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }   // 🔫 후기 칸(m3_)은 형태를 고른 뒤
         /// <summary>🌳 11-10 강화 방향을 지금 고를 수 있나 (무기고 칸 · 달 항로 뒤)</summary>
         public bool BranchOpen => !MainChosen && !GeneralChosen && NodeIx.ContainsKey("t_main") && Zone[NodeIx["t_main"]] <= ZoneOpen;
         /// <summary>🌳 보조 무기 쪽으로 — 주포 특화 칸은 잠기고 무기 칸이 보인다</summary>

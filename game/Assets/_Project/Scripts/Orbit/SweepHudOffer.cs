@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         float offerSeen = -1; int offerHover = -1; GUIStyle cmpSt;
-        bool OfferUp => sim.S.offer != null && sim.S.offer.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !hireOpen && !loanOpen;
+        bool OfferUp => sim.S.offer != null && sim.S.offer.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !hireOpen && !loanOpen && !lottoOpen && !newsOpen && !settingsOpen;
         public void TestOffer(bool gold) { sim.S.gateStage = gold; sim.DebugRollOffer(); offerSeen = Time.unscaledTime - 1; }   // 에디터 시험용
 
         void OfferWin()
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
             }
             GUI.color = new Color(1, 1, 1, k);
             var tc = gold ? "#ffdf95" : "#bff4ff";
-            string head = Loc.T("스테이지") + " " + sim.S.bill + " " + Loc.T("클리어 · 보급품 하나 고르기");
+            string head = (Loc.En?"Recovered parts · choose one":"회수 부품 · 하나 골라 장착");
             var hs = Re(ref stOfH, center); hs.fontSize = 26;
             Lbl(new Rect(vw / 2 - 400, 26, 800, 40), Fit("<color=" + tc + ">" + head + "</color>", 26, 790, hs, 16), hs);
             var odds = SweepSim.OfferOdds[Mathf.Clamp(sim.OfferTierShown, 0, SweepSim.OfferOdds.Length - 1)];
@@ -81,7 +81,7 @@ namespace SalvageRun.Orbit
                 GUI.color = ov ? new Color(0.24f, 0.47f, 0.31f, k) : new Color(0.12f, 0.16f, 0.22f, k); GUI.DrawTexture(b, white);
                 Frame(b, ov ? new Color(0.63f, 0.94f, 0.75f, k) : new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
                 Lbl(b, "<size=13>" + (ov ? Loc.T("▸ 이걸로 장착") : Loc.T("이걸로 장착")) + "</size>", center);
-                if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; return; }
+                if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); game.Save(); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; return; }
             }
             {   // 🔩 내 다섯 칸 — 카드에 올린 칸이 빛난다 (시안 B)
                 float bw = 150, bg = 8, bx = vw / 2 - (bw * 5 + bg * 4) / 2, by = y0 + ch + 12;
@@ -102,7 +102,7 @@ namespace SalvageRun.Orbit
             var sb = new Rect(vw / 2 - 120, y0 + ch + 40, 240, 30);
             GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
             Frame(sb, new Color(0.55f, 0.62f, 0.72f, k), 1);   // 11-01 꺼진 단추처럼 보였다
-            if (k > 0 && Bt(sb, Fit("<color=#dde3ea>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
+            if (k > 0 && Bt(sb, Fit("<color=#dde3ea>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); game.Save(); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
             GUI.color = Color.white;
         }
         static string Pc(double v) => (v * 100).ToString(v < 0.01 ? "0.0" : "0") + "%";
