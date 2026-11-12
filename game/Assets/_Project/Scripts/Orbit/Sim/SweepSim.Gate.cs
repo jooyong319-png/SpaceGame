@@ -16,11 +16,12 @@ namespace SalvageRun.Orbit.Sim
         public const double GateK = 25;                                          // 관문 체력 = 큰 잔해 × GateK 와 한 판 피해 × GateRuns 중 큰 쪽 (첫 관문은 GateK0 · GateRuns0) · 11-09 옛 주석 「× 60」을 고침
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool AbyssRun => M.endless && R != null && R.abyss && !R.clean && !R.over;   // 🕳 11-10 무한 궤도 5층마다 심연 관문
-        public bool HasGate => AbyssRun || Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
-        public int GateBill => Frontier + 1;                                     // 🛰 09-27 관문은 그 차례 청구서를 갚아야 나타난다 (행성 하나 ≈ 청구서 한 장 · 뒤쪽 관문이 줄줄이 깨지던 것)
-        public bool GateReady => HasGate && (AbyssRun || (S.bill >= GateBill || M.cleanReady) && ExpeditionReady);
-        public string GateName => AbyssRun ? Loc.T("심연 관문 ") + (M.abyssN + 1) : HasGate ? GateNames[Frontier] : "";
-        public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Frontier + 1]].name : "";
+        public bool HasGate => AbyssRun || Rank + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
+        public int GateBill => Rank + 1;                                     // 🛰 09-27 관문은 그 차례 청구서를 갚아야 나타난다 (행성 하나 ≈ 청구서 한 장 · 뒤쪽 관문이 줄줄이 깨지던 것)
+        public static bool GateBillShield = true;                               // 🚀 11-13 사장님 「청구서로 막으면 재밌을지 고민」 — 끄면 청구서 방어막 없음
+        public bool GateReady => HasGate && (AbyssRun || Rank < Frontier || !GateBillShield || S.bill >= GateBill || M.cleanReady);   // 🚀 11-13 지나온 관문은 방어막 없음 · 인양 작업 조건은 뺌
+        public string GateName => AbyssRun ? Loc.T("심연 관문 ") + (M.abyssN + 1) : HasGate ? GateNames[Rank] : "";
+        public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Rank + 1]].name : "";
         // Calibrated against fixed per-region builds (tools/pacing progression-bench).
         // Campaign bosses do not grow because the player upgraded before seeing them.
         public static readonly double[] CampaignGateHp = { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 };
@@ -28,6 +29,7 @@ namespace SalvageRun.Orbit.Sim
         {
             get
             {
+                if (!AbyssRun && Rank != Frontier) return (int)CampaignGateHp[Math.Min(Rank, CampaignGateHp.Length - 1)];   // 🚀 지나온 관문 — 체력 그대로 · 저장 안 함
                 double want = GateHpNow;
                 if (S.gateBalanceVersion < 1)
                 {
@@ -38,14 +40,14 @@ namespace SalvageRun.Orbit.Sim
                 return (int)Math.Min(2e9, Math.Round(S.gateMax));
             }
         }
-        double GateHpNow => AbyssRun ? Math.Max(Types[Big].hp * HpMul * GateK, GateShotDmg * FuelMax / Gap * GateRuns) : CampaignGateHp[Math.Min(Frontier, CampaignGateHp.Length - 1)];
+        double GateHpNow => AbyssRun ? Math.Max(Types[Big].hp * HpMul * GateK, GateShotDmg * FuelMax / Gap * GateRuns) : CampaignGateHp[Math.Min(Rank, CampaignGateHp.Length - 1)];
         // 🛰 09-28 사장님 「초반 절대 못 깬다 — 위력 3만 찍어도 지구→달 관문을 부수게」: 지구 관문은 큰 잔해 × 7.5 (≈300) · 한 판 빔 피해의 120%.
         //    전엔 × 10 (≈405) 이라 한 방 4로 한 판(빔 60방 = 240) 안에 못 깼다 — 못 깨면 다음 판에 다시 가득 찬다.
         public const double GateK0 = 7.5, GateRuns0 = 1.2;   // 09-28 사장님 「아슬아슬하게 — 300까지」: ≈100 → ≈300 (위력 3 = 한 방 4, 자동 빔만으론 한 판 240 — 눌러 줘야 깬다)
         public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * Lv("c_double") + Part("dbl"));   // 🛰 처음 뜰 때 「지금 한 판 피해 × GateRuns」로 정한다 (11-09 옛 주석 × 6 을 고침)
         public const double GateRuns = 4;                                     // 👾 11-10 사장님 「관문 체력 대폭 늘리고」 — 1.6 → 4 (주포 한 판 피해 × 4 · HP 바 줄 수도 그만큼)
         /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 주포 세 방 · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
-        public int GateLines { get { if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 — 줄 하나 = 주포 세 방 (전: 0.5초치 = 거의 한 방)
+        public int GateLines { get { if (!AbyssRun && Rank != Frontier) return (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 — 줄 하나 = 주포 세 방 (전: 0.5초치 = 거의 한 방)
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
         public double GateLeft { get { if (GateMulti) return GateLeft3; var g = GateJunk; return g != null ? Math.Max(0, (double)g.hp / Math.Max(1, g.max)) : S.gateFrac; } }
         public int TileCap => 3 + ZoneOpen;                                      // 🛰 행성 한도 — 지구 한 줄 세 칸, 관문 하나마다 한 칸 더
@@ -56,7 +58,7 @@ namespace SalvageRun.Orbit.Sim
         }
         void SpawnGate()
         {
-            if (!HasGate || R.clean || !AbyssRun && S.orbit != OrbitOrder[Frontier]) return;
+            if (!HasGate || R.clean) return;                                     // 🚀 11-13 모든 행성에 관문 (전: 가장 먼 행성에서만)
             if (AbyssRun) { S.gateMax = 0; S.gateLines = 0; }                   // 🕳 체력은 이 출동 시점 화력으로 (GPT)
             var o = Orbits[S.orbit];
             if (GateMulti) { SpawnGates3(o); return; }                           // 👾 11-10 해왕성부터 관문 셋
@@ -82,21 +84,45 @@ namespace SalvageRun.Orbit.Sim
             if (Rnd() < 0.25) SpawnFree(Rnd() < 0.75 ? Chip : Rnd() < 0.7 ? Sat : Vault, d.x, d.y, Rnd(-120, 120), Rnd(-90, 90), 2.4);
         }
         public bool SignHire() { if (S.hired) return false; S.hired = true; S.freeTix += 3; return true; }   // 🎟 계약 사은품 = 공짜 복권 세 장 (11-07 주식 끔 · 11-09 주식 코드 덜어냄)
+        public const double LegTravel = 0.6;                                     // 🚀 다음 행성으로 가는 시간 (연료 · 전투 멈춤)
         void GateBroken(Junk d)
         {
-            if (AbyssRun) { AbyssCleared(d); return; }                          // 🕳
-            int next = OrbitOrder[Frontier + 1];
+            if (AbyssRun) { AbyssCleared(d); return; }
+            int next = OrbitOrder[Rank + 1];
             Emit(SwEv.GateDie, d.x, d.y, GateMulti ? d.grp : 0, 1, null, d.rot);           // 💥 11-10 관문 파괴 손맛 (마지막 관문 · k 1)
-            Mark("first_gate");                                                 // 📍 진행 기록
-            S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys++; S.gateStage = true;   // 🎁 이번 스테이지 보상은 한 구간 위
-            // 🎟 11-07 주식을 뺀 뒤 — 공로주 자리에 공짜 복권 세 장 (11-09 공로주 길은 코드째 뺐다)
-            QueueSalvage();
-            Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 코어 +1 · 인양품 +1"));
-            Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 항로"));
-            AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + (Loc.En ? "" : Ga(GateName)) + Loc.T("이(가) 부서졌다. ").Replace("이(가)", "") + Orbits[next].name + Loc.T(" 항로가 열렸다."));
+            if (Rank == Frontier)
+            {   // 처음 깬 관문 — 보상 · 다음 행성 영구 개방 (다시 깬 관문은 통과만 · 반복 보상으로 경제가 깨지지 않게)
+                Mark("first_gate");                                             // 📍 진행 기록
+                S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys++; S.gateStage = true;
+                QueueSalvage();
+                int pn = NodeIx[PlanetNode[next]]; if (S.lv[pn] <= 0) S.lv[pn] = 1;
+                PlanetOpen(next);
+                Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 코어 +1 · 인양품 +1"));
+                Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 항로"));
+            }
+            else Emit(SwEv.Pop, d.x, d.y - 30, 0, 5, Loc.T("관문 돌파 · ") + Orbits[next].name);
+            R.legNext = next; R.legT = LegTravel;                               // 🚀 판 안에서 다음 행성으로 (틱 경계에서 갈아탐)
+        }
+        /// <summary>🚀 11-13 다음 행성 도착 — 잔해 · 탄 · 폭발 정리 · 그 행성 잔해와 관문 (판 벌이 · 연료 · 성장은 그대로)</summary>
+        void DoLeg()
+        {
+            var r = R; int next = r.legNext; r.legNext = -1; r.legT = 0;
+            foreach (var d in r.junk) d.dead = true;
+            r.junk.Clear(); r.packed.Clear(); r.pend.Clear(); r.orbs.Clear(); r.missiles.Clear(); r.mines.Clear(); r.holos.Clear();
+            r.holding = false; r.passDown = 0;
+            S.orbit = next; r.reachRank = Math.Max(r.reachRank, Rank);
+            TraitStart();
+            while (Alive() < JunkTarget) Spawn(-1, -1, -1, null, false);
+            foreach (var d in r.junk) d.fade = 1;
+            SpawnGate();
+            if (Rank == Frontier) { r.frontAt = r.t; foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateStartHp += g.hp; }   // 최전선 도착 시각 (봇 진단)
+            Emit(SwEv.Leg, 0, 0, next);
+            Emit(SwEv.Pop, EX, EY - 150, 0, 6, Orbits[next].name + Loc.T(" 도착"));
         }
 
-        void PlanetBought(int i)
+        void PlanetBought(int i) { PlanetOpen(i); S.orbit = i; RollContract(); Preview(); }
+        /// <summary>🚀 11-13 행성 영구 개방 (판 도중에도 부를 수 있게 Preview 를 뺐다)</summary>
+        void PlanetOpen(int i)
         {
             Mark("planet_" + i);                                                // 📍 진행 기록
             S.planets |= 1 << i;
@@ -104,7 +130,6 @@ namespace SalvageRun.Orbit.Sim
             if (i == 3) { Emit(SwEv.Act, 0, 0, 2, 0, Loc.T("2막 · 외행성")); AddNews(null, Loc.T("외행성 면허 발급 — 청소선, 목성 너머로"), Loc.T("궤도청이 외행성 청소 면허를 내줬다. 정비고 바깥 고리가 열렸다는 소문이다.")); }
             if (i == 7) { Emit(SwEv.Act, 0, 0, 3, 0, Loc.T("3막 · 심우주")); AddNews(null, Loc.T("심우주 진입 — 해왕성 궤도에 민간 청소선"), Loc.T("태양이 점처럼 보이는 곳까지 왔다. 마지막 청구서가 기다린다.")); }
             AddNews(null, Orbits[i].name + Loc.T(" 청소 허가 — 민간 청소선 첫 진입"), AnFix(Loc.T("케슬러 금융이 "), Orbits[i].name) + Orbits[i].name + Loc.T(" 궤도 청소 허가증을 내줬다. ") + Orbits[i].desc + Loc.T(". 값은 지구의 ") + PlanetMulOf(i).ToString("N0") + Loc.T("배라고 한다."));
-            S.orbit = i; RollContract(); Preview();
         }
     }
 }

@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
             // A failed full boss attempt yields little upgrade money. Spend the next run
             // collecting salvage, then retry. Explicit player orders always override this.
             var previous = sim.LastRun;
-            salvageAfterFailedGate = previous != null && previous != r && previous.startOrbit == r.startOrbit
+            salvageAfterFailedGate = previous != null && previous != r   // 🚀 11-13 항해 — 판마다 지구 출발이라 출발 행성 비교를 뺌 (gateStart/EndHp 는 가장 먼 행성 관문만 셈)
                 && previous.gateStartHp > 0 && previous.gateEndHp > 0 && previous.gateStartHp - previous.gateEndHp > 0;
             // A farming run also sees the gate, but does not spend sustained time attacking it.
             salvageAfterFailedGate &= previous != null && previous.gateAimT > previous.t * .4;
@@ -57,7 +57,7 @@ namespace SalvageRun.Orbit.Sim
                     foreach (var other in run.junk)
                         if (!other.dead && (other.x-j.x)*(other.x-j.x)+(other.y-j.y)*(other.y-j.y) < 6400) clustered++;
                     double sc = (value + Math.Min(12, clustered) * .5) / (1 + dist / 240);
-                    if (j.sig == SweepSim.GateSig) sc = salvageAfterFailedGate ? -1 : sim.GateShielded ? 10 : 1000;
+                    if (j.sig == SweepSim.GateSig) sc = salvageAfterFailedGate && sim.Rank == sim.Frontier ? -1 : sim.GateShielded ? 10 : 1000;
                     if (j.sig == SweepSim.GenSig && sim.GateReady) sc = salvageAfterFailedGate ? -1 : 2000;
                     if (j == target) sc *= 1.2;
                     // A stalled normal target must not monopolize the cursor. Bosses remain objectives.

@@ -759,6 +759,7 @@ namespace SalvageRun.Orbit.Sim
             }
             var r = R;
             r.broke++; M.broken++;
+            { int lg = Rank; r.lgBroke[lg]++; r.lgWork[lg] += 1 + (lg % 3 == 0 && d.k == Vault ? 12 : lg % 3 == 1 && d.k == Sat ? 3 : 0); }   // 🚀 행성별 인양 작업 (전: 판 전체를 출발 행성에)
             if (r.clean) r.cleanKills++;
             switch (d.k) { case Vault: r.cVault++; break; case Rocket: r.cFuel++; break; case Chip: r.cChip++; break; case Sat: r.cSat++; break; case Tank: r.cTank++; break; case Big: r.cBig++; break; }
             if (d.k == Big) Record("big1", Loc.T("30년 떠다닌 우주선 잔해, 드디어 사라져"), Loc.T("큰 잔해 하나가 궤도에서 사라졌다. 청소업계는 「보험료가 아깝지 않다」고 했다."));
@@ -767,7 +768,7 @@ namespace SalvageRun.Orbit.Sim
                 r.chain++; r.chainT = 1.6;
                 if (Lv("s_recycle") > 0 && r.chain % 10 == 0 && r.recycleGot < 15) { double got = AddFuel(Math.Min(15 - r.recycleGot, 1 + 0.5 * (Lv("s_recycle") - 1))); r.recycleGot += got; if (got > 0) Emit(SwEv.Pop, d.x, d.y - 12, 0, 1, Loc.T("연료 +") + got.ToString("0.#") + Loc.T("초")); }   // ♻ 연료 재활용
                 if (src == 0 && Lv("b_ignite") > 0) { if (d.k == r.igniteK) r.igniteN++; else { r.igniteK = d.k; r.igniteN = 1; } if (r.igniteN >= 3 && !r.ignite) { r.ignite = true; r.igniteN = 0; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("점화!")); } }   // 🔥 연쇄 점화
-                r.chainBest = Math.Max(r.chainBest, r.chain); M.bestChain = Math.Max(M.bestChain, r.chain);
+                r.chainBest = Math.Max(r.chainBest, r.chain); M.bestChain = Math.Max(M.bestChain, r.chain); r.lgChain[Rank] = Math.Max(r.lgChain[Rank], r.chain);
                 int tier = r.chain >= 200 ? 4 : r.chain >= 80 ? 3 : r.chain >= 30 ? 2 : r.chain >= 10 ? 1 : 0;
                 if (tier > r.tier) { r.tier = tier; Emit(SwEv.Tier, d.x, d.y, r.chain, tier); }
                 if (r.chain == 30 || r.chain == 80 || r.chain == 200) Record("chain" + r.chain, Loc.T("민간 청소선, 잔해 ") + r.chain + Loc.T("개 연쇄 파괴") + (r.chain >= 200 ? Loc.T(" — 지상에서도 보였다") : ""), Loc.T("폭발이 폭발을 불렀다. 궤도일보 관측팀은 「케슬러 연쇄를 일부러 일으킨 첫 사례」라고 적었다."));
@@ -895,7 +896,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.clean && R.Earned > 0) S.runAvg = S.runAvg <= 0 ? R.Earned : S.runAvg * 0.6 + R.Earned * 0.4;   // 💰 가게 값 기준
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
             S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
-            foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateEndHp += g.hp;
+            if (Rank == Frontier) foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateEndHp += g.hp;
             PurchaseOptions(out r.affordableEnd, out r.cheapestEnd);
             AdvanceExpedition(r);
             Audit("run_end", r.Earned, "interest=" + r.interest.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";towCount=" + r.towCollected + ";towValue=" + r.towValue.ToString(System.Globalization.CultureInfo.InvariantCulture));

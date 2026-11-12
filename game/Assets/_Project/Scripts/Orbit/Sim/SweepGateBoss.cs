@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit.Sim
         static readonly double[] GenDa = { 0.22, -0.22, 0 }, GenDr = { -55, -55, 75 };   // 관문 기준 자리 (각도 · 반지름)
 
         /// <summary>👾 관문 패턴 — 0 없음 · 1 보호막 생성기(폭풍 관측소) · 2~4 는 아직</summary>
-        public int GatePat => HasGate && !M.endless && R != null && !R.clean && !Trial && !TestNoBoss && GensOn && Frontier == 7 ? 1 : 0;
+        public int GatePat => HasGate && !M.endless && R != null && !R.clean && !Trial && !TestNoBoss && GensOn && Rank == 7 ? 1 : 0;
         const bool GensOn = false;                                              // 11-10 사장님 「공격 범위가 넓어서 의미 없는 기믹」 → 끔 (틀은 남김)
         public static bool TestNoBoss;                                          // 시험용 — 전 사진 (패턴 끔)
         /// <summary>👾 생성기가 하나라도 살아 있으면 관문 보호막</summary>
@@ -36,8 +36,8 @@ namespace SalvageRun.Orbit.Sim
         // ───────── 👾 11-10 관문 셋 · 이동 (사장님 「맵 위에 관문 3개 · 다 부숴야 · 맵을 이동하며」 · GPT 컨펌: 각 0.45 · 깬 것 저장 · 반지름 왕복 느리고 좁게)
         public const double GateShare = 0.45;                                   // 관문 하나 체력 = GateMax × 0.45 (셋 합 1.35배)
         static readonly double[] Gate3Ws = { 0.9, -0.7, 1.2 };                   // 서로 다른 속도 · 방향
-        public bool GateMulti => AbyssRun || HasGate && Frontier >= 7;
-        int GateDownBits { get { if (AbyssRun) return M.abyssDown; if (S.gateDownAt != Frontier) { S.gateDown = 0; S.gateDownAt = Frontier; } return S.gateDown; } }   // 관문 구역이 바뀌면 기록을 비운다
+        public bool GateMulti => AbyssRun || HasGate && Rank >= 7;
+        int GateDownBits { get { if (AbyssRun) return M.abyssDown; if (Rank != Frontier) return R != null ? R.passDown : 0; if (S.gateDownAt != Frontier) { S.gateDown = 0; S.gateDownAt = Frontier; } return S.gateDown; } }   // 관문 구역이 바뀌면 기록을 비운다
         public bool GateIsDown(int i) => (GateDownBits >> i & 1) != 0;
         public int GateDownCount { get { int n = 0; for (int i = 0; i < 3; i++) if (GateIsDown(i)) n++; return n; } }
         public int GateMax1 => Math.Max(1, (int)Math.Round(GateMax * GateShare));
@@ -64,7 +64,7 @@ namespace SalvageRun.Orbit.Sim
 
         void GatePartBroken(Junk d)
         {
-            if (AbyssRun) M.abyssDown |= 1 << d.grp; else S.gateDown = GateDownBits | 1 << d.grp;
+            if (AbyssRun) M.abyssDown |= 1 << d.grp; else if (Rank != Frontier) R.passDown |= 1 << d.grp; else S.gateDown = GateDownBits | 1 << d.grp;
             Emit(SwEv.GateDie, d.x, d.y, d.grp, 0, null, d.rot);
             Emit(SwEv.Ring, d.x, d.y, 160, 2);
             Emit(SwEv.Pop, d.x, d.y - 30, 0, 5, Loc.T("관문 파괴 ") + GateDownCount + "/3");

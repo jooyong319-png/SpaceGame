@@ -73,6 +73,7 @@ static class Program
             }
             return;
         }
+        if (Environment.GetEnvironmentVariable("VOYAGE") == "0") SweepSim.VoyageStart = false;   // 🚀 11-13 예전처럼 최전선 출발 (비교용)
         if (Environment.GetEnvironmentVariable("ZONEK") is string zoneKs) { var parts = zoneKs.Split(','); for (int q = 0; q < parts.Length && q < SweepSim.ZoneCostK.Length; q++) SweepSim.ZoneCostK[q] = double.Parse(parts[q], System.Globalization.CultureInfo.InvariantCulture); }   // 💸 11-10 행성 배수 시험
         if (double.TryParse(Environment.GetEnvironmentVariable("INFLATE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var infk)) SweepSim.InflateK = infk;   // 💸 11-10 물가 상승 시험 (예: INFLATE=0.004)
         if (args.Length > 0 && args[0] == "count")
@@ -247,6 +248,7 @@ static class Program
                 while (sim.Events.Count > 0) sim.Events.Dequeue();
             }
             if (Environment.GetEnvironmentVariable("DBG") == "gate" && sim.S.bill < 4) Console.WriteLine($"  {Min(),5:0.0}분 청구서 {sim.S.bill} 관문판 {gateRun} 관문 {(sim.GateJunk != null ? sim.GateJunk.hp + "/" + sim.GateJunk.max : "-")} max {sim.S.gateMax:0} 돈 {sim.S.cash:0} 청구 {sim.BillAmount:0} 살칸없음 {CappedOut(sim)} 화력 {sim.Pow:0.0}");
+            if (Environment.GetEnvironmentVariable("DBG") == "voyage" && !R.clean) Console.WriteLine($"VOY	{Min():0.0}	{sim.S.bill}	{sim.Frontier}	{R.reachRank}	{R.frontAt:0.0}	{R.t:0.0}	{R.max:0.0}	{R.Earned:0}	{R.gateStartHp:0}	{R.gateEndHp:0}");   // 🚀 11-13 항해 진단 — 최전선 · 이번 판 가장 먼 곳 · 최전선 도착 시각 · 판 길이
             RegionTrace.Write(seed, sim, R, traceWork, tracePurchases, traceAudit);
             if (R.clean) { log.Add($"{Min(),6:0.0}분  ✨ 청산 출동 끝 — 빚 청산"); break; }
             if (Environment.GetEnvironmentVariable("DBG") == "first" && sim.M.company == 1 && sim.S.bill < 3) { int canN = 0, ownN = 0; double cmin = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { if (sim.S.lv[i] > 0) ownN++; if (sim.State(i) == NodeSt.Can) { canN++; double c = sim.TileCost(i); if (cmin == 0 || c < cmin) cmin = c; } } Console.WriteLine($"FIRST	{seed}	{sim.S.runs}	{Min():0.0}	{R.t:0}	{R.Earned:0}	{sim.S.cash:0}	{sim.S.bill}	{sim.BillAmount:0}	{sim.S.billDue}	{ownN}	{canN}	{cmin:0}"); }   // 🧭 11-01 첫 30분 실측

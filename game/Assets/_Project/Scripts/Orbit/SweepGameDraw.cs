@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit
         /// <summary>👾 11-10 관문 테두리 — Resources/gate_ol 의 검정(3px) · 흰(바깥 2px) 실루엣을 관문 뒤에 겹친다 (셰이더 없이 · 그림은 관문 그림에서 만들어 둠) · 관문 셋이면 하나씩 색</summary>
         void GateOutline(Junk d, Vector3 pos, Vector3 sc, Quaternion rot, float a)
         {
-            int fr = Mathf.Clamp(sim.Frontier, 0, 10), k = sim.GateMulti ? Mathf.Clamp(d.grp, 0, 2) : 0;
+            int fr = Mathf.Clamp(sim.Rank, 0, 10), k = sim.GateMulti ? Mathf.Clamp(d.grp, 0, 2) : 0;
             if (olK[k] == null) { olW[k] = Make(disc, pos, 0.1f, Color.white, 114); olK[k] = Make(disc, pos, 0.1f, Color.black, 115); }
             if (olN[k] != fr) { olN[k] = fr; olK[k].sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olk"); olW[k].sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olw"); }
             if (olK[k].sprite == null || olW[k].sprite == null) return;
@@ -107,11 +107,11 @@ namespace SalvageRun.Orbit
         readonly List<GateDie> gateDies = new List<GateDie>();
         void GateDieFx(Vector3 at, int grp, bool last, float rot)
         {
-            var px = GatePx(sim.Frontier); if (px == null) return;
+            var px = GatePx(sim.Rank); if (px == null) return;
             float size = (float)SweepSim.Types[SweepSim.Big].r * 2.6f / PxPerUnit * KindVis[SweepSim.Big] * 1.3f * (float)SweepSim.GateVis;
             var col = sim.GateMulti ? GateCols[Mathf.Clamp(grp, 0, 2)] : GateCols[0];
             var sr = Make(px, at, 1f, Color.white, 118); sr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, px.bounds.size.x); sr.transform.rotation = Quaternion.Euler(0, 0, rot * Mathf.Rad2Deg);
-            var ow = Resources.Load<Sprite>("gate_ol/gate_" + Mathf.Clamp(sim.Frontier, 0, 10) + "_olw"); SpriteRenderer ol = null;
+            var ow = Resources.Load<Sprite>("gate_ol/gate_" + Mathf.Clamp(sim.Rank, 0, 10) + "_olw"); SpriteRenderer ol = null;
             if (ow != null) { ol = Make(ow, at, 1f, col, 117); ol.transform.localScale = sr.transform.localScale; ol.transform.rotation = sr.transform.rotation; }
             gateDies.Add(new GateDie { sr = sr, ol = ol, size = size, col = col, last = last });
             shake = Mathf.Max(shake, last ? 0.35f : 0.18f);
@@ -159,7 +159,7 @@ namespace SalvageRun.Orbit
                 if (hk > 0) { var kd = pos - TW(640, 668); kd.z = 0; pos += kd.normalized * (0.09f * hk * hk); }
                 v.transform.position = pos;
                 Sprite s; Color c = Color.white;
-                var px = d.sig == SweepSim.GateSig ? GatePx(sim.Frontier) : d.sp >= 0 ? SpeciesPx(d.sp) : null; if (px == null) px = JunkPx(d.k, d.id);   // 🛰 관문은 전용 그림   // 종 그림 먼저                                                // 🛰 픽셀랩 쓰레기 그림이 있으면 그걸로
+                var px = d.sig == SweepSim.GateSig ? GatePx(sim.Rank) : d.sp >= 0 ? SpeciesPx(d.sp) : null; if (px == null) px = JunkPx(d.k, d.id);   // 🛰 관문은 전용 그림   // 종 그림 먼저                                                // 🛰 픽셀랩 쓰레기 그림이 있으면 그걸로
                 if (d.convoy && d.k == SweepSim.Big) { if (vaultBigPx == null) vaultBigPx = Resources.Load<Sprite>("junk/junk_vault_big"); if (vaultBigPx != null) px = vaultBigPx; }   // 🚚 11-04 호송 계약 2단계 「큰 금고 컨테이너」 — 평범한 큰 잔해 그림이었다
                 if (px != null) { s = px; if (d.k == SweepSim.Vault) c = Color.Lerp(Color.white, new Color(1f, 0.95f, 0.75f), 0.5f + 0.5f * Mathf.Sin(t * 6)); }
                 else switch (d.k)

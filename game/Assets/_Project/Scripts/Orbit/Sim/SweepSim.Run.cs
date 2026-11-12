@@ -9,12 +9,14 @@ namespace SalvageRun.Orbit.Sim
         // ───────────────────────── 출동
         public bool Trial;                                                      // 🎯 11-09 주포 시험 사격 — 관문 · 사건 없이 TrialLen 초 (봇은 안 씀 · 끝나면 게임이 저장째 되돌림)
         public const double TrialLen = 15;
+        public static bool VoyageStart = true;                                  // 🚀 11-13 판마다 지구 출발 (행성별 기능 시험에서만 끔)
         public void StartRun()
         { MgReset();
             if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless && CampaignWorkComplete) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
             bool clean = M.cleanReady;
             Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
             if (clean) S.orbit = MaxOrbit;
+            else if (!M.endless && !Trial && VoyageStart) S.orbit = OrbitOrder[0];   // 🚀 11-13 항해 — 판마다 지구에서 출발
             S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false; S.merchant = false;                   // 🧳 출동하면 상인이 떠난다
             if (M.company >= 2) Mark("reborn");                                 // 📍 진행 기록 — 둘째 회사 첫 출동 (GPT: 판 수 올린 뒤라야 1판)
             var r = new SweepRun { clean = clean, startOrbit = S.orbit, startBill = S.bill, startShip = Ship };
@@ -40,7 +42,7 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
             r.abyss = M.endless && !clean && !Trial && M.depth > 0 && M.depth % 5 == 0;   // 🕳 무한 궤도 5층마다 심연 관문
             if (!clean && (!M.endless || r.abyss) && !Trial) SpawnGate();
-            foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateStartHp += g.hp;                            // 🛰 관문 — 가장 먼 행성에서만
+            if (Rank == Frontier) { r.frontAt = 0; foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateStartHp += g.hp; }                            // 🛰 관문 — 가장 먼 행성에서만
             if (Lv("q_rock") > 0 && !clean && !Trial && Rnd() < 0.35) r.rockT = Rnd(5, 12);
             // 사건 — 6~9초 한 번 · 판 길이(max) 24 이상이면 13~16초에 한 번 더 (11-09 옛 주석 10~14 · 22~26초를 코드에 맞춤)
             var ev = o.events;
@@ -226,6 +228,7 @@ namespace SalvageRun.Orbit.Sim
         public void Tick(double dt, double ax, double ay, bool aim, bool hold)
         {
             var r = R; if (r.over) return;
+            if (r.legNext >= 0) { M.playSeconds += dt; r.legT -= dt; if (r.legT <= 0) DoLeg(); return; }   // 🚀 11-13 다음 행성으로 가는 중 — 연료 · 전투 멈춤
             M.playSeconds += dt; r.t += dt;
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)
             if (GateReady) { var gj = GateJunk; if (gj != null) { r.gateT += dt; double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < 90 * 90) r.gateAimT += dt; } }

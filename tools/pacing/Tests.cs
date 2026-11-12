@@ -21,6 +21,7 @@ static class Tests
         var sw = Stopwatch.StartNew();
         Console.WriteLine($"🧪 헤드리스 테스트 — 씨앗 {n}");
         Section("1. 봇이 끝까지 간다", () => Bots(n));
+        SweepSim.VoyageStart = false;                                           // 🚀 아래는 행성을 직접 정해 시험 (항해 출발 끔)
         Section("2. 무작위 손 (퍼징)", () => Fuzz(n));
         Section("3. 밀린 저장 옮기기", Migration);
         Section("4. 행성 관문 · 한도", Zones);
@@ -37,6 +38,7 @@ static class Tests
         Section("15. 후반 특성 셋 — 매듭 · 반전 · 교정 보상", LateTraits);
         Section("16. 성장 단계 · 각성 간격 · 기록 · 저장 호환", () => ProgressionTests.Run(Fail));
         Section("17. 단순 부품 · 저장 호환 · 성장 유지", SalvageChecks.Run);
+        SweepSim.VoyageStart = true;
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;

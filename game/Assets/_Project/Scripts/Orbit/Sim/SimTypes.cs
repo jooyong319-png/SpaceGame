@@ -109,6 +109,8 @@ namespace SalvageRun.Orbit.Sim
         public double towValue;
         public double awkBudget = .15, awkBudgetAt;
         public int startOrbit, startBill, startShip, awakenCount, affordableStart, affordableEnd;
+        public int legNext = -1, passDown, reachRank; public double legT, frontAt = -1;   // 🚀 11-13 항해 — 다음 행성으로 가는 중(legNext · 남은 이동 시간) · 지나온 관문 셋 기록 · 이번 판 가장 먼 행성 순위
+        public readonly int[] lgBroke = new int[12]; public readonly double[] lgWork = new double[12]; public readonly int[] lgChain = new int[12];   // 행성별 이번 판 부순 수 · 인양 작업량 · 최고 연쇄
         public double cheapestStart, cheapestEnd, gateStartHp, gateEndHp, fuelRecovered;
         public readonly double[] fuelBy = new double[3]; // drops / supply capsules / heat
 
@@ -149,7 +151,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Tourist, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, EvWarn, EvAt, Mark, Orb, Whip, Holo, GateDie }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Tourist, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, EvWarn, EvAt, Mark, Orb, Whip, Holo, GateDie, Leg }
 
     public struct SwEvent
     {

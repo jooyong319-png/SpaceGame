@@ -26,7 +26,7 @@ static class SalvageChecks
         Check(s.S.materials==0 && s.S.offer.Count==0,"no material or every-three-run reward");
         s=new SweepSim(null,null,7);s.S.cash=s.BillAmount;Check(s.PayBill(),"bill payable");
         Check(s.S.keys==0 && s.S.offer.Count==0,"bill gives no physical reward");
-        s.StartRun();s.R.broke=1;End(s);Check(s.S.keys==1 && s.S.offer.Count>0,"regional first reward retained");
+        s.StartRun();s.R.broke=1;s.R.lgBroke[0]=1;End(s);Check(s.S.keys==1 && s.S.offer.Count>0,"regional first reward retained");
         s.PickOffer(-1);s.StartRun();s.R.broke=1;End(s);Check(s.S.keys==1 && s.S.offer.Count==0,"regional reward only once");
         s=new SweepSim(null,null,7);s.S.planets|=1<<SweepSim.OrbitOrder[3];s.S.orbit=SweepSim.OrbitOrder[3];s.S.regionalRecoveryMask=4095;
         s.S.expeditionWork[3]=SweepSim.ExpeditionQuota[3]/3.0-1;s.StartRun();s.R.broke=2;cash=s.S.cash;End(s);

@@ -35,20 +35,22 @@ namespace SalvageRun.Orbit.Sim
         void AdvanceExpedition(SweepRun r)
         {
             if (Trial || r.clean || M.endless) return;
-            int rank=Array.IndexOf(OrbitOrder,r.startOrbit); if(rank<0 || rank >= ExpeditionQuota.Length) return;
-            if(rank<3) { if(r.broke>0) RecoverRegionalParts(rank); return; }
-            int before=ExpeditionStage(rank);
-            // All builds make progress; region specialties reward a different mix of targets.
-            double work=r.broke + (rank%3==0 ? r.cVault*12 : rank%3==1 ? r.cSat*3 : r.chainBest*.35);
-            S.expeditionWork[rank]=Math.Min(ExpeditionQuota[rank],S.expeditionWork[rank]+Math.Max(0,work));
-            for(int stage=before;stage<ExpeditionStage(rank);stage++)
-            {
-                double reward=RegionBudget[rank]*.6;
-                S.cash+=reward;
-                Audit("expedition_reward",reward,"stage="+(stage+1));
-                Emit(SwEv.Pop,EX,EY-100,0,4,(Loc.En ? "Salvage milestone " : "인양 작업 완료 ")+(stage+1)+"/3");
+            for (int rank = 0; rank < ExpeditionQuota.Length; rank++)
+            {   // 🚀 11-13 항해 — 이번 판에 지나온 행성마다 따로 (전: 출발 행성 하나)
+                if (r.lgBroke[rank] <= 0) continue;
+                if (rank < 3) { RecoverRegionalParts(rank); continue; }
+                int before = ExpeditionStage(rank);
+                double work = r.lgWork[rank] + (rank % 3 == 2 ? r.lgChain[rank] * .35 : 0);
+                S.expeditionWork[rank] = Math.Min(ExpeditionQuota[rank], S.expeditionWork[rank] + Math.Max(0, work));
+                for (int stage = before; stage < ExpeditionStage(rank); stage++)
+                {
+                    double reward = RegionBudget[rank] * .6;
+                    S.cash += reward;
+                    Audit("expedition_reward", reward, "stage=" + (stage + 1));
+                    Emit(SwEv.Pop, EX, EY - 100, 0, 4, (Loc.En ? "Salvage milestone " : "인양 작업 완료 ") + (stage + 1) + "/3");
+                }
+                if (ExpeditionStage(rank) >= 1) RecoverRegionalParts(rank);
             }
-            if(r.broke>0 && ExpeditionStage(rank)>=1) RecoverRegionalParts(rank);
         }
         void RecoverRegionalParts(int rank)
         {
