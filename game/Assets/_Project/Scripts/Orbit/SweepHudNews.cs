@@ -151,6 +151,7 @@ namespace SalvageRun.Orbit
 
         /// <summary>📍 11-09 엔딩 「걸린 시간」 줄 끝 — 첫 파산이 몇 분이었나 (진행 기록)</summary>
         string FirstBankruptTag() { if (sim.M.milestones != null) foreach (var m in sim.M.milestones) if (m.key == "first_bankrupt") return Loc.T(" · 첫 파산 ") + Mathf.RoundToInt((float)m.minutes) + Loc.T("분"); return ""; }
+        bool endLobby;   // 🚪 11-13 엔딩에서 「로비로」를 눌렀을 때만 엔딩 위에 로비 (로비에서 이어 하기 → 다시 엔딩)
         void Ending()
         {
             var M = sim.M;
@@ -170,6 +171,7 @@ namespace SalvageRun.Orbit
             }
             if (endStage == 2) { Credits(); return; }
             float cx = ox + 180, cw = 600;
+            if (Bt(new Rect(ox + 20, 20, 110, 28), Loc.T("<size=12>로비로</size>"), btnOff)) { game.Save(); lobby = true; lobbyT = 0; endLobby = true; }   // 🚪 11-13 사장님 「게임 끝나고 로비로 나가는 단추가 없음」 (todo-content ⑳)
             title.fontSize = 44; Lbl(new Rect(cx, 40, cw, 60), Loc.T("빚 청산"), title);
             Lbl(new Rect(cx, 102, cw, 22), Loc.T("주식회사 궤도 청소부 (") + M.company + Loc.T("대) — 청소선은 이제 조종사의 것이다"), center);
             double minutes = 0; foreach (var h in M.history) minutes += h.minutes;

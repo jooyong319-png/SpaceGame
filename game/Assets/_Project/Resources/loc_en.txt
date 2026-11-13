@@ -3092,3 +3092,4 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 값 +6% (단계마다 곱한다)	Value +6% (multiplies per level)
 11단계부터 값 ×1.05 (단계마다)	From level 11: value ×1.05 (per level)
 화력 +4% (단계마다 곱한다)	Firepower +4% (multiplies per level)
+<size=12>로비로</size>	<size=12>Lobby</size>

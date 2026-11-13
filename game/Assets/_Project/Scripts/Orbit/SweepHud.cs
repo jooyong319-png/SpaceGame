@@ -134,7 +134,7 @@ namespace SalvageRun.Orbit
             RoomGoTick();                                                      // 🧭 새 방을 사면 그 방으로
             DlgTriggers();                                                     // 💬 대화창 — 떠 있으면 입력을 다 가져간다
             if (DlgUpdate(kb)) return;
-            if (lobby && sim.R.over && !sim.M.won)
+            if (lobby && sim.R.over && (!sim.M.won || endLobby))
             {
                 if (kb != null && kb.escapeKey.wasPressedThisFrame) { settingsOpen = false; wipeAsk = false; }
                 else if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed) && !settingsOpen && !wipeAsk) LobbyContinue();   // 09-27 Alt+Enter 가 출발로 먹었다
@@ -170,7 +170,7 @@ namespace SalvageRun.Orbit
             else TutHoldBegin(ev0);   // 🎓 튜토리얼 — 강조 구역 밖 마우스는 튜토리얼 차례까지 숨긴다   // 10-31 설정창은 맨 나중에 그려 뒤 단추가 클릭을 먼저 받았다 (격납고 구매 · 전탄) — 설정 차례까지 마우스를 숨긴다
             if (!sim.R.over) Storm();   // 🥞 11-04 모래 폭풍은 세계 바로 위 · 띠와 글자를 덮지 않게
             Effects();
-            if (lobby && sim.R.over && !sim.M.won)
+            if (lobby && sim.R.over && (!sim.M.won || endLobby))
             {   // 🚪 로비 — 켜면 여기부터
                 if (flow == 0 || flow == 1) flow = 2;
                 GUI.enabled = !settingsOpen; Lobby(); GUI.enabled = true;
