@@ -38,8 +38,9 @@ namespace SalvageRun.Orbit
                         Loc.T("yoon|그럼 계약서부터. 여기 도장.") } },
                     { "pro2", new[] {                                             // ✍ 계약서에 서명한 뒤 (10-02)
                         Loc.T("yoon|그건 사은품. *공짜 복권* 세 장. 운 좋으면 청구서 낼 때 보탬이 될지도."),
-                        Loc.T("yoon|가운데 노란 단추가 *출동*. 나가면 *마우스 왼쪽 단추로 사격*해. 잔해를 부수면 오르브가 되고."),
-                        Loc.T("yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게."),
+                        Loc.T("yoon|가운데 노란 단추가 *출동*. 나가면 배가 알아서 쏴. 직접 쏘려면 *V*로 AUTO를 끄고 왼쪽 단추."),
+                        Loc.T("yoon|첫 청구서는 연료비. ") + SweepSim.Bills[0].due + Loc.T("번 출동 안에. …기대는 안 할게."),
+                        Loc.T("yoon|출동은 늘 *지구*에서 시작이야. 바깥으로 갈수록 값이 커지고, 관문이 막고 있어."),
                         Loc.T("yoon|나가기 전에 *정비고*부터 둘러봐. 데려다줄게.") } },   // 🎓 11-04 끝나면 정비고 → 증권 튜토리얼로 이어진다
                     { "re1", new[] { Loc.T("yoon|또 왔네. 같은 배, 같은 조건. 도장만 찍어.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
                     { "re2", new[] { Loc.T("yoon|사은품도 그대로. 공짜 복권 세 장. 망해도 또 줘. 그게 영업이거든.") } },   // 계약서 뒤
@@ -51,7 +52,7 @@ namespace SalvageRun.Orbit
                         Loc.T("go|여기가 정비고다. 배를 키우는 *스킬 칸*이 다 여기 있지."),
                         Loc.T("go|노란 틀이 붙은 칸이 *지금 살 수 있는 칸*. 마우스를 올리면 *칸 옆에 설명*이 뜨고, *누르면 바로 산다*."),
                         Loc.T("go|같은 칸을 또 사면 단계가 오른다. 칸은 살수록 조금씩 비싸지고."),
-                        Loc.T("go|무기고에선 *행성마다 무기 하나씩* 더 고를 수 있어. 값은 다 같으니 손에 맞는 걸로."),
+                        Loc.T("go|보조 무기는 *행성에 닿을 때마다 하나씩* 열려. 주포는 늘 자라고."),
                         Loc.T("go|다 봤으면 조종실로 돌아가서 다시 *출동*해.") } },
                     { "merch", new[] {
                         Loc.T("go|떠돌이 상인이 왔다! 오늘은 좋은 물건이 하나는 꼭 끼어 있어."),
@@ -70,8 +71,8 @@ namespace SalvageRun.Orbit
                         Loc.T("anc|「*내일 1면 고르기*」를 누르면 다음 출동 때 어느 기사가 1면에 실릴지 정하실 수 있어요. 1면 소식은 시세를 더 크게 흔들어요."),
                         Loc.T("anc|…사실 제보 하나를 받았는데요. 케슬러 발사 위성이 *수명보다 훨씬 일찍* 부서진대요. 확인되면 꼭 1면에 싣고 싶어요.") } },
                     { "fuel", new[] {
-                        Loc.T("yoon|아, 하나 알려 줄게. 이제 청소선은 *쏠 때마다 연료*를 먹어."),
-                        Loc.T("yoon|*수동 사격은* 손을 떼면 멈춰. 연료도 덜 닳지. 가만히 있어도 조금씩은 닳지만."),
+                        Loc.T("yoon|아, 하나 알려 줄게. 청소선은 *쏠 때마다 연료*를 먹어."),
+                        Loc.T("yoon|*AUTO*는 쉬지 않고 쏴. 직접 쏘면 필요할 때만 쏘니 연료가 덜 닳아. 가만히 있어도 조금씩은 닳지만."),
                         Loc.T("yoon|그러니까 *맞힐 수 있는 잔해*를 골라서 쏴. 같은 연료로 더 많이 부수는 게 실력이야.") } },
                     { "ev0", new[] { Loc.T("anc|방금 지나간 건 *연료 보급선*이에요."), Loc.T("anc|연료통을 부수면 연료가 차요. 판이 그만큼 길어지죠.") } },
                     { "ev1", new[] { Loc.T("anc|오른쪽 위 *충돌 사고* 보셨죠? 위성끼리 부딪쳐 파편 서른 개가 한꺼번에 쏟아져요."), Loc.T("anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿. *연쇄*가 붙어요.") } },
@@ -80,18 +81,24 @@ namespace SalvageRun.Orbit
                     { "ev4", new[] { Loc.T("anc|방금 건 *대충돌*이에요! 파편 예순 개에 폭탄 달린 위성까지."), Loc.T("anc|폭탄 위성이 터지면 주변이 한꺼번에 날아가요. 연쇄 대박 기회예요.") } },
                     { "ev4b", new[] { Loc.T("anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요."), Loc.T("anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.") } },
                     { "gate", new[] {
-                        Loc.T("yoon|궤도에 떠 있는 커다란 거 봤어? 저게 *관문*이야. 저게 버티고 있는 동안은 다음 행성 항로가 막혀 있어."),
-                        Loc.T("yoon|처음엔 *방어막*이 씌워져 있어. 위에 적힌 청구서를 내면 풀려. 그 전엔 쳐도 안 깎여."),
+                        Loc.T("yoon|궤도에 떠 있는 커다란 거 봤어? 저게 *관문*이야. 저게 버티는 동안은 다음 행성으로 못 가."),
+                        Loc.T("yoon|맨 앞 관문엔 *방어막*이 있어. 위에 적힌 청구서를 내면 풀려. 그 전엔 쳐도 안 깎여. 지나온 관문엔 없어."),
                         Loc.T("yoon|*직접 겨눠서* 쳐야 깎여. 연쇄나 폭발, 드론으로는 조금밖에 안 들어가."),
-                        Loc.T("yoon|대신 *한 판 안에* 부숴야 해. 못 부수면 다음 판엔 체력이 다시 가득 차. 치다 보면 비싼 파편도 떨어지고."),
-                        Loc.T("yoon|부수면 다음 행성 항로가 열리고, 코어 하나랑 두둑한 보너스. 정비고도 *한 줄에 한 칸씩 더* 찍을 수 있게 돼.") } },
+                        Loc.T("yoon|대신 *이번 출동 안에* 부숴야 해. 못 부수면 다음 출동엔 체력이 다시 가득 차. 치다 보면 비싼 파편도 떨어지고."),
+                        Loc.T("yoon|부수면 바로 다음 행성으로 넘어가. 처음 깨면 그 행성은 *계속 열려 있고*, 코어 하나랑 보너스도 줘.") } },
                     { "chain", new[] {
                         Loc.T("yoon|연쇄 봤어? 부서진 조각이 옆 잔해를 또 부수는 거야."),
                         Loc.T("yoon|연쇄가 길수록 값에 *배수*가 붙어. 30 · 80 · 200을 넘을 때 화면이 번쩍이는 게 그거야."),
                         Loc.T("yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이 수십 방 값을 한다.") } },
                     { "b1", new[] { Y(1),
                         Loc.T("yoon|첫 청구서를 제때 갚는 사람, 생각보다 적어."),
-                        Loc.T("yoon|다음은 *할부 1회*. 이제부터가 진짜 빚이야.") } },
+                        Loc.T("yoon|다음은 *할부금 1차*. 이제부터가 진짜 빚이야.") } },
+                    { "voy1", new[] { Loc.T("yoon|관문이 무너졌네. 이제 *{P}*까지 열렸어. 다음 출동부터는 거기까지 쭉 가도 돼.") } },   // 🚀 11-13 첫 관문 붕괴 · 처음 한 번 ({P} = 가장 먼 열린 행성)
+                    { "voy2", new[] { Loc.T("go|새 행성에 닿았다고? 정비고 가 봐. 새 칸이 열려 있을 거다.") } },        // 첫 행성 도착 · 처음 한 번
+                    { "voy3", new[] { Loc.T("yoon|행성이 멀수록 잔해 값이 몇 배씩 뛰어. 대신 관문도 단단해지고.") } },   // 둘째 행성 도착 · 처음 한 번
+                    { "voy1", new[] { Loc.T("yoon|관문이 무너졌네. 이제 *{P}*까지 열렸어. 다음 출동부터는 거기까지 쭉 가도 돼.") } },   // 🚀 11-13 첫 관문 붕괴 · 처음 한 번 ({P} = 가장 먼 열린 행성)
+                    { "voy2", new[] { Loc.T("go|새 행성에 닿았다고? 정비고 가 봐. 새 칸이 열려 있을 거다.") } },        // 첫 행성 도착 · 처음 한 번
+                    { "voy3", new[] { Loc.T("yoon|행성이 멀수록 잔해 값이 몇 배씩 뛰어. 대신 관문도 단단해지고.") } },   // 둘째 행성 도착 · 처음 한 번
                     { "b2", new[] { Y(2),
                         Loc.T("yoon|…요즘 청소선이 부쩍 늘었어. 궤도가 그만큼 더러워졌다는 거지.") } },
                     { "b3", new[] { Y(3),
@@ -170,13 +177,15 @@ namespace SalvageRun.Orbit
             string f = "dlg:" + id;
             if (!force && sim.M.flags.Contains(f)) return;
             if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f);
+            if (id == "voy1") dlgPlanet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(sim.Frontier, 0, SweepSim.OrbitOrder.Length - 1)]].name;
             dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgFullT = 0;
             OrbitSfx.Play("tick", 0.6f, 0.02f, 0f);
         }
         void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin(); game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
 
         static string DlgWhoOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? "yoon" : ln.Substring(0, p); }
-        static string DlgTextOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? ln : ln.Substring(p + 1); }
+        static string dlgPlanet;                                                // voy1 의 {P} = 가장 먼 열린 행성 이름
+        static string DlgTextOf(string ln) { int p = ln.IndexOf('|'); string s = p < 0 ? ln : ln.Substring(p + 1); return dlgPlanet != null && s.Contains("{P}") ? s.Replace("{P}", dlgPlanet) : s; }
         static int DlgLen(string t) { int n = 0; foreach (char ch in t) if (ch != '*') n++; return n; }
         // 10-10 낱말 단위 줄바꿈 — 상자가 알아서 줄을 바꾸면 한국어가 낱말 가운데서 끊긴다(「새 / 로고침」). 다 보인 문장으로 미리 줄을 정하고(빈칸 → 줄바꿈, 글자 수 그대로) 한 글자씩 드러낸다
         GUIStyle dlgMeasure; string dlgWrapSrc; float dlgWrapW; string dlgWrapOut;
@@ -239,6 +248,12 @@ namespace SalvageRun.Orbit
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
             if (dlgId == null && DlgNow && sim.S.runs >= 2 && sim.HasGate) DlgStart("gate");   // 🛰 11-08 사장님 「관문 말하는 게 너무 늦어」 — 깰 수 있을 때(청구서 뒤)가 아니라 둘째 판 뒤에 (첫 판 뒤는 다른 설명이 많다)
+            if (dlgId == null && DlgNow && sim.Frontier >= 1) DlgStart("voy1");                          // 🚀 11-13 첫 관문을 깬 뒤 · 처음 한 번 (플래그 dlg:voy1)
+            if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 2) != 0) DlgStart("voy2");          // 첫 행성 도착
+            if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 4) != 0) DlgStart("voy3");          // 둘째 행성 도착
+            if (dlgId == null && DlgNow && sim.Frontier >= 1) DlgStart("voy1");                          // 🚀 11-13 첫 관문을 깬 뒤 · 처음 한 번 (플래그 dlg:voy1)
+            if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 2) != 0) DlgStart("voy2");          // 첫 행성 도착
+            if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 4) != 0) DlgStart("voy3");          // 둘째 행성 도착
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 (오래 한 저장에 「첫 출동 수고했어」가 떴다)   // 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId != null) return;
             if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 10-31 정비고에서 신문을 열면 아래 flow 3 에 걸려 영영 안 나왔다

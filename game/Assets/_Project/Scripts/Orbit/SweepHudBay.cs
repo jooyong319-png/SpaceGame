@@ -334,7 +334,7 @@ namespace SalvageRun.Orbit
                 if (pi < 0) { var pl = SweepSim.Layout[nd.id]; if (pl.par != "R") pi = SweepSim.NodeAt(pl.par); }
                 nextKeyWhy = pi >= 0 ? (Loc.En ? "\"" : "「") + sim.NodeName(pi) + (Loc.En ? "\" " : "」 ") + Loc.T("선행 구매 필요") : Loc.T("앞 칸 선행 구매 필요");
             }
-            else if (SweepSim.Ring4(nd.id) && sim.Lv("p_jup") <= 0) nextKeyWhy = SweepSim.ZoneName[4] + Loc.T(" 항로 개방 필요");
+            else if (SweepSim.Ring4(nd.id) && sim.Lv("p_jup") <= 0) nextKeyWhy = SweepSim.ZoneName[4] + Loc.T(" 도착 필요");
             else if (sim.ProgressionLocked(ni)) nextKeyWhy = sim.ProgressionHint(ni);
             else if (sim.CapLocked(ni)) nextKeyWhy = Loc.T("관문 파괴 필요");
             else nextKeyWhy = Loc.T("잠김");
@@ -721,7 +721,7 @@ namespace SalvageRun.Orbit
                     ? "<color=#ffb36b>" + sim.GateLockReason + "</color>"
                     : sim.HasGate
                     ? "<color=#8a93a3>" + Loc.T("</color> 행성별 단계 해금 · <color=#ffb36b>🛰 ") + " " + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
-                    : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>· 마지막 항로 · 한도 없음</color></size>");
+                    : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>· 마지막 행성 · 한도 없음</color></size>");
                 {   // 🧮 11-07 다듬기 5 — 사장님 「찍을 게 없다」 → 지금 살 수 있는 칸 · 행성 한도로 잠긴 칸 수를 윗줄에 (칸마다 이유는 말풍선에 이미 있다)
                     if (bayCntFrame != Time.frameCount) { bayCntFrame = Time.frameCount; bayCanN = 0; bayCapN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var ns = sim.State(i); if (ns == NodeSt.Can) bayCanN++; else if (ns == NodeSt.Locked && sim.CapLocked(i)) bayCapN++; } }   // 한 프레임에 한 번만 (OnGUI 는 이벤트마다 여러 번 돈다)
                     int canN = bayCanN, capN = bayCapN;
@@ -817,12 +817,12 @@ namespace SalvageRun.Orbit
             int b = System.Array.IndexOf(SweepSim.BranchIds, n.branch);
             string foot;
             if (vis == 3) foot = "";   // 10-21 아래 단추가 이미 「보유 중」 · 두 번 쓰지 않음
-            else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : sim.GateLockReason + " · ") + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
+            else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : sim.GateLockReason + " · ") + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 행성부터")) + "</color>";   // 🛰 항로 = 관문
             else if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) foot = "<color=#ffb36b>" + (sim.WeaponMax >= 3 ? Loc.T("보조 무기 3개까지 보유") : Loc.T("지금 행성에선 무기 ") + sim.WeaponMax + Loc.T("개까지 · 다음 행성에서 1개 더")) + "</color>";
             else if (ns == NodeSt.Locked && sim.TreeLocked(t.stat)) foot = "<color=#ffb36b>" + sim.TreeLockWhy(t.stat) + "</color>";   // 🔫 형태 하나 · 후기 칸
             else if (ns == NodeSt.Locked && sim.ProgressionLocked(t.stat)) foot = "<color=#ffb36b>" + sim.ProgressionHint(t.stat) + "</color>";
 
-            else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 항로를 열면 · 외행성 면허</color>") : Loc.T("<color=#ff9b8f>청구서 ") + SweepSim.BranchNeed[b] + Loc.T("을 갚으면 해금</color>");
+            else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 도착 뒤 · 외행성 면허</color>") : Loc.T("<color=#ff9b8f>청구서 ") + SweepSim.BranchNeed[b] + Loc.T("을 갚으면 해금</color>");
             else if (ns == NodeSt.Hidden) { int bk = BlockTile(k); foot = "<color=#ff9b8f>" + (bk >= 0 ? (Loc.En ? "\"" : "「") + TileName(bk) + Loc.T("」 먼저 구매 필요") : Loc.T("앞 칸 먼저 구매 필요")) + "</color>"; }   // 어느 칸인지 콕 집어 (09-25 사장님)
             else if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) foot = Loc.T("<color=#ff9b8f>+ 코어 1 (없음)</color>");   // 돈은 되는데 열쇠가 없다
             else if (ns == NodeSt.Poor && SweepSim.Nodes[t.stat].id == "w_slot2" && !sim.AnyWeapon) foot = "<color=#ff9b8f>" + Loc.T("무기 하나 이상 필요") + "</color>";
@@ -875,7 +875,7 @@ namespace SalvageRun.Orbit
                 case "m2_rate": return Loc.T("발사 간격 −") + (6 * l) + "%";
                 case "m2_lens": return Loc.T("빔 굵기 +") + (6 * l);
                 case "m2_fuel": return Loc.T("쏠 때 연료 −") + (8 * l) + "%";
-                case "t_main": return l > 0 ? Loc.T("주포 특화") : Loc.T("고르지 않음");
+                case "t_main": return l > 0 ? Loc.T("주포 보유") : Loc.T("없음");
                 case "c_rad":   // 10-10 배마다 범위 칸이 늘리는 게 다르다 — 전엔 모든 배에 빔 반지름(20+5×단계)을 보였다
                     switch (sim.Ship)
                     {
@@ -936,7 +936,7 @@ namespace SalvageRun.Orbit
                 case "w_slot2": return l > 0 ? Loc.T("발동률 ×1.5") : Loc.T("없음");
                 case "v_volley": { double[] du = { 0, 0.5, 0.8, 1.1 }, gp = { 0, 0.16, 0.12, 0.09 }, fl = { 0, 0.5, 0.75, 1 }; int q = Mathf.Clamp(l, 0, 3); return q == 0 ? Loc.T("없음") : du[q].ToString("0.0") + Loc.T("초 · 초당 ") + Mathf.RoundToInt((float)(1 / gp[q])) + Loc.T("발"); }   // 게이지 배율은 설명에 — 값 줄이 길어 잘렸다
                 case "q_insider": case "q_auto": case "q_front": case "q_debt": case "q_meteor": case "q_sling": case "q_tour": case "q_rock": case "q_gold": case "q_lazy": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
-                case "p_moon": case "p_mars": case "p_jup": case "p_sat": return l > 0 ? Loc.T("열림 · 항로 다이얼에서 선택") : Loc.T("잠김");
+                case "p_moon": case "p_mars": case "p_jup": case "p_sat": return l > 0 ? Loc.T("열림 · 이미 개방됨") : Loc.T("잠김");
                 case "a_auto": return l > 0 ? Loc.T("내 종목 봉마다 +0.08% 쪽으로") : Loc.T("없음");
                 case "a_read": return new[] { Loc.T("없음"), Loc.T("다음 속보까지 시간"), Loc.T("+ 업종"), Loc.T("+ 제목까지") }[Mathf.Min(3, l)];
                 case "a_ins": return l == 0 ? Loc.T("없음") : Loc.T("나쁜 속보 피하기 ") + new[] { 0, 60, 70, 80 }[Mathf.Min(3, l)] + "%";

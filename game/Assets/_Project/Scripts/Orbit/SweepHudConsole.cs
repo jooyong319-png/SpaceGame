@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, y0 + 30, w, 20), Loc.T("<size=12><color=#7fcfe0>청구서는 끝</color></size>"), label);
                 Lbl(new Rect(x, y0 + 52, w, 20), Loc.T("<size=11><color=#7fcfe0>남은 빚</color></size>"), label);
                 Lbl(new Rect(x, y0 + 68, w, 36), "<size=28><b><color=#ffb3a8>" + KNum.Fmt(S.debt) + "</color></b></size>", label);
-                Lbl(new Rect(x, y0 + 110, w, 40), "<size=11><color=#bff4ff>" + (sim.CampaignWorkComplete ? Loc.T("다 갚으면 청산 출동") : (Loc.En ? "Finish the final route and salvage work" : "마지막 항로와 인양 작업까지 완료")) + "</color></size>", label);
+                Lbl(new Rect(x, y0 + 110, w, 40), "<size=11><color=#bff4ff>" + (sim.CampaignWorkComplete ? Loc.T("다 갚으면 청산 출동") : (Loc.En ? "Reach the last planet" : "마지막 행성 도착 필요")) + "</color></size>", label);
                 GUI.color = Color.white;
                 if (HoloBtn(new Rect(x, y0 + 196, w, 30), Loc.T("대출 창구 ▸"), Holo, true, fl)) loanOpen = true;
             }
@@ -85,7 +85,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, y0 + 48, w, 18), Loc.T("<size=11><color=#7fcfe0>납부 금액</color></size>"), label);
                 Lbl(new Rect(x, y0 + 62, w, 38), Fit("<b><color=#e8fbff>" + KNum.Fmt(sim.BillAmount) + "</color></b>", 28, w - 4, label, 16), label);   // 큰 금액(13조 7700억)은 글자를 줄인다
                 bool blink = Mathf.Repeat(t, 0.8f) < 0.55f;
-                Lbl(new Rect(x, y0 + 98, w, 26), !sim.BillClockRunning ? "<size=11>" + (Loc.En ? "Due timer starts on its route" : "해당 항로 진입 후 기한 시작") + "</size>" : due ? "<size=16><b><color=" + (blink ? "#ff9b8f" : "#b0564c") + Loc.T(">오늘 납부일</color></b></size>") : Loc.T("<size=12><color=#bff4ff>기한 ▸ ") + S.billDue + (Loc.En && S.billDue == 1 ? " run</color></size>" : Loc.T("판</color></size>")), label);
+                Lbl(new Rect(x, y0 + 98, w, 26), !sim.BillClockRunning ? "<size=11>" + (Loc.En ? "Due timer starts on arrival" : "해당 행성 도착 후 기한 시작") + "</size>" : due ? "<size=16><b><color=" + (blink ? "#ff9b8f" : "#b0564c") + Loc.T(">오늘 납부일</color></b></size>") : Loc.T("<size=12><color=#bff4ff>기한 ▸ ") + S.billDue + (Loc.En && S.billDue == 1 ? " run</color></size>" : Loc.T("판</color></size>")), label);
                 float prog = Mathf.Clamp01((float)(S.cash / System.Math.Max(1, sim.BillAmount)));
                 GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.15f * fl); GUI.DrawTexture(new Rect(x, y0 + 126, w, 5), white);
                 GUI.color = prog >= 1 ? new Color(0.62f, 0.94f, 0.75f, fl) : new Color(Holo.r, Holo.g, Holo.b, 0.9f * fl); GUI.DrawTexture(new Rect(x, y0 + 126, w * prog, 5), white);
@@ -214,11 +214,11 @@ namespace SalvageRun.Orbit
             int cur = Mathf.Max(0, vis.IndexOf(S.orbit));
             if (routeBrowse < 0 || routeBrowse >= vis.Count) routeBrowse = cur;
             if (routeBrowse < vis.Count && sim.Open(vis[routeBrowse]) && vis[routeBrowse] != S.orbit) routeBrowse = cur;   // 다른 데서 궤도가 바뀌면 따라간다
-            Lbl(new Rect(p.x + 10, p.y + 5, p.width - 20, 20), Loc.T("<size=12><b><color=#bff4ff>NAV // 항로</color></b></size>"), label);
+            Lbl(new Rect(p.x + 10, p.y + 5, p.width - 20, 20), Loc.T("<size=12><b><color=#bff4ff>NAV // 위치</color></b></size>"), label);
             Lbl(new Rect(p.x + 10, p.y + 5, p.width - 20, 20), "<size=11><color=#7fcfe0>" + (routeBrowse + 1) + " / " + vis.Count + "</color></size>", cost);
             if (M.cleanReady)
             {
-                Lbl(new Rect(p.x + 10, p.y + 60, p.width - 20, 40), Loc.T("<size=12><color=#bff4ff>청산 출동 · 항로 고정</color></size>"), center);
+                Lbl(new Rect(p.x + 10, p.y + 60, p.width - 20, 40), Loc.T("<size=12><color=#bff4ff>청산 출동 · 끝까지</color></size>"), center);
                 GUI.color = Color.white; return;
             }
             void Browse(int d)
