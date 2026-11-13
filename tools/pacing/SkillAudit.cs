@@ -42,7 +42,7 @@ static class SkillAudit
     /// <summary>행성별 — 살 수 있는 구매 수(한 회사 몫 · 형태 1/6 · 보조 무기 3/7) · 그중 화력 · 범위 · 값이 커지는 구매</summary>
     static void ZoneBuy()
     {
-        var buy = new double[13]; var newBuy = new double[13];
+        var buy = new double[SweepSim.EndlessZone + 1]; var newBuy = new double[SweepSim.EndlessZone + 1];
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {
             var n = SweepSim.Nodes[i]; if (SweepSim.Retired(i) || n.id.StartsWith("p_") || n.id == "t_main") continue;
@@ -51,13 +51,13 @@ static class SkillAudit
             int lv = 0;
             while (lv < n.max)
             {
-                int z = SweepSim.EndlessNode(i) ? 12 : SweepSim.PurchaseZone(i, lv);
+                int z = SweepSim.EndlessNode(i) ? SweepSim.EndlessZone : SweepSim.PurchaseZone(i, lv);
                 int to = SweepSim.PurchaseLevelAt(i, lv);
                 buy[z] += share; if (i >= 208 || lv >= SweepSim.BaseMax(i)) newBuy[z] += share;
                 lv = to;
             }
         }
         Console.WriteLine("행성        구매   그중 새 칸 · 새 단계");
-        for (int z = 0; z < 13; z++) Console.WriteLine($"{(z < 12 ? SweepSim.ZoneName[z] : "무한"),-8} {buy[z],6:0.0}   {newBuy[z],6:0.0}");
+        for (int z = 0; z <= SweepSim.EndlessZone; z++) Console.WriteLine($"{(z < SweepSim.EndlessZone ? SweepSim.ZoneName[z] : "무한"),-8} {buy[z],6:0.0}   {newBuy[z],6:0.0}");
     }
 }

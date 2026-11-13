@@ -341,7 +341,7 @@ namespace SalvageRun.Orbit
             {   // 🎵 지금 화면에 맞는 곡 — 로비 · 방 = 조종실, 출동 = 행성 따라 셋, 연체 = 긴장, 엔딩 = 빚 청산
                 string mw;
                 if (sim.M.won) mw = "end";
-                else if (!sim.R.over) mw = sim.M.endless || sim.Rank >= 6 ? "runC" : sim.Rank >= 3 ? "runB" : "runA";
+                else if (!sim.R.over) mw = sim.M.endless || sim.Rank >= SweepSim.RankOf(SweepSim.OUranus) ? "runC" : sim.Rank >= SweepSim.RankOf(SweepSim.OBelt) ? "runB" : "runA";   // 천왕성부터 · 소행성대부터
                 else mw = !hud.lobby && sim.S.overdue && !sim.M.cleanReady ? "due" : "cockpit";
                 OrbitMusic.Want(mw);
             }

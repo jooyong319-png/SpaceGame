@@ -404,10 +404,14 @@ namespace SalvageRun.Orbit
         }
 
         static readonly Dictionary<int, Sprite> gatePx = new Dictionary<int, Sprite>();
-        static Sprite GatePx(int n)
-        {   // 🛰 관문 잔해 — 픽셀랩 Resources/gate/gate_0~7 (항로 순위)
+        // 🛰 11-13 관문 그림 번호 — 행성 id 로 찾는다 (파일 gate/gate_N · gate_ol/gate_N_olk/olw 의 N 은 옛 항로 순위 그대로 · 행성을 끼우면 새 그림 번호만 이 표에 추가)
+        static readonly int[] GateArtByOrbit = { 0, 1, 2, 4, 5, 3, 6, 7, 8, 9, 10, 10 };   // 지구 · 달 · 화성 · 목성 · 토성 · 소행성대 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간(관문 없음 · 무한 궤도 심연 관문은 계면 그림)
+        static int GateArt(int orbit) => orbit >= 0 && orbit < GateArtByOrbit.Length ? GateArtByOrbit[orbit] : GateArtByOrbit[GateArtByOrbit.Length - 1];
+        static Sprite GatePx(int orbit)
+        {   // 🛰 관문 잔해 — 픽셀랩 Resources/gate/gate_N (N = GateArt(행성 id))
+            int n = GateArt(orbit);
             if (gatePx.TryGetValue(n, out var s) && s != null) return s;
-            s = Resources.Load<Sprite>("gate/gate_" + Mathf.Clamp(n, 0, 10)); gatePx[n] = s; return s;
+            s = Resources.Load<Sprite>("gate/gate_" + n); gatePx[n] = s; return s;
         }
         // 🎵 11-01 사장님 시안 1 — 연쇄가 쌓일수록 부서지는 소리가 음계로 오른다 (다섯 개마다 한 단 · 그림 · 규칙은 그대로)
         static readonly int[] ChainScale = { 0, 2, 4, 7, 9, 12, 14, 16 };

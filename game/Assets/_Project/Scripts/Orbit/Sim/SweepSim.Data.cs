@@ -370,6 +370,15 @@ namespace SalvageRun.Orbit.Sim
         };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11 };          // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이)
+        // 🪐 11-13 행성 늘리기 1단계 — 행성 수 · 순위는 여기 상수로만. 행성을 끼울 땐 PlanetCount · OrbitOrder · 순위 표(BillK · RankHp · JunkDens · RegionIncome 등)만 바꾼다
+        public const int PlanetCount = 12;                                        // 항로 행성 수 (= OrbitOrder 길이 = 청구서 수)
+        public const int LastRank = PlanetCount - 1;                              // 마지막 행성(성간) 순위 — 관문 없음 · 도착하면 항해 끝
+        public const int EndlessZone = PlanetCount;                               // 칸 해금 순위 표식 — 무한 궤도에서 해금
+        public const int AllPlanets = (1 << PlanetCount) - 1;                    // 행성 비트 전부 (S.planets · 순위 마스크 · 시험용)
+        // 행성 id (Orbits 번호 · 저장 S.orbit · S.planets 비트) — 순위가 아니라 「그 행성」. 순위 비교는 RankOf(OBelt) 처럼
+        public const int OEarth = 0, OMoon = 1, OMars = 2, OJupiter = 3, OSaturn = 4, OBelt = 5, OUranus = 6, ONeptune = 7, OKuiper = 8, OOort = 9, OHelio = 10, OInter = 11;
+        /// <summary>행성 id → 항로 순위 (없으면 0 · Rank 와 같은 규칙)</summary>
+        public static int RankOf(int orbit) => Math.Max(0, Array.IndexOf(OrbitOrder, orbit));
         // ───────────────────────── 정비소 트리 자리 (손으로 격자에 놓았다 · 시안 https://claude.ai/artifact/NLZseBQWXKMGfuAmFDFJcR)
         //    par = 이어지는 앞 칸의 능력 (R = 가운데 청소선) · tile = 그 능력의 몇 번째 칸 뒤 · (x, y) 첫 칸 자리 · (dx, dy) 뻗는 방향
         //    🔴 여는 조건도 이것 — 앞 칸을 사야 이 능력의 첫 칸이 열린다 (게임 · 봇 같은 규칙)

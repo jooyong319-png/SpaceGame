@@ -334,7 +334,7 @@ namespace SalvageRun.Orbit
                 if (pi < 0) { var pl = SweepSim.Layout[nd.id]; if (pl.par != "R") pi = SweepSim.NodeAt(pl.par); }
                 nextKeyWhy = pi >= 0 ? (Loc.En ? "\"" : "「") + sim.NodeName(pi) + (Loc.En ? "\" " : "」 ") + Loc.T("선행 구매 필요") : Loc.T("앞 칸 선행 구매 필요");
             }
-            else if (SweepSim.Ring4(nd.id) && sim.Lv("p_jup") <= 0) nextKeyWhy = SweepSim.ZoneName[4] + Loc.T(" 도착 필요");
+            else if (SweepSim.Ring4(nd.id) && sim.Lv("p_jup") <= 0) nextKeyWhy = SweepSim.ZoneName[SweepSim.RankOf(SweepSim.OJupiter)] + Loc.T(" 도착 필요");
             else if (sim.ProgressionLocked(ni)) nextKeyWhy = sim.ProgressionHint(ni);
             else if (sim.CapLocked(ni)) nextKeyWhy = Loc.T("관문 파괴 필요");
             else nextKeyWhy = Loc.T("잠김");

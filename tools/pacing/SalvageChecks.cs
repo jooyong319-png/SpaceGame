@@ -21,14 +21,14 @@ static class SalvageChecks
         Check(Math.Abs(s.Part("dmg")-Parts.Sum(s.S.parts,"dmg"))<1e-9,"retired tune bonus removed");
         Check(s.S.materials==123 && s.S.partTune[id]==5,"retired save data preserved");
         s.QueueSalvage();s.StartRun();Check(!s.PickOffer(0),"no equip during sortie");End(s);
-        s=new SweepSim(null,null,7);s.S.regionalRecoveryMask=4095;
+        s=new SweepSim(null,null,7);s.S.regionalRecoveryMask=SweepSim.AllPlanets;
         for(int i=0;i<3;i++){s.StartRun();s.R.broke=0;End(s);}
         Check(s.S.materials==0 && s.S.offer.Count==0,"no material or every-three-run reward");
         s=new SweepSim(null,null,7);s.S.cash=s.BillAmount;Check(s.PayBill(),"bill payable");
         Check(s.S.keys==0 && s.S.offer.Count==0,"bill gives no physical reward");
         s.StartRun();s.R.broke=1;s.R.lgBroke[0]=1;End(s);Check(s.S.keys==1 && s.S.offer.Count>0,"regional first reward retained");
         s.PickOffer(-1);s.StartRun();s.R.broke=1;End(s);Check(s.S.keys==1 && s.S.offer.Count==0,"regional reward only once");
-        s=new SweepSim(null,null,7);s.S.planets|=1<<SweepSim.OrbitOrder[3];s.S.orbit=SweepSim.OrbitOrder[3];s.S.regionalRecoveryMask=4095;
+        s=new SweepSim(null,null,7);s.S.planets|=1<<SweepSim.OrbitOrder[3];s.S.orbit=SweepSim.OrbitOrder[3];s.S.regionalRecoveryMask=SweepSim.AllPlanets;
         s.S.expeditionWork[3]=0;Check(!s.TileStageLocked(SweepSim.NodeAt("mg_link"),1),"arrival unlocks without work quota");
         s.StartRun();s.R.broke=2;End(s);Check(s.S.materials==0,"no retired material rewards");
         Console.WriteLine($"Simplification checks: {count} passed");

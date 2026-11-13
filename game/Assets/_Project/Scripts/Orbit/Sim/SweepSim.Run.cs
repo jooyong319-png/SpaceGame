@@ -63,63 +63,64 @@ namespace SalvageRun.Orbit.Sim
         int Alive() { int n = 0; foreach (var d in R.junk) if (!d.dead) n++; return n; }
 
         // 🛰 쓰레기 종 — 행동은 종류(k)가 정하고, 모습 · 등급은 종이 정한다 (09-24 사장님 「쓰레기를 더 다양하게 · 하위는 없어지게」)
-        // 등급 = 행성 순위(지구 0 … 카이퍼 8 · 오르트 9 · 태양권 계면 10 · 성간 11). 지금 순위 ±1 이 주로 나오고, 두 단계 아래는 드물게, 그보다 아래는 안 나온다
-        public struct Species { public string name, art; public int kind, tier; }
+        // 등급 = 그 종이 사는 행성(orb = 행성 id)의 항로 순위. 지금 순위 ±1 이 주로 나오고, 두 단계 아래는 드물게, 그보다 아래는 안 나온다 (11-13 순위 숫자 → 행성 id · 행성을 끼워도 종이 제 행성을 따라감)
+        public struct Species { public string name, art; public int kind, orb; public int Tier => orb == SpcSigOnly ? SpcSigOnly : RankOf(orb); }
+        public const int SpcSigOnly = 99;                                        // 행성 특성 전용 종 — 무작위로 안 나옴
         public static readonly Species[] Spc =
         {
-            new Species { name = Loc.T("고철 조각"),       art = "junk_chip_a",     kind = Chip,   tier = 0 },
-            new Species { name = Loc.T("휜 판"),           art = "junk_chip_b",     kind = Chip,   tier = 1 },
-            new Species { name = Loc.T("태양판 조각"),     art = "junk_chip_c",     kind = Chip,   tier = 1 },
-            new Species { name = Loc.T("광석 덩어리"),     art = "junk_ore",        kind = Chip,   tier = 3 },
-            new Species { name = Loc.T("고리 얼음"),       art = "junk_ringice",    kind = Chip,   tier = 5 },
-            new Species { name = Loc.T("결정체"),          art = "junk_crystal",    kind = Chip,   tier = 6 },
-            new Species { name = Loc.T("혜성 조각"),       art = "junk_comet",      kind = Chip,   tier = 8 },
-            new Species { name = Loc.T("죽은 위성"),       art = "junk_sat",        kind = Sat,    tier = 1 },
-            new Species { name = Loc.T("채굴 드론 잔해"),  art = "junk_minedrone",  kind = Sat,    tier = 3 },
-            new Species { name = Loc.T("관광선 잔해"),     art = "junk_tourwreck",  kind = Sat,    tier = 5 },
-            new Species { name = Loc.T("폭풍 탐사선"),     art = "junk_stormprobe", kind = Sat,    tier = 7 },
-            new Species { name = Loc.T("고대 탐사선"),     art = "junk_ancient",    kind = Sat,    tier = 8 },
-            new Species { name = Loc.T("로켓 잔해"),       art = "junk_rocket",     kind = Rocket, tier = 2 },
-            new Species { name = Loc.T("가스 채굴선 잔해"), art = "junk_gashulk",   kind = Rocket, tier = 4 },
+            new Species { name = Loc.T("고철 조각"),       art = "junk_chip_a",     kind = Chip,   orb = OEarth },
+            new Species { name = Loc.T("휜 판"),           art = "junk_chip_b",     kind = Chip,   orb = OMoon },
+            new Species { name = Loc.T("태양판 조각"),     art = "junk_chip_c",     kind = Chip,   orb = OMoon },
+            new Species { name = Loc.T("광석 덩어리"),     art = "junk_ore",        kind = Chip,   orb = OBelt },
+            new Species { name = Loc.T("고리 얼음"),       art = "junk_ringice",    kind = Chip,   orb = OSaturn },
+            new Species { name = Loc.T("결정체"),          art = "junk_crystal",    kind = Chip,   orb = OUranus },
+            new Species { name = Loc.T("혜성 조각"),       art = "junk_comet",      kind = Chip,   orb = OKuiper },
+            new Species { name = Loc.T("죽은 위성"),       art = "junk_sat",        kind = Sat,    orb = OMoon },
+            new Species { name = Loc.T("채굴 드론 잔해"),  art = "junk_minedrone",  kind = Sat,    orb = OBelt },
+            new Species { name = Loc.T("관광선 잔해"),     art = "junk_tourwreck",  kind = Sat,    orb = OSaturn },
+            new Species { name = Loc.T("폭풍 탐사선"),     art = "junk_stormprobe", kind = Sat,    orb = ONeptune },
+            new Species { name = Loc.T("고대 탐사선"),     art = "junk_ancient",    kind = Sat,    orb = OKuiper },
+            new Species { name = Loc.T("로켓 잔해"),       art = "junk_rocket",     kind = Rocket, orb = OMars },
+            new Species { name = Loc.T("가스 채굴선 잔해"), art = "junk_gashulk",   kind = Rocket, orb = OJupiter },
             // 🛰 09-26 사장님 「쓰레기 추가 · 행성별로」 — 한 가지 그림뿐이던 금고 · 큰 잔해와, 비어 있던 로켓 · 위성 · 조각 칸 (픽셀랩)
-            new Species { name = Loc.T("구형 발사체 1단"),  art = "junk_rocket_old",   kind = Rocket, tier = 0 },
-            new Species { name = Loc.T("고리 수송선"),      art = "junk_rocket_ring",  kind = Rocket, tier = 5 },
-            new Species { name = Loc.T("얼음 운반 로켓"),   art = "junk_rocket_ice",   kind = Rocket, tier = 7 },
-            new Species { name = Loc.T("성간 탐사 로켓"),   art = "junk_rocket_probe", kind = Rocket, tier = 8 },
-            new Species { name = Loc.T("통신 위성"),        art = "junk_sat_comm",     kind = Sat,    tier = 0 },
-            new Species { name = Loc.T("달 착륙선 잔해"),   art = "junk_sat_lander",   kind = Sat,    tier = 1 },
-            new Species { name = Loc.T("가스 결정"),        art = "junk_chip_gas",     kind = Chip,   tier = 4 },
-            new Species { name = Loc.T("은행 위성"),        art = "junk_vault_bank",   kind = Vault,  tier = 0 },
-            new Species { name = Loc.T("금고 위성"),        art = "junk_vault",        kind = Vault,  tier = 2 },
-            new Species { name = Loc.T("금괴 캡슐"),        art = "junk_vault_gold",   kind = Vault,  tier = 4 },
-            new Species { name = Loc.T("고대 금고"),        art = "junk_vault_ancient", kind = Vault, tier = 7 },
-            new Species { name = Loc.T("정거장 모듈"),      art = "junk_big_station",  kind = Big,    tier = 0 },
-            new Species { name = Loc.T("채굴 플랫폼"),      art = "junk_big_mine",     kind = Big,    tier = 2 },
-            new Species { name = Loc.T("원반 정거장"),      art = "junk_big",          kind = Big,    tier = 3 },
-            new Species { name = Loc.T("가스 수확기"),      art = "junk_big_gas",      kind = Big,    tier = 4 },
-            new Species { name = Loc.T("고리 정거장"),      art = "junk_big_ring",     kind = Big,    tier = 5 },
-            new Species { name = Loc.T("얼음 화물선"),      art = "junk_big_ice",      kind = Big,    tier = 7 },
-            new Species { name = Loc.T("외계 유물"),        art = "junk_big_relic",    kind = Big,    tier = 8 },
-            new Species { name = Loc.T("폭풍 속 탐사차"),   art = "junk_sig_rover",    kind = Sat,    tier = 99 },   // 🪐 행성 특성 전용 (99 = 무작위로 안 나옴)
-            new Species { name = Loc.T("월면 금고"),        art = "junk_sig_moonvault", kind = Vault, tier = 99 },
-            new Species { name = Loc.T("광맥 소행성"),      art = "junk_sig_ore",      kind = Big,    tier = 99 },
-            new Species { name = Loc.T("고리 얼음 덩이"),   art = "junk_sig_ice",      kind = Rocket, tier = 99 },
+            new Species { name = Loc.T("구형 발사체 1단"),  art = "junk_rocket_old",   kind = Rocket, orb = OEarth },
+            new Species { name = Loc.T("고리 수송선"),      art = "junk_rocket_ring",  kind = Rocket, orb = OSaturn },
+            new Species { name = Loc.T("얼음 운반 로켓"),   art = "junk_rocket_ice",   kind = Rocket, orb = ONeptune },
+            new Species { name = Loc.T("성간 탐사 로켓"),   art = "junk_rocket_probe", kind = Rocket, orb = OKuiper },
+            new Species { name = Loc.T("통신 위성"),        art = "junk_sat_comm",     kind = Sat,    orb = OEarth },
+            new Species { name = Loc.T("달 착륙선 잔해"),   art = "junk_sat_lander",   kind = Sat,    orb = OMoon },
+            new Species { name = Loc.T("가스 결정"),        art = "junk_chip_gas",     kind = Chip,   orb = OJupiter },
+            new Species { name = Loc.T("은행 위성"),        art = "junk_vault_bank",   kind = Vault,  orb = OEarth },
+            new Species { name = Loc.T("금고 위성"),        art = "junk_vault",        kind = Vault,  orb = OMars },
+            new Species { name = Loc.T("금괴 캡슐"),        art = "junk_vault_gold",   kind = Vault,  orb = OJupiter },
+            new Species { name = Loc.T("고대 금고"),        art = "junk_vault_ancient", kind = Vault, orb = ONeptune },
+            new Species { name = Loc.T("정거장 모듈"),      art = "junk_big_station",  kind = Big,    orb = OEarth },
+            new Species { name = Loc.T("채굴 플랫폼"),      art = "junk_big_mine",     kind = Big,    orb = OMars },
+            new Species { name = Loc.T("원반 정거장"),      art = "junk_big",          kind = Big,    orb = OBelt },
+            new Species { name = Loc.T("가스 수확기"),      art = "junk_big_gas",      kind = Big,    orb = OJupiter },
+            new Species { name = Loc.T("고리 정거장"),      art = "junk_big_ring",     kind = Big,    orb = OSaturn },
+            new Species { name = Loc.T("얼음 화물선"),      art = "junk_big_ice",      kind = Big,    orb = ONeptune },
+            new Species { name = Loc.T("외계 유물"),        art = "junk_big_relic",    kind = Big,    orb = OKuiper },
+            new Species { name = Loc.T("폭풍 속 탐사차"),   art = "junk_sig_rover",    kind = Sat,    orb = SpcSigOnly },   // 🪐 행성 특성 전용 (SpcSigOnly = 무작위로 안 나옴)
+            new Species { name = Loc.T("월면 금고"),        art = "junk_sig_moonvault", kind = Vault, orb = SpcSigOnly },
+            new Species { name = Loc.T("광맥 소행성"),      art = "junk_sig_ore",      kind = Big,    orb = SpcSigOnly },
+            new Species { name = Loc.T("고리 얼음 덩이"),   art = "junk_sig_ice",      kind = Rocket, orb = SpcSigOnly },
             // 🪐 09-27 사장님 「어느 순간부터 쓰레기 종류가 고정」 — 등급이 카이퍼(8)까지뿐이라 새 행성 셋에선 카이퍼 잔해만 나왔다 (픽셀랩)
-            new Species { name = Loc.T("혜성 얼음 조각"),   art = "junk_oort_chip",    kind = Chip,   tier = 9 },
-            new Species { name = Loc.T("얼어붙은 관측 위성"), art = "junk_oort_sat",   kind = Sat,    tier = 9 },
-            new Species { name = Loc.T("혜성 포획 로켓"),   art = "junk_oort_rocket",  kind = Rocket, tier = 9 },
-            new Species { name = Loc.T("얼음 속 금고"),     art = "junk_oort_vault",   kind = Vault,  tier = 9 },
-            new Species { name = Loc.T("혜성 채굴선"),      art = "junk_oort_big",     kind = Big,    tier = 9 },
-            new Species { name = Loc.T("플라스마 결정"),    art = "junk_helio_chip",   kind = Chip,   tier = 10 },
-            new Species { name = Loc.T("태양풍 측정기"),    art = "junk_helio_sat",    kind = Sat,    tier = 10 },
-            new Species { name = Loc.T("빛돛 로켓"),        art = "junk_helio_rocket", kind = Rocket, tier = 10 },
-            new Species { name = Loc.T("자기장 금고"),      art = "junk_helio_vault",  kind = Vault,  tier = 10 },
-            new Species { name = Loc.T("태양 돛 잔해"),     art = "junk_helio_big",    kind = Big,    tier = 10 },
-            new Species { name = Loc.T("암흑 물질 조각"),   art = "junk_inter_chip",   kind = Chip,   tier = 11 },
-            new Species { name = Loc.T("성간 신호탑"),      art = "junk_inter_sat",    kind = Sat,    tier = 11 },
-            new Species { name = Loc.T("세대선 엔진"),      art = "junk_inter_rocket", kind = Rocket, tier = 11 },
-            new Species { name = Loc.T("외계 보물 상자"),   art = "junk_inter_vault",  kind = Vault,  tier = 11 },
-            new Species { name = Loc.T("외계 모선 파편"),   art = "junk_inter_big",    kind = Big,    tier = 11 },
+            new Species { name = Loc.T("혜성 얼음 조각"),   art = "junk_oort_chip",    kind = Chip,   orb = OOort },
+            new Species { name = Loc.T("얼어붙은 관측 위성"), art = "junk_oort_sat",   kind = Sat,    orb = OOort },
+            new Species { name = Loc.T("혜성 포획 로켓"),   art = "junk_oort_rocket",  kind = Rocket, orb = OOort },
+            new Species { name = Loc.T("얼음 속 금고"),     art = "junk_oort_vault",   kind = Vault,  orb = OOort },
+            new Species { name = Loc.T("혜성 채굴선"),      art = "junk_oort_big",     kind = Big,    orb = OOort },
+            new Species { name = Loc.T("플라스마 결정"),    art = "junk_helio_chip",   kind = Chip,   orb = OHelio },
+            new Species { name = Loc.T("태양풍 측정기"),    art = "junk_helio_sat",    kind = Sat,    orb = OHelio },
+            new Species { name = Loc.T("빛돛 로켓"),        art = "junk_helio_rocket", kind = Rocket, orb = OHelio },
+            new Species { name = Loc.T("자기장 금고"),      art = "junk_helio_vault",  kind = Vault,  orb = OHelio },
+            new Species { name = Loc.T("태양 돛 잔해"),     art = "junk_helio_big",    kind = Big,    orb = OHelio },
+            new Species { name = Loc.T("암흑 물질 조각"),   art = "junk_inter_chip",   kind = Chip,   orb = OInter },
+            new Species { name = Loc.T("성간 신호탑"),      art = "junk_inter_sat",    kind = Sat,    orb = OInter },
+            new Species { name = Loc.T("세대선 엔진"),      art = "junk_inter_rocket", kind = Rocket, orb = OInter },
+            new Species { name = Loc.T("외계 보물 상자"),   art = "junk_inter_vault",  kind = Vault,  orb = OInter },
+            new Species { name = Loc.T("외계 모선 파편"),   art = "junk_inter_big",    kind = Big,    orb = OInter },
         };
         public int Rank => Math.Max(0, Array.IndexOf(OrbitOrder, S.orbit));      // 가까운 → 먼 순위
         int PickSpecies(int k)
@@ -128,9 +129,9 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < Spc.Length; i++)
             {
                 if (Spc[i].kind != k) continue;
-                int dt = Spc[i].tier - rk;
+                int dt = Spc[i].Tier - rk;
                 w[i] = dt == 0 ? 2 : Math.Abs(dt) == 1 ? 1 : dt == -2 ? 0.25 : 0; sum += w[i];
-                if (Spc[i].tier <= rk + 1 && (best < 0 || Spc[i].tier > Spc[best].tier)) best = i;
+                if (Spc[i].Tier <= rk + 1 && (best < 0 || Spc[i].Tier > Spc[best].Tier)) best = i;
             }
             if (sum <= 0) return best;                                             // 창 안에 없으면 가장 높은 것
             double v = Rnd() * sum;
@@ -164,9 +165,9 @@ namespace SalvageRun.Orbit.Sim
             if (DronesOn && (Lv("d_sig") > 0 || R.clean)) list.Add(Att.Beacon);   // 자석 부착물은 없앴다 (09-26) · 🔔 신호기는 「신호 증폭」 칸부터 (10-17 사장님 「스킬을 찍어야 나오게」)
             if (DetOn) for (int i = 0; i < (R.clean ? 1 : Lv("b_det")); i++) list.Add(Att.Det);   // 💣 「기폭 장치」 칸 — 단계마다 한 몫 더
             if (IceOn) list.Add(Att.Ice);                                          // 🧊 얼음 껍질은 「냉동 빔」부터
-            if (IceOn && S.orbit == 2) { list.Add(Att.Ice); list.Add(Att.Ice); }    // 화성 — 얼음 껍질
-            if (Rank >= 4 || R.clean) { list.Add(Att.Armor); list.Add(Att.Armor); }          // 목성부터 (순위)
-            if (S.orbit == 3) list.Add(Att.Armor);                                   // 목성 — 장갑판
+            if (IceOn && S.orbit == OMars) { list.Add(Att.Ice); list.Add(Att.Ice); }    // 화성 — 얼음 껍질
+            if (Rank >= RankOf(OJupiter) || R.clean) { list.Add(Att.Armor); list.Add(Att.Armor); }          // 목성부터 (순위)
+            if (S.orbit == OJupiter) list.Add(Att.Armor);                                   // 목성 — 장갑판
             return list[rng.Next(list.Count)];
         }
 
@@ -228,7 +229,7 @@ namespace SalvageRun.Orbit.Sim
         public void Tick(double dt, double ax, double ay, bool aim, bool hold)
         {
             var r = R; if (r.over) return;
-            if(r.clean && Rank<11 && r.legNext<0 && r.t >= (Rank+1)*3.5) {r.legNext=OrbitOrder[Rank+1];r.legT=LegTravel;}
+            if(r.clean && Rank<LastRank && r.legNext<0 && r.t >= (Rank+1)*3.5) {r.legNext=OrbitOrder[Rank+1];r.legT=LegTravel;}   // ⚠ 2단계 — 행성마다 3.5초라 행성이 늘면 승리 항해가 길어짐
             if (r.legNext >= 0) { M.playSeconds += dt; r.legT -= dt; if (r.legT <= 0) DoLeg(); return; }   // 🚀 11-13 다음 행성으로 가는 중 — 연료 · 전투 멈춤
             M.playSeconds += dt; r.t += dt;
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)

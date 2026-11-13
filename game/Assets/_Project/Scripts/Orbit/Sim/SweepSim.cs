@@ -195,7 +195,7 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         public static bool Retired(int i) { var id = Nodes[i].id; return id == "q_auto" || id == "l_more" || id == "c_breath" || id == "e_bounty" || id == "q_lazy" || id == "q_tour" || id == "e_tip" || StockNodes.Contains(id) || id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus"); }   // 11-05 분열탄 · 영구 동토 뺌 (분열탄선 · 냉동 빔과 겹침)   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
-        public bool BigsOn => S.orbit >= 2;                              // 큰 잔해는 화성부터 (행성의 성격)
+        public bool BigsOn => Rank >= RankOf(OMars);                              // 큰 잔해는 화성부터 (행성의 성격)
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
         /// <summary>📈 상장된 종목 — 그 행성 항로가 열려야 (소행성 광업 · 심우주 탐사 · 10-02)</summary>
@@ -230,7 +230,7 @@ namespace SalvageRun.Orbit.Sim
         public int DroneDmg => (int)Math.Min(HpCap, Math.Ceiling(2 * Grade * HpMul)) * (Lv("x_arm_drone") > 0 ? 2 : 1);   // 🛸 09-27 드론 한 방도 잔해 단단함을 따라 — 등급 1 조각 · 2 죽은 위성 · 3 금고 · 4 로켓 (예전엔 1~4 고정이라 화성부터 칠 게 없었다)
         public double DroneMag => (1 + 0.25 * Lv("d_mag")) * (1 + Part("drone")) * (Lv("k_drone") > 0 ? 0.75 : 1) * (1 + 0.10 * Lv("i_drone")) * Math.Pow(1.5, Lv("m_drone")) * (FamT(FamDrone) >= 3 ? 1.5 : 1);
         public static double DroneValK = 0.4;                                     // 🛸 09-27 드론이 부순 값 몫 — 드론이 다시 일하게 되면서 난이도를 지키려고 (봇 끝 시간 맞춤)
-        public int Bombs => BombsOn ? Math.Min(6, 2 + Lv("b_n") + (S.bill >= 7 ? 1 : 0) + Cr(4)) : 0;
+        public int Bombs => BombsOn ? Math.Min(6, 2 + Lv("b_n") + (S.bill > RankOf(OUranus) ? 1 : 0) + Cr(4)) : 0;   // 청구서 7장 = 천왕성 청구서까지 (청구서 i = 행성 순위 i)
         public double PullR => (260 + 30 * Lv("b_pr")) * (1 + 0.15 * Lv("m_bh")) * (FamT(FamHole) >= 2 ? 1.3 : 1) * RadK;   // 🗺 11-13 맵 √배                // 🌀 09-26 밤 「뭐든지 다 빨아들이게」 → 「범위가 너무 넓어」 — 260 + 30×칸 (예전 90 + 14 · 한때 화면 전체)
         public double PullBase => 500;                                                         // 원 가장자리에서도 끌려오는 기본 힘
         public double PullF => 1 + 0.25 * Lv("b_pf");
@@ -254,13 +254,13 @@ namespace SalvageRun.Orbit.Sim
         public static double PouchK = 2.5;                                      // 봇 24판: ×4 는 82분 · 파산 2.1, ×2.5 는 137분 · 3.1
         static string KFmt(double v) => Loc.En ? Loc.Num(v) : v >= 1e12 ? (v / 1e12).ToString("0.#") + Loc.T("조") : v >= 1e8 ? (v / 1e8).ToString("0.#") + Loc.T("억") : v >= 1e4 ? (v / 1e4).ToString("0.#") + Loc.T("만") : Math.Round(v).ToString("0");                                 // 봇 24판: ×2 는 파산 2.8 · ×1.5 는 3.3 (바꾸기 전과 같음)                                          // 터질 차례를 기다리는 폭발 한도 — 렉 막기
         public int ChainMax => R.clean ? 5000 : (int)(Math.Pow(MapK, 1.5) * ChainBase);   // 🗺 11-13 잔해가 늘어난 만큼 (맵 끝 ×3.8)
-        int ChainBase => 40 + (S.orbit >= 1 ? 20 : 0) + (S.orbit >= 2 ? 40 : 0) + 15 * Lv("b_chain") + (FamT(FamBlast) >= 2 ? 40 : 0);
+        int ChainBase => 40 + (Rank >= RankOf(OMoon) ? 20 : 0) + (Rank >= RankOf(OMars) ? 40 : 0) + 15 * Lv("b_chain") + (FamT(FamBlast) >= 2 ? 40 : 0);
         // 🌪 모래 폭풍 (화성 · 해왕성) — 22초마다 4.5초. 값 ×1.5 · 왼쪽에서 고철이 몰려온다 (09-24 사장님 36번 「무의미함」)
         public bool StormOn => R != null && !R.over && !R.clean && Orbits[S.orbit].storm && R.t % 13.0 >= 6 && R.t % 13.0 < 10.5;   // 09-26 판이 20초 남짓 — 판 중간에 한 번
         public const double ValBase = 1.8;
         // 📈 09-26 사장님 「행성을 넘어갈수록 벌이를 기하급수로 · 스킬도 넘어갈 때 기하급수로 올려 막는다」
         public const double PlanetBase = 3;   // 🧹 11-13 못 쓰는 ZoneCostBase · ZoneCostK 지움 (칸 값은 RegionIncome)
-        public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank) * RegionValueK[Math.Max(0, Math.Min(rank, 11))];
+        public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank) * RegionValueK[Math.Max(0, Math.Min(rank, LastRank))];   // ⚠ 11-13 행성 늘리기 2단계 — 3^순위라 행성이 늘면 폭주 (밑을 낮추거나 표로)
         public static double PlanetMulOf(int orbit) => PlanetMul(Math.Max(0, Array.IndexOf(OrbitOrder, orbit)));                                   // 💰 09-26 고철 시세 묶음 · 의뢰 폐지로 줄어든 벌이를 되돌린다 (봇으로 맞춤)
         /// <summary>🎲 도박사의 주사위 — 0 화력 · 1 값 · 2 연료</summary>
         public double DiceK(int i) => R == null || Part("dice") <= 0 || R.diceUp < 0 ? 1 : i == R.diceUp ? 2 : i == R.diceDown ? 0.7 : 1;

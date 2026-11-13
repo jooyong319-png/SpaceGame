@@ -391,7 +391,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 mapKey = key; var o = Orbits[S.orbit]; double w = Widen;
                 if (MapLegacy) { int lraw = (int)(Math.Max(o.nMin, Math.Min(o.nMax, OldJunkByBill[Math.Min(8, bill)])) * AreaAt(w)), lcap = Math.Min(200, 50 + 15 * S.bill) + mg * 100; mapN = Math.Min(lraw, lcap); mapMul = Math.Max(1.0, (double)lraw / lcap) * (lcap + FormValK) / lcap; mapK = 1; JunkK = 1; return; }
-                mapN = Math.Max(JunkMin, Math.Min(JunkCapMax, (int)Math.Round(JunkDens[Math.Min(11, Rank)] * AreaAt(w))));
+                mapN = Math.Max(JunkMin, Math.Min(JunkCapMax, (int)Math.Round(JunkDens[Math.Min(JunkDens.Length - 1, Rank)] * AreaAt(w))));
                 // 💰 벌이는 옛 규칙(11-12까지 · 폭 1~2.1 · 상한 50~300)에 묶는다 — 잔해가 옛보다 적으면 한 개 값 그대로, 많으면 (옛 수 ÷ 새 수)^0.75
                 double wOld = Math.Max(1, Math.Min(1.6, w - mg * MegaWide)) + mg * MegaWide;
                 int raw = (int)(Math.Max(o.nMin, Math.Min(o.nMax, OldJunkByBill[Math.Min(8, bill)])) * AreaAt(wOld));

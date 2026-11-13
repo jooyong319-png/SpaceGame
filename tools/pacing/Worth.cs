@@ -39,7 +39,7 @@ static class Worth
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, handSeg = 0, tapHold = 0; bool segHeld = true;
         sim.SetOrbit(sim.MaxOrbit);
         sim.StartRun();
-        var R = sim.R; int hb = Math.Min(12, sim.S.bill); long ticks = 0;
+        var R = sim.R; int hb = Math.Min(SweepSim.PlanetCount, sim.S.bill); long ticks = 0;
         sim.ManualFire = Hand.On; sim.FireHeld = true;
         while (!R.over && ++ticks < 20000)
         {

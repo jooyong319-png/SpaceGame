@@ -64,10 +64,10 @@ namespace SalvageRun.Orbit
         static readonly Sprite[] shipTur = new Sprite[8]; static readonly bool[] shipTurTried = new bool[8];
         static readonly string[] ShipTurName = { "claw", "scatter", "harpoon", "tesla", "missile", "frz", "clus" };
         static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배 (09-26)
-        static readonly Sprite[][] planetFrames = new Sprite[12][]; static readonly bool[] planetTried = new bool[12];
+        static readonly Sprite[][] planetFrames = new Sprite[SweepSim.PlanetCount][]; static readonly bool[] planetTried = new bool[SweepSim.PlanetCount];   // 행성 id 수
         static Sprite[] PlanetFrames(int pi)
         {
-            if (pi < 0 || pi >= 12) return null;
+            if (pi < 0 || pi >= SweepSim.PlanetCount) return null;
             if (!planetTried[pi]) { planetTried[pi] = true; var f = new System.Collections.Generic.List<Sprite>(); for (int i = 0; i < 8; i++) { var sp = Resources.Load<Sprite>("planet_anim/p" + pi + "_" + i); if (sp != null) f.Add(sp); } planetFrames[pi] = f.Count > 0 ? f.ToArray() : null; }
             return planetFrames[pi];
         }

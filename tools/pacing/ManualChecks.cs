@@ -7,7 +7,7 @@ static class ManualChecks
 {
     static SweepSim Mk(int seed)
     {
-        var sim = new SweepSim(null, null, seed); sim.S.planets = 4095; sim.S.orbit = 2; sim.S.cash = 1e6;
+        var sim = new SweepSim(null, null, seed); sim.S.planets = SweepSim.AllPlanets; sim.S.orbit = 2; sim.S.cash = 1e6;
         foreach (var id in new[] { "v_volley", "w_orb", "w_whip", "d_n" }) { int k = SweepSim.NodeAt(id); if (k >= 0) sim.S.lv[k] = 1; }
         sim.StartRun(); sim.R.fuel = sim.R.max = 60; sim.VolleyManual = true;
         for (int t = 0; t < 60; t++) sim.Tick(0.05, 480, 300, false, false);

@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit
     public static class PlanetArt
     {
         const int N = 256;
-        static readonly Sprite[] cache = new Sprite[12];
+        static readonly Sprite[] cache = new Sprite[Sim.SweepSim.PlanetCount];   // 행성 id 수
         static Sprite ringBack, ringFront;
 
         // 🔴 ?? 는 쓰지 않는다 — Play 를 멈추면 유니티가 그림을 지우는데 C# 참조는 남는다. 유니티식 == null 로 봐야 다시 그린다
@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit
             if (icon[kind] == null) { var s = Resources.Load<Sprite>("planet_anim/p" + kind + "_0"); icon[kind] = s != null ? s : Get(kind); }
             return icon[kind];
         }
-        static readonly Sprite[] icon = new Sprite[12];
+        static readonly Sprite[] icon = new Sprite[Sim.SweepSim.PlanetCount];
         public static Sprite RingBack { get { if (ringBack == null) ringBack = Ring(false); return ringBack; } }
         public static Sprite RingFront { get { if (ringFront == null) ringFront = Ring(true); return ringFront; } }
 

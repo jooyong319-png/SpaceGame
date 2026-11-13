@@ -41,7 +41,7 @@ static class ProgressionBench
     public static void Run()
     {
         Console.WriteLine("rank\tform\tseed\tseconds\tearned\tgateDamage\tawakens\tfuelRecovered");
-        for (int rank = 0; rank < 11; rank++)
+        for (int rank = 0; rank < SweepSim.LastRank; rank++)
         for (int form = rank == 0 ? 0 : 2; form <= (rank == 0 ? 0 : 7); form++)
         for (int seed = 1; seed <= 3; seed++)
         {
@@ -63,7 +63,7 @@ static class ProgressionBench
     public static void Gates()
     {
         Console.WriteLine("rank\tform\tseed\truns\tcleared\tseconds\tawakens");
-        for (int rank = 0; rank < 11; rank++)
+        for (int rank = 0; rank < SweepSim.LastRank; rank++)
         foreach (int form in rank == 0 ? new[] { 0 } : new[] { 0, 2, 3, 4, 5, 6, 7 })
         for (int seed = 1; seed <= 3; seed++)
         {

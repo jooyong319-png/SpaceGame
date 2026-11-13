@@ -416,7 +416,7 @@ static class Tests
                 int i = Ix(wpn[w]); bool open = !t.ProgressionLocked(i);
                 if (open != (w + 1 <= r)) Fail($"순위 {r}: {wpn[w]} 해금 {open} (기대 {w + 1 <= r})");
                 if (SweepSim.Zone[i] != w + 1) Fail($"{wpn[w]} 구역 {SweepSim.Zone[i]} (기대 {w + 1})");
-                foreach (var (suf, dz) in new[] { ("_u", 1), ("_a", 3), ("_e", 4) }) { int u = Ix(wpn[w] + suf); if (SweepSim.Zone[u] != Math.Min(11, w + 1 + dz)) Fail($"{wpn[w] + suf} 구역 {SweepSim.Zone[u]} (기대 {Math.Min(11, w + 1 + dz)})"); }
+                foreach (var (suf, dz) in new[] { ("_u", 1), ("_a", 3), ("_e", 4) }) { int u = Ix(wpn[w] + suf); if (SweepSim.Zone[u] != Math.Min(SweepSim.LastRank, w + 1 + dz)) Fail($"{wpn[w] + suf} 구역 {SweepSim.Zone[u]} (기대 {Math.Min(SweepSim.LastRank, w + 1 + dz)})"); }
             }
             if (t.WeaponMax > 3) Fail($"순위 {r}: 무기 상한 {t.WeaponMax}");
         }
@@ -579,7 +579,7 @@ static class Tests
     /// <summary>🪐 11-10 후반 특성 셋 — 보상이 실제로 걸리나 (GPT: 출현만 보던 것)</summary>
     static void LateTraits()
     {
-        SweepSim Mk(int orbit) { var sim = new SweepSim(null, null, 300 + orbit); sim.S.planets = 4095; sim.S.orbit = orbit; sim.S.cash = 1e6; sim.StartRun(); sim.R.fuel = sim.R.max = 60; return sim; }
+        SweepSim Mk(int orbit) { var sim = new SweepSim(null, null, 300 + orbit); sim.S.planets = SweepSim.AllPlanets; sim.S.orbit = orbit; sim.S.cash = 1e6; sim.StartRun(); sim.R.fuel = sim.R.max = 60; return sim; }
         {   // 오르트 — 매듭 안에서 열린 블랙홀이 터지면 관문 ×1.3
             var sim = Mk(9); { int k = SweepSim.NodeAt("b_n"); if (k >= 0) sim.S.lv[k] = 1; } for (int t = 0; t < 400 && !sim.KnotOn; t++) sim.Tick(0.05, 480, 300, false, false);
             if (!sim.KnotOn) Fail("오르트: 매듭이 안 나옴");

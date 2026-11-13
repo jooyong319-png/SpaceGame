@@ -8,23 +8,23 @@ namespace SalvageRun.Orbit.Sim
         public static readonly int[] ExpeditionQuota = { 0,0,0,8000,14000,24000,48000,42000,50000,85000,85000,100000 };
         void InitExpedition(bool existing)
         {
-            if (S.expeditionWork == null) S.expeditionWork = new double[12];
-            Array.Resize(ref S.expeditionWork,12);
+            if (S.expeditionWork == null) S.expeditionWork = new double[PlanetCount];
+            Array.Resize(ref S.expeditionWork,PlanetCount);
             if (S.expeditionVersion == 0 && existing)
                 for (int i=0;i<=ZoneOpen;i++) S.expeditionWork[i]=ExpeditionQuota[i];
             if (S.expeditionVersion == 1)
             {
                 int[] previous = {0,0,0,1600,2500,3500,4500,5500,6500,7500,8500,9500};
-                for(int i=3;i<12;i++) S.expeditionWork[i]=Math.Min(1,S.expeditionWork[i]/previous[i])*ExpeditionQuota[i];
+                for(int i=3;i<previous.Length;i++) S.expeditionWork[i]=Math.Min(1,S.expeditionWork[i]/previous[i])*ExpeditionQuota[i];
             }
             S.expeditionVersion=2;
             // Old bills already granted these rewards. Retain them without granting them twice.
             if(S.regionalRecoveryVersion==0)
-                S.regionalRecoveryMask=(1<<Math.Max(0,Math.Min(12,S.bill)))-1;
+                S.regionalRecoveryMask=(1<<Math.Max(0,Math.Min(Bills.Length,S.bill)))-1;
             S.regionalRecoveryVersion=1;
             if(S.voyageVersion==0)
             {
-                if(existing) {for(int rank=0;rank<12;rank++)if(Open(OrbitOrder[rank]))S.voyageArrivalMask|=1<<rank;S.voyageComplete=Frontier==11;}
+                if(existing) {for(int rank=0;rank<PlanetCount;rank++)if(Open(OrbitOrder[rank]))S.voyageArrivalMask|=1<<rank;S.voyageComplete=Frontier==LastRank;}
                 S.voyageVersion=1;
             }
         }
@@ -38,12 +38,12 @@ namespace SalvageRun.Orbit.Sim
         void VoyageArrival(int rank)
         {
             if(Trial || R.clean || M.endless)return;
-            if(rank==11)S.voyageComplete=true;
+            if(rank==LastRank)S.voyageComplete=true;
             int bit=1<<rank;if((S.voyageArrivalMask&bit)!=0)return;
             S.voyageArrivalMask|=bit;
-            if(rank>=3) {double reward=Math.Round(Math.Max(0,S.runAvg)*ArrivalRuns);S.cash+=reward;Audit("arrival_reward",reward,"rank="+rank);}   // 🪙 11-13 도착 보상 = 최근 판당 벌이 2판치 (전 RegionBudget × 1.8 — 실제 벌이의 3~30배라 도착 → 몰아 사기 → 다음 관문이 줄줄이)
+            if(rank>=RankOf(OBelt)) {double reward=Math.Round(Math.Max(0,S.runAvg)*ArrivalRuns);S.cash+=reward;Audit("arrival_reward",reward,"rank="+rank);}   // 🪙 11-13 도착 보상 = 최근 판당 벌이 2판치 (전 RegionBudget × 1.8 — 실제 벌이의 3~30배라 도착 → 몰아 사기 → 다음 관문이 줄줄이)
             RecoverRegionalParts(rank);
-            if(rank>=1&&rank<=7&&!WeaponFull)Emit(SwEv.Pop,EX,EY-110,0,4,Loc.En?"Side weapon unlocked":"보조 무기 해금");   // 🔫 11-13 C안 행성에 닿을 때마다 보조 무기 하나
+            if(rank>=RankOf(OMoon)&&rank<=RankOf(ONeptune)&&!WeaponFull)Emit(SwEv.Pop,EX,EY-110,0,4,Loc.En?"Side weapon unlocked":"보조 무기 해금");   // 🔫 11-13 C안 행성에 닿을 때마다 보조 무기 하나
             Audit("voyage_arrival",0,"rank="+rank);
         }
         void AdvanceExpedition(SweepRun r)

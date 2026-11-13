@@ -7,7 +7,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public const string ProgressionVersion = "1113-skills-v1";   // 🌳 11-13 세분화 · 새 스킬 68 (전 1113-income-v1)   // 🪙 11-13 칸 값 = 행성 실측 벌이 × 몫 (전 1113-voyage-v8)
         // Explicit content schedule. Prices never determine unlock regions.
-        // Rank 12 is the endless campaign; node indices and saved levels stay unchanged.
+        // EndlessZone (= PlanetCount) is the endless campaign; node indices and saved levels stay unchanged. 숫자는 행성 순위 (⚠ 행성을 끼우면 2단계에서 뒤 숫자를 밀어야 함)
         static readonly Dictionary<string, int> ProgressionZones = new Dictionary<string, int>
         {
             { "c_pow", 0 },
@@ -44,14 +44,14 @@ namespace SalvageRun.Orbit.Sim
             { "e_save", 2 },
             { "e_guard", 2 },
             { "e_used", 2 },
-            { "m_claw", 12 },
-            { "m_crit", 12 },
-            { "m_fuel", 12 },
-            { "m_drone", 12 },
-            { "m_dcount", 12 },
-            { "m_bh", 12 },
-            { "m_val", 12 },
-            { "m_route", 12 },
+            { "m_claw", EndlessZone },
+            { "m_crit", EndlessZone },
+            { "m_fuel", EndlessZone },
+            { "m_drone", EndlessZone },
+            { "m_dcount", EndlessZone },
+            { "m_bh", EndlessZone },
+            { "m_val", EndlessZone },
+            { "m_route", EndlessZone },
             { "w_orb_x", 8 },
             { "w_whip_x", 9 },
             { "w_vac_x", 10 },
@@ -221,7 +221,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] RegionBudget = { 250, 6000, 100000, 1500000, 10000000, 150000000, 2000000000, 15000000000, 80000000000, 300000000000, 1000000000000, 2500000000000 };   // 무한 궤도 칸 값에만 씀
         public static readonly double[] RegionValueK = { 1, 1, 1, .95, .9, .85, .8, .75, .7, .65, .6, .55 };
 
-        public static bool EndlessNode(int i) => ProgressionZones.TryGetValue(Nodes[i].id, out int z) && z == 12;
+        public static bool EndlessNode(int i) => ProgressionZones.TryGetValue(Nodes[i].id, out int z) && z == EndlessZone;
         static int[][] tileZones;
         public static int TileZone(int i, int tile)
         {
@@ -234,8 +234,8 @@ namespace SalvageRun.Orbit.Sim
         {
             var n = Nodes[i]; int j = Math.Max(1, Math.Min(Tiles(i), tile));
             int start = Zone[i];
-            if (start >= 12) return 12;
-            int desired = LevelPlan.ContainsKey(n.id) ? LevelZone(i, j == 1 ? 0 : TileLv(i, j - 1)) : ProgressionSteps.TryGetValue(n.id, out var steps) ? steps[Math.Min(j - 1, steps.Length - 1)] : Math.Min(11, start + j - 1);
+            if (start >= EndlessZone) return EndlessZone;
+            int desired = LevelPlan.ContainsKey(n.id) ? LevelZone(i, j == 1 ? 0 : TileLv(i, j - 1)) : ProgressionSteps.TryGetValue(n.id, out var steps) ? steps[Math.Min(j - 1, steps.Length - 1)] : Math.Min(LastRank, start + j - 1);
             // Effective gate includes the actual prerequisite TILE, not just its first level.
             foreach (var parent in n.par) if (!parent.StartsWith("p_")) desired = Math.Max(desired, TileZone(NodeIx[parent], 1));
             var p = Layout[n.id];
@@ -289,7 +289,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!LevelPlan.TryGetValue(Nodes[i].id, out var plan)) return TileZone(i, 1);
             for (int z = 0; z < plan.Length; z++) if (lv < plan[z]) return z;
-            return 11;
+            return LastRank;
         }
         public static bool LevelPlanned(int i) => LevelPlan.ContainsKey(Nodes[i].id);
         static int LevelStart(int i, int z) => z <= 0 || !LevelPlan.TryGetValue(Nodes[i].id, out var plan) ? 0 : plan[Math.Min(z, plan.Length) - 1];
@@ -320,22 +320,22 @@ namespace SalvageRun.Orbit.Sim
         {
             if (zoneWeight == null)
             {
-                var zw = new double[13];
+                var zw = new double[EndlessZone + 1];
                 for (int i = 0; i < Nodes.Length; i++)
                 {
                     var n = Nodes[i]; if (Retired(i) || n.id.StartsWith("p_") || EndlessNode(i)) continue;
                     double share = BuyShare(n.id); if (share <= 0) continue;
                     if (LevelPlan.ContainsKey(n.id)) { for (int l = 0; l < n.max; l++) { int lz = Math.Max(TileZone(i, 1), LevelZone(i, l)); if (lz > 0) zw[lz] += share * LevelWeight(Math.Max(0, l - LevelStart(i, lz))); } continue; }
-                    for (int j = 1; j <= Tiles(i); j++) { int tz = TileZone(i, j); if (tz > 0 && tz < 12) zw[tz] += share * TileWeight(i, j); }
-                    if (DeepZones.ContainsKey(n.id)) for (int l = BaseMax(i); l < n.max; l++) { int dz = DeepZone(i, l); if (dz > 0 && dz < 12) zw[dz] += share * DeepWeight(i, l); }   // 🌳 11-13 뒤 단계
+                    for (int j = 1; j <= Tiles(i); j++) { int tz = TileZone(i, j); if (tz > 0 && tz < EndlessZone) zw[tz] += share * TileWeight(i, j); }
+                    if (DeepZones.ContainsKey(n.id)) for (int l = BaseMax(i); l < n.max; l++) { int dz = DeepZone(i, l); if (dz > 0 && dz < EndlessZone) zw[dz] += share * DeepWeight(i, l); }   // 🌳 11-13 뒤 단계
                 }
                 zoneWeight = zw;
             }
-            return Math.Max(1, zoneWeight[Math.Max(0, Math.Min(12, z))]);
+            return Math.Max(1, zoneWeight[Math.Max(0, Math.Min(EndlessZone, z))]);
         }
         public static double ZoneWeightOf(int z) => ZoneWeight(z);   // 봇 · 시험용
         public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless : NextZone(i)>ZoneOpen;
-        public string ProgressionHint(int i) => EndlessNode(i)?Loc.T("무한 궤도에서 해금"):ZoneName[Math.Min(11,NextZone(i))]+(Loc.En?" · reach this planet to unlock":" · 도착하면 해금");
+        public string ProgressionHint(int i) => EndlessNode(i)?Loc.T("무한 궤도에서 해금"):ZoneName[Math.Min(LastRank,NextZone(i))]+(Loc.En?" · reach this planet to unlock":" · 도착하면 해금");
         public void PurchaseOptions(out int count, out double cheapest)
         {
             count = 0; cheapest = 0;
@@ -358,8 +358,8 @@ namespace SalvageRun.Orbit.Sim
             double raw;
             if (z == 0 || n.id == "r_spare")
                 raw = CostMul * 1.5 * EffFirst(i) * Math.Pow(n.mult, level) * (n.id == "c_pow" && level < 3 ? PowEarlyK : 1);
-            else if (z == 12)
-                raw = RegionBudget[11] * 8 * Math.Pow(n.mult, j - 1) / Math.Max(1, hi - lo);
+            else if (z == EndlessZone)
+                raw = RegionBudget[LastRank] * 8 * Math.Pow(n.mult, j - 1) / Math.Max(1, hi - lo);
             else
             {   // 🪙 11-13 값 = 그 행성 판당 벌이 × 몫 판 수 × 이 칸 무게 ÷ 그 행성 무게 합 (전: RegionBudget × weight)
                 double unit = RegionIncome[z] * RegionShare[z] / ZoneWeight(z);

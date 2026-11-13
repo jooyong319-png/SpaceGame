@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit.Sim
         public const double EmR = 45;
         public static int DbgEarly;
         /// <summary>🎯 이번 판 앞쪽 표식 종류 — 0 없음 · 1 지구 · 2 화성 · 3 천왕성</summary>
-        public int EarlyKind => R == null || R.clean || Trial || M.endless || M.company < 2 ? 0 : S.orbit == 0 ? 1 : S.orbit == 2 ? 2 : S.orbit == 6 && HoleChance > 0 ? 3 : 0;
+        public int EarlyKind => R == null || R.clean || Trial || M.endless || M.company < 2 ? 0 : S.orbit == OEarth ? 1 : S.orbit == OMars ? 2 : S.orbit == OUranus && HoleChance > 0 ? 3 : 0;
         public bool EarlyOn => R != null && !R.over && EarlyKind > 0 && R.emLeft > 0;
         public double EarlyHoldNeed => EarlyKind == 2 ? 0.5 : 0.8;
         public double EarlyProgress => R != null && EarlyKind != 3 ? Math.Min(1, R.emHold / EarlyHoldNeed) : -1;
