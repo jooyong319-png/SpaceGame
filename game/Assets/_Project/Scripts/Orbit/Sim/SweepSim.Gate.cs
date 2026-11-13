@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit.Sim
         public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Rank + 1]].name : "";
         // Calibrated against fixed per-region builds (tools/pacing progression-bench).
         // Campaign bosses do not grow because the player upgraded before seeing them.
-        public static readonly double[] CampaignGateHp = { 150, 250, 9000, 90000, 250000, 300000, 350000, 400000, 400000, 450000, 500000 };   // 🛰 11-13 칸 값 재조정 뒤 최소 조정 (pacing probe · planet): 화성~목성은 그 행성 다 산 화력 기준으로 올림 (전 1800 · 6500 · 28000 은 화력의 1/10~1/50 이라 한 판에 깸) · 지구 · 달은 낮춤 (판마다 다시 깨느라 달에 머물 시간이 없었음) · 토성부터는 완만하게 (뒤 행성은 화력이 행성당 ×1.3~2 만 커서 가파르면 지나온 관문만 깨다 판이 끝나는 벽) · 전 { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 }
+        public static readonly double[] CampaignGateHp = { 150, 250, 9000, 90000, 250000, 300000, 2500000, 6000000, 20000000, 200000000, 250000000 };   // 🛰 11-13 (2) 스킬 세분화(95fcc03) 뒤 천왕성부터 다시 — 뒤 관문 35만~50만은 청구서만 갚으면 그 판에 바로 깨져(관문막힘 0~1판 · 화력/관문 12~147) 뒤 행성이 5판 미만 · 완납 108분. 천왕성 250만 · 해왕성 600만 · 카이퍼 2000만 · 오르트 2억 · 계면 2.5억으로 「그 행성 몫을 사야 간신히」(봇 planet 8: 관문막힘 3~5판 · 화력/관문 0.3~0.6). 계면은 더 올리면 12장을 계면에서 다 갚아 성간을 못 봄 · 지구~토성은 그대로(막힘 2~7판으로 이미 맞음) · 전 { 150, 250, 9000, 90000, 250000, 300000, 350000, 400000, 400000, 450000, 500000 }   // 🛰 11-13 칸 값 재조정 뒤 최소 조정 (pacing probe · planet): 화성~목성은 그 행성 다 산 화력 기준으로 올림 (전 1800 · 6500 · 28000 은 화력의 1/10~1/50 이라 한 판에 깸) · 지구 · 달은 낮춤 (판마다 다시 깨느라 달에 머물 시간이 없었음) · 토성부터는 완만하게 (뒤 행성은 화력이 행성당 ×1.3~2 만 커서 가파르면 지나온 관문만 깨다 판이 끝나는 벽) · 전 { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 }
         public int GateMax
         {
             get
@@ -36,7 +36,7 @@ namespace SalvageRun.Orbit.Sim
                     S.gateMax = S.gateMax > 0 ? Math.Min(S.gateMax, want) : want;
                     S.gateLines = 0; S.gateBalanceVersion = 1;
                 }
-                if (S.gateBalanceVersion < 2) { S.gateMax = want; S.gateLines = 0; S.gateBalanceVersion = 2; }   // 🛰 11-13 관문표 바뀜 — 최전선 관문을 새 표로
+                if (S.gateBalanceVersion < 3) { S.gateMax = want; S.gateLines = 0; S.gateBalanceVersion = 3; }   // 🛰 11-13 관문표 바뀜 — 최전선 관문을 새 표로 (버전 2 = 첫 재조정 · 3 = 천왕성부터 가파르게)
                 if (S.gateMax <= 0) S.gateMax = want;
                 return (int)Math.Min(2e9, Math.Round(S.gateMax));
             }
