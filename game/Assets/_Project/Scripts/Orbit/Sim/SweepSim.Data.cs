@@ -40,6 +40,10 @@ namespace SalvageRun.Orbit.Sim
             new OrbitDef { name = Loc.T("오르트 구름"), desc = Loc.T("얼음 혜성 떼 · 단단하고 느림"),   bi = 155, bo = 410, mult = 24, att = 0.42, spin = 0.5,  hp = 7.2, sell = 18, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("태양권 계면"), desc = Loc.T("태양풍이 부딪히는 경계 · 출렁이는 잔해"),   bi = 160, bo = 420, mult = 24, att = 0.44, spin = 1.6,  hp = 9.6, sell = 22, storm = true, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("성간 공간"), desc = Loc.T("태양 빛이 닿지 않는 곳 · 드문드문하지만 값이 가장 큼"),   bi = 165, bo = 430, mult = 24, att = 0.46, spin = 0.4,  hp = 13, sell = 28, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, events = new[] { 3, 4 } },
+            // 🪐 11-14 행성 늘리기 2단계 — 새 행성 셋은 id 맨 뒤(12 · 13 · 14 · 저장 S.orbit · S.planets 비트 그대로) · 순위는 OrbitOrder 에서 중간에 끼움. 값은 앞뒤 행성 사이
+            new OrbitDef { name = Loc.T("케레스"), desc = Loc.T("소행성대의 왜행성 · 보급 기지 · 얼음 연료 탱크"),   bi = 138, bo = 335, mult = 3.8, att = 0.29, spin = 1.0,  hp = 1.5, sell = 4,   mix = new double[] { 42, 20, 12, 5, 7, 7, 2 }, nMin = 220, nMax = 370, events = new[] { 0, 3 } },
+            new OrbitDef { name = Loc.T("유로파"), desc = Loc.T("목성의 얼음 위성 · 균열 속 얼어붙은 금고"),   bi = 160, bo = 350, mult = 5.4, att = 0.30, spin = 0.8,  hp = 1.8, sell = 5,   mix = new double[] { 38, 18, 9, 8, 5, 6, 2.8 }, nMin = 248, nMax = 404, events = new[] { 3, 4 } },
+            new OrbitDef { name = Loc.T("타이탄"), desc = Loc.T("토성의 짙은 대기 위성 · 메탄 폭풍 · 점화 구름"),   bi = 165, bo = 365, mult = 8, att = 0.33, spin = 0.7,  hp = 2.4, sell = 7, storm = true, mix = new double[] { 36, 18, 9, 8, 5, 10, 3.5 }, nMin = 268, nMax = 428, events = new[] { 4, 3 } },
         };
         public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("금고 호송대"), Loc.T("대충돌") };
         public static readonly string[] EventHint = { Loc.T("보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철 · 위성 · 금고를 뿌리며 지나감 · 길목 차단"), Loc.T("금고 위성 행렬 통과 · 놓치기 전에 격파"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
@@ -365,18 +369,26 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "o_mega", "k_supply", "k_after", "k_vault", "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
-        public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
+        public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter", null, null, null };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」) · 11-14 케레스 · 유로파 · 타이탄은 항로 칸 없음 (S.planets 비트만)
         public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "r_spare", "k_claw" }, { "o_mega", "o_wide" }, { "k_supply", "c_find" }, { "k_after", "k_bh" }, { "k_vault", "e_convoy" }, { "t_main", "k_claw" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" },
         };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
-        public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11 };          // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이)
+        public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 12, 3, 13, 4, 14, 6, 7, 8, 9, 10, 11 };   // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이) · 11-14 케레스(12) 소행성대 뒤 · 유로파(13) 목성 뒤 · 타이탄(14) 토성 뒤
         // 🪐 11-13 행성 늘리기 1단계 — 행성 수 · 순위는 여기 상수로만. 행성을 끼울 땐 PlanetCount · OrbitOrder · 순위 표(BillK · RankHp · JunkDens · RegionIncome 등)만 바꾼다
-        public const int PlanetCount = 12;                                        // 항로 행성 수 (= OrbitOrder 길이 = 청구서 수)
+        public const int PlanetCount = 15;                                        // 항로 행성 수 (= OrbitOrder 길이 = 청구서 수) · 11-14 12 → 15
+        public const int OldPlanetCount = 12;                                     // 11-14 전 저장(행성 12 · 청구서 12)의 수 — 저장 이관(PlanetsMigrate)용
+        /// <summary>🪐 11-14 옛 순위(행성 12) → 새 순위(행성 15). 끼운 자리: 4 케레스 · 6 유로파 · 8 타이탄</summary>
+        public static int NewRankOf(int oldRank) => oldRank <= 3 ? oldRank : oldRank == 4 ? 5 : oldRank == 5 ? 7 : oldRank + 3;
+        public static bool InsertedRank(int rank) => rank == 4 || rank == 6 || rank == 8;
+        /// <summary>🪐 11-14 순위가 옛 줄의 어디쯤인지 (새 행성은 반 칸) — 값 배수 3^이 값 · 옛 행성 값 그대로</summary>
+        public static readonly double[] RankPos = { 0, 1, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8, 9, 10, 11 };
+        /// <summary>🪐 11-14 낸 청구서 수 → 옛 12장 기준 수 (잔해 수 · 부품 등급처럼 「몇 장째」로 정하던 것을 옛 곡선 그대로)</summary>
+        public static int LegacyBill(int bill) => bill - (bill >= 5 ? 1 : 0) - (bill >= 7 ? 1 : 0) - (bill >= 9 ? 1 : 0);
         public const int LastRank = PlanetCount - 1;                              // 마지막 행성(성간) 순위 — 관문 없음 · 도착하면 항해 끝
         public const int EndlessZone = PlanetCount;                               // 칸 해금 순위 표식 — 무한 궤도에서 해금
         public const int AllPlanets = (1 << PlanetCount) - 1;                    // 행성 비트 전부 (S.planets · 순위 마스크 · 시험용)
         // 행성 id (Orbits 번호 · 저장 S.orbit · S.planets 비트) — 순위가 아니라 「그 행성」. 순위 비교는 RankOf(OBelt) 처럼
-        public const int OEarth = 0, OMoon = 1, OMars = 2, OJupiter = 3, OSaturn = 4, OBelt = 5, OUranus = 6, ONeptune = 7, OKuiper = 8, OOort = 9, OHelio = 10, OInter = 11;
+        public const int OEarth = 0, OMoon = 1, OMars = 2, OJupiter = 3, OSaturn = 4, OBelt = 5, OUranus = 6, ONeptune = 7, OKuiper = 8, OOort = 9, OHelio = 10, OInter = 11, OCeres = 12, OEuropa = 13, OTitan = 14;
         /// <summary>행성 id → 항로 순위 (없으면 0 · Rank 와 같은 규칙)</summary>
         public static int RankOf(int orbit) => Math.Max(0, Array.IndexOf(OrbitOrder, orbit));
         // ───────────────────────── 정비소 트리 자리 (손으로 격자에 놓았다 · 시안 https://claude.ai/artifact/NLZseBQWXKMGfuAmFDFJcR)
@@ -680,9 +692,12 @@ namespace SalvageRun.Orbit.Sim
             new Bill { t = Loc.T("청소선 할부금 1차"),  m = 450,        due = 8, credit = 3,  perk = Loc.T("창구 직원이 이름을 외웠다") },
             new Bill { t = Loc.T("궤도 사용료"),      m = 1800,       due = 9, credit = 5,  perk = Loc.T("궤도청에 청소선이 정식 등록됐다") },
             new Bill { t = Loc.T("정비비"),           m = 12000,      due = 9, credit = 6,  perk = Loc.T("정비소 단골이 됐다") },
+            new Bill { t = Loc.T("광구 임차료"),       m = 30000,      due = 7, credit = 7,  perk = Loc.T("케레스 광구 임차 계약 완료") },   // 🪐 11-14 케레스 (새 청구서 · 값은 앞뒤 사이 · BillK 로 맞춤)
             new Bill { t = Loc.T("보험료"),           m = 80000,     due = 6, credit = 8,  perk = Loc.T("궤도 보험이 청소선을 받아 주었다") },
+            new Bill { t = Loc.T("빙하 시추 환경부담금"), m = 155000,   due = 6, credit = 9,  perk = Loc.T("유로파 시추 허가 완료") },   // 🪐 11-14 유로파
             new Bill { t = Loc.T("청소선 할부금 2차"),  m = 300000,     due = 6, credit = 10, perk = Loc.T("청소선 절반은 이제 내 것") },
-            new Bill { t = Loc.T("법인세"),           m = 1200000,    due = 5, credit = 13, perk = Loc.T("세금을 내는 어엿한 회사가 됐다") },
+            new Bill { t = Loc.T("탄화수소 운송 면허료"), m = 600000,   due = 6, credit = 11, perk = Loc.T("타이탄 운송 면허 발급") },   // 🪐 11-14 타이탄
+            new Bill { t = Loc.T("법인세"),          m = 1200000,    due = 5, credit = 13, perk = Loc.T("세금을 내는 어엿한 회사가 됐다") },
             new Bill { t = Loc.T("청소선 할부금 3차"),  m = 5000000,   due = 5, credit = 16, perk = Loc.T("케슬러 금융이 먼저 인사를 한다") },
             new Bill { t = Loc.T("외행성 면허세"),    m = 15000000,   due = 5, credit = 20, perk = Loc.T("외행성 면허가 나왔다") },
             new Bill { t = Loc.T("청소선 할부금 4차"),  m = 28000000,   due = 5, credit = 24, perk = Loc.T("청소선 네 조각 중 셋이 내 것") },

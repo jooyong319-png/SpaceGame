@@ -121,7 +121,18 @@ namespace SalvageRun.Orbit.Sim
             new Species { name = Loc.T("세대선 엔진"),      art = "junk_inter_rocket", kind = Rocket, orb = OInter },
             new Species { name = Loc.T("외계 보물 상자"),   art = "junk_inter_vault",  kind = Vault,  orb = OInter },
             new Species { name = Loc.T("외계 모선 파편"),   art = "junk_inter_big",    kind = Big,    orb = OInter },
+            // 🪐 11-14 새 행성 셋 전용 (픽셀랩 · 큰 잔해 128 · 위성 · 금고 64) — 조각 · 로켓은 이웃 행성 것
+            new Species { name = Loc.T("케레스 보급 기지"), art = "junk_ceres_big",    kind = Big,    orb = OCeres },
+            new Species { name = Loc.T("광구 측량 위성"),   art = "junk_ceres_sat",    kind = Sat,    orb = OCeres },
+            new Species { name = Loc.T("광구 금고"),        art = "junk_ceres_vault",  kind = Vault,  orb = OCeres },
+            new Species { name = Loc.T("얼음 시추 플랫폼"), art = "junk_europa_big",   kind = Big,    orb = OEuropa },
+            new Species { name = Loc.T("빙하 탐사 위성"),   art = "junk_europa_sat",   kind = Sat,    orb = OEuropa },
+            new Species { name = Loc.T("얼어붙은 금고"),    art = "junk_europa_vault", kind = Vault,  orb = OEuropa },
+            new Species { name = Loc.T("메탄 정제 탑"),     art = "junk_titan_big",    kind = Big,    orb = OTitan },
+            new Species { name = Loc.T("대기 탐사 기구"),   art = "junk_titan_sat",    kind = Sat,    orb = OTitan },
+            new Species { name = Loc.T("메탄 운송 금고"),   art = "junk_titan_vault",  kind = Vault,  orb = OTitan },
         };
+        public const double CleanLeg = 42.0 / PlanetCount;                        // 🪐 11-14 청산 출동 승리 항해 — 행성 하나 머무는 초 (전 3.5 × 12 = 42초)
         public int Rank => Math.Max(0, Array.IndexOf(OrbitOrder, S.orbit));      // 가까운 → 먼 순위
         int PickSpecies(int k)
         {
@@ -229,7 +240,7 @@ namespace SalvageRun.Orbit.Sim
         public void Tick(double dt, double ax, double ay, bool aim, bool hold)
         {
             var r = R; if (r.over) return;
-            if(r.clean && Rank<LastRank && r.legNext<0 && r.t >= (Rank+1)*3.5) {r.legNext=OrbitOrder[Rank+1];r.legT=LegTravel;}   // ⚠ 2단계 — 행성마다 3.5초라 행성이 늘면 승리 항해가 길어짐
+            if(r.clean && Rank<LastRank && r.legNext<0 && r.t >= (Rank+1)*CleanLeg) {r.legNext=OrbitOrder[Rank+1];r.legT=LegTravel;}   // 🪐 11-14 행성마다 3.5초 → 42초 ÷ 행성 수 (행성 15 = 2.8초 · 승리 항해 길이 그대로)
             if (r.legNext >= 0) { M.playSeconds += dt; r.legT -= dt; if (r.legT <= 0) DoLeg(); return; }   // 🚀 11-13 다음 행성으로 가는 중 — 연료 · 전투 멈춤
             M.playSeconds += dt; r.t += dt;
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)

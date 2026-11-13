@@ -12,15 +12,15 @@ static class ProgressionTests
             for (int j = 1; j <= SweepSim.Tiles(i); j++)
             {
                 int z = SweepSim.TileZone(i, j);
-                if (z < previous || z > 12) fail("invalid progression: " + n.id + " / " + j);
+                if (z < previous || z > SweepSim.EndlessZone) fail("invalid progression: " + n.id + " / " + j);
                 previous = z;
             }
         }
         foreach (string prefix in new[] { "fh", "ft", "fm", "ff", "fc", "fl" })
             for (int j = 0; j < 4; j++)
-                if (SweepSim.TileZone(SweepSim.NodeAt(prefix + "_" + "abcx"[j]), 1) != j + 1) fail("form milestone moved: " + prefix + " / " + j);
+                if (SweepSim.TileZone(SweepSim.NodeAt(prefix + "_" + "abcx"[j]), 1) != SweepSim.NewRankOf(j + 1)) fail("form milestone moved: " + prefix + " / " + j);
         int fuel = SweepSim.NodeAt("m2_fuel");
-        for (int j = 1; j <= 4; j++) if (SweepSim.TileZone(fuel, j) != j * 2) fail("fuel stages not spread");
+        for (int j = 1; j <= 4; j++) if (SweepSim.TileZone(fuel, j) != SweepSim.NewRankOf(j * 2)) fail("fuel stages not spread");
         var sim = ProgressionBench.Build(2, 2, 17); sim.S.cash = 1e20; sim.S.keys = 999;
         sim.S.lv[fuel] = 1;
         if (sim.State(fuel) != NodeSt.Locked || sim.BuyTile(fuel)) fail("money bypassed fuel region gate");
@@ -36,7 +36,7 @@ static class ProgressionTests
         int hp = weak.GateMax; weak.S.lv[SweepSim.NodeAt("c_pow")] = 12;
         if (weak.GateMax != hp) fail("boss grew after upgrade");
 
-        for (int z = 7; z <= 10; z++)
+        for (int z = SweepSim.RankOf(SweepSim.ONeptune); z < SweepSim.LastRank; z++)   // 11-14 해왕성 ~ 계면 (관문 셋)
         {
             var shield = ProgressionBench.Build(z, 2, z); shield.S.bill = z; shield.StartRun();
             int count = 0;

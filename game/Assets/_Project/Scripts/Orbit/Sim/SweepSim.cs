@@ -67,7 +67,8 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < NodeCount; i++) if (Retired(i)) S.lv[i] = 0;          // 11-05 뺀 칸(분열탄 · 영구 동토)은 비운다
             if (S.mapV < 1) { int wi = NodeIx["o_wide"]; S.lv[wi] = Math.Max(WideLvFor(1 + 0.1 * Math.Min(6, S.lv[wi])), S.lv[wi] > 6 ? S.lv[wi] : 0); S.mapV = 1; }   // 🗺 11-13 옛 저장 — 궤도 확장 단계를 새 단계로 (그 폭 이상 · 맵이 작아지지 않게). 새 저장은 mapV 1
             ApplyPerm();
-            for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
+            PlanetsMigrate();   // 🪐 11-14 행성 12 → 15 저장 이관 (SweepSim.Planets15.cs)
+            for (int pi = 1; pi < PlanetNode.Length; pi++) if (PlanetNode[pi] != null && (S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
             if (oldSave && S.bill >= 1 && S.lv[NodeIx["d_n"]] == 0) S.lv[NodeIx["d_n"]] = 1;        // 옛 저장 — 청구서로 받은 것들은 칸으로 옮겨 준다 (10-31 지금 저장까지 껐다 켜면 공짜로 받았다)
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["b_n"]] == 0) S.lv[NodeIx["b_n"]] = 1;
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["e_quest"]] == 0) S.lv[NodeIx["e_quest"]] = 1;
@@ -197,7 +198,7 @@ namespace SalvageRun.Orbit.Sim
         public static bool Retired(int i) { var id = Nodes[i].id; return id == "q_auto" || id == "l_more" || id == "c_breath" || id == "e_bounty" || id == "q_lazy" || id == "q_tour" || id == "e_tip" || StockNodes.Contains(id) || id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus"); }   // 11-05 분열탄 · 영구 동토 뺌 (분열탄선 · 냉동 빔과 겹침)   // 10-20 수동 블랙홀 뺌 (사장님 「전탄 발사도 수동인데 블랙홀까지 수동은 별로」)
         public bool BigsOn => Rank >= RankOf(OMars);                              // 큰 잔해는 화성부터 (행성의 성격)
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
-        public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
+        public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || PlanetNode[i] != null && Lv(PlanetNode[i]) > 0;   // 11-14 새 행성 셋은 항로 칸 없음
         /// <summary>📈 상장된 종목 — 그 행성 항로가 열려야 (소행성 광업 · 심우주 탐사 · 10-02)</summary>
         public double FuelMax => Math.Max(10, Math.Min(FuelCap, FuelRaw) * (1 + FuelTankPct * Lv("c_fuel") + 0.05 * Up(1)) + Part("fuel")) * SkFuelK;   // ⛽ 연료 탱크 = 용량 +6% (상한 위에 곱한다 — 09-26 사장님 「용량이 몇 퍼센트 늘었다가 맞을 듯」)
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
@@ -216,9 +217,9 @@ namespace SalvageRun.Orbit.Sim
         public double Pow => ClawDmg * DmgMul * clickMul * awkPow;   // 🔫 awkPow — 각성 한 방                                  // 무기 화력 (소수는 확률로)
         public const double DmgCap = 5e8;                                       // 🛡 10-31 한 방 한도 — 정조준 · 얼음 ×2 가 겹쳐도 int 안 (넘으면 음수 · 피해 1 · 폭발이 체력을 채웠다)
         int RoundP(double v) => v >= DmgCap ? (int)DmgCap : (int)v + (Rnd() < v - (int)v ? 1 : 0);
-        public static readonly double[] RankHp = { 1, 1.45, 1.9, 2.4, 2.9, 3.5, 4.1, 4.8, 5.5, 6.3, 7.1, 8 };   // 🪨 11-13 행성 순위별 잔해 체력 (Orbits[].hp 에 곱함) — 전 1 + 0.35 × 청구서(최전선 기준 1 · 1.35 · … · 4.85)보다 한 행성마다 조금 더 가파르게 (새 행성 첫 판 한방 비율 뚝 → 회복: 달 48 → 화성 20 → 69%)
+        public static readonly double[] RankHp = { 1, 1.45, 1.9, 2.4, 2.65, 2.9, 3.2, 3.5, 3.8, 4.1, 4.8, 5.5, 6.3, 7.1, 8 };   // 🪐 11-14 행성 15 — 옛 행성 값 그대로 · 케레스 2.65 · 유로파 3.2 · 타이탄 3.8 (앞뒤 사이)   // 🪨 11-13 행성 순위별 잔해 체력 (Orbits[].hp 에 곱함) — 전 1 + 0.35 × 청구서(최전선 기준 1 · 1.35 · … · 4.85)보다 한 행성마다 조금 더 가파르게 (새 행성 첫 판 한방 비율 뚝 → 회복: 달 48 → 화성 20 → 69%)
         public const double HpCap = int.MaxValue / 8;                         // 🛡 10-26 잔해 체력 한도 — 뒤에서 ×3 (월면 금고 · 광석) 해도 int 안
-        public double HpMul => (M.endless ? 1 + 0.35 * S.bill : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
+        public double HpMul => (M.endless ? 1 + 0.35 * LegacyBill(S.bill) : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
         public int BlastDmg => 2 + (int)Math.Min(DmgCap, Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK)));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
         public static double BlastPowK = 1;
         public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
@@ -260,7 +261,7 @@ namespace SalvageRun.Orbit.Sim
         public const double ValBase = 1.8;
         // 📈 09-26 사장님 「행성을 넘어갈수록 벌이를 기하급수로 · 스킬도 넘어갈 때 기하급수로 올려 막는다」
         public const double PlanetBase = 3;   // 🧹 11-13 못 쓰는 ZoneCostBase · ZoneCostK 지움 (칸 값은 RegionIncome)
-        public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank) * RegionValueK[Math.Max(0, Math.Min(rank, LastRank))];   // ⚠ 11-13 행성 늘리기 2단계 — 3^순위라 행성이 늘면 폭주 (밑을 낮추거나 표로)
+        public static double PlanetMul(int rank) { int r = Math.Max(0, Math.Min(rank, LastRank)); return Math.Pow(PlanetBase, RankPos[r]) * RegionValueK[r]; }   // 🪐 11-14 3^순위 → 3^RankPos (새 행성은 반 칸 = √3배 · 옛 행성 값 그대로 · 끝 3^11 에서 멈춤 · 행성이 늘어도 폭주 없음)
         public static double PlanetMulOf(int orbit) => PlanetMul(Math.Max(0, Array.IndexOf(OrbitOrder, orbit)));                                   // 💰 09-26 고철 시세 묶음 · 의뢰 폐지로 줄어든 벌이를 되돌린다 (봇으로 맞춤)
         /// <summary>🎲 도박사의 주사위 — 0 화력 · 1 값 · 2 연료</summary>
         public double DiceK(int i) => R == null || Part("dice") <= 0 || R.diceUp < 0 ? 1 : i == R.diceUp ? 2 : i == R.diceDown ? 0.7 : 1;

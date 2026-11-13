@@ -26,7 +26,7 @@ static class PartsChecks
         int seen = 0, bad = 0;
         for (int t = 0; t < 800; t++)
         {
-            s.S.bill = t % 12; s.DebugRollOffer(); s.MerchantArrive();
+            s.S.bill = t % SweepSim.PlanetCount; s.DebugRollOffer(); s.MerchantArrive();
             var all = new List<int>(s.S.offer); all.AddRange(s.S.shop);
             foreach (var id in all) { if (id < 0 || id >= Parts.Defs.Length) continue; seen++; if (retiredIds.Contains(id)) bad++; }
         }
@@ -104,7 +104,7 @@ static class PartsChecks
         }
         Check(!Parts.Retired(Id("연쇄 장약 선체")) && SweepSim.PartFam(Id("연쇄 장약 선체")) == SweepSim.FamBlast, "blast family part is live");
         {   // 전탄 부품은 전탄을 열어야 진열 · 전탄 축전기 = 충전 +30%
-            var v = new SweepSim(null, null, 5); v.S.planets = 4095;
+            var v = new SweepSim(null, null, 5); v.S.planets = SweepSim.AllPlanets;
             Check(!v.PartUseful(Id("전탄 축전기")) && !v.PartUseful(Id("집중 조준기")), "volley parts hidden before volley");
             foreach (var node in new[] { "v_volley", "w_orb", "w_whip" }) { int ix = SweepSim.NodeAt(node); if (ix >= 0) v.S.lv[ix] = 1; }
             Check(v.VolleyOn && v.PartUseful(Id("전탄 축전기")) && v.PartUseful(Id("집중 조준기")), "volley parts shown with volley");
@@ -113,7 +113,7 @@ static class PartsChecks
         }
         Check(Math.Abs(Parts.MarkBase - SweepSim.MarkK) < 1e-9, "card 'before' = MarkK");
         {   // 표식 레이더 · 집중 조준기 · 공성 엔진 — 같은 한 방(1000)이 얼마나 들어가나
-            var m = new SweepSim(null, null, 31); m.S.planets = 4095; m.S.bill = Math.Max(m.S.bill, m.GateBill); m.StartRun();
+            var m = new SweepSim(null, null, 31); m.S.planets = SweepSim.AllPlanets; m.S.bill = Math.Max(m.S.bill, m.GateBill); m.StartRun();
             for (int t = 0; t < 40; t++) m.Tick(0.05, 480, 300, false, false);
             Junk j = null; foreach (var q in m.R.junk) if (!q.dead && q.sig == 0 && q.fade >= 0.5 && q.att == Att.None && !SweepSim.Types[q.k].big) { j = q; break; }
             Check(j != null, "a plain junk to hit");
@@ -138,7 +138,7 @@ static class PartsChecks
         {   // 현상금 수첩 — 표식 잔해 값 ×2 (같은 씨앗 · 같은 잔해를 표식 있고 없고로 부숨)
             double Earn(bool ledger)
             {
-                var m = new SweepSim(null, null, 31); m.S.planets = 4095; m.StartRun();
+                var m = new SweepSim(null, null, 31); m.S.planets = SweepSim.AllPlanets; m.StartRun();
                 for (int t = 0; t < 40; t++) m.Tick(0.05, 480, 300, false, false);
                 Junk j = null; foreach (var q in m.R.junk) if (!q.dead && q.sig == 0 && q.fade >= 0.5 && q.att == Att.None && !SweepSim.Types[q.k].big) { j = q; break; }
                 if (ledger) m.S.parts[4] = Id("현상금 수첩");

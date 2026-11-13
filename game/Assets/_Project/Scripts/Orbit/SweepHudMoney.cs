@@ -510,7 +510,7 @@ namespace SalvageRun.Orbit
             paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("청소선 할부 계약서"), PaperHeadC());
             paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
             string[] k = { Loc.T("물건"), Loc.T("청구서"), Loc.T("완납 시") };
-            string[] v = { SweepSim.Ships[sim.Ship].name + Loc.T(" 1척"), Loc.T("12장 · 첫 장 ") + SweepSim.Bills[0].t + " " + KNum.Fmt(sim.BillAmount), Loc.T("청소선 소유권 이전") };
+            string[] v = { SweepSim.Ships[sim.Ship].name + Loc.T(" 1척"), SweepSim.Bills.Length + Loc.T("장 · 첫 장 ") + SweepSim.Bills[0].t + " " + KNum.Fmt(sim.BillAmount), Loc.T("청소선 소유권 이전") };
             for (int i = 0; i < 3; i++)
             {
                 float y = r.y + 90 + i * 32;

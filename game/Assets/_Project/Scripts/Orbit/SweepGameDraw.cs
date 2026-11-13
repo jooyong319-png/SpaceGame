@@ -12,9 +12,9 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 궤도 · 지구 (궤도마다 카메라가 물러난다 §1-5)
 
         // 🪐 행성마다 크기 · 대기 빛 · 띠 색 (지구 · 달 · 화성 · 목성 · 토성)
-        static readonly float[] PlanetR = { 118, 80, 96, 150, 104, 64, 130, 125, 58, 70, 110, 96 };   // 9 오르트 · 10 태양권 계면 · 11 성간 (09-27)   // 5 소행성대(세레스) · 6 천왕성 · 7 해왕성 · 8 카이퍼(명왕성)
-        static readonly Color[] AtmoCol = { new Color(0.35f, 0.6f, 1f, 0.35f), new Color(0.8f, 0.8f, 0.85f, 0.06f), new Color(1f, 0.5f, 0.35f, 0.18f), new Color(1f, 0.8f, 0.55f, 0.2f), new Color(1f, 0.9f, 0.6f, 0.16f) , new Color(0.7f, 0.65f, 0.6f, 0.05f), new Color(0.55f, 0.9f, 0.95f, 0.3f), new Color(0.3f, 0.45f, 1f, 0.35f), new Color(0.85f, 0.8f, 0.75f, 0.05f), new Color(0.75f, 0.9f, 1f, 0.12f), new Color(1f, 0.45f, 0.8f, 0.35f), new Color(0.55f, 0.4f, 1f, 0.2f) };
-        static readonly Color[] BandCol = { new Color(0.43f, 0.55f, 0.78f), new Color(0.6f, 0.6f, 0.66f), new Color(0.8f, 0.45f, 0.35f), new Color(0.8f, 0.62f, 0.42f), new Color(0.85f, 0.75f, 0.5f) , new Color(0.62f, 0.55f, 0.48f), new Color(0.5f, 0.78f, 0.82f), new Color(0.38f, 0.5f, 0.9f), new Color(0.7f, 0.66f, 0.62f), new Color(0.72f, 0.85f, 0.95f), new Color(0.9f, 0.45f, 0.7f), new Color(0.45f, 0.38f, 0.75f) };
+        static readonly float[] PlanetR = { 118, 80, 96, 150, 104, 64, 130, 125, 58, 70, 110, 96, 66, 76, 92 };   // 11-14 12 케레스 · 13 유로파 · 14 타이탄   // 9 오르트 · 10 태양권 계면 · 11 성간 (09-27)   // 5 소행성대(세레스) · 6 천왕성 · 7 해왕성 · 8 카이퍼(명왕성)
+        static readonly Color[] AtmoCol = { new Color(0.35f, 0.6f, 1f, 0.35f), new Color(0.8f, 0.8f, 0.85f, 0.06f), new Color(1f, 0.5f, 0.35f, 0.18f), new Color(1f, 0.8f, 0.55f, 0.2f), new Color(1f, 0.9f, 0.6f, 0.16f) , new Color(0.7f, 0.65f, 0.6f, 0.05f), new Color(0.55f, 0.9f, 0.95f, 0.3f), new Color(0.3f, 0.45f, 1f, 0.35f), new Color(0.85f, 0.8f, 0.75f, 0.05f), new Color(0.75f, 0.9f, 1f, 0.12f), new Color(1f, 0.45f, 0.8f, 0.35f), new Color(0.55f, 0.4f, 1f, 0.2f), new Color(0.75f, 0.75f, 0.8f, 0.06f), new Color(0.7f, 0.88f, 1f, 0.14f), new Color(1f, 0.7f, 0.35f, 0.4f) };   // 11-14 케레스 · 유로파 · 타이탄(짙은 대기)
+        static readonly Color[] BandCol = { new Color(0.43f, 0.55f, 0.78f), new Color(0.6f, 0.6f, 0.66f), new Color(0.8f, 0.45f, 0.35f), new Color(0.8f, 0.62f, 0.42f), new Color(0.85f, 0.75f, 0.5f) , new Color(0.62f, 0.55f, 0.48f), new Color(0.5f, 0.78f, 0.82f), new Color(0.38f, 0.5f, 0.9f), new Color(0.7f, 0.66f, 0.62f), new Color(0.72f, 0.85f, 0.95f), new Color(0.9f, 0.45f, 0.7f), new Color(0.45f, 0.38f, 0.75f), new Color(0.6f, 0.58f, 0.55f), new Color(0.62f, 0.8f, 0.92f), new Color(0.85f, 0.62f, 0.32f) };   // 11-14 케레스 · 유로파 · 타이탄
         int shownPlanet = -1;
 
         void DrawWorld()
@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
             sun.enabled = sunCore.enabled = geo;
             if (geo)
             {
-                float far = pi == 2 ? 1f : pi == 5 ? 0.8f : pi == 3 ? 0.6f : pi == 4 ? 0.42f : pi == 6 ? 0.3f : pi == 7 ? 0.22f : 0.15f;   // 멀수록 해가 작다
+                float far = pi == 2 ? 1f : pi == 5 ? 0.8f : pi == 12 ? 0.7f : pi == 3 ? 0.6f : pi == 13 ? 0.5f : pi == 4 ? 0.42f : pi == 14 ? 0.36f : pi == 6 ? 0.3f : pi == 7 ? 0.22f : 0.15f;   // 멀수록 해가 작다
                 float pulse = (1f + 0.03f * Mathf.Sin(t * 0.8f)) * far;
                 sun.transform.localScale = Vector3.one * 7.5f * pulse / glow.bounds.size.x;
                 sunCore.transform.localScale = Vector3.one * 0.5f * pulse / disc.bounds.size.x;

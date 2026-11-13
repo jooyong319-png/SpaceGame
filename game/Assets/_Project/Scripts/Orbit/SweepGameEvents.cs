@@ -405,7 +405,7 @@ namespace SalvageRun.Orbit
 
         static readonly Dictionary<int, Sprite> gatePx = new Dictionary<int, Sprite>();
         // 🛰 11-13 관문 그림 번호 — 행성 id 로 찾는다 (파일 gate/gate_N · gate_ol/gate_N_olk/olw 의 N 은 옛 항로 순위 그대로 · 행성을 끼우면 새 그림 번호만 이 표에 추가)
-        static readonly int[] GateArtByOrbit = { 0, 1, 2, 4, 5, 3, 6, 7, 8, 9, 10, 10 };   // 지구 · 달 · 화성 · 목성 · 토성 · 소행성대 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간(관문 없음 · 무한 궤도 심연 관문은 계면 그림)
+        static readonly int[] GateArtByOrbit = { 0, 1, 2, 4, 5, 3, 6, 7, 8, 9, 10, 10, 11, 12, 13 };   // 11-14 케레스 gate_11 · 유로파 gate_12 · 타이탄 gate_13 (픽셀랩)   // 지구 · 달 · 화성 · 목성 · 토성 · 소행성대 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간(관문 없음 · 무한 궤도 심연 관문은 계면 그림)
         static int GateArt(int orbit) => orbit >= 0 && orbit < GateArtByOrbit.Length ? GateArtByOrbit[orbit] : GateArtByOrbit[GateArtByOrbit.Length - 1];
         static Sprite GatePx(int orbit)
         {   // 🛰 관문 잔해 — 픽셀랩 Resources/gate/gate_N (N = GateArt(행성 id))

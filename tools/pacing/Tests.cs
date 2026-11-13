@@ -42,6 +42,7 @@ static class Tests
         Section("19. 무기 C안 — 주포 늘 · 보조 무기 행성마다 · 3개까지", WeaponPlanC);
         Section("20. 부품 손질 — 은퇴 · 합치기 · 계열 · 새 부품 · 문구", PartsChecks.Run);
         Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => ManualChecks.Run(Fail));
+        Section("22. 행성 12 → 15 저장 이관", () => PlanetMigrationChecks.Run(Fail));   // 🪐 11-14
         SweepSim.VoyageStart = true;
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
@@ -407,16 +408,17 @@ static class Tests
         var sim = new SweepSim(null, null, 41);
         if (sim.Lv("t_main") != 1 || !sim.MainChosen) Fail($"새 회사: t_main {sim.Lv("t_main")}");
         if (sim.BranchOpen || sim.PickGeneral()) Fail("새 회사: 강화 방향 고르기가 남아 있음");
-        for (int r = 1; r <= 7; r++)
+        for (int r = 1; r <= SweepSim.RankOf(SweepSim.ONeptune); r++)   // 11-14 행성 15 — 무기는 제 행성 순위에서 (강화 · 각성 · 특화는 옛 순위 +1 · +3 · +4 를 새 순위로)
         {
             var s = new SweepState(); s.planets = Planets(r); s.cash = 1e15;
             var t = new SweepSim(s, null, 40 + r);
             for (int w = 0; w < wpn.Length; w++)
             {
                 int i = Ix(wpn[w]); bool open = !t.ProgressionLocked(i);
-                if (open != (w + 1 <= r)) Fail($"순위 {r}: {wpn[w]} 해금 {open} (기대 {w + 1 <= r})");
-                if (SweepSim.Zone[i] != w + 1) Fail($"{wpn[w]} 구역 {SweepSim.Zone[i]} (기대 {w + 1})");
-                foreach (var (suf, dz) in new[] { ("_u", 1), ("_a", 3), ("_e", 4) }) { int u = Ix(wpn[w] + suf); if (SweepSim.Zone[u] != Math.Min(SweepSim.LastRank, w + 1 + dz)) Fail($"{wpn[w] + suf} 구역 {SweepSim.Zone[u]} (기대 {Math.Min(SweepSim.LastRank, w + 1 + dz)})"); }
+                int wz = SweepSim.NewRankOf(w + 1);
+                if (open != (wz <= r)) Fail($"순위 {r}: {wpn[w]} 해금 {open} (기대 {wz <= r})");
+                if (SweepSim.Zone[i] != wz) Fail($"{wpn[w]} 구역 {SweepSim.Zone[i]} (기대 {wz})");
+                foreach (var (suf, dz) in new[] { ("_u", 1), ("_a", 3), ("_e", 4) }) { int u = Ix(wpn[w] + suf), ez = SweepSim.NewRankOf(Math.Min(SweepSim.OldPlanetCount - 1, w + 1 + dz)); if (SweepSim.Zone[u] != ez) Fail($"{wpn[w] + suf} 구역 {SweepSim.Zone[u]} (기대 {ez})"); }
             }
             if (t.WeaponMax > 3) Fail($"순위 {r}: 무기 상한 {t.WeaponMax}");
         }

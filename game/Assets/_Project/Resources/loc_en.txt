@@ -3115,3 +3115,48 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 관문 피해	Gate damage
 장갑판 무시	Armor ignore
 장갑 관통탄	Armor-Piercing Rounds
+# 🪐 11-14 행성 15 — 케레스 · 유로파 · 타이탄 · 새 청구서 셋
+케레스	Ceres
+유로파	Europa
+타이탄	Titan
+소행성대의 왜행성 · 보급 기지 · 얼음 연료 탱크	Dwarf planet in the belt · Supply base · Ice fuel tanks
+목성의 얼음 위성 · 균열 속 얼어붙은 금고	Jupiter's ice moon · Frozen vaults in the cracks
+토성의 짙은 대기 위성 · 메탄 폭풍 · 점화 구름	Saturn's hazy moon · Methane storms · Ignition clouds
+광구 임차료	Mining Claim Lease
+케레스 광구 임차 계약 완료	Ceres mining claim leased
+빙하 시추 환경부담금	Ice Drilling Eco Levy
+유로파 시추 허가 완료	Europa drilling permit granted
+탄화수소 운송 면허료	Hydrocarbon Transport License
+타이탄 운송 면허 발급	Titan transport license issued
+케레스 채굴 거점	Ceres Mining Outpost
+얼음 시추선 잔해	Ice Driller Wreck
+메탄 정제 플랫폼	Methane Refinery Platform
+케레스 보급 기지	Ceres Supply Depot
+광구 측량 위성	Claim Survey Satellite
+광구 금고	Claim Vault
+얼음 시추 플랫폼	Ice Drilling Platform
+빙하 탐사 위성	Glacier Probe
+얼어붙은 금고	Frozen Vault
+메탄 정제 탑	Methane Refinery Tower
+대기 탐사 기구	Atmosphere Balloon
+메탄 운송 금고	Methane Cargo Vault
+보급 기지	Supply Depot
+균열 얼음 금고	Cracked Ice Vault
+점화 구름	Ignition Cloud
+케레스 광구, 통째로 케슬러 금융 담보	Ceres mining claims, all pledged to Kessler Finance
+소행성대 한가운데 왜행성 케레스. 광구 등기부의 주인은 케슬러 금융이다. 청소선도 들어가려면 임차료를 낸다.	Ceres, a dwarf planet in the middle of the belt. The claim registry lists one owner: Kessler Finance. Even sweepers pay a lease to get in.
+유로파 빙하 시추, 환경부담금 신설	Europa ice drilling gets a new eco levy
+얼음을 깨는 순간 부담금이 붙는다. 부과 기관은 궤도청, 수납 창구는 케슬러 금융이다.	The levy starts the moment the ice cracks. The Orbit Agency sets it. Kessler Finance collects it.
+타이탄 메탄 운송, 면허 없이는 한 통도	Titan methane: not one tank moves without a license
+타이탄의 탄화수소는 연료가 되고, 연료는 또 케슬러 발사의 로켓으로 간다. 운송 면허는 케슬러 보험 대리점에서만 나온다.	Titan's hydrocarbons become fuel, and the fuel goes into Kessler Launch rockets. Transport licenses come only from Kessler Insurance agents.
+케레스 · 보급 기지 · 얼음 연료 탱크를 부수면 연료 충전	Ceres · Supply depot · Break ice fuel tanks to refuel
+유로파 · 단단한 얼음 금고 · 깨면 언 금고가 쏟아짐	Europa · Tough ice vault · Crack it and frozen vaults spill out
+타이탄 · 메탄 폭풍 · 탱크 무리를 쏘면 큰 폭발	Titan · Methane storms · Shoot a tank cluster for a big blast
+<size=18><color=#ffc070><b>메탄 폭풍</b></color></size>  <size=13><color=#ffe0b0>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#ffc070><b>Methane Storm</b></color></size>  <size=13><color=#ffe0b0>Value ×1.5 · debris rushes in</color></size>
+yoon|청구서는 *	yoon|There are *
+ 장*. 대출로 낸 건 빚이 따로 남아. 그건 직접 갚아야 해.	 bills*. Anything paid with a loan stays as debt. You pay that back yourself.
+장 · 첫 장 	 bills · first: 
+광구 임차료 들어왔어. 케레스 땅도 우리 그룹 거였거든.	Claim lease received. Ceres belongs to our group too, you know.
+빙하 시추 환경부담금 확인했습니다. 얼음 깨는 데도 돈이 드네요.	Ice drilling eco levy confirmed. Even cracking ice costs money.
+운송 면허료 확인했습니다. 타이탄 메탄은 한 통도 공짜가 없어요.	Transport license confirmed. Not one tank of Titan methane is free.
+yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels wrong to talk casually to someone on their sixth bill.

@@ -23,8 +23,8 @@ namespace SalvageRun.Orbit.Sim
             S.bill++; Audit("bill_finished");                                              // Physical rewards come from regional salvage.
             S.overdue = false; S.overRuns = 0; S.billAmount = -1;
             S.billDue = S.bill < Bills.Length ? Bills[S.bill].due + Lv("e_talk") : 0;
-            string nid = "bill" + S.bill;
-            AddNews(nid);
+            string nid = S.bill < BillNews.Length ? BillNews[S.bill] : null;
+            if (nid != null) AddNews(nid);
             Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 · ") + b.perk);
             if (S.bill % MerchantEvery == 0) MerchantArrive();               // 🧳 청구서 두 장마다 상인
             CheckClean();
@@ -89,11 +89,13 @@ namespace SalvageRun.Orbit.Sim
             new Story { id = "bill6", kind = "us", head = Loc.T("정지궤도 금고 위성, 주인은 누구?"), body = Loc.T("정지궤도를 가득 메운 금빛 위성들. 등록부에는 소유자 대신 담보 번호만 적혀 있다.") },
             new Story { id = "bankrupt2", kind = "us", head = Loc.T("궤도 청소부 (2대)도 파산, 「이 회사는 망해도 온다」"), body = Loc.T("업계 반응은 엇갈린다. 「미련하다」와 「무섭다」. 케슬러 금융은 논평을 거부했다.") },
             new Story { id = "bill7", kind = "us", head = Loc.T("법인세 내는 청소업체, 세무서도 놀라"), body = Loc.T("조종사 한 명짜리 회사가 법인세를 냈다. 세무서 직원은 「청소선 회사는 처음 본다」고 했다. 영수증 끝에는 케슬러 금융 이름이 한 번 더 찍혀 있었다.") },
-            new Story { id = "bill8", kind = "us", head = Loc.T("법인세 내는 청소업체, 세무서도 놀라"), body = Loc.T("조종사 한 명짜리 회사가 법인세를 냈다. 세무서 직원은 「청소선 회사는 처음 본다」고 했다. 영수증 끝에는 케슬러 금융 이름이 한 번 더 찍혀 있었다.") },
             new Story { id = "bill12", kind = "us", head = Loc.T("케슬러 금융, 할부 금리 인상, 「한 업체 때문」"), body = Loc.T("케슬러 금융은 업체 이름을 밝히지 않았다. 다만 「망해도 다시 오는 회사가 있다」고 덧붙였다.") },
-            new Story { id = "bill12", kind = "us", head = Loc.T("청소선 할부 완납, 케슬러 금융 창사 이래 처음"), body = Loc.T("마지막 할부금이 들어왔다. 청소선은 이제 조종사의 것이다. 케슬러 금융은 「확인 중」이라고만 답했다.") },
+            new Story { id = "bill_done", kind = "us", head = Loc.T("청소선 할부 완납, 케슬러 금융 창사 이래 처음"), body = Loc.T("마지막 할부금이 들어왔다. 청소선은 이제 조종사의 것이다. 케슬러 금융은 「확인 중」이라고만 답했다.") },   // 11-14 같은 id(bill12) 둘이라 완납 기사가 안 나왔다
             new Story { id = "bill9", kind = "us", head = Loc.T("외행성 면허세 고지, 목성 너머의 값"), body = Loc.T("목성 너머로 나가려면 면허가 필요하다. 면허세 고지서는 한 장이지만 금액은 만만치 않다. 발급 창구는 케슬러 금융 제휴점이다.") },
-            new Story { id = "bill9", kind = "us", head = Loc.T("외행성 면허세 고지, 목성 너머의 값"), body = Loc.T("목성 너머로 나가려면 면허가 필요하다. 면허세 고지서는 한 장이지만 금액은 만만치 않다. 발급 창구는 케슬러 금융 제휴점이다.") },
+            // 🪐 11-14 새 청구서 셋 — 케슬러가 행성마다 허가 · 면허를 따로 떼어 판다
+            new Story { id = "bill_ceres", kind = "us", head = Loc.T("케레스 광구, 통째로 케슬러 금융 담보"), body = Loc.T("소행성대 한가운데 왜행성 케레스. 광구 등기부의 주인은 케슬러 금융이다. 청소선도 들어가려면 임차료를 낸다.") },
+            new Story { id = "bill_europa", kind = "us", head = Loc.T("유로파 빙하 시추, 환경부담금 신설"), body = Loc.T("얼음을 깨는 순간 부담금이 붙는다. 부과 기관은 궤도청, 수납 창구는 케슬러 금융이다.") },
+            new Story { id = "bill_titan", kind = "us", head = Loc.T("타이탄 메탄 운송, 면허 없이는 한 통도"), body = Loc.T("타이탄의 탄화수소는 연료가 되고, 연료는 또 케슬러 발사의 로켓으로 간다. 운송 면허는 케슬러 보험 대리점에서만 나온다.") },
             new Story { id = "clean", kind = "extra", head = Loc.T("궤도 청소율 100%"), body = Loc.T("지구 둘레에 쓰레기가 하나도 없다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔고, 케슬러 금융은 청소선 할부 사업 철수를 검토한다.") },
             new Story { id = "s1", kind = "scoop", head = Loc.T("추심선, 궤도에 잔해 버리는 모습 포착"), body = Loc.T("한 청소선의 블랙박스에 찍힌 영상이다. 붉은 추심선이 중궤도를 지나며 폐연료 탱크 수십 개를 떨어뜨린다. 버린 자리는 다음 날 「청소 구역」으로 지정됐다.") },
             new Story { id = "s2", kind = "scoop", head = Loc.T("케슬러 발사 · 금융 · 보험, 등기 주소가 같다"), body = Loc.T("세 회사는 같은 건물 12층, 13층, 14층을 쓴다. 엘리베이터는 하나다.") },
@@ -102,6 +104,8 @@ namespace SalvageRun.Orbit.Sim
             new Story { id = "s5", kind = "scoop", head = Loc.T("내부 문서: 「쓰레기 1% 늘 때 대출 3% 는다」"), body = Loc.T("케슬러 그룹 전략 회의록이 새어 나왔다. 궤도가 더러울수록 청소선이 팔리고, 청소선이 팔릴수록 대출이 나간다.") },
             new Story { id = "s6", kind = "scoop", head = Loc.T("추심선 선장 익명 인터뷰, 「우린 치우러 가는 게 아니다」"), body = Loc.T("「딱지를 붙이고, 가끔은 떨어뜨리고 온다. 회사가 그러라고 한다.」 그는 이번 달을 끝으로 그만둔다고 했다.") },
         };
+        /// <summary>🪐 11-14 n장째를 갚은 뒤 기사 (기사 id 는 옛 저장의 「본 기사」 표시 그대로) — 다음 청구서를 예고하는 순서</summary>
+        public static readonly string[] BillNews = { null, "bill1", "bill2", "bill3", "bill_ceres", "bill4", "bill_europa", "bill5", "bill_titan", "bill6", "bill7", "bill9", "bill12", null, null, "bill_done" };
         public static readonly string[] World =
         {
             Loc.T("우주 정거장 화장실 고장 3주째"), Loc.T("달 기지 김치 반입 허가"), Loc.T("궤도 위 고양이 사진 위성, 알고 보니 쓰레기"), Loc.T("화성 이주 신청자, 올해도 0명"),

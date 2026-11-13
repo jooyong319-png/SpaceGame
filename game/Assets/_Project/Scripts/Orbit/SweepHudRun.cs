@@ -117,8 +117,8 @@ namespace SalvageRun.Orbit
             float a = ph < 14 ? 0 : ph < 15.5f ? (ph - 14) / 1.5f : ph < 19.5f ? 1 : ph < 21 ? 1 - (ph - 19.5f) / 1.5f : 0;
             if (a <= 0) return;
             // 옅은 붉은 먼지 + 가장자리 짙게 + 빠르게 스치는 모래 줄기 (도트 줄) — 전체 덮기(0.42)는 너무 탁했다
-            int sk = sim.S.orbit == SweepSim.ONeptune ? 1 : sim.S.orbit == SweepSim.OHelio ? 2 : 0;   // 11-04 해왕성 · 태양권 계면에도 「모래」 · 붉은 먼지였다 — 이름과 색만 행성대로 (효과는 같다)
-            Color sA = sk == 1 ? new Color(0.2f, 0.42f, 0.78f) : sk == 2 ? new Color(0.8f, 0.42f, 0.28f) : new Color(0.72f, 0.36f, 0.2f), sB = sk == 1 ? new Color(0.14f, 0.34f, 0.8f) : sk == 2 ? new Color(0.82f, 0.32f, 0.22f) : new Color(0.75f, 0.35f, 0.15f);
+            int sk = sim.S.orbit == SweepSim.ONeptune ? 1 : sim.S.orbit == SweepSim.OHelio ? 2 : sim.S.orbit == SweepSim.OTitan ? 3 : 0;   // 11-14 타이탄 = 메탄 폭풍 (주황 · 효과 같음)   // 11-04 해왕성 · 태양권 계면에도 「모래」 · 붉은 먼지였다 — 이름과 색만 행성대로 (효과는 같다)
+            Color sA = sk == 3 ? new Color(0.78f, 0.55f, 0.2f) : sk == 1 ? new Color(0.2f, 0.42f, 0.78f) : sk == 2 ? new Color(0.8f, 0.42f, 0.28f) : new Color(0.72f, 0.36f, 0.2f), sB = sk == 3 ? new Color(0.7f, 0.45f, 0.12f) : sk == 1 ? new Color(0.14f, 0.34f, 0.8f) : sk == 2 ? new Color(0.82f, 0.32f, 0.22f) : new Color(0.75f, 0.35f, 0.15f);
             GUI.color = new Color(sA.r, sA.g, sA.b, 0.14f * a); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             GUI.color = new Color(sB.r, sB.g, sB.b, 0.55f * a); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette);
             for (int i = 0; i < 70; i++)
@@ -127,7 +127,7 @@ namespace SalvageRun.Orbit
                 GUI.color = sk == 1 ? new Color(0.62f, 0.86f - (i % 3) * 0.06f, 1f, (0.25f + (i % 4) * 0.1f) * a) : new Color(1f, 0.72f - (i % 3) * 0.08f, 0.45f, (0.25f + (i % 4) * 0.1f) * a); GUI.DrawTexture(new Rect(x, y, len, i % 5 == 0 ? 3 : 2), white);
             }
             GUI.color = Color.white;
-            if (ph > 14 && ph < 19.5f && evWarnT <= 0) Lbl(new Rect(0, 40, vw, 26), sk == 1 ? Loc.T("<size=18><color=#9fd4ff><b>초속 폭풍</b></color></size>  <size=13><color=#cfe8ff>값 ×1.5 · 잔해가 몰려옴</color></size>") : sk == 2 ? Loc.T("<size=18><color=#ffb080><b>태양풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>") : Loc.T("<size=18><color=#ffb080><b>모래 폭풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>"), center);
+            if (ph > 14 && ph < 19.5f && evWarnT <= 0) Lbl(new Rect(0, 40, vw, 26), sk == 3 ? Loc.T("<size=18><color=#ffc070><b>메탄 폭풍</b></color></size>  <size=13><color=#ffe0b0>값 ×1.5 · 잔해가 몰려옴</color></size>") : sk == 1 ? Loc.T("<size=18><color=#9fd4ff><b>초속 폭풍</b></color></size>  <size=13><color=#cfe8ff>값 ×1.5 · 잔해가 몰려옴</color></size>") : sk == 2 ? Loc.T("<size=18><color=#ffb080><b>태양풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>") : Loc.T("<size=18><color=#ffb080><b>모래 폭풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>"), center);
         }
 
         // 🚀 출발 1.3초 — 조종실 선체가 커지며 밖으로 날아가고, 별 줄기가 쏟아지고, 행성 이름이 뜬다 (사장님 「출발 후가 2% 빠진 느낌」)

@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         // Productive work, not a minimum timer/run count. Faster builds complete jobs sooner.
-        public static readonly int[] ExpeditionQuota = { 0,0,0,8000,14000,24000,48000,42000,50000,85000,85000,100000 };
+        public static readonly int[] ExpeditionQuota = { 0,0,0,8000,11000,14000,19000,24000,34000,48000,42000,50000,85000,85000,100000 };   // 🪐 11-14 행성 15 (끼운 셋은 앞뒤 사이)
         void InitExpedition(bool existing)
         {
             if (S.expeditionWork == null) S.expeditionWork = new double[PlanetCount];
@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit.Sim
             S.voyageArrivalMask|=bit;
             if(rank>=RankOf(OBelt)) {double reward=Math.Round(Math.Max(0,S.runAvg)*ArrivalRuns);S.cash+=reward;Audit("arrival_reward",reward,"rank="+rank);}   // 🪙 11-13 도착 보상 = 최근 판당 벌이 2판치 (전 RegionBudget × 1.8 — 실제 벌이의 3~30배라 도착 → 몰아 사기 → 다음 관문이 줄줄이)
             RecoverRegionalParts(rank);
-            if(rank>=RankOf(OMoon)&&rank<=RankOf(ONeptune)&&!WeaponFull)Emit(SwEv.Pop,EX,EY-110,0,4,Loc.En?"Side weapon unlocked":"보조 무기 해금");   // 🔫 11-13 C안 행성에 닿을 때마다 보조 무기 하나
+            if(rank>=RankOf(OMoon)&&rank<=RankOf(ONeptune)&&!InsertedRank(rank)&&!WeaponFull)Emit(SwEv.Pop,EX,EY-110,0,4,Loc.En?"Side weapon unlocked":"보조 무기 해금");   // 🔫 11-13 C안 행성에 닿을 때마다 보조 무기 하나
             Audit("voyage_arrival",0,"rank="+rank);
         }
         void AdvanceExpedition(SweepRun r)

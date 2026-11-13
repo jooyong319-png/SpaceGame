@@ -7,7 +7,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public const string ProgressionVersion = "1113-skills-v1";   // 🌳 11-13 세분화 · 새 스킬 68 (전 1113-income-v1)   // 🪙 11-13 칸 값 = 행성 실측 벌이 × 몫 (전 1113-voyage-v8)
         // Explicit content schedule. Prices never determine unlock regions.
-        // EndlessZone (= PlanetCount) is the endless campaign; node indices and saved levels stay unchanged. 숫자는 행성 순위 (⚠ 행성을 끼우면 2단계에서 뒤 숫자를 밀어야 함)
+        // EndlessZone (= PlanetCount) is the endless campaign; node indices and saved levels stay unchanged. 숫자는 행성 순위 · 🪐 11-14 행성 15 로 밀었음 (옛 4 → 5 · 5 → 7 · 6~ → +3) · 새 행성 몫: 케레스 4 = 교차 핵심 다섯 · k_eco / 유로파 6 = 증폭 다섯 · d_pair / 타이탄 8 = mg_drone · mg_omen · q_meteor · d_fact · k_route
         static readonly Dictionary<string, int> ProgressionZones = new Dictionary<string, int>
         {
             { "c_pow", 0 },
@@ -24,9 +24,9 @@ namespace SalvageRun.Orbit.Sim
             { "d_mag", 1 },
             { "d_sig", 1 },
             { "d_grade", 2 },
-            { "d_fix", 4 },
-            { "d_pair", 5 },
-            { "d_fact", 6 },
+            { "d_fix", 5 },
+            { "d_pair", 6 },
+            { "d_fact", 8 },
             { "b_n", 2 },
             { "c_find", 2 },
             { "s_speed", 1 },
@@ -35,7 +35,7 @@ namespace SalvageRun.Orbit.Sim
             { "b_pf", 2 },
             { "b_br", 2 },
             { "b_chain", 3 },
-            { "b_pack", 4 },
+            { "b_pack", 5 },
             { "o_wide", 0 },
             { "e_val", 0 },
             { "e_vault", 1 },
@@ -52,65 +52,65 @@ namespace SalvageRun.Orbit.Sim
             { "m_bh", EndlessZone },
             { "m_val", EndlessZone },
             { "m_route", EndlessZone },
-            { "w_orb_x", 8 },
-            { "w_whip_x", 9 },
-            { "w_vac_x", 10 },
-            { "w_mine_x", 9 },
-            { "w_holo_x", 11 },
-            { "w_mag_x", 11 },
-            { "w_rail_x", 11 },
+            { "w_orb_x", 11 },
+            { "w_whip_x", 12 },
+            { "w_vac_x", 13 },
+            { "w_mine_x", 12 },
+            { "w_holo_x", 14 },
+            { "w_mag_x", 14 },
+            { "w_rail_x", 14 },
             { "w_hub", 1 },
             { "w_orb", 1 },   // 🔫 11-13 C안 — 보조 무기는 행성마다 하나: 달 궤도 포격 · 화성 채찍 · 소행성대 기뢰 · 목성 진공 · 토성 홀로 · 천왕성 자석 · 해왕성 레일건 (강화 +1 · 각성 +3 · 특화 +4 행성)
             { "w_orb_u", 2 },
-            { "w_orb_a", 4 },
+            { "w_orb_a", 5 },
             { "w_whip", 2 },
             { "w_whip_u", 3 },
-            { "w_whip_a", 5 },
+            { "w_whip_a", 7 },
             { "e_shop", 2 },
-            { "k_claw", 4 },
-            { "k_drone", 5 },
-            { "k_bh", 5 },
+            { "k_claw", 5 },
+            { "k_drone", 7 },
+            { "k_bh", 7 },
             { "k_eco", 4 },
-            { "k_route", 6 },
+            { "k_route", 8 },
             { "w_slot2", 3 },
             { "q_auto", 3 },
             { "q_debt", 3 },
-            { "q_meteor", 6 },
-            { "q_sling", 7 },
-            { "q_rock", 8 },
+            { "q_meteor", 8 },
+            { "q_sling", 10 },
+            { "q_rock", 11 },
             { "q_gold", 3 },
-            { "w_vac", 4 },
-            { "w_vac_u", 5 },
-            { "w_vac_a", 7 },
+            { "w_vac", 5 },
+            { "w_vac_u", 7 },
+            { "w_vac_a", 10 },
             { "w_mine", 3 },
-            { "w_mine_u", 4 },
-            { "w_mine_a", 6 },
-            { "w_holo", 5 },
-            { "w_holo_u", 6 },
-            { "w_holo_a", 8 },
-            { "w_mag", 6 },
-            { "w_mag_u", 7 },
-            { "w_mag_a", 9 },
-            { "w_rail", 7 },
-            { "w_rail_u", 8 },
-            { "w_rail_a", 10 },
+            { "w_mine_u", 5 },
+            { "w_mine_a", 9 },
+            { "w_holo", 7 },
+            { "w_holo_u", 9 },
+            { "w_holo_a", 11 },
+            { "w_mag", 9 },
+            { "w_mag_u", 10 },
+            { "w_mag_a", 12 },
+            { "w_rail", 10 },
+            { "w_rail_u", 11 },
+            { "w_rail_a", 13 },
             { "x_claw_arm", 4 },
             { "x_arm_drone", 4 },
             { "x_drone_bh", 4 },
             { "x_bh_eco", 4 },
             { "x_route_claw", 4 },
-            { "i_claw", 5 },
-            { "i_drone", 5 },
-            { "i_bh", 5 },
-            { "i_eco", 5 },
-            { "i_route", 5 },
-            { "w_orb_e", 5 },
-            { "w_whip_e", 6 },
-            { "w_vac_e", 8 },
-            { "w_mine_e", 7 },
-            { "w_holo_e", 9 },
-            { "w_mag_e", 10 },
-            { "w_rail_e", 11 },
+            { "i_claw", 6 },
+            { "i_drone", 6 },
+            { "i_bh", 6 },
+            { "i_eco", 6 },
+            { "i_route", 6 },
+            { "w_orb_e", 7 },
+            { "w_whip_e", 9 },
+            { "w_vac_e", 11 },
+            { "w_mine_e", 10 },
+            { "w_holo_e", 12 },
+            { "w_mag_e", 13 },
+            { "w_rail_e", 14 },
             { "l_luck", 2 },
             { "l_free", 2 },
             { "l_jack", 3 },
@@ -140,32 +140,32 @@ namespace SalvageRun.Orbit.Sim
             { "fh_a", 1 },
             { "fh_b", 2 },
             { "fh_c", 3 },
-            { "fh_x", 4 },
+            { "fh_x", 5 },
             { "ft_a", 1 },
             { "ft_b", 2 },
             { "ft_c", 3 },
-            { "ft_x", 4 },
+            { "ft_x", 5 },
             { "fm_a", 1 },
             { "fm_b", 2 },
             { "fm_c", 3 },
-            { "fm_x", 4 },
+            { "fm_x", 5 },
             { "ff_a", 1 },
             { "ff_b", 2 },
             { "ff_c", 3 },
-            { "ff_x", 4 },
+            { "ff_x", 5 },
             { "fc_a", 1 },
             { "fc_b", 2 },
             { "fc_c", 3 },
-            { "fc_x", 4 },
+            { "fc_x", 5 },
             { "fl_a", 1 },
             { "fl_b", 2 },
             { "fl_c", 3 },
-            { "fl_x", 4 },
+            { "fl_x", 5 },
             { "m3_gate", 2 },
-            { "m3_twin", 5 },
+            { "m3_twin", 7 },
             { "m3_heat", 2 },
-            { "m3_awk", 5 },
-            { "m3_core", 9 },
+            { "m3_awk", 7 },
+            { "m3_core", 12 },
             { "mg_push", 2 },
             { "mg_mark", 2 },
             { "mg_chill", 2 },
@@ -173,53 +173,53 @@ namespace SalvageRun.Orbit.Sim
             { "mg_crush", 3 },
             { "mg_ember", 3 },
             { "mg_gold", 2 },
-            { "mg_shard", 5 },
-            { "mg_arc", 5 },
-            { "mg_collapse", 5 },
-            { "mg_drone", 6 },
-            { "mg_omen", 6 },
-            { "mg_echo", 8 },
-            { "mg_core", 9 },
+            { "mg_shard", 7 },
+            { "mg_arc", 7 },
+            { "mg_collapse", 7 },
+            { "mg_drone", 8 },
+            { "mg_omen", 8 },
+            { "mg_echo", 11 },
+            { "mg_core", 12 },
             { "r_spare", 0 },
-            { "o_mega", 9 },   // 🗺 11-13 광역 궤도는 행성 순위 9 부터 (전 2)
+            { "o_mega", 12 },   // 🗺 11-13 광역 궤도는 행성 순위 9 부터 (전 2)
             { "k_supply", 1 },
-            { "k_after", 5 },
-            { "k_vault", 7 },
+            { "k_after", 7 },
+            { "k_vault", 10 },
             // 🌳 11-13 새 스킬 68 — 행성 테마 · 항해 연계 · 시너지 · 보조 무기 전용 (여러 단계 칸은 그 행성 · +1 · +2 행성에 한 단계씩)
             { "t_line", 0 },
             { "e_moonv", 1 }, { "c_first", 1 }, { "e_chip", 1 }, { "v_launch", 1 },
             { "e_storm", 2 }, { "c_big", 2 }, { "t_rover", 2 }, { "v_legfuel", 2 },
             { "z_belt", 3 }, { "t_ore", 3 }, { "t_vein", 3 }, { "b_rock", 3 }, { "v_arrive", 3 }, { "v_chase", 3 }, { "y_weapval", 3 },
-            { "z_jup", 4 }, { "t_spot", 4 }, { "b_long", 4 }, { "v_sweep", 4 }, { "y_holeval", 4 },
-            { "z_sat", 5 }, { "t_ice", 5 }, { "c_frzx", 5 }, { "s_cell", 5 }, { "v_front", 5 }, { "y_dronecrit", 5 },
-            { "z_ura", 6 }, { "t_cryst", 6 }, { "c_shard", 6 }, { "b_echo", 6 }, { "v_reclaim", 6 }, { "y_chainval", 6 },
-            { "z_nep", 7 }, { "t_gust", 7 }, { "g_tri", 7 }, { "d_gate", 7 }, { "y_blastgate", 7 },
-            { "z_kui", 8 }, { "t_comet", 8 }, { "c_pierce", 8 }, { "e_relic", 8 },
-            { "z_oort", 9 }, { "t_knot", 9 }, { "b_knot", 9 }, { "y_holegate", 9 },
-            { "z_helio", 10 }, { "t_rev", 10 }, { "b_nova", 10 }, { "e_wave", 10 },
-            { "z_inter", 11 }, { "t_cal", 11 }, { "c_final", 11 }, { "e_final", 11 },
-            { "w_orb_p", 2 }, { "w_orb_q", 3 }, { "w_whip_p", 3 }, { "w_whip_q", 4 }, { "w_mine_p", 4 }, { "w_mine_q", 5 }, { "w_vac_p", 5 }, { "w_vac_q", 6 },
-            { "w_holo_p", 6 }, { "w_holo_q", 7 }, { "w_mag_p", 7 }, { "w_mag_q", 8 }, { "w_rail_p", 8 }, { "w_rail_q", 9 },
+            { "z_jup", 5 }, { "t_spot", 5 }, { "b_long", 5 }, { "v_sweep", 5 }, { "y_holeval", 5 },
+            { "z_sat", 7 }, { "t_ice", 7 }, { "c_frzx", 7 }, { "s_cell", 7 }, { "v_front", 7 }, { "y_dronecrit", 7 },
+            { "z_ura", 9 }, { "t_cryst", 9 }, { "c_shard", 9 }, { "b_echo", 9 }, { "v_reclaim", 9 }, { "y_chainval", 9 },
+            { "z_nep", 10 }, { "t_gust", 10 }, { "g_tri", 10 }, { "d_gate", 10 }, { "y_blastgate", 10 },
+            { "z_kui", 11 }, { "t_comet", 11 }, { "c_pierce", 11 }, { "e_relic", 11 },
+            { "z_oort", 12 }, { "t_knot", 12 }, { "b_knot", 12 }, { "y_holegate", 12 },
+            { "z_helio", 13 }, { "t_rev", 13 }, { "b_nova", 13 }, { "e_wave", 13 },
+            { "z_inter", 14 }, { "t_cal", 14 }, { "c_final", 14 }, { "e_final", 14 },
+            { "w_orb_p", 2 }, { "w_orb_q", 3 }, { "w_whip_p", 3 }, { "w_whip_q", 5 }, { "w_mine_p", 5 }, { "w_mine_q", 7 }, { "w_vac_p", 7 }, { "w_vac_q", 9 },
+            { "w_holo_p", 9 }, { "w_holo_q", 10 }, { "w_mag_p", 10 }, { "w_mag_q", 11 }, { "w_rail_p", 11 }, { "w_rail_q", 12 },
         };
         static readonly Dictionary<string, int[]> ProgressionSteps = new Dictionary<string, int[]>
         {
-            { "o_wide", new[] { 0, 1, 3, 6, 9 } },   // 🗺 11-13 맵 20단계 — 1~2 · 3~5 · 6~9 · 10~14 · 15~20 단계가 행성 순위 0 · 1 · 3 · 6 · 9 부터 (전 {0,0,1,2,2} 면 화성에서 최대)
-            { "m2_fuel", new[] { 2, 4, 6, 8 } },
-            { "m2_rate", new[] { 2, 3, 5, 7 } },
-            { "m2_pow", new[] { 1, 2, 4, 6 } },
-            { "m2_lens", new[] { 1, 2, 4, 6 } },
-            { "c_find", new[] { 2, 4, 6, 8, 10 } },
-            { "s_tanker", new[] { 3, 6, 9 } },
-            { "d_fix", new[] { 4, 7, 10 } },
-            { "m3_awk", new[] { 5, 6 } }
+            { "o_wide", new[] { 0, 1, 3, 9, 12 } },   // 🗺 11-13 맵 20단계 — 1~2 · 3~5 · 6~9 · 10~14 · 15~20 단계가 행성 순위 0 · 1 · 3 · 6 · 9 부터 (전 {0,0,1,2,2} 면 화성에서 최대)
+            { "m2_fuel", new[] { 2, 5, 9, 11 } },
+            { "m2_rate", new[] { 2, 3, 7, 10 } },
+            { "m2_pow", new[] { 1, 2, 5, 9 } },
+            { "m2_lens", new[] { 1, 2, 5, 9 } },
+            { "c_find", new[] { 2, 5, 9, 11, 13 } },
+            { "s_tanker", new[] { 3, 9, 12 } },
+            { "d_fix", new[] { 5, 10, 13 } },
+            { "m3_awk", new[] { 7, 9 } }
         };
         // 🪙 11-13 칸 값 기준 벌이 = 그 행성이 최전선일 때 판당 벌이 (봇 = 사장님 자동 조준 · pacing planet 8 · bal 20 으로 맞춤. 봇 실측 평균 340 · 6800 · 20만 · 180만 · 1400만 · 1.2억 · 4.8억 · 31억 · 100억 · 430억 · 2200억 · 8200억 — 소행성대~카이퍼는 실측의 약 2배로 둬 몫이 큼). 전 RegionBudget(고정 예산)는 실제 벌이와 달라 달 47판 벽 · 화성부터 판마다 20~50개 삼
-        public static readonly double[] RegionIncome = { 300, 3e3, 1.5e5, 3e6, 3e7, 2e8, 1e9, 5e9, 2e10, 7e10, 2.5e11, 8e11 };
+        public static readonly double[] RegionIncome = { 300, 3e3, 1.5e5, 3e6, 9.5e6, 3e7, 7.7e7, 2e8, 4.5e8, 1e9, 5e9, 2e10, 7e10, 2.5e11, 8e11 };   // 🪐 11-14 행성 15 — 케레스 · 유로파 · 타이탄은 앞뒤 사이(기하평균)
         // 🪙 11-13 그 행성 칸을 (봇 · 사람이 실제로 사는 몫만큼) 다 사는 데 드는 판 수 — 행성 5~20판 목표 (관문은 이 몫의 일부로 깸)
-        public static readonly double[] RegionShare = { 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };   // 🌳 11-13 9~12 로 늘려 봤으나 완납 104분 · 파산 6/20 (살 칸에 돈이 묶여 청구서를 놓침) → 8 그대로   // 11-13 10 → 8 (봇 bal 20: 끝 138 → 119분)
+        public static readonly double[] RegionShare = { 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };   // 🌳 11-13 9~12 로 늘려 봤으나 완납 104분 · 파산 6/20 (살 칸에 돈이 묶여 청구서를 놓침) → 8 그대로   // 11-13 10 → 8 (봇 bal 20: 끝 138 → 119분)
         public static double ArrivalRuns = 2;   // 🪙 11-13 새 행성 첫 도착 보상 (최근 판당 벌이 × 이 수 · 소행성대부터)
-        public static readonly double[] RegionBudget = { 250, 6000, 100000, 1500000, 10000000, 150000000, 2000000000, 15000000000, 80000000000, 300000000000, 1000000000000, 2500000000000 };   // 무한 궤도 칸 값에만 씀
-        public static readonly double[] RegionValueK = { 1, 1, 1, .95, .9, .85, .8, .75, .7, .65, .6, .55 };
+        public static readonly double[] RegionBudget = { 250, 6000, 100000, 1500000, 3870000, 10000000, 38700000, 150000000, 548000000, 2000000000, 15000000000, 80000000000, 300000000000, 1000000000000, 2500000000000 };   // 무한 궤도 칸 값에만 씀
+        public static readonly double[] RegionValueK = { 1, 1, 1, .95, .925, .9, .875, .85, .825, .8, .75, .7, .65, .6, .55 };   // 🪐 11-14 행성 15 (끼운 셋은 앞뒤 사이)
 
         public static bool EndlessNode(int i) => ProgressionZones.TryGetValue(Nodes[i].id, out int z) && z == EndlessZone;
         static int[][] tileZones;
@@ -246,31 +246,31 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>lv 에서 한 번 더 사려면 열려야 하는 행성 순위 (봇 · 시험 · 화면 공용)</summary>
         public static int PurchaseZone(int i, int lv) => LevelPlan.ContainsKey(Nodes[i].id) ? Math.Max(TileZone(i, 1), LevelZone(i, lv)) : lv >= BaseMax(i) && DeepZones.ContainsKey(Nodes[i].id) ? DeepZone(i, lv) : TileZone(i, NextTileAt(i, lv));
         public bool TileStageLocked(int i,int tile) => false;   // 화면(SweepHudBay)이 부름 · 인양 작업 잠금은 없앰
-        // 🪙 11-13 단계 칸 레벨별 해금 — 그 행성까지 살 수 있는 누적 레벨 (지구 · 달 · 화성 · 소행성대 · 목성 · 토성 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간). 지구 몫은 전과 같음 · 뒤 행성마다 한두 단계씩 (전 5칸 띠: 화성 · 목성에 몰림)
+        // 🪙 11-13 단계 칸 레벨별 해금 — 그 행성까지 살 수 있는 누적 레벨 (지구 · 달 · 화성 · 소행성대 · 케레스 · 목성 · 유로파 · 토성 · 타이탄 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간 — 11-14 끼운 셋은 앞 행성 값 그대로). 지구 몫은 전과 같음 · 뒤 행성마다 한두 단계씩 (전 5칸 띠: 화성 · 목성에 몰림)
         static readonly Dictionary<string, int[]> LevelPlan = new Dictionary<string, int[]>
         {   // 🌳 11-13 세분화 — 지구 ~ 목성 몫은 그대로 · 옛 마지막 단계를 토성 ~ 해왕성으로 당기고 그 뒤로 뒤 단계(곱하기)를 행성마다 2 ~ 5개 (전 c_pow 12 · c_spd 7 · c_rad 8 · c_fuel 10 · e_val 10 에서 끝)
-            { "c_pow",  new[] { 5, 6, 7, 8, 9, 10, 11, 12, 14, 17, 21, 26 } },
-            { "c_spd",  new[] { 1, 2, 3, 3, 4, 5, 6, 7, 9, 12, 16, 21 } },
-            { "c_rad",  new[] { 2, 3, 4, 4, 5, 5, 6, 7, 8, 10, 13, 16 } },
-            { "c_fuel", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16 } },
-            { "e_val",  new[] { 1, 2, 3, 4, 5, 5, 6, 7, 8, 10, 12, 14 } },
+            { "c_pow",  new[] { 5, 6, 7, 8, 8, 9, 9, 10, 10, 11, 12, 14, 17, 21, 26 } },
+            { "c_spd",  new[] { 1, 2, 3, 3, 3, 4, 4, 5, 5, 6, 7, 9, 12, 16, 21 } },
+            { "c_rad",  new[] { 2, 3, 4, 4, 4, 5, 5, 5, 5, 6, 7, 8, 10, 13, 16 } },
+            { "c_fuel", new[] { 1, 2, 3, 4, 4, 5, 5, 6, 6, 7, 8, 10, 12, 14, 16 } },
+            { "e_val",  new[] { 1, 2, 3, 4, 4, 5, 5, 5, 5, 6, 7, 8, 10, 12, 14 } },
         };
         // 🌳 11-13 세분화 뒤 단계 (LevelPlan 밖 칸) — 옛 최대 다음 단계부터 하나씩, 그 단계가 열리는 행성 순위
         static readonly Dictionary<string, int[]> DeepZones = new Dictionary<string, int[]>
         {
-            { "m2_pow",   new[] { 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 11 } },   // 4 → 18
-            { "m2_rate",  new[] { 6, 7, 8, 9, 10, 11 } },                               // 4 → 10
-            { "m2_lens",  new[] { 6, 7, 8, 9, 10, 11 } },                               // 4 → 10
-            { "m2_fuel",  new[] { 9, 10, 11 } },                                         // 4 → 7 (8 · 9 · 10 행성 뒤)
-            { "d_n",      new[] { 6, 8, 10 } },                                          // 8 → 11 드론
-            { "c_crit",   new[] { 6, 8, 10 } },                                          // 6 → 9
-            { "c_double", new[] { 7, 10 } },                                             // 5 → 7
-            { "d_reach",  new[] { 6, 8, 10 } },                                          // 5 → 8
-            { "d_mag",    new[] { 6, 8, 10 } },                                          // 5 → 8
-            { "b_pr",     new[] { 6, 8, 10 } },                                          // 6 → 9 블랙홀 흡입
-            { "b_cap",    new[] { 6, 7, 9, 11 } },                                       // 6 → 10 블랙홀 용량
-            { "b_br",     new[] { 7, 9, 11 } },                                          // 6 → 9 폭발 반경
-            { "s_speed",  new[] { 6, 8, 10 } },                                          // 4 → 7 블랙홀 빈도
+            { "m2_pow",   new[] { 7, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 14 } },   // 4 → 18
+            { "m2_rate",  new[] { 9, 10, 11, 12, 13, 14 } },                               // 4 → 10
+            { "m2_lens",  new[] { 9, 10, 11, 12, 13, 14 } },                               // 4 → 10
+            { "m2_fuel",  new[] { 12, 13, 14 } },                                         // 4 → 7 (8 · 9 · 10 행성 뒤)
+            { "d_n",      new[] { 9, 11, 13 } },                                          // 8 → 11 드론
+            { "c_crit",   new[] { 9, 11, 13 } },                                          // 6 → 9
+            { "c_double", new[] { 10, 13 } },                                             // 5 → 7
+            { "d_reach",  new[] { 9, 11, 13 } },                                          // 5 → 8
+            { "d_mag",    new[] { 9, 11, 13 } },                                          // 5 → 8
+            { "b_pr",     new[] { 9, 11, 13 } },                                          // 6 → 9 블랙홀 흡입
+            { "b_cap",    new[] { 9, 10, 12, 14 } },                                       // 6 → 10 블랙홀 용량
+            { "b_br",     new[] { 10, 12, 14 } },                                          // 6 → 9 폭발 반경
+            { "s_speed",  new[] { 9, 11, 13 } },                                          // 4 → 7 블랙홀 빈도
         };
         static int DeepZone(int i, int lv)
         {
