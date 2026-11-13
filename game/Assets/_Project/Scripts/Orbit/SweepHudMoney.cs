@@ -88,7 +88,29 @@ namespace SalvageRun.Orbit
             }
             GUI.color = Color.white;
         }
-        string scBannerTxt; int scPeek = -1;
+        string scBannerTxt, scBulkTxt; int scPeek = -1; float scBackT = -9;
+        void ScratchAll()
+        {   // 🎟 11-13 공짜 표 전부 — 한 장씩 사고 받고 · 결과는 한 줄로 · 당첨이 있으면 가장 높은 등수로 연출
+            int n = 0, wins = 0, best = -1, back = 0, lastWin = -1; double got = 0; int[] last = null;
+            while (sim.ScratchLeft > 0 && n < 99)
+            {
+                var g = sim.ScratchBuy(out int w); if (g == null) break; n++;
+                got += sim.ScratchClaim();
+                if (w >= 0) { wins++; if (best < 0 || w < best) { best = w; last = g; lastWin = w; } } else if (sim.ScratchText != null) back++;
+                if (best < 0) { last = g; lastWin = w; }   // 카드에는 가장 높은 당첨 표 (없으면 마지막 표)
+            }
+            if (n == 0) return;
+            scGrid = last; scWin = lastWin; scCoat = new bool[ScCells, ScCols * ScRows]; for (int c = 0; c < ScCells; c++) for (int b = 0; b < ScCols * ScRows; b++) scCoat[c, b] = true;
+            scDone = true; scDoneT = Time.unscaledTime; scPeek = -1; scRank = best; scGot = got;
+            scBulkTxt = n + Loc.T("장 · 당첨 ") + wins + Loc.T("장") + (got > 0 ? " · +" + KNum.Fmt(got) : "") + (back > 0 ? Loc.T(" · 다시 긁기 ") + back + Loc.T("장") : "");
+            if (best >= 0)
+            {
+                float now = Time.unscaledTime; scPow = (8 - best) / 8f; scBannerTxt = scBulkTxt; scBannerT = now; if (best <= 3) scFlashT = now;
+                OrbitSfx.Play(best <= 1 ? "jackpot" : best <= 4 ? "winmid" : "win", 1f); OrbitSfx.Play("coin", 0.7f); game.creditPulse = 1;
+                ScBurst(new Vector2(vw / 2, RefH / 2), Mathf.RoundToInt(16 + 170 * scPow * scPow), 180 + 280 * scPow, 300, new Color(1f, 0.87f, 0.58f), SweepGame.Amber, new Color(1f, 0.96f, 0.78f));
+            }
+            else { scBannerTxt = null; OrbitSfx.PlayPitch("tick", 0.6f, 0.7f); }
+        }
         void Scratch(Rect r, Event ev)
         {
             var S = sim.S;
@@ -203,7 +225,7 @@ namespace SalvageRun.Orbit
                             for (int i = 0; i < (scRank == 0 ? 280 : scRank == 1 ? 150 : scRank == 2 ? 70 : 35); i++) scParts.Add((new Vector2(Random.value * vw, -10 - Random.value * 300), new Vector2((Random.value - 0.5f) * 40, 120 + Random.value * 120), 3.5f, i % 2 == 0 ? new Color(1f, 0.87f, 0.58f) : SweepGame.Amber, 4 + Random.value * 3, 120));
                         }
                     }
-                    else OrbitSfx.PlayPitch("tick", 0.6f, 0.7f);
+                    else { OrbitSfx.PlayPitch("tick", 0.6f, 0.7f); if (sim.ScratchText != null) { scBackT = Time.unscaledTime; OrbitSfx.Play("supply", 0.6f); } }   // 🎟 11-13 꽝 · 다시 긁기 — 표가 돌아오는 게 보이게 (todo-content ⑱)
                 }
             }
             // 아래 — 사기 · 다 긁기 · 결과 · 표값
@@ -218,14 +240,16 @@ namespace SalvageRun.Orbit
             }
             else if (scDone)
             {   // 다 긁은 뒤 — 다음 표(미리보기)로
-                if (Bt(bb, Loc.T("<size=15>다음 표 보기</size>") + spT, btnC) || space) { scGrid = null; scDone = false; scRank = -1; scBannerTxt = null; OrbitSfx.Play("tick", 0.6f); }
+                if (Bt(bb, Loc.T("<size=15>다음 표 보기</size>") + spT, btnC) || space) { scGrid = null; scDone = false; scRank = -1; scBannerTxt = null; scBulkTxt = null; OrbitSfx.Play("tick", 0.6f); }
+                if (scBulkTxt != null && scRank < 0) Lbl(new Rect(r.x + 20, r.yMax - 50, 260, 36), "<size=12><color=#f3c8ff>" + scBulkTxt + "</color></size>", label);
             }
             else
             {   // 미리보기 — 사면 바로 이 표 (10-18 사장님 「다른 거 보기는 없애도 될 듯」 · 넘기기 단추 뺌)
+                if (can && sim.ScratchLeft >= 2 && Bt(new Rect(r.x + 20, r.yMax - 50, 190, 36), "<size=13>" + Loc.T("공짜 표 전부") + " · " + sim.ScratchLeft + Loc.T("장") + "</size>", btnC)) ScratchAll();   // 🎟 11-13 사장님 「공짜 복권 한 번에 다 까는 것」 (todo-content ⑲)
                 bool paidBuy = !can && Bt(new Rect(r.x + 20, r.yMax - 50, 190, 36), "<size=13>" + Loc.T("표 구매") + " · " + KNum.Fmt(sim.ScratchPrice) + "</size>", S.cash >= sim.ScratchPrice ? btnC : btnOffC) && S.cash >= sim.ScratchPrice;   // 💸 돈 내고 사기 — 왼쪽 아래 따로 (Space 로는 안 산다)
                 if (Bt(bb, buyTxt + (can ? spT : ""), can ? btnC : btnOffC) && can || space && can || paidBuy)
                 {
-                    var pk = sim.NextPeek; scGrid = sim.ScratchBuy(out scWin, paidBuy); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; scGot = 0; scRank = -1; scBannerTxt = null; scPeek = -1;
+                    var pk = sim.NextPeek; scGrid = sim.ScratchBuy(out scWin, paidBuy); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; scGot = 0; scRank = -1; scBannerTxt = null; scBulkTxt = null; scPeek = -1;
                     foreach (int c in pk) for (int b = 0; b < ScCols * ScRows; b++) scCoat[c, b] = true;   // 보고 산 칸은 열린 채로
                     OrbitSfx.Play("buy", 0.5f);
                 }
@@ -233,6 +257,14 @@ namespace SalvageRun.Orbit
             // 10-26 사장님 결정 8A — 맨 아래 결과 줄 뺌 (가운데 번쩍 · 표 아래 띠와 같은 말을 세 번 했다) · 다시 긁기 문구도 표 아래 띠로
             string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("공짜 표는 황금 잔해 · 가게에서");   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
             Lbl(new Rect(r.center.x + 142, r.yMax - 60, 200, 52), "<size=11><color=#c8bcd4>" + pr + "</color></size>", small);   // 11-07 밤 단추가 가운데로 와 그 오른쪽에
+            float bk = Time.unscaledTime - scBackT;   // 🎟 11-13 돌려받은 표 — 카드에서 「공짜 표 N장」 쪽으로 날아간다
+            if (bk < 0.9f)
+            {
+                float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(bk / 0.6f)); var to = new Vector2(r.center.x + 170, r.yMax - 34);
+                var p = Vector2.Lerp(card.center, to, t) + new Vector2(0, -80 * Mathf.Sin(t * Mathf.PI)); float sz = Mathf.Lerp(64, 18, t), al = bk < 0.6f ? 1 : 1 - (bk - 0.6f) / 0.3f;
+                GUI.color = new Color(1f, 0.7f, 0.86f, al); GUI.DrawTexture(new Rect(p.x - sz / 2, p.y - sz * 0.35f, sz, sz * 0.7f), white); Frame(new Rect(p.x - sz / 2, p.y - sz * 0.35f, sz, sz * 0.7f), new Color(1f, 0.87f, 0.58f, al), 1.5f); GUI.color = Color.white;
+                if (bk > 0.55f) Lbl(new Rect(to.x - 30, to.y - 44, 60, 24), "<size=16><b><color=#ffdf95>+1</color></b></size>", center);
+            }
         }
         float lpFlip = -9;
         /// <summary>🎟 아직 안 산 다음 표 — 은박 아홉 칸 중 미리 보이는 칸(1 · 투시경이면 2)만 그림이 보인다</summary>

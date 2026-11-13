@@ -3093,3 +3093,6 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 11단계부터 값 ×1.05 (단계마다)	From level 11: value ×1.05 (per level)
 화력 +4% (단계마다 곱한다)	Firepower +4% (multiplies per level)
 <size=12>로비로</size>	<size=12>Lobby</size>
+공짜 표 전부	All free tickets
+장 · 당첨 	 · wins 
+ · 다시 긁기 	 · retries 
