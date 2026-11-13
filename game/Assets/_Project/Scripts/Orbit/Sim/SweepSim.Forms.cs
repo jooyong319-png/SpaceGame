@@ -31,7 +31,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!AwkOwned || R == null || awakening || R.awkG >= 1) return;
             double speed = (1 + .5 * Lv("m3_awk")) * (Lv("m3_core") > 0 ? 1.25 : 1);
-            R.awkBudget = Math.Min(.2 * speed, R.awkBudget + Math.Max(0, R.t - R.awkBudgetAt) * .1 * speed);
+            R.awkBudget = Math.Min(.2 * speed, R.awkBudget + Math.Max(0, R.t - R.awkBudgetAt) * .05 * speed);   // ⚡ 11-13 사장님 「각성 게이지가 잘 차서 각성 축전 칸이 의미 없음」 충전 0.1 → 0.05 /초 (기본 10초 → 20초 · 축전 2단계면 10초)
             R.awkBudgetAt = R.t;
             double charge = Math.Min(v * speed, R.awkBudget);
             R.awkBudget -= charge;
