@@ -99,7 +99,7 @@ namespace SalvageRun.Orbit
                 if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);
                 GUI.color = new Color(1, 1, 1, fl);
                 bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
-                string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Need(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Need(need * sim.LoanMultNow) + "</color>" : "<color=#7fcfe0>" + KNum.Need(need) + Loc.T(" 부족</color>")) : can ? "" : !(due || S.billDue <= 1) ? "<color=#7fcfe0>" + KNum.Need(need) + Loc.T(" 부족</color>") : (sim.LoansLeft <= 0 ? Loc.T("<color=#7fcfe0>대출 3회 소진</color>") : Loc.T("<color=#7fcfe0>마지막 할부는 대출 불가</color>"));   // 11-07 기한 전엔 대출 단추가 꺼져 있어 「한도 부족」이 거짓말이었다   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
+                string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Need(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Need(need * sim.LoanMultNow) + "</color>" : "") : can ? "" : !(due || S.billDue <= 1) ? "" : (sim.LoansLeft <= 0 ? Loc.T("<color=#7fcfe0>대출 3회 소진</color>") : Loc.T("<color=#7fcfe0>마지막 할부는 대출 불가</color>"));   // 11-07 기한 전엔 대출 단추가 꺼져 있어 「한도 부족」이 거짓말이었다   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
                 if (paidT <= 0) Lbl(new Rect(x - 6, y0 + 224, w + 12, 18), "<size=11>" + foot + "</size>", center);
                 GUI.color = Color.white;
             }

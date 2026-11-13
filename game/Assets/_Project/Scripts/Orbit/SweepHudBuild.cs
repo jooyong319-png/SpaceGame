@@ -32,7 +32,6 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0f, 0f, 0f, 0.35f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 4, r.width, r.height), white);
             GUI.color = new Color(0.043f, 0.07f, 0.125f, 0.86f); GUI.DrawTexture(r, white); Frame(r, new Color(0.17f, 0.24f, 0.36f), 1); GUI.color = Color.white;
             Lbl(new Rect(r.x + 10, r.y + 4, 80, 20), "<size=14><color=#e8f1fb>" + Loc.T("계열") + "</color></size>", label);
-            Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 18), "<size=10><color=#8a97ad>" + Loc.T("3 · 6 · 9점 보너스") + "</color></size>", cost);
             var order = new int[SweepSim.FamCount]; for (int i = 0; i < order.Length; i++) order[i] = i;
             System.Array.Sort(order, (a, b) => p[b] != p[a] ? p[b].CompareTo(p[a]) : a.CompareTo(b));
             float y = r.y + 26; int hov = -1; float hovY = 0; var mp = Event.current.mousePosition;

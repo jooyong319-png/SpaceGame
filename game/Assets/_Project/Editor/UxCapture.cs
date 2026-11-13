@@ -78,9 +78,9 @@ namespace SalvageRun.EditorTools
                     case 0: SetupMid(g); wait = 2.0; break;
                     case 1: Shot("00-cockpit"); wait = 0.3; break;                                            // ⓪ 조종실 — 청구서 판
                     case 2: h.Go(); g.autoMode = true; Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 3.0; break;
-                    case 3: s.R.fuel = s.R.max = 90; s.R.volley = 0.6; s.R.awkG = 0.45; wait = 0.5; break;   // ① 출동 중 HUD — 게이지 차는 중
+                    case 3: s.R.fuel = s.R.max = 90; s.R.volley = 0.6; s.R.awkG = 0.45; s.R.chain = 45; s.R.chainT = 30; wait = 0.5; break;   // ① 출동 중 HUD — 게이지 차는 중
                     case 4: Shot("01-run-hud"); wait = 0.3; break;
-                    case 5: s.R.volley = 1; s.R.fuel = 14; wait = 0.5; break;                                 // ② 전탄 준비 · 연료 얼마 안 남음
+                    case 5: s.R.volley = 1; s.R.fuel = 14; s.R.chainT = 30; wait = 0.5; break;                                 // ② 전탄 준비 · 연료 얼마 안 남음
                     case 6: Shot("02-run-ready"); wait = 0.3; break;
                     case 7: s.R.fuel = 0.05; wait = 3.0; break;                                               // ③ 결산 — 연료가 다해 판이 끝난다
                     case 8: if (h.flow != 1) { log.AppendLine("forced OnRunEnd flow=" + h.flow + " over=" + s.R.over); h.OnRunEnd(); } Shot("03-result-early"); wait = 4.5; break;
@@ -96,6 +96,9 @@ namespace SalvageRun.EditorTools
                     case 18: SetupShield(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
                     case 19: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;
                     case 20: log.AppendLine("shield: gateReady " + s.GateReady + " hasGate " + s.HasGate + " over " + s.R.over); Shot("07-gate-shield"); wait = 0.3; break;
+                    case 21: SetupMid(g); wait = 1.5; break;                                                  // ⑩ 복권 창 — 공짜 표 여럿
+                    case 22: s.S.freeTix = 3; h.lottoOpen = true; wait = 1.2; break;
+                    case 23: Shot("10-lotto"); wait = 0.3; break;
                     default:
                         File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n");
                         Finish(0); return;

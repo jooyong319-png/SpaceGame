@@ -65,10 +65,10 @@ namespace SalvageRun.Orbit
                 chainPopT -= UiDt;
                 var cg = new Rect(vw - 150, 38, 138, 50);
                 if (evWarnT > 0 || cBigChain && cBigT > 0) goto chainDone;                                      // 10-10 사건 예고 띠 밑에서 숫자가 줄무늬 사이로 비쳤다 — 띠가 있는 2초는 쉼
-                GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.85f * Mathf.Min(1, (float)R.chainT * 3)); GUI.DrawTexture(cg, white);
-                Frame(cg, new Color(1f, 0.76f, 0.35f, (0.25f + 0.5f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
+                GUI.color = new Color(0.03f, 0.04f, 0.07f, 0.97f * Mathf.Min(1, (float)R.chainT * 3)); GUI.DrawTexture(cg, white);
+                Frame(cg, new Color(1f, 0.76f, 0.35f, (0.5f + 0.4f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
                 GUI.color = new Color(1, 1, 1, Mathf.Min(1, (float)R.chainT * 3));
-                Lbl(new Rect(cg.x + 8, cg.y + 4, 60, 18), Loc.T("<size=11><color=#8a93a3>연쇄</color></size>"), label);
+                Lbl(new Rect(cg.x + 8, cg.y + 4, 60, 18), Loc.T("<size=11><color=#c4cfdf>연쇄</color></size>"), label);
                 int popSz = Mathf.RoundToInt(6 * Mathf.Clamp01(chainPopT / 0.6f));   // 11-01 시안 2 — 숫자는 고비를 넘을 때만 튄다 (매번 튀면 눈이 피곤)
                 Lbl(new Rect(cg.x + 8, cg.y - 3 - popSz / 2, cg.width - 16, 32 + popSz), "<size=" + (17 + tier + popSz) + "><b><color=#ffdf95>" + R.chain + "</color></b></size>", cost);
                 {   // 다음 고비까지 남은 양
@@ -213,6 +213,7 @@ namespace SalvageRun.Orbit
 
         void Pops()
         {
+            if (flow == 1 || resultT > 0) return;   // 결산이 뜨면 판 끝 숫자는 숨긴다
             foreach (var p in game.pops)
             {
                 Vector3 sp = game.WorldToScreen(game.PxToWorld(p.px.x, p.px.y));
