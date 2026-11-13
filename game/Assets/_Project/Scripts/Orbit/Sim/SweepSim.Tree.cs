@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit.Sim
         public double CostOf(int i, int l) => CostAt(i, l);                   // 봇 · 시험용 — 지금 상태에서 i 칸 l 단계 값
         double CostAt(int i, int l) => ScheduledCost(i, l);
         // 💸 10-17 사장님 「구매할수록 점점 비싸지게」 — 이번 회사에서 산 단계 수만큼 모든 칸 값이 오른다 (벌이가 곱으로 불어나 값을 앞지르던 것)
-        public static double InflateK = 0.002;   // 💸 11-10 사장님 「스킬 값이 너무 싸짐 · 다 찍힘」 → 물가 다시 켬 0.2% (봇 bal 20: 끝 147 → 187분 · 파산 2.0 → 3.0 · 20/20 완주)   // 💸 11-08 사장님 「스킬 비싸지는 건 빼도 될 것 같다」 — 물가 상승 끔 (전 0.008 · 10-19 0.012 → 0.008)
+        public static double InflateK = 0.001;   // 🪙 11-13 0.002 → 0.001 (칸 값이 행성 벌이를 따라가니 물가는 얕게 · 봇 bal 20 끝 138 → 119분 · 같이 바꿈) · 💸 11-10 사장님 「스킬 값이 너무 싸짐 · 다 찍힘」 → 물가 다시 켬 0.2% (봇 bal 20: 끝 147 → 187분 · 파산 2.0 → 3.0 · 20/20 완주)   // 💸 11-08 사장님 「스킬 비싸지는 건 빼도 될 것 같다」 — 물가 상승 끔 (전 0.008 · 10-19 0.012 → 0.008)
         double Inflation { get { if (infS != S) { infS = S; infN = -1; } if (infN < 0) { infN = 0; foreach (var v in S.lv) infN += Math.Max(0, v); } return Math.Pow(1 + InflateK, infN); } }
         int infN = -1; object infS;
         public static double DroneCostK = 2.5, BhCostK = 2.5;                    // 💰 09-27 밤 사장님 「드론이 센 건 드론 칸 값을, 블랙홀도」 — 드론 · 블랙홀 줄 칸 값 배수
@@ -80,7 +80,7 @@ namespace SalvageRun.Orbit.Sim
         }
         // 🪐 행성 구역 (09-24 사장님 6·21번 「지구에선 여기까지 · 다 찍어야 다음 행성」) — 칸마다 구역(= 항로 순위).
         //    구역은 첫 가격으로 나누고 부모보다 앞설 수 없다. 항로 칸은 앞 행성 구역. 핵심 · 무한 · 네 번째 고리는 「다 찍기」에서 뺀다
-        public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
+        // 🧹 11-13 못 쓰는 ZoneCost 지움
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
         public static int[] Zone

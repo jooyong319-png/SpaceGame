@@ -41,8 +41,9 @@ namespace SalvageRun.Orbit.Sim
             if(rank==11)S.voyageComplete=true;
             int bit=1<<rank;if((S.voyageArrivalMask&bit)!=0)return;
             S.voyageArrivalMask|=bit;
-            if(rank>=3) {double reward=RegionBudget[rank]*1.8;S.cash+=reward;Audit("arrival_reward",reward,"rank="+rank);}
+            if(rank>=3) {double reward=Math.Round(Math.Max(0,S.runAvg)*ArrivalRuns);S.cash+=reward;Audit("arrival_reward",reward,"rank="+rank);}   // 🪙 11-13 도착 보상 = 최근 판당 벌이 2판치 (전 RegionBudget × 1.8 — 실제 벌이의 3~30배라 도착 → 몰아 사기 → 다음 관문이 줄줄이)
             RecoverRegionalParts(rank);
+            if(rank>=1&&rank<=7&&!WeaponFull)Emit(SwEv.Pop,EX,EY-110,0,4,Loc.En?"Side weapon unlocked":"보조 무기 해금");   // 🔫 11-13 C안 행성에 닿을 때마다 보조 무기 하나
             Audit("voyage_arrival",0,"rank="+rank);
         }
         void AdvanceExpedition(SweepRun r)

@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit.Sim
         public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Rank + 1]].name : "";
         // Calibrated against fixed per-region builds (tools/pacing progression-bench).
         // Campaign bosses do not grow because the player upgraded before seeing them.
-        public static readonly double[] CampaignGateHp = { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 };
+        public static readonly double[] CampaignGateHp = { 150, 250, 9000, 90000, 250000, 300000, 350000, 400000, 400000, 450000, 500000 };   // 🛰 11-13 칸 값 재조정 뒤 최소 조정 (pacing probe · planet): 화성~목성은 그 행성 다 산 화력 기준으로 올림 (전 1800 · 6500 · 28000 은 화력의 1/10~1/50 이라 한 판에 깸) · 지구 · 달은 낮춤 (판마다 다시 깨느라 달에 머물 시간이 없었음) · 토성부터는 완만하게 (뒤 행성은 화력이 행성당 ×1.3~2 만 커서 가파르면 지나온 관문만 깨다 판이 끝나는 벽) · 전 { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 }
         public int GateMax
         {
             get
@@ -36,6 +36,7 @@ namespace SalvageRun.Orbit.Sim
                     S.gateMax = S.gateMax > 0 ? Math.Min(S.gateMax, want) : want;
                     S.gateLines = 0; S.gateBalanceVersion = 1;
                 }
+                if (S.gateBalanceVersion < 2) { S.gateMax = want; S.gateLines = 0; S.gateBalanceVersion = 2; }   // 🛰 11-13 관문표 바뀜 — 최전선 관문을 새 표로
                 if (S.gateMax <= 0) S.gateMax = want;
                 return (int)Math.Min(2e9, Math.Round(S.gateMax));
             }

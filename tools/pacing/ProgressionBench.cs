@@ -36,6 +36,7 @@ static class ProgressionBench
             int i = SweepSim.NodeAt(id); if (i < 0) continue;
             for (int tile = 1; tile <= SweepSim.Tiles(i); tile++)
                 if (SweepSim.TileZone(i, tile) <= rank) sim.S.lv[i] = SweepSim.TileLv(i, tile);
+            if (SweepSim.LevelPlanned(i)) { int lv = 0; while (lv < SweepSim.Nodes[i].max && SweepSim.LevelZone(i, lv) <= rank) lv++; sim.S.lv[i] = lv; }   // 🪙 11-13 단계 칸은 레벨별 해금표대로
         }
         return new SweepSim(sim.S, sim.M, seed);
     }
