@@ -345,13 +345,13 @@ namespace SalvageRun.Orbit
                 else mw = !hud.lobby && sim.S.overdue && !sim.M.cleanReady ? "due" : "cockpit";
                 OrbitMusic.Want(mw);
             }
+            PerfSw.Restart();                                                   // ⏱ 11-13 조종실(IdleTick)에서도 여기서 잰다 — 전엔 출동 중에만 재시작해 렌더 · vsync 대기까지 simMs 로 잡혔다(15ms)
             if (!sim.R.over)
             {
                 float sdt = dt * timeScale;
                 if (hud != null && hud.launchT > 0) sdt = 0;                   // 🚀 출발 연출 중 — 판은 아직
                 // ⏯ 10-10 사장님 — 연출용 멈칫(히트스톱) · 「케슬러!」 슬로모션 빼기. 남는 멈춤은 무전 · 대화와 창 벗어났을 때뿐 (번쩍임 · 흔들림은 그대로)
                 int steps = Mathf.Max(1, Mathf.CeilToInt(sdt / 0.03f));
-                PerfSw.Restart();
                 if (sdt > 0) { for (int i = 0; i < steps; i++) sim.Tick(sdt / steps, aimPx.x, aimPx.y, aimOn, holdOn || castPending); castPending = false; }   // 히트스톱 중에 누른 것도 멈춤이 풀리면 열린다
             }
             else { sim.IdleTick(dt); castPending = false; }             // 조종실 창밖 — 궤도는 계속 돈다

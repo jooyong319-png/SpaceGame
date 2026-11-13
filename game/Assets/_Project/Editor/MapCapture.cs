@@ -77,7 +77,8 @@ namespace SalvageRun.EditorTools
             if (rank > 0) { L("c_rad", 2 + rank / 2); L("c_pow", 3); L("d_n", 1 + rank / 3); L("b_n", 1); L("b_tank", 1); }   // 범위 · 드론 · 블랙홀이 보이게
             foreach (string key in new[] { "dlg:bay", "dlg:shop", "dlg:stock", "dlg:fuel", "dlg:gate", "tour:done", "g:yoon0", "dlg:pro1", "dlg:pro2" }) s.M.flags.Add(key);
             s.Preview();
-            var h = g.hud; h.lobby = false; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.lottoOpen = false;
+            var h = g.hud; h.DlgReset();   // 💬 11-13 앞 판(03 연쇄)에서 밀린 대사가 남아 04 출동을 막고 조종실이 찍혔다
+            h.lobby = false; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.lottoOpen = false;
             foreach (string field in new[] { "tutId", "dlgId" }) { var fi = typeof(SweepHud).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic); if (fi != null) fi.SetValue(h, null); }
             h.GoFlow(2);
         }
@@ -93,7 +94,7 @@ namespace SalvageRun.EditorTools
             double dt = EditorApplication.timeSinceStartup - time0; double fps = dt > 0 ? (Time.frameCount - frame0) / dt : 0;
             var s = g.sim; int alive = 0; foreach (var d in s.R.junk) if (!d.dead) alive++;
             log.AppendLine(name + "\twiden=" + s.Widen.ToString("0.000") + "\tBo=" + s.Bo.ToString("0") + "\tview=" + s.ViewHalf.ToString("0.00") + "\tMapK=" + s.MapK.ToString("0.00")
-                + "\ttarget=" + s.JunkTarget + "\talive=" + alive + "\tfps=" + fps.ToString("0.0") + "\tsimMs=" + SweepGame.PerfSim.ToString("0.00") + "\tdrawMs=" + SweepGame.PerfDraw.ToString("0.00") + "\tfx=" + SweepGame.PerfFxN);
+                + "\ttarget=" + s.JunkTarget + "\talive=" + alive + "\tfps=" + fps.ToString("0.0") + "\tsimMs=" + SweepGame.PerfSim.ToString("0.00") + "\tdrawMs=" + SweepGame.PerfDraw.ToString("0.00") + "\tfx=" + SweepGame.PerfFxN + "\tinRun=" + (!s.R.over));   // 출동 화면이 아니면 inRun=False
         }
 
         static void Tick()
