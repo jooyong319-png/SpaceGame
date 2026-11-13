@@ -464,7 +464,7 @@ namespace SalvageRun.Orbit
         /// <summary>📐 카메라 기준 크기 — 16:10 이상 화면의 세로 반폭. 좁은 화면(4:3)은 실제 카메라가 NarrowK 배 넓다.
         /// 효과 · 포대 · 계기판은 이 기준으로 그린다 (화면 글자 칸 960×600 과 맞게) — 09-29 화면 비율 검사</summary>
         public float OrthoBase = 6f; public static float NarrowK = 1f;
-        public void TestWidenReveal(double fromWiden) { OrthoBase = (float)sim.ViewHalfAt(fromWiden); JunkVis = (float)System.Math.Sqrt(System.Math.Max(1, sim.ViewHalfAt(fromWiden) / sim.ViewHalfAt(1))); widenRevealT = 1.4f; }   // 에디터 시험용 · 확장 뒤 첫 출동 — 넓어짐 연출 (11-09 스킬 미리보기 촬영)
+        public void TestWidenReveal(double fromWiden) { OrthoBase = (float)sim.ViewHalfAt(fromWiden); JunkVis = (float)System.Math.Pow(System.Math.Max(1, sim.ViewHalfAt(fromWiden) / sim.ViewHalfAt(1)), SweepSim.RadPow); widenRevealT = 1.4f; }   // 에디터 시험용 · 확장 뒤 첫 출동 — 넓어짐 연출 (11-09 스킬 미리보기 촬영)
         bool wasInRun; double lastWiden = -1; float widenRevealT;   // 📷 확장 뒤 첫 출동 연출
         /// <summary>🗺 11-13 잔해 그림 배율 — sim.RadK 를 카메라처럼 부드럽게 따라간다 (맵이 넓어지면 잔해도 조금 커져 점이 되지 않게)</summary>
         public float JunkVis = 1f;

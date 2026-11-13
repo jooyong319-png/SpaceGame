@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit.Sim
         public const double GateVis = 1.7;                                      // 🛰 관문 그림 배율 — 판정 반지름도 같이 (10-25 사장님 「보스 타격 범위가 안 맞네」 · 그림만 1.7배였다)
         public const double GateHitR = 2.1;                                      // 판정은 그림 몸통에 맞춰 — 1.7배로는 몸통 가장자리가 남았다 (관문 그림은 둘레 빈칸이 다른 잔해보다 적다)
         public static double SigVis(int sig) => sig == GenSig ? 1.5 : sig == 2 ? 1.9 : sig == 3 || sig == 6 ? 1.5 : sig == 9 ? 0.7 : 1;   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 — 그림 · 판정 같이 (10-26 사장님 결정 4A · 전엔 그림만)
-        public static double Rad(Junk d) => Types[d.k].r * JunkK * (d.sig == GateSig ? GateHitR : SigVis(d.sig));   // 🗺 11-13 JunkK — 맵이 넓어지면 잔해도 (판정 · 그림 같이)
+        public static double Rad(Junk d) => Types[d.k].r * JunkK * (d.sig == GateSig ? GateHitR * GateSz : SigVis(d.sig));   // 🗺 11-13 JunkK — 맵이 넓어지면 잔해도 (판정 · 그림 같이)
         public const double GateK = 25;                                          // 관문 체력 = 큰 잔해 × GateK 와 한 판 피해 × GateRuns 중 큰 쪽 (첫 관문은 GateK0 · GateRuns0) · 11-09 옛 주석 「× 60」을 고침
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool AbyssRun => M.endless && R != null && R.abyss && !R.clean && !R.over;   // 🕳 11-10 무한 궤도 5층마다 심연 관문

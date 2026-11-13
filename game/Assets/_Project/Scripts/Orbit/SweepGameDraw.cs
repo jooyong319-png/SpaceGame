@@ -110,7 +110,7 @@ namespace SalvageRun.Orbit
         void GateDieFx(Vector3 at, int grp, bool last, float rot)
         {
             var px = GatePx(sim.Rank); if (px == null) return;
-            float size = (float)SweepSim.Types[SweepSim.Big].r * 2.6f / PxPerUnit * KindVis[SweepSim.Big] * 1.3f * (float)SweepSim.GateVis;
+            float size = (float)SweepSim.Types[SweepSim.Big].r * 2.6f / PxPerUnit * KindVis[SweepSim.Big] * 1.3f * (float)(SweepSim.GateVis * SweepSim.GateSz);
             var col = sim.GateMulti ? GateCols[Mathf.Clamp(grp, 0, 2)] : GateCols[0];
             var sr = Make(px, at, 1f, Color.white, 118); sr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, px.bounds.size.x); sr.transform.rotation = Quaternion.Euler(0, 0, rot * Mathf.Rad2Deg);
             var ow = Resources.Load<Sprite>("gate_ol/gate_" + Mathf.Clamp(sim.Rank, 0, 10) + "_olw"); SpriteRenderer ol = null;
@@ -192,7 +192,7 @@ namespace SalvageRun.Orbit
                 c.a = (float)d.fade * (crowd > 0 && (d.k == SweepSim.Chip || d.k == SweepSim.Sat) && d.att == Att.None && d.sig == 0 && dh <= 0 ? 1 - 0.3f * crowd : 1);
                 v.color = c;
                 float r = (float)SweepSim.Types[d.k].r * JunkVis;
-                float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (dh > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == SweepSim.GateSig ? (float)SweepSim.GateVis : (float)SweepSim.SigVis(d.sig));   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 · 🛰 관문은 큰 잔해의 세 배 남짓   // 그림은 둘레가 비어 있어 1.3배
+                float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (dh > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == SweepSim.GateSig ? (float)(SweepSim.GateVis * SweepSim.GateSz) : (float)SweepSim.SigVis(d.sig));   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 · 🛰 관문은 큰 잔해의 세 배 남짓   // 그림은 둘레가 비어 있어 1.3배
                 if (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel)) size *= 1.6f; if (d.convoy && d.k == SweepSim.Big) size *= 1.25f;   // 🚚 10-19 사장님 「끌고 가는 연료 · 금고를 크게」
                 v.transform.localScale = new Vector3(size / Mathf.Max(0.01f, s.bounds.size.x), size / Mathf.Max(0.01f, s.bounds.size.x) * (px == null && d.k == SweepSim.Fuel ? 1.6f : 1f), 1);
                 v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg + (hk > 0 ? Mathf.Sin(hk * Mathf.PI) * 12f * ((d.id & 1) == 0 ? 1f : -1f) : 0f));

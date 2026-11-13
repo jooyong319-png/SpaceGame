@@ -376,7 +376,9 @@ namespace SalvageRun.Orbit.Sim
         public double AreaAt(double widen) { var o = Orbits[S.orbit]; double b = BoAt(widen); return (b * b - o.bi * o.bi) / (o.bo * o.bo - o.bi * o.bi); }   // 오늘 기본 띠(폭 1) 넓이 대비
         /// <summary>🗺 맵 배율 — 카메라 크기 ÷ 폭 1 일 때 (1 미만은 1). 무기 범위는 √ 만큼(RadK) · 드론 거리 · 블랙홀 용량은 그대로(MapK) 키운다</summary>
         public double MapK { get { MapCalc(); return mapK; } }
-        public double RadK => Math.Sqrt(MapK);
+        public double RadK => Math.Pow(MapK, RadPow);
+        public const double RadPow = 0.3;   // 🗺 11-13 √ → 0.3제곱 · 최대 맵에서 잔해 · 범위가 화면에서 더 작게 (빽빽함 줄이기 · 판정 · 그림 같이)
+        public static double GateSz = 1;   // 🗺 11-13 작은 맵(폭 1 미만)에선 관문도 카메라만큼 작게 · 지구를 덮지 않게
         /// <summary>🗺 잔해 판정 · 그림 배율 — Rad(d) 가 정적이라 sim 이 계산할 때마다 넣는다 (게임은 이 값으로 부드럽게 따라간다)</summary>
         public static double JunkK = 1;
         public static readonly int[] JunkDens = { 80, 82, 85, 88, 90, 93, 96, 100, 104, 108, 112, 116 };   // 🗺 행성 순위별 — 오늘 기본 띠 넓이에 들어가는 잔해 수 (지구 새 게임 33개 · 끝 1000개)
@@ -398,7 +400,7 @@ namespace SalvageRun.Orbit.Sim
                 mapMul = oldMul * Math.Min(1, Math.Pow((double)oldN / mapN, DensPow));
                 mapK = Math.Max(1, ViewHalfAt(w) / ViewHalfAt(1));
             }
-            JunkK = Math.Sqrt(mapK);
+            JunkK = Math.Pow(mapK, RadPow); GateSz = MapLegacy ? 1 : Math.Pow(Math.Min(1, ViewHalfAt(Widen) / ViewHalfAt(1)), 2.5);
         }
         /// <summary>🔧 시험용 — 11-12까지 맵 규칙(폭 1 시작 · 잔해 50~300 · 범위 배율 없음)으로 봇 비교. 환경 변수 SWEEP_MAP_OLD=1 (게임에선 늘 꺼짐)</summary>
         public static bool MapLegacy = Environment.GetEnvironmentVariable("SWEEP_MAP_OLD") == "1";
