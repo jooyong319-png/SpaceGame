@@ -131,8 +131,8 @@ namespace SalvageRun.Orbit
                 if (id >= 0 && ItemTex(id) != null) GUI.DrawTexture(ic, ItemTex(id)); else DashFrame(ic, new Color(0.25f, 0.28f, 0.33f));
                 string slotTx = "<size=10><b><color=" + InkHex + ">" + SlotTxt(i) + "</color></b></size>";
                 float slotW = label.CalcSize(new GUIContent(slotTx)).x;   // 🌐 칸 이름 폭만큼 부품 이름을 민다 (영어 Launcher 는 길다)
-                Lbl(new Rect(r.x + 46, r.y - 1, slotW + 4, 20), slotTx, label);
-                if (id < 0) { Lbl(new Rect(r.x + 46, r.y + 17, r.width - 50, 18), Loc.T("<size=12><color=#3f4652>비어 있음</color></size>"), label); continue; }
+                Lbl(new Rect(r.x + 46, r.y + (id < 0 ? 9 : -1), slotW + 4, 20), slotTx, label);
+                if (id < 0) continue;   // 11-14 「비어 있음」 다섯 번 뺌 — 점선 빈 칸이 같은 말을 한다
                 var d = Parts.Defs[id];
                 float nmX = Mathf.Max(100, 46 + slotW + 8);
                 Lbl(new Rect(r.x + nmX, r.y - 1, r.width - nmX - 4, 20), Fit("<b><color=#" + ColorUtility.ToHtmlStringRGB(RarCol[d.rar]) + ">" + d.name + "</color></b>", 12, r.width - nmX - 6, label, 9), label);   // 10-10 영어 「Kessler's Gold Tooth」가 칸을 넘었다

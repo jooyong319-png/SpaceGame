@@ -720,7 +720,7 @@ namespace SalvageRun.Orbit
                 string zs = sim.HasGate && !sim.GateReady
                     ? "<color=#ffb36b>" + sim.GateLockReason + "</color>"
                     : sim.HasGate
-                    ? "<color=#8a93a3>" + Loc.T("</color> 행성별 단계 해금 · <color=#ffb36b>🛰 ") + " " + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
+                    ? "<color=#ffb36b>🛰 " + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
                     : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>· 마지막 행성 · 한도 없음</color></size>");
                 {   // 🧮 11-07 다듬기 5 — 사장님 「찍을 게 없다」 → 지금 살 수 있는 칸 · 행성 한도로 잠긴 칸 수를 윗줄에 (칸마다 이유는 말풍선에 이미 있다)
                     if (bayCntFrame != Time.frameCount) { bayCntFrame = Time.frameCount; bayCanN = 0; bayCapN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var ns = sim.State(i); if (ns == NodeSt.Can) bayCanN++; else if (ns == NodeSt.Locked && sim.CapLocked(i)) bayCapN++; } }   // 한 프레임에 한 번만 (OnGUI 는 이벤트마다 여러 번 돈다)

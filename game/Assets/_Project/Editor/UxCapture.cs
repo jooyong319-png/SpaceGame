@@ -1,0 +1,115 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using SalvageRun.Orbit;
+using SalvageRun.Orbit.Sim;
+
+namespace SalvageRun.EditorTools
+{
+    // 👀 11-14 직관성 점검 촬영 — 배치 모드용 (SALVAGE_UI_QA=1 · 저장 안 함 · 끝나면 Exit). Builds/ux-1114/<UX_OUT 또는 shots>
+    //    출동 중 HUD(연료 · 전탄 · 각성 · AUTO) · 결산 · 무기고(보조 무기 셋) · 정비고 전체(줌 아웃) · 관문 방어막
+    //    Unity.exe -batchmode -projectPath game -executeMethod SalvageRun.EditorTools.UxCapture.Run
+    [InitializeOnLoad]
+    public static class UxCapture
+    {
+        const string Active = "salvage.ux.capture", SubKey = "salvage.ux.sub";
+        static int step; static double next;
+        static readonly System.Text.StringBuilder log = new System.Text.StringBuilder();
+        static string Output => Path.GetFullPath(Path.Combine(Application.dataPath, "../../Builds/ux-1114/" + SessionState.GetString(SubKey, "shots")));
+        static UxCapture() { if (SessionState.GetBool(Active, false)) EditorApplication.update += Tick; }
+        public static void Run()
+        {
+            if (!SweepGame.IsUiAudit) throw new Exception("Set SALVAGE_UI_QA=1 for isolated, non-saving capture");
+            string sub = Environment.GetEnvironmentVariable("UX_OUT"); SessionState.SetString(SubKey, string.IsNullOrEmpty(sub) ? "shots" : sub);
+            Directory.CreateDirectory(Output); SessionState.SetBool(Active, true);
+            step = 0; next = 0; EditorApplication.update -= Tick; EditorApplication.update += Tick;
+            EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+            AspectTour.SetSize(1280, 720);
+            EditorApplication.EnterPlaymode();
+        }
+        static void Shot(string n) { ScreenCapture.CaptureScreenshot(Path.Combine(Output, n + ".png")); log.AppendLine(n); }
+        static void Set(SweepHud h, string field, object v) { var fi = typeof(SweepHud).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public); if (fi != null) fi.SetValue(h, v); else log.AppendLine("no field " + field); }
+        static void Clean(SweepGame g)
+        {
+            var h = g.hud; h.DlgReset();
+            h.lobby = false; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.lottoOpen = false;
+            Set(h, "tutId", null); Set(h, "dlgId", null);
+        }
+        static readonly string[] Flags = { "dlg:bay", "dlg:shop", "dlg:stock", "dlg:fuel", "dlg:gate", "tour:done", "g:yoon0", "dlg:pro1", "dlg:pro2" };
+        /// <summary>중반 회사 — 소행성대까지 · 보조 무기 셋 · 전탄 · 작살 각성 · AUTO</summary>
+        static void SetupMid(SweepGame g)
+        {
+            Loc.SetLang(false);
+            var s = new SweepSim(null, null, 114); g.sim = s;
+            int rank = 3; for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
+            s.S.orbit = SweepSim.OrbitOrder[rank];
+            s.S.bill = 3; s.S.billDue = 9; s.S.runs = 12; s.S.hired = true; s.S.cash = 1e6;
+            void L(string id, int v) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); else log.AppendLine("no node " + id); }
+            L("w_hub", 1); L("w_orb", 1); L("w_whip", 1); L("w_holo", 1); L("v_volley", 3); L("d_n", 3); L("q_auto", 1); L("c_rad", 2); L("c_pow", 3); L("o_wide", 4);
+            L("f_harpoon", 1); L("fh_a", 1); L("fh_b", 1); L("fh_x", 1);
+            foreach (string key in Flags) s.M.flags.Add(key);
+            s.Preview(); Clean(g); g.hud.GoFlow(2);
+            log.AppendLine("mid: weapons " + s.OwnedWeapons + " volley " + s.VolleyOn + " awk " + s.AwkOwned);
+        }
+        /// <summary>첫 회사 첫 청구서 전 — 지구 관문에 방어막</summary>
+        static void SetupShield(SweepGame g)
+        {
+            Loc.SetLang(false);
+            var s = new SweepSim(null, null, 115); g.sim = s;
+            s.S.bill = 0; s.S.runs = 3; s.S.hired = true; s.S.cash = 5000;
+            foreach (string key in Flags) s.M.flags.Add(key);
+            s.M.flags.Add("hint_claw");
+            s.Preview(); Clean(g); g.autoMode = false; g.hud.GoFlow(2);
+        }
+        static void Aim(double x, double y) { SweepGame.TestAim = true; SweepGame.TestHold = false; SweepGame.TestNoFire = false; SweepGame.TestPx = new Vector2((float)x, (float)y); }
+        static void Tick()
+        {
+            if (!EditorApplication.isPlaying || EditorApplication.timeSinceStartup < next) return;
+            var g = UnityEngine.Object.FindFirstObjectByType<SweepGame>(); if (g == null || g.hud == null) return;
+            try
+            {
+                double wait = 0.5; var s = g.sim; var h = g.hud;
+                switch (step)
+                {
+                    case 0: SetupMid(g); wait = 2.0; break;
+                    case 1: Shot("00-cockpit"); wait = 0.3; break;                                            // ⓪ 조종실 — 청구서 판
+                    case 2: h.Go(); g.autoMode = true; Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 3.0; break;
+                    case 3: s.R.fuel = s.R.max = 90; s.R.volley = 0.6; s.R.awkG = 0.45; wait = 0.5; break;   // ① 출동 중 HUD — 게이지 차는 중
+                    case 4: Shot("01-run-hud"); wait = 0.3; break;
+                    case 5: s.R.volley = 1; s.R.fuel = 14; wait = 0.5; break;                                 // ② 전탄 준비 · 연료 얼마 안 남음
+                    case 6: Shot("02-run-ready"); wait = 0.3; break;
+                    case 7: s.R.fuel = 0.05; wait = 3.0; break;                                               // ③ 결산 — 연료가 다해 판이 끝난다
+                    case 8: if (h.flow != 1) { log.AppendLine("forced OnRunEnd flow=" + h.flow + " over=" + s.R.over); h.OnRunEnd(); } Shot("03-result-early"); wait = 4.5; break;
+                    case 9: Shot("04-result"); wait = 0.3; break;
+                    case 10: SweepGame.TestAim = false; s.S.offer.Clear(); s.S.salvageTickets = 0; Clean(g); h.flow = 3; wait = 1.5; break;   // ④ 무기고 — 정비고 들어선 첫 화면
+                    case 11: Shot("05-armory"); wait = 0.3; break;
+                    case 12: Set(h, "userZ", 0.6f); Set(h, "pan", Vector2.zero); wait = 0.8; break;           // ⑤ 정비고 전체 (줌 아웃)
+                    case 13: Shot("06-tree-all"); wait = 0.3; break;
+                    case 14: h.TestOffer(false); wait = 1.5; break;                                           // ⑧ 회수 부품 고르기 — 빈 칸 다섯
+                    case 15: Shot("08-offer"); wait = 0.3; break;
+                    case 16: s.S.offer.Clear(); s.S.salvageTickets = 0; s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 부품 가게 — 빈 칸 다섯
+                    case 17: Shot("09-shop"); wait = 0.3; break;
+                    case 18: SetupShield(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
+                    case 19: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;
+                    case 20: log.AppendLine("shield: gateReady " + s.GateReady + " hasGate " + s.HasGate + " over " + s.R.over); Shot("07-gate-shield"); wait = 0.3; break;
+                    default:
+                        File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n");
+                        Finish(0); return;
+                }
+                step++; next = EditorApplication.timeSinceStartup + wait;
+            }
+            catch (Exception ex) { File.WriteAllText(Path.Combine(Output, "failure.txt"), log + ex.ToString()); Finish(1); }
+        }
+        static void Finish(int code)
+        {
+            SweepGame.TestAim = false; Time.timeScale = 1;
+            SessionState.SetBool(Active, false); EditorApplication.update -= Tick;
+            if (Application.isBatchMode) EditorApplication.Exit(code); else EditorApplication.ExitPlaymode();
+        }
+    }
+}
+#endif

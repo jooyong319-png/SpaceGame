@@ -72,8 +72,8 @@ namespace SalvageRun.Orbit
                     int cur = sim.S.parts != null && sim.S.parts.Length == 5 ? sim.S.parts[sl] : -1;
                     GUI.color = on ? new Color(0.16f, 0.13f, 0.07f, k) : new Color(0.06f, 0.08f, 0.12f, k); GUI.DrawTexture(br, white);
                     Frame(br, new Color(sc.r, sc.g, sc.b, (on ? 1f : 0.35f) * k), on ? 2 : 1); GUI.color = new Color(1, 1, 1, k);
-                    Lbl(new Rect(br.x + 8, br.y + 1, br.width - 12, 16), "<size=10><color=#" + ColorUtility.ToHtmlStringRGB(sc) + ">" + SlotTxt(sl) + "</color></size>", label);
-                    string cn = cur < 0 || cur >= Parts.Defs.Length ? Loc.T("<color=#5f6878>비어 있음</color>") : "<color=#" + ColorUtility.ToHtmlStringRGB(on ? RarCol[Parts.Defs[cur].rar] : Color.Lerp(RarCol[Parts.Defs[cur].rar], new Color(0.4f, 0.43f, 0.48f), 0.45f)) + ">" + Parts.Defs[cur].name + "</color>";
+                    Lbl(new Rect(br.x + 8, br.y + (cur < 0 ? 9 : 1), br.width - 12, 16), "<size=10><color=#" + ColorUtility.ToHtmlStringRGB(sc) + ">" + SlotTxt(sl) + "</color></size>", label);
+                    string cn = cur < 0 || cur >= Parts.Defs.Length ? "" : "<color=#" + ColorUtility.ToHtmlStringRGB(on ? RarCol[Parts.Defs[cur].rar] : Color.Lerp(RarCol[Parts.Defs[cur].rar], new Color(0.4f, 0.43f, 0.48f), 0.45f)) + ">" + Parts.Defs[cur].name + "</color>";
                     Lbl(new Rect(br.x + 8, br.y + 15, br.width - 12, 18), Fit(cn, 11, br.width - 14, label, 8), label);
                 }
             }

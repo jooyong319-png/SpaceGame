@@ -240,8 +240,9 @@ namespace SalvageRun.Orbit
             if (full) { GUI.color = new Color(0.75f, 0.55f, 1f, 0.25f + 0.25f * p); GUI.DrawTexture(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), texDisc); }
             GUI.color = full ? new Color(0.45f, 0.3f, 0.8f) : new Color(0.08f, 0.06f, 0.12f, 0.92f); GUI.DrawTexture(r, white);
             Frame(r, full ? new Color(0.85f, 0.75f, 1f) : new Color(0.32f, 0.26f, 0.5f), full ? 2 : 1);
-            GUI.color = new Color(0.75f, 0.6f, 1f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 6, (r.width - 12) * k, 3), white); GUI.color = Color.white;
-            Lbl(new Rect(r.x, r.y + 1, r.width, r.height - 4), "<size=12><b><color=" + (full ? "#ffffff>" + Loc.T("각성 · 다음 사격") : "#b9a6e8>" + Loc.T("각성 ") + Mathf.FloorToInt(k * 100) + "%") + "</color></b></size>", center);
+            GUI.color = new Color(0.2f, 0.15f, 0.32f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 5, r.width - 12, 3), white);
+            GUI.color = new Color(0.75f, 0.6f, 1f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 5, (r.width - 12) * k, 3), white); GUI.color = Color.white;   // 11-14 줄이 글자를 그어 밑줄처럼 보였다 — 아래로 · 빈 자리도 보이게
+            Lbl(new Rect(r.x, r.y - 1, r.width, r.height - 4), "<size=12><b><color=" + (full ? "#ffffff>" + Loc.T("각성 · 다음 사격") : "#b9a6e8>" + Loc.T("각성 ").TrimEnd()) + "</color></b></size>", center);   // 11-14 % 숫자 뺌 — 막대가 같은 말을 한다
         }
         void VolleyGauge()
         {
@@ -263,7 +264,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.23f, 0.17f, 0.06f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, r.width - 12, 4), white);
             GUI.color = firing ? Color.white : ready ? new Color(1f, 0.96f, 0.84f) : SweepGame.Amber; GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, (r.width - 12) * k, 4), white);
             GUI.color = Color.white;
-            string t = firing ? Loc.T("<color=#ffffff>발사 중!</color>") : ready ? Loc.T("<color=#2a1400>전탄 · 우클릭</color>") : Loc.T("<color=#8a7a5a>전탄 ") + Mathf.FloorToInt(k * 100) + "%</color>";
+            string t = firing ? Loc.T("<color=#ffffff>발사 중!</color>") : ready ? Loc.T("<color=#2a1400>전탄 · 우클릭</color>") : Loc.T("<color=#8a7a5a>전탄 ").TrimEnd() + "</color>";   // 11-14 % 숫자 뺌
             Lbl(new Rect(r.x, r.y + 2, r.width, 20), "<size=13><b>" + t + "</b></size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none) && ready) VolleyReq = true;
         }
