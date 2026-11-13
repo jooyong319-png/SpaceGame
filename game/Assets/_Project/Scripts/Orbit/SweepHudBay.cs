@@ -608,7 +608,7 @@ namespace SalvageRun.Orbit
                     PlayerPrefs.SetString("orbit.lastTile", n.id);   // 다음에 정비고를 열면 이 칸을 가운데로
                     BuyAnim(k, cash0 - sim.S.cash >= 1 ? "-" + KNum.Short(cash0 - sim.S.cash) : null);
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「증권 · 가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
-                    else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 · 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
+                    else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 · 게이지가 차면 우클릭 자리로 (무기 2개부터)"));
                     else if (n.id == "q_auto" && sim.S.lv[t.stat] == 1) Guide(Loc.T("자동 조종 해금 · 출동 중 V 로 AUTO 켜고 끄기 · 오른쪽 아래 칩"));
                     else if (n.id == "b_manual" && sim.S.lv[t.stat] == 1) Guide(Loc.T("수동 블랙홀 · 출동 중 오른쪽 단추로 조준점에 블랙홀"));
                     else if (n.id == "a_open") Guide(Loc.T("거래 수수료") + " 1% → 0.6%");   // 10-19 매수는 처음부터 — 증권 방으로 넘기지 않음
@@ -870,12 +870,13 @@ namespace SalvageRun.Orbit
         {
             switch (id)
             {
-                case "c_pow": return Loc.T("피해 ") + (1 + l);
-                case "m2_pow": return Loc.T("주포 피해 +") + (15 * l) + "%";
-                case "m2_rate": return Loc.T("발사 간격 −") + (6 * l) + "%";
-                case "m2_lens": return Loc.T("빔 굵기 +") + (6 * l);
-                case "m2_fuel": return Loc.T("쏠 때 연료 −") + (8 * l) + "%";
+                case "c_pow": return Loc.T("피해 ") + (1 + Mathf.Min(12, l)) + (l > 12 ? " · ×" + Mathf.Pow(1.08f, l - 12).ToString("0.00") : "");   // 🌳 11-13 뒤 단계 곱하기
+                case "m2_pow": return Loc.T("주포 피해 +") + (15 * Mathf.Min(4, l)) + "%" + (l > 4 ? " · ×" + Mathf.Pow(1.05f, l - 4).ToString("0.00") : "");
+                case "m2_rate": return Loc.T("발사 간격 −") + Mathf.RoundToInt(100 * (1 - (1 - 0.06f * Mathf.Min(4, l)) * Mathf.Pow(0.97f, Mathf.Max(0, l - 4)))) + "%";
+                case "m2_lens": return Loc.T("빔 굵기 +") + (6 * Mathf.Min(4, l) + 3 * Mathf.Max(0, l - 4));
+                case "m2_fuel": return Loc.T("쏠 때 연료 −") + (8 * Mathf.Min(4, l)) + "%" + (l > 4 ? " · " + Loc.T("연료") + " +" + (2.5f * (l - 4)).ToString("0.#") + "%" : "");
                 case "t_main": return l > 0 ? Loc.T("주포 보유") : Loc.T("없음");
+                case "c_rad" when l > 8: return Val("c_rad", 8) + " · " + Loc.T("범위 +") + Mathf.RoundToInt(100 * (Mathf.Pow(1.02f, l - 8) - 1)) + "%";   // 🌳 11-13 뒤 단계
                 case "c_rad":   // 10-10 배마다 범위 칸이 늘리는 게 다르다 — 전엔 모든 배에 빔 반지름(20+5×단계)을 보였다
                     switch (sim.Ship)
                     {
@@ -887,7 +888,7 @@ namespace SalvageRun.Orbit
                         case 6: return Loc.T("파편") + " " + (4 + l / 3) + (Loc.En ? "" : "개");
                     }
                     return l > 0 ? Loc.T("반지름 ") + (20 + 5 * l) : Loc.T("한 점");
-                case "c_spd": return Loc.T("화력 +") + 10 * l + "%";   // 10-19 +8 → +10
+                case "c_spd": return Loc.T("화력 +") + 10 * Mathf.Min(7, l) + "%" + (l > 7 ? " · ×" + Mathf.Pow(1.06f, l - 7).ToString("0.00") : "");   // 10-19 +8 → +10
                 case "c_breath": return l > 0 ? Loc.T("충전탄") + " ×" + (2 + l) : Loc.T("없음");
                 case "s_recycle": return l > 0 ? Loc.T("연쇄 10마다 연료") + " +" + (1 + 0.5 * (l - 1)).ToString("0.#") + Loc.T("초") : Loc.T("없음");
                 case "e_brink": return l > 0 ? Loc.T("연료") + " " + (2 + l) + Loc.T("초 이하 값 ×2") : Loc.T("없음");
@@ -965,7 +966,7 @@ namespace SalvageRun.Orbit
                 case "b_chain": return Mathf.Min(85, 30 + 7 * l) + "%";
                 case "b_pack": return Loc.T("개당 +") + (2 + 1.2f * l).ToString("0.0") + "% · " + Loc.T("최대") + " ×3";
                 case "o_wide": return Loc.T("맵 크기 ×") + (sim.BoAt(SweepSim.WidenAt(l)) / sim.BoAt(SweepSim.WideStart)).ToString("0.00");   // 🗺 11-13 새 게임 맵 대비 바깥 반지름
-                case "e_val": return "×" + Mathf.Pow(1.25f, l).ToString("0.00");
+                case "e_val": return "×" + (Mathf.Pow(1.25f, Mathf.Min(10, l)) * Mathf.Pow(1.05f, Mathf.Max(0, l - 10))).ToString("0.00");
                 case "e_vault": return "+" + (50 * l) + "%";
                 case "e_convoy": return l <= 0 ? Loc.T("없음") : l == 1 ? Loc.T("호송대 +1") : l == 2 ? Loc.T("+ 큰 금고") : Loc.T("+ 두 줄");
                 case "s_tanker": return l <= 0 ? Loc.T("없음") : l == 1 ? Loc.T("보급선 +1") : l == 2 ? Loc.T("+ 연료통 둘") : Loc.T("+ 셔틀 두 대");
@@ -980,6 +981,43 @@ namespace SalvageRun.Orbit
                 case "e_used": return "-" + (5 * l) + "%";
                 case "l_more": case "l_free": case "l_jack": case "l_wild": case "l_again": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");   // 🎟 10-06 복권 칸
                 case "l_luck": return Loc.T("당첨 +") + (30 * l) + "%";
+                // 🌳 11-13 새 스킬 68
+                case "z_belt": case "z_jup": case "z_sat": case "z_ura": case "z_nep": case "z_kui": case "z_oort": case "z_helio": case "z_inter":
+                    { int zi = System.Array.IndexOf(new[] { "z_belt", "z_jup", "z_sat", "z_ura", "z_nep", "z_kui", "z_oort", "z_helio", "z_inter" }, id); return Loc.T("화력") + " ×" + Mathf.Pow((float)SweepSim.PlanetCareK[zi], l).ToString("0.00"); }
+                case "c_final": return Loc.T("화력") + " ×" + Mathf.Pow(1.1f, l).ToString("0.00");
+                case "e_final": return Loc.T("값") + " ×" + Mathf.Pow(1.06f, l).ToString("0.00");
+                case "t_line": return "+" + (30 * l) + "%";
+                case "e_moonv": case "t_ore": case "t_cryst": return "+" + (40 * l) + "%";
+                case "c_first": return "+" + (15 * l) + "%";
+                case "e_chip": case "c_big": case "c_frzx": case "y_holeval": return "+" + (20 * l) + "%";
+                case "v_launch": case "b_rock": case "c_pierce": return "+" + (25 * l) + "%";
+                case "e_storm": return "×" + (1.5f + 0.25f * l).ToString("0.##");
+                case "t_rover": case "t_comet": case "e_relic": return "+" + (50 * l) + "%";
+                case "v_legfuel": return "+" + (0.4f * l).ToString("0.#") + Loc.T("초");
+                case "t_vein": return "+" + (30 * l) + "%";
+                case "v_arrive": return l + Loc.T("발");
+                case "v_chase": case "t_gust": return "+" + (20 * l) + "%";
+                case "v_reclaim": return "+" + (8 * l) + "%";
+                case "y_weapval": case "y_chainval": case "g_tri": return "+" + (15 * l) + "%";
+                case "t_spot": return "×" + (2 + 0.5f * l).ToString("0.#");
+                case "b_long": return "+" + (0.5f * l).ToString("0.#") + Loc.T("초");
+                case "v_sweep": return "−" + (12 * l) + "%";
+                case "t_ice": return "+" + (20 * l) + "% · +" + l + Loc.T("초");
+                case "s_cell": return l > 0 ? "+" + (1 + l) + Loc.T("초") : Loc.T("없음");
+                case "v_front": return "+" + (6 * l) + "%";
+                case "y_dronecrit": return l > 0 ? (20 + 20 * l) + "%" : Loc.T("없음");
+                case "c_shard": return "+" + l;
+                case "b_echo": return l > 0 ? Loc.T("반경 ") + (45 + 15 * l) : Loc.T("없음");
+                case "d_gate": return l > 0 ? Loc.T("관문 공격 ") + (30 * l) + "%" : Loc.T("없음");
+                case "y_blastgate": case "e_wave": return "+" + (30 * l) + "%";
+                case "t_knot": return "×" + (1.3f + 0.1f * l).ToString("0.0");
+                case "b_knot": return (30 * l) + "%";
+                case "y_holegate": return "+" + (40 * l) + "%";
+                case "t_rev": return "×" + (1.6f + 0.15f * l).ToString("0.00");
+                case "b_nova": return "+" + (12 * l) + "%";
+                case "t_cal": return "×" + (1.5f + 0.1f * l).ToString("0.0");
+                case "w_orb_p": case "w_whip_p": case "w_mine_p": case "w_vac_p": case "w_holo_p": case "w_mag_p": case "w_rail_p": return Loc.T("피해 +") + (25 * l) + "%";
+                case "w_orb_q": case "w_whip_q": case "w_mine_q": case "w_vac_q": case "w_holo_q": case "w_mag_q": case "w_rail_q": return Loc.T("발동 +") + (15 * l) + "%";
             }
             return l.ToString();
         }

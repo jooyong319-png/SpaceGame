@@ -693,6 +693,7 @@ namespace SalvageRun.Orbit.Sim
                 if (HasWeak(d)) { WeakPt(d, out double wx, out double wy); double ex = wx - R.ax, ey = wy - R.ay; if (ex * ex + ey * ey <= 10 * 10) { dmg = Math.Max(dmg, d.hp); Emit(SwEv.Pop, d.x, d.y - 18, 0, 4, Loc.T("약점!")); } }   // 🎯 약점 탐지기
             }
             if (src == 0 && R != null && MainChosen && !(d.sig == GateSig && !GateReady)) dmg = MainHitMod(d, dmg);
+            dmg = MarkDmg(d, dmg);                                              // 🖱 11-13 표식 대상 ×MarkK
             if (R != null && (src == 0 && R.mainBoostT > 0 || R.volleyT > 0 && R.volleyBoost)) dmg = Math.Max(1, (int)Math.Round(dmg * (src == 0 && R.mainBoostT > 0 ? CalBoost : 1) * (R.volleyT > 0 && R.volleyBoost ? RevBoost : 1)));   // 🪐 성간 교정 · 태양권 반전 전탄   // 🔫 관문 공략 · 각성 충전 (주포 특화 형태)
             if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 · 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
             if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 6); if (GateBoost) dmg = Math.Max(1, (int)Math.Round(dmg * 1.5)); if (GatePatK != 1) dmg = Math.Max(1, (int)Math.Round(dmg * GatePatK));   /* 11-07 사장님 「보조 무기로 관문 깨기가 너무 쉬움」 — 1/3 → 1/6 (임시) */ if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
@@ -722,13 +723,14 @@ namespace SalvageRun.Orbit.Sim
                 double tx = EX + Math.Cos(dr.a) * mid, ty = EY + Math.Sin(dr.a) * mid * Tilt;
                 if (r.rushT > 0) { tx = r.rushX + Math.Cos(dr.a * 3) * 30; ty = r.rushY + Math.Sin(dr.a * 3) * 20; }
                 if (Lv("d_escort") > 0 && r.rushT <= 0) { double lim = Reach * (1 + 0.5 * Lv("d_escort")), bd = lim * lim; foreach (var p in r.pods) { if (!p.up || p.got || p.kind != 0) continue; double ex = p.x - dr.x, ey = p.y - dr.y, dd = ex * ex + ey * ey; if (dd < bd) { bd = dd; tx = p.x; ty = p.y; } } }   // 🛡 11-08 호위 드론 — 연료 보급 캡슐로 날아감
+                if (r.rushT <= 0) MarkDrone(dr, ref tx, ref ty);                   // 🖱 11-13 표식 둘레로 몰린다
                 if (dr.x == 0 && dr.y == 0) { dr.x = tx; dr.y = ty; }
                 double kk = Math.Min(1, dt * (r.rushT > 0 ? 4 : 6)); dr.x += (tx - dr.x) * kk; dr.y += (ty - dr.y) * kk;
                 dr.cd -= dt; if (dr.cd > 0) continue;
                 dr.cd = r.rushT > 0 ? cd * 0.35 : cd;
                 for (int p = 0; p < per; p++)
                 {
-                    Junk best = null; double bd = reach * reach;
+                    Junk best = p == 0 ? MarkDroneTarget(dr, reach) : null; double bd = best != null ? -1 : reach * reach;   // 🖱 11-13 표식이 닿으면 그것부터 (-1 = 다른 것이 못 이김)
                     var nq = Near(dr.x, dr.y, reach);                           // 🗺 격자
                     for (Junk d; (d = nq.Next()) != null; )
                     {

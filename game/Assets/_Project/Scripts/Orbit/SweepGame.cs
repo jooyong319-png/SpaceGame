@@ -418,10 +418,9 @@ namespace SalvageRun.Orbit
             var kb = Keyboard.current;
             if (SweepHud.CastReq || (kb != null && kb.qKey.wasPressedThisFrame && hud != null && !hud.Blocking)) castPending = true;   // 블랙홀 스킬 (Q · 아래 칸) — 커서가 창 밖이어도
             SweepHud.CastReq = false;
-            sim.VolleyManual = !autoMode || AutoOwned;                          // 🚀 11-07 사장님 「AUTO 에서 전탄 발사는 자동 ㄴ」 — 자동 조종 칸 AUTO 는 Space 로 직접 (시험용 자동만 바로)                                       // 🚀 전탄 발사 — 사람은 Space · 단추, 자동은 차면 바로 (09-26)
+            sim.VolleyManual = !autoMode || AutoOwned;                          // 🚀 11-07 사장님 「AUTO 에서 전탄 발사는 자동 ㄴ」 — 자동 조종 칸 AUTO 는 우클릭으로 직접 (시험용 자동만 바로)   // 🚀 전탄 발사 — 사람은 우클릭 · 단추, 자동은 차면 바로 (09-26)
             if (autoMode && !AutoOwned && sim.VolleyReady) sim.FireVolley();
-            if ((SweepHud.VolleyReq || kb != null && kb.spaceKey.wasPressedThisFrame) && hud != null && !hud.Blocking) sim.FireVolley();
-            SweepHud.VolleyReq = false;
+            bool volleyBtn = SweepHud.VolleyReq && hud != null && !hud.Blocking; SweepHud.VolleyReq = false;   // 🖱 11-13 Space 뺌 · 우클릭 = 커서 자리 · 단추 = 마지막 놀이판 커서 자리 (아래)
             if (!AutoOwned && !botWatch) autoMode = false;                     // 🤖 자동 조종 칸이 없으면 늘 꺼짐 (봇 관전은 예외)
             else if (kb != null && kb.vKey.wasPressedThisFrame && hud != null && !hud.Blocking && !sim.R.over) { ToggleAuto(); hud.AutoPop(); }   // 🤖 V — AUTO 켜고 끄기
             sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false; sim.LzAuto = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
@@ -430,6 +429,9 @@ namespace SalvageRun.Orbit
             Vector2 sp = mouse.position.ReadValue();
             bool inside = !(sp.x < 0 || sp.y < 0 || sp.x > Screen.width || sp.y > Screen.height);
             if ((sp - lastMouse).sqrMagnitude > 4) { idleT = 0; lastMouse = sp; } else idleT += Time.deltaTime;
+            bool overHud = hud.overSkill || hud.overAuto || hud.overVolley;
+            Vector2 curPx = aimPx; if (inside) { Vector3 cw = ScreenToWorld(sp); curPx = new Vector2(480 + cw.x * PxPerUnit, 310 - cw.y * PxPerUnit); if (!overHud) { playPx = curPx; playPxOk = true; } }
+            if (!sim.R.over && (volleyBtn || inside && mouse.rightButton.wasPressedThisFrame)) VolleyAt(volleyBtn || overHud ? (playPxOk ? playPx : new Vector2((float)sim.R.ax, (float)sim.R.ay)) : curPx);   // 🚀 전탄 착탄 지정
             // 🎯 자동 조준 — 사면 늘 스스로 잔해를 찾는다. 왼쪽 단추를 누르고 있을 때만 마우스로 직접 (사장님 「마우스 따라다니는데?」)
             bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overVolley && mouse.leftButton.isPressed;
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
@@ -441,12 +443,27 @@ namespace SalvageRun.Orbit
             Vector3 w = ScreenToWorld(sp);
             aimPx = new Vector2(480 + w.x * PxPerUnit, 310 - w.y * PxPerUnit);   // 11-01 PxToWorld 의 역변환 — 카메라 위치를 또 빼서 조준 · 착탄이 커서보다 54px 위였다 (1080p · 측정)
             aimOn = true;
-            if (autoMode && manual && mouse.leftButton.wasPressedThisFrame) pilot.Order(sim, aimPx.x, aimPx.y);
+            if (autoMode && manual && mouse.leftButton.wasPressedThisFrame) { var mj = sim.MarkAt(aimPx.x, aimPx.y); if (mj != null) { pilot.Order(sim, mj.x, mj.y); MarkFx(mj); } else pilot.Order(sim, aimPx.x, aimPx.y); }   // 🖱 11-13 AUTO 중 좌클릭 = 표식 (누르고 있으면 그대로 수동 조준)
             if (hud.overSkill || hud.overAuto || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
             else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
         }
 
         Vector2 lastMouse; float idleT;
+        Vector2 playPx; bool playPxOk;                                         // 🖱 11-13 마지막으로 놀이판 위에 있던 커서 (시뮬 px) — 전탄 단추를 누르면 그 자리로
+        /// <summary>🚀 전탄 착탄 지정 — 커서 자리 원 안으로 (안 찼으면 아무 일 없음)</summary>
+        void VolleyAt(Vector2 px)
+        {
+            if (!sim.FireVolley(px.x, px.y)) return;
+            retKick = Mathf.Max(retKick, 1f);
+        }
+        /// <summary>🖱 표식이 붙는 순간 — 노란 고리가 조여 들고 짧은 소리</summary>
+        void MarkFx(Junk j)
+        {
+            var at = PxToWorld(j.x, j.y); float r = (float)(SweepSim.Rad(j) + 26) / PxPerUnit;
+            Add(ring, at, 0.1f, new Color(1f, 0.85f, 0.3f, 0.95f), 5, 0.25f, r * 2.2f);   // kind 5 = 0.1 에서 grow 까지 퍼지는 고리
+            Add(glow, at, r * 1.4f, new Color(1f, 0.85f, 0.3f, 0.35f), 7, 0.15f);
+            OrbitSfx.Play("tick", 0.6f, 1.6f, 0.05f);
+        }
         readonly SweepPilot pilot = new SweepPilot();
         public bool autoAiming, autoMode;
         public static float ShakeMul = 1f, FlashMul = 1f;

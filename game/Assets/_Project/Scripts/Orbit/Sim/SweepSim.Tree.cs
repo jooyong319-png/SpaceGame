@@ -43,18 +43,23 @@ namespace SalvageRun.Orbit.Sim
 
         // 🔴 칸 = 한 번 사기 (사장님 09-23: "한 칸에 1/3 이런식 말고 무조건 다음칸으로 넘어가지는 방식")
         //    레벨이 여럿인 칸은 많아야 셋으로 나눈다 — 한 칸이 여러 레벨을 한꺼번에 올리고, 가격은 그 레벨들 값을 합친 것
-        public static int Tiles(int i) => Math.Min(Nodes[i].max, 5);   // ∞ 무한 칸은 09-26 없앴다 (11-09 남은 분기 삭제) — 5단계 일반 칸
-        /// <summary>j번째 칸을 사면 되는 레벨 — 앞 칸은 작게(1레벨), 뒤로 갈수록 크게. 12레벨이면 1 · 3 · 5 · 8 · 12</summary>
+        public static int Tiles(int i) => Math.Min(BaseMax(i), 5);   // 🌳 11-13 세분화한 칸도 칸 수는 옛 최대 기준 (자리 · 자식 칸 조건 그대로)   // ∞ 무한 칸은 09-26 없앴다 (11-09 남은 분기 삭제) — 5단계 일반 칸
+        /// <summary>j번째 칸을 사면 되는 레벨 — 앞 칸은 작게(1레벨), 뒤로 갈수록 크게. 12레벨이면 1 · 3 · 5 · 8 · 12 · 🌳 11-13 세분화한 칸은 마지막 칸이 뒤 단계를 모두 품는다</summary>
         public static int TileLv(int i, int j)
         {
-            int T = Tiles(i), max = Nodes[i].max;
-            if (j >= T) return max;
+            int T = Tiles(i), max = BaseMax(i);
+            if (j >= T) return Nodes[i].max;
             int v = Math.Max(j, (int)Math.Round(max * Math.Pow((double)j / T, 1.6)));
             return Math.Min(v, max - (T - j));
         }
-        public int NextTile(int i) { for (int j = 1; j <= Tiles(i); j++) if (TileLv(i, j) > S.lv[i]) return j; return Tiles(i) + 1; }
+        /// <summary>옛 최대 기준 칸 끝 레벨 (마지막 칸 = 옛 최대) — 옛 단계 값 · 구매 묶음이 그대로</summary>
+        public static int TileLvBase(int i, int j) => j >= Tiles(i) ? BaseMax(i) : TileLv(i, j);
+        public static int NextTileAt(int i, int lv) { for (int j = 1; j <= Tiles(i); j++) if (TileLv(i, j) > lv) return j; return Tiles(i) + 1; }
+        public int NextTile(int i) => NextTileAt(i, S.lv[i]);
         public static bool GradualSkill(int i) {string id=Nodes[i].id;return id=="c_pow" || id=="o_wide" || id=="c_rad" || id=="c_spd" || id=="c_fuel" || id=="e_val" || id=="m2_pow" || id=="m2_rate" || id=="m2_lens" || id=="m2_fuel";}
-        public int PurchaseLevel(int i) => GradualSkill(i)?Math.Min(Nodes[i].max,S.lv[i]+1):TileLv(i,NextTile(i));
+        /// <summary>lv 에서 한 번 사면 되는 레벨 — 뒤 단계(세분화)는 한 단계씩</summary>
+        public static int PurchaseLevelAt(int i, int lv) => GradualSkill(i) || lv >= BaseMax(i) ? Math.Min(Nodes[i].max, lv + 1) : Math.Min(Nodes[i].max, TileLvBase(i, NextTileAt(i, lv)));
+        public int PurchaseLevel(int i) => PurchaseLevelAt(i, S.lv[i]);
         public double TileCost(int i)
         {
             int j = NextTile(i); if (j > Tiles(i)) return 0;
@@ -65,7 +70,7 @@ namespace SalvageRun.Orbit.Sim
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
-            double paid = TileCost(i); S.cash -= paid; S.lv[i] = PurchaseLevel(i); infN = -1;
+            double paid = TileCost(i); S.cash -= paid; S.lv[i] = PurchaseLevel(i); infN = -1; SkMarkDirty();
             var id = Nodes[i].id;
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             Mark("first_buy"); if (IsForm(id)) Mark("form");   // 📍 진행 기록

@@ -29,6 +29,9 @@ static class PacingPolicy
             else if(id.StartsWith("m2_") || id.StartsWith("m3_") || SweepSim.FormOf(id)!=null) priority=6;
             else if(id.StartsWith("w_") || id=="c_crit" || id=="c_double" || id=="k_claw") priority=5;
             else if(id.StartsWith("l_") || id=="x_bh_eco") priority=.25; // This benchmark does not scratch tickets.
+            else if(id.StartsWith("z_") || id=="c_final") priority=7; // 11-13 planet care multiplies all damage.
+            else if(id=="c_first"||id=="c_big"||id=="c_frzx"||id=="c_pierce"||id=="b_rock"||id=="g_tri"||id=="y_blastgate"||id=="y_holegate"||id=="d_gate"||id=="v_chase"||id=="t_gust"||id=="v_launch"||id=="v_sweep"||id=="v_arrive"||id=="y_dronecrit") priority=5; // 11-13 new damage skills.
+            else if(id.StartsWith("t_")||id=="e_final"||id=="e_chip"||id=="e_moonv"||id=="e_storm"||id=="e_relic"||id=="e_wave"||id=="v_front"||id=="v_reclaim"||id.StartsWith("y_")) priority=4; // 11-13 new value skills.
             if(Mode=="bill" && (id=="e_val" || id=="e_talk" || id=="e_save")) priority=10;
             double value=Mode=="cheap" ? -price : priority/(1+Math.Sqrt(price/Math.Max(1,s.S.runAvg)));
             if(value>score) { score=value;best=i; }

@@ -56,18 +56,18 @@ namespace SalvageRun.Orbit.Sim
         // 🔴 정비고 네 칸 × 아홉 = 36칸 (사장님 09-23: "강화하는 것도 더 넓히고 더 많게"). depth = 행(0~4) · lane = 열(0~4)
         public static readonly Node[] Nodes =
         {
-            N("c_pow", "claw", Loc.T("빔 위력"), Loc.T("1회 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴"), new string[0], 1, 3, 1.6, 12, 0, 2),
-            N("c_rad", "claw", Loc.T("빔 범위"), Loc.T("빔이 점에서 원으로 · 반지름 25, 단계마다 +5 · 원 안을 한꺼번에 타격"), new[] { "c_pow" }, 1, 9, 1.7, 8, 1, 3),
-            N("c_spd", "claw", Loc.T("빔 증폭"), Loc.T("빔 화력 +10% (단계마다)"), new[] { "c_pow" }, 2, 40, 1.6, 7, 1, 1),
-            N("c_fuel", "claw", Loc.T("연료 탱크"), Loc.T("연료 용량 +3% (단계마다) · 쏠 수 있는 양 · 판 길이 증가"), new string[0], 1, 20, 1.6, 10, 2, 4),
-            N("c_crit", "claw", Loc.T("치명타"), Loc.T("치명 확률 +5% (단계마다) · 치명이면 피해 ×3"), new[] { "c_spd" }, 3, 600, 1.6, 6, 3, 0),
-            N("c_double", "claw", Loc.T("한 발 더"), Loc.T("쏠 때 10% 확률로 같은 자리에 한 발 더 (단계마다 +10%) · 연료는 한 발 값만"), new[] { "c_spd" }, 3, 900, 1.7, 5, 3, 2),
+            N("c_pow", "claw", Loc.T("빔 위력"), Loc.T("1회 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴"), new string[0], 1, 3, 1.6, 26, 0, 2),   // 🌳 11-13 세분화 최대 12 → 26 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("c_rad", "claw", Loc.T("빔 범위"), Loc.T("빔이 점에서 원으로 · 반지름 25, 단계마다 +5 · 원 안을 한꺼번에 타격"), new[] { "c_pow" }, 1, 9, 1.7, 16, 1, 3),   // 🌳 11-13 세분화 최대 8 → 16 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("c_spd", "claw", Loc.T("빔 증폭"), Loc.T("빔 화력 +10% (단계마다)"), new[] { "c_pow" }, 2, 40, 1.6, 21, 1, 1),   // 🌳 11-13 세분화 최대 7 → 21 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("c_fuel", "claw", Loc.T("연료 탱크"), Loc.T("연료 용량 +3% (단계마다) · 쏠 수 있는 양 · 판 길이 증가"), new string[0], 1, 20, 1.6, 16, 2, 4),   // 🌳 11-13 세분화 최대 10 → 16 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("c_crit", "claw", Loc.T("치명타"), Loc.T("치명 확률 +5% (단계마다) · 치명이면 피해 ×3"), new[] { "c_spd" }, 3, 600, 1.6, 9, 3, 0),   // 🌳 11-13 세분화 최대 6 → 9 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("c_double", "claw", Loc.T("한 발 더"), Loc.T("쏠 때 10% 확률로 같은 자리에 한 발 더 (단계마다 +10%) · 연료는 한 발 값만"), new[] { "c_spd" }, 3, 900, 1.7, 7, 3, 2),   // 🌳 11-13 세분화 최대 5 → 7 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("c_magnet", "claw", Loc.T("견인 빔"), Loc.T("작은 조각을 끌어당겨 조준점 가까이에서 자동 회수 · 단계마다 범위와 견인 속도 증가"), new[] { "c_rad" }, 3, 1200, 1.8, 3, 3, 4),
             N("c_over", "claw", Loc.T("과부하"), Loc.T("연료가 5초 남으면 공격 속도 2배"), new[] { "c_crit", "c_double" }, 4, 3000, 1, 1, 4, 1),
-            N("d_n", "drone", Loc.T("드론 격납고"), Loc.T("드론 해금 · 첫 칸 2대, 이후 단계마다 1대씩 추가 · 한 번에 부서지는 잔해를 자동으로 파괴"), new[] { "c_fuel" }, 1, 60, 2.2, 8, 0, 2),
+            N("d_n", "drone", Loc.T("드론 격납고"), Loc.T("드론 해금 · 첫 칸 2대, 이후 단계마다 1대씩 추가 · 한 번에 부서지는 잔해를 자동으로 파괴"), new[] { "c_fuel" }, 1, 60, 2.2, 11, 0, 2),   // 🌳 11-13 세분화 최대 8 → 11 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("d_spd", "drone", Loc.T("드론 속도"), Loc.T("드론 수집 간격 −10% (단계마다)"), new[] { "d_n" }, 2, 300, 1.6, 6, 1, 1),
-            N("d_reach", "drone", Loc.T("드론 거리"), Loc.T("드론 탐색 거리 80, 단계마다 +15"), new[] { "d_n" }, 3, 660, 1.6, 5, 1, 3),
-            N("d_mag", "drone", Loc.T("드론 수거"), Loc.T("드론이 부순 잔해 값 +25% (단계마다)"), new[] { "e_val" }, 3, 900, 1.6, 5, 2, 0),
+            N("d_reach", "drone", Loc.T("드론 거리"), Loc.T("드론 탐색 거리 80, 단계마다 +15"), new[] { "d_n" }, 3, 660, 1.6, 8, 1, 3),   // 🌳 11-13 세분화 최대 5 → 8 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("d_mag", "drone", Loc.T("드론 수거"), Loc.T("드론이 부순 잔해 값 +25% (단계마다)"), new[] { "e_val" }, 3, 900, 1.6, 8, 2, 0),   // 🌳 11-13 세분화 최대 5 → 8 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("d_sig", "drone", Loc.T("신호 증폭"), Loc.T("신호기 잔해 등장 · 부수면 드론이 그쪽으로 집결 · 3초, 단계마다 +2초"), new[] { "d_reach" }, 3, 700, 1.7, 3, 2, 2),
             N("d_grade", "drone", Loc.T("드론 등급"), Loc.T("드론이 더 큰 잔해도 한 번에 수집 · 조각 → 죽은 위성 → 금고 위성 → 로켓 동체"), new[] { "d_spd" }, 5, 4500, 2.0, 3, 2, 4),
             N("d_fix", "drone", Loc.T("급유 드론"), Loc.T("드론이 부순 잔해에서 연료를 주워 옴 · 6% 확률로 연료 +0.5초 (단계마다 +6%)"), new[] { "d_mag" }, 4, 2000, 1.8, 3, 3, 1),
@@ -75,15 +75,15 @@ namespace SalvageRun.Orbit.Sim
             N("d_fact", "drone", Loc.T("드론 공장"), Loc.T("드론 +1대 (단계마다)"), new[] { "d_pair" }, 6, 30000, 2.5, 2, 4, 2),
             N("b_n", "bh", Loc.T("블랙홀"), Loc.T("공격 시 가끔 블랙홀이 자동으로 열려 둘레 잔해를 흡수한 뒤 폭발 · 단계마다 더 자주"), new string[0], 1, 400, 2.6, 4, 0, 1),
             N("c_find", "bh", Loc.T("연료 보급"), Loc.T("판마다 연료 보급 캡슐이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸"), new string[0], 3, 240, 1.8, 5, 0, 3),
-            N("s_speed", "bh", Loc.T("블랙홀 빈도"), Loc.T("블랙홀이 열리는 확률 +0.25% (단계마다)"), new[] { "b_n" }, 3, 500, 1.6, 4, 1, 2),
-            N("b_pr", "bh", Loc.T("흡입 반경"), Loc.T("블랙홀 흡수 범위 260, 단계마다 +30 · 큰 잔해 · 장갑판은 가운데서 갈려 나감"), new[] { "b_n" }, 3, 600, 1.6, 6, 1, 0),
-            N("b_cap", "bh", Loc.T("블랙홀 용량"), Loc.T("블랙홀이 터지기 전까지 삼킬 수 있는 잔해 40개 → 단계마다 +15개 · 넘치면 절반은 값 절반"), new[] { "b_n" }, 3, 660, 1.6, 6, 2, 1),
+            N("s_speed", "bh", Loc.T("블랙홀 빈도"), Loc.T("블랙홀이 열리는 확률 +0.25% (단계마다)"), new[] { "b_n" }, 3, 500, 1.6, 7, 1, 2),   // 🌳 11-13 세분화 최대 4 → 7 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("b_pr", "bh", Loc.T("흡입 반경"), Loc.T("블랙홀 흡수 범위 260, 단계마다 +30 · 큰 잔해 · 장갑판은 가운데서 갈려 나감"), new[] { "b_n" }, 3, 600, 1.6, 9, 1, 0),   // 🌳 11-13 세분화 최대 6 → 9 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("b_cap", "bh", Loc.T("블랙홀 용량"), Loc.T("블랙홀이 터지기 전까지 삼킬 수 있는 잔해 40개 → 단계마다 +15개 · 넘치면 절반은 값 절반"), new[] { "b_n" }, 3, 660, 1.6, 10, 2, 1),   // 🌳 11-13 세분화 최대 6 → 10 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("b_pf", "bh", Loc.T("흡입 세기"), Loc.T("흡수력 +25% (단계마다) · 먼 잔해도 빠르게 끌려옴"), new[] { "b_pr" }, 4, 1800, 1.6, 5, 2, 0),
-            N("b_br", "bh", Loc.T("폭발 반경"), Loc.T("모든 폭발(블랙홀 · 무기 · 폭탄) 범위 +15% (단계마다)"), new[] { "b_cap" }, 4, 1800, 1.6, 6, 3, 1),
+            N("b_br", "bh", Loc.T("폭발 반경"), Loc.T("모든 폭발(블랙홀 · 무기 · 폭탄) 범위 +15% (단계마다)"), new[] { "b_cap" }, 4, 1800, 1.6, 9, 3, 1),   // 🌳 11-13 세분화 최대 6 → 9 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("b_chain", "bh", Loc.T("폭발 번짐"), Loc.T("무기 폭발(기뢰 · 분열탄 · 번개 각성 …)이 옆으로 또 터질 확률 +7% · 번지는 한도 +15 (단계마다)"), new[] { "b_br" }, 4, 2700, 1.6, 8, 3, 3),
             N("b_pack", "bh", Loc.T("압축 보너스"), Loc.T("블랙홀이 많이 삼킬수록 폭발 값 증가 · 하나마다 +2%, 단계마다 +1.2% 추가 · 최대 ×3"), new[] { "b_chain", "b_pf" }, 5, 7500, 1.7, 5, 4, 2),
             N("o_wide", "eco", Loc.T("궤도 확장"), Loc.T("맵이 한 단계씩 넓어짐 · 넓어진 만큼 잔해 증가"), new string[0], 1, 20, 1.35, WideMax, 0, 4),   // 🗺 11-13 사장님 「정말 작은 맵에서 시작」 — 6단계(+10%) → 20단계 (폭 0.5 → 4.0 · SweepSim.Money.cs WidenAt)
-            N("e_val", "eco", Loc.T("고철 시세"), Loc.T("부순 것 값 ×1.25 (단계마다 곱한다) · 행성 진행에 따라 단계별 해금"), new string[0], 1, 120, 1.9, 10, 0, 2),
+            N("e_val", "eco", Loc.T("고철 시세"), Loc.T("부순 것 값 ×1.25 (단계마다 곱한다) · 행성 진행에 따라 단계별 해금"), new string[0], 1, 120, 1.9, 14, 0, 2),   // 🌳 11-13 세분화 최대 10 → 14 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("e_vault", "eco", Loc.T("금고 감별"), Loc.T("금고 위성 +50% (단계마다) · 2배 넘으면 금고 값으로"), new[] { "e_val" }, 2, 360, 1.6, 6, 1, 0),
             N("e_att", "eco", Loc.T("부착물 감별"), Loc.T("잔해에 금고 상자 · 기폭 장치 같은 부착물이 붙을 확률 +40% (단계마다)"), new[] { "e_val" }, 3, 1200, 1.7, 5, 1, 2),
             N("e_quest", "eco", Loc.T("의뢰 게시판"), Loc.T("출동마다 의뢰 카드 · 성공 시 판 수입 증가 · 단계마다 보상 +10%"), new[] { "e_val" }, 1, 250, 2.4, 4, 1, 4),
@@ -197,7 +197,7 @@ namespace SalvageRun.Orbit.Sim
             N("l_luck", "eco", Loc.T("행운의 긁개"), Loc.T("즉석 복권 당첨 확률 +30% (단계마다)"), new[] { "b_det" }, 1, 2000, 3, 3, 0, 0),
             N("l_free", "eco", Loc.T("첫 장은 공짜"), Loc.T("판마다 즉석 복권 두 장이 공짜"), new[] { "l_luck" }, 1, 1500, 1, 1, 0, 0),
             N("l_jack", "eco", Loc.T("잭팟"), Loc.T("즉석 복권 1 · 2등 상금 ×2"), new[] { "l_luck" }, 1, 30000, 1, 1, 0, 0),
-            N("v_volley", "arm", Loc.T("🚀 전탄 발사"), Loc.T("출동 중 게이지가 차면 Space · 계기판 단추 · 보유한 무기 전부 동시 발사. 단계마다 더 오래 · 더 촘촘히 · 게이지 충전 빨라짐 (무기 2개부터)"), new[] { "w_hub" }, 1, 4000, 4, 3, 0, 0),   // 09-26 사장님 「전탄 발사도 트리에 · 기본은 안 좋게 · 지금이 최종」
+            N("v_volley", "arm", Loc.T("🚀 전탄 발사"), Loc.T("게이지가 차면 우클릭 자리로 전탄 · 보유 무기 전부 동시 발사 · 단계마다 더 오래 · 더 촘촘히 · 충전 빨라짐 (무기 2개부터)"), new[] { "w_hub" }, 1, 4000, 4, 3, 0, 0),   // 09-26 사장님 「전탄 발사도 트리에 · 기본은 안 좋게 · 지금이 최종」
             // 🪐 09-27 행성 셋 더 — 맨 뒤에만 (저장 규칙)
             N("p_oort", "route", Loc.T("오르트 구름"), Loc.T("태양계 바깥 얼음 혜성 떼 · 값 ×19683 · 단단하고 느림"), new[] { "p_kui" }, 1, 0, 1, 1, 0, 0),
             N("p_helio", "route", Loc.T("태양권 계면"), Loc.T("태양풍이 부딪히는 경계 · 값 ×59049 · 출렁이는 잔해"), new[] { "p_oort" }, 1, 0, 1, 1, 0, 0),
@@ -219,10 +219,10 @@ namespace SalvageRun.Orbit.Sim
             N("f_perma", "arm", Loc.T("영구 동토"), Loc.T("언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)"), new[] { "w_holo" }, 2, 1200, 1, 1, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("d_escort", "drone", Loc.T("호위 드론"), Loc.T("드론이 금고 · 연료통 · 연료 보급 캡슐을 먼저 찾아감 (단계마다 더 멀리서도)"), new[] { "d_n" }, 2, 600, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("t_main", "claw", Loc.T("★ 주포"), Loc.T("주포 강화 줄의 뿌리 · 처음부터 보유 · 보조 무기는 따로 자람"), new[] { "w_hub" }, 1, 300, 1, 1, 0, 0),   // 🌳 11-07 사장님 「트리 두 갈래 · 기본 무기 쭉 강화 / 지금 컨셉 · 둘 중 하나 · 스킬에서 고르게」 — 맨 뒤에만 (저장 규칙) · 값 임시
-            N("m2_pow", "claw", Loc.T("출력 증폭"), Loc.T("주포 피해 +15% (단계마다) · 주포"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),   // 🌳 11-07 주포 특화 기초 · 값 · 효과 숫자 임시
-            N("m2_rate", "claw", Loc.T("고속 충전"), Loc.T("주포 발사 간격 −6% (단계마다) · 주포"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),
-            N("m2_lens", "claw", Loc.T("집속 렌즈"), Loc.T("주포 빔 굵기 +6 (단계마다) · 한꺼번에 맞히는 범위 · 주포"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),
-            N("m2_fuel", "claw", Loc.T("연료 효율"), Loc.T("쏠 때 드는 연료 −8% (단계마다) · 주포"), new[] { "t_main" }, 1, 60, 1.7, 4, 0, 0),
+            N("m2_pow", "claw", Loc.T("출력 증폭"), Loc.T("주포 피해 +15% (단계마다) · 주포"), new[] { "t_main" }, 1, 60, 1.7, 18, 0, 0),   // 🌳 11-07 주포 특화 기초 · 값 · 효과 숫자 임시   // 🌳 11-13 세분화 최대 4 → 18 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("m2_rate", "claw", Loc.T("고속 충전"), Loc.T("주포 발사 간격 −6% (단계마다) · 주포"), new[] { "t_main" }, 1, 60, 1.7, 10, 0, 0),   // 🌳 11-13 세분화 최대 4 → 10 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("m2_lens", "claw", Loc.T("집속 렌즈"), Loc.T("주포 빔 굵기 +6 (단계마다) · 한꺼번에 맞히는 범위 · 주포"), new[] { "t_main" }, 1, 60, 1.7, 10, 0, 0),   // 🌳 11-13 세분화 최대 4 → 10 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("m2_fuel", "claw", Loc.T("연료 효율"), Loc.T("쏠 때 드는 연료 −8% (단계마다) · 주포"), new[] { "t_main" }, 1, 60, 1.7, 7, 0, 0),   // 🌳 11-13 세분화 최대 4 → 7 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("f_harpoon", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("작살"), Loc.T("조준점 가까운 잔해부터 맞히고 꺾여 날아 다음 잔해로 이어 튀는 작살 · 튈수록 약해짐. 모여 있는 잔해에 강함"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 2번 주포 · 여섯 중 하나 · 값 임시
             N("f_tesla", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("전기 구체"), Loc.T("조준점으로 전기 구체 투척 · 날아가며 둘레 잔해에 번개, 도착하면 잠시 머문 뒤 폭발"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 3번 주포 · 여섯 중 하나 · 값 임시
             N("f_missile", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("유도 미사일"), Loc.T("한 번에 미사일 여러 발(처음 4발 · 범위 칸마다 +1)이 부채꼴로 퍼져, 조준점 둘레의 서로 다른 잔해를 하나씩 스스로 추적 · 흩어진 무리를 한꺼번에"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 4번 주포 · 여섯 중 하나 · 값 임시
@@ -277,13 +277,110 @@ namespace SalvageRun.Orbit.Sim
             N("k_supply", "hull", Loc.T("◆ 비상 보급로"), Loc.T("판마다 연료 30% 아래면 연료 보급선 한 번"), new string[0], 1, 1500, 1, 1, 0, 0),   // ◆ 11-09 중간 코어 스킬 (사장님 「코어 스킬이 너무 후방에만」 · GPT 제안) — 달
             N("k_after", "bh", Loc.T("◆ 붕괴 여파"), Loc.T("블랙홀이 터진 자리에 큰 폭발 고리 한 번 더"), new string[0], 1, 1000000, 1, 1, 0, 0),   // ◆ 11-09 — 토성
             N("k_vault", "eco", Loc.T("◆ 금고 추적기"), Loc.T("판마다 금고 호송대 한 번 확정"), new string[0], 1, 10000000, 1, 1, 0, 0),   // ◆ 11-09 — 해왕성
+            // 🌳 11-13 새 스킬 68 (사장님 「세분화만 말고 더 많이 · 다양화 · 강해지는 칸이 초반에만 몰림」) — 맨 뒤에만 (저장 규칙) · 효과는 SweepSim.Skills2.cs · 값은 그 행성 벌이 기준 (Progression.cs)
+            N("t_line", "eco", Loc.T("위성 줄 끊기"), Loc.T("위성 줄 값 +30% · 줄이 더 빨리 끊김 (단계마다)"), new[] { "e_val" }, 1, 150, 3, 2, 0, 0),
+            N("e_moonv", "eco", Loc.T("월면 금고 감별"), Loc.T("월면 금고 값 +40% · 터지는 범위 +15% (단계마다)"), new[] { "e_vault" }, 1, 1000, 1.6, 3, 0, 0),
+            N("c_first", "claw", Loc.T("첫 타 강화"), Loc.T("멀쩡한 잔해에 첫 타 피해 +15% (단계마다)"), new[] { "c_pow" }, 1, 1000, 1.6, 3, 0, 0),
+            N("e_chip", "eco", Loc.T("조각 선별"), Loc.T("조각 값 +20% (단계마다)"), new[] { "e_val" }, 1, 1000, 1.6, 3, 0, 0),
+            N("v_launch", "claw", Loc.T("출발 가속"), Loc.T("판 시작 4초 동안 공격 속도 +25% (단계마다)"), new[] { "c_spd" }, 1, 1000, 1.6, 3, 0, 0),
+            N("e_storm", "eco", Loc.T("폭풍 시세"), Loc.T("모래 폭풍 중 값 ×1.5 → 단계마다 +0.25"), new[] { "e_val" }, 1, 1000, 1.6, 3, 0, 0),
+            N("c_big", "claw", Loc.T("큰 잔해 파쇄"), Loc.T("큰 잔해 피해 +20% (단계마다)"), new[] { "c_pow" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_rover", "eco", Loc.T("탐사차 추적"), Loc.T("폭풍 속 탐사차 값 +50% · 관문 번개 +1% (단계마다)"), new[] { "e_storm" }, 1, 1000, 1.6, 3, 0, 0),
+            N("v_legfuel", "claw", Loc.T("구간 연료"), Loc.T("관문을 깰 때마다 연료 +0.4초 (단계마다)"), new[] { "c_fuel" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_ore", "eco", Loc.T("광석 감별"), Loc.T("광석 조각 값 +40% (단계마다)"), new[] { "z_belt" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_vein", "eco", Loc.T("광맥 균열"), Loc.T("광맥 소행성이 광석을 더 자주 흘림 (단계마다 +30%)"), new[] { "t_ore" }, 1, 1000, 1.6, 3, 0, 0),
+            N("b_rock", "bh", Loc.T("암석 폭파"), Loc.T("폭발 피해 +25% (로켓 동체 · 큰 잔해 · 단계마다)"), new[] { "z_belt" }, 1, 1000, 1.6, 3, 0, 0),
+            N("v_arrive", "bh", Loc.T("도착 포격"), Loc.T("행성에 도착하면 궤도 포격 1발 (단계마다 +1)"), new[] { "z_belt" }, 1, 1000, 1.6, 3, 0, 0),
+            N("v_chase", "claw", Loc.T("추격 사격"), Loc.T("지나온 관문을 깨면 3초 동안 화력 +20% (단계마다)"), new[] { "z_belt" }, 1, 1000, 1.6, 3, 0, 0),
+            N("y_weapval", "eco", Loc.T("무기 회수"), Loc.T("보조 무기로 부순 값 +15% (단계마다)"), new[] { "z_belt" }, 1, 1000, 1.6, 3, 0, 0),
+            N("z_belt", "route", Loc.T("소행성대 정비"), Loc.T("화력 +4% (단계마다 곱한다)"), new string[0], 1, 1000, 1.6, 3, 0, 0),
+            N("t_spot", "eco", Loc.T("대적점 증폭"), Loc.T("대적점 안 값 ×2 → 단계마다 +0.5"), new[] { "z_jup" }, 1, 1000, 1.6, 3, 0, 0),
+            N("b_long", "bh", Loc.T("긴 블랙홀"), Loc.T("블랙홀 유지 +0.5초 (단계마다)"), new[] { "z_jup" }, 1, 1000, 1.6, 3, 0, 0),
+            N("v_sweep", "claw", Loc.T("통과 청소"), Loc.T("지나온 행성 잔해 체력 −12% (단계마다)"), new[] { "z_jup" }, 1, 1000, 1.6, 4, 0, 0),
+            N("y_holeval", "bh", Loc.T("블랙홀 시세"), Loc.T("블랙홀로 부순 값 +20% (단계마다)"), new[] { "z_jup" }, 1, 1000, 1.6, 3, 0, 0),
+            N("z_jup", "route", Loc.T("목성 정비"), Loc.T("화력 +4% (단계마다 곱한다)"), new[] { "z_belt" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_ice", "claw", Loc.T("고리 냉기"), Loc.T("얼음 덩이 얼림 범위 +20% · 언 시간 +1초 (단계마다)"), new[] { "z_sat" }, 1, 1000, 1.6, 3, 0, 0),
+            N("c_frzx", "claw", Loc.T("빙결 타격"), Loc.T("언 잔해 피해 +20% (단계마다)"), new[] { "z_sat" }, 1, 1000, 1.6, 3, 0, 0),
+            N("s_cell", "claw", Loc.T("예비 전지"), Loc.T("연료가 바닥나면 한 번 +2초 (단계마다 +1초)"), new[] { "z_sat" }, 1, 1000, 1.6, 3, 0, 0),
+            N("v_front", "eco", Loc.T("최전선 시세"), Loc.T("가장 먼 행성 값 +6% (단계마다)"), new[] { "z_sat" }, 1, 1000, 1.6, 4, 0, 0),
+            N("y_dronecrit", "drone", Loc.T("드론 치명타"), Loc.T("드론 공격도 치명타 (치명 확률의 40% · 단계마다 +20%)"), new[] { "z_sat" }, 1, 1000, 1.6, 3, 0, 0),
+            N("z_sat", "route", Loc.T("토성 정비"), Loc.T("화력 +5% (단계마다 곱한다)"), new[] { "z_jup" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_cryst", "eco", Loc.T("공명 증폭"), Loc.T("결정 공명 값 +40% (단계마다)"), new[] { "z_ura" }, 1, 1000, 1.6, 3, 0, 0),
+            N("c_shard", "claw", Loc.T("파편 강화"), Loc.T("얼음 결정 파편 +1개 (단계마다)"), new[] { "z_ura" }, 1, 1000, 1.6, 3, 0, 0),
+            N("b_echo", "bh", Loc.T("연쇄 메아리"), Loc.T("연쇄 40마다 그 자리 폭발 (단계마다 크게)"), new[] { "z_ura" }, 1, 1000, 1.6, 3, 0, 0),
+            N("v_reclaim", "eco", Loc.T("귀환 인양"), Loc.T("지나온 행성 값 +8% (단계마다)"), new[] { "z_ura" }, 1, 1000, 1.6, 3, 0, 0),
+            N("y_chainval", "eco", Loc.T("연쇄 시세"), Loc.T("연쇄 100 넘으면 값 +15% (단계마다)"), new[] { "z_ura" }, 1, 1000, 1.6, 3, 0, 0),
+            N("z_ura", "route", Loc.T("천왕성 정비"), Loc.T("화력 +5% (단계마다 곱한다)"), new[] { "z_sat" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_gust", "claw", Loc.T("돌풍 편승"), Loc.T("돌풍 동안 공격 속도 +20% (단계마다)"), new[] { "z_nep" }, 1, 1000, 1.6, 3, 0, 0),
+            N("g_tri", "claw", Loc.T("삼중 관문 공략"), Loc.T("관문 셋 중 하나를 깨면 남은 관문 피해 +15% (단계마다)"), new[] { "z_nep" }, 1, 1000, 1.6, 3, 0, 0),
+            N("d_gate", "drone", Loc.T("드론 공성"), Loc.T("드론이 관문도 공격 (단계마다 세게)"), new[] { "z_nep" }, 1, 1000, 1.6, 3, 0, 0),
+            N("y_blastgate", "bh", Loc.T("폭발 공성"), Loc.T("폭발 · 연쇄가 관문에 주는 피해 +30% (단계마다)"), new[] { "z_nep" }, 1, 1000, 1.6, 3, 0, 0),
+            N("z_nep", "route", Loc.T("해왕성 정비"), Loc.T("화력 +6% (단계마다 곱한다)"), new[] { "z_ura" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_comet", "eco", Loc.T("혜성 추적"), Loc.T("혜성 머리 값 +50% · 코어 확률 +8% (단계마다)"), new[] { "z_kui" }, 1, 1000, 1.6, 3, 0, 0),
+            N("c_pierce", "claw", Loc.T("장갑 관통"), Loc.T("장갑판에 주포 피해 +25% (단계마다)"), new[] { "z_kui" }, 1, 1000, 1.6, 4, 0, 0),
+            N("e_relic", "eco", Loc.T("유물 감별"), Loc.T("고대 탐사선 · 외계 유물 값 +50% (단계마다)"), new[] { "z_kui" }, 1, 1000, 1.6, 3, 0, 0),
+            N("z_kui", "route", Loc.T("카이퍼 벨트 정비"), Loc.T("화력 +6% (단계마다 곱한다)"), new[] { "z_nep" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_knot", "bh", Loc.T("매듭 강화"), Loc.T("매듭 관문 피해 ×1.3 → 단계마다 +0.1"), new[] { "z_oort" }, 1, 1000, 1.6, 3, 0, 0),
+            N("b_knot", "bh", Loc.T("매듭 블랙홀"), Loc.T("매듭이 풀리면 30% 확률로 블랙홀 하나 더 (단계마다 +30%)"), new[] { "z_oort" }, 1, 1000, 1.6, 3, 0, 0),
+            N("y_holegate", "bh", Loc.T("블랙홀 공성"), Loc.T("블랙홀 폭발이 관문에 주는 피해 +40% (단계마다)"), new[] { "z_oort" }, 1, 1000, 1.6, 3, 0, 0),
+            N("z_oort", "route", Loc.T("오르트 구름 정비"), Loc.T("화력 +7% (단계마다 곱한다)"), new[] { "z_kui" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_rev", "claw", Loc.T("반전 증폭"), Loc.T("반전 전탄 ×1.6 → 단계마다 +0.15"), new[] { "z_helio" }, 1, 1000, 1.6, 3, 0, 0),
+            N("b_nova", "bh", Loc.T("초신성 고리"), Loc.T("블랙홀 폭발 범위 +12% (단계마다)"), new[] { "z_helio" }, 1, 1000, 1.6, 3, 0, 0),
+            N("e_wave", "eco", Loc.T("태양풍 시세"), Loc.T("압력 반전 중 값 +30% (단계마다)"), new[] { "z_helio" }, 1, 1000, 1.6, 3, 0, 0),
+            N("z_helio", "route", Loc.T("태양권 계면 정비"), Loc.T("화력 +7% (단계마다 곱한다)"), new[] { "z_oort" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_cal", "claw", Loc.T("교정 숙련"), Loc.T("교정 시간 −0.1초 · 주포 ×1.5 → 단계마다 +0.1"), new[] { "z_inter" }, 1, 1000, 1.6, 3, 0, 0),
+            N("c_final", "claw", Loc.T("성간 출력"), Loc.T("화력 +10% (단계마다 곱한다)"), new[] { "z_inter" }, 1, 1000, 1.6, 5, 0, 0),
+            N("e_final", "eco", Loc.T("성간 시세"), Loc.T("값 +6% (단계마다 곱한다)"), new[] { "z_inter" }, 1, 1000, 1.6, 5, 0, 0),
+            N("z_inter", "route", Loc.T("성간 공간 정비"), Loc.T("화력 +8% (단계마다 곱한다)"), new[] { "z_helio" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_orb_p", "arm", Loc.T("궤도 포격 위력"), Loc.T("궤도 포격 피해 +25% (단계마다)"), new[] { "w_orb" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_orb_q", "arm", Loc.T("궤도 포격 발동률"), Loc.T("궤도 포격 발동 확률 +15% (단계마다)"), new[] { "w_orb" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_whip_p", "arm", Loc.T("전자 채찍 위력"), Loc.T("전자 채찍 피해 +25% (단계마다)"), new[] { "w_whip" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_whip_q", "arm", Loc.T("전자 채찍 발동률"), Loc.T("전자 채찍 발동 확률 +15% (단계마다)"), new[] { "w_whip" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_mine_p", "arm", Loc.T("기뢰 위력"), Loc.T("기뢰 피해 +25% (단계마다)"), new[] { "w_mine" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_mine_q", "arm", Loc.T("기뢰 발동률"), Loc.T("기뢰 발동 확률 +15% (단계마다)"), new[] { "w_mine" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_vac_p", "arm", Loc.T("진공 청소기 위력"), Loc.T("진공 청소기 피해 +25% (단계마다)"), new[] { "w_vac" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_vac_q", "arm", Loc.T("진공 청소기 발동률"), Loc.T("진공 청소기 발동 확률 +15% (단계마다)"), new[] { "w_vac" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_holo_p", "arm", Loc.T("홀로 포대 위력"), Loc.T("홀로 포대 피해 +25% (단계마다)"), new[] { "w_holo" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_holo_q", "arm", Loc.T("홀로 포대 발동률"), Loc.T("홀로 포대 발동 확률 +15% (단계마다)"), new[] { "w_holo" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_mag_p", "arm", Loc.T("자석 펄스 위력"), Loc.T("자석 펄스 피해 +25% (단계마다)"), new[] { "w_mag" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_mag_q", "arm", Loc.T("자석 펄스 발동률"), Loc.T("자석 펄스 발동 확률 +15% (단계마다)"), new[] { "w_mag" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_rail_p", "arm", Loc.T("레일건 위력"), Loc.T("레일건 피해 +25% (단계마다)"), new[] { "w_rail" }, 1, 1000, 1.6, 3, 0, 0),
+            N("w_rail_q", "arm", Loc.T("레일건 발동률"), Loc.T("레일건 발동 확률 +15% (단계마다)"), new[] { "w_rail" }, 1, 1000, 1.6, 3, 0, 0),
         };
-        public const int NodeCount = 208;   // 11-09 중간 코어 k_supply · k_after · k_vault   // 11-09 광역 궤도 o_mega   // 11-09 예비 포신 r_spare   // 11-08 주포 전용 14   // 11-08 형태 전용 24 · 후기 5   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
+        public const int NodeCount = 276;   // 🌳 11-13 새 스킬 68 (208 → 276)   // 11-09 중간 코어 k_supply · k_after · k_vault   // 11-09 광역 궤도 o_mega   // 11-09 예비 포신 r_spare   // 11-08 주포 전용 14   // 11-08 형태 전용 24 · 후기 5   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
+        // 🌳 11-13 세분화 — 옛 최대 단계 (칸 수 · 칸 끝 레벨 · 옛 효과식은 이 단계까지 · 그 뒤는 뒤 단계로 곱한다)
+        static readonly Dictionary<string, int> OldMax = new Dictionary<string, int> { { "c_pow", 12 }, { "c_rad", 8 }, { "c_spd", 7 }, { "c_fuel", 10 }, { "e_val", 10 }, { "c_crit", 6 }, { "c_double", 5 }, { "d_n", 8 }, { "d_reach", 5 }, { "d_mag", 5 }, { "b_pr", 6 }, { "b_cap", 6 }, { "b_br", 6 }, { "s_speed", 4 }, { "m2_pow", 4 }, { "m2_rate", 4 }, { "m2_lens", 4 }, { "m2_fuel", 4 } };
+        // 🌳 옛 효과식이 단계에 비례해 끝없이 커지는 칸 — Lv() 는 옛 최대까지만 돌려주고 뒤 단계는 Deep() 으로 따로 곱한다 (형태 · 무기 코드가 Lv 를 그대로 써도 안전)
+        static readonly HashSet<string> CapLvIds = new HashSet<string> { "c_pow", "c_spd", "c_rad", "e_val", "m2_pow", "m2_rate", "m2_lens", "m2_fuel" };
+        static int[] baseMax, capLv;
+        public static int BaseMax(int i) { if (baseMax == null) InitBaseMax(); return baseMax[i]; }
+        static void InitBaseMax()
+        {
+            var b = new int[Nodes.Length]; var c = new int[Nodes.Length];
+            for (int k = 0; k < Nodes.Length; k++) { b[k] = OldMax.TryGetValue(Nodes[k].id, out int m) ? Math.Min(m, Nodes[k].max) : Nodes[k].max; c[k] = CapLvIds.Contains(Nodes[k].id) ? b[k] : 0; }
+            capLv = c; baseMax = b;
+        }
+        /// <summary>🌳 세분화 뒤 단계 수 (옛 최대 넘은 만큼)</summary>
+        public int Deep(string id) { int i = NodeIx[id]; return Math.Max(0, S.lv[i] - BaseMax(i)); }
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "o_mega", "k_supply", "k_after", "k_vault", "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
-        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "r_spare", "k_claw" }, { "o_mega", "o_wide" }, { "k_supply", "c_find" }, { "k_after", "k_bh" }, { "k_vault", "e_convoy" }, { "t_main", "k_claw" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
+        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "r_spare", "k_claw" }, { "o_mega", "o_wide" }, { "k_supply", "c_find" }, { "k_after", "k_bh" }, { "k_vault", "e_convoy" }, { "t_main", "k_claw" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" },
+            // 🌳 11-13 새 스킬 68 — 그림은 PixelLab 으로 그릴 때까지 비슷한 칸 아이콘을 빌림 (목록: scratchpad/skills-applied.md)
+            { "t_line", "e_att" }, { "e_moonv", "e_vault" }, { "c_first", "c_pow" }, { "e_chip", "e_val" }, { "v_launch", "c_spin" },
+            { "e_storm", "e_val" }, { "c_big", "c_pow" }, { "t_rover", "q_rock" }, { "v_legfuel", "c_fuel" },
+            { "t_ore", "q_rock" }, { "t_vein", "q_rock" }, { "b_rock", "b_br" }, { "v_arrive", "w_orb" }, { "v_chase", "c_over" }, { "y_weapval", "w_slot2" }, { "z_belt", "p_belt" },
+            { "t_spot", "b_pf" }, { "b_long", "b_n" }, { "v_sweep", "c_rad" }, { "y_holeval", "b_pack" }, { "z_jup", "p_jup" },
+            { "t_ice", "ff_a" }, { "c_frzx", "ff_b" }, { "s_cell", "c_find" }, { "v_front", "i_route" }, { "y_dronecrit", "d_grade" }, { "z_sat", "p_sat" },
+            { "t_cryst", "ff_c" }, { "c_shard", "mg_shard" }, { "b_echo", "b_chain" }, { "v_reclaim", "e_save" }, { "y_chainval", "b_chain" }, { "z_ura", "p_ura" },
+            { "t_gust", "c_spin" }, { "g_tri", "m3_gate" }, { "d_gate", "x_arm_drone" }, { "y_blastgate", "b_br" }, { "z_nep", "p_nep" },
+            { "t_comet", "q_meteor" }, { "c_pierce", "w_rail" }, { "e_relic", "e_tip" }, { "z_kui", "p_kui" },
+            { "t_knot", "s_speed" }, { "b_knot", "k_bh" }, { "y_holegate", "b_cap" }, { "z_oort", "p_kui" },
+            { "t_rev", "v_volley" }, { "b_nova", "b_pr" }, { "e_wave", "i_eco" }, { "z_helio", "p_kui" },
+            { "t_cal", "mg_core" }, { "c_final", "i_claw" }, { "e_final", "m_val" }, { "z_inter", "p_kui" },
+            { "w_orb_p", "w_orb_e" }, { "w_orb_q", "w_orb_u" }, { "w_whip_p", "w_whip_e" }, { "w_whip_q", "w_whip_u" }, { "w_mine_p", "w_mine_e" }, { "w_mine_q", "w_mine_u" }, { "w_vac_p", "w_vac_e" }, { "w_vac_q", "w_vac_u" },
+            { "w_holo_p", "w_holo_e" }, { "w_holo_q", "w_holo_u" }, { "w_mag_p", "w_mag_e" }, { "w_mag_q", "w_mag_u" }, { "w_rail_p", "w_rail_e" }, { "w_rail_q", "w_rail_u" } };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11 };          // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이)
         // ───────────────────────── 정비소 트리 자리 (손으로 격자에 놓았다 · 시안 https://claude.ai/artifact/NLZseBQWXKMGfuAmFDFJcR)
@@ -500,6 +597,75 @@ namespace SalvageRun.Orbit.Sim
             { "i_bh", new TreeSpot { par = "k_bh", tile = 1, x = 14, y = 9, dx = 1, dy = 0 } },
             { "i_eco", new TreeSpot { par = "k_eco", tile = 1, x = -8, y = 13, dx = -1, dy = 0 } },
             { "i_route", new TreeSpot { par = "k_route", tile = 1, x = -3, y = -13, dx = -1, dy = 0 } },
+            // 🌳 11-13 새 스킬 68 — 왼쪽 바깥 = 지구 · 달 · 화성 · 오른쪽 바깥 = 소행성대 ~ 성간 (행성 정비가 뿌리 · 행성마다 두 줄) · 아래 = 보조 무기 전용
+            { "t_line", new TreeSpot { par = "e_val", tile = 1, x = -21, y = -6, dx = -1, dy = 0 } },
+            { "e_chip", new TreeSpot { par = "e_val", tile = 1, x = -21, y = -7, dx = -1, dy = 0 } },
+            { "e_storm", new TreeSpot { par = "e_val", tile = 1, x = -21, y = -8, dx = -1, dy = 0 } },
+            { "t_rover", new TreeSpot { par = "e_storm", tile = 1, x = -25, y = -8, dx = -1, dy = 0 } },
+            { "e_moonv", new TreeSpot { par = "e_vault", tile = 1, x = -21, y = -9, dx = -1, dy = 0 } },
+            { "c_first", new TreeSpot { par = "c_pow", tile = 1, x = -21, y = 0, dx = -1, dy = 0 } },
+            { "c_big", new TreeSpot { par = "c_pow", tile = 1, x = -21, y = 1, dx = -1, dy = 0 } },
+            { "v_launch", new TreeSpot { par = "c_spd", tile = 1, x = -21, y = 2, dx = -1, dy = 0 } },
+            { "v_legfuel", new TreeSpot { par = "c_fuel", tile = 1, x = -21, y = 3, dx = -1, dy = 0 } },
+            { "z_belt", new TreeSpot { par = "R", tile = 0, x = 21, y = -12, dx = 1, dy = 0 } },
+            { "t_ore", new TreeSpot { par = "z_belt", tile = 1, x = 25, y = -12, dx = 1, dy = 0 } },
+            { "b_rock", new TreeSpot { par = "z_belt", tile = 1, x = 31, y = -12, dx = 1, dy = 0 } },
+            { "v_arrive", new TreeSpot { par = "z_belt", tile = 1, x = 37, y = -12, dx = 1, dy = 0 } },
+            { "t_vein", new TreeSpot { par = "t_ore", tile = 1, x = 25, y = -11, dx = 1, dy = 0 } },
+            { "v_chase", new TreeSpot { par = "z_belt", tile = 1, x = 31, y = -11, dx = 1, dy = 0 } },
+            { "y_weapval", new TreeSpot { par = "z_belt", tile = 1, x = 37, y = -11, dx = 1, dy = 0 } },
+            { "z_jup", new TreeSpot { par = "z_belt", tile = 1, x = 21, y = -9, dx = 1, dy = 0 } },
+            { "t_spot", new TreeSpot { par = "z_jup", tile = 1, x = 25, y = -9, dx = 1, dy = 0 } },
+            { "b_long", new TreeSpot { par = "z_jup", tile = 1, x = 31, y = -9, dx = 1, dy = 0 } },
+            { "v_sweep", new TreeSpot { par = "z_jup", tile = 1, x = 37, y = -9, dx = 1, dy = 0 } },
+            { "y_holeval", new TreeSpot { par = "z_jup", tile = 1, x = 25, y = -8, dx = 1, dy = 0 } },
+            { "z_sat", new TreeSpot { par = "z_jup", tile = 1, x = 21, y = -6, dx = 1, dy = 0 } },
+            { "t_ice", new TreeSpot { par = "z_sat", tile = 1, x = 25, y = -6, dx = 1, dy = 0 } },
+            { "c_frzx", new TreeSpot { par = "z_sat", tile = 1, x = 31, y = -6, dx = 1, dy = 0 } },
+            { "s_cell", new TreeSpot { par = "z_sat", tile = 1, x = 37, y = -6, dx = 1, dy = 0 } },
+            { "v_front", new TreeSpot { par = "z_sat", tile = 1, x = 25, y = -5, dx = 1, dy = 0 } },
+            { "y_dronecrit", new TreeSpot { par = "z_sat", tile = 1, x = 31, y = -5, dx = 1, dy = 0 } },
+            { "z_ura", new TreeSpot { par = "z_sat", tile = 1, x = 21, y = -3, dx = 1, dy = 0 } },
+            { "t_cryst", new TreeSpot { par = "z_ura", tile = 1, x = 25, y = -3, dx = 1, dy = 0 } },
+            { "c_shard", new TreeSpot { par = "z_ura", tile = 1, x = 31, y = -3, dx = 1, dy = 0 } },
+            { "b_echo", new TreeSpot { par = "z_ura", tile = 1, x = 37, y = -3, dx = 1, dy = 0 } },
+            { "v_reclaim", new TreeSpot { par = "z_ura", tile = 1, x = 25, y = -2, dx = 1, dy = 0 } },
+            { "y_chainval", new TreeSpot { par = "z_ura", tile = 1, x = 31, y = -2, dx = 1, dy = 0 } },
+            { "z_nep", new TreeSpot { par = "z_ura", tile = 1, x = 21, y = 0, dx = 1, dy = 0 } },
+            { "t_gust", new TreeSpot { par = "z_nep", tile = 1, x = 25, y = 0, dx = 1, dy = 0 } },
+            { "g_tri", new TreeSpot { par = "z_nep", tile = 1, x = 31, y = 0, dx = 1, dy = 0 } },
+            { "d_gate", new TreeSpot { par = "z_nep", tile = 1, x = 37, y = 0, dx = 1, dy = 0 } },
+            { "y_blastgate", new TreeSpot { par = "z_nep", tile = 1, x = 25, y = 1, dx = 1, dy = 0 } },
+            { "z_kui", new TreeSpot { par = "z_nep", tile = 1, x = 21, y = 3, dx = 1, dy = 0 } },
+            { "t_comet", new TreeSpot { par = "z_kui", tile = 1, x = 25, y = 3, dx = 1, dy = 0 } },
+            { "c_pierce", new TreeSpot { par = "z_kui", tile = 1, x = 31, y = 3, dx = 1, dy = 0 } },
+            { "e_relic", new TreeSpot { par = "z_kui", tile = 1, x = 37, y = 3, dx = 1, dy = 0 } },
+            { "z_oort", new TreeSpot { par = "z_kui", tile = 1, x = 21, y = 6, dx = 1, dy = 0 } },
+            { "t_knot", new TreeSpot { par = "z_oort", tile = 1, x = 25, y = 6, dx = 1, dy = 0 } },
+            { "b_knot", new TreeSpot { par = "z_oort", tile = 1, x = 31, y = 6, dx = 1, dy = 0 } },
+            { "y_holegate", new TreeSpot { par = "z_oort", tile = 1, x = 37, y = 6, dx = 1, dy = 0 } },
+            { "z_helio", new TreeSpot { par = "z_oort", tile = 1, x = 21, y = 9, dx = 1, dy = 0 } },
+            { "t_rev", new TreeSpot { par = "z_helio", tile = 1, x = 25, y = 9, dx = 1, dy = 0 } },
+            { "b_nova", new TreeSpot { par = "z_helio", tile = 1, x = 31, y = 9, dx = 1, dy = 0 } },
+            { "e_wave", new TreeSpot { par = "z_helio", tile = 1, x = 37, y = 9, dx = 1, dy = 0 } },
+            { "z_inter", new TreeSpot { par = "z_helio", tile = 1, x = 21, y = 12, dx = 1, dy = 0 } },
+            { "t_cal", new TreeSpot { par = "z_inter", tile = 1, x = 25, y = 12, dx = 1, dy = 0 } },
+            { "c_final", new TreeSpot { par = "z_inter", tile = 1, x = 31, y = 12, dx = 1, dy = 0 } },
+            { "e_final", new TreeSpot { par = "z_inter", tile = 1, x = 37, y = 12, dx = 1, dy = 0 } },
+            { "w_orb_p", new TreeSpot { par = "w_orb", tile = 1, x = -3, y = 27, dx = -1, dy = 0 } },
+            { "w_orb_q", new TreeSpot { par = "w_orb", tile = 1, x = 3, y = 27, dx = 1, dy = 0 } },
+            { "w_whip_p", new TreeSpot { par = "w_whip", tile = 1, x = -3, y = 28, dx = -1, dy = 0 } },
+            { "w_whip_q", new TreeSpot { par = "w_whip", tile = 1, x = 3, y = 28, dx = 1, dy = 0 } },
+            { "w_mine_p", new TreeSpot { par = "w_mine", tile = 1, x = -3, y = 29, dx = -1, dy = 0 } },
+            { "w_mine_q", new TreeSpot { par = "w_mine", tile = 1, x = 3, y = 29, dx = 1, dy = 0 } },
+            { "w_vac_p", new TreeSpot { par = "w_vac", tile = 1, x = -3, y = 30, dx = -1, dy = 0 } },
+            { "w_vac_q", new TreeSpot { par = "w_vac", tile = 1, x = 3, y = 30, dx = 1, dy = 0 } },
+            { "w_holo_p", new TreeSpot { par = "w_holo", tile = 1, x = -3, y = 31, dx = -1, dy = 0 } },
+            { "w_holo_q", new TreeSpot { par = "w_holo", tile = 1, x = 3, y = 31, dx = 1, dy = 0 } },
+            { "w_mag_p", new TreeSpot { par = "w_mag", tile = 1, x = -3, y = 32, dx = -1, dy = 0 } },
+            { "w_mag_q", new TreeSpot { par = "w_mag", tile = 1, x = 3, y = 32, dx = 1, dy = 0 } },
+            { "w_rail_p", new TreeSpot { par = "w_rail", tile = 1, x = -3, y = 33, dx = -1, dy = 0 } },
+            { "w_rail_q", new TreeSpot { par = "w_rail", tile = 1, x = 3, y = 33, dx = 1, dy = 0 } },
         };
         public static readonly string[] IconOrder = { "c_pow", "c_rad", "c_spd", "c_fuel", "c_crit", "c_double", "c_magnet", "c_over", "o_wide", "c_find", "d_n", "d_spd", "d_reach", "d_mag", "d_sig", "d_grade", "d_fix", "d_pair", "d_fact", "b_n", "s_speed", "b_pr", "b_cap", "b_pf", "b_br", "b_chain", "b_pack", "e_val", "e_vault", "e_att", "e_quest", "e_talk", "e_tip", "e_save", "e_guard", "e_used", "R", "a_open", "a_auto", "a_read", "a_ins", "a_big", "p_moon", "p_mars", "p_jup", "p_sat", "w_hub", "w_orb", "w_orb_u", "w_orb_a", "w_whip", "w_whip_u", "w_whip_a", "e_shop", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "q_insider", "q_rage", "q_front", "q_debt", "q_meteor", "q_sling", "q_tour", "q_rock", "q_gold", "q_lazy", "w_vac", "w_vac_u", "w_vac_a", "w_mine", "w_mine_u", "w_mine_a", "w_holo", "w_holo_u", "w_holo_a", "w_clus", "w_clus_u", "w_clus_a", "w_mag", "w_mag_u", "w_mag_a", "w_rail", "w_rail_u", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw", "i_claw", "i_drone", "i_bh", "i_eco", "i_route", "p_belt", "p_ura", "p_nep", "p_kui", "w_orb_e", "w_whip_e", "w_vac_e", "w_mine_e", "w_holo_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack", "m_claw", "m_crit", "m_fuel", "m_drone", "m_dcount", "m_bh", "m_val", "m_route", "w_orb_x", "w_whip_x", "w_vac_x", "w_mine_x", "w_holo_x", "w_clus_x", "w_mag_x", "w_rail_x", "v_volley", "l_wild", "l_again", "b_tank", "b_det", "e_convoy", "s_tanker", "c_spin", "c_breath", "s_recycle", "e_brink", "e_bounty", "b_manual", "b_ignite", "f_perma", "d_escort", "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser", "fh_a", "fh_b", "fh_c", "fh_x", "ft_a", "ft_b", "ft_c", "ft_x", "fm_a", "fm_b", "fm_c", "fm_x", "ff_a", "ff_b", "ff_c", "ff_x", "fc_a", "fc_b", "fc_c", "fc_x", "fl_a", "fl_b", "fl_c", "fl_x", "m3_gate", "m3_twin", "m3_heat", "m3_awk", "m3_core", "mg_push", "mg_mark", "mg_chill", "mg_link", "mg_crush", "mg_ember", "mg_gold", "mg_shard", "mg_arc", "mg_collapse", "mg_drone", "mg_omen", "mg_echo", "mg_core" };   // 10-18 새 칸 넷 전용 아이콘 (시트 맨 끝 줄)
         public static string VisBranch(string id) => id.StartsWith("w_") ? "arm" : id.StartsWith("x_") ? "cross" : id == "c_fuel" || id == "o_wide" || id == "c_find" ? "hull" : id == "s_speed" ? "bh" : Nodes[NodeIx[id]].branch;
@@ -650,7 +816,8 @@ namespace SalvageRun.Orbit.Sim
         public string NodeDesc(int i)
         {
             string text = BaseNodeDesc(i), id = Nodes[i].id;
-            if (id == "c_find" || id == "d_fix" || id == "m3_heat" || id == "s_recycle" || id == "k_supply")
+            { var dl = DeepLine(id); if (dl != null && Nodes[i].max > BaseMax(i)) text += "\n" + dl; }   // 🌳 11-13 세분화 뒤 단계
+            if (id == "c_find" || id == "d_fix" || id == "m3_heat" || id == "s_recycle" || id == "k_supply" || id == "v_legfuel" || id == "s_cell")
                 text += "\n" + Loc.T("연료 회복 합계는 판마다 탱크의 35%까지");
             return text;
         }

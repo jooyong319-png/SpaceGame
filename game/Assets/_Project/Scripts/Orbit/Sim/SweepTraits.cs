@@ -32,6 +32,7 @@ namespace SalvageRun.Orbit.Sim
 
         void TraitStart()
         {
+            if (R.t > 0.05) SkillArrive();   // 🌳 11-13 판 도중 = 새 행성 도착 (도착 포격)
             var r = R; r.sigT = 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8; r.knotT = 4; r.revT = 5; r.calT = 4;   // 09-26 판이 짧아져 앞당김
         }
 
@@ -141,7 +142,8 @@ namespace SalvageRun.Orbit.Sim
         double TraitMult(Junk d)
         {
             double m = d.sig == 2 ? 3 : d.sig == 3 ? 5 : d.sig == 9 ? 4 : 1;
-            if (InSpot(d)) m *= 2;
+            if (InSpot(d)) m *= SpotValK;   // 🌳 11-13 대적점 증폭 (기본 ×2)
+            m *= SkTraitMult(d);   // 🌳 11-13 행성 테마 값 칸
             return m;
         }
 
@@ -153,13 +155,14 @@ namespace SalvageRun.Orbit.Sim
         {
             var g = GateJunk; if (g == null || g.dead || !GateReady) return;
             Emit(SwEv.Bolt, d.x, d.y, 1, 1, null, g.x, g.y);
-            int dmg = Math.Max(1, (int)Math.Ceiling(g.max * 0.05)), sv = dmgCat; dmgCat = 12;   // 고정 5% — Hit 의 전탄 · 빙결 · 강화 배수를 안 거친다 (GPT)
+            int dmg = Math.Max(1, (int)Math.Ceiling(g.max * (d.sig == 3 ? RoverChipK : 0.05))), sv = dmgCat; dmgCat = 12;   // 고정 5% — Hit 의 전탄 · 빙결 · 강화 배수를 안 거친다 (GPT)
             Tally(Math.Min(dmg, Math.Max(0, g.hp)), 2); g.hp -= dmg; g.hit = 0.15; GateHit(g); if (g.hp <= 0) Kill(g, 2, 1);
             dmgCat = sv;
         }
         void TraitOnKill(Junk d)
         {
             var r = R;
+            SkillKill(d);   // 🌳 11-13 구간 연료 · 추격 사격 · 연쇄 메아리
             if (d.sig >= 1 && d.sig <= 9 && d.sig != 5 && d.sig != 8) TraitGateChip(d);   // 위성 줄 · 결정은 뒤따라 터지는 것(sig 10)이 안 센다 — 무리당 한 번
             switch (d.sig)
             {
@@ -167,7 +170,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     var list = new List<Junk>(); foreach (var q in r.junk) if (!q.dead && q.sig == 1 && q.grp == d.grp) list.Add(q);
                     list.Sort((p, q) => Math.Abs(p.a - d.a).CompareTo(Math.Abs(q.a - d.a)));
-                    var prev = d; for (int i = 0; i < list.Count; i++) { list[i].sig = 10; r.sigKills.Add(new SigKill { j = list[i], from = prev, t = 0.08 * (i + 1) }); prev = list[i]; }
+                    var prev = d; for (int i = 0; i < list.Count; i++) { list[i].sig = 10; r.sigKills.Add(new SigKill { j = list[i], from = prev, t = 0.08 * (i + 1) * LineGapK }); prev = list[i]; }
                     break;
                 }
                 case 7:   // 결정 공명 — 같은 무리 결정이 모두
@@ -177,21 +180,21 @@ namespace SalvageRun.Orbit.Sim
                     break;
                 }
                 case 2:   // 월면 금고 — 금화가 튀며 둘레 조각까지
-                    r.pend.Add(new Blast { wid = 12, x = d.x, y = d.y, t = 0.05, R = 80, w = true });
-                    Emit(SwEv.TraitFx, d.x, d.y, 80, 2);
+                    r.pend.Add(new Blast { wid = 12, x = d.x, y = d.y, t = 0.05, R = MoonVaultR, w = true });
+                    Emit(SwEv.TraitFx, d.x, d.y, MoonVaultR, 2);
                     break;
                 case 6:   // 고리 얼음 덩이 — 둘레를 얼린다 · 언 것은 한 방에
                     foreach (var q in r.junk)
                     {
                         if (q.dead || q == d) continue;
-                        double dx = q.x - d.x, dy = q.y - d.y; if (dx * dx + dy * dy > 95 * 95) continue;
-                        q.frz = Math.Max(q.frz, 3); if (!Types[q.k].big) q.hp = Math.Min(q.hp, 1);
+                        double dx = q.x - d.x, dy = q.y - d.y; if (dx * dx + dy * dy > IceR * IceR) continue;
+                        q.frz = Math.Max(q.frz, IceT); if (!Types[q.k].big) q.hp = Math.Min(q.hp, 1);
                     }
-                    Emit(SwEv.TraitFx, d.x, d.y, 95, 6);
+                    Emit(SwEv.TraitFx, d.x, d.y, IceR, 6);
                     break;
                 case 9:   // 혜성 머리 — 열쇠 (가끔 돈 뭉치)
                     r.comet = null;
-                    if (Rnd() < 0.35) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("혜성에서 코어 +1!")); }
+                    if (Rnd() < CometCoreP) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("혜성에서 코어 +1!")); }
                     else { double cash = ShopBase * 0.3; S.cash += cash; Audit("trait_drop", cash); Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("혜성 조각 +") + Math.Round(cash).ToString("N0")); }
                     break;
             }
@@ -200,8 +203,9 @@ namespace SalvageRun.Orbit.Sim
         // 맞을 때 (Hit 이 부른다) — 광맥 소행성은 맞을 때마다 광석을 흘린다
         void TraitOnHit(Junk d)
         {
+            SkillHit(d);   // 🌳 11-13 새 스킬 덤 피해 (첫 타 · 큰 잔해 · 빙결 · 관문 · 보조 무기 전용 …)
             if (d.sig != 4 || d.dead || d.sigCd > 0) return;
-            d.sigCd = 0.18;
+            d.sigCd = VeinCd;
             int sp = SpcIx("junk_ore");
             var q = SpawnFree(Chip, d.x, d.y, Rnd(-90, 90), Rnd(-90, 90), 1.6); if (sp >= 0) q.sp = sp;
         }

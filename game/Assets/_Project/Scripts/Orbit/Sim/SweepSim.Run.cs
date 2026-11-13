@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit.Sim
             r.maxShots = clean ? 6 : Bombs; r.shots = 0;   // 블랙홀은 스킬 — 한 칸 들고 나가서 시간 따라 찬다
             int nfuel = clean ? 0 : Lv("c_find");
             for (int i = 0; i < nfuel; i++) r.pods.Add(new Pod { kind = 0, t = 5 + i * 5 });
-            R = r; TraitStart();
+            R = r; SkillRunStart(); TraitStart();   // 🌳 11-13 새 스킬 판 상태
             var o = Orbits[S.orbit];
             Rnd();                                                              // 🎲 11-09 잔해 무리 개수를 뽑던 자리 — 무리는 11-07 B안으로 껐고 코드는 뺐지만 난수 한 번은 그대로 (판 결과 · 봇 씨앗 유지)
             int target = clean ? JunkCap : JunkTarget;   // 10-25 청산 출동도 상한 (400 → 200 · 값은 JunkCapMul ×2)
@@ -243,10 +243,11 @@ namespace SalvageRun.Orbit.Sim
 
             // 🌀 블랙홀 스킬 — 누르면 그 자리에 열려 3초 빨아들이고 저절로 터진다. 칸은 시간 따라 찬다
             if (r.holeCd > 0) r.holeCd -= dt;                            // 10-17 사장님 「블랙홀 너프」 — 터진 뒤 HoleRest 초는 안 열린다
-            if (r.holding && (r.holdT >= HoleDur || r.fuel <= 0)) Release();
+            if (r.holding && (r.holdT >= HoleDurNow || r.fuel <= 0)) Release();   // 🌳 11-13 긴 블랙홀
 
             Schedule(dt);
             TraitTick(dt);                                                   // 🪐 행성 특성
+            SkillTick(dt);   // 🌳 11-13 도착 포격 · 드론 공성 · 추격 사격
             EarlyMarkTick(dt);                                               // 🎯 앞쪽 행성 표식 (둘째 회사부터)
             Supply(dt); MgTick(dt);   // 🔫 주포 전용 — 연결선 · 회수 표식 · 불씨
             Motion(dt);
@@ -266,7 +267,7 @@ namespace SalvageRun.Orbit.Sim
 
             if (shardQ.Count > 0)
             {   // ❄ 얼음 결정 — 부서진 자리에서 파편 셋이 튀어 나간다 (연쇄 거리)
-                foreach (var q in shardQ) { for (int i = 0; i < 3; i++) { double a = Rnd(0, Math.PI * 2), sp = Rnd(60, 130); SpawnFree(Chip, q.x, q.y, Math.Cos(a) * sp, Math.Sin(a) * sp * Tilt, 1.4); } Emit(SwEv.Shatter, q.x, q.y, 0, 2); }
+                foreach (var q in shardQ) { for (int i = 0, sn = 3 + Lv("c_shard"); i < sn; i++) { double a = Rnd(0, Math.PI * 2), sp = Rnd(60, 130);   /* 🌳 11-13 파편 강화 */ SpawnFree(Chip, q.x, q.y, Math.Cos(a) * sp, Math.Sin(a) * sp * Tilt, 1.4); } Emit(SwEv.Shatter, q.x, q.y, 0, 2); }
                 shardQ.Clear();
             }
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
@@ -277,6 +278,7 @@ namespace SalvageRun.Orbit.Sim
 
             if (Trial) r.fuel = Math.Max(0, TrialLen - r.t);                    // 🎯 시험 사격 — 쏘는 만큼 닳지 않고 딱 15초
             if (r.fuel <= 0 && !r.clean && !Trial && Part("revive") > 0 && !r.revived && r.endT <= 0) { r.revived = true; r.fuel = 3; Emit(SwEv.Pop, EX, EY - 140, 0, 1, Loc.T("방패 작동! 연료 +3초")); Emit(SwEv.SkillReady, EX, EY, 3); }   // 🛡 방패 선체
+            if (r.fuel <= 0) SkillCell();   // 🌳 11-13 예비 전지
             if (r.fuel <= 0 && !r.holding && r.pend.Count == 0)
             {
                 if (r.clean) { r.cleanKills = Math.Max(r.cleanKills, r.cleanGoal); DoBlast(EX, EY, 420); EndRun(); return; }   // 청산 출동은 연료를 다 쓰면 끝 — 늘 성공
@@ -509,7 +511,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_sling") > 0 && n >= 3) Sling(r.hx, r.hy, Math.Min(12, 3 + n / 4));
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);
-            dmgCat = 11; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK, false); dmgCat = -1;
+            dmgCat = 11; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK * NovaK, false);   /* 🌳 11-13 초신성 고리 */ dmgCat = -1;
             if ((Lv("k_bh") > 0 || FamT(FamHole) >= 3) && !r.twin && r.fuel > 0) { r.twin = true; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
             else { r.twin = false; r.holeCd = HoleRest; }
             // 모이다 만 것들은 궤도로 돌아간다

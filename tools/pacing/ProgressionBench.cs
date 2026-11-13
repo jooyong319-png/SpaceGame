@@ -34,9 +34,7 @@ static class ProgressionBench
         foreach (string id in ids)
         {
             int i = SweepSim.NodeAt(id); if (i < 0) continue;
-            for (int tile = 1; tile <= SweepSim.Tiles(i); tile++)
-                if (SweepSim.TileZone(i, tile) <= rank) sim.S.lv[i] = SweepSim.TileLv(i, tile);
-            if (SweepSim.LevelPlanned(i)) { int lv = 0; while (lv < SweepSim.Nodes[i].max && SweepSim.LevelZone(i, lv) <= rank) lv++; sim.S.lv[i] = lv; }   // 🪙 11-13 단계 칸은 레벨별 해금표대로
+            { int lv = 0; while (lv < SweepSim.Nodes[i].max && SweepSim.PurchaseZone(i, lv) <= rank) lv = SweepSim.PurchaseLevelAt(i, lv); sim.S.lv[i] = lv; }   // 🌳 11-13 구매 한 번씩 그 행성까지 (단계 칸 · 세분화 뒤 단계 공통)
         }
         return new SweepSim(sim.S, sim.M, seed);
     }

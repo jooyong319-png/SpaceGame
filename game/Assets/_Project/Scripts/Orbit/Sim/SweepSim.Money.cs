@@ -376,7 +376,7 @@ namespace SalvageRun.Orbit.Sim
         public double AreaAt(double widen) { var o = Orbits[S.orbit]; double b = BoAt(widen); return (b * b - o.bi * o.bi) / (o.bo * o.bo - o.bi * o.bi); }   // 오늘 기본 띠(폭 1) 넓이 대비
         /// <summary>🗺 맵 배율 — 카메라 크기 ÷ 폭 1 일 때 (1 미만은 1). 무기 범위는 √ 만큼(RadK) · 드론 거리 · 블랙홀 용량은 그대로(MapK) 키운다</summary>
         public double MapK { get { MapCalc(); return mapK; } }
-        public double RadK => Math.Pow(MapK, RadPow);
+        public double RadK => Math.Pow(MapK, RadPow) * SkRadK;   // 🌳 11-13 빔 범위 뒤 단계 +2%씩
         public const double RadPow = 0.3;   // 🗺 11-13 √ → 0.3제곱 · 최대 맵에서 잔해 · 범위가 화면에서 더 작게 (빽빽함 줄이기 · 판정 · 그림 같이)
         public static double GateSz = 1;   // 🗺 11-13 작은 맵(폭 1 미만)에선 관문도 카메라만큼 작게 · 지구를 덮지 않게
         /// <summary>🗺 잔해 판정 · 그림 배율 — Rad(d) 가 정적이라 sim 이 계산할 때마다 넣는다 (게임은 이 값으로 부드럽게 따라간다)</summary>

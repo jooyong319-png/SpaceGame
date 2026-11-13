@@ -178,7 +178,7 @@ namespace SalvageRun.Orbit
                 VolumeButton();
                 return;
             }
-            if (!sim.R.over) { WindowEdge(); AimMarks(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); ShieldAimTag(); ZoomInCockpit(); }   // 🪟 창문 — 창틀 · 줌 인   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
+            if (!sim.R.over) { WindowEdge(); AimMarks(); ManualMarks(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); ShieldAimTag(); ZoomInCockpit(); }   // 🪟 창문 — 창틀 · 줌 인   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
             if (sim.M.won) Ending();
             else if (sim.M.careerOpen) Hangar();
             else if (sim.R.over)
@@ -229,7 +229,7 @@ namespace SalvageRun.Orbit
 
         // 🚀 전탄 게이지 — 화면 아래 가운데 (무기 둘부터). 차오르면 빨개지고, 퍼붓는 동안은 빛난다
         public static bool VolleyReq; public bool overVolley;
-        // 🚀 전탄 발사 단추 — 계기판 가운데 아래. 차면 빛나며 기다리고, 누르거나 Space (09-26 사장님 「스킬처럼 수동으로」 · 시안 https://claude.ai/artifact/1hpRaMr1i8S6ABeTV4XSEP)
+        // 🚀 전탄 발사 단추 — 계기판 가운데 아래. 차면 빛나며 기다리고, 우클릭 자리 · 단추는 마지막 커서 자리로 (11-13 · 09-26 사장님 「스킬처럼 수동으로」 · 시안 https://claude.ai/artifact/1hpRaMr1i8S6ABeTV4XSEP)
         /// <summary>✨ 11-08 각성 게이지 — 주포 특화 형태의 각성 칸이 있으면 (전탄 게이지 위 · 없으면 그 자리)</summary>
         void AwkGaugeDraw()
         {
@@ -263,7 +263,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.23f, 0.17f, 0.06f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, r.width - 12, 4), white);
             GUI.color = firing ? Color.white : ready ? new Color(1f, 0.96f, 0.84f) : SweepGame.Amber; GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, (r.width - 12) * k, 4), white);
             GUI.color = Color.white;
-            string t = firing ? Loc.T("<color=#ffffff>발사 중!</color>") : ready ? Loc.T("<color=#2a1400>전탄 발사 · Space</color>") : Loc.T("<color=#8a7a5a>전탄 ") + Mathf.FloorToInt(k * 100) + "%</color>";
+            string t = firing ? Loc.T("<color=#ffffff>발사 중!</color>") : ready ? Loc.T("<color=#2a1400>전탄 · 우클릭</color>") : Loc.T("<color=#8a7a5a>전탄 ") + Mathf.FloorToInt(k * 100) + "%</color>";
             Lbl(new Rect(r.x, r.y + 2, r.width, 20), "<size=13><b>" + t + "</b></size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none) && ready) VolleyReq = true;
         }

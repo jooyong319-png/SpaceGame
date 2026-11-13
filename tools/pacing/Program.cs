@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using SalvageRun.Orbit.Sim;
@@ -54,6 +54,7 @@ static class Program
         if (double.TryParse(Environment.GetEnvironmentVariable("DRONEC"), out double dcc)) SweepSim.DroneCostK = dcc;   // 💰 드론 줄 칸 값
         if (double.TryParse(Environment.GetEnvironmentVariable("BHC"), out double bhc)) SweepSim.BhCostK = bhc;   // 💰 블랙홀 줄 칸 값
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (SkillAudit.Run(args)) return;   // 🌳 11-13 treemap · zonebuy
         if (args.Length > 0 && args[0] == "progression-bench") { ProgressionBench.Run(); return; }
         if (args.Length > 0 && args[0] == "progression-gates") { ProgressionBench.Gates(); return; }
         if (args.Length > 0 && args[0] == "progression-check") { ProgressionTests.Run(message => throw new InvalidOperationException(message)); return; }

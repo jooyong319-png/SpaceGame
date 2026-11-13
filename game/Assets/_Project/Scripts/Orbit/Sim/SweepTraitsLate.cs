@@ -6,7 +6,11 @@ namespace SalvageRun.Orbit.Sim
     //    오르트 = 블랙홀 「어디서 열리게 하나」(블랙홀은 쏠 때 확률로 조준점에 열린다 — 매듭을 겨누고 있어야) · 태양권 계면 = 전탄 「언제 쏘나」 · 성간 = 조준점 「어디를 잠깐 겨누나」
     public sealed partial class SweepSim
     {
-        public const double KnotR = 60, KnotBoost = 1.3, CalR = 45, CalHold = 0.8, CalBoost = 1.5, RevBoost = 1.6;
+        public const double KnotR = 60, CalR = 45;
+        public double KnotBoost => 1.3 + 0.1 * Lv("t_knot");   // 🌳 11-13 매듭 강화
+        public double CalHold => Math.Max(0.4, 0.8 - 0.1 * Lv("t_cal"));   // 🌳 11-13 교정 숙련
+        public double CalBoost => 1.5 + 0.1 * Lv("t_cal");
+        public double RevBoost => 1.6 + 0.15 * Lv("t_rev");   // 🌳 11-13 반전 증폭
         public static int DbgKnot, DbgRevVolley, DbgCal;                          // 📊 봇 측정 — 성공 횟수
 
         public bool KnotOn => R != null && !R.over && Trait == 10 && R.knotLeft > 0;
@@ -67,6 +71,7 @@ namespace SalvageRun.Orbit.Sim
             double dx = x - r.knotX, dy = y - r.knotY; if (dx * dx + dy * dy > KnotR * KnotR) return;
             r.knotLeft = 0; r.knotBoostT = 5; r.knotDoneT = r.t; DbgKnot++;
             Emit(SwEv.Ring, r.knotX, r.knotY, 120, 2); Emit(SwEv.Pop, r.knotX, r.knotY - 30, 0, 4, Loc.T("매듭 붕괴 · 관문 피해 ×1.3"));
+            if (Lv("b_knot") > 0 && Rnd() < 0.3 * Lv("b_knot")) { r.magHole = 0.4; r.magX = r.knotX; r.magY = r.knotY; Emit(SwEv.Pop, r.knotX, r.knotY - 50, 0, 4, Loc.T("매듭 블랙홀")); }   // 🌳 11-13 매듭 블랙홀
         }
     }
 }

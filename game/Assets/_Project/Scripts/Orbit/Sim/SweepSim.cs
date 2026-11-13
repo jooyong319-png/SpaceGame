@@ -88,7 +88,7 @@ namespace SalvageRun.Orbit.Sim
 
         double Rnd() => rng.NextDouble();
         double Rnd(double a, double b) => a + rng.NextDouble() * (b - a);
-        public int Lv(string id) => id == "q_auto" ? 1 : S.lv[NodeIx[id]];   // 🤖 11-13 사장님 「Auto 그냥 처음부터 열자」 — 자동 조종은 늘 보유 (칸은 트리에서 뺌)
+        public int Lv(string id) { if (id == "q_auto") return 1; int i = NodeIx[id], v = S.lv[i]; if (capLv == null) InitBaseMax(); int c = capLv[i]; return c > 0 && v > c ? c : v; }   // 🌳 11-13 세분화 칸은 옛 최대까지만 (뒤 단계는 Deep · SweepSim.Skills2.cs)   // 🤖 11-13 사장님 「Auto 그냥 처음부터 열자」 — 자동 조종은 늘 보유 (칸은 트리에서 뺌)
         public static int NodeAt(string id) => NodeIx.TryGetValue(id, out int i) ? i : -1;   // 칸 이름 → 번호 (없으면 -1) · 11-09 여기저기 흩어진 FindIndex 를 하나로
         int Cr(int i) => 0;                                                     // 옛 경력 — 영구 강화(Up)로 바꿨다 (09-26)
         void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0)
@@ -103,7 +103,7 @@ namespace SalvageRun.Orbit.Sim
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
         static readonly string[] ProcUp = { null, "w_orb_u", "w_whip_u", "w_vac_u", "w_mine_u", "w_holo_u", "w_clus_u", "w_mag_u", "w_rail_u" };
         static readonly string[] ProcX = { null, "w_orb_x", "w_whip_x", "w_vac_x", "w_mine_x", "w_holo_x", "w_clus_x", "w_mag_x", "w_rail_x" };
-        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcX[w]) > 0 ? 2 : 1) * FamProcK(w) * (1 + PartProc(w));
+        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : SkProcK(w) * ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcX[w]) > 0 ? 2 : 1) * FamProcK(w) * (1 + PartProc(w));
         public void DebugFireW(int w) => FireW(w);   // 에디터 시험용 — 무기 미리보기 촬영 (11-08)
         void FireW(int w) { wMul = w > 0 && Lv(ProcX[w]) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
         // 📊 피해를 준 곳 — 0 주 무기 · 1~8 무기고(레이저 · 번개 · 진공 · 기뢰 · 냉동 · 분열탄 · 자석 · 레일건) · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성 (09-27 사장님 「출동 결과에 무기별 피해 원그래프」)
@@ -115,6 +115,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (amt <= 0 || R == null) return;
             int c = dmgCat >= 0 ? dmgCat : src == 1 ? 9 : src == 2 ? 10 : 0;
+            skLastAmt = amt; skLastCat = c; skLastSrc = src;   // 🌳 11-13 바로 뒤 TraitOnHit 이 이번 타격 피해를 안다 (새 스킬 덤 피해)
             R.dmgBy[c] += amt; DbgCat[c] += amt;
         }
         public int WeaponMax => Math.Min(3, Math.Max(1, ZoneOpen));   // 🔫 11-13 C안 — 보조 무기는 행성마다 하나씩 열리고 보유는 3개까지   // 🔫 11-07 사장님 「보조 무기는 열리고 나서 행성마다 1개씩 추가로」 — 달 1 · 화성 2 · … (전: 3개 고정)   // 🔫 10-18 사장님 「무기는 3개로」 · 8종 중 3개까지 구매
@@ -150,13 +151,13 @@ namespace SalvageRun.Orbit.Sim
             x = best.x; y = best.y; return true;
         }
         void FireAt(int w, double x, double y) { var r = R; double ox = r.ax, oy = r.ay; r.ax = x; r.ay = y; FireW(w); r.ax = ox; r.ay = oy; }
-        /// <summary>🚀 전탄 발사를 스킬로 (09-26 사장님 「수동으로 누르게」) — 게이지가 차면 멈춰 기다리고, Space · 단추로 쏜다. 봇 · 자동은 false</summary>
+        /// <summary>🚀 전탄 발사를 스킬로 (09-26 사장님 「수동으로 누르게」) — 게이지가 차면 멈춰 기다리고, 우클릭 · 단추로 쏜다 (11-13 고른 자리 · SweepSim.Manual.cs). 봇 · 자동은 false</summary>
         public bool VolleyManual;
         public bool VolleyReady => VolleyOn && R != null && !R.over && R.volleyT <= 0 && R.volley >= 1;
         public bool FireVolley()
         {
             if (!VolleyReady) return false;
-            var r = R; r.fuel = Math.Max(0, r.fuel - VolleyFuel); r.volley = 0; r.volleyT = VolleyDur[VolleyLv]; r.volleyNext = 0.3; r.volleyBoost = RevOn; if (RevOn) { DbgRevVolley++; Emit(SwEv.Pop, r.ax, r.ay - 40, 0, 4, Loc.T("반전 전탄 ×1.6")); } Emit(SwEv.Volley, r.ax, r.ay, OwnedWeapons, 0, Loc.T("전탄 발사!"));   // 🪐 11-10 volleyBoost = 태양권 계면 반전 중에 시작한 전탄
+            var r = R; r.vAim = false; r.fuel = Math.Max(0, r.fuel - VolleyFuel); r.volley = 0; r.volleyT = VolleyDur[VolleyLv]; r.volleyNext = 0.3; r.volleyBoost = RevOn; if (RevOn) { DbgRevVolley++; Emit(SwEv.Pop, r.ax, r.ay - 40, 0, 4, Loc.T("반전 전탄 ×1.6")); } Emit(SwEv.Volley, r.ax, r.ay, OwnedWeapons, 0, Loc.T("전탄 발사!"));   // 🪐 11-10 volleyBoost = 태양권 계면 반전 중에 시작한 전탄
             return true;
         }
         void VolleyTick(double dt)
@@ -169,7 +170,7 @@ namespace SalvageRun.Orbit.Sim
             for (int w = 0; w < ProcBase.Length; w++)
             {
                 if (w > 0 && !WeaponOwned(w)) continue;
-                if (!PickNear(EX, EY, Math.Max(420, Bo), out double tx, out double ty)) continue;   // 🗺 11-13 넓어진 맵 끝까지
+                if (!VolleyPick(out double tx, out double ty)) continue;   // 🗺 11-13 넓어진 맵 끝까지 · 🖱 사람이 고른 자리면 그 원 안 (SweepSim.Manual.cs)
                 Emit(SwEv.Proc, tx, ty - 20, w, 1);                                  // kk 1 = 전탄 (글자 없이 포대만 번쩍)
                 FireAt(w, tx, ty);
             }
@@ -187,7 +188,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 double p = ProcChance(w); if (p <= 0 || Rnd() >= p) continue;
                 // 🎯 포대마다 다른 목표 (09-24 사장님 전탄 B안) — 조준점 둘레의 다른 쓰레기를 골라 친다
-                if (!PickNear(r.ax, r.ay, 170 * RadK, out double tx, out double ty)) { tx = r.ax; ty = r.ay; }
+                if (!MarkProc(out double tx, out double ty) && !PickNear(r.ax, r.ay, 170 * RadK, out tx, out ty)) { tx = r.ax; ty = r.ay; }   // 🖱 11-13 표식이 있으면 그 둘레
                 Emit(SwEv.Proc, tx, ty - 26, w, 0);                                   // 먼저 알린다 — 화면이 그 무기 포대에서 쏘게
                 if (w == 3) { r.chan[w] = 0.7; r.chanNext[w] = 0; r.chanX[w] = tx; r.chanY[w] = ty; }   // 레이저 · 청소기 · 냉동 = 0.7초 동안 이어서
                 else FireAt(w, tx, ty);
@@ -198,16 +199,16 @@ namespace SalvageRun.Orbit.Sim
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
         /// <summary>📈 상장된 종목 — 그 행성 항로가 열려야 (소행성 광업 · 심우주 탐사 · 10-02)</summary>
-        public double FuelMax => Math.Max(10, Math.Min(FuelCap, FuelRaw) * (1 + FuelTankPct * Lv("c_fuel") + 0.05 * Up(1)) + Part("fuel"));   // ⛽ 연료 탱크 = 용량 +6% (상한 위에 곱한다 — 09-26 사장님 「용량이 몇 퍼센트 늘었다가 맞을 듯」)
+        public double FuelMax => Math.Max(10, Math.Min(FuelCap, FuelRaw) * (1 + FuelTankPct * Lv("c_fuel") + 0.05 * Up(1)) + Part("fuel")) * SkFuelK;   // ⛽ 연료 탱크 = 용량 +6% (상한 위에 곱한다 — 09-26 사장님 「용량이 몇 퍼센트 늘었다가 맞을 듯」)
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * (1 + 0.2 * Cr(0)) * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
-        public double Gap => (Ship == 3 ? TeslaGap : Ship == 4 ? MissileGap : Ship == 5 ? FrostGap : Ship == 6 ? ClusGap : 0.5) * FormGapK;                        // 🚀 레일건선은 느리게 (09-27)                                              // 연사 속도는 없앴다 — 수동 공격 (09-26). 빔 증폭(c_spd)은 화력으로
-        public double ClawR => ((Lv("c_rad") > 0 ? (20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) + 6 * Lv("m2_lens")) * RadK;   // 🗺 11-13 맵이 넓어지면 √배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
+        public double Gap => (Ship == 3 ? TeslaGap : Ship == 4 ? MissileGap : Ship == 5 ? FrostGap : Ship == 6 ? ClusGap : 0.5) * FormGapK * SkGapK;                        // 🚀 레일건선은 느리게 (09-27)                                              // 연사 속도는 없앴다 — 수동 공격 (09-26). 빔 증폭(c_spd)은 화력으로
+        public double ClawR => ((Lv("c_rad") > 0 ? (20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) + 6 * Lv("m2_lens") + 3 * Deep("m2_lens")) * RadK;   // 🗺 11-13 맵이 넓어지면 √배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리
         public int ClawDmg => 1 + Lv("c_pow");
         public double Part(string k) => Parts.Sum(S.parts,k);
-        public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK;   // 🆕 10-20 주사위 · 폭주 엔진   // ✦ 과충전 포신 · 무기 3단계 위력
+        public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * SkDmgK * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK;   // 🆕 10-20 주사위 · 폭주 엔진   // ✦ 과충전 포신 · 무기 3단계 위력
         double wMul = 1;
         double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Grit + 0.15 * Lv("m2_pow") + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)
@@ -217,7 +218,7 @@ namespace SalvageRun.Orbit.Sim
         int RoundP(double v) => v >= DmgCap ? (int)DmgCap : (int)v + (Rnd() < v - (int)v ? 1 : 0);
         public static readonly double[] RankHp = { 1, 1.45, 1.9, 2.4, 2.9, 3.5, 4.1, 4.8, 5.5, 6.3, 7.1, 8 };   // 🪨 11-13 행성 순위별 잔해 체력 (Orbits[].hp 에 곱함) — 전 1 + 0.35 × 청구서(최전선 기준 1 · 1.35 · … · 4.85)보다 한 행성마다 조금 더 가파르게 (새 행성 첫 판 한방 비율 뚝 → 회복: 달 48 → 화성 20 → 69%)
         public const double HpCap = int.MaxValue / 8;                         // 🛡 10-26 잔해 체력 한도 — 뒤에서 ×3 (월면 금고 · 광석) 해도 int 안
-        public double HpMul => (M.endless ? 1 + 0.35 * S.bill : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1);   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
+        public double HpMul => (M.endless ? 1 + 0.35 * S.bill : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
         public int BlastDmg => 2 + (int)Math.Min(DmgCap, Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK)));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
         public static double BlastPowK = 1;
         public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
@@ -265,7 +266,7 @@ namespace SalvageRun.Orbit.Sim
         public double DiceK(int i) => R == null || Part("dice") <= 0 || R.diceUp < 0 ? 1 : i == R.diceUp ? 2 : i == R.diceDown ? 0.7 : 1;
         /// <summary>🔥 폭주 엔진 — 처음 10초 ×0.7 · 그 뒤 10초마다 +10% (최대 ×2)</summary>
         public double RampK => R == null || Part("rampage") <= 0 ? 1 : Math.Min(2, 1 + 0.1 * Math.Floor(R.t / 10));   // 🔩 11-13 폭주 엔진 대가(처음 10초 ×0.7) 삭제 · 판이 짧아 평균 손해였다
-        public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val")) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
+        public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * SkValK * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val")) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
         public double CutRate => Math.Max(0.1, (Lv("e_guard") > 0 || Cr(5) > 0 ? 0.2 : 0.3) - Part("cut"));   // 화면에도 이 값 (10-31 부품 몫이 빠진 30% 로 보였다)
         public double Cut => S.debt > 0 ? CutRate : 0;   // 💳 11-08 사장님 「대출 전으로」 — 빚이 있으면 판 수입에서 떼어 상환 (전: 0 직접 갚기만)   //   // 11-07 사장님 「직접 갚기만」 — 판 수입 자동 차감 없음 (CutRate 는 옛 칸 · 부품 값이라 남겨 둠)   // 빚이 있으면 판 수입에서 떼어 상환
     }

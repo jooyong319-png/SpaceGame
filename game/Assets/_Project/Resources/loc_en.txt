@@ -2938,3 +2938,157 @@ AUTO 켬 · V 로 끔	AUTO on · V to turn off
  개방 · 코어 +1 · 인양품 +1	 unlocked · core +1 · salvage +1
  개방	 unlocked
 AUTO 끔 · V 로 켬	AUTO off · V to turn on
+<color=#2a1400>전탄 · 우클릭</color>	<color=#2a1400>Salvo · Right-click</color>
+전탄 준비 · 우클릭	Salvo ready · Right-click
+전탄 발사 해금 · 게이지가 차면 우클릭 자리로 (무기 2개부터)	Full Salvo unlocked · when the gauge fills, right-click where it lands (needs two weapons)
+게이지가 차면 우클릭 자리로 전탄 · 보유 무기 전부 동시 발사 · 단계마다 더 오래 · 더 촘촘히 · 충전 빨라짐 (무기 2개부터)	When the gauge fills, right-click to salvo there · all weapons fire at once · each level lasts longer, fires denser, charges faster (needs two weapons)
+위성 줄 끊기	Chain Breaker
+위성 줄 값 +30% · 줄이 더 빨리 끊김 (단계마다)	Satellite chain value +30% · chain breaks faster (per level)
+월면 금고 감별	Moon Vault Appraisal
+월면 금고 값 +40% · 터지는 범위 +15% (단계마다)	Moon vault value +40% · burst radius +15% (per level)
+첫 타 강화	First Strike
+멀쩡한 잔해에 첫 타 피해 +15% (단계마다)	First hit on undamaged debris +15% damage (per level)
+조각 선별	Chip Sorting
+조각 값 +20% (단계마다)	Chip value +20% (per level)
+출발 가속	Launch Boost
+판 시작 4초 동안 공격 속도 +25% (단계마다)	Attack speed +25% for the first 4 s of a run (per level)
+폭풍 시세	Storm Prices
+모래 폭풍 중 값 ×1.5 → 단계마다 +0.25	Value during sandstorms ×1.5 → +0.25 per level
+큰 잔해 파쇄	Big Debris Breaker
+큰 잔해 피해 +20% (단계마다)	Damage to big debris +20% (per level)
+탐사차 추적	Rover Tracker
+폭풍 속 탐사차 값 +50% · 관문 번개 +1% (단계마다)	Storm rover value +50% · gate bolt +1% (per level)
+구간 연료	Leg Fuel
+관문을 깰 때마다 연료 +0.4초 (단계마다)	+0.4 s fuel each time you break a gate (per level)
+광석 감별	Ore Appraisal
+광석 조각 값 +40% (단계마다)	Ore chunk value +40% (per level)
+광맥 균열	Vein Fracture
+광맥 소행성이 광석을 더 자주 흘림 (단계마다 +30%)	Vein asteroids shed ore more often (+30% per level)
+암석 폭파	Rock Blasting
+폭발 피해 +25% (로켓 동체 · 큰 잔해 · 단계마다)	Explosion damage +25% (rocket hulls · big debris · per level)
+도착 포격	Arrival Strike
+행성에 도착하면 궤도 포격 1발 (단계마다 +1)	One orbital strike on arriving at a planet (+1 per level)
+추격 사격	Pursuit Fire
+지나온 관문을 깨면 3초 동안 화력 +20% (단계마다)	Breaking a passed gate gives +20% firepower for 3 s (per level)
+무기 회수	Weapon Salvage
+보조 무기로 부순 값 +15% (단계마다)	Value of debris broken by sub-weapons +15% (per level)
+소행성대 정비	Belt Tune-up
+목성 정비	Jupiter Tune-up
+토성 정비	Saturn Tune-up
+천왕성 정비	Uranus Tune-up
+해왕성 정비	Neptune Tune-up
+카이퍼 벨트 정비	Kuiper Tune-up
+오르트 구름 정비	Oort Tune-up
+태양권 계면 정비	Heliopause Tune-up
+성간 공간 정비	Interstellar Tune-up
+화력 +5% (단계마다 곱한다)	Firepower +5% (multiplies per level)
+화력 +6% (단계마다 곱한다)	Firepower +6% (multiplies per level)
+화력 +7% (단계마다 곱한다)	Firepower +7% (multiplies per level)
+화력 +8% (단계마다 곱한다)	Firepower +8% (multiplies per level)
+화력 +10% (단계마다 곱한다)	Firepower +10% (multiplies per level)
+대적점 증폭	Great Spot Boost
+대적점 안 값 ×2 → 단계마다 +0.5	Value inside the Great Spot ×2 → +0.5 per level
+긴 블랙홀	Long Black Hole
+블랙홀 유지 +0.5초 (단계마다)	Black hole lasts +0.5 s (per level)
+통과 청소	Pass-through Sweep
+지나온 행성 잔해 체력 −12% (단계마다)	Debris HP on passed planets −12% (per level)
+블랙홀 시세	Black Hole Prices
+블랙홀로 부순 값 +20% (단계마다)	Value of debris crushed by black holes +20% (per level)
+고리 냉기	Ring Chill
+얼음 덩이 얼림 범위 +20% · 언 시간 +1초 (단계마다)	Ice chunk freeze radius +20% · freeze +1 s (per level)
+빙결 타격	Frozen Strike
+언 잔해 피해 +20% (단계마다)	Damage to frozen debris +20% (per level)
+예비 전지	Spare Cell
+연료가 바닥나면 한 번 +2초 (단계마다 +1초)	Once per run when fuel runs out: +2 s (+1 s per level)
+최전선 시세	Frontier Prices
+가장 먼 행성 값 +10% (단계마다)	Value on the farthest planet +10% (per level)
+드론 치명타	Drone Crits
+드론 공격도 치명타 (치명 확률의 40% · 단계마다 +20%)	Drones can crit (40% of your crit chance · +20% per level)
+공명 증폭	Resonance Boost
+결정 공명 값 +40% (단계마다)	Crystal resonance value +40% (per level)
+파편 강화	Shard Boost
+얼음 결정 파편 +1개 (단계마다)	Ice crystal shards +1 (per level)
+연쇄 메아리	Chain Echo
+연쇄 40마다 그 자리 폭발 (단계마다 크게)	Explosion every 40 chain (bigger per level)
+귀환 인양	Return Salvage
+지나온 행성 값 +15% (단계마다)	Value on passed planets +15% (per level)
+연쇄 시세	Chain Prices
+연쇄 100 넘으면 값 +15% (단계마다)	Value +15% above 100 chain (per level)
+돌풍 편승	Gust Rider
+돌풍 동안 공격 속도 +20% (단계마다)	Attack speed +20% during gusts (per level)
+삼중 관문 공략	Triple Gate Assault
+관문 셋 중 하나를 깨면 남은 관문 피해 +15% (단계마다)	After one of three gates breaks, the rest take +15% damage (per level)
+드론 공성	Drone Siege
+드론이 관문도 공격 (단계마다 세게)	Drones attack gates too (stronger per level)
+폭발 공성	Blast Siege
+폭발 · 연쇄가 관문에 주는 피해 +30% (단계마다)	Explosion and chain damage to gates +30% (per level)
+혜성 추적	Comet Tracker
+혜성 머리 값 +50% · 코어 확률 +8% (단계마다)	Comet head value +50% · core chance +8% (per level)
+장갑 관통	Armor Piercing
+장갑판에 주포 피해 +25% (단계마다)	Main gun damage to armor plates +25% (per level)
+유물 감별	Relic Appraisal
+고대 탐사선 · 외계 유물 값 +50% (단계마다)	Ancient probe and alien relic value +50% (per level)
+매듭 강화	Knot Boost
+매듭 관문 피해 ×1.3 → 단계마다 +0.1	Knot gate damage ×1.3 → +0.1 per level
+매듭 블랙홀	Knot Black Hole
+매듭이 풀리면 30% 확률로 블랙홀 하나 더 (단계마다 +30%)	When a knot collapses, 30% chance of another black hole (+30% per level)
+블랙홀 공성	Black Hole Siege
+블랙홀 폭발이 관문에 주는 피해 +40% (단계마다)	Black hole blast damage to gates +40% (per level)
+반전 증폭	Reversal Boost
+반전 전탄 ×1.6 → 단계마다 +0.15	Reversal salvo ×1.6 → +0.15 per level
+초신성 고리	Supernova Ring
+블랙홀 폭발 범위 +12% (단계마다)	Black hole blast radius +12% (per level)
+태양풍 시세	Solar Wind Prices
+압력 반전 중 값 +30% (단계마다)	Value +30% during pressure reversal (per level)
+교정 숙련	Calibration Skill
+교정 시간 −0.1초 · 주포 ×1.5 → 단계마다 +0.1	Calibration time −0.1 s · main gun ×1.5 → +0.1 per level
+성간 출력	Interstellar Output
+화력 +10% (단계마다 곱한다)	Firepower +10% (multiplies per level)
+성간 시세	Interstellar Prices
+값 +10% (단계마다 곱한다)	Value +10% (multiplies per level)
+13단계부터 화력 ×1.08 (단계마다)	From level 13: firepower ×1.08 (per level)
+8단계부터 화력 ×1.06 (단계마다)	From level 8: firepower ×1.06 (per level)
+9단계부터 모든 범위 +2% (단계마다)	From level 9: all ranges +2% (per level)
+11단계부터 값 ×1.08 (단계마다)	From level 11: value ×1.08 (per level)
+5단계부터 화력 ×1.05 (단계마다)	From level 5: firepower ×1.05 (per level)
+5단계부터 발사 간격 −3% (단계마다)	From level 5: fire interval −3% (per level)
+5단계부터 굵기 +3 (단계마다)	From level 5: width +3 (per level)
+5단계부터 연료 +2.5% (단계마다)	From level 5: fuel +2.5% (per level)
+추격 사격 · 화력 +	Pursuit Fire · firepower +
+예비 전지 · 연료 +	Spare Cell · fuel +
+관문 공격 	Gate attack 
+발동 +	Proc +
+범위 +	Range +
+궤도 포격 위력	Orbital Strike Power
+궤도 포격 피해 +25% (단계마다)	Orbital Strike damage +25% (per level)
+궤도 포격 발동률	Orbital Strike Proc Rate
+궤도 포격 발동 확률 +15% (단계마다)	Orbital Strike proc chance +15% (per level)
+전자 채찍 위력	E-Whip Power
+전자 채찍 피해 +25% (단계마다)	E-Whip damage +25% (per level)
+전자 채찍 발동률	E-Whip Proc Rate
+전자 채찍 발동 확률 +15% (단계마다)	E-Whip proc chance +15% (per level)
+기뢰 위력	Mine Power
+기뢰 피해 +25% (단계마다)	Mine damage +25% (per level)
+기뢰 발동률	Mine Proc Rate
+기뢰 발동 확률 +15% (단계마다)	Mine proc chance +15% (per level)
+진공 청소기 위력	Vacuum Power
+진공 청소기 피해 +25% (단계마다)	Vacuum damage +25% (per level)
+진공 청소기 발동률	Vacuum Proc Rate
+진공 청소기 발동 확률 +15% (단계마다)	Vacuum proc chance +15% (per level)
+홀로 포대 위력	Holo Turret Power
+홀로 포대 피해 +25% (단계마다)	Holo Turret damage +25% (per level)
+홀로 포대 발동률	Holo Turret Proc Rate
+홀로 포대 발동 확률 +15% (단계마다)	Holo Turret proc chance +15% (per level)
+자석 펄스 위력	Magnet Pulse Power
+자석 펄스 피해 +25% (단계마다)	Magnet Pulse damage +25% (per level)
+자석 펄스 발동률	Magnet Pulse Proc Rate
+자석 펄스 발동 확률 +15% (단계마다)	Magnet Pulse proc chance +15% (per level)
+레일건 위력	Railgun Power
+레일건 피해 +25% (단계마다)	Railgun damage +25% (per level)
+레일건 발동률	Railgun Proc Rate
+레일건 발동 확률 +15% (단계마다)	Railgun proc chance +15% (per level)
+가장 먼 행성 값 +6% (단계마다)	Value on the farthest planet +6% (per level)
+지나온 행성 값 +8% (단계마다)	Value on passed planets +8% (per level)
+값 +6% (단계마다 곱한다)	Value +6% (multiplies per level)
+11단계부터 값 ×1.05 (단계마다)	From level 11: value ×1.05 (per level)
+화력 +4% (단계마다 곱한다)	Firepower +4% (multiplies per level)

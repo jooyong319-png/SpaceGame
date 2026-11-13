@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        public const string ProgressionVersion = "1113-income-v1";   // 🪙 11-13 칸 값 = 행성 실측 벌이 × 몫 (전 1113-voyage-v8)
+        public const string ProgressionVersion = "1113-skills-v1";   // 🌳 11-13 세분화 · 새 스킬 68 (전 1113-income-v1)   // 🪙 11-13 칸 값 = 행성 실측 벌이 × 몫 (전 1113-voyage-v8)
         // Explicit content schedule. Prices never determine unlock regions.
         // Rank 12 is the endless campaign; node indices and saved levels stay unchanged.
         static readonly Dictionary<string, int> ProgressionZones = new Dictionary<string, int>
@@ -185,9 +185,24 @@ namespace SalvageRun.Orbit.Sim
             { "k_supply", 1 },
             { "k_after", 5 },
             { "k_vault", 7 },
+            // 🌳 11-13 새 스킬 68 — 행성 테마 · 항해 연계 · 시너지 · 보조 무기 전용 (여러 단계 칸은 그 행성 · +1 · +2 행성에 한 단계씩)
+            { "t_line", 0 },
+            { "e_moonv", 1 }, { "c_first", 1 }, { "e_chip", 1 }, { "v_launch", 1 },
+            { "e_storm", 2 }, { "c_big", 2 }, { "t_rover", 2 }, { "v_legfuel", 2 },
+            { "z_belt", 3 }, { "t_ore", 3 }, { "t_vein", 3 }, { "b_rock", 3 }, { "v_arrive", 3 }, { "v_chase", 3 }, { "y_weapval", 3 },
+            { "z_jup", 4 }, { "t_spot", 4 }, { "b_long", 4 }, { "v_sweep", 4 }, { "y_holeval", 4 },
+            { "z_sat", 5 }, { "t_ice", 5 }, { "c_frzx", 5 }, { "s_cell", 5 }, { "v_front", 5 }, { "y_dronecrit", 5 },
+            { "z_ura", 6 }, { "t_cryst", 6 }, { "c_shard", 6 }, { "b_echo", 6 }, { "v_reclaim", 6 }, { "y_chainval", 6 },
+            { "z_nep", 7 }, { "t_gust", 7 }, { "g_tri", 7 }, { "d_gate", 7 }, { "y_blastgate", 7 },
+            { "z_kui", 8 }, { "t_comet", 8 }, { "c_pierce", 8 }, { "e_relic", 8 },
+            { "z_oort", 9 }, { "t_knot", 9 }, { "b_knot", 9 }, { "y_holegate", 9 },
+            { "z_helio", 10 }, { "t_rev", 10 }, { "b_nova", 10 }, { "e_wave", 10 },
+            { "z_inter", 11 }, { "t_cal", 11 }, { "c_final", 11 }, { "e_final", 11 },
+            { "w_orb_p", 2 }, { "w_orb_q", 3 }, { "w_whip_p", 3 }, { "w_whip_q", 4 }, { "w_mine_p", 4 }, { "w_mine_q", 5 }, { "w_vac_p", 5 }, { "w_vac_q", 6 },
+            { "w_holo_p", 6 }, { "w_holo_q", 7 }, { "w_mag_p", 7 }, { "w_mag_q", 8 }, { "w_rail_p", 8 }, { "w_rail_q", 9 },
         };
         static readonly Dictionary<string, int[]> ProgressionSteps = new Dictionary<string, int[]>
-        {
+        {
             { "o_wide", new[] { 0, 1, 3, 6, 9 } },   // 🗺 11-13 맵 20단계 — 1~2 · 3~5 · 6~9 · 10~14 · 15~20 단계가 행성 순위 0 · 1 · 3 · 6 · 9 부터 (전 {0,0,1,2,2} 면 화성에서 최대)
             { "m2_fuel", new[] { 2, 4, 6, 8 } },
             { "m2_rate", new[] { 2, 3, 5, 7 } },
@@ -201,7 +216,7 @@ namespace SalvageRun.Orbit.Sim
         // 🪙 11-13 칸 값 기준 벌이 = 그 행성이 최전선일 때 판당 벌이 (봇 = 사장님 자동 조준 · pacing planet 8 · bal 20 으로 맞춤. 봇 실측 평균 340 · 6800 · 20만 · 180만 · 1400만 · 1.2억 · 4.8억 · 31억 · 100억 · 430억 · 2200억 · 8200억 — 소행성대~카이퍼는 실측의 약 2배로 둬 몫이 큼). 전 RegionBudget(고정 예산)는 실제 벌이와 달라 달 47판 벽 · 화성부터 판마다 20~50개 삼
         public static readonly double[] RegionIncome = { 300, 3e3, 1.5e5, 3e6, 3e7, 2e8, 1e9, 5e9, 2e10, 7e10, 2.5e11, 8e11 };
         // 🪙 11-13 그 행성 칸을 (봇 · 사람이 실제로 사는 몫만큼) 다 사는 데 드는 판 수 — 행성 5~20판 목표 (관문은 이 몫의 일부로 깸)
-        public static readonly double[] RegionShare = { 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };   // 11-13 10 → 8 (봇 bal 20: 끝 138 → 119분)
+        public static readonly double[] RegionShare = { 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };   // 🌳 11-13 9~12 로 늘려 봤으나 완납 104분 · 파산 6/20 (살 칸에 돈이 묶여 청구서를 놓침) → 8 그대로   // 11-13 10 → 8 (봇 bal 20: 끝 138 → 119분)
         public static double ArrivalRuns = 2;   // 🪙 11-13 새 행성 첫 도착 보상 (최근 판당 벌이 × 이 수 · 소행성대부터)
         public static readonly double[] RegionBudget = { 250, 6000, 100000, 1500000, 10000000, 150000000, 2000000000, 15000000000, 80000000000, 300000000000, 1000000000000, 2500000000000 };   // 무한 궤도 칸 값에만 씀
         public static readonly double[] RegionValueK = { 1, 1, 1, .95, .9, .85, .8, .75, .7, .65, .6, .55 };
@@ -227,17 +242,48 @@ namespace SalvageRun.Orbit.Sim
             if (p.par != "R" && !p.par.StartsWith("p_") && p.par != n.id) desired = Math.Max(desired, TileZone(NodeIx[p.par], Math.Max(1, p.tile)));
             return Math.Max(start, desired);
         }
-        public int NextZone(int i) => LevelPlan.ContainsKey(Nodes[i].id) ? Math.Max(TileZone(i, 1), LevelZone(i, S.lv[i])) : TileZone(i, NextTile(i));   // 🪙 11-13 단계 칸은 레벨마다
+        public int NextZone(int i) => PurchaseZone(i, S.lv[i]);   // 🪙 11-13 단계 칸은 레벨마다 · 🌳 세분화 뒤 단계도 레벨마다
+        /// <summary>lv 에서 한 번 더 사려면 열려야 하는 행성 순위 (봇 · 시험 · 화면 공용)</summary>
+        public static int PurchaseZone(int i, int lv) => LevelPlan.ContainsKey(Nodes[i].id) ? Math.Max(TileZone(i, 1), LevelZone(i, lv)) : lv >= BaseMax(i) && DeepZones.ContainsKey(Nodes[i].id) ? DeepZone(i, lv) : TileZone(i, NextTileAt(i, lv));
         public bool TileStageLocked(int i,int tile) => false;   // 화면(SweepHudBay)이 부름 · 인양 작업 잠금은 없앰
         // 🪙 11-13 단계 칸 레벨별 해금 — 그 행성까지 살 수 있는 누적 레벨 (지구 · 달 · 화성 · 소행성대 · 목성 · 토성 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간). 지구 몫은 전과 같음 · 뒤 행성마다 한두 단계씩 (전 5칸 띠: 화성 · 목성에 몰림)
         static readonly Dictionary<string, int[]> LevelPlan = new Dictionary<string, int[]>
-        {
-            { "c_pow",  new[] { 5, 6, 7, 8, 9, 9, 10, 10, 11, 11, 12, 12 } },
-            { "c_spd",  new[] { 1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7 } },
-            { "c_rad",  new[] { 2, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8 } },
-            { "c_fuel", new[] { 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 9, 10 } },
-            { "e_val",  new[] { 1, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 10 } },
+        {   // 🌳 11-13 세분화 — 지구 ~ 목성 몫은 그대로 · 옛 마지막 단계를 토성 ~ 해왕성으로 당기고 그 뒤로 뒤 단계(곱하기)를 행성마다 2 ~ 5개 (전 c_pow 12 · c_spd 7 · c_rad 8 · c_fuel 10 · e_val 10 에서 끝)
+            { "c_pow",  new[] { 5, 6, 7, 8, 9, 10, 11, 12, 14, 17, 21, 26 } },
+            { "c_spd",  new[] { 1, 2, 3, 3, 4, 5, 6, 7, 9, 12, 16, 21 } },
+            { "c_rad",  new[] { 2, 3, 4, 4, 5, 5, 6, 7, 8, 10, 13, 16 } },
+            { "c_fuel", new[] { 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16 } },
+            { "e_val",  new[] { 1, 2, 3, 4, 5, 5, 6, 7, 8, 10, 12, 14 } },
         };
+        // 🌳 11-13 세분화 뒤 단계 (LevelPlan 밖 칸) — 옛 최대 다음 단계부터 하나씩, 그 단계가 열리는 행성 순위
+        static readonly Dictionary<string, int[]> DeepZones = new Dictionary<string, int[]>
+        {
+            { "m2_pow",   new[] { 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 11 } },   // 4 → 18
+            { "m2_rate",  new[] { 6, 7, 8, 9, 10, 11 } },                               // 4 → 10
+            { "m2_lens",  new[] { 6, 7, 8, 9, 10, 11 } },                               // 4 → 10
+            { "m2_fuel",  new[] { 9, 10, 11 } },                                         // 4 → 7 (8 · 9 · 10 행성 뒤)
+            { "d_n",      new[] { 6, 8, 10 } },                                          // 8 → 11 드론
+            { "c_crit",   new[] { 6, 8, 10 } },                                          // 6 → 9
+            { "c_double", new[] { 7, 10 } },                                             // 5 → 7
+            { "d_reach",  new[] { 6, 8, 10 } },                                          // 5 → 8
+            { "d_mag",    new[] { 6, 8, 10 } },                                          // 5 → 8
+            { "b_pr",     new[] { 6, 8, 10 } },                                          // 6 → 9 블랙홀 흡입
+            { "b_cap",    new[] { 6, 7, 9, 11 } },                                       // 6 → 10 블랙홀 용량
+            { "b_br",     new[] { 7, 9, 11 } },                                          // 6 → 9 폭발 반경
+            { "s_speed",  new[] { 6, 8, 10 } },                                          // 4 → 7 블랙홀 빈도
+        };
+        static int DeepZone(int i, int lv)
+        {
+            var arr = DeepZones[Nodes[i].id]; int k = Math.Max(0, Math.Min(arr.Length - 1, lv - BaseMax(i)));
+            return Math.Max(TileZone(i, Tiles(i)), arr[k]);
+        }
+        /// <summary>뒤 단계 무게 — 같은 행성에 열리는 뒤 단계 중 몇 번째인지로 (단계 칸과 같은 .4 × 1.3^k)</summary>
+        static double DeepWeight(int i, int lv)
+        {
+            var arr = DeepZones[Nodes[i].id]; int k = Math.Max(0, Math.Min(arr.Length - 1, lv - BaseMax(i))), c = 0;
+            for (int q = 0; q < k; q++) if (arr[q] == arr[k]) c++;
+            return LevelWeight(c);
+        }
         /// <summary>단계 칸 i 를 lv 에서 한 단계 더 사려면 열려야 하는 행성 순위</summary>
         public static int LevelZone(int i, int lv)
         {
@@ -281,6 +327,7 @@ namespace SalvageRun.Orbit.Sim
                     double share = BuyShare(n.id); if (share <= 0) continue;
                     if (LevelPlan.ContainsKey(n.id)) { for (int l = 0; l < n.max; l++) { int lz = Math.Max(TileZone(i, 1), LevelZone(i, l)); if (lz > 0) zw[lz] += share * LevelWeight(Math.Max(0, l - LevelStart(i, lz))); } continue; }
                     for (int j = 1; j <= Tiles(i); j++) { int tz = TileZone(i, j); if (tz > 0 && tz < 12) zw[tz] += share * TileWeight(i, j); }
+                    if (DeepZones.ContainsKey(n.id)) for (int l = BaseMax(i); l < n.max; l++) { int dz = DeepZone(i, l); if (dz > 0 && dz < 12) zw[dz] += share * DeepWeight(i, l); }   // 🌳 11-13 뒤 단계
                 }
                 zoneWeight = zw;
             }
@@ -306,8 +353,8 @@ namespace SalvageRun.Orbit.Sim
         {
             var n = Nodes[i]; int j = 1;
             while (j < Tiles(i) && level >= TileLv(i, j)) j++;
-            bool plan = LevelPlan.ContainsKey(n.id);
-            int z = plan ? Math.Max(TileZone(i, 1), LevelZone(i, level)) : TileZone(i, j), lo = j == 1 ? 0 : TileLv(i, j - 1), hi = TileLv(i, j);
+            bool plan = LevelPlan.ContainsKey(n.id), deep = !plan && level >= BaseMax(i) && DeepZones.ContainsKey(n.id);   // 🌳 11-13 세분화 뒤 단계
+            int z = plan ? Math.Max(TileZone(i, 1), LevelZone(i, level)) : deep ? DeepZone(i, level) : TileZone(i, j), lo = j == 1 ? 0 : TileLv(i, j - 1), hi = TileLvBase(i, j);
             double raw;
             if (z == 0 || n.id == "r_spare")
                 raw = CostMul * 1.5 * EffFirst(i) * Math.Pow(n.mult, level) * (n.id == "c_pow" && level < 3 ? PowEarlyK : 1);
@@ -316,7 +363,7 @@ namespace SalvageRun.Orbit.Sim
             else
             {   // 🪙 11-13 값 = 그 행성 판당 벌이 × 몫 판 수 × 이 칸 무게 ÷ 그 행성 무게 합 (전: RegionBudget × weight)
                 double unit = RegionIncome[z] * RegionShare[z] / ZoneWeight(z);
-                raw = plan ? unit * LevelWeight(Math.Max(0, level - LevelStart(i, z))) : unit * TileWeight(i, j) / Math.Max(1, hi - lo);
+                raw = plan ? unit * LevelWeight(Math.Max(0, level - LevelStart(i, z))) : deep ? unit * DeepWeight(i, level) : unit * TileWeight(i, j) / Math.Max(1, hi - lo);
             }
             return Math.Ceiling(raw * (1 - .15 * Cr(2)) * (1 - .05 * Lv("e_used")) * Inflation);
         }

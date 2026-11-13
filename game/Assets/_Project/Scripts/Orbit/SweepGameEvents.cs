@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
                 var at = PxToWorld(e.x, e.y);
                 switch (e.kind)
                 {
-                    case SwEv.SkillReady: OrbitSfx.Play("tick", 0.5f, 1.4f, 0.05f); if (e.k == 1) Note(Loc.T("전탄 발사 준비 · Space"), Amber); break;
+                    case SwEv.SkillReady: OrbitSfx.Play("tick", 0.5f, 1.4f, 0.05f); if (e.k == 1) Note(Loc.T("전탄 준비 · 우클릭"), Amber); break;
                     case SwEv.Supply:
                         PopAt(e.x, e.y - 10, e.text, e.k == 1 ? Violet : Green, 15);
                         OrbitSfx.Play("supply", 0.7f, 0.1f);
@@ -268,6 +268,7 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case SwEv.Ring:
+                        if (e.k == 5) { VolleyRingFx(at, (float)e.v / PxPerUnit); break; }   // 🖱 11-13 전탄 착탄 원 — 고른 자리
                         if (e.k == 4) { Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 5, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); break; }   // 🚀 미사일이 닿았다
                         if (e.k == 3)
                         {   // ⚡ 전격선 구체가 터진다 — 파란 고리 · 불똥 · 번개 가시
@@ -332,6 +333,16 @@ namespace SalvageRun.Orbit
             }
         }
         // ✦ 별빛살 — 맞는 자리에서 사방으로 가는 선
+        /// <summary>🖱 11-13 전탄 착탄 자리 — 원 테두리가 바깥에서 퍼지며 자리를 찍고, 가운데 빛 · 흔들림 (그 뒤 원 안으로 포대마다 떨어진다)</summary>
+        void VolleyRingFx(Vector3 at, float rw)
+        {
+            var amber = new Color(1f, 0.67f, 0.27f);
+            Add(thickRing ?? (thickRing = Ring(64, 0.8f)), at, 0.1f, new Color(amber.r, amber.g, amber.b, 0.9f), 5, 0.3f, rw * 2f);
+            var r2 = Add(ring, at, 0.1f, new Color(1f, 0.9f, 0.7f, 0.6f), 5, 0.4f, rw * 2.3f); r2.age = -0.06f;
+            Add(glow, at, rw * 1.2f, new Color(1f, 0.7f, 0.35f, 0.3f), 7, 0.2f);
+            Star(at, new Color(1f, 0.93f, 0.7f), 0.6f, 8, 0.16f);
+            shake = Mathf.Max(shake, 0.4f); punch = Mathf.Max(punch, 1f);
+        }
         void Star(Vector3 at, Color c, float r, int n, float life = 0.18f)
         {
             if (fx.Count > 820) return;
