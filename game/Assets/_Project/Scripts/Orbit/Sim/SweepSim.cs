@@ -264,7 +264,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🎲 도박사의 주사위 — 0 화력 · 1 값 · 2 연료</summary>
         public double DiceK(int i) => R == null || Part("dice") <= 0 || R.diceUp < 0 ? 1 : i == R.diceUp ? 2 : i == R.diceDown ? 0.7 : 1;
         /// <summary>🔥 폭주 엔진 — 처음 10초 ×0.7 · 그 뒤 10초마다 +10% (최대 ×2)</summary>
-        public double RampK => R == null || Part("rampage") <= 0 ? 1 : R.t < 10 ? 0.7 : Math.Min(2, 1 + 0.1 * Math.Floor(R.t / 10));
+        public double RampK => R == null || Part("rampage") <= 0 ? 1 : Math.Min(2, 1 + 0.1 * Math.Floor(R.t / 10));   // 🔩 11-13 폭주 엔진 대가(처음 10초 ×0.7) 삭제 · 판이 짧아 평균 손해였다
         public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val")) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
         public double CutRate => Math.Max(0.1, (Lv("e_guard") > 0 || Cr(5) > 0 ? 0.2 : 0.3) - Part("cut"));   // 화면에도 이 값 (10-31 부품 몫이 빠진 30% 로 보였다)
         public double Cut => S.debt > 0 ? CutRate : 0;   // 💳 11-08 사장님 「대출 전으로」 — 빚이 있으면 판 수입에서 떼어 상환 (전: 0 직접 갚기만)   //   // 11-07 사장님 「직접 갚기만」 — 판 수입 자동 차감 없음 (CutRate 는 옛 칸 · 부품 값이라 남겨 둠)   // 빚이 있으면 판 수입에서 떼어 상환

@@ -219,7 +219,7 @@ namespace SalvageRun.Orbit.Sim
         public bool WeaponOn(int w) => S.weapon == w || S.weapon2 == w;
         public bool PartUseful(int id)
         {
-            if (id < 0 || id >= Parts.Defs.Length) return false;
+            if (id < 0 || id >= Parts.Defs.Length || Parts.Retired(id)) return false;   // 🔩 11-13 은퇴 부품은 진열 · 보상 · 공짜에 안 나옴
             foreach (var k in Parts.Defs[id].k)
                 switch (k)
                 {
@@ -229,6 +229,7 @@ namespace SalvageRun.Orbit.Sim
                     case "shockp": if (!WeaponOn(2) && !WeaponOn(8)) return false; break;     // 채찍 · 레일건
                     case "frost": if (Ship != 5) return false; break;                          // 냉동선 서리 원
                     case "drone": if (!DronesOn) return false; break;
+                    case "wproc": if (OwnedWeapons == 0) return false; break;                  // 🔩 11-13 전기 부적 — 보조 무기가 있을 때만
                     case "hole": if (Lv("b_n") <= 0) return false; break;                     // 블랙홀
                     case "blast": case "spread": if (!WeaponOn(1) && !WeaponOn(4) && Ship != 4 && Ship != 6) return false; break;   // 궤도 포격 · 기뢰 · 미사일선 · 분열탄선
                     case "fee0": case "div": return false;                                    // 주식을 끄면 증권사 배지는 안 나옴
@@ -357,6 +358,7 @@ namespace SalvageRun.Orbit.Sim
                 return true;
             }
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
+            { int old = S.parts[Parts.Defs[id].slot]; if (old >= 0 && old != id) S.cash += ScrapValue(old); }   // 🔩 11-13 가게에서 바꿔 끼우면 빠진 부품 고철 값 (보상 고르기와 같은 규칙)
             S.parts[Parts.Defs[id].slot] = id;
             return true;
         }

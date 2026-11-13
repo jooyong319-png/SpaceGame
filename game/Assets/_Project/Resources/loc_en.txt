@@ -2935,3 +2935,5 @@ AUTO 켬 · V 로 끔	AUTO on · V to turn off
 조종사 한 명짜리 회사가 법인세를 냈다. 세무서 직원은 「청소선 회사는 처음 본다」고 했다. 영수증 끝에는 케슬러 금융 이름이 한 번 더 찍혀 있었다.	A one-pilot company paid corporate tax. The tax clerk said he had never seen a sweeper firm before. Kessler Finance's name was stamped at the bottom of the receipt again.
 외행성 면허세 고지, 목성 너머의 값	Outer planet license tax billed, the price of going past Jupiter
 목성 너머로 나가려면 면허가 필요하다. 면허세 고지서는 한 장이지만 금액은 만만치 않다. 발급 창구는 케슬러 금융 제휴점이다.	Going past Jupiter takes a license. The tax notice is one sheet, but the amount is steep. The counter is a Kessler Finance partner.
+ 개방 · 코어 +1 · 인양품 +1	 unlocked · core +1 · salvage +1
+ 개방	 unlocked

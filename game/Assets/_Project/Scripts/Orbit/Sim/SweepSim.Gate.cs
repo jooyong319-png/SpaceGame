@@ -98,8 +98,8 @@ namespace SalvageRun.Orbit.Sim
                 QueueSalvage();
                 int pn = NodeIx[PlanetNode[next]]; if (S.lv[pn] <= 0) S.lv[pn] = 1;
                 PlanetOpen(next);
-                Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · 코어 +1 · 인양품 +1"));
-                Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 항로"));
+                Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 개방 · 코어 +1 · 인양품 +1"));
+                Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 개방"));
             }
             else Emit(SwEv.Pop, d.x, d.y - 30, 0, 5, Loc.T("관문 돌파 · ") + Orbits[next].name);
             R.legNext = next; R.legT = LegTravel;                               // 🚀 판 안에서 다음 행성으로 (틱 경계에서 갈아탐)

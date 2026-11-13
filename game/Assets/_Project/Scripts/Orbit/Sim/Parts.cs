@@ -103,7 +103,7 @@ namespace SalvageRun.Orbit.Sim
                 case "debtor": Add(o, k, Loc.T("잔해 값 +40% (빚 있을 때)")); Add(o, k, Loc.T("잔해 값 −10% (빚 없을 때)"), true); return;
                 case "magnet": Add(o, k, Loc.T("달아나는 호송대 · 보급선 1회 되돌림")); return;
                 case "revive": Add(o, k, Loc.T("연료 바닥 시 +3초 (판마다 1회)")); return;
-                case "rampage": Add(o, k, Loc.T("10초마다 화력 +10% (최대 ×2)")); Add(o, k, Loc.T("처음 10초 화력 −30%"), true); return;   // SweepSim.RampK — 대가 떼기는 SweepSim.cs 담당
+                case "rampage": Add(o, k, Loc.T("10초마다 화력 +10% (최대 ×2)")); return;   // SweepSim.RampK — 대가 떼기는 SweepSim.cs 담당
                 case "fueleco": Add(o, k, Loc.T("쏘지 않을 때 연료 소모 없음")); return;
             }
             Add(o, k, k + " +" + v);
