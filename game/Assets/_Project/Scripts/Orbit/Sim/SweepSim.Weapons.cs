@@ -544,8 +544,8 @@ namespace SalvageRun.Orbit.Sim
         // 🎯 10-10 사장님 「자동으로 잡으니 우선순위를 잘」 — 과녁 고르는 순서
         //   ① 조준점 가까이 관문(방어막 풀림) — 한 번에 절반까지  ② 금고 · 연료통(값진 것)  ③ 보통 잔해  ④ 장갑(미사일은 1씩만 박힌다) — 같은 급이면 조준점에 가까운 것
         //   한 잔해엔 부술 만큼만 — 날아가는 미사일이 이미 맡은 피해를 빼고, 남은 체력 ÷ 한 발 피해 만큼만 보낸다. 다 맡겨도 남으면 앞에서부터 한 발씩 더.
-        int MisDmg(Junk d) => d.att == Att.Armor && !pierce ? 1 : Math.Max(1, RoundP(Pow * MissileK));
-        int MisRank(Junk d) => d.sig == GateSig ? 0 : d.att == Att.Armor && !pierce ? 3 : d.k == Vault || d.k == Fuel ? 1 : 2;
+        int MisDmg(Junk d) => d.att == Att.Armor && !pierce && Part("pierce") <= 0 ? 1 : Math.Max(1, RoundP(Pow * MissileK));
+        int MisRank(Junk d) => d.sig == GateSig ? 0 : d.att == Att.Armor && !pierce && Part("pierce") <= 0 ? 3 : d.k == Vault || d.k == Fuel ? 1 : 2;
         int MisIncoming(Junk d) { int n = 0; foreach (var m in R.missiles) if (m.tg == d) n++; return n * MisDmg(d); }
         Junk LockOn(double x, double y, double rad)
         {
@@ -682,7 +682,7 @@ namespace SalvageRun.Orbit.Sim
         void Hit(Junk d, int dmg, int src, bool spread)
         {
             if (d.dead) return;
-            if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
+            if (d.att == Att.Armor && src == 0 && !pierce && Part("pierce") <= 0) dmg = Math.Min(dmg, 1);   // 🔩 장갑 관통탄
             if (d.frz > 0) dmg = (int)Math.Min(DmgCap, Math.Round(dmg * FrzMul));      // 언 것은 두 배 · 뒤의 정조준 ×2 까지 int 안
             if (src == 0 && R != null && d.sig != GateSig)
             {
@@ -880,6 +880,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("e_brink") > 0 && r.fuel > 0 && r.fuel <= 2 + Lv("e_brink") && d.sig != GateSig) { v *= 2; if (!r.brinkSaid) { r.brinkSaid = true; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("벼랑 끝! 값 ×2")); } }   // 🔥 벼랑 끝
             if (d.bounty) { d.bounty = false; r.bountyDone = true; double pay = Math.Max(v * 20, (r.earnClaw + r.earnDrone + r.earnBlast) * (0.15 + 0.1 * (Lv("e_bounty") - 1))); v += pay; Emit(SwEv.Pop, d.x, d.y - 20, 0, 4, Loc.T("현상금 +") + KFmt(pay)); }   // 🎯 현상금
             if (d.gm > 0 && src == 0 && Lv("mg_gold") > 0) { v *= 1 + Lv("mg_gold"); Emit(SwEv.Pop, d.x, d.y - 24, 0, 4, Loc.T("회수 ×") + (1 + Lv("mg_gold"))); }   // 🔫 회수 표식
+            v = MarkVal(d, v);                                                  // 🔩 현상금 수첩 · 표식 잔해 값
             Pay(d, src, v, d.x, d.y, true);
             if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 금고 +") + KFmt(v));
             if (d.att == Att.Pouch && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 0, Loc.T("금고 상자 +") + KFmt(v));

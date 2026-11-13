@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public static double VolleyAimR = 150;                                   // 착탄 원 반경 (시뮬 px · 맵 배율 RadK 곱함 · 임시)
         public static double MarkK = 1.25;                                       // 표식 대상 받는 피해 배수 (임시)
-        public double VolleyR => VolleyAimR * RadK;
+        public double VolleyR => VolleyAimR * RadK * (Part("vfocus") > 0 ? Parts.VolleyFocusR : 1);   // 🔩 집중 조준기 · 원 −30%
         public bool VolleyAimed => R != null && R.volleyT > 0 && R.vAim;
 
         /// <summary>🚀 전탄 — 사람이 고른 자리로 (우클릭 · 단추). 인자 없는 FireVolley 는 봇 · 시험 자동 (예전 그대로 화면 가운데)</summary>
@@ -98,12 +98,22 @@ namespace SalvageRun.Orbit.Sim
             double dx = mk.x - dr.x, dy = mk.y - dr.y, rr = reach + Rad(mk);
             return dx * dx + dy * dy <= rr * rr ? mk : null;
         }
-        /// <summary>표식 대상 피해 ×MarkK — 작은 수(1~2)도 기대값이 맞게 나머지는 확률로 올림</summary>
+        /// <summary>표식 대상 피해 ×MarkK (+ 표식 레이더) — 작은 수(1~2)도 기대값이 맞게 나머지는 확률로 올림. 끝에 부품 피해 훅(PartHitMod)</summary>
         int MarkDmg(Junk d, int dmg)
         {
-            var r = R; if (r == null || r.markJ == null || d != r.markJ) return dmg;
-            double v = dmg * MarkK; int n = (int)v;
-            return n + (Rnd() < v - n ? 1 : 0);
+            var r = R; if (r == null) return dmg;
+            if (r.markJ != null && d == r.markJ) { double v = dmg * (MarkK + Part("mkdmg")); int n = (int)v; dmg = n + (Rnd() < v - n ? 1 : 0); }   // 🔩 표식 레이더 · ×1.25 → ×1.65
+            return PartHitMod(d, dmg);
         }
+        /// <summary>🔩 11-13 부품 피해 훅 (Hit 이 MarkDmg 로 부른다 · 난수 안 씀) — 집중 조준기 = 전탄 중 피해 · 공성 엔진 = 관문 피해</summary>
+        int PartHitMod(Junk d, int dmg)
+        {
+            double k = 1;
+            if (R.volleyT > 0) k *= 1 + Part("vfocus");
+            if (d.sig == GateSig) k *= 1 + Part("gate");
+            return k == 1 ? dmg : (int)Math.Max(1, Math.Min(DmgCap, Math.Round(dmg * k)));
+        }
+        /// <summary>🔩 현상금 수첩 — 표식 붙은 잔해 값 (관문 제외). 값 계산(Weapons.cs Kill)이 Pay 앞에서 부른다</summary>
+        double MarkVal(Junk d, double v) => R != null && R.markJ == d && d.sig != GateSig ? v * (1 + Part("mkval")) : v;
     }
 }

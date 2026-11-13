@@ -230,6 +230,7 @@ namespace SalvageRun.Orbit.Sim
                     case "frost": if (Ship != 5) return false; break;                          // 냉동선 서리 원
                     case "drone": if (!DronesOn) return false; break;
                     case "wproc": if (OwnedWeapons == 0) return false; break;                  // 🔩 11-13 전기 부적 — 보조 무기가 있을 때만
+                    case "vgain": case "vfocus": if (!VolleyOn) return false; break;           // 🔩 전탄을 열기 전엔 진열 안 함
                     case "hole": if (Lv("b_n") <= 0) return false; break;                     // 블랙홀
                     case "blast": case "spread": if (!WeaponOn(1) && !WeaponOn(4) && Ship != 4 && Ship != 6) return false; break;   // 궤도 포격 · 기뢰 · 미사일선 · 분열탄선
                     case "fee0": case "div": return false;                                    // 주식을 끄면 증권사 배지는 안 나옴

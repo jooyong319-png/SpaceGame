@@ -56,6 +56,10 @@ static class PacingPolicy
                 case "ricochet": case "weak": case "revive": weight=1;break;
                 case "wproc": weight=0;for(int w=1;w<16;w++)if(s.WeaponOwned(w))weight+=1.5;break; // 11-13 Electric Charm now boosts every sub-weapon proc.
                 case "chill": case "frz": weight=1;break; // 11-13 Frost Crystal is the single frost part left.
+                case "gate": weight=s.HasGate?2:0;break; // 11-13 Siege Engine: gate damage only.
+                case "vgain": case "vfocus": weight=s.VolleyOn?.5:0;break; // 11-13 The bot fires volleys on auto and never aims them.
+                case "pierce": weight=.3;break; // 11-13 Armor only shows up from Jupiter on.
+                case "mkdmg": case "mkval": weight=0;break; // 11-13 The bot never places a mark.
                 case "fee0": return -10; // 11-13 Retired marker: never prefer a retired part.
             }
             result+=d.v[k]*weight;

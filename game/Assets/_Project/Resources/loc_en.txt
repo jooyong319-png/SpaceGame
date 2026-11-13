@@ -3096,3 +3096,22 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 공짜 표 전부	All free tickets
 장 · 당첨 	 · wins 
  · 다시 긁기 	 · retries 
+전탄 축전기	Salvo Capacitor
+공성 엔진	Siege Engine
+집중 조준기	Focus Sight
+표식 레이더	Mark Radar
+현상금 수첩	Bounty Ledger
+전탄 충전 +{0}%	Salvo charge +{0}%
+전탄 피해 +{0}%	Salvo damage +{0}%
+전탄 원 −{0}%	Salvo circle −{0}%
+표식 피해 ×{0} → ×{1}	Marked damage ×{0} → ×{1}
+표식 잔해 값 ×{0}	Marked debris value ×{0}
+관문 피해 +{0}%	Gate damage +{0}%
+주포 장갑판 무시	Main gun ignores armor
+전탄 충전	Salvo charge
+전탄 피해	Salvo damage
+표식 피해	Marked damage
+표식 잔해 값	Marked debris value
+관문 피해	Gate damage
+장갑판 무시	Armor ignore
+장갑 관통탄	Armor-Piercing Rounds

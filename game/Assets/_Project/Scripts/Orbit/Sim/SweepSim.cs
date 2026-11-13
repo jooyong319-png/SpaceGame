@@ -125,7 +125,7 @@ namespace SalvageRun.Orbit.Sim
         public int VolleyLv => Math.Min(3, Lv("v_volley"));
         static readonly double[] VolleyDur = { 0, 0.5, 0.8, 1.1 }, VolleyGap = { 0, 0.16, 0.12, 0.09 }, VolleyFill = { 0, 0.5, 0.75, 1 };   // 3단계 = 09-26 전의 세기
         public bool VolleyOn => OwnedWeapons >= 2 && VolleyLv > 0;                            // 🚀 전탄 발사 — 무기 둘부터
-        public double VolleyGain => (0.012 + 0.006 * OwnedWeapons * (Lv("w_slot2") > 0 ? 1.3 : 1)) * VolleyFill[VolleyLv];
+        public double VolleyGain => (0.012 + 0.006 * OwnedWeapons * (Lv("w_slot2") > 0 ? 1.3 : 1)) * VolleyFill[VolleyLv] * (1 + Part("vgain"));   // 🔩 전탄 축전기
         bool PickNear(double cx, double cy, double rad, out double x, out double y)
         {
             x = cx; y = cy; Junk best = null; int seen = 0;

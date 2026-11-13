@@ -50,7 +50,7 @@ namespace SalvageRun.Orbit.Sim
                 case "blast": case "spread": return FamBlast;
                 case "hole": return FamHole;
                 case "drone": case "holo": return FamDrone;
-                case "val": case "vault": case "att": case "cut": case "debtor": case "foresee": return FamMoney;
+                case "val": case "vault": case "att": case "cut": case "debtor": case "foresee": case "mkval": return FamMoney;
             }
             return -1;
         }
