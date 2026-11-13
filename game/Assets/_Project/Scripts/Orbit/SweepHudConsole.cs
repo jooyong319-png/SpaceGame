@@ -199,9 +199,12 @@ namespace SalvageRun.Orbit
             {
                 var box=new Rect(ox+685,248,200,200);float flick=Flick(2.1f);HoloBase(box,ox+785,506,140,Holo,flick,false);
                 Lbl(new Rect(box.x+8,box.y+8,184,24),Loc.En?"VOYAGE // Earth":"항해 // 지구 출발",center);
-                var icon=PlanetArt.Icon(0);GUI.DrawTextureWithTexCoords(new Rect(box.x+70,box.y+40,60,60),icon.texture,SprUV(icon));
-                Lbl(new Rect(box.x+8,box.y+106,184,25),Loc.En?"Every sortie starts here":"매번 지구에서 출발",center);
-                Lbl(new Rect(box.x+8,box.y+134,184,42),Fit((Loc.En?"Farthest: ":"최고 도달: ")+SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name,13,180,center,10),center);
+                int fo=SweepSim.OrbitOrder[sim.Frontier];   // 🧭 11-13 「매번 지구에서 출발」이 제목과 겹쳐 → 지구 ▸ 최고 도달 행성 · 몇 번째인지 (딱 보면 아는 항로)
+                var icon=PlanetArt.Icon(SweepSim.OrbitOrder[0]);GUI.DrawTextureWithTexCoords(new Rect(box.x+22,box.y+44,52,52),icon.texture,SprUV(icon));
+                Lbl(new Rect(box.x+74,box.y+56,52,28),"<size=18><color=#8fd3ff>▸</color></size>",center);
+                var far=PlanetArt.Icon(fo);GUI.DrawTextureWithTexCoords(new Rect(box.x+126,box.y+44,52,52),far.texture,SprUV(far));
+                Lbl(new Rect(box.x+8,box.y+110,184,24),Fit((Loc.En?"Farthest · ":"최고 도달 · ")+SweepSim.Orbits[fo].name,13,180,center,10),center);
+                Lbl(new Rect(box.x+8,box.y+136,184,22),"<size=12><color=#8fa6c0>"+(sim.Frontier+1)+" / "+SweepSim.OrbitOrder.Length+"</color></size>",center);
                 return;
             }
 
