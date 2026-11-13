@@ -51,6 +51,9 @@ static class PacingPolicy
                 case "drone": weight=s.Lv("d_n")>0?3:0;break;
                 case "blast": case "spread": case "hole": weight=2;break;
                 case "ricochet": case "weak": case "revive": weight=1;break;
+                case "wproc": weight=0;for(int w=1;w<16;w++)if(s.WeaponOwned(w))weight+=1.5;break; // 11-13 Electric Charm now boosts every sub-weapon proc.
+                case "chill": case "frz": weight=1;break; // 11-13 Frost Crystal is the single frost part left.
+                case "fee0": return -10; // 11-13 Retired marker: never prefer a retired part.
             }
             result+=d.v[k]*weight;
         }

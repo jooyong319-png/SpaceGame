@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit
     /// </summary>
     public partial class SweepHud
     {
-        float offerSeen = -1; int offerHover = -1; GUIStyle cmpSt;
+        float offerSeen = -1; int offerHover = -1;
         bool OfferUp => sim.S.offer != null && sim.S.offer.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !hireOpen && !loanOpen && !lottoOpen && !newsOpen && !settingsOpen;
         public void TestOffer(bool gold) { sim.S.gateStage = gold; sim.DebugRollOffer(); offerSeen = Time.unscaledTime - 1; }   // 에디터 시험용
 
@@ -32,11 +32,8 @@ namespace SalvageRun.Orbit
             string head = (Loc.En?"Recovered parts · choose one":"회수 부품 · 하나 골라 장착");
             var hs = Re(ref stOfH, center); hs.fontSize = 26;
             Lbl(new Rect(vw / 2 - 400, 26, 800, 40), Fit("<color=" + tc + ">" + head + "</color>", 26, 790, hs, 16), hs);
-            var odds = SweepSim.OfferOdds[Mathf.Clamp(sim.OfferTierShown, 0, SweepSim.OfferOdds.Length - 1)];
-            string sub = (gold ? Loc.T("관문을 깬 스테이지 · 한 구간 위 확률") : Loc.T("카드마다 등급을 따로 굴림")) + "  <color=#5f6878>(" + Parts.RarName[0] + " " + Pc(odds[0]) + " · " + Parts.RarName[1] + " " + Pc(odds[1]) + " · " + Parts.RarName[2] + " " + Pc(odds[2]) + " · " + Parts.RarName[3] + " " + Pc(odds[3]) + ")</color>";
-            Lbl(new Rect(vw / 2 - 400, 64, 800, 22), Fit("<color=#8a93a3>" + sub + "</color>", 12, 790, center, 9), center);
-
-            int n = sim.S.offer.Count; float cw = 212, ch = 320, gap = 22, x0 = vw / 2 - (cw * n + gap * (n - 1)) / 2, y0 = 100 + (1 - k) * 30;
+            // 11-13 확률 괄호 줄 · 카드 아래 안내문 삭제 (관문 스테이지는 금빛 연출이 대신 · 설계안 4-5)
+            int n = sim.S.offer.Count; float cw = 212, ch = 320, gap = 22, x0 = vw / 2 - (cw * n + gap * (n - 1)) / 2, y0 = 84 + (1 - k) * 30;
             offerHover = -1;
             for (int i = 0; i < n; i++)
             {
@@ -45,37 +42,20 @@ namespace SalvageRun.Orbit
                 bool ov = r.Contains(Event.current.mousePosition); if (ov) offerHover = i;
                 GUI.color = new Color(0, 0, 0, 0.5f * k); GUI.DrawTexture(new Rect(r.x + 4, r.y + 5, r.width, r.height), white);
                 GUI.color = new Color(0.047f, 0.063f, 0.094f, k); GUI.DrawTexture(r, white);
-                Frame(r, new Color(rc.r, rc.g, rc.b, k), ov ? 3 : 2);
+                Frame(r, new Color(rc.r, rc.g, rc.b, k), (d.rar == 3 ? 3 : 2) + (ov ? 1 : 0));   // 🎨 색은 등급에만 — 테두리 + 이름 · 전설 3px
                 GUI.color = new Color(1, 1, 1, k);
-                { var sc = SlotCol[d.slot]; Lbl(new Rect(r.x, r.y + 6, r.width - 10, 20), "<size=13><b><color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(sc, Color.white, 0.3f)) + ">" + Parts.SlotName[d.slot] + "</color></b></size>", cost); }   // 11-01 색 역할 정리: 등급 = 테두리 · 칸 = 작은 글자 (가게와 같게)
+                Lbl(new Rect(r.x, r.y + 6, r.width - 10, 20), "<size=12><color=" + InkHex + ">" + SlotTxt(d.slot) + "</color></size>", cost);   // 칸 = 모양 + 회색 글자
                 var ic = ItemTex(id);
                 GUI.color = new Color(rc.r, rc.g, rc.b, 0.16f * k); GUI.DrawTexture(new Rect(r.center.x - 50, r.y + 34, 100, 100), texDisc);
                 GUI.color = new Color(1, 1, 1, k);
                 if (ic != null) GUI.DrawTexture(new Rect(r.center.x - 37, r.y + 46 - (ov && !reduceMotion ? 3 : 0), 74, 74), ic, ScaleMode.ScaleToFit);
-                { int pf = SweepSim.PartFam(id); if (pf >= 0) FamChip(new Rect(r.x + 10, r.y + 28, 90, 18), pf); }   // 🧬 계열
+                { int pf = SweepSim.PartFam(id); if (pf >= 0) FamChip(new Rect(r.x + 10, r.y + 28, 90, 18), pf); }   // 🧬 계열 (11-13 실제 계열 키가 있는 부품만)
                 var ns = Re(ref stOfN, center); ns.fontSize = 17;
-                Lbl(new Rect(r.x + 6, r.y + 140, r.width - 12, 24), Fit("<b>" + d.name + "</b>", 17, r.width - 14, ns, 11), ns);
-                var ds = Re(ref stOfD, center); ds.wordWrap = true; ds.alignment = TextAnchor.UpperCenter;
-                Lbl(new Rect(r.x + 12, r.y + 170, r.width - 24, 60), "<size=13><color=#9ff0bf>" + d.desc.Replace(" · ", "\n") + "</color></size>", ds);
-                GUI.color = new Color(0.16f, 0.2f, 0.27f, k); GUI.DrawTexture(new Rect(r.x + 12, r.yMax - 86, r.width - 24, 1), white); GUI.color = new Color(1, 1, 1, k);
-                {   // 🔩 지금 끼운 것 → 바뀌는 것 (시안 B)
+                Lbl(new Rect(r.x + 6, r.y + 140, r.width - 12, 24), Fit("<b><color=#" + ColorUtility.ToHtmlStringRGB(rc) + ">" + d.name + "</color></b>", 17, r.width - 14, ns, 11), ns);   // 이름 = 등급 색
+                PartFxRows(id, new Rect(r.x + 14, r.y + 172, r.width - 28, r.yMax - 64 - (r.y + 172)), 13);   // 효과 한 줄에 하나 · 오른쪽 ▲▼
+                {   // 지금 끼운 것 — 회색 한 줄 (빈 칸이면 없음)
                     int old = sim.S.parts != null && sim.S.parts.Length == 5 ? sim.S.parts[d.slot] : -1;
-                    string l1 = old < 0 ? Loc.T("<color=#9ff0bf>빈 칸에 바로 장착</color>") : "<color=#ff9b8f>" + Loc.T("지금") + " " + Parts.Defs[old].name + " " + Loc.T("빠짐") + "</color> <color=#5f6878>· " + Loc.T("고철") + " +" + KNum.Short(sim.ScrapValue(old)) + "</color>";
-                    var cl = PartCompare(id).Split('\n'); string l2 = cl.Length > 1 ? cl[1] : cl[0];
-                    Lbl(new Rect(r.x + 8, r.yMax - 84, r.width - 16, 18), Fit(l1, 11, r.width - 18, center, 7), center);
-                    if (cmpSt == null) cmpSt = new GUIStyle(center) { wordWrap = true, fontSize = 10, alignment = TextAnchor.UpperCenter };   // 영어 비교 줄은 두 줄까지 (10-17 잘림 검사)
-                    string l2w = "<size=11>" + l2 + "</size>";
-                    if (label.CalcSize(new GUIContent(l2w)).x > r.width - 18)
-                    {
-                        string l2k = string.Join(" · ", System.Array.ConvertAll(l2.Split(new[] { " · " }, System.StringSplitOptions.None), it => it.Replace(' ', '\u00A0')));   // 10-18 루프 R4 — 「서리 / 원」처럼 항목 안에서 끊기지 않게 (항목 사이 「 · 」에서만) · 11-09 글자 크기마다 다시 만들던 것을 한 번만
-                        for (int fs = 10; fs >= 8; fs--)
-                        {
-                            var wl = KWrapRich(l2k, fs, r.width - 18).Split('\n');
-                            l2w = "<size=" + fs + ">" + (wl.Length > 2 ? wl[0] + "\n" + wl[1] + "…" : string.Join("\n", wl)) + "</size>";
-                            if (wl.Length <= 2) break;
-                        }
-                    }
-                    if (old >= 0) Lbl(new Rect(r.x + 8, r.yMax - 66, r.width - 16, 32), l2w, cmpSt);   // 10-21 빈 칸이면 위 설명과 똑같은 줄이라 안 그린다 (미니멀)
+                    if (old >= 0 && old < Parts.Defs.Length) Lbl(new Rect(r.x + 8, r.yMax - 58, r.width - 16, 18), Fit("<color=" + InkHex + ">" + string.Format(Loc.T("지금 {0}"), Parts.Defs[old].name) + "</color>", 12, r.width - 18, center, 8), center);
                 }
                 var b = new Rect(r.x + 14, r.yMax - 33, r.width - 28, 24);
                 GUI.color = ov ? new Color(0.24f, 0.47f, 0.31f, k) : new Color(0.12f, 0.16f, 0.22f, k); GUI.DrawTexture(b, white);
@@ -83,29 +63,26 @@ namespace SalvageRun.Orbit
                 Lbl(b, "<size=13>" + (ov ? Loc.T("▸ 이걸로 장착") : Loc.T("이걸로 장착")) + "</size>", center);
                 if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); game.Save(); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; return; }
             }
-            {   // 🔩 내 다섯 칸 — 카드에 올린 칸이 빛난다 (시안 B)
+            {   // 🔩 내 다섯 칸 — 카드에 올린 칸만 밝게 (11-13 칸 색 대신 모양 + 회색 · 이름은 등급 색)
                 float bw = 150, bg = 8, bx = vw / 2 - (bw * 5 + bg * 4) / 2, by = y0 + ch + 12;
                 int hs2 = offerHover >= 0 && offerHover < n ? Parts.Defs[sim.S.offer[offerHover]].slot : -1;
                 for (int sl = 0; sl < 5; sl++)
                 {
-                    var br = new Rect(bx + sl * (bw + bg), by, bw, 34); var sc = SlotCol[sl]; bool on = sl == hs2;
+                    var br = new Rect(bx + sl * (bw + bg), by, bw, 34); bool on = sl == hs2; var sc = on ? SweepGame.Amber : SlotInk;
                     int cur = sim.S.parts != null && sim.S.parts.Length == 5 ? sim.S.parts[sl] : -1;
-                    GUI.color = on ? new Color(sc.r * 0.3f, sc.g * 0.3f, sc.b * 0.3f, k) : new Color(0.06f, 0.08f, 0.12f, k); GUI.DrawTexture(br, white);
+                    GUI.color = on ? new Color(0.16f, 0.13f, 0.07f, k) : new Color(0.06f, 0.08f, 0.12f, k); GUI.DrawTexture(br, white);
                     Frame(br, new Color(sc.r, sc.g, sc.b, (on ? 1f : 0.35f) * k), on ? 2 : 1); GUI.color = new Color(1, 1, 1, k);
-                    Lbl(new Rect(br.x + 8, br.y + 1, br.width - 12, 16), "<size=10><color=#" + ColorUtility.ToHtmlStringRGB(sc) + ">" + Parts.SlotName[sl] + "</color></size>", label);
-                    Lbl(new Rect(br.x + 8, br.y + 15, br.width - 12, 18), Fit(cur < 0 ? Loc.T("<color=#5f6878>비어 있음</color>") : "<color=#e8edf3>" + Parts.Defs[cur].name + "</color>", 11, br.width - 14, label, 8), label);
+                    Lbl(new Rect(br.x + 8, br.y + 1, br.width - 12, 16), "<size=10><color=#" + ColorUtility.ToHtmlStringRGB(sc) + ">" + SlotTxt(sl) + "</color></size>", label);
+                    string cn = cur < 0 || cur >= Parts.Defs.Length ? Loc.T("<color=#5f6878>비어 있음</color>") : "<color=#" + ColorUtility.ToHtmlStringRGB(on ? RarCol[Parts.Defs[cur].rar] : Color.Lerp(RarCol[Parts.Defs[cur].rar], new Color(0.4f, 0.43f, 0.48f), 0.45f)) + ">" + Parts.Defs[cur].name + "</color>";
+                    Lbl(new Rect(br.x + 8, br.y + 15, br.width - 12, 18), Fit(cn, 11, br.width - 14, label, 8), label);
                 }
             }
-            y0 += 46;
-            Lbl(new Rect(vw / 2 - 400, y0 + ch + 12, 800, 20), Fit("<color=#8a93a3>" + Loc.T("칸이 차 있으면 지금 부품과 바꿔 끼움 · 빠진 부품은 고철로 팔림") + "</color>", 12, 790, center, 9), center);
             double skip = double.MaxValue; foreach (var id in sim.S.offer) skip = System.Math.Min(skip, sim.ScrapValue(id));
-            var sb = new Rect(vw / 2 - 120, y0 + ch + 40, 240, 30);
-            GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
-            Frame(sb, new Color(0.55f, 0.62f, 0.72f, k), 1);   // 11-01 꺼진 단추처럼 보였다
+            var sb = new Rect(vw / 2 - 120, y0 + ch + 60, 240, 30);
+            GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.55f, 0.62f, 0.72f, k), 1); GUI.color = new Color(1, 1, 1, k);   // 11-01 꺼진 단추처럼 보였다
             if (k > 0 && Bt(sb, Fit("<color=#dde3ea>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); game.Save(); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
             GUI.color = Color.white;
         }
-        static string Pc(double v) => (v * 100).ToString(v < 0.01 ? "0.0" : "0") + "%";
 
         // 🧳 떠돌이 상인 — 조종실 위 띠 · 창에 붙은 상인 배 · 상인에게 가기
         static Texture2D tugTex;

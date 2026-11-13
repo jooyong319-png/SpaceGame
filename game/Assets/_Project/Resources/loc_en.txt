@@ -2924,3 +2924,75 @@ go|다 봤으면 *출동 준비*로 돌아가서 *재출동*해. 장비를 바�
 형태 각성 칸 구매 후 해금	Unlocks after buying the form awakening
 주포 형태 선택 후 해금	Unlocks after choosing a main gun form
 보조 무기 3개까지 보유	Up to 3 sub-weapons
+# 11-13 부품 손질 (효과 한 줄에 하나 · 새 부품 10)
+효과 없음	No effect
+화력 +{0}%	Firepower +{0}%
+화력 −{0}%	Firepower −{0}%
+공격 범위 +{0}%	Attack range +{0}%
+공격 범위 −{0}%	Attack range −{0}%
+연료 +{0}초	Fuel +{0}s
+연료 −{0}초	Fuel −{0}s
+치명타 확률 +{0}%	Crit chance +{0}%
+추가 발사 {0}%	Extra shot {0}%
+드론 수입 +{0}%	Drone income +{0}%
+드론 수입 −{0}%	Drone income −{0}%
+잔해 값 +{0}%	Debris value +{0}%
+잔해 값 −{0}%	Debris value −{0}%
+금고 위성 출현 +{0}%	Vault satellite spawns +{0}%
+부착물 출현 +{0}%	Attachment spawns +{0}%
+블랙홀 확률 {0}% → {1}%	Black hole chance {0}% → {1}%
+연쇄 값 최대 ×2 → ×{0}	Chain value cap ×2 → ×{0}
+빚 자동 상환 −{0}%	Auto debt payment −{0}%
+서리 원 +{0}%	Frost circle +{0}%
+언 잔해 피해 +{0}%	Damage to frozen debris +{0}%
+전자 채찍 · 레일건 발동 +{0}%	Arc Whip · Railgun trigger +{0}%
+보조 무기 발동 +{0}%	Sub-weapon trigger +{0}%
+전자 채찍 길이 +{0}%	Arc Whip length +{0}%
+빙결 {0}% (관문 제외)	Freeze {0}% (not gates)
+레이저 충전 +{0}%	Laser charge +{0}%
+홀로 포대 지속 +{0}초	Holo Turret duration +{0}s
+폭발 범위 +{0}%	Blast size +{0}%
+연쇄 폭발 {0}% → {1}%	Chain burst {0}% → {1}%
+옆 잔해로 1회 튐 (피해 50%)	Bounces to 1 nearby debris (50% damage)
+연사 −{0}%	Fire rate −{0}%
+연사 +{0}%	Fire rate +{0}%
+조준한 잔해 피해 ×2 (관문 제외)	Aimed debris damage ×2 (not gates)
+약점 명중 시 즉시 파괴 (관문 제외)	Weak point hit destroys instantly (not gates)
+호송대 잔해 값 +30%	Convoy debris value +30%
+사건 예고 2초 → 5초	Event warning 2s → 5s
+판마다 화력 · 값 · 연료 중 하나 ×2	Each run: firepower, value or fuel ×2
+판마다 다른 하나 ×0.7	Each run: another one ×0.7
+잔해 값 +40% (빚 있을 때)	Debris value +40% (with debt)
+잔해 값 −10% (빚 없을 때)	Debris value −10% (no debt)
+달아나는 호송대 · 보급선 1회 되돌림	Pulls back a fleeing convoy or supply ship once
+연료 바닥 시 +3초 (판마다 1회)	Out of fuel: +3s (once per run)
+10초마다 화력 +10% (최대 ×2)	Firepower +10% every 10s (up to ×2)
+처음 10초 화력 −30%	Firepower −30% for the first 10s
+쏘지 않을 때 연료 소모 없음	No fuel drain while not firing
+공격 범위	Attack range
+치명타 확률	Crit chance
+추가 발사	Extra shot
+드론 수입	Drone income
+잔해 값	Debris value
+금고 위성 출현	Vault satellite spawns
+부착물 출현	Attachment spawns
+블랙홀 확률	Black hole chance
+연쇄 값 최대	Chain value cap
+전자 채찍 · 레일건 발동	Arc Whip · Railgun trigger
+보조 무기 발동	Sub-weapon trigger
+전자 채찍 길이	Arc Whip length
+홀로 포대 지속	Holo Turret duration
+약점 파괴	Weak point
+호송대 잔해 값	Convoy debris value
+비상 연료	Emergency fuel
+지금 {0}	Now: {0}
+예열 엔진	Warm-up Engine
+터보 엔진	Turbo Drive
+연발 사출구	Rapid Launcher
+정밀 사출구	Precision Launcher
+예비 탱크 선체	Spare Tank Hull
+중력 선체	Gravity Hull
+탐사 레이더	Survey Radar
+금고 추적기	Vault Tracker
+명사수의 탄피	Marksman's Casing
+행운의 볼트	Lucky Bolt

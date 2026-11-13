@@ -40,6 +40,7 @@ static class Tests
         Section("17. 단순 부품 · 저장 호환 · 성장 유지", SalvageChecks.Run);
         Section("18. 항해 · 재방문 · 보상 · 저장 이관", VoyageChecks.Run);
         Section("19. 무기 C안 — 주포 늘 · 보조 무기 행성마다 · 3개까지", WeaponPlanC);
+        Section("20. 부품 손질 — 은퇴 · 합치기 · 계열 · 새 부품 · 문구", PartsChecks.Run);
         SweepSim.VoyageStart = true;
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");

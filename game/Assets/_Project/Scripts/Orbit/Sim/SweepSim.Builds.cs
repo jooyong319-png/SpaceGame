@@ -40,20 +40,24 @@ namespace SalvageRun.Orbit.Sim
         }
         public static int NodeFam(string id) => id != null && FamOfNode.TryGetValue(id, out int f) ? f : -1;
         public static readonly int[] ShipFam = { -1, FamBlast, FamShock, FamShock, FamBlast, FamFrost, FamBlast, FamShock };   // 낡은 · 산탄 · 작살 · 전격 · 미사일 · 냉동 · 분열탄 · 레이저
+        // 🧬 11-13 계열 = 효과 키가 실제로 그 계열인 것 (전엔 첫 키로 정해 연료 = 얼음 · 치명 = 전기 · 크기 = 폭발 칩이 붙었다) · 계열 없는 키(화력 · 연료 · 치명 · 추가 발사 · 범위 …)뿐이면 칩 없음
+        public static int KeyFam(string k)
+        {
+            switch (k)
+            {
+                case "chill": case "frz": case "frost": case "frzp": return FamFrost;
+                case "shockp": case "whip": case "zap": case "wproc": return FamShock;
+                case "blast": case "spread": return FamBlast;
+                case "hole": return FamHole;
+                case "drone": case "holo": return FamDrone;
+                case "val": case "vault": case "att": case "cut": case "debtor": case "foresee": return FamMoney;
+            }
+            return -1;
+        }
         public static int PartFam(int id)
         {
             if (id < 0 || id >= Parts.Defs.Length) return -1;
-            switch (Parts.Defs[id].k[0])
-            {
-                case "fuel": case "frost": case "frz": case "frzp": case "chill": return FamFrost;   // 냉각 · 연료
-                case "crit": case "dbl": case "shockp": case "zap": case "whip": return FamShock;
-                case "rad": case "combo": case "blast": case "spread": return FamBlast;
-                case "hole": return FamHole;
-                case "holo": return FamDrone;
-                case "charge": return FamShock;
-                case "drone": return FamDrone;
-                case "val": case "vault": case "att": case "cut": case "fee0": case "div": return FamMoney;
-            }
+            foreach (var k in Parts.Defs[id].k) { int f = KeyFam(k); if (f >= 0) return f; }   // 계열 키가 여럿이면 앞의 것
             return -1;
         }
 
@@ -77,7 +81,7 @@ namespace SalvageRun.Orbit.Sim
             return famT[f];
         }
         double FamProcK(int w) => (w == 2 || w == 8) ? (FamT(FamShock) >= 1 ? 1.5 : 1) : 1;
-        double PartProc(int w) => (w == 2 || w == 8) ? Part("shockp") : 0;   // 계열 부품 — 그 계열 무기 발동 +%
+        double PartProc(int w) => Part("wproc") + ((w == 2 || w == 8) ? Part("shockp") : 0);   // 🔩 전기 부적 = 모든 보조 무기 발동 +% (11-13) · 은퇴한 전도 레이더(shockp)는 채찍 · 레일건만
         bool Awk(string w, int fam) => Lv("w_" + w + "_a") > 0 || FamT(fam) >= 3;   // 3단계 보너스 = 그 무기 각성
     }
 }
