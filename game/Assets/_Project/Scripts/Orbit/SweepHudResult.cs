@@ -108,6 +108,13 @@ namespace SalvageRun.Orbit
             // 10-09 다듬기: 빚 상환 줄은 오른쪽 피해 판 밑에 걸려 아래 판에 가려졌다 — 돈 이야기라 합계 아래로
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>자동 상환</size>"), label);
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), "<size=14><color=#ee7766>-" + KNum.Fmt(R.cut) + "</color></size>", cost);
+            if (SweepSim.VoyageStart && !sim.M.endless)
+            {   // 🧭 11-14 결산 아래 절반이 비어 있었다 → 이번 항해 · 지구부터 도달 행성까지 아이콘 (딱 보면 어디까지 갔는지)
+                float vy = L.yMax - 62; int reach = Mathf.Clamp(R.reachRank, 0, SweepSim.OrbitOrder.Length - 1);
+                GUI.color = new Color(0.16f, 0.2f, 0.27f); GUI.DrawTexture(new Rect(L.x + 18, vy - 10, L.width - 36, 1.5f), white); GUI.color = Color.white;
+                for (int k = 0; k <= reach; k++) { var ic = PlanetArt.Icon(SweepSim.OrbitOrder[k]); GUI.DrawTextureWithTexCoords(new Rect(L.x + 18 + k * 26, vy + 4, 22, 22), ic.texture, SprUV(ic)); }
+                Lbl(new Rect(L.x + 18, vy + 2, L.width - 36, 26), "<size=15>" + (Loc.En ? "Reached · " : "도달 · ") + "<color=#8fd3ff>" + SweepSim.Orbits[SweepSim.OrbitOrder[reach]].name + "</color></size>", cost);
+            }
 
             // 합계 → 돈 칸으로 날아가는 「+」
             if (tally < 1)
