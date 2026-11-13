@@ -85,6 +85,7 @@ namespace SalvageRun.Orbit
         }
 
         // 👁 10-07 사장님 「출발에서 쓰레기들 크기가 너무 작다」 — 그리는 크기만 종류별로 키운다 (맞는 판정 r 은 그대로 · 작은 것일수록 더)
+        SweepRun hitRun;                                                                 // 🗺 11-13 판이 바뀌면 맞은 기록(hitSeen)을 비운다 — 잔해 번호가 쌓여만 갔다
         static readonly float[] KindVis = { 1.45f, 1.3f, 1.15f, 1.2f, 1.25f, 1.25f, 1f };   // 조각 · 위성 · 로켓 · 금고 · 연료통 · 탱크 · 큰 잔해
         readonly SpriteRenderer[] olK = new SpriteRenderer[3], olW = new SpriteRenderer[3]; readonly int[] olN = { -1, -1, -1 };
         public static readonly Color[] GateCols = { new Color(1f, 0.8f, 0.38f), new Color(0.5f, 0.9f, 1f), new Color(1f, 0.56f, 0.69f) };   // 👾 관문 셋 — 금 · 청록 · 분홍 (위 바 번호와 같은 색)
@@ -145,10 +146,16 @@ namespace SalvageRun.Orbit
             for (int q = 0; q < 3; q++) if (olK[q] != null) { olK[q].enabled = false; olW[q].enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
             int n = 0;
             bool lateOn = LateShip; if (lateOn) viewOf.Clear();
+            // 🗺 11-13 잔해 1000개 — 화면 밖은 그리지 않는다 · 많아지면 값싼 조각 · 죽은 위성은 옅게 (사장님 「미니멀」 · 값진 것만 또렷)
+            float vhh = cam.orthographicSize * PxPerUnit + 70, vhw = vhh * cam.aspect + 70;
+            float vcx = 480 + cam.transform.position.x * PxPerUnit, vcy = 310 - cam.transform.position.y * PxPerUnit;
+            float crowd = Mathf.Clamp01((list.Count - 250) / 750f), boV = (float)(sim.Bo * SweepSim.Tilt) + 30;
+            if (sim.R != hitRun) { hitRun = sim.R; hitSeen.Clear(); }
             for (int i = 0; i < list.Count; i++)
             {
                 var d = list[i];
                 if (d.dead) continue;
+                if (System.Math.Abs(d.x - vcx) > vhw || System.Math.Abs(d.y - vcy) > vhh) continue;
                 while (views.Count <= n) { views.Add(Make(junkArt[0], Vector3.zero, 0.2f, Color.white, 10)); attViews.Add(Make(disc, Vector3.zero, 0.1f, Color.white, 12)); }
                 var v = views[n]; var av = attViews[n]; n++;
                 if (lateOn) viewOf[d.id] = n - 1;
@@ -182,14 +189,14 @@ namespace SalvageRun.Orbit
                 if (d.sig == SweepSim.GateSig && sim.GateBreach) c = Color.Lerp(c, new Color(1f, 0.85f, 0.45f), 0.35f + 0.2f * Mathf.Sin(t * 8));   // 👾 보호막 해제 — 피해 ×1.6 (깜빡)
                 if (d.sig == SweepSim.GenSig) c = Color.Lerp(c, new Color(0.45f, 0.95f, 1f), 0.5f + 0.25f * Mathf.Sin(t * 5 + d.grp));   // 👾 생성기 — 청록 맥박
                 if (dh > 0) c = Color.white;
-                c.a = (float)d.fade;
+                c.a = (float)d.fade * (crowd > 0 && (d.k == SweepSim.Chip || d.k == SweepSim.Sat) && d.att == Att.None && d.sig == 0 && dh <= 0 ? 1 - 0.3f * crowd : 1);
                 v.color = c;
-                float r = (float)SweepSim.Types[d.k].r;
+                float r = (float)SweepSim.Types[d.k].r * JunkVis;
                 float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (dh > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == SweepSim.GateSig ? (float)SweepSim.GateVis : (float)SweepSim.SigVis(d.sig));   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 · 🛰 관문은 큰 잔해의 세 배 남짓   // 그림은 둘레가 비어 있어 1.3배
                 if (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel)) size *= 1.6f; if (d.convoy && d.k == SweepSim.Big) size *= 1.25f;   // 🚚 10-19 사장님 「끌고 가는 연료 · 금고를 크게」
                 v.transform.localScale = new Vector3(size / Mathf.Max(0.01f, s.bounds.size.x), size / Mathf.Max(0.01f, s.bounds.size.x) * (px == null && d.k == SweepSim.Fuel ? 1.6f : 1f), 1);
                 v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg + (hk > 0 ? Mathf.Sin(hk * Mathf.PI) * 12f * ((d.id & 1) == 0 ? 1f : -1f) : 0f));
-                int order = 10 + Mathf.Clamp((int)(d.y / 6), 0, 99);
+                int order = 10 + Mathf.Clamp((int)((d.y - SweepSim.EY + boV) / (2 * boV) * 99), 0, 99);   // 🗺 띠 위 → 아래 (전: 화면 600px 기준 · 넓은 맵에선 위아래가 한 층에 몰렸다)
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = (d.convoy && (d.k == SweepSim.Vault || d.k == SweepSim.Fuel) || d.bounty) ? 110 : d.convoy && d.k == SweepSim.Big ? 113 : behind ? 3 : order;      // 지구 뒤로 지나가는 것 · 🥞 11-04 호송 금고 · 연료통 · 현상금은 놓치면 손해 — 관문(10~109)과 지구에 가려지지 않게 맨 앞
                 if (d.sig == SweepSim.GateSig) { v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); }   // 👾 11-10 사장님 「보스를 레이어 앞에 · 잘 보이는 테두리」 — 잔해 · 호송대보다 앞 + 검정 3px · 밝은 2px 테
@@ -198,19 +205,7 @@ namespace SalvageRun.Orbit
                 while (weakViews.Count < n) weakViews.Add(Make(disc, Vector3.zero, 0.1f, new Color(1f, 0.25f, 0.2f), 13));
                 var wv = weakViews[n - 1]; bool wOn = sim.HasWeak(d), gOn = d.sig == SweepSim.GenSig; wv.enabled = wOn || gOn;   // 👾 11-10 생성기 표식 (GPT 「찾기 어렵다」) — 위에 청록 점   // 🎯 약점 탐지기 — 빨간 점
                 {   // 💥 11-05 사장님 「타격감」 — 깎인 만큼 금이 늘어난다 (1/3 · 2/3 · 거의) · 한 방에 부서지는 건 없음
-                    if (crackSpr == null) crackSpr = new[] { null, Crack(1), Crack(2), Crack(3) };
-                    while (crackViews.Count < n) crackViews.Add(Make(crackSpr[1], Vector3.zero, 0.1f, Color.white, 12));
-                    if (live && d.max > 1 && d.hp > 0) { hitSeen.TryGetValue(d.id, out double hs); if (dh > hs + 0.02) OrbitSfx.PlayPitch("hit", 0.3f, 0.8f + 0.8f * dmg); hitSeen[d.id] = dh; }   // 💥 새로 맞음 — 깎일수록 높은 「틱」 (부서지기 직전에 차오른다)
-                    var crv = crackViews[n - 1]; int cst = d.max > 1 && d.hp > 0 ? (dmg >= 0.66f ? 3 : dmg >= 0.33f ? 2 : dmg > 0.001f ? 1 : 0) : 0;
-                    crv.enabled = false;   // 11-07 사장님 「금 가는 연출 제거」 (전: cst > 0 && d.fade > 0.5 · 맞을 때 「틱」 소리는 그대로)
-                    if (crv.enabled)
-                    {
-                        if (crv.sprite != crackSpr[cst]) crv.sprite = crackSpr[cst];
-                        crv.transform.position = pos; crv.transform.rotation = v.transform.rotation;
-                        crv.transform.localScale = Vector3.one * size * 0.75f / crv.sprite.bounds.size.x;
-                        crv.color = dh > 0.07 ? new Color(1f, 0.97f, 0.85f, (float)d.fade) : new Color(0.86f, 0.74f, 0.6f, 0.8f * (float)d.fade);   // 옅은 금 + 짙은 테두리 (어두운 금은 무늬에 묻혔다) · 맞은 직후만 더 밝게
-                        crv.sortingOrder = v.sortingOrder + 1;
-                    }
+                    if (live && d.max > 1 && d.hp > 0 && dh > 0) { hitSeen.TryGetValue(d.id, out double hs); if (dh > hs + 0.02) OrbitSfx.PlayPitch("hit", 0.3f, 0.8f + 0.8f * dmg); hitSeen[d.id] = dh; }   // 💥 새로 맞음 — 깎일수록 높은 「틱」 (부서지기 직전에 차오른다) · 11-07 금 무늬는 뺐다 (11-13 그림 조각도 안 만든다 · 잔해 1000개)
                 }
                 if (wOn) { sim.WeakPt(d, out double wx, out double wy); wv.transform.position = PxToWorld(wx, wy); wv.transform.localScale = Vector3.one * (0.09f + 0.03f * Mathf.Sin(t * 10f)) / disc.bounds.size.x; wv.color = new Color(1f, 0.25f, 0.2f, (float)d.fade); wv.sortingOrder = v.sortingOrder + 3; }
                 else if (gOn) { wv.transform.position = pos + new Vector3(0, size * 0.62f, 0); wv.transform.localScale = Vector3.one * (0.24f + 0.05f * Mathf.Sin(t * 6f + d.grp)) / disc.bounds.size.x; wv.color = new Color(0.45f, 0.95f, 1f, (float)d.fade); wv.sortingOrder = 112; }   // 👾 생성기 머리 위 — 맨 앞
@@ -257,8 +252,8 @@ namespace SalvageRun.Orbit
             foreach (var d in list)
                 {
                     if (d.dead || d.att != Att.Cable && d.link1 == null) continue;
-                    foreach (var l in new[] { d.link1 })
                     {
+                        var l = d.link1;   // 🗺 11-13 잔해마다 배열을 새로 만들던 것 뺌
                         if (l == null || l.dead) continue;
                         while (cableViews.Count <= cn) cableViews.Add(Make(pixel, Vector3.zero, 0.05f, new Color(0.56f, 0.63f, 0.72f, 0.7f), 9));
                         var cv = cableViews[cn++]; cv.enabled = true;

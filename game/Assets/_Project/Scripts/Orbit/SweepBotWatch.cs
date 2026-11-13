@@ -65,7 +65,6 @@ namespace SalvageRun.Orbit
                         if (gb < 0 || reserve == double.MaxValue || sim.S.cash - gc < reserve) break;
                         sim.Buy(gb);
                     }
-                sim.PickGeneral();   // 🌳 11-10 강화 방향 — 봇은 보조 무기 쪽
                 for (int loop = 0; loop < 30 && sim.ZoneLeft(sim.ZoneOpen) > 0; loop++)
                 {
                     int zb = -1; double zc = double.MaxValue;
@@ -87,12 +86,14 @@ namespace SalvageRun.Orbit
         }
 
         bool BotWeaponOk(int i)
-        {   // tools/pacing 와 같다 — 주포 특화 칸은 안 사고 · 보조 무기는 둘까지
+        {   // tools/pacing 와 같다 — 11-13 C안: 주포 형태 하나(서리 포) + 보조 무기 3개까지
             var id = SweepSim.Nodes[i].id;
             if (id == "t_main") return false;
-            if (Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
+            if (SweepSim.IsForm(id)) return id == SweepSim.FormNode[5];
+            { var fo = SweepSim.FormOf(id); if (fo != null) return fo == SweepSim.FormNode[5]; }
+            if (sim.S.lv[i] > 0 || Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
             int own = 0; foreach (var w in SweepSim.WeaponNode) if (w != null) { int wi = SweepSim.NodeAt(w); if (wi >= 0 && sim.S.lv[wi] > 0) own++; }
-            return own < 2;
+            return own < 3;
         }
 
         void BotOffer()

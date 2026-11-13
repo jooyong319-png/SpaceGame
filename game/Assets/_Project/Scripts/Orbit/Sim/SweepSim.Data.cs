@@ -82,7 +82,7 @@ namespace SalvageRun.Orbit.Sim
             N("b_br", "bh", Loc.T("폭발 반경"), Loc.T("모든 폭발(블랙홀 · 무기 · 폭탄) 범위 +15% (단계마다)"), new[] { "b_cap" }, 4, 1800, 1.6, 6, 3, 1),
             N("b_chain", "bh", Loc.T("폭발 번짐"), Loc.T("무기 폭발(기뢰 · 분열탄 · 번개 각성 …)이 옆으로 또 터질 확률 +7% · 번지는 한도 +15 (단계마다)"), new[] { "b_br" }, 4, 2700, 1.6, 8, 3, 3),
             N("b_pack", "bh", Loc.T("압축 보너스"), Loc.T("블랙홀이 많이 삼킬수록 폭발 값 증가 · 하나마다 +2%, 단계마다 +1.2% 추가 · 최대 ×3"), new[] { "b_chain", "b_pf" }, 5, 7500, 1.7, 5, 4, 2),
-            N("o_wide", "eco", Loc.T("궤도 확장"), Loc.T("궤도 폭 +10% (단계마다) · 잔해도 그만큼 증가"), new string[0], 1, 20, 1.9, 6, 0, 4),
+            N("o_wide", "eco", Loc.T("궤도 확장"), Loc.T("맵이 한 단계씩 넓어짐 · 넓어진 만큼 잔해 증가"), new string[0], 1, 20, 1.35, WideMax, 0, 4),   // 🗺 11-13 사장님 「정말 작은 맵에서 시작」 — 6단계(+10%) → 20단계 (폭 0.5 → 4.0 · SweepSim.Money.cs WidenAt)
             N("e_val", "eco", Loc.T("고철 시세"), Loc.T("부순 것 값 ×1.25 (단계마다 곱한다) · 행성 진행에 따라 단계별 해금"), new string[0], 1, 120, 1.9, 10, 0, 2),
             N("e_vault", "eco", Loc.T("금고 감별"), Loc.T("금고 위성 +50% (단계마다) · 2배 넘으면 금고 값으로"), new[] { "e_val" }, 2, 360, 1.6, 6, 1, 0),
             N("e_att", "eco", Loc.T("부착물 감별"), Loc.T("잔해에 금고 상자 · 기폭 장치 같은 부착물이 붙을 확률 +40% (단계마다)"), new[] { "e_val" }, 3, 1200, 1.7, 5, 1, 2),
@@ -273,7 +273,7 @@ namespace SalvageRun.Orbit.Sim
             N("mg_echo", "claw", Loc.T("각성 잔향"), Loc.T("각성 뒤 2초 동안 주포로 부순 자리마다 작은 폭발"), new[] { "m3_awk" }, 1, 3000000, 1.8, 2, 0, 0),   // 🔫 11-08 주포 전용 (GPT 14) · 값 임시
             N("mg_core", "claw", Loc.T("핵심 노출"), Loc.T("관문에 주포를 15번 맞히면 3초 동안 약점 · 주포 피해 ×2 (단계마다 +0.5)"), new[] { "m3_gate" }, 1, 3000000, 1.8, 2, 0, 0),   // 🔫 11-08 주포 전용 (GPT 14) · 값 임시
             N("r_spare", "claw", Loc.T("◇ 예비 포신"), Loc.T("둘째 회사부터 · 주 무기 네 발마다 고른 주포 형태가 한 발 (위력 20%) · 형태 다섯 중 하나"), new string[0], 1, 22, 1, 1, 0, 0),
-            N("o_mega", "eco", Loc.T("◆ 광역 궤도"), Loc.T("궤도 폭 +50% · 잔해 상한 +100"), new[] { "o_wide" }, 1, 15000, 1, 1, 0, 0),   // ◆ 11-09 사장님 「우주 맵이 대폭 넓어집니다 같은 것」 · 「잔해 200 한정 풀어도 됨」 (GPT 컨펌) — 맨 뒤에만 (저장 규칙)   // ◇ 11-09 둘째 회사 체감 (GPT B안 · 컨펌 · 값 100 · 위력 20%는 봇 20씨앗으로) — 맨 뒤에만 (저장 규칙)
+            N("o_mega", "eco", Loc.T("◆ 광역 궤도"), Loc.T("맵이 크게 넓어짐 · 넓어진 만큼 잔해 증가"), new[] { "o_wide" }, 1, 15000, 1, 1, 0, 0),   // ◆ 11-09 사장님 「우주 맵이 대폭 넓어집니다 같은 것」 · 「잔해 200 한정 풀어도 됨」 (GPT 컨펌) — 맨 뒤에만 (저장 규칙)   // ◇ 11-09 둘째 회사 체감 (GPT B안 · 컨펌 · 값 100 · 위력 20%는 봇 20씨앗으로) — 맨 뒤에만 (저장 규칙)
             N("k_supply", "hull", Loc.T("◆ 비상 보급로"), Loc.T("판마다 연료 30% 아래면 연료 보급선 한 번"), new string[0], 1, 1500, 1, 1, 0, 0),   // ◆ 11-09 중간 코어 스킬 (사장님 「코어 스킬이 너무 후방에만」 · GPT 제안) — 달
             N("k_after", "bh", Loc.T("◆ 붕괴 여파"), Loc.T("블랙홀이 터진 자리에 큰 폭발 고리 한 번 더"), new string[0], 1, 1000000, 1, 1, 0, 0),   // ◆ 11-09 — 토성
             N("k_vault", "eco", Loc.T("◆ 금고 추적기"), Loc.T("판마다 금고 호송대 한 번 확정"), new string[0], 1, 10000000, 1, 1, 0, 0),   // ◆ 11-09 — 해왕성
@@ -298,60 +298,60 @@ namespace SalvageRun.Orbit.Sim
             { "m2_rate", new TreeSpot { par = "m2_pow", tile = 1, x = -5, y = 8, dx = -1, dy = 0 } },
             { "m2_lens", new TreeSpot { par = "t_main", tile = 1, x = 3, y = 8, dx = 1, dy = 0 } },
             { "m2_fuel", new TreeSpot { par = "m2_lens", tile = 1, x = 7, y = 8, dx = 1, dy = 0 } },
-            { "f_harpoon", new TreeSpot { par = "t_main", tile = 1, x = -5, y = 10, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_tesla", new TreeSpot { par = "t_main", tile = 1, x = -3, y = 10, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_missile", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 10, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_frost", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 10, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_clus", new TreeSpot { par = "t_main", tile = 1, x = 3, y = 10, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
-            { "f_laser", new TreeSpot { par = "t_main", tile = 1, x = 5, y = 10, dx = 0, dy = 1 } },
-            { "fh_a", new TreeSpot { par = "f_harpoon", tile = 1, x = -1, y = 11, dx = 1, dy = 0 } },
-            { "fh_b", new TreeSpot { par = "fh_a", tile = 1, x = -1, y = 12, dx = 1, dy = 0 } },
-            { "fh_c", new TreeSpot { par = "fh_b", tile = 1, x = -1, y = 13, dx = 1, dy = 0 } },
-            { "fh_x", new TreeSpot { par = "fh_c", tile = 1, x = 0, y = 14, dx = 0, dy = 1 } },
-            { "ft_a", new TreeSpot { par = "f_tesla", tile = 1, x = -1, y = 11, dx = 1, dy = 0 } },
-            { "ft_b", new TreeSpot { par = "ft_a", tile = 1, x = -1, y = 12, dx = 1, dy = 0 } },
-            { "ft_c", new TreeSpot { par = "ft_b", tile = 1, x = -1, y = 13, dx = 1, dy = 0 } },
-            { "ft_x", new TreeSpot { par = "ft_c", tile = 1, x = 0, y = 14, dx = 0, dy = 1 } },
-            { "fm_a", new TreeSpot { par = "f_missile", tile = 1, x = -1, y = 11, dx = 1, dy = 0 } },
-            { "fm_b", new TreeSpot { par = "fm_a", tile = 1, x = -1, y = 12, dx = 1, dy = 0 } },
-            { "fm_c", new TreeSpot { par = "fm_b", tile = 1, x = -1, y = 13, dx = 1, dy = 0 } },
-            { "fm_x", new TreeSpot { par = "fm_c", tile = 1, x = 0, y = 14, dx = 0, dy = 1 } },
-            { "ff_a", new TreeSpot { par = "f_frost", tile = 1, x = -1, y = 11, dx = 1, dy = 0 } },
-            { "ff_b", new TreeSpot { par = "ff_a", tile = 1, x = -1, y = 12, dx = 1, dy = 0 } },
-            { "ff_c", new TreeSpot { par = "ff_b", tile = 1, x = -1, y = 13, dx = 1, dy = 0 } },
-            { "ff_x", new TreeSpot { par = "ff_c", tile = 1, x = 0, y = 14, dx = 0, dy = 1 } },
-            { "fc_a", new TreeSpot { par = "f_clus", tile = 1, x = -1, y = 11, dx = 1, dy = 0 } },
-            { "fc_b", new TreeSpot { par = "fc_a", tile = 1, x = -1, y = 12, dx = 1, dy = 0 } },
-            { "fc_c", new TreeSpot { par = "fc_b", tile = 1, x = -1, y = 13, dx = 1, dy = 0 } },
-            { "fc_x", new TreeSpot { par = "fc_c", tile = 1, x = 0, y = 14, dx = 0, dy = 1 } },
-            { "fl_a", new TreeSpot { par = "f_laser", tile = 1, x = -1, y = 11, dx = 1, dy = 0 } },
-            { "fl_b", new TreeSpot { par = "fl_a", tile = 1, x = -1, y = 12, dx = 1, dy = 0 } },
-            { "fl_c", new TreeSpot { par = "fl_b", tile = 1, x = -1, y = 13, dx = 1, dy = 0 } },
-            { "fl_x", new TreeSpot { par = "fl_c", tile = 1, x = 0, y = 14, dx = 0, dy = 1 } },
-            { "m3_gate", new TreeSpot { par = "t_main", tile = 1, x = -2, y = 16, dx = -1, dy = 0 } },
-            { "m3_twin", new TreeSpot { par = "m3_gate", tile = 1, x = -5, y = 16, dx = -1, dy = 0 } },
-            { "m3_heat", new TreeSpot { par = "t_main", tile = 1, x = 2, y = 16, dx = 1, dy = 0 } },
-            { "m3_awk", new TreeSpot { par = "m3_heat", tile = 1, x = 5, y = 16, dx = 1, dy = 0 } },
-            { "mg_push", new TreeSpot { par = "t_main", tile = 1, x = 0, y = 16, dx = 0, dy = 1 } },
-            { "mg_mark", new TreeSpot { par = "m3_gate", tile = 1, x = -2, y = 18, dx = -1, dy = 0 } },
-            { "mg_chill", new TreeSpot { par = "m3_heat", tile = 1, x = 2, y = 18, dx = 1, dy = 0 } },
-            { "mg_link", new TreeSpot { par = "m3_gate", tile = 2, x = -2, y = 19, dx = -1, dy = 0 } },
-            { "mg_crush", new TreeSpot { par = "m3_heat", tile = 2, x = 2, y = 19, dx = 1, dy = 0 } },
-            { "mg_ember", new TreeSpot { par = "mg_mark", tile = 2, x = -4, y = 18, dx = -1, dy = 0 } },
-            { "mg_gold", new TreeSpot { par = "mg_push", tile = 1, x = 0, y = 17, dx = 0, dy = 1 } },
-            { "mg_shard", new TreeSpot { par = "mg_chill", tile = 2, x = 4, y = 18, dx = 1, dy = 0 } },
-            { "mg_arc", new TreeSpot { par = "mg_link", tile = 2, x = -4, y = 19, dx = -1, dy = 0 } },
-            { "mg_collapse", new TreeSpot { par = "mg_crush", tile = 1, x = 3, y = 19, dx = 1, dy = 0 } },
-            { "mg_drone", new TreeSpot { par = "mg_gold", tile = 2, x = 0, y = 19, dx = 0, dy = 1 } },
-            { "mg_omen", new TreeSpot { par = "m3_awk", tile = 1, x = 6, y = 18, dx = 1, dy = 0 } },
-            { "mg_echo", new TreeSpot { par = "m3_awk", tile = 1, x = 5, y = 19, dx = 1, dy = 0 } },
+            { "f_harpoon", new TreeSpot { par = "t_main", tile = 1, x = -5, y = 16, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_tesla", new TreeSpot { par = "t_main", tile = 1, x = -3, y = 16, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_missile", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 16, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_frost", new TreeSpot { par = "t_main", tile = 1, x = 1, y = 16, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_clus", new TreeSpot { par = "t_main", tile = 1, x = 3, y = 16, dx = 0, dy = 1 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
+            { "f_laser", new TreeSpot { par = "t_main", tile = 1, x = 5, y = 16, dx = 0, dy = 1 } },
+            { "fh_a", new TreeSpot { par = "f_harpoon", tile = 1, x = -1, y = 17, dx = 1, dy = 0 } },
+            { "fh_b", new TreeSpot { par = "fh_a", tile = 1, x = -1, y = 18, dx = 1, dy = 0 } },
+            { "fh_c", new TreeSpot { par = "fh_b", tile = 1, x = -1, y = 19, dx = 1, dy = 0 } },
+            { "fh_x", new TreeSpot { par = "fh_c", tile = 1, x = 0, y = 20, dx = 0, dy = 1 } },
+            { "ft_a", new TreeSpot { par = "f_tesla", tile = 1, x = -1, y = 17, dx = 1, dy = 0 } },
+            { "ft_b", new TreeSpot { par = "ft_a", tile = 1, x = -1, y = 18, dx = 1, dy = 0 } },
+            { "ft_c", new TreeSpot { par = "ft_b", tile = 1, x = -1, y = 19, dx = 1, dy = 0 } },
+            { "ft_x", new TreeSpot { par = "ft_c", tile = 1, x = 0, y = 20, dx = 0, dy = 1 } },
+            { "fm_a", new TreeSpot { par = "f_missile", tile = 1, x = -1, y = 17, dx = 1, dy = 0 } },
+            { "fm_b", new TreeSpot { par = "fm_a", tile = 1, x = -1, y = 18, dx = 1, dy = 0 } },
+            { "fm_c", new TreeSpot { par = "fm_b", tile = 1, x = -1, y = 19, dx = 1, dy = 0 } },
+            { "fm_x", new TreeSpot { par = "fm_c", tile = 1, x = 0, y = 20, dx = 0, dy = 1 } },
+            { "ff_a", new TreeSpot { par = "f_frost", tile = 1, x = -1, y = 17, dx = 1, dy = 0 } },
+            { "ff_b", new TreeSpot { par = "ff_a", tile = 1, x = -1, y = 18, dx = 1, dy = 0 } },
+            { "ff_c", new TreeSpot { par = "ff_b", tile = 1, x = -1, y = 19, dx = 1, dy = 0 } },
+            { "ff_x", new TreeSpot { par = "ff_c", tile = 1, x = 0, y = 20, dx = 0, dy = 1 } },
+            { "fc_a", new TreeSpot { par = "f_clus", tile = 1, x = -1, y = 17, dx = 1, dy = 0 } },
+            { "fc_b", new TreeSpot { par = "fc_a", tile = 1, x = -1, y = 18, dx = 1, dy = 0 } },
+            { "fc_c", new TreeSpot { par = "fc_b", tile = 1, x = -1, y = 19, dx = 1, dy = 0 } },
+            { "fc_x", new TreeSpot { par = "fc_c", tile = 1, x = 0, y = 20, dx = 0, dy = 1 } },
+            { "fl_a", new TreeSpot { par = "f_laser", tile = 1, x = -1, y = 17, dx = 1, dy = 0 } },
+            { "fl_b", new TreeSpot { par = "fl_a", tile = 1, x = -1, y = 18, dx = 1, dy = 0 } },
+            { "fl_c", new TreeSpot { par = "fl_b", tile = 1, x = -1, y = 19, dx = 1, dy = 0 } },
+            { "fl_x", new TreeSpot { par = "fl_c", tile = 1, x = 0, y = 20, dx = 0, dy = 1 } },
+            { "m3_gate", new TreeSpot { par = "t_main", tile = 1, x = -2, y = 22, dx = -1, dy = 0 } },
+            { "m3_twin", new TreeSpot { par = "m3_gate", tile = 1, x = -5, y = 22, dx = -1, dy = 0 } },
+            { "m3_heat", new TreeSpot { par = "t_main", tile = 1, x = 2, y = 22, dx = 1, dy = 0 } },
+            { "m3_awk", new TreeSpot { par = "m3_heat", tile = 1, x = 5, y = 22, dx = 1, dy = 0 } },
+            { "mg_push", new TreeSpot { par = "t_main", tile = 1, x = 0, y = 22, dx = 0, dy = 1 } },
+            { "mg_mark", new TreeSpot { par = "m3_gate", tile = 1, x = -2, y = 24, dx = -1, dy = 0 } },
+            { "mg_chill", new TreeSpot { par = "m3_heat", tile = 1, x = 2, y = 24, dx = 1, dy = 0 } },
+            { "mg_link", new TreeSpot { par = "m3_gate", tile = 2, x = -2, y = 25, dx = -1, dy = 0 } },
+            { "mg_crush", new TreeSpot { par = "m3_heat", tile = 2, x = 2, y = 25, dx = 1, dy = 0 } },
+            { "mg_ember", new TreeSpot { par = "mg_mark", tile = 2, x = -4, y = 24, dx = -1, dy = 0 } },
+            { "mg_gold", new TreeSpot { par = "mg_push", tile = 1, x = 0, y = 23, dx = 0, dy = 1 } },
+            { "mg_shard", new TreeSpot { par = "mg_chill", tile = 2, x = 4, y = 24, dx = 1, dy = 0 } },
+            { "mg_arc", new TreeSpot { par = "mg_link", tile = 2, x = -4, y = 25, dx = -1, dy = 0 } },
+            { "mg_collapse", new TreeSpot { par = "mg_crush", tile = 1, x = 3, y = 25, dx = 1, dy = 0 } },
+            { "mg_drone", new TreeSpot { par = "mg_gold", tile = 2, x = 0, y = 25, dx = 0, dy = 1 } },
+            { "mg_omen", new TreeSpot { par = "m3_awk", tile = 1, x = 6, y = 24, dx = 1, dy = 0 } },
+            { "mg_echo", new TreeSpot { par = "m3_awk", tile = 1, x = 5, y = 25, dx = 1, dy = 0 } },
             { "k_supply", new TreeSpot { par = "R", tile = 0, x = 2, y = -2, dx = 1, dy = 0 } },   // ◆ 청소선 오른쪽 위 빈자리
             { "k_after", new TreeSpot { par = "R", tile = 0, x = -2, y = 2, dx = -1, dy = 0 } },   // ◆ 청소선 왼쪽 아래 빈자리
             { "k_vault", new TreeSpot { par = "R", tile = 0, x = 2, y = 2, dx = 1, dy = 0 } },   // ◆ 청소선 오른쪽 아래 빈자리
             { "o_mega", new TreeSpot { par = "o_wide", tile = 1, x = 7, y = -1, dx = 1, dy = 0 } },   // ◆ 궤도 확장 줄 끝
             { "r_spare", new TreeSpot { par = "R", tile = 1, x = -2, y = -2, dx = 0, dy = -1 } },   // ◇ 청소선 왼쪽 위 빈자리 (트리 첫 화면에 보이게 · 앞 칸 없이 바로)
-            { "mg_core", new TreeSpot { par = "m3_gate", tile = 3, x = -6, y = 18, dx = -1, dy = 0 } },
-            { "m3_core", new TreeSpot { par = "m3_awk", tile = 1, x = 7, y = 16, dx = 1, dy = 0 } },   // 🔫 주포 형태 — 칩 아래 빈 줄   // 🌳 칩 바로 아래 (빈 줄)
+            { "mg_core", new TreeSpot { par = "m3_gate", tile = 3, x = -6, y = 24, dx = -1, dy = 0 } },
+            { "m3_core", new TreeSpot { par = "m3_awk", tile = 1, x = 7, y = 22, dx = 1, dy = 0 } },   // 🔫 주포 형태 — 칩 아래 빈 줄   // 🌳 칩 바로 아래 (빈 줄)
             { "c_rad", new TreeSpot { par = "c_pow", tile = 1, x = -2, y = -1, dx = -1, dy = 0 } },
             { "c_spd", new TreeSpot { par = "c_pow", tile = 1, x = -2, y = 1, dx = -1, dy = 0 } },
             { "c_fuel", new TreeSpot { par = "R", tile = 0, x = 2, y = 0, dx = 1, dy = 0 } },
@@ -645,7 +645,7 @@ namespace SalvageRun.Orbit.Sim
             { "c_spd", new[] { Loc.T("레이저 증폭"), Loc.T("모든 화력 +10% (단계마다) · 무기 · 폭발 포함") } },
         };
         System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == LaserShip ? LaserNode : Ship == 1 ? ScatterNode : Ship == 2 ? HarpoonNode : Ship == 3 ? TeslaNode : Ship == 4 ? MissileNode : Ship == 5 ? FrostNode : Ship == 6 ? ClusNode : null;
-        public string NodeName(int i) => Nodes[i].id == "w_hub" ? (MainChosen ? Loc.T("★ 주포 강화") : GeneralChosen ? Loc.T("★ 보조 무기 강화") : Loc.T("★ 강화 방향")) : Nodes[i].id == "r_spare" && S.spare >= 2 && S.spare <= 6 ? Nodes[i].name + " · " + SpareName(S.spare) : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;
+        public string NodeName(int i) => Nodes[i].id == "r_spare" && S.spare >= 2 && S.spare <= 6 ? Nodes[i].name + " · " + SpareName(S.spare) : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;
         public static string SpareName(int k) => Nodes[NodeIx[FormNode[k]]].name.Replace(Loc.T("◇ 주포 형태 · "), "");   // ◇ 예비 포신 형태 이름
         public string NodeDesc(int i)
         {
@@ -654,9 +654,9 @@ namespace SalvageRun.Orbit.Sim
                 text += "\n" + Loc.T("연료 회복 합계는 판마다 탱크의 35%까지");
             return text;
         }
-        string BaseNodeDesc(int i) => Nodes[i].id == "w_hub" && !MainChosen ? (GeneralChosen ? Nodes[i].desc : Loc.T("주포 강화 · 보조 무기 강화 중 하나 선택 · 선택 전엔 아래 칸 숨김")) : Nodes[i].id == "w_hub" ? Loc.T("주포 하나를 끝까지 · 보조 무기 칸 잠김 · 드론 · 블랙홀은 그대로") : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
+        string BaseNodeDesc(int i) => Nodes[i].id == "w_hub" ? Loc.T("주포 형태 · 보조 무기 칸의 시작 · 보조 무기는 행성마다 1종 해금 · 3개까지 보유") : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
         public double ShipGateK => Ship == 1 ? 0.6 : Ship == 2 ? 1.0 : Ship == 3 ? 2.0 : Ship == 4 ? 0.4 : Ship == 5 ? FrostGateK : Ship == 6 ? ClusGateK : 1;   // 미사일은 날아가는 사이 흩어져 관문엔 덜 박힌다 · 전격 한 발 ≈ 빔 × 2 (번개 여럿 + 펑) · 미사일 한 발 = 빔 × MissileK         // 🛰 관문 체력은 배 무기가 한 방에 주는 만큼으로 (산탄 한 알은 약하다)
-        public double ScatterR => (38 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));   // 산탄 — 처음부터 넓다
+        public double ScatterR => (38 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;   // 🗺 11-13 맵 √배   // 산탄 — 처음부터 넓다
 
         // ───────────────────────── 의뢰 (§4-4) — kind: 0 금고 1 연료통 2 조각 3 위성 4 연쇄 5 탱크 6 압축 7 큰 잔해 8 압류
 

@@ -24,6 +24,18 @@ namespace SalvageRun.Orbit
 #endif
             }
         }
+        /// <summary>📷 11-13 에디터 촬영(MapCapture) 중 — 사장님 저장을 건드리지 않는다 (Play 를 넘어 남게 SessionState · 빌드에선 늘 false)</summary>
+        public static bool NoSave
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return UnityEditor.SessionState.GetBool("salvage.nosave", false);
+#else
+                return false;
+#endif
+            }
+        }
         public SweepSim sim;
         public SweepHud hud;
         public Camera cam;
@@ -181,7 +193,7 @@ namespace SalvageRun.Orbit
             {
                 SweepState s = null; SweepMeta m = null;
                 if (!string.IsNullOrEmpty(jm)) { m = new SweepMeta(); JsonUtility.FromJsonOverwrite(jm, m); }
-                if (!string.IsNullOrEmpty(js)) { s = new SweepState(); JsonUtility.FromJsonOverwrite(js, s); }
+                if (!string.IsNullOrEmpty(js)) { s = new SweepState(); JsonUtility.FromJsonOverwrite(js, s); if (!js.Contains("\"mapV\"")) s.mapV = 0; }   // 🗺 11-13 옛 저장 — 궤도 확장 단계 옮기기
                 sim = new SweepSim(s, m);
                 if (sim.S == null || sim.M == null || sim.S.lv == null) { sim = null; return false; }
                 return true;
@@ -196,7 +208,7 @@ namespace SalvageRun.Orbit
         const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t기한\t연체\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배\t행성판\t청구서납부\t항로구매\t스킬구매\t대출\t빚상환\t산칸\t가게\t복권\t주식매수\t주식매도\t도착궤도\t시작청구서\t각성횟수\t회복연료\t기타회복연료\t보급연료\t잔열연료\t시작구매가능\t시작최저값\t종료구매가능\t종료최저값\t관문시작HP\t관문종료HP\t성장버전\t주포벌이\t드론벌이\t폭발벌이";   // 📒 10-17 뒤 일곱 칸 = 이 판 앞에 쓴 돈 (경제 밸런스 설계안)
         void PlayLog()
         {
-            if (botWatch || IsUiAudit) return;   // 🤖 봇 관전 판은 플레이 기록에 안 남긴다
+            if (botWatch || IsUiAudit || NoSave) return;   // 🤖 봇 관전 판은 플레이 기록에 안 남긴다
             try
             {
                 var S = sim.S; var R = sim.LastRun ?? sim.R;
@@ -266,7 +278,7 @@ namespace SalvageRun.Orbit
 
         public void Save()
         {
-            if (sim == null || botWatch || InTrial || IsUiAudit) return;   // 🤖 봇 관전 중엔 저장 안 함
+            if (sim == null || botWatch || InTrial || IsUiAudit || NoSave) return;   // 🤖 봇 관전 중엔 저장 안 함 · 📷 촬영 중
             FlushEconomyLog();
             PlayerPrefs.SetString(StateKey, JsonUtility.ToJson(sim.S));
             PlayerPrefs.SetString(MetaKey, JsonUtility.ToJson(sim.M));
@@ -373,13 +385,14 @@ namespace SalvageRun.Orbit
             bool inRun = !cockpit && !sim.R.over;
             if (inRun && !wasInRun)
             {
-                int wl = (int)System.Math.Round((sim.Widen - 1) * 10);
-                if (lastWideLv >= 0 && wl > lastWideLv) { OrthoBase = (float)sim.ViewHalfAt(1 + 0.1 * lastWideLv); widenRevealT = 1.4f; }
-                lastWideLv = wl;
+                double wn = sim.Widen;   // 🗺 11-13 단계가 잘게 나뉘어 폭 값 그대로 비교 (전: 0.1 단위 단계 수)
+                if (lastWiden > 0 && wn > lastWiden + 1e-6) TestWidenReveal(lastWiden);
+                lastWiden = wn;
             }
             wasInRun = inRun; widenRevealT = Mathf.Max(0, widenRevealT - dt);
             float wantSize = cockpit ? 9.6f : (float)sim.ViewHalf;   // 아래 계기판 몫만큼 물린다 (sim.ViewHalf 와 같은 식)   // 09-24 「화면에 작게 보인다」 — 더 당긴다 (띠는 30% 넓어짐)
             OrthoBase = Mathf.Lerp(OrthoBase, wantSize, 1 - Mathf.Exp(-dt * (widenRevealT > 0 ? 1.6f : 5f)));
+            JunkVis = Mathf.Lerp(JunkVis, (float)sim.RadK, 1 - Mathf.Exp(-dt * (widenRevealT > 0 ? 1.6f : 5f)));   // 🗺 11-13 잔해 그림도 카메라와 같이 천천히 (판정은 sim 이 바로)
             NarrowK = Mathf.Max(1f, SweepHud.MinAspect / Mathf.Max(0.1f, (float)Screen.width / Mathf.Max(1, Screen.height)));   // 📐 16:9보다 좁으면 (16:10 · 4:3 · 5:4) 화면 글자처럼 16:9 폭이 다 들어가게 넓게 본다 — 위아래는 띠
             cam.orthographicSize = OrthoBase * NarrowK * (1 - 0.03f * punch * punch) * (1 - warpZoom);   // 🚀 11-13 항해 중 살짝 당김   // 11-01 손맛 시안 2 — 고비에 0.25초 살짝 당김 · 카메라만 (sim 시간 그대로) · 커서 아래 세계 좌표가 같이 움직여 조준은 안 어긋난다
             float camY = cockpit ? -0.3f * OrthoBase : -0.1f * OrthoBase;   // 출동 중엔 궤도가 계기판 위로
@@ -451,8 +464,14 @@ namespace SalvageRun.Orbit
         /// <summary>📐 카메라 기준 크기 — 16:10 이상 화면의 세로 반폭. 좁은 화면(4:3)은 실제 카메라가 NarrowK 배 넓다.
         /// 효과 · 포대 · 계기판은 이 기준으로 그린다 (화면 글자 칸 960×600 과 맞게) — 09-29 화면 비율 검사</summary>
         public float OrthoBase = 6f; public static float NarrowK = 1f;
-        public void TestWidenReveal(double fromWiden) { OrthoBase = (float)sim.ViewHalfAt(fromWiden); widenRevealT = 1.4f; }   // 에디터 시험용 — 넓어짐 연출 (11-09 스킬 미리보기 촬영)
-        bool wasInRun; int lastWideLv = -1; float widenRevealT;   // 📷 확장 뒤 첫 출동 연출
+        public void TestWidenReveal(double fromWiden) { OrthoBase = (float)sim.ViewHalfAt(fromWiden); JunkVis = (float)System.Math.Sqrt(System.Math.Max(1, sim.ViewHalfAt(fromWiden) / sim.ViewHalfAt(1))); widenRevealT = 1.4f; }   // 에디터 시험용 · 확장 뒤 첫 출동 — 넓어짐 연출 (11-09 스킬 미리보기 촬영)
+        bool wasInRun; double lastWiden = -1; float widenRevealT;   // 📷 확장 뒤 첫 출동 연출
+        /// <summary>🗺 11-13 잔해 그림 배율 — sim.RadK 를 카메라처럼 부드럽게 따라간다 (맵이 넓어지면 잔해도 조금 커져 점이 되지 않게)</summary>
+        public float JunkVis = 1f;
+        /// <summary>🗺 11-13 사장님 「맵이 커지면 화면에서 보이는 공격도 작아져야」 — 화면 고정 크기로 그리던 효과는 이 값(폭 1 일 때 카메라 크기)으로 월드에 묶는다</summary>
+        public float ViewBase => sim != null ? (float)sim.ViewHalfAt(1) : 6f;
+        /// <summary>🗺 숫자 팝업 글자 배율 — 맵이 넓어지면 같이 작아지되 0.7배 아래로는 안 줄인다 (작은 맵에선 그대로)</summary>
+        public float PopK => Mathf.Clamp(ViewBase / Mathf.Max(0.1f, OrthoBase), 0.7f, 1f);
         RenderTexture pixRT;
         void EnsurePixRT()
         {

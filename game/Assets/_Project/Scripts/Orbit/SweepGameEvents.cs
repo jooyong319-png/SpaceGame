@@ -67,7 +67,7 @@ namespace SalvageRun.Orbit
                         if (++brokeWinN <= 4)
                         {
                             float bk = k == SweepSim.Big ? 2.2f : k == SweepSim.Vault ? 1.5f : 1f;   // 💥 11-05 타격감 — 큰 것일수록 번쩍 · 흰 충격 고리
-                            Add(glow, at, 0.6f * bk * OrthoBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;
+                            Add(glow, at, 0.6f * bk * ViewBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;   // 🗺 11-13 화면 고정 → 월드 (맵이 넓어지면 같이 작게)
                             Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), 6, 4f);
                             shake = Mathf.Max(shake, 0.07f);
                             BreakSnd("clank", 0.55f, 0.08f, 0.02f);

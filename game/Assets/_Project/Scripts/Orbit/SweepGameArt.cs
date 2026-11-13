@@ -14,9 +14,12 @@ namespace SalvageRun.Orbit
         // ⚡ 09-29 성능 점검 — 큰 폭발이 겹치면 효과 조각이 1만 8천 개까지 늘어 한 프레임이 18ms 로 튀었다.
         //    평소는 1천 개 안팎. 4천을 넘으면 새로 만들지 않고 오래된 조각 자리를 돌려 가며 다시 쓴다.
         const int FxCap = 4000; int fxVictim;
+        // 🗺 11-13 잔해 1000개 — 한 프레임에 새로 만드는 파편 · 금화 예산. 넘으면 새로 늘리지 않고 오래된 조각 자리를 돌려 쓴다 (화면이 하얗게 덮이지 않게)
+        const int FxFrameBudget = 240; int fxNewFrame;
         P Add(Sprite s, Vector3 at, float size, Color c, int kind, float life, float grow = 0)
         {
-            if (fx.Count >= FxCap)
+            if (kind == 0 || kind == 2) fxNewFrame++;
+            if (fx.Count >= FxCap || (kind == 0 || kind == 2) && fxNewFrame > FxFrameBudget && fx.Count > 0)
             {
                 int vi = fxVictim++ % fx.Count;
                 var vp = SetupFx(fx[vi].sr, s, at, size, c, kind, life, grow);
@@ -393,6 +396,7 @@ namespace SalvageRun.Orbit
 
         void Burst(Vector3 at, Color c, int n, float speed, float delay = 0)
         {
+            if (fxNewFrame > FxFrameBudget / 2) n = Mathf.Min(n, 1);                                 // 🗺 11-13 한꺼번에 수백 개가 깨지면 하나씩만 (큰 잔해도)
             for (int i = 0; i < n && fx.Count < 900; i++)
             {
                 var p = Add(pixel, at, Random.Range(0.05f, 0.1f), Color.Lerp(c, Color.white, Random.value * 0.3f), 0, Random.Range(0.35f, 0.8f));
@@ -406,7 +410,7 @@ namespace SalvageRun.Orbit
             var aS = hud == null ? Vector2.zero : sim.R != null && !sim.R.over ? hud.TallyScreen : hud.CreditScreen;   // 출동 중엔 금화가 계산대로
             Vector3 anchor = hud != null ? ScreenToWorld(aS) : Vector3.zero;
             anchor.z = 0;
-            fireballsThisFrame = 0;   // ⭕ 고리 연출은 09-24 없앴다 (폭발 · 서리 · 자석은 도트 애니) · 11-09 빈 RingFx 와 고리 세기 삭제
+            fireballsThisFrame = 0; fxNewFrame = 0;   // ⭕ 고리 연출은 09-24 없앴다 (폭발 · 서리 · 자석은 도트 애니) · 11-09 빈 RingFx 와 고리 세기 삭제
             for (int i = frameFx.Count - 1; i >= 0; i--)
             {
                 var ff = frameFx[i]; ff.t += dt; int fi = (int)(ff.t * ff.fps);

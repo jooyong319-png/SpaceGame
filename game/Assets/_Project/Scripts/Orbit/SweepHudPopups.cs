@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit
             if (st == NodeSt.Locked && n.id.StartsWith("p_")) return sim.HasGate ? (sim.GateReady ? "🛰 " + sim.GateName + Loc.T(" 관문을 부수면") : Loc.T("🛰 청구서 ") + sim.GateBill + Loc.T("장 뒤 관문")) : Loc.T("항로 먼저");
             if (st == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) return Loc.T("무기 3개 보유 중");
             if (st == NodeSt.Locked && sim.TreeLocked(i) && (n.id == "m3_awk" || n.id == "m3_core" || n.id == "mg_omen" || n.id == "mg_echo")) return Loc.T("주포 각성 먼저");
-            if (st == NodeSt.Locked && sim.TreeLocked(i)) return n.id == "t_main" ? Loc.T("보조 무기를 이미 고름") : Loc.T("주포 특화를 고름 · 보조 무기 잠김");   // 🌳
+            if (st == NodeSt.Locked && sim.TreeLocked(i)) return sim.TreeLockWhy(i);   // 🌳
             if (st == NodeSt.Locked && sim.ProgressionLocked(i)) return sim.ProgressionHint(i);
             if (st == NodeSt.Locked && SweepSim.Ring4(n.id) && sim.Lv("p_jup") <= 0) return Loc.T("목성 항로 먼저");
             if (st == NodeSt.Hidden) return Loc.T("앞 칸 먼저");

@@ -59,13 +59,7 @@ namespace SalvageRun.Orbit
                 if (SweepSim.Retired(i)) continue;                             // 없앤 칸 (의뢰) — 트리에 안 그린다
                 if (N[i].id == "r_spare" && !graphSpare) continue;              // ◇ 예비 포신 — 첫 회사엔 아예 없다
                 { var fo = SweepSim.FormOf(N[i].id); if (fo != null && fo != SweepSim.FormNode[graphForm]) continue; }   // 🔫 11-08 고른 형태의 전용 칸만
-                {   // 🔫 11-08 사장님 「하단 보조 무기 자리가 바뀌는 방식」 — 아래쪽은 고른 길 하나만 (고르기 전엔 보조 무기 + ★ 주포 특화 한 칸)
-                    var id = N[i].id;
-                    if (id == "t_main") continue;
-                    if (!graphMain && !graphGen && SweepSim.IsGeneralCombat(id)) continue;
-                    if (SweepSim.IsMainGunNode(id) && (graphGen || !graphMain && id != "t_main")) continue;
-                    if (graphMain && SweepSim.IsGeneralCombat(id)) continue;
-                }
+                if (N[i].id == "t_main") continue;                              // 🔫 11-13 C안 — 주포 강화는 늘 열림 · 칸은 무기고에 합침 (주포 · 보조 무기 칸이 함께 보임)
                 var pl = SweepSim.Layout[N[i].id];
                 for (int j = 1; j <= SweepSim.Tiles(i); j++)
                 {
@@ -182,7 +176,7 @@ namespace SalvageRun.Orbit
         int plZone = -1; bool plSnap; Vector2 plLo, plHi; float revealAt = -99; const float RevealLen = 1.2f, RevealSpd = 26f;
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
         // 🔀 11-07 사장님 「주포 특화 선택할 때 예 · 아니요 모달로 물어보자」 — 갈림을 정하는 칸(★ 주포 특화 · 종합 쪽 첫 전투 칸)은 사기 전에 묻는다
-        int branchAsk = -1; bool branchOk; GUIStyle stBranchD; int builtForm = -1; static int graphForm; static bool graphMain, graphGen, graphSpare;   // 🔫 BuildGraph 가 그릴 형태 (static)
+        int branchAsk = -1; bool branchOk; GUIStyle stBranchD; int builtForm = -1; static int graphForm; static bool graphSpare;   // 🔫 BuildGraph 가 그릴 형태 (static)
         const float FamW = 150, FamMiniH = 26 + 6 * 27 + 8;
         public void TestFocusNode(string id) { if (gtiles == null) return; for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { testFocusK = k; testFocusDx = 0; return; } }   // 에디터 시험용
         public void TestBranchAsk(string id) { if (gtiles == null) BuildGraph(); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { branchAsk = k; return; } }   // 에디터 시험용
@@ -216,51 +210,17 @@ namespace SalvageRun.Orbit
             btn.alignment = al;
             if (no || ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape) { branchAsk = -1; OrbitSfx.Play("tick", 0.6f); }
         }
-        /// <summary>🌳 11-10 강화 방향 — 무기고 칸을 누르면 주포 강화 / 보조 무기 강화 두 장 중 하나 (사장님 「한 칸으로 · 고르기 전엔 아래 안 보이게 · 무기고 칸과 통합」)</summary>
-        void BranchPick()
-        {
-            var ev = Event.current;
-            GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
-            var w = new Rect(vw / 2 - 290, RefH / 2 - 170, 580, 340);
-            GUI.color = new Color(0.05f, 0.06f, 0.08f, 0.98f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.81f, 0.42f), 2); GUI.color = Color.white;
-            Lbl(new Rect(w.x, w.y + 18, w.width, 30), Loc.T("<size=20><b><color=#ffdf95>강화 방향</color></b></size>"), center);
-            Lbl(new Rect(w.x, w.y + 50, w.width, 20), Loc.T("<size=12><color=#ff9b8f>선택 무료 · 한 번 고르면 되돌릴 수 없음</color></size>"), center);
-            float cw = 240, gap = 20, x0 = w.center.x - (cw * 2 + gap) / 2, y0 = w.y + 82;
-            var dw = Re(ref stBranchD, center); dw.wordWrap = true; dw.fontSize = 13;
-            for (int c = 0; c < 2; c++)
-            {
-                var r = new Rect(x0 + c * (cw + gap), y0, cw, 178); bool hov = r.Contains(ev.mousePosition);
-                GUI.color = hov ? new Color(0.06f, 0.14f, 0.235f) : BpBox; GUI.DrawTexture(r, white); Frame(r, hov ? SweepGame.Amber : BpEdge, hov ? 2 : 1); GUI.color = hov ? Color.white : new Color(0.85f, 0.88f, 0.92f);
-                DrawIcon(new Rect(r.center.x - 26, r.y + 16, 52, 52), c == 0 ? "t_main" : "w_hub"); GUI.color = Color.white;
-                Lbl(new Rect(r.x, r.y + 78, r.width, 26), c == 0 ? Loc.T("<size=17><b><color=#ffdf95>주포 강화</color></b></size>") : Loc.T("<size=17><b><color=#ffdf95>보조 무기 강화</color></b></size>"), center);
-                Lbl(new Rect(r.x + 14, r.y + 110, r.width - 28, 60), c == 0 ? Loc.T("<color=#c8d0dc>주포 형태 · 전용 칸 공개\n보조 무기 칸 잠김</color>") : Loc.T("<color=#c8d0dc>보조 무기 여럿 장착\n주포 전용 칸 잠김</color>"), dw);
-                if (Bt(r, GUIContent.none, GUIStyle.none))
-                {
-                    if (c == 0) { int ti = SweepSim.NodeAt("t_main"); if (ti >= 0 && sim.State(ti) == NodeSt.Can) sim.BuyTile(ti); }
-                    else sim.PickGeneral();
-                    int hb = SweepSim.NodeAt("w_hub"); if (hb >= 0) nodePulse[hb] = 1;
-                    branchAsk = -1; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.15f); return;
-                }
-            }
-            var al = btn.alignment; btn.alignment = TextAnchor.MiddleCenter;
-            bool no = Bt(new Rect(w.center.x - 100, w.yMax - 56, 200, 40), Loc.T("<size=15>취소</size>"), btn);
-            btn.alignment = al;
-            if (no) { branchAsk = -1; OrbitSfx.Play("tick", 0.6f); }
-        }
         bool BranchAskNeeded(int i)
         {
             var id = SweepSim.Nodes[i].id;
             if (SweepSim.IsForm(id)) return !sim.FormChosen;                     // 🔫 11-08 주포 형태도 한 번 고르면 끝
-            if (id == "r_spare") return true;                                    // ◇ 예비 포신 — 형태부터 고른다
-            if (sim.MainChosen || sim.GeneralChosen) return false;
-            return id == "t_main" || SweepSim.IsGeneralCombat(id);
+            return id == "r_spare";                                              // ◇ 예비 포신 — 형태부터 고른다
         }
         void BranchAskDraw()
         {
             if (branchAsk < 0 || gtiles == null || branchAsk >= gtiles.Count) { branchAsk = -1; return; }
-            var bn = SweepSim.Nodes[gtiles[branchAsk].stat]; bool main = bn.id == "t_main", form = SweepSim.IsForm(bn.id);
+            var bn = SweepSim.Nodes[gtiles[branchAsk].stat]; bool form = SweepSim.IsForm(bn.id);
             if (bn.id == "r_spare") { SparePick(); return; }
-            if (bn.id == "w_hub") { BranchPick(); return; }
             var ev = Event.current;
             GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             var w = form ? new Rect(vw / 2 - 250, RefH / 2 - 150, 500, 290) : new Rect(vw / 2 - 250, RefH / 2 - 120, 500, 230);   // 🎯 형태는 시험 사격 줄만큼 길게
@@ -275,11 +235,6 @@ namespace SalvageRun.Orbit
                 if (Bt(new Rect(w.x + 30, w.y + 160, w.width - 60, 38), Loc.T("<size=15><color=#ffdf95>시험 사격 · 15초</color></size>"), btn)) { string fid = bn.id; branchAsk = -1; OrbitSfx.Play("tick", 0.6f); game.TrialStart(fid); btn.alignment = al0; return; }
                 btn.alignment = al0;
                 Lbl(new Rect(w.x + 30, w.y + 200, w.width - 60, 20), Loc.T("<size=11><color=#8a93a3>구매 아님 · 벌이 · 기록 안 남음</color></size>"), center);
-            }
-            else {
-            Lbl(new Rect(w.x, w.y + 20, w.width, 30), main ? Loc.T("<size=20><b><color=#ffdf95>★ 주포 특화로 갈까요?</color></b></size>") : Loc.T("<size=20><b><color=#ffdf95>보조 무기 쪽으로 갈까요?</color></b></size>"), center);
-            Lbl(new Rect(w.x + 30, w.y + 64, w.width - 60, 60), main ? Loc.T("<size=14><color=#c8d0dc>주포 하나를 끝까지 강화 · 드론 · 블랙홀은 그대로\n보조 무기 칸은 잠김</color></size>") : Loc.T("<size=14><color=#c8d0dc>보조 무기를 여럿 끼우는 길\n★ 주포 특화 칸은 잠김</color></size>"), center);
-            Lbl(new Rect(w.x + 30, w.y + 126, w.width - 60, 22), Loc.T("<size=12><color=#ff9b8f>한 번 고르면 되돌릴 수 없음</color></size>"), center);
             }
             var al = btn.alignment; btn.alignment = TextAnchor.MiddleCenter;
             bool yes = Bt(new Rect(w.x + 30, w.yMax - 62, 205, 40), Loc.T("<size=15><b><color=#ffdf95>예</color></b></size>"), btn);
@@ -360,7 +315,6 @@ namespace SalvageRun.Orbit
                 if (SweepSim.FormOf(n.id) != null && (!sim.FormChosen || SweepSim.FormOf(n.id) != SweepSim.FormNode[sim.Ship])) continue;
                 if (!major && (n.name.Length == 0 || (n.name[0] != '★' && n.name[0] != '◆'))) continue;
                 if (sim.S.lv[i] > 0 || SweepSim.Retired(i) || sim.TreeLocked(i)) continue;
-                if (!sim.MainChosen && !sim.GeneralChosen && n.id != "t_main" && (SweepSim.IsGeneralCombat(n.id) || SweepSim.IsMainGunNode(n.id))) continue;   // 🌳 11-10 강화 방향 고르기 전엔 숨은 칸
                 var ns = sim.State(i); if (ns == NodeSt.Max) continue;
                 if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) continue;   // 무기 칸이 꽉 차 못 사는 것은 빼고
                 if (SweepSim.EndlessNode(i) && !sim.M.endless) continue;
@@ -370,11 +324,9 @@ namespace SalvageRun.Orbit
             }
             if (nextKeyNode < 0) return;
             int ni = nextKeyNode, nt = sim.NextTile(ni);
-            int nk = SweepSim.Nodes[ni].id == "t_main" ? SweepSim.NodeAt("w_hub") : ni;   // 🌳 강화 방향은 무기고 칸에서
-            for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == nk && (nk != ni || gtiles[k].j == nt)) { nextKeyK = k; break; }
+            for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == ni && gtiles[k].j == nt) { nextKeyK = k; break; }
             var st = sim.State(ni); var nd = SweepSim.Nodes[ni];
-            if (st == NodeSt.Can && nd.id == "t_main") nextKeyWhy = Loc.T("선택 가능");
-            else if (st == NodeSt.Can) nextKeyWhy = Loc.T("구매 가능 ") + "· " + KNum.Fmt(sim.TileCost(ni));
+            if (st == NodeSt.Can) nextKeyWhy = Loc.T("구매 가능 ") + "· " + KNum.Fmt(sim.TileCost(ni));
             else if (st == NodeSt.Poor) nextKeyWhy = SweepSim.KeyNodes.Contains(nd.id) && sim.S.keys < 1 ? Loc.T("코어 필요") : Loc.T("오르브 ") + KNum.Fmt(System.Math.Ceiling(sim.TileCost(ni) - sim.S.cash)) + Loc.T(" 부족");
             else if (st == NodeSt.Hidden)
             {
@@ -397,16 +349,16 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.043f, 0.07f, 0.125f, 0.9f); GUI.DrawTexture(r, white);
             Frame(r, new Color(NextKeyCol.r, NextKeyCol.g, NextKeyCol.b, hov ? 0.95f : 0.6f), 1); GUI.color = Color.white;
             Lbl(new Rect(r.x + 10, r.y + 4, r.width - 20, 18), "<size=11><color=#ffb36b>" + Loc.T("다음 핵심") + "</color></size>", label);
-            Lbl(new Rect(r.x + 10, r.y + 20, r.width - 20, 20), Fit("<color=#ffdf95>" + (SweepSim.Nodes[nextKeyNode].id == "t_main" ? Loc.T("★ 강화 방향") : sim.NodeName(nextKeyNode)) + "</color>", 14, r.width - 20, label, 10), label);
+            Lbl(new Rect(r.x + 10, r.y + 20, r.width - 20, 20), Fit("<color=#ffdf95>" + sim.NodeName(nextKeyNode) + "</color>", 14, r.width - 20, label, 10), label);
             Lbl(new Rect(r.x + 10, r.y + 40, r.width - 20, 18), Fit("<color=#8a97ad>" + nextKeyWhy + "</color>", 11, r.width - 20, label, 8), label);
             if (nextKeyK >= 0 && Bt(r, GUIContent.none, GUIStyle.none)) { focusOnceK = nextKeyK; OrbitSfx.Play("tick", 0.5f); }
         }
         int[] baySt;
         void Bay()
         {
-            int gkey = sim.FormShip * 4 + (sim.MainChosen ? 1 : 0) + (sim.GeneralChosen ? 2 : 0) + (sim.M.company >= 2 ? 100 : 0);
+            int gkey = sim.FormShip * 4 + (sim.M.company >= 2 ? 100 : 0);
             if (gtiles != null && builtForm != gkey) gtiles = null;   // 🔫 길 · 형태를 고르거나 새 회사면 트리를 다시
-            if (gtiles == null) { graphForm = sim.FormShip; graphMain = sim.MainChosen; graphGen = sim.GeneralChosen; graphSpare = sim.M.company >= 2; BuildGraph(); builtForm = gkey; }
+            if (gtiles == null) { graphForm = sim.FormShip; graphSpare = sim.M.company >= 2; BuildGraph(); builtForm = gkey; }
             var S = sim.S;
             float right = ox + 948;                                          // 오른쪽 세로 탭(ox+964) · 모니터 테(8) 앞에서 멈춘다
             var pr = new Rect(right - PanelW, 84, PanelW, 460);
@@ -617,7 +569,7 @@ namespace SalvageRun.Orbit
                 if (tileDenyT.TryGetValue(k, out var dt0)) { float de = Time.unscaledTime - dt0; if (de > 0.32f) tileDenyT.Remove(k); else if (!reduceMotion) pc.x += Mathf.Sin(de * 60) * 4 * (1 - de / 0.32f); }   // 🚫 안 되는 칸 — 도리도리
                 float grow = isRoot ? 0 : nodePulse[t.stat] * 6 * zz;
                 float sz = ((isRoot ? cellPx * zz * 2.3f : diamond ? tile * 0.92f : tile) + grow) * BuyScale(k);   // 🖥 11-04 가운데 = CPU 칩 (옆 기둥 x ±1 을 덮어 선이 칩 다리에서 나온다)
-                bool hubT = !isRoot && n.id == "w_hub", pick = hubT && sim.BranchOpen;
+                bool hubT = !isRoot && n.id == "w_hub";
                 if (hubT) sz *= 1.35f;
                 var r = new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz);
                 if (isRoot) { GUI.color = new Color(0.78f, 0.62f, 0.3f); float pw = Mathf.Max(2f, 5 * zz), pl = 9 * zz; for (int q = 0; q < 7; q++) { float o = r.x + sz * (q + 1) / 8f - pw / 2, o2 = r.y + sz * (q + 1) / 8f - pw / 2; GUI.DrawTexture(new Rect(o, r.y - pl, pw, pl), white); GUI.DrawTexture(new Rect(o, r.yMax, pw, pl), white); GUI.DrawTexture(new Rect(r.x - pl, o2, pl, pw), white); GUI.DrawTexture(new Rect(r.xMax, o2, pl, pw), white); } }   // 칩 다리 — 네 변에 일곱 개씩
@@ -632,7 +584,7 @@ namespace SalvageRun.Orbit
                 else Frame(r, owned ? bcol : can ? SweepGame.Amber : BpTile, owned ? 1.5f : can ? 2f : 1f);   // 🧭 11-05 GPT 「살 수 있는 칸이 작은 꺾쇠뿐」 — 호박색 굵은 테
                 if (isRoot) { var die = new Rect(r.x + sz * 0.22f, r.y + sz * 0.22f, sz * 0.56f, sz * 0.56f); Frame(die, new Color(bcol.r, bcol.g, bcol.b, 0.45f), 1f); GUI.color = new Color(bcol.r, bcol.g, bcol.b, 0.8f); GUI.DrawTexture(new Rect(r.x + 6 * zz, r.y + 6 * zz, 6 * zz, 6 * zz), white); GUI.color = Color.white; }   // 칩 안쪽 다이 테 · 1번 다리 점
                 GUI.matrix = m0;
-                if (can || pick) { float br = (5 + 3 * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f + k * 0.3f))) * zz; Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1.5f, 2 * zz)); }   // 살 수 있다 — 꺾쇠가 숨 쉰다
+                if (can) { float br = (5 + 3 * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f + k * 0.3f))) * zz; Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1.5f, 2 * zz)); }   // 살 수 있다 — 꺾쇠가 숨 쉰다
                 else if (k == panelK && !isRoot && !sil) Brackets(new Rect(r.x - 5 * zz, r.y - 5 * zz, r.width + 10 * zz, r.height + 10 * zz), new Color(0.91f, 0.95f, 0.98f), 9 * zz, Mathf.Max(1.5f, 2 * zz));   // 판에 보이는 칸
                 // 아이콘 — 칸 안에 글자 없이 (시안에서 구운 tree_icons.png)
                 GUI.color = owned ? new Color(1f, 0.96f, 0.86f) : can ? new Color(1f, 0.93f, 0.75f) : next ? (lockedTile ? new Color(0.3f, 0.36f, 0.44f) : new Color(0.62f, 0.68f, 0.76f)) : new Color(0.16f, 0.22f, 0.3f);   // 살 수 있으면 아이콘도 밝게 · 못 사는 다음 칸은 한 단계 어둡게
@@ -645,11 +597,9 @@ namespace SalvageRun.Orbit
                 if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.yMax - 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
                 if (showCost && next && !lockedTile)
                     costLbls.Add((new Vector2(pc.x, r.yMax), (can && zz >= 1f ? PlainName(k) + "\n" : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
-                if (pick && showCost) costLbls.Add((new Vector2(pc.x, r.yMax + 12 * zz), Loc.T("강화 방향") + "\n" + Loc.T("선택"), new Color(1f, 0.87f, 0.58f)));
                 GUI.color = Color.white;
                 if (inArea && r.Contains(ev.mousePosition)) hover = k;
                 bool clicked = !isRoot && next && (pendingBuy == k || branchAsk < 0 && inArea && Bt(r, GUIContent.none, GUIStyle.none));
-                if (pick && branchAsk < 0 && inArea && Bt(r, GUIContent.none, GUIStyle.none)) { branchAsk = k; OrbitSfx.Play("tick", 0.6f); }
                 if (clicked && ns == NodeSt.Can && BranchAskNeeded(t.stat) && !(branchOk && pendingBuy == k)) { branchAsk = k; clicked = false; OrbitSfx.Play("tick", 0.6f); }   // 🔀 갈림 칸은 먼저 묻는다
                 if (clicked && ns == NodeSt.Can)
                 {
@@ -861,16 +811,15 @@ namespace SalvageRun.Orbit
             Rule();
             int from = t.j == 1 ? 0 : SweepSim.TileLv(t.stat, t.j - 1), to = SweepSim.TileLv(t.stat, t.j);
             if(SweepSim.GradualSkill(t.stat) && vis == 2) {from=sim.S.lv[t.stat];to=sim.PurchaseLevel(t.stat);}
-            bool hubPick = n.id == "w_hub" && !sim.MainChosen && !sim.GeneralChosen;   // 🌳 11-10 강화 방향을 아직 안 고름
-            if (vis == 3 && n.id == "w_hub" && !sim.GeneralChosen) { }
+            if (vis == 3 && n.id == "w_hub") { }   // 무기고 — 지금 값 줄 없음
             else if (vis == 3) Text(Loc.T("<color=#8a93a3>지금</color>  <color=#ffdf95>") + Val(n.id, to) + "</color>", pBody, 6);   // 산 칸은 지금 값만
             else Text("<color=#8a93a3>" + Loc.T("지금 ") + "</color>" + Val(n.id, from) + "\n<color=#8a93a3>" + (n.id.StartsWith("p_") ? Loc.T("관문 부순 뒤") + " " : Loc.T("구매 후 ")) + "</color><color=#ffdf95>" + Val(n.id, to) + "</color>", pBody, 6);
             int b = System.Array.IndexOf(SweepSim.BranchIds, n.branch);
             string foot;
-            if (vis == 3) foot = n.id != "w_hub" || sim.MainChosen || sim.GeneralChosen ? "" : sim.BranchOpen ? "" : "<color=#ff9b8f>" + SweepSim.ZoneName[SweepSim.Zone[SweepSim.NodeAt("t_main")]] + Loc.T(" 항로를 열면 선택</color>");   // 10-21 아래 단추가 이미 「보유 중」 · 두 번 쓰지 않음
+            if (vis == 3) foot = "";   // 10-21 아래 단추가 이미 「보유 중」 · 두 번 쓰지 않음
             else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : sim.GateLockReason + " · ") + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
-            else if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) foot = "<color=#ffb36b>" + Loc.T("지금 행성에선 무기 ") + sim.WeaponMax + Loc.T("개까지 · 다음 행성에서 1개 더") + "</color>";
-            else if (ns == NodeSt.Locked && sim.TreeLocked(t.stat)) foot = "<color=#ffb36b>" + (n.id == "t_main" ? Loc.T("보조 무기를 이미 고름") : Loc.T("주포 특화를 고름 · 보조 무기 잠김")) + "</color>";   // 🌳 두 갈래
+            else if (ns == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) foot = "<color=#ffb36b>" + (sim.WeaponMax >= 3 ? Loc.T("보조 무기 3개까지 보유") : Loc.T("지금 행성에선 무기 ") + sim.WeaponMax + Loc.T("개까지 · 다음 행성에서 1개 더")) + "</color>";
+            else if (ns == NodeSt.Locked && sim.TreeLocked(t.stat)) foot = "<color=#ffb36b>" + sim.TreeLockWhy(t.stat) + "</color>";   // 🔫 형태 하나 · 후기 칸
             else if (ns == NodeSt.Locked && sim.ProgressionLocked(t.stat)) foot = "<color=#ffb36b>" + sim.ProgressionHint(t.stat) + "</color>";
 
             else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 항로를 열면 · 외행성 면허</color>") : Loc.T("<color=#ff9b8f>청구서 ") + SweepSim.BranchNeed[b] + Loc.T("을 갚으면 해금</color>");
@@ -891,8 +840,8 @@ namespace SalvageRun.Orbit
             if (keyNote) Text("<size=11><color=#b9a9ee>" + KWrap(sim.S.keys < 1 ? Loc.T("코어 0 · 지역 첫 인양과 관문 돌파로 회수") : Loc.T("가진 코어 ") + sim.S.keys + Loc.T(" · ◆ 핵심 칸은 파산해도 유지"), 11, w) + "</color></size>", pBody, 6);
             // [사기] — 칸을 누르는 것과 같다
             y += 4; var bb = new Rect(x, y, w, 30); tipEndY = bb.yMax + 12;   // 11-07 말풍선 — 사는 건 칸을 눌러서
-            bool canBuy = vis == 2 && ns == NodeSt.Can || hubPick && sim.BranchOpen;
-            string bt = hubPick ? (sim.BranchOpen ? Loc.T("선택") : Loc.T("잠김")) : vis == 3 ? Loc.T("보유 중") : ns == NodeSt.Locked || ns == NodeSt.Hidden ? Loc.T("잠김") : Loc.T("구매 · ") + KNum.Fmt(sim.TileCost(t.stat));
+            bool canBuy = vis == 2 && ns == NodeSt.Can;
+            string bt = vis == 3 ? Loc.T("보유 중") : ns == NodeSt.Locked || ns == NodeSt.Hidden ? Loc.T("잠김") : Loc.T("구매 · ") + KNum.Fmt(sim.TileCost(t.stat));
             bool ov = false;
             GUI.color = canBuy ? (ov ? new Color(1f, 0.82f, 0.4f) : SweepGame.Amber) : BpBox; GUI.DrawTexture(bb, white); if (!canBuy) Frame(bb, BpEdge, 1); GUI.color = Color.white;
             Lbl(bb, Fit("<color=#" + (canBuy ? "1c1405" : "56708f") + ">" + bt + "</color>", 14, bb.width - 10, center, 10), center);
@@ -1015,7 +964,7 @@ namespace SalvageRun.Orbit
                 case "b_br": return "+" + (15 * l) + "%";
                 case "b_chain": return Mathf.Min(85, 30 + 7 * l) + "%";
                 case "b_pack": return Loc.T("개당 +") + (2 + 1.2f * l).ToString("0.0") + "% · " + Loc.T("최대") + " ×3";
-                case "o_wide": return Loc.T("궤도 폭 +") + (10 * l) + "%";
+                case "o_wide": return Loc.T("맵 크기 ×") + (sim.BoAt(SweepSim.WidenAt(l)) / sim.BoAt(SweepSim.WideStart)).ToString("0.00");   // 🗺 11-13 새 게임 맵 대비 바깥 반지름
                 case "e_val": return "×" + Mathf.Pow(1.25f, l).ToString("0.00");
                 case "e_vault": return "+" + (50 * l) + "%";
                 case "e_convoy": return l <= 0 ? Loc.T("없음") : l == 1 ? Loc.T("호송대 +1") : l == 2 ? Loc.T("+ 큰 금고") : Loc.T("+ 두 줄");

@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit.Sim
             return Math.Min(v, max - (T - j));
         }
         public int NextTile(int i) { for (int j = 1; j <= Tiles(i); j++) if (TileLv(i, j) > S.lv[i]) return j; return Tiles(i) + 1; }
-        public static bool GradualSkill(int i) {string id=Nodes[i].id;return id=="c_pow" || id=="c_rad" || id=="c_spd" || id=="c_fuel" || id=="e_val" || id=="m2_pow" || id=="m2_rate" || id=="m2_lens" || id=="m2_fuel";}
+        public static bool GradualSkill(int i) {string id=Nodes[i].id;return id=="c_pow" || id=="o_wide" || id=="c_rad" || id=="c_spd" || id=="c_fuel" || id=="e_val" || id=="m2_pow" || id=="m2_rate" || id=="m2_lens" || id=="m2_fuel";}
         public int PurchaseLevel(int i) => GradualSkill(i)?Math.Min(Nodes[i].max,S.lv[i]+1):TileLv(i,NextTile(i));
         public double TileCost(int i)
         {
@@ -75,7 +75,6 @@ namespace SalvageRun.Orbit.Sim
             if (pi > 0) Spend.route += paid; else Spend.skill += paid;          // 📒 디버그 로그
             Spend.bought.Add(id); Audit("skill_purchase", -paid, id);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
-            if (id == "t_main" && !FormChosen && OldShip >= 2 && OldShip < FormNode.Length && FormNode[OldShip] != null) { int fi = NodeIx[FormNode[OldShip]]; S.lv[fi] = 1; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("타던 배의 주포 그대로 · ") + Nodes[fi].name); }   // 🔫 11-08 옛 저장에서 산 배 — 그 형태를 공짜로
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
             return true;
         }
@@ -119,8 +118,7 @@ namespace SalvageRun.Orbit.Sim
             if (n.id.StartsWith("p_")) return NodeSt.Locked;                     // 🛰 항로는 관문을 부숴야 열린다 (09-26 — 구역 칸 개수 · 허가증 돈은 없앴다)
             if (CapLocked(i)) return NodeSt.Locked;                             // 🛰 행성 한도 — 이 행성에선 여기까지
             if (n.id == "r_spare" && M.company < 2) return NodeSt.Locked;        // ◇ 예비 포신 — 둘째 회사부터
-            if (TreeLocked(i)) return NodeSt.Locked;                            // 🌳 두 갈래 — 주포 특화를 고르면 종합 장비 칸이 · 종합 장비를 고르면 주포 특화가
-            if (!MainChosen && !GeneralChosen && IsGeneralCombat(n.id)) return NodeSt.Hidden;   // 🌳 11-10 강화 방향을 고르기 전엔 보조 무기 칸 숨김
+            if (TreeLocked(i)) return NodeSt.Locked;                            // 🔫 주포 형태는 하나만 · 후기 칸은 형태 · 각성 뒤
             foreach (var p in n.par) if (S.lv[NodeIx[p]] <= 0) return NodeSt.Hidden;
             var pl = Layout[n.id];
             if (pl.par != "R" && S.lv[NodeIx[pl.par]] < TileLv(NodeIx[pl.par], pl.tile)) return NodeSt.Hidden;
@@ -130,15 +128,24 @@ namespace SalvageRun.Orbit.Sim
             return S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
         }
         public bool Buy(int i) => BuyTile(i);
-        // 🌳 11-07 두 갈래 트리 — 「★ 주포 특화」(t_main) vs 종합 장비(드론 · 보조 무기 · 블랙홀). 공통(빔 · 연료 · 항로 · 경제)은 둘 다
-        public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 11-07 사장님 「블랙홀 · 드론까진 열려 있게」 — 주포 특화가 잠그는 건 보조 무기(무기고)만
-        public bool MainChosen => NodeIx.ContainsKey("t_main") && Lv("t_main") > 0;
-        public bool GeneralChosen { get { if (S.genPick) return true; for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
-        public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo") return !AwkOwned; if (id.StartsWith("m3_")) return !FormChosen; if (id == "t_main") return GeneralChosen; return MainChosen && IsGeneralCombat(id); }   // 🔫 후기 칸(m3_)은 형태를 고른 뒤
-        /// <summary>🌳 11-10 강화 방향을 지금 고를 수 있나 (무기고 칸 · 달 항로 뒤)</summary>
-        public bool BranchOpen => !MainChosen && !GeneralChosen && NodeIx.ContainsKey("t_main") && Zone[NodeIx["t_main"]] <= ZoneOpen;
-        /// <summary>🌳 보조 무기 쪽으로 — 주포 특화 칸은 잠기고 무기 칸이 보인다</summary>
-        public bool PickGeneral() { if (!BranchOpen || R != null && !R.over) return false; S.genPick = true; Emit(SwEv.NodeBought, 0, 0, NodeIx["w_hub"], 1); return true; }
+        // 🔫 11-13 C안 — 주포는 늘 자람(t_main 늘 보유) · 보조 무기는 행성마다 하나씩 열리고 3개까지. 두 갈래 잠금 · 강화 방향 고르기는 없앰
+        public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 보조 무기 쪽 칸 (무기고 아래 · 분류용)
+        public bool MainChosen => true;   // 🔫 주포 강화는 늘 열림 (옛 저장 · 보조 무기를 고른 회사도)
+        public bool GeneralChosen { get { if (S.genPick) return true; for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }   // 보조 무기를 하나라도 가짐 (옛 genPick 포함)
+        public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo") return !AwkOwned; if (id.StartsWith("m3_")) return !FormChosen; return false; }   // 🔫 후기 칸(m3_)은 형태를 고른 뒤
+        /// <summary>🔫 잠긴 까닭 한 줄 (TreeLocked 칸)</summary>
+        public string TreeLockWhy(int i) { var id = Nodes[i].id; if (IsForm(id)) return Loc.T("주포 형태 선택 완료 · 다른 형태 잠김"); if (id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo") return Loc.T("형태 각성 칸 구매 후 해금"); return Loc.T("주포 형태 선택 후 해금"); }
+        /// <summary>옛 저장 호환 — 강화 방향 고르기는 없앰 (늘 거짓)</summary>
+        public bool BranchOpen => false;
+        public bool PickGeneral() => false;   // 옛 호출 호환 — 보조 무기는 이제 고르지 않아도 열림
+        /// <summary>🔫 t_main 을 늘 보유로 — 새 회사 · 옛 저장(보조 무기를 고른 회사 포함). 옛 배를 산 저장은 그 형태를 공짜로 (11-08 규칙 그대로)</summary>
+        void GrantMainGun()
+        {
+            if (!NodeIx.TryGetValue("t_main", out int tm)) return;
+            if (S.lv[tm] >= 1) return;
+            S.lv[tm] = 1;
+            if (!FormChosen && OldShip >= 2 && OldShip < FormNode.Length && FormNode[OldShip] != null) S.lv[NodeIx[FormNode[OldShip]]] = 1;   // 🔫 11-08 옛 저장에서 산 배 — 그 형태를 공짜로
+        }
         public bool AnyWeapon { get { for (int w = 1; w < WeaponNode.Length; w++) if (WeaponOwned(w)) return true; return false; } }
 
     }

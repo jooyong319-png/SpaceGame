@@ -20,19 +20,18 @@ static class Program
     static bool BotWeaponOk(SweepSim sim, int i)
     {
         var id = SweepSim.Nodes[i].id;
-        if (int.TryParse(Environment.GetEnvironmentVariable("FORM"), out int form))
-        {   // 🔫 11-08 FORM=2~7 — 주포 특화 + 그 형태로만 (어떤 형태든 완주하나)
-            if (id == "t_main" || id == SweepSim.FormNode[form]) return true;
-            if (SweepSim.IsForm(id) || SweepSim.IsGeneralCombat(id)) return false;
-            var fo = SweepSim.FormOf(id); if (fo != null) return fo == SweepSim.FormNode[form];
-            return true;
-        }
-        if (id == "t_main") return false;   // 🌳 11-07 봇은 종합 장비로
+        // 🔫 11-13 C안 — 주포 형태 하나 + 보조 무기 3개까지 (FORM=2~7 이면 그 형태 · 없으면 BotForm). BOTW=0 이면 주포만
+        int form = BotForm;
+        if (id == "t_main") return false;
+        if (SweepSim.IsForm(id)) return id == SweepSim.FormNode[form];
+        { var fo = SweepSim.FormOf(id); if (fo != null) return fo == SweepSim.FormNode[form]; }
         if (sim.S.lv[i] > 0 || Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
         int own = 0; foreach (var w in SweepSim.WeaponNode) if (w != null && sim.S.lv[Array.FindIndex(SweepSim.Nodes, x => x.id == w)] > 0) own++;
-        return own < (Environment.GetEnvironmentVariable("BOTW") is string bw ? int.Parse(bw) : 2);
+        return own < (Environment.GetEnvironmentVariable("BOTW") is string bw ? int.Parse(bw) : 3);
     }
     static void BotPickOffer(SweepSim sim) => PacingPolicy.Workshop(sim);
+    /// <summary>봇이 고를 주포 형태 — FORM=2~7 · 없으면 5 서리 포 (11-13 씨앗 7 · 8 형태 + 무기 3: 작살 130~159분 · 전기 구체 300분+ 달 정체 · 미사일 75~85 · 서리 76~94 · 분열 61~71 · 레이저 73~89 → 가운데)</summary>
+    public static int BotForm => int.TryParse(Environment.GetEnvironmentVariable("FORM"), out int f) && f >= 2 && f < SweepSim.FormNode.Length ? f : 5;
 
     static void Main(string[] args)
     { { var infl = Environment.GetEnvironmentVariable("INFL"); if (infl != null) SweepSim.InflateK = double.Parse(infl, System.Globalization.CultureInfo.InvariantCulture); } { var bv = Environment.GetEnvironmentVariable("BILLV"); if (bv != null) { var q = bv.Split(','); for (int k = 0; k < q.Length && k < SweepSim.BillK.Length; k++) SweepSim.BillK[k] = double.Parse(q[k]); } } { var duev = Environment.GetEnvironmentVariable("DUEV"); if (duev != null) { var q = duev.Split(','); for (int k = 0; k < q.Length && k < SweepSim.Bills.Length; k++) SweepSim.Bills[k].due = int.Parse(q[k]); } }   // 🎓 11-08 청구서 BillK 통째 실험 if (double.TryParse(Environment.GetEnvironmentVariable("BILLK"), out double bk)) for (int q = 0; q < SweepSim.BillK.Length; q++) SweepSim.BillK[q] *= bk;   // 🎓 11-08 청구서 배율 · 첫 회사 빚 배수 실험
@@ -202,7 +201,6 @@ static class Program
                 if (sim.S.bill >= SweepSim.Bills.Length && sim.RepayDebt()) log.Add($"{Min(),6:0.0}분  {sim.M.company}대  🏦 빚 갚는 중 · 남은 빚 {sim.S.debt:0}");
                 if(!SweepSim.VoyageStart || sim.M.endless)sim.SetOrbit(sim.MaxOrbit);
                 double reserve = PacingPolicy.Reserve(sim);
-                if (!int.TryParse(Environment.GetEnvironmentVariable("FORM"), out _)) sim.PickGeneral();
                 for (int loop=0;loop<60;loop++)
                 {
                     int best=PacingPolicy.NextSkill(sim,reserve,i=>BotWeaponOk(sim,i));

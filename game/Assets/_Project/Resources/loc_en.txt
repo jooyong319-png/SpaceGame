@@ -2915,3 +2915,12 @@ yoon|결산 뒤 회수품을 고르면 *출동 준비* 화면이야. *스킬 강
 go|다 봤으면 *출동 준비*로 돌아가서 *재출동*해. 장비를 바꾸려면 *장비 정비*로 바로 가도 되고.	go|Return to *Preparation* to launch again. You can also go straight to *Equipment* to change your loadout.
 # 11-13 항해 연출
 도착	Arrived
+맵이 한 단계씩 넓어짐 · 넓어진 만큼 잔해 증가	The map grows one step · more debris as it grows
+맵이 크게 넓어짐 · 넓어진 만큼 잔해 증가	The map grows a lot · more debris as it grows
+맵 크기 ×	Map size ×
+# 11-13 무기 C안 (주포 늘 · 보조 무기 행성마다)
+주포 형태 · 보조 무기 칸의 시작 · 보조 무기는 행성마다 1종 해금 · 3개까지 보유	Main gun forms · sub-weapon root · one sub-weapon unlocks per planet · hold up to 3
+주포 형태 선택 완료 · 다른 형태 잠김	Main gun form chosen · other forms locked
+형태 각성 칸 구매 후 해금	Unlocks after buying the form awakening
+주포 형태 선택 후 해금	Unlocks after choosing a main gun form
+보조 무기 3개까지 보유	Up to 3 sub-weapons

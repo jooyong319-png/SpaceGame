@@ -361,31 +361,59 @@ namespace SalvageRun.Orbit.Sim
             return true;
         }
         public bool RerollShop() { if (!R.over || !ShopOpen || S.cash < RerollPrice) return false; Spend.shop += RerollPrice; S.cash -= RerollPrice; if (!S.freeRoll) S.rolls++; S.freeRoll = false; RollShop(); return true; }
-        public double Widen => 1 + 0.1 * Lv("o_wide") + (Lv("o_mega") > 0 ? 0.5 : 0);   // ◆ 광역 궤도 +50%      // 🔴 정비소에서 산다 (사장님 09-23: "맵 크기도 여기서 늘리게")
-        public double Bo => Orbits[S.orbit].bi + (Orbits[S.orbit].bo - Orbits[S.orbit].bi) * Widen;
+        // 🗺 11-13 사장님 「맵은 정말 작은 상태로 시작 → 궤도 확장을 살 때마다 커지는 게 느껴지게 · 후반엔 오늘의 2.5배 넘게」
+        //    띠 폭 배수 Widen = 0.5(새 게임) + 0.175 × 단계 (20단계 = 4.0) + 광역 궤도 0.5 → 지구 바깥 반지름 223 → 807 (오늘 296의 0.75 → 2.7배)
+        //    단계마다 바깥 반지름이 같은 만큼(지구 +26) 커진다 — 초반 한 단계가 크게 보이고, 잔해 수는 넓이를 따라 는다 (JunkDens)
+        public const int WideMax = 20;
+        public const double WideStart = 0.5, WideStep = 0.175, MegaWide = 0.5;
+        public static double WidenAt(int lv) => WideStart + WideStep * Math.Max(0, Math.Min(WideMax, lv));
+        public static int WideLvFor(double widen) => Math.Max(0, Math.Min(WideMax, (int)Math.Ceiling((widen - WideStart) / WideStep - 1e-9)));   // 옛 저장 — 그 폭 이상이 되는 가장 낮은 단계
+        public double Widen => MapLegacy ? 1 + 0.1 * Math.Min(6, Lv("o_wide")) + (Lv("o_mega") > 0 ? 0.5 : 0) : WidenAt(Lv("o_wide")) + (Lv("o_mega") > 0 ? MegaWide : 0);   // ◆ 광역 궤도 +0.5      // 🔴 정비소에서 산다 (사장님 09-23: "맵 크기도 여기서 늘리게")
+        public double BoAt(double widen) { var o = Orbits[S.orbit]; return o.bi + (o.bo - o.bi) * widen; }
+        public double Bo => BoAt(Widen);
+        public double AreaAt(double widen) { var o = Orbits[S.orbit]; double b = BoAt(widen); return (b * b - o.bi * o.bi) / (o.bo * o.bo - o.bi * o.bi); }   // 오늘 기본 띠(폭 1) 넓이 대비
+        /// <summary>🗺 맵 배율 — 카메라 크기 ÷ 폭 1 일 때 (1 미만은 1). 무기 범위는 √ 만큼(RadK) · 드론 거리 · 블랙홀 용량은 그대로(MapK) 키운다</summary>
+        public double MapK { get { MapCalc(); return mapK; } }
+        public double RadK => Math.Sqrt(MapK);
+        /// <summary>🗺 잔해 판정 · 그림 배율 — Rad(d) 가 정적이라 sim 이 계산할 때마다 넣는다 (게임은 이 값으로 부드럽게 따라간다)</summary>
+        public static double JunkK = 1;
+        public static readonly int[] JunkDens = { 80, 82, 85, 88, 90, 93, 96, 100, 104, 108, 112, 116 };   // 🗺 행성 순위별 — 오늘 기본 띠 넓이에 들어가는 잔해 수 (지구 새 게임 33개 · 끝 1000개)
+        int mapKey = -1, mapN; double mapMul = 1, mapK = 1;
+        void MapCalc()
+        {
+            int wl = Lv("o_wide"), mg = Lv("o_mega") > 0 ? 1 : 0, bill = Math.Min(15, S.bill);
+            int key = ((S.orbit * 32 + wl) * 2 + mg) * 16 + bill;
+            if (key != mapKey)
+            {
+                mapKey = key; var o = Orbits[S.orbit]; double w = Widen;
+                if (MapLegacy) { int lraw = (int)(Math.Max(o.nMin, Math.Min(o.nMax, OldJunkByBill[Math.Min(8, bill)])) * AreaAt(w)), lcap = Math.Min(200, 50 + 15 * S.bill) + mg * 100; mapN = Math.Min(lraw, lcap); mapMul = Math.Max(1.0, (double)lraw / lcap) * (lcap + FormValK) / lcap; mapK = 1; JunkK = 1; return; }
+                mapN = Math.Max(JunkMin, Math.Min(JunkCapMax, (int)Math.Round(JunkDens[Math.Min(11, Rank)] * AreaAt(w))));
+                // 💰 벌이는 옛 규칙(11-12까지 · 폭 1~2.1 · 상한 50~300)에 묶는다 — 잔해가 옛보다 적으면 한 개 값 그대로, 많으면 (옛 수 ÷ 새 수)^0.75
+                double wOld = Math.Max(1, Math.Min(1.6, w - mg * MegaWide)) + mg * MegaWide;
+                int raw = (int)(Math.Max(o.nMin, Math.Min(o.nMax, OldJunkByBill[Math.Min(8, bill)])) * AreaAt(wOld));
+                int cap = Math.Min(200, 50 + 15 * bill) + mg * 100, oldN = Math.Max(1, Math.Min(raw, cap));
+                double oldMul = Math.Max(1.0, (double)raw / cap) * (cap + FormValK) / cap;
+                mapMul = oldMul * Math.Min(1, Math.Pow((double)oldN / mapN, DensPow));
+                mapK = Math.Max(1, ViewHalfAt(w) / ViewHalfAt(1));
+            }
+            JunkK = Math.Sqrt(mapK);
+        }
+        /// <summary>🔧 시험용 — 11-12까지 맵 규칙(폭 1 시작 · 잔해 50~300 · 범위 배율 없음)으로 봇 비교. 환경 변수 SWEEP_MAP_OLD=1 (게임에선 늘 꺼짐)</summary>
+        public static bool MapLegacy = Environment.GetEnvironmentVariable("SWEEP_MAP_OLD") == "1";
+        public static double DensPow = double.TryParse(Environment.GetEnvironmentVariable("SWEEP_DENS_POW"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double dp) ? dp : 1.5;                                  // 🗺 잔해가 늘어난 만큼 한 개 값을 깎는 세기 (0 = 안 깎음 · 1 = 화면 전체 값 그대로)
         public double BillAmount => S.bill < Bills.Length ? (S.billAmount >= 0 ? S.billAmount : Math.Round(Bills[S.bill].m * BillMul * BillK[S.bill] * RegionValueK[S.bill])) * (Lv("k_eco") > 0 ? 1.1 : 1) : 0;
         public static double[] BillK = { 1.30719, 0.980392, 3.05011, 19.6078, 3.52941, 41.1765, 473.856, 1372.55, 2039.22, 5602.24, 14939.3, 30501.1 };   // 🧾 11-08 밤 사장님 「완납 14조 · 봇은 못하는 사람 기준(×1)」 — 사장님 기록 판 벌이 × 판 수 계단: 300 · 2250 · 2.8만 · 120만 · 144만 · 6300만 · 29억 · 350억 · 1560억 · 8000억 · 3.2조 · 14조 · 물가 없음 → 봇(×1) 첫 파산 25분 4장째 8/8 · 파산 2.3 · 엔딩 137분(88~193) · 사장님 봇(×3) 62분 · 파산 0.4 (전: 1.307, 0.6882, 14418, 19470, 4382, 18870, 141400, 220800, 373000, 1.038e+06, 3.081e+06, 2.156e+06)   // 🧾 11-08 사장님 「11 → 12 가는데 왜 줄어?」 — 완납 ×1000 → 11장의 1.5배 (32조 → 990조) · 사장님 봇: 파산 2.1 · 엔딩 166분 · 둘째 회사 엔딩 2/10   // 🧾 11-08 오후 사장님 「청구서 너무 싸다」 — 사장님 빌드 기록(첫 회사로 25분에 10장 · 파산 없음)에 맞춘 봇(EARNX=10 · 오늘 손 기록)으로 다시: 2장 ×3 · 3장 ×2000 · 4장 ×3000(벽) · 5장부터 ×1000 → 첫 파산 22분 4장째 9/10 · 파산 1.4 · 엔딩 207분(109~272) · 둘째 회사 엔딩 5/10 (전: 1.307, 0.2294, 7.209, 6.49, 4.382, 18.87, 141.4, 220.8, 373, 1038, 3081, 70)   // 🧱 11-08 사장님 「첫 회사는 무조건 파산 · 2판째엔 잘하면 엔딩 · 플레이 2시간 이상」 — 2장 ×0.1(제때) · 3~4장 그대로(첫 회사 벽 · 3장 대출 → 4장 파산) · 5~11장 ×0.3 · 완납 ×0.005(대출이 안 되는 장) · 봇 10/10 청산 · 첫 파산 21분 4장째 · 파산 2.2 · 187분 (전: 1.307, 2.294, 7.209, 6.49, 14.608, 62.906, 471.3, 736, 1243.3, 3459.5, 10270, 14000)   // 🧾 11-08 사장님 「1→4 더 완만하게 · 초반 더 쉽게」 — 판당 벌이 × (1 + 3t³) · 1~4장은 ×0.8 · 0.6 · 0.55 · 0.7 더 (임시) (전 1 + 3t²: 1.634, 3.927, 14.34, 10.89, 18.14, 80.1, 594.9, 896, 1431.5, 3723, 10270)   // 🧾 11-08 사장님 「4로 낮추자」 — 다시 1 → 4판치 (대출을 전으로 돌려서)   // 🧾 11-07 밤 사장님 「아직 쉬워 · 1 → 5 로」 — 판당 벌이 × (1 + 4t²) · 첫 장 1판치 → 열한째 5판치 (전 1 → 4: 1.634, 3.927, 14.34, 10.89, 18.14, 80.1, 594.9, 896, 1431.5, 3723, 10270)   // 🧾 11-07 사장님 「초반엔 1판으로 시작해 4판까지 · 완만하게」 → 판당 벌이 × (1 + 3t²) · 첫 장 ×1 → 열한째 ×4 (12장은 그대로) (전 4판치: 6.536, 15.25, 51.2, 34.31, 49.02, 183, 1144, 1451, 1961, 4342, 10270)   // 🧾 11-07 사장님 「더 빡세게 해야 증권을 쓴다」 → 빌드 기록(11-07) 판당 벌이 × 4 (12장은 그대로) (전: 0.8, 1.3, 3.3, 1, 1.2, 26, 245, 392, 523, 900, 2100, 14000)   // 🧾 10-17 사장님 빌드 기록(10-16) — 「판 벌이 × 약 3」 곡선 (전: 0.8, 0.45, 2, 1, 1.2, 1.3, 1.4, 5, 150, 900, 4000, 30000)   // 📈 09-26 사장님 「모든 청구서가 봇에게 간신히」 — 청구서마다 더 곱하는 수 (봇 「남긴 판」이 0~1 이 되게 맞춤)
         public static double BotEarn = 1;                                    // 🤖 봇 전용 — 사장님만큼 연쇄를 못 터뜨리니 벌이를 곱해 준다 (게임에선 늘 1)
         public const double BillMul = 5.1;                                   // 🧾 09-26 사장님 기록(첫 청구서 5판에 400 · 판당 150) 기준 — 봇의 약 3배로 올림                                   // 🧾 09-26 사장님 「청구서 아직 쉬움」 — 청구서 전체 배수 (봇으로 맞춤)
-        void ApplyPerm() { foreach (var kid in M.perm) if (NodeIx.TryGetValue(kid, out int ki) && S.lv[ki] < Nodes[ki].max) S.lv[ki] = Nodes[ki].max; if (S.lv[NodeIx["w_hub"]] < 1) S.lv[NodeIx["w_hub"]] = 1; }   // ⚔ 무기고는 사지 않는다 — 처음부터 열려 있다 (09-26 사장님 「왜 필요한지 모르겠음」)
+        void ApplyPerm() { foreach (var kid in M.perm) if (NodeIx.TryGetValue(kid, out int ki) && S.lv[ki] < Nodes[ki].max) S.lv[ki] = Nodes[ki].max; if (S.lv[NodeIx["w_hub"]] < 1) S.lv[NodeIx["w_hub"]] = 1; GrantMainGun(); }   // ⚔ 무기고는 사지 않는다 — 처음부터 열려 있다 (09-26 사장님 「왜 필요한지 모르겠음」)
         public bool CanBankrupt => S.endFail || !M.cleanReady && S.bill < Bills.Length && (S.bill >= 3 || S.overdue);   // ∞ 유지비를 못 내면 파산으로 새 회사   // 10-31 첫 청구서도 — 대출까지 다 쓰고 납부일을 맞으면 갚기 · 파산 · 출동 다 막혔다
         public int Unread { get { int n = 0; foreach (var it in M.news) if (!it.read) n++; return n; } }
-        public const int JunkCapMax = 200;                                    // 🧹 10-25 사장님 「맵에 너무 많아」 → 화면 잔해 상한 (바깥 궤도 · 궤도 확장 최대면 630개 넘게 떠 있었다)
-        public int JunkCap => Math.Min(JunkCapMax, 50 + 15 * S.bill) + (Lv("o_mega") > 0 ? 100 : 0);   // ◆ 광역 궤도 — 상한 +100   // 11-07 사장님 「초반 쓰레기 더 줄이자」 — 첫 청구서 80 → 50 · 한 장마다 +15 (3장째부터 전과 비슷 · 끝은 200 그대로) · 값은 JunkCapMul 이 채운다        // 10-25 사장님 「초반에는 더 적게」 — 첫 청구서 80 · 한 장마다 +10 · 12장째 200
-        static readonly int[] JunkByBill = { 90, 110, 130, 150, 175, 200, 230, 260, 260 };
-        int JunkRaw
-        {
-            get
-            {
-                var o = Orbits[S.orbit];
-                int n = JunkByBill[Math.Min(8, S.bill)];
-                double area = (Bo * Bo - o.bi * o.bi) / (o.bo * o.bo - o.bi * o.bi);       // 넓어진 만큼 더 많이
-                return (int)(Math.Max(o.nMin, Math.Min(o.nMax, n)) * area);
-            }
-        }
-        public int JunkTarget => Math.Min(JunkRaw, JunkCap);
+        public const int JunkCapMax = 1000, JunkMin = 24;                     // 🗺 11-13 화면 잔해 상한 1000 (전: 200 · 10-25 사장님 「맵에 너무 많아」 — 이제 맵이 작게 시작해 넓이만큼만 는다)
+        public int JunkCap { get { MapCalc(); return mapN; } }                  // 🗺 이 맵에 떠 있을 잔해 수 = 행성 밀도 × 넓이 (지구 새 게임 33 · 지구 끝 772 · 먼 행성 끝 1000)
+        static readonly int[] OldJunkByBill = { 90, 110, 130, 150, 175, 200, 230, 260, 260 };   // 11-12까지 잔해 수 — 이제 벌이 기준(MapCalc)에만 쓴다
+        public int JunkTarget => JunkCap;
         public static double FormValK = 20;                                   // 🧹 10-26 무리가 상한을 넘어 들어오던 몫(40 · 평균 약 20개)을 값으로 — 상한 80 이면 ×1.25 · 200 이면 ×1.1 (봇 FORMVAL)
-        public double JunkCapMul => R != null && R.clean ? 400.0 / JunkCap : Math.Max(1.0, (double)JunkRaw / JunkCap) * (JunkCap + FormValK) / JunkCap;   // 줄어든 만큼 한 개 값을 올려 판 벌이는 그대로
+        public double JunkCapMul { get { MapCalc(); return R != null && R.clean ? 400.0 / mapN : mapMul; } }   // 🗺 11-13 한 개 값 — 옛 규칙 한 개 값 × 밀도 보정 (MapCalc)
 
     }
 }

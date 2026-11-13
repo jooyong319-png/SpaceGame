@@ -39,6 +39,7 @@ static class Tests
         Section("16. 성장 단계 · 각성 간격 · 기록 · 저장 호환", () => ProgressionTests.Run(Fail));
         Section("17. 단순 부품 · 저장 호환 · 성장 유지", SalvageChecks.Run);
         Section("18. 항해 · 재방문 · 보상 · 저장 이관", VoyageChecks.Run);
+        Section("19. 무기 C안 — 주포 늘 · 보조 무기 행성마다 · 3개까지", WeaponPlanC);
         SweepSim.VoyageStart = true;
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
@@ -396,6 +397,54 @@ static class Tests
         }
         Console.WriteLine("   " + string.Join(" · ", line));
     }
+    // 19 — 11-13 C안: 주포(t_main)는 늘 보유 · 형태는 하나 · 보조 무기는 행성마다 하나씩 열리고 3개까지 · 두 갈래 잠금 없음
+    static void WeaponPlanC()
+    {
+        string[] wpn = { "w_orb", "w_whip", "w_mine", "w_vac", "w_holo", "w_mag", "w_rail" };   // 달 · 화성 · 소행성대 · 목성 · 토성 · 천왕성 · 해왕성
+        int Planets(int rank) { int p = 0; for (int k = 0; k <= rank; k++) p |= 1 << SweepSim.OrbitOrder[k]; return p; }
+        var sim = new SweepSim(null, null, 41);
+        if (sim.Lv("t_main") != 1 || !sim.MainChosen) Fail($"새 회사: t_main {sim.Lv("t_main")}");
+        if (sim.BranchOpen || sim.PickGeneral()) Fail("새 회사: 강화 방향 고르기가 남아 있음");
+        for (int r = 1; r <= 7; r++)
+        {
+            var s = new SweepState(); s.planets = Planets(r); s.cash = 1e15;
+            var t = new SweepSim(s, null, 40 + r);
+            for (int w = 0; w < wpn.Length; w++)
+            {
+                int i = Ix(wpn[w]); bool open = !t.ProgressionLocked(i);
+                if (open != (w + 1 <= r)) Fail($"순위 {r}: {wpn[w]} 해금 {open} (기대 {w + 1 <= r})");
+                if (SweepSim.Zone[i] != w + 1) Fail($"{wpn[w]} 구역 {SweepSim.Zone[i]} (기대 {w + 1})");
+                foreach (var (suf, dz) in new[] { ("_u", 1), ("_a", 3), ("_e", 4) }) { int u = Ix(wpn[w] + suf); if (SweepSim.Zone[u] != Math.Min(11, w + 1 + dz)) Fail($"{wpn[w] + suf} 구역 {SweepSim.Zone[u]} (기대 {Math.Min(11, w + 1 + dz)})"); }
+            }
+            if (t.WeaponMax > 3) Fail($"순위 {r}: 무기 상한 {t.WeaponMax}");
+        }
+        {   // 형태와 보조 무기를 함께 · 형태는 하나 · 무기는 3개까지
+            var s = new SweepState(); s.planets = Planets(7); s.cash = 1e15;
+            var t = new SweepSim(s, null, 50);
+            int f = Ix("f_tesla"), f2 = Ix("f_frost");
+            if (t.State(f) != NodeSt.Can) Fail($"형태 칸 상태 {t.State(f)}");
+            t.BuyTile(f);
+            if (!t.FormChosen || t.State(f2) != NodeSt.Locked || !t.TreeLocked(f2)) Fail($"형태 하나 규칙: {t.FormChosen} · {t.State(f2)}");
+            int got = 0; foreach (var w in wpn) { int i = Ix(w); if (t.State(i) == NodeSt.Can && t.BuyTile(i)) got++; }
+            if (got != 3 || t.OwnedWeapons != 3 || !t.WeaponFull) Fail($"무기 3개까지: 산 것 {got} · 보유 {t.OwnedWeapons}");
+            foreach (var id in new[] { "m2_pow", "ft_a", "m3_gate" }) { var st = t.State(Ix(id)); if (st == NodeSt.Hidden || st == NodeSt.Locked && t.TreeLocked(Ix(id))) Fail($"무기를 산 뒤 {id} 상태 {st}"); }
+        }
+        {   // 옛 저장 — 보조 무기 길(genPick): 무기는 그대로 · 주포도 자람 · 형태는 나중에 고름
+            var s = new SweepState(); s.planets = Planets(3); s.genPick = true; s.lv = new int[SweepSim.NodeCount];
+            s.lv[Ix("w_hub")] = 1; s.lv[Ix("w_orb")] = 1; s.lv[Ix("w_whip")] = 1; s.lv[Ix("w_orb_u")] = 2; s.cash = 1e12;
+            var t = new SweepSim(s, null, 51);
+            if (t.Lv("t_main") != 1 || t.Lv("w_orb") != 1 || t.Lv("w_whip") != 1 || t.Lv("w_orb_u") != 2 || t.FormChosen) Fail($"옛 보조 무기 저장: t_main {t.Lv("t_main")} · w_orb {t.Lv("w_orb")} · 형태 {t.FormChosen}");
+            if (t.State(Ix("f_harpoon")) != NodeSt.Can || t.State(Ix("m2_pow")) == NodeSt.Hidden) Fail($"옛 보조 무기 저장: 형태 {t.State(Ix("f_harpoon"))} · m2_pow {t.State(Ix("m2_pow"))}");
+        }
+        {   // 옛 저장 — 주포 특화(t_main + 형태): 그대로 · 이제 보조 무기도 열림
+            var s = new SweepState(); s.planets = Planets(3); s.lv = new int[SweepSim.NodeCount];
+            s.lv[Ix("w_hub")] = 1; s.lv[Ix("t_main")] = 1; s.lv[Ix("f_missile")] = 1; s.lv[Ix("m2_pow")] = 2; s.cash = 1e12;
+            var t = new SweepSim(s, null, 52);
+            if (t.Lv("t_main") != 1 || t.FormShip != 4 || t.Lv("m2_pow") != 2) Fail($"옛 주포 저장: 형태 {t.FormShip} · m2_pow {t.Lv("m2_pow")}");
+            if (t.State(Ix("w_orb")) != NodeSt.Can || t.TreeLocked(Ix("w_orb"))) Fail($"옛 주포 저장: 궤도 포격 {t.State(Ix("w_orb"))}");
+        }
+        Console.WriteLine("   t_main 늘 보유 · 순위 1~7 행성마다 무기 하나 · 형태 하나 + 무기 3개 · 옛 저장 두 갈래 모두 유지");
+    }
     // 9 — 복권 칸
     // 🌳 트리 배치 — 한 자리에 칸이 둘이면 「같은 곳을 두 번 눌러야」 한다 (09-25 사장님 · 26곳이 겹쳐 있었다)
     static void TreeLayout()
@@ -418,9 +467,9 @@ static class Tests
             {
                 var c = (pl.x + pl.dx * (j - 1), pl.y + pl.dy * (j - 1)); tiles++;
                 if (seen.TryGetValue(c, out var other))
-                {   // 🔫 11-08 주포 특화 칸 ↔ 보조 무기 칸, 형태 전용끼리(다른 형태)는 한쪽만 보이니 같은 자리 허용
+                {   // 🔫 11-13 C안 — 주포 칸 · 보조 무기 칸이 함께 보이니 겹치면 안 됨. 형태 전용끼리(다른 형태)만 한쪽만 보여 같은 자리 허용 · t_main 은 그리지 않음
                     var oid = other.Split(" #")[0];
-                    bool ok = SweepSim.IsMainGunNode(id) && SweepSim.IsGeneralCombat(oid) || SweepSim.IsMainGunNode(oid) && SweepSim.IsGeneralCombat(id)
+                    bool ok = id == "t_main" || oid == "t_main" || SweepSim.Retired(SweepSim.NodeAt(id)) || SweepSim.Retired(SweepSim.NodeAt(oid))
                            || SweepSim.FormOf(id) != null && SweepSim.FormOf(oid) != null && SweepSim.FormOf(id) != SweepSim.FormOf(oid);
                     if (!ok) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
                 }
