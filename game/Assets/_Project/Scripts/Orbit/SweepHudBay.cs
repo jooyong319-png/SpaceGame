@@ -201,7 +201,7 @@ namespace SalvageRun.Orbit
             {
                 var c = new Rect(x0 + (k - 2) * (cw + gap), y0, cw, 132); bool hov = c.Contains(ev.mousePosition);
                 GUI.color = hov ? new Color(0.06f, 0.14f, 0.235f) : BpBox; GUI.DrawTexture(c, white); Frame(c, hov ? SweepGame.Amber : BpEdge, 1); GUI.color = Color.white;
-                var tx = WPrev(SweepSim.FormNode[k]); if (tx != null) { var pv = new Rect(c.x + 6, c.y + 8, c.width - 12, Mathf.Round((c.width - 12) / 1.6f)); int fr = Mathf.Min(17, Mathf.FloorToInt(Time.unscaledTime * 12f) % 24); GUI.DrawTextureWithTexCoords(pv, tx, new Rect((fr % 6) / 6f, 1f - (fr / 6 + 1) / 3f, 1f / 6f, 1f / 3f)); Frame(pv, BpEdge, 1); }   // 🎬 칸 설명 판과 같은 18장 시트
+                var tx = WPrev(SweepSim.FormNode[k]); if (tx != null) { var pv = new Rect(c.x + 6, c.y + 8, c.width - 12, Mathf.Round((c.width - 12) / 1.6f)); PrevSheet(pv, tx); Frame(pv, BpEdge, 1); }   // 🎬 칸 설명 판과 같은 18장 시트
                 Lbl(new Rect(c.x + 4, c.yMax - 30, c.width - 8, 24), Fit("<color=#ffdf95>" + SweepSim.SpareName(k) + "</color>", 13, c.width - 8, center, 9), center);
                 if (Bt(c, GUIContent.none, GUIStyle.none)) { sim.S.spare = k; pendingBuy = branchAsk; branchOk = true; branchAsk = -1; OrbitSfx.Play("tick", 0.7f); return; }
             }
@@ -749,6 +749,15 @@ namespace SalvageRun.Orbit
         static readonly System.Collections.Generic.Dictionary<string, Texture2D> wprevTex = new System.Collections.Generic.Dictionary<string, Texture2D>();
         /// <summary>🎬 무기 칸(강화 칸 포함 · w_orb_u 등)의 미리보기 그림 — Resources/wprev/w_무기.png · 없으면 null</summary>
         static readonly System.Collections.Generic.Dictionary<string, string> PrevAlias = new System.Collections.Generic.Dictionary<string, string> { { "b_n", "b_n" }, { "k_after", "k_after" }, { "o_wide", "o_mega" }, { "o_mega", "o_mega" } };
+        /// <summary>🎬 18장 시트 재생 — 장 사이를 섞어 부드럽게 · 끝 장면에서 잠깐 멈춘 뒤 첫 장면이 서서히 겹쳐 돌아간다 (11-13 todo-content ⑨ 「끊기는 느낌」 · 전엔 끝 → 처음이 확 튀었다)</summary>
+        static void PrevSheet(Rect pv, Texture2D tx)
+        {
+            static Rect Uv(int f) => new Rect((f % 6) / 6f, 1f - (f / 6 + 1) / 3f, 1f / 6f, 1f / 3f);
+            float t = Time.unscaledTime * 12f % 24f; int fr = Mathf.Min(17, Mathf.FloorToInt(t));
+            GUI.color = Color.white; GUI.DrawTextureWithTexCoords(pv, tx, Uv(fr));
+            float mix = fr < 17 ? t - fr : Mathf.Clamp01((t - 21f) / 3f); int nx = fr < 17 ? fr + 1 : 0;
+            if (mix > 0.01f) { GUI.color = new Color(1, 1, 1, mix); GUI.DrawTextureWithTexCoords(pv, tx, Uv(nx)); GUI.color = Color.white; }
+        }
         static Texture2D WPrev(string id)
         {
             string b;
@@ -804,8 +813,7 @@ namespace SalvageRun.Orbit
             { var wpt = WPrev(n.id == "r_spare" && sim.S.spare >= 2 && sim.S.spare <= 6 ? SweepSim.FormNode[sim.S.spare] : n.id); if (wpt != null)   // ◇ 예비 포신은 고른 형태 그림
             {   // 🎬 11-08 사장님 「각 무기별로 마우스 오버하면 어떤 스킬인지 미리보기」 — 실제 게임에서 찍은 18장 (6 × 3 판) · 초당 12장 · 끝 장면에서 잠깐 멈춤
                 float ph = Mathf.Round(w / 1.6f); var pv = new Rect(x, y, w, ph); y += ph + 8;
-                int fr = Mathf.Min(17, Mathf.FloorToInt(Time.unscaledTime * 12f) % 24);
-                GUI.color = Color.white; GUI.DrawTextureWithTexCoords(pv, wpt, new Rect((fr % 6) / 6f, 1f - (fr / 6 + 1) / 3f, 1f / 6f, 1f / 3f));
+                PrevSheet(pv, wpt);
                 Frame(pv, BpEdge, 1);
             } }
             Rule();
