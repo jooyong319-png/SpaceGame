@@ -102,9 +102,6 @@ namespace SalvageRun.Orbit
                     { "voy1", new[] { Loc.T("yoon|관문이 무너졌네. 이제 *{P}*까지 열렸어. 다음 출동부터는 거기까지 쭉 가도 돼.") } },   // 🚀 11-13 첫 관문 붕괴 · 처음 한 번 ({P} = 가장 먼 열린 행성)
                     { "voy2", new[] { Loc.T("go|새 행성에 닿았다고? 정비고 가 봐. 새 칸이 열려 있을 거다.") } },        // 첫 행성 도착 · 처음 한 번
                     { "voy3", new[] { Loc.T("yoon|행성이 멀수록 잔해 값이 몇 배씩 뛰어. 대신 관문도 단단해지고.") } },   // 둘째 행성 도착 · 처음 한 번
-                    { "voy1", new[] { Loc.T("yoon|관문이 무너졌네. 이제 *{P}*까지 열렸어. 다음 출동부터는 거기까지 쭉 가도 돼.") } },   // 🚀 11-13 첫 관문 붕괴 · 처음 한 번 ({P} = 가장 먼 열린 행성)
-                    { "voy2", new[] { Loc.T("go|새 행성에 닿았다고? 정비고 가 봐. 새 칸이 열려 있을 거다.") } },        // 첫 행성 도착 · 처음 한 번
-                    { "voy3", new[] { Loc.T("yoon|행성이 멀수록 잔해 값이 몇 배씩 뛰어. 대신 관문도 단단해지고.") } },   // 둘째 행성 도착 · 처음 한 번
                     { "b2", new[] { Y(2),
                         Loc.T("yoon|…요즘 청소선이 부쩍 늘었어. 궤도가 그만큼 더러워졌다는 거지.") } },
                     { "b3", new[] { Y(3),
@@ -254,9 +251,6 @@ namespace SalvageRun.Orbit
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
             if (dlgId == null && DlgNow && sim.S.runs >= 2 && sim.HasGate) DlgStart("gate");   // 🛰 11-08 사장님 「관문 말하는 게 너무 늦어」 — 깰 수 있을 때(청구서 뒤)가 아니라 둘째 판 뒤에 (첫 판 뒤는 다른 설명이 많다)
-            if (dlgId == null && DlgNow && sim.Frontier >= 1) DlgStart("voy1");                          // 🚀 11-13 첫 관문을 깬 뒤 · 처음 한 번 (플래그 dlg:voy1)
-            if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 2) != 0) DlgStart("voy2");          // 첫 행성 도착
-            if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 4) != 0) DlgStart("voy3");          // 둘째 행성 도착
             if (dlgId == null && DlgNow && sim.Frontier >= 1) DlgStart("voy1");                          // 🚀 11-13 첫 관문을 깬 뒤 · 처음 한 번 (플래그 dlg:voy1)
             if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 2) != 0) DlgStart("voy2");          // 첫 행성 도착
             if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 4) != 0) DlgStart("voy3");          // 둘째 행성 도착
