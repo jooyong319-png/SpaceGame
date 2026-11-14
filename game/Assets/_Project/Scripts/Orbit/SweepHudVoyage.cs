@@ -11,6 +11,7 @@ namespace SalvageRun.Orbit
 
         void Voyage()
         {
+            if (sim.M.endless && sim.R != null && !sim.R.over && !sim.Trial) { EndSectorArrive(); ArriveDraw(); return; }   // 🌌 11-14 무한 궤도 — 구역 도착 띠만
             if (!RouteOn) return;
             LegVeil();
             RouteStrip();
@@ -69,9 +70,16 @@ namespace SalvageRun.Orbit
         }
 
         // 🚀 도착 이름 띠 — 행성 이름 크게 · 아래 「도착 · n/12」 작게 · 위에서 살짝 내려앉고 1.7초 뒤 사라짐 (막 카드 위쪽 · 관문 HP 바 아래)
-        string arrName; float arrT; int arrRank; SweepRun arrRun;
+        string arrName, arrSub; float arrT; int arrRank; SweepRun arrRun, endArrRun;
+        /// <summary>🌌 11-14 무한 궤도 — 구역 첫 층의 판이 시작되면 「구역 N · 이름」 띠 (아래 줄은 그 구역 유지비 이름 · 층)</summary>
+        void EndSectorArrive()
+        {
+            if (endArrRun == sim.R) return;
+            endArrRun = sim.R; if (!sim.EndSectorFirst || sim.R.t > 1.5) return;
+            arrName = sim.EndSectorLabel; arrSub = sim.EndFeeName + " · " + Loc.T("무한 궤도") + " " + sim.M.depth + Loc.T("층"); arrT = ArrLen + 0.8f; arrRun = sim.R;
+        }
         const float ArrLen = 1.7f;
-        public void ArriveBanner(int orbit) { arrName = SweepSim.Orbits[orbit].name; arrRank = System.Array.IndexOf(SweepSim.OrbitOrder, orbit); arrT = ArrLen; arrRun = sim.R; }
+        public void ArriveBanner(int orbit) { arrSub = null; arrName = SweepSim.Orbits[orbit].name; arrRank = System.Array.IndexOf(SweepSim.OrbitOrder, orbit); arrT = ArrLen; arrRun = sim.R; }
         void ArriveDraw()
         {
             if (arrT <= 0 || arrName == null) return;
@@ -96,7 +104,8 @@ namespace SalvageRun.Orbit
             }
             GUI.color = new Color(1, 1, 1, a);
             Lbl(new Rect(0, cy - 30, vw, 42), nm, title);
-            string sub = "<size=12><color=#8a93a3>" + Loc.T("도착") + " · " + (arrRank + 1) + "/" + SweepSim.OrbitOrder.Length + "</color></size>";
+            string sub = "<size=13><color=#c8d2e0>" + (arrSub ?? Loc.T("도착") + " · " + (arrRank + 1) + "/" + SweepSim.OrbitOrder.Length) + "</color></size>";   // 🌌 11-14 잔해 위에서 흐렸다 → 밝게 · 뒤에 옅은 바탕
+            float sw = center.CalcSize(new GUIContent(sub)).x + 28; GUI.color = new Color(0.02f, 0.03f, 0.06f, 0.55f * a); GUI.DrawTexture(new Rect(vw / 2 - sw / 2, cy + 10, sw, 20), white); GUI.color = new Color(1, 1, 1, a);
             Lbl(new Rect(0, cy + 10, vw, 20), sub, center);
             GUI.color = Color.white;
         }

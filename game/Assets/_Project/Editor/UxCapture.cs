@@ -65,6 +65,49 @@ namespace SalvageRun.EditorTools
             s.M.flags.Add("hint_claw");
             s.Preview(); Clean(g); g.autoMode = false; g.hud.GoFlow(2);
         }
+        /// <summary>🌌 11-14 무한 궤도 — 완납 뒤 · 주어진 층 (구역은 층에서 계산 · UX_OUT=endless)</summary>
+        static void SetupEndless(SweepGame g, int depth)
+        {
+            Loc.SetLang(false);
+            var s = new SweepSim(null, null, 116); g.sim = s;
+            s.S.planets = (1 << SweepSim.PlanetCount) - 1; s.S.orbit = SweepSim.OrbitOrder[SweepSim.OrbitOrder.Length - 1];
+            s.S.bill = SweepSim.Bills.Length; s.S.runs = 240; s.S.hired = true; s.S.cash = 1e15; s.S.runAvg = 1e12;
+            void L(string id, int v) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); else log.AppendLine("no node " + id); }
+            L("w_hub", 1); L("w_orb", 1); L("w_whip", 1); L("w_holo", 1); L("v_volley", 3); L("d_n", 3); L("q_auto", 1); L("c_rad", 2); L("c_pow", 3); L("o_wide", 4);
+            L("f_harpoon", 1); L("fh_a", 1); L("fh_b", 1); L("fh_x", 1);
+            foreach (string key in Flags) s.M.flags.Add(key);
+            for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
+            s.M.won = true; s.EnterEndless(); s.M.depth = s.M.bestDepth = depth;
+            s.Preview(); Clean(g); g.hud.GoFlow(2);
+            log.AppendLine("endless: depth " + depth + " · " + s.EndSectorLabel + " · " + s.EndFeeName + " · art " + s.ViewPlanet + " · orbit " + s.S.orbit);
+        }
+        /// <summary>🌌 무한 궤도 구역 둘 — 구역 2 (6층 · 도착 띠 → 7층 특성) · 구역 3 (11층 · 도착 띠 → 12층 대적점)</summary>
+        static bool EndlessTour(SweepGame g, ref double wait)
+        {
+            var s = g.sim; var h = g.hud;
+            switch (step)
+            {
+                case 0: SetupEndless(g, 6); wait = 2.0; break;
+                case 1: Shot("e0-sector2-cockpit"); wait = 0.3; break;
+                case 2: h.Go(); g.autoMode = true; Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 1.1; break;
+                case 3: log.AppendLine("run: trait " + s.Trait + " t " + s.R.t.ToString("0.0") + " over " + s.R.over); Shot("e1-sector2-arrive"); wait = 0.3; break;
+                case 4: s.R.fuel = s.R.max = 90; wait = 6.5; break;
+                case 5: log.AppendLine("run: trait " + SweepSim.TraitName[s.Trait]); Shot("e2-sector2-run"); wait = 0.3; break;
+                case 6: SetupEndless(g, 11); wait = 1.5; break;
+                case 7: Shot("e3-sector3-cockpit"); wait = 0.3; break;
+                case 8: h.Go(); g.autoMode = true; Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 1.1; break;
+                case 9: Shot("e4-sector3-arrive"); wait = 0.3; break;
+                case 10: SetupEndless(g, 12); wait = 1.0; break;
+                case 11: h.Go(); g.autoMode = true; Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 1.0; break;
+                case 12: s.R.fuel = s.R.max = 90; wait = 6.5; break;
+                case 13: log.AppendLine("run: trait " + SweepSim.TraitName[s.Trait] + " spot " + s.SpotOn); Shot("e5-sector3-run"); wait = 0.3; break;
+                case 14: s.R.fuel = 0.05; wait = 3.0; break;
+                case 15: if (h.flow != 1) { log.AppendLine("forced OnRunEnd flow=" + h.flow + " over=" + s.R.over); h.OnRunEnd(); } wait = 4.5; break;
+                case 16: Shot("e6-sector3-result"); wait = 0.3; break;
+                default: return false;
+            }
+            return true;
+        }
         static void Aim(double x, double y) { SweepGame.TestAim = true; SweepGame.TestHold = false; SweepGame.TestNoFire = false; SweepGame.TestPx = new Vector2((float)x, (float)y); }
         static void Tick()
         {
@@ -73,6 +116,11 @@ namespace SalvageRun.EditorTools
             try
             {
                 double wait = 0.5; var s = g.sim; var h = g.hud;
+                if (SessionState.GetString(SubKey, "shots") == "endless")
+                {
+                    if (!EndlessTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
+                    step++; next = EditorApplication.timeSinceStartup + wait; return;
+                }
                 switch (step)
                 {
                     case 0: SetupMid(g); wait = 2.0; break;

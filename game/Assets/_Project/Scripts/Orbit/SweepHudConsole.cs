@@ -58,11 +58,11 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(x, y0, w, 20), paidT > 0 ? Loc.T("<size=12><b><color=#bff4ff>다음 청구서</color></b></size>") : Loc.T("<size=12><b><color=#bff4ff>KESSLER // 청구</color></b></size>"), label);   // 11-01 GPT 「납부 직후 부족 글자가 납부 실패처럼 읽힌다」
             if (M.endless)
             {   // ∞ 무한 궤도 — 청구서 자리에 층
-                Lbl(new Rect(x, y0 + 26, w, 20), Loc.T("<size=12><color=#d8ccff>무한 궤도</color></size>"), label);
+                Lbl(new Rect(x, y0 + 26, w, 20), Fit("<color=#d8ccff>" + sim.EndSectorLabel + "</color>", 12, w, label, 9), label);   // 🌌 11-14 무한 궤도 구역 (5층마다 · SweepEndSector.cs)
                 Lbl(new Rect(x, y0 + 44, w, 44), "<size=34><b><color=#e6dcff>" + M.depth + Loc.T("층</color></b></size>"), label);
                 Lbl(new Rect(x, y0 + 92, w, 20), Loc.T("<size=11><color=#bff4ff>최고 ") + M.bestDepth + Loc.T("층 · ★ ") + M.legend + "</color></size>", label);
                 if (S.endFail) Lbl(new Rect(x, y0 + 116, w, 80), Loc.T("<size=12><color=#ffb3a8>유지비 미납 · 무한 궤도 끝\n파산하면 새 회사 (최고 층은 남음)</color></size>"), small);   // ∞ 11-08
-                else Lbl(new Rect(x, y0 + 116, w, 80), "<size=11><color=#7fcfe0>" + Loc.T("유지비 ") + KNum.Fmt(sim.EndBillAmount) + " · " + S.endDue + Loc.T("판 뒤 자동 납부") + "\n" + Loc.T("못 내면 무한 궤도 끝") + "</color></size>", small);   // ∞ 11-08 (전: 층마다 ×1.15 설명)   // 10-10 영어는 다섯 줄 — 60 이면 넘쳤다 (무한 궤도엔 아래 납부 단추가 없다)
+                else Lbl(new Rect(x, y0 + 116, w, 80), "<size=11><color=#7fcfe0>" + sim.EndFeeName + " " + KNum.Fmt(sim.EndBillAmount) + " · " + S.endDue + Loc.T("판 뒤 자동 납부") + "\n" + Loc.T("못 내면 무한 궤도 끝") + "</color></size>", small);   // ∞ 11-08 (전: 층마다 ×1.15 설명)   // 10-10 영어는 다섯 줄 — 60 이면 넘쳤다 (무한 궤도엔 아래 납부 단추가 없다)
             }
             else if (M.cleanReady)
             {
@@ -266,7 +266,7 @@ namespace SalvageRun.Orbit
             // 특성 칩
             {
                 var chips = chipBuf; chips.Clear();
-                int trt = SweepSim.TraitOf(show); if (trt > 0) chips.Add(("★ " + SweepSim.TraitName[trt], new Color(1f, 0.87f, 0.58f)));   // 🪐 행성 특성
+                int trt = sim.M.endless && show == S.orbit ? SweepSim.EndTraitOf(sim.M.depth) : SweepSim.TraitOf(show); if (trt > 0) chips.Add(("★ " + SweepSim.TraitName[trt], new Color(1f, 0.87f, 0.58f)));   // 🪐 행성 특성
                 chips.Add((Loc.T("값 ×") + KNum.Fmt(SweepSim.PlanetMulOf(show)), new Color(0.62f, 0.94f, 0.75f)));   // 📈 행성 한 칸 = ×3
                 chips.Add((Loc.T("체력 ×") + so.hp, new Color(1f, 0.7f, 0.66f)));
                 if (so.storm) chips.Add((Loc.T("폭풍"), new Color(0.62f, 0.94f, 0.75f)));

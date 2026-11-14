@@ -43,6 +43,7 @@ static class Tests
         Section("20. 부품 손질 — 은퇴 · 합치기 · 계열 · 새 부품 · 문구", PartsChecks.Run);
         Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => ManualChecks.Run(Fail));
         Section("22. 행성 12 → 15 저장 이관", () => PlanetMigrationChecks.Run(Fail));   // 🪐 11-14
+        Section("23. 무한 궤도 구역 — 5층마다 그림 · 특성 · 유지비 이름 · 저장 뒤 같은 구역", () => EndSectorChecks.Run(Fail));   // 🌌 11-14
         SweepSim.VoyageStart = true;
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");

@@ -19,8 +19,8 @@ namespace SalvageRun.Orbit
 
         void DrawWorld()
         {
-            int pi = sim.S.orbit;
-            var o = SweepSim.Orbits[pi];
+            int pi = sim.ViewPlanet;                                                     // 🌌 11-14 무한 궤도 구역은 다른 행성 그림을 빌려 쓴다 (궤도 값 o 는 그대로 성간)
+            var o = SweepSim.Orbits[sim.S.orbit];
             if (pi != shownPlanet) { shownPlanet = pi; earth.sprite = PlanetArt.Get(pi); }
             var pf = PlanetFrames(pi);                                                   // 🪐 픽셀랩 회전 행성 (09-24) — 없으면 코드 그림
             if (pf != null) earth.sprite = pf[(int)(Time.time * 3f) % pf.Length];
@@ -81,7 +81,15 @@ namespace SalvageRun.Orbit
                 var dc = Color.Lerp(bc, Color.white, 0.7f); dc.a = 0.55f + 0.25f * Mathf.Sin(t * 3 + i); dv.color = dc;
                 dv.transform.localScale = Vector3.one * (k == 0 || k == 4 ? 0.2f : 0.14f) / glow.bounds.size.x;
             }
-            LegWorld(pi);                                                                   // 🚀 11-13 항해 연출 (SweepGameVoyage.cs)
+            LegWorld(pi); EndSectorTint();                                                                   // 🚀 11-13 항해 연출 (SweepGameVoyage.cs)
+        }
+
+        /// <summary>🌌 11-14 무한 궤도 구역 색 — 행성 · 대기 · 고리에 구역 색을 곱한다 (LegWorld 가 흰색으로 돌려놓은 뒤 · 무한 궤도엔 항해가 없다)</summary>
+        void EndSectorTint()
+        {
+            if (!sim.ViewTinted) return;
+            var s = sim.EndSectorNow; var tc = new Color((float)s.r, (float)s.g, (float)s.b, 1);
+            earth.color *= tc; atmo.color *= tc; if (ringB.enabled) { ringB.color *= tc; ringF.color *= tc; }
         }
 
         // 👁 10-07 사장님 「출발에서 쓰레기들 크기가 너무 작다」 — 그리는 크기만 종류별로 키운다 (맞는 판정 r 은 그대로 · 작은 것일수록 더)

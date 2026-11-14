@@ -13,7 +13,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public static readonly string[] TraitName = { "", Loc.T("위성 줄"), Loc.T("월면 금고"), Loc.T("폭풍 속 탐사차"), Loc.T("광맥 소행성"), Loc.T("대적점"), Loc.T("고리 얼음 덩이"), Loc.T("결정 공명"), Loc.T("돌풍"), Loc.T("혜성 통과"), Loc.T("중력 매듭"), Loc.T("압력 반전"), Loc.T("심우주 교정"), Loc.T("보급 기지"), Loc.T("균열 얼음 금고"), Loc.T("점화 구름") };   // 🪐 11-14 13 케레스 · 14 유로파 · 15 타이탄
         public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 10; case 10: return 11; case 11: return 12; case 8: return 9; case 12: return 13; case 13: return 14; case 14: return 15; default: return 0; } }
-        public int Trait => R == null || R.clean ? 0 : M.endless ? 10 + M.depth % 3 : TraitOf(S.orbit);   // 🕳 무한 궤도는 후반 특성 셋이 층마다 돌아감
+        public int Trait => R == null || R.clean ? 0 : M.endless ? EndTraitOf(M.depth) : TraitOf(S.orbit);   // 🕳 무한 궤도는 구역의 특성 셋이 층마다 돌아감 (구역 1 = 후반 셋 · SweepEndSector.cs)
 
         public const int EuropaVaults = 4;                                       // 🪐 11-14 유로파 얼음 금고에서 나오는 언 금고 수
         public const double CloudTankK = 1.8;                                    // 🪐 11-14 타이탄 점화 구름 탱크 폭발 반경 배율

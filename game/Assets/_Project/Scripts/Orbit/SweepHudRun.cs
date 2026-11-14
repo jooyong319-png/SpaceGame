@@ -154,7 +154,7 @@ namespace SalvageRun.Orbit
             }
             // 도착 제목
             float ta = Mathf.Clamp01((k - 0.25f) / 0.2f) * Mathf.Clamp01((1 - k) / 0.2f + 0.35f);
-            if (ta > 0)
+            if (ta > 0 && !(sim.M.endless && sim.EndSectorFirst && !sim.Trial))   // 🌌 11-14 무한 궤도 새 구역 첫 판은 구역 도착 띠가 대신한다 (SweepHudVoyage.cs)
             {
                 var o = SweepSim.Orbits[sim.S.orbit];
                 float dy = (1 - Mathf.Clamp01((k - 0.25f) / 0.25f)) * 14;
@@ -166,7 +166,7 @@ namespace SalvageRun.Orbit
                     GUI.DrawTexture(new Rect(vw / 2 - 360 + i * 45, 146 + dy, 46, 86), white);
                 }
                 GUI.color = new Color(1, 1, 1, ta);
-                Lbl(new Rect(0, 150 + dy, vw, 50), "<color=#ffdf95>" + (sim.R.clean ? Loc.T("청산 출동") : o.name + Loc.T(" 궤도")) + "</color>", title);
+                Lbl(new Rect(0, 150 + dy, vw, 50), "<color=#ffdf95>" + (sim.R.clean ? Loc.T("청산 출동") : (sim.M.endless ? sim.EndSectorNow.name : o.name) + Loc.T(" 궤도")) + "</color>", title);
                 title.fontSize = 16;
                 Lbl(new Rect(0, 200 + dy, vw, 26), Loc.T("출동 ") + sim.S.runs + Loc.T(" · 연료 ") + Mathf.RoundToInt((float)sim.R.max) + Loc.T("초"), title);
                 GUI.color = Color.white; title.fontSize = 18;
@@ -313,7 +313,7 @@ namespace SalvageRun.Orbit
             {
                 Lbl(new Rect(x, 14, 200, 20), Loc.T("블랙홀 <color=#b69cff>자동 ") + (sim.HoleChance * 100).ToString("0.#") + "%</color>" + (R.holding ? Loc.T("  <color=#b69cff>● 열림</color>") : ""), dim);
             }
-            if (!RouteOn) { float pr = vw - 16 - SettingsW; Lbl(new Rect(pr - 196, 14, 196, 20), "<color=#8a93a3>" + SweepSim.Orbits[S.orbit].name + "</color>", cost); ProbeIn(new Rect(pr - 196, 0, 196, 40), new Rect(pr - 196, 14, 196, 20), SweepSim.Orbits[S.orbit].name, cost); }   // 🚀 11-13 항로 띠가 있으면 행성 이름은 띠에 · 10-10 영어 「Settings」 단추가 넓어 「Earth」가 가려졌다   // 회사 이름은 조종실에만 — 행성 이름만 작게
+            if (!RouteOn) { float pr = vw - 16 - SettingsW; string pn = sim.M.endless ? sim.EndSectorLabel : SweepSim.Orbits[S.orbit].name; Lbl(new Rect(pr - 196, 14, 196, 20), Fit("<color=#8a93a3>" + pn + "</color>", 14, 196, cost, 9), cost); ProbeIn(new Rect(pr - 196, 0, 196, 40), new Rect(pr - 196, 14, 196, 20), pn, cost); }   // 🚀 11-13 항로 띠가 있으면 행성 이름은 띠에 · 10-10 영어 「Settings」 단추가 넓어 「Earth」가 가려졌다   // 회사 이름은 조종실에만 — 행성 이름만 작게
             if (R.holding)
             {
                 float k = Mathf.Clamp01((float)R.packed.Count / Mathf.Max(1, sim.Cap));

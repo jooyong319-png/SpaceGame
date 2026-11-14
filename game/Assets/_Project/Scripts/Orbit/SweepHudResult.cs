@@ -177,7 +177,7 @@ namespace SalvageRun.Orbit
             {   // 10-20 무한 궤도엔 빚도 청구서도 없다 — 「빚 0 · 눌러서 갚기 · 다 갚으면 청산 출동」이 떴다
                 GUI.color = new Color(0.16f, 0.12f, 0.3f); GUI.DrawTexture(r, white); GUI.color = Color.white; Frame(r, new Color(0.62f, 0.5f, 1f), 2);
                 Lbl(new Rect(r.x, r.y + 6, r.width, 30), Fit("<color=#d8ccff>" + Loc.T("무한 궤도") + " " + sim.M.depth + Loc.T("층") + "</color>", 22, r.width - 24, center, 14), center);   // 10-23 영어 「Endless Orbit 1235F」가 단추 양끝 테에 닿았다
-                Lbl(new Rect(r.x, r.y + 38, r.width, 22), "<size=13>" + (S.endFail ? "<color=#ffb3a8>" + Loc.T("유지비 미납 · 무한 궤도 끝") + "</color>" : Loc.T("유지비 ") + KNum.Fmt(sim.EndBillAmount) + " · " + S.endDue + Loc.T("판 뒤 자동 납부")) + "</size>", center);   // ∞ 11-08
+                Lbl(new Rect(r.x, r.y + 38, r.width, 22), "<size=13>" + (S.endFail ? "<color=#ffb3a8>" + Loc.T("유지비 미납 · 무한 궤도 끝") + "</color>" : Fit(sim.EndFeeName + " " + KNum.Fmt(sim.EndBillAmount) + " · " + S.endDue + Loc.T("판 뒤 자동 납부"), 13, r.width - 16, center, 9)) + "</size>", center);   // ∞ 11-08
                 return;
             }
             if (sim.M.cleanReady || S.bill >= SweepSim.Bills.Length)

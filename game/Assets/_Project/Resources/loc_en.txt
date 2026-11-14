@@ -3174,3 +3174,21 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 잔해당	per debris
 거리	Range
 반경	Radius
+구역 	Sector 
+ 진입	 entered
+케슬러 금융 고지. 이 구역의 유지비 명목은 	Kessler Finance notice. Upkeep in this sector is billed as 
+ 납부 −	 paid −
+ 면제 · 심연 관문	 waived · Abyss Gate
+ 미납 · 무한 궤도 끝	 unpaid · Endless Orbit over
+유지비	Upkeep
+얼어붙은 고리	Frozen Rings
+붉은 폭풍권	Red Storm Belt
+폐광 지대	Dead Mines
+금고 무덤	Vault Graveyard
+메탄 안개	Methane Haze
+심우주 정박료	Deep-Space Mooring
+성간 통행세	Interstellar Toll
+폭풍 관측료	Storm Survey Fee
+광구 사용료	Mining Claim Fee
+금고 보관료	Vault Storage Fee
+안개 항행료	Haze Passage Fee
