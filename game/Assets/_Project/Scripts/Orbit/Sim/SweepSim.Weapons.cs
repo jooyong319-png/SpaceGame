@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit.Sim
         void Vac()
         {
             var r = R; int u = Lv("w_vac_u"); bool awk = Lv("w_vac_a") > 0;
-            double cx = r.ax, cy = r.ay, rad = VacR, per = Pow * 0.45;
+            double cx = r.ax, cy = r.ay, rad = VacR, per = Pow * 0.6;   // 🌀 11-15 0.45 → 0.6 (봇 잔해 몫 5%)
             bool any = false;
             vacMul = (u >= 2 ? 1.6 : 1.3) + 0.2 * We("vac");
             var nq = Near(cx, cy, rad); int jn = nq.list.Count;   // 🗺 격자 — 쏘는 중 생긴 파편은 빼고 (전: 처음 수만큼)
@@ -215,7 +215,7 @@ namespace SalvageRun.Orbit.Sim
             }
             Done(nq);
             Emit(SwEv.Ring, cx, cy, Rr, 2);
-            r.pend.Add(new Blast { mul = wMul, wid = 7, x = cx, y = cy, t = 0.55, R = 50 + (u >= 2 ? Math.Min(60, n * 1.5) : 0), w = true });
+            r.pend.Add(new Blast { mul = wMul, wid = 7, x = cx, y = cy, t = 0.55, R = Math.Max(50, 0.7 * Rr / RadK) + (u >= 2 ? Math.Min(60, n * 1.5) : 0), w = true });   // 🧲 11-15 폭발 반경 = 끌어온 반경의 70% (전 50 — 끌려온 무리가 가운데를 지나쳐 폭발 밖에 있어 잔해 몫 0%)
             if (awk && !r.holding) { r.magHole = 0.6; r.magX = cx; r.magY = cy; }
             OnHit(1);
         }
@@ -525,6 +525,7 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>🚀 전격선 — 전기 구체를 던진다: 날아가며 번개로 지지고, 닿으면 머물다 터진다 (09-27)</summary>
         public const double TeslaGap = 0.9, OrbSpeed = 520, OrbHover = 0.5, ZapEvery = 0.15, ZapK = 0.2, BurstK = 1.0;
+        public static double OrbGateK = 1.5;   // ⚡ 11-15 전기 구체가 관문에 넣는 피해 배수 — 번개가 여럿을 나눠 치는 무기라 관문 하나엔 약해 소행성대 · 유로파 관문에서 칸을 다 사고도 막혔다 (봇 완주 7/10 · 205분)
         public double ZapR => (70 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
         public int ZapN => 2 + Lv("c_rad") / 3 + (FamT(FamShock) >= 2 ? 1 : 0) + (Ship == 3 ? FLv('a') : 0);   // 🔫 잔류 전하
         public double BurstR => (55 + 8 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
@@ -644,14 +645,14 @@ namespace SalvageRun.Orbit.Sim
                     {
                         var d = near[k].d; bool crit = Rnd() < Crit;
                         Emit(SwEv.Bolt, o.x, o.y, 0, crit ? 1 : 0, null, d.x, d.y);
-                        boltNow = true; Hit(d, Math.Max(1, RoundP(Pow * ZapK * o.mul * (1 + 0.2 * FLv('b') * (near.Count <= 2 ? 2 : 1)) * (crit ? CritX : 1))), 0, true); boltNow = false;   // 🔫 집중 방전 · 🔗 언 잔해를 깨면 산산조각
+                        boltNow = true; Hit(d, Math.Max(1, RoundP(Pow * ZapK * o.mul * (1 + 0.2 * FLv('b') * (near.Count <= 2 ? 2 : 1)) * (crit ? CritX : 1) * (d.sig == GateSig ? OrbGateK : 1))), 0, true); boltNow = false;   // 🔫 집중 방전 · 🔗 언 잔해를 깨면 산산조각
                     }
                     if (near.Count > 0) OnHit(0.3);
                 }
                 if (o.there && o.t >= OrbHover + 0.25 * FLv('a'))   // 🔫 잔류 전하
                 {   // 💥 펑
                     double br = BurstR; bool crit = Rnd() < Crit;
-                    { var nq = Near(o.x, o.y, br); int jn = nq.list.Count; for (Junk d; (d = nq.NextUpTo(jn)) != null; ) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, lim = br + Rad(d); if (ex * ex + ey * ey < lim * lim) Hit(d, Math.Max(1, RoundP(Pow * BurstK * o.mul * (crit ? CritX : 1))), 0, true); } Done(nq); }   // 🗺 격자 (전: ToArray 로 그 순간 것만)
+                    { var nq = Near(o.x, o.y, br); int jn = nq.list.Count; for (Junk d; (d = nq.NextUpTo(jn)) != null; ) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, lim = br + Rad(d); if (ex * ex + ey * ey < lim * lim) Hit(d, Math.Max(1, RoundP(Pow * BurstK * o.mul * (crit ? CritX : 1) * (d.sig == GateSig ? OrbGateK : 1))), 0, true); } Done(nq); }   // 🗺 격자 (전: ToArray 로 그 순간 것만)
                     Emit(SwEv.Ring, o.x, o.y, br, 3);
                     if (FLv('c') > 0) r.pend.Add(new Blast { x = o.x, y = o.y, t = 0.35, R = br * 0.8 / RadK, dk = 0.4 * FLv('c') * o.mul });   // 🔫 연쇄 폭발
                     r.orbs.RemoveAt(i);
@@ -696,9 +697,9 @@ namespace SalvageRun.Orbit.Sim
             dmg = MarkDmg(d, dmg);                                              // 🖱 11-13 표식 대상 ×MarkK
             if (R != null && (src == 0 && R.mainBoostT > 0 || R.volleyT > 0 && R.volleyBoost)) dmg = Math.Max(1, (int)Math.Round(dmg * (src == 0 && R.mainBoostT > 0 ? CalBoost : 1) * (R.volleyT > 0 && R.volleyBoost ? RevBoost : 1)));   // 🪐 성간 교정 · 태양권 반전 전탄   // 🔫 관문 공략 · 각성 충전 (주포 특화 형태)
             if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 · 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
-            if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 6); if (GateBoost) dmg = Math.Max(1, (int)Math.Round(dmg * 1.5)); if (GatePatK != 1) dmg = Math.Max(1, (int)Math.Round(dmg * GatePatK));   /* 11-07 사장님 「보조 무기로 관문 깨기가 너무 쉬움」 — 1/3 → 1/6 (임시) */ if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
+            if (d.sig == GateSig) { dmg = Math.Max(1, (int)Math.Round(dmg * SkCareGateK)); /* 🪨 11-15 정비 칸 늘어난 몫은 관문엔 빼기 */ if (src != 0) dmg = Math.Max(1, dmg / 6); if (GateBoost) dmg = Math.Max(1, (int)Math.Round(dmg * 1.5)); if (GatePatK != 1) dmg = Math.Max(1, (int)Math.Round(dmg * GatePatK));   /* 11-07 사장님 「보조 무기로 관문 깨기가 너무 쉬움」 — 1/3 → 1/6 (임시) */ if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
-            Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
+            tallyGate = d.sig == GateSig; Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
             bool fresh = d.hp >= d.max; d.hp -= dmg; d.hit = 0.12; DbgHits++; if (fresh && d.hp <= 0) DbgOneShot++;   // 📊 봇 진단 — 단단함
             TraitOnHit(d);                                                      // 🪐 광맥 소행성
             if (d.att == Att.Ice && d.hp <= d.max - 2)
@@ -750,11 +751,13 @@ namespace SalvageRun.Orbit.Sim
             }
         }
 
+        public static double WeapBlastK = 4;   // 💣 11-15 기뢰 · 자석 폭발 피해 배수 — 폭발 한 번이 연쇄 폭발의 1/20 (봇 잔해 몫 0.5% · 0%) 이라 「찍어도 모름」
+        public static readonly long[] DbgBlastN = new long[DmgCatN]; public static readonly double[] DbgBlastD = new double[DmgCatN];
         void DoBlast(double x, double y, double Rb, bool chainable = true)
         {
             Rb *= RadK;                                                         // 🗺 11-13 맵 √배 — 폭발 R 은 기본 값으로 넣는다 (탱크 · 기뢰 · 블랙홀 · 연쇄 …)
             Emit(SwEv.Blast, x, y, Rb, redBlast ? 2 : 0);                    // k 2 = 빨간 폭발 — 그림 하나로
-            int bd = BlastDmg;
+            int bd = BlastDmg; if (blastW && (dmgCat == 4 || dmgCat == 7)) bd = (int)Math.Min(DmgCap, (double)bd * WeapBlastK); if (dmgCat >= 0 && dmgCat < DbgBlastN.Length) { DbgBlastN[dmgCat]++; DbgBlastD[dmgCat] += bd; }   // 📊 봇 진단 — 폭발 수 · 한 번 피해
             var nq = Near(x, y, Rb);                                            // 🗺 격자 — 잔해 1000개 · 폭발 수십 개/틱
             for (Junk d; (d = nq.Next()) != null; )
             {
@@ -762,7 +765,7 @@ namespace SalvageRun.Orbit.Sim
                 double dx = d.x - x, dy = d.y - y, rr = Rb + Rad(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
-                if (Types[d.k].big) { int bh = d.sig == GateSig && GateBoost ? 5 : 3; if (d.sig == GateSig && GatePatK != 1) bh = Math.Max(1, (int)Math.Round(bh * GatePatK)); Tally(Math.Min(bh, Math.Max(0, d.hp)), 2); d.hp -= bh; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }   // 🪐 대적점 · 돌풍 중 관문은 폭발도 ×1.5 (3 → 5)
+                if (Types[d.k].big) { tallyGate = d.sig == GateSig; int bh = d.sig == GateSig && GateBoost ? 5 : 3; if (d.sig == GateSig && GatePatK != 1) bh = Math.Max(1, (int)Math.Round(bh * GatePatK)); Tally(Math.Min(bh, Math.Max(0, d.hp)), 2); d.hp -= bh; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }   // 🪐 대적점 · 돌풍 중 관문은 폭발도 ×1.5 (3 → 5)
                 else { Tally(Math.Min(bd, Math.Max(0, d.hp)), 2); d.hp -= bd; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
             }
             Done(nq);

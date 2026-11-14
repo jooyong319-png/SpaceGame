@@ -112,12 +112,13 @@ namespace SalvageRun.Orbit.Sim
         public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
         int dmgCat = -1;                                                         // 지금 피해를 주는 곳 (-1 = src 로 정한다)
         public static readonly double[] DbgCat = new double[DmgCatN];           // 봇 진단 — 모든 판 합
+        public static readonly double[] DbgCatJ = new double[DmgCatN]; bool tallyGate;
         void Tally(double amt, int src)
         {
             if (amt <= 0 || R == null) return;
             int c = dmgCat >= 0 ? dmgCat : src == 1 ? 9 : src == 2 ? 10 : 0;
             skLastAmt = amt; skLastCat = c; skLastSrc = src;   // 🌳 11-13 바로 뒤 TraitOnHit 이 이번 타격 피해를 안다 (새 스킬 덤 피해)
-            R.dmgBy[c] += amt; DbgCat[c] += amt;
+            R.dmgBy[c] += amt; DbgCat[c] += amt; if (!tallyGate) DbgCatJ[c] += amt; tallyGate = false;   // 📊 11-15 잔해만 (관문 체력이 몫을 다 먹어 보조 무기가 0%로 보였다)
         }
         public int WeaponMax => Math.Min(3, Math.Max(1, ZoneOpen));   // 🔫 11-13 C안 — 보조 무기는 행성마다 하나씩 열리고 보유는 3개까지   // 🔫 11-07 사장님 「보조 무기는 열리고 나서 행성마다 1개씩 추가로」 — 달 1 · 화성 2 · … (전: 3개 고정)   // 🔫 10-18 사장님 「무기는 3개로」 · 8종 중 3개까지 구매
         public bool WeaponFull => OwnedWeapons >= WeaponMax;
@@ -217,7 +218,7 @@ namespace SalvageRun.Orbit.Sim
         public double Pow => ClawDmg * DmgMul * clickMul * awkPow;   // 🔫 awkPow — 각성 한 방                                  // 무기 화력 (소수는 확률로)
         public const double DmgCap = 5e8;                                       // 🛡 10-31 한 방 한도 — 정조준 · 얼음 ×2 가 겹쳐도 int 안 (넘으면 음수 · 피해 1 · 폭발이 체력을 채웠다)
         int RoundP(double v) => v >= DmgCap ? (int)DmgCap : (int)v + (Rnd() < v - (int)v ? 1 : 0);
-        public static readonly double[] RankHp = { 1, 1.45, 1.9, 2.4, 2.65, 2.9, 3.2, 3.5, 3.8, 4.1, 4.8, 5.5, 6.3, 7.1, 8 };   // 🪐 11-14 행성 15 — 옛 행성 값 그대로 · 케레스 2.65 · 유로파 3.2 · 타이탄 3.8 (앞뒤 사이)   // 🪨 11-13 행성 순위별 잔해 체력 (Orbits[].hp 에 곱함) — 전 1 + 0.35 × 청구서(최전선 기준 1 · 1.35 · … · 4.85)보다 한 행성마다 조금 더 가파르게 (새 행성 첫 판 한방 비율 뚝 → 회복: 달 48 → 화성 20 → 69%)
+        public static readonly double[] RankHp = { 1, 1.45, 1.9, 4.32, 4.77, 9.4, 10.4, 20.4, 22.2, 43, 90.7, 187, 386, 784, 1587 };   // 🪨 11-15 사장님 「쓰레기 체력 조절한 거 맞나 · 새 행성에서도 잘 부서진다」 — 정비 칸이 있는 행성(소행성대 · 목성 · 토성 · 천왕성~성간)마다 ×1.8 더 (정비 3단계 ×1.8 과 짝 · 지구~화성 그대로 · 끼운 케레스 · 유로파 · 타이탄은 앞 행성 계단만) · 전 { 1, 1.45, 1.9, 2.4, 2.65, 2.9, 3.2, 3.5, 3.8, 4.1, 4.8, 5.5, 6.3, 7.1, 8 }   // 🪐 11-14 행성 15 — 옛 행성 값 그대로 · 케레스 2.65 · 유로파 3.2 · 타이탄 3.8 (앞뒤 사이)   // 🪨 11-13 행성 순위별 잔해 체력 (Orbits[].hp 에 곱함) — 전 1 + 0.35 × 청구서(최전선 기준 1 · 1.35 · … · 4.85)보다 한 행성마다 조금 더 가파르게 (새 행성 첫 판 한방 비율 뚝 → 회복: 달 48 → 화성 20 → 69%)
         public const double HpCap = int.MaxValue / 8;                         // 🛡 10-26 잔해 체력 한도 — 뒤에서 ×3 (월면 금고 · 광석) 해도 int 안
         public double HpMul => (M.endless ? 1 + 0.35 * LegacyBill(S.bill) : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
         public int BlastDmg => 2 + (int)Math.Min(DmgCap, Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK)));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
@@ -238,7 +239,7 @@ namespace SalvageRun.Orbit.Sim
         public int Cap => (int)Math.Round((40 + 15 * Lv("b_cap") + (FamT(FamHole) >= 2 ? 20 : 0)) * MapK);   // 🗺 11-13 빨아들이는 넓이(반경²)만큼 — 큰 맵에선 화면을 채우는 블랙홀
         public double BlastK => (1 + 0.15 * Lv("b_br")) * (1 + 0.06 * Up(10)) * (FamT(FamBlast) >= 1 ? 1.2 : 1) * (1 + Part("blast"));
         public double ChainP => Math.Min(0.85, 0.3 + 0.07 * Lv("b_chain") + (FamT(FamBlast) >= 2 ? 0.15 : 0) + Part("spread"));    // 무기 폭발이 또 번질 확률
-        public double HoleChance => R.clean ? 0.05 : Lv("b_n") <= 0 ? 0 : (0.012 + 0.002 * Lv("b_n") + 0.0025 * Lv("s_speed") + Part("hole") + 0.002 * Lv("i_bh")) * (Lv("k_bh") > 0 ? 0.7 : 1) * (1 + 0.3 * Lv("m_bh")) * (FamT(FamHole) >= 1 ? 1.3 : 1);   // 🌀 블랙홀 — 집게가 맞힐 때 이 확률로 그 자리에 저절로 열린다 (09-24 사장님 「자동으로 바닥에 깔리는 걸로」 · Q 스킬 없앰)
+        public double HoleChance => R.clean ? 0.05 : Lv("b_n") <= 0 ? 0 : (0.018 + 0.002 * Lv("b_n") + 0.0025 * Lv("s_speed") + Part("hole") + 0.002 * Lv("i_bh")) * (Lv("k_bh") > 0 ? 0.7 : 1) * (1 + 0.3 * Lv("m_bh")) * (FamT(FamHole) >= 1 ? 1.3 : 1);   // 🌀 11-15 기본 0.012 → 0.018 (사장님 「블랙홀 아쉬움」 · 봇 잔해 몫 0.4%)   // 🌀 블랙홀 — 집게가 맞힐 때 이 확률로 그 자리에 저절로 열린다 (09-24 사장님 「자동으로 바닥에 깔리는 걸로」 · Q 스킬 없앰)
         public const double HoleDur = 3;                           // 열려 있는 시간 — 끝나면 저절로 터진다
         public double PackK => 0.02 + 0.012 * Lv("b_pack");
         public bool TankOn => R.clean || Lv("b_tank") > 0;                       // 💥 10-17 사장님 「폭탄 · 기폭 · 얼음 · 신호기는 스킬을 찍어야 나오게」

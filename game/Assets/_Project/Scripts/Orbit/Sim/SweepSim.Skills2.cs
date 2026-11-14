@@ -19,7 +19,8 @@ namespace SalvageRun.Orbit.Sim
         static readonly string[] WProcNode = { null, "w_orb_q", "w_whip_q", "w_vac_q", "w_mine_q", "w_holo_q", null, "w_mag_q", "w_rail_q" };   // → 전용 발동률 칸
         // 행성 정비 — 뒤 행성일수록 한 단계가 크다 (소행성대 5% → 성간 10% · 「점점 도파민」)
         static readonly string[] PlanetCare = { "z_belt", "z_jup", "z_sat", "z_ura", "z_nep", "z_kui", "z_oort", "z_helio", "z_inter" };
-        public static readonly double[] PlanetCareK = { 1.04, 1.04, 1.05, 1.05, 1.06, 1.06, 1.07, 1.07, 1.08 };   // 11-13 첫 값 5~10% 는 봇 완납 107분 (목표 110~140) → 4~8%
+        public static readonly double[] PlanetCareK = { 1.265, 1.265, 1.277, 1.277, 1.289, 1.289, 1.301, 1.301, 1.313 };   // 🪨 11-15 사장님 「새 행성에서도 잘 부서진다」 — 그 행성 정비 3단계를 다 사면 ×1.8 더 (전 값 ×1.216/단계) · 대신 그 행성 잔해 체력(RankHp)도 ×1.8 → 도착하면 단단 · 정비 칸을 사며 회복. 관문엔 늘어난 몫을 빼 관문표는 그대로 (SkCareGateK)
+        static readonly double[] PlanetCareOld = { 1.04, 1.04, 1.05, 1.05, 1.06, 1.06, 1.07, 1.07, 1.08 };   // 11-13 값 — 관문 피해는 이 값 기준   // 11-13 첫 값 5~10% 는 봇 완납 107분 (목표 110~140) → 4~8%
         static int oreSp = -2, ancientSp = -2, relicSp = -2;
 
         int SL(string id) => NodeIx.TryGetValue(id, out int i) && i < S.lv.Length ? S.lv[i] : 0;   // 칸 단계 그대로 (옛 최대로 자르지 않음)
@@ -33,7 +34,8 @@ namespace SalvageRun.Orbit.Sim
             kLine = SL("t_line"); kMoonV = SL("e_moonv"); kChip = SL("e_chip"); kRover = SL("t_rover"); kOre = SL("t_ore"); kVein = SL("t_vein"); kSpot = SL("t_spot"); kIce = SL("t_ice"); kCryst = SL("t_cryst"); kComet = SL("t_comet"); kRelic = SL("e_relic"); kWeapVal = SL("y_weapval"); kHoleVal = SL("y_holeval");
             kSalvo = SL("h_salvo"); kSalvoGate = SL("h_salvogate"); kMarkHop = SL("h_markhop"); kMarkChain = SL("h_markchain"); kMarkDrone = SL("h_markdrone");
             for (int w = 1; w < kWPow.Length; w++) kWPow[w] = WPowNode[w] != null ? SL(WPowNode[w]) : 0;
-            double care = 1; for (int p = 0; p < PlanetCare.Length; p++) care *= Math.Pow(PlanetCareK[p], SL(PlanetCare[p]));
+            double care = 1, careOld = 1; for (int p = 0; p < PlanetCare.Length; p++) { care *= Math.Pow(PlanetCareK[p], SL(PlanetCare[p])); careOld *= Math.Pow(PlanetCareOld[p], SL(PlanetCare[p])); }
+            skCareGate = careOld / care;
             // 🌳 세분화 뒤 단계 — 위력 ×1.08 · 증폭 ×1.06 · 출력 증폭 ×1.05 (11-13 · 옛 단계는 덧셈 그대로)
             skDmgBase = Math.Pow(1.08, Deep("c_pow")) * Math.Pow(1.06, Deep("c_spd")) * Math.Pow(1.05, Deep("m2_pow")) * care * Math.Pow(1.10, SL("c_final"));
             skValBase = Math.Pow(1.05, Deep("e_val")) * Math.Pow(1.06, kFinalV);   // 11-13 값 뒤 단계 ×1.08 → 1.05 · 성간 시세 ×1.10 → 1.06 (봇 완납 106분 · 벌이가 청구서를 앞질러)
@@ -45,6 +47,9 @@ namespace SalvageRun.Orbit.Sim
         void SkMarkDirty() => skDirty = true;
 
         // ───────── 공식 배수 (SweepSim.cs · Money.cs 가 곱한다)
+        double skCareGate = 1;
+        /// <summary>🪨 11-15 관문에 가는 피해 — 정비 칸의 늘어난 몫(11-15)을 뺀다 (관문표는 11-14 그대로 맞춰져 있음)</summary>
+        double SkCareGateK { get { SkCache(); return skCareGate; } }
         double SkDmgK { get { SkCache(); return skDmgBase * (skChaseT > 0 ? 1 + 0.2 * kChase : 1); } }
         double SkValK
         {

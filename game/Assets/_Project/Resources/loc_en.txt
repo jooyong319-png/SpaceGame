@@ -3086,7 +3086,7 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 지나온 관문을 깨면 3초 동안 피해 +20%	Breaking a passed gate gives +20% damage for 3s
 무기 시세	Weapon Market
 보조 무기로 부순 잔해 값 +15%	Value of debris broken by sub-weapons +15%
-피해 ×1.04씩	Damage ×1.04 each
+피해 ×1.27씩	Damage ×1.27 each
 대적점 안 잔해 값 ×2 (단계마다 +0.5)	Debris value inside the Great Spot ×2 (+0.5 per level)
 블랙홀 유지 +0.5초	Black hole lasts +0.5s
 지나온 행성 잔해 체력 −12%	Debris HP on passed planets −12%
@@ -3095,27 +3095,27 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 언 잔해 피해 +20%	Damage to frozen debris +20%
 가장 먼 행성 잔해 값 +6%	Debris value on the farthest planet +6%
 드론도 치명타 (내 치명타 확률의 40% · 단계마다 +20%)	Drones can crit (40% of your crit chance · +20% per level)
-피해 ×1.05씩	Damage ×1.05 each
+피해 ×1.28씩	Damage ×1.28 each
 얼음 결정 파편 +1개	Ice crystal shards +1
 지나온 행성 잔해 값 +8%	Debris value on passed planets +8%
 연쇄 100 넘으면 잔해 값 +15%	Debris value +15% above 100 chain
 돌풍 동안 공격 속도 +20%	Attack speed +20% during gusts
 관문 셋 중 하나를 깨면 남은 관문에 주는 피해 +15%	After one of three gates breaks, damage to the rest +15%
 폭발이 관문에 주는 피해 +30%	Explosion damage to gates +30%
-피해 ×1.06씩	Damage ×1.06 each
+피해 ×1.29씩	Damage ×1.29 each
 혜성 머리 값 +50% · 코어 확률 +8%	Comet head value +50% · core chance +8%
 장갑판에 주포 피해 +25%	Main gun damage to armor plates +25%
 고대 탐사선 · 외계 유물 값 +50%	Ancient probe and alien relic value +50%
 매듭 관문에 주는 피해 ×1.3 (단계마다 +0.1)	Damage to knot gates ×1.3 (+0.1 per level)
 블랙홀 폭발이 관문에 주는 피해 +40%	Black hole blast damage to gates +40%
-피해 ×1.07씩	Damage ×1.07 each
+피해 ×1.3씩	Damage ×1.3 each
 압력 반전 중 전탄 피해 ×1.6 (단계마다 +0.15)	Volley damage during pressure reversal ×1.6 (+0.15 per level)
 블랙홀 폭발 범위 +12%	Black hole blast radius +12%
 압력 반전 중 잔해 값 +30%	Debris value +30% during pressure reversal
 교정 시간 −0.1초 · 교정 뒤 주포 피해 ×1.5 (단계마다 +0.1)	Calibration time −0.1s · main gun damage after calibration ×1.5 (+0.1 per level)
 피해 ×1.1씩	Damage ×1.1 each
 잔해 값 ×1.06씩	Debris value ×1.06 each
-피해 ×1.08씩	Damage ×1.08 each
+피해 ×1.31씩	Damage ×1.31 each
 궤도 포격 피해 +25%	Orbital Strike damage +25%
 궤도 포격 발동 확률 +15%	Orbital Strike proc chance +15%
 전자 채찍 피해 +25%	E-Whip damage +25%

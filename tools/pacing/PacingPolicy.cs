@@ -14,6 +14,7 @@ static class PacingPolicy
         double forecast = s.S.runAvg * Math.Max(0, s.S.billDue - 1) * (Mode == "bill" ? .5 : .8);
         return Math.Max(s.S.cash * (Mode == "bill" ? .5 : .15), Math.Min(s.S.cash, s.BillAmount - forecast));
     }
+    static readonly string[] BotPri = Environment.GetEnvironmentVariable("BOTPRI") is string bp && bp != "" ? bp.Split(',') : null;
     public static bool Manual(string id) => id.StartsWith("h_"); // 11-14 Hand-control skills: the bot never aims volleys or marks, so it never buys them.
     public static int NextSkill(SweepSim s, double reserve, Func<int,bool> allowed)
     {
@@ -34,6 +35,7 @@ static class PacingPolicy
             else if(id=="c_first"||id=="c_big"||id=="c_frzx"||id=="c_pierce"||id=="b_rock"||id=="g_tri"||id=="y_blastgate"||id=="y_holegate"||id=="d_gate"||id=="v_chase"||id=="t_gust"||id=="v_launch"||id=="v_sweep"||id=="v_arrive"||id=="y_dronecrit") priority=5; // 11-13 new damage skills.
             else if(id.StartsWith("t_")||id=="e_final"||id=="e_chip"||id=="e_moonv"||id=="e_storm"||id=="e_relic"||id=="e_wave"||id=="v_front"||id=="v_reclaim"||id.StartsWith("y_")) priority=4; // 11-13 new value skills.
             if(Mode=="bill" && (id=="e_val" || id=="e_talk" || id=="e_save")) priority=10;
+            if(BotPri!=null && Array.Exists(BotPri,p=>id.StartsWith(p))) priority=Math.Max(priority,5); // 11-15 BOTPRI=b_,d_ — make the bot value these families like weapons (family comparison)
             double value=Mode=="cheap" ? -price : priority/(1+Math.Sqrt(price/Math.Max(1,s.S.runAvg)));
             if(value>score) { score=value;best=i; }
         }

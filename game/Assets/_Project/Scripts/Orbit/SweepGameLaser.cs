@@ -78,6 +78,11 @@ namespace SalvageRun.Orbit
                 var dir = (far - m); float len = dir.magnitude; dir /= Mathf.Max(0.001f, len); float reach = len * Mathf.Min(1f, c * 1.15f);
                 for (float a0 = 0; a0 < reach; a0 += len * 0.05f) { var pa = m + dir * a0; var pb = m + dir * Mathf.Min(reach, a0 + len * 0.028f); var dl = Add(pixel, pa, 0.05f, new Color(LzCol.r, LzCol.g, LzCol.b, (0.15f + 0.45f * c) * blink), 8, life); dl.a = pa; dl.b = pb; dl.size = 0.035f + 0.03f * c; }
             }
+            {   // 🔫 11-15 충전 게이지 — 포구 아래 짧은 막대 (충전 → 일격 리듬이 AUTO 에서도 보이게)
+                var g0 = m + new Vector3(-0.5f * u, -0.42f * u, 0); var g1 = m + new Vector3(0.5f * u, -0.42f * u, 0); var gf = Vector3.Lerp(g0, g1, Mathf.Clamp01(c));
+                var bg = Add(pixel, g0, 0.05f, new Color(0.15f, 0.05f, 0.1f, 0.6f), 8, life); bg.a = g0; bg.b = g1; bg.size = 0.06f * u;
+                var fg = Add(pixel, g0, 0.05f, new Color(LzCol.r, LzCol.g, LzCol.b, 0.95f * blink), 8, life); fg.a = g0; fg.b = gf; fg.size = 0.05f * u;
+            }
             if (!calm && Random.value < 0.3f + c * 0.9f && fx.Count < 1500) { var off = (Vector3)(Random.insideUnitCircle.normalized * (0.6f * u)); var pt = Add(pixel, m + off, 0.05f, new Color(1f, 0.7f, 0.85f, 0.9f), 0, 0.18f); pt.v = -off / 0.18f; }   // 빛 조각이 포구로 빨려 든다
             lzSnd -= dt; if (lzSnd <= 0) { lzSnd = 0.09f; OrbitSfx.PlayPitch("hit", 0.1f + 0.12f * c, 0.6f + 1.2f * c, 0.05f); }   // 차오를수록 높아지는 소리
         }
