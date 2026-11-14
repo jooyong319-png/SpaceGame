@@ -19,7 +19,69 @@ namespace SalvageRun.Orbit.Sim
             if (!FireVolley()) return false;
             var r = R; r.vAim = true; r.vx = x; r.vy = y;
             Emit(SwEv.Ring, x, y, VolleyR, 5);                                  // k 5 = 전탄 착탄 원 (화면이 원 · 흔들림)
+            mSalvoN = CountIn(x, y, VolleyR); mSalvoT = 0.3;
             return true;
+        }
+
+        // ───────────────────────── 🖱 11-14 손 조작 연계 스킬 5 (트리 칸 · 부품과 다르게 「손을 더 쓰게」)
+        //   밀집 착탄(h_salvo) · 관문 정조준(h_salvogate) · 표식 이어 붙기(h_markhop) · 표식 기폭(h_markchain) · 표식 집결(h_markdrone)
+        //   봇은 vAim · markJ 를 안 쓰므로 모두 꺼진 채 (난수도 안 씀) · 봇은 안 산다(PacingPolicy · BuyShare 0)
+        public const int SalvoCap = 25;                                          // 11-14 밀집 착탄 — 셀 잔해 한도 (임시)
+        public const double SalvoPer = 0.01, SalvoGatePer = 0.1, HopR0 = 160, HopRPer = 60, MarkBoomR0 = 50, MarkBoomPer = 20, MarkDroneCd = 0.15, MarkDroneDmg = 0.30;   // 11-14 첫 값 (사장님 손맛 보고 맞춤)
+        int mSalvoN; double mSalvoT; Junk mLost;
+        /// <summary>표식이 옮겨 간 자리 — AUTO 조종(SweepPilot)이 따라간다</summary>
+        public Junk HopFrom, HopTo;
+        /// <summary>원 안 잔해 수 (관문 · 투명한 것 빼고)</summary>
+        int CountIn(double cx, double cy, double rad)
+        {
+            int n = 0; var nq = Near(cx, cy, rad);
+            for (Junk j; (j = nq.Next()) != null; )
+            {
+                if (j.dead || j.hp <= 0 || j.fade < 0.35 || j.sig == GateSig) continue;
+                double dx = j.x - cx, dy = j.y - cy; if (dx * dx + dy * dy <= rad * rad) n++;
+            }
+            Done(nq); return n;
+        }
+        /// <summary>손 조작 판 안 갱신 (SkillTick 이 부른다) — 밀집 수 다시 세기 · 표식 집결 드론</summary>
+        void ManualTick(double dt)
+        {
+            var r = R;
+            if (kSalvo > 0 && r.volleyT > 0 && r.vAim && (mSalvoT -= dt) <= 0) { mSalvoT = 0.3; mSalvoN = CountIn(r.vx, r.vy, VolleyR); }
+            if (kMarkDrone > 0 && r.drones.Count > 0 && MarkJ != null)
+            {   // 간격 −15%/단계 = 쿨이 그만큼 빨리 준다
+                double fast = 1 / Math.Max(0.3, 1 - MarkDroneCd * kMarkDrone) - 1;
+                foreach (var dr in r.drones) dr.cd -= dt * fast;
+            }
+        }
+        /// <summary>표식 잔해가 부서짐 (SkillKill 맨 앞) — 기폭 · 이어 붙기</summary>
+        void ManualKill(Junk d)
+        {
+            var r = R; if (r.markJ != d && mLost != d) return;
+            mLost = null; if (r.markJ == d) r.markJ = null;
+            if (kMarkChain > 0 && r.pend.Count < PendCap)
+            {
+                double br = MarkBoomR0 + MarkBoomPer * kMarkChain;
+                r.pend.Add(new Blast { x = d.x, y = d.y, t = 0.05, R = br, w = true, wid = 10 });
+                Emit(SwEv.Pop, d.x, d.y - 24, 0, 4, Loc.T("표식 기폭!"));
+            }
+            if (kMarkHop > 0)
+            {
+                double hr = (HopR0 + HopRPer * kMarkHop) * RadK, bd = double.MaxValue; Junk best = null;
+                var nq = Near(d.x, d.y, hr);
+                for (Junk j; (j = nq.Next()) != null; )
+                {
+                    if (j == d || j.dead || j.hp <= 0 || j.fade < 0.5 || j.sig == GateSig && !GateReady) continue;
+                    double dx = j.x - d.x, dy = j.y - d.y, dd = dx * dx + dy * dy;
+                    if (dd <= hr * hr && dd < bd) { bd = dd; best = j; }
+                }
+                Done(nq);
+                if (best != null)
+                {
+                    r.markJ = best; HopFrom = d; HopTo = best;
+                    Emit(SwEv.Beam, d.x, d.y, 0, 0, null, best.x, best.y);
+                    foreach (var dr in r.drones) dr.cd = Math.Min(dr.cd, 0.1);
+                }
+            }
         }
 
         /// <summary>전탄 한 발의 목표 — 고른 자리면 원 안에서 고르게 하나, 비면 둘레. 아니면 예전 그대로</summary>
@@ -56,7 +118,7 @@ namespace SalvageRun.Orbit.Sim
             get
             {
                 var r = R; var j = r?.markJ; if (j == null) return null;
-                if (j.dead || j.hp <= 0 || j.sig == GateSig && !GateReady || !r.junk.Contains(j)) { r.markJ = null; return null; }
+                if (j.dead || j.hp <= 0 || j.sig == GateSig && !GateReady || !r.junk.Contains(j)) { if (j.hp <= 0) mLost = j; r.markJ = null; return null; }   // mLost = 부서지는 중에 풀린 표식 (손 조작 연계가 이어 받음)
                 return j;
             }
         }
@@ -108,9 +170,15 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🔩 11-13 부품 피해 훅 (Hit 이 MarkDmg 로 부른다 · 난수 안 씀) — 집중 조준기 = 전탄 중 피해 · 공성 엔진 = 관문 피해</summary>
         int PartHitMod(Junk d, int dmg)
         {
-            double k = 1;
-            if (R.volleyT > 0) k *= 1 + Part("vfocus");
+            double k = 1; var r = R;
+            if (r.volleyT > 0) k *= 1 + Part("vfocus");
             if (d.sig == GateSig) k *= 1 + Part("gate");
+            if (r.volleyT > 0 && r.vAim)
+            {   // 🖱 11-14 손으로 고른 전탄만 — 밀집 착탄 · 관문 정조준
+                SkCache();
+                if (kSalvo > 0 && d.sig != GateSig && mSalvoN > 0) k *= 1 + SalvoPer * kSalvo * Math.Min(SalvoCap, mSalvoN);
+                if (kSalvoGate > 0 && d.sig == GateSig) { double dx = d.x - r.vx, dy = d.y - r.vy, rr = VolleyR + Rad(d); if (dx * dx + dy * dy <= rr * rr) k *= (VolleyGateK + SalvoGatePer * kSalvoGate) / VolleyGateK; }
+            }
             return k == 1 ? dmg : (int)Math.Max(1, Math.Min(DmgCap, Math.Round(dmg * k)));
         }
         /// <summary>🔩 현상금 수첩 — 표식 붙은 잔해 값 (관문 제외). 값 계산(Weapons.cs Kill)이 Pay 앞에서 부른다</summary>

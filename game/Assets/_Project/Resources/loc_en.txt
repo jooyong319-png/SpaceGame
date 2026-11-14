@@ -3160,3 +3160,17 @@ yoon|청구서는 *	yoon|There are *
 빙하 시추 환경부담금 확인했습니다. 얼음 깨는 데도 돈이 드네요.	Ice drilling eco levy confirmed. Even cracking ice costs money.
 운송 면허료 확인했습니다. 타이탄 메탄은 한 통도 공짜가 없어요.	Transport license confirmed. Not one tank of Titan methane is free.
 yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels wrong to talk casually to someone on their sixth bill.
+밀집 착탄	Dense Impact
+우클릭 원 안 잔해 하나마다 전탄 피해 +1% · 25개까지 (단계마다)	Volley damage +1% per debris inside the right-click circle · up to 25 (per level)
+관문 정조준	Gate Lock-On
+우클릭 원에 관문이 걸리면 전탄 관문 피해 ×0.35 → 단계마다 +0.1	If the right-click circle touches a gate, volley gate damage ×0.35 → +0.1 per level
+표식 이어 붙기	Mark Relay
+표식 잔해를 부수면 가장 가까운 잔해로 표식 이동 · 거리 160 · 단계마다 +60	When marked debris breaks, the mark jumps to the nearest debris · range 160 · +60 per level
+표식 기폭	Mark Detonation
+표식 잔해를 부수면 그 자리 폭발 · 반경 50 · 단계마다 +20	Marked debris explodes when broken · radius 50 · +20 per level
+표식 집결	Mark Rally
+표식이 있으면 드론 공격 간격 −15% · 표식 잔해 드론 피해 +30% (단계마다)	While a mark is up, drone attack interval −15% · drone damage to marked debris +30% (per level)
+표식 기폭!	Mark Blast!
+잔해당	per debris
+거리	Range
+반경	Radius

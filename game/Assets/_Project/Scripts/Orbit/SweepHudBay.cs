@@ -1008,6 +1008,11 @@ namespace SalvageRun.Orbit
                 case "v_chase": case "t_gust": return "+" + (20 * l) + "%";
                 case "v_reclaim": return "+" + (8 * l) + "%";
                 case "y_weapval": case "y_chainval": case "g_tri": return "+" + (15 * l) + "%";
+                case "h_salvo": return Loc.T("잔해당") + " +" + l + "%";   // 🖱 11-14 손 조작 연계 5
+                case "h_salvogate": return "×" + (0.35f + 0.1f * l).ToString("0.##");
+                case "h_markhop": return l <= 0 ? Loc.T("없음") : Loc.T("거리") + " " + (160 + 60 * l);
+                case "h_markchain": return l <= 0 ? Loc.T("없음") : Loc.T("반경") + " " + (50 + 20 * l);
+                case "h_markdrone": return "+" + (30 * l) + "%";
                 case "t_spot": return "×" + (2 + 0.5f * l).ToString("0.#");
                 case "b_long": return "+" + (0.5f * l).ToString("0.#") + Loc.T("초");
                 case "v_sweep": return "−" + (12 * l) + "%";

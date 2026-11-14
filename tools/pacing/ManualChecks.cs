@@ -5,10 +5,11 @@ using SalvageRun.Orbit.Sim;
 // 🖱 11-13 손 조작 — 전탄 착탄 지정 · 표식 (SweepSim.Manual.cs). 봇은 안 쓰니 봇 결과는 그대로여야 한다
 static class ManualChecks
 {
-    static SweepSim Mk(int seed)
+    static SweepSim Mk(int seed, params string[] lv3)
     {
         var sim = new SweepSim(null, null, seed); sim.S.planets = SweepSim.AllPlanets; sim.S.orbit = 2; sim.S.cash = 1e6;
         foreach (var id in new[] { "v_volley", "w_orb", "w_whip", "d_n" }) { int k = SweepSim.NodeAt(id); if (k >= 0) sim.S.lv[k] = 1; }
+        foreach (var id in lv3) sim.S.lv[SweepSim.NodeAt(id)] = 3;   // 🖱 11-14 손 조작 연계 칸
         sim.StartRun(); sim.R.fuel = sim.R.max = 60; sim.VolleyManual = true;
         for (int t = 0; t < 60; t++) sim.Tick(0.05, 480, 300, false, false);
         sim.Events.Clear();
@@ -60,6 +61,22 @@ static class ManualChecks
                 if (sim.MarkJ != null) fail("표식: 부서졌는데 안 풀림");
                 if (sim.MarkAt(-5000, -5000) != null) fail("표식: 빈 곳에 붙음");
             }
+        }
+        {   // 🖱 11-14 손 조작 연계 칸 — 표식 이어 붙기 · 기폭 · 밀집 착탄
+            var sim = Mk(901, "h_markhop", "h_markchain", "h_salvo"); var R = sim.R;
+            var j = Pick(sim, 480, 300); var got = j != null ? sim.MarkAt(j.x, j.y) : null;
+            if (got == null) fail("이어 붙기: 표식이 안 붙음");
+            else
+            {
+                int pend0 = R.pend.Count; got.hp = 1; sim.Tick(0.05, got.x, got.y, false, false);
+                for (int t = 0; t < 40 && !got.dead; t++) sim.Tick(0.05, got.x, got.y, false, false);
+                if (!got.dead) fail("이어 붙기: 표식 잔해가 안 부서짐");
+                else if (sim.MarkJ == null || sim.MarkJ == got) fail("이어 붙기: 표식이 안 옮겨 감");
+                if (sim.HopFrom != got) fail("이어 붙기: 옮겨 간 기록 없음");
+            }
+            R.volley = 1; var v = Pick(sim, 480, 300);
+            if (v != null && sim.FireVolley(v.x, v.y)) { var n = typeof(SweepSim).GetField("mSalvoN", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(sim); if ((int)n <= 0) fail("밀집 착탄: 원 안 잔해를 못 셈"); }
+            Console.WriteLine("   손 조작 연계 칸 — 표식 이어 붙기 · 기폭 · 밀집 착탄 셈");
         }
         if (allN == 0) fail("전탄 착탄: 한 발도 안 나감");
         else if (inN < allN * 0.8) fail($"전탄 착탄: 원 안 {inN}/{allN}");

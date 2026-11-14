@@ -14,13 +14,14 @@ static class PacingPolicy
         double forecast = s.S.runAvg * Math.Max(0, s.S.billDue - 1) * (Mode == "bill" ? .5 : .8);
         return Math.Max(s.S.cash * (Mode == "bill" ? .5 : .15), Math.Min(s.S.cash, s.BillAmount - forecast));
     }
+    public static bool Manual(string id) => id.StartsWith("h_"); // 11-14 Hand-control skills: the bot never aims volleys or marks, so it never buys them.
     public static int NextSkill(SweepSim s, double reserve, Func<int,bool> allowed)
     {
         int best=-1; double score=double.NegativeInfinity;
         for(int i=0;i<SweepSim.NodeCount;i++)
         {
             string id=SweepSim.Nodes[i].id;
-            if(id.StartsWith("p_") || !allowed(i) || s.State(i)!=NodeSt.Can) continue;
+            if(id.StartsWith("p_") || Manual(id) || !allowed(i) || s.State(i)!=NodeSt.Can) continue;
             double price=s.TileCost(i); if(s.S.cash-price<reserve) continue;
             double priority=1;
             if(id=="t_main" || SweepSim.IsForm(id)) priority=12;

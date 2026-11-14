@@ -145,7 +145,7 @@ static class Program
     }
 
     public class Result { public double skill, route, billPaid; public bool won; public double minutes, combatMinutes, assumedMenuMinutes; public int runs, bankrupt, bill; public double[] billAt = new double[SweepSim.PlanetCount + 1], planetAt = new double[SweepSim.PlanetCount]; public List<double> bankAt = new List<double>(); public List<int> bankBill = new List<int>(); public double tree; public List<int>[] slack = Enumerable.Range(0, SweepSim.PlanetCount + 1).Select(_ => new List<int>()).ToArray(), win = Enumerable.Range(0, SweepSim.PlanetCount + 1).Select(_ => new List<int>()).ToArray(); }
-    public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || nd.id == "e_quest") continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
+    public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || nd.id == "e_quest" || PacingPolicy.Manual(nd.id)) continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
     static bool quiet;
     public static Func<SweepSim, bool> ShopHook; static SweepSim LastSim; static int probeF = -1, probeN, probeMax = 20;
     public static Result RunQuiet(int seed) { quiet = true; try { return Run(seed, false); } finally { quiet = false; } }
@@ -206,7 +206,7 @@ static class Program
                 if (sim.S.bill >= SweepSim.Bills.Length && sim.RepayDebt()) log.Add($"{Min(),6:0.0}분  {sim.M.company}대  🏦 빚 갚는 중 · 남은 빚 {sim.S.debt:0}");
                 if(!SweepSim.VoyageStart || sim.M.endless)sim.SetOrbit(sim.MaxOrbit);
                 double reserve = PacingPolicy.Reserve(sim);
-                int avail = 0, boughtN = 0; if (econOn) for (int i = 0; i < SweepSim.NodeCount; i++) { var id0 = SweepSim.Nodes[i].id; if (id0.StartsWith("p_") || id0 == "t_main" || id0.StartsWith("l_") || !BotWeaponOk(sim, i) || SweepSim.KeyNodes.Contains(id0) && sim.S.keys < 1) continue; var st0 = sim.State(i); if (st0 == NodeSt.Can || st0 == NodeSt.Poor) avail++; }   // 🪐 11-13 봇이 노릴 칸 (열림 · 덜 삼)
+                int avail = 0, boughtN = 0; if (econOn) for (int i = 0; i < SweepSim.NodeCount; i++) { var id0 = SweepSim.Nodes[i].id; if (id0.StartsWith("p_") || PacingPolicy.Manual(id0) || id0 == "t_main" || id0.StartsWith("l_") || !BotWeaponOk(sim, i) || SweepSim.KeyNodes.Contains(id0) && sim.S.keys < 1) continue; var st0 = sim.State(i); if (st0 == NodeSt.Can || st0 == NodeSt.Poor) avail++; }   // 🪐 11-13 봇이 노릴 칸 (열림 · 덜 삼)
                 for (int loop=0;loop<60;loop++)
                 {
                     int best=PacingPolicy.NextSkill(sim,reserve,i=>BotWeaponOk(sim,i));
@@ -224,11 +224,11 @@ static class Program
                 for (int i = 0; i < SweepSim.NodeCount; i++)
                 {
                     if (sim.S.lv[i] > 0) own++;
-                    if (SweepSim.Nodes[i].id.StartsWith("p_") || SweepSim.Nodes[i].id == "e_shop" || SweepSim.Nodes[i].id == "t_main" || sim.State(i) != NodeSt.Can) continue;
+                    if (SweepSim.Nodes[i].id.StartsWith("p_") || SweepSim.Nodes[i].id == "e_shop" || SweepSim.Nodes[i].id == "t_main" || PacingPolicy.Manual(SweepSim.Nodes[i].id) || sim.State(i) != NodeSt.Can) continue;
                     double c = sim.TileCost(i); cn++; csum += c; if (c < cmin) cmin = c;
                 }
                 eb = planetMode ? Math.Min(SweepSim.PlanetCount - 1, sim.Frontier) : Math.Min(SweepSim.PlanetCount - 1, sim.S.bill); eCanMin = cn > 0 ? cmin : -1; eCanSum = csum;
-                E[eb, 9] += sim.ZoneOpen; E[eb, 0] += 1; E[eb, 1] += cn == 0 ? 1 : 0; E[eb, 2] += own / SweepSim.NodeCount;
+                E[eb, 9] += sim.ZoneOpen; E[eb, 0] += 1; E[eb, 1] += cn == 0 ? 1 : 0; E[eb, 2] += own / BotNodeCount;
             }
             shopClock += ShopSec;
             if (Environment.GetEnvironmentVariable("DBG") == "shop") { int si = Array.FindIndex(SweepSim.Nodes, x => x.id == "e_shop"); double b = sim.ShopBase; Console.WriteLine($"SHOP	{Min():0.0}	{sim.M.company}	{sim.S.bill}	{Array.IndexOf(SweepSim.OrbitOrder, sim.S.orbit)}	{sim.S.cash:0}	{sim.S.runAvg:0}	{b:0}	{sim.State(si)}	{sim.TileCost(si):0}	{SweepSim.Zone[si]}	{sim.ZoneOpen}"); }   // 🔩 가게 값 재기 (09-27)
@@ -304,9 +304,10 @@ static class Program
         return res;
     }
 
+    static readonly int BotNodeCount = SweepSim.Nodes.Count(n => !PacingPolicy.Manual(n.id));   // 🖱 11-14 손 조작 칸 빼고 (트리 % 를 전과 같게)
     static bool CappedOut(SweepSim sim)
     {   // 한도 안에서 더 살 칸이 없다 (항로 · 가게 · 열쇠 칸 제외)
-        for (int i = 0; i < SweepSim.NodeCount; i++) { var id = SweepSim.Nodes[i].id; if (id.StartsWith("p_") || id == "e_shop") continue; var st = sim.State(i); if (st == NodeSt.Can) return false; }   // 지금 살 수 있는 칸이 없다
+        for (int i = 0; i < SweepSim.NodeCount; i++) { var id = SweepSim.Nodes[i].id; if (id.StartsWith("p_") || id == "e_shop" || PacingPolicy.Manual(id)) continue; var st = sim.State(i); if (st == NodeSt.Can) return false; }   // 지금 살 수 있는 칸이 없다
         return true;
     }
     // 💰 경제 진단 (09-26 사장님 「돈이 전혀 안 모자라 · 스킬이 너무 싸 · 한 판이 너무 길어」)
@@ -346,6 +347,7 @@ static class Program
         for (int c = 0; c < 3; c++) { var bb = rs.Where(r => r.bankBill.Count > c).Select(r => r.bankBill[c]).OrderBy(x => x).ToList(); if (bb.Count > 0) Console.WriteLine($"  {c + 1}대 파산 — 갚은 청구서 가운데 {bb[bb.Count / 2]}장 ({bb[0]}~{bb[bb.Count - 1]}) · {bb.Count}/{n}판"); }
         for (int k = 0; k < SweepSim.PlanetCount; k++) { var sl = rs.SelectMany(r => r.slack[k]).ToList(); int tot = sl.Count; if (tot == 0) continue; var paid = sl.Where(x => x >= 0).OrderBy(x => x).ToList(); Console.WriteLine($"  🧾 {k + 1,2}장 {SweepSim.Bills[k].t,-10} 기한 {SweepSim.Bills[k].due}  남긴 판(가운데) {(paid.Count > 0 ? paid[paid.Count / 2].ToString() : "-"),2}  제때 {paid.Count,3}  연체후 {sl.Count(x => x == -1),3}  대출 {sl.Count(x => x == -2),3}  파산 {sl.Count(x => x == -9),3}   ║ 완납한 회사: 남긴 판 {string.Join(",", rs.Where(r => r.won).Select(r => r.win[k].Count > 0 ? r.win[k].Max() : -3).OrderBy(x => x).Select(x => x == -2 ? "빚" : x == -1 ? "늦" : x == -3 ? "·" : x.ToString()))}"); }
         for (int k = 1; k <= SweepSim.PlanetCount; k++) Console.WriteLine($"  청구서 {k,2}장 갚음 {Q(rs.Select(r => r.billAt[k]))}   {SweepSim.Bills[k - 1].t} {Math.Round(SweepSim.Bills[k - 1].m * SweepSim.BillMul * SweepSim.BillK[k - 1]):0}");
+        if (Environment.GetEnvironmentVariable("BALSEED") == "1") for (int q = 0; q < rs.Count; q++) Console.WriteLine($"  씨앗 {q * 7 + 8,3} 끝 {(rs[q].won ? rs[q].minutes : -1),4:0}분 파산 {rs[q].bankrupt} · 청구서 " + string.Join(" ", Enumerable.Range(1, SweepSim.PlanetCount).Select(k => rs[q].billAt[k].ToString("0"))));   // 🔍 11-14 씨앗마다 (느린 꼬리 찾기)
         foreach (int pi in SweepSim.OrbitOrder) if (pi > 0) Console.WriteLine($"  🪐 {SweepSim.Orbits[pi].name,-6} {Q(rs.Select(r => r.planetAt[pi]))}   관문 {SweepSim.GateNames[Math.Max(0, Array.IndexOf(SweepSim.OrbitOrder, pi) - 1)]}");
     }
 

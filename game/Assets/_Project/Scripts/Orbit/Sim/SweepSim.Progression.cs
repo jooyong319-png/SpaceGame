@@ -200,6 +200,8 @@ namespace SalvageRun.Orbit.Sim
             { "z_inter", 14 }, { "t_cal", 14 }, { "c_final", 14 }, { "e_final", 14 },
             { "w_orb_p", 2 }, { "w_orb_q", 3 }, { "w_whip_p", 3 }, { "w_whip_q", 5 }, { "w_mine_p", 5 }, { "w_mine_q", 7 }, { "w_vac_p", 7 }, { "w_vac_q", 9 },
             { "w_holo_p", 9 }, { "w_holo_q", 10 }, { "w_mag_p", 10 }, { "w_mag_q", 11 }, { "w_rail_p", 11 }, { "w_rail_q", 12 },
+            // 🖱 11-14 손 조작 연계 5 — 칸 한 개씩 행성 하나씩 (밀집 착탄 소행성대 · 관문 정조준 목성 · 표식 줄 화성부터)
+            { "h_salvo", 3 }, { "h_salvogate", 5 }, { "h_markhop", 2 }, { "h_markchain", 3 }, { "h_markdrone", 4 },
         };
         static readonly Dictionary<string, int[]> ProgressionSteps = new Dictionary<string, int[]>
         {
@@ -311,7 +313,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (IsForm(id) || FormOf(id) != null) return 1.0 / 6;
             foreach (var w in WeaponNode) if (w != null && (id == w || id.StartsWith(w + "_"))) return 3.0 / 7;
-            if (id.StartsWith("l_") || id == "r_spare") return 0;
+            if (id.StartsWith("l_") || id == "r_spare" || id.StartsWith("h_")) return 0;   // 🖱 11-14 손 조작 칸은 봇이 안 산다 → 행성 몫(다른 칸 값)에서 뺀다
             return 1;
         }
         static double[] zoneWeight;

@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit.Sim
             ResetRun(sim);
             x = run.ax; y = run.ay;
             if (run.over) return;
-            if (!Valid(sim, ordered)) ordered = null;
+            if (!Valid(sim, ordered)) ordered = ordered != null && ordered == sim.HopFrom && Valid(sim, sim.HopTo) ? sim.HopTo : null;   // 🖱 11-14 표식 이어 붙기 — 옮겨 간 표식을 따라간다 (봇은 표식이 없어 늘 null)
             if (target != null && target.hp < hp) lastDamage = run.t;
             if (run.t >= nextPick || !Valid(sim, target) || ordered != null && ordered != target)
             {

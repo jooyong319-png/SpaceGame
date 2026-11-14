@@ -350,8 +350,13 @@ namespace SalvageRun.Orbit.Sim
             N("w_mag_q", "arm", Loc.T("자석 펄스 발동률"), Loc.T("자석 펄스 발동 확률 +15% (단계마다)"), new[] { "w_mag" }, 1, 1000, 1.6, 3, 0, 0),
             N("w_rail_p", "arm", Loc.T("레일건 위력"), Loc.T("레일건 피해 +25% (단계마다)"), new[] { "w_rail" }, 1, 1000, 1.6, 3, 0, 0),
             N("w_rail_q", "arm", Loc.T("레일건 발동률"), Loc.T("레일건 발동 확률 +15% (단계마다)"), new[] { "w_rail" }, 1, 1000, 1.6, 3, 0, 0),
+            N("h_salvo", "arm", Loc.T("밀집 착탄"), Loc.T("우클릭 원 안 잔해 하나마다 전탄 피해 +1% · 25개까지 (단계마다)"), new[] { "v_volley" }, 1, 1000, 1.6, 3, 0, 0),   // 🖱 11-14 손 조작 연계 5 (SweepSim.Manual.cs)
+            N("h_salvogate", "arm", Loc.T("관문 정조준"), Loc.T("우클릭 원에 관문이 걸리면 전탄 관문 피해 ×0.35 → 단계마다 +0.1"), new[] { "h_salvo" }, 1, 1000, 1.6, 3, 0, 0),
+            N("h_markhop", "claw", Loc.T("표식 이어 붙기"), Loc.T("표식 잔해를 부수면 가장 가까운 잔해로 표식 이동 · 거리 160 · 단계마다 +60"), new[] { "c_over" }, 1, 1000, 1.6, 3, 0, 0),
+            N("h_markchain", "claw", Loc.T("표식 기폭"), Loc.T("표식 잔해를 부수면 그 자리 폭발 · 반경 50 · 단계마다 +20"), new[] { "h_markhop" }, 1, 1000, 1.6, 3, 0, 0),
+            N("h_markdrone", "drone", Loc.T("표식 집결"), Loc.T("표식이 있으면 드론 공격 간격 −15% · 표식 잔해 드론 피해 +30% (단계마다)"), new[] { "h_markchain" }, 1, 1000, 1.6, 3, 0, 0),
         };
-        public const int NodeCount = 276;   // 🌳 11-13 새 스킬 68 (208 → 276)   // 11-09 중간 코어 k_supply · k_after · k_vault   // 11-09 광역 궤도 o_mega   // 11-09 예비 포신 r_spare   // 11-08 주포 전용 14   // 11-08 형태 전용 24 · 후기 5   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
+        public const int NodeCount = 281;   // 🖱 11-14 손 조작 연계 5 (276 → 281)   // 🌳 11-13 새 스킬 68 (208 → 276)   // 11-09 중간 코어 k_supply · k_after · k_vault   // 11-09 광역 궤도 o_mega   // 11-09 예비 포신 r_spare   // 11-08 주포 전용 14   // 11-08 형태 전용 24 · 후기 5   // 11-08 주포 형태 6   // 11-07 ★ 주포 특화(t_main)   // 10-20 새 스킬 8   // 10-19 예열 포신 · 10-17 호송 계약 · 연료 보급 계약 · 폭발 탱크 · 기폭 장치 (끝에 붙임 — 저장은 순서로 읽는다)
         // 🌳 11-13 세분화 — 옛 최대 단계 (칸 수 · 칸 끝 레벨 · 옛 효과식은 이 단계까지 · 그 뒤는 뒤 단계로 곱한다)
         static readonly Dictionary<string, int> OldMax = new Dictionary<string, int> { { "c_pow", 12 }, { "c_rad", 8 }, { "c_spd", 7 }, { "c_fuel", 10 }, { "e_val", 10 }, { "c_crit", 6 }, { "c_double", 5 }, { "d_n", 8 }, { "d_reach", 5 }, { "d_mag", 5 }, { "b_pr", 6 }, { "b_cap", 6 }, { "b_br", 6 }, { "s_speed", 4 }, { "m2_pow", 4 }, { "m2_rate", 4 }, { "m2_lens", 4 }, { "m2_fuel", 4 } };
         // 🌳 옛 효과식이 단계에 비례해 끝없이 커지는 칸 — Lv() 는 옛 최대까지만 돌려주고 뒤 단계는 Deep() 으로 따로 곱한다 (형태 · 무기 코드가 Lv 를 그대로 써도 안전)
@@ -371,6 +376,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter", null, null, null };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」) · 11-14 케레스 · 유로파 · 타이탄은 항로 칸 없음 (S.planets 비트만)
         public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "r_spare", "k_claw" }, { "o_mega", "o_wide" }, { "k_supply", "c_find" }, { "k_after", "k_bh" }, { "k_vault", "e_convoy" }, { "t_main", "k_claw" }, { "q_auto", "c_spin" }, { "m2_pow", "c_pow" }, { "m2_rate", "c_spd" }, { "m2_lens", "c_rad" }, { "m2_fuel", "c_fuel" },
+            { "h_salvo", "v_volley" }, { "h_salvogate", "g_tri" }, { "h_markhop", "mg_mark" }, { "h_markchain", "b_chain" }, { "h_markdrone", "d_sig" },   // 🖱 11-14 손 조작 연계 5 — 제 아이콘 그리기 전까지 빌림
         };   // 10-07 빌려 쓰던 31칸 모두 제 아이콘 (특화 ◆ · 3단계 꺾쇠 · 목성 뒤 ✦ · 복권 6 · 일제 사격) — 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 12, 3, 13, 4, 14, 6, 7, 8, 9, 10, 11 };   // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이) · 11-14 케레스(12) 소행성대 뒤 · 유로파(13) 목성 뒤 · 타이탄(14) 토성 뒤
@@ -674,6 +680,11 @@ namespace SalvageRun.Orbit.Sim
             { "w_mag_q", new TreeSpot { par = "w_mag", tile = 1, x = 3, y = 32, dx = 1, dy = 0 } },
             { "w_rail_p", new TreeSpot { par = "w_rail", tile = 1, x = -3, y = 33, dx = -1, dy = 0 } },
             { "w_rail_q", new TreeSpot { par = "w_rail", tile = 1, x = 3, y = 33, dx = 1, dy = 0 } },
+            { "h_salvo", new TreeSpot { par = "v_volley", tile = 1, x = -6, y = 15, dx = -1, dy = 0 } },   // 🖱 11-14 전탄 아래 빈 줄 (y 15)
+            { "h_salvogate", new TreeSpot { par = "h_salvo", tile = 3, x = -10, y = 15, dx = -1, dy = 0 } },
+            { "h_markhop", new TreeSpot { par = "c_over", tile = 1, x = -4, y = 9, dx = -1, dy = 0 } },   // 🖱 11-14 뺀 자동 조종(q_auto) 자리부터 왼쪽
+            { "h_markchain", new TreeSpot { par = "h_markhop", tile = 3, x = -6, y = 10, dx = -1, dy = 0 } },
+            { "h_markdrone", new TreeSpot { par = "h_markchain", tile = 3, x = -11, y = 11, dx = -1, dy = 0 } },
         };
         public static readonly string[] IconOrder = { "c_pow", "c_rad", "c_spd", "c_fuel", "c_crit", "c_double", "c_magnet", "c_over", "o_wide", "c_find", "d_n", "d_spd", "d_reach", "d_mag", "d_sig", "d_grade", "d_fix", "d_pair", "d_fact", "b_n", "s_speed", "b_pr", "b_cap", "b_pf", "b_br", "b_chain", "b_pack", "e_val", "e_vault", "e_att", "e_quest", "e_talk", "e_tip", "e_save", "e_guard", "e_used", "R", "a_open", "a_auto", "a_read", "a_ins", "a_big", "p_moon", "p_mars", "p_jup", "p_sat", "w_hub", "w_orb", "w_orb_u", "w_orb_a", "w_whip", "w_whip_u", "w_whip_a", "e_shop", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "q_insider", "q_rage", "q_front", "q_debt", "q_meteor", "q_sling", "q_tour", "q_rock", "q_gold", "q_lazy", "w_vac", "w_vac_u", "w_vac_a", "w_mine", "w_mine_u", "w_mine_a", "w_holo", "w_holo_u", "w_holo_a", "w_clus", "w_clus_u", "w_clus_a", "w_mag", "w_mag_u", "w_mag_a", "w_rail", "w_rail_u", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw", "i_claw", "i_drone", "i_bh", "i_eco", "i_route", "p_belt", "p_ura", "p_nep", "p_kui", "w_orb_e", "w_whip_e", "w_vac_e", "w_mine_e", "w_holo_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack", "m_claw", "m_crit", "m_fuel", "m_drone", "m_dcount", "m_bh", "m_val", "m_route", "w_orb_x", "w_whip_x", "w_vac_x", "w_mine_x", "w_holo_x", "w_clus_x", "w_mag_x", "w_rail_x", "v_volley", "l_wild", "l_again", "b_tank", "b_det", "e_convoy", "s_tanker", "c_spin", "c_breath", "s_recycle", "e_brink", "e_bounty", "b_manual", "b_ignite", "f_perma", "d_escort", "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser", "fh_a", "fh_b", "fh_c", "fh_x", "ft_a", "ft_b", "ft_c", "ft_x", "fm_a", "fm_b", "fm_c", "fm_x", "ff_a", "ff_b", "ff_c", "ff_x", "fc_a", "fc_b", "fc_c", "fc_x", "fl_a", "fl_b", "fl_c", "fl_x", "m3_gate", "m3_twin", "m3_heat", "m3_awk", "m3_core", "mg_push", "mg_mark", "mg_chill", "mg_link", "mg_crush", "mg_ember", "mg_gold", "mg_shard", "mg_arc", "mg_collapse", "mg_drone", "mg_omen", "mg_echo", "mg_core", "t_line", "e_moonv", "c_first", "e_chip", "v_launch", "e_storm", "c_big", "t_rover", "v_legfuel", "t_ore", "t_vein", "b_rock", "v_arrive", "v_chase", "y_weapval", "z_belt", "t_spot", "b_long", "v_sweep", "y_holeval", "z_jup", "t_ice", "c_frzx", "s_cell", "v_front", "y_dronecrit", "z_sat", "t_cryst", "c_shard", "b_echo", "v_reclaim", "y_chainval", "z_ura", "t_gust", "g_tri", "d_gate", "y_blastgate", "z_nep", "t_comet", "c_pierce", "e_relic", "z_kui", "t_knot", "b_knot", "y_holegate", "z_oort", "t_rev", "b_nova", "e_wave", "z_helio", "t_cal", "c_final", "e_final", "z_inter", "w_orb_p", "w_orb_q", "w_whip_p", "w_whip_q", "w_mine_p", "w_mine_q", "w_vac_p", "w_vac_q", "w_holo_p", "w_holo_q", "w_mag_p", "w_mag_q", "w_rail_p", "w_rail_q" };   // 10-18 새 칸 넷 전용 아이콘 (시트 맨 끝 줄)
         public static string VisBranch(string id) => id.StartsWith("w_") ? "arm" : id.StartsWith("x_") ? "cross" : id == "c_fuel" || id == "o_wide" || id == "c_find" ? "hull" : id == "s_speed" ? "bh" : Nodes[NodeIx[id]].branch;
@@ -690,19 +701,19 @@ namespace SalvageRun.Orbit.Sim
         {
             new Bill { t = Loc.T("연료비"),           m = 45,         due = 7, credit = 2,  perk = Loc.T("케슬러 금융이 청소선 한 대를 믿어 주었다") },
             new Bill { t = Loc.T("청소선 할부금 1차"),  m = 450,        due = 8, credit = 3,  perk = Loc.T("창구 직원이 이름을 외웠다") },
-            new Bill { t = Loc.T("궤도 사용료"),      m = 1800,       due = 9, credit = 5,  perk = Loc.T("궤도청에 청소선이 정식 등록됐다") },
-            new Bill { t = Loc.T("정비비"),           m = 12000,      due = 9, credit = 6,  perk = Loc.T("정비소 단골이 됐다") },
+            new Bill { t = Loc.T("궤도 사용료"),      m = 1800,       due = 10, credit = 5,  perk = Loc.T("궤도청에 청소선이 정식 등록됐다") },   // 🧾 11-14 기한 9 → 10 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("정비비"),           m = 12000,      due = 10, credit = 6,  perk = Loc.T("정비소 단골이 됐다") },   // 🧾 11-14 기한 9 → 10 (대출 꼬리 줄이기 · 봇 bal 20)
             new Bill { t = Loc.T("광구 임차료"),       m = 30000,      due = 7, credit = 7,  perk = Loc.T("케레스 광구 임차 계약 완료") },   // 🪐 11-14 케레스 (새 청구서 · 값은 앞뒤 사이 · BillK 로 맞춤)
-            new Bill { t = Loc.T("보험료"),           m = 80000,     due = 6, credit = 8,  perk = Loc.T("궤도 보험이 청소선을 받아 주었다") },
-            new Bill { t = Loc.T("빙하 시추 환경부담금"), m = 155000,   due = 6, credit = 9,  perk = Loc.T("유로파 시추 허가 완료") },   // 🪐 11-14 유로파
-            new Bill { t = Loc.T("청소선 할부금 2차"),  m = 300000,     due = 6, credit = 10, perk = Loc.T("청소선 절반은 이제 내 것") },
-            new Bill { t = Loc.T("탄화수소 운송 면허료"), m = 600000,   due = 6, credit = 11, perk = Loc.T("타이탄 운송 면허 발급") },   // 🪐 11-14 타이탄
-            new Bill { t = Loc.T("법인세"),          m = 1200000,    due = 5, credit = 13, perk = Loc.T("세금을 내는 어엿한 회사가 됐다") },
-            new Bill { t = Loc.T("청소선 할부금 3차"),  m = 5000000,   due = 5, credit = 16, perk = Loc.T("케슬러 금융이 먼저 인사를 한다") },
-            new Bill { t = Loc.T("외행성 면허세"),    m = 15000000,   due = 5, credit = 20, perk = Loc.T("외행성 면허가 나왔다") },
-            new Bill { t = Loc.T("청소선 할부금 4차"),  m = 28000000,   due = 5, credit = 24, perk = Loc.T("청소선 네 조각 중 셋이 내 것") },
-            new Bill { t = Loc.T("심우주 보험"),      m = 42000000,  due = 6, credit = 28, perk = Loc.T("심우주에서도 보험이 된다") },
-            new Bill { t = Loc.T("청소선 할부 완납"), m = 90000000,  due = 10, credit = 0,  perk = Loc.T("빚 청산 → 청산 출동") },
+            new Bill { t = Loc.T("보험료"),           m = 80000,     due = 8, credit = 8,  perk = Loc.T("궤도 보험이 청소선을 받아 주었다") },   // 🧾 11-14 기한 6 → 8 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("빙하 시추 환경부담금"), m = 155000,   due = 8, credit = 9,  perk = Loc.T("유로파 시추 허가 완료") },   // 🪐 11-14 유로파   // 🧾 11-14 기한 6 → 8 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("청소선 할부금 2차"),  m = 300000,     due = 8, credit = 10, perk = Loc.T("청소선 절반은 이제 내 것") },   // 🧾 11-14 기한 6 → 8 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("탄화수소 운송 면허료"), m = 600000,   due = 8, credit = 11, perk = Loc.T("타이탄 운송 면허 발급") },   // 🪐 11-14 타이탄   // 🧾 11-14 기한 6 → 8 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("법인세"),          m = 1200000,    due = 7, credit = 13, perk = Loc.T("세금을 내는 어엿한 회사가 됐다") },   // 🧾 11-14 기한 5 → 7 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("청소선 할부금 3차"),  m = 5000000,   due = 6, credit = 16, perk = Loc.T("케슬러 금융이 먼저 인사를 한다") },   // 🧾 11-14 기한 5 → 6 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("외행성 면허세"),    m = 15000000,   due = 6, credit = 20, perk = Loc.T("외행성 면허가 나왔다") },   // 🧾 11-14 기한 5 → 6 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("청소선 할부금 4차"),  m = 28000000,   due = 6, credit = 24, perk = Loc.T("청소선 네 조각 중 셋이 내 것") },   // 🧾 11-14 기한 5 → 6 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("심우주 보험"),      m = 42000000,  due = 7, credit = 28, perk = Loc.T("심우주에서도 보험이 된다") },   // 🧾 11-14 기한 6 → 7 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("청소선 할부 완납"), m = 90000000,  due = 12, credit = 0,  perk = Loc.T("빚 청산 → 청산 출동") },   // 🧾 11-14 기한 10 → 12 (대출 꼬리 줄이기 · 봇 bal 20)
         };
 
         // ───────────────────────── 경력 (§9-4) — 파산할 때만 산다

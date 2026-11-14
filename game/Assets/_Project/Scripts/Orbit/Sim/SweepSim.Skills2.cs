@@ -12,6 +12,7 @@ namespace SalvageRun.Orbit.Sim
         object skFor; bool skDirty = true;
         int kFirst, kBig, kFrz, kRock, kPierce, kTri, kBlastGate, kHoleGate, kDroneCrit, kDroneGate, kLegFuel, kChase, kEcho, kArrive, kCell, kSweep, kFront, kReclaim, kChainVal, kWave, kStorm, kLaunch, kGust, kFinalV;
         int kLine, kMoonV, kChip, kRover, kOre, kVein, kSpot, kIce, kCryst, kComet, kRelic, kWeapVal, kHoleVal;
+        int kSalvo, kSalvoGate, kMarkHop, kMarkChain, kMarkDrone;   // 🖱 11-14 손 조작 연계 (SweepSim.Manual.cs)
         double skDmgBase = 1, skValBase = 1, skGapBase = 1, skFuelK = 1, skRadK = 1;
         readonly int[] kWPow = new int[9];
         static readonly string[] WPowNode = { null, "w_orb_p", "w_whip_p", "w_vac_p", "w_mine_p", "w_holo_p", null, "w_mag_p", "w_rail_p" };   // 무기 번호 (WeaponNode 순서) → 전용 위력 칸
@@ -30,6 +31,7 @@ namespace SalvageRun.Orbit.Sim
             kDroneCrit = SL("y_dronecrit"); kDroneGate = SL("d_gate"); kLegFuel = SL("v_legfuel"); kChase = SL("v_chase"); kEcho = SL("b_echo"); kArrive = SL("v_arrive"); kCell = SL("s_cell");
             kSweep = SL("v_sweep"); kFront = SL("v_front"); kReclaim = SL("v_reclaim"); kChainVal = SL("y_chainval"); kWave = SL("e_wave"); kStorm = SL("e_storm"); kLaunch = SL("v_launch"); kGust = SL("t_gust"); kFinalV = SL("e_final");
             kLine = SL("t_line"); kMoonV = SL("e_moonv"); kChip = SL("e_chip"); kRover = SL("t_rover"); kOre = SL("t_ore"); kVein = SL("t_vein"); kSpot = SL("t_spot"); kIce = SL("t_ice"); kCryst = SL("t_cryst"); kComet = SL("t_comet"); kRelic = SL("e_relic"); kWeapVal = SL("y_weapval"); kHoleVal = SL("y_holeval");
+            kSalvo = SL("h_salvo"); kSalvoGate = SL("h_salvogate"); kMarkHop = SL("h_markhop"); kMarkChain = SL("h_markchain"); kMarkDrone = SL("h_markdrone");
             for (int w = 1; w < kWPow.Length; w++) kWPow[w] = WPowNode[w] != null ? SL(WPowNode[w]) : 0;
             double care = 1; for (int p = 0; p < PlanetCare.Length; p++) care *= Math.Pow(PlanetCareK[p], SL(PlanetCare[p]));
             // 🌳 세분화 뒤 단계 — 위력 ×1.08 · 증폭 ×1.06 · 출력 증폭 ×1.05 (11-13 · 옛 단계는 덧셈 그대로)
@@ -81,13 +83,14 @@ namespace SalvageRun.Orbit.Sim
         // ───────── 판 안 상태 (SweepRun 은 안 고친다 — 판 시작에 비운다)
         double skLastAmt; int skLastCat, skLastSrc;
         double skChaseT, skArriveT, skDroneGateT; int skArriveN, skGatesAlive = 3; bool skCellUsed;
-        void SkillRunStart() { SkMarkDirty(); SkCache(); skLastAmt = 0; skChaseT = 0; skArriveT = 0; skArriveN = 0; skDroneGateT = 1; skCellUsed = false; skGatesAlive = 3; }
+        void SkillRunStart() { SkMarkDirty(); SkCache(); skLastAmt = 0; skChaseT = 0; skArriveT = 0; skArriveN = 0; skDroneGateT = 1; skCellUsed = false; skGatesAlive = 3; mSalvoN = 0; mSalvoT = 0; HopFrom = HopTo = null; mLost = null; }
         /// <summary>새 행성 도착 (TraitStart 가 판 도중에 불리면) — 잔해가 깔린 뒤 쏘도록 조금 늦춘다</summary>
         void SkillArrive() { SkCache(); if (kArrive > 0) { skArriveN = kArrive; skArriveT = 0.35; } }
 
         void SkillTick(double dt)
         {
             var r = R; if (r == null || r.over) return;
+            ManualTick(dt);   // 🖱 11-14 손 조작 연계
             if (skChaseT > 0) skChaseT -= dt;
             if (skArriveN > 0 && (skArriveT -= dt) <= 0)
             {   // 도착 포격 — 띠 아무 곳 잔해에 궤도 포격 한 발씩
@@ -131,6 +134,7 @@ namespace SalvageRun.Orbit.Sim
                 if (kHoleGate > 0 && cat == 11) k += 0.40 * kHoleGate;                                   // 블랙홀 공성
             }
             if (cat >= 1 && cat < kWPow.Length && kWPow[cat] > 0) k += 0.25 * kWPow[cat];               // 보조 무기 전용 위력
+            if (src == 1 && kMarkDrone > 0 && d == R.markJ) k += MarkDroneDmg * kMarkDrone;   // 🖱 11-14 표식 집결 — 표식 잔해 드론 피해
             if (src == 1 && kDroneCrit > 0 && Rnd() < Crit * (0.2 + 0.2 * kDroneCrit)) k += CritX - 1;   // 드론 치명타
             if (k <= 0 && extra <= 0) return;
             double raw = amt * k + extra; if (raw < 1 && Rnd() >= raw) return;
@@ -146,6 +150,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R; if (r == null) return;
             SkCache();
+            ManualKill(d);   // 🖱 11-14 표식 기폭 · 이어 붙기 (관문 포함)
             if (d.sig == GateSig)
             {
                 if (GateMulti && GateOthers(d) > 0) return;                                             // 셋 중 하나 — 끝난 게 아니다
