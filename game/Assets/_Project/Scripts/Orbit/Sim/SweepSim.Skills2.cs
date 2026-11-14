@@ -204,14 +204,14 @@ namespace SalvageRun.Orbit.Sim
         {
             switch (id)
             {
-                case "c_pow": return Loc.T("13단계부터 화력 ×1.08 (단계마다)");
-                case "c_spd": return Loc.T("8단계부터 화력 ×1.06 (단계마다)");
-                case "c_rad": return Loc.T("9단계부터 모든 범위 +2% (단계마다)");
-                case "e_val": return Loc.T("11단계부터 값 ×1.05 (단계마다)");
-                case "m2_pow": return Loc.T("5단계부터 화력 ×1.05 (단계마다)");
-                case "m2_rate": return Loc.T("5단계부터 발사 간격 −3% (단계마다)");
-                case "m2_lens": return Loc.T("5단계부터 굵기 +3 (단계마다)");
-                case "m2_fuel": return Loc.T("5단계부터 연료 +2.5% (단계마다)");
+                case "c_pow": return Loc.T("13단계부터 피해 ×1.08씩");
+                case "c_spd": return Loc.T("8단계부터 피해 ×1.06씩");
+                case "c_rad": return Loc.T("9단계부터 모든 범위 +2%씩");
+                case "e_val": return Loc.T("11단계부터 잔해 값 ×1.05씩");
+                case "m2_pow": return Loc.T("5단계부터 피해 ×1.05씩");
+                case "m2_rate": return Loc.T("5단계부터 발사 간격 −3%씩");
+                case "m2_lens": return Loc.T("5단계부터 굵기 +3씩");
+                case "m2_fuel": return Loc.T("5단계부터 연료 +2.5%씩");
             }
             return null;
         }

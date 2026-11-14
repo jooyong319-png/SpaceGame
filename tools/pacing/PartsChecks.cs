@@ -43,7 +43,7 @@ static class PartsChecks
         Check(Math.Abs(V(Id("테슬라 코일"), "whip") - 0.3 * 1.5) < 1e-9 && Math.Abs(V(Id("집속탄 사출구"), "blast") - 0.10 * 2.5) < 1e-9, "Tesla · Cluster old value");
         Check(Math.Abs(V(Id("저격 조준기"), "rad") + 0.30) < 1e-9 && V(Id("저격 조준기"), "snipe") > 0 && V(Id("폭주 엔진"), "rampage") > 0 && V(Id("도탄 사출구"), "ricochet") > 0, "rule parts still on");
         // 진열 부품 — 옛 실제 값에서 크게 안 벗어남 (반올림만) · % 값은 5 단위
-        Check(Math.Abs(V(Id("이온 추진기"), "dmg") - 0.60) < 1e-9 && Math.Abs(V(Id("쌍발 사출구"), "dbl") - 0.50) < 1e-9 && Math.Abs(V(Id("삼연발 포탑"), "dbl") - 1.0) < 1e-9, "rounded finals");
+        Check(Math.Abs(V(Id("고출력 엔진"), "dmg") - 0.60) < 1e-9 && Math.Abs(V(Id("쌍발 사출구"), "dbl") - 0.50) < 1e-9 && Math.Abs(V(Id("쌍열 포탑"), "dbl") - 1.0) < 1e-9, "rounded finals");
         Check(Math.Abs(V(Id("핵융합 엔진"), "dmg") - 0.90) < 1e-9 && Math.Abs(V(Id("핵융합 엔진"), "fuel") - 18) < 1e-9, "Fusion Engine unchanged");
         var pctKeys = new HashSet<string> { "dmg", "spd", "rad", "crit", "dbl", "drone", "val", "vault", "wproc", "chill", "frz", "vgain", "vfocus", "gate" };
         for (int i = 0; i < Parts.Defs.Length; i++)
@@ -53,7 +53,7 @@ static class PartsChecks
         }
 
         // 합치기 · 고치기
-        int charm = Id("전기 부적");
+        int charm = Id("무기 부적");
         Check(Math.Abs(V(charm, "wproc") - 0.25) < 1e-9 && V(charm, "whip") == 0 && V(charm, "shockp") == 0, "Electric Charm = sub-weapon proc +25%");
         int frost = Id("서리 결정");
         Check(V(frost, "chill") > 0 && V(frost, "frz") > 0 && !Parts.Retired(frost), "Frost Crystal remains");
@@ -62,7 +62,7 @@ static class PartsChecks
             var d = Parts.Defs[Id(n)];
             foreach (var v in d.v) Check(v >= 0, "no cost left on " + n);
         }
-        Check(V(Id("방패 선체"), "fuel") >= V(Id("보강 선체"), "fuel") - 1e-9, "Shield Hull >= Reinforced Hull");
+        Check(V(Id("방패 선체"), "fuel") >= V(Id("연료 선체"), "fuel") - 1e-9, "Shield Hull >= Reinforced Hull");
         Check(V(Id("금맥 탐지기"), "att") == 0 && V(Id("금맥 탐지기"), "vault") > 0, "Gold Vein: att → vault");
 
         // 계열 칩 — 실제 계열 키 기준
@@ -73,13 +73,13 @@ static class PartsChecks
         Check(SweepSim.PartFam(charm) == SweepSim.FamShock, "shock family");
         Check(SweepSim.PartFam(Id("블랙홀 코일")) == SweepSim.FamHole, "hole family");
         Check(SweepSim.PartFam(Id("고철 감정기")) == SweepSim.FamMoney, "money family");
-        Check(SweepSim.PartFam(Id("공명 선체")) == SweepSim.FamDrone, "drone family first");
+        Check(SweepSim.PartFam(Id("드론 선체")) == SweepSim.FamDrone, "drone family first");
 
         // 새 부품 — 최종 값 그대로 (등급 배수 안 곱함)
-        Check(Math.Abs(V(Id("예열 엔진"), "dmg") - 0.10) < 1e-9, "Warm-up Engine dmg 10%");
+        Check(Math.Abs(V(Id("개량 엔진"), "dmg") - 0.10) < 1e-9, "Warm-up Engine dmg 10%");
         Check(Math.Abs(V(Id("터보 엔진"), "dmg") - 0.15) < 1e-9 && Math.Abs(V(Id("터보 엔진"), "fuel") - 2) < 1e-9, "Turbo Drive final values");
         Check(Parts.Defs[Id("중력 선체")].rar == 3 && Parts.Defs[Id("중력 선체")].slot == 2, "hull legendary exists");
-        Check(Math.Abs(V(Id("금고 추적기"), "vault") - 1.5) < 1e-9, "Vault Tracker final");
+        Check(Math.Abs(V(Id("금고 탐지기"), "vault") - 1.5) < 1e-9, "Vault Tracker final");
 
         // 2단계 — 칸마다 8개 = 일반 2 · 희귀 3 · 영웅 2 · 전설 1
         var want = new[] { 2, 3, 2, 1 };
@@ -90,7 +90,7 @@ static class PartsChecks
         }
 
         // 2단계 새 키 여섯 — 칸 · 등급 · 그림 번호(맨 뒤) · 효과
-        var six = new (string n, int slot, int rar, string k)[] { ("전탄 축전기", 0, 1, "vgain"), ("공성 엔진", 0, 2, "gate"), ("장갑 관통탄", 1, 1, "pierce"), ("집중 조준기", 1, 2, "vfocus"), ("표식 레이더", 3, 1, "mkdmg"), ("현상금 수첩", 4, 1, "mkval") };
+        var six = new (string n, int slot, int rar, string k)[] { ("전탄 축전기", 0, 1, "vgain"), ("관문 엔진", 0, 2, "gate"), ("장갑 관통탄", 1, 1, "pierce"), ("집중 조준기", 1, 2, "vfocus"), ("표식 레이더", 3, 1, "mkdmg"), ("현상금 수첩", 4, 1, "mkval") };
         for (int i = 0; i < six.Length; i++)
         {
             int id = Id(six[i].n); var d = Parts.Defs[id];
@@ -102,7 +102,7 @@ static class PartsChecks
             int n = 0; for (int i = 0; i < Parts.Defs.Length; i++) if (!Parts.Retired(i) && SweepSim.PartFam(i) == f) n++;
             Check(n >= 1, $"family {f} has {n} live parts");
         }
-        Check(!Parts.Retired(Id("연쇄 장약 선체")) && SweepSim.PartFam(Id("연쇄 장약 선체")) == SweepSim.FamBlast, "blast family part is live");
+        Check(!Parts.Retired(Id("장약 선체")) && SweepSim.PartFam(Id("장약 선체")) == SweepSim.FamBlast, "blast family part is live");
         {   // 전탄 부품은 전탄을 열어야 진열 · 전탄 축전기 = 충전 +30%
             var v = new SweepSim(null, null, 5); v.S.planets = SweepSim.AllPlanets;
             Check(!v.PartUseful(Id("전탄 축전기")) && !v.PartUseful(Id("집중 조준기")), "volley parts hidden before volley");
@@ -129,7 +129,7 @@ static class PartsChecks
             Check(Math.Abs(mk0 - plain * 1.25) <= 2 && Math.Abs(mk1 - plain * 1.65) <= 2, $"Mark Radar: ×1.25 → ×1.65 ({plain} · {mk0} · {mk1})");
             m.R.markJ = null;
             var g = m.GateJunk; Check(g != null && m.GateReady, "gate up");
-            int g0 = Dealt(g); m.S.parts[0] = Id("공성 엔진"); int g1 = Dealt(g); int pj = Dealt(j); m.S.parts[0] = -1;
+            int g0 = Dealt(g); m.S.parts[0] = Id("관문 엔진"); int g1 = Dealt(g); int pj = Dealt(j); m.S.parts[0] = -1;
             Check(g0 > 0 && Math.Abs(g1 - g0 * 1.3) <= 2, $"Siege Engine: gate damage +30% ({g0} → {g1})");
             Check(pj == plain, "Siege Engine: debris unchanged");
             j.att = Att.Armor; int ar0 = Dealt(j); m.S.parts[1] = Id("장갑 관통탄"); int ar1 = Dealt(j); m.S.parts[1] = -1; j.att = Att.None;
@@ -150,20 +150,20 @@ static class PartsChecks
         }
 
         // 설명 — 한 줄에 하나 · 지워진 시스템 · 긴 줄표 · 옛 말 없음
-        var banned = new[] { "냉동선", "레이저선", "증권", "주식", "배당", "수수료", "—", "드론 몫", "모든 값", "크기 +", "한 발 더", "확률로", "공격 간격" };
+        var banned = new[] { "냉동선", "레이저선", "증권", "주식", "배당", "수수료", "—", "드론 몫", "모든 값", "크기 +", "추가 발사", "화력", "확률로", "공격 간격" };
         for (int i = 0; i < Parts.Defs.Length; i++)
         {
             var fx = Parts.Fx(i); Check(fx.Length > 0, "lines " + Parts.Defs[i].name);
             foreach (var ln in fx)
             {
-                Check(!ln.text.Contains(" · ") || ln.text.Contains("레일건") || ln.text.Contains("보급선") || ln.text.Contains("화력 · 값"), "one effect per line: " + ln.text);
+                Check(!ln.text.Contains(" · ") || ln.text.Contains("레일건") || ln.text.Contains("보급선") || ln.text.Contains("피해 · 잔해 값"), "one effect per line: " + ln.text);
                 foreach (var b in banned) Check(!ln.text.Contains(b), $"banned '{b}' in {Parts.Defs[i].name}: {ln.text}");
                 Check(!ln.text.EndsWith("+0%") && !ln.text.Contains("{"), "formatted " + ln.text);
             }
         }
         Check(Parts.Fx(Id("저격 조준기"))[1].bad, "Sniper cost line is red");
         Check(Parts.Fx(Id("블랙홀 코일"))[0].text.Contains("→"), "hole shows before → after");
-        Check(Parts.Fx(Id("이온 추진기"))[0].text == "화력 +60%", "Ion Thruster shows the written value");
+        Check(Parts.Fx(Id("고출력 엔진"))[0].text == "피해 +60%", "Ion Thruster shows the written value");
         Check(Parts.Fx(Id("집중 조준기")).Length == 2 && Parts.Fx(Id("집중 조준기"))[1].bad, "Focus Sight cost line is red");
         Check(Parts.Fx(Id("표식 레이더"))[0].text == "표식 피해 ×1.25 → ×1.65", "Mark Radar before → after");
         Console.WriteLine($"   부품 손질 검사 {count}개 통과 (진열 · 보상 {seen}장)");

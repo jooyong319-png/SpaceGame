@@ -89,15 +89,12 @@
 크기 +20% (집게 원 · 레이저 굵기 · 번개 거리)	Size +20% (claw circle · laser width · lightning reach)
 고속 사출구	Rapid Muzzle
 화력 +8%	Firepower +8%
-삼연발 포탑	Triple Turret
 60% 확률로 한 발 더 · 화력 +10%	60% chance of an extra shot · Firepower +10%
 치명 조준경	Crit Scope
 치명 +8%	Crit +8%
-보강 선체	Reinforced Hull
 연료 +3초	Fuel +3s
 흡착 선체	Magnetic Hull
 드론 몫 +25%	Drone earnings +25%
-경량 선체	Light Hull
 화력 +6% · 연료 −1초	Firepower +6% · Fuel −1s
 블랙홀 코일	Black Hole Coil
 블랙홀 확률 +0.6%	Black hole chance +0.6%
@@ -118,11 +115,9 @@
 연쇄 보너스 상한 +100 (최대 ×2.5)	Chain bonus cap +100 (up to ×2.5)
 황금 나사	Golden Screw
 모든 값 +15% · 화력 +10%	All values +15% · Firepower +10%
-이온 추진기	Ion Thruster
 화력 +25%	Firepower +25%
 산탄 사출구	Scatter Muzzle
 45% 확률로 한 발 더 · 크기 +15%	45% chance of an extra shot · Size +15%
-공명 선체	Resonant Hull
 드론 몫 +40% · 블랙홀 확률 +0.8%	Drone earnings +40% · Black hole chance +0.8%
 금맥 탐지기	Gold Detector
 모든 값 +15% · 부착물 +50%	All values +15% · Attachments +50%
@@ -186,78 +181,49 @@
 금고 위성 행렬 통과 · 놓치기 전에	A line of vault satellites passes · get them before they leave
 오른쪽 위에 파편 60개 · 폭탄 위성 섞임	Sixty fragments top right · bomb satellites mixed in
 빔 위력	Beam Power
-1회 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴	Damage per hit +1 (per level) · break tough debris in fewer hits
 빔 범위	Beam Range
-빔이 점에서 원으로 · 반지름 25, 단계마다 +5 · 원 안을 한꺼번에 타격	The beam becomes a circle, not a point · radius 25, +5 per level · everything inside is hit
-빔 증폭	Beam Boost
-빔 화력 +10% (단계마다)	Beam firepower +10% (per level)
+피해 증폭	Damage Boost
 연료 탱크	Fuel Tank
-연료 용량 +3% (단계마다) · 쏠 수 있는 양 · 판 길이 증가	Fuel capacity +3% (per level) · more shots · longer runs
 치명타	Critical Hit
-치명 확률 +5% (단계마다) · 치명이면 피해 ×3	Crit chance +5% (per level) · crits deal ×3 damage
 한 발 더	Extra Shot
-쏠 때 10% 확률로 같은 자리에 한 발 더 (단계마다 +10%) · 연료는 한 발 값만	10% chance to fire again at the same spot (+10% per level) · costs fuel only once
 견인 빔	Tractor Beam
 조준점 둘레(단계마다 +20)의 작은 조각을 끌어당김	Pulls small scrap around the aim point (+20 range per level)
 과부하	Overdrive
 연료가 5초 남으면 공격 속도 2배	Fires twice as fast when 5 seconds of fuel remain
 드론 격납고	Drone Bay
-드론 해금 · 첫 칸 2대, 이후 단계마다 1대씩 추가 · 한 번에 부서지는 잔해를 자동으로 파괴	Unlocks drones · two at first, +1 per level · auto-break debris destroyed in one hit
 드론 속도	Drone Speed
-드론 수집 간격 −10% (단계마다)	Drone pickup interval −10% (per level)
 드론 거리	Drone Reach
-드론 탐색 거리 80, 단계마다 +15	Drone search range 80, +15 per level
 드론 수거	Drone Salvage
-드론이 부순 잔해 값 +25% (단계마다)	Debris broken by drones is worth 25% more (per level)
 신호 증폭	Signal Boost
-신호기 잔해 등장 · 부수면 드론이 그쪽으로 집결 · 3초, 단계마다 +2초	Beacon debris appears · breaking one draws drones to it · 3s, +2s per level
 드론 등급	Drone Grade
-드론이 더 큰 잔해도 한 번에 수집 · 조각 → 죽은 위성 → 금고 위성 → 로켓 동체	Drones collect bigger debris in one hit · scrap → dead satellite → vault satellite → rocket body
 급유 드론	Refuel Drone
-드론이 부순 잔해에서 연료를 주워 옴 · 6% 확률로 연료 +0.5초 (단계마다 +6%)	Drones scavenge fuel from what they break · 6% chance of +0.5s fuel (+6% per level)
-편대	Formation
 드론이 한 번에 2개씩 공격	Drones hit two targets at once
 드론 공장	Drone Factory
-드론 +1대 (단계마다)	+1 drone (per level)
 블랙홀	Black Hole
-공격 시 가끔 블랙홀이 자동으로 열려 둘레 잔해를 흡수한 뒤 폭발 · 단계마다 더 자주	Firing sometimes opens a black hole that pulls in nearby debris, then bursts · more often per level
 연료 보급	Fuel Supply
 판마다 연료 보급선이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Each run a fuel supply ship circles the orbit (+1 per level) · aim at it for +4s fuel before it vanishes
-블랙홀 빈도	Black Hole Rate
-블랙홀이 열리는 확률 +0.25% (단계마다)	Black hole chance +0.25% (per level)
 흡입 반경	Pull Radius
-블랙홀 흡수 범위 260, 단계마다 +30 · 큰 잔해 · 장갑판은 가운데서 갈려 나감	Black hole pull range 260, +30 per level · large wrecks and armor get ground down in the middle
 블랙홀 용량	Black Hole Capacity
 블랙홀이 터지기 전까지 삼킬 수 있는 잔해 40개 → 단계마다 +15개	Debris a black hole can swallow before bursting: 40, +15 per level
 흡입 세기	Pull Strength
-흡수력 +25% (단계마다) · 먼 잔해도 빠르게 끌려옴	Pull force +25% (per level) · distant debris comes in faster
 폭발 반경	Blast Radius
-모든 폭발(블랙홀 · 무기 · 폭탄) 범위 +15% (단계마다)	All explosions (black hole · weapons · bombs) +15% radius (per level)
 폭발 번짐	Blast Spread
-무기 폭발(기뢰 · 분열탄 · 번개 각성 …)이 옆으로 또 터질 확률 +7% · 번지는 한도 +15 (단계마다)	Weapon blasts (mines · cluster · lightning awakening …) +7% chance to set off another · spread limit +15 (per level)
 압축 보너스	Compression Bonus
-블랙홀이 많이 삼킬수록 폭발 값 증가 · 하나마다 +2%, 단계마다 +1.2% 추가 · 최대 ×3	The more a black hole swallows, the more its burst pays · +2% per item, +1.2% more per level · up to ×3
 궤도 확장	Wider Orbit
 궤도 폭 +10% (단계마다) · 잔해도 그만큼 증가	Orbit width +10% (per level) · and that much more debris
 고철 시세	Scrap Market
 부순 것 값 ×1.25 (단계마다 곱한다) · 지구에선 한 칸, 관문을 부술 때마다 한 칸 더	Debris value ×1.25 (multiplies per level) · one level on Earth, one more per gate broken
 금고 감별	Vault Spotting
 금고 위성이 나올 확률 +50% (단계마다)	Vault satellite chance +50% (per level)
-금고 위성 +50% (단계마다) · 2배 넘으면 금고 값으로	Vault satellites +50% per level · above 2×, vault value goes up instead
 부착물 감별	Attachment Spotting
-잔해에 금고 상자 · 기폭 장치 같은 부착물이 붙을 확률 +40% (단계마다)	Chance of attachments like strongboxes and detonators +40% (per level)
 의뢰 게시판	Job Board
 출동마다 의뢰 카드 · 성공 시 판 수입 증가 · 단계마다 보상 +10%	A job card every run · complete it for bonus income · reward +10% per level
 청구서 협상	Bill Negotiation
-청구서 기한 +1판 (단계마다)	Bill due date +1 run (per level)
 제보망	Tip Network
 블랙박스(특종) 나올 확률 +10% (단계마다)	Black box (scoop) chance +10% (per level)
 적금	Savings
-판이 끝날 때 가진 오르브에 이자 2% (단계마다) · 한 판 벌이만큼까지	2% interest on your orbs at the end of each run (per level) · up to one run's earnings
 상환 조절	Repayment Control
-판 벌이에서 빚 갚는 데 떼 가는 몫 30% → 20%	Share of run earnings taken for debt 30% → 20%
 중고 거래	Used Parts
-정비고 모든 칸 값 −5%	All Workshop nodes −5% cost
 증권 계좌	Brokerage Account
 궤도 증권 해금 — 조종실에서 거래, 출동 중엔 S로 시세 확인	Opens the Orbit Exchange · trade in the cockpit · press S during a run to view prices
 개미의 기도	Ant's Prayer
@@ -268,21 +234,12 @@
 내 종목에 걸릴 나쁜 속보 회피 (60 · 70 · 80%)	Dodge bad news hitting your stocks (60 · 70 · 80%)
 큰손 계좌	Whale Account
 수수료 감소 · 배당 추가	Lower fees · added dividends
-달 궤도 해금 · 값 ×3 · 느린 궤도 · 금고 위성 많음	Unlocks lunar orbit · value ×3 · slow orbit · many vault satellites
-화성 궤도 · 값 ×9 · 모래 폭풍 · 큰 잔해	Mars orbit · value ×9 · dust storms · large wrecks
-목성 궤도 · 값 ×81 · 안쪽으로 모으는 중력 · 장갑판	Jupiter orbit · value ×81 · gravity pulls inward · armor plates
-토성 궤도 · 값 ×243 · 두 겹 고리 · 케이블 망	Saturn orbit · value ×243 · double rings · cable nets
-화성과 목성 사이 소행성대 · 값 ×27 · 단단한 암석 · 광석	The belt between Mars and Jupiter · value ×27 · hard rock · ore
-천왕성 궤도 · 값 ×729 · 옆으로 누운 궤도 · 얼음 결정	Uranus orbit · value ×729 · sideways orbit · ice crystals
-해왕성 궤도 · 값 ×2187 · 초속 폭풍 · 무거운 잔해	Neptune orbit · value ×2187 · supersonic storms · heavy debris
-태양계 끝 카이퍼 벨트 · 값 ×6561 · 고대 탐사선 · 혜성	The Kuiper Belt at the system's edge · value ×6561 · ancient probes · comets
 ✦ 과충전 포신	✦ Overcharged Barrel
 화력 ×1.5 (단계마다 곱한다) (목성 항로 뒤)	Firepower ×1.5 (multiplies per level) (after Jupiter Route)
 ✦ 정밀 조준	✦ Precision Aim
 치명타 피해 ×3 → ×4 (목성 항로 뒤)	Crit damage ×3 → ×4 (after Jupiter Route)
 ✦ 연료 탱크 증설	✦ Extended Fuel Tank
 연료 +25% (목성 항로 뒤)	Fuel +25% (after Jupiter Route)
-✦ 드론 공장 확장	✦ Drone Factory Expansion
 드론이 부순 잔해 값 ×1.5 (목성 항로 뒤)	Debris broken by drones ×1.5 value (after Jupiter Route)
 ✦ 드론 증원	✦ Drone Reinforcements
 드론 +2대 (목성 항로 뒤)	+2 drones (after Jupiter Route)
@@ -318,14 +275,9 @@
 부품 거래	Parts Trade
 부품 가게 해금 — 청구서 두 장마다 떠돌이 상인이 들름 · 부품 칸 5개에 구매해서 장착 · 출동하면 떠남	Parts shop · a merchant visits every two bills · parts for five slots · leaves when you launch
 ◆ 과열 사격	◆ Overheat Fire
-모든 무기 화력 +40% · 대신 연료 −15%	All weapon firepower +40% · but fuel −15%
 ◆ 벌떼	◆ Swarm
-드론 +4대 · 대신 드론이 부순 값 −25%	+4 drones · but drone earnings −25%
 ◆ 쌍둥이 블랙홀	◆ Twin Black Hole
-블랙홀이 터지면 그 자리에 한 번 더 열림 · 대신 열리는 확률 −30%	A burst black hole opens once more on the spot · but opening chance −30%
 ◆ 큰손	◆ Big Spender
-모든 값 +25% · 대신 청구서 +10%	All values +25% · but bills +10%
-◆ 궤도 공명	◆ Orbital Resonance
 행성 값 배수 +15% · 대신 잔해 체력 +20%	Planet value multiplier +15% · but debris HP +20%
 ◆ 무기 공명	◆ Weapon Resonance
 모든 무기의 발동 확률 ×1.5	Trigger chance of all weapons ×1.5
@@ -335,7 +287,6 @@
 ★ 1면 조작	★ Front Page Rigging
 출동이 끝나면 궤도일보 1면을 둘 중 선택 · 고른 기사가 주가에 영향	After a run, pick tomorrow's Orbit Daily front page from two · the story moves prices
 ★ 빚쟁이의 근성	★ Debtor's Grit
-빚이 많을수록 화력 증가 (최대 +15%)	The more debt, the higher your firepower (up to +15%)
 ★ 운석 호출	★ Meteor Call
 잔해 80개 파괴마다 운석 낙하 · 대폭발 · 궤도일보 1면 · 연료공사 주가 ↓	Every 80 pieces destroyed: meteor strike · huge blast · front page news · Fuel Corp stock ↓
 ★ 중력 새총	★ Gravity Slingshot
@@ -345,19 +296,15 @@
 ★ 떠돌이 소행성	★ Rogue Asteroid
 가끔 소행성 출현 · 부수면 코어(40%) 또는 오르브 뭉치	Sometimes an asteroid drifts in · break it for a core (40%) or a wad of orbs
 ★ 황금 잔해	★ Golden Debris
-가끔 금빛 잔해 출현 · 값 ×3 · 부수면 공짜 즉석 복권 (한 판 3장까지)	Golden debris sometimes appears · value ×3 · breaking one gives a free scratch ticket (up to 3 per run)
 ★ 연타 장인	★ Rapid Tapper
 0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화	Each re-press within 0.3s adds +3% firepower (up to +30%) · resets after 1s released
 진공 청소기	Vacuum
 공격 시 8% · 조준점에 소용돌이, 0.7초 동안 흡수 · 삼킨 잔해 값 +30%	8% on attack · a vortex at the aim point sucks for 0.7s · swallowed debris +30% value
 진공 청소기 강화	Vacuum Upgrade
-첫 칸: 확률 ×1.5 · 소용돌이 +30% / 둘째 칸: 삼킨 것 값 +60%	First: chance ×1.5 · vortex +30% / Second: swallowed value +60%
 진공 청소기 각성	Vacuum Awakening
-가득 차면(25개) 압축 고철탄을 조준점에 발사	When full (25), fires a compressed scrap shell at the aim point
 기뢰	Mine
 공격 시 8% · 조준점에 기뢰 설치 · 잔해가 지나가면 폭발 (3개까지)	8% on attack · drops a mine at the aim point · boom when debris passes (up to 3)
 기뢰 강화	Mine Upgrade
-첫 칸: 확률 ×1.5 · 기뢰 +2 / 둘째 칸: 폭발 반경 +40%	First: chance ×1.5 · +2 mines / Second: blast radius +40%
 기뢰 각성	Mine Awakening
 기뢰끼리 레이저 울타리로 연결	Mines link up with laser fences
 냉동 빔	Freeze Beam
@@ -375,41 +322,27 @@
 자석 펄스	Magnet Pulse
 공격 때 5% · 주변 잔해를 한 점으로 끌어모은 뒤 쾅	5% on attack · pulls nearby debris into one point, then boom
 자석 펄스 강화	Magnet Pulse Upgrade
-첫 칸: 확률 ×1.5 · 끌림 반경 +40% / 둘째 칸: 모인 만큼 큰 폭발	First: chance ×1.5 · pull radius +40% / Second: bigger blast the more it gathers
 자석 펄스 각성	Magnet Pulse Awakening
 모인 자리에 블랙홀 생성	A black hole opens where debris gathered
 레일건	Railgun
 공격 시 4% · 한 줄 관통, 매우 강하고 장갑도 관통	4% on attack · pierces a whole line, hits very hard and goes through armor
 레일건 강화	Railgun Upgrade
-첫 칸: 확률 ×1.5 / 둘째 칸: 뚫을수록 +15%	First: chance ×1.5 / Second: +15% per target pierced
 레일건 각성	Railgun Awakening
-띠 끝에서 튕겨 한 번 더 발사	Bounces off the end and fires once more
 ◆ 교차: 사격 통제	◆ Cross: Fire Control
-모든 무기 치명 +10% · 치명타는 ×4 (청소선 × 무기고)	All weapons crit +10% · crits deal ×4 (Sweeper × Arsenal)
 ◆ 교차: 드론 사수	◆ Cross: Drone Gunner
-드론 공격으로도 블랙홀 · 내부자 거래 발동 · 드론 피해 ×2 (무기고 × 드론)	Drone shots also open black holes and trigger insider trading · drone damage ×2 (Arsenal × Drones)
-◆ 교차: 블랙홀 견인	◆ Cross: Black Hole Tow
-블랙홀이 열려 있는 동안 드론 속도 2배 (드론 × 블랙홀)	Drones are twice as fast while a black hole is open (Drones × Black Hole)
 ◆ 교차: 파산 보험	◆ Cross: Bankruptcy Insurance
-파산 시 오르브의 10%와 가장 좋은 부품 하나를 다음 대로 승계 (블랙홀 × 경영)	On bankruptcy, carry 10% of your orbs and your best part to the next company (Black Hole × Business)
 ◆ 교차: 행성 투자	◆ Cross: Planet Investing
 ◆ 교차: 궤도 폭격	◆ Cross: Orbital Bombardment
 ✦ 화력 증폭	✦ Firepower Amp
-모든 무기 화력 +10% (단계마다 · 5단계)	All weapon firepower +10% (per level · 5 levels)
 ✦ 드론 증폭	✦ Drone Amp
-드론이 부순 잔해 값 +10% (단계마다 · 5단계)	Debris broken by drones +10% value (per level · 5 levels)
 ✦ 블랙홀 증폭	✦ Black Hole Amp
-블랙홀 확률 +0.2% (단계마다 · 5단계)	Black hole chance +0.2% (per level · 5 levels)
 ✦ 시세 증폭	✦ Market Amp
-모든 값 +8% (단계마다 · 5단계)	All values +8% (per level · 5 levels)
 ✦ 궤도 증폭	✦ Orbit Amp
-행성 값 배수 +5% (단계마다 · 5단계)	Planet value multiplier +5% (per level · 5 levels)
 레이저 특화	Laser Mastery
 태우는 점 +20% · 위력 +15% · 3단계: 태운 자리가 가끔 폭발	Burn spot +20% · power +15% · level 3: burned spots sometimes explode
 번개 특화	Lightning Mastery
 튀는 수 +2	+2 jumps
 진공 청소기 특화	Vacuum Mastery
-흡입 원 +20% · 삼킨 것 값 +20%	Suction circle +20% · swallowed value +20%
 기뢰 특화	Mine Mastery
 기뢰 +1개 · 폭발 +15%	+1 mine · blast +15%
 냉동 빔 특화	Freeze Beam Mastery
@@ -417,22 +350,16 @@
 분열탄 특화	Cluster Bomb Mastery
 파편 +2	+2 fragments
 자석 펄스 특화	Magnet Pulse Mastery
-끄는 범위 +20%	Pull range +20%
 레일건 특화	Railgun Mastery
 사거리 +120 · 3단계: 한 줄 더	Range +120 · level 3: one more line
 복권 단골	Lottery Regular
 판마다 즉석 복권 +2장 (단계마다)	+2 scratch tickets per run (per level)
 행운의 긁개	Lucky Scratcher
 즉석 복권 당첨 확률 +50% (단계마다)	Scratch ticket win chance +50% (per level)
-첫 장은 공짜	First One's Free
-판마다 즉석 복권 두 장이 공짜	Two free scratch tickets per run
 잭팟	Jackpot
 즉석 복권 돈 당첨 ×3 · 둘이 같으면 표값 두 배	Scratch ticket cash prizes ×3 · a pair pays twice the ticket price
 🚀 전탄 발사	🚀 Full Salvo
 출동 중 게이지가 차면 Space · 계기판 단추 · 보유한 무기 전부 동시 발사. 단계마다 더 오래 · 더 촘촘히 · 게이지 충전 빨라짐 (무기 2개부터)	During a run, fill the gauge and press Space or the console button · all weapons fire at once. Each level: longer · denser · faster recharge (needs two weapons)
-태양계 바깥 얼음 혜성 떼 · 값 ×19683 · 단단하고 느림	Icy comet swarms beyond the system · value ×19683 · tough and slow
-태양풍이 부딪히는 경계 · 값 ×59049 · 출렁이는 잔해	Where the solar wind hits the edge · value ×59049 · debris sways
-태양 빛이 닿지 않는 곳 · 값 ×177147 · 드문드문 · 가장 비쌈	Beyond the sunlight · value ×177147 · sparse · the most valuable
 집게 빔	Claw Beam
 청소기	Vacuum
 자석	Magnet
@@ -474,13 +401,13 @@
 모든 무기 피해 +8%	All weapon damage +8%
 연료 용량 +5%	Fuel capacity +5%
 범위	Range
-주 무기 범위 +4%	Main weapon range +4%
+주포 범위 +4%	Main gun range +4%
 시작 오르브	Starting Orbs
 새 회사 시작 오르브 +60	Starting orbs +60 per company
 행운	Luck
 치명타 확률 +3%	Crit chance +3%
 시세	Market Value
-모든 값 +6%	All values +6%
+잔해 값 +6%	Debris value +6%
 청구 기한	Bill Deadline
 첫 청구서 기한 +1판	First bill due +1 run
 대출 한도	Loan Limit
@@ -503,11 +430,9 @@
 작살선	Harpoon Ship
 작살	Harpoon
 이어 튀기	Ricochet
-조준점 가까운 잔해부터 맞히고 꺾여 날아 다음 잔해로 이어 튀는 작살 · 튈수록 약해짐. 모여 있는 잔해에 강함	A homing harpoon hits the debris nearest your aim, then veers to the next one and the next · weaker with each hop. Strong against clusters.
 전격선	Tesla Ship
 전기 구체	Electric Orb
 지지기	Zap
-조준점으로 전기 구체 투척 · 날아가며 둘레 잔해에 번개, 도착하면 잠시 머문 뒤 폭발	Throws an electric orb at the aim point · zaps nearby debris in flight, lingers on arrival, then bursts
 미사일선	Missile Ship
 유도 미사일	Homing Missiles
 쫓기	Seek
@@ -519,7 +444,6 @@
 분열탄선	Cluster Ship
 분열 포탄	Cluster Shell
 흩뿌리기	Scatter
-포탄이 조준점에 떨어져 폭발 후 파편 4개로 분열 · 몰린 곳에 강함. 낙하 중 잔해가 움직임	A shell lands at the aim point, bursts and splits into four fragments · strong on clusters. Debris moves while it falls
 산탄 위력	Scatter Power
 알 하나 피해 +1 (단계마다) · 가까이 쏠수록 강함	Pellet damage +1 (per level) · stronger at close range
 산탄 퍼짐	Scatter Spread
@@ -527,35 +451,21 @@
 산탄 증폭	Scatter Boost
 산탄 화력 +10% (단계마다)	Scatter firepower +10% (per level)
 작살 위력	Harpoon Power
-작살 피해 +1 (단계마다) · 첫 방 ×2.5 · 튈 때마다 10%씩 약해짐	Harpoon damage +1 (per level) · first hit ×2.5 · weakens 10% per hop
 작살 튀기	Harpoon Ricochet
-튀는 수 +2 · 튀는 반경 +15 (단계마다) · 처음 3개, 먼 행성일수록 +1	Hops +2 · hop range +15 (per level) · starts at 3, +1 per farther planet
 작살 증폭	Harpoon Boost
-작살 화력 +10% (단계마다)	Harpoon firepower +10% (per level)
 미사일 위력	Missile Power
-미사일 한 발 피해 +1 (단계마다)	Damage per missile +1 (per level)
 탐지 범위	Lock Range
 조준점 둘레 고르는 범위 +10 (단계마다) — 세 단계마다 한 번에 한 발 더	Target search range around the aim point +10 (per level) · one more missile per volley every three levels
 미사일 증폭	Missile Boost
-미사일 화력 +10% (단계마다)	Missile firepower +10% (per level)
 서리 위력	Frost Power
-서리 피해 +1 (단계마다) · 언 잔해 피해 2배	Frost damage +1 (per level) · frozen debris takes double
 서리 원	Frost Circle
-서리 원 반지름 +6 (단계마다) · 처음 44	Frost circle radius +6 (per level) · starts at 44
 냉기 증폭	Cold Boost
-서리 화력 +10% (단계마다)	Frost firepower +10% (per level)
 포탄 위력	Shell Power
-포탄 · 파편 피해 +1 (단계마다)	Shell · fragment damage +1 (per level)
 파편 수	Fragment Count
-포탄 폭발 +5 (단계마다) · 세 단계마다 파편 하나 더 · 처음 넷	Shell blast +5 (per level) · one more fragment every three levels · starts at four
 분열 증폭	Cluster Boost
-포탄 화력 +10% (단계마다)	Shell firepower +10% (per level)
 전기 위력	Electric Power
-번개 · 터지는 피해 +1 (단계마다)	Lightning · burst damage +1 (per level)
 구체 크기	Orb Size
-번개가 닿는 범위 +10 · 터지는 범위 +8 (단계마다) · 세 단계마다 번개 한 줄 더	Lightning reach +10 · burst radius +8 (per level) · one more bolt every three levels
 전기 증폭	Electric Boost
-전기 화력 +10% (단계마다)	Electric firepower +10% (per level)
 금고 위성 2개	2 vault satellites
 로켓 동체 6개	6 rocket bodies
 조각 150개	150 scrap
@@ -1720,12 +1630,9 @@ han|종목은 여덟 개. 먼 항로가 열리면 새로 상장되는 것도 있
 즉석 복권 돈 당첨 ×3	Scratch ticket cash prizes ×3
 투시경	Peek Lens
 즉석 복권을 살 때 9칸 중 1칸이 미리 비침	When you buy a scratch ticket, 1 of the 9 boxes shows through
-즉석 복권 당첨 확률 +30% (단계마다)	Scratch ticket win chance +30% (per level)
 즉석 복권 1 · 2등 상금 ×3	Scratch ticket 1st and 2nd prizes ×3
 와일드 별	Wild Star
-즉석 복권 8% 확률로 한 칸이 ★ · 아무 그림으로 쳐 줌	8% chance a box is ★ · counts as any symbol
 다시 긁기	Scratch Again
-즉석 복권 꽝이면 25% 확률로 공짜 표 1장	25% chance of a free ticket when you lose
 꽝 · 다시 긁기! 공짜 표 1장	No luck · Scratch Again! 1 free ticket
  · 잭팟!	 · Jackpot!
 <size=10><color=#5a2050>와일드</color></size>	<size=10><color=#5a2050>Wild</color></size>
@@ -1756,10 +1663,8 @@ han|종목은 여덟 개. 먼 항로가 열리면 새로 상장되는 것도 있
 종목	Stock
 평가	Value
 보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전	Supply shuttle passing overhead · break the canister to refuel
-한 번에 미사일 여러 발(처음 4발 · 범위 칸마다 +1)이 부채꼴로 퍼져, 조준점 둘레의 서로 다른 잔해를 하나씩 스스로 추적 · 흩어진 무리를 한꺼번에	A salvo fans out (4 missiles, +1 per Lock Range level), each homing on different debris near your aim · clears scattered clusters
 일제 사격	Salvo
 탐지 범위 · 발 수	Lock Range · Salvo
-한 번에 미사일 +1발 · 고르는 범위 +10 (단계마다) · 처음 4발	+1 missile per salvo · lock range +10 per level · starts at 4
 관통	Pierce
 미사일	Missiles
 파편	Fragments
@@ -1810,7 +1715,6 @@ han|종목은 여덟 개. 먼 항로가 열리면 새로 상장되는 것도 있
 테슬라 코일	Tesla Coil
 번개 부적	Lightning Charm
 고폭 연소실	Blast Chamber
-연쇄 장약 선체	Chain-Charge Hull
 집속탄 사출구	Cluster Launcher
 서리 원 +	Frost circle +
 언 잔해 피해 +	Frozen damage +
@@ -1836,7 +1740,6 @@ han|종목은 여덟 개. 먼 항로가 열리면 새로 상장되는 것도 있
 부품 가게 해금 — 늘 열림 · 출동마다 진열 바뀜 · 청구서 두 장마다 떠돌이 상인(희귀 이상 한 칸 · 공짜 새로고침) · 부품 칸 5개에 구매해서 장착	Parts shop — always open · stock changes every run · a traveling merchant visits every two bills (one rare+ slot · free reroll) · buy parts for your five slots
 출동마다 진열 바뀜 · 청구서 두 장마다 떠돌이 상인 · 카드에 올리면 장착할 칸이 깜빡임	Stock changes every run · merchant every two bills · hover a card to blink its slot
 go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. 그날은 좋은 물건이 하나는 꼭 끼어 있고, 새로고침 한 번은 공짜다.	go|Every two bills a *traveling merchant* drops off goods here. That day there's always at least one good piece, and one reroll is free.
-모든 무기의 발동 확률 ×1.5 · 무기 하나 이상 보유 시 구매 가능	Weapon trigger chance ×1.5 · requires a weapon
 코어 필요	Core required
 무기 하나 이상 필요	Weapon required
 오늘 납부일	Due today
@@ -1860,9 +1763,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 빠짐	out
 <color=#5f6878>비어 있음</color>	<color=#5f6878>Empty</color>
 호송 계약	Convoy Contract
-판마다 금고 호송대가 한 번 더 지나감 · 2단계 큰 금고 컨테이너 · 3단계 두 줄	One more vault convoy each run · Lv2 big vault container · Lv3 two rows
 연료 보급 계약	Tanker Contract
-판마다 연료 보급선이 한 번 더 · 2단계 연료통 둘 · 3단계 셔틀 두 대	One more fuel shuttle each run · Lv2 two canisters · Lv3 two shuttles
 호송대 +1	Convoy +1
 + 큰 금고	+ big vault
 + 두 줄	+ two rows
@@ -1873,9 +1774,7 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 <size=15><b><color=#ffdf95>다음 속보가 여기에 미리 뜸</color></b></size>	<size=15><b><color=#ffdf95>The next headline shows up here early</color></b></size>
 얼음 결정 · 부서지면 파편이 흩어짐	Ice crystals · broken debris scatters shards
 얼음 결정	Ice crystals
-궤도에 빨간 폭발 탱크 등장 · 부수면 둘레가 터짐 · 단계마다 더 자주	Red explosive tanks appear in orbit · they blow up their surroundings · more often per level
 기폭 장치	Detonators
-잔해에 기폭 장치가 붙어 나옴 · 부수면 터짐 · 단계마다 더 자주	Debris comes with detonators · they explode when broken · more often per level
 몫	Share
 연료 +0.5초	Fuel +0.5s
 최대	Max
@@ -1887,7 +1786,6 @@ go|청구서 두 장 낼 때마다 *떠돌이 상인*이 물건을 풀고 가. �
 <color=#ffb36b>무기는 3개까지 · 더 구매 불가</color>	<color=#ffb36b>Up to 3 weapons · no more</color>
 우대 계좌	Preferred Account
 예열 포신	Spin-Up Barrel
-공격을 누르고 있으면 점점 빨라짐 · 2초에 최대 · 최대 공격 속도 +30% (단계마다) · 떼면 식음	Hold attack to fire faster and faster · full in 2s · max attack speed +30% (per level) · cools when released
 호송 금고 +	Convoy vault +
 yoon|첫 출동 수고했어. 번 오르브는 *정비고*에서 스킬로 바꿔. 청구서 낼 오르브는 남겨 두고.	yoon|Good first run. Spend what you earned on skills in the *Workshop*. Keep enough for the bill.
 yoon|왼쪽 *[정비고로]* 탭. 지금 깜빡이는 거.	yoon|The *[To Workshop]* tab on the left. The blinking one.
@@ -1907,16 +1805,13 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 연료 재활용	Fuel Recycler
 연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 한 판 최대 +15초	Every 10 in a chain: fuel +1s (+0.5s per level) · max +15s per run
 벼랑 끝	Last Stand
-연료 3초 남으면 부순 것 값 ×2 (단계마다 +1초)	Below 3s of fuel, everything you break is worth ×2 (+1s per level)
 현상금	Bounty
 판마다 잔해 하나에 현상금 표 · 깨면 판 수입 +15% (단계마다 +10%) · 15초 안에 못 깨면 옮겨 감	Each run one piece of debris gets a bounty · break it for +15% run income (+10% per level) · moves after 15s
 수동 블랙홀	Manual Black Hole
 오른쪽 단추로 조준점에 블랙홀을 직접 엶 · 판마다 1번 (단계마다 +1)	Right-click to open a black hole at the aim point · once per run (+1 per level)
 연쇄 점화	Chain Ignition
-같은 종류 잔해를 3개 연달아 깨면 다음 방이 폭발탄 · 폭발 범위 60 (단계마다 +15)	Break 3 of the same kind in a row and your next shot explodes · radius 60 (+15 per level)
 영구 동토	Permafrost
 언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)	When frozen debris breaks, frozen debris touching it breaks too (up to 6)
-호위 드론	Escort Drones
 드론이 금고 · 연료통 · 현상금을 먼저 찾아감 (단계마다 더 멀리서도)	Drones prioritize vaults, fuel cans and bounties (range grows per level)
 충전탄!	Charged shot!
 현상금!	Bounty!
@@ -1925,7 +1820,6 @@ go|*새로고침 한 번은 공짜*. 다음 출동하면 떠나니까 지금 골
 벼랑 끝! 값 ×2	Last stand! Value ×2
 충전탄	Charged shot
 연쇄 10마다 연료	Fuel per 10 in a chain
-초 이하 값 ×2	s or less: value ×2
 판 수입	Run income
 판마다	Per run
 수동 블랙홀 · 출동 중 오른쪽 단추로 조준점에 블랙홀	Manual black hole · right-click during a run to open one at the aim point
@@ -2008,29 +1902,19 @@ anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어
 anc|방금 건 *대충돌*이에요! 파편 예순 개가 한꺼번에 쏟아져요.	anc|That was a *great collision*! Sixty fragments burst out at once!
 anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|Hit the clump before it scatters for a huge *chain*.
 오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄	Sixty fragments top right · sweep them while clumped for a chain
-판마다 연료 보급 캡슐이 궤도를 순회 (단계마다 +1) · 조준점을 대면 연료 +4초, 놓치면 소멸	Fuel capsules orbit each run (+1 capsule per level) · Aim at one for +4s of fuel; missed capsules disappear
 지구 보급 · 블랙홀	Earth supply · Black hole
 금고 위성 행렬 통과 · 놓치기 전에 격파	A line of vault satellites passes · destroy them before they leave
 공격 시 22% · 조준점을 0.7초 동안 태움	22% on attack · burns the aim point for 0.7s
 공격 시 18% · 조준점에서 옆으로 5번 튐	18% on attack · jumps sideways five times from the aim point
-공격 시 14% · 조준점에 소용돌이, 0.7초 동안 흡수 · 삼킨 잔해 값 +30%	14% on attack · a vortex at the aim point sucks for 0.7s · swallowed debris +30% value
-공격 시 14% · 조준점에 기뢰 설치 · 잔해가 지나가면 폭발 (3개까지)	14% on attack · drops a mine at the aim point · boom when debris passes (up to 3)
 공격 시 14% · 조준점에 서리 원, 0.7초 동안 빙결 · 언 잔해 피해 2배 · 부서지면 산산조각 · 얼음 껍질 잔해 등장	14% on attack · frost circle freezes for 0.7s · frozen debris takes ×2 damage · shatters · ice-shell debris appears
 공격 시 11% · 조준점에 떨어져 파편 6개로 분열	11% on attack · lands at the aim point and splits into six fragments
-공격 시 9% · 주변 잔해를 한 점으로 끌어모은 뒤 쾅	9% on attack · pulls nearby debris into one point, then boom
-공격 시 7% · 한 줄 관통, 매우 강하고 장갑도 관통	7% on attack · pierces a whole line, hits very hard and goes through armor
 <size=15>구매</size>	<size=15>Buy</size>
 >구매 · 	>Buy · 
 가게 구매	Shop Purchase
-단계마다 사거리 +120	Range +120 per level
-무기로 잔해 80개 파괴마다 운석 낙하 (한 판 3번까지) · 대폭발 · 궤도일보 1면 · 연료공사 주가 ↓	Every 80 pieces destroyed by weapons: meteor strike (up to 3 per run) · huge blast · front page news · Fuel Corp stock ↓
 사건 예고 2초 → 5초 · 호송 잔해 값 +30%	Warning 5s · convoy debris +30%
 드론 수집 간격 −30%	Drone collect interval −30%
 판마다 잔해 하나에 현상금 표 · 깨면 그때까지 번 오르브의 15% (단계마다 +10%) · 최소 그 잔해 값 ×20 · 15초 안에 못 깨면 옮겨 감	Each run one piece of debris gets a bounty · break it for 15% of what you earned so far (+10% per level) · at least 20× its value · moves if not broken in 15s
-연쇄 10마다 연료 +1초 (단계마다 +0.5초) · 연료 회복은 모두 합쳐 한 판 최대 연료의 25%	Every 10 in a chain: fuel +1s (+0.5s per level) · all fuel recovery shares a limit of 25% of max fuel per run
 블랙박스(특종) 나올 확률 +10% (단계마다) · 모두 6개까지	Black box (scoop) chance +10% (per level) · six in total
-블랙홀이 터지기 전까지 삼킬 수 있는 잔해 40개 → 단계마다 +15개 · 넘치면 절반은 값 절반	Debris a black hole can swallow before bursting: 40, +15 per level · overflow pays half for half of it
-조준점에 서리 원 폭발 · 언 잔해는 직격 피해 2배 (폭발 제외), 언 채 부서지면 산산조각 나 주변 타격	A frost circle bursts at the aim point · frozen debris takes double direct damage (not blasts) · frozen kills shatter and hit nearby debris
 번 오르브	Earned
 <size=18><color=#9fd4ff><b>초속 폭풍</b></color></size>  <size=13><color=#cfe8ff>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#9fd4ff><b>Supersonic Storm</b></color></size>  <size=13><color=#cfe8ff>Value ×1.5 · debris rushes in</color></size>
 <size=18><color=#ffb080><b>태양풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>	<size=18><color=#ffb080><b>Solar Wind</b></color></size>  <size=13><color=#ffd0b0>Value ×1.5 · debris rushes in</color></size>
@@ -2144,7 +2028,6 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 발동 확률 ×2 · 위력 ×2 · 파편 수 2배 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · fragments ×2 (after Jupiter Route)
 발동 확률 ×2 · 위력 ×2 · 모은 자리에서 한 번 더 터짐 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · gathered spot blows up twice (after Jupiter Route)
 발동 확률 ×2 · 위력 ×2 · 끝에서 같은 길로 돌아옴 (목성 항로 뒤)	Trigger chance ×2 · power ×2 · shot returns along the same line (after Jupiter Route)
-모든 화력 +10% (단계마다) · 무기 · 폭발 포함	All firepower +10% (per level) · weapons and blasts too
 빔 한 방 피해 +1 (단계마다) · 단단한 잔해를 더 적은 타격으로 파괴	Beam damage per hit +1 (per level) · break tough debris in fewer hits
 ✦ 긴 지평선	✦ Long Horizon
 블랙홀이 열려 있는 시간 +0.4초 (단계마다 · 5단계)	Black holes stay open +0.4s (per level · 5 levels)
@@ -2223,11 +2106,8 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 레이저선	Laser Ship
 충전 레이저	Charge Laser
 모아 쓸기	Charge & Sweep
-누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐	Hold to charge · when full, a thick beam fires to the edge of the screen and follows your aim. Letting go drains the charge
 레이저 위력	Laser Power
-빔 피해 +1 (단계마다)	Beam damage +1 (per level)
 빔 굵기	Beam Width
-빔이 굵어짐 (단계마다)	Thicker beam (per level)
 레이저 증폭	Laser Amp
 궤도 포격	Orbital Strike
 전자 채찍	Arc Whip
@@ -2238,27 +2118,17 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 발동 확률 ×2 · 위력 ×2 · 길이 ×1.3 (목성 항로 뒤)	Proc chance ×2 · power ×2 · reach ×1.3 (after the Jupiter route)
 ✦ 홀로 포대 3단계	✦ Holo Turret III
 발동 확률 ×2 · 위력 ×2 · 포대 하나 더 (목성 항로 뒤)	Proc chance ×2 · power ×2 · one more turret (after the Jupiter route)
-공격 시 22% · 잠시 뒤 하늘에서 빛기둥이 떨어져 크게 폭발	22% chance on attack · a beam of light strikes from above after a short delay, causing a large explosion
 궤도 포격 강화	Orbital Strike+
-첫 칸: 확률 ×1.5 · 폭발 범위 +30% / 둘째 칸: 한 발 더 떨어짐	Tile 1: chance ×1.5 · blast radius +30% / Tile 2: one additional strike
 궤도 포격 각성	Orbital Strike Awakened
 떨어진 자리가 1.5초 동안 세 번 더 터짐	Three additional explosions occur at the impact site over 1.5s
-공격 시 18% · 조준점에서 빛 채찍이 반원을 그리며 닿는 잔해를 모두 벰	18% chance on attack · a whip of light sweeps a semicircle from your aim point, slicing through all debris it touches
 전자 채찍 강화	Arc Whip+
-첫 칸: 확률 ×1.5 · 길이 +30% / 둘째 칸: 되돌아오며 한 번 더 벰	Tile 1: chance ×1.5 · reach +30% / Tile 2: cuts again on the way back
 전자 채찍 각성	Arc Whip Awakened
 한 바퀴를 다 휘두름 · 장갑판도 벰	Sweeps a full circle · cuts through armor
-공격 시 14% · 조준점 옆에 홀로그램 포대가 3초 동안 나타나 근처 잔해를 쏨	14% chance on attack · a holographic turret appears beside your aim point for 3s and fires at nearby debris
 홀로 포대 강화	Holo Turret+
-첫 칸: 확률 ×1.5 · 4초 동안 / 둘째 칸: 포대 2개까지	Tile 1: chance ×1.5 · lasts 4s / Tile 2: up to 2 turrets
 홀로 포대 각성	Holo Turret Awakened
-포대가 두 배 빨리 쏨	Turrets fire twice as fast
 궤도 포격 특화	Orbital Strike Mastery
-범위 +15% · 위력 +15% · 3단계: 둘레에 작은 포격 넷	Radius +15% · power +15% · Lv3: four small strikes around it
 전자 채찍 특화	Arc Whip Mastery
-길이 +15% · 위력 +15% · 3단계: 채찍 끝이 터짐	Reach +15% · power +15% · Lv3: the whip tip explodes
 홀로 포대 특화	Holo Turret Mastery
-사거리 +15% · 위력 +15% · 3단계: 사라질 때 폭발	Range +15% · power +15% · Lv3: explodes when it fades
 서리 원 +20%	Frost ring +20%
 산산조각이 옆을 얼림	Shattering freezes nearby debris
 전자 채찍 · 레일건 발동 ×1.5	Arc Whip · Railgun proc chance ×1.5
@@ -2268,7 +2138,6 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 드론이 부순 값 ×1.5 · 홀로 포대 각성	Drone kill value ×1.5 · Holo Turret awakened
 채찍 길이 +	Whip reach +
 크기 +20% (집게 원 · 빔 굵기 · 채찍 길이)	Size +20% (claw area · beam width · whip reach)
-전기 부적	Shock Charm
 크기 · 1회 공격 범위 (집게 원 · 빔 굵기 · 채찍 길이). 뭉친 잔해를 한 번에	Size · area covered by each attack (claw area · beam width · whip reach). Hit clusters of debris all at once
 서리 원 · 냉동선 서리가 얼리는 범위	Frost ring · area frozen by the Frost Ship's frost
 전기 무기 발동 · 전자 채찍 · 레일건이 함께 나갈 확률	Electric weapon proc chance · chance for Arc Whip and Railgun to activate alongside your attack
@@ -2453,7 +2322,6 @@ yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이
 종합 장비(드론 · 보조 무기 · 블랙홀)를 이미 고름	Already chose full gear (drones · sub-weapons · black holes)
 출력 증폭	Output Boost
 고속 충전	Fast Charge
-집속 렌즈	Focus Lens
 연료 효율	Fuel Efficiency
 주포 피해 +	Main gun dmg +
 발사 간격 −	Fire interval −
@@ -2501,60 +2369,32 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 <size=12><color=#ff9b8f>다른 형태 다섯은 잠김 · 한 번 고르면 되돌릴 수 없음</color></size>	<size=12><color=#ff9b8f>The other five lock · this can't be undone</color></size>
 타던 배의 주포 그대로 · 	Your old ship's gun · 
 출발 ▸	Launch ▸
-강철 관통	Steel Pierce
-첫 대상부터 단계만큼은 튀어도 안 약해짐 (1 · 2 · 3번째까지)	No damage falloff for the first bounces (1 · 2 · 3)
-반동 회수	Recoil Recovery
-튈 때마다 약해지는 정도 −25% (단계마다)	Bounce falloff −25% per level
 귀환 작살	Returning Harpoon
-다 튀고 나면 첫 대상으로 돌아와 한 번 더 (단계마다 +1)	After the last bounce, returns to hit the first target again (+1 per level)
 ✨ 각성 · 작살 폭우	✨ Awaken · Harpoon Storm
-각성 게이지가 차면 둘레 잔해 여섯에 강화 작살 (주포로 맞히고 부수면 참)	When the awaken gauge fills, empowered harpoons hit six nearby targets
 잔류 전하	Lingering Charge
-구체가 더 오래 머물고 번개 한 줄 더 (단계마다)	Orb stays longer · +1 lightning bolt per level
 집중 방전	Focused Discharge
-번개 피해 +20% (단계마다) · 둘레 잔해가 둘 이하면 두 배로	Lightning +20% per level · doubled with 2 or fewer targets
-연쇄 폭발	Chain Burst
-구체가 터진 자리에 늦은 폭발 한 번 더 (단계마다 세게)	A delayed second blast where the orb burst
 ✨ 각성 · 뇌운 핵	✨ Awaken · Storm Core
-각성 게이지가 차면 강화 구체 셋이 번개를 뿌리고 터짐	When the awaken gauge fills, three empowered orbs rain lightning and burst
 분산 유도	Spread Guidance
-한 번에 미사일 +1발 (단계마다) · 깨진 표적의 미사일은 다시 찾음	+1 missile per volley per level · missiles retarget
-관통 탄두	Piercing Warhead
-미사일 피해 +15% (단계마다) · 관문엔 +30% 더	Missile damage +15% per level · +30% more on gates
 후속 탄두	Follow-up Warhead
-맞은 자리에 작은 늦은 폭발 (단계마다 크고 세게)	A small delayed blast where each missile hits
 ✨ 각성 · 포화 발사	✨ Awaken · Saturation
-각성 게이지가 차면 강화 미사일 일제 사격 세 번	When the awaken gauge fills, three empowered missile volleys
 급속 냉각	Flash Freeze
-언 시간 +0.5초 · 서리 피해 +10% (단계마다)	Freeze lasts +0.5s · frost damage +10% per level
 빙점 균열	Freezing Crack
-관문에 서리 피해 +30% (단계마다)	Frost damage on gates +30% per level
 빙쇄 전파	Shatter Spread
-언 잔해가 깨지면 더 넓게 · 세게 · 둘레도 얼림	Frozen debris shatters wider and harder, freezing neighbors
 ✨ 각성 · 절대영도	✨ Awaken · Absolute Zero
 각성 게이지가 차면 아주 넓은 서리 폭발	When the awaken gauge fills, a huge frost blast
-파편 관통	Piercing Shards
-파편 폭발 범위 +5 (단계마다) · 뒤쪽까지	Shard blast radius +5 per level
 집중 파쇄	Focused Shatter
-관문 근처에 쏘면 관문에 파편 폭발 +1 (단계마다)	Near a gate, +1 shard blast on the gate per level
 이차 분열	Second Split
-파편이 터질 때 작은 파편 +1 (단계마다)	+1 small shard when each shard bursts, per level
 ✨ 각성 · 파쇄 성운	✨ Awaken · Shatter Nebula
 각성 게이지가 차면 큰 포탄 하나와 둘레 고리 포탄	When the awaken gauge fills, one giant shell plus a ring of shells
 잔광	Afterglow
-빔이 끝난 뒤 그 자리에 잠깐 지속 피해 (단계마다 세게)	Lingering damage after the beam ends
 측면 광선	Side Rays
 빔이 나가는 동안 좌우에 약한 광선 둘 (단계마다 세게)	Two weaker rays beside the beam
 축전 유지	Charge Hold
-손을 떼도 충전이 덜 빠짐 (단계마다 −35%)	Charge drains slower when released (−35% per level)
 ✨ 각성 · 천공광	✨ Awaken · Skypiercer
 각성 게이지가 차면 아주 굵은 빔이 오래	When the awaken gauge fills, a very thick, long beam
 관문 공략	Gate Breaker
-관문에 주포를 이어 맞히면 피해가 쌓임 (한 번에 +3% · 단계마다 · 20번까지)	Consecutive main-gun hits on a gate stack damage (+3% each per level · up to 20)
 이중 방출	Twin Discharge
-주포 몇 발마다 한 번 더 (5 · 4 · 3발마다)	Every few main shots, one extra (every 5 · 4 · 3)
 잔열 회수	Heat Recovery
-주포로 부수면 연료 +0.06초 (단계마다) · 판마다 1.5 · 2 · 2.5초까지	Main-gun kills restore fuel +0.06s per level · capped per run
 각성 축전	Awaken Capacitor
 각성 게이지 +25% 빠르게 (단계마다)	Awaken gauge fills 25% faster per level
 ★ 노심 해방	★ Core Release
@@ -2572,26 +2412,16 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 천공광	Skypiercer
 3 · 6 · 9점 보너스	Bonus at 3 · 6 · 9
 판 수입의 30%가 자동으로	30% of run income, automatically
-드론이 금고 · 연료통 · 연료 보급 캡슐을 먼저 찾아감 (단계마다 더 멀리서도)	Drones prioritize vaults, fuel cans and fuel supply capsules (range grows per level)
 충격 밀치기	Impact Shove
-사격마다 처음 맞힌 잔해를 바깥으로 튕김 · 관문엔 피해 +25%	Each shot knocks its first target outward · +25% damage on gates
 표적 낙인	Target Brand
-사격마다 처음 맞힌 잔해에 낙인 · 다음 사격으로 맞히면 폭발 (단계마다 크고 세게)	Brands the first target of each shot · the next shot that hits it explodes
 냉각 탄흔	Chill Mark
-주포로 맞힌 잔해 20% 확률로 얼림 (단계마다 +20%)	Main-gun hits freeze debris 20% of the time (+20% per level)
 전하 연결	Charge Link
 다른 사격으로 맞힌 둘을 전선으로 이음 · 사이를 지나는 잔해에 피해	Links two targets hit by different shots · debris crossing the line takes damage
 잔해 압축	Debris Crush
-주포로 큰 잔해를 부수면 둘레 잔해를 한곳으로 끌어모음	Breaking big debris with the main gun pulls nearby debris together
-궤적 점화	Trail Ignite
 주포로 부순 자리에 불씨 · 주포가 닿으면 폭발 (3초 · 6개까지)	Main-gun kills leave embers · hitting one with the main gun makes it explode
-6초마다 잔해 하나에 금빛 표식 · 주포로 부수면 값 ×2 (단계마다 +1)	Every 6s a debris gets a gold mark · main-gun kill pays ×2 (+1 per level)
 빙결 파쇄	Frost Shatter
-언 잔해를 주포로 맞히면 냉기를 써서 둘레로 얼음 파편	Hitting frozen debris with the main gun bursts ice shards around it
 전하 도약	Charge Leap
-이어진 잔해를 주포로 맞히면 반대쪽에 큰 방전	Hitting a linked target discharges into the other end
 압축 붕괴	Crush Collapse
-잔해 압축이 끝나면 그 자리가 폭발 (단계마다 세게)	A crush ends in an explosion at its center
 드론 협공	Drone Pincer
 주포로 맞힌 곳에 드론이 몰려와 집중 공격 (3초마다)	Drones swarm the main gun target (every 3s)
 각성 전조	Awaken Omen
@@ -2599,7 +2429,6 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 각성 잔향	Awaken Echo
 각성 뒤 2초 동안 주포로 부순 자리마다 작은 폭발	For 2s after awakening, each main-gun kill makes a small blast
 핵심 노출	Core Exposure
-관문에 주포를 15번 맞히면 3초 동안 약점 · 주포 피해 ×2 (단계마다 +0.5)	15 main-gun hits on a gate expose its core for 3s · main gun ×2 (+0.5 per level)
 낙인 폭발	Brand burst
 핵심 노출!	Core exposed!
 회수 ×	Salvage ×
@@ -2623,7 +2452,6 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 <size=15><color=#ffdf95>시험 사격 · 15초</color></size>	<size=15><color=#ffdf95>Test fire · 15s</color></size>
 <size=11><color=#8a93a3>구매 아님 · 벌이 · 기록 안 남음</color></size>	<size=11><color=#8a93a3>Not a purchase · no earnings or records kept</color></size>
 ◇ 예비 포신	◇ Spare barrel
-둘째 회사부터 · 주 무기 네 발마다 고른 주포 형태가 한 발 (위력 20%) · 형태 다섯 중 하나	From your second company · every 4th main shot also fires the chosen gun form (20% power) · pick one of five
 <size=20><b><color=#ffdf95>예비 포신 형태</color></b></size>	<size=20><b><color=#ffdf95>Spare barrel form</color></b></size>
 <size=12><color=#8a97ad>주 무기 네 발마다 한 발 · 위력 20% · 이 회사 동안</color></size>	<size=12><color=#8a97ad>One shot every 4 main shots · 20% power · this company only</color></size>
 ◆ 광역 궤도	◆ Wide Orbit
@@ -2702,14 +2530,9 @@ yoon|또 왔네. 같은 배, 같은 조건. 도장만 찍어.	yoon|You again. Sa
 무한 궤도에서 해금	Unlocks in Endless Orbit
 주포 각성 먼저	Unlock main gun awakening first
 연료 회복 한도	Fuel recovery limit
-연료 회복 합계는 판마다 탱크의 35%까지	Total fuel recovery per run: up to 35% of tank capacity
-각성 게이지 +50% 빠르게 (단계마다)	Awakening charges 50% faster per level
-각성이 두 배로 · 게이지 +25% 빠르게	Doubles awakening power · charges 25% faster
-부순 것 값 ×1.25 (단계마다 곱한다) · 행성 진행에 따라 단계별 해금	Debris value ×1.25 per level · levels unlock as you reach new regions
 </color> 행성별 단계 해금 · <color=#ffb36b>🛰 청구서 	</color> Region-based upgrades · <color=#ffb36b>🛰 Bill
 </color> 행성별 단계 해금 · <color=#ffb36b>🛰 	</color> Region-based upgrades · <color=#ffb36b>🛰
 화력 ×1.5 (단계마다 곱한다) (해왕성 항로 뒤)	Firepower ×1.5 (multiplies per level) (after Neptune Route)
-화력 ×1.5 (단계마다 곱한다) (무한 궤도)	Firepower ×1.5 (multiplies per level) (Endless Orbit)
 치명타 피해 ×3 → ×4 (해왕성 항로 뒤)	Crit damage ×3 → ×4 (after Neptune Route)
 치명타 피해 ×3 → ×4 (무한 궤도)	Crit damage ×3 → ×4 (Endless Orbit)
 연료 +25% (해왕성 항로 뒤)	Fuel +25% (after Neptune Route)
@@ -2719,11 +2542,8 @@ yoon|또 왔네. 같은 배, 같은 조건. 도장만 찍어.	yoon|You again. Sa
 드론 +2대 (해왕성 항로 뒤)	+2 drones (after Neptune Route)
 드론 +2대 (무한 궤도)	+2 drones (Endless Orbit)
 블랙홀 발동 +30% · 범위 +15% (해왕성 항로 뒤)	Black hole trigger +30% · radius +15% (after Neptune Route)
-블랙홀 발동 +30% · 범위 +15% (무한 궤도)	Black hole trigger +30% · radius +15% (Endless Orbit)
 모든 값 ×1.5 (곱한다) (해왕성 항로 뒤)	All values ×1.5 (multiplies) (after Neptune Route)
-모든 값 ×1.5 (곱한다) (무한 궤도)	All values ×1.5 (multiplies) (Endless Orbit)
 행성마다 붙는 값 배수(×3 · ×9 …)가 ×1.25 (해왕성 항로 뒤)	Planet value multipliers (×3 · ×9 …) ×1.25 (after Neptune Route)
-행성마다 붙는 값 배수(×3 · ×9 …)가 ×1.25 (무한 궤도)	Planet value multipliers (×3 · ×9 …) ×1.25 (Endless Orbit)
 발동 확률 ×2 · 위력 ×2 (해왕성 항로 뒤)	Trigger chance ×2 · power ×2 (after Neptune Route)
 발동 확률 ×2 · 위력 ×2 (무한 궤도)	Trigger chance ×2 · power ×2 (Endless Orbit)
 드론이 모은 고철 ×1.5 (해왕성 항로 뒤)	Scrap from drone kills ×1.5 (after Neptune Route)
@@ -2776,13 +2596,9 @@ yoon|또 왔네. 같은 배, 같은 조건. 도장만 찍어.	yoon|You again. Sa
 발동 확률 ×2 · 위력 ×2 · 파편 수 2배	Trigger chance ×2 · power ×2 · fragments ×2
 발동 확률 ×2 · 위력 ×2 · 모은 자리에서 한 번 더 터짐	Trigger chance ×2 · power ×2 · gathered spot blows up twice
 발동 확률 ×2 · 위력 ×2 · 끝에서 같은 길로 돌아옴	Trigger chance ×2 · power ×2 · shot returns along the same line
-발동 확률 ×2 · 위력 ×2 · 범위 ×1.3	Proc chance ×2 · power ×2 · radius ×1.3
-발동 확률 ×2 · 위력 ×2 · 길이 ×1.3	Proc chance ×2 · power ×2 · reach ×1.3
-발동 확률 ×2 · 위력 ×2 · 포대 하나 더	Proc chance ×2 · power ×2 · one more turret
 부품 정비	Workshop
 즉석 복권 돈 당첨 ×2	Scratch ticket cash prizes ×2
 즉석 복권 1 · 2등 상금 ×2	Scratch ticket 1st and 2nd prizes ×2
-작은 조각을 끌어당겨 조준점 가까이에서 자동 회수 · 단계마다 범위와 견인 속도 증가	Pulls small debris toward your aim and collects it nearby · each level increases reach and pull speed
 
 go|여기는 *인양 부품 정비실*이다. 첫 청구서를 낸 뒤에는 언제든 들러라.	go|This is the *salvage workshop*. Visit any time after paying your first bill.
 go|새 부품은 *보관함*에 남는다. 같은 부품을 또 주우면 *정비 재료*가 되고.	go|New parts stay in *storage*. Duplicates become *materials*.
@@ -2796,33 +2612,24 @@ yoon|결산 뒤 회수품을 고르면 *출동 준비* 화면이야. *스킬 강
 go|다 봤으면 *출동 준비*로 돌아가서 *재출동*해. 장비를 바꾸려면 *장비 정비*로 바로 가도 되고.	go|Return to *Preparation* to launch again. You can also go straight to *Equipment* to change your loadout.
 # 11-13 항해 연출
 도착	Arrived
-맵이 한 단계씩 넓어짐 · 넓어진 만큼 잔해 증가	The map grows one step · more debris as it grows
-맵이 크게 넓어짐 · 넓어진 만큼 잔해 증가	The map grows a lot · more debris as it grows
 맵 크기 ×	Map size ×
 # 11-13 무기 C안 (주포 늘 · 보조 무기 행성마다)
-주포 형태 · 보조 무기 칸의 시작 · 보조 무기는 행성마다 1종 해금 · 3개까지 보유	Main gun forms · sub-weapon root · one sub-weapon unlocks per planet · hold up to 3
 주포 형태 선택 완료 · 다른 형태 잠김	Main gun form chosen · other forms locked
 형태 각성 칸 구매 후 해금	Unlocks after buying the form awakening
 주포 형태 선택 후 해금	Unlocks after choosing a main gun form
 보조 무기 3개까지 보유	Up to 3 sub-weapons
 # 11-13 부품 손질 (효과 한 줄에 하나 · 새 부품 10)
 효과 없음	No effect
-화력 +{0}%	Firepower +{0}%
-화력 −{0}%	Firepower −{0}%
 공격 범위 +{0}%	Attack range +{0}%
 공격 범위 −{0}%	Attack range −{0}%
 연료 +{0}초	Fuel +{0}s
 연료 −{0}초	Fuel −{0}s
 치명타 확률 +{0}%	Crit chance +{0}%
-추가 발사 {0}%	Extra shot {0}%
-드론 수입 +{0}%	Drone income +{0}%
-드론 수입 −{0}%	Drone income −{0}%
 잔해 값 +{0}%	Debris value +{0}%
 잔해 값 −{0}%	Debris value −{0}%
 금고 위성 출현 +{0}%	Vault satellite spawns +{0}%
 부착물 출현 +{0}%	Attachment spawns +{0}%
 블랙홀 확률 {0}% → {1}%	Black hole chance {0}% → {1}%
-연쇄 값 최대 ×2 → ×{0}	Chain value cap ×2 → ×{0}
 빚 자동 상환 −{0}%	Auto debt payment −{0}%
 서리 원 +{0}%	Frost circle +{0}%
 언 잔해 피해 +{0}%	Damage to frozen debris +{0}%
@@ -2833,7 +2640,6 @@ go|다 봤으면 *출동 준비*로 돌아가서 *재출동*해. 장비를 바�
 레이저 충전 +{0}%	Laser charge +{0}%
 홀로 포대 지속 +{0}초	Holo Turret duration +{0}s
 폭발 범위 +{0}%	Blast size +{0}%
-연쇄 폭발 {0}% → {1}%	Chain burst {0}% → {1}%
 옆 잔해로 1회 튐 (피해 50%)	Bounces to 1 nearby debris (50% damage)
 연사 −{0}%	Fire rate −{0}%
 연사 +{0}%	Fire rate +{0}%
@@ -2841,24 +2647,19 @@ go|다 봤으면 *출동 준비*로 돌아가서 *재출동*해. 장비를 바�
 약점 명중 시 즉시 파괴 (관문 제외)	Weak point hit destroys instantly (not gates)
 호송대 잔해 값 +30%	Convoy debris value +30%
 사건 예고 2초 → 5초	Event warning 2s → 5s
-판마다 화력 · 값 · 연료 중 하나 ×2	Each run: firepower, value or fuel ×2
 판마다 다른 하나 ×0.7	Each run: another one ×0.7
 잔해 값 +40% (빚 있을 때)	Debris value +40% (with debt)
 잔해 값 −10% (빚 없을 때)	Debris value −10% (no debt)
 달아나는 호송대 · 보급선 1회 되돌림	Pulls back a fleeing convoy or supply ship once
 연료 바닥 시 +3초 (판마다 1회)	Out of fuel: +3s (once per run)
-10초마다 화력 +10% (최대 ×2)	Firepower +10% every 10s (up to ×2)
 처음 10초 화력 −30%	Firepower −30% for the first 10s
 쏘지 않을 때 연료 소모 없음	No fuel drain while not firing
 공격 범위	Attack range
 치명타 확률	Crit chance
-추가 발사	Extra shot
-드론 수입	Drone income
 잔해 값	Debris value
 금고 위성 출현	Vault satellite spawns
 부착물 출현	Attachment spawns
 블랙홀 확률	Black hole chance
-연쇄 값 최대	Chain value cap
 전자 채찍 · 레일건 발동	Arc Whip · Railgun trigger
 보조 무기 발동	Sub-weapon trigger
 전자 채찍 길이	Arc Whip length
@@ -2867,14 +2668,12 @@ go|다 봤으면 *출동 준비*로 돌아가서 *재출동*해. 장비를 바�
 호송대 잔해 값	Convoy debris value
 비상 연료	Emergency fuel
 지금 {0}	Now: {0}
-예열 엔진	Warm-up Engine
 터보 엔진	Turbo Drive
 연발 사출구	Rapid Launcher
 정밀 사출구	Precision Launcher
 예비 탱크 선체	Spare Tank Hull
 중력 선체	Gravity Hull
 탐사 레이더	Survey Radar
-금고 추적기	Vault Tracker
 명사수의 탄피	Marksman's Casing
 행운의 볼트	Lucky Bolt
 
@@ -2914,12 +2713,7 @@ AUTO 켬 · V 로 끔	AUTO on · V to turn off
 청소선 할부금 4차	Sweeper Payment 4
 ★ 주포	★ Main Gun
 주포 강화 줄의 뿌리 · 처음부터 보유 · 보조 무기는 따로 자람	Root of the main gun upgrades · owned from the start · side weapons grow separately
-주포 피해 +15% (단계마다) · 주포	Main gun damage +15% (per level) · Main gun
-주포 발사 간격 −6% (단계마다) · 주포	Main gun fire interval −6% (per level) · Main gun
-주포 빔 굵기 +6 (단계마다) · 한꺼번에 맞히는 범위 · 주포	Main beam width +6 (per level) · hits more at once · Main gun
-쏠 때 드는 연료 −8% (단계마다) · 주포	Fuel per shot −8% (per level) · Main gun
 지금 궤도 행성의 종목(달 · 화성 · 목성 · 토성)을 들고 있으면 그 판 값 +20% (경영 × 행성)	Holding the current planet's stock (Moon · Mars · Jupiter · Saturn) gives +20% value that run (Business × Planets)
-행성이 멀수록 화력 증가 (달 +5% · 화성 +10% · 목성 +20% · 토성부터 +35%) (행성 × 청소선)	Farther planets raise firepower (Moon +5% · Mars +10% · Jupiter +20% · Saturn and beyond +35%) (Planets × Sweeper)
 중궤도 청소 허가, 폭발 탱크 주의보	Mid-orbit cleanup permitted, explosive tank warning
 청소선 보험료 두 배로, 보험사는 케슬러 보험	Sweeper insurance doubles, insurer: Kessler Insurance
 궤도 청소부 (2대)도 파산, 「이 회사는 망해도 온다」	Orbit Sweeper (#2) bankrupt too, "this company comes back even when it fails"
@@ -2941,37 +2735,20 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 <color=#2a1400>전탄 · 우클릭</color>	<color=#2a1400>Salvo · Right-click</color>
 전탄 준비 · 우클릭	Salvo ready · Right-click
 전탄 발사 해금 · 게이지가 차면 우클릭 자리로 (무기 2개부터)	Full Salvo unlocked · when the gauge fills, right-click where it lands (needs two weapons)
-게이지가 차면 우클릭 자리로 전탄 · 보유 무기 전부 동시 발사 · 단계마다 더 오래 · 더 촘촘히 · 충전 빨라짐 (무기 2개부터)	When the gauge fills, right-click to salvo there · all weapons fire at once · each level lasts longer, fires denser, charges faster (needs two weapons)
 위성 줄 끊기	Chain Breaker
-위성 줄 값 +30% · 줄이 더 빨리 끊김 (단계마다)	Satellite chain value +30% · chain breaks faster (per level)
 월면 금고 감별	Moon Vault Appraisal
-월면 금고 값 +40% · 터지는 범위 +15% (단계마다)	Moon vault value +40% · burst radius +15% (per level)
 첫 타 강화	First Strike
-멀쩡한 잔해에 첫 타 피해 +15% (단계마다)	First hit on undamaged debris +15% damage (per level)
 조각 선별	Chip Sorting
-조각 값 +20% (단계마다)	Chip value +20% (per level)
 출발 가속	Launch Boost
-판 시작 4초 동안 공격 속도 +25% (단계마다)	Attack speed +25% for the first 4 s of a run (per level)
 폭풍 시세	Storm Prices
-모래 폭풍 중 값 ×1.5 → 단계마다 +0.25	Value during sandstorms ×1.5 → +0.25 per level
 큰 잔해 파쇄	Big Debris Breaker
-큰 잔해 피해 +20% (단계마다)	Damage to big debris +20% (per level)
 탐사차 추적	Rover Tracker
-폭풍 속 탐사차 값 +50% · 관문 번개 +1% (단계마다)	Storm rover value +50% · gate bolt +1% (per level)
 구간 연료	Leg Fuel
-관문을 깰 때마다 연료 +0.4초 (단계마다)	+0.4 s fuel each time you break a gate (per level)
 광석 감별	Ore Appraisal
-광석 조각 값 +40% (단계마다)	Ore chunk value +40% (per level)
 광맥 균열	Vein Fracture
-광맥 소행성이 광석을 더 자주 흘림 (단계마다 +30%)	Vein asteroids shed ore more often (+30% per level)
-암석 폭파	Rock Blasting
-폭발 피해 +25% (로켓 동체 · 큰 잔해 · 단계마다)	Explosion damage +25% (rocket hulls · big debris · per level)
 도착 포격	Arrival Strike
 행성에 도착하면 궤도 포격 1발 (단계마다 +1)	One orbital strike on arriving at a planet (+1 per level)
 추격 사격	Pursuit Fire
-지나온 관문을 깨면 3초 동안 화력 +20% (단계마다)	Breaking a passed gate gives +20% firepower for 3 s (per level)
-무기 회수	Weapon Salvage
-보조 무기로 부순 값 +15% (단계마다)	Value of debris broken by sub-weapons +15% (per level)
 소행성대 정비	Belt Tune-up
 목성 정비	Jupiter Tune-up
 토성 정비	Saturn Tune-up
@@ -2981,123 +2758,70 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 오르트 구름 정비	Oort Tune-up
 태양권 계면 정비	Heliopause Tune-up
 성간 공간 정비	Interstellar Tune-up
-화력 +5% (단계마다 곱한다)	Firepower +5% (multiplies per level)
-화력 +6% (단계마다 곱한다)	Firepower +6% (multiplies per level)
-화력 +7% (단계마다 곱한다)	Firepower +7% (multiplies per level)
-화력 +8% (단계마다 곱한다)	Firepower +8% (multiplies per level)
-화력 +10% (단계마다 곱한다)	Firepower +10% (multiplies per level)
 대적점 증폭	Great Spot Boost
-대적점 안 값 ×2 → 단계마다 +0.5	Value inside the Great Spot ×2 → +0.5 per level
 긴 블랙홀	Long Black Hole
-블랙홀 유지 +0.5초 (단계마다)	Black hole lasts +0.5 s (per level)
 통과 청소	Pass-through Sweep
-지나온 행성 잔해 체력 −12% (단계마다)	Debris HP on passed planets −12% (per level)
 블랙홀 시세	Black Hole Prices
-블랙홀로 부순 값 +20% (단계마다)	Value of debris crushed by black holes +20% (per level)
 고리 냉기	Ring Chill
-얼음 덩이 얼림 범위 +20% · 언 시간 +1초 (단계마다)	Ice chunk freeze radius +20% · freeze +1 s (per level)
 빙결 타격	Frozen Strike
-언 잔해 피해 +20% (단계마다)	Damage to frozen debris +20% (per level)
 예비 전지	Spare Cell
 연료가 바닥나면 한 번 +2초 (단계마다 +1초)	Once per run when fuel runs out: +2 s (+1 s per level)
 최전선 시세	Frontier Prices
 가장 먼 행성 값 +10% (단계마다)	Value on the farthest planet +10% (per level)
 드론 치명타	Drone Crits
-드론 공격도 치명타 (치명 확률의 40% · 단계마다 +20%)	Drones can crit (40% of your crit chance · +20% per level)
 공명 증폭	Resonance Boost
 결정 공명 값 +40% (단계마다)	Crystal resonance value +40% (per level)
 파편 강화	Shard Boost
-얼음 결정 파편 +1개 (단계마다)	Ice crystal shards +1 (per level)
 연쇄 메아리	Chain Echo
 연쇄 40마다 그 자리 폭발 (단계마다 크게)	Explosion every 40 chain (bigger per level)
 귀환 인양	Return Salvage
 지나온 행성 값 +15% (단계마다)	Value on passed planets +15% (per level)
 연쇄 시세	Chain Prices
-연쇄 100 넘으면 값 +15% (단계마다)	Value +15% above 100 chain (per level)
 돌풍 편승	Gust Rider
-돌풍 동안 공격 속도 +20% (단계마다)	Attack speed +20% during gusts (per level)
 삼중 관문 공략	Triple Gate Assault
-관문 셋 중 하나를 깨면 남은 관문 피해 +15% (단계마다)	After one of three gates breaks, the rest take +15% damage (per level)
 드론 공성	Drone Siege
 드론이 관문도 공격 (단계마다 세게)	Drones attack gates too (stronger per level)
 폭발 공성	Blast Siege
-폭발 · 연쇄가 관문에 주는 피해 +30% (단계마다)	Explosion and chain damage to gates +30% (per level)
 혜성 추적	Comet Tracker
-혜성 머리 값 +50% · 코어 확률 +8% (단계마다)	Comet head value +50% · core chance +8% (per level)
 장갑 관통	Armor Piercing
-장갑판에 주포 피해 +25% (단계마다)	Main gun damage to armor plates +25% (per level)
 유물 감별	Relic Appraisal
-고대 탐사선 · 외계 유물 값 +50% (단계마다)	Ancient probe and alien relic value +50% (per level)
 매듭 강화	Knot Boost
-매듭 관문 피해 ×1.3 → 단계마다 +0.1	Knot gate damage ×1.3 → +0.1 per level
 매듭 블랙홀	Knot Black Hole
 매듭이 풀리면 30% 확률로 블랙홀 하나 더 (단계마다 +30%)	When a knot collapses, 30% chance of another black hole (+30% per level)
 블랙홀 공성	Black Hole Siege
-블랙홀 폭발이 관문에 주는 피해 +40% (단계마다)	Black hole blast damage to gates +40% (per level)
 반전 증폭	Reversal Boost
-반전 전탄 ×1.6 → 단계마다 +0.15	Reversal salvo ×1.6 → +0.15 per level
 초신성 고리	Supernova Ring
-블랙홀 폭발 범위 +12% (단계마다)	Black hole blast radius +12% (per level)
 태양풍 시세	Solar Wind Prices
-압력 반전 중 값 +30% (단계마다)	Value +30% during pressure reversal (per level)
 교정 숙련	Calibration Skill
-교정 시간 −0.1초 · 주포 ×1.5 → 단계마다 +0.1	Calibration time −0.1 s · main gun ×1.5 → +0.1 per level
 성간 출력	Interstellar Output
 화력 +10% (단계마다 곱한다)	Firepower +10% (multiplies per level)
 성간 시세	Interstellar Prices
 값 +10% (단계마다 곱한다)	Value +10% (multiplies per level)
-13단계부터 화력 ×1.08 (단계마다)	From level 13: firepower ×1.08 (per level)
-8단계부터 화력 ×1.06 (단계마다)	From level 8: firepower ×1.06 (per level)
-9단계부터 모든 범위 +2% (단계마다)	From level 9: all ranges +2% (per level)
 11단계부터 값 ×1.08 (단계마다)	From level 11: value ×1.08 (per level)
-5단계부터 화력 ×1.05 (단계마다)	From level 5: firepower ×1.05 (per level)
-5단계부터 발사 간격 −3% (단계마다)	From level 5: fire interval −3% (per level)
-5단계부터 굵기 +3 (단계마다)	From level 5: width +3 (per level)
-5단계부터 연료 +2.5% (단계마다)	From level 5: fuel +2.5% (per level)
 추격 사격 · 화력 +	Pursuit Fire · firepower +
 예비 전지 · 연료 +	Spare Cell · fuel +
 관문 공격 	Gate attack 
 발동 +	Proc +
 범위 +	Range +
 궤도 포격 위력	Orbital Strike Power
-궤도 포격 피해 +25% (단계마다)	Orbital Strike damage +25% (per level)
 궤도 포격 발동률	Orbital Strike Proc Rate
-궤도 포격 발동 확률 +15% (단계마다)	Orbital Strike proc chance +15% (per level)
 전자 채찍 위력	E-Whip Power
-전자 채찍 피해 +25% (단계마다)	E-Whip damage +25% (per level)
 전자 채찍 발동률	E-Whip Proc Rate
-전자 채찍 발동 확률 +15% (단계마다)	E-Whip proc chance +15% (per level)
 기뢰 위력	Mine Power
-기뢰 피해 +25% (단계마다)	Mine damage +25% (per level)
 기뢰 발동률	Mine Proc Rate
-기뢰 발동 확률 +15% (단계마다)	Mine proc chance +15% (per level)
 진공 청소기 위력	Vacuum Power
-진공 청소기 피해 +25% (단계마다)	Vacuum damage +25% (per level)
 진공 청소기 발동률	Vacuum Proc Rate
-진공 청소기 발동 확률 +15% (단계마다)	Vacuum proc chance +15% (per level)
 홀로 포대 위력	Holo Turret Power
-홀로 포대 피해 +25% (단계마다)	Holo Turret damage +25% (per level)
 홀로 포대 발동률	Holo Turret Proc Rate
-홀로 포대 발동 확률 +15% (단계마다)	Holo Turret proc chance +15% (per level)
 자석 펄스 위력	Magnet Pulse Power
-자석 펄스 피해 +25% (단계마다)	Magnet Pulse damage +25% (per level)
 자석 펄스 발동률	Magnet Pulse Proc Rate
-자석 펄스 발동 확률 +15% (단계마다)	Magnet Pulse proc chance +15% (per level)
 레일건 위력	Railgun Power
-레일건 피해 +25% (단계마다)	Railgun damage +25% (per level)
 레일건 발동률	Railgun Proc Rate
-레일건 발동 확률 +15% (단계마다)	Railgun proc chance +15% (per level)
-가장 먼 행성 값 +6% (단계마다)	Value on the farthest planet +6% (per level)
-지나온 행성 값 +8% (단계마다)	Value on passed planets +8% (per level)
-값 +6% (단계마다 곱한다)	Value +6% (multiplies per level)
-11단계부터 값 ×1.05 (단계마다)	From level 11: value ×1.05 (per level)
-화력 +4% (단계마다 곱한다)	Firepower +4% (multiplies per level)
 <size=12>로비로</size>	<size=12>Lobby</size>
 공짜 표 전부	All free tickets
 장 · 당첨 	 · wins 
  · 다시 긁기 	 · retries 
 전탄 축전기	Salvo Capacitor
-공성 엔진	Siege Engine
 집중 조준기	Focus Sight
 표식 레이더	Mark Radar
 현상금 수첩	Bounty Ledger
@@ -3161,15 +2885,10 @@ yoon|청구서는 *	yoon|There are *
 운송 면허료 확인했습니다. 타이탄 메탄은 한 통도 공짜가 없어요.	Transport license confirmed. Not one tank of Titan methane is free.
 yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels wrong to talk casually to someone on their sixth bill.
 밀집 착탄	Dense Impact
-우클릭 원 안 잔해 하나마다 전탄 피해 +1% · 25개까지 (단계마다)	Volley damage +1% per debris inside the right-click circle · up to 25 (per level)
 관문 정조준	Gate Lock-On
-우클릭 원에 관문이 걸리면 전탄 관문 피해 ×0.35 → 단계마다 +0.1	If the right-click circle touches a gate, volley gate damage ×0.35 → +0.1 per level
 표식 이어 붙기	Mark Relay
-표식 잔해를 부수면 가장 가까운 잔해로 표식 이동 · 거리 160 · 단계마다 +60	When marked debris breaks, the mark jumps to the nearest debris · range 160 · +60 per level
 표식 기폭	Mark Detonation
-표식 잔해를 부수면 그 자리 폭발 · 반경 50 · 단계마다 +20	Marked debris explodes when broken · radius 50 · +20 per level
 표식 집결	Mark Rally
-표식이 있으면 드론 공격 간격 −15% · 표식 잔해 드론 피해 +30% (단계마다)	While a mark is up, drone attack interval −15% · drone damage to marked debris +30% (per level)
 표식 기폭!	Mark Blast!
 잔해당	per debris
 거리	Range
@@ -3192,3 +2911,279 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 광구 사용료	Mining Claim Fee
 금고 보관료	Vault Storage Fee
 안개 항행료	Haze Passage Fee
+피해 +1 · 단단한 잔해를 더 빨리 파괴	Damage +1 · breaks tough debris faster
+빔이 점에서 원으로 · 첫 반지름 25 · 단계마다 +5	The beam becomes a circle · radius 25 at first · +5 per level
+모든 피해 +10% (보조 무기 포함)	All damage +10% (sub-weapons included)
+연료 +3% · 판이 길어짐	Fuel +3% · longer runs
+치명타 확률 +5% · 치명타는 피해 ×3	Crit chance +5% · crits deal ×3 damage
+10% 확률로 한 발 더 (단계마다 +10%) · 연료는 한 발 값	10% chance to fire one more (+10% per level) · fuel for one shot
+작은 조각을 조준점으로 끌어와 회수 · 첫 반경 60 · 단계마다 +20	Pulls small debris to your aim and collects it · radius 60 at first · +20 per level
+드론이 약한 잔해를 자동 파괴 · 첫 2대 · 단계마다 +1대	Drones break weak debris automatically · 2 at first · +1 per level
+드론 공격 간격 −0.1초	Drone attack interval −0.1s
+드론 탐색 거리 +15 (처음 80)	Drone search range +15 (starts at 80)
+드론이 부순 잔해 값 +25%	Value of debris broken by drones +25%
+신호기 잔해를 부수면 드론이 모임 · 첫 5초 · 단계마다 +2초	Break beacon debris to rally drones · 5s at first · +2s per level
+드론이 더 단단한 잔해도 부숨 · 조각 → 죽은 위성 → 금고 위성 → 로켓 동체	Drones break tougher debris · scrap → dead satellite → vault satellite → rocket body
+드론이 부술 때 6% 확률로 연료 +0.5초 (단계마다 +6%)	6% chance of +0.5s fuel when drones break debris (+6% per level)
+쌍발 드론	Twin Drones
+드론 +1대	+1 drone
+공격 때 가끔 블랙홀 · 잔해를 삼킨 뒤 폭발 · 확률 첫 1.4% · 단계마다 +0.2%	Attacks sometimes open a black hole · it swallows debris, then bursts · 1.4% at first · +0.2% per level
+판마다 보급 캡슐 +1 · 조준점을 대면 연료 +4초 · 놓치면 사라짐	+1 fuel capsule each run · aim at it for +4s fuel · missed ones vanish
+블랙홀 확률 +0.25%	Black hole chance +0.25%
+블랙홀 흡수 반경 +30 (처음 260) · 큰 잔해 · 장갑판도 갈아 버림	Black hole pull radius +30 (starts at 260) · grinds big wrecks and armor too
+블랙홀이 삼키는 잔해 +15개 (처음 40개)	Debris a black hole can swallow +15 (starts at 40)
+블랙홀 끄는 힘 +25% · 먼 잔해도 빨리 끌려옴	Black hole pull force +25% · far debris comes in faster
+모든 폭발 범위 +15% (블랙홀 · 무기 · 폭탄)	All explosion radius +15% (black hole · weapons · bombs)
+무기 폭발이 옆으로 번질 확률 +7% (처음 30%)	Weapon blasts spread to neighbors +7% chance (starts at 30%)
+블랙홀이 삼킨 잔해 1개마다 폭발 값 +2% (단계마다 +1.2%) · 최대 ×3	Burst value +2% per swallowed debris (+1.2% per level) · up to ×3
+맵이 넓어짐 · 그만큼 잔해 증가	The map grows · more debris
+잔해 값 ×1.25씩 · 행성이 열릴수록 단계 해금	Debris value ×1.25 each · more levels unlock as planets open
+금고 위성 출현 +50% · 2배부터는 금고 값 증가	Vault satellites +50% · above 2×, vault value goes up instead
+금고 상자 · 기폭 장치 같은 부착물 출현 +40%	Attachments like strongboxes and detonators +40%
+청구서 기한 +1판	Bill due date +1 run
+판 끝에 보유 오르브 이자 2% (판 수입만큼까지)	2% interest on held orbs at run end (up to that run's income)
+판 수입에서 빚 상환 몫 30% → 20%	Debt share taken from run income 30% → 20%
+정비고 칸 가격 −5%	Workshop node prices −5%
+잔해 값 ×3 · 느린 궤도 · 금고 위성 많음	Debris value ×3 · slow orbit · many vault satellites
+잔해 값 ×9 · 모래 폭풍 · 큰 잔해	Debris value ×9 · dust storms · big wrecks
+잔해 값 ×81 · 안쪽으로 끄는 중력 · 장갑판	Debris value ×81 · gravity pulls inward · armor plates
+잔해 값 ×243 · 두 겹 고리 · 케이블 망	Debris value ×243 · double rings · cable nets
+잔해 값 ×27 · 단단한 암석 · 광석	Debris value ×27 · hard rock · ore
+잔해 값 ×729 · 옆으로 누운 궤도 · 얼음 결정	Debris value ×729 · sideways orbit · ice crystals
+잔해 값 ×2187 · 초속 폭풍 · 무거운 잔해	Debris value ×2187 · supersonic storms · heavy debris
+잔해 값 ×6561 · 고대 탐사선 · 혜성	Debris value ×6561 · ancient probes · comets
+피해 ×1.5씩 (무한 궤도)	Damage ×1.5 each (Endless Orbit)
+✦ 드론 수익	✦ Drone Profits
+블랙홀 확률 +30% · 범위 +15% (무한 궤도)	Black hole chance +30% · radius +15% (Endless Orbit)
+잔해 값 ×1.5 (무한 궤도)	Debris value ×1.5 (Endless Orbit)
+행성 값 배수(×3 · ×9 …) ×1.25 (무한 궤도)	Planet value multipliers (×3 · ×9 …) ×1.25 (Endless Orbit)
+발동 확률 ×2 · 피해 ×2 · 범위 ×1.3	Proc chance ×2 · damage ×2 · radius ×1.3
+발동 확률 ×2 · 피해 ×2 · 길이 ×1.3	Proc chance ×2 · damage ×2 · reach ×1.3
+발동 확률 ×2 · 피해 ×2	Proc chance ×2 · damage ×2
+발동 확률 ×2 · 피해 ×2 · 포대 +1개	Proc chance ×2 · damage ×2 · +1 turret
+공격 때 22% 확률 · 조준점에 빛기둥 포격 · 잠시 뒤 큰 폭발	22% chance on attack · a light pillar strikes your aim · big blast after a moment
+1단계: 확률 ×1.5 · 폭발 범위 +30% / 2단계: 포격 한 발 더	Lv1: chance ×1.5 · blast radius +30% / Lv2: one more strike
+공격 때 18% 확률 · 조준점에서 반원을 휘둘러 닿는 잔해 모두 타격	18% chance on attack · sweeps a semicircle from your aim, hitting everything it touches
+1단계: 확률 ×1.5 · 길이 +30% / 2단계: 되돌아오며 한 번 더	Lv1: chance ×1.5 · reach +30% / Lv2: hits again on the way back
+가게 새로고침 반값 · 사면 상인이 바로 들름	Shop reroll half price · the merchant visits right away
+모든 무기 피해 +40% · 대신 연료 −15%	All weapon damage +40% · but fuel −15%
+드론 +4대 · 대신 드론이 부순 잔해 값 −25%	+4 drones · but value of debris broken by drones −25%
+블랙홀이 터진 자리에 한 번 더 열림 · 대신 블랙홀 확률 −30%	A burst black hole opens once more on the spot · but black hole chance −30%
+잔해 값 +25% · 대신 청구서 +10%	Debris value +25% · but bills +10%
+◆ 위험 궤도	◆ Risky Orbit
+보조 무기 발동 확률 ×1.5 · 보조 무기 1개 이상 필요	Sub-weapon proc chance ×1.5 · needs a sub-weapon
+빚이 많을수록 피해 증가 (최대 +15%)	The more debt, the more damage (up to +15%)
+공격으로 잔해 80개 부술 때마다 운석 대폭발 (판마다 3번까지)	A meteor blast for every 80 debris your attacks break (up to 3 per run)
+가끔 황금 잔해 · 잔해 값 ×3 · 부수면 공짜 복권 (판마다 3장까지)	Golden debris sometimes · debris value ×3 · breaking one gives a free ticket (up to 3 per run)
+공격 때 14% 확률 · 조준점에 소용돌이 0.7초 · 삼킨 잔해 값 +30%	14% chance on attack · a vortex at your aim for 0.7s · swallowed debris value +30%
+1단계: 확률 ×1.5 · 소용돌이 +30% / 2단계: 삼킨 잔해 값 +60%	Lv1: chance ×1.5 · vortex +30% / Lv2: swallowed debris value +60%
+25개를 삼키면 조준점에 압축 고철탄 발사	After swallowing 25, fires a compressed scrap shell at your aim
+공격 때 14% 확률 · 조준점에 기뢰 · 잔해가 닿으면 폭발 (3개까지)	14% chance on attack · drops a mine at your aim · explodes on contact (up to 3)
+1단계: 확률 ×1.5 · 기뢰 +2개 / 2단계: 폭발 반경 +40%	Lv1: chance ×1.5 · +2 mines / Lv2: blast radius +40%
+공격 때 14% 확률 · 조준점 옆에 포대 3초 · 근처 잔해 자동 사격	14% chance on attack · a turret beside your aim for 3s · shoots nearby debris
+1단계: 확률 ×1.5 · 지속 4초 / 2단계: 포대 2개까지	Lv1: chance ×1.5 · lasts 4s / Lv2: up to 2 turrets
+포대 연사 ×2	Turret fire rate ×2
+공격 때 9% 확률 · 주변 잔해를 한곳에 모아 폭발	9% chance on attack · pulls nearby debris together and explodes
+1단계: 확률 ×1.5 · 끄는 반경 +40% / 2단계: 많이 모일수록 큰 폭발	Lv1: chance ×1.5 · pull radius +40% / Lv2: bigger blast the more it gathers
+공격 때 7% 확률 · 한 줄 관통 사격 · 강하고 장갑판도 뚫음	7% chance on attack · a piercing line shot · hits hard and goes through armor
+1단계: 확률 ×1.5 / 2단계: 하나 뚫을 때마다 피해 +15%	Lv1: chance ×1.5 / Lv2: damage +15% per target pierced
+궤도 끝에서 튕겨 한 번 더	Bounces off the orbit edge and fires once more
+모든 무기 치명타 확률 +10% · 치명타는 피해 ×4	All weapon crit chance +10% · crits deal ×4
+드론 피해 ×2 · 드론 공격도 블랙홀 발동	Drone damage ×2 · drone attacks can open black holes
+◆ 교차: 블랙홀 협공	◆ Cross: Black Hole Assault
+블랙홀이 열린 동안 드론 공격 간격 절반	Drone attack interval halved while a black hole is open
+파산해도 오르브 10% · 가장 좋은 부품 1개를 다음 회사로	On bankruptcy, keep 10% of orbs and your best part for the next company
+먼 행성일수록 피해 증가 (달 +5% · 화성 +10% · 목성 +20% · 토성부터 +35%)	Farther planets give more damage (Moon +5% · Mars +10% · Jupiter +20% · Saturn on +35%)
+모든 무기 피해 +10% (5단계까지)	All weapon damage +10% (up to 5 levels)
+드론이 부순 잔해 값 +10% (5단계까지)	Value of debris broken by drones +10% (up to 5 levels)
+블랙홀 확률 +0.2% (5단계까지)	Black hole chance +0.2% (up to 5 levels)
+잔해 값 +8% (5단계까지)	Debris value +8% (up to 5 levels)
+행성 값 배수 +5% (5단계까지)	Planet value multiplier +5% (up to 5 levels)
+범위 · 피해 +15% · 3단계: 둘레에 작은 포격 4발	Radius · damage +15% · Lv3: four small strikes around it
+길이 · 피해 +15% · 3단계: 채찍 끝이 터짐	Reach · damage +15% · Lv3: the whip tip explodes
+소용돌이 +20% · 삼킨 잔해 값 +20%	Vortex +20% · swallowed debris value +20%
+사거리 · 피해 +15% · 3단계: 사라질 때 폭발	Range · damage +15% · Lv3: explodes when it fades
+끄는 반경 +20%	Pull radius +20%
+사거리 +120	Range +120
+즉석 복권 당첨 확률 +30%	Scratch ticket win chance +30%
+판마다 즉석 복권 2장 공짜	Two free scratch tickets per run
+게이지가 차면 우클릭 자리에 보유 무기 전부 발사 · 단계마다 더 길고 촘촘하게 (보조 무기 2개부터)	When the gauge fills, all your weapons fire at the right-click spot · longer and denser per level (needs 2 sub-weapons)
+잔해 값 ×19683 · 얼음 혜성 떼 · 단단하고 느림	Debris value ×19683 · icy comet swarms · tough and slow
+잔해 값 ×59049 · 태양풍 경계 · 출렁이는 잔해	Debris value ×59049 · the solar wind edge · swaying debris
+잔해 값 ×177147 · 드문드문 · 가장 비쌈	Debris value ×177147 · sparse · the most valuable
+즉석 복권 한 칸이 8% 확률로 ★ · 어느 그림으로도 인정	8% chance a scratch box is ★ · counts as any symbol
+즉석 복권 꽝이면 25% 확률로 공짜 복권 1장	25% chance of a free ticket when a scratch ticket loses
+판마다 금고 호송대 +1 · 2단계 큰 금고 · 3단계 두 줄	+1 vault convoy each run · Lv2 big vault · Lv3 two rows
+판마다 연료 보급선 +1 · 2단계 연료통 둘 · 3단계 셔틀 두 대	+1 fuel shuttle each run · Lv2 two canisters · Lv3 two shuttles
+빨간 폭발 탱크 등장 · 부수면 둘레 폭발 · 단계마다 더 자주	Red explosive tanks appear · they blow up their surroundings · more often per level
+잔해에 기폭 장치가 붙어 나옴 · 부수면 폭발 · 단계마다 더 자주	Debris comes with detonators · they explode when broken · more often per level
+누르고 있으면 점점 빨라짐 · 최대 공격 속도 +30% (2초에 최대) · 떼면 식음	Hold to fire faster and faster · max attack speed +30% (full in 2s) · cools when released
+연쇄 10마다 연료 +1초 (단계마다 +0.5초)	Every 10 in a chain: fuel +1s (+0.5s per level)
+연료 3초 남으면 잔해 값 ×2 · 단계마다 +1초	Below 3s of fuel, debris value ×2 · +1s per level
+같은 종류 잔해 3개를 연달아 부수면 다음 한 발이 폭발탄 · 첫 범위 60 · 단계마다 +15	Break 3 of the same kind in a row and your next shot explodes · radius 60 at first · +15 per level
+선별 드론	Picky Drones
+드론이 금고 · 연료통 · 보급 캡슐부터 찾아감 (단계마다 더 멀리)	Drones go for vaults, fuel cans and capsules first (farther per level)
+주포 피해 +15%	Main gun damage +15%
+주포 발사 간격 −6%	Main gun fire interval −6%
+확산 렌즈	Wide Lens
+주포 빔 굵기 +6 · 한 번에 더 넓게 맞힘	Main beam width +6 · hits wider at once
+쏠 때 드는 연료 −8%	Fuel per shot −8%
+강철 작살	Steel Harpoon
+처음 몇 번은 튀어도 안 약해짐 (1 · 2 · 3번째까지)	No falloff for the first few bounces (1st · 2nd · 3rd)
+탄성 작살	Springy Harpoon
+튈 때 약해지는 정도 −25%	Bounce falloff −25%
+다 튀고 나면 첫 대상에게 돌아와 한 번 더 (단계마다 +1번)	After the last bounce, returns to hit the first target again (+1 per level)
+각성 게이지가 차면 둘레 잔해 6개에 강화 작살 (주포로 맞히면 충전)	When the awaken gauge fills, empowered harpoons hit six nearby debris (main gun hits charge it)
+구체가 더 오래 머묾 · 번개 +1줄	Orb stays longer · +1 lightning bolt
+번개 피해 +20% · 둘레 잔해가 2개 이하면 ×2	Lightning damage +20% · ×2 with 2 or fewer debris nearby
+재폭발	Re-Burst
+구체가 터진 자리에 늦은 폭발 +1 (단계마다 세게)	+1 delayed blast where the orb burst (stronger per level)
+각성 게이지가 차면 강화 구체 3개가 번개를 뿌리고 터짐	When the awaken gauge fills, three empowered orbs rain lightning and burst
+미사일 +1발 · 표적이 깨지면 다른 잔해를 찾아감	+1 missile · missiles find a new target when theirs breaks
+강화 탄두	Heavy Warhead
+미사일 피해 +15% · 관문엔 +30% 더	Missile damage +15% · +30% more on gates
+맞은 자리에 늦은 폭발 (단계마다 크고 세게)	A delayed blast where each missile hits (bigger per level)
+각성 게이지가 차면 강화 미사일 일제 사격 3번	When the awaken gauge fills, three empowered missile volleys
+언 시간 +0.5초 · 서리 피해 +10%	Freeze lasts +0.5s · frost damage +10%
+관문 서리 피해 +30%	Frost damage on gates +30%
+언 잔해가 깨지면 더 넓고 세게 · 둘레도 얼림	Frozen debris shatters wider and harder · freezes neighbors
+파편 폭발	Shard Blast
+파편 폭발 범위 +5	Shard blast radius +5
+관문 근처에 쏘면 관문에 파편 폭발 +1	Near a gate, +1 shard blast on the gate
+파편이 터질 때 작은 파편 +1	+1 small shard when each shard bursts
+빔이 끝난 자리에 잠깐 지속 피해 (단계마다 세게)	Lingering damage where the beam ends (stronger per level)
+손을 떼면 빠지는 충전 −35%	Charge lost when released −35%
+관문에 주포를 이어 맞힐 때마다 피해 +3% (20번까지)	Damage +3% for each main-gun hit in a row on a gate (up to 20)
+주포 5발마다 한 발 더 (단계마다 4 · 3발로)	One extra shot every 5 main shots (every 4 · 3 per level)
+주포로 부수면 연료 +0.06초 (판마다 1.5 · 2 · 2.5초까지)	Main-gun kills give fuel +0.06s (up to 1.5 · 2 · 2.5s per run)
+각성 게이지 충전 +50%	Awaken gauge charge +50%
+각성 효과 ×2 · 각성 게이지 충전 +25%	Awakening effect ×2 · awaken gauge charge +25%
+처음 맞힌 잔해를 바깥으로 밀침 · 관문 피해 +25%	Knocks the first debris hit outward · gate damage +25%
+처음 맞힌 잔해에 낙인 · 다음 사격이 맞히면 폭발 (단계마다 크고 세게)	Brands the first debris hit · the next shot that hits it explodes (bigger per level)
+주포로 맞힌 잔해를 20% 확률로 얼림 (단계마다 +20%)	Main-gun hits freeze debris 20% of the time (+20% per level)
+주포로 큰 잔해를 부수면 둘레 잔해를 한곳으로 모음	Breaking big debris with the main gun pulls nearby debris together
+불씨 점화	Ember Ignite
+6초마다 잔해 1개에 금빛 표식 · 주포로 부수면 잔해 값 ×2 (단계마다 +1)	Every 6s a debris gets a gold mark · main-gun kill: debris value ×2 (+1 per level)
+언 잔해를 주포로 맞히면 둘레로 얼음 파편	Hitting frozen debris with the main gun bursts ice shards around it
+전선으로 이어진 잔해를 주포로 맞히면 반대쪽에 큰 방전	Hitting linked debris with the main gun discharges into the other end
+잔해 압축이 끝나면 그 자리 폭발 (단계마다 세게)	A crush ends in an explosion at its center (stronger per level)
+관문에 주포 15번 명중 시 3초 동안 주포 피해 ×2 (단계마다 +0.5)	15 main-gun hits on a gate: main gun damage ×2 for 3s (+0.5 per level)
+둘째 회사부터 · 주포 4발마다 고른 형태로 한 발 (피해 20%)	From your second company · every 4th main shot also fires the chosen form (20% damage)
+맵이 크게 넓어짐 · 그만큼 잔해 증가	The map grows a lot · more debris
+위성 줄 값 +30% · 줄이 더 빨리 끊김	Satellite chain value +30% · chains break faster
+월면 금고 값 +40% · 터지는 범위 +15%	Moon vault value +40% · burst radius +15%
+멀쩡한 잔해에 첫 타 피해 +15%	First hit on undamaged debris +15% damage
+조각 값 +20%	Chip value +20%
+판 시작 4초 동안 공격 속도 +25%	Attack speed +25% for the first 4s of a run
+모래 폭풍 중 잔해 값 ×1.5 (단계마다 +0.25)	Debris value during sandstorms ×1.5 (+0.25 per level)
+큰 잔해 피해 +20%	Damage to big debris +20%
+폭풍 속 탐사차 값 +50% · 관문 번개 +1%	Storm rover value +50% · gate bolt +1%
+관문을 깰 때마다 연료 +0.4초	+0.4s fuel each time you break a gate
+광석 조각 값 +40%	Ore chunk value +40%
+광맥 소행성이 광석을 더 자주 흘림 (+30%)	Vein asteroids shed ore more often (+30%)
+대형 폭파	Big Blasting
+로켓 동체 · 큰 잔해에 폭발 피해 +25%	Explosion damage to rocket bodies · big debris +25%
+지나온 관문을 깨면 3초 동안 피해 +20%	Breaking a passed gate gives +20% damage for 3s
+무기 시세	Weapon Market
+보조 무기로 부순 잔해 값 +15%	Value of debris broken by sub-weapons +15%
+피해 ×1.04씩	Damage ×1.04 each
+대적점 안 잔해 값 ×2 (단계마다 +0.5)	Debris value inside the Great Spot ×2 (+0.5 per level)
+블랙홀 유지 +0.5초	Black hole lasts +0.5s
+지나온 행성 잔해 체력 −12%	Debris HP on passed planets −12%
+블랙홀로 부순 잔해 값 +20%	Value of debris broken by black holes +20%
+얼음 덩이 얼림 범위 +20% · 언 시간 +1초	Ice chunk freeze radius +20% · freeze +1s
+언 잔해 피해 +20%	Damage to frozen debris +20%
+가장 먼 행성 잔해 값 +6%	Debris value on the farthest planet +6%
+드론도 치명타 (내 치명타 확률의 40% · 단계마다 +20%)	Drones can crit (40% of your crit chance · +20% per level)
+피해 ×1.05씩	Damage ×1.05 each
+얼음 결정 파편 +1개	Ice crystal shards +1
+지나온 행성 잔해 값 +8%	Debris value on passed planets +8%
+연쇄 100 넘으면 잔해 값 +15%	Debris value +15% above 100 chain
+돌풍 동안 공격 속도 +20%	Attack speed +20% during gusts
+관문 셋 중 하나를 깨면 남은 관문에 주는 피해 +15%	After one of three gates breaks, damage to the rest +15%
+폭발이 관문에 주는 피해 +30%	Explosion damage to gates +30%
+피해 ×1.06씩	Damage ×1.06 each
+혜성 머리 값 +50% · 코어 확률 +8%	Comet head value +50% · core chance +8%
+장갑판에 주포 피해 +25%	Main gun damage to armor plates +25%
+고대 탐사선 · 외계 유물 값 +50%	Ancient probe and alien relic value +50%
+매듭 관문에 주는 피해 ×1.3 (단계마다 +0.1)	Damage to knot gates ×1.3 (+0.1 per level)
+블랙홀 폭발이 관문에 주는 피해 +40%	Black hole blast damage to gates +40%
+피해 ×1.07씩	Damage ×1.07 each
+압력 반전 중 전탄 피해 ×1.6 (단계마다 +0.15)	Volley damage during pressure reversal ×1.6 (+0.15 per level)
+블랙홀 폭발 범위 +12%	Black hole blast radius +12%
+압력 반전 중 잔해 값 +30%	Debris value +30% during pressure reversal
+교정 시간 −0.1초 · 교정 뒤 주포 피해 ×1.5 (단계마다 +0.1)	Calibration time −0.1s · main gun damage after calibration ×1.5 (+0.1 per level)
+피해 ×1.1씩	Damage ×1.1 each
+잔해 값 ×1.06씩	Debris value ×1.06 each
+피해 ×1.08씩	Damage ×1.08 each
+궤도 포격 피해 +25%	Orbital Strike damage +25%
+궤도 포격 발동 확률 +15%	Orbital Strike proc chance +15%
+전자 채찍 피해 +25%	E-Whip damage +25%
+전자 채찍 발동 확률 +15%	E-Whip proc chance +15%
+기뢰 피해 +25%	Mine damage +25%
+기뢰 발동 확률 +15%	Mine proc chance +15%
+진공 청소기 피해 +25%	Vacuum damage +25%
+진공 청소기 발동 확률 +15%	Vacuum proc chance +15%
+홀로 포대 피해 +25%	Holo Turret damage +25%
+홀로 포대 발동 확률 +15%	Holo Turret proc chance +15%
+자석 펄스 피해 +25%	Magnet Pulse damage +25%
+자석 펄스 발동 확률 +15%	Magnet Pulse proc chance +15%
+레일건 피해 +25%	Railgun damage +25%
+레일건 발동 확률 +15%	Railgun proc chance +15%
+우클릭 원 안 잔해 1개마다 전탄 피해 +1% (25개까지)	Volley damage +1% per debris inside the right-click circle (up to 25)
+우클릭 원에 관문이 걸리면 전탄 관문 피해 +0.1배 (기본 ×0.35)	If the right-click circle touches a gate, volley gate damage +0.1× (base ×0.35)
+표식 잔해를 부수면 가까운 잔해로 표식 이동 · 첫 거리 220 · 단계마다 +60	When marked debris breaks, the mark jumps to nearby debris · range 220 at first · +60 per level
+표식 잔해를 부수면 그 자리 폭발 · 첫 반경 70 · 단계마다 +20	Marked debris explodes when broken · radius 70 at first · +20 per level
+표식이 있으면 드론 공격 간격 −15% · 표식 잔해 드론 피해 +30%	While a mark is up, drone attack interval −15% · drone damage to marked debris +30%
+작살 피해 +1 · 첫 타 ×2.5 · 튈 때마다 10%씩 약해짐	Harpoon damage +1 · first hit ×2.5 · 10% weaker per bounce
+튀는 수 +2 · 튀는 반경 +15 (처음 3번 · 먼 행성일수록 +1)	Bounces +2 · bounce radius +15 (3 at first · +1 on farther planets)
+미사일 한 발 피해 +1	Damage per missile +1
+미사일 +1발 · 탐지 범위 +10 (처음 4발)	+1 missile · lock-on range +10 (4 at first)
+서리 피해 +1 · 언 잔해는 피해 ×2	Frost damage +1 · frozen debris takes ×2 damage
+서리 원 반지름 +6 (처음 44)	Frost circle radius +6 (starts at 44)
+포탄 · 파편 피해 +1	Shell · shard damage +1
+포탄 폭발 범위 +5 · 3단계마다 파편 +1 (처음 4개)	Shell blast radius +5 · +1 shard every 3 levels (4 at first)
+번개 · 폭발 피해 +1	Lightning · burst damage +1
+번개 범위 +10 · 폭발 범위 +8 · 3단계마다 번개 +1줄	Lightning range +10 · burst radius +8 · +1 bolt every 3 levels
+빔 피해 +1	Beam damage +1
+빔이 굵어짐	Thicker beam
+잔해를 맞히고 다음 잔해로 튀는 작살 · 튈수록 약해짐 · 모인 잔해에 강함	A harpoon that bounces from debris to debris · weaker each bounce · strong on clusters
+전기 구체를 던짐 · 날며 둘레에 번개 · 도착하면 잠시 뒤 폭발	Throws an electric orb · zaps debris on the way · bursts shortly after landing
+미사일 4발이 조준점 둘레 잔해를 하나씩 추적 · 흩어진 무리에 강함	4 missiles each chase a different debris near your aim · strong on scattered groups
+조준점에 서리 폭발 · 언 잔해는 피해 ×2 · 언 채 부서지면 주변 타격	Frost blast at your aim · frozen debris takes ×2 damage · shatters to hit neighbors
+포탄이 터지며 파편 4개로 분열 · 몰린 곳에 강함 · 떨어지는 동안 잔해가 움직임	The shell bursts into 4 shards · strong on clusters · debris moves while it falls
+누르면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 조준을 따라 움직임 · 떼면 충전이 빠짐	Hold to charge · when full, a thick beam to the screen edge · follows your aim · charge drains when released
+주포 형태 · 보조 무기의 시작 · 보조 무기는 행성마다 1종 · 3개까지	Main gun forms · sub-weapon root · one sub-weapon per planet · up to 3
+연료 회복은 판마다 탱크의 35%까지	Fuel recovery per run: up to 35% of the tank
+13단계부터 피해 ×1.08씩	From Lv13: damage ×1.08 each
+8단계부터 피해 ×1.06씩	From Lv8: damage ×1.06 each
+9단계부터 모든 범위 +2%씩	From Lv9: all ranges +2% each
+11단계부터 잔해 값 ×1.05씩	From Lv11: debris value ×1.05 each
+5단계부터 피해 ×1.05씩	From Lv5: damage ×1.05 each
+5단계부터 발사 간격 −3%씩	From Lv5: fire interval −3% each
+5단계부터 굵기 +3씩	From Lv5: width +3 each
+5단계부터 연료 +2.5%씩	From Lv5: fuel +2.5% each
+피해 +	Damage +
+잔해 값 +	Debris value +
+초 이하 잔해 값 ×2	s or less: debris value ×2
+쌍열 포탑	Twin Turret
+연료 선체	Fuel Hull
+포대 선체	Turret Hull
+고출력 엔진	High-Output Engine
+드론 선체	Drone Hull
+무기 부적	Weapon Charm
+장약 선체	Blast Hull
+개량 엔진	Tuned Engine
+금고 탐지기	Vault Detector
+관문 엔진	Gate Engine
+피해 +{0}%	Damage +{0}%
+피해 −{0}%	Damage −{0}%
+한 발 더 {0}%	Extra shot {0}%
+드론이 부순 잔해 값 +{0}%	Drone debris value +{0}%
+드론이 부순 잔해 값 −{0}%	Drone debris value −{0}%
+연쇄 보상 최대 ×2 → ×{0}	Chain reward cap ×2 → ×{0}
+폭발 번짐 {0}% → {1}%	Blast spread {0}% → {1}%
+판마다 피해 · 잔해 값 · 연료 중 하나 ×2	Each run: damage, debris value or fuel ×2
+10초마다 피해 +10% (최대 ×2)	Damage +10% every 10s (up to ×2)
+드론이 부순 잔해 값	Drone debris value
+연쇄 보상 최대	Chain reward cap

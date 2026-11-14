@@ -897,10 +897,10 @@ namespace SalvageRun.Orbit
                         case 6: return Loc.T("파편") + " " + (4 + l / 3) + (Loc.En ? "" : "개");
                     }
                     return l > 0 ? Loc.T("반지름 ") + (20 + 5 * l) : Loc.T("한 점");
-                case "c_spd": return Loc.T("화력 +") + 10 * Mathf.Min(7, l) + "%" + (l > 7 ? " · ×" + Mathf.Pow(1.06f, l - 7).ToString("0.00") : "");   // 10-19 +8 → +10
+                case "c_spd": return Loc.T("피해 +") + 10 * Mathf.Min(7, l) + "%" + (l > 7 ? " · ×" + Mathf.Pow(1.06f, l - 7).ToString("0.00") : "");   // 10-19 +8 → +10
                 case "c_breath": return l > 0 ? Loc.T("충전탄") + " ×" + (2 + l) : Loc.T("없음");
                 case "s_recycle": return l > 0 ? Loc.T("연쇄 10마다 연료") + " +" + (1 + 0.5 * (l - 1)).ToString("0.#") + Loc.T("초") : Loc.T("없음");
-                case "e_brink": return l > 0 ? Loc.T("연료") + " " + (2 + l) + Loc.T("초 이하 값 ×2") : Loc.T("없음");
+                case "e_brink": return l > 0 ? Loc.T("연료") + " " + (2 + l) + Loc.T("초 이하 잔해 값 ×2") : Loc.T("없음");
                 case "e_bounty": return l > 0 ? Loc.T("번 오르브") + " +" + (5 + 10 * l) + "%" : Loc.T("없음");
                 case "b_manual": return l > 0 ? Loc.T("판마다") + " " + l + Loc.T("번") : Loc.T("없음");
                 case "b_ignite": return l > 0 ? Loc.T("폭발 범위") + " " + (45 + 15 * l) : Loc.T("없음");
@@ -919,10 +919,10 @@ namespace SalvageRun.Orbit
                 case "x_bh_eco": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_eco_route": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_route_claw": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
-                case "i_claw": return Loc.T("화력 +") + 10 * l + "%";
+                case "i_claw": return Loc.T("피해 +") + 10 * l + "%";
                 case "i_drone": return Loc.T("드론 +") + 10 * l + "%";
                 case "i_bh": return Loc.T("블랙홀 확률 +") + (0.2 * l).ToString("0.#") + "%";
-                case "i_eco": return Loc.T("값 +") + 8 * l + "%";
+                case "i_eco": return Loc.T("잔해 값 +") + 8 * l + "%";
                 case "i_route": return Loc.T("행성 값 +") + 5 * l + "%";
                 case "w_vac": return ProcTxt(id, l);
                 case "w_vac_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
@@ -992,9 +992,9 @@ namespace SalvageRun.Orbit
                 case "l_luck": return Loc.T("당첨 +") + (30 * l) + "%";
                 // 🌳 11-13 새 스킬 68
                 case "z_belt": case "z_jup": case "z_sat": case "z_ura": case "z_nep": case "z_kui": case "z_oort": case "z_helio": case "z_inter":
-                    { int zi = System.Array.IndexOf(new[] { "z_belt", "z_jup", "z_sat", "z_ura", "z_nep", "z_kui", "z_oort", "z_helio", "z_inter" }, id); return Loc.T("화력") + " ×" + Mathf.Pow((float)SweepSim.PlanetCareK[zi], l).ToString("0.00"); }
-                case "c_final": return Loc.T("화력") + " ×" + Mathf.Pow(1.1f, l).ToString("0.00");
-                case "e_final": return Loc.T("값") + " ×" + Mathf.Pow(1.06f, l).ToString("0.00");
+                    { int zi = System.Array.IndexOf(new[] { "z_belt", "z_jup", "z_sat", "z_ura", "z_nep", "z_kui", "z_oort", "z_helio", "z_inter" }, id); return Loc.T("피해") + " ×" + Mathf.Pow((float)SweepSim.PlanetCareK[zi], l).ToString("0.00"); }
+                case "c_final": return Loc.T("피해") + " ×" + Mathf.Pow(1.1f, l).ToString("0.00");
+                case "e_final": return Loc.T("잔해 값") + " ×" + Mathf.Pow(1.06f, l).ToString("0.00");
                 case "t_line": return "+" + (30 * l) + "%";
                 case "e_moonv": case "t_ore": case "t_cryst": return "+" + (40 * l) + "%";
                 case "c_first": return "+" + (15 * l) + "%";

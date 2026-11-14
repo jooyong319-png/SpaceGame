@@ -64,17 +64,17 @@ namespace SalvageRun.Orbit.Sim
         {
             switch (k)
             {
-                case "dmg": case "spd": PM(o, k, v, "화력 +{0}%", "화력 −{0}%"); return;
+                case "dmg": case "spd": PM(o, k, v, "피해 +{0}%", "피해 −{0}%"); return;
                 case "rad": PM(o, k, v, "공격 범위 +{0}%", "공격 범위 −{0}%"); return;
                 case "fuel": Add(o, k, F(v < 0 ? "연료 −{0}초" : "연료 +{0}초", Sec(v)), v < 0); return;
                 case "crit": Add(o, k, F("치명타 확률 +{0}%", Pc(v))); return;
-                case "dbl": Add(o, k, F("추가 발사 {0}%", Pc(v))); return;
-                case "drone": PM(o, k, v, "드론 수입 +{0}%", "드론 수입 −{0}%"); return;
+                case "dbl": Add(o, k, F("한 발 더 {0}%", Pc(v))); return;
+                case "drone": PM(o, k, v, "드론이 부순 잔해 값 +{0}%", "드론이 부순 잔해 값 −{0}%"); return;
                 case "val": PM(o, k, v, "잔해 값 +{0}%", "잔해 값 −{0}%"); return;
                 case "vault": Add(o, k, F("금고 위성 출현 +{0}%", Pc(v))); return;
                 case "att": Add(o, k, F("부착물 출현 +{0}%", Pc(v))); return;
                 case "hole": Add(o, k, F("블랙홀 확률 {0}% → {1}%", Pc(HoleBase), Pc(HoleBase + v))); return;   // 확률을 더하는 키 — 블랙홀 칸 1단계 기준 (11-13 「+0.9%」가 쓰레기로 보였다)
-                case "combo": Add(o, k, F("연쇄 값 최대 ×2 → ×{0}", System.Math.Round(2 + v / 200, 2))); return;   // SweepSim.Weapons 연쇄 = min(연쇄, 200 + combo) / 200
+                case "combo": Add(o, k, F("연쇄 보상 최대 ×2 → ×{0}", System.Math.Round(2 + v / 200, 2))); return;   // SweepSim.Weapons 연쇄 = min(연쇄, 200 + combo) / 200
                 case "cut": Add(o, k, F("빚 자동 상환 −{0}%", Pc(v))); return;
                 case "fee0": case "div": return;                                     // 은퇴 표시 · 지워진 주식 — 글 없음
                 case "frost": Add(o, k, F("서리 원 +{0}%", Pc(v))); return;
@@ -86,17 +86,17 @@ namespace SalvageRun.Orbit.Sim
                 case "charge": Add(o, k, F("레이저 충전 +{0}%", Pc(v))); return;
                 case "holo": Add(o, k, F("홀로 포대 지속 +{0}초", Sec(v))); return;
                 case "blast": Add(o, k, F("폭발 범위 +{0}%", Pc(v))); return;
-                case "spread": Add(o, k, F("연쇄 폭발 {0}% → {1}%", Pc(ChainBase), Pc(ChainBase + v))); return;
+                case "spread": Add(o, k, F("폭발 번짐 {0}% → {1}%", Pc(ChainBase), Pc(ChainBase + v))); return;
                 case "ricochet": Add(o, k, Loc.T("옆 잔해로 1회 튐 (피해 50%)")); return;
                 case "rate": Add(o, k, F(v < 0 ? "연사 −{0}%" : "연사 +{0}%", Pc(v < 0 ? 1 - 1 / (1 - v) : v)), v < 0); return;   // 간격 ×(1 − v) — 연사로 읽히게
                 case "snipe": Add(o, k, Loc.T("조준한 잔해 피해 ×2 (관문 제외)")); return;
                 case "weak": Add(o, k, Loc.T("약점 명중 시 즉시 파괴 (관문 제외)")); return;
                 case "foresee": Add(o, k, Loc.T("호송대 잔해 값 +30%")); Add(o, k, Loc.T("사건 예고 2초 → 5초")); return;
-                case "dice": Add(o, k, Loc.T("판마다 화력 · 값 · 연료 중 하나 ×2")); Add(o, k, Loc.T("판마다 다른 하나 ×0.7"), true); return;
+                case "dice": Add(o, k, Loc.T("판마다 피해 · 잔해 값 · 연료 중 하나 ×2")); Add(o, k, Loc.T("판마다 다른 하나 ×0.7"), true); return;
                 case "debtor": Add(o, k, Loc.T("잔해 값 +40% (빚 있을 때)")); Add(o, k, Loc.T("잔해 값 −10% (빚 없을 때)"), true); return;
                 case "magnet": Add(o, k, Loc.T("달아나는 호송대 · 보급선 1회 되돌림")); return;
                 case "revive": Add(o, k, Loc.T("연료 바닥 시 +3초 (판마다 1회)")); return;
-                case "rampage": Add(o, k, Loc.T("10초마다 화력 +10% (최대 ×2)")); return;   // SweepSim.RampK — 대가 떼기는 SweepSim.cs 담당
+                case "rampage": Add(o, k, Loc.T("10초마다 피해 +10% (최대 ×2)")); return;   // SweepSim.RampK — 대가 떼기는 SweepSim.cs 담당
                 case "fueleco": Add(o, k, Loc.T("쏘지 않을 때 연료 소모 없음")); return;
                 case "vgain": Add(o, k, F("전탄 충전 +{0}%", Pc(v))); return;                       // 🆕 11-13 2단계 새 키 여섯
                 case "vfocus": Add(o, k, F("전탄 피해 +{0}%", Pc(v))); Add(o, k, F("전탄 원 −{0}%", Pc(1 - VolleyFocusR)), true); return;
@@ -112,17 +112,17 @@ namespace SalvageRun.Orbit.Sim
         {
             switch (k)
             {
-                case "dmg": case "spd": return Loc.T("화력");
+                case "dmg": case "spd": return Loc.T("피해");
                 case "rad": return Loc.T("공격 범위");
                 case "fuel": return Loc.T("연료");
                 case "crit": return Loc.T("치명타 확률");
-                case "dbl": return Loc.T("추가 발사");
-                case "drone": return Loc.T("드론 수입");
+                case "dbl": return Loc.T("한 발 더");
+                case "drone": return Loc.T("드론이 부순 잔해 값");
                 case "val": return Loc.T("잔해 값");
                 case "vault": return Loc.T("금고 위성 출현");
                 case "att": return Loc.T("부착물 출현");
                 case "hole": return Loc.T("블랙홀 확률");
-                case "combo": return Loc.T("연쇄 값 최대");
+                case "combo": return Loc.T("연쇄 보상 최대");
                 case "frost": return Loc.T("서리 원");
                 case "frz": return Loc.T("언 잔해 피해");
                 case "shockp": return Loc.T("전자 채찍 · 레일건 발동");
@@ -132,7 +132,7 @@ namespace SalvageRun.Orbit.Sim
                 case "charge": return Loc.T("레이저 충전");
                 case "holo": return Loc.T("홀로 포대 지속");
                 case "blast": return Loc.T("폭발 범위");
-                case "spread": return Loc.T("연쇄 폭발");
+                case "spread": return Loc.T("폭발 번짐");
                 case "rate": return Loc.T("연사");
                 case "ricochet": return Loc.T("도탄");
                 case "snipe": return Loc.T("저격");
@@ -189,11 +189,11 @@ namespace SalvageRun.Orbit.Sim
             P(1, 1, Loc.T("쌍발 사출구"), "dbl", 0.50),                                       // 4 (전 52.5%)
             P(1, 0, Loc.T("대구경 사출구"), "rad", 0.20),                                     // 5
             Old(P(1, 0, Loc.T("고속 사출구"), "charge", 0.30, "spd", 0.04)),                  // 6 🧹 2단계 · 레이저 형태 전용
-            P(1, 3, Loc.T("삼연발 포탑"), "dbl", 1.0, "dmg", 0.45),                           // 7
+            P(1, 3, Loc.T("쌍열 포탑"), "dbl", 1.0, "dmg", 0.45),                           // 7
             P(1, 1, Loc.T("치명 조준경"), "crit", 0.15),                                      // 8 (전 12%)
-            P(2, 0, Loc.T("보강 선체"), "fuel", 3),                                           // 9
+            P(2, 0, Loc.T("연료 선체"), "fuel", 3),                                           // 9
             Old(P(2, 1, Loc.T("흡착 선체"), "drone", 0.375)),                                 // 10 🧹 2단계 · 예비 탱크 선체와 겹침
-            P(2, 0, Loc.T("경량 선체"), "holo", 1.0, "spd", 0.05),                            // 11 홀로 포대 (화력 전 4%)
+            P(2, 0, Loc.T("포대 선체"), "holo", 1.0, "spd", 0.05),                            // 11 홀로 포대 (화력 전 4%)
             P(2, 1, Loc.T("블랙홀 코일"), "hole", 0.011),                                     // 12 1.4% → 2.5% (전 2.3%)
             P(3, 0, Loc.T("금고 레이더"), "vault", 0.5),                                      // 13
             Old(P(3, 0, Loc.T("부착물 레이더"), "att", 0.4)),                                 // 14 🧹 장갑판도 늘림
@@ -205,9 +205,9 @@ namespace SalvageRun.Orbit.Sim
             P(4, 1, Loc.T("연쇄 부적"), "combo", 200),                                        // 20 연쇄 값 최대 ×2 → ×3 (전 ×2.75)
             Old(P(4, 3, Loc.T("황금 나사"), "val", 0.675, "dmg", 0.45)),                      // 21 🧹 2단계 · 부적 전설은 주사위 하나
             // 👑 영웅 (09-26)
-            P(0, 2, Loc.T("이온 추진기"), "dmg", 0.60),                                       // 22 (전 62.5%)
+            P(0, 2, Loc.T("고출력 엔진"), "dmg", 0.60),                                       // 22 (전 62.5%)
             P(1, 2, Loc.T("산탄 사출구"), "dbl", 0.75, "rad", 0.40),                          // 23 (범위 전 37.5%)
-            P(2, 2, Loc.T("공명 선체"), "drone", 1.0, "hole", 0.021),                         // 24 블랙홀 1.4% → 3.5% (전 3.4%)
+            P(2, 2, Loc.T("드론 선체"), "drone", 1.0, "hole", 0.021),                         // 24 블랙홀 1.4% → 3.5% (전 3.4%)
             P(3, 2, Loc.T("금맥 탐지기"), "val", 0.40, "vault", 1.0),                         // 25 (값 전 37.5%)
             Old(P(4, 2, Loc.T("연쇄 목걸이"), "combo", 375, "crit", 0.15)),                   // 26 🧹 2단계 · 연쇄는 연쇄 부적 하나
             // 🧬 10-10 계열 부품 — 계열은 SweepSim.PartFam 이 효과 키로 정한다
@@ -216,9 +216,9 @@ namespace SalvageRun.Orbit.Sim
             P(4, 2, Loc.T("서리 결정"), "chill", 0.20, "frz", 0.30),                          // 29 얼음 셋 → 하나
             Old(P(3, 0, Loc.T("전도 레이더"), "shockp", 0.12)),                               // 30 🧹 전기 부적으로 합침
             Old(P(1, 1, Loc.T("테슬라 코일"), "whip", 0.45)),                                 // 31 🧹 2단계 · 전자 채찍 전용
-            P(4, 2, Loc.T("전기 부적"), "wproc", 0.25),                                       // 32 모든 보조 무기 발동 (SweepSim.PartProc)
+            P(4, 2, Loc.T("무기 부적"), "wproc", 0.25),                                       // 32 모든 보조 무기 발동 (SweepSim.PartProc)
             Old(P(0, 0, Loc.T("고폭 연소실"), "blast", 0.20)),                                // 33 🧹 2단계 · 폭발 무기 전용
-            P(2, 1, Loc.T("연쇄 장약 선체"), "spread", 0.10),                                 // 34 폭발 계열의 진열 부품 (연쇄 폭발 30% → 40% · 전 42%)
+            P(2, 1, Loc.T("장약 선체"), "spread", 0.10),                                 // 34 폭발 계열의 진열 부품 (연쇄 폭발 30% → 40% · 전 42%)
             Old(P(1, 2, Loc.T("집속탄 사출구"), "blast", 0.25, "spread", 0.15)),              // 35 🧹 2단계 · 폭발 무기 전용
             // 🆕 10-20 규칙을 바꾸는 장비 — 켜짐 키는 1
             Old(P(1, 2, Loc.T("도탄 사출구"), "ricochet", 1)),                                // 36 🧹 2단계 · 관문엔 안 튐
@@ -232,19 +232,19 @@ namespace SalvageRun.Orbit.Sim
             Old(P(0, 3, Loc.T("폭주 엔진"), "rampage", 1)),                                   // 44 🧹 2단계 · 판이 짧아 전설 값을 못 함
             Old(P(0, 1, Loc.T("절약 엔진"), "fueleco", 1, "dmg", -0.10)),                     // 45 🧹 자동 사격이라 쉴 틈이 없음
             // 🆕 11-13 새 부품 — 기존 효과 키 (설계안 3-5)
-            P(0, 0, Loc.T("예열 엔진"), "dmg", 0.10),                                         // 46 (전 8%)
+            P(0, 0, Loc.T("개량 엔진"), "dmg", 0.10),                                         // 46 (전 8%)
             P(0, 1, Loc.T("터보 엔진"), "dmg", 0.15, "fuel", 2),                              // 47 (화력 전 12%)
             P(1, 0, Loc.T("연발 사출구"), "dbl", 0.15),                                       // 48
             Old(P(1, 0, Loc.T("정밀 사출구"), "crit", 0.05)),                                 // 49 🧹 2단계 · 치명 조준경과 겹침
             Old(P(2, 1, Loc.T("예비 탱크 선체"), "fuel", 4, "drone", 0.20)),                  // 50 🧹 2단계 · 폭발 계열 자리 (드론은 공명 · 경량 선체)
             P(2, 3, Loc.T("중력 선체"), "hole", 0.026, "rad", 0.30),                          // 51 선체 전설 · 블랙홀 1.4% → 4% (전 3.5%)
             P(3, 0, Loc.T("탐사 레이더"), "val", 0.10),                                       // 52 (전 8%)
-            P(3, 2, Loc.T("금고 추적기"), "vault", 1.5, "val", 0.20),                         // 53 (금고 전 100% · 금맥 탐지기와 갈리게)
+            P(3, 2, Loc.T("금고 탐지기"), "vault", 1.5, "val", 0.20),                         // 53 (금고 전 100% · 금맥 탐지기와 갈리게)
             P(4, 1, Loc.T("명사수의 탄피"), "crit", 0.10, "dbl", 0.15),                       // 54 (치명타 전 9%)
             P(4, 0, Loc.T("행운의 볼트"), "val", 0.10),                                       // 55 (전 값 6% + 치명타 3% · 행운 동전과 갈리게)
             // 🆕 11-13 2단계 새 키 여섯 — 전탄 · 표식 · 관문 · 장갑판 (효과 훅: SweepSim.Manual.cs PartHitMod · VolleyR · MarkVal · SweepSim.cs VolleyGain · Weapons.cs Hit 장갑판)
             P(0, 1, Loc.T("전탄 축전기"), "vgain", 0.30),                                     // 56
-            P(0, 2, Loc.T("공성 엔진"), "gate", 0.30),                                        // 57
+            P(0, 2, Loc.T("관문 엔진"), "gate", 0.30),                                        // 57
             P(1, 1, Loc.T("장갑 관통탄"), "pierce", 1),                                       // 58 (미사일 형태 스킬 「관통 탄두」와 이름이 겹쳐 바꿈)
             P(1, 2, Loc.T("집중 조준기"), "vfocus", 0.50),                                    // 59
             P(3, 1, Loc.T("표식 레이더"), "mkdmg", 0.40),                                     // 60
