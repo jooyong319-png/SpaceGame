@@ -255,7 +255,7 @@ namespace SalvageRun.Orbit
                 }
             }
             // 10-26 사장님 결정 8A — 맨 아래 결과 줄 뺌 (가운데 번쩍 · 표 아래 띠와 같은 말을 세 번 했다) · 다시 긁기 문구도 표 아래 띠로
-            string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("공짜 표는 황금 잔해 · 가게에서");   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
+            string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("공짜 표는 황금 잔해에서");   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
             bool allBtn = can && sim.ScratchLeft >= 2;   // 「공짜 표 전부 · N장」 단추가 장수를 말한다
             if (!allBtn) Lbl(new Rect(r.center.x + 142, r.yMax - 60, 200, 52), "<size=11><color=#c8bcd4>" + pr + "</color></size>", small);   // 11-07 밤 단추가 가운데로 와 그 오른쪽에
             float bk = Time.unscaledTime - scBackT;   // 🎟 11-13 돌려받은 표 — 카드에서 「공짜 표 N장」 쪽으로 날아간다

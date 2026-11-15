@@ -86,6 +86,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public bool SignHire() { if (S.hired) return false; S.hired = true; S.freeTix += 3; return true; }   // 🎟 계약 사은품 = 공짜 복권 세 장 (11-07 주식 끔 · 11-09 주식 코드 덜어냄)
         public const double LegTravel = 0.6;                                     // 🚀 다음 행성으로 가는 시간 (연료 · 전투 멈춤)
+        public static int GateCores = 2;   // 🔧 11-15 관문 첫 돌파 코어 1 → 2 (도착 쪽 코어 +1 을 이리로 합침 · 부품은 하나)
         void GateBroken(Junk d)
         {
             if (AbyssRun) { AbyssCleared(d); return; }
@@ -94,11 +95,11 @@ namespace SalvageRun.Orbit.Sim
             if (Rank == Frontier)
             {   // 처음 깬 관문 — 보상 · 다음 행성 영구 개방 (다시 깬 관문은 통과만 · 반복 보상으로 경제가 깨지지 않게)
                 Mark("first_gate");                                             // 📍 진행 기록
-                S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys++; S.gateStage = true;
+                S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys += GateCores; S.gateStage = true;
                 QueueSalvage();
                 if (PlanetNode[next] != null) { int pn = NodeIx[PlanetNode[next]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; }
                 PlanetOpen(next);
-                Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 개방 · 코어 +1 · 인양품 +1"));
+                Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 개방 · 코어 +2 · 인양품 +1"));
                 Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 개방"));
             }
             else Emit(SwEv.Pop, d.x, d.y - 30, 0, 5, Loc.T("관문 돌파 · ") + Orbits[next].name);

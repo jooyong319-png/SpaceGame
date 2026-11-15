@@ -18,9 +18,7 @@ namespace SalvageRun.Orbit
         static readonly Color SlotInk = new Color(0.55f, 0.6f, 0.68f);         // 🎨 11-13 칸 = 모양 + 회색 글자 (색은 등급에만 · 테두리 + 이름)
         const string InkHex = "#8a93a3", UpHex = "#9ff0bf", DownHex = "#ff9b8f";
         static string SlotTxt(int slot) => SlotMark[slot] + " " + Parts.SlotName[slot];
-        static readonly Vector2[] SlotAt = { new Vector2(0.5f, 0.92f), new Vector2(0.5f, 0.07f), new Vector2(0.26f, 0.81f), new Vector2(0.5f, 0.33f), new Vector2(0.5f, 0.66f) };   // hull.png 위 자리 — 꼬리 · 코 · 날개 · 창 · 해치
-        static readonly Vector2[] SlotTag = { new Vector2(0.66f, 0.95f), new Vector2(0.66f, 0.05f), new Vector2(0.1f, 0.94f), new Vector2(0.72f, 0.33f), new Vector2(0.71f, 0.62f) };
-        static Texture2D shipTex; int shopHot = -1; readonly float[] slotFlash = { -9, -9, -9, -9, -9 }; Rect consRect;
+        int shopHot = -1; readonly float[] slotFlash = { -9, -9, -9, -9, -9 }; Rect consRect;
         public int testShopHot = -1;                                         // 에디터 시험용 — 깜빡일 칸 강제로
         readonly List<FlyCard> flyCards = new List<FlyCard>();
         readonly Rect[] slotRects = new Rect[5];
@@ -37,7 +35,7 @@ namespace SalvageRun.Orbit
         // 🛒 구입 확인 — 「다음부터 묻지 않고 바로 구매」 체크박스 (09-27). 설정에서 되돌린다
         int buyAsk = -1; Rect buyAskR; bool buyAskChk;
         public void TestBuyAsk(int k) { buyAsk = k; buyAskChk = true; }   // 에디터 캡처용
-        public void TestShopBuy(int k) => ShopBuy(k, new Rect(ox + 316 + k % 3 * 196, 74 + k / 3 * 240, 184, 228), new Rect(ox + 50, 14, 860, 572));   // 에디터 캡처용 — 산 직후 날아가는 카드 · 장착 글자
+        public void TestShopBuy(int k) => ShopBuy(k, k >= 0 && k < shopCardR.Length && shopCardR[k].width > 0 ? shopCardR[k] : new Rect(ox + 300, 260, 180, 290), new Rect(ox + 50, 14, 860, 572));   // 에디터 캡처용 — 산 직후 날아가는 카드 · 장착 글자
         void ShopBuy(int k, Rect r, Rect w)
         {
             var S = sim.S; if (S.shop == null || k < 0 || k >= S.shop.Count) return;
@@ -77,6 +75,10 @@ namespace SalvageRun.Orbit
             }
             if (Bt(new Rect(m.xMax - 190, m.yMax - 52, 130, 36), Loc.T("<size=15>취소</size>"), btnOffC)) { buyAsk = -1; OrbitSfx.Play("tick", 0.4f); }
         }
+        // 🧳 11-15 떠돌이 상인 개선 — 시안 shop-mock.html 배치 그대로 (1280×720 시안 좌표 × 600/720)
+        //    위: 내 청소선 5칸 (맞춤 부품이 노리는 칸 = 노란 테두리 · ▼) · 아래 왼쪽: 보급 셋 · 아래 오른쪽: 약한 칸 맞춤 부품 둘 · 맨 아래: 적재 · 조종실로
+        static readonly Color ShopLine = new Color(0.173f, 0.227f, 0.4f), ShopPanel = new Color(0.086f, 0.125f, 0.239f), ShopTeal = new Color(0.373f, 0.878f, 0.816f), ShopTeal2 = new Color(0.122f, 0.561f, 0.533f), ShopAmber2 = new Color(0.949f, 0.722f, 0.294f);
+        readonly Rect[] shopCardR = new Rect[8];
         void ShopRoom()
         {
             var S = sim.S;
@@ -84,145 +86,171 @@ namespace SalvageRun.Orbit
             GUI.color = Th.room; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);   // 🎨 배 테마
             GUI.color = Th.scan; for (float yy = 0; yy < RefH; yy += 4) GUI.DrawTexture(new Rect(0, yy, vw, 1), white);
             GUI.color = Color.white;
-            var w = new Rect(ox + 50, 14, 860, 572);
-            // 제목 · 부제 · 돈 — 부제는 제목과 돈 사이에 맞춤 (10-10 영어 부제가 「Cash 500M · Keys 0」을 덮음)
-            string ttl = "<size=24><b><color=#ffdf95>" + (S.merchant ? (Loc.En ? "Traveling Merchant" : "떠돌이 상인") : Loc.T("부품 가게")) + "</color></b></size>";
-            string money = "<size=14><color=#ffdf95>" + KNum.Fmt(S.cash) + "</color>        <color=#d8ccff>" + S.keys + "</color></size>";   // 🔮 코어 아이콘이 들어갈 자리 (아래에서 그림)
-            float ttlW = label.CalcSize(new GUIContent(ttl)).x, moneyW = cost.CalcSize(new GUIContent(money)).x + 20;
-            Lbl(new Rect(w.x, w.y, ttlW + 4, 34), ttl, label);   // 11-13 제목 옆 설명글 삭제 (미니멀 · 설계안 4-4)
-            Lbl(new Rect(w.x, w.y + 6, w.width, 24), money, cost); OrbIco(w.xMax - moneyW, w.y + 7); { float kw = cost.CalcSize(new GUIContent("<size=14>" + S.keys + "</size>")).x; CoreIco(w.xMax - kw - 22, w.y + 7, 18); }
-            // 🚀 내 청소선 — 그림 위에 부품 칸 다섯 (09-25 사장님 「어디에 들어가는지 이해가 어렵다」 · 시안 https://claude.ai/artifact/6bRbq2eUNE6dXqsSgqvHND)
-            if (shipTex == null) shipTex = Resources.Load<Texture2D>("ship/hull");
-            var L = new Rect(w.x, w.y + 60, 250, 162);
-            Lbl(new Rect(L.x, L.y - 22, L.width, 20), Loc.T("<size=11><color=#8a93a3>내 청소선 · 부품 칸 다섯</color></size>"), label);
-            GUI.color = new Color(0.04f, 0.05f, 0.075f); GUI.DrawTexture(L, white); Frame(L, new Color(0.15f, 0.18f, 0.23f), 1);
-            var hr = new Rect(L.x + 5, L.y + 4, 240, 150);
-            if (shipTex != null) { GUI.color = new Color(1, 1, 1, 0.92f); GUI.DrawTexture(hr, shipTex); }
-            int hotNow = testShopHot >= 0 ? testShopHot : shopHot; shopHot = -1;
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
-            for (int i = 0; i < 5; i++)
+            const float K = RefH / 720f; float X0 = (vw - 1280 * K) / 2;
+            Rect M(float x, float y, float ww, float hh) => new Rect(X0 + x * K, y * K, ww * K, hh * K);
+            var w = M(40, 26, 1200, 672);
+            float now = Time.unscaledTime;
+            // ── 머리 — 이름 · 머무는 화면(네모) · 돈
+            var hd = M(40, 26, 1200, 54);
+            string ttl = "<size=22><b><color=#ffdf95>" + Loc.T("떠돌이 상인") + "</color></b></size>";
+            float ttlW = label.CalcSize(new GUIContent(ttl)).x;
+            Lbl(new Rect(hd.x, hd.y + 6, ttlW + 4, 34), ttl, label);
             {
-                bool has = S.parts != null && i < S.parts.Length && S.parts[i] >= 0, hot = hotNow == i; var c = hot ? SweepGame.Amber : SlotInk;
-                for (int q = 0; q < (i == 2 ? 2 : 1); q++)
+                int mx = Mathf.Max(1, sim.MerchantStayMax), on = Mathf.Clamp(S.merchantStay, 0, mx); float px = hd.x + ttlW + 18, py = hd.y + 18;
+                for (int i = 0; i < mx; i++)
                 {
-                    var sp = new Vector2(hr.x + hr.width * (i == 2 ? (q == 0 ? 0.26f : 0.74f) : SlotAt[i].x), hr.y + hr.height * SlotAt[i].y);
-                    float s = hot ? 30 + 6 * pulse : 24; var sr = new Rect(sp.x - s / 2, sp.y - s / 2, s, s);
-                    if (q == 0) slotRects[i] = sr;
-                    if (hot) { GUI.color = new Color(c.r, c.g, c.b, 0.25f + 0.2f * pulse); GUI.DrawTexture(new Rect(sr.x - 8, sr.y - 8, sr.width + 16, sr.height + 16), texDisc); }
-                    GUI.color = new Color(c.r * 0.2f, c.g * 0.2f, c.b * 0.2f, has ? 0.85f : 0.45f); GUI.DrawTexture(sr, white);
-                    if (has || hot) Frame(sr, c, hot ? 2.5f : 2); else DashFrame(sr, c);
-                    GUI.color = Color.white; Lbl(sr, "<size=" + (hot ? 15 : 12) + "><b><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + SlotMark[i] + "</color></b></size>", center);
+                    var pr = new Rect(px + i * 18, py, 12, 12);
+                    if (i < on) { GUI.color = ShopAmber2; GUI.DrawTexture(pr, white); } else Frame(pr, new Color(0.25f, 0.32f, 0.54f), 2);
+                    GUI.color = Color.white;
                 }
-                var tp = new Vector2(hr.x + hr.width * SlotTag[i].x, hr.y + hr.height * SlotTag[i].y);
-                GUI.color = new Color(0.03f, 0.04f, 0.06f, 0.82f); GUI.DrawTexture(new Rect(tp.x - Parts.SlotName[i].Length * 6 - 5, tp.y - 8, Parts.SlotName[i].Length * 12 + 10, 16), white); GUI.color = Color.white;   // 배 그림 위에서도 읽히게
-                Lbl(new Rect(tp.x - 40, tp.y - 8, 80, 16), "<size=10><b><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + Parts.SlotName[i] + "</color></b></size>", center);
+                string st = on >= 2 ? string.Format(Loc.T("{0}판 뒤 출항"), on) : Loc.T("다음 출동 때 출항");
+                Lbl(new Rect(px + mx * 18 + 4, py - 5, 220, 22), "<size=12><color=#8a93a3>" + st + "</color></size>", label);
             }
-            // 칸 목록 — 모양 · 지금 끼운 것 (띠 색 = 끼운 부품 등급 · 11-13)
-            for (int i = 0; i < 5; i++)
-            {
-                var r = new Rect(L.x, L.yMax + 8 + i * 43, L.width, 38);
-                int id = S.parts != null && i < S.parts.Length ? S.parts[i] : -1; bool hot = hotNow == i;
-                var c = hot ? SweepGame.Amber : id >= 0 && id < Parts.Defs.Length ? RarCol[Parts.Defs[id].rar] : new Color(0.25f, 0.28f, 0.33f);
-                float fl = Mathf.Clamp01(1 - (Time.unscaledTime - slotFlash[i]) / 0.6f);
-                GUI.color = Color.Lerp(hot ? new Color(c.r * 0.12f + 0.06f, c.g * 0.12f + 0.07f, c.b * 0.12f + 0.09f) : new Color(0.08f, 0.1f, 0.14f), new Color(c.r * 0.45f, c.g * 0.45f, c.b * 0.45f), fl); GUI.DrawTexture(r, white);
-                Frame(r, hot ? c : new Color(0.15f, 0.18f, 0.23f), hot ? 2 : 1);
-                GUI.color = c; GUI.DrawTexture(new Rect(r.x, r.y, 4, r.height), white); GUI.color = Color.white;
-                var ic = new Rect(r.x + 8, r.y + 3, 32, 32);
-                if (id >= 0 && ItemTex(id) != null) GUI.DrawTexture(ic, ItemTex(id)); else DashFrame(ic, new Color(0.25f, 0.28f, 0.33f));
-                string slotTx = "<size=10><b><color=" + InkHex + ">" + SlotTxt(i) + "</color></b></size>";
-                float slotW = label.CalcSize(new GUIContent(slotTx)).x;   // 🌐 칸 이름 폭만큼 부품 이름을 민다 (영어 Launcher 는 길다)
-                Lbl(new Rect(r.x + 46, r.y + (id < 0 ? 9 : -1), slotW + 4, 20), slotTx, label);
-                if (id < 0) continue;   // 11-14 「비어 있음」 다섯 번 뺌 — 점선 빈 칸이 같은 말을 한다
-                var d = Parts.Defs[id];
-                float nmX = Mathf.Max(100, 46 + slotW + 8);
-                Lbl(new Rect(r.x + nmX, r.y - 1, r.width - nmX - 4, 20), Fit("<b><color=#" + ColorUtility.ToHtmlStringRGB(RarCol[d.rar]) + ">" + d.name + "</color></b>", 12, r.width - nmX - 6, label, 9), label);   // 10-10 영어 「Kessler's Gold Tooth」가 칸을 넘었다
-                Lbl(new Rect(r.x + 46, r.y + 17, r.width - 50, 20), Fit("<color=#a9b6c9>" + d.desc + "</color>", 10, r.width - 52, label, 8), label);   // 11-13 문구를 짧게 해 8 까지만 줄임
-            }
-            // 🧃 다음 판 소모품
-            string cons = (S.nFuel > 0 ? Loc.T("연료 +") + S.nFuel + Loc.T("초  ") : "") + (S.nDmg > 0 ? Loc.T("화력 +") + S.nDmg + "%  " : "") + (S.nVal > 0 ? Loc.T("값 +") + S.nVal + "%" : "");
-            var tray = new Rect(L.x, L.yMax + 8 + 5 * 43 + 2, L.width, 26); consRect = tray;
-            DashFrame(tray, new Color(0.2f, 0.24f, 0.3f));
-            Lbl(new Rect(tray.x + 8, tray.y + 4, tray.width - 12, 18), Loc.T("<size=11><color=#8a93a3>다음 출동 때 쓰일 것</color>  ") + (cons.Length > 0 ? "<color=#9ff0bf><b>" + cons + "</b></color>" : Loc.T("<color=#3f4652>없음</color>")) + "</size>", label);
+            string money = "<size=18><color=#ffdf95>" + KNum.Fmt(S.cash) + "</color></size>"; float moneyW = cost.CalcSize(new GUIContent(money)).x;
+            Lbl(new Rect(hd.x, hd.y + 10, hd.width, 26), money, cost); OrbIco(hd.xMax - moneyW - 24, hd.y + 15, 16);
 
-            // 진열 여섯 — 3 × 2, 오른쪽
-            var RR = new Rect(w.x + 266, w.y + 60, w.width - 266, 0);
-            Lbl(new Rect(RR.x, RR.y - 22, RR.width, 20), Loc.T("<size=11><color=#8a93a3>오늘의 진열</color></size>"), label);   // 설명은 제목 줄로 — 「오늘의 반값」 띠에 가려졌다
-            float cw = (RR.width - 2 * 12) / 3, ch2 = 228;   // 10-12 222 → 228 — 비교 줄 다섯 줄(교체 · 손익 넷)이 단추 밑으로 들어갔다
-            for (int k = 0; k < 6; k++)
+            // ── 내 청소선 5칸 (09-25 사장님 「어디에 들어가는지 이해가 어렵다」 → 11-15 위 한 줄로)
+            if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
+            var target = new bool[5];
+            if (S.shop != null) for (int k = 0; k < S.shop.Count; k++) { int id = S.shop[k]; if (id >= 0 && id < Parts.Defs.Length && !sim.ShopSold(k)) target[Parts.Defs[id].slot] = true; }
+            int hotNow = testShopHot >= 0 ? testShopHot : shopHot; shopHot = -1;
+            var sp = M(40, 96, 1200, 118);
+            GUI.color = new Color(0.067f, 0.102f, 0.2f); GUI.DrawTexture(sp, white); Frame(sp, ShopLine, 2); GUI.color = Color.white;
+            float sw = (1200 - 28 - 48) / 5f;
+            for (int i = 0; i < 5; i++)
             {
-                var r = new Rect(RR.x + (k % 3) * (cw + 12), RR.y + (k / 3) * (ch2 + 12), cw, ch2);
-                if (S.shop == null || k >= S.shop.Count)
+                var r = M(54 + i * (sw + 12), 108, sw, 94); slotRects[i] = r;
+                int id = S.parts[i]; bool hot = hotNow == i, tg = target[i];
+                float fl = Mathf.Clamp01(1 - (now - slotFlash[i]) / 0.5f);
+                GUI.color = Color.Lerp(ShopPanel, new Color(0.165f, 0.239f, 0.478f), Mathf.Max(fl, hot ? 0.6f : 0)); GUI.DrawTexture(r, white); GUI.color = Color.white;
+                if (fl > 0) Frame(r, ShopTeal, 2); else if (hot || tg) Frame(r, ShopAmber2, hot ? 3 : 2); else if (id >= 0) Frame(r, ShopLine, 2); else DashFrame(r, new Color(0.25f, 0.32f, 0.54f));
+                if (tg && fl <= 0) Lbl(new Rect(r.center.x - 10, r.yMax - 3, 20, 14), "<size=11><color=#f2b84b>▼</color></size>", center);
+                Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 16), "<size=10><color=" + InkHex + ">" + SlotTxt(i) + "</color></size>", label);
+                if (id < 0 || id >= Parts.Defs.Length) continue;
+                var d = Parts.Defs[id];
+                Lbl(new Rect(r.x + 10, r.y + 24, r.width - 20, 20), Fit("<color=#" + ColorUtility.ToHtmlStringRGB(RarCol[d.rar]) + ">" + d.name + "</color>", 13, r.width - 22, label, 9), label);
+                Lbl(new Rect(r.x + 10, r.y + 48, r.width - 20, 18), Fit("<color=#5fe0d0>" + d.desc + "</color>", 11, r.width - 22, label, 8), label);
+            }
+
+            // ── 아래 두 구역 — 보급 (다음 출동 한 판) · 부품 (약한 칸 맞춤)
+            Lbl(M(40, 238, 700, 24), "<size=15>" + Loc.T("보급") + "</size>  <size=12><color=#8a93a3>" + Loc.T("다음 출동 한 판") + "</color></size>", label);
+            Lbl(M(770, 238, 470, 24), "<size=15>" + Loc.T("부품") + "</size>  <size=12><color=#8a93a3>" + Loc.T("약한 칸 맞춤") + "</color></size>", label);
+            int si = 0, pi = 0;
+            for (int k = 0; k < shopCardR.Length; k++) shopCardR[k] = default;
+            if (S.shop != null)
+                for (int k = 0; k < S.shop.Count && k < shopCardR.Length; k++)
                 {
-                    GUI.color = new Color(0.045f, 0.05f, 0.065f); GUI.DrawTexture(r, white); Frame(r, new Color(0.13f, 0.14f, 0.17f), 1); GUI.color = Color.white;
-                    Lbl(r, Loc.T("<size=13><color=#3f4652>판매 완료</color></size>"), center);
-                    continue;
+                    int id = S.shop[k]; bool cn = SweepSim.IsCons(id);
+                    if (!cn && (id < 0 || id >= Parts.Defs.Length)) continue;
+                    Rect r;
+                    if (cn) { if (si >= 3) continue; r = M(40 + si * 238, 268, 224, 330); si++; }
+                    else { if (pi >= 2) continue; r = M(770 + pi * 242, 268, 228, 330); pi++; }
+                    shopCardR[k] = r;
+                    ShopCard(k, id, r, w);
                 }
-                int id = S.shop[k]; bool key = id == Parts.Key, cn = SweepSim.IsCons(id), sale = k == S.shopSale && sim.ShelfPrice(k) < sim.PartPrice(id);   // 11-01 최저가 10 이면 값이 그대로인데 「반값」이 떴다
-                int slot = key || cn ? -1 : Parts.Defs[id].slot, rar = key || cn ? 0 : Parts.Defs[id].rar;
-                Color rc = key ? KeyCol : cn ? RarCol[0] : RarCol[rar];
-                bool ov = r.Contains(Event.current.mousePosition);
-                if (ov && slot >= 0) shopHot = slot;
-                // 🎨 11-13 색은 등급에만 — 테두리 + 이름 · 전설은 3px · 깜빡임 · 반값 띠 삭제 (설계안 4-3)
-                GUI.color = new Color(0.047f, 0.063f, 0.094f); GUI.DrawTexture(r, white);
-                Frame(r, rc, (rar == 3 ? 3 : 2) + (ov ? 1 : 0));
-                GUI.color = Color.white;
-                string dt = key ? Loc.T("코어 +1 · 핵심 칸 하나") : cn ? Loc.T("다음 출동 한 번용") : SlotTxt(slot);
-                Lbl(new Rect(r.x + 8, r.y + 5, r.width - 16, 18), Fit("<color=" + InkHex + ">" + dt + "</color>", 11, r.width - 18, label, 9), label);   // 칸 = 모양 + 회색 글자
-                string nm = key ? Loc.T("양자 코어") : cn ? SweepSim.ConsName[id - SweepSim.Cons0] : Parts.Defs[id].name;
-                var itx = ItemTex(id);
-                if (itx != null) { GUI.color = new Color(1, 1, 1, 0.08f); GUI.DrawTexture(new Rect(r.x + 8, r.y + 28, 48, 48), texDisc); GUI.color = Color.white; GUI.DrawTexture(new Rect(r.x + 6, r.y + 26, 52, 52), itx); }
-                Lbl(new Rect(r.x + 62, r.y + 38, r.width - 68, 24), Fit("<b><color=#" + (cn ? "e8edf3" : ColorUtility.ToHtmlStringRGB(rc)) + ">" + nm + "</color></b>", 15, r.width - 70, label, 10), label);   // 이름 = 등급 색
-                float ly = r.y + 86, lyMax = r.yMax - 62;
-                if (key || cn)
-                {   // 소모품 · 열쇠 — 설명 한 줄 + 모아 둔 양
-                    string desc = key ? Loc.T("◆ 보라 테두리 핵심 칸 하나 해금") : SweepSim.ConsDesc[id - SweepSim.Cons0];
-                    Lbl(new Rect(r.x + 10, ly, r.width - 20, 18), Fit("<color=#e8edf3>" + desc + "</color>", 12, r.width - 22, label, 9), label);
-                    string held = key ? Loc.T("<color=#8a93a3>정비고 ◆ 칸에 사용 · 코어 ") + S.keys + (Loc.En ? "" : "개") + "</color>" : ConsHeldLine(id);
-                    if (held.Length > 0) Lbl(new Rect(r.x + 10, ly + 22, r.width - 20, 36), "<size=11>" + held + "</size>", small);
-                }
-                else
+            if (pi == 0)
+            {
+                var r = M(770, 268, 470, 330); DashFrame(r, new Color(0.2f, 0.25f, 0.4f));
+                Lbl(r, "<size=13><color=#5a6478>" + Loc.T("더 좋은 부품 없음") + "</color></size>", center);
+            }
+
+            // ── 아래 띠 — 적재 · 조종실로
+            {
+                var ft = M(40, 610, 1200, 44);   // 11-15 맨 아래 뉴스 띠의 어두운 그늘을 피해 위로 (시안 654)
+                Lbl(new Rect(ft.x, ft.y + 9, 60, 20), "<size=13><color=#aab3c4>" + Loc.T("적재") + "</color></size>", label);
+                var chips = new List<string>();
+                if (S.nGate > 0) chips.Add(SweepSim.ConsName[SweepSim.ConsGate - SweepSim.Cons0]);
+                if (S.nVolley > 0) chips.Add(SweepSim.ConsName[SweepSim.ConsVolley - SweepSim.Cons0]);
+                if (S.nFuel > 0) chips.Add(SweepSim.ConsName[0]);
+                if (S.nDmg > 0) chips.Add(SweepSim.ConsName[2]);
+                if (S.nVal > 0) chips.Add(SweepSim.ConsName[3]);
+                float cx = ft.x + label.CalcSize(new GUIContent("<size=13>" + Loc.T("적재") + "</size>")).x + 12;
+                if (chips.Count == 0) Lbl(new Rect(cx, ft.y + 9, 120, 20), "<size=13><color=#8a93a3>" + Loc.T("없음") + "</color></size>", label);
+                foreach (var c in chips)
                 {
-                    PartFxRows(id, new Rect(r.x + 10, ly, r.width - 20, lyMax - ly), 12);
-                    int cur = S.parts != null && S.parts.Length == 5 ? S.parts[slot] : -1;
-                    if (cur >= 0 && cur != id) Lbl(new Rect(r.x + 10, r.yMax - 58, r.width - 20 - (sale ? 56 : 0), 18), Fit("<color=" + InkHex + ">" + string.Format(Loc.T("지금 {0}"), Parts.Defs[cur].name) + "</color>", 11, r.width - 22 - (sale ? 56 : 0), label, 8), label);   // 빈 칸이면 이 줄 없음
+                    string ct = "<size=12><color=#5fe0d0>" + c + "</color></size>"; float cw = label.CalcSize(new GUIContent(ct)).x + 16;
+                    var cr = new Rect(cx, ft.y + 6, cw, 24);
+                    GUI.color = new Color(0.059f, 0.184f, 0.2f); GUI.DrawTexture(cr, white); Frame(cr, ShopTeal2, 2); GUI.color = Color.white;
+                    Lbl(cr, ct, center); cx += cw + 8;
                 }
-                double price = sim.ShelfPrice(k); bool can = S.cash >= price;
-                var bb = new Rect(r.x + 10, r.yMax - 38, r.width - 20, 28);
-                if (sale)
-                {   // 반값 — 옛 값에 줄 긋기 (단추 위 오른쪽)
-                    string op = "<size=11><color=#5f6878>" + KNum.Short(sim.PartPrice(id)) + "</color></size>"; float opw = cost.CalcSize(new GUIContent(op)).x;
-                    var orr = new Rect(bb.xMax - opw - 2, r.yMax - 58, opw + 2, 18);
-                    Lbl(orr, op, cost);
-                    GUI.color = new Color(0.37f, 0.41f, 0.47f); GUI.DrawTexture(new Rect(orr.xMax - opw - 1, orr.y + 9, opw + 1, 1), white); GUI.color = Color.white;
-                }
-                string ptxt = sale || !can ? "<color=" + DownHex + ">" + KNum.Short(price) + "</color>" : KNum.Short(price);
-                bool clickBtn = Bt(bb, "<size=14>" + (can ? Loc.T("구매 · ") : "") + ptxt + "</size>", can ? btn : btnOff);   // 살 수 없으면 단추만 어둡게 + 값 빨강
-                bool clickCard = Bt(r, GUIContent.none, GUIStyle.none);          // 🛒 09-27 사장님 「물건 칸 전체를 클릭하면 구입하시겠습니까?」
-                if ((clickBtn || clickCard) && buyAsk < 0)
-                {
-                    if (!can) OrbitSfx.Play("clank", 0.35f, 0.05f, 0f);
-                    else if (PlayerPrefs.GetInt("orbit.shopQuick", 0) == 1) ShopBuy(k, r, w);   // 「다음부터 바로 구매」
-                    else { buyAsk = k; buyAskR = r; buyAskChk = false; OrbitSfx.Play("tick", 0.6f); }
-                }
+                consRect = new Rect(cx, ft.y + 6, 60, 24);                       // 산 보급이 날아가 붙는 자리
+                var bk = new Rect(ft.xMax - 130, ft.y, 130, ft.height);
+                GUI.color = new Color(0.059f, 0.184f, 0.2f); GUI.DrawTexture(bk, white); Frame(bk, ShopTeal2, 2); GUI.color = Color.white;
+                Lbl(bk, "<size=15><color=#5fe0d0>" + Loc.T("조종실로") + "</color></size>", center);   // 단추 스타일로 그리면 글자가 흐려져 글은 따로
+                if (Bt(bk, GUIContent.none, GUIStyle.none) && buyAsk < 0) { GoFlow(2); OrbitSfx.Play("tick", 0.6f); }
             }
             if (askOpen) { GUI.enabled = true; BuyAskWin(w); GUI.enabled = false; }
-            // 새로고침 — 판마다 한 번 공짜
-            {
-                var rb = new Rect(RR.x + RR.width / 2 - 120, w.yMax - 36, 240, 32);
-                bool free = S.freeRoll, can = free || S.cash >= sim.RerollPrice;
-                if (Bt(rb, Loc.T("<size=13>진열 새로고침 · ") + (free ? Loc.T("<color=#9ff0bf>공짜</color>") : KNum.Fmt(sim.RerollPrice)) + "</size>", can ? btn : btnOff) && can && sim.RerollShop()) OrbitSfx.Play("tick", 0.7f);
-            }
             // 날아가는 카드
-            float now = Time.unscaledTime;
             for (int i = flyCards.Count - 1; i >= 0; i--)
             {
                 var f = flyCards[i]; float k = (now - f.t0) / 0.5f;
-                if (k >= 1) { flyCards.RemoveAt(i); if (f.slot >= 0) slotFlash[f.slot] = now; BuyFx(f.b.center, f.c, true, f.slot >= 0 ? Parts.SlotName[f.slot] + Loc.T(" 장착!") : f.id == Parts.Key ? Loc.T("코어 +1") : Loc.T("적재!")); continue; }   // 10-12 소모품 · 열쇠도 「장착!」이었다 (카드엔 「칸에 장착하지 않음」)
+                if (k >= 1) { flyCards.RemoveAt(i); if (f.slot >= 0) slotFlash[f.slot] = now; BuyFx(f.b.center, f.c, true, f.slot >= 0 ? Parts.SlotName[f.slot] + Loc.T(" 장착!") : Loc.T("적재!")); continue; }
                 float e = k * k * (3 - 2 * k);
                 var rr = new Rect(Mathf.Lerp(f.a.x, f.b.x, e), Mathf.Lerp(f.a.y, f.b.y, e) - Mathf.Sin(k * Mathf.PI) * 60, Mathf.Lerp(f.a.width, f.b.width, e), Mathf.Lerp(f.a.height, f.b.height, e));
                 var ftx = ItemTex(f.id);
                 if (ftx != null) { float sz = Mathf.Lerp(52, 30, e); GUI.color = new Color(f.c.r, f.c.g, f.c.b, 0.35f); GUI.DrawTexture(new Rect(rr.center.x - sz * 0.75f, rr.center.y - sz * 0.75f, sz * 1.5f, sz * 1.5f), texDisc); GUI.color = Color.white; GUI.DrawTexture(new Rect(rr.center.x - sz / 2, rr.center.y - sz / 2, sz, sz), ftx); }   // 부품 그림이 제 자리로 날아간다
                 else { GUI.color = new Color(f.c.r, f.c.g, f.c.b, 0.3f); GUI.DrawTexture(rr, white); Frame(rr, f.c, 2); GUI.color = Color.white; Lbl(rr, "<size=14><b>" + f.txt + "</b></size>", center); }
+            }
+        }
+        /// <summary>🧳 11-15 진열 카드 하나 — 그림 · 이름 · 꼬리표 · 효과(보급은 큰 한 줄 · 관문 폭약은 관문 이름과 남은 체력 · 부품은 ▲▼ 비교) · 값 단추</summary>
+        void ShopCard(int k, int id, Rect r, Rect w)
+        {
+            var S = sim.S; bool cn = SweepSim.IsCons(id), sold = sim.ShopSold(k), loaded = cn && sim.ConsLoaded(id), done = sold || loaded;
+            int slot = cn ? -1 : Parts.Defs[id].slot, rar = cn ? 0 : Parts.Defs[id].rar;
+            bool gate = id == SweepSim.ConsGate, hot = false;   // 11-15 PM 「노란 테두리 뜻이 안 읽힘」 — 빼고 글로 (미니멀)
+            bool ov = r.Contains(Event.current.mousePosition);
+            if (ov && slot >= 0 && !done) shopHot = slot;
+            GUI.color = ShopPanel; GUI.DrawTexture(r, white);
+            Frame(r, done ? ShopTeal2 : hot ? ShopAmber2 : ShopLine, 2 + (ov && !done ? 1 : 0)); GUI.color = Color.white;
+            var ic = new Rect(r.x + 12, r.y + 12, r.width - 24, 77);
+            GUI.color = new Color(0.051f, 0.082f, 0.188f); GUI.DrawTexture(ic, white); Frame(ic, done ? ShopTeal2 : ShopLine, 2); GUI.color = Color.white;
+            var itx = ItemTex(id); if (itx != null) GUI.DrawTexture(new Rect(ic.center.x - 30, ic.center.y - 30, 60, 60), itx);
+            string nm = cn ? SweepSim.ConsName[id - SweepSim.Cons0] : Parts.Defs[id].name;
+            Lbl(new Rect(r.x + 12, ic.yMax + 8, r.width - 24, 22), Fit("<color=#" + (cn ? "e8ecf6" : ColorUtility.ToHtmlStringRGB(RarCol[rar])) + ">" + nm + "</color>", 15, r.width - 26, label, 10), label);
+            string tag = cn ? "" : Parts.SlotName[slot] + " · " + Parts.RarName[rar];
+            if (tag.Length > 0) Lbl(new Rect(r.x + 12, ic.yMax + 30, r.width - 24, 16), Fit("<color=#aab3c4>" + tag + "</color>", 10, r.width - 26, label, 8), label);
+            var bb = new Rect(r.x + 12, r.yMax - 12 - 38, r.width - 24, 38);
+            var ef = new Rect(r.x + 12, ic.yMax + 52, r.width - 24, bb.y - ic.yMax - 58);
+            if (cn)
+            {
+                Lbl(new Rect(ef.x, ef.y, ef.width, 24), Fit("<color=#5fe0d0>" + SweepSim.ConsDesc[id - SweepSim.Cons0] + "</color>", 16, ef.width - 2, label, 10), label);
+                string sub = SweepSim.ConsSub[id - SweepSim.Cons0];
+                if (sub.Length > 0) Lbl(new Rect(ef.x, ef.y + 26, ef.width, 18), Fit("<color=#aab3c4>" + sub + "</color>", 11, ef.width - 2, label, 8), label);
+                if (gate && sim.ShopGateOn)
+                {   // 관문 이름 · 남은 체력 (지난 판 기록이 없으면 체력 숫자)
+                    double left = S.shopGateLeft; float gy = ef.y + 32;
+                    Lbl(new Rect(ef.x, gy, ef.width, 18), Fit("<color=#aab3c4>" + Loc.T("막힌 관문") + " · " + sim.ShopGateName + "</color>", 12, ef.width - 2, label, 9), label);
+                    string rt = left >= 0 ? Loc.T("남은 체력") + " " + Mathf.RoundToInt((float)left * 100) + "%" : Loc.T("체력") + " " + KNum.Short(sim.ShopGateHp);
+                    float rw = label.CalcSize(new GUIContent("<size=11>" + rt + "</size>")).x + 4;
+                    Lbl(new Rect(ef.x, gy + 20, ef.width, 18), "<size=11><color=#e8ecf6>" + rt + "</color></size>", cost);
+                    var bar = new Rect(ef.x, gy + 24, ef.width - rw - 8, 10);
+                    GUI.color = new Color(0.051f, 0.082f, 0.188f); GUI.DrawTexture(bar, white);
+                    GUI.color = new Color(1f, 0.478f, 0.42f); GUI.DrawTexture(new Rect(bar.x + 2, bar.y + 2, (bar.width - 4) * (float)(left >= 0 ? left : 1), bar.height - 4), white);
+                    Frame(bar, new Color(0.25f, 0.32f, 0.54f), 2); GUI.color = Color.white;
+                }
+            }
+            else PartFxRows(id, ef, 13, true);
+            // 값 단추 — 살 수 있음(호박색) · 돈 부족(어둡게) · 적재됨/장착됨(청록)
+            double price = sim.ShelfPrice(k); bool can = !done && S.cash >= price;
+            if (done)
+            {
+                GUI.color = new Color(0.059f, 0.184f, 0.2f); GUI.DrawTexture(bb, white); Frame(bb, ShopTeal2, 2); GUI.color = Color.white;
+                Lbl(bb, "<size=14><color=#5fe0d0>" + (cn ? Loc.T("적재됨") : Loc.T("장착됨")) + "</color></size>", center);
+            }
+            else
+            {
+                GUI.color = can ? new Color(0.227f, 0.173f, 0.047f) : new Color(0.086f, 0.11f, 0.188f); GUI.DrawTexture(bb, white); Frame(bb, can ? ShopAmber2 : new Color(0.25f, 0.32f, 0.54f), 2); GUI.color = Color.white;
+                string pt = can ? "<size=14><color=#ffdf95>" + KNum.Short(price) + "</color></size>" : "<size=12><color=#6d7690>" + KNum.Short(price) + " · " + Loc.T("돈 부족") + "</color></size>";
+                float pw = label.CalcSize(new GUIContent(pt)).x, x0 = bb.center.x - (pw + 20) / 2;
+                if (can) OrbIco(x0, bb.center.y - 7, 14); else { var c0 = GUI.color; GUI.color = new Color(1, 1, 1, 0.35f); OrbIco(x0, bb.center.y - 7, 14); GUI.color = c0; }
+                float th = label.CalcSize(new GUIContent(pt)).y; Lbl(new Rect(x0 + 20, bb.center.y - th / 2, pw + 4, th), pt, label);   // 11-15 PM 「동전과 숫자가 어긋남」 — 글 높이로 가운데
+            }
+            bool click = Bt(r, GUIContent.none, GUIStyle.none);                    // 🛒 09-27 사장님 「물건 칸 전체를 클릭하면 구입하시겠습니까?」
+            if (click && buyAsk < 0 && !done)
+            {
+                if (!can) OrbitSfx.Play("clank", 0.35f, 0.05f, 0f);
+                else if (PlayerPrefs.GetInt("orbit.shopQuick", 0) == 1) ShopBuy(k, r, w);   // 「다음부터 바로 구매」
+                else { buyAsk = k; buyAskR = r; buyAskChk = false; OrbitSfx.Play("tick", 0.6f); }
             }
         }
             void DashFrame(Rect r, Color c)                                      // 점선 테두리 — 빈 칸
@@ -231,16 +259,6 @@ namespace SalvageRun.Orbit
             for (float x = r.x; x < r.xMax; x += 6) { float l = Mathf.Min(3, r.xMax - x); GUI.DrawTexture(new Rect(x, r.y, l, 1), white); GUI.DrawTexture(new Rect(x, r.yMax - 1, l, 1), white); }
             for (float y = r.y; y < r.yMax; y += 6) { float l = Mathf.Min(3, r.yMax - y); GUI.DrawTexture(new Rect(r.x, y, 1, l), white); GUI.DrawTexture(new Rect(r.xMax - 1, y, 1, l), white); }
             GUI.color = Color.white;
-        }
-
-        /// <summary>1회용 카드 아래 줄 — 이미 모아 둔 양 (여러 개 사면 합산: BuyPart 의 nFuel · freeTix · nDmg · nVal)</summary>
-        string ConsHeldLine(int id)
-        {
-            var S = sim.S; int c = id - SweepSim.Cons0;
-            int v = c == 0 ? S.nFuel : c == 1 ? S.freeTix : c == 2 ? S.nDmg : S.nVal;
-            if (v <= 0) return "";   // 10-29 GPT 「카드마다 같은 규칙 글」 — 위 띠 「다음 출동 한 번용」이 말해 준다 · 사 두면 아래 「모아 둔 것」
-            string amt = c == 0 ? "+" + v + Loc.T("초") : c == 1 ? v + (Loc.En ? " tickets" : "장") : "+" + v + "%";
-            return Loc.T("<color=#8a93a3>더 구매하면 합산</color>\n<color=#9ff0bf>모아 둔 것") + " " + amt + "</color>";   // 다른 카드의 「빈 칸에 끼움 / 크기 +20%」 꼴
         }
 
         // 🔩 11-13 효과 줄 — 한 줄에 하나 · 오른쪽 끝에 지금 낀 것 대비 ▲▼ 차이 (가게 · 보상 공용 · 설계안 4-3)
@@ -283,18 +301,23 @@ namespace SalvageRun.Orbit
             return rows;
         }
         /// <summary>효과 줄을 a 안에 그린다 — 넘치면 줄 높이를 줄임</summary>
-        void PartFxRows(int id, Rect a, int fs)
+        void PartFxRows(int id, Rect a, int fs, bool wrap = false)
         {
             var rows = PartRows(id); if (rows.Count == 0) return;
-            float rh = Mathf.Min(fs + 7, a.height / rows.Count), dw = 46;
+            float rh = Mathf.Min(fs + 7, a.height / rows.Count), dw = 46, y = a.y;
             var c0 = GUI.color;
             for (int i = 0; i < rows.Count; i++)
             {
-                var rw = rows[i]; float y = a.y + i * rh;
+                var rw = rows[i];
                 string tc = rw.bad ? DownHex : rw.dim ? InkHex : "#e8edf3";
-                float tw = a.width - (rw.d.Length > 0 ? dw : 0);
-                Lbl(new Rect(a.x, y, tw, rh + 2), Fit("<color=" + tc + ">" + rw.t + "</color>", fs, tw - 2, label, 8), label);
-                if (rw.d.Length > 0) Lbl(new Rect(a.xMax - dw, y, dw, rh + 2), "<size=" + (fs - 1) + "><color=" + (rw.up ? UpHex : DownHex) + ">" + rw.d + "</color></size>", cost);
+                float dwi = wrap && rw.d.Length == 1 ? 18 : dw;                   // 11-15 가게 — 화살표만 있는 줄은 글자 칸을 넓게
+                float tw = a.width - (rw.d.Length > 0 ? dwi : 0);
+                string tx = "<size=" + fs + "><color=" + tc + ">" + rw.t + "</color></size>";
+                bool two = wrap && label.CalcSize(new GUIContent(tx)).x > tw - 2 && y + rh * 2 <= a.yMax + 2;   // 11-15 PM 「작은 글이 너무 작다」 — 줄이지 말고 두 줄로
+                if (two) { var ws = new GUIStyle(label) { wordWrap = true }; Lbl(new Rect(a.x, y, tw, rh * 2 + 2), tx, ws); }
+                else Lbl(new Rect(a.x, y, tw, rh + 2), Fit("<color=" + tc + ">" + rw.t + "</color>", fs, tw - 2, label, wrap ? 10 : 8), label);
+                if (rw.d.Length > 0) Lbl(new Rect(a.xMax - dwi, y, dwi, rh + 2), "<size=" + (fs - 1) + "><color=" + (rw.up ? UpHex : DownHex) + ">" + rw.d + "</color></size>", cost);
+                y += two ? rh * 2 : rh;
             }
             GUI.color = c0;
         }

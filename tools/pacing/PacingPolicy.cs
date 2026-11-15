@@ -84,4 +84,52 @@ static class PacingPolicy
             if(!s.PickOffer(Environment.GetEnvironmentVariable("NOOFFER")=="1"?-1:best)) break;
         }
     }
+    // 🧳 11-15 떠돌이 상인 — 스킬을 다 산 뒤 남는 돈(청구서 몫 빼고)으로: 관문에 막혔으면 관문 폭약 · 판 벌이 ShopPartRuns 판 이하의 맞춤 부품. NOSHOP=1 이면 안 삼
+    public static readonly bool NoShop = Environment.GetEnvironmentVariable("NOSHOP") == "1", ShopAll = Environment.GetEnvironmentVariable("SHOPALL") == "1";   // SHOPALL=1 — 연료 · 전탄 · 과부하도 남는 돈이면 늘 산다 (11-15 첫 재기: 청구서 모으던 돈을 먹어 완납 129 → 148분)
+    public static double ShopPartRuns = double.TryParse(Environment.GetEnvironmentVariable("SHOPRUNS"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var spr) ? spr : 1.5;
+    public static long ShopVisits, ShopVisitsBuy, ShopVisitsCan; public static double ShopSpent; public static readonly System.Collections.Generic.Dictionary<string, int> ShopGot = new System.Collections.Generic.Dictionary<string, int>();
+    static int lastVisitRun = -1;
+    public static readonly double[] ShopByBill = new double[4], SkillByBill = new double[4]; static SweepSim lastSim; static double lastSkill;   // 청구서 0~3 · 4~7 · 8~11 · 12~ 구간별 가게 지출
+    public static void Shop(SweepSim s)
+    {
+        if (s.R == null || !s.R.over || !s.ShopOpen || s.S.shop == null) return;
+        { double sk = s.Spend.skill; if (!ReferenceEquals(s, lastSim)) { lastSim = s; lastSkill = sk; } if (sk > lastSkill) SkillByBill[Math.Min(3, s.S.bill / 4)] += sk - lastSkill; lastSkill = sk; }   // 구간별 스킬 지출 (가게 들를 때마다 차이)
+        bool first = lastVisitRun != s.S.runs + s.M.company * 100000; lastVisitRun = s.S.runs + s.M.company * 100000;
+        double spare = s.S.cash - Reserve(s), cheap = double.MaxValue;
+        for (int k = 0; k < s.S.shop.Count; k++) if (!s.ShopSold(k)) cheap = Math.Min(cheap, s.ShelfPrice(k));
+        if (first) { ShopVisits++; if (spare >= cheap) ShopVisitsCan++; }
+        if (NoShop) return;
+        bool any = false;
+        for (int pass = 0; pass < 3; pass++)
+            for (int k = 0; k < s.S.shop.Count; k++)
+            {
+                if (s.ShopSold(k)) continue;
+                int id = s.S.shop[k]; double p = s.ShelfPrice(k); if (p > s.S.cash - Reserve(s)) continue;
+                bool want;
+                if (SweepSim.IsCons(id))
+                {
+                    if (s.ConsLoaded(id)) continue;
+                    want = pass == 0 ? id == SweepSim.ConsGate && s.ShopGateOn && s.S.shopGateLeft >= 0 : pass == 1 && ShopAll && (id == SweepSim.ConsFuel || id == SweepSim.ConsVolley || id == SweepSim.ConsDmg);   // 관문 폭약 = 지난 판 최전선 관문에 닿고도 못 깼을 때만
+                }
+                else
+                {
+                    int old = s.S.parts[Parts.Defs[id].slot];
+                    want = pass == 2 && PartScore(s, id) > PartScore(s, old) && p <= s.S.runAvg * ShopPartRuns;
+                }
+                if (!want) continue;
+                if (s.BuyPart(k))
+                {
+                    any = true; ShopSpent += p; ShopByBill[Math.Min(3, s.S.bill / 4)] += p;
+                    string nm = SweepSim.IsCons(id) ? SweepSim.ConsName[id - SweepSim.Cons0] : "부품 " + Parts.RarName[Parts.Defs[id].rar];
+                    ShopGot[nm] = (ShopGot.TryGetValue(nm, out int c) ? c : 0) + 1;
+                }
+            }
+        if (any && first) ShopVisitsBuy++;
+    }
+    public static string ShopLine(double skillSum)
+    {
+        var parts = new System.Collections.Generic.List<string>(); foreach (var kv in ShopGot) parts.Add(kv.Key + " " + kv.Value);
+        string seg = " · 구간별 가게/스킬 (청구서 0~3 · 4~7 · 8~11 · 12~) "; for (int b = 0; b < 4; b++) seg += (b > 0 ? " · " : "") + (ShopByBill[b] / Math.Max(1, SkillByBill[b]) * 100).ToString("0.0") + "%";
+        return $"🧳 가게 — 방문 {ShopVisits} · 살 돈 있던 방문 {ShopVisitsCan * 100 / Math.Max(1, ShopVisits)}% · 산 방문 {ShopVisitsBuy * 100 / Math.Max(1, ShopVisits)}% · 지출 {ShopSpent:0.##e+0} (스킬의 {ShopSpent / Math.Max(1, skillSum) * 100:0.0}%) · 산 것: {(parts.Count > 0 ? string.Join(" · ", parts) : "없음")}{(NoShop ? " [NOSHOP]" : "")}" + seg;
+    }
 }

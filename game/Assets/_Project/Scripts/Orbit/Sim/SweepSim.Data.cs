@@ -137,7 +137,7 @@ namespace SalvageRun.Orbit.Sim
             N("w_whip_u", "arm", Loc.T("전자 채찍 강화"), Loc.T("1단계: 확률 ×1.5 · 길이 +30% / 2단계: 되돌아오며 한 번 더"), new[] { "w_whip" }, 1, 8400, 4, 2, 0, 0),
             N("w_whip_a", "arm", Loc.T("전자 채찍 각성"), Loc.T("한 바퀴를 다 휘두름 · 장갑판도 벰"), new[] { "w_whip_u" }, 1, 84000, 1, 1, 0, 0),
             // 🔩 부품 거래 · ◆ 핵심 칸 (09-24 설계서 3단계)
-            N("e_shop", "eco", Loc.T("부품 거래"), Loc.T("가게 새로고침 반값 · 사면 상인이 바로 들름"), new[] { "e_save" }, 1, 1500, 1, 1, 0, 0),
+            N("e_shop", "eco", Loc.T("부품 거래"), Loc.T("상인 하루 더 머묾 · 사면 바로 들름"), new[] { "e_save" }, 1, 1500, 1, 1, 0, 0),
             N("k_claw", "claw", Loc.T("◆ 과열 사격"), Loc.T("모든 무기 피해 +40% · 대신 연료 −15%"), new[] { "c_over" }, 1, 30000, 1, 1, 0, 0),
             N("k_drone", "drone", Loc.T("◆ 벌떼"), Loc.T("드론 +4대 · 대신 드론이 부순 잔해 값 −25%"), new[] { "q_debt" }, 1, 60000, 1, 1, 0, 0),
             N("k_bh", "bh", Loc.T("◆ 쌍둥이 블랙홀"), Loc.T("블랙홀이 터진 자리에 한 번 더 열림 · 대신 블랙홀 확률 −30%"), new[] { "d_grade" }, 1, 40000, 1, 1, 0, 0),
@@ -840,6 +840,8 @@ namespace SalvageRun.Orbit.Sim
             { var dl = DeepLine(id); if (dl != null && Nodes[i].max > BaseMax(i)) text += "\n" + dl; }   // 🌳 11-13 세분화 뒤 단계
             if (id == "c_find" || id == "d_fix" || id == "m3_heat" || id == "s_recycle" || id == "k_supply" || id == "v_legfuel" || id == "s_cell")
                 text += "\n" + Loc.T("연료 회복은 판마다 탱크의 35%까지");
+            if (IsForm(id)) { int fk = Array.IndexOf(FormNode, id); if (fk >= 2 && (FormPow0[fk] < 1 || fk == LaserShip && LzPierce0 < LzPierceFull)) text += "\n" + Loc.T("처음엔 손에 덜 익음 · 전용 칸을 살수록 · 먼 행성일수록 강해짐"); }   // 🔫 11-15 손에 익히기
+            else if (FormOf(id) != null && (id.EndsWith("_a") || id.EndsWith("_b"))) text += "\n" + Loc.T("형태가 손에 익음 (주포 세기 회복)");
             return text;
         }
         string BaseNodeDesc(int i) => Nodes[i].id == "w_hub" ? Loc.T("주포 형태 · 보조 무기의 시작 · 보조 무기는 행성마다 1종 · 3개까지") : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;

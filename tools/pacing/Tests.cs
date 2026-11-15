@@ -44,6 +44,7 @@ static class Tests
         Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => ManualChecks.Run(Fail));
         Section("22. 행성 12 → 15 저장 이관", () => PlanetMigrationChecks.Run(Fail));   // 🪐 11-14
         Section("24. 밸런스 2차 옛 저장 — 케레스 · 정비 0 · 청구서 남은 금액", () => BalMigrationChecks.Run(Fail));   // 🪨 11-15
+        Section("25. 떠돌이 상인 — 도착 · 머묾 · 보급 · 맞춤 부품 · 옛 저장", () => ShopChecks.Run(Fail));   // 🧳 11-15
         Section("23. 무한 궤도 구역 — 5층마다 그림 · 특성 · 유지비 이름 · 저장 뒤 같은 구역", () => EndSectorChecks.Run(Fail));   // 🌌 11-14
         SweepSim.VoyageStart = true;
         Console.WriteLine();
@@ -133,7 +134,7 @@ static class Tests
                         case 6: sim.RepayDebt(); break;
                         case 7: sim.ScratchBuy(out _); sim.ScratchClaim(); break;
                         case 8: if (sim.S.shop != null && sim.S.shop.Count > 0) sim.BuyPart(rng.Next(sim.S.shop.Count)); break;
-                        case 9: sim.RerollShop(); break;
+                        case 9: sim.MerchantArrive(); break;                                  // 11-15 새로고침 삭제 → 상인 도착
                         case 10: sim.SetOrbit(rng.Next(SweepSim.Orbits.Length)); break;
                         case 11: if (sim.CanBankrupt && rng.NextDouble() < .3) sim.Bankrupt(); break;
                     }
@@ -327,29 +328,27 @@ static class Tests
 
     // 8 — 소모품은 다음 판에만 먹고 사라진다
     static void Consumables()
-    {
-        var sim = new SweepSim(null, null, 33); var rng = new Random(33);
+    {   // 11-15 진열은 보급 · 맞춤 부품으로 바뀜 — 옛 저장 진열(복권 묶음 · 감정 할인권)도 그대로 살 수 있어야 한다
+        var sim = new SweepSim(null, null, 33);
         sim.S.cash = 1e9; sim.S.keys = 9;
-        sim.BuyTile(Ix("e_shop"));
-        if (!sim.ShopOpen) { sim.S.lv[Ix("e_shop")] = 1; }
-        sim.MerchantArrive(); // Original shop opens only while the merchant is visiting.
+        sim.MerchantArrive();
         double fuel0 = sim.FuelMax;
-        // 진열을 소모품으로 채워 산다
-        sim.S.shop.Clear(); for (int i = 0; i < 4; i++) sim.S.shop.Add(SweepSim.Cons0 + i); sim.S.shopSale = -1;
+        sim.S.shop.Clear(); for (int i = 0; i < 4; i++) sim.S.shop.Add(SweepSim.Cons0 + i); sim.S.shopDone = 0;
         int sc0 = sim.S.freeTix;
-        for (int i = 0; i < 4; i++) if (!sim.BuyPart(0)) Fail($"소모품 {i} 못 삼");
-        if (sim.S.nFuel != 10 || sim.S.nDmg != 20 || sim.S.nVal != 15) Fail($"소모품 쌓임: 연료 {sim.S.nFuel} 화력 {sim.S.nDmg} 값 {sim.S.nVal}");
+        for (int i = 0; i < 4; i++) if (!sim.BuyPart(i)) Fail($"소모품 {i} 못 삼");
+        if (sim.BuyPart(0)) Fail("같은 칸을 두 번 삼");
+        if (sim.S.nFuel != 10 || sim.S.nDmg != 30 || sim.S.nVal != 15) Fail($"소모품 쌓임: 연료 {sim.S.nFuel} 화력 {sim.S.nDmg} 값 {sim.S.nVal}");
         if (sim.S.freeTix != sc0 + 3) Fail($"복권 묶음: {sc0} → {sim.S.freeTix}");
         double dmgOff = sim.DmgMul, valOff = sim.ValMult;
         sim.StartRun();
         if (Math.Abs(sim.R.max - (fuel0 + 10)) > 1e-6) Fail($"연료 캔: 판 연료 {sim.R.max} (기대 {fuel0 + 10})");
-        if (!(sim.DmgMul > dmgOff * 1.19)) Fail($"과부하 탄창: 화력 {dmgOff} → {sim.DmgMul}");
+        if (!(sim.DmgMul > dmgOff * 1.29)) Fail($"과부하 탄창: 화력 {dmgOff} → {sim.DmgMul}");
         if (!(sim.ValMult > valOff * 1.14)) Fail($"감정 할인권: 값 {valOff} → {sim.ValMult}");
         EndRunNow(sim); // Consume the run without an unbounded fixed-cursor loop.
         if (sim.S.nFuel != 0 || sim.S.nDmg != 0 || sim.S.nVal != 0) Fail("소모품이 판 뒤에도 남음");
         sim.StartRun();
         if (Math.Abs(sim.R.max - fuel0) > 1e-6) Fail($"다음 판에도 연료 캔이 먹음 {sim.R.max}");
-        Console.WriteLine("   연료 캔 · 복권 묶음 · 과부하 탄창 · 감정 할인권");
+        Console.WriteLine("   연료 캔 · 복권 묶음(옛 진열) · 과부하 탄창 +30% · 감정 할인권(옛 진열) · 한 칸 한 번");
     }
 
     // 13 — 11-07 사장님 「주무기 관련 아이템이 내가 낀 무기가 아닌 게 많이 나온다」
@@ -371,8 +370,8 @@ static class Tests
         if (bad > 0) Fail($"낀 무기와 상관없는 부품 {bad}장");
         if (seen < 1000) Fail($"부품이 너무 적게 나옴 {seen}");
         // 🛒 11-07 가게 — 초반엔 싼 등급 위주 · 후반엔 비싼 등급 위주
-        double Avg(int bill) { sim.S.bill = bill; double sum = 0; int c = 0; for (int t = 0; t < 400; t++) { sim.MerchantArrive(); foreach (var id in sim.S.shop) if (id >= 0 && id < Parts.Defs.Length) { sum += Parts.Defs[id].rar; c++; } } return c > 0 ? sum / c : 0; }
-        double a0 = Avg(0), a1 = Avg(4), a2 = Avg(7), a3 = Avg(10);
+        double Avg(int bill) { sim.S.bill = bill; double sum = 0; int c = 0; for (int t = 0; t < 400; t++) { sim.S.runs++; sim.MerchantArrive(); foreach (var id in sim.S.shop) if (id >= 0 && id < Parts.Defs.Length) { sum += Parts.Defs[id].rar; c++; } } return c > 0 ? sum / c : 0; }
+        double a0 = Avg(0), a1 = Avg(3), a2 = Avg(8), a3 = Avg(13);   // 11-15 옛 장 0 · 3 · 6 · 10 = 진열 상한 일반 · 희귀 · 영웅 · 전설
         Console.WriteLine($"   가게 진열 등급 평균 — 청구서 1~3장 {a0:0.00} · 4~6 {a1:0.00} · 7~9 {a2:0.00} · 10~12 {a3:0.00} (0 일반 ~ 3 전설)");
         if (!(a0 < a1 && a1 < a2 && a2 < a3)) Fail("가게 등급이 단계마다 오르지 않음");
     }

@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit.Sim
             Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
             if (clean) S.orbit = OrbitOrder[0];
             else if (!M.endless && !Trial && VoyageStart) S.orbit = OrbitOrder[0];   // 🚀 11-13 항해 — 판마다 지구에서 출발
-            S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false; S.merchant = false;                   // 🧳 출동하면 상인이 떠난다
+            S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false; ShopRunStart();                   // 🧳 출동하면 머무는 화면 하나 줄고 0 이면 떠난다 (11-15)
             if (M.company >= 2) Mark("reborn");                                 // 📍 진행 기록 — 둘째 회사 첫 출동 (GPT: 판 수 올린 뒤라야 1판)
             var r = new SweepRun { clean = clean, startOrbit = S.orbit, startBill = S.bill, startShip = Ship, reachRank=Rank };
             PurchaseOptions(out r.affordableStart, out r.cheapestStart);
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
                 string[] nm = { Loc.T("화력"), Loc.T("값"), Loc.T("연료") };
                 Emit(SwEv.Pop, EX, EY - 150, 0, 4, Loc.T("주사위") + " · " + nm[r.diceUp] + " ×2 · " + nm[r.diceDown] + " ×0.7");
             }
-            r.consDmg = S.nDmg; r.consVal = S.nVal; S.nFuel = S.nDmg = S.nVal = 0;   // 🧃 가게 소모품 — 이번 판
+            r.consDmg = S.nDmg; r.consVal = S.nVal; S.nFuel = S.nDmg = S.nVal = 0; ShopConsume(r);   // 🧃 가게 소모품 — 이번 판 (11-15 관문 폭약 · 전탄 축전지)
             r.maxShots = clean ? 6 : Bombs; r.shots = 0;   // 블랙홀은 스킬 — 한 칸 들고 나가서 시간 따라 찬다
             int nfuel = clean ? 0 : Lv("c_find");
             for (int i = 0; i < nfuel; i++) r.pods.Add(new Pod { kind = 0, t = 5 + i * 5 });

@@ -55,6 +55,12 @@ namespace SalvageRun.EditorTools
             s.Preview(); Clean(g); g.hud.GoFlow(2);
             log.AppendLine("mid: weapons " + s.OwnedWeapons + " volley " + s.VolleyOn + " awk " + s.AwkOwned);
         }
+        /// <summary>🧳 11-15 가게 촬영 — 최전선 관문 도전 중(지난 판 62%) · 엔진 · 사출기 · 선체는 일반 · 레이더 · 부적은 희귀</summary>
+        static void ShopSetup(SweepSim s)
+        {
+            s.S.bill = Math.Max(s.S.bill, s.Frontier + 1); s.S.billDue = 9; s.S.shopGateLeft = 0.62; s.S.runAvg = 2.4e5;
+            for (int slot = 0; slot < 5; slot++) { int want = slot < 3 ? 0 : 1; for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].slot == slot && Parts.Defs[i].rar == want && s.PartUseful(i)) { s.S.parts[slot] = i; break; } }
+        }
         /// <summary>첫 회사 첫 청구서 전 — 지구 관문에 방어막</summary>
         static void SetupShield(SweepGame g)
         {
@@ -139,7 +145,7 @@ namespace SalvageRun.EditorTools
                     case 13: Shot("06-tree-all"); wait = 0.3; break;
                     case 14: h.TestOffer(false); wait = 1.5; break;                                           // ⑧ 회수 부품 고르기 — 빈 칸 다섯
                     case 15: Shot("08-offer"); wait = 0.3; break;
-                    case 16: s.S.offer.Clear(); s.S.salvageTickets = 0; s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 부품 가게 — 빈 칸 다섯
+                    case 16: s.S.offer.Clear(); s.S.salvageTickets = 0; ShopSetup(s); s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반 (11-15)
                     case 17: Shot("09-shop"); wait = 0.3; break;
                     case 18: SetupShield(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
                     case 19: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;
@@ -147,6 +153,12 @@ namespace SalvageRun.EditorTools
                     case 21: SetupMid(g); wait = 1.5; break;                                                  // ⑩ 복권 창 — 공짜 표 여럿
                     case 22: s.S.freeTix = 3; h.lottoOpen = true; wait = 1.2; break;
                     case 23: Shot("10-lotto"); wait = 0.3; break;
+                    case 24:   // 11-15 밤 단계 칸 눈금 확인 — 여러 번 사는 칸을 몇 번 산 상태 · 100% 로 c_pow 쪽
+                        SetupMid(g); s = g.sim; h.lottoOpen = false;
+                        foreach (var (id, v) in new[] { ("c_pow", 6), ("c_rad", 3), ("c_spd", 4), ("o_wide", 4), ("e_val", 4) }) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); }
+                        s.Preview(); Clean(g); h.flow = 3; wait = 1.5; break;
+                    case 25: h.testZoom = 1f; h.testFocusK = h.TileOf("c_pow") + 3; h.testFocusDx = 0; wait = 0.8; break;
+                    case 26: Shot("11-tree-steps"); h.testZoom = -1; h.testFocusK = -1; wait = 0.3; break;
                     default:
                         File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n");
                         Finish(0); return;

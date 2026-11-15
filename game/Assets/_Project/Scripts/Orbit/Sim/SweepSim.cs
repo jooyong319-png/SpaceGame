@@ -74,7 +74,7 @@ namespace SalvageRun.Orbit.Sim
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["b_n"]] == 0) S.lv[NodeIx["b_n"]] = 1;
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["e_quest"]] == 0) S.lv[NodeIx["e_quest"]] = 1;
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
-            if (ShopOpen && (S.shop == null || S.shop.Count == 0)) RollShop();
+            ShopMigrate();   // 🧳 11-15 옛 저장 가게 정리 · 빈 진열 채우기 (SweepSim.Shop.cs)
             if (M.news.Count == 0) AddNews("first_run");
             if (S.inRun)
             {   // 🔌 10-31 출동 중에 꺼졌다 — 그 판은 끝난 것으로: 기한 한 판 · 깬 관문의 항로 (같은 관문을 또 깨면 보상이 두 번이었다)

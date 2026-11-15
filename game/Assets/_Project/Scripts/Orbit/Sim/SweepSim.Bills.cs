@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit.Sim
             string nid = S.bill < BillNews.Length ? BillNews[S.bill] : null;
             if (nid != null) AddNews(nid);
             Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 · ") + b.perk);
-            if (S.bill % MerchantEvery == 0) MerchantArrive();               // 🧳 청구서 두 장마다 상인
+            if (S.bill % MerchantEvery == 0) MerchantDue();                   // 🧳 청구서 두 장마다 상인 · 11-15 다음 판이 끝나면 도착 (SweepSim.Shop.cs)
             CheckClean();
         }
 

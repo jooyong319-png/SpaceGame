@@ -26,8 +26,11 @@ static class SalvageChecks
         Check(s.S.materials==0 && s.S.offer.Count==0,"no material or every-three-run reward");
         s=new SweepSim(null,null,7);s.S.cash=s.BillAmount;Check(s.PayBill(),"bill payable");
         Check(s.S.keys==0 && s.S.offer.Count==0,"bill gives no physical reward");
-        s.StartRun();s.R.broke=1;s.R.lgBroke[0]=1;End(s);Check(s.S.keys==1 && s.S.offer.Count>0,"regional first reward retained");
+        s.StartRun();s.R.broke=1;s.R.lgBroke[0]=1;End(s);Check(s.S.keys==1 && s.S.offer.Count>0,"earth first sortie reward retained");
         s.PickOffer(-1);s.StartRun();s.R.broke=1;End(s);Check(s.S.keys==1 && s.S.offer.Count==0,"regional reward only once");
+        s.StartRun();Check(s.DebugBreakGate(),"earth gate breakable");for(int t=0;t<60 && !s.R.over;t++)s.Tick(0.05,600,360,true,false);if(!s.R.over)End(s);
+        Check(s.S.keys==1+SweepSim.GateCores && s.S.offer.Count>0 && (s.S.regionalRecoveryMask&2)!=0,"first gate = core +2 · one salvage (moon arrival gives none · 11-15)");
+        s.PickOffer(-1);Check(s.S.offer.Count==0 && s.S.salvageTickets==0,"only one salvage per gate");
         s=new SweepSim(null,null,7);s.S.planets|=1<<SweepSim.OrbitOrder[3];s.S.orbit=SweepSim.OrbitOrder[3];s.S.regionalRecoveryMask=SweepSim.AllPlanets;
         s.S.expeditionWork[3]=0;Check(!s.TileStageLocked(SweepSim.NodeAt("mg_link"),1),"arrival unlocks without work quota");
         s.StartRun();s.R.broke=2;End(s);Check(s.S.materials==0,"no retired material rewards");

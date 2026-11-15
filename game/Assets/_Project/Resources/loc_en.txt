@@ -2730,6 +2730,7 @@ AUTO 켬 · V 로 끔	AUTO on · V to turn off
 외행성 면허세 고지, 목성 너머의 값	Outer planet license tax billed, the price of going past Jupiter
 목성 너머로 나가려면 면허가 필요하다. 면허세 고지서는 한 장이지만 금액은 만만치 않다. 발급 창구는 케슬러 금융 제휴점이다.	Going past Jupiter takes a license. The tax notice is one page, but the amount is steep. Licenses are issued by a Kessler Finance partner.
  개방 · 코어 +1 · 인양품 +1	 unlocked · core +1 · salvage +1
+ 개방 · 코어 +2 · 인양품 +1	 unlocked · core +2 · salvage +1
  개방	 unlocked
 AUTO 끔 · V 로 켬	AUTO off · V to turn on
 <color=#2a1400>전탄 · 우클릭</color>	<color=#2a1400>Full Salvo · Right-click</color>
@@ -3200,3 +3201,33 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 공격 때 36% 확률 · 잔해 많은 곳에 기뢰 · 닿으면 파편 폭발 (3개까지)	36% on attack · lays a mine where debris is thick · bursts into shrapnel on contact (up to 3)
 공격 때 14% 확률 · 잔해 많은 곳에 포대 2대 · 5초 자동 사격 · 빈 곳이면 옮김	14% on attack · 2 turrets where debris is thick · auto-fire for 5s · move if the spot empties
 1단계: 확률 ×1.5 · 지속 +1초 / 2단계: 포대 3대	Lv 1: chance ×1.5 · duration +1s / Lv 2: 3 turrets
+처음엔 손에 덜 익음 · 전용 칸을 살수록 · 먼 행성일수록 강해짐	Weak until mastered · grows with form skills and farther planets
+형태가 손에 익음 (주포 세기 회복)	Form mastery (restores main gun power)
+{0}판 뒤 출항	Leaves in {0} runs
+다음 출동 때 출항	Leaves on next launch
+보급	Supplies
+다음 출동 한 판	Next run only
+약한 칸 맞춤	For your weakest slot
+더 좋은 부품 없음	No better parts
+적재	Loaded
+관문 도전 중	Gate in reach
+체력	HP
+적재됨	Loaded
+장착됨	Equipped
+관문 폭약	Gate Charge
+전탄 배터리	Volley Battery
+연료 +10초	Fuel +10s
+잔해 값 +15%	Debris value +15%
+관문 피해 +50%	Gate damage +50%
+전탄 가득 충전	Volley fully charged
+출동 즉시 발사 가능	Ready to fire at launch
+공짜 표는 황금 잔해에서	Free tickets come from golden debris
+go|떠돌이 상인이 왔다! *두 판* 머물다 떠나.	go|The traveling merchant is here! Stays for *two runs*, then leaves.
+go|막힌 관문이 있으면 *관문 폭약*부터 봐. 다음 출동 한 판 동안 관문이 잘 깨진다.	go|Stuck at a gate? Check the *Gate Charge* first. Gates break easier for your next run.
+go|위 줄이 네 배의 칸 다섯이야. *노란 테두리* 칸에 맞춰 부품을 골라 왔지.	go|The top row is your ship's five slots. I picked parts for the slots with a *yellow border*.
+go|관문에 막혔으면 *관문 폭약*. 다음 출동 한 판 동안 관문 피해가 세진다.	go|Stuck at a gate? Grab a *Gate Charge*. More gate damage for your next run.
+go|청구서 두 장 낼 때마다 *떠돌이 상인*이 들러. 한 판 뛰고 오면 와 있고, *두 판* 머물다 떠난다.	go|Every two bills, the *traveling merchant* drops by. He shows up after your next run and stays for *two runs*.
+go|*보급*은 칸에 안 끼워. 사 두면 *다음 출동 때 저절로* 쓰이고 끝이야. 관문 폭약, 연료 캔 같은 것.	go|*Supplies* don't go in a slot. Buy them and they're *used up on your next run*. Like Gate Charges and fuel cans.
+막힌 관문	Blocking gate
+남은 체력	HP left
+상인 하루 더 머묾 · 사면 바로 들름	Merchant stays one more day · buying calls them right away

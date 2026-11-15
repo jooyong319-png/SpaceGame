@@ -1043,7 +1043,7 @@ namespace SalvageRun.Orbit.Sim
             SalvageRunReward();
             OpenGateNext();
             S.rolls = 0;
-            if (ShopOpen) { RollShop(); S.freeRoll = false; }                 // 🛒 10-10 밤 진열은 판마다 바뀜 · 공짜 새로고침은 상인 오는 날만 (MerchantArrive)
+            ShopRunEnd(r);                                                   // 🧳 11-15 예약된 상인 도착 · 머무는 중이면 진열 새로 (SweepSim.Shop.cs)
             CheckClean();                                               // 판 수입에서 떼어 빚을 다 갚았을 수도
             RollContract();
             Emit(SwEv.RunEnd);

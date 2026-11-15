@@ -51,6 +51,7 @@ namespace SalvageRun.Orbit.Sim
         public List<int> shop = new List<int>();
         public List<int> offer = new List<int>(); public bool merchant, gateStage;   // 🎁 10-10 스테이지 보상(고를 부품 셋) · 떠돌이 상인이 와 있나 · 이번 스테이지에 관문을 깼나
         public int shopSale = -1, nFuel, nDmg, nVal; public bool freeRoll = true;
+        public bool merchantDue; public int merchantStay, nGate, nVolley, shopDone, shopV = 1; public double shopGateLeft = -1;   // 🧳 11-15 가게 개선 — 다음 판 끝에 상인 도착 · 남은 정비 화면 수 · 보급(관문 폭약 % · 전탄 축전지) · 산 칸(비트) · 가게 판(0 = 옛 저장 → ShopMigrate) · 지난 판 최전선 관문 남은 체력
         public double runAvg; public int rolls;
         public double gateFrac = 1, gateMax, dmgAvg; public int gateNext, gateLines, gateDown, gateDownAt = -1;   // 👾 gateDown = 관문 셋 중 깬 것(비트) · gateDownAt = 그 기록의 관문 순위   // 👾 gateLines = HP 바 줄 수 (관문이 뜰 때 정함)   // gateMax = 이 관문 체력(처음 뜰 때 정한다) · dmgAvg = 판당 준 피해 평균                           // 🛰 관문 — 남은 체력(판을 넘어 남는다) · 부순 판이 끝나면 열 행성 (09-26)                                   // 💰 최근 판당 수입(가게 값 기준) · 이번 판 새로고침 횟수 (09-26)
         public bool genPick;                                                   // 🌳 11-10 강화 방향에서 보조 무기를 고름 (주포는 t_main 을 산 것)
@@ -128,7 +129,7 @@ namespace SalvageRun.Orbit.Sim
         public readonly double[] chan = new double[9], chanNext = new double[9], chanX = new double[9], chanY = new double[9];   // 이어서 쏘는 확률 효과 · 그 무기의 목표
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
         public double vx, vy; public bool vAim; public Junk markJ;          // 🖱 11-13 손 조작 — 전탄 착탄 자리(vAim = 사람이 고름) · 표식 붙은 잔해 (SweepSim.Manual.cs)
-        public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
+        public double volley, volleyT, volleyNext; public int consDmg, consVal, consGate;   // 🧃 이번 판 소모품 (consGate = 관문 피해 +%)                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone, tourDone; public int insiderN, meteorAt = 80, meteors, weaponKills, goldN;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double holeGrindT;   // 🌀 11-15 2차 블랙홀 갈림 간격
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;

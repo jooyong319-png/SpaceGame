@@ -6,7 +6,7 @@ namespace SalvageRun.Orbit
     /// <summary>
     /// 🎁 10-10 스테이지 보상 · 🧳 떠돌이 상인 (사장님 「스테이지 클리어 보상 · 가게는 가끔 오는 느낌」 · 시안 6JmkYLEm5bQUdzWostYE4N)
     /// 청구서 한 장을 갚으면 부품 셋(서로 다른 칸 · 등급은 카드마다 따로) 중 하나를 고른다. 관문을 깬 스테이지는 금빛 · 한 구간 위 확률.
-    /// 가게는 떠돌이 상인이 온 날만 열림(10-17) — 청구서 두 장마다 들러 희귀 이상 한 칸 · 공짜 새로고침, 다음 출동 전까지 머문다.
+    /// 가게는 떠돌이 상인이 온 날만 열림(10-17) — 청구서 두 장마다 · 11-15 납부 다음 판이 끝나면 도착해 정비 화면 두 번 머문다 (SweepSim.Shop.cs).
     /// </summary>
     public partial class SweepHud
     {
@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
             var band = new Rect(ox + 190, 50, 270, 40);   // 출동 기록 화면 · 키링(ox+490) 사이
             GUI.color = new Color(0.16f, 0.09f, 0.04f, 0.94f); GUI.DrawTexture(band, white); Frame(band, new Color(1f, 0.75f, 0.35f), 2); GUI.color = Color.white;
             Lbl(new Rect(band.x, band.y, band.width, 24), Fit("<color=#ffdf95>" + Loc.T("떠돌이 상인 도착") + "</color>", 15, band.width - 10, center, 10), center);
-            Lbl(new Rect(band.x, band.y + 20, band.width, 18), Fit("<color=#e8c9a0>" + Loc.T("다음 출동 전까지만 머묾") + "</color>", 11, band.width - 10, center, 8), center);
+            Lbl(new Rect(band.x, band.y + 20, band.width, 18), Fit("<color=#e8c9a0>" + (sim.S.merchantStay >= 2 ? string.Format(Loc.T("{0}판 뒤 출항"), sim.S.merchantStay) : Loc.T("다음 출동 때 출항")) + "</color>", 11, band.width - 10, center, 8), center);
             var b = new Rect(ox + 360, 292, 170, 34); float p = 0.5f + 0.5f * Mathf.Sin(t * 4);
             GUI.color = new Color(0.27f, 0.16f, 0.05f, 0.95f); GUI.DrawTexture(b, white); Frame(b, new Color(1f, 0.78f, 0.4f, 0.6f + 0.4f * p), 2); GUI.color = Color.white;
             if (Bt(b, Fit("<color=#ffdf95>" + Loc.T("상인에게 가기 ▸") + "</color>", 14, b.width - 10, center, 9), center)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }

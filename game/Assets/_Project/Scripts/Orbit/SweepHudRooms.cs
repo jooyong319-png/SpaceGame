@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit
                     if (!sim.ShopOpen) continue;
                     bool shopEnabled=GUI.enabled; ShopRoom(); GUI.enabled = shopEnabled && zoomOutT <= 0;   // 🪟 줌 아웃 중엔 계속 막음                              // 🛒 구입 확인 창이 막아 둔 것을 풀어 준다
                     // 가게 안내 줄은 뺐다 — 카드 머리를 덮었고, 고 영감 대화(dlg:shop)가 같은 말을 한다 (09-26)
-                    if (NavTab(false, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 맨 오른쪽 — 왼쪽 옆이 조종실
+                    // 🧭 11-15 「조종실로」는 가게 화면 오른쪽 아래 단추로 (시안 shop-mock) — 옆 탭과 둘이 되지 않게 뺌
                 }
                 if (zo) ZoomOutEnd(zm);
             }

@@ -52,12 +52,14 @@ namespace SalvageRun.Orbit.Sim
             // Earth reward follows the first productive sortie, not merely pressing Launch.
             if(r.lgBroke[0]>0)VoyageArrival(0);
         }
+        public static bool EarthFirstReward = true, ArrivalParts = false;   // ArrivalParts = 11-15 전 방식 (도착마다 코어 · 인양품 · 봇 비교용)
         void RecoverRegionalParts(int rank)
         {
             int bit=1<<rank;if((S.regionalRecoveryMask&bit)!=0)return;
-            S.regionalRecoveryMask|=bit;S.keys++;QueueSalvage();
-            Audit("regional_recovery",0,"rank="+rank+";core=1;salvage=1");
-            Emit(SwEv.Pop,EX,EY-130,0,4,Loc.En?"Recovered: core +1 / salvage +1":"지역 인양: 코어 +1 · 인양품 +1");
+            S.regionalRecoveryMask|=bit;
+            if(rank==0&&EarthFirstReward||ArrivalParts){S.keys++;QueueSalvage();Audit("regional_recovery",0,"rank="+rank+";core=1;salvage=1");Emit(SwEv.Pop,EX,EY-130,0,4,Loc.En?"Recovered: core +1 / salvage +1":"지역 인양: 코어 +1 · 인양품 +1");return;}   // 🔧 11-15 지구 첫 출동은 관문과 짝이 아니라 그대로 (첫 부품 · 첫 코어)
+            // 🔧 11-15 사장님 「부품이 늘 두 개 연달아 · 하나로 합치기」 — 도착 보상(코어 +1 · 인양품 +1)은 없앰 · 관문 첫 돌파가 코어 +2 · 인양품 +1 (비트는 그대로 켜 옛 저장이 두 번 받지 않게)
+            Audit("regional_recovery",0,"rank="+rank+";core=0;salvage=0");
         }
     }
 }
