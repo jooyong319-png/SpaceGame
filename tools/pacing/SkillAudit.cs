@@ -11,6 +11,7 @@ static class SkillAudit
         if (args.Length == 0) return false;
         if (args[0] == "treemap") { TreeMap(); return true; }
         if (args[0] == "zonebuy") { ZoneBuy(); return true; }
+        if (args[0] == "treedump") { TreeDump(args.Length > 1 ? args[1] : "treedump.tsv"); return true; }   // 🌳 11-15 배치 다시 — 칸 목록을 파일로 (tools/pacing/treelayout.py 가 읽는다)
         return false;
     }
 
@@ -37,6 +38,20 @@ static class SkillAudit
             for (int x = x0; x <= x1; x++) sb.Append(x == 0 && y == 0 ? '@' : cell.TryGetValue((x, y), out char c) ? c : '.');
             Console.WriteLine(sb.ToString());
         }
+    }
+
+    /// <summary>🌳 11-15 트리 칸 목록 — 번호 · id · 칸 수 · 자리 · 다른 부모 · 가지 · 형태 · 첫 칸 행성 순위 · 없앤 칸</summary>
+    static void TreeDump(string path)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < SweepSim.NodeCount; i++)
+        {
+            var n = SweepSim.Nodes[i]; if (!SweepSim.Layout.TryGetValue(n.id, out var p)) continue;
+            int z; try { z = SweepSim.TileZone(i, 1); } catch { z = -1; }
+            sb.Append(string.Join("|", i, n.id, SweepSim.Tiles(i), p.par, p.tile, p.x, p.y, p.dx, p.dy, string.Join(",", n.par.Where(q => q != p.par)), SweepSim.VisBranch(n.id), SweepSim.FormOf(n.id) ?? "-", z, SweepSim.Retired(i) ? 1 : 0, SweepSim.IsForm(n.id) ? 1 : 0)).AppendLine();
+        }
+        System.IO.File.WriteAllText(path, sb.ToString());
+        Console.WriteLine($"{path} 에 칸 {SweepSim.NodeCount}개");
     }
 
     /// <summary>행성별 — 살 수 있는 구매 수(한 회사 몫 · 형태 1/6 · 보조 무기 3/7) · 그중 화력 · 범위 · 값이 커지는 구매</summary>
