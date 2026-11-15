@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit.Sim
         }
 
         /// <summary>🔫 11-10 사장님 「주포 형태 초반에 너무 셈 · 바꾸는 순간 말이 안 되는 성능」 · GPT — 형태마다 달에서 발사 간격을 늘려 시작해 세 행성에 걸쳐 원래대로 (피해만 깎으면 잔해가 어차피 한 방에 부서져 거의 안 들었다 · 봇 forms)</summary>
-        public static readonly double[] FormGap0 = { 1, 1, 2.6, 1.7, 1.5, 1.8, 1, 1 };   // 배 번호 순 — 작살 · 전기 · 미사일 · 서리 · 분열 · 레이저
+        public static readonly double[] FormGap0 = { 1, 1, 2.6, 1.7, 1.5, 1.8, 1, 1.5 };   // 🔫 11-15 2차 레이저 1 → 1.5 (1.8 은 봇 레이저 164분 · 첫 회사 파산 3/10 · 1.5 = 121분) (충전이 이제 Gap 을 따른다 · 전엔 감속이 없어 소행성대 13분 · 서리 24분)   // 배 번호 순 — 작살 · 전기 · 미사일 · 서리 · 분열 · 레이저
         public double FormGapK { get { int s = Ship; if (s < 2 || s >= FormGap0.Length) return 1; double g0 = FormGap0[s]; return 1 + (g0 - 1) * (1 - Math.Min(1, Math.Max(0, ZoneOpen - 1) / 3.0)); } }
         /// <summary>🛰 관문 공략 · 🔥 잔열 회수 · ✨ 각성 충전 — Hit 에서 (주포 src 0 만)</summary>
         int MainHitMod(Junk d, int dmg)

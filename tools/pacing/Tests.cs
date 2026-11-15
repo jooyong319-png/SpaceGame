@@ -43,6 +43,7 @@ static class Tests
         Section("20. 부품 손질 — 은퇴 · 합치기 · 계열 · 새 부품 · 문구", PartsChecks.Run);
         Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => ManualChecks.Run(Fail));
         Section("22. 행성 12 → 15 저장 이관", () => PlanetMigrationChecks.Run(Fail));   // 🪐 11-14
+        Section("24. 밸런스 2차 옛 저장 — 케레스 · 정비 0 · 청구서 남은 금액", () => BalMigrationChecks.Run(Fail));   // 🪨 11-15
         Section("23. 무한 궤도 구역 — 5층마다 그림 · 특성 · 유지비 이름 · 저장 뒤 같은 구역", () => EndSectorChecks.Run(Fail));   // 🌌 11-14
         SweepSim.VoyageStart = true;
         Console.WriteLine();

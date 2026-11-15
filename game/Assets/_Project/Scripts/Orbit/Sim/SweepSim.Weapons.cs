@@ -38,13 +38,15 @@ namespace SalvageRun.Orbit.Sim
         }
 
         // 💣 기뢰 — 조준 자리에 깔아 둔다. 궤도를 돌던 잔해가 지나가면 쾅 (무기 폭발이라 번질 수 있다)
+        public static double MineTrig = 22, MineR = 120, MineSpot = 140;   // 💣 11-15 2차 — 기뢰가 터지는 거리 (전 18) · 폭발 반경 45 → 120 (90 = 폭발당 3.8개 · 잔해 몫 3.8% · 120 = 5.2% · 150 + 발동 0.24 = 5.7% 지만 봇 완납 116 → 132분 · 파산 2 → 3/20 · 60 에서도 폭발당 맞음 2.8개 · 판이 성겨 궤도 포격도 2.9개 · 대신 포격은 폭발 수가 기뢰의 10배)
         void MineLay()
         {
             var r = R; int u = Lv("w_mine_u");
             int cap = 3 + (u >= 1 ? 2 : 0) + We("mine");
-            if (r.mines.Count >= cap) r.mines.RemoveAt(0);
-            r.mines.Add(new Blast { mul = wMul, x = r.ax, y = r.ay, t = 0.4, R = (45 + 0.25 * ClawR / RadK) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
-            Emit(SwEv.Ring, r.ax, r.ay, 18, 3);
+            if (r.mines.Count >= cap) { var old = r.mines[0]; r.mines.RemoveAt(0); DbgMineDrop++; if (old.t <= 0) r.pend.Add(new Blast { mul = old.mul, wid = 4, x = old.x, y = old.y, t = 0.01, R = old.R, w = true }); }   // 💣 11-15 2차 — 밀려난 기뢰는 그 자리에서 터진다 (전: 그냥 사라져 깔린 것의 61%가 헛것 · 잔해 몫 0.5%)
+            DenseSpot(r.ax, r.ay, MineSpot * Math.Max(1, RadK), 40 * Math.Max(1, RadK), 6, out double mx, out double my);   // 💣 11-15 2차 — 조준점(주포가 이미 쓸어 빈 곳) 대신 둘레 빽빽한 곳에 깐다 (폭발당 맞음 2.4개 · 연쇄 폭발 12~15개)
+            DbgMineLay++; r.mines.Add(new Blast { mul = wMul, x = mx, y = my, t = 0.4, R = (MineR + 0.25 * ClawR / RadK) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
+            Emit(SwEv.Ring, mx, my, 18, 3);
         }
         /// <summary>🔗 11-09 맞물림 — 주포 분열 포탄 폭발에 닿은 기뢰는 바로 터진다 (GPT 규칙 4 · 예비 포신 분열 + 기뢰)</summary>
         void MinesDetonate(double x, double y, double rad)
@@ -66,7 +68,7 @@ namespace SalvageRun.Orbit.Sim
                 var m = r.mines[i];
                 if (m.t > 0) { m.t -= dt; continue; }
                 bool boom = false;
-                { var nq = Near(m.x, m.y, 18); for (Junk d; (d = nq.Next()) != null; ) { if (d.dead || d.fade < 0.35) continue; double dx = d.x - m.x, dy = d.y - m.y; if (dx * dx + dy * dy < 18 * 18) { boom = true; break; } } Done(nq); }   // 🗺 격자
+                { double tr = MineTrig * Math.Max(1, RadK); var nq = Near(m.x, m.y, tr); for (Junk d; (d = nq.Next()) != null; ) { if (d.dead || d.fade < 0.35) continue; double dx = d.x - m.x, dy = d.y - m.y, lim = tr + 0.5 * Rad(d); if (dx * dx + dy * dy < lim * lim) { boom = true; break; } } Done(nq); }   // 🗺 격자   // 💣 11-15 2차 — 닿는 거리 18 → 22 · 맵 배율 · 잔해 크기 반 (큰 맵에서 잔해가 기뢰 옆을 스쳐 지나갔다)
                 if (!boom) continue;
                 r.mines.RemoveAt(i);
                 r.pend.Add(new Blast { mul = m.mul, wid = 4, x = m.x, y = m.y, t = 0.01, R = m.R, w = true });
@@ -148,12 +150,14 @@ namespace SalvageRun.Orbit.Sim
             Rb *= RadK;                                                         // 🗺 11-13 맵 √배 (포탄 · 파편 · 궤도 포격 R 은 기본 값으로 넣는다)
             Emit(SwEv.Blast, x, y, Rb, 1);                                      // k 1 = 맞는 범위 그대로 그린다
             bool crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * dk * (crit ? CritX : 1)));
+            bool tallyB = dmgCat >= 0 && dmgCat < DmgCatN; if (tallyB) { DbgBlastN[dmgCat]++; DbgBlastD[dmgCat] += dmg; }   // 📊 11-15 2차 포격 · 포탄 폭발 수
             var nq = Near(x, y, Rb);                                            // 🗺 격자 — 맞는 중 생긴 파편도 이어서 (전과 같게)
             for (Junk d; (d = nq.Next()) != null; )
             {
                 if (d.dead) continue;
                 double dx = d.x - x, dy = d.y - y, rr = Rb + Rad(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
+                if (tallyB) DbgBlastHit[dmgCat]++;
                 Hit(d, dmg, 0, true);
             }
             Done(nq);
@@ -169,8 +173,8 @@ namespace SalvageRun.Orbit.Sim
                 int fc = Ship == 5 ? FLv('c') : 0; double dx = q.x - d.x, dy = q.y - d.y, sr = (34 + 12 * fc) * RadK; if (dx * dx + dy * dy > sr * sr) continue;   // 🔫 빙쇄 전파
                 if ((awk || fc > 0) && q.frz <= 0) q.frz = 2;
                 if (q.sig == GateSig && !GateReady) continue;
-                { int sd = Math.Max(1, RoundP(Pow * (0.6 + 0.2 * (Ship == 5 ? FLv('c') : 0)))); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
-                q.hit = 0.12; if (q.hp <= 0) { int sv = dmgCat; dmgCat = 5; Kill(q, 0, 1); dmgCat = sv; }
+                { int sd = Math.Max(1, RoundP(Pow * (0.6 + 0.2 * (Ship == 5 ? FLv('c') : 0)))); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[0] += a; DbgCat[0] += a; if (q.sig != GateSig) DbgCatJ[0] += a; } q.hp -= sd; }   // 📊 11-15 서리 파편은 주포 몫 (전: 5 = 홀로 포대로 셌다 · 결과 원그래프에 서리 형태가 홀로 포대로 보임)
+                q.hit = 0.12; if (q.hp <= 0) { int sv = dmgCat; dmgCat = 0; Kill(q, 0, 1); dmgCat = sv; }
             }
             Done(nq);
             Emit(SwEv.Shatter, d.x, d.y, 0, 2);
@@ -672,8 +676,30 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             if (r.holding || r.holeCd > 0 || r.fuel <= 0 || (!BombsOn && !r.clean)) return;
-            r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.ax; r.hy = r.ay; r.shots++;   // Release 가 하나 뺀다
-            Emit(SwEv.SkillReady, r.ax, r.ay, 1);
+            r.holding = true; r.holdT = 0; r.hx = r.ax; r.hy = r.ay; r.shots++;   // Release 가 하나 뺀다   // 🌀 11-15 2차 — 열릴 때 연쇄를 지우지 않는다 (전: r.chain = 0 · 연쇄 값 ×2 까지가 블랙홀마다 날아가 블랙홀을 자주 열수록 벌이가 줄었다 · 봇 bal 20 123 → 152분)
+            if (!KnotAim && !EarlyAim && !r.clean) HoleSpot(r);   // 🌀 11-15 2차 — 조준점 둘레에서 잔해가 가장 빽빽한 곳 (오르트 매듭 · 첫 블랙홀 안내는 조준점 그대로)
+            Emit(SwEv.SkillReady, r.hx, r.hy, 1);
+        }
+        readonly List<Junk> spotCand = new List<Junk>();
+        public static double HoleSpotR = 1.4;   // 🌀 11-15 2차 — 조준점에서 끌어당김 반경 × 이만큼 안에서 고른다
+        /// <summary>🌀 11-15 2차 사장님 「블랙홀 아쉬움」 — 조준점은 주포 · 포격이 이미 쓸고 있어 끌려오던 잔해가 도중에 다 부서졌다 (한 번에 2.7개 · 잔해 몫 0.4%) → 둘레에서 가장 빽빽한 곳에 연다</summary>
+        void HoleSpot(SweepRun r)
+        {
+            double pr = PullR; DenseSpot(r.ax, r.ay, pr * HoleSpotR, pr * 0.45, 12, out r.hx, out r.hy);
+        }
+        /// <summary>🎯 11-15 2차 — (x0, y0) 에서 lim 안 잔해 몇 개를 뽑아 둘레 cr 안에 잔해가 가장 많은 자리 (없으면 그 자리). 블랙홀 · 기뢰 · 홀로 포대가 이미 쓸린 조준점 대신 빽빽한 곳에</summary>
+        void DenseSpot(double x0, double y0, double lim, double cr, int tries, out double bx, out double by)
+        {
+            var r = R; bx = x0; by = y0; if (r.junk.Count == 0) return;
+            spotCand.Clear();
+            { var cq = Near(x0, y0, lim); for (Junk d; (d = cq.Next()) != null; ) { if (d.dead || d.sig >= GateSig || d.fade < 0.6) continue; double ex = d.x - x0, ey = d.y - y0; if (ex * ex + ey * ey <= lim * lim) spotCand.Add(d); } Done(cq); }   // 조준점 둘레 후보만
+            int bestN = -1;
+            for (int t = 0; t < tries && spotCand.Count > 0; t++)
+            {
+                var q = spotCand[rng.Next(spotCand.Count)];
+                int c = 0; var nq = Near(q.x, q.y, cr); for (Junk d; (d = nq.Next()) != null; ) { if (d.dead || d.sig >= GateSig) continue; double dx = d.x - q.x, dy = d.y - q.y; if (dx * dx + dy * dy < cr * cr) c++; } Done(nq);
+                if (c > bestN) { bestN = c; bx = q.x; by = q.y; }
+            }
         }
 
         readonly List<(double x, double y)> shardQ = new List<(double x, double y)>();
@@ -751,13 +777,14 @@ namespace SalvageRun.Orbit.Sim
             }
         }
 
+        public static double HoleBlastR = 90, HoleBlastK = 2; bool holeBlast;   // 🌀 11-15 2차 블랙홀이 터질 때 폭발 — 반경 60 → 90 · 피해 ×2 (폭발당 11개 · 잔해 몫 0.5%)
         public static double WeapBlastK = 4;   // 💣 11-15 기뢰 · 자석 폭발 피해 배수 — 폭발 한 번이 연쇄 폭발의 1/20 (봇 잔해 몫 0.5% · 0%) 이라 「찍어도 모름」
-        public static readonly long[] DbgBlastN = new long[DmgCatN]; public static readonly double[] DbgBlastD = new double[DmgCatN];
+        public static readonly long[] DbgBlastN = new long[DmgCatN], DbgBlastHit = new long[DmgCatN]; public static long DbgMineLay, DbgMineDrop; public static readonly double[] DbgBlastD = new double[DmgCatN];
         void DoBlast(double x, double y, double Rb, bool chainable = true)
         {
             Rb *= RadK;                                                         // 🗺 11-13 맵 √배 — 폭발 R 은 기본 값으로 넣는다 (탱크 · 기뢰 · 블랙홀 · 연쇄 …)
             Emit(SwEv.Blast, x, y, Rb, redBlast ? 2 : 0);                    // k 2 = 빨간 폭발 — 그림 하나로
-            int bd = BlastDmg; if (blastW && (dmgCat == 4 || dmgCat == 7)) bd = (int)Math.Min(DmgCap, (double)bd * WeapBlastK); if (dmgCat >= 0 && dmgCat < DbgBlastN.Length) { DbgBlastN[dmgCat]++; DbgBlastD[dmgCat] += bd; }   // 📊 봇 진단 — 폭발 수 · 한 번 피해
+            int bd = BlastDmg; if (blastW && (dmgCat == 4 || dmgCat == 7)) bd = (int)Math.Min(DmgCap, (double)bd * WeapBlastK); if (holeBlast) bd = (int)Math.Min(DmgCap, (double)bd * HoleBlastK); if (dmgCat >= 0 && dmgCat < DbgBlastN.Length) { DbgBlastN[dmgCat]++; DbgBlastD[dmgCat] += bd; }   // 📊 봇 진단 — 폭발 수 · 한 번 피해
             var nq = Near(x, y, Rb);                                            // 🗺 격자 — 잔해 1000개 · 폭발 수십 개/틱
             for (Junk d; (d = nq.Next()) != null; )
             {
@@ -765,6 +792,7 @@ namespace SalvageRun.Orbit.Sim
                 double dx = d.x - x, dy = d.y - y, rr = Rb + Rad(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
+                if (dmgCat >= 0 && dmgCat < DmgCatN) DbgBlastHit[dmgCat]++;   // 📊 11-15 폭발 한 번에 맞은 수
                 if (Types[d.k].big) { tallyGate = d.sig == GateSig; int bh = d.sig == GateSig && GateBoost ? 5 : 3; if (d.sig == GateSig && GatePatK != 1) bh = Math.Max(1, (int)Math.Round(bh * GatePatK)); Tally(Math.Min(bh, Math.Max(0, d.hp)), 2); d.hp -= bh; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }   // 🪐 대적점 · 돌풍 중 관문은 폭발도 ×1.5 (3 → 5)
                 else { Tally(Math.Min(bd, Math.Max(0, d.hp)), 2); d.hp -= bd; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
             }

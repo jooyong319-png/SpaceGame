@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public const int LaserShip = 7;
-        public static double LzChargeT = 1.0, LzBeamT = 0.6, LzTickT = 0.1, LzK = 1.1, LzGateK = 3.0;   // 🔫 11-15 사장님 「충전 레이저 구조 손봐도 됨」 — 충전 → 짧고 굵은 일격 (전 충전 1.2 · 빔 1.2 · 틱 0.48 = 판당 관문 피해가 서리의 65~90% · 형태 칸을 다 사도 소행성대 관문에서 멈춤 · 완주 0/10)   // 관문엔 ×3 (1.5 · 2 는 유로파 · 타이탄 관문에서 6/10 막힘 · 레이저 전용 칸(축전 유지 · 측면 광선 · 잔광)은 AUTO · 관문엔 덤이 거의 없어 행성마다 크는 몫이 작다 · 꿰뚫기가 관문 하나엔 덤이 없어 관문에서만 막혔다 · 잔해 · 청구서는 다른 형태와 같았다)   // 11-08 0.4 → 0.48
+        public static double LzChargeT = 1.0, LzBeamT = 0.6, LzTickT = 0.1, LzK = 1.6, LzGateK = 9.0;   // 🔫 11-15 2차 한 번 1.1 → 1.6 (뒤 청구서가 늦어 완납 177분 · 1.3 = 147 · 1.6 = 132) · 관문 ×3 → ×9 (서리는 관문을 얼려 포격 · 채찍까지 ×2.5 로 넣는데 레이저는 관문 성장이 없어 카이퍼 · 오르트 · 계면 관문에서 한 판에 1/3~1/2 · 봇 완주 3/10 · LZG 7 = 7/10 · 10 = 10/10)   // 🔫 11-15 사장님 「충전 레이저 구조 손봐도 됨」 — 충전 → 짧고 굵은 일격 (전 충전 1.2 · 빔 1.2 · 틱 0.48 = 판당 관문 피해가 서리의 65~90% · 형태 칸을 다 사도 소행성대 관문에서 멈춤 · 완주 0/10)   // 관문엔 ×3 (1.5 · 2 는 유로파 · 타이탄 관문에서 6/10 막힘 · 레이저 전용 칸(축전 유지 · 측면 광선 · 잔광)은 AUTO · 관문엔 덤이 거의 없어 행성마다 크는 몫이 작다 · 꿰뚫기가 관문 하나엔 덤이 없어 관문에서만 막혔다 · 잔해 · 청구서는 다른 형태와 같았다)   // 11-08 0.4 → 0.48
         public bool LzAuto = true;                                              // 봇 · 시험은 늘 누른 셈 — 게임은 매 프레임 false 로 넣는다
         public bool LzHeld => LzAuto ? FireHeld : (MouseHeld || ManualFire && FireHeld);
         public double LzCharge => R == null ? 0 : R.lzCharge;
@@ -17,6 +17,10 @@ namespace SalvageRun.Orbit.Sim
         public double LzHalfW => (5 + 0.35 * ClawR) * (1 + 0.2 * (MainTier - 1)) * (R != null && R.lzAwkT > 0 ? 3 : 1);   // 🔫 11-15 사장님 「처음부터 너무 큼」 — 처음엔 가늘게(9 → 5) · 전용 둘째 칸 · 각성 단계마다 ×1.2 · 1.4   // 🔫 천공광 — 각성 빔은 세 배 굵게                               // 빔 굵기 (반) — 「빔 굵기」 칸(c_rad)
         public const double LzLen = 1600;                                       // 화면 끝까지
 
+        /// <summary>🔫 11-15 2차 — 다른 형태의 발사 간격 ÷ 기본 0.5초 (형태 초반 감속 · 고속 충전 · 출발 가속 · 돌풍 · 예열 포신 · 연사 부품 · 과부하까지). 1 = 처음</summary>
+        public double LzRateF { get { double over = Lv("c_over") > 0 && R != null && R.fuel < 5 ? 0.5 : 1; return Math.Max(0.05, FormGapK * SkGapK * over * Rate(0) / (1 + SpinMax * SpinFrac) * (1 - Math.Min(0, Part("rate"))) * (1 - 0.06 * Lv("m2_rate")) / (1 + Part("charge"))); } }
+        /// <summary>빔 한 번의 세기 배수 — 충전이 빨라져 한 바퀴(충전 + 빔)가 짧아진 만큼 · 처음 1</summary>
+        public double LzBeamMul { get { double f = LzRateF; return (LzChargeT * f + LzBeamT) / ((LzChargeT + LzBeamT) * f); } }
         void LaserShipTick(double dt)
         {
             var r = R;
@@ -27,7 +31,8 @@ namespace SalvageRun.Orbit.Sim
                 r.lzBeam -= dt; r.lzTick -= dt;
                 r.fuel = Math.Max(0, r.fuel - ShotFuel * dt); r.lastShot = r.t;
                 if (r.lzAwkT > 0) r.lzAwkT -= dt;
-                while (r.lzTick <= 0) { r.lzTick += LzTickT; LzBurn(r.lzAwkT > 0 ? 2 : 1); int sd = FLv('b'); if (sd > 0) { LzBurn(0.25 * sd, 0.2); LzBurn(0.25 * sd, -0.2); } }   // 🔫 측면 광선
+                double bm = LzBeamMul;   // 🔫 11-15 2차 — 연사가 빨라진 만큼 빔도 세게 (빔 길이는 그대로 · 초당 피해가 다른 형태처럼 연사에 비례)
+                while (r.lzTick <= 0) { r.lzTick += LzTickT; LzBurn((r.lzAwkT > 0 ? 2 : 1) * bm); int sd = FLv('b'); if (sd > 0) { LzBurn(0.25 * sd * bm, 0.2); LzBurn(0.25 * sd * bm, -0.2); } }   // 🔫 측면 광선
                 if (r.lzBeam <= 0)
                 {
                     r.lzBeam = 0; r.lzAwkT = 0; if (FLv('a') > 0) { r.lzLinger = 0.6; r.lzLTick = 0; }   // 🔫 잔광
@@ -37,8 +42,8 @@ namespace SalvageRun.Orbit.Sim
             }
             if (r.lzLinger > 0) { r.lzLinger -= dt; r.lzLTick -= dt; if (r.lzLTick <= 0) { r.lzLTick += 0.15; LzBurn(0.3 * FLv('a')); } }   // 🔫 잔광 — 마지막 빔 자리
             if (!held) { r.lzCharge = Math.Max(0, r.lzCharge - dt * 3 / LzChargeT * Math.Max(0, 1 - 0.35 * FLv('c'))); return; }   // 🔫 축전 유지
-            double over = Lv("c_over") > 0 && r.fuel < 5 ? 2 : 1;   // 🔫 11-15 과부하 — 다른 형태처럼 연료가 적으면 두 배 빨리 (전: 레이저만 못 받음)
-            r.lzCharge += dt / LzChargeT * over / Rate(0) * (1 + SpinMax * SpinFrac) * (1 + Part("charge")) / (1 - 0.06 * Lv("m2_rate"));   // 🔫 11-08 고속 충전이 레이저 충전에도   // 🔩 고속 사출구           // 🔥 예열 포신이 있으면 더 빨리 찬다
+            if (!TargetNear(r.ax, r.ay)) { DbgRest++; return; }   // 🔫 11-15 2차 — 조준점 근처에 잔해가 없으면 충전을 멈춘다 · 연료도 안 닳는다 (다른 형태와 같게 · 전: 빈 곳에서도 충전하며 연료를 써 판이 31초 · 서리 43초)
+            r.lzCharge += dt / (LzChargeT * LzRateF);   // 🔫 11-15 2차 — 다른 형태의 발사 간격과 같은 식 (전: Gap · 고속 충전 뒤 단계 · 출발 가속 · 돌풍 · 연사 부품을 못 받아 뒤 행성 관문에서 막힘 · 완주 1/10)   // 🔫 11-08 고속 충전이 레이저 충전에도
             r.fuel = Math.Max(0, r.fuel - ShotFuel * dt * 0.5);
             if (r.lzCharge >= 1) { r.lzCharge = 1; r.lzBeam = LzBeamT; r.lzTick = 0; DbgFire++; MainShotBegin(); MainShotAfter(); }   // 🔫 이중 방출 · 각성
         }

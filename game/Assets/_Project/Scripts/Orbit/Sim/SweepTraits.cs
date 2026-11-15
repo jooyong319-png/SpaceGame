@@ -15,7 +15,10 @@ namespace SalvageRun.Orbit.Sim
         public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 10; case 10: return 11; case 11: return 12; case 8: return 9; case 12: return 13; case 13: return 14; case 14: return 15; default: return 0; } }
         public int Trait => R == null || R.clean ? 0 : M.endless ? EndTraitOf(M.depth) : TraitOf(S.orbit);   // 🕳 무한 궤도는 구역의 특성 셋이 층마다 돌아감 (구역 1 = 후반 셋 · SweepEndSector.cs)
 
-        public const int EuropaVaults = 4;                                       // 🪐 11-14 유로파 얼음 금고에서 나오는 언 금고 수
+        public const int EuropaVaults = 6, CeresTanks = 3;                       // 🪐 11-14 유로파 얼음 금고에서 나오는 언 금고 수 · 케레스 연료 탱크 수   // 🪐 11-15 2차 4 → 6 · 2 → 3 (끼운 행성은 정비 칸 · 체력 계단 대신 특성으로 도착 체감)
+        /// <summary>🪐 11-15 2차 사장님 「새 행성에서도 잘 부서진다」 · GPT 「케레스 · 유로파 · 타이탄은 완충 구간 · 고유 기믹으로 도착 체감」 — 끼운 행성 특성(13 케레스 · 14 유로파 · 15 타이탄)은 도착 0.8초 만에 · 간격 ×0.65</summary>
+        static bool BufferTrait(int tr) => tr == 13 || tr == 14 || tr == 15;
+        public const double BufferTraitGapK = 0.65;
         public const double CloudTankK = 1.8;                                    // 🪐 11-14 타이탄 점화 구름 탱크 폭발 반경 배율
         // 🔴 목성 대적점 — 화면이 읽는다
         public const double SpotR = 70;
@@ -35,7 +38,7 @@ namespace SalvageRun.Orbit.Sim
         void TraitStart()
         {
             if (R.t > 0.05) SkillArrive();   // 🌳 11-13 판 도중 = 새 행성 도착 (도착 포격)
-            var r = R; r.sigT = 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8; r.knotT = 4; r.revT = 5; r.calT = 4;   // 09-26 판이 짧아져 앞당김
+            var r = R; r.sigT = BufferTrait(Trait) ? 0.8 : 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8; r.knotT = 4; r.revT = 5; r.calT = 4;   // 09-26 판이 짧아져 앞당김   // 🪐 11-15 2차 끼운 행성은 도착하자마자 특성
         }
 
         void TraitTick(double dt)
@@ -53,7 +56,7 @@ namespace SalvageRun.Orbit.Sim
             // 나타나기
             r.sigT -= dt;
             if (tr >= 10 && tr <= 12) { LateTraitTick(tr, dt); return; }   // 🪐 11-10 후반 셋 (SweepTraitsLate.cs)
-            if (r.sigT <= 0 && tr != 3 && tr != 5 && tr != 8) { r.sigT = Rnd(9, 12); SpawnTrait(tr); }
+            if (r.sigT <= 0 && tr != 3 && tr != 5 && tr != 8) { r.sigT = Rnd(9, 12) * (BufferTrait(tr) ? BufferTraitGapK : 1); SpawnTrait(tr); }   // 🪐 11-15 2차 끼운 행성은 더 자주
             switch (tr)
             {
                 case 3:   // 화성 — 폭풍 동안만
@@ -129,7 +132,7 @@ namespace SalvageRun.Orbit.Sim
                 case 4: { var d = Spawn(Big, a0, mid, Att.None, false, 0.6); d.sig = 4; d.hp = d.max = d.max * 3; d.sp = SpcIx("junk_sig_ore"); break; }
                 case 6: { int sp = SpcIx("junk_sig_ice"); for (int i = 0; i < 2; i++) { var d = Spawn(Rocket, a0 + i * Math.PI, mid, Att.None, false, 1); d.sig = 6; d.sp = sp; } break; }
                 case 7: { int g = ++r.grpId, sp = SpcIx("junk_crystal"); for (int i = 0; i < 6; i++) { var d = Spawn(Chip, Rnd(0, Math.PI * 2), -1, Att.None, false); d.sig = 7; d.grp = g; d.hp = d.max = Math.Max(2, d.max * 2); if (sp >= 0) d.sp = sp; } break; }
-                case 13: { int g = ++r.grpId; for (int i = 0; i < 2; i++) { var d = Spawn(Fuel, a0 + i * 0.12, mid, Att.None, false, 1); d.sig = 13; d.grp = g; } break; }   // 🪐 11-14 케레스 보급 기지 — 얼음 연료 탱크 둘 (부수면 연료 +3초 · 연료통 규칙)
+                case 13: { int g = ++r.grpId; for (int i = 0; i < CeresTanks; i++) { var d = Spawn(Fuel, a0 + i * 0.12, mid, Att.None, false, 1); d.sig = 13; d.grp = g; } break; }   // 🪐 11-14 케레스 보급 기지 — 얼음 연료 탱크 둘 (부수면 연료 +3초 · 연료통 규칙)
                 case 14: { var d = Spawn(Big, a0, mid, Att.None, false, 0.6); d.sig = 14; d.hp = d.max = d.max * 3; d.sp = SpcIx("junk_europa_big"); break; }   // 🪐 11-14 유로파 균열 얼음 금고 — 단단한 얼음 껍질 (×3) · 깨면 언 금고가 쏟아짐
                 case 15: { int g = ++r.grpId; for (int i = 0; i < 5; i++) { var d = Spawn(Tank, a0 + Rnd(-0.12, 0.12), mid + Rnd(-25, 25), Att.None, false, 1); d.sig = 15; d.grp = g; } break; }   // 🪐 11-14 타이탄 점화 구름 — 폭발 탱크 다섯이 한데 · 하나를 쏘면 큰 폭발
                 case 9:

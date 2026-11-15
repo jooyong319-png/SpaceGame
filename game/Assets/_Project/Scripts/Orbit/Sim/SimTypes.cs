@@ -56,6 +56,7 @@ namespace SalvageRun.Orbit.Sim
         public bool genPick;                                                   // 🌳 11-10 강화 방향에서 보조 무기를 고름 (주포는 t_main 을 산 것)
         public int gateBalanceVersion;
         public int planetV = 1;                                                // 🪐 11-14 행성 15 판 — 0 = 옛 저장(행성 12 · 청구서 12 · SweepGame 이 저장 글에 없으면 0으로) → SweepSim.PlanetsMigrate
+        public int balV = 1;                                                   // 🪨 11-15 밸런스 판 — 0 = 1차(5f0ed78) 전 저장 (SweepGame 이 저장 글에 없으면 0으로) → SweepSim.BalMigrate
         public int mapV = 1;                                                   // 🗺 11-13 맵 크기 판 — 0 = 옛 저장(궤도 확장 단계를 새 단계로 옮김 · SweepGame 이 저장 글에 없으면 0으로)
         public int gateLinesV;                                                 // 👾 11-10 줄 수 셈법 판 — 3 = 줄 하나 주포 세 방 (옛 저장은 다시 셈)
         public int layout;                                               // 칸 배치 판 — 2 = 새 칸 12개가 맨 뒤 (09-25). 0 이면 옮겨 준다   // 🔩 가게 v2 — 오늘의 반값 칸 · 판마다 공짜 새로고침 · 🧃 소모품(다음 판)                             // 가게 진열 (Parts.Key = 열쇠)                                                   // ⚔ 장착한 무기 (0 집게 빔 · 1 레이저 · 2 번개)
@@ -129,6 +130,7 @@ namespace SalvageRun.Orbit.Sim
         public double vx, vy; public bool vAim; public Junk markJ;          // 🖱 11-13 손 조작 — 전탄 착탄 자리(vAim = 사람이 고름) · 표식 붙은 잔해 (SweepSim.Manual.cs)
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone, tourDone; public int insiderN, meteorAt = 80, meteors, weaponKills, goldN;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
+        public double holeGrindT;   // 🌀 11-15 2차 블랙홀 갈림 간격
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double lzCharge, lzBeam, lzTick, lzProc;
         public double awkG, gateHitT = -9, heatGot, lzAwkT, lzLinger, lzLTick; public int twinN, gateStack;   // 🔫 11-08 각성 게이지 · 관문 공략 · 잔열 회수 · 레이저 각성 · 잔광                       // 🔴 11-05 레이저선 — 충전(0~1) · 남은 빔 · 다음 태우기 · 다음 보조 무기

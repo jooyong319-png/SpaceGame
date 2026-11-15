@@ -193,7 +193,7 @@ namespace SalvageRun.Orbit
             {
                 SweepState s = null; SweepMeta m = null;
                 if (!string.IsNullOrEmpty(jm)) { m = new SweepMeta(); JsonUtility.FromJsonOverwrite(jm, m); }
-                if (!string.IsNullOrEmpty(js)) { s = new SweepState(); JsonUtility.FromJsonOverwrite(js, s); if (!js.Contains("\"mapV\"")) s.mapV = 0; if (!js.Contains("\"planetV\"")) s.planetV = 0; }   // 🗺 11-13 옛 저장 — 궤도 확장 단계 옮기기
+                if (!string.IsNullOrEmpty(js)) { s = new SweepState(); JsonUtility.FromJsonOverwrite(js, s); if (!js.Contains("\"mapV\"")) s.mapV = 0; if (!js.Contains("\"planetV\"")) s.planetV = 0; if (!js.Contains("\"balV\"")) s.balV = 0; }   // 🗺 11-13 옛 저장 — 궤도 확장 단계 옮기기
                 sim = new SweepSim(s, m);
                 if (sim.S == null || sim.M == null || sim.S.lv == null) { sim = null; return false; }
                 return true;

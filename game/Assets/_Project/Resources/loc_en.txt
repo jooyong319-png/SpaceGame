@@ -3187,3 +3187,16 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 10초마다 피해 +10% (최대 ×2)	Damage +10% every 10s (up to ×2)
 드론이 부순 잔해 값	Drone debris value
 연쇄 보상 최대	Chain reward cap
+잔해 피해 ×1.27씩 · 관문 ×1.04	Debris damage ×1.27 each · Gate ×1.04
+잔해 피해 ×1.27씩 · 관문 ×1.04	Debris damage ×1.27 each · Gate ×1.04
+잔해 피해 ×1.28씩 · 관문 ×1.05	Debris damage ×1.28 each · Gate ×1.05
+잔해 피해 ×1.28씩 · 관문 ×1.05	Debris damage ×1.28 each · Gate ×1.05
+잔해 피해 ×1.29씩 · 관문 ×1.06	Debris damage ×1.29 each · Gate ×1.06
+잔해 피해 ×1.29씩 · 관문 ×1.06	Debris damage ×1.29 each · Gate ×1.06
+잔해 피해 ×1.3씩 · 관문 ×1.07	Debris damage ×1.3 each · Gate ×1.07
+잔해 피해 ×1.3씩 · 관문 ×1.07	Debris damage ×1.3 each · Gate ×1.07
+잔해 피해 ×1.31씩 · 관문 ×1.08	Debris damage ×1.31 each · Gate ×1.08
+공격 때 가끔 블랙홀 · 잔해를 삼킨 뒤 폭발 · 확률 첫 3% · 단계마다 +0.2%	Sometimes opens a black hole on attack · swallows debris, then explodes · chance 3% first · +0.2% per level
+공격 때 36% 확률 · 잔해 많은 곳에 기뢰 · 닿으면 폭발 (3개까지)	36% on attack · lays a mine where debris is thick · explodes on contact (up to 3)
+공격 때 14% 확률 · 잔해 많은 곳에 포대 2대 · 5초 자동 사격 · 빈 곳이면 옮김	14% on attack · 2 turrets where debris is thick · auto-fire for 5s · move if the spot empties
+1단계: 확률 ×1.5 · 지속 +1초 / 2단계: 포대 3대	Lv 1: chance ×1.5 · duration +1s / Lv 2: 3 turrets

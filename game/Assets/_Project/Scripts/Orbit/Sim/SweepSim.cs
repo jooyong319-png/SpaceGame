@@ -68,6 +68,7 @@ namespace SalvageRun.Orbit.Sim
             if (S.mapV < 1) { int wi = NodeIx["o_wide"]; S.lv[wi] = Math.Max(WideLvFor(1 + 0.1 * Math.Min(6, S.lv[wi])), S.lv[wi] > 6 ? S.lv[wi] : 0); S.mapV = 1; }   // 🗺 11-13 옛 저장 — 궤도 확장 단계를 새 단계로 (그 폭 이상 · 맵이 작아지지 않게). 새 저장은 mapV 1
             ApplyPerm();
             PlanetsMigrate();   // 🪐 11-14 행성 12 → 15 저장 이관 (SweepSim.Planets15.cs)
+            BalMigrate();       // 🪨 11-15 밸런스 2차 — 1차 전 저장 (정비 칸 · 청구서 남은 금액)
             for (int pi = 1; pi < PlanetNode.Length; pi++) if (PlanetNode[pi] != null && (S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
             if (oldSave && S.bill >= 1 && S.lv[NodeIx["d_n"]] == 0) S.lv[NodeIx["d_n"]] = 1;        // 옛 저장 — 청구서로 받은 것들은 칸으로 옮겨 준다 (10-31 지금 저장까지 껐다 켜면 공짜로 받았다)
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["b_n"]] == 0) S.lv[NodeIx["b_n"]] = 1;
@@ -100,7 +101,7 @@ namespace SalvageRun.Orbit.Sim
         public bool BombsOn => Lv("b_n") > 0;
         public bool WeaponOwned(int w) => w == 0 || (w < WeaponNode.Length && Lv(WeaponNode[w]) > 0);
         public int Weapon => 0;                                                // 🔫 늘 기본 공격 (09-24 사장님 「기본 공격에 효과가 붙는 방식 · % 확률로」). S.weapon 은 옛 저장용
-        public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.08, 0.08, 0.06, 0.05, 0.04 };
+        public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.20, 0.08, 0.06, 0.05, 0.04 };   // 💣 11-15 2차 기뢰 0.08 → 0.20 (0.3 도 5.3% · 판이 성겨 포격과 나눠 먹는다) (궤도 포격은 강화 칸으로 발동마다 1~9발 · 폭발 수가 기뢰의 10배였다 · 0.14 = 잔해 몫 3.8%)
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
         static readonly string[] ProcUp = { null, "w_orb_u", "w_whip_u", "w_vac_u", "w_mine_u", "w_holo_u", "w_clus_u", "w_mag_u", "w_rail_u" };
         static readonly string[] ProcX = { null, "w_orb_x", "w_whip_x", "w_vac_x", "w_mine_x", "w_holo_x", "w_clus_x", "w_mag_x", "w_rail_x" };
@@ -112,13 +113,13 @@ namespace SalvageRun.Orbit.Sim
         public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
         int dmgCat = -1;                                                         // 지금 피해를 주는 곳 (-1 = src 로 정한다)
         public static readonly double[] DbgCat = new double[DmgCatN];           // 봇 진단 — 모든 판 합
-        public static readonly double[] DbgCatJ = new double[DmgCatN]; bool tallyGate;
+        public static readonly double[] DbgCatJ = new double[DmgCatN]; public static readonly long[] DbgCatHitJ = new long[DmgCatN]; bool tallyGate;   // 📊 11-15 잔해 맞힌 수 (무기별)
         void Tally(double amt, int src)
         {
             if (amt <= 0 || R == null) return;
             int c = dmgCat >= 0 ? dmgCat : src == 1 ? 9 : src == 2 ? 10 : 0;
             skLastAmt = amt; skLastCat = c; skLastSrc = src;   // 🌳 11-13 바로 뒤 TraitOnHit 이 이번 타격 피해를 안다 (새 스킬 덤 피해)
-            R.dmgBy[c] += amt; DbgCat[c] += amt; if (!tallyGate) DbgCatJ[c] += amt; tallyGate = false;   // 📊 11-15 잔해만 (관문 체력이 몫을 다 먹어 보조 무기가 0%로 보였다)
+            R.dmgBy[c] += amt; DbgCat[c] += amt; if (!tallyGate) { DbgCatJ[c] += amt; DbgCatHitJ[c]++; } tallyGate = false;   // 📊 11-15 잔해만 (관문 체력이 몫을 다 먹어 보조 무기가 0%로 보였다)
         }
         public int WeaponMax => Math.Min(3, Math.Max(1, ZoneOpen));   // 🔫 11-13 C안 — 보조 무기는 행성마다 하나씩 열리고 보유는 3개까지   // 🔫 11-07 사장님 「보조 무기는 열리고 나서 행성마다 1개씩 추가로」 — 달 1 · 화성 2 · … (전: 3개 고정)   // 🔫 10-18 사장님 「무기는 3개로」 · 8종 중 3개까지 구매
         public bool WeaponFull => OwnedWeapons >= WeaponMax;
@@ -217,7 +218,8 @@ namespace SalvageRun.Orbit.Sim
         public double Grit => Lv("q_debt") > 0 && S.debt > 0 ? Math.Min(0.15, S.debt / Math.Max(1, BillAmount) * 0.1) : 0;   // ★ 빚쟁이의 근성
         public double Pow => ClawDmg * DmgMul * clickMul * awkPow;   // 🔫 awkPow — 각성 한 방                                  // 무기 화력 (소수는 확률로)
         public const double DmgCap = 5e8;                                       // 🛡 10-31 한 방 한도 — 정조준 · 얼음 ×2 가 겹쳐도 int 안 (넘으면 음수 · 피해 1 · 폭발이 체력을 채웠다)
-        int RoundP(double v) => v >= DmgCap ? (int)DmgCap : (int)v + (Rnd() < v - (int)v ? 1 : 0);
+        public static long DbgCapN; public static double DbgRawMax; public static readonly long[] DbgCapF = new long[16];   // 📊 11-15 2차 한 방 한도에 걸린 수 · 가장 큰 날 피해
+        int RoundP(double v) { if (v > DbgRawMax) DbgRawMax = v; if (v >= DmgCap) { DbgCapN++; DbgCapF[Math.Min(15, Math.Max(0, Rank))]++; return (int)DmgCap; } return (int)v + (Rnd() < v - (int)v ? 1 : 0); }
         public static readonly double[] RankHp = { 1, 1.45, 1.9, 4.32, 4.77, 9.4, 10.4, 20.4, 22.2, 43, 90.7, 187, 386, 784, 1587 };   // 🪨 11-15 사장님 「쓰레기 체력 조절한 거 맞나 · 새 행성에서도 잘 부서진다」 — 정비 칸이 있는 행성(소행성대 · 목성 · 토성 · 천왕성~성간)마다 ×1.8 더 (정비 3단계 ×1.8 과 짝 · 지구~화성 그대로 · 끼운 케레스 · 유로파 · 타이탄은 앞 행성 계단만) · 전 { 1, 1.45, 1.9, 2.4, 2.65, 2.9, 3.2, 3.5, 3.8, 4.1, 4.8, 5.5, 6.3, 7.1, 8 }   // 🪐 11-14 행성 15 — 옛 행성 값 그대로 · 케레스 2.65 · 유로파 3.2 · 타이탄 3.8 (앞뒤 사이)   // 🪨 11-13 행성 순위별 잔해 체력 (Orbits[].hp 에 곱함) — 전 1 + 0.35 × 청구서(최전선 기준 1 · 1.35 · … · 4.85)보다 한 행성마다 조금 더 가파르게 (새 행성 첫 판 한방 비율 뚝 → 회복: 달 48 → 화성 20 → 69%)
         public const double HpCap = int.MaxValue / 8;                         // 🛡 10-26 잔해 체력 한도 — 뒤에서 ×3 (월면 금고 · 광석) 해도 int 안
         public double HpMul => (M.endless ? 1 + 0.35 * LegacyBill(S.bill) : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
@@ -239,14 +241,14 @@ namespace SalvageRun.Orbit.Sim
         public int Cap => (int)Math.Round((40 + 15 * Lv("b_cap") + (FamT(FamHole) >= 2 ? 20 : 0)) * MapK);   // 🗺 11-13 빨아들이는 넓이(반경²)만큼 — 큰 맵에선 화면을 채우는 블랙홀
         public double BlastK => (1 + 0.15 * Lv("b_br")) * (1 + 0.06 * Up(10)) * (FamT(FamBlast) >= 1 ? 1.2 : 1) * (1 + Part("blast"));
         public double ChainP => Math.Min(0.85, 0.3 + 0.07 * Lv("b_chain") + (FamT(FamBlast) >= 2 ? 0.15 : 0) + Part("spread"));    // 무기 폭발이 또 번질 확률
-        public double HoleChance => R.clean ? 0.05 : Lv("b_n") <= 0 ? 0 : (0.018 + 0.002 * Lv("b_n") + 0.0025 * Lv("s_speed") + Part("hole") + 0.002 * Lv("i_bh")) * (Lv("k_bh") > 0 ? 0.7 : 1) * (1 + 0.3 * Lv("m_bh")) * (FamT(FamHole) >= 1 ? 1.3 : 1);   // 🌀 11-15 기본 0.012 → 0.018 (사장님 「블랙홀 아쉬움」 · 봇 잔해 몫 0.4%)   // 🌀 블랙홀 — 집게가 맞힐 때 이 확률로 그 자리에 저절로 열린다 (09-24 사장님 「자동으로 바닥에 깔리는 걸로」 · Q 스킬 없앰)
+        public double HoleChance => R.clean ? 0.05 : Lv("b_n") <= 0 ? 0 : (0.028 + 0.002 * Lv("b_n") + 0.0025 * Lv("s_speed") + Part("hole") + 0.002 * Lv("i_bh")) * (Lv("k_bh") > 0 ? 0.7 : 1) * (1 + 0.3 * Lv("m_bh")) * (FamT(FamHole) >= 1 ? 1.3 : 1);   // 🌀 11-15 2차 기본 0.018 → 0.028 (자리 고르기 · 쉼 2.5초와 같이 · 봇 잔해 몫 0.5%)   // 🌀 11-15 기본 0.012 → 0.018 (사장님 「블랙홀 아쉬움」 · 봇 잔해 몫 0.4%)   // 🌀 블랙홀 — 집게가 맞힐 때 이 확률로 그 자리에 저절로 열린다 (09-24 사장님 「자동으로 바닥에 깔리는 걸로」 · Q 스킬 없앰)
         public const double HoleDur = 3;                           // 열려 있는 시간 — 끝나면 저절로 터진다
         public double PackK => 0.02 + 0.012 * Lv("b_pack");
         public bool TankOn => R.clean || Lv("b_tank") > 0;                       // 💥 10-17 사장님 「폭탄 · 기폭 · 얼음 · 신호기는 스킬을 찍어야 나오게」
         public bool DetOn => R.clean || Lv("b_det") > 0;
         public bool IceOn => R.clean || Ship == 5;   // ❄ 얼음 껍질 잔해 — 냉동선일 때 (11-05 냉동 빔 뺌)
         public double TankK => 0.25 + 0.25 * Lv("b_tank");                       // 1단계 0.5 (예전 그대로) · 2단계 0.75 · 3단계 1
-        public const double PackMax = 3, HoleRest = 4;                   // 10-17 사장님 「블랙홀 너프」 — 압축 값은 ×3 까지 · 터진 뒤 4초 쉼 (전엔 끝없음 · 바로 다시)
+        public const double PackMax = 3, HoleRest = 2.5;                 // 🌀 11-15 2차 쉼 4 → 2.5초 (봇: 열림이 쉼에 묶여 잔해 몫 0.5%)   // 10-17 사장님 「블랙홀 너프」 — 압축 값은 ×3 까지 · 터진 뒤 4초 쉼 (전엔 끝없음 · 바로 다시)
         // 🔴 한 번 터질 때 이어지는 연쇄의 한계 — 도파민 사다리(§5)가 구간마다 한 단계씩 열리게
         public static double TankR = 30, DetR = 26;   // 09-27 저녁 「아무것도 안 해도 계속 폭발」 — 58 · 50 → 40 · 35                              // 💥 폭발 탱크 · 기폭 장치 반경 (09-27 75 · 65 로 넓혔다가 「너무 터진다」 — 되돌림)
         public const int RedGenMax = 1;                                         // 09-27 밤 「그래도 너무 셈」 — 휩쓸린 폭탄은 안 터진다 (직접 쏜 것만)                                         // 빨간 폭발이 옆 폭탄을 터뜨리는 대 — 직접 부순 것 1 · 그 폭발로 2 · 한 번 더 3 (09-27 「너무 터진다 · 말이 안 된다」)

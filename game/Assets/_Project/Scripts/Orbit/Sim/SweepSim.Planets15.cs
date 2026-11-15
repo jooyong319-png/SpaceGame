@@ -50,6 +50,32 @@ namespace SalvageRun.Orbit.Sim
             Audit("planets15_migrate", 0, "bill=" + b + "->" + nb + ";front=" + front);
         }
 
+        // 🪨 11-15 밸런스 2차 — 1차(5f0ed78) 이전 저장 이관 (S.balV 0 → 1 · SweepGame 이 저장 글에 balV 가 없으면 0)
+        //    1차에서 정비 칸이 있는 행성 잔해 체력이 ×1.8 (RankHp) · 정비 칸 3단계 = 피해 ×2.02~2.26 으로 짝을 맞췄다.
+        //    옛 저장(사장님 케레스 근처 · 정비 칸 미구매)은 체력만 커져 지나온 소행성대 · 케레스가 갑자기 단단해진다 →
+        //    ① 지나온 행성의 정비 칸은 다 채워 준다 (그 행성은 옛 숫자로 이미 넘었다 · 체력 ×1.8 ÷ 정비 ×2.02 = 옛날보다 조금 쉬움)
+        //    ② 지금 최전선 행성에 정비 칸이 있으면 1단계는 무료 (도착 직후 「단단해짐」은 남기되 막히지 않게)
+        //    ③ 청구서 9장부터 ×1.3 — 아직 안 받은 장은 저절로 새 금액 · 표지(Tag)로 이미 깎아 저장된 남은 금액(billAmount)도 ×1.3 해 새 금액과 맞춘다
+        public const int BalV = 1;
+        static readonly int[] CareOrbit = { OBelt, OJupiter, OSaturn, OUranus, ONeptune, OKuiper, OOort, OHelio, OInter };   // PlanetCare 와 같은 순서 (Skills2.cs)
+        static readonly double[] OldBillK = { 1.30719, 3.26797, 40.305, 128.999, 217.9, 285.9, 448.2, 576.7, 974.8, 1200, 1568.6, 2240.9, 6464.2, 58357, 142603 };   // 1차 전 BillK (Money.cs)
+        void BalMigrate()
+        {
+            if (S.balV >= BalV) return;
+            S.balV = BalV;
+            int front = Frontier, gave = 0;
+            for (int p = 0; p < PlanetCare.Length && p < CareOrbit.Length; p++)
+            {
+                if (!NodeIx.TryGetValue(PlanetCare[p], out int i) || i >= S.lv.Length) continue;
+                int rank = RankOf(CareOrbit[p]), want = rank < front ? Nodes[i].max : rank == front ? 1 : 0;
+                if (S.lv[i] < want) { gave += want - S.lv[i]; S.lv[i] = want; }
+            }
+            if (gave > 0) SkMarkDirty();
+            if (S.billAmount >= 0 && S.bill >= 0 && S.bill < BillK.Length && S.bill < OldBillK.Length && OldBillK[S.bill] > 0)
+                S.billAmount = Math.Round(S.billAmount * BillK[S.bill] / OldBillK[S.bill]);
+            Audit("bal2_migrate", 0, "front=" + front + ";care+" + gave);
+        }
+
         /// <summary>옛 순위 비트 → 새 순위 비트 (끼운 순위는 지나왔으면 켠다)</summary>
         static int RemapMask(int m, int front)
         {

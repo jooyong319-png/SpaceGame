@@ -269,7 +269,7 @@ namespace SalvageRun.Orbit.Sim
             VolleyTick(dt);                                                    // 10-31 Claw 밖으로 — 커서가 전탄 단추 위면 조준이 꺼져 발사가 멈췄다
             Mines(dt);
             HoloTick(dt);                                                      // 🛰 홀로 포대 (11-05)
-            if (r.magHole > 0) { r.magHole -= dt; if (r.magHole <= 0 && !r.holding && r.fuel > 0) { r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.magX; r.hy = r.magY; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 1); } }   // 자석 각성 — 모인 자리에 블랙홀                           // 블랙홀이 열려 있어도 빔은 계속
+            if (r.magHole > 0) { r.magHole -= dt; if (r.magHole <= 0 && !r.holding && r.fuel > 0) { r.holding = true; r.holdT = 0; /* 11-15 2차 연쇄 안 지움 */ r.hx = r.magX; r.hy = r.magY; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 1); } }   // 자석 각성 — 모인 자리에 블랙홀                           // 블랙홀이 열려 있어도 빔은 계속
             Drones(dt);
             if (r.orbs.Count > 0) OrbTick(dt);                                  // ⚡ 전격선
             if (r.missiles.Count > 0) MissileTick(dt);                          // 🚀 미사일선
@@ -463,10 +463,19 @@ namespace SalvageRun.Orbit.Sim
             else d.rr = rad;
         }
 
-        readonly List<Junk> grind = new List<Junk>();
+        readonly List<Junk> grind = new List<Junk>(); public static long DbgHoleN, DbgHolePack;
+        public static double HoleGrindK = 0.6, HoleGrindR = 0.7, HoleGrindGap = 0.4;   // 🌀 11-15 2차 사장님 「블랙홀 아쉬움」 — 열려 있는 동안 가운데 둘레(끌어당김 반경 × 0.7) 잔해가 0.4초마다 주포 0.6방씩 갈린다 (체력 1은 남겨 삼킨다) (전: 삼킨 것만 블랙홀 몫 · 한 번에 2.7개 · 잔해 몫 0.4~0.6%)
+        void HoleGrind()
+        {
+            var r = R; double gr = PullR * HoleGrindR; int dmg = Math.Max(1, RoundP(Pow * HoleGrindK)), sv = dmgCat; dmgCat = 11;
+            var nq = Near(r.hx, r.hy, gr); int jn = nq.list.Count;
+            for (Junk d; (d = nq.NextUpTo(jn)) != null; ) { if (d.dead || d.sig == GateSig || d.fade < 0.35 || d.hp <= 1) continue; double dx = d.x - r.hx, dy = d.y - r.hy, lim = gr + Rad(d); if (dx * dx + dy * dy > lim * lim) continue; Hit(d, Math.Min(dmg, d.hp - 1), 2, false); }   // 체력 1은 남긴다 — 삼켜야 압축 값 (갈아서 부수면 삼킨 수 7.7 → 4.9 · 벌이가 줄었다)
+            Done(nq); dmgCat = sv;
+        }
         void Pull(double dt)
         {
             var r = R; r.holdT += dt;
+            r.holeGrindT -= dt; if (r.holeGrindT <= 0) { r.holeGrindT += HoleGrindGap; HoleGrind(); }   // 🌀 11-15 2차 갈림
             double pr = PullR, pf = PullF;
             foreach (var d in r.junk)
             {
@@ -507,7 +516,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R;
             r.holding = false; r.shots--;
             KnotCheck(r.hx, r.hy); EarlyHoleCheck(r.hx, r.hy);                                             // 🪐 오르트 — 매듭 안에서 터졌나
-            int n = r.packed.Count;
+            int n = r.packed.Count; DbgHoleN++; DbgHolePack += n;   // 📊 11-15 블랙홀 한 번에 삼킨 수
             r.packBest = Math.Max(r.packBest, n); M.bestPack = Math.Max(M.bestPack, n);
             if (n >= 50) Record("pack50", Loc.T("중력 폭탄 하나에 잔해 ") + n + Loc.T("개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」"), Loc.T("민간 청소선이 중력 폭탄 하나로 잔해 ") + n + Loc.T("개를 한데 모아 터뜨렸다."));
             if (n >= 100) Record("pack100", Loc.T("잔해 ") + n + Loc.T("개를 한 점에 — 「작은 블랙홀을 봤다」"), Loc.T("지상 관측소에서도 한 점으로 빨려 드는 빛이 보였다고 한다."));
@@ -523,8 +532,8 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_sling") > 0 && n >= 3) Sling(r.hx, r.hy, Math.Min(12, 3 + n / 4));
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);
-            dmgCat = 11; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK * NovaK, false);   /* 🌳 11-13 초신성 고리 */ dmgCat = -1;
-            if ((Lv("k_bh") > 0 || FamT(FamHole) >= 3) && !r.twin && r.fuel > 0) { r.twin = true; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
+            dmgCat = 11; holeBlast = true; DoBlast(r.hx, r.hy, (HoleBlastR + n * 2.5) * BlastK * NovaK, false); holeBlast = false;   /* 🌳 11-13 초신성 고리 */ dmgCat = -1;
+            if ((Lv("k_bh") > 0 || FamT(FamHole) >= 3) && !r.twin && r.fuel > 0) { r.twin = true; r.holding = true; r.holdT = 0; /* 11-15 2차 연쇄 안 지움 */ r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
             else { r.twin = false; r.holeCd = HoleRest; }
             // 모이다 만 것들은 궤도로 돌아간다
             foreach (var d in r.junk) if (d.free && !d.dead && d.capT <= 0) d.capT = 0.6;

@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit.Sim
 
         public const double VolleyFocusR = 0.7;                              // 집중 조준기 · 전탄 착탄 원 배수 (SweepSim.VolleyR)
         public const double MarkBase = 1.25;                                 // 화면 「전 → 후」의 전 · 표식 피해 배수 기본 (SweepSim.MarkK 와 같은 값)
-        public const double HoleBase = 0.014, ChainBase = 0.30;              // 화면 「전 → 후」의 전 — 블랙홀 칸 1단계 확률 · 연쇄 폭발 기본 확률 (SweepSim.HoleChance · ChainP)
+        public const double HoleBase = 0.030, ChainBase = 0.30;              // 🌀 11-15 2차 0.014 → 0.030 (HoleChance 기본 0.028 + 1단계 0.002 · 1차 때 안 맞춰 둠)   // 화면 「전 → 후」의 전 — 블랙홀 칸 1단계 확률 · 연쇄 폭발 기본 확률 (SweepSim.HoleChance · ChainP)
 
         static Parts()
         {
