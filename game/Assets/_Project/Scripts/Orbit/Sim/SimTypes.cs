@@ -56,7 +56,7 @@ namespace SalvageRun.Orbit.Sim
         public bool genPick;                                                   // 🌳 11-10 강화 방향에서 보조 무기를 고름 (주포는 t_main 을 산 것)
         public int gateBalanceVersion;
         public int planetV = 1;                                                // 🪐 11-14 행성 15 판 — 0 = 옛 저장(행성 12 · 청구서 12 · SweepGame 이 저장 글에 없으면 0으로) → SweepSim.PlanetsMigrate
-        public int balV = 1;                                                   // 🪨 11-15 밸런스 판 — 0 = 1차(5f0ed78) 전 저장 (SweepGame 이 저장 글에 없으면 0으로) → SweepSim.BalMigrate
+        public int balV = 2;                                                   // 🪨 11-15 밸런스 판 — 0 = 1차(5f0ed78) 전 저장 (SweepGame 이 저장 글에 없으면 0으로) → SweepSim.BalMigrate (11-15 3차 1 → 2)
         public int mapV = 1;                                                   // 🗺 11-13 맵 크기 판 — 0 = 옛 저장(궤도 확장 단계를 새 단계로 옮김 · SweepGame 이 저장 글에 없으면 0으로)
         public int gateLinesV;                                                 // 👾 11-10 줄 수 셈법 판 — 3 = 줄 하나 주포 세 방 (옛 저장은 다시 셈)
         public int layout;                                               // 칸 배치 판 — 2 = 새 칸 12개가 맨 뒤 (09-25). 0 이면 옮겨 준다   // 🔩 가게 v2 — 오늘의 반값 칸 · 판마다 공짜 새로고침 · 🧃 소모품(다음 판)                             // 가게 진열 (Parts.Key = 열쇠)                                                   // ⚔ 장착한 무기 (0 집게 빔 · 1 레이저 · 2 번개)

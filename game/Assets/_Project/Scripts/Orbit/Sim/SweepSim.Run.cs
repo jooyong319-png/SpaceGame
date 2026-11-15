@@ -231,6 +231,7 @@ namespace SalvageRun.Orbit.Sim
                 var p = r.pend[i]; if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
                 if (p.det && r.mines.Count > 0) MinesDetonate(p.x, p.y, p.R);    // 🔗 분열 포탄 → 기뢰
+                if (p.wid == 4 && p.w) MineFrag(p.x, p.y, p.R, p.mul);             // 💣 11-15 3차 파편 기뢰
                 if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }   // wid — 궤도 포격 · 채찍 끝 · 홀로 포대도 제 몫으로 센다 · 🎆 분열탄선 포탄 · 파편
                 blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; wMul = p.mul; DoBlast(p.x, p.y, p.R * BlastK); wMul = 1; dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
             }

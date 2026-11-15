@@ -10,8 +10,8 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         // ☄ 궤도 포격 — 잠시 뒤 하늘에서 빛기둥이 떨어져 크게 터진다
-        public static double OrbDelay = 0.6, OrbK = 2.2;
-        public double OrbR => (44 + 0.3 * ClawR) * (Lv("w_orb_u") >= 1 ? 1.3 : 1) * (1 + 0.15 * We("orb")) * (Lv("w_orb_x") > 0 ? 1.3 : 1) * BlastK;   // 폭발 범위 칸 · 부품도 먹게 (11-05)
+        public static double OrbDelay = 0.6, OrbK = 2.2, OrbRK = 0.85;   // ☄ 11-15 3차 포격 범위 ×0.85 — 어느 형태든 잔해 몫 38~46% 로 혼자 일을 다 했다 (분열 45.8%) · 피해 OrbK 2.2 → 2.0 · 발동률 0.12 → 0.09 는 몫이 1%p 밖에 안 줄어(남는 피해) 범위로 · 그만큼 기뢰 파편으로
+        public double OrbR => OrbRK * (44 + 0.3 * ClawR) * (Lv("w_orb_u") >= 1 ? 1.3 : 1) * (1 + 0.15 * We("orb")) * (Lv("w_orb_x") > 0 ? 1.3 : 1) * BlastK;   // 폭발 범위 칸 · 부품도 먹게 (11-05)
         void Orbital()
         {
             var r = R; double x = r.ax, y = r.ay, rad = OrbR, dk = OrbK * wMul * (1 + 0.15 * We("orb")) * clickMul;

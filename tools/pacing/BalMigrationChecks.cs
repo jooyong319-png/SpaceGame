@@ -5,6 +5,8 @@ using SalvageRun.Orbit.Sim;
 //    옛 저장 모양: 사장님처럼 케레스가 최전선 · 정비 칸 미구매 · 청구서 남은 금액이 저장된 것 → 불러오기 → 막힘 없음
 static class BalMigrationChecks
 {
+    static readonly double[] Pre1K = { 1.30719, 3.26797, 40.305, 128.999, 217.9, 285.9, 448.2, 576.7, 974.8, 1200, 1568.6, 2240.9, 6464.2, 58357, 142603 };   // 1차 전 BillK
+    static readonly double[] Bal2K = { 1.30719, 3.26797, 40.305, 128.999, 217.9, 285.9, 448.2, 576.7, 1267, 1560, 2039, 2913, 8403, 75864, 185384 };   // 2차 BillK (11-15 3차 전)
     static int Bits(params int[] orbits) { int p = 0; foreach (int o in orbits) p |= 1 << o; return p; }
     static SweepState Old(int bill, int planets, int balV)
     {
@@ -58,12 +60,24 @@ static class BalMigrationChecks
         {
             var s = Old(9, Bits(E, Mo, Ma, B, C, J, SweepSim.OEuropa, SweepSim.OSaturn, SweepSim.OTitan, SweepSim.OUranus), 0); s.billAmount = 1000;
             var sim = new SweepSim(s, null, 5);
-            if (Math.Abs(sim.S.billAmount - 1300) > 1) fail($"⑤ 10장 남은 금액 {sim.S.billAmount} (기대 1300)");
+            double e10 = Math.Round(1000 * SweepSim.BillK[9] / Pre1K[9]), e5 = Math.Round(1000 * SweepSim.BillK[4] / Pre1K[4]);   // 🪨 11-15 3차 — 기대값을 지금 배수에서 (2차: 10장 1300 · 5장 1000 그대로)
+            if (Math.Abs(sim.S.billAmount - e10) > 1) fail($"⑤ 10장 남은 금액 {sim.S.billAmount} (기대 {e10})");
             var s2 = Old(4, toCeres, 0); s2.billAmount = 1000;
             var sim2 = new SweepSim(s2, null, 6);
-            if (Math.Abs(sim2.S.billAmount - 1000) > 1) fail($"⑤ 5장 남은 금액 {sim2.S.billAmount} (기대 그대로 1000)");
+            if (Math.Abs(sim2.S.billAmount - e5) > 1) fail($"⑤ 5장 남은 금액 {sim2.S.billAmount} (기대 {e5})");
             var again = new SweepSim(sim.S, sim.M, 7);
-            if (Math.Abs(again.S.billAmount - 1300) > 1) fail($"⑤ 두 번째 불러오기에서 또 곱함 {again.S.billAmount}");
+            if (Math.Abs(again.S.billAmount - e10) > 1) fail($"⑤ 두 번째 불러오기에서 또 곱함 {again.S.billAmount}");
+        }
+        // ⑦ 🪨 11-15 3차 — 2차 저장(balV 1): 정비는 그대로 · 지금 장 남은 금액만 3차 배수로 (완납 장 ×0.85 · 5~14장 ×1.05) · 두 번 불러도 한 번만
+        {
+            var s15 = Old(14, toCeres, 1); s15.billAmount = 1000;
+            var m15 = new SweepSim(s15, null, 9);
+            double e15 = Math.Round(1000 * SweepSim.BillK[14] / Bal2K[14]);
+            if (Math.Abs(m15.S.billAmount - e15) > 1) fail($"⑦ 2차 저장 완납 장 남은 금액 {m15.S.billAmount} (기대 {e15})");
+            if (Lv(m15, "z_belt") != 0) fail("⑦ 2차 저장인데 정비 칸을 또 줌");
+            var again2 = new SweepSim(m15.S, m15.M, 10);
+            if (Math.Abs(again2.S.billAmount - e15) > 1) fail($"⑦ 두 번째 불러오기에서 또 곱함 {again2.S.billAmount}");
+            if (m15.S.balV != SweepSim.BalV) fail("⑦ 판 표시 안 바뀜");
         }
         // ⑥ 새 회사(파산 뒤) 저장은 이관 안 함
         {

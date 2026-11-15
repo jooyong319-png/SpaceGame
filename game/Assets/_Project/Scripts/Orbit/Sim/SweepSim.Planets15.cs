@@ -56,13 +56,22 @@ namespace SalvageRun.Orbit.Sim
         //    ① 지나온 행성의 정비 칸은 다 채워 준다 (그 행성은 옛 숫자로 이미 넘었다 · 체력 ×1.8 ÷ 정비 ×2.02 = 옛날보다 조금 쉬움)
         //    ② 지금 최전선 행성에 정비 칸이 있으면 1단계는 무료 (도착 직후 「단단해짐」은 남기되 막히지 않게)
         //    ③ 청구서 9장부터 ×1.3 — 아직 안 받은 장은 저절로 새 금액 · 표지(Tag)로 이미 깎아 저장된 남은 금액(billAmount)도 ×1.3 해 새 금액과 맞춘다
-        public const int BalV = 1;
+        //    🪨 11-15 밸런스 3차 (BalV 1 → 2) — 청구서 5~14장 ×1.05 · 완납 ×0.85. 2차 저장(balV 1)의 지금 장 남은 금액도 새 배수에 맞춘다 (GPT 「완납 장 남은 금액이 옛 값이면 새 완납보다 비쌈」)
+        public const int BalV = 2;
         static readonly int[] CareOrbit = { OBelt, OJupiter, OSaturn, OUranus, ONeptune, OKuiper, OOort, OHelio, OInter };   // PlanetCare 와 같은 순서 (Skills2.cs)
+        static readonly double[] Bal2BillK = { 1.30719, 3.26797, 40.305, 128.999, 217.9, 285.9, 448.2, 576.7, 1267, 1560, 2039, 2913, 8403, 75864, 185384 };   // 2차 BillK (3차 전)
         static readonly double[] OldBillK = { 1.30719, 3.26797, 40.305, 128.999, 217.9, 285.9, 448.2, 576.7, 974.8, 1200, 1568.6, 2240.9, 6464.2, 58357, 142603 };   // 1차 전 BillK (Money.cs)
         void BalMigrate()
         {
             if (S.balV >= BalV) return;
-            S.balV = BalV;
+            int from = S.balV; S.balV = BalV;
+            if (from >= 1)
+            {   // 🪨 3차 — 2차 저장: 정비는 이미 맞음 · 지금 장 남은 금액만 새 배수로
+                if (S.billAmount >= 0 && S.bill >= 0 && S.bill < BillK.Length && S.bill < Bal2BillK.Length && Bal2BillK[S.bill] > 0)
+                    S.billAmount = Math.Round(S.billAmount * BillK[S.bill] / Bal2BillK[S.bill]);
+                Audit("bal3_migrate", 0, "bill=" + S.bill);
+                return;
+            }
             int front = Frontier, gave = 0;
             for (int p = 0; p < PlanetCare.Length && p < CareOrbit.Length; p++)
             {
