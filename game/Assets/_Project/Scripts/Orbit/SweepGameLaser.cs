@@ -30,6 +30,7 @@ namespace SalvageRun.Orbit
                     if (!calm) { shake = Mathf.Max(shake, 0.12f); flash = Mathf.Max(flash, 0.1f); }
                     OrbitSfx.Play("blast", 0.55f, 0.05f); OrbitSfx.PlayPitch("launch", 0.4f, 1.7f);
                 }
+                float rk = Mathf.Clamp01((float)(sim.LzReach / SweepSim.LzLen)); if (rk < 0.999f) far = m + (far - m) * Mathf.Max(0.06f, rk);   // 🔫 11-15 꿰뚫기 상한에 걸리면 빔도 거기서 멈춤
                 float k = (float)sim.LzBeamLeft, fade = Mathf.Clamp01(k * 5f);          // 끝무렵 가늘어지며 꺼진다
                 bool awk = sim.R.lzAwkT > 0;                                                 // ✨ 천공광 — 금빛
                 Color body = awk ? new Color(1f, 0.78f, 0.38f) : LzCol, hot = awk ? new Color(1f, 0.96f, 0.82f) : new Color(1f, 0.9f, 0.96f);
@@ -55,7 +56,7 @@ namespace SalvageRun.Orbit
                     foreach (var d in sim.R.junk)
                     {
                         if (d.dead || shown >= 10) continue;
-                        double px = d.x - sx, py = d.y - sy, along = px * dx + py * dy; if (along < 0 || along > SweepSim.LzLen) continue;
+                        double px = d.x - sx, py = d.y - sy, along = px * dx + py * dy; if (along < 0 || along > sim.LzReach) continue;
                         if (System.Math.Abs(px * dy - py * dx) > sim.LzHalfW + SweepSim.Rad(d)) continue;
                         shown++; var hp = PxToWorld(sx + dx * along, sy + dy * along);
                         Add(glow, hp, 0.7f * u * jit, new Color(hot.r, hot.g, hot.b, 0.8f * fade), 7, life).sr.sortingOrder = 149;
