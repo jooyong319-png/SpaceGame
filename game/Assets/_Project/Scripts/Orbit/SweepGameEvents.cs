@@ -18,6 +18,7 @@ namespace SalvageRun.Orbit
         }
         void PlayEv(SwEvent e)
         {
+            if (e.kind == SwEv.Bolt && sim.R != null && HoloOrigin(e.x, e.y)) { HoloExtra(e); return; }   // 🛰 11-15 홀로 포대 둘째 표적부터 — 파란 번개(테슬라와 같았다) 대신 포대 예광선
             {
                 if ((e.kind == SwEv.Laser || e.kind == SwEv.Vac || e.kind == SwEv.Shell && e.k == 0 || e.kind == SwEv.Rail || e.kind == SwEv.Bolt) && sim.R != null && !sim.R.over
                     && (e.kind != SwEv.Bolt || e.v < 0.5)                                     // 번개는 첫 줄기만 — 튀는 줄기까지 포구에서 뻗으면 화면을 가르는 선이 됐다 (09-25)
@@ -224,6 +225,12 @@ namespace SalvageRun.Orbit
                     case SwEv.Shell:
                     {   // 🚀 분열탄 = 진짜 미사일 (09-26 사장님 「미사일처럼」 · 시안 https://claude.ai/artifact/PiacR6DKdyPgWiYXsSZsAo)
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
+                        if (e.k == 2)
+                        {   // 💣 11-15 3차 기뢰 파편 — 기뢰 자리에서 곧바로 튀는 짧은 불똥 (피해는 터진 순간)
+                            var fb = Make(pixel, s0, 0.07f, new Color(1f, 0.62f, 0.38f), 62); fb.enabled = false;
+                            missiles.Add(new Missile { sr = fb, p0 = s0, p1 = (s0 + s1) / 2 + new Vector3(0, 0.12f, 0), p2 = s1, delay = 0f, dur = 0.12f, small = true, noSmoke = true });
+                            break;
+                        }
                         if (e.k == 1)
                         {   // 자탄 — 터진 자리에서 파편 자리로 짧은 포물선
                             var bl = Make(pixel, s0, 0.09f, new Color(1f, 0.82f, 0.54f), 62); bl.enabled = false;

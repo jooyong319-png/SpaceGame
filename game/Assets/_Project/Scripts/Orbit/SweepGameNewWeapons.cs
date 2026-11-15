@@ -6,8 +6,7 @@ namespace SalvageRun.Orbit
     // 🔫 11-05 새 보조 무기 그림 · 소리 — 궤도 포격 · 전자 채찍 · 홀로 포대
     public partial class SweepGame
     {
-        static Sprite holoSpr;
-        static readonly Color WhipCol = new Color(0.62f, 0.85f, 1f), HoloCol = new Color(0.55f, 1f, 0.55f);
+        static readonly Color WhipCol = new Color(0.62f, 0.85f, 1f);
 
         // 11-06 사장님 「떨어지는 것 · 채찍 이펙트 개선」 — 매 프레임 움직이는 포탄 · 휘어 나가는 채찍
         class SkyShot { public Vector3 at, top, dir; public float R, delay, t; public bool hit; }
@@ -23,7 +22,7 @@ namespace SalvageRun.Orbit
         void EnsureWeaponArt() { if (orbAp != null) return; orbAp = LoadAnim("orbap", Seq(2)); orbCross = LoadAnim("orbcross", Seq(4)); orbFlash = LoadAnim("orbflash", Seq(3)); whipZap = LoadAnim("whipzap", Seq(9)); }
         /// <summary>시안 1px → 월드. 작은 맵에선 화면 1px 그대로 · 맵이 넓어지면 잔해처럼 월드 기준(JunkVis)이라 화면에선 작아진다</summary>
         float OrbU => Mathf.Min(2f * OrthoBase / 720f, JunkVis / 60f);
-        class SeqFx { public Sprite[] f; public Vector3 at; public float t, dur, size, rot; public Color c = Color.white; public int order = 100; }
+        class SeqFx { public Sprite[] f; public Vector3 at; public float t, dur, size, rot; public Color c = Color.white; public int order = 100; public bool flip; }
         readonly System.Collections.Generic.List<SeqFx> seqFx = new System.Collections.Generic.List<SeqFx>();
         void PlaySeq(Sprite[] f, Vector3 at, float size, float dur, float rot = 0, int order = 100) { if (seqFx.Count > 24) seqFx.RemoveAt(0); seqFx.Add(new SeqFx { f = f, at = at, size = size, dur = dur, rot = rot, order = order }); }
         void DrawSeqFx(float dt)
@@ -33,7 +32,7 @@ namespace SalvageRun.Orbit
             {
                 var q = seqFx[i]; q.t += dt; if (q.t >= q.dur) { seqFx.RemoveAt(i); continue; }
                 var sp = q.f[Mathf.Clamp((int)(q.t / q.dur * q.f.Length), 0, q.f.Length - 1)]; if (sp == null) continue;
-                var v = Add(sp, q.at, q.size, q.c, 12, life); v.sr.sortingOrder = q.order; v.sr.transform.rotation = Quaternion.Euler(0, 0, q.rot);
+                var v = Add(sp, q.at, q.size, q.c, 12, life); v.sr.sortingOrder = q.order; v.sr.transform.rotation = Quaternion.Euler(0, 0, q.rot); if (q.flip) { var ls = v.sr.transform.localScale; ls.x = -ls.x; v.sr.transform.localScale = ls; }
             }
         }
 
@@ -192,37 +191,80 @@ namespace SalvageRun.Orbit
             }
         }
 
-        /// <summary>🛰 홀로 포대 — k 0 나타남 · 1 사라짐 · 2 쏨 (x2,y2 = 맞은 자리)</summary>
-        void HoloFx(SwEvent e, Vector3 at)
+        // 🛰 11-15 사장님 「포탑 외형 별로」 → 투사 포대 (GPT 1안 구조 · 색은 홀로 초록 유지) — 투사기 · 끊긴 기둥 · 속 빈 와이어 포탑 · 스캔 막대로 켜짐/꺼짐 · 곧은 예광선
+        //    그림 48x48 (시안 1px = OrbU) · 몸체 4방향 0/45/90/-45° (왼쪽은 뒤집기) · 등장 5장 x 4방향 (사라짐은 거꾸로) · 포구 섬광 3장
+        static Sprite[] hlBody, hlIn, hlFlash;
+        static readonly Vector2[] HlTip = { new Vector2(19, 3), new Vector2(13, 17), new Vector2(-1, 23), new Vector2(13, -11) };   // 포구 — 그림 가운데에서 (y 위)
+        static readonly Color HlLine = new Color(0.36f, 0.91f, 0.52f), HlCore = new Color(0.86f, 1f, 0.89f);
+        const float HlInT = 0.3f, HlOutT = 0.25f;
+        /// <summary>포대 그림 1px → 월드 — 궤도 포격(OrbU)의 2배 · 잔해 그림 픽셀과 비슷한 굵기 · 맵이 넓어지면 같이 작아진다</summary>
+        float HoloU => OrbU * 2f;
+        class HoloVis { public double x, y; public float age, fire, seen; public int dir; public bool flip; }
+        readonly System.Collections.Generic.Dictionary<Holo, HoloVis> holoVis = new System.Collections.Generic.Dictionary<Holo, HoloVis>();
+        void EnsureHoloArt() { if (hlBody != null) return; hlBody = LoadAnim("hlbody", Seq(4)); hlIn = LoadAnim("hlin", Seq(20)); hlFlash = LoadAnim("hlflash", Seq(3)); }
+        HoloVis HoloVisAt(double x, double y) { HoloVis best = null; double bd = 9; foreach (var v in holoVis.Values) { double dd = (v.x - x) * (v.x - x) + (v.y - y) * (v.y - y); if (dd < bd) { bd = dd; best = v; } } return best; }
+        Holo HoloAt(double x, double y) { foreach (var h in sim.Holos) if (System.Math.Abs(h.x - x) < 0.5 && System.Math.Abs(h.y - y) < 0.5) return h; return null; }
+        bool HoloOrigin(double x, double y) => HoloAt(x, y) != null;
+        /// <summary>겨눈 쪽 그림 방향 — 4방향 + 뒤집기 (아래쪽 표적도 -45° · 포신이 받침에 겹치지 않게) · 쏘는 순간에도 불러 포구가 표적 쪽에 있게</summary>
+        void HoloAim(Holo h, HoloVis v)
         {
-            if (e.k == 0) { OrbitSfx.PlayPitch("supply", 0.3f, 1.6f); return; }
-            if (e.k == 1) { Burst(at, HoloCol, 8, 3f); OrbitSfx.PlayPitch("tick", 0.25f, 0.8f); return; }
-            var to = PxToWorld(e.x2, e.y2);
-            var sh = Add(pixel, at, 0.05f, new Color(HoloCol.r, HoloCol.g, HoloCol.b, 0.95f), 8, 0.09f); sh.a = at; sh.b = to; sh.size = 0.1f;
-            Add(glow, at, 0.45f, new Color(0.85f, 1f, 0.85f, 0.9f), 7, 0.08f).sr.sortingOrder = 46;   // 포구 번쩍
-            Add(glow, to, 0.3f, new Color(HoloCol.r, HoloCol.g, HoloCol.b, 0.8f), 7, 0.1f);
-            OrbitSfx.PlayPitch("tick", 0.18f, 1.9f);
+            var dir = PxToWorld(h.tx, h.ty) - PxToWorld(h.x, h.y); if (dir.sqrMagnitude < 1e-4f) return;
+            v.flip = dir.x < -0.01f; float a = Mathf.Atan2(dir.y, Mathf.Abs(dir.x)) * Mathf.Rad2Deg;
+            v.dir = a > 67.5f ? 2 : a > 22.5f ? 1 : a > -22.5f ? 0 : 3;
+        }
+        /// <summary>포구 자리 (월드) — 겨눈 방향 그림의 포구 끝</summary>
+        Vector3 HoloMuzzle(HoloVis v, Vector3 p) { var t = HlTip[v.dir]; float u = HoloU; return p + new Vector3((v.flip ? -t.x : t.x) * u, t.y * u, 0); }
+        /// <summary>예광선 — 곧은 줄 (번개 · 굽이 없이) · 끝에 네모 표시</summary>
+        void HoloTracer(Vector3 from, Vector3 to, bool main)
+        {
+            float u = OrbU * 1.5f;
+            var a = Add(pixel, from, 0.05f, main ? HlLine : new Color(HlLine.r, HlLine.g, HlLine.b, 0.7f), 8, 0.08f);   // 보조 줄기는 30% 어둡게 (GPT · 밝은 심은 주 줄기와 포구에만) a.a = from; a.b = to; a.size = (main ? 3 : 2) * u; a.sr.sortingOrder = 112;
+            if (main) { var c = Add(pixel, from, 0.05f, HlCore, 8, 0.08f); c.a = from; c.b = to; c.size = u; c.sr.sortingOrder = 113; }
+            if (hlFlash != null) PlaySeq(main ? new[] { hlFlash[1], hlFlash[2] } : new[] { hlFlash[2] }, to, 9 * u, main ? 0.1f : 0.06f, 0, 113);
         }
 
-        /// <summary>🛰 떠 있는 홀로 포대 — 깜빡이는 반투명 원판 · 겨눈 쪽으로 포신</summary>
+        /// <summary>🛰 홀로 포대 — k 0 나타남 · 1 사라짐 · 2 쏨 (x2,y2 = 맞은 자리) · 둘째 표적부터는 Sim 이 Bolt 로 내 PlayEv 에서 HoloExtra 로 돌린다</summary>
+        void HoloFx(SwEvent e, Vector3 at)
+        {
+            EnsureHoloArt();
+            if (e.k == 0) { OrbitSfx.PlayPitch("supply", 0.3f, 1.6f); return; }
+            if (e.k == 1)
+            {   // 사라짐 — 등장 그림을 거꾸로 (밝게 → 스캔 막대가 내려가며 지움 → 기둥 → 투사기)
+                var v = HoloVisAt(e.x, e.y); int d = v != null ? v.dir : 0;
+                if (hlIn != null) { var f = new Sprite[5]; for (int i = 0; i < 5; i++) f[i] = hlIn[d * 5 + 4 - i]; PlaySeq(f, HoloSnap(at), 48 * HoloU, HlOutT, 0, 111); seqFx[seqFx.Count - 1].flip = v != null && v.flip; }
+                if (v != null) v.seen = -9;
+                OrbitSfx.PlayPitch("tick", 0.25f, 0.8f); return;
+            }
+            var hv = HoloVisAt(e.x, e.y); var to = PxToWorld(e.x2, e.y2); var ho = HoloAt(e.x, e.y); if (hv != null && ho != null) HoloAim(ho, hv);
+            var from = hv != null ? HoloMuzzle(hv, HoloSnap(at)) : at;
+            if (hv != null) hv.fire = 0.09f;
+            HoloTracer(from, to, true);
+            OrbitSfx.PlayPitch("tick", 0.18f, 1.9f);
+        }
+        void HoloExtra(SwEvent e) { EnsureHoloArt(); var hv = HoloVisAt(e.x, e.y); var ho = HoloAt(e.x, e.y); if (hv != null && ho != null) HoloAim(ho, hv); var at = PxToWorld(e.x, e.y); HoloTracer(hv != null ? HoloMuzzle(hv, HoloSnap(at)) : at, PxToWorld(e.x2, e.y2), false); }
+        Vector3 HoloSnap(Vector3 p) { float u = HoloU; return new Vector3(Mathf.Round(p.x / u) * u, Mathf.Round(p.y / u) * u, 0); }
+
+        /// <summary>🛰 떠 있는 홀로 포대 — 투사기 위에 뜬 와이어 포탑 · 겨눈 쪽 4방향 그림 · 1px 둥실 · 꺼지기 직전 깜빡</summary>
         void DrawHolos(float dt)
         {
-            if (sim.R == null || sim.R.over) return;
-            float life = Mathf.Max(0.02f, dt * 1.6f);
+            if (sim.R == null || sim.R.over) { holoVis.Clear(); return; }
+            EnsureHoloArt(); if (hlBody == null || hlIn == null) return;
+            float life = Mathf.Max(0.02f, dt * 1.6f), u = HoloU, now = Time.time;
             foreach (var h in sim.Holos)
             {
-                var p = PxToWorld(h.x, h.y);
-                float fl = 0.55f + 0.2f * Mathf.Sin(Time.time * 23f + (float)h.x) * (h.t < 0.6 ? 2f : 1f);   // 사라지기 직전엔 크게 깜빡
-                Add(glow, p, 1.3f, new Color(HoloCol.r, HoloCol.g, HoloCol.b, 0.3f * fl), 7, life);
-                var dir = PxToWorld(h.tx, h.ty) - p; dir.z = 0; if (dir.sqrMagnitude < 1e-4f) dir = Vector3.up;
-                if (holoSpr == null) holoSpr = Resources.Load<Sprite>("ship/turret_holo");
-                if (holoSpr != null)
-                {   // 반투명 포대 그림 — 위를 보는 그림이라 -90° · 겨눈 쪽으로 돈다
-                    var hp = Add(holoSpr, p, 0.95f, new Color(0.88f, 1f, 0.9f, 0.95f * fl), 7, life);
-                    hp.sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f); hp.sr.sortingOrder = 45;
-                }
-                Add(ring, p, 1.0f, new Color(HoloCol.r, HoloCol.g, HoloCol.b, 0.6f * fl), 7, life);
+                if (!holoVis.TryGetValue(h, out var v) || v.x != h.x || v.y != h.y) { v = new HoloVis { x = h.x, y = h.y }; holoVis[h] = v; }   // 새로 · 옮겨 감 — 등장부터
+                v.age += dt; v.fire = Mathf.Max(0, v.fire - dt); v.seen = now;
+                var p = HoloSnap(PxToWorld(h.x, h.y));
+                HoloAim(h, v);
+                var body = p + new Vector3(0, Mathf.Round(Mathf.Sin(now * 2.6f + (float)h.x * 0.05f)) * u, 0);   // 1px 둥실
+                if (v.fire > 0) { var bk = HlTip[v.dir].normalized; body -= new Vector3((v.flip ? -bk.x : bk.x) * u, bk.y * u, 0); }   // 쏠 때 1px 반동
+                Sprite sp = v.age < HlInT ? hlIn[v.dir * 5 + Mathf.Min(4, (int)(v.age / HlInT * 5))] : hlBody[v.dir];
+                float al = h.t < 0.6 ? (Mathf.Repeat(now, 0.12f) < 0.06f ? 0.35f : 1f) : (Mathf.Repeat(now + (float)h.x, 1.7f) < 0.05f ? 0.55f : 0.95f);   // 꺼지기 직전 깜빡 · 평소엔 가끔 한 번 흔들림
+                var q = Add(sp, body, 48 * u, new Color(1, 1, 1, al), 12, life); q.sr.sortingOrder = 111;
+                if (v.flip) { var ls = q.sr.transform.localScale; ls.x = -ls.x; q.sr.transform.localScale = ls; }
+                if (v.fire > 0 && hlFlash != null) { var f = Add(hlFlash[v.fire > 0.05f ? 0 : 1], HoloMuzzle(v, body), 9 * u, Color.white, 12, life); f.sr.sortingOrder = 113; }   // 포구 섬광
             }
+            if (holoVis.Count > sim.Holos.Count) { var gone = new System.Collections.Generic.List<Holo>(); foreach (var kv in holoVis) if (now - kv.Value.seen > 0.5f) gone.Add(kv.Key); foreach (var g in gone) holoVis.Remove(g); }
         }
     }
 }
