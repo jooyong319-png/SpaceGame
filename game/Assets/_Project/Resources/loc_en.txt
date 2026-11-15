@@ -3231,3 +3231,4 @@ go|*보급*은 칸에 안 끼워. 사 두면 *다음 출동 때 저절로* 쓰�
 막힌 관문	Blocking gate
 남은 체력	HP left
 상인 하루 더 머묾 · 사면 바로 들름	Merchant stays one more day · buying calls them right away
+상인 하루 더	Merchant +1 day

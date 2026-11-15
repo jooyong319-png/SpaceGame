@@ -179,7 +179,7 @@ namespace SalvageRun.Orbit
         // 누르면 꾹 눌렸다 튀고 「승인」 도장 · 다음 칸으로 금색 선이 그려진다
         static readonly Color BpBg = new Color(0.039f, 0.086f, 0.149f), BpMinor = new Color(0.055f, 0.133f, 0.22f), BpMajor = new Color(0.07f, 0.188f, 0.322f),
             BpBox = new Color(0.043f, 0.102f, 0.173f), BpEdge = new Color(0.114f, 0.227f, 0.361f), BpTile = new Color(0.169f, 0.29f, 0.431f), BpWire = new Color(0.169f, 0.329f, 0.502f), BpStrip = new Color(0.031f, 0.071f, 0.122f);
-        const float PanelW = 226; float bayTop = 84, tipEndY;
+        const float PanelW = 280; float bayTop = 84, tipEndY;
         int plZone = -1; bool plSnap; Vector2 plLo, plHi; float revealAt = -99; const float RevealLen = 1.2f, RevealSpd = 26f;
         int panelK = -1, pendingBuy = -1; float panelHoverAt;
         // 🔀 11-07 사장님 「주포 특화 선택할 때 예 · 아니요 모달로 물어보자」 — 갈림을 정하는 칸(★ 주포 특화 · 종합 쪽 첫 전투 칸)은 사기 전에 묻는다
@@ -199,14 +199,14 @@ namespace SalvageRun.Orbit
         {
             var ev = Event.current;
             GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
-            var w = new Rect(vw / 2 - 330, RefH / 2 - 150, 660, 300);
+            var w = new Rect(vw / 2 - 390, RefH / 2 - 165, 780, 330);
             GUI.color = new Color(0.05f, 0.06f, 0.08f, 0.98f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.81f, 0.42f), 2); GUI.color = Color.white;
             Lbl(new Rect(w.x, w.y + 18, w.width, 30), Loc.T("<size=20><b><color=#ffdf95>예비 포신 형태</color></b></size>"), center);
             Lbl(new Rect(w.x, w.y + 50, w.width, 20), Loc.T("<size=12><color=#8a97ad>주 무기 네 발마다 한 발 · 위력 20% · 이 회사 동안</color></size>"), center);
-            float cw = 112, gap = 10, x0 = w.center.x - (cw * 5 + gap * 4) / 2, y0 = w.y + 84;
+            float cw = 140, gap = 12, x0 = w.center.x - (cw * 5 + gap * 4) / 2, y0 = w.y + 84;
             for (int k = 2; k <= 6; k++)
             {
-                var c = new Rect(x0 + (k - 2) * (cw + gap), y0, cw, 132); bool hov = c.Contains(ev.mousePosition);
+                var c = new Rect(x0 + (k - 2) * (cw + gap), y0, cw, 152); bool hov = c.Contains(ev.mousePosition);
                 GUI.color = hov ? new Color(0.06f, 0.14f, 0.235f) : BpBox; GUI.DrawTexture(c, white); Frame(c, hov ? SweepGame.Amber : BpEdge, 1); GUI.color = Color.white;
                 var tx = WPrev(SweepSim.FormNode[k]); if (tx != null) { var pv = new Rect(c.x + 6, c.y + 8, c.width - 12, Mathf.Round((c.width - 12) / 1.6f)); PrevSheet(pv, tx); Frame(pv, BpEdge, 1); }   // 🎬 칸 설명 판과 같은 18장 시트
                 Lbl(new Rect(c.x + 4, c.yMax - 30, c.width - 8, 24), Fit("<color=#ffdf95>" + SweepSim.SpareName(k) + "</color>", 13, c.width - 8, center, 9), center);
@@ -966,7 +966,7 @@ namespace SalvageRun.Orbit
                 case "w_orb_u": return new[] { Loc.T("없음"), Loc.T("범위 +30%"), Loc.T("범위 +30% · 두 발") }[Mathf.Min(2, l)];
                 case "w_whip_u": return new[] { Loc.T("없음"), Loc.T("길이 +30%"), Loc.T("길이 +30% · 왕복") }[Mathf.Min(2, l)];
                 case "w_orb_a": case "w_whip_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
-                case "e_shop": return l > 0 ? Loc.T("새로고침 반값") : Loc.T("없음");
+                case "e_shop": return l > 0 ? Loc.T("상인 하루 더") : Loc.T("없음");
                 case "x_claw_arm": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_arm_drone": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_drone_bh": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");

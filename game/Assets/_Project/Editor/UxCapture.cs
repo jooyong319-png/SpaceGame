@@ -159,6 +159,9 @@ namespace SalvageRun.EditorTools
                         s.Preview(); Clean(g); h.flow = 3; wait = 1.5; break;
                     case 25: h.testZoom = 1f; h.testFocusK = h.TileOf("c_pow") + 3; h.testFocusDx = 0; wait = 0.8; break;
                     case 26: Shot("11-tree-steps"); h.testZoom = -1; h.testFocusK = -1; wait = 0.3; break;
+                    case 27: h.testZoom = 1f; h.TestHoverNode("w_whip"); wait = 1.3; break;                  // 11-15 밤 스킬 미리보기 — 칸 위에 마우스 · 오른쪽 판
+                    case 28: Shot("12-wprev-whip"); h.TestHoverNode("w_mine"); wait = 1.1; break;
+                    case 29: Shot("13-wprev-mine"); h.testZoom = -1; h.testFocusK = -1; wait = 0.3; break;
                     default:
                         File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n");
                         Finish(0); return;
