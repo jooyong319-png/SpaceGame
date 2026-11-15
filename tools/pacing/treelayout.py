@@ -83,6 +83,17 @@ def wire_path(a, b, fromRoot, cellset):
     while x != b[0] and not vb:
         if (x, b[1]) in cellset: vb = True
         x += sxx
+    if vb:   # 🌳 11-15 밤 가로 먼저도 막히면 곧은 선 (붙여 놓은 칸 사이 대각선) — SweepHudBay.WirePath 와 같은 규칙
+        hb = False
+        x = a[0] + sxx
+        while x != b[0] + sxx and not hb:
+            if (x, a[1]) in cellset: hb = True
+            x += sxx
+        y = a[1] + sy
+        while y != b[1] and not hb:
+            if (b[0], y) in cellset: hb = True
+            y += sy
+        if hb: pts.append(b); return pts
     pts.append((b[0], a[1]) if vb else (a[0], b[1])); pts.append(b); return pts
 
 
@@ -96,7 +107,20 @@ def path_cells(pts):
             s = 1 if x1 > x0 else -1
             for x in range(x0, x1 + s, s): out.append((x, y0))
         else:
-            out.append((x0, y0)); out.append((x1, y1))
+            out.append((x0, y0)); out += diag_cells((x0, y0), (x1, y1)); out.append((x1, y1))
+    return out
+
+
+def diag_cells(a, b):
+    """곧은 대각선이 스치는 칸 (시험 11 과 같은 문턱)"""
+    ax, ay = a; bx, by = b; L2 = (bx - ax) ** 2 + (by - ay) ** 2; out = []
+    for cx in range(min(ax, bx), max(ax, bx) + 1):
+        for cy in range(min(ay, by), max(ay, by) + 1):
+            if (cx, cy) in (a, b): continue
+            t = ((cx - ax) * (bx - ax) + (cy - ay) * (by - ay)) / L2
+            if t <= 0 or t >= 1: continue
+            dx = ax + t * (bx - ax) - cx; dy = ay + t * (by - ay) - cy
+            if dx * dx + dy * dy < 0.09: out.append((cx, cy))
     return out
 
 
@@ -153,6 +177,12 @@ def render(nodes, out, pos=None, title="", form="f_harpoon"):
         col = BRANCH_COL.get(nd["br"], (200, 200, 200))
         if kind == "x": col = (150, 150, 150)
         dim = tuple(int(v * 0.75) for v in col)
+        tot = sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) if (a[0] == b[0] or a[1] == b[1]) else ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in zip(pts, pts[1:]))
+        if kind == "x" and tot > 6:   # 11-15 밤 게임과 같게 — 긴 둘째 선은 자식 칸 쪽 꼬리 1.1칸만 (SweepHudBay.XStub)
+            b = pts[-1]; a = pts[-2]; L = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5; k = min(1, 1.1 / L)
+            e = (b[0] + (a[0] - b[0]) * k, b[1] + (a[1] - b[1]) * k); pe = ((e[0] - x0) * S + S // 2, (e[1] - y0) * S + S // 2 + 40)
+            d.line([pe, P(b)], fill=dim, width=2); d.ellipse([pe[0] - 3, pe[1] - 3, pe[0] + 3, pe[1] + 3], fill=dim)
+            continue
         for a, b in zip(pts, pts[1:]): d.line([P(a), P(b)], fill=dim, width=2 if kind != "self" else 3)
     cx, cy = P((0, 0)); d.rectangle([cx - S, cy - S, cx + S, cy + S], fill=(60, 50, 20), outline=(240, 200, 80), width=2)
     for nd in drawn(nodes, form):

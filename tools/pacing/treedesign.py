@@ -29,9 +29,9 @@ class Design:
         self.size[id] = s; return s
 
     # 들여쓰기 트리 (기준 틀: 줄은 +x · 자식은 +y) — (x, y) 에 놓고 다음 빈 줄을 돌려준다
-    def lay(self, id, x, y, out, gap=0, nocont=(), kidsort=None, kids_override=None, indent0=2):
+    def lay(self, id, x, y, out, gap=0, nocont=(), kidsort=None, kids_override=None, indent0=2, start=None):
         n = self.by[id]; out[id] = (x, y)
-        cur = y + 1
+        cur = y + 1 if start is None else start
         kids_t = {t: list(self.kids.get((id, t), [])) for t in range(1, n["n"] + 1)}
         if kids_override is not None: kids_t = kids_override
         cont = None
@@ -44,7 +44,16 @@ class Design:
             ks = kids_t.get(t, [])
             ks.sort(key=kidsort or (lambda k: (self.sub(k), self.by[k]["z"], self.by[k]["i"])))   # 작은 가지가 가까이 — 긴 줄기는 큰 가지 하나만
             for k in ks:
-                cx = x + t + (indent0 - 1 if kids_override is not None else 1)   # 무기고 갈림 — 주포 쪽은 한 칸 더 띄움
+                ind = getattr(self, "ind", 1)
+                cx = x + t + (indent0 - 1 if kids_override is not None else (0 if ind == "auto" else ind))   # 무기고 갈림 — 주포 쪽은 한 칸 더 띄움
+                if ind == "auto":   # 🌳 11-15 밤 붙여 놓기 — 붙여 보고 · 안 되면 한 칸 띄우고 · 그래도 안 되면 다음 줄
+                    c0 = cx; mo = getattr(self, "maxoff", 1); cur0 = cur
+                    while True:
+                        srcs = [(x + t - 1, y)] + ([out[f] for f in getattr(self, "extra_src", {}).get(k, []) if f in out] if cur - cur0 <= 2 else [])   # 다른 부모(✕) 선도 같이 본다 — 두 줄 넘게 밀리면 그건 포기
+                        off = next((o for o in range(mo + 1) if not any(self.blocked(out, a, (c0 + o, cur), self.by[k]["n"]) for a in srcs)), None)
+                        if off is not None: cx = c0 + off; break
+                        cur += 1
+                        if cur > y + 60: raise RuntimeError("줄이 끝없이 밀림 " + k)
                 while self.blocked(out, (x + t - 1, y), (cx, cur), self.by[k]["n"]): cur += 1   # 곧은 선이 앞 형제 칸을 스치면 한 줄 띄움
                 cur = self.lay(k, cx, cur, out, gap, nocont, kidsort) + gap
         return cur

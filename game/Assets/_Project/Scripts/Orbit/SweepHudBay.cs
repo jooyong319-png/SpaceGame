@@ -93,6 +93,13 @@ namespace SalvageRun.Orbit
             bool vBlocked = false; int sy = b.y > a.y ? 1 : -1, sxx = b.x > a.x ? 1 : -1;
             for (int y = a.y + sy; y != b.y + sy && !vBlocked; y += sy) if (cellSet.Contains(new Vector2Int(a.x, y))) vBlocked = true;
             for (int x = a.x + sxx; x != b.x && !vBlocked; x += sxx) if (cellSet.Contains(new Vector2Int(x, b.y))) vBlocked = true;
+            if (vBlocked)
+            {   // 11-15 밤 붙여 놓은 칸 — 가로 먼저도 막히면 곧은 선 (L자 선이 남의 칸 위로 지나가지 않게 · 배치 도구 treelayout.py 와 같은 규칙)
+                bool hBlocked = false;
+                for (int x = a.x + sxx; x != b.x + sxx && !hBlocked; x += sxx) if (cellSet.Contains(new Vector2Int(x, a.y))) hBlocked = true;
+                for (int y = a.y + sy; y != b.y && !hBlocked; y += sy) if (cellSet.Contains(new Vector2Int(b.x, y))) hBlocked = true;
+                if (hBlocked) { wireBuf.Add(b); return wireBuf; }
+            }
             wireBuf.Add(vBlocked ? new Vector2(b.x, a.y) : new Vector2(a.x, b.y)); wireBuf.Add(b); return wireBuf;
         }
         static int busHub = -1; readonly List<(int k, int s)> busKids = new List<(int, int)>();
@@ -270,6 +277,46 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(new Rect(r.xMax - len, r.yMax - th, len, th), white); GUI.DrawTexture(new Rect(r.xMax - th, r.yMax - len, th, len), white);
             GUI.color = Color.white;
         }
+        const float XStubLong = 6f, XStubLen = 1.1f;
+        /// <summary>둘째 선이 길면(칸 6 넘게) 자식 칸 끝에서 부모 쪽으로 1.1칸만 — sa = 꼬리 끝(점) · sb = 자식 칸</summary>
+        static bool XStub(List<Vector2> wp, out Vector2 sa, out Vector2 sb)
+        {
+            sa = sb = Vector2.zero; if (wp.Count < 2) return false;
+            float tot = 0; for (int i = 1; i < wp.Count; i++) tot += Vector2.Distance(wp[i - 1], wp[i]);
+            if (tot <= XStubLong) return false;
+            sb = wp[wp.Count - 1]; var prev = wp[wp.Count - 2]; float d = Vector2.Distance(prev, sb);
+            sa = Vector2.Lerp(sb, prev, Mathf.Min(1f, XStubLen / Mathf.Max(0.01f, d)));
+            return true;
+        }
+        static readonly Dictionary<long, int[]> pressCache = new Dictionary<long, int[]>();
+        /// <summary>j번째 칸을 채우는 데 사는 횟수 (n) · 그중 산 횟수 (done) — 단계 칸(한 번에 1단계)과 마지막 칸의 뒤 단계는 여러 번</summary>
+        static int TilePress(int i, int j, int lv, out int done)
+        {
+            long key = ((long)i << 8) | (uint)j;
+            if (!pressCache.TryGetValue(key, out var steps))
+            {
+                var ls = new List<int>(); int a = j == 1 ? 0 : SweepSim.TileLv(i, j - 1), b = SweepSim.TileLv(i, j);
+                for (int l = a; l < b && ls.Count < 999;) { int nx = SweepSim.PurchaseLevelAt(i, l); if (nx <= l) break; ls.Add(nx); l = nx; }
+                pressCache[key] = steps = ls.ToArray();
+            }
+            done = 0; foreach (var s in steps) if (lv >= s) done++;
+            return steps.Length;
+        }
+        void StepMark(Rect r, int done, int n, float zz)   // 여러 번 사는 칸 — 칸 아래쪽 안에 눈금(산 만큼 호박색) · 크게 보면 오른쪽 위에 「산 횟수/전체」
+        {
+            float u = Mathf.Max(3f, Mathf.Round(3.5f * zz)), pad = Mathf.Max(4f, 6 * zz), w = r.width - pad * 2, y = r.yMax - pad - u;   // GPT 「테두리에 묻힘」 — 아래 테두리에서 띄움 · 11-15 밤 3px 이상
+            GUI.color = new Color(0.02f, 0.04f, 0.07f, 0.9f); GUI.DrawTexture(new Rect(r.x + pad - 1, y - 1, w + 2, u + 2), white);   // 어두운 바탕 띠 — 아이콘 · 칸 색 위에서도 또렷하게
+            if (n <= 12) { float g = u, sw = (w - g * (n - 1)) / n; for (int q = 0; q < n; q++) { GUI.color = q < done ? SweepGame.Amber : new Color(0.52f, 0.64f, 0.8f); GUI.DrawTexture(new Rect(r.x + pad + q * (sw + g), y, Mathf.Max(1f, sw), u), white); } }
+            else { GUI.color = new Color(0.52f, 0.64f, 0.8f); GUI.DrawTexture(new Rect(r.x + pad, y, w, u), white); GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(r.x + pad, y, w * done / n, u), white); }
+            if (r.width >= 30f)   // 확대했을 때만 글자 · 기본 보기에선 눈금만 (글자가 아이콘을 가렸다)
+            {
+                string s = "<size=10>" + done + "/" + n + "</size>";
+                var sz = center.CalcSize(new GUIContent(s)); var br = new Rect(r.xMax - sz.x * 0.7f, r.y - sz.y * 0.45f, sz.x + 4, sz.y);
+                GUI.color = new Color(BpStrip.r, BpStrip.g, BpStrip.b, 0.92f); GUI.DrawTexture(br, white);
+                GUI.color = done > 0 ? new Color(1f, 0.87f, 0.58f) : new Color(0.62f, 0.68f, 0.76f); Lbl(br, s, center);
+            }
+            GUI.color = Color.white;
+        }
         void Padlock(Vector2 p, float u, Color c)   // 도트 자물쇠 7×7 (p = 왼쪽 위 · u = 한 점 크기)
         {
             GUI.color = new Color(0.03f, 0.05f, 0.08f, 0.92f); GUI.DrawTexture(new Rect(p.x - u, p.y - u, u * 9, u * 9), white);
@@ -415,7 +462,7 @@ namespace SalvageRun.Orbit
                 float pk = 1 - Mathf.Exp(-UiDt * 2.5f); plLo = Vector2.Lerp(plLo, tLo, pk); plHi = Vector2.Lerp(plHi, tHi, pk);
             }
             // 화면 맞추기 — 보이는 칸이 다 들어오게 (끌면 옮겨진다)
-            float cellPx = 64f;
+            float cellPx = 56f;   // 11-15 밤 사장님 「스킬 간격이 너무 넓어」 — 칸 사이 20 → 12
             // 11-05 사장님 「가운데 CPU 가 항상 가운데로」 — 칸이 늘어도 칩 기준으로 맞춘다
             var size = new Vector2(Mathf.Max(Mathf.Abs(lo.x), Mathf.Abs(hi.x)) * 2 + 2, Mathf.Max(Mathf.Abs(lo.y), Mathf.Abs(hi.y)) * 2 + 2) * cellPx;
             float wantZ = Mathf.Clamp(Mathf.Min(area.width / size.x, area.height / size.y), 0.45f, 1.15f);
@@ -487,6 +534,12 @@ namespace SalvageRun.Orbit
                     bool gold = st[k] == 3 && st[pk] == 3;
                     if (OnBus(k, pk)) { busKids.Add((k, gold ? 2 : st[k] == 1 || pk != t.lpar ? 0 : 1)); continue; }
                     var wkey = ((long)pk << 32) | (uint)k; if (!wireCache.TryGetValue(wkey, out var wp)) wireCache[wkey] = wp = new List<Vector2>(WirePath(gtiles[pk].cell, t.cell, pk == 0));   // 선 경로는 칸이 안 바뀌면 그대로 — 한 번만 계산   // 11-07 사장님 「왜 스킬끼리 안 이어져 있음」 — WirePath 는 공용 버퍼라 복사 안 하면 전부 마지막 선 하나가 됐다
+                    if (pk != t.lpar && treeHover != k && treeHover != pk && XStub(wp, out var sa, out var sb))
+                    {   // 11-15 밤 긴 둘째 선(다른 가지에서 오는 ✕ 선)은 평소엔 자식 칸 쪽 꼬리만 · 마우스를 올리면 전체
+                        var p0 = ToScrF(sa); var p1 = ToScrF(sb); var col = gold ? SweepGame.Amber : new Color(BpWire.r, BpWire.g, BpWire.b, 0.55f);
+                        DashLine(p0, p1, col, 1.2f * zz, 3 * zz); float ds = Mathf.Max(3f, 5 * zz); GUI.color = col; GUI.DrawTexture(new Rect(p0.x - ds / 2, p0.y - ds / 2, ds, ds), texDisc); GUI.color = Color.white;
+                        continue;
+                    }
                     for (int wi = 1; wi < wp.Count; wi++)
                     {
                         var a = ToScrF(wp[wi - 1]); var b = ToScrF(wp[wi]);
@@ -568,9 +621,9 @@ namespace SalvageRun.Orbit
                 var pc = ToScr(t.cell);
                 if (tileDenyT.TryGetValue(k, out var dt0)) { float de = Time.unscaledTime - dt0; if (de > 0.32f) tileDenyT.Remove(k); else if (!reduceMotion) pc.x += Mathf.Sin(de * 60) * 4 * (1 - de / 0.32f); }   // 🚫 안 되는 칸 — 도리도리
                 float grow = isRoot ? 0 : nodePulse[t.stat] * 6 * zz;
-                float sz = ((isRoot ? cellPx * zz * 2.3f : diamond ? tile * 0.92f : tile) + grow) * BuyScale(k);   // 🖥 11-04 가운데 = CPU 칩 (옆 기둥 x ±1 을 덮어 선이 칩 다리에서 나온다)
+                float sz = ((isRoot ? cellPx * zz * 2.3f : diamond ? tile * 0.8f : tile) + grow) * BuyScale(k);   // 🖥 11-04 가운데 = CPU 칩 (옆 기둥 x ±1 을 덮어 선이 칩 다리에서 나온다)   // 11-15 밤 마름모 0.92 → 0.8 (붙여 놓은 마름모 끝이 서로 닿았다)
                 bool hubT = !isRoot && n.id == "w_hub";
-                if (hubT) sz *= 1.35f;
+                if (hubT) sz *= 1.15f;   // 11-15 밤 1.35 → 1.15 (옆 형태 칸을 덮었다)
                 var r = new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz);
                 if (isRoot) { GUI.color = new Color(0.78f, 0.62f, 0.3f); float pw = Mathf.Max(2f, 5 * zz), pl = 9 * zz; for (int q = 0; q < 7; q++) { float o = r.x + sz * (q + 1) / 8f - pw / 2, o2 = r.y + sz * (q + 1) / 8f - pw / 2; GUI.DrawTexture(new Rect(o, r.y - pl, pw, pl), white); GUI.DrawTexture(new Rect(o, r.yMax, pw, pl), white); GUI.DrawTexture(new Rect(r.x - pl, o2, pl, pw), white); GUI.DrawTexture(new Rect(r.xMax, o2, pl, pw), white); } }   // 칩 다리 — 네 변에 일곱 개씩
                 if (can && tutTileK < 0 && area.Contains(pc)) { tutTileK = k; tutTile = new Rect(r.x, r.y, r.width, r.height + (zz >= 1f ? 42 : 24)); }   // 🎓 튜토리얼 — 처음 보이는 살 수 있는 칸 · 11-08 아래 이름 · 값까지 구멍에 넣는다
@@ -595,7 +648,8 @@ namespace SalvageRun.Orbit
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
                 if (!isRoot && SweepSim.KeyNodes.Contains(n.id) && !sil) { float kp = sim.S.keys > 0 && next ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3 + k) : 0.3f; GUI.color = new Color(0.71f, 0.61f, 1f, owned ? 0.9f : 0.35f + 0.3f * kp); Frame(new Rect(r.x - 3 * zz, r.y - 3 * zz, r.width + 6 * zz, r.height + 6 * zz), GUI.color, 1.5f); GUI.color = Color.white; }   // 열쇠 칸 — 보라 테 · 열쇠가 있을 때만 깜빡
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.Weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
-                if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.yMax - 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
+                if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(diamond ? new Vector2(pc.x - 3.5f * u, pc.y + sz * 0.707f - 12.5f * u) : new Vector2(r.xMax - 8 * u - 1, r.yMax - 8 * u - 1), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
+                if (next && !isRoot && !lockedTile) { int pn = TilePress(t.stat, t.j, sim.S.lv[t.stat], out int pd); if (pn > 1) StepMark(r, pd, pn, zz); }   // 11-15 밤 사장님 「한 칸을 몇 번 찍어야 하는 경우」 — 여러 번 사는 칸은 아래 눈금 + 「2/6」
                 if (showCost && next && !lockedTile)
                     costLbls.Add((new Vector2(pc.x, r.yMax), (can && zz >= 1f ? PlainName(k) + "\n" : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
                 GUI.color = Color.white;
