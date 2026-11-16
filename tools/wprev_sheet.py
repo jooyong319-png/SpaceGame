@@ -6,7 +6,7 @@ B = 'C:/Make_Game/SalvageRun/Builds/wprev-1115/'
 OUT = 'C:/Make_Game/SalvageRun/game/Assets/_Project/Resources/wprev/'
 FW, FH = 336, 210
 # 장면: (가운데 x 덧셈, y 덧셈, 자를 폭) — 가운데는 촬영 때 적은 scenes.txt 의 잔해 뭉치 자리 (화면 px)
-CROP = {}
+CROP = {'w_rail':(-80,60,720),'f_clus':(-60,70,640),'f_missile':(-60,70,640),'w_orb':(0,0,380),'w_vac':(0,0,380),'w_holo':(60,40,420),'f_harpoon':(-40,60,520),'f_tesla':(-110,90,520),'f_frost':(-40,60,520),'f_laser':(-60,70,520),'k_after':(0,0,560),'o_mega':(640-938,330-266,760)}   # 장면별 (가운데 이동 x, y, 자를 폭)
 def load():
     d = {}
     for ln in open(B + 'scenes.txt'):

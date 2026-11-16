@@ -21,7 +21,7 @@ namespace SalvageRun.EditorTools
         static readonly string[] Keys = { "sweep.state", "sweep.meta", "sweep.state.good", "sweep.meta.good", "sweep.state.broken", "sweep.meta.broken", "orbit.lastTile", "orbit.auto" };
         static readonly string[] Ids = { "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_mag", "w_rail", "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser", "b_n", "k_after", "o_mega" };
         const float Slow = 0.2f; const int Frames = 18;   // 슬로모션 — 게임 1초 = 실제 5초 · 12장/초로 재생될 장면을 1/12초 간격으로
-        static int scene, phase, f; static double next; static Vector2 spot; static string[] only;
+        static bool pre; static int scene, phase, f; static double next; static Vector2 spot; static string[] only;
         static readonly StringBuilder log = new StringBuilder();
         static string Output => Path.GetFullPath(Path.Combine(Application.dataPath, "../../Builds/wprev-1115"));
 
@@ -104,17 +104,38 @@ namespace SalvageRun.EditorTools
         }
         static void Hold(SweepSim s) { if (s.R != null) { s.R.fuel = s.R.max = 999; } }
 
+        /// <summary>쏘는 장 번호 — 12장/초 재생에서 빈 구간이 없게 여러 번 (11-16 미리보기 2차)</summary>
+        static bool FireAt(string id, int fr)
+        {
+            switch (id)
+            {
+                case "w_orb": return fr == 0 || fr == 5 || fr == 10;
+                case "w_vac": return fr == 0 || fr == 4 || fr == 8 || fr == 12;
+                case "w_holo": return fr == 1 || fr == 7 || fr == 13;
+                case "f_laser": return fr == 0 || fr == 4 || fr == 8 || fr == 12;
+                case "f_tesla": case "f_frost": return fr == 1 || fr == 6 || fr == 11;
+                case "f_harpoon": return fr == 1 || fr == 7 || fr == 13;
+            }
+            return fr == 1 || fr == 9;
+        }
         /// <summary>f 번째 장 직전 — 무기를 쏘는 때</summary>
         static void Act(SweepGame g, SweepSim s, string id, int fr)
         {
             Hold(s);
-            if (id.StartsWith("w_")) { if (fr == 1 || fr == 9) s.DebugFireW(Array.IndexOf(SweepSim.WeaponNode, id)); return; }
-            if (id.StartsWith("f_")) { if (fr == 1 || fr == 9) s.DebugStrike(spot.x, spot.y); return; }
+            if (id.StartsWith("w_")) { if (FireAt(id, fr) && !(id == "w_holo" && fr == 1)) s.DebugFireW(Array.IndexOf(SweepSim.WeaponNode, id)); return; }
+            if (id.StartsWith("f_")) { if (FireAt(id, fr)) s.DebugStrike(spot.x, spot.y); return; }
             if (id == "b_n" || id == "k_after")
             {
                 if (fr == 0) { SweepGame.TestHold = true; s.DebugHole(spot.x, spot.y); }
-                if (fr == (id == "b_n" ? 12 : 9)) SweepGame.TestHold = false;   // 놓으면 터진다
+                if (id == "k_after" && fr == 5) s.R.holdT = 99;   // 붕괴 — 다음 틱에 터지고 0.4초 뒤 큰 고리(여파)
+                if (fr == 12 && id == "b_n") SweepGame.TestHold = false;
             }
+        }
+        /// <summary>잔해가 적은 어두운 자리 — 효과가 배경에 안 묻히게 (셋 중 둘을 치운다)</summary>
+        static void Thin(SweepSim s, string id)
+        {
+            if (id != "f_tesla" && id != "f_harpoon" && id != "f_frost" && id != "w_holo" && id != "o_mega") return;
+            int m = id == "o_mega" ? 4 : 3, n = 0; foreach (var j in s.R.junk) { if (j.sig != 0) continue; if (n++ % m != 0) j.dead = true; }
         }
 
         static void Tick()
@@ -138,22 +159,26 @@ namespace SalvageRun.EditorTools
                         wait = 3.5; phase = 2; break;
                     case 2:
                     {
+                        if (false && id == "w_holo" && !pre) { pre = true; Thin(s, id); Hold(s); spot = Cluster(s); SweepGame.TestPx = spot; s.DebugFireW(5); wait = 0.8; break; }   // 홀로 포대는 나오기까지 0.7초 — 미리 쏴 두고 시작
+                        if (!pre) Thin(s, id);
                         Hold(s); spot = Cluster(s); SweepGame.TestPx = spot;
                         var sc = g.cam.WorldToScreenPoint(g.PxToWorld(spot.x, spot.y));
                         log.AppendLine(id + " " + (int)sc.x + " " + (Screen.height - (int)sc.y) + " " + Screen.width + " " + Screen.height);
                         Directory.CreateDirectory(Path.Combine(Output, id));
                         if (id == "o_mega") { Setup(g, id, 20); wait = 1.2; phase = 4; break; }   // 좁은 판에서 나가 넓은 판으로 새로 출동 — 첫 출동 확장 연출이 돈다
-                        ScreenOverlay.Off = true; g.hud.enabled = false; Time.timeScale = Slow; f = 0; phase = 3; wait = 0.3; break;
+                        ScreenOverlay.Off = true; g.hud.enabled = false; Time.timeScale = Slow; f = id == "w_holo" ? -8 : 0; phase = 3; wait = 0.3; break;
                     }
                     case 4:
                         g.hud.Go(); g.autoMode = false; SweepGame.TestAim = true; SweepGame.TestNoFire = true;
+                        Thin(g.sim, id);
                         ScreenOverlay.Off = true; g.hud.enabled = false; Time.timeScale = Slow; f = 0; phase = 3; wait = 0.1; break;
                     case 3:
                     {
+                        if (f < 0) { Hold(s); if (f == -8) s.DebugFireW(5); f++; wait = (1.0 / 12) / Slow; break; }   // 홀로 포대는 나오기까지 0.7초 — 안 찍고 먼저 흘려 보낸다
                         Act(g, s, id, f);
                         ScreenCapture.CaptureScreenshot(Path.Combine(Output, id, f.ToString("00") + ".png"));
                         f++; wait = (1.0 / 12) / Slow;
-                        if (f >= Frames) { Time.timeScale = 1; SweepGame.TestHold = false; phase = 0; scene++; wait = 0.8; }
+                        if (f >= Frames) { Time.timeScale = 1; SweepGame.TestHold = false; phase = 0; scene++; pre = false; wait = 0.8; }
                         break;
                     }
                 }
