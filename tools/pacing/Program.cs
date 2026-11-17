@@ -292,6 +292,7 @@ static class Program
                 bool cast = false;
                 long po = SweepSim.DbgOneShot, pk = SweepSim.DbgKills; bool atFront = sim.Rank == sim.Frontier;
                 sim.Tick(Dt, ax, ay, true, cast);
+                PacingPolicy.PressVolley(sim, Dt);   // 11-18 C 사람처럼 전탄을 누른다
                 if (breakT < 0 && sim.Frontier > f0) breakT = R.t;
                 if (econOn) { int q = atFront ? 0 : 2; Q[eb, q] += SweepSim.DbgOneShot - po; Q[eb, q + 1] += SweepSim.DbgKills - pk; if (atFront && sim.Frontier == f0) { runOne += SweepSim.DbgOneShot - po; runKill += SweepSim.DbgKills - pk; } else if (sim.Frontier > f0 && sim.Rank == sim.Frontier) { brkOne += SweepSim.DbgOneShot - po; brkKill += SweepSim.DbgKills - pk; } }   // 🪨 11-15 돌파 직후 — 관문을 깬 그 판에 새 행성으로 들어선 뒤 (정비소에 들르기 전)   // 🪐 11-13 한방비율 — 최전선 · 지나온 행성 따로
                 while (sim.Events.Count > 0) sim.Events.Dequeue();

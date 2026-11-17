@@ -168,6 +168,7 @@ static partial class Timeline
                 pilot.Aim(sim, dt, out double ax, out double ay);
                 observer.BeforeTick();
                 sim.Tick(dt, ax, ay, true, false);
+                PacingPolicy.PressVolley(sim, dt);
                 observer.AfterTick();
                 Observe();
             }

@@ -404,7 +404,7 @@ static class Tests
     // 19 — 11-13 C안: 주포(t_main)는 늘 보유 · 형태는 하나 · 보조 무기는 행성마다 하나씩 열리고 3개까지 · 두 갈래 잠금 없음
     static void WeaponPlanC()
     {
-        string[] wpn = { "w_orb", "w_whip", "w_mine", "w_vac", "w_holo", "w_mag", "w_rail" };   // 달 · 화성 · 소행성대 · 목성 · 토성 · 천왕성 · 해왕성
+        string[] wpn = { "w_orb", "w_whip", "w_mine", "w_vac", "w_holo", "w_mag", "w_rail" };   // 화성 · 소행성대 · 케레스 · 목성 · 토성 · 천왕성 · 해왕성 (11-18 C)
         int Planets(int rank) { int p = 0; for (int k = 0; k <= rank; k++) p |= 1 << SweepSim.OrbitOrder[k]; return p; }
         var sim = new SweepSim(null, null, 41);
         if (sim.Lv("t_main") != 1 || !sim.MainChosen) Fail($"새 회사: t_main {sim.Lv("t_main")}");
@@ -416,7 +416,7 @@ static class Tests
             for (int w = 0; w < wpn.Length; w++)
             {
                 int i = Ix(wpn[w]); bool open = !t.ProgressionLocked(i);
-                int wz = SweepSim.NewRankOf(w + 1);
+                int wz = new[] { 2, 3, 4, 5, 7, 9, 10 }[w];   // 11-18 C 앞 셋 한 칸씩 (포격 화성 · 채찍 소행성대 · 기뢰 케레스 · 형태 21분 뒤 24 · 26 · 32분) · 행성마다 하나 · 3개까지 C안은 그대로 (전 NewRankOf(w + 1))
                 if (open != (wz <= r)) Fail($"순위 {r}: {wpn[w]} 해금 {open} (기대 {wz <= r})");
                 if (SweepSim.Zone[i] != wz) Fail($"{wpn[w]} 구역 {SweepSim.Zone[i]} (기대 {wz})");
                 foreach (var (suf, dz) in new[] { ("_u", 1), ("_a", 3), ("_e", 4) }) { int u = Ix(wpn[w] + suf), ez = SweepSim.NewRankOf(Math.Min(SweepSim.OldPlanetCount - 1, w + 1 + dz)); if (SweepSim.Zone[u] != ez) Fail($"{wpn[w] + suf} 구역 {SweepSim.Zone[u]} (기대 {ez})"); }

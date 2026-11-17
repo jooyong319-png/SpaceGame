@@ -15,6 +15,16 @@ static class PacingPolicy
         return Math.Max(s.S.cash * (Mode == "bill" ? .5 : .15), Math.Min(s.S.cash, s.BillAmount - forecast));
     }
     static readonly string[] BotPri = Environment.GetEnvironmentVariable("BOTPRI") is string bp && bp != "" ? bp.Split(',') : null;
+    // 11-18 C 전탄 발사 — 게임은 AUTO 여도 사람이 우클릭으로 쏜다(사장님 11-07). 봇은 사람 대신 게이지가 차고 0.6초 뒤 조준점에 쏜다 (전: 한 번도 안 눌러 전탄 0/10). VOLLEY=0 이면 안 누름
+    public static readonly bool PressVolleyOn = Environment.GetEnvironmentVariable("VOLLEY") != "0";
+    static double volleyWait;
+    static PacingPolicy() { if (double.TryParse(Environment.GetEnvironmentVariable("VFUEL"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double vf)) SweepSim.VolleyFuel = vf; }   // 시험용 전탄 연료
+    public static void PressVolley(SweepSim s, double dt)
+    {
+        if (!PressVolleyOn || !s.VolleyReady) { volleyWait = 0; return; }
+        volleyWait += dt; if (volleyWait < 0.6) return;
+        volleyWait = 0; if (Environment.GetEnvironmentVariable("VAIM") == "0") s.FireVolley(); else s.FireVolley(s.R.ax, s.R.ay);   // 사람처럼 지금 조준점에 우클릭
+    }
     public static bool Manual(string id) => id.StartsWith("h_"); // 11-14 Hand-control skills: the bot never aims volleys or marks, so it never buys them.
     public static int NextSkill(SweepSim s, double reserve, Func<int,bool> allowed)
     {
@@ -34,6 +44,7 @@ static class PacingPolicy
             else if(id.StartsWith("z_") || id=="c_final") priority=7; // 11-13 planet care multiplies all damage.
             else if(id=="c_first"||id=="c_big"||id=="c_frzx"||id=="c_pierce"||id=="b_rock"||id=="g_tri"||id=="y_blastgate"||id=="y_holegate"||id=="d_gate"||id=="v_chase"||id=="t_gust"||id=="v_launch"||id=="v_sweep"||id=="v_arrive"||id=="y_dronecrit") priority=5; // 11-13 new damage skills.
             else if(id.StartsWith("t_")||id=="e_final"||id=="e_chip"||id=="e_moonv"||id=="e_storm"||id=="e_relic"||id=="e_wave"||id=="v_front"||id=="v_reclaim"||id.StartsWith("y_")) priority=4; // 11-13 new value skills.
+            if(s.S.lv[i]==0 && (id=="d_n" || id=="v_volley" || id=="e_convoy" || id=="s_tanker")) priority=Math.Max(priority,5); // 11-18 C 새 장치 첫 단계는 무기만큼 원한다 (전 1 이라 드론 33 · 전탄 · 호송 34 · 연료선 45분에야 삼)
             if(Mode=="bill" && (id=="e_val" || id=="e_talk" || id=="e_save")) priority=10;
             if(BotPri!=null && Array.Exists(BotPri,p=>id.StartsWith(p))) priority=Math.Max(priority,5); // 11-15 BOTPRI=b_,d_ — make the bot value these families like weapons (family comparison)
             double value=Mode=="cheap" ? -price : priority/(1+Math.Sqrt(price/Math.Max(1,s.S.runAvg)));
