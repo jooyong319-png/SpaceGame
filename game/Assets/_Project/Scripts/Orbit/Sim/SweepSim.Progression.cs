@@ -14,15 +14,15 @@ namespace SalvageRun.Orbit.Sim
             { "c_rad", 0 },
             { "c_spd", 0 },
             { "c_fuel", 0 },
-            { "c_crit", 1 },
-            { "c_double", 1 },
+            { "c_crit", 2 },
+            { "c_double", 2 },
             { "c_magnet", 2 },
             { "c_over", 2 },
-            { "d_n", 1 },
-            { "d_spd", 1 },
-            { "d_reach", 1 },
-            { "d_mag", 1 },
-            { "d_sig", 1 },
+            { "d_n", 2 },
+            { "d_spd", 2 },
+            { "d_reach", 2 },
+            { "d_mag", 2 },
+            { "d_sig", 2 },
             { "d_grade", 2 },
             { "d_fix", 5 },
             { "d_pair", 6 },
@@ -119,45 +119,45 @@ namespace SalvageRun.Orbit.Sim
             { "l_again", 2 },
             { "e_convoy", 2 },
             { "s_tanker", 1 },
-            { "b_tank", 1 },
-            { "b_det", 1 },
-            { "c_spin", 1 },
-            { "s_recycle", 1 },
+            { "b_tank", 3 },
+            { "b_det", 3 },
+            { "c_spin", 2 },
+            { "s_recycle", 2 },
             { "e_brink", 2 },
-            { "b_ignite", 1 },
-            { "d_escort", 1 },
+            { "b_ignite", 3 },
+            { "d_escort", 2 },
             { "t_main", 1 },
-            { "m2_pow", 1 },
-            { "m2_rate", 1 },
-            { "m2_lens", 1 },
-            { "m2_fuel", 1 },
-            { "f_harpoon", 1 },
-            { "f_tesla", 1 },
-            { "f_missile", 1 },
-            { "f_frost", 1 },
-            { "f_clus", 1 },
-            { "f_laser", 1 },
-            { "fh_a", 1 },
+            { "m2_pow", 2 },
+            { "m2_rate", 2 },
+            { "m2_lens", 2 },
+            { "m2_fuel", 2 },
+            { "f_harpoon", 2 },
+            { "f_tesla", 2 },
+            { "f_missile", 2 },
+            { "f_frost", 2 },
+            { "f_clus", 2 },
+            { "f_laser", 2 },
+            { "fh_a", 2 },
             { "fh_b", 2 },
             { "fh_c", 3 },
             { "fh_x", 5 },
-            { "ft_a", 1 },
+            { "ft_a", 2 },
             { "ft_b", 2 },
             { "ft_c", 3 },
             { "ft_x", 5 },
-            { "fm_a", 1 },
+            { "fm_a", 2 },
             { "fm_b", 2 },
             { "fm_c", 3 },
             { "fm_x", 5 },
-            { "ff_a", 1 },
+            { "ff_a", 2 },
             { "ff_b", 2 },
             { "ff_c", 3 },
             { "ff_x", 5 },
-            { "fc_a", 1 },
+            { "fc_a", 2 },
             { "fc_b", 2 },
             { "fc_c", 3 },
             { "fc_x", 5 },
-            { "fl_a", 1 },
+            { "fl_a", 2 },
             { "fl_b", 2 },
             { "fl_c", 3 },
             { "fl_x", 5 },
@@ -210,17 +210,19 @@ namespace SalvageRun.Orbit.Sim
             { "z_belt", new[] { 3, 3, 3 } },
             { "m2_fuel", new[] { 2, 5, 9, 11 } },
             { "m2_rate", new[] { 2, 3, 7, 10 } },
-            { "m2_pow", new[] { 1, 2, 5, 9 } },
-            { "m2_lens", new[] { 1, 2, 5, 9 } },
+            { "m2_pow", new[] { 2, 2, 5, 9 } },   // 11-18 B 초반 답답 — 주포 출력은 화성부터 (형태 전 벌이로는 못 사는 값 · 형태 뒤 몰아 사기) (전 1, 2, 5, 9)
+            { "m2_lens", new[] { 2, 2, 5, 9 } },   // 11-18 B (전 1, 2, 5, 9)
             { "c_find", new[] { 2, 5, 9, 11, 13 } },
             { "s_tanker", new[] { 3, 9, 12 } },
             { "d_fix", new[] { 5, 10, 13 } },
             { "m3_awk", new[] { 7, 9 } }
         };
         // 🪙 11-13 칸 값 기준 벌이 = 그 행성이 최전선일 때 판당 벌이 (봇 = 사장님 자동 조준 · pacing planet 8 · bal 20 으로 맞춤. 봇 실측 평균 340 · 6800 · 20만 · 180만 · 1400만 · 1.2억 · 4.8억 · 31억 · 100억 · 430억 · 2200억 · 8200억 — 소행성대~카이퍼는 실측의 약 2배로 둬 몫이 큼). 전 RegionBudget(고정 예산)는 실제 벌이와 달라 달 47판 벽 · 화성부터 판마다 20~50개 삼
-        public static readonly double[] RegionIncome = { 300, 3e3, 1.5e5, 3e6, 9.5e6, 3e7, 7.7e7, 2e8, 4.5e8, 1e9, 5e9, 2e10, 7e10, 2.5e11, 8e11 };   // 🪐 11-14 행성 15 — 케레스 · 유로파 · 타이탄은 앞뒤 사이(기하평균)
+        // 11-18 B 달 3천 → 300 (형태 전 빔 벌이 판당 100~200) · 화성 15만 → 2.5만 (형태 전엔 못 사고 형태 뒤 몰아 사기 · 소행성대 전 따라잡기)
+        public static readonly double[] RegionIncome = { 300, 300, 2.5e4, 3e6, 9.5e6, 3e7, 7.7e7, 2e8, 4.5e8, 1e9, 5e9, 2e10, 7e10, 2.5e11, 8e11 };   // 🪐 11-14 행성 15 — 케레스 · 유로파 · 타이탄은 앞뒤 사이(기하평균)
         // 🪙 11-13 그 행성 칸을 (봇 · 사람이 실제로 사는 몫만큼) 다 사는 데 드는 판 수 — 행성 5~20판 목표 (관문은 이 몫의 일부로 깸)
         public static readonly double[] RegionShare = { 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };   // 🌳 11-13 9~12 로 늘려 봤으나 완납 104분 · 파산 6/20 (살 칸에 돈이 묶여 청구서를 놓침) → 8 그대로   // 11-13 10 → 8 (봇 bal 20: 끝 138 → 119분)
+        public static double FormCostK = 0.012;   // 11-18 B 주포 형태 값 배수 (화성 칸 값 기준 약 350 · 청구서 3장 납부 뒤 바로 사는 값 · 첫 큰 선택 18~23분)
         public static double ArrivalRuns = 2;   // 🪙 11-13 새 행성 첫 도착 보상 (최근 판당 벌이 × 이 수 · 소행성대부터)
         public static readonly double[] RegionBudget = { 250, 6000, 100000, 1500000, 3870000, 10000000, 38700000, 150000000, 548000000, 2000000000, 15000000000, 80000000000, 300000000000, 1000000000000, 2500000000000 };   // 무한 궤도 칸 값에만 씀
         public static readonly double[] RegionValueK = { 1, 1, 1, .95, .925, .9, .875, .85, .825, .8, .75, .7, .65, .6, .55 };   // 🪐 11-14 행성 15 (끼운 셋은 앞뒤 사이)
@@ -252,9 +254,9 @@ namespace SalvageRun.Orbit.Sim
         public bool TileStageLocked(int i,int tile) => false;   // 화면(SweepHudBay)이 부름 · 인양 작업 잠금은 없앰
         // 🪙 11-13 단계 칸 레벨별 해금 — 그 행성까지 살 수 있는 누적 레벨 (지구 · 달 · 화성 · 소행성대 · 케레스 · 목성 · 유로파 · 토성 · 타이탄 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간 — 11-14 끼운 셋은 앞 행성 값 그대로). 지구 몫은 전과 같음 · 뒤 행성마다 한두 단계씩 (전 5칸 띠: 화성 · 목성에 몰림)
         static readonly Dictionary<string, int[]> LevelPlan = new Dictionary<string, int[]>
-        {   // 🌳 11-13 세분화 — 지구 ~ 목성 몫은 그대로 · 옛 마지막 단계를 토성 ~ 해왕성으로 당기고 그 뒤로 뒤 단계(곱하기)를 행성마다 2 ~ 5개 (전 c_pow 12 · c_spd 7 · c_rad 8 · c_fuel 10 · e_val 10 에서 끝)
+        {   // 11-18 B 초반 답답 — c_spd 지구 1 · 달 2 → 0 · 1 (화성부터 그대로 · c_pow 단계 수는 그대로 두고 형태 전 효과만 작게 SweepSim.cs EarlyBeam)   // 🌳 11-13 세분화 — 지구 ~ 목성 몫은 그대로 · 옛 마지막 단계를 토성 ~ 해왕성으로 당기고 그 뒤로 뒤 단계(곱하기)를 행성마다 2 ~ 5개 (전 c_pow 12 · c_spd 7 · c_rad 8 · c_fuel 10 · e_val 10 에서 끝)
             { "c_pow",  new[] { 5, 6, 7, 8, 8, 9, 9, 10, 10, 11, 12, 14, 17, 21, 26 } },
-            { "c_spd",  new[] { 1, 2, 3, 3, 3, 4, 4, 5, 5, 6, 7, 9, 12, 16, 21 } },
+            { "c_spd",  new[] { 0, 1, 3, 3, 3, 4, 4, 5, 5, 6, 7, 9, 12, 16, 21 } },
             { "c_rad",  new[] { 2, 3, 4, 4, 4, 5, 5, 5, 5, 6, 7, 8, 10, 13, 16 } },
             { "c_fuel", new[] { 1, 2, 3, 4, 4, 5, 5, 6, 6, 7, 8, 10, 12, 14, 16 } },
             { "e_val",  new[] { 1, 2, 3, 4, 4, 5, 5, 5, 5, 6, 7, 8, 10, 12, 14 } },
@@ -338,8 +340,11 @@ namespace SalvageRun.Orbit.Sim
             return Math.Max(1, zoneWeight[Math.Max(0, Math.Min(EndlessZone, z))]);
         }
         public static double ZoneWeightOf(int z) => ZoneWeight(z);   // 봇 · 시험용
-        public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless : NextZone(i)>ZoneOpen;
-        public string ProgressionHint(int i) => EndlessNode(i)?Loc.T("무한 궤도에서 해금"):ZoneName[Math.Min(LastRank,NextZone(i))]+(Loc.En?" · reach this planet to unlock":" · 도착하면 해금");
+        public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless : NextZone(i)>ZoneOpen || FormBillLocked(i);
+        public string ProgressionHint(int i) => EndlessNode(i)?Loc.T("무한 궤도에서 해금"):NextZone(i)<=ZoneOpen&&FormBillLocked(i)?Bills[FormBill-1].t+(Loc.En?" · pay to unlock":" 납부 뒤 해금"):ZoneName[Math.Min(LastRank,NextZone(i))]+(Loc.En?" · reach this planet to unlock":" · 도착하면 해금");
+        /// <summary>11-18 B 첫 회사의 주포 형태는 청구서 3장(궤도 사용료) 납부 뒤 — 화성에서 형태 없이 버틴 뒤 첫 큰 선택 (18~23분). 봇이 싼 칸부터 사서 형태 시점이 9~40분으로 흔들리던 것 · 두 번째 회사부터는 없음</summary>
+        public bool FormBillLocked(int i) => IsForm(Nodes[i].id) && M.company <= 1 && !M.endless && S.bill < FormBill && ZoneOpen < RankOf(OBelt);   // 소행성대가 열린 저장은 청구서와 상관없이 열림
+        public const int FormBill = 3;
         public void PurchaseOptions(out int count, out double cheapest)
         {
             count = 0; cheapest = 0;
@@ -369,6 +374,7 @@ namespace SalvageRun.Orbit.Sim
                 double unit = RegionIncome[z] * RegionShare[z] / ZoneWeight(z);
                 raw = plan ? unit * LevelWeight(Math.Max(0, level - LevelStart(i, z))) : deep ? unit * DeepWeight(i, level) : unit * TileWeight(i, j) / Math.Max(1, hi - lo);
             }
+            if (IsForm(n.id)) raw *= FormCostK;   // 11-18 B 형태는 화성에서 형태 전 벌이로 몇 판 모아 사는 값 (화성 칸 값 그대로면 형태 전 벌이로 못 삼)
             return Math.Ceiling(raw * (1 - .15 * Cr(2)) * (1 - .05 * Lv("e_used")) * Inflation);
         }
     }

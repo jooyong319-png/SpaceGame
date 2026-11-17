@@ -16,9 +16,9 @@ static class ProgressionTests
                 previous = z;
             }
         }
-        foreach (string prefix in new[] { "fh", "ft", "fm", "ff", "fc", "fl" })
+        foreach (string prefix in new[] { "fh", "ft", "fm", "ff", "fc", "fl" })   // 11-18 B 형태가 화성(순위 2)으로 — 전용 a 칸도 화성 (b · c · x 그대로)
             for (int j = 0; j < 4; j++)
-                if (SweepSim.TileZone(SweepSim.NodeAt(prefix + "_" + "abcx"[j]), 1) != SweepSim.NewRankOf(j + 1)) fail("form milestone moved: " + prefix + " / " + j);
+                if (SweepSim.TileZone(SweepSim.NodeAt(prefix + "_" + "abcx"[j]), 1) != (j == 0 ? 2 : SweepSim.NewRankOf(j + 1))) fail("form milestone moved: " + prefix + " / " + j);
         int fuel = SweepSim.NodeAt("m2_fuel");
         for (int j = 1; j <= 4; j++) if (SweepSim.TileZone(fuel, j) != SweepSim.NewRankOf(j * 2)) fail("fuel stages not spread");
         var sim = ProgressionBench.Build(2, 2, 17); sim.S.cash = 1e20; sim.S.keys = 999;

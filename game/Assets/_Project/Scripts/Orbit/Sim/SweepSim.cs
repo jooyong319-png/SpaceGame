@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit.Sim
                 s.planets = 1 | (s.bill >= 3 ? 2 : 0) | (s.bill >= 6 ? 4 : 0);
                 s.version = 22;
             }
-            if (s == null || s.version != 22) { S = new SweepState(); S.startedAt = M.playSeconds; }
+            if (s == null || s.version != 22) { S = new SweepState(); S.startedAt = M.playSeconds; if (M.company <= 1) S.billDue = FirstBillDue; }   // 11-18 B 첫 회사 첫 청구서 기한 5 → 9판 (형태 전 빔이 약해 지구에서 더 머무름 · 달 6~8분)
             else S = s;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
@@ -206,10 +206,15 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * (1 + 0.2 * Cr(0)) * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
-        public double Gap => (Ship == 3 ? TeslaGap : Ship == 4 ? MissileGap : Ship == 5 ? FrostGap : Ship == 6 ? ClusGap : 0.5) * FormGapK * SkGapK;                        // 🚀 레일건선은 느리게 (09-27)                                              // 연사 속도는 없앴다 — 수동 공격 (09-26). 빔 증폭(c_spd)은 화력으로
-        public double ClawR => ((Lv("c_rad") > 0 ? (20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) + 6 * Lv("m2_lens") + 3 * Deep("m2_lens")) * RadK;   // 🗺 11-13 맵이 넓어지면 √배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
+        public double Gap => (Ship == 3 ? TeslaGap : Ship == 4 ? MissileGap : Ship == 5 ? FrostGap : Ship == 6 ? ClusGap : EarlyBeam ? EarlyGap[Math.Min(EarlyGap.Length - 1, ZoneOpen)] : 0.5) * FormGapK * SkGapK;                        // 🚀 레일건선은 느리게 (09-27)                                              // 연사 속도는 없앴다 — 수동 공격 (09-26). 빔 증폭(c_spd)은 화력으로
+        public double ClawR => ((Lv("c_rad") > 0 ? (EarlyBeam ? 10 + 3 * Lv("c_rad") : 20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) + 6 * Lv("m2_lens") + 3 * Deep("m2_lens")) * RadK;   // 🗺 11-13 맵이 넓어지면 √배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리
-        public int ClawDmg => 1 + Lv("c_pow");
+        public double ClawDmg => EarlyBeam ? 1 + EarlyPowStep * Lv("c_pow") : 1 + Lv("c_pow");   // 11-18 B 형태 전 기본 빔은 단계마다 +0.07 (소수는 확률) · 형태를 사거나 소행성대가 열리면 원래 +1
+        /// <summary>11-18 B 사장님 「시작 20분 정도는 정말 루즈해서 답답할 정도로」 — 첫 회사 · 주포 형태 전 · 소행성대 전의 기본 빔 (피해 단계 +0.07 · 간격 0.75 → 0.65 · 범위 작게). 형태 구매가 첫 큰 성장</summary>
+        public bool EarlyBeam => M.company <= 1 && !M.endless && FormShip == 0 && ZoneOpen < RankOf(OBelt);
+        public static double EarlyPowStep = 0.07;
+        public static int FirstBillDue = 9;
+        public static readonly double[] EarlyGap = { 0.75, 0.7, 0.65 };   // 지구 · 달 · 화성 (형태 없이)
         public double Part(string k) => Parts.Sum(S.parts,k);
         public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * SkDmgK * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK;   // 🆕 10-20 주사위 · 폭주 엔진   // ✦ 과충전 포신 · 무기 3단계 위력
         double wMul = 1;
