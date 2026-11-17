@@ -147,6 +147,7 @@ static class Program
         if (args.Length > 0 && args[0] == "worth") { Worth.Run(args.Length > 1 && int.TryParse(args[1], out int wn) ? wn : 6); return; }   // 📐 10-20 칸마다 효과 대비 값
         if (args.Length > 0 && args[0] == "forms") { Worth.Forms(args.Length > 1 && int.TryParse(args[1], out int fn) ? fn : 4); return; }   // 🔫 11-10 형태별 세기
         if (args.Length > 0 && args[0] == "formjump") { FormJump(args.Length > 1 && int.TryParse(args[1], out int fjn) ? fjn : 6); return; }   // 🔫 11-15 형태 고르기 전후
+        if (args.Length > 0 && args[0] == "timeline") { Timeline.Run(args); return; }
         if (args.Length > 0 && args[0] == "bal") { Balance(args.Length > 1 && int.TryParse(args[1], out int bn) ? bn : 20); return; }   // 📊 밸런스 보고서
         if (args.Length > 0 && args[0] == "test") { Environment.ExitCode = Tests.RunAll(args.Length > 1 && int.TryParse(args[1], out int tn) ? tn : 12); return; }   // 🧪 헤드리스 테스트
         var seeds = args.Length > 0 && int.TryParse(args[0], out int one) ? new[] { one } : new[] { 3, 7, 11 };
