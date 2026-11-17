@@ -7,7 +7,7 @@ using SalvageRun.Orbit.Sim;
 
 // Read-only observers around Program.Run's workshop/tick sequence. Keep the
 // private weapon filter and timing constants shared without changing Program's API.
-static class Timeline
+static partial class Timeline
 {
     const BindingFlags PrivateStatic = BindingFlags.NonPublic | BindingFlags.Static;
     static readonly Func<SweepSim, int, bool> WeaponOk =
@@ -25,6 +25,7 @@ static class Timeline
         public double end;
         public bool won;
         public readonly Dictionary<string, double> first = new Dictionary<string, double>();
+        public Observer observer;
     }
 
     public static void Run(string[] args)
@@ -36,6 +37,7 @@ static class Timeline
             Environment.ExitCode = 1;
             return;
         }
+        Header(n);
         var names = new List<string>();
         foreach (int p in SweepSim.OrbitOrder) { names.Add(Planet(p)); names.Add(Trait(p)); }
         names.Add("관문 첫 돌파");
@@ -68,6 +70,7 @@ static class Timeline
             }
         }
         if (gaps == 0) Console.WriteLine("| — | 해당 없음 | — | — | — | — |");
+        Report(samples);
     }
     static string Cell(string s) => s.Replace("|", "\\|").Replace("\n", " ").Replace("\r", " ");
     static string F(double x) => x.ToString("0.00", CultureInfo.InvariantCulture);
@@ -83,12 +86,14 @@ static class Timeline
         bool hire = Environment.GetEnvironmentVariable("HIRE") != "0", nopay = Environment.GetEnvironmentVariable("NOPAY") == "1";
         double earnX = double.TryParse(Environment.GetEnvironmentVariable("EARNX"), NumberStyles.Float, CultureInfo.InvariantCulture, out var ex) ? ex : 1;
         double Now() => (sim.M.playSeconds + shop) / 60;
+        var observer = result.observer = new Observer(sim, seed, Now);
         void Mark(string name) { if (!result.first.ContainsKey(name)) result.first.Add(name, Now()); }
         void Observe()
         {
             while (sim.Events.Count > 0)
             {
                 var e = sim.Events.Dequeue();
+                observer.Event(e);
                 switch (e.kind)
                 {
                     case SwEv.BillPaid: Mark(Bill((int)e.v)); break;
@@ -106,6 +111,7 @@ static class Timeline
                         break;
                 }
             }
+            observer.Observe();
             if (sim.M.cleanReady) Mark("완납");
             if (sim.S.overdue) Mark("연체");
             if (!sim.R.over && !sim.R.clean)
@@ -117,6 +123,7 @@ static class Timeline
         }
         for (int guard = 0; guard < 400 && !sim.M.won; guard++)
         {
+            observer.Unlocks();
             if (hire && !sim.S.hired) sim.SignHire();
             if (sim.M.careerOpen)
             {
@@ -149,6 +156,8 @@ static class Timeline
                 PacingPolicy.Workshop(sim); PacingPolicy.Shop(sim);
             }
             Observe();
+            observer.Unlocks();
+            observer.Advance(shopSec, false);
             shop += shopSec;
             sim.StartRun(); Observe();
             int ticks = 0;
@@ -157,7 +166,9 @@ static class Timeline
                 if (++ticks > 20000) throw new InvalidOperationException("Run stalled");
                 sim.ManualFire = true; sim.FireHeld = true; sim.MouseHeld = false; sim.VolleyManual = true;
                 pilot.Aim(sim, dt, out double ax, out double ay);
+                observer.BeforeTick();
                 sim.Tick(dt, ax, ay, true, false);
+                observer.AfterTick();
                 Observe();
             }
             if (sim.R.clean) { Mark("청산 출동 끝"); break; }
