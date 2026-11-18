@@ -32,11 +32,11 @@ static class ShopChecks
             L(sim, "w_hub", 1); L(sim, "w_orb", 1); L(sim, "w_whip", 1); L(sim, "v_volley", 3);
             sim.MerchantArrive();
             var sh = sim.S.shop;
-            if (!sim.ShopGateOn || sh[0] != SweepSim.ConsGate) fail($"② 관문 폭약 없음 (관문 {sim.ShopGateOn} · 첫 칸 {sh[0]})");
+            if (!sim.ShopGateOn || !sh.Contains(SweepSim.ConsGate) || sh[0] != SweepSim.ConsFuel) fail($"② 관문 폭약 없음 · 형태 전 첫 칸은 연료 캔 (관문 {sim.ShopGateOn} · 첫 칸 {sh[0]})");   // 11-18 H 형태 전 화성까지는 연료 캔 먼저
             if (sim.VolleyOn && !sh.Contains(SweepSim.ConsVolley)) fail("② 전탄 축전지 없음");
             if (!sh.Contains(SweepSim.ConsFuel)) fail("② 연료 캔 없음");
             if (sh.Contains(SweepSim.ConsTix) || sh.Contains(SweepSim.ConsVal)) fail("② 뺀 상품(복권 묶음 · 감정 할인권)이 진열됨");
-            double p = sim.ShelfPrice(0), b = sim.ShopBase;
+            double p = sim.ShelfPrice(sh.IndexOf(SweepSim.ConsGate)), b = sim.ShopBase;
             if (Math.Abs(p - Math.Round(b * 0.25 / 10) * 10) > Math.Max(20, b * 0.02)) fail($"② 관문 폭약 값 {p} (판 벌이 {b} × 0.25)");
             for (int k = 0; k < sh.Count; k++) if (SweepSim.IsCons(sh[k]) && !sim.BuyPart(k)) fail($"② 보급 {sh[k]} 못 삼");
             if (sim.BuyPart(0)) fail("② 같은 보급 두 번");

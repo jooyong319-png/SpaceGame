@@ -86,17 +86,24 @@ namespace SalvageRun.Orbit.Sim
             new[] { 0.15, 0.35, 0.35, 0.15 },   // 10~12
         };
         public int ShopTier => Math.Min(ShopOdds.Length - 1, Math.Max(0, LegacyBill(S.bill) / 3));   // 11-14 옛 12장 기준
-        /// <summary>11-15 진열 등급 상한 — 희귀 3장 · 영웅 6장 · 전설 10장부터 (옛 12장 기준 · 임시)</summary>
-        public int ShopRarCap { get { if (M.endless) return 3; int b = LegacyBill(S.bill); return b >= 10 ? 3 : b >= 6 ? 2 : b >= 3 ? 1 : 0; } }
+        /// <summary>11-15 진열 등급 상한 — 희귀 3장 · 영웅 6장 · 전설 10장부터 (옛 12장 기준 · 임시) · 11-18 H 전설은 지금 12장부터 (옛 기준 10 = 지금 13장이라 12장 방문엔 잠겼다 · 설계 §4E 92분)</summary>
+        public int ShopRarCap { get { if (M.endless) return 3; int b = LegacyBill(S.bill); return b >= 10 || S.bill >= 12 ? 3 : b >= 6 ? 2 : b >= 3 ? 1 : 0; } }
         /// <summary>진열 순서 = 보급 (관문 · 전탄 · 연료) 다음 맞춤 부품. 가게 전용 난수라 판 결과(봇 씨앗)를 안 바꾼다</summary>
         public void RollShop()
         {
             if (S.shop == null) S.shop = new List<int>();
             S.shop.Clear(); S.shopDone = 0; S.shopSale = -1;
             var sr = new Random(S.runs * 7919 + S.bill * 104729 + M.company * 31 + 17);
-            S.shop.Add(ShopGateOn ? ConsGate : ConsDmg);                         // 관문 막혔을 땐 관문 폭약 · 아니면 과부하 탄창
-            if (VolleyOn) S.shop.Add(ConsVolley); else if (!S.shop.Contains(ConsDmg)) S.shop.Add(ConsDmg);
-            S.shop.Add(ConsFuel);
+            {   // 11-18 H 보급 세 칸 순서 — 최전선 관문을 2판 넘게 못 깼으면 관문 폭약 먼저 · 형태 전 화성까지는 연료 캔 먼저 · 전탄이 안 열렸으면 배터리 빼고 다른 보급
+                bool stuck = ShopGateOn && S.gateFails > 2, early = !FormChosen && ZoneOpen <= RankOf(OMars);
+                var want = new List<int>();
+                if (stuck) want.Add(ConsGate);
+                if (early) want.Add(ConsFuel);
+                if (ShopGateOn) want.Add(ConsGate);
+                if (VolleyOn) want.Add(ConsVolley);
+                want.Add(ConsDmg); want.Add(ConsFuel);
+                foreach (int c in want) if (S.shop.Count < 3 && !S.shop.Contains(c)) S.shop.Add(c);
+            }
             // 약한 칸 — 빈 칸 · 낮은 등급 칸 먼저 (같으면 무작위) · 지금보다 높은 등급만 · 없으면 비워 둔다
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             int cap = ShopRarCap; var so = ShopOdds[ShopTier];
@@ -127,6 +134,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (R == null || !R.over || !ShopOpen || S.shop == null || k < 0 || k >= S.shop.Count || ShopSold(k)) return false;
             int id = S.shop[k]; if (IsCons(id) && ConsLoaded(id)) return false;
+            if (id == ConsVolley && !VolleyOn) return false;   // 11-18 H 전탄이 안 열린 회사엔 배터리 안 팖 (옛 저장 진열)
             double p = ShelfPrice(k);
             if (S.cash < p) return false;
             S.cash -= p; Spend.shop += p; S.shopDone |= 1 << k; Audit("legacy_shop", -p, id.ToString());
