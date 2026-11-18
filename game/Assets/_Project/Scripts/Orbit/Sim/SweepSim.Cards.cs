@@ -63,6 +63,7 @@ namespace SalvageRun.Orbit.Sim
                 Add(1, 'F', wmin[w], null, b, b + "_u", b + "_a", b + "_e", b + "_x");
                 Add(1, 'S', wmin[w], "응용", b + "_p", b + "_q").key = b + "_app";
             }
+            Add(1, 'F', 70, null, "w_worm", "w_worm_u"); Add(1, 'F', 84, null, "w_stop", "w_stop_u"); Add(1, 'F', 96, null, "w_nova", "w_nova_u");   // 🌌 11-18 특수 칸 무기 셋
             // ── 드론 10
             Add(2, 'F', 22, null, "d_n"); Add(2, 'S', 29, null, "d_spd"); Add(2, 'S', 29, null, "d_mag"); Add(2, 'S', 32, null, "d_reach"); Add(2, 'F', 34, null, "d_escort");
             Add(2, 'F', 36, null, "d_sig"); Add(2, 'F', 36, null, "d_grade"); Add(2, 'F', 42, null, "d_fix"); Add(2, 'A', 50, null, "d_pair"); Add(2, 'F', 61, null, "d_fact");

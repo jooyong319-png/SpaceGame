@@ -1,4 +1,4 @@
-﻿# Orbit Sweeper — English (ko<TAB>en · \n = newline) · generated 09-27
+# Orbit Sweeper — English (ko<TAB>en · \n = newline) · generated 09-27
 케슬러 금융	Kessler Finance
 금융	Finance
 안정 · 배당	Stable · Dividend
@@ -2104,8 +2104,8 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 아직 0점	No points yet
 <color=#8a93a3>내구</color> 	<color=#8a93a3>HP</color> 
 레이저선	Laser Ship
-충전 레이저	Charge Laser
-모아 쓸기	Charge & Sweep
+집속 광선	Focus Beam
+열 계승 절단	Heat Relay Cutter
 레이저 위력	Laser Power
 빔 굵기	Beam Width
 레이저 증폭	Laser Amp
@@ -2163,6 +2163,7 @@ anc|흩어지기 전에 뭉친 데를 치면 *연쇄* 대박 기회예요.	anc|H
 홀로 포대 · 떠 있는 시간	Holo Turret · how long it stays
 빙결	Freeze
 레이저 충전	Laser charge
+레이저 출력	Laser output
 갚을 빚	Debt to repay
 부족분 +	Shortfall +
 <size=10><color=#9ff0bf>●</color> <color=#c8d0dc>출동 중엔 매매 잠김</color></size>	<size=10><color=#9ff0bf>●</color> <color=#c8d0dc>Trading locked during runs</color></size>
@@ -2386,12 +2387,12 @@ anc|*발사 기록*만 있으면 되는데… 쉽지 않네요. 그래도 끝까
 이차 분열	Second Split
 ✨ 각성 · 파쇄 성운	✨ Awaken · Shatter Nebula
 각성 게이지가 차면 큰 포탄 하나와 둘레 고리 포탄	When the awaken gauge fills, one giant shell plus a ring of shells
-잔광	Afterglow
-측면 광선	Side Rays
-빔이 나가는 동안 좌우에 약한 광선 둘 (단계마다 세게)	Two weaker rays beside the beam
-축전 유지	Charge Hold
+열 계승	Heat Carryover
+녹은 방울	Molten Droplets
+녹은 방울 +1	Molten droplets +1
+급속 가열	Rapid Heating
 ✨ 각성 · 천공광	✨ Awaken · Skypiercer
-각성 게이지가 차면 아주 굵은 빔이 오래	When the awaken gauge fills, a very thick, long beam
+3초간 굵은 광선 셋 · 가운데 피해 ×2	Three thick beams for 3s · center damage ×2
 관문 공략	Gate Breaker
 이중 방출	Twin Discharge
 잔열 회수	Heat Recovery
@@ -2638,6 +2639,7 @@ go|다 봤으면 *출동 준비*로 돌아가서 *재출동*해. 장비를 바�
 전자 채찍 길이 +{0}%	Arc Whip length +{0}%
 빙결 {0}% (관문 제외)	Freeze {0}% (not gates)
 레이저 충전 +{0}%	Laser charge +{0}%
+레이저 출력 +{0}%	Laser output +{0}%
 홀로 포대 지속 +{0}초	Holo Turret duration +{0}s
 폭발 범위 +{0}%	Blast size +{0}%
 옆 잔해로 1회 튐 (피해 50%)	Bounces once to nearby Debris (50% damage)
@@ -3053,8 +3055,8 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 파편 폭발 범위 +5	Shard blast radius +5
 관문 근처에 쏘면 관문에 파편 폭발 +1	Near a gate, +1 shard blast on the gate
 파편이 터질 때 작은 파편 +1	+1 small shard when each shard bursts
-빔이 끝난 자리에 잠깐 지속 피해 (단계마다 세게)	Lingering damage where the beam ends (stronger per level)
-손을 떼면 빠지는 충전 −35%	Charge lost when released −35%
+부수면 남는 열 +10%p	Heat kept on kill +10%p
+열 오름 +50%	Heat ramp +50%
 관문에 주포를 이어 맞힐 때마다 피해 +3% (20번까지)	Damage +3% for each main-gun hit in a row on a gate (up to 20)
 주포 5발마다 한 발 더 (단계마다 4 · 3발로)	Extra shot every 5 Main Gun shots (4, then 3 at higher levels)
 주포로 부수면 연료 +0.06초 (판마다 1.5 · 2 · 2.5초까지)	Main-gun kills give fuel +0.06s (up to 1.5 · 2 · 2.5s per run)
@@ -3154,7 +3156,7 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 미사일 4발이 조준점 둘레 잔해를 하나씩 추적 · 흩어진 무리에 강함	4 missiles track separate Debris targets near your aim · strong against scattered groups
 조준점에 서리 폭발 · 언 잔해는 피해 ×2 · 언 채 부서지면 주변 타격	Frost blast at your aim · frozen debris takes ×2 damage · shatters to hit neighbors
 포탄이 터지며 파편 4개로 분열 · 몰린 곳에 강함 · 떨어지는 동안 잔해가 움직임	The shell bursts into 4 shards · strong on clusters · debris moves while it falls
-누르면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 조준을 따라 움직임 · 떼면 충전이 빠짐	Hold to charge · at full charge, fires a thick beam to the screen edge · follows your aim · release to lose charge
+자동 고정 · 열 ×1~5 · 부수면 열 이어받음 · 녹은 방울	Auto lock · heat ×1-5 · keeps heat on kill · molten droplets
 주포 형태 · 보조 무기의 시작 · 보조 무기는 행성마다 1종 · 3개까지	Main Gun forms · Sub-weapon starting nodes · 1 Sub-weapon type per planet · up to 3
 연료 회복은 판마다 탱크의 35%까지	Fuel recovery per run: up to 35% of the tank
 13단계부터 피해 ×1.08씩	From Lv13: damage ×1.08 each
@@ -3480,7 +3482,7 @@ go|안 깨지는 로켓은 두고 작은 조각으로 연료비부터 벌면 된
 ◇ 주포 형태 · 유도 미사일	◇ Main gun · Homing Missiles
 ◇ 주포 형태 · 서리 포	◇ Main gun · Frost Cannon
 ◇ 주포 형태 · 분열 포탄	◇ Main gun · Cluster Shell
-◇ 주포 형태 · 충전 레이저	◇ Main gun · Charge Laser
+◇ 주포 형태 · 집속 광선	◇ Main gun · Focus Beam
 
 피해 ×1.5씩 (무한 궤도 · 성간)	Damage ×1.5 each (Endless Orbit · Interstellar)
 잔해 값 ×1.5 (무한 궤도 · 성간)	Debris value ×1.5 (Endless Orbit · Interstellar)
@@ -3490,3 +3492,32 @@ go|안 깨지는 로켓은 두고 작은 조각으로 연료비부터 벌면 된
 회수 +	Salvaged +
 호송 총액 +	Convoy total +
 금고 {0}개	{0} vaults
+웜홀	Wormhole
+웜홀 강화	Wormhole Upgrade
+시간 정지장	Stasis Field
+시간 정지장 강화	Stasis Field Upgrade
+초신성 씨앗	Supernova Seed
+초신성 씨앗 강화	Supernova Seed Upgrade
+8초마다 구멍 한 쌍 · 입구 둘레 잔해를 삼켜 출구에서 탄환으로 발사 · 특수 칸	A pair of holes every 8s · the inlet swallows nearby debris and the outlet fires it as shots · special slot
+1단계: 입구 반경 +30% · 탄환 상한 +4 / 2단계: 탄환 관통 +1	Tier 1: inlet radius +30% · shot cap +4 / Tier 2: shots pierce +1
+8초마다 거품 2초 · 안의 잔해 멈춤 · 거품 안 피해의 50%를 모아 풀릴 때 덤 피해 · 특수 칸	A 2s bubble every 8s · debris inside freezes · 50% of damage dealt inside is stored and released as bonus damage · special slot
+1단계: 모으는 몫 50% → 80% / 2단계: 거품 반경 +30%	Tier 1: stored share 50% → 80% / Tier 2: bubble radius +30%
+12초마다 작은 별 · 둘레에서 부서진 잔해를 먹고 커짐 · 6초 뒤 고리 폭발 · 특수 칸	A small star every 12s · grows on debris destroyed nearby · ring blast after 6s · special slot
+1단계: 먹는 한도 +50% / 2단계: 폭발 반경 +30%	Tier 1: absorb cap +50% / Tier 2: blast radius +30%
+성간 공간 도착 시 자동 각성	Awakens on reaching Interstellar Space
+특수 칸	Special slots
+특수 칸 해금	Special slot unlocked
+특수 무기 각성	Special weapons awakened
+주포 형태 · 보조 무기의 시작 · 보조 무기는 행성마다 1종 · 3개까지 · 특수 칸 3은 천왕성부터 따로	Main Gun forms · Sub-weapon starting nodes · 1 Sub-weapon type per planet · up to 3 · 3 special slots open separately from Uranus
+
+# 11-18 skills window revamp
+{0} 필요	Needs {0}
+{0}에서 열림	Opens at {0}
+{0} 납부 필요	Pay {0} first
+코어 1개	1 core
+보조 무기 칸 가득	Side arm slots full
+다음 행성에서 열림	Opens on later planets
+외 {0}장	+{0} more
+외 {0}	+{0}
+금테 추천 카드를 누르면 바로 산다.	Click the gold-framed pick to buy it at once.
+관문 파괴 후 열림	Opens after the gate

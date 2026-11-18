@@ -35,6 +35,7 @@ static class Tests
         Section("12. 행성 특성 — 행성마다 나오나", Traits);
         Section("13. 부품 — 낀 무기 · 배에 맞는 것만", PartFit);
         Section("14. 주포 형태 여섯 — 각성 · 전용 칸", FormsRun);
+        Section("14L. 집속 광선 자동 고정 · 열 계승 · 각성", () => LaserChecks.Run(Fail));
         Section("15. 후반 특성 셋 — 매듭 · 반전 · 교정 보상", LateTraits);
         Section("16. 성장 단계 · 각성 간격 · 기록 · 저장 호환", () => ProgressionTests.Run(Fail));
         Section("17. 단순 부품 · 저장 호환 · 성장 유지", SalvageChecks.Run);
@@ -422,6 +423,22 @@ static class Tests
                 foreach (var (suf, dz) in new[] { ("_u", 1), ("_a", 3), ("_e", 4) }) { int u = Ix(wpn[w] + suf), ez = SweepSim.NewRankOf(Math.Min(SweepSim.OldPlanetCount - 1, w + 1 + dz)); if (SweepSim.Zone[u] != ez) Fail($"{wpn[w] + suf} 구역 {SweepSim.Zone[u]} (기대 {ez})"); }
             }
             if (t.WeaponMax > 3) Fail($"순위 {r}: 무기 상한 {t.WeaponMax}");
+        }
+        {   // 🌌 11-18 특수 칸 3 — 일반 칸 3 과 따로 · 천왕성 · 카이퍼 · 계면에서 무기와 같이 열림 · 성간에서 자동 각성 · 판에서 셋 다 피해를 냄
+            int[] sz = { 9, 11, 13 };
+            for (int k = 0; k < 3; k++) { int i = Ix(SweepSim.StrangeNode[k]); if (SweepSim.Zone[i] != sz[k]) Fail($"{SweepSim.StrangeNode[k]} 구역 {SweepSim.Zone[i]} (기대 {sz[k]})"); if (SweepSim.IsWeaponNode(SweepSim.StrangeNode[k])) Fail("특수 무기가 일반 칸으로 셈"); }
+            var s = new SweepState(); s.planets = Planets(SweepSim.LastRank - 1); s.cash = 1e30;
+            var t = new SweepSim(s, null, 52);
+            if (t.StrangeMax != 3 || t.StrangeAwk) Fail($"계면: 특수 칸 {t.StrangeMax} · 각성 {t.StrangeAwk}");
+            int got = 0; foreach (var w in wpn) { int i = Ix(w); if (t.State(i) == NodeSt.Can && t.BuyTile(i)) got++; }
+            foreach (var w in SweepSim.StrangeNode) { int i = Ix(w); if (t.State(i) != NodeSt.Can || !t.BuyTile(i)) Fail($"일반 칸이 차도 {w} 구매 가능해야 함 ({t.State(i)})"); }
+            if (got != 3 || t.OwnedWeapons != 3 || !t.WeaponFull || t.OwnedStrange != 3) Fail($"일반 {got}/{t.OwnedWeapons} · 특수 {t.OwnedStrange}");
+            var s2 = new SweepState(); s2.planets = Planets(2); var t2 = new SweepSim(s2, null, 53);
+            if (t2.StrangeMax != 0 || !t2.ProgressionLocked(Ix("w_worm"))) Fail("화성에서 특수 칸이 열림");
+            t.R.over = true; t.StartRun(); var R = t.R; long ticks = 0; double ax = 480, ay = 300; var seen = new bool[3];
+            while (!R.over && ++ticks < 6000) { R.fuel = Math.Max(R.fuel, 5); t.Tick(0.05, ax, ay, true, false); while (t.Events.Count > 0) { var e = t.Events.Dequeue(); if (e.kind == SwEv.Worm) seen[0] = true; if (e.kind == SwEv.Stop) seen[1] = true; if (e.kind == SwEv.Nova) seen[2] = true; } if (ticks % 40 == 0) { ax = 300 + (ticks * 7) % 360; ay = 220 + (ticks * 3) % 160; } }
+            for (int k = 0; k < 3; k++) if (!seen[k] || R.dmgBy[SweepSim.DmgWorm + k] <= 0) Fail($"특수 무기 {SweepSim.StrangeNode[k]} 사건 {seen[k]} · 피해 {R.dmgBy[SweepSim.DmgWorm + k]:0}");
+            Console.WriteLine($"   특수 칸 — 구역 9 · 11 · 13 · 일반 3 + 특수 3 · 300초 피해 웜홀 {R.dmgBy[SweepSim.DmgWorm]:0.#e+0} · 정지장 {R.dmgBy[SweepSim.DmgStop]:0.#e+0} · 초신성 {R.dmgBy[SweepSim.DmgNova]:0.#e+0} · 주포 {R.dmgBy[0]:0.#e+0}");
         }
         {   // 형태와 보조 무기를 함께 · 형태는 하나 · 무기는 3개까지
             var s = new SweepState(); s.planets = Planets(7); s.cash = 1e15;

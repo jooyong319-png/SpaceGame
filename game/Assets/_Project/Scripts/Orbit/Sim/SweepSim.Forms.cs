@@ -87,7 +87,7 @@ namespace SalvageRun.Orbit.Sim
                     awkRad = core ? 2.2 : 1.8; ClusShot();
                     for (int i = 0; i < 3 * k; i++) { double a = i * Math.PI * 2 / (3 * k); r.ax = sx + Math.Cos(a) * 110; r.ay = sy + Math.Sin(a) * 80; ClusShot(); }
                     awkRad = 1; break;
-                case 7: r.lzCharge = 1; r.lzBeam = LzBeamT * (core ? 2 : 1.5); r.lzAwkT = r.lzBeam; r.lzTick = 0; break;   // 천공광 — 굵은 빔
+                case 7: r.lzHeat = LzHeatMax; r.lzCharge = 1; r.lzAwkT = core ? 5 : 3; break;   // 천공광 — 굵은 빔
             }
             r.ax = sx; r.ay = sy; awkPow = 1; echoT = r.t + 2;   // ✨ 각성 잔향
         }

@@ -202,6 +202,8 @@ namespace SalvageRun.Orbit.Sim
             { "w_holo_p", 9 }, { "w_holo_q", 10 }, { "w_mag_p", 10 }, { "w_mag_q", 11 }, { "w_rail_p", 11 }, { "w_rail_q", 12 },
             // 🖱 11-14 손 조작 연계 5 — 칸 한 개씩 행성 하나씩 (밀집 착탄 소행성대 · 관문 정조준 목성 · 표식 줄 화성부터)
             { "h_salvo", 3 }, { "h_salvogate", 5 }, { "h_markhop", 2 }, { "h_markchain", 3 }, { "h_markdrone", 4 },
+            // 🌌 11-18 특수 칸 무기 — 천왕성 9 · 카이퍼 벨트 11 · 태양권 계면 13 (강화는 같은 행성 · 각성은 성간 14 자동)
+            { "w_worm", 9 }, { "w_worm_u", 9 }, { "w_stop", 11 }, { "w_stop_u", 11 }, { "w_nova", 13 }, { "w_nova_u", 13 },
         };
         static readonly Dictionary<string, int[]> ProgressionSteps = new Dictionary<string, int[]>
         {

@@ -270,6 +270,7 @@ namespace SalvageRun.Orbit.Sim
             VolleyTick(dt);                                                    // 10-31 Claw 밖으로 — 커서가 전탄 단추 위면 조준이 꺼져 발사가 멈췄다
             Mines(dt);
             HoloTick(dt);                                                      // 🛰 홀로 포대 (11-05)
+            StrangeTick(dt);                                                   // 🌌 11-18 특수 무기 셋 (SweepSim.Strange.cs)
             if (r.magHole > 0) { r.magHole -= dt; if (r.magHole <= 0 && !r.holding && r.fuel > 0) { r.holding = true; r.holdT = 0; /* 11-15 2차 연쇄 안 지움 */ r.hx = r.magX; r.hy = r.magY; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 1); } }   // 자석 각성 — 모인 자리에 블랙홀                           // 블랙홀이 열려 있어도 빔은 계속
             Drones(dt);
             if (r.orbs.Count > 0) OrbTick(dt);                                  // ⚡ 전격선
@@ -434,6 +435,7 @@ namespace SalvageRun.Orbit.Sim
                 if (d.sig == GateSig && d.free) { d.free = false; d.vx = d.vy = 0; d.capT = 0; }   // 🛰 관문은 늘 궤도에 — 자석 · 청소기 · 돌풍에 안 끌려 나온다
                 d.fade = Math.Min(1, d.fade + dt * 1.4); d.hit = Math.Max(0, d.hit - dt); d.rot += d.vr * dt; if (d.sigCd > 0) d.sigCd -= dt;
                 if (d.frz > 0) d.frz -= dt;
+                if (StopLive && StopHeld(d)) continue;                          // ⏸ 11-18 시간 정지장 — 거품 안은 궤도 · 날아가는 것 모두 멈춤
                 if (d.free)
                 {
                     d.x += d.vx * dt; d.y += d.vy * dt; if (d.sig != 9 && !d.convoy) { d.vx *= 1 - 0.9 * dt; d.vy *= 1 - 0.9 * dt; }   // 혜성 · 호송대는 줄지 않고 가로지른다

@@ -757,6 +757,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.sig == GateSig) { dmg = Math.Max(1, (int)Math.Round(dmg * SkCareGateK)); /* 🪨 11-15 정비 칸 늘어난 몫은 관문엔 빼기 */ if (src != 0) dmg = Math.Max(1, dmg / 6); if (GateBoost) dmg = Math.Max(1, (int)Math.Round(dmg * 1.5)); if (GatePatK != 1) dmg = Math.Max(1, (int)Math.Round(dmg * GatePatK));   /* 11-07 사장님 「보조 무기로 관문 깨기가 너무 쉬움」 — 1/3 → 1/6 (임시) */ if (R.volleyT > 0) dmg = Math.Max(1, (int)Math.Round(dmg * VolleyGateK));   /* 10-17 사장님 「전탄 발사 생기는 순간 보스 깨기가 정말 쉬워져」 */ if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
             tallyGate = d.sig == GateSig; Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
+            StopAdd(d, dmg);                                                    // ⏸ 11-18 시간 정지장 — 거품 안 피해 일부를 모음
             bool fresh = d.hp >= d.max; d.hp -= dmg; d.hit = 0.12; DbgHits++; if (fresh && d.hp <= 0) DbgOneShot++;   // 📊 봇 진단 — 단단함
             TraitOnHit(d);                                                      // 🪐 광맥 소행성
             if (d.att == Att.Ice && d.hp <= d.max - 2)
@@ -825,7 +826,7 @@ namespace SalvageRun.Orbit.Sim
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
                 if (dmgCat >= 0 && dmgCat < DmgCatN) DbgBlastHit[dmgCat]++;   // 📊 11-15 폭발 한 번에 맞은 수
                 if (Types[d.k].big) { tallyGate = d.sig == GateSig; int bh = d.sig == GateSig && GateBoost ? 5 : 3; if (d.sig == GateSig && GatePatK != 1) bh = Math.Max(1, (int)Math.Round(bh * GatePatK)); Tally(Math.Min(bh, Math.Max(0, d.hp)), 2); d.hp -= bh; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }   // 🪐 대적점 · 돌풍 중 관문은 폭발도 ×1.5 (3 → 5)
-                else { Tally(Math.Min(bd, Math.Max(0, d.hp)), 2); d.hp -= bd; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
+                else { Tally(Math.Min(bd, Math.Max(0, d.hp)), 2); StopAdd(d, bd); d.hp -= bd; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
             }
             Done(nq);
         }
@@ -891,6 +892,7 @@ namespace SalvageRun.Orbit.Sim
             DbgKills++;
             if (d.dead) return;
             d.dead = true;
+            NovaEat(d);                                                         // ✷ 11-18 초신성 씨앗 — 둘레에서 부서지면 먹고 커짐
             if (Orbits[S.orbit].shard && d.k != Chip && Rnd() < 0.35) shardQ.Add((d.x, d.y));   // ❄ 천왕성 얼음 결정 — 파편은 판 틱에서 뿌린다 (목록을 도는 중일 수 있다)
             if (d.frz > 0 && (Ship == 5 || boltNow) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }   // 🔗 11-09 맞물림 — 전기 구체 번개로 깨도 산산조각 (GPT 규칙 1)
             if (d.frz > 0 && Lv("f_perma") > 0 && shatterDepth < 40)

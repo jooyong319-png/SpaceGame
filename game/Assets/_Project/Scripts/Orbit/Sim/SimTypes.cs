@@ -134,7 +134,7 @@ namespace SalvageRun.Orbit.Sim
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone, tourDone; public int insiderN, meteorAt = 80, meteors, weaponKills, goldN;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double holeGrindT;   // 🌀 11-15 2차 블랙홀 갈림 간격
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
-        public double lzCharge, lzBeam, lzTick, lzProc;
+        public double lzCharge, lzBeam, lzTick, lzProc, lzHeat = 1, lzShot, lzMelt; public Junk lzTarget; // 집속 광선의 열과 고정 표적
         public double awkG, gateHitT = -9, heatGot, lzAwkT, lzLinger, lzLTick; public int twinN, gateStack;   // 🔫 11-08 각성 게이지 · 관문 공략 · 잔열 회수 · 레이저 각성 · 잔광                       // 🔴 11-05 레이저선 — 충전(0~1) · 남은 빔 · 다음 태우기 · 다음 보조 무기
         public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn, collector;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
@@ -159,7 +159,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Tourist, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, EvWarn, EvAt, Mark, Orb, Whip, Holo, GateDie, Leg }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Tourist, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, EvWarn, EvAt, Mark, Orb, Whip, Holo, GateDie, Leg, Worm, Stop, Nova }   // 🌌 11-18 특수 무기 (SweepSim.Strange.cs)
 
     public struct SwEvent
     {

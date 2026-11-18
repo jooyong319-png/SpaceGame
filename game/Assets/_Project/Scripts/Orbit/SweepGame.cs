@@ -366,7 +366,8 @@ namespace SalvageRun.Orbit
             DrawMissiles();                                                   // 🚀 미사일선
             DrawLaserShip(dt);
             DrawSkyShots(dt); DrawLashes(dt); DrawSeqFx(dt);                                 // ☄ 궤도 포격 · ⚡ 전자 채찍
-            DrawHolos(dt);                                                    // 🛰 홀로 포대                                                // 🔴 레이저선 — 충전 · 빔
+            DrawHolos(dt);                                                    // 🛰 홀로 포대
+            DrawStrange(dt);                                                  // 🌌 11-18 웜홀 · 시간 정지장 · 초신성 씨앗 (SweepGameFxStrange.cs)                                                // 🔴 레이저선 — 충전 · 빔
             PerfDraw = PerfDraw * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             UpdateFx(dt);
             PerfUfx = PerfUfx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfFxN = fx.Count;

@@ -83,7 +83,7 @@ namespace SalvageRun.Orbit.Sim
                 case "wproc": Add(o, k, F("보조 무기 발동 +{0}%", Pc(v))); return;
                 case "whip": Add(o, k, F("전자 채찍 길이 +{0}%", Pc(v))); return;
                 case "chill": Add(o, k, F("빙결 {0}% (관문 제외)", Pc(System.Math.Min(0.3, v)))); return;   // 빙결 합 한도 30%
-                case "charge": Add(o, k, F("레이저 충전 +{0}%", Pc(v))); return;
+                case "charge": Add(o, k, F("레이저 출력 +{0}%", Pc(v))); return;
                 case "holo": Add(o, k, F("홀로 포대 지속 +{0}초", Sec(v))); return;
                 case "blast": Add(o, k, F("폭발 범위 +{0}%", Pc(v))); return;
                 case "spread": Add(o, k, F("폭발 번짐 {0}% → {1}%", Pc(ChainBase), Pc(ChainBase + v))); return;
@@ -129,7 +129,7 @@ namespace SalvageRun.Orbit.Sim
                 case "wproc": return Loc.T("보조 무기 발동");
                 case "whip": return Loc.T("전자 채찍 길이");
                 case "chill": return Loc.T("빙결");
-                case "charge": return Loc.T("레이저 충전");
+                case "charge": return Loc.T("레이저 출력");
                 case "holo": return Loc.T("홀로 포대 지속");
                 case "blast": return Loc.T("폭발 범위");
                 case "spread": return Loc.T("폭발 번짐");

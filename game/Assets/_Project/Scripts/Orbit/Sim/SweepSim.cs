@@ -109,17 +109,18 @@ namespace SalvageRun.Orbit.Sim
         public void DebugFireW(int w) => FireW(w);   // 에디터 시험용 — 무기 미리보기 촬영 (11-08)
         void FireW(int w) { wMul = w > 0 && Lv(ProcX[w]) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
         // 📊 피해를 준 곳 — 0 주 무기 · 1~8 무기고(레이저 · 번개 · 진공 · 기뢰 · 냉동 · 분열탄 · 자석 · 레일건) · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성 (09-27 사장님 「출동 결과에 무기별 피해 원그래프」)
-        public const int DmgCatN = 13;
-        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
+        public const int DmgCatN = 16;   // 🌌 11-18 13 웜홀 · 14 시간 정지장 · 15 초신성 씨앗 (SweepSim.Strange.cs DmgWorm …)
+        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성"), Loc.T("웜홀"), Loc.T("시간 정지장"), Loc.T("초신성 씨앗") };
         int dmgCat = -1;                                                         // 지금 피해를 주는 곳 (-1 = src 로 정한다)
         public static readonly double[] DbgCat = new double[DmgCatN];           // 봇 진단 — 모든 판 합
+        public static readonly double[] DbgCatOrb = new double[PlanetCount * DmgCatN];   // 📊 11-18 행성(Orbits 번호)별 — 특수 무기 몫을 행성마다 보려고
         public static readonly double[] DbgCatJ = new double[DmgCatN]; public static readonly long[] DbgCatHitJ = new long[DmgCatN]; bool tallyGate;   // 📊 11-15 잔해 맞힌 수 (무기별)
         void Tally(double amt, int src)
         {
             if (amt <= 0 || R == null) return;
             int c = dmgCat >= 0 ? dmgCat : src == 1 ? 9 : src == 2 ? 10 : 0;
             skLastAmt = amt; skLastCat = c; skLastSrc = src;   // 🌳 11-13 바로 뒤 TraitOnHit 이 이번 타격 피해를 안다 (새 스킬 덤 피해)
-            R.dmgBy[c] += amt; DbgCat[c] += amt; if (!tallyGate) { DbgCatJ[c] += amt; DbgCatHitJ[c]++; } tallyGate = false;   // 📊 11-15 잔해만 (관문 체력이 몫을 다 먹어 보조 무기가 0%로 보였다)
+            R.dmgBy[c] += amt; DbgCat[c] += amt; DbgCatOrb[S.orbit * DmgCatN + c] += amt; if (!tallyGate) { DbgCatJ[c] += amt; DbgCatHitJ[c]++; } tallyGate = false;   // 📊 11-15 잔해만 (관문 체력이 몫을 다 먹어 보조 무기가 0%로 보였다)
         }
         public int WeaponMax => Math.Min(3, Math.Max(1, ZoneOpen));   // 🔫 11-13 C안 — 보조 무기는 행성마다 하나씩 열리고 보유는 3개까지   // 🔫 11-07 사장님 「보조 무기는 열리고 나서 행성마다 1개씩 추가로」 — 달 1 · 화성 2 · … (전: 3개 고정)   // 🔫 10-18 사장님 「무기는 3개로」 · 8종 중 3개까지 구매
         public bool WeaponFull => OwnedWeapons >= WeaponMax;

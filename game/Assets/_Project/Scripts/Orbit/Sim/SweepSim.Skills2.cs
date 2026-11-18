@@ -182,7 +182,7 @@ namespace SalvageRun.Orbit.Sim
             if (kCryst > 0 && (d.sig == 7 || d.sig == 10 && Trait == 7)) m *= 1 + 0.40 * kCryst;        // 공명 증폭
             if (kComet > 0 && d.sig == 9) m *= 1 + 0.50 * kComet;                                        // 혜성 추적
             if (kRelic > 0 && (d.sp == ancientSp || d.sp == relicSp) && d.sp >= 0) m *= 1 + 0.50 * kRelic;   // 유물 감별
-            if (kWeapVal > 0 && dmgCat >= 1 && dmgCat <= 8) m *= 1 + 0.15 * kWeapVal;                   // 무기 회수
+            if (kWeapVal > 0 && (dmgCat >= 1 && dmgCat <= 8 || dmgCat >= DmgWorm && dmgCat <= DmgNova)) m *= 1 + 0.15 * kWeapVal;   // 무기 회수 (🌌 11-18 특수 무기 포함)
             if (kHoleVal > 0 && dmgCat == 11) m *= 1 + 0.20 * kHoleVal;                                  // 블랙홀 시세
             return m;
         }

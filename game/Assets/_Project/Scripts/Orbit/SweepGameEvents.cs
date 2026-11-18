@@ -18,6 +18,7 @@ namespace SalvageRun.Orbit
         }
         void PlayEv(SwEvent e)
         {
+            if (sim.R != null && LzBoltEv(e)) return;   // 🔴 11-18 집속 광선 — 녹은 방울 · 천공광 곁가지 (번개 그림 아님)
             if (e.kind == SwEv.Bolt && sim.R != null && HoloOrigin(e.x, e.y)) { HoloExtra(e); return; }   // 🛰 11-15 홀로 포대 둘째 표적부터 — 파란 번개(테슬라와 같았다) 대신 포대 예광선
             {
                 if ((e.kind == SwEv.Laser || e.kind == SwEv.Vac || e.kind == SwEv.Shell && e.k == 0 || e.kind == SwEv.Rail || e.kind == SwEv.Bolt) && sim.R != null && !sim.R.over
@@ -182,6 +183,9 @@ namespace SalvageRun.Orbit
                     case SwEv.Orb: OrbFx(e, at); break;                              // 🔫 11-05 새 보조 무기
                     case SwEv.Whip: WhipFx(e, at); break;
                     case SwEv.Holo: HoloFx(e, at); break;
+                    case SwEv.Worm: WormFx(e, at); break;                            // 🌌 11-18 특수 무기 셋 (SweepGameFxStrange.cs)
+                    case SwEv.Stop: StopFx(e, at); break;
+                    case SwEv.Nova: NovaFx(e, at); break;
                     case SwEv.TraitFx:
                         if (e.k == 2) { Burst(at, new Color(1f, 0.85f, 0.35f), 22, 6f); OrbitSfx.Play("coin", 0.8f); shake = Mathf.Max(shake, 0.12f); }   // 🌕 월면 금고 — 금화
                         else if (e.k == 6) { var ff = OrbitFxArt.Frost; var fr = Make(ff[0], at, (float)e.v * 2 / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = fr, f = ff, fps = 18 }); OrbitSfx.PlayPitch("tick", 0.4f, 2.6f); }   // 🧊 고리 얼음 — 둘레가 언다

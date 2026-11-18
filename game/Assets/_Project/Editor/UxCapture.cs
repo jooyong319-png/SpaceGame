@@ -141,6 +141,7 @@ namespace SalvageRun.EditorTools
                 for (int k = 0; k < 5; k++) s.S.parts[k] = k;
             }
             foreach (string key in Flags) s.M.flags.Add(key);
+            foreach (string key in new[] { "b3", "st1118_form_buy", "st1118_drone_buy", "st1118_awake_buy", "st1118_small_target", "st1118_rover_bay", "st1118_form_tease", "st1118_form_condition", "st1118_one_run" }) s.M.flags.Add("dlg:" + key);   // 11-18 정비소 이야기 대사가 스킬 창을 덮지 않게
             for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
             try { PlayerPrefs.DeleteKey("orbit.cardTab"); } catch { }
             s.Preview(); Clean(g); g.hud.TestSkillsReset(); g.hud.flow = 3;
@@ -173,6 +174,8 @@ namespace SalvageRun.EditorTools
                 case 19: h.TestSkillsAll(false); SetupSkills(g, 1, true); wait = 1.5; break;
                 case 20: Shot("s25-en"); wait = 0.3; break;
                 case 21: Loc.SetLang(false); wait = 0.3; break;
+                case 22: SetupSkills(g, 2); foreach (var sid in SweepSim.StrangeNode) { int at = SweepSim.NodeAt(sid); if (at >= 0) g.sim.S.lv[at] = 1; } g.hud.TestSkillsGo("w_hub"); wait = 1.5; break;   // 11-18 특수 칸 셋 다 — 왼쪽 이름이 잘리지 않는지
+                case 23: Shot("s70-strange"); wait = 0.3; break;
                 default: return false;
             }
             return true;
@@ -255,6 +258,90 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
+        /// <summary>🌌 11-18 특수 무기 셋 (UX_OUT=strange) — 천왕성 판 · 계면까지 열림(특수 칸 3) · 장면마다 그 무기 하나만 가진다</summary>
+        static void SetupStrange(SweepGame g)
+        {
+            Loc.SetLang(false);
+            var s = new SweepSim(null, null, 151); g.sim = s;
+            int rank = SweepSim.RankOf(SweepSim.OHelio); for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
+            s.S.bill = rank + 1; s.S.billDue = 9; s.S.runs = 80; s.S.hired = true; s.S.cash = 1e9; s.S.orbit = SweepSim.OUranus; SweepSim.VoyageStart = false;
+            foreach (var (id, v) in new[] { ("c_pow", 14), ("c_rad", 6), ("c_spd", 6), ("o_wide", 4), ("w_hub", 1) }) StrL(s, id, v);
+            foreach (string key in Flags) s.M.flags.Add(key);
+            for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
+            s.Preview(); Clean(g); g.autoMode = true; g.hud.GoFlow(2);
+            log.AppendLine("strange: zone " + s.ZoneOpen + " max " + s.StrangeMax + " orbit " + s.S.orbit);
+        }
+        static void StrL(SweepSim s, string id, int v) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); else log.AppendLine("no node " + id); }
+        static void StrangeOnly(SweepSim s, int k) { for (int q = 0; q < 3; q++) StrL(s, SweepSim.StrangeNode[q], q == k ? 1 : 0); }
+        static bool StrangeTour(SweepGame g, ref double wait)
+        {
+            var s = g.sim; var h = g.hud;
+            switch (step)
+            {
+                case 0: SetupStrange(g); gfWait = 0; wait = 1.5; break;
+                case 1: Clean(g); h.Go(); if (s.R.over && ++gfWait < 8) { step--; wait = 0.5; break; } StrangeOnly(s, -1); Aim(SweepSim.EX + 60, SweepSim.EY - 40); wait = 2.5; break;
+                case 2: s.R.fuel = s.R.max = 300; StrangeOnly(s, 0); s.DebugFireStrange(0); wait = 0.55; break;   // 🕳 웜홀 — 열리고 빨아들이는 중
+                case 3: { var st = s.Strange; log.AppendLine("worm: on " + st.wOn + " suck " + st.suck.Count + " shots " + st.shots.Count); Shot("w1-worm-suck"); wait = 0.2; break; }
+                case 4: { var st = s.Strange; log.AppendLine("worm2: suck " + st.suck.Count + " shots " + st.shots.Count + " eaten " + st.wEaten); Shot("w2-worm-shots"); wait = 4.5; break; }
+                case 5: s.R.fuel = s.R.max = 300; StrangeOnly(s, 1); s.DebugFireStrange(1); g.autoMode = false; Aim(s.Strange.sX, s.Strange.sY); wait = 1.2; break;    // ⏸ 정지장 — 모이는 중
+                case 6: { var st = s.Strange; log.AppendLine("stop: on " + st.sOn + " pool " + st.sPool.ToString("0") + " left " + st.sT.ToString("0.00")); Shot("w3-stop-hold"); gfWait = 0; wait = 0.05; break; }
+                case 7: if (s.Strange.sOn && ++gfWait < 200) { step--; wait = 0.02; break; } wait = 0.06; break;
+                case 8: { var sb = new System.Text.StringBuilder("pops:"); foreach (var pp in g.pops) sb.Append(" [" + pp.text + " a" + pp.age.ToString("0.00") + " y" + pp.px.y.ToString("0") + "]"); log.AppendLine(sb.ToString()); Shot("w4-stop-release"); wait = 2.0; break; }
+                case 9: s.R.fuel = s.R.max = 300; StrangeOnly(s, 2); s.DebugFireStrange(2); Aim(s.Strange.nX + 30, s.Strange.nY); wait = 3.5; break;     // ✷ 초신성 — 부푸는 중
+                case 10: { var st = s.Strange; log.AppendLine("nova: on " + st.nOn + " eat " + st.nEat + "/" + st.nCap + " stage " + st.nStage + " left " + st.nT.ToString("0.00")); Shot("w5-nova-grow"); gfWait = 0; wait = 0.05; break; }
+                case 11: if (s.Strange.nOn && ++gfWait < 300) { step--; wait = 0.02; break; } wait = 0.05; break;
+                case 12: Shot("w6-nova-burst"); wait = 0.25; break;
+                case 13: Shot("w7-nova-ring"); g.autoMode = true; Aim(SweepSim.EX + 60, SweepSim.EY - 40); StrangeOnly(s, 0); s.S.lv[SweepSim.NodeAt(SweepSim.StrangeNode[1])] = 1; s.S.lv[SweepSim.NodeAt(SweepSim.StrangeNode[2])] = 1; wait = 6.0; break;   // 셋 다 가지고 제 시계대로
+                case 14: Shot("w8-all-run"); s.R.fuel = 0.05; wait = 3.0; break;
+                case 15: if (h.flow != 1) { log.AppendLine("forced OnRunEnd flow=" + h.flow); h.OnRunEnd(); } wait = 4.5; break;
+                case 16: { double a = 0; for (int i = 13; i <= 15; i++) a += s.R.dmgBy[i]; log.AppendLine("dmg strange " + a.ToString("0") + " worm " + s.R.dmgBy[13].ToString("0") + " stop " + s.R.dmgBy[14].ToString("0") + " nova " + s.R.dmgBy[15].ToString("0")); Shot("w9-result"); wait = 0.3; break; }
+                case 17: SweepGame.TestAim = false; s.S.offer.Clear(); s.S.salvageTickets = 0; Clean(g); h.TestSkillsReset(); h.flow = 3; wait = 1.5; break;
+                case 18: Clean(g); h.TestSkillsGo("w_worm"); wait = 0.6; break;
+                case 19: Shot("w10-skills-strange"); wait = 0.3; break;
+                case 20: SweepSim.VoyageStart = true; wait = 0.1; break;
+                default: return false;
+            }
+            return true;
+        }
+        /// <summary>🔴 11-18 집속 광선 (UX_OUT=laser) — 토성 판 · 관문 방어막(잡몹) → 청구서 갚아 관문 열림(고정) → 천공광 → 초신성이 관문 피해를 먹고 큼</summary>
+        static void SetupLaser(SweepGame g)
+        {
+            Loc.SetLang(false);
+            var s = new SweepSim(null, null, 161); g.sim = s;
+            int rank = SweepSim.RankOf(SweepSim.OSaturn); for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
+            s.S.bill = rank; s.S.billDue = 9; s.S.runs = 60; s.S.hired = true; s.S.cash = 1e9; s.S.orbit = SweepSim.OSaturn; SweepSim.VoyageStart = false;   // 청구서 한 장 모자라 관문은 방어막
+            foreach (var (id, v) in new[] { ("c_pow", 4), ("c_rad", 4), ("c_spd", 4), ("o_wide", 4), ("f_laser", 1), ("fl_a", 2), ("fl_b", 2), ("fl_c", 1), ("fl_x", 1) }) StrL(s, id, v);
+            foreach (string key in Flags) s.M.flags.Add(key);
+            for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
+            s.Preview(); Clean(g); g.autoMode = true; g.hud.GoFlow(2);
+            log.AppendLine("laser: ship " + s.Ship + " zone " + s.ZoneOpen + " ready " + s.GateReady);
+        }
+        static void LzLog(SweepSim s, string tag) { var t = s.R.lzTarget; log.AppendLine(tag + ": beaming " + s.LzBeaming + " heat " + s.LzHeat.ToString("0.00") + " halfW " + s.LzHalfW.ToString("0.0") + " gate " + (t != null && t.sig == SweepSim.GateSig) + " awk " + s.R.lzAwkT.ToString("0.0") + " ready " + s.GateReady + " rank " + s.Rank + " side " + SweepGame.DbgLzSide + " drop " + SweepGame.DbgLzDrop + " kink " + SweepGame.DbgLzKink); }
+        static void GateHeal(SweepSim s) { foreach (var d in s.R.junk) if (d.sig == SweepSim.GateSig && !d.dead) d.hp = d.max; }   // 촬영 중 관문이 깨져 다음 행성으로 가지 않게
+        static bool LaserTour(SweepGame g, ref double wait)
+        {
+            var s = g.sim; var h = g.hud;
+            switch (step)
+            {
+                case 0: SetupLaser(g); gfWait = 0; wait = 1.5; break;
+                case 1: Clean(g); h.Go(); if (s.R.over && ++gfWait < 8) { step--; wait = 0.5; break; } StrangeOnly(s, -1); Aim(SweepSim.EX + 40, SweepSim.EY - 30); wait = 2.4; break;
+                case 2: s.R.fuel = s.R.max = 300; LzLog(s, "melt"); Shot("L1-melt"); wait = 0.06; break;   // 잡몹 녹이는 중 (연달아 셋 — 표적 바뀔 때 꺾임)
+                case 3: Shot("L1-melt-b"); wait = 0.06; break;
+                case 4: Shot("L1-melt-c"); LzLog(s, "melt-c"); wait = 0.1; break;
+                case 5: SweepSim.GateBillShield = false; s.R.fuel = s.R.max = 300; { var gj = s.GateJunk; if (gj != null) Aim(gj.x, gj.y); } gfWait = 0; wait = 0.1; break;   // 관문 열림 (촬영 중만 청구서 방어막 끔 · 청구서를 바꾸면 구역이 열려 다음 행성으로 넘어간다) → 자동 고정
+                case 6: s.R.fuel = s.R.max = 300; GateHeal(s); if (++gfWait < 110) { step--; wait = 0.02; break; } wait = 0.02; break;
+                case 7: LzLog(s, "gate"); Shot("L2-gate-lock"); wait = 0.05; break;
+                case 8: s.R.lzAwkT = 3; s.R.lzHeat = SweepSim.LzHeatMax; GateHeal(s); gfWait = 0; wait = 0.02; break;   // ✨ 천공광
+                case 9: GateHeal(s); s.R.fuel = s.R.max = 300; if (++gfWait < 25) { step--; wait = 0.02; break; } LzLog(s, "awk"); Shot("L3-awaken"); wait = 0.05; break;
+                case 10: s.R.lzAwkT = 0; s.R.fuel = s.R.max = 300; GateHeal(s); { var gj = s.GateJunk; if (gj != null) Aim(gj.x, gj.y); } StrangeOnly(s, 2); { var gj = s.GateJunk; if (gj != null) gj.hp = gj.max = 8000; } gfWait = 0; wait = 0.2; break;   // 촬영용 관문 체력 (×999 층이라 한 입 단위가 너무 컸다)   // ✷ 초신성 — 관문 곁에서 관문 피해를 먹는다
+                case 11: s.R.fuel = s.R.max = 300; GateHeal(s); if (gfWait == 0) s.DebugFireStrange(2); { var st = s.Strange; if (st.nOn && st.nStage < 3 && ++gfWait < 300) { step--; wait = 0.02; break; } } wait = 0.02; break;
+                case 12: { var st = s.Strange; log.AppendLine("nova-gate: fed " + st.nGateFed.ToString("0") + " on " + st.nOn + " eat " + st.nEat + "/" + st.nCap + " stage " + st.nStage + " left " + st.nT.ToString("0.00")); Shot("L4-nova-gate"); wait = 0.45; break; }
+                case 13: Shot("L5-nova-burst"); wait = 0.3; break;
+                case 14: SweepSim.VoyageStart = true; SweepSim.GateBillShield = true; wait = 0.1; break;
+                default: return false;
+            }
+            return true;
+        }
         static void Aim(double x, double y) { SweepGame.TestAim = true; SweepGame.TestHold = false; SweepGame.TestNoFire = false; SweepGame.TestPx = new Vector2((float)x, (float)y); }
         static void Tick()
         {
@@ -263,6 +350,16 @@ namespace SalvageRun.EditorTools
             try
             {
                 double wait = 0.5; var s = g.sim; var h = g.hud;
+                if (SessionState.GetString(SubKey, "shots").StartsWith("laser"))
+                {
+                    if (!LaserTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
+                    step++; next = EditorApplication.timeSinceStartup + wait; return;
+                }
+                if (SessionState.GetString(SubKey, "shots").StartsWith("strange"))
+                {
+                    if (!StrangeTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
+                    step++; next = EditorApplication.timeSinceStartup + wait; return;
+                }
                 if (SessionState.GetString(SubKey, "shots").StartsWith("fx-fin"))
                 {
                     if (!FxTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
