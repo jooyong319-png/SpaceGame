@@ -37,6 +37,33 @@ namespace SalvageRun.Orbit
         readonly List<BossShard> bossShards = new List<BossShard>();
 
         /// <summary>👾 위 가운데 큰 HP 바 — 관문이 풀려 있을 때만 (방어막 동안은 관문 위 작은 이름표 그대로)</summary>
+        // 🧱 11-18 G 관문 균열 · 지나온 관문 — 공개 상태만 읽어 이름 옆 짧은 표 + 바 위 표시 (Sim: gateFails · GateCrackAfter/K · PassedGateFrom/K)
+        /// <summary>균열 횟수 — 최전선 관문을 못 깬 판이 GateCrackAfter 를 넘은 만큼 (판마다 체력 ×GateCrackK) · 0 이면 없음</summary>
+        int GateCracks => !sim.AbyssRun && !sim.M.endless && sim.Rank == sim.Frontier && sim.Frontier >= SweepSim.PassedGateFrom && sim.S.bill > sim.Frontier ? Math.Max(0, sim.S.gateFails - SweepSim.GateCrackAfter) : 0;
+        /// <summary>지나온 관문 — 유로파 관문부터 체력 PassedGateK 배</summary>
+        bool GatePassed => !sim.AbyssRun && !sim.M.endless && sim.Rank != sim.Frontier && sim.Rank >= SweepSim.PassedGateFrom;
+        string GateStateTag()
+        {
+            int k = GateCracks;
+            if (k > 0) return "  <size=13><color=#ffcf8a>" + Loc.T("균열") + " " + k + "</color></size>";
+            if (GatePassed) return "  <size=13><color=#9aa6b6>" + Loc.T("통과 구간") + "</color></size>";
+            return "";
+        }
+        /// <summary>바 위 — 균열은 금 간 선(횟수만큼 · 넷까지) · 지나온 관문은 바 전체를 흐리게</summary>
+        void GateStateMark(Rect bar)
+        {
+            int k = Mathf.Min(4, GateCracks);
+            for (int i = 0; i < k; i++)
+            {   // 번개 모양 금 — 위에서 아래로 세 마디
+                float cx = bar.x + bar.width * (0.18f + 0.21f * i), h = bar.height;
+                var a = new Vector2(cx, bar.y - 4); var b = new Vector2(cx + 5, bar.y + h * 0.45f); var c = new Vector2(cx - 3, bar.y + h * 0.6f); var d = new Vector2(cx + 4, bar.yMax + 4);
+                var dk = new Color(0.06f, 0.03f, 0.02f, 1f); Line(a, b, dk, 3f); Line(b, c, dk, 3f); Line(c, d, dk, 3f);
+                var lt = new Color(1f, 0.88f, 0.65f, 0.8f); Line(a + new Vector2(1.5f, 0), b + new Vector2(1.5f, 0), lt, 1f); Line(c + new Vector2(1.5f, 0), d + new Vector2(1.5f, 0), lt, 1f);
+            }
+            if (GatePassed) { GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.45f); GUI.DrawTexture(bar, white); }
+            GUI.color = Color.white;
+        }
+
         void BossBar()
         {
             var gj = sim.GateJunk; bool dying = false;
@@ -70,7 +97,7 @@ namespace SalvageRun.Orbit
             var bar = new Rect(vw / 2 - W / 2 + 30 + sx, top, W, H);   // 왼쪽 연료 바 · 돈과 안 겹치게 조금 오른쪽
             // 이름 · 잔여 체력
             if (!dying) bossNm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size> <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>";   // 막타 뒤엔 다음 관문 이름이 되므로 남겨 둔다
-            string nm = bossNm + (L == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "");
+            string nm = bossNm + (L == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "") + GateStateTag();
             Lbl(new Rect(bar.x, top - 20, W, 20), nm, label);
             Lbl(new Rect(bar.x, top - 19, W, 20), "<size=11><color=#cfc6b8>" + Loc.T("잔여 체력 ") + KNum.Fmt(Math.Max(0, Math.Ceiling(real / Math.Max(1, lines) * gj.max - 1e-3))) + "</color></size>", cost);
             // 바 — 검은 테 · 갈색 겉테 · 아래 줄(다음 색 어둡게) · 흰 잔상 · 지금 줄
@@ -82,6 +109,7 @@ namespace SalvageRun.Orbit
             GUI.color = c; GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, bar.height), white);
             if (f > 0.01f && f < 0.99f) { GUI.color = new Color(0, 0, 0, 0.7f); GUI.DrawTexture(new Rect(bar.x + bar.width * f, bar.y, 1, bar.height), white); }   // 경계 한 줄
             GUI.color = new Color(1, 1, 1, 0.25f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, 3), white);   // 윗면 빛
+            GateStateMark(bar);
             if (bossFlash > 0) { GUI.color = new Color(1, 1, 1, 0.85f); GUI.DrawTexture(bar, white); }
             // 파편
             for (int i = bossShards.Count - 1; i >= 0; i--)
@@ -157,7 +185,7 @@ namespace SalvageRun.Orbit
             float sx = b3Shake > 0 && !reduceMotion ? (Time.frameCount % 2 == 0 ? -2 : 2) : 0;
             var bar = new Rect(vw / 2 - W / 2 - 20 + sx, top, W, H);
             int Lsel = Ls[sel]; float fsel = fs[sel];
-            string nm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size> <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>" + (alive && Lsel == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "");
+            string nm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size> <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>" + (alive && Lsel == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "") + GateStateTag();
             Lbl(new Rect(bar.x, top - 20, W + 200, 20), nm, label);
             GUI.color = Color.Lerp(Color.white, col, 0.5f); GUI.DrawTexture(new Rect(bar.x - 3, bar.y - 3, bar.width + 6, bar.height + 6), white);
             GUI.color = Color.black; GUI.DrawTexture(new Rect(bar.x - 2, bar.y - 2, bar.width + 4, bar.height + 4), white);
@@ -169,6 +197,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1, 1, 1, 0.25f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * fsel, 3), white);
             }
             else { GUI.color = new Color(0.16f, 0.16f, 0.18f); GUI.DrawTexture(bar, white); }
+            GateStateMark(bar);
             if (b3Flash > 0) { GUI.color = new Color(1, 1, 1, 0.85f); GUI.DrawTexture(bar, white); }
             if (b3Fade > 0) { GUI.color = new Color(0, 0, 0, b3Fade / 0.12f * 0.6f); GUI.DrawTexture(bar, white); }
             GUI.color = Color.white;

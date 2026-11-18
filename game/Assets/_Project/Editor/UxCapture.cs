@@ -177,6 +177,47 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
+        /// <summary>🧱 11-18 G 관문 균열 · 지나온 관문 (UX_OUT=g-fin) — 토성(7)이 최전선 · 못 깬 판 4 (균열 2) · 지구부터 관문을 차례로 깨며 유로파(6, 지나온 관문) → 토성(균열)</summary>
+        static int gfWait;
+        static void SetupGateCrack(SweepGame g)
+        {
+            Loc.SetLang(false);
+            var s = new SweepSim(null, null, 131); g.sim = s;
+            int rank = 7; for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
+            s.S.orbit = SweepSim.OrbitOrder[0]; s.S.bill = rank + 1; s.S.billDue = 9; s.S.runs = 60; s.S.hired = true; s.S.cash = 1e6; s.S.gateFails = 4;
+            foreach (string key in Flags) s.M.flags.Add(key);
+            for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
+            s.Preview(); Clean(g); g.autoMode = false; g.hud.GoFlow(2);
+            log.AppendLine("gate: frontier " + s.Frontier + " fails " + s.S.gateFails);
+        }
+        static bool GateTour(SweepGame g, ref double wait)
+        {
+            var s = g.sim; var h = g.hud;
+            switch (step)
+            {
+                case 0: SetupGateCrack(g); gfWait = 0; wait = 1.5; break;
+                case 1: Clean(g); h.Go(); log.AppendLine("go: over " + s.R.over + " modal " + h.ModalUp + " flow " + h.flow); if (s.R.over && ++gfWait < 8) { step--; wait = 0.5; break; } SweepGame.TestAim = true; SweepGame.TestNoFire = true; SweepGame.TestPx = new Vector2((float)SweepSim.EX, (float)SweepSim.EY - 200); gfWait = 0; wait = 2.5; break;
+                case 2:   // 관문을 하나씩 깨며 유로파까지 (최전선 아님 · 지나온 관문)
+                    s.R.fuel = s.R.max = 900;
+                    if (s.Rank < 6) { if (s.DebugBreakGate()) gfWait = 0; if (++gfWait < 80) { step--; } wait = 0.6; break; }
+                    wait = 2.5; break;
+                case 3: log.AppendLine("passed: rank " + s.Rank + " ready " + s.GateReady + " max " + s.GateMax); Shot("g1-gate-passed"); wait = 0.3; break;
+                case 4: s.R.fuel = s.R.max = 900; s.DebugBreakGate(); gfWait = 0; wait = 0.6; break;
+                case 5: s.R.fuel = s.R.max = 900; if (s.Rank < 7 && ++gfWait < 80) { if (s.GateJunk != null && s.Rank == 6) s.DebugBreakGate(); step--; wait = 0.6; break; } wait = 3.0; break;
+                case 6: log.AppendLine("crack: rank " + s.Rank + " frontier " + s.Frontier + " fails " + s.S.gateFails + " ready " + s.GateReady); Shot("g2-gate-crack"); wait = 0.3; break;
+                case 7: SweepGame.TestAim = false; SweepGame.TestNoFire = false; SetupSkills(g, 2); wait = 1.5; break;
+                case 8: Clean(g); h.TestSkillsGo("mg_push"); wait = 0.6; break;
+                case 9: Clean(g); wait = 0.3; break;
+                case 10: Shot("g3-skills-group"); wait = 0.3; break;
+                case 11: Clean(g); h.TestSkillsGo("w_orb_u"); wait = 0.6; break;
+                case 12: Shot("g4-skills-weapon"); wait = 0.3; break;
+                case 13: Clean(g); h.TestSkillsAll(true); wait = 0.6; break;
+                case 14: Shot("g5-skills-all"); wait = 0.3; break;
+                case 15: h.TestSkillsAll(false); wait = 0.3; break;
+                default: return false;
+            }
+            return true;
+        }
         static void Aim(double x, double y) { SweepGame.TestAim = true; SweepGame.TestHold = false; SweepGame.TestNoFire = false; SweepGame.TestPx = new Vector2((float)x, (float)y); }
         static void Tick()
         {
@@ -185,6 +226,11 @@ namespace SalvageRun.EditorTools
             try
             {
                 double wait = 0.5; var s = g.sim; var h = g.hud;
+                if (SessionState.GetString(SubKey, "shots").StartsWith("g-fin"))
+                {
+                    if (!GateTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
+                    step++; next = EditorApplication.timeSinceStartup + wait; return;
+                }
                 if (SessionState.GetString(SubKey, "shots").StartsWith("skills"))
                 {
                     if (!SkillsTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }

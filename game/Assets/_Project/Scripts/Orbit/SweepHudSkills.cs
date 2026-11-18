@@ -527,7 +527,7 @@ namespace SalvageRun.Orbit
                 case CSt.Buy: GUI.color = SkAmber; GUI.DrawTexture(new Rect(ix, sy0 + 5, 9, 9), white); GUI.color = Color.white; break;
                 case CSt.Cash: GUI.color = new Color(1, 1, 1, 0.75f); OrbIco(ix, sy0 + 3, 11); GUI.color = Color.white; break;
                 case CSt.Core: CoreIco(ix - 1, sy0 + 1, 15); break;
-                case CSt.Done: Line(new Vector2(ix, sy0 + 10), new Vector2(ix + 4, sy0 + 14), scol, 2.5f); Line(new Vector2(ix + 3, sy0 + 14), new Vector2(ix + 11, sy0 + 4), scol, 2.5f); break;
+                case CSt.Done: { GUI.color = scol; int[] cy = { 2, 3, 4, 3, 2, 1, 0 }; for (int q = 0; q < 7; q++) GUI.DrawTexture(new Rect(ix + q * 1.7f, sy0 + 5 + cy[q] * 1.7f, 2.4f, 2.4f), white); GUI.color = Color.white; break; }   // 도트 체크 (Line 은 그룹 안에서 자리가 어긋났다)
                 default: Padlock(new Vector2(ix + 1, sy0 + 3), 1.4f, scol); break;
             }
         }
@@ -589,9 +589,9 @@ namespace SalvageRun.Orbit
                     string lvq = sim.S.lv[q] + "/" + SweepSim.Nodes[q].max;
                     float lw = skR.CalcSize(new GUIContent(lvq)).x;
                     GUI.color = qs == CSt.Planet || qs == CSt.Parent ? new Color(1, 1, 1, 0.55f) : Color.white;
-                    Lbl(new Rect(rr.x + 6, rr.y + 2, rr.width - lw - 30, 18), Fit("<color=#" + (on ? "ffdf95" : "c8d3e0") + ">" + SkNodeName(q) + "</color>", 13, rr.width - lw - 30, skL, 13), skL);
+                    Lbl(new Rect(rr.x + 6, rr.y + 2, rr.width - lw - 36, 18), Fit("<color=#" + (on ? "ffdf95" : "c8d3e0") + ">" + SkNodeName(q) + "</color>", 13, rr.width - lw - 36, skL, 13), skL);
                     GUI.color = Color.white;
-                    GUI.color = SkStCol(qs); GUI.DrawTexture(new Rect(rr.xMax - lw - 18, rr.y + 8, 6, 6), white); GUI.color = Color.white;
+                    SkStIcon(qs, rr.xMax - lw - 24, rr.y + 1);   // 카드와 같은 모양 표시
                     Lbl(new Rect(rr.xMax - lw - 6, rr.y + 2, lw + 4, 18), "<color=#a9b6c6>" + lvq + "</color>", skR);
                     if (!modal && Bt(rr, GUIContent.none, GUIStyle.none)) { skChild = q; skFocus = 2; OrbitSfx.Play("tick", 0.35f); }
                     y += 23; skDetailN++;
@@ -797,9 +797,9 @@ namespace SalvageRun.Orbit
                         if (rr.yMax < 0 || rr.y > lr.height) continue;
                         var qs = sim.NodeCardSt(q); bool h = rr.Contains(ev.mousePosition);
                         if (h) { GUI.color = new Color(0.12f, 0.18f, 0.27f); GUI.DrawTexture(rr, white); GUI.color = Color.white; }
-                        GUI.color = SkStCol(qs); GUI.DrawTexture(new Rect(rr.x + 2, rr.y + 7, 6, 6), white); GUI.color = Color.white;
+                        SkStIcon(qs, rr.x + 2, rr.y);
                         string lv = sim.S.lv[q] + "/" + SweepSim.Nodes[q].max; float lw = skR.CalcSize(new GUIContent(lv)).x;
-                        Lbl(new Rect(rr.x + 13, rr.y + 1, rr.width - lw - 20, 18), Fit("<color=#" + (qs == CSt.Planet || qs == CSt.Parent ? "7d8a9c" : "e0e7ed") + ">" + SkNodeName(q) + "</color>", 13, rr.width - lw - 20, skL, 13), skL);
+                        Lbl(new Rect(rr.x + 19, rr.y + 1, rr.width - lw - 26, 18), Fit("<color=#" + (qs == CSt.Planet || qs == CSt.Parent ? "7d8a9c" : "e0e7ed") + ">" + SkNodeName(q) + "</color>", 13, rr.width - lw - 20, skL, 13), skL);
                         Lbl(new Rect(rr.xMax - lw - 4, rr.y + 1, lw + 2, 18), "<color=#8b9ab0>" + lv + "</color>", skR);
                         if (Bt(rr, GUIContent.none, GUIStyle.none)) { skAllOpen = false; SkGo(c); if (c.Multi) skChild = q; OrbitSfx.Play("tick", 0.45f); }
                     }
