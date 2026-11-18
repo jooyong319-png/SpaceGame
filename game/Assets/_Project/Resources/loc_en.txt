@@ -1094,7 +1094,6 @@ anc|「*내일 1면 고르기*」를 누르면 다음 출동 때 어느 기사�
 anc|…사실 제보 하나를 받았는데요. 케슬러 발사 위성이 *수명보다 훨씬 일찍* 부서진대요. 확인되면 꼭 1면에 싣고 싶어요.	anc|…Actually, I got a tip. Kessler Launch satellites are breaking down *much sooner than rated*. If it checks out, I want it on the front page.
 yoon|손을 떼면 안 쏘고 연료도 덜 닳아. 가만히 있어도 조금씩은 닳지만.	yoon|Let go and it stops firing and burns less. It still drains a little even when idle.
 yoon|그러니까 *뭉친 데*를 골라서 쏴. 같은 연료로 더 많이 부수는 게 실력이야.	yoon|So aim at *clusters*. Breaking more with the same fuel — that's skill.
-yoon|왼쪽 단추를 *누르고 있는 동안* 쏴. 전탄 발사는 한 번에 연료를 크게 먹고.	yoon|It fires *while you hold* the left button. Full Salvo burns a big chunk at once.
 anc|방금 왼쪽에서 흘러온 건 *연료 보급선*이에요.	anc|That thing drifting in from the left is a *fuel supply ship*.
 anc|연료통을 부수면 연료가 차요. 판이 그만큼 길어지죠.	anc|Break the fuel canister to refuel. Your run gets that much longer.
 anc|오른쪽 위 *충돌 사고* 보셨죠? 위성끼리 부딪쳐 파편 서른 개가 한꺼번에 쏟아져요.	anc|See the *collision* top right? Satellites crashed and thirty shards spilled out at once.
@@ -2702,7 +2701,6 @@ AUTO 켬 · V 로 끔	AUTO on · V to turn off
 <size=12><color=#bff4ff>청산 출동 · 끝까지</color></size>	<size=12><color=#bff4ff>Clearance run · to the end</color></size>
  도착 필요	 arrival needed
 </color> <color=#8a93a3>· 마지막 행성 · 한도 없음</color></size>	</color> <color=#8a93a3>· final planet · no limit</color></size>
-앞 행성부터	Previous planet first
 <color=#ff9b8f>목성 도착 뒤 · 외행성 면허</color>	<color=#ff9b8f>After reaching Jupiter · outer planet license</color>
 열림 · 이미 개방됨	Open · Already unlocked
 주포 보유	Main gun owned
@@ -3192,12 +3190,8 @@ yoon|여섯 장째 갚는 분한테 반말하기가 좀 그러네요.	yoon|Feels
 드론이 부순 잔해 값	Drone debris value
 연쇄 보상 최대	Chain reward cap
 잔해 피해 ×1.27씩 · 관문 ×1.04	Debris damage ×1.27 each · Gate ×1.04
-잔해 피해 ×1.27씩 · 관문 ×1.04	Debris damage ×1.27 each · Gate ×1.04
-잔해 피해 ×1.28씩 · 관문 ×1.05	Debris damage ×1.28 each · Gate ×1.05
 잔해 피해 ×1.28씩 · 관문 ×1.05	Debris damage ×1.28 each · Gate ×1.05
 잔해 피해 ×1.29씩 · 관문 ×1.06	Debris damage ×1.29 each · Gate ×1.06
-잔해 피해 ×1.29씩 · 관문 ×1.06	Debris damage ×1.29 each · Gate ×1.06
-잔해 피해 ×1.3씩 · 관문 ×1.07	Debris damage ×1.3 each · Gate ×1.07
 잔해 피해 ×1.3씩 · 관문 ×1.07	Debris damage ×1.3 each · Gate ×1.07
 잔해 피해 ×1.31씩 · 관문 ×1.08	Debris damage ×1.31 each · Gate ×1.08
 공격 때 가끔 블랙홀 · 잔해를 삼킨 뒤 폭발 · 확률 첫 3% · 단계마다 +0.2%	Sometimes opens a black hole on attack · swallows debris, then explodes · chance 3% first · +0.2% per level
@@ -3325,3 +3319,121 @@ Tab 구역 · Q E 탭 · 방향키 카드 · Enter 구매	Tab area · Q E tabs �
 왼쪽은 *지금 빌드*와 돈. *투자 가능액*까지는 써도 청구서가 버틴다.	Left is your *build* and cash. Spend up to *Free to spend* and the bill still holds.
 위 *여섯 탭*이 갈래야. 먼 행성에 닿을수록 탭과 카드가 열린다.	The *six tabs* up top are the branches. Farther planets open more tabs and cards.
 더 먼 행성 {0}장 · 도착하면 공개	{0} more on farther planets · revealed on arrival
+
+# Story 1118
+yoon|케슬러 금융 윤 대리, 네 청소선 할부 담당이다.	yoon|I am Deputy Yoon from Kessler Finance, handling your ship installments.
+yoon|청구서는 열다섯 장이고 대출로 빌린 돈은 따로 갚아야 한다.	yoon|There are fifteen bills, and any loans must be repaid separately.
+yoon|같은 배와 같은 조건으로 도장만 새로 받는다.	yoon|Same ship and terms; I just need a fresh signature.
+yoon|사은품은 이번에도 공짜 복권 세 장이다.	yoon|The welcome gift is three free lottery tickets again.
+yoon|연료비는 끝났고 다음은 첫 할부금이다.	yoon|Fuel is paid for; the first installment comes next.
+go|드론 두 대는 예약만 했고 아직은 네 손으로 벌 차례다.	go|Two drones are only reserved; for now, your own hands do the earning.
+yoon|첫 할부금 다음은 궤도 사용료다.	yoon|The orbital access fee comes after your first installment.
+yoon|궤도 사용료 납부로 주포 형태 개조가 허가됐다.	yoon|Payment of the orbital access fee has authorized main gun form modifications.
+anc|케레스 광구의 담보권자도 케슬러 금융입니다.	anc|Kessler Finance holds the collateral rights to the Ceres mines too.
+yoon|대표님, 앞으로는 제가 그렇게 부르겠습니다.	yoon|From now on, I will address you as the company owner.
+yoon|저희 그룹은 쓰레기를 만들 때도 치울 때도 돈을 법니다.	yoon|Our group profits both from making debris and from clearing it.
+anc|대표님 회사의 법인세 납부도 기사에 남깁니다.	anc|Your company's tax payment will go into the paper too.
+anc|케슬러가 취재를 막아도 확인한 기록은 남깁니다.	anc|Even if Kessler blocks us, we will preserve the verified records.
+yoon|조용히 갚으라는 상부의 말을 전달합니다.	yoon|I am passing on management's instruction to keep paying quietly.
+go|발사 기록 칩은 찾았으니 공개 여부는 네가 정하면 된다.	go|I found the launch record chip; you decide whether to release it.
+yoon|대표님, 이번 귀환 요청은 제 개인적인 부탁입니다.	yoon|I am asking you to come back as a personal request.
+yoon|청소선 소유자는 이제 주식회사 궤도 청소부입니다.	yoon|The salvage ship now belongs to Orbit Sweeper Inc.
+go|이제 이 배가 잘되면 네 덕이다.	go|From now on, this ship's success is your doing.
+yoon|광구 임차료까지 받았으니 다음은 보험료다.	yoon|The mine lease is paid; insurance is next.
+anc|발사와 보험과 금융이 같은 건물에 있습니다.	anc|Launch, Insurance and Finance all share one building.
+yoon|운송 면허료 납부를 확인했습니다.	yoon|Your transport license fee has been paid.
+go|오늘은 작은 조각 열 개부터 주우면 된다.	go|Start with ten small scraps today.
+go|이번엔 금고 하나에 조준을 모으면 된다.	go|This time, focus your aim on one vault.
+go|화성부터 궤도 포격을 살 수 있지만 주포 형태는 청구서 세 장 뒤다.	go|Mars opens Orbital Strike purchases, but main gun forms require three paid bills.
+anc|저 탐사차에도 케슬러 발사 상표가 보입니다.	anc|That rover bears the Kessler Launch label too.
+go|이제 네 손에 맞춘 주포로 벌 차례다.	go|Now earn your keep with a main gun fitted to your hands.
+go|전자 채찍도 열렸으니 보조 무기 자리를 살펴보면 된다.	go|Arc Whip is now available, so check your sub-weapon slots.
+anc|광석에 붙은 담보 번호도 영상에 남겼습니다.	anc|I have recorded the collateral number on the ore as well.
+go|예약했던 드론이 왔으니 작은 조각부터 맡기면 된다.	go|The reserved drones are here; let them handle the small scraps first.
+go|포격이 떨어진 자리에 일감이 한꺼번에 줄었다.	go|That strike cleared a whole patch of work at once.
+go|블랙홀이 열린 자리부터 지켜보면 된다.	go|Watch the spot where the black hole opened.
+go|채찍이 닿은 무리 쪽으로 조준을 이어 가면 된다.	go|Keep aiming through the cluster touched by the whip.
+yoon|전탄 발사에는 추가 연료가 들지 않는다.	yoon|Full Salvo costs no additional fuel.
+go|케레스에 닿았으니 기뢰도 고를 수 있다.	go|Reaching Ceres lets you choose Mines too.
+go|저 보급 기지에서 연료부터 챙기면 된다.	go|Pick up fuel from that supply base first.
+go|기뢰가 터진 자리까지 네 일터가 넓어졌다.	go|Your worksite now reaches the spot where that mine burst.
+anc|추심선이 잔해를 버리는 영상도 확보했습니다.	anc|We have footage of a collection ship dumping debris too.
+go|각성 장치는 달았으니 이제 게이지가 찰 차례다.	go|The awakening upgrade is fitted; now its gauge needs to fill.
+go|방금 그 한 번이 네 주포의 각성이다.	go|That burst was your main gun awakening.
+anc|얼음 속 금고에도 담보 번호가 남아 있습니다.	anc|Even the vaults in the ice still carry collateral numbers.
+go|고리까지 왔으니 네 장비가 맡을 일이 더 많아졌다.	go|At the rings, your equipment has more work to take on.
+go|저 구름 안의 연료도 누군가의 청구서가 된다.	go|Even the fuel in that cloud becomes somebody's bill.
+anc|금고에 든 것은 돈보다 담보 서류가 많았습니다.	anc|The vaults held more collateral papers than money.
+yoon|이 거리에서도 계약을 지키고 계십니다.	yoon|You are keeping the contract even at this distance.
+anc|회의록에는 쓰레기가 늘수록 대출도 는다고 적혀 있습니다.	anc|The minutes say that more debris means more loans.
+anc|추심선 선장도 회사의 투기 지시를 증언했습니다.	anc|A collection ship captain has testified about the company's dumping orders too.
+go|여기까지 고친 배니 마지막까지 손을 놓지 않으면 된다.	go|You have kept this ship running this far; stay with it to the end.
+go|압력이 뒤집힌 지금이 전탄을 쓸 때다.	go|With pressure reversed, now is the time for Full Salvo.
+go|이제 청구서 한 장과 남은 대출을 확인할 차례다.	go|Now check the last bill and any outstanding loan.
+go|방금 맞춘 조준으로 마지막 일감을 정리하면 된다.	go|Use that calibrated aim to clear the last work.
+yoon|청구서는 끝났고 대출 잔액만 남았습니다.	yoon|All bills are paid; only the loan balance remains.
+yoon|이번 출동은 채권자의 지시가 아닙니다.	yoon|This sortie is not an order from your creditor.
+yoon|연료비를 냈으니 이제 첫 관문의 방어막이 풀렸다.	yoon|Fuel is paid, so the first gate's shield is down.
+yoon|궤도 사용료 납부 뒤 주포 형태 개조 허가가 나온다.	yoon|Main gun form modifications are authorized after the orbital access fee is paid.
+go|주포 형태는 화성과 청구서 세 장이 조건이다.	go|Main gun forms require reaching Mars and paying three bills.
+go|지금은 궤도 사용료만 보고 한 판씩 채우면 된다.	go|For now, work toward the orbital access fee one run at a time.
+yoon|저 폐우주정거장이 달로 가는 길을 막고 있다.	yoon|That abandoned station blocks the route to the Moon.
+go|저 착륙선도 처음엔 누군가의 새 배였다.	go|That lander was somebody's new ship once.
+go|저 엘리베이터를 치우면 광맥으로 가는 길이다.	go|Clear that elevator and the ore fields lie ahead.
+anc|저 채굴기에도 같은 금융사의 담보 번호가 있습니다.	anc|That mining rig carries the same finance company's collateral number.
+go|돈 받던 거점도 멈추면 우리가 치울 고철이다.	go|Once it stops, even a toll-taking outpost becomes our scrap to clear.
+anc|두 동강 난 화물선에도 청구서는 한 장 더 붙었습니다.	anc|Even a ship split in two has another bill attached.
+go|얼음 파던 배가 이제는 길을 막은 얼음 신세다.	go|The ship that drilled ice is now another frozen obstacle.
+yoon|대표님 앞을 막은 것은 저 얼음 요새입니다.	yoon|That ice fortress is what stands in your way.
+anc|연료를 팔던 플랫폼이 마지막까지 통행을 막습니다.	anc|The platform that sold fuel still blocks passage to the end.
+go|저 모선 너머도 네가 벌어 놓은 항로다.	go|Beyond that mothership lies more of the route you have earned.
+yoon|폭풍 관측소 세 곳이 길을 막고 있습니다.	yoon|Three storm observatories are blocking the route.
+anc|저 탐사선 너머에서도 기록을 계속 받겠습니다.	anc|We will keep receiving your records beyond that probe.
+go|저 기지의 매듭은 계약서보다 눈에 잘 보인다.	go|That station's knots are easier to see than the ones in a contract.
+yoon|보이저 너머에는 더 이상 관문이 없습니다.	yoon|There are no more gates beyond Voyager.
+yoon|압류 딱지가 붙은 잔해를 부수면 빚이 줄어든다.	yoon|Breaking debris with seizure tags reduces your debt.
+anc|궤도 청소부가 자기 배로 마지막 청산 작업을 마쳤습니다.	anc|Orbit Sweeper has finished the final cleanup in its own ship.
+yoon|다음에는 금융 창구 밖에서 뵙겠습니다.	yoon|Next time, I will see you outside the finance office.
+go|만든 지 일 년도 안 된 물건이 벌써 고철이다.	go|It is already scrap before its first year is up.
+yoon|사은품은 공짜 복권 세 장이다.	yoon|Your welcome gift is three free lottery tickets.
+yoon|출동하면 자동으로 쏘고 V를 누르면 직접 쏠 수 있다.	yoon|Sorties use automatic fire; press V to fire manually.
+yoon|첫 청구서는 연료비다.	yoon|The first bill is for fuel.
+yoon|출동은 지구에서 시작한다.	yoon|Each sortie starts at Earth.
+yoon|출동 전에 정비고부터 둘러보면 된다.	yoon|Visit the hangar before launching.
+go|정비고에서 주포와 보조 무기를 키운다.	go|Upgrade your main gun and sub-weapons in the hangar.
+go|카드를 고르고 구매를 누르면 된다.	go|Select a card and press Purchase.
+go|궤도 포격은 화성에서 구매가 열린다.	go|Orbital Strike becomes available at Mars.
+go|전자 채찍은 소행성대에서 구매가 열린다.	go|Arc Whip becomes available in the Asteroid Belt.
+go|기뢰는 케레스에서 구매가 열린다.	go|Mines become available at Ceres.
+yoon|주포를 쏘거나 기다리는 동안 연료가 줄어든다.	yoon|Fuel drains while firing the main gun or waiting.
+anc|궤도일보 서 기자입니다.	anc|I am Reporter Seo from the Orbital Daily.
+anc|조종실 오른쪽 위 모니터에서 지난 기사를 볼 수 있습니다.	anc|Read past articles on the upper-right cockpit monitor.
+yoon|관문을 부수면 다음 행성으로 간다.	yoon|Destroy the gate to reach the next planet.
+yoon|방어막은 표시된 청구서를 내면 풀린다.	yoon|Pay the displayed bill to remove the shield.
+yoon|관문은 직접 겨눠야 잘 부서진다.	yoon|Aim directly at gates to break them efficiently.
+yoon|첫 돌파 보상은 코어 두 개와 인양권이다.	yoon|The first clear rewards two cores and salvage.
+yoon|관문을 무너뜨려 {P} 항로가 열렸다.	yoon|Destroying the gate opened the route to {P}.
+yoon|먼 행성일수록 잔해 값과 관문 체력이 오른다.	yoon|Distant planets have more valuable debris and tougher gates.
+yoon|번 오르브는 정비고에서 쓰면 된다.	yoon|Spend your earned orbs in the hangar.
+yoon|다음 청구서에 낼 몫은 남겨 둬야 한다.	yoon|Keep enough for the next bill.
+go|떠돌이 상인은 두 판 동안 머문다.	go|The traveling merchant stays for two sorties.
+go|고물상에서 배에 맞는 부품을 고르면 된다.	go|Choose parts for your ship at the junk shop.
+go|관문 폭약은 다음 출동의 관문 피해를 높인다.	go|Gate explosives boost gate damage on the next sortie.
+go|보급품은 다음 출동에 자동으로 쓰인다.	go|Supplies are used automatically on the next sortie.
+yoon|부서진 조각이 옆 잔해를 부수면 연쇄다.	yoon|A chain occurs when fragments break nearby debris.
+yoon|연쇄가 길수록 잔해 값에 배수가 붙는다.	yoon|Longer chains multiply debris value.
+anc|연료 보급선의 연료통을 부수면 연료가 찹니다.	anc|Break the supply ship fuel tanks to refill fuel.
+anc|충돌 사고의 파편이 흩어지기 전에 모인 곳을 쏘면 됩니다.	anc|Shoot the collision fragments before they scatter.
+anc|파편 폭풍에서는 화물선이 지나가는 길을 겨누면 됩니다.	anc|Aim along the cargo ship path during a debris storm.
+anc|금고 호송대가 지나가기 전에 금고를 부수면 됩니다.	anc|Break the vaults before the convoy passes.
+anc|대충돌로 나온 폭탄 위성이 터지면 주변 잔해도 부서집니다.	anc|Exploding bomb satellites from a major collision break nearby debris.
+anc|대충돌로 나온 파편이 모인 곳을 쏘면 연쇄가 붙습니다.	anc|Shoot clustered fragments from a major collision to start a chain.
+추천 카드를 고르고 아래 구매를 누르면 된다.	Select a recommended card and press Purchase below.
+노란 틀이 붙은 칸은 누르면 바로 산다.	Click a yellow-bordered node to buy it.
+오르브가 모이면 다음 칸에 노란 틀이 붙는다.	The next node gains a yellow border when you have enough orbs.
+투자 가능액은 청구서 몫을 남긴 돈이다.	Investable funds exclude money reserved for the bill.
+계열 점수는 3점과 6점과 9점마다 보너스가 붙는다.	Family scores grant bonuses at 3, 6 and 9 points.
+먼 행성에 닿을수록 탭과 카드가 열린다.	Reaching distant planets unlocks tabs and cards.
+관문을 깨면 한 줄에 더 많은 칸을 살 수 있다.	Breaking gates lets you buy more nodes per row.
+다 봤으면 오른쪽 탭으로 나가면 된다.	Use the right tab to leave when ready.
+go|안 깨지는 로켓은 두고 작은 조각으로 연료비부터 벌면 된다.	go|Leave the stubborn rockets and earn fuel money from small scraps.
