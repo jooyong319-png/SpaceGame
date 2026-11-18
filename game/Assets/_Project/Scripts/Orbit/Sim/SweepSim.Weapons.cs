@@ -1037,6 +1037,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
             S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
             if (Rank == Frontier) foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateEndHp += g.hp;
+            if (Rank == Frontier && !AbyssRun && !M.endless && r.gateStartHp > 0 && r.gateEndHp > 0 && S.gateMax > 0 && ++S.gateFails > GateCrackAfter) { S.gateMax = Math.Max(1, S.gateMax * GateCrackK); S.gateLines = 0; }   // 11-18 E 관문 균열 — 못 깬 판이 2번을 넘으면 판마다 체력 25%씩 (설계 §6.4 「같은 관문에서 성장 없이 3출동 넘게 막히지 않게」 · 후반 관문을 올려도 영구 벽 없음)
             PurchaseOptions(out r.affordableEnd, out r.cheapestEnd);
             AdvanceExpedition(r);
             Audit("run_end", r.Earned, "interest=" + r.interest.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";towCount=" + r.towCollected + ";towValue=" + r.towValue.ToString(System.Globalization.CultureInfo.InvariantCulture));

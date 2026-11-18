@@ -53,6 +53,7 @@ namespace SalvageRun.Orbit.Sim
         public int shopSale = -1, nFuel, nDmg, nVal; public bool freeRoll = true;
         public bool merchantDue; public int merchantStay, nGate, nVolley, shopDone, shopV = 1; public double shopGateLeft = -1;   // 🧳 11-15 가게 개선 — 다음 판 끝에 상인 도착 · 남은 정비 화면 수 · 보급(관문 폭약 % · 전탄 축전지) · 산 칸(비트) · 가게 판(0 = 옛 저장 → ShopMigrate) · 지난 판 최전선 관문 남은 체력
         public double runAvg; public int rolls;
+        public int gateFails;   // 11-18 E 최전선 관문을 못 깬 판 수 (관문 균열 · SweepSim.Weapons.cs 판 끝)
         public double gateFrac = 1, gateMax, dmgAvg; public int gateNext, gateLines, gateDown, gateDownAt = -1;   // 👾 gateDown = 관문 셋 중 깬 것(비트) · gateDownAt = 그 기록의 관문 순위   // 👾 gateLines = HP 바 줄 수 (관문이 뜰 때 정함)   // gateMax = 이 관문 체력(처음 뜰 때 정한다) · dmgAvg = 판당 준 피해 평균                           // 🛰 관문 — 남은 체력(판을 넘어 남는다) · 부순 판이 끝나면 열 행성 (09-26)                                   // 💰 최근 판당 수입(가게 값 기준) · 이번 판 새로고침 횟수 (09-26)
         public bool genPick;                                                   // 🌳 11-10 강화 방향에서 보조 무기를 고름 (주포는 t_main 을 산 것)
         public int gateBalanceVersion;

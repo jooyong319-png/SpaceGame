@@ -146,11 +146,16 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Pop, EX, EY, 0, 3, "★ " + TraitName[tr]);                        // 알림줄
         }
 
+        /// <summary>11-18 E 봇 측정 — 대적점 안 · 돌풍 중 처치가 한 판에 TraitUseN 개면 그 기믹을 한 번 써먹은 것 (판마다 한 번)</summary>
+        public static int DbgSpot, DbgGust; public const int TraitUseN = 5;
+        int spotKills, gustKills; SweepRun traitRun;
+        void TraitUse(ref int n, ref int dbg) { if (traitRun != R) { traitRun = R; spotKills = gustKills = 0; } if (++n == TraitUseN) dbg++; }
         // 값 배율 — 부술 때 (Kill 이 부른다)
         double TraitMult(Junk d)
         {
             double m = d.sig == 2 ? 3 : d.sig == 3 ? 5 : d.sig == 9 ? 4 : 1;
-            if (InSpot(d)) m *= SpotValK;   // 🌳 11-13 대적점 증폭 (기본 ×2)
+            if (InSpot(d)) { m *= SpotValK; TraitUse(ref spotKills, ref DbgSpot); }   // 🌳 11-13 대적점 증폭 (기본 ×2)
+            else if (GustOn) TraitUse(ref gustKills, ref DbgGust);   // 11-18 E 돌풍 중 처치
             m *= SkTraitMult(d);   // 🌳 11-13 행성 테마 값 칸
             return m;
         }

@@ -42,7 +42,7 @@ namespace SalvageRun.Orbit.Sim
             switch (tr)
             {
                 case 10:   // 오르트 — 중력 매듭: 12초마다 5초 · 그 안에서 블랙홀이 터지면 5초간 관문 피해 ×1.3
-                    if (r.knotLeft > 0) r.knotLeft -= dt;
+                    if (r.knotLeft > 0) { r.knotLeft -= dt; if (r.knotLeft < 0.1 && r.holding) { double kx = r.hx - r.knotX, ky = r.hy - r.knotY; if (kx * kx + ky * ky <= KnotR * KnotR) r.knotLeft = 0.1; } }   // 11-18 E 매듭 안에서 연 블랙홀이 터질 때까지 매듭 유지 (블랙홀 3초 · 매듭 5초라 늦게 연 것은 닫힌 뒤 터져 봇 성공 4/20)
                     else if ((r.knotT -= dt) <= 0) { r.knotT = 12; r.knotLeft = 5; FreeSpot(out r.knotX, out r.knotY); Emit(SwEv.Pop, r.knotX, r.knotY - 30, 0, 3, Loc.T("★ 중력 매듭 · 여기서 블랙홀")); }
                     break;
                 case 11:   // 태양권 계면 — 압력 반전: 14초 주기 · 2초 예고 → 3초 · 그때 전탄을 시작하면 그 전탄 ×1.6

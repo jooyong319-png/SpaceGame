@@ -40,7 +40,7 @@ static partial class Timeline
         public readonly Dictionary<string,double> economy = new Dictionary<string,double>();
         int auditSeq, dropRun;
         double runDrops;
-        double t0, gross0, kept0, cash0, boundaryD, lastCash;
+        double t0, gross0, kept0, cash0, boundaryD, lastCash; int spot=SweepSim.DbgSpot, gust=SweepSim.DbgGust;
         int lastOrbit = -1;
         int boundaryForm, knot, rev, cal, awk;
         readonly double[] damage = new double[SweepSim.DmgCatN];
@@ -114,6 +114,7 @@ static partial class Timeline
             if(s.R.awakenCount>awk) Mark("awaken","trigger","awakenCount 증가: 피해 귀속은 미측정");
             awk=s.R.awakenCount;
             if(SweepSim.DbgKnot>knot) Success("trait:10","DbgKnot 증가");
+            if(SweepSim.DbgSpot>spot) Success("trait:5","DbgSpot: 대적점 안 한 판 5처치"); if(SweepSim.DbgGust>gust) Success("trait:8","DbgGust: 돌풍 중 한 판 5처치"); spot=SweepSim.DbgSpot; gust=SweepSim.DbgGust;   // 11-18 E
             if(SweepSim.DbgRevVolley>rev) Success("trait:11","DbgRevVolley 증가");
             if(SweepSim.DbgCal>cal) Success("trait:12","DbgCal 증가");
             knot=SweepSim.DbgKnot; rev=SweepSim.DbgRevVolley; cal=SweepSim.DbgCal;
