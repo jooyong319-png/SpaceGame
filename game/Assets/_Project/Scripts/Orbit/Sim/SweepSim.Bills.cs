@@ -76,27 +76,27 @@ namespace SalvageRun.Orbit.Sim
         public struct Story { public string id, kind, head, body; }
         public static readonly Story[] Stories =
         {
-            new Story { id = "first_run", kind = "us", head = Loc.T("폐업 청소업체, 새 주인 찾아"), body = Loc.T("궤도 청소부가 문을 닫은 지 석 달. 녹슨 청소선 한 척과 두툼한 할부 계약서가 새 주인에게 넘어갔다. 채권자 칸에는 낯익은 이름이 찍혀 있다. 케슬러 금융이다. 새 사장은 「일단 연료비부터」라고만 말했다.") },
-            new Story { id = "bill1", kind = "us", head = Loc.T("중고 드론 두 대, 청소선에 실려"), body = Loc.T("「줍는 건 드론, 돈 버는 건 사람」. 드론을 판 중고상의 말이다. 드론은 한 방에 부서지는 작은 조각만 줍는다. 단단한 건 여전히 집게 몫이다.") },
+            new Story { id = "first_run", kind = "us", head = Loc.T("폐업한 청소선이 새 주인을 맞았다."), body = Loc.T("폐업한 궤도 청소부의 배와 할부 계약서가 새 주인에게 넘어갔다.") },
+            new Story { id = "bill1", kind = "us", head = Loc.T("청소업체가 중고 드론 두 대를 예약했다."), body = Loc.T("드론은 아직 인도되지 않았고 회수 작업은 조종사가 맡는다.") },
             new Story { id = "run6", kind = "world", head = Loc.T("저궤도 쓰레기, 작년보다 40% 늘어"), body = Loc.T("우주청은 원인을 「불명」이라고 밝혔다. 한편 올해 발사 횟수 1위는 케슬러 발사로, 2위와의 차이는 세 배가 넘는다. 케슬러 발사 측은 「우연의 일치」라고 답했다.") },
-            new Story { id = "bill2", kind = "us", head = Loc.T("중력 폭탄, 민간 판매 첫 허가"), body = Loc.T("잔해를 한데 빨아들였다 터뜨리는 중력 폭탄이 청소업체에 처음 팔렸다. 누르고 있으면 모이고, 놓으면 터진다. 제조사는 이미 폐업했고, 남은 재고는 케슬러 금융의 담보 창고에서 나왔다.") },
-            new Story { id = "bill3", kind = "us", head = Loc.T("중궤도 청소 허가, 폭발 탱크 주의보"), body = Loc.T("중궤도에는 옛 연료 탱크 수천 개가 그대로 떠 있다. 하나가 터지면 옆의 것도 터진다. 청소업계는 「조심하라」고 했지만, 몇몇 조종사는 「그게 좋다」고 했다.") },
+            new Story { id = "bill2", kind = "us", head = Loc.T("중력 장치의 민간 판매가 예고됐다."), body = Loc.T("재고는 케슬러 금융 담보 창고에 있으며 장착 뒤 공격 중 자동으로 발동한다.") },
+            new Story { id = "bill3", kind = "us", head = Loc.T("화성 청소선에 주포 형태 개조가 허가됐다."), body = Loc.T("궤도 사용료를 낸 화성 청소선에 주포 형태 개조가 허가됐다.") },
             new Story { id = "overdue1", kind = "us", head = Loc.T("케슬러 금융, 연체 업체에 추심선 파견"), body = Loc.T("케슬러 금융은 기한을 넘긴 청소업체 궤도에 추심선을 보낸다고 밝혔다. 「압류 딱지가 붙은 잔해는 채권자 소유」라는 설명이다. 업계에서는 「딱지 붙은 걸 부수면 빚이 준다」는 말이 돈다.") },
-            new Story { id = "bankrupt1", kind = "us", head = Loc.T("궤도 청소부 (1대) 파산… 청소선은 경매로"), body = Loc.T("경매에 나온 청소선의 낙찰자는 케슬러 금융. 같은 배는 다음 날 아침 다시 할부 상품으로 올라왔다. 이름도 그대로다.") },
-            new Story { id = "company2", kind = "us", head = Loc.T("망한 이름 그대로, 다시 문 열어"), body = Loc.T("「이번엔 다르다.」 주식회사 궤도 청소부 (2대)가 같은 배, 같은 빚, 조금 더 능숙한 조종사로 다시 출범했다.") },
-            new Story { id = "bill4", kind = "us", head = Loc.T("청소선 보험료 두 배로, 보험사는 케슬러 보험"), body = Loc.T("큰 잔해를 건드리려면 보험이 필수다. 업계 유일의 청소선 보험사는 케슬러 보험. 보험료는 올해만 두 번 올랐다.") },
+            new Story { id = "bankrupt1", kind = "us", head = Loc.T("회사는 문을 닫아도 경력은 남았다."), body = Loc.T("회사는 문을 닫았지만 조종사의 경력은 남았습니다.") },
+            new Story { id = "company2", kind = "us", head = Loc.T("궤도 청소부가 같은 이름으로 돌아왔다."), body = Loc.T("궤도 청소부가 같은 이름과 더 익숙한 조종사로 다시 문을 열었습니다.") },
+            new Story { id = "bill4", kind = "us", head = Loc.T("광구 임차료 다음은 보험료다."), body = Loc.T("케레스 임차료 뒤에는 케슬러 보험의 보험료가 기다린다.") },
             new Story { id = "bill5", kind = "world", head = Loc.T("청소선 조종사, 인기 직업 7위"), body = Loc.T("「빚만 없으면 1위」라는 댓글이 가장 많은 추천을 받았다.") },
-            new Story { id = "bill6", kind = "us", head = Loc.T("정지궤도 금고 위성, 주인은 누구?"), body = Loc.T("정지궤도를 가득 메운 금빛 위성들. 등록부에는 소유자 대신 담보 번호만 적혀 있다.") },
-            new Story { id = "bankrupt2", kind = "us", head = Loc.T("궤도 청소부 (2대)도 파산, 「이 회사는 망해도 온다」"), body = Loc.T("업계 반응은 엇갈린다. 「미련하다」와 「무섭다」. 케슬러 금융은 논평을 거부했다.") },
-            new Story { id = "bill7", kind = "us", head = Loc.T("법인세 내는 청소업체, 세무서도 놀라"), body = Loc.T("조종사 한 명짜리 회사가 법인세를 냈다. 세무서 직원은 「청소선 회사는 처음 본다」고 했다. 영수증 끝에는 케슬러 금융 이름이 한 번 더 찍혀 있었다.") },
-            new Story { id = "bill12", kind = "us", head = Loc.T("케슬러 금융, 할부 금리 인상, 「한 업체 때문」"), body = Loc.T("케슬러 금융은 업체 이름을 밝히지 않았다. 다만 「망해도 다시 오는 회사가 있다」고 덧붙였다.") },
-            new Story { id = "bill_done", kind = "us", head = Loc.T("청소선 할부 완납, 케슬러 금융 창사 이래 처음"), body = Loc.T("마지막 할부금이 들어왔다. 청소선은 이제 조종사의 것이다. 케슬러 금융은 「확인 중」이라고만 답했다.") },   // 11-14 같은 id(bill12) 둘이라 완납 기사가 안 나왔다
-            new Story { id = "bill9", kind = "us", head = Loc.T("외행성 면허세 고지, 목성 너머의 값"), body = Loc.T("목성 너머로 나가려면 면허가 필요하다. 면허세 고지서는 한 장이지만 금액은 만만치 않다. 발급 창구는 케슬러 금융 제휴점이다.") },
+            new Story { id = "bill6", kind = "us", head = Loc.T("먼 궤도 금고에도 담보 번호가 남았다."), body = Loc.T("먼 궤도의 금고 위성에도 소유자 대신 담보 번호가 적혀 있다.") },
+            new Story { id = "bankrupt2", kind = "us", head = Loc.T("같은 청소선이 다시 경매에 나왔다."), body = Loc.T("같은 배가 또 경매에 나왔고 금융사는 논평을 거부했습니다.") },
+            new Story { id = "bill7", kind = "us", head = Loc.T("청소업체가 법인세를 냈다."), body = Loc.T("조종사 한 명짜리 회사가 법인세를 냈다.") },
+            new Story { id = "bill12", kind = "us", head = Loc.T("케슬러 금융이 금리 인상 방침을 밝혔다."), body = Loc.T("케슬러 금융이 할부 금리 인상 방침을 발표했다.") },
+            new Story { id = "bill_done", kind = "us", head = Loc.T("청소선이 조종사의 소유가 됐다."), body = Loc.T("열다섯 청구서와 대출을 모두 갚은 청소선이 조종사의 소유가 됐다.") },   // 11-14 같은 id(bill12) 둘이라 완납 기사가 안 나왔다
+            new Story { id = "bill9", kind = "us", head = Loc.T("외행성 청소선에 면허세가 고지됐다."), body = Loc.T("이미 외행성을 누비는 청소선에도 외행성 면허세 고지서가 도착했다.") },
             // 🪐 11-14 새 청구서 셋 — 케슬러가 행성마다 허가 · 면허를 따로 떼어 판다
-            new Story { id = "bill_ceres", kind = "us", head = Loc.T("케레스 광구, 통째로 케슬러 금융 담보"), body = Loc.T("소행성대 한가운데 왜행성 케레스. 광구 등기부의 주인은 케슬러 금융이다. 청소선도 들어가려면 임차료를 낸다.") },
-            new Story { id = "bill_europa", kind = "us", head = Loc.T("유로파 빙하 시추, 환경부담금 신설"), body = Loc.T("얼음을 깨는 순간 부담금이 붙는다. 부과 기관은 궤도청, 수납 창구는 케슬러 금융이다.") },
-            new Story { id = "bill_titan", kind = "us", head = Loc.T("타이탄 메탄 운송, 면허 없이는 한 통도"), body = Loc.T("타이탄의 탄화수소는 연료가 되고, 연료는 또 케슬러 발사의 로켓으로 간다. 운송 면허는 케슬러 보험 대리점에서만 나온다.") },
-            new Story { id = "clean", kind = "extra", head = Loc.T("궤도 청소율 100%"), body = Loc.T("지구 둘레에 쓰레기가 하나도 없다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔고, 케슬러 금융은 청소선 할부 사업 철수를 검토한다.") },
+            new Story { id = "bill_ceres", kind = "us", head = Loc.T("케레스 광구에도 담보권이 설정됐다."), body = Loc.T("케레스 광구의 담보권자는 케슬러 금융이다.") },
+            new Story { id = "bill_europa", kind = "us", head = Loc.T("유로파 빙하 시추에 환경부담금이 붙는다."), body = Loc.T("유로파의 다음 청구 항목은 빙하 시추 환경부담금이다.") },
+            new Story { id = "bill_titan", kind = "us", head = Loc.T("타이탄 메탄 운송에도 면허료가 붙는다."), body = Loc.T("타이탄에서 메탄을 옮기려면 운송 면허료를 내야 한다.") },
+            new Story { id = "clean", kind = "extra", head = Loc.T("궤도 청소부가 청산 출동을 마쳤다."), body = Loc.T("청소율 100%를 기록한 뒤 케슬러 금융은 청소선 할부 사업 철수 검토를 밝혔다.") },
             new Story { id = "s1", kind = "scoop", head = Loc.T("추심선, 궤도에 잔해 버리는 모습 포착"), body = Loc.T("한 청소선의 블랙박스에 찍힌 영상이다. 붉은 추심선이 중궤도를 지나며 폐연료 탱크 수십 개를 떨어뜨린다. 버린 자리는 다음 날 「청소 구역」으로 지정됐다.") },
             new Story { id = "s2", kind = "scoop", head = Loc.T("케슬러 발사 · 금융 · 보험, 등기 주소가 같다"), body = Loc.T("세 회사는 같은 건물 12층, 13층, 14층을 쓴다. 엘리베이터는 하나다.") },
             new Story { id = "s3", kind = "scoop", head = Loc.T("궤도 청소부 (0대) 사장 인터뷰"), body = Loc.T("「할부는 끝까지 갚아라. 그래야 배가 네 것이 된다. 나는 못 했다.」 첫 번째 궤도 청소부 사장이 처음으로 입을 열었다.") },
@@ -113,11 +113,41 @@ namespace SalvageRun.Orbit.Sim
             Loc.T("위성 인터넷 끊김, 원인은 조각 하나"), Loc.T("지구 사진 대회 대상: 「쓰레기 없는 부분만 찍었다」"), Loc.T("우주 택배 파업 이틀째"),
         };
 
+        public bool StoryReady(string id)
+        {
+            switch (id)
+            {
+                case "bill1": return S.bill >= 1 && !DronesOn;
+                case "bill3": return S.bill >= 3 && (S.planets & (1 << OMars)) != 0;
+                case "bill_done": return S.bill >= Bills.Length && S.debt <= 0 && CampaignWorkComplete && (M.cleanReady || M.won);
+                case "clean": return M.won && M.flags.Contains("n:bill_done");
+                case "overdue1": return R != null && R.collector;
+                case "bankrupt1": return M.bankrupt >= 1;
+                case "bankrupt2": return M.bankrupt >= 2;
+                case "company2": return M.bankrupt >= 1 && M.company >= 2;
+                case "s1": return (S.planets & (1 << OJupiter)) != 0;
+                case "s2": return S.bill >= 7;
+                case "s3": return S.bill >= 9;
+                case "s4": return (S.planets & (1 << OUranus)) != 0;
+                case "s5": return (S.planets & (1 << OKuiper)) != 0;
+                case "s6": return (S.planets & (1 << OOort)) != 0;
+                default: return true;
+            }
+        }
+
+        public void CheckStoryNews()                                         // 상태 갱신과 완납 대사 뒤 호출한다.
+        {
+            for (int i = 1; i < BillNews.Length && i <= S.bill; i++)
+                if (BillNews[i] != null) AddNews(BillNews[i]);
+            foreach (var id in new[] { "overdue1", "s1", "s2", "s3", "s4", "s5", "s6", "bill_done", "clean" })
+                AddNews(id);
+        }
+
         public void AddNews(string id, string head = null, string body = null)
         {
             if (id != null)
             {
-                if (M.flags.Contains("n:" + id)) return;
+                if (!StoryReady(id) || M.flags.Contains("n:" + id)) return;
                 M.flags.Add("n:" + id);
                 foreach (var st in Stories)
                     if (st.id == id) { head = st.head; body = st.body; Push(id, st.kind, head, body); return; }

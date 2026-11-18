@@ -83,7 +83,7 @@ namespace SalvageRun.Orbit.Sim
             N("b_pr", "bh", Loc.T("흡입 반경"), Loc.T("블랙홀 흡수 반경 +30 (처음 260) · 큰 잔해 · 장갑판도 갈아 버림"), new[] { "b_n" }, 3, 600, 1.6, 9, 1, 0),   // 🌳 11-13 세분화 최대 6 → 9 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("b_cap", "bh", Loc.T("블랙홀 용량"), Loc.T("블랙홀이 삼키는 잔해 +15개 (처음 40개)"), new[] { "b_n" }, 3, 660, 1.6, 10, 2, 1),   // 🌳 11-13 세분화 최대 6 → 10 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("b_pf", "bh", Loc.T("흡입 세기"), Loc.T("블랙홀 끄는 힘 +25% · 먼 잔해도 빨리 끌려옴"), new[] { "b_pr" }, 4, 1800, 1.6, 5, 2, 0),
-            N("b_br", "bh", Loc.T("폭발 반경"), Loc.T("모든 폭발 범위 +15% (블랙홀 · 무기 · 폭탄)"), new[] { "b_cap" }, 4, 1800, 1.6, 9, 3, 1),   // 🌳 11-13 세분화 최대 6 → 9 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
+            N("b_br", "bh", Loc.T("폭발 반경"), Loc.T("모든 폭발 범위 +15% (블랙홀 · 무기 · 폭탄)"), new[] { "b_n" }, 4, 1800, 1.6, 9, 3, 1),   // 🌳 11-13 세분화 최대 6 → 9 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("b_chain", "bh", Loc.T("폭발 번짐"), Loc.T("무기 폭발이 옆으로 번질 확률 +7% (처음 30%)"), new[] { "b_br" }, 4, 2700, 1.6, 8, 3, 3),
             N("b_pack", "bh", Loc.T("압축 보너스"), Loc.T("블랙홀이 삼킨 잔해 1개마다 폭발 값 +2% (단계마다 +1.2%) · 최대 ×3"), new[] { "b_chain", "b_pf" }, 5, 7500, 1.7, 5, 4, 2),
             N("o_wide", "eco", Loc.T("궤도 확장"), Loc.T("맵이 넓어짐 · 그만큼 잔해 증가"), new string[0], 1, 20, 1.35, WideMax, 0, 4),   // 🗺 11-13 사장님 「정말 작은 맵에서 시작」 — 6단계(+10%) → 20단계 (폭 0.5 → 4.0 · SweepSim.Money.cs WidenAt)
@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit.Sim
             N("e_quest", "eco", Loc.T("의뢰 게시판"), Loc.T("출동마다 의뢰 카드 · 성공 시 판 수입 증가 · 단계마다 보상 +10%"), new[] { "e_val" }, 1, 250, 2.4, 4, 1, 4),
             N("e_talk", "eco", Loc.T("청구서 협상"), Loc.T("청구서 기한 +1판"), new[] { "e_vault" }, 4, 3600, 3.0, 2, 2, 0),
             N("e_tip", "eco", Loc.T("제보망"), Loc.T("블랙박스(특종) 나올 확률 +10% (단계마다) · 모두 6개까지"), new[] { "e_att" }, 3, 1500, 1.8, 3, 2, 2),
-            N("e_save", "eco", Loc.T("적금"), Loc.T("판 끝에 보유 오르브 이자 2% (판 수입만큼까지)"), new[] { "b_n" }, 4, 2500, 1.9, 5, 2, 4),
+            N("e_save", "eco", Loc.T("적금"), Loc.T("판 끝에 보유 오르브 이자 2% (판 수입만큼까지)"), new[] { "e_val" }, 4, 2500, 1.9, 5, 2, 4),
             N("e_guard", "eco", Loc.T("상환 조절"), Loc.T("판 수입에서 빚 상환 몫 30% → 20%"), new[] { "e_talk" }, 5, 9000, 1, 1, 3, 1),
             N("e_used", "eco", Loc.T("중고 거래"), Loc.T("정비고 칸 가격 −5%"), new[] { "e_save" }, 4, 6000, 2.0, 3, 3, 3),
             // 📈 증권 줄기 (09-23 사장님 「진짜 주식처럼 · 정비소에서 이점을」) — 맨 끝에 붙여 옛 저장의 칸 순서를 안 흔든다 (경매 칸 자리를 그대로 썼다)
@@ -137,7 +137,7 @@ namespace SalvageRun.Orbit.Sim
             N("w_whip_u", "arm", Loc.T("전자 채찍 강화"), Loc.T("1단계: 확률 ×1.5 · 길이 +30% / 2단계: 되돌아오며 한 번 더"), new[] { "w_whip" }, 1, 8400, 4, 2, 0, 0),
             N("w_whip_a", "arm", Loc.T("전자 채찍 각성"), Loc.T("한 바퀴를 다 휘두름 · 장갑판도 벰"), new[] { "w_whip_u" }, 1, 84000, 1, 1, 0, 0),
             // 🔩 부품 거래 · ◆ 핵심 칸 (09-24 설계서 3단계)
-            N("e_shop", "eco", Loc.T("부품 거래"), Loc.T("상인 하루 더 머묾 · 사면 바로 들름"), new[] { "e_save" }, 1, 1500, 1, 1, 0, 0),
+            N("e_shop", "eco", Loc.T("부품 거래"), Loc.T("상인 하루 더 머묾 · 사면 바로 들름"), new[] { "e_vault" }, 1, 1500, 1, 1, 0, 0),
             N("k_claw", "claw", Loc.T("◆ 과열 사격"), Loc.T("모든 무기 피해 +40% · 대신 연료 −15%"), new[] { "c_over" }, 1, 30000, 1, 1, 0, 0),
             N("k_drone", "drone", Loc.T("◆ 벌떼"), Loc.T("드론 +4대 · 대신 드론이 부순 잔해 값 −25%"), new[] { "q_debt" }, 1, 60000, 1, 1, 0, 0),
             N("k_bh", "bh", Loc.T("◆ 쌍둥이 블랙홀"), Loc.T("블랙홀이 터진 자리에 한 번 더 열림 · 대신 블랙홀 확률 −30%"), new[] { "d_grade" }, 1, 40000, 1, 1, 0, 0),
@@ -209,10 +209,10 @@ namespace SalvageRun.Orbit.Sim
             // 🎟 10-06 복권 칸 둘 더 — 맨 뒤에만 (저장 규칙)
             N("l_wild", "eco", Loc.T("와일드 별"), Loc.T("즉석 복권 한 칸이 8% 확률로 ★ · 어느 그림으로도 인정"), new[] { "l_again" }, 1, 6000, 1, 1, 0, 0),
             N("l_again", "eco", Loc.T("다시 긁기"), Loc.T("즉석 복권 꽝이면 25% 확률로 공짜 복권 1장"), new[] { "d_fix" }, 1, 4000, 1, 1, 0, 0),
-            N("e_convoy", "eco", Loc.T("호송 계약"), Loc.T("판마다 금고 호송대 +1 · 2단계 큰 금고 · 3단계 두 줄"), new[] { "e_att" }, 3, 900, 2.2, 3, 1, 0),   // 🚚 10-17 사장님 「금고차 · 연료선은 스킬로 · 다양하게」
+            N("e_convoy", "eco", Loc.T("호송 계약"), Loc.T("판마다 금고 호송대 +1 · 2단계 큰 금고(타이탄) · 3단계 두 줄(오르트)"), new[] { "e_att" }, 3, 900, 2.2, 3, 1, 0),   // 🚚 10-17 사장님 「금고차 · 연료선은 스킬로 · 다양하게」
             N("s_tanker", "claw", Loc.T("연료 보급 계약"), Loc.T("판마다 연료 보급선 +1 · 2단계 연료통 둘 · 3단계 셔틀 두 대"), new[] { "d_escort" }, 3, 300, 2.2, 3, 1, 0),
-            N("b_tank", "bh", Loc.T("폭발 탱크"), Loc.T("빨간 폭발 탱크 등장 · 부수면 둘레 폭발 · 단계마다 더 자주"), new[] { "b_n" }, 1, 300, 2.0, 3, 1, 0),   // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬에 넣고 찍어야 나오게」
-            N("b_det", "bh", Loc.T("기폭 장치"), Loc.T("잔해에 기폭 장치가 붙어 나옴 · 부수면 폭발 · 단계마다 더 자주"), new[] { "s_speed" }, 2, 900, 2.0, 3, 1, 0),
+            N("b_tank", "bh", Loc.T("폭발 탱크"), Loc.T("빨간 폭발 탱크 등장 · 부수면 둘레 폭발 · 단계마다 더 자주"), new[] { "w_hub" }, 1, 300, 2.0, 3, 1, 0),   // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬에 넣고 찍어야 나오게」
+            N("b_det", "bh", Loc.T("기폭 장치"), Loc.T("잔해에 기폭 장치가 붙어 나옴 · 부수면 폭발 · 단계마다 더 자주"), new[] { "b_tank" }, 2, 900, 2.0, 3, 1, 0),
             N("c_spin", "claw", Loc.T("예열 포신"), Loc.T("누르고 있으면 점점 빨라짐 · 최대 공격 속도 +30% (2초에 최대) · 떼면 식음"), new[] { "c_spd" }, 2, 400, 1.8, 3, 1, 0),   // 🔥 10-19 사장님 소감 8 「누르고 있으면 점점 빨라지게 · 최대 속도」
             N("c_breath", "claw", Loc.T("숨 고르기"), Loc.T("손을 떼고 1초 쉬면 충전 · 3초에 가득 · 다음 첫 방 피해 ×3 (단계마다 ×1 더)"), new[] { "c_spin" }, 2, 400, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
             N("s_recycle", "claw", Loc.T("연료 재활용"), Loc.T("연쇄 10마다 연료 +1초 (단계마다 +0.5초)"), new[] { "s_speed" }, 2, 300, 1.8, 3, 1, 0),   // 🆕 10-20 사장님 「다 넣어봐」 (시안 ELVPT8TFX9sV6YK1J9ce9X)
@@ -227,12 +227,12 @@ namespace SalvageRun.Orbit.Sim
             N("m2_rate", "claw", Loc.T("고속 충전"), Loc.T("주포 발사 간격 −6%"), new[] { "t_main" }, 1, 60, 1.7, 10, 0, 0),   // 🌳 11-13 세분화 최대 4 → 10 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("m2_lens", "claw", Loc.T("확산 렌즈"), Loc.T("주포 빔 굵기 +6 · 한 번에 더 넓게 맞힘"), new[] { "t_main" }, 1, 60, 1.7, 10, 0, 0),   // 🌳 11-13 세분화 최대 4 → 10 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
             N("m2_fuel", "claw", Loc.T("연료 효율"), Loc.T("쏠 때 드는 연료 −8%"), new[] { "t_main" }, 1, 60, 1.7, 7, 0, 0),   // 🌳 11-13 세분화 최대 4 → 7 (뒤 단계는 곱하기 · 옛 단계 효과 그대로)
-            N("f_harpoon", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("작살"), Loc.T("잔해를 맞히고 다음 잔해로 튀는 작살 · 튈수록 약해짐 · 모인 잔해에 강함"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 2번 주포 · 여섯 중 하나 · 값 임시
-            N("f_tesla", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("전기 구체"), Loc.T("전기 구체를 던짐 · 날며 둘레에 번개 · 도착하면 잠시 뒤 폭발"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 3번 주포 · 여섯 중 하나 · 값 임시
-            N("f_missile", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("유도 미사일"), Loc.T("미사일 4발이 조준점 둘레 잔해를 하나씩 추적 · 흩어진 무리에 강함"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 4번 주포 · 여섯 중 하나 · 값 임시
-            N("f_frost", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("서리 포"), Loc.T("조준점에 서리 폭발 · 언 잔해는 피해 ×2 · 언 채 부서지면 주변 타격"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 5번 주포 · 여섯 중 하나 · 값 임시
-            N("f_clus", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("분열 포탄"), Loc.T("포탄이 터지며 파편 4개로 분열 · 몰린 곳에 강함 · 떨어지는 동안 잔해가 움직임"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 6번 주포 · 여섯 중 하나 · 값 임시
-            N("f_laser", "claw", Loc.T("◇ 주포 형태 · ") + Loc.T("충전 레이저"), Loc.T("누르면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 조준을 따라 움직임 · 떼면 충전이 빠짐"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 7번 주포 · 여섯 중 하나 · 값 임시
+            N("f_harpoon", "claw", Loc.T("◇ 주포 형태 · 작살"), Loc.T("잔해를 맞히고 다음 잔해로 튀는 작살 · 튈수록 약해짐 · 모인 잔해에 강함"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 2번 주포 · 여섯 중 하나 · 값 임시
+            N("f_tesla", "claw", Loc.T("◇ 주포 형태 · 전기 구체"), Loc.T("전기 구체를 던짐 · 날며 둘레에 번개 · 도착하면 잠시 뒤 폭발"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 3번 주포 · 여섯 중 하나 · 값 임시
+            N("f_missile", "claw", Loc.T("◇ 주포 형태 · 유도 미사일"), Loc.T("미사일 4발이 조준점 둘레 잔해를 하나씩 추적 · 흩어진 무리에 강함"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 4번 주포 · 여섯 중 하나 · 값 임시
+            N("f_frost", "claw", Loc.T("◇ 주포 형태 · 서리 포"), Loc.T("조준점에 서리 폭발 · 언 잔해는 피해 ×2 · 언 채 부서지면 주변 타격"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 5번 주포 · 여섯 중 하나 · 값 임시
+            N("f_clus", "claw", Loc.T("◇ 주포 형태 · 분열 포탄"), Loc.T("포탄이 터지며 파편 4개로 분열 · 몰린 곳에 강함 · 떨어지는 동안 잔해가 움직임"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 6번 주포 · 여섯 중 하나 · 값 임시
+            N("f_laser", "claw", Loc.T("◇ 주포 형태 · 충전 레이저"), Loc.T("누르면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 조준을 따라 움직임 · 떼면 충전이 빠짐"), new[] { "t_main" }, 1, 400, 1, 1, 0, 0),   // 🔫 11-08 사장님 「배를 없애고 주포 특화에」 — 옛 배 7번 주포 · 여섯 중 하나 · 값 임시
             N("fh_a", "claw", Loc.T("강철 작살"), Loc.T("처음 몇 번은 튀어도 안 약해짐 (1 · 2 · 3번째까지)"), new[] { "f_harpoon" }, 1, 800, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
             N("fh_b", "claw", Loc.T("탄성 작살"), Loc.T("튈 때 약해지는 정도 −25%"), new[] { "fh_a" }, 1, 6000, 1.8, 3, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
             N("fh_c", "claw", Loc.T("귀환 작살"), Loc.T("다 튀고 나면 첫 대상에게 돌아와 한 번 더 (단계마다 +1번)"), new[] { "fh_b" }, 1, 40000, 1.8, 2, 0, 0),   // 🔫 11-08 형태 전용 · 값 임시
@@ -493,21 +493,21 @@ namespace SalvageRun.Orbit.Sim
             { "b_pr", new TreeSpot { par = "b_n", tile = 2, x = 7, y = -11, dx = 0, dy = -1 } },
             { "b_cap", new TreeSpot { par = "b_n", tile = 1, x = 16, y = -10, dx = 0, dy = -1 } },
             { "b_pf", new TreeSpot { par = "b_pr", tile = 1, x = 8, y = -12, dx = 0, dy = -1 } },
-            { "b_br", new TreeSpot { par = "b_cap", tile = 2, x = 17, y = -12, dx = 0, dy = -1 } },
+            { "b_br", new TreeSpot { par = "b_n", tile = 2, x = 17, y = -12, dx = 0, dy = -1 } },
             { "b_chain", new TreeSpot { par = "b_br", tile = 1, x = 19, y = -13, dx = 0, dy = -1 } },
             { "b_pack", new TreeSpot { par = "b_chain", tile = 1, x = 23, y = -14, dx = 0, dy = -1 } },
             { "o_wide", new TreeSpot { par = "c_fuel", tile = 1, x = 12, y = 4, dx = 1, dy = 0 } },
             { "e_val", new TreeSpot { par = "R", tile = 0, x = 5, y = -1, dx = 0, dy = -1 } },
             { "e_convoy", new TreeSpot { par = "e_att", tile = 1, x = 24, y = -3, dx = 0, dy = -1 } },
             { "s_tanker", new TreeSpot { par = "d_escort", tile = 1, x = 15, y = 8, dx = 1, dy = 0 } },
-            { "b_tank", new TreeSpot { par = "b_n", tile = 1, x = 11, y = -10, dx = 0, dy = -1 } },
-            { "b_det", new TreeSpot { par = "s_speed", tile = 1, x = 4, y = -13, dx = 0, dy = -1 } },
+            { "b_tank", new TreeSpot { par = "w_hub", tile = 1, x = 11, y = -10, dx = 0, dy = -1 } },
+            { "b_det", new TreeSpot { par = "b_tank", tile = 1, x = 4, y = -13, dx = 0, dy = -1 } },
             { "e_vault", new TreeSpot { par = "e_val", tile = 2, x = 6, y = -3, dx = 0, dy = -1 } },
             { "e_att", new TreeSpot { par = "e_val", tile = 1, x = 23, y = -2, dx = 0, dy = -1 } },
             { "e_quest", new TreeSpot { par = "e_val", tile = 2, x = 5, y = -2, dx = 0, dy = -1 } },
             { "e_talk", new TreeSpot { par = "e_vault", tile = 1, x = 8, y = -4, dx = 0, dy = -1 } },
             { "e_tip", new TreeSpot { par = "e_att", tile = 2, x = 23, y = -3, dx = 0, dy = -1 } },
-            { "e_save", new TreeSpot { par = "b_n", tile = 1, x = 13, y = -11, dx = 0, dy = -1 } },
+            { "e_save", new TreeSpot { par = "e_val", tile = 1, x = 13, y = -11, dx = 0, dy = -1 } },
             { "e_guard", new TreeSpot { par = "e_talk", tile = 1, x = 9, y = -5, dx = 0, dy = -1 } },
             { "e_used", new TreeSpot { par = "e_save", tile = 1, x = 15, y = -12, dx = 0, dy = -1 } },
             { "a_open", new TreeSpot { par = "e_val", tile = 3, x = 5, y = -3, dx = 0, dy = -1 } },
@@ -550,7 +550,7 @@ namespace SalvageRun.Orbit.Sim
             { "w_whip", new TreeSpot { par = "w_hub", tile = 1, x = 2, y = 6, dx = 1, dy = 0 } },
             { "w_whip_u", new TreeSpot { par = "w_whip", tile = 1, x = 3, y = 6, dx = 1, dy = 0 } },
             { "w_whip_a", new TreeSpot { par = "w_whip_u", tile = 2, x = 5, y = 6, dx = 1, dy = 0 } },
-            { "e_shop", new TreeSpot { par = "e_save", tile = 2, x = 14, y = -13, dx = 0, dy = -1 } },
+            { "e_shop", new TreeSpot { par = "e_vault", tile = 2, x = 14, y = -13, dx = 0, dy = -1 } },
             { "k_claw", new TreeSpot { par = "c_over", tile = 1, x = -12, y = -16, dx = -1, dy = 0 } },
             { "k_drone", new TreeSpot { par = "q_debt", tile = 1, x = 5, y = -19, dx = 0, dy = -1 } },
             { "k_bh", new TreeSpot { par = "d_grade", tile = 1, x = 16, y = 11, dx = 1, dy = 0 } },
