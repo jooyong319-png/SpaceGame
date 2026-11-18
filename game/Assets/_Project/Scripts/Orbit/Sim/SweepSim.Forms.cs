@@ -102,8 +102,10 @@ namespace SalvageRun.Orbit.Sim
         public double FormPowK { get { int s = Ship; if (s < 2 || s >= FormPow0.Length || FormPow0[s] >= 1) return 1; return 1 - (1 - FormPow0[s]) * FormRaw; } }
         public int FormSkill => Ship < 2 ? 4 : Math.Min(3, FLv('a')) + Math.Min(1, FLv('b'));   // 손에 익힌 단계 0~4
         /// <summary>🛰 관문 공략 · 🔥 잔열 회수 · ✨ 각성 충전 — Hit 에서 (주포 src 0 만)</summary>
+        public static readonly double[] FormDmgK = { 1, 1, 1.45, 2.1, 1.6, 1, 1.3, 1.3 };   // 11-18 H 형태별 주포 피해 배수 (배 번호 순 작살 · 전기 · 미사일 · 서리 · 분열 · 레이저 · 서리 = 1 기준) — 후반 관문이 서리 화력으로 맞춰져 다른 형태가 완납 +27~46% (봇 20씨앗) → ≤15% 목표
         int MainHitMod(Junk d, int dmg)
         {
+            { int sh = Ship; if (dmgCat <= 0 && sh > 0 && sh < FormDmgK.Length && FormDmgK[sh] != 1) { double v = dmg * FormDmgK[sh]; dmg = (int)Math.Min(DmgCap, Math.Max(1, (int)v + (Rnd() < v - (int)v ? 1 : 0))); } }
             var r = R; { double fk = FormPowK; if (fk < 1 && d.sig != GateSig) { double v = dmg * fk; dmg = Math.Max(1, (int)v + (Rnd() < v - (int)v ? 1 : 0)); } }   // 🔫 11-15 손에 익히기 (관문은 그대로 · 관문 벽이 길어지지 않게)
             dmg = MgHit(d, dmg);   // 🔫 주포 전용 14칸
             if (d.sig == GateSig && Lv("m3_gate") > 0)

@@ -95,8 +95,10 @@ static partial class Timeline
                 if(j.convoy) Success("convoy","Broke: 호송 잔해 회수");
             }
         }
+        public double lastSkillT=-1; double lastSkill;   // 11-18 H 완납 전 마지막 스킬 지출 시각 (단계 구매 포함 · buy 사건은 칸의 첫 구매만)
         public void Observe()
         {
+            if((s.S.bill<SweepSim.Bills.Length || s.S.debt>0) && s.Spend.skill>lastSkill+1e-9) { lastSkill=s.Spend.skill; lastSkillT=now(); }
             int bin=(int)(now()/5);
             double drops=AuditDelta();
             if(bin>=0 && bin<24) { bins[bin].gross+=drops; bins[bin].kept+=drops; }
@@ -227,6 +229,7 @@ static partial class Timeline
     {
         Console.WriteLine("\n## 씨앗별 완료\n| seed | 완납 분 | 종료 분 | 청산 완료 |\n|---:|---:|---:|---|");
         foreach(var s in samples) Console.WriteLine($"| {s.seed} | {(s.first.TryGetValue("완납",out double paid)?F(paid):"미도달")} | {F(s.end)} | {s.won} |");
+        { var g=samples.Where(s=>s.first.ContainsKey("완납") && s.observer.lastSkillT>=0).Select(s=>s.first["완납"]-s.observer.lastSkillT).OrderBy(x=>x).ToArray(); if(g.Length>0) Console.WriteLine($"\n마지막 스킬 지출 → 완납 (단계 구매 포함): P50 {F(g[g.Length/2])} · P90 {F(g[(int)(g.Length*.9)])} · 3분 넘는 씨앗 {g.Count(x=>x>3)}/{g.Length} · 5분 넘는 씨앗 {g.Count(x=>x>5)}/{g.Length}"); }   // 11-18 H
         Console.WriteLine("\n경제 감사 로그 합계 (각 seed 전 관측기간, E의 회수 수입과 구분):\n| seed | 항목 | 금액 |\n|---:|---|---:|");
         foreach(var s in samples) foreach(var e in s.observer.economy.OrderBy(e=>e.Key)) Console.WriteLine($"| {s.seed} | {e.Key} | {F(e.Value)} |");
         Console.WriteLine("\n## §6.3 P50 판정\n구매와 효과를 구분한다. 각성 전용 피해 귀속은 공개 상태로 확인 불가하여 미측정. P50은 도달 표본만, 도달 수를 반드시 병기한다.");

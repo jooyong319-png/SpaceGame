@@ -3481,3 +3481,9 @@ go|안 깨지는 로켓은 두고 작은 조각으로 연료비부터 벌면 된
 ◇ 주포 형태 · 서리 포	◇ Main gun · Frost Cannon
 ◇ 주포 형태 · 분열 포탄	◇ Main gun · Cluster Shell
 ◇ 주포 형태 · 충전 레이저	◇ Main gun · Charge Laser
+
+피해 ×1.5씩 (무한 궤도 · 성간)	Damage ×1.5 each (Endless Orbit · Interstellar)
+잔해 값 ×1.5 (무한 궤도 · 성간)	Debris value ×1.5 (Endless Orbit · Interstellar)
+무한 궤도 · 성간에서 해금	Unlocks in Endless Orbit · Interstellar
+공격 때 14% 확률 · 조준점에 소용돌이 0.7초 · 삼킨 잔해 값 +30% · 관문도 깎음	14% chance on attack · a vortex at your aim for 0.7s · swallowed debris value +30% · chips gates too
+공격 때 9% 확률 · 주변 잔해를 한곳에 모아 폭발 · 관문도 깎음	9% chance on attack · pulls nearby debris together and explodes · chips gates too

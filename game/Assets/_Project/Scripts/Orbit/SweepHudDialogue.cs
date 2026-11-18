@@ -165,7 +165,7 @@ namespace SalvageRun.Orbit
             dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgFullT = 0;
             OrbitSfx.Play("tick", 0.6f, 0.02f, 0f);
         }
-        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin(); game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
+        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin(); sim.CheckStoryNews(); game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
 
         static string DlgWhoOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? "yoon" : ln.Substring(0, p); }
         static string dlgPlanet;                                                // voy1 의 {P} = 가장 먼 열린 행성 이름
@@ -226,8 +226,9 @@ namespace SalvageRun.Orbit
                 if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !OfferUp) && paidT <= 0) { var p = dlgPend; dlgPend = null; DlgStart(p); }   // 10-31 dlgWindow 를 뺌 — 정비고에서 납부하고 돌아오면 창이 안 열려 여기서 멈춰 뒤 대사 · 상인 인사까지 다 막혔다
                 return;
             }
-            if (sim.M.won) { DlgStart("st1118_clean_return"); return; }
+            if (sim.M.won) { if (StorySeen("st1118_clean_return")) sim.CheckStoryNews(); DlgStart("st1118_clean_return"); return; }
             if (StoryPaidOff && !StorySeen("b15")) { DlgStart("b15"); return; }
+            sim.CheckStoryNews();   // 11-18 H 상태가 바뀐 뒤 공개 조건이 맞은 기사 (완납 대사 b15 전에는 안 부름 · 완납 기사가 대사를 앞서지 않게)
             if (StoryBay()) return;
             if (TutChain && sim.S.runs > 0) sim.M.flags.Remove("tour:chain");
             else if (TutChain && flow == 2 && tutId == null && !OfferUp) { if (sim.M.flags.Contains("dlg:bay")) sim.M.flags.Remove("tour:chain"); else GoFlow(3); return; }   // 🎓 11-04 이어 보기 도중 껐다 켜면 조종실로 돌아와 설명 없이 출동할 수 있었다

@@ -27,7 +27,7 @@ namespace SalvageRun.Orbit.Sim
             { "d_fix", 5 },
             { "d_pair", 6 },
             { "d_fact", 8 },
-            { "b_n", 4 },   // 11-18 G 블랙홀 화성 → 케레스 (설계 34분 · 전 26.8분) · 폭발 탱크 · 기폭 · 폭발 반경 · 적금 · 부품 거래 부모는 설계 §5.3 대로 (Data.cs)
+            { "b_n", 2 },   // 11-18 H 케레스 → 화성 되돌림 (G 에서 케레스로 옮기니 서리 외 형태가 20분씩 느려지고 레이저 파산 1 → 5/20 · 블랙홀 피해 몫이 약한 형태에서 큼)   // 11-18 G 블랙홀 화성 → 케레스 (설계 34분 · 전 26.8분) · 폭발 탱크 · 기폭 · 폭발 반경 · 적금 · 부품 거래 부모는 설계 §5.3 대로 (Data.cs)
             { "c_find", 2 },
             { "s_speed", 1 },
             { "b_pr", 1 },
@@ -341,8 +341,12 @@ namespace SalvageRun.Orbit.Sim
             return Math.Max(1, zoneWeight[Math.Max(0, Math.Min(EndlessZone, z))]);
         }
         public static double ZoneWeightOf(int z) => ZoneWeight(z);   // 봇 · 시험용
-        public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless : NextZone(i)>ZoneOpen || FormBillLocked(i);
-        public string ProgressionHint(int i) => EndlessNode(i)?Loc.T("무한 궤도에서 해금"):NextZone(i)<=ZoneOpen&&FormBillLocked(i)?Bills[FormBill-1].t+(Loc.En?" · pay to unlock":" 납부 뒤 해금"):ZoneName[Math.Min(LastRank,NextZone(i))]+(Loc.En?" · reach this planet to unlock":" · 도착하면 해금");
+        public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless && !InterRepeatOpen(i) : NextZone(i)>ZoneOpen || FormBillLocked(i);
+        /// <summary>11-18 H 성간에 닿으면 무한 궤도 반복 강화 둘(✦ 과충전 포신 · ✦ 시세 조작)을 연다 — 마지막 청구서까지 살 것이 남게 (전: 마지막 구매 뒤 완납까지 무구매 P50 5.6분)</summary>
+        public static readonly HashSet<string> InterRepeat = new HashSet<string> { "m_claw", "m_val" };
+        public bool InterRepeatOpen(int i) => !M.endless && InterRepeat.Contains(Nodes[i].id) && ZoneOpen >= LastRank;
+        public static double InterRepeatRuns = 1.5;   // 첫 단계 값 = 성간 판당 벌이 × 이 수 · 단계마다 ×2
+        public string ProgressionHint(int i) => EndlessNode(i)?(InterRepeat.Contains(Nodes[i].id)?Loc.T("무한 궤도 · 성간에서 해금"):Loc.T("무한 궤도에서 해금")):NextZone(i)<=ZoneOpen&&FormBillLocked(i)?Bills[FormBill-1].t+(Loc.En?" · pay to unlock":" 납부 뒤 해금"):ZoneName[Math.Min(LastRank,NextZone(i))]+(Loc.En?" · reach this planet to unlock":" · 도착하면 해금");
         /// <summary>11-18 B 첫 회사의 주포 형태는 청구서 3장(궤도 사용료) 납부 뒤 — 화성에서 형태 없이 버틴 뒤 첫 큰 선택 (18~23분). 봇이 싼 칸부터 사서 형태 시점이 9~40분으로 흔들리던 것 · 두 번째 회사부터는 없음</summary>
         public bool FormBillLocked(int i) => IsForm(Nodes[i].id) && M.company <= 1 && !M.endless && S.bill < FormBill && ZoneOpen < RankOf(OBelt);   // 소행성대가 열린 저장은 청구서와 상관없이 열림
         public const int FormBill = 3;
@@ -375,6 +379,7 @@ namespace SalvageRun.Orbit.Sim
                 double unit = RegionIncome[z] * RegionShare[z] / ZoneWeight(z);
                 raw = plan ? unit * LevelWeight(Math.Max(0, level - LevelStart(i, z))) : deep ? unit * DeepWeight(i, level) : unit * TileWeight(i, j) / Math.Max(1, hi - lo);
             }
+            if (!M.endless && InterRepeat.Contains(n.id)) raw = RegionIncome[LastRank] * InterRepeatRuns * Math.Pow(2, level);   // 11-18 H 성간 반복 강화 값
             if (IsForm(n.id)) raw *= FormCostK;   // 11-18 B 형태는 화성에서 형태 전 벌이로 몇 판 모아 사는 값 (화성 칸 값 그대로면 형태 전 벌이로 못 삼)
             return Math.Ceiling(raw * (1 - .15 * Cr(2)) * (1 - .05 * Lv("e_used")) * Inflation);
         }
