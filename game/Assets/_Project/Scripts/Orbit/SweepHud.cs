@@ -220,7 +220,7 @@ namespace SalvageRun.Orbit
             if (WindowUp) return;
             guideT -= UiDt;
             float a = Mathf.Clamp01(guideT / 0.5f) * Mathf.Clamp01((6f - guideT) / 0.25f);
-            var r = new Rect(vw / 2 - 300, guideRoom == 4 ? 544 : 64, 600, guideRoom == 4 ? 32 : 36);   // 11-04 증권에선 위 칸이 차트 머리와 매수 탭을 덮었다 · 보유 표 넷째 줄 아래로 (첫 방문에 다섯 종목은 드물다)
+            var r = flow == 3 && CardSkills && guideRoom != 4 ? new Rect(ox + 14, 552, 560, 36) : new Rect(vw / 2 - 300, guideRoom == 4 ? 544 : 64, 600, guideRoom == 4 ? 32 : 36);   // 🃏 11-18 카드 창은 64 자리에 탭 줄 · 머리 줄엔 위치 · 청구서 — 아래 줄 안내 글 자리로   // 11-04 증권에선 위 칸이 차트 머리와 매수 탭을 덮었다 · 보유 표 넷째 줄 아래로 (첫 방문에 다섯 종목은 드물다)
             GUI.color = new Color(0.06f, 0.08f, 0.05f, 0.94f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.44f, 0.81f, 0.59f, a * (0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6))), 2);
             GUI.color = new Color(1, 1, 1, a); Lbl(r, Fit("<color=#bff4d0>" + guideMsg + "</color>", 14, r.width - 16, center, 10), center);   // 10-11 길면 글자를 줄인다

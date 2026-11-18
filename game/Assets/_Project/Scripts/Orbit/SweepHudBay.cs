@@ -406,6 +406,7 @@ namespace SalvageRun.Orbit
             int gkey = sim.FormShip * 4 + (sim.M.company >= 2 ? 100 : 0);
             if (gtiles != null && builtForm != gkey) gtiles = null;   // 🔫 길 · 형태를 고르거나 새 회사면 트리를 다시
             if (gtiles == null) { graphForm = sim.FormShip; graphSpare = sim.M.company >= 2; BuildGraph(); builtForm = gkey; }
+            if (CardSkills) { SkillsWindow(); return; }   // 🃏 11-18 스킬 창 A안 (SweepHudSkills.cs) · 옛 트리는 CardSkills = false
             var S = sim.S;
             float right = ox + 948;                                          // 오른쪽 세로 탭(ox+964) · 모니터 테(8) 앞에서 멈춘다
             var pr = new Rect(right - PanelW, 84, PanelW, 460);

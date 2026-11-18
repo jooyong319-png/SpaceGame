@@ -3235,3 +3235,93 @@ go|*보급*은 칸에 안 끼워. 사 두면 *다음 출동 때 저절로* 쓰�
 남은 체력	HP left
 상인 하루 더 머묾 · 사면 바로 들름	Merchant stays one more day · buying calls them right away
 상인 하루 더	Merchant +1 day
+주포	Main Gun
+보조 무기	Side Arms
+중력·폭발	Blast
+회수·계약	Salvage
+항해	Voyage
+코어 부족	Need core
+행성 잠금	Planet lock
+부모 잠금	Needs prior
+완료	Done
+수치	Stat
+새 효과	New
+시너지	Combo
+응용	Mods
+복권 연구	Lottery Research
+주포 응용	Main Gun Mods
+형태 기초	Form Basics
+형태 특성	Form Trait
+형태 연계	Form Link
+형태 각성	Form Awakening
+주포 심화	Main Gun Extras
+보조 무기 심화	Side Arm Extras
+드론 심화	Drone Extras
+중력·폭발 심화	Blast Extras
+회수·계약 심화	Salvage Extras
+항해 심화	Voyage Extras
+추천	Pick
+기능	Function
+각성	Awaken
+최종	Final
+묶음	Set
+주포 형태 · 	Main gun · 
+주포 형태를 고르면 그 형태 전용 칸으로 바뀜	Becomes the chosen form's own upgrade
+관문 파괴	Break the gate
+주포 형태	Main gun form
+보유 한도	Slots full
+청구서 잠금	Bill lock
+다른 형태 선택	Other form chosen
+둘째 회사	Second company
+보조 무기 1개	1 side weapon
+앞 칸	Prior card
+첫 획득	First unlock
+기능 변화	Upgrade shift
+정비소	Workshop
+<size=13><color=#ffdf95>부품 가게 ▸</color>  <color=#8a93a3>	<size=13><color=#ffdf95>Part Shop ▸</color>  <color=#8a93a3>
+현재 위치	Now at
+부수면	Break for
+구매 가능 {0}장	{0} available
+지금 살 것 없음	Nothing to buy
+조건	Needs
+현재 빌드	Current Build
+기본 빔	Basic Beam
+비어 있음	Empty
+다음 행성	Next planet
+현금	Cash
+청구 예약액	Bill reserve
+투자 가능액	Free to spend
+{0}장	{0} cards
+<size=13>전체 스킬</size>	<size=13>All Skills</size>
+지금 성장	Grow Now
+보유 중 · 대기	Owned · Waiting
+지금 성장 없음	Nothing to grow now
+다음 행성 도착 대기	Waiting for the next planet
+펼치기	Show
+접기	Hide
+이름만 공개 {0}장	{0} more, names only
+잠긴 장치	Locked device
+카드 선택	Pick a card
+카드를 누르면 현재 효과 · 다음 효과 · 가격 표시	Click a card to see its effect, next level and price
+구성	Contents
+현재 효과	Now
+미보유	Not owned
+다음 효과	Next
+최대 단계	Max level
+다음 기능 변화	Next shift
+필요	Needs
+연결	Leads to
+다음 가격	Next price
+기능 변화 모두 달성	All shifts reached
+완성까지 {0}단계 (Lv {1})	{0} to max (Lv {1})
+강화 전환까지 {0}단계 (Lv {1})	{0} to next shift (Lv {1})
+큰 각성은 구매 버튼으로만 · 연타 불가	Awakenings: Buy button only · no repeat
+일반 강화는 연속 구매 가능	Regular upgrades can repeat
+Tab 구역 · Q E 탭 · 방향키 카드 · Enter 구매	Tab area · Q E tabs · arrows cards · Enter buy
+전체 스킬	All Skills
+누르면 그 카드로	Click to jump to its card
+<size=13>닫기</size>	<size=13>Close</size>
+*추천* 카드부터 봐. 고르고 아래 *구매*를 누르면 산다. 두 번 눌러도 산다.	Start with the *Pick* cards. Select one and press *Buy* below. A double click buys too.
+왼쪽은 *지금 빌드*와 돈. *투자 가능액*까지는 써도 청구서가 버틴다.	Left is your *build* and cash. Spend up to *Free to spend* and the bill still holds.
+위 *여섯 탭*이 갈래야. 먼 행성에 닿을수록 탭과 카드가 열린다.	The *six tabs* up top are the branches. Farther planets open more tabs and cards.
+더 먼 행성 {0}장 · 도착하면 공개	{0} more on farther planets · revealed on arrival

@@ -114,6 +114,69 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
+        /// <summary>🃏 11-18 스킬 창 A안 — 시점 셋 (UX_OUT=skills…) · 0 첫 5분 · 1 25분(소행성대 · 형태 고름) · 2 70분(천왕성 · 각성)</summary>
+        static void SetupSkills(SweepGame g, int stage, bool en = false)
+        {
+            Loc.SetLang(en);
+            var s = new SweepSim(null, null, 120 + stage); g.sim = s;
+            void L(string id, int v) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); else log.AppendLine("no node " + id); }
+            int rank = stage == 0 ? 0 : stage == 1 ? 3 : 9;
+            for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
+            s.S.orbit = SweepSim.OrbitOrder[rank]; s.S.hired = true;
+            if (stage == 0) { s.S.bill = 0; s.S.billDue = 4; s.S.runs = 2; s.S.cash = 130; s.S.runAvg = 60; L("c_pow", 1); }
+            else if (stage == 1)
+            {
+                s.S.bill = 3; s.S.billDue = 3; s.S.runs = 16; s.S.runAvg = 4e4;
+                foreach (var (id, v) in new[] { ("c_pow", 9), ("c_rad", 6), ("c_spd", 2), ("c_fuel", 7), ("o_wide", 3), ("e_val", 4), ("e_vault", 1), ("f_missile", 1), ("w_hub", 1), ("w_orb", 1), ("d_n", 1), ("c_find", 1) }) L(id, v);
+                s.S.cash = Math.Round(s.TileCost(SweepSim.NodeAt("c_crit")) * 1.15);   // 치명타까지는 되고 비싼 칸은 돈 부족
+                s.S.parts[0] = 0; s.S.parts[2] = 1;
+            }
+            else
+            {
+                s.S.bill = 9; s.S.billDue = 2; s.S.runs = 70; s.S.runAvg = 1.2e8; s.S.keys = 2;
+                foreach (var (id, v) in new[] { ("c_pow", 26), ("c_rad", 16), ("c_spd", 20), ("c_crit", 8), ("c_double", 4), ("m2_pow", 10), ("m2_rate", 6), ("m2_lens", 5), ("c_fuel", 16), ("o_wide", 12), ("m2_fuel", 4), ("c_find", 4),
+                    ("f_laser", 1), ("fl_a", 3), ("fl_b", 3), ("fl_c", 1), ("m3_gate", 2), ("m3_heat", 2), ("w_hub", 1), ("w_orb", 1), ("w_orb_u", 2), ("w_orb_a", 1), ("w_whip", 1), ("w_whip_u", 1), ("w_mine", 1),
+                    ("d_n", 6), ("d_spd", 4), ("d_mag", 5), ("d_reach", 4), ("b_tank", 3), ("b_det", 2), ("b_n", 3), ("b_br", 4), ("e_val", 10), ("e_vault", 4), ("e_talk", 2), ("e_att", 3), ("e_convoy", 2), ("v_volley", 2), ("z_belt", 3), ("z_jup", 3), ("z_sat", 2), ("c_magnet", 2), ("c_over", 1) }) L(id, v);
+                s.S.cash = Math.Round(s.TileCost(SweepSim.NodeAt("m3_gate")) * 1.2);
+                for (int k = 0; k < 5; k++) s.S.parts[k] = k;
+            }
+            foreach (string key in Flags) s.M.flags.Add(key);
+            for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
+            try { PlayerPrefs.DeleteKey("orbit.cardTab"); } catch { }
+            s.Preview(); Clean(g); g.hud.TestSkillsReset(); g.hud.flow = 3;
+            log.AppendLine("skills " + stage + ": zone " + s.ZoneOpen + " cash " + s.S.cash + " form " + s.FormShip + " cards " + SweepSim.Cards.Count);
+        }
+        static bool SkillsTour(SweepGame g, ref double wait)
+        {
+            var h = g.hud;
+            switch (step)
+            {
+                case 0: SetupSkills(g, 0); wait = 2.0; break;
+                case 1: Shot("s05-main"); wait = 0.3; break;
+                case 2: h.TestSkillsGo("c_fuel"); wait = 0.6; break;
+                case 3: Shot("s05-voyage"); wait = 0.3; break;
+                case 4: SetupSkills(g, 1); wait = 1.5; break;
+                case 5: Shot("s25-main"); wait = 0.3; break;
+                case 6: h.TestSkillsGo("w_orb"); wait = 0.6; break;
+                case 7: Shot("s25-weapons"); wait = 0.3; break;
+                case 8: h.TestSkillsGo("m2_pow"); wait = 0.4; break;
+                case 9: h.TestSkillsBuy(); wait = 0.12; break;
+                case 10: Shot("s25-buyfx"); wait = 0.3; break;
+                case 11: SetupSkills(g, 2); wait = 1.5; break;
+                case 12: Shot("s70-main"); wait = 0.3; break;
+                case 13: h.TestSkillsGo("mg_push"); wait = 0.6; break;
+                case 14: Shot("s70-app"); wait = 0.3; break;
+                case 15: h.TestSkillsGo("b_pr"); wait = 0.6; break;
+                case 16: Shot("s70-gravity"); wait = 0.3; break;
+                case 17: h.TestSkillsAll(true); wait = 0.6; break;
+                case 18: Shot("s70-all"); wait = 0.3; break;
+                case 19: h.TestSkillsAll(false); SetupSkills(g, 1, true); wait = 1.5; break;
+                case 20: Shot("s25-en"); wait = 0.3; break;
+                case 21: Loc.SetLang(false); wait = 0.3; break;
+                default: return false;
+            }
+            return true;
+        }
         static void Aim(double x, double y) { SweepGame.TestAim = true; SweepGame.TestHold = false; SweepGame.TestNoFire = false; SweepGame.TestPx = new Vector2((float)x, (float)y); }
         static void Tick()
         {
@@ -122,6 +185,11 @@ namespace SalvageRun.EditorTools
             try
             {
                 double wait = 0.5; var s = g.sim; var h = g.hud;
+                if (SessionState.GetString(SubKey, "shots").StartsWith("skills"))
+                {
+                    if (!SkillsTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
+                    step++; next = EditorApplication.timeSinceStartup + wait; return;
+                }
                 if (SessionState.GetString(SubKey, "shots") == "endless")
                 {
                     if (!EndlessTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }

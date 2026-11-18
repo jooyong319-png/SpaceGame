@@ -20,9 +20,9 @@ namespace SalvageRun.Orbit
         {
             tutId = id; tutStep = 0; tutSteps = new List<TutStep>();
             tutSteps.Add(new TutStep { who = "go", hole = () => tutTileK >= 0 ? tutTile : tutNextK >= 0 ? tutNext : tutBayPanel,
-                text = () => tutTileK >= 0 ? Loc.T("노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.") : Loc.T("이 칸이 *다음에 살 칸*이다. 오르브가 모이면 노란 틀이 붙어. 그때 *누르면 바로 산다*.") });
-            tutSteps.Add(new TutStep { who = "go", hole = () => tutFam, text = () => Loc.T("칸을 사면 *계열 점수*가 쌓여. 3 · 6 · 9점마다 보너스가 붙는다.") });
-            tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.") });
+                text = () => CardSkills ? Loc.T("*추천* 카드부터 봐. 고르고 아래 *구매*를 누르면 산다. 두 번 눌러도 산다.") : tutTileK >= 0 ? Loc.T("노란 틀이 붙은 칸이 *지금 살 수 있는 칸*이다. *누르면 바로 산다*.") : Loc.T("이 칸이 *다음에 살 칸*이다. 오르브가 모이면 노란 틀이 붙어. 그때 *누르면 바로 산다*.") });
+            tutSteps.Add(new TutStep { who = "go", hole = () => tutFam, text = () => CardSkills ? Loc.T("왼쪽은 *지금 빌드*와 돈. *투자 가능액*까지는 써도 청구서가 버틴다.") : Loc.T("칸을 사면 *계열 점수*가 쌓여. 3 · 6 · 9점마다 보너스가 붙는다.") });
+            tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => CardSkills ? Loc.T("위 *여섯 탭*이 갈래야. 먼 행성에 닿을수록 탭과 카드가 열린다.") : Loc.T("이 행성에선 *한 줄에 찍을 칸 수*가 정해져 있어. 관문을 깨면 더 찍을 수 있지.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => Loc.T("다 봤으면 *오른쪽 탭*으로 나가서 다시 출동해.") });   // 11-07 증권은 정비고 왼쪽
             tutSteps[0].enter?.Invoke();
         }

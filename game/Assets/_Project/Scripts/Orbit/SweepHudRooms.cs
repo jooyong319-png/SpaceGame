@@ -49,6 +49,7 @@ namespace SalvageRun.Orbit
         void NavKeys(Keyboard kb)
         {
             if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || loanOpen || lottoOpen || newsOpen || ModalUp) return;
+            if (flow == 3 && CardSkills) { if (kb.rightArrowKey.wasPressedThisFrame && kb.ctrlKey.isPressed) GoFlow(2); return; }   // 🃏 카드 창은 방향키가 카드 이동 · Ctrl+→ 로 조종실
             if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 5) GoFlow(2); else if (flow == 2) GoFlow(3); else if (flow == 3) GoFlow(4); }
             if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 4) GoFlow(3); else if (flow == 3) GoFlow(2); else if (flow == 2 && sim.ShopOpen) GoFlow(5); }
         }
