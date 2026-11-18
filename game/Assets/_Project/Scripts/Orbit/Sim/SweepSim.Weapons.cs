@@ -14,10 +14,11 @@ namespace SalvageRun.Orbit.Sim
         // 🌀 청소기 — 조준점에 소용돌이 원. 원 안의 것이 가운데로 빨려 들며 부서진다, 가운데 닿으면 흡수 (09-24 사장님 「원 영역 그리고 그 부분이 흡수되게」)
         int We(string w) => Lv("w_" + w + "_e");                            // ◇ 무기 특화 단계
         public double VacR => (46 * RadK + 0.8 * ClawR) * (Lv("w_vac_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("vac"));
+        public static double VacPerK = 1.2, MagBlastK = 2.5;   // 11-18 F 진공 한 틱 피해 주포 ×0.6 → ×1.2 · 자석 폭발 ×2.5 (채찍 · 진공 · 자석 경로가 포격 없이 190분 → 169분 · 기본 경로 115분)
         void Vac()
         {
             var r = R; int u = Lv("w_vac_u"); bool awk = Lv("w_vac_a") > 0;
-            double cx = r.ax, cy = r.ay, rad = VacR, per = Pow * 0.6;   // 🌀 11-15 0.45 → 0.6 (봇 잔해 몫 5%)
+            double cx = r.ax, cy = r.ay, rad = VacR, per = Pow * VacPerK;   // 🌀 11-15 0.45 → 0.6 (봇 잔해 몫 5%)
             bool any = false;
             vacMul = (u >= 2 ? 1.6 : 1.3) + 0.2 * We("vac");
             var nq = Near(cx, cy, rad); int jn = nq.list.Count;   // 🗺 격자 — 쏘는 중 생긴 파편은 빼고 (전: 처음 수만큼)
@@ -247,7 +248,7 @@ namespace SalvageRun.Orbit.Sim
             }
             Done(nq);
             Emit(SwEv.Ring, cx, cy, Rr, 2);
-            r.pend.Add(new Blast { mul = wMul, wid = 7, x = cx, y = cy, t = 0.55, R = Math.Max(50, 0.7 * Rr / RadK) + (u >= 2 ? Math.Min(60, n * 1.5) : 0), w = true });   // 🧲 11-15 폭발 반경 = 끌어온 반경의 70% (전 50 — 끌려온 무리가 가운데를 지나쳐 폭발 밖에 있어 잔해 몫 0%)
+            r.pend.Add(new Blast { mul = wMul * MagBlastK, wid = 7, x = cx, y = cy, t = 0.55, R = Math.Max(50, 0.7 * Rr / RadK) + (u >= 2 ? Math.Min(60, n * 1.5) : 0), w = true });   // 🧲 11-15 폭발 반경 = 끌어온 반경의 70% (전 50 — 끌려온 무리가 가운데를 지나쳐 폭발 밖에 있어 잔해 몫 0%)
             if (awk && !r.holding) { r.magHole = 0.6; r.magX = cx; r.magY = cy; }
             OnHit(1);
         }
@@ -1037,7 +1038,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
             S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
             if (Rank == Frontier) foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateEndHp += g.hp;
-            if (Rank == Frontier && !AbyssRun && !M.endless && r.gateStartHp > 0 && r.gateEndHp > 0 && S.gateMax > 0 && ++S.gateFails > GateCrackAfter) { S.gateMax = Math.Max(1, S.gateMax * GateCrackK); S.gateLines = 0; }   // 11-18 E 관문 균열 — 못 깬 판이 2번을 넘으면 판마다 체력 25%씩 (설계 §6.4 「같은 관문에서 성장 없이 3출동 넘게 막히지 않게」 · 후반 관문을 올려도 영구 벽 없음)
+            if (!AbyssRun && !M.endless && S.gateMax > 0 && S.bill > Frontier && Frontier >= PassedGateFrom && ++S.gateFails > GateCrackAfter) { S.gateMax = Math.Max(1, S.gateMax * GateCrackK); S.gateLines = 0; }   // 11-18 E · F 관문 균열 (유로파 관문부터 · 청구서를 내 방어막이 풀린 최전선 관문을 그 판에 못 깨면 셈 — F: 최전선에 못 닿은 판도 셈 · 약한 씨앗이 유로파 20분) — 못 깬 판이 2번을 넘으면 판마다 체력 25%씩 (설계 §6.4 「같은 관문에서 성장 없이 3출동 넘게 막히지 않게」 · 후반 관문을 올려도 영구 벽 없음)
             PurchaseOptions(out r.affordableEnd, out r.cheapestEnd);
             AdvanceExpedition(r);
             Audit("run_end", r.Earned, "interest=" + r.interest.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";towCount=" + r.towCollected + ";towValue=" + r.towValue.ToString(System.Globalization.CultureInfo.InvariantCulture));
