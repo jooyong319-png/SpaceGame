@@ -218,6 +218,43 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
+        /// <summary>🎬 11-18 G 장치 연출 (UX_OUT=fx-fin) — 블랙홀 고요 · 회수 총액 · 호송 총액 · 자석 · 기뢰 울타리</summary>
+        static void SetupFx(SweepGame g)
+        {
+            Loc.SetLang(false);
+            var s = new SweepSim(null, null, 141); g.sim = s;
+            int rank = 3; for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
+            s.S.bill = 3; s.S.billDue = 9; s.S.runs = 30; s.S.hired = true; s.S.cash = 1e5; s.S.orbit = SweepSim.OrbitOrder[rank]; SweepSim.VoyageStart = false;   // 항해 없이 그 행성에서 (관문 방어막 그대로)
+            void L(string id, int v) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); }
+            foreach (var (id, v) in new[] { ("c_pow", 10), ("c_rad", 6), ("b_n", 4), ("b_pr", 4), ("b_cap", 4), ("w_hub", 1), ("w_mag", 1), ("w_mine", 1), ("w_mine_u", 2), ("w_mine_a", 1), ("e_convoy", 2), ("f_missile", 1) }) L(id, v);
+            foreach (string key in Flags) s.M.flags.Add(key);
+            for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
+            s.Preview(); Clean(g); g.autoMode = true; g.hud.GoFlow(2);
+        }
+        static bool FxTour(SweepGame g, ref double wait)
+        {
+            var s = g.sim; var h = g.hud;
+            switch (step)
+            {
+                case 0: SetupFx(g); gfWait = 0; wait = 1.5; break;
+                case 1: Clean(g); h.Go(); if (s.R.over && ++gfWait < 8) { step--; wait = 0.5; break; } Aim(SweepSim.EX + 120, SweepSim.EY - 60); wait = 2.5; break;
+                case 2: s.R.fuel = s.R.max = 300; if (!s.R.holding) { s.R.holeCd = 0; s.DebugHole(SweepSim.EX - 150, SweepSim.EY - 40); } if (!s.R.holding && ++gfWait < 20) { step--; wait = 0.2; break; } wait = 1.2; break;
+                case 3: Shot("f1-hole-pull"); log.AppendLine("hole: holding " + s.R.holding); gfWait = 0; wait = 0.3; break;
+                case 4: s.R.fuel = s.R.max = 300; if (s.R.holding && s.HoleDurNow - s.R.holdT > 0.1 && ++gfWait < 200) { step--; wait = 0.02; break; } wait = 0.01; break;
+                case 5: Shot("f2-hole-quiet"); log.AppendLine("quiet: holding " + s.R.holding + " left " + (s.HoleDurNow - s.R.holdT).ToString("0.00")); wait = 0.75; break;
+                case 6: Shot("f3-hole-total"); wait = 0.3; break;
+                case 7: s.R.fuel = s.R.max = 300; s.DebugEvent(3); wait = 1.6; break;
+                case 8: { int n = 0; foreach (var d in s.R.junk.ToArray()) if (!d.dead && d.convoy && d.k == SweepSim.Vault && n < 3) { s.DebugKill(d); n++; } log.AppendLine("convoy killed " + n); wait = 0.5; break; }
+                case 9: Shot("f4-convoy-each"); wait = 1.1; break;
+                case 10: Shot("f5-convoy-total"); log.AppendLine("convoy pops " + g.DbgConvoyPops + " notes " + g.DbgConvoyNotes); wait = 0.3; break;
+                case 11: s.R.fuel = s.R.max = 300; wait = 2.0; break;
+                case 12: Shot("f6-run-mag-mine"); wait = 1.3; break;
+                case 13: Shot("f7-run-mag-mine"); wait = 0.3; break;
+                case 14: SweepSim.VoyageStart = true; wait = 0.1; break;
+                default: return false;
+            }
+            return true;
+        }
         static void Aim(double x, double y) { SweepGame.TestAim = true; SweepGame.TestHold = false; SweepGame.TestNoFire = false; SweepGame.TestPx = new Vector2((float)x, (float)y); }
         static void Tick()
         {
@@ -226,6 +263,11 @@ namespace SalvageRun.EditorTools
             try
             {
                 double wait = 0.5; var s = g.sim; var h = g.hud;
+                if (SessionState.GetString(SubKey, "shots").StartsWith("fx-fin"))
+                {
+                    if (!FxTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
+                    step++; next = EditorApplication.timeSinceStartup + wait; return;
+                }
                 if (SessionState.GetString(SubKey, "shots").StartsWith("g-fin"))
                 {
                     if (!GateTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }

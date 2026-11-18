@@ -367,7 +367,9 @@ namespace SalvageRun.Orbit
             TraitView(R);                                                           // 🪐 행성 특성 — 대적점 · 돌풍 · 혜성 꼬리
             DrawTurret(!R.over);
             clawWind.enabled = show && R.fuel > 0;
-            holeCore.enabled = holeGlow.enabled = holding; holeRing.enabled = false;         // 범위 고리 없앰 — 도트 블랙홀이 보여 준다
+            HoleTallyTick(); ConvoyTick(); MineFenceTick(R);   // 🎬 11-18 G (SweepGameFxFin.cs)
+            bool quiet = holding && HoleQuiet(R); if (quiet) OrbitSfx.QuietUntil = Time.unscaledTime + 0.05f;   // 터지기 직전 짧은 고요
+            holeCore.enabled = holeGlow.enabled = holding; holeRing.enabled = holding;         // 🎬 11-18 G 범위 고리 = 실제 끌어당김 반경(PullR) · 옅게
             LoadAnims();
             if (animHole != null)
             {   // 🕳 픽셀랩 블랙홀 — 열려 있는 동안 돈다
@@ -390,8 +392,10 @@ namespace SalvageRun.Orbit
                 holeCore.transform.position = hp + shakeOff; holeCore.transform.localScale = Vector3.one * core / disc.bounds.size.x;
                 holeGlow.transform.position = hp + shakeOff; holeGlow.transform.localScale = Vector3.one * core * 3.2f / glow.bounds.size.x;
                 holeGlow.color = k > 0.8f ? new Color(0.9f, 0.3f, 0.25f, 0.9f) : new Color(0.42f, 0.31f, 0.78f, 0.9f);
-                if (k > 0.8f) OrbitSfx.Play("danger", 0.6f, 0.45f, 0.05f);        // 붕괴 직전 — 떼라는 신호
-                holeRing.transform.position = hp; holeRing.transform.localScale = Vector3.one * ((float)sim.PullR + 10f * Mathf.Sin(Time.time * 5f)) * 2 / PxPerUnit / ring.bounds.size.x;   // 🌀 화면 전체를 빨아들인다 — 원은 크게 (09-26 사장님 「커져도 돼」)
+                if (k > 0.8f && !quiet) OrbitSfx.Play("danger", 0.6f, 0.45f, 0.05f);        // 붕괴 직전 — 떼라는 신호
+                if (quiet) { holeGlow.color = new Color(holeGlow.color.r, holeGlow.color.g, holeGlow.color.b, 0.3f); if (holeAnim != null) holeAnim.color = new Color(0.75f, 0.75f, 0.85f, 0.55f); }   // 고요 — 빛을 죽였다가 터진다
+                if (holeRing.sprite != ThinRing) holeRing.sprite = ThinRing; holeRing.transform.position = hp; holeRing.transform.localScale = Vector3.one * (float)sim.PullR * (quiet ? 0.9f : 1f) * 2 / PxPerUnit / ThinRing.bounds.size.x;   // 반경 그대로 (흔들림 없음) · 고요엔 살짝 조여 든다
+                holeRing.color = quiet ? new Color(0.85f, 0.78f, 1f, 0.45f) : new Color(0.71f, 0.61f, 1f, 0.16f + 0.04f * Mathf.Sin(Time.time * 5f));   // 🌀 화면 전체를 빨아들인다 — 원은 크게 (09-26 사장님 「커져도 돼」)
                 // 소용돌이 — 모인 것들이 가운데서 돈다
                 if (Random.value < 0.5f && n > 0) { float a = Random.value * 6.28f, rr = core * 0.8f; var p = Add(pixel, hp + new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * rr, 0.06f, Grey, 0, 0.3f); p.v = new Vector3(-Mathf.Sin(a), Mathf.Cos(a)) * 2f; }
             }

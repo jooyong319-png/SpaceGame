@@ -94,6 +94,7 @@ namespace SalvageRun.Orbit
                     }
                     case SwEv.Coin:
                     {
+                        HoleCoin(e); ConvoyCoin(e);   // 🎬 11-18 G 블랙홀 회수 총액 · 호송 총액 (SweepGameFxFin.cs)
                         int src = e.k % 10; bool cut = e.k >= 10;
                         Color c = src == 3 ? Green : cut ? new Color(0.9f, 0.65f, 0.6f) : Amber2;
                         if (sim.R != tallyRun) { tallyRun = sim.R; runTally = 0; }
@@ -103,7 +104,7 @@ namespace SalvageRun.Orbit
                         if (Random.value < 0.25f) Add(disc, at, 0.11f, src == 3 ? Green : Amber, 2, 1.6f).v = (Vector3)(Random.insideUnitCircle * 3f);
                         break;
                     }
-                    case SwEv.Pop: if (e.k == 6) { OrbitSfx.Play("unit", 0.8f); break; } if (e.k >= 3) Note(KNum.MoneyIn(e.text), e.k == 3 ? Orange : e.k == 4 ? new Color(1f, 0.5f, 0.85f) : Violet); else PopAt(e.x, e.y, e.text, e.k == 1 ? Green : Amber2, 15); if (e.k == 3) OrbitSfx.Play("unit", 0.8f); if (e.k >= 4) OrbitSfx.Play("buy", 0.6f); break;
+                    case SwEv.Pop: if (e.k == 4 && ConvoyPop(e)) break; if (e.k == 6) { OrbitSfx.Play("unit", 0.8f); break; } if (e.k >= 3) Note(KNum.MoneyIn(e.text), e.k == 3 ? Orange : e.k == 4 ? new Color(1f, 0.5f, 0.85f) : Violet); else PopAt(e.x, e.y, e.text, e.k == 1 ? Green : Amber2, 15); if (e.k == 3) OrbitSfx.Play("unit", 0.8f); if (e.k >= 4) OrbitSfx.Play("buy", 0.6f); break;
                     case SwEv.Meteor:
                     {
                         hud.MarkAt(e.x, e.y, 80, new Color(1f, 0.36f, 0.31f), Loc.T("운석!"));   // 📍 10-10
@@ -173,7 +174,7 @@ namespace SalvageRun.Orbit
                     }
                     case SwEv.Proc:
                     {   // 🔫 확률 효과 발동 — 무기 이름이 조준점 위에 잠깐 · 포대가 그 색으로 번쩍
-                        int pw = (int)e.v; var pc = WeaponCol(pw);
+                        MagProcSeen(e); int pw = (int)e.v; var pc = WeaponCol(pw);
                         curW = pw; if (pw > 0 && pw < 9) { wTgt[pw] = PxToWorld(e.x, e.y + (e.k == 0 ? 26 : 20)); wRec[pw] = 1; }
                         if (e.k == 0) { Add(glow, ShotFrom(), 0.3f * OrthoBase / 6f, pc, 7, 0.18f).sr.sortingOrder = 150; }
                         break;
@@ -286,8 +287,8 @@ namespace SalvageRun.Orbit
                             break;
                         }
                         LoadAnims();
-                        if (e.k == 2 && sim.WeaponOwned(7)) Shot(MuzzleOf(7), at, new Color(0.78f, 0.66f, 1f), 0.16f, 0, 0.08f);   // 🧲 보라 구슬이 쏜살같이
-                        if (e.k == 2) { var mf = OrbitFxArt.Magnet; var mg = Make(mf[0], at, (float)e.v * 2 / 0.75f / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = mg, f = mf, fps = 22 }); }   // 🧲 코드로 그린 자석 — 조여드는 고리 둘 (09-26)   // 🧲 픽셀랩 자석 — 조여든다
+                        if (e.k == 2 && RingIsMag(e)) { if (sim.WeaponOwned(7)) Shot(MuzzleOf(7), at, new Color(0.78f, 0.66f, 1f), 0.16f, 0, 0.08f); MagFx(at, (float)e.v / PxPerUnit); }   // 🧲 자석만 조여드는 그림 (11-18 G — 각성 · 드론 신호도 k 2 라 자석처럼 보였다)
+                        else if (e.k == 2) SoftRing(at, (float)e.v / PxPerUnit);   // 그 밖의 k 2 — 퍼지는 옅은 고리   // 🧲 코드로 그린 자석 — 조여드는 고리 둘 (09-26)   // 🧲 픽셀랩 자석 — 조여든다
                         break;
                     case SwEv.Blast:
                         if (e.k == 2) Fireball(at, (float)e.v / PxPerUnit * 1.6f, 99f);   // 💥 빨간 폭발 — 하나만 (09-27 여러 개로 채우니 너무 요란했다)
@@ -302,6 +303,7 @@ namespace SalvageRun.Orbit
                     case SwEv.Crit: PopAt(e.x, e.y, Loc.T("치명타!"), Orange, 16); OrbitSfx.Play("blast", 0.8f, 0.1f); shake = Mathf.Max(shake, 0.1f); break;
                     case SwEv.Collapse: Note(Loc.T("붕괴! ") + (int)e.v + Loc.T("개 흩어짐"), Red); Burst(at, Red, 40, 7f); shake = 0.25f; OrbitSfx.Play("collide", 1f); break;
                     case SwEv.Release:
+                        HoleReleased(e);
                         Burst(at, Violet, 12 + (int)Mathf.Min(24, (float)e.v), 6f);
                         shake = Mathf.Max(shake, Mathf.Min(0.3f, 0.08f + (float)e.v * 0.01f));
                         if (e.text != null) Note(e.text, Violet);
