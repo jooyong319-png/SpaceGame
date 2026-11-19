@@ -12,7 +12,8 @@ namespace SalvageRun.Orbit
         List<GearItem> gdItems; float[] gdOpenAt; float gdT0, gdAllNext; bool gdBox, gdAll; string gdTitle;
         int gSeenMax = -1; SweepSim gSeenSim; int gChoiceHover = -1; bool starterMainUp;
         bool ChoiceUp => sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !BillUp && !OfferUp && !loanOpen && !newsOpen && !settingsOpen;
-        public bool GearOverlayUp => sim != null && (gdItems != null || ChoiceUp || starterMainUp);
+        bool StarterMainVisible => starterMainUp && sim.S.hired && !hireOpen && openT < 0;
+        public bool GearOverlayUp => sim != null && (gdItems != null || ChoiceUp || StarterMainVisible);
         int GMaxId() { int m = 0; foreach (var it in sim.S.gear) m = Mathf.Max(m, it.id); foreach (var it in sim.S.gearInbox) m = Mathf.Max(m, it.id); return m; }
         float GDealDur(int r) => r == 3 ? 1.1f : r == 2 ? 0.7f : r == 1 ? 0.5f : 0.36f;
         static float GAllGap(int r) => r == 3 ? 0.9f : r == 2 ? 0.45f : r == 1 ? 0.32f : 0.22f;
@@ -66,7 +67,7 @@ namespace SalvageRun.Orbit
         {
             if (sim == null) return;
             SkStyles();
-            if (starterMainUp) { GStarterMainDraw(); return; }
+            if (StarterMainVisible) { GStarterMainDraw(); return; }
             if (gdItems != null) { GDealDraw(); return; }
             if (ChoiceUp) GChoiceDraw();
         }
@@ -80,12 +81,26 @@ namespace SalvageRun.Orbit
                 var it = new GearItem { kind = i, rarity = 0, level = 1 };
                 var r = new Rect(cx - (3 * cw + 2 * gap) / 2 + i * (cw + gap), 140, cw, ch);
                 bool hov = r.Contains(ev.mousePosition); if (hov) { r.y -= 6; Frame(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), SkGold, 2); }
-                GCard(r, it, null);
+                GStarterCard(r, it);
                 if (Bt(r, GUIContent.none, GUIStyle.none) && sim.GearChooseStarterMain(i))
                 {
                     sim.M.flags.Add("gear:starter"); starterMainUp = false; OrbitSfx.Play("buy", 0.9f); GSave(); Go(); return;
                 }
             }
+        }
+
+        void GStarterCard(Rect r, GearItem it)
+        {
+            SkRect(r, SkPanel, RarCol[it.rarity], 2);
+            Lbl(new Rect(r.x + 16, r.y + 21, r.width - 32, 30), Fit("<b>" + Col(HInk, GName(it)) + "</b>", 20, r.width - 32, skC, 12), skC);
+            float iconSize = 130, iconY = r.y + 71;
+            SkFill(new Rect(r.center.x - 71, iconY - 6, 142, 142), new Color(0.03f, 0.045f, 0.08f, 0.94f));
+            Frame(new Rect(r.center.x - 71, iconY - 6, 142, 142), RarCol[it.rarity], 1);
+            GIconAt(new Rect(r.center.x - iconSize / 2, iconY, iconSize, iconSize), it);
+            Lbl(new Rect(r.x + 20, r.y + 220, r.width - 40, 28), Fit(Col(HDim, Loc.T("위력")) + "  <b>" + Col(RarHex(it.rarity), GPowNum(it)) + "</b>", 17, r.width - 40, skC, 11), skC);
+            string[] traits = { Loc.T("관통 · 묵직한 한 발"), Loc.T("연쇄 번개"), Loc.T("추적 · 폭발 범위") };
+            var b = new Rect(r.x + 20, r.yMax - 50, r.width - 40, 30);
+            Lbl(b, Fit(Col(HInk, traits[it.kind]), 16, b.width, skC, 11), skC);
         }
 
         // ───────────────────────── 카드 뒷면
@@ -258,7 +273,7 @@ namespace SalvageRun.Orbit
                 SkRect(gr, SkBox, SkLine, 1); SkFill(new Rect(gr.x + 2, gr.yMax - 2 - (gr.height - 4) * k, gr.width - 4, (gr.height - 4) * k), SkGold);
                 Lbl(new Rect(gr.center.x - 40, gr.y - 22, 80, 18), "<size=12>" + Col(RarHex(3), Parts.RarName[3]) + "</size>", skC);
                 Lbl(new Rect(gr.center.x - 40, gr.yMax + 4, 80, 18), "<size=12>" + Col(HDim, S.gearNoLegend + "/100") + "</size>", skC);
-                if (sim.Frontier < SweepSim.GearLegendFrom) Lbl(new Rect(gr.x - 42, gr.yMax + 24, 100, 32), Fit(Col(HDim, Loc.T("전설 · 카이퍼부터")), 12, 100, skC, 9), skC);
+                if (sim.Frontier < SweepSim.GearLegendFrom) Lbl(new Rect(gr.x - 70, gr.yMax + 56, 170, 20), Fit(Col(HDim, Loc.T("전설 · 카이퍼부터")), 12, 170, skC, 9), skC);
             }
             // 오른쪽 — 단추
             float rx = a.x + lw + 30, rw = a.xMax - rx - 10, y = a.y + 30;
@@ -274,7 +289,7 @@ namespace SalvageRun.Orbit
             {
                 var sr = new Rect(rx, y, rw, 70);
                 SkRect(sr, sale ? new Color(0.114f, 0.102f, 0.078f) : SkPanel, sale ? SkAmber : SkLine, 2);
-                Lbl(new Rect(sr.x + 14, sr.y + (sale ? 8 : 0), 120, sale ? 26 : sr.height), "<size=17><b>" + Col(sale ? HAmber : HDim, Loc.T("특가 상자")) + "</b></size>", skLM);
+                Lbl(new Rect(sr.x + 14, sr.y + (sale ? 8 : 0), 120, sale ? 26 : sr.height), Fit("<b>" + Col(sale ? HAmber : HDim, Loc.T("특가 상자")) + "</b>", 17, 120, skLM, 10), skLM);
                 if (sale)
                 {
                     double p1 = sim.GearBoxPrice(1), ps = sim.GearBoxPrice(1, true);
@@ -289,10 +304,10 @@ namespace SalvageRun.Orbit
             else y += 20;
             GBoxBtn(new Rect(rx, y, rw, 62), 1, sim.GearBoxPrice(1), 0, 1, false, modal); y += 76;
             GBoxBtn(new Rect(rx, y, rw, 62), 5, sim.GearBoxPrice(5), 0, 5, false, modal); y += 64;
-            Lbl(new Rect(rx + 4, y, rw, 18), "<size=12>" + Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[1])) + "</size>", skL); y += 26;
+            Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[1])), 12, rw - 4, skL, 9), skL); y += 26;
             GBoxBtn(new Rect(rx, y, rw, 62), 10, sim.GearBoxPrice(10), 0, 10, false, modal); y += 64;
-            Lbl(new Rect(rx + 4, y, rw, 18), "<size=12>" + Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[2])) + "</size>", skL); y += 26;
-            if (S.gear.Count + 10 > SweepSim.GearCapacity) Lbl(new Rect(rx + 4, y, rw, 18), "<size=12>" + Col(HAmber, Loc.T("보관함 가득 · 넘친 장비는 대기")) + "</size>", skL);
+            Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[2])), 12, rw - 4, skL, 9), skL); y += 26;
+            if (S.gear.Count + 10 > SweepSim.GearCapacity) Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HAmber, Loc.T("보관함 가득 · 넘친 장비는 대기")), 12, rw - 4, skL, 9), skL);
         }
         void GBoxBtn(Rect b, int cntN, double price, double was, int n, bool merchant, bool modal)
         {

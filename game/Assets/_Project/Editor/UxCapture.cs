@@ -37,7 +37,7 @@ namespace SalvageRun.EditorTools
         {
             var h = g.hud; h.DlgReset();
             h.lobby = false; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.lottoOpen = false;
-            Set(h, "tutId", null); Set(h, "dlgId", null);
+            Set(h, "tutId", null); Set(h, "dlgId", null); Set(h, "hireOpen", false);
         }
         static readonly string[] Flags = { "dlg:bay", "dlg:shop", "dlg:stock", "dlg:fuel", "dlg:gate", "tour:done", "g:yoon0", "dlg:pro1", "dlg:pro2" };
         /// <summary>중반 회사 — 소행성대까지 · 보조 무기 셋 · 전탄 · 작살 각성 · AUTO</summary>
@@ -414,7 +414,7 @@ namespace SalvageRun.EditorTools
         }
         static void StarterUp(SweepGame g, bool en)
         {
-            Loc.SetLang(en); var s2 = new SweepSim(null, null, 171); g.sim = s2;
+            Loc.SetLang(en); var s2 = new SweepSim(null, null, 171); g.sim = s2; s2.S.hired = true;
             foreach (string key in Flags) s2.M.flags.Add(key);
             foreach (string key in new[] { "b3", "st1118_form_buy", "st1118_drone_buy", "st1118_awake_buy", "st1118_small_target", "st1118_rover_bay", "st1118_form_tease", "st1118_form_condition", "st1118_one_run", "merch", "shop", "pro", "pro1", "pro2", "bay", "chain", "fuel", "gate", "news", "stock" }) s2.M.flags.Add("dlg:" + key);
             s2.Preview(); Clean(g); Set(g.hud, "starterMainUp", true); g.hud.GoFlow(2);
@@ -489,8 +489,8 @@ namespace SalvageRun.EditorTools
                 case 61: Shot("82-en-box"); wait = 0.3; break;
                 case 62: Loc.SetLang(false); SetupGear(g); T("TestGear", 0, 0, gLeg.id); wait = 1.2; break;
                 case 63: Shot("90-carry-on"); wait = 0.5; break;   // 11-20 강화 옮기기 단추 켬
-                case 64: Set(h, "gearCarry", false); wait = 0.8; break;
-                case 65: Shot("91-carry-off"); wait = 0.5; break;   // 끔
+                case 64: T("TestGear", 0, 0, gLeg.id); Set(h, "gearCarry", false); wait = 0.8; break;
+                case 65: Set(h, "gearCarry", false); Shot("91-carry-off"); wait = 0.5; break;   // 끔
                 case 66: Set(h, "gearCarry", true); T("TestGear", 1, 0, gBreak.id); T("TestGearBreak"); wait = 1.5; break;
                 case 67: T("TestGearFxEnd"); T("TestGear", 1, 0, gBreak.id); wait = 1.0; break;
                 case 68: Shot("92-break-after-enh"); wait = 0.5; break;   // 돌파 뒤 강화 탭 위력

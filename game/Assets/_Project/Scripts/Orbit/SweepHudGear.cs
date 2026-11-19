@@ -168,8 +168,9 @@ namespace SalvageRun.Orbit
                 var pb = new Rect(c.x + ic - pw + 4, y + ic - F(12), pw, F(17)); SkFill(pb, new Color(SkGold.r, SkGold.g, SkGold.b, a)); Lbl(pb, pt, skC);
             }
             Lbl(new Rect(nx, y - 2, nw + 4, F(24)), Fit("<b>" + Col(HInk, GName(it)) + "</b>", F(17), nw, skL, 9), skL);
-            Lbl(new Rect(nx, y + F(21), nw + 4, F(18)), Fit(Col(rh, GRar(rr) + " " + GType(it.kind)) + Col("6b7890", " · " + GPlanet(it)), F(13), nw, skL, 8), skL);
-            y += ic + F(8);
+            Lbl(new Rect(nx, y + F(21), nw + 4, F(18)), Fit(Col(rh, GRar(rr) + " " + GType(it.kind)), F(13), nw, skL, 8), skL);
+            Lbl(new Rect(nx, y + F(37), nw + 4, F(16)), Fit(Col("6b7890", GPlanet(it)), F(11), nw, skL, 8), skL);
+            y += Mathf.Max(ic + F(8), F(56));
             string lab = "<size=" + F(13) + ">" + Col(HDim, GPowLabel(it)) + "</size>"; float lw = skL.CalcSize(new GUIContent(lab)).x;
             string num = "<size=" + F(38) + "><b>" + Col(rh, rar > it.rarity ? GPowNumBreak(it) : plus >= 0 && plus != it.enhance ? GPowNumAt(it, pl) : GPowNum(it)) + "</b></size>"; float numW = skL.CalcSize(new GUIContent(num)).x;
             Lbl(new Rect(c.x, y + F(17), lw + 4, F(20)), lab, skL);
