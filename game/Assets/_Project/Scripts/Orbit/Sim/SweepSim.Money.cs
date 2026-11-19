@@ -217,6 +217,7 @@ namespace SalvageRun.Orbit.Sim
         };
         public int OfferTier => Math.Min(OfferOdds.Length - 1, Math.Max(0, (LegacyBill(RouteBill) - 1) / 3) + (S.gateStage ? GateTierUp : 0));   // 관문을 깬 스테이지는 한 구간 위
         public static double[] GateOdds = { 0.20, 0.40, 0.30, 0.10 };   // 🔧 11-15 관문 첫 돌파 부품 전용 등급 확률 (일반 · 희귀 · 영웅 · 전설) — 사장님 「부품 두 개 연달아 → 하나로」 로 도착 부품을 없애 부품 수가 반 · 봇 bal 20 완납 116 → 140분 (한 구간 위 줄 · 두 구간 위도 비슷) · 이 줄 = 121분 · 파산 2/20 · {0.1,0.4,0.35,0.15} = 105분 · null 이면 OfferOdds 한 구간 위
+        public static double[] GearOfferOdds = { 0.40, 0.42, 0.15, 0.03 };   // 11-20 장비 규칙 인양품 등급 확률 (일반 · 희귀 · 영웅 · 전설 · 전설은 GearLegendFrom 행성부터)
         public static int GateOddsFrom = 0;   // 🔧 11-15 지구 관문부터 (화성부터 = 형태별 bal 10 미사일 197 · 레이저 198분 · 달부터 = 전기 9/10 완주 · 지구부터 = 작살 150 · 전기 126 · 미사일 135 · 레이저 164분)
         public static int GateTierUp = 1;   // 관문을 깬 스테이지는 한 구간 위 (GateOdds 가 없을 때)
         public bool OfferGold; public int OfferTierShown, OfferFam = -1;
@@ -247,14 +248,15 @@ namespace SalvageRun.Orbit.Sim
         {
             if (S.offer == null) S.offer = new List<int>();
             S.offer.Clear(); OfferGold = S.gateStage; OfferTierShown = OfferTier;
-            var odds = S.gateStage && GateOdds != null && Frontier >= GateOddsFrom ? GateOdds : OfferOdds[OfferTier]; var slots = new List<int>();   // 🔧 11-15 GateOddsFrom 앞 관문은 예전 줄
+            var odds = S.gearV > 0 ? GearOfferOdds : S.gateStage && GateOdds != null && Frontier >= GateOddsFrom ? GateOdds : OfferOdds[OfferTier]; var slots = new List<int>();   // 11-20 장비 규칙은 GearOfferOdds (전 관문 인양품 전설 10% × 셋 → 6분에 전설 부품)   // 🔧 11-15 GateOddsFrom 앞 관문은 예전 줄
             var fp = FamPoints(); int top = -1; for (int f = 0; f < FamCount; f++) if (fp[f] > 0 && (top < 0 || fp[f] > fp[top])) top = f;   // 🧬 한 장은 지금 가장 많이 모은 계열
             OfferFam = top;
             for (int k = 0; k < 3; k++)
             {
                 double u = Rnd(), acc = 0; int rar = 0;
                 for (int r = 0; r < 4; r++) { acc += odds[r]; if (u < acc) { rar = r; break; } rar = r; }
-                if (k == 0 && odds == GateOdds && rar < 1) rar = 1;   // 🔧 11-15 GPT 「부품 수를 등급 운으로 메우면 불운한 진행이 길어짐」 — 관문 부품 첫 장은 희귀 이상
+                if (k == 0 && (odds == GateOdds || odds == GearOfferOdds && OfferGold) && rar < 1) rar = 1;
+                if (S.gearV > 0 && rar == 3 && Frontier < GearLegendFrom) rar = 2;   // 🔧 11-15 GPT 「부품 수를 등급 운으로 메우면 불운한 진행이 길어짐」 — 관문 부품 첫 장은 희귀 이상
                 for (int down = rar; down >= 0 && S.offer.Count == k; down--)
                 {   // 그 등급에 남은 칸이 없으면 한 등급 아래로
                     var pool = new List<int>();

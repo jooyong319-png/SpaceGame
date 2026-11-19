@@ -103,7 +103,7 @@ namespace SalvageRun.Orbit.Sim
         void GateBroken(Junk d)
         {
             if (AbyssRun) { AbyssCleared(d); return; }
-            GearTryRunDrop(0.08);
+            GearTryRunDrop(GearGateDrop);
             int next = OrbitOrder[Rank + 1];
             Emit(SwEv.GateDie, d.x, d.y, GateMulti ? d.grp : 0, 1, null, d.rot);           // 💥 11-10 관문 파괴 손맛 (마지막 관문 · k 1)
             if (Rank == Frontier)

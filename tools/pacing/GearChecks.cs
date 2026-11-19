@@ -51,7 +51,10 @@ static class GearChecks
         var heroPity = a.GearDraw(1);
         if (heroPity == null || heroPity[0].rarity < 2) fail("영웅 천장");
         a.S.gearNoLegend = 99;
+        if (SweepSim.GearLegendFrom > a.Frontier) { var early = a.GearDraw(1); if (early == null || early[0].rarity == 3 || a.S.gearNoLegend < 99) fail("전설 개방 행성 전 · 천장은 쌓임"); }   // 11-20 무작위 전설은 GearLegendFrom 행성부터
+        int legendFrom = SweepSim.GearLegendFrom; SweepSim.GearLegendFrom = 0;
         var pity = a.GearDraw(1);
+        SweepSim.GearLegendFrom = legendFrom;
         if (pity == null || pity[0].rarity != 3) fail("전설 천장");
         a.MerchantArrive();
         if (a.GearDraw(1, true) == null || a.GearDraw(1, true) != null) fail("상인 특가 한 번");

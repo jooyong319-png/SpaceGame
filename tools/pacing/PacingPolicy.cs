@@ -169,42 +169,64 @@ static class PacingPolicy
                 }
                 if (best == null || s.GearScore(item) > s.GearScore(best) * (slot == 0 ? 1.18 : 1.03)) best = item;
             }
-            if (best != null && best != current) s.GearEquip(best.id, slot);
+            if (best != null && best != current) { if (Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"EQUIP	{s.M.playSeconds / 60:0.0}	칸 {slot}	{SweepSim.GearNames[best.kind]}	등급 {best.rarity}	레벨 {best.level}	강화 {best.enhance}	전 {current?.rarity}+{current?.enhance}"); s.GearEquip(best.id, slot); }
         }
         if (!s.GearWorkshopOpen) return;
         var material = new System.Collections.Generic.List<int>();
-        foreach (var item in s.S.gear) if (item.rarity == 0 && !item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0) material.Add(item.id);
-        while (material.Count >= 5) { s.GearFuse(material.GetRange(0, 5).ToArray()); material.RemoveRange(0, 5); }
+        for (int rar = 0; rar <= GearFuseMax; rar++)   // 11-20 일반 · 희귀 · 영웅 다섯씩 합성 (전: 일반만)
+        {
+            material.Clear();
+            foreach (var item in s.S.gear) if (item.rarity == rar && !item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0) material.Add(item.id);
+            while (material.Count >= 5) { var fz = s.GearFuse(material.GetRange(0, 5).ToArray()); material.RemoveRange(0, 5); if (fz != null && Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"FUSE	{s.M.playSeconds / 60:0.0}	재료 {rar}	결과 {fz.rarity} {SweepSim.GearNames[fz.kind]}"); }
+        }
         if (s.S.gear.Count > 35)
         {
             var scrap = new System.Collections.Generic.List<int>();
             foreach (var item in s.S.gear) if (!item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0 && item.rarity <= 1) scrap.Add(item.id);
-            if (scrap.Count > 0) s.GearSalvage(scrap.ToArray());
+            if (scrap.Count > 0) ScrapMoney += s.GearSalvage(scrap.ToArray());
         }
     }
+    public static double ScrapMoney;   // 11-20 봇이 분해로 받은 돈 합 (측정용)
     public static double GearBudget = .30;   // 11-20 한 번 정비에 강화로 쓰는 돈 몫 (GEARK 넷째 값)
     public static void GearBuy(SweepSim s)
     {
         if (!s.GearWorkshopOpen || s.S.gearV <= 0 || s.S.overdue || s.BillRunsLeft <= 2 || s.M.cleanReady) return;
-        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - Expect(s) * .85);
+        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - (GearKeepFlat ? s.RecentEarn * s.BillRunsLeft * GearKeepK : Expect(s) * .85));   // 11-20 화면의 「모자람 예상」처럼 성장 가정 없이 (전 Expect: 마지막 할부 10판을 ×1.12^n 으로 믿고 강화에 써서 6차 파산 12/40)
         if (s.ShopOpen && !s.S.gearMerchantUsed && s.S.cash > keep + s.GearBoxPrice(1, true) * 2) { s.GearDraw(1, true); GearManage(s); }
         if (s.S.runs > 0 && s.S.runs % 2 == 0 && s.S.cash > keep + box * 2)
         {
             s.GearDraw(1); GearManage(s);
         }
-        var main = s.GearMain;
-        if (main != null)
+        if (GearBox5 > 0 && s.S.cash - keep > s.GearBoxPrice(5) * GearBox5) { s.GearDraw(5); GearManage(s); }   // 11-20 남는 돈이 5회 상자 값의 GearBox5 배를 넘으면 5회 (사람은 넉넉하면 묶음을 뽑는다)
+        double budget = Math.Min(s.S.cash * GearBudget, Math.Max(0, s.S.cash - keep));
+        // 11-20 사람처럼 낀 장비를 고루 강화 (전: 주포만 · 보조 무기 · 부품 강화 0) — 강화 단계가 낮은 것부터 · 주포는 GearMainLead 단계 앞서 · 부품은 GearPartLag 단계 뒤
+        for (int tries = 0; tries < GearTries; tries++)
         {
-            double budget = Math.Min(s.S.cash * GearBudget, Math.Max(0, s.S.cash - keep));
-            for (int tries = 0; tries < 4 && main.enhance < 10; tries++)
+            GearItem pick = null; double pickKey = double.MaxValue;
+            for (int slot = 0; slot < 9; slot++)
             {
-                double price = s.GearEnhancePrice(main); if (price <= 0 || price > budget) break;
-                s.GearEnhance(main.id); budget -= price;
+                if (slot >= 1 && slot <= 3 && slot > s.WeaponMax) continue;
+                var item = s.GearAt(slot); if (item == null || item.enhance >= 10) continue;
+                double price = s.GearEnhancePrice(item); if (price <= 0 || price > budget) continue;
+                double k = item.enhance - (slot == 0 ? GearMainLead : slot >= 4 ? -GearPartLag : 0) + price / Math.Max(1, budget) * .01;
+                if (k < pickKey) { pickKey = k; pick = item; }
             }
-            double breakthrough = s.GearBreakPrice(main);
-            if (breakthrough > 0 && breakthrough < budget) s.GearBreakthrough(main.id);
+            if (pick == null) break;
+            budget -= s.GearEnhancePrice(pick); s.GearEnhance(pick.id);
+        }
+        for (int slot = 0; slot < 9; slot++)
+        {
+            var item = s.GearAt(slot); if (item == null) continue;
+            double breakthrough = s.GearBreakPrice(item);
+            if (breakthrough > 0 && breakthrough < budget) { s.GearBreakthrough(item.id); budget -= breakthrough; if (Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"BREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	등급 {item.rarity}"); }
+            else if (breakthrough > 0 && Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"NOBREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	값 {breakthrough:0.#e+0}	예산 {budget:0.#e+0}	돈 {s.S.cash:0.#e+0}");
         }
     }
+    public static double GearBox5 = EnvD("GEARBOX5", 0);
+    public static int GearFuseMax = (int)EnvD("GEARFUSE", 2);
+    public static bool GearKeepFlat = EnvD("GEARKEEP", 1) > 0; public static double GearKeepK = EnvD("GEARKEEPK", .9);
+    public static int GearTries = (int)EnvD("GEARTRIES", 8);   // 11-20 한 번 정비에 강화 시도 수 (전 주포 4)
+    public static double GearMainLead = EnvD("GEARLEAD", 2), GearPartLag = EnvD("GEARLAG", 1);
     // 🧳 11-15 떠돌이 상인 — 스킬을 다 산 뒤 남는 돈(청구서 몫 빼고)으로: 관문에 막혔으면 관문 폭약 · 판 벌이 ShopPartRuns 판 이하의 맞춤 부품. NOSHOP=1 이면 안 삼
     public static readonly bool NoShop = Environment.GetEnvironmentVariable("NOSHOP") == "1", ShopAll = Environment.GetEnvironmentVariable("SHOPALL") == "1";   // SHOPALL=1 — 연료 · 전탄 · 과부하도 남는 돈이면 늘 산다 (11-15 첫 재기: 청구서 모으던 돈을 먹어 완납 129 → 148분)
     public static double ShopPartRuns = double.TryParse(Environment.GetEnvironmentVariable("SHOPRUNS"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var spr) ? spr : 1.5;

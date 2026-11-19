@@ -21,8 +21,12 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public static bool GearEnabled = true;
-        public static double[] GearFormK = { 1, 0.5, 0.45, 1, 0.7, 0.3 };   // 11-20 주포 장비 종류별 위력 (작살 · 전격 · 미사일 · 서리 · 분열 · 레이저) · 봇 형태별 8씨앗으로 맞춤 (전: 전격 93 · 미사일 97 · 분열 104 · 레이저 78분)
+        public static double[] GearFormK = { 2, 1, 0.9, 1, 0.9, 0.3 };   // 11-20 주포 장비 종류별 위력 (작살 · 전격 · 미사일 · 서리 · 분열 · 레이저) · 균형 절 16씨앗 (전 1 · 0.5 · 0.45 · 1 · 0.7 · 0.3 은 드롭 홍수 · 분해 돈 고리 상태에서 맞춘 값)
         public static double GearPriceK = 1, GearLevelK = 0.08, GearEnhanceK = 0.06;   // 11-20 장비 돈 · 위력 손잡이 (봇 측정용)
+        public static int GearDropMax = 1; public static double GearGateDrop = 0.08, GearVaultDrop = 0.02;   // 11-20 판 안 드롭 (관문 격파 · 금고 위성)
+        public static int GearLegendFrom = 11;   // 11-20 무작위 등급(상자 · 보상 · 드롭)에서 전설은 최전선 행성 순위가 이만큼 된 뒤부터 (전엔 천장 게이지만 쌓임 · 후반 도파민)
+        public static double GearHeroP = 0.045, GearLegendP = 0.005, GearRareP = 0.23;   // 11-20 상자 기본 확률 영웅 · 전설 · 희귀
+        public static double GearBreakK = 1.5, GearBreakPow = 1, GearEnhRarK = 0.2;   // 11-20 돌파 = GearBreakK × A × (1+등급)^GearBreakPow · 강화 등급 배수 (1 + GearEnhRarK × 등급)
         public const int GearMainCount = 6, GearSubFirst = 6, GearPartFirst = 13, GearCapacity = 100;
         public static readonly int[] GearSubWeapon = { 1, 2, 3, 4, 5, 7, 8 };
         public static readonly string[] GearNames = { "작살", "전격", "미사일", "서리", "분열", "레이저", "포격", "채찍", "진공", "기뢰", "홀로", "자석", "레일건", "엔진", "사출구", "선체", "채집기", "장신구" };   // 한국어 원문 · 화면은 GearName(kind) (언어 바꾸면 바로 따라감)
@@ -68,7 +72,8 @@ namespace SalvageRun.Orbit.Sim
             for (int slot = 1; slot <= 3; slot++) { var item = GearAt(slot); if (item != null && item.kind == GearSubFirst + k) return item; }
             return null;
         }
-        public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * (item.level - 1)) * (1 + GearEnhanceK * item.enhance);
+        public static double GearLevelGrow = 1.15;   // 11-20 아이템 레벨마다 기본 위력 곱 (직선 GearLevelK 위에 · 늦은 행성 장비가 옛 스킬 창 각성 · 강화만큼 커지게)
+        public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * (item.level - 1)) * Math.Pow(GearLevelGrow, item.level - 1) * (1 + GearEnhanceK * item.enhance);
         public double GearMainDamage => GearLineSum(GearMain, "dmg");
         public double GearMainPower => GearMain == null ? 1 : GearBase(GearMain) * (1 + GearMainDamage) * (1 + (GearFormK[Math.Min(5, Math.Max(0, GearMain.kind))] - 1) * Math.Min(1, Math.Max(0, (ZoneOpen - 2) / 6.0)));   // 종류별 배수는 화성 뒤부터 서서히 (첫 회사 초반 파산을 건드리지 않게)
         public double GearScore(GearItem item)
@@ -212,8 +217,9 @@ namespace SalvageRun.Orbit.Sim
         int GearRollRarity()
         {
             int rarity; double r = GearRand();
-            rarity = r < 0.005 ? 3 : r < 0.05 ? 2 : r < 0.28 ? 1 : 0;
-            if (S.gearNoLegend >= 99) rarity = 3; else if (S.gearNoHero >= 29) rarity = Math.Max(2, rarity); else if (S.gearNoRare >= 10) rarity = Math.Max(1, rarity);
+            rarity = r < GearLegendP ? 3 : r < GearLegendP + GearHeroP ? 2 : r < GearLegendP + GearHeroP + GearRareP ? 1 : 0;
+            bool legendOk = Frontier >= GearLegendFrom; if (!legendOk && rarity == 3) rarity = 2;
+            if (S.gearNoLegend >= 99 && legendOk) rarity = 3; else if (S.gearNoHero >= 29) rarity = Math.Max(2, rarity); else if (S.gearNoRare >= 10) rarity = Math.Max(1, rarity);
             S.gearNoLegend = rarity == 3 ? 0 : S.gearNoLegend + 1;
             S.gearNoHero = rarity >= 2 ? 0 : S.gearNoHero + 1;
             S.gearNoRare = rarity >= 1 ? 0 : S.gearNoRare + 1;
@@ -232,7 +238,7 @@ namespace SalvageRun.Orbit.Sim
             return result;
         }
         public static readonly double[] GearEnhanceOdds = { 1, .95, .90, .82, .74, .65, .55, .45, .35, .27 };
-        public double GearEnhancePrice(GearItem item) => item == null || item.enhance >= 10 ? 0 : GearCashBase * (0.10 + 0.04 * item.enhance) * (1 + 0.2 * item.rarity);
+        public double GearEnhancePrice(GearItem item) => item == null || item.enhance >= 10 ? 0 : GearCashBase * (0.10 + 0.04 * item.enhance) * (1 + GearEnhRarK * item.rarity);
         public bool? GearEnhance(int id)
         {
             var item = GearById(id); double price = GearEnhancePrice(item);
@@ -241,7 +247,7 @@ namespace SalvageRun.Orbit.Sim
             if (success) item.enhance++;
             return success;
         }
-        public double GearBreakPrice(GearItem item) => item == null || item.enhance < 10 || item.rarity >= 3 ? 0 : 1.5 * GearCashBase * (1 + item.rarity);
+        public double GearBreakPrice(GearItem item) => item == null || item.enhance < 10 || item.rarity >= 3 ? 0 : GearBreakK * GearCashBase * Math.Pow(1 + item.rarity, GearBreakPow);
         public bool GearBreakthrough(int id)
         {
             var item = GearById(id); double price = GearBreakPrice(item);
@@ -266,7 +272,8 @@ namespace SalvageRun.Orbit.Sim
             S.gearReforgeId = 0; S.gearReforgeLine = 0; S.gearReforgeValue = 0;
             return true;
         }
-        public double GearFusionChance(int rarity, int count) => rarity >= 3 || count < 3 || count > 5 ? 0 : Math.Min(1, (count == 3 ? .4 : count == 4 ? .7 : 1) + .1 * S.gearFusionFails[rarity]);
+        public static double[] GearFuseK = { 1, 0.8, 0.35 };   // 11-20 재료 등급별 합성 확률 배수 (일반 · 희귀 · 영웅 → 윗등급)
+        public double GearFusionChance(int rarity, int count) => rarity >= 3 || count < 3 || count > 5 ? 0 : Math.Min(1, (count == 3 ? .4 : count == 4 ? .7 : 1) * GearFuseK[Math.Max(0, rarity)] + .1 * S.gearFusionFails[rarity]);
         public GearItem GearFuse(params int[] ids)
         {
             if (!GearWorkshopOpen || ids == null || ids.Length < 3 || ids.Length > 5 || S.gearReforgeId != 0) return null;
@@ -331,7 +338,7 @@ namespace SalvageRun.Orbit.Sim
         }
         void GearTryRunDrop(double chance)
         {
-            if (S.gearV <= 0 || R == null || R.clean || M.endless) return;
+            if (S.gearV <= 0 || R == null || R.clean || M.endless || S.gearDrops.Count >= GearDropMax) return;   // 11-20 판마다 GearDropMax 개까지 (전: 항해 중 다시 깨는 지난 관문마다 굴려 판마다 여러 개 · 합성 재료가 넘침)
             if (GearRand() >= chance && S.gearDropMiss < 8) return;
             var item = GearCreate(GearRandom(GearNames.Length), S.gearDropMiss >= 8 ? Math.Max(2, GearRollRarity()) : GearRollRarity());
             S.gearDrops.Add(item);
