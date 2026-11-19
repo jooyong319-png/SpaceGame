@@ -14,6 +14,7 @@ namespace SalvageRun.Orbit.Sim
     public class GearItem
     {
         public int id, kind, rarity, level, enhance, template = -1;
+        public double breakPower = 1;
         public bool locked, isNew;
         public List<GearLine> lines = new List<GearLine>();
     }
@@ -29,7 +30,7 @@ namespace SalvageRun.Orbit.Sim
         public static double GearBreakK = 1.5, GearBreakPow = 1, GearEnhRarK = 0.2;   // 11-20 돌파 = GearBreakK × A × (1+등급)^GearBreakPow · 강화 등급 배수 (1 + GearEnhRarK × 등급)
         public const int GearMainCount = 6, GearSubFirst = 6, GearPartFirst = 13, GearCapacity = 100;
         public static readonly int[] GearSubWeapon = { 1, 2, 3, 4, 5, 7, 8 };
-        public static readonly string[] GearNames = { "작살", "전격", "미사일", "서리", "분열", "레이저", "포격", "채찍", "진공", "기뢰", "홀로", "자석", "레일건", "엔진", "사출구", "선체", "채집기", "장신구" };   // 한국어 원문 · 화면은 GearName(kind) (언어 바꾸면 바로 따라감)
+        public static readonly string[] GearNames = { "작살", "전격", "미사일", "서리", "분열", "레이저", "포격", "채찍", "진공", "기뢰", "홀로", "자석", "레일건", "엔진", "사출기", "선체", "레이더", "부적" };   // 한국어 원문 · 화면은 GearName(kind) (언어 바꾸면 바로 따라감)
         public static string GearName(int kind) => kind >= 0 && kind < GearNames.Length ? Loc.T(GearNames[kind]) : "";
         static readonly string[][] GearMainPool = {
             new[] { "dmg", "rad", "gate", "crit", "rate", "chain" },
@@ -73,7 +74,7 @@ namespace SalvageRun.Orbit.Sim
             return null;
         }
         public static double GearLevelGrow = 1.15;   // 11-20 아이템 레벨마다 기본 위력 곱 (직선 GearLevelK 위에 · 늦은 행성 장비가 옛 스킬 창 각성 · 강화만큼 커지게)
-        public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * (item.level - 1)) * Math.Pow(GearLevelGrow, item.level - 1) * (1 + GearEnhanceK * item.enhance);
+        public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * (item.level - 1)) * Math.Pow(GearLevelGrow, item.level - 1) * Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance);
         public double GearMainDamage => GearLineSum(GearMain, "dmg");
         public double GearMainPower => GearMain == null ? 1 : GearBase(GearMain) * (1 + GearMainDamage) * (1 + (GearFormK[Math.Min(5, Math.Max(0, GearMain.kind))] - 1) * Math.Min(1, Math.Max(0, (ZoneOpen - 2) / 6.0)));   // 종류별 배수는 화성 뒤부터 서서히 (첫 회사 초반 파산을 건드리지 않게)
         public double GearScore(GearItem item)
@@ -137,17 +138,28 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < S.gearInbox.Count; i++) if (S.gearInbox[i].id == id) { S.gear.Add(S.gearInbox[i]); S.gearInbox.RemoveAt(i); return true; }
             return false;
         }
+        public bool GearDiscardInbox(int id)
+        {
+            for (int i = 0; i < S.gearInbox.Count; i++) if (S.gearInbox[i].id == id) { S.gearInbox.RemoveAt(i); return true; }
+            return false;
+        }
         public List<GearItem> GearInventorySorted()
         {
             var list = new List<GearItem>(S.gear);
             list.Sort((a, b) => { int n = b.isNew.CompareTo(a.isNew); if (n != 0) return n; n = GearScore(b).CompareTo(GearScore(a)); if (n != 0) return n; n = b.rarity.CompareTo(a.rarity); return n != 0 ? n : b.level.CompareTo(a.level); });
             return list;
         }
-        public bool GearEquip(int id, int slot)
+        public bool GearEquip(int id, int slot, bool carryEnhance = true)
         {
             var item = GearById(id);
             if (item == null || slot < 0 || slot >= 9 || item.kind < 6 && slot != 0 || item.kind >= 6 && item.kind < 13 && (slot < 1 || slot > WeaponMax) || item.kind >= 13 && slot != item.kind - 9) return false;
             if (item.kind >= 6 && item.kind < 13) for (int s = 1; s <= 3; s++) if (s != slot && GearAt(s)?.kind == item.kind) return false;
+            var old = GearAt(slot);
+            if (carryEnhance && old != null && old != item && old.enhance > 0)
+            {
+                item.enhance = Math.Max(item.enhance, Math.Max(0, old.enhance - 2));
+                old.enhance = 0;
+            }
             for (int s = 0; s < S.gearEquipped.Length; s++) if (S.gearEquipped[s] == id) S.gearEquipped[s] = 0;
             S.gearEquipped[slot] = id; item.isNew = false;
             if (item.kind >= 13) S.parts[item.kind - 13] = item.template;
@@ -252,7 +264,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var item = GearById(id); double price = GearBreakPrice(item);
             if (!GearWorkshopOpen || price <= 0 || S.cash < price) return false;
-            S.cash -= price; Spend.shop += price; item.rarity++; item.enhance = 0;
+            S.cash -= price; Spend.shop += price; item.breakPower = Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance); item.rarity++; item.enhance = 0;
             var line = GearRollLine(item.kind, item.lines); if (line != null) item.lines.Add(line);
             return true;
         }

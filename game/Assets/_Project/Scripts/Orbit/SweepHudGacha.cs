@@ -10,9 +10,9 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         List<GearItem> gdItems; float[] gdOpenAt; float gdT0, gdAllNext; bool gdBox, gdAll; string gdTitle;
-        int gSeenMax = -1; SweepSim gSeenSim; int gChoiceHover = -1;
+        int gSeenMax = -1; SweepSim gSeenSim; int gChoiceHover = -1; bool starterMainUp;
         bool ChoiceUp => sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !BillUp && !OfferUp && !loanOpen && !newsOpen && !settingsOpen;
-        public bool GearOverlayUp => sim != null && (gdItems != null || ChoiceUp);
+        public bool GearOverlayUp => sim != null && (gdItems != null || ChoiceUp || starterMainUp);
         int GMaxId() { int m = 0; foreach (var it in sim.S.gear) m = Mathf.Max(m, it.id); foreach (var it in sim.S.gearInbox) m = Mathf.Max(m, it.id); return m; }
         float GDealDur(int r) => r == 3 ? 1.1f : r == 2 ? 0.7f : r == 1 ? 0.5f : 0.36f;
         static float GAllGap(int r) => r == 3 ? 0.9f : r == 2 ? 0.45f : r == 1 ? 0.32f : 0.22f;
@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit
         {
             if (sim == null || sim.S.gear == null) return;
             if (gSeenSim != sim) { gSeenSim = sim; gSeenMax = GMaxId(); return; }
-            if (!sim.R.over || flow < 2 || sim.M.careerOpen || sim.M.won || gdItems != null || ChoiceUp || OfferUp || BillUp || loanOpen || newsOpen || settingsOpen || dlgId != null) return;
+            if (!sim.R.over || flow < 2 || sim.M.careerOpen || sim.M.won || gdItems != null || ChoiceUp || starterMainUp || OfferUp || BillUp || loanOpen || newsOpen || settingsOpen || dlgId != null) return;
             int m = GMaxId(); if (m <= gSeenMax) return;
             var got = new List<GearItem>();
             foreach (var it in sim.S.gear) if (it.id > gSeenMax) got.Add(it);
@@ -66,8 +66,26 @@ namespace SalvageRun.Orbit
         {
             if (sim == null) return;
             SkStyles();
+            if (starterMainUp) { GStarterMainDraw(); return; }
             if (gdItems != null) { GDealDraw(); return; }
             if (ChoiceUp) GChoiceDraw();
+        }
+
+        void GStarterMainDraw()
+        {
+            var ev = Event.current; float cx = ox + 480, cw = 236, ch = 312, gap = 26;
+            GUI.color = new Color(0.016f, 0.024f, 0.045f, 0.95f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white;
+            for (int i = 0; i < 3; i++)
+            {
+                var it = new GearItem { kind = i, rarity = 0, level = 1 };
+                var r = new Rect(cx - (3 * cw + 2 * gap) / 2 + i * (cw + gap), 140, cw, ch);
+                bool hov = r.Contains(ev.mousePosition); if (hov) { r.y -= 6; Frame(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), SkGold, 2); }
+                GCard(r, it, null);
+                if (Bt(r, GUIContent.none, GUIStyle.none) && sim.GearChooseStarterMain(i))
+                {
+                    sim.M.flags.Add("gear:starter"); starterMainUp = false; OrbitSfx.Play("buy", 0.9f); GSave(); Go(); return;
+                }
+            }
         }
 
         // ───────────────────────── 카드 뒷면
@@ -240,6 +258,7 @@ namespace SalvageRun.Orbit
                 SkRect(gr, SkBox, SkLine, 1); SkFill(new Rect(gr.x + 2, gr.yMax - 2 - (gr.height - 4) * k, gr.width - 4, (gr.height - 4) * k), SkGold);
                 Lbl(new Rect(gr.center.x - 40, gr.y - 22, 80, 18), "<size=12>" + Col(RarHex(3), Parts.RarName[3]) + "</size>", skC);
                 Lbl(new Rect(gr.center.x - 40, gr.yMax + 4, 80, 18), "<size=12>" + Col(HDim, S.gearNoLegend + "/100") + "</size>", skC);
+                if (sim.Frontier < SweepSim.GearLegendFrom) Lbl(new Rect(gr.x - 42, gr.yMax + 24, 100, 32), Fit(Col(HDim, Loc.T("전설 · 카이퍼부터")), 12, 100, skC, 9), skC);
             }
             // 오른쪽 — 단추
             float rx = a.x + lw + 30, rw = a.xMax - rx - 10, y = a.y + 30;

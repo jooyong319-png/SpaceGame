@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         public bool gearOpen;
-        int gearMode, gearTab, gearSel, gearSort; bool gearMulti;                 // 0 보관함 · 1 강화 · 2 재련 · 3 합성 · 4 보급 상자 · 6 보관함 가득
+        int gearMode, gearTab, gearSel, gearSort; bool gearMulti, gearCarry = true;                 // 0 보관함 · 1 강화 · 2 재련 · 3 합성 · 4 보급 상자 · 6 보관함 가득
         readonly HashSet<int> gearMarks = new HashSet<int>();
         readonly float[] gearScroll = new float[8];
         int gDownId, gDragId; Vector2 gDownPos; bool gDownSlot;
@@ -171,7 +171,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(nx, y + F(21), nw + 4, F(18)), Fit(Col(rh, GRar(rr) + " " + GType(it.kind)) + Col("6b7890", " · " + GPlanet(it)), F(13), nw, skL, 8), skL);
             y += ic + F(8);
             string lab = "<size=" + F(13) + ">" + Col(HDim, GPowLabel(it)) + "</size>"; float lw = skL.CalcSize(new GUIContent(lab)).x;
-            string num = "<size=" + F(38) + "><b>" + Col(rh, plus >= 0 && plus != it.enhance ? GPowNumAt(it, pl) : GPowNum(it)) + "</b></size>"; float numW = skL.CalcSize(new GUIContent(num)).x;
+            string num = "<size=" + F(38) + "><b>" + Col(rh, rar > it.rarity ? GPowNumBreak(it) : plus >= 0 && plus != it.enhance ? GPowNumAt(it, pl) : GPowNum(it)) + "</b></size>"; float numW = skL.CalcSize(new GUIContent(num)).x;
             Lbl(new Rect(c.x, y + F(17), lw + 4, F(20)), lab, skL);
             Lbl(new Rect(c.x + lw + 6, y, numW + 6, F(44)), num, skL);
             string dl = GPowDelta(it, cmp);
@@ -219,6 +219,7 @@ namespace SalvageRun.Orbit
             GUI.color = c0;
         }
         string GPowNumAt(GearItem it, int plus) { int e0 = it.enhance; it.enhance = plus; string s = GPowNum(it); it.enhance = e0; return s; }
+        string GPowNumBreak(GearItem it) { double b0 = it.breakPower; int e0 = it.enhance; it.breakPower = System.Math.Max(1, b0) * (1 + SweepSim.GearEnhanceK * e0); it.enhance = 0; string s = GPowNum(it); it.breakPower = b0; it.enhance = e0; return s; }
         /// <summary>작은 카드 (깔린 카드 · 보상) — 아이콘 크게 · 이름 · 등급 · 위력</summary>
         void GCardSmall(Rect c, GearItem it, int rr, int pl, float a)
         {
@@ -310,7 +311,7 @@ namespace SalvageRun.Orbit
         // ───────────────────────── 창
         public void GearOpenWin(int tab = -1)
         {
-            gearOpen = true; gearMode = sim.S.gearInbox.Count > 0 && GearWorkshop ? 6 : 0; gearMulti = false; gearMarks.Clear(); gDownId = gDragId = 0;
+            gearOpen = true; gearMode = sim.S.gearInbox.Count > 0 && GearWorkshop ? 6 : 0; gearMulti = false; gearCarry = true; gearMarks.Clear(); gDownId = gDragId = 0;
             if (tab >= 0) gearTab = tab;
             gearSel = 0; skMoney = sim.S.cash; OrbitSfx.Play("tick", 0.6f);
         }
@@ -533,8 +534,8 @@ namespace SalvageRun.Orbit
         }
         void GEquipTo(GearItem it, int s)
         {
-            if (s < 0 || !sim.GearEquip(it.id, s)) { GToast(Loc.T("맞지 않는 칸")); return; }
-            gearSel = it.id; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.1f); gEquipFlash = Time.unscaledTime; gEquipSlot = s; GSave();
+            if (s < 0 || !sim.GearEquip(it.id, s, gearCarry)) { GToast(Loc.T("맞지 않는 칸")); return; }
+            gearSel = it.id; gearCarry = true; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.1f); gEquipFlash = Time.unscaledTime; gEquipSlot = s; GSave();
         }
         float gEquipFlash = -9; int gEquipSlot = -1;
         void GTileClick(GearItem it, bool fromSlot)
@@ -542,7 +543,7 @@ namespace SalvageRun.Orbit
             if (gearMode == 0)
             {
                 if (gearMulti) { if (fromSlot || it.locked || GEquipped(it)) { GToast(Loc.T("낀 장비 · 잠금 장비 제외")); return; } if (!gearMarks.Remove(it.id)) gearMarks.Add(it.id); OrbitSfx.Play("tick", 0.35f); return; }
-                gearSel = it.id; if (it.isNew) sim.GearSeen(it.id); OrbitSfx.Play("tick", 0.35f); return;
+                if (gearSel != it.id) gearCarry = true; gearSel = it.id; if (it.isNew) sim.GearSeen(it.id); OrbitSfx.Play("tick", 0.35f); return;
             }
             if (gearMode == 6) { if (it.locked || GEquipped(it)) { GToast(Loc.T("낀 장비 · 잠금 장비 제외")); return; } if (!gearMarks.Remove(it.id)) gearMarks.Add(it.id); OrbitSfx.Play("tick", 0.35f); return; }
             if (gearMode == 3) { if (fuseIds.Contains(it.id)) fuseIds.Remove(it.id); else FuseAdd(it); return; }
@@ -576,6 +577,12 @@ namespace SalvageRun.Orbit
             float cw = 306, ch = 364; var cr = new Rect(r.x + (r.width - cw) / 2, r.y + 30, cw, ch);
             if (gEquipSlot >= 0 && Time.unscaledTime - gEquipFlash < 0.5f && sim.GearAt(gEquipSlot) == cur) { float k = (Time.unscaledTime - gEquipFlash) / 0.5f; Frame(new Rect(cr.x - 4, cr.y - 4, cr.width + 8, cr.height + 8), new Color(1, 1, 1, 1 - k), 3); }
             GCard(cr, cur, cmp);
+            if (!eq && cmp != null && cmp.enhance > 0)
+            {
+                var tb = new Rect(r.x, r.yMax - 88, r.width, 34);
+                int after = System.Math.Max(cur.enhance, System.Math.Max(0, cmp.enhance - 2));
+                GBtn(tb, string.Format(Loc.T("강화 옮기기 +{0} → +{1}"), cmp.enhance, after), gearCarry ? 4 : 1, modal, () => { gearCarry = !gearCarry; OrbitSfx.Play("tick", 0.45f); }, 14);
+            }
             float by = r.yMax - 46, gx = 8;
             if (eq)
             {
@@ -640,7 +647,8 @@ namespace SalvageRun.Orbit
                 while (sim.S.gearInbox.Count > 0 && sim.GearClaimInbox(sim.S.gearInbox[0].id)) { }
                 gSeenMax = GMaxId(); GSave();
             });
-            GBtn(new Rect(b1.xMax + 8, b1.y, rw - b1.width - 8, 46), Loc.T("닫기"), 1, modal, () => GSetMode(0));
+            var b2 = new Rect(b1.xMax + 8, b1.y, rw - b1.width - 8, 46);
+            GBtn(b2, Loc.T("새 장비 포기"), nw != null ? 2 : 0, modal, () => { if (sim.GearDiscardInbox(nw.id)) { gSeenMax = GMaxId(); OrbitSfx.Play("tick", 0.5f); GSave(); } }, 14);
         }
 
         // ───────────────────────── 키 · 시험

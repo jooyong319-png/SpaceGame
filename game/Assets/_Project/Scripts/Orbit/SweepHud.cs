@@ -73,6 +73,7 @@ namespace SalvageRun.Orbit
             if(ModalUp) return;
             if(sim.S.runs>0 && sim.M.company<=1 && !sim.M.flags.Contains("dlg:bay")) { GoFlow(3);return; }
             if (openT >= 0) return;                                            // 🌱 오프닝 중엔 출동 안 함
+            if (sim.M.company == 1 && sim.S.runs == 0 && sim.S.gear.Count == 1 && sim.GearMain?.rarity == 0 && !sim.M.flags.Contains("gear:starter")) { starterMainUp = true; return; }
             if (sim.S.endFail) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // ∞ 유지비를 못 냈다 — 파산으로 새 회사
             if (sim.S.overdue && !sim.M.cleanReady) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // 납부일 — 갚기 · 대출 · 파산 중 하나를 먼저
             bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;

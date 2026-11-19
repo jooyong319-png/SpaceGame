@@ -3732,3 +3732,6 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 효과 줄 선택	Select an effect line
 효과 줄 없음	No effect lines
 효과 줄 있는 장비 없음	No gear with effect lines
+강화 옮기기 +{0} → +{1}	Carry enhance +{0} → +{1}
+새 장비 포기	Discard new gear
+전설 · 카이퍼부터	Legendary · from Kuiper

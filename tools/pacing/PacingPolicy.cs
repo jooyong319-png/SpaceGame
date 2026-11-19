@@ -218,15 +218,16 @@ static class PacingPolicy
         {
             var item = s.GearAt(slot); if (item == null) continue;
             double breakthrough = s.GearBreakPrice(item);
-            if (breakthrough > 0 && breakthrough < budget) { s.GearBreakthrough(item.id); budget -= breakthrough; if (Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"BREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	등급 {item.rarity}"); }
-            else if (breakthrough > 0 && Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"NOBREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	값 {breakthrough:0.#e+0}	예산 {budget:0.#e+0}	돈 {s.S.cash:0.#e+0}");
+            double spare = Math.Max(0, s.S.cash - keep);
+            if (breakthrough > 0 && breakthrough <= spare && s.GearBreakthrough(item.id)) { if (Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"BREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	등급 {item.rarity}"); }
+            else if (breakthrough > 0 && Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"NOBREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	값 {breakthrough:0.#e+0}	여유 {spare:0.#e+0}	돈 {s.S.cash:0.#e+0}");
         }
     }
     public static double GearBox5 = EnvD("GEARBOX5", 0);
     public static int GearFuseMax = (int)EnvD("GEARFUSE", 2);
     public static bool GearKeepFlat = EnvD("GEARKEEP", 1) > 0; public static double GearKeepK = EnvD("GEARKEEPK", .9);
     public static int GearTries = (int)EnvD("GEARTRIES", 8);   // 11-20 한 번 정비에 강화 시도 수 (전 주포 4)
-    public static double GearMainLead = EnvD("GEARLEAD", 2), GearPartLag = EnvD("GEARLAG", 1);
+    public static double GearMainLead = EnvD("GEARLEAD", 8), GearPartLag = EnvD("GEARLAG", 1);
     // 🧳 11-15 떠돌이 상인 — 스킬을 다 산 뒤 남는 돈(청구서 몫 빼고)으로: 관문에 막혔으면 관문 폭약 · 판 벌이 ShopPartRuns 판 이하의 맞춤 부품. NOSHOP=1 이면 안 삼
     public static readonly bool NoShop = Environment.GetEnvironmentVariable("NOSHOP") == "1", ShopAll = Environment.GetEnvironmentVariable("SHOPALL") == "1";   // SHOPALL=1 — 연료 · 전탄 · 과부하도 남는 돈이면 늘 산다 (11-15 첫 재기: 청구서 모으던 돈을 먹어 완납 129 → 148분)
     public static double ShopPartRuns = double.TryParse(Environment.GetEnvironmentVariable("SHOPRUNS"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var spr) ? spr : 1.5;

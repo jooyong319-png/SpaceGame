@@ -78,8 +78,8 @@ namespace SalvageRun.Orbit
             lab = Loc.T(SkStKo[(int)st]);
             switch (st)
             {
-                case CSt.Buy: return KNum.ShortDec(sim.TileCost(n));
-                case CSt.Cash: return KNum.ShortDec(System.Math.Ceiling(sim.TileCost(n) - sim.S.cash));
+                case CSt.Buy: return KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브");
+                case CSt.Cash: return KNum.ShortDec(System.Math.Ceiling(sim.TileCost(n) - sim.S.cash)) + " " + Loc.T("오르브");
                 case CSt.Core: return Loc.T("코어") + " " + sim.S.keys + "/1";
                 case CSt.Done: return n >= 0 ? "Lv " + sim.S.lv[n] + "/" + SweepSim.Nodes[n].max : "Lv " + sim.CardLv(c) + "/" + sim.CardMax(c);
                 case CSt.Planet:
@@ -689,12 +689,12 @@ namespace SalvageRun.Orbit
             if (can)
             {
                 var b = new Rect(x - 2, by, w + 4, 28); SkFill(b, hov ? new Color(1f, 0.8f, 0.45f) : SkAmber);
-                Lbl(b, "<size=16><b>" + Col(HDark, KNum.ShortDec(sim.TileCost(n))) + "</b></size>", skC);
+                Lbl(b, "<size=16><b>" + Col(HDark, KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브")) + "</b></size>", skC);
             }
             else if (low)
             {
                 var b = new Rect(x - 2, by + 2, w + 4, 23); SkFill(b, SkLowBtn);
-                Lbl(b, "<size=15>" + Col(HDim, KNum.ShortDec(sim.TileCost(n))) + "</size>", skC);
+                Lbl(b, "<size=15>" + Col(HDim, KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브")) + "</size>", skC);
                 float f = (float)System.Math.Min(1, sim.S.cash / System.Math.Max(1, sim.TileCost(n)));
                 SkFill(new Rect(x - 2, by + 28, w + 4, 3), new Color(0.04f, 0.05f, 0.09f)); SkFill(new Rect(x - 2, by + 28, (w + 4) * f, 3), SkGold);
             }
