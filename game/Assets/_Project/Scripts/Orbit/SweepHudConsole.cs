@@ -55,7 +55,7 @@ namespace SalvageRun.Orbit
 
             GUI.color = new Color(1, 1, 1, fl);
             float x = p.x + 12, w = p.width - 24, y0 = p.y + 8;
-            Lbl(new Rect(x, y0, w, 20), paidT > 0 ? Loc.T("<size=12><b><color=#bff4ff>다음 청구서</color></b></size>") : Loc.T("<size=12><b><color=#bff4ff>KESSLER // 청구</color></b></size>"), label);   // 11-01 GPT 「납부 직후 부족 글자가 납부 실패처럼 읽힌다」
+            Lbl(new Rect(x, y0, w, 20), paidT > 0 ? Loc.T("<size=12><b><color=#bff4ff>다음 할부</color></b></size>") : Loc.T("<size=12><b><color=#bff4ff>KESSLER // 할부</color></b></size>"), label);   // 11-01 GPT 「납부 직후 부족 글자가 납부 실패처럼 읽힌다」
             if (M.endless)
             {   // ∞ 무한 궤도 — 청구서 자리에 층
                 Lbl(new Rect(x, y0 + 26, w, 20), Fit("<color=#d8ccff>" + sim.EndSectorLabel + "</color>", 12, w, label, 9), label);   // 🌌 11-14 무한 궤도 구역 (5층마다 · SweepEndSector.cs)
@@ -70,7 +70,7 @@ namespace SalvageRun.Orbit
             }
             else if (S.bill >= SweepSim.Bills.Length)
             {
-                Lbl(new Rect(x, y0 + 30, w, 20), Loc.T("<size=12><color=#7fcfe0>청구서는 끝</color></size>"), label);
+                Lbl(new Rect(x, y0 + 30, w, 20), Loc.T("<size=12><color=#7fcfe0>할부 완납</color></size>"), label);
                 Lbl(new Rect(x, y0 + 52, w, 20), Loc.T("<size=11><color=#7fcfe0>남은 빚</color></size>"), label);
                 Lbl(new Rect(x, y0 + 68, w, 36), "<size=28><b><color=#ffb3a8>" + KNum.Fmt(S.debt) + "</color></b></size>", label);
                 Lbl(new Rect(x, y0 + 110, w, 40), "<size=11><color=#bff4ff>" + (sim.CampaignWorkComplete ? Loc.T("다 갚으면 청산 출동") : (Loc.En ? "Reach the last planet" : "마지막 행성 도착 필요")) + "</color></size>", label);
@@ -80,7 +80,7 @@ namespace SalvageRun.Orbit
             else
             {
                 var b = SweepSim.Bills[S.bill];
-                Lbl(new Rect(x, y0, w, 20), "<size=12><color=#7fcfe0>" + (S.bill + 1) + " / " + SweepSim.Bills.Length + "</color></size>", cost);
+                Lbl(new Rect(x, y0, w, 20), "<size=12><color=#7fcfe0>" + Loc.T("지분") + " " + S.bill + "/" + SweepSim.Bills.Length + "</color></size>", cost);
                 Lbl(new Rect(x, y0 + 22, w, 22), "<size=13><color=#dff8ff>" + b.t + "</color></size>", label);
                 Lbl(new Rect(x, y0 + 62, w, 38), Fit("<b><color=#e8fbff>" + KNum.Fmt(sim.BillAmount) + "</color></b>", 28, w - 4, label, 16), label);   // 큰 금액(13조 7700억)은 글자를 줄인다
                 bool blink = Mathf.Repeat(t, 0.8f) < 0.55f;
@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
                 bool can = S.cash >= sim.BillAmount; double need = sim.BillAmount - S.cash;
                 bool loanOk = !can && sim.LoanCap > 0 && need <= sim.LoanCap && (due || S.billDue <= 1);   // 11-07 GPT 돈 점검 6 — 기한 전엔 꺼 둔다 (대출 창구는 위 게이지로 언제든)
                 float bw = (w - 6) / 2;
-                if (HoloBtn(new Rect(x, y0 + 190, bw, 32), (can ? "<size=14>" + Loc.T("납부") + "</size> <size=10>· Space</size>" : Loc.T("납부")), Holo, can, fl)) sim.PayBill();   // 11-07 사장님 「스페이스로 내는 걸 알 방법이 없음」 — 조종실은 단추에
+                if (HoloBtn(new Rect(x, y0 + 190, bw, 32), (can ? "<size=14>" + Loc.T("납부") + "</size> <size=10>· Space</size>" : Loc.T("납부")), Holo, can || S.cash >= 1, fl)) { if (can) sim.PayBill(); else BillOpenWin(); }   // 🧾 11-20 모자라도 일부 납부 — 납부 창   // 11-07 사장님 「스페이스로 내는 걸 알 방법이 없음」 — 조종실은 단추에
                 if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);
                 GUI.color = new Color(1, 1, 1, fl);
                 bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
@@ -304,7 +304,7 @@ namespace SalvageRun.Orbit
                 bool nextUp = sim.HasGate && show == SweepSim.OrbitOrder[sim.Frontier + 1];
                 GUI.color = new Color(1, 1, 1, fl);
                 var gr = new Rect(p.x + 10, p.y + 171, p.width - 20, 18);
-                if (nextUp) Marquee(gr, "<color=#ffb36b>🛰 " + (sim.GateReady ? sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("% · 부수면 해금") : Loc.T("청구서 ") + sim.GateBill + Loc.T("장 납부 시 관문 방어막 해제")) + "</color>", 11, center);   // 🛰 09-26 허가증 대신 관문 · 📜 09-30 길면 흐른다
+                if (nextUp) Marquee(gr, "<color=#ffb36b>🛰 " + (sim.GateReady ? sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("% · 부수면 해금") : sim.GateLockReason + Loc.T(" 시 관문 방어막 해제")) + "</color>", 11, center);   // 🛰 09-26 허가증 대신 관문 · 📜 09-30 길면 흐른다
                 else Lbl(gr, Loc.T("<size=11><color=#8a93a3>앞 행성 관문부터</color></size>"), center);
                 Lbl(new Rect(p.x + 6, p.y + 186, p.width - 12, 14), Fit(Loc.T("<color=#bff4ff>출동하면 지금 궤도 · </color><color=#ffdf95>") + SweepSim.Orbits[S.orbit].name + "</color>", 9, p.width - 14, label, 8), center);   // 🧭 다음 행성을 보고 있어도 실제로 가는 곳 (09-29)
             }
@@ -514,7 +514,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, k);
             string hex = ColorUtility.ToHtmlStringRGB(ac);
             string t1 = actN == 1 ? Loc.T("🛰 관문 붕괴") : actN == 2 ? Loc.T("2막 · 외행성") : Loc.T("3막 · 심우주");
-            string t2 = actN == 2 ? Loc.T("외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계") : Loc.T("심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 청구서 대기 중");
+            string t2 = actN == 2 ? Loc.T("외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계") : Loc.T("심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 할부 대기 중");
             Lbl(new Rect(0, cy - 48, vw, 60), "<size=40><b><color=#" + hex + ">" + t1 + "</color></b></size>", center);
             if (actN == 1) t2 = (actSub ?? "") + Loc.T(" · 코어 +1 · 정비고 한 칸씩 더");
             Lbl(new Rect(0, cy + 16, vw, 26), "<size=15><color=#dfe6ef>" + t2 + "</color></size>", center);

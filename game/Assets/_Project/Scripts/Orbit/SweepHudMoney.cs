@@ -364,7 +364,7 @@ namespace SalvageRun.Orbit
             paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("대출 계약서"), PaperHeadC());
             paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
             string[] k = { Loc.T("빌리는 오르브"), Loc.T("갚을 오르브"), Loc.T("갚는 법"), Loc.T("쓰는 곳") };
-            string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * sim.LoanMultNow) + "  (" + sim.LoanMultNow + Loc.T("배)"), CutTxt(Loc.T("판 수입의 30%가 자동으로")), pendPay ? Loc.T("청구서 즉시 납부") : Loc.T("오르브로 입금") };
+            string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * sim.LoanMultNow) + "  (" + sim.LoanMultNow + Loc.T("배)"), CutTxt(Loc.T("판 수입의 30%가 자동으로")), pendPay ? Loc.T("할부 즉시 납부") : Loc.T("오르브로 입금") };
             for (int i = 0; i < 4; i++)
             {
                 float y = r.y + 92 + i * 34;
@@ -439,7 +439,7 @@ namespace SalvageRun.Orbit
             {   // 11-01 받으면 늘어나는 빚을 단추마다 바로 아래에
                 if (quarter > 0) Lbl(new Rect(cx + 4, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(quarter * sim.LoanMultNow) + "</color></size>", center);
                 if (sim.LoanCap > 0) Lbl(new Rect(cx + 172, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(sim.LoanCap * sim.LoanMultNow) + "</color></size>", center);
-                Lbl(new Rect(cx + 340, by + 37, 168, 20), Fit(Loc.T("<color=#8a93a3>한도 = 청구서 − 남은 원금</color>"), 11, 164, center, 8), center);
+                Lbl(new Rect(cx + 340, by + 37, 168, 20), Fit(Loc.T("<color=#8a93a3>한도 = 지금 할부 남은 금액</color>"), 11, 164, center, 8), center);
             }
             // 내역
             float hy = by + 64;
@@ -510,8 +510,8 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
             paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("청소선 할부 계약서"), PaperHeadC());
             paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
-            string[] k = { Loc.T("물건"), Loc.T("청구서"), Loc.T("완납 시") };
-            string[] v = { SweepSim.Ships[sim.Ship].name + Loc.T(" 1척"), SweepSim.Bills.Length + Loc.T("장 · 첫 장 ") + SweepSim.Bills[0].t + " " + KNum.Fmt(sim.BillAmount), Loc.T("청소선 소유권 이전") };
+            string[] k = { Loc.T("물건"), Loc.T("할부"), Loc.T("완납 시") };
+            string[] v = { SweepSim.Ships[sim.Ship].name + Loc.T(" 1척"), string.Format(Loc.T("{0}차 · 1차 {1}"), SweepSim.Bills.Length, KNum.Fmt(sim.BillAmount)), Loc.T("청소선 소유권 이전") };
             for (int i = 0; i < 3; i++)
             {
                 float y = r.y + 90 + i * 32;

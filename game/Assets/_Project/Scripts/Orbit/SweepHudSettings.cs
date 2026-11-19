@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit
         void SettingsWin()
         {
             GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-            float wh = PlayerPrefs.GetInt("orbit.screen", 0) == 1 ? 592 : 512;   // 10-09 다듬기: 전체 화면이면 창 비율 · 크기 두 줄이 없으니 창도 줄인다
+            float wh = PlayerPrefs.GetInt("orbit.screen", 0) == 1 ? 552 : 472;   // 🧾 11-20 「청구서 방어막」 줄 뺌 (할부 6장 뒤 효과 없음) · 전 592 : 512   // 10-09 다듬기: 전체 화면이면 창 비율 · 크기 두 줄이 없으니 창도 줄인다
             var w = new Rect(vw / 2 - 250, (RefH - wh) / 2, 500, wh);           // 09-29 창 비율 줄이 늘어 키웠다
             GUI.color = new Color(0.043f, 0.063f, 0.09f, 0.98f); GUI.DrawTexture(w, white); Frame(w, SweepGame.Amber, 2); GUI.color = Color.white;
             Lbl(new Rect(w.x + 22, w.y + 14, 200, 30), Loc.T("<size=20><b><color=#ffdf95>설정</color></b></size>"), label);
@@ -116,10 +116,6 @@ namespace SalvageRun.Orbit
                 if (cur >= 0 && cur < opts.Length) { GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(w.x + 170 + cur * (bw + 4), y + 24, bw, 2), white); GUI.color = Color.white; }   // 11-01 글자 색으로만 구분했다
                 y += 40; return cur;
             }
-            bool oldEnabled=GUI.enabled;GUI.enabled=oldEnabled && sim.R.over;
-            int shield=Pick(Loc.En?"Bill shield":"청구서 방어막",SweepSim.GateBillShield?0:1,new[]{Loc.En?"On":"켬",Loc.En?"Off":"끔"});
-            GUI.enabled=oldEnabled;
-            if((shield==0)!=SweepSim.GateBillShield) {SweepSim.GateBillShield=shield==0;if(!SweepGame.IsUiAudit){PlayerPrefs.SetInt("orbit.gateBillShield",shield==0?1:0);PlayerPrefs.Save();}sim.Preview();}
             Slider(Loc.T("전체 소리"), ref vol);
             Slider(Loc.T("효과음"), ref sfxVol);
             Slider(Loc.T("배경음"), ref OrbitMusic.Vol);

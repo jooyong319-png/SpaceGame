@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit
             tutId = id; tutStep = 0; tutSteps = new List<TutStep>();
             tutSteps.Add(new TutStep { who = "go", hole = () => tutTileK >= 0 ? tutTile : tutNextK >= 0 ? tutNext : tutBayPanel,
                 text = () => CardSkills ? Loc.T("금테 추천 카드를 누르면 바로 산다.") : tutTileK >= 0 ? Loc.T("노란 틀이 붙은 칸은 누르면 바로 산다.") : Loc.T("오르브가 모이면 다음 칸에 노란 틀이 붙는다.") });
-            tutSteps.Add(new TutStep { who = "go", hole = () => tutFam, text = () => CardSkills ? Loc.T("투자 가능액은 청구서 몫을 남긴 돈이다.") : Loc.T("계열 점수는 3점과 6점과 9점마다 보너스가 붙는다.") });
+            tutSteps.Add(new TutStep { who = "go", hole = () => tutFam, text = () => CardSkills ? Loc.T("투자 가능액은 할부 몫을 남긴 돈이다.") : Loc.T("계열 점수는 3점과 6점과 9점마다 보너스가 붙는다.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => CardSkills ? Loc.T("먼 행성에 닿을수록 탭과 카드가 열린다.") : Loc.T("관문을 깨면 한 줄에 더 많은 칸을 살 수 있다.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => Loc.T("다 봤으면 오른쪽 탭으로 나가면 된다.") });   // 11-07 증권은 정비고 왼쪽
             tutSteps[0].enter?.Invoke();

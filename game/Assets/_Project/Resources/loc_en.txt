@@ -3572,3 +3572,62 @@ anc|두 동강 난 화물선에도 담보 딱지가 붙어 있습니다.	anc|Eve
 go|안 깨지는 로켓은 두고 작은 조각으로 할부 몫부터 벌면 된다.	go|Leave the stubborn rockets and earn your installment from small scraps.
 첫 할부 기한 +1판	First installment due +1 run
 할부 1차 납부	Pay installment 1
+# 🧾 11-20 우주선 할부 6장 화면 (SweepHudBills.cs · 청구서 → 할부 글자)
+{0}차 할부	Inst. {0}
+할부 완납	Paid off
+우주선 지분	Ship share
+모자람 {0}	Short {0}
+{0}차 할부 납부	Pay installment {0}
+언제든 조금씩	Any amount, any time
+대출금 {0} · 벌이의 {1}% 상환	Loan debt {0} · {1}% of earnings
+남은 금액	Remaining
+낸 비율 {0}%	{0}% paid
+남은 출동 {0}판	{0} runs left
+여유 {0} · 이대로 완납	On track · {0} to spare
+이대로면 {0} 모자람	At this pace: {0} short
+납부 금액	Payment
+보유 돈	Cash
+내고 남는 돈	Cash after
+남는 할부 금액	Installment left
+돈 부족 · 낼 수 있는 만큼 {0}까지	Not enough cash · up to {0}
+{0} 완납	Pay off {0}
+{0} 납부 확인	Pay {0}
+금액 선택	Choose amount
+대출로 완납 · 대출 {0}/3	Pay off with a loan · loan {0}/3
+6차는 대출 불가 · 못 내면 파산	No loan for the last one · unpaid means bankruptcy
+대출 3/3 소진 · 파산만 남음	Loans used up 3/3 · only bankruptcy left
+완납하면 우주선은 내 것	Pay it off and the ship is yours
+완납하면 다음 {0}차 할부 {1} · 기한 {2}판	Next: installment {0} · {1} · due in {2} runs
+기한에 남으면 대출로 완납 · 대출 3번 소진 시 파산	Unpaid at the deadline: a loan pays it · bankrupt after 3 loans
+{0}차 완납	PAID {0}/6
+대출 {0}/3 · 대출금 {1}은 벌이에서 조금씩 상환	Loan {0}/3 · {1} repaid bit by bit from earnings
+다음 {0}차 할부	Next: installment {0}
+기한 {0}판	due in {0} runs
+이제 우주선은 내 것	The ship is mine now
+▶ 납부	▶ Pay
+할부 예약액	Reserved
+할부 잠금	Installment lock
+꾹 눌러 할부 납부	Hold to pay the installment
+할부 {0} 부족	Installment short by {0}
+할부 납부 · 	Pay installment · 
+<size=12><b><color=#bff4ff>다음 할부</color></b></size>	<size=12><b><color=#bff4ff>NEXT INSTALLMENT</color></b></size>
+<size=12><b><color=#bff4ff>KESSLER // 할부</color></b></size>	<size=12><b><color=#bff4ff>KESSLER // INSTALLMENT</color></b></size>
+<size=12><color=#7fcfe0>할부 완납</color></size>	<size=12><color=#7fcfe0>Paid off</color></size>
+지분	Share
+ 시 관문 방어막 해제	 to drop the gate shield
+심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 할부 대기 중	Deep space: past Neptune to the Kuiper Belt · the final installment awaits
+ 시 해제	 to unlock
+ 뒤 관문	 first, then the gate
+>납부일: 왼쪽 홀로그램 할부 판에서 납부 · 대출 · 또는 파산</color>	>Due day: pay, borrow or go bankrupt on the hologram board (left)</color>
+Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	Hold Space · pay installment · Window · current orbit · Orbit expansion 
+할부 즉시 납부	Pays the installment right away
+<color=#8a93a3>한도 = 지금 할부 남은 금액</color>	<color=#8a93a3>Limit = installment left</color>
+할부	Installments
+{0}차 · 1차 {1}	{0} payments · first {1}
+<size=11><color=#8a93a3>잃은 것: 오르브 · 트리 · 할부 · 면허 · 코어     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>	<size=11><color=#8a93a3>Lost: orbs · tree · installments · licenses · cores     Kept: credit · permanent upgrades · ships · articles · records</color></size>
+<size=10><color=#8a93a3>신용은 파산 시 지급 · 낸 할부가 많을수록 많이 (쌓인 신용 × 	<size=10><color=#8a93a3>Credit is earned on bankruptcy · more installments paid, more credit (accrued credit × 
+대 · 할부 	 · installment 
+대) · 할부 	) · installment 
+투자 가능액은 할부 몫을 남긴 돈이다.	Free to spend keeps the installment share aside.
+할부 -	Installment -
+방어막 · 할부 1차 납부 뒤	Shield · until the first installment

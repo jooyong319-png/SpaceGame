@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit
 
             // 머리 — 파산 · 신용
             Lbl(new Rect(w.x, w.y, 600, 34), "<size=26><b><color=#" + ah + Loc.T(">격납고</color></b></size>   <size=13>") + (M.company > 1 ? "<color=#ff9b8f>" + (M.company - 1) + Loc.T("대 파산</color> <color=#5f6878>→</color> ") : "") + "<color=#ffdf95>" + M.company + Loc.T("대 청소선</color></size>"), label);
-            if (M.company <= 2) Lbl(new Rect(w.x, w.y + 34, 700, 20), Loc.T("<size=11><color=#8a93a3>잃은 것: 오르브 · 트리 · 청구서 · 면허 · 코어     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>"), label);
+            if (M.company <= 2) Lbl(new Rect(w.x, w.y + 34, 700, 20), Loc.T("<size=11><color=#8a93a3>잃은 것: 오르브 · 트리 · 할부 · 면허 · 코어     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>"), label);
             var cr = new Rect(w.xMax - 170, w.y + 2, 170, 34);
             GUI.color = new Color(0.14f, 0.11f, 0.04f); GUI.DrawTexture(cr, white); Frame(cr, new Color(0.35f, 0.28f, 0.07f), 2); GUI.color = Color.white;
             Lbl(cr, Loc.T("<size=13><color=#8a93a3>신용</color>  <size=20><b><color=#ffdf95>") + M.credit.ToString("0") + "</color></b></size></size>", center);
@@ -87,7 +87,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 76, r.y + 67, r.width - 80, 24), max ? Loc.T("<size=11><color=#6fe3a0>최대</color></size>") : "<size=11><color=" + (can ? "#ffdf95" : "#ff8a7a") + Loc.T(">신용 ") + c + "</color></size>", label);
                 if (Bt(r, GUIContent.none, GUIStyle.none) && can && sim.BuyUp(i)) OrbitSfx.Play("buy", 0.8f);
             }
-            Lbl(new Rect(body.x + 14, body.yMax - 24, body.width - 28, 20), Loc.T("<size=10><color=#8a93a3>신용은 파산 시 지급 · 갚은 청구서가 많을수록 많이 (쌓인 신용 × ") + SweepSim.CreditK + ")</color></size>", label);
+            Lbl(new Rect(body.x + 14, body.yMax - 24, body.width - 28, 20), Loc.T("<size=10><color=#8a93a3>신용은 파산 시 지급 · 낸 할부가 많을수록 많이 (쌓인 신용 × ") + SweepSim.CreditK + ")</color></size>", label);
         }
     }
 }

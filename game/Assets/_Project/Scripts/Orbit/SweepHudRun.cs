@@ -283,7 +283,7 @@ namespace SalvageRun.Orbit
                     if (!sim.GateReady)
                     {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
                         GUI.color = new Color(1, 1, 1, ga);
-                        string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color>"), 11, gr.width - 16, label, 8), g2 = Fit(Loc.T("<size=10><color=#9fdcff>청구서 ").Replace("<size=10>", "") + sim.GateBill + Loc.T("장 납부 시 해제</color></size>").Replace("</size>", ""), 10, gr.width - 16, label, 8);
+                        string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color>"), 11, gr.width - 16, label, 8), g2 = Fit("<color=#9fdcff>" + sim.GateLockReason + Loc.T(" 시 해제") + "</color>", 10, gr.width - 16, label, 8);
                         Lbl(new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label);
                         Lbl(new Rect(gr.x + 8, gr.y + 20, gr.width - 16, 20), g2, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 20, gr.width - 16, 20), g2, label);
                         GUI.color = Color.white;

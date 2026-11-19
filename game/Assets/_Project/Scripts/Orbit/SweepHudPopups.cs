@@ -18,7 +18,7 @@ namespace SalvageRun.Orbit
         public string WhyNot(int i)
         {
             var n = SweepSim.Nodes[i]; var st = sim.State(i);
-            if (st == NodeSt.Locked && n.id.StartsWith("p_")) return sim.HasGate ? (sim.GateReady ? "🛰 " + sim.GateName + Loc.T(" 관문을 부수면") : Loc.T("🛰 청구서 ") + sim.GateBill + Loc.T("장 뒤 관문")) : Loc.T("앞 행성부터");
+            if (st == NodeSt.Locked && n.id.StartsWith("p_")) return sim.HasGate ? (sim.GateReady ? "🛰 " + sim.GateName + Loc.T(" 관문을 부수면") : "🛰 " + sim.GateLockReason + Loc.T(" 뒤 관문")) : Loc.T("앞 행성부터");
             if (st == NodeSt.Locked && SweepSim.IsWeaponNode(n.id) && sim.WeaponFull) return Loc.T("무기 3개 보유 중");
             if (st == NodeSt.Locked && sim.TreeLocked(i) && (n.id == "m3_awk" || n.id == "m3_core" || n.id == "mg_omen" || n.id == "mg_echo")) return Loc.T("주포 각성 먼저");
             if (st == NodeSt.Locked && sim.TreeLocked(i)) return sim.TreeLockWhy(i);   // 🌳

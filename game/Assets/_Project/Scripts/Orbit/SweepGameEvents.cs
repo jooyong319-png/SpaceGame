@@ -101,7 +101,7 @@ namespace SalvageRun.Orbit
                         if (sim.R != tallyRun) { tallyRun = sim.R; runTally = 0; }
                         if (src != 3 && e.v > 0) runTally += e.v;                                   // 값은 계산대에 모은다 — 쓰레기 위 숫자는 아주 큰 것만
                         if (src == 1 && e.v >= 1 && Time.time - dronePopT > 0.16f) { dronePopT = Time.time; CoinPop(e.x, e.y - 8, "+", e.v, new Color(0.56f, 0.91f, 1f)); }   // 🤖 드론이 번 돈 — 하늘색 (1초에 6개까지)
-                        else if (e.v >= 1 && (src == 3 || e.v > sim.ValMult * 400 || brokeWinN <= 2)) CoinPop(e.x, e.y - 8, src == 3 ? Loc.T("청구서 -") : "+", e.v, c);   // 🏷 딱지 = 청구서를 깎는다 (09-27 「빚 -」라 떠서 돈이 빠지는 줄 알았다)
+                        else if (e.v >= 1 && (src == 3 || e.v > sim.ValMult * 400 || brokeWinN <= 2)) CoinPop(e.x, e.y - 8, src == 3 ? Loc.T("할부 -") : "+", e.v, c);   // 🏷 딱지 = 청구서를 깎는다 (09-27 「빚 -」라 떠서 돈이 빠지는 줄 알았다)
                         if (Random.value < 0.25f) Add(disc, at, 0.11f, src == 3 ? Green : Amber, 2, 1.6f).v = (Vector3)(Random.insideUnitCircle * 3f);
                         break;
                     }

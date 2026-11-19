@@ -216,7 +216,7 @@ namespace SalvageRun.Orbit
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
-                if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !OfferUp) && paidT <= 0) { var p = dlgPend; dlgPend = null; DlgStart(p); }   // 10-31 dlgWindow 를 뺌 — 정비고에서 납부하고 돌아오면 창이 안 열려 여기서 멈춰 뒤 대사 · 상인 인사까지 다 막혔다
+                if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !OfferUp) && paidT <= 0 && !BillFxOn) { var p = dlgPend; dlgPend = null; DlgStart(p); }   // 10-31 dlgWindow 를 뺌 — 정비고에서 납부하고 돌아오면 창이 안 열려 여기서 멈춰 뒤 대사 · 상인 인사까지 다 막혔다
                 return;
             }
             if (sim.M.won) { if (StorySeen("st1118_clean_return")) sim.CheckStoryNews(); DlgStart("st1118_clean_return"); return; }

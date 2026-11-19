@@ -37,7 +37,7 @@ namespace SalvageRun.Orbit
             {   // 🛈 11-07 사장님 「스페이스로 돈 내는 걸 사람들이 알 방법이 없음」 — 낼 돈이 있으면 아래 가운데 작은 안내 (돌려 보기 · 대화 · 튜토리얼 중엔 숨김)
                 if (!PayHoldOk || sim.S.cash < sim.BillAmount || tutId != null || dlgId != null || flow == 1 || flow == 2 || flow == 6 || flow == 3 && CardSkills) return;   // 🃏 카드 창은 아래 줄 안에 그린다 (SkFooter)   // 조종실은 청구서 판 「납부 · Space」 단추로
                 float pa = reduceMotion ? 1 : 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 3f);
-                string tx = "<size=13><color=#ffdf95>" + Loc.T("꾹 눌러 청구서 납부") + " · <b>" + KNum.Fmt(sim.BillAmount) + "</b></color></size>";
+                string tx = "<size=13><color=#ffdf95>" + Loc.T("꾹 눌러 할부 납부") + " · <b>" + KNum.Fmt(sim.BillAmount) + "</b></color></size>";
                 float tw = label.CalcSize(new GUIContent(tx)).x, kw = 58, hw = kw + 10 + tw + 20, hx = vw / 2 - hw / 2, hy = flow == 3 ? RefH - 50 : RefH - 124;   // 정비고는 트리 판 아래 빈 줄 (칸을 가렸다)
                 var hr = new Rect(hx, hy, hw, 30);
                 GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.85f * pa); GUI.DrawTexture(hr, white); Frame(hr, new Color(1f, 0.81f, 0.43f, 0.55f * pa), 1);
@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit
             if (!deny) { GUI.color = new Color(SweepGame.Amber.r, SweepGame.Amber.g, SweepGame.Amber.b, 0.9f); GUI.DrawTexture(new Rect(r.x, r.y, r.width * Mathf.Clamp01(payHold), r.height), white); }
             Frame(r, deny ? new Color(1f, 0.55f, 0.5f) : SweepGame.Amber, 2);
             GUI.color = Color.white;
-            string body = deny ? Loc.T("청구서 ") + KNum.Need(sim.BillAmount - sim.S.cash) + Loc.T(" 부족") : Loc.T("청구서 납부 · ") + KNum.Fmt(sim.BillAmount);
+            string body = deny ? string.Format(Loc.T("할부 {0} 부족"), KNum.Need(sim.BillAmount - sim.S.cash)) : Loc.T("할부 납부 · ") + KNum.Fmt(sim.BillAmount);
             Lbl(r, "<size=16><b><color=" + (deny ? "#ff9b8f" : "#ffdf95") + ">" + body + "</color></b></size>", center);
             if (!deny && payHold > 0)
             {   // 차오른 쪽은 어두운 글자 — 반쯤 찼을 때도 다 읽히게

@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit
             if (sim.State(n) == NodeSt.Locked)
             {
                 if (SweepSim.IsWeaponNode(id) && sim.WeaponFull) { lab = Loc.T("보유 한도"); return Loc.T("보조 무기") + " " + sim.OwnedWeapons + "/" + sim.WeaponMax; }
-                if (sim.FormBillLocked(n)) { lab = Loc.T("청구서 잠금"); return SweepSim.Bills[SweepSim.FormBill - 1].t; }
+                if (sim.FormBillLocked(n)) { lab = Loc.T("할부 잠금"); return SweepSim.Bills[SweepSim.FormBill - 1].t; }
                 if (sim.TreeLocked(n)) return id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo" ? Loc.T("형태 각성") : SweepSim.IsForm(id) ? Loc.T("다른 형태 선택") : Loc.T("주포 형태");
                 if (id == "r_spare") return Loc.T("둘째 회사");
                 return Loc.T("잠김");
@@ -112,7 +112,7 @@ namespace SalvageRun.Orbit
                 case CSt.Planet: return n >= 0 && sim.CapLocked(n) ? Loc.T("관문 파괴 후 열림") : string.Format(Loc.T("{0}에서 열림"), v);
             }
             if (lab == Loc.T("보유 한도")) return Loc.T("보조 무기 칸 가득");
-            if (lab == Loc.T("청구서 잠금")) return string.Format(Loc.T("{0} 납부 필요"), v);
+            if (lab == Loc.T("할부 잠금")) return string.Format(Loc.T("{0} 납부 필요"), v);
             if (v == Loc.T("잠김") || v == Loc.T("다른 형태 선택")) return v;
             return string.Format(Loc.T("{0} 필요"), v);
         }
@@ -377,9 +377,11 @@ namespace SalvageRun.Orbit
             skTipCard = null;
             float X0 = ox + 14, W = 932, LW = 170, MX = X0 + LW + 14, MW = W - LW - 14;
             GUI.color = SkBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-            var tabsR = new Rect(MX, 8, MW, 40);
+            bool chip = BillChipShown;                                          // 🧾 11-20 할부 덩어리 — 탭 줄 오른쪽 끝 (시안 bills-ux v2)
+            var tabsR = new Rect(MX, 8, MW - (chip ? BillChipW + 8 : 0), 40);
             SkMoneyHead(new Rect(X0, 6, LW, 44));
             SkTabs(tabsR, modal);
+            if (chip) BillChip(new Rect(MX + MW - BillChipW, 8, BillChipW, 40), modal);
             var leftR = new Rect(X0, 58, LW, 488);
             SkBuild(leftR);
             SkMain(new Rect(MX, 58, MW, 488), modal);
@@ -430,15 +432,17 @@ namespace SalvageRun.Orbit
                 string nhex = act || hov && open ? HInk : open ? "a9b4c6" : "5d6880";
                 float bw = 0; string bt = nBuy.ToString();
                 if (nBuy > 0) bw = Mathf.Max(22, SkW(bt, 13, true) + 12);
-                float lockW = open ? 0 : 14, room = b.width - 14 - (bw > 0 ? bw + 6 : 0) - lockW;
-                string fn = Fit(Col(nhex, nm), 15, room, skL, 13);
-                float nw = skL.CalcSize(new GUIContent(fn)).x, tot = nw + (bw > 0 ? bw + 6 : 0) + lockW, x = b.x + (b.width - tot) / 2;
+                float lockW = open ? 0 : 14; bool corner = bw > 0 && SkW(nm, 15) + bw + 6 + 14 + lockW > b.width;   // 🧾 11-20 할부 덩어리 자리만큼 탭이 좁아짐 — 이름이 안 들어가면 수는 오른쪽 위 모서리로
+                float room = b.width - 14 - (bw > 0 && !corner ? bw + 6 : 0) - lockW;
+                string fn = Fit(Col(nhex, nm), 15, room, skL, 12);
+                float nw = skL.CalcSize(new GUIContent(fn)).x, tot = nw + (bw > 0 && !corner ? bw + 6 : 0) + lockW, x = b.x + (b.width - tot) / 2;
                 if (!open) { Padlock(new Vector2(x + 1, b.center.y - 6), 1.4f, new Color(0.36f, 0.41f, 0.5f)); x += lockW; }
                 Lbl(new Rect(x, b.y, nw + 4, b.height - 2), fn, skLM); x += nw + 6;
                 if (bw > 0)
                 {   // 지금 살 수 있는 수 — 작은 금색 점
-                    var br = new Rect(x, b.center.y - 11, bw, 20); SkFill(br, SkGold);
-                    Lbl(new Rect(br.x, br.y, br.width, br.height), "<size=13><b>" + Col(HDark, bt) + "</b></size>", skC);
+                    float cw0 = Mathf.Max(16, SkW(bt, 11, true) + 8);
+                    var br = corner ? new Rect(b.xMax - cw0 + 4, b.y - 6, cw0, 16) : new Rect(x, b.center.y - 11, bw, 20); SkFill(br, SkGold);
+                    Lbl(new Rect(br.x, br.y, br.width, br.height), "<size=" + (corner ? 11 : 13) + "><b>" + Col(HDark, bt) + "</b></size>", skC);
                 }
                 if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) { SkSetTab(t); skFocus = 0; OrbitSfx.Play("tick", 0.45f); }
             }
@@ -502,7 +506,7 @@ namespace SalvageRun.Orbit
             SkFill(new Rect(x, my, w, 1), SkLine); my += 8;
             skInvestR = new Rect(r.x + 2, my - 4, r.width - 4, 50);
             void Row(string k, string v, string hex) { string kk = Col(HDim, k); float kw = skL.CalcSize(new GUIContent(kk)).x; Lbl(new Rect(x, my, w, 20), kk, skL); Lbl(new Rect(x + kw + 4, my, w - kw - 4, 20), Fit(Col(hex, v), 14, w - kw - 4, skR, 13), skR); my += 21; }
-            Row(Loc.T("청구 예약액"), KNum.ShortDec(reserve), "d0a580");
+            Row(Loc.T("할부 예약액"), KNum.ShortDec(reserve), "d0a580");
             Row(Loc.T("투자 가능액"), KNum.ShortDec(inv), HInk);
             Row(Loc.T("코어"), S.keys.ToString(), "d8ccff");
         }
@@ -766,17 +770,16 @@ namespace SalvageRun.Orbit
             skGoR = new Rect(r.xMax - 140, r.y, 140, r.height);
             var mid = Rect.MinMaxRect(x + 4, r.y, skGoR.x - 10, r.yMax);
             if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && S.overdue)
-            {   // 납부일 — 옛 정비고 머리와 같은 단추
-                string bl = Loc.T("청구서 · ") + SweepSim.Bills[S.bill].t + " " + Col("ffdf95", KNum.Fmt(sim.BillAmount)) + Loc.T("  <color=#ff8a7a>오늘 납부일</color>").Replace("ff8a7a", HAmber) + (S.cash >= sim.BillAmount ? Loc.T("  <color=#6fcf97>▶ 눌러서 갚기</color>") : "");
-                bool loanPay = S.cash < sim.BillAmount && sim.BillAmount - S.cash <= sim.LoanCap;
-                if (loanPay) bl += Loc.T("  <color=#6fcf97>▶ 대출 ") + KNum.Need(sim.BillAmount - S.cash) + Loc.T(" 받아 갚기</color>");
-                if (BpBtn(mid, Fit(bl, 14, mid.width - 8, center, 13), S.cash >= sim.BillAmount || loanPay) && !modal) { if (S.cash >= sim.BillAmount) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
+            {   // 납부일 — 누르면 납부 창 (🧾 11-20 할부 6장)
+                bool canPay = S.cash > 0 || BlLoanOk;
+                string bl = string.Format(Loc.T("{0}차 할부"), S.bill + 1) + " " + Col("ffdf95", KNum.ShortDec(sim.BillLeft)) + Loc.T("  <color=#ff8a7a>오늘 납부일</color>").Replace("ff8a7a", HAmber) + (canPay ? "  " + Col("6fcf97", Loc.T("▶ 납부")) : "");
+                if (BpBtn(mid, Fit(bl, 14, mid.width - 8, center, 12), canPay) && !modal && canPay) BillOpenWin();
             }
             else if (PayHoldOk && payHold <= 0 && S.cash >= sim.BillAmount && tutId == null && dlgId == null)
             {   // ⌨ Space 꾹 — 청구서 납부 안내
                 var kc = new Rect(mid.x, r.y + 7, 58, 20); SkFill(kc, new Color(1f, 0.86f, 0.52f));
                 Lbl(kc, "<b>" + Col("1c1405", "Space") + "</b>", skC);
-                Lbl(new Rect(kc.xMax + 10, r.y + 8, mid.xMax - kc.xMax - 10, 20), Fit(Col("ffdf95", Loc.T("꾹 눌러 청구서 납부") + " · <b>" + KNum.Fmt(sim.BillAmount) + "</b>"), 14, mid.xMax - kc.xMax - 10, skL, 13), skL);
+                Lbl(new Rect(kc.xMax + 10, r.y + 8, mid.xMax - kc.xMax - 10, 20), Fit(Col("ffdf95", Loc.T("꾹 눌러 할부 납부") + " · <b>" + KNum.Fmt(sim.BillAmount) + "</b>"), 14, mid.xMax - kc.xMax - 10, skL, 13), skL);
             }
             else
             {
@@ -790,7 +793,7 @@ namespace SalvageRun.Orbit
             Lbl(skGoR, "<size=15><b>" + Col(HInk, gw + " ▸") + "</b></size>", skC);
             if (!modal && Bt(skGoR, GUIContent.none, GUIStyle.none)) SkLaunch(due);
         }
-        void SkLaunch(bool due) { OrbitSfx.Play("tick", 0.6f); if (due) GoFlow(2); else Go(); }
+        void SkLaunch(bool due) { OrbitSfx.Play("tick", 0.6f); if (due && (sim.S.cash >= sim.BillLeft || BlLoanOk)) BillOpenWin(); else if (due) GoFlow(2); else Go(); }   // 🧾 11-20 납부일 — 낼 수 있으면 납부 창 · 못 내면 조종실(파산 덮개)
 
         // ───────────────────────── 키보드 — Tab 구역(탭 → 카드 → 출동) · Q E · 1~6 탭 · 방향키 · Enter
         void SkKeys(Event ev)

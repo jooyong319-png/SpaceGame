@@ -200,7 +200,7 @@ namespace SalvageRun.Orbit
             // 아래 한 줄
             if (due || sim.S.runs < 3 && sim.M.company <= 1)   // 안내 줄은 처음 세 판 · 납부일만 (정돈 13) · 11-09 안 보일 땐 글을 만들지도 않는다
             {
-                string tip = due ? "<color=" + (dueNag > 0 ? "#ff9b8f" : "#b8a89a") + Loc.T(">납부일: 왼쪽 홀로그램 청구서에서 납부 · 대출 · 또는 파산</color>") : Loc.T("Space 길게 · 청구서 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 ") + Mathf.RoundToInt((float)(sim.Widen - 1) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
+                string tip = due ? "<color=" + (dueNag > 0 ? "#ff9b8f" : "#b8a89a") + Loc.T(">납부일: 왼쪽 홀로그램 할부 판에서 납부 · 대출 · 또는 파산</color>") : Loc.T("Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 ") + Mathf.RoundToInt((float)(sim.Widen - 1) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
                 Lbl(new Rect(ox + 200, 570 - 3, 560, 26), "<size=12>" + tip + "</size>", center);
             }
         }

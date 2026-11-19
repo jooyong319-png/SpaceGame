@@ -180,6 +180,51 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
+        /// <summary>🧾 11-20 우주선 할부 6장 (UX_OUT=bills…) — 스킬 창 윗줄 · 모자람 예상 · 납부 창 · 일부 납부 · 완납 도장 · 6차 완납 · 영어. 새 HUD 이름은 리플렉션 (전 코드에서도 같은 장면)</summary>
+        static void SetupBills(SweepGame g, int bill, double leftK, int due, double earnK, double cashK, int loans, bool overdue, bool en = false)
+        {
+            SetupSkills(g, 1, en);
+            var s = g.sim; var h = g.hud;
+            s.S.bill = bill; s.S.billAmount = -1; s.S.overdue = overdue; s.S.billDue = overdue ? 0 : due;
+            double full = s.BillFull; s.S.billAmount = Math.Round(full * leftK);
+            s.S.runEarn.Clear(); for (int i = 0; i < 6; i++) s.S.runEarn.Add(Math.Round(full * earnK)); s.S.runAvg = full * earnK;
+            s.S.cash = Math.Round(full * cashK); s.S.loanN = loans; s.S.debt = loans > 0 ? Math.Round(full * 0.4) : 0;
+            foreach (string key in new[] { "b15", "ship1", "ship2", "ship3", "ship4", "ship5", "merch", "shop" }) s.M.flags.Add("dlg:" + key);
+            s.Preview(); Clean(g); h.TestSkillsReset(); h.flow = 3; Set(h, "billFxT0", -99f); Set(h, "billOpen", false);
+            log.AppendLine("bills: bill " + s.S.bill + " full " + full + " left " + s.BillLeft + " due " + s.BillRunsLeft + " fc " + s.BillForecastCash + " cash " + s.S.cash + " loans " + s.LoansUsed);
+        }
+        static bool Call(SweepHud h, string m, params object[] a) { var mi = typeof(SweepHud).GetMethod(m, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public); if (mi == null) { log.AppendLine("no method " + m); return false; } mi.Invoke(h, a); return true; }
+        static void BillPay(SweepGame g, double amt) { if (!Call(g.hud, "TestBillPay", amt)) g.sim.PayPart(amt); log.AppendLine("pay " + amt + " -> bill " + g.sim.S.bill + " left " + g.sim.BillLeft); }
+        static bool BillsTour(SweepGame g, ref double wait)
+        {
+            var h = g.hud;
+            switch (step)
+            {
+                case 0: SetupBills(g, 2, 0.75, 8, 0.2, 0.3, 0, false); wait = 2.0; break;                // ① 평소 — 여유
+                case 1: Shot("01-top"); wait = 0.3; break;
+                case 2: SetupBills(g, 2, 0.75, 2, 0.1, 0.3, 1, false); wait = 1.2; break;                // ② 모자람 예상 — 남은 판 2
+                case 3: Shot("02-short"); wait = 0.3; break;
+                case 4: SetupBills(g, 2, 0.75, 0, 0.1, 0.3, 1, true); wait = 1.2; break;                 // ②b 납부일 — 대출로 완납
+                case 5: Shot("02b-overdue"); wait = 0.3; break;
+                case 6: SetupBills(g, 2, 0.75, 8, 0.2, 0.6, 1, false); Set(h, "billOpen", true); Call(h, "TestBillPick", 0.25); wait = 1.0; break;   // ③ 납부 창 · 25%
+                case 7: Shot("03-paywin"); wait = 0.3; break;
+                case 8: BillPay(g, Math.Round(g.sim.BillFull * 0.25)); wait = 0.35; break;             // ③b 일부 납부 순간
+                case 9: Shot("03b-partial"); wait = 0.3; break;
+                case 10: SetupBills(g, 2, 0.3, 8, 0.2, 0.6, 1, false); wait = 1.0; break;               // ④ 완납 도장
+                case 11: BillPay(g, g.sim.BillLeft); wait = 1.6; break;
+                case 12: Shot("04-stamp"); wait = 0.3; break;
+                case 13: SetupBills(g, 5, 0.2, 6, 0.2, 0.5, 2, false); wait = 1.0; break;               // ⑤ 6차 완납 — 우주선은 내 것
+                case 14: BillPay(g, g.sim.BillLeft); wait = 4.2; break;
+                case 15: Shot("05-own"); wait = 0.3; break;
+                case 16: SetupBills(g, 2, 0.75, 2, 0.1, 0.3, 1, false, true); wait = 1.5; break;        // ⑥ 영어
+                case 17: Shot("06-en-short"); wait = 0.3; break;
+                case 18: SetupBills(g, 2, 0.75, 8, 0.2, 0.6, 1, false, true); Set(h, "billOpen", true); Call(h, "TestBillPick", 0.25); wait = 1.0; break;
+                case 19: Shot("06-en-paywin"); wait = 0.3; break;
+                case 20: Set(h, "billOpen", false); Loc.SetLang(false); wait = 0.3; break;
+                default: return false;
+            }
+            return true;
+        }
         /// <summary>🧱 11-18 G 관문 균열 · 지나온 관문 (UX_OUT=g-fin) — 토성(7)이 최전선 · 못 깬 판 4 (균열 2) · 지구부터 관문을 차례로 깨며 유로파(6, 지나온 관문) → 토성(균열)</summary>
         static int gfWait;
         static void SetupGateCrack(SweepGame g)
@@ -368,6 +413,11 @@ namespace SalvageRun.EditorTools
                 if (SessionState.GetString(SubKey, "shots").StartsWith("g-fin"))
                 {
                     if (!GateTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
+                    step++; next = EditorApplication.timeSinceStartup + wait; return;
+                }
+                if (SessionState.GetString(SubKey, "shots").StartsWith("bills"))
+                {
+                    if (!BillsTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
                     step++; next = EditorApplication.timeSinceStartup + wait; return;
                 }
                 if (SessionState.GetString(SubKey, "shots").StartsWith("skills"))
