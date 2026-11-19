@@ -56,18 +56,32 @@ namespace SalvageRun.Orbit
         void GSparks(Vector2 c, Color col, float t, int n, float dist, float size = 6)
         {
             if (t < 0 || t > 1 || reduceMotion) return;
-            for (int i = 0; i < n; i++)
-            {
-                float an = (i * 137.5f + n * 11) * Mathf.Deg2Rad, d = dist * (0.6f + 0.4f * ((i * 7) % 5) / 4f) * (1 - (1 - t) * (1 - t));
-                GUI.color = new Color(col.r, col.g, col.b, 1 - t); GUI.DrawTexture(new Rect(c.x + Mathf.Cos(an) * d - size / 2, c.y + Mathf.Sin(an) * d - size / 2, size, size), white);
-            }
+            int frame = Mathf.Clamp(Mathf.FloorToInt(t * 4), 0, 3);
+            var tex = GTex("fx_spark_" + frame);
+            if (tex == null) return;
+            float span = dist * (0.85f + 0.3f * t), a = Mathf.Clamp01(t * 5) * Mathf.Clamp01((1 - t) * 3);
+            GUI.color = new Color(1, 1, 1, a * Mathf.Clamp01(n / 18f));
+            GUI.DrawTexture(new Rect(c.x - span, c.y - span, span * 2, span * 2), tex);
             GUI.color = Color.white;
         }
         void GRays(Vector2 c, Color col, float a, float len = 520)
         {
-            if (a <= 0 || reduceMotion) return;
-            float rot = Time.unscaledTime * 14;
-            for (int i = 0; i < 20; i++) { float an = (i * 18 + rot) * Mathf.Deg2Rad; var d = new Vector2(Mathf.Cos(an), Mathf.Sin(an)); Line(c + d * 30, c + d * len, new Color(col.r, col.g, col.b, 0.08f * a), 24); }
+            if (a <= 0) return;
+            var tex = GTex("fx_ray_gold"); if (tex == null) return;
+            var matrix = GUI.matrix;
+            GUIUtility.RotateAroundPivot(reduceMotion ? 0 : Time.unscaledTime * 7, c);
+            GUI.color = new Color(1, 1, 1, 0.48f * a);
+            GUI.DrawTexture(new Rect(c.x - len, c.y - len, len * 2, len * 2), tex);
+            GUI.color = Color.white; GUI.matrix = matrix;
+        }
+        void GRing(Vector2 c, int rarity, float q, float radius, float alpha = 1)
+        {
+            if (q < 0 || q > 1) return;
+            var tex = GTex("fx_ring_" + Mathf.Clamp(rarity, 0, 3)); if (tex == null) return;
+            float r = Mathf.Lerp(16, radius, q);
+            GUI.color = new Color(1, 1, 1, (1 - q) * alpha);
+            GUI.DrawTexture(new Rect(c.x - r, c.y - r, r * 2, r * 2), tex);
+            GUI.color = Color.white;
         }
         void GFlash(float t, float at, float len = 1.0f)
         {
@@ -91,17 +105,15 @@ namespace SalvageRun.Orbit
             var r1 = new Rect(cx, cy, cw, ch);
             if (fk == "fail" && t > 0.75f && t < 1.3f && !reduceMotion) { float q = (t - 0.75f) / 0.55f; r1.x += Mathf.Sin(q * 40) * 6 * (1 - q); }
             if (fk == "break") GRays(r1.center, SkGold, Mathf.Clamp01((t - 0.3f) / 0.4f) * Mathf.Clamp01((2.6f - t) / 0.6f));
+            if (fk == "ok") GSparks(r1.center, SkGold, (t - 0.7f) / 1.0f, 18, 180);
+            if (fk == "break") GSparks(r1.center, SkGold, (t - 0.6f) / 1.1f, 26, 240, 7);
             GCard(r1, cur, null);
             if (fk == "ok" || fk == "break") GAbsorb(r1, SkGold, t); else if (fk == "fail") GAbsorb(r1, BlRed, t);
             if (fk == "fail" && t > 0.75f && t < 1.7f)
             {   // 금 — 빨간 선이 잠깐
-                float a = t < 0.95f ? (t - 0.75f) / 0.2f : 1 - (t - 0.95f) / 0.75f; var red = new Color(1f, 0.42f, 0.37f, a);
-                Vector2 P(float x, float y) => new Vector2(r1.x + r1.width * x, r1.y + r1.height * y);
-                Vector2[] crack = { P(0.32f, 0.05f), P(0.37f, 0.2f), P(0.29f, 0.35f), P(0.41f, 0.5f), P(0.34f, 0.7f), P(0.42f, 0.95f) };
-                var dark = new Color(0.08f, 0.02f, 0.02f, a * 0.9f);
-                for (int i = 0; i + 1 < crack.Length; i++) { Line(crack[i], crack[i + 1], dark, 5f); Line(crack[i], crack[i + 1], red, 2.4f); }
-                Line(P(0.41f, 0.5f), P(0.62f, 0.58f), dark, 4f); Line(P(0.41f, 0.5f), P(0.62f, 0.58f), red, 2f); Line(P(0.62f, 0.58f), P(0.7f, 0.8f), red, 1.8f);
-                GUI.color = new Color(1f, 0.3f, 0.25f, 0.12f * a); GUI.DrawTexture(r1, white); GUI.color = Color.white;
+                float a = t < 0.95f ? (t - 0.75f) / 0.2f : 1 - (t - 0.95f) / 0.75f;
+                var crack = GTex("fx_crack");
+                if (crack != null) { GUI.color = new Color(1f, 0.65f, 0.6f, a * 0.85f); GUI.DrawTexture(new Rect(r1.x - 34, r1.y + 67, 110, 147), crack); GUI.color = Color.white; }
             }
             if ((fk == "ok") && t > 0.7f && t < 1.6f)
             {   // 성공 — 새 +N 이 튐
@@ -110,9 +122,8 @@ namespace SalvageRun.Orbit
                 string pt = "<size=" + Mathf.RoundToInt(44 * s) + "><b>" + Col(HGold, "+" + cur.enhance) + "</b></size>";
                 var pc0 = new Vector2(r1.x + r1.width * 0.26f, r1.y + r1.height * 0.2f);
                 GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(pc0.x - 80, pc0.y - 50, 160, 100), pt, skC); GUI.color = Color.white;
-                GSparks(pc0, SkGold, (t - 0.75f) / 0.8f, 12, 120);
             }
-            if (fk == "break") { GSparks(r1.center, SkGold, (t - 0.6f) / 1.1f, 26, 240, 7); GFlash(t, 0.55f, 0.9f); }
+            if (fk == "break") GFlash(t, 0.55f, 0.9f);
             if (next)
             {
                 Lbl(new Rect(r1.xMax, cy + ch / 2 - 20, gap, 40), "<size=24>" + Col(HDim, "▶") + "</size>", skC);
@@ -319,11 +330,7 @@ namespace SalvageRun.Orbit
                 for (float yy = lr.y + 4; yy < lr.yMax - 4; yy += 8) SkFill(new Rect(lr.x + 3, yy, lr.width - 6, 3), new Color(0.09f, 0.13f, 0.23f, a));
                 Frame(lr, new Color(rc.r, rc.g, rc.b, a), 3);
             }
-            if (t > 2.15f && t < 2.95f)
-            {   // 고리
-                float q = (t - 2.15f) / 0.8f, R = Mathf.Lerp(10, gfxOk ? (leg ? 520 : 300) : 110, q);
-                GUI.color = new Color(rc.r, rc.g, rc.b, 1 - q); GUI.DrawTexture(new Rect(c.x - R, c.y - R, R * 2, R * 2), texRing); GUI.color = Color.white;
-            }
+            if (gfxOk && t > 2.15f && t < 2.95f) GRing(c, res.rarity, (t - 2.15f) / 0.8f, leg ? 520 : 300);
             if (gfxOk) GSparks(c, rc, (t - 2.15f) / 1.2f, leg ? 32 : res.rarity == 2 ? 18 : 10, leg ? 300 : 200, 7);
             if (leg) { GFlash(t, 2.15f, 1.1f); if (t > 2.15f && t < 2.2f) game.shake = Mathf.Max(game.shake, 0.15f); }
             if (t > 2.15f)

@@ -155,7 +155,7 @@ namespace SalvageRun.Orbit
                 var bt = t < 0.8f ? GTex("box_closed") : t < 1.5f ? GTex("box_glow") : t < 1.75f ? GTex("box_mid") : GTex("box_open");
                 if (bt != null) GUI.DrawTexture(new Rect(bc.x - 128, bc.y - 128 + lift, 256, 256), bt);
                 GUI.matrix = m0;
-                if (t > 1.7f) { float rq = (t - 1.7f) / 0.2f, R = Mathf.Lerp(20, 300, rq); GUI.color = new Color(col.r, col.g, col.b, 1 - rq); GUI.DrawTexture(new Rect(bc.x - R, bc.y - R, R * 2, R * 2), texRing); GUI.color = Color.white; }
+                if (t > 1.7f) GRing(bc, best, (t - 1.7f) / 0.2f, 300);
                 if (Bt(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), GUIContent.none, GUIStyle.none)) { gdBox = false; gdT0 = now - 0.2f; }
                 return;
             }
@@ -195,8 +195,9 @@ namespace SalvageRun.Orbit
                         if (it.rarity == 3) GRays(rr.center, SkGold, Mathf.Clamp01((k - 0.5f) / 0.3f), 560);
                         GUI.color = new Color(col.r, col.g, col.b, 0.45f * ga); GUI.DrawTexture(new Rect(rr.x - rr.width * 0.35f, rr.y - rr.height * 0.25f, rr.width * 1.7f, rr.height * 1.5f), texDisc); GUI.color = Color.white;
                     }
-                    if (kk < 0.5f) GBack(fr, it.rarity, 1, false); else GCard(fr, it, null);
+                    if (k >= 0.5f && k < 1.3f) GRing(rr.center, it.rarity, (k - 0.5f) / 0.8f, it.rarity == 3 ? 260 : 160, 0.8f);
                     if (it.rarity >= 1) GSparks(rr.center, col, (k - 0.5f) / 1.2f, it.rarity == 3 ? 30 : it.rarity == 2 ? 14 : 6, it.rarity == 3 ? 260 : 140, it.rarity == 3 ? 7 : 5);
+                    if (kk < 0.5f) GBack(fr, it.rarity, 1, false); else GCard(fr, it, null);
                     if (it.rarity == 3 && k >= 0.5f && k < 0.56f) game.shake = Mathf.Max(game.shake, 0.16f);
                 }
             if (bigI >= 0) { float k = (now - gdOpenAt[bigI]) / GDealDur(3); GFlash(k * GDealDur(3), 0.5f * GDealDur(3), 1.0f); }

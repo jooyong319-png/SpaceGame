@@ -34,6 +34,19 @@ namespace SalvageRun.Orbit
             t = Resources.Load<Texture2D>("gear/" + n); if (t != null) t.filterMode = FilterMode.Point;
             gTex[n] = t; return t;
         }
+        string GTileName(GearItem it, float width, string hex = "b5bfcc", bool bold = false)
+        {
+            string name = GName(it);
+            string Mark(string value) => bold ? "<b>" + Col(hex, value) + "</b>" : Col(hex, value);
+            string shown = Fit(Mark(name), bold ? 14 : 11, width, skC, 8);
+            if (skC.CalcSize(new GUIContent(shown)).x <= width) return shown;
+            for (int n = name.Length - 1; n >= 0; n--)
+            {
+                shown = "<size=8>" + Mark(name.Substring(0, n).TrimEnd() + "…") + "</size>";
+                if (skC.CalcSize(new GUIContent(shown)).x <= width) return shown;
+            }
+            return "<size=8>" + Mark("…") + "</size>";
+        }
         static readonly int[,] GFrameBox = { { 8, 5, 80, 115 }, { 2, 2, 92, 124 }, { 0, 2, 96, 125 }, { 2, 2, 92, 124 } };   // 테두리 그림의 실제 칸 (frame_0 만 안쪽으로 작다 · 같은 크기로 보이게 잘라 그림)
         static readonly int[,] GBackBox = { { 0, 0, 96, 128 }, { 6, 3, 84, 122 }, { 6, 4, 84, 121 }, { 7, 4, 82, 121 } };
         static void GCrop(Rect r, Texture2D t, int[,] box, int i)
@@ -228,7 +241,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(RarCol[rr].r, RarCol[rr].g, RarCol[rr].b, 0.16f * a); GUI.DrawTexture(new Rect(c.center.x - ic * 0.75f, c.y + 2 - ic * 0.15f, ic * 1.5f, ic * 1.3f), texDisc);
             GUI.color = new Color(1, 1, 1, a); GIconAt(new Rect(c.center.x - ic / 2, c.y + 4, ic, ic), it, a);
             float y = c.y + ic + 8;
-            Lbl(new Rect(c.x - 6, y, c.width + 12, 20), Fit("<b>" + Col(HInk, GName(it)) + "</b>", 14, c.width + 10, skC, 8), skC); y += 19;
+            Lbl(new Rect(c.x - 6, y, c.width + 12, 20), GTileName(it, c.width + 10, HInk, true), skC); y += 19;
             Lbl(new Rect(c.x - 6, y, c.width + 12, 16), Fit(Col(rh, GRar(rr)), 12, c.width + 10, skC, 8), skC); y += 17;
             Lbl(new Rect(c.x - 6, y, c.width + 12, 26), Fit("<b>" + Col(rh, GPowNum(it)) + "</b>", 22, c.width + 10, skC, 10), skC);
             if (pl > 0) Lbl(new Rect(c.x, c.y - 4, c.width, 18), "<size=13><b>" + Col(HGold, "+" + pl) + "</b></size>", skR);
@@ -246,7 +259,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, a); GIconAt(new Rect(r.center.x - ic / 2, r.y + Mathf.Max(5, r.height * 0.08f), ic, ic), it, a);
             float ny = r.y + Mathf.Max(5, r.height * 0.08f) + ic + 1; bool nm = r.height >= 78;
             Lbl(new Rect(r.x + 2, ny, r.width - 4, 20), Fit("<b>" + Col(RarHex(it.rarity), GPowNum(it)) + "</b>", r.height >= 70 ? 15 : 12, r.width - 6, skC, 8), skC);
-            if (nm) Lbl(new Rect(r.x + 2, ny + 18, r.width - 4, 16), Fit(Col("b5bfcc", GName(it)), 11, r.width - 6, skC, 8), skC);
+            if (nm) Lbl(new Rect(r.x + 2, ny + 18, r.width - 4, 16), GTileName(it, r.width - 6), skC);
             bool tiny = r.height < 64;
             if (it.enhance > 0 && !tiny) Lbl(new Rect(r.x + 4, r.y + 2, 40, 16), "<size=11><b>" + Col(HGold, "+" + it.enhance) + "</b></size>", skL);
             if (!string.IsNullOrEmpty(tag) && !tiny && !mark) Lbl(new Rect(r.x, r.y + 2, r.width - 4, 16), Fit(Col(tag == Loc.T("장착") ? HGold : "8a93a3", tag), 10, r.width * 0.6f, skR, 8), skR);
