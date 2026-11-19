@@ -36,6 +36,7 @@ namespace SalvageRun.Orbit
             if (to == 6) to = 3;
             if (to == 4) to = 3;                                               // 🚫 11-07 주식 끔 — 증권으로 가던 길은 정비고로 (11-09 증권 방은 코드째 뺐다)
             if (to == 2) postRun = false;
+            if (to != 3) gearOpen = false;                                    // 11-20 장비 화면은 정비고를 나가면 닫힘
             payHold = 0;                                                       // 11-07 GPT — 납부 게이지는 방을 옮기면 닫힘
             lobby = false;
             if (to == flow) return;

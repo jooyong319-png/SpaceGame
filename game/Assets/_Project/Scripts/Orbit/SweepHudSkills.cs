@@ -466,17 +466,39 @@ namespace SalvageRun.Orbit
         }
         void SkBuild(Rect r)
         {
-            var S = sim.S;
-            SkRect(r, SkPanel, SkLine, 1);
+            var S = sim.S; bool gear = S.gearV > 0;
+            bool hov = gear && r.Contains(Event.current.mousePosition) && !ModalUp;
+            SkRect(r, hov ? new Color(0.08f, 0.11f, 0.18f) : SkPanel, hov ? SkGold : SkLine, 1);
             float x = r.x + 10, w = r.width - 20, y = r.y + 10;
-            Lbl(new Rect(x, y, w, 22), "<size=15><b>" + Col(HInk, Loc.T("현재 빌드")) + "</b></size>", skL); y += 28;
+            if (gear)
+            {   // 11-20 장비 — 판 전체가 「장비」로 들어가는 단추 (새것 수 · 낀 것 등급 색)
+                int nn = sim.GearNewCount;
+                Lbl(new Rect(x, y, w, 22), "<size=15><b>" + Col(hov ? HGold : HInk, Loc.T("장비") + " ▸") + "</b></size>", skL);
+                if (nn > 0) { string bt = nn.ToString(); float bw = Mathf.Max(20, SkW(bt, 12, true) + 10); var br = new Rect(x + w - bw, y + 1, bw, 18); SkFill(br, SkGold); Lbl(br, "<size=12><b>" + Col(HDark, bt) + "</b></size>", skC); }
+                y += 28;
+            }
+            else { Lbl(new Rect(x, y, w, 22), "<size=15><b>" + Col(HInk, Loc.T("현재 빌드")) + "</b></size>", skL); y += 28; }
             Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("주포")), skL); y += 20;
-            int fs = sim.FormShip; string fn = fs >= 2 ? SkNodeName(SweepSim.NodeAt(SweepSim.FormNode[fs])) : Loc.T("기본 빔");
-            y = SkSlot(x, y, w, fn, "ffdf95", true) + 5;
-            var own = new List<int>(); for (int k = 1; k < SweepSim.WeaponNode.Length; k++) if (sim.WeaponOwned(k)) own.Add(k);
-            Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("보조 무기") + " " + own.Count + "/3"), skL); y += 20;
-            for (int q = 0; q < 3; q++)
-                y = q < own.Count ? SkSlot(x, y, w, SkNodeName(SweepSim.NodeAt(SweepSim.WeaponNode[own[q]])), "c8d3e0", true) : SkSlot(x, y, w, q < sim.WeaponMax ? Loc.T("비어 있음") : Loc.T("다음 행성"), "7d8ba0", false);
+            if (gear)
+            {
+                var gm = sim.GearMain;
+                y = SkSlot(x, y, w, gm != null ? GName(gm) + (gm.enhance > 0 ? " +" + gm.enhance : "") : Loc.T("기본 빔"), gm != null ? RarHex(gm.rarity) : "ffdf95", true) + 5;
+                Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("보조 무기") + " " + sim.OwnedWeapons + "/" + sim.WeaponMax), skL); y += 20;
+                for (int q = 1; q <= 3; q++)
+                {
+                    var gi = sim.GearAt(q);
+                    y = gi != null ? SkSlot(x, y, w, GName(gi) + (gi.enhance > 0 ? " +" + gi.enhance : ""), RarHex(gi.rarity), true) : SkSlot(x, y, w, q <= sim.WeaponMax ? Loc.T("비어 있음") : SweepSim.ZoneName[GSlotZone(q)], "7d8ba0", false);
+                }
+            }
+            else
+            {
+                int fs = sim.FormShip; string fn = fs >= 2 ? SkNodeName(SweepSim.NodeAt(SweepSim.FormNode[fs])) : Loc.T("기본 빔");
+                y = SkSlot(x, y, w, fn, "ffdf95", true) + 5;
+                var own = new List<int>(); for (int k = 1; k < SweepSim.WeaponNode.Length; k++) if (sim.WeaponOwned(k)) own.Add(k);
+                Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("보조 무기") + " " + own.Count + "/3"), skL); y += 20;
+                for (int q = 0; q < 3; q++)
+                    y = q < own.Count ? SkSlot(x, y, w, SkNodeName(SweepSim.NodeAt(SweepSim.WeaponNode[own[q]])), "c8d3e0", true) : SkSlot(x, y, w, q < sim.WeaponMax ? Loc.T("비어 있음") : Loc.T("다음 행성"), "7d8ba0", false);
+            }
             y += 5;
             if (sim.StrangeMax > 0)
             {   // 🌌 특수 칸 3 — 한 줄에 하나 (이름이 잘리지 않게)
@@ -489,15 +511,24 @@ namespace SalvageRun.Orbit
                 }
                 y += 5;
             }
-            int pn = 0; foreach (var pp in S.parts) if (pp >= 0) pn++;
+            int pn = 0; for (int q = 0; q < 5; q++) if (gear ? sim.GearAt(4 + q) != null : S.parts[q] >= 0) pn++;
             Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("부품") + " " + pn + "/5"), skL); y += 21;
             float pw = (w - 4 * 4) / 5;
             for (int q = 0; q < 5; q++)
             {
-                var pr = new Rect(x + q * (pw + 4), y, pw, 20); bool has = S.parts[q] >= 0;
+                var pr = new Rect(x + q * (pw + 4), y, pw, 20);
+                if (gear)
+                {
+                    var gi = sim.GearAt(4 + q);
+                    if (gi != null) { var rc = RarCol[gi.rarity]; SkRect(pr, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f), rc, 1); SkFill(new Rect(pr.center.x - 3, pr.center.y - 3, 6, 6), rc); }
+                    else SkRect(pr, SkBox, new Color(0.25f, 0.3f, 0.38f), 1);
+                    continue;
+                }
+                bool has = S.parts[q] >= 0;
                 SkRect(pr, has ? new Color(0.2f, 0.17f, 0.1f) : SkBox, has ? SkAmber : new Color(0.25f, 0.3f, 0.38f), 1);
                 if (has) SkFill(new Rect(pr.center.x - 3, pr.center.y - 3, 6, 6), SkAmber);
             }
+            if (gear && !ModalUp && Bt(new Rect(r.x, r.y, r.width, y + 24 - r.y), GUIContent.none, GUIStyle.none)) { GearOpenWin(); return; }
             // 청구 예약 · 투자 가능 · 코어 — 아래에 붙인다
             double reserve = 0;
             if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady) reserve = System.Math.Max(0, System.Math.Min(sim.BillAmount, sim.BillAmount - S.runAvg * System.Math.Max(0, S.billDue - 1)));   // 청구 예약액 — 남은 판 벌이(평균)로 못 메우는 몫 · 안내값
@@ -760,7 +791,13 @@ namespace SalvageRun.Orbit
             }
             int unreadN = sim.Unread;
             if (Btn(Loc.T("궤도일보") + (unreadN > 0 ? "  " + Col(HAmber, "● " + unreadN) : ""), false)) { newsOpen = true; newsSel = -1; }
-            if (sim.ShopOpen)
+            if (S.gearV > 0)
+            {   // 11-20 장비 — 늘 첫 단추 · 새것 수
+                int nn = sim.GearNewCount;
+                if (Btn(Col("ffdf95", Loc.T("장비") + " ▸") + (nn > 0 ? "  " + Col(HAmber, "● " + nn) : ""), true)) GearOpenWin();
+                if (sim.ShopOpen && Btn(Col("ffdf95", Loc.T("떠돌이 상인") + " ▸"), false)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
+            }
+            else if (sim.ShopOpen)
             {
                 int filled = 0; foreach (var pp in S.parts) if (pp >= 0) filled++;
                 if (Btn(Col("ffdf95", Loc.T("부품 가게") + " ▸") + "  " + Col(HDim, filled + "/5"), true)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }

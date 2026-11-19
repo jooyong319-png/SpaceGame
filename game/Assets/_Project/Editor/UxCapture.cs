@@ -387,6 +387,104 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
+        /// <summary>🎒 11-20 장비 화면 (UX_OUT=gear…) — 소행성대 다음 케레스까지 · 보조 칸 2 (셋째는 목성) · 주포 · 보조 · 부품 다섯 장착 + 보관함 스물몇 개. 새 HUD 이름은 리플렉션 (전 코드에서도 같은 장면)</summary>
+        static GearItem gNew, gLeg, gBreak, gEnh; static readonly System.Collections.Generic.List<int> gFuse = new System.Collections.Generic.List<int>();
+        static void SetupGear(SweepGame g, bool en = false)
+        {
+            Loc.SetLang(en);
+            var s = new SweepSim(null, null, 170); g.sim = s;
+            int rank = 4; for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
+            s.S.orbit = SweepSim.OrbitOrder[rank]; s.S.hired = true; s.S.bill = 3; s.S.billDue = 6; s.S.runs = 30; s.S.runAvg = 2e5; s.S.cash = 3e6;
+            foreach (var (id, v) in new[] { ("c_pow", 8), ("c_rad", 4), ("v_volley", 2), ("d_n", 2), ("o_wide", 3), ("c_spd", 3) }) StrL(s, id, v);
+            foreach (string key in Flags) s.M.flags.Add(key);
+            foreach (string key in new[] { "b3", "st1118_form_buy", "st1118_drone_buy", "st1118_awake_buy", "st1118_small_target", "st1118_rover_bay", "st1118_form_tease", "st1118_form_condition", "st1118_one_run", "merch", "shop" }) s.M.flags.Add("dlg:" + key);
+            for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
+            s.S.gear.Clear(); s.S.gearInbox.Clear(); s.S.gearChoices.Clear(); s.S.gearDrops.Clear(); for (int i = 0; i < 9; i++) s.S.gearEquipped[i] = 0; s.S.gearChoiceAt = 9;
+            GearItem Mk(int kind, int rar, int lvl, int enh, int slot = -1) { var it = s.GearCreate(kind, rar, lvl); it.enhance = enh; it.isNew = false; s.GearReceive(it); if (slot >= 0 && !s.GearEquip(it.id, slot)) log.AppendLine("equip fail " + kind + " → " + slot); return it; }
+            Mk(5, 1, 3, 4, 0); Mk(6, 2, 2, 3, 1); Mk(7, 1, 1, 0, 2);
+            Mk(13, 1, 3, 2, 4); Mk(14, 0, 2, 0, 5); Mk(15, 1, 2, 1, 6); Mk(16, 0, 1, 0, 7); Mk(17, 2, 4, 5, 8);
+            gNew = Mk(1, 2, 4, 7); gNew.isNew = true; Mk(0, 0, 1, 0); gLeg = Mk(3, 3, 5, 2); gLeg.isNew = true; Mk(2, 1, 3, 0);
+            var v1 = Mk(8, 1, 4, 0); v1.isNew = true; Mk(9, 0, 2, 0); Mk(10, 1, 3, 1); gBreak = Mk(12, 2, 5, 10); Mk(6, 0, 1, 0); Mk(11, 3, 5, 0);
+            var p1 = Mk(13, 2, 5, 3); p1.isNew = true; Mk(13, 0, 4, 0); Mk(17, 3, 5, 1); Mk(17, 1, 3, 0); var lk = Mk(17, 1, 4, 0); lk.locked = true; Mk(17, 0, 5, 0); Mk(17, 0, 2, 0);
+            Mk(14, 1, 4, 0); Mk(15, 2, 4, 0); Mk(16, 1, 5, 0); Mk(16, 0, 3, 0);
+            gEnh = Mk(10, 2, 4, 5);
+            gFuse.Clear(); gFuse.Add(Mk(14, 1, 3, 0).id); gFuse.Add(Mk(14, 1, 4, 0).id); gFuse.Add(Mk(14, 1, 5, 0).id); gFuse.Add(Mk(14, 1, 2, 0).id);
+            s.Preview(); Clean(g); g.hud.TestSkillsReset(); g.hud.flow = 3;
+            log.AppendLine("gear: zone " + s.ZoneOpen + " wmax " + s.WeaponMax + " items " + s.S.gear.Count + " open " + s.GearWorkshopOpen + " main " + s.GearMain?.kind);
+        }
+        static bool GearTour(SweepGame g, ref double wait)
+        {
+            var h = g.hud; var s = g.sim;
+            bool T(string m, params object[] a) => Call(h, m, a);
+            switch (step)
+            {
+                case 0: SetupGear(g); wait = 2.0; break;
+                case 1: Shot("01-skills"); wait = 0.3; break;
+                case 2: Call(h, "SkSetTab", 1); wait = 0.6; break;
+                case 3: Shot("02-skills-weapons"); wait = 0.3; break;
+                case 4: s.MerchantArrive(); h.flow = 5; wait = 1.5; break;
+                case 5: Shot("03-shop"); wait = 0.3; break;
+                case 6: h.flow = 3; if (!T("TestGear", 0, 0, gNew.id)) return false; wait = 1.0; break;   // 아래는 장비 화면이 생긴 뒤만
+                case 7: Shot("10-gear-main"); wait = 0.3; break;
+                case 8: T("TestGear", 0, 1, 0); wait = 0.6; break;
+                case 9: Shot("11-gear-sub"); wait = 0.3; break;
+                case 10: T("TestGear", 0, 6, 0); wait = 0.6; break;
+                case 11: Shot("12-gear-part"); wait = 0.3; break;
+                case 12: T("TestGear", 0, 0, gLeg.id); wait = 0.6; break;
+                case 13: Shot("13-gear-compare-legend"); wait = 0.3; break;
+                case 14: T("TestGear", 0, 6, 0); T("TestGearMulti", 3); wait = 0.6; break;
+                case 15: Shot("14-gear-multi"); wait = 0.3; break;
+                case 16: T("TestGear", 1, 0, gEnh.id); wait = 0.6; break;
+                case 17: Shot("20-enhance"); wait = 0.3; break;
+                case 18: T("TestGearEnhanceFx", true); wait = 0.85; break;
+                case 19: Shot("21-enhance-ok"); wait = 0.3; break;
+                case 20: T("TestGearEnhanceFx", false); wait = 0.95; break;
+                case 21: Shot("22-enhance-fail"); wait = 0.3; break;
+                case 22: T("TestGear", 1, 0, gBreak.id); wait = 0.6; break;
+                case 23: Shot("23-break"); wait = 0.3; break;
+                case 24: T("TestGearBreak"); wait = 1.0; break;
+                case 25: Shot("24-break-fx"); wait = 0.3; break;
+                case 26: T("TestGear", 2, 0, gNew.id); T("TestGearReforgeLine", 0); wait = 0.6; break;
+                case 27: Shot("30-reforge"); wait = 0.3; break;
+                case 28: T("TestGearReforgeRoll"); wait = 0.6; break;
+                case 29: Shot("31-reforge-spin"); wait = 1.5; break;
+                case 30: Shot("32-reforge-pick"); wait = 0.4; break;
+                case 31: T("TestGearReforgeKeep"); T("TestGear", 3, 0, 0); T("TestGearFuseAdd", gFuse.ToArray()); wait = 0.6; break;
+                case 32: Shot("40-fuse"); wait = 0.3; break;
+                case 33: T("TestGearFuse", true); wait = 1.1; break;
+                case 34: Shot("41-fuse-suck"); wait = 1.7; break;
+                case 35: Shot("42-fuse-ok"); wait = 0.3; break;
+                case 36: T("TestGearFxEnd"); T("TestGear", 4, 0, 0); wait = 0.8; break;
+                case 37: Shot("50-box"); wait = 0.3; break;
+                case 38: T("TestGearDeal", new[] { 0, 1, 0, 2, 0, 1, 3, 0, 2, 1 }, true); wait = 0.5; break;
+                case 39: Shot("51-box-shake"); wait = 2.4; break;
+                case 40: Shot("52-box-deal"); wait = 0.3; break;
+                case 41: T("TestGearOpenAll"); wait = 4.0; break;
+                case 42: Shot("53-box-open-gold"); wait = 2.6; break;
+                case 43: Shot("54-box-open-end"); wait = 0.3; break;
+                case 44: T("TestGearFxEnd"); T("TestGearFill"); T("TestGear", 6, 0, 0); wait = 0.8; break;
+                case 45: Shot("60-full"); wait = 0.3; break;
+                case 46: T("TestGearClose"); SetupGear(g); T("TestGearChoice"); h.GoFlow(2); wait = 1.6; break;
+                case 47: Shot("61-choice"); wait = 0.3; break;
+                case 48: T("TestGearClose"); SetupGear(g); T("TestGearDrop"); h.GoFlow(2); wait = 2.2; break;
+                case 49: Shot("62-drop"); wait = 0.3; break;
+                case 50: T("TestGearClose"); SetupGear(g); wait = 1.2; break;
+                case 51: Shot("70-skills"); wait = 0.3; break;
+                case 52: Call(h, "SkSetTab", 1); wait = 0.6; break;
+                case 53: Shot("71-skills-weapons"); wait = 0.3; break;
+                case 54: g.sim.MerchantArrive(); h.flow = 5; wait = 1.2; break;
+                case 55: Shot("72-shop"); wait = 0.3; break;
+                case 56: SetupGear(g, true); T("TestGear", 0, 0, gNew.id); wait = 1.2; break;
+                case 57: Shot("80-en-gear"); wait = 0.3; break;
+                case 58: T("TestGear", 1, 0, gBreak.id); wait = 0.6; break;
+                case 59: Shot("81-en-break"); wait = 0.3; break;
+                case 60: T("TestGear", 4, 0, 0); wait = 0.6; break;
+                case 61: Shot("82-en-box"); wait = 0.3; break;
+                case 62: Loc.SetLang(false); wait = 0.2; break;
+                default: return false;
+            }
+            return true;
+        }
         static void Aim(double x, double y) { SweepGame.TestAim = true; SweepGame.TestHold = false; SweepGame.TestNoFire = false; SweepGame.TestPx = new Vector2((float)x, (float)y); }
         static void Tick()
         {
@@ -413,6 +511,11 @@ namespace SalvageRun.EditorTools
                 if (SessionState.GetString(SubKey, "shots").StartsWith("g-fin"))
                 {
                     if (!GateTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
+                    step++; next = EditorApplication.timeSinceStartup + wait; return;
+                }
+                if (SessionState.GetString(SubKey, "shots").StartsWith("gear"))
+                {
+                    if (!GearTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
                     step++; next = EditorApplication.timeSinceStartup + wait; return;
                 }
                 if (SessionState.GetString(SubKey, "shots").StartsWith("bills"))

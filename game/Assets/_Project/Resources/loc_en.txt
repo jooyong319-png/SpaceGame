@@ -3649,3 +3649,86 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 투자 가능액은 할부 몫을 남긴 돈이다.	Free to spend keeps the installment share aside.
 할부 -	Installment -
 방어막 · 할부 1차 납부 뒤	Shield · until the first installment
+{0} 이상 1 보장	{0}+ guaranteed
+{0}회	×{0}
+▲ 추가	▲ New
+▼ 잃음	▼ Lost
+강화	Enhance
+강화 · 합성 · 보급 상자	Enhance · Fusion · Supply Crates
+같은 등급만	Same rarity only
+같음	Same
+결과	Result
+고른 줄	Selected line
+고유 효과는 재련 불가	Unique effect can't be rerolled
+교체 장착	Swap
+금고 값 +50%	Vault value +50%
+끼기	Equip
+낀 장비 · 잠금 장비 제외	Equipped · locked excluded
+낀 장비 제외	Equipped excluded
+대기 {0}	{0} waiting
+대기 없음	Nothing waiting
+돌파	Breakthrough
+등급순	By rarity
+맞지 않는 칸	Wrong slot
+모두 열기	Open all
+무작위	Random
+반사탄	Ricochet rounds
+보관함	Storage
+보관함 가득	Storage full
+보관함 가득 · 넘친 장비는 대기	Storage full · extras wait
+보관함으로	To storage
+보급 상자	Supply Crate
+보정	Bonus
+보조 무기 칸	Side weapon slots
+보조 무기 칸 열림	Side weapon slot opened
+분해	Salvage
+분해 {0}개	Salvage {0}
+분해 불가	Can't salvage
+분해할 장비 선택	Select gear to salvage
+비교	vs
+빈 칸	Empty
+빈 칸에 끼움	Goes to empty slot
+빼기	Unequip
+뽑기 불가	Can't open
+사용 완료	Used
+새 값	New value
+새 장비	New gear
+새 장비 대기 {0}	{0} new gear waiting
+새 효과 줄	New effect line
+새것순	Newest
+선택 {0}개	{0} selected
+선택 끝	Done
+성공	Success
+스킬 창	Skills
+실패	Failed
+엔진 폭주	Engine overdrive
+여는 중	Opening
+여러 개 분해	Salvage many
+열기	Open
+옛 값 유지	Keep old value
+위력	Power
+잠금	Lock
+잠금 장비 제외	Locked excluded
+장비	Gear
+장비 없음	No gear
+장착	Equipped
+장착 중	Equipped
+재련	Reforge
+재련 중	Reforging
+재료	Material
+재료 {0}/3	Materials {0}/3
+전설은 합성 불가	Legendary can't be fused
+전탄 충전 +30%	Volley charge +30%
+주포는 늘 하나	Main gun always equipped
+최대 5개	Up to 5
+특가	Sale
+특가 상자	Sale Crate
+하나 선택	Choose one
+합성	Fusion
+합성 불가	Can't fuse
+합성 성공	Fusion success
+합성 실패	Fusion failed
+확인	OK
+효과 줄 선택	Select an effect line
+효과 줄 없음	No effect lines
+효과 줄 있는 장비 없음	No gear with effect lines

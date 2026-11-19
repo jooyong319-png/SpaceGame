@@ -81,6 +81,7 @@ namespace SalvageRun.Orbit
         readonly Rect[] shopCardR = new Rect[8];
         void ShopRoom()
         {
+            if (sim.S.gearV > 0) { GearShopRoom(); return; }   // 11-20 장비 — 진열대 자리에 보급 상자 (SweepHudGacha.cs)
             var S = sim.S;
             bool askOpen = buyAsk >= 0; if (askOpen) GUI.enabled = false;                // 확인 창이 떠 있으면 뒤 단추는 막는다
             GUI.color = Th.room; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);   // 🎨 배 테마
