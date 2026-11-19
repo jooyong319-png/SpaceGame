@@ -17,9 +17,15 @@ namespace SalvageRun.Orbit.Sim
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool AbyssRun => M.endless && R != null && R.abyss && !R.clean && !R.over;   // 🕳 11-10 무한 궤도 5층마다 심연 관문
         public bool HasGate => AbyssRun || Rank + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
-        public int GateBill => Rank + 1;                                     // 🛰 09-27 관문은 그 차례 청구서를 갚아야 나타난다 (행성 하나 ≈ 청구서 한 장 · 뒤쪽 관문이 줄줄이 깨지던 것)
-        public static bool GateBillShield = true;                               // 🚀 11-13 사장님 「청구서로 막으면 재밌을지 고민」 — 끄면 청구서 방어막 없음
-        public bool GateReady => HasGate && (AbyssRun || Rank < Frontier || !GateBillShield || S.bill >= GateBill || M.cleanReady);   // 🚀 11-13 지나온 관문은 방어막 없음 · 인양 작업 조건은 뺌
+        public int GateBill => 1;   /* 🧾 11-19 지구 관문을 여는 할부 차수 (전: 행성 순위 + 1 장) */                                     // 🛰 09-27 관문은 그 차례 청구서를 갚아야 나타난다 (행성 하나 ≈ 청구서 한 장 · 뒤쪽 관문이 줄줄이 깨지던 것)
+        public static bool GateBillShield = true;                               // 🚀 11-13 사장님 「청구서로 막으면 재밌을지 고민」 — 끄면 청구서 방어막 없음 · 🧾 11-19 할부 6장 뒤로 방어막은 늘 없음 (이 값은 설정 화면 자리만)
+        /// <summary>🧾 11-19 AUTO 조종 · 봇 힌트 — 최전선 관문을 지금 노릴 만한가 (방어막이 하던 「아직 때가 아님」 몫). 지난 판 주포 피해로 한 판에 깰 수 있거나 · 균열이 시작됐거나 · 지나온 관문</summary>
+        public bool GateWorth => !HasGate || AbyssRun || Rank < Frontier || LastRun == null || LastRun.dmgBy == null || LastRun.dmgBy[0] * GateWorthK >= (GateMulti ? GateMax1 : GateMax) || S.gateFails >= GateCrackAfter;
+        public static double GateWorthK = 0.9;
+        public static Func<SweepSim, bool> GateHold;                           // 🧪 11-19 봇 관문 체력 맞춤 전용 (게임에선 늘 null)
+        public bool GateReady => HasGate && (GateHold == null || AbyssRun || !GateHold(this)) && !EarthPermitLock && (AbyssRun || Rank <= Frontier);   // 최전선 너머 관문은 없음 (시험 저장처럼 열린 비트가 끊긴 경우 · 전엔 방어막이 막았다) · 🧾 11-19 할부 6장 — 관문은 길막 보스 · 청구서 방어막 없음 (전: S.bill >= GateBill) · 지구 관문만 할부 1차 뒤
+        /// <summary>🧾 11-19 지구 관문은 할부 1차를 내야 열린다 (지구 단계 주포 피해가 판마다 거의 그대로라 체력으로는 시점을 못 맞춤 · 전 연료비 6.5분 → 1차 약 10분)</summary>
+        public bool EarthPermitLock => !M.endless && !M.cleanReady && Rank == 0 && Frontier == 0 && S.bill < 1;
         public string GateName => AbyssRun ? Loc.T("심연 관문 ") + (M.abyssN + 1) : HasGate ? GateNames[Rank] : "";
         public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Rank + 1]].name : "";
         // Calibrated against fixed per-region builds (tools/pacing progression-bench).
@@ -29,8 +35,9 @@ namespace SalvageRun.Orbit.Sim
         public const int PassedGateFrom = 6;
         // 11-18 D · E 소행성대 9만 → 6만 · 유로파~계면 27.4만 · 30만 · 200만 · 250만 · 1200만 · 2000만 · 2억 · 5억 → 500만 · 300만 · 700만 · 2000만 · 3000만 · 6000만 · 2.5억 · 4억 — 행성마다 체류 7~9분 (유로파 1.9 · 토성 2.5분처럼 스치던 것) · 지나온 관문 20% · 관문 균열과 짝 (봇 20씨앗 완납 120분)
         // 11-18 F 토성 300만 → 600만 · 타이탄 700만 → 600만 · 카이퍼 6000만 → 1억 · 오르트 2.5억 → 3억 (토성 3.3 · 카이퍼 5.9분 체류 · 긴 체류 뒤 다음 관문을 스치는 교대 현상이 있어 다음 관문도 같이)
-        public static int GateCrackAfter = 2; public static double GateCrackK = 0.75;   // 11-18 E 관문 균열 (SweepSim.Weapons.cs 판 끝) · 3판 뒤 15% 는 약한 형태(작살 · 전기 · 레이저)가 후반 관문에 오래 막혀 bal 10 끝 156~165분 → 2판 뒤 25% 로 116~146분
-        public static readonly double[] CampaignGateHp = { 30, 14, 1500, 60000, 200000, 250000, 5000000, 6000000, 6000000, 20000000, 30000000, 100000000, 300000000, 400000000 };   // 🛰 11-14 해왕성 600만 → 1200만 · 계면 2.5억 → 5억 (화력/관문 23 · 80 이라 그 판에 바로 깨짐 · 더 올리면 벽: 6000만 · 20억은 완납 못 하는 씨앗 생김)   // 🪐 11-14 행성 15 — 케레스 20만 · 유로파 27.4만 · 타이탄 200만 (앞뒤 관문 사이에서 · 케레스 · 타이탄은 봇 planet 8 에서 도착 판에 바로 깨져 올림)   // 🛰 11-13 (2) 스킬 세분화(95fcc03) 뒤 천왕성부터 다시 — 뒤 관문 35만~50만은 청구서만 갚으면 그 판에 바로 깨져(관문막힘 0~1판 · 화력/관문 12~147) 뒤 행성이 5판 미만 · 완납 108분. 천왕성 250만 · 해왕성 600만 · 카이퍼 2000만 · 오르트 2억 · 계면 2.5억으로 「그 행성 몫을 사야 간신히」(봇 planet 8: 관문막힘 3~5판 · 화력/관문 0.3~0.6). 계면은 더 올리면 12장을 계면에서 다 갚아 성간을 못 봄 · 지구~토성은 그대로(막힘 2~7판으로 이미 맞음) · 전 { 150, 250, 9000, 90000, 250000, 300000, 350000, 400000, 400000, 450000, 500000 }   // 🛰 11-13 칸 값 재조정 뒤 최소 조정 (pacing probe · planet): 화성~목성은 그 행성 다 산 화력 기준으로 올림 (전 1800 · 6500 · 28000 은 화력의 1/10~1/50 이라 한 판에 깸) · 지구 · 달은 낮춤 (판마다 다시 깨느라 달에 머물 시간이 없었음) · 토성부터는 완만하게 (뒤 행성은 화력이 행성당 ×1.3~2 만 커서 가파르면 지나온 관문만 깨다 판이 끝나는 벽) · 전 { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 }
+        public static int GateCrackAfter = 4;   /* 🧾 11-19 2 → 4 (못 깬 판을 방어막이 풀린 뒤가 아니라 도착부터 셈) */ public static double GateCrackK = 0.75;   // 11-18 E 관문 균열 (SweepSim.Weapons.cs 판 끝) · 3판 뒤 15% 는 약한 형태(작살 · 전기 · 레이저)가 후반 관문에 오래 막혀 bal 10 끝 156~165분 → 2판 뒤 25% 로 116~146분
+        // 🧾 11-19 할부 6장 — 방어막이 맞추던 시점을 체력으로: 달 14 → 70 · 화성 1500 → 14700 · 소행성대 6만 → 10만 · 케레스 20만 → 30만 · 목성 25만 → 40만 · 유로파부터는 그대로 · 균열 2 → 4판 (봇 bal 20 행성 도착이 11-18 과 1~7분 안)
+        public static readonly double[] CampaignGateHp = { 30, 70, 14700, 100000, 300000, 400000, 5000000, 6000000, 6000000, 20000000, 30000000, 100000000, 300000000, 400000000 };   // 🛰 11-14 해왕성 600만 → 1200만 · 계면 2.5억 → 5억 (화력/관문 23 · 80 이라 그 판에 바로 깨짐 · 더 올리면 벽: 6000만 · 20억은 완납 못 하는 씨앗 생김)   // 🪐 11-14 행성 15 — 케레스 20만 · 유로파 27.4만 · 타이탄 200만 (앞뒤 관문 사이에서 · 케레스 · 타이탄은 봇 planet 8 에서 도착 판에 바로 깨져 올림)   // 🛰 11-13 (2) 스킬 세분화(95fcc03) 뒤 천왕성부터 다시 — 뒤 관문 35만~50만은 청구서만 갚으면 그 판에 바로 깨져(관문막힘 0~1판 · 화력/관문 12~147) 뒤 행성이 5판 미만 · 완납 108분. 천왕성 250만 · 해왕성 600만 · 카이퍼 2000만 · 오르트 2억 · 계면 2.5억으로 「그 행성 몫을 사야 간신히」(봇 planet 8: 관문막힘 3~5판 · 화력/관문 0.3~0.6). 계면은 더 올리면 12장을 계면에서 다 갚아 성간을 못 봄 · 지구~토성은 그대로(막힘 2~7판으로 이미 맞음) · 전 { 150, 250, 9000, 90000, 250000, 300000, 350000, 400000, 400000, 450000, 500000 }   // 🛰 11-13 칸 값 재조정 뒤 최소 조정 (pacing probe · planet): 화성~목성은 그 행성 다 산 화력 기준으로 올림 (전 1800 · 6500 · 28000 은 화력의 1/10~1/50 이라 한 판에 깸) · 지구 · 달은 낮춤 (판마다 다시 깨느라 달에 머물 시간이 없었음) · 토성부터는 완만하게 (뒤 행성은 화력이 행성당 ×1.3~2 만 커서 가파르면 지나온 관문만 깨다 판이 끝나는 벽) · 전 { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 }
         public int GateMax
         {
             get

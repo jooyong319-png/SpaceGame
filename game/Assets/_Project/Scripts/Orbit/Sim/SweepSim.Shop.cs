@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public bool ShopOpen => S.merchant;                                     // 🛒 10-17 사장님 「상인 오는 날만 열리게」
-        public const int MerchantEvery = 2;                                     // 청구서 몇 장마다 상인이 들르나 (10-17 결정 유지)
+        public const int MerchantEvery = 1;                                     // 할부 몇 장마다 상인이 들르나 (11-19 할부 6장 — 낼 때마다 · 전 청구서 2장마다)
         public const int MerchantStayN = 2;                                     // 11-15 정비 화면 두 번 머묾 (임시 · 사장님 빌드로 맞춤)
         public int MerchantStayMax => MerchantStayN + (Lv("e_shop") > 0 ? 1 : 0);   // 🧳 부품 거래 칸 — 하루 더 머묾 · 사면 바로 들름
         public const int GateBombPct = 50;                                      // 11-15 관문 폭약 +50% (GPT 「×2 는 관문이 너무 쉬워질 위험」 · 임시)
@@ -66,7 +66,7 @@ namespace SalvageRun.Orbit.Sim
         public bool ConsLoaded(int id) => id == ConsFuel ? S.nFuel >= 10 : id == ConsDmg ? S.nDmg >= 30 : id == ConsVal ? S.nVal >= 15 : id == ConsGate ? S.nGate > 0 : id == ConsVolley && S.nVolley > 0;
         public bool ShopSold(int k) => k >= 0 && k < 31 && (S.shopDone & (1 << k)) != 0;
         /// <summary>관문 폭약을 올릴 때 — 깨지 않은 관문이 있고 청구서 방어막이 없을 때 (최전선 기준)</summary>
-        public bool ShopGateOn => !M.endless && Frontier + 1 < OrbitOrder.Length && (!GateBillShield || S.bill >= Frontier + 1 || M.cleanReady);
+        public bool ShopGateOn => !M.endless && Frontier + 1 < OrbitOrder.Length && (GateHold == null || !GateHold(this))   /* 🧾 11-19 청구서 방어막 없음 · 시험 잠금만 */;
         public string ShopGateName => Frontier >= 0 && Frontier < GateNames.Length ? GateNames[Frontier] : "";
         public double ShopGateHp => CampaignGateHp[Math.Max(0, Math.Min(Frontier, CampaignGateHp.Length - 1))];
 
@@ -85,9 +85,9 @@ namespace SalvageRun.Orbit.Sim
             new[] { 0.30, 0.40, 0.23, 0.07 },   // 7~9
             new[] { 0.15, 0.35, 0.35, 0.15 },   // 10~12
         };
-        public int ShopTier => Math.Min(ShopOdds.Length - 1, Math.Max(0, LegacyBill(S.bill) / 3));   // 11-14 옛 12장 기준
+        public int ShopTier => Math.Min(ShopOdds.Length - 1, Math.Max(0, LegacyBill(RouteBill) / 3));   // 11-14 옛 12장 기준 · 11-19 행성 순위로 (RouteBill)
         /// <summary>11-15 진열 등급 상한 — 희귀 3장 · 영웅 6장 · 전설 10장부터 (옛 12장 기준 · 임시) · 11-18 H 전설은 지금 12장부터 (옛 기준 10 = 지금 13장이라 12장 방문엔 잠겼다 · 설계 §4E 92분)</summary>
-        public int ShopRarCap { get { if (M.endless) return 3; int b = LegacyBill(S.bill); return b >= 10 || S.bill >= 12 ? 3 : b >= 6 ? 2 : b >= 3 ? 1 : 0; } }
+        public int ShopRarCap { get { if (M.endless) return 3; int b = LegacyBill(RouteBill); return b >= 10 || RouteBill >= 12 ? 3 : b >= 6 ? 2 : b >= 3 ? 1 : 0; } }
         /// <summary>진열 순서 = 보급 (관문 · 전탄 · 연료) 다음 맞춤 부품. 가게 전용 난수라 판 결과(봇 씨앗)를 안 바꾼다</summary>
         public void RollShop()
         {

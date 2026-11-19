@@ -215,7 +215,7 @@ static class Tests
         if (sim.Open(1)) Fail("관문을 안 부쉈는데 달이 열림");
         // 관문 — 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26)
         sim.SetOrbit(0); sim.StartRun();
-        { var sg = sim.GateJunk; if (sg == null) Fail("방어막 관문이 안 보임 (09-27 — 차례 청구서 전엔 방어막을 두르고 보인다)"); else { int hp0 = sg.hp; sim.DebugHit(sg, 999999); sim.DebugBlast(sg.x, sg.y); sg.hp = 0; sim.DebugKill(sg); if (sim.GateJunk == null || sim.GateJunk.hp != hp0 || sim.Open(1)) Fail("방어막 관문이 깨짐 (피해 · 폭발 · 바로 부수기 모두 막아야)"); } }
+        { var sg = sim.GateJunk; if (sg == null) Fail("방어막 관문이 안 보임 (11-19 지구 관문은 할부 1차 전엔 방어막)"); else { int hp0 = sg.hp; sim.DebugHit(sg, 999999); sim.DebugBlast(sg.x, sg.y); sg.hp = 0; sim.DebugKill(sg); if (sim.GateJunk == null || sim.GateJunk.hp != hp0 || sim.Open(1)) Fail("방어막 관문이 깨짐 (피해 · 폭발 · 바로 부수기 모두 막아야)"); } }
         while (sim.R != null && !sim.R.over) sim.Tick(0.1, 480, 300, false, false);
         sim.S.bill = Math.Max(sim.S.bill, sim.GateBill); sim.SetOrbit(0); sim.StartRun();
         var g = sim.GateJunk; if (g == null) { Fail("지구 판에 관문이 없음"); return; }
@@ -225,7 +225,7 @@ static class Tests
         // 관문을 차례로 부수면 끝까지 열린다
         for (int z = 0; z + 1 < SweepSim.OrbitOrder.Length; z++)
         {
-            sim.S.bill = Math.Min(SweepSim.Bills.Length - 1, Math.Max(sim.S.bill, sim.GateBill));   // 그 차례 청구서까지 갚았다고 치고
+            if (sim.Frontier > z) { if (!sim.Open(SweepSim.OrbitOrder[z + 1])) { Fail($"{SweepSim.Orbits[SweepSim.OrbitOrder[z + 1]].name} 가 안 열림"); break; } continue; }   // 🧾 11-19 방어막이 없어 한 판에 다음 관문까지 깰 수 있다
             sim.S.expeditionWork[sim.Frontier] = SweepSim.ExpeditionQuota[sim.Frontier];
             sim.SetOrbit(SweepSim.OrbitOrder[sim.Frontier]); sim.StartRun();
             if (sim.GateMulti)
@@ -238,7 +238,7 @@ static class Tests
                 if (n1 != 2 || sim.GateDownCount != 1) Fail($"{SweepSim.ZoneName[sim.Frontier]} 깬 관문이 다음 판에 남지 않음 (남은 {n1} · 깬 {sim.GateDownCount})");
             }
             if (!sim.DebugBreakGate()) { Fail($"{SweepSim.ZoneName[sim.Frontier]} 판에 관문이 없음"); break; }
-            for (int gateGuard=0; gateGuard<3 && sim.DebugBreakGate(); gateGuard++) { }                                    // 관문 셋이면 남은 것도
+            for (int gateGuard=0; gateGuard<3 && sim.Frontier == z && sim.DebugBreakGate(); gateGuard++) { }                                    // 관문 셋이면 남은 것도
             EndRunNow(sim);
             int next = SweepSim.OrbitOrder[z + 1];
             if (!sim.Open(next)) { Fail($"관문을 부쉈는데 {SweepSim.Orbits[next].name} 가 안 열림"); break; }
@@ -371,9 +371,9 @@ static class Tests
         if (bad > 0) Fail($"낀 무기와 상관없는 부품 {bad}장");
         if (seen < 1000) Fail($"부품이 너무 적게 나옴 {seen}");
         // 🛒 11-07 가게 — 초반엔 싼 등급 위주 · 후반엔 비싼 등급 위주
-        double Avg(int bill) { sim.S.bill = bill; double sum = 0; int c = 0; for (int t = 0; t < 400; t++) { sim.S.runs++; sim.MerchantArrive(); foreach (var id in sim.S.shop) if (id >= 0 && id < Parts.Defs.Length) { sum += Parts.Defs[id].rar; c++; } } return c > 0 ? sum / c : 0; }
-        double a0 = Avg(0), a1 = Avg(3), a2 = Avg(8), a3 = Avg(13);   // 11-15 옛 장 0 · 3 · 6 · 10 = 진열 상한 일반 · 희귀 · 영웅 · 전설
-        Console.WriteLine($"   가게 진열 등급 평균 — 청구서 1~3장 {a0:0.00} · 4~6 {a1:0.00} · 7~9 {a2:0.00} · 10~12 {a3:0.00} (0 일반 ~ 3 전설)");
+        double Avg(int rank) { sim.S.planets = 0; for (int r = 0; r <= rank; r++) sim.S.planets |= 1 << SweepSim.OrbitOrder[r]; double sum = 0; int c = 0; for (int t = 0; t < 400; t++) { sim.S.runs++; sim.MerchantArrive(); foreach (var id in sim.S.shop) if (id >= 0 && id < Parts.Defs.Length) { sum += Parts.Defs[id].rar; c++; } } return c > 0 ? sum / c : 0; }
+        double a0 = Avg(0), a1 = Avg(3), a2 = Avg(8), a3 = Avg(13);   // 11-15 옛 장 0 · 3 · 6 · 10 = 진열 상한 일반 · 희귀 · 영웅 · 전설 · 11-19 할부 6장 뒤엔 최전선 행성 순위 (RouteBill)
+        Console.WriteLine($"   가게 진열 등급 평균 — 행성 순위 1~3 {a0:0.00} · 4~6 {a1:0.00} · 7~9 {a2:0.00} · 10~12 {a3:0.00} (0 일반 ~ 3 전설)");
         if (!(a0 < a1 && a1 < a2 && a2 < a3)) Fail("가게 등급이 단계마다 오르지 않음");
     }
     // 14 — 11-08 주포 형태 여섯: 전용 칸 · 후기 칸을 다 산 채로 40초 · 오류 없이 · 각성이 나가는지

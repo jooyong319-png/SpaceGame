@@ -49,12 +49,12 @@ static class ShopChecks
             if (sim.R.consGate != 0) fail("② 관문 폭약이 다음 판에도 남음");
             EndRun(sim);
             // 관문 방어막(청구서 미납)이면 관문 폭약 대신 과부하 탄창
-            var s2 = new SweepSim(null, null, 7); s2.S.bill = 0; s2.MerchantArrive();
+            var s2 = new SweepSim(null, null, 7); SweepSim.GateHold = _ => true; s2.MerchantArrive(); SweepSim.GateHold = null;   // 🧾 11-19 잠긴 관문은 시험 훅으로
             if (s2.S.shop.Contains(SweepSim.ConsGate) || !s2.S.shop.Contains(SweepSim.ConsDmg)) fail("② 방어막인데 관문 폭약 진열");
         }
         // ③ 맞춤 부품 — 약한 칸 · 지금보다 높은 등급만 · 상한 안 · 둘까지 · 다 차면 비움
         {
-            var sim = new SweepSim(null, null, 8); sim.S.cash = 1e12; sim.S.bill = 8;   // 옛 6장 → 영웅까지
+            var sim = new SweepSim(null, null, 8); sim.S.cash = 1e12; for (int r = 0; r <= 8; r++) sim.S.planets |= 1 << SweepSim.OrbitOrder[r];   // 옛 6장 → 영웅까지 · 11-19 최전선 행성 순위 8 (RouteBill)
             int cap = sim.ShopRarCap; if (cap != 2) fail($"③ 상한 {cap} (기대 2)");
             int Find(int slot, int rar) { for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].slot == slot && Parts.Defs[i].rar == rar && sim.PartUseful(i)) return i; return -1; }
             for (int s = 0; s < 5; s++) sim.S.parts[s] = Find(s, 1);

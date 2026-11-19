@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
         /// <summary>👾 위 가운데 큰 HP 바 — 관문이 풀려 있을 때만 (방어막 동안은 관문 위 작은 이름표 그대로)</summary>
         // 🧱 11-18 G 관문 균열 · 지나온 관문 — 공개 상태만 읽어 이름 옆 짧은 표 + 바 위 표시 (Sim: gateFails · GateCrackAfter/K · PassedGateFrom/K)
         /// <summary>균열 횟수 — 최전선 관문을 못 깬 판이 GateCrackAfter 를 넘은 만큼 (판마다 체력 ×GateCrackK) · 0 이면 없음</summary>
-        int GateCracks => !sim.AbyssRun && !sim.M.endless && sim.Rank == sim.Frontier && sim.Frontier >= SweepSim.PassedGateFrom && sim.S.bill > sim.Frontier ? Math.Max(0, sim.S.gateFails - SweepSim.GateCrackAfter) : 0;
+        int GateCracks => !sim.AbyssRun && !sim.M.endless && sim.Rank == sim.Frontier && sim.Frontier >= SweepSim.PassedGateFrom ? Math.Max(0, sim.S.gateFails - SweepSim.GateCrackAfter) : 0;
         /// <summary>지나온 관문 — 유로파 관문부터 체력 PassedGateK 배</summary>
         bool GatePassed => !sim.AbyssRun && !sim.M.endless && sim.Rank != sim.Frontier && sim.Rank >= SweepSim.PassedGateFrom;
         string GateStateTag()

@@ -15,7 +15,7 @@ static class ProgressionBench
             sim.S.expeditionWork[z] = SweepSim.ExpeditionQuota[z]; // Combat fixture: regional work already completed.
             if (SweepSim.PlanetNode[orbit] != null) sim.S.lv[SweepSim.NodeAt(SweepSim.PlanetNode[orbit])] = 1;
         }
-        sim.S.orbit = SweepSim.OrbitOrder[rank]; sim.S.bill = rank + 1; sim.S.billDue = 99;
+        sim.S.orbit = SweepSim.OrbitOrder[rank]; sim.S.bill = Math.Min(SweepSim.Bills.Length - 1, rank + 1); sim.S.billDue = 99;   // 🧾 11-19 할부 6장
         var ids = new HashSet<string> { "c_pow", "c_rad", "c_spd", "c_fuel", "c_crit", "c_double", "o_wide", "e_val", "c_find", "c_spin", "c_over", "k_claw", "i_claw" };
         if (form >= 2)
         {

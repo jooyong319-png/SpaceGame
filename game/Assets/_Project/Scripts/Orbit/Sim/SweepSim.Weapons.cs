@@ -977,7 +977,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 double toBill = v * 1.5;
                 r.toBill += toBill; r.cTag++;
-                S.billAmount = Math.Max(0, BillAmount - toBill);
+                SetBillLeft(BillLeft - toBill);   // 🧾 11-19 남은 금액은 k_eco 전 값으로
                 Emit(SwEv.Coin, x, y, toBill, 3);
                 return;
             }
@@ -1030,6 +1030,7 @@ namespace SalvageRun.Orbit.Sim
                 else if (!S.overdue && BillClockRunning)
                 {
                     S.billDue--;
+                    if (S.bill == 1 && S.billDue == Bills[1].due / 2) MerchantDue();   // 🧳 11-19 긴 2차 할부는 기한 가운데에도 상인
                     if (S.billDue <= 0) { S.overdue = true; S.overRuns = 0; Emit(SwEv.Overdue); }   // 납부일 — 갚거나 · 대출받아 갚거나 · 파산 (연체 이자 · 추심은 없앴다)
                 }
                 else if (S.overdue) S.overRuns++;
@@ -1042,7 +1043,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
             S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
             if (Rank == Frontier) foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateEndHp += g.hp;
-            if (!AbyssRun && !M.endless && S.gateMax > 0 && S.bill > Frontier && ++S.gateFails > GateCrackAfter && Frontier >= PassedGateFrom) { S.gateMax = Math.Max(1, S.gateMax * GateCrackK); S.gateLines = 0; }   // 11-18 E · F 관문 균열 (못 깬 판 수 gateFails 는 모든 관문에서 셈 — H 가게 관문 폭약 추천에도 씀 · 체력 깎기는 유로파 관문부터 · 청구서를 내 방어막이 풀린 최전선 관문을 그 판에 못 깨면 셈 — F: 최전선에 못 닿은 판도 셈 · 약한 씨앗이 유로파 20분) — 못 깬 판이 2번을 넘으면 판마다 체력 25%씩 (설계 §6.4 「같은 관문에서 성장 없이 3출동 넘게 막히지 않게」 · 후반 관문을 올려도 영구 벽 없음)
+            if (!AbyssRun && !M.endless && S.gateMax > 0 && ++S.gateFails > GateCrackAfter && Frontier >= PassedGateFrom) { S.gateMax = Math.Max(1, S.gateMax * GateCrackK); S.gateLines = 0; }   // 11-18 E · F 관문 균열 (못 깬 판 수 gateFails 는 모든 관문에서 셈 — H 가게 관문 폭약 추천에도 씀 · 체력 깎기는 유로파 관문부터 · 청구서를 내 방어막이 풀린 최전선 관문을 그 판에 못 깨면 셈 — F: 최전선에 못 닿은 판도 셈 · 약한 씨앗이 유로파 20분) — 못 깬 판이 2번을 넘으면 판마다 체력 25%씩 (설계 §6.4 「같은 관문에서 성장 없이 3출동 넘게 막히지 않게」 · 후반 관문을 올려도 영구 벽 없음)
             PurchaseOptions(out r.affordableEnd, out r.cheapestEnd);
             AdvanceExpedition(r);
             Audit("run_end", r.Earned, "interest=" + r.interest.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";towCount=" + r.towCollected + ";towValue=" + r.towValue.ToString(System.Globalization.CultureInfo.InvariantCulture));

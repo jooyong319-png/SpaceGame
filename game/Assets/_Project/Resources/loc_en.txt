@@ -3521,3 +3521,54 @@ go|안 깨지는 로켓은 두고 작은 조각으로 연료비부터 벌면 된
 외 {0}	+{0}
 금테 추천 카드를 누르면 바로 산다.	Click the gold-framed pick to buy it at once.
 관문 파괴 후 열림	Opens after the gate
+# 11-19 우주선 할부 6장
+우주선 할부 1차	Ship Installment 1
+우주선 할부 2차	Ship Installment 2
+우주선 할부 3차	Ship Installment 3
+우주선 할부 4차	Ship Installment 4
+우주선 할부 5차	Ship Installment 5
+우주선 할부 6차 · 완납	Ship Installment 6 · Final
+우주선 지분 1/6	Ship ownership 1/6
+우주선 지분 2/6	Ship ownership 2/6
+우주선 지분 3/6	Ship ownership 3/6
+우주선 지분 4/6	Ship ownership 4/6
+우주선 지분 5/6	Ship ownership 5/6
+우주선 지분 6/6 · 청산 출동	Ship ownership 6/6 · Clearance Run
+폐업한 궤도 청소부의 배와 할부 계약서가 새 주인에게 넘어갔다. 할부는 여섯 번, 다 내면 배는 새 주인의 것이다.	The closed Orbit Sweeper's ship and its installment contract passed to a new owner. Six installments, and the ship is theirs.
+할부 1차를 낸 청소선은 화성 궤도에서 주포 형태를 개조할 수 있다.	Sweepers that paid the first installment may modify their main gun form in Mars orbit.
+청소선 지분 3분의 1이 조종사 몫이 됐다.	A third of the sweeper now belongs to its pilot.
+케슬러 금융은 「남은 넷이 진짜」라고 답했다.	Kessler Finance replied, "The remaining four are the real ones."
+청소선 절반은 이제 조종사의 것이다.	Half of the sweeper now belongs to its pilot.
+남은 절반의 할부 계약서는 처음보다 두 배 두껍다.	The contract for the other half is twice as thick as the first.
+할부 4차 완료, 창구 직원이 먼저 인사를 한다.	Fourth installment paid, and the teller greets you first.
+케슬러 금융은 이 청소선을 「위험 고객」에서 「장기 고객」으로 옮겼다.	Kessler Finance moved this sweeper from "risky client" to "long-term client."
+마지막 할부를 앞둔 고객은 해당하지 않는다고 덧붙였다.	It added that clients facing their final installment are exempt.
+여섯 번의 할부와 대출을 모두 갚은 청소선이 조종사의 소유가 됐다.	With all six installments and loans paid, the salvage ship now belongs to its pilot.
+고지서 뒷면에는 케슬러 금융의 할부 상품 광고가 실려 있다.	The back of the notice carries an ad for Kessler Finance installment plans.
+부담금 고지서는 케슬러 금융 이름으로 나왔다.	The levy notice was issued in Kessler Finance's name.
+면허를 내주는 곳은 케슬러 금융 13층이다.	Licenses are issued on the 13th floor of Kessler Finance.
+할부를 한 번도 못 내고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.	Closed before paying a single installment. The debt is gone; the pilot's experience remains.
+할부 	Installment 
+차까지 내고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.	 paid, then closed. The debt is gone; the pilot's experience remains.
+기한 지났다? 할부부터 확인해. 더 출동하려면 납부해야 해.	Past due? Check the installment. You need to pay before you launch again.
+yoon|할부는 여섯 번이고 대출로 빌린 돈은 따로 갚아야 한다.	yoon|There are six installments, and any loans are repaid separately.
+yoon|할부는 정비고에서 언제든 조금씩 낼 수 있다.	yoon|You can pay installments bit by bit at the hangar anytime.
+yoon|첫 할부는 열 판쯤 안에 내면 된다.	yoon|The first installment is due in about ten runs.
+yoon|다음 할부에 낼 몫은 남겨 둬야 한다.	yoon|Keep enough aside for the next installment.
+yoon|한 판에 부술 만큼 강해졌을 때 노리면 된다.	yoon|Go for it once you can break it in a single run.
+yoon|할부 1차 납부를 확인했다.	yoon|First installment received.
+yoon|화성에 닿으면 주포 형태 개조가 허가된다.	yoon|Once you reach Mars, main gun form modifications are authorized.
+yoon|청소선 절반이 이제 대표님 것입니다.	yoon|Half of the sweeper is now yours.
+yoon|이제 마지막 할부만 남았습니다.	yoon|Only the final installment remains.
+yoon|할부 1차 납부로 주포 형태 개조가 허가됐다.	yoon|The first installment authorizes main gun form modifications.
+go|화성부터 궤도 포격을 살 수 있지만 주포 형태는 할부 1차 납부 뒤다.	go|Orbital strikes open at Mars, but main gun forms wait until the first installment is paid.
+go|이제 마지막 할부와 남은 대출을 확인할 차례다.	go|Time to check the final installment and any loans left.
+yoon|할부는 끝났고 대출 잔액만 남았습니다.	yoon|The installments are done. Only the loan balance remains.
+yoon|첫 관문은 한 판에 부술 수 있을 때 노리면 된다.	yoon|Hit the first gate once you can break it in a single run.
+yoon|할부 1차 납부 뒤 화성에서 주포 형태 개조 허가가 나온다.	yoon|After the first installment, main gun form modifications are authorized at Mars.
+go|주포 형태는 화성 도착과 할부 1차 납부가 조건이다.	go|Main gun forms need two things: reach Mars and pay the first installment.
+go|지금은 할부 1차만 보고 한 판씩 채우면 된다.	go|For now, just focus on the first installment, one run at a time.
+anc|두 동강 난 화물선에도 담보 딱지가 붙어 있습니다.	anc|Even the broken freighter carries a collateral tag.
+go|안 깨지는 로켓은 두고 작은 조각으로 할부 몫부터 벌면 된다.	go|Leave the stubborn rockets and earn your installment from small scraps.
+첫 할부 기한 +1판	First installment due +1 run
+할부 1차 납부	Pay installment 1

@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_rock") > 0 && !clean && !Trial && Rnd() < 0.35) r.rockT = Rnd(5, 12);
             // 사건 — 6~9초 한 번 · 판 길이(max) 24 이상이면 13~16초에 한 번 더 (11-09 옛 주석 10~14 · 22~26초를 코드에 맞춤)
             var ev = o.events;
-            if ((S.bill >= 1 || clean) && !Trial)                         // 판 중 사건 — 첫 청구서를 갚은 뒤부터 (09-26 조작부터 익히게)
+            if ((RouteBill >= 1 || clean) && !Trial)                         // 판 중 사건 — 첫 청구서를 갚은 뒤부터 (09-26 조작부터 익히게)
             {
                 r.ev1 = ev[rng.Next(ev.Length)]; r.ev1T = Rnd(6, 9);
                 if (r.max >= 24) { r.ev2 = ev[rng.Next(ev.Length)]; r.ev2T = Rnd(13, 16); }
@@ -160,7 +160,7 @@ namespace SalvageRun.Orbit.Sim
             double[] w = (double[])o.mix.Clone();
             w[Vault] *= Math.Min(VaultCountMax, VaultW);                  // 🪙 10-26 사장님 결정 3A — 금고 수는 2배까지 · 넘는 몫은 금고 값(VaultValK)으로
             w[Fuel] = 0;                                                  // 🔴 연료는 궤도에 안 떠 있다 — 지구에서 보급한다
-            if (!R.clean && S.bill < 1) w[Vault] = 0;                     // 금고는 청구서 1 뒤
+            if (!R.clean && RouteBill < 1) w[Vault] = 0;                     // 금고는 청구서 1 뒤 (11-19 = 달)
             if (!R.clean) w[Tank] *= TankOn ? TankK : 0;                   // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬을 찍어야 나오게」 — 「폭발 탱크」 칸 (없으면 0 · 10-31 TankK 만 곱해 0.25 로 나왔다)
             else w[Tank] *= 0.5;                                          // 💥 09-27 밤 「너무 셈」 — 폭발 탱크 절반
             if (!BigsOn && !R.clean) w[Big] = 0;

@@ -708,26 +708,21 @@ namespace SalvageRun.Orbit.Sim
         public static readonly string[] BranchIds = { "claw", "drone", "bh", "eco" };
         public static readonly int[] BranchNeed = { 0, 1, 2, 0 };
 
-        // ───────────────────────── 청구서 여덟 (§7-3)
+        // ───────────────────────── 🧾 우주선 할부 여섯 (11-19 사장님 「청구서를 다 내면 완납 · 우주선이 내 것」 · wiki/plan-bills-1119.md)
+        //    전: 청구서 15장(행성마다 한 장 · 관문 방어막) → 할부 6장 · 언제든 일부 납부(PayPart) · 기한에 남으면 대출(회사마다 3번) · 넘기면 파산
+        //    기한(출동 판 수)은 봇 기준 1차 10분 · 2차 30 · 3차 50 · 4차 70 · 5차 90 · 6차 115분 근처 · 금액은 그 구간 벌이의 대부분 (BillK 로 맞춤)
         public struct Bill { public string t, perk; public double m, credit; public int due; }
-        public static readonly Bill[] Bills =                                   // 🧱 11-08 기한 5·4·4·4·5·4 → 7·8·9·9·6·6 (첫 파산 21분 · 둘째 회사가 더 멀리)   // 09-24 8장 → 12장 (2시간 · 약 ×3~4씩)
+        public static readonly Bill[] Bills =
         {
-            new Bill { t = Loc.T("연료비"),           m = 45,         due = 7, credit = 2,  perk = Loc.T("케슬러 금융이 청소선 한 대를 믿어 주었다") },
-            new Bill { t = Loc.T("청소선 할부금 1차"),  m = 450,        due = 8, credit = 3,  perk = Loc.T("창구 직원이 이름을 외웠다") },
-            new Bill { t = Loc.T("궤도 사용료"),      m = 1800,       due = 10, credit = 5,  perk = Loc.T("궤도청 정식 등록 · 주포 형태 개조 허가") },   // 🧾 11-14 기한 9 → 10 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("정비비"),           m = 12000,      due = 10, credit = 6,  perk = Loc.T("정비소 단골이 됐다") },   // 🧾 11-14 기한 9 → 10 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("광구 임차료"),       m = 30000,      due = 7, credit = 7,  perk = Loc.T("케레스 광구 임차 계약 완료") },   // 🪐 11-14 케레스 (새 청구서 · 값은 앞뒤 사이 · BillK 로 맞춤)
-            new Bill { t = Loc.T("보험료"),           m = 80000,     due = 8, credit = 8,  perk = Loc.T("궤도 보험이 청소선을 받아 주었다") },   // 🧾 11-14 기한 6 → 8 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("빙하 시추 환경부담금"), m = 155000,   due = 8, credit = 9,  perk = Loc.T("유로파 시추 허가 완료") },   // 🪐 11-14 유로파   // 🧾 11-14 기한 6 → 8 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("청소선 할부금 2차"),  m = 300000,     due = 8, credit = 10, perk = Loc.T("청소선 절반은 이제 내 것") },   // 🧾 11-14 기한 6 → 8 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("탄화수소 운송 면허료"), m = 600000,   due = 8, credit = 11, perk = Loc.T("타이탄 운송 면허 발급") },   // 🪐 11-14 타이탄   // 🧾 11-14 기한 6 → 8 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("법인세"),          m = 1200000,    due = 7, credit = 13, perk = Loc.T("세금을 내는 어엿한 회사가 됐다") },   // 🧾 11-14 기한 5 → 7 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("청소선 할부금 3차"),  m = 5000000,   due = 6, credit = 16, perk = Loc.T("케슬러 금융이 먼저 인사를 한다") },   // 🧾 11-14 기한 5 → 6 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("외행성 면허세"),    m = 15000000,   due = 6, credit = 20, perk = Loc.T("외행성 면허가 나왔다") },   // 🧾 11-14 기한 5 → 6 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("청소선 할부금 4차"),  m = 28000000,   due = 6, credit = 24, perk = Loc.T("청소선 네 조각 중 셋이 내 것") },   // 🧾 11-14 기한 5 → 6 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("심우주 보험"),      m = 42000000,  due = 7, credit = 28, perk = Loc.T("심우주에서도 보험이 된다") },   // 🧾 11-14 기한 6 → 7 (대출 꼬리 줄이기 · 봇 bal 20)
-            new Bill { t = Loc.T("청소선 할부 완납"), m = 90000000,  due = 12, credit = 0,  perk = Loc.T("빚 청산 → 청산 출동") },   // 🧾 11-14 기한 10 → 12 (대출 꼬리 줄이기 · 봇 bal 20)
+            new Bill { t = Loc.T("우주선 할부 1차"),        m = 40,      due = 13, credit = 5,  perk = Loc.T("우주선 지분 1/6") },   // 204 · 첫 회사 기한은 FirstBillDue
+            new Bill { t = Loc.T("우주선 할부 2차"),        m = 300000,  due = 22, credit = 11, perk = Loc.T("우주선 지분 2/6") },   // 153만
+            new Bill { t = Loc.T("우주선 할부 3차"),        m = 6.5e7,   due = 14, credit = 24, perk = Loc.T("우주선 지분 3/6") },   // 3.3억
+            new Bill { t = Loc.T("우주선 할부 4차"),        m = 1.57e9,  due = 13, credit = 34, perk = Loc.T("우주선 지분 4/6") },   // 80억
+            new Bill { t = Loc.T("우주선 할부 5차"),        m = 9.8e10,  due = 10, credit = 60, perk = Loc.T("우주선 지분 5/6") },   // 5000억
+            new Bill { t = Loc.T("우주선 할부 6차 · 완납"), m = 3.14e12, due = 10, credit = 0,  perk = Loc.T("우주선 지분 6/6 · 청산 출동") },   // 16조 · 대출 안 됨
         };
+        /// <summary>🧾 11-19 전 청구서 15장 수 (옛 저장 이관 · 행성 순위로 정하던 「몇 장째」 대신 RouteBill)</summary>
+        public const int OldBillCount = 15;
 
         // ───────────────────────── 경력 (§9-4) — 파산할 때만 산다
         public struct Career { public string id, name, desc; public int[] cost; }
@@ -752,7 +747,7 @@ namespace SalvageRun.Orbit.Sim
             new Upg { id = "cash",  name = Loc.T("시작 오르브"),   desc = Loc.T("새 회사 시작 오르브 +60"),   max = 3, cost = 3 },
             new Upg { id = "luck",  name = Loc.T("행운"),      desc = Loc.T("치명타 확률 +3%"),               max = 6, cost = 3 },
             new Upg { id = "val",   name = Loc.T("시세"),      desc = Loc.T("잔해 값 +6%"),                   max = 8, cost = 3 },
-            new Upg { id = "due",   name = Loc.T("청구 기한"), desc = Loc.T("첫 청구서 기한 +1판"),           max = 2, cost = 6 },
+            new Upg { id = "due",   name = Loc.T("청구 기한"), desc = Loc.T("첫 할부 기한 +1판"),             max = 2, cost = 6 },
             new Upg { id = "loan",  name = Loc.T("대출 한도"), desc = Loc.T("대출 한도 +20%"),                max = 3, cost = 3 },
             new Upg { id = "shop",  name = Loc.T("가게 할인"), desc = Loc.T("가게 값 −5%"),                   max = 3, cost = 3 },
             new Upg { id = "gate",  name = Loc.T("관문 파쇄"), desc = Loc.T("관문에 주는 피해 +10%"),         max = 6, cost = 3 },

@@ -73,6 +73,7 @@ namespace SalvageRun.Orbit.Sim
             if (oldSave && S.bill >= 1 && S.lv[NodeIx["d_n"]] == 0) S.lv[NodeIx["d_n"]] = 1;        // 옛 저장 — 청구서로 받은 것들은 칸으로 옮겨 준다 (10-31 지금 저장까지 껐다 켜면 공짜로 받았다)
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["b_n"]] == 0) S.lv[NodeIx["b_n"]] = 1;
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["e_quest"]] == 0) S.lv[NodeIx["e_quest"]] = 1;
+            BillsMigrate();     // 🧾 11-19 청구서 15장 → 우주선 할부 6장 (SweepSim.Bills.cs) — 위 옛 저장 줄들은 옛 청구서 번호 기준이라 그 뒤에
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             ShopMigrate();   // 🧳 11-15 옛 저장 가게 정리 · 빈 진열 채우기 (SweepSim.Shop.cs)
             if (M.news.Count == 0) AddNews("first_run");
@@ -214,7 +215,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>11-18 B 사장님 「시작 20분 정도는 정말 루즈해서 답답할 정도로」 — 첫 회사 · 주포 형태 전 · 소행성대 전의 기본 빔 (피해 단계 +0.07 · 간격 0.75 → 0.65 · 범위 작게). 형태 구매가 첫 큰 성장</summary>
         public bool EarlyBeam => M.company <= 1 && !M.endless && FormShip == 0 && ZoneOpen < RankOf(OBelt);
         public static double EarlyPowStep = 0.07;
-        public static int FirstBillDue = 9;
+        public static int FirstBillDue = 16;   // 🧾 11-19 첫 회사 할부 1차 기한 (봇 약 10분에 납부)
         public static readonly double[] EarlyGap = { 0.75, 0.7, 0.65 };   // 지구 · 달 · 화성 (형태 없이)
         public double Part(string k) => Parts.Sum(S.parts,k);
         public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * SkDmgK * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK;   // 🆕 10-20 주사위 · 폭주 엔진   // ✦ 과충전 포신 · 무기 3단계 위력
@@ -228,7 +229,7 @@ namespace SalvageRun.Orbit.Sim
         int RoundP(double v) { if (v > DbgRawMax) DbgRawMax = v; if (v >= DmgCap) { DbgCapN++; DbgCapF[Math.Min(15, Math.Max(0, Rank))]++; return (int)DmgCap; } return (int)v + (Rnd() < v - (int)v ? 1 : 0); }
         public static readonly double[] RankHp = { 1, 1.45, 1.9, 4.32, 4.77, 9.4, 10.4, 20.4, 22.2, 43, 90.7, 187, 386, 784, 1587 };   // 🪨 11-15 사장님 「쓰레기 체력 조절한 거 맞나 · 새 행성에서도 잘 부서진다」 — 정비 칸이 있는 행성(소행성대 · 목성 · 토성 · 천왕성~성간)마다 ×1.8 더 (정비 3단계 ×1.8 과 짝 · 지구~화성 그대로 · 끼운 케레스 · 유로파 · 타이탄은 앞 행성 계단만) · 전 { 1, 1.45, 1.9, 2.4, 2.65, 2.9, 3.2, 3.5, 3.8, 4.1, 4.8, 5.5, 6.3, 7.1, 8 }   // 🪐 11-14 행성 15 — 옛 행성 값 그대로 · 케레스 2.65 · 유로파 3.2 · 타이탄 3.8 (앞뒤 사이)   // 🪨 11-13 행성 순위별 잔해 체력 (Orbits[].hp 에 곱함) — 전 1 + 0.35 × 청구서(최전선 기준 1 · 1.35 · … · 4.85)보다 한 행성마다 조금 더 가파르게 (새 행성 첫 판 한방 비율 뚝 → 회복: 달 48 → 화성 20 → 69%)
         public const double HpCap = int.MaxValue / 8;                         // 🛡 10-26 잔해 체력 한도 — 뒤에서 ×3 (월면 금고 · 광석) 해도 int 안
-        public double HpMul => (M.endless ? 1 + 0.35 * LegacyBill(S.bill) : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
+        public double HpMul => (M.endless ? 1 + 0.35 * LegacyBill(RouteBill) : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
         public int BlastDmg => 2 + (int)Math.Min(DmgCap, Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK)));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
         public static double BlastPowK = 1;
         public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
@@ -240,7 +241,7 @@ namespace SalvageRun.Orbit.Sim
         public int DroneDmg => (int)Math.Min(HpCap, Math.Ceiling(2 * Grade * HpMul)) * (Lv("x_arm_drone") > 0 ? 2 : 1);   // 🛸 09-27 드론 한 방도 잔해 단단함을 따라 — 등급 1 조각 · 2 죽은 위성 · 3 금고 · 4 로켓 (예전엔 1~4 고정이라 화성부터 칠 게 없었다)
         public double DroneMag => (1 + 0.25 * Lv("d_mag")) * (1 + Part("drone")) * (Lv("k_drone") > 0 ? 0.75 : 1) * (1 + 0.10 * Lv("i_drone")) * Math.Pow(1.5, Lv("m_drone")) * (FamT(FamDrone) >= 3 ? 1.5 : 1);
         public static double DroneValK = 0.4;                                     // 🛸 09-27 드론이 부순 값 몫 — 드론이 다시 일하게 되면서 난이도를 지키려고 (봇 끝 시간 맞춤)
-        public int Bombs => BombsOn ? Math.Min(6, 2 + Lv("b_n") + (S.bill > RankOf(OUranus) ? 1 : 0) + Cr(4)) : 0;   // 청구서 7장 = 천왕성 청구서까지 (청구서 i = 행성 순위 i)
+        public int Bombs => BombsOn ? Math.Min(6, 2 + Lv("b_n") + (RouteBill > RankOf(OUranus) ? 1 : 0) + Cr(4)) : 0;   // 청구서 7장 = 천왕성 청구서까지 (청구서 i = 행성 순위 i)
         public double PullR => (260 + 30 * Lv("b_pr")) * (1 + 0.15 * Lv("m_bh")) * (FamT(FamHole) >= 2 ? 1.3 : 1) * RadK;   // 🗺 11-13 맵 √배                // 🌀 09-26 밤 「뭐든지 다 빨아들이게」 → 「범위가 너무 넓어」 — 260 + 30×칸 (예전 90 + 14 · 한때 화면 전체)
         public double PullBase => 500;                                                         // 원 가장자리에서도 끌려오는 기본 힘
         public double PullF => 1 + 0.25 * Lv("b_pf");

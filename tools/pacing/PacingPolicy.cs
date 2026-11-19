@@ -5,14 +5,45 @@ using SalvageRun.Orbit.Sim;
 static class PacingPolicy
 {
     public static string Mode => Environment.GetEnvironmentVariable("BOT_POLICY") ?? "core";
+    // 🧾 11-19 할부 6장 — 언제든 일부 납부 (wiki/plan-bills-1119.md). 봇 규칙 (스킬로 키울까 · 모아 둘까):
+    //   ① 기한 PayLead 판 앞부터(또는 납부일) 가진 돈을 다 낸다 — 다 차면 그때 납부 완료 (남긴 판 ≤ PayLead)
+    //   ② 그 전엔 남은 판에 벌 돈을 어림한다 (최근 판 벌이 × 판마다 늘어나는 비율 · PayK 만큼만 믿음). 그걸로 남은 금액을 못 채우면 모자란 몫을 지금 낸다
+    //      단 지난 판 벌이의 PayShare 까지만 — 나머지 벌이 · 모아 둔 돈은 스킬 (다 내면 형태 같은 큰 칸을 영영 못 사 성장이 멈췄다)
+    //   ②′ 남은 판을 다 모아도 못 채울 판이면(대출이 남았을 때) 미리 내지 않는다 — 키워서 다음 할부를 준비
+    //   ③ 납부일에 남은 금액이 있으면 대출(회사마다 3번) · 안 되면 파산 (Program · Timeline 루프)
+    static double EnvD(string k, double d) => double.TryParse(Environment.GetEnvironmentVariable(k), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : d;
+    public static double PayK = EnvD("PAYK", .8), PayShare = EnvD("PAYSHARE", .5), GrowMax = EnvD("PAYGROW", 1.12); public static int PayLead = (int)EnvD("PAYLEAD", 2), PayKeepLoans = (int)EnvD("PAYKEEP", 2);   // PayKeepLoans — 대출이 이만큼 남아 있을 때만 「못 채울 할부는 미리 안 냄」 (마지막 한 번은 아껴 둔다)
+    public static bool PayWindow(SweepSim s) => s.S.overdue || s.BillRunsLeft <= PayLead;
+    /// <summary>최근 판 벌이가 판마다 몇 배씩 느는지 (최근 6판 앞 · 뒤 절반 비교 · 1 ~ GrowMax)</summary>
+    public static double Growth(SweepSim s)
+    {
+        var e = s.S.runEarn; if (e == null || e.Count < 4) return GrowMax;
+        int h = e.Count / 2; double a = 0, b = 0; for (int i = 0; i < h; i++) { a += e[i]; b += e[e.Count - h + i]; }
+        if (a <= 0) return GrowMax;
+        return Math.Max(1, Math.Min(GrowMax, Math.Pow(b / a, 1.0 / (e.Count - h))));
+    }
+    /// <summary>남은 판에 벌 돈 어림 (봇 전용 · 화면의 「모자람 예상」은 늘어나는 비율 없이 BillForecast)</summary>
+    public static double Expect(SweepSim s)
+    {
+        double g = Growth(s), e = s.RecentEarn, t = 0, m = 1; int n = s.BillRunsLeft;
+        for (int k = 0; k < n; k++) { m *= g; t += e * m; }
+        return t;
+    }
+    public static void PayPlan(SweepSim s)
+    {
+        if (s.S.bill >= SweepSim.Bills.Length || s.M.cleanReady || s.S.cash <= 0) return;
+        double left = s.BillLeft;
+        if (Environment.GetEnvironmentVariable("DBG") == "pay") Console.WriteLine($"PAY	{s.M.playSeconds / 60:0.0}	{s.M.company}	{s.S.bill}	{s.S.runs}	{s.BillRunsLeft}	{left:0.##e+0}	{s.S.cash:0.##e+0}	{s.RecentEarn:0.##e+0}	{Growth(s):0.00}	F{s.Frontier}");
+        if (PayWindow(s)) { s.PayPart(s.S.cash); return; }
+        double exp = Expect(s), gap = left - exp * PayK;
+        if (s.S.cash + exp < left && s.LoansLeft >= PayKeepLoans && s.S.bill < SweepSim.Bills.Length - 1) return;   // 다 모아도 못 채울 판이면 미리 내지 않고 키운다 — 납부일에 대출 (사람도 그렇게 한다 · 다 내던 봇은 성장이 멈춰 대출 · 파산이 이어졌다)
+        double last = s.S.runEarn != null && s.S.runEarn.Count > 0 ? s.S.runEarn[s.S.runEarn.Count - 1] : 0;
+        if (gap > 0) s.PayPart(Math.Min(Math.Min(s.S.cash, gap), last * PayShare));
+    }
     public static double Reserve(SweepSim s)
     {
-        if (s.S.bill >= SweepSim.Bills.Length) return 0;
-        if (s.S.bill > s.ZoneOpen && s.HasGate && !s.S.overdue && s.S.billDue > 1) return 0; // Current route is paid; invest in clearing it.
-        if (s.S.overdue || s.S.billDue <= 1) return double.MaxValue;
-        if (s.S.bill == 0) return 0; // Buy the starter equipment needed to earn anything.
-        double forecast = s.S.runAvg * Math.Max(0, s.S.billDue - 1) * (Mode == "bill" ? .5 : .8);
-        return Math.Max(s.S.cash * (Mode == "bill" ? .5 : .15), Math.Min(s.S.cash, s.BillAmount - forecast));
+        if (s.S.bill >= SweepSim.Bills.Length || s.M.cleanReady) return 0;
+        return PayWindow(s) ? double.MaxValue : 0;   // 11-19 모아 둘 몫은 PayPlan 이 이미 냈다
     }
     static readonly string[] BotPri = Environment.GetEnvironmentVariable("BOTPRI") is string bp && bp != "" ? bp.Split(',') : null;
     // 11-18 C 전탄 발사 — 게임은 AUTO 여도 사람이 우클릭으로 쏜다(사장님 11-07). 봇은 사람 대신 게이지가 차고 0.6초 뒤 조준점에 쏜다 (전: 한 번도 안 눌러 전탄 0/10). VOLLEY=0 이면 안 누름
@@ -104,7 +135,7 @@ static class PacingPolicy
     public static void Shop(SweepSim s)
     {
         if (s.R == null || !s.R.over || !s.ShopOpen || s.S.shop == null) return;
-        { double sk = s.Spend.skill; if (!ReferenceEquals(s, lastSim)) { lastSim = s; lastSkill = sk; } if (sk > lastSkill) SkillByBill[Math.Min(3, s.S.bill / 4)] += sk - lastSkill; lastSkill = sk; }   // 구간별 스킬 지출 (가게 들를 때마다 차이)
+        { double sk = s.Spend.skill; if (!ReferenceEquals(s, lastSim)) { lastSim = s; lastSkill = sk; } if (sk > lastSkill) SkillByBill[Math.Min(3, s.RouteBill / 4)] += sk - lastSkill; lastSkill = sk; }   // 구간별 스킬 지출 (가게 들를 때마다 차이)
         bool first = lastVisitRun != s.S.runs + s.M.company * 100000; lastVisitRun = s.S.runs + s.M.company * 100000;
         double spare = s.S.cash - Reserve(s), cheap = double.MaxValue;
         for (int k = 0; k < s.S.shop.Count; k++) if (!s.ShopSold(k)) cheap = Math.Min(cheap, s.ShelfPrice(k));
@@ -130,7 +161,7 @@ static class PacingPolicy
                 if (!want) continue;
                 if (s.BuyPart(k))
                 {
-                    any = true; ShopSpent += p; ShopByBill[Math.Min(3, s.S.bill / 4)] += p;
+                    any = true; ShopSpent += p; ShopByBill[Math.Min(3, s.RouteBill / 4)] += p;
                     string nm = SweepSim.IsCons(id) ? SweepSim.ConsName[id - SweepSim.Cons0] : "부품 " + Parts.RarName[Parts.Defs[id].rar];
                     ShopGot[nm] = (ShopGot.TryGetValue(nm, out int c) ? c : 0) + 1;
                 }

@@ -38,7 +38,7 @@ static class ProgressionTests
 
         for (int z = SweepSim.RankOf(SweepSim.ONeptune); z < SweepSim.LastRank; z++)   // 11-14 해왕성 ~ 계면 (관문 셋)
         {
-            var shield = ProgressionBench.Build(z, 2, z); shield.S.bill = z; shield.StartRun();
+            var shield = ProgressionBench.Build(z, 2, z); SweepSim.GateHold = _ => true; shield.StartRun();   // 🧾 11-19 잠긴 관문은 시험 훅으로 (청구서 방어막 없음)
             int count = 0;
             foreach (var g in shield.R.junk.ToArray())
             {
@@ -47,6 +47,7 @@ static class ProgressionTests
                 if (g.dead || g.hp != 1) fail("shield bypass on gate " + z + "/" + g.grp);
             }
             if (count != 3) fail("missing shielded gates at " + z);
+            SweepSim.GateHold = null;
         }
 
         var transition = ProgressionBench.Build(0, 0, 23); transition.StartRun(); var run = transition.R;

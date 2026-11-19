@@ -23,9 +23,9 @@ static class LaserChecks
         if (Math.Abs(s.LzHeat - 5) > .001 || Math.Abs(s.LzCharge - 1) > .001) fail("레이저 최대 열");
         a.dead = true; Step(.001);
         if (s.R.lzTarget != b || Math.Abs(s.LzHeat - 3) > .01) fail("레이저 파괴 직후 잔열 절반 계승");
-        var gate = Add(200, 200); gate.sig = SweepSim.GateSig; s.S.bill = 0; Step(.1);
+        var gate = Add(200, 200); gate.sig = SweepSim.GateSig; SweepSim.GateHold = _ => true; Step(.1);   // 🧾 11-19 청구서 방어막이 없어져 잠금은 시험 훅으로
         if (s.R.lzTarget == gate) fail("레이저 잠긴 관문 제외");
-        s.S.bill = s.GateBill;
+        SweepSim.GateHold = null; s.S.bill = 1;   // 지구 관문은 할부 1차 뒤
         Step(.1);
         if (!s.GateReady || s.R.lzTarget != gate) fail("레이저 준비된 관문 우선");
         s.R.lzAwkT = 3; var c = Add(700, 300); int before = c.hp; Step(.1);

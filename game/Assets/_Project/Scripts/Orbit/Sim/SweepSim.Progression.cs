@@ -351,7 +351,7 @@ namespace SalvageRun.Orbit.Sim
         public string ProgressionHint(int i) => EndlessNode(i)?(InterRepeat.Contains(Nodes[i].id)?Loc.T("무한 궤도 · 성간에서 해금"):Loc.T("무한 궤도에서 해금")):NextZone(i)<=ZoneOpen&&FormBillLocked(i)?Bills[FormBill-1].t+(Loc.En?" · pay to unlock":" 납부 뒤 해금"):ZoneName[Math.Min(LastRank,NextZone(i))]+(Loc.En?" · reach this planet to unlock":" · 도착하면 해금");
         /// <summary>11-18 B 첫 회사의 주포 형태는 청구서 3장(궤도 사용료) 납부 뒤 — 화성에서 형태 없이 버틴 뒤 첫 큰 선택 (18~23분). 봇이 싼 칸부터 사서 형태 시점이 9~40분으로 흔들리던 것 · 두 번째 회사부터는 없음</summary>
         public bool FormBillLocked(int i) => IsForm(Nodes[i].id) && M.company <= 1 && !M.endless && S.bill < FormBill && ZoneOpen < RankOf(OBelt);   // 소행성대가 열린 저장은 청구서와 상관없이 열림
-        public const int FormBill = 3;
+        public const int FormBill = 1;                                        // 🧾 11-19 할부 6장 — 1차 납부 + 화성 (전 청구서 3장 · 궤도 사용료)
         public void PurchaseOptions(out int count, out double cheapest)
         {
             count = 0; cheapest = 0;

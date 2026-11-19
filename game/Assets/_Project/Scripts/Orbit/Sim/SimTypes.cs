@@ -57,6 +57,7 @@ namespace SalvageRun.Orbit.Sim
         public double gateFrac = 1, gateMax, dmgAvg; public int gateNext, gateLines, gateDown, gateDownAt = -1;   // 👾 gateDown = 관문 셋 중 깬 것(비트) · gateDownAt = 그 기록의 관문 순위   // 👾 gateLines = HP 바 줄 수 (관문이 뜰 때 정함)   // gateMax = 이 관문 체력(처음 뜰 때 정한다) · dmgAvg = 판당 준 피해 평균                           // 🛰 관문 — 남은 체력(판을 넘어 남는다) · 부순 판이 끝나면 열 행성 (09-26)                                   // 💰 최근 판당 수입(가게 값 기준) · 이번 판 새로고침 횟수 (09-26)
         public bool genPick;                                                   // 🌳 11-10 강화 방향에서 보조 무기를 고름 (주포는 t_main 을 산 것)
         public int gateBalanceVersion;
+        public int billV = 1;                                                  // 🧾 11-19 할부 판 — 0 = 옛 저장(청구서 15장 · SweepGame 이 저장 글에 없으면 0으로) → SweepSim.BillsMigrate
         public int planetV = 1;                                                // 🪐 11-14 행성 15 판 — 0 = 옛 저장(행성 12 · 청구서 12 · SweepGame 이 저장 글에 없으면 0으로) → SweepSim.PlanetsMigrate
         public int balV = 2;                                                   // 🪨 11-15 밸런스 판 — 0 = 1차(5f0ed78) 전 저장 (SweepGame 이 저장 글에 없으면 0으로) → SweepSim.BalMigrate (11-15 3차 1 → 2)
         public int mapV = 1;                                                   // 🗺 11-13 맵 크기 판 — 0 = 옛 저장(궤도 확장 단계를 새 단계로 옮김 · SweepGame 이 저장 글에 없으면 0으로)

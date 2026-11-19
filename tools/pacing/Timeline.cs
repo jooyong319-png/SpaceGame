@@ -16,7 +16,7 @@ static partial class Timeline
     static double Constant(string name) => (double)typeof(Program).GetField(name, PrivateStatic).GetRawConstantValue();
     static string Planet(int p) => "행성 도착: " + SweepSim.Orbits[p].name;
     static string Trait(int p) => "기믹: " + SweepSim.Orbits[p].name + " / " + SweepSim.TraitName[SweepSim.TraitOf(p)];
-    static string Bill(int b) => "청구서 " + b + "장 납부";
+    static string Bill(int b) => "할부 " + b + "차 납부";
     static string Form(string id) => "주포 형태 구매: " + SweepSim.Nodes.First(x => x.id == id).name;
     static string Weapon(string id) => "보조 무기 구매: " + SweepSim.Nodes.First(x => x.id == id).name;
     sealed class Sample
@@ -140,7 +140,7 @@ static partial class Timeline
             if (nopay && sim.S.overdue && !sim.M.cleanReady) { sim.S.cash += sim.BillAmount; sim.PayBill(); }
             if (!sim.M.cleanReady)
             {
-                if (!nopay) sim.PayBill();
+                if (!nopay) PacingPolicy.PayPlan(sim);   // 🧾 11-19 일부 납부
                 PacingPolicy.Workshop(sim);
                 if (sim.S.overdue && sim.S.cash < sim.BillAmount) { sim.LoanAndPay(); PacingPolicy.Workshop(sim); }
                 Observe();

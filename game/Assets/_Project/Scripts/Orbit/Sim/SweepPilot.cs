@@ -57,7 +57,7 @@ namespace SalvageRun.Orbit.Sim
                     foreach (var other in run.junk)
                         if (!other.dead && (other.x-j.x)*(other.x-j.x)+(other.y-j.y)*(other.y-j.y) < 6400) clustered++;
                     double sc = (value + Math.Min(12, clustered) * .5) / (1 + dist / 240);
-                    if (j.sig == SweepSim.GateSig) sc = salvageAfterFailedGate && sim.Rank == sim.Frontier ? -1 : sim.GateShielded ? 10 : 1000;
+                    if (j.sig == SweepSim.GateSig) sc = salvageAfterFailedGate && sim.Rank == sim.Frontier || !sim.GateWorth ? -1 : sim.GateShielded ? 10 : 1000;   // 🧾 11-19 방어막이 없어져 한 판에 못 깰 최전선 관문은 미룸 (GateWorth)
                     if (j.sig == SweepSim.GenSig && sim.GateReady) sc = salvageAfterFailedGate ? -1 : 2000;
                     if (j == target) sc *= 1.2;
                     // A stalled normal target must not monopolize the cursor. Bosses remain objectives.
@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit.Sim
             double tx = target != null ? target.x : x, ty = target != null ? target.y : y;
             if (ordered == null && (target == null || target.sig != SweepSim.GenSig))
             {
-                if (sim.EarlyOn && !sim.GateReady) { tx = run.emX; ty = run.emY; }
+                if (sim.EarlyOn && (!sim.GateReady || !sim.GateWorth)) { tx = run.emX; ty = run.emY; }
                 if (sim.CalOn) { tx = run.calX; ty = run.calY; }
                 if (sim.KnotOn && !run.holding) { tx = run.knotX; ty = run.knotY; }
             }

@@ -27,8 +27,8 @@ static class VoyageChecks
             int hp=s.GateJunk.max;BreakAll(s);Travel(s);
             Check(s.S.keys==keys && s.S.salvageTickets==tickets,"repeat gate and arrival grant no duplicate physical reward");
             Check(hp==SweepSim.CampaignGateHp[0],"repeat gate has full HP");
-            s=new SweepSim(null,null,9);s.StartRun();Check(!s.GateReady,"bill shield on");
-            SweepSim.GateBillShield=false;End(s);s.StartRun();Check(s.GateReady,"bill shield off");
+            s=new SweepSim(null,null,9);s.StartRun();Check(!s.GateReady,"earth gate locked before installment 1");   // 🧾 11-19 지구 관문만 할부 1차 잠금
+            End(s);s.S.bill=1;s.StartRun();Check(s.GateReady,"earth gate open after installment 1");
             s.S.planets=SweepSim.AllPlanets;s.S.runs=3;s.S.lv[SweepSim.NodeAt("c_pow")]=5;s.S.voyageVersion=0;s.S.cash=123;s.S.gateDown=1;s.S.gateDownAt=SweepSim.LastRank;
             var opts=new JsonSerializerOptions{IncludeFields=true};var loaded=new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(s.S,opts),opts),s.M,9);
             Check(loaded.S.planets==SweepSim.AllPlanets && loaded.Lv("c_pow")==5 && loaded.S.cash==123,"legacy progress preserved");

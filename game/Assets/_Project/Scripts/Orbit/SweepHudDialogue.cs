@@ -29,12 +29,12 @@ namespace SalvageRun.Orbit
                 scenesEn = Loc.En;
                 scenes = new Dictionary<string, string[]>
                 {
-                    { "pro", new[] { Loc.T("yoon|케슬러 금융 윤 대리, 네 청소선 할부 담당이다."), Loc.T("yoon|청구서는 열다섯 장이고 대출로 빌린 돈은 따로 갚아야 한다.") } },
-                    { "pro2", new[] { Loc.T("yoon|사은품은 공짜 복권 세 장이다."), Loc.T("yoon|출동하면 자동으로 쏘고 V를 누르면 직접 쏠 수 있다."), Loc.T("yoon|첫 청구서는 연료비다."), Loc.T("yoon|출동은 지구에서 시작한다."), Loc.T("yoon|출동 전에 정비고부터 둘러보면 된다.") } },   // 🎓 11-04 끝나면 정비고 → 증권 튜토리얼로 이어진다
+                    { "pro", new[] { Loc.T("yoon|케슬러 금융 윤 대리, 네 청소선 할부 담당이다."), Loc.T("yoon|할부는 여섯 번이고 대출로 빌린 돈은 따로 갚아야 한다."), Loc.T("yoon|할부는 정비고에서 언제든 조금씩 낼 수 있다.") } },
+                    { "pro2", new[] { Loc.T("yoon|사은품은 공짜 복권 세 장이다."), Loc.T("yoon|출동하면 자동으로 쏘고 V를 누르면 직접 쏠 수 있다."), Loc.T("yoon|첫 할부는 열 판쯤 안에 내면 된다."), Loc.T("yoon|출동은 지구에서 시작한다."), Loc.T("yoon|출동 전에 정비고부터 둘러보면 된다.") } },   // 🎓 11-04 끝나면 정비고 → 증권 튜토리얼로 이어진다
                     { "re1", new[] { Loc.T("yoon|같은 배와 같은 조건으로 도장만 새로 받는다.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
                     { "re2", new[] { Loc.T("yoon|사은품은 이번에도 공짜 복권 세 장이다.") } },   // 계약서 뒤
                     // 🧭 10-19 사장님 소감 6 · 7 · 9 — 첫 출동 뒤 정비고 → 증권 → 출동 안내 · 정비고 첫 설명 · 상인 온 날 가게부터
-                    { "tour1", new[] { Loc.T("yoon|번 오르브는 정비고에서 쓰면 된다."), Loc.T("yoon|다음 청구서에 낼 몫은 남겨 둬야 한다.") } },
+                    { "tour1", new[] { Loc.T("yoon|번 오르브는 정비고에서 쓰면 된다."), Loc.T("yoon|다음 할부에 낼 몫은 남겨 둬야 한다.") } },
                     { "bay", new[] { Loc.T("go|정비고에서 주포와 보조 무기를 키운다."), Loc.T("go|카드를 고르고 구매를 누르면 된다."), Loc.T("go|궤도 포격은 화성에서 구매가 열린다."), Loc.T("go|전자 채찍은 소행성대에서 구매가 열린다."), Loc.T("go|기뢰는 케레스에서 구매가 열린다.") } },
                     { "merch", new[] { Loc.T("go|떠돌이 상인은 두 판 동안 머문다.") } },
                     { "shop", new[] { Loc.T("go|고물상에서 배에 맞는 부품을 고르면 된다."), Loc.T("go|관문 폭약은 다음 출동의 관문 피해를 높인다."), Loc.T("go|보급품은 다음 출동에 자동으로 쓰인다.") } },
@@ -46,29 +46,22 @@ namespace SalvageRun.Orbit
                     { "ev3", new[] { Loc.T("anc|금고 호송대가 지나가기 전에 금고를 부수면 됩니다.") } },
                     { "ev4", new[] { Loc.T("anc|대충돌로 나온 폭탄 위성이 터지면 주변 잔해도 부서집니다.") } },
                     { "ev4b", new[] { Loc.T("anc|대충돌로 나온 파편이 모인 곳을 쏘면 연쇄가 붙습니다.") } },
-                    { "gate", new[] { Loc.T("yoon|관문을 부수면 다음 행성으로 간다."), Loc.T("yoon|방어막은 표시된 청구서를 내면 풀린다."), Loc.T("yoon|관문은 직접 겨눠야 잘 부서진다."), Loc.T("yoon|첫 돌파 보상은 코어 두 개와 인양권이다.") } },
+                    { "gate", new[] { Loc.T("yoon|관문을 부수면 다음 행성으로 간다."), Loc.T("yoon|한 판에 부술 만큼 강해졌을 때 노리면 된다."), Loc.T("yoon|관문은 직접 겨눠야 잘 부서진다."), Loc.T("yoon|첫 돌파 보상은 코어 두 개와 인양권이다.") } },
                     { "chain", new[] { Loc.T("yoon|부서진 조각이 옆 잔해를 부수면 연쇄다."), Loc.T("yoon|연쇄가 길수록 잔해 값에 배수가 붙는다.") } },
-                    { "b1", new[] { Loc.T("yoon|연료비는 끝났고 다음은 첫 할부금이다.") } },
                     { "voy1", new[] { Loc.T("yoon|관문을 무너뜨려 {P} 항로가 열렸다.") } },   // 🚀 11-13 첫 관문 붕괴 · 처음 한 번 ({P} = 가장 먼 열린 행성)
                     { "voy2", new[] { Loc.T("go|드론 두 대는 예약만 했고 아직은 네 손으로 벌 차례다.") } },        // 첫 행성 도착 · 처음 한 번
                     { "voy3", new[] { Loc.T("yoon|먼 행성일수록 잔해 값과 관문 체력이 오른다.") } },   // 둘째 행성 도착 · 처음 한 번
-                    { "b2", new[] { Loc.T("yoon|첫 할부금 다음은 궤도 사용료다.") } },
-                    { "b3", new[] { Loc.T("yoon|궤도 사용료 납부로 주포 형태 개조가 허가됐다.") } },
-                    { "b4", new[] { Loc.T("anc|케레스 광구의 담보권자도 케슬러 금융입니다.") } },
-                    { "b6", new[] { Loc.T("yoon|대표님, 앞으로는 제가 그렇게 부르겠습니다.") } },
-                    { "b8", new[] { Loc.T("yoon|저희 그룹은 쓰레기를 만들 때도 치울 때도 돈을 법니다.") } },
-                    { "b10", new[] { Loc.T("anc|대표님 회사의 법인세 납부도 기사에 남깁니다.") } },
-                    { "b11", new[] { Loc.T("anc|케슬러가 취재를 막아도 확인한 기록은 남깁니다.") } },
-                    { "b12", new[] { Loc.T("yoon|조용히 갚으라는 상부의 말을 전달합니다.") } },
-                    { "b13", new[] { Loc.T("go|발사 기록 칩은 찾았으니 공개 여부는 네가 정하면 된다.") } },
-                    { "b14", new[] { Loc.T("yoon|대표님, 이번 귀환 요청은 제 개인적인 부탁입니다.") } },
+                    // 🧾 11-19 우주선 할부 6장 — n차를 내면 shipN · 완납은 b15 (옛 저장의 본 표시 그대로) · 주포 형태 허가는 b3
+                    { "ship1", new[] { Loc.T("yoon|할부 1차 납부를 확인했다."), Loc.T("yoon|화성에 닿으면 주포 형태 개조가 허가된다.") } },
+                    { "ship2", new[] { Loc.T("yoon|대표님, 앞으로는 제가 그렇게 부르겠습니다."), Loc.T("anc|케레스 광구의 담보권자도 케슬러 금융입니다.") } },
+                    { "ship3", new[] { Loc.T("yoon|청소선 절반이 이제 대표님 것입니다."), Loc.T("yoon|저희 그룹은 쓰레기를 만들 때도 치울 때도 돈을 법니다.") } },
+                    { "ship4", new[] { Loc.T("anc|케슬러가 취재를 막아도 확인한 기록은 남깁니다."), Loc.T("yoon|조용히 갚으라는 상부의 말을 전달합니다.") } },
+                    { "ship5", new[] { Loc.T("yoon|이제 마지막 할부만 남았습니다."), Loc.T("go|발사 기록 칩은 찾았으니 공개 여부는 네가 정하면 된다.") } },
                     { "b15", new[] { Loc.T("yoon|청소선 소유자는 이제 주식회사 궤도 청소부입니다."), Loc.T("go|이제 이 배가 잘되면 네 덕이다.") } },
-                    { "b5", new[] { Loc.T("yoon|광구 임차료까지 받았으니 다음은 보험료다.") } },
-                    { "b7", new[] { Loc.T("anc|발사와 보험과 금융이 같은 건물에 있습니다.") } },
-                    { "b9", new[] { Loc.T("yoon|운송 면허료 납부를 확인했습니다.") } },
+                    { "b3", new[] { Loc.T("yoon|할부 1차 납부로 주포 형태 개조가 허가됐다.") } },
                     { "st1118_earth", new[] { Loc.T("go|오늘은 작은 조각 열 개부터 주우면 된다.") } },
                     { "st1118_moon_vault", new[] { Loc.T("go|이번엔 금고 하나에 조준을 모으면 된다.") } },
-                    { "st1118_mars", new[] { Loc.T("go|화성부터 궤도 포격을 살 수 있지만 주포 형태는 청구서 세 장 뒤다.") } },
+                    { "st1118_mars", new[] { Loc.T("go|화성부터 궤도 포격을 살 수 있지만 주포 형태는 할부 1차 납부 뒤다.") } },
                     { "st1118_rover", new[] { Loc.T("anc|저 탐사차에도 케슬러 발사 상표가 보입니다.") } },
                     { "st1118_form_buy", new[] { Loc.T("go|이제 네 손에 맞춘 주포로 벌 차례다.") } },
                     { "st1118_belt", new[] { Loc.T("go|전자 채찍도 열렸으니 보조 무기 자리를 살펴보면 된다.") } },
@@ -93,20 +86,20 @@ namespace SalvageRun.Orbit
                     { "st1118_oort", new[] { Loc.T("anc|추심선 선장도 회사의 투기 지시를 증언했습니다.") } },
                     { "st1118_heliopause", new[] { Loc.T("go|여기까지 고친 배니 마지막까지 손을 놓지 않으면 된다.") } },
                     { "st1118_pressure", new[] { Loc.T("go|압력이 뒤집힌 지금이 전탄을 쓸 때다.") } },
-                    { "st1118_interstellar", new[] { Loc.T("go|이제 청구서 한 장과 남은 대출을 확인할 차례다.") } },
+                    { "st1118_interstellar", new[] { Loc.T("go|이제 마지막 할부와 남은 대출을 확인할 차례다.") } },
                     { "st1118_calibrated", new[] { Loc.T("go|방금 맞춘 조준으로 마지막 일감을 정리하면 된다.") } },
-                    { "st1118_loan_left", new[] { Loc.T("yoon|청구서는 끝났고 대출 잔액만 남았습니다.") } },
+                    { "st1118_loan_left", new[] { Loc.T("yoon|할부는 끝났고 대출 잔액만 남았습니다.") } },
                     { "st1118_clean_launch", new[] { Loc.T("yoon|이번 출동은 채권자의 지시가 아닙니다.") } },
-                    { "st1118_first_shield", new[] { Loc.T("yoon|연료비를 냈으니 이제 첫 관문의 방어막이 풀렸다.") } },
-                    { "st1118_form_tease", new[] { Loc.T("yoon|궤도 사용료 납부 뒤 주포 형태 개조 허가가 나온다.") } },
-                    { "st1118_form_condition", new[] { Loc.T("go|주포 형태는 화성과 청구서 세 장이 조건이다.") } },
-                    { "st1118_one_run", new[] { Loc.T("go|지금은 궤도 사용료만 보고 한 판씩 채우면 된다.") } },
+                    { "st1118_first_shield", new[] { Loc.T("yoon|첫 관문은 한 판에 부술 수 있을 때 노리면 된다.") } },
+                    { "st1118_form_tease", new[] { Loc.T("yoon|할부 1차 납부 뒤 화성에서 주포 형태 개조 허가가 나온다.") } },
+                    { "st1118_form_condition", new[] { Loc.T("go|주포 형태는 화성 도착과 할부 1차 납부가 조건이다.") } },
+                    { "st1118_one_run", new[] { Loc.T("go|지금은 할부 1차만 보고 한 판씩 채우면 된다.") } },
                     { "st1118_gate00", new[] { Loc.T("yoon|저 폐우주정거장이 달로 가는 길을 막고 있다.") } },
                     { "st1118_gate01", new[] { Loc.T("go|저 착륙선도 처음엔 누군가의 새 배였다.") } },
                     { "st1118_gate02", new[] { Loc.T("go|저 엘리베이터를 치우면 광맥으로 가는 길이다.") } },
                     { "st1118_gate03", new[] { Loc.T("anc|저 채굴기에도 같은 금융사의 담보 번호가 있습니다.") } },
                     { "st1118_gate04", new[] { Loc.T("go|돈 받던 거점도 멈추면 우리가 치울 고철이다.") } },
-                    { "st1118_gate05", new[] { Loc.T("anc|두 동강 난 화물선에도 청구서는 한 장 더 붙었습니다.") } },
+                    { "st1118_gate05", new[] { Loc.T("anc|두 동강 난 화물선에도 담보 딱지가 붙어 있습니다.") } },
                     { "st1118_gate06", new[] { Loc.T("go|얼음 파던 배가 이제는 길을 막은 얼음 신세다.") } },
                     { "st1118_gate07", new[] { Loc.T("yoon|대표님 앞을 막은 것은 저 얼음 요새입니다.") } },
                     { "st1118_gate08", new[] { Loc.T("anc|연료를 팔던 플랫폼이 마지막까지 통행을 막습니다.") } },
@@ -117,7 +110,7 @@ namespace SalvageRun.Orbit
                     { "st1118_gate13", new[] { Loc.T("yoon|보이저 너머에는 더 이상 관문이 없습니다.") } },
                     { "st1118_collection", new[] { Loc.T("yoon|압류 딱지가 붙은 잔해를 부수면 빚이 줄어든다.") } },
                     { "st1118_clean_return", new[] { Loc.T("anc|궤도 청소부가 자기 배로 마지막 청산 작업을 마쳤습니다."), Loc.T("yoon|다음에는 금융 창구 밖에서 뵙겠습니다.") } },
-                    { "st1118_small_target", new[] { Loc.T("go|안 깨지는 로켓은 두고 작은 조각으로 연료비부터 벌면 된다.") } },
+                    { "st1118_small_target", new[] { Loc.T("go|안 깨지는 로켓은 두고 작은 조각으로 할부 몫부터 벌면 된다.") } },
                     { "st1118_rover_bay", new[] { Loc.T("go|만든 지 일 년도 안 된 물건이 벌써 고철이다.") } },
                 };
                 return scenes;
@@ -153,10 +146,10 @@ namespace SalvageRun.Orbit
 
         void DlgStart(string id, bool force = false)
         {
-            if (id.Length > 1 && id[0] == 'b' && int.TryParse(id.Substring(1), out int billScene) && billScene < SweepSim.Bills.Length && sim.S.bill != billScene) return;
+            if (id.StartsWith("ship") && int.TryParse(id.Substring(4), out int billScene) && sim.S.bill != billScene) return;   // 🧾 11-19 할부 n차 장면은 지금 낸 차수일 때만
             if (id == "st1118_loan_left" && (sim.S.bill < SweepSim.Bills.Length || sim.S.debt <= 0)) return;
             if (id == "b15" && !StoryPaidOff) id = sim.S.debt > 0 ? "st1118_loan_left" : null;
-            if (id == "b3" && (!StoryFormsOpen || sim.FormChosen)) return;
+            if (id == "b3" && (!StoryFormsOpen || sim.FormChosen || sim.S.bill < SweepSim.FormBill)) return;
             if (id == null || !Scenes.ContainsKey(id)) return;
             string f = "dlg:" + id;
             if (!force && sim.M.flags.Contains(f)) return;
@@ -282,7 +275,7 @@ namespace SalvageRun.Orbit
                 string[] arrivals = { "st1118_earth", "voy2", "st1118_mars", "st1118_belt", "st1118_ceres", "st1118_jupiter", "st1118_europa", "st1118_saturn", "st1118_titan", "st1118_uranus", "st1118_neptune", "st1118_kuiper", "st1118_oort", "st1118_heliopause", "st1118_interstellar" };
                 if (r.legNext < 0 && sim.Rank >= 0 && sim.Rank < arrivals.Length && (sim.M.company <= 1 || sim.Rank > 0)) StoryObserve(arrivals[sim.Rank], true);
                 if (sim.GateJunk != null && sim.Rank >= 0 && sim.Rank < 14) StoryObserve("st1118_gate" + sim.Rank.ToString("00"), true);
-                StoryObserve("st1118_first_shield", sim.M.company <= 1 && SweepSim.GateBillShield && sim.S.bill > 0 && sim.Rank == 0 && sim.GateJunk != null && sim.GateReady);
+                StoryObserve("st1118_first_shield", sim.M.company <= 1 && sim.S.runs >= 3 && sim.Rank == 0 && sim.GateJunk != null && sim.GateReady);   // 🧾 11-19 방어막 없음 — 첫 관문 노리는 법
                 foreach (var j in r.junk)
                 {
                     if (j.dead || j.fade < 0.3) continue;
@@ -319,7 +312,7 @@ namespace SalvageRun.Orbit
             if (flow != 3 || OfferUp || hireOpen || newsOpen || !sim.S.hired || !StorySeen("bay") || storyBayRun == sim.S.runs) return false;
             string id = null;
             if (sim.FormChosen && !StorySeen("st1118_form_buy")) id = "st1118_form_buy";
-            else if (StoryFormsOpen && !sim.FormChosen && sim.S.bill >= 3 && !StorySeen("b3")) id = "b3";
+            else if (StoryFormsOpen && !sim.FormChosen && sim.S.bill >= SweepSim.FormBill && !StorySeen("b3")) id = "b3";
             else if (sim.DronesOn && !StorySeen("st1118_drone_buy")) id = "st1118_drone_buy";
             else if (sim.AwkOwned && !StorySeen("st1118_awake_buy")) id = "st1118_awake_buy";
             else if (sim.M.company <= 1 && !StoryFormsOpen && !sim.FormChosen)
@@ -327,9 +320,9 @@ namespace SalvageRun.Orbit
                 double minutes = (sim.M.playSeconds - sim.S.startedAt) / 60;
                 if (sim.S.bill == 0 && storyHardRocket && !StorySeen("st1118_small_target")) id = "st1118_small_target";
                 else if (StorySeen("st1118_rover") && !StorySeen("st1118_rover_bay")) id = "st1118_rover_bay";
-                else if (sim.S.bill == 2 && !StorySeen("st1118_form_tease")) id = "st1118_form_tease";
-                else if (minutes >= 18 && !StorySeen("st1118_form_condition")) id = "st1118_form_condition";
-                else if (minutes >= 20 && sim.S.bill == 2 && !StorySeen("st1118_one_run")) id = "st1118_one_run";
+                else if (sim.S.bill == 0 && sim.ZoneOpen >= 1 && !StorySeen("st1118_form_tease")) id = "st1118_form_tease";   // 🧾 11-19 할부 1차 전 · 달
+                else if (minutes >= 12 && !StorySeen("st1118_form_condition")) id = "st1118_form_condition";
+                else if (minutes >= 8 && sim.S.bill == 0 && !StorySeen("st1118_one_run")) id = "st1118_one_run";
             }
             if (id == null) return false;
             storyBayRun = sim.S.runs; DlgStart(id); return true;

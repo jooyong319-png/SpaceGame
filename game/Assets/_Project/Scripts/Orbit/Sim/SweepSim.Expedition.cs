@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit.Sim
             S.expeditionVersion=2;
             // Old bills already granted these rewards. Retain them without granting them twice.
             if(S.regionalRecoveryVersion==0)
-                S.regionalRecoveryMask=(1<<Math.Max(0,Math.Min(Bills.Length,S.bill)))-1;
+                S.regionalRecoveryMask=(1<<Math.Max(0,Math.Min(PlanetCount,RouteBill)))-1;   // 🧾 11-19 옛 청구서 수 = 행성 순위
             S.regionalRecoveryVersion=1;
             if(S.voyageVersion==0)
             {
@@ -31,8 +31,8 @@ namespace SalvageRun.Orbit.Sim
         public int ExpeditionStage(int rank) => ExpeditionQuota[rank] == 0 ? 3 : Math.Min(3,(int)(S.expeditionWork[rank]*3/ExpeditionQuota[rank]));
         public bool ExpeditionReady => true;
         public bool CampaignWorkComplete => S.voyageComplete;
-        public bool BillClockRunning => M.endless || S.bill <= ZoneOpen;
-        public string GateLockReason => (Loc.En?"Pay bill ":"청구서 납부 ")+GateBill;
+        public bool BillClockRunning => true;   // 🧾 11-19 할부 기한은 늘 흐른다 (전: 그 행성에 닿아야)
+        public string GateLockReason => Loc.T("할부 1차 납부");   // 🧾 11-19
         public string ExpeditionSpecialty => Rank%3==0 ? (Loc.En ? "Vault recovery" : "금고 회수") : Rank%3==1 ? (Loc.En ? "Satellite cleanup" : "위성 정리") : (Loc.En ? "Chain salvage" : "연쇄 회수");
         public string ExpeditionStatus => (Loc.En ? "Salvage work " : "지역 인양 작업 ") + ExpeditionStage(Rank) + "/3 · " + (int)S.expeditionWork[Rank] + "/" + ExpeditionQuota[Rank];
         void VoyageArrival(int rank)
