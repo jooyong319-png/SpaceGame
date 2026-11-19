@@ -13,7 +13,7 @@ namespace SalvageRun.Orbit.Sim
         // 🌀 진공 청소기 — 청소선에서 부채꼴로 빨아들인다 (작은 것 떼에 강함 · 큰 것은 못 삼킨다)
         // 🌀 청소기 — 조준점에 소용돌이 원. 원 안의 것이 가운데로 빨려 들며 부서진다, 가운데 닿으면 흡수 (09-24 사장님 「원 영역 그리고 그 부분이 흡수되게」)
         int We(string w) => Lv("w_" + w + "_e");                            // ◇ 무기 특화 단계
-        public double VacR => (46 * RadK + 0.8 * ClawR) * (Lv("w_vac_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("vac"));
+        public double VacR => (46 * RadK + 0.8 * ClawR) * (Lv("w_vac_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("vac")) * (1 + GearWeaponLine(3, "pull"));
         public static double VacPerK = 1.2, MagBlastK = 2.5, VacGateK = 0.5, MagGateK = 3;   // 11-18 F 진공 한 틱 피해 주포 ×0.6 → ×1.2 · 자석 폭발 ×2.5 (채찍 · 진공 · 자석 경로가 포격 없이 190분 → 169분 · 기본 경로 115분)
         void Vac()
         {
@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit.Sim
             int cap = 3 + (u >= 1 ? 2 : 0) + We("mine");
             if (r.mines.Count >= cap) { var old = r.mines[0]; r.mines.RemoveAt(0); DbgMineDrop++; if (old.t <= 0) r.pend.Add(new Blast { mul = old.mul, wid = 4, x = old.x, y = old.y, t = 0.01, R = old.R, w = true }); }   // 💣 11-15 2차 — 밀려난 기뢰는 그 자리에서 터진다 (전: 그냥 사라져 깔린 것의 61%가 헛것 · 잔해 몫 0.5%)
             DenseSpot(r.ax, r.ay, MineSpot * Math.Max(1, RadK), 40 * Math.Max(1, RadK), 6, out double mx, out double my);   // 💣 11-15 2차 — 조준점(주포가 이미 쓸어 빈 곳) 대신 둘레 빽빽한 곳에 깐다 (폭발당 맞음 2.4개 · 연쇄 폭발 12~15개)
-            DbgMineLay++; r.mines.Add(new Blast { mul = wMul, x = mx, y = my, t = 0.4, R = (MineR + 0.25 * ClawR / RadK) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
+            DbgMineLay++; r.mines.Add(new Blast { mul = wMul, x = mx, y = my, t = 0.4, life = S.gearV > 0 ? 18 + GearWeaponLine(4, "duration") : 0, R = (MineR + 0.25 * ClawR / RadK) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
             Emit(SwEv.Ring, mx, my, 18, 3);
         }
         public static double MineFragR = 2.4, MineFragK = 0.6, MineFragBigK = 0.5; public static int MineFragN = 12;   // 💣 11-15 3차 파편 기뢰 — 터질 때 폭발 반경 ×2.4 안 (폭발에 안 닿은) 잔해 12개에 파편 · 한 개 폭발 피해의 60% (2차: 반경 · 발동률만 올리면 판이 성겨 폭발당 맞음 5.5개 · 잔해 몫 5.2% · 끌어당김 · 터짐 지연 · 연쇄 기폭은 시험해 보니 끌어 모은 덩어리를 포격 · 주포가 먼저 가져가 2.6~5.6% · 파편 6개 7.0% · 12개 7.4% · 피해 ×1.7 이나 발동률 0.24 는 그대로(이미 한 번에 부숨) · 포격 범위 ×0.85 와 같이 bal 20 8.1% · 형태별 5~10%)
@@ -96,6 +96,7 @@ namespace SalvageRun.Orbit.Sim
             for (int i = r.mines.Count - 1; i >= 0; i--)
             {
                 var m = r.mines[i];
+                if (m.life > 0) { m.life -= dt; if (m.life <= 0) { r.mines.RemoveAt(i); continue; } }
                 if (m.t > 0) { m.t -= dt; continue; }
                 bool boom = false;
                 { double tr = MineTrig * Math.Max(1, RadK); var nq = Near(m.x, m.y, tr); for (Junk d; (d = nq.Next()) != null; ) { if (d.dead || d.fade < 0.35) continue; double dx = d.x - m.x, dy = d.y - m.y, lim = tr + 0.5 * Rad(d); if (dx * dx + dy * dy < lim * lim) { boom = true; break; } } Done(nq); }   // 🗺 격자   // 💣 11-15 2차 — 닿는 거리 18 → 22 · 맵 배율 · 잔해 크기 반 (큰 맵에서 잔해가 기뢰 옆을 스쳐 지나갔다)
@@ -131,7 +132,7 @@ namespace SalvageRun.Orbit.Sim
         public double FrostR => RadK * awkRad * (44 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (FamT(FamFrost) >= 2 ? 1.2 : 1) * (1 + Part("frost"));
         void FrostShot()
         {
-            var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostHold + 0.5 * FLv('a');   // 🔫 급속 냉각
+            var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = (FrostHold + 0.5 * FLv('a')) * (1 + GearCurrentLine("cool"));
             bool crit = Rnd() < Crit, any = false; int dmg = Math.Max(1, RoundP(Pow * FrostK * (1 + 0.1 * FLv('a')) * (crit ? CritX : 1)));
             var nq = Near(cx, cy, rad); int jn = nq.list.Count;   // 🗺 격자
             for (Junk d; (d = nq.NextUpTo(jn)) != null; )
@@ -150,7 +151,7 @@ namespace SalvageRun.Orbit.Sim
 
         // 🎆 분열탄선 — 무기고 분열탄을 매번 쏜다. 포탄이 떨어져 터지고 파편 넷 (분열탄 줄이 그대로 세게 한다 · 09-27)
         public static double ClusGap = 0.45, ClusK = 0.8, ClusFragK = 0.5, ClusGateK = 1.0;
-        public int ClusN => 4 + Lv("c_rad") / 3 + (Lv("w_clus_u") >= 1 ? 2 : 0) + We("clus");
+        public int ClusN => 4 + Lv("c_rad") / 3 + (Lv("w_clus_u") >= 1 ? 2 : 0) + We("clus") + (Ship == 6 ? (int)GearCurrentLine("shots") : 0);
         void ClusShot()
         {
             var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast); double xk = (Lv("w_clus_x") > 0 ? 2 : 1) * clickMul * awkPow;
@@ -237,7 +238,7 @@ namespace SalvageRun.Orbit.Sim
         void MagPulse()
         {
             var r = R; int u = Lv("w_mag_u"); bool awk = Lv("w_mag_a") > 0;
-            double cx = r.ax, cy = r.ay, Rr = (110 * RadK + 0.4 * ClawR) * (u >= 1 ? 1.4 : 1) * (1 + 0.2 * We("mag"));
+            double cx = r.ax, cy = r.ay, Rr = (110 * RadK + 0.4 * ClawR) * (u >= 1 ? 1.4 : 1) * (1 + 0.2 * We("mag")) * (1 + GearWeaponLine(7, "pull"));
             int n = 0;
             var nq = Near(cx, cy, Rr);                                          // 🗺 격자
             for (Junk d; (d = nq.Next()) != null; )
@@ -278,7 +279,7 @@ namespace SalvageRun.Orbit.Sim
                 hit.Add(d);
             }
             hit.Sort((a, b) => ((a.x - sx) * ux + (a.y - sy) * uy).CompareTo((b.x - sx) * ux + (b.y - sy) * uy));
-            foreach (var d in hit) { pierce = true; Hit(d, Math.Max(1, (int)Math.Min(DmgCap, Math.Round(dmg))), 0, true); pierce = false; if (grow) dmg *= 1.15; }
+            foreach (var d in hit) { pierce = true; Hit(d, Math.Max(1, (int)Math.Min(DmgCap, Math.Round(dmg))), 0, true); pierce = false; if (grow) dmg *= 1.15 + 0.05 * GearWeaponLine(8, "pierce"); }
             Emit(SwEv.Rail, sx, sy, hit.Count, 0, null, sx + ux * len, sy + uy * len);
         }
 
@@ -526,7 +527,7 @@ namespace SalvageRun.Orbit.Sim
             if (gq != null) Done(gq);
             var hits = new List<Junk>();
             bool crit = Rnd() < Crit;
-            double hop = HarpoonHop, dec = 1 - (1 - HarpoonDecay) * Math.Max(0, 1 - 0.25 * FLv('b')); int keep = FLv('a');   // 🔫 반동 회수 · 강철 관통
+            double hop = HarpoonHop, dec = 1 - (1 - HarpoonDecay) * Math.Max(0, 1 - 0.25 * FLv('b')); int keep = FLv('a') + (int)GearCurrentLine("chain");
             int n = 0;                                                          // 관문은 세지 않는다 (예전 한 줄 관통과 같게)
             while (cur != null && hits.Count < HarpoonN + 2)
             {
@@ -562,7 +563,7 @@ namespace SalvageRun.Orbit.Sim
         public const double TeslaGap = 0.9, OrbSpeed = 520, OrbHover = 0.5, ZapEvery = 0.15, ZapK = 0.2, BurstK = 1.0;
         public static double OrbGateK = 1.5;   // ⚡ 11-15 전기 구체가 관문에 넣는 피해 배수 — 번개가 여럿을 나눠 치는 무기라 관문 하나엔 약해 소행성대 · 유로파 관문에서 칸을 다 사고도 막혔다 (봇 완주 7/10 · 205분)
         public double ZapR => (70 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
-        public int ZapN => 2 + Lv("c_rad") / 3 + (FamT(FamShock) >= 2 ? 1 : 0) + (Ship == 3 ? FLv('a') : 0);   // 🔫 잔류 전하
+        public int ZapN => 2 + Lv("c_rad") / 3 + (FamT(FamShock) >= 2 ? 1 : 0) + (Ship == 3 ? FLv('a') + (int)GearCurrentLine("chain") : 0);
         public double BurstR => (55 + 8 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
         void Tesla()
         {
@@ -576,7 +577,7 @@ namespace SalvageRun.Orbit.Sim
         // 🚀 10-10 사장님 「유도 미사일만의 특성」 → A 일제 사격: 한 번에 여러 발이 퍼져 조준점 둘레의 서로 다른 잔해를 하나씩 (간격은 길게)
         public static double MissileGap = 1.0, MissileK = 0.8, MissileSpeed = 620; public static int MissileBase = 4;   // 10-19 사장님 소감 11 「미사일선 약하고 연료가 빨리 닳음」 0.7 → 0.8 · 3 → 4발 · 쏠 때 연료 −25% |   // 10-10 사장님 「처음부터 개수가 많아 셈 — 범위 찍으면 늘게」: 6 + 범위/2 → 3 + 범위 (봇: 1대 2장 · 2대 5장 · 3대 11장)
         public double LockR => (160 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
-        public int MissileN => MissileBase + Lv("c_rad") + (Ship == 4 ? FLv('a') : 0);   // 🔫 분산 유도
+        public int MissileN => MissileBase + Lv("c_rad") + (Ship == 4 ? FLv('a') + (int)GearCurrentLine("shots") : 0);
         // 🎯 10-10 사장님 「자동으로 잡으니 우선순위를 잘」 — 과녁 고르는 순서
         //   ① 조준점 가까이 관문(방어막 풀림) — 한 번에 절반까지  ② 금고 · 연료통(값진 것)  ③ 보통 잔해  ④ 장갑(미사일은 1씩만 박힌다) — 같은 급이면 조준점에 가까운 것
         //   한 잔해엔 부술 만큼만 — 날아가는 미사일이 이미 맡은 피해를 빼고, 남은 체력 ÷ 한 발 피해 만큼만 보낸다. 다 맡겨도 남으면 앞에서부터 한 발씩 더.
@@ -905,7 +906,7 @@ namespace SalvageRun.Orbit.Sim
             r.broke++; M.broken++;
             { int lg = Rank; r.lgBroke[lg]++; r.lgWork[lg] += 1 + (lg % 3 == 0 && d.k == Vault ? 12 : lg % 3 == 1 && d.k == Sat ? 3 : 0); }   // 🚀 행성별 인양 작업 (전: 판 전체를 출발 행성에)
             if (r.clean) r.cleanKills++;
-            switch (d.k) { case Vault: r.cVault++; break; case Rocket: r.cFuel++; break; case Chip: r.cChip++; break; case Sat: r.cSat++; break; case Tank: r.cTank++; break; case Big: r.cBig++; break; }
+            switch (d.k) { case Vault: r.cVault++; GearTryRunDrop(0.02); break; case Rocket: r.cFuel++; break; case Chip: r.cChip++; break; case Sat: r.cSat++; break; case Tank: r.cTank++; break; case Big: r.cBig++; break; }
             if (d.k == Big) Record("big1", Loc.T("30년 떠다닌 우주선 잔해, 드디어 사라져"), Loc.T("큰 잔해 하나가 궤도에서 사라졌다. 청소업계는 「보험료가 아깝지 않다」고 했다."));
             // 연쇄 = 잇달아 부순 수 (어떤 무기든 · 1.6초 안에 다음 것을 부수면 이어진다)
             {
@@ -1048,6 +1049,7 @@ namespace SalvageRun.Orbit.Sim
             AdvanceExpedition(r);
             Audit("run_end", r.Earned, "interest=" + r.interest.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";towCount=" + r.towCollected + ";towValue=" + r.towValue.ToString(System.Globalization.CultureInfo.InvariantCulture));
             SalvageRunReward();
+            GearSettleRunDrops();
             OpenGateNext();
             S.rolls = 0;
             ShopRunEnd(r);                                                   // 🧳 11-15 예약된 상인 도착 · 머무는 중이면 진열 새로 (SweepSim.Shop.cs)

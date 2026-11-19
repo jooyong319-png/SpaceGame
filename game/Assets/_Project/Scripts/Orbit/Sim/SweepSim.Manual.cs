@@ -172,7 +172,7 @@ namespace SalvageRun.Orbit.Sim
         {
             double k = 1; var r = R;
             if (r.volleyT > 0) k *= 1 + Part("vfocus");
-            if (d.sig == GateSig) k *= 1 + Part("gate");
+            if (d.sig == GateSig) k *= 1 + Part("gate") + GearCurrentLine("gate");
             if (r.volleyT > 0 && r.vAim)
             {   // 🖱 11-14 손으로 고른 전탄만 — 밀집 착탄 · 관문 정조준
                 SkCache();

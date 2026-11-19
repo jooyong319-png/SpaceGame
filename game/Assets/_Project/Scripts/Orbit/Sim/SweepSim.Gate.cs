@@ -103,6 +103,7 @@ namespace SalvageRun.Orbit.Sim
         void GateBroken(Junk d)
         {
             if (AbyssRun) { AbyssCleared(d); return; }
+            GearTryRunDrop(0.08);
             int next = OrbitOrder[Rank + 1];
             Emit(SwEv.GateDie, d.x, d.y, GateMulti ? d.grp : 0, 1, null, d.rot);           // 💥 11-10 관문 파괴 손맛 (마지막 관문 · k 1)
             if (Rank == Frontier)
@@ -110,8 +111,10 @@ namespace SalvageRun.Orbit.Sim
                 Mark("first_gate");                                             // 📍 진행 기록
                 S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys += GateCores; S.gateStage = true; S.gateFails = 0;
                 QueueSalvage();
+                if (S.gearV > 0) GearReward(1);
                 if (PlanetNode[next] != null) { int pn = NodeIx[PlanetNode[next]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; }
                 PlanetOpen(next);
+                if (S.gearV > 0) GearOpenChoice();
                 Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 개방 · 코어 +2 · 인양품 +1"));
                 Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 개방"));
             }

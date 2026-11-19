@@ -17,6 +17,7 @@ namespace SalvageRun.Orbit.Sim
         public SweepRun R = new SweepRun { over = true };
         public readonly Queue<SwEvent> Events = new Queue<SwEvent>();
         readonly Random rng;
+        readonly int gearStartSeed;
         public static double Econ = 0.096;             // 봇 · 시험용 값 배율
         public static double RefillRate = 0.5;     // 1초에 목표 수의 절반씩 스며든다 — 초반엔 도구가, 후반엔 이 속도가 천장
 
@@ -25,6 +26,7 @@ namespace SalvageRun.Orbit.Sim
         public SweepSim(SweepState s = null, SweepMeta m = null, int seed = 0)
         {
             rng = seed == 0 ? new Random() : new Random(seed);
+            gearStartSeed = seed == 0 ? new Random().Next() : seed;
             M = m ?? new SweepMeta();
             if (M.career == null || M.career.Length != CareerCount) M.career = new int[CareerCount];
             if (M.up == null || M.up.Length != UpCount) { var u = M.up ?? new int[0]; Array.Resize(ref u, UpCount); M.up = u; }
@@ -76,6 +78,7 @@ namespace SalvageRun.Orbit.Sim
             BillsMigrate();     // 🧾 11-19 청구서 15장 → 우주선 할부 6장 (SweepSim.Bills.cs) — 위 옛 저장 줄들은 옛 청구서 번호 기준이라 그 뒤에
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             ShopMigrate();   // 🧳 11-15 옛 저장 가게 정리 · 빈 진열 채우기 (SweepSim.Shop.cs)
+            GearMigrate();
             if (M.news.Count == 0) AddNews("first_run");
             if (S.inRun)
             {   // 🔌 10-31 출동 중에 꺼졌다 — 그 판은 끝난 것으로: 기한 한 판 · 깬 관문의 항로 (같은 관문을 또 깨면 보상이 두 번이었다)
@@ -91,7 +94,7 @@ namespace SalvageRun.Orbit.Sim
 
         double Rnd() => rng.NextDouble();
         double Rnd(double a, double b) => a + rng.NextDouble() * (b - a);
-        public int Lv(string id) { if (id == "q_auto") return 1; int i = NodeIx[id], v = S.lv[i]; if (capLv == null) InitBaseMax(); int c = capLv[i]; return c > 0 && v > c ? c : v; }   // 🌳 11-13 세분화 칸은 옛 최대까지만 (뒤 단계는 Deep · SweepSim.Skills2.cs)   // 🤖 11-13 사장님 「Auto 그냥 처음부터 열자」 — 자동 조종은 늘 보유 (칸은 트리에서 뺌)
+        public int Lv(string id) { if (id == "q_auto") return 1; if (S.gearV > 0 && GearMovedNode(id)) return GearNodeLevel(id); int i = NodeIx[id], v = S.lv[i]; if (capLv == null) InitBaseMax(); int c = capLv[i]; return c > 0 && v > c ? c : v; }
         public static int NodeAt(string id) => NodeIx.TryGetValue(id, out int i) ? i : -1;   // 칸 이름 → 번호 (없으면 -1) · 11-09 여기저기 흩어진 FindIndex 를 하나로
         int Cr(int i) => 0;                                                     // 옛 경력 — 영구 강화(Up)로 바꿨다 (09-26)
         void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0)
@@ -100,15 +103,15 @@ namespace SalvageRun.Orbit.Sim
         // ───────────────────────── 파생 숫자
         public bool DronesOn => Lv("d_n") > 0;                        // 해금은 전부 정비고 (09-24) — 드론 격납고
         public bool BombsOn => Lv("b_n") > 0;
-        public bool WeaponOwned(int w) => w == 0 || (w < WeaponNode.Length && Lv(WeaponNode[w]) > 0);
+        public bool WeaponOwned(int w) => w == 0 || (w < WeaponNode.Length && (S.gearV > 0 ? GearSub(w) != null : Lv(WeaponNode[w]) > 0));
         public int Weapon => 0;                                                // 🔫 늘 기본 공격 (09-24 사장님 「기본 공격에 효과가 붙는 방식 · % 확률로」). S.weapon 은 옛 저장용
         public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.20, 0.08, 0.06, 0.05, 0.04 };   // 💣 11-15 2차 기뢰 0.08 → 0.20 (0.3 도 5.3% · 판이 성겨 포격과 나눠 먹는다) (궤도 포격은 강화 칸으로 발동마다 1~9발 · 폭발 수가 기뢰의 10배였다 · 0.14 = 잔해 몫 3.8%)
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
         static readonly string[] ProcUp = { null, "w_orb_u", "w_whip_u", "w_vac_u", "w_mine_u", "w_holo_u", "w_clus_u", "w_mag_u", "w_rail_u" };
         static readonly string[] ProcX = { null, "w_orb_x", "w_whip_x", "w_vac_x", "w_mine_x", "w_holo_x", "w_clus_x", "w_mag_x", "w_rail_x" };
-        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : SkProcK(w) * ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcX[w]) > 0 ? 2 : 1) * FamProcK(w) * (1 + PartProc(w));
+        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : SkProcK(w) * ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcX[w]) > 0 ? 1.5 : 1) * FamProcK(w) * (1 + PartProc(w)) * GearSubFactor(w, "proc");
         public void DebugFireW(int w) => FireW(w);   // 에디터 시험용 — 무기 미리보기 촬영 (11-08)
-        void FireW(int w) { wMul = w > 0 && Lv(ProcX[w]) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
+        void FireW(int w) { wMul = w > 0 && Lv(ProcX[w]) > 0 ? 1.5 : 1; wMul *= GearSubFactor(w, "dmg"); int sv = dmgCat; dmgCat = w; Fire(w); dmgCat = sv; wMul = 1; }
         // 📊 피해를 준 곳 — 0 주 무기 · 1~8 무기고(레이저 · 번개 · 진공 · 기뢰 · 냉동 · 분열탄 · 자석 · 레일건) · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성 (09-27 사장님 「출동 결과에 무기별 피해 원그래프」)
         public const int DmgCatN = 16;   // 🌌 11-18 13 웜홀 · 14 시간 정지장 · 15 초신성 씨앗 (SweepSim.Strange.cs DmgWorm …)
         public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("궤도 포격"), Loc.T("전자 채찍"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("홀로 포대"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성"), Loc.T("웜홀"), Loc.T("시간 정지장"), Loc.T("초신성 씨앗") };
@@ -123,7 +126,7 @@ namespace SalvageRun.Orbit.Sim
             skLastAmt = amt; skLastCat = c; skLastSrc = src;   // 🌳 11-13 바로 뒤 TraitOnHit 이 이번 타격 피해를 안다 (새 스킬 덤 피해)
             R.dmgBy[c] += amt; DbgCat[c] += amt; DbgCatOrb[S.orbit * DmgCatN + c] += amt; if (!tallyGate) { DbgCatJ[c] += amt; DbgCatHitJ[c]++; } tallyGate = false;   // 📊 11-15 잔해만 (관문 체력이 몫을 다 먹어 보조 무기가 0%로 보였다)
         }
-        public int WeaponMax => Math.Min(3, Math.Max(1, ZoneOpen));   // 🔫 11-13 C안 — 보조 무기는 행성마다 하나씩 열리고 보유는 3개까지   // 🔫 11-07 사장님 「보조 무기는 열리고 나서 행성마다 1개씩 추가로」 — 달 1 · 화성 2 · … (전: 3개 고정)   // 🔫 10-18 사장님 「무기는 3개로」 · 8종 중 3개까지 구매
+        public int WeaponMax => !GearEnabled ? Math.Min(3, Math.Max(1, ZoneOpen)) : ZoneOpen < 1 ? 0 : ZoneOpen < 2 ? 1 : ZoneOpen < 5 ? 2 : 3;
         public bool WeaponFull => OwnedWeapons >= WeaponMax;
         public static bool IsWeaponNode(string id) => Array.IndexOf(WeaponNode, id) > 0;
         public int OwnedWeapons { get { int n = 0; for (int w = 1; w < ProcBase.Length; w++) if (WeaponOwned(w)) n++; return n; } }
@@ -208,17 +211,17 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * (1 + 0.2 * Cr(0)) * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
-        public double Gap => (Ship == 3 ? TeslaGap : Ship == 4 ? MissileGap : Ship == 5 ? FrostGap : Ship == 6 ? ClusGap : EarlyBeam ? EarlyGap[Math.Min(EarlyGap.Length - 1, ZoneOpen)] : 0.5) * FormGapK * SkGapK;                        // 🚀 레일건선은 느리게 (09-27)                                              // 연사 속도는 없앴다 — 수동 공격 (09-26). 빔 증폭(c_spd)은 화력으로
+        public double Gap => (Ship == 3 ? TeslaGap : Ship == 4 ? MissileGap : Ship == 5 ? FrostGap : Ship == 6 ? ClusGap : EarlyBeam ? EarlyGap[Math.Min(EarlyGap.Length - 1, ZoneOpen)] : 0.5) * FormGapK * SkGapK / (1 + GearCurrentLine("rate"));
         public double ClawR => ((Lv("c_rad") > 0 ? (EarlyBeam ? 10 + 3 * Lv("c_rad") : 20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) + 6 * Lv("m2_lens") + 3 * Deep("m2_lens")) * RadK;   // 🗺 11-13 맵이 넓어지면 √배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리
         public double ClawDmg => EarlyBeam ? 1 + EarlyPowStep * Lv("c_pow") : 1 + Lv("c_pow");   // 11-18 B 형태 전 기본 빔은 단계마다 +0.07 (소수는 확률) · 형태를 사거나 소행성대가 열리면 원래 +1
         /// <summary>11-18 B 사장님 「시작 20분 정도는 정말 루즈해서 답답할 정도로」 — 첫 회사 · 주포 형태 전 · 소행성대 전의 기본 빔 (피해 단계 +0.07 · 간격 0.75 → 0.65 · 범위 작게). 형태 구매가 첫 큰 성장</summary>
-        public bool EarlyBeam => M.company <= 1 && !M.endless && FormShip == 0 && ZoneOpen < RankOf(OBelt);
+        public bool EarlyBeam => M.company <= 1 && !M.endless && Ship == 0 && ZoneOpen < RankOf(OBelt);
         public static double EarlyPowStep = 0.07;
         public static int FirstBillDue = 16;   // 🧾 11-19 첫 회사 할부 1차 기한 (봇 약 10분에 납부)
         public static readonly double[] EarlyGap = { 0.75, 0.7, 0.65 };   // 지구 · 달 · 화성 (형태 없이)
-        public double Part(string k) => Parts.Sum(S.parts,k);
-        public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * SkDmgK * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK;   // 🆕 10-20 주사위 · 폭주 엔진   // ✦ 과충전 포신 · 무기 3단계 위력
+        public double Part(string k) => S.gearV > 0 ? GearPart(k) : Parts.Sum(S.parts,k);
+        public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * SkDmgK * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK * (S.gearV > 0 && dmgCat <= 0 ? GearMainPower : 1);
         double wMul = 1;
         double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Grit + 0.15 * Lv("m2_pow") + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)
@@ -232,7 +235,7 @@ namespace SalvageRun.Orbit.Sim
         public double HpMul => (M.endless ? 1 + 0.35 * LegacyBill(RouteBill) : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 잔해 체력 배율 — 🪨 11-13 사장님 「다음 행성으로 넘어갔는데도 잘 부서진다」 → 청구서 대신 행성 순위 계단 (지나온 행성은 그 행성 체력 그대로 · 무한 궤도는 전처럼) · 09-26 사장님 「너무 쉽게 부서진다」
         public int BlastDmg => 2 + (int)Math.Min(DmgCap, Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK)));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
         public static double BlastPowK = 1;
-        public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
+        public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + GearCurrentLine("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
         public int CritX => (Lv("x_claw_arm") > 0 ? 4 : 3) + Lv("m_crit");
         public int DroneCount => DronesOn ? 1 + Lv("d_n") + Lv("d_fact") + Cr(3) + (Lv("k_drone") > 0 ? 4 : 0) + 2 * Lv("m_dcount") + (FamT(FamDrone) >= 1 ? 2 : 0) : 0;   // 격납고 첫 칸 = 두 대 · 🧬 드론 1단계 +2
         public double DroneCd => Math.Max(0.4, 1 - 0.1 * Lv("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1) * (FamT(FamDrone) >= 2 ? 0.7 : 1);
@@ -277,7 +280,7 @@ namespace SalvageRun.Orbit.Sim
         public double DiceK(int i) => R == null || Part("dice") <= 0 || R.diceUp < 0 ? 1 : i == R.diceUp ? 2 : i == R.diceDown ? 0.7 : 1;
         /// <summary>🔥 폭주 엔진 — 처음 10초 ×0.7 · 그 뒤 10초마다 +10% (최대 ×2)</summary>
         public double RampK => R == null || Part("rampage") <= 0 ? 1 : Math.Min(2, 1 + 0.1 * Math.Floor(R.t / 10));   // 🔩 11-13 폭주 엔진 대가(처음 10초 ×0.7) 삭제 · 판이 짧아 평균 손해였다
-        public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * SkValK * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val")) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
+        public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * SkValK * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val") + GearValueBonus) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
         public double CutRate => Math.Max(0.1, (Lv("e_guard") > 0 || Cr(5) > 0 ? 0.2 : 0.3) - Part("cut"));   // 화면에도 이 값 (10-31 부품 몫이 빠진 30% 로 보였다)
         public double Cut => S.debt > 0 ? CutRate : 0;   // 💳 11-08 사장님 「대출 전으로」 — 빚이 있으면 판 수입에서 떼어 상환 (전: 0 직접 갚기만)   //   // 11-07 사장님 「직접 갚기만」 — 판 수입 자동 차감 없음 (CutRate 는 옛 칸 · 부품 값이라 남겨 둠)   // 빚이 있으면 판 수입에서 떼어 상환
     }

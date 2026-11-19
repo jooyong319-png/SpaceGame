@@ -13,6 +13,7 @@ static class PacingPolicy
     //   ③ 납부일에 남은 금액이 있으면 대출(회사마다 3번) · 안 되면 파산 (Program · Timeline 루프)
     static double EnvD(string k, double d) => double.TryParse(Environment.GetEnvironmentVariable(k), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : d;
     public static double PayK = EnvD("PAYK", .8), PayShare = EnvD("PAYSHARE", .5), GrowMax = EnvD("PAYGROW", 1.12); public static int PayLead = (int)EnvD("PAYLEAD", 2), PayKeepLoans = (int)EnvD("PAYKEEP", 2);   // PayKeepLoans — 대출이 이만큼 남아 있을 때만 「못 채울 할부는 미리 안 냄」 (마지막 한 번은 아껴 둔다)
+    public static double PayRich = EnvD("PAYRICH", 8);   // 11-20 PAYRICH=0 이면 옛 규칙 (기한까지 모음)
     public static bool PayWindow(SweepSim s) => s.S.overdue || s.BillRunsLeft <= PayLead;
     /// <summary>최근 판 벌이가 판마다 몇 배씩 느는지 (최근 6판 앞 · 뒤 절반 비교 · 1 ~ GrowMax)</summary>
     public static double Growth(SweepSim s)
@@ -35,6 +36,7 @@ static class PacingPolicy
         double left = s.BillLeft;
         if (Environment.GetEnvironmentVariable("DBG") == "pay") Console.WriteLine($"PAY	{s.M.playSeconds / 60:0.0}	{s.M.company}	{s.S.bill}	{s.S.runs}	{s.BillRunsLeft}	{left:0.##e+0}	{s.S.cash:0.##e+0}	{s.RecentEarn:0.##e+0}	{Growth(s):0.00}	F{s.Frontier}");
         if (PayWindow(s)) { s.PayPart(s.S.cash); return; }
+        if (PayRich > 0 && s.S.cash >= left * PayRich) { s.PayPart(left); return; }   // 11-20 장비로 돈이 넘치면(남은 할부의 PayRich 배) 기한을 기다리지 않고 바로 완납
         double exp = Expect(s), gap = left - exp * PayK;
         if (s.S.cash + exp < left && s.LoansLeft >= PayKeepLoans && s.S.bill < SweepSim.Bills.Length - 1) return;   // 다 모아도 못 채울 판이면 미리 내지 않고 키운다 — 납부일에 대출 (사람도 그렇게 한다 · 다 내던 봇은 성장이 멈춰 대출 · 파산이 이어졌다)
         double last = s.S.runEarn != null && s.S.runEarn.Count > 0 ? s.S.runEarn[s.S.runEarn.Count - 1] : 0;
@@ -114,6 +116,16 @@ static class PacingPolicy
     public static void Workshop(SweepSim s)
     {
         if(!s.R.over) return;
+        if (s.S.gearV > 0)
+        {
+            while (s.S.offer.Count > 0)
+            {
+                int best = 0; for (int i = 1; i < s.S.offer.Count; i++) if (Parts.Defs[s.S.offer[i]].rar > Parts.Defs[s.S.offer[best]].rar) best = i;
+                if (!s.PickOffer(best)) break;
+            }
+            GearManage(s);
+            return;
+        }
         while(s.S.offer.Count>0)
         {
             int best=-1;double score=0;
@@ -124,6 +136,73 @@ static class PacingPolicy
                 if(value>score){score=value;best=k;}
             }
             if(!s.PickOffer(Environment.GetEnvironmentVariable("NOOFFER")=="1"?-1:best)) break;
+        }
+    }
+    public static void GearManage(SweepSim s)
+    {
+        while (s.S.gear.Count < SweepSim.GearCapacity && s.S.gearInbox.Count > 0) s.GearClaimInbox(s.S.gearInbox[0].id);
+        s.GearOpenChoice();
+        if (s.S.gearChoices.Count > 0)
+        {
+            GearItem best = null; double score = double.NegativeInfinity;
+            foreach (var item in s.S.gearChoices)
+            {
+                int w = SweepSim.GearSubWeapon[item.kind - SweepSim.GearSubFirst];
+                if (Environment.GetEnvironmentVariable("FORCEW") is string fw && fw != "" && Array.IndexOf(fw.Split(','), SweepSim.WeaponNode[w]) < 0) continue;
+                double v = s.GearScore(item) + (w == 1 ? .25 : w == 4 ? .20 : 0);
+                if (v > score) { score = v; best = item; }
+            }
+            if (best == null) best = s.S.gearChoices[0];
+            s.GearChoose(best.id);
+        }
+        for (int slot = 0; slot < 9; slot++)
+        {
+            if (slot >= 1 && slot <= 3 && slot > s.WeaponMax) continue;
+            GearItem current = s.GearAt(slot), best = current;
+            foreach (var item in s.S.gear)
+            {
+                if (item.kind < 6 && (slot != 0 || item.kind != Program.BotForm - 2) || item.kind >= 6 && item.kind < 13 && (slot < 1 || slot > 3) || item.kind >= 13 && slot != item.kind - 9) continue;
+                if (slot >= 1 && slot <= 3)
+                {
+                    bool duplicate = false; for (int q = 1; q <= 3; q++) if (q != slot && s.GearAt(q)?.kind == item.kind) duplicate = true;
+                    if (duplicate) continue;
+                }
+                if (best == null || s.GearScore(item) > s.GearScore(best) * (slot == 0 ? 1.18 : 1.03)) best = item;
+            }
+            if (best != null && best != current) s.GearEquip(best.id, slot);
+        }
+        if (!s.GearWorkshopOpen) return;
+        var material = new System.Collections.Generic.List<int>();
+        foreach (var item in s.S.gear) if (item.rarity == 0 && !item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0) material.Add(item.id);
+        while (material.Count >= 5) { s.GearFuse(material.GetRange(0, 5).ToArray()); material.RemoveRange(0, 5); }
+        if (s.S.gear.Count > 35)
+        {
+            var scrap = new System.Collections.Generic.List<int>();
+            foreach (var item in s.S.gear) if (!item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0 && item.rarity <= 1) scrap.Add(item.id);
+            if (scrap.Count > 0) s.GearSalvage(scrap.ToArray());
+        }
+    }
+    public static double GearBudget = .30;   // 11-20 한 번 정비에 강화로 쓰는 돈 몫 (GEARK 넷째 값)
+    public static void GearBuy(SweepSim s)
+    {
+        if (!s.GearWorkshopOpen || s.S.gearV <= 0 || s.S.overdue || s.BillRunsLeft <= 2 || s.M.cleanReady) return;
+        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - Expect(s) * .85);
+        if (s.ShopOpen && !s.S.gearMerchantUsed && s.S.cash > keep + s.GearBoxPrice(1, true) * 2) { s.GearDraw(1, true); GearManage(s); }
+        if (s.S.runs > 0 && s.S.runs % 2 == 0 && s.S.cash > keep + box * 2)
+        {
+            s.GearDraw(1); GearManage(s);
+        }
+        var main = s.GearMain;
+        if (main != null)
+        {
+            double budget = Math.Min(s.S.cash * GearBudget, Math.Max(0, s.S.cash - keep));
+            for (int tries = 0; tries < 4 && main.enhance < 10; tries++)
+            {
+                double price = s.GearEnhancePrice(main); if (price <= 0 || price > budget) break;
+                s.GearEnhance(main.id); budget -= price;
+            }
+            double breakthrough = s.GearBreakPrice(main);
+            if (breakthrough > 0 && breakthrough < budget) s.GearBreakthrough(main.id);
         }
     }
     // 🧳 11-15 떠돌이 상인 — 스킬을 다 산 뒤 남는 돈(청구서 몫 빼고)으로: 관문에 막혔으면 관문 폭약 · 판 벌이 ShopPartRuns 판 이하의 맞춤 부품. NOSHOP=1 이면 안 삼

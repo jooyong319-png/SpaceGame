@@ -20,6 +20,7 @@ namespace SalvageRun.Orbit.Sim
         public void MerchantArrive()
         {
             S.merchant = true; S.merchantDue = false; S.merchantStay = MerchantStayMax;
+            S.gearMerchantUsed = false;
             RollShop();
             Emit(SwEv.Pop, EX, EY - 140, 0, 3, Loc.T("떠돌이 상인 도착"));
         }
@@ -91,6 +92,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>진열 순서 = 보급 (관문 · 전탄 · 연료) 다음 맞춤 부품. 가게 전용 난수라 판 결과(봇 씨앗)를 안 바꾼다</summary>
         public void RollShop()
         {
+            if (S.gearV > 0) { if (S.shop == null) S.shop = new List<int>(); S.shop.Clear(); return; }
             if (S.shop == null) S.shop = new List<int>();
             S.shop.Clear(); S.shopDone = 0; S.shopSale = -1;
             var sr = new Random(S.runs * 7919 + S.bill * 104729 + M.company * 31 + 17);

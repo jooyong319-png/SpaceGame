@@ -69,6 +69,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public bool BuyTile(int i)
         {
+            if (S.gearV > 0 && GearMovedNode(Nodes[i].id)) return false;
             if (!R.over || State(i) != NodeSt.Can) return false;
             double paid = TileCost(i); S.cash -= paid; S.lv[i] = PurchaseLevel(i); infN = -1; SkMarkDirty();
             var id = Nodes[i].id;
@@ -116,6 +117,7 @@ namespace SalvageRun.Orbit.Sim
         public NodeSt State(int i)
         {
             var n = Nodes[i];
+            if (S.gearV > 0 && GearMovedNode(n.id)) return NodeSt.Locked;
             if (Retired(i)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
             if (Ring4(n.id) && Lv("p_jup") <= 0) return NodeSt.Locked;           // ✦ 외행성 면허 = 목성 항로
@@ -124,9 +126,9 @@ namespace SalvageRun.Orbit.Sim
             if (CapLocked(i)) return NodeSt.Locked;                             // 🛰 행성 한도 — 이 행성에선 여기까지
             if (n.id == "r_spare" && M.company < 2) return NodeSt.Locked;        // ◇ 예비 포신 — 둘째 회사부터
             if (TreeLocked(i)) return NodeSt.Locked;                            // 🔫 주포 형태는 하나만 · 후기 칸은 형태 · 각성 뒤
-            foreach (var p in n.par) if (S.lv[NodeIx[p]] <= 0) return NodeSt.Hidden;
+            foreach (var p in n.par) if (Lv(p) <= 0) return NodeSt.Hidden;
             var pl = Layout[n.id];
-            if (pl.par != "R" && S.lv[NodeIx[pl.par]] < TileLv(NodeIx[pl.par], pl.tile)) return NodeSt.Hidden;
+            if (pl.par != "R" && Lv(pl.par) < TileLv(NodeIx[pl.par], pl.tile)) return NodeSt.Hidden;
             if (IsWeaponNode(n.id) && WeaponFull) return NodeSt.Locked;   // 🔫 10-18 무기는 3개까지
             if (n.id == "w_slot2" && !AnyWeapon) return NodeSt.Poor;   // 10-10 갈림길 뒤 무기고 바로 아래 — 무기 없이 열쇠를 쓰지 않게
             if (KeyNodes.Contains(n.id) && S.keys < 1) return NodeSt.Poor;          // ◆ 열쇠가 없다
@@ -136,7 +138,7 @@ namespace SalvageRun.Orbit.Sim
         // 🔫 11-13 C안 — 주포는 늘 자람(t_main 늘 보유) · 보조 무기는 행성마다 하나씩 열리고 3개까지. 두 갈래 잠금 · 강화 방향 고르기는 없앰
         public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 보조 무기 쪽 칸 (무기고 아래 · 분류용)
         public bool MainChosen => true;   // 🔫 주포 강화는 늘 열림 (옛 저장 · 보조 무기를 고른 회사도)
-        public bool GeneralChosen { get { if (S.genPick) return true; for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }   // 보조 무기를 하나라도 가짐 (옛 genPick 포함)
+        public bool GeneralChosen { get { if (S.gearV > 0 && OwnedWeapons > 0 || S.genPick) return true; for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
         public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo") return !AwkOwned; if (id.StartsWith("m3_")) return !FormChosen; return false; }   // 🔫 후기 칸(m3_)은 형태를 고른 뒤
         /// <summary>🔫 잠긴 까닭 한 줄 (TreeLocked 칸)</summary>
         public string TreeLockWhy(int i) { var id = Nodes[i].id; if (IsForm(id)) return Loc.T("주포 형태 선택 완료 · 다른 형태 잠김"); if (id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo") return Loc.T("형태 각성 칸 구매 후 해금"); return Loc.T("주포 형태 선택 후 해금"); }

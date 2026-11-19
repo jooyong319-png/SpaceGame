@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit.Sim
                 Emit(SwEv.Orb, px, py, R0, 0, null, t);                             // 화면: 과녁 표시 → t초 뒤 빛기둥
             }
             Drop(x, y, OrbDelay, rad, dk);
-            if (u >= 2) Drop(x + Rnd(-40, 40), y + Rnd(-28, 28), OrbDelay + 0.25, rad * 0.8, dk * 0.7);   // 한 발 더
+            for (int extra = 0; extra < (u >= 2 ? 1 : 0) + (int)GearWeaponLine(1, "shots"); extra++) Drop(x + Rnd(-40, 40), y + Rnd(-28, 28), OrbDelay + 0.25 + extra * 0.1, rad * 0.8, dk * 0.7);
             if (We("orb") >= 3) for (int k = 0; k < 4; k++) { double a = k * Math.PI / 2 + Rnd(-0.3, 0.3); Drop(x + Math.Cos(a) * rad * 1.3, y + Math.Sin(a) * rad * 1.3 * Tilt, OrbDelay + 0.12 + k * 0.05, rad * 0.5, dk * 0.4); }
             if (awk) for (int k = 1; k <= 3; k++) r.pend.Add(new Blast { x = x, y = y, t = OrbDelay + 0.5 * k, R = rad * 0.6, dk = dk * 0.35, wid = 1 });   // 각성 — 떨어진 자리가 세 번 더 터진다
             OnHit(0.5);
@@ -36,7 +36,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; double cx = r.ax, cy = r.ay, rad = WhipR, a0 = Math.Atan2(cy - ShipY, cx - ShipX);
             int u = Lv("w_whip_u"); bool awk = Awk("whip", FamShock), any = false, crit = Rnd() < Crit;
             int dmg = Math.Max(1, RoundP(Pow * WhipK * wMul * (1 + 0.15 * We("whip")) * (crit ? CritX : 1)));
-            int passes = u >= 2 ? 2 : 1;
+            int passes = Math.Min(3, (u >= 2 ? 2 : 1) + (int)GearWeaponLine(2, "chain"));
             for (int ps = 0; ps < passes; ps++)
                 for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
                 {
@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit.Sim
 
         // 🛰 홀로 포대 — 조준점 옆에 반투명 포대가 잠시 나타나 근처 잔해를 쏜다
         public static double HoloT = 5, HoloGap = 0.25, HoloK = 2.0, HoloRange = 300; public static int HoloSpread = 5;   // 🛰 11-15 2차 사거리 190 → 300 (쏠 때 사거리 안 잔해가 평균 1.9개 · 판이 성기다) · 한 발 1.2 → 2.0 · 표적 3 → 5 (재배치 · 빽빽한 곳 뒤에도 잔해 몫 1.9% · 조건부 최대 2대 × 5 × 2.0 ÷ 0.25 = 초당 80×Pow 지만 표적이 다 있을 때만 · 봇 몫으로 확인)   // 🛰 11-15 사장님 「포탑 설치하는 건 애매 · 더 강화」 — 유지 3 → 5초 · 연사 0.35 → 0.25 · 한 발 0.4 → 0.6 · 사거리 150 → 190 (봇 피해 몫 0~0.5%) · 한 발 0.6 → 1.2 · 한 발에 가까운 3개 (단일 표적이라 잔해 몫 1.1% 에 그쳤다)
-        public int HoloMax => 2 + (Lv("w_holo_u") >= 2 ? 1 : 0) + (Lv("w_holo_x") > 0 ? 1 : 0);   // 🛰 11-15 기본 1 → 2대 (전: 새 포대가 깔리면 앞 포대가 지워져 늘 한 대뿐)
+        public int HoloMax => 2 + (Lv("w_holo_u") >= 2 ? 1 : 0) + (Lv("w_holo_x") > 0 ? 1 : 0) + (int)GearWeaponLine(5, "turret");
         public static long DbgHoloS, DbgHoloF, DbgHoloIdle, DbgHoloTick, DbgHoloMove, DbgHoloPick, DbgHoloAll;
         readonly List<(double dd, Junk d)> holoPick = new List<(double dd, Junk d)>();   // 📊 봇 진단 — 홀로 포대 깔림 · 발사
         public IReadOnlyList<Holo> Holos => R == null ? (IReadOnlyList<Holo>)Array.Empty<Holo>() : R.holos;

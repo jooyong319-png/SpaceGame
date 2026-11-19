@@ -153,6 +153,7 @@ namespace SalvageRun.Orbit.Sim
         }
         string FreePart()
         {   // 가게 진열대 부품 하나 (없으면 일반 · 희귀 중 하나) — 제 칸에 끼운다
+            if (S.gearV > 0) { GearReward(0, GearPartFirst + (int)(((long)gearStartSeed + S.runs * 7L) % 5)); return Loc.T("부품") + Loc.T(" 무료"); }
             var pick = new List<int>();
             if (S.shop != null) for (int q = 0; q < S.shop.Count; q++) { int id = S.shop[q]; if (id >= 0 && id < Parts.Defs.Length && !ShopSold(q)) pick.Add(id); }   // 11-15 산 칸은 빼고
             bool shelf = pick.Count > 0;
@@ -272,6 +273,11 @@ namespace SalvageRun.Orbit.Sim
             if (S.offer == null || S.offer.Count == 0) return false;
             if (k < 0 || k >= S.offer.Count) { double best = double.MaxValue; foreach (var id in S.offer) best = Math.Min(best, ScrapValue(id)); S.cash += best; S.offer.Clear(); OpenSalvage(); return true; }
             int got = S.offer[k];
+            if (S.gearV > 0)
+            {
+                var item = GearCreate(GearPartFirst + Parts.Defs[got].slot, Parts.Defs[got].rar);
+                item.template = got; GearReceive(item); S.offer.Clear(); OpenSalvage(); return true;
+            }
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             int slot = Parts.Defs[got].slot, old = S.parts[slot];
             if (old >= 0) S.cash += ScrapValue(old);
@@ -308,7 +314,7 @@ namespace SalvageRun.Orbit.Sim
         public double AreaAt(double widen) { var o = Orbits[S.orbit]; double b = BoAt(widen); return (b * b - o.bi * o.bi) / (o.bo * o.bo - o.bi * o.bi); }   // 오늘 기본 띠(폭 1) 넓이 대비
         /// <summary>🗺 맵 배율 — 카메라 크기 ÷ 폭 1 일 때 (1 미만은 1). 무기 범위는 √ 만큼(RadK) · 드론 거리 · 블랙홀 용량은 그대로(MapK) 키운다</summary>
         public double MapK { get { MapCalc(); return mapK; } }
-        public double RadK => Math.Pow(MapK, RadPow) * SkRadK;   // 🌳 11-13 빔 범위 뒤 단계 +2%씩
+        public double RadK => Math.Pow(MapK, RadPow) * SkRadK * (1 + GearCurrentLine("rad"));
         public const double RadPow = 0.3;   // 🗺 11-13 √ → 0.3제곱 · 최대 맵에서 잔해 · 범위가 화면에서 더 작게 (빽빽함 줄이기 · 판정 · 그림 같이)
         public static double GateSz = 1;   // 🗺 11-13 작은 맵(폭 1 미만)에선 관문도 카메라만큼 작게 · 지구를 덮지 않게
         /// <summary>🗺 잔해 판정 · 그림 배율 — Rad(d) 가 정적이라 sim 이 계산할 때마다 넣는다 (게임은 이 값으로 부드럽게 따라간다)</summary>

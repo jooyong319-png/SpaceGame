@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>지금 형태의 전용 칸 단계 (c = 'a' · 'b' · 'c' · 'x')</summary>
         /// <summary>🔧 11-10 무기 외형 단계 (사장님 「스킬 찍을 때마다 외형 · 점점 강화」 · GPT: 본체 3단계) — 보조 무기: 각성(_a) 2 · 3단계(_x) 3 / 주포: 전용 둘째 칸(_b) 2 · 각성(_x) 3 · 전용 칸 없는 형태는 과부하 2 · ◆ 과열 사격 3</summary>
         public int SubTier(int w) { if (w < 1 || w >= WeaponNode.Length) return 1; var p = WeaponNode[w]; return Lv(p + "_x") > 0 ? 3 : Lv(p + "_a") > 0 ? 2 : 1; }
-        public int MainTier { get { var k = Ship >= 0 && Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return Lv(k + "_x") > 0 ? 3 : Lv(k + "_b") > 0 ? 2 : 1; } }
+        public int MainTier { get { if (S.gearV > 0 && GearMain != null) return GearMain.rarity == 3 ? 3 : GearMain.rarity >= 1 ? 2 : 1; var k = Ship >= 0 && Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return Lv(k + "_x") > 0 ? 3 : Lv(k + "_b") > 0 ? 2 : 1; } }
         int FLv(char c) { var k = FormKey[Ship]; return k == null ? 0 : Lv(k + "_" + c); }
         public bool AwkOwned => Ship >= 2 && FLv('x') > 0;
         public double AwkGauge => R == null ? 0 : R.awkG;
@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit.Sim
         }
 
         /// <summary>🔫 11-10 사장님 「주포 형태 초반에 너무 셈 · 바꾸는 순간 말이 안 되는 성능」 · GPT — 형태마다 달에서 발사 간격을 늘려 시작해 세 행성에 걸쳐 원래대로 (피해만 깎으면 잔해가 어차피 한 방에 부서져 거의 안 들었다 · 봇 forms)</summary>
-        public static readonly double[] FormGap0 = { 1, 1, 2.2, 1.7, 1.35, 1.8, 1, 1.5 };   // 🔫 11-15 작살 2.6 → 2.2 · 미사일 1.5 → 1.35 (형태를 사면 달에서 형태 없이보다 ×0.51 · ×0.81 로 내려가 「새 장난감」이 아니라 손해 · 2.0 = ×1.44 · 미사일 1.2 = ×1.50)   // 🔫 11-15 2차 레이저 1 → 1.5 (1.8 은 봇 레이저 164분 · 첫 회사 파산 3/10 · 1.5 = 121분) (충전이 이제 Gap 을 따른다 · 전엔 감속이 없어 소행성대 13분 · 서리 24분)   // 배 번호 순 — 작살 · 전기 · 미사일 · 서리 · 분열 · 레이저
+        public static readonly double[] FormGap0 = { 1, 1, 1.8, 1.7, 1.35, 1.8, 1, 1.5 };   // 11-20 장비 측정: 작살 첫 파산 4/8에서 초반 사격 간격 단축   // 🔫 11-15 2차 레이저 1 → 1.5 (1.8 은 봇 레이저 164분 · 첫 회사 파산 3/10 · 1.5 = 121분) (충전이 이제 Gap 을 따른다 · 전엔 감속이 없어 소행성대 13분 · 서리 24분)   // 배 번호 순 — 작살 · 전기 · 미사일 · 서리 · 분열 · 레이저
         public double FormGapK { get { int s = Ship; if (s < 2 || s >= FormGap0.Length) return 1; double g0 = FormGap0[s]; return 1 + (g0 - 1) * (1 - Math.Min(1, Math.Max(0, ZoneOpen - 1) / 3.0)); } }
         /// <summary>🔫 11-15 사장님 「형태 바꾸는 순간 갑자기 팍 강해짐」 — 형태를 막 고른 판의 주포 피해 배수 (손에 익히기). 형태 전용 칸(_a 3단계 · _b 1단계)을 살 때마다 1/4씩 · 화성부터 행성마다 1/3씩 풀려 1로</summary>
         public static readonly double[] FormPow0 = { 1, 1, 1, 1, 1, 1, 0.3, 0.4 };   // GPT 두 번째 눈 「사는 게 손해면 안 됨」 — 전기 0.8 → 1 (×0.77) · 분열 0.3 그대로 (0.4 + 관문 부품 지구부터 = ×2.41)   // 🔫 11-15 배 번호 순 작살 · 전기 · 미사일 · 서리 · 분열 · 레이저 (봇 formjump 달에서 형태 없이 같은 판 대비: 전기 ×1.09 · 분열 ×4.05 · 레이저 ×38.6 → 전기 0.8 · 분열 0.3 · 레이저 0.4 + 꿰뚫기 상한 · 작살 · 미사일 · 서리는 이미 ×0.6~1.2 라 그대로)

@@ -22,12 +22,12 @@ namespace SalvageRun.Orbit.Sim
         public const int CardTabs = 6;
         public static readonly string[] CardTabKo = { "주포", "보조 무기", "드론", "중력·폭발", "회수·계약", "항해" };
 
-        static List<SkillCard> cards; static Dictionary<int, SkillCard> cardOfNode;
-        public static List<SkillCard> Cards { get { if (cards == null) BuildCards(); return cards; } }
+        static List<SkillCard> cards; static Dictionary<int, SkillCard> cardOfNode; static bool cardsGearEnabled;
+        public static List<SkillCard> Cards { get { if (cards == null || cardsGearEnabled != GearEnabled) BuildCards(); return cards; } }
         /// <summary>노드가 들어 있는 카드 (형태 전용 노드는 형태 카드) · 없으면 null</summary>
         public static SkillCard CardOfNode(int i)
         {
-            if (cards == null) BuildCards();
+            if (cards == null || cardsGearEnabled != GearEnabled) BuildCards();
             if (i < 0) return null;
             if (cardOfNode.TryGetValue(i, out var c)) return c;
             var fo = FormOf(Nodes[i].id); if (fo == null) return null;
@@ -46,22 +46,22 @@ namespace SalvageRun.Orbit.Sim
                 if (c.nodes.Count > 0) list.Add(c);
                 return c;
             }
-            void Form(char suf, char grp, int min, string title) { list.Add(new SkillCard { key = "form_" + suf, title = title, tab = 0, grp = grp, min = min, order = ord++, formSuffix = suf.ToString() }); }
             // ── 주포 24
             Add(0, 'S', 1, null, "c_pow"); Add(0, 'S', 10, null, "c_rad"); Add(0, 'S', 20, null, "c_spd");
             Add(0, 'S', 24, null, "m2_pow"); Add(0, 'S', 24, null, "m2_rate"); Add(0, 'S', 29, null, "c_crit"); Add(0, 'S', 29, null, "m2_lens"); Add(0, 'S', 32, null, "c_double");
-            foreach (var f in new[] { "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser" }) Add(0, 'F', 20, null, f);
-            Form('a', 'S', 20, "형태 기초"); Form('b', 'F', 32, "형태 특성"); Form('c', 'F', 40, "형태 연계"); Form('x', 'A', 42, "형태 각성");
+            if (!GearEnabled)
+            {
+                foreach (var f in new[] { "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser" }) Add(0, 'F', 20, null, f);
+                foreach (var suf in new[] { "a", "b", "c", "x" }) list.Add(new SkillCard { key = "form_" + suf, title = "형태 " + suf, tab = 0, grp = 'F', min = 30, order = ord++, formSuffix = suf });
+            }
             Add(0, 'F', 29, null, "m3_gate"); Add(0, 'F', 36, null, "m3_heat"); Add(0, 'F', 57, null, "m3_twin"); Add(0, 'A', 57, null, "m3_awk"); Add(0, 'X', 92, null, "m3_core");
             Add(0, 'M', 29, "주포 응용", "c_magnet", "c_over", "mg_push", "mg_mark", "mg_chill", "mg_link", "mg_crush", "mg_ember", "mg_gold", "mg_shard", "mg_arc", "mg_collapse", "mg_drone", "mg_omen", "mg_echo", "mg_core", "h_markhop", "h_markchain", "h_markdrone");
             // ── 보조 무기 14 (무기고 · 공명은 심화 앞)
-            Add(1, 'F', 22, null, "w_hub");
-            string[] wpn = { "w_orb", "w_whip", "w_mine", "w_vac", "w_holo", "w_mag", "w_rail" }; int[] wmin = { 24, 26, 32, 39, 54, 68, 76 };
-            for (int w = 0; w < wpn.Length; w++)
+            if (!GearEnabled) Add(1, 'F', 22, null, "w_hub");
+            if (!GearEnabled)
             {
-                var b = wpn[w];
-                Add(1, 'F', wmin[w], null, b, b + "_u", b + "_a", b + "_e", b + "_x");
-                Add(1, 'S', wmin[w], "응용", b + "_p", b + "_q").key = b + "_app";
+                string[] wpn = { "w_orb", "w_whip", "w_mine", "w_vac", "w_holo", "w_mag", "w_rail" }; int[] wmin = { 24, 26, 32, 39, 54, 68, 76 };
+                for (int w = 0; w < wpn.Length; w++) { var b = wpn[w]; Add(1, 'F', wmin[w], null, b, b + "_u", b + "_a", b + "_e", b + "_x"); Add(1, 'S', wmin[w], "응용", b + "_p", b + "_q").key = b + "_app"; }
             }
             Add(1, 'F', 70, null, "w_worm", "w_worm_u"); Add(1, 'F', 84, null, "w_stop", "w_stop_u"); Add(1, 'F', 96, null, "w_nova", "w_nova_u");   // 🌌 11-18 특수 칸 무기 셋
             // ── 드론 10
@@ -89,13 +89,13 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < Nodes.Length; i++)
             {
                 var id = Nodes[i].id;
-                if (own.ContainsKey(i) || Retired(i) || id.StartsWith("p_") || id == "t_main" || FormOf(id) != null) continue;
+                if (own.ContainsKey(i) || Retired(i) || GearEnabled && (GearMovedNode(id) || id == "w_hub") || id.StartsWith("p_") || id == "t_main" || FormOf(id) != null) continue;
                 int tab = Nodes[i].branch switch { "claw" => 0, "arm" => 1, "drone" => 2, "bh" => 3, "route" => 5, _ => 4 };
                 SkillCard d = null; foreach (var c in list) if (c.extra && c.tab == tab) d = c;
                 if (d == null) { d = new SkillCard { key = "deep" + tab, title = CardTabKo[tab] + " 심화", tab = tab, grp = 'M', min = 900, order = ord++, extra = true }; list.Add(d); }
                 d.nodes.Add(i); own[i] = d;
             }
-            cards = list; cardOfNode = own;
+            cards = list; cardOfNode = own; cardsGearEnabled = GearEnabled;
         }
 
         // ───────────────────────── 카드 상태 (읽기 전용)

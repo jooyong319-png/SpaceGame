@@ -1,4 +1,22 @@
 # Orbit Sweeper — English (ko<TAB>en · \n = newline) · generated 09-27
+발동 확률	Trigger chance
+사격 속도	Fire rate
+탄 수	Shots
+충전	Charge
+냉각	Freeze time
+흡입	Suction
+견인	Pull
+지속	Duration
+포대	Turrets
+전격	Tesla
+서리	Frost
+분열	Cluster
+포격	Barrage
+채찍	Whip
+홀로	Holo
+사출구	Launcher
+채집기	Collector
+장신구	Charm
 케슬러 금융	Kessler Finance
 금융	Finance
 안정 · 배당	Stable · Dividend

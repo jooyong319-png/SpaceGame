@@ -789,10 +789,10 @@ namespace SalvageRun.Orbit.Sim
         // 🔫 11-08 배 가게를 없애고 주포 특화의 「주포 형태」 칸으로 — 배 번호는 그대로 (탄 · 그림 · 소리 코드는 Ship 을 본다)
         public static readonly string[] FormNode = { null, null, "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser" };
         static int[] formIx;
-        public int FormShip { get { if (formIx == null) { formIx = new int[FormNode.Length]; for (int k = 0; k < FormNode.Length; k++) { formIx[k] = -1; if (FormNode[k] != null) for (int q = 0; q < Nodes.Length; q++) if (Nodes[q].id == FormNode[k]) formIx[k] = q; } } for (int k = 2; k < formIx.Length; k++) if (formIx[k] >= 0 && S.lv[formIx[k]] > 0) return k; return 0; } }
+        public int FormShip { get { if (S.gearV > 0 && GearMain != null) return GearMain.kind + 2; if (formIx == null) { formIx = new int[FormNode.Length]; for (int k = 2; k < FormNode.Length; k++) formIx[k] = NodeAt(FormNode[k]); } for (int k = 2; k < formIx.Length; k++) if (formIx[k] >= 0 && S.lv[formIx[k]] > 0) return k; return 0; } }
         public bool FormChosen => FormShip > 0;
         public static bool IsForm(string id) => Array.IndexOf(FormNode, id) > 1;
-        public int Ship => spareNow ? S.spare : FormShip;   // ◇ 11-09 예비 포신이 쏘는 동안은 그 형태 (형태 전용 칸 · 판정이 지금 주포 것과 섞이지 않게 · GPT)
+        public int Ship => spareNow ? S.spare : S.gearV > 0 && ZoneOpen < 2 ? 0 : FormShip;
         public int OldShip => M.ship >= 0 && M.ship < Ships.Length && ShipOwned(M.ship) && !ShipGone(M.ship) ? M.ship : 0;
         public bool ShipOwned(int i) => i == 0 || (M.shipsOwned & (1 << i)) != 0;
         public bool BuyShip(int i) { if (i <= 0 || i >= Ships.Length || ShipGone(i) || ShipOwned(i) || M.credit < Ships[i].price) return false; M.credit -= Ships[i].price; M.shipsOwned |= 1 << i; M.ship = i; return true; }

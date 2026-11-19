@@ -36,6 +36,16 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
+        public int gearV, gearNextId = 1, gearSeed, gearDraws, gearNoRare, gearNoHero, gearNoLegend, gearDropMiss, gearChoiceAt = -1;
+        public int[] gearEquipped = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+        public int[] gearFusionFails = new int[3];
+        public List<GearItem> gear = new List<GearItem>();
+        public List<GearItem> gearInbox = new List<GearItem>();
+        public List<GearItem> gearChoices = new List<GearItem>();
+        public List<GearItem> gearDrops = new List<GearItem>();
+        public bool gearMerchantUsed;
+        public int gearReforgeId, gearReforgeLine;
+        public double gearReforgeValue;
         public double[] expeditionWork;
         public int expeditionVersion;
         public int voyageVersion, voyageArrivalMask; public bool voyageComplete;
@@ -104,7 +114,7 @@ namespace SalvageRun.Orbit.Sim
         public List<Milestone> milestones = new List<Milestone>();     // 📍 11-09 진행 기록 (GPT 제안 · 사장님 「전부」) — 신규 플레이 테스트용 · milestones.tsv
     }
 
-    public class Blast { public double x, y, t, R, dk, mul = 1; public bool w, red, det; public int gen; public int wid = -1; }   // mul = 예약할 때의 무기 3단계 위력 (터질 땐 wMul 이 이미 1 · 10-31)   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
+    public class Blast { public double x, y, t, R, dk, mul = 1, life; public bool w, red, det; public int gen; public int wid = -1; }
     public class Drone { public double a, cd, x, y; }
     public class Missile { public double x, y, vx, vy, life, age, mul = 1; public Junk tg; public bool spare; }   // ◇ spare = 예비 포신이 쏜 것   // 🚀 미사일선 (09-27)
     public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there, spare; }   // ◇ spare = 예비 포신이 쏜 것   // ⚡ 전격선 구체 (09-27)

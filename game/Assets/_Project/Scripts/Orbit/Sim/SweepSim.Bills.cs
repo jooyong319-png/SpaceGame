@@ -21,6 +21,7 @@ namespace SalvageRun.Orbit.Sim
             var b = Bills[S.bill];
             S.creditPending += b.credit;
             S.bill++; Audit("bill_finished");                                              // Physical rewards come from regional salvage.
+            if (S.gearV > 0) GearReward(1);
             S.overdue = false; S.overRuns = 0; S.billAmount = -1;
             S.billDue = S.bill < Bills.Length ? Bills[S.bill].due + Lv("e_talk") : 0;
             string nid = S.bill < BillNews.Length ? BillNews[S.bill] : null;
@@ -90,6 +91,7 @@ namespace SalvageRun.Orbit.Sim
             S.keys += Up(11); S.cash += 60 * Up(3); S.billDue += Up(6); S.startUp = new[] { Up(3), Up(11), Up(6) }; ApplyPerm();   // 🛠 영구 강화 — 예비 열쇠 · 시작 돈 · 첫 기한 (열쇠 이월 · 파산 열쇠는 09-26 §7 로 뺐다)
             if (keepPart >= 0) S.parts[Parts.Defs[keepPart].slot] = keepPart;   // ◆ 파산 보험 — 돈 10% · 제일 좋은 부품 하나
             InitSalvage();
+            GearMigrate();
             InitExpedition(false);
             M.careerOpen = true;
             Preview();
