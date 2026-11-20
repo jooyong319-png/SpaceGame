@@ -244,6 +244,16 @@ namespace SalvageRun.Orbit
             if (k == SweepSim.Chip) { var c = chipPx[(id & 0x7fffffff) % 3]; return c; }
             return k > 0 && k < junkPx.Length ? junkPx[k] : null;
         }
+        static readonly Dictionary<int, Sprite> gatePx = new Dictionary<int, Sprite>();
+        // 🛰 11-13 관문 그림 번호 — 행성 id 로 찾는다 (파일 gate/gate_N · gate_ol/gate_N_olk/olw 의 N 은 옛 항로 순위 그대로 · 행성을 끼우면 새 그림 번호만 이 표에 추가)
+        static readonly int[] GateArtByOrbit = { 0, 1, 2, 4, 5, 3, 6, 7, 8, 9, 10, 10, 11, 12, 13 };   // 11-14 케레스 gate_11 · 유로파 gate_12 · 타이탄 gate_13 (픽셀랩)   // 지구 · 달 · 화성 · 목성 · 토성 · 소행성대 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간(관문 없음 · 무한 궤도 심연 관문은 계면 그림)
+        static int GateArt(int orbit) => orbit >= 0 && orbit < GateArtByOrbit.Length ? GateArtByOrbit[orbit] : GateArtByOrbit[GateArtByOrbit.Length - 1];
+        static Sprite GatePx(int orbit)
+        {   // 🛰 관문 잔해 — 픽셀랩 Resources/gate/gate_N (N = GateArt(행성 id))
+            int n = GateArt(orbit);
+            if (gatePx.TryGetValue(n, out var s) && s != null) return s;
+            s = Resources.Load<Sprite>("gate/gate_" + n); gatePx[n] = s; return s;
+        }
         static readonly string[] TurName = { "claw", "clus", "bolt", "vac", "mine", "holo", "clus", "mag", "rail" };   // 11-05 1 궤도 포격 = 옛 분열탄 포대 · 5 홀로 포대 (냉동 포대를 초록으로)
         static readonly float[] TurW = { 44, 56, 56, 40, 22, 48, 90, 50, 60 };     // 시안 px 가로 — 포신 끝이 sim 포구 길이에 오도록
         static readonly Sprite[] turSpr = new Sprite[9]; static readonly bool[] turTried = new bool[9];
