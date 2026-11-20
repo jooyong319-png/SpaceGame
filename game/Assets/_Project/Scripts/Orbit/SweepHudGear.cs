@@ -22,8 +22,9 @@ namespace SalvageRun.Orbit
         string gToast; float gToastT = -9;
         const float GX = 14, GW = 932;
         const int GTitleSize = 17, GBodySize = 14, GSmallSize = 12;
-        const float GGridGap = 10, GGridBottom = 20;
+        const float GGridGap = 10;
         const float GListTile = 98, GWorkTile = 110, GCompactTile = 88;
+        const string GDim = "c5cede";
         bool GearWorkshop => sim.GearWorkshopOpen;
 
         // ───────────────────────── 그림
@@ -142,10 +143,10 @@ namespace SalvageRun.Orbit
             {
                 if (it.kind >= SweepSim.GearSubFirst && it.kind != cmp.kind) return null;
                 double d = it.kind < SweepSim.GearSubFirst ? sim.GearUpgradeOver(it) : GPowV(it) - GPowV(cmp);
-                if (System.Math.Abs(d) < 0.5) return Col(HDim, Loc.T("같음"));
+                if (System.Math.Abs(d) < 0.5) return Col(GDim, Loc.T("같음"));
                 return d > 0 ? Col(UpHex.TrimStart('#'), "▲ +" + d.ToString("0")) : Col(DownHex.TrimStart('#'), "▼ " + (-d).ToString("0"));
             }
-            return GDelta(it.kind, GPartKey[it.kind - SweepSim.GearPartFirst], GPowV(it) - GPowV(cmp)) ?? Col(HDim, Loc.T("같음"));
+            return GDelta(it.kind, GPartKey[it.kind - SweepSim.GearPartFirst], GPowV(it) - GPowV(cmp)) ?? Col(GDim, Loc.T("같음"));
         }
         static readonly string[] GPartUq = { "엔진 폭주", "반사탄", "비상 연료", "금고 값 +50%", "전탄 충전 +30%" };
         /// <summary>전설 고유 효과 — 주포는 형태 각성 · 보조는 각성(배수는 ×1.5) · 부품은 칸마다 하나</summary>
@@ -224,12 +225,12 @@ namespace SalvageRun.Orbit
             var nameRect = new Rect(nx, y - 2, nw + 4, F(28)); string nameText = Fit("<b>" + Col(HInk, GName(it)) + "</b>", F(GTitleSize), nw, skL, 9);
             Lbl(nameRect, nameText, skL); ProbeIn(c, nameRect, nameText, skL);
             Lbl(new Rect(nx, y + F(23), nw + 4, F(24)), Fit(Col(rh, GRar(rr) + " " + GType(it.kind)), F(GSmallSize), nw, skL, 8), skL);
-            Lbl(new Rect(nx, y + F(41), nw + 4, F(20)), Fit(Col(HDim, GPlanet(it)), F(GSmallSize), nw, skL, 8), skL);
+            Lbl(new Rect(nx, y + F(41), nw + 4, F(20)), Fit(Col(GDim, GPlanet(it)), F(GSmallSize), nw, skL, 8), skL);
             y += Mathf.Max(ic + F(12), F(66));
             string dl = GPowDelta(it, cmp);
             float deltaW = dl == null ? 0 : Mathf.Max(F(44), skR.CalcSize(new GUIContent("<size=" + F(12) + "><b>" + dl + "</b></size>")).x + 4);
-            string lab = "<size=" + F(GSmallSize) + ">" + Col(HDim, GPowLabel(it)) + "</size>"; float lw = Mathf.Min(skL.CalcSize(new GUIContent(lab)).x, c.width * (dl == null ? 0.45f : 0.34f));
-            Lbl(new Rect(c.x, y + F(18), lw + 4, F(24)), GFitPlain(GPowLabel(it), HDim, F(GSmallSize), lw, skL), skL);
+            string lab = "<size=" + F(GSmallSize) + ">" + Col(GDim, GPowLabel(it)) + "</size>"; float lw = Mathf.Min(skL.CalcSize(new GUIContent(lab)).x, c.width * (dl == null ? 0.45f : 0.34f));
+            Lbl(new Rect(c.x, y + F(18), lw + 4, F(24)), GFitPlain(GPowLabel(it), GDim, F(GSmallSize), lw, skL), skL);
             float numberW = Mathf.Max(20, c.width - lw - 8 - deltaW);
             string shownNum = GFitPlain(rar > it.rarity ? GPowNumBreak(it) : plus >= 0 && plus != it.enhance ? GPowNumAt(it, pl) : GPowNum(it), rh, F(38), numberW, skL, F(18), true);
             var numberRect = new Rect(c.x + lw + 6, y, numberW, F(51)); Lbl(numberRect, shownNum, skL); ProbeIn(c, numberRect, shownNum, skL);
@@ -240,7 +241,7 @@ namespace SalvageRun.Orbit
             float uniqueH = rr == 3 ? (GUnique(it).d.Length > 0 ? F(58) : F(34)) : 0;
             float lineBottom = c.yMax - uniqueH - F(10);
             bool clippedLines = false;
-            if (it.lines.Count == 0 && rr < 3 && !newLine) { Lbl(new Rect(c.x, y, c.width, rh2), "<size=" + F(13) + ">" + Col(HDim, Loc.T("효과 없음")) + "</size>", skL); y += rh2; }
+            if (it.lines.Count == 0 && rr < 3 && !newLine) { Lbl(new Rect(c.x, y, c.width, rh2), "<size=" + F(13) + ">" + Col(GDim, Loc.T("효과 없음")) + "</size>", skL); y += rh2; }
             for (int i = 0; i < it.lines.Count; i++)
             {
                 if (y + rh2 > lineBottom) { clippedLines = true; break; }
@@ -251,7 +252,7 @@ namespace SalvageRun.Orbit
                 if (cmp != null)
                 {
                     double cv = 0; bool has = false; foreach (var q in cmp.lines) if (q.key == ln.key) { cv += q.value; has = true; }
-                    d = has ? GDelta(it.kind, ln.key, ln.value - cv) ?? Col(HDim, Loc.T("같음")) : GDelta(it.kind, ln.key, ln.value) ?? Col(UpHex.TrimStart('#'), "▲");
+                    d = has ? GDelta(it.kind, ln.key, ln.value - cv) ?? Col(GDim, Loc.T("같음")) : GDelta(it.kind, ln.key, ln.value) ?? Col(UpHex.TrimStart('#'), "▲");
                 }
                 float dw = d != null ? skR.CalcSize(new GUIContent("<size=" + F(13) + ">" + d + "</size>")).x + 4 : 0;
                 Lbl(new Rect(c.x, y, Mathf.Max(20, c.width - dw), rh2), Fit(Col(i == hi && overGreen ? UpHex.TrimStart('#') : HInk, t), F(GBodySize), Mathf.Max(20, c.width - dw - 2), skL, 9), skL);
@@ -266,13 +267,13 @@ namespace SalvageRun.Orbit
                     bool has = false; foreach (var ln in it.lines) if (ln.key == q.key) has = true; if (has) continue;
                     if (y + rh2 > lineBottom) { clippedLines = true; break; }
                     string t = SweepSim.GearLineText(cmp.kind, q);
-                    Lbl(new Rect(c.x, y, c.width, rh2), Fit(Col(HDim, t), F(GBodySize), c.width - 50, skL, 9), skL);
+                    Lbl(new Rect(c.x, y, c.width, rh2), Fit(Col(GDim, t), F(GBodySize), c.width - 50, skL, 9), skL);
                     float tw = Mathf.Min(c.width - 50, skL.CalcSize(new GUIContent(Fit(t, F(15), c.width - 50, skL, 9))).x);
                     SkFill(new Rect(c.x, y + rh2 * 0.5f, tw, 1), new Color(0.36f, 0.41f, 0.5f, a));
                     Lbl(new Rect(c.x, y + 1, c.width, rh2), "<size=" + F(13) + ">" + Col(DownHex.TrimStart('#'), Loc.T("▼ 잃음")) + "</size>", skR);
                     y += rh2;
                 }
-            if (clippedLines) Lbl(new Rect(c.x, lineBottom - rh2, c.width, rh2), Col(HDim, "…"), skR);
+            if (clippedLines) Lbl(new Rect(c.x, lineBottom - rh2, c.width, rh2), Col(GDim, "…"), skR);
             if (rr == 3)
             {   // 전설 고유 — 금테 상자
                 var (ut, ud) = GUnique(it);
@@ -314,7 +315,7 @@ namespace SalvageRun.Orbit
             if (nm) Lbl(new Rect(r.x + 2, ny + 22, r.width - 4, r.height >= 108 ? 37 : 21), r.height >= 108 ? GTileNameTwo(it, r.width - 6) : GTileName(it, r.width - 6), skC);
             bool tiny = r.height < 64;
             if (it.enhance > 0 && !tiny) Lbl(new Rect(r.x + 4, r.y + 2, 40, 16), "<size=11><b>" + Col(HGold, "+" + it.enhance) + "</b></size>", skL);
-            if (!string.IsNullOrEmpty(tag) && !tiny && !mark) Lbl(new Rect(r.x, r.y + 2, r.width - 4, 21), Fit(Col(tag == Loc.T("장착") ? HGold : HDim, tag), 10, r.width * 0.6f, skR, 8), skR);
+            if (!string.IsNullOrEmpty(tag) && !tiny && !mark) Lbl(new Rect(r.x, r.y + 2, r.width - 4, 21), Fit(Col(tag == Loc.T("장착") ? HGold : GDim, tag), 10, r.width * 0.6f, skR, 8), skR);
             if (!plain && sim.GearUpgradeOver(it) > 1e-4) Lbl(new Rect(r.x + 4, r.yMax - 21, 20, 21), "<size=12><b>" + Col(UpHex.TrimStart('#'), "▲") + "</b></size>", skL);
             if (!plain && it.isNew) { float p = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5); GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, 0.4f * p * a); GUI.DrawTexture(new Rect(r.xMax - 16, r.yMax - 16, 12, 12), texDisc); SkFill(new Rect(r.xMax - 13, r.yMax - 13, 6, 6), SkGold); }
             if (mark)
@@ -344,7 +345,7 @@ namespace SalvageRun.Orbit
             if (it == null)
             {
                 SkFill(r, new Color(0.05f, 0.07f, 0.11f)); SkDash(r, fits ? SkGold : new Color(0.22f, 0.28f, 0.38f));
-                Lbl(r, Col(fits ? HGold : HDim, Loc.T("빈 칸")), skC);
+                Lbl(r, Col(fits ? HGold : GDim, Loc.T("빈 칸")), skC);
                 if (fits) Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(SkGold.r, SkGold.g, SkGold.b, 0.4f + 0.5f * p), 2);
                 return;
             }
@@ -360,8 +361,8 @@ namespace SalvageRun.Orbit
             if (big)
             {
                 Lbl(new Rect(tx, r.y + 12, tw, 31), Fit("<b>" + Col(HInk, GName(it)) + "</b>", 20, tw, skL, 12), skL);
-                Lbl(new Rect(tx, r.y + 40, tw, 46), "<size=13>" + Col(HDim, GPowLabel(it)) + "</size> <size=34><b>" + Col(RarHex(it.rarity), GPowNum(it)) + "</b></size>", skL);
-                Lbl(new Rect(tx, r.yMax - 28, tw, 20), Fit(Col(RarHex(it.rarity), GRar(it.rarity)) + (it.lines.Count > 0 ? Col(HDim, "  ·  " + SweepSim.GearLineText(it.kind, it.lines[0]) + (it.lines.Count > 1 ? "  " + string.Format(Loc.T("외 {0}"), it.lines.Count - 1) : "")) : ""), 13, tw, skL, 9), skL);
+                Lbl(new Rect(tx, r.y + 40, tw, 46), "<size=13>" + Col(GDim, GPowLabel(it)) + "</size> <size=34><b>" + Col(RarHex(it.rarity), GPowNum(it)) + "</b></size>", skL);
+                Lbl(new Rect(tx, r.yMax - 28, tw, 20), Fit(Col(RarHex(it.rarity), GRar(it.rarity)) + (it.lines.Count > 0 ? Col(GDim, "  ·  " + SweepSim.GearLineText(it.kind, it.lines[0]) + (it.lines.Count > 1 ? "  " + string.Format(Loc.T("외 {0}"), it.lines.Count - 1) : "")) : ""), 13, tw, skL, 9), skL);
             }
             else
             {
@@ -460,7 +461,7 @@ namespace SalvageRun.Orbit
             {
                 for (int m = 1; m <= 4; m++) if (Btn(Col(gearMode == m ? HGold : HInk, Loc.T(GModeKo[m])) + (m == 4 && sim.ShopOpen && !sim.S.gearMerchantUsed ? "  " + Col(HAmber, Loc.T("특가")) : ""), false, gearMode == m)) GSetMode(m);
             }
-            else Lbl(new Rect(x + 4, r.y, 360, r.height), Col(HDim, Loc.T("강화 · 합성 · 보급 상자")) + "  " + Col(HAmber, string.Format(Loc.T("{0}에서 열림"), SweepSim.ZoneName[2])), skLM);
+            else Lbl(new Rect(x + 4, r.y, 360, r.height), Col(GDim, Loc.T("강화 · 합성 · 보급 상자")) + "  " + Col(HAmber, string.Format(Loc.T("{0}에서 열림"), SweepSim.ZoneName[2])), skLM);
             bool due = sim.S.overdue && !sim.M.cleanReady;
             var gr = new Rect(r.xMax - 140, r.y, 140, r.height); bool gh = !modal && gr.Contains(Event.current.mousePosition);
             SkRect(gr, gh ? new Color(0.12f, 0.18f, 0.27f) : SkTabBg, gh ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f), 1);
@@ -491,13 +492,13 @@ namespace SalvageRun.Orbit
             float y = body.y;
             int[] slots = gearTab == 0 ? new[] { 0 } : gearTab == 1 ? new[] { 1, 2, 3 } : new[] { gearTab + 2 };
             string sl = gearTab == 1 ? Loc.T("보조 무기 칸") + " " + Col(HInk, sim.OwnedWeapons + "/" + sim.WeaponMax) : GTabName(gearTab) + " " + Loc.T("칸");
-            Lbl(new Rect(body.x + 2, y, lw, 20), "<size=14>" + Col(HDim, sl) + "</size>", skL); y += 22;
+            Lbl(new Rect(body.x + 2, y, lw, 20), "<size=14>" + Col(GDim, sl) + "</size>", skL); y += 22;
             for (int i = 0; i < 9; i++) gSlotR[i] = default;
             if (slots.Length == 1) { GSlotCell(new Rect(body.x, y, lw, 108), slots[0], true); y += 108; }
             else { float sw = (lw - 24) / 3; for (int i = 0; i < 3; i++) GSlotCell(new Rect(body.x + i * (sw + 12), y, sw, 88), slots[i], false); y += 88; }
             y += 12;
             // 보관함 머리
-            string ct = "<size=15><b>" + Col(HInk, Loc.T("보관함")) + "</b></size>  <size=13>" + Col(HDim, sim.S.gear.Count + " / " + SweepSim.GearCapacity) + "</size>";
+            string ct = "<size=15><b>" + Col(HInk, Loc.T("보관함")) + "</b></size>  <size=13>" + Col(GDim, sim.S.gear.Count + " / " + SweepSim.GearCapacity) + "</size>";
             Lbl(new Rect(body.x + 2, y, 260, 24), ct, skLM);
             if (sim.S.gearInbox.Count > 0 && GearWorkshop)
             {
@@ -511,7 +512,7 @@ namespace SalvageRun.Orbit
                 float w = skC.CalcSize(new GUIContent("<size=13>" + t + "</size>")).x + 20; bx -= w; var b = new Rect(bx, y, w, 24); bx -= 8;
                 bool hv = !modal && b.Contains(ev.mousePosition);
                 SkRect(b, on ? new Color(0.2f, 0.08f, 0.08f) : new Color(0, 0, 0, 0), on ? BlRed : hv ? SkGold : SkLine, 1);
-                Lbl(b, "<size=13>" + Col(on ? HRed : hv ? HInk : HDim, t) + "</size>", skC);
+                Lbl(b, "<size=13>" + Col(on ? HRed : hv ? HInk : GDim, t) + "</size>", skC);
                 return !modal && Bt(b, GUIContent.none, GUIStyle.none);
             }
             if (GearWorkshop && Mini(gearMulti ? Loc.T("선택 끝") : Loc.T("여러 개 분해"), gearMulti)) { gearMulti = !gearMulti; gearMarks.Clear(); OrbitSfx.Play("tick", 0.45f); }
@@ -534,9 +535,14 @@ namespace SalvageRun.Orbit
             var ev = Event.current; float gap = GGridGap, sbw = 6;
             float tw = Mathf.Floor((gr.width - sbw - 4 - gap * (cols - 1)) / cols);
             int n = Mathf.Max(list.Count, capShow);
-            float contentH = Mathf.Ceil(Mathf.Max(1, n) / (float)cols) * (th + gap) - gap + GGridBottom;
-            if (!modal && ev.type == EventType.ScrollWheel && gr.Contains(ev.mousePosition)) { gearScroll[scrollKey] += ev.delta.y * 24; ev.Use(); }
-            gearScroll[scrollKey] = Mathf.Clamp(gearScroll[scrollKey], 0, Mathf.Max(0, contentH - gr.height));
+            float pitch = th + gap;
+            int visibleRows = Mathf.Max(1, Mathf.FloorToInt((gr.height + gap) / pitch));
+            gr.height = Mathf.Min(gr.height, visibleRows * pitch - gap);
+            int totalRows = Mathf.Max(1, Mathf.CeilToInt(n / (float)cols));
+            float contentH = totalRows * pitch - gap;
+            int maxRow = Mathf.Max(0, totalRows - visibleRows);
+            if (!modal && ev.type == EventType.ScrollWheel && gr.Contains(ev.mousePosition)) { gearScroll[scrollKey] += Mathf.Sign(ev.delta.y) * pitch; ev.Use(); }
+            gearScroll[scrollKey] = Mathf.Clamp(Mathf.Round(gearScroll[scrollKey] / pitch), 0, maxRow) * pitch;
             float sy = gearScroll[scrollKey];
             GUI.BeginGroup(gr);
             for (int i = 0; i < n; i++)
@@ -549,12 +555,13 @@ namespace SalvageRun.Orbit
                 { gDownId = it.id; gDownPos = ev.mousePosition + gr.position; gDownSlot = false; ev.Use(); }
             }
             GUI.EndGroup();
-            if (list.Count == 0 && capShow == 0) { var er = new Rect(gr.x, gr.y, gr.width - sbw - 4, 92); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(HDim, Loc.T("비어 있음")), skC); }
+            if (list.Count == 0 && capShow == 0) { var er = new Rect(gr.x, gr.y, gr.width - sbw - 4, 92); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(GDim, Loc.T("비어 있음")), skC); }
             if (contentH > gr.height)
             {
-                var tr = new Rect(gr.xMax - sbw, gr.y, 4, gr.height); SkFill(tr, new Color(0.12f, 0.17f, 0.24f));
-                float h = Mathf.Max(30, tr.height * gr.height / contentH), ty = tr.y + (tr.height - h) * (sy / Mathf.Max(1, contentH - gr.height));
+                var tr = new Rect(gr.xMax - sbw, gr.y, 4, gr.height - 18); SkFill(tr, new Color(0.12f, 0.17f, 0.24f));
+                float h = Mathf.Max(30, tr.height * visibleRows / totalRows), ty = tr.y + (tr.height - h) * (sy / Mathf.Max(1, maxRow * pitch));
                 SkFill(new Rect(tr.x, ty, 4, h), new Color(0.3f, 0.38f, 0.5f));
+                if (sy < maxRow * pitch) Lbl(new Rect(gr.xMax - 12, gr.yMax - 18, 12, 16), "<size=12>" + Col(GDim, "⌄") + "</size>", skC);
             }
         }
         /// <summary>끌기 · 놓기 · 누르기 — 칸 위에 놓으면 끼기 · 보관함에 놓으면 빼기 · 합성 틀에 놓으면 재료 · 안 끌었으면 누르기</summary>
@@ -623,7 +630,7 @@ namespace SalvageRun.Orbit
             {
                 int n = 0; double m = 0; foreach (int id in gearMarks) { var it = sim.GearById(id); if (it != null) { n++; m += sim.GearScrapValue(it); } }
                 var sb = new Rect(r.x, r.y + 168, r.width, 140); SkRect(sb, SkPanel, SkLine, 1);
-                Lbl(new Rect(sb.x, sb.y + 22, sb.width, 22), Col(HDim, string.Format(Loc.T("선택 {0}개"), n)), skC);
+                Lbl(new Rect(sb.x, sb.y + 22, sb.width, 22), Col(GDim, string.Format(Loc.T("선택 {0}개"), n)), skC);
                 Lbl(new Rect(sb.x, sb.y + 52, sb.width, 56), "<size=44><b>" + Col(HGold, "+" + KNum.ShortDec(m)) + "</b></size>", skC);
                 var b = new Rect(r.x, sb.yMax + 14, r.width, 46); bool ok = n > 0;
                 GBtn(b, ok ? string.Format(Loc.T("분해 {0}개"), n) + "  +" + KNum.ShortDec(m) : Loc.T("분해할 장비 선택"), ok ? 2 : 0, modal, () =>
@@ -631,14 +638,14 @@ namespace SalvageRun.Orbit
                     var ids = new List<int>(gearMarks); double got = sim.GearSalvage(ids.ToArray());
                     if (got > 0) { GFlyMoney(got, b.center); OrbitSfx.Play("buy", 0.8f); gearMarks.Clear(); gearMulti = false; GSave(); } else GToast(Loc.T("분해 불가"));
                 });
-                Lbl(new Rect(r.x, b.yMax + 8, r.width, 24), "<size=12>" + Col(HDim, Loc.T("낀 장비 · 잠금 장비 제외")) + "</size>", skC);
+                Lbl(new Rect(r.x, b.yMax + 8, r.width, 24), "<size=12>" + Col(GDim, Loc.T("낀 장비 · 잠금 장비 제외")) + "</size>", skC);
                 return;
             }
             var cur = sim.GearById(gearSel);
             if (cur == null || !GInTab(cur, gearTab)) { cur = gList.Count > 0 ? gList[0] : null; if (cur == null) foreach (int s in gearTab == 0 ? new[] { 0 } : gearTab == 1 ? new[] { 1, 2, 3 } : new[] { gearTab + 2 }) if (sim.GearAt(s) != null) { cur = sim.GearAt(s); break; } gearSel = cur?.id ?? 0; }
-            if (cur == null) { var er = new Rect(r.x, r.y + 22, r.width, 120); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(HDim, Loc.T("장비 없음")), skC); return; }
+            if (cur == null) { var er = new Rect(r.x, r.y + 22, r.width, 120); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(GDim, Loc.T("장비 없음")), skC); return; }
             bool eq = GEquipped(cur); var cmp = GCounter(cur);
-            string cap = eq ? Col(HGold, Loc.T("장착 중")) : cmp != null ? Col(HDim, Loc.T("비교")) + " " + Col(HInk, GName(cmp)) + " " + Col(RarHex(cmp.rarity), GPowNum(cmp)) : Col(HDim, Loc.T("빈 칸에 끼움"));
+            string cap = eq ? Col(HGold, Loc.T("장착 중")) : cmp != null ? Col(GDim, Loc.T("비교")) + " " + Col(HInk, GName(cmp)) + " " + Col(RarHex(cmp.rarity), GPowNum(cmp)) : Col(GDim, Loc.T("빈 칸에 끼움"));
             Lbl(new Rect(r.x, r.y, r.width, 20), Fit(cap, 14, r.width, skL, 10), skL);
             float cw = 306, ch = 382; var cr = new Rect(r.x + (r.width - cw) / 2, r.y + 24, cw, ch);
             if (gEquipSlot >= 0 && Time.unscaledTime - gEquipFlash < 0.5f && sim.GearAt(gEquipSlot) == cur) { float k = (Time.unscaledTime - gEquipFlash) / 0.5f; Frame(new Rect(cr.x - 4, cr.y - 4, cr.width + 8, cr.height + 8), new Color(1, 1, 1, 1 - k), 3); }
@@ -678,7 +685,7 @@ namespace SalvageRun.Orbit
             Color bg = kind == 3 ? (hv ? new Color(1f, 0.8f, 0.45f) : SkAmber) : kind == 2 && hv ? new Color(0.22f, 0.08f, 0.08f) : kind == 0 ? new Color(0, 0, 0, 0) : hv ? SkTile : new Color(0, 0, 0, 0);
             Color edge = kind == 3 ? SkAmber : kind == 2 ? BlRed : kind == 4 ? SkGold : kind == 0 ? SkLine : hv ? SkGold : SkCanEdge;
             SkRect(b, bg, edge, kind == 0 ? 1 : 2);
-            string hx = kind == 3 ? HDark : kind == 2 ? HRed : kind == 4 ? HGold : kind == 0 ? HDim : HInk;
+            string hx = kind == 3 ? HDark : kind == 2 ? HRed : kind == 4 ? HGold : kind == 0 ? GDim : HInk;
             Lbl(b, Fit("<b>" + Col(hx, t) + "</b>", size, b.width - 12, skC, 10), skC);
             if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) { if (kind > 0) go(); else OrbitSfx.Play("clank", 0.3f, 0.05f, 0f); }
         }

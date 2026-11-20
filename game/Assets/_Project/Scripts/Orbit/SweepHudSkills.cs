@@ -562,6 +562,7 @@ namespace SalvageRun.Orbit
             if (!modal && ev.type == EventType.ScrollWheel && r.Contains(ev.mousePosition)) { skScroll[skTab] += ev.delta.y * 24; ev.Use(); }
             skScroll[skTab] = Mathf.Clamp(skScroll[skTab], 0, Mathf.Max(0, contentH - r.height));
             float sy = skScroll[skTab];
+            float sparseX = list.Count > 0 && list.Count < cols ? (r.width - sbw - 4 - (cw * list.Count + gap * (list.Count - 1))) * 0.5f : pad;
             bool inGrid = r.Contains(ev.mousePosition);
             skCardRects.Clear();
             GUI.BeginGroup(r);
@@ -573,7 +574,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < list.Count; i++)
             {
                 var c = list[i]; float sparseY = list.Count <= cols ? Mathf.Max(0, (r.height - ch - SkTop) * 0.35f) : 0;
-                var cr = new Rect(pad + (i % cols) * (cw + gap), SkTop + sparseY - sy + (i / cols) * (ch + gap), cw, ch);
+                var cr = new Rect(sparseX + (i % cols) * (cw + gap), SkTop + sparseY - sy + (i / cols) * (ch + gap), cw, ch);
                 skCardRects.Add((c, cr));
                 skCardScr[c] = new Rect(r.x + cr.x, r.y + cr.y, cr.width, cr.height);
                 if (cr.yMax + 6 < 0 || cr.y - 14 > r.height) continue;
