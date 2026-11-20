@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit.Sim
         }
 
         /// <summary>🔫 11-10 사장님 「주포 형태 초반에 너무 셈 · 바꾸는 순간 말이 안 되는 성능」 · GPT — 형태마다 달에서 발사 간격을 늘려 시작해 세 행성에 걸쳐 원래대로 (피해만 깎으면 잔해가 어차피 한 방에 부서져 거의 안 들었다 · 봇 forms)</summary>
-        public static readonly double[] FormGap0 = { 1, 1, 1.7, 1.7, 1.35, 1.8, 1, 1.6 };   // 11-20 형태 맞춤: 작살 초반 파산 완화 · 레이저 초반 속도 보정 · 서리와 전격 유지 (배 번호 순 작살 · 전격 · 미사일 · 서리 · 분열 · 레이저)
+        public static readonly double[] FormGap0 = { 1, 1, 1.7, 1.7, 1.35, 2.2, 1, 1.6 };   // 11-20 서리 작살 시작 후 첫 파산율 맞춤
         public double FormGapK { get { int s = Ship; if (s < 2 || s >= FormGap0.Length) return 1; double g0 = FormGap0[s]; return 1 + (g0 - 1) * (1 - Math.Min(1, Math.Max(0, ZoneOpen - 1) / 3.0)); } }
         /// <summary>🔫 11-15 사장님 「형태 바꾸는 순간 갑자기 팍 강해짐」 — 형태를 막 고른 판의 주포 피해 배수 (손에 익히기). 형태 전용 칸(_a 3단계 · _b 1단계)을 살 때마다 1/4씩 · 화성부터 행성마다 1/3씩 풀려 1로</summary>
         public static readonly double[] FormPow0 = { 1, 1, 1, 1, 1, 1, 0.3, 0.4 };   // GPT 두 번째 눈 「사는 게 손해면 안 됨」 — 전기 0.8 → 1 (×0.77) · 분열 0.3 그대로 (0.4 + 관문 부품 지구부터 = ×2.41)   // 🔫 11-15 배 번호 순 작살 · 전기 · 미사일 · 서리 · 분열 · 레이저 (봇 formjump 달에서 형태 없이 같은 판 대비: 전기 ×1.09 · 분열 ×4.05 · 레이저 ×38.6 → 전기 0.8 · 분열 0.3 · 레이저 0.4 + 꿰뚫기 상한 · 작살 · 미사일 · 서리는 이미 ×0.6~1.2 라 그대로)

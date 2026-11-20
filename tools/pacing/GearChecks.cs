@@ -127,6 +127,8 @@ static class GearChecks
                 Environment.SetEnvironmentVariable("FORM", form.ToString());
                 var starter = new SweepSim(null, null, 730 + form); starter.GearChooseStarterMain(Program.BotStarterKind);
                 if (starter.GearMain?.kind != (form <= 4 ? form - 2 : 0)) fail("봇 첫 주포 " + form);
+                Program.ShopHook = sim => { if (sim.GearMain?.kind != (form <= 4 ? form - 2 : 0)) fail("봇 첫 출동 전 주포 " + form); return true; };
+                try { Program.RunQuiet(730 + form); } finally { Program.ShopHook = null; }
                 if (form <= 4) continue;
                 var target = starter.GearCreate(form - 2, 0, 1); starter.GearReceive(target);
                 PacingPolicy.GearManage(starter);
