@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎯 11-10 겨눌 곳 표식 — 사장님 「그냥 원이라 애매 · 이펙트를 괜찮게」 → GPT 레시피: 네 모서리 꺾쇠(검은 외곽선 · 속 비움) + 가운데 픽셀 아이콘 + 바깥 눈금 셋 회전 + 1.2초 맥박
+    // 🎯 겨눌 곳 표식 — 네 모서리 꺾쇠(검은 외곽선 · 속 비움) + 가운데 픽셀 아이콘 + 바깥 눈금 셋 회전 + 1.2초 맥박 (사장님 「그냥 원이라 애매 · 이펙트를 괜찮게」 11-10)
     //    등장 0.18초 꺾쇠가 바깥에서 제자리로 · 겨누는 중 꺾쇠가 안으로 모임 + 아래 8칸 진행 · 성공 0.1초 흰빛 → 0.2초 벌어지며 사라짐
     public partial class SweepHud
     {
@@ -27,7 +27,7 @@ namespace SalvageRun.Orbit
             float spread = Mathf.Lerp(R * 0.8f, 0, a * a * (3 - 2 * a));                       // 등장 — 바깥에서 제자리로
             float fade = 1, flash = 0;
             if (done >= 0) { flash = done < 0.1f ? 1 : 0; spread = done < 0.1f ? 0 : (done - 0.1f) / 0.2f * R * 0.7f; fade = Mathf.Clamp01(1 - (done - 0.1f) / 0.2f); if (done < 0.1f) fade = 1; }   // 성공 — 흰빛 → 벌어지며 사라짐
-            else if (prog > 0 || aimed) spread = -Mathf.Min(1, prog > 0 ? prog * 2 : 1) * R * 0.12f;   // 겨누는 중 — 진행이 없는 표식(블랙홀형)도 (GPT)                     // 겨누는 중 — 안으로 모임
+            else if (prog > 0 || aimed) spread = -Mathf.Min(1, prog > 0 ? prog * 2 : 1) * R * 0.12f;   // 겨누는 중 — 안으로 모임 · 진행이 없는 표식(블랙홀형)도
             if (fade <= 0) return;
             float pulse = done >= 0 ? 1 : 0.85f + 0.15f * (0.5f + 0.5f * Mathf.Sin(t * Mathf.PI * 2 / 1.2f));
             Color c = Color.Lerp(col * pulse, Color.white, flash); c.a = fade;
@@ -66,7 +66,7 @@ namespace SalvageRun.Orbit
                 for (int k = 0; k < 8; k++) { GUI.color = prog * 8 > k ? c : new Color(c.r * 0.3f, c.g * 0.3f, c.b * 0.3f, fade); GUI.DrawTexture(new Rect(bx + k * (cw + 1), by, cw, 4), white); }
             }
             if (!string.IsNullOrEmpty(tag) && done < 0)
-            {   // 보상 글자 — 진행 막대 아래 가운데 · 흰 글자 + 검은 외곽선 (11-10 사장님 「어떤 의미인지 모르겠다」 · GPT)
+            {   // 보상 글자 — 진행 막대 아래 가운데 · 흰 글자 + 검은 외곽선 (사장님 「어떤 의미인지 모르겠다」 11-10)
                 float ty = cy + h + 12; string s0 = "<size=10>" + tag + "</size>";
                 for (int k = 0; k < 4; k++) Lbl(new Rect(cx - 70 + (k == 0 ? 1 : k == 1 ? -1 : 0), ty + (k == 2 ? 1 : k == 3 ? -1 : 0), 140, 16), "<color=#000000>" + s0 + "</color>", center);
                 Lbl(new Rect(cx - 70, ty, 140, 16), "<color=#ffffff>" + s0 + "</color>", center);

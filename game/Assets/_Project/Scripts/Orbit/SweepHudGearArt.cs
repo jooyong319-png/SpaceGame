@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 장비 화면 — 아이콘 · 테두리 그림 (11-21 SweepHudGear.cs 에서 나눔)
+    // 🎒 장비 화면 — 아이콘 · 테두리 그림
     public partial class SweepHud
     {
         // ───────────────────────── 그림

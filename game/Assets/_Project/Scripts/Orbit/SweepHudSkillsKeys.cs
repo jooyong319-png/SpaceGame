@@ -3,7 +3,7 @@ using Card = SalvageRun.Orbit.Sim.SweepSim.SkillCard;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 스킬 창 키보드 — Tab 구역 · Q E · 1~6 탭 · 방향키 · Enter (11-21 SweepHudSkills.cs 에서 나눔)
+    // 🃏 스킬 창 키보드 — Tab 구역 · Q E · 1~6 탭 · 방향키 · Enter
     public partial class SweepHud
     {
         // ───────────────────────── 키보드 — Tab 구역(탭 → 카드 → 출동) · Q E · 1~6 탭 · 방향키 · Enter

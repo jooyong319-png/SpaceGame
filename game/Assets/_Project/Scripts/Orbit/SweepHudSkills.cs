@@ -6,11 +6,11 @@ using CSt = SalvageRun.Orbit.Sim.SweepSim.CardSt;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 11-18 정비소 스킬 창 · 저녁 개편 (사장님 승인 시안 skills-ux.html)
+    // 🃏 정비소 스킬 창 (사장님 승인 시안 skills-ux.html 11-18)
     //    맨 위 돈 + 6탭(지금 살 수 있는 수 점) · 왼쪽 현재 빌드 · 가운데 카드 격자 하나 (추천 1장 금테 → 살 수 있음 싼 순 → 돈 모자람 → 잠김) · 보유 줄 · 다음 행성에서 열림 줄
     //    카드 한 번 누르면 바로 구매 (BuyTile 그대로 · 매핑은 Sim/SweepSim.Cards.cs) · 마우스 올리면 두 줄 툴팁
     //    키보드 (Tab 구역 · Q E · 1~6 탭 · 방향키 카드 · Enter 구매)
-    //    11-21 나눔: 상태 · 글 = SweepHudSkillsText.cs · 왼쪽 빌드 = SweepHudSkillsBuild.cs · 가운데 카드 = SweepHudSkillsCards.cs · 아래 = SweepHudSkillsFooter.cs · 키보드 = SweepHudSkillsKeys.cs · 전체 스킬 = SweepHudSkillsAll.cs
+    //    나눈 파일: 상태 · 글 = SweepHudSkillsText.cs · 왼쪽 빌드 = SweepHudSkillsBuild.cs · 가운데 카드 = SweepHudSkillsCards.cs · 아래 = SweepHudSkillsFooter.cs · 키보드 = SweepHudSkillsKeys.cs · 전체 스킬 = SweepHudSkillsAll.cs
     public partial class SweepHud
     {
         // 색 — 시안 팔레트
@@ -112,7 +112,7 @@ namespace SalvageRun.Orbit
             bool big = c.grp == 'A' || c.grp == 'X' || SweepSim.KeyNodes.Contains(SweepSim.Nodes[n].id);
             if (big) { if (Time.unscaledTime - skBigT < 0.6f) return; skBigT = Time.unscaledTime; }   // 큰 각성은 연타로 두 번 사지 않게
             if (BranchAskNeeded(n))
-            {   // 🔀 주포 형태 · 예비 포신 — 옛 확인 창(시험 사격 포함)을 그대로 쓴다
+            {   // 🔀 주포 형태 · 예비 포신 — 확인 창(시험 사격 포함)을 쓴다
                 if (gtiles == null) { graphForm = sim.FormShip; graphSpare = sim.M.company >= 2; BuildGraph(); builtForm = sim.FormShip * 4 + (sim.M.company >= 2 ? 100 : 0); }
                 int k = TileOfNode(SweepSim.Nodes[n].id); if (k >= 0) { branchAsk = k; OrbitSfx.Play("tick", 0.6f); }
                 return;
@@ -181,7 +181,7 @@ namespace SalvageRun.Orbit
             skTipCard = null;
             float X0 = ox + 14, W = 932, LW = 170, MX = X0 + LW + 14, MW = W - LW - 14;
             GUI.color = SkBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-            bool chip = BillChipShown;                                          // 🧾 11-20 할부 덩어리 — 탭 줄 오른쪽 끝 (시안 bills-ux v2)
+            bool chip = BillChipShown;                                          // 🧾 할부 덩어리 — 탭 줄 오른쪽 끝 (시안 bills-ux v2)
             var tabsR = new Rect(MX, 8, MW - (chip ? BillChipW + 8 : 0), 40);
             SkMoneyHead(new Rect(X0, 6, LW, 44));
             SkTabs(tabsR, modal);

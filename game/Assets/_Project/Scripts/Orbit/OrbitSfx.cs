@@ -4,8 +4,7 @@ using UnityEngine;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🔴 소리 — 음원 파일 없이 코드로 합성한다 (완성도 루프 3, 2026-09-22).
-    /// 도파민에 제일 크게 보탤 곳인데 그전까지 소리가 0 이었다.
+    /// 🔴 소리 — 음원 파일 없이 코드로 합성한다.
     ///
     /// ⚠️ 만든 쪽(Claude)은 소리를 못 듣는다. 크기 · 음색은 사장님이 들어보고 판정하신다.
     ///    값은 전부 이 파일 위쪽 Make(...) 줄에 있다. M 키 / Esc 메뉴로 끈다.
@@ -41,7 +40,7 @@ namespace SalvageRun.Orbit
             // 이름 · 길이(초) · 파형
             Make("pick", 0.07f, t => Sweep(t, 900, 1500, 0.07f) * Env(t, 0.004f, 0.03f) * 0.5f);
             Make("tick", 0.03f, t => N() * Env(t, 0.001f, 0.008f) * 0.35f); Make("hit", 0.06f, t => (Mathf.Sin(6.2832f * 1250 * t) * 0.55f + Mathf.Sin(6.2832f * 2500 * t) * 0.2f + N() * 0.25f * Env(t, 0.001f, 0.006f)) * Env(t, 0.001f, 0.022f) * 0.5f);
-            Make("talk", 0.06f, t => (Square(t, 480) * 0.3f + Mathf.Sin(6.2832f * 960 * t) * 0.35f) * Env(t, 0.003f, 0.018f) * 0.55f);   // 💬 11-04 NPC 대사 한 글자씩 — 말하는 사람마다 음높이만 다르게
+            Make("talk", 0.06f, t => (Square(t, 480) * 0.3f + Mathf.Sin(6.2832f * 960 * t) * 0.35f) * Env(t, 0.003f, 0.018f) * 0.55f);   // 💬 NPC 대사 한 글자씩 — 말하는 사람마다 음높이만 다르게
             Make("coin", 0.16f, t => (Mathf.Sin(6.2832f * 1568 * t) + 0.6f * Mathf.Sin(6.2832f * 2093 * t)) * Env(t, 0.002f, 0.05f) * 0.35f);
             Make("blast", 0.32f, t => (Sweep(t, 140, 45, 0.32f) * 0.8f + N() * 0.5f * Env(t, 0.001f, 0.05f)) * Env(t, 0.003f, 0.09f));
             Make("clank", 0.14f, t => (Square(t, 230) * 0.4f + Mathf.Sin(6.2832f * 1310 * t) * 0.3f + N() * 0.3f) * Env(t, 0.001f, 0.04f) * 0.6f);
@@ -52,21 +51,21 @@ namespace SalvageRun.Orbit
             Make("warn", 0.8f, t => Square(t, t % 0.4f < 0.2f ? 740 : 560) * 0.25f * Env(t % 0.4f, 0.005f, 0.15f));
             Make("lock", 1.4f, t => (Sweep(t, 70, 28, 1.4f) * 0.9f + N() * 0.5f * Env(t, 0.002f, 0.25f)) * Env(t, 0.005f, 0.5f));
             Make("cine", 2.4f, t => (Sweep(t, 55, 30, 2.4f) * 0.8f + N() * 0.35f * Env(t, 0.01f, 0.6f) + Mathf.Sin(6.2832f * 110 * t) * 0.2f * Mathf.Clamp01(t)) * Env(t, 0.01f, 1.1f));
-            // rev17 — 지구 보급 · 붕괴 경고 (2026-09-23)
+            // 지구 보급 · 붕괴 경고
             Make("launch", 1.1f, t => (Sweep(t, 55, 480, 1.1f) * 0.45f + N() * 0.4f * Env(t, 0.04f, 0.45f)) * Env(t, 0.06f, 0.55f) * 0.6f);   // 출발
             Make("supply", 0.5f, t => (Sweep(t, 300, 1100, 0.5f) * 0.5f + N() * 0.25f * Env(t, 0.01f, 0.12f)) * Env(t, 0.02f, 0.22f) * 0.5f);
             Make("grab", 0.22f, t => (Mathf.Sin(6.2832f * 880 * t) * 0.5f + Mathf.Sin(6.2832f * 1320 * t) * 0.4f) * Env(t, 0.003f, 0.08f) * 0.45f);
             Make("danger", 0.5f, t => (Square(t, t % 0.25f < 0.125f ? 320 : 250) * 0.3f + Sweep(t, 180, 120, 0.5f) * 0.3f) * Env(t % 0.25f, 0.004f, 0.1f) * 0.7f);
-            // 10-16 사장님 「복권 당첨 사운드 · 지금 소리 없는 것들 채우기」
+            // 복권 · 그 밖의 소리 (사장님 「복권 당첨 사운드 · 지금 소리 없는 것들 채우기」 10-16)
             Make("jackpot", 1.8f, t => (Arp(t, ArpJackpot, 0.07f) * 0.9f + Mathf.Sin(6.2832f * 3136 * t) * 0.12f * Mathf.Abs(Mathf.Sin(t * 40)) * Env(t, 0.35f, 0.6f) + (t > 0.4f ? N() * 0.08f * Env(t - 0.4f, 0.01f, 0.5f) * (Mathf.Sin(t * 90) > 0.7f ? 1 : 0) : 0)) * Env(t, 0.005f, 0.9f) * 0.55f);   // 1 · 2등 — 높이 오르는 화음 + 반짝 + 동전 비
-            Make("winmid", 1.1f, t => (Arp(t, ArpWinmid, 0.06f) * 0.8f + Mathf.Sin(6.2832f * 3136 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 50)) * Env(t, 0.25f, 0.3f)) * Env(t, 0.004f, 0.5f) * 0.5f);   // 🎟 11-08 사장님 「등수 높을수록 도파민」 — 5 ~ 3등
-            Make("fanfare", 3.2f, t => ((t < 0.5f ? Arp(t, ArpFanfare, 0.06f) * 0.7f : 0) + (t >= 0.42f ? (Mathf.Sin(6.2832f * 523 * t) + Mathf.Sin(6.2832f * 659 * t) + Mathf.Sin(6.2832f * 784 * t) + 0.7f * Mathf.Sin(6.2832f * 1047 * t)) * 0.2f * (1 + 0.25f * Mathf.Sin(t * 34)) * Env(t - 0.42f, 0.03f, 1.3f) : 0) + Mathf.Sin(6.2832f * 3520 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 60)) * Env(t, 0.5f, 1.2f) + (t > 0.42f && t < 1.6f ? N() * 0.07f * (Mathf.Sin(t * 120) > 0.6f ? 1 : 0) : 0)) * 0.6f);   // 🎟 11-08 1등 — 오르는 화음 → 큰 화음 지속 + 반짝 + 동전 비
+            Make("winmid", 1.1f, t => (Arp(t, ArpWinmid, 0.06f) * 0.8f + Mathf.Sin(6.2832f * 3136 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 50)) * Env(t, 0.25f, 0.3f)) * Env(t, 0.004f, 0.5f) * 0.5f);   // 🎟 5 ~ 3등 — 등수 높을수록 도파민 (사장님 11-08)
+            Make("fanfare", 3.2f, t => ((t < 0.5f ? Arp(t, ArpFanfare, 0.06f) * 0.7f : 0) + (t >= 0.42f ? (Mathf.Sin(6.2832f * 523 * t) + Mathf.Sin(6.2832f * 659 * t) + Mathf.Sin(6.2832f * 784 * t) + 0.7f * Mathf.Sin(6.2832f * 1047 * t)) * 0.2f * (1 + 0.25f * Mathf.Sin(t * 34)) * Env(t - 0.42f, 0.03f, 1.3f) : 0) + Mathf.Sin(6.2832f * 3520 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 60)) * Env(t, 0.5f, 1.2f) + (t > 0.42f && t < 1.6f ? N() * 0.07f * (Mathf.Sin(t * 120) > 0.6f ? 1 : 0) : 0)) * 0.6f);   // 🎟 1등 — 오르는 화음 → 큰 화음 지속 + 반짝 + 동전 비
             Make("win", 0.7f, t => Arp(t, ArpWin, 0.07f) * Env(t, 0.004f, 0.3f) * 0.55f);   // 3등 이하 당첨
             Make("scratch", 0.07f, t => N() * (0.5f + 0.5f * Mathf.Sin(6.2832f * 2600 * t)) * Env(t, 0.004f, 0.025f) * 0.3f);   // 은박 긁기
             Make("zap", 0.2f, t => (N() * (Mathf.Sin(6.2832f * 70 * t) > 0.2f ? 1 : 0.15f) * 0.6f + Sweep(t, 2200, 700, 0.2f) * 0.25f) * Env(t, 0.002f, 0.06f) * 0.55f);   // 번개
             Make("whoosh", 0.9f, t => N() * Mathf.Sin(3.1416f * Mathf.Clamp01(t / 0.9f)) * (0.4f + 0.6f * Mathf.Abs(Sweep(t, 400, 120, 0.9f))) * 0.35f);   // 휙 지나감 (진공 · 관광선)
             Make("ending", 2.2f, t => (Mathf.Sin(6.2832f * 262 * t) + Mathf.Sin(6.2832f * 330 * t) + Mathf.Sin(6.2832f * 392 * t) + 0.5f * Mathf.Sin(6.2832f * 523 * t)) * 0.18f * Env(t, 0.08f, 1.0f));
-            // ⏩ 11-07 사장님 「돌려 보기 사운드도」 — 테이프 빨리 감기 · 째깍 · 속보 상승/하락 · 테이프 멈춤 · 숫자 세기 · 이득/손해
+            // ⏩ 돌려 보기 — 테이프 빨리 감기 · 째깍 · 속보 상승/하락 · 테이프 멈춤 · 숫자 세기 · 이득/손해 (사장님 「돌려 보기 사운드도」 11-07)
             Make("ffwd", 1.1f, t => (Sweep(t, 180, 1900, 1.1f) * 0.35f + Square(t, 60 + 900 * t) * 0.12f + N() * 0.18f * (0.5f + 0.5f * Mathf.Sin(6.2832f * 28 * t))) * Env(t, 0.02f, 0.5f) * 0.55f);   // 위잉 — 감기 시작
             Make("ffblip", 0.045f, t => (Sweep(t, 1400, 1900, 0.045f) * 0.5f + N() * 0.2f) * Env(t, 0.001f, 0.015f) * 0.4f);   // 돌리는 동안 째깍 (PlayAt 으로 음높이 올림)
             Make("newsup", 0.42f, t => (Square(t, t < 0.12f ? 660 : t < 0.24f ? 880 : 1320) * 0.22f + Mathf.Sin(6.2832f * 2640 * t) * 0.12f * Env(t, 0.25f, 0.1f)) * Env(t % 0.12f, 0.003f, 0.08f) * 0.6f);   // ▲ 속보
@@ -92,7 +91,7 @@ namespace SalvageRun.Orbit
             v.pitch = pc;
             v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(now) * Quiet(now));
         }
-        /// <summary>💥 11-05 타격감 — 음높이를 정해서 (깎인 만큼 올라가는 「틱」)</summary>
+        /// <summary>💥 타격감 — 음높이를 정해서 (깎인 만큼 올라가는 「틱」)</summary>
         public static void PlayPitch(string name, float volume, float pitch, float minGap = 0.04f)
         {
             if (I == null || I.Muted || !I.clips.TryGetValue(name, out var clip)) return;
@@ -102,7 +101,7 @@ namespace SalvageRun.Orbit
             var v = I.Voice(clip, pitch, now); v.pitch = pitch;
             v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(now) * Quiet(now));
         }
-        // 🔉 10-16 사장님 「나중 가면 효과음이 너무 시끄러워」 — 0.4초 안에 소리가 많이 겹칠수록 하나하나를 줄인다 (한두 개일 땐 그대로)
+        // 🔉 0.4초 안에 소리가 많이 겹칠수록 하나하나를 줄인다 (한두 개일 땐 그대로) — 사장님 「나중 가면 효과음이 너무 시끄러워」 10-16
         readonly Queue<float> recent = new Queue<float>();
         static float Busy(float now)
         {
@@ -110,18 +109,18 @@ namespace SalvageRun.Orbit
             int n = q.Count; return n <= 3 ? 1f : Mathf.Max(0.3f, 1.8f / Mathf.Sqrt(n));   // 4개 0.9 · 9개 0.6 · 36개 0.3
         }
         public static float SfxVol = 1f;
-        public static float QuietUntil = -1;                               // 🎬 11-18 G 블랙홀 터지기 직전 고요 — 이때까지 효과음을 작게
+        public static float QuietUntil = -1;                               // 🎬 G 블랙홀 터지기 직전 고요 — 이때까지 효과음을 작게
         static float Quiet(float now) => now < QuietUntil ? 0.3f : 1f;
-        const float SfxBase = 0.6f;                                       // 🎚 효과음 전체 — 09-25 측정: 출동 중 평균 0.22 · 최고 1.0(찢어짐)                                   // ⚙ 설정 — 효과음 크기
+        const float SfxBase = 0.6f;                                       // 🎚 효과음 전체 — 출동 중 겹치면 찢어지지 않는 크기 · ⚙ 설정 — 효과음 크기
 
-        /// <summary>11-01 가장 먼저 끝나는 음성을 고른다. 차례로 돌려 쓰면 pitch 가 재생 중인 소리까지 바꿔 2.4초 고비 저음이 파괴음 음높이로 끌려 올라갔다</summary>
+        /// <summary>가장 먼저 끝나는 음성을 고른다 — 차례로 돌려 쓰면 pitch 가 재생 중인 소리까지 바꾼다</summary>
         AudioSource Voice(AudioClip clip, float pitch, float now)
         {
             int b = 0; for (int i = 1; i < voices.Count; i++) if (voiceEnd[i] < voiceEnd[b]) b = i;
             if (voiceEnd[b] > now) voices[b].Stop();   // 12개가 다 차면 곧 끝날 소리를 끊는다 — 그냥 두면 음높이가 바뀐다
             voiceEnd[b] = now + clip.length / Mathf.Max(0.1f, pitch); return voices[b];
         }
-        /// <summary>11-01 연쇄 고비 소리 — 겹침 줄임에 묻히지 않게 하한 0.7 (가장 큰 순간에 가장 작아졌다)</summary>
+        /// <summary>연쇄 고비 소리 — 겹침 줄임에 묻히지 않게 하한 0.7</summary>
         public static void PlayAccent(string name, float volume, float pitch = 1f)
         {
             if (I == null || I.Muted || !I.clips.TryGetValue(name, out var clip)) return;
@@ -138,7 +137,7 @@ namespace SalvageRun.Orbit
             v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase * Busy(Time.unscaledTime));
         }
 
-        /// <summary>11-01 연쇄 음높이 — 정한 음높이에 간격 제한까지 (초당 수백 개 부서질 때 소음이 안 되게)</summary>
+        /// <summary>연쇄 음높이 — 정한 음높이에 간격 제한까지 (초당 수백 개 부서질 때 소음이 안 되게)</summary>
         public static void PlayAt(string name, float volume, float pitch, float minGap)
         {
             if (I == null || I.Muted || !I.clips.TryGetValue(name, out var clip)) return;
@@ -180,7 +179,7 @@ namespace SalvageRun.Orbit
             return Mathf.Sin(6.2832f * (f0 * t + 0.5f * k * t * t));
         }
         static float Square(float t, float f) => Mathf.Sin(6.2832f * f * t) >= 0 ? 1f : -1f;
-        // 화음 음계 — 람다 안에서 new[] 하면 샘플마다(초당 44100번) 배열이 생긴다 (11-09 GPT 지적)
+        // 화음 음계 — 람다 안에서 new[] 하면 샘플마다(초당 44100번) 배열이 생긴다
         static readonly float[] ArpUnit = { 523f, 659f, 784f, 1047f };
         static readonly float[] ArpJackpot = { 1047f, 1319f, 1568f, 2093f, 2637f };
         static readonly float[] ArpWinmid = { 784f, 988f, 1175f, 1568f, 1976f };

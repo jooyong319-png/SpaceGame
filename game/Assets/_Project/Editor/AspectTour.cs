@@ -10,7 +10,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.EditorTools
 {
     /// <summary>
-    /// 📐 화면 비율 검사 (09-29 사장님 「화면 비율에 따라 깨지는 거 있는지」) — 게임 창 크기를 비율별로 바꿔 가며
+    /// 📐 화면 비율 검사 (사장님 「화면 비율에 따라 깨지는 거 있는지」 09-29) — 게임 창 크기를 비율별로 바꿔 가며
     /// 조종실 · 트리 · 가게 · 출동 · 결산을 찍어 Builds/aspect/ 에 남긴다. 저장(sweep.*)은 돌려놓는다.
     /// 게임 창 크기 바꾸기는 유니티 속 기능(GameViewSizes)을 꺼내 쓴다 — 유니티 판이 바뀌면 이름이 달라질 수 있다.
     /// </summary>
@@ -94,7 +94,7 @@ namespace SalvageRun.EditorTools
                     case 5: if (Wait(40)) { Shot("2tree"); Next(); } break;
                     case 6: if (Wait(3)) { g.hud.flow = 5; Next(); } break;
                     case 7: if (Wait(40)) { Shot("3shop"); Next(); } break;
-                    case 8: Next(); break;                                       // 11-09 증권 방은 주식과 함께 뺐다 — 사진 없음
+                    case 8: Next(); break;                                       // 증권 방 없음 — 사진 없음
                     case 9: Next(); break;
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
                     case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); Next(); } break;

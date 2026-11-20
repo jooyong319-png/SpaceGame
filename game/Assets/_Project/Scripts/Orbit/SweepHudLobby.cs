@@ -3,12 +3,12 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🚪 로비 — 켜면 여기부터: 이어하기 · 새로 시작 · 설정 · 끝내기 (09-24 사장님 19번)
+    // 🚪 로비 — 켜면 여기부터: 이어하기 · 새로 시작 · 설정 · 끝내기
     // 시안 https://claude.ai/artifact/CthkM2c8KDnFcaxG8m5zJt — 왼쪽에 이름과 단추, 오른쪽은 창밖 궤도가 그대로 돈다
     public partial class SweepHud
     {
         public bool lobby = true;
-        float lobbyT; public bool wipeAsk;                                        // 새로 시작 — 확인 창 (09-25 사장님 「동의를 물으면 되지」)
+        float lobbyT; public bool wipeAsk;                                        // 새로 시작 — 확인 창 (사장님 「동의를 물으면 되지」 09-25)
 
         bool HasProgress => sim.M.totalRuns > 0 || sim.S.runs > 0 || sim.M.company > 1;
 
@@ -21,14 +21,14 @@ namespace SalvageRun.Orbit
             bool en0 = GUI.enabled; GUI.enabled = en0 && !wipeAsk;
             float a = Mathf.Clamp01(lobbyT / 0.6f);
             // 왼쪽 어두운 판 — 오른쪽으로 갈수록 옅게
-            if (lobShade == null)   // 10-29 띠 24개를 1px 겹쳐 그려 겹친 자리가 세로 줄로 비쳤다(목성 위) → 한 장 그러데이션
+            if (lobShade == null)   // 한 장 그러데이션 — 띠를 겹쳐 그리면 겹친 자리가 세로 줄로 비친다
             {
                 lobShade = new Texture2D(64, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-                for (int i = 0; i < 64; i++) { float k = i / 63f * 0.6f / 0.575f; lobShade.SetPixel(i, 0, new Color(1, 1, 1, 0.92f * (1 - Mathf.SmoothStep(0f, 1f, (k - 0.42f) / 0.58f)))); }   // 이름 · 단추 뒤는 진하게, 오른쪽으로 옅게 (전엔 화면 60% 폭)
+                for (int i = 0; i < 64; i++) { float k = i / 63f * 0.6f / 0.575f; lobShade.SetPixel(i, 0, new Color(1, 1, 1, 0.92f * (1 - Mathf.SmoothStep(0f, 1f, (k - 0.42f) / 0.58f)))); }   // 이름 · 단추 뒤는 진하게, 오른쪽으로 옅게
                 lobShade.Apply();
             }
             GUI.color = new Color(0.02f, 0.03f, 0.05f, a); GUI.DrawTexture(new Rect(0, 0, vw * 0.6f, RefH), lobShade);
-            // 🚀 10-07 지금 타는 배가 지구 쪽으로 — 오른쪽 아래 빈 곳에 (격납고 도트 그대로 · 움직임 줄이기면 멈춤)
+            // 🚀 지금 타는 배가 지구 쪽으로 — 오른쪽 아래 빈 곳에 (격납고 도트 그대로 · 움직임 줄이기면 멈춤)
             var shipTx = HullTex(Mathf.Clamp(sim.Ship, 0, HullName.Length - 1));
             if (shipTx != null)
             {
@@ -50,7 +50,7 @@ namespace SalvageRun.Orbit
             float x = Mathf.Max(48, ox + 40);
             // 이름
             title.fontSize = 58; title.alignment = TextAnchor.UpperLeft;
-            while (Loc.En && title.fontSize > 40 && title.CalcSize(new GUIContent(Loc.T("궤도 청소부"))).x > 320) title.fontSize -= 2;   // 10-09 다듬기: 영어 제목이 길어 지구 궤도 그림을 덮었다
+            while (Loc.En && title.fontSize > 40 && title.CalcSize(new GUIContent(Loc.T("궤도 청소부"))).x > 320) title.fontSize -= 2;   // 영어 제목이 길면 줄인다 (지구 궤도 그림을 덮지 않게)
             GUI.color = new Color(1f, 0.76f, 0.3f, 0.25f * a); Lbl(new Rect(x + 2, 96, 520, 80), Loc.T("궤도 청소부"), title);
             GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(x, 94, 520, 80), Loc.T("<color=#ffdf95>궤도 청소부</color>"), title);
             title.alignment = TextAnchor.MiddleCenter; title.fontSize = 34;
@@ -60,7 +60,7 @@ namespace SalvageRun.Orbit
             float y = 240, w = 320, h = 54;
             bool Btn(string main, string sub, bool primary)
             {
-                float bh = sub == null ? 40 : h;   // 10-09 다듬기: 설명 줄 없는 단추는 낮게 — 아래 반이 비어 보였다
+                float bh = sub == null ? 40 : h;   // 설명 줄 없는 단추는 낮게 (아래 반이 비어 보이지 않게)
                 var r = new Rect(x, y, w, bh); y += bh + 10;
                 bool ov = r.Contains(Event.current.mousePosition);
                 GUI.color = new Color(0.04f, 0.055f, 0.08f, 0.9f * a); GUI.DrawTexture(r, white);
@@ -68,8 +68,8 @@ namespace SalvageRun.Orbit
                 if (ov) { GUI.color = new Color(1f, 0.76f, 0.35f, 0.08f * a); GUI.DrawTexture(r, white); }
                 GUI.color = new Color(1, 1, 1, a);
                 Lbl(new Rect(r.x + 16, r.y + (sub == null ? 6 : 4), r.width - 32, 28), "<size=" + (primary ? 19 : 16) + "><b>" + (primary ? "<color=#ffdf95>" + main + "</color>" : main) + "</b></size>", label);
-                if (sub != null) Lbl(new Rect(r.x + 16, r.y + 29, r.width - 24, 22), "<color=#8a93a3>" + Fit(sub, 11, r.width - 26, lobSmall) + "</color>", lobSmall);   // 10-16 사장님 빌드에서 아래가 잘림 — 꼴 기본 크기(14)로 줄 높이를 재서
-                if (primary) Lbl(new Rect(r.x, r.y + 6, r.width - 14, 18), "<size=11><color=#8a93a3>Space</color></size>", cost);   // 11-01 키 안내는 그 단추에
+                if (sub != null) Lbl(new Rect(r.x + 16, r.y + 29, r.width - 24, 22), "<color=#8a93a3>" + Fit(sub, 11, r.width - 26, lobSmall) + "</color>", lobSmall);   // 꼴 기본 크기(14)로 줄 높이를 재서 아래가 안 잘리게
+                if (primary) Lbl(new Rect(r.x, r.y + 6, r.width - 14, 18), "<size=11><color=#8a93a3>Space</color></size>", cost);   // 키 안내는 그 단추에
                 return Bt(r, GUIContent.none, GUIStyle.none);
             }
             if (HasProgress)
@@ -82,7 +82,7 @@ namespace SalvageRun.Orbit
             else if (Btn(Loc.T("시작하기"), Loc.T("빚내서 산 청소선 한 척으로 궤도 청소"), true)) LobbyContinue();
             if (Btn(Loc.T("설정"), null, false)) { settingsOpen = true; OrbitSfx.Play("tick", 0.6f); }
             if (Btn(Loc.T("끝내기"), null, false)) { game.Save(); Application.Quit(); }
-            Lbl(new Rect(x, RefH - 36, 500, 22), "<size=11><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다</color></size>"), lobSmall);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서 (09-29)
+            Lbl(new Rect(x, RefH - 36, 500, 22), "<size=11><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다</color></size>"), lobSmall);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서
             GUI.enabled = en0;
             GUI.color = Color.white;
             if (wipeAsk) WipeConfirm();

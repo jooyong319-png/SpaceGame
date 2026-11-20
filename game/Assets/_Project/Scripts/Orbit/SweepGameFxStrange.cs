@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🌌 11-18 특수 무기 셋 그림 · 소리 — 웜홀 · 시간 정지장 · 초신성 씨앗 (시안 arms-mock.html · Sim 은 SweepSim.Strange.cs)
+    // 🌌 특수 무기 셋 그림 · 소리 — 웜홀 · 시간 정지장 · 초신성 씨앗 (시안 arms-mock.html · Sim 은 SweepSim.Strange.cs)
     //    「화려하되 정돈」 층: 잔해(10~109) 위 → 정지장 막 111 · 테 112 · 바늘 113 / 웜홀 빛 112 · 고리 113 · 구멍 114 · 탄환 115~116 / 별 111~113 · 폭발 118
     //    지속 상태는 sim.Strange 를 매 프레임 읽어 그리고 (DrawStrange), 순간은 SwEv.Worm · Stop · Nova 로 받는다 (WormFx · StopFx · NovaFx)
     public partial class SweepGame
@@ -265,7 +265,7 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (e.k == 3)
-            {   // 11-18 관문 되돌림 — 먹은 관문 피해 일부가 한꺼번에 · 금색 큰 숫자 하나
+            {   // 관문 되돌림 — 먹은 관문 피해 일부가 한꺼번에 · 금색 큰 숫자 하나
                 FxGlow(at, 70f * u, new Color(NovaGold.r, NovaGold.g, NovaGold.b, 0.7f), 0.3f, 118);
                 if (e.v >= 1) PopAt(e.x, e.y - 46, KNum.Fmt(e.v), NovaGold, 22 + Mathf.Min(10, Mathf.Log10((float)e.v + 1) * 1.6f));
                 return;

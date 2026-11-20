@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 💬 대화창 — 누르면 다음 대사 (09-26 사장님 「일반 게임 대화처럼 · 스토리 풀자 · 증권 · 가게도 알려주고」)
+    // 💬 대화창 — 누르면 다음 대사 (사장님 「일반 게임 대화처럼 · 스토리 풀자 · 증권 · 가게도 알려주고」 09-26)
     // 시안 https://claude.ai/artifact/2x4Megbd3ccyXoJjXrgzZ8 — 초상화 + 이름표 + 한 글자씩. 출동 중엔 안 뜬다 (출동 중 말은 무전 그대로)
     // 이야기: 케슬러 그룹이 싸구려 위성을 쏘아 쓰레기를 만들고, 치우는 청소선에 돈도 빌려준다 → 완납 때 내부 문서 → 엔딩 호외
     public partial class SweepHud
@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
         };
 
         // 「누구|대사」 — *별표 사이*는 말하는 사람 색으로
-        static Dictionary<string, string[]> scenes; static bool scenesEn;   // 🌐 만든 때의 언어 — 바뀌면 다시 만든다 (09-28 사장님 「대사 안 바뀌는데?」)
+        static Dictionary<string, string[]> scenes; static bool scenesEn;   // 🌐 만든 때의 언어 — 바뀌면 다시 만든다 (사장님 「대사 안 바뀌는데?」 09-28)
         static Dictionary<string, string[]> Scenes
         {
             get
@@ -30,10 +30,10 @@ namespace SalvageRun.Orbit
                 scenes = new Dictionary<string, string[]>
                 {
                     { "pro", new[] { Loc.T("yoon|케슬러 금융 윤 대리, 네 청소선 할부 담당이다."), Loc.T("yoon|할부는 여섯 번이고 대출로 빌린 돈은 따로 갚아야 한다."), Loc.T("yoon|할부는 정비고에서 언제든 조금씩 낼 수 있다.") } },
-                    { "pro2", new[] { Loc.T("yoon|사은품은 공짜 복권 세 장이다."), Loc.T("yoon|출동하면 자동으로 쏘고 V를 누르면 직접 쏠 수 있다."), Loc.T("yoon|첫 할부는 열 판쯤 안에 내면 된다."), Loc.T("yoon|출동은 지구에서 시작한다."), Loc.T("yoon|출동 전에 정비고부터 둘러보면 된다.") } },   // 🎓 11-04 끝나면 정비고 → 증권 튜토리얼로 이어진다
+                    { "pro2", new[] { Loc.T("yoon|사은품은 공짜 복권 세 장이다."), Loc.T("yoon|출동하면 자동으로 쏘고 V를 누르면 직접 쏠 수 있다."), Loc.T("yoon|첫 할부는 열 판쯤 안에 내면 된다."), Loc.T("yoon|출동은 지구에서 시작한다."), Loc.T("yoon|출동 전에 정비고부터 둘러보면 된다.") } },   // 🎓 끝나면 정비고 튜토리얼로 이어진다
                     { "re1", new[] { Loc.T("yoon|같은 배와 같은 조건으로 도장만 새로 받는다.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
                     { "re2", new[] { Loc.T("yoon|사은품은 이번에도 공짜 복권 세 장이다.") } },   // 계약서 뒤
-                    // 🧭 10-19 사장님 소감 6 · 7 · 9 — 첫 출동 뒤 정비고 → 증권 → 출동 안내 · 정비고 첫 설명 · 상인 온 날 가게부터
+                    // 🧭 첫 출동 뒤 정비고 → 출동 안내 · 정비고 첫 설명 · 상인 온 날 가게부터 (사장님 소감 6 · 7 · 9 10-19)
                     { "tour1", new[] { Loc.T("yoon|번 오르브는 정비고에서 쓰면 된다."), Loc.T("yoon|다음 할부에 낼 몫은 남겨 둬야 한다.") } },
                     { "bay", new[] { Loc.T("go|정비고에서 주포와 보조 무기를 키운다."), Loc.T("go|카드를 고르고 구매를 누르면 된다."), Loc.T("go|궤도 포격은 화성에서 구매가 열린다."), Loc.T("go|전자 채찍은 소행성대에서 구매가 열린다."), Loc.T("go|기뢰는 케레스에서 구매가 열린다.") } },
                     { "merch", new[] { Loc.T("go|떠돌이 상인은 두 판 동안 머문다.") } },
@@ -48,10 +48,10 @@ namespace SalvageRun.Orbit
                     { "ev4b", new[] { Loc.T("anc|대충돌로 나온 파편이 모인 곳을 쏘면 연쇄가 붙습니다.") } },
                     { "gate", new[] { Loc.T("yoon|관문을 부수면 다음 행성으로 간다."), Loc.T("yoon|한 판에 부술 만큼 강해졌을 때 노리면 된다."), Loc.T("yoon|관문은 직접 겨눠야 잘 부서진다."), Loc.T("yoon|첫 돌파 보상은 코어 두 개와 인양권이다.") } },
                     { "chain", new[] { Loc.T("yoon|부서진 조각이 옆 잔해를 부수면 연쇄다."), Loc.T("yoon|연쇄가 길수록 잔해 값에 배수가 붙는다.") } },
-                    { "voy1", new[] { Loc.T("yoon|관문을 무너뜨려 {P} 항로가 열렸다.") } },   // 🚀 11-13 첫 관문 붕괴 · 처음 한 번 ({P} = 가장 먼 열린 행성)
+                    { "voy1", new[] { Loc.T("yoon|관문을 무너뜨려 {P} 항로가 열렸다.") } },   // 🚀 첫 관문 붕괴 · 처음 한 번 ({P} = 가장 먼 열린 행성)
                     { "voy2", new[] { Loc.T("go|드론 두 대는 예약만 했고 아직은 네 손으로 벌 차례다.") } },        // 첫 행성 도착 · 처음 한 번
                     { "voy3", new[] { Loc.T("yoon|먼 행성일수록 잔해 값과 관문 체력이 오른다.") } },   // 둘째 행성 도착 · 처음 한 번
-                    // 🧾 11-19 우주선 할부 6장 — n차를 내면 shipN · 완납은 b15 (옛 저장의 본 표시 그대로) · 주포 형태 허가는 b3
+                    // 🧾 우주선 할부 6장 — n차를 내면 shipN · 완납은 b15 (옛 저장의 본 표시 그대로) · 주포 형태 허가는 b3
                     { "ship1", new[] { Loc.T("yoon|할부 1차 납부를 확인했다."), Loc.T("yoon|화성에 닿으면 주포 형태 개조가 허가된다.") } },
                     { "ship2", new[] { Loc.T("yoon|대표님, 앞으로는 제가 그렇게 부르겠습니다."), Loc.T("anc|케레스 광구의 담보권자도 케슬러 금융입니다.") } },
                     { "ship3", new[] { Loc.T("yoon|청소선 절반이 이제 대표님 것입니다."), Loc.T("yoon|저희 그룹은 쓰레기를 만들 때도 치울 때도 돈을 법니다.") } },
@@ -119,8 +119,8 @@ namespace SalvageRun.Orbit
 
         readonly List<string> dlgQueue = new List<string>();                   // 조종실로 돌아오면 차례로
         public void SawEvent(int k)
-        {   // ⚡ 11-08 사장님 「대충돌 대사도 너무 늦게」 — 출동 뒤 조종실 대사 대신, 처음 일어난 그 순간 출동 화면 위 안내 띠로 바로 (한 번만)
-            string id = "ev" + k; if (k == 4 && !sim.DetOn) id = "ev4b";   // 🗣 11-04 폭탄 위성은 「기폭 장치」 칸을 사야 나온다
+        {   // ⚡ 처음 일어난 그 순간 출동 화면 위 안내 띠로 바로 (한 번만) — 사장님 「대충돌 대사도 너무 늦게」 11-08
+            string id = "ev" + k; if (k == 4 && !sim.DetOn) id = "ev4b";   // 🗣 폭탄 위성은 「기폭 장치」 칸을 사야 나온다
             if (sim.M.flags.Contains("dlg:" + id)) return;
             sim.M.flags.Add("dlg:" + id); dlgQueue.Remove(id);
             string tip = id == "ev0" ? Loc.T("연료 보급선 · 연료통을 부수면 연료 충전")
@@ -135,7 +135,7 @@ namespace SalvageRun.Orbit
         string dlgId, dlgPend; int dlgI; float dlgShown, dlgFullT, dlgAge, dlgPendT, dlgGap; bool dlgLog;
         Rect dlgSkipR, dlgLogR; GUIStyle dlgText; static Texture2D dlgShade;
         public bool DlgOn => dlgId != null;
-        /// <summary>11-04 사장님 「NPC 대사 나올 때 사운드」 — 글자가 찍힐 때 짧은 소리 · 윤 대리 기준으로 고 영감은 낮게 · 한 주임은 높게</summary>
+        /// <summary>글자가 찍힐 때 짧은 소리 · 윤 대리 기준으로 고 영감은 낮게 · 한 주임은 높게 (사장님 「NPC 대사 나올 때 사운드」 11-04)</summary>
         static float TalkPitch(string who) => who == "go" ? 0.74f : who == "han" ? 1.22f : who == "anc" ? 1.1f : 1f;
         static void TalkBlip(string who, float gap = 0.085f) => OrbitSfx.PlayAt("talk", 0.32f, TalkPitch(who) * Random.Range(0.97f, 1.03f), gap);
         public void TestDlg(string id) => DlgStart(id, true);          // 에디터 시험용
@@ -146,7 +146,7 @@ namespace SalvageRun.Orbit
 
         void DlgStart(string id, bool force = false)
         {
-            if (id.StartsWith("ship") && int.TryParse(id.Substring(4), out int billScene) && sim.S.bill != billScene) return;   // 🧾 11-19 할부 n차 장면은 지금 낸 차수일 때만
+            if (id.StartsWith("ship") && int.TryParse(id.Substring(4), out int billScene) && sim.S.bill != billScene) return;   // 🧾 할부 n차 장면은 지금 낸 차수일 때만
             if (id == "st1118_loan_left" && (sim.S.bill < SweepSim.Bills.Length || sim.S.debt <= 0)) return;
             if (id == "b15" && !StoryPaidOff) id = sim.S.debt > 0 ? "st1118_loan_left" : null;
             if (id == "b3" && (!StoryFormsOpen || sim.FormChosen || sim.S.bill < SweepSim.FormBill)) return;
@@ -158,13 +158,13 @@ namespace SalvageRun.Orbit
             dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgFullT = 0;
             OrbitSfx.Play("tick", 0.6f, 0.02f, 0f);
         }
-        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin(); sim.CheckStoryNews(); game.Save(); }   // 10-25 사장님 「대화가 한번에 몰아서 따따딱」 — 다음 장면은 한숨 쉬고
+        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin(); sim.CheckStoryNews(); game.Save(); }   // 다음 장면은 한숨 쉬고 (사장님 「대화가 한번에 몰아서 따따딱」 10-25)
 
         static string DlgWhoOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? "yoon" : ln.Substring(0, p); }
         static string dlgPlanet;                                                // voy1 의 {P} = 가장 먼 열린 행성 이름
         static string DlgTextOf(string ln) { int p = ln.IndexOf('|'); string s = p < 0 ? ln : ln.Substring(p + 1); return dlgPlanet != null && s.Contains("{P}") ? s.Replace("{P}", dlgPlanet) : s; }
         static int DlgLen(string t) { int n = 0; foreach (char ch in t) if (ch != '*') n++; return n; }
-        // 10-10 낱말 단위 줄바꿈 — 상자가 알아서 줄을 바꾸면 한국어가 낱말 가운데서 끊긴다(「새 / 로고침」). 다 보인 문장으로 미리 줄을 정하고(빈칸 → 줄바꿈, 글자 수 그대로) 한 글자씩 드러낸다
+        // 낱말 단위 줄바꿈 — 상자가 알아서 줄을 바꾸면 한국어가 낱말 가운데서 끊긴다(「새 / 로고침」). 다 보인 문장으로 미리 줄을 정하고(빈칸 → 줄바꿈, 글자 수 그대로) 한 글자씩 드러낸다
         GUIStyle dlgMeasure; string dlgWrapSrc; float dlgWrapW; string dlgWrapOut;
         string DlgWrap(string t, float w)
         {
@@ -180,7 +180,7 @@ namespace SalvageRun.Orbit
             dlgWrapSrc = t; dlgWrapW = w; dlgWrapOut = sb.ToString();
             return dlgWrapOut;
         }
-        static string revT, revHex, revOut; static int revN = -1;           // 바로 전 결과 — 글자 수가 그대로면 GUI 이벤트마다 다시 만들지 않는다 (11-09 GPT)
+        static string revT, revHex, revOut; static int revN = -1;           // 바로 전 결과 — 글자 수가 그대로면 GUI 이벤트마다 다시 만들지 않는다
         static string DlgReveal(string t, string hex, int n)
         {   // 한 글자씩 — *강조*는 색 태그로 바꾸고, 열린 채로 끊기면 닫아 준다
             if (n == revN && string.Equals(t, revT) && string.Equals(hex, revHex)) return revOut;
@@ -200,10 +200,10 @@ namespace SalvageRun.Orbit
         }
 
         // 언제 뜨나 — 방에 처음 들어갈 때 한 번 · 청구서를 갚고 조종실로 돌아왔을 때 (출동 중 · 로비 · 결산 화면엔 안 뜬다)
-        // 🗨 10-10 사장님 「조종실을 지나갈 때마다 NPC 가 말한다」 — 밀린 대사는 출동에서 돌아와 조종실에 왔을 때만 (방을 오가는 길엔 안 나옴)
+        // 🗨 밀린 대사는 출동에서 돌아와 조종실에 왔을 때만 (방을 오가는 길엔 안 나옴) — 사장님 「조종실을 지나갈 때마다 NPC 가 말한다」 10-10
         bool dlgWindow, merchGreeted; int dlgLastFlow = -1;
-        // 💬 10-25 사장님 「조종실을 안 들르고 계속 출동하면 대사가 쌓였다가 한꺼번에」 → 출동 뒤 대사(사건 · 연쇄 · 연료 · 관문)는 그 판 결산 화면에서 바로 (결산 숫자가 다 오른 뒤 · 증서 · 상환 명세서 · 뉴스가 닫힌 뒤)
-        // 💬 11-07 사장님 「출동 끝나고 나오는 대사가 늦게 · 틈을 두고 나와 방해」 → 결산 숫자를 기다리지 않고 결과 화면이 뜨자마자
+        // 💬 출동 뒤 대사(사건 · 연쇄 · 연료 · 관문)는 그 판 결산 화면에서 바로 — 조종실을 안 들르면 쌓였다가 한꺼번에 나온다 (사장님 10-25)
+        // 💬 결산 숫자를 기다리지 않고 결과 화면이 뜨자마자 (사장님 「출동 끝나고 나오는 대사가 늦게 · 틈을 두고 나와 방해」 11-07)
         bool DlgNow => !OfferUp && !hireOpen && openT < 0 && (flow == 2 && dlgWindow || flow == 1 && !RpMiniOn && !newsOpen && !loanOpen && !lottoOpen);
         /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 2 = 증권 탭 깜빡 · 0 = 없음</summary>
         int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done") ? 2 : 0;
@@ -212,33 +212,33 @@ namespace SalvageRun.Orbit
             StoryTick();
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
             if (dlgGap > 0) { dlgGap -= Time.unscaledDeltaTime; return; }
-            if (dlgId != null || tutId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen || lottoOpen || loanOpen) return;   // 10-19 Y1 설정 창 위에 대사가 겹쳐 떴다
+            if (dlgId != null || tutId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen || lottoOpen || loanOpen) return;   // 설정 · 복권 · 대출 창이 떠 있으면 기다린다
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
-                if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !OfferUp) && paidT <= 0 && !BillFxOn) { var p = dlgPend; dlgPend = null; DlgStart(p); }   // 10-31 dlgWindow 를 뺌 — 정비고에서 납부하고 돌아오면 창이 안 열려 여기서 멈춰 뒤 대사 · 상인 인사까지 다 막혔다
+                if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !OfferUp) && paidT <= 0 && !BillFxOn) { var p = dlgPend; dlgPend = null; DlgStart(p); }   // dlgWindow 는 안 본다 — 정비고에서 납부하고 돌아오면 창이 안 열려 뒤 대사까지 다 막힌다
                 return;
             }
             if (sim.M.won) { if (StorySeen("st1118_clean_return")) sim.CheckStoryNews(); DlgStart("st1118_clean_return"); return; }
             if (StoryPaidOff && !StorySeen("b15")) { DlgStart("b15"); return; }
-            sim.CheckStoryNews();   // 11-18 H 상태가 바뀐 뒤 공개 조건이 맞은 기사 (완납 대사 b15 전에는 안 부름 · 완납 기사가 대사를 앞서지 않게)
+            sim.CheckStoryNews();   // H 상태가 바뀐 뒤 공개 조건이 맞은 기사 (완납 대사 b15 전에는 안 부름 · 완납 기사가 대사를 앞서지 않게)
             if (StoryBay()) return;
             if (TutChain && sim.S.runs > 0) sim.M.flags.Remove("tour:chain");
-            else if (TutChain && flow == 2 && tutId == null && !OfferUp) { if (sim.M.flags.Contains("dlg:bay")) sim.M.flags.Remove("tour:chain"); else GoFlow(3); return; }   // 🎓 11-04 이어 보기 도중 껐다 켜면 조종실로 돌아와 설명 없이 출동할 수 있었다
-            if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터 (10-02)
+            else if (TutChain && flow == 2 && tutId == null && !OfferUp) { if (sim.M.flags.Contains("dlg:bay")) sim.M.flags.Remove("tour:chain"); else GoFlow(3); return; }   // 🎓 이어 보기 도중 껐다 켜도 설명 없이 출동하지 않게
+            if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
-            if (dlgId == null && DlgNow && sim.S.runs >= 2 && sim.HasGate) DlgStart("gate");   // 🛰 11-08 사장님 「관문 말하는 게 너무 늦어」 — 깰 수 있을 때(청구서 뒤)가 아니라 둘째 판 뒤에 (첫 판 뒤는 다른 설명이 많다)
-            if (dlgId == null && DlgNow && sim.Frontier >= 1) DlgStart("voy1");                          // 🚀 11-13 첫 관문을 깬 뒤 · 처음 한 번 (플래그 dlg:voy1)
+            if (dlgId == null && DlgNow && sim.S.runs >= 2 && sim.HasGate) DlgStart("gate");   // 🛰 관문 대사는 둘째 판 뒤에 (첫 판 뒤는 다른 설명이 많다) — 사장님 「관문 말하는 게 너무 늦어」 11-08
+            if (dlgId == null && DlgNow && sim.Frontier >= 1) DlgStart("voy1");                          // 🚀 첫 관문을 깬 뒤 · 처음 한 번 (플래그 dlg:voy1)
             if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 2) != 0) DlgStart("voy2");          // 첫 행성 도착
             if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 4) != 0) DlgStart("voy3");          // 둘째 행성 도착
-            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 (오래 한 저장에 「첫 출동 수고했어」가 떴다)   // 🧭 첫 출동 뒤 — 정비고부터
+            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 · 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId != null) return;
-            if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 10-31 정비고에서 신문을 열면 아래 flow 3 에 걸려 영영 안 나왔다
-            else if (flow == 3) { if (!sim.M.flags.Contains("dlg:bay")) TutStart("bay"); }   // 🎓 11-04 대사 5줄 → 직접 해 보는 튜토리얼   // 🧭 정비고 첫 설명 (10-19 소감 7)
+            if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 정비고에서 신문을 열어도 뜨게 (아래 flow 3 보다 먼저)
+            else if (flow == 3) { if (!sim.M.flags.Contains("dlg:bay")) TutStart("bay"); }   // 🎓 정비고 첫 설명 — 직접 해 보는 튜토리얼
             else if (flow == 5 && sim.S.merchant && sim.ShopOpen) DlgStart("shop");
         }
-        /// <summary>10-31 새 게임 — 지난 회사에서 밀린 대사 · 무전이 새 회사로 넘어오지 않게</summary>
+        /// <summary>새 게임 — 지난 회사에서 밀린 대사 · 무전이 새 회사로 넘어오지 않게</summary>
         public void DlgReset() { storyLive.Clear(); storyRun = null; storyBayRun = -1; storyHardRocket = false; dlgQueue.Clear(); dlgPend = null; dlgId = null; dlgGap = 0; dlgLog = false; radioPending = false; radioT = 0; radioLine = null; }
 
         bool StoryPaidOff => sim.S.bill >= SweepSim.Bills.Length && sim.S.debt <= 0 && sim.CampaignWorkComplete;
@@ -275,7 +275,7 @@ namespace SalvageRun.Orbit
                 string[] arrivals = { "st1118_earth", "voy2", "st1118_mars", "st1118_belt", "st1118_ceres", "st1118_jupiter", "st1118_europa", "st1118_saturn", "st1118_titan", "st1118_uranus", "st1118_neptune", "st1118_kuiper", "st1118_oort", "st1118_heliopause", "st1118_interstellar" };
                 if (r.legNext < 0 && sim.Rank >= 0 && sim.Rank < arrivals.Length && (sim.M.company <= 1 || sim.Rank > 0)) StoryObserve(arrivals[sim.Rank], true);
                 if (sim.GateJunk != null && sim.Rank >= 0 && sim.Rank < 14) StoryObserve("st1118_gate" + sim.Rank.ToString("00"), true);
-                StoryObserve("st1118_first_shield", sim.M.company <= 1 && sim.S.runs >= 3 && sim.Rank == 0 && sim.GateJunk != null && sim.GateReady);   // 🧾 11-19 방어막 없음 — 첫 관문 노리는 법
+                StoryObserve("st1118_first_shield", sim.M.company <= 1 && sim.S.runs >= 3 && sim.Rank == 0 && sim.GateJunk != null && sim.GateReady);   // 🧾 방어막 없음 — 첫 관문 노리는 법
                 foreach (var j in r.junk)
                 {
                     if (j.dead || j.fade < 0.3) continue;
@@ -320,7 +320,7 @@ namespace SalvageRun.Orbit
                 double minutes = (sim.M.playSeconds - sim.S.startedAt) / 60;
                 if (sim.S.bill == 0 && storyHardRocket && !StorySeen("st1118_small_target")) id = "st1118_small_target";
                 else if (StorySeen("st1118_rover") && !StorySeen("st1118_rover_bay")) id = "st1118_rover_bay";
-                else if (sim.S.bill == 0 && sim.ZoneOpen >= 1 && !StorySeen("st1118_form_tease")) id = "st1118_form_tease";   // 🧾 11-19 할부 1차 전 · 달
+                else if (sim.S.bill == 0 && sim.ZoneOpen >= 1 && !StorySeen("st1118_form_tease")) id = "st1118_form_tease";   // 🧾 할부 1차 전 · 달
                 else if (minutes >= 12 && !StorySeen("st1118_form_condition")) id = "st1118_form_condition";
                 else if (minutes >= 8 && sim.S.bill == 0 && !StorySeen("st1118_one_run")) id = "st1118_one_run";
             }
@@ -335,7 +335,7 @@ namespace SalvageRun.Orbit
             var lines = Scenes[dlgId];
             string t = DlgTextOf(lines[dlgI]);
             if (dlgShown < DlgLen(t)) { dlgShown += dt * 32; var vis = t.Replace("*", ""); int ci = Mathf.Clamp(Mathf.FloorToInt(dlgShown), 0, vis.Length - 1); if (!char.IsWhiteSpace(vis[ci])) TalkBlip(DlgWhoOf(lines[dlgI])); } else dlgFullT += dt;
-            if (dlgAge < 0.6f) return true;                                    // 방에 들어온 그 클릭이 첫 줄을 넘기지 않게 (10-25 0.25 → 0.6 · 쏘던 연타가 이어졌다)
+            if (dlgAge < 0.6f) return true;                                    // 방에 들어온 그 클릭이 첫 줄을 넘기지 않게 (0.6초 — 쏘던 연타가 이어진다)
             bool adv = false;
             if (kb != null)
             {
@@ -347,7 +347,7 @@ namespace SalvageRun.Orbit
             {
                 var mp = ms.position.ReadValue(); var gp = new Vector2(mp.x / scale, (Screen.height - mp.y) / scale - oy);
                 if (ms.leftButton.wasPressedThisFrame)
-                {   // 10-25 「누르고 있으면 빨리」 뺐다 — 쏘던 손 그대로 대사가 몰아서 넘어갔다 · 한 번 누를 때 한 줄
+                {   // 한 번 누를 때 한 줄 (누르고 있으면 빨리 없음 — 쏘던 손 그대로 대사가 몰아서 넘어간다)
                     if (dlgSkipR.Contains(gp)) { OrbitSfx.Play("tick", 0.5f); DlgEnd(); return true; }
                     if (dlgLogR.Contains(gp)) { dlgLog = !dlgLog; OrbitSfx.Play("tick", 0.4f); return true; }
                     adv = true;
@@ -364,7 +364,7 @@ namespace SalvageRun.Orbit
             var lines = Scenes[dlgId];
             int total = DlgLen(DlgTextOf(lines[dlgI]));
             if (dlgShown < total) { dlgShown = total; dlgFullT = 0; return; }
-            if (dlgFullT < 0.35f) return;                                      // 다 보인 줄은 잠깐은 머문다 — 두 번 빨리 눌러 한 줄을 못 읽고 지나갔다
+            if (dlgFullT < 0.35f) return;                                      // 다 보인 줄은 잠깐은 머문다 — 두 번 빨리 눌러 한 줄을 못 읽고 지나가지 않게
             dlgI++; dlgShown = 0; dlgFullT = 0;
             if (dlgI >= lines.Length) DlgEnd();
             else OrbitSfx.Play("tick", 0.35f, 0.02f, 0f);
@@ -387,7 +387,7 @@ namespace SalvageRun.Orbit
             dlgText.normal.textColor = new Color(0.91f, 0.93f, 0.95f);
 
             // 뒤를 조금 어둡게 — 아래로 갈수록 진하게
-            if (dlgShade == null)   // 10-26 띠 12개를 1px 겹쳐 그려 겹친 줄이 가로줄로 보였다 → 한 장 그러데이션
+            if (dlgShade == null)   // 한 장 그러데이션 — 띠를 겹쳐 그리면 겹친 줄이 가로줄로 보인다
             {
                 dlgShade = new Texture2D(1, 64, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
                 for (int y = 0; y < 64; y++) dlgShade.SetPixel(0, y, new Color(1, 1, 1, 0.22f + 0.55f * (1 - y / 63f)));
@@ -396,7 +396,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.02f, 0.03f, 0.05f, 1); GUI.DrawTexture(new Rect(0, 0, vw, RefH), dlgShade);
             float bw = Mathf.Min(900, vw - 40), bh = 132, bx = vw / 2 - bw / 2, by = RefH - bh - 16;
             var box = new Rect(bx, by, bw, bh);
-            if (Event.current.type == EventType.Repaint) ScreenOverlay.CalmHere(box);   // 🖥 11-09 대사창 안쪽은 CRT 줄을 약하게
+            if (Event.current.type == EventType.Repaint) ScreenOverlay.CalmHere(box);   // 🖥 대사창 안쪽은 CRT 줄을 약하게
 
             // 초상화 — 상자 위 왼쪽에 걸쳐 선다 · 말하는 동안 살짝 들썩 (서 기자는 입도 움직인다)
             var face = DlgFace(w, talking ? Mathf.FloorToInt(Time.unscaledTime * 7) % 2 : 0);
@@ -419,12 +419,12 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(box.xMax - 40, by + bh - 30, 24, 24), "<size=16><color=" + w.hex + ">▼</color></size>", center);
 
             // 기록 · 건너뛰기
-            dlgLogR = new Rect(box.xMax - 190, by + bh - 28, 60, 22); dlgSkipR = new Rect(box.xMax - 130, by + bh - 28, 90, 22);   // 11-01 창 위에 떠서 뒤 판에 걸쳤다 — 창 안 아래 줄로
-            Lbl(dlgLogR, "<size=11><color=#8a93a3>" + (dlgLog ? Loc.T("기록 닫기") : Loc.T("기록")) + "</color></size>", center);   // 11-09 두 줄 그리려고 매번 배열을 만들던 것 → 바로 두 번
+            dlgLogR = new Rect(box.xMax - 190, by + bh - 28, 60, 22); dlgSkipR = new Rect(box.xMax - 130, by + bh - 28, 90, 22);   // 창 안 아래 줄로 (창 위에 뜨면 뒤 판에 걸친다)
+            Lbl(dlgLogR, "<size=11><color=#8a93a3>" + (dlgLog ? Loc.T("기록 닫기") : Loc.T("기록")) + "</color></size>", center);   // 두 줄을 바로 두 번 그린다 (배열 없이)
             Lbl(dlgSkipR, "<size=11><color=#8a93a3>" + Loc.T("건너뛰기 ▸▸") + "</color></size>", center);
             if (dlgLog)
             {
-                var lr = new Rect(bx + 152, 60, Mathf.Min(720, bw - 152), by - 110);   // 10-26 가운데(vw/2-360)였을 때 왼쪽 아래 모서리가 초상화 얼굴을 덮었다 — 초상화 오른쪽부터
+                var lr = new Rect(bx + 152, 60, Mathf.Min(720, bw - 152), by - 110);   // 초상화 오른쪽부터 (가운데면 초상화 얼굴을 덮는다)
                 GUI.color = new Color(0.03f, 0.04f, 0.06f, 0.97f); GUI.DrawTexture(lr, white); Frame(lr, new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
                 Lbl(new Rect(lr.x + 18, lr.y + 10, 400, 20), Loc.T("<size=12><color=#8a93a3>기록 · 이 장면에서 지나간 대사 · 누르면 닫힘</color></size>"), label);
                 var sb = new System.Text.StringBuilder();

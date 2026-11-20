@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 보관함 가득 — 새 장비 대기 · 분해 · 포기 (11-21 SweepHudGear.cs 에서 나눔)
+    // 🎒 보관함 가득 — 새 장비 대기 · 분해 · 포기
     public partial class SweepHud
     {
         // ───────────────────────── 보관함 가득 — 새 장비가 기다림 · 골라 분해하면 들어옴

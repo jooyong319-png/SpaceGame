@@ -3,20 +3,20 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🔫 11-05 새 보조 무기 그림 · 소리 — 궤도 포격 · 전자 채찍 · 홀로 포대
+    // 🔫 보조 무기 그림 · 소리 — 궤도 포격 · 전자 채찍 · 홀로 포대
     public partial class SweepGame
     {
         static readonly Color WhipCol = new Color(0.62f, 0.85f, 1f);
 
-        // 11-06 사장님 「떨어지는 것 · 채찍 이펙트 개선」 — 매 프레임 움직이는 포탄 · 휘어 나가는 채찍
+        // 매 프레임 움직이는 포탄 · 휘어 나가는 채찍 (사장님 「떨어지는 것 · 채찍 이펙트 개선」 11-06)
         class SkyShot { public Vector3 at, top, dir; public float R, delay, t; public bool hit; }
         class Lash { public double cx, cy; public float rad, a0, span, t, passT; public int passes, cracked; }
         readonly System.Collections.Generic.List<SkyShot> skyShots = new System.Collections.Generic.List<SkyShot>();
         readonly System.Collections.Generic.List<Lash> lashes = new System.Collections.Generic.List<Lash>();
         const float LashTail = 0.55f;
-        // ☄ 11-15 사장님 「포격 이펙트 이미지가 애매하다」 → 궤도 철갑탄 (PM · GPT ②안) — 60fps 기준 예고 24 · 낙하 12 · 착탄 6 · 잔상 8 프레임
+        // ☄ 궤도 철갑탄 — 60fps 기준 예고 24 · 낙하 12 · 착탄 6 · 잔상 8 프레임 (사장님 「포격 이펙트 이미지가 애매하다」 11-15)
         const float OrbFallT = 0.2f, OrbFlashT = 0.1f, OrbRingT = 0.05f, SkyAfter = 0.234f;
-        // 🖼 그림 — 철갑탄(67x18 · 오른쪽 촉 · 11-15 2차 1.2배) 2장 · 십자 과녁 56/48/40/32px 4장 · 착탄 섬광 64x40 3장 · 전기 타격
+        // 🖼 그림 — 철갑탄(67x18 · 오른쪽 촉) 2장 · 십자 과녁 56/48/40/32px 4장 · 착탄 섬광 64x40 3장 · 전기 타격
         static Sprite[] orbAp, orbCross, orbFlash, whipZap;
         static int[] Seq(int n) { var a = new int[n]; for (int i = 0; i < n; i++) a[i] = i; return a; }
         void EnsureWeaponArt() { if (orbAp != null) return; orbAp = LoadAnim("orbap", Seq(2)); orbCross = LoadAnim("orbcross", Seq(4)); orbFlash = LoadAnim("orbflash", Seq(3)); whipZap = LoadAnim("whipzap", Seq(9)); }
@@ -66,7 +66,7 @@ namespace SalvageRun.Orbit
                 if (!o.hit) { o.hit = true; ShotImpact(o, u); }
                 float at = o.t - o.delay;
                 if (at >= SkyAfter) { skyShots.RemoveAt(i); continue; }
-                if (at < OrbRingT) OrbOctagon(o.at, o.R, 2f * u, new Color(1f, 0.62f, 0.32f, at < OrbRingT * 0.67f ? 0.6f : 0.35f), life);   // 실제 폭발 범위 — 옅은 주황 팔각 테두리 3프레임 · 섬광보다 어둡게 (11-15 2차)
+                if (at < OrbRingT) OrbOctagon(o.at, o.R, 2f * u, new Color(1f, 0.62f, 0.32f, at < OrbRingT * 0.67f ? 0.6f : 0.35f), life);   // 실제 폭발 범위 — 옅은 주황 팔각 테두리 3프레임 · 섬광보다 어둡게
                 if (at >= OrbFlashT)
                 {   // 잔상 — 탄도 방향 짧은 선이 착탄점 쪽으로 줄어든다
                     float a = (at - OrbFlashT) / (SkyAfter - OrbFlashT), len = 30f * u * (1 - a);
@@ -191,7 +191,7 @@ namespace SalvageRun.Orbit
             }
         }
 
-        // 🛰 11-15 사장님 「포탑 외형 별로」 → 투사 포대 (GPT 1안 구조 · 색은 홀로 초록 유지) — 투사기 · 끊긴 기둥 · 속 빈 와이어 포탑 · 스캔 막대로 켜짐/꺼짐 · 곧은 예광선
+        // 🛰 투사 포대 (색은 홀로 초록) — 투사기 · 끊긴 기둥 · 속 빈 와이어 포탑 · 스캔 막대로 켜짐/꺼짐 · 곧은 예광선 (사장님 「포탑 외형 별로」 11-15)
         //    그림 48x48 (시안 1px = OrbU) · 몸체 4방향 0/45/90/-45° (왼쪽은 뒤집기) · 등장 5장 x 4방향 (사라짐은 거꾸로) · 포구 섬광 3장
         static Sprite[] hlBody, hlIn, hlFlash;
         static readonly Vector2[] HlTip = { new Vector2(19, 3), new Vector2(13, 17), new Vector2(-1, 23), new Vector2(13, -11) };   // 포구 — 그림 가운데에서 (y 위)
@@ -218,7 +218,7 @@ namespace SalvageRun.Orbit
         void HoloTracer(Vector3 from, Vector3 to, bool main)
         {
             float u = OrbU * 1.5f;
-            var a = Add(pixel, from, 0.05f, main ? HlLine : new Color(HlLine.r, HlLine.g, HlLine.b, 0.7f), 8, 0.08f);   // 보조 줄기는 30% 어둡게 (GPT · 밝은 심은 주 줄기와 포구에만) a.a = from; a.b = to; a.size = (main ? 3 : 2) * u; a.sr.sortingOrder = 112;
+            var a = Add(pixel, from, 0.05f, main ? HlLine : new Color(HlLine.r, HlLine.g, HlLine.b, 0.7f), 8, 0.08f);   // 보조 줄기는 30% 어둡게 (밝은 심은 주 줄기와 포구에만)
             if (main) { var c = Add(pixel, from, 0.05f, HlCore, 8, 0.08f); c.a = from; c.b = to; c.size = u; c.sr.sortingOrder = 113; }
             if (hlFlash != null) PlaySeq(main ? new[] { hlFlash[1], hlFlash[2] } : new[] { hlFlash[2] }, to, 9 * u, main ? 0.1f : 0.06f, 0, 113);
         }

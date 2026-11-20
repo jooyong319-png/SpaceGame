@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🎵 배경음 — 효과음처럼 음원 파일 없이 코드로 합성한다 (09-25 사장님 「다 괜찮은데」 · 시안 https://claude.ai/artifact/X6wDBDgffM3ywsfvojuYez).
+    /// 🎵 배경음 — 효과음처럼 음원 파일 없이 코드로 합성한다 (사장님 「다 괜찮은데」 09-25 · 시안 https://claude.ai/artifact/X6wDBDgffM3ywsfvojuYez).
     /// 여섯 곡을 켤 때 뒤 스레드에서 한 번 만들어 두고, 곡이 바뀌면 1.2초 겹쳐 넘긴다.
     /// ⚠️ 만든 쪽(Claude)은 소리를 못 듣는다 — 음색 · 크기는 사장님이 들어 보고 정하신다. 곡 데이터는 아래 Tracks.
     /// </summary>
@@ -107,7 +107,7 @@ namespace SalvageRun.Orbit
             int dl = (int)(.33 * Rate); var line = new float[dl]; int w = 0; var wet = new float[len];
             for (int pass = 0; pass < 2; pass++)
                 for (int i = 0; i < len; i++) { float d = line[w]; line[w] = buf[i] + d * .28f; w = (w + 1) % dl; if (pass == 1) wet[i] = d * .22f; }
-            // 🎚 크기 맞춤 (09-25 측정: 곡마다 평균 0.004~0.010 — 효과음 0.22 보다 30dB 작아 출동 중엔 안 들렸다)
+            // 🎚 크기 맞춤 — 합성한 그대로는 효과음보다 30dB 작아 출동 중엔 안 들린다
             //    곡마다 평균(RMS)을 목표로 올리고, 봉우리는 tanh 로 부드럽게 눌러 찢어지지 않게
             double ss = 0; for (int i = 0; i < len; i++) { buf[i] += wet[i]; ss += buf[i] * buf[i]; }
             float rms = (float)Math.Sqrt(ss / Math.Max(1, len)), target = Target.TryGetValue(tr.id, out var tg) ? tg : .08f;

@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 11-20 장비 작업 — 강화(+0 → +10 · 실패는 돈만) · 돌파(+10 → 윗등급 + 효과 줄) · 재련(줄 하나 다시 굴림 · 옛 값 유지 가능) · 합성(같은 등급 3~5 → 확률로 윗등급)
+    // 장비 작업 — 강화(+0 → +10 · 실패는 돈만) · 돌파(+10 → 윗등급 + 효과 줄) · 재련(줄 하나 다시 굴림 · 옛 값 유지 가능) · 합성(같은 등급 3~5 → 확률로 윗등급)
     public partial class SweepHud
     {
         string gfxKind; float gfxT0; bool gfxBlock, gfxOk; GearItem gfxItem; readonly List<GearItem> gfxMats = new List<GearItem>();

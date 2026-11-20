@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 장비 카드 그리기 — 큰 카드 · 작은 카드 (11-21 SweepHudGear.cs 에서 나눔)
+    // 🎒 장비 카드 그리기 — 큰 카드 · 작은 카드
     public partial class SweepHud
     {
         // ───────────────────────── 카드 (등급 테두리 · 아이콘 · 위력 큰 숫자 · +N · 효과 줄 · 출처 행성)

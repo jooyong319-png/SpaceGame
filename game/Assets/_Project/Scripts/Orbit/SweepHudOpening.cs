@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    /// <summary>🌱 10-27 사장님 「계약하고 시작할 때 정비고 가운데 스킬을 사는 느낌 · 사방으로 쫙」 — 시안 https://claude.ai/artifact/3S2FUkdU24Qm3P2DJpeRSp A안.
+    /// <summary>🌱 계약하고 시작할 때 트리가 사방으로 켜지는 연출 (사장님 「계약하고 시작할 때 정비고 가운데 스킬을 사는 느낌 · 사방으로 쫙」 10-27 · 시안 https://claude.ai/artifact/3S2FUkdU24Qm3P2DJpeRSp A안).
     /// 도장 뒤 계약서가 닫히면 청소선 칸을 「구매」하고, 빛이 줄기를 따라 바깥으로 번지며 트리 전체가 켜진다 (약 4.6초 · 누르면 건너뜀).
     /// 게임 시간은 건드리지 않는다 — 조종실 위에 그리기만 (멈칫 · 슬로모션 없음).</summary>
     public partial class SweepHud
@@ -20,8 +20,8 @@ namespace SalvageRun.Orbit
             if (gtiles == null) BuildGraph();
             int n = gtiles.Count;
             var kids = new List<int>[n]; int root = -1;
-            openIn = new bool[n];   // 11-07 사장님 「처음 스킬 열리는 애니 이상함」 — 회로 배치에선 트리 전체가 화면 밖으로 사선을 그었다 → 행성 칸 · 은퇴 칸 · 치워 둔 자리(x 100 밖)는 빼고 · 직각 선 · 칩 가운데 (11-09 주석을 코드에 맞춤 · 안 쓰던 zo 삭제)
-            for (int i = 0; i < n; i++) openIn[i] = gtiles[i].stat < 0 || !SweepSim.Nodes[gtiles[i].stat].id.StartsWith("p_") && !SweepSim.Retired(gtiles[i].stat) && Mathf.Abs(gtiles[i].cell.x) < 100;   // x 300~ 은 치워 둔 자리 (★ 연타 장인 등)   // 11-07 사장님 「스킬 전체를 보여 줘야」 → 행성 구역 상관없이 트리 전체 (선은 직각이라 사선 문제 없음)   // 행성 칸은 그림이 없어 빈 네모로 보였다
+            openIn = new bool[n];   // 행성 칸 · 은퇴 칸 · 치워 둔 자리(x 100 밖)는 빼고 · 직각 선 · 칩 가운데 (사장님 「처음 스킬 열리는 애니 이상함」 11-07)
+            for (int i = 0; i < n; i++) openIn[i] = gtiles[i].stat < 0 || !SweepSim.Nodes[gtiles[i].stat].id.StartsWith("p_") && !SweepSim.Retired(gtiles[i].stat) && Mathf.Abs(gtiles[i].cell.x) < 100;   // 행성 구역 상관없이 트리 전체 (사장님 「스킬 전체를 보여 줘야」 11-07) · 행성 칸은 그림이 없어 뺌 · x 300~ 은 치워 둔 자리
             for (int i = 0; i < n; i++) { if (gtiles[i].stat < 0) root = i; if (gtiles[i].lpar >= 0 && openIn[i] && openIn[gtiles[i].lpar]) (kids[gtiles[i].lpar] ??= new List<int>()).Add(i); }
             openDepth = new int[n]; for (int i = 0; i < n; i++) openDepth[i] = -1;
             int maxD = 1;
@@ -70,7 +70,7 @@ namespace SalvageRun.Orbit
                 float k = (t - (Lit(i) - openStep)) / openStep;
                 if (k <= 0) continue;
                 Color c = VisCol(SweepSim.Nodes[g.stat].id);
-                float glow = k < 1 ? 1 : Mathf.Max(0.5f, 1 - (t - Lit(i)) * 0.9f) * (1 - fade * 0.25f);   // 11-07 사장님 「왜 스킬끼리 안 이어져 있음」 — 끝에 선이 5%까지 꺼져 칸만 떠 보였다 → 반은 남긴다
+                float glow = k < 1 ? 1 : Mathf.Max(0.5f, 1 - (t - Lit(i)) * 0.9f) * (1 - fade * 0.25f);   // 끝나도 선은 반은 남긴다 — 다 꺼지면 칸만 떠 보인다 (사장님 「왜 스킬끼리 안 이어져 있음」 11-07)
                 var wp = WirePath(gtiles[g.lpar].cell, g.cell, gtiles[g.lpar].stat < 0);   // ⚡ 정비소와 같은 직각 회로 선
                 float tot = 0; for (int q = 1; q < wp.Count; q++) tot += (wp[q] - wp[q - 1]).magnitude;
                 float want = tot * Mathf.Min(1, k); Vector2 m = P(wp[0]);

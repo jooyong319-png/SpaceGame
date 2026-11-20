@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 📍 10-10 출동 중 사건 — 「무슨 일이 일어난 줄도 모르겠다」(사장님). 시안 https://claude.ai/artifact/GD3vDhbo6FBPdUbV3kdkCj
+    /// 📍 출동 중 사건 — 무슨 일이 일어나는지 보이게 (사장님 「무슨 일이 일어난 줄도 모르겠다」 10-10). 시안 https://claude.ai/artifact/GD3vDhbo6FBPdUbV3kdkCj
     /// ① 2초 전: 화면 위 사선 띠 + 큰 이름 + 한 줄 설명 + 카운트다운, 나올 자리에 점선 표적
     /// ② 발생: 그 자리에 실선 표적 · 꺾쇠 · 이름표 + 그쪽 가장자리 빛
     /// ③ 빨강 = 위험 · 기회(충돌 · 폭풍 · 대충돌), 노랑 = 놓치면 손해(보급선 · 금고 호송대 · 떠돌이 소행성)
@@ -24,8 +24,8 @@ namespace SalvageRun.Orbit
 
         public void EventWarn(int ev, double x, double y, double rad, string text)
         {
-            evWarnEv = ev; evWarnT = evWarnDur = sim.Part("foresee") > 0 ? 5.2f : 2.2f;   // 📡 사건 예보기 — 띠도 5초 (10-20)
-            var parts = (text ?? "").Split('\n'); evWarnName = parts[0]; evWarnHint = parts.Length > 1 ? parts[1] : ""; if (ev == 4 && !sim.DetOn) evWarnHint = Loc.T("오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄");   /* 🗣 11-04 폭탄 위성은 「기폭 장치」 칸을 사야 나온다 */
+            evWarnEv = ev; evWarnT = evWarnDur = sim.Part("foresee") > 0 ? 5.2f : 2.2f;   // 📡 사건 예보기 — 띠도 5초
+            var parts = (text ?? "").Split('\n'); evWarnName = parts[0]; evWarnHint = parts.Length > 1 ? parts[1] : ""; if (ev == 4 && !sim.DetOn) evWarnHint = Loc.T("오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄");   /* 🗣 폭탄 위성은 「기폭 장치」 칸을 사야 나온다 */
             evWarnPos = new Vector2((float)x, (float)y); evWarnR = (float)rad;
             actEv = ev; actWarnAt = Time.unscaledTime; actWarnSim = (float)sim.R.t; actPos = evWarnPos; actR = evWarnR;   // 🎬 등장 시작
             OrbitSfx.Play(ev == 0 || ev == 3 ? "grab" : "danger", 0.9f);
@@ -35,13 +35,13 @@ namespace SalvageRun.Orbit
             evGoEv = ev; evGoT = 1.8f; evGoName = name; evGoArrow = ev == 2 ? "◀" : null; evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad;
             if (actEv != ev) { actEv = ev; actWarnAt = Time.unscaledTime - 2f; actWarnSim = (float)sim.R.t - 2f; actPos = evGoPos; actR = evGoR; }
             actGoAt = Time.unscaledTime; actGoSim = (float)sim.R.t;
-            if (ev == 2) wreckSim = (float)sim.R.t;                              // 🌪 11-07 화물선은 사건 표시와 따로 — 다른 사건이 오면 배가 중간에 사라졌다
+            if (ev == 2) wreckSim = (float)sim.R.t;                              // 🌪 화물선은 사건 표시와 따로 — 다른 사건이 와도 배가 끝까지 지나간다
             if (evWarnEv == ev) evWarnT = Mathf.Min(evWarnT, 0.25f);                 // 띠는 접혀 들어간다
             OrbitSfx.Play(ev == 0 || ev == 3 ? "supply" : "blast", 1f);
             if (ev != 0 && ev != 3) OrbitSfx.Play("collide", 0.8f);
         }
         /// <summary>호송대처럼 발생 순간에야 자리가 정해지는 것</summary>
-        public void EventAt(double x, double y, double rad, string arrow) { int dir = arrow == "◀" ? -1 : 1; tugs.Add(((float)sim.R.t, new Vector2(dir > 0 ? -30 : 990, (float)y), dir, evGoEv == 0)); if (evGoEv == 0 && sim.Lv("s_tanker") >= 3) tugs.Add(((float)sim.R.t, new Vector2((dir > 0 ? -30 : 990) - dir * 260, (float)y + 60), dir, true));   /* 11-04 3단계 「셔틀 두 대」 — 연료통만 두 줄이고 셔틀은 한 대였다 */ if (tugs.Count > 6) tugs.RemoveAt(0); evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad; evGoT = Mathf.Max(evGoT, 1.8f); evGoArrow = arrow; }
+        public void EventAt(double x, double y, double rad, string arrow) { int dir = arrow == "◀" ? -1 : 1; tugs.Add(((float)sim.R.t, new Vector2(dir > 0 ? -30 : 990, (float)y), dir, evGoEv == 0)); if (evGoEv == 0 && sim.Lv("s_tanker") >= 3) tugs.Add(((float)sim.R.t, new Vector2((dir > 0 ? -30 : 990) - dir * 260, (float)y + 60), dir, true));   /* 3단계 「셔틀 두 대」 */ if (tugs.Count > 6) tugs.RemoveAt(0); evGoPos = new Vector2((float)x, (float)y); evGoR = (float)rad; evGoT = Mathf.Max(evGoT, 1.8f); evGoArrow = arrow; }
         /// <summary>떠돌이 소행성 · 운석 — 작은 표적 하나</summary>
         public void MarkAt(double x, double y, double rad, Color c, string label)
         {
@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
             if (evMarks.Count > 6) evMarks.RemoveAt(0);
         }
         float wreckSim = -99;
-        /// <summary>🌪 난파 화물선 — 오른쪽 밖에서 왼쪽 밖까지 · 잔해 위 층(107)에 (11-07 사장님 「레이어 문제 · 가다가 슥 없어짐」)</summary>
+        /// <summary>🌪 난파 화물선 — 오른쪽 밖에서 왼쪽 밖까지 · 잔해 위 층(107)에 (사장님 「레이어 문제 · 가다가 슥 없어짐」 11-07)</summary>
         void WreckFx(float now)
         {
             if (wreckSim < -50 || sim.R == null) return;
@@ -91,7 +91,7 @@ namespace SalvageRun.Orbit
         static Texture2D MakeHex(int n)
         {
             var t = new Texture2D(n, n) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Point }; var px = new Color[n * n];
-            float R = (n / 2f - 2) * 0.8660254f;                                     // 10-31 위아래 변까지 잰 거리라 좌우 꼭짓점(R ÷ 0.866)이 그림 밖으로 잘렸다
+            float R = (n / 2f - 2) * 0.8660254f;                                     // 좌우 꼭짓점(R ÷ 0.866)까지 그림 안에 들게
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
             {
                 float dx = Mathf.Abs(x - n / 2f + 0.5f), dy = Mathf.Abs(y - n / 2f + 0.5f);
@@ -105,14 +105,14 @@ namespace SalvageRun.Orbit
                         float s = 12, q = (x * 0.57735f - y / 3f) / s * 2, r2 = y * 2f / 3f / s * 2;
                         float fq = q - Mathf.Floor(q), fr = r2 - Mathf.Floor(r2), fs = (-q - r2) - Mathf.Floor(-q - r2);
                         bool line = fq < 0.08f || fr < 0.08f || fs < 0.08f;
-                        a = (line ? 0.2f : 0.04f) * Mathf.Lerp(0.35f, 1f, hd / R);   // 10-29 GPT 「안쪽 격자가 밝아 관문 그림을 가린다」 — 0.45/0.07 → 0.2/0.04 (테두리는 그대로)
+                        a = (line ? 0.2f : 0.04f) * Mathf.Lerp(0.35f, 1f, hd / R);   // 안쪽 격자는 옅게 — 관문 그림을 가리지 않게 (테두리는 진하게)
                     }
                 }
                 px[y * n + x] = new Color(1, 1, 1, a);
             }
             t.SetPixels(px); t.Apply(); return t;
         }
-        /// <summary>표적 — 예고는 점선 고리 + 퍼지는 물결 · 발생은 고리 없이 굵은 꺾쇠 넷 · 둘 다 꺾쇠 넷 + 바탕 빛 (11-09 주석을 그림에 맞춤)</summary>
+        /// <summary>표적 — 예고는 점선 고리 + 퍼지는 물결 · 발생은 고리 없이 굵은 꺾쇠 넷 · 둘 다 꺾쇠 넷 + 바탕 빛</summary>
         void DrawTarget(Vector2 g, float rGui, Color c, bool dashed, float a, string label)
         {
             float pulse = 1 + 0.06f * Mathf.Sin(Time.unscaledTime * 9);
@@ -121,12 +121,12 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(c.r, c.g, c.b, (dashed ? 0.1f : 0.2f) * a); GUI.DrawTexture(new Rect(g.x - r - 14, g.y - r - 14, r * 2 + 28, r * 2 + 28), texDisc);   // 은은한 바탕 빛
             GUI.color = new Color(c.r, c.g, c.b, a);
             if (dashed)
-            {   // 🔔 10-17 시안 A — 예고는 점선 + 밖으로 퍼지는 물결 (곧 무언가 온다)
+            {   // 🔔 예고는 점선 + 밖으로 퍼지는 물결 (곧 무언가 온다)
                 GUI.DrawTexture(rr, texDash);
                 for (int w = 0; w < 2; w++) { float ph = Mathf.Repeat(Time.unscaledTime / 1.4f + w * 0.5f, 1f), rw = r * (0.8f + 0.6f * ph); GUI.color = new Color(c.r, c.g, c.b, a * 0.5f * (1 - ph)); GUI.DrawTexture(new Rect(g.x - rw, g.y - rw, rw * 2, rw * 2), texRing); }
                 GUI.color = new Color(c.r, c.g, c.b, a);
             }
-            // 발생(금고 호송대 · 사고 자리)은 동그라미 없이 굵은 꺾쇠 넷 — 「조준 중」 (10-17 시안 A)
+            // 발생(금고 호송대 · 사고 자리)은 동그라미 없이 굵은 꺾쇠 넷 — 「조준 중」
             float k = r * (dashed ? 0.78f : 0.9f), L = Mathf.Max(8, r * (dashed ? 0.22f : 0.3f)), th = dashed ? 2 : 4;
             for (int sx = -1; sx <= 1; sx += 2) for (int sy = -1; sy <= 1; sy += 2)
             {
@@ -138,7 +138,7 @@ namespace SalvageRun.Orbit
             {
                 string t = "<size=22><b>" + label + "</b></size>"; float w = pop.CalcSize(new GUIContent(t)).x + 20;
                 var lb = new Rect(Mathf.Clamp(g.x - w / 2, 4, vw - w - 4), Mathf.Max(34, g.y - r - 40), w, 32);
-                if (lb.Overlaps(new Rect(vw - 150, 38, 138, 86))) lb.x = Mathf.Max(4, vw - 156 - w);   // 11-01 오른쪽 위 연쇄 계기를 덮었다
+                if (lb.Overlaps(new Rect(vw - 150, 38, 138, 86))) lb.x = Mathf.Max(4, vw - 156 - w);   // 오른쪽 위 연쇄 계기를 덮지 않게
                 GUI.color = new Color(0.04f, 0.02f, 0.03f, 0.85f * a); GUI.DrawTexture(lb, white);
                 GUI.color = Color.white; Frame(lb, new Color(c.r, c.g, c.b, a), 2);
                 pop.fontSize = 22; pop.normal.textColor = new Color(c.r, c.g, c.b, a); Lbl(lb, t, pop);
@@ -146,10 +146,10 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
 
-        // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것
+        // ───────────────────────────────── 🎬 사건마다 등장하는 것 (사장님 「뭐가 나온다 하면 진짜 뭐가 나와야」 10-10)
         // 충돌 · 대충돌 = 있는 잔해 그림 둘이 다가와 부딪쳐 폭발 · 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 호송대 = 예인선이 앞장
         static Texture2D[] exTex, blastTex; static Texture2D tShuttle, tWreck, tTug, tSatA, tSatB, tStation, tBig;
-        float actGoSim, actWarnSim; float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; readonly List<(float at, Vector2 start, int dir, bool fuel)> tugs = new List<(float, Vector2, int, bool)>();   // 10-29 사장님 「호송선 지나가던 중 하나 더 나오면 가던 게 사라짐」 — 한 대만 기억해 새 것이 덮었다 → 여러 대
+        float actGoSim, actWarnSim; float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float actR; readonly List<(float at, Vector2 start, int dir, bool fuel)> tugs = new List<(float, Vector2, int, bool)>();   // 여러 대 — 지나가던 호송선이 새 것에 덮이지 않게 (사장님 「호송선 지나가던 중 하나 더 나오면 가던 게 사라짐」 10-29)
         bool TugOn { get { foreach (var g in tugs) if (sim.R.t - g.at < 7f) return true; return false; } }
         static Texture2D LoadTex(string p) => Resources.Load<Texture2D>(p);
         void EnsureActTex()
@@ -164,7 +164,7 @@ namespace SalvageRun.Orbit
         void ActSprite(Texture2D t, Vector2 p, float size, bool flip, float a)
         {
             if (t == null || a <= 0.01f) return;
-            if (!actWorld) return;   // 🥞 11-04 세계 층으로 — 글자 층에 그리면 조준점 · 탄 · 폭발 · 잔해를 전부 덮었다
+            if (!actWorld) return;   // 🥞 세계 층으로 — 글자 층에 그리면 조준점 · 탄 · 폭발 · 잔해를 전부 덮는다
             if (!actSpr.TryGetValue(t, out var sp)) { sp = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), t.width, 0, SpriteMeshType.FullRect); actSpr[t] = sp; }
             if (actSprN >= actPool.Count) { var go = new GameObject("act"); go.transform.SetParent(game.transform); actPool.Add(go.AddComponent<SpriteRenderer>()); }
             var sr = actPool[actSprN++]; Vector3 wp = game.PxToWorld(p.x, p.y); float ws = Mathf.Abs(game.PxToWorld(p.x + size, p.y).x - wp.x);
@@ -193,7 +193,7 @@ namespace SalvageRun.Orbit
         void EventActors()
         {
             EnsureActTex();
-            float now = Time.unscaledTime, tw = (float)sim.R.t - actWarnSim, tg = (float)sim.R.t - actGoSim;   // 11-04 게임 시간 — 창 밖으로 나가 판이 멈추면 사건과 어긋났다
+            float now = Time.unscaledTime, tw = (float)sim.R.t - actWarnSim, tg = (float)sim.R.t - actGoSim;   // 게임 시간 — 창 밖으로 나가 판이 멈춰도 사건과 맞게
             bool going = actGoAt > actWarnAt;
             switch (actEv)
             {
@@ -207,7 +207,7 @@ namespace SalvageRun.Orbit
                         ActSprite(big ? tBig : tSatB, actPos + new Vector2(far, far * 0.18f) * (1 - k), sz, true, Mathf.Clamp01(tw / 0.3f));
                     }
                     if (going && big && tg < 1f)
-                    {   // 💥 11-04 대충돌 전용 다단 폭발 (PixelLab · 14프레임 14fps) — 표적 원(r120)을 덮는 크기
+                    {   // 💥 대충돌 전용 다단 폭발 (PixelLab · 14프레임 14fps) — 표적 원(r120)을 덮는 크기
                         actOrder = 112; ActSprite(blastTex[Mathf.Clamp((int)(tg * 14), 0, 13)], actPos, 280, false, 1); actOrder = 9;
                     }
                     else if (going && !big && tg < 0.75f)
@@ -218,26 +218,26 @@ namespace SalvageRun.Orbit
                     break;
                 }
                 case 2:
-                {   // 🌪 10-17 사장님 「큰 것 하나 + 자잘한 것들이 오른쪽 → 왼쪽으로 슥」 — 거대한 난파 화물선이 화면을 가로지르며 고철을 흘린다
-                    break;                                                           // 🌪 11-07 배는 아래 WreckFx 에서 (사건 표시가 바뀌어도 끝까지 지나간다)
+                {   // 🌪 거대한 난파 화물선이 화면을 가로지르며 고철을 흘린다 (사장님 「큰 것 하나 + 자잘한 것들이 오른쪽 → 왼쪽으로 슥」 10-17)
+                    break;                                                           // 🌪 배는 아래 WreckFx 에서 (사건 표시가 바뀌어도 끝까지 지나간다)
                 }
             }
             WreckFx(now);
             // 🚚 호송대 앞 예인선 — 행렬과 같은 속도 190px/초
-            tugs.RemoveAll(g => sim.R.t - g.at >= 9f || sim.R.t + 0.01 < g.at);   // 11-04 사장님 「연료선이라는데 연료만 지나감」 — at 은 float 라 반올림으로 지금보다 커지면 첫 프레임에 지워졌다 (새 판에서 시간이 되돌아간 것만 거른다)
+            tugs.RemoveAll(g => sim.R.t - g.at >= 9f || sim.R.t + 0.01 < g.at);   // 새 판에서 시간이 되돌아간 것만 거른다 (at 은 float 라 반올림으로 지금보다 클 수 있다)
             foreach (var (tugAt, tugStart, tugDir, tugFuel) in tugs)
             {
-                float t = (float)sim.R.t - tugAt;   // 10-26 사장님 「보급선 뒤 물건이 뒤처져 따라간다」 — 셔틀은 실제 시간, 연료통은 게임 시간이라 연습 · 대화로 시간이 멈추면 셔틀만 앞서 갔다 → 게임 시간으로
+                float t = (float)sim.R.t - tugAt;   // 셔틀도 게임 시간 — 시간이 멈추면 짐과 같이 멈춘다 (사장님 「보급선 뒤 물건이 뒤처져 따라간다」 10-26)
                 float fa = Mathf.Clamp01(t / 0.3f);
                 if (tugFuel)
-                {   // ⛽ 10-17 사장님 「더 큰 걸 끌고 가게」 — 셔틀 밑에 큰 연료 탱크를 매달고 (연료통 잔해는 그대로 하나)
-                    var p = tugStart + new Vector2(tugDir * (92 + 170 * t), -10);   /* 🎨 11-04 연료통 앞에서 줄로 끈다 — 바로 위에 붙어 장착 장비처럼 보였다 */   // 10-19 사장님 「큰 아이콘 대신 굵은 초록 테두리 · 끄는 연료를 크게」 — 장식 짐 그림은 빼고, 쏴서 먹는 연료통(크게 · 초록 고리)에 줄을 잇는다
+                {   // ⛽ 셔틀 밑에 큰 연료 탱크를 매단다 (사장님 「더 큰 걸 끌고 가게」 10-17)
+                    var p = tugStart + new Vector2(tugDir * (92 + 170 * t), -10);   /* 🎨 연료통 앞에서 줄로 끈다 (바로 위에 붙으면 장착 장비처럼 보인다) */   // 쏴서 먹는 연료통(크게 · 초록 고리)에 줄을 잇는다 (사장님 「큰 아이콘 대신 굵은 초록 테두리 · 끄는 연료를 크게」 10-19)
                     TowLine(p + new Vector2(-tugDir * 30, 8), SweepSim.Fuel, new Color(0.55f, 1f, 0.6f, 0.75f * fa));
-                    actOrder = 108; ActSprite(tShuttle, p, 96, tugDir < 0, fa); actOrder = 9;   // 🥞 11-04 관문 · 잔해 뒤로 숨으면 다시 「연료만 지나감」 — 끄는 표적(110)과 조준점 바로 아래
+                    actOrder = 108; ActSprite(tShuttle, p, 96, tugDir < 0, fa); actOrder = 9;   // 🥞 끄는 표적(110)과 조준점 바로 아래 — 관문 · 잔해 뒤로 숨지 않게
                 }
                 else
-                {   // 🚚 금고 호송대 — 예인선이 행렬 바로 앞에서(전엔 90px 떨어져 멀리서 따로 오는 것 같았다) 큰 금고 컨테이너를 끈다
-                    var p = tugStart + new Vector2(tugDir * (78 + 190 * t), -6);   // 10-19 장식 금고 그림 빼고 — 쏴서 먹는 금고(크게 · 금색 고리)에 줄
+                {   // 🚚 금고 호송대 — 예인선이 행렬 바로 앞에서 큰 금고 컨테이너를 끈다
+                    var p = tugStart + new Vector2(tugDir * (78 + 190 * t), -6);   // 쏴서 먹는 금고(크게 · 금색 고리)에 줄
                     TowLine(p + new Vector2(-tugDir * 44, -8), SweepSim.Vault, new Color(1f, 0.82f, 0.4f, 0.8f * fa));
                     actOrder = 108; ActSprite(tTug, p, 104, tugDir < 0, fa); actOrder = 9;
                 }
@@ -277,11 +277,11 @@ namespace SalvageRun.Orbit
                     var g = SimGui(evWarnPos); float rg = Mathf.Abs(SimGui(evWarnPos + new Vector2(evWarnR, 0)).x - g.x);
                     DrawTarget(g, rg, c, true, Mathf.Clamp01(age / 0.3f), null);
                 }
-                float h = 42 * open, y0 = 46;   // 11-01 GPT 두 번 지적 「띠가 전장을 가린다」 — 64 → 42 · 이름과 설명을 한 줄로
+                float h = 42 * open, y0 = 46;   // 띠는 얇게 · 이름과 설명을 한 줄로 (띠가 전장을 가리지 않게)
                 if (h > 1)
                 {
                     var band = new Rect(0, y0 + (42 - h) / 2, vw, h);
-                    GUI.color = new Color(0.04f, 0.02f, 0.03f, TugOn ? 0.82f : 0.94f); GUI.DrawTexture(band, white);   // 10-10 0.8 이면 아래 연쇄 상자 숫자가 비쳤다 · 10-19 U1 호송대 · 보급 셔틀이 지나가는 동안은 반투명(띠 밑으로 짐이 가렸다)
+                    GUI.color = new Color(0.04f, 0.02f, 0.03f, TugOn ? 0.82f : 0.94f); GUI.DrawTexture(band, white);   // 진하게 · 호송대 · 보급 셔틀이 지나가는 동안은 반투명(띠 밑 짐이 보이게)
                     GUI.color = new Color(c.r, c.g, c.b, 0.28f);
                     float sw = 120, sc = Time.unscaledTime * 1.5f;
                     GUI.DrawTextureWithTexCoords(new Rect(0, band.y, sw, h), texStripe, new Rect(sc, 0, sw / 32f, h / 32f));

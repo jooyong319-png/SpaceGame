@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎓 11-04 사장님 「증권은 모르는 사람이 쓰면 뭔지 모르겠다 하더라」 → 방에 처음 들어가면 직접 만져 보며 배우는 단계형 튜토리얼
+    // 🎓 방에 처음 들어가면 직접 만져 보며 배우는 단계형 튜토리얼 (사장님 「모르는 사람이 쓰면 뭔지 모르겠다 하더라」 11-04)
     // 시안 https://claude.ai/artifact/GsdDa5aJ5JbxaXkuTWpdjd · 강조 구역 밖은 어둡게 가리고 클릭 · 키를 막는다 · 「눌러 보세요」 단계는 그 조작을 해야 넘어간다
     // 강조 구역은 각 방이 그린 실제 사각형(tut* 필드)을 받아 쓴다 — 좌표를 따로 적지 않는다
     public partial class SweepHud
@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit
                 text = () => Loc.T("금테 추천 카드를 누르면 바로 산다.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => tutFam, text = () => Loc.T("투자 가능액은 할부 몫을 남긴 돈이다.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("먼 행성에 닿을수록 탭과 카드가 열린다.") });
-            tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => Loc.T("다 봤으면 오른쪽 탭으로 나가면 된다.") });   // 11-07 증권은 정비고 왼쪽
+            tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => Loc.T("다 봤으면 오른쪽 탭으로 나가면 된다.") });
             tutSteps[0].enter?.Invoke();
         }
 
@@ -32,10 +32,10 @@ namespace SalvageRun.Orbit
             void Flag(string f) { if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f); }
             if (tutId == "bay") Flag("dlg:bay");
             tutId = null; tutSteps = null; tutTalkKey = null;
-            if (!TutChain) return;                                              // 🎓 11-04 첫 시작 이어 보기 — 정비고 → 조종실 (증권은 11-07 끄고 11-09 뺐다)
+            if (!TutChain) return;                                              // 🎓 첫 시작 이어 보기 — 정비고 → 조종실
             sim.M.flags.Remove("tour:chain"); GoFlow(2);
         }
-        /// <summary>11-04 사장님 「처음 NPC 말 끝나고 자연스럽게 스킬 → 증권」 — 첫 회사 계약 대사(pro2)가 끝나면 정비고로 데려간다</summary>
+        /// <summary>첫 회사 계약 대사(pro2)가 끝나면 정비고로 데려간다 (사장님 「처음 NPC 말 끝나고 자연스럽게 스킬 →」 11-04)</summary>
         bool TutChain => sim.M.flags.Contains("tour:chain");
         void TutChainBegin()
         {
@@ -53,8 +53,8 @@ namespace SalvageRun.Orbit
 
         bool TutSettled => tutId != null && Mathf.Abs(ViewX - RoomX(3)) < 0.01f;
 
-        /// <summary>11-04 사장님 「아무 데나 눌러도 넘어가게 · 너무 불편해」 — 튜토리얼 중 마우스는 전부 튜토리얼 몫 · 누르면 다음 (건너뛰기 글자 위면 끝)</summary>
-        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutShown, tutLen, tutStepT;   // 💬 11-07 사장님 「NPC 말하는 방식 통일」 — 대화창처럼 한 글자씩
+        /// <summary>튜토리얼 중 마우스는 전부 튜토리얼 몫 · 아무 데나 누르면 다음 (건너뛰기 글자 위면 끝) — 사장님 「아무 데나 눌러도 넘어가게 · 너무 불편해」 11-04</summary>
+        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutShown, tutLen, tutStepT;   // 💬 대화창처럼 한 글자씩 (사장님 「NPC 말하는 방식 통일」 11-07)
         void TutHoldBegin(Event ev)
         {
             if (!TutSettled || !(ev.isMouse || ev.type == EventType.ScrollWheel)) return;
@@ -74,7 +74,7 @@ namespace SalvageRun.Orbit
             if (kbd != null && !settingsOpen && tutKeyFrame != Time.frameCount && (kbd.spaceKey.wasPressedThisFrame || kbd.enterKey.wasPressedThisFrame)) { tutKeyFrame = Time.frameCount; tutNextReq = true; }
             if (tutSkipReq) { tutNextReq = tutSkipReq = false; OrbitSfx.Play("tick", 0.4f); TutSkip(); return; }
             if (tutNextReq) { tutNextReq = false; if (tutShown < tutLen) tutShown = tutLen; else { TutAdvance(); if (tutId == null) return; s = tutSteps[tutStep]; } }   // 다 안 나왔으면 먼저 다 보이기
-            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; tutStepT = Time.unscaledTime; if (s.scare) OrbitSfx.Play("warn", 0.8f); else if (tutStep == 0) { OrbitSfx.Play("unit", 0.75f); OrbitSfx.Play("supply", 0.45f); } else OrbitSfx.Play("pick", 0.5f); } if (tutShown < tutLen) { tutShown += Time.unscaledDeltaTime * 32; TalkBlip(s.who, 0.09f); } }   // 대화창과 같은 빠르기 (초당 32자)   // 🔊 11-08 사장님 「처음 정비소 연출 보여줄 때 사운드」 — 첫 장면은 화음 · 다음 단계는 강조 테가 옮겨 갈 때 짧게
+            if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; tutStepT = Time.unscaledTime; if (s.scare) OrbitSfx.Play("warn", 0.8f); else if (tutStep == 0) { OrbitSfx.Play("unit", 0.75f); OrbitSfx.Play("supply", 0.45f); } else OrbitSfx.Play("pick", 0.5f); } if (tutShown < tutLen) { tutShown += Time.unscaledDeltaTime * 32; TalkBlip(s.who, 0.09f); } }   // 대화창과 같은 빠르기 (초당 32자) · 🔊 첫 장면은 화음 · 다음 단계는 강조 테가 옮겨 갈 때 짧게
             Rect h = s.hole(); h = new Rect(h.x - 4, h.y - 4, h.width + 8, h.height + 8);
             Rect h2 = s.hole2 != null ? s.hole2() : Rect.zero;
 

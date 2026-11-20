@@ -2,7 +2,7 @@
 
 namespace SalvageRun.Orbit
 {
-    // 💥 터짐 효과 — 번개 · 전탄 고리 · 별 · 눈꽃 · 불덩이 (11-21 SweepGameEvents.cs 에서 나눔)
+    // 💥 터짐 효과 — 번개 · 전탄 고리 · 별 · 눈꽃 · 불덩이
     public partial class SweepGame
     {
         // ⚡ 지그재그 번개 — a→b 를 여러 마디로 (빔 둘레를 감거나 튄다). 하얀 심지 + 색 테두리
@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
             }
         }
         // ✦ 별빛살 — 맞는 자리에서 사방으로 가는 선
-        /// <summary>🖱 11-13 전탄 착탄 자리 — 원 테두리가 바깥에서 퍼지며 자리를 찍고, 가운데 빛 · 흔들림 (그 뒤 원 안으로 포대마다 떨어진다)</summary>
+        /// <summary>🖱 전탄 착탄 자리 — 원 테두리가 바깥에서 퍼지며 자리를 찍고, 가운데 빛 · 흔들림 (그 뒤 원 안으로 포대마다 떨어진다)</summary>
         void VolleyRingFx(Vector3 at, float rw)
         {
             var amber = new Color(1f, 0.67f, 0.27f);
@@ -44,12 +44,12 @@ namespace SalvageRun.Orbit
         }
         // 💥 불덩이 — 한 프레임 3개까지 (연쇄 폭발이 쏟아져도 화면이 안 덮이게)
         int fireballsThisFrame;
-        // ❄ 서리 원 눈꽃 — 범위가 커지면 하나를 키우지 않고 여러 개로 채운다 (09-27 사장님 「커질수록 1개로 커지지 말고 여러 개」)
+        // ❄ 서리 원 눈꽃 — 범위가 커지면 하나를 키우지 않고 여러 개로 채운다 (사장님 「커질수록 1개로 커지지 말고 여러 개」 09-27)
         void FrostFlakes(Vector3 c, float R)
         {
             var ff = OrbitFxArt.Frost; const float Art = 96f / 36f;                    // 눈꽃 가지 끝 = 그림 폭의 37.5%
             float rb = Mathf.Min(R, 0.5f);                                            // 눈꽃 하나가 덮는 반지름 (월드)
-            Add(glow, c, R * 2.4f, new Color(0.8f, 0.93f, 1f, 0.6f), 7, 0.14f);   // 11-16 맞는 자리 흰 섬광 (미리보기에서 옅어 잔해에 섞였다)
+            Add(glow, c, R * 2.4f, new Color(0.8f, 0.93f, 1f, 0.6f), 7, 0.14f);   // 맞는 자리 흰 섬광 — 옅으면 잔해에 섞인다
             void Flake(Vector3 at, float r) { var fr = Make(ff[0], at, r * 2 * Art, Color.white, 58); fr.transform.rotation = Quaternion.Euler(0, 0, Random.Range(0f, 60f)); frameFx.Add(new FrameFx { sr = fr, f = ff, fps = 22 }); }
             Flake(c, rb);
             if (R <= rb * 1.3f) return;
@@ -58,7 +58,7 @@ namespace SalvageRun.Orbit
             float a0 = Random.Range(0f, Mathf.PI * 2);
             for (int k = 0; k < n; k++) { float an = a0 + k * Mathf.PI * 2 / n; Flake(c + new Vector3(Mathf.Cos(an) * ring, Mathf.Sin(an) * ring, 0), sr); }
         }
-        // 💥 폭발 — 하나를 키우지 않고 범위를 여러 개로 채운다 (서리 눈꽃과 같은 방식 · 09-27 사장님 「커질수록 여러 개」)
+        // 💥 폭발 — 하나를 키우지 않고 범위를 여러 개로 채운다 (서리 눈꽃과 같은 방식)
         void FireFill(Vector3 at, float R)
         {
             const float Fill = 0.95f;                                                  // 폭발 그림이 가장 클 때 판 폭의 95%

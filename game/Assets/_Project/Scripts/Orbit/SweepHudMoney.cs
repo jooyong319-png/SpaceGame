@@ -5,26 +5,26 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎟 복권 · 의뢰 · 대출 창 (09-28 나눔)
+    // 🎟 복권 · 의뢰 · 대출 창
     public partial class SweepHud
     {
         // ───────────────────────────────── 대출 창구 (모달) — 내역 · 받기 · 갚기
-        // 🎟 복권 창 — [즉석 복권] 은박을 마우스로 긁는다 · [궤도 로또] 번호 셋을 고른다 (사장님 09-23 「복권 두 가지 다」)
+        // 🎟 복권 창 — [즉석 복권] 은박을 마우스로 긁는다 · [궤도 로또] 번호 셋을 고른다 (사장님 「복권 두 가지 다」 09-23)
         public bool lottoOpen;
         int[] scGrid; int scWin = -1; bool[,] scCoat; bool scDone; float scDoneT; double scGot;
         readonly List<int> lottoPick = new List<int>();
-        const int ScCols = 7, ScRows = 4, ScCells = SweepSim.ScratchCells;  // 🎟 10-06 창 9칸(3×3) · 칸마다 은박 조각 7×4
+        const int ScCols = 7, ScRows = 4, ScCells = SweepSim.ScratchCells;  // 🎟 창 9칸(3×3) · 칸마다 은박 조각 7×4
         static Texture2D[] scIcon; bool scUse;
-        static float ScIconK(Texture2D t) => Mathf.Clamp(Mathf.Max(t.width, t.height) / 64f, 0.5f, 1f);   // 10-29 GPT 「고철만 픽셀이 굵다」 — 32px 그림(고철 · 연료통)을 64px 그림과 같은 크기로 늘려 픽셀이 두 배였다 → 픽셀 크기를 맞춘다
+        static float ScIconK(Texture2D t) => Mathf.Clamp(Mathf.Max(t.width, t.height) / 64f, 0.5f, 1f);   // 픽셀 크기를 맞춘다 — 32px 그림(고철 · 연료통)을 64px 그림과 같은 크기로 늘리면 픽셀이 두 배로 굵다
         static readonly string[] ScIconPath = { "junk/junk_vault_gold", "junk/junk_vault", "shop/part_0", "cockpit/orb", "junk/junk_rocket", "junk/junk_sat", "junk/junk_fuel", "junk/junk_chip_a" };   // 1등 → 8등
-        // 10-11 당첨 문구의 「+1600」 같은 돈은 당첨표처럼 단위로 (영어 표 1.6K ↔ 문구 1600 · 끝판엔 「+1200000000000」)
+        // 당첨 문구의 「+1600」 같은 돈은 당첨표처럼 단위로 (영어 표 1.6K ↔ 문구 1600 · 끝판엔 「+1200000000000」)
         static string ScratchNum(string t) => KNum.MoneyIn(t);
         public void TestLotto(int step)   // 에디터 시험용
         {
             if (step == 0) { lottoOpen = true; scGrid = sim.ScratchBuy(out scWin); scCoat = new bool[ScCells, ScCols * ScRows]; scDone = false; }
             else if (step == 1) { for (int c = 0; c < ScCells; c++) for (int b = 0; b < ScCols * ScRows; b++) if (c < 5 || (b + c) % 3 != 0 && c == 5) scCoat[c, b] = true; }
             else if (step == 3) { lottoOpen = true; scGrid = null; scDone = false; }
-            else if (step < 0) lottoOpen = false;   // 10-16 미리보기(안 산 다음 표)
+            else if (step < 0) lottoOpen = false;   // 미리보기(안 산 다음 표)
             else if (step == 2) { lottoPick.Clear(); lottoPick.AddRange(new[] { 3, 7, 11 }); sim.LottoBuy(3, 7, 11); lottoPick.Clear(); lottoPick.AddRange(new[] { 2, 5 }); }
         }
         /// <summary>에디터 시험용 — rank 등 당첨 표를 펼친다 (reveal = 몇 칸까지 긁어 둘지 · 9 = 다)</summary>
@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit
             var S = sim.S; var ev = Event.current;
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
             var r = new Rect(vw / 2 - 450, 44, 900, 512);
-            GUI.color = new Color(0.07f, 0.03f, 0.09f, 0.96f); GUI.DrawTexture(r, white);                    // 분홍 홀로그램 테 (09-24)
+            GUI.color = new Color(0.07f, 0.03f, 0.09f, 0.96f); GUI.DrawTexture(r, white);                    // 분홍 홀로그램 테
             GUI.color = new Color(1f, 0.66f, 0.94f, 0.05f); for (float yy = r.y + 2; yy < r.yMax; yy += 4) GUI.DrawTexture(new Rect(r.x, yy, r.width, 1), white);
             Frame(r, new Color(1f, 0.66f, 0.94f, 0.85f), 1.5f);
             GUI.color = Color.white;
@@ -57,7 +57,7 @@ namespace SalvageRun.Orbit
             ScratchFx();
         }
 
-        // 🎟 10-06 개편 — 창 9칸 · 같은 그림 3개 · 1~8등 · 둘 보이면 「하나 더!」 · 등수별 연출 (시안 Kd11dtfKUykpWiS1P8TLdz)
+        // 🎟 창 9칸 · 같은 그림 3개 · 1~8등 · 둘 보이면 「하나 더!」 · 등수별 연출 (시안 Kd11dtfKUykpWiS1P8TLdz)
         readonly List<(Vector2 p, Vector2 v, float l, Color c, float s, float g)> scParts = new List<(Vector2, Vector2, float, Color, float, float)>();
         float scShakeT = -9, scFlashT = -9, scBannerT = -9, scPow = 1; int scRank = -1;
         void ScBurst(Vector2 at, int n, float sp, float grav, params Color[] cols)
@@ -73,24 +73,24 @@ namespace SalvageRun.Orbit
             foreach (var q in scParts) { GUI.color = new Color(q.c.r, q.c.g, q.c.b, Mathf.Clamp01(q.l * 2)); GUI.DrawTexture(new Rect(q.p.x, q.p.y, q.s, q.s), white); }
             float fe = Time.unscaledTime - scFlashT; if (fe < 0.5f && !reduceMotion) { GUI.color = new Color(1, 1, 1, 0.85f * scPow * (1 - fe / 0.5f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }
             float be = Time.unscaledTime - scBannerT;
-            float bLen = 1.4f + 1.6f * scPow;                                   // 🎟 11-08 등수 높을수록 오래 · 크게 · 빛줄기 많이
+            float bLen = 1.4f + 1.6f * scPow;                                   // 🎟 등수 높을수록 오래 · 크게 · 빛줄기 많이
             if (be < bLen && scRank >= 0)
             {
                 float a = Mathf.Clamp01(be / 0.2f) * Mathf.Clamp01((bLen - be) / 0.5f); var c = new Vector2(vw / 2, RefH / 2);
                 int nRay = 6 + Mathf.RoundToInt(18 * scPow); float rayL = 220 + 320 * scPow;
                 for (int i = 0; i < nRay; i++) { float ang = i * 360f / nRay + be * (30 + 60 * scPow); var d = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)); Line(c + d * 60, c + d * rayL, new Color(1f, 0.87f, 0.58f, (0.08f + 0.14f * scPow) * a), 14 + 18 * scPow); }
                 float sc = (reduceMotion ? 1 : Mathf.Lerp(1.4f + 1.2f * scPow, 1f, Mathf.Clamp01(be / 0.35f))) * (0.6f + 0.4f * scPow) + (scRank == 0 && !reduceMotion ? 0.06f * Mathf.Sin(be * 14) : 0);
-                string sub = sim.ScratchText != null || scBannerTxt != null ? Fit(scBannerTxt ?? "", 20, 672, center, 12) : null; float bw = sub != null ? Mathf.Max(520, center.CalcSize(new GUIContent(sub)).x + 40) : 520;   // 10-21 아래 줄(680)이 상자(520) 밖으로 나왔다 · 상자를 글만큼
+                string sub = sim.ScratchText != null || scBannerTxt != null ? Fit(scBannerTxt ?? "", 20, 672, center, 12) : null; float bw = sub != null ? Mathf.Max(520, center.CalcSize(new GUIContent(sub)).x + 40) : 520;   // 상자를 글만큼 넓힌다 (4:3 에서도 아래 줄이 안 나오게)
                 GUI.color = new Color(0.1f, 0.03f, 0.1f, 0.8f * a); GUI.DrawTexture(new Rect(c.x - bw / 2, c.y - 80, bw, 150), white); Frame(new Rect(c.x - bw / 2, c.y - 80, bw, 150), new Color(1f, 0.87f, 0.58f, a), 2);   // 글자가 빛줄기 · 표에 묻히지 않게
                 GUI.color = new Color(1, 1, 1, a);
-                Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#" + (scRank == 0 && !reduceMotion ? ColorUtility.ToHtmlStringRGB(Color.HSVToRGB(Mathf.Repeat(be * 0.8f, 1), 0.45f, 1f)) : "ffdf95") + ">" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 🎟 11-08 1등은 무지개로 깜빡 ·   // 10-10 튀어나올 때 글자만 2.4배로 커지고 칸은 그대로라 넘쳤다
-                if (sub != null) Lbl(new Rect(c.x - 340, c.y + 30, 680, 30), sub, center);   // 10-19 영어 1등 문구가 600 을 넘었다 → 넓히고 넘치면 줄임
+                Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#" + (scRank == 0 && !reduceMotion ? ColorUtility.ToHtmlStringRGB(Color.HSVToRGB(Mathf.Repeat(be * 0.8f, 1), 0.45f, 1f)) : "ffdf95") + ">" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 🎟 1등은 무지개로 깜빡 · 글자만 커져도 칸 안에
+                if (sub != null) Lbl(new Rect(c.x - 340, c.y + 30, 680, 30), sub, center);   // 영어 1등 문구는 넓히고 넘치면 줄임
             }
             GUI.color = Color.white;
         }
         string scBannerTxt, scBulkTxt; int scPeek = -1; float scBackT = -9;
         void ScratchAll()
-        {   // 🎟 11-13 공짜 표 전부 — 한 장씩 사고 받고 · 결과는 한 줄로 · 당첨이 있으면 가장 높은 등수로 연출
+        {   // 🎟 공짜 표 전부 — 한 장씩 사고 받고 · 결과는 한 줄로 · 당첨이 있으면 가장 높은 등수로 연출
             int n = 0, wins = 0, best = -1, back = 0, lastWin = -1; double got = 0; int[] last = null;
             while (sim.ScratchLeft > 0 && n < 99)
             {
@@ -125,13 +125,13 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(card.x + 14, card.y + 6, 300, 26), Loc.T("<size=17><b><color=#3a0f33>궤도 즉석 복권</color></b></size>"), label);
             Lbl(new Rect(card.x, card.y + 9, card.width - 14, 20), Loc.T("<size=11><color=#6a2a5c>같은 그림 3개 = 당첨</color></size>"), cost);
             string band = scGrid == null ? Loc.T("미리보기 칸 확인 후 긁기") : scDone ? (scBannerTxt ?? Loc.T("꽝")) : Loc.T("누른 채 문질러 긁기");
-            {   // 10-10 영어 당첨 문구는 가장 작게 줄여도 한 줄에 안 들어가 앞뒤가 잘렸다(「.st — Gold Vault…」) — 안 들어가면 두 줄로
+            {   // 가장 작게 줄여도 한 줄에 안 들어가면 두 줄로 (영어 당첨 문구)
                 string bi = "<color=#5a2050>" + band + "</color>", bt = Fit(bi, 12, card.width - 16, center, 10);
                 if (center.CalcSize(new GUIContent(bt)).x <= card.width - 16) Lbl(new Rect(card.x + 8, card.yMax - 30, card.width - 16, 26), bt, center);
                 else { var bw = Re(ref stLtB, center); bw.wordWrap = true; bw.fontSize = 10; Lbl(new Rect(card.x + 8, card.yMax - 34, card.width - 16, 32), "<size=10>" + bi + "</size>", bw); }
             }
             float gap = 10, gx = card.x + 18, gy = card.y + 38, cw = (464 - gap * 2) / 3, ch = (290 - gap * 2) / 3;
-            if (scGrid == null) LottoPreview(gx, gy, cw, ch, gap);   // 🎟 10-16 아직 안 산 다음 표 — 미리 보이는 칸만 열려 있다
+            if (scGrid == null) LottoPreview(gx, gy, cw, ch, gap);   // 🎟 아직 안 산 다음 표 — 미리 보이는 칸만 열려 있다
             int nRev = 0, stars = 0; var revCnt = new int[SweepSim.ScratchSym.Length]; var rev = new bool[ScCells];
             for (int c = 0; c < ScCells && scGrid != null; c++)
             {
@@ -197,8 +197,8 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(row.x + 4, row.y + 8, 36, 18), "<size=12><color=" + rc + ">" + SweepSim.RankName(k + 1) + "</color></size>", label);
                 if (scIcon[k] != null) { float ik = 26 * ScIconK(scIcon[k]); GUI.DrawTexture(new Rect(row.x + 55 - ik / 2, row.y + 17 - ik / 2, ik, ik), scIcon[k], ScaleMode.ScaleToFit); }
                 Lbl(new Rect(row.x + 74, row.y + 1, 200, 18), "<size=12><color=" + (k == 0 ? "#ffdf95" : "#efe6f3") + ">" + SweepSim.ScratchSym[k] + "</color></size>", label);
-                Lbl(new Rect(row.x + 74, row.y + 15, row.width - 120, 22), Fit("<color=#c8bcd4>" + ScPrize(k) + "</color>", 10, row.width - 120, label, 8), label);   // 10-09 다듬기: 높이 16 이면 글자 아래가 잘렸다
-                Lbl(new Rect(row.x, row.y + 8, row.width - 6, 18), "<size=10><color=#c8bcd4>" + (SweepSim.ScratchOdds[k] * 100 * (1 + 0.3f * sim.Lv("l_luck"))).ToString(SweepSim.ScratchOdds[k] < 0.01 ? "0.0" : "0") + "%</color></size>", cost);   // 10-10 실제는 단계마다 +30% (SweepSim.Money) — 표만 +50% 로 부풀려 보였다
+                Lbl(new Rect(row.x + 74, row.y + 15, row.width - 120, 22), Fit("<color=#c8bcd4>" + ScPrize(k) + "</color>", 10, row.width - 120, label, 8), label);   // 글자 아래가 안 잘리는 높이
+                Lbl(new Rect(row.x, row.y + 8, row.width - 6, 18), "<size=10><color=#c8bcd4>" + (SweepSim.ScratchOdds[k] * 100 * (1 + 0.3f * sim.Lv("l_luck"))).ToString(SweepSim.ScratchOdds[k] < 0.01 ? "0.0" : "0") + "%</color></size>", cost);   // 실제 확률 그대로 (SweepSim.Money)
             }
             Lbl(new Rect(pt.x, pt.y + 20 + 8 * 36 + 4, pt.width, 30), Loc.T("<size=10><color=#b0a4bc>판 벌이 = 지금 평균 판 수입 · 화력 · 연료는 다음 판 한 번 · 겹치지 않음</color></size>"), small);
             // 다 보이면 받는다 — 당첨 그림 셋이 보이면 바로
@@ -211,7 +211,7 @@ namespace SalvageRun.Orbit
                     var cc = new Vector2(card.center.x, card.center.y);
                     if (scRank >= 0)
                     {
-                        // 🎟 11-08 사장님 「몇 등이든 당첨되면 도파민 연출 + 사운드 · 등수 높을수록 더」 — scPow 1등 1 → 8등 0.125
+                        // 🎟 몇 등이든 당첨되면 도파민 연출 + 사운드 · 등수 높을수록 더 — scPow 1등 1 → 8등 0.125 (사장님 11-08)
                         float now = Time.unscaledTime; scPow = (8 - scRank) / 8f;
                         if (scRank == 0) { OrbitSfx.Play("fanfare", 1f); OrbitSfx.Play("blast", 0.9f); }
                         else if (scRank == 1) { OrbitSfx.Play("jackpot", 1f); OrbitSfx.Play("blast", 0.6f); }
@@ -225,13 +225,13 @@ namespace SalvageRun.Orbit
                             for (int i = 0; i < (scRank == 0 ? 280 : scRank == 1 ? 150 : scRank == 2 ? 70 : 35); i++) scParts.Add((new Vector2(Random.value * vw, -10 - Random.value * 300), new Vector2((Random.value - 0.5f) * 40, 120 + Random.value * 120), 3.5f, i % 2 == 0 ? new Color(1f, 0.87f, 0.58f) : SweepGame.Amber, 4 + Random.value * 3, 120));
                         }
                     }
-                    else { OrbitSfx.PlayPitch("tick", 0.6f, 0.7f); if (sim.ScratchText != null) { scBackT = Time.unscaledTime; OrbitSfx.Play("supply", 0.6f); } }   // 🎟 11-13 꽝 · 다시 긁기 — 표가 돌아오는 게 보이게 (todo-content ⑱)
+                    else { OrbitSfx.PlayPitch("tick", 0.6f, 0.7f); if (sim.ScratchText != null) { scBackT = Time.unscaledTime; OrbitSfx.Play("supply", 0.6f); } }   // 🎟 꽝 · 다시 긁기 — 표가 돌아오는 게 보이게
                 }
             }
             // 아래 — 사기 · 다 긁기 · 결과 · 표값
-            bool can = sim.ScratchLeft > 0;                                    // 🎟 11-07 공짜 표만
+            bool can = sim.ScratchLeft > 0;                                    // 🎟 공짜 표만
                         string buyTxt = can ? "<size=15>" + Loc.T("이 표 긁기") + " · " + Loc.T("공짜") + "</size>" : "<size=15>" + Loc.T("공짜 표 없음") + "</size>";
-            var bb = new Rect(r.center.x - 130, r.yMax - 50, 260, 36);          // 🎟 11-07 밤 사장님 「표 긁기 단추 가운데 · Space 로 넘어가게」
+            var bb = new Rect(r.center.x - 130, r.yMax - 50, 260, 36);          // 🎟 표 긁기 단추 가운데 · Space 로 넘어가게 (사장님 「표 긁기 단추 가운데 · Space 로 넘어가게」 11-07)
             bool space = ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Space; if (space) ev.Use();
             string spT = " <size=11><color=#8a7f9a>Space</color></size>";
             if (scGrid != null && !scDone)
@@ -244,8 +244,8 @@ namespace SalvageRun.Orbit
                 if (scBulkTxt != null && scRank < 0) Lbl(new Rect(r.x + 20, r.yMax - 50, 260, 36), "<size=12><color=#f3c8ff>" + scBulkTxt + "</color></size>", label);
             }
             else
-            {   // 미리보기 — 사면 바로 이 표 (10-18 사장님 「다른 거 보기는 없애도 될 듯」 · 넘기기 단추 뺌)
-                if (can && sim.ScratchLeft >= 2 && Bt(new Rect(r.x + 20, r.yMax - 50, 190, 36), "<size=13>" + Loc.T("공짜 표 전부") + " · " + sim.ScratchLeft + Loc.T("장") + "</size>", btnC)) ScratchAll();   // 🎟 11-13 사장님 「공짜 복권 한 번에 다 까는 것」 (todo-content ⑲)
+            {   // 미리보기 — 사면 바로 이 표 · 넘기기 단추 없음 (사장님 「다른 거 보기는 없애도 될 듯」 10-18)
+                if (can && sim.ScratchLeft >= 2 && Bt(new Rect(r.x + 20, r.yMax - 50, 190, 36), "<size=13>" + Loc.T("공짜 표 전부") + " · " + sim.ScratchLeft + Loc.T("장") + "</size>", btnC)) ScratchAll();   // 🎟 공짜 복권 한 번에 다 까기 (사장님 「공짜 복권 한 번에 다 까는 것」 11-13)
                 bool paidBuy = !can && Bt(new Rect(r.x + 20, r.yMax - 50, 190, 36), "<size=13>" + Loc.T("표 구매") + " · " + KNum.Fmt(sim.ScratchPrice) + "</size>", S.cash >= sim.ScratchPrice ? btnC : btnOffC) && S.cash >= sim.ScratchPrice;   // 💸 돈 내고 사기 — 왼쪽 아래 따로 (Space 로는 안 산다)
                 if (Bt(bb, buyTxt + (can ? spT : ""), can ? btnC : btnOffC) && can || space && can || paidBuy)
                 {
@@ -254,11 +254,11 @@ namespace SalvageRun.Orbit
                     OrbitSfx.Play("buy", 0.5f);
                 }
             }
-            // 10-26 사장님 결정 8A — 맨 아래 결과 줄 뺌 (가운데 번쩍 · 표 아래 띠와 같은 말을 세 번 했다) · 다시 긁기 문구도 표 아래 띠로
-            string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("공짜 표는 황금 잔해에서");   // 10-21 4:3 에서 「다음 장 / 5953억 3427만」으로 끊겼다 · 위 단위 하나만
+            // 맨 아래 결과 줄 없음 — 가운데 번쩍 · 표 아래 띠와 같은 말을 세 번 하지 않게 · 다시 긁기 문구도 표 아래 띠로 (사장님 결정 8A 10-26)
+            string pr = sim.ScratchLeft > 0 ? Loc.T("공짜 표 ") + sim.ScratchLeft + Loc.T("장") : Loc.T("공짜 표는 황금 잔해에서");   // 위 단위 하나만 (4:3 에서 줄이 끊기지 않게)
             bool allBtn = can && sim.ScratchLeft >= 2;   // 「공짜 표 전부 · N장」 단추가 장수를 말한다
-            if (!allBtn) Lbl(new Rect(r.center.x + 142, r.yMax - 60, 200, 52), "<size=11><color=#c8bcd4>" + pr + "</color></size>", small);   // 11-07 밤 단추가 가운데로 와 그 오른쪽에
-            float bk = Time.unscaledTime - scBackT;   // 🎟 11-13 돌려받은 표 — 카드에서 「공짜 표 N장」 쪽으로 날아간다
+            if (!allBtn) Lbl(new Rect(r.center.x + 142, r.yMax - 60, 200, 52), "<size=11><color=#c8bcd4>" + pr + "</color></size>", small);   // 단추가 가운데라 그 오른쪽에
+            float bk = Time.unscaledTime - scBackT;   // 🎟 돌려받은 표 — 카드에서 「공짜 표 N장」 쪽으로 날아간다
             if (bk < 0.9f)
             {
                 float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(bk / 0.6f)); var to = new Vector2(r.center.x + 170, r.yMax - 34);
@@ -307,7 +307,7 @@ namespace SalvageRun.Orbit
                 case 2: return Loc.T("가게 부품 1 무료");
                 case 5: return Loc.T("다음 판 화력 +30%");
                 case 6: return Loc.T("다음 판 연료 +10초");
-                default: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (k <= 1 && sim.Lv("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m);   // 10-31 잭팟은 1 · 2등만 (ScratchMoney)
+                default: return Loc.T("판 벌이 × ") + SweepSim.ScratchK[k] * (k <= 1 && sim.Lv("l_jack") > 0 ? 3 : 1) + " = " + KNum.Fmt(m);   // 잭팟은 1 · 2등만 (ScratchMoney)
             }
         }
 
@@ -320,7 +320,7 @@ namespace SalvageRun.Orbit
             pendLoan = System.Math.Ceiling(amt); pendPay = payBill; signT = -1; signPts.Clear(); signLen = 0; signing = false;
             loanOpen = true; OrbitSfx.Play("tick", 0.6f, 0.05f, 0.02f);
         }
-        /// <summary>✍ 서명란 — 마우스로 그은 길이가 140 을 넘으면 쾅 (대출 서류 · 고용 계약이 같이 쓴다 · 11-09 같던 두 벌을 하나로)</summary>
+        /// <summary>✍ 서명란 — 마우스로 그은 길이가 140 을 넘으면 쾅 (대출 서류 · 고용 계약이 같이 쓴다)</summary>
         void SignInput(Rect sa, ref float signAt, bool centerHint)
         {
             var ev = Event.current;
@@ -340,7 +340,7 @@ namespace SalvageRun.Orbit
             if (signPts.Count == 0) Lbl(new Rect(sa.x, sa.y + 22, sa.width, 24), Loc.T("<color=#4a3f2a>마우스로 그어 서명</color>"), centerHint ? PaperBodyC() : paperBody);
         }
         void SignInk() { for (int i = 1; i < signPts.Count; i++) if (signPts[i - 1].x >= 0 && signPts[i].x >= 0) Line(signPts[i - 1], signPts[i], new Color(0.1f, 0.14f, 0.35f), 2.6f); }
-        /// <summary>🔴 「승인」 도장 — 0.18초 동안 2.2배에서 쾅 내려앉는다 · 화면 배율(GUI.matrix) 위에서 돌린다 (RotateAroundPivot 은 배율이 걸리면 자리가 어긋났다 · 10-02)</summary>
+        /// <summary>🔴 「승인」 도장 — 0.18초 동안 2.2배에서 쾅 내려앉는다 · 화면 배율(GUI.matrix) 위에서 돌린다 (RotateAroundPivot 은 배율이 걸리면 자리가 어긋난다)</summary>
         void ApprovalStamp(float t0, Vector2 c)
         {
             float k2 = Mathf.Clamp01((Time.unscaledTime - t0) / 0.18f), sc = Mathf.Lerp(2.2f, 1f, k2);
@@ -403,12 +403,12 @@ namespace SalvageRun.Orbit
             if (pendLoan > 0) { Contract(); return; }
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
             int logRows = S.loanLog == null || S.loanLog.Count == 0 ? 1 : Mathf.Min(8, S.loanLog.Count);
-            var r = new Rect(vw / 2 - 280, 70, 560, Mathf.Max(340, 296 + logRows * 20));   // 10-26 내역 두 줄에도 440 이라 아래가 텅 비었다 → 내역 줄 수만큼
+            var r = new Rect(vw / 2 - 280, 70, 560, Mathf.Max(340, 296 + logRows * 20));   // 내역 줄 수만큼 높이
             GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.99f); GUI.DrawTexture(r, white); GUI.color = Color.white;
             Frame(r, new Color(0.62f, 0.5f, 0.3f), 2);
             title.fontSize = 22; Lbl(new Rect(r.x, r.y + 12, r.width, 30), Loc.T("<color=#ffdf95>케슬러 금융 · 대출 창구</color>"), title);
-            {   // 10-10 다듬기: 영어 부제가 창 테두리에 닿았다 — 창 폭 안으로 맞춤
-                string sub = Loc.T("<size=12>받은 돈의 ") + sim.LoanMultNow + Loc.T("배 상환 · 빚이 있으면 판 수입의 ") + Mathf.RoundToInt((float)sim.CutRate * 100) + Loc.T("% 자동 차감</size>");   // 💳 11-08 「전으로」
+            {   // 영어 부제도 창 폭 안으로 맞춤
+                string sub = Loc.T("<size=12>받은 돈의 ") + sim.LoanMultNow + Loc.T("배 상환 · 빚이 있으면 판 수입의 ") + Mathf.RoundToInt((float)sim.CutRate * 100) + Loc.T("% 자동 차감</size>");   // 💳 「전으로」
                 sub = sub.Replace("<size=12>", "").Replace("</size>", "");
                 Lbl(new Rect(r.x + 24, r.y + 44, r.width - 48, 18), Fit(sub, 12, r.width - 48, center, 9), center);
             }
@@ -423,7 +423,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(cr.x, cr.y + 4, cr.width, 20), "<size=11>" + k[i] + "</size>", center);
                 Lbl(new Rect(cr.x, cr.y + 24, cr.width, 30), "<size=20><color=" + (i == 0 && S.debt > 0 ? "#ffb3a8" : "#ffdf95") + ">" + v[i] + "</color></size>", center);
             }
-            // 받기 · 갚기 — 💳 11-08 사장님 「대출 전으로」 (부족분 · 한도까지)
+            // 받기 · 갚기 — 💳 대출 전으로 (부족분 · 한도까지)
             double shortBy = System.Math.Ceiling(sim.BillAmount - S.cash - 1e-6); bool shortPay = S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && shortBy > 0 && shortBy <= sim.LoanCap;
             double quarter = shortPay ? shortBy : System.Math.Min(sim.LoanCap, System.Math.Ceiling(sim.BillAmount * 0.25));
             float by = r.y + 146;
@@ -436,7 +436,7 @@ namespace SalvageRun.Orbit
             GUI.enabled = true;
             if (S.bill >= SweepSim.Bills.Length - 1) Lbl(new Rect(cx + 4, by + 38, 500, 20), Loc.T("<size=11><color=#ff9b8f>마지막 할부(완납)엔 대출 불가 · 직접 갚거나, 못 갚으면 파산</color></size>"), small);
             else
-            {   // 11-01 받으면 늘어나는 빚을 단추마다 바로 아래에
+            {   // 받으면 늘어나는 빚을 단추마다 바로 아래에
                 if (quarter > 0) Lbl(new Rect(cx + 4, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(quarter * sim.LoanMultNow) + "</color></size>", center);
                 if (sim.LoanCap > 0) Lbl(new Rect(cx + 172, by + 37, 160, 20), Loc.T("<size=11><color=#ffb3a8>빚 +") + KNum.Fmt(sim.LoanCap * sim.LoanMultNow) + "</color></size>", center);
                 Lbl(new Rect(cx + 340, by + 37, 168, 20), Fit(Loc.T("<color=#8a93a3>한도 = 지금 할부 남은 금액</color>"), 11, 164, center, 8), center);
@@ -460,7 +460,7 @@ namespace SalvageRun.Orbit
             if (Bt(new Rect(r.xMax - 110, r.yMax - 44, 96, 32), Loc.T("닫기"), btnC)) loanOpen = false;
         }
 
-        /// <summary>🔴 갚을 수 있으면 창 가운데에 크게 — 사장님이 돈 357 을 들고 30짜리 첫 청구서를 안 갚으셨다 (09-23 첫 플레이)</summary>
+        /// <summary>🔴 갚을 수 있으면 창 가운데에 크게 — 첫 플레이에서 돈이 있어도 첫 청구서를 안 갚고 지나쳤다 (사장님 09-23)</summary>
 
         /// <summary>귀환 직후 2.6초 — 창 가운데에 크게 (§9-1)</summary>
 
@@ -471,11 +471,11 @@ namespace SalvageRun.Orbit
 
 
     
-        // ✍ 청소선 할부 계약서 — 새 회사마다 (10-02 사장님 「사은품 주식」 · 시안 XbhugR76DmgJ5myAa7iz41)
-        // 처음 회사: 윤 대리 첫 인사 끝 → 계약서 (마우스로 그어 서명) → pro2. 파산 뒤: re1 → 계약서 ([서명] 단추 한 번) → re2.
-        // 종이 · 도장 = 대출 계약서와 같다. 서명하면 사은품 주식이 오른쪽 [증권] 탭으로 날아간다.
+        // ✍ 청소선 할부 계약서 — 새 회사마다 (시안 XbhugR76DmgJ5myAa7iz41)
+        // 처음 회사: 윤 대리 첫 인사 끝 → 계약서 (날인) → pro2. 파산 뒤: re1 → 계약서 → re2.
+        // 종이 · 도장 = 대출 계약서와 같다. 사은품은 공짜 복권 세 장.
         bool hireOpen, hireStamp2; float hireSignT = -1; int hireCo = -1;
-        /// <summary>🔴 11-10 우리 회사 도장 — 네모 인감 · 0.15초 동안 1.8배에서 쾅</summary>
+        /// <summary>🔴 우리 회사 도장 — 네모 인감 · 0.15초 동안 1.8배에서 쾅</summary>
         void CompanySeal(float t0, Vector2 c)
         {
             float k2 = Mathf.Clamp01((Time.unscaledTime - t0) / 0.15f), sc = Mathf.Lerp(1.8f, 1f, k2);
@@ -504,7 +504,7 @@ namespace SalvageRun.Orbit
         {
             bool quick = sim.M.company > 1;
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
-            var r = new Rect(vw / 2 - 220, RefH / 2 - 236, 440, 472);   // 10-29 사은품 안내를 서명 칸 바로 아래로 옮기며 빈 아래쪽(48)을 줄이고 가운데로
+            var r = new Rect(vw / 2 - 220, RefH / 2 - 236, 440, 472);   // 사은품 안내는 서명 칸 바로 아래 · 창은 가운데
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), white); GUI.color = Color.white;
             GUI.DrawTexture(r, texPaper);
             GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
@@ -520,12 +520,12 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0, 0, 0, 0.12f); GUI.DrawTexture(new Rect(r.x + 30, y + 26, r.width - 60, 1), white); GUI.color = Color.white;
             }
             // 사은품 — 빨간 테
-            const int giftN = 1;                                                // 🎟 11-07 주식 끔 — 사은품은 공짜 복권 세 장 (한 줄)
+            const int giftN = 1;                                                // 🎟 사은품은 공짜 복권 세 장 (한 줄)
             var gb = new Rect(r.x + 30, r.y + 196, r.width - 60, 30 + 22 * giftN);
-            GUI.color = new Color(0.62f, 0.5f, 0.3f); Frame(gb, GUI.color, 1); GUI.color = Color.white;   // 11-01 빨간 굵은 테가 상환 조건보다 셌다
+            GUI.color = new Color(0.62f, 0.5f, 0.3f); Frame(gb, GUI.color, 1); GUI.color = Color.white;   // 상환 조건보다 세지 않게 얇은 테
             paperSmall.fontSize = 12; Lbl(new Rect(gb.x + 10, gb.y + 6, gb.width - 20, 18), Loc.T("<color=#7a5f30>계약 사은품</color>"), paperSmall);
             paperBody.fontSize = 14; Lbl(new Rect(gb.x + 10, gb.y + 26, 200, 20), Loc.T("공짜 복권"), paperBody); Lbl(new Rect(gb.x + 10, gb.y + 26, gb.width - 20, 20), Loc.T("3장"), PaperBodyR());
-            // 날인 — 11-10 사장님 「싸인 말고 도장으로」: 날인 자리를 한 번 누르면 회사 도장 쾅 → 0.3초 뒤 케슬러 금융 승인 도장 (처음 회사 · 파산 뒤 같게)
+            // 날인 — 날인 자리를 한 번 누르면 회사 도장 쾅 → 0.3초 뒤 케슬러 금융 승인 도장 (처음 회사 · 파산 뒤 같게 · 사장님 「싸인 말고 도장으로」 11-10)
             var sa = new Rect(r.x + 40, r.y + 316, r.width - 80, 100);
             bool done = hireSignT >= 0;
             var seal = new Vector2(sa.x + 70, sa.y + 40);
@@ -549,7 +549,7 @@ namespace SalvageRun.Orbit
                 {
                     sim.SignHire();
                     hireOpen = false; hireSignT = -1; signPts.Clear(); game.Save();
-                    OpeningStart(quick);   // 🌱 10-27 오프닝 — 끝나면 사은품 주식 · 윤 대리 대사 (OpeningEnd)
+                    OpeningStart(quick);   // 🌱 오프닝 — 끝나면 사은품 · 윤 대리 대사 (OpeningEnd)
                 }
             }
         }

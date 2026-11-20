@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🚀 11-13 항해 HUD — 위 왼쪽 항로 띠 (지구 → 최전선 점) · 도착 이름 띠 · 항해 중 가장자리 어둠 (움직임 줄이기면 짧은 가림막)
+    // 🚀 항해 HUD — 위 왼쪽 항로 띠 (지구 → 최전선 점) · 도착 이름 띠 · 항해 중 가장자리 어둠 (움직임 줄이기면 짧은 가림막)
     //    세계 쪽 연출은 SweepGameVoyage.cs · 관문 HP 바(위 가운데) · 이번 판(오른쪽 아래)과 안 겹치게 왼쪽 위 끝에만
     public partial class SweepHud
     {
@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit
 
         void Voyage()
         {
-            if (sim.M.endless && sim.R != null && !sim.R.over && !sim.Trial) { EndSectorArrive(); ArriveDraw(); return; }   // 🌌 11-14 무한 궤도 — 구역 도착 띠만
+            if (sim.M.endless && sim.R != null && !sim.R.over && !sim.Trial) { EndSectorArrive(); ArriveDraw(); return; }   // 🌌 무한 궤도 — 구역 도착 띠만
             if (!RouteOn) return;
             LegVeil();
             RouteStrip();
@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit
             const float Gap = 14; float x0 = 22, cy = R.clean ? 56 : 22;   // 청산 출동은 위 줄에 청소율이 있다 — 한 줄 아래
             int shownRank = leg ? cur + 1 : cur;
             string nm = SweepSim.Orbits[leg ? R.legNext : sim.S.orbit].name;
-            string lab = Fit("<color=#" + (leg ? "9fdcff" : "ffdf95") + ">" + "<b>" + nm + "</b></color>  <size=11><color=#aab4c4>" + (shownRank + 1) + "/" + total + "</color></size>", 14, 150, label, 9);   // 11-14 모서리 어둠에 묻혀 안 읽혔다 — 굵게 · 밝게
+            string lab = Fit("<color=#" + (leg ? "9fdcff" : "ffdf95") + ">" + "<b>" + nm + "</b></color>  <size=11><color=#aab4c4>" + (shownRank + 1) + "/" + total + "</color></size>", 14, 150, label, 9);   // 모서리 어둠에 묻히지 않게 — 굵게 · 밝게
             float dotsW = (nDots - 1) * Gap, lw = label.CalcSize(new GUIContent(lab)).x;
             GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.8f); GUI.DrawTexture(new Rect(10, cy - 12, dotsW + 26 + lw + 8, 24), white);
             for (int i = 0; i + 1 < nDots; i++)
@@ -71,7 +71,7 @@ namespace SalvageRun.Orbit
 
         // 🚀 도착 이름 띠 — 행성 이름 크게 · 아래 「도착 · n/12」 작게 · 위에서 살짝 내려앉고 1.7초 뒤 사라짐 (막 카드 위쪽 · 관문 HP 바 아래)
         string arrName, arrSub; float arrT; int arrRank; SweepRun arrRun, endArrRun;
-        /// <summary>🌌 11-14 무한 궤도 — 구역 첫 층의 판이 시작되면 「구역 N · 이름」 띠 (아래 줄은 그 구역 유지비 이름 · 층)</summary>
+        /// <summary>🌌 무한 궤도 — 구역 첫 층의 판이 시작되면 「구역 N · 이름」 띠 (아래 줄은 그 구역 유지비 이름 · 층)</summary>
         void EndSectorArrive()
         {
             if (endArrRun == sim.R) return;
@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit
             }
             GUI.color = new Color(1, 1, 1, a);
             Lbl(new Rect(0, cy - 30, vw, 42), nm, title);
-            string sub = "<size=13><color=#c8d2e0>" + (arrSub ?? Loc.T("도착") + " · " + (arrRank + 1) + "/" + SweepSim.OrbitOrder.Length) + "</color></size>";   // 🌌 11-14 잔해 위에서 흐렸다 → 밝게 · 뒤에 옅은 바탕
+            string sub = "<size=13><color=#c8d2e0>" + (arrSub ?? Loc.T("도착") + " · " + (arrRank + 1) + "/" + SweepSim.OrbitOrder.Length) + "</color></size>";   // 🌌 잔해 위에서도 읽히게 — 밝게 · 뒤에 옅은 바탕
             float sw = center.CalcSize(new GUIContent(sub)).x + 28; GUI.color = new Color(0.02f, 0.03f, 0.06f, 0.55f * a); GUI.DrawTexture(new Rect(vw / 2 - sw / 2, cy + 10, sw, 20), white); GUI.color = new Color(1, 1, 1, a);
             Lbl(new Rect(0, cy + 10, vw, 20), sub, center);
             GUI.color = Color.white;

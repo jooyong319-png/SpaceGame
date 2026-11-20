@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    /// <summary>📊 출동 결과 — 곳별 피해 도넛 · 목록 (09-27 · 시안 https://claude.ai/artifact/YKcUqfg3fbM4Ewzdksm6qd). 1% 안 되는 건 「기타」로.</summary>
+    /// <summary>📊 출동 결과 — 곳별 피해 도넛 · 목록 (시안 https://claude.ai/artifact/YKcUqfg3fbM4Ewzdksm6qd). 1% 안 되는 건 「기타」로.</summary>
     public partial class SweepHud
     {
         static readonly Color[] DmgCol =
@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
             new Color(1f, 0.3f, 0.37f), new Color(0.62f, 0.85f, 1f), new Color(0.37f, 0.9f, 0.78f), new Color(1f, 0.6f, 0.24f),
             new Color(0.75f, 0.94f, 1f), new Color(1f, 0.82f, 0.4f), new Color(0.77f, 0.61f, 1f), new Color(0.92f, 0.95f, 1f),
             new Color(0.5f, 0.88f, 0.54f), new Color(1f, 0.48f, 0.27f), new Color(0.54f, 0.36f, 1f), new Color(0.88f, 0.63f, 1f),
-            new Color(0.45f, 0.55f, 1f), new Color(0.82f, 0.84f, 0.9f), new Color(1f, 0.9f, 0.45f),   // 🌌 11-18 웜홀 · 시간 정지장 · 초신성 씨앗 (SweepSim.DmgCatN 16)
+            new Color(0.45f, 0.55f, 1f), new Color(0.82f, 0.84f, 0.9f), new Color(1f, 0.9f, 0.45f),   // 🌌 웜홀 · 시간 정지장 · 초신성 씨앗 (SweepSim.DmgCatN 16)
         };
         static readonly Color DmgEtc = new Color(0.29f, 0.33f, 0.43f);
         Texture2D donutTex; float donutK = -1; SweepRun donutRun;
@@ -35,23 +35,23 @@ namespace SalvageRun.Orbit
                 dmgItems.Add((nm, v, c));
             }
             dmgItems.Sort((a, b) => b.v.CompareTo(a.v));
-            while (dmgItems.Count > 9) { etc += dmgItems[dmgItems.Count - 1].v; dmgItems.RemoveAt(dmgItems.Count - 1); }   // 10-09 다듬기: 13줄이면 칸이 12px 로 눌려 겹쳤다 — 위 9개 + 기타 (두 칸 × 5줄)
+            while (dmgItems.Count > 9) { etc += dmgItems[dmgItems.Count - 1].v; dmgItems.RemoveAt(dmgItems.Count - 1); }   // 위 9개 + 기타 (두 칸 × 5줄) — 더 많으면 칸이 눌려 겹친다
             if (etc > 0) dmgItems.Add((Loc.T("기타"), etc, DmgEtc));
 
             if (dmgItems.Count == 1)
-            {   // 10-26 사장님 결정 5A — 피해원이 하나면 100% 한 색 도넛 대신 이름 · 총 피해만
+            {   // 피해원이 하나면 도넛 대신 이름 · 총 피해만 (사장님 결정 5A 10-26)
                 var one = dmgItems[0]; float cy = RT.y + 14 + (RT.height - 14) / 2;
-                Lbl(new Rect(RT.x + 14, cy - 34, RT.width - 28, 32), Fit("<color=#ffdf95>" + one.n + "</color>", 22, RT.width - 28, center, 12), center);   // 10-31 하나뿐이면 ★(1등 표시)는 낯선 기호일 뿐
+                Lbl(new Rect(RT.x + 14, cy - 34, RT.width - 28, 32), Fit("<color=#ffdf95>" + one.n + "</color>", 22, RT.width - 28, center, 12), center);   // 하나뿐이면 ★(1등 표시) 없음
                 Lbl(new Rect(RT.x + 14, cy + 2, RT.width - 28, 26), "<size=16><color=#8a93a3>" + Loc.T("준 피해") + "</color>  <color=#e7ecf8>" + KNum.ShortDec(one.v * Mathf.Clamp01(tally)) + "</color></size>", center);
                 return;
             }
-            bool tall = RT.height > 200;                                        // 🗂 10-17 「다음 청구서」 판을 빼고 피해 판을 위아래로 크게 — 도넛 크게 · 한 줄에 하나 + 막대
+            bool tall = RT.height > 200;                                        // 🗂 피해 판을 위아래로 크게 — 도넛 크게 · 한 줄에 하나 + 막대
             // 도넛 — 결과가 열리며 한 바퀴 차오른다
-            var dr = tall ? new Rect(RT.x + 18, RT.y + 34 + Mathf.Max(10, (RT.height - 34 - 150) / 2), 150, 150) : new Rect(RT.x + 14, RT.y + 28, 86, 86);   // 10-17 큰 판에선 도넛을 위아래 가운데로
+            var dr = tall ? new Rect(RT.x + 18, RT.y + 34 + Mathf.Max(10, (RT.height - 34 - 150) / 2), 150, 150) : new Rect(RT.x + 14, RT.y + 28, 86, 86);   // 큰 판에선 도넛을 위아래 가운데로
             float k = Mathf.Clamp01(tally);
             if (Event.current.type == EventType.Repaint && (donutTex == null || Mathf.Abs(k - donutK) > 0.01f)) { donutK = k; BuildDonut(tot, k); }
             if (donutTex != null) GUI.DrawTexture(dr, donutTex);
-            Lbl(new Rect(dr.x, dr.center.y - 18, dr.width, 18), Fit(Loc.T("<color=#8a93a3>총 피해</color>"), 11, dr.width - 30, center, 8), center);   // 10-09 다듬기: 영어 「Total damage」가 고리 밖으로 나갔다 — 구멍 폭에 맞춤
+            Lbl(new Rect(dr.x, dr.center.y - 18, dr.width, 18), Fit(Loc.T("<color=#8a93a3>총 피해</color>"), 11, dr.width - 30, center, 8), center);   // 구멍 폭에 맞춤 (영어 「Total damage」)
             Lbl(new Rect(dr.x - 6, dr.center.y - 2, dr.width + 12, 20), "<size=11><color=#ffdf95>" + KNum.ShortDec(tot * k) + "</color></size>", center);
 
             if (tall)
@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
                 float tx = dr.xMax + 18, tw = RT.xMax - 14 - tx, trh = Mathf.Min(22f, (RT.height - 40) / Mathf.Max(1, dmgItems.Count));
                 for (int i = 0; i < dmgItems.Count; i++)
                 {
-                    float ty0 = dmgItems.Count <= 4 ? dr.center.y - dmgItems.Count * trh / 2 : RT.y + 34;   // 10-17 줄이 적으면 도넛 옆 가운데에 (한 줄이면 판 위에만 붙어 휑했다)
+                    float ty0 = dmgItems.Count <= 4 ? dr.center.y - dmgItems.Count * trh / 2 : RT.y + 34;   // 줄이 적으면 도넛 옆 가운데에
                     var it = dmgItems[i]; float y = ty0 + i * trh, share = (float)(it.v / tot);
                     GUI.color = it.c; GUI.DrawTexture(new Rect(tx, y + 5, 9, 9), white);
                     GUI.color = new Color(it.c.r, it.c.g, it.c.b, 0.28f); GUI.DrawTexture(new Rect(tx + 13, y + trh - 5, (tw - 13) * share * k, 3), white); GUI.color = Color.white;
@@ -82,8 +82,8 @@ namespace SalvageRun.Orbit
                 GUI.color = it.c; GUI.DrawTexture(new Rect(x, y + 5, 9, 9), white); GUI.color = Color.white;
                 string pc = (it.v / tot * 100).ToString(it.v / tot < 0.1 ? "0.0" : "0") + "%";
                 string val = "<size=11><color=#6f7a8c>" + KNum.ShortDec(it.v) + "</color> <color=#e7ecf8>" + pc + "</color></size>";
-                float vw = cost.CalcSize(new GUIContent(val)).x;   // 10-09 다듬기: 영어 이름이 길면 숫자와 붙었다 (Blast·Chain90.9B) — 이름은 숫자 앞까지만
-                Lbl(new Rect(x + 13, y - 1, cw - 19 - vw, 20), Fit(i == 0 ? "<color=#ffdf95>" + it.n + " ★</color>" : "<color=#c8d0dc>" + it.n + "</color>", 11, cw - 19 - vw, label, 7), label);   // 10-10 큰 피해 숫자 옆 「Cluster Bomb」 — 8 로도 넘쳤다
+                float vw = cost.CalcSize(new GUIContent(val)).x;   // 이름은 숫자 앞까지만 (영어 이름이 길면 숫자와 붙는다)
+                Lbl(new Rect(x + 13, y - 1, cw - 19 - vw, 20), Fit(i == 0 ? "<color=#ffdf95>" + it.n + " ★</color>" : "<color=#c8d0dc>" + it.n + "</color>", 11, cw - 19 - vw, label, 7), label);   // 긴 영어 이름도 맞춤
                 Lbl(new Rect(x + 13, y - 1, cw - 16, 20), val, cost);
             }
         }

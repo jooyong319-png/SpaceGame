@@ -6,19 +6,19 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🤖 11-08 사장님 「봇 돌리는 거 나한테 직접 보여주진 못함? 플레이를?」 — 봇 관전 모드
+    // 🤖 봇 관전 모드 (사장님 「봇 돌리는 거 나한테 직접 보여주진 못함? 플레이를?」 11-08)
     // Ctrl+Shift+B 로 켜고 끈다 (에디터에서만) · 켜면 새 회사부터 봇이 직접 플레이 (출동 중엔 게임의 자동 조준 · 판 사이엔 tools/pacing 봇과 같은 규칙)
-    // 벌이 ×10 = 「사장님 봇」(빌드 기록 시간표에 맞춘 배율) · [ ] 로 1 · 2 · 4 · 8배속
+    // 벌이 ×3 = 「사장님 봇」(빌드 기록 시간표에 맞춘 배율) · [ ] 로 1 · 2 · 4 · 8배속
     // 관전 중엔 저장 · 플레이 기록을 하지 않는다 · 끄면 장면을 다시 불러 원래 저장으로 돌아간다
     public partial class SweepGame
     {
-        public bool botWatch; float botT; int botPaidRun = -1; const double BotEarnX = 3;   // 🖱 11-08 관문 판단을 넣고 사장님 기록과 맞는 배율 10 → 3
-        double botLastMain;   // 🛰 11-08 지난 판 주포 피해
+        public bool botWatch; float botT; int botPaidRun = -1; const double BotEarnX = 3;   // 🖱 사장님 기록과 맞는 벌이 배율 (관문 판단 포함)
+        double botLastMain;   // 🛰 지난 판 주포 피해
         static readonly string[] BotGateDmg = { "c_pow", "c_spd", "c_crit", "c_double", "m2_pow", "m_claw", "k_claw", "i_claw" };
 
         void BotWatchKeys(Keyboard kb)
         {
-            if (!Application.isEditor) return;   // 🔒 11-08 사장님 「테스트 모드는 빼고 줘」 — 빌드에선 안 켜진다 (에디터 전용)
+            if (!Application.isEditor) return;   // 🔒 빌드에선 안 켜진다 (사장님 「테스트 모드는 빼고 줘」 11-08)
             bool combo = (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed) && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
             if (combo && kb.bKey.wasPressedThisFrame)
             {
@@ -37,7 +37,7 @@ namespace SalvageRun.Orbit
             if (!botWatch || hud == null || sim == null) return;
             if (sim.M.won) return;
             if (!sim.R.over) { autoMode = true; return; }
-            if (botPaidRun != sim.S.runs && sim.S.runs > 0) { botPaidRun = sim.S.runs; botLastMain = sim.R.dmgBy[0]; if (sim.R.Earned > 0) sim.S.cash += sim.R.Earned * (BotEarnX - 1); }   // 사장님 봇 — 벌이 ×10
+            if (botPaidRun != sim.S.runs && sim.S.runs > 0) { botPaidRun = sim.S.runs; botLastMain = sim.R.dmgBy[0]; if (sim.R.Earned > 0) sim.S.cash += sim.R.Earned * (BotEarnX - 1); }   // 사장님 봇 — 벌이 ×BotEarnX
             botT -= dt * Mathf.Max(1f, timeScale * 0.5f);
             if (botT > 0) return;
             botT = 0.8f;
@@ -85,7 +85,7 @@ namespace SalvageRun.Orbit
         }
 
         bool BotWeaponOk(int i)
-        {   // tools/pacing 와 같다 — 11-13 C안: 주포 형태 하나(서리 포) + 보조 무기 3개까지
+        {   // tools/pacing 와 같다 — 주포 형태 하나(서리 포) + 보조 무기 3개까지
             var id = SweepSim.Nodes[i].id;
             if (id == "t_main") return false;
             if (SweepSim.IsForm(id)) return id == SweepSim.FormNode[5];

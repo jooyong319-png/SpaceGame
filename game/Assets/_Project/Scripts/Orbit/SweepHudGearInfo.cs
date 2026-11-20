@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 장비 화면 — 이름 · 등급 · 위력 숫자 · 비교 · 끼는 칸 · 알림 · 저장 (11-21 SweepHudGear.cs 에서 나눔)
+    // 🎒 장비 화면 — 이름 · 등급 · 위력 숫자 · 비교 · 끼는 칸 · 알림 · 저장
     public partial class SweepHud
     {
         // ───────────────────────── 이름 · 숫자

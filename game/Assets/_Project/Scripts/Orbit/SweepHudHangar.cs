@@ -4,8 +4,8 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🛠 격납고 — 파산 뒤 화면 (09-26 사장님 「파산에 힘을 — 신용으로 배 기본 무기 + 뱀서처럼 패시브」 · 시안 https://claude.ai/artifact/QmnALcrcZVthDjXqeWCY21).
-    /// 위 탭 [청소선 | 영구 강화] · 아래 [전부 되돌려 받기] [출발]. 경력 6칸 자리를 바꿨다.
+    /// 🛠 격납고 — 파산 뒤 화면 (사장님 「파산에 힘을 — 신용으로 배 기본 무기 + 뱀서처럼 패시브」 09-26 · 시안 https://claude.ai/artifact/QmnALcrcZVthDjXqeWCY21).
+    /// 영구 강화 판 · 아래 [전부 되돌려 받기] [출발].
     /// </summary>
     public partial class SweepHud
     {
@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
             Lbl(cr, Loc.T("<size=13><color=#8a93a3>신용</color>  <size=20><b><color=#ffdf95>") + M.credit.ToString("0") + "</color></b></size></size>", center);
 
             // 탭
-            hangarTab = 1;                                                        // 🔫 11-08 배 가게를 없앴다 — 영구 강화만 (배는 주포 특화의 주포 형태로)
+            hangarTab = 1;                                                        // 🔫 영구 강화만 (배는 주포 특화의 주포 형태로)
             string[] tabs = { Loc.T("청소선"), Loc.T("영구 강화") };
             for (int t = 1; t < 2; t++)
             {
@@ -50,17 +50,17 @@ namespace SalvageRun.Orbit
             }
             var body = new Rect(w.x, w.y + 102, w.width, 390);
             GUI.color = new Color(0.05f, 0.065f, 0.1f); GUI.DrawTexture(body, white); Frame(body, new Color(0.17f, 0.22f, 0.34f), 2); GUI.color = Color.white;
-            HangarUps(body);                                                    // 11-08 배 가게 탭은 없앴다 (11-09 남아 있던 HangarShips 삭제)
+            HangarUps(body);
 
             // 아래 — 되돌려 받기 · 출발
             int spent = sim.UpSpent;
             var rb = new Rect(w.x, w.yMax - 60, 240, 44);
-            if (spent > 0 && Bt(rb, Loc.T("<size=14>강화 전부 되돌려 받기 <color=#ffdf95>+") + spent + "</color></size>", btnC)) { sim.RefundUps(); OrbitSfx.Play("pick", 0.8f); }   // 10-20 뺄 것 18 — 받을 게 없으면 꺼진 단추도 안 보인다
+            if (spent > 0 && Bt(rb, Loc.T("<size=14>강화 전부 되돌려 받기 <color=#ffdf95>+") + spent + "</color></size>", btnC)) { sim.RefundUps(); OrbitSfx.Play("pick", 0.8f); }   // 받을 게 없으면 꺼진 단추도 안 보인다
             int goShip = sim.ShipOwned(hangarPick) ? hangarPick : sim.Ship;          // 안 산 배를 보고 있으면 지금 타는 배로 나간다
             var go = new Rect(w.xMax - 346, w.yMax - 64, 346, 52);   // 🌐 영어 「(2) Old Sweeper  Launch ▸」
-            if (Bt(go, Fit("(" + M.company + Loc.T("대) ") + (Loc.En ? "Launch ▸" : Loc.T("출발 ▸")), 22, go.width - 24, bigBtn, 14), bigBtn))   // 10-22 영어는 조사(으로)가 빈칸이 돼 「Old Sweeper  Launch」 두 칸 띄어 어색했다
+            if (Bt(go, Fit("(" + M.company + Loc.T("대) ") + (Loc.En ? "Launch ▸" : Loc.T("출발 ▸")), 22, go.width - 24, bigBtn, 14), bigBtn))   // 영어는 조사(으로)가 빈칸이 되므로 따로
             {
-                sim.SelectShip(goShip); sim.CloseCareer(); flow = 2; hangarPick = -1; hangarTab = 0; game.Save();   // 09-26 사장님 「조종실이 첫 화면으로」
+                sim.SelectShip(goShip); sim.CloseCareer(); flow = 2; hangarPick = -1; hangarTab = 0; game.Save();   // 조종실이 첫 화면 (사장님 「조종실이 첫 화면으로」 09-26)
             }
         }
 
@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit
         {
             var M = sim.M;
             Lbl(new Rect(body.x + 14, body.y + 8, body.width - 28, 20), Loc.T("<size=11><color=#8a93a3>회사가 바뀌어도 유지 · 단계마다 값 상승 · 언제든 전액 환불 후 다시 구성 가능</color></size>"), label);
-            float cw = (body.width - 24 - 3 * 8) / 4, ch = 96;   // 82 → 96: 아래 「신용 N」 줄이 반쯤 잘렸다 (09-28)
+            float cw = (body.width - 24 - 3 * 8) / 4, ch = 96;   // 96 — 아래 「신용 N」 줄까지 들어가는 높이
             for (int i = 0; i < SweepSim.UpCount; i++)
             {
                 var u = SweepSim.Ups[i]; int lv = sim.Up(i), c = sim.UpCost(i); bool max = c < 0, can = !max && M.credit >= c;
@@ -77,9 +77,9 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.08f, 0.1f, 0.16f); GUI.DrawTexture(r, white);
                 Frame(r, max ? new Color(0.3f, 0.6f, 0.42f) : can ? new Color(0.45f, 0.37f, 0.12f) : new Color(0.15f, 0.18f, 0.26f), can ? 2 : 1);
                 GUI.color = Color.white;
-                var t = UpTex(i); if (t != null) GUI.DrawTexture(new Rect(r.x + 10, r.y + 10, 56, 56), t);   // 10-08 시안 3: 테두리 · 아이콘 · 글 사이 여백
-                Lbl(new Rect(r.x + 76, r.y + 4, r.width - 80, 20), "<size=13><b>" + (Loc.En ? System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(u.name) : u.name) + "</b></size>", label);   // 10-18 루프 Q5 — 영어 카드 제목은 모두 Title Case (「Loan limit」만 달랐다 · 번역은 대출 창과 같이 써서 그대로)
-                var ws = Re(ref stHgW, label); ws.wordWrap = true; ws.fontSize = 10;   // 10-11 줄 높이를 글자 크기로 (영어 둘째 줄이 단계 막대에 닿았다)
+                var t = UpTex(i); if (t != null) GUI.DrawTexture(new Rect(r.x + 10, r.y + 10, 56, 56), t);   // 테두리 · 아이콘 · 글 사이 여백
+                Lbl(new Rect(r.x + 76, r.y + 4, r.width - 80, 20), "<size=13><b>" + (Loc.En ? System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(u.name) : u.name) + "</b></size>", label);   // 영어 카드 제목은 모두 Title Case
+                var ws = Re(ref stHgW, label); ws.wordWrap = true; ws.fontSize = 10;   // 줄 높이를 글자 크기로 (영어 둘째 줄이 단계 막대에 닿지 않게)
                 Lbl(new Rect(r.x + 76, r.y + 22, r.width - 80, 36), "<color=#8a93a3>" + KWrap(u.desc, 10, r.width - 86) + "</color>", ws);
                 float pw = Mathf.Min(10, (r.width - 84) / u.max - 2);
                 for (int k = 0; k < u.max; k++) { GUI.color = k < lv ? new Color(1f, 0.81f, 0.29f) : new Color(0.14f, 0.17f, 0.27f); GUI.DrawTexture(new Rect(r.x + 76 + k * (pw + 2), r.y + 58, pw, 6), white); }

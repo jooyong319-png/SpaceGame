@@ -10,7 +10,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.EditorTools
 {
-    // 🎬 11-15 스킬 미리보기 시트 촬영 — 정비고 칸 위 18장 그림(Resources/wprev)의 원본 프레임. Builds/wprev-1115/<장면>/NN.png (+ scenes.txt: 장면 · 가운데 · 화면 크기)
+    // 🎬 스킬 미리보기 시트 촬영 — 정비고 칸 위 18장 그림(Resources/wprev)의 원본 프레임. Builds/wprev-1115/<장면>/NN.png (+ scenes.txt: 장면 · 가운데 · 화면 크기)
     //    HUD · CRT 줄 · 팝업 숫자를 끄고 장면만 찍는다. 자르기 · 이어 붙이기는 tools/wprev_sheet.py (효과 가운데로 확대)
     //    배치 모드: Unity.exe -batchmode -projectPath game -executeMethod SalvageRun.EditorTools.WprevCapture.Run (끝나면 Exit) · WPREV_ONLY=장면,장면 으로 일부만
     //    저장은 SweepGame.NoSave 로 막고 PlayerPrefs 를 떠 두었다가 되돌린다 (ManualCapture 와 같은 백업 키)
@@ -104,7 +104,7 @@ namespace SalvageRun.EditorTools
         }
         static void Hold(SweepSim s) { if (s.R != null) { s.R.fuel = s.R.max = 999; } }
 
-        /// <summary>쏘는 장 번호 — 12장/초 재생에서 빈 구간이 없게 여러 번 (11-16 미리보기 2차)</summary>
+        /// <summary>쏘는 장 번호 — 12장/초 재생에서 빈 구간이 없게 여러 번</summary>
         /// <summary>안 찍고 먼저 흘려 보내는 장 수 — 나오기까지 걸리는 앞 구간 (홀로 0.7초 · 궤도 포격 낙하)</summary>
         static int Lead(string id) { return id == "w_holo" ? 8 : id == "w_orb" ? 12 : 0; }
         static bool FireAt(string id, int fr)

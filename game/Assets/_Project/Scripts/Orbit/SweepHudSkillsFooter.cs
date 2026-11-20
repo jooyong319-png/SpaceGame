@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 스킬 창 아래 — 궤도일보 · 부품 가게 · 전체 스킬 · 출동 단추 (11-21 SweepHudSkills.cs 에서 나눔)
+    // 🃏 스킬 창 아래 — 궤도일보 · 부품 가게 · 전체 스킬 · 출동 단추
     public partial class SweepHud
     {
         // ───────────────────────── 아래 — 궤도일보 · 부품 가게 · 전체 스킬 · 위치(청구서) · 출동
@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
             }
             int unreadN = sim.Unread;
             if (Btn(Loc.T("궤도일보") + (unreadN > 0 ? "  " + Col(HAmber, "● " + unreadN) : ""), false)) { newsOpen = true; newsSel = -1; }
-            {   // 11-20 장비 — 늘 첫 단추 · 새것 수
+            {   // 장비 — 늘 첫 단추 · 새것 수
                 int nn = sim.GearNewCount;
                 if (Btn(Col("ffdf95", Loc.T("장비") + " ▸") + (nn > 0 ? "  " + Col(HAmber, "● " + nn) : ""), true)) GearOpenWin();
                 if (sim.ShopOpen && Btn(Col("ffdf95", Loc.T("떠돌이 상인") + " ▸"), false)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
@@ -30,7 +30,7 @@ namespace SalvageRun.Orbit
             skGoR = new Rect(r.xMax - 140, r.y, 140, r.height);
             var mid = Rect.MinMaxRect(x + 4, r.y, skGoR.x - 10, r.yMax);
             if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady && S.overdue)
-            {   // 납부일 — 누르면 납부 창 (🧾 11-20 할부 6장)
+            {   // 🧾 납부일 — 누르면 납부 창
                 bool canPay = S.cash > 0 || BlLoanOk;
                 string bl = string.Format(Loc.T("{0}차 할부"), S.bill + 1) + " " + Col("ffdf95", KNum.ShortDec(sim.BillLeft)) + Loc.T("  <color=#ff8a7a>오늘 납부일</color>").Replace("ff8a7a", HAmber) + (canPay ? "  " + Col("6fcf97", Loc.T("▶ 납부")) : "");
                 if (BpBtn(mid, Fit(bl, 14, mid.width - 8, center, 12), canPay) && !modal && canPay) BillOpenWin();
@@ -53,6 +53,6 @@ namespace SalvageRun.Orbit
             Lbl(skGoR, "<size=15><b>" + Col(HInk, gw + " ▸") + "</b></size>", skC);
             if (!modal && Bt(skGoR, GUIContent.none, GUIStyle.none)) SkLaunch(due);
         }
-        void SkLaunch(bool due) { OrbitSfx.Play("tick", 0.6f); if (due && (sim.S.cash >= sim.BillLeft || BlLoanOk)) BillOpenWin(); else if (due) GoFlow(2); else Go(); }   // 🧾 11-20 납부일 — 낼 수 있으면 납부 창 · 못 내면 조종실(파산 덮개)
+        void SkLaunch(bool due) { OrbitSfx.Play("tick", 0.6f); if (due && (sim.S.cash >= sim.BillLeft || BlLoanOk)) BillOpenWin(); else if (due) GoFlow(2); else Go(); }   // 🧾 납부일 — 낼 수 있으면 납부 창 · 못 내면 조종실(파산 덮개)
     }
 }

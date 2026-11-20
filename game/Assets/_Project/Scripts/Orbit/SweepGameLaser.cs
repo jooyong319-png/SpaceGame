@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🔴 11-18 집속 광선 그림 · 소리 — 청소선에서 고정 표적까지 한 줄 · 열(×1~5)에 따라 굵어지고 주황 → 흰색 · 닿은 점이 녹는 빛 · 녹은 방울 · 표적이 바뀌면 짧게 꺾인다
+    // 🔴 집속 광선 그림 · 소리 — 청소선에서 고정 표적까지 한 줄 · 열(×1~5)에 따라 굵어지고 주황 → 흰색 · 닿은 점이 녹는 빛 · 녹은 방울 · 표적이 바뀌면 짧게 꺾인다
     public partial class SweepGame
     {
         public static int DbgLzSide, DbgLzDrop, DbgLzKink;   // 촬영 점검용

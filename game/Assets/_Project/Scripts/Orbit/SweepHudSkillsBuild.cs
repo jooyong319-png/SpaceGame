@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 스킬 창 왼쪽 — 현재 빌드 (11-21 SweepHudSkills.cs 에서 나눔)
+    // 🃏 스킬 창 왼쪽 — 현재 빌드
     public partial class SweepHud
     {
         // ───────────────────────── 왼쪽 — 현재 빌드
@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit
             bool hov = r.Contains(Event.current.mousePosition) && !ModalUp;
             SkRect(r, hov ? new Color(0.08f, 0.11f, 0.18f) : SkPanel, hov ? SkGold : SkLine, 1);
             float x = r.x + 10, w = r.width - 20, y = r.y + 10;
-            {   // 11-20 장비 — 판 전체가 「장비」로 들어가는 단추 (새것 수 · 낀 것 등급 색)
+            {   // 장비 — 판 전체가 「장비」로 들어가는 단추 (새것 수 · 낀 것 등급 색)
                 int nn = sim.GearNewCount;
                 Lbl(new Rect(x, y, w, 22), "<size=15><b>" + Col(hov ? HGold : HInk, Loc.T("장비") + " ▸") + "</b></size>", skL);
                 if (nn > 0) { string bt = nn.ToString(); float bw = Mathf.Max(20, SkW(bt, 12, true) + 10); var br = new Rect(x + w - bw, y + 1, bw, 18); SkFill(br, SkGold); Lbl(br, "<size=12><b>" + Col(HDark, bt) + "</b></size>", skC); }

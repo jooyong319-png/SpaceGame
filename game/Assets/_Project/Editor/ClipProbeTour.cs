@@ -10,9 +10,9 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.EditorTools
 {
     /// <summary>
-    /// 🔍 글자 잘림 검사 한 바퀴 (09-28 리팩토링) — 한국어 · 영어로 모든 화면을 돌며 SweepHud.Probe 가 찾은
+    /// 🔍 글자 잘림 검사 한 바퀴 — 한국어 · 영어로 모든 화면을 돌며 SweepHud.Probe 가 찾은
     /// 「칸보다 넓거나 높아 잘리는 글자」를 Builds/clip_probe.txt 에 남긴다. 저장(sweep.*)과 언어 설정은 돌려놓는다.
-    /// 로비 · 설정 · 조종실 · 트리 칸 설명 전부 · 가게 카드 · 증권 · 격납고 배 전부 · 영구 강화 · 복권 · 대출 · 신문 · 1면 · 대사 전 장면 · 엔딩.
+    /// 로비 · 설정 · 조종실 · 스킬 창 · 가게 카드 · 격납고 · 영구 강화 · 복권 · 대출 · 신문 · 1면 · 대사 전 장면 · 엔딩.
     /// </summary>
     [InitializeOnLoad]
     public static class ClipProbeTour
@@ -38,7 +38,7 @@ namespace SalvageRun.EditorTools
         public static void Run()
         {
             if (EditorApplication.isPlaying || Running) { Debug.Log("[잘림 검사] 플레이 중이라 건너뜀"); return; }
-            // 11-01 검사가 넣는 시험 값(legend 12 · bestDepth 56789)이 사장님 저장에 남았다 — 중간에 끊긴 뒤 다시 돌면 더러운 값을 백업으로 덮었다. 전용 키는 비어 있을 때만 받는다
+            // 검사가 넣는 시험 값(legend 12 · bestDepth 56789)이 사장님 저장에 남지 않게 — 전용 키는 비어 있을 때만 받는다 (중간에 끊긴 뒤 다시 돌아도 백업이 안 더러워진다)
             if (PlayerPrefs.HasKey(Hold + "sweep.meta")) Debug.LogWarning("[잘림 검사] 지난 검사가 끊겼다 — 그때 백업을 그대로 쓴다");
             else foreach (var k in Keys) PlayerPrefs.SetString(Hold + k, PlayerPrefs.GetString(k, ""));
             oldLang = PlayerPrefs.GetInt(LocBoot.Key, -1);
@@ -160,13 +160,13 @@ namespace SalvageRun.EditorTools
         static void Close(SweepGame g)
         {
             var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.TestOpen("front", false);
-            g.sim.M.careerOpen = false; h.lobby = false; foreach (var tf in new[] { "dlg:bay", "dlg:stock", "tour:done" }) if (!g.sim.M.flags.Contains(tf)) g.sim.M.flags.Add(tf);   // 11-04 첫 입장 튜토리얼이 뜨면 검사 화면을 가린다
+            g.sim.M.careerOpen = false; h.lobby = false; foreach (var tf in new[] { "dlg:bay", "dlg:stock", "tour:done" }) if (!g.sim.M.flags.Contains(tf)) g.sim.M.flags.Add(tf);   // 첫 입장 튜토리얼이 검사 화면을 가리지 않게
         }
 
         static void Build()
         {
             acts = new List<System.Action<SweepGame>>();
-            string[] scenes = { "pro", "pro2", "re1", "re2", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "ev4b", "gate", "chain", "b3" };   // 11-21 옛 청구서 장면 b1 · b2 · b4~b12 는 대사 표에 없어 뺐다
+            string[] scenes = { "pro", "pro2", "re1", "re2", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "ev4b", "gate", "chain", "b3" };   // 대사 표에 있는 장면만
             for (int lang = 0; lang < 2; lang++)
             {
                 int L = lang;
@@ -176,11 +176,11 @@ namespace SalvageRun.EditorTools
                 {
                     Close(g); g.hud.flow = 2; g.sim.S.overdue = false;
                     foreach (var id in new[] { "e_shop", "a_open" }) { int i = SweepSim.NodeAt(id); g.sim.S.lv[i] = 1; }
-                    g.sim.MerchantArrive();                                       // 🧳 10-10 가게는 상인이 와 있을 때만
+                    g.sim.MerchantArrive();                                       // 🧳 가게는 상인이 와 있을 때만
                 });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestSettings(); });
                 acts.Add(g => { Close(g); g.hud.flow = 3; });
-                // 🛠 10-10 배마다 바뀌는 세 칸(위력 · 범위 · 증폭) — 앞 칸을 사 둔 채 배마다 스킬 창 (11-21 옛 트리 칸 설명 400장 · TestTip 은 옛 트리와 함께 뺌)
+                // 🛠 배마다 바뀌는 세 칸(위력 · 범위 · 증폭) — 앞 칸을 사 둔 채 배마다 스킬 창
                 for (int sh = 0; sh < SweepSim.Ships.Length; sh++)
                 {
                     int ss = sh;
@@ -189,21 +189,21 @@ namespace SalvageRun.EditorTools
                 }
                 acts.Add(g => { g.sim.M.ship = 0; });
                 acts.Add(g => { Close(g); g.sim.S.merchant = true; g.hud.flow = 2; }); acts.Add(g => { });   // 🧳 조종실 상인 띠
-                acts.Add(g => { Close(g); g.sim.S.merchant = false; g.hud.flow = 2; }); acts.Add(g => { });   // 🛒 10-10 밤 평소 가게(상인 없는 날) — 조종실 탭 · 가게 머리
+                acts.Add(g => { Close(g); g.sim.S.merchant = false; g.hud.flow = 2; }); acts.Add(g => { });   // 🛒 평소 가게(상인 없는 날) — 조종실 탭 · 가게 머리
                 acts.Add(g => { Close(g); g.sim.S.merchant = false; g.hud.flow = 5; }); acts.Add(g => { });
                 acts.Add(g => { Close(g); g.sim.S.merchant = true; g.hud.flow = 5; }); acts.Add(g => { });
                 for (int s = 0; s < SweepSim.Ships.Length; s++) { int ss = s; acts.Add(g => { Close(g); g.sim.M.careerOpen = true; g.hud.TestHangar(0, ss); }); }
                 acts.Add(g => { g.sim.M.careerOpen = true; g.hud.TestHangar(1, 0); });
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(3); }); acts.Add(g => { });   // 🎟 10-16 미리보기 · 넘기기 화면
+                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(3); }); acts.Add(g => { });   // 🎟 미리보기 · 넘기기 화면
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(0); });
                 acts.Add(g => g.hud.TestLotto(1));
                 acts.Add(g => g.hud.TestLotto(2));
-                foreach (int rk in new[] { 0, 3, 7, -1 }) { int rr = rk; acts.Add(g => g.hud.TestLottoWin(rr, 9)); acts.Add(g => { }); }   // 🎟 10-10 TestLotto 는 돈이 모자라면 안 사져 긁은 · 당첨 장면을 못 봤다
+                foreach (int rk in new[] { 0, 3, 7, -1 }) { int rr = rk; acts.Add(g => g.hud.TestLottoWin(rr, 9)); acts.Add(g => { }); }   // 🎟 당첨 장면은 TestLottoWin 으로 (TestLotto 는 돈이 모자라면 안 사진다)
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.loanOpen = true; });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.newsOpen = true; });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestOpen("front", true); });
-                // 🧭 10-10 검사가 한 번도 안 쓰던 화면 — 항로 다이얼 12칸(행성 다 연 채로) · 파산 경고 · 유리창 · 할부 계약서(서명 전 · 서명)
-                for (int q = 0; q < SweepSim.OrbitOrder.Length; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; int pl = 0; for (int i = 1; i < SweepSim.OrbitOrder.Length; i++) pl |= 1 << SweepSim.OrbitOrder[i]; g.sim.S.planets = pl; g.sim.S.orbit = SweepSim.OrbitOrder[qq]; g.hud.TestRoute(-1); }); }   // 열린 행성은 다이얼을 넘기면 궤도가 바로 바뀐다 — 칸만 옮기면 지금 궤도로 돌아갔다
+                // 🧭 항로 다이얼 12칸(행성 다 연 채로) · 파산 경고 · 유리창 · 할부 계약서(서명 전 · 서명)
+                for (int q = 0; q < SweepSim.OrbitOrder.Length; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; int pl = 0; for (int i = 1; i < SweepSim.OrbitOrder.Length; i++) pl |= 1 << SweepSim.OrbitOrder[i]; g.sim.S.planets = pl; g.sim.S.orbit = SweepSim.OrbitOrder[qq]; g.hud.TestRoute(-1); }); }   // 열린 행성은 다이얼을 넘기면 궤도가 바로 바뀐다 — 궤도를 같이 옮긴다
                 acts.Add(g => { g.sim.S.planets = 0; g.sim.S.orbit = SweepSim.OrbitOrder[0]; g.sim.S.overdue = true; g.hud.TestOpen("bank", false); }); acts.Add(g => { });   // 파산 경고 · 유리창은 파산할 수 있을 때(납부일)만 그려진다
                 acts.Add(g => { g.sim.S.overdue = true; g.hud.TestOpen("bank", true); }); acts.Add(g => { });
                 acts.Add(g => { g.sim.S.overdue = true; g.hud.TestOpen("bank", false); g.hud.TestOpen("glass", true); }); acts.Add(g => { });
@@ -223,7 +223,7 @@ namespace SalvageRun.EditorTools
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.sim.S.overdue = false; g.hud.Go(); });
                 for (int q = 0; q < 30; q++) acts.Add(g => { if (!g.sim.R.over && g.sim.R.fuel < 8) g.sim.R.fuel = 20; });
                 for (int e = 0; e < SweepSim.EventNames.Length; e++) { int ee = e; acts.Add(g => { if (!g.sim.R.over) { g.sim.R.fuel = 20; g.hud.Banner("⚠ " + SweepSim.EventNames[ee] + " — " + SweepSim.EventHint[ee], ee % 2, 2.2f); } }); }
-                // 🛰 10-10 관문 이름표 — 관문 11개 × 방어막 · 열림 (사장님이 직접 찾은 잘림을 검사가 못 잡았다 → 상자 밖 검사 ProbeIn)
+                // 🛰 관문 이름표 — 관문 11개 × 방어막 · 열림 (상자 밖 검사 ProbeIn 까지)
                 for (int z = 0; z < SweepSim.GateNames.Length; z++)
                     for (int rdy = 0; rdy < 2; rdy++)
                     {
@@ -243,7 +243,7 @@ namespace SalvageRun.EditorTools
                 }
                 acts.Add(g => { g.sim.R.fuel = 0; });
                 for (int q = 0; q < 40; q++) acts.Add(g => { });            // 결산 화면이 뜨는 동안
-                // 🔢 10-08 극단 상태 — 큰 돈 · 큰 빚 · 납부일 · 마지막 청구서 · 모든 종목 보유 (숫자가 길어질 때 잘림)
+                // 🔢 극단 상태 — 큰 돈 · 큰 빚 · 납부일 · 마지막 청구서 (숫자가 길어질 때 잘림)
                 acts.Add(g =>
                 {
                     Close(g); var S = g.sim.S;
@@ -253,11 +253,11 @@ namespace SalvageRun.EditorTools
                 foreach (int fl in new[] { 2, 3, 5 }) { int ff = fl; acts.Add(g => { Close(g); g.hud.flow = ff; }); acts.Add(g => { }); }
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.loanOpen = true; });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(0); });
-                // ∞ 10-10 무한 궤도 — 깊은 층 · 큰 돈(영어가 Qi 위 자릿수를 다 늘어놓았다)
+                // ∞ 무한 궤도 — 깊은 층 · 큰 돈 (영어 큰 자릿수)
                 acts.Add(g => { Close(g); var M = g.sim.M; M.endless = true; M.depth = 1234; M.bestDepth = 56789; M.legend = 12; g.sim.S.cash = 5.85e75; g.hud.flow = 2; }); acts.Add(g => { });
                 acts.Add(g => { Close(g); g.hud.flow = 3; }); acts.Add(g => { });
                 acts.Add(g => { g.sim.M.endless = false; g.sim.S.cash = 987654321012; Close(g); g.hud.flow = 2; });
-                // 🧾 10-09 많이 부순 판의 결산 — 종류별 아이콘 줄 · 피해 목록 13종 · 빚 상환 줄 (사장님 「자원을 많이 먹으면 글이 넘친다」)
+                // 🧾 많이 부순 판의 결산 — 종류별 아이콘 줄 · 피해 목록 13종 · 빚 상환 줄 (사장님 「자원을 많이 먹으면 글이 넘친다」 10-09)
                 acts.Add(g =>
                 {
                     Close(g); var R = g.sim.R;
@@ -268,7 +268,7 @@ namespace SalvageRun.EditorTools
                     g.sim.S.overdue = false; g.hud.OnRunEnd();
                 });
                 for (int q = 0; q < 40; q++) acts.Add(g => { g.hud.flow = 1; });
-                foreach (bool gold in new[] { false, true }) { bool gg = gold; acts.Add(g => { Close(g); g.sim.S.offer.Clear(); g.hud.flow = 2; g.sim.S.bill = 9; g.hud.TestOffer(gg); }); for (int q = 0; q < 4; q++) acts.Add(g => { }); }   // 🎁 10-10 스테이지 보상
+                foreach (bool gold in new[] { false, true }) { bool gg = gold; acts.Add(g => { Close(g); g.sim.S.offer.Clear(); g.hud.flow = 2; g.sim.S.bill = 9; g.hud.TestOffer(gg); }); for (int q = 0; q < 4; q++) acts.Add(g => { }); }   // 🎁 스테이지 보상
                 acts.Add(g => g.sim.S.offer.Clear());
                 acts.Add(g => { Close(g); g.sim.S.overdue = false; g.hud.flow = 2; });
                 AddNewScreens();

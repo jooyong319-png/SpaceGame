@@ -5,10 +5,10 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // ✨ 구입 효과 · 못 사는 이유 · 무기 효과판 · 내일 1면 고르기 (09-28 나눔)
+    // ✨ 구입 효과 · 못 사는 이유 · 내일 1면 고르기
     public partial class SweepHud
     {
-        // ───────────────────────────────── ✨ 칸을 샀을 때 — 퍼지는 고리 · 불꽃 · 해금 칸이면 「해금!」 (09-24)
+        // ───────────────────────────────── ✨ 칸을 샀을 때 — 퍼지는 고리 · 불꽃 · 해금 칸이면 「해금!」
         struct BuyBurst { public Vector2 p; public Color c; public float t0; public bool big; public string txt; }
         readonly List<BuyBurst> bursts = new List<BuyBurst>();
         void BuyFx(Vector2 p, Color c, bool big, string txt = null) { bursts.Add(new BuyBurst { p = p, c = c, t0 = Time.unscaledTime, big = big, txt = txt ?? Loc.T("해금!") }); if (big) OrbitSfx.Play("launch", 0.35f); }
@@ -24,16 +24,13 @@ namespace SalvageRun.Orbit
                 int seg = 28;
                 for (int s = 0; s < seg; s++) { float an = s * Mathf.PI * 2 / seg; GUI.DrawTexture(new Rect(b.p.x + Mathf.Cos(an) * R - 2, b.p.y + Mathf.Sin(an) * R - 2, 4, 4), white); }
                 for (int s = 0; s < (b.big ? 14 : 8); s++) { float an = s * 2.39996f, d = R * (0.6f + 0.5f * ((s * 37) % 10) / 10f); GUI.color = new Color(1f, 0.93f, 0.7f, a); GUI.DrawTexture(new Rect(b.p.x + Mathf.Cos(an) * d - 1.5f, b.p.y + Mathf.Sin(an) * d - 1.5f, 3, 3), white); }
-                if (b.big) { GUI.color = new Color(1, 1, 1, Mathf.Clamp01(a * 1.5f)); string bt = "<size=18><b><color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(b.c, Color.white, 0.4f)) + ">" + b.txt + "</color></b></size>"; float bw = Mathf.Max(160, center.CalcSize(new GUIContent(bt)).x + 16); Lbl(new Rect(Mathf.Clamp(b.p.x - bw / 2, 4, vw - bw - 4), Mathf.Max(4, b.p.y - 46 - 30 * k), bw, 30), bt, center); }   // 10-12 영어 「Launcher equipped!」가 160 칸 양쪽에서 잘렸고 · 열쇠는 화면 위로 나갔다
+                if (b.big) { GUI.color = new Color(1, 1, 1, Mathf.Clamp01(a * 1.5f)); string bt = "<size=18><b><color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(b.c, Color.white, 0.4f)) + ">" + b.txt + "</color></b></size>"; float bw = Mathf.Max(160, center.CalcSize(new GUIContent(bt)).x + 16); Lbl(new Rect(Mathf.Clamp(b.p.x - bw / 2, 4, vw - bw - 4), Mathf.Max(4, b.p.y - 46 - 30 * k), bw, 30), bt, center); }   // 글자 폭에 맞춘 띠 · 화면 위로 안 나가게
             }
             GUI.color = Color.white;
         }
 
-        // ⚔ 무기 단추 — 정비고 왼쪽 위. 산 무기만 (무기고를 사야 보인다)
-        /// <summary>⚔ 무기 고르기 — 평소엔 「무기 ▾」 한 칸, 누르면 산 무기 목록이 펼쳐진다 (아홉 개가 트리를 덮지 않게)</summary>
-        // 🔫 무기 효과판 — 산 무기와 발동 확률 (09-24: 무기를 골라 끼우던 목록을 없앴다)
 
-        // ★ 1면 조작 — 조종실 창 위에 신문 두 장. 고른 기사가 증권 속보로 나간다
+        // ★ 1면 조작 — 조종실 창 위에 신문 두 장. 고른 기사가 다음 출동과 함께 발행된다
         bool frontOpen;
         public void TestOpen(string w, bool v) { if (w == "front") { frontOpen = v; if (v && (sim.S.front1 < 0 || sim.S.front2 < 0)) { sim.S.front1 = 0; sim.S.front2 = 1; } } else if (w == "bank") bankruptArmed = v; else if (w == "glass") { glassOpen = v; glassT = v ? 5f : 0; } else if (w == "loan") loanOpen = v; }   // 에디터 시험용 — 비공개 창 열기
         void FrontPick()
@@ -41,7 +38,7 @@ namespace SalvageRun.Orbit
             var S = sim.S;
             if (S.frontPick >= 0 && S.frontPick < Market.NewsBook.Length && S.front1 < 0)
             {   // 📰 내일 1면 확정 — 조종실 창 위 띠 (다음 출동과 함께 발행)
-                var fr = new Rect(ox + 176, 50, 416, 24);   // 10-12 「MY STOCK」 판(ox+598~)을 덮었다 — 무전 상자와 같은 줄로
+                var fr = new Rect(ox + 176, 50, 416, 24);   // 무전 상자와 같은 줄
                 GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.92f); GUI.DrawTexture(fr, white); Frame(fr, new Color(1f, 0.36f, 0.81f, 0.7f), 1); GUI.color = Color.white;
                 Marquee(fr, Loc.T("<color=#ffb3ea>★ 내일 1면</color>  ") + Market.NewsBook[S.frontPick].head.Replace(Loc.T("[소문] "), "") + Loc.T("  <color=#8a93a3>· 출동하면 발행</color>"), 12, center);
             }
@@ -49,7 +46,7 @@ namespace SalvageRun.Orbit
             if (!frontOpen) return;                                             // 궤도일보 모니터의 「★ 내일 1면 고르기」를 눌러야 뜬다
             var w = new Rect(ox + 250, 52, 460, 170);
             GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(new Rect(w.x + 4, w.y + 6, w.width, w.height), white);
-            GUI.color = new Color(0.08f, 0.07f, 0.06f, 1f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.36f, 0.81f), 2);   // 10-12 0.96 이면 뒤 「MY STOCK」 글이 머리 줄에 비쳤다
+            GUI.color = new Color(0.08f, 0.07f, 0.06f, 1f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.36f, 0.81f), 2);
             GUI.color = Color.white;
             Lbl(new Rect(w.x, w.y + 6, w.width, 22), Loc.T("<size=14><b><color=#ffb3ea>★ 내일 궤도일보 1면 선택</color></b></size>"), center);
             for (int k = 0; k < 2; k++)
@@ -60,7 +57,7 @@ namespace SalvageRun.Orbit
                 GUI.color = ov ? new Color(0.98f, 0.95f, 0.88f) : new Color(0.93f, 0.9f, 0.83f); GUI.DrawTexture(r, white);
                 GUI.color = new Color(0.1f, 0.1f, 0.1f); GUI.DrawTexture(new Rect(r.x + 8, r.y + 24, r.width - 16, 2), white); GUI.color = Color.white;
                 paperSmall.fontSize = 10; Lbl(new Rect(r.x + 8, r.y + 3, r.width - 16, 20), Loc.T("궤도일보 1면"), paperSmall);
-                paperBody.fontSize = 13; Lbl(new Rect(r.x + 8, r.y + 30, r.width - 16, 48), "<b>" + KWrap(nd.head.Replace(Loc.T("[소문] "), ""), 13, r.width - 20, paperBody, true) + "</b>", paperBody);   // 10-10 낱말 가운데서 줄이 바뀌었다(「제 / 련」)
+                paperBody.fontSize = 13; Lbl(new Rect(r.x + 8, r.y + 30, r.width - 16, 48), "<b>" + KWrap(nd.head.Replace(Loc.T("[소문] "), ""), 13, r.width - 20, paperBody, true) + "</b>", paperBody);   // 낱말 가운데서 줄이 안 바뀌게
                 string eff = (nd.up != null ? "<color=#b3261e>▲ " + SecName(new NewsDef { up = nd.up }) + "</color>  " : "") + (nd.down != null ? "<color=#1f4fb3>▼ " + SecName(new NewsDef { down = nd.down }) + "</color>" : "");
                 paperBody.fontSize = 11; Lbl(new Rect(r.x + 8, r.y + 78, r.width - 16, 40), eff, paperBody);
                 paperBody.fontSize = 14;

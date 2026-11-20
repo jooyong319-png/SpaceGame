@@ -6,7 +6,7 @@ using CSt = SalvageRun.Orbit.Sim.SweepSim.CardSt;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 전체 스킬 목록 (11-21 SweepHudSkills.cs 에서 나눔)
+    // 🃏 전체 스킬 목록
     public partial class SweepHud
     {
         // ───────────────────────── 전체 스킬 — 84장 밖 노드까지 전부 (§5.4) · 누르면 그 카드로

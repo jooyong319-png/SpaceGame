@@ -4,9 +4,9 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🎁 10-10 스테이지 보상 · 🧳 떠돌이 상인 (사장님 「스테이지 클리어 보상 · 가게는 가끔 오는 느낌」 · 시안 6JmkYLEm5bQUdzWostYE4N)
+    /// 🎁 스테이지 보상 · 🧳 떠돌이 상인 (사장님 「스테이지 클리어 보상 · 가게는 가끔 오는 느낌」 10-10 · 시안 6JmkYLEm5bQUdzWostYE4N)
     /// 청구서 한 장을 갚으면 부품 셋(서로 다른 칸 · 등급은 카드마다 따로) 중 하나를 고른다. 관문을 깬 스테이지는 금빛 · 한 구간 위 확률.
-    /// 가게는 떠돌이 상인이 온 날만 열림(10-17) — 청구서 두 장마다 · 11-15 납부 다음 판이 끝나면 도착해 정비 화면 두 번 머문다 (SweepSim.Shop.cs).
+    /// 가게는 떠돌이 상인이 온 날만 열림 — 청구서 두 장마다 · 납부 다음 판이 끝나면 도착해 정비 화면 두 번 머문다 (SweepSim.Shop.cs).
     /// </summary>
     public partial class SweepHud
     {
@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
             string head = (Loc.En?"Recovered parts · choose one":"회수 부품 · 하나 골라 장착");
             var hs = Re(ref stOfH, center); hs.fontSize = 26;
             Lbl(new Rect(vw / 2 - 400, 26, 800, 40), Fit("<color=" + tc + ">" + head + "</color>", 26, 790, hs, 16), hs);
-            // 11-13 확률 괄호 줄 · 카드 아래 안내문 삭제 (관문 스테이지는 금빛 연출이 대신 · 설계안 4-5)
+            // 확률 괄호 줄 · 카드 아래 안내문 없음 (관문 스테이지는 금빛 연출이 대신)
             int n = sim.S.offer.Count; float cw = 212, ch = 320, gap = 22, x0 = vw / 2 - (cw * n + gap * (n - 1)) / 2, y0 = 84 + (1 - k) * 30;
             offerHover = -1;
             for (int i = 0; i < n; i++)
@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(rc.r, rc.g, rc.b, 0.16f * k); GUI.DrawTexture(new Rect(r.center.x - 50, r.y + 34, 100, 100), texDisc);
                 GUI.color = new Color(1, 1, 1, k);
                 if (ic != null) GUI.DrawTexture(new Rect(r.center.x - 37, r.y + 46 - (ov && !reduceMotion ? 3 : 0), 74, 74), ic, ScaleMode.ScaleToFit);
-                { int pf = SweepSim.PartFam(id); if (pf >= 0) FamChip(new Rect(r.x + 10, r.y + 28, 90, 18), pf); }   // 🧬 계열 (11-13 실제 계열 키가 있는 부품만)
+                { int pf = SweepSim.PartFam(id); if (pf >= 0) FamChip(new Rect(r.x + 10, r.y + 28, 90, 18), pf); }   // 🧬 계열 (실제 계열 키가 있는 부품만)
                 var ns = Re(ref stOfN, center); ns.fontSize = 17;
                 Lbl(new Rect(r.x + 6, r.y + 140, r.width - 12, 24), Fit("<b><color=#" + ColorUtility.ToHtmlStringRGB(rc) + ">" + d.name + "</color></b>", 17, r.width - 14, ns, 11), ns);   // 이름 = 등급 색
                 PartFxRows(id, new Rect(r.x + 14, r.y + 172, r.width - 28, r.yMax - 64 - (r.y + 172)), 13);   // 효과 한 줄에 하나 · 오른쪽 ▲▼
@@ -63,7 +63,7 @@ namespace SalvageRun.Orbit
                 Lbl(b, "<size=13>" + (ov ? Loc.T("▸ 이걸로 장착") : Loc.T("이걸로 장착")) + "</size>", center);
                 if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); game.Save(); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; return; }
             }
-            {   // 🔩 내 다섯 칸 — 카드에 올린 칸만 밝게 (11-13 칸 색 대신 모양 + 회색 · 이름은 등급 색)
+            {   // 🔩 내 다섯 칸 — 카드에 올린 칸만 밝게 (칸은 모양 + 회색 · 이름은 등급 색)
                 float bw = 150, bg = 8, bx = vw / 2 - (bw * 5 + bg * 4) / 2, by = y0 + ch + 12;
                 int hs2 = offerHover >= 0 && offerHover < n ? Parts.Defs[sim.S.offer[offerHover]].slot : -1;
                 for (int sl = 0; sl < 5; sl++)
@@ -79,7 +79,7 @@ namespace SalvageRun.Orbit
             }
             double skip = double.MaxValue; foreach (var id in sim.S.offer) skip = System.Math.Min(skip, sim.ScrapValue(id));
             var sb = new Rect(vw / 2 - 120, y0 + ch + 60, 240, 30);
-            GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.55f, 0.62f, 0.72f, k), 1); GUI.color = new Color(1, 1, 1, k);   // 11-01 꺼진 단추처럼 보였다
+            GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.55f, 0.62f, 0.72f, k), 1); GUI.color = new Color(1, 1, 1, k);   // 꺼진 단추처럼 안 보이게 밝은 테
             if (k > 0 && Bt(sb, Fit("<color=#dde3ea>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); game.Save(); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
             GUI.color = Color.white;
         }

@@ -3,21 +3,21 @@ using UnityEngine;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// ✨ 코드로 그리는 공격 효과 (09-26 사장님 「공격 도트가 과하다 · 얼음이랑 자석만 바꿔봐」 · 시안 https://claude.ai/artifact/1hpRaMr1i8S6ABeTV4XSEP)
+    /// ✨ 코드로 그리는 공격 효과 (사장님 「공격 도트가 과하다 · 얼음이랑 자석만 바꿔봐」 09-26 · 시안 https://claude.ai/artifact/1hpRaMr1i8S6ABeTV4XSEP)
     /// 가시 · 눈꽃 대신 얇은 고리 + 작은 조각. 무기 색 한 가지 + 흰 심지, 검은 테두리 없음. 48×48 도트 · Point 필터라 크게 그려도 번지지 않는다.
     /// </summary>
     public static class OrbitFxArt
     {
         const int Frames = 9;
-        static int N = 48;                                                    // 그리는 판 크기 — 자석은 크게 터지니 128 (48을 늘리면 도트가 네모 덩어리가 됐다)
+        static int N = 48;                                                    // 그리는 판 크기 — 자석은 크게 터지니 128 (48을 늘리면 도트가 네모 덩어리가 된다)
         static Sprite[] frost, magnet;
         static readonly Color32 White = new Color32(255, 255, 255, 255);
 
-        // 🔴 플레이를 멈추면 유니티가 만든 그림을 지운다 — 도메인 재로드 없이 다시 플레이하면 static 배열만 남아 「지워진 Sprite」 오류가
-        //    자석이 터질 때마다 났다(에디터 로그 11만 번 · 사장님 「출발에서 랙이 엄청」 09-26). 지워졌으면(== null) 다시 그린다 + 안 지워지게 표시.
+        // 🔴 플레이를 멈추면 유니티가 만든 그림을 지운다 — 도메인 재로드 없이 다시 플레이하면 static 배열만 남아 「지워진 Sprite」 오류가 쏟아진다(랙).
+        //    지워졌으면(== null) 다시 그린다 + 안 지워지게 표시.
         public static Sprite[] Missile => Alive(missile) ? missile : (missile = MakeMissile());
         static Sprite[] missile;
-        // 🚀 분열탄 미사일 — 13×5 도트, 오른쪽이 머리. 두 장 = 꼬리 불꽃 깜빡 (09-26 시안 https://claude.ai/artifact/PiacR6DKdyPgWiYXsSZsAo)
+        // 🚀 분열탄 미사일 — 13×5 도트, 오른쪽이 머리. 두 장 = 꼬리 불꽃 깜빡 (시안 https://claude.ai/artifact/PiacR6DKdyPgWiYXsSZsAo)
         static Sprite[] MakeMissile()
         {
             const int w = 13, h = 5;
@@ -105,7 +105,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < n; i++) { float an = i / (float)n * Mathf.PI * 2; Px(px, cx + Mathf.Cos(an) * r, cy + Mathf.Sin(an) * r, c, a); }
         }
 
-        // ❄ 얼음 A 「서리가 번진다」 (09-26 사장님 시안 https://claude.ai/artifact/HDVCmWeKeJC3CUkbwsYxMZ 에서 고름 — 얼음 덩어리는 별로)
+        // ❄ 얼음 A 「서리가 번진다」 (사장님 시안에서 고름 09-26 https://claude.ai/artifact/HDVCmWeKeJC3CUkbwsYxMZ — 얼음 덩어리는 별로)
         //    가운데서 서리 가지 여섯이 바깥으로 자라고 가지마다 60° 잔가지, 끝은 흰 점 · 뒤 40%에 흐려진다. 창문에 성에 끼듯 얇고 잔잔
         static void Line(Color32[] px, float x0, float y0, float x1, float y1, Color32 c, float a)
         {

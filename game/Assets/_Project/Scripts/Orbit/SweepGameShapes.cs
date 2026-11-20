@@ -6,10 +6,10 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // ⬜ 기본 도형 · 별 — 코드로 만드는 스프라이트 (09-28 나눔)
+    // ⬜ 기본 도형 · 별 — 코드로 만드는 스프라이트
     public partial class SweepGame
     {
-        // 🖱 09-29 사장님 「마우스 커서 문제」 1 · 2 — 출동 중에만:
+        // 🖱 마우스 커서 — 출동 중에만 (사장님 「마우스 커서 문제」 09-29):
         //    1) 커서를 게임 창 안에 가둔다 (모니터 둘이면 옆으로 넘어가 누름이 끊기고, 옆을 누르면 게임이 내려갔다)
         //    2) 윈도우 화살표 대신 작은 조준 커서 (점 + 얇은 고리) — 게임 조준경 안에 들어가 둘이 겹쳐 보이지 않게
         //    조종실 · 설정 창 · 다른 창으로 넘어갔을 때는 원래대로.
@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit
         }
         // ───────────────────────────────── 그림 (단순한 도형)
 
-        static float FullW(Sprite s) => s.rect.width / s.pixelsPerUnit;         // 🔴 애니메이션 크기는 판 전체(48×48) 기준 — bounds(첫 장 그림 테두리)로 재면 뒷장이 몇 배로 커졌다 (09-26 「공격할 때 너무 큰 게」)
+        static float FullW(Sprite s) => s.rect.width / s.pixelsPerUnit;         // 🔴 애니메이션 크기는 판 전체(48×48) 기준 — bounds(첫 장 그림 테두리)로 재면 뒷장이 몇 배로 커진다
         SpriteRenderer MakeAnim(Sprite s, Vector3 pos, float size, Color c, int order) { var sr = Make(s, pos, size, c, order); sr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, FullW(s)); return sr; }
         SpriteRenderer Make(Sprite s, Vector3 pos, float size, Color c, int order)
         {
@@ -57,8 +57,8 @@ namespace SalvageRun.Orbit
         readonly List<(SpriteRenderer sr, Vector2 at, float par)> bgParts = new List<(SpriteRenderer, Vector2, float)>();   // 🌌 배경 조각 (성운 그림에서 잘라 낸 은하 · 구름)
         void Stars()
         {
-            Sprite nb = null;                                                          // 픽셀랩 성운 배경은 09-24 사장님 「아쉽다」 → 되돌림 (ArtUnused/bg)
-            // 조각만 골라 붙인다 (09-24 사장님 「필요한 부분만 뽑아서」) — (이름, 자리, 가로 크기, 밝기, 따라오는 정도)
+            Sprite nb = null;                                                          // 성운 그림 통째는 안 씀 (사장님 「아쉽다」 09-24 · ArtUnused/bg)
+            // 조각만 골라 붙인다 (사장님 「필요한 부분만 뽑아서」 09-24) — (이름, 자리, 가로 크기, 밝기, 따라오는 정도)
             foreach (var (n, at, w, a, par) in new[] { ("galaxy_a", new Vector2(9.5f, 4.6f), 3.2f, 0.75f, 0.85f), ("galaxy_b", new Vector2(-10.5f, -3.8f), 3.8f, 0.6f, 0.85f), ("wisp_a", new Vector2(-5.5f, 3.2f), 7.5f, 0.32f, 0.9f), ("wisp_b", new Vector2(6.5f, -4.4f), 6.5f, 0.28f, 0.9f) })
             {
                 var sp = Resources.Load<Sprite>("bgparts/" + n); if (sp == null) continue;
@@ -80,7 +80,7 @@ namespace SalvageRun.Orbit
             return s;
         }
 
-        /// <summary>❄ 육각 얼음 결정 — 흰 테두리 + 옅은 하늘색 속 (10-19 냉동선 시안 D)</summary>
+        /// <summary>❄ 육각 얼음 결정 — 흰 테두리 + 옅은 하늘색 속</summary>
         public static Sprite HexCrystal(int size)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };

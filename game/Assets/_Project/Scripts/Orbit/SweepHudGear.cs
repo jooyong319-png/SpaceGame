@@ -4,11 +4,11 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 11-20 장비 화면 (사장님 승인 시안 gear-mock.html · 「디자인만 손보면」) — 정비고 스킬 창에서 「장비」로 들어온다
+    // 장비 화면 — 정비고 스킬 창에서 「장비」로 들어온다 (사장님 승인 시안 gear-mock.html 11-20)
     //    맨 위 돈 + 일곱 탭 (주포 · 보조 무기 · 부품 다섯) · 왼쪽 위 끼는 칸 · 아래 보관함 격자 · 오른쪽 카드 (낀 것과 비교 ▲▼) · 끼기 · 분해 · 잠금
     //    끌어다 놓기 (칸에 놓으면 끼기 · 보관함에 놓으면 빼기) · 새것 점 · 더 셈 ▲ · 정렬 단추 하나 · 튜토리얼 없음
     //    강화 · 돌파 · 재련 · 합성 = SweepHudGearForge.cs · 보급 상자 · 카드 깔기 · 얻는 순간 = SweepHudGacha.cs
-    //    11-21 나눔: 그림 = SweepHudGearArt.cs · 이름 · 숫자 = SweepHudGearInfo.cs · 카드 = SweepHudGearCard.cs · 보관함 칸 · 끼는 칸 = SweepHudGearTile.cs · 보관함 격자 = SweepHudGearInventory.cs · 끌어다 놓기 = SweepHudGearDrag.cs · 오른쪽 카드 · 단추 = SweepHudGearDetail.cs · 보관함 가득 · 분해 = SweepHudGearSalvage.cs
+    //    나눈 파일: 그림 = SweepHudGearArt.cs · 이름 · 숫자 = SweepHudGearInfo.cs · 카드 = SweepHudGearCard.cs · 보관함 칸 · 끼는 칸 = SweepHudGearTile.cs · 보관함 격자 = SweepHudGearInventory.cs · 끌어다 놓기 = SweepHudGearDrag.cs · 오른쪽 카드 · 단추 = SweepHudGearDetail.cs · 보관함 가득 · 분해 = SweepHudGearSalvage.cs
     public partial class SweepHud
     {
         public bool gearOpen;

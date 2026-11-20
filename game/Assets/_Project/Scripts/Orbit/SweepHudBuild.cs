@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🧬 10-10 계열(빌드) 화면 — 정비고 오른쪽 판(칸을 안 골랐을 때) · 칸 설명 · 보상 카드의 계열 표시 · 단계가 오르면 알림.
+    /// 🧬 계열(빌드) 화면 — 정비고 오른쪽 판(칸을 안 골랐을 때) · 칸 설명 · 보상 카드의 계열 표시 · 단계가 오르면 알림.
     /// 규칙은 SweepSim.Builds.cs (칸 단계 · 부품 · 배를 세어 3 / 6 / 9 점마다 보너스).
     /// </summary>
     public partial class SweepHud
@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit
             for (int f = 0; f < p.Length; f++)
             {
                 int t = SweepSim.TierOf(p[f]);
-                if (t > famSeen[f]) { Guide("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + " " + TierTxt(t) + "</color>   " + SweepSim.FamBonus[f][t - 1]); OrbitSfx.Play("buy", 0.8f); }   // 10-11 이름표는 색으로 · 줄표 겹침(「— 냉동 빔 각성 — …」) 없게
+                if (t > famSeen[f]) { Guide("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + " " + TierTxt(t) + "</color>   " + SweepSim.FamBonus[f][t - 1]); OrbitSfx.Play("buy", 0.8f); }   // 이름표는 색으로 · 줄표 겹침(「— 냉동 빔 각성 — …」) 없게
                 famSeen[f] = t;
             }
         }

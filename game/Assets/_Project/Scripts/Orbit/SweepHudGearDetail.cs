@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 오른쪽 카드 (낀 것과 비교) · 단추 (11-21 SweepHudGear.cs 에서 나눔)
+    // 🎒 오른쪽 카드 (낀 것과 비교) · 단추
     public partial class SweepHud
     {
         void GDetail(Rect r, bool modal)

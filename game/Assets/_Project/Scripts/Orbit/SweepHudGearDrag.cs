@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 끌어다 놓기 · 누르기 — 끼기 · 빼기 · 합성 재료 (11-21 SweepHudGear.cs 에서 나눔)
+    // 🎒 끌어다 놓기 · 누르기 — 끼기 · 빼기 · 합성 재료
     public partial class SweepHud
     {
         /// <summary>끌기 · 놓기 · 누르기 — 칸 위에 놓으면 끼기 · 보관함에 놓으면 빼기 · 합성 틀에 놓으면 재료 · 안 끌었으면 누르기</summary>

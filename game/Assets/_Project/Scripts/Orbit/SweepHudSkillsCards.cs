@@ -5,7 +5,7 @@ using CSt = SalvageRun.Orbit.Sim.SweepSim.CardSt;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 스킬 창 가운데 — 카드 격자 · 카드 한 장 · 툴팁 · 보유 줄 · 다음 행성 (11-21 SweepHudSkills.cs 에서 나눔)
+    // 🃏 스킬 창 가운데 — 카드 격자 · 카드 한 장 · 툴팁 · 보유 줄 · 다음 행성
     public partial class SweepHud
     {
         // ───────────────────────── 가운데 — 카드 격자 · 보유 · 다음 행성

@@ -3,17 +3,17 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 💰 값 숫자 · 글자 띄우기 · 잔해 색 (11-21 SweepGameEvents.cs 에서 나눔)
+    // 💰 값 숫자 · 글자 띄우기 · 잔해 색
     public partial class SweepGame
     {
-        // 💰 값 숫자 — 가까이(45px) · 막(0.35초) 뜬 같은 색 숫자가 있으면 거기에 더한다 (09-24: +257 수십 개가 뭉쳐 글자 덩어리가 됐다)
+        // 💰 값 숫자 — 가까이 · 막 뜬 같은 색 숫자가 있으면 거기에 더한다 (따로 띄우면 수십 개가 뭉쳐 글자 덩어리가 된다)
         void CoinPop(double x, double y, string pre, double v, Color c)
         {
             var at = new Vector2((float)x, (float)y);
             for (int i = pops.Count - 1; i >= 0; i--)
             {
                 var q = pops[i];
-                if (q.val <= 0 || q.age > 0.45f || q.c != c || (q.px - at).sqrMagnitude > 80 * 80) continue;   // 45 → 80 · 0.35 → 0.45초 — 돈 숫자가 겹쳐 쌓였다 (09-26 밤)
+                if (q.val <= 0 || q.age > 0.45f || q.c != c || (q.px - at).sqrMagnitude > 80 * 80) continue;   // 80px · 0.45초 안이면 합친다 — 더 좁으면 돈 숫자가 겹쳐 쌓인다
                 q.val += v; q.text = pre + KNum.Fmt(q.val); q.size = 14 + Mathf.Min(12, Mathf.Log10((float)q.val + 1) * 2); q.age = Mathf.Min(q.age, 0.2f);
                 return;
             }

@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🚀 출동 화면 — 효과 · 폭풍 · 출발 · 알림 · 위 줄 · 자동 조준 · 주식 창 · 속보 띠 · 스킬 (09-28 나눔)
+    // 🚀 출동 화면 — 효과 · 폭풍 · 출발 · 알림 · 위 줄 · 자동 조준 · 스킬
     public partial class SweepHud
     {
         // ───────────────────────────────── 연출 (도파민 사다리 §5)
@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit
         string cBigTxt; float cBigT; int cBigSize; Color cBigC; bool cBigChain;
         /// <summary>가운데 큰 글자 한 줄 — 떠 있는 게 더 크거나 같으면 새 것은 버린다 (막 사라지는 중이면 바꾼다)</summary>
         public void Big(string t, float dur, int size, Color c, bool chain = false) { if (cBigT > 0.35f && size < cBigSize) return; cBigTxt = t; cBigT = dur; cBigSize = size; cBigC = c; cBigChain = chain; }
-        /// <summary>🧲 10-17 사장님 「견인빔 너무 별로」 — 전엔 조각이 슬며시 움직이기만 해 켜진 줄도 몰랐다. 조준점 둘레 범위 고리 + 끌려오는 조각마다 빛줄기</summary>
+        /// <summary>🧲 견인 빔 — 조준점 둘레 범위 고리 + 끌려오는 조각마다 빛줄기 (켜진 게 보이게 · 사장님 「견인빔 너무 별로」 10-17)</summary>
         void TowBeam()
         {
             var R = sim.R; double tr = sim.TowR; if (tr <= 0 || R.over || R.fuel <= 0 || Event.current.type != EventType.Repaint) return;
@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit
             if (game.edgeGlow > 0.01f && !reduceMotion) { GUI.color = new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.22f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
             if (!sim.R.over && sim.Lv("e_brink") > 0 && sim.R.fuel > 0 && sim.R.fuel <= 2 + sim.Lv("e_brink") && !reduceMotion)
             {   // 🔥 벼랑 끝 — 값 ×2 인 동안 가장자리 금빛 깜빡
-                GUI.color = new Color(1f, 0.8f, 0.25f, 0.07f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); GUI.color = Color.white;   // 미니멀 — 화면을 덮지 않게 옅게 · 10-31 그리기가 주석 뒤로 밀려 안 보였다 (10-20 ~)
+                GUI.color = new Color(1f, 0.8f, 0.25f, 0.07f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); GUI.color = Color.white;   // 미니멀 — 화면을 덮지 않게 옅게
             }
             if (!sim.R.over && sim.Lv("b_ignite") > 0)
             {   // 🔥 연쇄 점화 — 조준점 아래 점 셋 (같은 종류 몇 개째) · 점화되면 셋 다 주황
@@ -51,25 +51,25 @@ namespace SalvageRun.Orbit
                 }
                 GUI.color = Color.white;
             }
-            if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.7 → 0.3 (블룸이 있어 화면이 하얗게 날아갔다)
+            if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.3 — 블룸이 있어 세면 화면이 하얗게 날아간다
             GUI.color = Color.white;
             var R = sim.R;
-            if (!R.over) { EnsureEvTex(); EventActors(); }   // 🥞 11-04 사장님 「레이어 문제」 — 방어막 → 지나가는 배 → 연쇄 글자 → 경고 띠 순서 (전엔 방어막이 맨 위 · 배가 연쇄 글자를 덮었다)
+            if (!R.over) { EnsureEvTex(); EventActors(); }   // 🥞 방어막 → 지나가는 배 → 연쇄 글자 → 경고 띠 순서 (사장님 「레이어 문제」 11-04)
             if (!R.over && R.chain >= 10 && R.chainT > 0)
             {
                 int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
-                // 큰 글자는 100 · 250 · 500 · 1000 · 2500 … 고비를 넘을 때만 1.1초 — 그 사이엔 위쪽 작은 계수기 (09-24: 콤보가 판 내내 가운데를 덮었다)
+                // 큰 글자는 100 · 250 · 500 · 1000 · 2500 … 고비를 넘을 때만 1.1초 — 그 사이엔 위쪽 작은 계수기 (콤보가 판 내내 가운데를 덮지 않게)
                 int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
-                if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f), true); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
-                if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); if (tier == 2) Big(Loc.T("연쇄 ") + R.chain + "!", 1.0f, 40, new Color(1f, 0.87f, 0.58f), true); }   // 📍 10-10 30 연쇄도 가운데에
+                if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f), true); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기
+                if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); if (tier == 2) Big(Loc.T("연쇄 ") + R.chain + "!", 1.0f, 40, new Color(1f, 0.87f, 0.58f), true); }   // 📍 30 연쇄도 가운데에
                 chainPopT -= UiDt;
                 var cg = new Rect(vw - 150, 38, 138, 50);
-                if (evWarnT > 0 || cBigChain && cBigT > 0) goto chainDone;                                      // 10-10 사건 예고 띠 밑에서 숫자가 줄무늬 사이로 비쳤다 — 띠가 있는 2초는 쉼
+                if (evWarnT > 0 || cBigChain && cBigT > 0) goto chainDone;                                      // 사건 예고 띠가 있는 2초는 쉼 (띠 줄무늬 사이로 비치지 않게)
                 GUI.color = new Color(0.03f, 0.04f, 0.07f, 0.97f * Mathf.Min(1, (float)R.chainT * 3)); GUI.DrawTexture(cg, white);
                 Frame(cg, new Color(1f, 0.76f, 0.35f, (0.5f + 0.4f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
                 GUI.color = new Color(1, 1, 1, Mathf.Min(1, (float)R.chainT * 3));
                 Lbl(new Rect(cg.x + 8, cg.y + 4, 60, 18), Loc.T("<size=11><color=#c4cfdf>연쇄</color></size>"), label);
-                int popSz = Mathf.RoundToInt(6 * Mathf.Clamp01(chainPopT / 0.6f));   // 11-01 시안 2 — 숫자는 고비를 넘을 때만 튄다 (매번 튀면 눈이 피곤)
+                int popSz = Mathf.RoundToInt(6 * Mathf.Clamp01(chainPopT / 0.6f));   // 숫자는 고비를 넘을 때만 튄다 (매번 튀면 눈이 피곤)
                 Lbl(new Rect(cg.x + 8, cg.y - 3 - popSz / 2, cg.width - 16, 32 + popSz), "<size=" + (17 + tier + popSz) + "><b><color=#ffdf95>" + R.chain + "</color></b></size>", cost);
                 {   // 다음 고비까지 남은 양
                     int cLo = R.chain >= 200 ? 200 : R.chain >= 80 ? 80 : R.chain >= 30 ? 30 : 10, cHi = R.chain >= 80 ? 200 : R.chain >= 30 ? 80 : 30;
@@ -84,16 +84,16 @@ namespace SalvageRun.Orbit
                 chainDone:;
             }
             else { chainHund = 0; chainTierSeen = 0; }
-            if (game.kessText != null) { Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 48 : 56, new Color(1f, 0.6f, 0.3f), true); game.kessText = null; }   // 케슬러 단계도 같은 통로 (정돈 6)
+            if (game.kessText != null) { Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 48 : 56, new Color(1f, 0.6f, 0.3f), true); game.kessText = null; }   // 케슬러 단계도 같은 통로
             if (cBigT > 0 && !R.over)
-            {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
+            {   // 🔠 가운데 큰 글자 — 한 번에 하나
                 cBigT -= UiDt;
-                float bigY = evWarnT > 0 ? 92 : 66; chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(0.05f, 0.03f, 0.02f, 0.85f * Mathf.Min(1, cBigT * 2.5f)); Lbl(new Rect(vw / 2 - 359, bigY + 1, 720, 72), cBigTxt, chainSt);   // 11-01 번쩍일 때 밝은 배경에 묻혔다 — 어두운 그림자 한 겹
+                float bigY = evWarnT > 0 ? 92 : 66; chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(0.05f, 0.03f, 0.02f, 0.85f * Mathf.Min(1, cBigT * 2.5f)); Lbl(new Rect(vw / 2 - 359, bigY + 1, 720, 72), cBigTxt, chainSt);   // 어두운 그림자 한 겹 — 번쩍일 때 밝은 배경에 묻히지 않게
                 chainSt.normal.textColor = new Color(cBigC.r, cBigC.g, cBigC.b, Mathf.Min(1, cBigT * 2.5f));
-                Lbl(new Rect(vw / 2 - 360, bigY, 720, 72), cBigTxt, chainSt);   // 11-01 사건 띠가 뜨면 띠 아래로 — 띠 밑에 깔려 안 읽혔다 ·   // 10-19 잘림 검사: 「케슬러 연쇄 ×200」이 600×56 을 넘었다
+                Lbl(new Rect(vw / 2 - 360, bigY, 720, 72), cBigTxt, chainSt);   // 사건 띠가 뜨면 띠 아래로 · 칸은 「케슬러 연쇄 ×200」이 들어가는 크기
             }
-            EventFx();   // 📍 10-10 사건 띠 · 표적
-            TowBeam();   // 🧲 10-17 견인 빔이 보이게
+            EventFx();   // 📍 사건 띠 · 표적
+            TowBeam();   // 🧲 견인 빔이 보이게
             if (bannerT > 0 && banner != null && !sim.R.over)
             {
                 var c = bannerKind == -1 ? SweepGame.Amber2 : new Color(1f, 0.55f, 0.48f, Mathf.Sin(Time.time * 12) > -0.3f ? 1 : 0.55f);
@@ -116,8 +116,8 @@ namespace SalvageRun.Orbit
             float ph = (float)(sim.R.t % 22.0);
             float a = ph < 14 ? 0 : ph < 15.5f ? (ph - 14) / 1.5f : ph < 19.5f ? 1 : ph < 21 ? 1 - (ph - 19.5f) / 1.5f : 0;
             if (a <= 0) return;
-            // 옅은 붉은 먼지 + 가장자리 짙게 + 빠르게 스치는 모래 줄기 (도트 줄) — 전체 덮기(0.42)는 너무 탁했다
-            int sk = sim.S.orbit == SweepSim.ONeptune ? 1 : sim.S.orbit == SweepSim.OHelio ? 2 : sim.S.orbit == SweepSim.OTitan ? 3 : 0;   // 11-14 타이탄 = 메탄 폭풍 (주황 · 효과 같음)   // 11-04 해왕성 · 태양권 계면에도 「모래」 · 붉은 먼지였다 — 이름과 색만 행성대로 (효과는 같다)
+            // 옅은 붉은 먼지 + 가장자리 짙게 + 빠르게 스치는 모래 줄기 (도트 줄) — 전체를 진하게 덮으면 탁하다
+            int sk = sim.S.orbit == SweepSim.ONeptune ? 1 : sim.S.orbit == SweepSim.OHelio ? 2 : sim.S.orbit == SweepSim.OTitan ? 3 : 0;   // 해왕성 · 태양권 계면 · 타이탄(메탄 폭풍)도 — 이름과 색만 행성대로 (효과는 같다)
             Color sA = sk == 3 ? new Color(0.78f, 0.55f, 0.2f) : sk == 1 ? new Color(0.2f, 0.42f, 0.78f) : sk == 2 ? new Color(0.8f, 0.42f, 0.28f) : new Color(0.72f, 0.36f, 0.2f), sB = sk == 3 ? new Color(0.7f, 0.45f, 0.12f) : sk == 1 ? new Color(0.14f, 0.34f, 0.8f) : sk == 2 ? new Color(0.82f, 0.32f, 0.22f) : new Color(0.75f, 0.35f, 0.15f);
             GUI.color = new Color(sA.r, sA.g, sA.b, 0.14f * a); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             GUI.color = new Color(sB.r, sB.g, sB.b, 0.55f * a); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette);
@@ -148,19 +148,19 @@ namespace SalvageRun.Orbit
             {
                 float a = 1 - k / 0.55f, sc = 1 + k * 3.2f;
                 var m = GUI.matrix;
-                { var pv = new Vector3(ox + 480, 190, 0); GUI.matrix = m * Matrix4x4.TRS(pv, Quaternion.identity, new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-pv, Quaternion.identity, Vector3.one); }   // 10-12 ScaleAroundPivot 은 화면 배율이 걸리면 중심이 어긋난다
+                { var pv = new Vector3(ox + 480, 190, 0); GUI.matrix = m * Matrix4x4.TRS(pv, Quaternion.identity, new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-pv, Quaternion.identity, Vector3.one); }   // 행렬로 키운다 — ScaleAroundPivot 은 화면 배율이 걸리면 중심이 어긋난다
                 GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(ox, 0, 960, 600), hullTex); GUI.color = Color.white;
                 GUI.matrix = m;
             }
             // 도착 제목
             float ta = Mathf.Clamp01((k - 0.25f) / 0.2f) * Mathf.Clamp01((1 - k) / 0.2f + 0.35f);
-            if (ta > 0 && !(sim.M.endless && sim.EndSectorFirst && !sim.Trial))   // 🌌 11-14 무한 궤도 새 구역 첫 판은 구역 도착 띠가 대신한다 (SweepHudVoyage.cs)
+            if (ta > 0 && !(sim.M.endless && sim.EndSectorFirst && !sim.Trial))   // 🌌 무한 궤도 새 구역 첫 판은 구역 도착 띠가 대신한다 (SweepHudVoyage.cs)
             {
                 var o = SweepSim.Orbits[sim.S.orbit];
                 float dy = (1 - Mathf.Clamp01((k - 0.25f) / 0.25f)) * 14;
                 title.fontSize = 38;
                 for (int i = 0; i < 16; i++)
-                {   // 제목 뒤 옅은 띠 — 가운데 진하고 양끝 옅게 (궤도 잔해 위에서 글자가 묻혔다)
+                {   // 제목 뒤 옅은 띠 — 가운데 진하고 양끝 옅게 (궤도 잔해 위에서도 글자가 읽히게)
                     float kk = Mathf.Abs(i - 7.5f) / 7.5f;
                     GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.55f * ta * (1 - kk * kk));
                     GUI.DrawTexture(new Rect(vw / 2 - 360 + i * 45, 146 + dy, 46, 86), white);
@@ -189,12 +189,12 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
 
-        // 📣 알림줄 — 왼쪽 위 의뢰 카드 아래, 한 줄씩 (정돈 2)
+        // 📣 알림줄 — 왼쪽 위 의뢰 카드 아래, 한 줄씩
         Rect noteBox;
         void Notices()
         {
-            float y = 102;                                                     // 11-09 주식 속보 앵커(그 아래로 내리던 자리)는 주식과 함께 뺐다
-            if (evWarnT > 0) y = Mathf.Max(y, 118);                            // 10-20 뺄 것 2 — 예고 띠 밑에 깔려 흐리게 비쳤다
+            float y = 102;
+            if (evWarnT > 0) y = Mathf.Max(y, 118);                            // 예고 띠가 있으면 그 아래로
             noteBox = new Rect(12, y, 0, game.notices.Count * 25);
             foreach (var q in game.notices)
             {
@@ -218,9 +218,9 @@ namespace SalvageRun.Orbit
             {
                 Vector3 sp = game.WorldToScreen(game.PxToWorld(p.px.x, p.px.y));
                 var c = p.c; c.a = 1 - p.age * p.age;
-                float py = (Screen.height - sp.y) / scale - oy; if (evWarnT > 0 && py > 30 && py < 104) c.a *= 0.12f;   // 10-21 사건 띠보다 늦게 그려 띠 설명 글 위에 숫자가 얹혔다 (4:3 연료 보급선)
-                pop.normal.textColor = c; pop.fontSize = Mathf.Max(11, Mathf.RoundToInt(p.size * game.PopK));   // 🗺 11-13 맵이 넓어지면 숫자도 작게 (최소 11 · 0.7배)
-                float ph = Mathf.Max(28, p.size * 1.45f), pw = Mathf.Max(240, pop.CalcSize(new GUIContent(p.text)).x + 8); Lbl(new Rect(sp.x / scale - pw / 2, (Screen.height - sp.y) / scale - oy - ph / 2, pw, ph), p.text, pop);   // 큰 숫자는 칸을 글자만큼 · 10-21 긴 글(연쇄 보너스)은 폭도 글자만큼
+                float py = (Screen.height - sp.y) / scale - oy; if (evWarnT > 0 && py > 30 && py < 104) c.a *= 0.12f;   // 사건 띠 설명 자리에선 숫자를 흐리게 (띠보다 늦게 그려 글 위에 얹히지 않게)
+                pop.normal.textColor = c; pop.fontSize = Mathf.Max(11, Mathf.RoundToInt(p.size * game.PopK));   // 🗺 맵이 넓어지면 숫자도 작게 (최소 11 · 0.7배)
+                float ph = Mathf.Max(28, p.size * 1.45f), pw = Mathf.Max(240, pop.CalcSize(new GUIContent(p.text)).x + 8); Lbl(new Rect(sp.x / scale - pw / 2, (Screen.height - sp.y) / scale - oy - ph / 2, pw, ph), p.text, pop);   // 큰 숫자 · 긴 글(연쇄 보너스)은 칸을 글자만큼
             }
         }
 
@@ -232,13 +232,13 @@ namespace SalvageRun.Orbit
             var gj = sim.GateJunk;
             if (gj == null || sim.GateReady) return;
             float sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f);
-            if (texHex == null) texHex = MakeHex(128);   // 🛡 10-17 시안 A — 동그라미 대신 육각 막 · 벌집 무늬가 맥박
+            if (texHex == null) texHex = MakeHex(128);   // 🛡 동그라미 대신 육각 막 · 벌집 무늬가 맥박
             var gp = new Vector2((float)gj.x, (float)gj.y); float pk = Mathf.Abs(SimGui(gp + new Vector2(100, 0)).x - SimGui(gp).x) / 100; if (!(pk > 0.01f)) return;
             actTint = new Color(0.45f, 0.82f, 1f, 0.55f + 0.3f * sp); actOrder = 10 + Mathf.Clamp((int)(gj.y / 6), 0, 99) + 1;
             ActSprite(texHex, gp, 194 / pk, false, 1);
             actTint = Color.white; actOrder = 9;
         }
-        readonly List<string> fuelTags = new List<string>();   // 11-09 연료 막대 아래 표 · 재사용
+        readonly List<string> fuelTags = new List<string>();   // 연료 막대 아래 표 · 재사용
         void RunHud()
         {
             var S = sim.S; var R = sim.R;
@@ -247,40 +247,40 @@ namespace SalvageRun.Orbit
             {
                 float kw = k == null ? 18 : dim.CalcSize(new GUIContent(k)).x; if (k == null) OrbIco(x, 12); else Lbl(new Rect(x, 14, Mathf.Max(80, kw + 4), 20), k, dim);   // k == null → 🪙 오르브 아이콘
                 var s = st ?? big; float w = s.CalcSize(new GUIContent(v)).x;
-                Lbl(new Rect(x + kw + 6, s == big ? 7 : 14, w + 4, 32), v, s); x += kw + w + 24;   // 10-21 작은 글자 값(무한 궤도 60층)은 이름표 높이에 · 위로 떠 보였다
+                Lbl(new Rect(x + kw + 6, s == big ? 7 : 14, w + 4, 32), v, s); x += kw + w + 24;   // 작은 글자 값(무한 궤도 60층)은 이름표 높이에
             }
-            if (sim.Trial || R.clean || sim.M.endless) { GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, 40), white); GUI.color = Color.white; }   // 위 줄 뒤 옅은 띠 — 11-10 오르브 · 연료를 왼쪽 아래로 내린 뒤엔 시험 · 청산 · 무한 궤도 글이 있을 때만
-            big.fontSize = 22;                                                         // 도트 글꼴은 11의 배수에서만 또렷하다 — 크기 대신 색으로 번쩍 (정돈 5)
+            if (sim.Trial || R.clean || sim.M.endless) { GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, 40), white); GUI.color = Color.white; }   // 위 줄 뒤 옅은 띠 — 시험 · 청산 · 무한 궤도 글이 있을 때만
+            big.fontSize = 22;                                                         // 도트 글꼴은 11의 배수에서만 또렷하다 — 크기 대신 색으로 번쩍
             big.normal.textColor = Color.Lerp(Color.white, new Color(1f, 0.87f, 0.58f), Mathf.Clamp01(game.creditPulse * 2));
             float x0 = x;
             big.normal.textColor = Color.white; big.fontSize = 20;
             if (R.clean)
             {
-                Item(Loc.T("궤도 청소율"), Mathf.Min(100, Mathf.FloorToInt(100f * Mathf.Max((float)R.cleanKills / R.cleanGoal, 1f - (float)(R.fuel / System.Math.Max(1e-6, R.max))))) + "%", big);   // 10-20 8000개 기준이라 판 내내 0% → 끝에 100% (연료가 다하면 늘 성공) — 쓴 연료만큼도 차오르게
+                Item(Loc.T("궤도 청소율"), Mathf.Min(100, Mathf.FloorToInt(100f * Mathf.Max((float)R.cleanKills / R.cleanGoal, 1f - (float)(R.fuel / System.Math.Max(1e-6, R.max))))) + "%", big);   // 쓴 연료만큼도 차오르게 (잔해 수만 보면 판 내내 0% → 끝에 100%)
             }
             else if (sim.M.endless)
                 Item(Loc.T("무한 궤도"), "<color=#d8ccff>" + sim.M.depth + Loc.T("층</color>  <color=#8a93a3>최고 ") + sim.M.bestDepth + Loc.T("층</color>"), label);   // 빚은 끝났다 — 청구서 대신 층
-            // 10-20 사장님 「추천안대로」 뺄 것 1 — 출동 중엔 청구서를 안 보인다 (조종실 · 정비고에 있음)
-            // 🛰 관문 체력 — 위 가운데 (09-26)
+            // 출동 중엔 청구서를 안 보인다 (조종실 · 정비고에 있음 · 사장님 「추천안대로」 10-20)
+            // 🛰 관문 체력
             {
                 var gj = sim.GateJunk;
-                if (gj == null || sim.GateReady) BossBar();                       // 👾 11-10 풀린 관문은 위 가운데 큰 HP 바
+                if (gj == null || sim.GateReady) BossBar();                       // 👾 풀린 관문은 위 가운데 큰 HP 바
                 else if (gj != null)
                 {
-                    Vector3 gsp = game.WorldToScreen(game.PxToWorld(gj.x, gj.y));    // 🛰 관문 바로 위에 따라다닌다 (09-26 — 위 가운데 막대가 화면을 가렸다)
-                    float gH = sim.GateReady ? 30 : 42, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 10-25 잔해가 1.3배로 커져 이름표가 관문 그림(육각 막 반지름 84) 위쪽을 가렸다 — 그림 바깥 위로
+                    Vector3 gsp = game.WorldToScreen(game.PxToWorld(gj.x, gj.y));    // 🛰 관문 바로 위에 따라다닌다 (위 가운데 막대는 화면을 가린다)
+                    float gH = sim.GateReady ? 30 : 42, gY0 = (Screen.height - gsp.y) / scale - oy, gMinY = evWarnT > 0 ? 116 : 60, gTop = gY0 - 90 - gH;   // 이름표는 관문 그림(육각 막 반지름 84) 바깥 위로
                     if (gTop < gMinY) gTop = gY0 + 90;                                  // 관문이 화면 위쪽이면 그림 아래로
-                    var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp(gTop, gMinY, RefH - 120), 220, gH);   // 10-10 방어막이면 두 줄 — 30 이면 아랫줄이 잘렸다 · 사건 예고 띠가 떠 있으면 띠 아래로 (띠 제목을 덮었다)
-                    if (game.notices.Count > 0 && gr.x < noteBox.xMax + 6 && gr.yMax > noteBox.y && gr.y < noteBox.yMax)   // 🥞 11-04 알림 끝을 이름표가 덮었다 · 옆자리가 없으면 알림 아래로
+                    var gr = new Rect(Mathf.Clamp(gsp.x / scale - 110, 8, vw - 228), Mathf.Clamp(gTop, gMinY, RefH - 120), 220, gH);   // 방어막이면 두 줄 높이 · 사건 예고 띠가 떠 있으면 띠 아래로
+                    if (game.notices.Count > 0 && gr.x < noteBox.xMax + 6 && gr.yMax > noteBox.y && gr.y < noteBox.yMax)   // 🥞 알림 끝을 덮으면 옆으로 · 옆자리가 없으면 알림 아래로
                     {
                         float nRight = noteBox.xMax + 6 + gr.width;
                         if (nRight > vw - 8) gr.y = noteBox.yMax + 4;
                         else gr.x = noteBox.xMax + 6;
                     }
-                    float ga = GateTagAlpha(gr);                                       // 11-10 사장님 「글 상자에 마우스가 가까이 가면 반투명하게」 — 조준점이 다가오면 밑의 잔해가 보이게
+                    float ga = GateTagAlpha(gr);                                       // 조준점이 다가오면 반투명 — 밑의 잔해가 보이게 (사장님 「글 상자에 마우스가 가까이 가면 반투명하게」 11-10)
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f * ga); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f * ga), 1);
                     if (!sim.GateReady)
-                    {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠 (09-27)
+                    {   // 🛡 방어막 — 관문 둘레에 푸른 막 · 막대 대신 자물쇠
                         GUI.color = new Color(1, 1, 1, ga);
                         string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color>"), 11, gr.width - 16, label, 8), g2 = Fit("<color=#9fdcff>" + sim.GateLockReason + Loc.T(" 시 해제") + "</color>", 10, gr.width - 16, label, 8);
                         Lbl(new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label); ProbeIn(gr, new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label);
@@ -291,7 +291,7 @@ namespace SalvageRun.Orbit
                     float gk = Mathf.Clamp01((float)gj.hp / Mathf.Max(1, gj.max));
                     GUI.color = new Color(0.2f, 0.12f, 0.1f, ga); GUI.DrawTexture(new Rect(gr.x + 6, gr.yMax - 9, gr.width - 12, 5), white);
                     GUI.color = new Color(1f, 0.55f, 0.35f, ga); GUI.DrawTexture(new Rect(gr.x + 6, gr.yMax - 9, (gr.width - 12) * gk, 5), white); GUI.color = new Color(1, 1, 1, ga);
-                    string g3 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color> <color=#8a93a3>→ " + sim.NextName + "</color>", 11, gr.width - 50, label, 8);   // 10-10 영어 관문 이름이 길어 「%」를 덮었다
+                    string g3 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color> <color=#8a93a3>→ " + sim.NextName + "</color>", 11, gr.width - 50, label, 8);   // 이름은 「%」 앞까지 (영어 관문 이름이 길다)
                     Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label); ProbeIn(new Rect(gr.x, gr.y, gr.width - 34, gr.height), new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), g3, label);   // 오른쪽 34 는 「100%」 자리
                     Lbl(new Rect(gr.x + 8, gr.y + 1, gr.width - 16, 18), "<size=11>" + Mathf.CeilToInt(gk * 100) + "%</size>", cost);
                     GUI.color = Color.white;
@@ -300,19 +300,19 @@ namespace SalvageRun.Orbit
             }
             // 💰 이번 판 계산대 — 계기판 위, 포구 오른쪽. 금화가 여기로 날아와 한 숫자로 (시안 DbsvFEEy1K5ddbZsM61B2y)
             {
-                var tr = new Rect(vw - 182, RefH - 50, 170, 38);   // 11-07 사장님 「이번 판 얼마 번지는 오른쪽 끝으로」 (전: vw - 312)                      // 🟩 계기판 속 액정 (09-24 10 · 28번)
+                var tr = new Rect(vw - 182, RefH - 50, 170, 38);   // 🟩 계기판 속 액정 — 오른쪽 끝 (사장님 「이번 판 얼마 번지는 오른쪽 끝으로」 11-07)
                 TallyScreen = new Vector2(tr.center.x * scale, Screen.height - (tr.center.y + oy) * scale);
                 float pu = game.tallyPulse;
                 Lcd(tr, pu);
                 Lbl(new Rect(tr.x + 8, tr.y, tr.width, 18), Loc.T("<size=10><color=#5fa37d>이번 판</color></size>"), label);
                 Lbl(new Rect(tr.x, tr.y + 12, tr.width - 8, 28), "<size=" + (15 + Mathf.RoundToInt(pu * 3)) + "><b><color=#ffc35a>" + (game.RunTallyNow > 0 ? "+" + KNum.Fmt(game.RunTallyNow) : "—") + "</color></b></size>", cost);
             }
-            OrbFuelLcd();                                                      // 🟩 11-10 사장님 「연료랑 오르브 왼쪽 아래로 · 연료 외형 조금」 (GPT: 「이번 판」 액정과 대칭 · 칸 10개 + 마지막 칸만 부드럽게)
-            if (false && R.maxShots > 0 && sim.HoleChance > 0)                     // 위 줄 덜기 — 블랙홀 %는 칸 툴팁으로 (09-24 9번)
+            OrbFuelLcd();                                                      // 🟩 연료 · 오르브는 왼쪽 아래 액정 — 「이번 판」 액정과 대칭 (사장님 「연료랑 오르브 왼쪽 아래로 · 연료 외형 조금」 11-10)
+            if (false && R.maxShots > 0 && sim.HoleChance > 0)                     // 위 줄 덜기 — 블랙홀 %는 칸 툴팁으로
             {
                 Lbl(new Rect(x, 14, 200, 20), Loc.T("블랙홀 <color=#b69cff>자동 ") + (sim.HoleChance * 100).ToString("0.#") + "%</color>" + (R.holding ? Loc.T("  <color=#b69cff>● 열림</color>") : ""), dim);
             }
-            if (!RouteOn) { float pr = vw - 16 - SettingsW; string pn = sim.M.endless ? sim.EndSectorLabel : SweepSim.Orbits[S.orbit].name; Lbl(new Rect(pr - 196, 14, 196, 20), Fit("<color=#8a93a3>" + pn + "</color>", 14, 196, cost, 9), cost); ProbeIn(new Rect(pr - 196, 0, 196, 40), new Rect(pr - 196, 14, 196, 20), pn, cost); }   // 🚀 11-13 항로 띠가 있으면 행성 이름은 띠에 · 10-10 영어 「Settings」 단추가 넓어 「Earth」가 가려졌다   // 회사 이름은 조종실에만 — 행성 이름만 작게
+            if (!RouteOn) { float pr = vw - 16 - SettingsW; string pn = sim.M.endless ? sim.EndSectorLabel : SweepSim.Orbits[S.orbit].name; Lbl(new Rect(pr - 196, 14, 196, 20), Fit("<color=#8a93a3>" + pn + "</color>", 14, 196, cost, 9), cost); ProbeIn(new Rect(pr - 196, 0, 196, 40), new Rect(pr - 196, 14, 196, 20), pn, cost); }   // 🚀 항로 띠가 있으면 행성 이름은 띠에 · 회사 이름은 조종실에만 — 행성 이름만 작게 (설정 단추 왼쪽까지)
             if (R.holding)
             {
                 float k = Mathf.Clamp01((float)R.packed.Count / Mathf.Max(1, sim.Cap));
@@ -329,14 +329,14 @@ namespace SalvageRun.Orbit
             else if (sim.DronesOn && !sim.M.flags.Contains("hint_drone") && R.t < 8) hint = Loc.T("드론 자동 수집 · 한 번에 부서지는 잔해만");
             else if (sim.S.orbit > 0 && !sim.M.flags.Contains("hint_p" + sim.S.orbit) && R.t < 8) hint = PlanetHint[sim.S.orbit];   // 새 행성 첫 판
             if (hint != null)
-            {   // 궤도 · 포대 위에서도 읽히게 — 글자 폭만큼 어두운 띠 (09-26 밤 둘러보기)
+            {   // 궤도 · 포대 위에서도 읽히게 — 글자 폭만큼 어두운 띠
                 float hw = center.CalcSize(new GUIContent(hint)).x + 28;
-                bool hintLeft = hw <= vw / 2 - 70; float hx = hintLeft ? vw / 2 - 56 - hw : vw / 2 - hw / 2, hy = hintLeft ? RefH - 94 : RefH - 150;   // 11-10 왼쪽 아래 액정 · 효과 표 위로 쌓기   // 🥞 11-04 포탑을 덮었다 — 왼쪽으로 비키고 · 길면 포탑 위로
+                bool hintLeft = hw <= vw / 2 - 70; float hx = hintLeft ? vw / 2 - 56 - hw : vw / 2 - hw / 2, hy = hintLeft ? RefH - 94 : RefH - 150;   // 왼쪽 아래 액정 · 효과 표 위로 쌓기 · 🥞 포탑을 덮지 않게 왼쪽으로 비키고 · 길면 포탑 위로
                 GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.82f); GUI.DrawTexture(new Rect(hx, hy, hw, 24), white); GUI.color = Color.white;
                 Lbl(new Rect(hx, hy + 2, hw, 20), hint, center);
             }
             if (game.timeScale > 1) Lbl(new Rect(vw - 120, RefH - 46, 106, 18), Loc.T("시험 속도 ×3"), cost);
-            Voyage();                                                          // 🚀 11-13 항로 띠 · 도착 이름 띠 · 항해 가림 (SweepHudVoyage.cs)
+            Voyage();                                                          // 🚀 항로 띠 · 도착 이름 띠 · 항해 가림 (SweepHudVoyage.cs)
         }
 
         // 🎯 AUTO — 판 화면 오른쪽 아래 단추 · 키보드 A. 켜지면 화면 가운데에 「AUTO...」 (사장님 09-23)
@@ -346,7 +346,7 @@ namespace SalvageRun.Orbit
         {
             bool on = game.autoMode;
             // 가운데 — 은은하게, 점이 늘었다 줄었다
-            if (false && on && !sim.R.over)                                  // 가운데 「AUTO...」 뺌 — 시험 단추만 (09-24 17번)
+            if (false && on && !sim.R.over)                                  // 가운데 「AUTO...」 끔 — 시험 단추만
             {
                 int dots = (int)(Time.unscaledTime * 2.2f) % 4;
                 float a = 0.22f + 0.1f * Mathf.Sin(Time.unscaledTime * 3f);
@@ -354,9 +354,9 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(vw / 2 - 150, 250, 300, 60), "<size=44><b>AUTO" + new string('.', dots) + "</b></size>", center);
                 GUI.color = Color.white;
             }
-            // 🤖 11-07 사장님 「Auto 모드 스킬 · V 키」 — 칸이 있으면 오른쪽 아래에 AUTO 칩 (누르거나 V) · 켜고 끌 때 가운데 큰 글자
+            // 🤖 자동 조종 칸이 있으면 오른쪽 아래에 AUTO 칩 (누르거나 V) · 켜고 끌 때 가운데 큰 글자 (사장님 「Auto 모드 스킬 · V 키」 11-07)
             if (!game.AutoOwned || sim.R == null || sim.R.over) { overAuto = false; return; }
-            var r = new Rect(vw - 120, RefH - 80, 108, 24);   // 11-07 이번 판 액정이 오른쪽 끝으로 와 그 위에 붙임
+            var r = new Rect(vw - 120, RefH - 80, 108, 24);   // 이번 판 액정 위에 붙임
             overAuto = r.Contains(Event.current.mousePosition);
             float bl = reduceMotion ? 1 : 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
             GUI.color = on ? new Color(0.36f, 0.26f, 0.06f, 0.92f) : new Color(0.06f, 0.07f, 0.1f, 0.8f); GUI.DrawTexture(r, white);
@@ -378,15 +378,14 @@ namespace SalvageRun.Orbit
             }
         }
 
-        // 📈 주식 — 판 화면 오른쪽 아래 [주식] (키보드 S), 조종실 [증권]. 켜면 오른쪽에 주식 창 (사장님 「오토 도는 동안 주식창 On/Off」)
         float fuelFlash, fuelLast = -1; SweepRun fuelRun;
-        /// <summary>🟩 11-10 왼쪽 아래 액정 — 윗줄 오르브 · 아랫줄 연료 10칸(마지막 칸만 부드럽게) + 남은 초 · 6초 아래 빨강 · 게이지만 약하게 깜빡 · 연료를 얻으면 반짝 · 바로 위 한 줄 = 효과 표 (GPT 컨펌)</summary>
+        /// <summary>🟩 왼쪽 아래 액정 — 윗줄 오르브 · 아랫줄 연료 10칸(마지막 칸만 부드럽게) + 남은 초 · 6초 아래 빨강 · 게이지만 약하게 깜빡 · 연료를 얻으면 반짝 · 바로 위 한 줄 = 효과 표</summary>
         void OrbFuelLcd()
         {
             var R = sim.R;
-            var r = new Rect(12, RefH - 58, 206, 48);   // 11-10 사장님 「연료 부분 좀 더 부각」 — 높이 42 → 48
+            var r = new Rect(12, RefH - 58, 206, 48);   // 연료가 눈에 띄게 높이 48 (사장님 「연료 부분 좀 더 부각」 11-10)
             Lcd(r, game.creditPulse);
-            if (Event.current.type == EventType.Repaint) ScreenOverlay.CalmHere(r);   // 🖥 액정 안쪽은 CRT 줄을 약하게 (대사창처럼) — 모서리라 숫자 · 연료 칸이 눌려 보였다
+            if (Event.current.type == EventType.Repaint) ScreenOverlay.CalmHere(r);   // 🖥 액정 안쪽은 CRT 줄을 약하게 (대사창처럼) — 모서리라 숫자 · 연료 칸이 눌려 보인다
             CreditScreen = new Vector2((r.x + 16) * scale, Screen.height - (r.y + 11 + oy) * scale);
             // 윗줄 — 오르브
             OrbIco(r.x + 7, r.y + 4, 14);
@@ -396,12 +395,12 @@ namespace SalvageRun.Orbit
             // 아랫줄 — 연료
             float fs = (float)System.Math.Max(0, R.fuel), fk = Mathf.Clamp01((float)(R.fuel / System.Math.Max(1e-6, R.max)));
             bool low = R.fuel < 6, saving = sim.Part("fueleco") > 0 && R.t - R.lastShot > 0.5 && R.fuel > 0;   // 🌿 절약 엔진 — 쉬는 동안 초록
-            if (fuelRun != R) { fuelRun = R; fuelLast = -1; fuelFlash = 0; }   // 새 판에 연료가 차는 걸 획득으로 보지 않게 (GPT)
+            if (fuelRun != R) { fuelRun = R; fuelLast = -1; fuelFlash = 0; }   // 새 판에 연료가 차는 걸 획득으로 보지 않게
             if (fuelLast >= 0 && fs > fuelLast + 0.05f) fuelFlash = 0.25f;
             fuelLast = fs; if (Event.current.type == EventType.Repaint) fuelFlash -= Time.unscaledDeltaTime;
             float y = r.y + 29;
             Lbl(new Rect(r.x + 7, y - 4, 30, 14), Loc.T("<size=10><color=#7fe0a0>연료</color></size>"), label);
-            Color on = low ? new Color(1f, 0.36f, 0.29f) : saving ? new Color(0.45f, 0.9f, 1f) : new Color(0.42f, 0.95f, 0.5f);   // 11-10 사장님 「연료색으로 약간 초록스러운」 — 연료 = 초록 · 절약 중 = 청록 · 6초 아래 빨강   // 6초 아래면 절약 중이어도 빨강 (GPT)
+            Color on = low ? new Color(1f, 0.36f, 0.29f) : saving ? new Color(0.45f, 0.9f, 1f) : new Color(0.42f, 0.95f, 0.5f);   // 연료 = 초록 · 절약 중 = 청록 · 6초 아래면 절약 중이어도 빨강 (사장님 「연료색으로 약간 초록스러운」 11-10)
             if (low && !reduceMotion) on *= 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 7.85f);   // 0.8초 주기 약하게 (게이지만)
             if (fuelFlash > 0) on = Color.Lerp(on, Color.white, fuelFlash / 0.25f * 0.7f);
             on.a = 1;
@@ -437,8 +436,7 @@ namespace SalvageRun.Orbit
             return string.Join(", ", names);
         }
 
-        // 🗞 속보 띠 — 새 증권 속보가 뜨면 화면 위 가운데에 5초 (창을 닫아 둬도)
-        /// <summary>🛡 11-01 시안 A — 방어막 관문을 겨누면 조준점에 자물쇠 · 「피해 없음」 (푸른 조준점은 SweepGame.DrawTools)</summary>
+        /// <summary>🛡 방어막 관문을 겨누면 조준점에 자물쇠 · 「피해 없음」 (푸른 조준점은 SweepGame.DrawTools)</summary>
         void ShieldAimTag()
         {
             if (!game.AimOnShield) return;
@@ -454,7 +452,7 @@ namespace SalvageRun.Orbit
         public static bool CastReq;
         public bool overSkill;
 
-        // ───────────────────────────────── 🖱 11-13 손 조작 — 전탄 착탄 원 · 표식 꺾쇠 (규칙: SweepSim.Manual.cs)
+        // ───────────────────────────────── 🖱 손 조작 — 전탄 착탄 원 · 표식 꺾쇠 (규칙: SweepSim.Manual.cs)
         static readonly Color VolC = new Color(1f, 0.67f, 0.27f), MarkC = new Color(1f, 0.85f, 0.29f);
         /// <summary>시뮬 px → 화면 글자 좌표 · 반경도 같이</summary>
         Vector2 SimToGui(double x, double y, double r, out float gr)

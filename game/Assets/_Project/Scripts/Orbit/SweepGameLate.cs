@@ -4,10 +4,10 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎯 11-10 사장님 「공격이 가고 있는데 이미 터져 있음 (작살선 · 그 외에도)」 — 판정은 쏘는 순간 끝난다(Sim 그대로 · 봇 숫자 그대로). 화면만 탄이 닿을 때 터지게
+    // 🎯 판정은 쏘는 순간 끝난다(Sim 그대로 · 봇 숫자 그대로) · 화면만 탄이 닿을 때 터지게 (사장님 「공격이 가고 있는데 이미 터져 있음」 11-10)
     //    탄이 날아가는 주포(펄스 0.09초 · 산탄 0.11초 · 작살 0.12초 + 튈 때마다 0.08초)가 쏘면 「닿을 자리 · 닿는 시각」을 적어 두고
     //    그 자리의 결과(부서짐 · 돈 · 글자 · 치명타 · 폭발 · 관문 파괴)를 그때까지 미룬다 · 그동안 부서진 잔해는 그림을 남겨 둔다 · 맞은 번쩍도 그때
-    //    미뤄진 폭발은 제 범위를 다시 「닿을 자리」로 — 폭발에 휩쓸린 것도 폭발 그림과 같이 터진다 (작살이 폭발 탱크를 먼저 노려서 제일 눈에 띄던 자리)
+    //    미뤄진 폭발은 제 범위를 다시 「닿을 자리」로 — 폭발에 휩쓸린 것도 폭발 그림과 같이 터진다
     public partial class SweepGame
     {
         public const float PulseFly = 0.09f, ScatterFly = 0.11f, HarpFirst = 0.12f, HarpHop = 0.08f;   // 탄이 닿기까지 — 그림과 미루기가 같은 값
@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit
             {
                 var z = lateZones[i]; if (z.at <= t) continue;
                 double dx = x - z.x, dy = y - z.y, dd = dx * dx + dy * dy; if (dd > z.r * z.r) continue;
-                if (z.boom) { if (boomAt < 0 || z.at < boomAt) boomAt = z.at; continue; }   // 휩쓸린 것은 폭발 그림과 같이 (뒤 작살 자리가 더 가까워도 · GPT)
+                if (z.boom) { if (boomAt < 0 || z.at < boomAt) boomAt = z.at; continue; }   // 휩쓸린 것은 폭발 그림과 같이 (뒤 작살 자리가 더 가까워도)
                 if (dd < bd - 1e-6 || dd <= bd + 1e-6 && z.at < best) { bd = dd; best = z.at; }
             }
             return boomAt >= 0 ? boomAt : best;

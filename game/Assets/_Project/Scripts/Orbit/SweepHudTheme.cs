@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🎨 배 안쪽 테마 (09-26 사장님 「청소선 안쪽 테마도 바꿔야 해」) — 조종실 벽 · 계기판 · 출동 단추 · 방 바탕 · 주사선을 배마다 한 벌로.
+    /// 🎨 배 안쪽 테마 (사장님 「청소선 안쪽 테마도 바꿔야 해」 09-26) — 조종실 벽 · 계기판 · 출동 단추 · 방 바탕 · 주사선을 배마다 한 벌로.
     /// 0 = 낡은 청소선(지금 그대로) · 1 = 산탄선(광산). 배를 더할 때 여기에 한 벌만 붙인다.
     /// </summary>
     public partial class SweepHud
@@ -31,7 +31,7 @@ namespace SalvageRun.Orbit
                 btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.95f, 0.76f, 0.31f), deco = 0,
             },
-            new ShipTheme   // 산탄선 — 창틀만 광산 (노랑 · 검정 경고 줄무늬) · 창 위에 곡괭이 장식 (09-26 사장님 「지저분 — 창문으로만 테마를 보여 주자」)
+            new ShipTheme   // 산탄선 — 창틀만 광산 (노랑 · 검정 경고 줄무늬) · 창 위에 곡괭이 장식 (사장님 「지저분 — 창문으로만 테마를 보여 주자」 09-26)
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(22, 19, 12, 255), edge = new Color32(120, 94, 26, 255),
                 deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
@@ -67,7 +67,7 @@ namespace SalvageRun.Orbit
                 btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(1f, 0.42f, 0.4f), deco = 4, rimW = 12, charm = "charm_4",
             },
-            new ShipTheme   // 냉동선 — 성에 낀 하늘색 창틀 · 눈송이 키링 (09-27)
+            new ShipTheme   // 냉동선 — 성에 낀 하늘색 창틀 · 눈송이 키링
             {
                 bg = new Color32(7, 12, 19, 255), plate = new Color32(12, 21, 31, 255), rim = new Color32(78, 120, 150, 255), edge = new Color32(190, 235, 255, 255),
                 deskTop = new Color32(18, 30, 44, 255), deskBot = new Color32(10, 17, 27, 255),
@@ -76,7 +76,7 @@ namespace SalvageRun.Orbit
                 btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.56f, 0.85f, 1f), deco = 5, rimW = 12, charm = "charm_5",
             },
-            new ShipTheme   // 분열탄선 — 올리브 창틀에 주황 띠 · 꼬마 폭탄 키링 (09-27)
+            new ShipTheme   // 분열탄선 — 올리브 창틀에 주황 띠 · 꼬마 폭탄 키링
             {
                 bg = new Color32(9, 11, 10, 255), plate = new Color32(18, 22, 16, 255), rim = new Color32(72, 80, 44, 255), edge = new Color32(240, 130, 50, 255),
                 deskTop = new Color32(26, 31, 22, 255), deskBot = new Color32(15, 18, 13, 255),
@@ -113,7 +113,7 @@ namespace SalvageRun.Orbit
             if (ev.type == EventType.MouseDown && new Rect(ox + 130, 42, 700, 290).Contains(ev.mousePosition)) charmKick = Mathf.Max(charmKick, 0.9f);   // 창을 누르면 흔들린다
             if (ev.type == EventType.Repaint) charmKick = Mathf.Max(0, charmKick - dt * 0.6f);
             float ang = Mathf.Sin(t * 2.3f) * 9f + charmKick * Mathf.Sin(t * 8.5f) * 22f;   // ⛏ 자동차 백미러 장식처럼
-            var piv = new Vector2(ox + 490, 44);                                   // 10-10 사장님 「키링이 주식창 때문에 안 보임」 — 612 는 「MY STOCK」 판(ox+600~) 뒤였다. 흔들려도(±60) 안 닿게 창 가운데로
+            var piv = new Vector2(ox + 490, 44);                                   // 흔들려도(±60) 옆 판에 안 닿게 창 가운데로 (키링이 가려지지 않게)
             DrawRot(new Rect(piv.x - 28, piv.y, 56, 112), ch, piv, ang);
         }
 

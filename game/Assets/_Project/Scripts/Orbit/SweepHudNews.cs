@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 📰 궤도일보 · 신문 · 크레딧 · 엔딩 (09-28 나눔)
+    // 📰 궤도일보 · 신문 · 크레딧 · 엔딩
     public partial class SweepHud
     {
         // ───────────────────────────────── 궤도일보 (§11)
@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit
             if (breaking) line = breakingHead;
             else
             {
-                int nh = Mathf.Min(3, sim.M.news.Count);                        // 최근 기사 셋 (11-09 목록 없이 바로 꺼낸다)
+                int nh = Mathf.Min(3, sim.M.news.Count);                        // 최근 기사 셋 (목록 없이 바로 꺼낸다)
                 int k = tickI % (nh + 2);
                 line = k < nh ? Loc.TC(sim.M.news[sim.M.news.Count - 1 - k].head) : SweepSim.World[(tickI * 7) % SweepSim.World.Length];
             }
@@ -41,14 +41,14 @@ namespace SalvageRun.Orbit
             for (int j = 0; j < total; j++)
             {
                 int i = total - 1 - j; var it = M.news[i];
-                string kind = it.kind == "scoop" ? Loc.T("<color=#ff6b5a>특종</color>") : it.kind == "world" ? Loc.T("<color=#8a93a3>세상</color>") : it.kind == "extra" ? Loc.T("<color=#ffdf95>호외</color>") : "";   // 11-01 줄마다 「우리」가 반복됐다 — 다른 갈래만 표시
+                string kind = it.kind == "scoop" ? Loc.T("<color=#ff6b5a>특종</color>") : it.kind == "world" ? Loc.T("<color=#8a93a3>세상</color>") : it.kind == "extra" ? Loc.T("<color=#ffdf95>호외</color>") : "";   // 줄마다 「우리」가 반복되지 않게 — 다른 갈래만 표시
                 if (Bt(new Rect(0, j * 40, 280, 36), (it.read ? "   " : "<color=#ff6b5a>●</color> ") + kind + "  <size=12>" + Clip(Loc.TC(it.head), Loc.En ? 16 : 20) + "</size>", i == newsSel ? btn : btnOff)) { newsSel = i; it.read = true; }
             }
             GUI.EndScrollView();
-            Lbl(new Rect(box.x + 12, box.yMax - 30, 300, 18), Fit(Loc.T("모은 기사 ") + total + Loc.T(" · 파산해도 유지"), 11, 296, small), small);   // 10-25 영어가 두 줄로 넘쳤다
+            Lbl(new Rect(box.x + 12, box.yMax - 30, 300, 18), Fit(Loc.T("모은 기사 ") + total + Loc.T(" · 파산해도 유지"), 11, 296, small), small);   // 영어도 한 줄에 맞춤
             // 전문
             if (newsSel < 0 && total > 0) { newsSel = total - 1; M.news[newsSel].read = true; }
-            var pr = new Rect(box.x + 322, box.y + 36, box.width - 332, box.height - 46);   // 10-08 시안 2: 닫기를 종이 위 줄로 — 종이 모서리를 덮지 않게
+            var pr = new Rect(box.x + 322, box.y + 36, box.width - 332, box.height - 46);   // 닫기를 종이 위 줄로 — 종이 모서리를 덮지 않게
             GUI.DrawTexture(pr, texPaper);
             if (newsSel >= 0 && newsSel < total)
             {
@@ -71,7 +71,7 @@ namespace SalvageRun.Orbit
             if (Bt(new Rect(box.xMax - 98, box.y + 6, 88, 24), Loc.T("<size=12>닫기 Esc</size>"), btn)) newsOpen = false;   // 설정 창과 같은 말
         }
 
-        /// <summary>10-08 시안 2 — 짧은 기사 아래 빈 종이에 다른 기사 두 단 (신문 1면처럼). 누르면 그 기사로</summary>
+        /// <summary>짧은 기사 아래 빈 종이에 다른 기사 두 단 (신문 1면처럼). 누르면 그 기사로</summary>
         void NewsSide(Rect pr, float x, float w, float y)
         {
             var M = sim.M; int total = M.news.Count;
@@ -115,9 +115,9 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 엔딩 — 마지막 호외 → 결과판 (§9-5)
 
-        // 🎬 엔딩 크레딧 — 지구 둘레 쓰레기 0, 천천히 올라가는 글 (09-24 사장님 20번 · 시안). 누르거나 Space = 빨리
+        // 🎬 엔딩 크레딧 — 지구 둘레 쓰레기 0, 천천히 올라가는 글. 누르거나 Space = 빨리
         float creditT;
-        public void TestEnd(int st) { endStage = st; creditT = st == 2 ? 3 : 0; sim.M.won = st >= 0; }   // 에디터 시험용 — 10-10 won 을 안 켜 엔딩이 안 떴다(잘림 검사도 엔딩을 못 봤다)
+        public void TestEnd(int st) { endStage = st; creditT = st == 2 ? 3 : 0; sim.M.won = st >= 0; }   // 에디터 시험용 — won 도 켜야 엔딩이 뜬다
         void Credits()
         {
             var M = sim.M;
@@ -149,9 +149,9 @@ namespace SalvageRun.Orbit
             if (Bt(new Rect(vw - 90, RefH - 34, 80, 24), Loc.T("<size=11>넘기기</size>"), btnOffC) || y < -40) endStage = 1;
         }
 
-        /// <summary>📍 11-09 엔딩 「걸린 시간」 줄 끝 — 첫 파산이 몇 분이었나 (진행 기록)</summary>
+        /// <summary>📍 엔딩 「걸린 시간」 줄 끝 — 첫 파산이 몇 분이었나 (진행 기록)</summary>
         string FirstBankruptTag() { if (sim.M.milestones != null) foreach (var m in sim.M.milestones) if (m.key == "first_bankrupt") return Loc.T(" · 첫 파산 ") + Mathf.RoundToInt((float)m.minutes) + Loc.T("분"); return ""; }
-        bool endLobby;   // 🚪 11-13 엔딩에서 「로비로」를 눌렀을 때만 엔딩 위에 로비 (로비에서 이어 하기 → 다시 엔딩)
+        bool endLobby;   // 🚪 엔딩에서 「로비로」를 눌렀을 때만 엔딩 위에 로비 (로비에서 이어 하기 → 다시 엔딩)
         void Ending()
         {
             var M = sim.M;
@@ -165,13 +165,13 @@ namespace SalvageRun.Orbit
                 y += 56; GUI.DrawTexture(new Rect(x, y, w, 4), texInk); y += 20;
                 paperHead.fontSize = 46; Lbl(new Rect(x, y, w, 62), Loc.T("궤도 청소율 100%"), paperHead); y += 70;
                 Lbl(new Rect(x, y, w, 90), Loc.T("지구 둘레에 쓰레기가 하나도 없다. 주식회사 궤도 청소부 (") + M.company + Loc.T("대)가 청소선 할부를 끝까지 갚고, 마지막 출동에서 궤도를 전부 치웠다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔다."), paperBody); y += 100;
-                if (M.scoops >= 6) { paperHead.fontSize = 24; string kx = Loc.T("케슬러 그룹, 궤도 사업 전면 철수"); float kh = paperHead.CalcHeight(new GUIContent(kx), w) + 6; Lbl(new Rect(x, y, w, kh), kx, paperHead); y += kh; }   // 10-10 영어는 두 줄 — 높이 60 이면 y 꼬리가 잘렸다
+                if (M.scoops >= 6) { paperHead.fontSize = 24; string kx = Loc.T("케슬러 그룹, 궤도 사업 전면 철수"); float kh = paperHead.CalcHeight(new GUIContent(kx), w) + 6; Lbl(new Rect(x, y, w, kh), kx, paperHead); y += kh; }   // 영어는 두 줄 — y 꼬리가 안 잘리는 높이
                 if (Bt(new Rect(pr.center.x - 100, pr.yMax - 70, 200, 44), Loc.T("다음"), bigBtn)) { endStage = 2; creditT = 0; }
                 return;
             }
             if (endStage == 2) { Credits(); return; }
             float cx = ox + 180, cw = 600;
-            if (Bt(new Rect(ox + 20, 20, 110, 28), Loc.T("<size=12>로비로</size>"), btnOff)) { game.Save(); lobby = true; lobbyT = 0; endLobby = true; }   // 🚪 11-13 사장님 「게임 끝나고 로비로 나가는 단추가 없음」 (todo-content ⑳)
+            if (Bt(new Rect(ox + 20, 20, 110, 28), Loc.T("<size=12>로비로</size>"), btnOff)) { game.Save(); lobby = true; lobbyT = 0; endLobby = true; }   // 🚪 로비로 나가는 단추 (사장님 「게임 끝나고 로비로 나가는 단추가 없음」 11-13)
             title.fontSize = 44; Lbl(new Rect(cx, 40, cw, 60), Loc.T("빚 청산"), title);
             Lbl(new Rect(cx, 102, cw, 22), Loc.T("주식회사 궤도 청소부 (") + M.company + Loc.T("대) — 청소선은 이제 조종사의 것이다"), center);
             double minutes = 0; foreach (var h in M.history) minutes += h.minutes;
@@ -184,15 +184,15 @@ namespace SalvageRun.Orbit
                 Loc.T("모은 기사   ") + M.news.Count,
             };
             for (int i = 0; i < rows.Length; i++) Lbl(new Rect(cx, 140 + i * 24, cw, 22), rows[i], center);
-            if (M.history.Count > 0) Lbl(new Rect(cx, 272, cw, 18), Loc.T("지난 회사들"), head);   // 11-04 한 번에 깨면 아래가 비어 제목만 떴다
+            if (M.history.Count > 0) Lbl(new Rect(cx, 272, cw, 18), Loc.T("지난 회사들"), head);   // 한 번에 깨도 아래가 비지 않게
             for (int i = 0; i < M.history.Count && i < 8; i++)
             {
                 var h = M.history[i];
                 Lbl(new Rect(cx, 292 + i * 20, cw, 20), "(" + h.company + Loc.T("대)  ") + (h.won ? Loc.T("<color=#ffdf95>빚 청산</color>") : SweepSim.Bills[Mathf.Min(h.bill, SweepSim.Bills.Length - 1)].t + Loc.T("에서 파산")) + Loc.T(" · 출동 ") + h.runs + " · " + Mathf.RoundToInt((float)h.minutes) + Loc.T("분"), label);
             }
             Lbl(new Rect(cx, 470, cw, 20), Loc.T("<color=#f2c14e>오늘도 궤도는 깨끗합니다.</color>"), center);
-            // ∞ 무한 궤도 · ★ 새 회사 (09-24 사장님 12 · 26번)
-            if (Bt(new Rect(cx - 10, 500, 220, 44), Fit(Loc.T("<color=#d8ccff>무한 궤도로 ▸</color>"), 22, 204, bigBtn, 12), bigBtn)) { sim.EnterEndless(); flow = 2; OrbitSfx.Play("launch", 0.8f); }   // 10-10 영어가 양쪽으로 잘렸다 — 칸에 맞춤
+            // ∞ 무한 궤도 · ★ 새 회사
+            if (Bt(new Rect(cx - 10, 500, 220, 44), Fit(Loc.T("<color=#d8ccff>무한 궤도로 ▸</color>"), 22, 204, bigBtn, 12), bigBtn)) { sim.EnterEndless(); flow = 2; OrbitSfx.Play("launch", 0.8f); }   // 칸에 맞춤 (영어가 길다)
             if (Bt(new Rect(cx + 220, 500, 200, 44), Fit(Loc.T("새 회사로 · ★") + M.legend, 22, 184, bigBtn, 12), bigBtn)) { game.NewGame(true); }
             if (Bt(new Rect(cx + 430, 506, 180, 32), Fit(Loc.T("<size=12>기록까지 모두 지우기</size>").Replace("<size=12>", "").Replace("</size>", ""), 12, 168, btnC, 9), btnC)) { game.WipeAll(); }
             Lbl(new Rect(cx, 552, cw, 18), Loc.T("<size=11><color=#8a93a3>★ 전설 경력 ") + M.legend + Loc.T(" · 다음 회사부터 모든 값 +") + (M.legend * 10) + Loc.T("% · 처음 코어 +") + M.legend + "</color></size>", center);

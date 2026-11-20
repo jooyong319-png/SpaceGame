@@ -10,7 +10,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.EditorTools
 {
-    // 👀 11-14 직관성 점검 촬영 — 배치 모드용 (SALVAGE_UI_QA=1 · 저장 안 함 · 끝나면 Exit). Builds/ux-1114/<UX_OUT 또는 shots>
+    // 👀 직관성 점검 촬영 — 배치 모드용 (SALVAGE_UI_QA=1 · 저장 안 함 · 끝나면 Exit). Builds/ux-1114/<UX_OUT 또는 shots>
     //    출동 중 HUD(연료 · 전탄 · 각성 · AUTO) · 결산 · 무기고(보조 무기 셋) · 정비고 전체(줌 아웃) · 관문 방어막
     //    Unity.exe -batchmode -projectPath game -executeMethod SalvageRun.EditorTools.UxCapture.Run
     [InitializeOnLoad]
@@ -55,7 +55,7 @@ namespace SalvageRun.EditorTools
             s.Preview(); Clean(g); g.hud.GoFlow(2);
             log.AppendLine("mid: weapons " + s.OwnedWeapons + " volley " + s.VolleyOn + " awk " + s.AwkOwned);
         }
-        /// <summary>🧳 11-15 가게 촬영 — 최전선 관문 도전 중(지난 판 62%) · 엔진 · 사출기 · 선체는 일반 · 레이더 · 부적은 희귀</summary>
+        /// <summary>🧳 가게 촬영 — 최전선 관문 도전 중(지난 판 62%) · 엔진 · 사출기 · 선체는 일반 · 레이더 · 부적은 희귀</summary>
         static void ShopSetup(SweepSim s)
         {
             s.S.bill = Math.Max(s.S.bill, s.Frontier + 1); s.S.billDue = 9; s.S.shopGateLeft = 0.62; s.S.runAvg = 2.4e5;
@@ -71,7 +71,7 @@ namespace SalvageRun.EditorTools
             s.M.flags.Add("hint_claw");
             s.Preview(); Clean(g); g.autoMode = false; g.hud.GoFlow(2);
         }
-        /// <summary>🌌 11-14 무한 궤도 — 완납 뒤 · 주어진 층 (구역은 층에서 계산 · UX_OUT=endless)</summary>
+        /// <summary>🌌 무한 궤도 — 완납 뒤 · 주어진 층 (구역은 층에서 계산 · UX_OUT=endless)</summary>
         static void SetupEndless(SweepGame g, int depth)
         {
             Loc.SetLang(false);
@@ -114,7 +114,7 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
-        /// <summary>🃏 11-18 스킬 창 A안 — 시점 셋 (UX_OUT=skills…) · 0 첫 5분 · 1 25분(소행성대 · 형태 고름) · 2 70분(천왕성 · 각성)</summary>
+        /// <summary>🃏 스킬 창 — 시점 셋 (UX_OUT=skills…) · 0 첫 5분 · 1 25분(소행성대 · 형태 고름) · 2 70분(천왕성 · 각성)</summary>
         static void SetupSkills(SweepGame g, int stage, bool en = false)
         {
             Loc.SetLang(en);
@@ -141,7 +141,7 @@ namespace SalvageRun.EditorTools
                 for (int k = 0; k < 5; k++) s.S.parts[k] = k;
             }
             foreach (string key in Flags) s.M.flags.Add(key);
-            foreach (string key in new[] { "b3", "st1118_form_buy", "st1118_drone_buy", "st1118_awake_buy", "st1118_small_target", "st1118_rover_bay", "st1118_form_tease", "st1118_form_condition", "st1118_one_run" }) s.M.flags.Add("dlg:" + key);   // 11-18 정비소 이야기 대사가 스킬 창을 덮지 않게
+            foreach (string key in new[] { "b3", "st1118_form_buy", "st1118_drone_buy", "st1118_awake_buy", "st1118_small_target", "st1118_rover_bay", "st1118_form_tease", "st1118_form_condition", "st1118_one_run" }) s.M.flags.Add("dlg:" + key);   // 정비소 이야기 대사가 스킬 창을 덮지 않게
             for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
             try { PlayerPrefs.DeleteKey("orbit.cardTab"); } catch { }
             s.Preview(); Clean(g); g.hud.TestSkillsReset(); g.hud.flow = 3;
@@ -174,13 +174,13 @@ namespace SalvageRun.EditorTools
                 case 19: h.TestSkillsAll(false); SetupSkills(g, 1, true); wait = 1.5; break;
                 case 20: Shot("s25-en"); wait = 0.3; break;
                 case 21: Loc.SetLang(false); wait = 0.3; break;
-                case 22: SetupSkills(g, 2); foreach (var sid in SweepSim.StrangeNode) { int at = SweepSim.NodeAt(sid); if (at >= 0) g.sim.S.lv[at] = 1; } g.hud.TestSkillsGo("w_hub"); wait = 1.5; break;   // 11-18 특수 칸 셋 다 — 왼쪽 이름이 잘리지 않는지
+                case 22: SetupSkills(g, 2); foreach (var sid in SweepSim.StrangeNode) { int at = SweepSim.NodeAt(sid); if (at >= 0) g.sim.S.lv[at] = 1; } g.hud.TestSkillsGo("w_hub"); wait = 1.5; break;   // 특수 칸 셋 다 — 왼쪽 이름이 잘리지 않는지
                 case 23: Shot("s70-strange"); wait = 0.3; break;
                 default: return false;
             }
             return true;
         }
-        /// <summary>🧾 11-20 우주선 할부 6장 (UX_OUT=bills…) — 스킬 창 윗줄 · 모자람 예상 · 납부 창 · 일부 납부 · 완납 도장 · 6차 완납 · 영어. 새 HUD 이름은 리플렉션 (전 코드에서도 같은 장면)</summary>
+        /// <summary>🧾 우주선 할부 6장 (UX_OUT=bills…) — 스킬 창 윗줄 · 모자람 예상 · 납부 창 · 일부 납부 · 완납 도장 · 6차 완납 · 영어. 새 HUD 이름은 리플렉션</summary>
         static void SetupBills(SweepGame g, int bill, double leftK, int due, double earnK, double cashK, int loans, bool overdue, bool en = false)
         {
             SetupSkills(g, 1, en);
@@ -225,7 +225,7 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
-        /// <summary>🧱 11-18 G 관문 균열 · 지나온 관문 (UX_OUT=g-fin) — 토성(7)이 최전선 · 못 깬 판 4 (균열 2) · 지구부터 관문을 차례로 깨며 유로파(6, 지나온 관문) → 토성(균열)</summary>
+        /// <summary>🧱 G 관문 균열 · 지나온 관문 (UX_OUT=g-fin) — 토성(7)이 최전선 · 못 깬 판 4 (균열 2) · 지구부터 관문을 차례로 깨며 유로파(6, 지나온 관문) → 토성(균열)</summary>
         static int gfWait;
         static void SetupGateCrack(SweepGame g)
         {
@@ -266,7 +266,7 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
-        /// <summary>🎬 11-18 G 장치 연출 (UX_OUT=fx-fin) — 블랙홀 고요 · 회수 총액 · 호송 총액 · 자석 · 기뢰 울타리</summary>
+        /// <summary>🎬 G 장치 연출 (UX_OUT=fx-fin) — 블랙홀 고요 · 회수 총액 · 호송 총액 · 자석 · 기뢰 울타리</summary>
         static void SetupFx(SweepGame g)
         {
             Loc.SetLang(false);
@@ -303,7 +303,7 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
-        /// <summary>🌌 11-18 특수 무기 셋 (UX_OUT=strange) — 천왕성 판 · 계면까지 열림(특수 칸 3) · 장면마다 그 무기 하나만 가진다</summary>
+        /// <summary>🌌 특수 무기 셋 (UX_OUT=strange) — 천왕성 판 · 계면까지 열림(특수 칸 3) · 장면마다 그 무기 하나만 가진다</summary>
         static void SetupStrange(SweepGame g)
         {
             Loc.SetLang(false);
@@ -348,7 +348,7 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
-        /// <summary>🔴 11-18 집속 광선 (UX_OUT=laser) — 토성 판 · 관문 방어막(잡몹) → 청구서 갚아 관문 열림(고정) → 천공광 → 초신성이 관문 피해를 먹고 큼</summary>
+        /// <summary>🔴 집속 광선 (UX_OUT=laser) — 토성 판 · 관문 방어막(잡몹) → 청구서 갚아 관문 열림(고정) → 천공광 → 초신성이 관문 피해를 먹고 큼</summary>
         static void SetupLaser(SweepGame g)
         {
             Loc.SetLang(false);
@@ -378,7 +378,7 @@ namespace SalvageRun.EditorTools
                 case 7: LzLog(s, "gate"); Shot("L2-gate-lock"); wait = 0.05; break;
                 case 8: s.R.lzAwkT = 3; s.R.lzHeat = SweepSim.LzHeatMax; GateHeal(s); gfWait = 0; wait = 0.02; break;   // ✨ 천공광
                 case 9: GateHeal(s); s.R.fuel = s.R.max = 300; if (++gfWait < 25) { step--; wait = 0.02; break; } LzLog(s, "awk"); Shot("L3-awaken"); wait = 0.05; break;
-                case 10: s.R.lzAwkT = 0; s.R.fuel = s.R.max = 300; GateHeal(s); { var gj = s.GateJunk; if (gj != null) Aim(gj.x, gj.y); } StrangeOnly(s, 2); { var gj = s.GateJunk; if (gj != null) gj.hp = gj.max = 8000; } gfWait = 0; wait = 0.2; break;   // 촬영용 관문 체력 (×999 층이라 한 입 단위가 너무 컸다)   // ✷ 초신성 — 관문 곁에서 관문 피해를 먹는다
+                case 10: s.R.lzAwkT = 0; s.R.fuel = s.R.max = 300; GateHeal(s); { var gj = s.GateJunk; if (gj != null) Aim(gj.x, gj.y); } StrangeOnly(s, 2); { var gj = s.GateJunk; if (gj != null) gj.hp = gj.max = 8000; } gfWait = 0; wait = 0.2; break;   // 촬영용 관문 체력 (층 배수가 커도 한 입 단위가 보이게) · ✷ 초신성 — 관문 곁에서 관문 피해를 먹는다
                 case 11: s.R.fuel = s.R.max = 300; GateHeal(s); if (gfWait == 0) s.DebugFireStrange(2); { var st = s.Strange; if (st.nOn && st.nStage < 3 && ++gfWait < 300) { step--; wait = 0.02; break; } } wait = 0.02; break;
                 case 12: { var st = s.Strange; log.AppendLine("nova-gate: fed " + st.nGateFed.ToString("0") + " on " + st.nOn + " eat " + st.nEat + "/" + st.nCap + " stage " + st.nStage + " left " + st.nT.ToString("0.00")); Shot("L4-nova-gate"); wait = 0.45; break; }
                 case 13: Shot("L5-nova-burst"); wait = 0.3; break;
@@ -387,7 +387,7 @@ namespace SalvageRun.EditorTools
             }
             return true;
         }
-        /// <summary>🎒 11-20 장비 화면 (UX_OUT=gear…) — 소행성대 다음 케레스까지 · 보조 칸 2 (셋째는 목성) · 주포 · 보조 · 부품 다섯 장착 + 보관함 스물몇 개. 새 HUD 이름은 리플렉션 (전 코드에서도 같은 장면)</summary>
+        /// <summary>🎒 장비 화면 (UX_OUT=gear…) — 소행성대 다음 케레스까지 · 보조 칸 2 (셋째는 목성) · 주포 · 보조 · 부품 다섯 장착 + 보관함 스물몇 개. 새 HUD 이름은 리플렉션</summary>
         static GearItem gNew, gLeg, gBreak, gEnh; static readonly System.Collections.Generic.List<int> gFuse = new System.Collections.Generic.List<int>();
         static void SetupGear(SweepGame g, bool en = false)
         {
@@ -490,7 +490,7 @@ namespace SalvageRun.EditorTools
                 case 61: T("TestGear", 4, 0, 0); wait = 0.6; break;
                 case 62: Shot("82-en-box"); wait = 0.3; break;
                 case 63: Loc.SetLang(false); SetupGear(g); T("TestGear", 0, 0, gLeg.id); wait = 1.2; break;
-                case 64: Shot("90-carry-on"); wait = 0.5; break;   // 11-20 강화 옮기기 단추 켬
+                case 64: Shot("90-carry-on"); wait = 0.5; break;   // 강화 옮기기 단추 켬
                 case 65: T("TestGear", 0, 0, gLeg.id); Set(h, "gearCarry", false); wait = 0.8; break;
                 case 66: Set(h, "gearCarry", false); Shot("91-carry-off"); wait = 0.5; break;   // 끔
                 case 67: Set(h, "gearCarry", true); T("TestGear", 1, 0, gBreak.id); T("TestGearBreak"); wait = 1.5; break;
@@ -583,7 +583,7 @@ namespace SalvageRun.EditorTools
                     case 13: Shot("06-tree-all"); wait = 0.3; break;
                     case 14: h.TestOffer(false); wait = 1.5; break;                                           // ⑧ 회수 부품 고르기 — 빈 칸 다섯
                     case 15: Shot("08-offer"); wait = 0.3; break;
-                    case 16: s.S.offer.Clear(); s.S.salvageTickets = 0; ShopSetup(s); s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반 (11-15)
+                    case 16: s.S.offer.Clear(); s.S.salvageTickets = 0; ShopSetup(s); s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반
                     case 17: Shot("09-shop"); wait = 0.3; break;
                     case 18: SetupShield(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
                     case 19: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;
@@ -591,13 +591,13 @@ namespace SalvageRun.EditorTools
                     case 21: SetupMid(g); wait = 1.5; break;                                                  // ⑩ 복권 창 — 공짜 표 여럿
                     case 22: s.S.freeTix = 3; h.lottoOpen = true; wait = 1.2; break;
                     case 23: Shot("10-lotto"); wait = 0.3; break;
-                    case 24:   // 11-15 밤 단계 칸 눈금 확인 — 여러 번 사는 칸을 몇 번 산 상태 · 100% 로 c_pow 쪽
+                    case 24:   // 단계 칸 눈금 확인 — 여러 번 사는 칸을 몇 번 산 상태 · 100% 로 c_pow 쪽
                         SetupMid(g); s = g.sim; h.lottoOpen = false;
                         foreach (var (id, v) in new[] { ("c_pow", 6), ("c_rad", 3), ("c_spd", 4), ("o_wide", 4), ("e_val", 4) }) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); }
                         s.Preview(); Clean(g); h.flow = 3; wait = 1.5; break;
                     case 25: h.testZoom = 1f; h.testFocusK = h.TileOf("c_pow") + 3; h.testFocusDx = 0; wait = 0.8; break;
                     case 26: Shot("11-tree-steps"); h.testZoom = -1; h.testFocusK = -1; wait = 0.3; break;
-                    case 27: h.testZoom = 1f; h.TestHoverNode("w_whip"); wait = 1.3; break;                  // 11-15 밤 스킬 미리보기 — 칸 위에 마우스 · 오른쪽 판
+                    case 27: h.testZoom = 1f; h.TestHoverNode("w_whip"); wait = 1.3; break;                  // 스킬 미리보기 — 칸 위에 마우스 · 오른쪽 판
                     case 28: Shot("12-wprev-whip"); h.TestHoverNode("w_mine"); wait = 1.1; break;
                     case 29: Shot("13-wprev-mine"); h.testZoom = -1; h.testFocusK = -1; wait = 0.3; break;
                     default:

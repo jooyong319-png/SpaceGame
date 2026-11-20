@@ -2,16 +2,16 @@ using UnityEngine;
 
 namespace SalvageRun.Orbit
 {
-    /// <summary>🖥 11-06 화면 전체 — 브라운관: 주사선 · 세로 RGB 줄 · 어두운 가장자리 · 위아래로 흐르는 밝은 띠 · 가벼운 깜빡임. HUD 까지 덮도록 맨 마지막에 그린다</summary>
+    /// <summary>🖥 화면 전체 — 브라운관: 주사선 · 세로 RGB 줄 · 어두운 가장자리 · 위아래로 흐르는 밝은 띠 · 가벼운 깜빡임. HUD 까지 덮도록 맨 마지막에 그린다</summary>
     public class ScreenOverlay : MonoBehaviour
     {
         public static bool Off;   // 에디터 캡처용 — 전후 비교
-        public static float ScanA = 0.3f, GrilleA = 0.16f, VigA = 0.78f, BandA = 0.09f;   // 11-07 사장님 「쉐이더 더 강하게」 (전 0.2 · 0.1 · 0.6 · 0.06)
-        public static float ScanK = 1;   // 화면마다 — 글자가 많은 곳은 주사선을 줄인다 (GPT: 작은 글자 획이 끊긴다)
-        public static float CalmK = 0.3f;   // 🖥 11-09 사장님 승인 (GPT 평가 「글자 위 CRT 가 작은 글자를 가린다」) — 대사창 · 칸 설명 판 안쪽만 주사선 · RGB 줄을 이만큼
+        public static float ScanA = 0.3f, GrilleA = 0.16f, VigA = 0.78f, BandA = 0.09f;   // 사장님 「쉐이더 더 강하게」 11-07
+        public static float ScanK = 1;   // 화면마다 — 글자가 많은 곳은 주사선을 줄인다 (작은 글자 획이 끊긴다)
+        public static float CalmK = 0.3f;   // 🖥 대사창 · 칸 설명 판 안쪽만 주사선 · RGB 줄을 이만큼 — CRT 가 작은 글자를 가린다
         static Rect calm; static int calmFrame = -1;
         /// <summary>이번 프레임에 글자 판이 있는 자리 (GUI 좌표 그대로 — 화면 좌표로 바꿔 둔다). 판 하나만 · 마지막에 부른 것</summary>
-        public static void CalmHere(Rect guiRect) { Vector2 a = GUIUtility.GUIToScreenPoint(guiRect.min), b = GUIUtility.GUIToScreenPoint(guiRect.max); calm = Rect.MinMaxRect(a.x, a.y, b.x, b.y); calmFrame = Time.frameCount; }   // 11-10 GUIToScreenRect 는 크기에 배율을 안 곱해 판 윗부분만 약해졌다 (대사창 · 칸 설명 판도) → 두 모서리로
+        public static void CalmHere(Rect guiRect) { Vector2 a = GUIUtility.GUIToScreenPoint(guiRect.min), b = GUIUtility.GUIToScreenPoint(guiRect.max); calm = Rect.MinMaxRect(a.x, a.y, b.x, b.y); calmFrame = Time.frameCount; }   // 두 모서리로 바꾼다 — GUIToScreenRect 는 크기에 배율을 안 곱한다
         Texture2D scan, grille, vig, band;
 
         void Build()
@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit
             float bh = h * 0.22f, by = Mathf.Repeat(t * 0.09f, 1.3f) * h - bh;
             GUI.color = new Color(1, 1, 1, BandA); GUI.DrawTexture(new Rect(0, by, w, bh), band);
             void Vig(Rect r, float a)
-            {   // 비네트도 같은 방식 — 판 안쪽은 약하게 (11-10 왼쪽 아래 액정이 모서리라 숫자 · 연료 칸이 눌렸다)
+            {   // 비네트도 같은 방식 — 판 안쪽은 약하게 (모서리의 액정 숫자 · 연료 칸이 눌리지 않게)
                 if (r.width <= 0 || r.height <= 0) return;
                 GUI.color = new Color(1, 1, 1, a); GUI.DrawTextureWithTexCoords(r, vig, new Rect(r.x / w, 1 - r.yMax / h, r.width / w, r.height / h));
             }

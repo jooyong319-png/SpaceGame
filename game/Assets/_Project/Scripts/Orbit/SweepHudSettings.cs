@@ -5,10 +5,10 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // ⚙ 설정 창 — 소리 · 언어 · 흔들림 · 화면 (09-28 SweepHud.cs 에서 나눔)
+    // ⚙ 설정 창 — 소리 · 언어 · 흔들림 · 화면
     public partial class SweepHud
     {
-        // ⚙ 설정 — 늘 오른쪽 위 (09-24 사장님 18번 「소리 설정 버튼 · 항상 오른쪽 위」). 시안 https://claude.ai/artifact/CthkM2c8KDnFcaxG8m5zJt
+        // ⚙ 설정 — 늘 오른쪽 위 (사장님 「소리 설정 버튼 · 항상 오른쪽 위」 09-24). 시안 https://claude.ai/artifact/CthkM2c8KDnFcaxG8m5zJt
         public bool settingsOpen;
         float vol = -1, sfxVol = 1; int shakeLv, flashLv;
         static readonly float[] ShakeLvMul = { 1f, 0.4f, 0f }, FlashLvMul = { 1f, 0.35f };
@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit
         {
             vol = PlayerPrefs.GetFloat("orbit.vol", 0.7f); sfxVol = PlayerPrefs.GetFloat("orbit.sfx", 1f);
             shakeLv = PlayerPrefs.GetInt("orbit.shake", 0); flashLv = PlayerPrefs.GetInt("orbit.flash", 0);
-            manualFire = true;                                                 // 👆 수동 공격으로 확정 (09-26 사장님 「아싸리 수동으로 하자」)
+            manualFire = true;                                                 // 👆 수동 공격 고정 (사장님 「아싸리 수동으로 하자」 09-26)
             SweepSim.GateBillShield=PlayerPrefs.GetInt("orbit.gateBillShield",1)!=0;
             ApplySettings();
         }
@@ -26,8 +26,8 @@ namespace SalvageRun.Orbit
             SweepGame.ShakeMul = ShakeLvMul[Mathf.Clamp(shakeLv, 0, 2)]; SweepGame.FlashMul = FlashLvMul[Mathf.Clamp(flashLv, 0, 1)];
             reduceMotion = shakeLv == 2;
         }
-        // 🖥 화면 — 저장한 대로 (0 전체 화면 · 1 창). 창 크기는 모니터보다 크면 들어가는 가장 큰 것으로. Alt+Enter 는 껐다 (09-27)
-        // 📐 09-29 사장님 「대표적인 비율 다 테스트하고 화면에도 넣어」 — 창 모드는 비율(16:9 · 16:10 · 21:9 · 4:3) × 크기(높이 720 · 900 · 1080)
+        // 🖥 화면 — 저장한 대로 (0 전체 화면 · 1 창). 창 크기는 모니터보다 크면 들어가는 가장 큰 것으로. Alt+Enter 는 끔
+        // 📐 창 모드는 비율(16:9 · 16:10 · 21:9 · 4:3) × 크기(높이 720 · 900 · 1080) (사장님 「대표적인 비율 다 테스트하고 화면에도 넣어」 09-29)
         public static readonly float[] WinRatio = { 16f / 9f, 16f / 10f, 21f / 9f, 4f / 3f };
         public static readonly string[] WinRatioName = { "16:9", "16:10", "21:9", "4:3" };
         static readonly int[] WinH = { 720, 900, 1080 };
@@ -53,16 +53,16 @@ namespace SalvageRun.Orbit
             PlayerPrefs.SetInt("orbit.shake", shakeLv); PlayerPrefs.SetInt("orbit.flash", flashLv); PlayerPrefs.SetInt("orbit.manual", manualFire ? 1 : 0); PlayerPrefs.Save();
             ApplySettings();
         }
-        void VolumeButton()                                                     // 이름은 그대로 — 이제 ⚙ 설정 단추
+        void VolumeButton()                                                     // ⚙ 설정 단추 (이름은 옛것 그대로)
         {
             if (vol < 0) LoadSettings();
-            if (lobby || (sim.M.won && endStage == 2)) { if (settingsOpen) SettingsWin(); return; }            // 로비엔 메뉴에 설정이 있다 — 구석 단추는 숨김 · 10-18 엔딩 크레딧 동안도
+            if (lobby || (sim.M.won && endStage == 2)) { if (settingsOpen) SettingsWin(); return; }            // 로비엔 메뉴에 설정이 있다 — 구석 단추는 숨김 · 엔딩 크레딧 동안도
             float sw = SettingsW;
             var r = new Rect(vw - 8 - sw, 8, sw, 22);
             bool ov = r.Contains(Event.current.mousePosition);
             GUI.color = settingsOpen || ov ? new Color(0.24f, 0.19f, 0.08f, 0.95f) : new Color(0.08f, 0.1f, 0.13f, 0.85f); GUI.DrawTexture(r, white);
             Frame(r, settingsOpen ? SweepGame.Amber : new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
-            GUI.color = settingsOpen || ov ? new Color(1f, 0.87f, 0.58f) : new Color(0.78f, 0.82f, 0.86f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, 16, 16), GearTex()); GUI.color = Color.white;   // ⚙ 10-17 사장님 시안 A1 — 영어 「Settings」가 정비고 · 증권 테를 덮었다
+            GUI.color = settingsOpen || ov ? new Color(1f, 0.87f, 0.58f) : new Color(0.78f, 0.82f, 0.86f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, 16, 16), GearTex()); GUI.color = Color.white;   // ⚙ 톱니 아이콘만 — 영어 「Settings」 글자는 옆 테를 덮는다
             if (ov && !settingsOpen) { string tip = "<size=12><color=#c8d0dc>" + Loc.T("설정") + "</color></size>"; float tw = center.CalcSize(new GUIContent(tip)).x + 12; var tr = new Rect(r.x - tw - 4, r.y, tw, 22); GUI.color = new Color(0.08f, 0.1f, 0.13f, 0.95f); GUI.DrawTexture(tr, white); GUI.color = Color.white; Lbl(tr, tip, center); }   // 말풍선
             if (Bt(r, GUIContent.none, GUIStyle.none)) { settingsOpen = !settingsOpen; OrbitSfx.Play("tick", 0.8f); }
             if (settingsOpen) SettingsWin();
@@ -89,8 +89,8 @@ namespace SalvageRun.Orbit
         void SettingsWin()
         {
             GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-            float wh = PlayerPrefs.GetInt("orbit.screen", 0) == 1 ? 552 : 472;   // 🧾 11-20 「청구서 방어막」 줄 뺌 (할부 6장 뒤 효과 없음) · 전 592 : 512   // 10-09 다듬기: 전체 화면이면 창 비율 · 크기 두 줄이 없으니 창도 줄인다
-            var w = new Rect(vw / 2 - 250, (RefH - wh) / 2, 500, wh);           // 09-29 창 비율 줄이 늘어 키웠다
+            float wh = PlayerPrefs.GetInt("orbit.screen", 0) == 1 ? 552 : 472;   // 전체 화면이면 창 비율 · 크기 두 줄이 없으니 창도 줄인다
+            var w = new Rect(vw / 2 - 250, (RefH - wh) / 2, 500, wh);
             GUI.color = new Color(0.043f, 0.063f, 0.09f, 0.98f); GUI.DrawTexture(w, white); Frame(w, SweepGame.Amber, 2); GUI.color = Color.white;
             Lbl(new Rect(w.x + 22, w.y + 14, 200, 30), Loc.T("<size=20><b><color=#ffdf95>설정</color></b></size>"), label);
             if (Bt(new Rect(w.xMax - 104, w.y + 14, 88, 26), Loc.T("<size=12>닫기 Esc</size>"), btn)) settingsOpen = false;
@@ -113,24 +113,24 @@ namespace SalvageRun.Orbit
                 float bw = Mathf.Min(80, (w.width - 190) / opts.Length - 4);   // 단추가 넷이어도 창 안에
                 for (int k = 0; k < opts.Length; k++)
                     if (Bt(new Rect(w.x + 170 + k * (bw + 4), y, bw, 26), Fit(k == cur ? "<color=#ffdf95>" + opts[k] + "</color>" : opts[k], 12, bw - 6, k == cur ? btn : btnOff, 9), k == cur ? btn : btnOff)) { cur = k; changed = true; OrbitSfx.Play("tick", 0.6f); }
-                if (cur >= 0 && cur < opts.Length) { GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(w.x + 170 + cur * (bw + 4), y + 24, bw, 2), white); GUI.color = Color.white; }   // 11-01 글자 색으로만 구분했다
+                if (cur >= 0 && cur < opts.Length) { GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(w.x + 170 + cur * (bw + 4), y + 24, bw, 2), white); GUI.color = Color.white; }   // 고른 단추 아래 밑줄 (글자 색만으로는 구분이 약하다)
                 y += 40; return cur;
             }
             Slider(Loc.T("전체 소리"), ref vol);
             Slider(Loc.T("효과음"), ref sfxVol);
             Slider(Loc.T("배경음"), ref OrbitMusic.Vol);
-            {   // 🌐 언어 — 09-28부터 고르면 바로 바뀐다 (Loc.SetLang 이 표의 글자를 갈아 끼운다)
+            {   // 🌐 언어 — 고르면 바로 바뀐다 (Loc.SetLang 이 표의 글자를 갈아 끼운다)
                 int sl = Loc.En ? 1 : 0, nl = Pick("언어 · Language", sl, new[] { "한국어", "English" });
                 if (nl != sl) { LocBoot.Apply(nl); OrbitSfx.Play("tick", 0.6f); }
             }
             shakeLv = Pick(Loc.T("화면 흔들림"), shakeLv, new[] { Loc.T("켬"), Loc.T("줄임"), Loc.T("끔") });
-            { int sq = PlayerPrefs.GetInt("orbit.shopQuick", 0), nq = Pick(Loc.T("가게 구매"), sq, new[] { Loc.T("묻기"), Loc.T("바로") }); if (nq != sq) { PlayerPrefs.SetInt("orbit.shopQuick", nq); PlayerPrefs.Save(); } }   // 🛒 09-27 「다음부터 바로 구매」 되돌리기
+            { int sq = PlayerPrefs.GetInt("orbit.shopQuick", 0), nq = Pick(Loc.T("가게 구매"), sq, new[] { Loc.T("묻기"), Loc.T("바로") }); if (nq != sq) { PlayerPrefs.SetInt("orbit.shopQuick", nq); PlayerPrefs.Save(); } }   // 🛒 「다음부터 바로 구매」 되돌리기
             flashLv = Pick(Loc.T("번쩍임"), flashLv, new[] { Loc.T("켬"), Loc.T("줄임") });
             int fs = PlayerPrefs.GetInt("orbit.screen", 0);
             int nf = Pick(Loc.T("화면"), fs, new[] { Loc.T("전체 화면"), Loc.T("창") });
             if (nf != fs) { PlayerPrefs.SetInt("orbit.screen", nf); PlayerPrefs.Save(); ApplyScreen(); }
             if (nf == 1)
-            {   // 🖥 창 비율 · 크기 (09-27 창 크기 · 09-29 비율)
+            {   // 🖥 창 비율 · 크기
                 int wr = PlayerPrefs.GetInt("orbit.winRatio", 0);
                 int nr = Pick(Loc.T("창 비율"), wr, WinRatioName);
                 if (nr != wr) { PlayerPrefs.SetInt("orbit.winRatio", nr); PlayerPrefs.Save(); ApplyScreen(); }
@@ -141,7 +141,7 @@ namespace SalvageRun.Orbit
                 if (nw != ws) { PlayerPrefs.SetInt("orbit.win", nw); PlayerPrefs.Save(); ApplyScreen(); }
             }
             Lbl(new Rect(w.x + 24, w.yMax - 30, w.width - 48, 20), Loc.T("<size=11><color=#8a93a3>저장은 자동 · M = 소리 끄기 · Esc = 닫기</color></size>"), label);
-            if (!lobby && sim.R.over && Bt(new Rect(w.x + 24, w.yMax - 66, 130, 26), Loc.T("<size=12>설명 다시 보기</size>"), btnOffC)) { TutReset(); sim.M.flags.Remove("dlg:shop"); sim.M.flags.Remove("dlg:news"); settingsOpen = false; OrbitSfx.Play("tick", 0.6f); }   // 💬 증권 · 가게 · 신문 설명을 다시 — 그 방에 다시 들어가면 뜬다
+            if (!lobby && sim.R.over && Bt(new Rect(w.x + 24, w.yMax - 66, 130, 26), Loc.T("<size=12>설명 다시 보기</size>"), btnOffC)) { TutReset(); sim.M.flags.Remove("dlg:shop"); sim.M.flags.Remove("dlg:news"); settingsOpen = false; OrbitSfx.Play("tick", 0.6f); }   // 💬 튜토리얼 · 가게 · 신문 설명을 다시 — 그 방에 다시 들어가면 뜬다
             if (!lobby && sim.R.over && Bt(new Rect(w.xMax - 154, w.yMax - 66, 130, 26), Loc.T("<size=12>로비로 나가기</size>"), btnOff)) { game.Save(); settingsOpen = false; lobby = true; lobbyT = 0; }
             if (changed) SaveSettings();
         }

@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 보관함 격자 — 목록 · 격자 · 스크롤 (11-21 SweepHudGear.cs 에서 나눔)
+    // 🎒 보관함 격자 — 목록 · 격자 · 스크롤
     public partial class SweepHud
     {
         // ───────────────────────── 보관함

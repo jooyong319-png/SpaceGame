@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace SalvageRun.Orbit
 {
-    // 🪟 11-10 창문 A+B — 사장님 「출발 화면을 창문 보는 느낌으로 · 조종석도」 · GPT A+B 시안(content/zoom_mock.html) 컨펌
-    //    출동 버튼 → 조종실 그림이 창 가운데로 커지며 사라짐(0.8초 · 카메라는 원래대로 당겨짐) · 출동 · 결산 중 얇은 창틀(조종실 창틀과 같은 배 테마 색)
+    // 🪟 창문 — 출발 화면을 창문 보는 느낌으로 (사장님 「출발 화면을 창문 보는 느낌으로 · 조종석도」 11-10)
+    //    출동 버튼 → 조종실 그림이 창 가운데로 커지며 사라짐 · 출동 · 결산 중 얇은 창틀(조종실 창틀과 같은 배 테마 색)
     //    결산 → 조종실(또는 가게)로 넘어갈 때 조종실 그림이 창에서 물러나며 다시 나타남 · 움직임 줄이기면 줌 없음 · 줌 중엔 누르기 막음
     public partial class SweepHud
     {
@@ -16,14 +16,14 @@ namespace SalvageRun.Orbit
         void ZoomAt(float sc) { var m = GUI.matrix; Vector3 p = m.MultiplyPoint3x4(WinCenter); GUI.matrix = Matrix4x4.Translate(p) * Matrix4x4.Scale(new Vector3(sc, sc, 1)) * Matrix4x4.Translate(-p) * m; }   // 창 가운데(화면 좌표)를 기준으로 키움
 
 
-        /// <summary>🪟 줌 인 — 출동 직후 조종실 그림이 창 가운데로 커지다가(0~0.6) 짧게 어두워졌다(0.6~0.75) 밝아지며 출동 화면 (조종실 그림은 색을 제가 칠해서 알파로 흐리게 못 한다 · GPT)</summary>
+        /// <summary>🪟 줌 인 — 출동 직후 조종실 그림이 창 가운데로 커지며 지나간다 (조종실 그림은 색을 제가 칠해서 알파로 흐리게 못 한다)</summary>
         void ZoomInCockpit()
         {
             if (zoomInT <= 0) return;
             if (Event.current.type == EventType.Repaint) zoomInT -= Time.unscaledDeltaTime;
             float k = 1 - Mathf.Clamp01(zoomInT / ZoomLen);
             if (k < 1f)
-            {   // 11-10 사장님 「출발할 때 화면 깜빡이는 거 거슬림」 — 어둡게 했다 밝히던 단계를 빼고, 창이 화면을 넘을 때까지 점점 빨리 커지며 그대로 지나간다
+            {   // 깜빡임 없이 — 창이 화면을 넘을 때까지 점점 빨리 커지며 그대로 지나간다 (사장님 「출발할 때 화면 깜빡이는 거 거슬림」 11-10)
                 var m0 = GUI.matrix; bool en = GUI.enabled; GUI.enabled = false;
                 ZoomAt(1 + 3.2f * k * k); Cockpit();
                 GUI.matrix = m0; GUI.enabled = en;

@@ -3,7 +3,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 보관함 칸 · 끼는 칸 그리기 (11-21 SweepHudGear.cs 에서 나눔)
+    // 🎒 보관함 칸 · 끼는 칸 그리기
     public partial class SweepHud
     {
         // ───────────────────────── 보관함 칸 하나

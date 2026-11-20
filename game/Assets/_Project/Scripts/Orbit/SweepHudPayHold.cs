@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    /// <summary>⌨ 11-07 사장님 「Space 로 넘어가지 말고, 출동이 끝나면 Space 꾹 → 게이지가 차면서 청구서 납부 · 어디서든 (출동 중 제외)」</summary>
+    /// <summary>⌨ 출동이 끝나면 Space 꾹 → 게이지가 차면서 청구서 납부 · 어디서든 (출동 중 제외) (사장님 「Space 로 넘어가지 말고 … Space 꾹」 11-07)</summary>
     public partial class SweepHud
     {
         float payHold, payDenyT = -9; bool payHoldLock;
@@ -34,11 +34,11 @@ namespace SalvageRun.Orbit
         {
             bool deny = Time.unscaledTime - payDenyT < 1.1f;
             if (payHold <= 0 && !deny)
-            {   // 🛈 11-07 사장님 「스페이스로 돈 내는 걸 사람들이 알 방법이 없음」 — 낼 돈이 있으면 아래 가운데 작은 안내 (돌려 보기 · 대화 · 튜토리얼 중엔 숨김)
-                if (!PayHoldOk || sim.S.cash < sim.BillAmount || tutId != null || dlgId != null || flow == 1 || flow == 2 || flow == 6 || flow == 3) return;   // 🃏 카드 창은 아래 줄 안에 그린다 (SkFooter)   // 조종실은 청구서 판 「납부 · Space」 단추로
+            {   // 🛈 낼 돈이 있으면 아래 가운데 작은 안내 (돌려 보기 · 대화 · 튜토리얼 중엔 숨김) — 사장님 「스페이스로 돈 내는 걸 사람들이 알 방법이 없음」 11-07
+                if (!PayHoldOk || sim.S.cash < sim.BillAmount || tutId != null || dlgId != null || flow == 1 || flow == 2 || flow == 6 || flow == 3) return;   // 🃏 카드 창은 아래 줄 안에 그린다 (SkFooter) · 조종실은 청구서 판 「납부 · Space」 단추로
                 float pa = reduceMotion ? 1 : 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 3f);
                 string tx = "<size=13><color=#ffdf95>" + Loc.T("꾹 눌러 할부 납부") + " · <b>" + KNum.Fmt(sim.BillAmount) + "</b></color></size>";
-                float tw = label.CalcSize(new GUIContent(tx)).x, kw = 58, hw = kw + 10 + tw + 20, hx = vw / 2 - hw / 2, hy = flow == 3 ? RefH - 50 : RefH - 124;   // 정비고는 트리 판 아래 빈 줄 (칸을 가렸다)
+                float tw = label.CalcSize(new GUIContent(tx)).x, kw = 58, hw = kw + 10 + tw + 20, hx = vw / 2 - hw / 2, hy = flow == 3 ? RefH - 50 : RefH - 124;   // 정비고는 트리 판 아래 빈 줄 (칸을 가리지 않게)
                 var hr = new Rect(hx, hy, hw, 30);
                 GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.85f * pa); GUI.DrawTexture(hr, white); Frame(hr, new Color(1f, 0.81f, 0.43f, 0.55f * pa), 1);
                 var kc = new Rect(hx + 8, hy + 5, kw, 20); GUI.color = new Color(1f, 0.86f, 0.52f, 1f); GUI.DrawTexture(kc, white);

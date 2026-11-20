@@ -5,8 +5,8 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 👾 11-10 관문 HP 바 (사장님 「실드가 부숴지면 위에 HP 바 · ×100 처럼 피가 파파파박」 · GPT 레시피 · 시안 content/bosshp_mock.html 컨펌)
-    //    줄 하나 = 주포 세 방 (SweepSim.GateLines · 관문이 뜰 때 정함 · 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」). 맞을 때마다 색 바가 줄고 흰 잔상이 0.12초 뒤 따라온다 · 줄이 넘어가면 ×N 즉시 · 바만 2px 흔들림 · 흰 선 · 파편.
+    // 👾 관문 HP 바 (사장님 「실드가 부숴지면 위에 HP 바 · ×100 처럼 피가 파파파박」 11-10 · 시안 content/bosshp_mock.html)
+    //    줄 하나 = 주포 세 방 (SweepSim.GateLines · 관문이 뜰 때 정함 · 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 11-10). 맞을 때마다 색 바가 줄고 흰 잔상이 0.12초 뒤 따라온다 · 줄이 넘어가면 ×N 즉시 · 바만 2px 흔들림 · 흰 선 · 파편.
     public partial class SweepHud
     {
         static readonly Color[] BossCols = { new Color(1f, 0.48f, 0.27f), new Color(1f, 0.76f, 0.29f), new Color(0.88f, 0.32f, 0.42f) };   // 밝기가 비슷한 세 색 순환
@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit
         float gateTagA = 1;
         Junk bossGate; int bossLines; string bossNm;
         readonly List<Vector2> bossHist = new List<Vector2>(); readonly List<Vector2>[] b3Hist = { new List<Vector2>(), new List<Vector2>(), new List<Vector2>() };
-        /// <summary>🎯 11-10 탄이 닿을 때 줄게 — 지난 값들 중 「탄 나는 시간」 전 것을 보인다 (GPT · 막타 때 바가 먼저 비던 것)</summary>
+        /// <summary>🎯 탄이 닿을 때 줄게 — 지난 값들 중 「탄 나는 시간」 전 것을 보인다 (막타 때 바가 먼저 비지 않게)</summary>
         double LateVal(List<Vector2> h, double raw)
         {
             float now = Time.time, d = game.LateDelay;
@@ -37,7 +37,7 @@ namespace SalvageRun.Orbit
         readonly List<BossShard> bossShards = new List<BossShard>();
 
         /// <summary>👾 위 가운데 큰 HP 바 — 관문이 풀려 있을 때만 (방어막 동안은 관문 위 작은 이름표 그대로)</summary>
-        // 🧱 11-18 G 관문 균열 · 지나온 관문 — 공개 상태만 읽어 이름 옆 짧은 표 + 바 위 표시 (Sim: gateFails · GateCrackAfter/K · PassedGateFrom/K)
+        // 🧱 G 관문 균열 · 지나온 관문 — 공개 상태만 읽어 이름 옆 짧은 표 + 바 위 표시 (Sim: gateFails · GateCrackAfter/K · PassedGateFrom/K)
         /// <summary>균열 횟수 — 최전선 관문을 못 깬 판이 GateCrackAfter 를 넘은 만큼 (판마다 체력 ×GateCrackK) · 0 이면 없음</summary>
         int GateCracks => !sim.AbyssRun && !sim.M.endless && sim.Rank == sim.Frontier && sim.Frontier >= SweepSim.PassedGateFrom ? Math.Max(0, sim.S.gateFails - SweepSim.GateCrackAfter) : 0;
         /// <summary>지나온 관문 — 유로파 관문부터 체력 PassedGateK 배</summary>
@@ -73,15 +73,15 @@ namespace SalvageRun.Orbit
             if (gj != bossGate) { bossGate = gj; bossHist.Clear(); }
             int lines = dying ? bossLines : (bossLines = sim.GateLines);
             double real = LateVal(bossHist, dying ? 0 : Math.Max(0, (double)gj.hp / Math.Max(1, gj.max)) * lines);
-            if (bossShown < 0 || real > bossShown) bossShown = real; else if (Event.current.type == EventType.Repaint) bossShown = Math.Max(real, bossShown - Math.Max(4, (bossShown - real) * 14) * Time.unscaledDeltaTime);   // 👾 11-10 던파처럼 — 색 바는 빠르게 따라가되 한꺼번에 여러 줄이 깎이면 줄이 연달아 넘어가는 게 보인다
-            if (Event.current.type == EventType.Repaint) { if (bossRealPrev >= 0 && real < bossRealPrev - 1e-6) bossLagHold = Mathf.Max(bossLagHold, 0.12f); bossRealPrev = real; }   // 맞을 때마다 흰 잔상이 0.12초 머문 뒤 따라온다 (전엔 줄이 넘어갈 때만)
+            if (bossShown < 0 || real > bossShown) bossShown = real; else if (Event.current.type == EventType.Repaint) bossShown = Math.Max(real, bossShown - Math.Max(4, (bossShown - real) * 14) * Time.unscaledDeltaTime);   // 👾 던파처럼 — 색 바는 빠르게 따라가되 한꺼번에 여러 줄이 깎이면 줄이 연달아 넘어가는 게 보인다
+            if (Event.current.type == EventType.Repaint) { if (bossRealPrev >= 0 && real < bossRealPrev - 1e-6) bossLagHold = Mathf.Max(bossLagHold, 0.12f); bossRealPrev = real; }   // 맞을 때마다 흰 잔상이 0.12초 머문 뒤 따라온다
             double left = bossShown;
             int L = Math.Max(1, (int)Math.Ceiling(left - 1e-9)); float f = left <= 0 ? 0 : (float)(left - (L - 1));
             bool rep = Event.current.type == EventType.Repaint; float dt = rep ? Time.unscaledDeltaTime : 0;
             if (bossSeen < 0) { bossSeen = L; bossLag = f; bossIn = 0; bossFlash = 0.08f; }
             if (L < bossSeen)
             {   // 줄이 넘어감
-                int broke = bossSeen - L; bool ten = (bossSeen - 1) / 10 != (L - 1) / 10; bossSeen = L; bossBreaks += broke;   // ten = 10줄 경계를 지났나 (여러 줄을 한꺼번에 깎아도 · GPT)
+                int broke = bossSeen - L; bool ten = (bossSeen - 1) / 10 != (L - 1) / 10; bossSeen = L; bossBreaks += broke;   // ten = 10줄 경계를 지났나 (여러 줄을 한꺼번에 깎아도)
                 bossLag = 1; bossLagHold = Mathf.Max(bossLagHold, 0.08f); bossShake = 0.06f; bossFlash = 0.06f; bossPop = 0.12f;
                 for (int b = 0; b < Math.Min(3, broke); b++) for (int i = 0; i < 5; i++) bossShards.Add(new BossShard { p = new Vector2(f, UnityEngine.Random.Range(0.2f, 0.8f)), v = new Vector2(UnityEngine.Random.Range(-120f, 120f), UnityEngine.Random.Range(-150f, -60f)), t = 0 });
                 if (Time.unscaledTime - bossSndT > 0.125f) { bossSndT = Time.unscaledTime; OrbitSfx.PlayPitch("break", 0.45f, 1f + 0.12f * (bossBreaks % 5)); }   // 줄 소리는 초당 8번까지
@@ -105,7 +105,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.black; GUI.DrawTexture(new Rect(bar.x - 2, bar.y - 2, bar.width + 4, bar.height + 4), white);
             Color c = BossCols[L % 3], nx = BossCols[(L + 2) % 3];
             GUI.color = L > 1 ? new Color(nx.r * 0.5f, nx.g * 0.5f, nx.b * 0.5f) : new Color(0.16f, 0.08f, 0.06f); GUI.DrawTexture(bar, white);
-            GUI.color = new Color(1f, 0.96f, 0.9f, 0.8f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * bossLag, bar.height), white);   // 흰 잔상 — 지금 줄보다 옅게 (GPT 고칠 점 3)
+            GUI.color = new Color(1f, 0.96f, 0.9f, 0.8f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * bossLag, bar.height), white);   // 흰 잔상 — 지금 줄보다 옅게
             GUI.color = c; GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, bar.height), white);
             if (f > 0.01f && f < 0.99f) { GUI.color = new Color(0, 0, 0, 0.7f); GUI.DrawTexture(new Rect(bar.x + bar.width * f, bar.y, 1, bar.height), white); }   // 경계 한 줄
             GUI.color = new Color(1, 1, 1, 0.25f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, 3), white);   // 윗면 빛
@@ -126,7 +126,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(bar.xMax + 10, bar.y - 14, 120, 40), "<color=#ffffff>" + cn + "</color>", label);
         }
 
-        // ───────── 👾 11-10 관문 셋 — 사장님 「피통 3줄이 상단을 너무 가린다 · 다른 대안」 → GPT A안: 위엔 큰 바 1줄(지금 겨누는 관문) + 옆 색 점 셋(아래 작은 줄 수 · 깬 건 회색)
+        // ───────── 👾 관문 셋 — 위엔 큰 바 1줄(지금 겨누는 관문) + 옆 색 점 셋(아래 작은 줄 수 · 깬 건 회색) (사장님 「피통 3줄이 상단을 너무 가린다 · 다른 대안」 11-10)
         //    고르기 = 조준점 가까운 관문 · 0.2초 계속 겨눠야 바뀜 · 실제로 맞으면 바로 그 관문 + 0.4초 고정 · 깨면 0.3초 뒤 다음 관문 · 바뀔 때 0.12초 덮개
         readonly float[] b3Lag = new float[3], b3Pop = new float[3]; readonly int[] b3Seen = { -1, -1, -1 }, b3PrevHp = new int[3];
         int b3Sel = -1, b3Cand = -1; float b3CandT, b3Lock, b3Fade, b3DeadT, b3Hold, b3Shake, b3Flash;
@@ -147,7 +147,7 @@ namespace SalvageRun.Orbit
                 b3PrevHp[i] = g.hp;
                 if (R != null) { double dx = g.x - R.ax, dy = g.y - R.ay, dd = dx * dx + dy * dy; if (dd < best) { best = dd; near = i; } }
             }
-            // 2) 고르기 — 맞은 관문이 가장 먼저 (깬 뒤 기다리는 중이어도 · GPT)
+            // 2) 고르기 — 맞은 관문이 가장 먼저 (깬 뒤 기다리는 중이어도)
             if (b3Lock > 0) b3Lock -= dt;
             if (b3Fade > 0) b3Fade -= dt;
             bool selDead = b3Sel < 0 || b3Sel > 2 || Ls[b3Sel] == 0;
@@ -161,7 +161,7 @@ namespace SalvageRun.Orbit
             else if (near >= 0 && near != b3Sel && b3Lock <= 0) { if (b3Cand == near) b3CandT += dt; else { b3Cand = near; b3CandT = 0; } if (b3CandT >= 0.2f) { B3Pick(near, fs); b3Cand = -1; } }
             else b3Cand = -1;
             for (int i = 0; i < 3; i++)
-            {   // 3) 연출 — 고른 뒤라 첫 타에 줄이 깨져도 큰 바가 흔들린다 (GPT)
+            {   // 3) 연출 — 고른 뒤라 첫 타에 줄이 깨져도 큰 바가 흔들린다
                 if (Ls[i] == 0) continue;
                 int L = Ls[i]; float f = fs[i];
                 if (b3Seen[i] < 0) { b3Seen[i] = L; b3Lag[i] = f; }
