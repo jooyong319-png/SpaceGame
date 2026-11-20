@@ -11,7 +11,9 @@ static class PacingPolicy
     //      단 지난 판 벌이의 PayShare 까지만 — 나머지 벌이 · 모아 둔 돈은 스킬 (다 내면 형태 같은 큰 칸을 영영 못 사 성장이 멈췄다)
     //   ②′ 남은 판을 다 모아도 못 채울 판이면(대출이 남았을 때) 미리 내지 않는다 — 키워서 다음 할부를 준비
     //   ③ 납부일에 남은 금액이 있으면 대출(회사마다 3번) · 안 되면 파산 (Program · Timeline 루프)
-    static double EnvD(string k, double d) => double.TryParse(Environment.GetEnvironmentVariable(k), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : d;
+    public static double EnvD(string k, double d) => double.TryParse(Environment.GetEnvironmentVariable(k), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : d;
+    /// <summary>환경 변수 k 가 숫자(소수점 . · 지수 표기)면 field 를 그 값으로 (없으면 그대로) — 봇 손잡이 읽기 공용</summary>
+    public static void EnvSet(string k, ref double field) => field = EnvD(k, field);
     public static double PayK = EnvD("PAYK", .8), PayShare = EnvD("PAYSHARE", .5), GrowMax = EnvD("PAYGROW", 1.12); public static int PayLead = (int)EnvD("PAYLEAD", 2), PayKeepLoans = (int)EnvD("PAYKEEP", 2);   // PayKeepLoans — 대출이 이만큼 남아 있을 때만 「못 채울 할부는 미리 안 냄」 (마지막 한 번은 아껴 둔다)
     public static double PayRich = EnvD("PAYRICH", 8);   // 11-20 PAYRICH=0 이면 옛 규칙 (기한까지 모음)
     public static bool PayWindow(SweepSim s) => s.S.overdue || s.BillRunsLeft <= PayLead;
@@ -23,7 +25,7 @@ static class PacingPolicy
         if (a <= 0) return GrowMax;
         return Math.Max(1, Math.Min(GrowMax, Math.Pow(b / a, 1.0 / (e.Count - h))));
     }
-    /// <summary>남은 판에 벌 돈 어림 (봇 전용 · 화면의 「모자람 예상」은 늘어나는 비율 없이 BillForecast)</summary>
+    /// <summary>남은 판에 벌 돈 어림 (봇 전용 측정 규칙 · 화면의 「모자람 예상」은 늘어나는 비율 없이 SweepSim.BillEarnAhead) — 봇은 성장을 쳐 줘야 미리 덜 내고 키운다 (11-19 다 내던 봇은 성장이 멈춰 파산) · 화면은 사람에게 보수적으로 보여 준다</summary>
     public static double Expect(SweepSim s)
     {
         double g = Growth(s), e = s.RecentEarn, t = 0, m = 1; int n = s.BillRunsLeft;
@@ -51,12 +53,30 @@ static class PacingPolicy
     // 봇은 전탄 게이지가 찬 뒤 0.6초에 조준 발사한다. VOLLEY=0이면 누르지 않는다.
     public static readonly bool PressVolleyOn = Environment.GetEnvironmentVariable("VOLLEY") != "0";
     static double volleyWait;
-    static PacingPolicy() { { var ci = System.Globalization.CultureInfo.InvariantCulture; var fs = System.Globalization.NumberStyles.Float; if (double.TryParse(Environment.GetEnvironmentVariable("VACP"), fs, ci, out double vp)) SweepSim.ProcBase[3] = vp; if (double.TryParse(Environment.GetEnvironmentVariable("MAGP"), fs, ci, out double mp)) SweepSim.ProcBase[7] = mp; if (double.TryParse(Environment.GetEnvironmentVariable("RAILP"), fs, ci, out double rp)) SweepSim.ProcBase[8] = rp; if (double.TryParse(Environment.GetEnvironmentVariable("MISSK"), fs, ci, out double mk)) SweepSim.MissileK = mk; if (double.TryParse(Environment.GetEnvironmentVariable("VACK"), fs, ci, out double vk)) SweepSim.VacPerK = vk; if (double.TryParse(Environment.GetEnvironmentVariable("MAGK"), fs, ci, out double gk)) SweepSim.MagBlastK = gk; if (double.TryParse(Environment.GetEnvironmentVariable("VACG"), fs, ci, out double vg)) SweepSim.VacGateK = vg; if (double.TryParse(Environment.GetEnvironmentVariable("MAGG"), fs, ci, out double mgg)) SweepSim.MagGateK = mgg; if (int.TryParse(Environment.GetEnvironmentVariable("CRACKN"), out int cn)) SweepSim.GateCrackAfter = cn; { var fd = Environment.GetEnvironmentVariable("FORMDK"); if (!string.IsNullOrEmpty(fd)) { var q = fd.Split(','); for (int k = 0; k < q.Length && k < SweepSim.FormDmgK.Length; k++) if (q[k] != "") SweepSim.FormDmgK[k] = double.Parse(q[k], ci); } } if (double.TryParse(Environment.GetEnvironmentVariable("CRACKK"), fs, ci, out double ck)) SweepSim.GateCrackK = ck; } if (double.TryParse(Environment.GetEnvironmentVariable("VFUEL"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double vf)) SweepSim.VolleyFuel = vf; }   // 환경 변수로 무기 · 형태 · 전탄 연료 값을 시험한다.
+    static PacingPolicy()
+    {   // 환경 변수로 무기 · 형태 · 전탄 연료 값을 시험한다.
+        EnvSet("VACP", ref SweepSim.ProcBase[3]); EnvSet("MAGP", ref SweepSim.ProcBase[7]); EnvSet("RAILP", ref SweepSim.ProcBase[8]);
+        EnvSet("MISSK", ref SweepSim.MissileK); EnvSet("VACK", ref SweepSim.VacPerK); EnvSet("MAGK", ref SweepSim.MagBlastK); EnvSet("VACG", ref SweepSim.VacGateK); EnvSet("MAGG", ref SweepSim.MagGateK);
+        if (int.TryParse(Environment.GetEnvironmentVariable("CRACKN"), out int cn)) SweepSim.GateCrackAfter = cn;
+        { var fd = Environment.GetEnvironmentVariable("FORMDK"); if (!string.IsNullOrEmpty(fd)) { var q = fd.Split(','); for (int k = 0; k < q.Length && k < SweepSim.FormDmgK.Length; k++) if (q[k] != "") SweepSim.FormDmgK[k] = double.Parse(q[k], System.Globalization.CultureInfo.InvariantCulture); } }
+        EnvSet("CRACKK", ref SweepSim.GateCrackK); EnvSet("VFUEL", ref SweepSim.VolleyFuel);
+    }
     public static void PressVolley(SweepSim s, double dt)
     {
         if (!PressVolleyOn || !s.VolleyReady) { volleyWait = 0; return; }
         volleyWait += dt; if (volleyWait < 0.6) return;
         volleyWait = 0; if (Environment.GetEnvironmentVariable("VAIM") == "0") s.FireVolley(); else s.FireVolley(s.R.ax, s.R.ay);   // 사람처럼 지금 조준점에 우클릭
+    }
+    /// <summary>🛠 격납고 — 신용으로 살 수 있는 가장 싼 영구 강화부터 더 못 살 때까지 (Program · Timeline 공용)</summary>
+    public static void BuyHangar(SweepSim sim)
+    {
+        while (true)
+        {
+            int best = -1, cost = 999;
+            for (int i = 0; i < SweepSim.UpCount; i++) { int c = sim.UpCost(i); if (c > 0 && c <= sim.M.credit && c < cost) { best = i; cost = c; } }
+            if (best < 0) break;
+            sim.BuyUp(best);
+        }
     }
     public static bool Manual(string id) => id.StartsWith("h_"); // 11-14 Hand-control skills: the bot never aims volleys or marks, so it never buys them.
     public static int NextSkill(SweepSim s, double reserve, Func<int,bool> allowed)
@@ -114,16 +134,11 @@ static class PacingPolicy
         }
         for (int slot = 0; slot < 9; slot++)
         {
-            if (slot >= 1 && slot <= 3 && slot > s.WeaponMax) continue;
+            if (SlotClosed(s, slot)) continue;
             GearItem current = s.GearAt(slot), best = slot == 0 && current?.kind != Program.BotForm - 2 ? null : current;
             foreach (var item in s.S.gear)
             {
-                if (item.kind < 6 && (slot != 0 || item.kind != Program.BotForm - 2) || item.kind >= 6 && item.kind < 13 && (slot < 1 || slot > 3) || item.kind >= 13 && slot != item.kind - 9) continue;
-                if (slot >= 1 && slot <= 3)
-                {
-                    bool duplicate = false; for (int q = 1; q <= 3; q++) if (q != slot && s.GearAt(q)?.kind == item.kind) duplicate = true;
-                    if (duplicate) continue;
-                }
+                if (!s.GearFits(item, slot) || item.kind < SweepSim.GearSubFirst && item.kind != Program.BotForm - 2) continue;   // 칸 규칙은 게임과 같다 (GearFits) · 주포는 봇이 고른 형태만
                 if (slot == 0 && best != null && item.rarity != best.rarity && (item.rarity == 3 || best.rarity == 3))
                 {
                     if (item.rarity == 3) best = item;
@@ -131,7 +146,7 @@ static class PacingPolicy
                 }
                 if (best == null || s.GearScore(item) > s.GearScore(best) * (slot == 0 ? 1.18 : 1.03)) best = item;
             }
-            if (best != null && best != current) { if (Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"EQUIP	{s.M.playSeconds / 60:0.0}	칸 {slot}	{SweepSim.GearNames[best.kind]}	등급 {best.rarity}	레벨 {best.level}	강화 {best.enhance}	전 {current?.rarity}+{current?.enhance}"); s.GearEquip(best.id, slot); }
+            if (best != null && best != current) { if (DbgGear) Console.WriteLine($"EQUIP	{s.M.playSeconds / 60:0.0}	칸 {slot}	{SweepSim.GearNames[best.kind]}	등급 {best.rarity}	레벨 {best.level}	강화 {best.enhance}	전 {current?.rarity}+{current?.enhance}"); s.GearEquip(best.id, slot); }
         }
         if (!s.GearWorkshopOpen) return;
         var material = new System.Collections.Generic.List<int>();
@@ -139,7 +154,7 @@ static class PacingPolicy
         {
             material.Clear();
             foreach (var item in s.S.gear) if (item.rarity == rar && !item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0) material.Add(item.id);
-            while (material.Count >= 5) { var fz = s.GearFuse(material.GetRange(0, 5).ToArray()); material.RemoveRange(0, 5); if (fz != null && Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"FUSE	{s.M.playSeconds / 60:0.0}	재료 {rar}	결과 {fz.rarity} {SweepSim.GearNames[fz.kind]}"); }
+            while (material.Count >= 5) { var fz = s.GearFuse(material.GetRange(0, 5).ToArray()); material.RemoveRange(0, 5); if (fz != null && DbgGear) Console.WriteLine($"FUSE	{s.M.playSeconds / 60:0.0}	재료 {rar}	결과 {fz.rarity} {SweepSim.GearNames[fz.kind]}"); }
         }
         if (s.S.gear.Count > 35)
         {
@@ -148,12 +163,14 @@ static class PacingPolicy
             if (scrap.Count > 0) ScrapMoney += s.GearSalvage(scrap.ToArray());
         }
     }
+    static readonly bool DbgGear = Environment.GetEnvironmentVariable("DBG") == "gear";   // 장비 줄 출력 (DBG=gear)
+    static bool SlotClosed(SweepSim s, int slot) => slot >= 1 && slot <= 3 && slot > s.WeaponMax;   // 아직 안 열린 보조 무기 칸
     public static double ScrapMoney;   // 11-20 봇이 분해로 받은 돈 합 (측정용)
     public static double GearBudget = .30;   // 11-20 한 번 정비에 강화로 쓰는 돈 몫 (GEARK 넷째 값)
     public static void GearBuy(SweepSim s)
     {
         if (!s.GearWorkshopOpen || s.S.overdue || s.BillRunsLeft <= 2 || s.M.cleanReady) return;
-        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - (GearKeepFlat ? s.RecentEarn * s.BillRunsLeft * GearKeepK : Expect(s) * .85));   // 할부 납부에 필요한 돈을 최근 실수입으로 남겨 장비 강화 과소비를 막는다.
+        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - (GearKeepFlat ? s.BillEarnAhead * GearKeepK : Expect(s) * .85));   // 할부 납부에 필요한 돈을 최근 실수입으로 남겨 장비 강화 과소비를 막는다.
         if (s.ShopOpen && !s.S.gearMerchantUsed && s.S.cash > keep + s.GearBoxPrice(1, true) * 2) { s.GearDraw(1, true); GearManage(s); }
         if (s.S.runs > 0 && s.S.runs % 2 == 0 && s.S.cash > keep + box * 2)
         {
@@ -167,7 +184,7 @@ static class PacingPolicy
             GearItem pick = null; double pickKey = double.MaxValue;
             for (int slot = 0; slot < 9; slot++)
             {
-                if (slot >= 1 && slot <= 3 && slot > s.WeaponMax) continue;
+                if (SlotClosed(s, slot)) continue;
                 var item = s.GearAt(slot); if (item == null || item.enhance >= 10) continue;
                 double price = s.GearEnhancePrice(item); if (price <= 0 || price > budget) continue;
                 double k = item.enhance - (slot == 0 ? GearMainLead : slot >= 4 ? -GearPartLag : 0) + price / Math.Max(1, budget) * .01;
@@ -181,8 +198,8 @@ static class PacingPolicy
             var item = s.GearAt(slot); if (item == null) continue;
             double breakthrough = s.GearBreakPrice(item);
             double spare = Math.Max(0, s.S.cash - keep);
-            if (breakthrough > 0 && breakthrough <= spare && s.GearBreakthrough(item.id)) { if (Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"BREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	등급 {item.rarity}"); }
-            else if (breakthrough > 0 && Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"NOBREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	값 {breakthrough:0.#e+0}	여유 {spare:0.#e+0}	돈 {s.S.cash:0.#e+0}");
+            if (breakthrough > 0 && breakthrough <= spare && s.GearBreakthrough(item.id)) { if (DbgGear) Console.WriteLine($"BREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	등급 {item.rarity}"); }
+            else if (breakthrough > 0 && DbgGear) Console.WriteLine($"NOBREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	값 {breakthrough:0.#e+0}	여유 {spare:0.#e+0}	돈 {s.S.cash:0.#e+0}");
         }
     }
     public static double GearBox5 = EnvD("GEARBOX5", 0);

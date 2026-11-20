@@ -94,19 +94,21 @@ namespace SalvageRun.Orbit.Sim
 
         /// <summary>🔫 11-10 사장님 「주포 형태 초반에 너무 셈 · 바꾸는 순간 말이 안 되는 성능」 · GPT — 형태마다 달에서 발사 간격을 늘려 시작해 세 행성에 걸쳐 원래대로 (피해만 깎으면 잔해가 어차피 한 방에 부서져 거의 안 들었다 · 봇 forms)</summary>
         public static readonly double[] FormGap0 = { 1, 1, 1.7, 1.7, 1.35, 2.2, 1, 1.6 };   // 11-20 서리 작살 시작 후 첫 파산율 맞춤
-        public double FormGapK { get { int s = Ship; if (s < 2 || s >= FormGap0.Length) return 1; double g0 = FormGap0[s]; return 1 + (g0 - 1) * (1 - Math.Min(1, Math.Max(0, ZoneOpen - 1) / 3.0)); } }
+        public double FormGapK { get { int s = Ship; if (s < 2 || s >= FormGap0.Length) return 1; double g0 = FormGap0[s]; return 1 + (g0 - 1) * FormZoneLeft; } }
+        /// <summary>형태 초반 보정이 행성으로 덜 풀린 몫 1 → 0 (화성부터 행성마다 1/3 · 발사 간격 FormGapK · 손에 익히기 FormRaw 공용)</summary>
+        double FormZoneLeft => 1 - Math.Min(1, Math.Max(0, ZoneOpen - 1) / 3.0);
         /// <summary>🔫 11-15 사장님 「형태 바꾸는 순간 갑자기 팍 강해짐」 — 형태를 막 고른 판의 주포 피해 배수 (손에 익히기). 형태 전용 칸(_a 3단계 · _b 1단계)을 살 때마다 1/4씩 · 화성부터 행성마다 1/3씩 풀려 1로</summary>
         public static readonly double[] FormPow0 = { 1, 1, 1, 1, 1, 1, 0.3, 0.4 };   // 형태 구매가 손해가 되지 않도록 전기 1, 분열 0.3, 레이저 0.4를 적용한다.
         /// <summary>손에 덜 익은 몫 1 → 0 (형태 전용 칸 _a 3단계 · _b 1단계마다 1/4 · 화성부터 행성마다 1/3 · 곱)</summary>
-        public double FormRaw { get { if (Ship < 2) return 0; double zone = 1 - Math.Min(1, Math.Max(0, ZoneOpen - 1) / 3.0), node = 1 - Math.Min(1, FormSkill / 4.0); return zone * node; } }
+        public double FormRaw { get { if (Ship < 2) return 0; double zone = FormZoneLeft, node = 1 - Math.Min(1, FormSkill / 4.0); return zone * node; } }
         public double FormPowK { get { int s = Ship; if (s < 2 || s >= FormPow0.Length || FormPow0[s] >= 1) return 1; return 1 - (1 - FormPow0[s]) * FormRaw; } }
         public int FormSkill => Ship < 2 ? 4 : Math.Min(3, FLv('a')) + Math.Min(1, FLv('b'));   // 손에 익힌 단계 0~4
         /// <summary>🛰 관문 공략 · 🔥 잔열 회수 · ✨ 각성 충전 — Hit 에서 (주포 src 0 만)</summary>
         public static readonly double[] FormDmgK = { 1, 1, 1.45, 2.1, 1.6, 1, 1.3, 1.2 };   // 11-20 형태 맞춤: 레이저 무파산 완주 속도와 첫 파산율 보정 (배 번호 순 작살 · 전격 · 미사일 · 서리 · 분열 · 레이저)
         int MainHitMod(Junk d, int dmg)
         {
-            { int sh = Ship; if (dmgCat <= 0 && sh > 0 && sh < FormDmgK.Length && FormDmgK[sh] != 1) { double v = dmg * FormDmgK[sh]; dmg = (int)Math.Min(DmgCap, Math.Max(1, (int)v + (Rnd() < v - (int)v ? 1 : 0))); } }
-            var r = R; { double fk = FormPowK; if (fk < 1 && d.sig != GateSig) { double v = dmg * fk; dmg = Math.Max(1, (int)v + (Rnd() < v - (int)v ? 1 : 0)); } }   // 🔫 11-15 손에 익히기 (관문은 그대로 · 관문 벽이 길어지지 않게)
+            { int sh = Ship; if (dmgCat <= 0 && sh > 0 && sh < FormDmgK.Length && FormDmgK[sh] != 1) { double v = dmg * FormDmgK[sh]; dmg = (int)Math.Min(DmgCap, Math.Max(1, RoundRnd(v))); } }
+            var r = R; { double fk = FormPowK; if (fk < 1 && d.sig != GateSig) { double v = dmg * fk; dmg = Math.Max(1, RoundRnd(v)); } }   // 🔫 11-15 손에 익히기 (관문은 그대로 · 관문 벽이 길어지지 않게)
             dmg = MgHit(d, dmg);   // 🔫 주포 전용 14칸
             if (d.sig == GateSig && Lv("m3_gate") > 0)
             {

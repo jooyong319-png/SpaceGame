@@ -12,7 +12,6 @@ static class EndSectorChecks
         var o = new JsonSerializerOptions { IncludeFields = true };
         return new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(s.S, o), o), JsonSerializer.Deserialize<SweepMeta>(JsonSerializer.Serialize(s.M, o), o), 5);
     }
-    static void EndNow(SweepSim sim) { var R = sim.R; long t = 0; R.fuel = 0; while (!R.over && ++t < 20000) { sim.Tick(0.05, 480, 300, false, false); sim.Events.Clear(); } }
     static SweepSim Enter(int seed)
     {
         var sim = new SweepSim(null, null, seed);
@@ -51,7 +50,7 @@ static class EndSectorChecks
             {
                 c.S.planets = (1 << SweepSim.Orbits.Length) - 1; c.S.orbit = orbit; c.StartRun();
                 if (c.Trait != SweepSim.TraitOf(orbit) || c.ViewPlanet != orbit || c.ViewTinted || c.EndSectorFirst) fail($"캠페인 {SweepSim.Orbits[orbit].name}: 구역 규칙이 새어 들어감");
-                EndNow(c);
+                Tests.EndRunNow(c);
             }
             SweepSim.VoyageStart = vs;
         }
@@ -91,7 +90,7 @@ static class EndSectorChecks
                 prevSec = sec; prevName = def.name; prevFee = def.fee;
             }
             else if (sim.EndSectorFirst) fail($"{dp}층: 구역 중간인데 첫 층 표시");
-            EndNow(sim);
+            Tests.EndRunNow(sim);
             if (sim.S.endFail || !sim.M.endless) { fail($"{dp}층: 유지비를 못 내 무한 궤도가 끝남"); break; }
             if (sim.M.depth != dp + 1) { fail($"{dp}층: 층이 안 내려감"); break; }
         }

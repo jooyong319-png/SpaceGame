@@ -15,13 +15,10 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk, det = true });   // 🔗 det — 닿은 기뢰도 터진다
             int n = ClusN;
-            var targets = new List<Junk>();
-            if (u >= 2) { double tr = 130 * RadK; foreach (var d in r.junk) if (!d.dead) { double dx = d.x - ax, dy = d.y - ay; if (dx * dx + dy * dy < tr * tr) targets.Add(d); } }
+            var targets = u >= 2 ? JunkWithin(ax, ay, 130 * RadK) : new List<Junk>();
             for (int k = 0; k < n; k++)
             {
-                double fx, fy;
-                if (u >= 2 && targets.Count > 0) { var t = targets[rng.Next(targets.Count)]; fx = t.x; fy = t.y; }
-                else { double a = k * Math.PI * 2 / n + Rnd(-0.3, 0.3), dd = Rnd(40, 85) * RadK; fx = ax + Math.Cos(a) * dd; fy = ay + Math.Sin(a) * dd * Tilt; }
+                FragSpot(targets, k, n, ax, ay, 0.3, 40, 85, out double fx, out double fy);
                 double t0 = 0.47 + k * 0.03;
                 r.pend.Add(new Blast { x = fx, y = fy, t = t0, R = (16 + 5 * FLv('a')) * awkRad, dk = ClusFragK * xk, det = true });   // 🔫 파편 관통 · 🔗 기뢰도
                 Emit(SwEv.Shell, ax, ay, t0, 1, null, fx, fy);
@@ -31,6 +28,19 @@ namespace SalvageRun.Orbit.Sim
             if (FLv('b') > 0) { var gj = GateNear(ax, ay); if (gj != null && GateReady) { double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < (R0 + 60) * (R0 + 60)) for (int q = 0; q < FLv('b'); q++) r.pend.Add(new Blast { x = gj.x, y = gj.y, t = 0.5 + q * 0.05, R = 18, dk = ClusFragK * xk }); } }   // 🔫 집중 파쇄
             Emit(SwEv.Strike, ax, ay, R0, 1);
             OnHit(0.5);
+        }
+        /// <summary>🎆 (ax, ay) 둘레 tr 안의 살아 있는 잔해 (분열탄 강화 2 — 파편이 노릴 것)</summary>
+        List<Junk> JunkWithin(double ax, double ay, double tr)
+        {
+            var list = new List<Junk>();
+            foreach (var d in R.junk) if (!d.dead) { double dx = d.x - ax, dy = d.y - ay; if (dx * dx + dy * dy < tr * tr) list.Add(d); }
+            return list;
+        }
+        /// <summary>🎆 파편 k/n 떨어질 자리 — 노릴 잔해가 있으면 그중 하나, 없으면 둘레에 고르게 (흔들림 jit · 거리 d0~d1)</summary>
+        void FragSpot(List<Junk> targets, int k, int n, double ax, double ay, double jit, double d0, double d1, out double fx, out double fy)
+        {
+            if (targets.Count > 0) { var t = targets[rng.Next(targets.Count)]; fx = t.x; fy = t.y; }
+            else { double a = k * Math.PI * 2 / n + Rnd(-jit, jit), dd = Rnd(d0, d1) * RadK; fx = ax + Math.Cos(a) * dd; fy = ay + Math.Sin(a) * dd * Tilt; }
         }
         void ShellBurst(double x, double y, double Rb, double dk)
         {
@@ -75,13 +85,10 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { mul = wMul, wid = 6, x = ax, y = ay, t = 0.35, R = 42 + 0.2 * ClawR / RadK, w = true });
             int n = 6 + (u >= 1 ? 3 : 0) + 2 * We("clus");
-            var targets = new List<Junk>();
-            if (u >= 2) { double tr = 150 * RadK; foreach (var d in r.junk) if (!d.dead) { double dx = d.x - ax, dy = d.y - ay; if (dx * dx + dy * dy < tr * tr) targets.Add(d); } }
+            var targets = u >= 2 ? JunkWithin(ax, ay, 150 * RadK) : new List<Junk>();
             for (int k = 0; k < n; k++)
             {
-                double fx, fy;
-                if (u >= 2 && targets.Count > 0) { var t = targets[rng.Next(targets.Count)]; fx = t.x; fy = t.y; }
-                else { double a = k * Math.PI * 2 / n + Rnd(-0.2, 0.2), d = Rnd(55, 110) * RadK; fx = ax + Math.Cos(a) * d; fy = ay + Math.Sin(a) * d * Tilt; }
+                FragSpot(targets, k, n, ax, ay, 0.2, 55, 110, out double fx, out double fy);
                 double t0 = 0.5 + k * 0.04;
                 r.pend.Add(new Blast { mul = wMul, wid = 6, x = fx, y = fy, t = t0, R = 22, w = true });
                 Emit(SwEv.Shell, ax, ay, t0, 1, null, fx, fy);                       // 🚀 자탄 — 화면만 (터진 자리 → 파편 자리, t0에 떨어짐)

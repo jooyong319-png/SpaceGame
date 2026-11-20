@@ -6,7 +6,6 @@ using SalvageRun.Orbit.Sim;
 //    11-21 장비 규칙으로 다시 씀: 옛 진열대(보급 셋 · 맞춤 부품 · 등급 상한 · 바닥값)는 없어져 ②의 진열 · ③ · ④는 뺐다. 상인은 장비 상자 한 번(GearDraw merchant)
 static class ShopChecks
 {
-    static void EndRun(SweepSim sim) { var R = sim.R; long t = 0; R.fuel = 0; while (!R.over && ++t < 20000) { sim.Tick(0.05, 480, 300, false, false); while (sim.Events.Count > 0) sim.Events.Dequeue(); } }
     static int Planets(int rank) { int p = 0; for (int k = 0; k <= rank; k++) p |= 1 << SweepSim.OrbitOrder[k]; return p; }
 
     public static void Run(Action<string> fail)
@@ -16,15 +15,15 @@ static class ShopChecks
             var sim = new SweepSim(null, null, 5); sim.S.cash = 1e6;
             sim.MerchantDue();
             if (sim.ShopOpen) fail("① 납부 직후 바로 열림");
-            sim.StartRun(); EndRun(sim);
+            sim.StartRun(); Tests.EndRunNow(sim);
             if (!sim.ShopOpen || sim.S.merchantStay != SweepSim.MerchantStayN) fail($"① 판 끝에 도착 안 함 (열림 {sim.ShopOpen} · 머묾 {sim.S.merchantStay})");
             sim.StartRun();
             if (!sim.ShopOpen) fail("① 첫 출동에 떠남 (두 번 머물러야)");
-            EndRun(sim);
+            Tests.EndRunNow(sim);
             if (!sim.ShopOpen || sim.S.shop.Count != 0) fail($"① 두 번째 정비 화면 (열림 {sim.ShopOpen} · 옛 진열 {sim.S.shop.Count})");
             sim.StartRun();
             if (sim.ShopOpen) fail("① 두 번째 출동에도 남음");
-            EndRun(sim);
+            Tests.EndRunNow(sim);
             if (sim.ShopOpen) fail("① 떠난 뒤 다시 열림");
         }
         // ② 상인 상자 — 화성(작업장)부터 · 상인이 와 있을 때 한 번 · 다시 오면 또 한 번 · 상자 하나 = 장비 하나
@@ -48,9 +47,9 @@ static class ShopChecks
             sim.StartRun();
             if (sim.R.consGate != SweepSim.GateBombPct || sim.S.nGate != 0 || sim.S.nVolley != 0) fail($"③ 관문 폭약 · 전탄 배터리가 판으로 안 옮겨짐 {sim.R.consGate}");
             if (sim.VolleyOn && sim.R.volley < 0.99) fail($"③ 전탄 배터리 — 시작 게이지 {sim.R.volley}");
-            EndRun(sim); sim.StartRun();
+            Tests.EndRunNow(sim); sim.StartRun();
             if (sim.R.consGate != 0) fail("③ 관문 폭약이 다음 판에도 남음");
-            EndRun(sim);
+            Tests.EndRunNow(sim);
         }
         // ⑤ 옛 저장 — 상인이 와 있던 저장(새로고침 · 반값 · 복권 묶음 진열) · 사 둔 감정 할인권은 다음 판에
         {

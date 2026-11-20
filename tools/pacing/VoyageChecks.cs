@@ -7,7 +7,7 @@ static class VoyageChecks
 {
     static int count;
     static void Check(bool ok,string name){count++;if(!ok)throw new Exception(name);}
-    static void End(SweepSim s){typeof(SweepSim).GetMethod("EndRun",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(s,null);}
+    static void End(SweepSim s) => SalvageChecks.End(s);   // 판 끝 처리를 바로 부름 (SalvageChecks 와 공용)
     static void Travel(SweepSim s){for(int i=0;i<20 && s.R.legNext>=0;i++)s.Tick(.05,480,300,false,false);}
     static void BreakAll(SweepSim s){for(int i=0;i<3 && s.R.legNext<0;i++)s.DebugBreakGate();}
     public static void Run()

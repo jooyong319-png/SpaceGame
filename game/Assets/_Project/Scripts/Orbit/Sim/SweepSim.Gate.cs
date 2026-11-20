@@ -20,7 +20,9 @@ namespace SalvageRun.Orbit.Sim
         public int GateBill => 1;   /* 🧾 11-19 지구 관문을 여는 할부 차수 (전: 행성 순위 + 1 장) */                                     // 🛰 09-27 관문은 그 차례 청구서를 갚아야 나타난다 (행성 하나 ≈ 청구서 한 장 · 뒤쪽 관문이 줄줄이 깨지던 것)
         public static bool GateBillShield = true;                               // 옛 설정 화면용 값. 현재 청구서 방어막 판정에는 쓰지 않는다.
         /// <summary>🧾 11-19 AUTO 조종 · 봇 힌트 — 최전선 관문을 지금 노릴 만한가 (방어막이 하던 「아직 때가 아님」 몫). 지난 판 주포 피해로 한 판에 깰 수 있거나 · 균열이 시작됐거나 · 지나온 관문</summary>
-        public bool GateWorth => !HasGate || AbyssRun || Rank < Frontier || LastRun == null || LastRun.dmgBy == null || LastRun.dmgBy[0] * GateWorthK >= (GateMulti ? GateMax1 : GateMax) || S.gateFails >= GateCrackAfter;
+        public bool GateWorth => !HasGate || AbyssRun || Rank < Frontier || LastRun == null || LastRun.dmgBy == null || GateDmgReach(LastRun.dmgBy[0]) || S.gateFails >= GateCrackAfter;
+        /// <summary>🛰 한 판 주포 피해 mainDmg 로 이 관문을 한 판에 깰 만한가 (GateWorth · 봇 진단이 같이 쓴다)</summary>
+        public bool GateDmgReach(double mainDmg) => mainDmg * GateWorthK >= (GateMulti ? GateMax1 : GateMax);
         public static double GateWorthK = 0.9;
         public static Func<SweepSim, bool> GateHold;                           // 🧪 11-19 봇 관문 체력 맞춤 전용 (게임에선 늘 null)
         public bool GateReady => HasGate && (GateHold == null || AbyssRun || !GateHold(this)) && !EarthPermitLock && (AbyssRun || Rank <= Frontier);   // 최전선까지 관문을 열되 지구 관문은 첫 할부 뒤에 연다.
@@ -134,10 +136,13 @@ namespace SalvageRun.Orbit.Sim
             while (Alive() < JunkTarget) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;
             SpawnGate();
-            if (Rank == Frontier) { r.frontAt = r.t; foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateStartHp += g.hp; }   // 최전선 도착 시각 (봇 진단)
+            if (Rank == Frontier) { r.frontAt = r.t; r.gateStartHp = GateHpAdd(r, r.gateStartHp); }   // 최전선 도착 시각 (봇 진단)
             Emit(SwEv.Leg, 0, 0, next);
             Emit(SwEv.Pop, EX, EY - 150, 0, 6, Orbits[next].name + Loc.T(" 도착"));
         }
+
+        /// <summary>🛰 acc 에 열린 관문 체력을 하나씩 더해 돌려준다 (판 시작 · 항해 도착 · 판 끝 — 봇 진단 gateStartHp/gateEndHp)</summary>
+        double GateHpAdd(SweepRun r, double acc) { foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) acc += g.hp; return acc; }
 
         void PlanetBought(int i) { PlanetOpen(i); S.orbit = i; RollContract(); Preview(); }
         /// <summary>🚀 11-13 행성 영구 개방 (판 도중에도 부를 수 있게 Preview 를 뺐다)</summary>

@@ -292,18 +292,24 @@ namespace SalvageRun.Orbit.Sim
             int key = ((S.orbit * 32 + wl) * 2 + mg) * 16 + bill;
             if (key != mapKey)
             {
-                mapKey = key; var o = Orbits[S.orbit]; double w = Widen;
-                if (MapLegacy) { int lraw = (int)(Math.Max(o.nMin, Math.Min(o.nMax, OldJunkByBill[Math.Min(8, bill)])) * AreaAt(w)), lcap = Math.Min(200, 50 + 15 * bill) + mg * 100; mapN = Math.Min(lraw, lcap); mapMul = Math.Max(1.0, (double)lraw / lcap) * (lcap + FormValK) / lcap; mapK = 1; JunkK = 1; return; }
+                mapKey = key; double w = Widen;
+                if (MapLegacy) { mapMul = OldJunk(w, bill, mg, out int lraw, out int lcap); mapN = Math.Min(lraw, lcap); mapK = 1; JunkK = 1; return; }
                 mapN = Math.Max(JunkMin, Math.Min(JunkCapMax, (int)Math.Round(JunkDens[Math.Min(JunkDens.Length - 1, Rank)] * AreaAt(w))));
                 // 💰 벌이는 옛 규칙(11-12까지 · 폭 1~2.1 · 상한 50~300)에 묶는다 — 잔해가 옛보다 적으면 한 개 값 그대로, 많으면 (옛 수 ÷ 새 수)^0.75
                 double wOld = Math.Max(1, Math.Min(1.6, w - mg * MegaWide)) + mg * MegaWide;
-                int raw = (int)(Math.Max(o.nMin, Math.Min(o.nMax, OldJunkByBill[Math.Min(8, bill)])) * AreaAt(wOld));
-                int cap = Math.Min(200, 50 + 15 * bill) + mg * 100, oldN = Math.Max(1, Math.Min(raw, cap));
-                double oldMul = Math.Max(1.0, (double)raw / cap) * (cap + FormValK) / cap;
+                double oldMul = OldJunk(wOld, bill, mg, out int raw, out int cap); int oldN = Math.Max(1, Math.Min(raw, cap));
                 mapMul = oldMul * Math.Min(1, Math.Pow((double)oldN / mapN, DensPow));
                 mapK = Math.Max(1, ViewHalfAt(w) / ViewHalfAt(1));
             }
             JunkK = Math.Pow(mapK, RadPow); GateSz = MapLegacy ? 1 : Math.Pow(Math.Min(1, ViewHalfAt(Widen) / ViewHalfAt(1)), 2.5);
+        }
+        /// <summary>11-12까지 잔해 규칙 — 폭 w 에서 옛 잔해 수(raw) · 상한(cap) · 돌려주는 값은 한 개 값 배수 (옛 맵 · 새 맵 벌이 기준 두 곳)</summary>
+        double OldJunk(double w, int bill, int mg, out int raw, out int cap)
+        {
+            var o = Orbits[S.orbit];
+            raw = (int)(Math.Max(o.nMin, Math.Min(o.nMax, OldJunkByBill[Math.Min(8, bill)])) * AreaAt(w));
+            cap = Math.Min(200, 50 + 15 * bill) + mg * 100;
+            return Math.Max(1.0, (double)raw / cap) * (cap + FormValK) / cap;
         }
         /// <summary>🔧 시험용 — 11-12까지 맵 규칙(폭 1 시작 · 잔해 50~300 · 범위 배율 없음)으로 봇 비교. 환경 변수 SWEEP_MAP_OLD=1 (게임에선 늘 꺼짐)</summary>
         public static bool MapLegacy = Environment.GetEnvironmentVariable("SWEEP_MAP_OLD") == "1";
@@ -334,7 +340,9 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🧾 11-19 최근 판 벌이 평균 (최근 6판 · 없으면 판 벌이 평균)</summary>
         public double RecentEarn { get { if (S.runEarn == null || S.runEarn.Count == 0) return Math.Max(0, S.runAvg); double t = 0; foreach (var e in S.runEarn) t += e; return t / S.runEarn.Count; } }
         /// <summary>🧾 11-19 가진 돈까지 센 예상 (음수면 모자람)</summary>
-        public double BillForecastCash => S.bill >= Bills.Length || M.cleanReady ? 0 : S.cash + RecentEarn * BillRunsLeft - BillLeft;
+        public double BillForecastCash => S.bill >= Bills.Length || M.cleanReady ? 0 : S.cash + BillEarnAhead - BillLeft;
+        /// <summary>🧾 기한까지 남은 판에 벌 돈 어림 = 최근 판 벌이 × 남은 판 (화면 「모자람 예상」 · 봇 장비 강화 남김 돈 공용)</summary>
+        public double BillEarnAhead => RecentEarn * BillRunsLeft;
         public static double[] BillK = { 1, 1, 1, 1, 1, 1 };   // 현재 할부 여섯 장의 금액 배수.
         public static double BotEarn = 1;                                    // 🤖 봇 전용 — 사장님만큼 연쇄를 못 터뜨리니 벌이를 곱해 준다 (게임에선 늘 1)
         public const double BillMul = 5.1;                                   // 청구서 금액의 공통 배수.

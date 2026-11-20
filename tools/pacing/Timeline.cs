@@ -128,13 +128,7 @@ static partial class Timeline
             if (hire && !sim.S.hired) sim.SignHire();
             if (sim.M.careerOpen)
             {
-                while (true)
-                {
-                    int best = -1, cost = 999;
-                    for (int i = 0; i < SweepSim.UpCount; i++) { int c = sim.UpCost(i); if (c > 0 && c <= sim.M.credit && c < cost) { best = i; cost = c; } }
-                    if (best < 0) break;
-                    sim.BuyUp(best);
-                }
+                PacingPolicy.BuyHangar(sim);
                 sim.CloseCareer();
             }
             if (nopay && sim.S.overdue && !sim.M.cleanReady) { sim.S.cash += sim.BillAmount; sim.PayBill(); }

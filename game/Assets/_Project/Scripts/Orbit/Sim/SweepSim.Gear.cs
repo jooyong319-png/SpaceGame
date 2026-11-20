@@ -76,7 +76,9 @@ namespace SalvageRun.Orbit.Sim
         public static double GearLevelGrow = 1.15;   // 11-20 아이템 레벨마다 기본 위력 곱 (직선 GearLevelK 위에 · 늦은 행성 장비가 옛 스킬 창 각성 · 강화만큼 커지게)
         public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * (item.level - 1)) * Math.Pow(GearLevelGrow, item.level - 1) * Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance);
         public double GearMainDamage => GearLineSum(GearMain, "dmg");
-        public double GearMainPower => GearMain == null ? 1 : GearBase(GearMain) * (1 + GearMainDamage) * (1 + (GearFormK[Math.Min(5, Math.Max(0, GearMain.kind))] - 1) * Math.Min(1, Math.Max(0, (ZoneOpen - 2) / 6.0)));   // 종류별 배수는 화성 뒤부터 서서히 (첫 회사 초반 파산을 건드리지 않게)
+        public double GearMainPower => GearMain == null ? 1 : GearMainPowerOf(GearMain);
+        /// <summary>주포 장비 item 을 끼웠을 때 위력 (지금 주포 GearMainPower · 바꿀 후보 GearUpgradeOver 공용) — 종류별 배수는 화성 뒤부터 서서히 (첫 회사 초반 파산을 건드리지 않게)</summary>
+        double GearMainPowerOf(GearItem item) => GearBase(item) * (1 + GearLineSum(item, "dmg")) * (1 + (GearFormK[Math.Min(5, Math.Max(0, item.kind))] - 1) * Math.Min(1, Math.Max(0, (ZoneOpen - 2) / 6.0)));
         public double GearScore(GearItem item)
         {
             if (item == null) return 0;
@@ -152,8 +154,7 @@ namespace SalvageRun.Orbit.Sim
         public bool GearEquip(int id, int slot, bool carryEnhance = true)
         {
             var item = GearById(id);
-            if (item == null || slot < 0 || slot >= 9 || item.kind < 6 && slot != 0 || item.kind >= 6 && item.kind < 13 && (slot < 1 || slot > WeaponMax) || item.kind >= 13 && slot != item.kind - 9) return false;
-            if (item.kind >= 6 && item.kind < 13) for (int s = 1; s <= 3; s++) if (s != slot && GearAt(s)?.kind == item.kind) return false;
+            if (!GearFits(item, slot)) return false;   // 칸 규칙은 GearFits 한 곳 (끌어 놓기 화면 · 봇과 같다)
             var old = GearAt(slot);
             if (carryEnhance && old != null && old != item && old.enhance > 0 && old.enhance - 2 > item.enhance)
             {
@@ -219,9 +220,7 @@ namespace SalvageRun.Orbit.Sim
             if (item.kind < GearSubFirst)
             {
                 if (GearMain == null) return 0;
-                double form = Math.Min(1, Math.Max(0, (ZoneOpen - 2) / 6.0));
-                double power = GearBase(item) * (1 + GearLineSum(item, "dmg")) * (1 + (GearFormK[item.kind] - 1) * form);
-                return power - GearMainPower;
+                return GearMainPowerOf(item) - GearMainPower;
             }
             if (item.kind >= GearPartFirst) return GearScore(item) - GearScore(GearAt(item.kind - 9));
             var same = GearSub(GearSubWeapon[item.kind - GearSubFirst]);

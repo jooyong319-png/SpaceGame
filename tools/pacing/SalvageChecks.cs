@@ -6,8 +6,8 @@ static class SalvageChecks
 {
     static int count;
     static void Check(bool ok,string name) {count++;if(!ok)throw new Exception(name);}
-    static SweepSim Reload(SweepSim s) {var o=new JsonSerializerOptions{IncludeFields=true};return new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(s.S,o),o),s.M,7);}
-    static void End(SweepSim s) {typeof(SweepSim).GetMethod("EndRun",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(s,null);}
+    internal static SweepSim Reload(SweepSim s) {var o=new JsonSerializerOptions{IncludeFields=true};return new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(s.S,o),o),s.M,7);}
+    internal static void End(SweepSim s) {typeof(SweepSim).GetMethod("EndRun",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(s,null);}
     public static void Run()
     {
         count=0;var s=new SweepSim(null,null,7);

@@ -239,10 +239,12 @@ namespace SalvageRun.Orbit.Sim
         public double Pow => ClawDmg * DmgMul * clickMul * awkPow;   // 🔫 awkPow — 각성 한 방                                  // 무기 화력 (소수는 확률로)
         public const double DmgCap = 5e8;                                       // 🛡 10-31 한 방 한도 — 정조준 · 얼음 ×2 가 겹쳐도 int 안 (넘으면 음수 · 피해 1 · 폭발이 체력을 채웠다)
         public static long DbgCapN; public static double DbgRawMax; public static readonly long[] DbgCapF = new long[16];   // 📊 11-15 2차 한 방 한도에 걸린 수 · 가장 큰 날 피해
-        int RoundP(double v) { if (v > DbgRawMax) DbgRawMax = v; if (v >= DmgCap) { DbgCapN++; DbgCapF[Math.Min(15, Math.Max(0, Rank))]++; return (int)DmgCap; } return (int)v + (Rnd() < v - (int)v ? 1 : 0); }
+        int RoundP(double v) { if (v > DbgRawMax) DbgRawMax = v; if (v >= DmgCap) { DbgCapN++; DbgCapF[Math.Min(15, Math.Max(0, Rank))]++; return (int)DmgCap; } return RoundRnd(v); }
+        /// <summary>소수 몫만큼 확률로 올려 정수로 (2.3 → 30% 로 3 · 한 방 피해 공용)</summary>
+        int RoundRnd(double v) => (int)v + (Rnd() < v - (int)v ? 1 : 0);
         public static readonly double[] RankHp = { 1, 1.45, 1.9, 4.32, 4.77, 9.4, 10.4, 20.4, 22.2, 43, 90.7, 187, 386, 784, 1587 };   // 11-15 사장님 「새 행성에서도 잘 부서진다」 — 정비가 열리는 행성에서 체력을 크게 올린다.
         public const double HpCap = int.MaxValue / 8;                         // 🛡 10-26 잔해 체력 한도 — 뒤에서 ×3 (월면 금고 · 광석) 해도 int 안
-        public double HpMul => (M.endless ? 1 + 0.35 * LegacyBill(RouteBill) : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * SkHpK;   // 일반 판은 행성 순위, 무한 궤도는 청구서와 깊이를 기준으로 잔해 체력을 정한다.
+        public double HpMul => (M.endless ? 1 + 0.35 * LegacyBill(RouteBill) : RankHp[Math.Min(RankHp.Length - 1, Rank)]) * Orbits[S.orbit].hp * (Lv("k_route") > 0 ? 1.2 : 1) * EndlessK * SkHpK;   // 일반 판은 행성 순위, 무한 궤도는 청구서와 깊이를 기준으로 잔해 체력을 정한다.
         public int BlastDmg => 2 + (int)Math.Min(DmgCap, Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK)));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
         public static double BlastPowK = 1;
         public double Crit => 0.03 * Up(4) + 0.05 * Lv("c_crit") + Part("crit") + GearCurrentLine("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
@@ -290,7 +292,9 @@ namespace SalvageRun.Orbit.Sim
         public double DiceK(int i) => R == null || Part("dice") <= 0 || R.diceUp < 0 ? 1 : i == R.diceUp ? 2 : i == R.diceDown ? 0.7 : 1;
         /// <summary>🔥 폭주 엔진 — 처음 10초 ×0.7 · 그 뒤 10초마다 +10% (최대 ×2)</summary>
         public double RampK => R == null || Part("rampage") <= 0 ? 1 : Math.Min(2, 1 + 0.1 * Math.Floor(R.t / 10));   // 🔩 11-13 폭주 엔진 대가(처음 10초 ×0.7) 삭제 · 판이 짧아 평균 손해였다
-        public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * SkValK * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val") + GearValueBonus) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
+        public double ValMult => JunkCapMul * ValBase * (1 + 0.06 * Up(5)) * (1 + 0.1 * M.legend) * EndlessK * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * Math.Pow(1.25, Lv("e_val")) * SkValK * Math.Pow(1.3, Cr(1)) * (PlanetMul(Rank) * (1 + (Lv("k_route") > 0 && S.orbit > 0 ? 0.15 : 0) + (S.orbit > 0 ? 0.05 * Lv("i_route") : 0))) * Econ * (1 + Part("val") + GearValueBonus) * (Lv("k_eco") > 0 ? 1.25 : 1) * (1 + 0.08 * Lv("i_eco")) * Math.Pow(1.5, Lv("m_val")) * Math.Pow(1.25, Lv("m_route")) * (FamT(FamMoney) >= 1 ? 1.1 : 1) * (FamT(FamMoney) >= 3 ? 1.2 : 1) * DiceK(1) * (Part("debtor") > 0 ? (S.debt > 0 ? 1.4 : 0.9) : 1);
+        /// <summary>∞ 무한 궤도 층마다 ×1.15 — 잔해 체력 HpMul · 값 ValMult 이 같이 오른다</summary>
+        double EndlessK => M.endless ? Math.Pow(1.15, M.depth) : 1;
         public double CutRate => Math.Max(0.1, (Lv("e_guard") > 0 || Cr(5) > 0 ? 0.2 : 0.3) - Part("cut"));   // 화면에도 이 값 (10-31 부품 몫이 빠진 30% 로 보였다)
         public double Cut => S.debt > 0 ? CutRate : 0;   // 빚이 있으면 판 수입에서 상환액을 뗀다.
     }

@@ -83,7 +83,8 @@ static class Tests
     }
 
     // 한 판 — 조준은 가까운 쓰레기 · 가끔 수동 사격 · 블랙홀
-    static void EndRunNow(SweepSim sim) { var R = sim.R; long t = 0; R.fuel = 0; while (!R.over && ++t < 20000) { sim.Tick(0.05, 480, 300, false, false); while (sim.Events.Count > 0) sim.Events.Dequeue(); } }
+    /// <summary>연료를 비우고 판을 끝까지 돌린다 (시험 공용 · ShopChecks · EndSectorChecks 도 쓴다)</summary>
+    internal static void EndRunNow(SweepSim sim) { var R = sim.R; long t = 0; R.fuel = 0; while (!R.over && ++t < 20000) { sim.Tick(0.05, 480, 300, false, false); while (sim.Events.Count > 0) sim.Events.Dequeue(); } }
     static void PlayRun(SweepSim sim, Random rng, bool clicks)
     {
         sim.StartRun(); var R = sim.R; double ax = 480, ay = 300; long ticks = 0;
@@ -280,7 +281,7 @@ static class Tests
         while (sim.DebugBreakGate()) { }
         if (sim.M.abyssN != a0 + 1 || sim.S.keys < k0 + 2 || !sim.S.endWaive) Fail($"심연 관문 돌파 보상 안 됨 (세트 {sim.M.abyssN} · 코어 +{sim.S.keys - k0} · 면제 {sim.S.endWaive})");
         EndRunNow(sim);
-        for (int i = 0; i < 4 && sim.S.endWaive; i++) { sim.StartRun(); double c0 = sim.S.cash; var R = sim.R; R.fuel = 0; long t = 0; while (!R.over && ++t < 20000) { sim.Tick(0.05, 480, 300, false, false); while (sim.Events.Count > 0) sim.Events.Dequeue(); } if (!sim.S.endWaive && sim.S.cash < c0 - 0.5 && sim.R.Earned <= 0) Fail("유지비 면제인데 돈이 나감"); }
+        for (int i = 0; i < 4 && sim.S.endWaive; i++) { sim.StartRun(); double c0 = sim.S.cash; EndRunNow(sim); if (!sim.S.endWaive && sim.S.cash < c0 - 0.5 && sim.R.Earned <= 0) Fail("유지비 면제인데 돈이 나감"); }
         if (sim.S.endWaive) Fail("유지비 면제가 안 쓰임");
         if (sim.S.endFail || !sim.M.endless) Fail("면제 뒤 무한 궤도가 끝남");
     }

@@ -25,6 +25,23 @@ static class Worth
                 f.SetValue(c, Clone(f.GetValue(o)));
         return c;
     }
+    /// <summary>씨앗 8 봇이 청구서 stages[k] 장째(also 도 참일 때) 정비소에 들어선 상태를 떠 둔다 (Run · Forms 공용)</summary>
+    static List<(int bill, SweepState s, SweepMeta m)> Snaps(int[] stages, Func<SweepSim, bool> also)
+    {
+        var snaps = new List<(int bill, SweepState s, SweepMeta m)>();
+        int si = 0;
+        Program.ShopHook = sim =>
+        {
+            if (si >= stages.Length) return true;
+            if (sim.S.bill >= stages[si] && also(sim)) { snaps.Add((sim.S.bill, (SweepState)Clone(sim.S), (SweepMeta)Clone(sim.M))); si++; }
+            return si >= stages.Length;
+        };
+        Program.RunQuiet(8);
+        Program.ShopHook = null;
+        return snaps;
+    }
+    /// <summary>상태 st 에서 같은 난수 reps 판의 판 벌이 평균</summary>
+    static double AvgEarn(SweepState st, SweepMeta m, int reps) { double t = 0; for (int k = 1; k <= reps; k++) t += PlayOne(Make(st, m, 1000 + k), k); return t / reps; }
     static SweepSim Make(SweepState s, SweepMeta m, int seed)
     {
         var sim = new SweepSim((SweepState)Clone(s), (SweepMeta)Clone(m), seed);
@@ -125,21 +142,12 @@ static class Worth
     public static void Run(int reps)
     {
         int[] stages = { 1, 3, 6, 8 };                                       // 청구서 2장째 · 5장째 · 9장째를 갚으려는 때
-        var snaps = new List<(int bill, SweepState s, SweepMeta m)>();
-        int si = 0;
-        Program.ShopHook = sim =>
-        {
-            if (si >= stages.Length) return true;
-            if (sim.S.bill >= stages[si]) { snaps.Add((sim.S.bill, (SweepState)Clone(sim.S), (SweepMeta)Clone(sim.M))); si++; }
-            return si >= stages.Length;
-        };
-        Program.RunQuiet(8);
-        Program.ShopHook = null;
+        var snaps = Snaps(stages, sim => true);
         Console.WriteLine($"📐 칸 값어치 — 판 {reps}번씩 같은 난수로 비교 · 본전 = 칸 값 ÷ 늘어난 판 벌이 (판 수, 작을수록 좋음)");
         Console.WriteLine("ROW\tstage\tid\tname\tlv\tmax\tcost\tbase\tgain%\tpayback\tnote");
         foreach (var (bill, s, m) in snaps)
         {
-            double Avg(SweepState st) { double t = 0; for (int k = 1; k <= reps; k++) t += PlayOne(Make(st, m, 1000 + k), k); return t / reps; }
+            double Avg(SweepState st) => AvgEarn(st, m, reps);
             double baseE = Avg(s);
             var probe = Make(s, m, 1);
             Console.WriteLine($"## 청구서 {bill + 1}장째 · 판 벌이 {baseE:N0} · 돈 {s.cash:N0} · 행성 {SweepSim.Orbits[probe.MaxOrbit].name}");
@@ -166,20 +174,11 @@ static class Worth
     public static void Forms(int reps)
     {
         int[] stages = { 1, 2, 3, 5, 7 };
-        var snaps = new List<(int bill, SweepState s, SweepMeta m)>();
-        int si = 0;
-        Program.ShopHook = sim =>
-        {
-            if (si >= stages.Length) return true;
-            if (sim.S.bill >= stages[si] && sim.BranchOpen | sim.GeneralChosen) { snaps.Add((sim.S.bill, (SweepState)Clone(sim.S), (SweepMeta)Clone(sim.M))); si++; }
-            return si >= stages.Length;
-        };
-        Program.RunQuiet(8);
-        Program.ShopHook = null;
+        var snaps = Snaps(stages, sim => sim.BranchOpen | sim.GeneralChosen);
         Console.WriteLine("FORM	bill	planet	path	earn	x_vs_main	gateShot");
         foreach (var (bill, s, m) in snaps)
         {
-            double Avg(SweepState st) { double t = 0; for (int k = 1; k <= reps; k++) t += PlayOne(Make(st, m, 1000 + k), k); return t / reps; }
+            double Avg(SweepState st) => AvgEarn(st, m, reps);
             SweepState Strip() { var c = (SweepState)Clone(s); c.genPick = false; for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.IsGeneralCombat(SweepSim.Nodes[i].id) || SweepSim.IsMainGunNode(SweepSim.Nodes[i].id)) c.lv[i] = 0; c.lv[SweepSim.NodeAt("t_main")] = 1; return c; }
             var probe = Make(s, m, 1); string pl = SweepSim.Orbits[probe.MaxOrbit].name;
             Console.WriteLine($"RAD	{bill + 1}	{pl}	c_rad={s.lv[SweepSim.NodeAt("c_rad")]}	ClawR={probe.ClawR:0}	laserHalfW={probe.LzHalfW:0}	pulseR={probe.ClawR:0}");

@@ -79,7 +79,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     r.markJ = best; HopFrom = d; HopTo = best;
                     Emit(SwEv.Beam, d.x, d.y, 0, 0, null, best.x, best.y);
-                    foreach (var dr in r.drones) dr.cd = Math.Min(dr.cd, 0.1);
+                    DronesReact(r);
                 }
             }
         }
@@ -135,9 +135,11 @@ namespace SalvageRun.Orbit.Sim
             }
             if (best == null) return null;
             r.markJ = best;
-            foreach (var dr in r.drones) dr.cd = Math.Min(dr.cd, 0.1);       // 찍자마자 드론이 반응
+            DronesReact(r);       // 찍자마자 드론이 반응
             return best;
         }
+        /// <summary>표식이 새로 찍히면 드론이 곧바로 쏜다 (찍기 · 이어 붙기 두 곳)</summary>
+        static void DronesReact(SweepRun r) { foreach (var dr in r.drones) dr.cd = Math.Min(dr.cd, 0.1); }
         /// <summary>보조 무기 확률 사격의 중심 — 표식이 있으면 그 잔해 (60% 는 표식 그 자체, 나머지는 둘레)</summary>
         bool MarkProc(out double tx, out double ty)
         {

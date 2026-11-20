@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit.Sim
             if (!R.clean && R.Earned > 0) S.runAvg = S.runAvg <= 0 ? R.Earned : S.runAvg * 0.6 + R.Earned * 0.4;   // 💰 가게 값 기준
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
             S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
-            if (Rank == Frontier) foreach (var g in r.junk) if (g.sig == GateSig && !g.dead && GateReady) r.gateEndHp += g.hp;
+            if (Rank == Frontier) r.gateEndHp = GateHpAdd(r, r.gateEndHp);
             if (!AbyssRun && !M.endless && S.gateMax > 0 && ++S.gateFails > (Frontier == 1 ? 8 : GateCrackAfter) && (Frontier == 1 && S.bill >= 1 || Frontier >= PassedGateFrom)) { S.gateMax = Math.Max(1, S.gateMax * GateCrackK); S.gateLines = 0; }   // 11-20 달 관문 반복 실패는 8판 뒤 균열 · 다른 행성 규칙 유지
             PurchaseOptions(out r.affordableEnd, out r.cheapestEnd);
             AdvanceExpedition(r);
