@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit
             {
                 Lbl(new Rect(x, y0 + 30, w, 20), Loc.T("<size=12><color=#7fcfe0>할부 완납</color></size>"), label);
                 Lbl(new Rect(x, y0 + 52, w, 20), Loc.T("<size=11><color=#7fcfe0>남은 빚</color></size>"), label);
-                Lbl(new Rect(x, y0 + 68, w, 36), "<size=28><b><color=#ffb3a8>" + KNum.Fmt(S.debt) + "</color></b></size>", label);
+                Lbl(new Rect(x, y0 + 68, w, 40), Fit("<b><color=#ffb3a8>" + KNum.Fmt(S.debt) + "</color></b>", 28, w, label, 14), label);
                 Lbl(new Rect(x, y0 + 110, w, 40), "<size=11><color=#bff4ff>" + (sim.CampaignWorkComplete ? Loc.T("다 갚으면 청산 출동") : (Loc.En ? "Reach the last planet" : "마지막 행성 도착 필요")) + "</color></size>", label);
                 GUI.color = Color.white;
                 if (HoloBtn(new Rect(x, y0 + 196, w, 30), Loc.T("대출 창구 ▸"), Holo, true, fl)) loanOpen = true;

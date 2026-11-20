@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
             SkInk = new Color(0.9f, 0.92f, 0.96f), SkDim = new Color(0.514f, 0.565f, 0.659f), SkBox = new Color(0.039f, 0.055f, 0.094f), SkCanEdge = new Color(0.353f, 0.416f, 0.549f),
             SkLowBtn = new Color(0.145f, 0.184f, 0.278f), SkTabBg = new Color(0.078f, 0.11f, 0.18f);
         static readonly string[] SkTabHex = { "5fd0ff", "ffb547", "7cf29c", "b28cff", "ffcf5a", "5fd0ff" };
-        const string HInk = "e6ebf5", HDim = "8390a8", HAmber = "ffb547", HGold = "ffcf5a", HDark = "1a1405";
+        const string HInk = "e6ebf5", HDim = "b4bfd0", HAmber = "ffb547", HGold = "ffcf5a", HDark = "1a1405";
         static readonly string[] SkStHex = { "f5b653", "a9b4c6", "bda1df", "8ba1bc", "b4ad96", "83c7ac" };   // 구매 가능 · 돈 부족 · 코어 부족 · 행성 잠금 · 부모 잠금 · 완료 (전체 스킬 목록 표시)
         static readonly string[] SkStKo = { "구매 가능", "돈 부족", "코어 부족", "행성 잠금", "부모 잠금", "완료" };
         static Color SkStCol(CSt s) { ColorUtility.TryParseHtmlString("#" + SkStHex[(int)s], out var c); return c; }
@@ -429,7 +429,7 @@ namespace SalvageRun.Orbit
                 SkFill(new Rect(b.x, b.yMax - 3, b.width, 3), act ? SkTabCol(t) : SkLine);
                 if (skFocus == 0 && act && skKeyMode) Frame(new Rect(b.x - 3, b.y - 3, b.width + 6, b.height + 6), Color.white, 2);
                 string nm = Loc.T(SweepSim.CardTabKo[t]);
-                string nhex = act || hov && open ? HInk : open ? "a9b4c6" : "5d6880";
+                string nhex = act || hov && open ? HInk : open ? "a9b4c6" : "91a2bb";
                 float bw = 0; string bt = nBuy.ToString();
                 if (nBuy > 0) bw = Mathf.Max(22, SkW(bt, 13, true) + 12);
                 float lockW = open ? 0 : 14; bool corner = bw > 0 && SkW(nm, 15) + bw + 6 + 14 + lockW > b.width;   // 🧾 11-20 할부 덩어리 자리만큼 탭이 좁아짐 — 이름이 안 들어가면 수는 오른쪽 위 모서리로
@@ -441,7 +441,7 @@ namespace SalvageRun.Orbit
                 if (bw > 0)
                 {   // 지금 살 수 있는 수 — 작은 금색 점
                     float cw0 = Mathf.Max(16, SkW(bt, 11, true) + 8);
-                    var br = corner ? new Rect(b.xMax - cw0 + 4, b.y - 6, cw0, 16) : new Rect(x, b.center.y - 11, bw, 20); SkFill(br, SkGold);
+                    var br = corner ? new Rect(b.xMax - cw0 - 4, b.y + 2, cw0, 20) : new Rect(x, b.center.y - 11, bw, 20); SkFill(br, SkGold);
                     Lbl(new Rect(br.x, br.y, br.width, br.height), "<size=" + (corner ? 11 : 13) + "><b>" + Col(HDark, bt) + "</b></size>", skC);
                 }
                 if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) { SkSetTab(t); skFocus = 0; OrbitSfx.Play("tick", 0.45f); }
@@ -478,12 +478,12 @@ namespace SalvageRun.Orbit
                 y += 28;
             }
             else { Lbl(new Rect(x, y, w, 22), "<size=15><b>" + Col(HInk, Loc.T("현재 빌드")) + "</b></size>", skL); y += 28; }
-            Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("주포")), skL); y += 20;
+            Lbl(new Rect(x, y, w, 23), Col(HDim, Loc.T("주포")), skL); y += 24;
             if (gear)
             {
                 var gm = sim.GearMain;
                 y = SkSlot(x, y, w, gm != null ? GName(gm) + (gm.enhance > 0 ? " +" + gm.enhance : "") : Loc.T("기본 빔"), gm != null ? RarHex(gm.rarity) : "ffdf95", true) + 5;
-                Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("보조 무기") + " " + sim.OwnedWeapons + "/" + sim.WeaponMax), skL); y += 20;
+                Lbl(new Rect(x, y, w, 23), Col(HDim, Loc.T("보조 무기") + " " + sim.OwnedWeapons + "/" + sim.WeaponMax), skL); y += 24;
                 for (int q = 1; q <= 3; q++)
                 {
                     var gi = sim.GearAt(q);
@@ -495,14 +495,14 @@ namespace SalvageRun.Orbit
                 int fs = sim.FormShip; string fn = fs >= 2 ? SkNodeName(SweepSim.NodeAt(SweepSim.FormNode[fs])) : Loc.T("기본 빔");
                 y = SkSlot(x, y, w, fn, "ffdf95", true) + 5;
                 var own = new List<int>(); for (int k = 1; k < SweepSim.WeaponNode.Length; k++) if (sim.WeaponOwned(k)) own.Add(k);
-                Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("보조 무기") + " " + own.Count + "/3"), skL); y += 20;
+                Lbl(new Rect(x, y, w, 23), Col(HDim, Loc.T("보조 무기") + " " + own.Count + "/3"), skL); y += 24;
                 for (int q = 0; q < 3; q++)
                     y = q < own.Count ? SkSlot(x, y, w, SkNodeName(SweepSim.NodeAt(SweepSim.WeaponNode[own[q]])), "c8d3e0", true) : SkSlot(x, y, w, q < sim.WeaponMax ? Loc.T("비어 있음") : Loc.T("다음 행성"), "7d8ba0", false);
             }
             y += 5;
             if (sim.StrangeMax > 0)
             {   // 🌌 특수 칸 3 — 한 줄에 하나 (이름이 잘리지 않게)
-                Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("특수 칸") + " " + sim.OwnedStrange + "/" + sim.StrangeMax), skL); y += 20;
+                Lbl(new Rect(x, y, w, 23), Col(HDim, Loc.T("특수 칸") + " " + sim.OwnedStrange + "/" + sim.StrangeMax), skL); y += 24;
                 for (int q = 0; q < 3; q++)
                 {
                     bool has = sim.StrangeOwned(q), open = q < sim.StrangeMax;
@@ -512,7 +512,7 @@ namespace SalvageRun.Orbit
                 y += 5;
             }
             int pn = 0; for (int q = 0; q < 5; q++) if (gear ? sim.GearAt(4 + q) != null : S.parts[q] >= 0) pn++;
-            Lbl(new Rect(x, y, w, 18), Col(HDim, Loc.T("부품") + " " + pn + "/5"), skL); y += 21;
+            Lbl(new Rect(x, y, w, 23), Col(HDim, Loc.T("부품") + " " + pn + "/5"), skL); y += 25;
             float pw = (w - 4 * 4) / 5;
             for (int q = 0; q < 5; q++)
             {
@@ -535,8 +535,8 @@ namespace SalvageRun.Orbit
             double inv = System.Math.Max(0, S.cash - reserve);
             float my = r.yMax - 76;
             SkFill(new Rect(x, my, w, 1), SkLine); my += 8;
-            skInvestR = new Rect(r.x + 2, my - 4, r.width - 4, 50);
-            void Row(string k, string v, string hex) { string kk = Col(HDim, k); float kw = skL.CalcSize(new GUIContent(kk)).x; Lbl(new Rect(x, my, w, 20), kk, skL); Lbl(new Rect(x + kw + 4, my, w - kw - 4, 20), Fit(Col(hex, v), 14, w - kw - 4, skR, 13), skR); my += 21; }
+            skInvestR = new Rect(r.x + 2, my - 4, r.width - 4, 70);
+            void Row(string k, string v, string hex) { string kk = Col(HDim, k); float kw = skL.CalcSize(new GUIContent(kk)).x; float vw = Mathf.Max(30, w - kw - 6); string vv = v; while (vv.Length > 1 && skR.CalcSize(new GUIContent("<size=10>" + vv + "…</size>")).x > vw) vv = vv.Substring(0, vv.Length - 1); if (vv != v) vv += "…"; Lbl(new Rect(x, my, kw + 2, 22), kk, skL); Lbl(new Rect(x + kw + 4, my, vw, 22), Fit(Col(hex, vv), 14, vw, skR, 10), skR); my += 22; }
             Row(Loc.T("할부 예약액"), KNum.ShortDec(reserve), "d0a580");
             Row(Loc.T("투자 가능액"), KNum.ShortDec(inv), HInk);
             Row(Loc.T("코어"), S.keys.ToString(), "d8ccff");
@@ -547,11 +547,11 @@ namespace SalvageRun.Orbit
         {
             SkLists(skTab);
             bool hasNext = skNextBuf.Count > 0, hasOwn = skOwnBuf.Count > 0;
-            float nextH = hasNext ? 114 : 0, ownH = hasOwn ? 32 : 0;
+            float nextH = hasNext ? 134 : 0, ownH = hasOwn ? 32 : 0;
             var gridR = new Rect(r.x, r.y, r.width, r.height - nextH - ownH);
             SkGrid(gridR, modal);
             if (hasOwn) SkOwned(new Rect(r.x, gridR.yMax + 2, r.width, 28));
-            if (hasNext) SkNext(new Rect(r.x, r.yMax - 110, r.width, 110));
+            if (hasNext) SkNext(new Rect(r.x, r.yMax - 130, r.width, 130));
         }
         const float SkTop = 14;   // 격자 위 여백 — 추천 띠가 걸친다
         void SkGrid(Rect r, bool modal)
@@ -575,7 +575,8 @@ namespace SalvageRun.Orbit
             }
             for (int i = 0; i < list.Count; i++)
             {
-                var c = list[i]; var cr = new Rect(pad + (i % cols) * (cw + gap), SkTop - sy + (i / cols) * (ch + gap), cw, ch);
+                var c = list[i]; float sparseY = list.Count <= cols ? Mathf.Max(0, (r.height - ch - SkTop) * 0.35f) : 0;
+                var cr = new Rect(pad + (i % cols) * (cw + gap), SkTop + sparseY - sy + (i / cols) * (ch + gap), cw, ch);
                 skCardRects.Add((c, cr));
                 skCardScr[c] = new Rect(r.x + cr.x, r.y + cr.y, cr.width, cr.height);
                 if (cr.yMax + 6 < 0 || cr.y - 14 > r.height) continue;
@@ -668,7 +669,7 @@ namespace SalvageRun.Orbit
             }
             else
             {
-                Lbl(new Rect(nx, y0 - 3, nw + 4, 38), "<b>" + Col(nhex, SkWrapN(nm, 14, nw, 2, true)) + "</b>", skL);
+                Lbl(new Rect(nx, y0 - 3, nw + 4, 44), "<b>" + Col(nhex, SkWrapN(nm, 14, nw, 2, true)) + "</b>", skL);
                 GUI.color = Color.white; SkLvMark(x, y0 + 38, lv, mx, tcol, Mathf.Max(a, 0.55f), w);
                 fy = y0 + 49;
             }
@@ -753,7 +754,7 @@ namespace SalvageRun.Orbit
             SkFill(new Rect(r.x + 6, r.y, r.width - 16, 1), SkLine);
             string t = "<b>" + Col(HInk, Loc.T("다음 행성에서 열림")) + "</b>" + (skNextBuf.Count > 3 ? "   " + Col(HDim, string.Format(Loc.T("외 {0}장"), skNextBuf.Count - 3)) : "");
             Lbl(new Rect(r.x + 6, r.y + 6, r.width, 20), t, skL);
-            float gap = 12, bw = (r.width - 16 - gap * 2) / 3, by = r.y + 28, bh = 82;
+            float gap = 12, bw = (r.width - 16 - gap * 2) / 3, by = r.y + 28, bh = 100;
             for (int i = 0; i < Mathf.Min(3, skNextBuf.Count); i++)
             {
                 var c = skNextBuf[i]; var (st, n) = SkState(c);
@@ -761,12 +762,12 @@ namespace SalvageRun.Orbit
                 SkFill(b, new Color(SkPanel.r, SkPanel.g, SkPanel.b, 0.8f)); SkDash(b, new Color(0.24f, 0.31f, 0.43f));
                 SkIcon(new Rect(b.x + 10, b.y + 10, 30, 30), c, n, SkLine, 0.55f);
                 float tx = b.x + 50, tw = b.xMax - tx - 8;
-                Lbl(new Rect(tx, b.y + 3, tw + 4, 20), Fit("<b>" + Col("aab4c4", SkTitle(c)) + "</b>", 15, tw, skL, 13), skL);
+                Lbl(new Rect(tx, b.y + 3, tw + 4, 25), Fit("<b>" + Col(HInk, SkTitle(c)) + "</b>", 15, tw, skL, 12), skL);
                 string fx = SkFxBody(c, n, tw, 2);
-                Lbl(new Rect(tx, b.y + 21, tw + 4, 38), Col(HDim, fx), skL);
+                Lbl(new Rect(tx, b.y + 28, tw + 4, 43), Col(HDim, fx), skL);
                 string why = SkWhy(c, st, n);
                 Padlock(new Vector2(tx + 1, b.yMax - 16), 1.2f, SkAmber);
-                Lbl(new Rect(tx + 15, b.yMax - 20, tw - 11, 20), Fit(Col(HAmber, why), 14, tw - 15, skL, 13), skL);
+                Lbl(new Rect(tx + 15, b.yMax - 24, tw - 11, 24), Fit(Col(HAmber, why), 14, tw - 15, skL, 12), skL);
             }
         }
         void SkGo(Card c)
@@ -821,8 +822,8 @@ namespace SalvageRun.Orbit
             else
             {
                 string loc = Col(HDim, Loc.T("현재 위치")) + " " + Col(HInk, SweepSim.ZoneName[sim.ZoneOpen]);
-                if (sim.HasGate) loc += sim.GateReady ? "  " + Col("3a4a5e", "|") + "  " + Col("ffb36b", sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + "%") + " " + Col(HDim, Loc.T("부수면") + " " + sim.NextName) : "  " + Col("3a4a5e", "|") + "  " + Col("ffb36b", sim.GateLockReason);
-                if (mid.width > 40) Marquee(new Rect(mid.x, r.y + 7, mid.width, 22), "<size=14>" + loc + "</size>", 14, label);
+                string progress = sim.HasGate ? sim.GateReady ? Col(HAmber, sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + "%") + "  " + Col(HDim, Loc.T("부수면") + " " + sim.NextName) : Col(HAmber, sim.GateLockReason) : "";
+                if (mid.width > 40) { Marquee(new Rect(mid.x, r.y + (progress.Length > 0 ? 1 : 7), mid.width, 16), "<size=11>" + loc + "</size>", 11, label); if (progress.Length > 0) Marquee(new Rect(mid.x, r.y + 17, mid.width, 16), "<size=11>" + progress + "</size>", 11, label); }
             }
             string gw = due ? Loc.T("납부 먼저") : sim.M.cleanReady ? Loc.T("청산") : Loc.T("출동");
             bool gh = !modal && skGoR.Contains(Event.current.mousePosition);

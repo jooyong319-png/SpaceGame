@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
                 : Col(lv >= 1 ? hx : HDim, string.Format(Loc.T("{0}차 할부"), S.bill + 1)) + " " + Col(lv >= 1 ? hx : HInk, "<b>" + BlNum(sim.BillLeft) + "</b>") + Col(lv >= 1 ? hx : HDim, " · " + (S.overdue ? Loc.T("납부일") : BlRuns(sim.BillRunsLeft)));
             string l2 = !done && lv >= 1 && sh > 0 ? "<b>" + Col(hx, string.Format(Loc.T("모자람 {0}"), BlNum(sh))) + "</b>" : "";
             var textBox = new Rect(tx, r.y, tw, r.height);
-            if (l2.Length > 0) { var a = new Rect(tx, r.y + 3, tw + 4, 18); var b = new Rect(tx, r.y + 20, tw + 4, 18); string t1 = Fit(l1, 13, tw, skL, 10), t2 = Fit(l2, 12, tw, skL, 10); Lbl(a, t1, skL); ProbeIn(textBox, a, t1, skL); Lbl(b, t2, skL); ProbeIn(textBox, b, t2, skL); }
+            if (l2.Length > 0) { var a = new Rect(tx, r.y, tw + 4, 23); var b = new Rect(tx, r.y + 20, tw + 4, 23); string t1 = Fit(l1, 13, tw, skL, 10), t2 = Fit(l2, 12, tw, skL, 10); Lbl(a, t1, skL); ProbeIn(textBox, a, t1, skL); Lbl(b, t2, skL); ProbeIn(textBox, b, t2, skL); }
             else { var a = new Rect(tx, r.y, tw + 4, r.height); string t = Fit(l1, 14, tw, skLM, 10); Lbl(a, t, skLM); ProbeIn(textBox, a, t, skLM); }
             if (!done)
             {
@@ -130,7 +130,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(x, y + 5, cw, 20), "<size=12>" + Col(HDim, Loc.T("언제든 조금씩")) + "</size>", skR);
             y += 34;
             // 지분 6칸 · 대출 n/3
-            Lbl(new Rect(x, y, 220, 18), "<size=13>" + Col(HInk, Loc.T("우주선 지분") + " " + S.bill + "/6") + "</size>", skL);
+            Lbl(new Rect(x, y, 220, 23), "<size=13>" + Col(HInk, Loc.T("우주선 지분") + " " + S.bill + "/6") + "</size>", skL);
             BlSlots(new Rect(x, y + 21, 0, 15), 30, 15, 5, S.bill, (float)((full - left) / full), -1, 0, false);
             {
                 float dx = x + cw;
@@ -142,7 +142,7 @@ namespace SalvageRun.Orbit
             y += 46;
             // 남은 금액 · 막대
             Lbl(new Rect(x, y + 8, cw, 20), "<size=14>" + Col(HDim, Loc.T("남은 금액")) + "</size>", skL);
-            Lbl(new Rect(x, y, cw, 34), Fit("<b>" + Col(HInk, BlNum(left)) + "</b>", 28, cw - 120, skR, 16), skR);
+            Lbl(new Rect(x, y, cw, 40), Fit("<b>" + Col(HInk, BlNum(left)) + "</b>", 28, cw - 120, skR, 16), skR);
             y += 38;
             var bar = new Rect(x, y, cw, 10); SkRect(bar, SkBox, SkLine, 1);
             float pPaid = (float)((full - left) / full), pNew = (float)(billAmt / full);
@@ -186,9 +186,9 @@ namespace SalvageRun.Orbit
             }
             // 납부 금액 · 미리 보기
             Lbl(new Rect(x, y + 6, cw, 20), "<size=14>" + Col(HDim, Loc.T("납부 금액")) + "</size>", skL);
-            Lbl(new Rect(x, y, cw, 30), Fit("<b>" + Col(HGold, BlNum(billAmt)) + "</b>", 24, cw - 120, skR, 14), skR);
+            Lbl(new Rect(x, y, cw, 36), Fit("<b>" + Col(HGold, BlNum(billAmt)) + "</b>", 24, cw - 120, skR, 14), skR);
             y += 34;
-            void Row(string k, double v, string hex) { Lbl(new Rect(x, y, cw, 18), "<size=13>" + Col(HDim, k) + "</size>", skL); Lbl(new Rect(x, y, cw, 18), "<size=13>" + Col(hex, BlNum(v)) + "</size>", skR); y += 20; }
+            void Row(string k, double v, string hex) { Lbl(new Rect(x, y, cw, 23), "<size=13>" + Col(HDim, k) + "</size>", skL); Lbl(new Rect(x, y, cw, 23), "<size=13>" + Col(hex, BlNum(v)) + "</size>", skR); y += 23; }
             Row(Loc.T("보유 돈"), S.cash, HInk);
             Row(Loc.T("내고 남는 돈"), S.cash - billAmt, HInk);
             Row(Loc.T("남는 할부 금액"), left - billAmt, left - billAmt <= 0.5 ? HGold : HInk);

@@ -314,7 +314,7 @@ namespace SalvageRun.Orbit
             string cnt = string.Format(Loc.T("{0}회"), cntN);
             bool can = sim.S.cash >= price && price > 0, hv = !modal && can && b.Contains(Event.current.mousePosition);
             SkRect(b, can ? (hv ? new Color(1f, 0.8f, 0.45f) : SkAmber) : new Color(0, 0, 0, 0), can ? SkAmber : SkLine, 2);
-            string hx = can ? HDark : "56607a";
+            string hx = can ? HDark : HDim;
             string pt = KNum.ShortDec(price);
             string t = "<size=20><b>" + Col(hx, cnt) + "</b></size>   <size=20><b>" + Col(hx, pt) + "</b></size>";
             Lbl(b, Fit(t, 20, b.width - 16, skC, 11), skC);

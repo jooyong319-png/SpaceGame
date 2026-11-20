@@ -21,10 +21,10 @@ namespace SalvageRun.Orbit
                 int k = tickI % (nh + 2);
                 line = k < nh ? Loc.TC(sim.M.news[sim.M.news.Count - 1 - k].head) : SweepSim.World[(tickI * 7) % SweepSim.World.Length];
             }
-            float y = RefH - 22;
+            float y = RefH - 28;
             float x = sim.R.over ? ox + 14 : 14;
-            if (breaking) { string bk = Loc.T("<color=#ffffff>속보</color>"); float bw = Mathf.Max(34, center.CalcSize(new GUIContent(bk)).x + 8); GUI.DrawTexture(new Rect(x, y + 2, bw, 15), texRed); Lbl(new Rect(x, y, bw, 18), bk, center); x += bw + 6; }   // 🌐 영어 Breaking 은 딱지보다 넓다
-            Lbl(new Rect(x, y, 700, 18), Loc.T("궤도일보 · ") + line, dim);
+            if (breaking) { string bk = Loc.T("<color=#ffffff>속보</color>"); float bw = Mathf.Max(34, center.CalcSize(new GUIContent(bk)).x + 8); GUI.DrawTexture(new Rect(x, y + 2, bw, 21), texRed); Lbl(new Rect(x, y, bw, 24), bk, center); x += bw + 6; }   // 🌐 영어 Breaking 은 딱지보다 넓다
+            Lbl(new Rect(x, y, 700, 24), Loc.T("궤도일보 · ") + line, dim);
         }
 
         void News()

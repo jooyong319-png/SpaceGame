@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit
 
             // 위 — 돈 (창 위 가운데)
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
-            { var cs = bigC ?? (bigC = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter }); string nv = KNum.Fmt(shown); float nw = cs.CalcSize(new GUIContent(nv)).x, x0 = ox + 480 - (nw + 24) / 2; OrbIco(x0, 8); Lbl(new Rect(x0 + 24, 2, nw + 4, 28), nv, cs); }   // 10-08 프레임마다 새로 만들던 것
+            { var cs = bigC ?? (bigC = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter }); string nv = KNum.Fmt(shown); float nw = cs.CalcSize(new GUIContent(nv)).x, x0 = ox + 480 - (nw + 24) / 2; OrbIco(x0, 8); Lbl(new Rect(x0 + 24, 0, nw + 4, 34), nv, cs); }   // 10-08 프레임마다 새로 만들던 것
             big.fontSize = 20;
             CreditScreen = new Vector2((ox + 480) * scale, Screen.height - (16 + oy) * scale);   // 화면 좌표(아래가 0) — 위쪽 돈 자리 (예전엔 위아래가 뒤집혀 아래로 갔다)
             // 창 안 — 납부 완료 알림
@@ -183,8 +183,8 @@ namespace SalvageRun.Orbit
                 string word = due ? Loc.T("납부 먼저") : M.cleanReady ? Loc.T("청산") : Loc.T("출동");
                 Lbl(new Rect(cxm - fw / 2, fy + 2, fw, fh - 4), "<size=" + (due ? 20 : 28) + "><b><color=" + (due ? "#6a655e" : Th.btnInk) + ">" + word + "</color></b></size>", center);
                 if (sim.S.bill == SweepSim.Bills.Length - 1 && !sim.M.cleanReady && BillLevel(out double shortage) > 0 && shortage > 0)
-                {   var wr = new Rect(cxm - 96, fy0 - 40, 192, 30); GUI.color = new Color(0.05f, 0.03f, 0.04f, 0.82f); GUI.DrawTexture(wr, Texture2D.whiteTexture); GUI.color = Color.white;   // 11-20 출동 단추 위 · 복권 칸과 안 겹치게
-                    Lbl(wr, Fit("<size=20><b>" + Col(HRed, string.Format(Loc.T("모자람 예상 {0}"), BlNum(shortage))) + "</b></size>", 20, 184, center, 13), center); }
+                {   var wr = new Rect(cxm - 152, fy0 - 40, 304, 32); GUI.color = new Color(0.05f, 0.03f, 0.04f, 0.82f); GUI.DrawTexture(wr, Texture2D.whiteTexture); GUI.color = Color.white;   // 11-20 출동 단추 위 · 복권 칸과 안 겹치게
+                    Lbl(wr, Fit("<b>" + Col(HRed, string.Format(Loc.T("모자람 예상 {0}"), BlNum(shortage))) + "</b>", 20, wr.width - 10, center, 12), center); }
                 if (Bt(hit, GUIContent.none, GUIStyle.none) && paidT < 2.4f) Go();
                 if (!due && sim.S.runs == 0 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && tutId == null && !DlgOn)
                 {   // 🚀 11-08 사장님 「정비소 튜토 끝나면 출발 눌러서 출발하게 유도」 — 첫 출동 전까지 단추 위에 통통 튀는 화살표 · 처음 뜰 때 소리 한 번
@@ -192,7 +192,7 @@ namespace SalvageRun.Orbit
                     float bob = reduceMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) * 12f, ay = fy - 46 - bob;
                     GUI.color = SweepGame.Amber; for (int q = 0; q < 6; q++) GUI.DrawTexture(new Rect(cxm - 14 + q * 2.5f, ay + q * 3, 28 - q * 5, 3), white);   // ▼ 도트 화살표
                     GUI.color = Color.white;
-                    Lbl(new Rect(cxm - 120, ay - 30, 240, 26), "<size=16><b><color=#ffdf95>" + Loc.T("눌러서 첫 출동!") + "</color></b></size>", center);
+                    Lbl(new Rect(cxm - 140, ay - 30, 280, 28), "<size=16><b><color=#ffdf95>" + Loc.T("눌러서 첫 출동!") + "</color></b></size>", center);
                 }
             }
 
@@ -204,7 +204,7 @@ namespace SalvageRun.Orbit
             if (due || sim.S.runs < 3 && sim.M.company <= 1)   // 안내 줄은 처음 세 판 · 납부일만 (정돈 13) · 11-09 안 보일 땐 글을 만들지도 않는다
             {
                 string tip = due ? "<color=" + (dueNag > 0 ? "#ff9b8f" : "#b8a89a") + Loc.T(">납부일: 왼쪽 홀로그램 할부 판에서 납부 · 대출 · 또는 파산</color>") : Loc.T("Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 ") + Mathf.RoundToInt((float)(sim.Widen - 1) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
-                Lbl(new Rect(ox + 200, 570 - 3, 560, 26), "<size=12>" + tip + "</size>", center);
+                Lbl(new Rect(ox + 170, 567, 620, 29), Fit(tip, 12, 616, center, 10), center);
             }
         }
 

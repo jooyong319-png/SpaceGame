@@ -88,11 +88,11 @@ namespace SalvageRun.Orbit
         {
             GWorkList(); var cur = GWorkSel(_ => true);
             var gr = new Rect(body.x, body.y, 400, body.height); gGridR = gr;
-            GGrid(gr, gList, 5, 84, modal, 4, (it, cr) => GItemTile(cr, it, it == cur, false, GEquipped(it) ? Loc.T("장착") : null, false, true));
+            GGrid(gr, gList, 4, GWorkTile, modal, 4, (it, cr) => GItemTile(cr, it, it == cur, false, GEquipped(it) ? Loc.T("장착") : null, false, true));
             if (cur == null) return;
             float ax = body.x + 416, aw = body.xMax - ax, t = GfxT; string fk = gfxItem == cur ? gfxKind : null;
             bool max = cur.enhance >= 10, top = cur.rarity >= 3;
-            float cw = 226, ch = 296, gap = 46;
+            float cw = 226, ch = 314, gap = 46;
             bool next = !(max && top);
             float tot = next ? cw * 2 + gap : cw, cx = ax + (aw - tot) / 2, cy = body.y + 8;
             var r1 = new Rect(cx, cy, cw, ch);
@@ -131,11 +131,11 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(ax, cy + ch + 4, aw, 40), "<size=30><b>" + rt + "</b></size>", skC); GUI.color = Color.white;
             }
             // 확률 · 단추
-            float yb = body.yMax - 76;
+            float yb = body.yMax - 84;
             int pct = max ? 100 : Mathf.RoundToInt((float)SweepSim.GearEnhanceOdds[Mathf.Clamp(cur.enhance, 0, 9)] * 100);
             string pc = pct >= 90 ? UpHex.TrimStart('#') : pct >= 60 ? HAmber : HRed;
-            if (next) Lbl(new Rect(ax, yb, aw / 2 - 20, 70), "<size=64><b>" + Col(pc, pct + "%") + "</b></size>", new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight });
-            var b = new Rect(ax + aw / 2 + 4, yb + 8, 250, 56);
+            if (next) Lbl(new Rect(ax, yb, aw / 2 - 20, 82), "<size=64><b>" + Col(pc, pct + "%") + "</b></size>", new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight });
+            var b = new Rect(ax + aw / 2 + 4, yb + 12, 250, 56);
             if (!next) { b.x = ax + (aw - 250) / 2; GBtn(b, Loc.T("최대"), 0, modal, () => { }, 20); return; }
             if (max) GPriceBtn(b, Loc.T("돌파"), sim.GearBreakPrice(cur), true, true, modal, () =>
             {
@@ -160,7 +160,7 @@ namespace SalvageRun.Orbit
             if (S.gearReforgeId != 0) { gearSel = S.gearReforgeId; rfLine = S.gearReforgeLine; if (rfPhase == 0) rfPhase = 2; rfNewV = S.gearReforgeValue; }
             var cur = GWorkSel(it => it.lines.Count > 0);
             var gr = new Rect(body.x, body.y, 400, body.height); gGridR = gr;
-            GGrid(gr, gList, 5, 84, modal, 5, (it, cr) => GItemTile(cr, it, it == cur, it.lines.Count == 0, GEquipped(it) ? Loc.T("장착") : null, false, true));
+            GGrid(gr, gList, 4, GWorkTile, modal, 5, (it, cr) => GItemTile(cr, it, it == cur, it.lines.Count == 0, GEquipped(it) ? Loc.T("장착") : null, false, true));
             if (cur == null) { var er = new Rect(body.x + 416, body.y + 8, 300, 100); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(HDim, Loc.T("효과 줄 있는 장비 없음")), skC); return; }
             if (rfLine >= cur.lines.Count) rfLine = -1;
             float t = Time.unscaledTime - rfT0;
@@ -180,7 +180,7 @@ namespace SalvageRun.Orbit
             if (rfPhase == 0 && !modal && ev.type == EventType.MouseDown && ev.button == 0)
                 for (int i = 0; i < gLineR.Count; i++) if (gLineR[i].Contains(ev.mousePosition)) { rfLine = i; OrbitSfx.Play("tick", 0.45f); ev.Use(); break; }
             if (rfPhase == 0) for (int i = 0; i < gLineR.Count; i++) if (i != rfLine && gLineR[i].Contains(ev.mousePosition)) Frame(gLineR[i], SkLine, 1);
-            if (cur.rarity == 3) Lbl(new Rect(mx, cr0.yMax + 8, cw, 18), "<size=12>" + Col("6b7890", Loc.T("고유 효과는 재련 불가")) + "</size>", skC);
+            if (cur.rarity == 3) Lbl(new Rect(mx, cr0.yMax + 8, cw, 23), "<size=12>" + Col(HDim, Loc.T("고유 효과는 재련 불가")) + "</size>", skC);
             // 오른쪽
             float rx = cr0.xMax + 22, rw = body.xMax - rx, y = body.y + 8;
             if (rfPhase == 2 && rfLine >= 0)
@@ -232,17 +232,17 @@ namespace SalvageRun.Orbit
             if (gfxKind == "fuse") { GFuseFx(body); return; }
             GWorkList();
             var gr = new Rect(body.x, body.y, 560, body.height); gGridR = gr;
-            GGrid(gr, gList, 7, 80, modal, 6, (it, cr) =>
+            GGrid(gr, gList, 5, GWorkTile, modal, 6, (it, cr) =>
             {
                 bool inn = fuseIds.Contains(it.id), ok = FuseCanAdd(it);
                 GItemTile(cr, it, false, !inn && !ok, GEquipped(it) ? Loc.T("장착") : it.locked ? Loc.T("잠금") : null, false, true, 1);
-                if (inn) { SkFill(cr, new Color(0.02f, 0.03f, 0.05f, 0.72f)); SkDash(cr, SkGold); var tg = new Rect(cr.center.x - 24, cr.y + 4, 48, 18); SkFill(tg, SkGold); Lbl(tg, "<size=12><b>" + Col(HDark, Loc.T("재료")) + "</b></size>", skC); }
+                if (inn) { SkFill(cr, new Color(0.02f, 0.03f, 0.05f, 0.72f)); SkDash(cr, SkGold); var tg = new Rect(cr.center.x - 30, cr.y + 4, 60, 22); SkFill(tg, SkGold); Lbl(tg, Fit("<b>" + Col(HDark, Loc.T("재료")) + "</b>", GSmallSize, tg.width - 4, skC, 9), skC); }
             });
             float rx = body.x + 576, rw = body.xMax - rx, y = body.y;
             var mats = new List<GearItem>(); foreach (int id in fuseIds) mats.Add(sim.GearById(id));
             int n = mats.Count, rar = n > 0 ? mats[0].rarity : -1;
             // 틀 다섯
-            float sw = (rw - 4 * 8) / 5, sh = 80; gFuseDropR = new Rect(rx - 8, y - 8, rw + 16, sh + 16);
+            float sw = (rw - 4 * 8) / 5, sh = 96; gFuseDropR = new Rect(rx - 8, y - 8, rw + 16, sh + 16);
             bool drag = gDragId != 0;
             for (int i = 0; i < 5; i++)
             {
@@ -267,7 +267,7 @@ namespace SalvageRun.Orbit
             }
             int pct = rar < 0 ? 0 : Mathf.RoundToInt((float)sim.GearFusionChance(rar, n) * 100);
             string ph = pct <= 0 ? "2c3a5a" : RarHex(Mathf.Min(3, rar + 1));
-            Lbl(new Rect(rx, y, rw, 110), "<size=96><b>" + Col(ph, pct + "%") + "</b></size>", skC); y += 112;
+            Lbl(new Rect(rx, y, rw, 120), "<size=96><b>" + Col(ph, pct + "%") + "</b></size>", skC); y += 120;
             if (rar >= 0 && n >= 3)
             {
                 Lbl(new Rect(rx, y, rw, 22), "<size=14>" + Col(HDim, string.Format(Loc.T("실패 · 같은 등급 {0}개"), 1)) + "</size>", skC);
@@ -276,10 +276,10 @@ namespace SalvageRun.Orbit
             if (rar >= 0)
             {   // 보정 — 실패할수록 오름
                 int fails = Mathf.Clamp(sim.S.gearFusionFails[Mathf.Clamp(rar, 0, 2)], 0, 99);
-                Lbl(new Rect(rx, y, 50, 18), "<size=13>" + Col(HDim, Loc.T("보정")) + "</size>", skL);
+                Lbl(new Rect(rx, y, 50, 23), "<size=13>" + Col(HDim, Loc.T("보정")) + "</size>", skL);
                 float bx = rx + 54, bw = rw - 54 - 56, segW = (bw - 5 * 4) / 6;
                 for (int i = 0; i < 6; i++) { var sr = new Rect(bx + i * (segW + 4), y + 3, segW, 12); SkRect(sr, i < fails ? SkGold : SkBox, i < fails ? SkGold : SkLine, 1); }
-                Lbl(new Rect(rx, y, rw, 18), "<size=13><b>" + Col(HGold, fails > 0 ? "+" + fails * 10 + "%" : "") + "</b></size>", skR);
+                Lbl(new Rect(rx, y, rw, 23), "<size=13><b>" + Col(HGold, fails > 0 ? "+" + fails * 10 + "%" : "") + "</b></size>", skR);
             }
             y += 30;
             if (n > 0)
