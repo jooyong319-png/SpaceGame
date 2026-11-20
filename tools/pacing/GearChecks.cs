@@ -10,6 +10,9 @@ static class GearChecks
         var a = new SweepSim(null, null, 714);
         if (a.GearMain == null || a.GearMain.kind >= 6 || a.S.gearV != 1) fail("새 회사의 주포 장비");
         if (a.GearUnequip(0)) fail("주포 빈 칸 허용");
+        var third = new SweepSim(null, null, 29); third.S.runs = 2; third.StartRun();
+        while (!third.R.over) third.Tick(.1, 600, 360, true, false);
+        if (third.LastGearRunDrops.Count != 1 || third.LastGearRunDrops[0].rarity > 1 || third.LastGearRunDrops[0].kind != third.GearMain.kind && third.LastGearRunDrops[0].kind < SweepSim.GearPartFirst) fail("3번째 판 주포·부품 드롭 보장");
         var sub = a.GearCreate(6, 3); a.GearReceive(sub);
         if (a.GearEquip(sub.id, 1)) fail("달 전 보조 칸 장착");
         a.S.planets |= 1 << SweepSim.OrbitOrder[1];

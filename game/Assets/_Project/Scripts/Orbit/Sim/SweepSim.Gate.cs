@@ -111,7 +111,7 @@ namespace SalvageRun.Orbit.Sim
                 Mark("first_gate");                                             // 📍 진행 기록
                 S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys += GateCores; S.gateStage = true; S.gateFails = 0;
                 QueueSalvage();
-                if (S.gearV > 0) GearReward(1);
+                if (S.gearV > 0) GearReward(1, -1, "gear_gate");
                 if (PlanetNode[next] != null) { int pn = NodeIx[PlanetNode[next]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; }
                 PlanetOpen(next);
                 GearLateMainSupply(next);

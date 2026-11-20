@@ -59,6 +59,7 @@ namespace SalvageRun.Orbit
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
             resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             resultGearDrop = sim.LastGearRunDrops.Count > 0 ? sim.LastGearRunDrops[0] : null;
+            if (resultGearDrop != null) gResultShown.Add(resultGearDrop.id);
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
             if (!sim.M.flags.Contains("hint_claw")) sim.M.flags.Add("hint_claw");

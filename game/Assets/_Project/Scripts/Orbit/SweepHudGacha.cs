@@ -10,8 +10,10 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         List<GearItem> gdItems; float[] gdOpenAt; float gdT0, gdAllNext; bool gdBox, gdAll; string gdTitle;
-        int gSeenMax = -1; SweepSim gSeenSim; int gChoiceHover = -1; bool starterMainUp;
-        bool ChoiceUp => sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !BillUp && !OfferUp && !loanOpen && !newsOpen && !settingsOpen;
+        int gSeenMax = -1; SweepSim gSeenSim; int gChoiceHover = -1; bool starterMainUp, gStorageAfterChoice;
+        readonly HashSet<int> gResultShown = new HashSet<int>();
+        bool GRewardPending { get { if (sim?.S.gear == null) return false; foreach (var it in sim.S.gear) if (it.id > gSeenMax && !gResultShown.Contains(it.id)) return true; foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && !gResultShown.Contains(it.id)) return true; return false; } }
+        bool ChoiceUp => sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && gdItems == null && !GRewardPending && !BillUp && !OfferUp && !loanOpen && !newsOpen && !settingsOpen;
         bool StarterMainVisible => starterMainUp && sim.S.hired && !hireOpen && openT < 0;
         public bool GearOverlayUp => sim != null && (gdItems != null || ChoiceUp || StarterMainVisible);
         int GMaxId() { int m = 0; foreach (var it in sim.S.gear) m = Mathf.Max(m, it.id); foreach (var it in sim.S.gearInbox) m = Mathf.Max(m, it.id); return m; }
@@ -36,9 +38,14 @@ namespace SalvageRun.Orbit
         bool GDealAllOpen { get { if (gdItems == null) return true; foreach (var t in gdOpenAt) if (t < 0) return false; return true; } }
         void GDealClose()
         {
+            int tab = gdItems != null && gdItems.Count > 0 ? gdItems[0].kind < SweepSim.GearSubFirst ? 0 : gdItems[0].kind < SweepSim.GearPartFirst ? 1 : gdItems[0].kind - SweepSim.GearPartFirst + 2 : gearTab;
             gdItems = null; gdAll = false;
-            if (sim.S.gearInbox.Count > 0 && GearWorkshop) { if (flow != 3) GoFlow(3); GearOpenWin(); gearMode = 6; }
+            gearTab = tab;
+            if (GRewardPending) return;
+            if (sim.S.gearChoices.Count > 0) { gStorageAfterChoice = true; return; }
+            GOpenStorage();
         }
+        void GOpenStorage() { if (flow != 3) GoFlow(3); GearOpenWin(gearTab); gearMode = 0; }
         void GOverlayKey()
         {
             if (gdItems != null)
@@ -54,14 +61,14 @@ namespace SalvageRun.Orbit
         void GearWatch()
         {
             if (sim == null || sim.S.gear == null) return;
-            if (gSeenSim != sim) { gSeenSim = sim; gSeenMax = GMaxId(); return; }
-            if (!sim.R.over || flow < 2 || flow == 1 || sim.M.careerOpen || sim.M.won || gdItems != null || ChoiceUp || starterMainUp || OfferUp || BillUp || loanOpen || newsOpen || settingsOpen || dlgId != null) return;
+            if (gSeenSim != sim) { gSeenSim = sim; gSeenMax = GMaxId(); gResultShown.Clear(); if (resultGearDrop != null) gResultShown.Add(resultGearDrop.id); return; }
+            if (!sim.R.over || flow < 2 || flow == 1 || sim.M.careerOpen || sim.M.won || gdItems != null || starterMainUp || OfferUp || BillUp || loanOpen || newsOpen || settingsOpen || dlgId != null) return;
             int m = GMaxId(); if (m <= gSeenMax) return;
-            var got = new List<GearItem>();
-            foreach (var it in sim.S.gear) if (it.id > gSeenMax && it != resultGearDrop) got.Add(it);
-            foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && it != resultGearDrop) got.Add(it);
-            gSeenMax = m;
-            if (got.Count > 0) { GDealStart(got, Loc.T("새 장비"), false); OrbitSfx.Play("supply", 0.7f); }
+            GearItem next = null;
+            foreach (var it in sim.S.gear) if (it.id > gSeenMax && !gResultShown.Contains(it.id) && (next == null || it.id < next.id)) next = it;
+            foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && !gResultShown.Contains(it.id) && (next == null || it.id < next.id)) next = it;
+            gSeenMax = next?.id ?? m;
+            if (next != null) { GDealStart(new List<GearItem> { next }, Loc.T("새 장비"), false); OrbitSfx.Play("supply", 0.7f); }
         }
         void GearOverlay()
         {
@@ -213,7 +220,7 @@ namespace SalvageRun.Orbit
             {   // 하나 — 바로 끼기
                 var it = gdItems[0]; int ts = GTargetSlot(it); bool can = ts >= 0 && GSlotOpen(ts);
                 var b1 = new Rect(cx - 226, 540, 220, 42); var b2 = new Rect(cx + 6, 540, 220, 42);
-                GBtn(b1, GCounter(it) != null ? Loc.T("교체") : Loc.T("끼기"), can ? 3 : 0, false, () => { if (sim.GearEquip(it.id, ts)) { OrbitSfx.Play("buy", 0.8f); GSave(); } gdItems = null; }, 18);
+                GBtn(b1, GCounter(it) != null ? Loc.T("교체") : Loc.T("끼기"), can ? 3 : 0, false, () => { if (sim.GearEquip(it.id, ts)) { OrbitSfx.Play("buy", 0.8f); GSave(); } GDealClose(); }, 18);
                 GBtn(b2, Loc.T("보관함으로"), 1, false, () => GDealClose(), 18);
                 return;
             }
@@ -241,7 +248,7 @@ namespace SalvageRun.Orbit
                 if (Bt(new Rect(r.x, r.y, r.width, b.yMax - r.y), GUIContent.none, GUIStyle.none))
                 {
                     int id = it.id;
-                    if (sim.GearChoose(id)) { gSeenMax = GMaxId(); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); GSave(); }
+                    if (sim.GearChoose(id)) { gSeenMax = GMaxId(); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); GSave(); if (gStorageAfterChoice) { gStorageAfterChoice = false; GOpenStorage(); } }
                     return;
                 }
             }

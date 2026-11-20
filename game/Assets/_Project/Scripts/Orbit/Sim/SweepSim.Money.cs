@@ -153,7 +153,7 @@ namespace SalvageRun.Orbit.Sim
         }
         string FreePart()
         {   // 가게 진열대 부품 하나 (없으면 일반 · 희귀 중 하나) — 제 칸에 끼운다
-            if (S.gearV > 0) { GearReward(0, GearPartFirst + (int)(((long)gearStartSeed + S.runs * 7L) % 5)); return Loc.T("부품") + Loc.T(" 무료"); }
+            if (S.gearV > 0) { GearReward(0, GearPartFirst + (int)(((long)gearStartSeed + S.runs * 7L) % 5), "gear_scratch"); return Loc.T("부품") + Loc.T(" 무료"); }
             var pick = new List<int>();
             if (S.shop != null) for (int q = 0; q < S.shop.Count; q++) { int id = S.shop[q]; if (id >= 0 && id < Parts.Defs.Length && !ShopSold(q)) pick.Add(id); }   // 11-15 산 칸은 빼고
             bool shelf = pick.Count > 0;
@@ -278,7 +278,7 @@ namespace SalvageRun.Orbit.Sim
             if (S.gearV > 0)
             {
                 var item = GearCreate(GearPartFirst + Parts.Defs[got].slot, Parts.Defs[got].rar);
-                item.template = got; GearReceive(item); S.offer.Clear(); OpenSalvage(); return true;
+                item.template = got; GearReceive(item); Audit("gear_offer"); S.offer.Clear(); OpenSalvage(); return true;
             }
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             int slot = Parts.Defs[got].slot, old = S.parts[slot];

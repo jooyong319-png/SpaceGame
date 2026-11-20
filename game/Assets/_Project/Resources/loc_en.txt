@@ -3677,6 +3677,7 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 보관함 가득	Storage full
 보관함 가득 · 넘친 장비는 대기	Storage full · excess Gear queued
 보관함으로	To Storage
+판 드롭	Run drop
 보급 상자	Supply Crate
 보정	Bonus
 보조 무기 칸	Sub Weapon slots

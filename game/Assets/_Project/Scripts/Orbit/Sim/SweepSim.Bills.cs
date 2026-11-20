@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit.Sim
             var b = Bills[S.bill];
             S.creditPending += b.credit;
             S.bill++; Audit("bill_finished");                                              // Physical rewards come from regional salvage.
-            if (S.gearV > 0) GearReward(1);
+            if (S.gearV > 0) GearReward(1, -1, "gear_bill");
             S.overdue = false; S.overRuns = 0; S.billAmount = -1;
             S.billDue = S.bill < Bills.Length ? Bills[S.bill].due + Lv("e_talk") : 0;
             string nid = S.bill < BillNews.Length ? BillNews[S.bill] : null;

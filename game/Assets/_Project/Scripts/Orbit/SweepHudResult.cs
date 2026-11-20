@@ -138,7 +138,7 @@ namespace SalvageRun.Orbit
             // 연체가 이어져 사실상 못 갚는 벽 — 아래에 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
             bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
             var RT = new Rect(cx + 10, 132, 410, stuck ? 120 : 282);           // 10-17 사장님 「다음 청구서 판 필요?」 → 빼고 피해 판을 아래까지
-            Panel2(RT, resultGearDrop != null ? Loc.T("새 장비") : Loc.T("이번 판 피해 · 출처별"));
+            Panel2(RT, resultGearDrop != null ? Loc.T("판 드롭") : Loc.T("이번 판 피해 · 출처별"));
             if (resultGearDrop != null)
             {
                 SkStyles();

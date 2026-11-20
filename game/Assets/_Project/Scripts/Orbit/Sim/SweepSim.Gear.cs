@@ -246,7 +246,7 @@ namespace SalvageRun.Orbit.Sim
         public List<GearItem> GearDraw(int count, bool merchant = false)
         {
             if (!GearWorkshopOpen || R == null || !R.over || GearBoxPrice(count, merchant) <= 0 || merchant && (!ShopOpen || S.gearMerchantUsed) || S.cash < GearBoxPrice(count, merchant)) return null;
-            double price = GearBoxPrice(count, merchant); S.cash -= price; Spend.shop += price; Audit("gear_box", -price, count.ToString());
+            double price = GearBoxPrice(count, merchant); S.cash -= price; Spend.shop += price; Audit(merchant ? "gear_merchant" : "gear_box", -price, count.ToString());
             if (merchant) S.gearMerchantUsed = true;
             var result = new List<GearItem>();
             for (int i = 0; i < count; i++) { int kind = GearRandom(GearNames.Length); int rarity = GearRollRarity(); result.Add(GearCreate(kind, rarity)); }
@@ -262,6 +262,7 @@ namespace SalvageRun.Orbit.Sim
             if (!GearWorkshopOpen || price <= 0 || S.cash < price) return null;
             S.cash -= price; Spend.shop += price; bool success = GearRand() < GearEnhanceOdds[item.enhance];
             if (success) item.enhance++;
+            Audit("gear_enhance", -price, item.id.ToString());
             return success;
         }
         public double GearBreakPrice(GearItem item) => item == null || item.enhance < 10 || item.rarity >= 3 ? 0 : GearBreakK * GearCashBase * Math.Pow(1 + item.rarity, GearBreakPow);
@@ -307,6 +308,7 @@ namespace SalvageRun.Orbit.Sim
             S.gearFusionFails[rarity] = success ? 0 : S.gearFusionFails[rarity] + 1;
             int resultKind = same ? group == 0 ? GearRandom(6) : group == 1 ? GearSubFirst + GearRandom(7) : group + 11 : GearRandom(GearNames.Length);
             var result = GearCreate(resultKind, rarity + (success ? 1 : 0)); GearReceive(result);
+            Audit("gear_fuse", 0, rarity.ToString());
             return result;
         }
         public double GearScrapValue(GearItem item) => item == null ? 0 : GearCashBase * (0.05 + 0.04 * item.rarity) * (0.7 + 0.03 * item.level);
@@ -353,6 +355,7 @@ namespace SalvageRun.Orbit.Sim
                 return false;
             }
             S.gearChoices.Clear();
+            Audit("gear_choice", 0, chosen.id.ToString());
             return true;
         }
         public void GearLateMainSupply(int orbit)
@@ -360,24 +363,30 @@ namespace SalvageRun.Orbit.Sim
             if (S.gearV <= 0 || orbit != OKuiper && orbit != OOort) return;
             int rarity = GearRand() < 0.35 ? 3 : 2;
             GearReceive(GearCreate(GearMain?.kind ?? GearRandom(GearMainCount), rarity));
+            Audit("gear_supply");
         }
         public bool GearChooseStarterMain(int kind)
         {
             if (S.runs != 0 || kind < 0 || kind >= 6 || S.gear == null || S.gear.Count != 1 || GearMain == null || GearMain.rarity != 0) return false;
             S.gear.Remove(GearMain);
             var item = GearCreate(kind, 0, 1); GearReceive(item); GearEquip(item.id, 0);
+            Audit("gear_starter");
             return true;
         }
-        public void GearReward(int minRarity = 0, int forcedKind = -1)
+        public void GearReward(int minRarity = 0, int forcedKind = -1, string source = null)
         {
             int rarity = Math.Max(minRarity, GearRollRarity());
             GearReceive(GearCreate(forcedKind >= 0 ? forcedKind : GearRandom(GearNames.Length), rarity));
+            if (source != null) Audit(source);
         }
         void GearTryRunDrop(double chance)
         {
             if (S.gearV <= 0 || R == null || R.clean || M.endless || S.gearDrops.Count >= GearDropMax) return;   // 11-20 판마다 GearDropMax 개까지 (전: 항해 중 다시 깨는 지난 관문마다 굴려 판마다 여러 개 · 합성 재료가 넘침)
             if (GearRand() >= chance && S.gearDropMiss < 8) return;
-            var item = GearCreate(GearRandom(GearNames.Length), S.gearDropMiss >= 8 ? Math.Max(2, GearRollRarity()) : GearRollRarity());
+            int kind = GearRandom(GearNames.Length);
+            int rarity = S.gearDropMiss >= 8 ? Math.Max(2, GearRollRarity()) : GearRollRarity();
+            if (M.company == 1 && S.runs == 3) { uint u = unchecked((uint)S.gearSeed); kind = (u & 1) == 0 ? GearMain?.kind ?? 0 : GearPartFirst + (int)(u % 5); rarity = Math.Min(1, rarity); }
+            var item = GearCreate(kind, rarity);
             S.gearDrops.Add(item);
             S.gearDropMiss = 0;
         }
@@ -385,7 +394,15 @@ namespace SalvageRun.Orbit.Sim
         {
             if (S.gearV <= 0) return;
             LastGearRunDrops.Clear();
+            if (M.company == 1 && S.runs == 3 && S.gearDrops.Count == 0 && !R.clean && !M.endless)
+            {
+                int savedSeed = S.gearSeed; uint u = unchecked((uint)savedSeed);
+                int kind = (u & 1) == 0 ? GearMain?.kind ?? 0 : GearPartFirst + (int)(u % 5);
+                S.gearDrops.Add(GearCreate(kind, (u >> 3) % 4 == 0 ? 1 : 0));
+                S.gearSeed = savedSeed;
+            }
             if (S.gearDrops.Count == 0) S.gearDropMiss++; else foreach (var item in S.gearDrops) GearReceive(item);
+            if (S.gearDrops.Count > 0) Audit("gear_drop", 0, S.gearDrops.Count.ToString());
             LastGearRunDrops.AddRange(S.gearDrops);
             S.gearDrops.Clear();
         }
