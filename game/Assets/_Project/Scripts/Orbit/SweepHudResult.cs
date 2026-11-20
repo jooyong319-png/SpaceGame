@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
 
 
         // ── 결산 화면 — Bills Must Be Paid 결산 틀 (사장님이 보여 주신 화면): 제목 · 왼쪽 성적과 합계 · 오른쪽 부순 것 · 다음 해금 · 아래 버튼 셋
-        float resultAt, flyT; double gained;   // 10-31 돈 칸이 판 끝 값을 들고 있어 결산에서 청구서를 내도 안 줄었다 → 지금 돈을 읽는다
+        float resultAt, flyT; double gained; GearItem resultGearDrop;   // 10-31 돈 칸이 판 끝 값을 들고 있어 결산에서 청구서를 내도 안 줄었다 → 지금 돈을 읽는다
         class Flyer { public Vector2 a, b; public float t; public string txt; }
         readonly List<Flyer> flyers = new List<Flyer>();
 
@@ -138,8 +138,14 @@ namespace SalvageRun.Orbit
             // 연체가 이어져 사실상 못 갚는 벽 — 아래에 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
             bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
             var RT = new Rect(cx + 10, 132, 410, stuck ? 120 : 282);           // 10-17 사장님 「다음 청구서 판 필요?」 → 빼고 피해 판을 아래까지
-            Panel2(RT, Loc.T("이번 판 피해 · 출처별"));
-            DmgChart(RT, R, tally);
+            Panel2(RT, resultGearDrop != null ? Loc.T("새 장비") : Loc.T("이번 판 피해 · 출처별"));
+            if (resultGearDrop != null)
+            {
+                SkStyles();
+                if (stuck) GItemTile(new Rect(RT.center.x - 55, RT.y + 25, 110, 90), resultGearDrop, false, false, null, false, true);
+                else GCard(new Rect(RT.center.x - 82, RT.y + 35, 164, 226), resultGearDrop, null);
+            }
+            else DmgChart(RT, R, tally);
             var RB = new Rect(cx + 10, 270, 410, 120);
             if (stuck)
             {

@@ -58,6 +58,7 @@ namespace SalvageRun.Orbit
             bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1; postRun = true;   // 🧭 11-07 결과 → 증권 → 정비고 → 조종실
             if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
             resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
+            resultGearDrop = sim.LastGearRunDrops.Count > 0 ? sim.LastGearRunDrops[0] : null;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
             if (!sim.M.flags.Contains("hint_claw")) sim.M.flags.Add("hint_claw");
@@ -195,7 +196,7 @@ namespace SalvageRun.Orbit
                 if (lottoOpen) LottoWin();
                 if (hireOpen) HireWin();
                 OfferWin();                                                      // 🎁 스테이지 보상
-                GearWatch(); GearOverlay();                                      // 11-20 새 장비 카드 · 상자 깔기 · 보조 칸 셋 중 하나 (SweepHudGacha.cs)
+                GearWatch(); GearOverlay(); GSaveWarning();                     // 11-20 새 장비 카드 · 상자 깔기 · 보조 칸 셋 중 하나 (SweepHudGacha.cs)
                 FamWatch();                                                      // 🧬 계열 단계 알림
                 BillFxDraw();                                                    // 🧾 11-20 완납 도장 · 6차 우주선
             }

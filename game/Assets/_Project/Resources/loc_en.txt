@@ -3738,3 +3738,6 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 관통 · 묵직한 한 발	Piercing · Heavy hit
 연쇄 번개	Chain lightning
 추적 · 폭발 범위	Homing · Blast radius
+저장 실패	Save failed
+실패 · 같은 등급 {0}개	Failure · {0} same-rarity Gear
+모자람 예상 {0}	Expected shortfall {0}

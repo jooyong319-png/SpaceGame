@@ -114,6 +114,7 @@ namespace SalvageRun.Orbit.Sim
                 if (S.gearV > 0) GearReward(1);
                 if (PlanetNode[next] != null) { int pn = NodeIx[PlanetNode[next]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; }
                 PlanetOpen(next);
+                GearLateMainSupply(next);
                 if (S.gearV > 0) GearOpenChoice();
                 Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 개방 · 코어 +2 · 인양품 +1"));
                 Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 개방"));

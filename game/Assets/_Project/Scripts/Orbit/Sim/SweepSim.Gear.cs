@@ -155,7 +155,7 @@ namespace SalvageRun.Orbit.Sim
             if (item == null || slot < 0 || slot >= 9 || item.kind < 6 && slot != 0 || item.kind >= 6 && item.kind < 13 && (slot < 1 || slot > WeaponMax) || item.kind >= 13 && slot != item.kind - 9) return false;
             if (item.kind >= 6 && item.kind < 13) for (int s = 1; s <= 3; s++) if (s != slot && GearAt(s)?.kind == item.kind) return false;
             var old = GearAt(slot);
-            if (carryEnhance && old != null && old != item && old.enhance > 0)
+            if (carryEnhance && old != null && old != item && old.enhance > 0 && old.enhance - 2 > item.enhance)
             {
                 item.enhance = Math.Max(item.enhance, Math.Max(0, old.enhance - 2));
                 old.enhance = 0;
@@ -214,15 +214,20 @@ namespace SalvageRun.Orbit.Sim
             }
             return slot == item.kind - 9;
         }
-        public double GearUpgradeOver(GearItem item)   // 보관함 「더 셈」 표시: 같은 자리에 낀 것보다 점수가 얼마나 높은지 (보조는 낀 것 중 가장 약한 것과 비교 · 빈 칸이면 점수 그대로)
+        public double GearUpgradeOver(GearItem item)
         {
             if (item == null || Array.IndexOf(S.gearEquipped, item.id) >= 0) return 0;
-            if (item.kind < GearSubFirst) return GearScore(item) - GearScore(GearMain);
+            if (item.kind < GearSubFirst)
+            {
+                if (GearMain == null) return 0;
+                double form = Math.Min(1, Math.Max(0, (ZoneOpen - 2) / 6.0));
+                double power = GearBase(item) * (1 + GearLineSum(item, "dmg")) * (1 + (GearFormK[item.kind] - 1) * form);
+                return power - GearMainPower;
+            }
             if (item.kind >= GearPartFirst) return GearScore(item) - GearScore(GearAt(item.kind - 9));
             var same = GearSub(GearSubWeapon[item.kind - GearSubFirst]);
             if (same != null) return GearScore(item) - GearScore(same);
-            double weakest = double.MaxValue; for (int s = 1; s <= WeaponMax; s++) weakest = Math.Min(weakest, GearScore(GearAt(s)));
-            return weakest == double.MaxValue ? 0 : GearScore(item) - weakest;
+            return 0;
         }
         public double GearCashBase => Math.Max(50, Math.Max(S.runAvg, ShopBase)) * GearPriceK;
         public double GearBoxPrice(int count, bool merchant = false) => merchant && count != 1 || count != 1 && count != 5 && count != 10 ? 0 : GearCashBase * (merchant ? 0.4 : count == 1 ? 0.55 : count == 5 ? 2.6 : 5);
@@ -325,6 +330,11 @@ namespace SalvageRun.Orbit.Sim
             if (OwnedWeapons >= WeaponMax) { S.gearChoiceAt = WeaponMax; return false; }
             S.gearChoiceAt = WeaponMax;
             var used = new HashSet<int>();
+            for (int slot = 1; slot <= 3; slot++)
+            {
+                var equipped = GearAt(slot);
+                if (equipped != null && equipped.kind >= GearSubFirst && equipped.kind < GearPartFirst) used.Add(equipped.kind - GearSubFirst);
+            }
             for (int n = 0; n < 3; n++) { int k; do { k = GearRandom(7); } while (!used.Add(k)); S.gearChoices.Add(GearCreate(GearSubFirst + k, 1)); }
             return true;
         }
@@ -332,9 +342,24 @@ namespace SalvageRun.Orbit.Sim
         {
             GearItem chosen = null; foreach (var item in S.gearChoices) if (item.id == id) chosen = item;
             if (chosen == null) return false;
-            GearReceive(chosen); S.gearChoices.Clear();
-            for (int slot = 1; slot <= WeaponMax; slot++) if (GearAt(slot) == null) { GearEquip(id, slot); break; }
+            int target = -1;
+            for (int slot = 1; slot <= WeaponMax; slot++) if (GearAt(slot) == null && GearFits(chosen, slot)) { target = slot; break; }
+            if (target < 0) return false;
+            GearReceive(chosen);
+            if (!GearEquip(id, target))
+            {
+                S.gear.Remove(chosen);
+                S.gearInbox.Remove(chosen);
+                return false;
+            }
+            S.gearChoices.Clear();
             return true;
+        }
+        public void GearLateMainSupply(int orbit)
+        {
+            if (S.gearV <= 0 || orbit != OKuiper && orbit != OOort) return;
+            int rarity = GearRand() < 0.35 ? 3 : 2;
+            GearReceive(GearCreate(GearRandom(GearMainCount), rarity));
         }
         public bool GearChooseStarterMain(int kind)
         {
@@ -359,9 +384,12 @@ namespace SalvageRun.Orbit.Sim
         void GearSettleRunDrops()
         {
             if (S.gearV <= 0) return;
+            LastGearRunDrops.Clear();
             if (S.gearDrops.Count == 0) S.gearDropMiss++; else foreach (var item in S.gearDrops) GearReceive(item);
+            LastGearRunDrops.AddRange(S.gearDrops);
             S.gearDrops.Clear();
         }
+        public readonly List<GearItem> LastGearRunDrops = new List<GearItem>();
         double GearLineSum(GearItem item, string key)
         {
             if (item == null) return 0;

@@ -83,13 +83,6 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(new Rect(c.x - r, c.y - r, r * 2, r * 2), tex);
             GUI.color = Color.white;
         }
-        void GFlash(float t, float at, float len = 1.0f)
-        {
-            float k = (t - at) / len; if (k < 0 || k > 1 || reduceMotion) return;
-            float a = k < 0.12f ? k / 0.12f * 0.45f : 0.45f * (1 - (k - 0.12f) / 0.88f);
-            GUI.color = new Color(1f, 0.95f, 0.78f, a); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white;
-        }
-
         // ───────────────────────── 강화 · 돌파
         void GForgeEnhance(Rect body, bool modal)
         {
@@ -104,11 +97,11 @@ namespace SalvageRun.Orbit
             float tot = next ? cw * 2 + gap : cw, cx = ax + (aw - tot) / 2, cy = body.y + 8;
             var r1 = new Rect(cx, cy, cw, ch);
             if (fk == "fail" && t > 0.75f && t < 1.3f && !reduceMotion) { float q = (t - 0.75f) / 0.55f; r1.x += Mathf.Sin(q * 40) * 6 * (1 - q); }
-            if (fk == "break") GRays(r1.center, SkGold, Mathf.Clamp01((t - 0.3f) / 0.4f) * Mathf.Clamp01((2.6f - t) / 0.6f));
-            if (fk == "ok") GSparks(r1.center, SkGold, (t - 0.7f) / 1.0f, 18, 180);
-            if (fk == "break") GSparks(r1.center, SkGold, (t - 0.6f) / 1.1f, 26, 240, 7);
-            GCard(r1, cur, null);
+            if (fk == "break") GRays(r1.center, SkGold, 0.35f * Mathf.Clamp01((t - 0.3f) / 0.4f) * Mathf.Clamp01((2.2f - t) / 0.4f), 108);
+            if (fk == "ok") GSparks(new Vector2(r1.center.x, r1.y + r1.height * 0.65f), SkGold, (t - 0.7f) / 1.0f, 12, 80);
+            if (fk == "break") GSparks(new Vector2(r1.center.x, r1.y + r1.height * 0.65f), SkGold, (t - 0.6f) / 1.1f, 16, 95, 7);
             if (fk == "ok" || fk == "break") GAbsorb(r1, SkGold, t); else if (fk == "fail") GAbsorb(r1, BlRed, t);
+            GCard(r1, cur, null);
             if (fk == "fail" && t > 0.75f && t < 1.7f)
             {   // 금 — 빨간 선이 잠깐
                 float a = t < 0.95f ? (t - 0.75f) / 0.2f : 1 - (t - 0.95f) / 0.75f;
@@ -120,10 +113,9 @@ namespace SalvageRun.Orbit
                 float q = (t - 0.7f) / 0.9f, s = q < 0.35f ? Mathf.Lerp(0.4f, 1.8f, q / 0.35f) : Mathf.Lerp(1.8f, 1f, Mathf.Clamp01((q - 0.35f) / 0.3f));
                 float a = q < 0.8f ? 1 : 1 - (q - 0.8f) / 0.2f;
                 string pt = "<size=" + Mathf.RoundToInt(44 * s) + "><b>" + Col(HGold, "+" + cur.enhance) + "</b></size>";
-                var pc0 = new Vector2(r1.x + r1.width * 0.26f, r1.y + r1.height * 0.2f);
+                var pc0 = new Vector2(r1.x + r1.width * 0.5f, r1.y + r1.height * 0.64f);
                 GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(pc0.x - 80, pc0.y - 50, 160, 100), pt, skC); GUI.color = Color.white;
             }
-            if (fk == "break") GFlash(t, 0.55f, 0.9f);
             if (next)
             {
                 Lbl(new Rect(r1.xMax, cy + ch / 2 - 20, gap, 40), "<size=24>" + Col(HDim, "▶") + "</size>", skC);
@@ -276,6 +268,11 @@ namespace SalvageRun.Orbit
             int pct = rar < 0 ? 0 : Mathf.RoundToInt((float)sim.GearFusionChance(rar, n) * 100);
             string ph = pct <= 0 ? "2c3a5a" : RarHex(Mathf.Min(3, rar + 1));
             Lbl(new Rect(rx, y, rw, 110), "<size=96><b>" + Col(ph, pct + "%") + "</b></size>", skC); y += 112;
+            if (rar >= 0 && n >= 3)
+            {
+                Lbl(new Rect(rx, y, rw, 22), "<size=14>" + Col(HDim, string.Format(Loc.T("실패 · 같은 등급 {0}개"), 1)) + "</size>", skC);
+                y += 24;
+            }
             if (rar >= 0)
             {   // 보정 — 실패할수록 오름
                 int fails = Mathf.Clamp(sim.S.gearFusionFails[Mathf.Clamp(rar, 0, 2)], 0, 99);
@@ -310,7 +307,7 @@ namespace SalvageRun.Orbit
             var c = new Vector2(body.center.x, body.y + body.height * 0.46f);
             bool leg = gfxOk && res.rarity == 3; var rc = gfxOk ? RarCol[res.rarity] : new Color(0.6f, 0.64f, 0.7f);
             SkFill(new Rect(body.x - 4, body.y - 4, body.width + 8, body.height + 8), new Color(0.02f, 0.03f, 0.05f, 0.85f));
-            if (leg) GRays(c, SkGold, Mathf.Clamp01((t - 2.15f) / 0.6f), 560);
+            if (leg && t > 2.15f && t < 2.85f) GRays(c, SkGold, 0.28f * Mathf.Clamp01((t - 2.15f) / 0.15f) * Mathf.Clamp01((2.85f - t) / 0.35f), 105);
             int n = gfxMats.Count;
             for (int i = 0; i < n; i++)
             {
@@ -330,9 +327,9 @@ namespace SalvageRun.Orbit
                 for (float yy = lr.y + 4; yy < lr.yMax - 4; yy += 8) SkFill(new Rect(lr.x + 3, yy, lr.width - 6, 3), new Color(0.09f, 0.13f, 0.23f, a));
                 Frame(lr, new Color(rc.r, rc.g, rc.b, a), 3);
             }
-            if (gfxOk && t > 2.15f && t < 2.95f) GRing(c, res.rarity, (t - 2.15f) / 0.8f, leg ? 520 : 300);
-            if (gfxOk) GSparks(c, rc, (t - 2.15f) / 1.2f, leg ? 32 : res.rarity == 2 ? 18 : 10, leg ? 300 : 200, 7);
-            if (leg) { GFlash(t, 2.15f, 1.1f); if (t > 2.15f && t < 2.2f) game.shake = Mathf.Max(game.shake, 0.15f); }
+            if (gfxOk && t > 2.15f && t < 2.95f) GRing(c, res.rarity, (t - 2.15f) / 0.8f, leg ? 150 : 120, 0.45f);
+            if (gfxOk) GSparks(c, rc, (t - 2.15f) / 1.2f, leg ? 14 : res.rarity == 2 ? 12 : 8, leg ? 105 : 90, 5);
+            if (leg && t > 2.15f && t < 2.2f) game.shake = Mathf.Max(game.shake, 0.08f);
             if (t > 2.15f)
             {
                 float q = Mathf.Clamp01((t - 2.15f) / 0.6f), s = q < 0.7f ? Mathf.Lerp(0.3f, 1.08f, q / 0.7f) : Mathf.Lerp(1.08f, 1f, (q - 0.7f) / 0.3f);

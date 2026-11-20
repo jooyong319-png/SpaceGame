@@ -55,11 +55,11 @@ namespace SalvageRun.Orbit
         {
             if (sim == null || sim.S.gear == null) return;
             if (gSeenSim != sim) { gSeenSim = sim; gSeenMax = GMaxId(); return; }
-            if (!sim.R.over || flow < 2 || sim.M.careerOpen || sim.M.won || gdItems != null || ChoiceUp || starterMainUp || OfferUp || BillUp || loanOpen || newsOpen || settingsOpen || dlgId != null) return;
+            if (!sim.R.over || flow < 2 || flow == 1 || sim.M.careerOpen || sim.M.won || gdItems != null || ChoiceUp || starterMainUp || OfferUp || BillUp || loanOpen || newsOpen || settingsOpen || dlgId != null) return;
             int m = GMaxId(); if (m <= gSeenMax) return;
             var got = new List<GearItem>();
-            foreach (var it in sim.S.gear) if (it.id > gSeenMax) got.Add(it);
-            foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax) got.Add(it);
+            foreach (var it in sim.S.gear) if (it.id > gSeenMax && it != resultGearDrop) got.Add(it);
+            foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && it != resultGearDrop) got.Add(it);
             gSeenMax = m;
             if (got.Count > 0) { GDealStart(got, Loc.T("새 장비"), false); OrbitSfx.Play("supply", 0.7f); }
         }
@@ -112,8 +112,8 @@ namespace SalvageRun.Orbit
             {   // 은 · 금 — 숨쉬는 빛
                 float p = 0.5f + 0.5f * Mathf.Sin(now * (rar == 3 ? 4.2f : 3.4f));
                 Color gc = rar == 3 ? new Color(1f, 0.81f, 0.35f) : new Color(0.86f, 0.9f, 0.96f);
-                GUI.color = new Color(gc.r, gc.g, gc.b, (rar == 3 ? 0.35f + 0.35f * p : 0.2f + 0.25f * p) * a);
-                GUI.DrawTexture(new Rect(r.x - r.width * 0.35f, r.y - r.height * 0.25f, r.width * 1.7f, r.height * 1.5f), texDisc);
+                GUI.color = new Color(gc.r, gc.g, gc.b, (rar == 3 ? 0.18f + 0.16f * p : 0.12f + 0.12f * p) * a);
+                GUI.DrawTexture(r, texDisc);
             }
             GUI.color = new Color(1, 1, 1, a);
             var tex = rar == 3 ? GTex("back_3_shine_" + (Mathf.FloorToInt(now * 7) % 4)) : GTex("back_" + rar);
@@ -167,12 +167,12 @@ namespace SalvageRun.Orbit
             int rows = Mathf.CeilToInt(n / (float)cols); float tw = cols * cw + (cols - 1) * gap, th = rows * ch + (rows - 1) * 18;
             float x0 = cx - tw / 2, y0 = 306 - th / 2;
             if (gdAll && now >= gdAllNext) { int nx = GNextClosed(); if (nx < 0) gdAll = false; else { GOpenCard(nx); int n2 = GNextClosed(); gdAllNext = now + (n2 >= 0 ? GAllGap(gdItems[n2].rarity) : 0); } }
-            float ds = GDealStartT; int bigI = -1;
+            float ds = GDealStartT;
             for (int pass = 0; pass < 2; pass++)
                 for (int i = 0; i < n; i++)
                 {
                     var it = gdItems[i]; float oa = gdOpenAt[i]; float dur = GDealDur(it.rarity), k = oa < 0 ? -1 : (now - oa) / dur;
-                    bool big = it.rarity == 3 && k >= 0 && k < 1.6f; if (big) bigI = i;
+                    bool big = it.rarity == 3 && k >= 0 && k < 1.6f;
                     if ((pass == 1) != big) continue;                                            // 크게 뒤집히는 금은 맨 위에
                     var r = new Rect(x0 + (i % cols) * (cw + gap), y0 + (i / cols) * (ch + 18), cw, ch);
                     float di = (now - ds - i * 0.07f) / 0.35f; if (di <= 0) continue; di = Mathf.Clamp01(di);
@@ -183,7 +183,7 @@ namespace SalvageRun.Orbit
                     if (oa < 0) { GBack(r, it.rarity, a, hov); if (di >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) GOpenCard(i); continue; }
                     // 뒤집기 — 금은 들려 커졌다 내려앉음
                     float kk = Mathf.Clamp01(k), lift = 0, grow = 1;
-                    if (it.rarity == 3) { lift = -Mathf.Sin(kk * Mathf.PI) * 60; grow = 1 + 0.45f * Mathf.Sin(kk * Mathf.PI); }
+                    if (it.rarity == 3) { lift = -Mathf.Sin(kk * Mathf.PI) * 28; grow = 1 + 0.08f * Mathf.Sin(kk * Mathf.PI); }
                     else if (it.rarity == 2) { lift = -Mathf.Sin(kk * Mathf.PI) * 30; grow = 1 + 0.2f * Mathf.Sin(kk * Mathf.PI); }
                     var rr = new Rect(r.center.x - r.width * grow / 2, r.center.y - r.height * grow / 2 + lift, r.width * grow, r.height * grow);
                     float sx = Mathf.Abs(Mathf.Cos(kk * Mathf.PI));
@@ -192,15 +192,14 @@ namespace SalvageRun.Orbit
                     if (kk >= 0.5f && it.rarity >= 1)
                     {
                         float ga = Mathf.Clamp01((k - 0.5f) / 0.4f) * (it.rarity == 3 ? 1 : 0.7f) * (k < 2.5f ? 1 : 0.5f + 0.5f * Mathf.Clamp01(3 - k));
-                        if (it.rarity == 3) GRays(rr.center, SkGold, Mathf.Clamp01((k - 0.5f) / 0.3f), 560);
-                        GUI.color = new Color(col.r, col.g, col.b, 0.45f * ga); GUI.DrawTexture(new Rect(rr.x - rr.width * 0.35f, rr.y - rr.height * 0.25f, rr.width * 1.7f, rr.height * 1.5f), texDisc); GUI.color = Color.white;
+                        if (it.rarity == 3 && k < 1.1f) { GUI.BeginGroup(rr); GRays(new Vector2(rr.width / 2, rr.height / 2), SkGold, 0.28f * ga, 90); GUI.EndGroup(); }
+                        GUI.color = new Color(col.r, col.g, col.b, 0.18f * ga); GUI.DrawTexture(new Rect(rr.x - rr.width * 0.05f, rr.y - rr.height * 0.04f, rr.width * 1.1f, rr.height * 1.08f), texDisc); GUI.color = Color.white;
                     }
                     if (k >= 0.5f && k < 1.3f) GRing(rr.center, it.rarity, (k - 0.5f) / 0.8f, it.rarity == 3 ? 260 : 160, 0.8f);
                     if (it.rarity >= 1) GSparks(rr.center, col, (k - 0.5f) / 1.2f, it.rarity == 3 ? 30 : it.rarity == 2 ? 14 : 6, it.rarity == 3 ? 260 : 140, it.rarity == 3 ? 7 : 5);
                     if (kk < 0.5f) GBack(fr, it.rarity, 1, false); else GCard(fr, it, null);
                     if (it.rarity == 3 && k >= 0.5f && k < 0.56f) game.shake = Mathf.Max(game.shake, 0.16f);
                 }
-            if (bigI >= 0) { float k = (now - gdOpenAt[bigI]) / GDealDur(3); GFlash(k * GDealDur(3), 0.5f * GDealDur(3), 1.0f); }
             // 아래 단추
             if (now < ds + n * 0.07f + 0.3f) return;
             var br = new Rect(cx - 110, 540, 220, 42);
@@ -263,9 +262,9 @@ namespace SalvageRun.Orbit
             GUI.matrix = m0;
             // 등급 확률 막대 (일반 · 희귀 · 영웅 · 전설)
             {
-                float[] w = { 72, 23, 4.5f, 0.5f }; float bw = 260, bx = bc.x - bw / 2, by = bc.y + 118, tot = 100, x = bx;
-                for (int i = 0; i < 4; i++) { float ww = Mathf.Max(6, bw * w[i] / tot) - (i < 3 ? 3 : 0); if (i == 3) ww = bx + bw - x; SkFill(new Rect(x, by, ww, 10), RarCol[i]); x += ww + 3; }
-                string lt = Col(RarHex(0), Parts.RarName[0]) + " " + Col(HDim, "72") + "  " + Col(RarHex(1), Parts.RarName[1]) + " " + Col(HDim, "23") + "  " + Col(RarHex(2), Parts.RarName[2]) + " " + Col(HDim, "4.5") + "  " + Col(RarHex(3), Parts.RarName[3]) + " " + Col(HDim, "0.5%");
+                float[] w = sim.Frontier < SweepSim.GearLegendFrom ? new[] { 72f, 23f, 5f, 0f } : new[] { 72f, 23f, 4.5f, 0.5f }; float bw = 260, bx = bc.x - bw / 2, by = bc.y + 118, tot = 100, x = bx;
+                for (int i = 0; i < 4; i++) { if (w[i] <= 0) continue; float ww = Mathf.Max(6, bw * w[i] / tot) - (i < 3 ? 3 : 0); if (i == 3 || i == 2 && w[3] <= 0) ww = bx + bw - x; SkFill(new Rect(x, by, ww, 10), RarCol[i]); x += ww + 3; }
+                string lt = Col(RarHex(0), Parts.RarName[0]) + " " + Col(HDim, "72") + "  " + Col(RarHex(1), Parts.RarName[1]) + " " + Col(HDim, "23") + "  " + Col(RarHex(2), Parts.RarName[2]) + " " + Col(HDim, w[2].ToString("0.#")) + "  " + Col(RarHex(3), Parts.RarName[3]) + " " + Col(HDim, w[3].ToString("0.#") + "%");
                 Lbl(new Rect(bx - 60, by + 14, bw + 120, 18), Fit(lt, 12, bw + 120, skC, 9), skC);
             }
             // 천장 게이지 — 전설까지

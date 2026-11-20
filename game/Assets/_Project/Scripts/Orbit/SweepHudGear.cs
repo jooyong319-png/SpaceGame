@@ -110,7 +110,13 @@ namespace SalvageRun.Orbit
         string GPowDelta(GearItem it, GearItem cmp)
         {
             if (cmp == null) return null;
-            if (GIsWeapon(it)) { double d = GPowV(it) - GPowV(cmp); if (System.Math.Abs(d) < 0.5) return Col(HDim, Loc.T("같음")); return d > 0 ? Col(UpHex.TrimStart('#'), "▲ +" + d.ToString("0")) : Col(DownHex.TrimStart('#'), "▼ " + (-d).ToString("0")); }
+            if (GIsWeapon(it))
+            {
+                if (it.kind >= SweepSim.GearSubFirst && it.kind != cmp.kind) return null;
+                double d = it.kind < SweepSim.GearSubFirst ? sim.GearUpgradeOver(it) : GPowV(it) - GPowV(cmp);
+                if (System.Math.Abs(d) < 0.5) return Col(HDim, Loc.T("같음"));
+                return d > 0 ? Col(UpHex.TrimStart('#'), "▲ +" + d.ToString("0")) : Col(DownHex.TrimStart('#'), "▼ " + (-d).ToString("0"));
+            }
             return GDelta(it.kind, GPartKey[it.kind - SweepSim.GearPartFirst], GPowV(it) - GPowV(cmp)) ?? Col(HDim, Loc.T("같음"));
         }
         static readonly string[] GPartUq = { "엔진 폭주", "반사탄", "비상 연료", "금고 값 +50%", "전탄 충전 +30%" };
@@ -147,7 +153,14 @@ namespace SalvageRun.Orbit
         int GearNewIn(int t) { int n = 0; foreach (var it in sim.S.gear) if (it.isNew && GInTab(it, t)) n++; return n; }
         void GToast(string s) { gToast = s; gToastT = Time.unscaledTime; OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); }
         void GFlyMoney(double v, Vector2 from) { if (v >= 1) gFly.Add(("+" + KNum.ShortDec(v), from, Time.unscaledTime)); }
-        void GSave() { try { game.Save(); } catch { } }
+        void GSave() { try { game.Save(); } catch (System.Exception ex) { Debug.LogWarning("Gear save failed: " + ex); GToast(Loc.T("저장 실패")); } }
+        void GSaveWarning()
+        {
+            if (gToast != Loc.T("저장 실패") || Time.unscaledTime - gToastT >= 2f) return;
+            var r = new Rect(ox + 370, 74, 220, 36);
+            SkRect(r, SkPanel, BlRed, 2);
+            Lbl(r, "<size=18><b>" + Col(HRed, gToast) + "</b></size>", skC);
+        }
 
         // ───────────────────────── 카드 (등급 테두리 · 아이콘 · 위력 큰 숫자 · +N · 효과 줄 · 출처 행성)
         /// <summary>카드 한 장. cmp = 비교 상대 (▲▼) · plus/rar = 미리 보기 값 · newLine = 돌파로 생길 줄 자리 · hi = 고른 줄 · over = 그 줄을 바꿔 쓴 글</summary>
@@ -161,8 +174,8 @@ namespace SalvageRun.Orbit
             if (rr >= 2)
             {   // 영웅 · 전설 — 뒤에 은은한 빛
                 float p = 0.5f + 0.5f * Mathf.Sin(now * 2.2f);
-                GUI.color = new Color(rc.r, rc.g, rc.b, (rr == 3 ? 0.28f + 0.12f * p : 0.14f) * a);
-                GUI.DrawTexture(new Rect(r.x - r.width * 0.15f, r.y - r.height * 0.1f, r.width * 1.3f, r.height * 1.2f), texDisc);
+                GUI.color = new Color(rc.r, rc.g, rc.b, (rr == 3 ? 0.14f + 0.07f * p : 0.1f) * a);
+                GUI.DrawTexture(new Rect(r.x - r.width * 0.05f, r.y - r.height * 0.04f, r.width * 1.1f, r.height * 1.08f), texDisc);
             }
             var inner = new Rect(r.x + 3 * k, r.y + 3 * k, r.width - 6 * k, r.height - 6 * k);
             GUI.color = new Color(0.055f, 0.078f, 0.13f, a); GUI.DrawTexture(inner, white);
@@ -591,7 +604,7 @@ namespace SalvageRun.Orbit
             float cw = 306, ch = 364; var cr = new Rect(r.x + (r.width - cw) / 2, r.y + 30, cw, ch);
             if (gEquipSlot >= 0 && Time.unscaledTime - gEquipFlash < 0.5f && sim.GearAt(gEquipSlot) == cur) { float k = (Time.unscaledTime - gEquipFlash) / 0.5f; Frame(new Rect(cr.x - 4, cr.y - 4, cr.width + 8, cr.height + 8), new Color(1, 1, 1, 1 - k), 3); }
             GCard(cr, cur, cmp);
-            if (!eq && cmp != null && cmp.enhance > 0)
+            if (!eq && cmp != null && cmp.enhance - 2 > cur.enhance)
             {
                 var tb = new Rect(r.x, r.yMax - 88, r.width, 34);
                 int after = System.Math.Max(cur.enhance, System.Math.Max(0, cmp.enhance - 2));
