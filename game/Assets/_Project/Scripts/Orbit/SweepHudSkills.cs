@@ -430,19 +430,17 @@ namespace SalvageRun.Orbit
                 if (skFocus == 0 && act && skKeyMode) Frame(new Rect(b.x - 3, b.y - 3, b.width + 6, b.height + 6), Color.white, 2);
                 string nm = Loc.T(SweepSim.CardTabKo[t]);
                 string nhex = act || hov && open ? HInk : open ? "a9b4c6" : "91a2bb";
-                float bw = 0; string bt = nBuy.ToString();
-                if (nBuy > 0) bw = Mathf.Max(22, SkW(bt, 13, true) + 12);
-                float lockW = open ? 0 : 14; bool corner = bw > 0 && SkW(nm, 15) + bw + 6 + 14 + lockW > b.width;   // 🧾 11-20 할부 덩어리 자리만큼 탭이 좁아짐 — 이름이 안 들어가면 수는 오른쪽 위 모서리로
-                float room = b.width - 14 - (bw > 0 && !corner ? bw + 6 : 0) - lockW;
+                string bt = nBuy.ToString(); float bw = nBuy > 0 ? Mathf.Max(16, SkW(bt, 11, true) + 8) : 0;
+                float lockW = open ? 0 : 14;
+                float room = b.width - 14 - (bw > 0 ? bw + 2 : 0) - lockW;
                 string fn = Fit(Col(nhex, nm), 15, room, skL, 12);
-                float nw = skL.CalcSize(new GUIContent(fn)).x, tot = nw + (bw > 0 && !corner ? bw + 6 : 0) + lockW, x = b.x + (b.width - tot) / 2;
+                float nw = skL.CalcSize(new GUIContent(fn)).x, x = b.x + (b.width - bw - nw - lockW) / 2;
                 if (!open) { Padlock(new Vector2(x + 1, b.center.y - 6), 1.4f, new Color(0.36f, 0.41f, 0.5f)); x += lockW; }
-                Lbl(new Rect(x, b.y, nw + 4, b.height - 2), fn, skLM); x += nw + 6;
+                Lbl(new Rect(x, b.y, nw + 4, b.height - 2), fn, skLM);
                 if (bw > 0)
-                {   // 지금 살 수 있는 수 — 작은 금색 점
-                    float cw0 = Mathf.Max(16, SkW(bt, 11, true) + 8);
-                    var br = corner ? new Rect(b.xMax - cw0 - 4, b.y + 2, cw0, 20) : new Rect(x, b.center.y - 11, bw, 20); SkFill(br, SkGold);
-                    Lbl(new Rect(br.x, br.y, br.width, br.height), "<size=" + (corner ? 11 : 13) + "><b>" + Col(HDark, bt) + "</b></size>", skC);
+                {
+                    var br = new Rect(b.xMax - bw + 2, b.y - 6, bw, 17); SkFill(br, SkGold);
+                    Lbl(br, "<size=11><b>" + Col(HDark, bt) + "</b></size>", skC);
                 }
                 if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) { SkSetTab(t); skFocus = 0; OrbitSfx.Play("tick", 0.45f); }
             }

@@ -67,10 +67,13 @@ namespace SalvageRun.Orbit
         {
             string name = GName(it);
             if (skC.CalcSize(new GUIContent("<size=11>" + name + "</size>")).x <= width) return GTileName(it, width);
-            int cut = name.Length - 1;
-            while (cut > 1 && skC.CalcSize(new GUIContent("<size=10>" + name.Substring(0, cut) + "</size>")).x > width) cut--;
-            string first = name.Substring(0, cut).TrimEnd(), rest = name.Substring(cut).TrimStart();
-            return "<size=10>" + Col("d2dbe8", first) + "\n" + GFitPlain(rest, "d2dbe8", 10, width, skC, 9) + "</size>";
+            for (int cut = name.LastIndexOf(' '); cut > 0; cut = name.LastIndexOf(' ', cut - 1))
+            {
+                string first = name.Substring(0, cut).TrimEnd(), rest = name.Substring(cut + 1).TrimStart();
+                if (skC.CalcSize(new GUIContent("<size=10>" + first + "</size>")).x <= width && skC.CalcSize(new GUIContent("<size=10>" + rest + "</size>")).x <= width)
+                    return "<size=10>" + Col("d2dbe8", first + "\n" + rest) + "</size>";
+            }
+            return GTileName(it, width);
         }
         static readonly int[,] GFrameBox = { { 8, 5, 80, 115 }, { 2, 2, 92, 124 }, { 0, 2, 96, 125 }, { 2, 2, 92, 124 } };   // 테두리 그림의 실제 칸 (frame_0 만 안쪽으로 작다 · 같은 크기로 보이게 잘라 그림)
         static readonly int[,] GBackBox = { { 0, 0, 96, 128 }, { 6, 3, 84, 122 }, { 6, 4, 84, 121 }, { 7, 4, 82, 121 } };
@@ -206,7 +209,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.055f, 0.078f, 0.13f, a); GUI.DrawTexture(inner, white);
             GUI.color = new Color(rc.r, rc.g, rc.b, 0.09f * a); GUI.DrawTexture(new Rect(inner.x, inner.y, inner.width, inner.height * 0.3f), white);
             GUI.color = new Color(1, 1, 1, a); GCrop(r, GTex("frame_" + rr), GFrameBox, rr);
-            var c = new Rect(r.x + r.width * 0.155f, r.y + r.height * 0.105f, r.width * 0.69f, r.height * 0.82f);
+            var c = new Rect(r.x + r.width * 0.155f, r.y + r.height * 0.105f, r.width * 0.69f, r.height * (rr == 3 ? 0.745f : 0.82f));
             if (r.width < 180) { GCardSmall(c, it, rr, pl, a); GUI.color = c0; return; }
             float s = Mathf.Clamp(c.width / 214f, 0.72f, 1.15f); int F(float v) => Mathf.RoundToInt(v * s);
             float y = c.y, ic = Mathf.Round(44 * s);
@@ -223,14 +226,15 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(nx, y + F(23), nw + 4, F(24)), Fit(Col(rh, GRar(rr) + " " + GType(it.kind)), F(GSmallSize), nw, skL, 8), skL);
             Lbl(new Rect(nx, y + F(41), nw + 4, F(20)), Fit(Col(HDim, GPlanet(it)), F(GSmallSize), nw, skL, 8), skL);
             y += Mathf.Max(ic + F(12), F(66));
-            string lab = "<size=" + F(GSmallSize) + ">" + Col(HDim, GPowLabel(it)) + "</size>"; float lw = skL.CalcSize(new GUIContent(lab)).x;
-            Lbl(new Rect(c.x, y + F(18), lw + 4, F(24)), lab, skL);
-            float numberW = Mathf.Max(20, c.width - lw - 8);
+            string dl = GPowDelta(it, cmp);
+            float deltaW = dl == null ? 0 : Mathf.Max(F(44), skR.CalcSize(new GUIContent("<size=" + F(12) + "><b>" + dl + "</b></size>")).x + 4);
+            string lab = "<size=" + F(GSmallSize) + ">" + Col(HDim, GPowLabel(it)) + "</size>"; float lw = Mathf.Min(skL.CalcSize(new GUIContent(lab)).x, c.width * (dl == null ? 0.45f : 0.34f));
+            Lbl(new Rect(c.x, y + F(18), lw + 4, F(24)), GFitPlain(GPowLabel(it), HDim, F(GSmallSize), lw, skL), skL);
+            float numberW = Mathf.Max(20, c.width - lw - 8 - deltaW);
             string shownNum = GFitPlain(rar > it.rarity ? GPowNumBreak(it) : plus >= 0 && plus != it.enhance ? GPowNumAt(it, pl) : GPowNum(it), rh, F(38), numberW, skL, F(18), true);
             var numberRect = new Rect(c.x + lw + 6, y, numberW, F(51)); Lbl(numberRect, shownNum, skL); ProbeIn(c, numberRect, shownNum, skL);
-            string dl = GPowDelta(it, cmp);
-            if (dl != null) Lbl(new Rect(c.x, y + F(48), c.width, F(24)), Fit("<b>" + dl + "</b>", F(GBodySize), c.width, skR, 9), skR);
-            y += F(dl != null ? 72 : 52);
+            if (dl != null) Lbl(new Rect(c.xMax - deltaW, y + F(18), deltaW, F(24)), Fit("<b>" + dl + "</b>", F(GBodySize), deltaW, skR, 9), skR);
+            y += F(52);
             SkFill(new Rect(c.x, y, c.width, 1), new Color(SkLine.r, SkLine.g, SkLine.b, a)); y += F(7);
             float rh2 = F(25);
             float uniqueH = rr == 3 ? (GUnique(it).d.Length > 0 ? F(58) : F(34)) : 0;

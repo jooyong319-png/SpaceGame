@@ -88,7 +88,7 @@ namespace SalvageRun.Orbit
         {
             GWorkList(); var cur = GWorkSel(_ => true);
             var gr = new Rect(body.x, body.y, 400, body.height); gGridR = gr;
-            GGrid(gr, gList, 4, GWorkTile, modal, 4, (it, cr) => GItemTile(cr, it, it == cur, false, GEquipped(it) ? Loc.T("장착") : null, false, true));
+            GGrid(gr, gList, 5, GWorkTile, modal, 4, (it, cr) => GItemTile(cr, it, it == cur, false, GEquipped(it) ? Loc.T("장착") : null, false, true));
             if (cur == null) return;
             float ax = body.x + 416, aw = body.xMax - ax, t = GfxT; string fk = gfxItem == cur ? gfxKind : null;
             bool max = cur.enhance >= 10, top = cur.rarity >= 3;
@@ -160,7 +160,7 @@ namespace SalvageRun.Orbit
             if (S.gearReforgeId != 0) { gearSel = S.gearReforgeId; rfLine = S.gearReforgeLine; if (rfPhase == 0) rfPhase = 2; rfNewV = S.gearReforgeValue; }
             var cur = GWorkSel(it => it.lines.Count > 0);
             var gr = new Rect(body.x, body.y, 400, body.height); gGridR = gr;
-            GGrid(gr, gList, 4, GWorkTile, modal, 5, (it, cr) => GItemTile(cr, it, it == cur, it.lines.Count == 0, GEquipped(it) ? Loc.T("장착") : null, false, true));
+            GGrid(gr, gList, 5, GWorkTile, modal, 5, (it, cr) => GItemTile(cr, it, it == cur, it.lines.Count == 0, GEquipped(it) ? Loc.T("장착") : null, false, true));
             if (cur == null) { var er = new Rect(body.x + 416, body.y + 8, 300, 100); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(HDim, Loc.T("효과 줄 있는 장비 없음")), skC); return; }
             if (rfLine >= cur.lines.Count) rfLine = -1;
             float t = Time.unscaledTime - rfT0;
