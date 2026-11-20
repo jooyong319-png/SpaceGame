@@ -276,7 +276,7 @@ namespace SalvageRun.Orbit
                 b.y = c.yMax - bh - F(4);
                 SkFill(b, new Color(1f, 0.81f, 0.35f, 0.08f * a)); Frame(b, new Color(SkGold.r, SkGold.g, SkGold.b, a), 1);
                 Lbl(new Rect(b.x + 12, b.y + 5, b.width - 24, F(25)), Fit("<b>" + Col(HGold, ut) + "</b>", F(GBodySize), b.width - 24, skL, 9), skL);
-                if (ud.Length > 0) Lbl(new Rect(b.x + 12, b.y + F(30), b.width - 24, F(23)), Fit(Col("ead28b", ud), F(GSmallSize), b.width - 24, skL, 9), skL);
+                if (ud.Length > 0) Lbl(new Rect(b.x + 12, b.y + F(30), b.width - 24, F(23)), GFitPlain(ud, "ead28b", F(GSmallSize), b.width - 24, skL, 9), skL);
             }
             GUI.color = c0;
         }
@@ -290,7 +290,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, a); GIconAt(new Rect(c.center.x - ic / 2, c.y + 4, ic, ic), it, a);
             float y = c.y + ic + 8;
             Lbl(new Rect(c.x - 6, y, c.width + 12, 24), GTileName(it, c.width + 10, HInk, true), skC); y += 23;
-            Lbl(new Rect(c.x - 6, y, c.width + 12, 21), Fit(Col(rh, GRar(rr)), GSmallSize, c.width + 10, skC, 8), skC); y += 21;
+            Lbl(new Rect(c.x - 6, y, c.width + 12, 21), GFitPlain(GRar(rr), rh, GSmallSize, c.width + 10, skC, 8), skC); y += 21;
             Lbl(new Rect(c.x - 6, y, c.width + 12, 30), GFitPlain(GPowNum(it), rh, 22, c.width + 10, skC, 10, true), skC);
             if (pl > 0) Lbl(new Rect(c.x, c.y - 4, c.width, 18), "<size=13><b>" + Col(HGold, "+" + pl) + "</b></size>", skR);
             if (rr == 3) Lbl(new Rect(c.x - 6, c.yMax - 23, c.width + 12, 23), GFitPlain(GUnique(it).t, HGold, GSmallSize, c.width + 10, skC, 8), skC);
