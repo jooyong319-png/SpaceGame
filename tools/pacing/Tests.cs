@@ -48,6 +48,9 @@ static class Tests
         Section("25. 떠돌이 상인 — 도착 · 머묾 · 상인 상자 · 실어 둔 보급 · 옛 저장", () => ShopChecks.Run(Fail));   // 🧳 11-15
         Section("23. 무한 궤도 구역 — 5층마다 그림 · 특성 · 유지비 이름 · 저장 뒤 같은 구역", () => EndSectorChecks.Run(Fail));   // 🌌 11-14
         Section("26. 장비 장착 · 강화 · 합성 · 저장 변환", () => GearChecks.Run(Fail));
+        Section("27. 장비 경계 — 보관함 가득 · 돌파 위력 · 강화 이전 · 합성 누적 · 분해 돈 고리 · 재련 · 잠금 · 칸 규칙 · 난수", () => GearEdgeChecks.Run(Fail));   // 🧪 11-21 리팩토링 5단계
+        Section("28. 할부 — 일부 납부 · 많이 내기 · 대출 3번 뒤 6차 파산 · 대출금 떼기 · 지분 · 납부일", () => BillChecks.Run(Fail));
+        Section("29. 저장 왕복 — 장비 · 할부 모든 필드 · 두 번 불러오기 · 극단 옛 저장", () => SaveRoundChecks.Run(Fail));
         SweepSim.VoyageStart = true;
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");

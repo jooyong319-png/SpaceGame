@@ -61,7 +61,7 @@ static class RealSaveChecks
         return i < 0 || state.lv == null || i >= state.lv.Length || SweepSim.Retired(i) ? 0 : Math.Min(state.lv[i], SweepSim.Nodes[i].max);
     }
 
-    static void CheckGear(SweepState before, SweepSim sim, List<string> failures)
+    internal static void CheckGear(SweepState before, SweepSim sim, List<string> failures)
     {
         int oldForm = 0;
         if ((before.lv?.Length ?? 0) <= SweepSim.NodeAt(SweepSim.FormNode[2])) Console.WriteLine("원본 주포 형태 노드 없음: 레벨 배열 " + before.lv?.Length + "칸");
