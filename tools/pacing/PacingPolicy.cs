@@ -167,6 +167,11 @@ static class PacingPolicy
                     bool duplicate = false; for (int q = 1; q <= 3; q++) if (q != slot && s.GearAt(q)?.kind == item.kind) duplicate = true;
                     if (duplicate) continue;
                 }
+                if (slot == 0 && best != null && item.rarity != best.rarity && (item.rarity == 3 || best.rarity == 3))
+                {
+                    if (item.rarity == 3) best = item;
+                    continue;
+                }
                 if (best == null || s.GearScore(item) > s.GearScore(best) * (slot == 0 ? 1.18 : 1.03)) best = item;
             }
             if (best != null && best != current) { if (Environment.GetEnvironmentVariable("DBG") == "gear") Console.WriteLine($"EQUIP	{s.M.playSeconds / 60:0.0}	칸 {slot}	{SweepSim.GearNames[best.kind]}	등급 {best.rarity}	레벨 {best.level}	강화 {best.enhance}	전 {current?.rarity}+{current?.enhance}"); s.GearEquip(best.id, slot); }

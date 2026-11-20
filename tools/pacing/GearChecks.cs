@@ -85,7 +85,17 @@ static class GearChecks
         if (c.GearUpgradeOver(strong) <= 0 || c.GearUpgradeOver(weak) != 0 || !c.GearFits(strong, 1) || c.GearFits(strong, 2) || c.GearFits(strong, 0)) fail("더 셈 표시 · 넣을 수 있는 칸");
         int lateCount = c.S.gear.Count;
         c.GearLateMainSupply(SweepSim.OKuiper);
-        if (c.S.gear.Count != lateCount + 1 || c.S.gear[lateCount].kind >= 6 || c.S.gear[lateCount].rarity < 2) fail("카이퍼 주포 보급");
+        if (c.S.gear.Count != lateCount + 1 || c.S.gear[lateCount].kind != c.GearMain.kind || c.S.gear[lateCount].rarity < 2) fail("카이퍼 주포 보급");
+        c.GearLateMainSupply(SweepSim.OOort);
+        if (c.S.gear.Count != lateCount + 2 || c.S.gear[lateCount + 1].kind != c.GearMain.kind || c.S.gear[lateCount + 1].rarity < 2) fail("오르트 주포 보급");
+        var supplyBot = new SweepSim(null, null, 734);
+        supplyBot.GearChooseStarterMain(Program.BotForm - 2);
+        var oldMain = supplyBot.GearMain;
+        oldMain.rarity = 2; oldMain.breakPower = 4;
+        var suppliedLegend = supplyBot.GearCreate(oldMain.kind, 3, 9);
+        supplyBot.GearReceive(suppliedLegend);
+        PacingPolicy.GearManage(supplyBot);
+        if (supplyBot.GearMain?.id != suppliedLegend.id) fail("봇 전설 주포 장착");
         var formSim = new SweepSim(null, null, 734);
         for (int rank = 1; rank <= 8; rank++) formSim.S.planets |= 1 << SweepSim.OrbitOrder[rank];
         var laserMain = formSim.GearCreate(5, 0, 1); formSim.GearReceive(laserMain);

@@ -359,7 +359,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (S.gearV <= 0 || orbit != OKuiper && orbit != OOort) return;
             int rarity = GearRand() < 0.35 ? 3 : 2;
-            GearReceive(GearCreate(GearRandom(GearMainCount), rarity));
+            GearReceive(GearCreate(GearMain?.kind ?? GearRandom(GearMainCount), rarity));
         }
         public bool GearChooseStarterMain(int kind)
         {
