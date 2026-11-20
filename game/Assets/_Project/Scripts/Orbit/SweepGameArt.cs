@@ -91,9 +91,10 @@ namespace SalvageRun.Orbit
         /// <summary>🪐 후반 특성 표식 — 오르트 매듭(보라 고리 · 소용돌이) · 성간 교정(청록 고리 · 겨누면 안이 차오름)</summary>
         void LateTraitView()
         {
-            var R = sim.R;
             if (knotView == null) { knotView = Make(lateRing ??= Ring(64, 0.8f), Vector3.zero, 1f, Color.clear, 112); calView = Make(lateRing, Vector3.zero, 1f, Color.clear, 112); calFill = Make(disc, Vector3.zero, 1f, Color.clear, 111); }
-            knotView.enabled = false; calView.enabled = calFill.enabled = false; return;   // 🎯 표식은 HUD 꺾쇠(SweepHudMarkers.cs)로 — 원 고리는 끔
+            knotView.enabled = false; calView.enabled = calFill.enabled = false;   // 🎯 표식은 HUD 꺾쇠(SweepHudMarkers.cs)로 — 원 고리는 끔
+#if SWEEP_LATE_RING   // 옛 원 고리 표식 — 되살리려면 이 기호를 정의 (11-21 CS0162 정리: 꺼진 채 return 뒤에 있던 코드)
+            var R = sim.R;
             if (sim.KnotOn)
             {
                 var c = PxToWorld(R.knotX, R.knotY); float w = (float)SweepSim.KnotR * 2 / PxPerUnit * (1f + 0.06f * Mathf.Sin(Time.time * 6));
@@ -109,6 +110,7 @@ namespace SalvageRun.Orbit
                 float fw = w * Mathf.Max(0.05f, k); calFill.transform.position = c; calFill.transform.localScale = new Vector3(fw / disc.bounds.size.x, fw / disc.bounds.size.y, 1);
                 calFill.color = new Color(0.5f, 0.95f, 1f, 0.35f);
             }
+#endif
         }
         void TraitView(SweepRun R)
         {
