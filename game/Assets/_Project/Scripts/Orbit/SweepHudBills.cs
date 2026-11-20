@@ -94,8 +94,9 @@ namespace SalvageRun.Orbit
             string l1 = done ? Col(HGold, Loc.T("할부 완납") + " · " + Loc.T("우주선 지분") + " 6/6")
                 : Col(lv >= 1 ? hx : HDim, string.Format(Loc.T("{0}차 할부"), S.bill + 1)) + " " + Col(lv >= 1 ? hx : HInk, "<b>" + BlNum(sim.BillLeft) + "</b>") + Col(lv >= 1 ? hx : HDim, " · " + (S.overdue ? Loc.T("납부일") : BlRuns(sim.BillRunsLeft)));
             string l2 = !done && lv >= 1 && sh > 0 ? "<b>" + Col(hx, string.Format(Loc.T("모자람 {0}"), BlNum(sh))) + "</b>" : "";
-            if (l2.Length > 0) { Lbl(new Rect(tx, r.y + 3, tw + 4, 18), Fit(l1, 13, tw, skL, 10), skL); Lbl(new Rect(tx, r.y + 20, tw + 4, 18), Fit(l2, 12, tw, skL, 10), skL); }
-            else Lbl(new Rect(tx, r.y, tw + 4, r.height), Fit(l1, 14, tw, skLM, 10), skLM);
+            var textBox = new Rect(tx, r.y, tw, r.height);
+            if (l2.Length > 0) { var a = new Rect(tx, r.y + 3, tw + 4, 18); var b = new Rect(tx, r.y + 20, tw + 4, 18); string t1 = Fit(l1, 13, tw, skL, 10), t2 = Fit(l2, 12, tw, skL, 10); Lbl(a, t1, skL); ProbeIn(textBox, a, t1, skL); Lbl(b, t2, skL); ProbeIn(textBox, b, t2, skL); }
+            else { var a = new Rect(tx, r.y, tw + 4, r.height); string t = Fit(l1, 14, tw, skLM, 10); Lbl(a, t, skLM); ProbeIn(textBox, a, t, skLM); }
             if (!done)
             {
                 bool fill = lv >= 1;
