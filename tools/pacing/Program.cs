@@ -35,6 +35,7 @@ static class Program
     static readonly string[] ForceW = Environment.GetEnvironmentVariable("FORCEW") is string fw && fw != "" ? fw.Split(',') : null;
     /// <summary>봇이 고를 주포 형태 — FORM=2~7 · 없으면 5 서리 포 (11-13 씨앗 7 · 8 형태 + 무기 3: 작살 130~159분 · 전기 구체 300분+ 달 정체 · 미사일 75~85 · 서리 76~94 · 분열 61~71 · 레이저 73~89 → 가운데)</summary>
     public static int BotForm => int.TryParse(Environment.GetEnvironmentVariable("FORM"), out int f) && f >= 2 && f < SweepSim.FormNode.Length ? f : 5;
+    public static int BotStarterKind => BotForm <= 4 ? BotForm - 2 : 0;
 
     static void Main(string[] args)
     { if (Environment.GetEnvironmentVariable("GEAR") == "0") SweepSim.GearEnabled = false; { var g = Environment.GetEnvironmentVariable("GEARK"); if (g != null) { var p = g.Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); SweepSim.GearPriceK = p[0]; if (p.Length > 1) SweepSim.GearLevelK = p[1]; if (p.Length > 2) SweepSim.GearEnhanceK = p[2]; if (p.Length > 3) PacingPolicy.GearBudget = p[3]; } }   // 11-20 GEAR=0 이면 장비 전 규칙으로 (전후 비교)
@@ -201,7 +202,7 @@ static class Program
 
     static Result Run(int seed, bool verbose)
     {
-        var sim = new SweepSim(null, null, seed); LastSim = sim; sim.GearChooseStarterMain(BotForm - 2);
+        var sim = new SweepSim(null, null, seed); LastSim = sim; sim.GearChooseStarterMain(BotStarterKind);
         bool hire = Environment.GetEnvironmentVariable("HIRE") != "0";   // HIRE=0 → 사은품 없이 (전후 비교용)
         if (int.TryParse(Environment.GetEnvironmentVariable("SHIP"), out int forceShip)) { sim.M.shipsOwned = 255; sim.M.ship = forceShip; }   // 🚀 배 비교용 (SHIP=0 빔 · 1 산탄 · 2 작살)
         var rng = new Random(seed * 31 + 1);

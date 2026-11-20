@@ -314,7 +314,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[1])), 12, rw - 4, skL, 9), skL); y += 26;
             GBoxBtn(new Rect(rx, y, rw, 62), 10, sim.GearBoxPrice(10), 0, 10, false, modal); y += 64;
             Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[2])), 12, rw - 4, skL, 9), skL); y += 26;
-            if (S.gear.Count + 10 > SweepSim.GearCapacity) Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HAmber, Loc.T("보관함 가득 · 넘친 장비는 대기")), 12, rw - 4, skL, 9), skL);
+            if (sim.GearStoredCount + 10 > SweepSim.GearCapacity) Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HAmber, Loc.T("보관함 가득 · 넘친 장비는 대기")), 12, rw - 4, skL, 9), skL);
         }
         void GBoxBtn(Rect b, int cntN, double price, double was, int n, bool merchant, bool modal)
         {
@@ -379,7 +379,7 @@ namespace SalvageRun.Orbit
             gSeenMax = GMaxId(); GDealStart(l, Loc.T("보급 상자") + " " + string.Format(Loc.T("{0}회"), rars.Length), box);
         }
         public void TestGearOpenAll() { if (gdItems != null) { gdBox = false; GOpenAllStart(); } }   // 에디터 캡처용
-        public void TestGearFill() { int k = 0; while (sim.S.gear.Count < SweepSim.GearCapacity) { var it = sim.GearCreate(k++ % SweepSim.GearNames.Length, k % 7 == 0 ? 2 : k % 3 == 0 ? 1 : 0); it.isNew = false; sim.GearReceive(it); } for (int i = 0; i < 2; i++) sim.GearReceive(sim.GearCreate(8 + i, 2 + i)); gSeenMax = GMaxId(); }   // 에디터 캡처용
+        public void TestGearFill() { int k = 0; while (sim.GearStoredCount < SweepSim.GearCapacity) { var it = sim.GearCreate(k++ % SweepSim.GearNames.Length, k % 7 == 0 ? 2 : k % 3 == 0 ? 1 : 0); it.isNew = false; sim.GearReceive(it); } for (int i = 0; i < 2; i++) sim.GearReceive(sim.GearCreate(8 + i, 2 + i)); gSeenMax = GMaxId(); }   // 에디터 캡처용
         public void TestGearChoice() { sim.S.gearChoices.Clear(); foreach (int k in new[] { 9, 11, 12 }) sim.S.gearChoices.Add(sim.GearCreate(k, 1)); gSeenSim = sim; gSeenMax = GMaxId(); }   // 에디터 캡처용
         public void TestGearDrop() { gSeenSim = sim; gSeenMax = GMaxId(); var it = sim.GearCreate(4, 2); sim.GearReceive(it); }   // 에디터 캡처용 — 판 드롭 하나 (관문 · 금고)
     }

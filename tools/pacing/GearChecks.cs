@@ -67,10 +67,16 @@ static class GearChecks
         restored.gearNextId = 1; restored.gearInbox.Add(new GearItem { id = 900, kind = 13, level = 1 });
         var b = new SweepSim(restored, a.M, 714);
         if (b.S.gear.Count != a.S.gear.Count || b.GearMain?.id != a.GearMain?.id || b.S.gearV != 1 || b.S.gearNextId <= 900 || Math.Abs(b.GearBase(b.GearById(rare.id)) - a.GearBase(rare)) > 1e-9) fail("장비 저장 복원·돌파 위력·고유 번호");
-        var oldState = new SweepState(); oldState.lv[SweepSim.NodeAt("w_orb")] = 1; oldState.lv[SweepSim.NodeAt("w_orb_u")] = 1;
+        var oldState = new SweepState(); oldState.planets |= 1 << SweepSim.OrbitOrder[1]; oldState.lv[SweepSim.NodeAt("w_orb")] = 1; oldState.lv[SweepSim.NodeAt("w_orb_u")] = 1;
         var migrated = new SweepSim(oldState, null, 515);
         int count = migrated.S.gear.Count; var again = new SweepSim(migrated.S, migrated.M, 515);
         if (migrated.S.gearV != 1 || !migrated.WeaponOwned(1) || migrated.GearSub(1)?.enhance != 2 || migrated.S.cash <= 0 || again.S.gear.Count != count) fail("옛 저장 강화·환급·중복 지급");
+        var crowdedState = new SweepState(); crowdedState.planets |= 1 << SweepSim.OrbitOrder[1];
+        for (int i = 1; i <= SweepSim.GearCapacity; i++) crowdedState.gear.Add(new GearItem { id = i, kind = 13, level = 1 });
+        crowdedState.gearNextId = SweepSim.GearCapacity + 1;
+        for (int i = 0; i < 4; i++) crowdedState.lv[SweepSim.NodeAt(SweepSim.WeaponNode[SweepSim.GearSubWeapon[i]])] = 1;
+        var crowded = new SweepSim(crowdedState, null, 515);
+        if (crowded.WeaponMax != 1 || crowded.GearAt(1)?.kind != 6 || crowded.GearAt(2) != null || crowded.GearStoredCount != SweepSim.GearCapacity || crowded.S.gearInbox.Count != 3 || crowded.S.gearInbox[0].kind != 7) fail("옛 보조 현재 칸·가득 찬 보관함 대기");
         var formState = new SweepState(); formState.cash = 50;
         formState.lv[SweepSim.NodeAt("f_frost")] = 1; formState.lv[SweepSim.NodeAt("ff_a")] = 3;
         formState.lv[SweepSim.NodeAt("ff_b")] = 1; formState.lv[SweepSim.NodeAt("ff_c")] = 1; formState.lv[SweepSim.NodeAt("ff_x")] = 1;
@@ -94,6 +100,11 @@ static class GearChecks
         if (c.GearChoose(choiceId) || c.S.gearChoices.Count != 3) fail("보조 장착 실패 뒤 선택 유지");
         c.GearUnequip(2);
         if (!c.GearChoose(choiceId) || c.S.gearChoices.Count != 0 || c.GearAt(2)?.id != choiceId) fail("보조 장착 성공 뒤 선택 종료");
+        var fullChoice = new SweepSim(null, null, 735); fullChoice.S.planets |= 1 << SweepSim.OrbitOrder[1];
+        while (fullChoice.GearStoredCount < SweepSim.GearCapacity) fullChoice.GearReceive(fullChoice.GearCreate(13, 0));
+        if (!fullChoice.GearOpenChoice()) fail("가득 찬 보관함 보조 선택 열림");
+        int fullId = fullChoice.S.gearChoices[0].id;
+        if (!fullChoice.GearChoose(fullId) || fullChoice.GearAt(1)?.id != fullId || fullChoice.GearStoredCount != SweepSim.GearCapacity || fullChoice.S.gearInbox.Count != 0 || fullChoice.S.gearChoices.Count != 0 || fullChoice.GearUnequip(1)) fail("가득 찬 보관함 보조 직접 장착");
         if (c.GearUpgradeOver(strong) <= 0 || c.GearUpgradeOver(weak) != 0 || !c.GearFits(strong, 1) || c.GearFits(strong, 2) || c.GearFits(strong, 0)) fail("더 셈 표시 · 넣을 수 있는 칸");
         int lateCount = c.S.gear.Count;
         c.GearLateMainSupply(SweepSim.OKuiper);
@@ -101,13 +112,28 @@ static class GearChecks
         c.GearLateMainSupply(SweepSim.OOort);
         if (c.S.gear.Count != lateCount + 2 || c.S.gear[lateCount + 1].kind != c.GearMain.kind || c.S.gear[lateCount + 1].rarity < 2) fail("오르트 주포 보급");
         var supplyBot = new SweepSim(null, null, 734);
-        supplyBot.GearChooseStarterMain(Program.BotForm - 2);
+        supplyBot.GearChooseStarterMain(Program.BotStarterKind);
         var oldMain = supplyBot.GearMain;
         oldMain.rarity = 2; oldMain.breakPower = 4;
-        var suppliedLegend = supplyBot.GearCreate(oldMain.kind, 3, 9);
+        var suppliedLegend = supplyBot.GearCreate(Program.BotForm - 2, 3, 9);
         supplyBot.GearReceive(suppliedLegend);
         PacingPolicy.GearManage(supplyBot);
         if (supplyBot.GearMain?.id != suppliedLegend.id) fail("봇 전설 주포 장착");
+        string priorForm = Environment.GetEnvironmentVariable("FORM");
+        try
+        {
+            for (int form = 2; form <= 7; form++)
+            {
+                Environment.SetEnvironmentVariable("FORM", form.ToString());
+                var starter = new SweepSim(null, null, 730 + form); starter.GearChooseStarterMain(Program.BotStarterKind);
+                if (starter.GearMain?.kind != (form <= 4 ? form - 2 : 0)) fail("봇 첫 주포 " + form);
+                if (form <= 4) continue;
+                var target = starter.GearCreate(form - 2, 0, 1); starter.GearReceive(target);
+                PacingPolicy.GearManage(starter);
+                if (starter.GearMain?.id != target.id) fail("봇 목표 주포 첫 획득 장착 " + form);
+            }
+        }
+        finally { Environment.SetEnvironmentVariable("FORM", priorForm); }
         var formSim = new SweepSim(null, null, 734);
         for (int rank = 1; rank <= 8; rank++) formSim.S.planets |= 1 << SweepSim.OrbitOrder[rank];
         var laserMain = formSim.GearCreate(5, 0, 1); formSim.GearReceive(laserMain);

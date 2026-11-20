@@ -498,7 +498,7 @@ namespace SalvageRun.Orbit
             else { float sw = (lw - 24) / 3; for (int i = 0; i < 3; i++) GSlotCell(new Rect(body.x + i * (sw + 12), y, sw, 88), slots[i], false); y += 88; }
             y += 12;
             // 보관함 머리
-            string ct = "<size=15><b>" + Col(HInk, Loc.T("보관함")) + "</b></size>  <size=13>" + Col(GDim, sim.S.gear.Count + " / " + SweepSim.GearCapacity) + "</size>";
+            string ct = "<size=15><b>" + Col(HInk, Loc.T("보관함")) + "</b></size>  <size=13>" + Col(GDim, sim.GearStoredCount + " / " + SweepSim.GearCapacity) + "</size>";
             Lbl(new Rect(body.x + 2, y, 260, 24), ct, skLM);
             if (sim.S.gearInbox.Count > 0 && GearWorkshop)
             {
@@ -695,10 +695,10 @@ namespace SalvageRun.Orbit
         {
             var ev = Event.current; int inbox = sim.S.gearInbox.Count;
             float lw = 596, rx = body.x + 612, rw = body.xMax - rx;
-            var wb = new Rect(body.x, body.y, lw, 46); bool full = sim.S.gear.Count >= SweepSim.GearCapacity;
+            var wb = new Rect(body.x, body.y, lw, 46); bool full = sim.GearStoredCount >= SweepSim.GearCapacity;
             SkRect(wb, full ? new Color(0.114f, 0.102f, 0.078f) : SkPanel, full ? new Color(0.48f, 0.35f, 0.14f) : SkLine, 1);
             Lbl(new Rect(wb.x + 16, wb.y, 300, wb.height), "<size=18><b>" + Col(full ? HAmber : HInk, full ? Loc.T("보관함 가득") : Loc.T("보관함")) + "</b></size>", skLM);
-            Lbl(new Rect(wb.x, wb.y, wb.width - 16, wb.height), "<size=20><b>" + Col(full ? HAmber : HInk, sim.S.gear.Count + " / " + SweepSim.GearCapacity) + "</b></size>", new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight });
+            Lbl(new Rect(wb.x, wb.y, wb.width - 16, wb.height), "<size=20><b>" + Col(full ? HAmber : HInk, sim.GearStoredCount + " / " + SweepSim.GearCapacity) + "</b></size>", new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight });
             gList.Clear(); var all = sim.GearInventorySorted(); all.Sort((a, b) => { int n = a.rarity.CompareTo(b.rarity); return n != 0 ? n : sim.GearScore(a).CompareTo(sim.GearScore(b)); }); gList.AddRange(all);
             var gr = new Rect(body.x, wb.yMax + 10, lw, body.yMax - wb.yMax - 10); gGridR = gr;
             GGrid(gr, gList, 6, GCompactTile, modal, 7, (it, cr) =>

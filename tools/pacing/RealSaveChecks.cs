@@ -84,9 +84,10 @@ static class RealSaveChecks
             int kind = SweepSim.GearSubFirst + Array.IndexOf(SweepSim.GearSubWeapon, w);
             int rarity = Level(before, node + "_x") > 0 ? 3 : Level(before, node + "_a") > 0 ? 2 : 1;
             int enhance = Math.Min(10, 2 * Level(before, node + "_u") + 2 * Level(before, node + "_e"));
-            var item = sim.S.gear.FirstOrDefault(g => g.kind == kind);
+            var item = sim.S.gear.Concat(sim.S.gearInbox).FirstOrDefault(g => g.kind == kind);
             Check(item != null && item.rarity == rarity && item.enhance == enhance, "보조 무기 " + node, failures);
-            if (slot <= 3) { Check(sim.GearAt(slot)?.kind == kind, "보조 장착 " + node, failures); slot++; }
+            if (slot <= sim.WeaponMax) { Check(sim.GearAt(slot)?.kind == kind, "보조 장착 " + node, failures); slot++; }
+            else Check(item == null || Array.IndexOf(sim.S.gearEquipped, item.id) < 0, "보조 보관 " + node, failures);
         }
         int expectedParts = 0;
         for (int part = 0; part < 5; part++)
@@ -108,7 +109,7 @@ static class RealSaveChecks
                 Check(item.lines.Count == expectedLines, "부품 효과 개수 " + part, failures);
             }
         }
-        Check(sim.S.gear.Count == 1 + expectedSub + expectedParts, "장비 개수", failures);
+        Check(sim.S.gear.Count + sim.S.gearInbox.Count == 1 + expectedSub + expectedParts, "장비 개수", failures);
         int moved = 0, retired = 0;
         var retiredNodes = new List<string>();
         for (int i = 0; i < Math.Min(before.lv?.Length ?? 0, SweepSim.NodeCount); i++)

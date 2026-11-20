@@ -140,7 +140,7 @@ static class PacingPolicy
     }
     public static void GearManage(SweepSim s)
     {
-        while (s.S.gear.Count < SweepSim.GearCapacity && s.S.gearInbox.Count > 0) s.GearClaimInbox(s.S.gearInbox[0].id);
+        while (s.GearStoredCount < SweepSim.GearCapacity && s.S.gearInbox.Count > 0) s.GearClaimInbox(s.S.gearInbox[0].id);
         s.GearOpenChoice();
         if (s.S.gearChoices.Count > 0)
         {
@@ -158,7 +158,7 @@ static class PacingPolicy
         for (int slot = 0; slot < 9; slot++)
         {
             if (slot >= 1 && slot <= 3 && slot > s.WeaponMax) continue;
-            GearItem current = s.GearAt(slot), best = current;
+            GearItem current = s.GearAt(slot), best = slot == 0 && current?.kind != Program.BotForm - 2 ? null : current;
             foreach (var item in s.S.gear)
             {
                 if (item.kind < 6 && (slot != 0 || item.kind != Program.BotForm - 2) || item.kind >= 6 && item.kind < 13 && (slot < 1 || slot > 3) || item.kind >= 13 && slot != item.kind - 9) continue;

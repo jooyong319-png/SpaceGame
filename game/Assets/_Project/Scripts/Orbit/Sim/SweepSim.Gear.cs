@@ -64,6 +64,7 @@ namespace SalvageRun.Orbit.Sim
             return null;
         }
         public GearItem GearAt(int slot) => S.gearEquipped != null && slot >= 0 && slot < S.gearEquipped.Length ? GearById(S.gearEquipped[slot]) : null;
+        public int GearStoredCount { get { int n = 0; foreach (var item in S.gear) if (Array.IndexOf(S.gearEquipped, item.id) < 0) n++; return n; } }
         public GearItem GearMain => GearAt(0);
         public bool GearWorkshopOpen => ZoneOpen >= 2;
         public GearItem GearSub(int weapon)
@@ -130,11 +131,11 @@ namespace SalvageRun.Orbit.Sim
         public void GearReceive(GearItem item)
         {
             if (item == null) return;
-            if (S.gear.Count < GearCapacity) S.gear.Add(item); else S.gearInbox.Add(item);
+            if (GearStoredCount < GearCapacity) S.gear.Add(item); else S.gearInbox.Add(item);
         }
         public bool GearClaimInbox(int id)
         {
-            if (S.gear.Count >= GearCapacity) return false;
+            if (GearStoredCount >= GearCapacity) return false;
             for (int i = 0; i < S.gearInbox.Count; i++) if (S.gearInbox[i].id == id) { S.gear.Add(S.gearInbox[i]); S.gearInbox.RemoveAt(i); return true; }
             return false;
         }
@@ -167,7 +168,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public bool GearUnequip(int slot)
         {
-            if (slot <= 0 || slot >= 9 || GearAt(slot) == null) return false;
+            if (slot <= 0 || slot >= 9 || GearAt(slot) == null || GearStoredCount >= GearCapacity) return false;
             S.gearEquipped[slot] = 0;
             if (slot >= 4) S.parts[slot - 4] = -1;
             return true;
@@ -347,11 +348,10 @@ namespace SalvageRun.Orbit.Sim
             int target = -1;
             for (int slot = 1; slot <= WeaponMax; slot++) if (GearAt(slot) == null && GearFits(chosen, slot)) { target = slot; break; }
             if (target < 0) return false;
-            GearReceive(chosen);
+            S.gear.Add(chosen);
             if (!GearEquip(id, target))
             {
                 S.gear.Remove(chosen);
-                S.gearInbox.Remove(chosen);
                 return false;
             }
             S.gearChoices.Clear();
@@ -498,21 +498,21 @@ namespace SalvageRun.Orbit.Sim
             int oldShip = FormShip, oldRank = Math.Max(1, Frontier + 1);
             var main = GearCreate(Math.Max(0, oldShip - 2), oldShip >= 2 ? S.lv[NodeAt(FormKey[oldShip] + "_x")] > 0 ? 3 : S.lv[NodeAt(FormKey[oldShip] + "_b")] > 0 ? 2 : 1 : 0, oldRank);
             if (oldShip >= 2) main.enhance = Math.Min(10, S.lv[NodeAt(FormKey[oldShip] + "_a")] * 2 + S.lv[NodeAt(FormKey[oldShip] + "_c")] * 2);
-            GearReceive(main); GearEquip(main.id, 0);
+            S.gear.Add(main); GearEquip(main.id, 0);
             int slot = 1;
             foreach (int w in GearSubWeapon)
             {
                 string p = WeaponNode[w]; if (S.lv[NodeAt(p)] <= 0) continue;
                 int kind = GearSubFirst + Array.IndexOf(GearSubWeapon, w), rarity = S.lv[NodeAt(p + "_x")] > 0 ? 3 : S.lv[NodeAt(p + "_a")] > 0 ? 2 : 1;
-                var item = GearCreate(kind, rarity, oldRank); item.enhance = Math.Min(10, 2 * S.lv[NodeAt(p + "_u")] + 2 * S.lv[NodeAt(p + "_e")]); GearReceive(item);
-                if (slot <= 3) { S.gearEquipped[slot++] = item.id; item.isNew = false; }
+                var item = GearCreate(kind, rarity, oldRank); item.enhance = Math.Min(10, 2 * S.lv[NodeAt(p + "_u")] + 2 * S.lv[NodeAt(p + "_e")]);
+                if (slot <= WeaponMax) { S.gear.Add(item); GearEquip(item.id, slot++); } else GearReceive(item);
             }
             for (int part = 0; part < 5; part++)
             {
                 int id = S.parts[part]; if (id < 0 || id >= Parts.Defs.Length) continue;
                 var item = GearCreate(GearPartFirst + part, Parts.Defs[id].rar, oldRank); item.template = id; item.lines.Clear();
                 for (int j = 0; j < Parts.Defs[id].k.Length; j++) if (Parts.Defs[id].k[j] != Parts.RetireKey) item.lines.Add(new GearLine { key = Parts.Defs[id].k[j], value = Parts.Defs[id].v[j] });
-                GearReceive(item); GearEquip(item.id, part + 4);
+                S.gear.Add(item); GearEquip(item.id, part + 4);
             }
             for (int i = 0; i < NodeCount; i++) if (GearMovedNode(Nodes[i].id) && S.lv[i] > 0)
             {
