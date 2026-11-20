@@ -61,3 +61,4 @@
 ## 태그
 
 #orbitsweeper #salvagerun #game #unity #incremental #pixelart #wiki
+- [코드 지도](code-map.md) — 기능 → 파일 · 검사 도구 사용법 (11-21 리팩토링 뒤)

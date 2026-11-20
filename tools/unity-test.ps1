@@ -11,6 +11,7 @@
 param([string]$Only = "", [switch]$Full)
 
 $ErrorActionPreference = "Stop"
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
 $Editor  = "C:\Program Files\Unity\Hub\Editor\6000.3.22f1\Editor\Unity.exe"
 $Project = Split-Path -Parent $PSScriptRoot
