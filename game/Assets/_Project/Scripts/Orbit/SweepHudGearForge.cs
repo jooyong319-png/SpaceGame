@@ -63,24 +63,42 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(new Rect(c.x - span, c.y - span, span * 2, span * 2), tex);
             GUI.color = Color.white;
         }
+        Vector2 GFailSparkPos(Rect r, int i, float t)
+        {
+            float angle = (i + 0.35f) * Mathf.PI * 2f / 10f;
+            var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            var tangent = new Vector2(-dir.y, dir.x);
+            float edge = Mathf.Min(r.width * 0.5f / Mathf.Max(0.01f, Mathf.Abs(dir.x)), r.height * 0.5f / Mathf.Max(0.01f, Mathf.Abs(dir.y)));
+            if (t <= 0.26f)
+            {
+                float q = Mathf.Clamp01(t / 0.26f);
+                return r.center + dir * (edge + 76f * (1f - q * q));
+            }
+            float bounce = Mathf.Clamp01((t - 0.26f) / 0.42f);
+            float spread = (i % 2 == 0 ? 1f : -1f) * (14f + i % 3 * 5f);
+            return r.center + dir * (edge + 66f * (1f - (1f - bounce) * (1f - bounce))) + tangent * (spread * bounce);
+        }
         void GFailSparks(Rect r, float t)
         {
-            if (t < 0 || t >= 0.58f || reduceMotion) return;
-            float inward = Mathf.Clamp01(t / 0.26f), outward = Mathf.Clamp01((t - 0.26f) / 0.32f);
+            if (t < 0 || t >= 0.68f || reduceMotion) return;
             int frame = Mathf.Clamp(Mathf.FloorToInt(t * 12), 0, 3);
             var tex = GTex("fx_spark_" + frame);
             if (tex == null) return;
-            for (int i = 0; i < 8; i++)
+            float fade = Mathf.Clamp01(t / 0.07f) * Mathf.Clamp01((0.68f - t) / 0.22f);
+            for (int i = 0; i < 10; i++)
             {
-                float angle = (i + 0.35f) * Mathf.PI * 2f / 8f;
-                float dx = Mathf.Cos(angle), dy = Mathf.Sin(angle);
-                float edge = Mathf.Min(r.width * 0.5f / Mathf.Max(0.01f, Mathf.Abs(dx)), r.height * 0.5f / Mathf.Max(0.01f, Mathf.Abs(dy)));
-                float radius = t < 0.26f ? edge + 56f * (1f - inward * inward) : edge + 6f + (36f + i % 3 * 10f) * (1f - (1f - outward) * (1f - outward));
-                float alpha = t < 0.26f ? Mathf.Clamp01(t / 0.06f) * 0.68f : (1f - outward) * 0.78f;
-                float size = t < 0.26f ? 42f : Mathf.Lerp(42f, 29f, outward);
-                var pos = r.center + new Vector2(dx, dy) * radius;
-                GUI.color = new Color(0.53f, 0.65f, 0.73f, alpha);
-                GUI.DrawTexture(new Rect(pos.x - size * 0.5f, pos.y - size * 0.5f, size, size), tex);
+                var pos = GFailSparkPos(r, i, t);
+                for (int j = 3; j >= 1; j--)
+                {
+                    var trail = GFailSparkPos(r, i, Mathf.Max(0, t - j * 0.024f));
+                    float w = 2.5f - j * 0.4f;
+                    GUI.color = new Color(0.56f, 0.72f, 0.82f, fade * (0.21f - j * 0.04f));
+                    GUI.DrawTexture(new Rect(trail.x - w * 0.5f, trail.y - w * 0.5f, w, w), white);
+                }
+                GUI.color = new Color(0.68f, 0.83f, 0.92f, fade * 0.88f);
+                GUI.DrawTexture(new Rect(pos.x - 42f, pos.y - 42f, 84f, 84f), tex);
+                GUI.color = new Color(0.8f, 0.92f, 1f, fade);
+                GUI.DrawTexture(new Rect(pos.x - 2f, pos.y - 2f, 4f, 4f), white);
             }
             GUI.color = Color.white;
         }
@@ -121,23 +139,31 @@ namespace SalvageRun.Orbit
             if (fk == "break") GSparks(new Vector2(r1.center.x, r1.y + r1.height * 0.65f), SkGold, (t - 0.6f) / 1.1f, 16, 95, 7);
             if (fk == "ok" || fk == "break") GAbsorb(r1, SkGold, t);
             var card = r1;
-            if (fk == "fail" && t >= 0.26f && t < 0.36f)
+            if (fk == "fail" && t < 0.8f)
             {
-                float press = 1f - Mathf.Abs((t - 0.31f) / 0.05f);
-                float scale = 1f - 0.035f * Mathf.Clamp01(press);
-                card = new Rect(r1.center.x - cw * scale * 0.5f, r1.center.y - ch * scale * 0.5f, cw * scale, ch * scale);
+                float press = Mathf.Clamp01(1f - Mathf.Abs((t - 0.32f) / 0.07f));
+                float scale = 1f - 0.06f * press;
+                float shake = 0f;
+                if (t >= 0.27f && t < 0.49f)
+                {
+                    float q = (t - 0.27f) / 0.22f;
+                    shake = 3f * Mathf.Sin(q * Mathf.PI * 4f) * Mathf.Sin(q * Mathf.PI);
+                }
+                card = new Rect(r1.center.x - cw * scale * 0.5f + shake, r1.center.y - ch * scale * 0.5f, cw * scale, ch * scale);
             }
             GCard(card, cur, null);
-            if (fk == "fail" && t < 0.58f)
+            if (fk == "fail" && t < 0.8f)
             {
-                float dim = Mathf.Clamp01((t - 0.24f) / 0.04f) * Mathf.Clamp01((0.5f - t) / 0.18f);
-                if (dim > 0) Frame(card, new Color(0.035f, 0.055f, 0.085f, dim * 0.9f), 7);
+                float cool = Mathf.Clamp01((t - 0.26f) / 0.04f) * Mathf.Clamp01((0.56f - t) / 0.07f);
+                if (cool > 0) Frame(card, new Color(0.38f, 0.47f, 0.54f, cool * 0.9f), 6);
+                float flash = Mathf.Clamp01((t - 0.25f) / 0.015f) * Mathf.Clamp01((0.35f - t) / 0.085f);
+                if (flash > 0) Frame(new Rect(card.x - 3f, card.y - 3f, card.width + 6f, card.height + 6f), new Color(0.68f, 0.83f, 0.91f, flash * 0.85f), 3);
                 GFailSparks(r1, t);
-                if (t >= 0.28f)
+                if (t >= 0.29f)
                 {
-                    float q = (t - 0.28f) / 0.3f, a = Mathf.Clamp01(q * 7f) * (1f - q);
+                    float q = Mathf.Clamp01((t - 0.29f) / 0.51f), a = Mathf.Clamp01(q * 12f) * Mathf.Clamp01((1f - q) / 0.42f);
                     GUI.color = new Color(1f, 1f, 1f, a);
-                    Lbl(new Rect(r1.x, r1.yMax + 14f - 10f * q, r1.width, 28f), "<size=17><b>" + Col(GDim, Loc.T("실패")) + "</b></size>", skC);
+                    Lbl(new Rect(r1.x, r1.yMax + 17f - 14f * q, r1.width, 28f), "<size=16><b>" + Col("9aafbd", Loc.T("실패")) + "</b></size>", skC);
                     GUI.color = Color.white;
                 }
             }
