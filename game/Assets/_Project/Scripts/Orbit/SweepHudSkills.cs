@@ -432,8 +432,7 @@ namespace SalvageRun.Orbit
                 string nhex = act || hov && open ? HInk : open ? "a9b4c6" : "91a2bb";
                 string bt = nBuy.ToString(); float bw = nBuy > 0 ? Mathf.Max(16, SkW(bt, 11, true) + 8) : 0;
                 float lockW = open ? 0 : 14;
-                float room = b.width - 14 - (bw > 0 ? bw + 2 : 0) - lockW;
-                string fn = Fit(Col(nhex, nm), 15, room, skL, 12);
+                string fn = "<size=12>" + Col(nhex, nm) + "</size>";
                 float nw = skL.CalcSize(new GUIContent(fn)).x, x = b.x + (b.width - bw - nw - lockW) / 2;
                 if (!open) { Padlock(new Vector2(x + 1, b.center.y - 6), 1.4f, new Color(0.36f, 0.41f, 0.5f)); x += lockW; }
                 Lbl(new Rect(x, b.y, nw + 4, b.height - 2), fn, skLM);

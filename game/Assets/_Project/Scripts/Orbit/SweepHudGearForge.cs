@@ -5,7 +5,6 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     // 11-20 장비 작업 — 강화(+0 → +10 · 실패는 돈만) · 돌파(+10 → 윗등급 + 효과 줄) · 재련(줄 하나 다시 굴림 · 옛 값 유지 가능) · 합성(같은 등급 3~5 → 확률로 윗등급)
-    //    시안 그대로 — 확률은 큰 숫자 하나 · 단추 하나 · 왼쪽 격자에서 고름. 연출: 강화 빨려 듦 · 성공 숫자 튐 · 실패 금 · 돌파 금빛 · 재련 슬롯 · 합성 빨려 들어가 뭉침
     public partial class SweepHud
     {
         string gfxKind; float gfxT0; bool gfxBlock, gfxOk; GearItem gfxItem; readonly List<GearItem> gfxMats = new List<GearItem>();
@@ -64,6 +63,27 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(new Rect(c.x - span, c.y - span, span * 2, span * 2), tex);
             GUI.color = Color.white;
         }
+        void GFailSparks(Rect r, float t)
+        {
+            if (t < 0 || t >= 0.58f || reduceMotion) return;
+            float inward = Mathf.Clamp01(t / 0.26f), outward = Mathf.Clamp01((t - 0.26f) / 0.32f);
+            int frame = Mathf.Clamp(Mathf.FloorToInt(t * 12), 0, 3);
+            var tex = GTex("fx_spark_" + frame);
+            if (tex == null) return;
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = (i + 0.35f) * Mathf.PI * 2f / 8f;
+                float dx = Mathf.Cos(angle), dy = Mathf.Sin(angle);
+                float edge = Mathf.Min(r.width * 0.5f / Mathf.Max(0.01f, Mathf.Abs(dx)), r.height * 0.5f / Mathf.Max(0.01f, Mathf.Abs(dy)));
+                float radius = t < 0.26f ? edge + 56f * (1f - inward * inward) : edge + 6f + (36f + i % 3 * 10f) * (1f - (1f - outward) * (1f - outward));
+                float alpha = t < 0.26f ? Mathf.Clamp01(t / 0.06f) * 0.68f : (1f - outward) * 0.78f;
+                float size = t < 0.26f ? 42f : Mathf.Lerp(42f, 29f, outward);
+                var pos = r.center + new Vector2(dx, dy) * radius;
+                GUI.color = new Color(0.53f, 0.65f, 0.73f, alpha);
+                GUI.DrawTexture(new Rect(pos.x - size * 0.5f, pos.y - size * 0.5f, size, size), tex);
+            }
+            GUI.color = Color.white;
+        }
         void GRays(Vector2 c, Color col, float a, float len = 520)
         {
             if (a <= 0) return;
@@ -96,17 +116,30 @@ namespace SalvageRun.Orbit
             bool next = !(max && top);
             float tot = next ? cw * 2 + gap : cw, cx = ax + (aw - tot) / 2, cy = body.y + 8;
             var r1 = new Rect(cx, cy, cw, ch);
-            if (fk == "fail" && t > 0.75f && t < 1.3f && !reduceMotion) { float q = (t - 0.75f) / 0.55f; r1.x += Mathf.Sin(q * 40) * 6 * (1 - q); }
             if (fk == "break") GRays(r1.center, SkGold, 0.35f * Mathf.Clamp01((t - 0.3f) / 0.4f) * Mathf.Clamp01((2.2f - t) / 0.4f), 108);
             if (fk == "ok") GSparks(new Vector2(r1.center.x, r1.y + r1.height * 0.65f), SkGold, (t - 0.7f) / 1.0f, 12, 80);
             if (fk == "break") GSparks(new Vector2(r1.center.x, r1.y + r1.height * 0.65f), SkGold, (t - 0.6f) / 1.1f, 16, 95, 7);
-            if (fk == "ok" || fk == "break") GAbsorb(r1, SkGold, t); else if (fk == "fail") GAbsorb(r1, BlRed, t);
-            GCard(r1, cur, null);
-            if (fk == "fail" && t > 0.75f && t < 1.7f)
-            {   // 금 — 빨간 선이 잠깐
-                float a = t < 0.95f ? (t - 0.75f) / 0.2f : 1 - (t - 0.95f) / 0.75f;
-                var crack = GTex("fx_crack");
-                if (crack != null) { GUI.color = new Color(1f, 0.65f, 0.6f, a * 0.85f); GUI.DrawTexture(new Rect(r1.x - 34, r1.y + 67, 110, 147), crack); GUI.color = Color.white; }
+            if (fk == "ok" || fk == "break") GAbsorb(r1, SkGold, t);
+            var card = r1;
+            if (fk == "fail" && t >= 0.26f && t < 0.36f)
+            {
+                float press = 1f - Mathf.Abs((t - 0.31f) / 0.05f);
+                float scale = 1f - 0.035f * Mathf.Clamp01(press);
+                card = new Rect(r1.center.x - cw * scale * 0.5f, r1.center.y - ch * scale * 0.5f, cw * scale, ch * scale);
+            }
+            GCard(card, cur, null);
+            if (fk == "fail" && t < 0.58f)
+            {
+                float dim = Mathf.Clamp01((t - 0.24f) / 0.04f) * Mathf.Clamp01((0.5f - t) / 0.18f);
+                if (dim > 0) Frame(card, new Color(0.035f, 0.055f, 0.085f, dim * 0.9f), 7);
+                GFailSparks(r1, t);
+                if (t >= 0.28f)
+                {
+                    float q = (t - 0.28f) / 0.3f, a = Mathf.Clamp01(q * 7f) * (1f - q);
+                    GUI.color = new Color(1f, 1f, 1f, a);
+                    Lbl(new Rect(r1.x, r1.yMax + 14f - 10f * q, r1.width, 28f), "<size=17><b>" + Col(HDim, Loc.T("실패")) + "</b></size>", skC);
+                    GUI.color = Color.white;
+                }
             }
             if ((fk == "ok") && t > 0.7f && t < 1.6f)
             {   // 성공 — 새 +N 이 튐
@@ -124,10 +157,10 @@ namespace SalvageRun.Orbit
                 else GCard(r2, cur, null, 0.92f, cur.enhance + 1);
             }
             // 결과 글
-            if (fk != null && t > 0.85f && t < 2.8f)
+            if (fk != null && fk != "fail" && t > 0.85f && t < 2.8f)
             {
                 float a = Mathf.Clamp01((t - 0.85f) / 0.2f) * Mathf.Clamp01((2.8f - t) / 0.4f);
-                string rt = fk == "ok" ? Col(UpHex.TrimStart('#'), Loc.T("성공")) : fk == "fail" ? Col(HRed, Loc.T("실패")) : Col(HGold, Loc.T("돌파"));
+                string rt = fk == "ok" ? Col(UpHex.TrimStart('#'), Loc.T("성공")) : Col(HGold, Loc.T("돌파"));
                 GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(ax, cy + ch + 4, aw, 40), "<size=30><b>" + rt + "</b></size>", skC); GUI.color = Color.white;
             }
             // 확률 · 단추
