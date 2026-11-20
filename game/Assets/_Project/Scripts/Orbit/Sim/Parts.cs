@@ -4,7 +4,7 @@ namespace SalvageRun.Orbit.Sim
     /// 🔩 청소선 부품 (09-24 설계서 3단계) — 칸 다섯(엔진 · 사출기 · 선체 · 레이더 · 부적)에 하나씩 끼운다.
     /// 트리가 "영구 성장"이라면 부품은 "지금 이 청소선의 조합". 진열 · 보상은 출동마다 바뀐다.
     /// 효과 키: dmg · spd 화력% · rad 공격 범위% · fuel 연료초 · crit 치명타 · dbl 추가 발사 · drone 드론 수입% · val 잔해 값% · vault 금고 위성 출현% · hole 블랙홀 확률(더함) · combo 연쇄 값 최대 · wproc 보조 무기 발동% …
-    /// 🧹 11-13 손질 (설계안 parts-plan.md): 무쓸모 9개 은퇴 · 얼음 셋 → 서리 결정 · 전기 둘 → 전기 부적(보조 무기 발동) · 대가 떼기 · 설명 한 줄에 하나 · 새 부품 10
+    /// 현재 사용 부품과 옛 저장용 은퇴 부품의 목록.
     /// 🧹 11-13 2단계: 칸마다 8개(일반 2 · 희귀 3 · 영웅 2 · 전설 1) · 넘치는 13개 은퇴 · 등급 배수 삭제(값은 부품마다 최종 값) · 새 키 6 (vgain · vfocus · mkdmg · mkval · gate · pierce)
     /// </summary>
     public struct PartDef { public string name, desc; public int slot, rar; public string[] k; public double[] v; }   // v = 최종 값 (등급 배수 없음 · 11-13)
@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit.Sim
         public const int Key = 100;                                          // 가게에 올라오는 열쇠
         public static readonly string[] SlotName = { Loc.T("엔진"), Loc.T("사출기"), Loc.T("선체"), Loc.T("레이더"), Loc.T("부적") };
         public static readonly string[] RarName = { Loc.T("일반"), Loc.T("희귀"), Loc.T("영웅"), Loc.T("전설") };   // 09-26 사장님 「영웅 등급은 없나?」 — 희귀와 전설 사이
-        public static readonly double[] RarPrice = { 0.3, 0.8, 1, 2 };   // 판 벌이 배수 — 09-27 사장님 「일반은 가게 열 때 살 수 있게 · 전설은 마지막 전~전전 행성쯤」: 등급 차이는 바닥값(열리는 행성)이 맡고, 열린 뒤엔 몇 판치 (예전 0.4 · 2 · 6 · 18 이라 전설이 끝까지 18판치)
+        public static readonly double[] RarPrice = { 0.3, 0.8, 1, 2 };   // 등급별 진열 시작 행성이 가격 차이를 맡고, 열린 뒤에는 판 수입에 비례한다.
 
         /// <summary>🧹 11-13 은퇴 표시 — 이 키가 있으면 PartUseful(Money.cs)이 진열 · 보상 · 공짜에서 뺀다. 값 0 이라 효과 · 화면 글엔 안 나옴. 이미 낀 저장은 그대로 작동</summary>
         public const string RetireKey = "fee0";
@@ -25,7 +25,7 @@ namespace SalvageRun.Orbit.Sim
 
         public const double VolleyFocusR = 0.7;                              // 집중 조준기 · 전탄 착탄 원 배수 (SweepSim.VolleyR)
         public const double MarkBase = 1.25;                                 // 화면 「전 → 후」의 전 · 표식 피해 배수 기본 (SweepSim.MarkK 와 같은 값)
-        public const double HoleBase = 0.030, ChainBase = 0.30;              // 🌀 11-15 2차 0.014 → 0.030 (HoleChance 기본 0.028 + 1단계 0.002 · 1차 때 안 맞춰 둠)   // 화면 「전 → 후」의 전 — 블랙홀 칸 1단계 확률 · 연쇄 폭발 기본 확률 (SweepSim.HoleChance · ChainP)
+        public const double HoleBase = 0.030, ChainBase = 0.30;              // 화면 비교에 쓰는 블랙홀 첫 단계 확률과 연쇄 폭발 기본 확률.
 
         static Parts()
         {
@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit.Sim
         public static string Pc(double v)
         {
             double p = System.Math.Abs(v) * 100;
-            return System.Math.Round(p, p < 10 ? 1 : 0, System.MidpointRounding.AwayFromZero).ToString();   // 62.5 → 63 (전엔 은행 반올림으로 62)
+            return System.Math.Round(p, p < 10 ? 1 : 0, System.MidpointRounding.AwayFromZero).ToString();
         }
         static string Sec(double v) => System.Math.Round(System.Math.Abs(v), 1, System.MidpointRounding.AwayFromZero).ToString();
         static string F(string ko, params object[] a) => string.Format(Loc.T(ko), a);
@@ -177,7 +177,7 @@ namespace SalvageRun.Orbit.Sim
             d.k = k; d.v = v; return d;
         }
         // 번호 = 저장 파일의 부품 번호 — 지우거나 순서를 바꾸지 말고 새 것은 맨 뒤에만
-        // 값 = 최종 값 (11-13 등급 배수 삭제 · 은퇴 부품은 옛 실제 값 그대로 = 원값 × 1 · 1.5 · 2.5 · 4.5 → 옛 저장이 같은 세기)
+        // 옛 저장의 부품 효과 세기를 유지하도록 최종 값을 저장한다.
         // 진열 40 = 칸 다섯 × (일반 2 · 희귀 3 · 영웅 2 · 전설 1) · Old(…) = 은퇴 (진열 · 보상 · 공짜에 안 나옴)
         public static readonly PartDef[] Defs =
         {
@@ -193,7 +193,7 @@ namespace SalvageRun.Orbit.Sim
             P(2, 0, Loc.T("연료 선체"), "fuel", 3),                                           // 9
             Old(P(2, 1, Loc.T("흡착 선체"), "drone", 0.375)),                                 // 10 🧹 2단계 · 예비 탱크 선체와 겹침
             P(2, 0, Loc.T("포대 선체"), "holo", 1.0, "spd", 0.05),                            // 11 홀로 포대 (화력 전 4%)
-            P(2, 1, Loc.T("블랙홀 코일"), "hole", 0.011),                                     // 12 1.4% → 2.5% (전 2.3%)
+            P(2, 1, Loc.T("블랙홀 코일"), "hole", 0.011),
             P(3, 0, Loc.T("금고 레이더"), "vault", 0.5),                                      // 13
             Old(P(3, 0, Loc.T("부착물 레이더"), "att", 0.4)),                                 // 14 🧹 장갑판도 늘림
             P(3, 1, Loc.T("고철 감정기"), "val", 0.20),                                       // 15 (전 18%)
@@ -201,23 +201,23 @@ namespace SalvageRun.Orbit.Sim
             Old(P(4, 1, Loc.T("케슬러의 금니"), "cut", 0.15)),                                // 17 🧹 돈이 안 늚 (갚는 속도만 느려짐)
             P(4, 0, Loc.T("행운 동전"), "crit", 0.05, "val", 0.05),                           // 18
             Old(P(4, 1, Loc.T("증권사 배지"))),                                               // 19 🧹 주식 삭제 · 효과 없음
-            P(4, 1, Loc.T("연쇄 부적"), "combo", 200),                                        // 20 연쇄 값 최대 ×2 → ×3 (전 ×2.75)
+            P(4, 1, Loc.T("연쇄 부적"), "combo", 200),
             Old(P(4, 3, Loc.T("황금 나사"), "val", 0.675, "dmg", 0.45)),                      // 21 🧹 2단계 · 부적 전설은 주사위 하나
             // 👑 영웅 (09-26)
             P(0, 2, Loc.T("고출력 엔진"), "dmg", 0.60),                                       // 22 (전 62.5%)
             P(1, 2, Loc.T("산탄 사출구"), "dbl", 0.75, "rad", 0.40),                          // 23 (범위 전 37.5%)
-            P(2, 2, Loc.T("드론 선체"), "drone", 1.0, "hole", 0.021),                         // 24 블랙홀 1.4% → 3.5% (전 3.4%)
+            P(2, 2, Loc.T("드론 선체"), "drone", 1.0, "hole", 0.021),
             P(3, 2, Loc.T("금맥 탐지기"), "val", 0.40, "vault", 1.0),                         // 25 (값 전 37.5%)
             Old(P(4, 2, Loc.T("연쇄 목걸이"), "combo", 375, "crit", 0.15)),                   // 26 🧹 2단계 · 연쇄는 연쇄 부적 하나
             // 🧬 10-10 계열 부품 — 계열은 SweepSim.PartFam 이 효과 키로 정한다
             Old(P(2, 0, Loc.T("냉각 선체"), "chill", 0.06, "frost", 0.10)),                   // 27 🧹 서리 결정으로 합침
             Old(P(1, 1, Loc.T("극저온 사출구"), "frz", 0.225, "chill", 0.075)),               // 28 🧹 서리 결정으로 합침
-            P(4, 2, Loc.T("서리 결정"), "chill", 0.20, "frz", 0.30),                          // 29 얼음 셋 → 하나
+            P(4, 2, Loc.T("서리 결정"), "chill", 0.20, "frz", 0.30),
             Old(P(3, 0, Loc.T("전도 레이더"), "shockp", 0.12)),                               // 30 🧹 전기 부적으로 합침
             Old(P(1, 1, Loc.T("테슬라 코일"), "whip", 0.45)),                                 // 31 🧹 2단계 · 전자 채찍 전용
             P(4, 2, Loc.T("무기 부적"), "wproc", 0.25),                                       // 32 모든 보조 무기 발동 (SweepSim.PartProc)
             Old(P(0, 0, Loc.T("고폭 연소실"), "blast", 0.20)),                                // 33 🧹 2단계 · 폭발 무기 전용
-            P(2, 1, Loc.T("장약 선체"), "spread", 0.10),                                 // 34 폭발 계열의 진열 부품 (연쇄 폭발 30% → 40% · 전 42%)
+            P(2, 1, Loc.T("장약 선체"), "spread", 0.10),
             Old(P(1, 2, Loc.T("집속탄 사출구"), "blast", 0.25, "spread", 0.15)),              // 35 🧹 2단계 · 폭발 무기 전용
             // 🆕 10-20 규칙을 바꾸는 장비 — 켜짐 키는 1
             Old(P(1, 2, Loc.T("도탄 사출구"), "ricochet", 1)),                                // 36 🧹 2단계 · 관문엔 안 튐
@@ -236,7 +236,7 @@ namespace SalvageRun.Orbit.Sim
             P(1, 0, Loc.T("연발 사출구"), "dbl", 0.15),                                       // 48
             Old(P(1, 0, Loc.T("정밀 사출구"), "crit", 0.05)),                                 // 49 🧹 2단계 · 치명 조준경과 겹침
             Old(P(2, 1, Loc.T("예비 탱크 선체"), "fuel", 4, "drone", 0.20)),                  // 50 🧹 2단계 · 폭발 계열 자리 (드론은 공명 · 경량 선체)
-            P(2, 3, Loc.T("중력 선체"), "hole", 0.026, "rad", 0.30),                          // 51 선체 전설 · 블랙홀 1.4% → 4% (전 3.5%)
+            P(2, 3, Loc.T("중력 선체"), "hole", 0.026, "rad", 0.30),
             P(3, 0, Loc.T("탐사 레이더"), "val", 0.10),                                       // 52 (전 8%)
             P(3, 2, Loc.T("금고 탐지기"), "vault", 1.5, "val", 0.20),                         // 53 (금고 전 100% · 금맥 탐지기와 갈리게)
             P(4, 1, Loc.T("명사수의 탄피"), "crit", 0.10, "dbl", 0.15),                       // 54 (치명타 전 9%)

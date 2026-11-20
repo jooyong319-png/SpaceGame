@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        public static double HoleBlastR = 90, HoleBlastK = 2; bool holeBlast;   // 🌀 11-15 2차 블랙홀이 터질 때 폭발 — 반경 60 → 90 · 피해 ×2 (폭발당 11개 · 잔해 몫 0.5%)
+        public static double HoleBlastR = 90, HoleBlastK = 2; bool holeBlast;   // 블랙홀 폭발은 넓은 반경에 피해를 준다.
         public static double WeapBlastK = 4;   // 💣 11-15 기뢰 · 자석 폭발 피해 배수 — 폭발 한 번이 연쇄 폭발의 1/20 (봇 잔해 몫 0.5% · 0%) 이라 「찍어도 모름」
         public static readonly long[] DbgBlastN = new long[DmgCatN], DbgBlastHit = new long[DmgCatN]; public static long DbgMineLay, DbgMineDrop; public static readonly double[] DbgBlastD = new double[DmgCatN];
         void DoBlast(double x, double y, double Rb, bool chainable = true)

@@ -376,7 +376,7 @@ static class Tests
         if (before.leg != 0 || after.leg == 0) Fail($"인양품 전설이 GearLegendFrom 전후로 안 갈림 ({before.leg} → {after.leg})");
         if (before.lowGate + after.lowGate > 0) Fail($"관문 인양품 첫 장이 일반 {before.lowGate + after.lowGate}");
     }
-    // 14 — 11-08 주포 형태 여섯: 전용 칸 · 후기 칸을 다 산 채로 40초 · 오류 없이 · 각성이 나가는지 (11-21 형태 · 전용 칸 = 전설 · 강화 10 주포 장비)
+    // 여섯 주포 형태와 전용 칸을 갖춘 상태에서 각성이 정상 발동하는지 확인한다.
     static void FormsRun()
     {
         var line = new List<string>();

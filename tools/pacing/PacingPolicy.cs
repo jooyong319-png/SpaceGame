@@ -48,10 +48,10 @@ static class PacingPolicy
         return PayWindow(s) ? double.MaxValue : 0;   // 11-19 모아 둘 몫은 PayPlan 이 이미 냈다
     }
     static readonly string[] BotPri = Environment.GetEnvironmentVariable("BOTPRI") is string bp && bp != "" ? bp.Split(',') : null;
-    // 11-18 C 전탄 발사 — 게임은 AUTO 여도 사람이 우클릭으로 쏜다(사장님 11-07). 봇은 사람 대신 게이지가 차고 0.6초 뒤 조준점에 쏜다 (전: 한 번도 안 눌러 전탄 0/10). VOLLEY=0 이면 안 누름
+    // 봇은 전탄 게이지가 찬 뒤 0.6초에 조준 발사한다. VOLLEY=0이면 누르지 않는다.
     public static readonly bool PressVolleyOn = Environment.GetEnvironmentVariable("VOLLEY") != "0";
     static double volleyWait;
-    static PacingPolicy() { { var ci = System.Globalization.CultureInfo.InvariantCulture; var fs = System.Globalization.NumberStyles.Float; if (double.TryParse(Environment.GetEnvironmentVariable("VACP"), fs, ci, out double vp)) SweepSim.ProcBase[3] = vp; if (double.TryParse(Environment.GetEnvironmentVariable("MAGP"), fs, ci, out double mp)) SweepSim.ProcBase[7] = mp; if (double.TryParse(Environment.GetEnvironmentVariable("RAILP"), fs, ci, out double rp)) SweepSim.ProcBase[8] = rp; if (double.TryParse(Environment.GetEnvironmentVariable("MISSK"), fs, ci, out double mk)) SweepSim.MissileK = mk; if (double.TryParse(Environment.GetEnvironmentVariable("VACK"), fs, ci, out double vk)) SweepSim.VacPerK = vk; if (double.TryParse(Environment.GetEnvironmentVariable("MAGK"), fs, ci, out double gk)) SweepSim.MagBlastK = gk; if (double.TryParse(Environment.GetEnvironmentVariable("VACG"), fs, ci, out double vg)) SweepSim.VacGateK = vg; if (double.TryParse(Environment.GetEnvironmentVariable("MAGG"), fs, ci, out double mgg)) SweepSim.MagGateK = mgg; if (int.TryParse(Environment.GetEnvironmentVariable("CRACKN"), out int cn)) SweepSim.GateCrackAfter = cn; { var fd = Environment.GetEnvironmentVariable("FORMDK"); if (!string.IsNullOrEmpty(fd)) { var q = fd.Split(','); for (int k = 0; k < q.Length && k < SweepSim.FormDmgK.Length; k++) if (q[k] != "") SweepSim.FormDmgK[k] = double.Parse(q[k], ci); } } if (double.TryParse(Environment.GetEnvironmentVariable("CRACKK"), fs, ci, out double ck)) SweepSim.GateCrackK = ck; } if (double.TryParse(Environment.GetEnvironmentVariable("VFUEL"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double vf)) SweepSim.VolleyFuel = vf; }   // 시험용 전탄 연료   // 11-18 F 무기 · 형태 맞춤용 VACP · MAGP · RAILP · MISSK
+    static PacingPolicy() { { var ci = System.Globalization.CultureInfo.InvariantCulture; var fs = System.Globalization.NumberStyles.Float; if (double.TryParse(Environment.GetEnvironmentVariable("VACP"), fs, ci, out double vp)) SweepSim.ProcBase[3] = vp; if (double.TryParse(Environment.GetEnvironmentVariable("MAGP"), fs, ci, out double mp)) SweepSim.ProcBase[7] = mp; if (double.TryParse(Environment.GetEnvironmentVariable("RAILP"), fs, ci, out double rp)) SweepSim.ProcBase[8] = rp; if (double.TryParse(Environment.GetEnvironmentVariable("MISSK"), fs, ci, out double mk)) SweepSim.MissileK = mk; if (double.TryParse(Environment.GetEnvironmentVariable("VACK"), fs, ci, out double vk)) SweepSim.VacPerK = vk; if (double.TryParse(Environment.GetEnvironmentVariable("MAGK"), fs, ci, out double gk)) SweepSim.MagBlastK = gk; if (double.TryParse(Environment.GetEnvironmentVariable("VACG"), fs, ci, out double vg)) SweepSim.VacGateK = vg; if (double.TryParse(Environment.GetEnvironmentVariable("MAGG"), fs, ci, out double mgg)) SweepSim.MagGateK = mgg; if (int.TryParse(Environment.GetEnvironmentVariable("CRACKN"), out int cn)) SweepSim.GateCrackAfter = cn; { var fd = Environment.GetEnvironmentVariable("FORMDK"); if (!string.IsNullOrEmpty(fd)) { var q = fd.Split(','); for (int k = 0; k < q.Length && k < SweepSim.FormDmgK.Length; k++) if (q[k] != "") SweepSim.FormDmgK[k] = double.Parse(q[k], ci); } } if (double.TryParse(Environment.GetEnvironmentVariable("CRACKK"), fs, ci, out double ck)) SweepSim.GateCrackK = ck; } if (double.TryParse(Environment.GetEnvironmentVariable("VFUEL"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double vf)) SweepSim.VolleyFuel = vf; }   // 환경 변수로 무기 · 형태 · 전탄 연료 값을 시험한다.
     public static void PressVolley(SweepSim s, double dt)
     {
         if (!PressVolleyOn || !s.VolleyReady) { volleyWait = 0; return; }
@@ -77,7 +77,7 @@ static class PacingPolicy
             else if(id.StartsWith("z_") || id=="c_final") priority=7; // 11-13 planet care multiplies all damage.
             else if(id=="c_first"||id=="c_big"||id=="c_frzx"||id=="c_pierce"||id=="b_rock"||id=="g_tri"||id=="y_blastgate"||id=="y_holegate"||id=="d_gate"||id=="v_chase"||id=="t_gust"||id=="v_launch"||id=="v_sweep"||id=="v_arrive"||id=="y_dronecrit") priority=5; // 11-13 new damage skills.
             else if(id.StartsWith("t_")||id=="e_final"||id=="e_chip"||id=="e_moonv"||id=="e_storm"||id=="e_relic"||id=="e_wave"||id=="v_front"||id=="v_reclaim"||id.StartsWith("y_")) priority=4; // 11-13 new value skills.
-            if(s.S.lv[i]==0 && (id=="d_n" || id=="v_volley" || id=="e_convoy" || id=="s_tanker" || id=="b_n")) priority=Math.Max(priority,5); // 11-18 C 새 장치 첫 단계는 무기만큼 원한다 (전 1 이라 드론 33 · 전탄 · 호송 34 · 연료선 45분에야 삼)
+            if(s.S.lv[i]==0 && (id=="d_n" || id=="v_volley" || id=="e_convoy" || id=="s_tanker" || id=="b_n")) priority=Math.Max(priority,5); // 드론 · 전탄 · 호송 등 새 장치의 첫 단계를 봇이 일찍 산다.
             if(Mode=="bill" && (id=="e_val" || id=="e_talk" || id=="e_save")) priority=10;
             if(BotPri!=null && Array.Exists(BotPri,p=>id.StartsWith(p))) priority=Math.Max(priority,5); // 11-15 BOTPRI=b_,d_ — make the bot value these families like weapons (family comparison)
             double value=Mode=="cheap" ? -price : priority/(1+Math.Sqrt(price/Math.Max(1,s.S.runAvg)));
@@ -135,7 +135,7 @@ static class PacingPolicy
         }
         if (!s.GearWorkshopOpen) return;
         var material = new System.Collections.Generic.List<int>();
-        for (int rar = 0; rar <= GearFuseMax; rar++)   // 11-20 일반 · 희귀 · 영웅 다섯씩 합성 (전: 일반만)
+        for (int rar = 0; rar <= GearFuseMax; rar++)   // 일반 · 희귀 · 영웅 장비를 각각 다섯 개씩 합성한다.
         {
             material.Clear();
             foreach (var item in s.S.gear) if (item.rarity == rar && !item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0) material.Add(item.id);
@@ -153,7 +153,7 @@ static class PacingPolicy
     public static void GearBuy(SweepSim s)
     {
         if (!s.GearWorkshopOpen || s.S.overdue || s.BillRunsLeft <= 2 || s.M.cleanReady) return;
-        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - (GearKeepFlat ? s.RecentEarn * s.BillRunsLeft * GearKeepK : Expect(s) * .85));   // 11-20 화면의 「모자람 예상」처럼 성장 가정 없이 (전 Expect: 마지막 할부 10판을 ×1.12^n 으로 믿고 강화에 써서 6차 파산 12/40)
+        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - (GearKeepFlat ? s.RecentEarn * s.BillRunsLeft * GearKeepK : Expect(s) * .85));   // 할부 납부에 필요한 돈을 최근 실수입으로 남겨 장비 강화 과소비를 막는다.
         if (s.ShopOpen && !s.S.gearMerchantUsed && s.S.cash > keep + s.GearBoxPrice(1, true) * 2) { s.GearDraw(1, true); GearManage(s); }
         if (s.S.runs > 0 && s.S.runs % 2 == 0 && s.S.cash > keep + box * 2)
         {
@@ -161,7 +161,7 @@ static class PacingPolicy
         }
         if (GearBox5 > 0 && s.S.cash - keep > s.GearBoxPrice(5) * GearBox5) { s.GearDraw(5); GearManage(s); }   // 11-20 남는 돈이 5회 상자 값의 GearBox5 배를 넘으면 5회 (사람은 넉넉하면 묶음을 뽑는다)
         double budget = Math.Min(s.S.cash * GearBudget, Math.Max(0, s.S.cash - keep));
-        // 11-20 사람처럼 낀 장비를 고루 강화 (전: 주포만 · 보조 무기 · 부품 강화 0) — 강화 단계가 낮은 것부터 · 주포는 GearMainLead 단계 앞서 · 부품은 GearPartLag 단계 뒤
+        // 낮은 강화 단계부터 장비를 고르게 강화한다.
         for (int tries = 0; tries < GearTries; tries++)
         {
             GearItem pick = null; double pickKey = double.MaxValue;
@@ -188,9 +188,9 @@ static class PacingPolicy
     public static double GearBox5 = EnvD("GEARBOX5", 0);
     public static int GearFuseMax = (int)EnvD("GEARFUSE", 2);
     public static bool GearKeepFlat = EnvD("GEARKEEP", 1) > 0; public static double GearKeepK = EnvD("GEARKEEPK", .9);
-    public static int GearTries = (int)EnvD("GEARTRIES", 8);   // 11-20 한 번 정비에 강화 시도 수 (전 주포 4)
+    public static int GearTries = (int)EnvD("GEARTRIES", 8);   // 한 번 정비할 때 시도할 강화 횟수.
     public static double GearMainLead = EnvD("GEARLEAD", 8), GearPartLag = EnvD("GEARLAG", 1);
-    // 🧳 떠돌이 상인 — 11-20 장비 개편 뒤 옛 진열대는 늘 비어 있다 (상인 상자는 GearBuy 가 산다). 방문 수만 센다 (ShopLine)
+    // 현재 상인은 상자만 팔며 기존 진열대 방문 수만 센다.
     public static long ShopVisits;
     static int lastVisitRun = -1;
     public static void Shop(SweepSim s)

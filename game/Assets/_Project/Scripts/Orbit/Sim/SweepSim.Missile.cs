@@ -7,7 +7,7 @@ namespace SalvageRun.Orbit.Sim
     {
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
         // 🚀 10-10 사장님 「유도 미사일만의 특성」 → A 일제 사격: 한 번에 여러 발이 퍼져 조준점 둘레의 서로 다른 잔해를 하나씩 (간격은 길게)
-        public static double MissileGap = 1.0, MissileK = 0.8, MissileSpeed = 620; public static int MissileBase = 4;   // 10-19 사장님 소감 11 「미사일선 약하고 연료가 빨리 닳음」 0.7 → 0.8 · 3 → 4발 · 쏠 때 연료 −25% |   // 10-10 사장님 「처음부터 개수가 많아 셈 — 범위 찍으면 늘게」: 6 + 범위/2 → 3 + 범위 (봇: 1대 2장 · 2대 5장 · 3대 11장)
+        public static double MissileGap = 1.0, MissileK = 0.8, MissileSpeed = 620; public static int MissileBase = 4;   // 10-19 사장님 「미사일선 약하고 연료가 빨리 닳음」 — 기본 4발, 피해 배수 0.8로 맞춘다.
         public double LockR => (160 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
         public int MissileN => MissileBase + Lv("c_rad") + (Ship == 4 ? FLv('a') + (int)GearCurrentLine("shots") : 0);
         // 🎯 10-10 사장님 「자동으로 잡으니 우선순위를 잘」 — 과녁 고르는 순서

@@ -7,11 +7,11 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         // ───────────────────────── 트리
-        public const double CostMul = 3.8;                                   // 💰 10-19 사장님 소감 10 「값이 너무 비싼데 성능이 구려」 4.5 → 3.8 · 09-26 「아직도 너무 싸」 — 칸 값 전체 배수                                   // 💰 09-26 사장님 「아직도 너무 싸」 — 칸 값 전체 배수 (봇으로 맞춤)
+        public const double CostMul = 3.8;                                   // 칸 값 공통 배수. 성능 대비 과한 비용을 낮춘 현재 값.
         public double CostOf(int i, int l) => CostAt(i, l);                   // 봇 · 시험용 — 지금 상태에서 i 칸 l 단계 값
         double CostAt(int i, int l) => ScheduledCost(i, l);
         // 💸 10-17 사장님 「구매할수록 점점 비싸지게」 — 이번 회사에서 산 단계 수만큼 모든 칸 값이 오른다 (벌이가 곱으로 불어나 값을 앞지르던 것)
-        public static double InflateK = 0.001;   // 🪙 11-13 0.002 → 0.001 (칸 값이 행성 벌이를 따라가니 물가는 얕게 · 봇 bal 20 끝 138 → 119분 · 같이 바꿈) · 💸 11-10 사장님 「스킬 값이 너무 싸짐 · 다 찍힘」 → 물가 다시 켬 0.2% (봇 bal 20: 끝 147 → 187분 · 파산 2.0 → 3.0 · 20/20 완주)   // 💸 11-08 사장님 「스킬 비싸지는 건 빼도 될 것 같다」 — 물가 상승 끔 (전 0.008 · 10-19 0.012 → 0.008)
+        public static double InflateK = 0.001;   // 행성별 가격 상승에 더해 물가 상승은 0.1%만 적용한다.
         double Inflation { get { if (infS != S) { infS = S; infN = -1; } if (infN < 0) { infN = 0; foreach (var v in S.lv) infN += Math.Max(0, v); } return Math.Pow(1 + InflateK, infN); } }
         int infN = -1; object infS;
         public static double DroneCostK = 2.5, BhCostK = 2.5;                    // 💰 09-27 밤 사장님 「드론이 센 건 드론 칸 값을, 블랙홀도」 — 드론 · 블랙홀 줄 칸 값 배수
@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit.Sim
 
         // 🔴 칸 = 한 번 사기 (사장님 09-23: "한 칸에 1/3 이런식 말고 무조건 다음칸으로 넘어가지는 방식")
         //    레벨이 여럿인 칸은 많아야 셋으로 나눈다 — 한 칸이 여러 레벨을 한꺼번에 올리고, 가격은 그 레벨들 값을 합친 것
-        public static int Tiles(int i) => Math.Min(BaseMax(i), 5);   // 🌳 11-13 세분화한 칸도 칸 수는 옛 최대 기준 (자리 · 자식 칸 조건 그대로)   // ∞ 무한 칸은 09-26 없앴다 (11-09 남은 분기 삭제) — 5단계 일반 칸
+        public static int Tiles(int i) => Math.Min(BaseMax(i), 5);   // 세분화한 레벨도 트리 자리와 자식 조건은 기존 최대 단계에 맞춘다.
         /// <summary>j번째 칸을 사면 되는 레벨 — 앞 칸은 작게(1레벨), 뒤로 갈수록 크게. 12레벨이면 1 · 3 · 5 · 8 · 12 · 🌳 11-13 세분화한 칸은 마지막 칸이 뒤 단계를 모두 품는다</summary>
         public static int TileLv(int i, int j)
         {

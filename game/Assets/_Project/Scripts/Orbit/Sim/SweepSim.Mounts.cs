@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit.Sim
         };
         static double[] PodMounts() { var m = new List<double>(); for (int r = 0; r < 2; r++) for (int c = 0; c < 5; c++) { m.Add(596 + c * 22); m.Add(630 + r * 22); m.Add(9); } return m.ToArray(); }
         // 📷 10-10 궤도 확장 때 카메라는 넓어진 만큼의 절반만 물러난다 — 테가 화면에서 커져 「넓어졌다」가 보이고, 잔해는 덜 작아진다 (시안 CCmZGdDP3devVa5uT5W4gU)
-        public double ViewHalfAt(double widen) => MapLegacy ? Math.Min(7 * Math.Max(1, widen - 0.6), Math.Max(3.8, (Orbits[S.orbit].bo + BoAt(widen)) / 2 * 0.0145)) * 1.1 : Math.Max(3.4, (BoAt(widen) * Tilt + 37) * 0.022);   // 🗺 11-13 띠 위아래가 화면에 딱 차게 — 폭 1 이면 전과 같다(지구 4.72) · 새 게임 3.76 · 지구 끝 11.5 (전: 절반만 물러남 · 상한 7~10.5)   // ◆ 광역 궤도(폭 2.1)면 상한 7 → 10.5 (GPT)
+        public double ViewHalfAt(double widen) => MapLegacy ? Math.Min(7 * Math.Max(1, widen - 0.6), Math.Max(3.8, (Orbits[S.orbit].bo + BoAt(widen)) / 2 * 0.0145)) * 1.1 : Math.Max(3.4, (BoAt(widen) * Tilt + 37) * 0.022);   // 띠가 화면 높이에 맞게 보이도록 확장 폭으로 카메라 범위를 정한다.
         public double ViewHalf => ViewHalfAt(Widen);   // SweepGame 카메라 크기와 같은 식 (월드 단위, 화면 절반 높이) — 계기판 몫 10% 물림
         public const double TurS = 1.4;                                        // 포구 크기 (시안보다 1.4배 — 09-24 작아 보였다)
         public double MountK => 100 * ViewHalf / 720 * TurS;                   // 시안 1px → 시뮬 px

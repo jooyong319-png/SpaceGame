@@ -5,9 +5,9 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        public const string ProgressionVersion = "1113-skills-v1";   // 🌳 11-13 세분화 · 새 스킬 68 (전 1113-income-v1)   // 🪙 11-13 칸 값 = 행성 실측 벌이 × 몫 (전 1113-voyage-v8)
+        public const string ProgressionVersion = "1113-skills-v1";   // 현재 세분화 스킬과 행성 수입 기준 비용 규칙의 버전.
         // Explicit content schedule. Prices never determine unlock regions.
-        // EndlessZone (= PlanetCount) is the endless campaign; node indices and saved levels stay unchanged. 숫자는 행성 순위 · 🪐 11-14 행성 15 로 밀었음 (옛 4 → 5 · 5 → 7 · 6~ → +3) · 새 행성 몫: 케레스 4 = 교차 핵심 다섯 · k_eco / 유로파 6 = 증폭 다섯 · d_pair / 타이탄 8 = mg_drone · mg_omen · q_meteor · d_fact · k_route
+        // EndlessZone은 무한 궤도 전용 칸이며 저장된 노드 인덱스는 유지한다.
         static readonly Dictionary<string, int> ProgressionZones = new Dictionary<string, int>
         {
             { "c_pow", 0 },
@@ -27,7 +27,7 @@ namespace SalvageRun.Orbit.Sim
             { "d_fix", 5 },
             { "d_pair", 6 },
             { "d_fact", 8 },
-            { "b_n", 2 },   // 11-18 H 케레스 → 화성 되돌림 (G 에서 케레스로 옮기니 서리 외 형태가 20분씩 느려지고 레이저 파산 1 → 5/20 · 블랙홀 피해 몫이 약한 형태에서 큼)   // 11-18 G 블랙홀 화성 → 케레스 (설계 34분 · 전 26.8분) · 폭발 탱크 · 기폭 · 폭발 반경 · 적금 · 부품 거래 부모는 설계 §5.3 대로 (Data.cs)
+            { "b_n", 2 },   // 블랙홀은 화성에서 열어 약한 주포 형태의 진행을 돕는다.
             { "c_find", 2 },
             { "s_speed", 1 },
             { "b_pr", 1 },
@@ -60,7 +60,7 @@ namespace SalvageRun.Orbit.Sim
             { "w_mag_x", 14 },
             { "w_rail_x", 14 },
             { "w_hub", 1 },
-            { "w_orb", 2 },   // 11-18 C 보조 무기 앞 셋을 형태 뒤로 한 칸씩 — 포격 화성 · 채찍 소행성대 · 기뢰 케레스 (행성마다 하나 · 3개까지 C안 그대로 · 설계 24 · 26 · 32분)   // 🔫 11-13 C안 — 보조 무기는 행성마다 하나: 달 궤도 포격 · 화성 채찍 · 소행성대 기뢰 · 목성 진공 · 토성 홀로 · 천왕성 자석 · 해왕성 레일건 (강화 +1 · 각성 +3 · 특화 +4 행성)
+            { "w_orb", 2 },   // 보조 무기는 주포 형태 이후 행성별로 하나씩 연다.
             { "w_orb_u", 2 },
             { "w_orb_a", 5 },
             { "w_whip", 3 },
@@ -208,7 +208,7 @@ namespace SalvageRun.Orbit.Sim
         static readonly Dictionary<string, int[]> ProgressionSteps = new Dictionary<string, int[]>
         {
             { "o_wide", new[] { 0, 1, 3, 9, 12 } },   // 🗺 11-13 맵 20단계 — 1~2 · 3~5 · 6~9 · 10~14 · 15~20 단계가 행성 순위 0 · 1 · 3 · 6 · 9 부터 (전 {0,0,1,2,2} 면 화성에서 최대)
-            // 🪨 11-15 2차 ⑦ 소행성대 정비 — 세 단계가 소행성대에서 다 열린다 (전: 그 행성 · +1 · +2 에 한 단계씩 → 떠날 때 늘 1단계 · 한 방/체력 0.57 → 0.82 · 이제 → 1.31 「다시 시원해짐」). 뒤 행성 정비까지 다 당기면 도착 한 방/체력이 1~2.9 · 토성 · 천왕성 · 카이퍼 · 오르트 4판 미만 · 관문이 안 막혀 소행성대만
+            // 소행성대 정비 세 단계는 같은 행성에서 열려 도착 뒤 화력을 회복한다.
             { "z_belt", new[] { 3, 3, 3 } },
             { "m2_fuel", new[] { 2, 5, 9, 11 } },
             { "m2_rate", new[] { 2, 3, 7, 10 } },
@@ -216,15 +216,15 @@ namespace SalvageRun.Orbit.Sim
             { "m2_lens", new[] { 2, 2, 5, 9 } },   // 11-18 B (전 1, 2, 5, 9)
             { "c_find", new[] { 2, 5, 9, 11, 13 } },
             { "s_tanker", new[] { 3, 9, 12 } },
-            { "e_convoy", new[] { 2, 8, 12 } },   // 11-18 F 호송 2단계 큰 금고 타이탄 · 3단계 두 줄 오르트 (전: 화성에서 셋 다 · 두 줄 43분 → 설계 64 · 98분)
+            { "e_convoy", new[] { 2, 8, 12 } },   // 호송 계약의 큰 금고와 두 줄 호송은 뒤 행성에서 열린다.
             { "d_fix", new[] { 5, 10, 13 } },
             { "m3_awk", new[] { 7, 9 } }
         };
-        // 🪙 11-13 칸 값 기준 벌이 = 그 행성이 최전선일 때 판당 벌이 (봇 = 사장님 자동 조준 · pacing planet 8 · bal 20 으로 맞춤. 봇 실측 평균 340 · 6800 · 20만 · 180만 · 1400만 · 1.2억 · 4.8억 · 31억 · 100억 · 430억 · 2200억 · 8200억 — 소행성대~카이퍼는 실측의 약 2배로 둬 몫이 큼). 전 RegionBudget(고정 예산)는 실제 벌이와 달라 달 47판 벽 · 화성부터 판마다 20~50개 삼
-        // 11-18 B 달 3천 → 300 (형태 전 빔 벌이 판당 100~200) · 화성 15만 → 2.5만 (형태 전엔 못 사고 형태 뒤 몰아 사기 · 소행성대 전 따라잡기)
+        // 칸 가격의 기준 수입은 해당 행성이 최전선일 때의 판당 벌이다.
+        // 초반 칸 기준 수입은 형태 전 빔으로도 살 수 있는 수준에 맞춘다.
         public static readonly double[] RegionIncome = { 300, 300, 2.5e4, 3e6, 9.5e6, 3e7, 7.7e7, 2e8, 4.5e8, 1e9, 5e9, 2e10, 7e10, 2.5e11, 8e11 };   // 🪐 11-14 행성 15 — 케레스 · 유로파 · 타이탄은 앞뒤 사이(기하평균)
         // 🪙 11-13 그 행성 칸을 (봇 · 사람이 실제로 사는 몫만큼) 다 사는 데 드는 판 수 — 행성 5~20판 목표 (관문은 이 몫의 일부로 깸)
-        public static readonly double[] RegionShare = { 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };   // 🌳 11-13 9~12 로 늘려 봤으나 완납 104분 · 파산 6/20 (살 칸에 돈이 묶여 청구서를 놓침) → 8 그대로   // 11-13 10 → 8 (봇 bal 20: 끝 138 → 119분)
+        public static readonly double[] RegionShare = { 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };   // 각 행성 수입 중 스킬 구매에 배정할 몫. 청구서 납부 여유를 남긴다.
         public static double FormCostK = 0.012;   // 11-18 B 주포 형태 값 배수 (화성 칸 값 기준 약 350 · 청구서 3장 납부 뒤 바로 사는 값 · 첫 큰 선택 18~23분)
         public static double ArrivalRuns = 2;   // 🪙 11-13 새 행성 첫 도착 보상 (최근 판당 벌이 × 이 수 · 소행성대부터)
         public static readonly double[] RegionBudget = { 250, 6000, 100000, 1500000, 3870000, 10000000, 38700000, 150000000, 548000000, 2000000000, 15000000000, 80000000000, 300000000000, 1000000000000, 2500000000000 };   // 무한 궤도 칸 값에만 씀
@@ -255,9 +255,9 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>lv 에서 한 번 더 사려면 열려야 하는 행성 순위 (봇 · 시험 · 화면 공용)</summary>
         public static int PurchaseZone(int i, int lv) => LevelPlan.ContainsKey(Nodes[i].id) ? Math.Max(TileZone(i, 1), LevelZone(i, lv)) : lv >= BaseMax(i) && DeepZones.ContainsKey(Nodes[i].id) ? DeepZone(i, lv) : TileZone(i, NextTileAt(i, lv));
         public bool TileStageLocked(int i,int tile) => false;   // 화면(SweepHudBay)이 부름 · 인양 작업 잠금은 없앰
-        // 🪙 11-13 단계 칸 레벨별 해금 — 그 행성까지 살 수 있는 누적 레벨 (지구 · 달 · 화성 · 소행성대 · 케레스 · 목성 · 유로파 · 토성 · 타이탄 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간 — 11-14 끼운 셋은 앞 행성 값 그대로). 지구 몫은 전과 같음 · 뒤 행성마다 한두 단계씩 (전 5칸 띠: 화성 · 목성에 몰림)
+        // 행성별로 구매 가능한 누적 레벨. 끼운 행성은 앞 행성 단계를 따른다.
         static readonly Dictionary<string, int[]> LevelPlan = new Dictionary<string, int[]>
-        {   // 11-18 B 초반 답답 — c_spd 지구 1 · 달 2 → 0 · 1 (화성부터 그대로 · c_pow 단계 수는 그대로 두고 형태 전 효과만 작게 SweepSim.cs EarlyBeam)   // 🌳 11-13 세분화 — 지구 ~ 목성 몫은 그대로 · 옛 마지막 단계를 토성 ~ 해왕성으로 당기고 그 뒤로 뒤 단계(곱하기)를 행성마다 2 ~ 5개 (전 c_pow 12 · c_spd 7 · c_rad 8 · c_fuel 10 · e_val 10 에서 끝)
+        {   // 초반 피해 증폭을 늦춰 첫 주포 형태 구매를 큰 성장으로 만든다.
             { "c_pow",  new[] { 5, 6, 7, 8, 8, 9, 9, 10, 11, 12, 13, 14, 17, 21, 26 } },   // 11-18 G 타이탄 · 천왕성 · 해왕성 한 단계씩 (전 10 · 11 · 12 · D 정체 60~65분)
             { "c_spd",  new[] { 0, 1, 3, 3, 3, 4, 4, 5, 5, 6, 7, 9, 12, 16, 21 } },
             { "c_rad",  new[] { 2, 3, 4, 4, 4, 5, 5, 5, 5, 6, 7, 8, 10, 13, 16 } },
@@ -267,19 +267,19 @@ namespace SalvageRun.Orbit.Sim
         // 🌳 11-13 세분화 뒤 단계 (LevelPlan 밖 칸) — 옛 최대 다음 단계부터 하나씩, 그 단계가 열리는 행성 순위
         static readonly Dictionary<string, int[]> DeepZones = new Dictionary<string, int[]>
         {
-            { "m2_pow",   new[] { 7, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 14 } },   // 4 → 18
-            { "m2_rate",  new[] { 9, 10, 11, 12, 13, 14 } },                               // 4 → 10
-            { "m2_lens",  new[] { 9, 10, 11, 12, 13, 14 } },                               // 4 → 10
-            { "m2_fuel",  new[] { 12, 13, 14 } },                                         // 4 → 7 (8 · 9 · 10 행성 뒤)
-            { "d_n",      new[] { 9, 11, 13 } },                                          // 8 → 11 드론
-            { "c_crit",   new[] { 9, 11, 13 } },                                          // 6 → 9
-            { "c_double", new[] { 10, 13 } },                                             // 5 → 7
-            { "d_reach",  new[] { 9, 11, 13 } },                                          // 5 → 8
-            { "d_mag",    new[] { 9, 11, 13 } },                                          // 5 → 8
-            { "b_pr",     new[] { 9, 11, 13 } },                                          // 6 → 9 블랙홀 흡입
-            { "b_cap",    new[] { 9, 10, 12, 14 } },                                       // 6 → 10 블랙홀 용량
-            { "b_br",     new[] { 10, 12, 14 } },                                          // 6 → 9 폭발 반경
-            { "s_speed",  new[] { 9, 11, 13 } },                                          // 4 → 7 블랙홀 빈도
+            { "m2_pow",   new[] { 7, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 14 } },
+            { "m2_rate",  new[] { 9, 10, 11, 12, 13, 14 } },
+            { "m2_lens",  new[] { 9, 10, 11, 12, 13, 14 } },
+            { "m2_fuel",  new[] { 12, 13, 14 } },
+            { "d_n",      new[] { 9, 11, 13 } },
+            { "c_crit",   new[] { 9, 11, 13 } },
+            { "c_double", new[] { 10, 13 } },
+            { "d_reach",  new[] { 9, 11, 13 } },
+            { "d_mag",    new[] { 9, 11, 13 } },
+            { "b_pr",     new[] { 9, 11, 13 } },
+            { "b_cap",    new[] { 9, 10, 12, 14 } },
+            { "b_br",     new[] { 10, 12, 14 } },
+            { "s_speed",  new[] { 9, 11, 13 } },
         };
         static int DeepZone(int i, int lv)
         {
@@ -342,7 +342,7 @@ namespace SalvageRun.Orbit.Sim
             return Math.Max(1, zoneWeight[Math.Max(0, Math.Min(EndlessZone, z))]);
         }
         public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless && !InterRepeatOpen(i) : NextZone(i)>ZoneOpen || FormBillLocked(i);
-        /// <summary>11-18 H 성간에 닿으면 무한 궤도 반복 강화 둘(✦ 과충전 포신 · ✦ 시세 조작)을 연다 — 마지막 청구서까지 살 것이 남게 (전: 마지막 구매 뒤 완납까지 무구매 P50 5.6분)</summary>
+        /// <summary>성간 도착 후에도 살 수 있는 무한 궤도 반복 강화를 연다.</summary>
         public static readonly HashSet<string> InterRepeat = new HashSet<string> { "m_claw", "m_val" };
         public bool InterRepeatOpen(int i) => !M.endless && InterRepeat.Contains(Nodes[i].id) && ZoneOpen >= LastRank;
         public static double InterRepeatRuns = 1.5;   // 첫 단계 값 = 성간 판당 벌이 × 이 수 · 단계마다 ×2
@@ -375,7 +375,7 @@ namespace SalvageRun.Orbit.Sim
             else if (z == EndlessZone)
                 raw = RegionBudget[LastRank] * 8 * Math.Pow(n.mult, j - 1) / Math.Max(1, hi - lo);
             else
-            {   // 🪙 11-13 값 = 그 행성 판당 벌이 × 몫 판 수 × 이 칸 무게 ÷ 그 행성 무게 합 (전: RegionBudget × weight)
+            {   // 값은 행성 판당 벌이, 구매 몫, 칸 가중치로 계산한다.
                 double unit = RegionIncome[z] * RegionShare[z] / ZoneWeight(z);
                 raw = plan ? unit * LevelWeight(Math.Max(0, level - LevelStart(i, z))) : deep ? unit * DeepWeight(i, level) : unit * TileWeight(i, j) / Math.Max(1, hi - lo);
             }

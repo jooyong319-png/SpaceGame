@@ -27,7 +27,7 @@ namespace SalvageRun.Orbit.Sim
             string nid = S.bill < BillNews.Length ? BillNews[S.bill] : null;
             if (nid != null) AddNews(nid);
             Emit(SwEv.BillPaid, 0, 0, S.bill, 0, b.t + Loc.T(" 납부 완료 · ") + b.perk);
-            if (S.bill % MerchantEvery == 0) MerchantDue();                   // 🧳 할부를 낼 때마다 상인 (11-19 · 전 청구서 두 장마다) · 11-15 다음 판이 끝나면 도착 (SweepSim.Shop.cs) · 긴 2차는 기한 가운데에도 한 번 (SweepSim.Weapons.cs 판 끝)
+            if (S.bill % MerchantEvery == 0) MerchantDue();                   // 할부 납부 때 상인 방문을 예약한다.
             CheckClean();
         }
 
@@ -80,7 +80,7 @@ namespace SalvageRun.Orbit.Sim
             Mark("first_bankrupt");
             M.credit += S.creditPending * CreditK;
             M.bankrupt++;
-            AddNews(M.bankrupt == 1 ? "bankrupt1" : M.bankrupt == 2 ? "bankrupt2" : null, Loc.T("궤도 청소부 (") + M.company + Loc.T("대), 출동 ") + S.runs + Loc.T("번 만에 파산"), S.bill <= 0 ? Loc.T("할부를 한 번도 못 내고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.") : Loc.T("할부 ") + S.bill + Loc.T("차까지 내고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다."));   // 10-11 0장이면 「청구서 0장을 갚고」가 됐다 · 11-19 할부 6장
+            AddNews(M.bankrupt == 1 ? "bankrupt1" : M.bankrupt == 2 ? "bankrupt2" : null, Loc.T("궤도 청소부 (") + M.company + Loc.T("대), 출동 ") + S.runs + Loc.T("번 만에 파산"), S.bill <= 0 ? Loc.T("할부를 한 번도 못 내고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다.") : Loc.T("할부 ") + S.bill + Loc.T("차까지 내고 문을 닫았다. 빚은 날아갔고, 조종사의 경력은 남았다."));   // 납부한 할부가 없으면 파산 소식에 0장 문구를 쓰지 않는다.
             M.company++;
             double carry = Lv("x_bh_eco") > 0 ? Math.Floor(S.cash * 0.1) : 0; int keepPart = -1;
             if (Lv("x_bh_eco") > 0 && S.parts != null) foreach (var pid in S.parts) if (pid >= 0 && (keepPart < 0 || Parts.Defs[pid].rar > Parts.Defs[keepPart].rar)) keepPart = pid;
@@ -105,7 +105,7 @@ namespace SalvageRun.Orbit.Sim
 
         public void SetOrbit(int i) { if (R.over && i >= 0 && i < Orbits.Length && Open(i) && i != S.orbit) { S.orbit = i; RollContract(); Preview(); } }
 
-        public void RollContract() => S.contract = -1;                         // 의뢰는 09-26 없앴다 (사장님 「의미 없다」) · 11-09 코드째 삭제 — 「의뢰 없음」만 남김
+        public void RollContract() => S.contract = -1;                         // 의뢰를 사용하지 않아 저장 상태를 '없음'으로 둔다.
 
 
         // ───────────────────────── 뉴스 — 궤도일보 (§11)
@@ -129,7 +129,7 @@ namespace SalvageRun.Orbit.Sim
             new Story { id = "bill12", kind = "us", head = Loc.T("케슬러 금융이 금리 인상 방침을 밝혔다."), body = Loc.T("마지막 할부를 앞둔 고객은 해당하지 않는다고 덧붙였다.") },
             new Story { id = "bill_done", kind = "us", head = Loc.T("청소선이 조종사의 소유가 됐다."), body = Loc.T("여섯 번의 할부와 대출을 모두 갚은 청소선이 조종사의 소유가 됐다.") },   // 11-14 같은 id(bill12) 둘이라 완납 기사가 안 나왔다
             new Story { id = "bill9", kind = "us", head = Loc.T("외행성 청소선에 면허세가 고지됐다."), body = Loc.T("고지서 뒷면에는 케슬러 금융의 할부 상품 광고가 실려 있다.") },
-            // 🪐 11-14 케슬러가 행성마다 허가 · 면허를 따로 떼어 판다 (11-19 청구서가 아니라 그 행성에 닿으면)
+            // 허가와 면허는 청구서 대신 해당 행성 도착에 따라 열린다.
             new Story { id = "bill_ceres", kind = "us", head = Loc.T("케레스 광구에도 담보권이 설정됐다."), body = Loc.T("케레스 광구의 담보권자는 케슬러 금융이다.") },
             new Story { id = "bill_europa", kind = "us", head = Loc.T("유로파 빙하 시추에 환경부담금이 붙는다."), body = Loc.T("부담금 고지서는 케슬러 금융 이름으로 나왔다.") },
             new Story { id = "bill_titan", kind = "us", head = Loc.T("타이탄 메탄 운송에도 면허료가 붙는다."), body = Loc.T("면허를 내주는 곳은 케슬러 금융 13층이다.") },

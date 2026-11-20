@@ -18,31 +18,31 @@ namespace SalvageRun.Orbit.Sim
         public bool AbyssRun => M.endless && R != null && R.abyss && !R.clean && !R.over;   // 🕳 11-10 무한 궤도 5층마다 심연 관문
         public bool HasGate => AbyssRun || Rank + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
         public int GateBill => 1;   /* 🧾 11-19 지구 관문을 여는 할부 차수 (전: 행성 순위 + 1 장) */                                     // 🛰 09-27 관문은 그 차례 청구서를 갚아야 나타난다 (행성 하나 ≈ 청구서 한 장 · 뒤쪽 관문이 줄줄이 깨지던 것)
-        public static bool GateBillShield = true;                               // 🚀 11-13 사장님 「청구서로 막으면 재밌을지 고민」 — 끄면 청구서 방어막 없음 · 🧾 11-19 할부 6장 뒤로 방어막은 늘 없음 (이 값은 설정 화면 자리만)
+        public static bool GateBillShield = true;                               // 옛 설정 화면용 값. 현재 청구서 방어막 판정에는 쓰지 않는다.
         /// <summary>🧾 11-19 AUTO 조종 · 봇 힌트 — 최전선 관문을 지금 노릴 만한가 (방어막이 하던 「아직 때가 아님」 몫). 지난 판 주포 피해로 한 판에 깰 수 있거나 · 균열이 시작됐거나 · 지나온 관문</summary>
         public bool GateWorth => !HasGate || AbyssRun || Rank < Frontier || LastRun == null || LastRun.dmgBy == null || LastRun.dmgBy[0] * GateWorthK >= (GateMulti ? GateMax1 : GateMax) || S.gateFails >= GateCrackAfter;
         public static double GateWorthK = 0.9;
         public static Func<SweepSim, bool> GateHold;                           // 🧪 11-19 봇 관문 체력 맞춤 전용 (게임에선 늘 null)
-        public bool GateReady => HasGate && (GateHold == null || AbyssRun || !GateHold(this)) && !EarthPermitLock && (AbyssRun || Rank <= Frontier);   // 최전선 너머 관문은 없음 (시험 저장처럼 열린 비트가 끊긴 경우 · 전엔 방어막이 막았다) · 🧾 11-19 할부 6장 — 관문은 길막 보스 · 청구서 방어막 없음 (전: S.bill >= GateBill) · 지구 관문만 할부 1차 뒤
-        /// <summary>🧾 11-19 지구 관문은 할부 1차를 내야 열린다 (지구 단계 주포 피해가 판마다 거의 그대로라 체력으로는 시점을 못 맞춤 · 전 연료비 6.5분 → 1차 약 10분)</summary>
+        public bool GateReady => HasGate && (GateHold == null || AbyssRun || !GateHold(this)) && !EarthPermitLock && (AbyssRun || Rank <= Frontier);   // 최전선까지 관문을 열되 지구 관문은 첫 할부 뒤에 연다.
+        /// <summary>지구 관문은 첫 할부를 낸 뒤 열린다.</summary>
         public bool EarthPermitLock => !M.endless && !M.cleanReady && Rank == 0 && Frontier == 0 && S.bill < 1;
         public string GateName => AbyssRun ? Loc.T("심연 관문 ") + (M.abyssN + 1) : HasGate ? GateNames[Rank] : "";
         public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Rank + 1]].name : "";
         // Calibrated against fixed per-region builds (tools/pacing progression-bench).
         // Campaign bosses do not grow because the player upgraded before seeing them.
-        // 11-18 B 지구 · 달 · 화성 관문 150 · 250 · 9000 → 30 · 14 · 1500 — 형태 전 빔(한 방 1.3~1.5)으로 한 판에 깨는 체력 · 화성 관문은 형태 뒤 몇 판 (봇은 지난 판 주포 피해로 깰 수 있을 때만 노림)
+        // 초반 관문은 형태 전 주포로도 몇 판 안에 깰 수 있게 체력을 낮춘다.
         public static double PassedGateK = 0.2;   // 11-18 E 지나온 관문 체력 배수 (유로파 관문 순위 6부터)
         public const int PassedGateFrom = 6;
-        // 11-18 D · E 소행성대 9만 → 6만 · 유로파~계면 27.4만 · 30만 · 200만 · 250만 · 1200만 · 2000만 · 2억 · 5억 → 500만 · 300만 · 700만 · 2000만 · 3000만 · 6000만 · 2.5억 · 4억 — 행성마다 체류 7~9분 (유로파 1.9 · 토성 2.5분처럼 스치던 것) · 지나온 관문 20% · 관문 균열과 짝 (봇 20씨앗 완납 120분)
-        // 11-18 F 토성 300만 → 600만 · 타이탄 700만 → 600만 · 카이퍼 6000만 → 1억 · 오르트 2.5억 → 3억 (토성 3.3 · 카이퍼 5.9분 체류 · 긴 체류 뒤 다음 관문을 스치는 교대 현상이 있어 다음 관문도 같이)
-        public static int GateCrackAfter = 4;   /* 🧾 11-19 2 → 4 (못 깬 판을 방어막이 풀린 뒤가 아니라 도착부터 셈) */ public static double GateCrackK = 0.75;   // 11-18 E 관문 균열 (SweepSim.Weapons.cs 판 끝) · 3판 뒤 15% 는 약한 형태(작살 · 전기 · 레이저)가 후반 관문에 오래 막혀 bal 10 끝 156~165분 → 2판 뒤 25% 로 116~146분
-        // 🧾 11-19 할부 6장 — 방어막이 맞추던 시점을 체력으로: 달 14 → 70 · 화성 1500 → 14700 · 소행성대 6만 → 10만 · 케레스 20만 → 30만 · 목성 25만 → 40만 · 유로파부터는 그대로 · 균열 2 → 4판 (봇 bal 20 행성 도착이 11-18 과 1~7분 안)
-        public static readonly double[] CampaignGateHp = { 30, 70, 14700, 100000, 300000, 400000, 5000000, 6000000, 6000000, 20000000, 30000000, 100000000, 300000000, 400000000 };   // 🛰 11-14 해왕성 600만 → 1200만 · 계면 2.5억 → 5억 (화력/관문 23 · 80 이라 그 판에 바로 깨짐 · 더 올리면 벽: 6000만 · 20억은 완납 못 하는 씨앗 생김)   // 🪐 11-14 행성 15 — 케레스 20만 · 유로파 27.4만 · 타이탄 200만 (앞뒤 관문 사이에서 · 케레스 · 타이탄은 봇 planet 8 에서 도착 판에 바로 깨져 올림)   // 🛰 11-13 (2) 스킬 세분화(95fcc03) 뒤 천왕성부터 다시 — 뒤 관문 35만~50만은 청구서만 갚으면 그 판에 바로 깨져(관문막힘 0~1판 · 화력/관문 12~147) 뒤 행성이 5판 미만 · 완납 108분. 천왕성 250만 · 해왕성 600만 · 카이퍼 2000만 · 오르트 2억 · 계면 2.5억으로 「그 행성 몫을 사야 간신히」(봇 planet 8: 관문막힘 3~5판 · 화력/관문 0.3~0.6). 계면은 더 올리면 12장을 계면에서 다 갚아 성간을 못 봄 · 지구~토성은 그대로(막힘 2~7판으로 이미 맞음) · 전 { 150, 250, 9000, 90000, 250000, 300000, 350000, 400000, 400000, 450000, 500000 }   // 🛰 11-13 칸 값 재조정 뒤 최소 조정 (pacing probe · planet): 화성~목성은 그 행성 다 산 화력 기준으로 올림 (전 1800 · 6500 · 28000 은 화력의 1/10~1/50 이라 한 판에 깸) · 지구 · 달은 낮춤 (판마다 다시 깨느라 달에 머물 시간이 없었음) · 토성부터는 완만하게 (뒤 행성은 화력이 행성당 ×1.3~2 만 커서 가파르면 지나온 관문만 깨다 판이 끝나는 벽) · 전 { 300, 400, 1800, 6500, 28000, 45000, 55000, 105000, 120000, 145000, 170000 }
+        // 중반 이후 관문 체력은 행성별 정비를 산 뒤 돌파하도록 맞춘다.
+        // 늦은 행성도 관문 하나에서 지나치게 오래 머물지 않도록 체력을 배분한다.
+        public static int GateCrackAfter = 4;   /* 관문을 못 깬 판은 도착 시점부터 세며 네 판 뒤 균열을 낸다. */ public static double GateCrackK = 0.75;   // 관문 균열은 오래 막힌 형태의 진행을 돕는다.
+        // 지구부터 목성까지 관문 체력은 첫 도착 시 주포 피해에 맞춘다.
+        public static readonly double[] CampaignGateHp = { 30, 70, 14700, 100000, 300000, 400000, 5000000, 6000000, 6000000, 20000000, 30000000, 100000000, 300000000, 400000000 };   // 행성별 고정 관문 체력. 다음 행성에 가기 전에 그 행성 화력을 갖추게 한다.
         public int GateMax
         {
             get
             {
-                if (!AbyssRun && Rank != Frontier) return (int)Math.Max(1, Math.Round(CampaignGateHp[Math.Min(Rank, CampaignGateHp.Length - 1)] * (Rank >= PassedGateFrom ? PassedGateK : 1)));   // 🚀 지나온 관문 — 저장 안 함 · 11-18 E 유로파 관문부터 체력 표의 20% (전: 그대로 · 소행성대~목성은 그대로 두어 B · C 흐름 유지 · 후반 관문을 올리면 매 출동이 지나온 관문에서 시간을 먹어 최전선에 못 닿음 · 설계 §6.4 「재방문 통과는 초반의 20% 이하」)
+                if (!AbyssRun && Rank != Frontier) return (int)Math.Max(1, Math.Round(CampaignGateHp[Math.Min(Rank, CampaignGateHp.Length - 1)] * (Rank >= PassedGateFrom ? PassedGateK : 1)));   // 뒤 행성의 지나온 관문은 체력을 20%로 낮춰 재방문 시간을 줄인다.
                 double want = GateHpNow;
                 if (S.gateBalanceVersion < 1)
                 {
@@ -56,9 +56,9 @@ namespace SalvageRun.Orbit.Sim
         }
         double GateHpNow => AbyssRun ? Math.Max(Types[Big].hp * HpMul * GateK, GateShotDmg * FuelMax / Gap * GateRuns) : CampaignGateHp[Math.Min(Rank, CampaignGateHp.Length - 1)];
         public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * Lv("c_double") + Part("dbl"));   // 🛰 처음 뜰 때 「지금 한 판 피해 × GateRuns」로 정한다 (11-09 옛 주석 × 6 을 고침)
-        public const double GateRuns = 4;                                     // 👾 11-10 사장님 「관문 체력 대폭 늘리고」 — 1.6 → 4 (주포 한 판 피해 × 4 · HP 바 줄 수도 그만큼)
+        public const double GateRuns = 4;                                     // 11-10 사장님 「관문 체력 대폭 늘리고」 — 관문 체력은 주포 한 판 피해의 네 배.
         /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 주포 세 방 · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
-        public int GateLines { get { if (!AbyssRun && Rank != Frontier) return (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 — 줄 하나 = 주포 세 방 (전: 0.5초치 = 거의 한 방)
+        public int GateLines { get { if (!AbyssRun && Rank != Frontier) return (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 관문 체력 바 한 줄은 주포 세 방 분량.
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
         public double GateLeft { get { if (GateMulti) return GateLeft3; var g = GateJunk; return g != null ? Math.Max(0, (double)g.hp / Math.Max(1, g.max)) : S.gateFrac; } }
         public int TileCap => 3 + ZoneOpen;                                      // 🛰 행성 한도 — 지구 한 줄 세 칸, 관문 하나마다 한 칸 더
@@ -69,13 +69,13 @@ namespace SalvageRun.Orbit.Sim
         }
         void SpawnGate()
         {
-            if (!HasGate || R.clean) return;                                     // 🚀 11-13 모든 행성에 관문 (전: 가장 먼 행성에서만)
+            if (!HasGate || R.clean) return;                                     // 진행 중인 행성마다 관문이 나타난다.
             if (AbyssRun) { S.gateMax = 0; S.gateLines = 0; }                   // 🕳 체력은 이 출동 시점 화력으로 (GPT)
             var o = Orbits[S.orbit];
             if (GateMulti) { SpawnGates3(o); return; }                           // 👾 11-10 해왕성부터 관문 셋
             var g = Spawn(Big, Rnd(0, Math.PI * 2), (o.bi + Bo) / 2, Att.None, false, 0.35);
             g.sig = GateSig; g.fade = 1;
-            if (!GateReady) { g.max = g.hp = 1; return; }                          // 🛡 09-27 사장님 「보스가 없는데?」 — 차례 청구서 전엔 방어막 (보이기만 · 안 깨진다 · 체력은 풀릴 때 정한다)
+            if (!GateReady) { g.max = g.hp = 1; return; }                          // 진행 제한 중인 관문은 보이되 아직 파괴할 수 없게 둔다.
             g.max = Math.Max(1, GateMax); g.hp = Math.Max(1, (int)Math.Round(g.max * Math.Max(0.02, Rank<Frontier?1:S.gateFrac)));
             _ = GateLines;                                                      // 👾 줄 수를 관문이 뜰 때 정해 저장 (화면 없는 봇도 같게 · GPT)
         }
@@ -92,9 +92,9 @@ namespace SalvageRun.Orbit.Sim
         {   // 칠 때마다 가끔 비싼 파편이 떨어진다 — 관문을 치는 판도 손해만은 아니게
             if (Rnd() < 0.25) SpawnFree(Rnd() < 0.75 ? Chip : Rnd() < 0.7 ? Sat : Vault, d.x, d.y, Rnd(-120, 120), Rnd(-90, 90), 2.4);
         }
-        public bool SignHire() { if (S.hired) return false; S.hired = true; S.freeTix += 3; return true; }   // 🎟 계약 사은품 = 공짜 복권 세 장 (11-07 주식 끔 · 11-09 주식 코드 덜어냄)
+        public bool SignHire() { if (S.hired) return false; S.hired = true; S.freeTix += 3; return true; }   // 계약 사은품으로 무료 복권 세 장을 한 번 지급한다.
         public const double LegTravel = 0.6;                                     // 🚀 다음 행성으로 가는 시간 (연료 · 전투 멈춤)
-        public static int GateCores = 2;   // 🔧 11-15 관문 첫 돌파 코어 1 → 2 (도착 쪽 코어 +1 을 이리로 합침 · 부품은 하나)
+        public static int GateCores = 2;   // 관문 첫 돌파 보상으로 코어 두 개를 준다.
         void GateBroken(Junk d)
         {
             if (AbyssRun) { AbyssCleared(d); return; }

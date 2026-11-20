@@ -2,7 +2,7 @@ using System;
 
 namespace SalvageRun.Orbit.Sim
 {
-    // 🌳 11-13 스킬 세분화 · 새 스킬 68 (사장님 「세분화만 하면 안 되고 더 많이 · 다양화」 「초반은 천천히 · 점점 도파민」 「강해지는 스킬이 초반에만 몰림」)
+    // 11-13 사장님 「세분화만 말고 더 많이 · 다양화」 — 뒤 행성에도 새로운 성장 칸을 둔다.
     //    설계: scratchpad/skill-granularity-plan.md · 적용 기록: scratchpad/skills-applied.md
     //    공식에 붙는 배수(SkDmgK · SkValK · SkHpK · SkGapK · SkFuelK · SkRadK · SkProcK)와 판 안 동작(SkillHit · SkillKill · SkillTick · SkillArrive)
     //    🔴 Weapons.cs 는 건드리지 않는다 — 타격 덤 피해는 Hit → TraitOnHit 에서, 처치 효과는 Kill → TraitOnKill 에서 받는다
@@ -19,8 +19,8 @@ namespace SalvageRun.Orbit.Sim
         static readonly string[] WProcNode = { null, "w_orb_q", "w_whip_q", "w_vac_q", "w_mine_q", "w_holo_q", null, "w_mag_q", "w_rail_q" };   // → 전용 발동률 칸
         // 행성 정비 — 뒤 행성일수록 한 단계가 크다 (소행성대 5% → 성간 10% · 「점점 도파민」)
         static readonly string[] PlanetCare = { "z_belt", "z_jup", "z_sat", "z_ura", "z_nep", "z_kui", "z_oort", "z_helio", "z_inter" };
-        public static readonly double[] PlanetCareK = { 1.265, 1.265, 1.277, 1.277, 1.289, 1.289, 1.301, 1.301, 1.313 };   // 🪨 11-15 사장님 「새 행성에서도 잘 부서진다」 — 그 행성 정비 3단계를 다 사면 ×1.8 더 (전 값 ×1.216/단계) · 대신 그 행성 잔해 체력(RankHp)도 ×1.8 → 도착하면 단단 · 정비 칸을 사며 회복. 관문엔 늘어난 몫을 빼 관문표는 그대로 (SkCareGateK)
-        static readonly double[] PlanetCareOld = { 1.04, 1.04, 1.05, 1.05, 1.06, 1.06, 1.07, 1.07, 1.08 };   // 11-13 값 — 관문 피해는 이 값 기준   // 11-13 첫 값 5~10% 는 봇 완납 107분 (목표 110~140) → 4~8%
+        public static readonly double[] PlanetCareK = { 1.265, 1.265, 1.277, 1.277, 1.289, 1.289, 1.301, 1.301, 1.313 };   // 정비 세 단계를 사면 해당 행성 잔해 체력 증가분을 상쇄한다.
+        static readonly double[] PlanetCareOld = { 1.04, 1.04, 1.05, 1.05, 1.06, 1.06, 1.07, 1.07, 1.08 };   // 관문 피해에는 체력 계단 이전의 정비 배율을 쓴다.
         static int oreSp = -2, ancientSp = -2, relicSp = -2;
 
         int SL(string id) => NodeIx.TryGetValue(id, out int i) && i < S.lv.Length ? S.lv[i] : 0;   // 칸 단계 그대로 (옛 최대로 자르지 않음)
@@ -48,7 +48,7 @@ namespace SalvageRun.Orbit.Sim
 
         // ───────── 공식 배수 (SweepSim.cs · Money.cs 가 곱한다)
         double skCareGate = 1;
-        /// <summary>🪨 11-15 관문에 가는 피해 — 정비 칸의 늘어난 몫(11-15)을 뺀다 (관문표는 11-14 그대로 맞춰져 있음)</summary>
+        /// <summary>관문 피해에서 잔해 체력 계단과 짝을 이룬 정비 증가분을 뺀다.</summary>
         double SkCareGateK { get { SkCache(); return skCareGate; } }
         double SkDmgK { get { SkCache(); return skDmgBase * (skChaseT > 0 ? 1 + 0.2 * kChase : 1); } }
         double SkValK

@@ -5,22 +5,22 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        // 💳 배 값 (09-30 사장님 「배 사기가 쉽다 — 파산을 많이 한 사람이 모으게」): 파산 신용은 청구서 3장 ≈ 20 · 5장 ≈ 50 · 11장 ≈ 270
-        //    → 처음 60~200 으로 올렸다가 사장님 「딱 반으로」 → 30~100. 산탄선은 초반 파산 한두 번, 분열탄선은 청구서 5~6장 파산 두어 번. 합 395 (격납고 강화와 나눠 쓴다)
+        // 옛 배 구매와 저장 호환에 필요한 가격과 배 번호.
+
         public struct ShipDef { public string id, name, weapon, trait, desc; public int price; }
         public static readonly ShipDef[] Ships =
         {
             new ShipDef { id = "old",     name = Loc.T("낡은 청소선"), weapon = Loc.T("빔"),   trait = Loc.T("무난"), price = 0, desc = Loc.T("처음부터 있는 배. 한 점을 겨누는 빔 · 특출난 건 없지만 모자란 것도 없음") },
             new ShipDef { id = "scatter", name = Loc.T("산탄선"),      weapon = Loc.T("산탄"), trait = Loc.T("연쇄"), price = 30, desc = Loc.T("넓게 퍼지는 산탄. 가까울수록 강하고 멀수록 약함 · 몰린 잔해를 한 번에 터뜨려 연쇄 시작") },
             new ShipDef { id = "harpoon", name = Loc.T("작살선"),      weapon = Loc.T("작살"), trait = Loc.T("이어 튀기"), price = 50, desc = Loc.T("잔해를 맞히고 다음 잔해로 튀는 작살 · 튈수록 약해짐 · 모인 잔해에 강함") },
-            new ShipDef { id = "tesla",   name = Loc.T("전격선"),      weapon = Loc.T("전기 구체"), trait = Loc.T("지지기"), price = 85, desc = Loc.T("전기 구체를 던짐 · 날며 둘레에 번개 · 도착하면 잠시 뒤 폭발") },   // 09-27 사장님 「레일건 말고 전기로 무언가 — 전기 구체를 범위로 던진다든가」
-            new ShipDef { id = "missile", name = Loc.T("미사일선"),    weapon = Loc.T("유도 미사일"), trait = Loc.T("일제 사격"), price = 60, desc = Loc.T("미사일 4발이 조준점 둘레 잔해를 하나씩 추적 · 흩어진 무리에 강함") },   // 09-27 사장님 「유도 미사일이 그나마 낫네」 (시안 X4byMmYEwkfh7u9rat8pML)
-            new ShipDef { id = "frost",   name = Loc.T("냉동선"),      weapon = Loc.T("서리 포"), trait = Loc.T("얼려 깨기"), price = 70, desc = Loc.T("조준점에 서리 폭발 · 언 잔해는 피해 ×2 · 언 채 부서지면 주변 타격") },   // 09-27 사장님 「냉동이랑 분열탄선은 할만할듯」 (시안 MTRmPv5Fe9bgvb1Xcq4Tii)
+            new ShipDef { id = "tesla",   name = Loc.T("전격선"),      weapon = Loc.T("전기 구체"), trait = Loc.T("지지기"), price = 85, desc = Loc.T("전기 구체를 던짐 · 날며 둘레에 번개 · 도착하면 잠시 뒤 폭발") },
+            new ShipDef { id = "missile", name = Loc.T("미사일선"),    weapon = Loc.T("유도 미사일"), trait = Loc.T("일제 사격"), price = 60, desc = Loc.T("미사일 4발이 조준점 둘레 잔해를 하나씩 추적 · 흩어진 무리에 강함") },
+            new ShipDef { id = "frost",   name = Loc.T("냉동선"),      weapon = Loc.T("서리 포"), trait = Loc.T("얼려 깨기"), price = 70, desc = Loc.T("조준점에 서리 폭발 · 언 잔해는 피해 ×2 · 언 채 부서지면 주변 타격") },
             new ShipDef { id = "cluster", name = Loc.T("분열탄선"),    weapon = Loc.T("분열 포탄"), trait = Loc.T("흩뿌리기"), price = 100, desc = Loc.T("포탄이 터지며 파편 4개로 분열 · 몰린 곳에 강함 · 떨어지는 동안 잔해가 움직임") },
-            new ShipDef { id = "laser",   name = Loc.T("레이저선"),    weapon = Loc.T("집속 광선"), trait = Loc.T("열 계승 절단"), price = 80, desc = Loc.T("자동 고정 · 열 ×1~5 · 부수면 열 이어받음 · 녹은 방울") },   // 🔴 11-05 사장님 「꾹 누르면 레이저처럼 쭉」 (배 번호 7)
+            new ShipDef { id = "laser",   name = Loc.T("레이저선"),    weapon = Loc.T("집속 광선"), trait = Loc.T("열 계승 절단"), price = 80, desc = Loc.T("자동 고정 · 열 ×1~5 · 부수면 열 이어받음 · 녹은 방울") },
         };
-        public static bool ShipGone(int i) => Ships[i].id == "scatter";       // 🚫 10-17 사장님 「산탄선 진짜 별로 · 지워도 될 듯」 — 번호가 밀리지 않게 목록에서만 뺀다
-        // 🔫 11-08 배 가게를 없애고 주포 특화의 「주포 형태」 칸으로 — 배 번호는 그대로 (탄 · 그림 · 소리 코드는 Ship 을 본다)
+        public static bool ShipGone(int i) => Ships[i].id == "scatter";       // 산탄선은 목록에서만 숨겨 배 번호를 유지한다.
+        // 전투 형태는 주포 장비로 정하고 옛 배 번호는 탄과 그림에 사용한다.
         public static readonly string[] FormNode = { null, null, "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser" };
         public int FormShip => Converting ? LegacyFormShip() : GearMain != null ? GearMain.kind + 2 : 0;   // 주포 장비 종류 + 2 · 변환 중에만 옛 형태 칸 (SweepSim.Legacy.cs)
         public bool FormChosen => FormShip > 0;

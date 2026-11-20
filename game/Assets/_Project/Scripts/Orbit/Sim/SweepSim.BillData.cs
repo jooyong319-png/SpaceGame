@@ -6,7 +6,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         // ───────────────────────── 🧾 우주선 할부 여섯 (11-19 사장님 「청구서를 다 내면 완납 · 우주선이 내 것」 · wiki/plan-bills-1119.md)
-        //    전: 청구서 15장(행성마다 한 장 · 관문 방어막) → 할부 6장 · 언제든 일부 납부(PayPart) · 기한에 남으면 대출(회사마다 3번) · 넘기면 파산
+        // 현재 여섯 할부는 일부 납부할 수 있고, 기한에 남은 금액은 대출이나 파산으로 처리한다.
         //    기한(출동 판 수)은 봇 기준 1차 10분 · 2차 30 · 3차 50 · 4차 70 · 5차 90 · 6차 115분 근처 · 금액은 그 구간 벌이의 대부분 (BillK 로 맞춤)
         public struct Bill { public string t, perk; public double m, credit; public int due; }
         public static readonly Bill[] Bills =

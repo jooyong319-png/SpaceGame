@@ -35,8 +35,8 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < nfuel; i++) r.pods.Add(new Pod { kind = 0, t = 5 + i * 5 });
             R = r; SkillRunStart(); TraitStart();   // 🌳 11-13 새 스킬 판 상태
             var o = Orbits[S.orbit];
-            Rnd();                                                              // 🎲 11-09 잔해 무리 개수를 뽑던 자리 — 무리는 11-07 B안으로 껐고 코드는 뺐지만 난수 한 번은 그대로 (판 결과 · 봇 씨앗 유지)
-            int target = clean ? JunkCap : JunkTarget;   // 10-25 청산 출동도 상한 (400 → 200 · 값은 JunkCapMul ×2)
+            Rnd();                                                              // 잔해 무리를 없앤 뒤에도 난수 호출을 남겨 판 결과의 씨앗 순서를 유지한다.
+            int target = clean ? JunkCap : JunkTarget;   // 청산 출동에도 잔해 수 상한을 적용한다.
             while (Alive() < target) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
@@ -105,7 +105,7 @@ namespace SalvageRun.Orbit.Sim
             new Species { name = Loc.T("월면 금고"),        art = "junk_sig_moonvault", kind = Vault, orb = SpcSigOnly },
             new Species { name = Loc.T("광맥 소행성"),      art = "junk_sig_ore",      kind = Big,    orb = SpcSigOnly },
             new Species { name = Loc.T("고리 얼음 덩이"),   art = "junk_sig_ice",      kind = Rocket, orb = SpcSigOnly },
-            // 🪐 09-27 사장님 「어느 순간부터 쓰레기 종류가 고정」 — 등급이 카이퍼(8)까지뿐이라 새 행성 셋에선 카이퍼 잔해만 나왔다 (픽셀랩)
+            // 종마다 행성 순위를 따로 두어 뒤 행성에서도 잔해 종류가 바뀐다.
             new Species { name = Loc.T("혜성 얼음 조각"),   art = "junk_oort_chip",    kind = Chip,   orb = OOort },
             new Species { name = Loc.T("얼어붙은 관측 위성"), art = "junk_oort_sat",   kind = Sat,    orb = OOort },
             new Species { name = Loc.T("혜성 포획 로켓"),   art = "junk_oort_rocket",  kind = Rocket, orb = OOort },
@@ -161,7 +161,7 @@ namespace SalvageRun.Orbit.Sim
             w[Vault] *= Math.Min(VaultCountMax, VaultW);                  // 🪙 10-26 사장님 결정 3A — 금고 수는 2배까지 · 넘는 몫은 금고 값(VaultValK)으로
             w[Fuel] = 0;                                                  // 🔴 연료는 궤도에 안 떠 있다 — 지구에서 보급한다
             if (!R.clean && RouteBill < 1) w[Vault] = 0;                     // 금고는 청구서 1 뒤 (11-19 = 달)
-            if (!R.clean) w[Tank] *= TankOn ? TankK : 0;                   // 💥 10-17 사장님 「폭탄 · 금괴 같은 건 스킬을 찍어야 나오게」 — 「폭발 탱크」 칸 (없으면 0 · 10-31 TankK 만 곱해 0.25 로 나왔다)
+            if (!R.clean) w[Tank] *= TankOn ? TankK : 0;                   // 폭발 탱크 스킬이 없으면 탱크를 생성하지 않는다.
             else w[Tank] *= 0.5;                                          // 💥 09-27 밤 「너무 셈」 — 폭발 탱크 절반
             if (!BigsOn && !R.clean) w[Big] = 0;
             double sum = 0; foreach (var x in w) sum += x;
@@ -173,7 +173,7 @@ namespace SalvageRun.Orbit.Sim
         Att PickAtt()
         {
             var list = new List<Att> { Att.Pouch, Att.Pouch };
-            if (DronesOn && (Lv("d_sig") > 0 || R.clean)) list.Add(Att.Beacon);   // 자석 부착물은 없앴다 (09-26) · 🔔 신호기는 「신호 증폭」 칸부터 (10-17 사장님 「스킬을 찍어야 나오게」)
+            if (DronesOn && (Lv("d_sig") > 0 || R.clean)) list.Add(Att.Beacon);   // 신호 증폭을 배운 뒤 신호기가 등장한다.
             if (DetOn) for (int i = 0; i < (R.clean ? 1 : Lv("b_det")); i++) list.Add(Att.Det);   // 💣 「기폭 장치」 칸 — 단계마다 한 몫 더
             if (IceOn) list.Add(Att.Ice);                                          // 🧊 얼음 껍질은 「냉동 빔」부터
             if (IceOn && S.orbit == OMars) { list.Add(Att.Ice); list.Add(Att.Ice); }    // 화성 — 얼음 껍질
@@ -191,7 +191,7 @@ namespace SalvageRun.Orbit.Sim
             Att at = att ?? Att.None;
             if (att == null && Lv("q_gold") > 0 && IsHost(k) && Rnd() < 0.012) at = Att.Gold;
             if (att == null && at == Att.None && IsHost(k) && Rnd() < (R.clean ? 0.35 : o.att * (1 + 0.4 * Lv("e_att")) * (1 + Part("att")))) at = PickAtt();
-            int hp = (int)Math.Min(HpCap, Math.Round(Types[k].hp * (k == Fuel || k == Tank ? 1 : HpMul))) + (at == Att.Ice ? 2 : 0);   // 청구서를 갚을수록 단단해진다 · 10-26 무한 궤도 115층 아래에서 int 를 넘어 음수가 됐다 → HpCap 에서 멈춤
+            int hp = (int)Math.Min(HpCap, Math.Round(Types[k].hp * (k == Fuel || k == Tank ? 1 : HpMul))) + (at == Att.Ice ? 2 : 0);   // 잔해 체력은 HpCap에서 정수 범위 안으로 제한한다.
             var d = new Junk { id = ++R.idc, k = k, sp = PickSpecies(k), hp = hp, max = hp, att = at, a = a, rr = rr, ws = ws > 0 ? ws : Rnd(0.92, 1.08), rot = Rnd(0, 6), vr = Rnd(-1, 1) };
             Place(d);
             R.junk.Add(d);
@@ -212,7 +212,7 @@ namespace SalvageRun.Orbit.Sim
         {   // 🚚 09-26 사장님 「궤도 안 타고 쭉 지나가서 못 먹을 수도」 — 화면 위쪽을 한쪽에서 다른 쪽으로, 놓치면 빠져나간다
             bool ltr = Rnd() < 0.5; double y0 = EY - Bo * Tilt * Rnd(0.55, 0.85), vx = (ltr ? 1 : -1) * 190, x0 = ltr ? -30 : 990;
             Emit(SwEv.EvAt, ltr ? 90 : 870, y0, 70, 3, ltr ? "▶" : "◀");                              // 📍 10-10 들어오는 쪽에 표적
-            const double gapV = 50;                                         // 10-31 금고 간격 30 → 50 — 뒤쪽이 지워져 둘만 올 때 맞춘 값이라 다섯이 오니 고리가 겹쳐 금고를 가렸다
+            const double gapV = 50;                                         // 호송 금고가 서로 겹치지 않도록 간격을 둔다.
             for (int i = 0; i < 5; i++) { var v = SpawnFree(Vault, x0 - (ltr ? 1 : -1) * i * gapV, y0 + Rnd(-8, 8), vx, 0, 99); v.convoy = true; }
             var e1 = SpawnFree(Sat, x0 + (ltr ? 1 : -1) * 30, y0, vx, 0, 99, Att.Armor); e1.convoy = true;
             var e2 = SpawnFree(Sat, x0 - (ltr ? 1 : -1) * (gapV * 5), y0, vx, 0, 99, Att.Armor); e2.convoy = true;
@@ -241,7 +241,7 @@ namespace SalvageRun.Orbit.Sim
         public void Tick(double dt, double ax, double ay, bool aim, bool hold)
         {
             var r = R; if (r.over) return;
-            if(r.clean && Rank<LastRank && r.legNext<0 && r.t >= (Rank+1)*CleanLeg) {r.legNext=OrbitOrder[Rank+1];r.legT=LegTravel;}   // 🪐 11-14 행성마다 3.5초 → 42초 ÷ 행성 수 (행성 15 = 2.8초 · 승리 항해 길이 그대로)
+            if(r.clean && Rank<LastRank && r.legNext<0 && r.t >= (Rank+1)*CleanLeg) {r.legNext=OrbitOrder[Rank+1];r.legT=LegTravel;}   // 행성 수에 따라 이동 시간을 나눠 항해 전체 길이를 일정하게 둔다.
             if (r.legNext >= 0) { M.playSeconds += dt; r.legT -= dt; if (r.legT <= 0) DoLeg(); return; }   // 🚀 11-13 다음 행성으로 가는 중 — 연료 · 전투 멈춤
             M.playSeconds += dt; r.t += dt;
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)
@@ -252,7 +252,7 @@ namespace SalvageRun.Orbit.Sim
             // ★ 떠돌이 소행성
             if (r.rockT > 0 && r.t >= r.rockT) { r.rockT = -1; var o = Orbits[S.orbit]; var rk = Spawn(Big, Rnd(0, 6.28), (o.bi + Bo) / 2, Att.Rock, false, 0.7); rk.hp = rk.max = (int)Math.Round(rk.max * 2.5); Emit(SwEv.Mark, rk.x, rk.y, 55, 1, Loc.T("떠돌이 소행성이 궤도에 끼어들었다!")); }   // 📍 10-10 그 자리에 노란 표적
             if (aim) { r.ax = ax; r.ay = ay; }
-            if (r.fuel > 0 && !(Part("fueleco") > 0 && r.t - r.lastShot > 0.5)) r.fuel -= dt * FuelIdle;   // 🌿 절약 엔진 — 쉬는 동안은 안 닳음                       // ⛽ 가만히 있어도 조금씩 — 쏠 때 더 닳는다 (09-26 사장님 「공격에 연료를 닳게」)
+            if (r.fuel > 0 && !(Part("fueleco") > 0 && r.t - r.lastShot > 0.5)) r.fuel -= dt * FuelIdle;   // 절약 엔진이 있고 잠시 쏘지 않았다면 유휴 연료를 쓰지 않는다.
 
             // 🌀 블랙홀 스킬 — 누르면 그 자리에 열려 3초 빨아들이고 저절로 터진다. 칸은 시간 따라 찬다
             if (r.holeCd > 0) r.holeCd -= dt;                            // 10-17 사장님 「블랙홀 너프」 — 터진 뒤 HoleRest 초는 안 열린다
@@ -271,7 +271,7 @@ namespace SalvageRun.Orbit.Sim
             Mines(dt);
             HoloTick(dt);                                                      // 🛰 홀로 포대 (11-05)
             StrangeTick(dt);                                                   // 🌌 11-18 특수 무기 셋 (SweepSim.Strange.cs)
-            if (r.magHole > 0) { r.magHole -= dt; if (r.magHole <= 0 && !r.holding && r.fuel > 0) { r.holding = true; r.holdT = 0; /* 11-15 2차 연쇄 안 지움 */ r.hx = r.magX; r.hy = r.magY; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 1); } }   // 자석 각성 — 모인 자리에 블랙홀                           // 블랙홀이 열려 있어도 빔은 계속
+            if (r.magHole > 0) { r.magHole -= dt; if (r.magHole <= 0 && !r.holding && r.fuel > 0) { r.holding = true; r.holdT = 0; /* 11-15 2차 연쇄 안 지움 */ r.hx = r.magX; r.hy = r.magY; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 1); } }   // 자석 각성으로 모인 자리에 블랙홀을 연다.
             Drones(dt);
             if (r.orbs.Count > 0) OrbTick(dt);                                  // ⚡ 전격선
             if (r.missiles.Count > 0) MissileTick(dt);                          // 🚀 미사일선
@@ -336,7 +336,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     r.stormT += 0.12; r.stormLeft--;
                     var o = Orbits[S.orbit];
-                    double su = Rnd();   // 11-07 「뭘 떨구는지 모르겠다」 — 칩 85% → 50% · 위성 · 로켓 · 금고를 섞는다
+                    double su = Rnd();   // 칩 외에도 위성 · 로켓 · 금고가 섞여 떨어진다.
                     if (r.stormX > 0) SpawnFree(su < 0.5 ? Chip : su < 0.75 ? Sat : su < 0.9 ? Rocket : Vault, r.stormX + Rnd(-20, 40), StormY + Rnd(-36, 36), Rnd(-260, -170), Rnd(-30, 30), 2.6);   // 🌪 큰 화물선 뒤로 쏟아진다
                     else SpawnFree(Chip, -10, EY + Rnd(-Bo * Tilt, Bo * Tilt), Rnd(170, 240), Rnd(-20, 20), 2.6);
                 }
@@ -361,7 +361,7 @@ namespace SalvageRun.Orbit.Sim
                     if (tk >= 2) { var f2 = SpawnFree(Fuel, x0 - (ltr ? 1 : -1) * 46, y0 + 30, (ltr ? 1 : -1) * 170, 0, 99); f2.convoy = true; }   // 큰 탱크 — 연료통 둘
                     if (tk >= 3) { var f3 = SpawnFree(Fuel, x0 - (ltr ? 1 : -1) * 260, y0 + 60, (ltr ? 1 : -1) * 170, 0, 99); f3.convoy = true; }   // 셔틀 두 대
                     break;
-                }            // ⛽ 09-27 사장님 「연료통이 한 번에 많이 날아오지 말고 하나만」 — 다섯이 와도 한 판 되찾는 한도(25%)에 막혀 한두 개만 찼다
+                }            // 보급선은 연료통을 한 개씩 싣는다.
                 case 1:
                 case 4:
                 {
@@ -375,7 +375,7 @@ namespace SalvageRun.Orbit.Sim
                     }
                     break;
                 }
-                case 2: r.stormLeft = 55; r.stormT = 0; r.stormX = 1010; break;   // 11-07 사장님 「좀 더 많이 떨구던가 · 더 강화」 — 40개(배가 화면 가운데까지) → 55개(왼쪽 끝까지)   // 🌪 10-17 사장님 「정말 큰 무언가랑 자잘한 것들이 오른쪽에서 왼쪽으로 슥」
+                case 2: r.stormLeft = 55; r.stormT = 0; r.stormX = 1010; break;   // 폭풍이 화면 왼쪽 끝까지 이어지도록 55개를 떨어뜨린다.
 
                 case 3: Rnd(0, Math.PI * 2); Convoy(); break;   // 각도 난수 한 번은 예전처럼 먼저 (안 쓰지만 판 결과 유지)
             }
@@ -398,7 +398,7 @@ namespace SalvageRun.Orbit.Sim
                     continue;
                 }
                 // ⛽ 09-26 사장님 「궤도 따라 쭉 움직이면서 밖으로 — 안 먹으면 없어진다 · 빠르게」 — 조준점을 대야 먹는다
-                p.a += 1.4 * dt;   /* 10-17 「블랙홀 빈도」 칸이 보급선 속도까지 올리던 것 뺌 */ p.rr += (Bo + 90 - Orbits[S.orbit].bi * 0.8) / 5.0 * dt;   // 09-27 사장님 「연료 보급 가시성이 안 좋다」 — 2.2 · 3.6초 → 1.4 · 5초
+                p.a += 1.4 * dt;   /* 10-17 「블랙홀 빈도」 칸이 보급선 속도까지 올리던 것 뺌 */ p.rr += (Bo + 90 - Orbits[S.orbit].bi * 0.8) / 5.0 * dt;   // 보급 캡슐이 눈에 보이도록 회전과 이탈 속도를 제한한다.
                 p.x = EX + Math.Cos(p.a) * p.rr; p.y = EY + Math.Sin(p.a) * p.rr * Tilt;
                 if (p.rr > Bo + 90) { p.got = true; Emit(SwEv.Pop, p.x, p.y, 0, 1, Loc.T("보급 놓침")); continue; }
                 double dx = r.ax - p.x, dy = r.ay - p.y, d = Math.Sqrt(dx * dx + dy * dy);
@@ -467,7 +467,7 @@ namespace SalvageRun.Orbit.Sim
         }
 
         readonly List<Junk> grind = new List<Junk>(); public static long DbgHoleN, DbgHolePack;
-        public static double HoleGrindK = 0.6, HoleGrindR = 0.7, HoleGrindGap = 0.4;   // 🌀 11-15 2차 사장님 「블랙홀 아쉬움」 — 열려 있는 동안 가운데 둘레(끌어당김 반경 × 0.7) 잔해가 0.4초마다 주포 0.6방씩 갈린다 (체력 1은 남겨 삼킨다) (전: 삼킨 것만 블랙홀 몫 · 한 번에 2.7개 · 잔해 몫 0.4~0.6%)
+        public static double HoleGrindK = 0.6, HoleGrindR = 0.7, HoleGrindGap = 0.4;   // 11-15 사장님 「블랙홀 아쉬움」 — 흡입 중인 잔해를 0.4초마다 갈고 체력 1을 남겨 삼킨다.
         void HoleGrind()
         {
             var r = R; double gr = PullR * HoleGrindR; int dmg = Math.Max(1, RoundP(Pow * HoleGrindK)), sv = dmgCat; dmgCat = 11;

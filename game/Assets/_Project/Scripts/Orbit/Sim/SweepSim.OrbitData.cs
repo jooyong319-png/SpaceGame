@@ -6,7 +6,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         // ───────────────────────── 궤도 셋 (§4-1)
-        // 🪐 행성 다섯 — 궤도 자리 (09-23 사장님 「여러 행성을 청소해 주는 느낌」). 청구서를 갚으면 허가증이 팔리고, 돈 내고 연다
+        // 행성 id는 저장된 위치와 비트에 쓰이므로 항로 순위와 분리한다.
         // spin 궤도 도는 빠르기 · hp 잔해 체력 배율 · pull 안쪽으로 끌리는 힘(목성) · gap 띠 가운데 빈 틈(토성 두 겹 고리) · storm 모래 폭풍(화성, 화면만)
         public struct OrbitDef { public string name, desc; public double bi, bo, mult, att, spin, hp, pull, gap; public int sell; public bool storm, shard; public double[] mix; public int nMin, nMax; public int[] events; }
         public static readonly OrbitDef[] Orbits =
@@ -23,14 +23,14 @@ namespace SalvageRun.Orbit.Sim
             new OrbitDef { name = Loc.T("오르트 구름"), desc = Loc.T("얼음 혜성 떼 · 단단하고 느림"),   bi = 155, bo = 410, mult = 24, att = 0.42, spin = 0.5,  hp = 7.2, sell = 18, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("태양권 계면"), desc = Loc.T("태양풍이 부딪히는 경계 · 출렁이는 잔해"),   bi = 160, bo = 420, mult = 24, att = 0.44, spin = 1.6,  hp = 9.6, sell = 22, storm = true, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("성간 공간"), desc = Loc.T("태양 빛이 닿지 않는 곳 · 드문드문하지만 값이 가장 큼"),   bi = 165, bo = 430, mult = 24, att = 0.46, spin = 0.4,  hp = 13, sell = 28, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, events = new[] { 3, 4 } },
-            // 🪐 11-14 행성 늘리기 2단계 — 새 행성 셋은 id 맨 뒤(12 · 13 · 14 · 저장 S.orbit · S.planets 비트 그대로) · 순위는 OrbitOrder 에서 중간에 끼움. 값은 앞뒤 행성 사이
+            // 새 행성은 id를 뒤에 붙이고 항로 순위에 끼워 저장 비트를 유지한다.
             new OrbitDef { name = Loc.T("케레스"), desc = Loc.T("소행성대의 왜행성 · 보급 기지 · 얼음 연료 탱크"),   bi = 138, bo = 335, mult = 3.8, att = 0.29, spin = 1.0,  hp = 1.5, sell = 4,   mix = new double[] { 42, 20, 12, 5, 7, 7, 2 }, nMin = 220, nMax = 370, events = new[] { 0, 3 } },
             new OrbitDef { name = Loc.T("유로파"), desc = Loc.T("목성의 얼음 위성 · 균열 속 얼어붙은 금고"),   bi = 160, bo = 350, mult = 5.4, att = 0.30, spin = 0.8,  hp = 1.8, sell = 5,   mix = new double[] { 38, 18, 9, 8, 5, 6, 2.8 }, nMin = 248, nMax = 404, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("타이탄"), desc = Loc.T("토성의 짙은 대기 위성 · 메탄 폭풍 · 점화 구름"),   bi = 165, bo = 365, mult = 8, att = 0.33, spin = 0.7,  hp = 2.4, sell = 7, storm = true, mix = new double[] { 36, 18, 9, 8, 5, 10, 3.5 }, nMin = 268, nMax = 428, events = new[] { 4, 3 } },
         };
         public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("금고 호송대"), Loc.T("대충돌") };
         public static readonly string[] EventHint = { Loc.T("보급 셔틀이 위쪽을 지나감 · 연료통을 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 30개 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철 · 위성 · 금고를 뿌리며 지나감 · 길목 차단"), Loc.T("금고 위성 행렬 통과 · 놓치기 전에 격파"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
-        public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4; public static double VolleyFuel = 0;   // 11-18 C 전탄 연료 2초 → 0 (한 판 20초에 2초씩 빠져 쏘면 손해 · 봇 40씨앗: 쏘면 완납 +80분 · 공짜면 안 쏠 때와 비슷 · 사람도 안 쓰던 함정)   // ⛽ 연료 — 가만히 · 쏠 때(간격 비례) · 클릭 한 방 · 전탄
+        public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4; public static double VolleyFuel = 0;   // 유휴 · 발사 · 클릭 연료 소모량. 전탄 발사는 짧은 판에서 손해가 나지 않도록 추가 연료가 없다.
         bool TargetNear(double x, double y)
         {   // 조준점 근처에 부술 잔해가 있나 — 없으면 주 무기가 쉰다
             double lim = Ship == 2 ? HarpoonHop : Math.Max(Math.Max(ClawR, PickR), 30) + 24;   // 🏹 작살(욘두 화살)은 튀는 반경 안에 하나라도 있으면 찾아간다
@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit.Sim
         }
 
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 12, 3, 13, 4, 14, 6, 7, 8, 9, 10, 11 };   // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이) · 11-14 케레스(12) 소행성대 뒤 · 유로파(13) 목성 뒤 · 타이탄(14) 토성 뒤
-        // 🪐 11-13 행성 늘리기 1단계 — 행성 수 · 순위는 여기 상수로만. 행성을 끼울 땐 PlanetCount · OrbitOrder · 순위 표(BillK · RankHp · JunkDens · RegionIncome 등)만 바꾼다
+        // 행성 추가 시 항로 순위와 순위별 수치 표를 함께 맞춘다.
         public const int PlanetCount = 15;                                        // 항로 행성 수 (= OrbitOrder 길이 = 청구서 수) · 11-14 12 → 15
         public const int OldPlanetCount = 12;                                     // 11-14 전 저장(행성 12 · 청구서 12)의 수 — 저장 이관(PlanetsMigrate)용
         /// <summary>🪐 11-14 옛 순위(행성 12) → 새 순위(행성 15). 끼운 자리: 4 케레스 · 6 유로파 · 8 타이탄</summary>

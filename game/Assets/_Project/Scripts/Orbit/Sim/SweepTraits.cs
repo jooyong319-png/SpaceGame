@@ -15,8 +15,8 @@ namespace SalvageRun.Orbit.Sim
         public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 10; case 10: return 11; case 11: return 12; case 8: return 9; case 12: return 13; case 13: return 14; case 14: return 15; default: return 0; } }
         public int Trait => R == null || R.clean ? 0 : M.endless ? EndTraitOf(M.depth) : TraitOf(S.orbit);   // 🕳 무한 궤도는 구역의 특성 셋이 층마다 돌아감 (구역 1 = 후반 셋 · SweepEndSector.cs)
 
-        public const int EuropaVaults = 6, CeresTanks = 3;                       // 🪐 11-14 유로파 얼음 금고에서 나오는 언 금고 수 · 케레스 연료 탱크 수   // 🪐 11-15 2차 4 → 6 · 2 → 3 (끼운 행성은 정비 칸 · 체력 계단 대신 특성으로 도착 체감)
-        /// <summary>🪐 11-15 2차 사장님 「새 행성에서도 잘 부서진다」 · GPT 「케레스 · 유로파 · 타이탄은 완충 구간 · 고유 기믹으로 도착 체감」 — 끼운 행성 특성(13 케레스 · 14 유로파 · 15 타이탄)은 도착 0.8초 만에 · 간격 ×0.65</summary>
+        public const int EuropaVaults = 6, CeresTanks = 3;                       // 끼워 넣은 행성은 정비 칸 대신 특성 보상 수를 늘린다.
+        /// <summary>끼워 넣은 세 행성의 특성은 도착 0.8초 뒤 시작하고 더 자주 발생한다.</summary>
         static bool BufferTrait(int tr) => tr == 13 || tr == 14 || tr == 15;
         public const double BufferTraitGapK = 0.65;
         public const double CloudTankK = 1.8;                                    // 🪐 11-14 타이탄 점화 구름 탱크 폭발 반경 배율
@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit.Sim
         void TraitStart()
         {
             if (R.t > 0.05) SkillArrive();   // 🌳 11-13 판 도중 = 새 행성 도착 (도착 포격)
-            var r = R; r.sigT = BufferTrait(Trait) ? 0.8 : 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8; r.knotT = 4; r.revT = 5; r.calT = 4;   // 09-26 판이 짧아져 앞당김   // 🪐 11-15 2차 끼운 행성은 도착하자마자 특성
+            var r = R; r.sigT = BufferTrait(Trait) ? 0.8 : 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8; r.knotT = 4; r.revT = 5; r.calT = 4;   // 도착 직후 특성을 시작하고 나머지는 주기적으로 갱신한다.
         }
 
         void TraitTick(double dt)

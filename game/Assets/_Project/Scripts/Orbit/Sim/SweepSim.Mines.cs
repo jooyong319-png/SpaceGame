@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        public static double MineTrig = 22, MineR = 120, MineSpot = 140;   // 💣 11-15 2차 — 기뢰가 터지는 거리 (전 18) · 폭발 반경 45 → 120 (90 = 폭발당 3.8개 · 잔해 몫 3.8% · 120 = 5.2% · 150 + 발동 0.24 = 5.7% 지만 봇 완납 116 → 132분 · 파산 2 → 3/20 · 60 에서도 폭발당 맞음 2.8개 · 판이 성겨 궤도 포격도 2.9개 · 대신 포격은 폭발 수가 기뢰의 10배)
+        public static double MineTrig = 22, MineR = 120, MineSpot = 140;   // 성긴 판에서도 맞히도록 기뢰는 가까이서 발동하고 반경 120으로 폭발한다.
         void MineLay()
         {
             var r = R; int u = Lv("w_mine_u");
@@ -15,7 +15,7 @@ namespace SalvageRun.Orbit.Sim
             DbgMineLay++; r.mines.Add(new Blast { mul = wMul, x = mx, y = my, t = 0.4, life = 18 + GearWeaponLine(4, "duration"), R = (MineR + 0.25 * ClawR / RadK) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
             Emit(SwEv.Ring, mx, my, 18, 3);
         }
-        public static double MineFragR = 2.4, MineFragK = 0.6, MineFragBigK = 0.5; public static int MineFragN = 12;   // 💣 11-15 3차 파편 기뢰 — 터질 때 폭발 반경 ×2.4 안 (폭발에 안 닿은) 잔해 12개에 파편 · 한 개 폭발 피해의 60% (2차: 반경 · 발동률만 올리면 판이 성겨 폭발당 맞음 5.5개 · 잔해 몫 5.2% · 끌어당김 · 터짐 지연 · 연쇄 기폭은 시험해 보니 끌어 모은 덩어리를 포격 · 주포가 먼저 가져가 2.6~5.6% · 파편 6개 7.0% · 12개 7.4% · 피해 ×1.7 이나 발동률 0.24 는 그대로(이미 한 번에 부숨) · 포격 범위 ×0.85 와 같이 bal 20 8.1% · 형태별 5~10%)
+        public static double MineFragR = 2.4, MineFragK = 0.6, MineFragBigK = 0.5; public static int MineFragN = 12;   // 폭발 밖의 잔해 12개까지 파편을 보내 성긴 판에서도 기뢰 피해가 닿게 한다.
         readonly List<(double dd, Junk d)> fragPick = new List<(double dd, Junk d)>();
         /// <summary>💣 11-15 3차 — 기뢰가 터질 때 둘레로 파편이 튄다. 폭발 원 밖 · 파편 원 안에서 가까운 것부터 (관문 · 생성기 · 막 스며드는 것은 빼고)</summary>
         void MineFrag(double x, double y, double R0, double mul)

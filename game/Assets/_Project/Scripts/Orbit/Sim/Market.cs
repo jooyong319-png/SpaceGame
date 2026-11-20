@@ -4,10 +4,10 @@ using System.Collections.Generic;
 namespace SalvageRun.Orbit.Sim
 {
     /// <summary>
-    /// 📈 궤도 증권 — 실시간으로 움직이는 종목 여덟 (09-23 사장님 「진짜 주식처럼 · 종목도 좀 있고 · 뉴스에 따라 움직이게」).
-    /// 봉 하나 = 6초. 판 중이든 조종실이든 늘 돈다. 게임 규칙의 난수와 따로 굴러서 봇의 속도 계산을 흔들지 않는다.
-    /// 🗞 증권 속보가 먼저 뜨고, 주가는 뒤따라 몇 봉에 걸쳐 움직인다 (소문은 가끔 틀린다). 내 게임의 일(행성 허가 · 파산 …)도 속보가 된다.
-    /// 사고팔 땐 금액으로 — 주는 소수로 쌓인다.
+    /// 옛 주식 저장의 종목과 기사 데이터를 환급 계산에만 사용한다.
+
+
+
     /// </summary>
     [Serializable]
     public class StockCandle { public float o, h, l, c; }
@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit.Sim
     public struct StockDef { public string id, name, sector, desc; public double mu, vol, div; public int orbit; }   // orbit = 이 행성 항로가 열려야 상장 (0 = 처음부터)
     public struct NewsDef { public string head, body; public string[] up, down; public float size; public bool rumor; }
 
-    /// <summary>11-09 주식은 코드째 뺐다 — 옛 저장을 읽고 환급하는 데 쓰는 종목 · 기사 데이터만 남김 (시세 엔진은 git 03c3029)</summary>
+    /// <summary>옛 저장 환급에 필요한 종목과 기사 데이터만 남긴다.</summary>
     public static class Market
     {
         public static readonly StockDef[] Defs =
@@ -88,8 +88,7 @@ namespace SalvageRun.Orbit.Sim
             new NewsDef { head = Loc.T("[소문] 토성 관광 정부 지원금?"), body = Loc.T("확인되지 않은 소문. 관광 업계에 지원금이 풀린다는 말."), up = new[] { "sat" }, size = 0.3f, rumor = true },
         };
 
-        /// <summary>🚫 11-07 주식을 끈 뒤 옛 저장 — 들고 있던 주식 · 걸어 둔 레버리지를 수수료 없이 돈으로 (11-09 시세 엔진을 빼며 SweepSim.CloseStocks · Market.Sell · SdPnl 에서 옮김)
-        /// 돈에 바로 더한다 · 값은 저장된 시세 그대로 · 종목마다 내림 · 다시 불러도 두 번 주지 않는다 (주식 0 · 레버리지 끔으로 저장)</summary>
+        /// <summary>옛 저장의 주식과 레버리지를 저장 시세로 환급하고, 비워서 중복 환급을 막는다.</summary>
         public static void LegacyRefund(SweepState S)
         {
             var st = S.market != null && S.market.st.Count <= Defs.Length ? S.market.st : null;   // 종목이 더 많은 저장은 예전에도 시장을 새로 만들며 비웠다

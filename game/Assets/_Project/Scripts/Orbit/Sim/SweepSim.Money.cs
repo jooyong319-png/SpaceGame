@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     {
         // ── 대출 (연체 대신) — 언제든 받을 수 있다. 받은 돈 × 배수를 판 수입에서 조금씩 갚는다
         public static double LoanMult = 3;
-        /// <summary>새 대출의 갚을 빚 배수 = LoanMult 그대로 · 직접 갚을 때 배수 1 (11-07 금니 2.7 · 상환 할인 1.25 임시안은 11-08 「전으로」에서 거둠)</summary>
+        /// <summary>새 대출에는 LoanMult를 적용하고 직접 상환에는 추가 배수를 붙이지 않는다.</summary>
         public double LoanMultNow => LoanMult;                               // 💳 11-08 「전으로」 — 금니 · 상환 조절은 다시 자동 상환 몫을 줄인다 (CutRate)
         public double RepayK => 1;
         // ∞ 11-08 사장님 「무한 궤도는 끝나는 게 없다 · 청구서라도 계속」 — 3판마다 케슬러 유지비 · 층마다 ×1.1 · 못 내면 그 층에서 끝 (값 임시)
@@ -25,14 +25,14 @@ namespace SalvageRun.Orbit.Sim
         }
         void CheckClean() { if (!M.endless && S.bill >= Bills.Length && S.debt <= 0.5 && CampaignWorkComplete) {   // ∞ 무한 궤도엔 청산이 없다 (09-25 헤드리스 테스트가 잡음 — 다음 판이 청산 출동이 되어 엔딩이 또 떴다)
             S.debt = 0; M.cleanReady = true; } }   // 청구서도 빚도 다 갚아야 청산 출동
-        // 💳 11-07 사장님 — 대출은 회사마다 딱 3번(그날 밤 한도 없앰 · 아래 줄) · 한 번에 지금 청구서 금액 그대로 (빌려 바로 납부) · 자동 차감 없이 직접 갚기 · 마지막 할부(완납)엔 대출 없음
-        public const int LoanLimit = 3;                                         // 💳 11-19 사장님 「대출도 3번까지」 (wiki/plan-bills-1119.md) — 회사마다 · 전 11-07 밤 한도 없앰(999)
+        // 대출은 회사마다 세 번, 청구서 금액만큼 빌린다. 빚은 판 수입에서도 상환한다.
+        public const int LoanLimit = 3;                                         // 11-19 사장님 「대출도 3번까지」 — 회사별 대출 한도.
         public int LoansLeft => Math.Max(0, LoanLimit - S.loanN);
         /// <summary>🧾 11-19 이 회사에서 받은 대출 수 (대출 n/3)</summary>
         public int LoansUsed => Math.Min(LoanLimit, S.loanN);
         /// <summary>🧾 11-19 대출금 잔액 — 판 벌이에서 CutRate 만큼 떼어 갚는다 (기한에 남은 할부를 대출이 대신 갚음 · 대출 × LoanMult)</summary>
         public double DebtLeft => Math.Max(0, S.debt);
-        // 🎓 11-08 사장님 「첫 판(첫 회사)은 무조건 청산」 (GPT 안 「연수 계약」) — 첫 회사는 파산 없음 · 못 내도 출동 · 못 낸 채 출동할 때마다 청구서 −20% · (마지막 장 대출은 바로 아래 LoanCap 이 다시 막는다)
+        // 11-08 사장님 「첫 회사는 무조건 청산」 — 첫 회사는 연체해도 출동하고 청구서가 줄어든다.
         public double LoanCap => M.cleanReady || S.bill >= Bills.Length - 1 || LoansLeft <= 0 ? 0 :   // 💳 11-08 사장님 「대출 전으로」 — 마지막 할부(완납)엔 대출이 안 된다
              Math.Max(0, Math.Floor(BillLeft * (1 + 0.2 * Up(7))));   // 🧾 11-19 한도 = 지금 할부 남은 금액 (같은 할부에 거듭 빌리는 건 3번 한도가 막는다 · 전: − 남은 원금 → 일부 납부 뒤 남은 금액이 원금만큼 모자라 파산)
         /// <summary>📒 10-17 사장님 「경제 밸런스 설계안」 디버그 로그 — 판과 판 사이에 나간 돈 (저장 안 함 · playlog 가 쓰고 비운다)</summary>
@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit.Sim
             S.loanLog.Add(new LoanRec { kind = kind, amt = amt, run = S.runs });
             if (S.loanLog.Count > 30) S.loanLog.RemoveAt(0);
         }
-        // 🚫 11-07 사장님 「주식 · 복권이 게임성을 망친다」 → 주식 끔 · 11-09 「꺼 둔 기능 코드 덜어내기」로 코드째 뺐다 (wiki/plan-remove-stocks.md · 되살리려면 git 03c3029)
+        // 주식과 복권 매매는 꺼 두고 옛 저장의 정산만 처리한다.
         // 주식 칸 여덟은 저장 칸 번호가 밀리지 않게 자리만 남기고 늘 Retired
         public static readonly HashSet<string> StockNodes = new HashSet<string> { "a_open", "a_auto", "a_read", "a_ins", "a_big", "q_insider", "q_front", "x_eco_route" };
         /// <summary>옛 저장 — 들고 있던 주식 · 걸어 둔 레버리지는 수수료 없이 돈으로 (게임을 켤 때 한 번)</summary>
@@ -66,8 +66,8 @@ namespace SalvageRun.Orbit.Sim
         //    창 9칸(3×3) · 같은 그림 3개 = 당첨 · 1~8등 · 상품은 판 벌이(평균 판 수입) 기준.
         //    장수 제한 없음 — 한 판 안에서 살수록 표값 ×1.3 (출동하면 원래대로). 돈 기대값 ≈ 표값의 0.73 + 물건.
         public static readonly string[] ScratchSym = { Loc.T("황금 금고"), Loc.T("금고"), Loc.T("부품"), Loc.T("오르브"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
-        public static readonly double[] ScratchOdds = { 0.002, 0.008, 0.02, 0.025, 0.035, 0.045, 0.065, 0.10 };   // 등수마다 당첨 확률 · 🎟 11-08 사장님 「당첨 확률 30%까지」 합 27.2% → 30% (전: 0.001, 0.006, 0.015, 0.02, 0.03, 0.04, 0.06, 0.10)
-        public static readonly double[] ScratchK = { 3, 1, 0, 0.5, 0.25, 0, 0, 0.1 };   // 🎟 11-08 사장님 「복권 코어 빼고 돈으로」 — 4등 코어 1 → 오르브 판 벌이 × 2                              // 돈 상품 = 판 벌이 × K
+        public static readonly double[] ScratchOdds = { 0.002, 0.008, 0.02, 0.025, 0.035, 0.045, 0.065, 0.10 };   // 등수별 당첨 확률의 합은 30%.
+        public static readonly double[] ScratchK = { 3, 1, 0, 0.5, 0.25, 0, 0, 0.1 };   // 복권 현금 상품은 판 수입에 이 배수를 적용한다.
         public const int ScratchCells = 9;
         public static string RankName(int n) => Loc.En ? n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th") : n + "등";   // 🌐 1등 · 1st
         public double ScratchBase => Math.Max(10, Math.Round(ShopBase * 0.15 / 10) * 10);   // 첫 장 = 판 벌이의 15%
@@ -99,7 +99,7 @@ namespace SalvageRun.Orbit.Sim
         public int[] ScratchBuy(out int win, bool paid = false)
         {
             win = -1;
-            if (!paid && ScratchLeft <= 0 || S.cash < ScratchCost) return null;   // 🎟 11-07 밤 사장님 「구매 단추는 왼쪽 아래로 따로」 — paid 일 때만 돈 내고 산다           // 🎟 11-07 사장님 「공짜 복권만 · 계속 누르다 유료를 눌러 버림」 — 돈 내고는 못 산다
+            if (!paid && ScratchLeft <= 0 || S.cash < ScratchCost) return null;   // 무료 복권 횟수가 없거나 현금이 모자라면 뽑지 않는다.
             double cost = ScratchCost;
             if (S.scratchRun != S.runs) { S.scratchRun = S.runs; S.scratchN = 0; S.scratchFree = 0; }
             if (S.freeTix > 0) S.freeTix--;                                    // 공짜 표부터 — 값은 안 오른다
@@ -165,7 +165,7 @@ namespace SalvageRun.Orbit.Sim
             S.lotto.Add(new LottoTicket { a = a, b = b, c = c, round = S.lottoRound, price = LottoPrice });
             return true;
         }
-        /// <summary>출동이 끝날 때 — 궤도 로또는 09-24 뺐다 · 옛 저장에 남은 표만 값을 돌려준다 (11-09 추첨 코드 삭제)</summary>
+        /// <summary>출동 종료 시 옛 저장에 남은 로또 표의 값만 돌려준다.</summary>
         void LottoDraw()
         {
             if (S.lotto.Count == 0) return;
@@ -267,28 +267,28 @@ namespace SalvageRun.Orbit.Sim
         public double ShopBase => Math.Max(80, Math.Round((S.runAvg > 0 ? S.runAvg : 0) / 10) * 10);   // 💰 09-26 사장님 「전설이 너무 싸」 — 청구서가 아니라 한 판 벌이에 묶는다
         // 🧳 11-15 가게 진열 · 값 · 사기는 SweepSim.Shop.cs 로 옮김 (보급 3 + 약한 칸 맞춤 부품 2)
         // 🗺 11-13 사장님 「맵은 정말 작은 상태로 시작 → 궤도 확장을 살 때마다 커지는 게 느껴지게 · 후반엔 오늘의 2.5배 넘게」
-        //    띠 폭 배수 Widen = 0.5(새 게임) + 0.175 × 단계 (20단계 = 4.0) + 광역 궤도 0.5 → 지구 바깥 반지름 223 → 807 (오늘 296의 0.75 → 2.7배)
+        // 궤도 확장 단계에 따라 띠 폭을 0.5에서 4.0까지 넓힌다.
         //    단계마다 바깥 반지름이 같은 만큼(지구 +26) 커진다 — 초반 한 단계가 크게 보이고, 잔해 수는 넓이를 따라 는다 (JunkDens)
         public const int WideMax = 20;
         public const double WideStart = 0.5, WideStep = 0.175, MegaWide = 0.5;
         public static double WidenAt(int lv) => WideStart + WideStep * Math.Max(0, Math.Min(WideMax, lv));
         public static int WideLvFor(double widen) => Math.Max(0, Math.Min(WideMax, (int)Math.Ceiling((widen - WideStart) / WideStep - 1e-9)));   // 옛 저장 — 그 폭 이상이 되는 가장 낮은 단계
-        public double Widen => MapLegacy ? 1 + 0.1 * Math.Min(6, Lv("o_wide")) + (Lv("o_mega") > 0 ? 0.5 : 0) : WidenAt(Lv("o_wide")) + (Lv("o_mega") > 0 ? MegaWide : 0);   // ◆ 광역 궤도 +0.5      // 🔴 정비소에서 산다 (사장님 09-23: "맵 크기도 여기서 늘리게")
+        public double Widen => MapLegacy ? 1 + 0.1 * Math.Min(6, Lv("o_wide")) + (Lv("o_mega") > 0 ? 0.5 : 0) : WidenAt(Lv("o_wide")) + (Lv("o_mega") > 0 ? MegaWide : 0);   // 옛 저장은 기존 폭을 유지하고 새 저장은 단계별 폭을 사용한다.
         public double BoAt(double widen) { var o = Orbits[S.orbit]; return o.bi + (o.bo - o.bi) * widen; }
         public double Bo => BoAt(Widen);
         public double AreaAt(double widen) { var o = Orbits[S.orbit]; double b = BoAt(widen); return (b * b - o.bi * o.bi) / (o.bo * o.bo - o.bi * o.bi); }   // 오늘 기본 띠(폭 1) 넓이 대비
         /// <summary>🗺 맵 배율 — 카메라 크기 ÷ 폭 1 일 때 (1 미만은 1). 무기 범위는 √ 만큼(RadK) · 드론 거리 · 블랙홀 용량은 그대로(MapK) 키운다</summary>
         public double MapK { get { MapCalc(); return mapK; } }
         public double RadK => Math.Pow(MapK, RadPow) * SkRadK * (1 + GearCurrentLine("rad"));
-        public const double RadPow = 0.3;   // 🗺 11-13 √ → 0.3제곱 · 최대 맵에서 잔해 · 범위가 화면에서 더 작게 (빽빽함 줄이기 · 판정 · 그림 같이)
+        public const double RadPow = 0.3;   // 넓은 맵에서 잔해와 판정 반경은 화면상 조금 작아진다.
         public static double GateSz = 1;   // 🗺 11-13 작은 맵(폭 1 미만)에선 관문도 카메라만큼 작게 · 지구를 덮지 않게
         /// <summary>🗺 잔해 판정 · 그림 배율 — Rad(d) 가 정적이라 sim 이 계산할 때마다 넣는다 (게임은 이 값으로 부드럽게 따라간다)</summary>
         public static double JunkK = 1;
-        public static readonly int[] JunkDens = { 80, 82, 85, 88, 89, 90, 91, 93, 94, 96, 100, 104, 108, 112, 116 };   // 🪐 11-14 행성 15 (끼운 셋은 앞뒤 사이)   // 🗺 행성 순위별 — 오늘 기본 띠 넓이에 들어가는 잔해 수 (지구 새 게임 33개 · 끝 1000개)
+        public static readonly int[] JunkDens = { 80, 82, 85, 88, 89, 90, 91, 93, 94, 96, 100, 104, 108, 112, 116 };   // 행성 순위별 기본 잔해 밀도. 끼워 넣은 행성은 앞뒤 값 사이에 둔다.
         int mapKey = -1, mapN; double mapMul = 1, mapK = 1;
         void MapCalc()
         {
-            int wl = Lv("o_wide"), mg = Lv("o_mega") > 0 ? 1 : 0, bill = Math.Min(15, LegacyBill(RouteBill));   /* 11-14 옛 12장 기준 — 벌이 곡선 그대로 · 11-19 할부 6장 뒤엔 행성 순위로 (RouteBill) */
+            int wl = Lv("o_wide"), mg = Lv("o_mega") > 0 ? 1 : 0, bill = Math.Min(15, LegacyBill(RouteBill));   /* 옛 청구서 기준의 밀도 계산은 RouteBill로 이어 간다. */
             int key = ((S.orbit * 32 + wl) * 2 + mg) * 16 + bill;
             if (key != mapKey)
             {
@@ -335,13 +335,13 @@ namespace SalvageRun.Orbit.Sim
         public double RecentEarn { get { if (S.runEarn == null || S.runEarn.Count == 0) return Math.Max(0, S.runAvg); double t = 0; foreach (var e in S.runEarn) t += e; return t / S.runEarn.Count; } }
         /// <summary>🧾 11-19 가진 돈까지 센 예상 (음수면 모자람)</summary>
         public double BillForecastCash => S.bill >= Bills.Length || M.cleanReady ? 0 : S.cash + RecentEarn * BillRunsLeft - BillLeft;
-        public static double[] BillK = { 1, 1, 1, 1, 1, 1 };   // 🧾 11-19 할부 6장 맞춤 배수 (봇 timeline 40 · bal 20) — 전 청구서 15장 배수는 git 11-18 판 (1.08932 … 118182)
+        public static double[] BillK = { 1, 1, 1, 1, 1, 1 };   // 현재 할부 여섯 장의 금액 배수.
         public static double BotEarn = 1;                                    // 🤖 봇 전용 — 사장님만큼 연쇄를 못 터뜨리니 벌이를 곱해 준다 (게임에선 늘 1)
-        public const double BillMul = 5.1;                                   // 🧾 09-26 사장님 기록(첫 청구서 5판에 400 · 판당 150) 기준 — 봇의 약 3배로 올림                                   // 🧾 09-26 사장님 「청구서 아직 쉬움」 — 청구서 전체 배수 (봇으로 맞춤)
+        public const double BillMul = 5.1;                                   // 청구서 금액의 공통 배수.
         void ApplyPerm() { foreach (var kid in M.perm) if (NodeIx.TryGetValue(kid, out int ki) && S.lv[ki] < Nodes[ki].max) S.lv[ki] = Nodes[ki].max; if (S.lv[NodeIx["w_hub"]] < 1) S.lv[NodeIx["w_hub"]] = 1; GrantMainGun(); }   // ⚔ 무기고는 사지 않는다 — 처음부터 열려 있다 (09-26 사장님 「왜 필요한지 모르겠음」)
-        public bool CanBankrupt => S.endFail || !M.cleanReady && S.bill < Bills.Length && (S.bill >= 1 || S.overdue);   // 🧾 11-19 할부 6장 — 1차를 낸 뒤부터 (전 청구서 3장 ≈ 21분)   // ∞ 유지비를 못 내면 파산으로 새 회사   // 10-31 첫 청구서도 — 대출까지 다 쓰고 납부일을 맞으면 갚기 · 파산 · 출동 다 막혔다
+        public bool CanBankrupt => S.endFail || !M.cleanReady && S.bill < Bills.Length && (S.bill >= 1 || S.overdue);   // 첫 할부 납부 뒤 파산할 수 있고 무한 궤도 유지비 실패도 포함한다.
         public int Unread { get { int n = 0; foreach (var it in M.news) if (!it.read) n++; return n; } }
-        public const int JunkCapMax = 1000, JunkMin = 24;                     // 🗺 11-13 화면 잔해 상한 1000 (전: 200 · 10-25 사장님 「맵에 너무 많아」 — 이제 맵이 작게 시작해 넓이만큼만 는다)
+        public const int JunkCapMax = 1000, JunkMin = 24;                     // 맵이 넓어져도 화면 잔해는 1000개를 넘지 않는다.
         public int JunkCap { get { MapCalc(); return mapN; } }                  // 🗺 이 맵에 떠 있을 잔해 수 = 행성 밀도 × 넓이 (지구 새 게임 33 · 지구 끝 772 · 먼 행성 끝 1000)
         static readonly int[] OldJunkByBill = { 90, 110, 130, 150, 175, 200, 230, 260, 260 };   // 11-12까지 잔해 수 — 이제 벌이 기준(MapCalc)에만 쓴다
         public int JunkTarget => JunkCap;

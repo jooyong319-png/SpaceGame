@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
 {
-    // 🧳 11-15 떠돌이 상인 개선 (사장님 「지금은 전혀 쓸모가 없달까?」 → 시안 승인 「해봐」 · 설계 shop-plan.md)
+    // 떠돌이 상인은 남은 판 진행에 맞춰 장비와 보급을 판다.
     //    11-20 장비 개편 뒤 — 상인은 장비 상자를 판다 (SweepSim.Gear.cs GearDraw merchant). 옛 진열대(보급 · 맞춤 부품)는 늘 비어 있고
     //    옛 저장에 실어 둔 보급(nGate · nVolley · nFuel · nDmg · nVal · freeTix)만 다음 판에 먹는다. 청구서마다 · 납부한 다음 판이 끝나면 도착 · 정비 화면 두 번 머묾.
     public sealed partial class SweepSim

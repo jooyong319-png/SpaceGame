@@ -31,7 +31,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!AwkOwned || R == null || awakening || R.awkG >= 1) return;
             double speed = (1 + .5 * Lv("m3_awk")) * (Lv("m3_core") > 0 ? 1.25 : 1);
-            R.awkBudget = Math.Min(.2 * speed, R.awkBudget + Math.Max(0, R.t - R.awkBudgetAt) * .05 * speed);   // ⚡ 11-13 사장님 「각성 게이지가 잘 차서 각성 축전 칸이 의미 없음」 충전 0.1 → 0.05 /초 (기본 10초 → 20초 · 축전 2단계면 10초)
+            R.awkBudget = Math.Min(.2 * speed, R.awkBudget + Math.Max(0, R.t - R.awkBudgetAt) * .05 * speed);   // 11-13 사장님 「각성 축전 칸이 의미 없음」 — 기본 충전은 초당 0.05, 축전 칸으로 빨라진다.
             R.awkBudgetAt = R.t;
             double charge = Math.Min(v * speed, R.awkBudget);
             R.awkBudget -= charge;
@@ -96,7 +96,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] FormGap0 = { 1, 1, 1.7, 1.7, 1.35, 2.2, 1, 1.6 };   // 11-20 서리 작살 시작 후 첫 파산율 맞춤
         public double FormGapK { get { int s = Ship; if (s < 2 || s >= FormGap0.Length) return 1; double g0 = FormGap0[s]; return 1 + (g0 - 1) * (1 - Math.Min(1, Math.Max(0, ZoneOpen - 1) / 3.0)); } }
         /// <summary>🔫 11-15 사장님 「형태 바꾸는 순간 갑자기 팍 강해짐」 — 형태를 막 고른 판의 주포 피해 배수 (손에 익히기). 형태 전용 칸(_a 3단계 · _b 1단계)을 살 때마다 1/4씩 · 화성부터 행성마다 1/3씩 풀려 1로</summary>
-        public static readonly double[] FormPow0 = { 1, 1, 1, 1, 1, 1, 0.3, 0.4 };   // GPT 두 번째 눈 「사는 게 손해면 안 됨」 — 전기 0.8 → 1 (×0.77) · 분열 0.3 그대로 (0.4 + 관문 부품 지구부터 = ×2.41)   // 🔫 11-15 배 번호 순 작살 · 전기 · 미사일 · 서리 · 분열 · 레이저 (봇 formjump 달에서 형태 없이 같은 판 대비: 전기 ×1.09 · 분열 ×4.05 · 레이저 ×38.6 → 전기 0.8 · 분열 0.3 · 레이저 0.4 + 꿰뚫기 상한 · 작살 · 미사일 · 서리는 이미 ×0.6~1.2 라 그대로)
+        public static readonly double[] FormPow0 = { 1, 1, 1, 1, 1, 1, 0.3, 0.4 };   // 형태 구매가 손해가 되지 않도록 전기 1, 분열 0.3, 레이저 0.4를 적용한다.
         /// <summary>손에 덜 익은 몫 1 → 0 (형태 전용 칸 _a 3단계 · _b 1단계마다 1/4 · 화성부터 행성마다 1/3 · 곱)</summary>
         public double FormRaw { get { if (Ship < 2) return 0; double zone = 1 - Math.Min(1, Math.Max(0, ZoneOpen - 1) / 3.0), node = 1 - Math.Min(1, FormSkill / 4.0); return zone * node; } }
         public double FormPowK { get { int s = Ship; if (s < 2 || s >= FormPow0.Length || FormPow0[s] >= 1) return 1; return 1 - (1 - FormPow0[s]) * FormRaw; } }

@@ -64,19 +64,19 @@ namespace SalvageRun.Orbit.Sim
         public bool merchantDue; public int merchantStay, nGate, nVolley, shopDone, shopV = 1; public double shopGateLeft = -1;   // 🧳 11-15 가게 개선 — 다음 판 끝에 상인 도착 · 남은 정비 화면 수 · 보급(관문 폭약 % · 전탄 축전지) · 산 칸(비트) · 가게 판(0 = 옛 저장 → ShopMigrate) · 지난 판 최전선 관문 남은 체력
         public double runAvg; public int rolls;
         public int gateFails;   // 11-18 E 최전선 관문을 못 깬 판 수 (관문 균열 · SweepSim.Weapons.cs 판 끝)
-        public double gateFrac = 1, gateMax, dmgAvg; public int gateNext, gateLines, gateDown, gateDownAt = -1;   // 👾 gateDown = 관문 셋 중 깬 것(비트) · gateDownAt = 그 기록의 관문 순위   // 👾 gateLines = HP 바 줄 수 (관문이 뜰 때 정함)   // gateMax = 이 관문 체력(처음 뜰 때 정한다) · dmgAvg = 판당 준 피해 평균                           // 🛰 관문 — 남은 체력(판을 넘어 남는다) · 부순 판이 끝나면 열 행성 (09-26)                                   // 💰 최근 판당 수입(가게 값 기준) · 이번 판 새로고침 횟수 (09-26)
+        public double gateFrac = 1, gateMax, dmgAvg; public int gateNext, gateLines, gateDown, gateDownAt = -1;   // 관문 파괴 기록, 체력 바 줄 수, 현재 관문 체력과 평균 피해.
         public bool genPick;                                                   // 🌳 11-10 강화 방향에서 보조 무기를 고름 (주포는 t_main 을 산 것)
         public int gateBalanceVersion;
         public int billV = 1;                                                  // 🧾 11-19 할부 판 — 0 = 옛 저장(청구서 15장 · SweepGame 이 저장 글에 없으면 0으로) → SweepSim.BillsMigrate
         public int planetV = 1;                                                // 🪐 11-14 행성 15 판 — 0 = 옛 저장(행성 12 · 청구서 12 · SweepGame 이 저장 글에 없으면 0으로) → SweepSim.PlanetsMigrate
-        public int balV = 2;                                                   // 🪨 11-15 밸런스 판 — 0 = 1차(5f0ed78) 전 저장 (SweepGame 이 저장 글에 없으면 0으로) → SweepSim.BalMigrate (11-15 3차 1 → 2)
+        public int balV = 2;                                                   // 밸런스 저장 버전. 옛 저장은 BalMigrate에서 현재 값으로 옮긴다.
         public int mapV = 1;                                                   // 🗺 11-13 맵 크기 판 — 0 = 옛 저장(궤도 확장 단계를 새 단계로 옮김 · SweepGame 이 저장 글에 없으면 0으로)
         public int gateLinesV;                                                 // 👾 11-10 줄 수 셈법 판 — 3 = 줄 하나 주포 세 방 (옛 저장은 다시 셈)
-        public int layout;                                               // 칸 배치 판 — 2 = 새 칸 12개가 맨 뒤 (09-25). 0 이면 옮겨 준다   // 🔩 가게 v2 — 오늘의 반값 칸 · 판마다 공짜 새로고침 · 🧃 소모품(다음 판)                             // 가게 진열 (Parts.Key = 열쇠)                                                   // ⚔ 장착한 무기 (0 집게 빔 · 1 레이저 · 2 번개)
+        public int layout;                                               // 저장 버전과 옛 가게 · 장비 상태. 이전 배치는 마이그레이션에서 옮긴다.
         public double cash, billAmount = -1, creditPending, startedAt, debt;   // debt = 갚아야 할 빚 (대출 × 배수)
         public int runs, orbit, bill, billDue = 5, overRuns, contract = -1, loanN;
         public double endBill; public int endDue, endD0; public bool endFail, endWaive;   // endWaive = 🕳 심연 관문 완파 — 다음 유지비 한 번 면제 (쌓이지 않음)   // ∞ 11-08 무한 궤도 유지비 — 기준 금액 · 남은 판 · 시작 층 · 못 냄
-        public bool sdOn; public int sdStock, sdLev = 2, sdLast, sdSide = 1; public bool sdCatch; public double sdP0, sdStake, sdSpeed = 1, sdLastPay, sdClock, sdCandleT; public int sdCandles;   // 🎰 11-07 숏다운 — 걸려 있는 동안 (저장돼서 껐다 켜도 이어짐)   // loanN = 이 회사에서 받은 대출 횟수 (11-07 회사마다 3번)
+        public bool sdOn; public int sdStock, sdLev = 2, sdLast, sdSide = 1; public bool sdCatch; public double sdP0, sdStake, sdSpeed = 1, sdLastPay, sdClock, sdCandleT; public int sdCandles;   // 옛 숏다운 저장 필드. loanN은 회사별 대출 횟수.
         public bool overdue, rerolled;
         public bool hired;                                               // ✍ 할부 계약서에 서명했나 — 사은품 주식 (회사마다 · 10-02)
         public int[] lv = new int[SweepSim.NodeCount];
@@ -146,7 +146,7 @@ namespace SalvageRun.Orbit.Sim
         public double holeGrindT;   // 🌀 11-15 2차 블랙홀 갈림 간격
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double lzCharge, lzBeam, lzTick, lzProc, lzHeat = 1, lzShot, lzMelt; public Junk lzTarget; // 집속 광선의 열과 고정 표적
-        public double awkG, gateHitT = -9, heatGot, lzAwkT, lzLinger, lzLTick; public int twinN, gateStack;   // 🔫 11-08 각성 게이지 · 관문 공략 · 잔열 회수 · 레이저 각성 · 잔광                       // 🔴 11-05 레이저선 — 충전(0~1) · 남은 빔 · 다음 태우기 · 다음 보조 무기
+        public double awkG, gateHitT = -9, heatGot, lzAwkT, lzLinger, lzLTick; public int twinN, gateStack;   // 각성 게이지와 주포 · 레이저의 전투 상태.
         public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn, collector;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)
@@ -156,7 +156,7 @@ namespace SalvageRun.Orbit.Sim
         public int cleanKills, cleanGoal = 1; public double dmgDone, lastShot = -9;
         public int tapCombo; public double lastPress = -9, spin;
         public Junk bountyJ; public double bountyT, recycleGot; public bool bountyDone, ignite, brinkSaid; public int igniteK = -1, igniteN, manualHoles, diceUp = -1, diceDown = -1; public bool revived;   // 🆕 10-20 새 스킬 — 현상금 · 연쇄 점화 · 연료 재활용 · 벼랑 끝 · 수동 블랙홀   // 🔥 spin = 예열 포신 — 누르고 있던 초 (떼면 식음)
-        public double chainBank, chainX = 480, chainY = 300;                     // 💰 연쇄 보너스 — 연쇄 동안 모았다가 끝날 때 한꺼번에 (09-27)                   // ★ 연타 장인 (09-27) — 0.3초 안에 다시 누른 수
+        public double chainBank, chainX = 480, chainY = 300;                     // 연쇄 보너스와 빠른 연속 입력 상태.
         public readonly List<Junk> junk = new List<Junk>();
         public readonly List<Junk> packed = new List<Junk>();
         public readonly List<Blast> pend = new List<Blast>();
