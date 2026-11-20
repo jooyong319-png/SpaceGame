@@ -51,7 +51,7 @@ namespace SalvageRun.Orbit
                 if (ic != null) GUI.DrawTexture(new Rect(r.center.x - 37, r.y + 46 - (ov && !reduceMotion ? 3 : 0), 74, 74), ic, ScaleMode.ScaleToFit);
                 { int pf = SweepSim.PartFam(id); if (pf >= 0) FamChip(new Rect(r.x + 10, r.y + 28, 90, 18), pf); }   // 🧬 계열 (실제 계열 키가 있는 부품만)
                 var ns = Re(ref stOfN, center); ns.fontSize = 17;
-                Lbl(new Rect(r.x + 6, r.y + 140, r.width - 12, 24), Fit("<b><color=#" + ColorUtility.ToHtmlStringRGB(rc) + ">" + d.name + "</color></b>", 17, r.width - 14, ns, 11), ns);   // 이름 = 등급 색
+                Lbl(new Rect(r.x + 6, r.y + 140, r.width - 12, 24), Fit("<b><color=#" + Hex(rc) + ">" + d.name + "</color></b>", 17, r.width - 14, ns, 11), ns);   // 이름 = 등급 색
                 PartFxRows(id, new Rect(r.x + 14, r.y + 172, r.width - 28, r.yMax - 64 - (r.y + 172)), 13);   // 효과 한 줄에 하나 · 오른쪽 ▲▼
                 {   // 지금 끼운 것 — 회색 한 줄 (빈 칸이면 없음)
                     int old = sim.S.parts != null && sim.S.parts.Length == 5 ? sim.S.parts[d.slot] : -1;
@@ -72,8 +72,8 @@ namespace SalvageRun.Orbit
                     int cur = sim.S.parts != null && sim.S.parts.Length == 5 ? sim.S.parts[sl] : -1;
                     GUI.color = on ? new Color(0.16f, 0.13f, 0.07f, k) : new Color(0.06f, 0.08f, 0.12f, k); GUI.DrawTexture(br, white);
                     Frame(br, new Color(sc.r, sc.g, sc.b, (on ? 1f : 0.35f) * k), on ? 2 : 1); GUI.color = new Color(1, 1, 1, k);
-                    Lbl(new Rect(br.x + 8, br.y + (cur < 0 ? 9 : 1), br.width - 12, 16), "<size=10><color=#" + ColorUtility.ToHtmlStringRGB(sc) + ">" + SlotTxt(sl) + "</color></size>", label);
-                    string cn = cur < 0 || cur >= Parts.Defs.Length ? "" : "<color=#" + ColorUtility.ToHtmlStringRGB(on ? RarCol[Parts.Defs[cur].rar] : Color.Lerp(RarCol[Parts.Defs[cur].rar], new Color(0.4f, 0.43f, 0.48f), 0.45f)) + ">" + Parts.Defs[cur].name + "</color>";
+                    Lbl(new Rect(br.x + 8, br.y + (cur < 0 ? 9 : 1), br.width - 12, 16), "<size=10><color=#" + Hex(sc) + ">" + SlotTxt(sl) + "</color></size>", label);
+                    string cn = cur < 0 || cur >= Parts.Defs.Length ? "" : "<color=#" + Hex(on ? RarCol[Parts.Defs[cur].rar] : Color.Lerp(RarCol[Parts.Defs[cur].rar], new Color(0.4f, 0.43f, 0.48f), 0.45f)) + ">" + Parts.Defs[cur].name + "</color>";
                     Lbl(new Rect(br.x + 8, br.y + 15, br.width - 12, 18), Fit(cn, 11, br.width - 14, label, 8), label);
                 }
             }
@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit
         void MerchantCockpit()
         {
             if (!sim.ShopOpen || !sim.S.merchant || flow != 2 || OfferUp) return;   // 상인 오는 날만
-            if (tugTex == null) tugTex = Resources.Load<Texture2D>("event/ev_tug");
+            ResTex(ref tugTex, "event/ev_tug");
             float t = Time.unscaledTime, bob = reduceMotion ? 0 : Mathf.Sin(t * 1.6f) * 3;
             if (tugTex != null) GUI.DrawTexture(new Rect(ox + 560, 178 + bob, 112, 112 * tugTex.height / (float)tugTex.width), tugTex, ScaleMode.ScaleToFit);
             var band = new Rect(ox + 190, 50, 270, 40);   // 출동 기록 화면 · 키링(ox+490) 사이

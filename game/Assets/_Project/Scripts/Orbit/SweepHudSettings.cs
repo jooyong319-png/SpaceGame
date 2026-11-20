@@ -88,10 +88,10 @@ namespace SalvageRun.Orbit
         void RoomGoTick() { if (roomGoAt > 0 && Time.unscaledTime >= roomGoAt) { roomGoAt = 0; if (sim.R.over && !sim.M.careerOpen) GoFlow(roomGo); } }
         void SettingsWin()
         {
-            GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+            Shade(new Color(0, 0, 0, 0.55f));
             float wh = PlayerPrefs.GetInt("orbit.screen", 0) == 1 ? 552 : 472;   // 전체 화면이면 창 비율 · 크기 두 줄이 없으니 창도 줄인다
             var w = new Rect(vw / 2 - 250, (RefH - wh) / 2, 500, wh);
-            GUI.color = new Color(0.043f, 0.063f, 0.09f, 0.98f); GUI.DrawTexture(w, white); Frame(w, SweepGame.Amber, 2); GUI.color = Color.white;
+            WinBox(w, new Color(0.043f, 0.063f, 0.09f, 0.98f), SweepGame.Amber);
             Lbl(new Rect(w.x + 22, w.y + 14, 200, 30), Loc.T("<size=20><b><color=#ffdf95>설정</color></b></size>"), label);
             if (Bt(new Rect(w.xMax - 104, w.y + 14, 88, 26), Loc.T("<size=12>닫기 Esc</size>"), btn)) settingsOpen = false;
             float y = w.y + 62;

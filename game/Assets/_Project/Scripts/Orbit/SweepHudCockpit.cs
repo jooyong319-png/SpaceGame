@@ -155,7 +155,7 @@ namespace SalvageRun.Orbit
                 // 빛 번짐
                 GUI.color = new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, due ? 0 : 0.10f + 0.10f * glow + (hover ? 0.08f : 0)); GUI.DrawTexture(new Rect(cxm - 120, fy0 - 26, 240, 150), texDisc);
                 // 받침 (어두운 테 + 그림자)
-                if (launchTex == null) launchTex = Resources.Load<Texture2D>("cockpit/launch_base");
+                ResTex(ref launchTex, "cockpit/launch_base");
                 if (launchTex != null)
                 {   // 🖼 픽셀랩 도트 받침 — 리벳 · 붉은 등 · 경고 줄 (홀로그램 투사기와 같은 화풍)
                     float bw = 192, bh = bw * launchTex.height / launchTex.width;
@@ -210,10 +210,10 @@ namespace SalvageRun.Orbit
         // 💳 대출증 — 회사마다 쌓인다 (사장님 「대출 받으면 조종석 창문 왼쪽 위에 대출증이 하나씩 붙게」 11-07)
         static Texture2D orbTex;
         /// <summary>🪙 오르브 아이콘 — 금액 앞 「오르브」 글자 대신 (PixelLab)</summary>
-        void OrbIco(float x, float y, float s = 16) { if (orbTex == null) { orbTex = Resources.Load<Texture2D>("cockpit/orb"); if (orbTex != null) orbTex.filterMode = FilterMode.Point; } if (orbTex != null) { float d = s * 0.4f, b = s + d; var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x - d, y - d / 2, b, b), orbTex); GUI.color = c; } }   // 오른쪽 끝을 맞춘 채 1.4배 (사장님 「더 크게」 11-07)
+        void OrbIco(float x, float y, float s = 16) { ResTex(ref orbTex, "cockpit/orb", true); if (orbTex != null) { float d = s * 0.4f, b = s + d; var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x - d, y - d / 2, b, b), orbTex); GUI.color = c; } }   // 오른쪽 끝을 맞춘 채 1.4배 (사장님 「더 크게」 11-07)
         static Texture2D coreTex;
         /// <summary>🔮 코어 아이콘 (가게 「양자 코어」 그림) — 「코어 N」 글자 대신</summary>
-        void CoreIco(float x, float y, float s = 18) { if (coreTex == null) { coreTex = Resources.Load<Texture2D>("shop/key"); if (coreTex != null) coreTex.filterMode = FilterMode.Point; } if (coreTex != null) { var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x, y, s, s), coreTex); GUI.color = c; } }
+        void CoreIco(float x, float y, float s = 18) { ResTex(ref coreTex, "shop/key", true); if (coreTex != null) { var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x, y, s, s), coreTex); GUI.color = c; } }
         static Texture2D loanSlipTex; int slipSeen = -1; float slipAt = -9;
         void LoanSlips()
         {
@@ -221,7 +221,7 @@ namespace SalvageRun.Orbit
             if (slipSeen < 0 || n < slipSeen) slipSeen = n;
             if (n > slipSeen) { slipSeen = n; slipAt = Time.unscaledTime; OrbitSfx.Play("clank", 0.5f, 0.05f, 0f); }
             if (n <= 0) return;
-            if (loanSlipTex == null) { loanSlipTex = Resources.Load<Texture2D>("cockpit/loan_slip"); if (loanSlipTex != null) loanSlipTex.filterMode = FilterMode.Point; }
+            ResTex(ref loanSlipTex, "cockpit/loan_slip", true);
             if (loanSlipTex == null) return;
             for (int i = 0; i < n; i++)
             {

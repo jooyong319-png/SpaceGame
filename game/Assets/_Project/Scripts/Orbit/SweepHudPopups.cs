@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit
                 int seg = 28;
                 for (int s = 0; s < seg; s++) { float an = s * Mathf.PI * 2 / seg; GUI.DrawTexture(new Rect(b.p.x + Mathf.Cos(an) * R - 2, b.p.y + Mathf.Sin(an) * R - 2, 4, 4), white); }
                 for (int s = 0; s < (b.big ? 14 : 8); s++) { float an = s * 2.39996f, d = R * (0.6f + 0.5f * ((s * 37) % 10) / 10f); GUI.color = new Color(1f, 0.93f, 0.7f, a); GUI.DrawTexture(new Rect(b.p.x + Mathf.Cos(an) * d - 1.5f, b.p.y + Mathf.Sin(an) * d - 1.5f, 3, 3), white); }
-                if (b.big) { GUI.color = new Color(1, 1, 1, Mathf.Clamp01(a * 1.5f)); string bt = "<size=18><b><color=#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(b.c, Color.white, 0.4f)) + ">" + b.txt + "</color></b></size>"; float bw = Mathf.Max(160, center.CalcSize(new GUIContent(bt)).x + 16); Lbl(new Rect(Mathf.Clamp(b.p.x - bw / 2, 4, vw - bw - 4), Mathf.Max(4, b.p.y - 46 - 30 * k), bw, 30), bt, center); }   // 글자 폭에 맞춘 띠 · 화면 위로 안 나가게
+                if (b.big) { GUI.color = new Color(1, 1, 1, Mathf.Clamp01(a * 1.5f)); string bt = "<size=18><b><color=#" + Hex(Color.Lerp(b.c, Color.white, 0.4f)) + ">" + b.txt + "</color></b></size>"; float bw = Mathf.Max(160, center.CalcSize(new GUIContent(bt)).x + 16); Lbl(new Rect(Mathf.Clamp(b.p.x - bw / 2, 4, vw - bw - 4), Mathf.Max(4, b.p.y - 46 - 30 * k), bw, 30), bt, center); }   // 글자 폭에 맞춘 띠 · 화면 위로 안 나가게
             }
             GUI.color = Color.white;
         }
@@ -46,8 +46,7 @@ namespace SalvageRun.Orbit
             if (!frontOpen) return;                                             // 궤도일보 모니터의 「★ 내일 1면 고르기」를 눌러야 뜬다
             var w = new Rect(ox + 250, 52, 460, 170);
             GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(new Rect(w.x + 4, w.y + 6, w.width, w.height), white);
-            GUI.color = new Color(0.08f, 0.07f, 0.06f, 1f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.36f, 0.81f), 2);
-            GUI.color = Color.white;
+            WinBox(w, new Color(0.08f, 0.07f, 0.06f, 1f), new Color(1f, 0.36f, 0.81f));
             Lbl(new Rect(w.x, w.y + 6, w.width, 22), Loc.T("<size=14><b><color=#ffb3ea>★ 내일 궤도일보 1면 선택</color></b></size>"), center);
             for (int k = 0; k < 2; k++)
             {

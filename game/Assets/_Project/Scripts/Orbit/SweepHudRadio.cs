@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
             if (sim.M.careerOpen || WindowUp) return;   // 창이 떠 있으면 기다렸다 새 조종실에서 (격납고 탭 · 배 이름을 덮지 않게)
             radioT -= UiDt;
             float age = 7f - radioT, a = Mathf.Clamp01(age / 0.25f) * Mathf.Clamp01(radioT / 0.5f);
-            if (radioTex == null) radioTex = Resources.Load<Texture2D>("news/yoon");
+            ResTex(ref radioTex, "news/yoon");
             var r = new Rect(ox + 176, sim.S.front1 >= 0 && frontOpen ? 228 : 80, 416, 84);   // 왼쪽 기록 판과 오른쪽 판 사이 · 1면 고르기 창이 떠 있으면 그 아래 · 홀로그램 · 파산 단추를 안 가린다
             GUI.color = new Color(0.04f, 0.06f, 0.08f, 0.94f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.95f, 0.76f, 0.31f, 0.7f * a), 1);

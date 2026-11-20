@@ -126,7 +126,7 @@ namespace SalvageRun.Orbit
         static Texture2D holoCornerTex;
         void HoloCorners(Rect p, float fl)
         {
-            if (holoCornerTex == null) holoCornerTex = Resources.Load<Texture2D>("cockpit/holo_corner");
+            ResTex(ref holoCornerTex, "cockpit/holo_corner");
             if (holoCornerTex == null)
             {
                 foreach (var c in new[] { new Vector2(p.x, p.y), new Vector2(p.xMax - 10, p.y), new Vector2(p.x, p.yMax - 3), new Vector2(p.xMax - 10, p.yMax - 3) }) GUI.DrawTexture(new Rect(c.x, c.y, 10, 3), white);
@@ -145,7 +145,7 @@ namespace SalvageRun.Orbit
         static Texture2D emitTex;
         void Emitter(float ex, float ey, float e, Color hc, float fl)
         {
-            if (emitTex == null) emitTex = Resources.Load<Texture2D>("cockpit/holo_base");
+            ResTex(ref emitTex, "cockpit/holo_base");
             if (emitTex != null)
             {
                 float w = 150 * e, h = w * emitTex.height / emitTex.width;
@@ -291,7 +291,7 @@ namespace SalvageRun.Orbit
                     if (cx + widths[k] > p.xMax - 6) { cx = p.x + 8; cy += 14; }
                     var cr = new Rect(cx, cy, widths[k], 13); var c = chips[k].Item2;
                     Frame(cr, new Color(c.r, c.g, c.b, 0.6f * fl), 1);
-                    GUI.color = new Color(1, 1, 1, fl); Lbl(new Rect(cr.x, cr.y - 2, cr.width, 16), "<size=" + cfs + "><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + chips[k].Item1 + "</color></size>", center);
+                    GUI.color = new Color(1, 1, 1, fl); Lbl(new Rect(cr.x, cr.y - 2, cr.width, 16), "<size=" + cfs + "><color=#" + Hex(c) + ">" + chips[k].Item1 + "</color></size>", center);
                     cx += widths[k] + 3;
                 }
             }
@@ -428,7 +428,7 @@ namespace SalvageRun.Orbit
             // 🧯 누운 단추 — 출동 단추처럼 비스듬히 내려다본 모양
             float cx = r.center.x, by = r.y + 30;
             var box = new Rect(r.x, r.y, r.width, 70);
-            if (bbAnim == null) bbAnim = Resources.Load<Texture2D>("cockpit/bb_anim");
+            ResTex(ref bbAnim, "cockpit/bb_anim");
             bool art = bbAnim != null;   // 🎬 픽셀랩 한 장 — 위 줄 덮개 열림 4장(닫힘 → 세워짐) · 아래 줄 눌림 4장 (홀로그램 받침과 같은 낮은 각도 · 위 6칸은 세운 덮개 자리)
             // 받침 — 노란 경고 테 · 검은 줄 · 어두운 속
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cx - 46, by + 6, 92, 38), texDisc);
@@ -511,7 +511,7 @@ namespace SalvageRun.Orbit
             float sweep = (3.5f - actT) * 900 % (vw + 400) - 200;                                  // 지나가는 빛줄기
             for (int sw = 0; sw < 3; sw++) { float sw2 = 150 - sw * 50; GUI.color = new Color(ac.r, ac.g, ac.b, 0.09f * k); GUI.DrawTexture(new Rect(sweep + (150 - sw2) / 2, cy - h / 2, sw2, h), white); }   // 세 겹으로 가장자리를 푼다
             GUI.color = new Color(1, 1, 1, k);
-            string hex = ColorUtility.ToHtmlStringRGB(ac);
+            string hex = Hex(ac);
             string t1 = actN == 1 ? Loc.T("🛰 관문 붕괴") : actN == 2 ? Loc.T("2막 · 외행성") : Loc.T("3막 · 심우주");
             string t2 = actN == 2 ? Loc.T("외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계") : Loc.T("심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 할부 대기 중");
             Lbl(new Rect(0, cy - 48, vw, 60), "<size=40><b><color=#" + hex + ">" + t1 + "</color></b></size>", center);

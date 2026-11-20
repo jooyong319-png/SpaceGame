@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit
         static Texture2D iconTex;
         void DrawIcon(Rect r, string id)
         {
-            if (iconTex == null) iconTex = Resources.Load<Texture2D>("tree_icons");
+            ResTex(ref iconTex, "tree_icons");
             int idx = System.Array.IndexOf(SweepSim.IconOrder, SweepSim.IconAlias.TryGetValue(id, out var al) ? al : id);   // ✦ 새 칸은 비슷한 아이콘을 빌린다
             if (iconTex == null || idx < 0) return;
             int cols = 8, rows = Mathf.Max(1, iconTex.height / 96);
@@ -112,9 +112,9 @@ namespace SalvageRun.Orbit
         void SparePick()
         {
             var ev = Event.current;
-            GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
+            Shade(new Color(0, 0, 0, 0.65f));
             var w = new Rect(vw / 2 - 390, RefH / 2 - 165, 780, 330);
-            GUI.color = new Color(0.05f, 0.06f, 0.08f, 0.98f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.81f, 0.42f), 2); GUI.color = Color.white;
+            WinBox(w, new Color(0.05f, 0.06f, 0.08f, 0.98f), new Color(1f, 0.81f, 0.42f));
             Lbl(new Rect(w.x, w.y + 18, w.width, 30), Loc.T("<size=20><b><color=#ffdf95>예비 포신 형태</color></b></size>"), center);
             Lbl(new Rect(w.x, w.y + 50, w.width, 20), Loc.T("<size=12><color=#8a97ad>주 무기 네 발마다 한 발 · 위력 20% · 이 회사 동안</color></size>"), center);
             float cw = 140, gap = 12, x0 = w.center.x - (cw * 5 + gap * 4) / 2, y0 = w.y + 84;
@@ -195,8 +195,7 @@ namespace SalvageRun.Orbit
             else if (SweepSim.IsForm(id)) b = id;                                   // 🎬 주포 형태 칸(f_harpoon …)도
             else if (SweepSim.FormOf(id) != null) b = SweepSim.FormOf(id);      // 형태 전용 칸(fh_a …)은 그 형태 그림
             else { if (!id.StartsWith("w_")) return null; var parts = id.Split('_'); if (parts.Length < 2) return null; b = "w_" + parts[1]; if (!SweepSim.IsWeaponNode(b)) return null; }
-            if (!wprevTex.TryGetValue(b, out var tx)) { tx = Resources.Load<Texture2D>("wprev/" + b); wprevTex[b] = tx; }
-            return tx;
+            return ResTex(wprevTex, b, "wprev/");
         }
         void Line(Vector2 a, Vector2 b, Color col, float w)
         {

@@ -66,7 +66,7 @@ namespace SalvageRun.Orbit
                 if (f == 2) { Cockpit(); MerchantCockpit(); }
                 else if (f == 3)
                 {
-                    GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+                    Shade(new Color(0.02f, 0.027f, 0.04f));
                     bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 모니터 테 안으로
                     // 큰 「조종실로」 버튼 없음 — 옆 탭 하나로
                     bool en3 = GUI.enabled; if (branchAsk >= 0) GUI.enabled = false;   // 🔀 갈림 확인 창이 떠 있으면 뒤 탭은 안 눌림
@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit
         Vector2 RoomPt(Vector2 p) => roomFramed ? RoomC + (p - RoomC) * RoomK : p;   // 테 안 좌표 → 바깥 좌표 (동전 날리기 등)
         bool RoomFrameBegin()
         {
-            if (monTex == null) monTex = Resources.Load<Texture2D>("cockpit/monitor_frame");
+            ResTex(ref monTex, "cockpit/monitor_frame");
             if (monTex == null) return false;
             roomM0 = GUI.matrix; var c = RoomC;
             GUI.matrix = roomM0 * Matrix4x4.TRS(c, Quaternion.identity, new Vector3(RoomK, RoomK, 1)) * Matrix4x4.Translate(-c);
@@ -136,7 +136,7 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(col.r, col.g, col.b, 0.45f + 0.55f * p), 3);
             float bob = reduceMotion ? 0 : Mathf.Sin(Time.unscaledTime * 5f) * 6f;
             var ar = new Rect(x + w + 8 - bob, 282, 32, 32);
-            Lbl(ar, "<size=26><color=#" + ColorUtility.ToHtmlStringRGB(col) + ">◀</color></size>", center);
+            Lbl(ar, "<size=26><color=#" + Hex(col) + ">◀</color></size>", center);
         }
         bool NavTab(bool right, string word, string sub, Color col)
         {
@@ -144,7 +144,7 @@ namespace SalvageRun.Orbit
             var r = new Rect(x, 170, w, 260);
             bool ov = r.Contains(Event.current.mousePosition);
             bool green = col.g > col.r * 1.2f;                                  // 🖼 픽셀랩 금속 판 — 주황(정비고 · 가게 · 조종실) · 초록
-            if (tabTex[green ? 1 : 0] == null) tabTex[green ? 1 : 0] = Resources.Load<Texture2D>(green ? "cockpit/tab_green" : "cockpit/tab_amber");
+            ResTex(ref tabTex[green ? 1 : 0], green ? "cockpit/tab_green" : "cockpit/tab_amber");
             var tt = tabTex[green ? 1 : 0];
             if (tt != null)
             {
@@ -160,7 +160,7 @@ namespace SalvageRun.Orbit
                 Frame(r, ov ? col : new Color(col.r * 0.5f, col.g * 0.5f, col.b * 0.5f), ov ? 2.5f : 1.5f);
             }
             GUI.color = Color.white;
-            string hex = ColorUtility.ToHtmlStringRGB(col);
+            string hex = Hex(col);
             float nd = ov && !reduceMotion ? Mathf.Sin(Time.unscaledTime * 9) * 2.5f : 0;
             Lbl(new Rect(r.x + (right ? nd : -nd), r.y + 6, w, 44), "<size=34><b><color=#" + hex + ">" + (right ? "›" : "‹") + "</color></b></size>", center);
             if (Loc.En)

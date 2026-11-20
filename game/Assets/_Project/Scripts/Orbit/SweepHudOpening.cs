@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit
             if (t > 0.4f && t < OpenOut && (ev.type == EventType.MouseDown || ev.type == EventType.KeyDown)) { openT = Time.unscaledTime - OpenOut; t = OpenOut; ev.Use(); }   // 누르면 건너뛰기 (검게 사라지는 끝만)
             if (t >= OpenEnd) { OpeningEnd(); return; }
             int n = gtiles.Count;
-            GUI.color = new Color(0.02f, 0.03f, 0.06f, Mathf.Clamp01(t / 0.3f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+            Shade(new Color(0.02f, 0.03f, 0.06f, Mathf.Clamp01(t / 0.3f)));
             // 카메라 — 청소선 칸 크게에서 트리 전체로
             float fitZ = Mathf.Min(vw / ((openHi.x - openLo.x + 2) * 64f), RefH / ((openHi.y - openLo.y + 2) * 64f));
             float zk = OpenEase((t - 1.0f) / 2.2f), z = Mathf.Lerp(Mathf.Max(1.35f, fitZ), fitZ, zk);
@@ -136,7 +136,7 @@ namespace SalvageRun.Orbit
                 float a = Mathf.Clamp01((t - OpenSettle) / 0.3f) * (t > 4.0f ? Mathf.Clamp01(1 - (t - 4.0f) / 0.3f) : 1);
                 Lbl(new Rect(0, RefH * 0.08f, vw, 48), "<size=30><b><color=#ffdf95" + Mathf.RoundToInt(a * 255).ToString("X2") + ">" + Loc.T("궤도 청소부 · 영업 시작") + "</color></b></size>", center);
             }
-            if (t > OpenOut) { GUI.color = new Color(0.02f, 0.03f, 0.06f, Mathf.Clamp01((t - OpenOut) / 0.4f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white; }
+            if (t > OpenOut) Shade(new Color(0.02f, 0.03f, 0.06f, Mathf.Clamp01((t - OpenOut) / 0.4f)));
             // 소리 — 도장 · 줄기 출발
             if (!openPressSfx && t > OpenPress) { openPressSfx = true; OrbitSfx.Play("buy", 0.8f); }
             if (!openSpreadSfx && t > OpenSpread) { openSpreadSfx = true; OrbitSfx.Play("launch", 0.5f); }

@@ -15,8 +15,8 @@ namespace SalvageRun.Orbit
         static readonly string[] HullName = { "ship/hull", "ship/hull_scatter", "ship/hull_harpoon", "ship/hull_tesla", "ship/hull_missile", "ship/hull_frost", "ship/hull_cluster", "ship/hull_laser" };
         static readonly Color[] ShipCol = { new Color(0.91f, 0.53f, 0.23f), new Color(1f, 0.77f, 0.23f), new Color(0.3f, 0.82f, 0.78f), new Color(0.35f, 0.78f, 1f), new Color(1f, 0.42f, 0.4f), new Color(0.56f, 0.85f, 1f), new Color(1f, 0.6f, 0.25f), new Color(1f, 0.36f, 0.56f) };
 
-        Texture2D UpTex(int i) { if (upTex == null) upTex = new Texture2D[SweepSim.UpCount]; if (upTex[i] == null) upTex[i] = Resources.Load<Texture2D>("hangar/up_" + i); return upTex[i]; }
-        Texture2D HullTex(int i) { if (shipHullTex == null) shipHullTex = new Texture2D[HullName.Length]; if (shipHullTex[i] == null) shipHullTex[i] = Resources.Load<Texture2D>(HullName[i]); return shipHullTex[i]; }
+        Texture2D UpTex(int i) { if (upTex == null) upTex = new Texture2D[SweepSim.UpCount]; return ResTex(ref upTex[i], "hangar/up_" + i); }
+        Texture2D HullTex(int i) { if (shipHullTex == null) shipHullTex = new Texture2D[HullName.Length]; return ResTex(ref shipHullTex[i], HullName[i]); }
 
         public void TestHangar(int tab, int pick) { hangarTab = tab; hangarPick = pick; }   // 에디터 캡처용
 
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             var w = new Rect(ox + 40, 16, 880, 568);
             var ac = ShipCol[hangarPick];
-            string ah = ColorUtility.ToHtmlStringRGB(ac);
+            string ah = Hex(ac);
 
             // 머리 — 파산 · 신용
             Lbl(new Rect(w.x, w.y, 600, 34), "<size=26><b><color=#" + ah + Loc.T(">격납고</color></b></size>   <size=13>") + (M.company > 1 ? "<color=#ff9b8f>" + (M.company - 1) + Loc.T("대 파산</color> <color=#5f6878>→</color> ") : "") + "<color=#ffdf95>" + M.company + Loc.T("대 청소선</color></size>"), label);

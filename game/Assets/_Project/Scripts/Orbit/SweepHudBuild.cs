@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
             if (famTex == null) { famTex = new Texture2D[SweepSim.FamCount]; for (int i = 0; i < famTex.Length; i++) famTex[i] = Resources.Load<Texture2D>("fam/fam_" + i); }
             return f >= 0 && f < famTex.Length ? famTex[f] : null;
         }
-        static string FamHex(int f) => ColorUtility.ToHtmlStringRGB(FamCol[f]);
+        static string FamHex(int f) => Hex(FamCol[f]);
         static string TierTxt(int t) => Loc.En ? "Tier " + t : t + "단계";
 
 

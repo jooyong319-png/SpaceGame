@@ -18,6 +18,12 @@ namespace SalvageRun.Orbit
             SkTile = new Color(0.078f, 0.11f, 0.18f), SkLowBg = new Color(0.063f, 0.09f, 0.165f), SkAmber = new Color(1f, 0.71f, 0.28f), SkGold = new Color(1f, 0.81f, 0.353f),
             SkInk = new Color(0.9f, 0.92f, 0.96f), SkDim = new Color(0.514f, 0.565f, 0.659f), SkBox = new Color(0.039f, 0.055f, 0.094f), SkCanEdge = new Color(0.353f, 0.416f, 0.549f),
             SkLowBtn = new Color(0.145f, 0.184f, 0.278f), SkTabBg = new Color(0.078f, 0.11f, 0.18f);
+        /// <summary>아래 가운데 알림 띠 — 금색 글 · 어두운 바탕 · 호박색 테 (스킬 · 장비 화면 같이)</summary>
+        void SkToast(string msg, float cx, float y, float a)
+        {
+            string t = Col("ffdf95", msg); float tw = skC.CalcSize(new GUIContent(t)).x + 28; var tr = new Rect(cx - tw / 2, y, tw, 30);
+            GUI.color = new Color(0.04f, 0.06f, 0.1f, 0.94f * a); GUI.DrawTexture(tr, white); Frame(tr, new Color(SkAmber.r, SkAmber.g, SkAmber.b, a), 1); GUI.color = new Color(1, 1, 1, a); Lbl(tr, t, skC); GUI.color = Color.white;
+        }
         static readonly string[] SkTabHex = { "5fd0ff", "ffb547", "7cf29c", "b28cff", "ffcf5a", "5fd0ff" };
         const string HInk = "e6ebf5", HDim = "b4bfd0", HAmber = "ffb547", HGold = "ffcf5a", HDark = "1a1405";
         static readonly string[] SkStHex = { "f5b653", "a9b4c6", "bda1df", "8ba1bc", "b4ad96", "83c7ac" };   // 구매 가능 · 돈 부족 · 코어 부족 · 행성 잠금 · 부모 잠금 · 완료 (전체 스킬 목록 표시)
@@ -180,7 +186,7 @@ namespace SalvageRun.Orbit
             if ((ev.mousePosition - skLastMouse).sqrMagnitude > 9) { skKeyMode = false; skLastMouse = ev.mousePosition; }
             skTipCard = null;
             float X0 = ox + 14, W = 932, LW = 170, MX = X0 + LW + 14, MW = W - LW - 14;
-            GUI.color = SkBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+            Shade(SkBg);
             bool chip = BillChipShown;                                          // 🧾 할부 덩어리 — 탭 줄 오른쪽 끝 (시안 bills-ux v2)
             var tabsR = new Rect(MX, 8, MW - (chip ? BillChipW + 8 : 0), 40);
             SkMoneyHead(new Rect(X0, 6, LW, 44));
@@ -197,9 +203,8 @@ namespace SalvageRun.Orbit
             if (!modal && !skAllOpen && Time.frameCount - skModalFrame > 1) SkKeys(ev);
             if (skToastT > 0)
             {
-                skToastT -= UiDt * 0.5f; float a = Mathf.Clamp01(skToastT / 0.3f);
-                string t = Col("ffdf95", skToast); float tw = skC.CalcSize(new GUIContent(t)).x + 28; var tr = new Rect(MX + MW / 2 - tw / 2, 516, tw, 30);
-                GUI.color = new Color(0.04f, 0.06f, 0.1f, 0.94f * a); GUI.DrawTexture(tr, white); Frame(tr, new Color(SkAmber.r, SkAmber.g, SkAmber.b, a), 1); GUI.color = new Color(1, 1, 1, a); Lbl(tr, t, skC); GUI.color = Color.white;
+                skToastT -= UiDt * 0.5f;
+                SkToast(skToast, MX + MW / 2, 516, Mathf.Clamp01(skToastT / 0.3f));
             }
         }
 

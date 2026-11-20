@@ -10,10 +10,12 @@ namespace SalvageRun.Orbit
     {
         public class ShipTheme
         {
-            public Color32 bg, plate, rim, edge, deskTop, deskBot;          // 조종실 벽 (BuildHull)
-            public Color rivet, plateCol, bezel, screen;                     // 리벳 · 계기판
-            public Color room, scan, bayTint;                                // 방 바탕 · 주사선 · 정비고 덧칠
-            public Color btnFace, btnHover, btnWall, btnGlow; public string btnInk;   // 출동 단추
+            // 기본값 = 낡은 청소선 — 배마다 다른 것만 아래 Themes 에 적는다
+            public Color32 bg, plate, rim, edge;                             // 조종실 벽 (BuildHull)
+            public Color32 deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255);
+            public Color rivet = new Color(0.2f, 0.27f, 0.36f), plateCol = new Color(0.075f, 0.11f, 0.16f), bezel = new Color(0.15f, 0.21f, 0.29f), screen = new Color(0.03f, 0.05f, 0.075f);   // 리벳 · 계기판
+            public Color room = new Color(0.035f, 0.045f, 0.065f), scan = new Color(1f, 0.76f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0);   // 방 바탕 · 주사선 · 정비고 덧칠
+            public Color btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f); public string btnInk = "#3a2306";   // 출동 단추
             public Color accent;                                             // 테두리 · 탭 강조
             public int deco;                                                 // 창틀 무늬 — 0 없음 · 1 경고 줄무늬 · 2 밧줄 · 3 군용 (남색에 하늘색 선) · 4 붉은 화살 · 5 성에 · 6 주황 띠
             public float rimW = 8;                                           // 창틀 두께
@@ -25,46 +27,26 @@ namespace SalvageRun.Orbit
             new ShipTheme   // 낡은 청소선 — 녹슨 공업 (지금 그대로)
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(42, 59, 82, 255), edge = new Color32(59, 81, 112, 255),
-                deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
-                rivet = new Color(0.2f, 0.27f, 0.36f), plateCol = new Color(0.075f, 0.11f, 0.16f), bezel = new Color(0.15f, 0.21f, 0.29f), screen = new Color(0.03f, 0.05f, 0.075f),
-                room = new Color(0.035f, 0.045f, 0.065f), scan = new Color(1f, 0.76f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.95f, 0.76f, 0.31f), deco = 0,
             },
             new ShipTheme   // 산탄선 — 창틀만 광산 (노랑 · 검정 경고 줄무늬) · 창 위에 곡괭이 장식 (사장님 「지저분 — 창문으로만 테마를 보여 주자」 09-26)
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(22, 19, 12, 255), edge = new Color32(120, 94, 26, 255),
-                deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
-                rivet = new Color(0.2f, 0.27f, 0.36f), plateCol = new Color(0.075f, 0.11f, 0.16f), bezel = new Color(0.15f, 0.21f, 0.29f), screen = new Color(0.03f, 0.05f, 0.075f),
-                room = new Color(0.035f, 0.045f, 0.065f), scan = new Color(1f, 0.76f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.95f, 0.76f, 0.31f), deco = 1, rimW = 13, charm = "charm_1",
             },
             new ShipTheme   // 작살선 — 밧줄 감은 창틀 · 고래 이빨 장식
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(96, 70, 40, 255), edge = new Color32(60, 150, 140, 255),
-                deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
-                rivet = new Color(0.2f, 0.27f, 0.36f), plateCol = new Color(0.075f, 0.11f, 0.16f), bezel = new Color(0.15f, 0.21f, 0.29f), screen = new Color(0.03f, 0.05f, 0.075f),
-                room = new Color(0.035f, 0.045f, 0.065f), scan = new Color(1f, 0.76f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.3f, 0.82f, 0.78f), deco = 2, rimW = 12, charm = "charm_2",
             },
             new ShipTheme   // 레일건선 — 남색 창틀에 하늘색 선 · 군번줄
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(22, 36, 74, 255), edge = new Color32(90, 200, 255, 255),
-                deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
-                rivet = new Color(0.2f, 0.27f, 0.36f), plateCol = new Color(0.075f, 0.11f, 0.16f), bezel = new Color(0.15f, 0.21f, 0.29f), screen = new Color(0.03f, 0.05f, 0.075f),
-                room = new Color(0.035f, 0.045f, 0.065f), scan = new Color(1f, 0.76f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.35f, 0.78f, 1f), deco = 3, rimW = 12, charm = "charm_3",
             },
             new ShipTheme   // 미사일선 — 회색 창틀에 붉은 화살 무늬 · 장난감 로켓 키링
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(52, 56, 64, 255), edge = new Color32(220, 70, 60, 255),
-                deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
-                rivet = new Color(0.2f, 0.27f, 0.36f), plateCol = new Color(0.075f, 0.11f, 0.16f), bezel = new Color(0.15f, 0.21f, 0.29f), screen = new Color(0.03f, 0.05f, 0.075f),
-                room = new Color(0.035f, 0.045f, 0.065f), scan = new Color(1f, 0.76f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(1f, 0.42f, 0.4f), deco = 4, rimW = 12, charm = "charm_4",
             },
             new ShipTheme   // 냉동선 — 성에 낀 하늘색 창틀 · 눈송이 키링
@@ -73,7 +55,6 @@ namespace SalvageRun.Orbit
                 deskTop = new Color32(18, 30, 44, 255), deskBot = new Color32(10, 17, 27, 255),
                 rivet = new Color(0.25f, 0.35f, 0.45f), plateCol = new Color(0.075f, 0.12f, 0.17f), bezel = new Color(0.17f, 0.25f, 0.33f), screen = new Color(0.03f, 0.055f, 0.08f),
                 room = new Color(0.035f, 0.05f, 0.07f), scan = new Color(0.7f, 0.9f, 1f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.56f, 0.85f, 1f), deco = 5, rimW = 12, charm = "charm_5",
             },
             new ShipTheme   // 분열탄선 — 올리브 창틀에 주황 띠 · 꼬마 폭탄 키링
@@ -82,7 +63,6 @@ namespace SalvageRun.Orbit
                 deskTop = new Color32(26, 31, 22, 255), deskBot = new Color32(15, 18, 13, 255),
                 rivet = new Color(0.3f, 0.33f, 0.22f), plateCol = new Color(0.1f, 0.12f, 0.08f), bezel = new Color(0.22f, 0.25f, 0.16f), screen = new Color(0.04f, 0.05f, 0.035f),
                 room = new Color(0.045f, 0.05f, 0.04f), scan = new Color(1f, 0.7f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(1f, 0.6f, 0.25f), deco = 6, rimW = 13, charm = "charm_6",
             },
         };
@@ -91,7 +71,7 @@ namespace SalvageRun.Orbit
 
         // ───────── 🎨 창 위 장식 (Resources/cockpit/…)
         static readonly System.Collections.Generic.Dictionary<string, Texture2D> propTex = new System.Collections.Generic.Dictionary<string, Texture2D>();
-        static Texture2D Prop(string n) { if (!propTex.TryGetValue(n, out var t)) { t = Resources.Load<Texture2D>("cockpit/" + n); propTex[n] = t; } return t; }
+        static Texture2D Prop(string n) => ResTex(propTex, n, "cockpit/");
         float charmKick; int decoFlow = -1;
 
         /// <summary>그림을 pivot 둘레로 돌려 그린다 (GUI.matrix 가 배율을 들고 있어서 직접 곱한다)</summary>

@@ -60,6 +60,19 @@ namespace SalvageRun.Orbit
 
         static bool HasHangul(string s) { foreach (char ch in s) if (ch >= 0xAC00 && ch <= 0xD7A3) return true; return false; }   // 영어 화면에 번역 안 된 한글이 섞이면 줄이지 않는다
 
+        /// <summary>🖼 그림 한 장 불러 두기 — 처음 한 번만 Resources 에서 · point 면 도트 그대로(점 필터)</summary>
+        static Texture2D ResTex(ref Texture2D c, string path, bool point = false) { if (c == null) { c = Resources.Load<Texture2D>(path); if (c != null && point) c.filterMode = FilterMode.Point; } return c; }
+        /// <summary>🖼 이름별 그림 캐시 — folder + key 를 한 번만 불러 사전에 (없는 그림도 null 로 기억)</summary>
+        static Texture2D ResTex(Dictionary<string, Texture2D> d, string key, string folder, bool point = false) { if (!d.TryGetValue(key, out var t)) { t = Resources.Load<Texture2D>(folder + key); if (t != null && point) t.filterMode = FilterMode.Point; d[key] = t; } return t; }
+        /// <summary>화면 전체를 한 색으로 덮는다 (창 뒤 어둡게 · 방 바탕) — 그리고 나면 색은 흰색으로</summary>
+        void Shade(Color c) { GUI.color = c; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white; }
+        /// <summary>창 한 장 — 바탕 + 2px 테 (확인 창 · 설정 · 1면 고르기) · 끝나면 색은 흰색</summary>
+        void WinBox(Rect w, Color bg, Color edge) { GUI.color = bg; GUI.DrawTexture(w, white); Frame(w, edge, 2); }
+        /// <summary>카드 아래 그림자 (오른쪽 4 · 아래 6) — 뽑기 카드 뒷면 · 장비 카드</summary>
+        void CardShadow(Rect r, float a) { GUI.color = new Color(0, 0, 0, 0.45f * a); GUI.DrawTexture(new Rect(r.x + 4, r.y + 6, r.width, r.height), white); }
+        /// <summary>종이 그림자 + 종이 한 장 (계약서)</summary>
+        void PaperSheet(Rect r) { GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), white); GUI.color = Color.white; GUI.DrawTexture(r, texPaper); }
+
         void Frame(Rect r, Color c, float w)
         {
             GUI.color = c;
@@ -188,7 +201,11 @@ namespace SalvageRun.Orbit
             if (x0 < box.x - 2 || x0 + sz.x > box.xMax + 2) why = "box w " + box.width.ToString("0") + "→" + (sz.x + (x0 - box.x)).ToString("0");
             else if (r.y + Mathf.Min(sz.y, r.height) > box.yMax + 2) why = "box h " + box.height.ToString("0") + "→" + (r.y + Mathf.Min(sz.y, r.height) - box.y).ToString("0");
             if (why == null) return;
-            var f = new System.Diagnostics.StackTrace(true).GetFrame(1);
+            ProbeAdd(new System.Diagnostics.StackTrace(true).GetFrame(1), s, why);
+        }
+        /// <summary>🔍 잘린 곳 한 줄 기록 (파일:줄 · 까닭 · 글 앞 50자) — 같은 곳 · 같은 글은 한 번만</summary>
+        static void ProbeAdd(System.Diagnostics.StackFrame f, string s, string why)
+        {
             string at = f != null ? System.IO.Path.GetFileName(f.GetFileName() ?? "?") + ":" + f.GetFileLineNumber() : "?";
             string plain = System.Text.RegularExpressions.Regex.Replace(s, "<[^>]+>", "").Replace('\n', ' ');
             if (plain.Length > 50) plain = plain.Substring(0, 50);
@@ -207,11 +224,7 @@ namespace SalvageRun.Orbit
             }
             if (why == null && Loc.En && !s.Contains("한국어") && !s.Contains("Language")) foreach (char ch in s) if (ch >= 0xAC00 && ch <= 0xD7A3) { why = "한글"; break; }   // 영어 화면에 섞인 한국어도 같이 (「Miner가 부서졌다」)
             if (why == null) return;
-            var f = new System.Diagnostics.StackTrace(true).GetFrame(2);
-            string at = f != null ? System.IO.Path.GetFileName(f.GetFileName() ?? "?") + ":" + f.GetFileLineNumber() : "?";
-            string plain = System.Text.RegularExpressions.Regex.Replace(s, "<[^>]+>", "").Replace('\n', ' ');
-            if (plain.Length > 50) plain = plain.Substring(0, 50);
-            if (probeSeen.Add(at + "|" + plain)) ProbeHits.Add(at + "  [" + why + "]  " + plain);
+            ProbeAdd(new System.Diagnostics.StackTrace(true).GetFrame(2), s, why);
         }
     }
 }

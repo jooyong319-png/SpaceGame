@@ -14,9 +14,7 @@ namespace SalvageRun.Orbit
         static readonly int[] gPartIco = { -2, -2, -2, -2, -2 };
         static Texture2D GTex(string n)
         {
-            if (gTex.TryGetValue(n, out var t)) return t;
-            t = Resources.Load<Texture2D>("gear/" + n); if (t != null) t.filterMode = FilterMode.Point;
-            gTex[n] = t; return t;
+            return ResTex(gTex, n, "gear/", true);
         }
         string GTileName(GearItem it, float width, string hex = "b5bfcc", bool bold = false)
         {

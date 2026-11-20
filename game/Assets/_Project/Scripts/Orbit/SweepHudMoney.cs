@@ -83,7 +83,7 @@ namespace SalvageRun.Orbit
                 string sub = sim.ScratchText != null || scBannerTxt != null ? Fit(scBannerTxt ?? "", 20, 672, center, 12) : null; float bw = sub != null ? Mathf.Max(520, center.CalcSize(new GUIContent(sub)).x + 40) : 520;   // 상자를 글만큼 넓힌다 (4:3 에서도 아래 줄이 안 나오게)
                 GUI.color = new Color(0.1f, 0.03f, 0.1f, 0.8f * a); GUI.DrawTexture(new Rect(c.x - bw / 2, c.y - 80, bw, 150), white); Frame(new Rect(c.x - bw / 2, c.y - 80, bw, 150), new Color(1f, 0.87f, 0.58f, a), 2);   // 글자가 빛줄기 · 표에 묻히지 않게
                 GUI.color = new Color(1, 1, 1, a);
-                Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#" + (scRank == 0 && !reduceMotion ? ColorUtility.ToHtmlStringRGB(Color.HSVToRGB(Mathf.Repeat(be * 0.8f, 1), 0.45f, 1f)) : "ffdf95") + ">" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 🎟 1등은 무지개로 깜빡 · 글자만 커져도 칸 안에
+                Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#" + (scRank == 0 && !reduceMotion ? Hex(Color.HSVToRGB(Mathf.Repeat(be * 0.8f, 1), 0.45f, 1f)) : "ffdf95") + ">" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 🎟 1등은 무지개로 깜빡 · 글자만 커져도 칸 안에
                 if (sub != null) Lbl(new Rect(c.x - 340, c.y + 30, 680, 30), sub, center);   // 영어 1등 문구는 넓히고 넘치면 줄임
             }
             GUI.color = Color.white;
@@ -353,16 +353,27 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(c.x - 60, c.y + 14, 120, 20), Loc.T("<size=10><color=#c42420>케슬러 금융</color></size>"), center);
             GUI.matrix = m; GUI.color = Color.white;
         }
+        /// <summary>계약서 머리 — 종이 · 밑줄 · 제목 · 채권자 줄 (대출 · 할부 계약서 같이)</summary>
+        void ContractHead(Rect r, string head)
+        {
+            PaperSheet(r);
+            GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
+            paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), head, PaperHeadC());
+            paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
+        }
+        /// <summary>서명 · 날인 칸 — 옅은 바탕 · 밑줄 · 왼쪽 아래 이름</summary>
+        void SignBox(Rect sa, string cap)
+        {
+            GUI.color = new Color(0, 0, 0, 0.04f); GUI.DrawTexture(sa, white); GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(sa.x, sa.yMax - 22, sa.width, 2), texInk);
+            paperSmall.fontSize = 11; Lbl(new Rect(sa.x, sa.yMax - 18, 200, 16), cap, paperSmall);
+        }
         void Contract()
         {
             var S = sim.S;
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
             var r = new Rect(vw / 2 - 220, 56, 440, 470);
-            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), white); GUI.color = Color.white;
-            GUI.DrawTexture(r, texPaper);
-            GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
-            paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("대출 계약서"), PaperHeadC());
-            paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
+            ContractHead(r, Loc.T("대출 계약서"));
             string[] k = { Loc.T("빌리는 오르브"), Loc.T("갚을 오르브"), Loc.T("갚는 법"), Loc.T("쓰는 곳") };
             string[] v = { KNum.Fmt(pendLoan), KNum.Fmt(pendLoan * sim.LoanMultNow) + "  (" + sim.LoanMultNow + Loc.T("배)"), CutTxt(Loc.T("판 수입의 30%가 자동으로")), pendPay ? Loc.T("할부 즉시 납부") : Loc.T("오르브로 입금") };
             for (int i = 0; i < 4; i++)
@@ -375,9 +386,7 @@ namespace SalvageRun.Orbit
             paperBody.fontSize = 14;
             // 서명란 — 마우스로 그어 서명
             var sa = new Rect(r.x + 40, r.y + 250, r.width - 80, 100);
-            GUI.color = new Color(0, 0, 0, 0.04f); GUI.DrawTexture(sa, white); GUI.color = Color.white;
-            GUI.DrawTexture(new Rect(sa.x, sa.yMax - 22, sa.width, 2), texInk);
-            paperSmall.fontSize = 11; Lbl(new Rect(sa.x, sa.yMax - 18, 200, 16), Loc.T("서명"), paperSmall);
+            SignBox(sa, Loc.T("서명"));
             bool done = signT >= 0;
             if (!done) SignInput(sa, ref signT, false);
             SignInk();
@@ -505,11 +514,7 @@ namespace SalvageRun.Orbit
             bool quick = sim.M.company > 1;
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
             var r = new Rect(vw / 2 - 220, RefH / 2 - 236, 440, 472);   // 사은품 안내는 서명 칸 바로 아래 · 창은 가운데
-            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), white); GUI.color = Color.white;
-            GUI.DrawTexture(r, texPaper);
-            GUI.DrawTexture(new Rect(r.x + 20, r.y + 58, r.width - 40, 2), texInk);
-            paperHead.fontSize = 24; Lbl(new Rect(r.x, r.y + 16, r.width, 36), Loc.T("청소선 할부 계약서"), PaperHeadC());
-            paperSmall.fontSize = 11; Lbl(new Rect(r.x + 20, r.y + 62, r.width - 40, 18), Loc.T("채권자 케슬러 금융 · 채무자 주식회사 궤도 청소부 (") + sim.M.company + Loc.T("대)"), paperSmall);
+            ContractHead(r, Loc.T("청소선 할부 계약서"));
             string[] k = { Loc.T("물건"), Loc.T("할부"), Loc.T("완납 시") };
             string[] v = { SweepSim.Ships[sim.Ship].name + Loc.T(" 1척"), string.Format(Loc.T("{0}차 · 1차 {1}"), SweepSim.Bills.Length, KNum.Fmt(sim.BillAmount)), Loc.T("청소선 소유권 이전") };
             for (int i = 0; i < 3; i++)
@@ -529,9 +534,7 @@ namespace SalvageRun.Orbit
             var sa = new Rect(r.x + 40, r.y + 316, r.width - 80, 100);
             bool done = hireSignT >= 0;
             var seal = new Vector2(sa.x + 70, sa.y + 40);
-            GUI.color = new Color(0, 0, 0, 0.04f); GUI.DrawTexture(sa, white); GUI.color = Color.white;
-            GUI.DrawTexture(new Rect(sa.x, sa.yMax - 22, sa.width, 2), texInk);
-            paperSmall.fontSize = 11; Lbl(new Rect(sa.x, sa.yMax - 18, 200, 16), Loc.T("채무자 날인"), paperSmall);
+            SignBox(sa, Loc.T("채무자 날인"));
             if (!done)
             {
                 bool hov = sa.Contains(Event.current.mousePosition); float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);

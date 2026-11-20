@@ -45,7 +45,7 @@ namespace SalvageRun.Orbit
             if (gearMode == 6 && sim.S.gearInbox.Count == 0) gearMode = 0;
             if (!GearWorkshop && gearMode != 0) gearMode = 0;
             float X0 = ox + GX, LW = 170, MX = X0 + LW + 14, MW = GW - LW - 14;
-            GUI.color = SkBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+            Shade(SkBg);
             SkMoneyHead(new Rect(X0, 6, LW, 44));
             if (gearMode == 0) GTabs(new Rect(MX, 8, MW, 40), modal);
             else
@@ -77,8 +77,7 @@ namespace SalvageRun.Orbit
             float te = Time.unscaledTime - gToastT;
             if (te < 1.4f && gToast != null)
             {
-                float a = Mathf.Clamp01((1.4f - te) / 0.3f); string t = Col("ffdf95", gToast); float tw = skC.CalcSize(new GUIContent(t)).x + 28; var tr = new Rect(X0 + GW / 2 - tw / 2, 512, tw, 30);
-                GUI.color = new Color(0.04f, 0.06f, 0.1f, 0.94f * a); GUI.DrawTexture(tr, white); Frame(tr, new Color(SkAmber.r, SkAmber.g, SkAmber.b, a), 1); GUI.color = new Color(1, 1, 1, a); Lbl(tr, t, skC); GUI.color = Color.white;
+                SkToast(gToast, X0 + GW / 2, 512, Mathf.Clamp01((1.4f - te) / 0.3f));
             }
         }
         void GTabs(Rect r, bool modal)

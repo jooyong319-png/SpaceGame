@@ -42,7 +42,7 @@ namespace SalvageRun.Orbit
         void FlowResult()
         {
             var S = sim.S; var R = last;
-            GUI.color = new Color(0, 0, 0, 0.72f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+            Shade(new Color(0, 0, 0, 0.72f));
             float t = Time.time - resultAt, tally = Mathf.Clamp01((t - 0.35f) / 1.3f);
             float cx = vw / 2;
 

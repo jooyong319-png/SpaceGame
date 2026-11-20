@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit
             int rr = rar >= 0 ? rar : it.rarity, pl = plus >= 0 ? plus : it.enhance; var rc = RarCol[rr]; string rh = RarHex(rr);
             float k = r.width / 96f, now = Time.unscaledTime;
             var c0 = GUI.color;
-            GUI.color = new Color(0, 0, 0, 0.45f * a); GUI.DrawTexture(new Rect(r.x + 4, r.y + 6, r.width, r.height), white);
+            CardShadow(r, a);
             if (rr >= 2)
             {   // 영웅 · 전설 — 뒤에 은은한 빛
                 float p = 0.5f + 0.5f * Mathf.Sin(now * 2.2f);

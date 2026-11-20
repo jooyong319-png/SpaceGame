@@ -205,7 +205,7 @@ namespace SalvageRun.Orbit
                 var r = new Rect(12 + sx, y, w, 22);
                 GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.95f * a); GUI.DrawTexture(r, white);
                 GUI.color = new Color(q.c.r, q.c.g, q.c.b, a); GUI.DrawTexture(new Rect(r.x, r.y, 3, r.height), white);
-                GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(r.x + 10, r.y + 1, w, 20), "<size=13><b><color=#" + ColorUtility.ToHtmlStringRGB(q.c) + ">" + t + "</color></b></size>", label);
+                GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(r.x + 10, r.y + 1, w, 20), "<size=13><b><color=#" + Hex(q.c) + ">" + t + "</color></b></size>", label);
                 y += 25;
             }
             GUI.color = Color.white;

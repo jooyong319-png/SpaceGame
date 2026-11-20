@@ -79,10 +79,12 @@ namespace SalvageRun.Orbit
             if (ChoiceUp) GChoiceDraw();
         }
 
+        /// <summary>뽑기 · 개봉 화면 뒤 — 위아래 여백(oy)까지 짙게 덮는다</summary>
+        void GachaShade() { GUI.color = new Color(0.016f, 0.024f, 0.045f, 0.95f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white; }
         void GStarterMainDraw()
         {
             var ev = Event.current; float cx = ox + 480, cw = 236, ch = 312, gap = 26;
-            GUI.color = new Color(0.016f, 0.024f, 0.045f, 0.95f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white;
+            GachaShade();
             for (int i = 0; i < 3; i++)
             {
                 var it = new GearItem { kind = i, rarity = 0, level = 1 };
@@ -114,7 +116,7 @@ namespace SalvageRun.Orbit
         void GBack(Rect r, int rar, float a, bool hov)
         {
             var c0 = GUI.color; float now = Time.unscaledTime;
-            GUI.color = new Color(0, 0, 0, 0.45f * a); GUI.DrawTexture(new Rect(r.x + 4, r.y + 6, r.width, r.height), white);
+            CardShadow(r, a);
             if (rar >= 2)
             {   // 은 · 금 — 숨쉬는 빛
                 float p = 0.5f + 0.5f * Mathf.Sin(now * (rar == 3 ? 4.2f : 3.4f));
@@ -149,7 +151,7 @@ namespace SalvageRun.Orbit
         void GDealDraw()
         {
             var ev = Event.current; float now = Time.unscaledTime, t = now - gdT0; int n = gdItems.Count;
-            GUI.color = new Color(0.016f, 0.024f, 0.045f, 0.95f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white;
+            GachaShade();
             float cx = ox + 480;
             int best = 0; foreach (var it in gdItems) best = Mathf.Max(best, it.rarity);
             Lbl(new Rect(cx - 400, 26, 800, 32), "<size=22><b>" + Col(HInk, gdTitle) + "</b></size>", skC);
@@ -231,7 +233,7 @@ namespace SalvageRun.Orbit
         void GChoiceDraw()
         {
             var ev = Event.current; var list = sim.S.gearChoices; float now = Time.unscaledTime;
-            GUI.color = new Color(0.016f, 0.024f, 0.045f, 0.95f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white;
+            GachaShade();
             float cx = ox + 480;
             Lbl(new Rect(cx - 400, 26, 800, 34), "<size=24><b>" + Col(HGold, Loc.T("보조 무기 칸 열림")) + "</b></size>", skC);
             Lbl(new Rect(cx - 400, 60, 800, 24), "<size=15>" + Col(HDim, Loc.T("하나 선택")) + "</size>", skC);

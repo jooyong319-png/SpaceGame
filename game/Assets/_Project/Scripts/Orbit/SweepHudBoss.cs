@@ -35,6 +35,17 @@ namespace SalvageRun.Orbit
         float bossLag = 1, bossLagHold, bossShake, bossFlash, bossPop, bossIn, bossSndT; int bossSeen = -1, bossBreaks;
         struct BossShard { public Vector2 p, v; public float t; }
         readonly List<BossShard> bossShards = new List<BossShard>();
+        /// <summary>바에서 튀는 흰 파편 — 0.4초 동안 떨어지며 흐려진다 (관문 하나 · 셋 같이)</summary>
+        void BossShardsDraw(Rect bar, float dt)
+        {
+            for (int i = bossShards.Count - 1; i >= 0; i--)
+            {
+                var s = bossShards[i]; s.t += dt; if (s.t > 0.4f) { bossShards.RemoveAt(i); continue; } bossShards[i] = s;
+                float px = bar.x + bar.width * s.p.x + s.v.x * s.t, py = bar.y + bar.height * s.p.y + s.v.y * s.t + 300 * s.t * s.t;
+                GUI.color = new Color(1, 1, 1, 1 - s.t / 0.4f); GUI.DrawTexture(new Rect(px, py, 3, 3), white);
+            }
+            GUI.color = Color.white;
+        }
 
         /// <summary>👾 위 가운데 큰 HP 바 — 관문이 풀려 있을 때만 (방어막 동안은 관문 위 작은 이름표 그대로)</summary>
         // 🧱 G 관문 균열 · 지나온 관문 — 공개 상태만 읽어 이름 옆 짧은 표 + 바 위 표시 (Sim: gateFails · GateCrackAfter/K · PassedGateFrom/K)
@@ -111,14 +122,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, 0.25f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, 3), white);   // 윗면 빛
             GateStateMark(bar);
             if (bossFlash > 0) { GUI.color = new Color(1, 1, 1, 0.85f); GUI.DrawTexture(bar, white); }
-            // 파편
-            for (int i = bossShards.Count - 1; i >= 0; i--)
-            {
-                var s = bossShards[i]; s.t += dt; if (s.t > 0.4f) { bossShards.RemoveAt(i); continue; } bossShards[i] = s;
-                float px = bar.x + bar.width * s.p.x + s.v.x * s.t, py = bar.y + bar.height * s.p.y + s.v.y * s.t + 300 * s.t * s.t;
-                GUI.color = new Color(1, 1, 1, 1 - s.t / 0.4f); GUI.DrawTexture(new Rect(px, py, 3, 3), white);
-            }
-            GUI.color = Color.white;
+            BossShardsDraw(bar, dt);   // 파편
             // ×N — 바 오른쪽 · 넘어갈 때 커졌다 돌아옴
             int fs = 24 + (bossPop > 0 ? Mathf.RoundToInt(8 * bossPop / 0.12f) : 0);
             string cn = "<size=" + fs + "><b>×" + L + "</b></size>";
@@ -200,15 +204,7 @@ namespace SalvageRun.Orbit
             GateStateMark(bar);
             if (b3Flash > 0) { GUI.color = new Color(1, 1, 1, 0.85f); GUI.DrawTexture(bar, white); }
             if (b3Fade > 0) { GUI.color = new Color(0, 0, 0, b3Fade / 0.12f * 0.6f); GUI.DrawTexture(bar, white); }
-            GUI.color = Color.white;
-            for (int i = bossShards.Count - 1; i >= 0; i--)
-            {
-                var s = bossShards[i]; s.t += dt; if (s.t > 0.4f) { bossShards.RemoveAt(i); continue; }
-                bossShards[i] = s;
-                float px = bar.x + bar.width * s.p.x + s.v.x * s.t, py = bar.y + bar.height * s.p.y + s.v.y * s.t + 300 * s.t * s.t;
-                GUI.color = new Color(1, 1, 1, 1 - s.t / 0.4f); GUI.DrawTexture(new Rect(px, py, 3, 3), white);
-            }
-            GUI.color = Color.white;
+            BossShardsDraw(bar, dt);
             int fz = 20 + (b3Pop[sel] > 0 ? Mathf.RoundToInt(7 * b3Pop[sel] / 0.12f) : 0);
             string cn = alive ? "<size=" + fz + "><b>×" + Lsel + "</b></size>" : "<size=14>" + Loc.T("파괴") + "</size>";
             for (int k = 0; k < 4; k++) Lbl(new Rect(bar.xMax + 8 + (k == 0 ? 1.5f : k == 1 ? -1.5f : 0), bar.y - 12 + (k == 2 ? 1.5f : k == 3 ? -1.5f : 0), 90, 34), "<color=#000000>" + cn + "</color>", label);

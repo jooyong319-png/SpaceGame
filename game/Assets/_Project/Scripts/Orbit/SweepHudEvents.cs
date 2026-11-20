@@ -291,7 +291,7 @@ namespace SalvageRun.Orbit
                     if (open > 0.6f)
                     {
                         bool blink = Mathf.Sin(Time.unscaledTime * 14) > -0.4f;
-                        string nm = "<size=24><b><color=#" + ColorUtility.ToHtmlStringRGB(blink ? c : Color.Lerp(c, Color.white, 0.4f)) + ">!! " + evWarnName + "</color></b></size>";
+                        string nm = "<size=24><b><color=#" + Hex(blink ? c : Color.Lerp(c, Color.white, 0.4f)) + ">!! " + evWarnName + "</color></b></size>";
                         center.fontSize = 13; float nw = center.CalcSize(new GUIContent(nm)).x;
                         string hn = Fit("<color=#f5efe5>" + evWarnHint + "</color>", 14, 680 - nw - 16 - 34, label, 10);
                         float hw = label.CalcSize(new GUIContent(hn)).x, tx = vw / 2 - (nw + 16 + hw + 34) / 2;
@@ -303,7 +303,7 @@ namespace SalvageRun.Orbit
                         int cd = Mathf.Max(1, Mathf.CeilToInt(evWarnT - 0.2f));
                         var cr = new Rect(hr.xMax + 6, band.center.y - 13, 26, 26);
                         GUI.color = c; GUI.DrawTexture(cr, texRing); GUI.color = Color.white;
-                        Lbl(cr, "<size=15><b><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + cd + "</color></b></size>", center);
+                        Lbl(cr, "<size=15><b><color=#" + Hex(c) + ">" + cd + "</color></b></size>", center);
                     }
                     GUI.color = Color.white;
                 }

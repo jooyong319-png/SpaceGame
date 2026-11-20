@@ -115,7 +115,7 @@ namespace SalvageRun.Orbit
             if (S.bill >= SweepSim.Bills.Length || sim.M.cleanReady) { billOpen = false; return; }
             if (billFor != S.bill) { billFor = S.bill; billAmt = BlSnap(sim.BillLeft * 0.25); }
             var ev = Event.current; var mp = ev.mousePosition;
-            GUI.color = new Color(0.02f, 0.03f, 0.06f, 0.72f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+            Shade(new Color(0.02f, 0.03f, 0.06f, 0.72f));
             double full = System.Math.Max(1, sim.BillFull), left = sim.BillLeft, max = BlMax;
             if (billAmt > max) billAmt = max;
             int lv = BillLevel(out double sh); bool lastBill = S.bill >= SweepSim.Bills.Length - 1, loanOk = BlLoanOk;
