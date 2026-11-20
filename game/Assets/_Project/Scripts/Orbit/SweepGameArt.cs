@@ -169,8 +169,6 @@ namespace SalvageRun.Orbit
             OrbitSfx.PlayPitch("tick", 0.35f, 1.6f + b.hop * 0.12f);
         }
         readonly List<Missile> missiles = new List<Missile>();
-        public string TestFxSizes() { var sb = new System.Text.StringBuilder("ortho=" + OrthoBase + " frameFx=" + frameFx.Count + " :"); foreach (var f in frameFx) if (f.sr != null) sb.Append(" " + f.sr.sprite.name + "@" + f.sr.bounds.size.x.ToString("0.00")); return sb.ToString(); }   // 에디터 시험용
-        public Vector3 TestMissileScreen() { foreach (var m in missiles) if (!m.small && m.sr != null && m.sr.enabled) return cam.WorldToScreenPoint(m.sr.transform.position); return new Vector3(-1, -1, 0); }   // 에디터 시험용
         static Vector3 Bez(Vector3 a, Vector3 b, Vector3 c, float u) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * c;
         void UpdateMissiles(float dt)
         {

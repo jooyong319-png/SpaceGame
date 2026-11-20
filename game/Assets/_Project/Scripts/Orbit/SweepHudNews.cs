@@ -14,12 +14,12 @@ namespace SalvageRun.Orbit
         {
             string line;
             bool breaking = breakingT > 0 && breakingHead != null;
-            if (breaking) line = breakingHead;
+            if (breaking) line = (breakingScoop ? Loc.T("특종 · ") : "") + Loc.TC(breakingHead);
             else
             {
                 int nh = Mathf.Min(3, sim.M.news.Count);                        // 최근 기사 셋 (목록 없이 바로 꺼낸다)
                 int k = tickI % (nh + 2);
-                line = k < nh ? Loc.TC(sim.M.news[sim.M.news.Count - 1 - k].head) : SweepSim.World[(tickI * 7) % SweepSim.World.Length];
+                line = k < nh ? Loc.TC(sim.M.news[sim.M.news.Count - 1 - k].head) : Loc.TC(SweepSim.World[(tickI * 7) % SweepSim.World.Length]);
             }
             float y = RefH - 28;
             float x = sim.R.over ? ox + 14 : 14;

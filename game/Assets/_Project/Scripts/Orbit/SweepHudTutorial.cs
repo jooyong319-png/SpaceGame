@@ -119,7 +119,6 @@ namespace SalvageRun.Orbit
         }
         GUIStyle tutBody;
         public string TestTut => tutId == null ? "-" : tutId + ":" + tutStep;                 // 에디터 시험용
-        public void TestTutNext() { if (tutId != null) TutAdvance(); }
 
         /// <summary>설정 「튜토리얼 다시 보기」 — 다음에 그 방에 들어가면 다시 시작</summary>
         public void TutReset() { sim.M.flags.Remove("tour:chain"); sim.M.flags.Remove("dlg:bay"); sim.M.flags.Remove("dlg:stock"); sim.M.flags.Remove("tour:done"); }

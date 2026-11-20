@@ -140,7 +140,6 @@ namespace SalvageRun.Orbit
         static void TalkBlip(string who, float gap = 0.085f) => OrbitSfx.PlayAt("talk", 0.32f, TalkPitch(who) * Random.Range(0.97f, 1.03f), gap);
         public void TestDlg(string id) => DlgStart(id, true);          // 에디터 시험용
         public void TestDlgEnd() { if (dlgId != null) DlgEnd(); }       // 에디터 시험용 — 대화 닫기 (안내 탭 캡처)
-        public void TestDlgLog(bool on) { if (dlgId != null) dlgLog = on; }   // 에디터 시험용 — 「기록」 창
         public void TestDlgLine(int i) { if (dlgId != null) { dlgI = Mathf.Clamp(i, 0, Scenes[dlgId].Length - 1); dlgShown = 9999; } }   // 에디터 시험용 — 그 줄을 다 보인 채로
         public int TestDlgCount => dlgId != null ? Scenes[dlgId].Length : 0;
 
@@ -205,8 +204,8 @@ namespace SalvageRun.Orbit
         // 💬 출동 뒤 대사(사건 · 연쇄 · 연료 · 관문)는 그 판 결산 화면에서 바로 — 조종실을 안 들르면 쌓였다가 한꺼번에 나온다 (사장님 10-25)
         // 💬 결산 숫자를 기다리지 않고 결과 화면이 뜨자마자 (사장님 「출동 끝나고 나오는 대사가 늦게 · 틈을 두고 나와 방해」 11-07)
         bool DlgNow => !OfferUp && !hireOpen && openT < 0 && (flow == 2 && dlgWindow || flow == 1 && !RpMiniOn && !newsOpen && !loanOpen && !lottoOpen);
-        /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 2 = 증권 탭 깜빡 · 0 = 없음</summary>
-        int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : sim.M.flags.Contains("tour:stock") && !sim.M.flags.Contains("tour:done") ? 2 : 0;
+        /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 0 = 없음</summary>
+        int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : 0;
         void DlgTriggers()
         {
             StoryTick();

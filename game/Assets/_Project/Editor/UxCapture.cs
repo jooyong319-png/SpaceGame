@@ -579,27 +579,16 @@ namespace SalvageRun.EditorTools
                     case 9: Shot("04-result"); wait = 0.3; break;
                     case 10: SweepGame.TestAim = false; s.S.offer.Clear(); s.S.salvageTickets = 0; Clean(g); h.flow = 3; wait = 1.5; break;   // ④ 무기고 — 정비고 들어선 첫 화면
                     case 11: Shot("05-armory"); wait = 0.3; break;
-                    case 12: Set(h, "userZ", 0.6f); Set(h, "pan", Vector2.zero); wait = 0.8; break;           // ⑤ 정비고 전체 (줌 아웃)
-                    case 13: Shot("06-tree-all"); wait = 0.3; break;
-                    case 14: h.TestOffer(false); wait = 1.5; break;                                           // ⑧ 회수 부품 고르기 — 빈 칸 다섯
-                    case 15: Shot("08-offer"); wait = 0.3; break;
-                    case 16: s.S.offer.Clear(); s.S.salvageTickets = 0; ShopSetup(s); s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반
-                    case 17: Shot("09-shop"); wait = 0.3; break;
-                    case 18: SetupShield(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
-                    case 19: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;
-                    case 20: log.AppendLine("shield: gateReady " + s.GateReady + " hasGate " + s.HasGate + " over " + s.R.over); Shot("07-gate-shield"); wait = 0.3; break;
-                    case 21: SetupMid(g); wait = 1.5; break;                                                  // ⑩ 복권 창 — 공짜 표 여럿
-                    case 22: s.S.freeTix = 3; h.lottoOpen = true; wait = 1.2; break;
-                    case 23: Shot("10-lotto"); wait = 0.3; break;
-                    case 24:   // 단계 칸 눈금 확인 — 여러 번 사는 칸을 몇 번 산 상태 · 100% 로 c_pow 쪽
-                        SetupMid(g); s = g.sim; h.lottoOpen = false;
-                        foreach (var (id, v) in new[] { ("c_pow", 6), ("c_rad", 3), ("c_spd", 4), ("o_wide", 4), ("e_val", 4) }) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); }
-                        s.Preview(); Clean(g); h.flow = 3; wait = 1.5; break;
-                    case 25: h.testZoom = 1f; h.testFocusK = h.TileOf("c_pow") + 3; h.testFocusDx = 0; wait = 0.8; break;
-                    case 26: Shot("11-tree-steps"); h.testZoom = -1; h.testFocusK = -1; wait = 0.3; break;
-                    case 27: h.testZoom = 1f; h.TestHoverNode("w_whip"); wait = 1.3; break;                  // 스킬 미리보기 — 칸 위에 마우스 · 오른쪽 판
-                    case 28: Shot("12-wprev-whip"); h.TestHoverNode("w_mine"); wait = 1.1; break;
-                    case 29: Shot("13-wprev-mine"); h.testZoom = -1; h.testFocusK = -1; wait = 0.3; break;
+                    case 12: h.TestOffer(false); wait = 1.5; break;                                           // ⑧ 회수 부품 고르기 — 빈 칸 다섯
+                    case 13: Shot("08-offer"); wait = 0.3; break;
+                    case 14: s.S.offer.Clear(); s.S.salvageTickets = 0; ShopSetup(s); s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반
+                    case 15: Shot("09-shop"); wait = 0.3; break;
+                    case 16: SetupShield(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
+                    case 17: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;
+                    case 18: log.AppendLine("shield: gateReady " + s.GateReady + " hasGate " + s.HasGate + " over " + s.R.over); Shot("07-gate-shield"); wait = 0.3; break;
+                    case 19: SetupMid(g); wait = 1.5; break;                                                  // ⑩ 복권 창 — 공짜 표 여럿
+                    case 20: s.S.freeTix = 3; h.lottoOpen = true; wait = 1.2; break;
+                    case 21: Shot("10-lotto"); wait = 0.3; break;
                     default:
                         File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n");
                         Finish(0); return;

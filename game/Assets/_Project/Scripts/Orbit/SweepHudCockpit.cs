@@ -12,8 +12,6 @@ namespace SalvageRun.Orbit
         // 시안(cockpit.html 1600×1000)을 960×600 으로 — 사다리꼴 창 · 양옆 선체 판 · 아래 조종대
         static readonly Vector2[] WinPoly = { new Vector2(198, 42), new Vector2(762, 42), new Vector2(834, 336), new Vector2(126, 336) };
         static Texture2D hullTex, launchTex; GUIStyle bigC;
-        static Texture2D hullArt;
-        public static void TestHullArt(Texture2D t) { hullArt = t; hullTex = null; }   // 캡처용 — 배경 그림 바꿔 보기 (null = 원래 그림)
         static bool InQuad(Vector2[] q, float x, float y)
         {
             bool inside = false;
@@ -64,7 +62,7 @@ namespace SalvageRun.Orbit
             var leftPlate = new[] { new Vector2(0, 0), new Vector2(198, 42), new Vector2(126, 336), new Vector2(0, 384) };
             var rightPlate = new[] { new Vector2(W, 0), new Vector2(762, 42), new Vector2(834, 336), new Vector2(W, 384) };
             // 🖼 도트 실내(픽셀랩) — 벽 · 배관 · 램프 · 조종대. 창 · 창틀은 위 코드 그대로(배 테마 유지)
-            var art = hullArt != null ? hullArt : Resources.Load<Texture2D>("cockpit/hull_bg");
+            var art = Resources.Load<Texture2D>("cockpit/hull_bg");
             Color32[] ap = art != null && art.isReadable && art.width == W && art.height == H ? art.GetPixels32() : null;
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
@@ -137,7 +135,7 @@ namespace SalvageRun.Orbit
             int canN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) if (sim.State(i) == NodeSt.Can) canN++;   // 살 수 있는 칸을 전부 센다 (무기 · 항로 · 연료 칸 포함)
             if (NavTab(false, Loc.T("정비고"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
             if(sim.ShopOpen && NavTab(true,Loc.T("떠돌이 상인"),"",SweepGame.Amber))GoFlow(5);
-            if (TourStage > 0 && dlgId == null) TourTab(false);   // 🧭 첫 출동 안내 — 갈 탭이 깜빡인다
+            if (TourStage > 0 && dlgId == null) TourTab();   // 🧭 첫 출동 안내 — 갈 탭이 깜빡인다
             // 🧭 오른쪽 탭은 상인이 온 날만
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)

@@ -35,14 +35,14 @@ namespace SalvageRun.Orbit
         string banner; int bannerKind; float bannerT;
         string paidText; float paidT; int paidBill; float resultT;
         float[] branchFlash = new float[4];
-        float breakingT, tickT; int tickI; string breakingHead;
+        float breakingT, tickT; int tickI; string breakingHead; bool breakingScoop;
         readonly float[] nodePulse = new float[SweepSim.NodeCount];
 
         GUIStyle big, label, dim, small, cost, head, title, btn, btnOff, btnC, btnOffC, bigBtn, pop, paperHead, paperBody, paperSmall, center, chainSt;
         Texture2D texInk, white, texDim, texCard, texCard2, texRed, texBar, texPaper, texDisc, texRing, texVignette;
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
-        public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = (scoop ? Loc.T("특종 · ") : "") + head; }
+        public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = head; breakingScoop = scoop; }
         public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; BillFxStart(billNo); if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
         /// <summary>🚨 납부일엔 화면 네 변만 붉게, 1.4초마다 숨쉰다 · 음악과 같은 조건 (사장님 「납부일이면 브금 바뀌는 건 좋은데 화면도 위기처럼 빨갛게」 10-16 · 시안 YYfKJNRbyJJEF2p7QKqp4m A안)</summary>
         void DueGlow()
@@ -206,7 +206,7 @@ namespace SalvageRun.Orbit
             RepayOverlay();
             PayHoldBar();
             BuyFxDraw(); Opening();                                               // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든) · 💸 빚 갚기 연출
-            if (!sim.M.won && sim.R.over && !(flow == 2 || flow == 4 || (flow == 3 && monTex != null))) Ticker();   // 정비고는 모니터 테 안 — 머리의 궤도일보 단추로 · 출동 중엔 계기판 위라 안 그림 · 조종실엔 궤도일보 모니터가 있다
+            if (!sim.M.won && sim.R.over && !(flow == 2 || (flow == 3 && monTex != null))) Ticker();   // 정비고는 모니터 테 안 — 머리의 궤도일보 단추로 · 출동 중엔 계기판 위라 안 그림 · 조종실엔 궤도일보 모니터가 있다
             ActCard();
             GuideBar();
             BotWatchLabel();                                                   // 🤖 봇 관전 이름표

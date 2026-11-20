@@ -18,8 +18,6 @@ namespace SalvageRun.Orbit
         class GTile { public int stat, j, lpar = -1; public Vector2Int cell; }
         static List<GTile> gtiles;
         public int TileOfNode(string id) { if (gtiles == null) return -1; int ni = SweepSim.NodeAt(id); return gtiles.FindIndex(t => t.stat == ni && t.j == 1); }   // 칸 id → 칸 번호
-        public int TileOf(string id) { if (gtiles == null) return -1; int n = SweepSim.NodeAt(id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == n) return k; return -1; }   // 에디터 시험용 — 노드 이름으로 칸 번호
-        public float userZ = 1f; public Vector2 pan;                         // 에디터 시험용 — UxCapture 가 리플렉션으로 넣는다 (옛 트리 줌 · 끌기 자리)
 
 
         static void BuildGraph()
@@ -76,8 +74,6 @@ namespace SalvageRun.Orbit
             wireBuf.Add(vBlocked ? new Vector2(b.x, a.y) : new Vector2(a.x, b.y)); wireBuf.Add(b); return wireBuf;
         }
 
-        public void TestHoverNode(string id) { if (gtiles == null) BuildGraph(); testHoverK = -1; for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat >= 0 && SweepSim.Nodes[gtiles[k].stat].id == id) { testHoverK = k; testFocusK = k; break; } }   // 에디터 시험용 — 칸 이름으로 말풍선
-        public int testFocusK = -1, testHoverK = -1; public float testFocusDx, testZoom = -1;   // 에디터 시험용 — 이 칸을 가로 자리 dx(−0.5~0.5)로 · 이 칸에 마우스
         static readonly string[] PlanetHint = { "", Loc.T("달 · 느린 궤도 · 금고 위성이 많아 노려 볼 만함"), Loc.T("화성 · 판 중간에 모래 폭풍 · 큰 잔해 많음"), Loc.T("목성 · 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에"), Loc.T("토성 · 고리가 두 겹 · 가운데 틈은 비어 있음") , Loc.T("소행성대 · 단단한 암석과 광석 많음"), Loc.T("천왕성 · 옆으로 누운 궤도 · 얼음 결정"), Loc.T("해왕성 · 초속 폭풍이 잔해를 흩뜨림"), Loc.T("카이퍼 벨트 · 태양계 끝 · 고대 탐사선과 혜성"), Loc.T("오르트 구름 · 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 코어"), Loc.T("태양권 계면 · 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5"), Loc.T("성간 공간 · 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부"), Loc.T("케레스 · 보급 기지 · 얼음 연료 탱크를 부수면 연료 충전"), Loc.T("유로파 · 단단한 얼음 금고 · 깨면 언 금고가 쏟아짐"), Loc.T("타이탄 · 메탄 폭풍 · 탱크 무리를 쏘면 큰 폭발") };   // 행성 id 12 · 13 · 14
         static Texture2D iconTex;
         void DrawIcon(Rect r, string id)

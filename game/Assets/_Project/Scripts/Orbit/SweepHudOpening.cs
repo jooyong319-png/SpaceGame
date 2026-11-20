@@ -14,7 +14,6 @@ namespace SalvageRun.Orbit
         public bool OpeningOn => openT >= 0;
         const float OpenPress = 0.6f, OpenSpread = 1.1f, OpenSettle = 3.2f, OpenOut = 4.2f, OpenEnd = 4.6f;
 
-        public void TestOpening() => OpeningStart(false);   // 에디터 시험용
         void OpeningStart(bool quick)
         {
             if (gtiles == null) BuildGraph();

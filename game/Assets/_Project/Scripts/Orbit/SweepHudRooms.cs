@@ -14,8 +14,8 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 좌우로 밀리는 방
         int slideFrom = -1; float slideAt = -9;
         const float SlideLen = 0.45f;
-        static readonly int[] Rooms = { 4, 3, 2, 5 };                         // 옛 증권(4) · 정비고 · 조종실 · 🏪 가게 (가게는 사야 생긴다)
-        float RoomX(int f) => f == 3 ? -1 : f == 5 ? 1 : f == 4 ? -2 : 0;   // 🧭 왼쪽부터 (옛 증권) · 정비고 · 조종실 · 가게
+        static readonly int[] Rooms = { 3, 2, 5 };                         // 정비고 · 조종실 · 🏪 가게 (가게는 사야 생긴다)
+        float RoomX(int f) => f == 3 ? -1 : f == 5 ? 1 : 0;   // 🧭 왼쪽부터 정비고 · 조종실 · 가게
         float ViewX
         {
             get
@@ -33,7 +33,6 @@ namespace SalvageRun.Orbit
         public void GoFlow(int to)
         {
             if (to == 6) to = 3;
-            if (to == 4) to = 3;                                               // 🚫 증권 방은 없음 — 그리 가던 길은 정비고로
             if (to == 2) postRun = false;
             if (to != 3) gearOpen = false;                                    // 장비 화면은 정비고를 나가면 닫힘
             payHold = 0;                                                       // 납부 게이지는 방을 옮기면 닫힘
@@ -51,7 +50,7 @@ namespace SalvageRun.Orbit
             if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || loanOpen || lottoOpen || newsOpen || ModalUp) return;
             if (flow == 3) { if (kb.rightArrowKey.wasPressedThisFrame && kb.ctrlKey.isPressed) GoFlow(2); return; }   // 🃏 카드 창은 방향키가 카드 이동 · Ctrl+→ 로 조종실
             if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 5) GoFlow(2); else if (flow == 2) GoFlow(3); }
-            if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 4) GoFlow(3); else if (flow == 2 && sim.ShopOpen) GoFlow(5); }
+            if (kb.rightArrowKey.wasPressedThisFrame && flow == 2 && sim.ShopOpen) GoFlow(5);
         }
 
         void Strip()
@@ -130,14 +129,14 @@ namespace SalvageRun.Orbit
             return string.Join("\n", System.Array.ConvertAll(plain.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries), ln => Fit(col != null ? "<color=" + col + ">" + ln + "</color>" : ln, 10, w, center, 7)));
         }
         /// <summary>🧭 안내할 탭 — 굵은 테가 깜빡이고 옆에서 화살표가 까딱인다</summary>
-        void TourTab(bool right)
+        void TourTab()
         {
-            float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4), p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
-            var r = new Rect(x - 3, 167, w + 6, 266); var col = right ? new Color(0.62f, 0.94f, 0.75f) : SweepGame.Amber;
+            float w = 42, x = Mathf.Max(0, ox - w - 4), p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
+            var r = new Rect(x - 3, 167, w + 6, 266); var col = SweepGame.Amber;
             Frame(r, new Color(col.r, col.g, col.b, 0.45f + 0.55f * p), 3);
             float bob = reduceMotion ? 0 : Mathf.Sin(Time.unscaledTime * 5f) * 6f;
-            var ar = new Rect(right ? x - 40 + bob : x + w + 8 - bob, 282, 32, 32);
-            Lbl(ar, "<size=26><color=#" + ColorUtility.ToHtmlStringRGB(col) + ">" + (right ? "▶" : "◀") + "</color></size>", center);
+            var ar = new Rect(x + w + 8 - bob, 282, 32, 32);
+            Lbl(ar, "<size=26><color=#" + ColorUtility.ToHtmlStringRGB(col) + ">◀</color></size>", center);
         }
         bool NavTab(bool right, string word, string sub, Color col)
         {

@@ -220,7 +220,6 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>결산 다음 — 회수품이 있으면 고른 뒤 바로 스킬을 강화한다</summary>
-        public void TestResultNext() => ResultNext();                          // 에디터 시험용
         void ResultNext() { GoFlow(3); }
 
 

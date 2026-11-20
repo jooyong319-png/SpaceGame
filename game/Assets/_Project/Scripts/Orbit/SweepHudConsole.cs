@@ -407,7 +407,6 @@ namespace SalvageRun.Orbit
 
         // 🧯 유리 덮개 파산 단추 — 유리를 누르면 젖혀 열리고, 빨간 단추를 누르면 파산 (사장님 09-24). 5초 안 누르면 다시 닫힌다
         float glassK, glassT; bool glassOpen;
-        public void TestGlass(bool v) { glassOpen = v; glassT = 99f; }   // 에디터 캡처용
         void BankruptGlass(Rect r)
         {
             bool can = sim.CanBankrupt;

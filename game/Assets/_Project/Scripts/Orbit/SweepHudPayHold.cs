@@ -9,7 +9,6 @@ namespace SalvageRun.Orbit
     {
         float payHold, payDenyT = -9; bool payHoldLock;
         const float PayHoldLen = 0.9f;
-        public void TestPayHold(float v, bool deny) { payHold = v; if (deny) payDenyT = Time.unscaledTime; }   // 에디터 캡처용
         bool PayHoldOk => sim.R.over && !lobby && !sim.M.careerOpen && !sim.M.won && !sim.M.cleanReady && !ModalUp && !OpeningOn && sim.S.bill < SweepSim.Bills.Length && paidT <= 0;
 
         void PayHoldTick(Keyboard kb)

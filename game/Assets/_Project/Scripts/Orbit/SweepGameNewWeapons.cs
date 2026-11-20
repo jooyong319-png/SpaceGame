@@ -36,8 +36,6 @@ namespace SalvageRun.Orbit
             }
         }
 
-        public void TestWeaponFx() { var at = PxToWorld(480, 250); float H = OrthoBase * 1.25f; skyShots.Add(new SkyShot { at = at, top = at + new Vector3(H * 0.35f, H, 0), R = 1.3f, delay = 0.6f }); lashes.Add(new Lash { cx = 300, cy = 260, rad = 110, a0 = -1.2f, span = Mathf.PI, passes = 1, passT = 0.3f }); }   // 에디터 캡처용
-        public void TestOrbDrop(double x, double y, double r, double delay) { OrbFx(new SwEvent { kind = SwEv.Orb, x = x, y = y, v = r, x2 = delay }, PxToWorld(x, y)); }   // 에디터 촬영용 (OrbCapture) · 판정 없이 그림만
         P FxLine(Vector3 a, Vector3 b, float w, Color c, float life, int order = 100)
         {
             var q = Add(pixel, a, 0.05f, c, life > 0.06f ? 8 : 13, life); q.a = a; q.b = b; q.size = w; q.sr.sortingOrder = order; return q;
