@@ -202,7 +202,6 @@ namespace SalvageRun.Orbit.Sim
         }
         public void GearSeen(int id) { var item = GearById(id); if (item != null) item.isNew = false; }
         public int GearNewCount { get { int n = 0; foreach (var item in S.gear) if (item.isNew) n++; return n + S.gearInbox.Count; } }
-        public static int GearSlotGroup(int kind) => kind < GearMainCount ? 0 : kind < GearPartFirst ? 1 : 2;   // 0 주포 · 1 보조 · 2 부품
         public bool GearFits(GearItem item, int slot)
         {
             if (item == null || slot < 0 || slot >= 9) return false;

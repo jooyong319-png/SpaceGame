@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit.Sim
         public double ShopGateHp => CampaignGateHp[Math.Max(0, Math.Min(Frontier, CampaignGateHp.Length - 1))];
 
         public double PartPrice(int id)
-        {   // 11-15 등급 바닥값 삭제 (Parts.RarFloor 안 씀) — 전설은 값이 아니라 진열 등급 상한(ShopRarCap)으로 늦춘다 (사장님 09-27 「전설은 끝 무렵」)
+        {   // 11-15 등급 바닥값 삭제 — 전설은 값이 아니라 진열 등급 상한(ShopRarCap)으로 늦춘다 (사장님 09-27 「전설은 끝 무렵」)
             double b = ShopBase, p = id == Parts.Key ? b * 2.5 : IsCons(id) ? b * ConsPrice[id - Cons0] : b * Parts.RarPrice[Parts.Defs[id].rar];
             double jit = IsCons(id) ? 1 : 1 + 0.15 * Math.Sin(id * 12.9898 + S.runs * 78.233);   // 부품만 판마다 조금씩 다른 값 · 보급은 고정
             return Math.Max(10, Math.Round(p * jit * (1 - 0.05 * Up(8)) * (TierOf(FamPoints()[FamMoney]) >= 2 ? 0.85 : 1) / 10) * 10);   // 🧬 돈 2단계 상인 −15%

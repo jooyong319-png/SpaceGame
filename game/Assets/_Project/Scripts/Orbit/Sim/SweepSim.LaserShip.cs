@@ -16,15 +16,12 @@ namespace SalvageRun.Orbit.Sim
         public bool LzHeld => LzAuto || !ManualFire || FireHeld || MouseHeld;
         public double LzCharge => R == null ? 0 : R.lzCharge;
         public bool LzBeaming => R != null && R.lzBeam > 0 && R.lzTarget != null && !R.lzTarget.dead;
-        public double LzBeamLeft => LzBeaming ? 1 : 0;
         public double LzTargetX => R?.lzTarget?.x ?? ShipX;
         public double LzTargetY => R?.lzTarget?.y ?? ShipY;
         public double LzHeat => R == null ? 1 : Math.Max(1, R.lzHeat);
         public double LzHalfW => (1.5 + 2.5 * LzCharge) * (R != null && R.lzAwkT > 0 ? 3 : 1);
         public double LzReach = LzLen;
-        public int LzPierce => 1;
         public double LzRateF { get { double over = Lv("c_over") > 0 && R != null && R.fuel < 5 ? 0.5 : 1; return Math.Max(0.05, FormGapK * (1 + LzSlow0 * FormRaw) * SkGapK * over * Rate(0) / (1 + SpinMax * SpinFrac) * (1 - Math.Min(0, Part("rate"))) * (1 - 0.06 * Lv("m2_rate")) / (1 + Part("charge") + GearCurrentLine("charge") + GearCurrentLine("rate"))); } }
-        public double LzBeamMul => 1 / LzRateF;
         public static long DbgLzBurn, DbgLzGateN;
         public static double DbgLzGateD;
 

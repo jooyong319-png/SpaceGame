@@ -86,7 +86,7 @@ namespace SalvageRun.Orbit
         }
         class FrameFx { public SpriteRenderer sr; public Sprite[] f; public float t, fps; }
         // 🪐 행성 특성 화면 (09-26) — 대적점(붉은 점선 소용돌이) · 돌풍(바람 줄기) · 혜성 꼬리
-        SpriteRenderer spotView; float gustFx;
+        SpriteRenderer spotView;
         SpriteRenderer knotView, calView, calFill; Sprite lateRing;
         /// <summary>🪐 11-10 후반 특성 표식 — 오르트 매듭(보라 고리 · 소용돌이) · 성간 교정(청록 고리 · 겨누면 안이 차오름)</summary>
         void LateTraitView()

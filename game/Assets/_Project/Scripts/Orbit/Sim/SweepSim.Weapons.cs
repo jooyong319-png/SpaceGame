@@ -884,7 +884,7 @@ namespace SalvageRun.Orbit.Sim
         void Done(NearQ q) { q.buf.Clear(); q.list = null; nearPool.Push(q); }
 
         bool blastW, redBlast; int shatterDepth, redGen;                                // redBlast = 폭발 탱크 · 기폭 장치 (휩쓸린 것 값 ×2)
-        public static long[] DbgKillK = new long[16]; public static double[] DbgPayK = new double[16]; public static double DbgFuelGot;
+        public static long[] DbgKillK = new long[16]; public static double[] DbgPayK = new double[16];
         void Kill(Junk d, int src, double mult)
         {
             DbgKillK[d.k]++;

@@ -240,7 +240,6 @@ namespace SalvageRun.Orbit.Sim
                     case "vgain": case "vfocus": if (!VolleyOn) return false; break;           // 🔩 전탄을 열기 전엔 진열 안 함
                     case "hole": if (Lv("b_n") <= 0) return false; break;                     // 블랙홀
                     case "blast": case "spread": if (!WeaponOn(1) && !WeaponOn(4) && Ship != 4 && Ship != 6) return false; break;   // 궤도 포격 · 기뢰 · 미사일선 · 분열탄선
-                    case "fee0": case "div": return false;                                    // 주식을 끄면 증권사 배지는 안 나옴
                 }
             return true;
         }
@@ -370,19 +369,10 @@ namespace SalvageRun.Orbit.Sim
         public int BillRunsLeft => S.bill >= Bills.Length || S.overdue ? 0 : Math.Max(0, S.billDue);
         /// <summary>🧾 11-19 최근 판 벌이 평균 (최근 6판 · 없으면 판 벌이 평균)</summary>
         public double RecentEarn { get { if (S.runEarn == null || S.runEarn.Count == 0) return Math.Max(0, S.runAvg); double t = 0; foreach (var e in S.runEarn) t += e; return t / S.runEarn.Count; } }
-        /// <summary>🧾 11-19 「모자람 예상」 = 최근 판 벌이 평균 × 남은 판 − 남은 금액 (음수면 그만큼 모자람 · 가진 돈은 안 셈)</summary>
-        public double BillForecast => S.bill >= Bills.Length || M.cleanReady ? 0 : RecentEarn * BillRunsLeft - BillLeft;
         /// <summary>🧾 11-19 가진 돈까지 센 예상 (음수면 모자람)</summary>
         public double BillForecastCash => S.bill >= Bills.Length || M.cleanReady ? 0 : S.cash + RecentEarn * BillRunsLeft - BillLeft;
-        /// <summary>🧾 11-19 우주선 지분 — 낸 할부 수 (0~6)</summary>
-        public int ShipShare => Math.Min(S.bill, Bills.Length);
         public static double[] BillK = { 1, 1, 1, 1, 1, 1 };   // 🧾 11-19 할부 6장 맞춤 배수 (봇 timeline 40 · bal 20) — 전 청구서 15장 배수는 git 11-18 판 (1.08932 … 118182)
-        // 🧾 11-15 1장 BillK 1.30719 → 2.0 (연료비 300 → 459 · 사장님 「초반 답답한 느낌이 전혀 없음」 · 봇 지구 4판 → 5판 목표)
         public static double BotEarn = 1;                                    // 🤖 봇 전용 — 사장님만큼 연쇄를 못 터뜨리니 벌이를 곱해 준다 (게임에선 늘 1)
-        // 11-18 B 1~3장 BillK 2 · 3.268 · 40.305 → 1.089 · 1.133 · 0.871 (459 · 7,500 · 37만 → 250 · 2,600 · 8,000) — 형태 전 빔(EarlyBeam) 벌이에 맞춤 · 3장 납부가 형태 해금 (봇 timeline 20: 1장 6.5 · 2장 12.4 · 3장 21.4분)
-        // 11-18 F 15장 157576 → 118182 (×0.75 · 마지막 구매 뒤 완납까지 무구매 P50 6.9분 · 5분 넘는 씨앗 34/40 — 설계 §6.2 F 「마지막 9분 무구매 반복 5분 넘으면」 · 15장은 총시간 최후 조정 수단)
-        // 11-18 D 4장 43 → 25.8 (250만 → 150만 · 케레스 36 → 30.5 · 목성 41.6 → 38.7 · 채찍 31 → 29.7 · 기뢰 37 → 32)
-        // 11-18 C 4장 BillK 128.999 → 43 (789만 → 250만) — 소행성대 도착 뒤 봇이 4장 몫을 모으느라 7분 동안 아무것도 못 사 채찍 37 · 전탄 38 · 호송 35분으로 밀렸다 (40씨앗: 채찍 30 · 전탄 31 · 호송 28 · 케레스 34 · 목성 41 · 완납 113)
         public const double BillMul = 5.1;                                   // 🧾 09-26 사장님 기록(첫 청구서 5판에 400 · 판당 150) 기준 — 봇의 약 3배로 올림                                   // 🧾 09-26 사장님 「청구서 아직 쉬움」 — 청구서 전체 배수 (봇으로 맞춤)
         void ApplyPerm() { foreach (var kid in M.perm) if (NodeIx.TryGetValue(kid, out int ki) && S.lv[ki] < Nodes[ki].max) S.lv[ki] = Nodes[ki].max; if (S.lv[NodeIx["w_hub"]] < 1) S.lv[NodeIx["w_hub"]] = 1; GrantMainGun(); }   // ⚔ 무기고는 사지 않는다 — 처음부터 열려 있다 (09-26 사장님 「왜 필요한지 모르겠음」)
         public bool CanBankrupt => S.endFail || !M.cleanReady && S.bill < Bills.Length && (S.bill >= 1 || S.overdue);   // 🧾 11-19 할부 6장 — 1차를 낸 뒤부터 (전 청구서 3장 ≈ 21분)   // ∞ 유지비를 못 내면 파산으로 새 회사   // 10-31 첫 청구서도 — 대출까지 다 쓰고 납부일을 맞으면 갚기 · 파산 · 출동 다 막혔다

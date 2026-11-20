@@ -13,7 +13,7 @@ namespace SalvageRun.Orbit
     public partial class SweepGame
     {
         public bool botWatch; float botT; int botPaidRun = -1; const double BotEarnX = 3;   // 🖱 11-08 관문 판단을 넣고 사장님 기록과 맞는 배율 10 → 3
-        double botLastMain; bool botGateRun;   // 🛰 11-08 지난 판 주포 피해 · 이번 판에 관문을 노리나 (한 판에 깰 수 있을 때만)
+        double botLastMain;   // 🛰 11-08 지난 판 주포 피해
         static readonly string[] BotGateDmg = { "c_pow", "c_spd", "c_crit", "c_double", "m2_pow", "m_claw", "k_claw", "i_claw" };
 
         void BotWatchKeys(Keyboard kb)
@@ -81,7 +81,6 @@ namespace SalvageRun.Orbit
                 }
             }
             if (sim.S.overdue && !sim.M.cleanReady) return;
-            botGateRun = sim.GateReady && sim.HasGate && !sim.S.overdue && sim.S.billDue >= 3 && botLastMain * 0.9 >= sim.GateMax;   // 🛰 한 판에 깰 수 있을 때만 관문
             hud.GoFlow(2); hud.Go();
         }
 

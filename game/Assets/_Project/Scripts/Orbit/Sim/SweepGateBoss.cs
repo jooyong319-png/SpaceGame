@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public const int GenSig = 101;                                           // 보호막 생성기 (Junk.sig)
         public const double ShieldK = 0.4, BreachK = 1.6, BreachDur = 8, GenRegen = 14, GenHpK = 2;   // 시범 값 (GPT 컨펌 · 봇 비교 뒤 확정)
-        public static int DbgGenSpawn, DbgBreach, DbgBossRuns, DbgBossHits; public static double DbgBossDmg;   // 📊 봇 측정 — 생성기 깔린 수 · 해제 · 보스 판 · 관문 맞은 수 · 관문 피해
+        public static int DbgGenSpawn, DbgBreach, DbgBossRuns;   // 📊 봇 측정 — 생성기 깔린 수 · 해제 · 보스 판
         static readonly double[] GenDa = { 0.22, -0.22, 0 }, GenDr = { -55, -55, 75 };   // 관문 기준 자리 (각도 · 반지름)
 
         /// <summary>👾 관문 패턴 — 0 없음 · 1 보호막 생성기(폭풍 관측소) · 2~4 는 아직</summary>

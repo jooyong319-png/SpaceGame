@@ -13,7 +13,7 @@ namespace SalvageRun.Orbit.Sim
         public const double GateHitR = 2.1;                                      // 판정은 그림 몸통에 맞춰 — 1.7배로는 몸통 가장자리가 남았다 (관문 그림은 둘레 빈칸이 다른 잔해보다 적다)
         public static double SigVis(int sig) => sig == GenSig ? 1.5 : sig == 2 ? 1.9 : sig == 3 || sig == 6 ? 1.5 : sig == 9 ? 0.7 : 1;   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 — 그림 · 판정 같이 (10-26 사장님 결정 4A · 전엔 그림만)
         public static double Rad(Junk d) => Types[d.k].r * JunkK * (d.sig == GateSig ? GateHitR * GateSz : SigVis(d.sig));   // 🗺 11-13 JunkK — 맵이 넓어지면 잔해도 (판정 · 그림 같이)
-        public const double GateK = 25;                                          // 관문 체력 = 큰 잔해 × GateK 와 한 판 피해 × GateRuns 중 큰 쪽 (첫 관문은 GateK0 · GateRuns0) · 11-09 옛 주석 「× 60」을 고침
+        public const double GateK = 25;                                          // 관문 체력 = 큰 잔해 × GateK 와 한 판 피해 × GateRuns 중 큰 쪽 · 11-09 옛 주석 「× 60」을 고침
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool AbyssRun => M.endless && R != null && R.abyss && !R.clean && !R.over;   // 🕳 11-10 무한 궤도 5층마다 심연 관문
         public bool HasGate => AbyssRun || Rank + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
@@ -55,9 +55,6 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         double GateHpNow => AbyssRun ? Math.Max(Types[Big].hp * HpMul * GateK, GateShotDmg * FuelMax / Gap * GateRuns) : CampaignGateHp[Math.Min(Rank, CampaignGateHp.Length - 1)];
-        // 🛰 09-28 사장님 「초반 절대 못 깬다 — 위력 3만 찍어도 지구→달 관문을 부수게」: 지구 관문은 큰 잔해 × 7.5 (≈300) · 한 판 빔 피해의 120%.
-        //    전엔 × 10 (≈405) 이라 한 방 4로 한 판(빔 60방 = 240) 안에 못 깼다 — 못 깨면 다음 판에 다시 가득 찬다.
-        public const double GateK0 = 7.5, GateRuns0 = 1.2;   // 09-28 사장님 「아슬아슬하게 — 300까지」: ≈100 → ≈300 (위력 3 = 한 방 4, 자동 빔만으론 한 판 240 — 눌러 줘야 깬다)
         public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * Lv("c_double") + Part("dbl"));   // 🛰 처음 뜰 때 「지금 한 판 피해 × GateRuns」로 정한다 (11-09 옛 주석 × 6 을 고침)
         public const double GateRuns = 4;                                     // 👾 11-10 사장님 「관문 체력 대폭 늘리고」 — 1.6 → 4 (주포 한 판 피해 × 4 · HP 바 줄 수도 그만큼)
         /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 주포 세 방 · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
@@ -85,8 +82,6 @@ namespace SalvageRun.Orbit.Sim
         public void DebugHit(Junk d, int dmg) => Hit(d, dmg, 0, true);             // 시험용
         public void DebugBlast(double x, double y) { for (int i = 0; i < 40; i++) DoBlast(x, y, 80); }   // 시험용
         public void DebugKill(Junk d) => Kill(d, 0, 1);                                   // 시험용
-        /// <summary>📰 10-19 신문 조사 — 받침이 있으면 「이」 없으면 「가」 (「보이저 탐사선이(가)」가 그대로 나왔다)</summary>
-        static string Ga(string w) { if (string.IsNullOrEmpty(w)) return "가"; char c = w[w.Length - 1]; return c < 0xAC00 || c > 0xD7A3 || (c - 0xAC00) % 28 == 0 ? "가" : "이"; }
         /// <summary>📰 영어 — 모음으로 시작하는 이름 앞이면 「issued a」 → 「issued an」</summary>
         static string AnFix(string lead, string name) => Loc.En && !string.IsNullOrEmpty(name) && "AEIOU".IndexOf(char.ToUpperInvariant(name[0])) >= 0 && lead.EndsWith(" a ") ? lead.Substring(0, lead.Length - 2) + "an " : lead;
         public void DebugHole(double x, double y) { R.ax = x; R.ay = y; OpenHole(); }   // 시험용 — 그 자리에 블랙홀 (11-09 스킬 미리보기 촬영)

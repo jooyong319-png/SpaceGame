@@ -11,18 +11,18 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         class TutStep { public string who; public Func<string> text; public Func<Rect> hole, hole2; public Action enter; public string face; public bool scare; }
-        string tutId; int tutStep; List<TutStep> tutSteps; Rect tutHoleNow, tutHole2Now, tutBoxNow;
-        Rect tutBayPanel, tutBayInfo, tutTile, tutNext, tutFam; int tutTileK = -1, tutNextK = -1;
+        string tutId; int tutStep; List<TutStep> tutSteps;
+        Rect tutBayPanel, tutBayInfo, tutTile, tutFam; int tutTileK = -1;
 
         Rect TabRect(bool right) { float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4); return new Rect(x, 170, w, 260); }
 
         void TutStart(string id)
         {
             tutId = id; tutStep = 0; tutSteps = new List<TutStep>();
-            tutSteps.Add(new TutStep { who = "go", hole = () => tutTileK >= 0 ? tutTile : tutNextK >= 0 ? tutNext : tutBayPanel,
-                text = () => CardSkills ? Loc.T("금테 추천 카드를 누르면 바로 산다.") : tutTileK >= 0 ? Loc.T("노란 틀이 붙은 칸은 누르면 바로 산다.") : Loc.T("오르브가 모이면 다음 칸에 노란 틀이 붙는다.") });
-            tutSteps.Add(new TutStep { who = "go", hole = () => tutFam, text = () => CardSkills ? Loc.T("투자 가능액은 할부 몫을 남긴 돈이다.") : Loc.T("계열 점수는 3점과 6점과 9점마다 보너스가 붙는다.") });
-            tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => CardSkills ? Loc.T("먼 행성에 닿을수록 탭과 카드가 열린다.") : Loc.T("관문을 깨면 한 줄에 더 많은 칸을 살 수 있다.") });
+            tutSteps.Add(new TutStep { who = "go", hole = () => tutTileK >= 0 ? tutTile : tutBayPanel,
+                text = () => Loc.T("금테 추천 카드를 누르면 바로 산다.") });
+            tutSteps.Add(new TutStep { who = "go", hole = () => tutFam, text = () => Loc.T("투자 가능액은 할부 몫을 남긴 돈이다.") });
+            tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("먼 행성에 닿을수록 탭과 카드가 열린다.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => Loc.T("다 봤으면 오른쪽 탭으로 나가면 된다.") });   // 11-07 증권은 정비고 왼쪽
             tutSteps[0].enter?.Invoke();
         }
@@ -54,7 +54,7 @@ namespace SalvageRun.Orbit
         bool TutSettled => tutId != null && Mathf.Abs(ViewX - RoomX(3)) < 0.01f;
 
         /// <summary>11-04 사장님 「아무 데나 눌러도 넘어가게 · 너무 불편해」 — 튜토리얼 중 마우스는 전부 튜토리얼 몫 · 누르면 다음 (건너뛰기 글자 위면 끝)</summary>
-        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutTalkEnd, tutShown, tutLen, tutStepT;   // 💬 11-07 사장님 「NPC 말하는 방식 통일」 — 대화창처럼 한 글자씩
+        bool tutNextReq, tutSkipReq; Rect tutSkipRect; int tutKeyFrame = -1; string tutTalkKey; float tutShown, tutLen, tutStepT;   // 💬 11-07 사장님 「NPC 말하는 방식 통일」 — 대화창처럼 한 글자씩
         void TutHoldBegin(Event ev)
         {
             if (!TutSettled || !(ev.isMouse || ev.type == EventType.ScrollWheel)) return;
@@ -77,7 +77,6 @@ namespace SalvageRun.Orbit
             if (ev.type == EventType.Repaint) { string tk = tutId + tutStep; if (tk != tutTalkKey) { tutTalkKey = tk; tutShown = 0; tutStepT = Time.unscaledTime; if (s.scare) OrbitSfx.Play("warn", 0.8f); else if (tutStep == 0) { OrbitSfx.Play("unit", 0.75f); OrbitSfx.Play("supply", 0.45f); } else OrbitSfx.Play("pick", 0.5f); } if (tutShown < tutLen) { tutShown += Time.unscaledDeltaTime * 32; TalkBlip(s.who, 0.09f); } }   // 대화창과 같은 빠르기 (초당 32자)   // 🔊 11-08 사장님 「처음 정비소 연출 보여줄 때 사운드」 — 첫 장면은 화음 · 다음 단계는 강조 테가 옮겨 갈 때 짧게
             Rect h = s.hole(); h = new Rect(h.x - 4, h.y - 4, h.width + 8, h.height + 8);
             Rect h2 = s.hole2 != null ? s.hole2() : Rect.zero;
-            tutHoleNow = h; tutHole2Now = h2;
 
             // 어둡게 — 구멍 둘레 네 장
             float top = -oy - 4, bot = RefH + oy + 4;
@@ -99,7 +98,6 @@ namespace SalvageRun.Orbit
             if (box.Overlaps(h)) box.y = 60;
             if (box.Overlaps(h)) box.x = Mathf.Clamp(h.center.x < ox + 480 ? h.xMax + 16 : h.x - bw - 16, 8, vw - bw - 8);
             if (s.scare && !reduceMotion) { float st = Time.unscaledTime - tutStepT; if (st < 0.5f) box.x += Mathf.Sin(st * 70f) * 7f * (1 - st / 0.5f); }   // 😨 처음 0.5초 덜덜
-            tutBoxNow = new Rect(box.x, box.y - 26, box.width, box.height + 26);
             GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.97f); GUI.DrawTexture(box, white); Frame(box, c, 2); GUI.color = Color.white;
             var face = s.face != null ? (Resources.Load<Texture2D>(s.face) ?? DlgFace(w, 0)) : DlgFace(w, 0);
             if (face != null) GUI.DrawTexture(new Rect(box.x + 10, box.y + 12, 72, 72), face);

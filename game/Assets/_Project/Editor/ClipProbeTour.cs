@@ -159,14 +159,14 @@ namespace SalvageRun.EditorTools
 
         static void Close(SweepGame g)
         {
-            var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.TestOpen("front", false); h.TestBuyAsk(-1);
-            h.TestTip = -1; h.testShopTip = -1; g.sim.M.careerOpen = false; h.lobby = false; foreach (var tf in new[] { "dlg:bay", "dlg:stock", "tour:done" }) if (!g.sim.M.flags.Contains(tf)) g.sim.M.flags.Add(tf);   // 11-04 첫 입장 튜토리얼이 뜨면 검사 화면을 가린다
+            var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.TestOpen("front", false);
+            g.sim.M.careerOpen = false; h.lobby = false; foreach (var tf in new[] { "dlg:bay", "dlg:stock", "tour:done" }) if (!g.sim.M.flags.Contains(tf)) g.sim.M.flags.Add(tf);   // 11-04 첫 입장 튜토리얼이 뜨면 검사 화면을 가린다
         }
 
         static void Build()
         {
             acts = new List<System.Action<SweepGame>>();
-            string[] scenes = { "pro", "pro2", "re1", "re2", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "ev4b", "gate", "chain", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12" };
+            string[] scenes = { "pro", "pro2", "re1", "re2", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "ev4b", "gate", "chain", "b3" };   // 11-21 옛 청구서 장면 b1 · b2 · b4~b12 는 대사 표에 없어 뺐다
             for (int lang = 0; lang < 2; lang++)
             {
                 int L = lang;
@@ -180,22 +180,18 @@ namespace SalvageRun.EditorTools
                 });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestSettings(); });
                 acts.Add(g => { Close(g); g.hud.flow = 3; });
-                for (int k = 0; k < 400; k++) { int kk = k; acts.Add(g => { g.hud.flow = 3; g.hud.TestTip = kk < g.hud.TileCount ? kk : -1; }); }
-                // 🛠 10-10 배마다 바뀌는 세 칸(위력 · 범위 · 증폭) 설명 — 검사는 타고 있는 배 하나로만 돌았다
+                // 🛠 10-10 배마다 바뀌는 세 칸(위력 · 범위 · 증폭) — 앞 칸을 사 둔 채 배마다 스킬 창 (11-21 옛 트리 칸 설명 400장 · TestTip 은 옛 트리와 함께 뺌)
                 for (int sh = 0; sh < SweepSim.Ships.Length; sh++)
-                    foreach (var nid in new[] { "c_pow", "c_rad", "c_spd" })
-                    {
-                        int ss = sh; string id = nid;
-                        acts.Add(g => { foreach (var pid in new[] { "c_pow", "c_rad" }) { int pi = SweepSim.NodeAt(pid); if (g.sim.S.lv[pi] < 1) g.sim.S.lv[pi] = 1; } g.sim.M.shipsOwned |= 1 << ss; g.sim.M.ship = ss; g.hud.flow = 3; g.hud.TestTip = g.hud.TileOf(id); });   // 앞 칸을 사 둬야 범위 · 증폭 칸이 보인다
-                        acts.Add(g => { });
-                    }
-                acts.Add(g => { g.sim.M.ship = 0; g.hud.TestTip = -1; });
+                {
+                    int ss = sh;
+                    acts.Add(g => { foreach (var pid in new[] { "c_pow", "c_rad" }) { int pi = SweepSim.NodeAt(pid); if (g.sim.S.lv[pi] < 1) g.sim.S.lv[pi] = 1; } g.sim.M.shipsOwned |= 1 << ss; g.sim.M.ship = ss; g.hud.flow = 3; });
+                    acts.Add(g => { });
+                }
+                acts.Add(g => { g.sim.M.ship = 0; });
                 acts.Add(g => { Close(g); g.sim.S.merchant = true; g.hud.flow = 2; }); acts.Add(g => { });   // 🧳 조종실 상인 띠
                 acts.Add(g => { Close(g); g.sim.S.merchant = false; g.hud.flow = 2; }); acts.Add(g => { });   // 🛒 10-10 밤 평소 가게(상인 없는 날) — 조종실 탭 · 가게 머리
                 acts.Add(g => { Close(g); g.sim.S.merchant = false; g.hud.flow = 5; }); acts.Add(g => { });
-                acts.Add(g => { Close(g); g.sim.S.merchant = true; g.hud.flow = 5; });
-                for (int k = 0; k < 6; k++) { int kk = k; acts.Add(g => { g.hud.flow = 5; g.hud.testShopTip = kk; }); }
-                acts.Add(g => { g.hud.testShopTip = -1; g.hud.TestBuyAsk(0); });
+                acts.Add(g => { Close(g); g.sim.S.merchant = true; g.hud.flow = 5; }); acts.Add(g => { });
                 for (int s = 0; s < SweepSim.Ships.Length; s++) { int ss = s; acts.Add(g => { Close(g); g.sim.M.careerOpen = true; g.hud.TestHangar(0, ss); }); }
                 acts.Add(g => { g.sim.M.careerOpen = true; g.hud.TestHangar(1, 0); });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(3); }); acts.Add(g => { });   // 🎟 10-16 미리보기 · 넘기기 화면
@@ -222,7 +218,7 @@ namespace SalvageRun.EditorTools
                 for (int e = 0; e < 4; e++) { int ee = e; acts.Add(g => { Close(g); g.hud.TestEnd(ee); }); }
                 acts.Add(g => g.hud.TestEnd(-1));
                 // 📻 무전 — 모든 줄을 다 찍힌 채로
-                for (int q = 0; q < 16; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestRadio(qq); }); }
+                for (int q = 0; q < 4; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestRadio(qq); }); }   // 무전 줄 · 연체 둘 · 파산 (TestRadioCount)
                 // 🚀 출동 — 위 줄 · 계기 · 행성 이벤트 안내 전부 · 그다음 결산
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.sim.S.overdue = false; g.hud.Go(); });
                 for (int q = 0; q < 30; q++) acts.Add(g => { if (!g.sim.R.over && g.sim.R.fuel < 8) g.sim.R.fuel = 20; });

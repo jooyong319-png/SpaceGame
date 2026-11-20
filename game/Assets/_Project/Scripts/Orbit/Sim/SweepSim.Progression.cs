@@ -300,7 +300,6 @@ namespace SalvageRun.Orbit.Sim
             for (int z = 0; z < plan.Length; z++) if (lv < plan[z]) return z;
             return LastRank;
         }
-        public static bool LevelPlanned(int i) => LevelPlan.ContainsKey(Nodes[i].id);
         static int LevelStart(int i, int z) => z <= 0 || !LevelPlan.TryGetValue(Nodes[i].id, out var plan) ? 0 : plan[Math.Min(z, plan.Length) - 1];
         // 🪙 11-13 칸 무게 — 판당 벌이 대비 상대 값 (전 weight 그대로) · 단계 칸 한 단계는 .4 × 1.3^(이 행성 몫 안 몇 번째)
         static double TileWeight(int i, int j)
@@ -342,7 +341,6 @@ namespace SalvageRun.Orbit.Sim
             }
             return Math.Max(1, zoneWeight[Math.Max(0, Math.Min(EndlessZone, z))]);
         }
-        public static double ZoneWeightOf(int z) => ZoneWeight(z);   // 봇 · 시험용
         public bool ProgressionLocked(int i) => EndlessNode(i) ? !M.endless && !InterRepeatOpen(i) : NextZone(i)>ZoneOpen || FormBillLocked(i);
         /// <summary>11-18 H 성간에 닿으면 무한 궤도 반복 강화 둘(✦ 과충전 포신 · ✦ 시세 조작)을 연다 — 마지막 청구서까지 살 것이 남게 (전: 마지막 구매 뒤 완납까지 무구매 P50 5.6분)</summary>
         public static readonly HashSet<string> InterRepeat = new HashSet<string> { "m_claw", "m_val" };

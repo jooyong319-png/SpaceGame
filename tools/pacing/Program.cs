@@ -16,7 +16,6 @@ static class Program
     const double Dt = 0.05;
 
     // 🔫 10-10 무기 8개가 무기고에서 바로 뻗는다 — 사람처럼 무기는 둘까지만 골라 판다 (싼 것부터 다 사면 돈이 흩어진다)
-    public static readonly string[] GateDmgNodes = { "c_pow", "c_spd", "c_crit", "c_double", "m2_pow", "m_claw", "k_claw", "i_claw" };
     static bool BotWeaponOk(SweepSim sim, int i)
     {
         var id = SweepSim.Nodes[i].id;
@@ -317,7 +316,7 @@ static class Program
             bool formWas = sim.FormChosen;   // 🔫 11-15 이번 판을 형태 들고 나갔나
             double earnBase = sim.S.runAvg;
             sim.StartRun();
-            var R = sim.R; int dropId0 = sim.S.gearNextId, dropBag0 = sim.S.gear.Count + sim.S.gearInbox.Count;
+            var R = sim.R; int dropId0 = sim.S.gearNextId;
             double pw0 = sim.Pow / (SweepSim.Types[SweepSim.Sat].hp * SweepSim.RankHp[Math.Min(SweepSim.RankHp.Length - 1, sim.Frontier)] * SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].hp);   // 🪨 11-15 주포 한 방 ÷ 최전선 위성 잔해 체력
             int hb = Math.Min(SweepSim.PlanetCount, sim.S.bill);
             bool gateRun = sim.GateJunk != null && sim.GateReady && !sim.S.overdue && sim.S.billDue >= 3 && (Environment.GetEnvironmentVariable("OLDGATE") == "1" ? rng.NextDouble() < (Hand.On ? Hand.GateAim[hb] : 0.35) : lastMain * 0.9 >= (sim.GateMulti ? sim.GateMax1 : sim.GateMax));   // 🛰 11-08 사장님 「깰 수 있는지 판단도 못하고」 — 지난 판 주포 피해로 한 판에 깰 수 있을 때만 (OLDGATE=1 이면 예전 확률)   // 🖱 사장님이 관문을 노린 비율   // 🛰 청구서 기한이 넉넉할 때 가끔 관문만 노린다   // 🛰 사람처럼 — 트리에서 한도까지 다 샀고 청구서가 급하지 않으면 관문만 노린다

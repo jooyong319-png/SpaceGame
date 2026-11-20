@@ -254,7 +254,6 @@ namespace SalvageRun.Orbit
             big.normal.textColor = Color.Lerp(Color.white, new Color(1f, 0.87f, 0.58f), Mathf.Clamp01(game.creditPulse * 2));
             float x0 = x;
             big.normal.textColor = Color.white; big.fontSize = 20;
-            if (sim.Trial) Item(Loc.T("시험 사격"), "<color=#ffdf95>" + TrialName() + "</color>  <color=#8a93a3>" + Mathf.CeilToInt((float)R.fuel) + Loc.T("초") + "</color>", label);   // 🎯 11-09 시험 사격 중
             if (R.clean)
             {
                 Item(Loc.T("궤도 청소율"), Mathf.Min(100, Mathf.FloorToInt(100f * Mathf.Max((float)R.cleanKills / R.cleanGoal, 1f - (float)(R.fuel / System.Math.Max(1e-6, R.max))))) + "%", big);   // 10-20 8000개 기준이라 판 내내 0% → 끝에 100% (연료가 다하면 늘 성공) — 쓴 연료만큼도 차오르게

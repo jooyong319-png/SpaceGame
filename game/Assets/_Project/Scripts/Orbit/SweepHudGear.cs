@@ -118,7 +118,6 @@ namespace SalvageRun.Orbit
         static string GPlanet(GearItem it) => SweepSim.ZoneName[Mathf.Clamp(it.level - 1, 0, SweepSim.ZoneName.Length - 1)];
         static bool GIsWeapon(GearItem it) => it.kind < SweepSim.GearPartFirst;
         static bool GInTab(GearItem it, int t) => t == 0 ? it.kind < SweepSim.GearSubFirst : t == 1 ? it.kind >= SweepSim.GearSubFirst && it.kind < SweepSim.GearPartFirst : it.kind == SweepSim.GearPartFirst + t - 2;
-        static int GTabOf(GearItem it) => it.kind < SweepSim.GearSubFirst ? 0 : it.kind < SweepSim.GearPartFirst ? 1 : 2 + it.kind - SweepSim.GearPartFirst;
         static readonly string[] GPartKey = { "dmg", "rad", "fuel", "val", "wproc" };
         static readonly double[] GPartK = { 0.06, 0.05, 1.5, 0.06, 0.04 };
         double GPowV(GearItem it) => it == null ? 0 : GIsWeapon(it) ? System.Math.Round(sim.GearBase(it) * 100) : GPartK[it.kind - SweepSim.GearPartFirst] * sim.GearBase(it);

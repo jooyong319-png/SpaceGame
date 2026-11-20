@@ -5,8 +5,6 @@ using SalvageRun.Orbit.Sim;
 //    옛 저장 모양: 사장님처럼 케레스가 최전선 · 정비 칸 미구매 · 청구서 남은 금액이 저장된 것 → 불러오기 → 막힘 없음
 static class BalMigrationChecks
 {
-    static readonly double[] Pre1K = { 1.30719, 3.26797, 40.305, 128.999, 217.9, 285.9, 448.2, 576.7, 974.8, 1200, 1568.6, 2240.9, 6464.2, 58357, 142603 };   // 1차 전 BillK
-    static readonly double[] Bal2K = { 1.30719, 3.26797, 40.305, 128.999, 217.9, 285.9, 448.2, 576.7, 1267, 1560, 2039, 2913, 8403, 75864, 185384 };   // 2차 BillK (11-15 3차 전)
     static int Bits(params int[] orbits) { int p = 0; foreach (int o in orbits) p |= 1 << o; return p; }
     static SweepState Old(int bill, int planets, int balV)
     {

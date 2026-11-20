@@ -216,7 +216,6 @@ namespace SalvageRun.Orbit
         static Texture2D coreTex;
         /// <summary>🔮 11-07 코어 아이콘 (가게 「양자 코어」 그림) — 「코어 N」 글자 대신</summary>
         void CoreIco(float x, float y, float s = 18) { if (coreTex == null) { coreTex = Resources.Load<Texture2D>("shop/key"); if (coreTex != null) coreTex.filterMode = FilterMode.Point; } if (coreTex != null) { var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x, y, s, s), coreTex); GUI.color = c; } }
-        void CoreBox(Rect kr, int n) { string t = "<size=13><b><color=#d8ccff>" + n + "</color></b></size>"; float tw = center.CalcSize(new GUIContent(t)).x, x0 = kr.center.x - (tw + 22) / 2; CoreIco(x0, kr.center.y - 10, 20); Lbl(new Rect(x0 + 22, kr.y, tw + 4, kr.height), t, center); }
         static Texture2D loanSlipTex; int slipSeen = -1; float slipAt = -9;
         void LoanSlips()
         {

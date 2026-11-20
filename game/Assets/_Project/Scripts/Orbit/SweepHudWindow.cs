@@ -9,52 +9,12 @@ namespace SalvageRun.Orbit
     {
         const float ZoomLen = 0.8f;
         float zoomInT, zoomOutT;
-        static Texture2D runFrameTex; static int runFrameShip = -1;
 
         static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); }
         Vector2 WinCenter => new Vector2(ox + 480, 190);                       // 조종실 창 가운데 (WinPoly)
 
         void ZoomAt(float sc) { var m = GUI.matrix; Vector3 p = m.MultiplyPoint3x4(WinCenter); GUI.matrix = Matrix4x4.Translate(p) * Matrix4x4.Scale(new Vector3(sc, sc, 1)) * Matrix4x4.Translate(-p) * m; }   // 창 가운데(화면 좌표)를 기준으로 키움
-        /// <summary>출동 창틀 그림 — 960x600 에 위 테 · 좌우 기둥 · 모서리 꺾쇠 · 리벳 (배 테마 색)</summary>
-        void BuildRunFrame()
-        {
-            const int W = 960, H = 600; var t = Th;
-            runFrameTex = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-            var px = new Color32[W * H]; var clear = new Color32(0, 0, 0, 0);
-            Vector2[] top = { new Vector2(0, 0), new Vector2(W, 0), new Vector2(W - 34, 11), new Vector2(34, 11) };
-            Vector2[] lp = { new Vector2(0, 0), new Vector2(30, 0), new Vector2(15, 548), new Vector2(0, 548) };
-            Vector2[] rp = { new Vector2(W, 0), new Vector2(W - 30, 0), new Vector2(W - 15, 548), new Vector2(W, 548) };
-            Vector2[] lb = { new Vector2(28, 10), new Vector2(76, 10), new Vector2(28, 52), new Vector2(28, 52) };
-            Vector2[] rb = { new Vector2(W - 28, 10), new Vector2(W - 76, 10), new Vector2(W - 28, 52), new Vector2(W - 28, 52) };
-            for (int y = 0; y < H; y++)
-                for (int x = 0; x < W; x++)
-                {
-                    float fx = x + 0.5f, fy = H - 1 - y + 0.5f;                   // 텍스처는 아래가 0 — GUI 좌표(위가 0)로
-                    Color32 c = clear;
-                    bool inTop = InQuad(top, fx, fy), inL = InQuad(lp, fx, fy), inR = InQuad(rp, fx, fy), inB = InQuad(lb, fx, fy) || InQuad(rb, fx, fy);
-                    if (inTop || inL || inR || inB)
-                    {
-                        c = t.rim;                                                 // 테마 테 색 (plate 는 우주에 묻힌다)
-                        bool edgeIn = inTop && !InQuad(top, fx, fy - 2) || inL && !InQuad(lp, fx + 2, fy) || inR && !InQuad(rp, fx - 2, fy) || inB && !(InQuad(lb, fx + 2, fy + 2) || InQuad(rb, fx - 2, fy + 2));
-                        if (edgeIn) c = Color32.Lerp(t.edge, new Color32(255, 255, 255, 255), 0.25f);                                   // 창 쪽 가장자리 — 밝은 테
-                        else if ((inL || inR) && ((int)fy % 120 < 4) && Mathf.Abs(inL ? fx - 9 : fx - (W - 9)) < 2.2f) c = (Color32)t.rivet;   // 기둥 리벳
-                        else if ((inL && fx < 5) || (inR && fx > W - 5) || inTop && fy < 3) c = t.plate;   // 바깥쪽 어두운 띠
-                    }
-                    px[y * W + x] = c;
-                }
-            runFrameTex.SetPixels32(px); runFrameTex.Apply();
-        }
 
-        /// <summary>🪟 출동 · 결산 중 창틀 (계기판 위까지)</summary>
-        void RunFrame()
-        {
-            if (runFrameTex == null || runFrameShip != sim.Ship) { runFrameShip = sim.Ship; BuildRunFrame(); }
-            float a = zoomInT > 0 ? 1 - Mathf.Clamp01(zoomInT / ZoomLen) : 1;
-            GUI.color = new Color(1, 1, 1, Mathf.Lerp(0.3f, 1f, a)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), runFrameTex);
-            GUI.color = new Color(0.8f, 0.9f, 1f, 0.05f * a);                    // 유리 반사 — 모서리에만 옅게
-            for (int i = 0; i < 6; i++) GUI.DrawTexture(new Rect(44 + i * 6, 16 + i * 10, 64 - i * 9, 10), white);
-            GUI.color = Color.white;
-        }
 
         /// <summary>🪟 줌 인 — 출동 직후 조종실 그림이 창 가운데로 커지다가(0~0.6) 짧게 어두워졌다(0.6~0.75) 밝아지며 출동 화면 (조종실 그림은 색을 제가 칠해서 알파로 흐리게 못 한다 · GPT)</summary>
         void ZoomInCockpit()

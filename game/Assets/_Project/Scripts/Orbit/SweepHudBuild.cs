@@ -21,59 +21,8 @@ namespace SalvageRun.Orbit
             return f >= 0 && f < famTex.Length ? famTex[f] : null;
         }
         static string FamHex(int f) => ColorUtility.ToHtmlStringRGB(FamCol[f]);
-        static string Pts(int n) => Loc.En ? n + (n == 1 ? " pt" : " pts") : n + "점";       // 10-10 「단계」는 다른 곳에서 빈칸으로 번역돼 있어 따로
         static string TierTxt(int t) => Loc.En ? "Tier " + t : t + "단계";
 
-
-        /// <summary>🧬 11-08 시안 A — 트리 위에 떠 있는 작은 반투명 카드: 아이콘 · 이름 · 점수 · 막대 (보너스 설명은 칸 말풍선 · 단계 알림으로)</summary>
-        void FamMini(Rect r)
-        {
-            var p = sim.FamPoints();
-            GUI.color = new Color(0f, 0f, 0f, 0.35f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 4, r.width, r.height), white);
-            GUI.color = new Color(0.043f, 0.07f, 0.125f, 0.86f); GUI.DrawTexture(r, white); Frame(r, new Color(0.17f, 0.24f, 0.36f), 1); GUI.color = Color.white;
-            Lbl(new Rect(r.x + 10, r.y + 4, 80, 20), "<size=14><color=#e8f1fb>" + Loc.T("계열") + "</color></size>", label);
-            var order = new int[SweepSim.FamCount]; for (int i = 0; i < order.Length; i++) order[i] = i;
-            System.Array.Sort(order, (a, b) => p[b] != p[a] ? p[b].CompareTo(p[a]) : a.CompareTo(b));
-            float y = r.y + 26; int hov = -1; float hovY = 0; var mp = Event.current.mousePosition;
-            foreach (int f in order)
-            {
-                if (new Rect(r.x, y - 3, r.width, 27).Contains(mp)) { hov = f; hovY = y - 3; GUI.color = new Color(1, 1, 1, 0.06f); GUI.DrawTexture(new Rect(r.x + 2, y - 3, r.width - 4, 27), white); GUI.color = Color.white; }   // 🧬 11-08 마우스 올린 줄
-                int tier = SweepSim.TierOf(p[f]); var c = FamCol[f]; var ic = FamIcon(f);
-                GUI.color = p[f] > 0 ? Color.white : new Color(1, 1, 1, 0.45f);
-                if (ic != null) GUI.DrawTexture(new Rect(r.x + 8, y, 16, 16), ic, ScaleMode.ScaleToFit); else { GUI.color = c; GUI.DrawTexture(new Rect(r.x + 11, y + 3, 10, 10), texDisc); }
-                GUI.color = Color.white;
-                Lbl(new Rect(r.x + 28, y - 1, r.width - 70, 18), Fit("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color>", 12, r.width - 70, label, 9), label);
-                Lbl(new Rect(r.x + 10, y - 1, r.width - 20, 18), "<size=12><color=" + (tier > 0 ? "#ffdf95" : "#6f7a8c") + ">" + Pts(p[f]) + "</color></size>", cost);
-                float bx = r.x + 28, bw = r.width - 38, k = Mathf.Clamp01(p[f] / 9f);
-                GUI.color = new Color(0.1f, 0.14f, 0.21f); GUI.DrawTexture(new Rect(bx, y + 18, bw, 3), white);
-                GUI.color = c; GUI.DrawTexture(new Rect(bx, y + 18, bw * k, 3), white);
-                GUI.color = new Color(1, 1, 1, 0.5f); for (int m = 1; m <= 2; m++) GUI.DrawTexture(new Rect(bx + bw * m / 3f - 1, y + 17, 1, 5), white);
-                GUI.color = Color.white;
-                y += 27;
-            }
-            if (testFamHover >= 0 && hov < 0) { hov = testFamHover; hovY = r.y + 23 + System.Array.IndexOf(order, hov) * 27; }   // 에디터 시험용
-            if (hov >= 0) FamTip(new Vector2(r.xMax + 8, hovY), hov, p[hov]);
-        }
-
-        /// <summary>🧬 11-08 사장님 「계열 부분 속성별로 마우스 오버하면 어떤 효과인지」 — 3 · 6 · 9점 보너스 · 받은 단계는 밝게</summary>
-        public int testFamHover = -1;
-        void FamTip(Vector2 at, int f, int pts)
-        {
-            int tier = SweepSim.TierOf(pts); float w = 320, h = 34 + 3 * 22;
-            var b = new Rect(at.x, Mathf.Min(at.y, RefH - h - 8), w, h);
-            GUI.color = new Color(0f, 0f, 0f, 0.4f); GUI.DrawTexture(new Rect(b.x + 3, b.y + 4, w, h), white);
-            GUI.color = new Color(0.04f, 0.06f, 0.11f, 0.97f); GUI.DrawTexture(b, white); Frame(b, FamCol[f], 1); GUI.color = Color.white;
-            var ic = FamIcon(f); if (ic != null) GUI.DrawTexture(new Rect(b.x + 10, b.y + 8, 18, 18), ic, ScaleMode.ScaleToFit);
-            Lbl(new Rect(b.x + 34, b.y + 7, w - 44, 20), "<size=14><color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color></size>", label);
-            Lbl(new Rect(b.x + 10, b.y + 8, w - 20, 18), "<size=11><color=" + (tier > 0 ? "#ffdf95" : "#8a93a3") + ">" + Pts(pts) + "</color></size>", cost);
-            for (int t = 0; t < 3; t++)
-            {
-                bool got = tier > t; float yy = b.y + 32 + t * 22;
-                string head = "<color=" + (got ? "#ffdf95" : "#6f7a8c") + ">" + Pts(SweepSim.FamStep[t]) + "</color>  ";
-                string body = "<color=" + (got ? "#e8f1fb" : "#8a93a3") + ">" + SweepSim.FamBonus[f][t] + "</color>";
-                Lbl(new Rect(b.x + 12, yy, w - 24, 20), Fit("<size=12>" + head + body + "</size>", 12, w - 24, label, 9), label);
-            }
-        }
 
         /// <summary>칸 · 부품 · 배에 붙는 작은 계열 딱지</summary>
         void FamChip(Rect r, int f, string tail = null)
