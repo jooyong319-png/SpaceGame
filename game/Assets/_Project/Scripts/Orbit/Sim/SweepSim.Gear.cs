@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public static bool GearEnabled = true;
-        public static double[] GearFormK = { 2, 1, 0.9, 1, 0.9, 0.3 };   // 11-20 주포 장비 종류별 위력 (작살 · 전격 · 미사일 · 서리 · 분열 · 레이저) · 균형 절 16씨앗 (전 1 · 0.5 · 0.45 · 1 · 0.7 · 0.3 은 드롭 홍수 · 분해 돈 고리 상태에서 맞춘 값)
+        public static double[] GearFormK = { 2, 1, 0.7, 1, 0.55, 0.3 };   // 11-20 주포 장비 종류별 위력 (작살 · 전격 · 미사일 · 서리 · 분열 · 레이저) · 미사일과 분열의 후반 파산율 보정
         public static double GearPriceK = 1, GearLevelK = 0.08, GearEnhanceK = 0.06;   // 11-20 장비 돈 · 위력 손잡이 (봇 측정용)
         public static int GearDropMax = 1; public static double GearGateDrop = 0.08, GearVaultDrop = 0.02;   // 11-20 판 안 드롭 (관문 격파 · 금고 위성)
         public static int GearLegendFrom = 11;   // 11-20 무작위 등급(상자 · 보상 · 드롭)에서 전설은 최전선 행성 순위가 이만큼 된 뒤부터 (전엔 천장 게이지만 쌓임 · 후반 도파민)
