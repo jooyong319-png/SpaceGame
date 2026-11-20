@@ -48,6 +48,8 @@ namespace SalvageRun.Orbit.Sim
             }
             if (s == null || s.version != 22) { S = new SweepState(); S.startedAt = M.playSeconds; if (M.company <= 1) S.billDue = FirstBillDue; }   // 11-18 B 첫 회사 첫 청구서 기한 5 → 9판 (형태 전 빔이 약해 지구에서 더 머무름 · 달 6~8분)
             else S = s;
+            bool legacyGear = S.gearV <= 0;
+            double cashBeforeGearMigration = S.cash;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
             if (S.layout < 2 && S.lv != null && (S.lv.Length == 126 || S.lv.Length == 130))
@@ -78,8 +80,16 @@ namespace SalvageRun.Orbit.Sim
             BillsMigrate(paidOldBills);     // 🧾 11-19 청구서 15장 → 우주선 할부 6장 (SweepSim.Bills.cs) — 실제 납부 장수는 행성 확장 전 값
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             ShopMigrate();   // 🧳 11-15 옛 저장 가게 정리 · 빈 진열 채우기 (SweepSim.Shop.cs)
-            GearMigrate();
             if (M.news.Count == 0) AddNews("first_run");
+            GearMigrate();
+            if (legacyGear && S.cash - cashBeforeGearMigration > Math.Max(0, BillFull))
+            {
+                double refund = Math.Max(0, BillFull);
+                S.cash = cashBeforeGearMigration + refund;
+                string amount = KFmt(refund);
+                AddNews(null, Loc.T("장비 변환 환급 +") + amount, Loc.T("변환 환급 +") + amount);
+                Emit(SwEv.Pop, EX, EY - 100, 0, 4, Loc.T("변환 환급 +") + amount);
+            }
             if (S.inRun)
             {   // 🔌 10-31 출동 중에 꺼졌다 — 그 판은 끝난 것으로: 기한 한 판 · 깬 관문의 항로 (같은 관문을 또 깨면 보상이 두 번이었다)
                 S.inRun = false;

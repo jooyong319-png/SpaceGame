@@ -71,6 +71,15 @@ static class GearChecks
         var migrated = new SweepSim(oldState, null, 515);
         int count = migrated.S.gear.Count; var again = new SweepSim(migrated.S, migrated.M, 515);
         if (migrated.S.gearV != 1 || !migrated.WeaponOwned(1) || migrated.GearSub(1)?.enhance != 2 || migrated.S.cash <= 0 || again.S.gear.Count != count) fail("옛 저장 강화·환급·중복 지급");
+        var formState = new SweepState(); formState.cash = 50;
+        formState.lv[SweepSim.NodeAt("f_frost")] = 1; formState.lv[SweepSim.NodeAt("ff_a")] = 3;
+        formState.lv[SweepSim.NodeAt("ff_b")] = 1; formState.lv[SweepSim.NodeAt("ff_c")] = 1; formState.lv[SweepSim.NodeAt("ff_x")] = 1;
+        var formMoved = new SweepSim(formState, null, 515);
+        double cappedCash = 50 + formMoved.BillFull;
+        if (formMoved.GearMain?.kind != 3 || formMoved.GearMain.rarity != 3 || formMoved.GearMain.enhance != 8) fail("옛 주포 형태·강화·각성 이전");
+        if (Math.Abs(formMoved.S.cash - cappedCash) > 1e-6 || !formMoved.M.news.Exists(n => n.head.StartsWith("장비 변환 환급 +") && n.head.EndsWith(formMoved.BillFull.ToString("0")))) fail("옛 스킬 환급 상한·기사");
+        var formAgain = new SweepSim(formMoved.S, formMoved.M, 515);
+        if (formAgain.S.cash != formMoved.S.cash || formAgain.GearMain?.rarity != 3 || formAgain.GearMain.enhance != 8) fail("주포 이전 재불러오기");
         var c = new SweepSim(null, null, 733); c.S.planets |= 1 << SweepSim.OrbitOrder[1] | 1 << SweepSim.OrbitOrder[2];
         var weak = c.GearCreate(7, 0, 1); var strong = c.GearCreate(7, 2, 9); c.GearReceive(weak); c.GearReceive(strong); c.GearEquip(weak.id, 1);
         weak.enhance = 7;

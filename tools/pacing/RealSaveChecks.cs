@@ -64,6 +64,7 @@ static class RealSaveChecks
     static void CheckGear(SweepState before, SweepSim sim, List<string> failures)
     {
         int oldForm = 0;
+        if ((before.lv?.Length ?? 0) <= SweepSim.NodeAt(SweepSim.FormNode[2])) Console.WriteLine("원본 주포 형태 노드 없음: 레벨 배열 " + before.lv?.Length + "칸");
         for (int k = 2; k < SweepSim.FormNode.Length; k++) if (Level(before, SweepSim.FormNode[k]) > 0) { oldForm = k; break; }
         int expectedKind = Math.Max(0, oldForm - 2);
         Check(sim.GearMain?.kind == expectedKind, "주포 형태", failures);
@@ -144,6 +145,7 @@ static class RealSaveChecks
                 double refund = sim.S.cash - oldCash;
                 Row(name, "변환", sim, refund);
                 Check(sim.S.cash >= oldCash, "돈 감소", failures);
+                if (before.gearV == 0) Check(refund <= sim.BillFull + Math.Max(1, sim.BillFull * 1e-9), "변환 환급 상한", failures);
                 Check(sim.Frontier >= (oldPlanetMap ? SweepSim.NewRankOf(oldFrontier) : oldFrontier) && (sim.S.planets & oldPlanets) == oldPlanets, "행성 진행 감소", failures);
                 Check(sim.S.gateDown >= oldGate || sim.S.gateDownAt != before.gateDownAt, "관문 진행 감소", failures);
                 Check(sim.S.gearV == 1 && sim.GearMain != null, "주포 변환 실패", failures);
