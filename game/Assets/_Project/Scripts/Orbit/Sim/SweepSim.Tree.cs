@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public bool BuyTile(int i)
         {
-            if (S.gearV > 0 && GearMovedNode(Nodes[i].id)) return false;
+            if (GearMovedNode(Nodes[i].id)) return false;   // 형태 · 보조 무기 칸은 장비로 옮김
             if (!R.over || State(i) != NodeSt.Can) return false;
             double paid = TileCost(i); S.cash -= paid; S.lv[i] = PurchaseLevel(i); infN = -1; SkMarkDirty();
             var id = Nodes[i].id;
@@ -117,7 +117,7 @@ namespace SalvageRun.Orbit.Sim
         public NodeSt State(int i)
         {
             var n = Nodes[i];
-            if (S.gearV > 0 && GearMovedNode(n.id)) return NodeSt.Locked;
+            if (GearMovedNode(n.id)) return NodeSt.Locked;
             if (Retired(i)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
             if (Ring4(n.id) && Lv("p_jup") <= 0) return NodeSt.Locked;           // ✦ 외행성 면허 = 목성 항로
@@ -138,21 +138,13 @@ namespace SalvageRun.Orbit.Sim
         // 🔫 11-13 C안 — 주포는 늘 자람(t_main 늘 보유) · 보조 무기는 행성마다 하나씩 열리고 3개까지. 두 갈래 잠금 · 강화 방향 고르기는 없앰
         public static bool IsGeneralCombat(string id) => id != "c_find" && id != "w_hub" && Nodes[NodeIx[id]].branch == "arm";   // 보조 무기 쪽 칸 (무기고 아래 · 분류용)
         public bool MainChosen => true;   // 🔫 주포 강화는 늘 열림 (옛 저장 · 보조 무기를 고른 회사도)
-        public bool GeneralChosen { get { if (S.gearV > 0 && OwnedWeapons > 0 || S.genPick) return true; for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
+        public bool GeneralChosen { get { if (OwnedWeapons > 0 || S.genPick) return true; for (int k = 0; k < NodeCount; k++) if (S.lv[k] > 0 && IsGeneralCombat(Nodes[k].id)) return true; return false; } }
         public bool TreeLocked(int i) { var id = Nodes[i].id; if (IsForm(id)) return FormChosen && S.lv[i] <= 0; if (id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo") return !AwkOwned; if (id.StartsWith("m3_")) return !FormChosen; return false; }   // 🔫 후기 칸(m3_)은 형태를 고른 뒤
         /// <summary>🔫 잠긴 까닭 한 줄 (TreeLocked 칸)</summary>
         public string TreeLockWhy(int i) { var id = Nodes[i].id; if (IsForm(id)) return Loc.T("주포 형태 선택 완료 · 다른 형태 잠김"); if (id == "m3_awk" || id == "m3_core" || id == "mg_omen" || id == "mg_echo") return Loc.T("형태 각성 칸 구매 후 해금"); return Loc.T("주포 형태 선택 후 해금"); }
         /// <summary>옛 저장 호환 — 강화 방향 고르기는 없앰 (늘 거짓)</summary>
         public bool BranchOpen => false;
         public bool PickGeneral() => false;   // 옛 호출 호환 — 보조 무기는 이제 고르지 않아도 열림
-        /// <summary>🔫 t_main 을 늘 보유로 — 새 회사 · 옛 저장(보조 무기를 고른 회사 포함). 옛 배를 산 저장은 그 형태를 공짜로 (11-08 규칙 그대로)</summary>
-        void GrantMainGun()
-        {
-            if (!NodeIx.TryGetValue("t_main", out int tm)) return;
-            if (S.lv[tm] >= 1) return;
-            S.lv[tm] = 1;
-            if (!FormChosen && OldShip >= 2 && OldShip < FormNode.Length && FormNode[OldShip] != null) S.lv[NodeIx[FormNode[OldShip]]] = 1;   // 🔫 11-08 옛 저장에서 산 배 — 그 형태를 공짜로
-        }
         public bool AnyWeapon { get { for (int w = 1; w < WeaponNode.Length; w++) if (WeaponOwned(w)) return true; return false; } }
 
     }

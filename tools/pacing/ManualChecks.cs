@@ -8,7 +8,8 @@ static class ManualChecks
     static SweepSim Mk(int seed, params string[] lv3)
     {
         var sim = new SweepSim(null, null, seed); sim.S.planets = SweepSim.AllPlanets; sim.S.orbit = 2; sim.S.cash = 1e6;
-        foreach (var id in new[] { "v_volley", "w_orb", "w_whip", "d_n" }) { int k = SweepSim.NodeAt(id); if (k >= 0) sim.S.lv[k] = 1; }
+        foreach (var id in new[] { "v_volley", "d_n" }) { int k = SweepSim.NodeAt(id); if (k >= 0) sim.S.lv[k] = 1; }
+        GearKit.Weapon(sim, "w_orb"); GearKit.Weapon(sim, "w_whip");   // 11-21 보조 무기는 장비로
         foreach (var id in lv3) sim.S.lv[SweepSim.NodeAt(id)] = 3;   // 🖱 11-14 손 조작 연계 칸
         sim.StartRun(); sim.R.fuel = sim.R.max = 60; sim.VolleyManual = true;
         for (int t = 0; t < 60; t++) sim.Tick(0.05, 480, 300, false, false);

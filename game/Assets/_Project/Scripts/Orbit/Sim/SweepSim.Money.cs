@@ -152,25 +152,9 @@ namespace SalvageRun.Orbit.Sim
             return got;
         }
         string FreePart()
-        {   // 가게 진열대 부품 하나 (없으면 일반 · 희귀 중 하나) — 제 칸에 끼운다
-            if (S.gearV > 0) { GearReward(0, GearPartFirst + (int)(((long)gearStartSeed + S.runs * 7L) % 5), "gear_scratch"); return Loc.T("부품") + Loc.T(" 무료"); }
-            var pick = new List<int>();
-            if (S.shop != null) for (int q = 0; q < S.shop.Count; q++) { int id = S.shop[q]; if (id >= 0 && id < Parts.Defs.Length && !ShopSold(q)) pick.Add(id); }   // 11-15 산 칸은 빼고
-            bool shelf = pick.Count > 0;
-            if (!shelf) for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].rar <= 1 && PartUseful(i) && (S.parts == null || Array.IndexOf(S.parts, i) < 0)) pick.Add(i);
-            if (pick.Count == 0) return Loc.T("부품") + Loc.T(" 무료");
-            int got = pick[luck.Next(pick.Count)];
-            if (shelf) { int k = S.shop.IndexOf(got); S.shopDone |= 1 << k; }   // 11-15 진열 칸은 그대로 두고 「장착됨」
-            if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
-            int slot = Parts.Defs[got].slot, old = S.parts[slot];
-            if (old >= 0 && Parts.Defs[old].rar >= Parts.Defs[got].rar)
-            {   // 10-31 끼고 있던 더 좋은 부품을 말없이 덮어쓰던 것 — 돈으로 준다
-                double sv = ScrapValue(got); S.cash += sv;
-                return Parts.Defs[got].name + Loc.T(" · 더 좋은 부품 보유 · 오르브로 +") + Math.Round(sv);
-            }
-            if (old >= 0) S.cash += ScrapValue(old);                            // 빠진 부품은 고철 값 (PickOffer 와 같게)
-            S.parts[slot] = got;
-            return Parts.Defs[got].name + Loc.T(" 무료");
+        {   // 공짜 부품 장비 하나 (다섯 칸 중 판마다 돌아가며)
+            GearReward(0, GearPartFirst + (int)(((long)gearStartSeed + S.runs * 7L) % 5), "gear_scratch");
+            return Loc.T("부품") + Loc.T(" 무료");
         }
 
         public double LottoPrice => Math.Max(20, Math.Round(BillAmount * 0.03));
@@ -205,22 +189,10 @@ namespace SalvageRun.Orbit.Sim
             CheckClean();
             return true;
         }
-        // 🔩 부품 가게 — 진열 셋, 출동이 끝날 때마다 새로. 값은 지금 청구서에 맞춰 오른다
 
-        // 🎁 10-10 스테이지 보상 — 청구서 한 장 = 스테이지 하나. 부품 셋(서로 다른 칸) 중 하나 · 등급은 카드마다 따로 굴린다
-        public static readonly double[][] OfferOdds =
-        {   //            일반   희귀   영웅    전설
-            new[] { 0.70, 0.25, 0.045, 0.005 },   // 청구서 1~3장
-            new[] { 0.50, 0.35, 0.12,  0.03 },    // 4~6
-            new[] { 0.35, 0.40, 0.20,  0.05 },    // 7~9
-            new[] { 0.25, 0.40, 0.27,  0.08 },    // 10~12
-        };
-        public int OfferTier => Math.Min(OfferOdds.Length - 1, Math.Max(0, (LegacyBill(RouteBill) - 1) / 3) + (S.gateStage ? GateTierUp : 0));   // 관문을 깬 스테이지는 한 구간 위
-        public static double[] GateOdds = { 0.20, 0.40, 0.30, 0.10 };   // 🔧 11-15 관문 첫 돌파 부품 전용 등급 확률 (일반 · 희귀 · 영웅 · 전설) — 사장님 「부품 두 개 연달아 → 하나로」 로 도착 부품을 없애 부품 수가 반 · 봇 bal 20 완납 116 → 140분 (한 구간 위 줄 · 두 구간 위도 비슷) · 이 줄 = 121분 · 파산 2/20 · {0.1,0.4,0.35,0.15} = 105분 · null 이면 OfferOdds 한 구간 위
+        // 🎁 인양품 — 부품 셋(서로 다른 칸) 중 하나 · 등급은 카드마다 따로 굴린다 · 고르면 장비로 받는다
         public static double[] GearOfferOdds = { 0.40, 0.42, 0.15, 0.03 };   // 11-20 장비 규칙 인양품 등급 확률 (일반 · 희귀 · 영웅 · 전설 · 전설은 GearLegendFrom 행성부터)
-        public static int GateOddsFrom = 0;   // 🔧 11-15 지구 관문부터 (화성부터 = 형태별 bal 10 미사일 197 · 레이저 198분 · 달부터 = 전기 9/10 완주 · 지구부터 = 작살 150 · 전기 126 · 미사일 135 · 레이저 164분)
-        public static int GateTierUp = 1;   // 관문을 깬 스테이지는 한 구간 위 (GateOdds 가 없을 때)
-        public bool OfferGold; public int OfferTierShown, OfferFam = -1;
+        public bool OfferGold; public int OfferFam = -1;
         public void DebugRollOffer() => RollOffer();                            // 시험용                                                  // 화면용 — 관문 스테이지 보상이었나
         /// <summary>11-07 사장님 「주무기 관련 아이템이 내가 낀 무기가 아닌 게 많이 나온다」 — 무기 · 배 전용 효과는 지금 쓸 수 있을 때만 진열</summary>
         public bool WeaponOn(int w) => S.weapon == w || S.weapon2 == w;
@@ -246,16 +218,16 @@ namespace SalvageRun.Orbit.Sim
         void RollOffer()
         {
             if (S.offer == null) S.offer = new List<int>();
-            S.offer.Clear(); OfferGold = S.gateStage; OfferTierShown = OfferTier;
-            var odds = S.gearV > 0 ? GearOfferOdds : S.gateStage && GateOdds != null && Frontier >= GateOddsFrom ? GateOdds : OfferOdds[OfferTier]; var slots = new List<int>();   // 11-20 장비 규칙은 GearOfferOdds (전 관문 인양품 전설 10% × 셋 → 6분에 전설 부품)   // 🔧 11-15 GateOddsFrom 앞 관문은 예전 줄
+            S.offer.Clear(); OfferGold = S.gateStage;
+            var odds = GearOfferOdds; var slots = new List<int>();   // 11-20 장비 규칙 인양품 등급 확률
             var fp = FamPoints(); int top = -1; for (int f = 0; f < FamCount; f++) if (fp[f] > 0 && (top < 0 || fp[f] > fp[top])) top = f;   // 🧬 한 장은 지금 가장 많이 모은 계열
             OfferFam = top;
             for (int k = 0; k < 3; k++)
             {
                 double u = Rnd(), acc = 0; int rar = 0;
                 for (int r = 0; r < 4; r++) { acc += odds[r]; if (u < acc) { rar = r; break; } rar = r; }
-                if (k == 0 && (odds == GateOdds || odds == GearOfferOdds && OfferGold) && rar < 1) rar = 1;
-                if (S.gearV > 0 && rar == 3 && Frontier < GearLegendFrom) rar = 2;   // 🔧 11-15 GPT 「부품 수를 등급 운으로 메우면 불운한 진행이 길어짐」 — 관문 부품 첫 장은 희귀 이상
+                if (k == 0 && OfferGold && rar < 1) rar = 1;                                        // 관문을 깬 인양품 첫 장은 희귀 이상
+                if (rar == 3 && Frontier < GearLegendFrom) rar = 2;                                  // 전설은 GearLegendFrom 행성부터
                 for (int down = rar; down >= 0 && S.offer.Count == k; down--)
                 {   // 그 등급에 남은 칸이 없으면 한 등급 아래로
                     var pool = new List<int>();
@@ -274,16 +246,8 @@ namespace SalvageRun.Orbit.Sim
             if (S.offer == null || S.offer.Count == 0) return false;
             if (k < 0 || k >= S.offer.Count) { double best = double.MaxValue; foreach (var id in S.offer) best = Math.Min(best, ScrapValue(id)); S.cash += best; S.offer.Clear(); OpenSalvage(); return true; }
             int got = S.offer[k];
-            if (S.gearV > 0)
-            {
-                var item = GearCreate(GearPartFirst + Parts.Defs[got].slot, Parts.Defs[got].rar);
-                item.template = got; GearReceive(item); Audit("gear_offer"); S.offer.Clear(); OpenSalvage(); return true;
-            }
-            if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
-            int slot = Parts.Defs[got].slot, old = S.parts[slot];
-            if (old >= 0) S.cash += ScrapValue(old);
-            S.parts[slot] = got; S.offer.Clear(); OpenSalvage();
-            return true;
+            var item = GearCreate(GearPartFirst + Parts.Defs[got].slot, Parts.Defs[got].rar);   // 고른 부품은 장비로 받는다
+            item.template = got; GearReceive(item); Audit("gear_offer"); S.offer.Clear(); OpenSalvage(); return true;
         }
         /// <summary>★ 1면 조작 — 옛 저장에 남은 고르기만 (11-09 증권 속보는 뺐다 · 신문 기사로만 나간다)</summary>
         public void PickFront(int k)

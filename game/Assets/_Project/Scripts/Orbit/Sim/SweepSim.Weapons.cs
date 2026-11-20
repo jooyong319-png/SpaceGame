@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit.Sim
             int cap = 3 + (u >= 1 ? 2 : 0) + We("mine");
             if (r.mines.Count >= cap) { var old = r.mines[0]; r.mines.RemoveAt(0); DbgMineDrop++; if (old.t <= 0) r.pend.Add(new Blast { mul = old.mul, wid = 4, x = old.x, y = old.y, t = 0.01, R = old.R, w = true }); }   // 💣 11-15 2차 — 밀려난 기뢰는 그 자리에서 터진다 (전: 그냥 사라져 깔린 것의 61%가 헛것 · 잔해 몫 0.5%)
             DenseSpot(r.ax, r.ay, MineSpot * Math.Max(1, RadK), 40 * Math.Max(1, RadK), 6, out double mx, out double my);   // 💣 11-15 2차 — 조준점(주포가 이미 쓸어 빈 곳) 대신 둘레 빽빽한 곳에 깐다 (폭발당 맞음 2.4개 · 연쇄 폭발 12~15개)
-            DbgMineLay++; r.mines.Add(new Blast { mul = wMul, x = mx, y = my, t = 0.4, life = S.gearV > 0 ? 18 + GearWeaponLine(4, "duration") : 0, R = (MineR + 0.25 * ClawR / RadK) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
+            DbgMineLay++; r.mines.Add(new Blast { mul = wMul, x = mx, y = my, t = 0.4, life = 18 + GearWeaponLine(4, "duration"), R = (MineR + 0.25 * ClawR / RadK) * (u >= 2 ? 1.4 : 1) * (1 + 0.15 * We("mine")) });
             Emit(SwEv.Ring, mx, my, 18, 3);
         }
         public static double MineFragR = 2.4, MineFragK = 0.6, MineFragBigK = 0.5; public static int MineFragN = 12;   // 💣 11-15 3차 파편 기뢰 — 터질 때 폭발 반경 ×2.4 안 (폭발에 안 닿은) 잔해 12개에 파편 · 한 개 폭발 피해의 60% (2차: 반경 · 발동률만 올리면 판이 성겨 폭발당 맞음 5.5개 · 잔해 몫 5.2% · 끌어당김 · 터짐 지연 · 연쇄 기폭은 시험해 보니 끌어 모은 덩어리를 포격 · 주포가 먼저 가져가 2.6~5.6% · 파편 6개 7.0% · 12개 7.4% · 피해 ×1.7 이나 발동률 0.24 는 그대로(이미 한 번에 부숨) · 포격 범위 ×0.85 와 같이 bal 20 8.1% · 형태별 5~10%)

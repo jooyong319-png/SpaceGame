@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>지금 형태의 전용 칸 단계 (c = 'a' · 'b' · 'c' · 'x')</summary>
         /// <summary>🔧 11-10 무기 외형 단계 (사장님 「스킬 찍을 때마다 외형 · 점점 강화」 · GPT: 본체 3단계) — 보조 무기: 각성(_a) 2 · 3단계(_x) 3 / 주포: 전용 둘째 칸(_b) 2 · 각성(_x) 3 · 전용 칸 없는 형태는 과부하 2 · ◆ 과열 사격 3</summary>
         public int SubTier(int w) { if (w < 1 || w >= WeaponNode.Length) return 1; var p = WeaponNode[w]; return Lv(p + "_x") > 0 ? 3 : Lv(p + "_a") > 0 ? 2 : 1; }
-        public int MainTier { get { if (S.gearV > 0 && GearMain != null) return GearMain.rarity == 3 ? 3 : GearMain.rarity >= 1 ? 2 : 1; var k = Ship >= 0 && Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return Lv(k + "_x") > 0 ? 3 : Lv(k + "_b") > 0 ? 2 : 1; } }
+        public int MainTier => GearMain == null ? 1 : GearMain.rarity == 3 ? 3 : GearMain.rarity >= 1 ? 2 : 1;   // 주포 장비 등급 (일반 1 · 희귀 · 영웅 2 · 전설 3)
         int FLv(char c) { var k = FormKey[Ship]; return k == null ? 0 : Lv(k + "_" + c); }
         public bool AwkOwned => Ship >= 2 && FLv('x') > 0;
         public double AwkGauge => R == null ? 0 : R.awkG;

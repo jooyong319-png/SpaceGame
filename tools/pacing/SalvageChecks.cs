@@ -13,12 +13,13 @@ static class SalvageChecks
         count=0;var s=new SweepSim(null,null,7);
         Check(SweepSim.TileZone(SweepSim.NodeAt("q_auto"),1)==3,"early Auto retained");
         s.QueueSalvage();s.QueueSalvage();int id=s.S.offer[0],slot=Parts.Defs[id].slot;
-        Check(s.PickOffer(0) && s.S.parts[slot]==id,"choice equips immediately");
+        bool Has(SweepSim q) {foreach(var g in q.S.gear) if(g.template==id && g.kind==SweepSim.GearPartFirst+slot) return true; return false;}   // 11-21 고른 부품은 장비로 받는다 (전: 바로 끼움)
+        Check(s.PickOffer(0) && Has(s),"choice gives the part as gear");
         Check(s.S.offer.Count>0 && s.S.salvageTickets==0,"legacy reward queue preserved");
         double cash=s.S.cash;Check(s.PickOffer(-1) && s.S.cash>cash && s.S.offer.Count==0,"skip gives cash not materials");
-        s.S.partOwned=new bool[Parts.Defs.Length];s.S.partOwned[id]=true;s.S.partTune=new int[Parts.Defs.Length];s.S.partTune[id]=5;s.S.materials=123;
-        s=Reload(s);Check(s.S.parts[slot]==id,"equipped legacy part retained");
-        Check(Math.Abs(s.Part("dmg")-Parts.Sum(s.S.parts,"dmg"))<1e-9,"retired tune bonus removed");
+        double p0=s.Part("dmg");s.S.partOwned=new bool[Parts.Defs.Length];s.S.partOwned[id]=true;s.S.partTune=new int[Parts.Defs.Length];s.S.partTune[id]=5;s.S.materials=123;
+        s=Reload(s);Check(Has(s),"received part gear retained");
+        Check(Math.Abs(s.Part("dmg")-p0)<1e-9,"retired tune bonus removed");
         Check(s.S.materials==123 && s.S.partTune[id]==5,"retired save data preserved");
         s.QueueSalvage();s.StartRun();Check(!s.PickOffer(0),"no equip during sortie");End(s);
         s=new SweepSim(null,null,7);s.S.regionalRecoveryMask=SweepSim.AllPlanets;

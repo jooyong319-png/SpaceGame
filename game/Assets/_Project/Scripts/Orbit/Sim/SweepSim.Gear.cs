@@ -21,7 +21,6 @@ namespace SalvageRun.Orbit.Sim
 
     public sealed partial class SweepSim
     {
-        public static bool GearEnabled = true;
         public static double[] GearFormK = { 2, 1, 0.7, 1, 0.5, 0.3 };   // 11-20 주포 장비 종류별 위력 (작살 · 전격 · 미사일 · 서리 · 분열 · 레이저) · 미사일과 분열의 후반 파산율 보정
         public static double GearPriceK = 1, GearLevelK = 0.08, GearEnhanceK = 0.06;   // 11-20 장비 돈 · 위력 손잡이 (봇 측정용)
         public static int GearDropMax = 1; public static double GearGateDrop = 0.08, GearVaultDrop = 0.02;   // 11-20 판 안 드롭 (관문 격파 · 금고 위성)
@@ -359,7 +358,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public void GearLateMainSupply(int orbit)
         {
-            if (S.gearV <= 0 || orbit != OKuiper && orbit != OOort) return;
+            if (orbit != OKuiper && orbit != OOort) return;
             int rarity = GearRand() < 0.35 ? 3 : 2;
             GearReceive(GearCreate(GearMain?.kind ?? GearRandom(GearMainCount), rarity));
             Audit("gear_supply");
@@ -380,7 +379,7 @@ namespace SalvageRun.Orbit.Sim
         }
         void GearTryRunDrop(double chance)
         {
-            if (S.gearV <= 0 || R == null || R.clean || M.endless || S.gearDrops.Count >= GearDropMax) return;   // 11-20 판마다 GearDropMax 개까지 (전: 항해 중 다시 깨는 지난 관문마다 굴려 판마다 여러 개 · 합성 재료가 넘침)
+            if (R == null || R.clean || M.endless || S.gearDrops.Count >= GearDropMax) return;   // 11-20 판마다 GearDropMax 개까지 (전: 항해 중 다시 깨는 지난 관문마다 굴려 판마다 여러 개 · 합성 재료가 넘침)
             if (GearRand() >= chance && S.gearDropMiss < 8) return;
             int kind = GearRandom(GearNames.Length);
             int rarity = S.gearDropMiss >= 8 ? Math.Max(2, GearRollRarity()) : GearRollRarity();
@@ -391,7 +390,6 @@ namespace SalvageRun.Orbit.Sim
         }
         void GearSettleRunDrops()
         {
-            if (S.gearV <= 0) return;
             LastGearRunDrops.Clear();
             if (M.company == 1 && S.runs == 3 && S.gearDrops.Count == 0 && !R.clean && !M.endless)
             {
@@ -414,16 +412,14 @@ namespace SalvageRun.Orbit.Sim
         }
         public double GearCurrentLine(string key)
         {
-            if (S.gearV <= 0) return 0;
             if (dmgCat <= 0) return GearLineSum(GearMain, key);
             return GearLineSum(GearSub(dmgCat), key);
         }
-        public double GearWeaponLine(int weapon, string key) => S.gearV > 0 ? GearLineSum(GearSub(weapon), key) : 0;
+        public double GearWeaponLine(int weapon, string key) => GearLineSum(GearSub(weapon), key);
         public double GearValueBonus
         {
             get
             {
-                if (S.gearV <= 0) return 0;
                 double sum = GearLineSum(GearMain, "val"); for (int slot = 1; slot <= 3; slot++) sum += GearLineSum(GearAt(slot), "val");
                 return Math.Min(.35, sum);
             }
@@ -478,50 +474,6 @@ namespace SalvageRun.Orbit.Sim
                 return suffix == "x" ? item.rarity == 3 ? 1 : 0 : suffix == "u" ? item.enhance >= 2 ? 1 : 0 : suffix == "a" ? item.rarity >= 2 ? 1 : 0 : suffix == "e" ? Math.Min(3, item.enhance / 3) : suffix == "p" ? GearLineSum(item, "dmg") > 0 ? 1 : 0 : suffix == "q" ? GearLineSum(item, "proc") > 0 ? 1 : 0 : 0;
             }
             return 0;
-        }
-        void GearMigrate()
-        {
-            if (!GearEnabled) return;
-            if (S.gear == null) S.gear = new List<GearItem>(); if (S.gearInbox == null) S.gearInbox = new List<GearItem>(); if (S.gearChoices == null) S.gearChoices = new List<GearItem>(); if (S.gearDrops == null) S.gearDrops = new List<GearItem>();
-            if (S.gearEquipped == null || S.gearEquipped.Length != 9) S.gearEquipped = new int[9]; if (S.gearFusionFails == null || S.gearFusionFails.Length != 3) S.gearFusionFails = new int[3];
-            if (S.gearV > 0)
-            {
-                foreach (var item in S.gear) if (item.id >= S.gearNextId) S.gearNextId = item.id + 1;
-                foreach (var item in S.gearInbox) if (item.id >= S.gearNextId) S.gearNextId = item.id + 1;
-                foreach (var item in S.gearChoices) if (item.id >= S.gearNextId) S.gearNextId = item.id + 1;
-                foreach (var item in S.gearDrops) if (item.id >= S.gearNextId) S.gearNextId = item.id + 1;
-                if (GearMain == null) { GearItem fallback = null; foreach (var item in S.gear) if (item.kind < 6) { fallback = item; break; } if (fallback == null) { fallback = GearCreate(0, 0); GearReceive(fallback); } GearEquip(fallback.id, 0); }
-                return;
-            }
-            S.gearSeed = unchecked(gearStartSeed + M.company * 7919);
-            int oldShip = FormShip, oldRank = Math.Max(1, Frontier + 1);
-            var main = GearCreate(Math.Max(0, oldShip - 2), oldShip >= 2 ? S.lv[NodeAt(FormKey[oldShip] + "_x")] > 0 ? 3 : S.lv[NodeAt(FormKey[oldShip] + "_b")] > 0 ? 2 : 1 : 0, oldRank);
-            if (oldShip >= 2) main.enhance = Math.Min(10, S.lv[NodeAt(FormKey[oldShip] + "_a")] * 2 + S.lv[NodeAt(FormKey[oldShip] + "_c")] * 2);
-            S.gear.Add(main); GearEquip(main.id, 0);
-            int slot = 1;
-            foreach (int w in GearSubWeapon)
-            {
-                string p = WeaponNode[w]; if (S.lv[NodeAt(p)] <= 0) continue;
-                int kind = GearSubFirst + Array.IndexOf(GearSubWeapon, w), rarity = S.lv[NodeAt(p + "_x")] > 0 ? 3 : S.lv[NodeAt(p + "_a")] > 0 ? 2 : 1;
-                var item = GearCreate(kind, rarity, oldRank); item.enhance = Math.Min(10, 2 * S.lv[NodeAt(p + "_u")] + 2 * S.lv[NodeAt(p + "_e")]);
-                if (slot <= WeaponMax) { S.gear.Add(item); GearEquip(item.id, slot++); } else GearReceive(item);
-            }
-            for (int part = 0; part < 5; part++)
-            {
-                int id = S.parts[part]; if (id < 0 || id >= Parts.Defs.Length) continue;
-                var item = GearCreate(GearPartFirst + part, Parts.Defs[id].rar, oldRank); item.template = id; item.lines.Clear();
-                for (int j = 0; j < Parts.Defs[id].k.Length; j++) if (Parts.Defs[id].k[j] != Parts.RetireKey) item.lines.Add(new GearLine { key = Parts.Defs[id].k[j], value = Parts.Defs[id].v[j] });
-                S.gear.Add(item); GearEquip(item.id, part + 4);
-            }
-            for (int i = 0; i < NodeCount; i++) if (GearMovedNode(Nodes[i].id) && S.lv[i] > 0)
-            {
-                int old = S.lv[i]; int keep = IsForm(Nodes[i].id) || IsWeaponNode(Nodes[i].id) ? 1 : 0;
-                for (int level = keep; level < old; level++) S.cash += CostOf(i, level) * 0.5;
-                S.lv[i] = 0;
-            }
-            S.gearV = 1;
-            if (S.shop != null) S.shop.Clear();
-            GearOpenChoice();
         }
     }
 }

@@ -85,58 +85,15 @@ static class PacingPolicy
         }
         return best;
     }
-    public static double PartScore(SweepSim s,int id)
-    {
-        if(id<0) return -10;
-        var d=Parts.Defs[id]; double result=d.rar*.2;
-        for(int k=0;k<d.k.Length;k++)
-        {
-            string key=d.k[k]; double weight=0;
-            switch(key)
-            {
-                case "dmg": case "spd": case "rad": weight=5;break;
-                case "val": case "vault": weight=Mode=="bill"?8:4;break;
-                case "fuel": weight=.15;break;
-                case "crit": case "dbl": weight=5;break;
-                case "drone": weight=s.Lv("d_n")>0?3:0;break;
-                case "blast": case "spread": case "hole": weight=2;break;
-                case "ricochet": case "weak": case "revive": weight=1;break;
-                case "wproc": weight=0;for(int w=1;w<16;w++)if(s.WeaponOwned(w))weight+=1.5;break; // 11-13 Electric Charm now boosts every sub-weapon proc.
-                case "chill": case "frz": weight=1;break; // 11-13 Frost Crystal is the single frost part left.
-                case "gate": weight=s.HasGate?2:0;break; // 11-13 Siege Engine: gate damage only.
-                case "vgain": case "vfocus": weight=s.VolleyOn?.5:0;break; // 11-13 The bot fires volleys on auto and never aims them.
-                case "pierce": weight=.3;break; // 11-13 Armor only shows up from Jupiter on.
-                case "mkdmg": case "mkval": weight=0;break; // 11-13 The bot never places a mark.
-                case "fee0": return -10; // 11-13 Retired marker: never prefer a retired part.
-            }
-            result+=d.v[k]*weight;
-        }
-        return result;
-    }
     public static void Workshop(SweepSim s)
     {
         if(!s.R.over) return;
-        if (s.S.gearV > 0)
-        {
-            while (s.S.offer.Count > 0)
-            {
-                int best = 0; for (int i = 1; i < s.S.offer.Count; i++) if (Parts.Defs[s.S.offer[i]].rar > Parts.Defs[s.S.offer[best]].rar) best = i;
-                if (!s.PickOffer(best)) break;
-            }
-            GearManage(s);
-            return;
+        while (s.S.offer.Count > 0)
+        {   // 인양품 — 가장 높은 등급 (고르면 장비로 받는다)
+            int best = 0; for (int i = 1; i < s.S.offer.Count; i++) if (Parts.Defs[s.S.offer[i]].rar > Parts.Defs[s.S.offer[best]].rar) best = i;
+            if (!s.PickOffer(best)) break;
         }
-        while(s.S.offer.Count>0)
-        {
-            int best=-1;double score=0;
-            for(int k=0;k<s.S.offer.Count;k++)
-            {
-                int id=s.S.offer[k];int old=s.S.parts[Parts.Defs[id].slot];
-                double value=PartScore(s,id)-PartScore(s,old);
-                if(value>score){score=value;best=k;}
-            }
-            if(!s.PickOffer(Environment.GetEnvironmentVariable("NOOFFER")=="1"?-1:best)) break;
-        }
+        GearManage(s);
     }
     public static void GearManage(SweepSim s)
     {
@@ -195,7 +152,7 @@ static class PacingPolicy
     public static double GearBudget = .30;   // 11-20 한 번 정비에 강화로 쓰는 돈 몫 (GEARK 넷째 값)
     public static void GearBuy(SweepSim s)
     {
-        if (!s.GearWorkshopOpen || s.S.gearV <= 0 || s.S.overdue || s.BillRunsLeft <= 2 || s.M.cleanReady) return;
+        if (!s.GearWorkshopOpen || s.S.overdue || s.BillRunsLeft <= 2 || s.M.cleanReady) return;
         double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - (GearKeepFlat ? s.RecentEarn * s.BillRunsLeft * GearKeepK : Expect(s) * .85));   // 11-20 화면의 「모자람 예상」처럼 성장 가정 없이 (전 Expect: 마지막 할부 10판을 ×1.12^n 으로 믿고 강화에 써서 6차 파산 12/40)
         if (s.ShopOpen && !s.S.gearMerchantUsed && s.S.cash > keep + s.GearBoxPrice(1, true) * 2) { s.GearDraw(1, true); GearManage(s); }
         if (s.S.runs > 0 && s.S.runs % 2 == 0 && s.S.cash > keep + box * 2)
@@ -233,52 +190,14 @@ static class PacingPolicy
     public static bool GearKeepFlat = EnvD("GEARKEEP", 1) > 0; public static double GearKeepK = EnvD("GEARKEEPK", .9);
     public static int GearTries = (int)EnvD("GEARTRIES", 8);   // 11-20 한 번 정비에 강화 시도 수 (전 주포 4)
     public static double GearMainLead = EnvD("GEARLEAD", 8), GearPartLag = EnvD("GEARLAG", 1);
-    // 🧳 11-15 떠돌이 상인 — 스킬을 다 산 뒤 남는 돈(청구서 몫 빼고)으로: 관문에 막혔으면 관문 폭약 · 판 벌이 ShopPartRuns 판 이하의 맞춤 부품. NOSHOP=1 이면 안 삼
-    public static readonly bool NoShop = Environment.GetEnvironmentVariable("NOSHOP") == "1", ShopAll = Environment.GetEnvironmentVariable("SHOPALL") == "1";   // SHOPALL=1 — 연료 · 전탄 · 과부하도 남는 돈이면 늘 산다 (11-15 첫 재기: 청구서 모으던 돈을 먹어 완납 129 → 148분)
-    public static double ShopPartRuns = double.TryParse(Environment.GetEnvironmentVariable("SHOPRUNS"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var spr) ? spr : 1.5;
-    public static long ShopVisits, ShopVisitsBuy, ShopVisitsCan; public static double ShopSpent; public static readonly System.Collections.Generic.Dictionary<string, int> ShopGot = new System.Collections.Generic.Dictionary<string, int>();
+    // 🧳 떠돌이 상인 — 11-20 장비 개편 뒤 옛 진열대는 늘 비어 있다 (상인 상자는 GearBuy 가 산다). 방문 수만 센다 (ShopLine)
+    public static long ShopVisits;
     static int lastVisitRun = -1;
-    public static readonly double[] ShopByBill = new double[4], SkillByBill = new double[4]; static SweepSim lastSim; static double lastSkill;   // 청구서 0~3 · 4~7 · 8~11 · 12~ 구간별 가게 지출
     public static void Shop(SweepSim s)
     {
-        if (s.R == null || !s.R.over || !s.ShopOpen || s.S.shop == null) return;
-        { double sk = s.Spend.skill; if (!ReferenceEquals(s, lastSim)) { lastSim = s; lastSkill = sk; } if (sk > lastSkill) SkillByBill[Math.Min(3, s.RouteBill / 4)] += sk - lastSkill; lastSkill = sk; }   // 구간별 스킬 지출 (가게 들를 때마다 차이)
+        if (s.R == null || !s.R.over || !s.ShopOpen) return;
         bool first = lastVisitRun != s.S.runs + s.M.company * 100000; lastVisitRun = s.S.runs + s.M.company * 100000;
-        double spare = s.S.cash - Reserve(s), cheap = double.MaxValue;
-        for (int k = 0; k < s.S.shop.Count; k++) if (!s.ShopSold(k)) cheap = Math.Min(cheap, s.ShelfPrice(k));
-        if (first) { ShopVisits++; if (spare >= cheap) ShopVisitsCan++; }
-        if (NoShop) return;
-        bool any = false;
-        for (int pass = 0; pass < 3; pass++)
-            for (int k = 0; k < s.S.shop.Count; k++)
-            {
-                if (s.ShopSold(k)) continue;
-                int id = s.S.shop[k]; double p = s.ShelfPrice(k); if (p > s.S.cash - Reserve(s)) continue;
-                bool want;
-                if (SweepSim.IsCons(id))
-                {
-                    if (s.ConsLoaded(id)) continue;
-                    want = pass == 0 ? id == SweepSim.ConsGate && s.ShopGateOn && s.S.shopGateLeft >= 0 : pass == 1 && ShopAll && (id == SweepSim.ConsFuel || id == SweepSim.ConsVolley || id == SweepSim.ConsDmg);   // 관문 폭약 = 지난 판 최전선 관문에 닿고도 못 깼을 때만
-                }
-                else
-                {
-                    int old = s.S.parts[Parts.Defs[id].slot];
-                    want = pass == 2 && PartScore(s, id) > PartScore(s, old) && p <= s.S.runAvg * ShopPartRuns;
-                }
-                if (!want) continue;
-                if (s.BuyPart(k))
-                {
-                    any = true; ShopSpent += p; ShopByBill[Math.Min(3, s.RouteBill / 4)] += p;
-                    string nm = SweepSim.IsCons(id) ? SweepSim.ConsName[id - SweepSim.Cons0] : "부품 " + Parts.RarName[Parts.Defs[id].rar];
-                    ShopGot[nm] = (ShopGot.TryGetValue(nm, out int c) ? c : 0) + 1;
-                }
-            }
-        if (any && first) ShopVisitsBuy++;
+        if (first) ShopVisits++;
     }
-    public static string ShopLine(double skillSum)
-    {
-        var parts = new System.Collections.Generic.List<string>(); foreach (var kv in ShopGot) parts.Add(kv.Key + " " + kv.Value);
-        string seg = " · 구간별 가게/스킬 (청구서 0~3 · 4~7 · 8~11 · 12~) "; for (int b = 0; b < 4; b++) seg += (b > 0 ? " · " : "") + (ShopByBill[b] / Math.Max(1, SkillByBill[b]) * 100).ToString("0.0") + "%";
-        return $"🧳 가게 — 방문 {ShopVisits} · 살 돈 있던 방문 {ShopVisitsCan * 100 / Math.Max(1, ShopVisits)}% · 산 방문 {ShopVisitsBuy * 100 / Math.Max(1, ShopVisits)}% · 지출 {ShopSpent:0.##e+0} (스킬의 {ShopSpent / Math.Max(1, skillSum) * 100:0.0}%) · 산 것: {(parts.Count > 0 ? string.Join(" · ", parts) : "없음")}{(NoShop ? " [NOSHOP]" : "")}" + seg;
-    }
+    public static string ShopLine(double skillSum) => $"🧳 상인 — 방문 {ShopVisits} (상인 상자는 장비 줄에)";
 }

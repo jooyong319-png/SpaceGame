@@ -13,10 +13,9 @@ namespace SalvageRun.Orbit.Sim
             public string key, title;                                        // title = 묶음 카드 이름(한국어 · 화면에서 Loc.T) · 단일 카드는 null (노드 이름)
             public int tab, min, order;                                      // min = 설계 첫 분 (정렬용)
             public char grp;                                                 // S 수치 · F 기능 · A 각성 · X 최종 · M 묶음
-            public string formSuffix;                                        // 11-20 장비 개편 뒤 늘 null (형태 전용 카드 없음) · 화면(SweepHudSkills)이 아직 읽어서 필드만 남김
             public bool extra;                                               // 84장 밖 「심화」 묶음
             public List<int> nodes = new List<int>();
-            public bool Multi => formSuffix == null && nodes.Count > 1;
+            public bool Multi => nodes.Count > 1;
         }
         public enum CardSt { Buy, Cash, Core, Planet, Parent, Done }
         public const int CardTabs = 6;

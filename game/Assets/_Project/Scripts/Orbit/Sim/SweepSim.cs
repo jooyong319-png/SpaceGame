@@ -48,7 +48,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (s == null || s.version != 22) { S = new SweepState(); S.startedAt = M.playSeconds; if (M.company <= 1) S.billDue = FirstBillDue; }   // 11-18 B 첫 회사 첫 청구서 기한 5 → 9판 (형태 전 빔이 약해 지구에서 더 머무름 · 달 6~8분)
             else S = s;
-            bool legacyGear = S.gearV <= 0;
+            bool legacyGear = Converting;   // 변환 전용 (SweepSim.Legacy.cs)
             double cashBeforeGearMigration = S.cash;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit.Sim
 
         double Rnd() => rng.NextDouble();
         double Rnd(double a, double b) => a + rng.NextDouble() * (b - a);
-        public int Lv(string id) { if (id == "q_auto") return 1; if (S.gearV > 0 && GearMovedNode(id)) return GearNodeLevel(id); int i = NodeIx[id], v = S.lv[i]; if (capLv == null) InitBaseMax(); int c = capLv[i]; return c > 0 && v > c ? c : v; }
+        public int Lv(string id) { if (id == "q_auto") return 1; if (!Converting && GearMovedNode(id)) return GearNodeLevel(id); int i = NodeIx[id], v = S.lv[i]; if (capLv == null) InitBaseMax(); int c = capLv[i]; return c > 0 && v > c ? c : v; }
         public static int NodeAt(string id) => NodeIx.TryGetValue(id, out int i) ? i : -1;   // 칸 이름 → 번호 (없으면 -1) · 11-09 여기저기 흩어진 FindIndex 를 하나로
         int Cr(int i) => 0;                                                     // 옛 경력 — 영구 강화(Up)로 바꿨다 (09-26)
         void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0)
@@ -113,7 +113,7 @@ namespace SalvageRun.Orbit.Sim
         // ───────────────────────── 파생 숫자
         public bool DronesOn => Lv("d_n") > 0;                        // 해금은 전부 정비고 (09-24) — 드론 격납고
         public bool BombsOn => Lv("b_n") > 0;
-        public bool WeaponOwned(int w) => w == 0 || (w < WeaponNode.Length && (S.gearV > 0 ? GearSub(w) != null : Lv(WeaponNode[w]) > 0));
+        public bool WeaponOwned(int w) => w == 0 || (w < WeaponNode.Length && GearSub(w) != null);
         public int Weapon => 0;                                                // 🔫 늘 기본 공격 (09-24 사장님 「기본 공격에 효과가 붙는 방식 · % 확률로」). S.weapon 은 옛 저장용
         public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.20, 0.08, 0.06, 0.05, 0.04 };   // 💣 11-15 2차 기뢰 0.08 → 0.20 (0.3 도 5.3% · 판이 성겨 포격과 나눠 먹는다) (궤도 포격은 강화 칸으로 발동마다 1~9발 · 폭발 수가 기뢰의 10배였다 · 0.14 = 잔해 몫 3.8%)
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
@@ -136,7 +136,7 @@ namespace SalvageRun.Orbit.Sim
             skLastAmt = amt; skLastCat = c; skLastSrc = src;   // 🌳 11-13 바로 뒤 TraitOnHit 이 이번 타격 피해를 안다 (새 스킬 덤 피해)
             R.dmgBy[c] += amt; DbgCat[c] += amt; DbgCatOrb[S.orbit * DmgCatN + c] += amt; if (!tallyGate) { DbgCatJ[c] += amt; DbgCatHitJ[c]++; } tallyGate = false;   // 📊 11-15 잔해만 (관문 체력이 몫을 다 먹어 보조 무기가 0%로 보였다)
         }
-        public int WeaponMax => !GearEnabled ? Math.Min(3, Math.Max(1, ZoneOpen)) : ZoneOpen < 1 ? 0 : ZoneOpen < 2 ? 1 : ZoneOpen < 5 ? 2 : 3;
+        public int WeaponMax => ZoneOpen < 1 ? 0 : ZoneOpen < 2 ? 1 : ZoneOpen < 5 ? 2 : 3;
         public bool WeaponFull => OwnedWeapons >= WeaponMax;
         public static bool IsWeaponNode(string id) => Array.IndexOf(WeaponNode, id) > 0;
         public int OwnedWeapons { get { int n = 0; for (int w = 1; w < ProcBase.Length; w++) if (WeaponOwned(w)) n++; return n; } }
@@ -230,8 +230,8 @@ namespace SalvageRun.Orbit.Sim
         public static double EarlyPowStep = 0.07;
         public static int FirstBillDue = 16;   // 🧾 11-19 첫 회사 할부 1차 기한 (봇 약 10분에 납부)
         public static readonly double[] EarlyGap = { 0.75, 0.7, 0.65 };   // 지구 · 달 · 화성 (형태 없이)
-        public double Part(string k) => S.gearV > 0 ? GearPart(k) : Parts.Sum(S.parts,k);
-        public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * SkDmgK * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK * (S.gearV > 0 && dmgCat <= 0 ? GearMainPower : 1);
+        public double Part(string k) => GearPart(k);
+        public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * SkDmgK * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK * (dmgCat <= 0 ? GearMainPower : 1);
         double wMul = 1;
         double RawDmgMul => 1 + 0.08 * Up(0) + 0.10 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Grit + 0.15 * Lv("m2_pow") + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)

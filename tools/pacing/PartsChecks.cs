@@ -26,8 +26,8 @@ static class PartsChecks
         int seen = 0, bad = 0;
         for (int t = 0; t < 800; t++)
         {
-            s.S.bill = t % SweepSim.PlanetCount; s.DebugRollOffer(); s.MerchantArrive();
-            var all = new List<int>(s.S.offer); all.AddRange(s.S.shop);
+            s.S.bill = t % SweepSim.PlanetCount; s.DebugRollOffer();
+            var all = new List<int>(s.S.offer);   // 11-21 옛 가게 진열은 없어짐 — 인양품만
             foreach (var id in all) { if (id < 0 || id >= Parts.Defs.Length) continue; seen++; if (retiredIds.Contains(id)) bad++; }
         }
         Check(seen > 1000 && bad == 0, $"retired parts shown {bad}/{seen}");
@@ -106,9 +106,9 @@ static class PartsChecks
         {   // 전탄 부품은 전탄을 열어야 진열 · 전탄 축전기 = 충전 +30%
             var v = new SweepSim(null, null, 5); v.S.planets = SweepSim.AllPlanets;
             Check(!v.PartUseful(Id("전탄 축전기")) && !v.PartUseful(Id("집중 조준기")), "volley parts hidden before volley");
-            foreach (var node in new[] { "v_volley", "w_orb", "w_whip" }) { int ix = SweepSim.NodeAt(node); if (ix >= 0) v.S.lv[ix] = 1; }
+            v.S.lv[SweepSim.NodeAt("v_volley")] = 1; GearKit.Weapon(v, "w_orb"); GearKit.Weapon(v, "w_whip");   // 11-21 보조 무기 · 부품은 장비로
             Check(v.VolleyOn && v.PartUseful(Id("전탄 축전기")) && v.PartUseful(Id("집중 조준기")), "volley parts shown with volley");
-            double g0v = v.VolleyGain; v.S.parts[0] = Id("전탄 축전기");
+            double g0v = v.VolleyGain; GearKit.Part(v, Id("전탄 축전기"));
             Check(Math.Abs(v.VolleyGain - g0v * 1.3) < 1e-9, "Salvo Capacitor: charge +30%");
         }
         Check(Math.Abs(Parts.MarkBase - SweepSim.MarkK) < 1e-9, "card 'before' = MarkK");
@@ -119,21 +119,22 @@ static class PartsChecks
             Check(j != null, "a plain junk to hit");
             int Dealt(Junk d) { d.frz = 0; d.hp = d.max = 100000000; m.DebugHit(d, 1000); return d.max - d.hp; }
             int plain = Dealt(j);
-            double r0 = m.VolleyR; m.S.parts[1] = Id("집중 조준기");
+            double r0 = m.VolleyR; GearKit.Part(m, Id("집중 조준기"));
             Check(Math.Abs(m.VolleyR - r0 * Parts.VolleyFocusR) < 1e-6, "Focus Sight: volley circle −30%");
             Check(Dealt(j) == plain, "Focus Sight: no bonus outside volley");
-            m.R.volleyT = 1; int vol = Dealt(j); m.R.volleyT = 0; m.S.parts[1] = -1;
+            m.R.volleyT = 1; int vol = Dealt(j); m.R.volleyT = 0; GearKit.Part(m, 1, -1);
             Check(Math.Abs(vol - plain * 1.5) <= 2, $"Focus Sight: volley damage +50% ({plain} → {vol})");
             Check(m.MarkAt(j.x, j.y) == j, "mark the junk");
-            int mk0 = Dealt(j); m.S.parts[3] = Id("표식 레이더"); int mk1 = Dealt(j); m.S.parts[3] = -1;
+            int mk0 = Dealt(j); GearKit.Part(m, Id("표식 레이더")); int mk1 = Dealt(j); GearKit.Part(m, 3, -1);
             Check(Math.Abs(mk0 - plain * 1.25) <= 2 && Math.Abs(mk1 - plain * 1.65) <= 2, $"Mark Radar: ×1.25 → ×1.65 ({plain} · {mk0} · {mk1})");
             m.R.markJ = null;
             var g = m.GateJunk; Check(g != null && m.GateReady, "gate up");
-            int g0 = Dealt(g); m.S.parts[0] = Id("관문 엔진"); int g1 = Dealt(g); int pj = Dealt(j); m.S.parts[0] = -1;
+            int g0 = Dealt(g); GearKit.Part(m, Id("관문 엔진")); int g1 = Dealt(g); int pj = Dealt(j); GearKit.Part(m, 0, -1);
             Check(g0 > 0 && Math.Abs(g1 - g0 * 1.3) <= 2, $"Siege Engine: gate damage +30% ({g0} → {g1})");
             Check(pj == plain, "Siege Engine: debris unchanged");
-            j.att = Att.Armor; int ar0 = Dealt(j); m.S.parts[1] = Id("장갑 관통탄"); int ar1 = Dealt(j); m.S.parts[1] = -1; j.att = Att.None;
-            Check(ar0 == 1 && ar1 == plain, $"AP Rounds: main gun ignores armor ({ar0} → {ar1})");
+            j.att = Att.Armor; int ar0 = Dealt(j); GearKit.Part(m, Id("장갑 관통탄")); int ar1 = Dealt(j); GearKit.Part(m, 1, -1); j.att = Att.None;
+            Check(ar0 <= 2 && ar1 == plain,   // 11-21 장비 규칙 — 주포는 늘 형태(작살 피해 ×1.45)라 장갑 1 위에 곱해져 1~2
+                 $"AP Rounds: main gun ignores armor ({ar0} → {ar1})");
         }
         {   // 현상금 수첩 — 표식 잔해 값 ×2 (같은 씨앗 · 같은 잔해를 표식 있고 없고로 부숨)
             double Earn(bool ledger)
@@ -141,7 +142,7 @@ static class PartsChecks
                 var m = new SweepSim(null, null, 31); m.S.planets = SweepSim.AllPlanets; m.StartRun();
                 for (int t = 0; t < 40; t++) m.Tick(0.05, 480, 300, false, false);
                 Junk j = null; foreach (var q in m.R.junk) if (!q.dead && q.sig == 0 && q.fade >= 0.5 && q.att == Att.None && !SweepSim.Types[q.k].big) { j = q; break; }
-                if (ledger) m.S.parts[4] = Id("현상금 수첩");
+                if (ledger) GearKit.Part(m, Id("현상금 수첩"));
                 m.MarkAt(j.x, j.y); double e0 = m.R.earnClaw; j.hp = 1; m.DebugHit(j, 1000);
                 return m.R.earnClaw - e0;
             }

@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit.Sim
         public const int LaserShip = 7;
         public static double LzChargeT = 1.0, LzBeamT = 0.6, LzTickT = 0.01, LzK = 25, LzGateK = 0.05;   // 11-19 봇 40씨앗: LzK 30 · 관문 0.6 → 25 · 0.9 (완납 111 → 124분 · 파산 2 → 1 · 다른 형태 가운데)
         public static double LzHeatMax = 5, LzHeatRamp = 1.5, LzFocusK = 0.5, LzGateZK = 0.9;   // 외행성(목성 뒤) 증폭 — 잔해 × (1 + LzFocusK·z²) · 관문 × (1 + LzGateZK·z³) · z = 열린 구역 − 8
-        public static double LzGearFocus = 0.30, LzGearGate = 0.30;   // 11-20 장비 규칙일 때만 외행성 증폭(LzFocusK · LzGateZK)에 곱함 (레이저 외행성 진행 속도와 파산율 맞춤)
+        public static double LzGearFocus = 0.30, LzGearGate = 0.30;   // 11-20 장비 개편 때 외행성 증폭(LzFocusK · LzGateZK)에 곱함 (레이저 외행성 진행 속도와 파산율 맞춤)
         public static double LzSlow0 = 0, LzPierce0 = 1, LzPierceFull = 1; // 이전 도구의 공개 설정 유지
         public const double LzLen = 1600;
         public bool LzAuto = true;
@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (d == null || d.dead) return;
             bool gate = d.sig == GateSig;
-            int damage = RoundP(power * (gate ? LzGateK * (1 + Math.Pow(Math.Max(0, ZoneOpen - 8), 3) * LzGateZK * (S.gearV > 0 ? LzGearGate : 1)) : 1));
+            int damage = RoundP(power * (gate ? LzGateK * (1 + Math.Pow(Math.Max(0, ZoneOpen - 8), 3) * LzGateZK * LzGearGate) : 1));
             if (damage <= 0) return;
             if (gate) { DbgLzGateN++; DbgLzGateD += damage; }
             double x = d.x, y = d.y;
@@ -102,7 +102,7 @@ namespace SalvageRun.Orbit.Sim
         {
             LzLock(); if (!LzBeaming) return;
             var r = R; DbgLzBurn++;
-            double focus = 1 + LzFocusK * (S.gearV > 0 ? LzGearFocus : 1) * Math.Pow(Math.Max(0, ZoneOpen - 8), 2); // 외행성의 두꺼운 잔해를 자르는 집속 증폭
+            double focus = 1 + LzFocusK * LzGearFocus * Math.Pow(Math.Max(0, ZoneOpen - 8), 2); // 외행성의 두꺼운 잔해를 자르는 집속 증폭
             double power = Pow * LzK * focus * mul * LzHeat * (Rnd() < Crit ? CritX : 1) * (1 + 0.1 * Lv("c_double") + Part("dbl"));
             var target = r.lzTarget;
             var sides = new List<Junk>();

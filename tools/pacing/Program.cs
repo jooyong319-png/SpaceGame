@@ -37,7 +37,7 @@ static class Program
     public static int BotStarterKind => BotForm <= 4 ? BotForm - 2 : 0;
 
     static void Main(string[] args)
-    { if (Environment.GetEnvironmentVariable("GEAR") == "0") SweepSim.GearEnabled = false; { var g = Environment.GetEnvironmentVariable("GEARK"); if (g != null) { var p = g.Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); SweepSim.GearPriceK = p[0]; if (p.Length > 1) SweepSim.GearLevelK = p[1]; if (p.Length > 2) SweepSim.GearEnhanceK = p[2]; if (p.Length > 3) PacingPolicy.GearBudget = p[3]; } }   // 11-20 GEAR=0 이면 장비 전 규칙으로 (전후 비교)
+    { { var g = Environment.GetEnvironmentVariable("GEARK"); if (g != null) { var p = g.Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); SweepSim.GearPriceK = p[0]; if (p.Length > 1) SweepSim.GearLevelK = p[1]; if (p.Length > 2) SweepSim.GearEnhanceK = p[2]; if (p.Length > 3) PacingPolicy.GearBudget = p[3]; } }   // 11-20 GEARK=값,레벨,강화,예산 (장비 손잡이)
       { var infl = Environment.GetEnvironmentVariable("INFL"); if (infl != null) SweepSim.InflateK = double.Parse(infl, System.Globalization.CultureInfo.InvariantCulture); } { var bv = Environment.GetEnvironmentVariable("BILLV"); if (bv != null) { var q = bv.Split(','); for (int k = 0; k < q.Length && k < SweepSim.BillK.Length; k++) SweepSim.BillK[k] = double.Parse(q[k]); } } { var duev = Environment.GetEnvironmentVariable("DUEV"); if (duev != null) { var q = duev.Split(','); for (int k = 0; k < q.Length && k < SweepSim.Bills.Length; k++) SweepSim.Bills[k].due = int.Parse(q[k]); } }   // 🎓 11-08 청구서 BillK 통째 실험 if (double.TryParse(Environment.GetEnvironmentVariable("BILLK"), out double bk)) for (int q = 0; q < SweepSim.BillK.Length; q++) SweepSim.BillK[q] *= bk;   // 🎓 11-08 청구서 배율 · 첫 회사 빚 배수 실험
         { string e;   // 🏹 작살 숫자 맞추기용 — HARP=첫방,감소,반경,더튀기
           if ((e = Environment.GetEnvironmentVariable("HARP")) != null) { var p = e.Split(','); SweepSim.HarpoonFirst = double.Parse(p[0]); SweepSim.HarpoonDecay = double.Parse(p[1]); SweepSim.HarpoonHopBase = double.Parse(p[2]); SweepSim.HarpoonExtraN = double.Parse(p[3]); if (p.Length > 5) { SweepSim.HarpoonPerLv = double.Parse(p[4]); SweepSim.HarpoonPerPlanet = double.Parse(p[5]); } if (p.Length > 6) SweepSim.HarpoonBoomK = double.Parse(p[6]); } }
@@ -66,7 +66,7 @@ static class Program
         if (double.TryParse(Environment.GetEnvironmentVariable("LZK"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double lzk)) SweepSim.LzK = lzk;   // 🔫 11-15 레이저 피해 맞춤
         if (double.TryParse(Environment.GetEnvironmentVariable("DRONEC"), out double dcc)) SweepSim.DroneCostK = dcc;   // 💰 드론 줄 칸 값
         if (double.TryParse(Environment.GetEnvironmentVariable("BHC"), out double bhc)) SweepSim.BhCostK = bhc;   // 💰 블랙홀 줄 칸 값
-        if (Environment.GetEnvironmentVariable("OLDREWARD") == "1") { SweepSim.ArrivalParts = true; SweepSim.GateCores = 1; } if (int.TryParse(Environment.GetEnvironmentVariable("GATETIER"), out int gtu)) SweepSim.GateTierUp = gtu; if (int.TryParse(Environment.GetEnvironmentVariable("GATEFROM"), out int gfr)) SweepSim.GateOddsFrom = gfr; { var go = Environment.GetEnvironmentVariable("GATEODDS"); if (!string.IsNullOrEmpty(go)) SweepSim.GateOdds = go.Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); }   // 🔧 11-15 부품 합치기 전 비교 · 관문 부품 등급 올림
+        if (Environment.GetEnvironmentVariable("OLDREWARD") == "1") { SweepSim.ArrivalParts = true; SweepSim.GateCores = 1; }   // 🔧 11-15 부품 합치기 전 비교
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (args.Length > 0 && args[0] == "realsave") { Environment.ExitCode = RealSaveChecks.Run(args.Skip(1).ToArray()); return; }
         if (SkillAudit.Run(args)) return;   // 🌳 11-13 treemap · zonebuy
@@ -220,7 +220,6 @@ static class Program
         int gearAuditSeen = 0;
         void Mark()
         {
-            if (sim.S.gearV > 0)
             {
                 var gm = sim.GearMain;
                 if (BotForm >= 5 && gm?.kind == BotForm - 2 && rec.formSwapAt < 0) rec.formSwapAt = Min();

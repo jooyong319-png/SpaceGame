@@ -788,12 +788,10 @@ namespace SalvageRun.Orbit.Sim
         public static bool ShipGone(int i) => Ships[i].id == "scatter";       // 🚫 10-17 사장님 「산탄선 진짜 별로 · 지워도 될 듯」 — 번호가 밀리지 않게 목록에서만 뺀다
         // 🔫 11-08 배 가게를 없애고 주포 특화의 「주포 형태」 칸으로 — 배 번호는 그대로 (탄 · 그림 · 소리 코드는 Ship 을 본다)
         public static readonly string[] FormNode = { null, null, "f_harpoon", "f_tesla", "f_missile", "f_frost", "f_clus", "f_laser" };
-        static int[] formIx;
-        public int FormShip { get { if (S.gearV > 0 && GearMain != null) return GearMain.kind + 2; if (formIx == null) { formIx = new int[FormNode.Length]; for (int k = 2; k < FormNode.Length; k++) formIx[k] = NodeAt(FormNode[k]); } for (int k = 2; k < formIx.Length; k++) if (formIx[k] >= 0 && S.lv[formIx[k]] > 0) return k; return 0; } }
+        public int FormShip => Converting ? LegacyFormShip() : GearMain != null ? GearMain.kind + 2 : 0;   // 주포 장비 종류 + 2 · 변환 중에만 옛 형태 칸 (SweepSim.Legacy.cs)
         public bool FormChosen => FormShip > 0;
         public static bool IsForm(string id) => Array.IndexOf(FormNode, id) > 1;
-        public int Ship => spareNow ? S.spare : S.gearV > 0 && ZoneOpen < 2 ? 0 : FormShip;
-        public int OldShip => M.ship >= 0 && M.ship < Ships.Length && ShipOwned(M.ship) && !ShipGone(M.ship) ? M.ship : 0;
+        public int Ship => spareNow ? S.spare : ZoneOpen < 2 ? 0 : FormShip;
         public bool ShipOwned(int i) => i == 0 || (M.shipsOwned & (1 << i)) != 0;
         public bool BuyShip(int i) { if (i <= 0 || i >= Ships.Length || ShipGone(i) || ShipOwned(i) || M.credit < Ships[i].price) return false; M.credit -= Ships[i].price; M.shipsOwned |= 1 << i; M.ship = i; return true; }
         public void SelectShip(int i) { if (i >= 0 && i < Ships.Length && ShipOwned(i)) M.ship = i; }

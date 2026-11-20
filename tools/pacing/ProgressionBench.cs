@@ -36,7 +36,7 @@ static class ProgressionBench
             int i = SweepSim.NodeAt(id); if (i < 0) continue;
             { int lv = 0; while (lv < SweepSim.Nodes[i].max && SweepSim.PurchaseZone(i, lv) <= rank) lv = SweepSim.PurchaseLevelAt(i, lv); sim.S.lv[i] = lv; }   // 🌳 11-13 구매 한 번씩 그 행성까지 (단계 칸 · 세분화 뒤 단계 공통)
         }
-        return new SweepSim(sim.S, sim.M, seed);
+        return GearKit.Convert(sim, seed);   // 11-21 칸으로 찍은 형태 · 무기 · 전용 칸을 옛 저장처럼 장비로 변환
     }
     public static void Run()
     {
