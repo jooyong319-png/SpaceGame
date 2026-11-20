@@ -561,7 +561,7 @@ namespace SalvageRun.Orbit
                 var tr = new Rect(gr.xMax - sbw, gr.y, 4, gr.height - 18); SkFill(tr, new Color(0.12f, 0.17f, 0.24f));
                 float h = Mathf.Max(30, tr.height * visibleRows / totalRows), ty = tr.y + (tr.height - h) * (sy / Mathf.Max(1, maxRow * pitch));
                 SkFill(new Rect(tr.x, ty, 4, h), new Color(0.3f, 0.38f, 0.5f));
-                if (sy < maxRow * pitch) Lbl(new Rect(gr.xMax - 12, gr.yMax - 18, 12, 16), "<size=12>" + Col(GDim, "⌄") + "</size>", skC);
+                if (sy < maxRow * pitch) Lbl(new Rect(gr.xMax - 14, gr.yMax - 20, 14, 20), "<size=11>" + Col(GDim, "▼") + "</size>", skC);
             }
         }
         /// <summary>끌기 · 놓기 · 누르기 — 칸 위에 놓으면 끼기 · 보관함에 놓으면 빼기 · 합성 틀에 놓으면 재료 · 안 끌었으면 누르기</summary>
