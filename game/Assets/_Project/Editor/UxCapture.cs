@@ -412,6 +412,7 @@ namespace SalvageRun.EditorTools
             s.Preview(); Clean(g); g.hud.TestSkillsReset(); g.hud.flow = 3;
             log.AppendLine("gear: zone " + s.ZoneOpen + " wmax " + s.WeaponMax + " items " + s.S.gear.Count + " open " + s.GearWorkshopOpen + " main " + s.GearMain?.kind);
         }
+        static void Quiet(SweepGame g) { foreach (string key in new[] { "voy1", "voy2", "voy3", "fuel", "gate", "bay", "chain", "news", "pro", "pro1", "pro2" }) g.sim.M.flags.Add("dlg:" + key); g.hud.DlgReset(); Set(g.hud, "dlgId", null); }
         static void StarterUp(SweepGame g, bool en)
         {
             Loc.SetLang(en); var s2 = new SweepSim(null, null, 171); g.sim = s2; s2.S.hired = true;
@@ -506,7 +507,11 @@ namespace SalvageRun.EditorTools
                 case 78: Shot("97-en-box-legend"); wait = 0.5; break;
                 case 79: T("TestGearClose"); StarterUp(g, true); wait = 1.5; break;
                 case 80: Shot("98-en-starter-main"); wait = 0.5; break;
-                case 81: Loc.SetLang(false); wait = 0.2; break;
+                case 81: Set(h, "starterMainUp", false); T("TestGearClose"); SetupGear(g); Quiet(g); { var s9 = g.sim; var dr = s9.GearCreate(12, 2, 4); dr.isNew = true; s9.GearReceive(dr); s9.LastGearRunDrops.Clear(); s9.LastGearRunDrops.Add(dr); } h.OnRunEnd(); wait = 4.5; break;
+                case 82: Shot("99-result-drop"); wait = 0.5; break;
+                case 83: Set(h, "starterMainUp", false); SetupBills(g, 5, 1.0, 3, 0.2, 0.1, 0, false); Quiet(g); h.GoFlow(2); wait = 2.0; break;
+                case 84: Shot("100-bill6-short"); wait = 0.5; break;
+                case 85: Loc.SetLang(false); wait = 0.2; break;
                 default: return false;
             }
             return true;

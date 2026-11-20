@@ -183,7 +183,8 @@ namespace SalvageRun.Orbit
                 string word = due ? Loc.T("납부 먼저") : M.cleanReady ? Loc.T("청산") : Loc.T("출동");
                 Lbl(new Rect(cxm - fw / 2, fy + 2, fw, fh - 4), "<size=" + (due ? 20 : 28) + "><b><color=" + (due ? "#6a655e" : Th.btnInk) + ">" + word + "</color></b></size>", center);
                 if (sim.S.bill == SweepSim.Bills.Length - 1 && !sim.M.cleanReady && BillLevel(out double shortage) > 0 && shortage > 0)
-                    Lbl(new Rect(cxm + 88, fy0 + 12, 190, 44), Fit("<size=22><b>" + Col(HRed, string.Format(Loc.T("모자람 예상 {0}"), BlNum(shortage))) + "</b></size>", 22, 190, center, 14), center);
+                {   var wr = new Rect(cxm - 96, fy0 - 40, 192, 30); GUI.color = new Color(0.05f, 0.03f, 0.04f, 0.82f); GUI.DrawTexture(wr, Texture2D.whiteTexture); GUI.color = Color.white;   // 11-20 출동 단추 위 · 복권 칸과 안 겹치게
+                    Lbl(wr, Fit("<size=20><b>" + Col(HRed, string.Format(Loc.T("모자람 예상 {0}"), BlNum(shortage))) + "</b></size>", 20, 184, center, 13), center); }
                 if (Bt(hit, GUIContent.none, GUIStyle.none) && paidT < 2.4f) Go();
                 if (!due && sim.S.runs == 0 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && tutId == null && !DlgOn)
                 {   // 🚀 11-08 사장님 「정비소 튜토 끝나면 출발 눌러서 출발하게 유도」 — 첫 출동 전까지 단추 위에 통통 튀는 화살표 · 처음 뜰 때 소리 한 번
