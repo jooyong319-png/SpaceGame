@@ -68,6 +68,7 @@ static class Program
         if (double.TryParse(Environment.GetEnvironmentVariable("BHC"), out double bhc)) SweepSim.BhCostK = bhc;   // 💰 블랙홀 줄 칸 값
         if (Environment.GetEnvironmentVariable("OLDREWARD") == "1") { SweepSim.ArrivalParts = true; SweepSim.GateCores = 1; } if (int.TryParse(Environment.GetEnvironmentVariable("GATETIER"), out int gtu)) SweepSim.GateTierUp = gtu; if (int.TryParse(Environment.GetEnvironmentVariable("GATEFROM"), out int gfr)) SweepSim.GateOddsFrom = gfr; { var go = Environment.GetEnvironmentVariable("GATEODDS"); if (!string.IsNullOrEmpty(go)) SweepSim.GateOdds = go.Split(',').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); }   // 🔧 11-15 부품 합치기 전 비교 · 관문 부품 등급 올림
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args.Length > 0 && args[0] == "realsave") { Environment.ExitCode = RealSaveChecks.Run(args.Skip(1).ToArray()); return; }
         if (SkillAudit.Run(args)) return;   // 🌳 11-13 treemap · zonebuy
         if (args.Length > 0 && args[0] == "progression-bench") { ProgressionBench.Run(); return; }
         if (args.Length > 0 && args[0] == "progression-gates") { ProgressionBench.Gates(); return; }

@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit.Sim
             if (!M.flags.Contains("pv15"))
             {   // 메타 — 지난 회사 기록의 「몇 장째에서 파산」(청구서 번호)
                 M.flags.Add("pv15");
-                if (M.history != null) foreach (var h in M.history) if (!h.won && h.bill >= 0 && h.bill < OldPlanetCount) h.bill = NewRankOf(h.bill);
+                if (S.billV >= BillsV && M.history != null) foreach (var h in M.history) if (!h.won && h.bill >= 0 && h.bill < OldPlanetCount) h.bill = NewRankOf(h.bill);
             }
             if (S.planetV >= PlanetsV) return;
             S.planetV = PlanetsV;

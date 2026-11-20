@@ -66,16 +66,16 @@ namespace SalvageRun.Orbit.Sim
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
             else if (S.lv.Length > NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
-            for (int i = 0; i < NodeCount; i++) if (Retired(i)) S.lv[i] = 0;          // 11-05 뺀 칸(분열탄 · 영구 동토)은 비운다
+            for (int i = 0; i < NodeCount; i++) if (Retired(i) && S.lv[i] > 0) { for (int level = 0; level < S.lv[i]; level++) S.cash += CostOf(i, level) * 0.5; S.lv[i] = 0; }          // 은퇴한 칸은 구매가 절반 환급 후 비운다
             if (S.mapV < 1) { int wi = NodeIx["o_wide"]; S.lv[wi] = Math.Max(WideLvFor(1 + 0.1 * Math.Min(6, S.lv[wi])), S.lv[wi] > 6 ? S.lv[wi] : 0); S.mapV = 1; }   // 🗺 11-13 옛 저장 — 궤도 확장 단계를 새 단계로 (그 폭 이상 · 맵이 작아지지 않게). 새 저장은 mapV 1
             ApplyPerm();
+            int paidOldBills = S.planetV < PlanetsV && S.bill >= OldPlanetCount ? OldBillCount : S.bill;   // 옛 12장 완납은 새 6장 완납, 나머지는 실제 납부 장수
             PlanetsMigrate();   // 🪐 11-14 행성 12 → 15 저장 이관 (SweepSim.Planets15.cs)
             BalMigrate();       // 🪨 11-15 밸런스 2차 — 1차 전 저장 (정비 칸 · 청구서 남은 금액)
             for (int pi = 1; pi < PlanetNode.Length; pi++) if (PlanetNode[pi] != null && (S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
             if (oldSave && S.bill >= 1 && S.lv[NodeIx["d_n"]] == 0) S.lv[NodeIx["d_n"]] = 1;        // 옛 저장 — 청구서로 받은 것들은 칸으로 옮겨 준다 (10-31 지금 저장까지 껐다 켜면 공짜로 받았다)
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["b_n"]] == 0) S.lv[NodeIx["b_n"]] = 1;
-            if (oldSave && S.bill >= 2 && S.lv[NodeIx["e_quest"]] == 0) S.lv[NodeIx["e_quest"]] = 1;
-            BillsMigrate();     // 🧾 11-19 청구서 15장 → 우주선 할부 6장 (SweepSim.Bills.cs) — 위 옛 저장 줄들은 옛 청구서 번호 기준이라 그 뒤에
+            BillsMigrate(paidOldBills);     // 🧾 11-19 청구서 15장 → 우주선 할부 6장 (SweepSim.Bills.cs) — 실제 납부 장수는 행성 확장 전 값
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             ShopMigrate();   // 🧳 11-15 옛 저장 가게 정리 · 빈 진열 채우기 (SweepSim.Shop.cs)
             GearMigrate();

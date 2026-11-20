@@ -52,7 +52,7 @@ namespace SalvageRun.Orbit.Sim
             int nb = 0; while (nb < Bills.Length - 1 && paid >= BillBase(nb)) { paid -= BillBase(nb); nb++; }
             rest = paid; return nb;
         }
-        void BillsMigrate()
+        void BillsMigrate(int paidOldBills)
         {
             if (!M.flags.Contains("bv6"))
             {   // 메타 — 지난 회사 기록의 「몇 장째에서 파산」
@@ -61,7 +61,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (S.billV >= BillsV) return;
             S.billV = BillsV;
-            int ob = S.bill; double rest; int nb = NewBillOf(ob, out rest);
+            int ob = paidOldBills; double rest; int nb = NewBillOf(ob, out rest);
             if (ob < OldBillCount && ob >= 0 && ob < OldBillMoney.Length && S.billAmount >= 0) rest += Math.Max(0, OldBillMoney[ob] - S.billAmount);   // 압류 딱지로 깎아 둔 몫
             S.bill = nb; S.overdue = false; S.overRuns = 0; S.billAmount = -1;
             if (nb < Bills.Length)
