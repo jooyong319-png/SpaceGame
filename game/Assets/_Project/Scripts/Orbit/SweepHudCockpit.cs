@@ -146,7 +146,7 @@ namespace SalvageRun.Orbit
             {
                 float cxm = ox + 480, fy0 = 458, fw = 150, fh = 62, side = 16;
                 var hit = new Rect(cxm - fw / 2, fy0, fw, fh + side);
-                bool hover = !due && paidT < 2.4f && hit.Contains(Event.current.mousePosition);   // 납부 직후 0.6초는 안 눌리니 눌리는 그림도 없다
+                bool hover = !due && paidT < 2.4f && hit.Contains(Mp);   // 납부 직후 0.6초는 안 눌리니 눌리는 그림도 없다
                 bool press = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
                 float dip = press ? 10 : 0;                                   // 누르면 몸통이 받침 속으로
                 float glow = due ? 0 : 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f);
@@ -232,7 +232,7 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white; GUI.DrawTexture(r, loanSlipTex);
             }
             var all = new Rect(ox + 210, 38, 30 * n + 4, 48);
-            if (all.Contains(Event.current.mousePosition))
+            if (all.Contains(Mp))
             {   // 마우스를 올리면 몇 번 썼는지 · 남은 빚
                 string tip = Loc.T("대출 ") + sim.S.loanN + Loc.T("번") + (sim.S.debt > 0 ? Loc.T(" · 갚을 빚 ") + KNum.Fmt(sim.S.debt) : Loc.T(" · 빚 없음"));
                 float tw = label.CalcSize(new GUIContent("<size=12>" + tip + "</size>")).x + 16; var tr = new Rect(all.x, all.yMax + 4, tw, 22);

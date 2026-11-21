@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit
             {
                 float bh = sub == null ? 40 : h;   // 설명 줄 없는 단추는 낮게 (아래 반이 비어 보이지 않게)
                 var r = new Rect(x, y, w, bh); y += bh + 10;
-                bool ov = r.Contains(Event.current.mousePosition);
+                bool ov = r.Contains(Mp);
                 GUI.color = new Color(0.04f, 0.055f, 0.08f, 0.9f * a); GUI.DrawTexture(r, white);
                 Frame(r, primary ? new Color(1f, 0.76f, 0.35f, (ov ? 1f : 0.7f) * a) : new Color(0.3f, 0.34f, 0.42f, (ov ? 1f : 0.7f) * a), ov ? 2 : 1);
                 if (ov) { GUI.color = new Color(1f, 0.76f, 0.35f, 0.08f * a); GUI.DrawTexture(r, white); }

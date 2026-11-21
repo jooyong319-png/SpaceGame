@@ -120,7 +120,7 @@ namespace SalvageRun.Orbit
             float cw = 140, gap = 12, x0 = w.center.x - (cw * 5 + gap * 4) / 2, y0 = w.y + 84;
             for (int k = 2; k <= 6; k++)
             {
-                var c = new Rect(x0 + (k - 2) * (cw + gap), y0, cw, 152); bool hov = c.Contains(ev.mousePosition);
+                var c = new Rect(x0 + (k - 2) * (cw + gap), y0, cw, 152); bool hov = c.Contains(Mp);
                 GUI.color = hov ? new Color(0.06f, 0.14f, 0.235f) : BpBox; GUI.DrawTexture(c, white); Frame(c, hov ? SweepGame.Amber : BpEdge, 1); GUI.color = Color.white;
                 var tx = WPrev(SweepSim.FormNode[k]); if (tx != null) { var pv = new Rect(c.x + 6, c.y + 8, c.width - 12, Mathf.Round((c.width - 12) / 1.6f)); PrevSheet(pv, tx); Frame(pv, BpEdge, 1); }   // 🎬 칸 설명 판과 같은 18장 시트
                 Lbl(new Rect(c.x + 4, c.yMax - 30, c.width - 8, 24), Fit("<color=#ffdf95>" + SweepSim.SpareName(k) + "</color>", 13, c.width - 8, center, 9), center);
@@ -143,7 +143,7 @@ namespace SalvageRun.Orbit
 
         bool BpBtn(Rect r, string s, bool hot = false)
         {
-            bool ov = r.Contains(Event.current.mousePosition);
+            bool ov = r.Contains(Mp);
             GUI.color = ov ? new Color(0.06f, 0.14f, 0.235f) : BpBox; GUI.DrawTexture(r, white);
             Frame(r, hot ? SweepGame.Amber : ov ? new Color(0.18f, 0.37f, 0.56f) : BpEdge, 1);
             GUI.color = Color.white; Lbl(r, s, center);

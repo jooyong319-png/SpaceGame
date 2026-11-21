@@ -357,7 +357,7 @@ namespace SalvageRun.Orbit
             // 🤖 자동 조종 칸이 있으면 오른쪽 아래에 AUTO 칩 (누르거나 V) · 켜고 끌 때 가운데 큰 글자 (사장님 「Auto 모드 스킬 · V 키」 11-07)
             if (!game.AutoOwned || sim.R == null || sim.R.over) { overAuto = false; return; }
             var r = new Rect(vw - 120, RefH - 80, 108, 24);   // 이번 판 액정 위에 붙임
-            overAuto = r.Contains(Event.current.mousePosition);
+            overAuto = r.Contains(Mp);
             float bl = reduceMotion ? 1 : 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
             GUI.color = on ? new Color(0.36f, 0.26f, 0.06f, 0.92f) : new Color(0.06f, 0.07f, 0.1f, 0.8f); GUI.DrawTexture(r, white);
             Frame(r, on ? new Color(1f, 0.81f, 0.43f, 0.5f + 0.5f * bl) : new Color(0.3f, 0.34f, 0.42f, 0.8f), on ? 2 : 1); GUI.color = Color.white;

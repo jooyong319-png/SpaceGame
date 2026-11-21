@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit
             float t = Time.unscaledTime, dt = Time.unscaledDeltaTime;
             if (decoFlow != flow) { if (decoFlow == 0 || decoFlow == 1) charmKick = 1.4f; decoFlow = flow; }   // 출동에서 돌아오면 덜컹
             var ev = Event.current;
-            if (ev.type == EventType.MouseDown && new Rect(ox + 130, 42, 700, 290).Contains(ev.mousePosition)) charmKick = Mathf.Max(charmKick, 0.9f);   // 창을 누르면 흔들린다
+            if (ev.type == EventType.MouseDown && new Rect(ox + 130, 42, 700, 290).Contains(Mp)) charmKick = Mathf.Max(charmKick, 0.9f);   // 창을 누르면 흔들린다
             if (ev.type == EventType.Repaint) charmKick = Mathf.Max(0, charmKick - dt * 0.6f);
             float ang = Mathf.Sin(t * 2.3f) * 9f + charmKick * Mathf.Sin(t * 8.5f) * 22f;   // ⛏ 자동차 백미러 장식처럼
             var piv = new Vector2(ox + 490, 44);                                   // 흔들려도(±60) 옆 판에 안 닿게 창 가운데로 (키링이 가려지지 않게)

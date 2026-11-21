@@ -82,7 +82,7 @@ namespace SalvageRun.Orbit
             var S = sim.S; bool done = S.bill >= SweepSim.Bills.Length || sim.M.cleanReady;
             if (!S.overdue) billLoanSeen = S.loanN;
             double sh = 0; int lv = done ? 0 : BillLevel(out sh);
-            bool hov = !modal && r.Contains(Event.current.mousePosition);
+            bool hov = !modal && r.Contains(Mp);
             Color bg = lv == 3 ? new Color(0.165f, 0.086f, 0.094f) : lv == 2 ? new Color(0.227f, 0.165f, 0.063f) : lv == 1 ? new Color(0.165f, 0.13f, 0.07f) : SkPanel;
             Color edge = lv == 3 ? BlRed : lv >= 1 ? SkAmber : done || hov ? SkGold : SkLine;
             float pe = Time.unscaledTime - billPartT0;
@@ -114,7 +114,7 @@ namespace SalvageRun.Orbit
             var S = sim.S;
             if (S.bill >= SweepSim.Bills.Length || sim.M.cleanReady) { billOpen = false; return; }
             if (billFor != S.bill) { billFor = S.bill; billAmt = BlSnap(sim.BillLeft * 0.25); }
-            var ev = Event.current; var mp = ev.mousePosition;
+            var ev = Event.current; var mp = Mp;
             Shade(new Color(0.02f, 0.03f, 0.06f, 0.72f));
             double full = System.Math.Max(1, sim.BillFull), left = sim.BillLeft, max = BlMax;
             if (billAmt > max) billAmt = max;

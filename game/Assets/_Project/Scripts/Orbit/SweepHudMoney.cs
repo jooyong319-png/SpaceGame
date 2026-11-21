@@ -174,12 +174,12 @@ namespace SalvageRun.Orbit
                 }
                 if (leftN == ScCols * ScRows && !scDone && c != scPeek) Lbl(cr, Loc.T("<size=12><color=#7a5a86>긁기</color></size>"), center);
                 if (c == scPeek && !scDone && !rev[c]) { var tg = new Rect(cr.x + 2, cr.y + 2, 34, 14); GUI.color = new Color(0.44f, 0.83f, 0.91f); GUI.DrawTexture(tg, white); GUI.color = Color.white; Lbl(new Rect(tg.x, tg.y - 2, tg.width, tg.height + 4), Loc.T("<size=9><color=#06202a>투시</color></size>"), center); }
-                if (!scDone && !rev[c] && (ev.type == EventType.MouseDrag || ev.type == EventType.MouseDown) && ev.button == 0 && new Rect(cr.x - 10, cr.y - 10, cr.width + 20, cr.height + 20).Contains(ev.mousePosition))
+                if (!scDone && !rev[c] && (ev.type == EventType.MouseDrag || ev.type == EventType.MouseDown) && ev.button == 0 && new Rect(cr.x - 10, cr.y - 10, cr.width + 20, cr.height + 20).Contains(Mp))
                 {
                     for (int b = 0; b < ScCols * ScRows; b++)
                     {
                         var bc = new Vector2(cr.x + (b % ScCols + 0.5f) * bw, cr.y + (b / ScCols + 0.5f) * bh);
-                        if (!scCoat[c, b] && (bc - ev.mousePosition).sqrMagnitude < 22 * 22) { scCoat[c, b] = true; if (Random.value < 0.35f) ScBurst(bc, 2, 60, 500, new Color(0.85f, 0.85f, 0.88f), new Color(0.72f, 0.72f, 0.77f)); if (Random.value < 0.2f) OrbitSfx.PlayPitch("scratch", 0.5f, 0.85f + Random.value * 0.4f); }
+                        if (!scCoat[c, b] && (bc - Mp).sqrMagnitude < 22 * 22) { scCoat[c, b] = true; if (Random.value < 0.35f) ScBurst(bc, 2, 60, 500, new Color(0.85f, 0.85f, 0.88f), new Color(0.72f, 0.72f, 0.77f)); if (Random.value < 0.2f) OrbitSfx.PlayPitch("scratch", 0.5f, 0.85f + Random.value * 0.4f); }
                     }
                     scUse = true;
                 }
@@ -324,10 +324,10 @@ namespace SalvageRun.Orbit
         void SignInput(Rect sa, ref float signAt, bool centerHint)
         {
             var ev = Event.current;
-            if (ev.type == EventType.MouseDown && ev.button == 0 && sa.Contains(ev.mousePosition)) { signing = true; signPts.Add(new Vector2(-1, -1)); signPts.Add(ev.mousePosition); ev.Use(); }
+            if (ev.type == EventType.MouseDown && ev.button == 0 && sa.Contains(Mp)) { signing = true; signPts.Add(new Vector2(-1, -1)); signPts.Add(Mp); ev.Use(); }
             else if (ev.type == EventType.MouseDrag && signing)
             {
-                var q = new Vector2(Mathf.Clamp(ev.mousePosition.x, sa.x, sa.xMax), Mathf.Clamp(ev.mousePosition.y, sa.y, sa.yMax));
+                var q = new Vector2(Mathf.Clamp(Mp.x, sa.x, sa.xMax), Mathf.Clamp(Mp.y, sa.y, sa.yMax));
                 var last = signPts[signPts.Count - 1];
                 if ((q - last).sqrMagnitude > 4) { signLen += (q - last).magnitude; signPts.Add(q); if (signPts.Count % 6 == 0) OrbitSfx.Play("tick", 0.15f, 0.04f, 0.3f); }
                 ev.Use();
@@ -537,7 +537,7 @@ namespace SalvageRun.Orbit
             SignBox(sa, Loc.T("채무자 날인"));
             if (!done)
             {
-                bool hov = sa.Contains(Event.current.mousePosition); float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
+                bool hov = sa.Contains(Mp); float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
                 GUI.color = new Color(0.78f, 0.14f, 0.12f, hov ? 0.75f : 0.25f + 0.25f * pulse); GUI.DrawTexture(new Rect(seal.x - 36, seal.y - 36, 72, 72), texRing); GUI.color = Color.white;
                 Lbl(new Rect(seal.x - 50, seal.y - 12, 100, 24), Loc.T("<size=13><color=#8a3a30>(인)</color></size>"), center);
                 if (Bt(sa, GUIContent.none, GUIStyle.none)) { hireSignT = Time.unscaledTime; hireStamp2 = false; OrbitSfx.Play("clank", 0.9f); }

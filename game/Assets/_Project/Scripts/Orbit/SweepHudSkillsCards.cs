@@ -28,11 +28,11 @@ namespace SalvageRun.Orbit
             var list = skGridBuf;
             float contentH = SkTop + Mathf.Ceil(list.Count / (float)cols) * (ch + gap) - gap + 8;
             skGridH = r.height;
-            if (!modal && ev.type == EventType.ScrollWheel && r.Contains(ev.mousePosition)) { skScroll[skTab] += ev.delta.y * 24; ev.Use(); }
+            if (!modal && ev.type == EventType.ScrollWheel && r.Contains(Mp)) { skScroll[skTab] += ev.delta.y * 24; ev.Use(); }
             skScroll[skTab] = Mathf.Clamp(skScroll[skTab], 0, Mathf.Max(0, contentH - r.height));
             float sy = skScroll[skTab];
             float sparseX = list.Count > 0 && list.Count < cols ? (r.width - sbw - 4 - (cw * list.Count + gap * (list.Count - 1))) * 0.5f : pad;
-            bool inGrid = r.Contains(ev.mousePosition);
+            bool inGrid = r.Contains(Mp);
             skCardRects.Clear();
             GUI.BeginGroup(r);
             if (list.Count == 0)
@@ -87,7 +87,7 @@ namespace SalvageRun.Orbit
             int n = SkBuyNode(c); var st = SkCardSt(c, n);
             bool can = st == CSt.Buy, low = st == CSt.Cash, done = st == CSt.Done, lockd = !can && !low && !done;
             bool rec = recSlot && can;
-            var mp = Event.current.mousePosition;
+            var mp = Mp;
             bool hov = !modal && inGrid && r.Contains(mp);
             if (hov && can) r.y -= 2;
             if (rec) r = new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8);

@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
             if (S.debt > 0 && !M.cleanReady)
             {
                 var g = new Rect(p.x + 14, p.y - 24, p.width, 30);
-                bool gh = g.Contains(Event.current.mousePosition);
+                bool gh = g.Contains(Mp);
                 GUI.color = new Color(0.02f, 0.035f, 0.05f, 0.72f * fl); GUI.DrawTexture(g, white);   // 창 밖 잔해가 금액 뒤로 비치지 않게 (판 바탕과 같은 값)
                 GUI.color = new Color(HoloRed.r, HoloRed.g, HoloRed.b, (gh ? 0.22f : 0.1f) * fl); GUI.DrawTexture(g, white);
                 Frame(g, new Color(HoloRed.r, HoloRed.g, HoloRed.b, (gh ? 0.9f : 0.55f) * fl), 1);
@@ -98,7 +98,7 @@ namespace SalvageRun.Orbit
                 if (HoloBtn(new Rect(x, y0 + 190, bw, 32), (can ? "<size=14>" + Loc.T("납부") + "</size> <size=10>· Space</size>" : Loc.T("납부")), Holo, can || S.cash >= 1, fl)) { if (can) sim.PayBill(); else BillOpenWin(); }   // 🧾 모자라도 일부 납부 — 납부 창 · 조종실은 단추로 낸다 (사장님 「스페이스로 내는 걸 알 방법이 없음」 11-07)
                 if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);
                 GUI.color = new Color(1, 1, 1, fl);
-                bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
+                bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Mp);
                 string foot = loanOk ? (loanOv ? "<color=#ffb3a8>" + KNum.Need(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Need(need * sim.LoanMultNow) + "</color>" : "") : can ? "" : !(due || S.billDue <= 1) ? "" : (sim.LoansLeft <= 0 ? Loc.T("<color=#7fcfe0>대출 3회 소진</color>") : Loc.T("<color=#7fcfe0>마지막 할부는 대출 불가</color>"));   // 기한 전엔 한도 글을 안 띄운다 (단추가 꺼져 있다) · 빚 얼마는 [대출로]에 올렸을 때만
                 if (paidT <= 0) Lbl(new Rect(x - 6, y0 + 224, w + 12, 18), "<size=11>" + foot + "</size>", center);
                 GUI.color = Color.white;
@@ -109,7 +109,7 @@ namespace SalvageRun.Orbit
 
         bool HoloBtn(Rect r, string s, Color c, bool on, float fl)
         {
-            bool ov = on && r.Contains(Event.current.mousePosition);
+            bool ov = on && r.Contains(Mp);
             GUI.color = new Color(c.r, c.g, c.b, (on ? (ov ? 0.38f : 0.2f) : 0.04f) * fl); GUI.DrawTexture(r, white);
             Frame(r, new Color(c.r, c.g, c.b, (on ? 0.95f : 0.25f) * fl), ov ? 2 : 1);
             GUI.color = new Color(1, 1, 1, (on ? 1 : 0.35f) * fl);
@@ -231,7 +231,7 @@ namespace SalvageRun.Orbit
                 OrbitSfx.Play("tick", 0.5f);
             }
             var ev = Event.current;
-            if (ev.type == EventType.ScrollWheel && p.Contains(ev.mousePosition)) { Browse(ev.delta.y > 0 ? 1 : -1); ev.Use(); }
+            if (ev.type == EventType.ScrollWheel && p.Contains(Mp)) { Browse(ev.delta.y > 0 ? 1 : -1); ev.Use(); }
             int show = vis[routeBrowse]; var so = SweepSim.Orbits[show]; bool open = sim.Open(show);
             // ◀ 큰 행성 ▶
             if (HoloBtn(new Rect(p.x + 8, p.y + 34, 24, 50), "<size=13>◀</size>", Holo, true, fl)) Browse(-1);
@@ -315,7 +315,7 @@ namespace SalvageRun.Orbit
         void LottoHolo()
         {
             var p = new Rect(ox + 570, 404, 108, 92);                            // 항로 홀로그램 왼쪽 아래를 덮지 않는 자리
-            bool ov = p.Contains(Event.current.mousePosition);
+            bool ov = p.Contains(Mp);
             float fl = Flick(5.3f);
             HoloBase(p, ox + 624, 524, 100, Holo, fl, ov);                                  // 다른 홀로그램과 같은 청록
             GUI.color = new Color(1, 1, 1, fl);
@@ -369,7 +369,7 @@ namespace SalvageRun.Orbit
         {
             var S = sim.S; var M = sim.M;
             if (ledSt == null) { ledSt = new GUIStyle(label) { wordWrap = false, clipping = TextClipping.Overflow }; ledR = new GUIStyle(label) { alignment = TextAnchor.UpperRight }; }
-            bool ov = r.Contains(Event.current.mousePosition);
+            bool ov = r.Contains(Mp);
             GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 5, r.width, r.height), white);
             GUI.color = new Color(0.045f, 0.035f, 0.028f); GUI.DrawTexture(r, white);
             Frame(r, ov ? Amber3 : new Color(0.17f, 0.15f, 0.13f), 3);
@@ -381,7 +381,7 @@ namespace SalvageRun.Orbit
             if (S.front1 >= 0 && S.front2 >= 0 && !frontOpen)
             {   // ★ 내일 1면 — 창을 띄우지 않고 모니터 아랫줄 단추 하나 (창이면 조종실 창문 한가운데를 덮는다)
                 var fb = new Rect(r.x + 6, r.yMax - 28, r.width - 12, 22); float pp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5);
-                bool fov = fb.Contains(Event.current.mousePosition);
+                bool fov = fb.Contains(Mp);
                 GUI.color = new Color(0.35f, 0.08f, 0.26f, fov ? 1f : 0.7f + 0.3f * pp); GUI.DrawTexture(fb, white); Frame(fb, new Color(1f, 0.36f, 0.81f), 1); GUI.color = Color.white;
                 Lbl(fb, Loc.T("<size=11><b><color=#ffd6f2>★ 내일 1면 고르기 ▸</color></b></size>"), center);
                 if (Bt(fb, GUIContent.none, GUIStyle.none)) { frontOpen = true; OrbitSfx.Play("tick", 0.6f); }
@@ -434,7 +434,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cx - 46, by + 6, 92, 38), texDisc);
             if (art)
             {
-                bool ovA = glassK > 0.95f && new Rect(cx - 22, by + 2, 44, 26).Contains(Event.current.mousePosition);
+                bool ovA = glassK > 0.95f && new Rect(cx - 22, by + 2, 44, 26).Contains(Mp);
                 bbPressK = Mathf.MoveTowards(bbPressK, ovA && can && Mouse.current != null && Mouse.current.leftButton.isPressed ? 1 : 0, UiDt / 0.1f);
                 bool pr = glassK > 0.95f && bbPressK > 0.01f;
                 int fi = Mathf.Clamp(Mathf.RoundToInt((pr ? bbPressK : glassK) * 3), 0, 3);
@@ -452,7 +452,7 @@ namespace SalvageRun.Orbit
             // 빨간 단추 — 옆면 + 윗면 (누르면 가라앉음)
             float fw = 44, fh = 18, side = 8;
             var btn = new Rect(cx - fw / 2, by + 2, fw, fh + side);
-            bool ovBtn = glassK > 0.95f && btn.Contains(Event.current.mousePosition);
+            bool ovBtn = glassK > 0.95f && btn.Contains(Mp);
             bool press = ovBtn && Mouse.current != null && Mouse.current.leftButton.isPressed;
             float dip = press ? 5 : 0, fy = by + 2 + dip, sh = side - dip;
             float pulse = glassK > 0.95f ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8) : 0;
@@ -470,7 +470,7 @@ namespace SalvageRun.Orbit
             // 유리 돔 — 뒤 경첩으로 젖혀 선다 (열릴수록 위로 올라가며 납작한 테만 보임)
             float gy = by - 16 - glassK * 26, gh2 = Mathf.Lerp(40, 10, glassK);
             var glass = new Rect(cx - 33, gy, 66, gh2);
-            bool ovGlass = glassK < 0.05f && new Rect(cx - 36, by - 18, 72, 50).Contains(Event.current.mousePosition);
+            bool ovGlass = glassK < 0.05f && new Rect(cx - 36, by - 18, 72, 50).Contains(Mp);
             if (!art)
             {
             GUI.color = new Color(0.6f, 0.85f, 1f, 0.2f + (ovGlass ? 0.1f : 0)); GUI.DrawTexture(glass, texDisc);

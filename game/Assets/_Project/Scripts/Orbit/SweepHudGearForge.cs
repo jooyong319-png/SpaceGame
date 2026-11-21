@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit
             {   // 돌파 — 금빛으로 숨쉬는 단추
                 float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f);
                 GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, 0.25f + 0.3f * p); GUI.DrawTexture(new Rect(b.x - 14, b.y - 12, b.width + 28, b.height + 24), texDisc); GUI.color = Color.white;
-                bool hv = !modal && b.Contains(Event.current.mousePosition);
+                bool hv = !modal && b.Contains(Mp);
                 SkRect(b, hv ? new Color(1f, 0.9f, 0.6f) : SkGold, SkGold, 2); Lbl(b, Fit("<b>" + Col(HDark, t) + "</b>", 20, b.width - 12, skC, 11), skC);
                 if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) go();
                 return;
@@ -237,8 +237,8 @@ namespace SalvageRun.Orbit
             var cr0 = new Rect(mx, body.y + 8, cw, ch);
             GCard(cr0, cur, null, 1, -1, -1, false, rfLine, over, green);
             if (rfPhase == 0 && !modal && ev.type == EventType.MouseDown && ev.button == 0)
-                for (int i = 0; i < gLineR.Count; i++) if (gLineR[i].Contains(ev.mousePosition)) { rfLine = i; OrbitSfx.Play("tick", 0.45f); ev.Use(); break; }
-            if (rfPhase == 0) for (int i = 0; i < gLineR.Count; i++) if (i != rfLine && gLineR[i].Contains(ev.mousePosition)) Frame(gLineR[i], SkLine, 1);
+                for (int i = 0; i < gLineR.Count; i++) if (gLineR[i].Contains(Mp)) { rfLine = i; OrbitSfx.Play("tick", 0.45f); ev.Use(); break; }
+            if (rfPhase == 0) for (int i = 0; i < gLineR.Count; i++) if (i != rfLine && gLineR[i].Contains(Mp)) Frame(gLineR[i], SkLine, 1);
             if (cur.rarity == 3) Lbl(new Rect(mx, cr0.yMax + 8, cw, 23), "<size=12>" + Col(GDim, Loc.T("고유 효과는 재련 불가")) + "</size>", skC);
             // 오른쪽
             float rx = cr0.xMax + 22, rw = body.xMax - rx, y = body.y + 8;
@@ -250,7 +250,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(rx, y, rw, 22), "<size=14>" + Col(GDim, Loc.T("하나 선택")) + "</size>", skL); y += 28;
                 bool Opt(Rect o, string main, string sub, bool nw)
                 {
-                    bool hv = !modal && o.Contains(ev.mousePosition);
+                    bool hv = !modal && o.Contains(Mp);
                     SkRect(o, hv ? SkTile : SkPanel, nw ? new Color(0.48f, 0.95f, 0.61f) : hv ? SkGold : SkLine, 2);
                     Lbl(new Rect(o.x + 16, o.y + 10, o.width - 32, 30), Fit("<b>" + Col(nw ? UpHex.TrimStart('#') : HInk, main) + "</b>", 20, o.width - 32, skL, 11), skL);
                     Lbl(new Rect(o.x + 16, o.y + 42, o.width - 32, 20), Fit(sub, 13, o.width - 32, skL, 9), skL);

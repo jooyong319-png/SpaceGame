@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit
         // ───────────────────────── 보관함 칸 하나
         void GItemTile(Rect r, GearItem it, bool sel, bool dim, string tag, bool mark, bool plain = false, float a = 1)
         {
-            var rc = RarCol[it.rarity]; bool hov = r.Contains(Event.current.mousePosition) && !dim;
+            var rc = RarCol[it.rarity]; bool hov = r.Contains(Mp) && !dim;
             SkFill(r, new Color(sel || hov ? 0.1f : 0.078f, sel || hov ? 0.14f : 0.11f, sel || hov ? 0.22f : 0.18f, a));
             Frame(r, new Color(rc.r, rc.g, rc.b, (dim ? 0.35f : 1) * a), it.rarity == 3 ? 2 : 1.5f);
             if (it.rarity == 3) Frame(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), new Color(rc.r, rc.g, rc.b, 0.35f * a), 1);

@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit
         void SkBuild(Rect r)
         {
             var S = sim.S;
-            bool hov = r.Contains(Event.current.mousePosition) && !ModalUp;
+            bool hov = r.Contains(Mp) && !ModalUp;
             SkRect(r, hov ? new Color(0.08f, 0.11f, 0.18f) : SkPanel, hov ? SkGold : SkLine, 1);
             float x = r.x + 10, w = r.width - 20, y = r.y + 10;
             {   // 장비 — 판 전체가 「장비」로 들어가는 단추 (새것 수 · 낀 것 등급 색)

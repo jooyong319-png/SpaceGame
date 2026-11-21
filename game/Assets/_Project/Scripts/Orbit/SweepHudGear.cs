@@ -86,7 +86,7 @@ namespace SalvageRun.Orbit
             float gap = 6, w = (r.width - gap * 6) / 7;
             for (int t = 0; t < 7; t++)
             {
-                var b = new Rect(r.x + t * (w + gap), r.y, w, r.height); bool act = t == gearTab, hov = !modal && b.Contains(Event.current.mousePosition);
+                var b = new Rect(r.x + t * (w + gap), r.y, w, r.height); bool act = t == gearTab, hov = !modal && b.Contains(Mp);
                 SkRect(b, act ? SkTile : SkPanel, SkLine, 1); SkFill(new Rect(b.x, b.yMax - 3, b.width, 3), act ? SkGold : SkLine);
                 int nn = GearNewIn(t); string nm = Col(act || hov ? HInk : "a9b4c6", GTabName(t));
                 float bw = nn > 0 ? Mathf.Max(18, SkW(nn.ToString(), 12, true) + 10) : 0;
@@ -116,7 +116,7 @@ namespace SalvageRun.Orbit
             }
             else Lbl(new Rect(x + 4, r.y, 360, r.height), Col(GDim, Loc.T("강화 · 합성 · 보급 상자")) + "  " + Col(HAmber, string.Format(Loc.T("{0}에서 열림"), SweepSim.ZoneName[2])), skLM);
             bool due = sim.S.overdue && !sim.M.cleanReady;
-            var gr = new Rect(r.xMax - 140, r.y, 140, r.height); bool gh = !modal && gr.Contains(Event.current.mousePosition);
+            var gr = new Rect(r.xMax - 140, r.y, 140, r.height); bool gh = !modal && gr.Contains(Mp);
             SkRect(gr, gh ? new Color(0.12f, 0.18f, 0.27f) : SkTabBg, gh ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f), 1);
             Lbl(gr, "<size=15><b>" + Col(HInk, (due ? Loc.T("납부 먼저") : sim.M.cleanReady ? Loc.T("청산") : Loc.T("출동")) + " ▸") + "</b></size>", skC);
             if (!modal && Bt(gr, GUIContent.none, GUIStyle.none)) { gearOpen = false; SkLaunch(due); }

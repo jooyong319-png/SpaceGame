@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
             if (lobby || (sim.M.won && endStage == 2)) { if (settingsOpen) SettingsWin(); return; }            // 로비엔 메뉴에 설정이 있다 — 구석 단추는 숨김 · 엔딩 크레딧 동안도
             float sw = SettingsW;
             var r = new Rect(vw - 8 - sw, 8, sw, 22);
-            bool ov = r.Contains(Event.current.mousePosition);
+            bool ov = r.Contains(Mp);
             GUI.color = settingsOpen || ov ? new Color(0.24f, 0.19f, 0.08f, 0.95f) : new Color(0.08f, 0.1f, 0.13f, 0.85f); GUI.DrawTexture(r, white);
             Frame(r, settingsOpen ? SweepGame.Amber : new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
             GUI.color = settingsOpen || ov ? new Color(1f, 0.87f, 0.58f) : new Color(0.78f, 0.82f, 0.86f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, 16, 16), GearTex()); GUI.color = Color.white;   // ⚙ 톱니 아이콘만 — 영어 「Settings」 글자는 옆 테를 덮는다
@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1f, 0.87f, 0.58f); GUI.DrawTexture(new Rect(sr.x + sr.width * v - 6, sr.y - 4, 12, 16), white); GUI.color = Color.white;
                 Lbl(new Rect(sr.xMax + 10, y, 60, 24), "<size=13>" + Mathf.RoundToInt(v * 100) + "%</size>", label);
                 var hit = new Rect(sr.x - 8, y, sr.width + 16, 26); var e = Event.current;
-                if ((e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && hit.Contains(e.mousePosition)) { v = Mathf.Clamp01((e.mousePosition.x - sr.x) / sr.width); v = Mathf.Round(v * 20) / 20f; changed = true; e.Use(); }
+                if ((e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && hit.Contains(Mp)) { v = Mathf.Clamp01((Mp.x - sr.x) / sr.width); v = Mathf.Round(v * 20) / 20f; changed = true; e.Use(); }
                 y += 40;
             }
             int Pick(string name, int cur, string[] opts)

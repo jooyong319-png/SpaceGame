@@ -1,0 +1,115 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using SalvageRun.Orbit;
+
+namespace SalvageRun.EditorTools
+{
+    // 🧪 GPT 시험 플레이 — 배치 모드로 켜 두고 QA_DIR/cmd.txt 의 행동을 차례로 한다 (SALVAGE_UI_QA=1 · 저장 안 함)
+    //    행동: click x y (1280x720 화면 픽셀 · 위에서부터) · drag x1 y1 x2 y2 · move x y · key space|enter|escape|q|v · wait 초 · waitrun [초] · shot 이름 · quit
+    //    shot 이 끝나면 QA_DIR/done.txt 에 이름과 상태 한 줄을 쓴다
+    [InitializeOnLoad]
+    public static class QaPlay
+    {
+        const string Active = "salvage.qa.play", DirKey = "salvage.qa.dir";
+        static readonly Queue<string> q = new Queue<string>();
+        static double waitUntil, untilEnd; static Func<bool> until;
+        static Mouse mouse; static Keyboard kb; static Vector2 lastPos;
+        static int mouseUpAt = -1, keyUpAt = -1, doneAt = -1; static string doneName; static bool paused;
+        static void Seq(params (EventType t, Vector2 p)[] ev) { foreach (var e in ev) QaInput.Pending.Enqueue(new KeyValuePair<EventType, Vector2>(e.t, e.p)); }
+        static string D => SessionState.GetString(DirKey, "");
+        static double Now => EditorApplication.timeSinceStartup;
+        static QaPlay() { if (SessionState.GetBool(Active, false)) EditorApplication.update += Tick; }
+        public static void Run()
+        {
+            if (!SweepGame.IsUiAudit) throw new Exception("Set SALVAGE_UI_QA=1");
+            string d = Environment.GetEnvironmentVariable("QA_DIR"); if (string.IsNullOrEmpty(d)) throw new Exception("Set QA_DIR");
+            Directory.CreateDirectory(d); SessionState.SetString(DirKey, d); SessionState.SetBool(Active, true);
+            EditorApplication.update -= Tick; EditorApplication.update += Tick;
+            EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+            AspectTour.SetSize(1280, 720);
+            EditorApplication.EnterPlaymode();
+        }
+        static void Log(string s) { try { File.AppendAllText(Path.Combine(D, "qa.log"), DateTime.Now.ToString("HH:mm:ss ") + s + "\n"); } catch { } }
+        static void Tick()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var g = UnityEngine.Object.FindFirstObjectByType<SweepGame>(); if (g == null || g.sim == null) return;
+            if (mouse == null)
+            {
+                InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                mouse = InputSystem.AddDevice<Mouse>(); kb = InputSystem.AddDevice<Keyboard>();
+                if (g.GetComponent<QaInput>() == null) g.gameObject.AddComponent<QaInput>();
+                File.WriteAllText(Path.Combine(D, "ready.txt"), Screen.width + "x" + Screen.height); Log("ready " + Screen.width + "x" + Screen.height);
+            }
+            int f = Time.frameCount;
+            if (mouseUpAt >= 0 && f >= mouseUpAt) { InputSystem.QueueStateEvent(mouse, new MouseState { position = lastPos }); mouseUpAt = -1; }
+            if (keyUpAt >= 0 && f >= keyUpAt) { InputSystem.QueueStateEvent(kb, new KeyboardState()); keyUpAt = -1; }
+            if (doneAt >= 0 && f >= doneAt && File.Exists(Path.Combine(D, doneName + ".png")))
+            {
+                var s = g.sim; var h = g.hud;
+                string st = doneName + "\tflow=" + h.flow + " over=" + s.R.over + " runs=" + s.S.runs + " cash=" + Math.Round(s.S.cash) + " bill=" + s.S.bill + " due=" + s.S.billDue + " gear=" + s.S.gear.Count + " company=" + s.M.company;
+                File.WriteAllText(Path.Combine(D, "done.txt"), st); Log("done " + st); doneAt = -1; Time.timeScale = 0; paused = true;   // GPT 가 고르는 동안 게임 시간 멈춤
+            }
+            if (doneAt >= 0 || Now < waitUntil) return;
+            if (until != null) { if (!until() && Now < untilEnd) return; until = null; }
+            if (q.Count == 0)
+            {
+                string cf = Path.Combine(D, "cmd.txt");
+                if (File.Exists(cf)) { try { foreach (var l in File.ReadAllLines(cf)) if (l.Trim().Length > 0) q.Enqueue(l.Trim()); File.Delete(cf); } catch (IOException) { } }
+                return;
+            }
+            string line = q.Dequeue(); Log("> " + line);
+            if (paused) { Time.timeScale = 1; paused = false; }
+            var a = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            float F(int i, float def) => a.Length > i && float.TryParse(a[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float v) ? v : def;
+            switch (a[0].ToLowerInvariant())
+            {
+                case "click":
+                {
+                    float x = F(1, 0) * Screen.width / 1280f, y = F(2, 0) * Screen.height / 720f;
+                    lastPos = new Vector2(x, Screen.height - y);
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = lastPos }.WithButton(MouseButton.Left));
+                    var sp = new Vector2(x, y); Seq((EventType.MouseMove, sp), (EventType.MouseDown, sp), (EventType.MouseUp, sp));
+                    mouseUpAt = f + 2; waitUntil = Now + 0.6; break;
+                }
+                case "drag":
+                {
+                    var p1 = new Vector2(F(1, 0) * Screen.width / 1280f, F(2, 0) * Screen.height / 720f); var p2 = new Vector2(F(3, 0) * Screen.width / 1280f, F(4, 0) * Screen.height / 720f);
+                    var l = new List<(EventType, Vector2)> { (EventType.MouseMove, p1), (EventType.MouseDown, p1) };
+                    for (int i = 1; i <= 12; i++) l.Add((EventType.MouseDrag, Vector2.Lerp(p1, p2, i / 12f)));
+                    l.Add((EventType.MouseUp, p2)); Seq(l.ToArray()); waitUntil = Now + 1.0; break;
+                }
+                case "move":
+                {
+                    lastPos = new Vector2(F(1, 0) * Screen.width / 1280f, Screen.height - F(2, 0) * Screen.height / 720f);
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = lastPos }); waitUntil = Now + 0.2; break;
+                }
+                case "key":
+                {
+                    string k = a.Length > 1 ? a[1].ToLowerInvariant() : "space";
+                    Key key = k == "enter" ? Key.Enter : k == "escape" || k == "esc" ? Key.Escape : k == "q" ? Key.Q : k == "v" ? Key.V : Key.Space;
+                    InputSystem.QueueStateEvent(kb, new KeyboardState(key)); keyUpAt = f + 2; waitUntil = Now + 0.5; break;
+                }
+                case "wait": waitUntil = Now + Mathf.Clamp(F(1, 1), 0, 120); break;
+                case "waitrun": until = () => g.sim.R.over; untilEnd = Now + Mathf.Clamp(F(1, 240), 1, 600); break;
+                case "shot":
+                {
+                    doneName = a.Length > 1 ? a[1] : "shot"; string p = Path.Combine(D, doneName + ".png");
+                    if (File.Exists(p)) File.Delete(p);
+                    ScreenCapture.CaptureScreenshot(p); doneAt = f + 3; break;
+                }
+                case "quit": SessionState.SetBool(Active, false); EditorApplication.Exit(0); break;
+                default: Log("? " + line); break;
+            }
+        }
+    }
+}
+#endif

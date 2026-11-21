@@ -10,15 +10,15 @@ namespace SalvageRun.Orbit
         void GDragDraw(Event ev)
         {
             if (ev.type == EventType.MouseDown && ev.button == 0 && gearMode == 0 && !ModalUp && gDownId == 0)
-                for (int s = 0; s < 9; s++) if (gSlotR[s].width > 0 && gSlotR[s].Contains(ev.mousePosition) && sim.GearAt(s) != null) { gDownId = sim.GearAt(s).id; gDownPos = ev.mousePosition; gDownSlot = true; ev.Use(); break; }
-            if (gDownId != 0 && ev.type == EventType.MouseDrag && gDragId == 0 && (ev.mousePosition - gDownPos).sqrMagnitude > 36 && !gearMulti && (gearMode == 0 || gearMode == 3))
+                for (int s = 0; s < 9; s++) if (gSlotR[s].width > 0 && gSlotR[s].Contains(Mp) && sim.GearAt(s) != null) { gDownId = sim.GearAt(s).id; gDownPos = Mp; gDownSlot = true; ev.Use(); break; }
+            if (gDownId != 0 && ev.type == EventType.MouseDrag && gDragId == 0 && (Mp - gDownPos).sqrMagnitude > 36 && !gearMulti && (gearMode == 0 || gearMode == 3))
             { var di = sim.GearById(gDownId); if (di != null && (gearMode == 0 || FuseCanAdd(di))) gDragId = gDownId; }
             if (gDownId != 0 && ev.rawType == EventType.MouseUp)
             {
                 var it = sim.GearById(gDownId); int dragged = gDragId; gDownId = gDragId = 0;
                 if (it != null)
                 {
-                    if (dragged != 0) GDrop(it, ev.mousePosition);
+                    if (dragged != 0) GDrop(it, Mp);
                     else GTileClick(it, gDownSlot);
                 }
                 if (ev.type != EventType.Used) ev.Use();
@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit
             if (gDragId != 0)
             {
                 var it = sim.GearById(gDragId); if (it == null) { gDragId = 0; return; }
-                var r = new Rect(ev.mousePosition.x - 40, ev.mousePosition.y - 44, 80, 88);
+                var r = new Rect(Mp.x - 40, Mp.y - 44, 80, 88);
                 GItemTile(r, it, false, false, null, false, true, 0.85f);
             }
         }

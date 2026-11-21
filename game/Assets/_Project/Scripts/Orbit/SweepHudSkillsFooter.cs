@@ -48,7 +48,7 @@ namespace SalvageRun.Orbit
                 if (mid.width > 40) { Marquee(new Rect(mid.x, r.y + (progress.Length > 0 ? 1 : 7), mid.width, 16), "<size=11>" + loc + "</size>", 11, label); if (progress.Length > 0) Marquee(new Rect(mid.x, r.y + 17, mid.width, 16), "<size=11>" + progress + "</size>", 11, label); }
             }
             string gw = due ? Loc.T("납부 먼저") : sim.M.cleanReady ? Loc.T("청산") : Loc.T("출동");
-            bool gh = !modal && skGoR.Contains(Event.current.mousePosition);
+            bool gh = !modal && skGoR.Contains(Mp);
             SkRect(skGoR, gh ? new Color(0.12f, 0.18f, 0.27f) : SkTabBg, gh || skFocus == 2 && skKeyMode ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f), skFocus == 2 && skKeyMode ? 2 : 1);
             Lbl(skGoR, "<size=15><b>" + Col(HInk, gw + " ▸") + "</b></size>", skC);
             if (!modal && Bt(skGoR, GUIContent.none, GUIStyle.none)) SkLaunch(due);

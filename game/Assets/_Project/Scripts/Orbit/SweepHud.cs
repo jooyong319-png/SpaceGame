@@ -259,7 +259,7 @@ namespace SalvageRun.Orbit
             var R = sim.R; bool firing = R.volleyT > 0, ready = sim.VolleyReady;
             float k = firing ? (float)(R.volleyT / 1.1) : Mathf.Clamp01((float)R.volley);
             var r = new Rect(vw / 2 - 90, RefH - 36, 180, 30);
-            overVolley = r.Contains(Event.current.mousePosition);
+            overVolley = r.Contains(Mp);
             float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
             if (ready) { GUI.color = new Color(1f, 0.6f, 0.25f, 0.25f + 0.25f * p); GUI.DrawTexture(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), texDisc); }
             if (sim.RevOn || sim.RevWarn)

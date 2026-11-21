@@ -183,7 +183,7 @@ namespace SalvageRun.Orbit
                     skPrevSt[c] = st;
                 }
             }
-            if ((ev.mousePosition - skLastMouse).sqrMagnitude > 9) { skKeyMode = false; skLastMouse = ev.mousePosition; }
+            if ((Mp - skLastMouse).sqrMagnitude > 9) { skKeyMode = false; skLastMouse = Mp; }
             skTipCard = null;
             float X0 = ox + 14, W = 932, LW = 170, MX = X0 + LW + 14, MW = W - LW - 14;
             Shade(SkBg);
@@ -232,7 +232,7 @@ namespace SalvageRun.Orbit
             for (int t = 0; t < SweepSim.CardTabs; t++)
             {
                 var b = new Rect(r.x + t * (w + gap), r.y, w, r.height);
-                bool open = SkTabOpen(t), act = t == skTab, hov = !modal && b.Contains(Event.current.mousePosition);
+                bool open = SkTabOpen(t), act = t == skTab, hov = !modal && b.Contains(Mp);
                 int nBuy = open ? SkBuyN(t) : 0;
                 SkRect(b, act ? SkTile : SkPanel, SkLine, 1);
                 SkFill(new Rect(b.x, b.yMax - 3, b.width, 3), act ? SkTabCol(t) : SkLine);

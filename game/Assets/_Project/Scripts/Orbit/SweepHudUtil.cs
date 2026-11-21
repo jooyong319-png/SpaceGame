@@ -83,7 +83,7 @@ namespace SalvageRun.Orbit
 
         bool Panel(Rect r, string label, string right, Color edge, bool clickable = true)   // 안에 단추가 있는 칸은 clickable = false (칸 전체 단추가 안쪽 클릭을 가로챈다)
         {
-            bool hover = clickable && r.Contains(Event.current.mousePosition);
+            bool hover = clickable && r.Contains(Mp);
             GUI.DrawTexture(r, texCard2);
             Frame(r, hover ? edge : new Color(0.14f, 0.2f, 0.28f), hover ? 2 : 1.5f);
             Lbl(new Rect(r.x + 9, r.y + 6, r.width - 18, 16), label, head);
@@ -190,8 +190,36 @@ namespace SalvageRun.Orbit
         }
         static void Lbl(Rect r, GUIContent c, GUIStyle st) => GUI.Label(r, c, st);
         static bool Bt(Rect r, string s) => Bt(r, s, GUI.skin.button);
-        static bool Bt(Rect r, string s, GUIStyle st) { int n = OuterSize(s), f0 = st.fontSize; if (n > 0 && f0 > n && st != GUIStyle.none) st.fontSize = n; if (Probe && st != GUIStyle.none) ProbeFit(r, s, st); bool hit = GUI.Button(r, s, st); st.fontSize = f0; return hit; }
-        static bool Bt(Rect r, GUIContent c, GUIStyle st) => GUI.Button(r, c, st);
+        static bool Bt(Rect r, string s, GUIStyle st) { int n = OuterSize(s), f0 = st.fontSize; if (n > 0 && f0 > n && st != GUIStyle.none) st.fontSize = n; if (Probe && st != GUIStyle.none) ProbeFit(r, s, st); bool hit = QaTry(r) ?? GUI.Button(r, s, st); st.fontSize = f0; return hit; }
+        static bool Bt(Rect r, GUIContent c, GUIStyle st)
+        {
+            return QaTry(r) ?? GUI.Button(r, c, st);
+        }
+#if UNITY_EDITOR
+        public static Vector2? QaScreen;   // 🧪 GPT 시험 플레이(배치 모드) — 가짜 마우스 이벤트 중 화면 픽셀 위치 (QaInput.cs · 배치 모드 IMGUI 는 진짜 커서만 따라간다)
+        static System.Func<Vector2, Vector2> qaClip;
+        static Vector2 Mp => QaScreen == null ? Event.current.mousePosition : QaToGui(QaScreen.Value);   // 마우스 위치 — 평소엔 Event.current.mousePosition 그대로
+        static Vector2 QaToGui(Vector2 p)
+        {
+            if (qaClip == null)
+            {
+                var mi = typeof(GUI).Assembly.GetType("UnityEngine.GUIClip")?.GetMethod("Clip", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public, null, new[] { typeof(Vector2) }, null);
+                qaClip = mi != null ? (System.Func<Vector2, Vector2>)System.Delegate.CreateDelegate(typeof(System.Func<Vector2, Vector2>), mi) : v => GUI.matrix.inverse.MultiplyPoint3x4(v);
+            }
+            return qaClip(p);
+        }
+        static bool? QaTry(Rect r)
+        {
+            if (QaScreen == null) return null;
+            var e = Event.current; if (!GUI.enabled || !r.Contains(Mp)) return false;
+            if (e.type == EventType.MouseDown) { e.Use(); return false; }
+            if (e.type == EventType.MouseUp) { e.Use(); return true; }
+            return false;
+        }
+#else
+        static Vector2 Mp => Event.current.mousePosition;   // 마우스 위치
+        static bool? QaTry(Rect r) => null;
+#endif
         /// <summary>🔍 글이 바깥 상자(이름표 · 띠)를 벗어나는지 — 칸은 넉넉해도 상자 밖으로 나가 잘려 보이는 것까지</summary>
         static void ProbeIn(Rect box, Rect r, string s, GUIStyle st)
         {

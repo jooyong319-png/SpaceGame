@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
             {
                 int id = sim.S.offer[i]; var d = Parts.Defs[id]; var rc = RarCol[d.rar];
                 var r = new Rect(x0 + i * (cw + gap), y0, cw, ch);
-                bool ov = r.Contains(Event.current.mousePosition); if (ov) offerHover = i;
+                bool ov = r.Contains(Mp); if (ov) offerHover = i;
                 GUI.color = new Color(0, 0, 0, 0.5f * k); GUI.DrawTexture(new Rect(r.x + 4, r.y + 5, r.width, r.height), white);
                 GUI.color = new Color(0.047f, 0.063f, 0.094f, k); GUI.DrawTexture(r, white);
                 Frame(r, new Color(rc.r, rc.g, rc.b, k), (d.rar == 3 ? 3 : 2) + (ov ? 1 : 0));   // 🎨 색은 등급에만 — 테두리 + 이름 · 전설 3px

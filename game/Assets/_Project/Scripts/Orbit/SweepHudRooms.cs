@@ -142,7 +142,7 @@ namespace SalvageRun.Orbit
         {
             float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4);
             var r = new Rect(x, 170, w, 260);
-            bool ov = r.Contains(Event.current.mousePosition);
+            bool ov = r.Contains(Mp);
             bool green = col.g > col.r * 1.2f;                                  // 🖼 픽셀랩 금속 판 — 주황(정비고 · 가게 · 조종실) · 초록
             ResTex(ref tabTex[green ? 1 : 0], green ? "cockpit/tab_green" : "cockpit/tab_amber");
             var tt = tabTex[green ? 1 : 0];

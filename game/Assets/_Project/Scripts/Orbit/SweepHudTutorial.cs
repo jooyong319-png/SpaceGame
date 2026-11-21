@@ -58,7 +58,7 @@ namespace SalvageRun.Orbit
         void TutHoldBegin(Event ev)
         {
             if (!TutSettled || !(ev.isMouse || ev.type == EventType.ScrollWheel)) return;
-            if (ev.type == EventType.MouseDown) { if (tutSkipRect.Contains(ev.mousePosition)) tutSkipReq = true; else tutNextReq = true; }
+            if (ev.type == EventType.MouseDown) { if (tutSkipRect.Contains(Mp)) tutSkipReq = true; else tutNextReq = true; }
             ev.Use();
         }
         void TutAdvance() { tutStep++; OrbitSfx.Play("tick", 0.6f); if (tutStep >= tutSteps.Count) TutEnd(); else tutSteps[tutStep].enter?.Invoke(); }

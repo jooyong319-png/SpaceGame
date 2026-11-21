@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit
         /// <summary>단추 — kind 0 꺼짐 · 1 보통 · 2 빨강(분해) · 3 호박(주 단추) · 4 금테(켜짐)</summary>
         void GBtn(Rect b, string t, int kind, bool modal, System.Action go, int size = 16)
         {
-            bool hv = !modal && kind > 0 && b.Contains(Event.current.mousePosition);
+            bool hv = !modal && kind > 0 && b.Contains(Mp);
             Color bg = kind == 3 ? (hv ? new Color(1f, 0.8f, 0.45f) : SkAmber) : kind == 2 && hv ? new Color(0.22f, 0.08f, 0.08f) : kind == 0 ? new Color(0, 0, 0, 0) : hv ? SkTile : new Color(0, 0, 0, 0);
             Color edge = kind == 3 ? SkAmber : kind == 2 ? BlRed : kind == 4 ? SkGold : kind == 0 ? SkLine : hv ? SkGold : SkCanEdge;
             SkRect(b, bg, edge, kind == 0 ? 1 : 2);

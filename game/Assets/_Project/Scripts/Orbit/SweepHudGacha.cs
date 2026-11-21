@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit
             {
                 var it = new GearItem { kind = i, rarity = 0, level = 1 };
                 var r = new Rect(cx - (3 * cw + 2 * gap) / 2 + i * (cw + gap), 140, cw, ch);
-                bool hov = r.Contains(ev.mousePosition); if (hov) { r.y -= 6; Frame(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), SkGold, 2); }
+                bool hov = r.Contains(Mp); if (hov) { r.y -= 6; Frame(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), SkGold, 2); }
                 GStarterCard(r, it);
                 if (Bt(r, GUIContent.none, GUIStyle.none) && sim.GearChooseStarterMain(i))
                 {
@@ -187,7 +187,7 @@ namespace SalvageRun.Orbit
                     float di = (now - ds - i * 0.07f) / 0.35f; if (di <= 0) continue; di = Mathf.Clamp01(di);
                     float e = 1 - (1 - di) * (1 - di), sc = Mathf.Lerp(0.6f, 1, e); float a = e;
                     r = new Rect(r.center.x - cw * sc / 2, r.center.y - ch * sc / 2 - 70 * (1 - e), cw * sc, ch * sc);
-                    bool hov = oa < 0 && r.Contains(ev.mousePosition) && di >= 1;
+                    bool hov = oa < 0 && r.Contains(Mp) && di >= 1;
                     if (hov) r.y -= 4;
                     if (oa < 0) { GBack(r, it.rarity, a, hov); if (di >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) GOpenCard(i); continue; }
                     // 뒤집기 — 금은 들려 커졌다 내려앉음
@@ -242,7 +242,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < n; i++)
             {
                 var it = list[i]; var r = new Rect(x0 + i * (cw + gap), y0, cw, ch);
-                bool hov = r.Contains(ev.mousePosition); if (hov) { gChoiceHover = i; r.y -= 6; Frame(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), SkGold, 2); }
+                bool hov = r.Contains(Mp); if (hov) { gChoiceHover = i; r.y -= 6; Frame(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), SkGold, 2); }
                 GCard(r, it, null);
                 var b = new Rect(r.x + 20, r.yMax + 16, r.width - 40, 40);
                 SkRect(b, hov ? SkAmber : SkTile, hov ? SkAmber : SkCanEdge, 2);
@@ -321,7 +321,7 @@ namespace SalvageRun.Orbit
         void GBoxBtn(Rect b, int cntN, double price, double was, int n, bool merchant, bool modal)
         {
             string cnt = string.Format(Loc.T("{0}회"), cntN);
-            bool can = sim.S.cash >= price && price > 0, hv = !modal && can && b.Contains(Event.current.mousePosition);
+            bool can = sim.S.cash >= price && price > 0, hv = !modal && can && b.Contains(Mp);
             SkRect(b, can ? (hv ? new Color(1f, 0.8f, 0.45f) : SkAmber) : new Color(0, 0, 0, 0), can ? SkAmber : SkLine, 2);
             string hx = can ? HDark : HDim;
             string pt = KNum.ShortDec(price);

@@ -52,7 +52,7 @@ namespace SalvageRun.Orbit
             {
                 var nd = Market.NewsBook[k == 0 ? S.front1 : S.front2];
                 var r = new Rect(w.x + 14 + k * 222, w.y + 34, 210, 122);
-                bool ov = r.Contains(Event.current.mousePosition);
+                bool ov = r.Contains(Mp);
                 GUI.color = ov ? new Color(0.98f, 0.95f, 0.88f) : new Color(0.93f, 0.9f, 0.83f); GUI.DrawTexture(r, white);
                 GUI.color = new Color(0.1f, 0.1f, 0.1f); GUI.DrawTexture(new Rect(r.x + 8, r.y + 24, r.width - 16, 2), white); GUI.color = Color.white;
                 paperSmall.fontSize = 10; Lbl(new Rect(r.x + 8, r.y + 3, r.width - 16, 20), Loc.T("궤도일보 1면"), paperSmall);

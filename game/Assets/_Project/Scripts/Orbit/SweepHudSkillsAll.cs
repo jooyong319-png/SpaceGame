@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit
             var xr = new Rect(w.xMax - 92, w.y + 12, 80, 26);
             if (BpBtn(xr, "<size=14>" + Loc.T("닫기") + "</size>") || ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape) { skAllOpen = false; if (ev.type == EventType.KeyDown) ev.Use(); OrbitSfx.Play("tick", 0.4f); return; }
             var lr = new Rect(w.x + 14, w.y + 50, w.width - 28, w.height - 64);
-            if (ev.type == EventType.ScrollWheel && lr.Contains(ev.mousePosition)) { skAllScroll += ev.delta.y * 24; ev.Use(); }
+            if (ev.type == EventType.ScrollWheel && lr.Contains(Mp)) { skAllScroll += ev.delta.y * 24; ev.Use(); }
             GUI.BeginGroup(lr);
             float y = -skAllScroll, colW = (lr.width - 16) / 3;
             for (int t = 0; t < SweepSim.CardTabs; t++)
@@ -48,7 +48,7 @@ namespace SalvageRun.Orbit
                         if (SweepSim.Retired(q)) continue;
                         var rr = new Rect((i % 3) * (colW + 8), y + (i / 3) * 22, colW, 20); i++;
                         if (rr.yMax < 0 || rr.y > lr.height) continue;
-                        var qs = sim.NodeCardSt(q); bool h = rr.Contains(ev.mousePosition);
+                        var qs = sim.NodeCardSt(q); bool h = rr.Contains(Mp);
                         if (h) SkFill(rr, new Color(0.12f, 0.18f, 0.27f));
                         SkStIcon(qs, rr.x + 2, rr.y);
                         string lv = sim.S.lv[q] + "/" + SweepSim.Nodes[q].max; float lw = skR.CalcSize(new GUIContent(lv)).x;
