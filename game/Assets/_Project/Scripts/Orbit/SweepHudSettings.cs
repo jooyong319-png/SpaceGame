@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1f, 0.87f, 0.58f); GUI.DrawTexture(new Rect(sr.x + sr.width * v - 6, sr.y - 4, 12, 16), white); GUI.color = Color.white;
                 Lbl(new Rect(sr.xMax + 10, y, 60, 24), "<size=13>" + Mathf.RoundToInt(v * 100) + "%</size>", label);
                 var hit = new Rect(sr.x - 8, y, sr.width + 16, 26); var e = Event.current;
-                if ((e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && hit.Contains(Mp)) { v = Mathf.Clamp01((Mp.x - sr.x) / sr.width); v = Mathf.Round(v * 20) / 20f; changed = true; e.Use(); }
+                if ((Et == EventType.MouseDown || Et == EventType.MouseDrag) && e.button == 0 && hit.Contains(Mp)) { v = Mathf.Clamp01((Mp.x - sr.x) / sr.width); v = Mathf.Round(v * 20) / 20f; changed = true; e.Use(); }
                 y += 40;
             }
             int Pick(string name, int cur, string[] opts)

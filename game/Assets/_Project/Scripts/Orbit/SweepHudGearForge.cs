@@ -236,7 +236,7 @@ namespace SalvageRun.Orbit
             float mx = body.x + 416, cw = 250, ch = 328;
             var cr0 = new Rect(mx, body.y + 8, cw, ch);
             GCard(cr0, cur, null, 1, -1, -1, false, rfLine, over, green);
-            if (rfPhase == 0 && !modal && ev.type == EventType.MouseDown && ev.button == 0)
+            if (rfPhase == 0 && !modal && Et == EventType.MouseDown && ev.button == 0)
                 for (int i = 0; i < gLineR.Count; i++) if (gLineR[i].Contains(Mp)) { rfLine = i; OrbitSfx.Play("tick", 0.45f); ev.Use(); break; }
             if (rfPhase == 0) for (int i = 0; i < gLineR.Count; i++) if (i != rfLine && gLineR[i].Contains(Mp)) Frame(gLineR[i], SkLine, 1);
             if (cur.rarity == 3) Lbl(new Rect(mx, cr0.yMax + 8, cw, 23), "<size=12>" + Col(GDim, Loc.T("고유 효과는 재련 불가")) + "</size>", skC);

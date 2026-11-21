@@ -51,7 +51,7 @@ namespace SalvageRun.Orbit
             if (openT < 0) return;
             float t = Time.unscaledTime - openT;
             var ev = Event.current;
-            if (t > 0.4f && t < OpenOut && (ev.type == EventType.MouseDown || ev.type == EventType.KeyDown)) { openT = Time.unscaledTime - OpenOut; t = OpenOut; ev.Use(); }   // 누르면 건너뛰기 (검게 사라지는 끝만)
+            if (t > 0.4f && t < OpenOut && (Et == EventType.MouseDown || ev.type == EventType.KeyDown)) { openT = Time.unscaledTime - OpenOut; t = OpenOut; ev.Use(); }   // 누르면 건너뛰기 (검게 사라지는 끝만)
             if (t >= OpenEnd) { OpeningEnd(); return; }
             int n = gtiles.Count;
             Shade(new Color(0.02f, 0.03f, 0.06f, Mathf.Clamp01(t / 0.3f)));

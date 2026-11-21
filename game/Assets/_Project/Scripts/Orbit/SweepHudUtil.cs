@@ -197,28 +197,25 @@ namespace SalvageRun.Orbit
         }
 #if UNITY_EDITOR
         public static Vector2? QaScreen;   // 🧪 GPT 시험 플레이(배치 모드) — 가짜 마우스 이벤트 중 화면 픽셀 위치 (QaInput.cs · 배치 모드 IMGUI 는 진짜 커서만 따라간다)
-        static System.Func<Vector2, Vector2> qaClip;
-        static Vector2 Mp => QaScreen == null ? Event.current.mousePosition : QaToGui(QaScreen.Value);   // 마우스 위치 — 평소엔 Event.current.mousePosition 그대로
-        static Vector2 QaToGui(Vector2 p)
-        {
-            if (qaClip == null)
-            {
-                var mi = typeof(GUI).Assembly.GetType("UnityEngine.GUIClip")?.GetMethod("Clip", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public, null, new[] { typeof(Vector2) }, null);
-                qaClip = mi != null ? (System.Func<Vector2, Vector2>)System.Delegate.CreateDelegate(typeof(System.Func<Vector2, Vector2>), mi) : v => GUI.matrix.inverse.MultiplyPoint3x4(v);
-            }
-            return qaClip(p);
-        }
+        public static EventType QaType;   // 넣은 가짜 이벤트 종류 — 틀(Group · ScrollView) 안에선 진짜 커서가 밖이라 유니티가 Ignore 로 읽는다
+        public static bool QaUsed;   // 가짜 이벤트를 단추가 받았음 (틀 안 Ignore 이벤트엔 Use() 가 안 먹어 따로 셈)
+        static EventType Et => QaScreen == null ? Event.current.type : QaUsed ? EventType.Used : Event.current.type == EventType.Ignore ? QaType : Event.current.type;   // 마우스 이벤트 종류 — 평소엔 Event.current.type 그대로
+        static EventType EtRaw => QaScreen != null ? QaType : Event.current.rawType;
+        public static Vector2 QaOff;   // 맨 위(행렬 · 틀 없음)에서 잰 GUIToScreenPoint(0) — 화면 픽셀을 지금 틀 · 배율 안 좌표로 바꿀 때 씀
+        static Vector2 Mp => QaScreen == null ? Event.current.mousePosition : GUIUtility.ScreenToGUIPoint(QaScreen.Value + QaOff);   // 마우스 위치 — 평소엔 Event.current.mousePosition 그대로
         static bool? QaTry(Rect r)
         {
             if (QaScreen == null) return null;
             var e = Event.current; if (!GUI.enabled || !r.Contains(Mp)) return false;
-            if (e.type == EventType.MouseDown) { e.Use(); return false; }
-            if (e.type == EventType.MouseUp) { e.Use(); return true; }
+            if (Et == EventType.MouseDown) { e.Use(); QaUsed = true; return false; }
+            if (Et == EventType.MouseUp) { e.Use(); QaUsed = true; return true; }
             return false;
         }
 #else
         static Vector2 Mp => Event.current.mousePosition;   // 마우스 위치
         static bool? QaTry(Rect r) => null;
+        static EventType Et => Event.current.type;   // 마우스 이벤트 종류
+        static EventType EtRaw => Event.current.rawType;
 #endif
         /// <summary>🔍 글이 바깥 상자(이름표 · 띠)를 벗어나는지 — 칸은 넉넉해도 상자 밖으로 나가 잘려 보이는 것까지</summary>
         static void ProbeIn(Rect box, Rect r, string s, GUIStyle st)

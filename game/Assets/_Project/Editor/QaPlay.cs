@@ -55,7 +55,7 @@ namespace SalvageRun.EditorTools
             if (doneAt >= 0 && f >= doneAt && File.Exists(Path.Combine(D, doneName + ".png")))
             {
                 var s = g.sim; var h = g.hud;
-                string st = doneName + "\tflow=" + h.flow + " over=" + s.R.over + " runs=" + s.S.runs + " cash=" + Math.Round(s.S.cash) + " bill=" + s.S.bill + " due=" + s.S.billDue + " gear=" + s.S.gear.Count + " company=" + s.M.company;
+                string st = doneName + "\tflow=" + h.flow + " over=" + s.R.over + " runs=" + s.S.runs + " cash=" + Math.Round(s.S.cash) + " bill=" + s.S.bill + " due=" + s.S.billDue + " gear=" + s.S.gear.Count + " company=" + s.M.company + " lv=" + System.Linq.Enumerable.Sum(s.S.lv);
                 File.WriteAllText(Path.Combine(D, "done.txt"), st); Log("done " + st); doneAt = -1; Time.timeScale = 0; paused = true;   // GPT 가 고르는 동안 게임 시간 멈춤
             }
             if (doneAt >= 0 || Now < waitUntil) return;
@@ -105,6 +105,11 @@ namespace SalvageRun.EditorTools
                     doneName = a.Length > 1 ? a[1] : "shot"; string p = Path.Combine(D, doneName + ".png");
                     if (File.Exists(p)) File.Delete(p);
                     ScreenCapture.CaptureScreenshot(p); doneAt = f + 3; break;
+                }
+                case "setup":   // 시험용 — UxCapture 장면 그대로 (setup skills0)
+                {
+                    var mi = typeof(UxCapture).GetMethod("SetupSkills", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                    if (mi != null) mi.Invoke(null, new object[] { g, 0, false }); Log("setup " + (mi != null)); waitUntil = Now + 1.5; break;
                 }
                 case "quit": SessionState.SetBool(Active, false); EditorApplication.Exit(0); break;
                 default: Log("? " + line); break;

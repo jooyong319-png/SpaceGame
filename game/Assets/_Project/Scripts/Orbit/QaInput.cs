@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit
             var e = Event.current;
             if (e.type == EventType.Repaint && Pending.Count > 0)
             {
-                var kv = Pending.Dequeue(); e.type = kv.Key; e.button = 0; e.clickCount = 1; e.mousePosition = kv.Value; Sent++; active = true; SweepHud.QaScreen = kv.Value;
+                var kv = Pending.Dequeue(); e.type = kv.Key; e.button = 0; e.clickCount = 1; e.mousePosition = kv.Value; Sent++; active = true; SweepHud.QaOff = GUIUtility.GUIToScreenPoint(Vector2.zero); SweepHud.QaType = kv.Key; SweepHud.QaUsed = false; SweepHud.QaScreen = kv.Value;
             }
             else if (active && e.type != EventType.Layout) { active = false; SweepHud.QaScreen = null; }
         }

@@ -179,9 +179,9 @@ namespace SalvageRun.Orbit
                 SkRect(tr, SkBox, SkLine, 1); SkFill(new Rect(tr.x + 1, tr.y + 1, (tr.width - 2) * k, tr.height - 2), SkGold);
                 var kn = new Rect(tr.x + tr.width * k - 6, y + 3, 12, 18); SkRect(kn, new Color(1f, 0.9f, 0.62f), SkGold, 1);
                 void SetK(float v) { v = Mathf.Clamp01((v - tr.x) / tr.width); billAmt = v >= 0.995f ? max : BlSnap(max * v); }
-                if (ev.type == EventType.MouseDown && ev.button == 0 && hit.Contains(mp) && max > 0) { billDrag = true; SetK(mp.x); ev.Use(); }
-                else if (ev.type == EventType.MouseDrag && billDrag) { SetK(mp.x); ev.Use(); }
-                else if (ev.rawType == EventType.MouseUp) billDrag = false;
+                if (Et == EventType.MouseDown && ev.button == 0 && hit.Contains(mp) && max > 0) { billDrag = true; SetK(mp.x); ev.Use(); }
+                else if (Et == EventType.MouseDrag && billDrag) { SetK(mp.x); ev.Use(); }
+                else if (EtRaw == EventType.MouseUp) billDrag = false;
                 y += 30;
             }
             // 납부 금액 · 미리 보기
@@ -226,7 +226,7 @@ namespace SalvageRun.Orbit
             string nx = lastBill ? Loc.T("완납하면 우주선은 내 것") : string.Format(Loc.T("완납하면 다음 {0}차 할부 {1} · 기한 {2}판"), S.bill + 2, BlNum(System.Math.Round(SweepSim.Bills[S.bill + 1].m * sim.BillFull / System.Math.Max(1, SweepSim.Bills[S.bill].m))), SweepSim.Bills[S.bill + 1].due + sim.Lv("e_talk"));
             Lbl(new Rect(x, y, cw, 18), Fit(Col(HDim, nx), 12, cw, skL, 9), skL); y += 18;
             Lbl(new Rect(x, y, cw, 18), Fit(Col("6b7890", lastBill ? Loc.T("6차는 대출 불가 · 못 내면 파산") : Loc.T("기한에 남으면 대출로 완납 · 대출 3번 소진 시 파산")), 11, cw, skL, 9), skL);
-            if (ev.type == EventType.MouseDown && !w.Contains(mp)) { billOpen = false; ev.Use(); }   // 창 밖을 누르면 닫힘
+            if (Et == EventType.MouseDown && !w.Contains(mp)) { billOpen = false; ev.Use(); }   // 창 밖을 누르면 닫힘
             else if (ev.isMouse && w.Contains(mp)) ev.Use();
         }
 

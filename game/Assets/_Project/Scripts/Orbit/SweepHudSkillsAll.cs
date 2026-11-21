@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit
             var xr = new Rect(w.xMax - 92, w.y + 12, 80, 26);
             if (BpBtn(xr, "<size=14>" + Loc.T("닫기") + "</size>") || ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape) { skAllOpen = false; if (ev.type == EventType.KeyDown) ev.Use(); OrbitSfx.Play("tick", 0.4f); return; }
             var lr = new Rect(w.x + 14, w.y + 50, w.width - 28, w.height - 64);
-            if (ev.type == EventType.ScrollWheel && lr.Contains(Mp)) { skAllScroll += ev.delta.y * 24; ev.Use(); }
+            if (Et == EventType.ScrollWheel && lr.Contains(Mp)) { skAllScroll += ev.delta.y * 24; ev.Use(); }
             GUI.BeginGroup(lr);
             float y = -skAllScroll, colW = (lr.width - 16) / 3;
             for (int t = 0; t < SweepSim.CardTabs; t++)

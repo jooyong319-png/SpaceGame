@@ -174,7 +174,7 @@ namespace SalvageRun.Orbit
                 }
                 if (leftN == ScCols * ScRows && !scDone && c != scPeek) Lbl(cr, Loc.T("<size=12><color=#7a5a86>긁기</color></size>"), center);
                 if (c == scPeek && !scDone && !rev[c]) { var tg = new Rect(cr.x + 2, cr.y + 2, 34, 14); GUI.color = new Color(0.44f, 0.83f, 0.91f); GUI.DrawTexture(tg, white); GUI.color = Color.white; Lbl(new Rect(tg.x, tg.y - 2, tg.width, tg.height + 4), Loc.T("<size=9><color=#06202a>투시</color></size>"), center); }
-                if (!scDone && !rev[c] && (ev.type == EventType.MouseDrag || ev.type == EventType.MouseDown) && ev.button == 0 && new Rect(cr.x - 10, cr.y - 10, cr.width + 20, cr.height + 20).Contains(Mp))
+                if (!scDone && !rev[c] && (Et == EventType.MouseDrag || Et == EventType.MouseDown) && ev.button == 0 && new Rect(cr.x - 10, cr.y - 10, cr.width + 20, cr.height + 20).Contains(Mp))
                 {
                     for (int b = 0; b < ScCols * ScRows; b++)
                     {
@@ -324,15 +324,15 @@ namespace SalvageRun.Orbit
         void SignInput(Rect sa, ref float signAt, bool centerHint)
         {
             var ev = Event.current;
-            if (ev.type == EventType.MouseDown && ev.button == 0 && sa.Contains(Mp)) { signing = true; signPts.Add(new Vector2(-1, -1)); signPts.Add(Mp); ev.Use(); }
-            else if (ev.type == EventType.MouseDrag && signing)
+            if (Et == EventType.MouseDown && ev.button == 0 && sa.Contains(Mp)) { signing = true; signPts.Add(new Vector2(-1, -1)); signPts.Add(Mp); ev.Use(); }
+            else if (Et == EventType.MouseDrag && signing)
             {
                 var q = new Vector2(Mathf.Clamp(Mp.x, sa.x, sa.xMax), Mathf.Clamp(Mp.y, sa.y, sa.yMax));
                 var last = signPts[signPts.Count - 1];
                 if ((q - last).sqrMagnitude > 4) { signLen += (q - last).magnitude; signPts.Add(q); if (signPts.Count % 6 == 0) OrbitSfx.Play("tick", 0.15f, 0.04f, 0.3f); }
                 ev.Use();
             }
-            else if (ev.type == EventType.MouseUp && signing)
+            else if (Et == EventType.MouseUp && signing)
             {
                 signing = false; ev.Use();
                 if (signLen > 140) { signAt = Time.unscaledTime; OrbitSfx.Play("clank", 0.9f); }   // 쾅 — 도장

@@ -169,9 +169,9 @@ namespace SalvageRun.Orbit
             ScreenOverlay.ScanK = sim.R != null && !sim.R.over ? 1f : flow == 3 ? 0.35f : flow == 2 ? 0.6f : 0.8f;
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, oy * scale, 0), Quaternion.identity, new Vector3(scale, scale, 1));
             if (oy > 0.5f && Event.current.type == EventType.Repaint) { GUI.color = new Color(0.01f, 0.012f, 0.02f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, oy + 4), white); GUI.DrawTexture(new Rect(-4, RefH, vw + 8, oy + 4), white); GUI.color = Color.white; }
-            if (dlgId != null && (Event.current.isMouse || Event.current.isKey || Event.current.type == EventType.ScrollWheel)) Event.current.Use();   // 대화 중엔 뒤 단추가 눌리지 않게
+            if (dlgId != null && (Event.current.isMouse || Event.current.isKey || Et == EventType.ScrollWheel)) Event.current.Use();   // 대화 중엔 뒤 단추가 눌리지 않게
             var ev0 = Event.current; var heldEv = EventType.Ignore;
-            if (settingsOpen && (ev0.isMouse || ev0.type == EventType.ScrollWheel)) { heldEv = ev0.type; ev0.type = EventType.Ignore; }
+            if (settingsOpen && (ev0.isMouse || Et == EventType.ScrollWheel)) { heldEv = ev0.type; ev0.type = EventType.Ignore; }
             else TutHoldBegin(ev0);   // 🎓 튜토리얼 — 강조 구역 밖 마우스는 튜토리얼 차례까지 숨긴다 · 설정창은 맨 나중에 그리니 설정 차례까지 마우스를 숨긴다 (뒤 단추가 클릭을 먼저 받지 않게)
             if (!sim.R.over) Storm();   // 🥞 모래 폭풍은 세계 바로 위 · 띠와 글자를 덮지 않게
             Effects();

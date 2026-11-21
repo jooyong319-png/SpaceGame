@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
             int totalRows = Mathf.Max(1, Mathf.CeilToInt(n / (float)cols));
             float contentH = totalRows * pitch - gap;
             int maxRow = Mathf.Max(0, totalRows - visibleRows);
-            if (!modal && ev.type == EventType.ScrollWheel && gr.Contains(Mp)) { gearScroll[scrollKey] += Mathf.Sign(ev.delta.y) * pitch; ev.Use(); }
+            if (!modal && Et == EventType.ScrollWheel && gr.Contains(Mp)) { gearScroll[scrollKey] += Mathf.Sign(ev.delta.y) * pitch; ev.Use(); }
             gearScroll[scrollKey] = Mathf.Clamp(Mathf.Round(gearScroll[scrollKey] / pitch), 0, maxRow) * pitch;
             float sy = gearScroll[scrollKey];
             GUI.BeginGroup(gr);
@@ -83,7 +83,7 @@ namespace SalvageRun.Orbit
                 if (cr.yMax < 0 || cr.y > gr.height) continue;
                 if (i >= list.Count) { SkFill(cr, new Color(0.05f, 0.07f, 0.11f, 0.5f)); SkDash(cr, new Color(0.16f, 0.21f, 0.3f)); continue; }
                 var it = list[i]; draw(it, cr);
-                if (!modal && ev.type == EventType.MouseDown && ev.button == 0 && cr.Contains(Mp) && Mp.y >= 0 && Mp.y <= gr.height)
+                if (!modal && Et == EventType.MouseDown && ev.button == 0 && cr.Contains(Mp) && Mp.y >= 0 && Mp.y <= gr.height)
                 { gDownId = it.id; gDownPos = Mp + gr.position; gDownSlot = false; ev.Use(); }
             }
             GUI.EndGroup();

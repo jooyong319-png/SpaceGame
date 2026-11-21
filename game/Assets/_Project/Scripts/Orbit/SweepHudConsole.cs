@@ -231,7 +231,7 @@ namespace SalvageRun.Orbit
                 OrbitSfx.Play("tick", 0.5f);
             }
             var ev = Event.current;
-            if (ev.type == EventType.ScrollWheel && p.Contains(Mp)) { Browse(ev.delta.y > 0 ? 1 : -1); ev.Use(); }
+            if (Et == EventType.ScrollWheel && p.Contains(Mp)) { Browse(ev.delta.y > 0 ? 1 : -1); ev.Use(); }
             int show = vis[routeBrowse]; var so = SweepSim.Orbits[show]; bool open = sim.Open(show);
             // ◀ 큰 행성 ▶
             if (HoloBtn(new Rect(p.x + 8, p.y + 34, 24, 50), "<size=13>◀</size>", Holo, true, fl)) Browse(-1);

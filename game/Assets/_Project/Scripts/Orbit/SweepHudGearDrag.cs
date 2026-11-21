@@ -9,11 +9,11 @@ namespace SalvageRun.Orbit
         /// <summary>끌기 · 놓기 · 누르기 — 칸 위에 놓으면 끼기 · 보관함에 놓으면 빼기 · 합성 틀에 놓으면 재료 · 안 끌었으면 누르기</summary>
         void GDragDraw(Event ev)
         {
-            if (ev.type == EventType.MouseDown && ev.button == 0 && gearMode == 0 && !ModalUp && gDownId == 0)
+            if (Et == EventType.MouseDown && ev.button == 0 && gearMode == 0 && !ModalUp && gDownId == 0)
                 for (int s = 0; s < 9; s++) if (gSlotR[s].width > 0 && gSlotR[s].Contains(Mp) && sim.GearAt(s) != null) { gDownId = sim.GearAt(s).id; gDownPos = Mp; gDownSlot = true; ev.Use(); break; }
-            if (gDownId != 0 && ev.type == EventType.MouseDrag && gDragId == 0 && (Mp - gDownPos).sqrMagnitude > 36 && !gearMulti && (gearMode == 0 || gearMode == 3))
+            if (gDownId != 0 && Et == EventType.MouseDrag && gDragId == 0 && (Mp - gDownPos).sqrMagnitude > 36 && !gearMulti && (gearMode == 0 || gearMode == 3))
             { var di = sim.GearById(gDownId); if (di != null && (gearMode == 0 || FuseCanAdd(di))) gDragId = gDownId; }
-            if (gDownId != 0 && ev.rawType == EventType.MouseUp)
+            if (gDownId != 0 && EtRaw == EventType.MouseUp)
             {
                 var it = sim.GearById(gDownId); int dragged = gDragId; gDownId = gDragId = 0;
                 if (it != null)
