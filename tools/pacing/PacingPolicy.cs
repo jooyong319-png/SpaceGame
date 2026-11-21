@@ -138,6 +138,7 @@ static class PacingPolicy
             GearItem current = s.GearAt(slot), best = slot == 0 && current?.kind != Program.BotForm - 2 ? null : current;
             foreach (var item in s.S.gear)
             {
+                { int at = Array.IndexOf(s.S.gearEquipped, item.id); if (at >= 0 && at != slot) continue; }   // 11-21 다른 칸에 낀 장비는 후보 아님 (칸 옮기기가 되면서 빈 칸으로 끌어가던 것)
                 if (!s.GearFits(item, slot) || item.kind < SweepSim.GearSubFirst && item.kind != Program.BotForm - 2) continue;   // 칸 규칙은 게임과 같다 (GearFits) · 주포는 봇이 고른 형태만
                 if (slot == 0 && best != null && item.rarity != best.rarity && (item.rarity == 3 || best.rarity == 3))
                 {

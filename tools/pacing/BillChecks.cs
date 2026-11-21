@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using SalvageRun.Orbit.Sim;
 
@@ -15,7 +15,7 @@ static class BillChecks
 
     public static void Run(Action<string> fail)
     {
-        PartsExact(fail); Overpay(fail); LoansThenBankrupt(fail); DebtCut(fail); Share(fail); DueRuns(fail);
+        PartsExact(fail); Overpay(fail); LoansThenBankrupt(fail); DebtCut(fail); Share(fail); DueRuns(fail); NextCompanyDue(fail);
     }
 
     // ── 일부 납부를 여러 번 해서 정확히 0 → 다음 할부 (k_eco 1.1배 소수 금액 포함)
@@ -56,6 +56,9 @@ static class BillChecks
         s.S.cash = 500; double l4 = s.BillLeft;
         if (s.PayPart(0) || s.PayPart(-5) || s.PayPart(0.9) || s.S.cash != 500 || s.BillLeft != l4) fail("0 · 음수 · 1 미만 납부는 거절");
         s.S.cash = 0; if (s.PayPart(100)) fail("돈 0 인데 납부");
+        s.S.cash = 500;
+        foreach (double bad in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity })
+            if (s.PayPart(bad) || s.S.cash != 500 || s.BillLeft != l4 || double.IsNaN(s.S.cash)) fail($"NaN · 무한대 납부는 거절 ({bad} → 돈 {s.S.cash} · 남음 {s.BillLeft})");   // 11-21
         s.S.cash = 500; s.StartRun();
         if (!s.R.over && (s.PayPart(100) || s.S.cash != 500)) fail("출동 중 납부");
         int n = 0; while (!s.R.over && n++ < 200000) s.Tick(.1, 600, 360, true, false);
@@ -167,5 +170,23 @@ static class BillChecks
             var b = new SweepSim(st, null, 951);
             if (b.S.inRun || b.S.billDue != due - 1 || b.S.overdue != (due - 1 <= 0)) fail($"출동 중 꺼진 저장: 기한 {due} → {b.S.billDue} · 연체 {b.S.overdue}");
         }
+    }
+    // ── 11-21 둘째 회사부터 1차 기한 = Bills[0].due (13) · 첫 회사만 FirstBillDue · 영구 강화 「첫 기한」은 그 위에
+    static void NextCompanyDue(Action<string> fail)
+    {
+        foreach (int up6 in new[] { 0, 2 })
+        {
+            var s = new SweepSim(null, null, 970 + up6); s.M.up[6] = up6;
+            for (int c = 2; c <= 3; c++)
+            {
+                s.S.overdue = true; s.S.billDue = 0; s.S.cash = 0;
+                if (!s.Bankrupt()) { fail($"다음 회사 기한: 파산 안 됨 (회사 {s.M.company})"); break; }
+                int want = SweepSim.Bills[0].due + up6;
+                if (s.M.company != c || s.S.bill != 0 || s.S.billDue != want || s.BillRunsLeft != want) fail($"회사 {c} 1차 기한 {s.S.billDue} (기대 {want} · 강화 {up6})");
+            }
+        }
+        var m = new SweepSim(null, null, 975).M; m.company = 2;
+        var fresh = new SweepSim(null, m, 975);
+        if (fresh.S.billDue != SweepSim.Bills[0].due) fail($"둘째 회사 새 저장 1차 기한 {fresh.S.billDue} (기대 {SweepSim.Bills[0].due})");
     }
 }

@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit.Sim
                 s.planets = 1 | (s.bill >= 3 ? 2 : 0) | (s.bill >= 6 ? 4 : 0);
                 s.version = 22;
             }
-            if (s == null || s.version != 22) { S = new SweepState(); S.startedAt = M.playSeconds; if (M.company <= 1) S.billDue = FirstBillDue; }   // 11-18 B 첫 회사 첫 청구서 기한 5 → 9판 (형태 전 빔이 약해 지구에서 더 머무름 · 달 6~8분)
+            if (s == null || s.version != 22) { S = new SweepState(); S.startedAt = M.playSeconds; S.billDue = M.company <= 1 ? FirstBillDue : Bills[0].due; }   // 11-18 B 첫 회사 첫 청구서 기한 5 → 9판 (형태 전 빔이 약해 지구에서 더 머무름 · 달 6~8분)
             else S = s;
             bool legacyGear = Converting;   // 변환 전용 (SweepSim.Legacy.cs)
             double cashBeforeGearMigration = S.cash;

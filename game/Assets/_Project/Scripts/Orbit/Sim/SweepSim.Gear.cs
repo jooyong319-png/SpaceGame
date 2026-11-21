@@ -209,7 +209,7 @@ namespace SalvageRun.Orbit.Sim
             if (item.kind < GearPartFirst)
             {
                 if (slot < 1 || slot > WeaponMax) return false;
-                for (int s = 1; s <= 3; s++) if (s != slot && GearAt(s)?.kind == item.kind) return false;
+                for (int s = 1; s <= 3; s++) { var other = GearAt(s); if (s != slot && other != null && other != item && other.kind == item.kind) return false; }   // 11-21 자기 자신은 빼고 셈 (다른 빈 칸으로 옮기기)
                 return true;
             }
             return slot == item.kind - 9;

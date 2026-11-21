@@ -327,9 +327,9 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🧾 11-19 언제든 일부 납부 — 정비고(판과 판 사이)에서 원하는 만큼 · 남은 금액보다 많으면 남은 금액만 · 다 내면 그 할부 납부 완료</summary>
         public bool PayPart(double amount)
         {
-            if (R == null || !R.over || S.bill >= Bills.Length || M.cleanReady) return false;
+            if (R == null || !R.over || S.bill >= Bills.Length || M.cleanReady || double.IsNaN(amount) || double.IsInfinity(amount)) return false;   // 11-21 NaN · 무한대 거절
             double left = BillLeft, amt = Math.Min(Math.Floor(Math.Min(amount, S.cash)), Math.Ceiling(left));
-            if (amt <= 0) return false;
+            if (!(amt > 0)) return false;
             S.cash -= amt; Spend.bill += amt; Audit("bill_part", -amt);
             if (amt >= left - 0.5) { S.billAmount = -1; FinishBill(); return true; }
             SetBillLeft(left - amt);

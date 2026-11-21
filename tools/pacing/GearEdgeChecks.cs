@@ -22,7 +22,7 @@ static class GearEdgeChecks
     public static void Run(Action<string> fail)
     {
         Storage(fail); Breakthrough(fail); Carry(fail); Fusion(fail); Scrap(fail); Reforge(fail);
-        Locked(fail); MainSlot(fail); SubDup(fail); Choices(fail); Randomness(fail);
+        Locked(fail); MainSlot(fail); SubDup(fail); SubMove(fail); Choices(fail); Randomness(fail);
     }
 
     // ── 보관함 100 · 대기함 · 포기
@@ -306,6 +306,22 @@ static class GearEdgeChecks
             if (!s.GearEquip(other.id, 2) || s.GearEquip(a.id, 3)) fail("같은 보조: 다른 종류는 되고 같은 건 안 됨 " + nm);
             var kinds = Enumerable.Range(1, 3).Select(x => s.GearAt(x)?.kind ?? -1).Where(x => x >= 0).ToList();
             if (kinds.Distinct().Count() != kinds.Count) fail("같은 보조: 칸에 겹침 " + nm);
+        }
+    }
+
+    // ── 11-21 낀 보조를 다른 빈 보조 칸으로 옮기기 — 자기 자신은 같은 종류로 안 셈 · 원래 칸은 빈다 · 다른 같은 종류는 여전히 막힘
+    static void SubMove(Action<string> fail)
+    {
+        for (int k = 0; k < 7; k++)
+        {
+            var s = Open(890 + k, 5);
+            int kind = SweepSim.GearSubFirst + k; string nm = SweepSim.GearNames[kind];
+            var a = Give(s, kind, 1); var b = Give(s, kind, 2);
+            if (!s.GearEquip(a.id, 1) || s.WeaponMax < 3) { fail("보조 옮기기: 준비 " + nm); continue; }
+            if (!s.GearFits(a, 2) || !s.GearEquip(a.id, 2) || s.GearAt(2) != a || s.GearAt(1) != null) fail($"보조 옮기기: {nm} 칸 1 → 2 (칸 1 {s.GearAt(1)?.id} · 칸 2 {s.GearAt(2)?.id})");
+            if (!s.GearEquip(a.id, 3) || s.GearAt(3) != a || s.GearAt(2) != null || s.GearAt(1) != null) fail($"보조 옮기기: {nm} 칸 2 → 3");
+            if (s.S.gearEquipped.Count(x => x == a.id) != 1) fail("보조 옮기기: 두 칸에 끼임 " + nm);
+            if (s.GearFits(b, 1) || s.GearEquip(b.id, 1) || s.GearAt(1) != null) fail("보조 옮기기: 다른 같은 종류는 여전히 막힘 " + nm);
         }
     }
 

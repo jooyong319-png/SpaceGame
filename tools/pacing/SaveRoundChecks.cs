@@ -29,6 +29,18 @@ static class SaveRoundChecks
         RichRoundTrip(fail, false); RichRoundTrip(fail, true);
         foreach (int rank in new[] { 0, 1, 5, 14 }) ExtremeOld(fail, rank, false);
         ExtremeOld(fail, 14, true);
+        KeepDue(fail);
+    }
+
+    // ── 11-21 이미 저장된 회사의 진행 중 기한은 그대로 (둘째 회사 · 기한 5 · 3 · 1 · 연체) — 새 회사 만들 때만 Bills[0].due
+    static void KeepDue(Action<string> fail)
+    {
+        foreach (int due in new[] { 5, 3, 1, 0 })
+        {
+            var s = new SweepSim(null, null, 980 + due); s.M.company = 2; s.S.billDue = due; s.S.overdue = due == 0;
+            var b = Reload(s, 990);
+            if (b.S.billDue != due || b.S.overdue != (due == 0) || b.S.bill != 0) fail($"둘째 회사 저장 기한 {due} → {b.S.billDue} · 연체 {b.S.overdue}");
+        }
     }
 
     // ── 장비 · 할부를 다 채운 저장
