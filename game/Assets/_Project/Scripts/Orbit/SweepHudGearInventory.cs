@@ -49,6 +49,18 @@ namespace SalvageRun.Orbit
             }
             if (GearWorkshop && Mini(gearMulti ? Loc.T("선택 끝") : Loc.T("여러 개 분해"), gearMulti)) { gearMulti = !gearMulti; gearMarks.Clear(); OrbitSfx.Play("tick", 0.45f); }
             if (Mini(gearSort == 0 ? Loc.T("새것순") : Loc.T("등급순"), false)) { gearSort = 1 - gearSort; OrbitSfx.Play("tick", 0.45f); }
+            if (!gearMulti)
+            {   // 범례 한 줄 — 칸의 ▲ · 점 뜻 (정지 화면에서 안 보였다 · 검토 gear-10 3차 11-22) · 목록에 표시가 있을 때만 · 머리 빈 곳에 들어갈 때만
+                bool anyUp = false, anyNew = false;
+                foreach (var it in gList) { if (!anyUp && sim.GearUpgradeOver(it) > 1e-4) anyUp = true; if (!anyNew && it.isNew) anyNew = true; if (anyUp && anyNew) break; }
+                if (anyUp || anyNew)
+                {
+                    string lg = "<size=12>" + (anyUp ? Col(UpHex.TrimStart('#'), "▲") + " " + Col(HInk, Loc.T("더 셈")) : "") + (anyUp && anyNew ? Col(GDim, "  ·  ") : "") + (anyNew ? Col(HGold, "●") + " " + Col(HInk, Loc.T("새 장비")) : "") + "</size>";
+                    float lgw = skL.CalcSize(new GUIContent(lg)).x + 4, lgx = bx - lgw;
+                    float headR = body.x + 4 + skL.CalcSize(new GUIContent(ct)).x + 12 + (sim.S.gearInbox.Count > 0 && GearWorkshop ? skL.CalcSize(new GUIContent(Col(HAmber, string.Format(Loc.T("대기 {0}"), sim.S.gearInbox.Count) + " ▸"))).x + 16 + 8 : 0);
+                    if (lgx >= headR) Lbl(new Rect(lgx, y, lgw, 24), lg, skLM);
+                }
+            }
             y += 32;
             // 격자
             var gr = new Rect(body.x, y, lw, body.yMax - y); gGridR = gr;

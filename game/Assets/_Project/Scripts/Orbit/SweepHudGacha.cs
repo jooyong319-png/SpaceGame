@@ -340,11 +340,12 @@ namespace SalvageRun.Orbit
             string hx = can ? HDark : HDim;
             string pt = KNum.ShortDec(price);
             string t = "<size=20><b>" + Col(hx, cnt) + "</b></size>   <size=20><b>" + Col(hx, pt) + "</b></size>";
-            Lbl(b, Fit(t, 20, b.width - 16, skC, 11), skC);
-            if (was > 0)
-            {   // 원래 값 — 그어 둠
-                string wt = "<size=14><b>" + Col(can ? "6a4a10" : HDim, KNum.ShortDec(was)) + "</b></size>"; float ww = skL.CalcSize(new GUIContent(wt)).x;
-                Lbl(new Rect(b.xMax - ww - 12, b.center.y - 10, ww + 4, 20), wt, skL); SkFill(new Rect(b.xMax - ww - 12, b.center.y, ww + 2, 2), can ? new Color(0.35f, 0.24f, 0.05f) : SkDim);
+            string wt = was > 0 ? "<size=17><b>" + Col(can ? "2e1e03" : "d0d8e4", KNum.ShortDec(was)) + "</b></size>" : null; float ww = wt != null ? skL.CalcSize(new GUIContent(wt)).x : 0;
+            var mr = wt != null ? new Rect(b.x, b.y, b.width - ww - 14, b.height) : b;   // 정가가 있으면 본 값은 왼쪽 몫에 (겹치지 않게)
+            Lbl(mr, Fit(t, 20, mr.width - 16, skC, 11), skC);
+            if (wt != null)
+            {   // 원래 값 — 그어 둠 · 14 · 갈색은 금빛 바탕에 묻혀 17 · 진하게 (검토 gear-50 3차 11-22)
+                Lbl(new Rect(b.xMax - ww - 12, b.center.y - 14, ww + 4, 28), wt, skL); SkFill(new Rect(b.xMax - ww - 12, b.center.y - 1, ww + 2, 2), can ? new Color(0.18f, 0.12f, 0.02f) : new Color(0.82f, 0.85f, 0.9f));
             }
             if (!can && price > 0) Lbl(new Rect(b.x, b.yMax - 18, b.width - 10, 16), "<size=11>" + Col(HDim, Loc.T("돈 부족")) + "</size>", skR);
             if (!modal && Bt(b, GUIContent.none, GUIStyle.none))

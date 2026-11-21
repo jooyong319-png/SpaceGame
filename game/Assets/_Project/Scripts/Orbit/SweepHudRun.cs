@@ -359,16 +359,16 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw - 182, RefH - 86, 170, 30);   // 이번 판 액정(vw-182 · RefH-50) 바로 위 · 폭 맞춤 · 무엇이 자동인지 글로 · 켜고 끄는 스위치 모양 (검토 a09 · a18 · rv-07 · rv-01 · rv-02 11-22)
             overAuto = r.Contains(Mp);
             float bl = reduceMotion ? 1 : 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
-            GUI.color = on ? new Color(0.36f, 0.26f, 0.06f, overAuto ? 1f : 0.95f) : (overAuto ? new Color(0.2f, 0.24f, 0.32f, 0.98f) : new Color(0.14f, 0.17f, 0.23f, 0.97f)); GUI.DrawTexture(r, white);
-            Frame(r, on ? new Color(1f, 0.81f, 0.43f, 0.6f + 0.4f * bl) : new Color(0.72f, 0.78f, 0.88f, overAuto ? 1f : 0.9f), on || overAuto ? 2 : 1);
+            GUI.color = on ? new Color(0.27f, 0.19f, 0.04f, overAuto ? 1f : 0.97f) : (overAuto ? new Color(0.2f, 0.24f, 0.32f, 0.98f) : new Color(0.14f, 0.17f, 0.23f, 0.97f)); GUI.DrawTexture(r, white);
+            Frame(r, on ? new Color(1f, 0.84f, 0.5f, 0.85f + 0.15f * bl) : new Color(0.8f, 0.85f, 0.93f, 1f), 2);   // 테두리 늘 2px · 깜빡임은 약하게 (흐려 보였다 · 검토 rv-01 3차 11-22)
             {   // 스위치 — 켜면 손잡이가 오른쪽 · 금색
                 var tr = new Rect(r.x + 8, r.y + 9, 24, 12);
                 GUI.color = on ? new Color(1f, 0.78f, 0.36f) : new Color(0.32f, 0.36f, 0.44f); GUI.DrawTexture(tr, white);
                 GUI.color = on ? new Color(0.25f, 0.17f, 0.03f) : new Color(0.85f, 0.88f, 0.93f); GUI.DrawTexture(new Rect(on ? tr.xMax - 11 : tr.x + 1, tr.y + 1, 10, 10), white);
             }
             GUI.color = Color.white;
-            Lbl(new Rect(r.x + 38, r.y, r.width - 56, r.height), Fit("<b>" + (on ? "<color=#ffe9b0>" + Loc.T("자동 공격 켬") : "<color=#f4f6fa>" + Loc.T("자동 공격 끔")) + "</color></b>", 15, r.width - 58, label, 10), label);   // 13 → 15 · 밝게 (검토 rv-01 · rv-02)
-            Lbl(new Rect(r.xMax - 18, r.y, 14, r.height), "<size=11><color=#c8cfdb>V</color></size>", center);
+            Lbl(new Rect(r.x + 38, r.y, r.width - 56, r.height), Fit("<b>" + (on ? "<color=#fff6dc>" + Loc.T("자동 공격 켬") : "<color=#ffffff>" + Loc.T("자동 공격 끔")) + "</color></b>", 16, r.width - 58, label, 10), label);   // 13 → 16 · 더 밝게 · 바탕은 어둡게 (검토 rv-01 · rv-02 · rv-07 3차)
+            Lbl(new Rect(r.xMax - 18, r.y, 14, r.height), "<size=12><b><color=#e6ebf5>V</color></b></size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none)) { game.ToggleAuto(); AutoPop(); }
             if (autoPopT >= 0)
             {   // 켜고 끈 순간 — 가운데 큰 글자 0.9초

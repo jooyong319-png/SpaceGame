@@ -106,20 +106,21 @@ namespace SalvageRun.Orbit
             SkRect(r, bg, edge, 1);
             if (pe < 0.9f) { float a = 1 - pe / 0.9f; Frame(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(SkGold.r, SkGold.g, SkGold.b, a), 2); }   // 일부 납부 — 금테 한 번
             string hx = lv == 3 ? HRed : lv >= 1 ? HAmber : done ? HGold : HInk;
+            string l1hx = lv == 3 ? "ffd6d0" : lv >= 1 ? "ffe2b0" : HInk;   // 첫 줄(차수 · 금액 · 기한)은 바탕색과 같은 계열이면 묻혀 밝게 · 둘째 줄 모자람만 경고색 (검토 bills-01 · 02 · 02b 3차 11-22)
             var pb = new Rect(r.xMax - 50, r.y + 7, 44, r.height - 14);
             float tx = r.x + 10, tw = (done ? r.xMax - 10 : pb.x - 6) - tx;
-            string l1pre = done ? Col(HGold, Loc.T("할부 완납") + " · " + Loc.T("우주선 지분") + " 6/6") : Col(lv >= 1 ? hx : HDim, string.Format(Loc.T("{0}차 할부"), S.bill + 1));
-            string l1post = done ? null : Col(lv >= 1 ? hx : HInk, "<b>" + BlNum(sim.BillLeft) + "</b>") + Col(lv >= 1 ? hx : HDim, " · " + (S.overdue ? Loc.T("납부일") : BlRuns(sim.BillRunsLeft)));   // 금액 앞엔 오르브 아이콘 (BlChipLine · 검토 skills-s05 11-22)
+            string l1pre = done ? Col(HGold, Loc.T("할부 완납") + " · " + Loc.T("우주선 지분") + " 6/6") : Col(lv >= 1 ? l1hx : HInk, string.Format(Loc.T("{0}차 할부"), S.bill + 1));
+            string l1post = done ? null : Col(lv >= 1 ? l1hx : HInk, "<b>" + BlNum(sim.BillLeft) + "</b>") + Col(lv >= 1 ? l1hx : HInk, " · " + (S.overdue ? "<b>" + Loc.T("납부일") + "</b>" : BlRuns(sim.BillRunsLeft)));   // 금액 앞엔 오르브 아이콘 (BlChipLine · 검토 skills-s05 11-22)
             string l2 = !done && lv >= 1 && sh > 0 ? "<b>" + Col(hx, S.overdue ? string.Format(Loc.T("모자람 {0}"), BlNum(sh)) + " · " + (BlLoanOk ? Loc.T("대출로 충당") : Loc.T("파산 위기")) : string.Format(Loc.T("모자람 예상 {0}"), BlNum(sh))) + "</b>" : "";   // 납부일 = 지금 모자란 돈(남은 금액 - 보유) · 눌렀을 때 결과 · 평소 = 벌이까지 셈한 예상 (검토 bills-02 · 02b 11-22)
             var textBox = new Rect(tx, r.y, tw, r.height);
-            if (l2.Length > 0) { var a = new Rect(tx, r.y, tw + 4, 23); var b = new Rect(tx, r.y + 20, tw + 4, 23); BlChipLine(a, l1pre, l1post, 13, tw, skL, 9, textBox, false); string t2 = Fit(l2, 12, tw, skL, 10); Lbl(b, t2, skL); ProbeIn(textBox, b, t2, skL); }
+            if (l2.Length > 0) { var a = new Rect(tx, r.y, tw + 4, 23); var b = new Rect(tx, r.y + 20, tw + 4, 23); BlChipLine(a, l1pre, l1post, 14, tw, skL, 9, textBox, false); string t2 = Fit(l2, 12, tw, skL, 10); Lbl(b, t2, skL); ProbeIn(textBox, b, t2, skL); }
             else { var a = new Rect(tx, r.y, tw + 4, r.height); BlChipLine(a, l1pre, l1post, 14, tw, skLM, 9, textBox, true); }
             if (!done)
             {
                 bool fill = lv >= 1;
                 SkRect(pb, fill ? (lv == 3 ? BlRed : SkAmber) : new Color(0, 0, 0, 0), fill ? (lv == 3 ? BlRed : SkAmber) : hov ? SkGold : SkLine, 1);
                 Lbl(pb, "<size=13><b>" + Col(fill ? HDark : HInk, Loc.T("납부")) + "</b></size>", skC);
-                if (pe < 0.9f && !reduceMotion) BlStamp(new Vector2(r.center.x - 20, r.yMax + 18), Loc.T("일부 납부"), 15, SkGold, pe, -6, 0.5f);   // 작은 도장 · 완납은 따로 (검토 bills-03b 11-22)
+                if (pe < 0.9f && !reduceMotion) BlStamp(new Vector2(r.center.x - 20, r.yMax + 15), Loc.T("일부 납부"), 12, SkGold, pe, -4, 0.4f, 1.25f);   // 작은 도장 · 칩 바로 아래 · 커지며 찍히면 칩 글자를 가려 처음 크기도 작게 (검토 bills-03b 3차 11-22)
             }
             if (!modal && !done && Bt(r, GUIContent.none, GUIStyle.none)) BillOpenWin();
         }
@@ -166,7 +167,7 @@ namespace SalvageRun.Orbit
             SkFill(new Rect(bar.x + 1, bar.y + 1, (bar.width - 2) * pPaid, bar.height - 2), SkGold);
             SkFill(new Rect(bar.x + 1 + (bar.width - 2) * pPaid, bar.y + 1, (bar.width - 2) * Mathf.Min(pNew, 1 - pPaid), bar.height - 2), new Color(0.61f, 0.49f, 0.17f, 0.9f));
             y += 14;
-            Lbl(new Rect(x, y, cw, 18), "<size=12>" + Col(HDim, string.Format(Loc.T("이미 낸 금액 {0}%"), Mathf.FloorToInt(pPaid * 100))) + "</size>", skL);
+            Lbl(new Rect(x, y, cw, 18), "<size=12>" + Col(HDim, string.Format(Loc.T("이미 낸 비율 {0}%"), Mathf.FloorToInt(pPaid * 100))) + "</size>", skL);
             Lbl(new Rect(x, y, cw, 18), "<size=12>" + (S.overdue ? "<b>" + Col(HRed, Loc.T("오늘 납부일")) + "</b>" : Col(HDim, string.Format(Loc.T("남은 출동 {0}판"), sim.BillRunsLeft))) + "</size>", skR);
             y += 22;
             // 예상
@@ -175,7 +176,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(x, y, cw, 22), Fit(fc, 15, cw, skL, 11), skL);
             y += 30;
             SkFill(new Rect(x, y, cw, 1), SkLine); y += 8;
-            Lbl(new Rect(x, y, cw, 18), "<size=12>" + Col(HDim, Loc.T("이번 납부 · 남은 금액 기준")) + "</size>", skL); y += 20;   // 아래 % 는 이번에 낼 몫 · 위 「이미 낸 금액」과 다른 말 (검토 bills-03 11-22)
+            Lbl(new Rect(x, y, cw, 18), "<size=12>" + Col(HDim, Loc.T("이번 납부 · 남은 금액 기준")) + "</size>", skL); y += 20;   // 아래 % 는 이번에 낼 몫 · 위 「이미 낸 비율」과 다른 말 (검토 bills-03 11-22)
             // 10% · 25% · 50% · 전부
             {
                 double[] ps = { 0.1, 0.25, 0.5, 1 }; string[] pt = { "10%", "25%", "50%", Loc.T("전부") };
@@ -280,13 +281,13 @@ namespace SalvageRun.Orbit
             }
         }
         /// <summary>도장 — 이중 테 · 기울기 · 쾅 (t = 찍은 뒤 초 · k = 크기 배수)</summary>
-        void BlStamp(Vector2 c, string txt, int size, Color col, float t, float rot, float k = 1)
+        void BlStamp(Vector2 c, string txt, int size, Color col, float t, float rot, float k = 1, float s0 = 2.6f)
         {
             if (t < 0) return;
             float s = 1, a = 1;
             if (!reduceMotion)
             {
-                if (t < 0.33f) { float u = t / 0.33f; s = Mathf.Lerp(2.6f, 0.93f, u * u); a = u; }
+                if (t < 0.33f) { float u = t / 0.33f; s = Mathf.Lerp(s0, 0.93f, u * u); a = u; }
                 else if (t < 0.45f) s = Mathf.Lerp(0.93f, 1.04f, (t - 0.33f) / 0.12f);
                 else if (t < 0.6f) s = Mathf.Lerp(1.04f, 1f, (t - 0.45f) / 0.15f);
             }

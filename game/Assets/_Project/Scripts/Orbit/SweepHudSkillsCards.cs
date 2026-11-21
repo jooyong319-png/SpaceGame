@@ -174,7 +174,7 @@ namespace SalvageRun.Orbit
                 if (f > 0) SkFill(new Rect(b.x, b.yMax - 3, b.width * f, 3), SkGold);   // 돈 모인 정도 — 단추 안 아래 끝 금빛 (빈 몫은 그리지 않는다)
                 Lbl(new Rect(b.x, b.y, b.width, b.height - 2), "<size=15>" + Col(HDim, KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브")) + "</size>", skC);
             }
-            else if (done) Lbl(new Rect(x, by, w, 28), Col(HDim, Loc.T("완료")), skC);   // 11-22 다 올린 카드 (「보유 중」은 장착으로 읽혔다)
+            else if (done) Lbl(new Rect(x, by, w, 28), Col(HDim, Loc.T("보유 중")), skC);   // 11-22 3차: 「완료」는 스킬을 다 산 것처럼 읽혀 되돌림
             else
             {
                 string why = SkWhy(c, st, n); float ww = w - 16; bool two = SkW(why) > ww - 2;
@@ -206,10 +206,10 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 10, r.y + 7, iw + 4, 20), "<b>" + Col(HInk, head) + "</b>", skL);
             Lbl(new Rect(r.x + 10, r.y + 28, iw + 4, lines * 18 + 4), Col("b5bfcc", body), skL);
         }
-        /// <summary>완료 줄 — 끝 단계까지 다 산 카드 이름만 작게</summary>
+        /// <summary>보유 중 줄 — 끝 단계까지 다 산 카드 이름만 작게</summary>
         void SkOwned(Rect r)
         {
-            string lb = "<b>" + Col(HInk, Loc.T("완료")) + "</b>"; float lw = Mathf.Max(64, skL.CalcSize(new GUIContent(lb)).x + 12);
+            string lb = "<b>" + Col(HInk, Loc.T("보유 중")) + "</b>"; float lw = Mathf.Max(64, skL.CalcSize(new GUIContent(lb)).x + 12);
             Lbl(new Rect(r.x + 6, r.y, lw, r.height), lb, skLM);
             float x = r.x + 6 + lw, xEnd = r.xMax - 10; int shownN = 0;
             for (int i = 0; i < skOwnBuf.Count; i++)

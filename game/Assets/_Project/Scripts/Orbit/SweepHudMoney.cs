@@ -187,7 +187,7 @@ namespace SalvageRun.Orbit
             if (scUse) { scUse = false; ev.Use(); }
             // 당첨표 — 1~8등 · 실제 금액
             var pt = new Rect(r.xMax - 360, r.y + 52, 340, 8 * 36);
-            Lbl(new Rect(pt.x, pt.y - 2, pt.width, 18), Loc.T("<size=12><color=#f3c8ff>당첨표</color></size>"), label);
+            Lbl(new Rect(pt.x, pt.y - 5, pt.width, 24), Loc.T("<size=12><color=#f3c8ff>당첨표</color></size>").Replace("<size=12>", "<size=14>").Replace("#f3c8ff", "#fbe6ff"), label);   // 번역 열쇠는 그대로 · 12 → 14 (검토 rv-10 3차)
             for (int k = 0; k < 8; k++)
             {
                 var row = new Rect(pt.x, pt.y + 20 + k * 36, pt.width, 34);
@@ -197,10 +197,10 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(row.x + 2, row.y + 7, 40, 20), Fit("<b><color=" + rc + ">" + SweepSim.RankName(k + 1) + "</color></b>", 14, 40, label, 10), label);
                 if (scIcon[k] != null) { float ik = 26 * ScIconK(scIcon[k]); GUI.DrawTexture(new Rect(row.x + 55 - ik / 2, row.y + 17 - ik / 2, ik, ik), scIcon[k], ScaleMode.ScaleToFit); }
                 Lbl(new Rect(row.x + 74, row.y - 1, 200, 20), "<size=13><color=" + (k == 0 ? "#ffdf95" : "#ffffff") + ">" + SweepSim.ScratchSym[k] + "</color></size>", label);
-                Lbl(new Rect(row.x + 74, row.y + 15, row.width - 124, 22), Fit("<color=#ffe9a8>" + ScPrize(k) + "</color>", 12, row.width - 124, label, 8), label);   // 글자 아래가 안 잘리는 높이 · 상금이 핵심이라 노랗게
-                Lbl(new Rect(row.x, row.y + 7, row.width - 6, 20), "<size=12><color=#e6dcef>" + (SweepSim.ScratchOdds[k] * 100 * (1 + 0.3f * sim.Lv("l_luck"))).ToString(SweepSim.ScratchOdds[k] < 0.01 ? "0.0" : "0") + "%</color></size>", cost);   // 실제 확률 그대로 (SweepSim.Money)
+                Lbl(new Rect(row.x + 74, row.y + 15, row.width - 124, 22), Fit("<color=#ffefbd>" + ScPrize(k) + "</color>", 14, row.width - 124, label, 8), label);   // 글자 아래가 안 잘리는 높이 · 상금이 핵심이라 노랗게
+                Lbl(new Rect(row.x, row.y + 7, row.width - 6, 20), "<size=14><b><color=#ffffff>" + (SweepSim.ScratchOdds[k] * 100 * (1 + 0.3f * sim.Lv("l_luck"))).ToString(SweepSim.ScratchOdds[k] < 0.01 ? "0.0" : "0") + "%</color></b></size>", cost);   // 실제 확률 그대로 (SweepSim.Money) · 12 → 14 흰색 (검토 rv-10 3차)
             }
-            Lbl(new Rect(pt.x, pt.y + 20 + 8 * 36 + 6, pt.width, 46), "<size=12>" + Loc.T("<size=10><color=#b0a4bc>판 벌이 = 지금 평균 판 수입 · 화력 · 연료는 다음 판 한 번 · 겹치지 않음</color></size>").Replace("<size=10>", "").Replace("</size>", "").Replace("#b0a4bc", "#e2d6ee") + "</size>", small);   // 번역 열쇠는 그대로 · 10 → 12 · 밝게 · 두 줄까지 (닫기 단추 위 · 검토 rv-10 11-22)
+            Lbl(new Rect(pt.x, pt.y + 20 + 8 * 36 + 6, pt.width, 58), "<size=13>" + Loc.T("<size=10><color=#b0a4bc>판 벌이 = 지금 평균 판 수입 · 화력 · 연료는 다음 판 한 번 · 겹치지 않음</color></size>").Replace("<size=10>", "").Replace("</size>", "").Replace("#b0a4bc", "#f2eaf8") + "</size>", small);   // 번역 열쇠는 그대로 · 10 → 12 · 밝게 · 두 줄까지 (닫기 단추 위 · 검토 rv-10 11-22)
             // 다 보이면 받는다 — 당첨 그림 셋이 보이면 바로
             if (scGrid != null && !scDone)
             {

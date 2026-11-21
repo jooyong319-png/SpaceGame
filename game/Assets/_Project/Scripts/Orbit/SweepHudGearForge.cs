@@ -172,7 +172,7 @@ namespace SalvageRun.Orbit
             {   // 성공 — 새 +N 이 튐
                 float q = (t - 0.7f) / 0.9f, s = q < 0.35f ? Mathf.Lerp(0.4f, 1.8f, q / 0.35f) : Mathf.Lerp(1.8f, 1f, Mathf.Clamp01((q - 0.35f) / 0.3f));
                 float a = q < 0.8f ? 1 : 1 - (q - 0.8f) / 0.2f;
-                string pt = "<size=" + Mathf.RoundToInt(20 * s) + "><b>" + Col(HGold, Loc.T("강화")) + "</b></size> <size=" + Mathf.RoundToInt(44 * s) + "><b>" + Col(HGold, "+" + cur.enhance) + "</b></size>";   // 「+6」 만으론 무슨 수치인지 몰랐다 → 강화 단계 (11-22)
+                string pt = "<size=" + Mathf.RoundToInt(24 * s) + "><b>" + Col(HInk, "+" + Mathf.Max(0, cur.enhance - 1) + " → ") + "</b></size><size=" + Mathf.RoundToInt(44 * s) + "><b>" + Col(HGold, "+" + cur.enhance) + "</b></size>";   // 「강화 +6」이 6단계 상승으로 읽혔다 → 「+5 → +6」 (검수 3차 11-22)
                 var pc0 = new Vector2(r1.x + r1.width * 0.5f, r1.y + r1.height * 0.64f);
                 GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(pc0.x - 160, pc0.y - 50, 320, 100), pt, skC); GUI.color = Color.white;
             }
@@ -182,9 +182,9 @@ namespace SalvageRun.Orbit
                 var r2 = new Rect(r1.xMax + gap, cy, cw, ch);
                 if (max) GCard(r2, cur, null, 0.92f, 0, cur.rarity + 1, true);
                 else GCard(r2, cur, null, 0.92f, cur.enhance + 1);
-                if (max) Lbl(new Rect(r2.x - 10, r2.yMax + 6, r2.width + 20, 22), GFitPlain(Loc.T("강화 +0부터 · 위력 유지"), GDim, 13, r2.width + 20, skC, 9), skC);   // 돌파 = 강화 단계를 위력에 녹이고 +0 (Sim GearBreakthrough) · +10 이 +1 로 보여 초기화로 읽혔다 (11-22)
+                if (max) Lbl(new Rect(r2.x - 10, r2.yMax + 6, r2.width + 20, 22), GFitPlain(Loc.T("강화 +0부터 · 위력 유지"), HInk, 15, r2.width + 20, skC, 10), skC);   // 돌파 = 강화 단계를 위력에 녹이고 +0 (Sim GearBreakthrough) · +10 이 +1 로 보여 초기화로 읽혔다 (11-22)
             }
-            if (fk == "break" && t < 2.8f) Lbl(new Rect(r1.x - 10, r1.yMax + 6, r1.width + 20, 22), GFitPlain(Loc.T("강화 +0부터 · 위력 유지"), GDim, 13, r1.width + 20, skC, 9), skC);
+            if (fk == "break" && t < 2.8f) Lbl(new Rect(r1.x - 10, r1.yMax + 6, r1.width + 20, 22), GFitPlain(Loc.T("강화 +0부터 · 위력 유지"), HInk, 15, r1.width + 20, skC, 10), skC);
             // 결과 글
             if (fk != null && fk != "fail" && t > 0.85f && t < 2.8f)
             {
@@ -199,10 +199,10 @@ namespace SalvageRun.Orbit
             if (next)
             {
                 var ps = new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight }; float pw = aw / 2 - 20;
-                string pl = "<size=18><b>" + Col(HInk, Loc.T("성공")) + "</b></size>  ";   // 큰 숫자 바로 왼쪽 같은 줄 · 위에 작게 두면 안 읽혔다 (검수 2차 11-22)
-                string pt = pl + "<size=64><b>" + Col(pc, pct + "%") + "</b></size>";
-                if (ps.CalcSize(new GUIContent(pt)).x > pw) pt = pl + "<size=52><b>" + Col(pc, pct + "%") + "</b></size>";   // 영어 「Success」 · 100% 일 때 폭 모자람
-                Lbl(new Rect(ax, yb, pw, 82), pt, ps);
+                string pt = "<size=56><b>" + Col(pc, pct + "%") + "</b></size>";   // 검수 3차: 큰 숫자 한 줄에 이름표를 섞으면 안 보였다 → 숫자 아래 따로 한 줄
+                Lbl(new Rect(ax, yb - 10, pw, 72), pt, ps);
+                var pls = new GUIStyle(skL) { alignment = TextAnchor.UpperRight };
+                Lbl(new Rect(ax, yb + 62, pw, 22), "<size=16><b>" + Col(HInk, Loc.T("성공 확률")) + "</b></size>", pls);
             }
             var b = new Rect(ax + aw / 2 + 4, yb + 12, 250, 56);
             if (!next) { b.x = ax + (aw - 250) / 2; GBtn(b, Loc.T("최대"), 0, modal, () => { }, 20); return; }

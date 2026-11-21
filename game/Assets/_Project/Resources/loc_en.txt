@@ -2739,7 +2739,7 @@ go|안 깨지는 로켓은 두고 작은 조각으로 할부 몫부터 벌면 �
 첫 할부 기한 +1판	First installment due +1 run
 할부 1차 납부	Pay installment 1
 # 🧾 11-20 우주선 할부 6장 화면 (SweepHudBills.cs · 청구서 → 할부 글자)
-{0}차 할부	Inst. {0}
+{0}차 할부	Inst. {0}:
 할부 완납	Paid off
 우주선 지분	Ship share
 모자람 {0}	Short {0}
@@ -2929,3 +2929,5 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 {0} 칸에 장착	Equip to {0}
 단계당 연료 시간 +3%	Fuel time +3% per level
 다른 행성에서 열림	Opens on other planets
+이미 낸 비율 {0}%	{0}% already paid
+성공 확률	Success chance
