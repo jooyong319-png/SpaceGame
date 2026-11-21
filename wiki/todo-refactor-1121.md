@@ -17,10 +17,11 @@
 5. 남으면: 옛 증권 방 흔적(SweepHudUtil flow==4 · SweepHudDialogue tour:stock) · UxCapture 옛 트리 장면 + SweepHudBay userZ/pan/testZoom 정리 · 궤도일보 띠 영어에서 기사 한글 섞임(SweepHudNews.cs:27) · Test* 훅 11개 정리 · 이름 정리 · 경고 0 · 잘림 검사 · 테스트 보강
 
 ## 진행 중
-- 5 시험 보강 (Claude · tools/pacing)
-- 5 도구 스크립트 종료 코드 · wiki/code-map.md (Claude)
 
 ## 한 것
+- ✅ GPT 전체 최종 검토: 없음 (partial static 초기화 순서 · 옛 저장 변환 · 직렬화 · Resources 이름 이상 없음) · 루프 끝 (11-21 09:27)
+- 버그 3건 da497e6 (둘째 회사 기한 · 보조 칸 옮기기 · NaN) · 기준 6형태(FORM 2~7)로 다시 뜸
+- 5 시험 보강 test 27~29 · 도구 스크립트 종료 코드 · code-map.md d909006
 - 4 화면 중복 11가지 fd89ddc (픽셀 0~0.04%) · GPT loc 재확인 → 1줄 되살림 cefe2ac
 - 4 Sim · 봇 중복 합치기 (SAME · 봇 Expect/Growth · PayPlan 은 의도적으로 다르게 둠)
 - 5 loc_en 852줄 정리 · 경고 0 · 잘림 0 (복원용 scratchpad/loc_removed.txt)
