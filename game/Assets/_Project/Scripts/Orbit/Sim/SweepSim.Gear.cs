@@ -155,14 +155,17 @@ namespace SalvageRun.Orbit.Sim
         {
             var item = GearById(id);
             if (!GearFits(item, slot)) return false;   // 칸 규칙은 GearFits 한 곳 (끌어 놓기 화면 · 봇과 같다)
-            var old = GearAt(slot);
-            if (carryEnhance && old != null && old != item && old.enhance > 0 && old.enhance - 2 > item.enhance)
+            var old = GearAt(slot); int from = Array.IndexOf(S.gearEquipped, id);
+            bool swap = from >= 0 && from != slot && old != null && old != item && GearFits(old, from);   // 11-21 낀 보조끼리 칸 옮기기 = 맞바꾸기 (밀린 것이 보관함 100칸을 넘겼다)
+            if (from >= 0 && from != slot && old != null && old != item && !swap && GearStoredCount >= GearCapacity) return false;
+            if (carryEnhance && !swap && old != null && old != item && old.enhance > 0 && old.enhance - 2 > item.enhance)
             {
                 item.enhance = Math.Max(item.enhance, Math.Max(0, old.enhance - 2));
                 old.enhance = 0;
             }
             for (int s = 0; s < S.gearEquipped.Length; s++) if (S.gearEquipped[s] == id) S.gearEquipped[s] = 0;
             S.gearEquipped[slot] = id; item.isNew = false;
+            if (swap) S.gearEquipped[from] = old.id;
             if (item.kind >= 13) S.parts[item.kind - 13] = item.template;
             return true;
         }

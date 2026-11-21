@@ -34,6 +34,7 @@ namespace SalvageRun.Orbit
             gearOpen = true; gearMode = sim.S.gearInbox.Count > 0 && GearWorkshop ? 6 : 0; gearMulti = false; gearCarry = true; gearMarks.Clear(); gDownId = gDragId = 0;
             if (tab >= 0) gearTab = tab;
             gearSel = 0; skMoney = sim.S.cash; OrbitSfx.Play("tick", 0.6f);
+            if (sim.S.gearReforgeId != 0 && GearWorkshop) gearMode = 2;   // 재련 결과를 안 고르고 닫았으면 그 화면으로 (11-21)
         }
         void GearClose() { gearOpen = false; gDragId = gDownId = 0; gfxKind = null; OrbitSfx.Play("tick", 0.45f); }
         static readonly string[] GModeKo = { "보관함", "강화", "재련", "합성", "보급 상자", "", "보관함 가득" };
@@ -123,7 +124,7 @@ namespace SalvageRun.Orbit
         void GSetMode(int m)
         {
             if (m == gearMode) return;
-            if (gearMode == 2 && rfPhase == 1) return;
+            if (gearMode == 2 && rfPhase != 0) return;   // 재련 중 · 결과 고르기 전에는 다른 작업으로 못 감 (11-21 대기 중 분해 · 합성이 거절됐다)
             gearMode = m; gearMulti = false; gearMarks.Clear(); gfxKind = null; fuseIds.Clear(); rfLine = -1; rfPhase = 0; OrbitSfx.Play("tick", 0.45f);
         }
 
@@ -142,6 +143,7 @@ namespace SalvageRun.Orbit
             {
                 if (gfxKind != null && gfxBlock) { if (Time.unscaledTime - gfxT0 > 0.6f) gfxKind = null; }
                 else if (gearMode == 2 && rfPhase == 1) { }
+                else if (gearMode == 2 && rfPhase == 2) { sim.GearReforgeResolve(false); rfPhase = 0; OrbitSfx.Play("tick", 0.6f); GSave(); }   // Esc = 옛 값 유지
                 else if (gearMode != 0) GSetMode(0);
                 else if (gearMulti) { gearMulti = false; gearMarks.Clear(); }
                 else GearClose();

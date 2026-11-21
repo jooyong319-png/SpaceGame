@@ -45,6 +45,7 @@ namespace SalvageRun.Orbit
                 int s = System.Array.IndexOf(sim.S.gearEquipped, it.id);
                 if (s == 0) GToast(Loc.T("주포는 늘 하나"));
                 else if (sim.GearUnequip(s)) { gearSel = it.id; OrbitSfx.Play("tick", 0.6f); GSave(); }
+                else if (sim.GearStoredCount >= SweepSim.GearCapacity) GToast(Loc.T("보관함 가득"));
             }
         }
         void GEquipTo(GearItem it, int s)

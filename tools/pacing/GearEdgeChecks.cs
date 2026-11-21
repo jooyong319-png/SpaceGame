@@ -323,6 +323,16 @@ static class GearEdgeChecks
             if (s.S.gearEquipped.Count(x => x == a.id) != 1) fail("보조 옮기기: 두 칸에 끼임 " + nm);
             if (s.GearFits(b, 1) || s.GearEquip(b.id, 1) || s.GearAt(1) != null) fail("보조 옮기기: 다른 같은 종류는 여전히 막힘 " + nm);
         }
+        {   // 11-21 찬 칸으로 옮기기 = 맞바꾸기 · 보관함 가득이어도 100칸을 넘지 않음
+            var s = Open(899, 5);
+            var a = Give(s, SweepSim.GearSubFirst, 1); var c = Give(s, SweepSim.GearSubFirst + 1, 1);
+            if (!s.GearEquip(a.id, 1) || !s.GearEquip(c.id, 2)) fail("보조 맞바꾸기: 준비");
+            a.enhance = 9; c.enhance = 0;
+            while (s.GearStoredCount < SweepSim.GearCapacity) Give(s, 14, 0);
+            if (!s.GearEquip(a.id, 2) || s.GearAt(2) != a || s.GearAt(1) != c) fail($"보조 맞바꾸기: 칸 1 {s.GearAt(1)?.id} · 칸 2 {s.GearAt(2)?.id}");
+            if (s.GearStoredCount != SweepSim.GearCapacity) fail("보조 맞바꾸기: 보관함 " + s.GearStoredCount);
+            if (a.enhance != 9 || c.enhance != 0) fail("보조 맞바꾸기: 둘 다 끼워져 있으니 강화 이전 없음");
+        }
     }
 
     // ── 칸 열림 셋 중 하나 — 셋 다 다른 보조 · 낀 종류 없음 · 고르면 빈 칸에 · 다 차면 다시 안 열림

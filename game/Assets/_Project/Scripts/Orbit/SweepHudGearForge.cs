@@ -201,7 +201,7 @@ namespace SalvageRun.Orbit
                 if (!sim.GearBreakthrough(cur.id)) { GToast(Loc.T("돈 부족")); return; }
                 gfxItem = cur; GFxStart("break", false); OrbitSfx.Play("launch", 0.7f); OrbitSfx.Play("supply", 0.8f); game.shake = Mathf.Max(game.shake, 0.12f); GSave();
             });
-            else GPriceBtn(b, Loc.T("강화"), sim.GearEnhancePrice(cur), true, false, modal, () =>
+            else GPriceBtn(b, Loc.T("강화"), sim.GearEnhancePrice(cur), true, false, modal || fk == "break" && t < 0.8f, () =>   // 돌파 직후 같은 자리 강화 단추 — 두 번 누름에 강화까지 되던 것 막음 (11-21)
             {
                 var res = sim.GearEnhance(cur.id);
                 if (res == null) { GToast(Loc.T("돈 부족")); return; }

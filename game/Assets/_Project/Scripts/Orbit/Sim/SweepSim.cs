@@ -100,6 +100,7 @@ namespace SalvageRun.Orbit.Sim
             InitExpedition(s != null && s.runs > 0);
             CheckClean();
             Preview();
+            if (S.scratchPend != -2) { ScratchClaim(); if (ScratchText != null) Emit(SwEv.Pop, EX, EY - 100, 0, 4, ScratchText); }   // 🎟 11-21 사고 안 긁은 채 꺼졌다 — 켤 때 받음 (표값만 빠지고 당첨이 사라졌다)
         }
 
         double Rnd() => rng.NextDouble();

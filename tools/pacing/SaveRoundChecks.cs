@@ -29,7 +29,20 @@ static class SaveRoundChecks
         RichRoundTrip(fail, false); RichRoundTrip(fail, true);
         foreach (int rank in new[] { 0, 1, 5, 14 }) ExtremeOld(fail, rank, false);
         ExtremeOld(fail, 14, true);
-        KeepDue(fail);
+        KeepDue(fail); ScratchPending(fail);
+    }
+
+    // 🎟 11-21 사고 안 긁은 복권 — 저장에 남고 켤 때 받음
+    static void ScratchPending(Action<string> fail)
+    {
+        var sim = new SweepSim(null, null, 931); sim.S.cash = 1e6;
+        if (sim.S.scratchPend != -2) fail("복권 대기: 새 회사 기본값 " + sim.S.scratchPend);
+        if (sim.ScratchBuy(out int win, true) == null || sim.S.scratchPend != win) fail("복권 대기: 산 표 등수 저장 " + sim.S.scratchPend + " / " + win);
+        sim.S.scratchPend = -2; var none = Reload(sim, 931);
+        sim.S.scratchPend = 3; var got = Reload(sim, 931);
+        if (got.S.scratchPend != -2 || none.S.scratchPend != -2) fail("복권 대기: 켜면 비워짐");
+        if (Math.Abs(got.S.cash - none.S.cash - none.ScratchMoney(3)) > 1e-6) fail($"복권 대기: 켤 때 상금 {got.S.cash - none.S.cash} / {none.ScratchMoney(3)}");
+        sim.ScratchClaim(); if (sim.S.scratchPend != -2) fail("복권 대기: 긁으면 비워짐");
     }
 
     // ── 11-21 이미 저장된 회사의 진행 중 기한은 그대로 (둘째 회사 · 기한 5 · 3 · 1 · 연체) — 새 회사 만들 때만 Bills[0].due

@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit
             if (eq)
             {
                 int s = System.Array.IndexOf(sim.S.gearEquipped, cur.id); float w1 = (r.width - gx) / 2;
-                GBtn(new Rect(r.x, by, w1, 46), Loc.T("빼기"), s > 0 ? 1 : 0, modal, () => { if (sim.GearUnequip(s)) { OrbitSfx.Play("tick", 0.6f); GSave(); } });
+                GBtn(new Rect(r.x, by, w1, 46), Loc.T("빼기"), s > 0 ? 1 : 0, modal, () => { if (sim.GearUnequip(s)) { OrbitSfx.Play("tick", 0.6f); GSave(); } else if (sim.GearStoredCount >= SweepSim.GearCapacity) GToast(Loc.T("보관함 가득")); });
                 GBtn(new Rect(r.x + w1 + gx, by, w1, 46), Loc.T("강화") + " ▸", GearWorkshop ? 1 : 0, modal, () => GSetMode(1));
             }
             else

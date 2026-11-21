@@ -86,6 +86,7 @@ namespace SalvageRun.Orbit.Sim
         public int[] startUp;                                          // 🛠 이 회사에 이미 준 시작 강화 단계 — 돈 · 열쇠 · 기한 (10-31 파산 직후 산 강화를 바로 주려고)
         public MarketState market;                                       // 📈 궤도 증권 — 회사마다 (파산하면 새 장)
         public int scratchRun = -1, scratchN, scratchFree;               // 🎟 즉석 복권 — 이번 판에 산 장수(값이 오른다) · 공짜로 쓴 장수 (10-06)
+        public int scratchPend = -2;                                     // 🎟 산 뒤 아직 안 긁은 복권 등수 (-2 없음 · -1 꽝) · 11-21 저장해 두고 켤 때 받음
         public int freeTix;                                              // 🎟 공짜 표 (황금 잔해 · 복권 묶음 — 출동해도 남는다 · 09-27)
         public List<LottoTicket> lotto = new List<LottoTicket>();        // 🎱 궤도 로또 — 이번 회 내 표
         public int lottoRound = 1, lottoDrawAt = 3;                      // 다음 추첨 = 출동 번호

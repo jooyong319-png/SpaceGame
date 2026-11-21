@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         List<GearItem> gdItems; float[] gdOpenAt; float gdT0, gdAllNext; bool gdBox, gdAll; string gdTitle;
-        int gSeenMax = -1; SweepSim gSeenSim; int gChoiceHover = -1; bool starterMainUp, gStorageAfterChoice;
+        int gSeenMax = -1; SweepSim gSeenSim; SweepState gSeenS; int gChoiceHover = -1; bool starterMainUp, gStorageAfterChoice;
         readonly HashSet<int> gResultShown = new HashSet<int>();
         bool GRewardPending { get { if (sim?.S.gear == null) return false; foreach (var it in sim.S.gear) if (it.id > gSeenMax && !gResultShown.Contains(it.id)) return true; foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && !gResultShown.Contains(it.id)) return true; return false; } }
         bool ChoiceUp => sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && gdItems == null && !GRewardPending && !BillUp && !OfferUp && !loanOpen && !newsOpen && !settingsOpen;
@@ -61,9 +61,9 @@ namespace SalvageRun.Orbit
         void GearWatch()
         {
             if (sim == null || sim.S.gear == null) return;
-            if (gSeenSim != sim) { gSeenSim = sim; gSeenMax = GMaxId(); gResultShown.Clear(); if (resultGearDrop != null) gResultShown.Add(resultGearDrop.id); return; }
+            if (gSeenSim != sim || gSeenS != sim.S) { gSeenSim = sim; gSeenS = sim.S; gSeenMax = GMaxId(); gResultShown.Clear(); if (resultGearDrop != null) gResultShown.Add(resultGearDrop.id); return; }
             if (!sim.R.over || flow < 2 || flow == 1 || sim.M.careerOpen || sim.M.won || gdItems != null || starterMainUp || OfferUp || BillUp || loanOpen || newsOpen || settingsOpen || dlgId != null) return;
-            int m = GMaxId(); if (m <= gSeenMax) return;
+            int m = GMaxId(); if (m <= gSeenMax) return;   // 기준은 회사(S)마다 새로 — 파산하면 번호가 1부터라 새 장비 카드를 건너뛰었다 (11-21)
             GearItem next = null;
             foreach (var it in sim.S.gear) if (it.id > gSeenMax && !gResultShown.Contains(it.id) && (next == null || it.id < next.id)) next = it;
             foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && !gResultShown.Contains(it.id) && (next == null || it.id < next.id)) next = it;

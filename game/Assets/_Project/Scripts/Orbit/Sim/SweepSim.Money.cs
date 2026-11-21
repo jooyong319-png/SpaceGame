@@ -80,8 +80,7 @@ namespace SalvageRun.Orbit.Sim
         public int ScratchLeft => S.freeTix + (Lv("l_free") > 0 ? Math.Max(0, 2 - ScratchFreeUsed) : 0);   // 공짜로 긁을 수 있는 장수 (돈 내고는 제한 없음)
         public double ScratchCost => ScratchLeft > 0 ? 0 : ScratchPrice;
         public double ScratchMoney(int tier) => Math.Round(ShopBase * ScratchK[tier] * (Lv("l_jack") > 0 && tier <= 1 ? 2 : 1));   // 잭팟 — 1 · 2등만 ×3
-        int scratchWin = -1;                                                     // 긁어서 다 보이면 받는다
-        public void DebugScratchWin(int w) => scratchWin = w;                     // 시험용 — 이 등수로 받기
+        public void DebugScratchWin(int w) => S.scratchPend = w;                     // 시험용 — 이 등수로 받기
         public string ScratchText;                                               // 받은 것 한 줄 (화면에 띄운다)
         /// <summary>한 장 산다 — 돌려주는 값 = 9칸의 그림 (등수 번호 0~7 · null = 못 삼). win = 당첨 등수 (0 = 1등 · -1 꽝)</summary>
         // 🎟 10-16 사장님 「계속 공짜로 넘길 수 있게 · 원하는 미리보기 칸이 나오면 사는 거야 · 자유를 주는 거」
@@ -108,7 +107,7 @@ namespace SalvageRun.Orbit.Sim
             S.cash -= cost; Spend.luck += cost;
             Audit("scratch_ticket", -cost, cost == 0 ? "free" : "paid");
             if (nextCells == null) RollNext();
-            var cells0 = nextCells; win = nextWin; scratchWin = win; nextCells = null;   // 보던 표를 그대로 산다 · 다음 표는 새로
+            var cells0 = nextCells; win = nextWin; S.scratchPend = win; nextCells = null;   // 보던 표를 그대로 산다 · 다음 표는 새로
             return cells0;
         }
         int[] MakeTicket(out int win)
@@ -130,7 +129,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>다 긁으면 받는다 — 돌려주는 값 = 받은 돈 (돈 아닌 것은 ScratchText 로)</summary>
         public double ScratchClaim()
         {
-            int w = scratchWin; scratchWin = -1; ScratchText = null;
+            int w = S.scratchPend; S.scratchPend = -2; ScratchText = null;
             if (w < 0)
             {
                 Audit("scratch_result", 0, "miss");   // ↺ 다시 긁기 — 꽝이면 25% 로 공짜 표
