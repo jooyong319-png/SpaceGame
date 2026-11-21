@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.15f * fl); GUI.DrawTexture(new Rect(x, y0 + 126, w, 5), white);
                 GUI.color = prog >= 1 ? new Color(0.62f, 0.94f, 0.75f, fl) : new Color(Holo.r, Holo.g, Holo.b, 0.9f * fl); GUI.DrawTexture(new Rect(x, y0 + 126, w * prog, 5), white);
                 GUI.color = new Color(1, 1, 1, fl);
-                Lbl(new Rect(x, y0 + 132, w, 18), Fit("<color=#dff8ff>" + Loc.T("보유 ") + KNum.Fmt(S.cash) + " / " + KNum.Fmt(sim.BillAmount) + "</color>", 11, w, label, 8), label);   // 내 돈 / 청구 금액 — 짐작하지 않게 판에 바로
+                Lbl(new Rect(x, y0 + 132, w, 18), Fit("<color=#dff8ff>" + Loc.T("보유 ") + KNum.Fmt(S.cash) + (S.cash < sim.BillAmount ? "</color><color=#ffc9a0> · " + string.Format(Loc.T("모자람 {0}"), KNum.Fmt(sim.BillAmount - S.cash)) : "") + "</color>", 11, w, label, 8), label);   // 내 돈 · 모자란 돈 (남은 할부는 바로 위 큰 숫자) · 「/ 80억」 뜻을 몰라서 (검토 rv-00 11-22)
                 Lbl(new Rect(x, y0 + 150, w, 36), "<size=11><color=#7fcfe0>" + KWrap(b.perk, 11, w) + "</color></size>", small);   // 두 줄까지 (「…」 대신)
                 GUI.color = Color.white;
                 bool can = S.cash >= sim.BillAmount; double need = sim.BillAmount - S.cash;
@@ -203,7 +203,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(box.x+74,box.y+56,52,28),"<size=18><color=#8fd3ff>▸</color></size>",center);
                 var far=PlanetArt.Icon(fo);GUI.DrawTextureWithTexCoords(new Rect(box.x+126,box.y+44,52,52),far.texture,SprUV(far));
                 Lbl(new Rect(box.x+8,box.y+110,184,24),Fit((Loc.En?"Farthest · ":"최고 도달 · ")+SweepSim.Orbits[fo].name,13,180,center,10),center);
-                Lbl(new Rect(box.x+8,box.y+136,184,22),"<size=12><color=#8fa6c0>"+(sim.Frontier+1)+" / "+SweepSim.OrbitOrder.Length+"</color></size>",center);
+                Lbl(new Rect(box.x+8,box.y+136,184,22),"<size=12><color=#8fa6c0>"+string.Format(Loc.T("도달 행성 {0} / {1}"),sim.Frontier+1,SweepSim.OrbitOrder.Length)+"</color></size>",center);   // 무엇의 15인지 (검토 gear-100 · gear-62 11-22)
                 return;
             }
 

@@ -159,21 +159,22 @@ namespace SalvageRun.Orbit
                 float flash = Mathf.Clamp01((t - 0.25f) / 0.015f) * Mathf.Clamp01((0.35f - t) / 0.085f);
                 if (flash > 0) Frame(new Rect(card.x - 3f, card.y - 3f, card.width + 6f, card.height + 6f), new Color(0.68f, 0.83f, 0.91f, flash * 0.85f), 3);
                 GFailSparks(r1, t);
-                if (t >= 0.29f)
-                {
-                    float q = Mathf.Clamp01((t - 0.29f) / 0.51f), a = Mathf.Clamp01(q * 12f) * Mathf.Clamp01((1f - q) / 0.42f);
-                    GUI.color = new Color(1f, 1f, 1f, a);
-                    Lbl(new Rect(r1.x, r1.yMax + 17f - 14f * q, r1.width, 28f), "<size=16><b>" + Col("9aafbd", Loc.T("실패")) + "</b></size>", skC);
-                    GUI.color = Color.white;
-                }
+            }
+            if (fk == "fail" && t >= 0.29f && t < 2.2f)
+            {   // 실패 글 · 단계는 그대로 (돈만 나감) · 크고 밝게 오래 (작고 어두워 확률 · 단추에 묻혔다 11-22)
+                float a = Mathf.Clamp01((t - 0.29f) / 0.05f) * Mathf.Clamp01((2.2f - t) / 0.4f), rise = 10f * (1f - Mathf.Clamp01((t - 0.29f) / 0.3f));
+                GUI.color = new Color(1f, 1f, 1f, a);
+                string ft = "<size=22><b>" + Col(HRed, Loc.T("실패")) + "</b></size>  <size=18><b>" + Col(HInk, string.Format(Loc.T("+{0} 유지"), cur.enhance)) + "</b></size>" + "<size=16>" + Col(GDim, " · " + Loc.T("비용만 소모")) + "</size>";   // 오르브는 나감 (Sim GearEnhance) · 단계만 말해 비용이 안 보였다 (검수 2차 11-22)
+                Lbl(new Rect(ax, r1.yMax + 6f + rise, aw, 34f), ft, skC);
+                GUI.color = Color.white;
             }
             if ((fk == "ok") && t > 0.7f && t < 1.6f)
             {   // 성공 — 새 +N 이 튐
                 float q = (t - 0.7f) / 0.9f, s = q < 0.35f ? Mathf.Lerp(0.4f, 1.8f, q / 0.35f) : Mathf.Lerp(1.8f, 1f, Mathf.Clamp01((q - 0.35f) / 0.3f));
                 float a = q < 0.8f ? 1 : 1 - (q - 0.8f) / 0.2f;
-                string pt = "<size=" + Mathf.RoundToInt(44 * s) + "><b>" + Col(HGold, "+" + cur.enhance) + "</b></size>";
+                string pt = "<size=" + Mathf.RoundToInt(20 * s) + "><b>" + Col(HGold, Loc.T("강화")) + "</b></size> <size=" + Mathf.RoundToInt(44 * s) + "><b>" + Col(HGold, "+" + cur.enhance) + "</b></size>";   // 「+6」 만으론 무슨 수치인지 몰랐다 → 강화 단계 (11-22)
                 var pc0 = new Vector2(r1.x + r1.width * 0.5f, r1.y + r1.height * 0.64f);
-                GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(pc0.x - 80, pc0.y - 50, 160, 100), pt, skC); GUI.color = Color.white;
+                GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(pc0.x - 160, pc0.y - 50, 320, 100), pt, skC); GUI.color = Color.white;
             }
             if (next)
             {
@@ -181,7 +182,9 @@ namespace SalvageRun.Orbit
                 var r2 = new Rect(r1.xMax + gap, cy, cw, ch);
                 if (max) GCard(r2, cur, null, 0.92f, 0, cur.rarity + 1, true);
                 else GCard(r2, cur, null, 0.92f, cur.enhance + 1);
+                if (max) Lbl(new Rect(r2.x - 10, r2.yMax + 6, r2.width + 20, 22), GFitPlain(Loc.T("강화 +0부터 · 위력 유지"), GDim, 13, r2.width + 20, skC, 9), skC);   // 돌파 = 강화 단계를 위력에 녹이고 +0 (Sim GearBreakthrough) · +10 이 +1 로 보여 초기화로 읽혔다 (11-22)
             }
+            if (fk == "break" && t < 2.8f) Lbl(new Rect(r1.x - 10, r1.yMax + 6, r1.width + 20, 22), GFitPlain(Loc.T("강화 +0부터 · 위력 유지"), GDim, 13, r1.width + 20, skC, 9), skC);
             // 결과 글
             if (fk != null && fk != "fail" && t > 0.85f && t < 2.8f)
             {
@@ -193,7 +196,14 @@ namespace SalvageRun.Orbit
             float yb = body.yMax - 84;
             int pct = max ? 100 : Mathf.RoundToInt((float)SweepSim.GearEnhanceOdds[Mathf.Clamp(cur.enhance, 0, 9)] * 100);
             string pc = pct >= 90 ? UpHex.TrimStart('#') : pct >= 60 ? HAmber : HRed;
-            if (next) Lbl(new Rect(ax, yb, aw / 2 - 20, 82), "<size=64><b>" + Col(pc, pct + "%") + "</b></size>", new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight });
+            if (next)
+            {
+                var ps = new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight }; float pw = aw / 2 - 20;
+                string pl = "<size=18><b>" + Col(HInk, Loc.T("성공")) + "</b></size>  ";   // 큰 숫자 바로 왼쪽 같은 줄 · 위에 작게 두면 안 읽혔다 (검수 2차 11-22)
+                string pt = pl + "<size=64><b>" + Col(pc, pct + "%") + "</b></size>";
+                if (ps.CalcSize(new GUIContent(pt)).x > pw) pt = pl + "<size=52><b>" + Col(pc, pct + "%") + "</b></size>";   // 영어 「Success」 · 100% 일 때 폭 모자람
+                Lbl(new Rect(ax, yb, pw, 82), pt, ps);
+            }
             var b = new Rect(ax + aw / 2 + 4, yb + 12, 250, 56);
             if (!next) { b.x = ax + (aw - 250) / 2; GBtn(b, Loc.T("최대"), 0, modal, () => { }, 20); return; }
             if (max) GPriceBtn(b, Loc.T("돌파"), sim.GearBreakPrice(cur), true, true, modal, () =>
@@ -230,9 +240,13 @@ namespace SalvageRun.Orbit
                 var ln = cur.lines[rfLine]; int tick = Mathf.FloorToInt(t / 0.07f);
                 float f = 0.45f + ((tick * 37) % 23) / 23f * 1.2f;
                 over = SweepSim.GearLineText(cur.kind, new GearLine { key = ln.key, value = System.Math.Max(ln.value * f, 0.001) });
-                over = Col(HGold, over);
+                over = Col("7d8ba0", over);   // 도는 값은 흐린 회색 · 금색이면 결과로 읽혔다 (fx3 11-22)
             }
-            else if (rfLine >= 0 && rfPhase == 2) { over = SweepSim.GearLineText(cur.kind, new GearLine { key = cur.lines[rfLine].key, value = rfNewV }); green = true; }
+            else if (rfLine >= 0 && rfPhase == 2)
+            {   // 결과 · 좋아지면 초록 · 나빠지면 빨강 글 (테는 고른 줄 금테) · 낮은 값에 초록 테가 둘렸다 (11-22)
+                var ol = cur.lines[rfLine]; over = SweepSim.GearLineText(cur.kind, new GearLine { key = ol.key, value = rfNewV });
+                int sg = GReforgeSign(cur, ol, rfNewV); green = sg > 0; if (sg < 0) over = Col(DownHex.TrimStart('#'), over);
+            }
             float mx = body.x + 416, cw = 250, ch = 328;
             var cr0 = new Rect(mx, body.y + 8, cw, ch);
             GCard(cr0, cur, null, 1, -1, -1, false, rfLine, over, green);
@@ -246,13 +260,14 @@ namespace SalvageRun.Orbit
             {
                 var ln = cur.lines[rfLine];
                 string nt = SweepSim.GearLineText(cur.kind, new GearLine { key = ln.key, value = rfNewV }), ot = SweepSim.GearLineText(cur.kind, ln);
-                string dd = GDelta(cur.kind, ln.key, rfNewV - ln.value) ?? Col(GDim, Loc.T("같음"));
+                string dd = GDeltaShown(cur.kind, ln.key, rfNewV, ln.value) ?? Col(GDim, Loc.T("같음")); int sg = GReforgeSign(cur, ln, rfNewV);
                 Lbl(new Rect(rx, y, rw, 22), "<size=14>" + Col(GDim, Loc.T("하나 선택")) + "</size>", skL); y += 28;
                 bool Opt(Rect o, string main, string sub, bool nw)
-                {
+                {   // 테 = 마우스 올림만 (금) · 좋고 나쁨은 글 색 (새 값만)
                     bool hv = !modal && o.Contains(Mp);
-                    SkRect(o, hv ? SkTile : SkPanel, nw ? new Color(0.48f, 0.95f, 0.61f) : hv ? SkGold : SkLine, 2);
-                    Lbl(new Rect(o.x + 16, o.y + 10, o.width - 32, 30), Fit("<b>" + Col(nw ? UpHex.TrimStart('#') : HInk, main) + "</b>", 20, o.width - 32, skL, 11), skL);
+                    SkRect(o, hv ? SkTile : SkPanel, hv ? SkGold : SkLine, 2);
+                    string mc = !nw || sg == 0 ? HInk : sg > 0 ? UpHex.TrimStart('#') : DownHex.TrimStart('#');
+                    Lbl(new Rect(o.x + 16, o.y + 10, o.width - 32, 30), Fit("<b>" + Col(mc, main) + "</b>", 20, o.width - 32, skL, 11), skL);
                     Lbl(new Rect(o.x + 16, o.y + 42, o.width - 32, 20), Fit(sub, 13, o.width - 32, skL, 9), skL);
                     return !modal && Bt(o, GUIContent.none, GUIStyle.none);
                 }
@@ -262,7 +277,7 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (rfLine < 0) { var sb = new Rect(rx, y, rw, 96); SkDash(sb, new Color(0.24f, 0.31f, 0.43f)); Lbl(sb, Col(GDim, Loc.T("효과 줄 선택")), skC); y += 108; }
-            else { Lbl(new Rect(rx, y, rw, 20), "<size=13>" + Col(GDim, Loc.T("고른 줄")) + "</size>", skL); Lbl(new Rect(rx, y + 30, rw, 44), Fit("<b>" + (over ?? Col(HInk, SweepSim.GearLineText(cur.kind, cur.lines[rfLine]))) + "</b>", 26, rw, skC, 12), skC); y += 108; }
+            else { Lbl(new Rect(rx, y, rw, 20), "<size=13>" + Col(GDim, Loc.T("재련할 줄")) + "</size>", skL); Lbl(new Rect(rx, y + 30, rw, 44), Fit("<b>" + (over ?? Col(HInk, SweepSim.GearLineText(cur.kind, cur.lines[rfLine]))) + "</b>", 26, rw, skC, 12), skC); y += 108; }
             var b = new Rect(rx, y, rw, 56);
             if (rfPhase == 1) { GBtn(b, Loc.T("재련 중"), 0, true, () => { }, 20); return; }
             GPriceBtn(b, Loc.T("재련"), sim.GearReforgePrice(cur), rfLine >= 0, false, modal, () =>
@@ -273,6 +288,12 @@ namespace SalvageRun.Orbit
             });
         }
 
+        /// <summary>재련 새 값이 보이는 값으로 좋아졌는지 (+1 · 같음 0 · -1)</summary>
+        static int GReforgeSign(GearItem it, GearLine ol, double nv)
+        {
+            string d = GDeltaShown(it.kind, ol.key, nv, ol.value);
+            return d == null ? 0 : nv > ol.value ? 1 : -1;
+        }
         // ───────────────────────── 합성
         bool FuseCanAdd(GearItem it)
         {
@@ -317,7 +338,8 @@ namespace SalvageRun.Orbit
                     Lbl(fr, "<size=22>" + Col(i < 3 ? "4a5c86" : "2c3a5a", "+") + "</size>", skC);
                 }
             }
-            y += sh + 16;
+            Lbl(new Rect(rx, y + sh, rw, 22), Fit(Col(GDim, Loc.T("재료 3~5개")), 13, rw, skR, 9), skR);   // 다섯 칸을 다 채워야 하는 걸로 읽혔다 (검수 2차 11-22)
+            y += sh + 20;
             // 등급 방향
             {
                 string ra = rar < 0 ? Col(GDim, "?") : Col(RarHex(rar), GRar(rar)), rb = rar < 0 ? "" : Col(RarHex(Mathf.Min(3, rar + 1)), GRar(Mathf.Min(3, rar + 1)));
@@ -335,10 +357,10 @@ namespace SalvageRun.Orbit
             if (rar >= 0)
             {   // 보정 — 실패할수록 오름
                 int fails = Mathf.Clamp(sim.S.gearFusionFails[Mathf.Clamp(rar, 0, 2)], 0, 99);
-                Lbl(new Rect(rx, y, 50, 23), "<size=13>" + Col(GDim, Loc.T("보정")) + "</size>", skL);
-                float bx = rx + 54, bw = rw - 54 - 56, segW = (bw - 5 * 4) / 6;
+                Lbl(new Rect(rx, y, 74, 23), Fit(Col(GDim, Loc.T("실패 보정")), 13, 72, skL, 9), skL);   // 실패할 때마다 확률 +10% (Sim gearFusionFails) · 「보정」 만으론 뜻을 몰랐다 (11-22)
+                float bx = rx + 78, bw = rw - 78 - 56, segW = (bw - 5 * 4) / 6;
                 for (int i = 0; i < 6; i++) { var sr = new Rect(bx + i * (segW + 4), y + 3, segW, 12); SkRect(sr, i < fails ? SkGold : SkBox, i < fails ? SkGold : SkLine, 1); }
-                Lbl(new Rect(rx, y, rw, 23), "<size=13><b>" + Col(HGold, fails > 0 ? "+" + fails * 10 + "%" : "") + "</b></size>", skR);
+                Lbl(new Rect(rx, y, rw, 23), "<size=13><b>" + Col(fails > 0 ? HGold : GDim, "+" + fails * 10 + "%") + "</b></size>", skR);
             }
             y += 30;
             if (n > 0)
@@ -348,7 +370,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(rx, y, rw, 22), "<size=15>" + Col(GDim, Loc.T("결과")) + "  " + Col(HInk, "<b>" + gname + "</b>") + "</size>", skC);
             }
             var b = new Rect(rx, body.yMax - 56, rw, 56);
-            GBtn(b, n >= 3 ? Loc.T("합성") : string.Format(Loc.T("재료 {0}/3"), n), n >= 3 ? 3 : 0, modal, () => DoFuse(), 20);
+            GBtn(b, n >= 3 ? Loc.T("합성") : string.Format(Loc.T("재료 {0}/3"), n), n >= 3 ? 3 : 0, modal, () => DoFuse(), 20);   // 3~5개 · 많을수록 확률 ↑ · 「4/5」 는 5개가 필요한 걸로 읽혀 뺌 (규칙은 칸 아래 「재료 3~5개」 · 검수 2차 11-22)
         }
         void DoFuse()
         {

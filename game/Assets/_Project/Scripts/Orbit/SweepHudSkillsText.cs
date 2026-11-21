@@ -40,10 +40,12 @@ namespace SalvageRun.Orbit
                 case CSt.Cash: return KNum.ShortDec(System.Math.Ceiling(sim.TileCost(n) - sim.S.cash)) + " " + Loc.T("오르브");
                 case CSt.Core: return Loc.T("코어") + " " + sim.S.keys + "/1";
                 case CSt.Done: return n >= 0 ? "Lv " + sim.S.lv[n] + "/" + SweepSim.Nodes[n].max : "Lv " + sim.CardLv(c) + "/" + sim.CardMax(c);
-                case CSt.Planet:
-                    if (sim.CapLocked(n)) return Loc.T("관문 파괴");
+                case CSt.Planet:   // 11-22 잠긴 이유는 「행성 이름에서 열림」 하나로 (묶음 제목 「다른 행성에서 열림」과 같은 꼴 · 관문을 부수면 그 행성으로 간다)
+                    if (n < 0) return Loc.T("잠김");
                     if (SweepSim.EndlessNode(n)) return Loc.T("무한 궤도");
                     if (SweepSim.Ring4(SweepSim.Nodes[n].id) && sim.Lv("p_jup") <= 0) return SweepSim.ZoneName[SweepSim.RankOf(SweepSim.OJupiter)];
+                    if (sim.NextZone(n) <= sim.ZoneOpen && sim.FormBillLocked(n)) { lab = Loc.T("할부 잠금"); return SweepSim.Bills[SweepSim.FormBill - 1].t; }   // 행성은 왔는데 할부가 막음
+                    if (sim.NextZone(n) <= sim.ZoneOpen && sim.CapLocked(n)) return Loc.T("관문 파괴");
                     return SweepSim.ZoneName[Mathf.Min(SweepSim.LastRank, sim.NextZone(n))];
             }
             if (n < 0) return Loc.T("주포 형태");                                    // 형태 전용 카드 — 아직 형태를 안 골랐다
@@ -58,7 +60,7 @@ namespace SalvageRun.Orbit
             }
             if (id == "w_slot2" && !sim.AnyWeapon) return Loc.T("보조 무기 1개");
             int b = SkBlocker(n, out int need);
-            return b < 0 ? Loc.T("앞 칸") : SkNodeName(b) + (need > 1 ? " " + need : "");
+            return b < 0 ? Loc.T("앞 칸") : SkNodeName(b) + " Lv " + need;   // 11-22 「연료 탱크 필요」 → 「연료 탱크 Lv 1 필요」 (몇 단계인지 늘 적는다)
         }
         /// <summary>잠긴 이유 한 줄 — 「유로파에서 열림」 「충전 레이저 3 필요」 「코어 1개 필요」 (코어 · 부모 · 행성 잠금 모두 이 꼴)</summary>
         string SkWhy(Card c, CSt st, int n)
@@ -67,7 +69,7 @@ namespace SalvageRun.Orbit
             switch (st)
             {
                 case CSt.Core: return string.Format(Loc.T("{0} 필요"), Loc.T("코어 1개"));
-                case CSt.Planet: return n >= 0 && sim.CapLocked(n) ? Loc.T("관문 파괴 후 열림") : string.Format(Loc.T("{0}에서 열림"), v);
+                case CSt.Planet: return lab == Loc.T("할부 잠금") ? string.Format(Loc.T("{0} 납부 필요"), v) : v == Loc.T("관문 파괴") ? Loc.T("관문 파괴 후 열림") : v == Loc.T("잠김") ? v : string.Format(Loc.T("{0}에서 열림"), v);
             }
             if (lab == Loc.T("보유 한도")) return Loc.T("보조 무기 칸 가득");
             if (lab == Loc.T("할부 잠금")) return string.Format(Loc.T("{0} 납부 필요"), v);
@@ -175,14 +177,19 @@ namespace SalvageRun.Orbit
             string Desc(string d) { int l2 = Mathf.Min(2, lines); var s = SkShortOf(d, w, l2); if (SkLines(s, 14, w) > l2) s = SkShortOf(d, w, lines); return SkWrapN(s, 14, w, lines); }   // 두 줄 안으로 줄여 보고 · 안 되면 세 줄까지
             if (n < 0) return Desc(SkDesc(c, n));
             var id = SweepSim.Nodes[n].id; int lv = sim.S.lv[n], mx = SweepSim.Nodes[n].max;
-            string a = SkEff(id, lv);
+            string a = SkEff(id, lv), b = null;
+            if (id == "c_fuel") { if (a != null) a = Loc.T("연료") + " " + a; }   // 「+3% → +6%」만으론 무엇이 느는지 안 보였다
             if (lv < mx)
             {
-                string b = SkEff(id, SweepSim.PurchaseLevelAt(n, lv));
+                b = SkEff(id, SweepSim.PurchaseLevelAt(n, lv));
+                if (b != null && id == "c_fuel") b = Loc.T("연료") + " " + b;
+                if (b != null && id == "w_slot2") { var bb = Loc.T("보조 무기") + " " + b; if (SkLines(bb, 14, w) <= lines) b = bb; }   // 11-22 「발동률 ×1.5」만으론 무엇의 발동인지 안 보였다
                 if (a != null && b != null && a != b) { var t = SkArrow(a, b, w, lines); if (t != null) return t; }
             }
             else if (a != null && SkLines(a, 14, w) <= lines) return SkWrapN(a, 14, w, lines);
-            return Desc(sim.NodeDesc(n).Split('\n')[0]);
+            var ds = Desc(sim.NodeDesc(n).Split('\n')[0]);
+            if (ds != null && ds.EndsWith("…") && b != null && SkLines(b, 14, w) <= lines) return SkWrapN(b, 14, w, lines);   // 11-22 설명이 잘리면 다음 단계 값이라도 (「무기 공명」 → 「발동률 ×1.5」)
+            return ds;
         }
         /// <summary>카드 효과 글 (최대 세 줄 · 보통 한두 줄) — 묶음 카드는 첫 줄에 다음에 살 칸 이름</summary>
         string SkFx(Card c, int n, float w, int lines)
@@ -191,7 +198,8 @@ namespace SalvageRun.Orbit
             string key = c.key + "|" + n + "|" + lv + "|" + (int)w + "|" + lines + "|" + sim.Ship + "|" + sim.FormShip + (Loc.En ? "e" : "k");
             if (skFxCache.TryGetValue(key, out var r)) return r;
             if (skFxCache.Count > 400) skFxCache.Clear();
-            if (c.Multi && n >= 0)
+            if (c.Multi && n >= 0 && SkNodeName(n) == SkTitle(c)) r = SkFxBody(c, n, w, lines);   // 11-22 다음 칸이 카드 이름과 같으면 이름을 또 쓰지 않고 효과만 (「전탄 발사」)
+            else if (c.Multi && n >= 0)
             {
                 string head = Col(HGold, SkWrapN(SkNodeName(n), 14, w, 1)), body = SkFxBody(c, n, w, 1);
                 r = body != null && body.IndexOf('\n') < 0 && !body.EndsWith("…") ? head + "\n" + body : head;

@@ -324,7 +324,7 @@ namespace SalvageRun.Orbit
             // 첫 5분 — 새 장난감마다 한 줄씩만 (§10)
             string hint = null;
             if (R.clean) hint = null; else
-            if (!sim.M.flags.Contains("hint_claw") && R.t < 12) hint = manualFire ? (game.AutoOwned ? null : game.autoMode ? Loc.T("AUTO 켬 · V 로 끔") : Loc.T("AUTO 끔 · V 로 켬")) : Loc.T("궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩");
+            if (!sim.M.flags.Contains("hint_claw") && R.t < 12) hint = manualFire ? (game.AutoOwned ? null : game.autoMode ? Loc.T("자동 공격 켬 · V 로 끔") : Loc.T("자동 공격 끔 · V 로 켬")) : Loc.T("궤도 위에 커서를 대면 청소선이 빔 발사 · 처음엔 한 점씩");
             else if (sim.BombsOn && !sim.M.flags.Contains("hint_bomb") && R.t < 14) hint = Loc.T("블랙홀 해금 · 공격 시 가끔 자동으로 열려 잔해 흡수");
             else if (sim.DronesOn && !sim.M.flags.Contains("hint_drone") && R.t < 8) hint = Loc.T("드론 자동 수집 · 한 번에 부서지는 잔해만");
             else if (sim.S.orbit > 0 && !sim.M.flags.Contains("hint_p" + sim.S.orbit) && R.t < 8) hint = PlanetHint[sim.S.orbit];   // 새 행성 첫 판
@@ -356,12 +356,19 @@ namespace SalvageRun.Orbit
             }
             // 🤖 자동 조종 칸이 있으면 오른쪽 아래에 AUTO 칩 (누르거나 V) · 켜고 끌 때 가운데 큰 글자 (사장님 「Auto 모드 스킬 · V 키」 11-07)
             if (!game.AutoOwned || sim.R == null || sim.R.over) { overAuto = false; return; }
-            var r = new Rect(vw - 120, RefH - 80, 108, 24);   // 이번 판 액정 위에 붙임
+            var r = new Rect(vw - 182, RefH - 86, 170, 30);   // 이번 판 액정(vw-182 · RefH-50) 바로 위 · 폭 맞춤 · 무엇이 자동인지 글로 · 켜고 끄는 스위치 모양 (검토 a09 · a18 · rv-07 · rv-01 · rv-02 11-22)
             overAuto = r.Contains(Mp);
             float bl = reduceMotion ? 1 : 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
-            GUI.color = on ? new Color(0.36f, 0.26f, 0.06f, 0.92f) : new Color(0.06f, 0.07f, 0.1f, 0.8f); GUI.DrawTexture(r, white);
-            Frame(r, on ? new Color(1f, 0.81f, 0.43f, 0.5f + 0.5f * bl) : new Color(0.3f, 0.34f, 0.42f, 0.8f), on ? 2 : 1); GUI.color = Color.white;
-            Lbl(r, "<size=13><b>" + (on ? "<color=#ffdf95>AUTO " + Loc.T("켬") : "<color=#8a93a3>AUTO " + Loc.T("끔")) + "</color></b></size>  <size=10><color=#6f7887>V</color></size>", center);
+            GUI.color = on ? new Color(0.36f, 0.26f, 0.06f, overAuto ? 1f : 0.95f) : (overAuto ? new Color(0.2f, 0.24f, 0.32f, 0.98f) : new Color(0.14f, 0.17f, 0.23f, 0.97f)); GUI.DrawTexture(r, white);
+            Frame(r, on ? new Color(1f, 0.81f, 0.43f, 0.6f + 0.4f * bl) : new Color(0.72f, 0.78f, 0.88f, overAuto ? 1f : 0.9f), on || overAuto ? 2 : 1);
+            {   // 스위치 — 켜면 손잡이가 오른쪽 · 금색
+                var tr = new Rect(r.x + 8, r.y + 9, 24, 12);
+                GUI.color = on ? new Color(1f, 0.78f, 0.36f) : new Color(0.32f, 0.36f, 0.44f); GUI.DrawTexture(tr, white);
+                GUI.color = on ? new Color(0.25f, 0.17f, 0.03f) : new Color(0.85f, 0.88f, 0.93f); GUI.DrawTexture(new Rect(on ? tr.xMax - 11 : tr.x + 1, tr.y + 1, 10, 10), white);
+            }
+            GUI.color = Color.white;
+            Lbl(new Rect(r.x + 38, r.y, r.width - 56, r.height), Fit("<b>" + (on ? "<color=#ffe9b0>" + Loc.T("자동 공격 켬") : "<color=#f4f6fa>" + Loc.T("자동 공격 끔")) + "</color></b>", 15, r.width - 58, label, 10), label);   // 13 → 15 · 밝게 (검토 rv-01 · rv-02)
+            Lbl(new Rect(r.xMax - 18, r.y, 14, r.height), "<size=11><color=#c8cfdb>V</color></size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none)) { game.ToggleAuto(); AutoPop(); }
             if (autoPopT >= 0)
             {   // 켜고 끈 순간 — 가운데 큰 글자 0.9초
@@ -372,7 +379,7 @@ namespace SalvageRun.Orbit
                     float k = Mathf.Clamp01(t / 0.15f), a = Mathf.Clamp01((0.9f - t) / 0.3f);
                     float sc = reduceMotion ? 1 : Mathf.Lerp(1.5f, 1f, k);
                     GUI.color = new Color(1, 1, 1, a);
-                    Lbl(new Rect(vw / 2 - 200, 200 - 30 * sc, 400, 60 * sc), "<size=" + Mathf.RoundToInt(40 * sc) + "><b>" + (on ? "<color=#ffdf95>AUTO " + Loc.T("켬") : "<color=#8a93a3>AUTO " + Loc.T("끔")) + "</color></b></size>", center);
+                    Lbl(new Rect(vw / 2 - 200, 200 - 30 * sc, 400, 60 * sc), "<size=" + Mathf.RoundToInt(40 * sc) + "><b>" + (on ? "<color=#ffdf95>" + Loc.T("자동 공격 켬") : "<color=#c3cad6>" + Loc.T("자동 공격 끔")) + "</color></b></size>", center);
                     GUI.color = Color.white;
                 }
             }

@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit
         {
             GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.92f); GUI.DrawTexture(r, white); GUI.color = Color.white;
             Frame(r, new Color(0.16f, 0.2f, 0.27f), 1.5f);
-            if (head2 != null) Lbl(new Rect(r.x + 14, r.y + 10, r.width - 28, 18), head2, head);
+            if (head2 != null) Lbl(new Rect(r.x + 14, r.y + 8, r.width - 28, 20), Fit("<b><color=#d3dae6>" + head2 + "</color></b>", 13, r.width - 28, head, 10), head);   // 제목이 흐림 → 밝게 · 굵게 (검토 rv-03 · rv-04 11-22)
         }
 
         static Texture2D[] resJunk;
@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
             {   // 무엇의 숫자인지 · 길면 숫자만 칸에 맞춰 줄인다
                 float mlw = 24;
-                { string nt = Fit("<color=#ffdf95>" + KNum.Fmt(sim.S.cash - gained * (1 - tally)) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12); float nw = MoneyStyle().CalcSize(new GUIContent(nt)).x, ox0 = money.center.x - (nw + mlw) / 2; OrbIco(ox0, money.y + 15); Lbl(new Rect(ox0 + mlw, money.y + 6, nw + 4, 34), nt, MoneyStyle()); }
+                { string nt = Fit("<color=#ffdf95>" + KNum.Fmt(sim.S.cash) + "</color>", 22, money.width - 28 - mlw, MoneyStyle(), 12); float nw = MoneyStyle().CalcSize(new GUIContent(nt)).x, ox0 = money.center.x - (nw + mlw) / 2; OrbIco(ox0, money.y + 15); Lbl(new Rect(ox0 + mlw, money.y + 6, nw + 4, 34), nt, MoneyStyle()); }
             }
             big.fontSize = 20;
 
@@ -102,7 +102,8 @@ namespace SalvageRun.Orbit
             y += 12;
             var totalPos = new Vector2(L.xMax - 60, y + 14);
             Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>이번 판 벌이</size>"), label);   // 「이번 판 벌이」 — 합계가 무엇을 더한 값인지 헷갈리지 않게 (사장님 결정 6A 10-26)
-            Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#6fcf97>+" + KNum.Fmt(gained * tally) + "</color></size>", cost);
+            float gk = Mathf.Clamp01((t - 0.1f) / 0.6f); gk = 1 - (1 - gk) * (1 - gk);   // 벌이 숫자만 빨리 — 「+0」 이 결과처럼 남지 않게 · 돈 칸은 판 중에 이미 더해진 지금 돈 그대로 (거꾸로 줄지 않게 · 검토 a10 11-22)
+            if (gk > 0) Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#6fcf97>+" + KNum.Fmt(gained * gk) + "</color></size>", cost);
             float ly2 = y + 42;   // 합계 아래 줄 — 빚 상환
             // 빚 상환 줄은 합계 아래 — 돈 이야기라 (오른쪽이면 아래 판에 가린다)
             if (R.cut >= 1) Lbl(new Rect(L.x + 18, ly2, L.width - 36, 22), Loc.T("<size=14>자동 상환</size>"), label);
@@ -163,7 +164,10 @@ namespace SalvageRun.Orbit
             BillButton(new Rect(x0 + (w + gap) / 2, yb, w, 66));                // 가운데 청구서 단추
             int waiting=sim.S.offer.Count>0?1+sim.S.salvageTickets:0;
             string nextLabel=waiting>0 ? (Loc.En?"Review salvage":"인양품 확인")+" · "+waiting+" ▸" : (Loc.En?"Upgrade skills ▸":"스킬 강화 ▸");
-            if (Bt(new Rect(x0 + (w + gap) * 1.5f, yb, w, 66), Fit(nextLabel,20,w-20,bigBtn,13), bigBtn)) ResultNext();   // 🧭 다음으로 · 상인이 오면 바로 가게로 (사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」 11-08)
+            var nextR = new Rect(x0 + (w + gap) * 1.5f, yb, w, 66);
+            bool billFirst = S.overdue && !sim.M.endless && !sim.M.cleanReady && S.bill < SweepSim.Bills.Length;   // 납부일엔 할부 단추가 먼저 (빨강) · 평소엔 다음 단추가 주요 단추
+            if (!billFirst) { float np = reduceMotion ? 1 : 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 3.2f); Frame(new Rect(nextR.x - 3, nextR.y - 3, nextR.width + 6, nextR.height + 6), new Color(1f, 0.85f, 0.45f, np), 2); }   // 다음 행동 한눈에 (검토 gear-99 11-22)
+            if (Bt(nextR, Fit(nextLabel,20,w-20,bigBtn,13), bigBtn)) ResultNext();   // 🧭 다음으로 · 상인이 오면 바로 가게로 (사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」 11-08)
             GUI.matrix = mBase;
         }
 
@@ -210,7 +214,7 @@ namespace SalvageRun.Orbit
             Frame(r, can ? Color.Lerp(hot ? SweepGame.Red : SweepGame.Amber, Color.white, pulse * 0.5f) : hot ? new Color(0.5f, 0.2f, 0.18f) : new Color(0.45f, 0.36f, 0.18f), 2);
             Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95><size=15>" + Loc.T("할부 ") + "</size>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);   // 금액이 무엇인지 앞에 붙인다
             string sub = !sim.BillClockRunning ? (Loc.En ? "Due timer starts on arrival" : "해당 행성 도착 후 기한 시작") : S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
-            if (!can && !loanPay) sub = "<color=#ffcf6e>" + Mathf.FloorToInt(fill * 100) + Loc.T("% 확보") + "</color> · " + sub;
+            if (!can && !loanPay) sub = "<color=#ffcf6e>" + string.Format(Loc.T("할부의 {0}% 보유"), Mathf.FloorToInt(fill * 100)) + "</color> · " + sub;   // 무엇의 비율인지 (검토 a11 · a15 11-22)
             if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");
             else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Need(need) + Loc.T(" 받아 갚기</color>");
             Lbl(new Rect(r.x, r.y + 38, r.width, 22), Fit(sub, 13, r.width - 12, center, 9), center);   // 대출 금액이 길어도 홀로그램 안에

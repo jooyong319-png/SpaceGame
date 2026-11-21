@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
         void GearWindow()
         {
             SkStyles();
-            var ev = Event.current; bool modal = ModalUp;
+            var ev = Event.current; bool modal = ModalUp; gTipIt = null;
             if (ev.type == EventType.Repaint) { double cash = sim.S.cash; skMoney += (cash - skMoney) * (1 - Mathf.Exp(-Time.unscaledDeltaTime * 9f)); if (System.Math.Abs(cash - skMoney) < 1) skMoney = cash; }
             if (gearMode == 6 && sim.S.gearInbox.Count == 0) gearMode = 0;
             if (!GearWorkshop && gearMode != 0) gearMode = 0;
@@ -67,6 +67,7 @@ namespace SalvageRun.Orbit
             }
             GFooter(new Rect(X0, 556, GW, 34), block);
             GDragDraw(ev);
+            GTipDraw();
             for (int i = gFly.Count - 1; i >= 0; i--)
             {   // 분해 돈 — 돈 칸으로 날아감
                 var f = gFly[i]; float k = (Time.unscaledTime - f.t0) / 0.8f; if (k >= 1) { gFly.RemoveAt(i); continue; }

@@ -23,15 +23,17 @@ namespace SalvageRun.Orbit
         void SkGrid(Rect r, bool modal)
         {
             var ev = Event.current; skGridR = r; skRecR = default;
-            const int cols = 4; float pad = 6, gap = 12, sbw = 6, ch = 156;
+            const int cols = 4; float pad = 6, gap = 12, sbw = 6;
+            float ch = Mathf.Clamp(Mathf.Floor((r.height - SkTop - gap - 8) / 2), 136, 156);   // 11-22 첫 화면에 두 줄이 가격 단추까지 다 들게 (보유 · 다음 행성 줄이 같이 있으면 격자가 낮다)
+            skCardH = ch;
             float cw = Mathf.Floor((r.width - sbw - 4 - pad * 2 - gap * (cols - 1)) / cols);
             var list = skGridBuf;
             float contentH = SkTop + Mathf.Ceil(list.Count / (float)cols) * (ch + gap) - gap + 8;
             skGridH = r.height;
-            if (!modal && Et == EventType.ScrollWheel && r.Contains(Mp)) { skScroll[skTab] += ev.delta.y * 24; ev.Use(); }
+            if (!modal && Et == EventType.ScrollWheel && r.Contains(Mp)) { float rowH = ch + gap; skScroll[skTab] = (Mathf.Round(skScroll[skTab] / rowH) + Mathf.Sign(ev.delta.y)) * rowH; ev.Use(); }   // 휠은 한 줄씩 (줄이 반쯤 걸치지 않게)
             skScroll[skTab] = Mathf.Clamp(skScroll[skTab], 0, Mathf.Max(0, contentH - r.height));
             float sy = skScroll[skTab];
-            float sparseX = list.Count > 0 && list.Count < cols ? (r.width - sbw - 4 - (cw * list.Count + gap * (list.Count - 1))) * 0.5f : pad;
+            float sparseX = pad;                                                  // 11-22 카드가 적어도 왼쪽 위부터 (넓은 빈칸 가운데에 뜨지 않게)
             bool inGrid = r.Contains(Mp);
             skCardRects.Clear();
             GUI.BeginGroup(r);
@@ -42,8 +44,8 @@ namespace SalvageRun.Orbit
             }
             for (int i = 0; i < list.Count; i++)
             {
-                var c = list[i]; float sparseY = list.Count <= cols ? Mathf.Max(0, (r.height - ch - SkTop) * 0.35f) : 0;
-                var cr = new Rect(sparseX + (i % cols) * (cw + gap), SkTop + sparseY - sy + (i / cols) * (ch + gap), cw, ch);
+                var c = list[i];
+                var cr = new Rect(sparseX + (i % cols) * (cw + gap), SkTop - sy + (i / cols) * (ch + gap), cw, ch);
                 skCardRects.Add((c, cr));
                 skCardScr[c] = new Rect(r.x + cr.x, r.y + cr.y, cr.width, cr.height);
                 if (cr.yMax + 6 < 0 || cr.y - 14 > r.height) continue;
@@ -69,7 +71,7 @@ namespace SalvageRun.Orbit
                 }
                 return;
             }
-            string t = lv + "/" + mx; float tw = SkW(t), bw = Mathf.Clamp(maxW - tw - 8, 30, 70);
+            string t = "Lv " + lv + "/" + mx; float tw = SkW(t), bw = Mathf.Clamp(maxW - tw - 8, 30, 70);   // 11-22 「0/26」만으론 단계로 안 읽혔다 · 툴팁 「Lv 0/26」과 같은 꼴
             SkFill(new Rect(x, y + 2, bw, 4), new Color(0.04f, 0.05f, 0.09f, a));
             SkFill(new Rect(x, y + 2, bw * Mathf.Clamp01(lv / (float)mx), 4), new Color(col.r, col.g, col.b, a));
             GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(x + bw + 6, y - 6, tw + 6, 20), Col(HDim, t), skL); GUI.color = Color.white;
@@ -126,7 +128,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, Mathf.Max(a, 0.6f));
             int lv = sim.CardLv(c), mx = sim.CardMax(c);
             string nhex = can ? "eef2f6" : low ? "c3ccd8" : "9aa5b5";
-            int fxLines = 3;
+            int fxLines = skCardH < 150 ? 2 : 3;                                  // 낮은 카드는 효과 두 줄까지 (가격 단추와 안 겹치게)
             int nsz = SkW(nm, 15, true) <= nw - 2 ? 15 : SkW(nm, 14, true) <= nw - 2 ? 14 : 0;
             if (nsz > 0)
             {
@@ -142,15 +144,21 @@ namespace SalvageRun.Orbit
             }
             // 효과 「현재 → 다음」
             string fx = SkFx(c, n, w, fxLines);
-            GUI.color = new Color(1, 1, 1, Mathf.Max(a, 0.6f)); Lbl(new Rect(x, fy, w + 4, 58), Col(can ? HInk : "b5bfcc", fx), skL); GUI.color = Color.white;
+            float popA = 0; string popTxt = null; float popE = 0;
             for (int i = skPops.Count - 1; i >= 0; i--)
-            {   // 숫자 튐 — 새 값이 떠오름
+            {   // 숫자 튐 — 이 카드 것 (효과 줄 자리에 잠깐 대신 뜬다)
                 var p = skPops[i]; float e = now - p.t0; if (e > 0.9f) { skPops.RemoveAt(i); continue; }
-                if (p.c != c) continue;
-                float pa = Mathf.Clamp01((0.9f - e) / 0.35f), ps = 1 + 0.25f * Mathf.Clamp01(1 - e / 0.2f);
-                string pt = "<size=" + Mathf.RoundToInt(16 * ps) + "><b>" + Col(HGold, p.txt) + "</b></size>"; float pw = skL.CalcSize(new GUIContent(pt)).x;
-                GUI.color = new Color(0, 0, 0, 0.6f * pa); Lbl(new Rect(x + w - pw + 1, fy - 2 - 34 * e + 1, pw + 4, 26), "<size=" + Mathf.RoundToInt(16 * ps) + "><b>" + p.txt + "</b></size>", skL);
-                GUI.color = new Color(1, 1, 1, pa); Lbl(new Rect(x + w - pw, fy - 2 - 34 * e, pw + 4, 26), pt, skL); GUI.color = Color.white;
+                if (p.c != c || popTxt != null) continue;
+                popTxt = p.txt; popE = e; popA = Mathf.Clamp01((0.9f - e) / 0.35f);
+            }
+            GUI.color = new Color(1, 1, 1, (can ? 1 : low ? 0.82f : 0.76f) * (1 - 0.9f * popA)); Lbl(new Rect(x, fy, w + 4, 58), Col(can ? HInk : "b5bfcc", fx), skL);   // 11-22 잠긴 카드 효과 글이 너무 어두웠다 · 테두리 · 아이콘 · 이름은 흐린 그대로 (잠김 느낌) GUI.color = Color.white;
+            if (popTxt != null)
+            {   // 11-22 결과 글은 효과 줄 자리에서 (위 「Lv 0/26」과 겹치지 않게 · 조금만 떠오름)
+                float ps = 1 + 0.25f * Mathf.Clamp01(1 - popE / 0.2f); int psz = Mathf.RoundToInt(16 * ps);
+                string pt = "<size=" + psz + "><b>" + Col(HGold, popTxt) + "</b></size>"; float pw = Mathf.Min(w, skL.CalcSize(new GUIContent(pt)).x);
+                float py = fy + 2 - 6 * popE;
+                GUI.color = new Color(0, 0, 0, 0.6f * popA); Lbl(new Rect(x + 1, py + 1, pw + 4, 26), "<size=" + psz + "><b>" + popTxt + "</b></size>", skL);
+                GUI.color = new Color(1, 1, 1, popA); Lbl(new Rect(x, py, pw + 4, 26), pt, skL); GUI.color = Color.white;
             }
             // 아래 — 가격 단추 · 돈 모인 정도 · 잠긴 이유 · 보유 중
             float by = r.yMax - 36;
@@ -161,12 +169,12 @@ namespace SalvageRun.Orbit
             }
             else if (low)
             {
-                var b = new Rect(x - 2, by + 2, w + 4, 23); SkFill(b, SkLowBtn);
-                Lbl(b, "<size=15>" + Col(HDim, KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브")) + "</size>", skC);
+                var b = new Rect(x - 2, by, w + 4, 28); SkFill(b, SkLowBtn);   // 11-22 살 수 있는 단추와 같은 높이 · 단추 밑 빈 막대(어두운 줄)가 단추가 잘린 것처럼 보였다
                 float f = (float)System.Math.Min(1, sim.S.cash / System.Math.Max(1, sim.TileCost(n)));
-                SkFill(new Rect(x - 2, by + 28, w + 4, 3), new Color(0.04f, 0.05f, 0.09f)); SkFill(new Rect(x - 2, by + 28, (w + 4) * f, 3), SkGold);
+                if (f > 0) SkFill(new Rect(b.x, b.yMax - 3, b.width * f, 3), SkGold);   // 돈 모인 정도 — 단추 안 아래 끝 금빛 (빈 몫은 그리지 않는다)
+                Lbl(new Rect(b.x, b.y, b.width, b.height - 2), "<size=15>" + Col(HDim, KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브")) + "</size>", skC);
             }
-            else if (done) Lbl(new Rect(x, by, w, 28), Col(HDim, Loc.T("보유 중")), skC);
+            else if (done) Lbl(new Rect(x, by, w, 28), Col(HDim, Loc.T("완료")), skC);   // 11-22 다 올린 카드 (「보유 중」은 장착으로 읽혔다)
             else
             {
                 string why = SkWhy(c, st, n); float ww = w - 16; bool two = SkW(why) > ww - 2;
@@ -198,10 +206,10 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 10, r.y + 7, iw + 4, 20), "<b>" + Col(HInk, head) + "</b>", skL);
             Lbl(new Rect(r.x + 10, r.y + 28, iw + 4, lines * 18 + 4), Col("b5bfcc", body), skL);
         }
-        /// <summary>보유 줄 — 다 산 카드 이름만 작게</summary>
+        /// <summary>완료 줄 — 끝 단계까지 다 산 카드 이름만 작게</summary>
         void SkOwned(Rect r)
         {
-            string lb = "<b>" + Col(HInk, Loc.T("보유 중")) + "</b>"; float lw = Mathf.Max(64, skL.CalcSize(new GUIContent(lb)).x + 12);
+            string lb = "<b>" + Col(HInk, Loc.T("완료")) + "</b>"; float lw = Mathf.Max(64, skL.CalcSize(new GUIContent(lb)).x + 12);
             Lbl(new Rect(r.x + 6, r.y, lw, r.height), lb, skLM);
             float x = r.x + 6 + lw, xEnd = r.xMax - 10; int shownN = 0;
             for (int i = 0; i < skOwnBuf.Count; i++)
@@ -215,11 +223,11 @@ namespace SalvageRun.Orbit
                 x += cw + 6; shownN++;
             }
         }
-        /// <summary>다음 행성에서 열림 — 최대 3장 (이름 · 효과 · 이유) · 더 있으면 「외 N장」</summary>
+        /// <summary>다른 행성에서 열림 (카드마다 행성이 다르다) — 최대 3장 (이름 · 효과 · 이유) · 더 있으면 「외 N장」</summary>
         void SkNext(Rect r)
         {
             SkFill(new Rect(r.x + 6, r.y, r.width - 16, 1), SkLine);
-            string t = "<b>" + Col(HInk, Loc.T("다음 행성에서 열림")) + "</b>" + (skNextBuf.Count > 3 ? "   " + Col(HDim, string.Format(Loc.T("외 {0}장"), skNextBuf.Count - 3)) : "");
+            string t = "<b>" + Col(HInk, Loc.T("다른 행성에서 열림")) + "</b>" + (skNextBuf.Count > 3 ? "   " + Col(HDim, string.Format(Loc.T("{0}장"), skNextBuf.Count)) : "");   // 11-22 「… 열림 외 2장」 어색 → 전체 장 수
             Lbl(new Rect(r.x + 6, r.y + 6, r.width, 20), t, skL);
             float gap = 12, bw = (r.width - 16 - gap * 2) / 3, by = r.y + 28, bh = 100;
             for (int i = 0; i < Mathf.Min(3, skNextBuf.Count); i++)

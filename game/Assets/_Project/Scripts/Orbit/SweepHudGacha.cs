@@ -36,6 +36,9 @@ namespace SalvageRun.Orbit
             if (it.rarity == 3) OrbitSfx.Play("launch", 0.5f);
         }
         bool GDealAllOpen { get { if (gdItems == null) return true; foreach (var t in gdOpenAt) if (t < 0) return false; return true; } }
+        /// <summary>다 열렸고 뒤집기 연출도 끝남 · 마지막 금 카드가 열리기 전에 「보관함으로」 가 먼저 떴다 (11-22)</summary>
+        bool GDealSettled { get { if (!GDealAllOpen) return false; if (gdItems == null) return true; float now = Time.unscaledTime; for (int i = 0; i < gdItems.Count; i++) if (now - gdOpenAt[i] < GDealDur(gdItems[i].rarity)) return false; return true; } }
+        int gNewIdx, gNewTot;   // 새 장비 카드 순서 「1/2」 (한 장씩 이어 뜸)
         void GDealClose()
         {
             int tab = gdItems != null && gdItems.Count > 0 ? gdItems[0].kind < SweepSim.GearSubFirst ? 0 : gdItems[0].kind < SweepSim.GearPartFirst ? 1 : gdItems[0].kind - SweepSim.GearPartFirst + 2 : gearTab;
@@ -68,7 +71,15 @@ namespace SalvageRun.Orbit
             foreach (var it in sim.S.gear) if (it.id > gSeenMax && !gResultShown.Contains(it.id) && (next == null || it.id < next.id)) next = it;
             foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && !gResultShown.Contains(it.id) && (next == null || it.id < next.id)) next = it;
             gSeenMax = next?.id ?? m;
-            if (next != null) { GDealStart(new List<GearItem> { next }, Loc.T("새 장비"), false); OrbitSfx.Play("supply", 0.7f); }
+            if (next != null)
+            {   // 둘 이상 이어 뜨면 순서를 보임 · 파란 장비 뒤 설명 없이 보라 장비로 바뀌었다 (11-22)
+                int rem = 0;
+                foreach (var it in sim.S.gear) if (it.id > next.id && !gResultShown.Contains(it.id)) rem++;
+                foreach (var it in sim.S.gearInbox) if (it.id > next.id && !gResultShown.Contains(it.id)) rem++;
+                if (gNewIdx >= gNewTot || gNewIdx + 1 + rem != gNewTot) { gNewIdx = 1; gNewTot = 1 + rem; } else gNewIdx++;   // 이어지는 줄이 아니면 새로 셈
+                string tt = gNewTot > 1 ? Loc.T("새 장비") + "  " + gNewIdx + "/" + gNewTot : Loc.T("새 장비");
+                GDealStart(new List<GearItem> { next }, tt, false); OrbitSfx.Play("supply", 0.7f);
+            }
         }
         void GearOverlay()
         {
@@ -85,6 +96,8 @@ namespace SalvageRun.Orbit
         {
             var ev = Event.current; float cx = ox + 480, cw = 236, ch = 312, gap = 26;
             GachaShade();
+            Lbl(new Rect(cx - 400, 40, 800, 36), "<size=26><b>" + Col(HGold, Loc.T("주포 선택")) + "</b></size>", skC);   // 셋 중 하나 고르는 화면인지 · 고르면 바로 출동 (11-22)
+            Lbl(new Rect(cx - 400, 78, 800, 24), "<size=16>" + Col(HInk, Loc.T("하나 선택") + " · " + Loc.T("바로 출동")) + "</size>", skC);
             for (int i = 0; i < 3; i++)
             {
                 var it = new GearItem { kind = i, rarity = 0, level = 1 };
@@ -217,6 +230,7 @@ namespace SalvageRun.Orbit
                 GBtn(br, gdAll ? Loc.T("여는 중") : n == 1 ? Loc.T("열기") : Loc.T("모두 열기"), gdAll ? 0 : 3, false, () => GOpenAllStart(), 18);
                 return;
             }
+            if (!GDealSettled) return;   // 마지막 카드 뒤집기가 끝난 뒤 단추
             if (sim.S.gearInbox.Count > 0) Lbl(new Rect(cx - 300, 508, 600, 22), "<size=14>" + Col(HAmber, Loc.T("보관함 가득") + " · " + string.Format(Loc.T("대기 {0}"), sim.S.gearInbox.Count)) + "</size>", skC);
             if (n == 1 && !gdBox && sim.S.gear.Contains(gdItems[0]) && !GEquipped(gdItems[0]))
             {   // 하나 — 바로 끼기
@@ -236,7 +250,7 @@ namespace SalvageRun.Orbit
             GachaShade();
             float cx = ox + 480;
             Lbl(new Rect(cx - 400, 26, 800, 34), "<size=24><b>" + Col(HGold, Loc.T("보조 무기 칸 열림")) + "</b></size>", skC);
-            Lbl(new Rect(cx - 400, 60, 800, 24), "<size=15>" + Col(HDim, Loc.T("하나 선택")) + "</size>", skC);
+            Lbl(new Rect(cx - 400, 60, 800, 24), "<size=15>" + Col(HInk, Loc.T("하나 선택")) + "</size>", skC);
             int n = list.Count; float cw = 236, ch = 312, gap = 26, x0 = cx - (n * cw + (n - 1) * gap) / 2, y0 = 112;
             gChoiceHover = -1;
             for (int i = 0; i < n; i++)
@@ -246,7 +260,7 @@ namespace SalvageRun.Orbit
                 GCard(r, it, null);
                 var b = new Rect(r.x + 20, r.yMax + 16, r.width - 40, 40);
                 SkRect(b, hov ? SkAmber : SkTile, hov ? SkAmber : SkCanEdge, 2);
-                Lbl(b, "<size=16><b>" + Col(hov ? HDark : HInk, Loc.T("이걸로 장착")) + "</b></size>", skC);
+                Lbl(b, Fit("<b>" + Col(hov ? HDark : HInk, Loc.T("빈 칸에 장착")) + "</b>", 16, b.width - 10, skC, 10), skC);   // 새로 열린 빈 보조 칸에 들어감 (Sim GearChoose · 바꾸는 것 없음) · 무엇이 바뀌는지 안 읽혔다 (11-22)
                 if (Bt(new Rect(r.x, r.y, r.width, b.yMax - r.y), GUIContent.none, GUIStyle.none))
                 {
                     int id = it.id;
@@ -273,16 +287,17 @@ namespace SalvageRun.Orbit
             {
                 float[] w = sim.Frontier < SweepSim.GearLegendFrom ? new[] { 72f, 23f, 5f, 0f } : new[] { 72f, 23f, 4.5f, 0.5f }; float bw = 260, bx = bc.x - bw / 2, by = bc.y + 118, tot = 100, x = bx;
                 for (int i = 0; i < 4; i++) { if (w[i] <= 0) continue; float ww = Mathf.Max(6, bw * w[i] / tot) - (i < 3 ? 3 : 0); if (i == 3 || i == 2 && w[3] <= 0) ww = bx + bw - x; SkFill(new Rect(x, by, ww, 10), RarCol[i]); x += ww + 3; }
-                string lt = Col(RarHex(0), Parts.RarName[0]) + " " + Col(HDim, "72") + "  " + Col(RarHex(1), Parts.RarName[1]) + " " + Col(HDim, "23") + "  " + Col(RarHex(2), Parts.RarName[2]) + " " + Col(HDim, w[2].ToString("0.#")) + "  " + Col(RarHex(3), Parts.RarName[3]) + " " + Col(HDim, w[3].ToString("0.#") + "%");
-                Lbl(new Rect(bx - 60, by + 14, bw + 120, 18), Fit(lt, 12, bw + 120, skC, 9), skC);
+                bool legLock = sim.Frontier < SweepSim.GearLegendFrom;   // 전설 조건은 전설 확률 자리에 (따로 떨어져 있었다 11-22)
+                string P(string v) => "<b>" + Col(HInk, v) + "</b>";   // 확률 숫자 · 작고 어두워 안 읽혔다 (gear-50 · rv-09 검수 2차 11-22)
+                string lt = Col(RarHex(0), Parts.RarName[0]) + " " + P("72%") + "   " + Col(RarHex(1), Parts.RarName[1]) + " " + P("23%") + "   " + Col(RarHex(2), Parts.RarName[2]) + " " + P(w[2].ToString("0.#") + "%") + "   " + (legLock ? Col(RarHex(3), Loc.T("전설 · 카이퍼부터")) : Col(RarHex(3), Parts.RarName[3]) + " " + P(w[3].ToString("0.#") + "%"));
+                Lbl(new Rect(bx - 60, by + 14, bw + 120, 24), Fit(lt, 16, bw + 120, skC, 11), skC);
             }
             // 천장 게이지 — 전설까지
             {
                 var gr = new Rect(bc.x + 160, bc.y - 120, 16, 230); float k = Mathf.Clamp01(S.gearNoLegend / 100f);
                 SkRect(gr, SkBox, SkLine, 1); SkFill(new Rect(gr.x + 2, gr.yMax - 2 - (gr.height - 4) * k, gr.width - 4, (gr.height - 4) * k), SkGold);
-                Lbl(new Rect(gr.center.x - 40, gr.y - 22, 80, 18), "<size=12>" + Col(RarHex(3), Parts.RarName[3]) + "</size>", skC);
+                Lbl(new Rect(gr.center.x - 50, gr.y - 22, 100, 18), Fit(Col(RarHex(3), Loc.T("전설 보장")), 12, 100, skC, 9), skC);   // 100회 안에 전설 확정 (Sim gearNoLegend) · 막대 뜻을 몰랐다 (11-22)
                 Lbl(new Rect(gr.center.x - 40, gr.yMax + 4, 80, 18), "<size=12>" + Col(HDim, S.gearNoLegend + "/100") + "</size>", skC);
-                if (sim.Frontier < SweepSim.GearLegendFrom) Lbl(new Rect(gr.x - 70, gr.yMax + 56, 170, 20), Fit(Col(HDim, Loc.T("전설 · 카이퍼부터")), 12, 170, skC, 9), skC);
             }
             // 오른쪽 — 단추
             float rx = a.x + lw + 30, rw = a.xMax - rx - 10, y = a.y + 30;
@@ -303,9 +318,8 @@ namespace SalvageRun.Orbit
                 {
                     double p1 = sim.GearBoxPrice(1), ps = sim.GearBoxPrice(1, true);
                     var b = new Rect(sr.x + 138, sr.y + 10, sr.width - 150, 50);
-                    GBoxBtn(b, 1, ps, 0, 1, true, modal);
-                    string wt = "<size=13>" + Col(HDim, KNum.ShortDec(p1)) + "</size>"; float ww = skL.CalcSize(new GUIContent(wt)).x;
-                    Lbl(new Rect(sr.x + 16, sr.y + 38, ww + 4, 20), wt, skL); SkFill(new Rect(sr.x + 16, sr.y + 48, ww, 1), SkDim);
+                    GBoxBtn(b, 1, ps, p1, 1, true, modal);   // 정가는 단추 안에 그어 둠 · 아래 1회 단추와 값 차이가 단추만으론 안 보였다 (11-22)
+                    Lbl(new Rect(sr.x + 16, sr.y + 36, 120, 20), Fit(Col(HDim, Loc.T("1회 한정")), 13, 118, skL, 9), skL);
                 }
                 else Lbl(new Rect(sr.x, sr.y, sr.width - 16, sr.height), "<size=14>" + Col(HDim, Loc.T("사용 완료")) + "</size>", new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight });
                 y += 86;
@@ -329,8 +343,8 @@ namespace SalvageRun.Orbit
             Lbl(b, Fit(t, 20, b.width - 16, skC, 11), skC);
             if (was > 0)
             {   // 원래 값 — 그어 둠
-                string wt = "<size=12>" + Col(can ? "5a3d08" : HDim, KNum.ShortDec(was)) + "</size>"; float ww = skL.CalcSize(new GUIContent(wt)).x;
-                Lbl(new Rect(b.xMax - ww - 10, b.y + 2, ww + 4, 16), wt, skL); SkFill(new Rect(b.xMax - ww - 10, b.y + 10, ww, 1), can ? new Color(0.35f, 0.24f, 0.05f) : SkDim);
+                string wt = "<size=14><b>" + Col(can ? "6a4a10" : HDim, KNum.ShortDec(was)) + "</b></size>"; float ww = skL.CalcSize(new GUIContent(wt)).x;
+                Lbl(new Rect(b.xMax - ww - 12, b.center.y - 10, ww + 4, 20), wt, skL); SkFill(new Rect(b.xMax - ww - 12, b.center.y, ww + 2, 2), can ? new Color(0.35f, 0.24f, 0.05f) : SkDim);
             }
             if (!can && price > 0) Lbl(new Rect(b.x, b.yMax - 18, b.width - 10, 16), "<size=11>" + Col(HDim, Loc.T("돈 부족")) + "</size>", skR);
             if (!modal && Bt(b, GUIContent.none, GUIStyle.none))

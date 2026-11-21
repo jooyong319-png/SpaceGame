@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit
             const float Gap = 14; float x0 = 22, cy = R.clean ? 56 : 22;   // 청산 출동은 위 줄에 청소율이 있다 — 한 줄 아래
             int shownRank = leg ? cur + 1 : cur;
             string nm = SweepSim.Orbits[leg ? R.legNext : sim.S.orbit].name;
-            string lab = Fit("<color=#" + (leg ? "9fdcff" : "ffdf95") + ">" + "<b>" + nm + "</b></color>  <size=11><color=#aab4c4>" + (shownRank + 1) + "/" + total + "</color></size>", 14, 150, label, 9);   // 모서리 어둠에 묻히지 않게 — 굵게 · 밝게
+            string lab = Fit("<color=#" + (leg ? "9fdcff" : "ffdf95") + ">" + "<b>" + nm + "</b></color>  <size=11><color=#aab4c4>" + Loc.T("행성 ") + (shownRank + 1) + "/" + total + "</color></size>", 14, 150, label, 9);   // 모서리 어둠에 묻히지 않게 — 굵게 · 밝게
             float dotsW = (nDots - 1) * Gap, lw = label.CalcSize(new GUIContent(lab)).x;
             GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.8f); GUI.DrawTexture(new Rect(10, cy - 12, dotsW + 26 + lw + 8, 24), white);
             for (int i = 0; i + 1 < nDots; i++)

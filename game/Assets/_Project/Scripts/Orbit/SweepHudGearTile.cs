@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
                 string mt = "<size=10><b>" + Col("1a0806", Loc.T("분해")) + "</b></size>"; float mw = skC.CalcSize(new GUIContent(mt)).x + 8;
                 var m = new Rect(r.xMax - mw - 2, r.y + 2, mw, 15); SkFill(m, BlRed); Lbl(m, mt, skC);
             }
-            if (dim) SkFill(r, new Color(0.02f, 0.03f, 0.05f, 0.62f * a));
+            if (dim) SkFill(r, new Color(0.02f, 0.03f, 0.05f, 0.45f * a));   // 꺼진 칸도 이름 · 숫자는 읽히게 (11-22 0.62 → 0.45)
             if (sel) Frame(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(1, 1, 1, a), 2);
             GUI.color = Color.white;
         }
@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
             if (!GSlotOpen(slot))
             {
                 SkFill(r, new Color(0.05f, 0.07f, 0.11f)); SkDash(r, new Color(0.22f, 0.28f, 0.38f));
-                string zt = Col("7d8ba0", SweepSim.ZoneName[GSlotZone(slot)]); float zw = skL.CalcSize(new GUIContent(zt)).x;
+                string zt = Fit(Col("9aa7ba", string.Format(Loc.T("{0}에서 열림"), SweepSim.ZoneName[GSlotZone(slot)])), 13, r.width - 34, skL, 9); float zw = skL.CalcSize(new GUIContent(zt)).x;   // 행성 이름만이라 칸 수 「2/2」 와 헷갈렸다 → 열리는 조건 (11-22)
                 float x0 = r.center.x - (zw + 18) / 2; Padlock(new Vector2(x0, r.center.y - 6), 1.4f, new Color(0.45f, 0.5f, 0.6f));
                 Lbl(new Rect(x0 + 18, r.y, zw + 4, r.height), zt, skLM);
                 return;

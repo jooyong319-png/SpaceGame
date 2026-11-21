@@ -32,7 +32,16 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(w.x + 18, w.y + 14, 500, 24), "<size=17><b>" + Loc.T("전체 스킬") + "</b></size>  " + Col(HDim, Loc.T("누르면 그 카드로")), skL);
             var xr = new Rect(w.xMax - 92, w.y + 12, 80, 26);
             if (BpBtn(xr, "<size=14>" + Loc.T("닫기") + "</size>") || ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape) { skAllOpen = false; if (ev.type == EventType.KeyDown) ev.Use(); OrbitSfx.Play("tick", 0.4f); return; }
-            var lr = new Rect(w.x + 14, w.y + 50, w.width - 28, w.height - 64);
+            {   // 11-22 범례 한 줄 — 모양마다 상태 이름
+                float lx = w.x + 18, ly = w.y + 46;
+                foreach (var (ls, lk) in new[] { (CSt.Buy, SkStKo[0]), (CSt.Cash, SkStKo[1]), (CSt.Core, SkStKo[2]), (CSt.Planet, "잠김"), (CSt.Done, SkStKo[5]) })
+                {
+                    SkStIcon(ls, lx, ly); string lt = Col(HDim, Loc.T(lk)); float ltw = skL.CalcSize(new GUIContent(lt)).x;
+                    Lbl(new Rect(lx + 17, ly + 1, ltw + 4, 18), lt, skL); lx += 17 + ltw + 18;
+                }
+                SkFill(new Rect(w.x + 14, w.y + 70, w.width - 28, 1), SkLine);
+            }
+            var lr = new Rect(w.x + 14, w.y + 76, w.width - 28, w.height - 90);
             if (Et == EventType.ScrollWheel && lr.Contains(Mp)) { skAllScroll += ev.delta.y * 24; ev.Use(); }
             GUI.BeginGroup(lr);
             float y = -skAllScroll, colW = (lr.width - 16) / 3;
@@ -59,7 +68,15 @@ namespace SalvageRun.Orbit
                 y += Mathf.Ceil(i / 3f) * 22 + 10;
             }
             GUI.EndGroup();
-            skAllScroll = Mathf.Clamp(skAllScroll, 0, Mathf.Max(0, y + skAllScroll - lr.height));
+            float allH = y + skAllScroll;
+            skAllScroll = Mathf.Clamp(skAllScroll, 0, Mathf.Max(0, allH - lr.height));
+            if (allH > lr.height + 1)
+            {   // 11-22 아래로 더 있음 — 얇은 스크롤 막대 + 끝 그늘
+                var tr = new Rect(w.xMax - 9, lr.y, 4, lr.height); SkFill(tr, new Color(0.12f, 0.17f, 0.24f));
+                float th = Mathf.Max(30, tr.height * lr.height / allH), ty = tr.y + (tr.height - th) * Mathf.Clamp01(skAllScroll / Mathf.Max(1, allH - lr.height));
+                SkFill(new Rect(tr.x, ty, 4, th), new Color(0.3f, 0.38f, 0.5f));
+                if (skAllScroll < allH - lr.height - 2) for (int g = 0; g < 8; g++) SkFill(new Rect(lr.x, lr.yMax - 24 + g * 3, lr.width, 3), new Color(SkPanel.r, SkPanel.g, SkPanel.b, 0.1f + g * 0.1f));
+            }
         }
     }
 }

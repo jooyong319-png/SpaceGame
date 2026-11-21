@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit
         {
             return ResTex(gTex, n, "gear/", true);
         }
-        string GTileName(GearItem it, float width, string hex = "b5bfcc", bool bold = false)
+        string GTileName(GearItem it, float width, string hex = "d2dbe8", bool bold = false)   // 11-22 칸 이름 대비 올림 (b5bfcc)
         {
             string name = GName(it);
             string Mark(string value) => bold ? "<b>" + Col(hex, value) + "</b>" : Col(hex, value);

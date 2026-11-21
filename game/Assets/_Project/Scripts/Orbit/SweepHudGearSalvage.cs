@@ -25,11 +25,11 @@ namespace SalvageRun.Orbit
             });
             // 오른쪽 — 기다리는 새 장비
             var nw = inbox > 0 ? sim.S.gearInbox[0] : null;
-            Lbl(new Rect(rx, body.y, rw, 22), "<size=14>" + Col(HGold, inbox > 0 ? string.Format(Loc.T("새 장비 대기 {0}"), inbox) : Loc.T("대기 없음")) + "</size>", skL);
+            Lbl(new Rect(rx, body.y, rw, 22), "<size=14>" + Col(HGold, inbox > 0 ? string.Format(Loc.T("새 장비 대기 {0}"), "1/" + inbox) : Loc.T("대기 없음")) + "</size>", skL);
             if (nw != null) { float cw = 260, ch = 320; GCard(new Rect(rx + (rw - cw) / 2, body.y + 26, cw, ch), nw, null); }
             int n2 = 0; double m = 0; foreach (int id in gearMarks) { var it = sim.GearById(id); if (it != null) { n2++; m += sim.GearScrapValue(it); } }
             var b1 = new Rect(rx, body.yMax - 46, rw * 0.62f, 46);
-            GBtn(b1, n2 > 0 ? string.Format(Loc.T("분해 {0}개"), n2) + " +" + KNum.ShortDec(m) : Loc.T("분해할 장비 선택"), n2 > 0 ? 2 : 0, modal, () =>
+            GBtn(b1, n2 > 0 ? string.Format(Loc.T("분해 {0}개"), n2) + " +" + KNum.ShortDec(m) : Loc.T("분해해 칸 비우기"), n2 > 0 ? 2 : 0, modal, () =>
             {
                 double got = sim.GearSalvage(new List<int>(gearMarks).ToArray());
                 if (got <= 0) { GToast(Loc.T("분해 불가")); return; }
@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit
                 gSeenMax = GMaxId(); GSave();
             });
             var b2 = new Rect(b1.xMax + 8, b1.y, rw - b1.width - 8, 46);
-            GBtn(b2, Loc.T("새 장비 포기"), nw != null ? 2 : 0, modal, () => { if (sim.GearDiscardInbox(nw.id)) { gSeenMax = GMaxId(); OrbitSfx.Play("tick", 0.5f); GSave(); } }, 14);
+            GBtn(b2, Loc.T("이 장비 포기"), nw != null ? 2 : 0, modal, () => { if (sim.GearDiscardInbox(nw.id)) { gSeenMax = GMaxId(); OrbitSfx.Play("tick", 0.5f); GSave(); } }, 14);
         }
     }
 }

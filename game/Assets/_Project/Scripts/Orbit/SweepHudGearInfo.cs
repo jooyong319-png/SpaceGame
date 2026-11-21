@@ -37,13 +37,23 @@ namespace SalvageRun.Orbit
             if (t == z || System.Math.Abs(dv) < 1e-9) return null;
             return dv > 0 ? Col(UpHex.TrimStart('#'), "▲ " + t) : Col(DownHex.TrimStart('#'), "▼ " + t.TrimStart('+'));
         }
+        /// <summary>보이는 두 값의 차 · 「16% → 14%」 를 「▼ 2%」 로 (반올림 전 값 차는 2.1% 로 보였다 11-22) · 퍼센트 줄만 · 나머지는 GDelta</summary>
+        static string GDeltaShown(int kind, string key, double nv, double ov)
+        {
+            bool pct = !(key == "shots" || key == "chain" || key == "turret" || key == "pierce" && kind < SweepSim.GearPartFirst || key == "fuel" || key == "duration");
+            if (!pct) return GDelta(kind, key, nv - ov);
+            double a = System.Math.Round(nv * 100, nv < 0.1 ? 1 : 0), b = System.Math.Round(ov * 100, ov < 0.1 ? 1 : 0), d = System.Math.Round(a - b, 1);
+            if (System.Math.Abs(d) < 1e-9) return null;
+            string t = System.Math.Abs(d).ToString("0.#") + "%";
+            return d > 0 ? Col(UpHex.TrimStart('#'), "▲ +" + t) : Col(DownHex.TrimStart('#'), "▼ " + t);
+        }
         string GPowDelta(GearItem it, GearItem cmp)
         {
             if (cmp == null) return null;
             if (GIsWeapon(it))
             {
                 if (it.kind >= SweepSim.GearSubFirst && it.kind != cmp.kind) return null;
-                double d = it.kind < SweepSim.GearSubFirst ? sim.GearUpgradeOver(it) : GPowV(it) - GPowV(cmp);
+                double d = GPowV(it) - GPowV(cmp);   // 주포도 화면에 보이는 두 위력 숫자의 차 · 실제 위력 % 는 「190 → 259 ▲ +77%」 처럼 숫자와 안 맞았다 (검수 2차 11-22)
                 if (System.Math.Abs(d) < 0.5) return Col(GDim, Loc.T("같음"));
                 return d > 0 ? Col(UpHex.TrimStart('#'), "▲ +" + d.ToString("0")) : Col(DownHex.TrimStart('#'), "▼ " + (-d).ToString("0"));
             }

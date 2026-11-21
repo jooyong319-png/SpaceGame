@@ -58,9 +58,11 @@ namespace SalvageRun.Orbit
                     if (old >= 0 && old < Parts.Defs.Length) Lbl(new Rect(r.x + 8, r.yMax - 58, r.width - 16, 18), Fit("<color=" + InkHex + ">" + string.Format(Loc.T("지금 {0}"), Parts.Defs[old].name) + "</color>", 12, r.width - 18, center, 8), center);
                 }
                 var b = new Rect(r.x + 14, r.yMax - 33, r.width - 28, 24);
-                GUI.color = ov ? new Color(0.24f, 0.47f, 0.31f, k) : new Color(0.12f, 0.16f, 0.22f, k); GUI.DrawTexture(b, white);
-                Frame(b, ov ? new Color(0.63f, 0.94f, 0.75f, k) : new Color(0.16f, 0.2f, 0.27f, k), 1); GUI.color = new Color(1, 1, 1, k);
-                Lbl(b, "<size=13>" + (ov ? Loc.T("▸ 이걸로 장착") : Loc.T("이걸로 장착")) + "</size>", center);
+                GUI.color = ov ? new Color(0.24f, 0.47f, 0.31f, k) : new Color(0.13f, 0.25f, 0.18f, k); GUI.DrawTexture(b, white);   // 고를 수 있는 단추 · 늘 초록 · 꺼진 단추처럼 보였다 (rv-08 11-22)
+                Frame(b, ov ? new Color(0.63f, 0.94f, 0.75f, k) : new Color(0.4f, 0.72f, 0.5f, k), ov ? 2 : 1); GUI.color = new Color(1, 1, 1, k);
+                bool rep = sim.S.parts != null && sim.S.parts.Length == 5 && sim.S.parts[d.slot] >= 0;   // 어느 칸을 바꾸는지 단추에 (rv-08 검수 2차 11-22)
+                string bl = string.Format(rep ? Loc.T("{0} 교체") : Loc.T("{0} 칸에 장착"), Parts.SlotName[d.slot]);
+                Lbl(b, Fit("<b><color=#" + (ov ? "ffffff" : "d8f5e2") + ">" + (ov ? "▸ " : "") + bl + "</color></b>", 13, b.width - 8, center, 9), center);
                 if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); game.Save(); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; return; }
             }
             {   // 🔩 내 다섯 칸 — 카드에 올린 칸만 밝게 (칸은 모양 + 회색 · 이름은 등급 색)

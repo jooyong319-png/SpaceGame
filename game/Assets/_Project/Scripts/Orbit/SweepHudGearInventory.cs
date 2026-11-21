@@ -61,6 +61,25 @@ namespace SalvageRun.Orbit
             // 오른쪽 — 카드
             GDetail(new Rect(rx, body.y, rw, body.height), modal);
         }
+        // ───────────────────────── 마우스 올린 칸 이름표 · 잘린 이름 전체 · ▲(낀 것보다 셈) · 점(새 장비) 뜻 (11-22 검토: 아이콘 뜻 · 「High-Output…」 잘림)
+        GearItem gTipIt; Rect gTipR; int gTipId; float gTipT0;
+        void GTipDraw()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var it = gTipIt; if (it == null) { gTipId = 0; return; }
+            float now = Time.unscaledTime; if (it.id != gTipId) { gTipId = it.id; gTipT0 = now; }
+            if (now - gTipT0 < 0.35f) return;
+            string name = GName(it);
+            bool cut = skC.CalcSize(new GUIContent("<size=10>" + name + "</size>")).x > gTipR.width - 6;
+            bool inv = gearMode == 0 && !gearMulti, up = inv && sim.GearUpgradeOver(it) > 1e-4, nw = inv && it.isNew;
+            if (!cut && !up && !nw) return;
+            string t = "<size=13><b>" + Col(HInk, name) + "</b>" + (up ? "   " + Col(UpHex.TrimStart('#'), "▲ " + Loc.T("더 셈")) : "") + (nw ? "   " + Col(HGold, "● " + Loc.T("새 장비")) : "") + "</size>";
+            float w = skL.CalcSize(new GUIContent(t)).x + 20, h = 26;
+            float x = Mathf.Clamp(gTipR.center.x - w / 2, ox + 4, ox + 956 - w), y = gTipR.y - h - 4; if (y < 52) y = gTipR.yMax + 4;
+            var r = new Rect(x, y, w, h);
+            SkFill(r, new Color(0.02f, 0.03f, 0.06f, 0.96f)); Frame(r, SkLine, 1);
+            Lbl(new Rect(r.x + 10, r.y, w - 16, h), t, skLM);
+        }
         /// <summary>격자 공용 — 스크롤 · 칸 누르기(GTileClick) · 끌기 시작. draw 로 칸을 그린다</summary>
         void GGrid(Rect gr, List<GearItem> list, int cols, float th, bool modal, int scrollKey, System.Action<GearItem, Rect> draw, int capShow = 0)
         {
@@ -76,6 +95,7 @@ namespace SalvageRun.Orbit
             if (!modal && Et == EventType.ScrollWheel && gr.Contains(Mp)) { gearScroll[scrollKey] += Mathf.Sign(ev.delta.y) * pitch; ev.Use(); }
             gearScroll[scrollKey] = Mathf.Clamp(Mathf.Round(gearScroll[scrollKey] / pitch), 0, maxRow) * pitch;
             float sy = gearScroll[scrollKey];
+            GearItem hovIt = null; Rect hovR = default;
             GUI.BeginGroup(gr);
             for (int i = 0; i < n; i++)
             {
@@ -83,10 +103,12 @@ namespace SalvageRun.Orbit
                 if (cr.yMax < 0 || cr.y > gr.height) continue;
                 if (i >= list.Count) { SkFill(cr, new Color(0.05f, 0.07f, 0.11f, 0.5f)); SkDash(cr, new Color(0.16f, 0.21f, 0.3f)); continue; }
                 var it = list[i]; draw(it, cr);
+                if (cr.Contains(Mp) && Mp.y >= 0 && Mp.y <= gr.height) { hovIt = it; hovR = new Rect(cr.x + gr.x, cr.y + gr.y, cr.width, cr.height); }
                 if (!modal && Et == EventType.MouseDown && ev.button == 0 && cr.Contains(Mp) && Mp.y >= 0 && Mp.y <= gr.height)
                 { gDownId = it.id; gDownPos = Mp + gr.position; gDownSlot = false; ev.Use(); }
             }
             GUI.EndGroup();
+            if (hovIt != null && !modal && gDragId == 0) { gTipIt = hovIt; gTipR = hovR; }
             if (list.Count == 0 && capShow == 0) { var er = new Rect(gr.x, gr.y, gr.width - sbw - 4, 92); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(GDim, Loc.T("비어 있음")), skC); }
             if (contentH > gr.height)
             {

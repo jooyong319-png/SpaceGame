@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit
             else
             {
                 string loc = Col(HDim, Loc.T("현재 위치")) + " " + Col(HInk, SweepSim.ZoneName[sim.ZoneOpen]);
-                string progress = sim.HasGate ? sim.GateReady ? Col(HAmber, sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + "%") + "  " + Col(HDim, Loc.T("부수면") + " " + sim.NextName) : Col(HAmber, sim.GateLockReason) : "";
+                string progress = sim.HasGate ? sim.GateReady ? Col(HAmber, sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + "%") + "  " + Col(HDim, string.Format(Loc.T("부수면 {0}"), sim.NextName)) : Col(HAmber, sim.GateLockReason) : "";
                 if (mid.width > 40) { Marquee(new Rect(mid.x, r.y + (progress.Length > 0 ? 1 : 7), mid.width, 16), "<size=11>" + loc + "</size>", 11, label); if (progress.Length > 0) Marquee(new Rect(mid.x, r.y + 17, mid.width, 16), "<size=11>" + progress + "</size>", 11, label); }
             }
             string gw = due ? Loc.T("납부 먼저") : sim.M.cleanReady ? Loc.T("청산") : Loc.T("출동");

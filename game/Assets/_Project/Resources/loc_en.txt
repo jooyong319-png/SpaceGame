@@ -2889,5 +2889,43 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 추적 · 폭발 범위	Homing · Blast radius
 저장 실패	Save failed
 실패 · 같은 등급 {0}개	Failure · {0} same-rarity Gear
-모자람 예상 {0}	Expected shortfall {0}
+모자람 예상 {0}	Est. short {0}
 층 — 심연 보급	F · abyss supply
+# 11-22 화면 검토 고침
+대출로 충당	Loan OK
+파산 위기	At risk
+일부 납부	Partial
+이미 낸 금액 {0}%	{0}% already paid
+이번 납부 · 남은 금액 기준	This payment · % of remaining
+완납하면 다음 {0}차 할부 {1} · {2}판 안에 납부	Next: installment {0} · {1} · due in {2} runs
+할부의 {0}% 보유	{0}% of installment in hand
+자동 공격 켬	Auto attack on
+자동 공격 끔	Auto attack off
+도달 행성 {0} / {1}	Planet reached {0} / {1}
+눌러 날인	Click to stamp
+? 칸을 누르면 긁기 시작	Click a ? cell to start
+표 구매 후 긁기	Buy a ticket, then scratch
+행성 	Planet 
+자동 공격 켬 · V 로 끔	Auto attack on · V to turn off
+자동 공격 끔 · V 로 켬	Auto attack off · V to turn on
+부수면 {0}	Clear it to reach {0}
+강화 +0부터 · 위력 유지	Enhance resets to +0 · Power kept
++{0} 유지	+{0} kept
+재련할 줄	Line to reforge
+실패 보정	Fail bonus
+효과 1줄 추가	Adds 1 effect
+강화 옮기기 · 장착 +{0} → 이 장비 +{1}	Transfer Enhance: equipped +{0} → this +{1}
+분해해 칸 비우기	Salvage to free space
+이 장비 포기	Discard this Gear
+주포 선택	Choose Main Gun
+바로 출동	Launches right away
+빈 칸에 장착	Equip to empty slot
+전설 보장	Legendary pity
+1회 한정	One-time only
+더 셈	Stronger
+비용만 소모	Cost spent
+재료 3~5개	3-5 materials
+{0} 교체	Replace {0}
+{0} 칸에 장착	Equip to {0}
+단계당 연료 시간 +3%	Fuel time +3% per level
+다른 행성에서 열림	Opens on other planets

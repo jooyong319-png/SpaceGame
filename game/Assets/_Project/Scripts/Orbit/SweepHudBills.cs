@@ -28,7 +28,7 @@ namespace SalvageRun.Orbit
             shortBy = -fc; int left = sim.BillRunsLeft;
             return left <= 1 && shortBy > 0.2 * sim.BillLeft ? 3 : left <= 2 ? 2 : 1;
         }
-        static string BlRuns(int n) => Loc.En ? n + (n == 1 ? " run" : " runs") : n + "판";
+        static string BlRuns(int n) => Loc.En && n == 1 ? "1 run left" : n + Loc.T("판 남음");   // 「4판」 → 「4판 남음」 (검토 a11 11-22)
         static string BlNum(double v) => KNum.ShortDec(System.Math.Max(0, v));
         double BlMax => System.Math.Floor(System.Math.Min(sim.S.cash, System.Math.Ceiling(sim.BillLeft)));
         double BlSnap(double a) { double m = BlMax; if (a >= m) return m; double u = sim.BillLeft >= 1e6 ? 1e4 : 1; return System.Math.Max(0, System.Math.Floor(a / u) * u); }
@@ -74,6 +74,23 @@ namespace SalvageRun.Orbit
             return true;
         }
 
+        /// <summary>할부 덩어리 첫 줄 — 「N차 할부 [오르브]금액 · 남은 판」 · 금액 앞 빈칸에 오르브 아이콘 · 영어 「Inst. 4 8B」 붙어 보임도 이 빈칸으로 (검토 skills-s05 11-22) · post 가 null 이면 글자만</summary>
+        void BlChipLine(Rect a, string pre, string post, int size, float w, GUIStyle st, int min, Rect box, bool mid)
+        {
+            const string gap = "    ";   // 아이콘 들어갈 빈칸 (작은 아이콘 · 7칸은 글자가 상자를 넘었다)
+            string body = post == null ? pre : pre + gap + post;
+            int s = size; for (; s > min; s--) if (st.CalcSize(new GUIContent("<size=" + s + ">" + body + "</size>")).x <= w) break;   // Fit 과 같은 줄이기 · 고른 크기로 아이콘 자리를 잰다
+            string t = "<size=" + s + ">" + body + "</size>";
+            Lbl(a, t, st); ProbeIn(box, a, t, st);
+            if (post == null) return;
+            float wx = st.CalcSize(new GUIContent("<size=" + s + ">x</size>")).x;
+            float wa = st.CalcSize(new GUIContent("<size=" + s + ">" + pre + "x</size>")).x;
+            float wb = st.CalcSize(new GUIContent("<size=" + s + ">" + pre + gap + "x</size>")).x;
+            float si = s * 0.8f, ico = si * 1.4f, gx = a.x + st.padding.left + (wa - wx), gw = wb - wa;
+            float cy = mid ? a.center.y : a.y + st.CalcSize(new GUIContent(t)).y / 2;
+            OrbIco(gx + (gw - ico) / 2 + si * 0.4f, cy - si * 0.5f, si);   // OrbIco 그림 = x-0.4s ~ x+s · 빈칸 가운데에
+        }
+
         // ───────────────────────── 스킬 창 윗줄 — 작은 덩어리 하나
         bool BillChipShown => !sim.M.endless;
         const float BillChipW = 212;
@@ -91,18 +108,18 @@ namespace SalvageRun.Orbit
             string hx = lv == 3 ? HRed : lv >= 1 ? HAmber : done ? HGold : HInk;
             var pb = new Rect(r.xMax - 50, r.y + 7, 44, r.height - 14);
             float tx = r.x + 10, tw = (done ? r.xMax - 10 : pb.x - 6) - tx;
-            string l1 = done ? Col(HGold, Loc.T("할부 완납") + " · " + Loc.T("우주선 지분") + " 6/6")
-                : Col(lv >= 1 ? hx : HDim, string.Format(Loc.T("{0}차 할부"), S.bill + 1)) + " " + Col(lv >= 1 ? hx : HInk, "<b>" + BlNum(sim.BillLeft) + "</b>") + Col(lv >= 1 ? hx : HDim, " · " + (S.overdue ? Loc.T("납부일") : BlRuns(sim.BillRunsLeft)));
-            string l2 = !done && lv >= 1 && sh > 0 ? "<b>" + Col(hx, string.Format(Loc.T("모자람 {0}"), BlNum(sh))) + "</b>" : "";
+            string l1pre = done ? Col(HGold, Loc.T("할부 완납") + " · " + Loc.T("우주선 지분") + " 6/6") : Col(lv >= 1 ? hx : HDim, string.Format(Loc.T("{0}차 할부"), S.bill + 1));
+            string l1post = done ? null : Col(lv >= 1 ? hx : HInk, "<b>" + BlNum(sim.BillLeft) + "</b>") + Col(lv >= 1 ? hx : HDim, " · " + (S.overdue ? Loc.T("납부일") : BlRuns(sim.BillRunsLeft)));   // 금액 앞엔 오르브 아이콘 (BlChipLine · 검토 skills-s05 11-22)
+            string l2 = !done && lv >= 1 && sh > 0 ? "<b>" + Col(hx, S.overdue ? string.Format(Loc.T("모자람 {0}"), BlNum(sh)) + " · " + (BlLoanOk ? Loc.T("대출로 충당") : Loc.T("파산 위기")) : string.Format(Loc.T("모자람 예상 {0}"), BlNum(sh))) + "</b>" : "";   // 납부일 = 지금 모자란 돈(남은 금액 - 보유) · 눌렀을 때 결과 · 평소 = 벌이까지 셈한 예상 (검토 bills-02 · 02b 11-22)
             var textBox = new Rect(tx, r.y, tw, r.height);
-            if (l2.Length > 0) { var a = new Rect(tx, r.y, tw + 4, 23); var b = new Rect(tx, r.y + 20, tw + 4, 23); string t1 = Fit(l1, 13, tw, skL, 10), t2 = Fit(l2, 12, tw, skL, 10); Lbl(a, t1, skL); ProbeIn(textBox, a, t1, skL); Lbl(b, t2, skL); ProbeIn(textBox, b, t2, skL); }
-            else { var a = new Rect(tx, r.y, tw + 4, r.height); string t = Fit(l1, 14, tw, skLM, 10); Lbl(a, t, skLM); ProbeIn(textBox, a, t, skLM); }
+            if (l2.Length > 0) { var a = new Rect(tx, r.y, tw + 4, 23); var b = new Rect(tx, r.y + 20, tw + 4, 23); BlChipLine(a, l1pre, l1post, 13, tw, skL, 9, textBox, false); string t2 = Fit(l2, 12, tw, skL, 10); Lbl(b, t2, skL); ProbeIn(textBox, b, t2, skL); }
+            else { var a = new Rect(tx, r.y, tw + 4, r.height); BlChipLine(a, l1pre, l1post, 14, tw, skLM, 9, textBox, true); }
             if (!done)
             {
                 bool fill = lv >= 1;
                 SkRect(pb, fill ? (lv == 3 ? BlRed : SkAmber) : new Color(0, 0, 0, 0), fill ? (lv == 3 ? BlRed : SkAmber) : hov ? SkGold : SkLine, 1);
                 Lbl(pb, "<size=13><b>" + Col(fill ? HDark : HInk, Loc.T("납부")) + "</b></size>", skC);
-                if (pe < 0.9f && !reduceMotion) BlStamp(new Vector2(r.center.x - 20, r.yMax + 18), Loc.T("납부"), 15, SkGold, pe, -6, 0.5f);   // 작은 도장
+                if (pe < 0.9f && !reduceMotion) BlStamp(new Vector2(r.center.x - 20, r.yMax + 18), Loc.T("일부 납부"), 15, SkGold, pe, -6, 0.5f);   // 작은 도장 · 완납은 따로 (검토 bills-03b 11-22)
             }
             if (!modal && !done && Bt(r, GUIContent.none, GUIStyle.none)) BillOpenWin();
         }
@@ -120,7 +137,7 @@ namespace SalvageRun.Orbit
             if (billAmt > max) billAmt = max;
             int lv = BillLevel(out double sh); bool lastBill = S.bill >= SweepSim.Bills.Length - 1, loanOk = BlLoanOk;
             bool stuck = S.overdue && S.cash < left && !loanOk;
-            float W = 440, H = 484 + (loanOk || stuck ? 36 : 0);
+            float W = 440, H = 528 + (loanOk || stuck ? 36 : 0);   // 맨 아래 두 줄이 테에 걸리지 않게 여백 (검토 bills-03 11-22)
             var w = new Rect(ox + 480 - W / 2, Mathf.Max(8, (RefH - H) / 2), W, H);
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(w.x + 6, w.y + 8, w.width, w.height), white); GUI.color = Color.white;
             SkRect(w, SkPanel, SkLine, 2);
@@ -149,7 +166,7 @@ namespace SalvageRun.Orbit
             SkFill(new Rect(bar.x + 1, bar.y + 1, (bar.width - 2) * pPaid, bar.height - 2), SkGold);
             SkFill(new Rect(bar.x + 1 + (bar.width - 2) * pPaid, bar.y + 1, (bar.width - 2) * Mathf.Min(pNew, 1 - pPaid), bar.height - 2), new Color(0.61f, 0.49f, 0.17f, 0.9f));
             y += 14;
-            Lbl(new Rect(x, y, cw, 18), "<size=12>" + Col(HDim, string.Format(Loc.T("낸 비율 {0}%"), Mathf.FloorToInt(pPaid * 100))) + "</size>", skL);
+            Lbl(new Rect(x, y, cw, 18), "<size=12>" + Col(HDim, string.Format(Loc.T("이미 낸 금액 {0}%"), Mathf.FloorToInt(pPaid * 100))) + "</size>", skL);
             Lbl(new Rect(x, y, cw, 18), "<size=12>" + (S.overdue ? "<b>" + Col(HRed, Loc.T("오늘 납부일")) + "</b>" : Col(HDim, string.Format(Loc.T("남은 출동 {0}판"), sim.BillRunsLeft))) + "</size>", skR);
             y += 22;
             // 예상
@@ -157,7 +174,8 @@ namespace SalvageRun.Orbit
             if (S.overdue && sh <= 0) fc = Col(HAmber, Loc.T("오늘 납부일"));
             Lbl(new Rect(x, y, cw, 22), Fit(fc, 15, cw, skL, 11), skL);
             y += 30;
-            SkFill(new Rect(x, y, cw, 1), SkLine); y += 10;
+            SkFill(new Rect(x, y, cw, 1), SkLine); y += 8;
+            Lbl(new Rect(x, y, cw, 18), "<size=12>" + Col(HDim, Loc.T("이번 납부 · 남은 금액 기준")) + "</size>", skL); y += 20;   // 아래 % 는 이번에 낼 몫 · 위 「이미 낸 금액」과 다른 말 (검토 bills-03 11-22)
             // 10% · 25% · 50% · 전부
             {
                 double[] ps = { 0.1, 0.25, 0.5, 1 }; string[] pt = { "10%", "25%", "50%", Loc.T("전부") };
@@ -223,9 +241,9 @@ namespace SalvageRun.Orbit
                 y += 36;
             }
             // 다음 · 규칙 한 줄
-            string nx = lastBill ? Loc.T("완납하면 우주선은 내 것") : string.Format(Loc.T("완납하면 다음 {0}차 할부 {1} · 기한 {2}판"), S.bill + 2, BlNum(System.Math.Round(SweepSim.Bills[S.bill + 1].m * sim.BillFull / System.Math.Max(1, SweepSim.Bills[S.bill].m))), SweepSim.Bills[S.bill + 1].due + sim.Lv("e_talk"));
-            Lbl(new Rect(x, y, cw, 18), Fit(Col(HDim, nx), 12, cw, skL, 9), skL); y += 18;
-            Lbl(new Rect(x, y, cw, 18), Fit(Col("6b7890", lastBill ? Loc.T("6차는 대출 불가 · 못 내면 파산") : Loc.T("기한에 남으면 대출로 완납 · 대출 3번 소진 시 파산")), 11, cw, skL, 9), skL);
+            string nx = lastBill ? Loc.T("완납하면 우주선은 내 것") : string.Format(Loc.T("완납하면 다음 {0}차 할부 {1} · {2}판 안에 납부"), S.bill + 2, BlNum(System.Math.Round(SweepSim.Bills[S.bill + 1].m * sim.BillFull / System.Math.Max(1, SweepSim.Bills[S.bill].m))), SweepSim.Bills[S.bill + 1].due + sim.Lv("e_talk"));
+            Lbl(new Rect(x, y, cw, 18), Fit(Col(HDim, nx), 12, cw, skL, 9), skL); y += 20;
+            Lbl(new Rect(x, y, cw, 18), Fit(Col(HDim, lastBill ? Loc.T("6차는 대출 불가 · 못 내면 파산") : Loc.T("기한에 남으면 대출로 완납 · 대출 3번 소진 시 파산")), 12, cw, skL, 9), skL);
             if (Et == EventType.MouseDown && !w.Contains(mp)) { billOpen = false; ev.Use(); }   // 창 밖을 누르면 닫힘
             else if (ev.isMouse && w.Contains(mp)) ev.Use();
         }

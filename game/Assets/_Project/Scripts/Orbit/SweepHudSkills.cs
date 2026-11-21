@@ -7,7 +7,7 @@ using CSt = SalvageRun.Orbit.Sim.SweepSim.CardSt;
 namespace SalvageRun.Orbit
 {
     // 🃏 정비소 스킬 창 (사장님 승인 시안 skills-ux.html 11-18)
-    //    맨 위 돈 + 6탭(지금 살 수 있는 수 점) · 왼쪽 현재 빌드 · 가운데 카드 격자 하나 (추천 1장 금테 → 살 수 있음 싼 순 → 돈 모자람 → 잠김) · 보유 줄 · 다음 행성에서 열림 줄
+    //    맨 위 돈 + 6탭(지금 살 수 있는 수 점) · 왼쪽 현재 빌드 · 가운데 카드 격자 하나 (추천 1장 금테 → 살 수 있음 싼 순 → 돈 모자람 → 잠김) · 보유 줄 · 다른 행성에서 열림 줄
     //    카드 한 번 누르면 바로 구매 (BuyTile 그대로 · 매핑은 Sim/SweepSim.Cards.cs) · 마우스 올리면 두 줄 툴팁
     //    키보드 (Tab 구역 · Q E · 1~6 탭 · 방향키 카드 · Enter 구매)
     //    나눈 파일: 상태 · 글 = SweepHudSkillsText.cs · 왼쪽 빌드 = SweepHudSkillsBuild.cs · 가운데 카드 = SweepHudSkillsCards.cs · 아래 = SweepHudSkillsFooter.cs · 키보드 = SweepHudSkillsKeys.cs · 전체 스킬 = SweepHudSkillsAll.cs
@@ -35,6 +35,8 @@ namespace SalvageRun.Orbit
         Card skSel, skTipCard; Rect skTipR; bool skKeyMode, skAllOpen; Vector2 skLastMouse; float skAllScroll, skToastT, skBigT = -9, skGridH;
         string skToast; Card skDenyCard; float skDenyT = -9; double skMoney;
         string skSpentTxt; float skSpentT = -9;
+        float skCardH = 156;                                                   // 이번 그림의 카드 높이 (격자가 낮으면 줄어든다)
+        string skPartTip, skTabTip; Rect skPartTipR, skTabTipR;               // 마우스 올린 부품 칸 · 탭 배지 — 창 맨 끝에 작은 이름표
         readonly float[] skScroll = new float[SweepSim.CardTabs];
         readonly List<Card>[] skOrder = new List<Card>[SweepSim.CardTabs]; readonly Card[] skRec = new Card[SweepSim.CardTabs];   // 탭에 들어올 때 한 번 정한 순서 (사는 동안 자리 고정 · 연타가 다른 카드를 사지 않게)
         readonly List<Card> skRecOrder = new List<Card>(), skGridBuf = new List<Card>(), skOwnBuf = new List<Card>(), skNextBuf = new List<Card>();
@@ -184,7 +186,7 @@ namespace SalvageRun.Orbit
                 }
             }
             if ((Mp - skLastMouse).sqrMagnitude > 9) { skKeyMode = false; skLastMouse = Mp; }
-            skTipCard = null;
+            skTipCard = null; skPartTip = null; skTabTip = null;
             float X0 = ox + 14, W = 932, LW = 170, MX = X0 + LW + 14, MW = W - LW - 14;
             Shade(SkBg);
             bool chip = BillChipShown;                                          // 🧾 할부 덩어리 — 탭 줄 오른쪽 끝 (시안 bills-ux v2)
@@ -199,6 +201,7 @@ namespace SalvageRun.Orbit
             tutTileK = skRecR.width > 0 ? 0 : -1; tutTile = skRecR;
             tutFam = skInvestR; tutBayInfo = tabsR; tutBayPanel = skGridR;
             if (skTipCard != null && !modal && !skAllOpen) SkTip(X0, W);
+            if (!modal && !skAllOpen) { if (skPartTip != null) SkSmallTip(skPartTip, skPartTipR, X0); if (skTabTip != null) SkSmallTip(skTabTip, skTabTipR, X0); }
             if (skAllOpen) SkAll(modal);
             if (!modal && !skAllOpen && Time.frameCount - skModalFrame > 1) SkKeys(ev);
             if (skToastT > 0)
@@ -212,20 +215,27 @@ namespace SalvageRun.Orbit
         void SkMoneyHead(Rect r)
         {
             float iw = 28; OrbIco(r.x + 9, r.y + (r.height - 18) / 2, 18);   // 11-21 「현금」 → 오르브 아이콘 + 「오르브」 (값 단추 「6 오르브」와 같은 돈으로 안 읽혔다 · GPT 시험 플레이)
-            string lb = "<size=15>" + Col(HDim, Loc.T("오르브")) + "</size>"; float lw = iw + skL.CalcSize(new GUIContent(lb)).x + 8;
-            Lbl(new Rect(r.x + 2 + iw, r.y + 2, lw - iw, r.height), lb, skLM);
+            string lb = "<size=15>" + Col(HDim, Loc.T("오르브")) + "</size>"; float lw = Mathf.Max(iw + 46, iw + skL.CalcSize(new GUIContent(lb)).x + 8);   // 영어 「Orbs」가 짧아도 쓴 돈 자리는 남긴다
+            float e =Time.unscaledTime - skSpentT; bool spent = e < 0.9f && skSpentTxt != null;
+            float sa = spent ? Mathf.Clamp01((0.9f - e) / 0.4f) : 0;
+            if (sa < 1) { GUI.color = new Color(1, 1, 1, 1 - sa); Lbl(new Rect(r.x + 2 + iw, r.y + 2, lw - iw, r.height), lb, skLM); GUI.color = Color.white; }
+            if (spent)
+            {   // 11-22 쓴 돈 — 「오르브」 이름표 자리에 잠깐 (금액 옆에 띄우면 굴러가는 숫자와 겹쳤다)
+                string st = Fit("<b>" + Col(HAmber, skSpentTxt) + "</b>", 15, lw - iw - 2, skL, 10);
+                GUI.color = new Color(1, 1, 1, sa); Lbl(new Rect(r.x + 2 + iw, r.y + 2 - 5 * e, lw - iw + 2, r.height), st, skLM); GUI.color = Color.white;
+            }
             string mt = "<b>" + Col(HGold, KNum.ShortDec(skMoney)) + "</b>";
             string fm = Fit(mt, 26, r.width - lw - 4, skL, 18);
             Lbl(new Rect(r.x + 2 + lw, r.y, r.width - lw, r.height), fm, skLM);
             { var cp = RoomPt(new Vector2(r.x + 30, r.y + 30)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale); }
-            float e = Time.unscaledTime - skSpentT;
-            if (e < 0.9f && skSpentTxt != null)
-            {   // 쓴 돈 — 금액 오른쪽에서 떠올라 사라짐
-                float a = Mathf.Clamp01((0.9f - e) / 0.4f);
-                string st = "<size=15><b>" + Col(HAmber, skSpentTxt) + "</b></size>"; float sw = skL.CalcSize(new GUIContent(st)).x, mw = skL.CalcSize(new GUIContent(fm)).x;
-                float sx = Mathf.Min(r.x + 2 + lw + mw + 6, r.xMax + 10 - sw);
-                GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(sx, r.y + 14 - 12 * e, sw + 4, 22), st, skL); GUI.color = Color.white;
-            }
+        }
+        /// <summary>작은 이름표 — 칸 r 바로 아래 (부품 칸 이름 · 탭 배지 뜻)</summary>
+        void SkSmallTip(string t, Rect r, float X0)
+        {
+            float tw = skL.CalcSize(new GUIContent(t)).x + 16;
+            var b = new Rect(Mathf.Max(X0, r.center.x - tw / 2), r.yMax + 4, tw, 22);
+            SkFill(b, new Color(0.02f, 0.03f, 0.06f, 0.97f)); Frame(b, SkLine, 1);
+            Lbl(b, t, skC);
         }
         void SkTabs(Rect r, bool modal)
         {
@@ -248,8 +258,10 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, b.y, nw + 4, b.height - 2), fn, skLM);
                 if (bw > 0)
                 {
-                    var br = new Rect(b.xMax - bw + 2, b.y - 6, bw, 17); SkFill(br, SkGold);
+                    var br = new Rect(b.xMax - bw + 2, b.y - 6, bw, 17); SkFill(br, SkAmber);   // 11-22 가격 단추와 같은 호박색 (= 지금 살 수 있는 카드 수) · 모서리를 깎아 둥근 배지로
+                    SkFill(new Rect(br.x, br.y, 1, 1), SkBg); SkFill(new Rect(br.xMax - 1, br.y, 1, 1), SkBg); SkFill(new Rect(br.x, br.yMax - 1, 1, 1), SkBg); SkFill(new Rect(br.xMax - 1, br.yMax - 1, 1, 1), SkBg);
                     Lbl(br, "<size=11><b>" + Col(HDark, bt) + "</b></size>", skC);
+                    if (hov) { skTabTip = Col(HInk, string.Format(Loc.T("구매 가능 {0}장"), nBuy)); skTabTipR = b; }   // 마우스 올리면 배지 뜻
                 }
                 if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) { SkSetTab(t); skFocus = 0; OrbitSfx.Play("tick", 0.45f); }
             }

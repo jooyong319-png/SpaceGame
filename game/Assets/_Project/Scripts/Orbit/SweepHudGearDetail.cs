@@ -38,7 +38,7 @@ namespace SalvageRun.Orbit
             {
                 var tb = new Rect(r.x, r.yMax - 88, r.width, 34);
                 int after = System.Math.Max(cur.enhance, System.Math.Max(0, cmp.enhance - 2));
-                GBtn(tb, string.Format(Loc.T("강화 옮기기 +{0} → +{1}"), cmp.enhance, after), gearCarry ? 4 : 1, modal, () => { gearCarry = !gearCarry; OrbitSfx.Play("tick", 0.45f); }, 14);
+                GBtn(tb, string.Format(Loc.T("강화 옮기기 · 장착 +{0} → 이 장비 +{1}"), cmp.enhance, after), gearCarry ? 4 : 1, modal, () => { gearCarry = !gearCarry; OrbitSfx.Play("tick", 0.45f); }, 14);   // 어느 장비가 +3 이 되는지 안 읽혔다 (11-22) · 끼면 지금 낀 것의 강화가 고른 장비로
             }
             float by = r.yMax - 46, gx = 8;
             if (eq)

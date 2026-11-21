@@ -52,7 +52,7 @@ namespace SalvageRun.EditorTools
             L("w_hub", 1); L("w_orb", 1); L("w_whip", 1); L("w_holo", 1); L("v_volley", 3); L("d_n", 3); L("q_auto", 1); L("c_rad", 2); L("c_pow", 3); L("o_wide", 4);
             L("f_harpoon", 1); L("fh_a", 1); L("fh_b", 1); L("fh_x", 1);
             foreach (string key in Flags) s.M.flags.Add(key);
-            s.Preview(); Clean(g); g.hud.GoFlow(2);
+            s.Preview(); Clean(g); Quiet(g); g.hud.GoFlow(2);   // 11-22 이야기 대사가 떠서 기본 촬영 10장 아래를 가렸다
             log.AppendLine("mid: weapons " + s.OwnedWeapons + " volley " + s.VolleyOn + " awk " + s.AwkOwned);
         }
         /// <summary>🧳 가게 촬영 — 최전선 관문 도전 중(지난 판 62%) · 엔진 · 사출기 · 선체는 일반 · 레이더 · 부적은 희귀</summary>
@@ -583,7 +583,7 @@ namespace SalvageRun.EditorTools
                     case 13: Shot("08-offer"); wait = 0.3; break;
                     case 14: s.S.offer.Clear(); s.S.salvageTickets = 0; ShopSetup(s); s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반
                     case 15: Shot("09-shop"); wait = 0.3; break;
-                    case 16: SetupShield(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
+                    case 16: SetupShield(g); Quiet(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
                     case 17: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;
                     case 18: log.AppendLine("shield: gateReady " + s.GateReady + " hasGate " + s.HasGate + " over " + s.R.over); Shot("07-gate-shield"); wait = 0.3; break;
                     case 19: SetupMid(g); wait = 1.5; break;                                                  // ⑩ 복권 창 — 공짜 표 여럿
