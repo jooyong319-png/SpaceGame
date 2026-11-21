@@ -211,8 +211,9 @@ namespace SalvageRun.Orbit
         // ───────────────────────── 맨 위 — 돈 · 탭
         void SkMoneyHead(Rect r)
         {
-            string lb = "<size=15>" + Col(HDim, Loc.T("현금")) + "</size>"; float lw = skL.CalcSize(new GUIContent(lb)).x + 8;
-            Lbl(new Rect(r.x + 2, r.y + 2, lw, r.height), lb, skLM);
+            float iw = 28; OrbIco(r.x + 9, r.y + (r.height - 18) / 2, 18);   // 11-21 「현금」 → 오르브 아이콘 + 「오르브」 (값 단추 「6 오르브」와 같은 돈으로 안 읽혔다 · GPT 시험 플레이)
+            string lb = "<size=15>" + Col(HDim, Loc.T("오르브")) + "</size>"; float lw = iw + skL.CalcSize(new GUIContent(lb)).x + 8;
+            Lbl(new Rect(r.x + 2 + iw, r.y + 2, lw - iw, r.height), lb, skLM);
             string mt = "<b>" + Col(HGold, KNum.ShortDec(skMoney)) + "</b>";
             string fm = Fit(mt, 26, r.width - lw - 4, skL, 18);
             Lbl(new Rect(r.x + 2 + lw, r.y, r.width - lw, r.height), fm, skLM);
