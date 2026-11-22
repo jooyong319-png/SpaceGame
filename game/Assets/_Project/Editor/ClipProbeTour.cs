@@ -84,8 +84,7 @@ namespace SalvageRun.EditorTools
             Field(h, "tutId", null); Field(h, "dlgId", null); Field(h, "hireOpen", false); Field(h, "starterMainUp", false);
         }
 
-        static GearItem gearNew, gearLeg, gearBreak, gearEnh;
-        static readonly List<int> fuseIds = new List<int>();
+        static GearItem gearNew, gearLeg, gearMax, gearEnh;
         static void GearScene(SweepGame g)
         {
             NewScreen(g, 170); var s = g.sim;
@@ -97,16 +96,11 @@ namespace SalvageRun.EditorTools
             Mk(5, 1, 3, 4, 0); Mk(6, 2, 2, 3, 1); Mk(7, 1, 1, 0, 2);
             Mk(13, 1, 3, 2, 4); Mk(14, 0, 2, 0, 5); Mk(15, 1, 2, 1, 6); Mk(16, 0, 1, 0, 7); Mk(17, 2, 4, 5, 8);
             gearNew = Mk(1, 2, 4, 7); gearNew.isNew = true; Mk(0, 0, 1, 0); gearLeg = Mk(3, 3, 5, 2); gearLeg.isNew = true; Mk(2, 1, 3, 0);
-            var v1 = Mk(8, 1, 4, 0); v1.isNew = true; Mk(9, 0, 2, 0); Mk(10, 1, 3, 1); gearBreak = Mk(12, 2, 5, 10); Mk(6, 0, 1, 0); Mk(11, 3, 5, 0);
+            var v1 = Mk(8, 1, 4, 0); v1.isNew = true; Mk(9, 0, 2, 0); Mk(10, 1, 3, 1); gearMax = Mk(12, 2, 5, 10); Mk(6, 0, 1, 0); Mk(11, 3, 5, 0);
             var p1 = Mk(13, 2, 5, 3); p1.isNew = true; Mk(13, 0, 4, 0); Mk(17, 3, 5, 1); Mk(17, 1, 3, 0); var locked = Mk(17, 1, 4, 0); locked.locked = true; Mk(17, 0, 5, 0); Mk(17, 0, 2, 0);
             Mk(14, 1, 4, 0); Mk(15, 2, 4, 0); Mk(16, 1, 5, 0); Mk(16, 0, 3, 0); gearEnh = Mk(10, 2, 4, 5);
-            fuseIds.Clear(); fuseIds.Add(Mk(14, 1, 3, 0).id); fuseIds.Add(Mk(14, 1, 4, 0).id); fuseIds.Add(Mk(14, 1, 5, 0).id); fuseIds.Add(Mk(14, 1, 2, 0).id);
+            s.S.gearMat = 12;
             s.Preview(); g.hud.TestSkillsReset(); g.hud.flow = 3;
-        }
-
-        static void StarterScene(SweepGame g)
-        {
-            NewScreen(g, 171); g.sim.S.hired = true; g.sim.Preview(); g.hud.GoFlow(2); Field(g.hud, "starterMainUp", true);
         }
 
         static void BillsScene(SweepGame g, int bill, double leftK, int due, double earnK, double cashK, int loans, bool overdue, bool cockpit = false)
@@ -128,22 +122,17 @@ namespace SalvageRun.EditorTools
             acts.Add(GearScene);
             for (int tab = 0; tab < 7; tab++) { int t = tab; acts.Add(g => g.hud.TestGear(0, t, t == 0 ? gearNew.id : 0)); }
             acts.Add(g => g.hud.TestGear(0, 0, gearLeg.id));
-            acts.Add(g => { g.hud.TestGear(0, 6, 0); g.hud.TestGearMulti(3); });
-            acts.Add(g => g.hud.TestGear(1, 0, gearEnh.id));
-            acts.Add(g => g.hud.TestGear(1, 0, gearBreak.id));
-            acts.Add(g => { g.hud.TestGear(2, 0, gearNew.id); g.hud.TestGearReforgeLine(0); g.hud.TestGearReforgeRoll(); });
-            for (int i = 0; i < 35; i++) acts.Add(g => { });
-            acts.Add(g => { g.hud.TestGearReforgeKeep(); g.hud.TestGear(3, 0, 0); g.hud.TestGearFuseAdd(fuseIds.ToArray()); });
-            acts.Add(g => g.hud.TestGearFuse(true));
+            acts.Add(g => { g.hud.TestGear(0, 0, gearNew.id); g.hud.TestGearBulkArm(); });   // 안 쓰는 것 한 번에 분해 확인 줄
+            acts.Add(g => g.hud.TestGear(1, 0, gearEnh.id));   // 강화 (돈 · 재료 비용)
+            acts.Add(g => { g.sim.S.gearMat = 2; g.hud.TestGear(1, 0, gearEnh.id); });   // 재료 부족
+            acts.Add(g => g.hud.TestGear(1, 0, gearMax.id));   // 최대
             acts.Add(g => { g.hud.TestGearFxEnd(); g.hud.TestGear(4, 0, 0); });
             acts.Add(g => {  g.hud.TestGear(4, 0, 0); });
-            foreach (int n in new[] { 1, 5, 10 }) { int count = n; acts.Add(g => { g.hud.TestGearClose(); int[] rars = new int[count]; for (int i = 0; i < count; i++) rars[i] = i % 4; g.hud.TestGearDeal(rars, true); }); for (int i = 0; i < 42; i++) acts.Add(g => { }); acts.Add(g => g.hud.TestGearOpenAll()); for (int i = 0; i < 150; i++) acts.Add(g => { }); }
-            acts.Add(g => { g.hud.TestGearFxEnd(); g.hud.TestGearFill(); g.hud.TestGear(6, 0, 0); });
-            acts.Add(g => { g.hud.TestGearClose(); StarterScene(g); });
+            foreach (int n in new[] { 1 }) { int count = n; acts.Add(g => { g.hud.TestGearClose(); int[] rars = new int[count]; for (int i = 0; i < count; i++) rars[i] = 2; g.hud.TestGearDeal(rars, true); }); for (int i = 0; i < 42; i++) acts.Add(g => { }); acts.Add(g => g.hud.TestGearOpenAll()); for (int i = 0; i < 150; i++) acts.Add(g => { }); }
+            acts.Add(g => { g.hud.TestGearFxEnd(); g.hud.TestGearFill(); g.hud.TestGear(0, 0, 0); });   // 보관함 100칸
             acts.Add(g => { g.hud.TestGearClose(); GearScene(g); g.hud.TestGearChoice(); g.hud.GoFlow(2); });
             acts.Add(g => { g.hud.TestGearClose(); GearScene(g); var s = g.sim; var drop = s.GearCreate(12, 2, 4); drop.isNew = true; s.GearReceive(drop); s.RunGot.Clear(); s.RunGot.Add(drop); g.hud.OnRunEnd(); });
             for (int i = 0; i < 40; i++) acts.Add(g => { });
-            acts.Add(g => { g.hud.TestGearClose(); GearScene(g); g.hud.TestGearFill(); g.hud.TestGear(6, 0, 0); });
             acts.Add(g => { g.hud.TestGearClose(); BillsScene(g, 2, 0.75, 8, 0.2, 0.3, 0, false); });
             acts.Add(g => BillsScene(g, 2, 0.75, 2, 0.1, 0.3, 1, false));
             acts.Add(g => { BillsScene(g, 2, 0.75, 8, 0.2, 0.6, 1, false); g.hud.billOpen = true; g.hud.TestBillPick(0.25); });

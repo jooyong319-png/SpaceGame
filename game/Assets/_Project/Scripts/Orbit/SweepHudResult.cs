@@ -168,7 +168,7 @@ namespace SalvageRun.Orbit
                 var r = new Rect(rx, top + i / per * (GotCell + GotName + GotGap), GotCell, GotCell);
                 if (!gotSeenAt.TryGetValue(got[i].id, out float seen)) { seen = Mathf.Max(Time.time, resultAt + 0.5f + i * 0.1f); gotSeenAt[got[i].id] = seen; }
                 float ak = reduceMotion ? 1 : Mathf.Clamp01((Time.time - seen) / 0.25f); if (ak <= 0) continue;
-                GItemCell(r, got[i], false, false, false, true, ak);
+                GItemCell(r, got[i], false, false, true, ak);
                 GUI.color = new Color(1, 1, 1, ak); Lbl(new Rect(r.x - GotGap / 2, r.yMax + 2, GotCell + GotGap, GotName), "<size=11><color=#9aa4b4>" + SkEllip(SweepSim.GearName(got[i].kind), 11, GotCell + GotGap - 2, false) + "</color></size>", center); GUI.color = Color.white;
                 if (ak >= 1 && r.Contains(Mp)) { gTipIt = got[i]; gTipR = r; }
             }

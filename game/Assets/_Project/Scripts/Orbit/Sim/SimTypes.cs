@@ -38,13 +38,14 @@ namespace SalvageRun.Orbit.Sim
     {
         public int gearV, gearNextId = 1, gearSeed, gearDraws, gearNoRare, gearNoHero, gearNoLegend, gearDropMiss, gearChoiceAt = -1;   // gearDropMiss 는 옛 저장용 (11-23 판 드롭 1개 보장으로 안 씀)
         public int[] gearEquipped = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-        public int[] gearFusionFails = new int[3];
+        public int[] gearFusionFails = new int[3];   // 합성 삭제(11-23) · 옛 저장용으로 남김 (안 씀)
         public List<GearItem> gear = new List<GearItem>();
-        public List<GearItem> gearInbox = new List<GearItem>();
+        public List<GearItem> gearInbox = new List<GearItem>();   // 보관함 가득 대기(11-23 삭제) · 옛 저장용 (불러올 때 비움)
         public List<GearItem> gearChoices = new List<GearItem>();
         public List<GearItem> gearDrops = new List<GearItem>();
         public bool gearMerchantUsed;
-        public int gearReforgeId, gearReforgeLine;
+        public int gearMat;   // 11-23 장비 재료 (분해로 얻고 강화에 씀)
+        public int gearReforgeId, gearReforgeLine;   // 재련 삭제(11-23) · 옛 저장용으로 남김 (불러오면 0 으로)
         public double gearReforgeValue;
         public double[] expeditionWork;
         public int expeditionVersion;

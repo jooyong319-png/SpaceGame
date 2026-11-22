@@ -26,7 +26,9 @@ namespace SalvageRun.Orbit.Sim
         public static int GearDropMax = 3, GearRunBase = 1; public static double GearGateDrop = 0.5, GearVaultDrop = 0.02;   // 11-23 판 드롭 = 끝낼 때 GearRunBase 개 보장 + 관문 격파 · 금고 위성이 확률로 더 (합쳐 GearDropMax 개까지) · 임시값
         public static int GearLegendFrom = 11;   // 11-20 무작위 등급(상자 · 보상 · 드롭)에서 전설은 최전선 행성 순위가 이만큼 된 뒤부터 (전엔 천장 게이지만 쌓임 · 후반 도파민)
         public static double GearHeroP = 0.045, GearLegendP = 0.005, GearRareP = 0.23;   // 11-20 상자 기본 확률 영웅 · 전설 · 희귀
-        public static double GearBreakK = 1.5, GearBreakPow = 1, GearEnhRarK = 0.2;   // 11-20 돌파 = GearBreakK × A × (1+등급)^GearBreakPow · 강화 등급 배수 (1 + GearEnhRarK × 등급)
+        public static double GearEnhRarK = 0.2;   // 11-20 강화 등급 배수 (1 + GearEnhRarK × 등급)
+        public static readonly int[] GearMatByRarity = { 1, 3, 8, 20 };   // 11-23 분해하면 나오는 재료 (일반 · 희귀 · 영웅 · 전설) · 임시값
+        public static int GearEnhMatBase = 1, GearEnhMatStep = 1;   // 11-23 강화 재료 = 첫 단계 개수 + 단계마다 더하는 수 (+1 → 1개 · +2 → 2개 …) · 임시값
         public const int GearMainCount = 6, GearSubFirst = 6, GearPartFirst = 13, GearCapacity = 100;
         public static readonly int[] GearSubWeapon = { 1, 2, 3, 4, 5, 7, 8 };
         public static readonly string[] GearNames = { "작살", "전격", "미사일", "서리", "분열", "레이저", "포격", "채찍", "진공", "기뢰", "홀로", "자석", "레일건", "엔진", "사출기", "선체", "레이더", "부적" };   // 한국어 원문 · 화면은 GearName(kind) (언어 바꾸면 바로 따라감)
@@ -132,18 +134,31 @@ namespace SalvageRun.Orbit.Sim
         public void GearReceive(GearItem item)
         {
             if (item == null) return;
-            if (GearStoredCount < GearCapacity) S.gear.Add(item); else S.gearInbox.Add(item);
+            if (GearStoredCount >= GearCapacity)
+            {   // 11-23 가득 차면 제일 약한 안 낀 · 안 잠근 장비를 자동 분해해 자리를 만든다 (고를 것 없으면 새 장비를 재료로)
+                var weak = GearWeakestStored();
+                if (weak == null) { S.gearMat += GearMatOf(item); Audit("gear_autosalvage", 0, "new"); return; }
+                S.gear.Remove(weak); S.gearMat += GearMatOf(weak); Audit("gear_autosalvage", 0, weak.id.ToString());
+            }
+            S.gear.Add(item);
         }
-        public bool GearClaimInbox(int id)
+        GearItem GearWeakestStored()
         {
-            if (GearStoredCount >= GearCapacity) return false;
-            for (int i = 0; i < S.gearInbox.Count; i++) if (S.gearInbox[i].id == id) { S.gear.Add(S.gearInbox[i]); S.gearInbox.RemoveAt(i); return true; }
-            return false;
+            GearItem weak = null;
+            foreach (var item in S.gear)
+            {
+                if (item.locked || Array.IndexOf(S.gearEquipped, item.id) >= 0) continue;
+                if (weak == null || item.rarity < weak.rarity || item.rarity == weak.rarity && GearScore(item) < GearScore(weak)) weak = item;
+            }
+            return weak;
         }
-        public bool GearDiscardInbox(int id)
+        /// <summary>옛 저장의 대기함 장비와 끝내지 못한 재련을 정리 (불러올 때 한 번)</summary>
+        void GearFlushLegacy()
         {
-            for (int i = 0; i < S.gearInbox.Count; i++) if (S.gearInbox[i].id == id) { S.gearInbox.RemoveAt(i); return true; }
-            return false;
+            if (S.gearReforgeId != 0) { S.gearReforgeId = 0; S.gearReforgeLine = 0; S.gearReforgeValue = 0; }
+            if (S.gearInbox.Count == 0) return;
+            var list = new List<GearItem>(S.gearInbox); S.gearInbox.Clear();
+            foreach (var item in list) GearReceive(item);
         }
         public List<GearItem> GearInventorySorted()
         {
@@ -204,7 +219,7 @@ namespace SalvageRun.Orbit.Sim
             return GearLineName(kind, k) + " +" + Math.Round(v * 100, v < 0.1 ? 1 : 0) + "%";
         }
         public void GearSeen(int id) { var item = GearById(id); if (item != null) item.isNew = false; }
-        public int GearNewCount { get { int n = 0; foreach (var item in S.gear) if (item.isNew) n++; return n + S.gearInbox.Count; } }
+        public int GearNewCount { get { int n = 0; foreach (var item in S.gear) if (item.isNew) n++; return n; } }
         public bool GearFits(GearItem item, int slot)
         {
             if (item == null || slot < 0 || slot >= 9) return false;
@@ -231,7 +246,7 @@ namespace SalvageRun.Orbit.Sim
             return 0;
         }
         public double GearCashBase => Math.Max(50, Math.Max(S.runAvg, ShopBase)) * GearPriceK;
-        public double GearBoxPrice(int count) => count != 1 && count != 5 && count != 10 ? 0 : GearCashBase * (count == 1 ? 0.55 : count == 5 ? 2.6 : 5);
+        public double GearBoxPrice => GearCashBase * 0.55;   // 상자는 1개짜리만 (11-23)
         int GearRollRarity()
         {
             int rarity; double r = GearRand();
@@ -244,88 +259,72 @@ namespace SalvageRun.Orbit.Sim
             S.gearDraws++;
             return rarity;
         }
-        public List<GearItem> GearDraw(int count)
+        public GearItem GearDraw()
         {
-            if (!GearWorkshopOpen || R == null || !R.over || GearBoxPrice(count) <= 0 || S.cash < GearBoxPrice(count)) return null;
-            double price = GearBoxPrice(count); S.cash -= price; Spend.shop += price; Audit("gear_box", -price, count.ToString());
-
-            var result = new List<GearItem>();
-            for (int i = 0; i < count; i++) { int kind = GearRandom(GearNames.Length); int rarity = GearRollRarity(); result.Add(GearCreate(kind, rarity)); }
-            if (count >= 5) { bool ok = false; foreach (var item in result) if (item.rarity >= (count == 10 ? 2 : 1)) ok = true; if (!ok) { result[count - 1] = GearCreate(result[count - 1].kind, count == 10 ? 2 : 1); S.gearNoRare = 0; if (count == 10) S.gearNoHero = 0; } }
-            foreach (var item in result) GearReceive(item);
-            return result;
+            double price = GearBoxPrice;
+            if (!GearWorkshopOpen || R == null || !R.over || S.cash < price) return null;
+            S.cash -= price; Spend.shop += price; Audit("gear_box", -price, "1");
+            var item = GearCreate(GearRandom(GearNames.Length), GearRollRarity());
+            GearReceive(item);
+            return item;
         }
-        public static readonly double[] GearEnhanceOdds = { 1, .95, .90, .82, .74, .65, .55, .45, .35, .27 };
         public double GearEnhancePrice(GearItem item) => item == null || item.enhance >= 10 ? 0 : GearCashBase * (0.10 + 0.04 * item.enhance) * (1 + GearEnhRarK * item.rarity);
-        public bool? GearEnhance(int id)
+        public int GearEnhanceMat(GearItem item) => item == null || item.enhance >= 10 ? 0 : GearEnhMatBase + GearEnhMatStep * item.enhance;
+        /// <summary>강화 가능 여부 — 0 가능 · 1 최대 · 2 돈 부족 · 3 재료 부족 · 4 아직 안 열림</summary>
+        public int GearEnhanceBlock(GearItem item)
         {
-            var item = GearById(id); double price = GearEnhancePrice(item);
-            if (!GearWorkshopOpen || price <= 0 || S.cash < price) return null;
-            S.cash -= price; Spend.shop += price; bool success = GearRand() < GearEnhanceOdds[item.enhance];
-            if (success) item.enhance++;
+            if (item == null || !GearWorkshopOpen) return 4;
+            if (item.enhance >= 10) return 1;
+            if (S.cash < GearEnhancePrice(item)) return 2;
+            return S.gearMat < GearEnhanceMat(item) ? 3 : 0;
+        }
+        /// <summary>누르면 오른다 (실패 없음) — 돈과 재료를 낸다</summary>
+        public bool GearEnhance(int id)
+        {
+            var item = GearById(id);
+            if (GearEnhanceBlock(item) != 0) return false;
+            double price = GearEnhancePrice(item); S.cash -= price; Spend.shop += price; S.gearMat -= GearEnhanceMat(item);
+            item.enhance++;
             Audit("gear_enhance", -price, item.id.ToString());
-            return success;
-        }
-        public double GearBreakPrice(GearItem item) => item == null || item.enhance < 10 || item.rarity >= 3 ? 0 : GearBreakK * GearCashBase * Math.Pow(1 + item.rarity, GearBreakPow);
-        public bool GearBreakthrough(int id)
-        {
-            var item = GearById(id); double price = GearBreakPrice(item);
-            if (!GearWorkshopOpen || price <= 0 || S.cash < price) return false;
-            S.cash -= price; Spend.shop += price; item.breakPower = Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance); item.rarity++; item.enhance = 0;
-            var line = GearRollLine(item.kind, item.lines); if (line != null) item.lines.Add(line);
             return true;
         }
-        public double GearReforgePrice(GearItem item) => item == null ? 0 : GearCashBase * 0.35 * (1 + item.rarity);
-        public GearLine GearReforgePreview(int id, int line)
+        public int GearMatOf(GearItem item) => item == null ? 0 : GearMatByRarity[Math.Max(0, Math.Min(3, item.rarity))];
+        /// <summary>고른 장비를 분해해 재료로 (끼었거나 잠긴 것이 있으면 아무것도 안 함) · 받은 재료 수 (0 = 못 함)</summary>
+        public int GearSalvage(params int[] ids)
         {
-            var item = GearById(id); if (!GearWorkshopOpen || item == null || line < 0 || line >= item.lines.Count || S.gearReforgeId != 0 || S.cash < GearReforgePrice(item)) return null;
-            double price = GearReforgePrice(item); S.cash -= price; Spend.shop += price;
-            S.gearReforgeId = id; S.gearReforgeLine = line; S.gearReforgeValue = GearRollLine(item.kind, item.lines, item.lines[line].key).value;
-            return new GearLine { key = item.lines[line].key, value = S.gearReforgeValue };
-        }
-        public bool GearReforgeResolve(bool accept)
-        {
-            var item = GearById(S.gearReforgeId);
-            if (item == null || S.gearReforgeLine < 0 || S.gearReforgeLine >= item.lines.Count) return false;
-            if (accept) item.lines[S.gearReforgeLine].value = S.gearReforgeValue;
-            S.gearReforgeId = 0; S.gearReforgeLine = 0; S.gearReforgeValue = 0;
-            return true;
-        }
-        public static double[] GearFuseK = { 1, 0.8, 0.35 };   // 11-20 재료 등급별 합성 확률 배수 (일반 · 희귀 · 영웅 → 윗등급)
-        public double GearFusionChance(int rarity, int count) => rarity >= 3 || count < 3 || count > 5 ? 0 : Math.Min(1, (count == 3 ? .4 : count == 4 ? .7 : 1) * GearFuseK[Math.Max(0, rarity)] + .1 * S.gearFusionFails[rarity]);
-        public GearItem GearFuse(params int[] ids)
-        {
-            if (!GearWorkshopOpen || ids == null || ids.Length < 3 || ids.Length > 5 || S.gearReforgeId != 0) return null;
-            var seen = new HashSet<int>(); int rarity = -1, kind = -1, group = -1; bool same = true;
-            foreach (int id in ids)
-            {
-                var item = GearById(id);
-                if (item == null || item.locked || !seen.Add(id) || Array.IndexOf(S.gearEquipped, id) >= 0 || item.rarity >= 3 || rarity >= 0 && item.rarity != rarity) return null;
-                rarity = item.rarity; int itemGroup = item.kind < 6 ? 0 : item.kind < 13 ? 1 : item.kind - 11;
-                if (group >= 0 && group != itemGroup) same = false; group = itemGroup; kind = item.kind;
-            }
-            bool success = GearRand() < GearFusionChance(rarity, ids.Length);
-            foreach (int id in ids) S.gear.Remove(GearById(id));
-            S.gearFusionFails[rarity] = success ? 0 : S.gearFusionFails[rarity] + 1;
-            int resultKind = same ? group == 0 ? GearRandom(6) : group == 1 ? GearSubFirst + GearRandom(7) : group + 11 : GearRandom(GearNames.Length);
-            var result = GearCreate(resultKind, rarity + (success ? 1 : 0)); GearReceive(result);
-            Audit("gear_fuse", 0, rarity.ToString());
-            return result;
-        }
-        public double GearScrapValue(GearItem item) => item == null ? 0 : GearCashBase * (0.05 + 0.04 * item.rarity) * (0.7 + 0.03 * item.level);
-        public double GearSalvage(params int[] ids)
-        {
-            if (!GearWorkshopOpen || ids == null || S.gearReforgeId != 0) return 0;
-            var seen = new HashSet<int>(); double money = 0;
+            if (!GearWorkshopOpen || ids == null || ids.Length == 0) return 0;
+            var seen = new HashSet<int>(); int mat = 0;
             foreach (int id in ids)
             {
                 var item = GearById(id);
                 if (item == null || item.locked || Array.IndexOf(S.gearEquipped, id) >= 0 || !seen.Add(id)) return 0;
-                money += GearScrapValue(item);
+                mat += GearMatOf(item);
             }
             foreach (int id in ids) S.gear.Remove(GearById(id));
-            S.cash += money; Audit("gear_salvage", money, ids.Length.ToString());
-            return money;
+            S.gearMat += mat; Audit("gear_salvage", 0, ids.Length + "/" + mat);
+            return mat;
+        }
+        /// <summary>같은 칸 종류에 낀 것이 있고 그것보다 약한지 (낀 것이 없으면 비교할 게 없어 false)</summary>
+        public bool GearWeakerThanWorn(GearItem item)
+        {
+            if (item == null || Array.IndexOf(S.gearEquipped, item.id) >= 0) return false;
+            if (item.kind < GearSubFirst) return GearMain != null && GearMainPowerOf(item) < GearMainPower - 1e-9;
+            var worn = item.kind >= GearPartFirst ? GearAt(item.kind - 9) : GearSub(GearSubWeapon[item.kind - GearSubFirst]);
+            return worn != null && GearScore(item) < GearScore(worn) - 1e-9;
+        }
+        /// <summary>한 번에 분해 대상 — 안 끼고 안 잠그고 같은 칸에 낀 것보다 약한 것 (개수 · 재료)</summary>
+        public List<GearItem> GearBulkList()
+        {
+            var list = new List<GearItem>();
+            foreach (var item in S.gear) if (!item.locked && GearWeakerThanWorn(item)) list.Add(item);
+            return list;
+        }
+        public int GearBulkMat(List<GearItem> list) { int m = 0; foreach (var item in list) m += GearMatOf(item); return m; }
+        public int GearSalvageBulk()
+        {
+            var list = GearBulkList(); if (list.Count == 0) return 0;
+            var ids = new int[list.Count]; for (int i = 0; i < ids.Length; i++) ids[i] = list[i].id;
+            return GearSalvage(ids);
         }
         public bool GearOpenChoice()
         {

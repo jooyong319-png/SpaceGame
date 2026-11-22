@@ -35,13 +35,6 @@ namespace SalvageRun.Orbit
             string ct = "<size=15><b>" + Col(HInk, Loc.T("보관함")) + "</b></size>  <size=13>" + Col(GDim, sim.GearStoredCount + " / " + SweepSim.GearCapacity) + "</size>";
             float ctw = skL.CalcSize(new GUIContent(ct)).x;
             Lbl(new Rect(gx + 2, y, ctw + 8, 24), ct, skLM);
-            float headR = gx + 4 + ctw + 12;
-            if (sim.S.gearInbox.Count > 0 && GearWorkshop)
-            {
-                string it = Col(HAmber, string.Format(Loc.T("대기 {0}"), sim.S.gearInbox.Count) + " ▸"); float iw = skL.CalcSize(new GUIContent(it)).x + 16;
-                var ib = new Rect(headR, y + 1, iw, 22); SkRect(ib, new Color(0.18f, 0.13f, 0.06f), SkAmber, 1); Lbl(ib, it, skC); headR += iw + 8;
-                if (!modal && Bt(ib, GUIContent.none, GUIStyle.none)) GSetMode(6);
-            }
             float bx = gx + gw;
             bool Mini(string t, bool on)
             {
@@ -51,17 +44,30 @@ namespace SalvageRun.Orbit
                 Lbl(b, "<size=13>" + Col(on ? HRed : hv ? HInk : GDim, t) + "</size>", skC);
                 return !modal && Bt(b, GUIContent.none, GUIStyle.none);
             }
-            if (GearWorkshop && Mini(gearMulti ? Loc.T("선택 끝") : Loc.T("여러 개 분해"), gearMulti)) { gearMulti = !gearMulti; gearMarks.Clear(); OrbitSfx.Play("tick", 0.45f); }
+            gBulkIds.Clear();
+            if (GearWorkshop)
+            {   // 안 쓰는 것 한 번에 분해 — 같은 칸에 낀 것보다 약한 것 · 두 번 눌러야 (첫 누름은 「N개 분해 · 재료 +M」 확인 줄)
+                var bulk = sim.GearBulkList(); bool armed = Time.unscaledTime - gBulkArmT < 3f && bulk.Count > 0; int bm = sim.GearBulkMat(bulk);
+                string bt = armed ? string.Format(Loc.T("{0}개 분해 · 재료 +{1}"), bulk.Count, bm) : bulk.Count > 0 ? Loc.T("안 쓰는 것 한 번에 분해") : Loc.T("분해할 것 없음");
+                if (armed) foreach (var bi in bulk) gBulkIds.Add(bi.id);   // 사라질 칸에 붉은 테
+                if (Mini(bt, armed) && bulk.Count > 0)
+                {
+                    if (!armed) { gBulkArmT = Time.unscaledTime; OrbitSfx.Play("tick", 0.45f); }
+                    else
+                    {
+                        int got = sim.GearSalvageBulk(); gBulkArmT = -9;
+                        if (got > 0) { GFlyMat(got, new Vector2(bx, y + 12)); OrbitSfx.Play("buy", 0.8f); GSave(); } else GToast(Loc.T("분해 불가"));
+                    }
+                }
+            }
             if (Mini(gearSort == 0 ? Loc.T("새것순") : Loc.T("등급순"), false)) { gearSort = 1 - gearSort; OrbitSfx.Play("tick", 0.45f); }
             y += 32;
             // 격자 — 최대 칸 수가 한 번에 (빈 칸도 그림)
             var gr = new Rect(gx, y, gw, body.yMax - y - 22);
             gr = gGridR = GGridFit(gr, gList, SweepSim.GearCapacity, 10, modal, (it, cr) =>
             {
-                bool sel = !gearMulti && it.id == gearSel, dim = gearMulti && it.locked, mark = gearMulti && gearMarks.Contains(it.id);
-                GItemCell(cr, it, sel, dim, mark);
+                GItemCell(cr, it, it.id == gearSel, false); if (gBulkIds.Contains(it.id)) Frame(cr, BlRed, 1);
             });
-            if (!gearMulti)
             {   // 범례 한 줄 — 칸의 ▲ · 점 뜻 · 목록에 표시가 있을 때만 (격자 아래)
                 bool anyUp = false, anyNew = false;
                 foreach (var it in gList) { if (!anyUp && sim.GearUpgradeOver(it) > 1e-4) anyUp = true; if (!anyNew && it.isNew) anyNew = true; if (anyUp && anyNew) break; }
@@ -85,7 +91,7 @@ namespace SalvageRun.Orbit
             if (now - gTipT0 < 0.35f) return;
             string name = GName(it);
             bool cell = gTipR.height < 64, cut = cell || skC.CalcSize(new GUIContent("<size=10>" + name + "</size>")).x > gTipR.width - 6;   // 작은 칸(한 페이지 보관함)은 이름 · 숫자가 칸에 없어 늘 보임
-            bool inv = gearMode == 0 && !gearMulti, up = inv && sim.GearUpgradeOver(it) > 1e-4, nw = inv && it.isNew;
+            bool inv = gearMode == 0, up = inv && sim.GearUpgradeOver(it) > 1e-4, nw = inv && it.isNew;
             if (!cut && !up && !nw) return;
             string t = "<size=13><b>" + Col(HInk, name) + "</b>" + (cell ? "   " + Col(RarHex(it.rarity), GRar(it.rarity)) + " " + Col(GDim, GPowLabel(it)) + " " + "<b>" + Col(RarHex(it.rarity), GPowNum(it)) + "</b>" + (it.enhance > 0 ? " " + Col(HGold, "+" + it.enhance) : "") : "") + (up ? "   " + Col(UpHex.TrimStart('#'), "▲ " + Loc.T("더 셈")) : "") + (nw ? "   " + Col(HGold, "● " + Loc.T("새 장비")) : "") + "</size>";
             float w = skL.CalcSize(new GUIContent(t)).x + 20, h = 26;

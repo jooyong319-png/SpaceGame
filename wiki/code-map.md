@@ -24,7 +24,7 @@ tools/pacing/          봇 시험 (dotnet) — 규칙만 돌려 2시간 흐름 �
 | 고치고 싶은 것 | 규칙 · 숫자 (Sim) | 화면 |
 |---|---|---|
 | 우주선 할부 6장 (금액 · 기한 · 지분) | `SweepSim.BillData.cs` (Bills 표) · `SweepSim.Bills.cs` (납부 · 파산) · `SweepSim.Pay.cs` | `SweepHudBills.cs` · `SweepHudPayHold.cs`(Space 꾹) · `SweepHudRepay.cs` · `SweepHudRadio.cs`(윤 대리 무전) |
-| 장비 (뽑기 · 강화 · 합성 · 위력) | `SweepSim.Gear.cs` (GearLevelK 등 손잡이 맨 위) · `SweepSim.Legacy.cs`(옛 저장 변환) | `SweepHudGear*.cs` 10개 · `SweepHudGacha.cs`(보급 상자) |
+| 장비 (뽑기 · 강화 · 분해 재료 · 위력) | `SweepSim.Gear.cs` (GearLevelK 등 손잡이 맨 위) · `SweepSim.Legacy.cs`(옛 저장 변환) | `SweepHudGear*.cs` 9개 · `SweepHudGacha.cs`(보급 상자) |
 | 주포 · 형태 | `SweepSim.MainGun.cs` · `SweepSim.Forms.cs` · `SweepSim.LaserShip.cs` | `SweepGameFxWeapon.cs` · `SweepGameLaser.cs` · `SweepGameLate.cs` |
 | 보조 · 특수 무기 | 아래 「Sim 무기」 표 · 발동 확률 `SweepSim.cs` (ProcBase · ProcK) | `SweepGameNewWeapons.cs` · `SweepGameFxStrange.cs` · `SweepGameFxBurst.cs` |
 | 관문 (체력 · 보스 패턴) | `SweepSim.Gate.cs` (CampaignGateHp) · `SweepGateBoss.cs` | `SweepHudBoss.cs`(HP 바) · `SweepGameFxFin.cs` |
@@ -114,9 +114,8 @@ tools/pacing/          봇 시험 (dotnet) — 규칙만 돌려 2시간 흐름 �
 - `SweepHudGearDetail.cs` — 오른쪽 카드 (낀 것과 비교 ▲▼) · 단추
 - `SweepHudGearInfo.cs` — 이름 · 등급 · 위력 숫자 · 알림
 - `SweepHudGearArt.cs` — 아이콘 · 테두리 그림
-- `SweepHudGearDrag.cs` — 끌어다 놓기 (끼기 · 빼기 · 합성 재료)
-- `SweepHudGearForge.cs` — 강화 · 돌파 · 재련 · 합성 창
-- `SweepHudGearSalvage.cs` — 보관함 가득 찼을 때 (분해 · 포기)
+- `SweepHudGearDrag.cs` — 끌어다 놓기 (끼기 · 빼기)
+- `SweepHudGearForge.cs` — 강화 창 (돈 + 재료 · 실패 없음)
 - (같은 묶음) `SweepHudGacha.cs` — 보급 상자 뽑기 · 천장 게이지
 
 ---
@@ -154,7 +153,7 @@ tools/pacing/          봇 시험 (dotnet) — 규칙만 돌려 2시간 흐름 �
 - `SweepSim.Cards.cs` — 스킬 창 카드 84장 ↔ 트리 칸 연결
 - `SweepSim.Skills2.cs` — 뒤 행성 성장 칸
 - `SweepSim.Builds.cs` — 계열 6개 (3 · 6 · 9점 보너스)
-- `SweepSim.Gear.cs` — 장비 전부 (뽑기 · 강화 · 합성 · 위력 · 손잡이 숫자)
+- `SweepSim.Gear.cs` — 장비 전부 (뽑기 · 강화 · 분해 재료 · 한 번에 분해 · 가득 차면 자동 분해 · 위력 · 손잡이 숫자)
 - `SweepSim.Legacy.cs` — 장비 개편 전 저장 → 장비로 바꾸기
 - `SweepSim.Shop.cs` — 떠돌이 상인
 - `SweepSim.Expedition.cs` — 원정 작업

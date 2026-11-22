@@ -91,7 +91,7 @@ namespace SalvageRun.Orbit
             return best;
         }
         void GToast(string s) { gToast = s; gToastT = Time.unscaledTime; OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); }
-        void GFlyMoney(double v, Vector2 from) { if (v >= 1) gFly.Add(("+" + KNum.ShortDec(v), from, Time.unscaledTime)); }
+        void GFlyMat(int v, Vector2 from) { if (v >= 1) gFly.Add(("+" + v, from, Time.unscaledTime)); }
         void GSave() { try { game.Save(); } catch (System.Exception ex) { Debug.LogWarning("Gear save failed: " + ex); GToast(Loc.T("저장 실패")); } }
         void GSaveWarning()
         {

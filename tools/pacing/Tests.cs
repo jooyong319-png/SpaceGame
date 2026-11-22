@@ -141,8 +141,8 @@ static class Tests
                         case 5: sim.PayPart(sim.S.cash * rng.NextDouble()); break;
                         case 6: sim.RepayDebt(); break;
                         case 7: sim.PayPart(sim.S.cash * rng.NextDouble()); break;
-                        case 8: sim.GearDraw(1); if (sim.S.gear.Count > 0) sim.GearEquip(sim.S.gear[rng.Next(sim.S.gear.Count)].id, rng.Next(9)); break;
-                        case 9: sim.GearDraw(5); break;
+                        case 8: sim.GearDraw(); if (sim.S.gear.Count > 0) sim.GearEquip(sim.S.gear[rng.Next(sim.S.gear.Count)].id, rng.Next(9)); break;
+                        case 9: sim.GearDraw(); break;
                         case 10: sim.SetOrbit(rng.Next(SweepSim.Orbits.Length)); break;
                         case 11: if (sim.CanBankrupt && rng.NextDouble() < .3) sim.Bankrupt(); break;
                     }

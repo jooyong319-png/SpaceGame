@@ -85,7 +85,6 @@ static class PacingPolicy
     }
     public static void GearManage(SweepSim s)
     {
-        while (s.GearStoredCount < SweepSim.GearCapacity && s.S.gearInbox.Count > 0) s.GearClaimInbox(s.S.gearInbox[0].id);
         s.GearOpenChoice();
         if (s.S.gearChoices.Count > 0)
         {
@@ -118,35 +117,22 @@ static class PacingPolicy
             if (best != null && best != current) { if (DbgGear) Console.WriteLine($"EQUIP	{s.M.playSeconds / 60:0.0}	칸 {slot}	{SweepSim.GearNames[best.kind]}	등급 {best.rarity}	레벨 {best.level}	강화 {best.enhance}	전 {current?.rarity}+{current?.enhance}"); s.GearEquip(best.id, slot); }
         }
         if (!s.GearWorkshopOpen) return;
-        var material = new System.Collections.Generic.List<int>();
-        for (int rar = 0; rar <= GearFuseMax; rar++)   // 일반 · 희귀 · 영웅 장비를 각각 다섯 개씩 합성한다.
-        {
-            material.Clear();
-            foreach (var item in s.S.gear) if (item.rarity == rar && !item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0) material.Add(item.id);
-            while (material.Count >= 5) { var fz = s.GearFuse(material.GetRange(0, 5).ToArray()); material.RemoveRange(0, 5); if (fz != null && DbgGear) Console.WriteLine($"FUSE	{s.M.playSeconds / 60:0.0}	재료 {rar}	결과 {fz.rarity} {SweepSim.GearNames[fz.kind]}"); }
-        }
-        if (s.S.gear.Count > 35)
-        {
-            var scrap = new System.Collections.Generic.List<int>();
-            foreach (var item in s.S.gear) if (!item.locked && Array.IndexOf(s.S.gearEquipped, item.id) < 0 && item.rarity <= 1) scrap.Add(item.id);
-            if (scrap.Count > 0) ScrapMoney += s.GearSalvage(scrap.ToArray());
-        }
+        ScrapMat += s.GearSalvageBulk();   // 11-23 사람처럼 「안 쓰는 것 한 번에 분해」 (같은 칸에 낀 것보다 약한 것 → 재료)
     }
     static readonly bool DbgGear = Environment.GetEnvironmentVariable("DBG") == "gear";   // 장비 줄 출력 (DBG=gear)
     static bool SlotClosed(SweepSim s, int slot) => slot >= 1 && slot <= 3 && slot > s.WeaponMax;   // 아직 안 열린 보조 무기 칸
-    public static double ScrapMoney;   // 11-20 봇이 분해로 받은 돈 합 (측정용)
+    public static long ScrapMat;   // 11-23 봇이 분해로 받은 재료 합 (측정용)
     public static double GearBudget = .30;   // 11-20 한 번 정비에 강화로 쓰는 돈 몫 (GEARK 넷째 값)
     public static void GearBuy(SweepSim s)
     {
         if (!s.GearWorkshopOpen || s.M.cleanReady) return;
-        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft * .2);
+        double box = s.GearBoxPrice, keep = Math.Max(0, s.BillLeft * .2);
         if (s.S.runs > 0 && s.S.runs % 2 == 0 && s.S.cash > keep + box * 2)
         {
-            s.GearDraw(1); GearManage(s);
+            s.GearDraw(); GearManage(s);
         }
-        if (GearBox5 > 0 && s.S.cash - keep > s.GearBoxPrice(5) * GearBox5) { s.GearDraw(5); GearManage(s); }   // 11-20 남는 돈이 5회 상자 값의 GearBox5 배를 넘으면 5회 (사람은 넉넉하면 묶음을 뽑는다)
         double budget = Math.Min(s.S.cash * GearBudget, Math.Max(0, s.S.cash - keep));
-        // 낮은 강화 단계부터 장비를 고르게 강화한다.
+        // 낮은 강화 단계부터 장비를 고르게 강화한다 (돈 + 재료 · 실패 없음).
         for (int tries = 0; tries < GearTries; tries++)
         {
             GearItem pick = null; double pickKey = double.MaxValue;
@@ -154,24 +140,14 @@ static class PacingPolicy
             {
                 if (SlotClosed(s, slot)) continue;
                 var item = s.GearAt(slot); if (item == null || item.enhance >= 10) continue;
-                double price = s.GearEnhancePrice(item); if (price <= 0 || price > budget) continue;
+                double price = s.GearEnhancePrice(item); if (price <= 0 || price > budget || s.S.gearMat < s.GearEnhanceMat(item)) continue;
                 double k = item.enhance - (slot == 0 ? GearMainLead : slot >= 4 ? -GearPartLag : 0) + price / Math.Max(1, budget) * .01;
                 if (k < pickKey) { pickKey = k; pick = item; }
             }
             if (pick == null) break;
             budget -= s.GearEnhancePrice(pick); s.GearEnhance(pick.id);
         }
-        for (int slot = 0; slot < 9; slot++)
-        {
-            var item = s.GearAt(slot); if (item == null) continue;
-            double breakthrough = s.GearBreakPrice(item);
-            double spare = Math.Max(0, s.S.cash - keep);
-            if (breakthrough > 0 && breakthrough <= spare && s.GearBreakthrough(item.id)) { if (DbgGear) Console.WriteLine($"BREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	등급 {item.rarity}"); }
-            else if (breakthrough > 0 && DbgGear) Console.WriteLine($"NOBREAK	{s.M.playSeconds / 60:0.0}	칸 {slot}	값 {breakthrough:0.#e+0}	여유 {spare:0.#e+0}	돈 {s.S.cash:0.#e+0}");
-        }
     }
-    public static double GearBox5 = EnvD("GEARBOX5", 0);
-    public static int GearFuseMax = (int)EnvD("GEARFUSE", 2);
     public static int GearTries = (int)EnvD("GEARTRIES", 8);   // 한 번 정비할 때 시도할 강화 횟수.
     public static double GearMainLead = EnvD("GEARLEAD", 8), GearPartLag = EnvD("GEARLAG", 1);
 }

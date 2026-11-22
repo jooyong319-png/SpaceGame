@@ -46,18 +46,16 @@ static class SaveRoundChecks
     {
         string tag = overdue ? "저장 왕복(연체)" : "저장 왕복";
         var s = GearEdgeChecks.Open(960, 5, 1e7);
-        var main = GearEdgeChecks.Give(s, 5, 2, 6); main.enhance = 10; s.GearBreakthrough(main.id); main.enhance = 4; s.GearEquip(main.id, 0, false);
+        var main = GearEdgeChecks.Give(s, 5, 2, 6); main.breakPower = 1.44; main.enhance = 4; s.GearEquip(main.id, 0, false);   // 옛 저장의 돌파 위력 1.44
         int[] subs = { 6, 9, 12 }; for (int i = 0; i < 3; i++) { var g = GearEdgeChecks.Give(s, subs[i], i + 1, 4 + i); g.enhance = 3 * i; s.GearEquip(g.id, i + 1, false); }
         for (int p = 0; p < 5; p++) { var g = GearEdgeChecks.Give(s, SweepSim.GearPartFirst + p, p % 4, 2 + p); g.enhance = p; s.GearEquip(g.id, p + 4, false); }
-        s.GearDraw(10);
+        for (int i = 0; i < 10; i++) s.GearDraw();
+        s.S.gearMat = 37;
         var locked = GearEdgeChecks.Give(s, 8, 2, 7); s.GearLock(locked.id, true); locked.isNew = false;
         GearEdgeChecks.Give(s, 15, 3, 15).isNew = true;
-        s.S.gearInbox.Add(s.GearCreate(16, 1, 3)); s.S.gearInbox.Add(s.GearCreate(1, 0, 2));
         for (int i = 0; i < 3; i++) s.S.gearChoices.Add(s.GearCreate(7 + i, 1));
         s.S.gearDrops.Add(s.GearCreate(14, 2, 9));
         s.S.gearFusionFails = new[] { 2, 1, 3 }; s.S.gearNoRare = 4; s.S.gearNoHero = 17; s.S.gearNoLegend = 63; s.S.gearDropMiss = 5; s.S.gearMerchantUsed = true; s.S.gearChoiceAt = 2;
-        var reforge = s.S.gear.First(g => g.lines.Count >= 2 && Array.IndexOf(s.S.gearEquipped, g.id) < 0);
-        if (s.GearReforgePreview(reforge.id, 1) == null) fail(tag + ": 재련 준비");
         s.S.bill = 3; s.S.billAmount = -1; s.PayPart(Math.Floor(s.BillFull * .37)); s.S.billDue = overdue ? 0 : 7; s.S.overdue = overdue; s.S.overRuns = overdue ? 2 : 0;
         s.S.loanN = 2; s.S.debt = 12345; s.S.creditPending = 41.5; s.S.cash = 123456.789;
 
@@ -77,7 +75,7 @@ static class SaveRoundChecks
         if (ids.Distinct().Count() != ids.Count || ids.Max() >= c.S.gearNextId) fail(tag + ": 고유 번호 겹침 · 다음 번호");
         var fresh = c.GearCreate(13, 0);
         if (ids.Contains(fresh.id)) fail(tag + ": 불러온 뒤 새 장비 번호가 겹침");
-        if (!c.GearReforgeResolve(false) || c.GearById(reforge.id).lines[1].value != reforge.lines[1].value) fail(tag + ": 불러온 뒤 재련 옛 값");
+        if (c.S.gearMat != 37 || c.S.gearInbox.Count != 0) fail(tag + ": 재료 · 비운 대기함");
     }
 
     // ── 가짜 극단 옛 저장 (gearV 0) — 돈 0 · 보조 7종(+분열탄) 다 삼 · 전용 칸 끝까지 · 레이저 각성 · 부품 다섯 다 낌

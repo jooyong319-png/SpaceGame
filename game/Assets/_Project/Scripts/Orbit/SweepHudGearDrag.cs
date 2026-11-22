@@ -3,16 +3,16 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 끌어다 놓기 · 누르기 — 끼기 · 빼기 · 합성 재료
+    // 🎒 끌어다 놓기 · 누르기 — 끼기 · 빼기
     public partial class SweepHud
     {
-        /// <summary>끌기 · 놓기 · 누르기 — 칸 위에 놓으면 끼기 · 보관함에 놓으면 빼기 · 합성 틀에 놓으면 재료 · 안 끌었으면 누르기</summary>
+        /// <summary>끌기 · 놓기 · 누르기 — 칸 위에 놓으면 끼기 · 보관함에 놓으면 빼기 · 안 끌었으면 누르기</summary>
         void GDragDraw(Event ev)
         {
             if (Et == EventType.MouseDown && ev.button == 0 && gearMode == 0 && !ModalUp && gDownId == 0)
                 for (int s = 0; s < 9; s++) if (gSlotR[s].width > 0 && gSlotR[s].Contains(Mp) && sim.GearAt(s) != null) { gDownId = sim.GearAt(s).id; gDownPos = Mp; gDownSlot = true; ev.Use(); break; }
-            if (gDownId != 0 && Et == EventType.MouseDrag && gDragId == 0 && (Mp - gDownPos).sqrMagnitude > 36 && !gearMulti && (gearMode == 0 || gearMode == 3))
-            { var di = sim.GearById(gDownId); if (di != null && (gearMode == 0 || FuseCanAdd(di))) gDragId = gDownId; }
+            if (gDownId != 0 && Et == EventType.MouseDrag && gDragId == 0 && (Mp - gDownPos).sqrMagnitude > 36 && gearMode == 0)
+                gDragId = gDownId;
             if (gDownId != 0 && EtRaw == EventType.MouseUp)
             {
                 var it = sim.GearById(gDownId); int dragged = gDragId; gDownId = gDragId = 0;
@@ -26,13 +26,11 @@ namespace SalvageRun.Orbit
             if (gDragId != 0)
             {
                 var it = sim.GearById(gDragId); if (it == null) { gDragId = 0; return; }
-                if (gearMode == 0) GItemCell(new Rect(Mp.x - 22, Mp.y - 22, 44, 44), it, false, false, false, true, 0.85f);   // 한 페이지 보관함 칸 크기 그대로
-                else GItemTile(new Rect(Mp.x - 40, Mp.y - 44, 80, 88), it, false, false, null, false, true, 0.85f);
+                GItemCell(new Rect(Mp.x - 22, Mp.y - 22, 44, 44), it, false, false, true, 0.85f);   // 한 페이지 보관함 칸 크기 그대로
             }
         }
         void GDrop(GearItem it, Vector2 mp)
         {
-            if (gearMode == 3) { if (gFuseDropR.Contains(mp)) FuseAdd(it); return; }
             for (int s = 0; s < 9; s++)
                 if (gSlotR[s].width > 0 && gSlotR[s].Contains(mp))
                 {
@@ -58,13 +56,9 @@ namespace SalvageRun.Orbit
         {
             if (gearMode == 0)
             {
-                if (gearMulti) { if (fromSlot || it.locked || GEquipped(it)) { GToast(Loc.T("낀 장비 · 잠금 장비 제외")); return; } if (!gearMarks.Remove(it.id)) gearMarks.Add(it.id); OrbitSfx.Play("tick", 0.35f); return; }
                 if (gearSel != it.id) gearCarry = true; gearSel = it.id; if (it.isNew) sim.GearSeen(it.id); OrbitSfx.Play("tick", 0.35f); return;
             }
-            if (gearMode == 6) { if (it.locked || GEquipped(it)) { GToast(Loc.T("낀 장비 · 잠금 장비 제외")); return; } if (!gearMarks.Remove(it.id)) gearMarks.Add(it.id); OrbitSfx.Play("tick", 0.35f); return; }
-            if (gearMode == 3) { if (fuseIds.Contains(it.id)) fuseIds.Remove(it.id); else FuseAdd(it); return; }
-            if (gearMode == 2 && it.lines.Count == 0) { GToast(Loc.T("효과 줄 없음")); return; }
-            if (gearMode == 1 || gearMode == 2) { if (rfPhase != 0) return; gearSel = it.id; rfLine = -1; gfxKind = null; if (it.isNew) sim.GearSeen(it.id); OrbitSfx.Play("tick", 0.35f); }
+            if (gearMode == 1) { gearSel = it.id; gfxKind = null; if (it.isNew) sim.GearSeen(it.id); OrbitSfx.Play("tick", 0.35f); }
         }
     }
 }

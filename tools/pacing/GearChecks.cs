@@ -24,47 +24,33 @@ static class GearChecks
         var engine = a.GearCreate(13, 0, 1); a.GearReceive(engine); a.GearEquip(engine.id, 4);
         double engineBase = a.Part("dmg"); engine.enhance = 10;
         if (engineBase <= 0 || a.Part("dmg") <= engineBase) fail("일반 부품 기본 위력·강화");
-        a.S.cash = 1e9;
-        double prior = a.S.cash; var state = a.GearEnhance(sub.id);
-        if (!state.HasValue || a.S.cash >= prior) fail("강화 비용");
+        a.S.cash = 1e9; a.S.gearMat = 0;
+        if (a.GearEnhance(sub.id) || sub.enhance != 0) fail("재료 없이 강화");
+        a.S.gearMat = 5; double prior = a.S.cash;
+        if (!a.GearEnhance(sub.id) || sub.enhance != 1 || a.S.cash >= prior || a.S.gearMat != 4) fail("강화 비용 (돈 + 재료 1) · 실패 없음");
         sub.enhance = 10;
-        if (a.GearBreakthrough(sub.id) || sub.rarity != 3 || sub.enhance != 10) fail("전설 돌파 제한");
-        var rare = a.GearCreate(7, 1); a.GearReceive(rare); rare.enhance = 10;
-        double beforeBreak = a.GearBase(rare);
-        if (!a.GearBreakthrough(rare.id) || rare.rarity != 2 || rare.enhance != 0 || rare.lines.Count != 2 || a.GearBase(rare) + 1e-9 < beforeBreak) fail("돌파 결과·위력 유지");
-        var preview = a.GearReforgePreview(rare.id, 0);
-        if (preview == null) fail("재련 미리보기");
-        double old = rare.lines[0].value;
-        if (!a.GearReforgeResolve(false) || rare.lines[0].value != old) fail("재련 옛 값 유지");
-        var inputs = new List<int>(); for (int i = 0; i < 5; i++) { var item = a.GearCreate(13, 0); a.GearReceive(item); inputs.Add(item.id); }
-        if (a.GearFusionChance(0, 3) != .4 || a.GearFusionChance(0, 4) != .7 || a.GearFusionChance(0, 5) != 1) fail("합성 기본 확률");
-        a.S.gearFusionFails[0] = 2;
-        if (Math.Abs(a.GearFusionChance(0, 3) - .6) > 1e-9) fail("합성 실패 누적");
-        a.S.gearFusionFails[0] = 0;
-        var fused = a.GearFuse(inputs.ToArray());
-        if (fused == null || fused.rarity != 1 || fused.kind != 13) fail("5개 확정 합성");
+        if (a.GearEnhance(sub.id) || sub.rarity != 3 || sub.enhance != 10 || a.GearEnhancePrice(sub) != 0) fail("+10 에서 강화 막힘 · 돌파 없음");
+        var rare = a.GearCreate(7, 1); a.GearReceive(rare); rare.enhance = 10; rare.breakPower = 1.5;
+        double oldPower = a.GearBase(rare);
+        var fused = a.GearCreate(13, 1); a.GearReceive(fused);
         a.GearLock(fused.id, true);
         if (a.GearSalvage(fused.id) != 0) fail("잠금 분해");
-        a.GearLock(fused.id, false);
-        if (a.GearSalvage(fused.id) <= 0) fail("분해 돈");
-        var five = a.GearDraw(5);
-        if (five == null || !five.Exists(x => x.rarity >= 1)) fail("5회 희귀 보장");
-        var ten = a.GearDraw(10);
-        if (ten == null || !ten.Exists(x => x.rarity >= 2)) fail("10회 영웅 보장");
+        a.GearLock(fused.id, false); a.S.gearMat = 0; double cashBefore = a.S.cash;
+        if (a.GearSalvage(fused.id) != SweepSim.GearMatByRarity[1] || a.S.gearMat != 3 || a.S.cash != cashBefore) fail("분해 재료 (돈 아님)");
         a.S.gearNoHero = 29;
-        var heroPity = a.GearDraw(1);
-        if (heroPity == null || heroPity[0].rarity < 2) fail("영웅 천장");
+        var heroPity = a.GearDraw();
+        if (heroPity == null || heroPity.rarity < 2) fail("영웅 천장");
         a.S.gearNoLegend = 99;
-        if (SweepSim.GearLegendFrom > a.Frontier) { var early = a.GearDraw(1); if (early == null || early[0].rarity == 3 || a.S.gearNoLegend < 99) fail("전설 개방 행성 전 · 천장은 쌓임"); }   // 11-20 무작위 전설은 GearLegendFrom 행성부터
+        if (SweepSim.GearLegendFrom > a.Frontier) { var early = a.GearDraw(); if (early == null || early.rarity == 3 || a.S.gearNoLegend < 99) fail("전설 개방 행성 전 · 천장은 쌓임"); }   // 11-20 무작위 전설은 GearLegendFrom 행성부터
         int legendFrom = SweepSim.GearLegendFrom; SweepSim.GearLegendFrom = 0;
-        var pity = a.GearDraw(1);
+        var pity = a.GearDraw();
         SweepSim.GearLegendFrom = legendFrom;
-        if (pity == null || pity[0].rarity != 3) fail("전설 천장");
+        if (pity == null || pity.rarity != 3) fail("전설 천장");
         var json = JsonSerializer.Serialize(a.S, new JsonSerializerOptions { IncludeFields = true });
         var restored = JsonSerializer.Deserialize<SweepState>(json, new JsonSerializerOptions { IncludeFields = true });
-        restored.gearNextId = 1; restored.gearInbox.Add(new GearItem { id = 900, kind = 13, level = 1 });
+        restored.gearNextId = 1; restored.gearInbox.Add(new GearItem { id = 900, kind = 13, level = 1 });   // 옛 대기함 장비는 불러올 때 보관함으로
         var b = new SweepSim(restored, a.M, 714);
-        if (b.S.gear.Count != a.S.gear.Count || b.GearMain?.id != a.GearMain?.id || b.S.gearV != 1 || b.S.gearNextId <= 900 || Math.Abs(b.GearBase(b.GearById(rare.id)) - a.GearBase(rare)) > 1e-9) fail("장비 저장 복원·돌파 위력·고유 번호");
+        if (b.S.gear.Count != a.S.gear.Count + 1 || b.S.gearInbox.Count != 0 || b.GearMain?.id != a.GearMain?.id || b.S.gearV != 1 || b.S.gearNextId <= 900 || Math.Abs(b.GearBase(b.GearById(rare.id)) - oldPower) > 1e-9) fail("장비 저장 복원·옛 돌파 위력·대기함 정리·고유 번호");
         var oldState = new SweepState(); oldState.planets |= 1 << SweepSim.OrbitOrder[1]; oldState.lv[SweepSim.NodeAt("w_orb")] = 1; oldState.lv[SweepSim.NodeAt("w_orb_u")] = 1;
         var migrated = new SweepSim(oldState, null, 515);
         int count = migrated.S.gear.Count; var again = new SweepSim(migrated.S, migrated.M, 515);
@@ -74,7 +60,7 @@ static class GearChecks
         crowdedState.gearNextId = SweepSim.GearCapacity + 1;
         for (int i = 0; i < 4; i++) crowdedState.lv[SweepSim.NodeAt(SweepSim.WeaponNode[SweepSim.GearSubWeapon[i]])] = 1;
         var crowded = new SweepSim(crowdedState, null, 515);
-        if (crowded.WeaponMax != 1 || crowded.GearAt(1)?.kind != 6 || crowded.GearAt(2) != null || crowded.GearStoredCount != SweepSim.GearCapacity || crowded.S.gearInbox.Count != 3 || crowded.S.gearInbox[0].kind != 7) fail("옛 보조 현재 칸·가득 찬 보관함 대기");
+        if (crowded.WeaponMax != 1 || crowded.GearAt(1)?.kind != 6 || crowded.GearAt(2) != null || crowded.GearStoredCount != SweepSim.GearCapacity || crowded.S.gearInbox.Count != 0 || crowded.S.gearMat != 3) fail("옛 보조 현재 칸·가득 찬 보관함은 약한 것 자동 분해");
         var formState = new SweepState(); formState.cash = 50;
         formState.lv[SweepSim.NodeAt("f_frost")] = 1; formState.lv[SweepSim.NodeAt("ff_a")] = 3;
         formState.lv[SweepSim.NodeAt("ff_b")] = 1; formState.lv[SweepSim.NodeAt("ff_c")] = 1; formState.lv[SweepSim.NodeAt("ff_x")] = 1;
@@ -141,11 +127,9 @@ static class GearChecks
         if (SweepSim.GearLineText(7, new GearLine { key = "chain", value = 2 }) != SweepSim.GearLineName(7, "chain") + " +2" || !SweepSim.GearLineText(6, new GearLine { key = "dmg", value = .12 }).EndsWith("+12%")) fail("효과 줄 글");
         var unseen = c.GearCreate(15, 0); c.GearReceive(unseen);
         if (c.GearNewCount <= 0) fail("새것 수"); c.GearSeen(unseen.id); if (unseen.isNew) fail("새것 끄기");
-        var waiting = c.GearCreate(14, 0); c.S.gearInbox.Add(waiting);
-        if (!c.GearDiscardInbox(waiting.id) || c.GearDiscardInbox(waiting.id) || c.S.gearInbox.Contains(waiting)) fail("대기함 포기");
         var combatA = new SweepSim(null, null, 620); var combatB = new SweepSim(null, null, 620);
         combatA.S.planets |= 1 << SweepSim.OrbitOrder[1] | 1 << SweepSim.OrbitOrder[2]; combatB.S.planets = combatA.S.planets;
-        combatA.S.cash = 1000; if (combatA.GearDraw(1) == null) fail("장비 난수 시험 준비"); combatA.StartRun(); combatB.StartRun();
+        combatA.S.cash = 1000; if (combatA.GearDraw() == null) fail("장비 난수 시험 준비"); combatA.StartRun(); combatB.StartRun();
         if (combatA.R.junk.Count != combatB.R.junk.Count || combatA.R.junk[0].x != combatB.R.junk[0].x) fail("장비 난수와 전투 난수 분리");
     }
 }

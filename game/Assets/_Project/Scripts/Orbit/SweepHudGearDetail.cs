@@ -4,27 +4,11 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 오른쪽 카드 (낀 것과 비교) · 단추
+    // 🎒 오른쪽 카드 (낀 것과 비교) · 단추 (끼기 · 분해 · 잠금)
     public partial class SweepHud
     {
         void GDetail(Rect r, bool modal)
         {
-            var ev = Event.current;
-            if (gearMulti)
-            {
-                int n = 0; double m = 0; foreach (int id in gearMarks) { var it = sim.GearById(id); if (it != null) { n++; m += sim.GearScrapValue(it); } }
-                var sb = new Rect(r.x, r.y + 168, r.width, 140); SkRect(sb, SkPanel, SkLine, 1);
-                Lbl(new Rect(sb.x, sb.y + 22, sb.width, 22), Col(GDim, string.Format(Loc.T("선택 {0}개"), n)), skC);
-                Lbl(new Rect(sb.x, sb.y + 52, sb.width, 56), "<size=44><b>" + Col(HGold, "+" + KNum.ShortDec(m)) + "</b></size>", skC);
-                var b = new Rect(r.x, sb.yMax + 14, r.width, 46); bool ok = n > 0;
-                GBtn(b, ok ? string.Format(Loc.T("분해 {0}개"), n) + "  +" + KNum.ShortDec(m) : Loc.T("분해할 장비 선택"), ok ? 2 : 0, modal, () =>
-                {
-                    var ids = new List<int>(gearMarks); double got = sim.GearSalvage(ids.ToArray());
-                    if (got > 0) { GFlyMoney(got, b.center); OrbitSfx.Play("buy", 0.8f); gearMarks.Clear(); gearMulti = false; GSave(); } else GToast(Loc.T("분해 불가"));
-                });
-                Lbl(new Rect(r.x, b.yMax + 8, r.width, 24), "<size=12>" + Col(GDim, Loc.T("낀 장비 · 잠금 장비 제외")) + "</size>", skC);
-                return;
-            }
             var cur = sim.GearById(gearSel);
             if (cur == null) { cur = gList.Count > 0 ? gList[0] : sim.GearAt(0); gearSel = cur?.id ?? 0; }   // 한 페이지 — 탭 거르기 없음
             if (cur == null) { var er = new Rect(r.x, r.y + 22, r.width, 120); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(GDim, Loc.T("장비 없음")), skC); return; }
@@ -53,10 +37,11 @@ namespace SalvageRun.Orbit
                 int ts = GTargetSlot(cur); bool canEq = ts >= 0 && GSlotOpen(ts);
                 GBtn(new Rect(r.x, by, w1, 46), cmp != null ? Loc.T("교체 장착") : Loc.T("끼기"), canEq ? 3 : 0, modal, () => GEquipTo(cur, ts));
                 var sr = new Rect(r.x + w1 + gx, by, w1, 46); bool sv = GearWorkshop && !cur.locked;
-                GBtn(sr, Loc.T("분해") + " +" + KNum.ShortDec(sim.GearScrapValue(cur)), sv ? 2 : 0, modal, () =>
+                GBtn(sr, string.Format(Loc.T("분해 +{0}"), sim.GearMatOf(cur)), sv ? 2 : 0, modal, () =>
                 {
-                    double got = sim.GearSalvage(cur.id); if (got > 0) { GFlyMoney(got, sr.center); OrbitSfx.Play("buy", 0.8f); gearSel = 0; GSave(); } else GToast(Loc.T("분해 불가"));
-                });
+                    int got = sim.GearSalvage(cur.id); if (got > 0) { GFlyMat(got, sr.center); OrbitSfx.Play("buy", 0.8f); gearSel = 0; GSave(); } else GToast(Loc.T("분해 불가"));
+                }, 14);
+                MatIco(sr.xMax - 19, sr.center.y - 7, 14);   // 재료 그림
                 var lr = new Rect(r.xMax - lk, by, lk, 46);
                 GBtn(lr, cur.locked ? Loc.T("잠금") : Loc.T("잠금"), cur.locked ? 4 : 1, modal, () => { sim.GearLock(cur.id, !cur.locked); OrbitSfx.Play("tick", 0.5f); GSave(); });
                 if (cur.locked) Padlock(new Vector2(lr.x + 6, lr.y + 5), 1.1f, SkGold);

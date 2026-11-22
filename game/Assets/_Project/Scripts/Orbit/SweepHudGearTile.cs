@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
         // ───────────────────────── 보관함 칸 하나
-        void GItemTile(Rect r, GearItem it, bool sel, bool dim, string tag, bool mark, bool plain = false, float a = 1)
+        void GItemTile(Rect r, GearItem it, bool sel, bool dim, string tag, bool plain = false, float a = 1)
         {
             var rc = RarCol[it.rarity]; bool hov = r.Contains(Mp) && !dim;
             SkFill(r, new Color(sel || hov ? 0.1f : 0.078f, sel || hov ? 0.14f : 0.11f, sel || hov ? 0.22f : 0.18f, a));
@@ -31,21 +31,15 @@ namespace SalvageRun.Orbit
             if (nm) Lbl(new Rect(r.x + 2, ny + 22, r.width - 4, r.height >= 108 ? 37 : 21), r.height >= 108 ? GTileNameTwo(it, r.width - 6) : GTileName(it, r.width - 6), skC);
             bool tiny = r.height < 64;
             if (it.enhance > 0 && !tiny) Lbl(new Rect(r.x + 4, r.y + 2, 40, 16), "<size=11><b>" + Col(HGold, "+" + it.enhance) + "</b></size>", skL);
-            if (!string.IsNullOrEmpty(tag) && !tiny && !mark) Lbl(new Rect(r.x, r.y + 2, r.width - 4, 21), Fit(Col(tag == Loc.T("장착") ? HGold : GDim, tag), 10, r.width * 0.6f, skR, 8), skR);
+            if (!string.IsNullOrEmpty(tag) && !tiny) Lbl(new Rect(r.x, r.y + 2, r.width - 4, 21), Fit(Col(tag == Loc.T("장착") ? HGold : GDim, tag), 10, r.width * 0.6f, skR, 8), skR);
             if (!plain && sim.GearUpgradeOver(it) > 1e-4) Lbl(new Rect(r.x + 4, r.yMax - 21, 20, 21), "<size=12><b>" + Col(UpHex.TrimStart('#'), "▲") + "</b></size>", skL);
             if (!plain && it.isNew) { float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5); SkFill(new Rect(r.xMax - 13, r.yMax - 13, 6, 6), new Color(SkGold.r, SkGold.g, SkGold.b, a)); Frame(new Rect(r.xMax - 16, r.yMax - 16, 12, 12), new Color(SkGold.r, SkGold.g, SkGold.b, (0.15f + 0.6f * p) * a), 1); }   // 새 장비 점 — 1px 사각 테가 깜빡 (원형 빛 대신)
-            if (mark)
-            {
-                SkFill(r, new Color(1f, 0.42f, 0.37f, 0.12f)); Frame(r, BlRed, 1); Brackets(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), BlRed, Mathf.Min(GBracketLen(r) + 4, r.width * 0.4f), 1);
-                string mt = "<size=10><b>" + Col("1a0806", Loc.T("분해")) + "</b></size>"; float mw = skC.CalcSize(new GUIContent(mt)).x + 8;
-                var m = new Rect(r.xMax - mw - 2, r.y + 2, mw, 15); SkFill(m, BlRed); Lbl(m, mt, skC);
-            }
             if (dim) SkFill(r, new Color(0.02f, 0.03f, 0.05f, 0.45f * a));   // 꺼진 칸도 이름 · 숫자는 읽히게 (11-22 0.62 → 0.45)
             if (sel) GTileEdge(r, rc, it.rarity, a, true, true);   // 선택 — 꺾쇠가 바깥으로 길고 밝게 (흐림 위에 다시)
             GUI.color = Color.white;
         }
         /// <summary>한 페이지 보관함 칸 (40px 안팎) — 아이콘 · 1px 등급색 테 + 꺾쇠 · +N · ▲ · 새 점 · 자물쇠 · 이름 · 숫자는 마우스 이름표 (11-22)</summary>
-        void GItemCell(Rect r, GearItem it, bool sel, bool dim, bool mark, bool plain = false, float a = 1)
+        void GItemCell(Rect r, GearItem it, bool sel, bool dim, bool plain = false, float a = 1)
         {
             var rc = RarCol[it.rarity]; bool hov = r.Contains(Mp) && !dim;
             SkFill(r, new Color(sel || hov ? 0.1f : 0.078f, sel || hov ? 0.14f : 0.11f, sel || hov ? 0.22f : 0.18f, a));
@@ -56,7 +50,6 @@ namespace SalvageRun.Orbit
             if (it.locked) Padlock(new Vector2(r.xMax - 9, r.y + 3), 1, new Color(SkGold.r, SkGold.g, SkGold.b, a));
             if (!plain && sim.GearUpgradeOver(it) > 1e-4) Lbl(new Rect(r.x + 3, r.yMax - 17, 16, 18), "<size=10><b>" + Col(UpHex.TrimStart('#'), "▲") + "</b></size>", skL);
             if (!plain && it.isNew) { float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5); SkFill(new Rect(r.xMax - 8, r.yMax - 8, 4, 4), new Color(SkGold.r, SkGold.g, SkGold.b, a)); Frame(new Rect(r.xMax - 10, r.yMax - 10, 8, 8), new Color(SkGold.r, SkGold.g, SkGold.b, (0.15f + 0.6f * p) * a), 1); }   // 새 장비 점 — 1px 사각 테가 깜빡
-            if (mark) { SkFill(r, new Color(1f, 0.42f, 0.37f, 0.16f)); Frame(r, BlRed, 1); Brackets(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), BlRed, Mathf.Min(GBracketLen(r) + 3, r.width * 0.4f), 1); }   // 분해 표시 — 빨간 1px + 꺾쇠 (글자 없이)
             if (dim) SkFill(r, new Color(0.02f, 0.03f, 0.05f, 0.45f * a));
             if (sel) GTileEdge(r, rc, it.rarity, a, true, true);
             GUI.color = Color.white;
@@ -83,7 +76,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(r.x + 12, r.y, r.width - 18, r.height), Fit(nm + Col(fits ? HGold : "6f7b8e", Loc.T("빈 칸")), 12, r.width - 20, skL, 9), skLM);
                 return;
             }
-            var rc = RarCol[it.rarity]; bool sel = gearSel == it.id && !gearMulti, hov = r.Contains(Mp), big = r.height >= 50;
+            var rc = RarCol[it.rarity]; bool sel = gearSel == it.id, hov = r.Contains(Mp), big = r.height >= 50;
             SkFill(r, sel || hov ? new Color(0.1f, 0.14f, 0.22f) : SkTile);
             GTileEdge(r, rc, it.rarity, 1, hov, sel);
             float ic = r.height - 10, ix = r.x + 6;

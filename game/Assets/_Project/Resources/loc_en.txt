@@ -2797,24 +2797,15 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 투자 가능액은 할부 몫을 남긴 돈이다.	Free to spend keeps the installment share aside.
 할부 -	Installment -
 방어막 · 할부 1차 납부 뒤	Shield · until the first installment
-{0} 이상 1 보장	{0}+ guaranteed
-{0}회	×{0}
 ▲ 추가	▲ New
 ▼ 잃음	▼ Lost
 강화	Enhance
-강화 · 합성 · 보급 상자	Enhance · Fuse · Supply Crates
-같은 등급만	Same rarity only
 같음	Same
 결과	Result
 고른 줄	Selected effect
-고유 효과는 재련 불가	Unique effect: no Reforge
 교체 장착	Swap
 금고 값 +50%	Vault value +50%
 끼기	Equip
-낀 장비 · 잠금 장비 제외	Excludes equipped and locked Gear
-낀 장비 제외	Excludes equipped Gear
-대기 {0}	Waiting: {0}
-대기 없음	None waiting
 돌파	Break Through
 등급순	Rarity
 맞지 않는 칸	Wrong slot
@@ -2823,72 +2814,50 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 반사탄	Ricochet rounds
 보관함	Storage
 보관함 가득	Storage full
-보관함 가득 · 넘친 장비는 대기	Storage full · excess Gear queued
 보관함으로	To Storage
 판 드롭	Run drop
 보급 상자	Supply Crate
 보정	Bonus
 보조 무기 칸	Sub Weapon slots
 보조 무기 칸 열림	Sub Weapon slot unlocked
-분해	Salvage
-분해 {0}개	Salvage {0}
-분해 불가	Can't salvage
-분해할 장비 선택	Select Gear to Salvage
+분해	Scrap
+분해 불가	Can't scrap
 비교	vs
 빈 칸	Empty
 빈 칸에 끼움	Empty slot
 빼기	Unequip
 뽑기 불가	Can't open
 사용 완료	Used
-새 값	New value
 새 장비	New gear
-새 장비 대기 {0}	New Gear waiting: {0}
 새 효과 줄	New effect
 새것순	Newest
-선택 {0}개	Selected: {0}
-선택 끝	Done
 성공	Success
 스킬 창	Skills
 실패	Failure
 엔진 폭주	Engine overdrive
 여는 중	Opening
-여러 개 분해	Bulk Salvage
 열기	Open
-옛 값 유지	Keep old
 위력	Power
 잠금	Lock
-잠금 장비 제외	Excludes locked Gear
 장비	Gear
 장비 없음	No gear
 장착	Equipped
 장착 중	Equipped
 재련	Reforge
-재련 중	Reforge in progress
 재료	Material
-재료 {0}/3	Materials {0}/3
-전설은 합성 불가	Legendary cannot Fuse
 전탄 충전 +30%	Volley charge +30%
 주포는 늘 하나	One Main Gun required
-최대 5개	Up to 5
 특가	Sale
 특가 상자	Sale Crate
 하나 선택	Select one
 합성	Fuse
-합성 불가	Cannot Fuse
-합성 성공	Fuse success
-합성 실패	Fuse failed
 확인	OK
-효과 줄 선택	Select an effect
-효과 줄 없음	No effects
-효과 줄 있는 장비 없음	No Gear with effects
 강화 옮기기 +{0} → +{1}	Transfer Enhance +{0} → +{1}
 새 장비 포기	Discard new Gear
-전설 · 카이퍼부터	Legendary: Kuiper+
 관통 · 묵직한 한 발	Piercing · Heavy hit
 연쇄 번개	Chain lightning
 추적 · 폭발 범위	Homing · Blast radius
 저장 실패	Save failed
-실패 · 같은 등급 {0}개	Failure · {0} same-rarity Gear
 모자람 예상 {0}	Est. short {0}
 층 — 심연 보급	F · abyss supply
 # 11-22 화면 검토 고침
@@ -2909,28 +2878,17 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 자동 공격 켬 · V 로 끔	Auto attack on · V to turn off
 자동 공격 끔 · V 로 켬	Auto attack off · V to turn on
 부수면 {0}	Clear it to reach {0}
-강화 +0부터 · 위력 유지	Enhance resets to +0 · Power kept
-+{0} 유지	+{0} kept
-재련할 줄	Line to reforge
-실패 보정	Fail bonus
-효과 1줄 추가	Adds 1 effect
 강화 옮기기 · 장착 +{0} → 이 장비 +{1}	Transfer Enhance: equipped +{0} → this +{1}
-분해해 칸 비우기	Salvage to free space
-이 장비 포기	Discard this Gear
 주포 선택	Choose Main Gun
 바로 출동	Launches right away
 빈 칸에 장착	Equip to empty slot
-전설 보장	Legendary pity
 1회 한정	One-time only
 더 셈	Stronger
-비용만 소모	Cost spent
-재료 3~5개	3-5 materials
 {0} 교체	Replace {0}
 {0} 칸에 장착	Equip to {0}
 단계당 연료 시간 +3%	Fuel time +3% per level
 다른 행성에서 열림	Opens on other planets
 이미 낸 비율 {0}%	{0}% already paid
-성공 확률	Success chance
 누르면 1단계 구매	Click to buy one level
 호박색 칸을 누르면 바로 구매.	Click an amber node to buy it.
 새 회사로 다시	Start New Company
@@ -2940,3 +2898,10 @@ go|마지막 할부를 확인할 차례다.	go|Time to check the final installme
 기자	Reporter
 얻은 것	Gained
 이번 판 피해	Damage this run
+분해 +{0}	Scrap +{0}
+{0}개 분해 · 재료 +{1}	Scrap {0} · +{1} materials
+안 쓰는 것 한 번에 분해	Scrap all unused
+분해할 것 없음	Nothing to scrap
+재료 부족	No materials
+강화 · 보급 상자	Enhance · Supply box
+재료 {0}	Materials {0}

@@ -41,6 +41,7 @@ namespace SalvageRun.Orbit.Sim
                 foreach (var item in S.gearInbox) if (item.id >= S.gearNextId) S.gearNextId = item.id + 1;
                 foreach (var item in S.gearChoices) if (item.id >= S.gearNextId) S.gearNextId = item.id + 1;
                 foreach (var item in S.gearDrops) if (item.id >= S.gearNextId) S.gearNextId = item.id + 1;
+                GearFlushLegacy();   // 11-23 대기함 · 끝내지 못한 재련 정리
                 if (GearMain == null) { GearItem fallback = null; foreach (var item in S.gear) if (item.kind < 6) { fallback = item; break; } if (fallback == null) { fallback = GearCreate(0, 0); GearReceive(fallback); } GearEquip(fallback.id, 0); }
                 return;
             }

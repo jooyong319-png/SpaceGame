@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 보급 상자 (가게 진열대 자리 · 장비 화면 「보급 상자」) — 1 · 5 · 10회 · 상인 특가 1회 · 천장 게이지
+    // 보급 상자 (장비 화면 「보급 상자」) — 1개짜리만 (11-23 · 5 · 10회 · 천장 게이지 · 확률 표는 화면에서 숨김)
     //    뽑으면 화물 봉인 해제 (눌림 → 흔들림 → 틈 벌어짐 · 꺾쇠 · 틈 선 = 최고 등급 예고) → 카드 뒷면이 올라와 깔림 → 눌러 한 장씩 · 모두 열기 (무작위 순서 · 왼쪽 위부터 · 영웅 · 전설은 무지개 꺾쇠 뒤 뒤집힘)
     //    판 드롭 · 관문 첫 돌파 · 할부 완납 · 주포 보급 장비는 카드 없이 결산 「얻은 것」 줄로 (SweepHudResult.cs) · 보조 칸이 열리면 장비 화면에서 셋 중 하나 (11-23)
     public partial class SweepHud
@@ -329,7 +329,6 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (!GDealSettled) return;   // 마지막 카드 뒤집기가 끝난 뒤 단추
-            if (sim.S.gearInbox.Count > 0) Lbl(new Rect(cx - 300, 508, 600, 22), "<size=14>" + Col(HAmber, Loc.T("보관함 가득") + " · " + string.Format(Loc.T("대기 {0}"), sim.S.gearInbox.Count)) + "</size>", skC);
             if (n == 1 && !gdBox && sim.S.gear.Contains(gdItems[0]) && !GEquipped(gdItems[0]))
             {   // 하나 — 바로 끼기
                 var it = gdItems[0]; int ts = GTargetSlot(it); bool can = ts >= 0 && GSlotOpen(ts);
@@ -420,54 +419,32 @@ namespace SalvageRun.Orbit
             }
         }
 
-        // ───────────────────────── 보급 상자 판 (장비 화면 · 떠돌이 상인 공용)
+        // ───────────────────────── 보급 상자 판 (장비 화면)
         float gBoxBuyT = -9;
         void GBoxPanel(Rect a, bool modal)
         {
-            var S = sim.S; float now = Time.unscaledTime;
-            float lw = a.width * 0.5f; var bc = new Vector2(a.x + lw * 0.5f + 10, a.y + a.height * 0.42f);
+            float now = Time.unscaledTime;
+            var bc = new Vector2(a.center.x, a.y + a.height * 0.42f);
             // 상자 — 가만히 숨쉼 · 마우스 올리면 살짝 흔들림
             bool open = GearWorkshop;
             float wob = reduceMotion ? 0 : Mathf.Sin(now * 1.7f) * 1.2f;
             var m0 = GUI.matrix; GUIUtility.RotateAroundPivot(wob, bc);
             var bt = GTex("box_closed"); if (bt != null) { GUI.color = open ? Color.white : new Color(0.45f, 0.48f, 0.55f); GUI.DrawTexture(new Rect(bc.x - 112, bc.y - 120, 224, 224), bt); GUI.color = Color.white; }
             GUI.matrix = m0;
-            // 등급 확률 막대 (일반 · 희귀 · 영웅 · 전설)
-            {
-                float[] w = sim.Frontier < SweepSim.GearLegendFrom ? new[] { 72f, 23f, 5f, 0f } : new[] { 72f, 23f, 4.5f, 0.5f }; float bw = 260, bx = bc.x - bw / 2, by = bc.y + 118, tot = 100, x = bx;
-                for (int i = 0; i < 4; i++) { if (w[i] <= 0) continue; float ww = Mathf.Max(6, bw * w[i] / tot) - (i < 3 ? 3 : 0); if (i == 3 || i == 2 && w[3] <= 0) ww = bx + bw - x; SkFill(new Rect(x, by, ww, 10), RarCol[i]); x += ww + 3; }
-                bool legLock = sim.Frontier < SweepSim.GearLegendFrom;   // 전설 조건은 전설 확률 자리에 (따로 떨어져 있었다 11-22)
-                string P(string v) => "<b>" + Col(HInk, v) + "</b>";   // 확률 숫자 · 작고 어두워 안 읽혔다 (gear-50 · rv-09 검수 2차 11-22)
-                string lt = Col(RarHex(0), Parts.RarName[0]) + " " + P("72%") + "   " + Col(RarHex(1), Parts.RarName[1]) + " " + P("23%") + "   " + Col(RarHex(2), Parts.RarName[2]) + " " + P(w[2].ToString("0.#") + "%") + "   " + (legLock ? Col(RarHex(3), Loc.T("전설 · 카이퍼부터")) : Col(RarHex(3), Parts.RarName[3]) + " " + P(w[3].ToString("0.#") + "%"));
-                Lbl(new Rect(bx - 60, by + 14, bw + 120, 24), Fit(lt, 16, bw + 120, skC, 11), skC);
-            }
-            // 천장 게이지 — 전설까지
-            {
-                var gr = new Rect(bc.x + 160, bc.y - 120, 16, 230); float k = Mathf.Clamp01(S.gearNoLegend / 100f);
-                SkRect(gr, SkBox, SkLine, 1); SkFill(new Rect(gr.x + 2, gr.yMax - 2 - (gr.height - 4) * k, gr.width - 4, (gr.height - 4) * k), SkGold);
-                Lbl(new Rect(gr.center.x - 50, gr.y - 22, 100, 18), Fit(Col(RarHex(3), Loc.T("전설 보장")), 12, 100, skC, 9), skC);   // 100회 안에 전설 확정 (Sim gearNoLegend) · 막대 뜻을 몰랐다 (11-22)
-                Lbl(new Rect(gr.center.x - 40, gr.yMax + 4, 80, 18), "<size=12>" + Col(HDim, S.gearNoLegend + "/100") + "</size>", skC);
-            }
-            // 오른쪽 — 단추
-            float rx = a.x + lw + 30, rw = a.xMax - rx - 10, y = a.y + 30;
+            // 가운데 — 상자 아래 단추 하나
+            float bw = 320, rx = a.center.x - bw / 2, y = bc.y + 130;
             if (!open)
             {
-                var lr = new Rect(rx, y + 120, rw, 90); SkDash(lr, new Color(0.24f, 0.31f, 0.43f));
+                var lr = new Rect(rx, y, bw, 70); SkDash(lr, new Color(0.24f, 0.31f, 0.43f));
                 string zt = Col(HAmber, string.Format(Loc.T("{0}에서 열림"), SweepSim.ZoneName[2])); float zw = skL.CalcSize(new GUIContent("<size=18>" + zt + "</size>")).x;
                 Padlock(new Vector2(lr.center.x - zw / 2 - 20, lr.center.y - 7), 1.8f, SkAmber); Lbl(new Rect(lr.center.x - zw / 2, lr.y, zw + 8, lr.height), "<size=18>" + zt + "</size>", skLM);
                 return;
             }
-            y += 20;
-            GBoxBtn(new Rect(rx, y, rw, 62), 1, sim.GearBoxPrice(1), modal); y += 76;
-            GBoxBtn(new Rect(rx, y, rw, 62), 5, sim.GearBoxPrice(5), modal); y += 64;
-            Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[1])), 12, rw - 4, skL, 9), skL); y += 26;
-            GBoxBtn(new Rect(rx, y, rw, 62), 10, sim.GearBoxPrice(10), modal); y += 64;
-            Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[2])), 12, rw - 4, skL, 9), skL); y += 26;
-            if (sim.GearStoredCount + 10 > SweepSim.GearCapacity) Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HAmber, Loc.T("보관함 가득 · 넘친 장비는 대기")), 12, rw - 4, skL, 9), skL);
+            GBoxBtn(new Rect(rx, y, bw, 70), modal);
         }
-        void GBoxBtn(Rect b, int count, double price, bool modal)
+        void GBoxBtn(Rect b, bool modal)
         {
-            string cnt = string.Format(Loc.T("{0}회"), count);
+            double price = sim.GearBoxPrice; string cnt = Loc.T("보급 상자");
             bool can = sim.S.cash >= price && price > 0, hv = !modal && can && b.Contains(Mp);
             SkRect(b, can ? (hv ? new Color(1f, 0.8f, 0.45f) : SkAmber) : new Color(0, 0, 0, 0), can ? SkAmber : SkLine, 2);
             string hx = can ? HDark : HDim;
@@ -478,11 +455,12 @@ namespace SalvageRun.Orbit
             if (!modal && Bt(b, GUIContent.none, GUIStyle.none))
             {
                 if (!can) { OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); return; }
-                var got = sim.GearDraw(count);
-                if (got == null) { GToast(Loc.T("뽑기 불가")); return; }
+                var drawn = sim.GearDraw();
+                if (drawn == null) { GToast(Loc.T("뽑기 불가")); return; }
+                var got = new List<GearItem> { drawn };
                 gBoxBuyT = Time.unscaledTime;
                 skSpentTxt = "-" + KNum.ShortDec(price); skSpentT = Time.unscaledTime;
-                GDealStart(got, Loc.T("보급 상자") + " " + cnt, true); GSave();   // 누름 소리는 GBoxDraw 의 box_press
+                GDealStart(got, cnt, true); GSave();   // 누름 소리는 GBoxDraw 의 box_press
             }
         }
         public void TestGearClose() { gearOpen = false; gdItems = null; gfxKind = null; }   // 에디터 캡처용
@@ -490,10 +468,10 @@ namespace SalvageRun.Orbit
         {
             var l = new List<GearItem>();
             for (int i = 0; i < rars.Length; i++) { var it = sim.GearCreate((i * 5 + 3) % SweepSim.GearNames.Length, rars[i]); sim.GearReceive(it); l.Add(it); }
-            GDealStart(l, Loc.T("보급 상자") + " " + string.Format(Loc.T("{0}회"), rars.Length), box);
+            GDealStart(l, Loc.T("보급 상자"), box);
         }
         public void TestGearOpenAll() { if (gdItems != null) { gdBox = false; GOpenAllStart(); } }   // 에디터 캡처용
-        public void TestGearFill() { int k = 0; while (sim.GearStoredCount < SweepSim.GearCapacity) { var it = sim.GearCreate(k++ % SweepSim.GearNames.Length, k % 7 == 0 ? 2 : k % 3 == 0 ? 1 : 0); it.isNew = false; sim.GearReceive(it); } for (int i = 0; i < 2; i++) sim.GearReceive(sim.GearCreate(8 + i, 2 + i)); }   // 에디터 캡처용
+        public void TestGearFill() { int k = 0; while (sim.GearStoredCount < SweepSim.GearCapacity) { var it = sim.GearCreate(k++ % SweepSim.GearNames.Length, k % 7 == 0 ? 2 : k % 3 == 0 ? 1 : 0); it.isNew = false; sim.GearReceive(it); } }   // 에디터 캡처용 — 보관함 가득
         public void TestGearChoice() { sim.S.gearChoices.Clear(); foreach (int k in new[] { 9, 11, 12 }) sim.S.gearChoices.Add(sim.GearCreate(k, 1)); }   // 에디터 캡처용
         public void TestGearDrop() { var it = sim.GearCreate(4, 2); sim.GearReceive(it); sim.RunGot.Add(it); }   // 에디터 캡처용 — 얻은 것 한 개
     }

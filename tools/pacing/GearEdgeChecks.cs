@@ -5,7 +5,7 @@ using System.Text.Json;
 using SalvageRun.Orbit.Sim;
 
 // 🧪 11-21 리팩토링 5단계 — 장비 경계 시험 (GearChecks 에 없는 것만 · 게임 코드는 안 건드림)
-//    보관함 가득 · 강화 → 돌파 위력 · 강화 이전 조건 · 합성 누적/확정 · 분해 돈 고리 · 재련 · 잠금 · 주포 칸 · 같은 보조 · 셋 중 하나 · 난수
+//    보관함 가득 자동 분해 · 강화 (돈 + 재료 · 실패 없음) · 강화 이전 조건 · 분해 재료 · 한 번에 분해 · 옛 저장 정리 · 잠금 · 주포 칸 · 같은 보조 · 셋 중 하나 · 난수 (11-23 재련 · 합성 · 돌파 삭제)
 static class GearEdgeChecks
 {
     static readonly JsonSerializerOptions Json = new JsonSerializerOptions { IncludeFields = true };
@@ -21,11 +21,11 @@ static class GearEdgeChecks
 
     public static void Run(Action<string> fail)
     {
-        Storage(fail); Breakthrough(fail); Carry(fail); Fusion(fail); Scrap(fail); Reforge(fail);
+        Storage(fail); Enhance(fail); Carry(fail); Scrap(fail); Bulk(fail); LegacyLoad(fail);
         Locked(fail); MainSlot(fail); SubDup(fail); SubMove(fail); Choices(fail); Randomness(fail);
     }
 
-    // ── 보관함 100 · 대기함 · 포기
+    // ── 보관함 100 · 가득 차면 제일 약한 안 낀 · 안 잠근 장비를 자동 분해 (재료)
     static void Storage(Action<string> fail)
     {
         var s = Open(801, 2);
@@ -33,66 +33,60 @@ static class GearEdgeChecks
         if (!s.GearEquip(part.id, 4)) fail("가득: 부품 장착 준비");
         while (s.GearStoredCount < SweepSim.GearCapacity - 1) Give(s, 14, 0);
         var last = Give(s, 14, 0);
-        if (s.GearStoredCount != SweepSim.GearCapacity || s.S.gearInbox.Count != 0 || !s.S.gear.Contains(last)) fail("가득: 100번째는 보관함");
-        var over = Give(s, 15, 0);
-        if (s.GearStoredCount != SweepSim.GearCapacity || s.S.gearInbox.Count != 1 || s.S.gear.Contains(over)) fail("가득: 101번째는 대기함");
-        var drawn = s.GearDraw(1);
-        if (drawn == null || s.S.gearInbox.Count != 2 || s.GearStoredCount != SweepSim.GearCapacity) fail("가득: 상자 장비도 대기함");
-        if (s.GearClaimInbox(over.id) || s.S.gearInbox.Count != 2) fail("가득: 대기함 꺼내기 막힘");
+        if (s.GearStoredCount != SweepSim.GearCapacity || s.S.gearMat != 0 || !s.S.gear.Contains(last)) fail("가득: 100번째는 보관함 · 재료 그대로");
+        var over = Give(s, 15, 2);
+        if (s.GearStoredCount != SweepSim.GearCapacity || !s.S.gear.Contains(over) || s.S.gearMat != SweepSim.GearMatByRarity[0] || s.S.gearInbox.Count != 0) fail("가득: 101번째는 제일 약한 일반 하나가 재료로 · 새것은 보관함");
+        if (!s.S.gear.Contains(spare)) fail("가득: 희귀가 일반보다 먼저 분해됨");
+        foreach (var g in s.S.gear) if (g.rarity == 0 && !Equipped(s, g)) g.locked = true;
+        int mat0 = s.S.gearMat; var over2 = Give(s, 15, 0);
+        if (s.GearStoredCount != SweepSim.GearCapacity || s.S.gear.Contains(spare) || s.S.gearMat != mat0 + SweepSim.GearMatByRarity[1] || !s.S.gear.Contains(over2)) fail("가득: 잠근 것은 건너뛰고 다음 약한 것 (희귀) 분해");
+        foreach (var g in s.S.gear) if (!Equipped(s, g)) g.locked = true;
+        int before = s.S.gear.Count; mat0 = s.S.gearMat; var over3 = Give(s, 16, 0);
+        if (s.S.gear.Count != before || s.S.gear.Contains(over3) || s.S.gearMat != mat0 + SweepSim.GearMatByRarity[0]) fail("가득: 다 잠겼으면 새 장비가 재료로 (칸 수 그대로)");
+        foreach (var g in s.S.gear) g.locked = false;
+        mat0 = s.S.gearMat; var drawn = s.GearDraw();
+        if (drawn == null || s.GearStoredCount != SweepSim.GearCapacity || s.S.gearMat <= mat0 && !s.S.gear.Contains(drawn)) fail("가득: 상자 장비도 같은 규칙");
         if (s.GearUnequip(4) || s.GearAt(4)?.id != part.id) fail("가득: 장착 해제 막힘 (101칸 금지)");
-        if (!s.GearEquip(spare.id, 4) || s.GearAt(4) != spare || s.GearStoredCount != SweepSim.GearCapacity || !s.S.gear.Contains(part)) fail("가득: 같은 칸 맞바꾸기는 됨 (칸 수 그대로)");
-        double cash0 = s.S.cash, got = s.GearSalvage(last.id);
-        if (got <= 0 || s.GearStoredCount != SweepSim.GearCapacity - 1 || Math.Abs(s.S.cash - (cash0 + got)) > 1e-9) fail("가득: 분해로 한 칸 빔");
-        if (!s.GearClaimInbox(over.id) || s.GearStoredCount != SweepSim.GearCapacity || s.S.gearInbox.Count != 1 || s.GearById(over.id) != over) fail("가득: 빈 칸에 대기함 꺼내기");
-        cash0 = s.S.cash; int waitId = s.S.gearInbox[0].id;
-        if (!s.GearDiscardInbox(waitId) || s.S.gearInbox.Count != 0 || s.S.cash != cash0 || s.GearById(waitId) != null) fail("가득: 포기는 돈 없이 사라짐");
-        if (s.GearDiscardInbox(waitId) || s.GearClaimInbox(waitId) || s.GearDiscardInbox(-1)) fail("가득: 없는 대기함 번호");
-        var three = s.S.gear.Where(g => g.kind == 14 && g.rarity == 0 && !g.locked && !Equipped(s, g)).Take(3).Select(g => g.id).ToArray();
-        if (s.GearFuse(three) == null || s.GearStoredCount != SweepSim.GearCapacity - 2 || s.S.gearInbox.Count != 0) fail("가득: 합성 3 → 1 (대기함 안 감)");
-        var ids = s.S.gear.Concat(s.S.gearInbox).Select(g => g.id).ToList();
+        var sp2 = s.S.gear.Find(g => !Equipped(s, g) && g.kind == 13) ?? Give(s, 13, 1);
+        if (!s.GearEquip(sp2.id, 4) || s.GearAt(4) != sp2 || s.GearStoredCount != SweepSim.GearCapacity) fail("가득: 같은 칸 맞바꾸기는 됨 (칸 수 그대로)");
+        var victim = s.S.gear.Find(g => !Equipped(s, g)); double cash0 = s.S.cash; mat0 = s.S.gearMat; int got = s.GearSalvage(victim.id);
+        if (got <= 0 || s.GearStoredCount != SweepSim.GearCapacity - 1 || s.S.cash != cash0 || s.S.gearMat != mat0 + got) fail("가득: 분해로 한 칸 빔 · 돈 그대로 재료만");
+        var ids = s.S.gear.Select(g => g.id).ToList();
         if (ids.Distinct().Count() != ids.Count || ids.Max() >= s.S.gearNextId) fail("가득: 고유 번호 겹침");
     }
 
-    // ── 강화 +10 → 돌파 → 위력이 안 떨어짐 (일반 → 희귀 → 영웅 → 전설 · 주포 · 보조 · 부품)
-    static void Breakthrough(Action<string> fail)
+    // ── 강화 +0 → +10 — 누르면 오름 (실패 없음) · 돈 + 재료 · 위력은 안 떨어짐 · 돌파 없음 (주포 · 보조 · 부품 · 모든 등급)
+    static void Enhance(Action<string> fail)
     {
         foreach (int kind in new[] { 0, 3, 5, 6, 12, 13, 17 })
-        {
-            string nm = SweepSim.GearNames[kind];
-            var s = Open(810 + kind, 2, 1e9);
-            var g = Give(s, kind, 0, 5);
-            double prev = s.GearBase(g);
-            for (int r = 0; r < 3; r++)
+            for (int rar = 0; rar <= 3; rar++)
             {
-                var keep = JsonSerializer.Serialize(g.lines, Json);
-                int tries = 0;
-                while (g.enhance < 10 && tries++ < 500)
+                string nm = SweepSim.GearNames[kind] + " 등급 " + rar;
+                var s = Open(810 + kind, 2, 1e9);
+                var g = Give(s, kind, rar, 5);
+                double prev = s.GearBase(g); int matSum = 0; var keep = JsonSerializer.Serialize(g.lines, Json);
+                for (int e0 = 0; e0 < 10; e0++)
                 {
-                    int e0 = g.enhance; double c0 = s.S.cash, price = s.GearEnhancePrice(g);
-                    var ok = s.GearEnhance(g.id);
-                    if (ok == null) { fail($"돌파 {nm}: 돈 있는데 강화 못 함 +{e0}"); break; }
-                    if (Math.Abs(c0 - price - s.S.cash) > 1e-6) fail($"돌파 {nm}: 강화 비용 +{e0}");
-                    if (ok.Value ? g.enhance != e0 + 1 : g.enhance != e0) fail($"돌파 {nm}: 강화 결과 +{e0} → +{g.enhance}");
-                    if (e0 == 0 && !ok.Value) fail($"돌파 {nm}: +0 → +1 은 100%");
-                    double b = s.GearBase(g); if (b + 1e-12 < prev) fail($"돌파 {nm}: 강화로 위력 떨어짐"); prev = b;
+                    int need = s.GearEnhanceMat(g); matSum += need; double price = s.GearEnhancePrice(g);
+                    if (need != SweepSim.GearEnhMatBase + SweepSim.GearEnhMatStep * e0 || !(price > 0)) fail($"강화 {nm}: +{e0} 재료 {need} · 돈 {price}");
+                    s.S.gearMat = need - 1; s.S.cash = 1e9;
+                    if (s.GearEnhanceBlock(g) != 3 || s.GearEnhance(g.id) || g.enhance != e0 || s.S.cash != 1e9 || s.S.gearMat != need - 1) fail($"강화 {nm}: +{e0} 재료 모자란데 됨");
+                    s.S.gearMat = need; s.S.cash = price - 1;
+                    if (s.GearEnhanceBlock(g) != 2 || s.GearEnhance(g.id) || g.enhance != e0 || s.S.gearMat != need) fail($"강화 {nm}: +{e0} 돈 모자란데 됨");
+                    s.S.cash = price;
+                    if (s.GearEnhanceBlock(g) != 0 || !s.GearEnhance(g.id)) { fail($"강화 {nm}: +{e0} 못 함"); break; }
+                    if (g.enhance != e0 + 1 || Math.Abs(s.S.cash) > 1e-6 || s.S.gearMat != 0) fail($"강화 {nm}: +{e0} → +{g.enhance} · 남은 돈 {s.S.cash} · 남은 재료 {s.S.gearMat}");
+                    double b = s.GearBase(g); if (b <= prev) fail($"강화 {nm}: 강화로 위력 안 오름 +{e0}"); prev = b;
                 }
-                if (g.enhance != 10) { fail($"돌파 {nm}: +10 못 감"); break; }
-                if (JsonSerializer.Serialize(g.lines, Json) != keep) fail($"돌파 {nm}: 강화가 효과 줄 값을 바꿈");
-                if (s.GearEnhance(g.id) != null || s.GearEnhancePrice(g) != 0) fail($"돌파 {nm}: +10 에서 또 강화");
-                double before = s.GearBase(g), score = s.GearScore(g); int lines = g.lines.Count;
-                if (!s.GearBreakthrough(g.id)) { fail($"돌파 {nm}: 등급 {r} 돌파 실패"); break; }
-                if (g.rarity != r + 1 || g.enhance != 0 || g.lines.Count != lines + 1) fail($"돌파 {nm}: 등급 {r} → {g.rarity} · 강화 {g.enhance} · 줄 {lines} → {g.lines.Count}");
-                if (Math.Abs(s.GearBase(g) - before) > before * 1e-9) fail($"돌파 {nm}: 위력 {before:0.###} → {s.GearBase(g):0.###}");
-                if (s.GearScore(g) + 1e-9 < score) fail($"돌파 {nm}: 점수 떨어짐");
-                if (g.lines.Select(l => l.key).Distinct().Count() != g.lines.Count) fail($"돌파 {nm}: 같은 효과 줄 중복");
-                prev = s.GearBase(g);
+                if (g.enhance != 10 || matSum != 55) { fail($"강화 {nm}: +10 못 감 · 재료 합 {matSum}"); continue; }
+                if (JsonSerializer.Serialize(g.lines, Json) != keep || g.rarity != rar) fail($"강화 {nm}: 효과 줄 · 등급이 바뀜");
+                s.S.cash = 1e9; s.S.gearMat = 999;
+                if (s.GearEnhance(g.id) || s.GearEnhancePrice(g) != 0 || s.GearEnhanceMat(g) != 0 || s.GearEnhanceBlock(g) != 1 || g.enhance != 10) fail($"강화 {nm}: +10 에서 또 강화");
             }
-            if (s.GearBreakthrough(g.id) || g.rarity != 3 || s.GearBreakPrice(g) != 0) fail($"돌파 {nm}: 전설에서 또 돌파");
-            var h = Give(s, kind, 1, 5); h.enhance = 9;
-            if (s.GearBreakthrough(h.id) || h.rarity != 1 || s.GearBreakPrice(h) != 0) fail($"돌파 {nm}: +9 에서 돌파");
-            h.enhance = 10; s.S.cash = s.GearBreakPrice(h) - 1;
-            if (s.GearBreakthrough(h.id) || h.rarity != 1 || h.enhance != 10) fail($"돌파 {nm}: 돈 모자라도 돌파");
-        }
+        var o = Open(819, 2, 1e9); var old = Give(o, 6, 1, 5); double b0 = o.GearBase(old); old.breakPower = 1.6;
+        if (Math.Abs(o.GearBase(old) - b0 * 1.6) > 1e-9) fail("강화: 옛 저장의 돌파 위력은 그대로 반영");
+        var cl = Open(818, 0, 1e9); cl.S.gearMat = 99; var it = Give(cl, 13, 0);
+        if (cl.GearEnhanceBlock(it) != 4 || cl.GearEnhance(it.id)) fail("강화: 정비 열리기 전엔 못 함");
     }
 
     // ── 같은 칸 교체 때 강화 이전 — 옛 단계 − 2 가 새 장비보다 높을 때만 (옛 장비는 +0)
@@ -119,137 +113,73 @@ static class GearEdgeChecks
         if (!d.GearEquip(b.id, 2) || b.enhance != 0 || a.enhance != 9) fail("강화 이전: 다른 칸으로는 이전 없음");
     }
 
-    // ── 합성 — 실패 누적마다 +10%p · 확정 · 성공 때 초기화 · 거절이면 아무것도 안 바뀜
-    static void Fusion(Action<string> fail)
-    {
-        var s = Open(830, 2);
-        double[] baseC = { 0, 0, 0, .4, .7, 1 };
-        for (int r = 0; r < 3; r++)
-        {
-            double prev = -1;
-            for (int f = 0; f <= 12; f++)
-            {
-                s.S.gearFusionFails[r] = f;
-                for (int n = 3; n <= 5; n++)
-                {
-                    double want = Math.Min(1, baseC[n] * SweepSim.GearFuseK[r] + .1 * f);
-                    if (Math.Abs(s.GearFusionChance(r, n) - want) > 1e-12) fail($"합성 확률 등급 {r} {n}개 누적 {f}: {s.GearFusionChance(r, n)} (기대 {want})");
-                }
-                double c3 = s.GearFusionChance(r, 3);
-                if (c3 + 1e-12 < prev) fail($"합성 확률 등급 {r}: 누적이 늘었는데 내려감");
-                prev = c3;
-            }
-            if (prev != 1) fail($"합성 등급 {r}: 실패가 쌓여도 확정(100%)에 안 닿음");
-            s.S.gearFusionFails[r] = 0;
-        }
-        if (s.GearFusionChance(3, 5) != 0 || s.GearFusionChance(0, 2) != 0 || s.GearFusionChance(0, 6) != 0) fail("합성 확률: 전설 · 2개 · 6개는 0");
-
-        int succ = 0, miss = 0;
-        for (int t = 0; t < 40; t++)
-        {
-            var ids = Enumerable.Range(0, 3).Select(_ => Give(s, 13, 0).id).ToArray();
-            int before = s.S.gearFusionFails[0], count0 = s.S.gear.Count; double chance = s.GearFusionChance(0, 3);
-            var res = s.GearFuse(ids);
-            if (res == null) { fail("합성: 일반 3개 거절됨"); break; }
-            if (s.S.gear.Count != count0 - 2 || ids.Any(id => s.GearById(id) != null)) fail("합성: 재료 3개 소모 · 결과 1개");
-            if (res.rarity == 1) { succ++; if (s.S.gearFusionFails[0] != 0) fail("합성: 성공 뒤 누적 초기화"); }
-            else if (res.rarity == 0) { miss++; if (s.S.gearFusionFails[0] != before + 1) fail("합성: 실패면 누적 +1"); if (chance >= 1) fail("합성: 확정인데 실패"); }
-            else fail("합성: 결과 등급 " + res.rarity);
-            if (res.kind != 13) fail("합성: 같은 칸 재료 → 같은 칸 결과");
-        }
-        if (succ == 0 || miss == 0) fail($"합성 40번: 성공 {succ} · 실패 {miss} (둘 다 나와야)");
-
-        s.S.gearFusionFails[2] = 7;
-        var heroes = Enumerable.Range(0, 5).Select(i => Give(s, 6 + i, 2).id).ToArray();
-        var legend = s.GearFuse(heroes);
-        if (legend == null || legend.rarity != 3 || legend.kind < SweepSim.GearSubFirst || legend.kind >= SweepSim.GearPartFirst || s.S.gearFusionFails[2] != 0 || legend.lines.Count != 3) fail("합성: 영웅 5개 누적 7 = 확정 전설 보조");
-        s.S.gearFusionFails[0] = 6;
-        var mains = Enumerable.Range(0, 3).Select(i => Give(s, i, 0).id).ToArray();
-        var mainRes = s.GearFuse(mains);
-        if (mainRes == null || mainRes.rarity != 1 || mainRes.kind >= SweepSim.GearMainCount) fail("합성: 일반 주포 3개 누적 6 = 확정 희귀 주포");
-
-        void Refuse(string why, params int[] ids)
-        {
-            int count = s.S.gear.Count; string fails = string.Join(",", s.S.gearFusionFails); double cash = s.S.cash;
-            if (s.GearFuse(ids) != null || s.S.gear.Count != count || string.Join(",", s.S.gearFusionFails) != fails || s.S.cash != cash) fail("합성 거절: " + why);
-        }
-        var c1 = Give(s, 14, 0); var c2 = Give(s, 14, 0); var c3b = Give(s, 14, 0); var r1 = Give(s, 14, 1);
-        var l1 = Give(s, 14, 3); var l2 = Give(s, 14, 3); var l3 = Give(s, 14, 3);
-        Refuse("등급 섞임", c1.id, c2.id, r1.id);
-        Refuse("전설 재료", l1.id, l2.id, l3.id);
-        Refuse("같은 번호 두 번", c1.id, c1.id, c2.id);
-        Refuse("두 개", c1.id, c2.id);
-        Refuse("여섯 개", Enumerable.Range(0, 6).Select(_ => Give(s, 14, 0).id).ToArray());
-        Refuse("없는 번호", c1.id, c2.id, 987654);
-        var inbox = s.GearCreate(14, 0); s.S.gearInbox.Add(inbox);
-        Refuse("대기함 장비", c1.id, c2.id, inbox.id);
-        Refuse("빈 목록");
-    }
-
-    // ── 분해 돈 < 뽑기 값 (모든 등급 · 레벨 · 판 벌이) — 돈 고리 금지
+    // ── 분해 = 재료 (돈 아님) — 등급별 재료 · 잠금 · 낀 것 거절 · 함께 고른 것도 그대로
     static void Scrap(Action<string> fail)
     {
-        foreach (double avg in new[] { 0, 120, 3.3e4, 7.7e9, 4e15 })
+        var s = Open(840, 14, 1e6);
+        int[] want = { 1, 3, 8, 20 };
+        for (int r = 0; r <= 3; r++)
         {
-            var s = Open(840, 14, 0); s.S.runAvg = avg;
-            double cheapest = new[] { s.GearBoxPrice(1), s.GearBoxPrice(5) / 5, s.GearBoxPrice(10) / 10 }.Min();
-            for (int r = 0; r <= 3; r++)
-                for (int level = 1; level <= 15; level++)
-                {
-                    var g = s.GearCreate(SweepSim.GearPartFirst + (level % 5), r, level);
-                    double v = s.GearScrapValue(g);
-                    if (g.level != level || !(v > 0) || v >= cheapest) fail($"분해 돈 고리: 등급 {r} 레벨 {level} 벌이 {avg:0.##e+0} 분해 {v:0.##} ≥ 뽑기 한 장 {cheapest:0.##}");
-                }
+            var g = Give(s, SweepSim.GearPartFirst + r, r, 7); double cash0 = s.S.cash; int mat0 = s.S.gearMat;
+            if (s.GearMatOf(g) != want[r] || SweepSim.GearMatByRarity[r] != want[r]) fail($"분해 재료: 등급 {r} 기대 {want[r]} 실제 {s.GearMatOf(g)}");
+            if (s.GearSalvage(g.id) != want[r] || s.S.gearMat != mat0 + want[r] || s.S.cash != cash0 || s.GearById(g.id) != null) fail($"분해 재료: 등급 {r} · 돈은 그대로 · 재료만");
         }
-        var t = Open(841, 14, 1e7);
-        double paid = 0, back = 0;
-        for (int i = 0; i < 6; i++)
-        {
-            double price = t.GearBoxPrice(i % 2 == 0 ? 10 : 1); var got = t.GearDraw(i % 2 == 0 ? 10 : 1);
-            if (got == null) { fail("분해 돈 고리: 상자 준비"); return; }
-            paid += price;
-            double want = got.Sum(g => t.GearScrapValue(g)), money = t.GearSalvage(got.Select(g => g.id).ToArray());
-            if (Math.Abs(money - want) > 1e-6 * Math.Max(1, want)) fail("분해: 받은 돈 = 분해 값 합");
-            back += money;
-        }
-        if (back >= paid) fail($"분해 돈 고리: 상자 {paid:0} 사서 분해 {back:0}");
+        var a = Give(s, 14, 1); var b = Give(s, 14, 0); a.locked = true;
+        int count = s.S.gear.Count; int mat1 = s.S.gearMat;
+        if (s.GearSalvage(b.id, a.id) != 0 || s.S.gear.Count != count || s.S.gearMat != mat1) fail("분해: 잠근 것이 섞이면 전부 그대로");
+        if (s.GearSalvage() != 0 || s.GearSalvage(b.id, b.id) != 0 || s.GearSalvage(987654) != 0) fail("분해: 빈 목록 · 같은 번호 두 번 · 없는 번호");
+        int cheap = s.GearSalvage(b.id);
+        if (cheap != 1 || s.GearById(b.id) != null) fail("분해: 잠금 아닌 것은 됨");
+        double box = s.GearBoxPrice; if (!(box > 0) || Math.Abs(box - s.GearCashBase * 0.55) > 1e-9) fail("상자 값 = 1개짜리만");
     }
 
-    // ── 재련 — 돈 · 기다리는 동안 막힘 · 저장 · 옛 값 / 새 값
-    static void Reforge(Action<string> fail)
+    // ── 안 쓰는 것 한 번에 분해 — 안 끼고 안 잠그고 같은 칸에 낀 것보다 약한 것만
+    static void Bulk(Action<string> fail)
+    {
+        var s = Open(845, 5, 1e6); var starter = s.GearMain;   // 새 회사 첫 주포 = 낀 자리를 내주면 약한 보관함 주포
+        var main = Give(s, 0, 2, 6); var weakMain = Give(s, 0, 0, 1); var strongMain = Give(s, 0, 3, 12);
+        var sub = Give(s, 6, 1, 4); var weakSub = Give(s, 6, 0, 1); var strongSub = Give(s, 6, 3, 12); var otherSub = Give(s, 7, 0, 1);
+        var part = Give(s, 13, 1, 4); var weakPart = Give(s, 13, 0, 1); var strongPart = Give(s, 13, 3, 12); var otherPart = Give(s, 14, 0, 1);
+        s.GearEquip(main.id, 0); s.GearEquip(sub.id, 1); s.GearEquip(part.id, 4);
+        var lockedWeak = Give(s, 13, 0, 1); lockedWeak.locked = true;
+        var list = s.GearBulkList(); var ids = list.Select(g => g.id).ToHashSet();
+        if (!ids.SetEquals(new[] { starter.id, weakMain.id, weakSub.id, weakPart.id })) fail("한 번에 분해: 대상 = " + string.Join(",", list.Select(g => g.kind + "/" + g.rarity)) + " (기대 첫 주포 · 약한 주포 · 약한 같은 보조 · 약한 같은 부품)");
+        if (ids.Contains(strongMain.id) || ids.Contains(strongSub.id) || ids.Contains(strongPart.id)) fail("한 번에 분해: 더 센 것은 안 나옴");
+        if (ids.Contains(otherSub.id) || ids.Contains(otherPart.id)) fail("한 번에 분해: 낀 게 없는 칸 종류는 비교 대상 없음 · 안 나옴");
+        if (ids.Contains(lockedWeak.id) || ids.Contains(main.id) || ids.Contains(sub.id) || ids.Contains(part.id)) fail("한 번에 분해: 잠금 · 낀 것은 안 나옴");
+        int mat = s.GearBulkMat(list); int mat0 = s.S.gearMat; double cash0 = s.S.cash; int cnt = s.S.gear.Count;
+        if (mat != 4 * 1) fail("한 번에 분해: 재료 합 " + mat);
+        int got = s.GearSalvageBulk();
+        if (got != mat || s.S.gearMat != mat0 + mat || s.S.cash != cash0 || s.S.gear.Count != cnt - 4 || s.GearById(weakMain.id) != null || s.GearById(strongMain.id) == null || s.GearById(lockedWeak.id) == null) fail("한 번에 분해: 결과");
+        if (s.GearBulkList().Count != 0 || s.GearSalvageBulk() != 0) fail("한 번에 분해: 또 누르면 할 게 없음");
+        var e = Open(846, 0, 1e6); Give(e, 13, 0);
+        if (e.GearSalvageBulk() != 0) fail("한 번에 분해: 정비 열리기 전엔 못 함");
+    }
+
+    // ── 옛 저장 — 대기함 장비는 불러올 때 같은 규칙으로 정리 · 끝내지 못한 재련은 비움
+    static void LegacyLoad(Action<string> fail)
     {
         var s = Open(850, 2);
-        var g = Give(s, 7, 2, 3);
-        var mats = Enumerable.Range(0, 3).Select(_ => Give(s, 14, 0).id).ToArray();
-        double price = s.GearReforgePrice(g), c0 = s.S.cash;
-        if (s.GearReforgePreview(g.id, 5) != null || s.GearReforgePreview(g.id, -1) != null || s.GearReforgePreview(987654, 0) != null || s.S.cash != c0 || s.S.gearReforgeId != 0) fail("재련: 없는 줄 · 없는 장비 거절 (돈 그대로)");
-        if (s.GearReforgeResolve(true)) fail("재련: 기다리는 게 없는데 확정");
-        string key = g.lines[1].key; double old = g.lines[1].value, other = g.lines[0].value;
-        var p = s.GearReforgePreview(g.id, 1);
-        if (p == null || p.key != key || Math.Abs(c0 - price - s.S.cash) > 1e-6 || s.S.gearReforgeId != g.id || s.S.gearReforgeLine != 1) fail("재련: 미리보기 값 · 돈");
-        if (p == null) return;
-        if (g.lines[1].value != old) fail("재련: 미리보기만으로 값 바뀜");
-        double c1 = s.S.cash;
-        if (s.GearReforgePreview(g.id, 0) != null || s.S.cash != c1) fail("재련: 기다리는 중 또 재련");
-        if (s.GearFuse(mats) != null || s.GearSalvage(mats[0]) != 0 || s.S.gear.Count(x => mats.Contains(x.id)) != 3) fail("재련: 기다리는 중 합성 · 분해 막힘");
-        var b = new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(s.S, Json), Json), s.M, 850);
-        if (b.S.gearReforgeId != g.id || b.S.gearReforgeValue != p.value || b.S.gearReforgeLine != 1) fail("재련: 저장 · 불러오기 뒤에도 기다림");
-        if (!b.GearReforgeResolve(false) || b.GearById(g.id).lines[1].value != old || b.S.gearReforgeId != 0) fail("재련: 불러온 뒤 옛 값 고르기");
-        if (!s.GearReforgeResolve(true) || g.lines[1].value != p.value || g.lines[0].value != other || g.lines[1].key != key) fail("재련: 새 값 고르기 (다른 줄 그대로)");
-        if (s.GearReforgeResolve(true)) fail("재련: 끝난 뒤 또 확정");
-        for (int i = 0; i < 30; i++)
-        {
-            double was = g.lines[0].value; var q = s.GearReforgePreview(g.id, 0);
-            if (q == null || q.key != g.lines[0].key) { fail("재련 반복: 미리보기"); break; }
-            s.GearReforgeResolve(i % 2 == 0);
-            if (g.lines.Count != 2 || g.lines.Select(l => l.key).Distinct().Count() != 2) fail("재련 반복: 줄 수 · 중복");
-            if (i % 2 == 1 && g.lines[0].value != was) fail("재련 반복: 옛 값 유지");
-            if (i % 2 == 0 && g.lines[0].value != q.value) fail("재련 반복: 새 값");
-        }
-        if (s.GearFuse(mats) == null) fail("재련 끝나면 합성 됨");
+        for (int i = 0; i < 5; i++) Give(s, 14, 0);
+        var st = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(s.S, Json), Json);
+        st.gearInbox.Add(new GearItem { id = 9001, kind = 13, level = 1 }); st.gearInbox.Add(new GearItem { id = 9002, kind = 15, level = 1, rarity = 1 });
+        st.gearReforgeId = st.gear[1].id; st.gearReforgeLine = 0; st.gearReforgeValue = 0.1; st.gearFusionFails[0] = 3; st.gearNextId = 1;
+        int n = st.gear.Count;
+        var b = new SweepSim(st, s.M, 850);
+        if (b.S.gearInbox.Count != 0 || b.S.gear.Count != n + 2 || b.GearById(9001) == null || b.GearById(9002) == null || b.S.gearNextId <= 9002) fail("옛 저장: 대기함 장비가 보관함으로");
+        if (b.S.gearReforgeId != 0 || b.S.gearReforgeValue != 0) fail("옛 저장: 끝내지 못한 재련 비움");
+        if (b.S.gearFusionFails[0] != 3) fail("옛 저장: 합성 누적 필드는 남김 (안 씀)");
+        var full = Open(851, 2);
+        while (full.GearStoredCount < SweepSim.GearCapacity) Give(full, 14, 0);
+        var st2 = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(full.S, Json), Json);
+        st2.gearInbox.Add(new GearItem { id = 9100, kind = 15, level = 1, rarity = 2 }); st2.gearInbox.Add(new GearItem { id = 9101, kind = 15, level = 1, rarity = 2 });
+        var c = new SweepSim(st2, full.M, 851);
+        if (c.S.gearInbox.Count != 0 || c.GearStoredCount != SweepSim.GearCapacity || c.GearById(9100) == null || c.GearById(9101) == null || c.S.gearMat != 2 * SweepSim.GearMatByRarity[0]) fail("옛 저장: 가득 찬 보관함 + 대기함 = 제일 약한 것 자동 분해 (재료 " + c.S.gearMat + ")");
+        var rt = new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(c.S, Json), Json), c.M, 851);
+        if (rt.S.gearMat != c.S.gearMat || rt.S.gear.Count != c.S.gear.Count) fail("저장 · 불러오기: 재료 · 장비 수 그대로");
     }
 
-    // ── 잠금 · 장착 장비는 분해 · 합성 재료 불가
+    // ── 잠금 · 장착 장비는 분해 불가
     static void Locked(Action<string> fail)
     {
         var s = Open(860, 2);
@@ -257,15 +187,13 @@ static class GearEdgeChecks
         s.GearLock(a.id, true);
         int count = s.S.gear.Count; double cash = s.S.cash;
         if (s.GearSalvage(a.id) != 0 || s.GearSalvage(b.id, a.id) != 0 || s.S.gear.Count != count || s.S.cash != cash || s.GearById(b.id) == null) fail("잠금: 분해 (함께 고른 것도 그대로)");
-        if (s.GearFuse(a.id, b.id, c.id) != null || s.S.gear.Count != count) fail("잠금: 합성 재료");
         if (!s.GearEquip(a.id, 5) || s.GearAt(5) != a) fail("잠금: 장착은 됨");
         s.GearLock(a.id, false);
-        if (s.GearSalvage(a.id) != 0 || s.GearFuse(a.id, b.id, c.id) != null || s.GearAt(5) != a) fail("장착: 분해 · 합성 재료");
+        if (s.GearSalvage(a.id) != 0 || s.GearAt(5) != a) fail("장착: 분해");
         var main = s.GearMain;
         if (s.GearSalvage(main.id) != 0 || s.GearMain != main) fail("장착 주포 분해");
         s.GearUnequip(5);
         if (s.GearSalvage(a.id) <= 0 || s.GearById(a.id) != null) fail("잠금 풀고 장착 빼면 분해 됨");
-        if (s.GearFuse(b.id, c.id, d.id) == null) fail("잠금 아닌 재료 합성 됨");
     }
 
     // ── 주포 칸은 비울 수 없다 · 칸마다 맞는 종류만
@@ -364,7 +292,7 @@ static class GearEdgeChecks
     static string DrawLog(SweepSim s)
     {
         var all = new List<GearItem>();
-        foreach (int n in new[] { 10, 5, 1, 1, 10 }) { var got = s.GearDraw(n); if (got == null) return "뽑기 실패"; all.AddRange(got); }
+        for (int n = 0; n < 27; n++) { var got = s.GearDraw(); if (got == null) return "뽑기 실패"; all.Add(got); }
         return JsonSerializer.Serialize(all, Json) + $"|{s.S.gearNoRare},{s.S.gearNoHero},{s.S.gearNoLegend},{s.S.gearDraws}";
     }
     static void Randomness(Action<string> fail)
@@ -374,15 +302,15 @@ static class GearEdgeChecks
         int differ = 0; for (int seed = 42; seed < 46; seed++) if (DrawLog(Open(seed, 2, 1e7)) != a) differ++;
         if (differ == 0) fail("난수: 씨앗이 달라도 뽑기 결과가 같음");
 
-        var x = Open(43, 2, 1e7); x.GearDraw(10); string cont = DrawLog(x);
-        var y = Open(43, 2, 1e7); y.GearDraw(10);
+        var x = Open(43, 2, 1e7); for (int i = 0; i < 10; i++) x.GearDraw(); string cont = DrawLog(x);
+        var y = Open(43, 2, 1e7); for (int i = 0; i < 10; i++) y.GearDraw();
         var z = new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(y.S, Json), Json), y.M, 777);
         if (DrawLog(z) != cont) fail("난수: 저장 · 불러오기 뒤 뽑기가 이어지지 않음 (생성자 씨앗과 무관해야)");
 
         var A = Open(77, 2, 5000); var B = Open(77, 2, 5000);
-        if (A.GearDraw(10) == null || A.GearDraw(1) == null) { fail("난수 분리: 준비"); return; }
+        for (int i = 0; i < 4; i++) if (A.GearDraw() == null) { fail("난수 분리: 준비"); return; }
         var spare = A.S.gear.Where(g => !Equipped(A, g)).ToList();
-        A.S.cash = 1e6; if (spare.Count > 0) A.GearEnhance(spare[0].id);
+        A.S.cash = 1e6; A.S.gearMat = 99; if (spare.Count > 0) A.GearEnhance(spare[0].id);
         A.S.cash = B.S.cash = 5000;
         for (int run = 1; run <= 2; run++)
         {

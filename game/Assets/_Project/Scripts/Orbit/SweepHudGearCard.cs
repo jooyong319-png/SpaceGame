@@ -7,11 +7,11 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         // ───────────────────────── 카드 (등급 테두리 · 아이콘 · 위력 큰 숫자 · +N · 효과 줄 · 출처 행성)
-        /// <summary>카드 한 장. cmp = 비교 상대 (▲▼) · plus/rar = 미리 보기 값 · newLine = 돌파로 생길 줄 자리 · hi = 고른 줄 · over = 그 줄을 바꿔 쓴 글</summary>
-        void GCard(Rect r, GearItem it, GearItem cmp, float a = 1, int plus = -1, int rar = -1, bool newLine = false, int hi = -1, string over = null, bool overGreen = false)
+        /// <summary>카드 한 장. cmp = 비교 상대 (▲▼) · plus = 미리 보기 +N</summary>
+        void GCard(Rect r, GearItem it, GearItem cmp, float a = 1, int plus = -1)
         {
-            gLineR.Clear(); if (it == null) return;
-            int rr = rar >= 0 ? rar : it.rarity, pl = plus >= 0 ? plus : it.enhance; var rc = RarCol[rr]; string rh = RarHex(rr);
+            if (it == null) return;
+            int rr = it.rarity, pl = plus >= 0 ? plus : it.enhance; var rc = RarCol[rr]; string rh = RarHex(rr);
             float k = r.width / 96f, now = Time.unscaledTime;
             var c0 = GUI.color;
             CardShadow(r, a);
@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit
             string lab = "<size=" + F(GSmallSize + 1) + ">" + Col(GDim, GPowLabel(it)) + "</size>"; float lw = Mathf.Min(skL.CalcSize(new GUIContent(lab)).x, c.width * (dl == null ? 0.45f : 0.34f));
             Lbl(new Rect(c.x, y + F(18), lw + 4, F(24)), GFitPlain(GPowLabel(it), GDim, F(GSmallSize + 1), lw, skL), skL);
             float numberW = Mathf.Max(20, c.width - lw - 8 - deltaW);
-            string shownNum = GFitPlain(rar > it.rarity ? GPowNumBreak(it) : plus >= 0 && plus != it.enhance ? GPowNumAt(it, pl) : GPowNum(it), rh, F(38), numberW, skL, F(18), true);
+            string shownNum = GFitPlain(plus >= 0 && plus != it.enhance ? GPowNumAt(it, pl) : GPowNum(it), rh, F(38), numberW, skL, F(18), true);
             var numberRect = new Rect(c.x + lw + 6, y, numberW, F(51)); Lbl(numberRect, shownNum, skL); ProbeIn(c, numberRect, shownNum, skL);
             if (dl != null) Lbl(new Rect(c.xMax - deltaW, y + F(18), deltaW, F(24)), Fit("<b>" + dl + "</b>", F(GBodySize + 1), deltaW, skR, 9), skR);
             y += F(52);
@@ -52,13 +52,12 @@ namespace SalvageRun.Orbit
             float uniqueH = rr == 3 ? (GUnique(it).d.Length > 0 ? F(58) : F(34)) : 0;
             float lineBottom = c.yMax - uniqueH - F(10);
             bool clippedLines = false;
-            if (it.lines.Count == 0 && rr < 3 && !newLine) { Lbl(new Rect(c.x, y, c.width, rh2), "<size=" + F(13) + ">" + Col(GDim, Loc.T("효과 없음")) + "</size>", skL); y += rh2; }
+            if (it.lines.Count == 0 && rr < 3) { Lbl(new Rect(c.x, y, c.width, rh2), "<size=" + F(13) + ">" + Col(GDim, Loc.T("효과 없음")) + "</size>", skL); y += rh2; }
             for (int i = 0; i < it.lines.Count; i++)
             {
                 if (y + rh2 > lineBottom) { clippedLines = true; break; }
-                var ln = it.lines[i]; var row = new Rect(c.x - 4, y - 1, c.width + 8, rh2); gLineR.Add(row);
-                if (i == hi) { SkFill(row, new Color(SkGold.r, SkGold.g, SkGold.b, 0.12f * a)); Frame(row, new Color(overGreen ? 0.48f : SkGold.r, overGreen ? 0.95f : SkGold.g, overGreen ? 0.61f : SkGold.b, a), 1); }
-                string t = i == hi && over != null ? over : SweepSim.GearLineText(it.kind, ln);
+                var ln = it.lines[i];
+                string t = SweepSim.GearLineText(it.kind, ln);
                 string d = null;
                 if (cmp != null)
                 {
@@ -66,12 +65,10 @@ namespace SalvageRun.Orbit
                     d = has ? GDeltaShown(it.kind, ln.key, ln.value, cv) ?? Col(GDim, Loc.T("같음")) : GDelta(it.kind, ln.key, ln.value) ?? Col(UpHex.TrimStart('#'), "▲");
                 }
                 float dw = d != null ? skR.CalcSize(new GUIContent("<size=" + F(14) + ">" + d + "</size>")).x + 4 : 0;
-                Lbl(new Rect(c.x, y, Mathf.Max(20, c.width - dw), rh2), Fit(Col(i == hi && overGreen ? UpHex.TrimStart('#') : HInk, t), F(GBodySize + 1), Mathf.Max(20, c.width - dw - 2), skL, 9), skL);
+                Lbl(new Rect(c.x, y, Mathf.Max(20, c.width - dw), rh2), Fit(Col(HInk, t), F(GBodySize + 1), Mathf.Max(20, c.width - dw - 2), skL, 9), skL);
                 if (d != null) Lbl(new Rect(c.x, y + 1, c.width, rh2), "<size=" + F(14) + ">" + d + "</size>", skR);
                 y += rh2;
             }
-            if (newLine && y + rh2 <= lineBottom) { Lbl(new Rect(c.x, y, c.width, rh2), Fit(Col(UpHex.TrimStart('#'), Loc.T("효과 1줄 추가")), F(15), c.width - 24, skL, 9), skL); Lbl(new Rect(c.x, y + 1, c.width, rh2), "<size=" + F(14) + ">" + Col(UpHex.TrimStart('#'), "▲") + "</size>", skR); y += rh2; }   // 돌파 = 같은 종류 효과 줄 하나 더 (Sim GearBreakthrough)
-            else if (newLine) clippedLines = true;
             if (cmp != null)
                 foreach (var q in cmp.lines)
                 {
@@ -97,8 +94,7 @@ namespace SalvageRun.Orbit
             GUI.color = c0;
         }
         string GPowNumAt(GearItem it, int plus) { int e0 = it.enhance; it.enhance = plus; string s = GPowNum(it); it.enhance = e0; return s; }
-        string GPowNumBreak(GearItem it) { double b0 = it.breakPower; int e0 = it.enhance; it.breakPower = System.Math.Max(1, b0) * (1 + SweepSim.GearEnhanceK * e0); it.enhance = 0; string s = GPowNum(it); it.breakPower = b0; it.enhance = e0; return s; }
-        /// <summary>작은 카드 (깔린 카드 · 보상) — 아이콘 크게 · 이름 · 등급 · 위력</summary>
+                /// <summary>작은 카드 (깔린 카드 · 보상) — 아이콘 크게 · 이름 · 등급 · 위력</summary>
         void GCardSmall(Rect c, GearItem it, int rr, int pl, float a)
         {
             string rh = RarHex(rr);

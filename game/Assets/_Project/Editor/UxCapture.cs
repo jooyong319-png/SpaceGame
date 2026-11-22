@@ -383,7 +383,7 @@ namespace SalvageRun.EditorTools
             return true;
         }
         /// <summary>🎒 장비 화면 (UX_OUT=gear…) — 소행성대 다음 케레스까지 · 보조 칸 2 (셋째는 목성) · 주포 · 보조 · 부품 다섯 장착 + 보관함 스물몇 개. 새 HUD 이름은 리플렉션</summary>
-        static GearItem gNew, gLeg, gBreak, gEnh; static readonly System.Collections.Generic.List<int> gFuse = new System.Collections.Generic.List<int>();
+        static GearItem gNew, gLeg, gMax, gEnh;
         static void SetupGear(SweepGame g, bool en = false)
         {
             Loc.SetLang(en);
@@ -399,22 +399,15 @@ namespace SalvageRun.EditorTools
             Mk(5, 1, 3, 4, 0); Mk(6, 2, 2, 3, 1); Mk(7, 1, 1, 0, 2);
             Mk(13, 1, 3, 2, 4); Mk(14, 0, 2, 0, 5); Mk(15, 1, 2, 1, 6); Mk(16, 0, 1, 0, 7); Mk(17, 2, 4, 5, 8);
             gNew = Mk(1, 2, 4, 7); gNew.isNew = true; Mk(0, 0, 1, 0); gLeg = Mk(3, 3, 5, 2); gLeg.isNew = true; Mk(2, 1, 3, 0);
-            var v1 = Mk(8, 1, 4, 0); v1.isNew = true; Mk(9, 0, 2, 0); Mk(10, 1, 3, 1); gBreak = Mk(12, 2, 5, 10); Mk(6, 0, 1, 0); Mk(11, 3, 5, 0);
+            var v1 = Mk(8, 1, 4, 0); v1.isNew = true; Mk(9, 0, 2, 0); Mk(10, 1, 3, 1); gMax = Mk(12, 2, 5, 10); Mk(6, 0, 1, 0); Mk(11, 3, 5, 0);
             var p1 = Mk(13, 2, 5, 3); p1.isNew = true; Mk(13, 0, 4, 0); Mk(17, 3, 5, 1); Mk(17, 1, 3, 0); var lk = Mk(17, 1, 4, 0); lk.locked = true; Mk(17, 0, 5, 0); Mk(17, 0, 2, 0);
             Mk(14, 1, 4, 0); Mk(15, 2, 4, 0); Mk(16, 1, 5, 0); Mk(16, 0, 3, 0);
             gEnh = Mk(10, 2, 4, 5);
-            gFuse.Clear(); gFuse.Add(Mk(14, 1, 3, 0).id); gFuse.Add(Mk(14, 1, 4, 0).id); gFuse.Add(Mk(14, 1, 5, 0).id); gFuse.Add(Mk(14, 1, 2, 0).id);
+            s.S.gearMat = 12;
             s.Preview(); Clean(g); g.hud.TestSkillsReset(); g.hud.flow = 3;
             log.AppendLine("gear: zone " + s.ZoneOpen + " wmax " + s.WeaponMax + " items " + s.S.gear.Count + " open " + s.GearWorkshopOpen + " main " + s.GearMain?.kind);
         }
         static void Quiet(SweepGame g) { foreach (string key in new[] { "voy1", "voy2", "voy3", "fuel", "gate", "bay", "chain", "news", "pro", "pro1", "pro2" }) g.sim.M.flags.Add("dlg:" + key); g.hud.DlgReset(); Set(g.hud, "dlgId", null); }
-        static void StarterUp(SweepGame g, bool en)
-        {
-            Loc.SetLang(en); var s2 = new SweepSim(null, null, 171); g.sim = s2; s2.S.hired = true;
-            foreach (string key in Flags) s2.M.flags.Add(key);
-            foreach (string key in new[] { "b3", "st1118_form_buy", "st1118_drone_buy", "st1118_awake_buy", "st1118_small_target", "st1118_rover_bay", "st1118_form_tease", "st1118_form_condition", "st1118_one_run", "merch", "shop", "pro", "pro1", "pro2", "bay", "chain", "fuel", "gate", "news", "stock" }) s2.M.flags.Add("dlg:" + key);
-            s2.Preview(); Clean(g); Set(g.hud, "starterMainUp", true); g.hud.GoFlow(2);
-        }
         static bool GearTour(SweepGame g, ref double wait)
         {
             var h = g.hud; var s = g.sim;
@@ -435,79 +428,57 @@ namespace SalvageRun.EditorTools
                 case 11: Shot("12-gear-part"); wait = 0.3; break;
                 case 12: T("TestGear", 0, 0, gLeg.id); wait = 0.6; break;
                 case 13: Shot("13-gear-compare-legend"); wait = 0.3; break;
-                case 14: T("TestGear", 0, 6, 0); T("TestGearMulti", 3); wait = 0.6; break;
-                case 15: Shot("14-gear-multi"); wait = 0.3; break;
+                case 14: T("TestGear", 0, 0, gNew.id); T("TestGearBulkArm"); wait = 0.6; break;
+                case 15: Shot("14-gear-bulk-confirm"); wait = 0.3; break;
                 case 16: T("TestGear", 1, 0, gEnh.id); wait = 0.6; break;
                 case 17: Shot("20-enhance"); wait = 0.3; break;
-                case 18: T("TestGearEnhanceFx", true); wait = 0.85; break;
+                case 18: T("TestGearEnhanceFx"); wait = 0.85; break;
                 case 19: Shot("21-enhance-ok"); wait = 0.3; break;
-                case 20: T("TestGearEnhanceFx", false); wait = 0.25; break;
-                case 21: Shot("22a-fail-bounce"); wait = 0.2; break;
-                case 22: Shot("22b-fail-word"); wait = 0.3; break;
-                case 23: T("TestGear", 1, 0, gBreak.id); wait = 0.6; break;
-                case 24: Shot("23-break"); wait = 0.3; break;
-                case 25: T("TestGearBreak"); wait = 1.0; break;
-                case 26: Shot("24-break-fx"); wait = 0.3; break;
-                case 27: T("TestGear", 2, 0, gNew.id); T("TestGearReforgeLine", 0); wait = 0.6; break;
-                case 28: Shot("30-reforge"); wait = 0.3; break;
-                case 29: T("TestGearReforgeRoll"); wait = 0.6; break;
-                case 30: Shot("31-reforge-spin"); wait = 1.5; break;
-                case 31: Shot("32-reforge-pick"); wait = 0.4; break;
-                case 32: T("TestGearReforgeKeep"); T("TestGear", 3, 0, 0); T("TestGearFuseAdd", gFuse.ToArray()); wait = 0.6; break;
-                case 33: Shot("40-fuse"); wait = 0.3; break;
-                case 34: T("TestGearFuse", true); wait = 1.1; break;
-                case 35: Shot("41-fuse-suck"); wait = 1.7; break;
-                case 36: Shot("42-fuse-ok"); wait = 0.3; break;
-                case 37: T("TestGearFxEnd"); T("TestGear", 4, 0, 0); wait = 0.8; break;
-                case 38: Shot("50-box"); wait = 0.3; break;
-                case 39: T("TestGearDeal", new[] { 0, 1, 0, 2, 0, 1, 3, 0, 2, 1 }, true); wait = 0.38; break;
-                case 40: Shot("51-box-shake"); wait = 2.4; break;
-                case 41: Shot("52-box-deal"); wait = 0.3; break;
-                case 42: T("TestGearOpenAll"); wait = 0.6; break;
-                case 43: Shot("53-box-open-gold"); wait = 2.6; break;
-                case 44: Shot("54-box-open-end"); wait = 0.3; break;
-                case 45: T("TestGearFxEnd"); T("TestGearFill"); T("TestGear", 6, 0, 0); wait = 0.8; break;
-                case 46: Shot("60-full"); wait = 0.3; break;
-                case 47: T("TestGearClose"); SetupGear(g); T("TestGearChoice"); h.GoFlow(2); wait = 1.6; break;
-                case 48: Shot("61-choice"); wait = 0.3; break;
-                case 49: T("TestGearClose"); SetupGear(g); T("TestGearDrop"); h.GoFlow(2); wait = 2.2; break;
-                case 50: Shot("62-drop"); wait = 0.3; break;
-                case 51: T("TestGearClose"); SetupGear(g); wait = 1.2; break;
-                case 52: Shot("70-skills"); wait = 0.3; break;
-                case 53: Call(h, "SkSetTab", 1); wait = 0.6; break;
-                case 54: Shot("71-skills-weapons"); wait = 0.3; break;
-                case 55: h.flow = 2; wait = 1.2; break;
-                case 56: Shot("72-shop"); wait = 0.3; break;
-                case 57: SetupGear(g, true); T("TestGear", 0, 0, gNew.id); wait = 1.2; break;
-                case 58: Shot("80-en-gear"); wait = 0.3; break;
-                case 59: T("TestGear", 1, 0, gBreak.id); wait = 0.6; break;
-                case 60: Shot("81-en-break"); wait = 0.3; break;
-                case 61: T("TestGear", 4, 0, 0); wait = 0.6; break;
-                case 62: Shot("82-en-box"); wait = 0.3; break;
-                case 63: Loc.SetLang(false); SetupGear(g); T("TestGear", 0, 0, gLeg.id); wait = 1.2; break;
-                case 64: Shot("90-carry-on"); wait = 0.5; break;   // 강화 옮기기 단추 켬
-                case 65: T("TestGear", 0, 0, gLeg.id); Set(h, "gearCarry", false); wait = 0.8; break;
-                case 66: Set(h, "gearCarry", false); Shot("91-carry-off"); wait = 0.5; break;   // 끔
-                case 67: Set(h, "gearCarry", true); T("TestGear", 1, 0, gBreak.id); T("TestGearBreak"); wait = 1.5; break;
-                case 68: T("TestGearFxEnd"); T("TestGear", 1, 0, gBreak.id); wait = 1.0; break;
-                case 69: Shot("92-break-after-enh"); wait = 0.5; break;   // 돌파 뒤 강화 탭 위력
-                case 70: T("TestGear", 0, 1, gBreak.id); wait = 1.0; break;
-                case 71: Shot("93-break-after-list"); wait = 0.5; break;
-                case 72: T("TestGearClose"); SetupGear(g); T("TestGearFill"); T("TestGear", 6, 0, 0); wait = 1.2; break;
-                case 73: Shot("94-full-discard"); wait = 0.5; break;
-                case 74: T("TestGearClose"); SetupGear(g); T("TestGear", 4, 0, 0); wait = 1.2; break;
-                case 75: Shot("95-box-legend-hint"); wait = 0.5; break;
-                case 76: Set(h, "starterMainUp", false); T("TestGearClose"); StarterUp(g, false); wait = 1.5; break;
-                case 77: Shot("96-starter-main"); wait = 0.5; break;
-                case 78: Set(h, "starterMainUp", false); T("TestGearClose"); SetupGear(g, true); T("TestGear", 4, 0, 0); wait = 1.2; break;
-                case 79: Shot("97-en-box-legend"); wait = 0.5; break;
-                case 80: T("TestGearClose"); StarterUp(g, true); wait = 1.5; break;
-                case 81: Shot("98-en-starter-main"); wait = 0.5; break;
-                case 82: Set(h, "starterMainUp", false); T("TestGearClose"); SetupGear(g); Quiet(g); { var s9 = g.sim; var dr = s9.GearCreate(12, 2, 4); dr.isNew = true; s9.GearReceive(dr); s9.RunGot.Clear(); s9.RunGot.Add(dr); } h.OnRunEnd(); wait = 4.5; break;
-                case 83: Shot("99-result-drop"); wait = 0.5; break;
-                case 84: Set(h, "starterMainUp", false); SetupBills(g, 5, 1.0, 3, 0.2, 0.1, 0, false); Quiet(g); h.GoFlow(2); wait = 2.0; break;
-                case 85: Shot("100-bill6-short"); wait = 0.5; break;
-                case 86: Loc.SetLang(false); wait = 0.2; break;
+                case 20: s.S.gearMat = 2; T("TestGear", 1, 0, gEnh.id); wait = 0.6; break;
+                case 21: Shot("22-enhance-nomat"); s.S.gearMat = 12; wait = 0.3; break;
+                case 22: T("TestGear", 1, 0, gMax.id); wait = 0.6; break;
+                case 23: Shot("23-enhance-max"); wait = 0.3; break;
+                case 24: T("TestGearFxEnd"); T("TestGear", 4, 0, 0); wait = 0.8; break;
+                case 25: Shot("50-box"); wait = 0.3; break;
+                case 26: T("TestGearDeal", new[] { 2 }, true); wait = 0.38; break;
+                case 27: Shot("51-box-shake"); wait = 2.4; break;
+                case 28: Shot("52-box-deal"); wait = 0.3; break;
+                case 29: T("TestGearOpenAll"); wait = 0.6; break;
+                case 30: Shot("53-box-open-gold"); wait = 2.6; break;
+                case 31: Shot("54-box-open-end"); wait = 0.3; break;
+                case 32: T("TestGearFxEnd"); T("TestGearFill"); T("TestGear", 0, 0, 0); wait = 0.8; break;
+                case 33: Shot("60-full"); wait = 0.3; break;
+                case 34: T("TestGearClose"); SetupGear(g); T("TestGearChoice"); h.GoFlow(2); wait = 1.6; break;
+                case 35: Shot("61-choice"); wait = 0.3; break;
+                case 36: T("TestGearClose"); SetupGear(g); T("TestGearDrop"); h.GoFlow(2); wait = 2.2; break;
+                case 37: Shot("62-drop"); wait = 0.3; break;
+                case 38: T("TestGearClose"); SetupGear(g); wait = 1.2; break;
+                case 39: Shot("70-skills"); wait = 0.3; break;
+                case 40: Call(h, "SkSetTab", 1); wait = 0.6; break;
+                case 41: Shot("71-skills-weapons"); wait = 0.3; break;
+                case 42: h.flow = 2; wait = 1.2; break;
+                case 43: Shot("72-shop"); wait = 0.3; break;
+                case 44: SetupGear(g, true); T("TestGear", 0, 0, gNew.id); wait = 1.2; break;
+                case 45: Shot("80-en-gear"); wait = 0.3; break;
+                case 46: T("TestGear", 0, 0, gNew.id); T("TestGearBulkArm"); wait = 0.6; break;
+                case 47: Shot("83-en-bulk-confirm"); wait = 0.3; break;
+                case 48: T("TestGear", 1, 0, gEnh.id); wait = 0.6; break;
+                case 49: Shot("81-en-enhance"); wait = 0.3; break;
+                case 50: T("TestGear", 4, 0, 0); wait = 0.6; break;
+                case 51: Shot("82-en-box"); wait = 0.3; break;
+                case 52: Loc.SetLang(false); SetupGear(g); T("TestGear", 0, 0, gLeg.id); wait = 1.2; break;
+                case 53: Shot("90-carry-on"); wait = 0.5; break;   // 강화 옮기기 단추 켬
+                case 54: T("TestGear", 0, 0, gLeg.id); Set(h, "gearCarry", false); wait = 0.8; break;
+                case 55: Set(h, "gearCarry", false); Shot("91-carry-off"); wait = 0.5; break;   // 끔
+                case 56: T("TestGearClose"); SetupGear(g); T("TestGear", 4, 0, 0); wait = 1.2; break;
+                case 57: Shot("95-box-legend-hint"); wait = 0.5; break;
+                case 58: Set(h, "starterMainUp", false); T("TestGearClose"); SetupGear(g, true); T("TestGear", 4, 0, 0); wait = 1.2; break;
+                case 59: Shot("97-en-box-legend"); wait = 0.5; break;
+                case 60: Set(h, "starterMainUp", false); T("TestGearClose"); SetupGear(g); Quiet(g); { var s9 = g.sim; var dr = s9.GearCreate(12, 2, 4); dr.isNew = true; s9.GearReceive(dr); s9.RunGot.Clear(); s9.RunGot.Add(dr); } h.OnRunEnd(); wait = 4.5; break;
+                case 61: Shot("99-result-drop"); wait = 0.5; break;
+                case 62: Set(h, "starterMainUp", false); SetupBills(g, 5, 1.0, 3, 0.2, 0.1, 0, false); Quiet(g); h.GoFlow(2); wait = 2.0; break;
+                case 63: Shot("100-bill6-short"); wait = 0.5; break;
+                case 64: Loc.SetLang(false); wait = 0.2; break;
                 default: return false;
             }
             return true;

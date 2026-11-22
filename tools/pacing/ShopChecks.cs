@@ -14,6 +14,6 @@ static class ShopChecks
         loaded.S.cash = 1e9;
         loaded.S.lv[SweepSim.NodeAt("p_mars")] = 1;
         loaded.S.planets = (1 << SweepSim.Orbits.Length) - 1;
-        if (loaded.GearBoxPrice(1) <= 0 || loaded.GearDraw(1) == null) fail("일반 보급 상자는 유지");
+        if (loaded.GearBoxPrice <= 0 || loaded.GearDraw() == null) fail("일반 보급 상자는 유지");
     }
 }
