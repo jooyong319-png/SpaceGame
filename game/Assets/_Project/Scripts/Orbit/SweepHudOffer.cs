@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1, 1, 1, k);
                 Lbl(new Rect(r.x, r.y + 6, r.width - 10, 20), "<size=12><color=" + InkHex + ">" + SlotTxt(d.slot) + "</color></size>", cost);   // 칸 = 모양 + 회색 글자
                 var ic = ItemTex(id);
-                GUI.color = new Color(rc.r, rc.g, rc.b, 0.16f * k); GUI.DrawTexture(new Rect(r.center.x - 50, r.y + 34, 100, 100), texDisc);
+                GUI.color = new Color(rc.r, rc.g, rc.b, 0.06f * k); GUI.DrawTexture(new Rect(r.center.x - 44, r.y + 40, 88, 86), white);   // 아이콘 뒤 아주 옅은 사각 바탕 (원형 빛 대신)
                 GUI.color = new Color(1, 1, 1, k);
                 if (ic != null) GUI.DrawTexture(new Rect(r.center.x - 37, r.y + 46 - (ov && !reduceMotion ? 3 : 0), 74, 74), ic, ScaleMode.ScaleToFit);
                 { int pf = SweepSim.PartFam(id); if (pf >= 0) FamChip(new Rect(r.x + 10, r.y + 28, 90, 18), pf); }   // 🧬 계열 (실제 계열 키가 있는 부품만)

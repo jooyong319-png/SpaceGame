@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit
             if (it.enhance > 0 && !tiny) Lbl(new Rect(r.x + 4, r.y + 2, 40, 16), "<size=11><b>" + Col(HGold, "+" + it.enhance) + "</b></size>", skL);
             if (!string.IsNullOrEmpty(tag) && !tiny && !mark) Lbl(new Rect(r.x, r.y + 2, r.width - 4, 21), Fit(Col(tag == Loc.T("장착") ? HGold : GDim, tag), 10, r.width * 0.6f, skR, 8), skR);
             if (!plain && sim.GearUpgradeOver(it) > 1e-4) Lbl(new Rect(r.x + 4, r.yMax - 21, 20, 21), "<size=12><b>" + Col(UpHex.TrimStart('#'), "▲") + "</b></size>", skL);
-            if (!plain && it.isNew) { float p = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5); GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, 0.4f * p * a); GUI.DrawTexture(new Rect(r.xMax - 16, r.yMax - 16, 12, 12), texDisc); SkFill(new Rect(r.xMax - 13, r.yMax - 13, 6, 6), SkGold); }
+            if (!plain && it.isNew) { float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5); SkFill(new Rect(r.xMax - 13, r.yMax - 13, 6, 6), new Color(SkGold.r, SkGold.g, SkGold.b, a)); Frame(new Rect(r.xMax - 16, r.yMax - 16, 12, 12), new Color(SkGold.r, SkGold.g, SkGold.b, (0.15f + 0.6f * p) * a), 1); }   // 새 장비 점 — 1px 사각 테가 깜빡 (원형 빛 대신)
             if (mark)
             {
                 SkFill(r, new Color(1f, 0.42f, 0.37f, 0.12f)); Frame(r, BlRed, 2);
@@ -60,7 +60,7 @@ namespace SalvageRun.Orbit
             Frame(r, rc, it.rarity == 3 ? 3 : 2);
             if (fits) Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(SkGold.r, SkGold.g, SkGold.b, 0.4f + 0.5f * p), 2);
             float ic = big ? Mathf.Min(76, r.height - 24) : Mathf.Min(50, r.height - 22), ix = r.x + (big ? 26 : 12);
-            GUI.color = new Color(rc.r, rc.g, rc.b, 0.18f); GUI.DrawTexture(new Rect(ix - ic * 0.25f, r.center.y - ic * 0.75f, ic * 1.5f, ic * 1.5f), texDisc); GUI.color = Color.white;
+            SkFill(new Rect(ix - 4, r.center.y - ic / 2 - 4, ic + 8, ic + 8), new Color(rc.r, rc.g, rc.b, 0.07f));   // 아이콘 뒤 아주 옅은 사각 바탕 (원형 빛 대신)
             GIconAt(new Rect(ix, r.center.y - ic / 2, ic, ic), it);
             float tx = ix + ic + (big ? 22 : 10), tw = r.xMax - tx - 8;
             if (big)

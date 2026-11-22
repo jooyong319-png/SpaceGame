@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     // 보급 상자 (가게 진열대 자리 · 장비 화면 「보급 상자」) — 1 · 5 · 10회 · 상인 특가 1회 · 천장 게이지
-    //    뽑으면 상자가 흔들리다 열리고 카드가 뒷면으로 깔림 (뒷면 색 = 등급 예고 · 금은은 반짝) → 눌러 한 장씩 · 모두 열기 (낮은 등급부터 · 금은 마지막에 크게)
+    //    뽑으면 화물 봉인 해제 (눌림 → 흔들림 → 틈 벌어짐 · 꺾쇠 · 틈 선 = 최고 등급 예고) → 카드 뒷면이 올라와 깔림 → 눌러 한 장씩 · 모두 열기 (낮은 등급부터 · 전설은 금색 꺾쇠 뒤 마지막)
     //    판 드롭 · 관문 첫 돌파 · 할부 완납 장비도 같은 카드로 (보관함에 새 번호가 생기면) · 보조 칸이 열리면 셋 중 하나
     public partial class SweepHud
     {
@@ -17,21 +17,29 @@ namespace SalvageRun.Orbit
         bool StarterMainVisible => starterMainUp && sim.S.hired && !hireOpen && openT < 0;
         public bool GearOverlayUp => sim != null && (gdItems != null || ChoiceUp || StarterMainVisible);
         int GMaxId() { int m = 0; foreach (var it in sim.S.gear) m = Mathf.Max(m, it.id); foreach (var it in sim.S.gearInbox) m = Mathf.Max(m, it.id); return m; }
-        float GDealDur(int r) => r == 3 ? 1.1f : r == 2 ? 0.7f : r == 1 ? 0.5f : 0.36f;
-        static float GAllGap(int r) => r == 3 ? 0.9f : r == 2 ? 0.45f : r == 1 ? 0.32f : 0.22f;
+        // 「화물 봉인 해제」 (11-22 GPT 설계) — 눌림 0.15 · 흔들림 ~0.55 · 틈 벌어짐 ~0.85 · 뒷면 올라옴 ~1.55 · 뒤집기 0.14 (전설은 직전 0.30 금색 꺾쇠)
+        const float GFlipDur = 0.14f, GLegWait = 0.30f, GAllGap = 0.045f, GDealGap = 0.06f, GRiseDur = 0.16f;
+        static float GTraceDur(int r) => r == 3 ? 0.6f : r == 2 ? 0.45f : 0.4f;
+        float GDealDur(int r) => GFlipDur + (r >= 1 ? GTraceDur(r) : 0.06f);   // 뒤집기 + 테 한 바퀴 (이게 끝나야 단추)
+        float GBoxHintAt => reduceMotion ? 0.1f : 0.15f;
+        float GBoxOpenAt => reduceMotion ? 0.25f : 0.55f;
+        float GBoxCardsAt => reduceMotion ? 0.4f : 0.85f;
+        float GBoxEndAt => reduceMotion ? 0.6f : 1.25f;
+        static readonly Color[] GHintCol = { new Color(0.62f, 0.67f, 0.74f), new Color(0.333f, 0.78f, 0.871f), new Color(0.651f, 0.353f, 0.831f), new Color(0.91f, 0.71f, 0.275f) };   // 등급 예고 선 (일반 회색 · 희귀 #55C7DE · 영웅 #A65AD4 · 전설 #E8B546)
+        int gdBoxSfx;
 
         void GDealStart(List<GearItem> items, string title, bool box)
         {
             if (items == null || items.Count == 0) return;
             var l = new List<GearItem>(items); l.Sort((a, b) => a.rarity != b.rarity ? a.rarity.CompareTo(b.rarity) : a.id.CompareTo(b.id));
             gdItems = l; gdOpenAt = new float[l.Count]; for (int i = 0; i < l.Count; i++) gdOpenAt[i] = -1;
-            gdT0 = Time.unscaledTime; gdBox = box && !reduceMotion; gdAll = false; gdTitle = title;
+            gdT0 = Time.unscaledTime; gdBox = box; gdAll = false; gdTitle = title; gdBoxSfx = 0;   // 움직임 줄이기여도 상자는 짧게 (흔들림 · 튐만 뺌)
         }
-        float GDealStartT => gdT0 + (gdBox ? 1.9f : 0.2f);
+        float GDealStartT => gdT0 + (gdBox ? GBoxCardsAt : 0.2f);
         void GOpenCard(int i)
         {
             if (gdItems == null || i < 0 || i >= gdItems.Count || gdOpenAt[i] >= 0) return;
-            gdOpenAt[i] = Time.unscaledTime; var it = gdItems[i];
+            var it = gdItems[i]; gdOpenAt[i] = Time.unscaledTime + (it.rarity == 3 ? GLegWait : 0);   // 전설은 0.30초 뒤 뒤집힘 (그동안 금색 꺾쇠가 들어옴)
             OrbitSfx.Play(it.rarity >= 2 ? "supply" : "tick", it.rarity >= 2 ? 0.8f : 0.5f, 0.02f, 0.05f * it.rarity);
             if (it.rarity == 3) OrbitSfx.Play("launch", 0.5f);
         }
@@ -57,7 +65,7 @@ namespace SalvageRun.Orbit
                 if (!GDealAllOpen) { if (!gdAll) GOpenAllStart(); } else GDealClose();
             }
         }
-        void GOpenAllStart() { gdAll = true; int nx = GNextClosed(); gdAllNext = Time.unscaledTime + (nx >= 0 ? GAllGap(gdItems[nx].rarity) * 0.5f : 0); }
+        void GOpenAllStart() { gdAll = true; gdAllNext = Time.unscaledTime + GAllGap * 0.5f; }   // 왼쪽 위부터 0.045초 간격 · 등급 오름차순으로 깔려 최고 등급이 마지막
         int GNextClosed() { if (gdItems == null) return -1; for (int i = 0; i < gdOpenAt.Length; i++) if (gdOpenAt[i] < 0) return i; return -1; }
 
         /// <summary>새 장비 감시 — 보관함 · 대기함에 처음 보는 번호가 생기면 카드로 보여 줌 (판 드롭 · 관문 첫 돌파 · 할부 완납). 상자 · 합성 · 고르기는 그 자리에서 번호를 올려 겹치지 않게</summary>
@@ -128,56 +136,157 @@ namespace SalvageRun.Orbit
         // ───────────────────────── 카드 뒷면
         void GBack(Rect r, int rar, float a, bool hov)
         {
+            // 그림 대신 코드 — 짙은 남색 + 얇은 회로선 · 픽셀 점 + 꺾쇠 (색 · 밝기 = 등급 · 앞면과 같은 얇은 말 11-22)
             var c0 = GUI.color; float now = Time.unscaledTime;
             CardShadow(r, a);
-            if (rar >= 2)
-            {   // 은 · 금 — 숨쉬는 빛
-                float p = 0.5f + 0.5f * Mathf.Sin(now * (rar == 3 ? 4.2f : 3.4f));
-                Color gc = rar == 3 ? new Color(1f, 0.81f, 0.35f) : new Color(0.86f, 0.9f, 0.96f);
-                GUI.color = new Color(gc.r, gc.g, gc.b, (rar == 3 ? 0.18f + 0.16f * p : 0.12f + 0.12f * p) * a);
-                GUI.DrawTexture(r, texDisc);
+            GUI.color = new Color(0.035f, 0.05f, 0.095f, a); GUI.DrawTexture(r, white);
+            if (r.width < 6) { GUI.color = c0; return; }   // 뒤집히며 얇아질 때
+            var rc = RarCol[rar];
+            float lv = rar == 3 ? 1f : rar == 2 ? 0.8f : rar == 1 ? 0.6f : 0.38f;   // 등급이 높을수록 선이 밝음
+            Color ln = new Color(rc.r, rc.g, rc.b, 0.32f * lv * a), pad = new Color(rc.r, rc.g, rc.b, 0.75f * lv * a);
+            float X(float u) => Mathf.Round(r.x + r.width * u);
+            float Y(float v) => Mathf.Round(r.y + r.height * v);
+            float px = r.width >= 120 ? 2 : 1;
+            void H(float u0, float u1, float v) { GUI.color = ln; GUI.DrawTexture(new Rect(X(u0), Y(v), X(u1) - X(u0), 1), white); }
+            void V(float u, float v0, float v1) { GUI.color = ln; GUI.DrawTexture(new Rect(X(u), Y(v0), 1, Y(v1) - Y(v0)), white); }
+            void P(float u, float v) { GUI.color = pad; GUI.DrawTexture(new Rect(X(u) - px / 2, Y(v) - px / 2, px + 1, px + 1), white); }
+            // 가운데 칩 + 사방으로 뻗는 회로선
+            float cu0 = 0.36f, cu1 = 0.64f, cv0 = 0.395f, cv1 = 1 - cv0;   // 높이 비는 고정 (뒤집힐 때 폭만 줄어도 칩 모양 유지)
+            Frame(new Rect(X(cu0), Y(cv0), X(cu1) - X(cu0), Y(cv1) - Y(cv0)), new Color(rc.r, rc.g, rc.b, 0.6f * lv * a), 1);
+            if (rar >= 2) { GUI.color = new Color(rc.r, rc.g, rc.b, (rar == 3 ? 0.16f : 0.1f) * a); GUI.DrawTexture(new Rect(X(cu0) + 3, Y(cv0) + 3, X(cu1) - X(cu0) - 6, Y(cv1) - Y(cv0) - 6), white); }
+            H(0.14f, cu0, 0.42f); V(0.14f, 0.18f, 0.42f); P(0.14f, 0.18f);
+            H(cu1, 0.86f, 0.58f); V(0.86f, 0.58f, 0.82f); P(0.86f, 0.82f);
+            V(0.44f, 0.1f, cv0); P(0.44f, 0.1f); V(0.56f, cv1, 0.9f); P(0.56f, 0.9f);
+            H(0.22f, cu0, 0.56f); P(0.22f, 0.56f); H(cu1, 0.78f, 0.44f); P(0.78f, 0.44f);
+            if (rar >= 1) { H(0.56f, 0.8f, 0.24f); V(0.56f, 0.24f, cv0); P(0.8f, 0.24f); H(0.2f, 0.44f, 0.76f); V(0.44f, cv1, 0.76f); P(0.2f, 0.76f); }
+            // 등급 칸 — 아래 가운데 네 칸 중 등급만큼 켜짐
+            {
+                float s = r.width >= 120 ? 4 : 3, g = s + 3, bx = r.center.x - (4 * g - 3) / 2, by = Y(0.9f) + (r.height >= 160 ? 4 : 2);
+                if (by + s < r.yMax - 3) for (int i = 0; i < 4; i++) { GUI.color = i <= rar ? new Color(rc.r, rc.g, rc.b, (0.55f + 0.45f * lv) * a) : new Color(0.2f, 0.25f, 0.33f, 0.6f * a); GUI.DrawTexture(new Rect(Mathf.Round(bx + i * g), by, s, s), white); }
             }
-            GUI.color = new Color(1, 1, 1, a);
-            var tex = rar == 3 ? GTex("back_3_shine_" + (Mathf.FloorToInt(now * 7) % 4)) : GTex("back_" + rar);
-            GCrop(r, tex, GBackBox, rar);
+            if (rar >= 2 && !reduceMotion)
+            {   // 영웅 · 전설 — 전류 픽셀이 회로선을 따라 달림
+                float cyc = rar == 3 ? 1.1f : 1.6f, q = (now % cyc) / cyc;
+                Vector2 A(float u, float v) => new Vector2(X(u), Y(v));
+                Vector2 p1 = q < 0.5f ? Vector2.Lerp(A(0.14f, 0.18f), A(0.14f, 0.42f), q * 2) : Vector2.Lerp(A(0.14f, 0.42f), A(cu0, 0.42f), q * 2 - 1);
+                Vector2 p2 = q < 0.5f ? Vector2.Lerp(A(0.86f, 0.82f), A(0.86f, 0.58f), q * 2) : Vector2.Lerp(A(0.86f, 0.58f), A(cu1, 0.58f), q * 2 - 1);
+                GUI.color = new Color(Mathf.Lerp(rc.r, 1, 0.5f), Mathf.Lerp(rc.g, 1, 0.5f), Mathf.Lerp(rc.b, 1, 0.5f), a);
+                GUI.DrawTexture(new Rect(p1.x - px / 2, p1.y - px / 2, px + 1, px + 1), white); GUI.DrawTexture(new Rect(p2.x - px / 2, p2.y - px / 2, px + 1, px + 1), white);
+            }
+            // 테 · 꺾쇠 — 앞면과 같은 말 · 뒷면은 꺾쇠를 등급만큼 더 밝고 굵게
+            Frame(r, new Color(rc.r, rc.g, rc.b, (0.2f + 0.2f * lv) * a), 1);
+            {
+                float len = Mathf.Min(GBracketLen(r) + (rar >= 2 ? 4 : 0), r.width * 0.45f), th = rar >= 2 && r.width >= 100 ? 2 : 1;
+                float p = rar == 3 && !reduceMotion ? 0.8f + 0.2f * Mathf.Sin(now * 3.2f) : 1;
+                Brackets(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(rc.r, rc.g, rc.b, (0.45f + 0.55f * lv) * p * a), len, th);
+                GCornerDots(r, rar, len, new Color(rc.r, rc.g, rc.b, 0.9f * p * a));
+            }
             if (rar >= 1 && !reduceMotion)
-            {   // 빛 줄이 비스듬히 지나감 (동 · 은 · 금)
-                float cyc = rar == 3 ? 1.8f : rar == 2 ? 2.2f : 2.8f, k = (now % cyc) / cyc;
-                if (k < 0.55f)
+            {   // 빛 줄 — 가는 사선 한 줄이 비스듬히 지나감 (희귀 · 영웅 · 전설)
+                float cyc = rar == 3 ? 1.8f : rar == 2 ? 2.4f : 3.2f, k = (now % cyc) / cyc;
+                if (k < 0.5f)
                 {
                     GUI.BeginGroup(r);
-                    float bx = Mathf.Lerp(-r.width * 0.5f, r.width * 1.3f, k / 0.55f), bw = r.width * 0.22f, sa = (rar == 1 ? 0.22f : 0.4f) * a;
-                    for (int i = 0; i < 8; i++)
-                    {
-                        float f = i / 7f, al = sa * (1 - Mathf.Abs(f - 0.5f) * 2);
-                        GUI.color = new Color(1, 1, 1, al);
-                        for (float yy = 0; yy < r.height; yy += 4) GUI.DrawTexture(new Rect(bx + f * bw - yy * 0.35f, yy, bw / 8 + 1, 4), white);
-                    }
+                    float bx = Mathf.Lerp(-r.height * 0.35f, r.width + 4, k / 0.5f), sa = (rar == 1 ? 0.18f : rar == 2 ? 0.28f : 0.4f) * a;
+                    GUI.color = new Color(1, 1, 1, sa);
+                    for (float yy = 0; yy < r.height; yy += 2) GUI.DrawTexture(new Rect(Mathf.Round(bx + (r.height - yy) * 0.35f), yy, 1, 2), white);
                     GUI.EndGroup();
                 }
             }
-            if (hov) Frame(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(1, 1, 1, 0.8f * a), 2);
+            if (hov) Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(1, 1, 1, 0.75f * a), 1);
             GUI.color = c0;
+        }
+
+        // ───────────────────────── 화물 봉인 해제 (상자)
+        /// <summary>상자 — 픽셀 상자(box_closed 를 뚜껑 · 몸통 둘로 잘라 씀) + 청사진 꺾쇠 4 · 잠금 표시 · 뚜껑 틈 1px 선. 원 · 둥근 빛 그림 없음 (11-22)</summary>
+        void GBoxDraw(float t, int best, float cx)
+        {
+            var tex = GTex("box_closed"); bool rm = reduceMotion;
+            float S = 208, tH = GBoxHintAt, tO = GBoxOpenAt, tC = GBoxCardsAt, tE = GBoxEndAt;
+            float E(float q) { q = Mathf.Clamp01(q); return 1 - (1 - q) * (1 - q); }
+            // 움직임 — 눌림 4px → 좌우 2px 3번 → 열린 뒤 어둡게 8px 내려앉으며 사라짐
+            float dx = 0, dy = 0;
+            if (!rm)
+            {
+                dy = t < tH ? 6 * E(t / tH) : 6 * (1 - E((t - tH) / 0.15f));   // GPT 검수: 4px 은 안 읽혔다
+                if (t >= tH && t < tO) dx = Mathf.Round(3 * Mathf.Sin((t - tH) / (tO - tH) * Mathf.PI * 4));
+            }
+            float sink = E((t - tC) / (tE - tC)); dy += 8 * sink;
+            float lum = 1 - 0.7f * sink, fade = 1 - Mathf.Clamp01((t - tC - (tE - tC) * 0.4f) / ((tE - tC) * 0.6f));
+            if (fade <= 0) return;
+            float oq = t < tO ? 0 : E((t - tO) / (tC - tO)), gap = t < tO ? 0 : Mathf.Round(Mathf.Lerp(2, 14, oq)), lid = 8 * oq;
+            float bx = Mathf.Round(cx - S / 2 + dx), by = Mathf.Round(300 - S / 2 + dy), f = 0.4f, seam = Mathf.Round(by + S * f);   // 뚜껑 이음매 = 그림 위에서 40%
+            if (t >= tO && gdBoxSfx == 0) { gdBoxSfx = 1; OrbitSfx.Play("tick", 0.55f, 0.02f, 0.05f * best); }
+            // 등급 예고 색 — 0.15초부터 최고 등급만 · 희귀 · 영웅은 0.12초 한 번 깜빡 · 전설은 픽셀 3개 차례로
+            var hc = GHintCol[Mathf.Clamp(best, 0, 3)]; bool hint = t >= tH;
+            bool blink = hint && best >= 1 && best <= 2 && t < tH + 0.12f;
+            Color lc = !hint ? new Color(0.42f, 0.5f, 0.6f, 0.7f * fade) : blink ? new Color(Mathf.Lerp(hc.r, 1, 0.55f), Mathf.Lerp(hc.g, 1, 0.55f), Mathf.Lerp(hc.b, 1, 0.55f), fade) : new Color(hc.r, hc.g, hc.b, (best == 0 ? 0.55f : 0.85f) * fade);
+            // 잠금 꺾쇠 — 누르는 동안 10px 바깥에서 닫힘
+            float o = rm ? 0 : Mathf.Round(10 * (1 - E(t / tH)));
+            var fr = new Rect(cx - 112 + dx - o, 300 - 100 + dy - o, 224 + o * 2, 200 + o * 2);
+            Brackets(fr, lc, 14, 1);
+            // 몸통
+            if (tex != null) { GUI.color = new Color(lum, lum, lum, fade); GUI.DrawTextureWithTexCoords(new Rect(bx, seam, S, by + S - seam), tex, new Rect(0, 0, 1, 1 - (seam - by) / S)); }
+            // 뚜껑 틈 1px 선
+            float gw = Mathf.Round(S * 0.56f), lx = Mathf.Round(cx + dx - gw / 2);
+            if (hint) { GUI.color = lc; GUI.DrawTexture(new Rect(lx, seam - 1, gw, 1), white); }
+            if (hint && t >= tO - 0.12f && t < tO + 0.06f) { float q = Mathf.Clamp01((t - tO + 0.12f) / 0.18f); GUI.color = new Color(1, 1, 1, (1 - Mathf.Abs(q * 2 - 1)) * 0.9f * fade); GUI.DrawTexture(new Rect(lx - 6, seam - 1, gw + 12, 2), white); }   // 열리기 직전 틈이 밝게 (GPT 검수)
+            if (hint && best == 3)
+                for (int i = 0; i < 3; i++)
+                {   // 전설 — 0.30초 동안 선 위 픽셀 3개가 왼쪽부터 켜짐
+                    if (t < tH + i * 0.1f) continue;
+                    GUI.color = new Color(Mathf.Lerp(hc.r, 1, 0.45f), Mathf.Lerp(hc.g, 1, 0.45f), Mathf.Lerp(hc.b, 1, 0.45f), fade);
+                    GUI.DrawTexture(new Rect(Mathf.Round(lx + gw * (i + 1) / 4f) - 1, seam - 2, 3, 3), white);
+                }
+            // 뚜껑 — 틈만큼 들리고 왼쪽 경첩을 축으로 8° 열림
+            if (tex != null)
+            {
+                var m0 = GUI.matrix;
+                if (lid > 0) GUIUtility.RotateAroundPivot(-lid, new Vector2(bx + S * 0.16f, seam - gap));
+                GUI.color = new Color(lum, lum, lum, fade);
+                GUI.DrawTextureWithTexCoords(new Rect(bx, by - gap, S, seam - by), tex, new Rect(0, 1 - (seam - by) / S, 1, (seam - by) / S));
+                GUI.matrix = m0;
+            }
+            // 잠금 표시 — 꺾쇠 아래 가운데 · 열리면 고리가 들림
+            GBoxLock(new Vector2(cx + dx, fr.yMax), 2, lc, t < tO ? 0 : oq);
+            // 틈에서 작은 네모 픽셀이 위로만 튐 (10개)
+            if (!rm && t >= tO)
+                for (int i = 0; i < 10; i++)
+                {
+                    int h = (i * 2654435 + 977) & 1023;
+                    float age = t - tO - i * 0.02f, life = 0.38f + 0.12f * ((h % 7) / 6f); if (age < 0 || age > life) continue;
+                    float pq = age / life, px = lx + gw * (0.06f + 0.88f * ((h * 13 % 997) / 996f)), py = seam - gap - (40 + 50 * ((h % 11) / 10f)) * E(pq);
+                    float ps = i % 3 == 0 ? 4 : 3;
+                    GUI.color = new Color(Mathf.Lerp(hc.r, 1, 0.6f), Mathf.Lerp(hc.g, 1, 0.6f), Mathf.Lerp(hc.b, 1, 0.6f), (1 - pq * pq) * fade);
+                    GUI.DrawTexture(new Rect(Mathf.Round(px), Mathf.Round(py), ps, ps), white);
+                }
+            GUI.color = Color.white;
+        }
+        /// <summary>도트 자물쇠 (c = 몸통 위 가운데 · u = 한 점) · open 0 닫힘 → 1 고리 2점 들림</summary>
+        void GBoxLock(Vector2 c, float u, Color col, float open)
+        {
+            float x = Mathf.Round(c.x - 2.5f * u), y = Mathf.Round(c.y - u), lift = Mathf.Round(2 * u * Mathf.Clamp01(open));
+            GUI.color = new Color(0.016f, 0.024f, 0.045f, col.a); GUI.DrawTexture(new Rect(x - u, y - 3 * u - lift - u, 7 * u, 9 * u + lift), white);   // 꺾쇠 선과 겹치지 않게 바탕
+            GUI.color = col;
+            GUI.DrawTexture(new Rect(x, y, 5 * u, 4 * u), white);
+            GUI.DrawTexture(new Rect(x + u, y - 3 * u - lift, 3 * u, u), white);
+            GUI.DrawTexture(new Rect(x + u, y - 3 * u - lift, u, 3 * u), white); GUI.DrawTexture(new Rect(x + 3 * u, y - 3 * u - lift, u, 3 * u), white);
+            GUI.color = new Color(0.016f, 0.024f, 0.045f, col.a); GUI.DrawTexture(new Rect(x + 2 * u, y + u, u, 2 * u), white);
+            GUI.color = Color.white;
         }
 
         // ───────────────────────── 깔린 카드
         void GDealDraw()
         {
-            var ev = Event.current; float now = Time.unscaledTime, t = now - gdT0; int n = gdItems.Count;
+            float now = Time.unscaledTime, t = now - gdT0; int n = gdItems.Count;
             GachaShade();
             float cx = ox + 480;
             int best = 0; foreach (var it in gdItems) best = Mathf.Max(best, it.rarity);
             Lbl(new Rect(cx - 400, 26, 800, 32), "<size=22><b>" + Col(HInk, gdTitle) + "</b></size>", skC);
-            if (gdBox && now < GDealStartT)
-            {   // 상자 — 점점 세게 흔들리다 열림 · 틈으로 가장 좋은 등급 빛이 샘
-                float q = Mathf.Clamp01(t / 1.7f); var bc = new Vector2(cx, 300); var col = RarCol[best];
-                float amp = 2 + 5 * q, ang = Mathf.Sin(t * (14 + 10 * q)) * amp, lift = -Mathf.Abs(Mathf.Sin(t * 9)) * 8 * q;
-                GUI.color = new Color(col.r, col.g, col.b, 0.15f + 0.6f * q * q); float gr = 120 + 160 * q * q; GUI.DrawTexture(new Rect(bc.x - gr, bc.y - gr, gr * 2, gr * 2), texDisc); GUI.color = Color.white;
-                var m0 = GUI.matrix; GUIUtility.RotateAroundPivot(t < 1.7f ? ang : 0, bc);
-                var bt = t < 0.8f ? GTex("box_closed") : t < 1.5f ? GTex("box_glow") : t < 1.75f ? GTex("box_mid") : GTex("box_open");
-                if (bt != null) GUI.DrawTexture(new Rect(bc.x - 128, bc.y - 128 + lift, 256, 256), bt);
-                GUI.matrix = m0;
-                if (t > 1.7f) GRing(bc, best, (t - 1.7f) / 0.2f, 300);
+            float ds = GDealStartT;
+            if (gdBox && t < GBoxEndAt) GBoxDraw(t, best, cx);   // 카드가 올라오는 동안 상자는 뒤에서 어둡게 내려앉음
+            if (now < ds)
+            {   // 상자 단계 — 아무 데나 누르면 건너뜀
                 if (Bt(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), GUIContent.none, GUIStyle.none)) { gdBox = false; gdT0 = now - 0.2f; }
                 return;
             }
@@ -188,42 +297,44 @@ namespace SalvageRun.Orbit
             else { cw = 134; ch = 178; cols = 5; gap = 16; }
             int rows = Mathf.CeilToInt(n / (float)cols); float tw = cols * cw + (cols - 1) * gap, th = rows * ch + (rows - 1) * 18;
             float x0 = cx - tw / 2, y0 = 306 - th / 2;
-            if (gdAll && now >= gdAllNext) { int nx = GNextClosed(); if (nx < 0) gdAll = false; else { GOpenCard(nx); int n2 = GNextClosed(); gdAllNext = now + (n2 >= 0 ? GAllGap(gdItems[n2].rarity) : 0); } }
-            float ds = GDealStartT;
-            for (int pass = 0; pass < 2; pass++)
-                for (int i = 0; i < n; i++)
-                {
-                    var it = gdItems[i]; float oa = gdOpenAt[i]; float dur = GDealDur(it.rarity), k = oa < 0 ? -1 : (now - oa) / dur;
-                    bool big = it.rarity == 3 && k >= 0 && k < 1.6f;
-                    if ((pass == 1) != big) continue;                                            // 크게 뒤집히는 금은 맨 위에
-                    var r = new Rect(x0 + (i % cols) * (cw + gap), y0 + (i / cols) * (ch + 18), cw, ch);
-                    float di = (now - ds - i * 0.07f) / 0.35f; if (di <= 0) continue; di = Mathf.Clamp01(di);
-                    float e = 1 - (1 - di) * (1 - di), sc = Mathf.Lerp(0.6f, 1, e); float a = e;
-                    r = new Rect(r.center.x - cw * sc / 2, r.center.y - ch * sc / 2 - 70 * (1 - e), cw * sc, ch * sc);
-                    bool hov = oa < 0 && r.Contains(Mp) && di >= 1;
-                    if (hov) r.y -= 4;
-                    if (oa < 0) { GBack(r, it.rarity, a, hov); if (di >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) GOpenCard(i); continue; }
-                    // 뒤집기 — 금은 들려 커졌다 내려앉음
-                    float kk = Mathf.Clamp01(k), lift = 0, grow = 1;
-                    if (it.rarity == 3) { lift = -Mathf.Sin(kk * Mathf.PI) * 28; grow = 1 + 0.08f * Mathf.Sin(kk * Mathf.PI); }
-                    else if (it.rarity == 2) { lift = -Mathf.Sin(kk * Mathf.PI) * 30; grow = 1 + 0.2f * Mathf.Sin(kk * Mathf.PI); }
-                    var rr = new Rect(r.center.x - r.width * grow / 2, r.center.y - r.height * grow / 2 + lift, r.width * grow, r.height * grow);
-                    float sx = Mathf.Abs(Mathf.Cos(kk * Mathf.PI));
-                    var fr = new Rect(rr.center.x - rr.width * sx / 2, rr.y, rr.width * sx, rr.height);
-                    var col = RarCol[it.rarity];
-                    if (kk >= 0.5f && it.rarity >= 1)
-                    {
-                        float ga = Mathf.Clamp01((k - 0.5f) / 0.4f) * (it.rarity == 3 ? 1 : 0.7f) * (k < 2.5f ? 1 : 0.5f + 0.5f * Mathf.Clamp01(3 - k));
-                        if (it.rarity == 3 && k < 1.1f) { GUI.BeginGroup(rr); GRays(new Vector2(rr.width / 2, rr.height / 2), SkGold, 0.28f * ga, 90); GUI.EndGroup(); }
-                        GUI.color = new Color(col.r, col.g, col.b, 0.18f * ga); GUI.DrawTexture(new Rect(rr.x - rr.width * 0.05f, rr.y - rr.height * 0.04f, rr.width * 1.1f, rr.height * 1.08f), texDisc); GUI.color = Color.white;
-                    }
-                    if (k >= 0.5f && k < 1.3f) GRing(rr.center, it.rarity, (k - 0.5f) / 0.8f, it.rarity == 3 ? 260 : 160, 0.8f);
-                    if (it.rarity >= 1) GSparks(rr.center, col, (k - 0.5f) / 1.2f, it.rarity == 3 ? 30 : it.rarity == 2 ? 14 : 6, it.rarity == 3 ? 260 : 140, it.rarity == 3 ? 7 : 5);
-                    if (kk < 0.5f) GBack(fr, it.rarity, 1, false); else GCard(fr, it, null);
-                    if (it.rarity == 3 && k >= 0.5f && k < 0.56f) game.shake = Mathf.Max(game.shake, 0.16f);
+            float landT = ds + (n - 1) * GDealGap + GRiseDur; bool landed = now >= landT;
+            if (gdAll && landed && now >= gdAllNext)
+            {   // 모두 열기 — 0.045초 간격 · 전설 다음은 꺾쇠 · 뒤집기가 끝난 뒤
+                int nx = GNextClosed();
+                if (nx < 0) gdAll = false; else { GOpenCard(nx); gdAllNext = now + (gdItems[nx].rarity == 3 ? GLegWait + GFlipDur : GAllGap); }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                var it = gdItems[i]; float oa = gdOpenAt[i];
+                var r = new Rect(x0 + (i % cols) * (cw + gap), y0 + (i / cols) * (ch + 18), cw, ch);
+                float di = (now - ds - i * GDealGap) / GRiseDur; if (di <= 0) continue; di = Mathf.Clamp01(di);
+                float e = 1 - (1 - di) * (1 - di), a = e;
+                if (!reduceMotion) r.y += Mathf.Round(20 * (1 - e));   // 자리 아래 20px 에서 올라와 안착
+                bool hov = oa < 0 && r.Contains(Mp) && di >= 1;
+                if (hov) r.y -= 4;
+                if (oa < 0) { GBack(r, it.rarity, a, hov); if (di >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) GOpenCard(i); continue; }
+                float k = (now - oa) / GFlipDur;
+                if (k < 0)
+                {   // 전설 — 뒤집기 직전 0.30초 · 금색 꺾쇠가 8px 바깥에서 제자리로
+                    GBack(r, it.rarity, 1, false);
+                    float q = Mathf.Clamp01(1 + (now - oa) / GLegWait), eq = 1 - (1 - q) * (1 - q), o = reduceMotion ? 0 : Mathf.Round(8 * (1 - eq));
+                    var gc = GHintCol[3]; float len = Mathf.Min(GBracketLen(r) + 4, r.width * 0.45f);
+                    Brackets(new Rect(r.x - 1 - o, r.y - 1 - o, r.width + 2 + o * 2, r.height + 2 + o * 2), new Color(gc.r, gc.g, gc.b, reduceMotion ? q : 0.35f + 0.65f * eq), len, r.width >= 180 ? 2 : 1);
+                    continue;
                 }
+                if (k < 1)
+                {   // 뒤집기 — 카드 폭 줄였다 늘림 0.14초
+                    float sx = Mathf.Abs(Mathf.Cos(k * Mathf.PI));
+                    var fr = new Rect(r.center.x - r.width * sx / 2, r.y, r.width * sx, r.height);
+                    if (k < 0.5f) GBack(fr, it.rarity, 1, false); else GCard(fr, it, null);
+                    if (it.rarity == 3 && k >= 0.5f && !reduceMotion) game.shake = Mathf.Max(game.shake, 0.12f);
+                    continue;
+                }
+                GCard(r, it, null);
+                if (it.rarity >= 1) GTrace(r, RarCol[it.rarity], (now - oa - GFlipDur) / GTraceDur(it.rarity));   // 앞면이 보이면 테를 따라 1px 빛 한 바퀴 · 모서리 픽셀 차례로
+            }
             // 아래 단추
-            if (now < ds + n * 0.07f + 0.3f) return;
+            if (!landed) return;
             var br = new Rect(cx - 110, 540, 220, 42);
             if (!GDealAllOpen)
             {
@@ -279,7 +390,6 @@ namespace SalvageRun.Orbit
             // 상자 — 가만히 숨쉼 · 마우스 올리면 살짝 흔들림
             bool open = GearWorkshop;
             float wob = reduceMotion ? 0 : Mathf.Sin(now * 1.7f) * 1.2f;
-            GUI.color = new Color(1f, 0.75f, 0.35f, open ? 0.16f + 0.06f * Mathf.Sin(now * 2) : 0.05f); GUI.DrawTexture(new Rect(bc.x - 190, bc.y - 180, 380, 360), texDisc); GUI.color = Color.white;
             var m0 = GUI.matrix; GUIUtility.RotateAroundPivot(wob, bc);
             var bt = GTex("box_closed"); if (bt != null) { GUI.color = open ? Color.white : new Color(0.45f, 0.48f, 0.55f); GUI.DrawTexture(new Rect(bc.x - 112, bc.y - 120, 224, 224), bt); GUI.color = Color.white; }
             GUI.matrix = m0;

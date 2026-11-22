@@ -22,7 +22,7 @@ namespace SalvageRun.EditorTools
         static readonly Queue<string> q = new Queue<string>();
         static double waitUntil, untilEnd; static Func<bool> until;
         static Mouse mouse; static Keyboard kb; static Vector2 lastPos;
-        static int mouseUpAt = -1, keyUpAt = -1, doneAt = -1; static string doneName; static bool paused;
+        static int mouseUpAt = -1, keyUpAt = -1, doneAt = -1; static string doneName; static bool paused; static string seqName; static int seqLeft, seqI; static float seqGap; static double seqNext;
         static void Seq(params (EventType t, Vector2 p)[] ev) { foreach (var e in ev) QaInput.Pending.Enqueue(new KeyValuePair<EventType, Vector2>(e.t, e.p)); }
         static string D => SessionState.GetString(DirKey, "");
         static double Now => EditorApplication.timeSinceStartup;
@@ -57,6 +57,12 @@ namespace SalvageRun.EditorTools
                 var s = g.sim; var h = g.hud;
                 string st = doneName + "\tflow=" + h.flow + " over=" + s.R.over + " runs=" + s.S.runs + " cash=" + Math.Round(s.S.cash) + " bill=" + s.S.bill + " due=" + s.S.billDue + " gear=" + s.S.gear.Count + " company=" + s.M.company + " lv=" + System.Linq.Enumerable.Sum(s.S.lv);
                 File.WriteAllText(Path.Combine(D, "done.txt"), st); Log("done " + st); doneAt = -1; Time.timeScale = 0; paused = true;   // GPT 가 고르는 동안 게임 시간 멈춤
+            }
+            if (seqLeft > 0)
+            {
+                if (Now >= seqNext) { ScreenCapture.CaptureScreenshot(Path.Combine(D, seqName + "_" + seqI.ToString("000") + ".png")); seqI++; seqLeft--; seqNext = Now + seqGap; }
+                if (seqLeft == 0) { doneName = seqName + "_" + (seqI - 1).ToString("000"); doneAt = f + 3; }
+                return;
             }
             if (doneAt >= 0 || Now < waitUntil) return;
             if (until != null) { if (!until() && Now < untilEnd) return; until = null; }
@@ -110,6 +116,23 @@ namespace SalvageRun.EditorTools
                 {
                     var mi = typeof(UxCapture).GetMethod("SetupSkills", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
                     if (mi != null) mi.Invoke(null, new object[] { g, 0, false }); Log("setup " + (mi != null)); waitUntil = Now + 1.5; break;
+                }
+                case "gear":   // 시험용 — 장비 장면 (UxCapture.SetupGear)
+                {
+                    var mi = typeof(UxCapture).GetMethod("SetupGear", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                    if (mi != null) mi.Invoke(null, new object[] { g, false }); Log("gear " + (mi != null)); waitUntil = Now + 1.5; break;
+                }
+                case "hud":   // 시험용 — HUD 의 Test* 함수 부르기 (hud TestGearOpenAll · hud TestGearDeal10)
+                {
+                    string nm = a.Length > 1 ? a[1] : "";
+                    if (nm == "TestGearDeal10") { var mi = typeof(SweepHud).GetMethod("TestGearDeal"); mi?.Invoke(g.hud, new object[] { new[] { 0, 1, 0, 2, 0, 1, 3, 0, 2, 1 }, true }); }
+                    else if (nm == "TestGearDeal1") { var mi = typeof(SweepHud).GetMethod("TestGearDeal"); mi?.Invoke(g.hud, new object[] { new[] { 3 }, true }); }
+                    else typeof(SweepHud).GetMethod(nm)?.Invoke(g.hud, null);
+                    Log("hud " + nm); break;
+                }
+                case "seq":   // 연속 촬영 — seq 이름 장수 간격초
+                {
+                    seqName = a.Length > 1 ? a[1] : "seq"; seqLeft = (int)F(2, 30); seqGap = F(3, 0.05f); seqI = 0; seqNext = Now; break;
                 }
                 case "quit": SessionState.SetBool(Active, false); EditorApplication.Exit(0); break;
                 default: Log("? " + line); break;

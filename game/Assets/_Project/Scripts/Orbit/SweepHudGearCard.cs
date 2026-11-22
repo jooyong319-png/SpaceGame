@@ -15,17 +15,13 @@ namespace SalvageRun.Orbit
             float k = r.width / 96f, now = Time.unscaledTime;
             var c0 = GUI.color;
             CardShadow(r, a);
-            if (rr >= 2)
-            {   // 영웅 · 전설 — 뒤에 은은한 빛
-                float p = 0.5f + 0.5f * Mathf.Sin(now * 2.2f);
-                GUI.color = new Color(rc.r, rc.g, rc.b, (rr == 3 ? 0.14f + 0.07f * p : 0.1f) * a);
-                GUI.DrawTexture(new Rect(r.x - r.width * 0.05f, r.y - r.height * 0.04f, r.width * 1.1f, r.height * 1.08f), texDisc);
-            }
-            var inner = new Rect(r.x + 3 * k, r.y + 3 * k, r.width - 6 * k, r.height - 6 * k);
+            var inner = new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2);   // 얇은 테 안쪽 전부 바탕 (두꺼운 그림 테두리 자리 없앰 11-22)
             GUI.color = new Color(0.055f, 0.078f, 0.13f, a); GUI.DrawTexture(inner, white);
-            GUI.color = new Color(rc.r, rc.g, rc.b, 0.09f * a); GUI.DrawTexture(new Rect(inner.x, inner.y, inner.width, inner.height * 0.3f), white);
-            GUI.color = new Color(1, 1, 1, a); GCrop(r, GTex("frame_" + rr), GFrameBox, rr);
-            var c = new Rect(r.x + r.width * 0.155f, r.y + r.height * 0.105f, r.width * 0.69f, r.height * (rr == 3 ? 0.745f : 0.82f));
+            float hl = GBracketLen(r);
+            GUI.color = new Color(rc.r, rc.g, rc.b, 0.3f * a); GUI.DrawTexture(new Rect(inner.x + hl + 4, inner.y + 3, Mathf.Max(0, inner.width - hl * 2 - 8), 1), white);   // 위쪽 1px 가로선 (넓은 등급색 번짐 대신)
+            GRarScan(r, rr, a, now);   // 영웅 · 전설 — 스캔선 · 픽셀 점멸 (글자 밑)
+            GCardFrame(r, rr, a, k, now);
+            var c = new Rect(r.x + r.width * 0.09f, r.y + r.height * 0.075f, r.width * 0.82f, r.height * 0.85f);   // 얇은 테에 맞춰 여백 줄임 (15.5% · 10.5% → 9% · 7.5%)
             if (r.width < 180) { GCardSmall(c, it, rr, pl, a); GUI.color = c0; return; }
             float s = Mathf.Clamp(c.width / 214f, 0.85f, 1.15f); int F(float v) => Mathf.RoundToInt(v * s);   // 작은 카드도 글자 13 이상 (강화 화면 카드가 목록보다 작은 글자였다 11-22)
             float y = c.y, ic = Mathf.Round(44 * s);
@@ -112,7 +108,7 @@ namespace SalvageRun.Orbit
             float ic = Mathf.Round(Mathf.Min(c.width * 0.62f, c.height - need)); bool showRar = true;
             if (ic < c.width * 0.42f) { showRar = false; ic = Mathf.Round(Mathf.Min(c.width * 0.62f, c.height - need + rarH)); }
             ic = Mathf.Max(24, ic);
-            GUI.color = new Color(RarCol[rr].r, RarCol[rr].g, RarCol[rr].b, 0.16f * a); GUI.DrawTexture(new Rect(c.center.x - ic * 0.75f, c.y + 2 - ic * 0.15f, ic * 1.5f, ic * 1.3f), texDisc);
+            { var ib = new Rect(c.center.x - ic / 2 - 3, c.y + 1, ic + 6, ic + 6); SkFill(ib, new Color(RarCol[rr].r, RarCol[rr].g, RarCol[rr].b, 0.06f * a)); }   // 아이콘 뒤 아주 옅은 사각 바탕 (원형 빛 대신)
             GUI.color = new Color(1, 1, 1, a); GIconAt(new Rect(c.center.x - ic / 2, c.y + 4, ic, ic), it, a);
             float y = c.y + ic + 4;
             Lbl(new Rect(c.x - 6, y, c.width + 12, 24), GTileName(it, c.width + 10, HInk, true), skC); y += nameH;

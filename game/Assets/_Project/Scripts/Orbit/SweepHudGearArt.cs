@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎒 장비 화면 — 아이콘 · 테두리 그림
+    // 🎒 장비 화면 — 아이콘 · 얇은 테두리 · 선 연출 (원형 빛 · 고리 없음 11-22)
     public partial class SweepHud
     {
         // ───────────────────────── 그림
@@ -54,13 +54,114 @@ namespace SalvageRun.Orbit
             }
             return GTileName(it, width);
         }
-        static readonly int[,] GFrameBox = { { 8, 5, 80, 115 }, { 2, 2, 92, 124 }, { 0, 2, 96, 125 }, { 2, 2, 92, 124 } };   // 테두리 그림의 실제 칸 (frame_0 만 안쪽으로 작다 · 같은 크기로 보이게 잘라 그림)
-        static readonly int[,] GBackBox = { { 0, 0, 96, 128 }, { 6, 3, 84, 122 }, { 6, 4, 84, 121 }, { 7, 4, 82, 121 } };
-        static void GCrop(Rect r, Texture2D t, int[,] box, int i)
+        /// <summary>꺾쇠 길이 — 큰 카드 12px · 작은 카드는 비율로 줄여 최소 6</summary>
+        static float GBracketLen(Rect r) => Mathf.Round(Mathf.Clamp(12f * Mathf.Min(r.width / 226f, r.height / 300f), 6, 12));
+        /// <summary>카드 테두리 — 1px 등급색 선(35%) + 모서리 꺾쇠(85%) · 영웅 점 2 · 전설 점 3 · 전설 꺾쇠만 숨쉼 (11-22 사장님 「테마랑 안 맞음 · 더 얇게」 → 1안 확정)</summary>
+        void GCardFrame(Rect r, int rr, float a, float k, float now)
         {
-            if (t == null) return;
-            float tw = t.width, th = t.height, x = box[i, 0], y = box[i, 1], w = box[i, 2], h = box[i, 3];
-            GUI.DrawTextureWithTexCoords(r, t, new Rect(x / tw, (th - y - h) / th, w / tw, h / th));
+            if (r.width < 4 || r.height < 4) return;
+            var rc = RarCol[rr]; var c0 = GUI.color;
+            Frame(r, new Color(rc.r, rc.g, rc.b, (rr == 3 ? 0.8f : 0.62f) * a), 1);   // GPT 검수: 35% 는 어두운 화면에서 카드가 묻혔다 (11-22)
+            float len = Mathf.Min(GBracketLen(r), r.width * 0.45f), th = r.width >= 180 || rr == 3 ? 2 : 1;
+            float p = rr == 3 && !reduceMotion ? 0.82f + 0.18f * Mathf.Sin(now * 2.2f) : 1;
+            Brackets(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(rc.r, rc.g, rc.b, p * a), len, th);
+            GCornerDots(r, rr, len, new Color(rc.r, rc.g, rc.b, p * a));
+            GUI.color = c0;
+        }
+        /// <summary>등급 점 — 왼쪽 위 · 오른쪽 아래 꺾쇠 옆 (영웅 2 · 전설 3)</summary>
+        void GCornerDots(Rect r, int rr, float len, Color c)
+        {
+            int n = rr == 3 ? 3 : rr == 2 ? 2 : 0; if (n == 0 || r.width < len * 2 + 20) return;
+            float d = r.width >= 180 ? 2 : 1, step = d + 2;
+            GUI.color = c;
+            for (int i = 0; i < n; i++)
+            {
+                GUI.DrawTexture(new Rect(r.x - 1 + len + 3 + i * step, r.y - 1, d, d), white);
+                GUI.DrawTexture(new Rect(r.xMax + 1 - len - 3 - i * step - d, r.yMax + 1 - d, d, d), white);
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>영웅 · 전설 카드 — 짧은 등급색 수평 스캔선이 위에서 아래로 · 테 위 픽셀이 드물게 깜빡 (글자 밑에 깔림 · 원형 빛 대신)</summary>
+        void GRarScan(Rect r, int rr, float a, float now)
+        {
+            if (rr < 2 || reduceMotion || r.width < 40) return;
+            var rc = RarCol[rr]; float cyc = rr == 3 ? 2.6f : 3.4f, q = (now % cyc) / cyc;
+            if (q < 0.7f)
+            {
+                float y = r.y + 4 + (r.height - 8) * (q / 0.7f), sw = r.width * 0.34f;
+                int lap = Mathf.FloorToInt(now / cyc); float sx = r.x + 4 + (r.width - 8 - sw) * (((lap * 37) % 10) / 9f);
+                float fa = Mathf.Clamp01(q / 0.08f) * Mathf.Clamp01((0.7f - q) / 0.12f) * (rr == 3 ? 0.32f : 0.22f) * a;
+                GUI.color = new Color(rc.r, rc.g, rc.b, fa * 0.45f); GUI.DrawTexture(new Rect(sx, y, sw, 1), white);
+                GUI.color = new Color(rc.r, rc.g, rc.b, fa); GUI.DrawTexture(new Rect(sx + sw * 0.2f, y, sw * 0.6f, 1), white);
+            }
+            float bc = rr == 3 ? 0.9f : 1.5f; int bi = Mathf.FloorToInt(now / bc); float bq = (now % bc) / bc;
+            if (bq < 0.14f)
+            {   // 드문 픽셀 점멸 — 테 위 아무 자리
+                int h = (bi * 73 + rr * 19) % 400; float per = (r.width + r.height) * 2, pos = per * h / 400f;
+                Vector2 pt = GPerim(r, pos); float s = r.width >= 180 ? 2 : 1;
+                GUI.color = new Color(Mathf.Lerp(rc.r, 1, 0.4f), Mathf.Lerp(rc.g, 1, 0.4f), Mathf.Lerp(rc.b, 1, 0.4f), (1 - bq / 0.14f) * a);
+                GUI.DrawTexture(new Rect(pt.x - s / 2, pt.y - s / 2, s, s), white);
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>테 둘레 위 한 점 (왼쪽 위에서 시계 방향)</summary>
+        static Vector2 GPerim(Rect r, float d)
+        {
+            float w = r.width, h = r.height, per = 2 * (w + h); d = ((d % per) + per) % per;
+            if (d < w) return new Vector2(r.x + d, r.y);
+            d -= w; if (d < h) return new Vector2(r.xMax, r.y + d);
+            d -= h; if (d < w) return new Vector2(r.xMax - d, r.yMax);
+            d -= w; return new Vector2(r.x, r.yMax - d);
+        }
+        /// <summary>테를 따라 빛이 한 바퀴 (t 0~1) · 지나간 모서리 픽셀이 순서대로 켜짐 · 끝나면 테 한 번 번쩍 (강화 · 돌파 · 합성 · 뒤집기 성공)</summary>
+        void GTrace(Rect r, Color c, float t, float a = 1)
+        {
+            if (t < 0 || t > 1.5f || r.width < 8) return;
+            float w = r.width, h = r.height, per = 2 * (w + h), head = Mathf.Clamp01(t) * per;
+            float th = r.width >= 180 ? 2 : 1, cs = th + 2;
+            float fade = t <= 1 ? 1 : 1 - (t - 1) / 0.5f;
+            if (t <= 1 && !reduceMotion)
+            {   // 머리 + 꼬리 (점점 흐림)
+                float tail = per * 0.22f; const int seg = 14;
+                for (int i = 0; i < seg; i++)
+                {
+                    float d0 = head - tail * (i + 1) / seg, d1 = head - tail * i / seg; if (d1 < 0) break; d0 = Mathf.Max(0, d0);
+                    GUI.color = new Color(Mathf.Lerp(c.r, 1, 0.35f), Mathf.Lerp(c.g, 1, 0.35f), Mathf.Lerp(c.b, 1, 0.35f), a * (1 - i / (float)seg));
+                    GPerimSeg(r, d0, d1, th);
+                }
+            }
+            float[] cornerAt = { 0, w, w + h, 2 * w + h };
+            for (int i = 0; i < 4; i++)
+            {   // 모서리 픽셀 — 지나가면 켜짐 (마지막 왼쪽 위는 한 바퀴 다 돌면)
+                bool lit = i == 0 ? t >= 1 : head >= cornerAt[i]; if (!lit) continue;
+                var pt = GPerim(r, cornerAt[i]);
+                GUI.color = new Color(c.r, c.g, c.b, a * fade); GUI.DrawTexture(new Rect(pt.x - cs / 2, pt.y - cs / 2, cs, cs), white);
+            }
+            if (t > 1) Frame(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(c.r, c.g, c.b, 0.7f * a * fade), 1);
+            GUI.color = Color.white;
+        }
+        void GPerimSeg(Rect r, float d0, float d1, float th)
+        {   // 둘레 d0~d1 구간을 변마다 나눠 그림
+            float w = r.width, h = r.height; float[] st = { 0, w, w + h, 2 * w + h, 2 * w + 2 * h };
+            for (int e = 0; e < 4; e++)
+            {
+                float a0 = Mathf.Max(d0, st[e]), a1 = Mathf.Min(d1, st[e + 1]); if (a1 <= a0) continue;
+                float u0 = a0 - st[e], u1 = a1 - st[e];
+                if (e == 0) GUI.DrawTexture(new Rect(r.x + u0, r.y - th / 2, u1 - u0, th), white);
+                else if (e == 1) GUI.DrawTexture(new Rect(r.xMax - th / 2, r.y + u0, th, u1 - u0), white);
+                else if (e == 2) GUI.DrawTexture(new Rect(r.xMax - u1, r.yMax - th / 2, u1 - u0, th), white);
+                else GUI.DrawTexture(new Rect(r.x - th / 2, r.yMax - u1, th, u1 - u0), white);
+            }
+        }
+        /// <summary>가는 직선 섬광 — 한 점에서 좌우로 짧게 뻗음 (q 0~1 · 상자 뚜껑 틈 · 전설 뒤집기 · 돌파)</summary>
+        void GFlash(Vector2 c, Color col, float q, float len, float a = 1)
+        {
+            if (q < 0 || q > 1 || a <= 0) return;
+            float e = 1 - (1 - q) * (1 - q), L = len * (reduceMotion ? 1 : e), fa = (1 - q) * a;
+            GUI.color = new Color(col.r, col.g, col.b, 0.45f * fa); GUI.DrawTexture(new Rect(c.x - L * 0.7f, c.y - 3, L * 1.4f, 1), white); GUI.DrawTexture(new Rect(c.x - L * 0.7f, c.y + 2, L * 1.4f, 1), white);
+            GUI.color = new Color(col.r, col.g, col.b, 0.8f * fa); GUI.DrawTexture(new Rect(c.x - L, c.y - 1, L * 2, 2), white);
+            GUI.color = new Color(1, 1, 1, 0.9f * fa); GUI.DrawTexture(new Rect(c.x - L * 0.45f, c.y - 1, L * 0.9f, 1), white);
+            GUI.color = Color.white;
         }
         Texture2D GIcon(GearItem it)
         {

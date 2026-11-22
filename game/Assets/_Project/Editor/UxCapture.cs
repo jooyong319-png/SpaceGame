@@ -465,10 +465,10 @@ namespace SalvageRun.EditorTools
                 case 36: Shot("42-fuse-ok"); wait = 0.3; break;
                 case 37: T("TestGearFxEnd"); T("TestGear", 4, 0, 0); wait = 0.8; break;
                 case 38: Shot("50-box"); wait = 0.3; break;
-                case 39: T("TestGearDeal", new[] { 0, 1, 0, 2, 0, 1, 3, 0, 2, 1 }, true); wait = 0.5; break;
+                case 39: T("TestGearDeal", new[] { 0, 1, 0, 2, 0, 1, 3, 0, 2, 1 }, true); wait = 0.38; break;
                 case 40: Shot("51-box-shake"); wait = 2.4; break;
                 case 41: Shot("52-box-deal"); wait = 0.3; break;
-                case 42: T("TestGearOpenAll"); wait = 4.0; break;
+                case 42: T("TestGearOpenAll"); wait = 0.6; break;
                 case 43: Shot("53-box-open-gold"); wait = 2.6; break;
                 case 44: Shot("54-box-open-end"); wait = 0.3; break;
                 case 45: T("TestGearFxEnd"); T("TestGearFill"); T("TestGear", 6, 0, 0); wait = 0.8; break;

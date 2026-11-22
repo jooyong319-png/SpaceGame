@@ -30,9 +30,9 @@ namespace SalvageRun.Orbit
             bool can = on && sim.S.cash >= price;
             string t = can || !on ? verb + "  " + KNum.ShortDec(price) : verb + "  " + KNum.ShortDec(price) + " · " + Loc.T("돈 부족");
             if (gold && can)
-            {   // 돌파 — 금빛으로 숨쉬는 단추
+            {   // 돌파 — 금빛 단추 · 바깥 1px 사각 테가 깜빡 (원형 빛 대신)
                 float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f);
-                GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, 0.25f + 0.3f * p); GUI.DrawTexture(new Rect(b.x - 14, b.y - 12, b.width + 28, b.height + 24), texDisc); GUI.color = Color.white;
+                Frame(new Rect(b.x - 5, b.y - 5, b.width + 10, b.height + 10), new Color(SkGold.r, SkGold.g, SkGold.b, 0.2f + 0.6f * p), 1);
                 bool hv = !modal && b.Contains(Mp);
                 SkRect(b, hv ? new Color(1f, 0.9f, 0.6f) : SkGold, SkGold, 2); Lbl(b, Fit("<b>" + Col(HDark, t) + "</b>", 20, b.width - 12, skC, 11), skC);
                 if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) go();
@@ -40,27 +40,21 @@ namespace SalvageRun.Orbit
             }
             GBtn(b, t, can ? 3 : 0, modal, go, 20);
         }
-        /// <summary>빨려 드는 빛 테 (강화) — 바깥에서 카드 테로 줄어듦</summary>
-        void GAbsorb(Rect r, Color c, float t)
-        {
-            if (t < 0 || t > 0.85f) return;
-            float k = Mathf.Clamp01(t / 0.65f), s = Mathf.Lerp(1.35f, 1f, k * k), a = t < 0.65f ? k : 1 - (t - 0.65f) / 0.2f;
-            for (int i = 0; i < 4; i++)
-            {
-                float e = s + i * 0.04f; var rr = new Rect(r.center.x - r.width * e / 2, r.center.y - r.height * e / 2, r.width * e, r.height * e);
-                Frame(rr, new Color(c.r, c.g, c.b, a * (0.8f - i * 0.18f)), 3);
-            }
-            GUI.color = new Color(c.r, c.g, c.b, 0.25f * a); GUI.DrawTexture(new Rect(r.x - r.width * 0.2f, r.y - r.height * 0.15f, r.width * 1.4f, r.height * 1.3f), texDisc); GUI.color = Color.white;
-        }
+        /// <summary>픽셀 파편 — 네모 점 n개가 곧게 흩어짐 (거리 · 방향 제각각 · 동그란 번짐 그림 대신 11-22)</summary>
         void GSparks(Vector2 c, Color col, float t, int n, float dist, float size = 6)
         {
             if (t < 0 || t > 1 || reduceMotion) return;
-            int frame = Mathf.Clamp(Mathf.FloorToInt(t * 4), 0, 3);
-            var tex = GTex("fx_spark_" + frame);
-            if (tex == null) return;
-            float span = dist * (0.85f + 0.3f * t), a = Mathf.Clamp01(t * 5) * Mathf.Clamp01((1 - t) * 3);
-            GUI.color = new Color(1, 1, 1, a * Mathf.Clamp01(n / 18f));
-            GUI.DrawTexture(new Rect(c.x - span, c.y - span, span * 2, span * 2), tex);
+            float e = 1 - (1 - t) * (1 - t), a = Mathf.Clamp01(t * 8) * Mathf.Clamp01((1 - t) * 2.5f);
+            float s = Mathf.Max(2, Mathf.Round(size * 0.45f));
+            for (int i = 0; i < n; i++)
+            {
+                int h = (i * 2654435 + 977) & 1023;
+                float an = (i + h / 1024f * 0.8f) / n * Mathf.PI * 2, dd = dist * (0.35f + 0.65f * ((h * 7) % 101) / 100f) * e;
+                var p = c + new Vector2(Mathf.Cos(an), Mathf.Sin(an) * 0.7f) * dd;
+                float ps = i % 3 == 0 ? s : s - 1;
+                GUI.color = new Color(Mathf.Lerp(col.r, 1, 0.3f), Mathf.Lerp(col.g, 1, 0.3f), Mathf.Lerp(col.b, 1, 0.3f), a);
+                GUI.DrawTexture(new Rect(Mathf.Round(p.x - ps / 2), Mathf.Round(p.y - ps / 2), ps, ps), white);
+            }
             GUI.color = Color.white;
         }
         Vector2 GFailSparkPos(Rect r, int i, float t)
@@ -81,9 +75,6 @@ namespace SalvageRun.Orbit
         void GFailSparks(Rect r, float t)
         {
             if (t < 0 || t >= 0.68f || reduceMotion) return;
-            int frame = Mathf.Clamp(Mathf.FloorToInt(t * 12), 0, 3);
-            var tex = GTex("fx_spark_" + frame);
-            if (tex == null) return;
             float fade = Mathf.Clamp01(t / 0.07f) * Mathf.Clamp01((0.68f - t) / 0.22f);
             for (int i = 0; i < 10; i++)
             {
@@ -95,30 +86,11 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(0.56f, 0.72f, 0.82f, fade * (0.21f - j * 0.04f));
                     GUI.DrawTexture(new Rect(trail.x - w * 0.5f, trail.y - w * 0.5f, w, w), white);
                 }
-                GUI.color = new Color(0.68f, 0.83f, 0.92f, fade * 0.88f);
-                GUI.DrawTexture(new Rect(pos.x - 42f, pos.y - 42f, 84f, 84f), tex);
+                GUI.color = new Color(0.68f, 0.83f, 0.92f, fade * 0.5f);
+                GUI.DrawTexture(new Rect(pos.x - 3f, pos.y - 3f, 6f, 6f), white);   // 11-22 동그란 번짐 그림(fx_spark) 대신 네모 픽셀
                 GUI.color = new Color(0.8f, 0.92f, 1f, fade);
                 GUI.DrawTexture(new Rect(pos.x - 2f, pos.y - 2f, 4f, 4f), white);
             }
-            GUI.color = Color.white;
-        }
-        void GRays(Vector2 c, Color col, float a, float len = 520)
-        {
-            if (a <= 0) return;
-            var tex = GTex("fx_ray_gold"); if (tex == null) return;
-            var matrix = GUI.matrix;
-            GUIUtility.RotateAroundPivot(reduceMotion ? 0 : Time.unscaledTime * 7, c);
-            GUI.color = new Color(1, 1, 1, 0.48f * a);
-            GUI.DrawTexture(new Rect(c.x - len, c.y - len, len * 2, len * 2), tex);
-            GUI.color = Color.white; GUI.matrix = matrix;
-        }
-        void GRing(Vector2 c, int rarity, float q, float radius, float alpha = 1)
-        {
-            if (q < 0 || q > 1) return;
-            var tex = GTex("fx_ring_" + Mathf.Clamp(rarity, 0, 3)); if (tex == null) return;
-            float r = Mathf.Lerp(16, radius, q);
-            GUI.color = new Color(1, 1, 1, (1 - q) * alpha);
-            GUI.DrawTexture(new Rect(c.x - r, c.y - r, r * 2, r * 2), tex);
             GUI.color = Color.white;
         }
         // ───────────────────────── 강화 · 돌파
@@ -134,10 +106,9 @@ namespace SalvageRun.Orbit
             bool next = !(max && top);
             float tot = next ? cw * 2 + gap : cw, cx = ax + (aw - tot) / 2, cy = body.y + 8;
             var r1 = new Rect(cx, cy, cw, ch);
-            if (fk == "break") GRays(r1.center, SkGold, 0.35f * Mathf.Clamp01((t - 0.3f) / 0.4f) * Mathf.Clamp01((2.2f - t) / 0.4f), 108);
+            if (fk == "break") GFlash(new Vector2(r1.center.x, r1.y + r1.height * 0.4f), SkGold, (t - 0.55f) / 0.3f, cw * 1.3f);   // 돌파 — 카드 뒤 가는 섬광 좌우로 (빛살 그림 대신)
             if (fk == "ok") GSparks(new Vector2(r1.center.x, r1.y + r1.height * 0.65f), SkGold, (t - 0.7f) / 1.0f, 12, 80);
             if (fk == "break") GSparks(new Vector2(r1.center.x, r1.y + r1.height * 0.65f), SkGold, (t - 0.6f) / 1.1f, 16, 95, 7);
-            if (fk == "ok" || fk == "break") GAbsorb(r1, SkGold, t);
             var card = r1;
             if (fk == "fail" && t < 0.8f)
             {
@@ -152,6 +123,7 @@ namespace SalvageRun.Orbit
                 card = new Rect(r1.center.x - cw * scale * 0.5f + shake, r1.center.y - ch * scale * 0.5f, cw * scale, ch * scale);
             }
             GCard(card, cur, null);
+            if (fk == "ok" || fk == "break") GTrace(card, SkGold, (t - 0.05f) / (fk == "break" ? 0.6f : 0.5f));   // 성공 — 테를 따라 빛이 한 바퀴 · 모서리 픽셀 차례로 (빨려 드는 테 · 원형 빛 대신)
             if (fk == "fail" && t < 0.8f)
             {
                 float cool = Mathf.Clamp01((t - 0.26f) / 0.04f) * Mathf.Clamp01((0.56f - t) / 0.07f);
@@ -381,14 +353,14 @@ namespace SalvageRun.Orbit
             fuseIds.Clear(); gfxItem = res; gfxOk = res.rarity > rar; gSeenMax = GMaxId();
             GFxStart("fuse", true); OrbitSfx.Play("tick", 0.7f); GSave();
         }
-        /// <summary>합성 연출 — 재료가 돌며 가운데로 빨려 듦 → 뭉침이 떨림 → 고리 · 결과 카드 (성공은 등급 빛 · 전설은 빛살 · 번쩍 · 흔들림)</summary>
+        /// <summary>합성 연출 — 재료가 돌며 가운데로 빨려 듦 → 뭉침이 떨림 → 결과 카드 (성공은 가는 섬광 · 테 한 바퀴 · 픽셀 파편 · 전설은 흔들림)</summary>
         void GFuseFx(Rect body)
         {
             float t = GfxT; var res = gfxItem; if (res == null) { gfxKind = null; return; }
             var c = new Vector2(body.center.x, body.y + body.height * 0.46f);
             bool leg = gfxOk && res.rarity == 3; var rc = gfxOk ? RarCol[res.rarity] : new Color(0.6f, 0.64f, 0.7f);
             SkFill(new Rect(body.x - 4, body.y - 4, body.width + 8, body.height + 8), new Color(0.02f, 0.03f, 0.05f, 0.85f));
-            if (leg && t > 2.15f && t < 2.85f) GRays(c, SkGold, 0.28f * Mathf.Clamp01((t - 2.15f) / 0.15f) * Mathf.Clamp01((2.85f - t) / 0.35f), 105);
+            if (gfxOk && res.rarity >= 2) GFlash(c, rc, (t - 2.15f) / (leg ? 0.32f : 0.24f), leg ? 380 : 260, leg ? 1 : 0.7f);   // 영웅 · 전설 — 가는 섬광 좌우로 (빛살 그림 대신)
             int n = gfxMats.Count;
             for (int i = 0; i < n; i++)
             {
@@ -403,12 +375,13 @@ namespace SalvageRun.Orbit
                 float q = (t - 1.3f) / 1.05f, s = q < 0.25f ? q / 0.25f : 1 + 0.15f * (q - 0.25f) / 0.75f, a = q < 0.85f ? 1 : (1 - q) / 0.15f;
                 var off = reduceMotion ? Vector2.zero : new Vector2(Mathf.Sin(t * 70) * 5 * q, Mathf.Cos(t * 53) * 3 * q);
                 var lr = new Rect(c.x - 45 * s + off.x, c.y - 56 * s + off.y, 90 * s, 112 * s);
-                GUI.color = new Color(rc.r, rc.g, rc.b, 0.55f * a); GUI.DrawTexture(new Rect(lr.x - 40, lr.y - 40, lr.width + 80, lr.height + 80), texDisc);
+                float fl = reduceMotion ? 0.6f : 0.35f + 0.45f * Mathf.Abs(Mathf.Sin(t * 18));   // 원형 빛 대신 바깥 1px 사각 테 깜빡
+                Frame(new Rect(lr.x - 6, lr.y - 6, lr.width + 12, lr.height + 12), new Color(rc.r, rc.g, rc.b, fl * a), 1);
                 SkFill(lr, new Color(0.11f, 0.16f, 0.29f, a));
                 for (float yy = lr.y + 4; yy < lr.yMax - 4; yy += 8) SkFill(new Rect(lr.x + 3, yy, lr.width - 6, 3), new Color(0.09f, 0.13f, 0.23f, a));
-                Frame(lr, new Color(rc.r, rc.g, rc.b, a), 3);
+                Frame(lr, new Color(rc.r, rc.g, rc.b, 0.5f * a), 1);
+                Brackets(new Rect(lr.x - 1, lr.y - 1, lr.width + 2, lr.height + 2), new Color(rc.r, rc.g, rc.b, a), Mathf.Min(10, lr.width * 0.3f), 2);
             }
-            if (gfxOk && t > 2.15f && t < 2.95f) GRing(c, res.rarity, (t - 2.15f) / 0.8f, leg ? 150 : 120, 0.45f);
             if (gfxOk) GSparks(c, rc, (t - 2.15f) / 1.2f, leg ? 14 : res.rarity == 2 ? 12 : 8, leg ? 105 : 90, 5);
             if (leg && t > 2.15f && t < 2.2f) game.shake = Mathf.Max(game.shake, 0.08f);
             if (t > 2.15f)
@@ -416,6 +389,7 @@ namespace SalvageRun.Orbit
                 float q = Mathf.Clamp01((t - 2.15f) / 0.6f), s = q < 0.7f ? Mathf.Lerp(0.3f, 1.08f, q / 0.7f) : Mathf.Lerp(1.08f, 1f, (q - 0.7f) / 0.3f);
                 float cw = 236 * s, ch = 310 * s;
                 GCard(new Rect(c.x - cw / 2, c.y - ch / 2, cw, ch), res, null, Mathf.Clamp01(q * 2));
+                if (gfxOk) GTrace(new Rect(c.x - 118, c.y - 155, 236, 310), rc, (t - 2.75f) / (leg ? 0.6f : 0.45f));   // 성공 — 자리 잡은 카드 테를 따라 빛이 한 바퀴
             }
             if (t > 2.5f)
             {
