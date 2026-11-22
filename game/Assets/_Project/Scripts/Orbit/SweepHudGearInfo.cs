@@ -60,16 +60,14 @@ namespace SalvageRun.Orbit
             return GDelta(it.kind, GPartKey[it.kind - SweepSim.GearPartFirst], GPowV(it) - GPowV(cmp)) ?? Col(GDim, Loc.T("같음"));
         }
         static readonly string[] GPartUq = { "엔진 폭주", "반사탄", "비상 연료", "금고 값 +50%", "전탄 충전 +30%" };
-        /// <summary>전설 고유 효과 — 주포는 형태 각성 · 보조는 각성(배수는 ×1.5) · 부품은 칸마다 하나</summary>
-        (string t, string d) GUnique(GearItem it)
+        /// <summary>전설 고유 효과 (11-23 D) — 주포 · 보조 무기는 「✦ 특수 이름」 + 한 줄 (SweepSim.GearSpecialName · Text) · 주포는 +10 강화 줄(각성 효과 ×2)이 d2 · 부품은 칸마다 하나</summary>
+        (string t, string d, string d2) GUnique(GearItem it)
         {
-            if (it.kind >= SweepSim.GearPartFirst) return (Loc.T(GPartUq[it.kind - SweepSim.GearPartFirst]), "");
-            string node = it.kind < SweepSim.GearSubFirst ? SweepSim.FormKey[it.kind + 2] + "_x" : SweepSim.WeaponNode[SweepSim.GearSubWeapon[it.kind - SweepSim.GearSubFirst]] + "_x";
-            int n = SweepSim.NodeAt(node); if (n < 0) return (Loc.T("각성"), "");
-            string d = sim.NodeDesc(n).Split('\n')[0]; int p = d.IndexOf(" ("); if (p > 0) d = d.Substring(0, p);
-            if (it.kind < SweepSim.GearSubFirst) { string nm = SkPlain(sim.NodeName(n)); int q = nm.LastIndexOf("· "); if (q >= 0) nm = nm.Substring(q + 2); return (nm.Trim(), d); }
-            return (SweepSim.GearName(it.kind) + " " + Loc.T("각성"), d.Replace("×2", "×1.5"));
+            if (it.kind >= SweepSim.GearPartFirst) return (Loc.T(GPartUq[it.kind - SweepSim.GearPartFirst]), "", "");
+            return ("✦ " + SweepSim.GearSpecialName(it.kind), SweepSim.GearSpecialText(it.kind), it.kind < SweepSim.GearSubFirst ? SweepSim.GearCoreText : "");
         }
+        /// <summary>전설이 아닌 무기 카드 · 마우스 오버에 붙는 회색 목표 줄 — 「전설이면 ✦ 웜홀」 (부품 · 특수 없는 것은 null)</summary>
+        static string GSpecialHint(GearItem it) => it == null || it.rarity >= 3 || !SweepSim.GearHasSpecial(it.kind) ? null : Loc.T("전설이면") + " ✦ " + SweepSim.GearSpecialName(it.kind);
         bool GEquipped(GearItem it) => it != null && System.Array.IndexOf(sim.S.gearEquipped, it.id) >= 0;
         bool GSlotOpen(int slot) => slot == 0 || slot >= 4 || slot <= sim.WeaponMax;
         static int GSlotZone(int slot) => slot == 1 ? 1 : slot == 2 ? 2 : 5;   // 보조 칸이 열리는 행성 (Sim WeaponMax 와 같이)

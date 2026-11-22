@@ -80,7 +80,7 @@ namespace SalvageRun.Orbit.Sim
             Audit("bankrupt"); var pendingEconomy = S.economy; int pendingSequence = S.economySeq;
             S = new SweepState { economy=pendingEconomy, economySeq=pendingSequence, startedAt = M.playSeconds, layout = 2 };
             if (carry > 0) S.cash += carry;
-            S.keys += Up(11); S.cash += 60 * Up(3); S.startUp = new[] { Up(3), Up(11), Up(6) }; ApplyPerm();
+            S.cash += 60 * Up(3); S.startUp = new[] { Up(3), Up(11), Up(6) }; ApplyPerm();
             if (keepPart >= 0) S.parts[Parts.Defs[keepPart].slot] = keepPart;   // ◆ 파산 보험 — 돈 10% · 제일 좋은 부품 하나
             InitSalvage();
             GearMigrate();

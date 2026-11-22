@@ -65,8 +65,8 @@ static class ProgressionTests
 
         for (int form = 2; form <= 7; form++)
         {
-            int baseline = Charge(form, 0), upgraded = Charge(form, 2);
-            if (baseline < 1 || baseline > 4 || upgraded <= baseline || upgraded > 8)
+            int baseline = Charge(form, 0), upgraded = Charge(form, 10);   // 11-23 D 각성 = 전설 주포 · 노심 해방(+10 강화)이면 충전 +25%
+            if (baseline < 1 || baseline > 4 || upgraded < baseline || upgraded > 8)
                 fail("awakening pacing " + form + ": " + baseline + " -> " + upgraded);
             Console.WriteLine("   각성 30초 고정 표적 · 형태 " + form + ": " + baseline + " → " + upgraded);
         }
@@ -74,7 +74,7 @@ static class ProgressionTests
     }
     static int Charge(int form, int level)
     {
-        var sim = ProgressionBench.Build(5, form, 37); sim.S.lv[SweepSim.NodeAt("m3_awk")] = level;
+        var sim = ProgressionBench.Build(5, form, 37); if (sim.GearMain == null || sim.GearMain.rarity != 3) throw new InvalidOperationException("전설 주포가 아님"); sim.GearMain.enhance = level;
         sim.StartRun(); var run = sim.R; var gate = sim.GateJunk; gate.hp = 200000000; gate.max = 1;
         sim.ManualFire = true; sim.FireHeld = true;
         for (int t = 0; t < 600; t++) { run.fuel = run.max; sim.Tick(.05, gate.x, gate.y, true, false); sim.Events.Clear(); }

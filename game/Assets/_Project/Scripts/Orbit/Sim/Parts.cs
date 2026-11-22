@@ -209,7 +209,6 @@ namespace SalvageRun.Orbit.Sim
             P(2, 2, Loc.T("드론 선체"), "drone", 1.0, "hole", 0.021),
             P(3, 2, Loc.T("금맥 탐지기"), "val", 0.40, "vault", 1.0),                         // 25 (값 전 37.5%)
             Old(P(4, 2, Loc.T("연쇄 목걸이"), "combo", 375, "crit", 0.15)),                   // 26 🧹 2단계 · 연쇄는 연쇄 부적 하나
-            // 🧬 10-10 계열 부품 — 계열은 SweepSim.PartFam 이 효과 키로 정한다
             Old(P(2, 0, Loc.T("냉각 선체"), "chill", 0.06, "frost", 0.10)),                   // 27 🧹 서리 결정으로 합침
             Old(P(1, 1, Loc.T("극저온 사출구"), "frz", 0.225, "chill", 0.075)),               // 28 🧹 서리 결정으로 합침
             P(4, 2, Loc.T("서리 결정"), "chill", 0.20, "frz", 0.30),

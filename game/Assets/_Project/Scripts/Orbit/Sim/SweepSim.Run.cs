@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit.Sim
         public const double TrialLen = 15;
         public static bool VoyageStart = true;                                  // 🚀 11-13 판마다 지구 출발 (행성별 기능 시험에서만 끔)
         public void StartRun()
-        { MgReset();
+        {
             if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless && CampaignWorkComplete) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
             bool clean = M.cleanReady;
             Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
@@ -260,7 +260,7 @@ namespace SalvageRun.Orbit.Sim
             TraitTick(dt);                                                   // 🪐 행성 특성
             SkillTick(dt);   // 🌳 11-13 도착 포격 · 드론 공성 · 추격 사격
             EarlyMarkTick(dt);                                               // 🎯 앞쪽 행성 표식 (둘째 회사부터)
-            Supply(dt); MgTick(dt);   // 🔫 주포 전용 — 연결선 · 회수 표식 · 불씨
+            Supply(dt);
             Motion(dt);
             GateBossTick(dt);                                                  // 👾 후반 관문 보스 패턴
             if (r.holding) Pull(dt);
@@ -523,7 +523,7 @@ namespace SalvageRun.Orbit.Sim
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);
             dmgCat = 11; holeBlast = true; DoBlast(r.hx, r.hy, (HoleBlastR + n * 2.5) * BlastK * NovaK, false); holeBlast = false;   /* 🌳 11-13 초신성 고리 */ dmgCat = -1;
-            if ((Lv("k_bh") > 0 || FamT(FamHole) >= 3) && !r.twin && r.fuel > 0) { r.twin = true; r.holding = true; r.holdT = 0; /* 11-15 2차 연쇄 안 지움 */ r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
+            if (Lv("k_bh") > 0 && !r.twin && r.fuel > 0) { r.twin = true; r.holding = true; r.holdT = 0; /* 11-15 2차 연쇄 안 지움 */ r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
             else { r.twin = false; r.holeCd = HoleRest; }
             // 모이다 만 것들은 궤도로 돌아간다
             foreach (var d in r.junk) if (d.free && !d.dead && d.capT <= 0) d.capT = 0.6;

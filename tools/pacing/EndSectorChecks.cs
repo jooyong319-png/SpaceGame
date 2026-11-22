@@ -120,7 +120,7 @@ static class EndSectorChecks
                 for (int t = 0; t < 600 && !s.R.over; t++)
                 {
                     if (t % 6 == 0 && s.R.junk.Count > 0) { var j = s.R.junk[rng.Next(s.R.junk.Count)]; if (!j.dead) { ax = j.x; ay = j.y; } }
-                    s.Tick(0.05, ax, ay, true, false); s.Events.Clear();
+                    s.R.fuel = s.R.max; s.Tick(0.05, ax, ay, true, false); s.Events.Clear();
                     if (!seen && Seen(s, tr)) seen = true;
                     if (double.IsNaN(s.S.cash) || double.IsInfinity(s.S.cash)) { fail($"구역 {sec + 1} {dp}층: 돈이 깨짐"); break; }
                 }

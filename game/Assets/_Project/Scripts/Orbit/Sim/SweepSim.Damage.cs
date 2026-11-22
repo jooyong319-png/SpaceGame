@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (spread && d.att == Att.Cable)
                 foreach (var l in new[] { d.link1, d.link2 }) if (l != null && !l.dead) Hit(l, Math.Max(1, dmg / 2), src, false);
-            if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && MainChosen) { MainKill(); MgKill(d); } }   // 🔫 잔열 회수 · 각성 충전
+            if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && MainChosen) { MainKill(); } }   // 🔫 각성 충전
         }
 
     }

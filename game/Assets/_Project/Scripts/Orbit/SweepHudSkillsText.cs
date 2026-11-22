@@ -30,7 +30,7 @@ namespace SalvageRun.Orbit
             int d = n >= 0 ? n : c.nodes.Count > 0 ? c.nodes[0] : -1;
             return d < 0 ? "" : sim.NodeDesc(d).Split('\n')[0];
         }
-        /// <summary>상태 한 줄의 값 — 가격 · 부족액 · 코어 · 도착할 행성 · 먼저 살 카드</summary>
+        /// <summary>상태 한 줄의 값 — 가격 · 부족액 · 도착할 행성 · 먼저 살 카드</summary>
         string SkStVal(Card c, CSt st, int n, out string lab)
         {
             lab = Loc.T(SkStKo[(int)st]);
@@ -38,7 +38,6 @@ namespace SalvageRun.Orbit
             {
                 case CSt.Buy: return KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브");
                 case CSt.Cash: return KNum.ShortDec(System.Math.Ceiling(sim.TileCost(n) - sim.S.cash)) + " " + Loc.T("오르브");
-                case CSt.Core: return Loc.T("코어") + " " + sim.S.keys + "/1";
                 case CSt.Done: return n >= 0 ? "Lv " + sim.S.lv[n] + "/" + SweepSim.Nodes[n].max : "Lv " + sim.CardLv(c) + "/" + sim.CardMax(c);
                 case CSt.Planet:   // 11-22 잠긴 이유는 「행성 이름에서 열림」 하나로 (묶음 제목 「다른 행성에서 열림」과 같은 꼴 · 관문을 부수면 그 행성으로 간다)
                     if (n < 0) return Loc.T("잠김");
@@ -58,17 +57,15 @@ namespace SalvageRun.Orbit
                 if (id == "r_spare") return Loc.T("둘째 회사");
                 return Loc.T("잠김");
             }
-            if (id == "w_slot2" && !sim.AnyWeapon) return Loc.T("보조 무기 1개");
             int b = SkBlocker(n, out int need);
             return b < 0 ? Loc.T("앞 칸") : SkNodeName(b) + " Lv " + need;   // 11-22 「연료 탱크 필요」 → 「연료 탱크 Lv 1 필요」 (몇 단계인지 늘 적는다)
         }
-        /// <summary>잠긴 이유 한 줄 — 「유로파에서 열림」 「충전 레이저 3 필요」 「코어 1개 필요」 (코어 · 부모 · 행성 잠금 모두 이 꼴)</summary>
+        /// <summary>잠긴 이유 한 줄 — 「유로파에서 열림」 「충전 레이저 3 필요」 (부모 · 행성 잠금 모두 이 꼴)</summary>
         string SkWhy(Card c, CSt st, int n)
         {
             string v = SkStVal(c, st, n, out string lab);
             switch (st)
             {
-                case CSt.Core: return string.Format(Loc.T("{0} 필요"), Loc.T("코어 1개"));
                 case CSt.Planet: return lab == Loc.T("할부 잠금") ? string.Format(Loc.T("{0} 납부 필요"), v) : v == Loc.T("관문 파괴") ? Loc.T("관문 파괴 후 열림") : v == Loc.T("잠김") ? v : string.Format(Loc.T("{0}에서 열림"), v);
             }
             if (lab == Loc.T("보유 한도")) return Loc.T("보조 무기 칸 가득");
@@ -183,7 +180,6 @@ namespace SalvageRun.Orbit
             {
                 b = SkEff(id, SweepSim.PurchaseLevelAt(n, lv));
                 if (b != null && id == "c_fuel") b = Loc.T("연료") + " " + b;
-                if (b != null && id == "w_slot2") { var bb = Loc.T("보조 무기") + " " + b; if (SkLines(bb, 14, w) <= lines) b = bb; }   // 11-22 「발동률 ×1.5」만으론 무엇의 발동인지 안 보였다
                 if (a != null && b != null && a != b) { var t = SkArrow(a, b, w, lines); if (t != null) return t; }
             }
             else if (a != null && SkLines(a, 14, w) <= lines) return SkWrapN(a, 14, w, lines);

@@ -32,9 +32,8 @@ namespace SalvageRun.Orbit.Sim
                     else if (S.cash >= amt) { S.cash -= amt; Spend.bill += amt; S.endDue = EndEvery; Emit(SwEv.Pop, EX, EY - 140, 0, 4, fee + Loc.T(" 납부 −") + KFmt(amt)); }
                     else { S.endFail = true; Emit(SwEv.Pop, EX, EY - 140, 0, 6, fee + Loc.T(" 미납 · 무한 궤도 끝")); }
                 }
-                if (M.depth % 5 == 0) { S.keys++; }
             }
-            double ir = 0.02 * Lv("e_save") + (FamT(FamMoney) >= 2 ? 0.02 : 0); if (ir > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; Audit("interest", r.interest); }   // 🧬 돈 2단계 +2%
+            double ir = 0.02 * Lv("e_save"); if (ir > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * ir)); S.cash += r.interest; Audit("interest", r.interest); }   // 🧬 돈 2단계 +2%
             if (S.bill < Bills.Length && BillAmount <= 0) FinishBill();
 
             S.lastClaw = r.earnClaw; S.lastDrone = r.earnDrone; S.lastBlast = r.earnBlast; S.runEarn.Add(r.earnClaw + r.earnDrone + r.earnBlast); if (S.runEarn.Count > 6) S.runEarn.RemoveAt(0); S.lastBroke = r.broke; S.lastChain = r.chainBest;

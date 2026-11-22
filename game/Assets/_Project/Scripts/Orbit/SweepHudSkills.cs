@@ -7,10 +7,10 @@ using CSt = SalvageRun.Orbit.Sim.SweepSim.CardSt;
 namespace SalvageRun.Orbit
 {
     // 🃏 정비소 스킬 창 (11-22 사장님 승인 시안 treemock · 카드 격자 → 트리)
-    //    위 6탭(살 수 있는 칸이 있으면 작은 사각 점) · 오른쪽 위 오르브 · 할부 덩어리
+    //    위 3탭 (11-23 D · 장비 = 장비 화면 그대로 · 전투 · 항해 · 살 수 있는 칸이 있으면 작은 사각 점) · 오른쪽 위 오르브 · 할부 덩어리
     //    탭 하나 = 트리 하나 (왼쪽 뿌리 → 오른쪽 깊이별 열 · 자리 고정 · 스크롤 없음) · 아래 한 줄 설명 띠
     //    칸 한 번 누르면 바로 구매 (BuyTile 그대로 · 매핑은 Sim/SweepSim.Cards.cs)
-    //    키보드 (Tab 구역 · Q E · 1~6 탭 · 방향키 가까운 칸 · Enter 구매)
+    //    키보드 (Tab 구역 · Q E · 1~3 탭 · 방향키 가까운 칸 · Enter 구매)
     //    나눈 파일: 상태 · 글 = SweepHudSkillsText.cs · 트리 = SweepHudSkillsTree.cs · 아래 = SweepHudSkillsFooter.cs · 키보드 = SweepHudSkillsKeys.cs · 전체 스킬 = SweepHudSkillsAll.cs
     public partial class SweepHud
     {
@@ -25,10 +25,10 @@ namespace SalvageRun.Orbit
             string t = Col("ffdf95", msg); float tw = skC.CalcSize(new GUIContent(t)).x + 28; var tr = new Rect(cx - tw / 2, y, tw, 30);
             GUI.color = new Color(0.04f, 0.06f, 0.1f, 0.94f * a); GUI.DrawTexture(tr, white); Frame(tr, new Color(SkAmber.r, SkAmber.g, SkAmber.b, a), 1); GUI.color = new Color(1, 1, 1, a); Lbl(tr, t, skC); GUI.color = Color.white;
         }
-        static readonly string[] SkTabHex = { "5fd0ff", "ffb547", "7cf29c", "b28cff", "ffcf5a", "5fd0ff" };
+        static readonly string[] SkTabHex = { "ffb547", "7cf29c", "5fd0ff" };
         const string HInk = "e6ebf5", HDim = "b4bfd0", HAmber = "ffb547", HGold = "ffcf5a", HDark = "1a1405";
-        static readonly string[] SkStHex = { "f5b653", "a9b4c6", "bda1df", "8ba1bc", "b4ad96", "83c7ac" };   // 구매 가능 · 돈 부족 · 코어 부족 · 행성 잠금 · 부모 잠금 · 완료 (전체 스킬 목록 표시)
-        static readonly string[] SkStKo = { "구매 가능", "돈 부족", "코어 부족", "행성 잠금", "부모 잠금", "완료" };
+        static readonly string[] SkStHex = { "f5b653", "a9b4c6", "8ba1bc", "b4ad96", "83c7ac" };   // 구매 가능 · 돈 부족 · 행성 잠금 · 부모 잠금 · 완료 (전체 스킬 목록 표시)
+        static readonly string[] SkStKo = { "구매 가능", "돈 부족", "행성 잠금", "부모 잠금", "완료" };
         static Color SkStCol(CSt s) { ColorUtility.TryParseHtmlString("#" + SkStHex[(int)s], out var c); return c; }
         static Color SkTabCol(int t) { ColorUtility.TryParseHtmlString("#" + SkTabHex[t], out var c); return c; }
 
@@ -54,15 +54,17 @@ namespace SalvageRun.Orbit
         void SkEnter()
         {
             skStFrame = -1; skFxCache.Clear();
-            try { skTab = Mathf.Clamp(PlayerPrefs.GetInt("orbit.cardTab", 0), 0, SweepSim.CardTabs - 1); } catch { skTab = 0; }
-            if (!SkTabOpen(skTab)) skTab = 0;
-            if (SkBuyN(skTab) == 0) for (int t = 0; t < SweepSim.CardTabs; t++) if (SkTabOpen(t) && SkBuyN(t) > 0) { skTab = t; break; }   // 이 탭에 살 게 없으면 살 게 있는 첫 탭으로
+            bool wantGear = gearOpen;                                                           // 장비를 열라고 하고 들어왔다 (GearOpenWin · 시험)
+            try { skTab = Mathf.Clamp(PlayerPrefs.GetInt("orbit.cardTab", 1), 0, SweepSim.CardTabs - 1); } catch { skTab = 1; }
+            if (skTab > 0 && !SkTabOpen(skTab)) skTab = 1;
+            if (skTab > 0 && SkBuyN(skTab) == 0) for (int t = 1; t < SweepSim.CardTabs; t++) if (SkTabOpen(t) && SkBuyN(t) > 0) { skTab = t; break; }   // 이 탭에 살 게 없으면 살 게 있는 첫 탭으로 (장비 탭은 그대로)
             skSel = null; skChild = -1; skKeyMode = false; skMoney = sim.S.cash; skSpentT = -9;
             if (skForceTab >= 0) skTab = skForceTab;
             if (!string.IsNullOrEmpty(TestSkillsSel)) { var tc = SweepSim.CardOfNode(SweepSim.NodeAt(TestSkillsSel)); if (tc != null) { skTab = tc.tab; skSel = tc; } }
+            if (wantGear) skTab = 0;
         }
         int SkBuyN(int t) { int k = 0; foreach (var c in SweepSim.Cards) if (c.tab == t && sim.CardShown(c) && SkState(c).st == CSt.Buy) k++; return k; }
-        bool SkTabOpen(int t) { foreach (var c in SweepSim.Cards) if (c.tab == t && sim.CardShown(c) && SkState(c).st != CSt.Planet) return true; return false; }
+        bool SkTabOpen(int t) { if (t == 0) return true; foreach (var c in SweepSim.Cards) if (c.tab == t && sim.CardShown(c) && SkState(c).st != CSt.Planet) return true; return false; }
 
         // ───────────────────────── 구매
         void SkTryBuy(Card c, int n, bool key)
@@ -116,6 +118,7 @@ namespace SalvageRun.Orbit
             var ev = Event.current;
             bool entering = Time.frameCount - skLastFrame > 2; skLastFrame = Time.frameCount;
             if (entering) SkEnter();
+            gearOpen = skTab == 0;                                              // 11-23 장비는 스킬 창의 첫 탭
             bool modal = branchAsk >= 0 || ModalUp; if (modal) skModalFrame = Time.frameCount;
             if (pendingBuy >= 0)
             {   // 🔀 확인 창에서 「예」 — 그 노드를 산다
@@ -135,14 +138,19 @@ namespace SalvageRun.Orbit
             float chipX = X0 + W - (chip ? BillChipW : 0), moneyX = chipX - (chip ? 10 : 0) - MoneyW;
             var tabsR = new Rect(X0, 8, moneyX - 12 - X0, 40);
             SkTabs(tabsR, modal);
+            if (gearOpen) GMatHead(GMatRect(X0));                               // 장비 탭 — 탭 바로 오른쪽에 재료
             SkMoneyHead(new Rect(moneyX, 6, MoneyW, 44));
             if (chip) BillChip(new Rect(chipX, 8, BillChipW, 40), modal);
             SkFill(new Rect(X0, 53, W, 1), SkLine);
             float footY = H - 44, bandY = footY - 50;
             skTreeR = new Rect(X0, 58, W, bandY - 64);
-            SkTree(skTreeR, modal);
-            SkInfoBand(new Rect(X0, bandY, W, 36));
-            SkFooter(new Rect(X0, footY, W, 34), modal);
+            if (gearOpen) { skCardRects.Clear(); skTutR = default; GearTab(X0, modal); }      // 장비 화면 그대로 (SweepHudGear.cs)
+            else
+            {
+                SkTree(skTreeR, modal);
+                SkInfoBand(new Rect(X0, bandY, W, 36));
+                SkFooter(new Rect(X0, footY, W, 34), modal);
+            }
             tutTileK = skTutR.width > 0 ? 0 : -1; tutTile = skTutR;
             tutBayInfo = tabsR; tutBayPanel = skTreeR;
             if (skAllOpen) SkAll(modal);
@@ -172,30 +180,33 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(r.x + 2 + lw, r.y, r.width - lw, r.height), fm, skLM);
             { var cp = RoomPt(new Vector2(r.x + 30, r.y + 30)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale); }
         }
+        const float SkTabW = 130, SkTabGap = 4;
         void SkTabs(Rect r, bool modal)
         {
-            float gap = 4, w = (r.width - gap * 5) / 6;
             for (int t = 0; t < SweepSim.CardTabs; t++)
             {
-                var b = new Rect(r.x + t * (w + gap), r.y, w, r.height);
+                var b = new Rect(r.x + t * (SkTabW + SkTabGap), r.y, SkTabW, r.height);
                 bool open = SkTabOpen(t), act = t == skTab, hov = !modal && b.Contains(Mp);
                 SkRect(b, act ? SkTile : SkPanel, act ? SkLine : new Color(SkLine.r, SkLine.g, SkLine.b, 0.5f), 1);
                 SkFill(new Rect(b.x, b.yMax - 2, b.width, 2), act ? SkTabCol(t) : SkLine);
                 if (skFocus == 0 && act && skKeyMode) Frame(new Rect(b.x - 3, b.y - 3, b.width + 6, b.height + 6), Color.white, 1);
                 string nhex = act || hov && open ? HInk : open ? "a9b4c6" : "91a2bb";
                 float lockW = open ? 0 : 14;
-                string fn = Fit(Col(nhex, Loc.T(SweepSim.CardTabKo[t])), 13, b.width - 12 - lockW, skL, 10);
+                int nn = t == 0 ? sim.GearNewCount : 0;
+                string fn = Fit(Col(nhex, Loc.T(SweepSim.CardTabKo[t])), 13, b.width - 12 - lockW - (nn > 0 ? 30 : 0), skL, 10) + (nn > 0 ? "  " + Col(HAmber, "● " + nn) : "");   // 장비 탭 — 새것 수
                 float nw = skL.CalcSize(new GUIContent(fn)).x, x = b.x + (b.width - nw - lockW) / 2;
                 if (!open) { Padlock(new Vector2(x + 1, b.center.y - 6), 1.4f, new Color(0.36f, 0.41f, 0.5f)); x += lockW; }
                 Lbl(new Rect(x, b.y, nw + 4, b.height - 2), fn, skLM);
-                if (open && SkBuyN(t) > 0) SkFill(new Rect(b.xMax - 8, b.y + 4, 4, 4), SkAmber);   // 살 수 있는 칸이 있음 — 작은 사각 점
+                bool dot = t == 0 ? sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 : open && SkBuyN(t) > 0;   // 살 수 있는 칸 · 보조 무기 고를 것이 있음 — 작은 호박색 사각 점 (11-23 장비 탭 이름 옆)
+                if (dot) SkFill(new Rect(b.xMax - 8, b.y + 4, 4, 4), SkAmber);
                 if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) { SkSetTab(t); skFocus = 0; OrbitSfx.Play("tick", 0.45f); }
             }
         }
         void SkSetTab(int t)
         {
             if (t == skTab) return;
-            skTab = t; skSel = null; skChild = -1;
+            skTab = t; skSel = null; skChild = -1; gearOpen = t == 0;
+            if (t == 0) GearTabEnter();
             if (skForceTab >= 0) skForceTab = t;
             try { PlayerPrefs.SetInt("orbit.cardTab", t); } catch { }
         }

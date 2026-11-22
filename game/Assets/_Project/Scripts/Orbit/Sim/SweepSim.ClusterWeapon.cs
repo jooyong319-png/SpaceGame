@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit.Sim
         public int ClusN => 4 + Lv("c_rad") / 3 + (Lv("w_clus_u") >= 1 ? 2 : 0) + We("clus") + (Ship == 6 ? (int)GearCurrentLine("shots") : 0);
         void ClusShot()
         {
-            var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast); double xk = (Lv("w_clus_x") > 0 ? 2 : 1) * clickMul * awkPow;
+            var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus"); double xk = (Lv("w_clus_x") > 0 ? 2 : 1) * clickMul * awkPow;
             double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk, det = true });   // 🔗 det — 닿은 기뢰도 터진다
@@ -60,15 +60,14 @@ namespace SalvageRun.Orbit.Sim
             Done(nq);
             if (crit) Emit(SwEv.Crit, x, y - Rb - 8);
         }
-        void Shatter(Junk d)                                                  // 언 것이 부서질 때 — 옆을 친다 (각성: 옆도 얼린다)
+        void Shatter(Junk d)                                                  // 언 것이 부서질 때 — 옆을 친다 (서리 형태 전용 칸 c: 옆도 얼린다)
         {
-            bool awk = FamT(FamFrost) >= 3;
             var nq = Near(d.x, d.y, (34 + 12 * (Ship == 5 ? FLv('c') : 0)) * RadK); int jn = nq.list.Count;   // 🗺 격자
             for (Junk q; (q = nq.NextUpTo(jn)) != null; )
             {
                 if (q.dead || q == d) continue;
                 int fc = Ship == 5 ? FLv('c') : 0; double dx = q.x - d.x, dy = q.y - d.y, sr = (34 + 12 * fc) * RadK; if (dx * dx + dy * dy > sr * sr) continue;   // 🔫 빙쇄 전파
-                if ((awk || fc > 0) && q.frz <= 0) q.frz = 2;
+                if (fc > 0 && q.frz <= 0) q.frz = 2;
                 if (q.sig == GateSig && !GateReady) continue;
                 { int sd = Math.Max(1, RoundP(Pow * (0.6 + 0.2 * (Ship == 5 ? FLv('c') : 0)))); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[0] += a; DbgCat[0] += a; if (q.sig != GateSig) DbgCatJ[0] += a; } q.hp -= sd; }   // 📊 11-15 서리 파편은 주포 몫 (전: 5 = 홀로 포대로 셌다 · 결과 원그래프에 서리 형태가 홀로 포대로 보임)
                 q.hit = 0.12; if (q.hp <= 0) { int sv = dmgCat; dmgCat = 0; Kill(q, 0, 1); dmgCat = sv; }
@@ -80,7 +79,7 @@ namespace SalvageRun.Orbit.Sim
         // 🎆 분열탄 — 조준점에 떨어져 터지며 파편 여섯 (강화: 아홉 · 가장 가까운 것을 노림 · 각성: 파편이 한 번 더)
         void Cluster()
         {
-            var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus", FamBlast);
+            var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus");
             double ax = r.ax, ay = r.ay;
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { mul = wMul, wid = 6, x = ax, y = ay, t = 0.35, R = 42 + 0.2 * ClawR / RadK, w = true });

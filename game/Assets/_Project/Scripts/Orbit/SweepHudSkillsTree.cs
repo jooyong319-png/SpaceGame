@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit
             public readonly List<Rect> link = new List<Rect>(); public readonly List<int> linkPar = new List<int>();   // 부모 선 조각 (1px 사각) · 조각마다 어느 부모 선인지
             public readonly List<Card> ext = new List<Card>();               // 다른 탭 부모
             public string extTxt; public float extW;
-            public int kLv = -1, kN = -9, kSt = -1; public double kCost = -1; public string tName, tLv, tVal;   // 글 캐시 — 단계 · 살 노드 · 상태 · 값이 바뀔 때만 새로
+            public int nLines = 1; public int kLv = -1, kN = -9, kSt = -1; public double kCost = -1; public string tName, tLv, tVal;   // 글 캐시 — 단계 · 살 노드 · 상태 · 값이 바뀔 때만 새로
         }
         sealed class SkTreeLay { public readonly List<SkTNode> nodes = new List<SkTNode>(); public Rect area; public float gut; public bool en; }
         readonly SkTreeLay[] skTrees = new SkTreeLay[SweepSim.CardTabs];
@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
             bool anyDeep = false; foreach (var nd in tr.nodes) if (nd.c.extra) anyDeep = true;
             if (anyDeep && deepCol) cols++;
             for (int i = 0; i < cnt; i++) tr.nodes[i].col = tr.nodes[i].c.extra ? cols - 1 : dep[i];
-            float colW = Mathf.Min(170, (area.width - pad * 2) / cols), nw = Mathf.Floor(Mathf.Min(132, colW - 14));
+            float colW = Mathf.Min(170, (area.width - pad * 2) / cols), nw = Mathf.Floor(Mathf.Min(132, colW - (colW < 120 ? 8 : 14)));   // 좁은 트리(항해)는 열 사이 틈을 줄여 칸을 넓힌다
             tr.gut = colW - nw;
             var colList = new List<SkTNode>();
             for (int d = 0; d < cols; d++)
@@ -94,8 +94,8 @@ namespace SalvageRun.Orbit
             foreach (var nd in tr.nodes)
             {   // 다른 탭 부모 — 「← 탭 · 이름」
                 if (nd.ext.Count == 0) continue;
-                var sb = new System.Text.StringBuilder("← ");
-                for (int k = 0; k < nd.ext.Count; k++) { if (k > 0) sb.Append(", "); sb.Append(Loc.T(SweepSim.CardTabKo[nd.ext[k].tab])).Append(" · ").Append(SkTitle(nd.ext[k])); }
+                var sb = new System.Text.StringBuilder("← "); var seen = new List<int>();
+                for (int k = 0; k < nd.ext.Count; k++) { int tb = nd.ext[k].tab; if (seen.Contains(tb)) continue; if (seen.Count > 0) sb.Append(", "); seen.Add(tb); sb.Append(Loc.T(SweepSim.CardTabKo[tb])); }   // 11-23 탭 이름만 (카드 이름은 길어 아래 칸에 붙었다)
                 nd.extW = nd.r.width + tr.gut - 6; nd.extTxt = SkEllip(sb.ToString(), 11, nd.extW, false);
             }
             return tr;
@@ -202,9 +202,15 @@ namespace SalvageRun.Orbit
                 t.kLv = lv; t.kN = n; t.kSt = (int)st; t.kCost = cost;
                 float iw = r.width - 12;
                 string nhex = done ? HTeal : can || lv > 0 && !lockd ? HInk : poor ? HPoor : HLockTxt;
-                string ttl = SkTitle(c); int nsz = SkW(ttl, 13) <= iw ? 13 : SkW(ttl, 12) <= iw ? 12 : 11;
-                t.tName = "<size=" + nsz + ">" + Col(nhex, SkEllip(ttl, nsz, iw, false)) + "</size>";
-                string val = done ? Loc.T("완료") : st == CSt.Planet ? SkStVal(c, st, n, out _) : st == CSt.Core ? Loc.T("코어") : n >= 0 ? KNum.ShortDec(cost) : "";
+                string ttl = SkTitle(c); int nsz = SkW(ttl, 13) <= iw ? 13 : SkW(ttl, 12) <= iw ? 12 : 11; t.nLines = 1;
+                string shown = SkEllip(ttl, nsz, iw, false);
+                if (SkW(ttl, nsz) > iw)
+                {   // 한 줄에 안 들어가면 두 줄 (칸 높이 44 안 · 아래 Lv/가격 한 줄) · 그래도 넘치는 줄만 …
+                    var ws = SkWrapAll(ttl, 10, iw).Split('\n');
+                    if (ws.Length <= 2) { nsz = 10; t.nLines = ws.Length; for (int q = 0; q < ws.Length; q++) ws[q] = SkEllip(ws[q], 10, iw, false); shown = string.Join("\n", ws); }
+                }
+                t.tName = "<size=" + nsz + ">" + Col(nhex, shown) + "</size>";
+                string val = done ? Loc.T("완료") : st == CSt.Planet ? SkStVal(c, st, n, out _) : n >= 0 ? KNum.ShortDec(cost) : "";
                 string lvs = "Lv " + lv + "/" + mx;
                 float vw0 = SkW(val, 11);
                 if (SkW(lvs, 11) + vw0 + 6 > iw) lvs = lv + "/" + mx;
@@ -215,9 +221,10 @@ namespace SalvageRun.Orbit
                 t.tVal = "<size=11>" + Col(done ? HTeal : can ? HAmber : HLockTxt, val) + "</size>";
             }
             if (a < 1) GUI.color = new Color(1, 1, 1, a);
-            Lbl(new Rect(r.x + 6, r.y + 4, r.width - 10, 20), t.tName, skL);
-            Lbl(new Rect(r.x + 6, r.y + 24, r.width - 10, 16), t.tLv, skL);
-            Lbl(new Rect(r.x + 6, r.y + 24, r.width - 11, 16), t.tVal, skR);
+            float ly = t.nLines > 1 ? r.y + 29 : r.y + 24;
+            Lbl(new Rect(r.x + 6, t.nLines > 1 ? r.y + 1 : r.y + 4, r.width - 10, t.nLines > 1 ? 36 : 20), t.tName, skL);
+            Lbl(new Rect(r.x + 6, ly, r.width - 10, 16), t.tLv, skL);
+            Lbl(new Rect(r.x + 6, ly, r.width - 11, 16), t.tVal, skR);
             if (t.extTxt != null) Lbl(new Rect(r.x, r.y - 18, t.extW + 4, 19), "<size=11>" + Col(HLockTxt, t.extTxt) + "</size>", skL);
             GUI.color = Color.white;
             if (lv > 0) SkFill(new Rect(r.x, r.yMax - 2, Mathf.Round(r.width * Mathf.Clamp01(lv / (float)mx)), 2), new Color(SkTeal.r, SkTeal.g, SkTeal.b, a));
@@ -234,7 +241,8 @@ namespace SalvageRun.Orbit
         {
             SkFill(new Rect(r.x, r.y, r.width, 1), SkLine);
             if (guideT > 0 && guideMsg != null && guideRoom != 4) return;   // 초록 안내 띠가 이 자리에 뜬다 · 아래 글이 비쳐 겹쳐 보였다 (11-23)
-            var c = skTipCard ?? skSel;
+            if (skTipCard != null || TestSkillsTip) return;   // 마우스 오버 설명 창이 같은 내용을 보여 주고 있다 (11-23)
+            var c = skKeyMode ? skSel : null;                   // 띠는 키보드로 고를 때만
             float y = r.y + 9;
             if (c == null) { Lbl(new Rect(r.x + 6, y, r.width - 12, 20), "<size=13>" + Col(HDim, Loc.T("누르면 1단계 구매")) + "</size>", skL); return; }
             int n = SkBuyNode(c); var st = SkCardSt(c, n);

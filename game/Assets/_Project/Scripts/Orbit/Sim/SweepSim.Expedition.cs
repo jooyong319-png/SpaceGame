@@ -40,7 +40,6 @@ namespace SalvageRun.Orbit.Sim
             if(rank>=RankOf(OBelt)) {double reward=Math.Round(Math.Max(0,S.runAvg)*ArrivalRuns);S.cash+=reward;Audit("arrival_reward",reward,"rank="+rank);}   // 🪙 11-13 도착 보상 = 최근 판당 벌이 2판치 (전 RegionBudget × 1.8 — 실제 벌이의 3~30배라 도착 → 몰아 사기 → 다음 관문이 줄줄이)
             RecoverRegionalParts(rank);
             if(rank>=RankOf(OMoon)&&rank<=RankOf(ONeptune)&&!InsertedRank(rank)&&!WeaponFull)Emit(SwEv.Pop,EX,EY-110,0,4,Loc.En?"Side weapon unlocked":"보조 무기 해금");   // 🔫 11-13 C안 행성에 닿을 때마다 보조 무기 하나
-            if(Array.IndexOf(StrangeOrbit,OrbitOrder[rank])>=0)Emit(SwEv.Pop,EX,EY-80,0,4,Loc.T("특수 칸 해금"));else if(rank==LastRank&&OwnedStrange>0)Emit(SwEv.Pop,EX,EY-80,0,4,Loc.T("특수 무기 각성"));   // 🌌 11-18 특수 칸 · 성간 각성
             Audit("voyage_arrival",0,"rank="+rank);
         }
         void AdvanceExpedition(SweepRun r)
@@ -54,7 +53,7 @@ namespace SalvageRun.Orbit.Sim
         {
             int bit=1<<rank;if((S.regionalRecoveryMask&bit)!=0)return;
             S.regionalRecoveryMask|=bit;
-            if(rank==0&&EarthFirstReward||ArrivalParts){S.keys++;QueueSalvage();Audit("regional_recovery",0,"rank="+rank+";core=1;salvage=1");Emit(SwEv.Pop,EX,EY-130,0,4,Loc.En?"Recovered: core +1 / salvage +1":"지역 인양: 코어 +1 · 인양품 +1");return;}   // 🔧 11-15 지구 첫 출동은 관문과 짝이 아니라 그대로 (첫 부품 · 첫 코어)
+            if(rank==0&&EarthFirstReward||ArrivalParts){QueueSalvage();Audit("regional_recovery",0,"rank="+rank+";salvage=1");Emit(SwEv.Pop,EX,EY-130,0,4,Loc.En?"Recovered: salvage +1":"지역 인양: 인양품 +1");return;}   // 🔧 11-15 지구 첫 출동은 관문과 짝이 아니라 그대로 (첫 부품 · 첫 코어)
             // 🔧 11-15 사장님 「부품이 늘 두 개 연달아 · 하나로 합치기」 — 도착 보상(코어 +1 · 인양품 +1)은 없앰 · 관문 첫 돌파가 코어 +2 · 인양품 +1 (비트는 그대로 켜 옛 저장이 두 번 받지 않게)
             Audit("regional_recovery",0,"rank="+rank+";core=0;salvage=0");
         }

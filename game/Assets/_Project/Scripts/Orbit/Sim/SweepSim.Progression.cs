@@ -357,7 +357,6 @@ namespace SalvageRun.Orbit.Sim
             {
                 var state = State(i);
                 if (state != NodeSt.Can && state != NodeSt.Poor) continue;
-                if (KeyNodes.Contains(Nodes[i].id) && S.keys < 1) continue;
                 double cost = TileCost(i); if (cost <= 0) continue;
                 if (state == NodeSt.Can) count++;
                 if (cheapest == 0 || cost < cheapest) cheapest = cost;

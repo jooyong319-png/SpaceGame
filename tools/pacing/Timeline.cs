@@ -45,7 +45,6 @@ static partial class Timeline
         names.AddRange(new[] { "연체", "파산", "각성 첫 구매", "전탄 발사", "블랙홀", "드론 첫 구매", "완납", "청산 출동 끝" });
         foreach (var node in SweepSim.Nodes) if (SweepSim.IsForm(node.id)) names.Add(Form(node.id));
         foreach (var id in SweepSim.WeaponNode.Skip(1)) if (id != null) names.Add(Weapon(id));
-        foreach (var id in SweepSim.StrangeNode) names.Add(Weapon(id));   // 🌌 11-18 특수 칸 무기
         var samples = new List<Sample>();
         for (int i = 1; i <= n; i++) samples.Add(Measure(i * 7 + 1));
         Console.WriteLine($"씨앗 {n}개 (8부터 7 간격), 전투 시계 + 출동마다 정비소 {Constant("ShopSec"):0}초. 청산 완료 {samples.Count(s => s.won)}/{n}.");
@@ -105,7 +104,7 @@ static partial class Timeline
                     case SwEv.NodeBought:
                         string id = SweepSim.Nodes[(int)e.v].id;
                         if (SweepSim.IsForm(id)) Mark(Form(id));
-                        if (Array.IndexOf(SweepSim.WeaponNode, id) > 0 || SweepSim.IsStrangeNode(id)) Mark(Weapon(id));
+                        if (Array.IndexOf(SweepSim.WeaponNode, id) > 0) Mark(Weapon(id));
                         if (id == "d_n") Mark("드론 첫 구매");
                         if (sim.AwkOwned) Mark("각성 첫 구매");
                         break;

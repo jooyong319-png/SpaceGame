@@ -5,15 +5,16 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        // ⚡ 레일건 — 모았다가 한 줄로 관통. 엄청 세다 · 장갑도 뚫는다 (강화: 빨리 모음 · 뚫을수록 세짐 · 각성: 튕겨 한 번 더)
+        // ⚡ 레일건 — 모았다가 한 줄로 관통. 엄청 세다 · 장갑도 뚫는다 (강화: 빨리 모음 · 뚫을수록 세짐 · ✦ 전설: 이중 방출)
         void Rail()
         {
-            var r = R; int u = Lv("w_rail_u"); bool awk = Lv("w_rail_a") > 0;
+            var r = R; int u = Lv("w_rail_u");
             double sx = ShipX, sy = ShipY, dx0 = r.ax - sx, dy0 = r.ay - sy, L0 = Math.Sqrt(dx0 * dx0 + dy0 * dy0);
             if (L0 < 1) return;
             double ux = dx0 / L0, uy = dy0 / L0, len = L0 + (420 + 120 * We("rail")) * RadK;
             RailLine(sx, sy, ux, uy, len, u >= 2);
-            if (awk || We("rail") >= 3) { double ex = sx + ux * (L0 + 40), ey = sy + uy * (L0 + 40), a = Math.Atan2(uy, ux) + Math.PI + Rnd(-0.6, 0.6); RailLine(ex, ey, Math.Cos(a), Math.Sin(a), 360, u >= 2); }
+            if (LegendOn(8)) {   // ✦ 전설 — 이중 방출 (한 번에 두 줄)
+                double ex = sx + ux * (L0 + 40), ey = sy + uy * (L0 + 40), a = Math.Atan2(uy, ux) + Math.PI + Rnd(-0.6, 0.6); RailLine(ex, ey, Math.Cos(a), Math.Sin(a), 360, u >= 2); }
             OnHit(1);
         }
         void RailLine(double sx, double sy, double ux, double uy, double len, bool grow)

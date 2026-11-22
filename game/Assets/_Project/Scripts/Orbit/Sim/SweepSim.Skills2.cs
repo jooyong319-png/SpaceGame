@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit.Sim
         static readonly double[] PlanetCareOld = { 1.04, 1.04, 1.05, 1.05, 1.06, 1.06, 1.07, 1.07, 1.08 };   // 관문 피해에는 체력 계단 이전의 정비 배율을 쓴다.
         static int oreSp = -2, ancientSp = -2, relicSp = -2;
 
-        int SL(string id) => NodeIx.TryGetValue(id, out int i) && i < S.lv.Length ? S.lv[i] : 0;   // 칸 단계 그대로 (옛 최대로 자르지 않음)
+        int SL(string id) => SkillAutoPower && AutoPowerIds.Contains(id) ? AutoLv(id) : NodeIx.TryGetValue(id, out int i) && i < S.lv.Length ? S.lv[i] : 0;   // 칸 단계 그대로 (옛 최대로 자르지 않음)
         void SkCache()
         {
             if (!skDirty && skFor == S) return;
@@ -193,7 +193,6 @@ namespace SalvageRun.Orbit.Sim
         double VeinCd { get { SkCache(); return 0.18 / (1 + 0.3 * kVein); } }
         double IceR { get { SkCache(); return 95 * (1 + 0.2 * kIce); } }
         double IceT { get { SkCache(); return 3 + kIce; } }
-        double CometCoreP { get { SkCache(); return 0.35 + 0.08 * kComet; } }
 
         /// <summary>예비 전지 — 판마다 한 번, 연료가 바닥나면 (Run.cs Tick)</summary>
         void SkillCell()

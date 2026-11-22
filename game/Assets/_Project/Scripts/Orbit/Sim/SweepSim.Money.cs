@@ -69,7 +69,6 @@ namespace SalvageRun.Orbit.Sim
             if (S.offer == null) S.offer = new List<int>();
             S.offer.Clear(); bool gold = S.gateStage;
             var odds = GearOfferOdds; var slots = new List<int>();   // 11-20 장비 규칙 인양품 등급 확률
-            var fp = FamPoints(); int top = -1; for (int f = 0; f < FamCount; f++) if (fp[f] > 0 && (top < 0 || fp[f] > fp[top])) top = f;   // 🧬 한 장은 지금 가장 많이 모은 계열
             for (int k = 0; k < 3; k++)
             {
                 double u = Rnd(), acc = 0; int rar = 0;
@@ -80,7 +79,7 @@ namespace SalvageRun.Orbit.Sim
                 {   // 그 등급에 남은 칸이 없으면 한 등급 아래로
                     var pool = new List<int>();
                     for (int pass = 0; pass < 2 && pool.Count == 0; pass++)
-                        for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].rar == down && !slots.Contains(Parts.Defs[i].slot) && (S.parts == null || Array.IndexOf(S.parts, i) < 0) && PartUseful(i) && (pass == 1 || k != 0 || top < 0 || PartFam(i) == top)) pool.Add(i);
+                        for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].rar == down && !slots.Contains(Parts.Defs[i].slot) && (S.parts == null || Array.IndexOf(S.parts, i) < 0) && PartUseful(i)) pool.Add(i);
                     if (pool.Count > 0) { int id = pool[rng.Next(pool.Count)]; S.offer.Add(id); slots.Add(Parts.Defs[id].slot); }
                 }
             }
@@ -151,7 +150,7 @@ namespace SalvageRun.Orbit.Sim
         public bool PayPart(double amount)
         {
             if (R == null || !R.over || S.bill >= Bills.Length || M.cleanReady || double.IsNaN(amount) || double.IsInfinity(amount)) return false;   // 11-21 NaN · 무한대 거절
-            double left = BillLeft, amt = Math.Min(Math.Floor(Math.Min(amount, S.cash)), Math.Ceiling(left));
+            double left = BillLeft, want = Math.Min(amount, S.cash), amt = Math.Min(want >= left ? Math.Ceiling(left) : Math.Floor(want), Math.Floor(S.cash));   // 11-23 남은 금액이 1 보다 작은 소수여도 (예 0.4) 마저 낼 수 있게 올림 · 전엔 내림이라 0 이 되어 영영 못 냈다 (봇이 마지막 행성에서 멈춤)
             if (!(amt > 0)) return false;
             S.cash -= amt; Spend.bill += amt; Audit("bill_part", -amt);
             if (amt >= left - 0.5) { S.billAmount = -1; FinishBill(); return true; }

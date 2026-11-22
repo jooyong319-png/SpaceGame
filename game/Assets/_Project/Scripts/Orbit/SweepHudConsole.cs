@@ -445,7 +445,7 @@ namespace SalvageRun.Orbit
             string t1 = actN == 1 ? Loc.T("🛰 관문 붕괴") : actN == 2 ? Loc.T("2막 · 외행성") : Loc.T("3막 · 심우주");
             string t2 = actN == 2 ? Loc.T("외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계") : Loc.T("심우주: 해왕성 너머 카이퍼 벨트까지 · 마지막 할부 대기 중");
             Lbl(new Rect(0, cy - 48, vw, 60), "<size=40><b><color=#" + hex + ">" + t1 + "</color></b></size>", center);
-            if (actN == 1) t2 = (actSub ?? "") + Loc.T(" · 코어 +1 · 정비고 한 칸씩 더");
+            if (actN == 1) t2 = (actSub ?? "") + Loc.T(" · 정비고 한 칸씩 더");
             Lbl(new Rect(0, cy + 16, vw, 26), "<size=15><color=#dfe6ef>" + t2 + "</color></size>", center);
             GUI.color = Color.white;
         }

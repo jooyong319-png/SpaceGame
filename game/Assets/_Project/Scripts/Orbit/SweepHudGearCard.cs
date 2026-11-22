@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
             y += F(52);
             SkFill(new Rect(c.x, y, c.width, 1), new Color(SkLine.r, SkLine.g, SkLine.b, a)); y += F(7);
             float rh2 = F(25);
-            float uniqueH = rr == 3 ? (GUnique(it).d.Length > 0 ? F(58) : F(34)) : 0;
+            float uniqueH = rr == 3 ? (GUnique(it).d2.Length > 0 ? F(82) : GUnique(it).d.Length > 0 ? F(58) : F(34)) : GSpecialHint(it) != null ? F(46) : 0;
             float lineBottom = c.yMax - uniqueH - F(10);
             bool clippedLines = false;
             if (it.lines.Count == 0 && rr < 3) { Lbl(new Rect(c.x, y, c.width, rh2), "<size=" + F(13) + ">" + Col(GDim, Loc.T("효과 없음")) + "</size>", skL); y += rh2; }
@@ -84,12 +84,19 @@ namespace SalvageRun.Orbit
             if (clippedLines) Lbl(new Rect(c.x, lineBottom - rh2, c.width, rh2), Col(GDim, "…"), skR);
             if (rr == 3)
             {   // 전설 고유 — 금테 상자
-                var (ut, ud) = GUnique(it);
-                float bh = ud.Length > 0 ? F(58) : F(34); var b = new Rect(c.x - 4, y, c.width + 8, bh);
+                var (ut, ud, ud2) = GUnique(it);
+                float bh = ud2.Length > 0 ? F(82) : ud.Length > 0 ? F(58) : F(34); var b = new Rect(c.x - 4, y, c.width + 8, bh);
                 b.y = c.yMax - bh - F(4);
                 SkFill(b, new Color(1f, 0.81f, 0.35f, 0.08f * a)); Frame(b, new Color(SkGold.r, SkGold.g, SkGold.b, a), 1);
                 Lbl(new Rect(b.x + 12, b.y + 5, b.width - 24, F(25)), Fit("<b>" + Col(HGold, ut) + "</b>", F(GBodySize), b.width - 24, skL, 9), skL);
                 if (ud.Length > 0) Lbl(new Rect(b.x + 12, b.y + F(30), b.width - 24, F(23)), GFitPlain(ud, "f0dca0", F(GSmallSize + 1), b.width - 24, skL, 9), skL);
+                if (ud2.Length > 0) Lbl(new Rect(b.x + 12, b.y + F(54), b.width - 24, F(23)), GFitPlain(ud2, it.enhance >= SweepSim.AwkCoreAt ? "ffcf5a" : "9aa7bb", F(GSmallSize + 1), b.width - 24, skL, 9), skL);   // +10 강화 줄 — 이미 찼으면 금색
+            }
+            else if (GSpecialHint(it) != null)
+            {   // 전설이 아닌 같은 종류 — 목표가 보이게 회색 두 줄 (이름 · 설명)
+                float bh = F(46); float by = c.yMax - bh - F(4);
+                Lbl(new Rect(c.x, by, c.width, F(23)), GFitPlain(GSpecialHint(it), "8a96aa", F(GSmallSize + 1), c.width, skL, 9), skL);
+                Lbl(new Rect(c.x, by + F(22), c.width, F(23)), GFitPlain(SweepSim.GearSpecialText(it.kind), "6f7b8f", F(GSmallSize), c.width, skL, 9), skL);
             }
             GUI.color = c0;
         }

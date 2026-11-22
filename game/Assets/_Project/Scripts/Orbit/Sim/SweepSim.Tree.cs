@@ -73,7 +73,6 @@ namespace SalvageRun.Orbit.Sim
             if (!R.over || State(i) != NodeSt.Can) return false;
             double paid = TileCost(i); S.cash -= paid; S.lv[i] = PurchaseLevel(i); infN = -1; SkMarkDirty();
             var id = Nodes[i].id;
-            if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             Mark("first_buy"); if (IsForm(id)) Mark("form");   // 📍 진행 기록
             if (id == "r_spare" && (S.spare < 2 || S.spare > 6)) S.spare = 2;   // ◇ 고르지 않고 샀다(봇) — 작살
 
@@ -130,8 +129,6 @@ namespace SalvageRun.Orbit.Sim
             var pl = Layout[n.id];
             if (pl.par != "R" && Lv(pl.par) < TileLv(NodeIx[pl.par], pl.tile)) return NodeSt.Hidden;
             if (IsWeaponNode(n.id) && WeaponFull) return NodeSt.Locked;   // 🔫 10-18 무기는 3개까지
-            if (n.id == "w_slot2" && !AnyWeapon) return NodeSt.Poor;   // 10-10 갈림길 뒤 무기고 바로 아래 — 무기 없이 열쇠를 쓰지 않게
-            if (KeyNodes.Contains(n.id) && S.keys < 1) return NodeSt.Poor;          // ◆ 열쇠가 없다
             return S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
         }
         public bool Buy(int i) => BuyTile(i);

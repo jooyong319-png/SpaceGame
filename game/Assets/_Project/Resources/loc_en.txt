@@ -268,7 +268,7 @@
 ★ 관광 명소	★ Tourist Spot
 한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고리 관광 주가 ↑	Exceed a chain of 100 in one run to draw tourists · Saturn Ring Tours stock ↑
 ★ 떠돌이 소행성	★ Rogue Asteroid
-가끔 소행성 출현 · 부수면 코어(40%) 또는 오르브 뭉치	Sometimes an asteroid drifts in · break it for a core (40%) or a wad of orbs
+가끔 소행성 출현 · 부수면 오르브 뭉치	Sometimes an asteroid drifts in · break it for a wad of orbs
 ★ 황금 잔해	★ Golden Debris
 ★ 연타 장인	★ Rapid Tapper
 0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화	Each re-press within 0.3s adds +3% firepower (up to +30%) · resets after 1s released
@@ -842,7 +842,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 천왕성 · 옆으로 누운 궤도 · 얼음 결정	Uranus · sideways orbit · ice crystals
 해왕성 · 초속 폭풍이 잔해를 흩뜨림	Neptune · supersonic storms scatter debris
 카이퍼 벨트 · 태양계 끝 · 고대 탐사선과 혜성	Kuiper Belt · edge of the system · ancient probes and comets
-오르트 구름 · 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 코어	Oort Cloud · icy comet swarms are tough · hit a comet head for a core
+오르트 구름 · 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 오르브 뭉치	Oort Cloud · icy comet swarms are tough · hit a comet head for a wad of orbs
 태양권 계면 · 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5	Heliopause · solar wind pushes debris to one side · value ×1.5 during storms
 성간 공간 · 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부	Interstellar Space · sparse, but each piece is worth a lot · break one crystal and all matching ones break
 청구서 · 	Bill · 
@@ -1102,7 +1102,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 	Space = launch
 파산	Bankrupt
 🛰 관문 붕괴	🛰 Gate destroyed
 외행성 면허: 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계	Outer planet license: 16 outer Workshop nodes · multiplier nodes · weapon tier 3
- · 코어 +1 · 정비고 한 칸씩 더	 · core +1 · one more Workshop node per line
+ · 정비고 한 칸씩 더	 · one more Workshop node per line
 자동 상환 · 판 수입 30%	Auto-repay · 30% of run income
 KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 <size=24><b><color=#ffffff>빚 	<size=24><b><color=#ffffff>Debt 
@@ -1815,8 +1815,8 @@ Space 길게 · 청구서 납부 · 창밖 · 지금 내 궤도 · 궤도 확장
 <size=12><b><color=#ffffff>반전 · 전탄 ×1.6</color></b></size>	<size=12><b><color=#ffffff>Flip · Full Salvo ×1.6</color></b></size>
 <size=11><color=#ffc27a>반전 예고</color></size>	<size=11><color=#ffc27a>Flip incoming</color></size>
 심연 관문 	Abyss Gate 
-코어 +2 · 유지비 한 번 면제	Core +2 · next upkeep waived
-심연 관문 돌파 · 코어 +2 · 다음 유지비 면제	Abyss Gate destroyed · Core +2 · next upkeep waived
+유지비 한 번 면제	Next upkeep waived
+심연 관문 돌파 · 다음 유지비 면제	Abyss Gate destroyed · next upkeep waived
  돌파	 destroyed
 층의 관문 셋이 부서졌다. 케슬러가 유지비 한 번을 눈감아 주기로 했다.	: all three gates destroyed. Kessler will waive the next upkeep bill.
 유지비 면제 · 심연 관문	Upkeep waived · Abyss Gate
@@ -1983,7 +1983,7 @@ AUTO 켬 · V 로 끔	AUTO on · V to turn off
 외행성 면허세 고지, 목성 너머의 값	Outer planet license tax billed, the price of going past Jupiter
 목성 너머로 나가려면 면허가 필요하다. 면허세 고지서는 한 장이지만 금액은 만만치 않다. 발급 창구는 케슬러 금융 제휴점이다.	Going past Jupiter takes a license. The tax notice is one page, but the amount is steep. Licenses are issued by a Kessler Finance partner.
  개방 · 코어 +1 · 인양품 +1	 unlocked · core +1 · salvage +1
- 개방 · 코어 +2 · 인양품 +1	 unlocked · core +2 · salvage +1
+ 개방 · 인양품 +1	 unlocked · salvage +1
  개방	 unlocked
 AUTO 끔 · V 로 켬	AUTO off · V to turn on
 <color=#2a1400>전탄 · 우클릭</color>	<color=#2a1400>Full Salvo · Right-click</color>
@@ -2348,7 +2348,7 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 관문 셋 중 하나를 깨면 남은 관문에 주는 피해 +15%	After one of three gates breaks, damage to the rest +15%
 폭발이 관문에 주는 피해 +30%	Explosion damage to gates +30%
 피해 ×1.29씩	Damage ×1.29 each
-혜성 머리 값 +50% · 코어 확률 +8%	Comet head value +50% · core chance +8%
+혜성 머리 값 +50%	Comet head value +50%
 장갑판에 주포 피해 +25%	Main gun damage to armor plates +25%
 고대 탐사선 · 외계 유물 값 +50%	Ancient probe and alien relic value +50%
 매듭 관문에 주는 피해 ×1.3 (단계마다 +0.1)	Damage to knot gates ×1.3 (+0.1 per level)
@@ -2581,7 +2581,7 @@ anc|궤도일보 서 기자입니다.	anc|I am Reporter Seo from the Orbital Dai
 anc|조종실 오른쪽 위 모니터에서 지난 기사를 볼 수 있습니다.	anc|Read past articles on the upper-right cockpit monitor.
 yoon|관문을 부수면 다음 행성으로 간다.	yoon|Destroy the gate to reach the next planet.
 yoon|관문은 직접 겨눠야 잘 부서진다.	yoon|Aim directly at gates to break them efficiently.
-yoon|첫 돌파 보상은 코어 두 개와 인양권이다.	yoon|The first clear rewards two cores and salvage.
+yoon|첫 돌파 보상은 인양권이다.	yoon|The first clear rewards a salvage ticket.
 yoon|관문을 무너뜨려 {P} 항로가 열렸다.	yoon|Destroying the gate opened the route to {P}.
 yoon|먼 행성일수록 잔해 값과 관문 체력이 오른다.	yoon|Distant planets have more valuable debris and tougher gates.
 yoon|번 오르브는 정비고에서 쓰면 된다.	yoon|Spend your earned orbs in the hangar.
@@ -2790,7 +2790,7 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 <color=#8a93a3>한도 = 지금 할부 남은 금액</color>	<color=#8a93a3>Limit = installment left</color>
 할부	Installments
 {0}차 · 1차 {1}	{0} payments · first {1}
-<size=11><color=#8a93a3>잃은 것: 오르브 · 트리 · 할부 · 면허 · 코어     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>	<size=11><color=#8a93a3>Lost: orbs · tree · installments · licenses · cores     Kept: credit · permanent upgrades · ships · articles · records</color></size>
+<size=11><color=#8a93a3>잃은 것: 오르브 · 트리 · 할부 · 면허     남은 것: 신용 · 영구 강화 · 배 · 기사 · 기록</color></size>	<size=11><color=#8a93a3>Lost: orbs · tree · installments · licenses     Kept: credit · permanent upgrades · ships · articles · records</color></size>
 <size=10><color=#8a93a3>신용은 파산 시 지급 · 낸 할부가 많을수록 많이 (쌓인 신용 × 	<size=10><color=#8a93a3>Credit is earned on bankruptcy · more installments paid, more credit (accrued credit × 
 대 · 할부 	 · installment 
 대) · 할부 	) · installment 
@@ -2905,3 +2905,23 @@ go|마지막 할부를 확인할 차례다.	go|Time to check the final installme
 재료 부족	No materials
 강화 · 보급 상자	Enhance · Supply box
 재료 {0}	Materials {0}
+전투	Combat
+전투 심화	Combat Extras
+전설이면	If legendary
++10 강화 · 각성 효과 ×2	+10 upgrade · awakening ×2
+둘레 포격	Ring Barrage
+끝 폭발	Tip Burst
+포대 증설	Extra Turret
+각성 · 둘레 잔해마다 강화 작살	Awakening · a power harpoon at each nearby piece
+각성 · 큰 번개 구체가 터짐	Awakening · big lightning orbs burst
+각성 · 미사일 일제 발사	Awakening · missile barrage
+각성 · 넓은 서리 폭발	Awakening · wide frost blast
+각성 · 큰 포탄과 둘레 고리	Awakening · a big shell and a ring around it
+각성 · 굵은 빔 잠시 유지	Awakening · a thick beam for a while
+작은 포격 4발이 둘레에 떨어짐	Four small strikes fall around it
+채찍 끝이 터짐	The whip tip bursts
+삼킨 잔해를 출구에서 탄환으로	Swallowed junk comes out as shots
+부서진 잔해를 먹고 커져 고리 폭발	Eats broken junk, grows, bursts in a ring
+포대 +1 · 사라질 때 폭발	Turret +1 · bursts when it fades
+잔해를 멈추고 풀릴 때 덤 피해	Freezes junk · bonus damage on release
+한 번에 두 줄	Two lines at once

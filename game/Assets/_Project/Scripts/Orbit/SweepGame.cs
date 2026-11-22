@@ -276,7 +276,6 @@ namespace SalvageRun.Orbit
                 m.legend = old.legend; m.bestDepth = old.bestDepth;               // ★ 전설 경력 · 무한 궤도 최고 층은 남는다
             }
             sim = new SweepSim(null, m); if (hud != null) hud.DlgReset();
-            if (keepRecords) sim.S.keys += m.legend;                             // ★ 하나당 처음 열쇠 +1
             Save();
         }
 

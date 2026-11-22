@@ -5,11 +5,11 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        public double FrzMul => (2 + (FamT(FamFrost) >= 1 ? 0.5 : 0)) * (1 + Part("frz"));
+        public double FrzMul => (2) * (1 + Part("frz"));
 
         // ❄ 냉동선 — 무기고 냉동 빔을 매번 쏜다. 한 방은 약하고, 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 그대로 세게 한다 (09-27)
         public static double FrostGap = 0.3, FrostK = 0.34, FrostGateK = 0.9, FrostHold = 1.0;   // 10-19 사장님 「냉동선이 너무 셈」 — 서리 피해 배수를 0.34로 제한한다.
-        public double FrostR => RadK * awkRad * (44 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (FamT(FamFrost) >= 2 ? 1.2 : 1) * (1 + Part("frost"));
+        public double FrostR => RadK * awkRad * (44 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (1 + Part("frost"));
         void FrostShot()
         {
             var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = (FrostHold + 0.5 * FLv('a')) * (1 + GearCurrentLine("cool"));

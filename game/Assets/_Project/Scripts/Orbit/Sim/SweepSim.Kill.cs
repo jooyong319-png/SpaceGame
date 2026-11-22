@@ -50,8 +50,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.att == Att.Gold) v *= 3;   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다
             if (d.att == Att.Rock)
             {
-                if (Rnd() < 0.4) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("코어 +1!")); }
-                else { double cash = ShopBase * 0.4; S.cash += cash; Audit("direct_drop", cash); Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("오르브 뭉치 +") + Math.Round(cash).ToString("N0")); }
+                { double cash = ShopBase * 0.4; S.cash += cash; Audit("direct_drop", cash); Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("오르브 뭉치 +") + Math.Round(cash).ToString("N0")); }   // 11-23 코어 삭제 — 늘 오르브 뭉치
             }
             if (d.att == Att.Pouch) v *= PouchK;                                // 💰 09-27 「다른 것도 의미 있게」 — 돈 주머니 ×2 → ×2.5 · 늘 숫자가 뜬다
             if (src == 1) v *= DroneMag * DroneValK;
@@ -64,7 +63,6 @@ namespace SalvageRun.Orbit.Sim
             if (d.convoy && Part("foresee") > 0) v *= 1.3;                      // 📡 사건 예보기
             if (Lv("e_brink") > 0 && r.fuel > 0 && r.fuel <= 2 + Lv("e_brink") && d.sig != GateSig) { v *= 2; if (!r.brinkSaid) { r.brinkSaid = true; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("벼랑 끝! 값 ×2")); } }   // 🔥 벼랑 끝
             if (d.bounty) { d.bounty = false; r.bountyDone = true; double pay = Math.Max(v * 20, (r.earnClaw + r.earnDrone + r.earnBlast) * (0.15 + 0.1 * (Lv("e_bounty") - 1))); v += pay; Emit(SwEv.Pop, d.x, d.y - 20, 0, 4, Loc.T("현상금 +") + KFmt(pay)); }   // 🎯 현상금
-            if (d.gm > 0 && src == 0 && Lv("mg_gold") > 0) { v *= 1 + Lv("mg_gold"); Emit(SwEv.Pop, d.x, d.y - 24, 0, 4, Loc.T("회수 ×") + (1 + Lv("mg_gold"))); }   // 🔫 회수 표식
             v = MarkVal(d, v);                                                  // 🔩 현상금 수첩 · 표식 잔해 값
             Pay(d, src, v, d.x, d.y, true);
             if (d.convoy && d.k == Vault && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("호송 금고 +") + KFmt(v));

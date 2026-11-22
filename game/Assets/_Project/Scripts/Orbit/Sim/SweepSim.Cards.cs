@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
 {
-    // 🃏 11-18 스킬 창 A안 (wiki/plan-level-1118.md §5.2~5.4) — 6탭 · 대표 카드 84장 + 탭마다 「심화」 묶음
+    // 🃏 11-18 스킬 창 A안 (wiki/plan-level-1118.md §5.2~5.4) → 11-23 D 탭 3개 (장비 · 전투 · 항해 · 주포 · 보조 무기 칸은 은퇴) · 탭마다 「심화」 묶음
     //    읽기 전용 매핑: 카드 → 원본 노드 id 목록 · 탭 · 순서 · 상태 · 추천. 구매는 BuyTile 그대로 · 레벨 · 저장 · 가격 · 해금 규칙은 안 건드린다
     //    한 노드는 카드 하나에만 (구매 원본 1개) · 표에 없는 현역 노드는 가지(branch)를 따라 그 탭의 「심화」 카드에 자동으로 붙는다
     public sealed partial class SweepSim
@@ -17,9 +17,9 @@ namespace SalvageRun.Orbit.Sim
             public List<int> nodes = new List<int>();
             public bool Multi => nodes.Count > 1;
         }
-        public enum CardSt { Buy, Cash, Core, Planet, Parent, Done }
-        public const int CardTabs = 6;
-        public static readonly string[] CardTabKo = { "주포", "보조 무기", "드론", "중력·폭발", "회수·계약", "항해" };
+        public enum CardSt { Buy, Cash, Planet, Parent, Done }   // 11-23 코어 삭제 — 돈 하나
+        public const int CardTabs = 3;   // 11-23 탭 3개 — 0 장비(장비 화면 · 카드 없음) · 1 전투(드론 + 중력·폭발) · 2 항해(항해 + 회수·계약)
+        public static readonly string[] CardTabKo = { "장비", "전투", "항해" };
 
         static List<SkillCard> cards; static Dictionary<int, SkillCard> cardOfNode;
         public static List<SkillCard> Cards { get { if (cards == null) BuildCards(); return cards; } }
@@ -41,40 +41,31 @@ namespace SalvageRun.Orbit.Sim
                 if (c.nodes.Count > 0) list.Add(c);
                 return c;
             }
-            // ── 주포 24
-            Add(0, 'S', 1, null, "c_pow"); Add(0, 'S', 10, null, "c_rad"); Add(0, 'S', 20, null, "c_spd");
-            Add(0, 'S', 24, null, "m2_pow"); Add(0, 'S', 24, null, "m2_rate"); Add(0, 'S', 29, null, "c_crit"); Add(0, 'S', 29, null, "m2_lens"); Add(0, 'S', 32, null, "c_double");
-            Add(0, 'F', 29, null, "m3_gate"); Add(0, 'F', 36, null, "m3_heat"); Add(0, 'F', 57, null, "m3_twin"); Add(0, 'A', 57, null, "m3_awk"); Add(0, 'X', 92, null, "m3_core");
-            Add(0, 'M', 29, "주포 응용", "c_magnet", "c_over", "mg_push", "mg_mark", "mg_chill", "mg_link", "mg_crush", "mg_ember", "mg_gold", "mg_shard", "mg_arc", "mg_collapse", "mg_drone", "mg_omen", "mg_echo", "mg_core", "h_markhop", "h_markchain", "h_markdrone");
-            // ── 보조 무기 (11-20 장비 개편 — 무기 일곱 · 주포 형태는 장비 창으로 · 여기는 특수 칸 무기 셋)
-            Add(1, 'F', 70, null, "w_worm", "w_worm_u"); Add(1, 'F', 84, null, "w_stop", "w_stop_u"); Add(1, 'F', 96, null, "w_nova", "w_nova_u");   // 🌌 11-18 특수 칸 무기 셋
             // ── 드론 10
-            Add(2, 'F', 22, null, "d_n"); Add(2, 'S', 29, null, "d_spd"); Add(2, 'S', 29, null, "d_mag"); Add(2, 'S', 32, null, "d_reach"); Add(2, 'F', 34, null, "d_escort");
-            Add(2, 'F', 36, null, "d_sig"); Add(2, 'F', 36, null, "d_grade"); Add(2, 'F', 42, null, "d_fix"); Add(2, 'A', 50, null, "d_pair"); Add(2, 'F', 61, null, "d_fact");
+            Add(1, 'F', 22, null, "d_n"); Add(1, 'S', 29, null, "d_spd"); Add(1, 'S', 29, null, "d_mag"); Add(1, 'S', 32, null, "d_reach"); Add(1, 'F', 34, null, "d_escort");
+            Add(1, 'F', 36, null, "d_sig"); Add(1, 'F', 36, null, "d_grade"); Add(1, 'F', 42, null, "d_fix"); Add(1, 'A', 50, null, "d_pair"); Add(1, 'F', 61, null, "d_fact");
             // ── 중력 · 폭발 10
-            Add(3, 'F', 24, null, "b_tank"); Add(3, 'F', 27, null, "b_det"); Add(3, 'F', 34, null, "b_n"); Add(3, 'S', 39, null, "b_br"); Add(3, 'S', 42, null, "s_speed");
-            Add(3, 'S', 42, null, "b_pr"); Add(3, 'F', 42, null, "b_chain"); Add(3, 'S', 47, null, "b_cap"); Add(3, 'S', 54, null, "b_pf"); Add(3, 'F', 57, null, "b_pack");
+            Add(1, 'F', 24, null, "b_tank"); Add(1, 'F', 27, null, "b_det"); Add(1, 'F', 34, null, "b_n"); Add(1, 'S', 39, null, "b_br"); Add(1, 'S', 42, null, "s_speed");
+            Add(1, 'S', 42, null, "b_pr"); Add(1, 'F', 42, null, "b_chain"); Add(1, 'S', 47, null, "b_cap"); Add(1, 'S', 54, null, "b_pf"); Add(1, 'F', 57, null, "b_pack");
             // ── 회수 · 계약 10
-            Add(4, 'S', 10, null, "e_val"); Add(4, 'S', 20, null, "e_vault"); Add(4, 'F', 24, null, "e_talk"); Add(4, 'S', 27, null, "e_att"); Add(4, 'F', 29, null, "e_convoy");
-            Add(4, 'F', 32, null, "e_shop"); Add(4, 'S', 39, null, "e_save"); Add(4, 'F', 39, null, "e_guard"); Add(4, 'M', 39, "복권 연구", "l_luck", "l_free", "l_jack", "l_wild", "l_again"); Add(4, 'F', 47, null, "e_used");
+            Add(2, 'S', 10, null, "e_val"); Add(2, 'S', 20, null, "e_vault"); Add(2, 'F', 24, null, "e_talk"); Add(2, 'S', 27, null, "e_att"); Add(2, 'F', 29, null, "e_convoy");
+            Add(2, 'F', 32, null, "e_shop"); Add(2, 'S', 39, null, "e_save"); Add(2, 'F', 39, null, "e_guard"); Add(2, 'M', 39, "복권 연구", "l_luck", "l_free", "l_jack", "l_wild", "l_again"); Add(2, 'F', 47, null, "e_used");
             // ── 항해 16
-            Add(5, 'S', 3, null, "c_fuel"); Add(5, 'S', 10, null, "o_wide"); Add(5, 'S', 24, null, "m2_fuel"); Add(5, 'F', 24, null, "c_find"); Add(5, 'S', 24, null, "z_belt");
-            Add(5, 'F', 27, null, "v_volley", "h_salvo", "h_salvogate"); Add(5, 'F', 34, null, "s_tanker"); Add(5, 'S', 39, null, "z_jup"); Add(5, 'S', 54, null, "z_sat"); Add(5, 'S', 68, null, "z_ura");
-            Add(5, 'S', 76, null, "z_nep"); Add(5, 'S', 84, null, "z_kui"); Add(5, 'S', 92, null, "z_oort"); Add(5, 'X', 98, null, "o_mega"); Add(5, 'S', 100, null, "z_helio"); Add(5, 'S', 109, null, "z_inter");
+            Add(2, 'S', 3, null, "c_fuel"); Add(2, 'S', 10, null, "o_wide"); Add(2, 'S', 24, null, "m2_fuel"); Add(2, 'F', 24, null, "c_find"); Add(2, 'S', 24, null, "z_belt");
+            Add(2, 'F', 27, null, "v_volley", "h_salvo", "h_salvogate"); Add(2, 'F', 34, null, "s_tanker"); Add(2, 'S', 39, null, "z_jup"); Add(2, 'S', 54, null, "z_sat"); Add(2, 'S', 68, null, "z_ura");
+            Add(2, 'S', 76, null, "z_nep"); Add(2, 'S', 84, null, "z_kui"); Add(2, 'S', 92, null, "z_oort"); Add(2, 'X', 98, null, "o_mega"); Add(2, 'S', 100, null, "z_helio"); Add(2, 'S', 109, null, "z_inter");
             // ── 심화 (84장 밖 · 원본 id 별 구매) — 뜻이 가까운 탭으로
             SkillCard Deep(int tab, string title, params string[] ids) { var c = Add(tab, 'M', 900, title, ids); c.extra = true; c.key = "deep" + tab; return c; }
-            Deep(0, "주포 심화", "c_first", "c_big", "v_launch", "v_chase", "v_sweep", "c_frzx", "t_ice", "s_cell", "c_shard", "t_gust", "g_tri", "c_pierce", "t_rev", "t_cal", "c_final", "c_spin", "k_claw", "i_claw", "m_claw", "m_crit", "x_claw_arm", "x_route_claw", "r_spare");
-            Deep(1, "보조 무기 심화", "w_slot2", "y_weapval");
-            Deep(2, "드론 심화", "y_dronecrit", "d_gate", "x_arm_drone", "x_drone_bh", "k_drone", "i_drone", "m_drone", "m_dcount");
-            Deep(3, "중력·폭발 심화", "b_ignite", "b_rock", "v_arrive", "b_long", "y_holeval", "b_echo", "y_blastgate", "t_knot", "b_knot", "y_holegate", "b_nova", "k_after", "q_meteor", "q_sling", "x_bh_eco", "k_bh", "i_bh", "m_bh");
-            Deep(4, "회수·계약 심화", "t_line", "e_chip", "e_storm", "e_moonv", "t_rover", "t_ore", "t_vein", "t_spot", "v_front", "t_cryst", "v_reclaim", "y_chainval", "t_comet", "e_relic", "e_wave", "e_final", "e_brink", "k_vault", "q_gold", "q_debt", "k_eco", "i_eco", "m_val");
-            Deep(5, "항해 심화", "v_legfuel", "s_recycle", "k_supply", "q_rock", "k_route", "i_route", "m_route", "m_fuel");
+            Deep(1, "전투 심화", "y_dronecrit", "d_gate", "x_arm_drone", "x_drone_bh", "k_drone", "i_drone", "m_drone", "m_dcount",
+                "b_ignite", "b_rock", "v_arrive", "b_long", "y_holeval", "b_echo", "y_blastgate", "t_knot", "b_knot", "y_holegate", "b_nova", "k_after", "q_meteor", "q_sling", "x_bh_eco", "k_bh", "i_bh", "m_bh");
+            Deep(2, "항해 심화", "t_line", "e_chip", "e_storm", "e_moonv", "t_rover", "t_ore", "t_vein", "t_spot", "v_front", "t_cryst", "v_reclaim", "y_chainval", "t_comet", "e_relic", "e_wave", "e_final", "e_brink", "k_vault", "q_gold", "q_debt", "k_eco", "i_eco", "m_val",
+                "v_legfuel", "s_recycle", "k_supply", "q_rock", "k_route", "i_route", "m_route", "m_fuel");
             // 안전망 — 표에 없는 현역 노드 (다른 작업에서 새로 생긴 칸 포함) 는 가지를 따라 심화 카드 끝에
             for (int i = 0; i < Nodes.Length; i++)
             {
                 var id = Nodes[i].id;
                 if (own.ContainsKey(i) || Retired(i) || GearMovedNode(id) || id == "w_hub" || id.StartsWith("p_") || id == "t_main" || FormOf(id) != null) continue;
-                int tab = Nodes[i].branch switch { "claw" => 0, "arm" => 1, "drone" => 2, "bh" => 3, "route" => 5, _ => 4 };
+                int tab = Nodes[i].branch switch { "claw" => 1, "arm" => 1, "drone" => 1, "bh" => 1, _ => 2 };
                 SkillCard d = null; foreach (var c in list) if (c.extra && c.tab == tab) d = c;
                 if (d == null) { d = new SkillCard { key = "deep" + tab, title = CardTabKo[tab] + " 심화", tab = tab, grp = 'M', min = 900, order = ord++, extra = true }; list.Add(d); }
                 d.nodes.Add(i); own[i] = d;
@@ -93,7 +84,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public int CardLv(SkillCard c) { int s = 0; foreach (var n in CardNodes(c)) if (!Retired(n)) s += S.lv[n]; return s; }
         public int CardMax(SkillCard c) { int s = 0; foreach (var n in CardNodes(c)) if (!Retired(n)) s += Nodes[n].max; return Math.Max(1, s); }
-        /// <summary>카드에서 다음에 살 노드 — 살 수 있는 것(순서) → 돈 · 코어만 모자란 것(싼 순) → 잠긴 것(순서) · 다 찼으면 -1</summary>
+        /// <summary>카드에서 다음에 살 노드 — 살 수 있는 것(순서) → 돈만 모자란 것(싼 순) → 잠긴 것(순서) · 다 찼으면 -1</summary>
         public int CardActive(SkillCard c)
         {
             int poor = -1, rest = -1; double pc = double.MaxValue;
@@ -108,7 +99,7 @@ namespace SalvageRun.Orbit.Sim
             }
             return poor >= 0 ? poor : rest;
         }
-        /// <summary>노드 하나의 카드 상태 — 잠금 사유 우선순위 행성 → 부모 → 코어 → 돈 (State 순서와 같다)</summary>
+        /// <summary>노드 하나의 카드 상태 — 잠금 사유 우선순위 행성 → 부모 → 돈 (State 순서와 같다)</summary>
         public CardSt NodeCardSt(int i)
         {
             if (i < 0) return CardSt.Done;
@@ -117,7 +108,7 @@ namespace SalvageRun.Orbit.Sim
                 case NodeSt.Max: return CardSt.Done;
                 case NodeSt.Can: return CardSt.Buy;
                 case NodeSt.Hidden: return CardSt.Parent;
-                case NodeSt.Poor: return KeyNodes.Contains(Nodes[i].id) && S.keys < 1 ? CardSt.Core : Nodes[i].id == "w_slot2" && !AnyWeapon ? CardSt.Parent : CardSt.Cash;
+                case NodeSt.Poor: return CardSt.Cash;
                 default: return PlanetLocked(i) ? CardSt.Planet : CardSt.Parent;
             }
         }
@@ -147,12 +138,12 @@ namespace SalvageRun.Orbit.Sim
             {
                 if (!CardShown(c)) continue;
                 var st = CardStatus(c, out int n);
-                if (n < 0 || st != CardSt.Buy && st != CardSt.Cash && st != CardSt.Core) continue;
+                if (n < 0 || st != CardSt.Buy && st != CardSt.Cash) continue;
                 int lv = CardLv(c), mx = CardMax(c);
                 bool fresh = S.lv[n] <= 0 && (c.grp == 'F' || c.grp == 'A' || c.grp == 'X');
                 int kind = fresh ? 1 : Synergy(c) ? 2 : 0;
                 double ratio = TileCost(n) / cash;
-                double score = (st == CardSt.Buy ? 0 : 1 + Math.Min(3, ratio)) + 0.5 * Math.Min(1, ratio) + 0.6 * lv / (double)mx + (c.extra ? 0.8 : 0) + (st == CardSt.Core ? 0.5 : 0);
+                double score = (st == CardSt.Buy ? 0 : 1 + Math.Min(3, ratio)) + 0.5 * Math.Min(1, ratio) + 0.6 * lv / (double)mx + (c.extra ? 0.8 : 0);
                 cand.Add((c, score, kind));
             }
             cand.Sort((a, b) => a.score.CompareTo(b.score) != 0 ? a.score.CompareTo(b.score) : a.c.order.CompareTo(b.c.order));

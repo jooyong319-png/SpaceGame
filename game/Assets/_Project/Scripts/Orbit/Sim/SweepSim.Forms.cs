@@ -21,29 +21,31 @@ namespace SalvageRun.Orbit.Sim
         public int SubTier(int w) { if (w < 1 || w >= WeaponNode.Length) return 1; var p = WeaponNode[w]; return Lv(p + "_x") > 0 ? 3 : Lv(p + "_a") > 0 ? 2 : 1; }
         public int MainTier => GearMain == null ? 1 : GearMain.rarity == 3 ? 3 : GearMain.rarity >= 1 ? 2 : 1;   // 주포 장비 등급 (일반 1 · 희귀 · 영웅 2 · 전설 3)
         int FLv(char c) { var k = FormKey[Ship]; return k == null ? 0 : Lv(k + "_" + c); }
-        public bool AwkOwned => Ship >= 2 && FLv('x') > 0;
+        /// <summary>11-23 D 각성 = 전설 주포 장비 (낀 주포가 전설이면 그 형태의 각성이 켜진다 · 전엔 형태 전용 칸 _x)</summary>
+        public bool AwkOwned => Ship >= 2 && GearMain != null && GearMain.rarity == 3;
+        /// <summary>전설 주포를 이 강화 단계까지 올리면 「노심 해방」 — 각성 효과 ×2 · 충전 +25% (전엔 m3_core 칸)</summary>
+        public const int AwkCoreAt = 10;
+        public bool AwkCore => AwkOwned && GearMain.enhance >= AwkCoreAt;
         public double AwkGauge => R == null ? 0 : R.awkG;
         public string AwkName => Ship switch { 2 => Loc.T("작살 폭우"), 3 => Loc.T("뇌운 핵"), 4 => Loc.T("포화 발사"), 5 => Loc.T("절대영도"), 6 => Loc.T("파쇄 성운"), 7 => Loc.T("천공광"), _ => "" };
-        double awkPow = 1, awkRad = 1; bool awakening, twinning;
+        double awkPow = 1, awkRad = 1; bool awakening;
 
         /// <summary>각성 게이지 — 주포로 맞히기 · 부수기 · 관문은 하나만 맞혀도 참 (GPT 「처치 수에만 묶지 말 것」)</summary>
         void AwkCharge(double v)
         {
             if (!AwkOwned || R == null || awakening || R.awkG >= 1) return;
-            double speed = (1 + .5 * Lv("m3_awk")) * (Lv("m3_core") > 0 ? 1.25 : 1);
-            R.awkBudget = Math.Min(.2 * speed, R.awkBudget + Math.Max(0, R.t - R.awkBudgetAt) * .05 * speed);   // 11-13 사장님 「각성 축전 칸이 의미 없음」 — 기본 충전은 초당 0.05, 축전 칸으로 빨라진다.
+            double speed = AwkCore ? 1.25 : 1;
+            R.awkBudget = Math.Min(.2 * speed, R.awkBudget + Math.Max(0, R.t - R.awkBudgetAt) * .05 * speed);   // 11-13 기본 충전은 초당 0.05 · 노심 해방(전설 +10)이면 25% 빨라진다.
             R.awkBudgetAt = R.t;
             double charge = Math.Min(v * speed, R.awkBudget);
             R.awkBudget -= charge;
             R.awkG = Math.Min(1, R.awkG + charge);
-            if (R.awkG >= 1) { Emit(SwEv.Pop, R.ax, R.ay - 30, 0, 4, Loc.T("각성 준비!")); MgOmen(); }
+            if (R.awkG >= 1) { Emit(SwEv.Pop, R.ax, R.ay - 30, 0, 4, Loc.T("각성 준비!")); }
         }
-        /// <summary>주포 한 발 뒤 — 이중 방출 · 각성 (서로 다시 터뜨리지 않는다)</summary>
+        /// <summary>주포 한 발 뒤 — 각성 (이중 방출 칸은 11-23 은퇴)</summary>
         void MainShotAfter()
         {
-            var r = R; if (r == null || twinning || awakening) return;
-            int tw = Lv("m3_twin");
-            if (tw > 0 && ++r.twinN >= 6 - tw) { r.twinN = 0; twinning = true; Fire(0); twinning = false; }
+            var r = R; if (r == null || awakening) return;
             if (AwkOwned && r.awkG >= 1) { r.awkG = 0; awakening = true; Awaken(); awakening = false; }
         }
         Junk NearTarget(double x, double y, double rad, HashSet<Junk> skip)
@@ -61,7 +63,7 @@ namespace SalvageRun.Orbit.Sim
         void Awaken()
         {
             Mark("first_awaken");                                               // 📍 진행 기록
-            var r = R; r.awakenCount++; bool core = Lv("m3_core") > 0; int k = core ? 2 : 1;
+            var r = R; r.awakenCount++; bool core = AwkCore; int k = core ? 2 : 1;
             double sx = r.ax, sy = r.ay;
             Emit(SwEv.Pop, sx, sy - 44, 0, 6, Loc.T("각성 · ") + AwkName + (core ? Loc.T(" · 노심 해방") : ""));
             Emit(SwEv.Ring, sx, sy, core ? 200 : 140, 2);
@@ -89,7 +91,7 @@ namespace SalvageRun.Orbit.Sim
                     awkRad = 1; break;
                 case 7: r.lzHeat = LzHeatMax; r.lzCharge = 1; r.lzAwkT = core ? 5 : 3; break;   // 천공광 — 굵은 빔
             }
-            r.ax = sx; r.ay = sy; awkPow = 1; echoT = r.t + 2;   // ✨ 각성 잔향
+            r.ax = sx; r.ay = sy; awkPow = 1;
         }
 
         /// <summary>🔫 11-10 사장님 「주포 형태 초반에 너무 셈 · 바꾸는 순간 말이 안 되는 성능」 · GPT — 형태마다 달에서 발사 간격을 늘려 시작해 세 행성에 걸쳐 원래대로 (피해만 깎으면 잔해가 어차피 한 방에 부서져 거의 안 들었다 · 봇 forms)</summary>
@@ -105,25 +107,19 @@ namespace SalvageRun.Orbit.Sim
         public int FormSkill => Ship < 2 ? 4 : Math.Min(3, FLv('a')) + Math.Min(1, FLv('b'));   // 손에 익힌 단계 0~4
         /// <summary>🛰 관문 공략 · 🔥 잔열 회수 · ✨ 각성 충전 — Hit 에서 (주포 src 0 만)</summary>
         public static readonly double[] FormDmgK = { 1, 1, 1.45, 2.1, 1.6, 1, 1.3, 1.2 };   // 11-20 형태 맞춤: 레이저 무파산 완주 속도와 첫 파산율 보정 (배 번호 순 작살 · 전격 · 미사일 · 서리 · 분열 · 레이저)
+        /// <summary>11-23 D 임시값 — 은퇴한 관문 공략 · 핵심 노출 · 충격 밀치기 (주포가 관문을 이어 맞힐 때 최대 ×2.8 · ×2 · +25%) 몫을 한 줄로 · 주포가 관문에 주는 피해 배수</summary>
+        public static double GateMainK = 5;
         int MainHitMod(Junk d, int dmg)
         {
             { int sh = Ship; if (dmgCat <= 0 && sh > 0 && sh < FormDmgK.Length && FormDmgK[sh] != 1) { double v = dmg * FormDmgK[sh]; dmg = (int)Math.Min(DmgCap, Math.Max(1, RoundRnd(v))); } }
             var r = R; { double fk = FormPowK; if (fk < 1 && d.sig != GateSig) { double v = dmg * fk; dmg = Math.Max(1, RoundRnd(v)); } }   // 🔫 11-15 손에 익히기 (관문은 그대로 · 관문 벽이 길어지지 않게)
-            dmg = MgHit(d, dmg);   // 🔫 주포 전용 14칸
-            if (d.sig == GateSig && Lv("m3_gate") > 0)
-            {
-                if (r.t - r.gateHitT > 1.2) r.gateStack = 0;
-                r.gateHitT = r.t; r.gateStack = Math.Min(20, r.gateStack + 1);
-                dmg = (int)Math.Min(DmgCap, Math.Round(dmg * (1 + 0.03 * Lv("m3_gate") * r.gateStack)));
-            }
+            if (d.sig == GateSig) dmg = (int)Math.Min(DmgCap, Math.Round(dmg * GateMainK));
             AwkCharge(d.sig == GateSig ? 0.03 : 0.006);
             return dmg;
         }
         void MainKill()
         {
-            var r = R; int h = Lv("m3_heat");
             AwkCharge(0.012);
-            if (h > 0 && r.heatGot < 1 + 0.5 * h) { double add = 0.06 * h; double got = AddFuel(add, 2); r.heatGot += got; }
         }
     }
 }

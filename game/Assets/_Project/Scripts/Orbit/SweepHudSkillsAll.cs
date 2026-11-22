@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         // ───────────────────────── 전체 스킬 — 84장 밖 노드까지 전부 (§5.4) · 누르면 그 카드로
-        /// <summary>상태 모양 (12px 정도) — 구매 가능 ■ · 돈 부족 오르브 · 코어 부족 코어 · 잠김 자물쇠 · 완료 체크</summary>
+        /// <summary>상태 모양 (12px 정도) — 구매 가능 ■ · 돈 부족 오르브 · 잠김 자물쇠 · 완료 체크</summary>
         void SkStIcon(CSt st, float ix, float sy0)
         {
             var scol = SkStCol(st);
@@ -18,7 +18,6 @@ namespace SalvageRun.Orbit
             {
                 case CSt.Buy: SkFill(new Rect(ix, sy0 + 5, 9, 9), SkAmber); break;
                 case CSt.Cash: GUI.color = new Color(1, 1, 1, 0.75f); OrbIco(ix, sy0 + 3, 11); GUI.color = Color.white; break;
-                case CSt.Core: CoreIco(ix - 1, sy0 + 1, 15); break;
                 case CSt.Done: { GUI.color = scol; int[] cy = { 2, 3, 4, 3, 2, 1, 0 }; for (int q = 0; q < 7; q++) GUI.DrawTexture(new Rect(ix + q * 1.7f, sy0 + 5 + cy[q] * 1.7f, 2.4f, 2.4f), white); GUI.color = Color.white; break; }   // 도트 체크
                 default: Padlock(new Vector2(ix + 1, sy0 + 3), 1.4f, scol); break;
             }
@@ -34,7 +33,7 @@ namespace SalvageRun.Orbit
             if (BpBtn(xr, "<size=14>" + Loc.T("닫기") + "</size>") || ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape) { skAllOpen = false; if (ev.type == EventType.KeyDown) ev.Use(); OrbitSfx.Play("tick", 0.4f); return; }
             {   // 11-22 범례 한 줄 — 모양마다 상태 이름
                 float lx = w.x + 18, ly = w.y + 46;
-                foreach (var (ls, lk) in new[] { (CSt.Buy, SkStKo[0]), (CSt.Cash, SkStKo[1]), (CSt.Core, SkStKo[2]), (CSt.Planet, "잠김"), (CSt.Done, SkStKo[5]) })
+                foreach (var (ls, lk) in new[] { (CSt.Buy, SkStKo[0]), (CSt.Cash, SkStKo[1]), (CSt.Planet, "잠김"), (CSt.Done, SkStKo[4]) })
                 {
                     SkStIcon(ls, lx, ly); string lt = Col(HDim, Loc.T(lk)); float ltw = skL.CalcSize(new GUIContent(lt)).x;
                     Lbl(new Rect(lx + 17, ly + 1, ltw + 4, 18), lt, skL); lx += 17 + ltw + 18;
@@ -45,7 +44,7 @@ namespace SalvageRun.Orbit
             if (Et == EventType.ScrollWheel && lr.Contains(Mp)) { skAllScroll += ev.delta.y * 24; ev.Use(); }
             GUI.BeginGroup(lr);
             float y = -skAllScroll, colW = (lr.width - 16) / 3;
-            for (int t = 0; t < SweepSim.CardTabs; t++)
+            for (int t = 1; t < SweepSim.CardTabs; t++)   // 0 = 장비 (카드 없음)
             {
                 Lbl(new Rect(0, y, lr.width, 20), "<b>" + Col("f5b653", Loc.T(SweepSim.CardTabKo[t])) + "</b>", skL); y += 24;
                 int i = 0;

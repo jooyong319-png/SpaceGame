@@ -4,7 +4,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 장비 화면 — 정비고 스킬 창에서 「장비」로 들어온다 (사장님 승인 시안 gear-mock.html 11-20)
+    // 장비 화면 — 정비고 스킬 창의 첫 탭 「장비」 (사장님 승인 시안 gear-mock.html 11-20 · 11-23 D 장비 창 따로 없이 탭 하나로)
     //    맨 위 돈 · 한 페이지 (11-22 탭 없앰): 왼쪽 끼는 칸 아홉 · 가운데 보관함 칸 전부(스크롤 없음) · 오른쪽 카드 (낀 것과 비교 ▲▼) · 끼기 · 분해 · 잠금
     //    끌어다 놓기 (칸에 놓으면 끼기 · 보관함에 놓으면 빼기) · 새것 점 · 더 셈 ▲ · 정렬 단추 하나 · 튜토리얼 없음
     //    강화 (돈 + 재료 · 실패 없음 · 11-23 재련 · 합성 · 돌파 삭제) = SweepHudGearForge.cs · 보급 상자 (1개짜리만) · 카드 깔기 · 얻는 순간 = SweepHudGacha.cs
@@ -27,29 +27,31 @@ namespace SalvageRun.Orbit
         const string GDim = "c5cede";
         bool GearWorkshop => sim.GearWorkshopOpen;
 
-        // ───────────────────────── 창
+        // ───────────────────────── 탭 (스킬 창 첫 탭)
+        /// <summary>장비 탭으로 연다 (스킬 창 첫 탭 · 새로 받은 것 보기 · 보조 무기 고르기 등 어디서든)</summary>
         public void GearOpenWin(int tab = -1)
         {
-            gearOpen = true; gearMode = 0; gearCarry = true; gBulkArmT = -9; gDownId = gDragId = 0;
             if (tab >= 0) gearTab = tab;
+            skTab = 0; gearOpen = true; GearTabEnter();
+            try { PlayerPrefs.SetInt("orbit.cardTab", 0); } catch { }
+        }
+        /// <summary>장비 탭에 들어올 때마다 처음 모양으로 (보관함 · 고른 것 없음)</summary>
+        void GearTabEnter()
+        {
+            gearMode = 0; gearCarry = true; gBulkArmT = -9; gDownId = gDragId = 0;
             gearSel = 0; skMoney = sim.S.cash; OrbitSfx.Play("tick", 0.6f);
         }
-        void GearClose() { gearOpen = false; gDragId = gDownId = 0; gfxKind = null; OrbitSfx.Play("tick", 0.45f); }
+        /// <summary>장비 탭에서 나간다 (보조 무기 고르기를 나중에 할 때) — 전투 탭으로</summary>
+        void GearClose() { gDragId = gDownId = 0; gfxKind = null; if (skTab == 0) SkSetTab(1); gearOpen = false; OrbitSfx.Play("tick", 0.45f); }
         static readonly string[] GModeKo = { "보관함", "강화", "", "", "보급 상자" };
-        void GearWindow()
+        const float GMatW = 130;
+        /// <summary>맨 위 줄 재료 칸 — 탭 세 개 바로 오른쪽</summary>
+        static Rect GMatRect(float x0) => new Rect(x0 + SweepSim.CardTabs * (SkTabW + SkTabGap) + 6, 6, GMatW, 44);
+        /// <summary>장비 탭 몸통 — 왼쪽 끼는 칸 · 가운데 보관함 · 오른쪽 카드 · 아래 줄 (돈 · 탭 · 재료는 스킬 창이 그린다)</summary>
+        void GearTab(float X0, bool modal)
         {
-            SkStyles();
-            var ev = Event.current; bool modal = ModalUp; gTipIt = null;
-            if (ev.type == EventType.Repaint) { double cash = sim.S.cash; skMoney += (cash - skMoney) * (1 - Mathf.Exp(-Time.unscaledDeltaTime * 9f)); if (System.Math.Abs(cash - skMoney) < 1) skMoney = cash; }
+            var ev = Event.current; gTipIt = null;
             if (!GearWorkshop && gearMode != 0) gearMode = 0;
-            float X0 = ox + GX, LW = 170, MX = X0 + LW + 14;
-            Shade(SkBg);
-            SkMoneyHead(new Rect(X0, 6, LW, 44));
-            GMatHead(new Rect(X0 + LW + 4, 6, 130, 44)); MX += 134;
-            {   // 이름표 하나 — 보관함은 「장비」 (일곱 탭 → 한 페이지 11-22)
-                string mt = "<size=17><b>" + Col(HInk, gearMode == 0 ? Loc.T("장비") : Loc.T(GModeKo[gearMode])) + "</b></size>"; float mw = skC.CalcSize(new GUIContent(mt)).x + 60;
-                var tr = new Rect(MX, 8, mw, 40); SkRect(tr, SkTile, SkLine, 1); SkFill(new Rect(tr.x, tr.yMax - 3, tr.width, 3), SkGold); Lbl(tr, mt, skC);
-            }
             var body = new Rect(X0, 58, GW, RefH - 112);   // 📐 화면 높이만큼 (600 기준 488) · 아래 줄은 화면 바닥에
             bool block = modal;
             switch (gearMode)
@@ -64,7 +66,7 @@ namespace SalvageRun.Orbit
             for (int i = gFly.Count - 1; i >= 0; i--)
             {   // 분해 재료 — 재료 칸으로 날아감
                 var f = gFly[i]; float k = (Time.unscaledTime - f.t0) / 0.8f; if (k >= 1) { gFly.RemoveAt(i); continue; }
-                float e = k * k * (3 - 2 * k); var to = new Vector2(X0 + LW + 30, 20);
+                float e = k * k * (3 - 2 * k); var to = new Vector2(GMatRect(X0).x + 30, 20);
                 var p = Vector2.Lerp(f.p, to, e) + Vector2.up * (-Mathf.Sin(k * Mathf.PI) * 50);
                 string t = "<size=" + Mathf.RoundToInt(Mathf.Lerp(22, 14, e)) + "><b>" + Col(HGold, f.t) + "</b></size>"; float w = skL.CalcSize(new GUIContent(t)).x;
                 GUI.color = new Color(1, 1, 1, 1 - k * 0.6f); Lbl(new Rect(p.x - w / 2, p.y - 14, w + 4, 30), t, skL); GUI.color = Color.white;
@@ -94,8 +96,6 @@ namespace SalvageRun.Orbit
                 if (on) SkFill(new Rect(b.x, b.yMax - 3, b.width, 3), SkGold);
                 return hit;
             }
-            if (Btn(Loc.T("스킬 창"), false)) { GearClose(); return; }
-            x += 8;
             if (Btn(Col(gearMode == 0 ? HGold : HInk, Loc.T("보관함")), false, gearMode == 0)) GSetMode(0);
             if (GearWorkshop)
             {
@@ -128,13 +128,12 @@ namespace SalvageRun.Orbit
             if (!gearOpen || flow != 3 || !sim.R.over) return false;
             if (kb.escapeKey.wasPressedThisFrame)
             {
-                if (gearMode != 0) GSetMode(0);
-                else GearClose();
-                return true;
+                if (gearMode != 0) { GSetMode(0); return true; }
+                return false;
             }
             return false;
         }
-        public void TestGear(int mode, int tab, int sel) { flow = 3; gearOpen = true; gearMode = mode; gearTab = tab; gearSel = sel; gBulkArmT = -9; gfxKind = null; gdItems = null; skMoney = sim.S.cash; }   // 에디터 캡처용
+        public void TestGear(int mode, int tab, int sel) { flow = 3; gearOpen = true; skTab = 0; if (skForceTab >= 0) skForceTab = 0; gearMode = mode; gearTab = tab; gearSel = sel; gBulkArmT = -9; gfxKind = null; gdItems = null; skMoney = sim.S.cash; }   // 에디터 캡처용
         public void TestGearBulkArm() { gBulkArmT = Time.unscaledTime; }   // 에디터 캡처용 — 「N개 분해 · 재료 +M」 확인 줄
     }
 }

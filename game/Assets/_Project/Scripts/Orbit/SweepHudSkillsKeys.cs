@@ -1,25 +1,28 @@
 using UnityEngine;
+using SalvageRun.Orbit.Sim;
 using Card = SalvageRun.Orbit.Sim.SweepSim.SkillCard;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 스킬 창 키보드 — Tab 구역 · Q E · 1~6 탭 · 방향키 트리 안 가까운 칸 · Enter
+    // 🃏 스킬 창 키보드 — Tab 구역 · Q E · 1~3 탭 · 방향키 트리 안 가까운 칸 · Enter (장비 탭은 탭 바꾸기만)
     public partial class SweepHud
     {
-        // ───────────────────────── 키보드 — Tab 구역(탭 → 트리 → 출동) · Q E · 1~6 탭 · 방향키 · Enter
+        // ───────────────────────── 키보드 — Tab 구역(탭 → 트리 → 출동) · Q E · 1~3 탭 · 방향키 · Enter
         void SkKeys(Event ev)
         {
             if (ev.type != EventType.KeyDown) return;
             var k = ev.keyCode; bool used = true;
+            int tabs = SweepSim.CardTabs;
+            if (gearOpen && k != KeyCode.Q && k != KeyCode.E && !(k >= KeyCode.Alpha1 && k < KeyCode.Alpha1 + tabs)) return;   // 장비 탭 — 그 밖의 키는 장비 화면 몫
             if (k == KeyCode.Tab) { skFocus = (skFocus + (ev.shift ? 2 : 1)) % 3; skKeyMode = true; if (skFocus == 1 && skSel == null) skSel = SkFirstChip(); OrbitSfx.Play("tick", 0.3f); }
-            else if (k == KeyCode.Q) { SkSetTab((skTab + 5) % 6); skKeyMode = true; OrbitSfx.Play("tick", 0.4f); }
-            else if (k == KeyCode.E) { SkSetTab((skTab + 1) % 6); skKeyMode = true; OrbitSfx.Play("tick", 0.4f); }
-            else if (k >= KeyCode.Alpha1 && k <= KeyCode.Alpha6) { SkSetTab(k - KeyCode.Alpha1); OrbitSfx.Play("tick", 0.4f); }
+            else if (k == KeyCode.Q) { SkSetTab((skTab + tabs - 1) % tabs); skKeyMode = true; OrbitSfx.Play("tick", 0.4f); }
+            else if (k == KeyCode.E) { SkSetTab((skTab + 1) % tabs); skKeyMode = true; OrbitSfx.Play("tick", 0.4f); }
+            else if (k >= KeyCode.Alpha1 && k < KeyCode.Alpha1 + tabs) { SkSetTab(k - KeyCode.Alpha1); OrbitSfx.Play("tick", 0.4f); }
             else if (k == KeyCode.LeftArrow || k == KeyCode.RightArrow || k == KeyCode.UpArrow || k == KeyCode.DownArrow)
             {
                 skKeyMode = true;
                 int dx = k == KeyCode.LeftArrow ? -1 : k == KeyCode.RightArrow ? 1 : 0, dy = k == KeyCode.UpArrow ? -1 : k == KeyCode.DownArrow ? 1 : 0;
-                if (skFocus == 0) { if (dx != 0) SkSetTab((skTab + 6 + dx) % 6); else if (dy > 0) { skFocus = 1; if (skSel == null) skSel = SkFirstChip(); } }
+                if (skFocus == 0) { if (dx != 0) SkSetTab((skTab + tabs + dx) % tabs); else if (dy > 0) { skFocus = 1; if (skSel == null) skSel = SkFirstChip(); } }
                 else if (skFocus == 2) { if (dx < 0 || dy < 0) skFocus = 1; }
                 else
                 {

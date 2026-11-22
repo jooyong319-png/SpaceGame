@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit.Sim
             { "m2_pow", new TreeSpot { par = "t_main", tile = 1, x = -2, y = 13, dx = -1, dy = 0 } },   // 🌳 주포 특화 기초 — 칩 아래 빈 두 줄
             { "m2_rate", new TreeSpot { par = "m2_pow", tile = 1, x = -3, y = 17, dx = -1, dy = 0 } },
             { "m2_lens", new TreeSpot { par = "t_main", tile = 1, x = -2, y = 18, dx = -1, dy = 0 } },
-            { "m2_fuel", new TreeSpot { par = "m2_lens", tile = 1, x = -3, y = 22, dx = -1, dy = 0 } },
+            { "m2_fuel", new TreeSpot { par = "R", tile = 0, x = -3, y = 22, dx = -1, dy = 0 } },
             { "f_harpoon", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 3, dx = -1, dy = 0 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
             { "f_tesla", new TreeSpot { par = "t_main", tile = 1, x = -2, y = 3, dx = -1, dy = 0 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
             { "f_missile", new TreeSpot { par = "t_main", tile = 1, x = -1, y = 4, dx = -1, dy = 0 } },   // 🔫 주포 형태 — 칩 아래 빈 줄
@@ -79,7 +79,7 @@ namespace SalvageRun.Orbit.Sim
             { "e_brink", new TreeSpot { par = "e_convoy", tile = 1, x = 25, y = -4, dx = 0, dy = -1 } },
             { "e_bounty", new TreeSpot { par = "e_used", tile = 1, x = 15, y = -12, dx = 0, dy = -1 } },
             { "b_manual", new TreeSpot { par = "b_br", tile = 4, x = 17, y = -15, dx = 0, dy = 1 } },
-            { "b_ignite", new TreeSpot { par = "c_double", tile = 1, x = -10, y = -10, dx = -1, dy = 0 } },
+            { "b_ignite", new TreeSpot { par = "b_det", tile = 1, x = -10, y = -10, dx = -1, dy = 0 } },
             { "f_perma", new TreeSpot { par = "w_holo", tile = 1, x = 2, y = 19, dx = 1, dy = 0 } },
             { "d_escort", new TreeSpot { par = "d_n", tile = 2, x = 14, y = 7, dx = 1, dy = 0 } },
             { "c_spin", new TreeSpot { par = "c_spd", tile = 2, x = -9, y = -7, dx = -1, dy = 0 } },   // 🔥 10-19 빔 증폭 둘째 칸 왼쪽

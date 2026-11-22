@@ -42,7 +42,7 @@ namespace SalvageRun.Orbit
         Texture2D texInk, white, texDim, texCard, texCard2, texRed, texBar, texPaper, texDisc, texRing;
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
-        public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; BillFxStart(billNo); if (flow != 1 && sim.RunGot.Count > 0) Guide(Loc.T("새 장비") + " · " + GName(sim.RunGot[sim.RunGot.Count - 1]));   /* 결산 밖에서 낸 완납 장비 */ if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
+        public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; BillFxStart(billNo); if (flow != 1 && sim.RunGot.Count > 0) { Guide(""); guideGear = sim.RunGot[sim.RunGot.Count - 1]; } if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
         public void OnWon() { endStage = 0; }
         public void OnRunEnd()
         {
@@ -177,7 +177,6 @@ namespace SalvageRun.Orbit
 
                 if (hireOpen) HireWin();
                 GearOverlay(); GSaveWarning();                                  // 상자 깔기 · 보조 칸 셋 중 하나 (SweepHudGacha.cs)
-                FamWatch();                                                      // 🧬 계열 단계 알림
                 BillFxDraw();                                                    // 🧾 완납 도장 · 6차 우주선
             }
 
@@ -197,7 +196,8 @@ namespace SalvageRun.Orbit
 
         // 🧭 안내 띠 — 새 방이 생기거나 처음 들어갈 때 한 번 (사장님 「사면 자연스럽게 이용하게」 09-24)
         string guideMsg; float guideT; int guideRoom = -1;   // 방 전용 안내는 그 방을 나가면 끝
-        public void Guide(string msg) { guideMsg = msg; guideT = 6f; guideRoom = -1; OrbitSfx.Play("supply", 0.6f); }
+        public void Guide(string msg) { guideMsg = msg; guideGear = null; guideT = 6f; guideRoom = -1; OrbitSfx.Play("supply", 0.6f); }
+        GearItem guideGear;   // 결산 밖에서 낸 완납 장비 안내 · 글은 그릴 때 만든다 (언어를 바꿔도 따라감)
         public float TestGuideT => guideT;   // 에디터 시험용 — 시계가 마우스에 안 빨라지는지
         void GuideBar()
         {
@@ -209,7 +209,7 @@ namespace SalvageRun.Orbit
             var r = flow == 3 && guideRoom != 4 ? new Rect(ox + 14, RefH - 94, 932, 36) : new Rect(vw / 2 - 300, guideRoom == 4 ? 544 : 64, 600, guideRoom == 4 ? 32 : 36);   // 🃏 카드 창은 64 자리에 탭 줄 · 머리 줄엔 위치 · 청구서 — 아래 줄 안내 글 자리로
             GUI.color = new Color(0.06f, 0.08f, 0.05f, 0.94f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.44f, 0.81f, 0.59f, a * (0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6))), 2);
-            GUI.color = new Color(1, 1, 1, a); Lbl(r, Fit("<color=#bff4d0>" + guideMsg + "</color>", 14, r.width - 16, center, 10), center);   // 길면 글자를 줄인다
+            GUI.color = new Color(1, 1, 1, a); Lbl(r, Fit("<color=#bff4d0>" + (guideGear != null ? Loc.T("새 장비") + " · " + GName(guideGear) : guideMsg) + "</color>", 14, r.width - 16, center, 10), center);   // 길면 글자를 줄인다
             GUI.color = Color.white;
         }
 

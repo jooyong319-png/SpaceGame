@@ -92,13 +92,16 @@ namespace SalvageRun.Orbit
             string name = GName(it);
             bool cell = gTipR.height < 64, cut = cell || skC.CalcSize(new GUIContent("<size=10>" + name + "</size>")).x > gTipR.width - 6;   // 작은 칸(한 페이지 보관함)은 이름 · 숫자가 칸에 없어 늘 보임
             bool inv = gearMode == 0, up = inv && sim.GearUpgradeOver(it) > 1e-4, nw = inv && it.isNew;
-            if (!cut && !up && !nw) return;
+            string hint = GSpecialHint(it), spLine = it.rarity >= 3 && SweepSim.GearHasSpecial(it.kind) ? Col(HGold, "✦ " + SweepSim.GearSpecialName(it.kind)) + " " + Col("f0dca0", SweepSim.GearSpecialText(it.kind)) : hint != null ? Col("8a96aa", hint) + " " + Col("6f7b8f", SweepSim.GearSpecialText(it.kind)) : null;   // 11-23 특수 한 줄
+            if (!cut && !up && !nw && spLine == null) return;
             string t = "<size=13><b>" + Col(HInk, name) + "</b>" + (cell ? "   " + Col(RarHex(it.rarity), GRar(it.rarity)) + " " + Col(GDim, GPowLabel(it)) + " " + "<b>" + Col(RarHex(it.rarity), GPowNum(it)) + "</b>" + (it.enhance > 0 ? " " + Col(HGold, "+" + it.enhance) : "") : "") + (up ? "   " + Col(UpHex.TrimStart('#'), "▲ " + Loc.T("더 셈")) : "") + (nw ? "   " + Col(HGold, "● " + Loc.T("새 장비")) : "") + "</size>";
-            float w = skL.CalcSize(new GUIContent(t)).x + 20, h = 26;
+            string sp = spLine == null ? null : "<size=12>" + spLine + "</size>";
+            float w = Mathf.Min(560, Mathf.Max(skL.CalcSize(new GUIContent(t)).x, sp == null ? 0 : skL.CalcSize(new GUIContent(sp)).x) + 20), h = sp == null ? 26 : 48;
             float x = Mathf.Clamp(gTipR.center.x - w / 2, ox + 4, ox + 956 - w), y = gTipR.y - h - 4; if (y < 52) y = gTipR.yMax + 4;
             var r = new Rect(x, y, w, h);
             SkFill(r, new Color(0.02f, 0.03f, 0.06f, 0.96f)); Frame(r, SkLine, 1);
-            Lbl(new Rect(r.x + 10, r.y, w - 16, h), t, skLM);
+            Lbl(new Rect(r.x + 10, r.y, w - 16, 26), t, skLM);
+            if (sp != null) Lbl(new Rect(r.x + 10, r.y + 22, w - 16, 24), Fit(sp, 12, w - 20, skL, 9), skLM);
         }
         /// <summary>한 페이지 격자 — 칸 수(cap · 넘치면 목록 수)가 다 들어가게 칸 크기를 맞춤 · 스크롤 없음 · cols 0 = 가장 큰 칸이 되는 열 수 · 쓴 영역을 돌려줌</summary>
         Rect GGridFit(Rect gr, List<GearItem> list, int cap, int cols, bool modal, System.Action<GearItem, Rect> draw)

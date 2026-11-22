@@ -47,7 +47,7 @@ static class ManualChecks
                 var j = Pick(sim, 620, 300); if (j == null) { fail("표식: 잔해가 없음"); continue; }
                 var got = sim.MarkAt(j.x, j.y);
                 if (got == null) { fail("표식: 찍었는데 안 붙음"); continue; }
-                j = got; j.hp = j.max = 100000;                                    // 오래 버티게 — 둘레로 몰리는지만 본다
+                j = got; j.hp = j.max = 1000000000;                                    // 오래 버티게 — 둘레로 몰리는지만 본다
                 var far = Pick(sim, 300, 240); double fx = far != null ? far.x : 300, fy = far != null ? far.y : 240;   // 조준은 멀리 — 보조 무기가 조준점이 아니라 표식 쪽으로 가는지
                 for (int t = 0; t < 120; t++)
                 {

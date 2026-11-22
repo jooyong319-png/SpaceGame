@@ -463,7 +463,7 @@ namespace SalvageRun.Orbit
                 GDealStart(got, cnt, true); GSave();   // 누름 소리는 GBoxDraw 의 box_press
             }
         }
-        public void TestGearClose() { gearOpen = false; gdItems = null; gfxKind = null; }   // 에디터 캡처용
+        public void TestGearClose() { gearOpen = false; if (skTab == 0) { skTab = 1; try { PlayerPrefs.SetInt("orbit.cardTab", 1); } catch { } } gdItems = null; gfxKind = null; }   // 에디터 캡처용
         public void TestGearDeal(int[] rars, bool box)   // 에디터 캡처용 — 정한 등급으로 상자 한 번
         {
             var l = new List<GearItem>();

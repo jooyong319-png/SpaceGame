@@ -75,6 +75,41 @@ namespace SalvageRun.Orbit.Sim
             for (int slot = 1; slot <= 3; slot++) { var item = GearAt(slot); if (item != null && item.kind == GearSubFirst + k) return item; }
             return null;
         }
+        /// <summary>11-23 D 전설 특수 — 낀 보조 무기 장비(보조 무기 번호 w)가 전설이면 켜진다. 진공 웜홀 · 자석 정지장 · 기뢰 초신성 · 포격 둘레 포격 · 채찍 끝 폭발 · 홀로 사라질 때 폭발 · 레일건 이중 방출</summary>
+        public bool LegendOn(int w) { var item = GearSub(w); return item != null && item.rarity == 3; }
+        /// <summary>11-23 D 전설 특수 — 종류마다 이름 · 한 줄 (전설 카드는 「✦ 이름 · 설명」 · 전설 아닌 같은 종류는 「전설이면 ✦ …」 회색 · 부품은 특수 없음)</summary>
+        static readonly string[][] GearSpecial = {
+            new[] { "작살 폭우", "각성 · 둘레 잔해마다 강화 작살" }, new[] { "뇌운 핵", "각성 · 큰 번개 구체가 터짐" }, new[] { "포화 발사", "각성 · 미사일 일제 발사" },
+            new[] { "절대영도", "각성 · 넓은 서리 폭발" }, new[] { "파쇄 성운", "각성 · 큰 포탄과 둘레 고리" }, new[] { "천공광", "각성 · 굵은 빔 잠시 유지" },
+            new[] { "둘레 포격", "작은 포격 4발이 둘레에 떨어짐" }, new[] { "끝 폭발", "채찍 끝이 터짐" }, new[] { "웜홀", "삼킨 잔해를 출구에서 탄환으로" },
+            new[] { "초신성 씨앗", "부서진 잔해를 먹고 커져 고리 폭발" }, new[] { "포대 증설", "포대 +1 · 사라질 때 폭발" }, new[] { "시간 정지장", "잔해를 멈추고 풀릴 때 덤 피해" }, new[] { "이중 방출", "한 번에 두 줄" } };
+        public static bool GearHasSpecial(int kind) => kind >= 0 && kind < GearSpecial.Length;
+        public static string GearSpecialName(int kind) => GearHasSpecial(kind) ? Loc.T(GearSpecial[kind][0]) : "";
+        public static string GearSpecialText(int kind) => GearHasSpecial(kind) ? Loc.T(GearSpecial[kind][1]) : "";
+        /// <summary>전설 주포를 이 강화까지 올리면 붙는 한 줄 (각성 효과 ×2)</summary>
+        public static string GearCoreText => Loc.T("+10 강화 · 각성 효과 ×2");
+        /// <summary>11-23 D 임시값 — 주포 · 보조 무기 강화 칸(c_pow · c_spd · c_rad · c_crit · c_double · m2_* · k_claw · i_claw)을 스킬에서 뺐더니 장비 옵션 줄만으론 봇이 400판 넘게 못 깼다(판당 수입 1/200). 그래서 이 칸들의 단계를 「행성 진행에 따라 저절로」 준다 (옛 규칙으로 행성마다 다 샀을 때와 같은 단계 · 돈은 안 듦). false 면 0 (장비로만)</summary>
+        public static bool SkillAutoPower = true;
+        static readonly HashSet<string> AutoPowerIds = new HashSet<string> { "c_pow", "c_spd", "c_rad", "c_crit", "c_double", "m2_pow", "m2_rate", "m2_lens", "k_claw", "i_claw", "c_final" };
+        static volatile Dictionary<string, int[]> autoLvTab;
+        int autoPl = -1, autoZ;
+        static Dictionary<string, int[]> BuildAutoLv()
+        {
+            var tab = new Dictionary<string, int[]>();
+            foreach (var id in AutoPowerIds)
+            {
+                int i = NodeIx[id]; var t = new int[LastRank + 1];
+                for (int z = 0; z <= LastRank; z++) { int lv = 0; while (lv < Nodes[i].max && PurchaseZone(i, lv) <= z) lv = PurchaseLevelAt(i, lv); t[z] = lv; }
+                tab[id] = t;
+            }
+            return tab;
+        }
+        int AutoLv(string id)
+        {
+            if (autoPl != S.planets) { autoPl = S.planets; autoZ = ZoneOpen; }
+            var tab = autoLvTab; if (tab == null) autoLvTab = tab = BuildAutoLv();
+            return tab[id][Math.Min(autoZ, LastRank)];
+        }
         public static double GearLevelGrow = 1.15;   // 11-20 아이템 레벨마다 기본 위력 곱 (직선 GearLevelK 위에 · 늦은 행성 장비가 옛 스킬 창 각성 · 강화만큼 커지게)
         public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * (item.level - 1)) * Math.Pow(GearLevelGrow, item.level - 1) * Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance);
         public double GearMainDamage => GearLineSum(GearMain, "dmg");

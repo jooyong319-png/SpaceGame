@@ -26,15 +26,11 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public static readonly string[] StrangeNode = { "w_worm", "w_stop", "w_nova" };
-        public static readonly int[] StrangeOrbit = { OUranus, OKuiper, OHelio };            // 특수 칸이 열리는 행성 (무기와 같이)
         public const int DmgWorm = 13, DmgStop = 14, DmgNova = 15;                         // 📊 피해 분류 (9 드론 · 10 폭발 · 11 블랙홀 · 12 행성 특성 뒤)
         public static bool IsStrangeNode(string id) => Array.IndexOf(StrangeNode, id) >= 0;
-        public bool StrangeOwned(int k) => k >= 0 && k < StrangeNode.Length && Lv(StrangeNode[k]) > 0;
+        public static readonly int[] StrangeWeapon = { 3, 7, 4 };   // 11-23 D 전설 특수 — 웜홀 = 진공 · 정지장 = 자석 · 초신성 = 기뢰 (보조 무기 번호)
+        public bool StrangeOwned(int k) => k >= 0 && k < StrangeNode.Length && LegendOn(StrangeWeapon[k]);
         public int OwnedStrange { get { int n = 0; for (int k = 0; k < StrangeNode.Length; k++) if (StrangeOwned(k)) n++; return n; } }
-        /// <summary>지금 열린 특수 칸 수 (0~3) — 일반 칸(WeaponMax)과 따로 세고 특수 무기만 들어간다</summary>
-        public int StrangeMax { get { int n = 0; foreach (var o in StrangeOrbit) if (ZoneOpen >= RankOf(o)) n++; return n; } }
-        /// <summary>성간 공간에 닿으면 특수 무기 셋이 저절로 각성</summary>
-        public bool StrangeAwk => ZoneOpen >= LastRank;
 
         StrangeRun strange; SweepRun strangeOf;
         /// <summary>화면용 — 이번 판 특수 무기 상태 (판이 없으면 null)</summary>
@@ -48,11 +44,11 @@ namespace SalvageRun.Orbit.Sim
         public static double NovaCd = 12, NovaT = 6, NovaEatR0 = 120, NovaK0 = 4, NovaKPer = 0.6, NovaRing0 = 90, NovaRingPer = 3, NovaGateEat = 0.002, NovaGateBack = 0.5, NovaGateCap = 0.08, WormGateMin = 0.004; public static int NovaCap0 = 30;   // NovaGateEat = 관문 최대 체력의 이만큼 피해가 들어가면 한 입
         public static long DbgWormEat, DbgWormShot, DbgWormOpen, DbgWormMiss, DbgStopN, DbgNovaN, DbgNovaAtGate, DbgNovaReady; public static double DbgStopPool, DbgStopGate, DbgNovaEat, DbgNovaGate;   // 📊 봇 진단
 
-        double WormR => WormR0 * RadK * (Lv("w_worm_u") >= 1 ? 1.3 : 1);
-        int WormMaxShots => WormShotMax + (Lv("w_worm_u") >= 1 ? 4 : 0) + (StrangeAwk ? 6 : 0);
-        double StopR => StopR0 * RadK * (Lv("w_stop_u") >= 2 ? 1.3 : 1) * (StrangeAwk ? 1.2 : 1);
-        double StopK => (Lv("w_stop_u") >= 1 ? 0.8 : StopK0) + (StrangeAwk ? 0.3 : 0);
-        int NovaCap => (int)Math.Round(NovaCap0 * (Lv("w_nova_u") >= 1 ? 1.5 : 1) * (StrangeAwk ? 1.5 : 1));
+        double WormR => WormR0 * RadK;
+        int WormMaxShots => WormShotMax;
+        double StopR => StopR0 * RadK;
+        double StopK => StopK0;
+        int NovaCap => NovaCap0;
 
         /// <summary>에디터 시험용 — 특수 무기 바로 한 번 (0 웜홀 · 1 정지장 · 2 초신성)</summary>
         public void DebugFireStrange(int k) { var s = SR; if (k == 0) WormOpen(s); else if (k == 1) StopOpen(s); else if (k == 2) NovaOpen(s); }
@@ -93,7 +89,7 @@ namespace SalvageRun.Orbit.Sim
                 s.wT -= dt; s.wNext -= dt;
                 if (s.wNext <= 0 && s.wT > WormTravel)
                 {
-                    s.wNext = WormGap / (StrangeAwk ? 1.5 : 1);
+                    s.wNext = WormGap;
                     for (int pull = 0; pull < 2; pull++) {   // 한 번에 둘 (뒤 행성은 판이 늘 성겨 하나씩이면 입구가 놀았다 · 봇 판 평균 잔해 30개)
                     Junk best = null; double bd = s.wR * s.wR;
                     var nq = Near(s.wIx, s.wIy, s.wR);
@@ -138,7 +134,7 @@ namespace SalvageRun.Orbit.Sim
                 if (s.shots.Count >= WormMaxShots) continue;
                 double ax = s.wTx - s.wOx, ay = s.wTy - s.wOy, a = Math.Atan2(ay, ax) + Rnd(-0.22, 0.22), sp = WormSpeed * Math.Max(1, RadK);
                 double hk = 1 + 0.15 * Math.Min(4, Types[d.k].hp / 2.0);                    // 무거운 잔해일수록 센 탄
-                s.shots.Add(new WormShot { x = s.wOx, y = s.wOy, vx = Math.Cos(a) * sp, vy = Math.Sin(a) * sp, life = WormLife, dmg = Pow * WormK * hk * (StrangeAwk ? 1.3 : 1), pierce = 1 + (Lv("w_worm_u") >= 2 ? 1 : 0) + (StrangeAwk ? 1 : 0) });
+                s.shots.Add(new WormShot { x = s.wOx, y = s.wOy, vx = Math.Cos(a) * sp, vy = Math.Sin(a) * sp, life = WormLife, dmg = Pow * WormK * hk, pierce = 1 });
                 DbgWormShot++;
                 Emit(SwEv.Worm, s.wOx, s.wOy, sp, 2, null, s.wOx + Math.Cos(a) * sp * WormLife, s.wOy + Math.Sin(a) * sp * WormLife);   // kk 2 발사 — 출구 → 날아갈 끝 (v = 빠르기)
             }
@@ -159,7 +155,7 @@ namespace SalvageRun.Orbit.Sim
                     double t = L2 > 0 ? Math.Max(0, Math.Min(1, ((d.x - x0) * sx + (d.y - y0) * sy) / L2)) : 0;
                     double px = x0 + sx * t - d.x, py = y0 + sy * t - d.y, rr = Rad(d) + 5;
                     if (px * px + py * py > rr * rr) continue;
-                    int dmg = Math.Max(1, RoundP(d.sig == GateSig ? Math.Max(b.dmg, d.max * WormGateMin * (StrangeAwk ? 1.5 : 1)) : b.dmg));                                     // 관문은 옮기지 않고 탄환 피해만 (11-18 사장님 「블랙홀처럼 도파민」 → 1/6 없앰 · 제 피해)
+                    int dmg = Math.Max(1, RoundP(d.sig == GateSig ? Math.Max(b.dmg, d.max * WormGateMin) : b.dmg));                                     // 관문은 옮기지 않고 탄환 피해만 (11-18 사장님 「블랙홀처럼 도파민」 → 1/6 없앰 · 제 피해)
                     Hit(d, dmg, 0, true); b.last = d; b.pierce--;
                     Emit(SwEv.Worm, d.x, d.y, 0, 4);                                         // kk 4 탄환 맞음
                 }
@@ -174,7 +170,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R; DenseSpot(r.ax, r.ay, 240 * RadK, 60 * RadK, 10, out double x, out double y);
             if (GateReady) { var g = GateNear(r.ax, r.ay); if (g != null) { double gx = g.x - r.ax, gy = g.y - r.ay; if (gx * gx + gy * gy < 300 * 300 * RadK * RadK) { x = g.x; y = g.y; } } }   // 조준점 둘레에 관문이 열려 있으면 관문에 (주포가 거기를 쏜다)
-            s.sOn = true; s.sX = x; s.sY = y; s.sR = StopR; s.sPool = 0; s.sPoolG = 0; s.gate = null; s.sCap = Pow * StopCapK * (StrangeAwk ? 1.5 : 1); s.sDur = StopDur; s.sT = StopDur;
+            s.sOn = true; s.sX = x; s.sY = y; s.sR = StopR; s.sPool = 0; s.sPoolG = 0; s.gate = null; s.sCap = Pow * StopCapK; s.sDur = StopDur; s.sT = StopDur;
             DbgStopN++;
             Emit(SwEv.Stop, x, y, s.sR, 0, null, StopDur);                                    // kk 0 열림 — 자리 · 반지름 · x2 = 지속 초
         }
@@ -192,7 +188,7 @@ namespace SalvageRun.Orbit.Sim
             if (!StopLive || amt <= 0 || d.dead) return;
             var s = strange; if (!StopHeld(d)) return;
             double a = Math.Min(amt, Math.Max(0, d.hp)) * StopK;
-            if (d.sig == GateSig) { s.gate = d; s.sPoolG = Math.Min(d.max * StopGateCap * (StrangeAwk ? 1.5 : 1), s.sPoolG + a); return; }   // 관문 몫은 따로 · 관문 최대 체력의 StopGateCap 까지 (관문 피해 배수가 이미 붙은 값)
+            if (d.sig == GateSig) { s.gate = d; s.sPoolG = Math.Min(d.max * StopGateCap, s.sPoolG + a); return; }   // 관문 몫은 따로 · 관문 최대 체력의 StopGateCap 까지 (관문 피해 배수가 이미 붙은 값)
             s.sPool = Math.Min(s.sCap, s.sPool + a);
         }
         void StopTick(StrangeRun s, double dt)
@@ -264,9 +260,9 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!s.nOn) { s.nCd -= dt; if (s.nCd <= 0) NovaOpen(s); return; }
             s.nT -= dt; if (s.nT > 0) return;
-            s.nOn = false; s.nCd = NovaCd * (StrangeAwk ? 0.75 : 1); DbgNovaN++;             // 먼저 끈다 — 제 폭발로 부순 것을 또 먹지 않게
-            double ring = (NovaRing0 + NovaRingPer * s.nEat) * RadK * (Lv("w_nova_u") >= 2 ? 1.3 : 1) * (StrangeAwk ? 1.2 : 1);
-            double dk = (NovaK0 + NovaKPer * s.nEat) * (StrangeAwk ? 1.3 : 1);
+            s.nOn = false; s.nCd = NovaCd; DbgNovaN++;             // 먼저 끈다 — 제 폭발로 부순 것을 또 먹지 않게
+            double ring = (NovaRing0 + NovaRingPer * s.nEat) * RadK;
+            double dk = NovaK0 + NovaKPer * s.nEat;
             Emit(SwEv.Nova, s.nX, s.nY, ring, 2, null, s.nEat);                               // kk 2 고리 폭발 — 반지름 · x2 = 먹은 수
             int dmg = Math.Max(1, RoundP(Pow * dk)), sv = dmgCat; dmgCat = DmgNova;
             var nq = Near(s.nX, s.nY, ring);
@@ -280,7 +276,7 @@ namespace SalvageRun.Orbit.Sim
             var gj = s.nGate;
             if (gj != null && !gj.dead && GateReady && s.nGateFed >= 1)
             {   // 11-18 관문에 되돌림 — 먹은 관문 피해의 NovaGateBack (관문 최대 체력 NovaGateCap 까지 · 각성 ×1.5) · 배수를 다시 안 거친다 (정지장과 같은 길)
-                int gd = (int)Math.Min(DmgCap, Math.Round(Math.Min(gj.max * NovaGateCap * (StrangeAwk ? 1.5 : 1), s.nGateFed * NovaGateBack)));
+                int gd = (int)Math.Min(DmgCap, Math.Round(Math.Min(gj.max * NovaGateCap, s.nGateFed * NovaGateBack)));
                 tallyGate = true; Tally(Math.Min(gd, Math.Max(0, gj.hp)), 2); DbgNovaGate += gd;
                 gj.hp -= gd; gj.hit = 0.15; Emit(SwEv.Nova, gj.x, gj.y, gd, 3);                                       // kk 3 관문 되돌림 — v = 피해
                 if (gj.hp <= 0) Kill(gj, 2, 1);

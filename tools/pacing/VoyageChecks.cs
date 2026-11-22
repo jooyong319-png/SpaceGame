@@ -29,12 +29,12 @@ static class VoyageChecks
             Check(hp==SweepSim.CampaignGateHp[0],"repeat gate has full HP");
             s=new SweepSim(null,null,9);s.StartRun();Check(!s.GateReady,"earth gate locked before installment 1");   // 🧾 11-19 지구 관문만 할부 1차 잠금
             End(s);s.S.bill=1;s.StartRun();Check(s.GateReady,"earth gate open after installment 1");
-            s.S.planets=SweepSim.AllPlanets;s.S.runs=3;s.S.lv[SweepSim.NodeAt("c_pow")]=5;s.S.voyageVersion=0;s.S.cash=123;s.S.gateDown=1;s.S.gateDownAt=SweepSim.LastRank;
+            s.S.planets=SweepSim.AllPlanets;s.S.runs=3;s.S.lv[SweepSim.NodeAt("c_fuel")]=5;s.S.voyageVersion=0;s.S.cash=123;s.S.gateDown=1;s.S.gateDownAt=SweepSim.LastRank;
             var opts=new JsonSerializerOptions{IncludeFields=true};var loaded=new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(s.S,opts),opts),s.M,9);
-            Check(loaded.S.planets==SweepSim.AllPlanets && loaded.Lv("c_pow")==5 && loaded.S.cash==123,"legacy progress preserved");
+            Check(loaded.S.planets==SweepSim.AllPlanets && loaded.Lv("c_fuel")==5 && loaded.S.cash==123,"legacy progress preserved");
             Check(loaded.S.voyageArrivalMask==SweepSim.AllPlanets && loaded.CampaignWorkComplete,"legacy arrival migration idempotent");
             int mask=loaded.S.voyageArrivalMask;loaded=new SweepSim(loaded.S,loaded.M,9);Check(loaded.S.voyageArrivalMask==mask,"reload no rewards");
-            s=new SweepSim(null,null,7);s.S.cash=1e8;s.S.planets=SweepSim.AllPlanets;int node=SweepSim.NodeAt("c_pow");s.S.lv[node]=1;
+            s=new SweepSim(null,null,7);s.S.cash=1e8;s.S.planets=SweepSim.AllPlanets;int node=SweepSim.NodeAt("c_fuel");s.S.lv[node]=1;
             Check(s.BuyTile(node) && s.S.lv[node]==2,"core upgrade buys one level");
             s=new SweepSim(null,null,7);s.M.cleanReady=true;s.StartRun();Check(s.R.clean && s.Rank==0,"victory voyage starts Earth");
             for(int i=0;i<6000 && !s.R.over;i++)s.Tick(.05,480,300,false,false);

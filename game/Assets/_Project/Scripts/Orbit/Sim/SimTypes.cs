@@ -148,7 +148,7 @@ namespace SalvageRun.Orbit.Sim
         public double holeGrindT;   // 🌀 11-15 2차 블랙홀 갈림 간격
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double lzCharge, lzBeam, lzTick, lzProc, lzHeat = 1, lzShot, lzMelt; public Junk lzTarget; // 집속 광선의 열과 고정 표적
-        public double awkG, gateHitT = -9, heatGot, lzAwkT, lzLinger, lzLTick; public int twinN, gateStack;   // 각성 게이지와 주포 · 레이저의 전투 상태.
+        public double awkG, lzAwkT, lzLinger, lzLTick;   // 각성 게이지와 주포 · 레이저의 전투 상태.
         public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)

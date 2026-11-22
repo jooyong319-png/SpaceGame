@@ -102,7 +102,7 @@ namespace SalvageRun.Orbit.Sim
             N("q_meteor", "bh", Loc.T("★ 운석 호출"), Loc.T("공격으로 잔해 80개 부술 때마다 운석 대폭발 (판마다 3번까지)"), new[] { "e_guard" }, 1, 150000, 1, 1, 0, 0),
             N("q_sling", "bh", Loc.T("★ 중력 새총"), Loc.T("블랙홀 폭발 시 흡수한 잔해를 사방으로 발사"), new[] { "e_shop" }, 1, 250000, 1, 1, 0, 0),
             N("q_tour", "route", Loc.T("★ 관광 명소"), Loc.T("한 판에 연쇄 100을 넘기면 관광객 몰림 · 토성 고리 관광 주가 ↑"), new[] { "p_sat" }, 1, 3000000, 1, 1, 0, 0),
-            N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 코어(40%) 또는 오르브 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
+            N("q_rock", "route", Loc.T("★ 떠돌이 소행성"), Loc.T("가끔 소행성 출현 · 부수면 오르브 뭉치"), new[] { "p_jup" }, 1, 500000, 1, 1, 0, 0),
             N("q_gold", "hull", Loc.T("★ 황금 잔해"), Loc.T("가끔 황금 잔해 · 잔해 값 ×3 · 부수면 공짜 복권 (판마다 3장까지)"), new[] { "k_eco" }, 1, 40000, 1, 1, 0, 0),
             N("q_lazy", "drone", Loc.T("★ 연타 장인"), Loc.T("0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화"), new[] { "c_spin" }, 1, 80000, 1, 1, 0, 0),
             // ⚔ 무기 여섯 더 (09-24 설계서 4단계)
@@ -169,7 +169,7 @@ namespace SalvageRun.Orbit.Sim
             N("e_brink", "eco", Loc.T("벼랑 끝"), Loc.T("연료 3초 남으면 잔해 값 ×2 · 단계마다 +1초"), new[] { "e_convoy" }, 2, 900, 2.0, 3, 1, 0),
             N("e_bounty", "eco", Loc.T("현상금"), Loc.T("판마다 잔해 하나에 현상금 표 · 깨면 그때까지 번 오르브의 15% (단계마다 +10%) · 최소 그 잔해 값 ×20 · 15초 안에 못 깨면 옮겨 감"), new[] { "e_used" }, 2, 600, 2.0, 3, 1, 0),
             N("b_manual", "bh", Loc.T("수동 블랙홀"), Loc.T("오른쪽 단추로 조준점에 블랙홀을 직접 엶 · 판마다 1번 (단계마다 +1)"), new[] { "b_br" }, 2, 1500, 2.2, 3, 1, 0),
-            N("b_ignite", "bh", Loc.T("연쇄 점화"), Loc.T("같은 종류 잔해 3개를 연달아 부수면 다음 한 발이 폭발탄 · 첫 범위 60 · 단계마다 +15"), new[] { "c_double" }, 2, 900, 2.0, 3, 1, 0),
+            N("b_ignite", "bh", Loc.T("연쇄 점화"), Loc.T("같은 종류 잔해 3개를 연달아 부수면 다음 한 발이 폭발탄 · 첫 범위 60 · 단계마다 +15"), new[] { "b_det" }, 2, 900, 2.0, 3, 1, 0),
             N("f_perma", "arm", Loc.T("영구 동토"), Loc.T("언 잔해가 깨지면 붙어 있던 언 잔해도 같이 깨짐 (한 번에 6개까지)"), new[] { "w_holo" }, 2, 1200, 1, 1, 1, 0),
             N("d_escort", "drone", Loc.T("선별 드론"), Loc.T("드론이 금고 · 연료통 · 보급 캡슐부터 찾아감 (단계마다 더 멀리)"), new[] { "d_n" }, 2, 600, 1.8, 3, 1, 0),
             N("t_main", "claw", Loc.T("★ 주포"), Loc.T("주포 강화 줄의 뿌리 · 처음부터 보유 · 보조 무기는 따로 자람"), new[] { "w_hub" }, 1, 300, 1, 1, 0, 0),   // 주포 특화 줄은 저장된 노드 순서를 위해 배열 뒤에 둔다.
@@ -270,7 +270,7 @@ namespace SalvageRun.Orbit.Sim
             N("d_gate", "drone", Loc.T("드론 공성"), Loc.T("드론이 관문도 공격 (단계마다 세게)"), new[] { "z_nep" }, 1, 1000, 1.6, 3, 0, 0),
             N("y_blastgate", "bh", Loc.T("폭발 공성"), Loc.T("폭발이 관문에 주는 피해 +30%"), new[] { "z_nep" }, 1, 1000, 1.6, 3, 0, 0),
             N("z_nep", "route", Loc.T("해왕성 정비"), Loc.T("잔해 피해 ×1.29씩 · 관문 ×1.06"), new[] { "z_ura" }, 1, 1000, 1.6, 3, 0, 0),
-            N("t_comet", "eco", Loc.T("혜성 추적"), Loc.T("혜성 머리 값 +50% · 코어 확률 +8%"), new[] { "z_kui" }, 1, 1000, 1.6, 3, 0, 0),
+            N("t_comet", "eco", Loc.T("혜성 추적"), Loc.T("혜성 머리 값 +50%"), new[] { "z_kui" }, 1, 1000, 1.6, 3, 0, 0),
             N("c_pierce", "claw", Loc.T("장갑 관통"), Loc.T("장갑판에 주포 피해 +25%"), new[] { "z_kui" }, 1, 1000, 1.6, 4, 0, 0),
             N("e_relic", "eco", Loc.T("유물 감별"), Loc.T("고대 탐사선 · 외계 유물 값 +50%"), new[] { "z_kui" }, 1, 1000, 1.6, 3, 0, 0),
             N("z_kui", "route", Loc.T("카이퍼 벨트 정비"), Loc.T("잔해 피해 ×1.29씩 · 관문 ×1.06"), new[] { "z_nep" }, 1, 1000, 1.6, 3, 0, 0),
@@ -327,8 +327,14 @@ namespace SalvageRun.Orbit.Sim
             capLv = c; baseMax = b;
         }
         /// <summary>🌳 세분화 뒤 단계 수 (옛 최대 넘은 만큼)</summary>
-        public int Deep(string id) { int i = NodeIx[id]; return Math.Max(0, S.lv[i] - BaseMax(i)); }
-        /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
+        public int Deep(string id) { int i = NodeIx[id]; return Math.Max(0, (SkillAutoPower && AutoPowerIds.Contains(id) ? AutoLv(id) : S.lv[i]) - BaseMax(i)); }
+        /// <summary>11-23 D 스킬 정리 — 주포 · 보조 무기 탭 칸 (효과는 장비 옵션 줄 · 전설 특수로 옮김). 산 단계는 은퇴 환급(절반) 후 비운다 · 노드 id 는 저장 칸 번호 때문에 남는다. w_slot2 는 은퇴하고 늘 1단계(보조 무기 발동률 ×1.5)</summary>
+        public static readonly HashSet<string> RetiredSkill = new HashSet<string> {
+            "c_pow", "c_rad", "c_spd", "m2_pow", "m2_rate", "c_crit", "m2_lens", "c_double", "m3_gate", "m3_heat", "m3_twin", "m3_awk", "m3_core",
+            "c_magnet", "c_over", "mg_push", "mg_mark", "mg_chill", "mg_link", "mg_crush", "mg_ember", "mg_gold", "mg_shard", "mg_arc", "mg_collapse", "mg_drone", "mg_omen", "mg_echo", "mg_core", "h_markhop", "h_markchain", "h_markdrone",
+            "c_first", "c_big", "v_launch", "v_chase", "v_sweep", "c_frzx", "t_ice", "s_cell", "c_shard", "t_gust", "g_tri", "c_pierce", "t_rev", "t_cal", "c_final", "c_spin", "k_claw", "i_claw", "m_claw", "m_crit", "x_claw_arm", "x_route_claw", "r_spare",
+            "w_worm", "w_worm_u", "w_stop", "w_stop_u", "w_nova", "w_nova_u", "w_slot2", "y_weapval" };
+        /// <summary>◆ 핵심 칸 — 11-23 코어 삭제: 이제 돈만 든다 (「다 찍기」 세는 것에서만 빠진다)</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "o_mega", "k_supply", "k_after", "k_vault", "w_orb_a", "w_whip_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_holo_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw" };
         public static readonly string[] WeaponNode = { null, "w_orb", "w_whip", "w_vac", "w_mine", "w_holo", "w_clus", "w_mag", "w_rail" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter", null, null, null };   // 케레스 · 유로파 · 타이탄은 별도 항로 칸 없이 행성 비트로 열린다.

@@ -213,9 +213,6 @@ namespace SalvageRun.Orbit
         static Texture2D orbTex;
         /// <summary>🪙 오르브 아이콘 — 금액 앞 「오르브」 글자 대신 (PixelLab)</summary>
         void OrbIco(float x, float y, float s = 16) { ResTex(ref orbTex, "cockpit/orb", true); if (orbTex != null) { float d = s * 0.4f, b = s + d; var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x - d, y - d / 2, b, b), orbTex); GUI.color = c; } }   // 오른쪽 끝을 맞춘 채 1.4배 (사장님 「더 크게」 11-07)
-        static Texture2D coreTex;
-        /// <summary>🔮 코어 아이콘 (가게 「양자 코어」 그림) — 「코어 N」 글자 대신</summary>
-        void CoreIco(float x, float y, float s = 18) { ResTex(ref coreTex, "shop/key", true); if (coreTex != null) { var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x, y, s, s), coreTex); GUI.color = c; } }
 
 }
 }

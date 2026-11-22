@@ -34,7 +34,7 @@ namespace SalvageRun.Orbit
         {
             if (to == 5 || to == 6) to = 3;
             if (to == 2) postRun = false;
-            if (to != 3) gearOpen = false;                                    // 장비 화면은 정비고를 나가면 닫힘
+            if (to != 3) gearOpen = false;                                    // 장비 탭은 정비고를 나가면 닫힘 (들어올 때 마지막 탭)
             payHold = 0;                                                       // 납부 게이지는 방을 옮기면 닫힘
             lobby = false;
             if (to == flow) return;

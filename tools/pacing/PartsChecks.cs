@@ -65,16 +65,6 @@ static class PartsChecks
         Check(V(Id("방패 선체"), "fuel") >= V(Id("연료 선체"), "fuel") - 1e-9, "Shield Hull >= Reinforced Hull");
         Check(V(Id("금맥 탐지기"), "att") == 0 && V(Id("금맥 탐지기"), "vault") > 0, "Gold Vein: att → vault");
 
-        // 계열 칩 — 실제 계열 키 기준
-        Check(SweepSim.PartFam(Id("장거리 탱크")) == -1, "fuel part has no family");
-        Check(SweepSim.PartFam(Id("쌍발 사출구")) == -1, "extra-shot part has no family");
-        Check(SweepSim.PartFam(Id("대구경 사출구")) == -1, "range part has no family");
-        Check(SweepSim.PartFam(frost) == SweepSim.FamFrost, "frost family");
-        Check(SweepSim.PartFam(charm) == SweepSim.FamShock, "shock family");
-        Check(SweepSim.PartFam(Id("블랙홀 코일")) == SweepSim.FamHole, "hole family");
-        Check(SweepSim.PartFam(Id("고철 감정기")) == SweepSim.FamMoney, "money family");
-        Check(SweepSim.PartFam(Id("드론 선체")) == SweepSim.FamDrone, "drone family first");
-
         // 새 부품 — 최종 값 그대로 (등급 배수 안 곱함)
         Check(Math.Abs(V(Id("개량 엔진"), "dmg") - 0.10) < 1e-9, "Warm-up Engine dmg 10%");
         Check(Math.Abs(V(Id("터보 엔진"), "dmg") - 0.15) < 1e-9 && Math.Abs(V(Id("터보 엔진"), "fuel") - 2) < 1e-9, "Turbo Drive final values");
@@ -96,13 +86,6 @@ static class PartsChecks
             int id = Id(six[i].n); var d = Parts.Defs[id];
             Check(id == 56 + i && d.slot == six[i].slot && d.rar == six[i].rar && V(id, six[i].k) > 0 && !Parts.Retired(id), "new key part " + six[i].n);
         }
-        // 여섯 계열 모두 진열 부품이 하나 이상 (계열 점수 3 · 6 · 9)
-        for (int f = 0; f < SweepSim.FamCount; f++)
-        {
-            int n = 0; for (int i = 0; i < Parts.Defs.Length; i++) if (!Parts.Retired(i) && SweepSim.PartFam(i) == f) n++;
-            Check(n >= 1, $"family {f} has {n} live parts");
-        }
-        Check(!Parts.Retired(Id("장약 선체")) && SweepSim.PartFam(Id("장약 선체")) == SweepSim.FamBlast, "blast family part is live");
         {   // 전탄 부품은 전탄을 열어야 진열 · 전탄 축전기 = 충전 +30%
             var v = new SweepSim(null, null, 5); v.S.planets = SweepSim.AllPlanets;
             Check(!v.PartUseful(Id("전탄 축전기")) && !v.PartUseful(Id("집중 조준기")), "volley parts hidden before volley");

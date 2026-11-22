@@ -30,7 +30,7 @@ tools/pacing/          봇 시험 (dotnet) — 규칙만 돌려 2시간 흐름 �
 | 관문 (체력 · 보스 패턴) | `SweepSim.Gate.cs` (CampaignGateHp) · `SweepGateBoss.cs` | `SweepHudBoss.cs`(HP 바) · `SweepGameFxFin.cs` |
 | 균형 숫자 (돈 · 값 · 칸 가격) | `SweepSim.cs` 상수 · `SweepSim.Money.cs` · `SweepSim.Tree.cs` · `SweepSim.NodeData.cs` · `SweepSim.Progression.cs` | — |
 | 행성 · 항해 | `SweepSim.OrbitData.cs` · `SweepTraits*.cs` · `SweepSim.Planets15.cs` · `SweepEndSector.cs` | `SweepGameVoyage.cs` · `SweepHudVoyage.cs` · `PlanetArt.cs` |
-| 스킬 창 (카드 84장) | `SweepSim.Cards.cs` · `SweepSim.Skills2.cs` · `SweepSim.Builds.cs`(계열) | `SweepHudSkills*.cs` 7개 · `SweepHudBuild.cs` |
+| 스킬 창 (탭 3: 장비 · 전투 · 항해) | `SweepSim.Cards.cs` · `SweepSim.Skills2.cs` · 은퇴 칸 `SweepSim.NodeData.cs`(RetiredSkill) · 전설 특수 `SweepSim.Gear.cs`(LegendOn · GearSpecial) | `SweepHudSkills*.cs` 7개 (장비 탭은 `SweepHudGear*.cs` 를 그대로 그림) |
 | 글자 (한국어 · 영어) | 모든 글은 `Loc.T("한국어")` · 영어는 `Resources/loc_en.txt` · 언어 처리 `Loc.cs` | 줄바꿈 · 자르기 `SweepHudUtil.cs` · 숫자 읽기 `KNum.cs` |
 | 대사 · 뉴스 | — | `SweepHudDialogue.cs` · `SweepHudNews.cs` · `SweepHudRadio.cs` |
 | 촬영 (화면 사진) | — | `Editor/UxCapture.cs` (UX_OUT 로 장면 고름) · `Editor/WprevCapture.cs` · `Editor/AspectTour.cs` |
@@ -87,7 +87,6 @@ tools/pacing/          봇 시험 (dotnet) — 규칙만 돌려 2시간 흐름 �
 - `SweepHudBills.cs` — 우주선 할부 6장 · 납부 창 · `SweepHudPayHold.cs` — Space 꾹 납부 · `SweepHudRepay.cs` — 빚 갚기 동전 연출 · `SweepHudRadio.cs` — 윤 대리 무전
 - `SweepHudMoney.cs` — 복권 · 의뢰 · 대출 창
 - `SweepHudBay.cs` — 정비고 트리 (칸 그래프 · 카드)
-- `SweepHudBuild.cs` — 계열(빌드) 표시
 - `SweepHudOpening.cs` — 계약할 때 트리가 사방으로 켜지는 연출
 - `SweepHudOffer.cs` — 스테이지 보상 · 떠돌이 상인
 - `SweepHudParts.cs` — 부품 가게 · 열쇠 · 핵심 칸
@@ -98,13 +97,13 @@ tools/pacing/          봇 시험 (dotnet) — 규칙만 돌려 2시간 흐름 �
 - `SweepHudTutorial.cs` — 처음 들어간 방 단계형 튜토리얼
 
 **스킬 창 7개** (`SweepHudSkills*`)
-- `SweepHudSkills.cs` — 스킬 창 본체 (6탭 · 배치)
+- `SweepHudSkills.cs` — 스킬 창 본체 (3탭 · 배치 · 0번 탭 = 장비)
 - `SweepHudSkillsBuild.cs` — 왼쪽 현재 빌드
 - `SweepHudSkillsCards.cs` — 가운데 카드 격자 · 툴팁 · 다음 행성
 - `SweepHudSkillsText.cs` — 카드 상태 · 이름 · 잠긴 이유 · 효과 한 줄
 - `SweepHudSkillsFooter.cs` — 아래 줄 (궤도일보 · 부품 가게 · 출동 단추)
 - `SweepHudSkillsAll.cs` — 전체 스킬 목록
-- `SweepHudSkillsKeys.cs` — 키보드 (Tab · Q E · 1~6 · 방향키)
+- `SweepHudSkillsKeys.cs` — 키보드 (Tab · Q E · 1~3 · 방향키)
 
 **장비 화면** (`SweepHudGear*` 10개 · 본체 + 나눈 9)
 - `SweepHudGear.cs` — 장비 화면 본체 (돈 · 일곱 탭 · 배치)
@@ -152,7 +151,6 @@ tools/pacing/          봇 시험 (dotnet) — 규칙만 돌려 2시간 흐름 �
 - `SweepSim.Progression.cs` — 언제 무엇이 열리는지 일정
 - `SweepSim.Cards.cs` — 스킬 창 카드 84장 ↔ 트리 칸 연결
 - `SweepSim.Skills2.cs` — 뒤 행성 성장 칸
-- `SweepSim.Builds.cs` — 계열 6개 (3 · 6 · 9점 보너스)
 - `SweepSim.Gear.cs` — 장비 전부 (뽑기 · 강화 · 분해 재료 · 한 번에 분해 · 가득 차면 자동 분해 · 위력 · 손잡이 숫자)
 - `SweepSim.Legacy.cs` — 장비 개편 전 저장 → 장비로 바꾸기
 - `SweepSim.Shop.cs` — 떠돌이 상인

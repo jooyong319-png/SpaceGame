@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>지구 관문은 첫 할부를 낸 뒤 열린다.</summary>
         public bool EarthPermitLock => !M.endless && !M.cleanReady && Rank == 0 && Frontier == 0 && S.bill < 1;
         public string GateName => AbyssRun ? Loc.T("심연 관문 ") + (M.abyssN + 1) : HasGate ? GateNames[Rank] : "";
-        public string NextName => AbyssRun ? Loc.T("코어 +2 · 유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Rank + 1]].name : "";
+        public string NextName => AbyssRun ? Loc.T("유지비 한 번 면제") : HasGate ? Orbits[OrbitOrder[Rank + 1]].name : "";
         // Calibrated against fixed per-region builds (tools/pacing progression-bench).
         // Campaign bosses do not grow because the player upgraded before seeing them.
         // 초반 관문은 형태 전 주포로도 몇 판 안에 깰 수 있게 체력을 낮춘다.
@@ -96,7 +96,6 @@ namespace SalvageRun.Orbit.Sim
         }
         public bool SignHire() { if (S.hired) return false; S.hired = true; return true; }   // 계약 사은품으로 무료 복권 세 장을 한 번 지급한다.
         public const double LegTravel = 0.6;                                     // 🚀 다음 행성으로 가는 시간 (연료 · 전투 멈춤)
-        public static int GateCores = 2;   // 관문 첫 돌파 보상으로 코어 두 개를 준다.
         void GateBroken(Junk d)
         {
             if (AbyssRun) { AbyssCleared(d); return; }
@@ -106,14 +105,14 @@ namespace SalvageRun.Orbit.Sim
             if (Rank == Frontier)
             {   // 처음 깬 관문 — 보상 · 다음 행성 영구 개방 (다시 깬 관문은 통과만 · 반복 보상으로 경제가 깨지지 않게)
                 Mark("first_gate");                                             // 📍 진행 기록
-                S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.keys += GateCores; S.gateStage = true; S.gateFails = 0;
+                S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; S.gateDown = 0; S.gateDownAt = -1; S.gateStage = true; S.gateFails = 0;
                 QueueSalvage();
                 GearReward(1, -1, "gear_gate");
                 if (PlanetNode[next] != null) { int pn = NodeIx[PlanetNode[next]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; }
                 PlanetOpen(next);
                 GearLateMainSupply(next);
                 GearOpenChoice();
-                Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 개방 · 코어 +2 · 인양품 +1"));
+                Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 개방 · 인양품 +1"));
                 Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 · ") + Orbits[next].name + Loc.T(" 개방"));
             }
             else Emit(SwEv.Pop, d.x, d.y - 30, 0, 5, Loc.T("관문 돌파 · ") + Orbits[next].name);

@@ -32,7 +32,7 @@ static class Tests
 
         Section("10. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
         Section("11. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
-        Section("12. 행성 특성 — 행성마다 나오나", Traits);
+        Section("12. 행성 특성 — 행성마다 나오나", () => NoAutoPower(Traits));
         Section("13. 부품 — 낀 무기 · 배에 맞는 것만 · 인양품 전설 시점", PartFit);
         Section("14. 주포 형태 여섯 — 각성 · 전용 칸", FormsRun);
         Section("14L. 집속 광선 자동 고정 · 열 계승 · 각성", () => LaserChecks.Run(Fail));
@@ -42,7 +42,7 @@ static class Tests
         Section("18. 항해 · 재방문 · 보상 · 저장 이관", VoyageChecks.Run);
         Section("19. 무기 C안 — 주포 늘 · 보조 무기 행성마다 · 3개까지", WeaponPlanC);
         Section("20. 부품 손질 — 은퇴 · 합치기 · 계열 · 새 부품 · 문구", PartsChecks.Run);
-        Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => ManualChecks.Run(Fail));
+        Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => NoAutoPower(() => ManualChecks.Run(Fail)));
         Section("22. 행성 12 → 15 저장 이관", () => PlanetMigrationChecks.Run(Fail));   // 🪐 11-14
         Section("24. 밸런스 2차 옛 저장 — 케레스 · 정비 0 · 청구서 남은 금액", () => BalMigrationChecks.Run(Fail));   // 🪨 11-15
         Section("25. 상인 제거 · 일반 보급 상자 유지", () => ShopChecks.Run(Fail));   // 🧳 11-15
@@ -168,7 +168,7 @@ static class Tests
         var want = new Dictionary<string, int>();
         var s = new SweepState(); s.lv = new int[130];
         for (int k = 0; k < 106; k++) s.lv[k] = 0;
-        s.lv[Ix("c_pow")] = 5; want["c_pow"] = 5;                     // 앞쪽은 그대로
+        s.lv[Ix("c_fuel")] = 5; want["c_fuel"] = 5;                     // 앞쪽은 그대로
         int[] eVals = { 3, 2, 1, 3, 0, 2, 0, 1 }, lVals = { 3, 2, 1, 1 }, oVals = { 1, 1, 0, 1, 0, 0, 1, 4, 0, 7, 2, 0 };
         for (int j = 0; j < 8; j++) { s.lv[106 + j] = eVals[j]; want[ids[j]] = ids[j] == "w_clus_e" ? 0 : eVals[j]; }   // 11-05 분열탄은 뺀 칸 — 불러오면 비운다
         for (int j = 0; j < 4; j++) { s.lv[114 + j] = lVals[j]; want[ids[8 + j]] = Math.Min(lVals[j], SweepSim.Nodes[Ix(ids[8 + j])].max); }   // 10-06 복권 단골(3) → 투시경(1) — 최대치로 잘린다
@@ -186,10 +186,10 @@ static class Tests
         var sim118 = new SweepSim(s118, null, 1);
         if (sim118.Lv("i_bh") != 5 || sim118.S.lv[Ix("w_orb_e")] != 0) Fail($"118칸 판: i_bh {sim118.Lv("i_bh")} · w_orb_e {sim118.S.lv[Ix("w_orb_e")]}");
         // 10-08 옛 134칸 판 (와일드 별 · 한 장 더 칸이 생기기 전) — 뒤에 붙기만 · 앞 칸 그대로
-        var s134 = new SweepState(); s134.lv = new int[134]; s134.lv[Ix("l_jack")] = 1; s134.lv[Ix("c_pow")] = 3;
+        var s134 = new SweepState(); s134.lv = new int[134]; s134.lv[Ix("l_jack")] = 1; s134.lv[Ix("c_fuel")] = 3;
         var sim134 = new SweepSim(s134, null, 1);
-        if (sim134.S.lv.Length != SweepSim.NodeCount || sim134.Lv("l_jack") != 0 || sim134.Lv("c_pow") != 3 || sim134.Lv("l_wild") != 0 || sim134.Lv("l_again") != 0)
-            Fail($"134칸 판: 길이 {sim134.S.lv.Length} · l_jack {sim134.Lv("l_jack")} · c_pow {sim134.Lv("c_pow")} · l_wild {sim134.Lv("l_wild")}");
+        if (sim134.S.lv.Length != SweepSim.NodeCount || sim134.Lv("l_jack") != 0 || sim134.Lv("c_fuel") != 3 || sim134.Lv("l_wild") != 0 || sim134.Lv("l_again") != 0)
+            Fail($"134칸 판: 길이 {sim134.S.lv.Length} · l_jack {sim134.Lv("l_jack")} · c_fuel {sim134.Lv("c_fuel")} · l_wild {sim134.Lv("l_wild")}");
         // 11-09 주식을 코드째 뺀 뒤 — 옛 저장의 주식 · 레버리지는 켤 때 돈으로 (종목마다 내림 · 두 번 주지 않음)
         var sOld = new SweepState(); sOld.market = new MarketState { seed = 7 };
         for (int i = 0; i < 8; i++) sOld.market.st.Add(new StockState { price = 50.5 + i, shares = 10.3 + i, cost = 500 + i });
@@ -270,7 +270,7 @@ static class Tests
         if (sim.M.depth != d0 + 6) Fail($"층이 안 늘어남 {d0} → {sim.M.depth}");
         if (!(sim.HpMul > hp0)) Fail("층이 늘어도 체력이 그대로");
         Console.WriteLine($"   {d0}층 → {sim.M.depth}층 · 체력 ×{sim.HpMul / hp0:0.0}");
-        // 🕳 11-10 심연 관문 — 5층마다 관문 셋 · 하나 깨면 다음 세트로 이어짐 · 셋 다 깨면 코어 +2 · 유지비 한 번 면제
+        // 🕳 11-10 심연 관문 — 5층마다 관문 셋 · 하나 깨면 다음 세트로 이어짐 · 셋 다 깨면 유지비 한 번 면제 (코어 보상은 11-23 삭제)
         while (sim.M.depth % 5 != 0) { sim.StartRun(); EndRunNow(sim); }
         sim.StartRun();
         int n0 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n0++;
@@ -282,7 +282,7 @@ static class Tests
         int n1 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n1++;
         if (n1 != 2) Fail($"못 깬 심연 세트가 이어지지 않음 (남은 {n1})");
         while (sim.DebugBreakGate()) { }
-        if (sim.M.abyssN != a0 + 1 || sim.S.keys < k0 + 2 || !sim.S.endWaive) Fail($"심연 관문 돌파 보상 안 됨 (세트 {sim.M.abyssN} · 코어 +{sim.S.keys - k0} · 면제 {sim.S.endWaive})");
+        if (sim.M.abyssN != a0 + 1 || sim.S.keys != k0 || !sim.S.endWaive) Fail($"심연 관문 돌파 보상 안 됨 (세트 {sim.M.abyssN} · 코어 +{sim.S.keys - k0} (0이어야) · 면제 {sim.S.endWaive})");
         EndRunNow(sim);
         for (int i = 0; i < 4 && sim.S.endWaive; i++) { sim.StartRun(); double c0 = sim.S.cash; EndRunNow(sim); if (!sim.S.endWaive && sim.S.cash < c0 - 0.5 && sim.R.Earned <= 0) Fail("유지비 면제인데 돈이 나감"); }
         if (sim.S.endWaive) Fail("유지비 면제가 안 쓰임");
@@ -388,9 +388,9 @@ static class Tests
         {
             var sim = new SweepSim(null, null, 300 + ship);
             sim.S.planets = 31; sim.S.orbit = 4; sim.S.cash = 1e9;
-            GearKit.FormFull(sim, ship);
+            GearKit.FormFull(sim, ship).level = 8;   // 11-23 장비 레벨이 위력
             foreach (var k in "abcx") { string id = SweepSim.FormKey[ship] + "_" + k; if (sim.Lv(id) < 1) Fail($"형태 {ship} — 전설 · 강화 10 인데 {id} {sim.Lv(id)}"); }
-            foreach (var id in new[] { "w_hub", "t_main", "m3_gate", "m3_twin", "m3_heat", "m3_awk", "m3_core", "mg_push", "mg_mark", "mg_chill", "mg_link", "mg_crush", "mg_ember", "mg_gold", "mg_shard", "mg_arc", "mg_collapse", "mg_omen", "mg_echo", "mg_core" })
+            foreach (var id in new[] { "w_hub", "t_main" })
                 sim.S.lv[Ix(id)] = SweepSim.Nodes[Ix(id)].max;
             if (sim.Ship != ship) Fail($"형태 {ship} — Ship {sim.Ship}");
             sim.StartRun(); sim.R.fuel = sim.R.max = 40;
@@ -435,21 +435,18 @@ static class Tests
             if (t.OwnedWeapons != t.WeaponMax || t.WeaponMax > 3) Fail($"순위 {r}: 무기 {t.OwnedWeapons} / 칸 {t.WeaponMax}");
             t.S.gearChoiceAt = -1; if (t.GearOpenChoice() || t.S.gearChoices.Count > 0) Fail($"순위 {r}: 칸이 다 찼는데 고르기가 열림");
         }
-        {   // 🌌 11-18 특수 칸 3 — 일반 칸 3 과 따로 · 천왕성 · 카이퍼 · 계면에서 열림 · 성간에서 자동 각성 · 판에서 셋 다 피해를 냄
-            int[] sz = { 9, 11, 13 };
-            for (int k = 0; k < 3; k++) { int i = Ix(SweepSim.StrangeNode[k]); if (SweepSim.Zone[i] != sz[k]) Fail($"{SweepSim.StrangeNode[k]} 구역 {SweepSim.Zone[i]} (기대 {sz[k]})"); if (SweepSim.IsWeaponNode(SweepSim.StrangeNode[k]) || SweepSim.GearMovedNode(SweepSim.StrangeNode[k])) Fail("특수 무기가 일반 칸 · 장비로 셈"); }
-            var t = new SweepSim(new SweepState { planets = Planets(SweepSim.LastRank - 1), cash = 1e30 }, null, 52);
-            if (t.StrangeMax != 3 || t.StrangeAwk) Fail($"계면: 특수 칸 {t.StrangeMax} · 각성 {t.StrangeAwk}");
+        {   // 🌌 11-23 D 전설 특수 — 특수 칸 · 자동 각성 없음: 진공 · 자석 · 기뢰 장비가 전설이면 웜홀 · 정지장 · 초신성 (전설 아니면 꺼짐) · 판에서 셋 다 피해를 냄
+            for (int k = 0; k < 3; k++) if (SweepSim.IsWeaponNode(SweepSim.StrangeNode[k]) || SweepSim.GearMovedNode(SweepSim.StrangeNode[k]) || !SweepSim.Retired(Ix(SweepSim.StrangeNode[k]))) Fail("특수 무기 칸이 은퇴하지 않음 " + SweepSim.StrangeNode[k]);
+            var t = new SweepSim(new SweepState { planets = Planets(SweepSim.LastRank), cash = 1e30 }, null, 52);
             t.S.gearChoices.Clear();
-            foreach (var w in new[] { "w_orb", "w_whip", "w_mine" }) GearKit.Weapon(t, w);
-            foreach (var w in SweepSim.StrangeNode) { int i = Ix(w); if (t.State(i) != NodeSt.Can || !t.BuyTile(i)) Fail($"일반 무기 칸이 차도 {w} 구매 가능해야 함 ({t.State(i)})"); }
+            foreach (var w in new[] { "w_vac", "w_mag", "w_mine" }) GearKit.Weapon(t, w, 2);
+            if (t.OwnedStrange != 0) Fail($"영웅 장비인데 특수가 켜짐 {t.OwnedStrange}");
+            for (int slot = 1; slot <= 3; slot++) t.GearAt(slot).rarity = 3;
             if (t.OwnedWeapons != 3 || !t.WeaponFull || t.OwnedStrange != 3) Fail($"일반 {t.OwnedWeapons} · 특수 {t.OwnedStrange}");
-            var t2 = new SweepSim(new SweepState { planets = Planets(2) }, null, 53);
-            if (t2.StrangeMax != 0 || !t2.ProgressionLocked(Ix("w_worm"))) Fail("화성에서 특수 칸이 열림");
             t.R.over = true; t.StartRun(); var R = t.R; long ticks = 0; double ax = 480, ay = 300; var seen = new bool[3];
             while (!R.over && ++ticks < 6000) { R.fuel = Math.Max(R.fuel, 5); t.Tick(0.05, ax, ay, true, false); while (t.Events.Count > 0) { var e = t.Events.Dequeue(); if (e.kind == SwEv.Worm) seen[0] = true; if (e.kind == SwEv.Stop) seen[1] = true; if (e.kind == SwEv.Nova) seen[2] = true; } if (ticks % 40 == 0) { ax = 300 + (ticks * 7) % 360; ay = 220 + (ticks * 3) % 160; } }
             for (int k = 0; k < 3; k++) if (!seen[k] || R.dmgBy[SweepSim.DmgWorm + k] <= 0) Fail($"특수 무기 {SweepSim.StrangeNode[k]} 사건 {seen[k]} · 피해 {R.dmgBy[SweepSim.DmgWorm + k]:0}");
-            Console.WriteLine($"   특수 칸 — 구역 9 · 11 · 13 · 일반 3 + 특수 3 · 300초 피해 웜홀 {R.dmgBy[SweepSim.DmgWorm]:0.#e+0} · 정지장 {R.dmgBy[SweepSim.DmgStop]:0.#e+0} · 초신성 {R.dmgBy[SweepSim.DmgNova]:0.#e+0} · 주포 {R.dmgBy[0]:0.#e+0}");
+            Console.WriteLine($"   전설 특수 — 보조 무기 전설 셋 · 300초 피해 웜홀 {R.dmgBy[SweepSim.DmgWorm]:0.#e+0} · 정지장 {R.dmgBy[SweepSim.DmgStop]:0.#e+0} · 초신성 {R.dmgBy[SweepSim.DmgNova]:0.#e+0} · 주포 {R.dmgBy[0]:0.#e+0}");
         }
         {   // 형태는 하나 (주포 칸 하나 · 바꿔 끼우면 바뀜) · 무기는 3개까지 · 같은 무기 둘 금지 · 무기를 낀 뒤에도 주포 강화 칸은 열림
             var t = new SweepSim(new SweepState { planets = Planets(7), cash = 1e15 }, null, 50);
@@ -466,20 +463,20 @@ static class Tests
             if (t.GearEquip(extra.id, 4)) Fail("넷째 무기를 부품 칸에 낌");
             var dup = t.GearCreate(t.GearAt(1).kind, 1); t.S.gear.Add(dup);
             if (t.GearEquip(dup.id, 2)) Fail("같은 무기를 두 칸에 낌");
-            foreach (var id in new[] { "m2_pow", "m3_gate" }) { var st = t.State(Ix(id)); if (st == NodeSt.Hidden || st == NodeSt.Locked && t.TreeLocked(Ix(id))) Fail($"무기를 낀 뒤 {id} 상태 {st}"); }
+            foreach (var id in new[] { "m2_pow", "m3_gate" }) if (!SweepSim.Retired(Ix(id)) || t.State(Ix(id)) != NodeSt.Locked) Fail($"{id} 은퇴 칸이 잠겨 있지 않음");   // 11-23 D 주포 칸 은퇴
         }
         {   // 옛 저장 — 보조 무기 길(genPick): 무기 · 강화는 장비로 (칸은 비우고 값 절반 환급)
             var s = new SweepState { planets = Planets(3), genPick = true, lv = new int[SweepSim.NodeCount], cash = 1e12 };
             s.lv[Ix("w_hub")] = 1; s.lv[Ix("w_orb")] = 1; s.lv[Ix("w_whip")] = 1; s.lv[Ix("w_orb_u")] = 2;
             var t = new SweepSim(s, null, 51);
             if (t.Lv("t_main") != 1 || !t.WeaponOwned(1) || !t.WeaponOwned(2) || t.GearSub(1)?.enhance != 4 || t.Lv("w_orb_u") != 1 || t.S.lv[Ix("w_orb_u")] != 0) Fail($"옛 보조 무기 저장: t_main {t.Lv("t_main")} · 포격 {t.WeaponOwned(1)} · 채찍 {t.WeaponOwned(2)} · 강화 {t.GearSub(1)?.enhance}");
-            if (!(t.S.cash > 1e12) || t.GearMain == null || t.GearMain.kind != 0 || t.State(Ix("m2_pow")) == NodeSt.Hidden) Fail($"옛 보조 무기 저장: 환급 {t.S.cash - 1e12} · 주포 {t.GearMain?.kind} · m2_pow {t.State(Ix("m2_pow"))}");
+            if (!(t.S.cash > 1e12) || t.GearMain == null || t.GearMain.kind != 0 || t.State(Ix("m2_pow")) != NodeSt.Locked) Fail($"옛 보조 무기 저장: 환급 {t.S.cash - 1e12} · 주포 {t.GearMain?.kind} · m2_pow {t.State(Ix("m2_pow"))}");
         }
         {   // 옛 저장 — 주포 특화(t_main + 형태): 형태는 주포 장비로 · 주포 강화 칸은 그대로 · 이제 보조 무기 고르기가 열림
             var s = new SweepState { planets = Planets(3), lv = new int[SweepSim.NodeCount], cash = 1e12 };
             s.lv[Ix("w_hub")] = 1; s.lv[Ix("t_main")] = 1; s.lv[Ix("f_missile")] = 1; s.lv[Ix("m2_pow")] = 2;
             var t = new SweepSim(s, null, 52);
-            if (t.Lv("t_main") != 1 || t.FormShip != 4 || t.Ship != 4 || t.Lv("m2_pow") != 2) Fail($"옛 주포 저장: 형태 {t.FormShip} · m2_pow {t.Lv("m2_pow")}");
+            if (t.Lv("t_main") != 1 || t.FormShip != 4 || t.Ship != 4 || t.S.lv[Ix("m2_pow")] != 0 || t.S.cash <= 1e12) Fail($"옛 주포 저장: 형태 {t.FormShip} · m2_pow {t.S.lv[Ix("m2_pow")]} (은퇴 환급 뒤 저장 단계 0이어야)");
             if (t.S.gearChoices.Count != 3 || !t.GearChoose(t.S.gearChoices[0].id) || t.OwnedWeapons != 1) Fail($"옛 주포 저장: 보조 무기 고르기 {t.S.gearChoices.Count}장");
         }
         Console.WriteLine("   t_main 늘 보유 · 형태 · 무기 칸 잠김(장비) · 행성 순위마다 무기 칸 0 · 1 · 2 · 3 · 고르기 세 장 · 형태 하나 + 무기 3개 · 옛 저장 두 갈래 변환");
@@ -554,6 +551,8 @@ static class Tests
     }
 
     // 🪐 행성마다 한 가지 (09-26) — 행성마다 30초 돌려 특성이 실제로 나오고 오류가 없는지
+    /// <summary>11-23 D 행성 진행 자동 화력을 끄고 돌린다 — 특성이 나오나 · 표식이 이어지나 같은 시험은 화력과 상관없이 같은 장면을 봐야 한다</summary>
+    static void NoAutoPower(Action body) { bool sa = SweepSim.SkillAutoPower; SweepSim.SkillAutoPower = false; try { body(); } finally { SweepSim.SkillAutoPower = sa; } }
     static void Traits()
     {
         var line = new List<string>();
@@ -567,6 +566,7 @@ static class Tests
             for (int t = 0; t < 600 && !sim.R.over; t++)
             {
                 if (t % 6 == 0 && sim.R.junk.Count > 0) { var j = sim.R.junk[rng.Next(sim.R.junk.Count)]; if (!j.dead) { ax = j.x; ay = j.y; } }
+                sim.R.fuel = sim.R.max;   // 11-23 기본 화력이 늘어 연료 · 잔해가 먼저 바닥나도 특성을 본다
                 sim.Tick(0.05, ax, ay, true, false);
                 foreach (var d in sim.R.junk) { if (d.sig == tr && tr != 0) seen = true; if (d.sig == 10) fired = true; }
                 if (tr == 5 && sim.SpotOn) seen = true;

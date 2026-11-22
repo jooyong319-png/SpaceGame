@@ -53,6 +53,8 @@ static class Program
         if (double.TryParse(Environment.GetEnvironmentVariable("DETR"), out double dr)) SweepSim.DetR = dr;
         if (double.TryParse(Environment.GetEnvironmentVariable("REDV"), out double rv)) SweepSim.RedBlastVal = rv;   // 💥 빨간 폭발 값 배수
         if (double.TryParse(Environment.GetEnvironmentVariable("POUCH"), out double pk)) SweepSim.PouchK = pk;   // 💰 돈 주머니 배수
+        if (Environment.GetEnvironmentVariable("SKAUTO") == "0") SweepSim.SkillAutoPower = false;   // 11-23 D 행성 진행 자동 화력 끄기 (비교용)
+        { if (double.TryParse(Environment.GetEnvironmentVariable("GATEMAINK"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double gmk)) SweepSim.GateMainK = gmk; }   // 11-23 D 주포 관문 배수 맞춤
         void Arr(string env, double[] a) { var v = Environment.GetEnvironmentVariable(env); if (string.IsNullOrEmpty(v)) return; var p = v.Split(','); for (int i = 0; i < p.Length && i < a.Length; i++) if (p[i] != "") a[i] = double.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture); }   // 🪙 11-13 표 맞추기용 — 쉼표 목록 (빈칸은 그대로)
         { var bx = Environment.GetEnvironmentVariable("BILLX"); if (bx != null) for (int k = 0; k < SweepSim.BillK.Length; k++) SweepSim.BillK[k] *= double.Parse(bx.Split(',')[Math.Min(k, bx.Split(',').Length - 1)], System.Globalization.CultureInfo.InvariantCulture); }   // 11-20 할부 배수 곱 (쉼표 목록 · 모자라면 마지막 값)
         { var ba = Environment.GetEnvironmentVariable("BILLAMT"); if (!string.IsNullOrEmpty(ba)) { var q = ba.Split(','); for (int k = 0; k < q.Length && k < SweepSim.BillK.Length; k++) if (q[k] != "") SweepSim.BillK[k] = double.Parse(q[k], System.Globalization.CultureInfo.InvariantCulture) / (SweepSim.Bills[k].m * SweepSim.BillMul); } }   // BILLAMT 목록을 현재 청구서 금액 배수로 환산한다.
@@ -67,10 +69,51 @@ static class Program
         PacingPolicy.EnvSet("LZK", ref SweepSim.LzK);   // 🔫 11-15 레이저 피해 맞춤
         if (double.TryParse(Environment.GetEnvironmentVariable("DRONEC"), out double dcc)) SweepSim.DroneCostK = dcc;   // 💰 드론 줄 칸 값
         if (double.TryParse(Environment.GetEnvironmentVariable("BHC"), out double bhc)) SweepSim.BhCostK = bhc;   // 💰 블랙홀 줄 칸 값
-        if (Environment.GetEnvironmentVariable("OLDREWARD") == "1") { SweepSim.ArrivalParts = true; SweepSim.GateCores = 1; }   // 🔧 11-15 부품 합치기 전 비교
+        if (Environment.GetEnvironmentVariable("OLDREWARD") == "1") { SweepSim.ArrivalParts = true; }   // 🔧 11-15 부품 합치기 전 비교
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (args.Length > 0 && args[0] == "realsave") { Environment.ExitCode = RealSaveChecks.Run(args.Skip(1).ToArray()); return; }
         if (SkillAudit.Run(args)) return;   // 🌳 11-13 treemap · zonebuy
+        if (args.Length > 0 && args[0] == "treecols")
+        {   // 11-23 D 스킬 트리 열마다 카드 수 (겹침 점검 · SweepHudSkillsTree.SkTreeOf 와 같은 깊이 계산)
+            var sim0 = new SweepSim(null, null, 1);
+            for (int t = 1; t < SweepSim.CardTabs; t++)
+            {
+                var cs = SweepSim.Cards.Where(c => c.tab == t && sim0.CardShown(c)).ToList(); var idx = new Dictionary<SweepSim.SkillCard, int>(); for (int i = 0; i < cs.Count; i++) idx[cs[i]] = i;
+                var par = new List<int>[cs.Count]; for (int i = 0; i < cs.Count; i++) par[i] = new List<int>();
+                for (int i = 0; i < cs.Count; i++)
+                {
+                    if (cs[i].extra) continue;
+                    foreach (int n in cs[i].nodes) { if (SweepSim.Retired(n)) continue; foreach (var pn in SweepSim.Nodes[n].par) { int q = SweepSim.NodeAt(pn); if (q < 0 || SweepSim.Retired(q)) continue; var pc = SweepSim.CardOfNode(q); if (pc == null || pc == cs[i] || pc.extra || !sim0.CardShown(pc)) continue; if (pc.tab == t && idx.TryGetValue(pc, out int pi) && !par[i].Contains(pi)) par[i].Add(pi); } }
+                }
+                var dep = new int[cs.Count]; var st = new bool[cs.Count]; for (int i = 0; i < dep.Length; i++) dep[i] = -1;
+                int Depth(int i) { if (dep[i] >= 0) return dep[i]; if (st[i]) return -1; st[i] = true; int d = 0; foreach (int p2 in par[i]) { int pd = Depth(p2); if (pd >= 0) d = Math.Max(d, pd + 1); } st[i] = false; return dep[i] = d; }
+                int maxD = 0; for (int i = 0; i < cs.Count; i++) if (!cs[i].extra) maxD = Math.Max(maxD, Depth(i));
+                var cnt = new int[maxD + 2]; for (int i = 0; i < cs.Count; i++) cnt[cs[i].extra ? maxD + 1 : dep[i]]++;
+                Console.WriteLine($"탭 {t} {SweepSim.CardTabKo[t]} · 카드 {cs.Count} · 열 {maxD + 1}(+심화) · 열마다 " + string.Join(" ", cnt));
+            }
+            return;
+        }
+        if (args.Length > 0 && args[0] == "zoneleft")
+        {   // 11-23 D 행성 z 까지 열고 돈 무한으로 살 수 있는 칸 다 산 뒤 남은 「다 찍기」 칸
+            int zz = args.Length > 1 ? int.Parse(args[1]) : 7;
+            var sm = new SweepSim(null, null, 1); for (int k = 0; k <= zz; k++) sm.S.planets |= 1 << SweepSim.OrbitOrder[k]; sm.S.cash = 1e30; sm.S.bill = 3;
+            for (int pass = 0; pass < 400; pass++) { bool any = false; for (int i = 0; i < SweepSim.NodeCount; i++) if (sm.State(i) == NodeSt.Can && sm.BuyTile(i)) any = true; if (!any) break; }
+            Console.WriteLine("ZoneOpen " + sm.ZoneOpen);
+            for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] <= zz && SweepSim.ZoneNeed(i) && sm.S.lv[i] <= 0) Console.WriteLine($"{SweepSim.Nodes[i].id} zone {SweepSim.Zone[i]} state {sm.State(i)} par {string.Join(",", SweepSim.Nodes[i].par)} lay {SweepSim.Layout[SweepSim.Nodes[i].id].par}");
+            return;
+        }
+        if (args.Length > 0 && args[0] == "skillk")
+        {   // 11-23 D 은퇴한 주포 칸을 행성마다 다 샀을 때 레벨 (장비 레벨 힘표 근거)
+            string[] ids = { "c_pow", "c_spd", "c_rad", "c_crit", "c_double", "m2_pow", "m2_rate", "m2_lens", "k_claw", "i_claw", "m_claw", "c_final", "m_crit" };
+            Console.WriteLine("rank	" + string.Join("	", ids));
+            for (int z = 0; z <= SweepSim.LastRank; z++)
+            {
+                var row = new List<string> { z.ToString() };
+                foreach (var id in ids) { int i = SweepSim.NodeAt(id); int lv = 0; while (lv < SweepSim.Nodes[i].max && SweepSim.PurchaseZone(i, lv) <= z) lv = SweepSim.PurchaseLevelAt(i, lv); row.Add(lv + "/" + SweepSim.Nodes[i].max); }
+                Console.WriteLine(string.Join("	", row));
+            }
+            return;
+        }
         if (args.Length > 0 && args[0] == "progression-bench") { ProgressionBench.Run(); return; }
         if (args.Length > 0 && args[0] == "progression-gates") { ProgressionBench.Gates(); return; }
         if (args.Length > 0 && args[0] == "progression-check") { ProgressionTests.Run(message => throw new InvalidOperationException(message)); return; }

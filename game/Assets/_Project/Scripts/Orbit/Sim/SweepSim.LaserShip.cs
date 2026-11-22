@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit.Sim
             r.lzHeat = Math.Min(LzHeatMax, LzHeat + dt * LzHeatRamp * (1 + 0.5 * FLv('c')));
             r.lzCharge = r.lzHeat / LzHeatMax;
             r.lzShot -= dt;
-            if (r.lzShot <= 0) { r.lzShot += 0.5 * LzRateF; DbgFire++; MainShotBegin(); MainShotAfter(); }
+            if (r.lzShot <= 0) { r.lzShot += 0.5 * LzRateF; DbgFire++; MainShotAfter(); }
             r.lzTick -= dt;
             while (r.lzTick <= 0 && LzBeaming)
             {

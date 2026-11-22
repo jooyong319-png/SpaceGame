@@ -127,7 +127,7 @@ namespace SalvageRun.EditorTools
             }
             else
             {
-                s.S.bill = 9; s.S.billDue = 2; s.S.runs = 70; s.S.runAvg = 1.2e8; s.S.keys = 2;
+                s.S.bill = 9; s.S.billDue = 2; s.S.runs = 70; s.S.runAvg = 1.2e8; 
                 foreach (var (id, v) in new[] { ("c_pow", 26), ("c_rad", 16), ("c_spd", 20), ("c_crit", 8), ("c_double", 4), ("m2_pow", 10), ("m2_rate", 6), ("m2_lens", 5), ("c_fuel", 16), ("o_wide", 12), ("m2_fuel", 4), ("c_find", 4),
                     ("f_laser", 1), ("fl_a", 3), ("fl_b", 3), ("fl_c", 1), ("m3_gate", 2), ("m3_heat", 2), ("w_hub", 1), ("w_orb", 1), ("w_orb_u", 2), ("w_orb_a", 1), ("w_whip", 1), ("w_whip_u", 1), ("w_mine", 1),
                     ("d_n", 6), ("d_spd", 4), ("d_mag", 5), ("d_reach", 4), ("b_tank", 3), ("b_det", 2), ("b_n", 3), ("b_br", 4), ("e_val", 10), ("e_vault", 4), ("e_talk", 2), ("e_att", 3), ("e_convoy", 2), ("v_volley", 2), ("z_belt", 3), ("z_jup", 3), ("z_sat", 2), ("c_magnet", 2), ("c_over", 1) }) L(id, v);
@@ -142,10 +142,10 @@ namespace SalvageRun.EditorTools
             log.AppendLine("skills " + stage + ": zone " + s.ZoneOpen + " cash " + s.S.cash + " form " + s.FormShip + " cards " + SweepSim.Cards.Count);
         }
         static bool SkillsTour(SweepGame g, ref double wait)
-        {   // 11-22 트리 화면 — 초반 · 중반 · 후반 각 6탭 (탭은 TestSkillsTab 으로 · 배치 모드에서 창이 다시 열려도 그 탭 그대로)
+        {   // 11-22 트리 화면 — 초반 · 중반 · 후반 각 3탭 (11-23 D · 장비 · 전투 · 항해 · 탭은 TestSkillsTab 으로 · 배치 모드에서 창이 다시 열려도 그 탭 그대로)
             var h = g.hud;
             string[] stage = { "s05", "s25", "s70" };
-            int per = 14, at = step;
+            int per = 8, at = step;
             if (at < per * 3)
             {
                 int st = at / per, k = at % per;
@@ -160,7 +160,7 @@ namespace SalvageRun.EditorTools
                 case 0: h.TestSkillsGo("c_fuel"); h.TestSkillsTip = true; wait = 0.6; break;
                 case 1: Shot("s70-sel"); wait = 0.3; break;
                 case 2: h.TestSkillsTip = false; SetupSkills(g, 1); wait = 1.5; break;
-                case 3: h.TestSkillsGo("m2_pow"); wait = 0.4; break;
+                case 3: h.TestSkillsGo("d_n"); wait = 0.4; break;
                 case 4: h.TestSkillsBuy(); wait = 0.12; break;
                 case 5: Shot("s25-buyfx"); wait = 0.3; break;
                 case 6: SetupSkills(g, 2); wait = 1.5; break;
@@ -168,8 +168,8 @@ namespace SalvageRun.EditorTools
                 case 8: Shot("s70-all"); wait = 0.3; break;
                 case 9: h.TestSkillsAll(false); SetupSkills(g, 1, true); wait = 1.5; break;
                 case 10: Shot("s25-en"); wait = 0.3; break;
-                case 11: h.TestSkillsTab(5); wait = 0.6; break;
-                case 12: Shot("s25-en-tab5"); wait = 0.3; break;
+                case 11: h.TestSkillsTab(2); wait = 0.6; break;
+                case 12: Shot("s25-en-tab2"); wait = 0.3; break;
                 case 13: Loc.SetLang(false); wait = 0.3; break;
                 default: return false;
             }
@@ -249,10 +249,10 @@ namespace SalvageRun.EditorTools
                 case 5: s.R.fuel = s.R.max = 900; if (s.Rank < 7 && ++gfWait < 80) { if (s.GateJunk != null && s.Rank == 6) s.DebugBreakGate(); step--; wait = 0.6; break; } wait = 3.0; break;
                 case 6: log.AppendLine("crack: rank " + s.Rank + " frontier " + s.Frontier + " fails " + s.S.gateFails + " ready " + s.GateReady); Shot("g2-gate-crack"); wait = 0.3; break;
                 case 7: SweepGame.TestAim = false; SweepGame.TestNoFire = false; SetupSkills(g, 2); wait = 1.5; break;
-                case 8: Clean(g); h.TestSkillsGo("mg_push"); wait = 0.6; break;
+                case 8: Clean(g); h.TestSkillsGo("b_n"); wait = 0.6; break;
                 case 9: Clean(g); wait = 0.3; break;
                 case 10: Shot("g3-skills-group"); wait = 0.3; break;
-                case 11: Clean(g); h.TestSkillsGo("w_orb_u"); wait = 0.6; break;
+                case 11: Clean(g); h.TestSkillsGo("c_fuel"); wait = 0.6; break;
                 case 12: Shot("g4-skills-weapon"); wait = 0.3; break;
                 case 13: Clean(g); h.TestSkillsAll(true); wait = 0.6; break;
                 case 14: Shot("g5-skills-all"); wait = 0.3; break;
@@ -309,7 +309,7 @@ namespace SalvageRun.EditorTools
             foreach (string key in Flags) s.M.flags.Add(key);
             for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
             s.Preview(); Clean(g); g.autoMode = true; g.hud.GoFlow(2);
-            log.AppendLine("strange: zone " + s.ZoneOpen + " max " + s.StrangeMax + " orbit " + s.S.orbit);
+            log.AppendLine("strange: zone " + s.ZoneOpen + " orbit " + s.S.orbit);
         }
         static void StrL(SweepSim s, string id, int v) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); else log.AppendLine("no node " + id); }
         static void StrangeOnly(SweepSim s, int k) { for (int q = 0; q < 3; q++) StrL(s, SweepSim.StrangeNode[q], q == k ? 1 : 0); }
@@ -336,7 +336,7 @@ namespace SalvageRun.EditorTools
                 case 15: if (h.flow != 1) { log.AppendLine("forced OnRunEnd flow=" + h.flow); h.OnRunEnd(); } wait = 4.5; break;
                 case 16: { double a = 0; for (int i = 13; i <= 15; i++) a += s.R.dmgBy[i]; log.AppendLine("dmg strange " + a.ToString("0") + " worm " + s.R.dmgBy[13].ToString("0") + " stop " + s.R.dmgBy[14].ToString("0") + " nova " + s.R.dmgBy[15].ToString("0")); Shot("w9-result"); wait = 0.3; break; }
                 case 17: SweepGame.TestAim = false; s.S.offer.Clear(); s.S.salvageTickets = 0; Clean(g); h.TestSkillsReset(); h.flow = 3; wait = 1.5; break;
-                case 18: Clean(g); h.TestSkillsGo("w_worm"); wait = 0.6; break;
+                case 18: Clean(g); h.TestSkillsGo("d_n"); wait = 0.6; break;
                 case 19: Shot("w10-skills-strange"); wait = 0.3; break;
                 case 20: SweepSim.VoyageStart = true; wait = 0.1; break;
                 default: return false;
