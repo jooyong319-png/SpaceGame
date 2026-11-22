@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
             earth.transform.localScale = Vector3.one * d / earth.sprite.bounds.size.x;
             earth.transform.rotation = Quaternion.Euler(0, 0, pi == 3 || pi == 4 ? 0 : -8f);
             atmo.color = AtmoCol[pi];
-            atmo.transform.localScale = Vector3.one * d * 1.45f * (1f + 0.02f * Mathf.Sin(t)) / glow.bounds.size.x;
+            atmo.transform.localScale = Vector3.one * d * 1.45f / glow.bounds.size.x; atmo.transform.rotation = Quaternion.Euler(0, 0, t * 5f);   // 대기 = 점선 테가 천천히 돎 (번짐 없이)
             rim.transform.localScale = Vector3.one * (d + 0.12f) / ring.bounds.size.x;
             rim.color = new Color(1f, 0.87f, 0.58f, 0);                                  // 행성 둘레 노란 고리 — 끔
             // 토성 — 고리가 행성을 감싼다 (띠 안쪽까지만)
@@ -66,8 +66,9 @@ namespace SalvageRun.Orbit
             for (int k = 0; k < 5; k++)
             {
                 float rk = Mathf.Lerp(inner, 1f, k / 4f), w = outer * rk; bool edgeK = k == 0 || k == 4;
-                tracks[k].transform.localScale = new Vector3(w / thinRing.bounds.size.x, w * tilt / thinRing.bounds.size.y, 1);
-                var tc = Color.Lerp(bc, Color.white, 0.45f); tc.a = (edgeK ? 0.34f : 0.12f) + bandLit * 0.15f;
+                trackRoot[k].localScale = new Vector3(w / thinRing.bounds.size.x, w * tilt / thinRing.bounds.size.y, 1);
+                tracks[k].transform.localRotation = Quaternion.Euler(0, 0, (t * 0.22f / Mathf.Pow(rk, 1.5f) * (float)o.spin) * Mathf.Rad2Deg * 0.6f);   // 점선이 궤도를 따라 흐름 (안쪽일수록 빠르게 · 빛점과 같은 방향)
+                var tc = Color.Lerp(bc, Color.white, 0.45f); tc.a = (edgeK ? 0.3f : 0.11f) + bandLit * 0.15f;   // 한 단계 어둡게 · 잔해가 먼저
                 if (trackWave > 0) { float wv = Mathf.Clamp01(1 - Mathf.Abs(k / 4f - (1 - trackWave) * 1.25f) * 3.2f); if (wv > 0) { tc = Color.Lerp(tc, new Color(1f, 0.87f, 0.58f, 0.9f), wv); } }   // 고비 — 금빛이 안쪽 궤도선에서 바깥으로 지나간다
                 tracks[k].color = tc;
             }
@@ -78,8 +79,8 @@ namespace SalvageRun.Orbit
                 float a = dotPhase[i] + t * 0.22f / Mathf.Pow(rk, 1.5f) * (float)o.spin;
                 var dv = trackDots[i]; dv.transform.position = new Vector3(Mathf.Cos(a) * R, Mathf.Sin(a) * R * tilt, 0);
                 dv.sortingOrder = Mathf.Sin(a) < 0 ? 3 : 6;
-                var dc = Color.Lerp(bc, Color.white, 0.7f); dc.a = 0.55f + 0.25f * Mathf.Sin(t * 3 + i); dv.color = dc;
-                dv.transform.localScale = Vector3.one * (k == 0 || k == 4 ? 0.2f : 0.14f) / glow.bounds.size.x;
+                var dc = Color.Lerp(bc, Color.white, 0.7f); dc.a = i % 2 == 1 ? 0 : 0.55f + 0.25f * Mathf.Sin(t * 3 + i); dv.color = dc;   // 빛점 절반만 (GPT 손질)
+                dv.transform.localScale = Vector3.one * (k == 0 || k == 4 ? 0.09f : 0.065f) / square.bounds.size.x;   // 네모 빛점
             }
             LegWorld(pi); EndSectorTint();                                                                   // 🚀 항해 연출 (SweepGameVoyage.cs)
         }

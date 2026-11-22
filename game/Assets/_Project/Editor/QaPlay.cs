@@ -143,6 +143,11 @@ namespace SalvageRun.EditorTools
                     var mi = typeof(UxCapture).GetMethod("BillPay", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
                     mi?.Invoke(null, new object[] { g, g.sim.BillLeft }); Log("billpay " + (mi != null)); break;
                 }
+                case "run":   // 시험용 — UxCapture.SetupMid 후 출동 (궤도 · 지구 보기)
+                {
+                    var mi = typeof(UxCapture).GetMethod("SetupMid", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                    mi?.Invoke(null, new object[] { g }); g.hud.Go(); g.autoMode = true; Log("run " + (mi != null)); waitUntil = Now + 2.0; break;
+                }
                 case "seq":   // 연속 촬영 — seq 이름 장수 간격초
                 {
                     seqName = a.Length > 1 ? a[1] : "seq"; seqLeft = (int)F(2, 30); seqGap = F(3, 0.05f); seqI = 0; seqNext = Now; break;

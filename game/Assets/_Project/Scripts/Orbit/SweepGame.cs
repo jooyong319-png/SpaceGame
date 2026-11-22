@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
         readonly List<SpriteRenderer> mineViews = new List<SpriteRenderer>();
         SpriteRenderer earth, ringB, ringF, atmo, rim, band, bandGlow, claw, clawRing, clawWind, holeCore, holeGlow, holeRing, moon, sun, sunCore;
         float t, saveTimer, bandInner = -1, earthR = 120, camBase;
-        Sprite thinRing; readonly SpriteRenderer[] tracks = new SpriteRenderer[5]; readonly SpriteRenderer[] trackDots = new SpriteRenderer[30]; readonly float[] dotPhase = new float[30];
+        Sprite thinRing; readonly SpriteRenderer[] tracks = new SpriteRenderer[5]; readonly Transform[] trackRoot = new Transform[5]; readonly SpriteRenderer[] trackDots = new SpriteRenderer[30]; readonly float[] dotPhase = new float[30];
         public bool aimOn, holdOn;
         bool castPending;
         public Vector2 aimPx;
@@ -151,6 +151,11 @@ namespace SalvageRun.Orbit
             thinRing = Ring(1024, 0.993f); bandGlow.sprite = thinRing;
             for (int k = 0; k < 5; k++) tracks[k] = Make(thinRing, Vector3.zero, 7f, new Color(1, 1, 1, 0), 2);
             for (int i = 0; i < trackDots.Length; i++) { trackDots[i] = Make(glow, Vector3.zero, 0.16f, new Color(1, 1, 1, 0), 3); dotPhase[i] = Random.value * 6.283f; }
+            // ⋯ 11-22 사장님 「점선이 나은 듯 · 돌아가는 느낌」 — 궤도선 = 점선 (부모가 타원으로 누르고 자식이 돌아 점선이 궤도를 따라 흐름) · 대기 = 얇은 점선 테 · 빛점 = 네모
+            var dashRing = ShapeRing(1024, 0.993f, 1f, 1, 96); bandGlow.sprite = dashRing;
+            for (int k = 0; k < 5; k++) { trackRoot[k] = new GameObject("Track" + k).transform; trackRoot[k].SetParent(transform, false); tracks[k].sprite = dashRing; tracks[k].transform.SetParent(trackRoot[k], false); tracks[k].transform.localPosition = Vector3.zero; tracks[k].transform.localScale = Vector3.one; }
+            atmo.sprite = ShapeRing(512, 0.70f, 0.716f, 1, 64);
+            foreach (var d in trackDots) d.sprite = square;
             claw = Make(droneArt, Vector3.zero, 0.5f, Color.white, 70);
             shipView = Make(droneArt, Vector3.zero, 0.62f, new Color(1f, 0.9f, 0.7f), 72);            // 🚀 청소선 — 궤도 바깥에서 조준 쪽으로
             shipFlame = Make(glow, Vector3.zero, 0.5f, new Color(1f, 0.6f, 0.25f, 0.6f), 71);

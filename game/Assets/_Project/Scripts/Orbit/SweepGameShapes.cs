@@ -99,6 +99,24 @@ namespace SalvageRun.Orbit
             return s;
         }
 
+        /// <summary>점선 고리 · 다각형 고리 (11-22 사장님 「원형 다 · 점선이 나은 듯」 · mode 1 점선 · 2 다각형 · n = 점선 수 · 변 수)</summary>
+        public static Sprite ShapeRing(int size, float inner, float outer, int mode, int n)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            float c = (size - 1) * 0.5f, R = size * 0.5f, seg = 6.2832f / n;
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
+            {
+                float dx = x - c, dy = y - c, r = Mathf.Sqrt(dx * dx + dy * dy) / R, th = Mathf.Atan2(dy, dx) + 3.1416f;
+                if (mode == 2) { float k = Mathf.Repeat(th, seg) - seg / 2; r = r * Mathf.Cos(k) / Mathf.Cos(seg / 2); }   // 다각형 거리
+                float a = Mathf.Min(Mathf.Clamp01((outer - r) * size * 0.5f), Mathf.Clamp01((r - inner) * size * 0.5f));
+                if (mode == 1 && Mathf.Repeat(th / 6.2832f * n, 1f) > 0.5f) a = 0;   // 점선
+                px[y * size + x] = new Color32(255, 255, 255, (byte)(255 * a));
+            }
+            tex.SetPixels32(px); tex.Apply();
+            var s = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size); s.hideFlags = HideFlags.HideAndDontSave;
+            return s;
+        }
         public static Sprite Ring(int size, float inner)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
