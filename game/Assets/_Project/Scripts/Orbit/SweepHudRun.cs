@@ -435,13 +435,6 @@ namespace SalvageRun.Orbit
             Frame(r, Color.Lerp(new Color(0.16f, 0.26f, 0.2f), new Color(1f, 0.76f, 0.35f), glow), 1); GUI.color = Color.white;
         }
 
-        static string SecName(NewsDef nn)
-        {
-            var keys = nn.up ?? nn.down; var names = new List<string>();
-            foreach (var k in keys) { bool found = false; foreach (var d in Market.Defs) if (d.id == k) { names.Add(d.name); found = true; break; } if (!found) names.Add(k); }
-            return string.Join(", ", names);
-        }
-
         /// <summary>🛡 방어막 관문을 겨누면 조준점에 자물쇠 · 「피해 없음」 (푸른 조준점은 SweepGame.DrawTools)</summary>
         void ShieldAimTag()
         {

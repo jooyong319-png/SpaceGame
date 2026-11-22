@@ -6,11 +6,8 @@ namespace SalvageRun.Orbit.Sim
     // 💰 돈 — 대출 · 무한 궤도 · 증권 · 즉석 복권 · 로또 · 1면 · 부품 가게 (09-28 나눔)
     public sealed partial class SweepSim
     {
-        // ── 대출 (연체 대신) — 언제든 받을 수 있다. 받은 돈 × 배수를 판 수입에서 조금씩 갚는다
-        public static double LoanMult = 3;
-        /// <summary>새 대출에는 LoanMult를 적용하고 직접 상환에는 추가 배수를 붙이지 않는다.</summary>
-        public double LoanMultNow => LoanMult;                               // 💳 11-08 「전으로」 — 금니 · 상환 조절은 다시 자동 상환 몫을 줄인다 (CutRate)
         public double RepayK => 1;
+        public double DebtLeft => Math.Max(0, S.debt);
         // ∞ 11-08 사장님 「무한 궤도는 끝나는 게 없다 · 청구서라도 계속」 — 3판마다 케슬러 유지비 · 층마다 ×1.1 · 못 내면 그 층에서 끝 (값 임시)
         public const int EndEvery = 3; public const double EndGrow = 1.1;   // 11-08 사장님 「1.3배는 과하다 · 1.1배로」
         public double EndBillAmount => Math.Ceiling(Math.Max(10, S.endBill) * Math.Pow(EndGrow, Math.Max(0, M.depth - S.endD0)));
@@ -21,170 +18,24 @@ namespace SalvageRun.Orbit.Sim
             M.won = false; M.endless = true; if (M.depth < 1) M.depth = 1; if (M.bestDepth < M.depth) M.bestDepth = M.depth;
             EndBillStart();
             S.orbit = MaxOrbit; RollContract(); Preview();
-            AddNews(null, Loc.T("무한 궤도 개장 — 청소선, 끝없는 궤도로"), Loc.T("빚은 끝났다. 이제 누가 더 깊이 내려가는지만 남았다."));
         }
         void CheckClean() { if (!M.endless && S.bill >= Bills.Length && S.debt <= 0.5 && CampaignWorkComplete) {   // ∞ 무한 궤도엔 청산이 없다 (09-25 헤드리스 테스트가 잡음 — 다음 판이 청산 출동이 되어 엔딩이 또 떴다)
             S.debt = 0; M.cleanReady = true; } }   // 청구서도 빚도 다 갚아야 청산 출동
-        // 대출은 회사마다 세 번, 청구서 금액만큼 빌린다. 빚은 판 수입에서도 상환한다.
-        public const int LoanLimit = 3;                                         // 11-19 사장님 「대출도 3번까지」 — 회사별 대출 한도.
-        public int LoansLeft => Math.Max(0, LoanLimit - S.loanN);
-        /// <summary>🧾 11-19 이 회사에서 받은 대출 수 (대출 n/3)</summary>
-        public int LoansUsed => Math.Min(LoanLimit, S.loanN);
-        /// <summary>🧾 11-19 대출금 잔액 — 판 벌이에서 CutRate 만큼 떼어 갚는다 (기한에 남은 할부를 대출이 대신 갚음 · 대출 × LoanMult)</summary>
-        public double DebtLeft => Math.Max(0, S.debt);
-        // 11-08 사장님 「첫 회사는 무조건 청산」 — 첫 회사는 연체해도 출동하고 청구서가 줄어든다.
-        public double LoanCap => M.cleanReady || S.bill >= Bills.Length - 1 || LoansLeft <= 0 ? 0 :   // 💳 11-08 사장님 「대출 전으로」 — 마지막 할부(완납)엔 대출이 안 된다
-             Math.Max(0, Math.Floor(BillLeft * (1 + 0.2 * Up(7))));   // 🧾 11-19 한도 = 지금 할부 남은 금액 (같은 할부에 거듭 빌리는 건 3번 한도가 막는다 · 전: − 남은 원금 → 일부 납부 뒤 남은 금액이 원금만큼 모자라 파산)
         /// <summary>📒 10-17 사장님 「경제 밸런스 설계안」 디버그 로그 — 판과 판 사이에 나간 돈 (저장 안 함 · playlog 가 쓰고 비운다)</summary>
         public class RunSpend { public double bill, route, skill, loan, repay, shop, luck, stockBuy, stockSell; public readonly List<string> bought = new List<string>(); public int lastOrbit = -1, orbitRun; }
         public readonly RunSpend Spend = new RunSpend();
 
-        public bool TakeLoan(double amt)
-        {
-            amt = Math.Min(Math.Ceiling(amt), LoanCap);
-            if (amt <= 0) return false;
-            S.loanN++;
-            Spend.loan += amt;
-            S.cash += amt; S.debt += amt * LoanMultNow; M.loans++; LogLoan(0, amt); Audit("loan", amt);
-            return true;
-        }
-        void LogLoan(int kind, double amt)
-        {
-            if (S.loanLog == null) S.loanLog = new List<LoanRec>();
-            S.loanLog.Add(new LoanRec { kind = kind, amt = amt, run = S.runs });
-            if (S.loanLog.Count > 30) S.loanLog.RemoveAt(0);
-        }
         // 주식과 복권 매매는 꺼 두고 옛 저장의 정산만 처리한다.
         // 주식 칸 여덟은 저장 칸 번호가 밀리지 않게 자리만 남기고 늘 Retired
         public static readonly HashSet<string> StockNodes = new HashSet<string> { "a_open", "a_auto", "a_read", "a_ins", "a_big", "q_insider", "q_front", "x_eco_route" };
         /// <summary>옛 저장 — 들고 있던 주식 · 걸어 둔 레버리지는 수수료 없이 돈으로 (게임을 켤 때 한 번)</summary>
         public void CloseStocks() => Market.LegacyRefund(S);
 
-        // 🎟 즉석 복권 · 🎱 궤도 로또 (09-23 사장님 「복권 두 가지 다」) — 게임 안 돈만
-        readonly Random luck = new Random();                              // 게임 난수와 따로 — 봇 영향 없음
-        // 🎟 10-06 개편 (사장님 「상품 개수를 늘리고 1등을 판 벌이 기준으로」 · 시안 Kd11dtfKUykpWiS1P8TLdz)
-        //    창 9칸(3×3) · 같은 그림 3개 = 당첨 · 1~8등 · 상품은 판 벌이(평균 판 수입) 기준.
-        //    장수 제한 없음 — 한 판 안에서 살수록 표값 ×1.3 (출동하면 원래대로). 돈 기대값 ≈ 표값의 0.73 + 물건.
-        public static readonly string[] ScratchSym = { Loc.T("황금 금고"), Loc.T("금고"), Loc.T("부품"), Loc.T("오르브"), Loc.T("로켓"), Loc.T("위성"), Loc.T("연료통"), Loc.T("고철") };   // 1등 → 8등
-        public static readonly double[] ScratchOdds = { 0.002, 0.008, 0.02, 0.025, 0.035, 0.045, 0.065, 0.10 };   // 등수별 당첨 확률의 합은 30%.
-        public static readonly double[] ScratchK = { 3, 1, 0, 0.5, 0.25, 0, 0, 0.1 };   // 복권 현금 상품은 판 수입에 이 배수를 적용한다.
-        public const int ScratchCells = 9;
-        public static string RankName(int n) => Loc.En ? n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th") : n + "등";   // 🌐 1등 · 1st
-        public double ScratchBase => Math.Max(10, Math.Round(ShopBase * 0.15 / 10) * 10);   // 첫 장 = 판 벌이의 15%
-        public const double ScratchGrow = 1.3;                                    // 장마다 오르는 배수 (10-06 사장님 「표값 내려가는 건 빼자」)
-        public const int ScratchStar = 8;                                         // ★ 와일드 별 — 칸 번호 (등수 그림 0~7 뒤)
-        int ScratchPaidN => S.scratchRun == S.runs ? S.scratchN : 0;               // 이번 판에 돈 내고 산 장수
-        int ScratchFreeUsed => S.scratchRun == S.runs ? S.scratchFree : 0;
-        static double RoundPrice(double v) => v < 100 ? Math.Round(v) : Math.Round(v / 10) * 10;   // 작은 값은 1 단위 — 10 단위면 초반 ×1.3 이 안 보였다
-        public double ScratchPrice => Math.Max(10, RoundPrice(ScratchBase * Math.Pow(ScratchGrow, ScratchPaidN)));
-        public int ScratchLeft => S.freeTix + (Lv("l_free") > 0 ? Math.Max(0, 2 - ScratchFreeUsed) : 0);   // 공짜로 긁을 수 있는 장수 (돈 내고는 제한 없음)
-        public double ScratchCost => ScratchLeft > 0 ? 0 : ScratchPrice;
-        public double ScratchMoney(int tier) => Math.Round(ShopBase * ScratchK[tier] * (Lv("l_jack") > 0 && tier <= 1 ? 2 : 1));   // 잭팟 — 1 · 2등만 ×3
-        public void DebugScratchWin(int w) => S.scratchPend = w;                     // 시험용 — 이 등수로 받기
-        public string ScratchText;                                               // 받은 것 한 줄 (화면에 띄운다)
-        /// <summary>한 장 산다 — 돌려주는 값 = 9칸의 그림 (등수 번호 0~7 · null = 못 삼). win = 당첨 등수 (0 = 1등 · -1 꽝)</summary>
-        // 🎟 10-16 사장님 「계속 공짜로 넘길 수 있게 · 원하는 미리보기 칸이 나오면 사는 거야 · 자유를 주는 거」
-        // 다음 표를 미리 만들어 두고(등수 · 9칸이 이미 정해짐) 칸 하나(투시경이면 둘)를 보여 준다. 사면 바로 그 표 (10-18 넘기기 단추 뺌)
-        int[] nextCells, nextPeek; int nextWin = -1;
-        public int[] NextCells { get { if (nextCells == null) RollNext(); return nextCells; } }
-        public int[] NextPeek { get { if (nextCells == null) RollNext(); return nextPeek; } }
-        void RollNext()
-        {
-            nextCells = MakeTicket(out nextWin);
-            int n = Lv("l_more") > 0 ? 2 : 1; var idx = new List<int>();
-            while (idx.Count < n) { int c = luck.Next(ScratchCells); if (!idx.Contains(c)) idx.Add(c); }
-            nextPeek = idx.ToArray();
-        }
-        public int[] ScratchBuy(out int win, bool paid = false)
-        {
-            win = -1;
-            if (!paid && ScratchLeft <= 0 || S.cash < ScratchCost) return null;   // 무료 복권 횟수가 없거나 현금이 모자라면 뽑지 않는다.
-            double cost = ScratchCost;
-            if (S.scratchRun != S.runs) { S.scratchRun = S.runs; S.scratchN = 0; S.scratchFree = 0; }
-            if (S.freeTix > 0) S.freeTix--;                                    // 공짜 표부터 — 값은 안 오른다
-            else if (Lv("l_free") > 0 && S.scratchFree < 2) S.scratchFree++;
-            else S.scratchN++;
-            S.cash -= cost; Spend.luck += cost;
-            Audit("scratch_ticket", -cost, cost == 0 ? "free" : "paid");
-            if (nextCells == null) RollNext();
-            var cells0 = nextCells; win = nextWin; S.scratchPend = win; nextCells = null;   // 보던 표를 그대로 산다 · 다음 표는 새로
-            return cells0;
-        }
-        int[] MakeTicket(out int win)
-        {
-            win = -1;
-            double u = luck.NextDouble() / (1 + 0.3 * Lv("l_luck")), acc = 0;    // 행운의 긁개 — 단계마다 +30% (10-06 · 등수가 늘어 +50% 는 과했다)
-            for (int k = 0; k < ScratchOdds.Length; k++) { acc += ScratchOdds[k]; if (u < acc) { win = k; break; } }
-            // 9칸 — 당첨 그림 셋 + 나머지는 같은 그림이 둘까지만 (다른 셋이 생기지 않게)
-            // ★ 와일드 별 — 있으면 당첨 셋 중 하나가 별이 되고, 나머지는 한 장씩만 (둘 + 별이 뜻밖의 당첨이 되지 않게)
-            bool star = Lv("l_wild") > 0 && luck.NextDouble() < 0.08;
-            int cap = star ? 1 : 2;
-            var cells = new List<int>(); var cnt = new int[ScratchSym.Length];
-            if (win >= 0) { cells.Add(win); cells.Add(win); cells.Add(star ? ScratchStar : win); cnt[win] = 99; }
-            else if (star) cells.Add(ScratchStar);
-            while (cells.Count < ScratchCells) { int c = luck.Next(ScratchSym.Length); if (cnt[c] >= cap) continue; cnt[c]++; cells.Add(c); }
-            for (int i = cells.Count - 1; i > 0; i--) { int j = luck.Next(i + 1); (cells[i], cells[j]) = (cells[j], cells[i]); }
-            return cells.ToArray();
-        }
-        /// <summary>다 긁으면 받는다 — 돌려주는 값 = 받은 돈 (돈 아닌 것은 ScratchText 로)</summary>
-        public double ScratchClaim()
-        {
-            int w = S.scratchPend; S.scratchPend = -2; ScratchText = null;
-            if (w < 0)
-            {
-                Audit("scratch_result", 0, "miss");   // ↺ 다시 긁기 — 꽝이면 25% 로 공짜 표
-                if (Lv("l_again") > 0 && luck.NextDouble() < 0.25) { S.freeTix++; ScratchText = Loc.T("꽝 · 다시 긁기! 공짜 표 1장"); }
-                return 0;
-            }
-            double got = ScratchMoney(w), R0 = ShopBase;
-            string head = RankName(w + 1) + " · " + ScratchSym[w] + Loc.T(" 셋");   // 10-22 긴 줄표 빼기 (게임 문구 규칙)
-            switch (w)
-            {
-                case 0: ScratchText = head + " · +" + Math.Round(got) + " · " + FreePart(); break;
-                case 2: ScratchText = head + " · " + FreePart(); break;
-                case 5: if (S.nDmg < 30) { S.nDmg = 30; ScratchText = head + Loc.T(" · 다음 판 화력 +30%"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 오르브로 +") + got; } break;   // 겹치지 않는다
-                case 6: if (S.nFuel < 10) { S.nFuel = 10; ScratchText = head + Loc.T(" · 다음 판 연료 +10초"); } else { got = Math.Round(R0 * 0.3); ScratchText = head + Loc.T(" · 이미 걸려 있어 오르브로 +") + got; } break;
-                default: ScratchText = head + " · +" + Math.Round(got); break;
-            }
-            if (w <= 1 && Lv("l_jack") > 0) ScratchText += Loc.T(" · 잭팟!");
-            got = Math.Round(got); S.cash += got; Audit("scratch_result", got, "rank=" + (w + 1));
-            return got;
-        }
-        string FreePart()
-        {   // 공짜 부품 장비 하나 (다섯 칸 중 판마다 돌아가며)
-            GearReward(0, GearPartFirst + (int)(((long)gearStartSeed + S.runs * 7L) % 5), "gear_scratch");
-            return Loc.T("부품") + Loc.T(" 무료");
-        }
-
-        public double LottoPrice => Math.Max(20, Math.Round(BillAmount * 0.03));
-        public bool LottoBuy(int a, int b, int c)
-        {
-            if (S.lotto.Count >= 3 || S.cash < LottoPrice || a == b || b == c || a == c) return false;
-            S.cash -= LottoPrice; Spend.luck += LottoPrice; Audit("legacy_ticket",-LottoPrice);
-            S.lotto.Add(new LottoTicket { a = a, b = b, c = c, round = S.lottoRound, price = LottoPrice });
-            return true;
-        }
-        /// <summary>출동 종료 시 옛 저장에 남은 로또 표의 값만 돌려준다.</summary>
-        void LottoDraw()
-        {
-            if (S.lotto.Count == 0) return;
-            foreach (var t in S.lotto) { S.cash += t.price; Audit("legacy_ticket_refund",t.price); }
-            S.lotto.Clear();
-        }
-
-        public bool LoanAndPay()
-        {
-            if (S.cash >= BillAmount) return PayBill();
-            double need = BillAmount - S.cash;
-            if (need > LoanCap) return false;
-            TakeLoan(need);
-            return PayBill();
-        }
         public bool RepayDebt()
         {
             double p = Math.Min(S.cash, Math.Ceiling(S.debt / RepayK));   // 상환 할인 — 낸 돈 × RepayK 만큼 빚이 준다
             if (p <= 0) return false;
-            S.cash -= p; S.debt = Math.Max(0, S.debt - p * RepayK); LogLoan(2, p * RepayK); Spend.repay += p; Audit("debt_payment", -p);
+            S.cash -= p; S.debt = Math.Max(0, S.debt - p * RepayK); Spend.repay += p; Audit("debt_payment", -p);
             CheckClean();
             return true;
         }
@@ -247,20 +98,6 @@ namespace SalvageRun.Orbit.Sim
             int got = S.offer[k];
             var item = GearCreate(GearPartFirst + Parts.Defs[got].slot, Parts.Defs[got].rar);   // 고른 부품은 장비로 받는다
             item.template = got; GearReceive(item); Audit("gear_offer"); S.offer.Clear(); OpenSalvage(); return true;
-        }
-        /// <summary>★ 1면 조작 — 옛 저장에 남은 고르기만 (11-09 증권 속보는 뺐다 · 신문 기사로만 나간다)</summary>
-        public void PickFront(int k)
-        {
-            int id = k == 0 ? S.front1 : S.front2; S.front1 = S.front2 = -1;
-            if (id < 0) return;
-            S.frontPick = id;                                                 // 📰 내일 1면 확정 — 다음 출동을 시작할 때 발행
-        }
-        void PublishFront()
-        {
-            int id = S.frontPick; S.frontPick = -1;
-            if (id < 0 || id >= Market.NewsBook.Length) return;
-            var nd = Market.NewsBook[id]; string h = nd.head.Replace(Loc.T("[소문] "), "");
-            AddNews(null, Loc.T("오늘 1면 · ") + h, Loc.T("궤도일보 1면. (편집장은 청소선에서 온 제보라고만 했다)"));
         }
         // 🔩 가게 v2 (09-24 사장님 24번 「너무 비싸기만 하다 · 판마다 바뀌고 · 돈으로 바꾸고 · 가격 다양하게」)
         public double ShopBase => Math.Max(80, Math.Round((S.runAvg > 0 ? S.runAvg : 0) / 10) * 10);   // 💰 09-26 사장님 「전설이 너무 싸」 — 청구서가 아니라 한 판 벌이에 묶는다
@@ -334,20 +171,13 @@ namespace SalvageRun.Orbit.Sim
             SetBillLeft(left - amt);
             return true;
         }
-        /// <summary>🧾 11-19 기한까지 남은 출동 판 수 (납부일이면 0)</summary>
-        public int BillRunsLeft => S.bill >= Bills.Length || S.overdue ? 0 : Math.Max(0, S.billDue);
         /// <summary>🧾 11-19 최근 판 벌이 평균 (최근 6판 · 없으면 판 벌이 평균)</summary>
         public double RecentEarn { get { if (S.runEarn == null || S.runEarn.Count == 0) return Math.Max(0, S.runAvg); double t = 0; foreach (var e in S.runEarn) t += e; return t / S.runEarn.Count; } }
-        /// <summary>🧾 11-19 가진 돈까지 센 예상 (음수면 모자람)</summary>
-        public double BillForecastCash => S.bill >= Bills.Length || M.cleanReady ? 0 : S.cash + BillEarnAhead - BillLeft;
-        /// <summary>🧾 기한까지 남은 판에 벌 돈 어림 = 최근 판 벌이 × 남은 판 (화면 「모자람 예상」 · 봇 장비 강화 남김 돈 공용)</summary>
-        public double BillEarnAhead => RecentEarn * BillRunsLeft;
         public static double[] BillK = { 1, 1, 1, 1, 1, 1 };   // 현재 할부 여섯 장의 금액 배수.
         public static double BotEarn = 1;                                    // 🤖 봇 전용 — 사장님만큼 연쇄를 못 터뜨리니 벌이를 곱해 준다 (게임에선 늘 1)
         public const double BillMul = 5.1;                                   // 청구서 금액의 공통 배수.
         void ApplyPerm() { foreach (var kid in M.perm) if (NodeIx.TryGetValue(kid, out int ki) && S.lv[ki] < Nodes[ki].max) S.lv[ki] = Nodes[ki].max; if (S.lv[NodeIx["w_hub"]] < 1) S.lv[NodeIx["w_hub"]] = 1; GrantMainGun(); }   // ⚔ 무기고는 사지 않는다 — 처음부터 열려 있다 (09-26 사장님 「왜 필요한지 모르겠음」)
-        public bool CanBankrupt => S.endFail || !M.cleanReady && S.bill < Bills.Length && (S.bill >= 1 || S.overdue);   // 첫 할부 납부 뒤 파산할 수 있고 무한 궤도 유지비 실패도 포함한다.
-        public int Unread { get { int n = 0; foreach (var it in M.news) if (!it.read) n++; return n; } }
+        public bool CanBankrupt => R.over && !M.won && !M.careerOpen;   // 첫 할부 납부 뒤 파산할 수 있고 무한 궤도 유지비 실패도 포함한다.
         public const int JunkCapMax = 1000, JunkMin = 24;                     // 맵이 넓어져도 화면 잔해는 1000개를 넘지 않는다.
         public int JunkCap { get { MapCalc(); return mapN; } }                  // 🗺 이 맵에 떠 있을 잔해 수 = 행성 밀도 × 넓이 (지구 새 게임 33 · 지구 끝 772 · 먼 행성 끝 1000)
         static readonly int[] OldJunkByBill = { 90, 110, 130, 150, 175, 200, 230, 260, 260 };   // 11-12까지 잔해 수 — 이제 벌이 기준(MapCalc)에만 쓴다

@@ -117,6 +117,33 @@ namespace SalvageRun.Orbit
                             SkFill(nd.link[i], on ? SkLinkOn : SkLinkOff);
                         }
             foreach (var nd in tr.nodes) SkChip(nd, modal, inArea);
+            var tipC = skTipCard ?? (TestSkillsTip ? skSel : null);   // 에디터 촬영은 마우스가 없어 고른 칸으로
+            if ((inArea || TestSkillsTip) && tipC != null && skCardScr.TryGetValue(tipC, out var tipR)) SkChipTip(tipC, tipR, area);
+        }
+        /// <summary>마우스 올린 칸 옆 작은 설명 (11-23 사장님 「찍으면서 뭔지 모르겠더라」) — 이름 · 단계 · 효과 · 가격 또는 잠긴 이유</summary>
+        public bool TestSkillsTip;   // 에디터 촬영용
+        void SkChipTip(Card c, Rect cr, Rect area)
+        {
+            const float w = 280, pad = 10, bw = w - pad * 2;
+            int n = SkBuyNode(c); var st = SkCardSt(c, n);
+            int dn = n >= 0 ? n : c.nodes.Count > 0 ? c.nodes[0] : -1;
+            string nm = SkTitle(c);
+            if (c.Multi && dn >= 0 && SkNodeName(dn) != nm) nm += " · " + SkNodeName(dn);
+            string lvs = dn >= 0 ? "Lv " + sim.S.lv[dn] + "/" + SweepSim.Nodes[dn].max : "";
+            string head = "<size=14><b>" + Col(HInk, SkEllip(nm, 14, bw - 60, true)) + "</b></size>" + (lvs.Length > 0 ? "  <size=12>" + Col(HDim, lvs) + "</size>" : "");
+            string fx = SkFxBody(c, n, bw, 4);
+            int fl = string.IsNullOrEmpty(fx) ? 0 : fx.Split('\n').Length;
+            string right = st == CSt.Done ? Col(HTeal, Loc.T("완료")) : st == CSt.Buy ? Col(HAmber, KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브")) : st == CSt.Cash ? Col(HDim, Loc.T("돈 부족") + " · " + KNum.ShortDec(sim.TileCost(n)) + " " + Loc.T("오르브")) : Col(HAmber, SkWhy(c, st, n));
+            float h = pad + 20 + (fl > 0 ? 4 + fl * 19 : 0) + 6 + 20 + pad;
+            float x = cr.xMax + 8 + w <= area.xMax ? cr.xMax + 8 : cr.x - 8 - w;
+            float y = Mathf.Clamp(cr.y, area.y, area.yMax - h);
+            var r = new Rect(x, y, w, h);
+            SkFill(r, SkPanel); Frame(r, SkLine, 1);
+            float ty = r.y + pad;
+            Lbl(new Rect(r.x + pad, ty, bw, 20), head, skL); ty += 24;
+            if (fl > 0) { for (int i = 0; i < fl; i++) Lbl(new Rect(r.x + pad, ty + i * 19, bw, 20), "<size=14>" + Col("c8d0dc", fx.Split('\n')[i]) + "</size>", skL); ty += fl * 19; }
+            SkFill(new Rect(r.x + pad, ty + 3, bw, 1), SkLine); ty += 6;
+            Lbl(new Rect(r.x + pad, ty, bw, 20), Fit("<size=13>" + right + "</size>", 13, bw, skL, 10), skL);
         }
         /// <summary>부모 a → 자식 b 선 조각 — 붙은 열은 자식 앞 틈에서 한 번 꺾고 · 열을 건너면 가운데 칸을 피해 빈 높이로 돌아간다</summary>
         void SkRoute(SkTreeLay tr, SkTNode a, SkTNode b, int pi)
@@ -206,6 +233,7 @@ namespace SalvageRun.Orbit
         void SkInfoBand(Rect r)
         {
             SkFill(new Rect(r.x, r.y, r.width, 1), SkLine);
+            if (guideT > 0 && guideMsg != null && guideRoom != 4) return;   // 초록 안내 띠가 이 자리에 뜬다 · 아래 글이 비쳐 겹쳐 보였다 (11-23)
             var c = skTipCard ?? skSel;
             float y = r.y + 9;
             if (c == null) { Lbl(new Rect(r.x + 6, y, r.width - 12, 20), "<size=13>" + Col(HDim, Loc.T("누르면 1단계 구매")) + "</size>", skL); return; }

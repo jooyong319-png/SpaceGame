@@ -45,7 +45,7 @@ namespace SalvageRun.Orbit
             {
                 skKeyMode = true;
                 if (skFocus == 0) { skFocus = 1; if (skSel == null) skSel = SkFirstChip(); }
-                else if (skFocus == 2) SkLaunch(sim.S.overdue && !sim.M.cleanReady);
+                else if (skFocus == 2) Go();
                 else if (skSel != null) SkTryBuy(skSel, SkBuyNode(skSel), true);
                 else skSel = SkFirstChip();
             }

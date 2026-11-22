@@ -4,14 +4,13 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🎁 스테이지 보상 · 🧳 떠돌이 상인 (사장님 「스테이지 클리어 보상 · 가게는 가끔 오는 느낌」 10-10 · 시안 6JmkYLEm5bQUdzWostYE4N)
+    /// 🎁 스테이지 보상 (사장님 「스테이지 클리어 보상 · 가게는 가끔 오는 느낌」 10-10 · 시안 6JmkYLEm5bQUdzWostYE4N)
     /// 청구서 한 장을 갚으면 부품 셋(서로 다른 칸 · 등급은 카드마다 따로) 중 하나를 고른다. 관문을 깬 스테이지는 금빛 · 한 구간 위 확률.
-    /// 가게는 떠돌이 상인이 온 날만 열림 — 청구서 두 장마다 · 납부 다음 판이 끝나면 도착해 정비 화면 두 번 머문다 (SweepSim.Shop.cs).
     /// </summary>
     public partial class SweepHud
     {
         float offerSeen = -1; int offerHover = -1;
-        bool OfferUp => sim.S.offer != null && sim.S.offer.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !hireOpen && !loanOpen && !lottoOpen && !newsOpen && !settingsOpen;
+        bool OfferUp => sim.S.offer != null && sim.S.offer.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && !hireOpen && !settingsOpen;
         public void TestOffer(bool gold) { sim.S.gateStage = gold; sim.DebugRollOffer(); offerSeen = Time.unscaledTime - 1; }   // 에디터 시험용
 
         void OfferWin()
@@ -93,21 +92,6 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white; GUI.matrix = ofM;
         }
 
-        // 🧳 떠돌이 상인 — 조종실 위 띠 · 창에 붙은 상인 배 · 상인에게 가기
-        static Texture2D tugTex;
-        void MerchantCockpit()
-        {
-            if (!sim.ShopOpen || !sim.S.merchant || flow != 2 || OfferUp) return;   // 상인 오는 날만
-            ResTex(ref tugTex, "event/ev_tug");
-            float t = Time.unscaledTime, bob = reduceMotion ? 0 : Mathf.Sin(t * 1.6f) * 3;
-            if (tugTex != null) GUI.DrawTexture(new Rect(ox + 560, 178 + bob, 112, 112 * tugTex.height / (float)tugTex.width), tugTex, ScaleMode.ScaleToFit);
-            var band = new Rect(ox + 190, 50, 270, 40);   // 출동 기록 화면 · 키링(ox+490) 사이
-            GUI.color = new Color(0.16f, 0.09f, 0.04f, 0.94f); GUI.DrawTexture(band, white); Frame(band, new Color(1f, 0.75f, 0.35f), 2); GUI.color = Color.white;
-            Lbl(new Rect(band.x, band.y, band.width, 24), Fit("<color=#ffdf95>" + Loc.T("떠돌이 상인 도착") + "</color>", 15, band.width - 10, center, 10), center);
-            Lbl(new Rect(band.x, band.y + 20, band.width, 18), Fit("<color=#e8c9a0>" + (sim.S.merchantStay >= 2 ? string.Format(Loc.T("{0}판 뒤 출항"), sim.S.merchantStay) : Loc.T("다음 출동 때 출항")) + "</color>", 11, band.width - 10, center, 8), center);
-            var b = new Rect(ox + 360, 292, 170, 34); float p = 0.5f + 0.5f * Mathf.Sin(t * 4);
-            GUI.color = new Color(0.27f, 0.16f, 0.05f, 0.95f); GUI.DrawTexture(b, white); Frame(b, new Color(1f, 0.78f, 0.4f, 0.6f + 0.4f * p), 2); GUI.color = Color.white;
-            if (Bt(b, Fit("<color=#ffdf95>" + Loc.T("상인에게 가기 ▸") + "</color>", 14, b.width - 10, center, 9), center)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
-        }
+
     }
 }

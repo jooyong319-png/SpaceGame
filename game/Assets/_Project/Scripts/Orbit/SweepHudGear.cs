@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
                 case 1: GForgeEnhance(body, block); break;
                 case 2: GForgeReforge(body, block); break;
                 case 3: GForgeFuse(body, block); break;
-                case 4: GBoxPanel(body, sim.ShopOpen, block); break;
+                case 4: GBoxPanel(body, block); break;
                 case 6: GFull(body, block); break;
                 default: GInventory(body, block); break;
             }
@@ -96,14 +96,14 @@ namespace SalvageRun.Orbit
             if (Btn(Col(gearMode == 0 ? HGold : HInk, Loc.T("보관함")), false, gearMode == 0)) GSetMode(0);
             if (GearWorkshop)
             {
-                for (int m = 1; m <= 4; m++) if (Btn(Col(gearMode == m ? HGold : HInk, Loc.T(GModeKo[m])) + (m == 4 && sim.ShopOpen && !sim.S.gearMerchantUsed ? "  " + Col(HAmber, Loc.T("특가")) : ""), false, gearMode == m)) GSetMode(m);
+                for (int m = 1; m <= 4; m++) if (Btn(Col(gearMode == m ? HGold : HInk, Loc.T(GModeKo[m])), false, gearMode == m)) GSetMode(m);
             }
             else Lbl(new Rect(x + 4, r.y, 360, r.height), Col(GDim, Loc.T("강화 · 합성 · 보급 상자")) + "  " + Col(HAmber, string.Format(Loc.T("{0}에서 열림"), SweepSim.ZoneName[2])), skLM);
-            bool due = sim.S.overdue && !sim.M.cleanReady;
+
             var gr = new Rect(r.xMax - 140, r.y, 140, r.height); bool gh = !modal && gr.Contains(Mp);
             SkRect(gr, gh ? new Color(0.12f, 0.18f, 0.27f) : SkTabBg, gh ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f), 1);
-            Lbl(gr, "<size=15><b>" + Col(HInk, (due ? Loc.T("납부 먼저") : sim.M.cleanReady ? Loc.T("청산") : Loc.T("출동")) + " ▸") + "</b></size>", skC);
-            if (!modal && Bt(gr, GUIContent.none, GUIStyle.none)) { gearOpen = false; SkLaunch(due); }
+            Lbl(gr, "<size=15><b>" + Col(HInk, (sim.M.cleanReady ? Loc.T("청산") : Loc.T("출동")) + " ▸") + "</b></size>", skC);
+            if (!modal && Bt(gr, GUIContent.none, GUIStyle.none)) { gearOpen = false; Go(); }
         }
         void GSetMode(int m)
         {

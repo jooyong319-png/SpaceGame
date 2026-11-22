@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
@@ -317,13 +317,10 @@ namespace SalvageRun.Orbit
                     case SwEv.EventGo: hud.EventGo(e.k, e.x, e.y, e.v, e.text); hud.SawEvent(e.k); break;   // 발생 — 실선 표적 · 이름표
                     case SwEv.EvAt: hud.EventAt(e.x, e.y, e.v, e.text); break;
                     case SwEv.Mark: hud.MarkAt(e.x, e.y, e.v, e.k == 1 ? new Color(1f, 0.81f, 0.43f) : new Color(1f, 0.36f, 0.31f), e.text); OrbitSfx.Play("grab", 0.9f); break;
-                    case SwEv.Collector: hud.Banner(e.text, -2, 3f); CollectorShip(); OrbitSfx.Play("warn", 1f); break;
                     case SwEv.RunEnd: Save(); hud.OnRunEnd(); PlayLog(); break;
-                    case SwEv.Overdue: OrbitSfx.Play("warn", 1f); hud.RadioOverdue(sim.S.bill); break;
                     case SwEv.Act: hud.ShowAct((int)e.v, e.text); flash = Mathf.Max(flash, 0.8f); shake = Mathf.Max(shake, 0.25f); OrbitSfx.Play("ending", 1f); OrbitSfx.Play("launch", 0.8f); Save(); break;
                     case SwEv.BillPaid: hud.OnBillPaid(e.text, (int)e.v); hud.RadioPaid((int)e.v); OrbitSfx.Play("unit", 1f); OrbitSfx.Play("buy", 1f, 0.01f); Save(); break;
                     case SwEv.Bankrupt: OrbitSfx.Play("lock", 1f); hud.RadioBankrupt(); Save(); break;
-                    case SwEv.News: hud.OnNews(e.text, e.k == 1); break;
                     case SwEv.Won: OrbitSfx.Play("ending", 1f); Save(); hud.OnWon(); break;
                 }
             }
@@ -350,15 +347,5 @@ namespace SalvageRun.Orbit
             }
         }
 
-        void CollectorShip()
-        {
-            // 추심선 — 청소선과 같은 배 그림을 빨갛게, 크게. 꼬리에 빨간 불꽃
-            var p = Add(droneArt, PxToWorld(-40, 150), 1.1f, new Color(1f, 0.42f, 0.36f), 6, 3.2f);
-            p.sr.transform.rotation = Quaternion.Euler(0, 0, -90);
-            p.sr.sortingOrder = 85;
-            p.v = new Vector3(1040f / PxPerUnit / 3.2f, -0.2f, 0);
-            var glowTail = Add(glow, PxToWorld(-70, 152), 0.9f, new Color(1f, 0.35f, 0.3f, 0.5f), 6, 3.2f);
-            glowTail.v = p.v;
-        }
     }
 }

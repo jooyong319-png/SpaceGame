@@ -1,13 +1,13 @@
-﻿using UnityEngine;
+using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 📻 케슬러 금융 「윤 대리」 무전 — 청구서를 갚거나 · 밀리거나 · 파산하면 조종실에서 한 줄
+    // 📻 케슬러 금융 「윤 대리」 무전 — 청구서를 갚거나 파산하면 조종실에서 한 줄
     // 말투가 이야기다: 처음엔 반말로 떠보다가, 갚을수록 존댓말 — 완납하면 「그동안 고생하셨습니다」
     public partial class SweepHud
     {
-        static readonly string[] RadioLines =   // 납부 무전은 대화 장면(ship1~5 · b15)으로 — 여기는 연체 · 파산 줄
+        static readonly string[] RadioLines =   // 납부 무전은 대화 장면(ship1~5 · b15)으로 — 여기는 파산 줄
         {
             Loc.T("케슬러 금융 윤 대리야. 청소선 할부 시작이다. 첫 청구서는 연료비."),
         };
@@ -21,15 +21,14 @@ namespace SalvageRun.Orbit
             if (paid > 0 && Scenes.ContainsKey(sid)) { if (dlgPend != null && !dlgQueue.Contains(dlgPend)) dlgQueue.Add(dlgPend); dlgPend = sid; dlgPendT = 1.2f; if (flow == 2) dlgWindow = true; return; }   // 조종실에서 갚았으면 바로 · 앞 대사가 안 끝났으면 줄 세운다 (덮어쓰면 사라진다)
             Radio(RadioLines[Mathf.Clamp(paid, 0, RadioLines.Length - 1)]);
         }
-        public void RadioOverdue(int bill) => Radio(bill < 2 ? Loc.T("기한 지났다? 할부부터 확인해. 더 출동하려면 납부해야 해.") : Loc.T("기한이 지났습니다. 창구는 열려 있어요, 대표님."));
-        public void RadioBankrupt() { radioPending = false; radioT = 0; radioLine = null; }   // 파산 무전은 없음 — 새 회사 첫 대사와 겹치고 격납고 · 계약서를 덮는다 (미니멀) · 지난 회사의 연체 독촉도 비운다
-        /// <summary>에디터 시험용 — 무전 k 번째 줄을 다 찍힌 채로 (0 첫 무전 · 1 · 2 연체 · 3 파산)</summary>
+        public void RadioBankrupt() { radioPending = false; radioT = 0; radioLine = null; }   // 파산 무전은 없음 — 새 회사 첫 대사와 겹치고 격납고 · 계약서를 덮는다 (미니멀)
+        /// <summary>에디터 시험용 — 무전 k 번째 줄을 다 찍힌 채로 (0 첫 무전 · 1 파산)</summary>
         public void TestRadio(int k, float hold = 0.6f)
         {
-            if (k < RadioLines.Length) Radio(RadioLines[k]); else if (k <= RadioLines.Length + 1) RadioOverdue(k == RadioLines.Length ? 1 : 9); else RadioBankrupt();
+            if (k < RadioLines.Length) Radio(RadioLines[k]); else RadioBankrupt();
             radioPending = false; radioT = hold;
         }
-        public int TestRadioCount => RadioLines.Length + 3;
+        public int TestRadioCount => RadioLines.Length + 1;
 
         // 🎓 첫 출동 연습은 없음 (사장님 「출발에서 튜토리얼 빼자」 11-05)
         void RadioBox()
@@ -42,7 +41,7 @@ namespace SalvageRun.Orbit
             radioT -= UiDt;
             float age = 7f - radioT, a = Mathf.Clamp01(age / 0.25f) * Mathf.Clamp01(radioT / 0.5f);
             ResTex(ref radioTex, "news/yoon");
-            var r = new Rect(ox + 176, sim.S.front1 >= 0 && frontOpen ? 228 : 80, 416, 84);   // 왼쪽 기록 판과 오른쪽 판 사이 · 1면 고르기 창이 떠 있으면 그 아래 · 홀로그램 · 파산 단추를 안 가린다
+            var r = new Rect(ox + 176, 80, 416, 84);   // 왼쪽 기록 판과 오른쪽 판 사이 · 1면 고르기 창이 떠 있으면 그 아래 · 홀로그램 · 파산 단추를 안 가린다
             GUI.color = new Color(0.04f, 0.06f, 0.08f, 0.94f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.95f, 0.76f, 0.31f, 0.7f * a), 1);
             var face = new Rect(r.x + 4, r.y + 4, 76, 76);

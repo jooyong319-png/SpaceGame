@@ -5,49 +5,22 @@ using SalvageRun.Orbit.Sim;
 static class PacingPolicy
 {
     public static string Mode => Environment.GetEnvironmentVariable("BOT_POLICY") ?? "core";
-    // 🧾 11-19 할부 6장 — 언제든 일부 납부 (wiki/plan-bills-1119.md). 봇 규칙 (스킬로 키울까 · 모아 둘까):
-    //   ① 기한 PayLead 판 앞부터(또는 납부일) 가진 돈을 다 낸다 — 다 차면 그때 납부 완료 (남긴 판 ≤ PayLead)
-    //   ② 그 전엔 남은 판에 벌 돈을 어림한다 (최근 판 벌이 × 판마다 늘어나는 비율 · PayK 만큼만 믿음). 그걸로 남은 금액을 못 채우면 모자란 몫을 지금 낸다
-    //      단 지난 판 벌이의 PayShare 까지만 — 나머지 벌이 · 모아 둔 돈은 스킬 (다 내면 형태 같은 큰 칸을 영영 못 사 성장이 멈췄다)
-    //   ②′ 남은 판을 다 모아도 못 채울 판이면(대출이 남았을 때) 미리 내지 않는다 — 키워서 다음 할부를 준비
-    //   ③ 납부일에 남은 금액이 있으면 대출(회사마다 3번) · 안 되면 파산 (Program · Timeline 루프)
     public static double EnvD(string k, double d) => double.TryParse(Environment.GetEnvironmentVariable(k), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : d;
     /// <summary>환경 변수 k 가 숫자(소수점 . · 지수 표기)면 field 를 그 값으로 (없으면 그대로) — 봇 손잡이 읽기 공용</summary>
     public static void EnvSet(string k, ref double field) => field = EnvD(k, field);
-    public static double PayK = EnvD("PAYK", .8), PayShare = EnvD("PAYSHARE", .5), GrowMax = EnvD("PAYGROW", 1.12); public static int PayLead = (int)EnvD("PAYLEAD", 2), PayKeepLoans = (int)EnvD("PAYKEEP", 2);   // PayKeepLoans — 대출이 이만큼 남아 있을 때만 「못 채울 할부는 미리 안 냄」 (마지막 한 번은 아껴 둔다)
-    public static double PayRich = EnvD("PAYRICH", 8);   // 11-20 PAYRICH=0 이면 옛 규칙 (기한까지 모음)
-    public static bool PayWindow(SweepSim s) => s.S.overdue || s.BillRunsLeft <= PayLead;
-    /// <summary>최근 판 벌이가 판마다 몇 배씩 느는지 (최근 6판 앞 · 뒤 절반 비교 · 1 ~ GrowMax)</summary>
-    public static double Growth(SweepSim s)
-    {
-        var e = s.S.runEarn; if (e == null || e.Count < 4) return GrowMax;
-        int h = e.Count / 2; double a = 0, b = 0; for (int i = 0; i < h; i++) { a += e[i]; b += e[e.Count - h + i]; }
-        if (a <= 0) return GrowMax;
-        return Math.Max(1, Math.Min(GrowMax, Math.Pow(b / a, 1.0 / (e.Count - h))));
-    }
-    /// <summary>남은 판에 벌 돈 어림 (봇 전용 측정 규칙 · 화면의 「모자람 예상」은 늘어나는 비율 없이 SweepSim.BillEarnAhead) — 봇은 성장을 쳐 줘야 미리 덜 내고 키운다 (11-19 다 내던 봇은 성장이 멈춰 파산) · 화면은 사람에게 보수적으로 보여 준다</summary>
-    public static double Expect(SweepSim s)
-    {
-        double g = Growth(s), e = s.RecentEarn, t = 0, m = 1; int n = s.BillRunsLeft;
-        for (int k = 0; k < n; k++) { m *= g; t += e * m; }
-        return t;
-    }
+    public static double PayShare = EnvD("PAYSHARE", .25);
     public static void PayPlan(SweepSim s)
     {
         if (s.S.bill >= SweepSim.Bills.Length || s.M.cleanReady || s.S.cash <= 0) return;
         double left = s.BillLeft;
-        if (Environment.GetEnvironmentVariable("DBG") == "pay") Console.WriteLine($"PAY	{s.M.playSeconds / 60:0.0}	{s.M.company}	{s.S.bill}	{s.S.runs}	{s.BillRunsLeft}	{left:0.##e+0}	{s.S.cash:0.##e+0}	{s.RecentEarn:0.##e+0}	{Growth(s):0.00}	F{s.Frontier}");
-        if (PayWindow(s)) { s.PayPart(s.S.cash); return; }
-        if (PayRich > 0 && s.S.cash >= left * PayRich) { s.PayPart(left); return; }   // 11-20 장비로 돈이 넘치면(남은 할부의 PayRich 배) 기한을 기다리지 않고 바로 완납
-        double exp = Expect(s), gap = left - exp * PayK;
-        if (s.S.cash + exp < left && s.LoansLeft >= PayKeepLoans && s.S.bill < SweepSim.Bills.Length - 1) return;   // 다 모아도 못 채울 판이면 미리 내지 않고 키운다 — 납부일에 대출 (사람도 그렇게 한다 · 다 내던 봇은 성장이 멈춰 대출 · 파산이 이어졌다)
-        double last = s.S.runEarn != null && s.S.runEarn.Count > 0 ? s.S.runEarn[s.S.runEarn.Count - 1] : 0;
-        if (gap > 0) s.PayPart(Math.Min(Math.Min(s.S.cash, gap), last * PayShare));
+        if (s.S.cash >= left) { s.PayPart(left); return; }
+        double surplus = s.S.cash - s.RecentEarn * 3;
+        if (surplus > 0) s.PayPart(Math.Min(left, Math.Floor(surplus * PayShare)));
     }
     public static double Reserve(SweepSim s)
     {
         if (s.S.bill >= SweepSim.Bills.Length || s.M.cleanReady) return 0;
-        return PayWindow(s) ? double.MaxValue : 0;   // 11-19 모아 둘 몫은 PayPlan 이 이미 냈다
+        return 0;
     }
     static readonly string[] BotPri = Environment.GetEnvironmentVariable("BOTPRI") is string bp && bp != "" ? bp.Split(',') : null;
     // 봇은 전탄 게이지가 찬 뒤 0.6초에 조준 발사한다. VOLLEY=0이면 누르지 않는다.
@@ -170,9 +143,8 @@ static class PacingPolicy
     public static double GearBudget = .30;   // 11-20 한 번 정비에 강화로 쓰는 돈 몫 (GEARK 넷째 값)
     public static void GearBuy(SweepSim s)
     {
-        if (!s.GearWorkshopOpen || s.S.overdue || s.BillRunsLeft <= 2 || s.M.cleanReady) return;
-        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft - (GearKeepFlat ? s.BillEarnAhead * GearKeepK : Expect(s) * .85));   // 할부 납부에 필요한 돈을 최근 실수입으로 남겨 장비 강화 과소비를 막는다.
-        if (s.ShopOpen && !s.S.gearMerchantUsed && s.S.cash > keep + s.GearBoxPrice(1, true) * 2) { s.GearDraw(1, true); GearManage(s); }
+        if (!s.GearWorkshopOpen || s.M.cleanReady) return;
+        double box = s.GearBoxPrice(1), keep = Math.Max(0, s.BillLeft * .2);
         if (s.S.runs > 0 && s.S.runs % 2 == 0 && s.S.cash > keep + box * 2)
         {
             s.GearDraw(1); GearManage(s);
@@ -205,17 +177,6 @@ static class PacingPolicy
     }
     public static double GearBox5 = EnvD("GEARBOX5", 0);
     public static int GearFuseMax = (int)EnvD("GEARFUSE", 2);
-    public static bool GearKeepFlat = EnvD("GEARKEEP", 1) > 0; public static double GearKeepK = EnvD("GEARKEEPK", .9);
     public static int GearTries = (int)EnvD("GEARTRIES", 8);   // 한 번 정비할 때 시도할 강화 횟수.
     public static double GearMainLead = EnvD("GEARLEAD", 8), GearPartLag = EnvD("GEARLAG", 1);
-    // 현재 상인은 상자만 팔며 기존 진열대 방문 수만 센다.
-    public static long ShopVisits;
-    static int lastVisitRun = -1;
-    public static void Shop(SweepSim s)
-    {
-        if (s.R == null || !s.R.over || !s.ShopOpen) return;
-        bool first = lastVisitRun != s.S.runs + s.M.company * 100000; lastVisitRun = s.S.runs + s.M.company * 100000;
-        if (first) ShopVisits++;
-    }
-    public static string ShopLine(double skillSum) => $"🧳 상인 — 방문 {ShopVisits} (상인 상자는 장비 줄에)";
 }

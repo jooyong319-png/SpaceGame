@@ -13,7 +13,7 @@ namespace SalvageRun.Orbit
         int gSeenMax = -1; SweepSim gSeenSim; SweepState gSeenS; int gChoiceHover = -1; bool starterMainUp, gStorageAfterChoice;
         readonly HashSet<int> gResultShown = new HashSet<int>();
         bool GRewardPending { get { if (sim?.S.gear == null) return false; foreach (var it in sim.S.gear) if (it.id > gSeenMax && !gResultShown.Contains(it.id)) return true; foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && !gResultShown.Contains(it.id)) return true; return false; } }
-        bool ChoiceUp => sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && gdItems == null && !GRewardPending && !BillUp && !OfferUp && !loanOpen && !newsOpen && !settingsOpen;
+        bool ChoiceUp => sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && gdItems == null && !GRewardPending && !BillUp && !OfferUp && !settingsOpen;
         bool StarterMainVisible => starterMainUp && sim.S.hired && !hireOpen;
         public bool GearOverlayUp => sim != null && (gdItems != null || ChoiceUp || StarterMainVisible);
         int GMaxId() { int m = 0; foreach (var it in sim.S.gear) m = Mathf.Max(m, it.id); foreach (var it in sim.S.gearInbox) m = Mathf.Max(m, it.id); return m; }
@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
         {
             if (sim == null || sim.S.gear == null) return;
             if (gSeenSim != sim || gSeenS != sim.S) { gSeenSim = sim; gSeenS = sim.S; gSeenMax = GMaxId(); gResultShown.Clear(); if (resultGearDrop != null) gResultShown.Add(resultGearDrop.id); return; }
-            if (!sim.R.over || flow < 2 || flow == 1 || sim.M.careerOpen || sim.M.won || gdItems != null || starterMainUp || OfferUp || BillUp || loanOpen || newsOpen || settingsOpen || dlgId != null) return;
+            if (!sim.R.over || flow < 2 || flow == 1 || sim.M.careerOpen || sim.M.won || gdItems != null || starterMainUp || OfferUp || BillUp || settingsOpen || dlgId != null) return;
             int m = GMaxId(); if (m <= gSeenMax) return;   // 기준은 회사(S)마다 새로 — 파산하면 번호가 1부터라 새 장비 카드를 건너뛰었다 (11-21)
             GearItem next = null;
             foreach (var it in sim.S.gear) if (it.id > gSeenMax && !gResultShown.Contains(it.id) && (next == null || it.id < next.id)) next = it;
@@ -449,7 +449,7 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────── 보급 상자 판 (장비 화면 · 떠돌이 상인 공용)
         float gBoxBuyT = -9;
-        void GBoxPanel(Rect a, bool merchant, bool modal)
+        void GBoxPanel(Rect a, bool modal)
         {
             var S = sim.S; float now = Time.unscaledTime;
             float lw = a.width * 0.5f; var bc = new Vector2(a.x + lw * 0.5f + 10, a.y + a.height * 0.42f);
@@ -484,88 +484,34 @@ namespace SalvageRun.Orbit
                 Padlock(new Vector2(lr.center.x - zw / 2 - 20, lr.center.y - 7), 1.8f, SkAmber); Lbl(new Rect(lr.center.x - zw / 2, lr.y, zw + 8, lr.height), "<size=18>" + zt + "</size>", skLM);
                 return;
             }
-            bool sale = merchant && sim.ShopOpen && !S.gearMerchantUsed;
-            if (merchant && sim.ShopOpen)
-            {
-                var sr = new Rect(rx, y, rw, 70);
-                SkRect(sr, sale ? new Color(0.114f, 0.102f, 0.078f) : SkPanel, sale ? SkAmber : SkLine, 2);
-                Lbl(new Rect(sr.x + 14, sr.y + (sale ? 8 : 0), 120, sale ? 26 : sr.height), Fit("<b>" + Col(sale ? HAmber : HDim, Loc.T("특가 상자")) + "</b>", 17, 120, skLM, 10), skLM);
-                if (sale)
-                {
-                    double p1 = sim.GearBoxPrice(1), ps = sim.GearBoxPrice(1, true);
-                    var b = new Rect(sr.x + 138, sr.y + 10, sr.width - 150, 50);
-                    GBoxBtn(b, 1, ps, p1, 1, true, modal);   // 정가는 단추 안에 그어 둠 · 아래 1회 단추와 값 차이가 단추만으론 안 보였다 (11-22)
-                    Lbl(new Rect(sr.x + 16, sr.y + 36, 120, 20), Fit(Col(HDim, Loc.T("1회 한정")), 13, 118, skL, 9), skL);
-                }
-                else Lbl(new Rect(sr.x, sr.y, sr.width - 16, sr.height), "<size=14>" + Col(HDim, Loc.T("사용 완료")) + "</size>", new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight });
-                y += 86;
-            }
-            else y += 20;
-            GBoxBtn(new Rect(rx, y, rw, 62), 1, sim.GearBoxPrice(1), 0, 1, false, modal); y += 76;
-            GBoxBtn(new Rect(rx, y, rw, 62), 5, sim.GearBoxPrice(5), 0, 5, false, modal); y += 64;
+            y += 20;
+            GBoxBtn(new Rect(rx, y, rw, 62), 1, sim.GearBoxPrice(1), modal); y += 76;
+            GBoxBtn(new Rect(rx, y, rw, 62), 5, sim.GearBoxPrice(5), modal); y += 64;
             Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[1])), 12, rw - 4, skL, 9), skL); y += 26;
-            GBoxBtn(new Rect(rx, y, rw, 62), 10, sim.GearBoxPrice(10), 0, 10, false, modal); y += 64;
+            GBoxBtn(new Rect(rx, y, rw, 62), 10, sim.GearBoxPrice(10), modal); y += 64;
             Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HDim, string.Format(Loc.T("{0} 이상 1 보장"), Parts.RarName[2])), 12, rw - 4, skL, 9), skL); y += 26;
             if (sim.GearStoredCount + 10 > SweepSim.GearCapacity) Lbl(new Rect(rx + 4, y, rw, 18), Fit(Col(HAmber, Loc.T("보관함 가득 · 넘친 장비는 대기")), 12, rw - 4, skL, 9), skL);
         }
-        void GBoxBtn(Rect b, int cntN, double price, double was, int n, bool merchant, bool modal)
+        void GBoxBtn(Rect b, int count, double price, bool modal)
         {
-            string cnt = string.Format(Loc.T("{0}회"), cntN);
+            string cnt = string.Format(Loc.T("{0}회"), count);
             bool can = sim.S.cash >= price && price > 0, hv = !modal && can && b.Contains(Mp);
             SkRect(b, can ? (hv ? new Color(1f, 0.8f, 0.45f) : SkAmber) : new Color(0, 0, 0, 0), can ? SkAmber : SkLine, 2);
             string hx = can ? HDark : HDim;
             string pt = KNum.ShortDec(price);
             string t = "<size=20><b>" + Col(hx, cnt) + "</b></size>   <size=20><b>" + Col(hx, pt) + "</b></size>";
-            string wt = was > 0 ? "<size=17><b>" + Col(can ? "2e1e03" : "d0d8e4", KNum.ShortDec(was)) + "</b></size>" : null; float ww = wt != null ? skL.CalcSize(new GUIContent(wt)).x : 0;
-            var mr = wt != null ? new Rect(b.x, b.y, b.width - ww - 14, b.height) : b;   // 정가가 있으면 본 값은 왼쪽 몫에 (겹치지 않게)
-            Lbl(mr, Fit(t, 20, mr.width - 16, skC, 11), skC);
-            if (wt != null)
-            {   // 원래 값 — 그어 둠 · 14 · 갈색은 금빛 바탕에 묻혀 17 · 진하게 (검토 gear-50 3차 11-22)
-                Lbl(new Rect(b.xMax - ww - 12, b.center.y - 14, ww + 4, 28), wt, skL); SkFill(new Rect(b.xMax - ww - 12, b.center.y - 1, ww + 2, 2), can ? new Color(0.18f, 0.12f, 0.02f) : new Color(0.82f, 0.85f, 0.9f));
-            }
+            Lbl(b, Fit(t, 20, b.width - 16, skC, 11), skC);
             if (!can && price > 0) Lbl(new Rect(b.x, b.yMax - 18, b.width - 10, 16), "<size=11>" + Col(HDim, Loc.T("돈 부족")) + "</size>", skR);
             if (!modal && Bt(b, GUIContent.none, GUIStyle.none))
             {
                 if (!can) { OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); return; }
-                var got = sim.GearDraw(n, merchant);
+                var got = sim.GearDraw(count);
                 if (got == null) { GToast(Loc.T("뽑기 불가")); return; }
                 gSeenMax = GMaxId(); gBoxBuyT = Time.unscaledTime;
                 skSpentTxt = "-" + KNum.ShortDec(price); skSpentT = Time.unscaledTime;
                 GDealStart(got, Loc.T("보급 상자") + " " + cnt, true); GSave();   // 누름 소리는 GBoxDraw 의 box_press
             }
         }
-        /// <summary>떠돌이 상인 방 — 진열대 자리에 보급 상자 (특가 1회 포함)</summary>
-        void GearShopRoom()
-        {
-            SkStyles(); var S = sim.S;
-            GUI.color = Th.room; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
-            GUI.color = Th.scan; for (float yy = 0; yy < RefH; yy += 4) GUI.DrawTexture(new Rect(0, yy, vw, 1), white);
-            GUI.color = Color.white;
-            var shM = PushY(Cy0);                                             // 📐 가게 판은 600 기준 — 세로 가운데로 (11-22)
-            float X0 = ox + 34, W = 892; bool modal = ModalUp;
-            var hd = new Rect(X0, 22, W, 46);
-            string ttl = "<size=22><b>" + Col("ffdf95", Loc.T("떠돌이 상인")) + "</b></size>"; float ttlW = skL.CalcSize(new GUIContent(ttl)).x;
-            Lbl(new Rect(hd.x, hd.y + 4, ttlW + 4, 34), ttl, skL);
-            {
-                int mx = Mathf.Max(1, sim.MerchantStayMax), on = Mathf.Clamp(S.merchantStay, 0, mx); float px = hd.x + ttlW + 18, py = hd.y + 16;
-                for (int i = 0; i < mx; i++) { var pr = new Rect(px + i * 18, py, 12, 12); if (i < on) SkFill(pr, ShopAmber2); else Frame(pr, new Color(0.25f, 0.32f, 0.54f), 2); }
-                string st = on >= 2 ? string.Format(Loc.T("{0}판 뒤 출항"), on) : Loc.T("다음 출동 때 출항");
-                Lbl(new Rect(px + mx * 18 + 4, py - 5, 220, 22), "<size=12>" + Col(InkHex.TrimStart('#'), st) + "</size>", skL);
-            }
-            string money = "<size=20><b>" + Col("ffdf95", KNum.ShortDec(S.cash)) + "</b></size>"; float moneyW = skR.CalcSize(new GUIContent(money)).x;
-            Lbl(new Rect(hd.x, hd.y + 8, hd.width, 30), money, skR); OrbIco(hd.xMax - moneyW - 24, hd.y + 15, 16);
-            var pr2 = new Rect(X0, 80, W, 430); SkRect(pr2, new Color(0.067f, 0.102f, 0.2f, 0.85f), ShopLine, 2);
-            Lbl(new Rect(pr2.x + 18, pr2.y + 12, 400, 24), "<size=17><b>" + Col(HInk, Loc.T("보급 상자")) + "</b></size>", skL);
-            GBoxPanel(new Rect(pr2.x + 10, pr2.y + 20, pr2.width - 20, pr2.height - 30), true, modal);
-            var bk = new Rect(X0 + W - 140, 520, 140, 38);
-            SkRect(bk, new Color(0.059f, 0.184f, 0.2f), ShopTeal2, 2); Lbl(bk, "<size=15>" + Col("5fe0d0", Loc.T("조종실로")) + "</size>", skC);
-            if (!modal && Bt(bk, GUIContent.none, GUIStyle.none)) { GoFlow(2); OrbitSfx.Play("tick", 0.6f); }
-            var gb = new Rect(X0, 520, 180, 38);
-            if (!modal && BpBtn(gb, "<size=15>" + Loc.T("장비") + " ▸" + (sim.GearNewCount > 0 ? "  " + Col(HAmber, "● " + sim.GearNewCount) : "") + "</size>", true)) { GoFlow(3); GearOpenWin(); }
-            GUI.matrix = shM;
-        }
-
-        // ───────────────────────── 시험
         public void TestGearClose() { gearOpen = false; gdItems = null; gfxKind = null; }   // 에디터 캡처용
         public void TestGearDeal(int[] rars, bool box)   // 에디터 캡처용 — 정한 등급으로 상자 한 번
         {

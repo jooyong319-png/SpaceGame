@@ -29,7 +29,6 @@ namespace SalvageRun.Orbit.Sim
             { int lg = Rank; r.lgBroke[lg]++; r.lgWork[lg] += 1 + (lg % 3 == 0 && d.k == Vault ? 12 : lg % 3 == 1 && d.k == Sat ? 3 : 0); }   // 🚀 행성별 인양 작업 (전: 판 전체를 출발 행성에)
             if (r.clean) r.cleanKills++;
             switch (d.k) { case Vault: r.cVault++; GearTryRunDrop(GearVaultDrop); break; case Rocket: r.cFuel++; break; case Chip: r.cChip++; break; case Sat: r.cSat++; break; case Tank: r.cTank++; break; case Big: r.cBig++; break; }
-            if (d.k == Big) Record("big1", Loc.T("30년 떠다닌 우주선 잔해, 드디어 사라져"), Loc.T("큰 잔해 하나가 궤도에서 사라졌다. 청소업계는 「보험료가 아깝지 않다」고 했다."));
             // 연쇄 = 잇달아 부순 수 (어떤 무기든 · 1.6초 안에 다음 것을 부수면 이어진다)
             {
                 r.chain++; r.chainT = 1.6;
@@ -38,7 +37,6 @@ namespace SalvageRun.Orbit.Sim
                 r.chainBest = Math.Max(r.chainBest, r.chain); M.bestChain = Math.Max(M.bestChain, r.chain); r.lgChain[Rank] = Math.Max(r.lgChain[Rank], r.chain);
                 int tier = r.chain >= 200 ? 4 : r.chain >= 80 ? 3 : r.chain >= 30 ? 2 : r.chain >= 10 ? 1 : 0;
                 if (tier > r.tier) { r.tier = tier; Emit(SwEv.Tier, d.x, d.y, r.chain, tier); }
-                if (r.chain == 30 || r.chain == 80 || r.chain == 200) Record("chain" + r.chain, Loc.T("민간 청소선, 잔해 ") + r.chain + Loc.T("개 연쇄 파괴") + (r.chain >= 200 ? Loc.T(" — 지상에서도 보였다") : ""), Loc.T("폭발이 폭발을 불렀다. 궤도일보 관측팀은 「케슬러 연쇄를 일부러 일으킨 첫 사례」라고 적었다."));
                 if (src == 2 && blastW && r.chain < ChainMax && Rnd() < ChainP) r.pend.Add(new Blast { x = d.x, y = d.y, t = Rnd(0.06, 0.14), R = 40, w = true });   // 무기 폭발만 번진다
             }
             // ★ 운석 호출 — 80개마다
@@ -49,10 +47,10 @@ namespace SalvageRun.Orbit.Sim
             if (d.sig == GenSig) mult *= 0.2;                                   // 👾 보호막 생성기 — 다시 생겨도 파밍이 안 되게 (GPT)
             mult *= TraitMult(d);                                               // 🪐 월면 금고 ×3 · 탐사차 ×5 · 혜성 ×4 · 대적점 안 ×2
             double v = Types[d.k].val * ValMult * mult * vacMul;
-            if (d.att == Att.Gold) { v *= 3; if (r.goldN < 3) { r.goldN++; S.freeTix++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("황금! 공짜 복권 +1")); } }   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다
+            if (d.att == Att.Gold) v *= 3;   // 🎟 09-27 사장님 「공짜 복권을 주는 게 낫다」 — 전엔 살 수 있는 장수만 늘었다
             if (d.att == Att.Rock)
             {
-                if (Rnd() < 0.4) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("코어 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 코어가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
+                if (Rnd() < 0.4) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("코어 +1!")); }
                 else { double cash = ShopBase * 0.4; S.cash += cash; Audit("direct_drop", cash); Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("오르브 뭉치 +") + Math.Round(cash).ToString("N0")); }
             }
             if (d.att == Att.Pouch) v *= PouchK;                                // 💰 09-27 「다른 것도 의미 있게」 — 돈 주머니 ×2 → ×2.5 · 늘 숫자가 뜬다

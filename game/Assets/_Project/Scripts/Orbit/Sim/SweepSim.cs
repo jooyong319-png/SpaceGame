@@ -30,6 +30,7 @@ namespace SalvageRun.Orbit.Sim
             M = m ?? new SweepMeta();
             if (M.career == null || M.career.Length != CareerCount) M.career = new int[CareerCount];
             if (M.up == null || M.up.Length != UpCount) { var u = M.up ?? new int[0]; Array.Resize(ref u, UpCount); M.up = u; }
+            for (int i = 6; i <= 8; i++) { for (int l = 0; l < M.up[i]; l++) M.credit += UpCostAt(i, l); M.up[i] = 0; }
             for (int i = 0; i < CareerCount; i++) { for (int l = 0; l < M.career[i] && l < Careers[i].cost.Length; l++) M.credit += Careers[i].cost[l]; M.career[i] = 0; }   // 옛 경력 → 신용 환불 (09-26)
             if (M.shipsOwned == 0) M.shipsOwned = 1;
             for (int i = 1; i < Ships.Length; i++) if (ShipGone(i) && (M.shipsOwned & (1 << i)) != 0) { M.shipsOwned &= ~(1 << i); M.credit += Ships[i].price; if (M.ship == i) M.ship = 0; }   // 🚫 지운 배 — 산 값은 신용으로 돌려준다
@@ -46,7 +47,7 @@ namespace SalvageRun.Orbit.Sim
                 s.planets = 1 | (s.bill >= 3 ? 2 : 0) | (s.bill >= 6 ? 4 : 0);
                 s.version = 22;
             }
-            if (s == null || s.version != 22) { S = new SweepState(); S.startedAt = M.playSeconds; S.billDue = M.company <= 1 ? FirstBillDue : Bills[0].due; }   // 11-18 B 첫 회사 첫 청구서 기한 5 → 9판 (형태 전 빔이 약해 지구에서 더 머무름 · 달 6~8분)
+            if (s == null || s.version != 22) { S = new SweepState(); S.startedAt = M.playSeconds;  }   // 11-18 B 첫 회사 첫 청구서 기한 5 → 9판 (형태 전 빔이 약해 지구에서 더 머무름 · 달 6~8분)
             else S = s;
             bool legacyGear = Converting;   // 변환 전용 (SweepSim.Legacy.cs)
             double cashBeforeGearMigration = S.cash;
@@ -79,28 +80,27 @@ namespace SalvageRun.Orbit.Sim
             if (oldSave && S.bill >= 2 && S.lv[NodeIx["b_n"]] == 0) S.lv[NodeIx["b_n"]] = 1;
             BillsMigrate(paidOldBills);     // 🧾 11-19 청구서 15장 → 우주선 할부 6장 (SweepSim.Bills.cs) — 실제 납부 장수는 행성 확장 전 값
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
-            ShopMigrate();   // 🧳 11-15 옛 저장 가게 정리 · 빈 진열 채우기 (SweepSim.Shop.cs)
-            if (M.news.Count == 0) AddNews("first_run");
+            S.overdue = false; S.overRuns = 0; S.merchant = false; S.merchantDue = false; S.scratchPend = -2;
+
             GearMigrate();
             if (legacyGear && S.cash - cashBeforeGearMigration > Math.Max(0, BillFull))
             {
                 double refund = Math.Max(0, BillFull);
                 S.cash = cashBeforeGearMigration + refund;
                 string amount = KFmt(refund);
-                AddNews(null, Loc.T("장비 변환 환급 +") + amount, Loc.T("변환 환급 +") + amount);
                 Emit(SwEv.Pop, EX, EY - 100, 0, 4, Loc.T("변환 환급 +") + amount);
             }
             if (S.inRun)
             {   // 🔌 10-31 출동 중에 꺼졌다 — 그 판은 끝난 것으로: 기한 한 판 · 깬 관문의 항로 (같은 관문을 또 깨면 보상이 두 번이었다)
                 S.inRun = false;
-                if (!M.cleanReady && S.bill < Bills.Length && BillClockRunning && !S.overdue && --S.billDue <= 0) S.overdue = true;
+
                 OpenGateNext();
             }
             InitSalvage();
             InitExpedition(s != null && s.runs > 0);
             CheckClean();
             Preview();
-            if (S.scratchPend != -2) { ScratchClaim(); if (ScratchText != null) Emit(SwEv.Pop, EX, EY - 100, 0, 4, ScratchText); }   // 🎟 11-21 사고 안 긁은 채 꺼졌다 — 켤 때 받음 (표값만 빠지고 당첨이 사라졌다)
+
         }
 
         double Rnd() => rng.NextDouble();
@@ -213,7 +213,7 @@ namespace SalvageRun.Orbit.Sim
                 else FireAt(w, tx, ty);
             }
         }
-        public static bool Retired(int i) { var id = Nodes[i].id; return id == "q_auto" || id == "l_more" || id == "c_breath" || id == "e_bounty" || id == "q_lazy" || id == "q_tour" || id == "e_tip" || StockNodes.Contains(id) || id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus"); }   // 저장된 칸 순서를 유지하며 사용하지 않는 칸을 숨긴다.
+        public static bool Retired(int i) { var id = Nodes[i].id; return id == "q_auto" || id == "l_more" || id == "c_breath" || id == "e_bounty" || id == "q_lazy" || id == "q_tour" || id == "e_tip" || StockNodes.Contains(id) || id == "e_quest" || id == "b_manual" || id == "f_perma" || id.StartsWith("w_clus") || id == "e_shop" || id == "e_talk" || id == "l_luck" || id == "l_free" || id == "l_jack" || id == "l_wild" || id == "l_again"; }   // 저장된 칸 순서를 유지하며 사용하지 않는 칸을 숨긴다.
         public bool BigsOn => Rank >= RankOf(OMars);                              // 큰 잔해는 화성부터 (행성의 성격)
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || PlanetNode[i] != null && Lv(PlanetNode[i]) > 0;   // 11-14 새 행성 셋은 항로 칸 없음
@@ -229,7 +229,6 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>11-18 B 사장님 「시작 20분 정도는 정말 루즈해서 답답할 정도로」 — 첫 회사 · 주포 형태 전 · 소행성대 전의 기본 빔 (피해 단계 +0.07 · 간격 0.75 → 0.65 · 범위 작게). 형태 구매가 첫 큰 성장</summary>
         public bool EarlyBeam => M.company <= 1 && !M.endless && Ship == 0 && ZoneOpen < RankOf(OBelt);
         public static double EarlyPowStep = 0.07;
-        public static int FirstBillDue = 16;   // 🧾 11-19 첫 회사 할부 1차 기한 (봇 약 10분에 납부)
         public static readonly double[] EarlyGap = { 0.75, 0.7, 0.65 };   // 지구 · 달 · 화성 (형태 없이)
         public double Part(string k) => GearPart(k);
         public double DmgMul => Math.Pow(1.5, Lv("m_claw")) * SkDmgK * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1) * DiceK(0) * RampK * (dmgCat <= 0 ? GearMainPower : 1);

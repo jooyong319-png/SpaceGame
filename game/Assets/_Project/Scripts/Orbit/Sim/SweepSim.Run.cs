@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit.Sim
             Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
             if (clean) S.orbit = OrbitOrder[0];
             else if (!M.endless && !Trial && VoyageStart) S.orbit = OrbitOrder[0];   // 🚀 11-13 항해 — 판마다 지구에서 출발
-            S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false; ShopRunStart();                   // 🧳 출동하면 머무는 화면 하나 줄고 0 이면 떠난다 (11-15)
+            S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false;
             if (M.company >= 2) Mark("reborn");                                 // 📍 진행 기록 — 둘째 회사 첫 출동 (GPT: 판 수 올린 뒤라야 1판)
             var r = new SweepRun { clean = clean, startOrbit = S.orbit, startBill = S.bill, startShip = Ship, reachRank=Rank };
             PurchaseOptions(out r.affordableStart, out r.cheapestStart);
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
                 string[] nm = { Loc.T("화력"), Loc.T("값"), Loc.T("연료") };
                 Emit(SwEv.Pop, EX, EY - 150, 0, 4, Loc.T("주사위") + " · " + nm[r.diceUp] + " ×2 · " + nm[r.diceDown] + " ×0.7");
             }
-            r.consDmg = S.nDmg; r.consVal = S.nVal; S.nFuel = S.nDmg = S.nVal = 0; ShopConsume(r);   // 🧃 가게 소모품 — 이번 판 (11-15 관문 폭약 · 전탄 축전지)
+            r.consDmg = S.nDmg; r.consVal = S.nVal; S.nFuel = S.nDmg = S.nVal = 0; r.consGate = S.nGate; if (S.nVolley > 0 && VolleyOn) r.volley = 0.9999; S.nGate = S.nVolley = 0;   // 🧃 가게 소모품 — 이번 판 (11-15 관문 폭약 · 전탄 축전지)
             r.maxShots = clean ? 6 : Bombs; r.shots = 0;   // 블랙홀은 스킬 — 한 칸 들고 나가서 시간 따라 찬다
             int nfuel = clean ? 0 : Lv("c_find");
             for (int i = 0; i < nfuel; i++) r.pods.Add(new Pod { kind = 0, t = 5 + i * 5 });
@@ -54,10 +54,8 @@ namespace SalvageRun.Orbit.Sim
                 if (Lv("e_convoy") > 0) { r.ev4 = 3; r.ev4T = Rnd(10, 12); }        // 🚚 호송 계약 — 판 가운데 한 번 더
                 if (Lv("k_vault") > 0) { if (r.ev4 < 0) { r.ev4 = 3; r.ev4T = Rnd(14, 16); } else if (r.ev2 < 0) { r.ev2 = 3; r.ev2T = Rnd(17, 19); } else if (r.ev3 < 0) { r.ev3 = 3; r.ev3T = Rnd(17, 19); } else { r.ev1 = 3; } }   // ◆ 금고 추적기 — 빈 자리에 호송대 · 다 찼으면 첫 사건을 호송대로
             }
-            r.collector = false;                                        // 추심선은 대출로 바뀌며 쉰다
             if (clean) r.cleanGoal = 8000;
-            if (S.runs == 6) AddNews("run6");
-            PublishFront();                                                  // 📰 조작한 1면 — 출동과 함께 발행
+
         }
 
         int Alive() { int n = 0; foreach (var d in R.junk) if (!d.dead) n++; return n; }
@@ -326,7 +324,6 @@ namespace SalvageRun.Orbit.Sim
             Check(ref r.ev2T, ref r.ev2Warn, r.ev2);
             Check(ref r.ev3T, ref r.ev3Warn, r.ev3);
             Check(ref r.ev4T, ref r.ev4Warn, r.ev4);
-            if (r.collector && r.t > 6) { r.collector = false; Collector(); }
             if (StormOn && r.stormLeft <= 0) { r.stormLeft = 1; r.stormT = 0.15; }       // 폭풍 동안 고철 줄기
             if (r.stormLeft > 0)
             {
@@ -416,14 +413,6 @@ namespace SalvageRun.Orbit.Sim
                     continue;
                 }
             }
-        }
-
-        void Collector()
-        {
-            var hosts = R.junk.FindAll(d => !d.dead && IsHost(d.k) && d.att == Att.None);
-            hosts.Sort((p, q) => Types[q.k].val.CompareTo(Types[p.k].val));
-            for (int i = 0; i < Math.Min(6, hosts.Count); i++) { hosts[i].att = Att.Tag; Emit(SwEv.Ring, hosts[i].x, hosts[i].y, 18, 1); }
-            Emit(SwEv.Collector, 0, 0, 0, 0, Loc.T("추심선의 압류 딱지 · 부수면 빚 감소"));
         }
 
         void Motion(double dt)
@@ -521,8 +510,6 @@ namespace SalvageRun.Orbit.Sim
             KnotCheck(r.hx, r.hy); EarlyHoleCheck(r.hx, r.hy);                                             // 🪐 오르트 — 매듭 안에서 터졌나
             int n = r.packed.Count; DbgHoleN++; DbgHolePack += n;   // 📊 11-15 블랙홀 한 번에 삼킨 수
             r.packBest = Math.Max(r.packBest, n); M.bestPack = Math.Max(M.bestPack, n);
-            if (n >= 50) Record("pack50", Loc.T("중력 폭탄 하나에 잔해 ") + n + Loc.T("개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」"), Loc.T("민간 청소선이 중력 폭탄 하나로 잔해 ") + n + Loc.T("개를 한데 모아 터뜨렸다."));
-            if (n >= 100) Record("pack100", Loc.T("잔해 ") + n + Loc.T("개를 한 점에 — 「작은 블랙홀을 봤다」"), Loc.T("지상 관측소에서도 한 점으로 빨려 드는 빛이 보였다고 한다."));
             double mult = Math.Min(PackMax, 1 + n * PackK);
             dmgCat = 11;
             foreach (var d in r.packed)
@@ -561,7 +548,7 @@ namespace SalvageRun.Orbit.Sim
             if (c == null) return;
             Emit(SwEv.Meteor, c.x, c.y);
             r.pend.Add(new Blast { x = c.x, y = c.y, t = 0.55, R = 80 });   // 한 방만 크게 (번지지 않는다 — 번지면 옛 연쇄처럼 판을 다 먹는다)
-            if (M.flags == null || !M.flags.Contains("meteor1")) { M.flags.Add("meteor1"); AddNews(null, Loc.T("청소선이 부른 운석, 궤도를 쓸고 지나가"), Loc.T("궤도 청소부가 작은 운석을 끌어와 잔해 더미에 떨어뜨렸다. 지구 연료공사는 「보험 청구가 늘 것」이라며 울상.")); }
+            if (M.flags == null || !M.flags.Contains("meteor1")) { M.flags.Add("meteor1"); }
         }
 
 

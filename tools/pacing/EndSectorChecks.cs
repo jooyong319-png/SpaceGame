@@ -84,7 +84,6 @@ static class EndSectorChecks
                     if (def.name == prevName) fail($"{dp}층: 구역이 바뀌었는데 이름이 그대로");
                     if (def.fee == prevFee) fail($"{dp}층: 구역이 바뀌었는데 유지비 이름이 그대로");
                     if (def.traits.SequenceEqual(SweepSim.EndSectors[prevSec % n].traits)) fail($"{dp}층: 구역이 바뀌었는데 특성 셋이 그대로");
-                    if (!sim.M.news.Any(x => x.head != null && x.head.Contains(sim.EndSectorLabel))) fail($"{dp}층: 구역 진입 소식이 없음");
                 }
                 line.Add($"{dp}층 {sim.EndSectorLabel}({def.fee})");
                 prevSec = sec; prevName = def.name; prevFee = def.fee;

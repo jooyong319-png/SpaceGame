@@ -36,7 +36,7 @@ namespace SalvageRun.EditorTools
         static void Clean(SweepGame g)
         {
             var h = g.hud; h.DlgReset();
-            h.lobby = false; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.lottoOpen = false;
+            h.lobby = false; h.settingsOpen = false;
             Set(h, "tutId", null); Set(h, "dlgId", null); Set(h, "hireOpen", false);
         }
         static readonly string[] Flags = { "dlg:bay", "dlg:shop", "dlg:stock", "dlg:fuel", "dlg:gate", "tour:done", "g:yoon0", "dlg:pro1", "dlg:pro2" };
@@ -47,19 +47,13 @@ namespace SalvageRun.EditorTools
             var s = new SweepSim(null, null, 114); g.sim = s;
             int rank = 3; for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
             s.S.orbit = SweepSim.OrbitOrder[rank];
-            s.S.bill = 3; s.S.billDue = 9; s.S.runs = 12; s.S.hired = true; s.S.cash = 1e6;
+            s.S.bill = 3; s.S.runs = 12; s.S.hired = true; s.S.cash = 1e6;
             void L(string id, int v) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); else log.AppendLine("no node " + id); }
             L("w_hub", 1); L("w_orb", 1); L("w_whip", 1); L("w_holo", 1); L("v_volley", 3); L("d_n", 3); L("q_auto", 1); L("c_rad", 2); L("c_pow", 3); L("o_wide", 4);
             L("f_harpoon", 1); L("fh_a", 1); L("fh_b", 1); L("fh_x", 1);
             foreach (string key in Flags) s.M.flags.Add(key);
             s.Preview(); Clean(g); Quiet(g); g.hud.GoFlow(2);   // 11-22 이야기 대사가 떠서 기본 촬영 10장 아래를 가렸다
             log.AppendLine("mid: weapons " + s.OwnedWeapons + " volley " + s.VolleyOn + " awk " + s.AwkOwned);
-        }
-        /// <summary>🧳 가게 촬영 — 최전선 관문 도전 중(지난 판 62%) · 엔진 · 사출기 · 선체는 일반 · 레이더 · 부적은 희귀</summary>
-        static void ShopSetup(SweepSim s)
-        {
-            s.S.bill = Math.Max(s.S.bill, s.Frontier + 1); s.S.billDue = 9; s.S.shopGateLeft = 0.62; s.S.runAvg = 2.4e5;
-            for (int slot = 0; slot < 5; slot++) { int want = slot < 3 ? 0 : 1; for (int i = 0; i < Parts.Defs.Length; i++) if (Parts.Defs[i].slot == slot && Parts.Defs[i].rar == want && s.PartUseful(i)) { s.S.parts[slot] = i; break; } }
         }
         /// <summary>첫 회사 첫 청구서 전 — 지구 관문에 방어막</summary>
         static void SetupShield(SweepGame g)
@@ -163,9 +157,9 @@ namespace SalvageRun.EditorTools
             }
             switch (at - per * 3)
             {
-                case 0: h.TestSkillsGo("c_fuel"); wait = 0.6; break;
+                case 0: h.TestSkillsGo("c_fuel"); h.TestSkillsTip = true; wait = 0.6; break;
                 case 1: Shot("s70-sel"); wait = 0.3; break;
-                case 2: SetupSkills(g, 1); wait = 1.5; break;
+                case 2: h.TestSkillsTip = false; SetupSkills(g, 1); wait = 1.5; break;
                 case 3: h.TestSkillsGo("m2_pow"); wait = 0.4; break;
                 case 4: h.TestSkillsBuy(); wait = 0.12; break;
                 case 5: Shot("s25-buyfx"); wait = 0.3; break;
@@ -186,13 +180,13 @@ namespace SalvageRun.EditorTools
         {
             SetupSkills(g, 1, en);
             var s = g.sim; var h = g.hud;
-            s.S.bill = bill; s.S.billAmount = -1; s.S.overdue = overdue; s.S.billDue = overdue ? 0 : due;
+            s.S.bill = bill; s.S.billAmount = -1;
             double full = s.BillFull; s.S.billAmount = Math.Round(full * leftK);
             s.S.runEarn.Clear(); for (int i = 0; i < 6; i++) s.S.runEarn.Add(Math.Round(full * earnK)); s.S.runAvg = full * earnK;
-            s.S.cash = Math.Round(full * cashK); s.S.loanN = loans; s.S.debt = loans > 0 ? Math.Round(full * 0.4) : 0;
-            foreach (string key in new[] { "b15", "ship1", "ship2", "ship3", "ship4", "ship5", "merch", "shop" }) s.M.flags.Add("dlg:" + key);
+            s.S.cash = Math.Round(full * cashK); s.S.debt = loans > 0 ? Math.Round(full * 0.4) : 0;
+            foreach (string key in new[] { "b15", "ship1", "ship2", "ship3", "ship4", "ship5" }) s.M.flags.Add("dlg:" + key);
             s.Preview(); Clean(g); h.TestSkillsReset(); h.flow = 3; Set(h, "billFxT0", -99f); Set(h, "billOpen", false);
-            log.AppendLine("bills: bill " + s.S.bill + " full " + full + " left " + s.BillLeft + " due " + s.BillRunsLeft + " fc " + s.BillForecastCash + " cash " + s.S.cash + " loans " + s.LoansUsed);
+            log.AppendLine("bills: bill " + s.S.bill + " full " + full + " left " + s.BillLeft + " cash " + s.S.cash + " debt " + s.S.debt);
         }
         static bool Call(SweepHud h, string m, params object[] a) { var mi = typeof(SweepHud).GetMethod(m, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public); if (mi == null) { log.AppendLine("no method " + m); return false; } mi.Invoke(h, a); return true; }
         static void BillPay(SweepGame g, double amt) { if (!Call(g.hud, "TestBillPay", amt)) g.sim.PayPart(amt); log.AppendLine("pay " + amt + " -> bill " + g.sim.S.bill + " left " + g.sim.BillLeft); }
@@ -233,7 +227,7 @@ namespace SalvageRun.EditorTools
             Loc.SetLang(false);
             var s = new SweepSim(null, null, 131); g.sim = s;
             int rank = 7; for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
-            s.S.orbit = SweepSim.OrbitOrder[0]; s.S.bill = rank + 1; s.S.billDue = 9; s.S.runs = 60; s.S.hired = true; s.S.cash = 1e6; s.S.gateFails = 4;
+            s.S.orbit = SweepSim.OrbitOrder[0]; s.S.bill = rank + 1; s.S.runs = 60; s.S.hired = true; s.S.cash = 1e6; s.S.gateFails = 4;
             foreach (string key in Flags) s.M.flags.Add(key);
             for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
             s.Preview(); Clean(g); g.autoMode = false; g.hud.GoFlow(2);
@@ -273,7 +267,7 @@ namespace SalvageRun.EditorTools
             Loc.SetLang(false);
             var s = new SweepSim(null, null, 141); g.sim = s;
             int rank = 3; for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
-            s.S.bill = 3; s.S.billDue = 9; s.S.runs = 30; s.S.hired = true; s.S.cash = 1e5; s.S.orbit = SweepSim.OrbitOrder[rank]; SweepSim.VoyageStart = false;   // 항해 없이 그 행성에서 (관문 방어막 그대로)
+            s.S.bill = 3; s.S.runs = 30; s.S.hired = true; s.S.cash = 1e5; s.S.orbit = SweepSim.OrbitOrder[rank]; SweepSim.VoyageStart = false;   // 항해 없이 그 행성에서 (관문 방어막 그대로)
             void L(string id, int v) { int at = SweepSim.NodeAt(id); if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, v); }
             foreach (var (id, v) in new[] { ("c_pow", 10), ("c_rad", 6), ("b_n", 4), ("b_pr", 4), ("b_cap", 4), ("w_hub", 1), ("w_mag", 1), ("w_mine", 1), ("w_mine_u", 2), ("w_mine_a", 1), ("e_convoy", 2), ("f_missile", 1) }) L(id, v);
             foreach (string key in Flags) s.M.flags.Add(key);
@@ -310,7 +304,7 @@ namespace SalvageRun.EditorTools
             Loc.SetLang(false);
             var s = new SweepSim(null, null, 151); g.sim = s;
             int rank = SweepSim.RankOf(SweepSim.OHelio); for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
-            s.S.bill = rank + 1; s.S.billDue = 9; s.S.runs = 80; s.S.hired = true; s.S.cash = 1e9; s.S.orbit = SweepSim.OUranus; SweepSim.VoyageStart = false;
+            s.S.bill = rank + 1; s.S.runs = 80; s.S.hired = true; s.S.cash = 1e9; s.S.orbit = SweepSim.OUranus; SweepSim.VoyageStart = false;
             foreach (var (id, v) in new[] { ("c_pow", 14), ("c_rad", 6), ("c_spd", 6), ("o_wide", 4), ("w_hub", 1) }) StrL(s, id, v);
             foreach (string key in Flags) s.M.flags.Add(key);
             for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
@@ -355,7 +349,7 @@ namespace SalvageRun.EditorTools
             Loc.SetLang(false);
             var s = new SweepSim(null, null, 161); g.sim = s;
             int rank = SweepSim.RankOf(SweepSim.OSaturn); for (int i = 0; i <= rank; i++) s.S.planets |= 1 << SweepSim.OrbitOrder[i];
-            s.S.bill = rank; s.S.billDue = 9; s.S.runs = 60; s.S.hired = true; s.S.cash = 1e9; s.S.orbit = SweepSim.OSaturn; SweepSim.VoyageStart = false;   // 청구서 한 장 모자라 관문은 방어막
+            s.S.bill = rank; s.S.runs = 60; s.S.hired = true; s.S.cash = 1e9; s.S.orbit = SweepSim.OSaturn; SweepSim.VoyageStart = false;   // 청구서 한 장 모자라 관문은 방어막
             foreach (var (id, v) in new[] { ("c_pow", 4), ("c_rad", 4), ("c_spd", 4), ("o_wide", 4), ("f_laser", 1), ("fl_a", 2), ("fl_b", 2), ("fl_c", 1), ("fl_x", 1) }) StrL(s, id, v);
             foreach (string key in Flags) s.M.flags.Add(key);
             for (int i = 0; i < SweepSim.PlanetCount; i++) s.M.flags.Add("hint_p" + i);
@@ -431,7 +425,7 @@ namespace SalvageRun.EditorTools
                 case 1: Shot("01-skills"); wait = 0.3; break;
                 case 2: Call(h, "SkSetTab", 1); wait = 0.6; break;
                 case 3: Shot("02-skills-weapons"); wait = 0.3; break;
-                case 4: s.MerchantArrive(); h.flow = 5; wait = 1.5; break;
+                case 4: h.flow = 2; wait = 1.5; break;
                 case 5: Shot("03-shop"); wait = 0.3; break;
                 case 6: h.flow = 3; if (!T("TestGear", 0, 0, gNew.id)) return false; wait = 1.0; break;   // 아래는 장비 화면이 생긴 뒤만
                 case 7: Shot("10-gear-main"); wait = 0.3; break;
@@ -482,7 +476,7 @@ namespace SalvageRun.EditorTools
                 case 52: Shot("70-skills"); wait = 0.3; break;
                 case 53: Call(h, "SkSetTab", 1); wait = 0.6; break;
                 case 54: Shot("71-skills-weapons"); wait = 0.3; break;
-                case 55: g.sim.MerchantArrive(); h.flow = 5; wait = 1.2; break;
+                case 55: h.flow = 2; wait = 1.2; break;
                 case 56: Shot("72-shop"); wait = 0.3; break;
                 case 57: SetupGear(g, true); T("TestGear", 0, 0, gNew.id); wait = 1.2; break;
                 case 58: Shot("80-en-gear"); wait = 0.3; break;
@@ -583,15 +577,15 @@ namespace SalvageRun.EditorTools
                     case 11: Shot("05-armory"); wait = 0.3; break;
                     case 12: h.TestOffer(false); wait = 1.5; break;                                           // ⑧ 회수 부품 고르기 — 빈 칸 다섯
                     case 13: Shot("08-offer"); wait = 0.3; break;
-                    case 14: s.S.offer.Clear(); s.S.salvageTickets = 0; ShopSetup(s); s.MerchantArrive(); h.flow = 5; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반
+                    case 14: s.S.offer.Clear(); s.S.salvageTickets = 0; h.flow = 2; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반
                     case 15: Shot("09-shop"); wait = 0.3; break;
                     case 16: SetupShield(g); Quiet(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
                     case 17: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;
                     case 18: log.AppendLine("shield: gateReady " + s.GateReady + " hasGate " + s.HasGate + " over " + s.R.over); Shot("07-gate-shield"); wait = 0.3; break;
                     case 19: SetupMid(g); wait = 1.5; break;                                                  // ⑩ 복권 창 — 공짜 표 여럿
-                    case 20: s.S.freeTix = 3; h.lottoOpen = true; wait = 1.2; break;
+                    case 20:  wait = 1.2; break;
                     case 21: Shot("10-lotto"); wait = 0.3; break;
-                    case 22: h.lottoOpen = false; Clean(g); h.flow = 2; h.settingsOpen = true; wait = 1.0; break;   // ⑪ 설정 · 대화 · 로비 · 엔딩 (UI 크기 점검 11-22)
+                    case 22: Clean(g); h.flow = 2; h.settingsOpen = true; wait = 1.0; break;   // ⑪ 설정 · 대화 · 로비 · 엔딩 (UI 크기 점검 11-22)
                     case 23: Shot("11-settings"); wait = 0.3; break;
                     case 24: h.settingsOpen = false; h.TestDlg("bay"); h.TestDlgLine(0); wait = 1.0; break;
                     case 25: Shot("12-dialogue"); wait = 0.3; break;

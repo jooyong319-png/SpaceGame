@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
@@ -209,7 +209,7 @@ namespace SalvageRun.Orbit
         // 🖱 손 기록 칸 · 빌드에서도 남긴다 (사장님 「내가 클릭하는 횟수 기반으로 시뮬」 09-29)
         //    에디터: SalvageRun/playlog.tsv · 빌드: %USERPROFILE%/AppData/LocalLow/jooco/Orbit Sweeper/playlog.tsv
         public static string PlayLogPath => Application.isEditor ? Application.dataPath + "/../../playlog.tsv" : Application.persistentDataPath + "/playlog.tsv";
-        const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t기한\t연체\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배\t행성판\t청구서납부\t항로구매\t스킬구매\t대출\t빚상환\t산칸\t가게\t복권\t주식매수\t주식매도\t도착궤도\t시작청구서\t각성횟수\t회복연료\t기타회복연료\t보급연료\t잔열연료\t시작구매가능\t시작최저값\t종료구매가능\t종료최저값\t관문시작HP\t관문종료HP\t성장버전\t주포벌이\t드론벌이\t폭발벌이";   // 📒 뒤 칸 = 이 판 앞에 쓴 돈 · 관문 · 벌이 갈래 (경제 밸런스)
+        const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배\t행성판\t청구서납부\t항로구매\t스킬구매\t빚상환\t산칸\t주식매수\t주식매도\t도착궤도\t시작청구서\t각성횟수\t회복연료\t기타회복연료\t보급연료\t잔열연료\t시작구매가능\t시작최저값\t종료구매가능\t종료최저값\t관문시작HP\t관문종료HP\t성장버전\t주포벌이\t드론벌이\t폭발벌이";   // 📒 뒤 칸 = 이 판 앞에 쓴 돈 · 관문 · 벌이 갈래 (경제 밸런스)
         void PlayLog()
         {
             if (botWatch || IsUiAudit || NoSave) return;   // 🤖 봇 관전 판은 플레이 기록에 안 남긴다
@@ -223,10 +223,10 @@ namespace SalvageRun.Orbit
                 double rt = R != null ? R.t : 0;
                 var sp = sim.Spend; int runOrbit = R != null ? R.startOrbit : S.orbit; if (runOrbit != sp.lastOrbit) { sp.lastOrbit = runOrbit; sp.orbitRun = 0; } sp.orbitRun++;
                 string F(double v, string fmt) => v.ToString(fmt, System.Globalization.CultureInfo.InvariantCulture);
-                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.company + "\t" + S.runs + "\t" + S.bill + "\t" + System.Math.Round(sim.BillAmount) + "\t" + S.billDue + "\t" + (S.overdue ? 1 : 0) + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + System.Math.Round(S.debt) + "\t" + SweepSim.Orbits[runOrbit].name + "\t" + sim.ZoneOpen + "\t" + (R != null && R.gateStartHp > 0 ? F(R.gateEndHp, "0") + "/" + F(R.gateStartHp, "0") : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
+                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.company + "\t" + S.runs + "\t" + S.bill + "\t" + System.Math.Round(sim.BillAmount) + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + System.Math.Round(S.debt) + "\t" + SweepSim.Orbits[runOrbit].name + "\t" + sim.ZoneOpen + "\t" + (R != null && R.gateStartHp > 0 ? F(R.gateEndHp, "0") + "/" + F(R.gateStartHp, "0") : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
                     + "\t" + F(rt, "0.0") + "\t" + (R != null ? R.presses : 0) + "\t" + F(rt > 0 ? R.presses / rt : 0, "0.00") + "\t" + F(rt > 0 ? R.heldT / rt * 100 : 0, "0") + "\t" + F(R != null ? R.gateT : 0, "0.0") + "\t" + F(R != null && R.gateT > 0 ? R.gateAimT / R.gateT * 100 : 0, "0") + "\t" + (R != null ? R.startShip : sim.Ship)
-                    + "\t" + sp.orbitRun + "\t" + System.Math.Round(sp.bill) + "\t" + System.Math.Round(sp.route) + "\t" + System.Math.Round(sp.skill) + "\t" + System.Math.Round(sp.loan) + "\t" + System.Math.Round(sp.repay) + "\t" + string.Join(";", sp.bought)
-                    + "\t" + System.Math.Round(sp.shop) + "\t" + System.Math.Round(sp.luck) + "\t" + System.Math.Round(sp.stockBuy) + "\t" + System.Math.Round(sp.stockSell)
+                    + "\t" + sp.orbitRun + "\t" + System.Math.Round(sp.bill) + "\t" + System.Math.Round(sp.route) + "\t" + System.Math.Round(sp.skill) + "\t" + System.Math.Round(sp.repay) + "\t" + string.Join(";", sp.bought)
+                    + "\t" + System.Math.Round(sp.stockBuy) + "\t" + System.Math.Round(sp.stockSell)
                     + "\t" + SweepSim.Orbits[S.orbit].name + "\t" + (R != null ? R.startBill : S.bill)
                     + "\t" + (R != null ? R.awakenCount : 0) + "\t" + F(R != null ? R.fuelRecovered : 0, "0.00")
                     + "\t" + F(R != null ? R.fuelBy[0] : 0, "0.00") + "\t" + F(R != null ? R.fuelBy[1] : 0, "0.00") + "\t" + F(R != null ? R.fuelBy[2] : 0, "0.00")
@@ -319,7 +319,7 @@ namespace SalvageRun.Orbit
                 string mw;
                 if (sim.M.won) mw = "end";
                 else if (!sim.R.over) mw = sim.M.endless || sim.Rank >= SweepSim.RankOf(SweepSim.OUranus) ? "runC" : sim.Rank >= SweepSim.RankOf(SweepSim.OBelt) ? "runB" : "runA";   // 천왕성부터 · 소행성대부터
-                else mw = !hud.lobby && sim.S.overdue && !sim.M.cleanReady ? "due" : "cockpit";
+                else mw = "cockpit";
                 OrbitMusic.Want(mw);
             }
             PerfSw.Restart();                                                   // ⏱ 조종실(IdleTick)에서도 여기서 잰다 — 렌더 · vsync 대기가 simMs 로 잡히지 않게

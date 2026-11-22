@@ -20,4 +20,5 @@
 - [x] 2 장비 보관함 1페이지 (11-22 탭 7개 없앰 · 왼쪽 끼는 칸 9 · 보관함 10×10 = 100칸 스크롤 없음 · 보관함 가득도 10×10 · 사진 Builds/ux-1114/gear-1122b · 미커밋)
 - [x] 3 · 4 · 5 끝 (d9282cb · 전후 https://claude.ai/artifact/RXNZfybMUoPTgvmWNriCDw)
 - [ ] 6 트리 시안 https://claude.ai/artifact/CuUEHKZZ5kwd99G5wFARna → 사장님 「적용 ㄱ」(11-22) · 심화 묶음은 탭 끝 칸 하나(추천안) · 에이전트 진행 중 (SweepHudSkills*.cs 만)
-- [ ] 1 UI 크기 에이전트 진행 중 (스킬 파일 제외)
+- [x] 1 · 6 끝 (7f925ef) · RefH 720 · Cy0/PushY · 스킬 트리 SweepHudSkillsTree.cs · 전후 https://claude.ai/artifact/CXLhJSMtTxtLFSTCV5Jqjr
+- [ ] 판단 대기: 강화 · 재련 · 합성 고르는 격자도 1페이지로? · 격납고 화면 촬영 안 됨(컴파일 · 잘림만)

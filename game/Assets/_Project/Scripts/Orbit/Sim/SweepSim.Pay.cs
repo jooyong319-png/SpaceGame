@@ -12,14 +12,6 @@ namespace SalvageRun.Orbit.Sim
             var r = R;
             if (v <= 0) return;
             v *= BotEarn; DbgPayK[d.k] += v;
-            if (d.att == Att.Tag && S.bill < Bills.Length)
-            {
-                double toBill = v * 1.5;
-                r.toBill += toBill; r.cTag++;
-                SetBillLeft(BillLeft - toBill);   // 🧾 11-19 남은 금액은 k_eco 전 값으로
-                Emit(SwEv.Coin, x, y, toBill, 3);
-                return;
-            }
             double cutAmt = Math.Min(v * Cut, S.debt), got = v - cutAmt;
             S.cash += got; r.cut += cutAmt; S.debt -= cutAmt;
             if (src == 0) r.earnClaw += got; else if (src == 1) r.earnDrone += got; else r.earnBlast += got;

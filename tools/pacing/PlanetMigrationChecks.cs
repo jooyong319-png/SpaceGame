@@ -38,13 +38,11 @@ static class PlanetMigrationChecks
             if (sim.S.bill != Nb(4)) fail($"② 할부 {sim.S.bill} (기대 {Nb(4)} · 실제 납부 4장)");
             if (sim.S.voyageArrivalMask != (1 << 6) - 1) fail($"② 도착 비트 {sim.S.voyageArrivalMask} (기대 0..5)");
             if (sim.S.gateDownAt != SweepSim.RankOf(J)) fail($"② 관문 기록 순위 {sim.S.gateDownAt}");
-            if (!sim.BillClockRunning) fail("② 청구서 시계가 멈춤");
         }
         // ③ 목성 청구서까지 냄(옛 5장) · 목성 최전선 → 다음은 「빙하 시추 환경부담금」 · 목성 관문 → 유로파 · 기한 새로
         {
             var sim = new SweepSim(Old(5, OldBits(E, Mo, Ma, B, J), 4), null, 3);
             if (sim.S.bill != Nb(5)) fail($"③ 할부 {sim.S.bill} (기대 {Nb(5)} · 실제 납부 5장)");
-            if (sim.S.billDue != SweepSim.Bills[sim.S.bill].due + sim.Lv("e_talk")) fail($"③ 기한 {sim.S.billDue} (새 할부 기한이어야)");
             if (sim.BillLeft <= 0 || sim.BillLeft > sim.BillFull) fail($"③ 남은 금액 {sim.BillLeft} / {sim.BillFull}");
             sim.S.orbit = J; if (!sim.GateReady || SweepSim.OrbitOrder[sim.Rank + 1] != SweepSim.OEuropa) fail("③ 목성 관문 → 유로파 아님");
         }

@@ -1,121 +1,15 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 📰 궤도일보 · 신문 · 크레딧 · 엔딩
+    // 📰 크레딧 · 엔딩
     public partial class SweepHud
     {
         // ───────────────────────────────── 궤도일보 (§11)
 
-        void Ticker()
-        {
-            string line;
-            bool breaking = breakingT > 0 && breakingHead != null;
-            if (breaking) line = (breakingScoop ? Loc.T("특종 · ") : "") + Loc.TC(breakingHead);
-            else
-            {
-                int nh = Mathf.Min(3, sim.M.news.Count);                        // 최근 기사 셋 (목록 없이 바로 꺼낸다)
-                int k = tickI % (nh + 2);
-                line = k < nh ? Loc.TC(sim.M.news[sim.M.news.Count - 1 - k].head) : Loc.TC(SweepSim.World[(tickI * 7) % SweepSim.World.Length]);
-            }
-            float y = RefH - 28;
-            float x = sim.R.over ? ox + 14 : 14;
-            if (breaking) { string bk = Loc.T("<color=#ffffff>속보</color>"); float bw = Mathf.Max(34, center.CalcSize(new GUIContent(bk)).x + 8); GUI.DrawTexture(new Rect(x, y + 2, bw, 21), texRed); Lbl(new Rect(x, y, bw, 24), bk, center); x += bw + 6; }   // 🌐 영어 Breaking 은 딱지보다 넓다
-            Lbl(new Rect(x, y, 760, 24), "<size=14>" + Loc.T("궤도일보 · ") + line + "</size>", dim);   // 📐 화면 720 기준 — 12 → 14
-        }
-
-        void News()
-        {
-            var M = sim.M;
-            GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
-            var box = new Rect(ox + 40, 30 + Cy0, 880, 520);   // 📐 세로 가운데
-            GUI.DrawTexture(box, texCard);
-            // 목록
-            var lr = new Rect(box.x + 10, box.y + 34, 300, box.height - 70);
-            Lbl(new Rect(box.x + 12, box.y + 8, 300, 20), Loc.T("궤도일보 · 기사 목록"), label);
-            int total = M.news.Count;
-            newsScroll = GUI.BeginScrollView(lr, newsScroll, new Rect(0, 0, 280, total * 40));
-            for (int j = 0; j < total; j++)
-            {
-                int i = total - 1 - j; var it = M.news[i];
-                string kind = it.kind == "scoop" ? Loc.T("<color=#ff6b5a>특종</color>") : it.kind == "world" ? Loc.T("<color=#8a93a3>세상</color>") : it.kind == "extra" ? Loc.T("<color=#ffdf95>호외</color>") : "";   // 줄마다 「우리」가 반복되지 않게 — 다른 갈래만 표시
-                if (Bt(new Rect(0, j * 40, 280, 36), (it.read ? "   " : "<color=#ff6b5a>●</color> ") + kind + "  <size=12>" + Clip(Loc.TC(it.head), Loc.En ? 16 : 20) + "</size>", i == newsSel ? btn : btnOff)) { newsSel = i; it.read = true; }
-            }
-            GUI.EndScrollView();
-            Lbl(new Rect(box.x + 12, box.yMax - 30, 300, 18), Fit(Loc.T("모은 기사 ") + total + Loc.T(" · 파산해도 유지"), 11, 296, small), small);   // 영어도 한 줄에 맞춤
-            // 전문
-            if (newsSel < 0 && total > 0) { newsSel = total - 1; M.news[newsSel].read = true; }
-            var pr = new Rect(box.x + 322, box.y + 36, box.width - 332, box.height - 46);   // 닫기를 종이 위 줄로 — 종이 모서리를 덮지 않게
-            GUI.DrawTexture(pr, texPaper);
-            if (newsSel >= 0 && newsSel < total)
-            {
-                var it = M.news[newsSel];
-                float x = pr.x + 22, w = pr.width - 44, y = pr.y + 16;
-                paperHead.fontSize = 26; Lbl(new Rect(x, y - 3, 240, 36), Loc.T("궤도일보"), paperHead);
-                paperSmall.alignment = TextAnchor.UpperRight; Lbl(new Rect(x, y + 8, w, 18), (Loc.En ? "Run " + it.run + " · Sweeper #" + it.company : "출동 " + it.run + "일째 · " + it.company + "대 시절"), paperSmall); paperSmall.alignment = TextAnchor.UpperLeft;
-                y += 36; GUI.DrawTexture(new Rect(x, y, w, 3), texInk); y += 12;
-                string kn = it.kind == "scoop" ? Loc.T("특종") : it.kind == "world" ? Loc.T("세상 소식") : it.kind == "extra" ? Loc.T("호외") : Loc.T("우리 소식");
-                GUI.color = it.kind == "scoop" ? new Color(0.75f, 0.22f, 0.17f) : it.kind == "world" ? new Color(0.42f, 0.39f, 0.34f) : new Color(0.72f, 0.53f, 0.04f);
-                GUI.DrawTexture(new Rect(x, y, 70, 18), white); GUI.color = Color.white;
-                Lbl(new Rect(x, y - 2, 70, 22), "<color=#ffffff>" + kn + "</color>", center); y += 26;
-                paperHead.fontSize = 22; float hh = paperHead.CalcHeight(new GUIContent(Loc.TC(it.head)), w);
-                Lbl(new Rect(x, y, w, hh), Loc.TC(it.head), paperHead); y += hh + 14;
-                float bh = paperBody.CalcHeight(new GUIContent(Loc.TC(it.body)), w);
-                Lbl(new Rect(x, y, w, bh), Loc.TC(it.body), paperBody); y += bh + 16;
-                Lbl(new Rect(x, y, w, 16), Loc.T("— 궤도일보 궤도부"), paperSmall); y += 30;
-                NewsSide(pr, x, w, y);
-            }
-            if (Bt(new Rect(box.xMax - 98, box.y + 6, 88, 24), Loc.T("<size=12>닫기 Esc</size>"), btn)) newsOpen = false;   // 설정 창과 같은 말
-        }
-
-        /// <summary>짧은 기사 아래 빈 종이에 다른 기사 두 단 (신문 1면처럼). 누르면 그 기사로</summary>
-        void NewsSide(Rect pr, float x, float w, float y)
-        {
-            var M = sim.M; int total = M.news.Count;
-            float bottom = pr.yMax - 30;
-            if (bottom - y < 120 || total < 2) return;
-            var pick = new List<int>();
-            for (int d = 1; d < total && pick.Count < 2; d++)
-            {
-                if (newsSel - d >= 0) pick.Add(newsSel - d);
-                if (pick.Count < 2 && newsSel + d < total) pick.Add(newsSel + d);
-            }
-            GUI.DrawTexture(new Rect(x, y, w, 2), texInk); y += 14;
-            float gap = 24, cw = (w - gap) / pick.Count;
-            int hf = paperHead.fontSize, bf = paperBody.fontSize;
-            paperHead.fontSize = 16; paperBody.fontSize = 12;
-            for (int k = 0; k < pick.Count; k++)
-            {
-                var it = M.news[pick[k]];
-                float cx = x + k * (cw + gap), cy = y;
-                if (k > 0) { GUI.color = new Color(0.78f, 0.76f, 0.71f); GUI.DrawTexture(new Rect(cx - gap / 2, y, 1, bottom - y), white); }
-                string kn = it.kind == "scoop" ? Loc.T("특종") : it.kind == "world" ? Loc.T("세상 소식") : it.kind == "extra" ? Loc.T("호외") : Loc.T("우리 소식");
-                GUI.color = it.kind == "scoop" ? new Color(0.75f, 0.22f, 0.17f) : it.kind == "world" ? new Color(0.42f, 0.39f, 0.34f) : new Color(0.72f, 0.53f, 0.04f);
-                GUI.DrawTexture(new Rect(cx, cy, 70, 18), white); GUI.color = Color.white;
-                Lbl(new Rect(cx, cy - 2, 70, 22), "<color=#ffffff>" + kn + "</color>", center); cy += 26;
-                string hd = Loc.TC(it.head); float hh = paperHead.CalcHeight(new GUIContent(hd), cw);
-                Lbl(new Rect(cx, cy, cw, hh), hd, paperHead); cy += hh + 8;
-                // 본문은 남은 높이에 들어가는 문장까지만 (중간에서 잘리지 않게)
-                string full = Loc.TC(it.body), bd = full; float room = bottom - cy; int end = full.Length;
-                while (bd.Length > 0 && paperBody.CalcHeight(new GUIContent(bd), cw) > room)
-                {
-                    end = end > 2 ? full.LastIndexOf(". ", end - 2) : -1;
-                    bd = end > 0 ? full.Substring(0, end + 1) + " …" : "";
-                }
-                if (bd.Length > 0) Lbl(new Rect(cx, cy, cw, paperBody.CalcHeight(new GUIContent(bd), cw)), bd, paperBody);
-                if (Bt(new Rect(cx, y, cw, bottom - y), GUIContent.none, GUIStyle.none)) { newsSel = pick[k]; it.read = true; }
-            }
-            GUI.color = Color.white;
-            paperHead.fontSize = hf; paperBody.fontSize = bf;
-            Lbl(new Rect(x, pr.yMax - 24, w, 16), Loc.T("누르면 그 기사로"), paperSmall);
-        }
-
-        // ───────────────────────────────── 엔딩 — 마지막 호외 → 결과판 (§9-5)
-
-        // 🎬 엔딩 크레딧 — 지구 둘레 쓰레기 0, 천천히 올라가는 글. 누르거나 Space = 빨리
         float creditT;
         public void TestEnd(int st) { endStage = st; creditT = st == 2 ? 3 : 0; sim.M.won = st >= 0; }   // 에디터 시험용 — won 도 켜야 엔딩이 뜬다
         void Credits()
@@ -182,7 +76,6 @@ namespace SalvageRun.Orbit
                 Loc.T("출동 · 파산   ") + M.totalRuns + " · " + M.bankrupt,
                 Loc.T("부순 잔해   ") + KNum.Fmt(M.broken),
                 Loc.T("최대 연쇄 · 최대 압축   ") + M.bestChain + " · " + M.bestPack,
-                Loc.T("모은 기사   ") + M.news.Count,
             };
             for (int i = 0; i < rows.Length; i++) Lbl(new Rect(cx, 140 + i * 24, cw, 22), rows[i], center);
             if (M.history.Count > 0) Lbl(new Rect(cx, 272, cw, 18), Loc.T("지난 회사들"), head);   // 한 번에 깨도 아래가 비지 않게

@@ -10,7 +10,7 @@ using SalvageRun.Orbit.Sim;
 static class SaveRoundChecks
 {
     static readonly JsonSerializerOptions Json = new JsonSerializerOptions { IncludeFields = true };
-    static readonly string[] BillFields = { "bill", "billAmount", "billDue", "overdue", "overRuns", "loanN", "debt", "loanLog", "cash", "billV", "creditPending", "parts" };
+    static readonly string[] BillFields = { "bill", "billAmount", "loanN", "debt", "loanLog", "cash", "billV", "creditPending", "parts" };
     static readonly FieldInfo[] Fields = typeof(SweepState).GetFields(BindingFlags.Public | BindingFlags.Instance).Where(f => f.Name.StartsWith("gear") || BillFields.Contains(f.Name)).ToArray();
 
     static string Field(SweepState s, FieldInfo f) => JsonSerializer.Serialize(f.GetValue(s), f.FieldType, Json);
@@ -29,33 +29,18 @@ static class SaveRoundChecks
         RichRoundTrip(fail, false); RichRoundTrip(fail, true);
         foreach (int rank in new[] { 0, 1, 5, 14 }) ExtremeOld(fail, rank, false);
         ExtremeOld(fail, 14, true);
-        KeepDue(fail); ScratchPending(fail);
+        LegacyPressure(fail);
     }
 
-    // 🎟 11-21 사고 안 긁은 복권 — 저장에 남고 켤 때 받음
-    static void ScratchPending(Action<string> fail)
+    static void LegacyPressure(Action<string> fail)
     {
-        var sim = new SweepSim(null, null, 931); sim.S.cash = 1e6;
-        if (sim.S.scratchPend != -2) fail("복권 대기: 새 회사 기본값 " + sim.S.scratchPend);
-        if (sim.ScratchBuy(out int win, true) == null || sim.S.scratchPend != win) fail("복권 대기: 산 표 등수 저장 " + sim.S.scratchPend + " / " + win);
-        sim.S.scratchPend = -2; var none = Reload(sim, 931);
-        sim.S.scratchPend = 3; var got = Reload(sim, 931);
-        if (got.S.scratchPend != -2 || none.S.scratchPend != -2) fail("복권 대기: 켜면 비워짐");
-        if (Math.Abs(got.S.cash - none.S.cash - none.ScratchMoney(3)) > 1e-6) fail($"복권 대기: 켤 때 상금 {got.S.cash - none.S.cash} / {none.ScratchMoney(3)}");
-        sim.ScratchClaim(); if (sim.S.scratchPend != -2) fail("복권 대기: 긁으면 비워짐");
+        var s = new SweepSim(null, null, 980);
+        s.S.overdue = true; s.S.overRuns = 3; s.S.scratchPend = 1;
+        s.S.merchant = true; s.S.merchantDue = true;
+        var b = Reload(s, 990);
+        if (b.S.overdue || b.S.overRuns != 0 || b.S.scratchPend != -2 || b.S.merchant || b.S.merchantDue)
+            fail("옛 압박 상태 정리");
     }
-
-    // ── 11-21 이미 저장된 회사의 진행 중 기한은 그대로 (둘째 회사 · 기한 5 · 3 · 1 · 연체) — 새 회사 만들 때만 Bills[0].due
-    static void KeepDue(Action<string> fail)
-    {
-        foreach (int due in new[] { 5, 3, 1, 0 })
-        {
-            var s = new SweepSim(null, null, 980 + due); s.M.company = 2; s.S.billDue = due; s.S.overdue = due == 0;
-            var b = Reload(s, 990);
-            if (b.S.billDue != due || b.S.overdue != (due == 0) || b.S.bill != 0) fail($"둘째 회사 저장 기한 {due} → {b.S.billDue} · 연체 {b.S.overdue}");
-        }
-    }
-
     // ── 장비 · 할부를 다 채운 저장
     static void RichRoundTrip(Action<string> fail, bool overdue)
     {
@@ -74,12 +59,12 @@ static class SaveRoundChecks
         var reforge = s.S.gear.First(g => g.lines.Count >= 2 && Array.IndexOf(s.S.gearEquipped, g.id) < 0);
         if (s.GearReforgePreview(reforge.id, 1) == null) fail(tag + ": 재련 준비");
         s.S.bill = 3; s.S.billAmount = -1; s.PayPart(Math.Floor(s.BillFull * .37)); s.S.billDue = overdue ? 0 : 7; s.S.overdue = overdue; s.S.overRuns = overdue ? 2 : 0;
-        s.TakeLoan(12345); s.TakeLoan(678); s.S.creditPending = 41.5; s.S.cash = 123456.789;
+        s.S.loanN = 2; s.S.debt = 12345; s.S.creditPending = 41.5; s.S.cash = 123456.789;
 
         var b = Reload(s, 999);
         string d = Diff(s.S, b.S);
         if (d != null) fail($"{tag}: 불러온 뒤 다른 필드 {d}");
-        if (b.BillLeft != s.BillLeft || b.BillPaid != s.BillPaid || b.LoansLeft != s.LoansLeft || b.DebtLeft != s.DebtLeft || b.BillRunsLeft != s.BillRunsLeft || b.CanBankrupt != s.CanBankrupt) fail(tag + ": 할부 계산 값");
+        if (b.BillLeft != s.BillLeft || b.BillPaid != s.BillPaid || b.DebtLeft != s.DebtLeft || b.CanBankrupt != s.CanBankrupt) fail(tag + ": 할부 계산 값");
         if (b.GearMain?.id != main.id || Math.Abs(b.GearBase(b.GearMain) - s.GearBase(main)) > 1e-12 || b.GearStoredCount != s.GearStoredCount || b.GearNewCount != s.GearNewCount || b.WeaponMax != s.WeaponMax) fail(tag + ": 장비 계산 값");
         if (string.Join(",", b.GearInventorySorted().Select(g => g.id)) != string.Join(",", s.GearInventorySorted().Select(g => g.id))) fail(tag + ": 보관함 정렬 순서");
         for (int slot = 0; slot < 9; slot++) if (b.GearAt(slot)?.id != s.GearAt(slot)?.id || Math.Abs(b.GearScore(b.GearAt(slot)) - s.GearScore(s.GearAt(slot))) > 1e-12) fail($"{tag}: 칸 {slot}");
@@ -136,6 +121,6 @@ static class SaveRoundChecks
         var again = Reload(sim, 516); var third = Reload(again, 517);
         string d = Diff(sim.S, again.S) ?? Diff(again.S, third.S);
         if (d != null) fail($"{tag}: 다시 불러오기에서 바뀐 필드 {d}");
-        if (again.S.cash != sim.S.cash || third.S.cash != sim.S.cash || third.S.gear.Count != sim.S.gear.Count || third.M.news.Count(n => n.head.StartsWith("장비 변환 환급")) > 1) fail(tag + ": 다시 불러오기 중복 지급");
+        if (again.S.cash != sim.S.cash || third.S.cash != sim.S.cash || third.S.gear.Count != sim.S.gear.Count) fail(tag + ": 다시 불러오기 중복 지급");
     }
 }

@@ -29,7 +29,7 @@ static class Tests
         Section("6. 파산만 거듭하기 · 다시 불러오기", () => Bankrupts(Math.Max(3, n / 4)));
         Section("7. 무한 궤도 60층", DeepEndless);
         Section("8. 옛 저장 소모품 — 다음 판 한 번만", Consumables);
-        Section("9. 복권 칸", Lotto);
+
         Section("10. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
         Section("11. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
         Section("12. 행성 특성 — 행성마다 나오나", Traits);
@@ -45,11 +45,11 @@ static class Tests
         Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => ManualChecks.Run(Fail));
         Section("22. 행성 12 → 15 저장 이관", () => PlanetMigrationChecks.Run(Fail));   // 🪐 11-14
         Section("24. 밸런스 2차 옛 저장 — 케레스 · 정비 0 · 청구서 남은 금액", () => BalMigrationChecks.Run(Fail));   // 🪨 11-15
-        Section("25. 떠돌이 상인 — 도착 · 머묾 · 상인 상자 · 실어 둔 보급 · 옛 저장", () => ShopChecks.Run(Fail));   // 🧳 11-15
+        Section("25. 상인 제거 · 일반 보급 상자 유지", () => ShopChecks.Run(Fail));   // 🧳 11-15
         Section("23. 무한 궤도 구역 — 5층마다 그림 · 특성 · 유지비 이름 · 저장 뒤 같은 구역", () => EndSectorChecks.Run(Fail));   // 🌌 11-14
         Section("26. 장비 장착 · 강화 · 합성 · 저장 변환", () => GearChecks.Run(Fail));
         Section("27. 장비 경계 — 보관함 가득 · 돌파 위력 · 강화 이전 · 합성 누적 · 분해 돈 고리 · 재련 · 잠금 · 칸 규칙 · 난수", () => GearEdgeChecks.Run(Fail));   // 🧪 11-21 리팩토링 5단계
-        Section("28. 할부 — 일부 납부 · 많이 내기 · 대출 3번 뒤 6차 파산 · 대출금 떼기 · 지분 · 납부일", () => BillChecks.Run(Fail));
+        Section("28. 할부 — 일부 납부 · 기한 없음 · 자발적 새 회사 · 옛 빚", () => BillChecks.Run(Fail));
         Section("29. 저장 왕복 — 장비 · 할부 모든 필드 · 두 번 불러오기 · 극단 옛 저장", () => SaveRoundChecks.Run(Fail));
         SweepSim.VoyageStart = true;
         Console.WriteLine();
@@ -138,11 +138,11 @@ static class Tests
                     {
                         case 0: case 1: case 2: case 3: sim.BuyTile(rng.Next(SweepSim.NodeCount)); break;           // 아무 칸이나 눌러 본다
                         case 4: sim.PayBill(); break;
-                        case 5: sim.TakeLoan(sim.LoanCap * rng.NextDouble()); break;
+                        case 5: sim.PayPart(sim.S.cash * rng.NextDouble()); break;
                         case 6: sim.RepayDebt(); break;
-                        case 7: sim.ScratchBuy(out _); sim.ScratchClaim(); break;
-                        case 8: sim.GearDraw(1, rng.NextDouble() < .5); if (sim.S.gear.Count > 0) sim.GearEquip(sim.S.gear[rng.Next(sim.S.gear.Count)].id, rng.Next(9)); break;   // 11-21 장비 상자 · 아무 칸에나 끼워 보기 (전 옛 진열대 구매)
-                        case 9: sim.MerchantArrive(); break;                                  // 11-15 새로고침 삭제 → 상인 도착
+                        case 7: sim.PayPart(sim.S.cash * rng.NextDouble()); break;
+                        case 8: sim.GearDraw(1); if (sim.S.gear.Count > 0) sim.GearEquip(sim.S.gear[rng.Next(sim.S.gear.Count)].id, rng.Next(9)); break;
+                        case 9: sim.GearDraw(5); break;
                         case 10: sim.SetOrbit(rng.Next(SweepSim.Orbits.Length)); break;
                         case 11: if (sim.CanBankrupt && rng.NextDouble() < .3) sim.Bankrupt(); break;
                     }
@@ -150,7 +150,7 @@ static class Tests
                     Check(sim, at);
                 }
                 if (sim.M.careerOpen) continue;
-                if (sim.S.overdue && sim.S.cash < sim.BillAmount && !sim.LoanAndPay() && sim.CanBankrupt) { sim.Bankrupt(); continue; }
+
                 PlayRun(sim, rng, true);
                 Check(sim, at + " 판 뒤");
             }
@@ -188,7 +188,7 @@ static class Tests
         // 10-08 옛 134칸 판 (와일드 별 · 한 장 더 칸이 생기기 전) — 뒤에 붙기만 · 앞 칸 그대로
         var s134 = new SweepState(); s134.lv = new int[134]; s134.lv[Ix("l_jack")] = 1; s134.lv[Ix("c_pow")] = 3;
         var sim134 = new SweepSim(s134, null, 1);
-        if (sim134.S.lv.Length != SweepSim.NodeCount || sim134.Lv("l_jack") != 1 || sim134.Lv("c_pow") != 3 || sim134.Lv("l_wild") != 0 || sim134.Lv("l_again") != 0)
+        if (sim134.S.lv.Length != SweepSim.NodeCount || sim134.Lv("l_jack") != 0 || sim134.Lv("c_pow") != 3 || sim134.Lv("l_wild") != 0 || sim134.Lv("l_again") != 0)
             Fail($"134칸 판: 길이 {sim134.S.lv.Length} · l_jack {sim134.Lv("l_jack")} · c_pow {sim134.Lv("c_pow")} · l_wild {sim134.Lv("l_wild")}");
         // 11-09 주식을 코드째 뺀 뒤 — 옛 저장의 주식 · 레버리지는 켤 때 돈으로 (종목마다 내림 · 두 번 주지 않음)
         var sOld = new SweepState(); sOld.market = new MarketState { seed = 7 };
@@ -338,7 +338,7 @@ static class Tests
     // 8 — 소모품은 다음 판에만 먹고 사라진다
     static void Consumables()
     {   // 11-21 장비 규칙 — 가게 진열은 없어졌다. 옛 저장에 실어 둔 보급(연료 캔 · 과부하 탄창 · 감정 할인권 · 관문 폭약 · 복권 묶음 표)과 복권 상품은 그대로 다음 판에만 먹어야 한다
-        var s0 = new SweepState { nFuel = 10, nDmg = 30, nVal = 15, nGate = SweepSim.GateBombPct, freeTix = 3, cash = 1e9 };
+        var s0 = new SweepState { nFuel = 10, nDmg = 30, nVal = 15, nGate = 50, freeTix = 3, cash = 1e9 };
         var sim = new SweepSim(s0, null, 33);
         if (sim.S.nFuel != 10 || sim.S.nDmg != 30 || sim.S.nVal != 15 || sim.S.freeTix != 3) Fail($"옛 저장 보급이 변환 중 사라짐: 연료 {sim.S.nFuel} 화력 {sim.S.nDmg} 값 {sim.S.nVal} 표 {sim.S.freeTix}");
         double fuel0 = sim.FuelMax, dmgOff = sim.DmgMul, valOff = sim.ValMult;
@@ -346,7 +346,7 @@ static class Tests
         if (Math.Abs(sim.R.max - (fuel0 + 10)) > 1e-6) Fail($"연료 캔: 판 연료 {sim.R.max} (기대 {fuel0 + 10})");
         if (!(sim.DmgMul > dmgOff * 1.29)) Fail($"과부하 탄창: 화력 {dmgOff} → {sim.DmgMul}");
         if (!(sim.ValMult > valOff * 1.14)) Fail($"감정 할인권: 값 {valOff} → {sim.ValMult}");
-        if (sim.R.consGate != SweepSim.GateBombPct || sim.S.nGate != 0) Fail($"관문 폭약이 판으로 안 옮겨짐 {sim.R.consGate}");
+        if (sim.R.consGate != 50 || sim.S.nGate != 0) Fail($"관문 폭약이 판으로 안 옮겨짐 {sim.R.consGate}");
         EndRunNow(sim);
         if (sim.S.nFuel != 0 || sim.S.nDmg != 0 || sim.S.nVal != 0) Fail("소모품이 판 뒤에도 남음");
         sim.StartRun();
@@ -537,38 +537,6 @@ static class Tests
                 }
         }
         Console.WriteLine($"   칸 {tiles}개 · 자리 {seen.Count}곳 · ⚠ 선이 남의 칸 위를 지나는 곳 {cross} (실패 아님)");
-    }
-
-    static void Lotto()
-    {   // 🎟 10-06 개편 — 장수 제한 없음 · 장마다 표값 ×1.3 · 공짜 표는 값이 안 오른다 · 9칸 · 1~8등
-        var sim = new SweepSim(null, null, 44);
-        sim.S.cash = 1e9;
-        if (sim.ScratchLeft != 0) Fail($"처음 공짜 표 {sim.ScratchLeft}장");
-        // 🎟 11-07 사장님 「공짜 복권만」 — 돈 내고는 못 산다
-        if (sim.ScratchBuy(out _) != null) Fail("공짜 표 없이 샀다");
-        sim.S.lv[Ix("l_free")] = 1;
-        if (sim.ScratchLeft != 2 || sim.ScratchCost != 0) Fail($"첫 두 장 공짜: {sim.ScratchLeft} {sim.ScratchCost}");
-        for (int i = 0; i < 2; i++) { var g = sim.ScratchBuy(out _); if (g == null || g.Length != 9) Fail("9칸이 아님"); sim.ScratchClaim(); }
-        if (sim.ScratchBuy(out _) != null) Fail("셋째 장을 돈 내고 샀다");
-        sim.S.freeTix = 2; if (sim.ScratchCost != 0) Fail("공짜 표"); int l0 = sim.ScratchLeft; sim.ScratchBuy(out _); sim.ScratchClaim(); if (sim.S.freeTix != 1 || sim.ScratchLeft != l0 - 1) Fail($"공짜 표 쓰기 {sim.S.freeTix} {sim.ScratchLeft}");
-        // 9칸 — 당첨이면 그 그림이 셋, 다른 그림은 둘까지 · 꽝이면 셋인 그림 없음
-        var s4 = new SweepSim(null, null, 47); s4.S.cash = 1e15;
-        for (int i = 0; i < 3000; i++) { s4.S.runs = i; s4.S.freeTix = 1; var g = s4.ScratchBuy(out int w); var c = new int[8]; foreach (var x in g) c[x]++; for (int k = 0; k < 8; k++) if (c[k] >= 3 && k != w || k == w && c[k] != 3) { Fail($"칸 짜임: 등수 {w} · {string.Join(",", c)}"); break; } s4.ScratchClaim(); }
-        // ★ 와일드 별 — 약 8% · 당첨이면 그림 둘 + 별 · 꽝이면 별이 있어도 같은 그림 둘이 없다 (별이 뜻밖의 당첨을 만들지 않게)
-        var s5 = new SweepSim(null, null, 48); s5.S.cash = 1e15; s5.S.lv[Ix("l_wild")] = 1; int starN = 0;
-        for (int i = 0; i < 5000; i++)
-        {
-            s5.S.runs = i; s5.S.freeTix = 1; var g = s5.ScratchBuy(out int w); var c = new int[8]; int st = 0; foreach (var x in g) { if (x == SweepSim.ScratchStar) st++; else c[x]++; }
-            if (st > 0) { starN++; for (int k = 0; k < 8; k++) if (k != w && c[k] + st >= 3) { Fail($"별이 뜻밖의 당첨: 등수 {w} · 그림 {k}"); break; } if (w >= 0 && c[w] != 2) Fail($"별 당첨 짜임 {c[w]}"); }
-            s5.ScratchClaim();
-        }
-        if (starN < 250 || starN > 550) Fail($"와일드 별 {starN}/5000 (약 400 기대)");
-        int wins = 0; var s2 = new SweepSim(null, null, 45); s2.S.cash = 1e15; s2.S.lv[Ix("l_luck")] = 3;
-        for (int i = 0; i < 4000; i++) { s2.S.runs = i; s2.S.freeTix = 1; s2.ScratchBuy(out int w); s2.ScratchClaim(); if (w >= 0) wins++; }
-        var s3 = new SweepSim(null, null, 46); s3.S.cash = 1e15; int wins0 = 0;
-        for (int i = 0; i < 4000; i++) { s3.S.runs = i; s3.S.freeTix = 1; s3.ScratchBuy(out int w); s3.ScratchClaim(); if (w >= 0) wins0++; }
-        if (!(wins > wins0 * 1.6)) Fail($"행운의 긁개 3: 당첨 {wins} vs 없음 {wins0}");
-        Console.WriteLine($"   공짜 표만 · 9칸 · 별 {starN}/5000 · 긁개(당첨 {wins0} → {wins} / 4000)");
     }
 
     // 10 — 클릭한 판이 더 부순다

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -10,8 +10,7 @@ namespace SalvageRun.Orbit
     {
         // ───────────────────────────────── 💸 빚 갚기 연출
         // 돈 → 빚 명세서로 동전 줄기 (닿을 때마다 짤랑 · 숫자 도르르) → 「상환」 도장 쾅 → 다 갚으면 「완납」 + 명세서가 부서지고 번쩍 · 큰 「완납!」
-        // 판 끝 자동 상환(수입 30%)은 결산 화면에서 작은 명세서로 짧게
-        float rpAt = -1; double rpFrom, rpTo, rpOwed; bool rpFull, rpMini, rpStamped, rpBoomed; int rpN, rpHit;
+        float rpAt = -1; double rpFrom, rpTo, rpOwed; bool rpFull, rpStamped, rpBoomed; int rpN, rpHit;
         readonly Vector4[] rpPix = new Vector4[70];
         const float RpGap = 0.07f, RpFly = 0.42f;
         public void Repay()
@@ -20,35 +19,32 @@ namespace SalvageRun.Orbit
             if (!sim.RepayDebt()) return;
             RepayFx(before, sim.S.debt, 0);
         }
-        void RepayFx(double from, double to, float delay, bool mini = false)
+        void RepayFx(double from, double to, float delay)
         {
-            rpFrom = from; rpTo = System.Math.Max(0, to); rpFull = to <= 0.5; rpMini = mini && !rpFull;
+            rpFrom = from; rpTo = System.Math.Max(0, to); rpFull = to <= 0.5;
             rpAt = Time.unscaledTime + delay; rpHit = 0; rpStamped = rpBoomed = false;
-            rpN = rpMini ? 6 : rpFull ? 22 : 14;
-            rpOwed = 0; if (sim.S.loanLog != null) foreach (var l in sim.S.loanLog) if (l.kind == 0) rpOwed += l.amt * sim.LoanMultNow;
+            rpN = rpFull ? 22 : 14;
+            rpOwed = 0; if (sim.S.loanLog != null) foreach (var l in sim.S.loanLog) if (l.kind == 0) rpOwed += l.amt * 1;
             rpOwed = System.Math.Max(rpOwed, rpFrom);
             for (int i = 0; i < rpPix.Length; i++) rpPix[i] = new Vector4(Random.value, Random.value, (Random.value - 0.5f) * 420, -Random.value * 320);
         }
-        bool RpMiniOn => rpAt >= 0 && rpMini;
-        string CutTxt(string s) => s.Replace("30%", Mathf.RoundToInt((float)sim.CutRate * 100) + "%");   // 번역 글의 30% 를 실제 몫으로 (칸 · 부품으로 줄어든다)
         void RepayOverlay()
         {
             if (rpAt < 0) return;
-            if (rpMini && flow != 1) { rpAt = -1; return; }   // 결산의 자동 상환 표는 결산에서만 (다른 방에선 가게 머리를 덮는다 · 돈은 이미 빠졌다)
             float t = Time.unscaledTime - rpAt; if (t < 0) return;
             float tLast = 0.25f + (rpN - 1) * RpGap + RpFly, tStamp = tLast + 0.05f, tBoom = tStamp + 0.55f;
-            float end = rpMini ? tLast + 1.3f : rpFull ? tBoom + 1.9f : tStamp + 1.3f;
+            float end = rpFull ? tBoom + 1.9f : tStamp + 1.3f;
             if (t > end) { rpAt = -1; return; }
             float alpha = Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01((end - t) / 0.35f);
-            var sh = rpMini ? (flow == 1 ? new Rect(12, 14, 260, 70) : new Rect(vw / 2 - 130, 64, 260, 70)) : new Rect(vw / 2 - 160, 170, 320, 170);   // 결산에선 왼쪽 위 빈자리 (가운데면 제목과 두 판 윗머리를 덮는다) · 그동안 앵커는 기다림
-            Vector2 from = rpMini ? new Vector2(vw / 2, 330) : new Vector2(vw / 2, 16);
-            Vector2 to = new Vector2(sh.center.x, sh.y + (rpMini ? 42 : 72));
+            var sh = new Rect(vw / 2 - 160, 170, 320, 170);
+            Vector2 from = new Vector2(vw / 2, 16);
+            Vector2 to = new Vector2(sh.center.x, sh.y + 72);
             int arrived = 0; float lastHit = -9;
             for (int i = 0; i < rpN; i++) { float ta = 0.25f + i * RpGap + RpFly; if (t >= ta) { arrived++; lastHit = ta; } }
             while (rpHit < arrived) { rpHit++; OrbitSfx.PlayAt("pick", 0.45f, 0.9f + rpHit * 0.035f, 0.03f); }
             double cur = rpFrom - (rpFrom - rpTo) * arrived / rpN;
             bool gone = rpFull && t > tBoom;
-            if (!rpMini) { GUI.color = new Color(0, 0, 0, 0.5f * alpha); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }
+            GUI.color = new Color(0, 0, 0, 0.5f * alpha); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             if (!gone)
             {
                 float jolt = t - lastHit < 0.06f ? Random.Range(-3f, 3f) : 0;
@@ -59,10 +55,8 @@ namespace SalvageRun.Orbit
                 Frame(s, new Color(HoloRed.r, HoloRed.g, HoloRed.b, 0.9f * alpha), 1.5f);
                 GUI.color = new Color(1, 1, 1, alpha);
                 string rpAmt = "<size=11><color=#ffb3a8>−" + KNum.Fmt(rpFrom - rpTo) + "</color></size>"; float rpAmtW = cost.CalcSize(new GUIContent(rpAmt)).x;
-                Lbl(new Rect(s.x + 11, s.y + 8, s.width - 22, 20), Fit("<b><color=#ffd0c8>" + (rpMini ? CutTxt(Loc.T("자동 상환 · 판 수입 30%")) : Loc.T("KESSLER // 빚 명세서")) + "</color></b>", 12, s.width - 36 - rpAmtW, label, 8), label);   // 제목은 금액 앞까지 (영어가 길어 금액과 겹친다)
+                Lbl(new Rect(s.x + 11, s.y + 8, s.width - 22, 20), Fit("<b><color=#ffd0c8>" + Loc.T("KESSLER // 빚 명세서") + "</color></b>", 12, s.width - 36 - rpAmtW, label, 8), label);   // 제목은 금액 앞까지 (영어가 길어 금액과 겹친다)
                 Lbl(new Rect(s.x + 14, s.y + 8, s.width - 28, 20), rpAmt, cost);
-                if (rpMini) Lbl(new Rect(s.x + 14, s.y + 28, s.width - 28, 34), Loc.T("<size=24><b><color=#ffffff>빚 ") + KNum.Fmt(cur) + "</color></b></size>", label);
-                else
                 {
                     Lbl(new Rect(s.x + 14, s.y + 34, s.width - 28, 56), Fit("<b><color=#ffffff>" + KNum.Fmt(cur) + "</color></b>", 42, s.width - 28, label, 24), label);   // 큰 금액도 칸 안에 맞춤
                     float paid = Mathf.Clamp01((float)(1 - cur / rpOwed));
@@ -72,7 +66,7 @@ namespace SalvageRun.Orbit
                     Lbl(new Rect(s.x + 14, s.y + 118, s.width - 28, 20), Loc.T("<size=11><color=#ffd0c8>갚은 비율</color></size>") + "  <size=11><color=#9ff0bf>" + Mathf.RoundToInt(paid * 100) + "%</color></size>", label);   // % 는 글 바로 뒤 — 오른쪽 끝이면 도장 밑에 깔린다
                 }
                 // 도장
-                if (!rpMini && t > tStamp)
+                if (t > tStamp)
                 {
                     if (!rpStamped) { rpStamped = true; OrbitSfx.Play(rpFull ? "buy" : "grab", 0.9f); game.shake = Mathf.Max(game.shake, 0.08f); }
                     float k = Mathf.Clamp01((t - tStamp) / 0.3f); float e = 1 + 2.70158f * Mathf.Pow(k - 1, 3) + 1.70158f * Mathf.Pow(k - 1, 2);   // 튕기며 내려앉는다

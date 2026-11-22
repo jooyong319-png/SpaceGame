@@ -77,7 +77,6 @@ namespace SalvageRun.Orbit.Sim
             M.abyssN++; M.abyssDown = 0; S.keys += 2; S.endWaive = true; Mark("abyss_" + M.abyssN);
             Emit(SwEv.Ring, d.x, d.y, 200, 2);
             Emit(SwEv.Pop, d.x, d.y - 30, 0, 6, Loc.T("심연 관문 돌파 · 코어 +2 · 다음 유지비 면제"));
-            AddNews(null, Loc.T("심연 관문 ") + M.abyssN + Loc.T(" 돌파"), Loc.T("무한 궤도 ") + M.depth + Loc.T("층의 관문 셋이 부서졌다. 케슬러가 유지비 한 번을 눈감아 주기로 했다."));
         }
         void GateMoveTick()
         {

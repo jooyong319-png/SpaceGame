@@ -20,14 +20,10 @@ namespace SalvageRun.Orbit
         static Texture2D ItemTex(int id)                                     // 🖼 가게 물건 도트 (픽셀랩) — shop/part_N · cons_N · key
         {
             if (itemTex.TryGetValue(id, out var t)) return t;
-            string n = id == Parts.Key ? "shop/key" : SweepSim.IsCons(id) ? "shop/cons_" + (id - SweepSim.Cons0) : "shop/part_" + id;
+            string n = id == Parts.Key ? "shop/key" : "shop/part_" + id;
             t = Resources.Load<Texture2D>(n); itemTex[id] = t; return t;
         }
         static readonly Color ShopLine = new Color(0.173f, 0.227f, 0.4f), ShopTeal2 = new Color(0.122f, 0.561f, 0.533f), ShopAmber2 = new Color(0.949f, 0.722f, 0.294f);
-        void ShopRoom()
-        {
-            GearShopRoom();   // 장비 — 진열대 자리에 보급 상자 (SweepHudGacha.cs)
-        }
         // 🔩 효과 줄 — 한 줄에 하나 · 오른쪽 끝에 지금 낀 것 대비 ▲▼ 차이 (가게 · 보상 공용)
         struct FxRow { public string t, d; public bool bad, up, dim; }
         static double PartVal(int id, string k) { double v = 0; var d = Parts.Defs[id]; for (int i = 0; i < d.k.Length; i++) if (d.k[i] == k) v += d.v[i]; return v; }

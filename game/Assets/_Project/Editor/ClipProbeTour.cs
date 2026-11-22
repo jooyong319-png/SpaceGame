@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using System;
 using System.Reflection;
@@ -80,7 +80,7 @@ namespace SalvageRun.EditorTools
             g.sim = new SweepSim(null, null, seed);
             foreach (string flag in ProbeFlags) g.sim.M.flags.Add(flag);
             for (int i = 0; i < SweepSim.PlanetCount; i++) g.sim.M.flags.Add("hint_p" + i);
-            var h = g.hud; h.TestGearClose(); h.DlgReset(); h.lobby = false; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.lottoOpen = false; h.billOpen = false;
+            var h = g.hud; h.TestGearClose(); h.DlgReset(); h.lobby = false; h.settingsOpen = false; h.billOpen = false;
             Field(h, "tutId", null); Field(h, "dlgId", null); Field(h, "hireOpen", false); Field(h, "starterMainUp", false);
         }
 
@@ -136,7 +136,7 @@ namespace SalvageRun.EditorTools
             acts.Add(g => { g.hud.TestGearReforgeKeep(); g.hud.TestGear(3, 0, 0); g.hud.TestGearFuseAdd(fuseIds.ToArray()); });
             acts.Add(g => g.hud.TestGearFuse(true));
             acts.Add(g => { g.hud.TestGearFxEnd(); g.hud.TestGear(4, 0, 0); });
-            acts.Add(g => { g.sim.MerchantArrive(); g.hud.TestGear(4, 0, 0); });
+            acts.Add(g => {  g.hud.TestGear(4, 0, 0); });
             foreach (int n in new[] { 1, 5, 10 }) { int count = n; acts.Add(g => { g.hud.TestGearClose(); int[] rars = new int[count]; for (int i = 0; i < count; i++) rars[i] = i % 4; g.hud.TestGearDeal(rars, true); }); for (int i = 0; i < 42; i++) acts.Add(g => { }); acts.Add(g => g.hud.TestGearOpenAll()); for (int i = 0; i < 150; i++) acts.Add(g => { }); }
             acts.Add(g => { g.hud.TestGearFxEnd(); g.hud.TestGearFill(); g.hud.TestGear(6, 0, 0); });
             acts.Add(g => { g.hud.TestGearClose(); StarterScene(g); });
@@ -159,14 +159,13 @@ namespace SalvageRun.EditorTools
 
         static void Close(SweepGame g)
         {
-            var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.TestOpen("front", false);
-            g.sim.M.careerOpen = false; h.lobby = false; foreach (var tf in new[] { "dlg:bay", "dlg:stock", "tour:done" }) if (!g.sim.M.flags.Contains(tf)) g.sim.M.flags.Add(tf);   // 첫 입장 튜토리얼이 검사 화면을 가리지 않게
+            var h = g.hud; g.sim.M.careerOpen = false; h.lobby = false; foreach (var tf in new[] { "dlg:bay", "dlg:stock", "tour:done" }) if (!g.sim.M.flags.Contains(tf)) g.sim.M.flags.Add(tf);   // 첫 입장 튜토리얼이 검사 화면을 가리지 않게
         }
 
         static void Build()
         {
             acts = new List<System.Action<SweepGame>>();
-            string[] scenes = { "pro", "pro2", "re1", "re2", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "ev4b", "gate", "chain", "b3" };   // 대사 표에 있는 장면만
+            string[] scenes = { "pro", "pro2", "re1", "re2", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "ev4b", "gate", "chain", "b3" };   // 대사 표에 있는 장면만
             for (int lang = 0; lang < 2; lang++)
             {
                 int L = lang;
@@ -176,7 +175,7 @@ namespace SalvageRun.EditorTools
                 {
                     Close(g); g.hud.flow = 2; g.sim.S.overdue = false;
                     foreach (var id in new[] { "e_shop", "a_open" }) { int i = SweepSim.NodeAt(id); g.sim.S.lv[i] = 1; }
-                    g.sim.MerchantArrive();                                       // 🧳 가게는 상인이 와 있을 때만
+                                                           // 🧳 가게는 상인이 와 있을 때만
                 });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestSettings(); });
                 acts.Add(g => { Close(g); g.hud.flow = 3; });
@@ -188,27 +187,14 @@ namespace SalvageRun.EditorTools
                     acts.Add(g => { });
                 }
                 acts.Add(g => { g.sim.M.ship = 0; });
-                acts.Add(g => { Close(g); g.sim.S.merchant = true; g.hud.flow = 2; }); acts.Add(g => { });   // 🧳 조종실 상인 띠
-                acts.Add(g => { Close(g); g.sim.S.merchant = false; g.hud.flow = 2; }); acts.Add(g => { });   // 🛒 평소 가게(상인 없는 날) — 조종실 탭 · 가게 머리
-                acts.Add(g => { Close(g); g.sim.S.merchant = false; g.hud.flow = 5; }); acts.Add(g => { });
-                acts.Add(g => { Close(g); g.sim.S.merchant = true; g.hud.flow = 5; }); acts.Add(g => { });
                 for (int s = 0; s < SweepSim.Ships.Length; s++) { int ss = s; acts.Add(g => { Close(g); g.sim.M.careerOpen = true; g.hud.TestHangar(0, ss); }); }
                 acts.Add(g => { g.sim.M.careerOpen = true; g.hud.TestHangar(1, 0); });
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(3); }); acts.Add(g => { });   // 🎟 미리보기 · 넘기기 화면
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(0); });
-                acts.Add(g => g.hud.TestLotto(1));
-                acts.Add(g => g.hud.TestLotto(2));
-                foreach (int rk in new[] { 0, 3, 7, -1 }) { int rr = rk; acts.Add(g => g.hud.TestLottoWin(rr, 9)); acts.Add(g => { }); }   // 🎟 당첨 장면은 TestLottoWin 으로 (TestLotto 는 돈이 모자라면 안 사진다)
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.loanOpen = true; });
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.newsOpen = true; });
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestOpen("front", true); });
                 // 🧭 항로 다이얼 12칸(행성 다 연 채로) · 파산 경고 · 유리창 · 할부 계약서(서명 전 · 서명)
                 for (int q = 0; q < SweepSim.OrbitOrder.Length; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; int pl = 0; for (int i = 1; i < SweepSim.OrbitOrder.Length; i++) pl |= 1 << SweepSim.OrbitOrder[i]; g.sim.S.planets = pl; g.sim.S.orbit = SweepSim.OrbitOrder[qq]; g.hud.TestRoute(-1); }); }   // 열린 행성은 다이얼을 넘기면 궤도가 바로 바뀐다 — 궤도를 같이 옮긴다
                 acts.Add(g => { g.sim.S.planets = 0; g.sim.S.orbit = SweepSim.OrbitOrder[0]; g.sim.S.overdue = true; g.hud.TestOpen("bank", false); }); acts.Add(g => { });   // 파산 경고 · 유리창은 파산할 수 있을 때(납부일)만 그려진다
                 acts.Add(g => { g.sim.S.overdue = true; g.hud.TestOpen("bank", true); }); acts.Add(g => { });
                 acts.Add(g => { g.sim.S.overdue = true; g.hud.TestOpen("bank", false); g.hud.TestOpen("glass", true); }); acts.Add(g => { });
                 acts.Add(g => { g.hud.TestOpen("glass", false); g.sim.S.overdue = false; g.hud.TestHire(false); }); acts.Add(g => { });
-                acts.Add(g => g.hud.TestSign()); acts.Add(g => { });
                 acts.Add(g => g.hud.TestHireClose());
                 foreach (var sc in scenes)
                 {
@@ -218,7 +204,7 @@ namespace SalvageRun.EditorTools
                 for (int e = 0; e < 4; e++) { int ee = e; acts.Add(g => { Close(g); g.hud.TestEnd(ee); }); }
                 acts.Add(g => g.hud.TestEnd(-1));
                 // 📻 무전 — 모든 줄을 다 찍힌 채로
-                for (int q = 0; q < 4; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestRadio(qq); }); }   // 무전 줄 · 연체 둘 · 파산 (TestRadioCount)
+                for (int q = 0; q < 2; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestRadio(qq); }); }   // 무전 줄 · 연체 둘 · 파산 (TestRadioCount)
                 // 🚀 출동 — 위 줄 · 계기 · 행성 이벤트 안내 전부 · 그다음 결산
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.sim.S.overdue = false; g.hud.Go(); });
                 for (int q = 0; q < 30; q++) acts.Add(g => { if (!g.sim.R.over && g.sim.R.fuel < 8) g.sim.R.fuel = 20; });
@@ -250,9 +236,7 @@ namespace SalvageRun.EditorTools
                     S.cash = 987654321012; S.debt = 123456789012; S.overdue = true; S.bill = SweepSim.Bills.Length - 1; S.hired = true;
                     g.hud.flow = 2;
                 });
-                foreach (int fl in new[] { 2, 3, 5 }) { int ff = fl; acts.Add(g => { Close(g); g.hud.flow = ff; }); acts.Add(g => { }); }
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.loanOpen = true; });
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(0); });
+                foreach (int fl in new[] { 2, 3 }) { int ff = fl; acts.Add(g => { Close(g); g.hud.flow = ff; }); acts.Add(g => { }); }
                 // ∞ 무한 궤도 — 깊은 층 · 큰 돈 (영어 큰 자릿수)
                 acts.Add(g => { Close(g); var M = g.sim.M; M.endless = true; M.depth = 1234; M.bestDepth = 56789; M.legend = 12; g.sim.S.cash = 5.85e75; g.hud.flow = 2; }); acts.Add(g => { });
                 acts.Add(g => { Close(g); g.hud.flow = 3; }); acts.Add(g => { });

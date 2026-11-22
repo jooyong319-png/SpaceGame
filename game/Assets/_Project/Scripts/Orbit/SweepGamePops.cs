@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
@@ -55,7 +55,7 @@ namespace SalvageRun.Orbit
                 case Att.FuelPod: return Green;
                 case Att.Pouch: return Amber;
                 case Att.Beacon: case Att.Magnet: return Mag;
-                case Att.Det: case Att.Tag: return Red;
+                case Att.Det: return Red;
                 case Att.Ice: return Ice;
                 case Att.Armor: return new Color(0.42f, 0.46f, 0.52f);
                 case Att.Gold: return new Color(1f, 0.84f, 0.2f);

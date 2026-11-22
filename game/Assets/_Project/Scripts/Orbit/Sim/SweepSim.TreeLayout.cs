@@ -117,7 +117,7 @@ namespace SalvageRun.Orbit.Sim
             { "e_talk", new TreeSpot { par = "e_vault", tile = 1, x = 8, y = -4, dx = 0, dy = -1 } },
             { "e_tip", new TreeSpot { par = "e_att", tile = 2, x = 23, y = -3, dx = 0, dy = -1 } },
             { "e_save", new TreeSpot { par = "e_val", tile = 1, x = 13, y = -11, dx = 0, dy = -1 } },
-            { "e_guard", new TreeSpot { par = "e_talk", tile = 1, x = 9, y = -5, dx = 0, dy = -1 } },
+            { "e_guard", new TreeSpot { par = "e_vault", tile = 1, x = 9, y = -5, dx = 0, dy = -1 } },
             { "e_used", new TreeSpot { par = "e_save", tile = 1, x = 15, y = -12, dx = 0, dy = -1 } },
             { "a_open", new TreeSpot { par = "e_val", tile = 3, x = 5, y = -3, dx = 0, dy = -1 } },
             { "a_auto", new TreeSpot { par = "a_open", tile = 1, x = 5, y = -3, dx = 0, dy = -1 } },
@@ -169,7 +169,7 @@ namespace SalvageRun.Orbit.Sim
             { "q_insider", new TreeSpot { par = "a_read", tile = 3, x = 5, y = -1, dx = 0, dy = 1 } },
             { "q_auto", new TreeSpot { par = "c_over", tile = 1, x = -11, y = -16, dx = -1, dy = 0 } },   // 🤖 11-07 자동 조종 — 과부하 바로 왼쪽 (q_rage 자리 키를 안 바꿔 트리에 안 나오던 것)
             { "q_front", new TreeSpot { par = "e_tip", tile = 3, x = 23, y = -5, dx = 0, dy = -1 } },
-            { "q_debt", new TreeSpot { par = "l_free", tile = 1, x = 5, y = -18, dx = 0, dy = -1 } },
+            { "q_debt", new TreeSpot { par = "b_det", tile = 1, x = 5, y = -18, dx = 0, dy = -1 } },
             { "q_meteor", new TreeSpot { par = "e_guard", tile = 1, x = 9, y = -6, dx = 0, dy = -1 } },
             { "q_sling", new TreeSpot { par = "e_shop", tile = 1, x = 14, y = -14, dx = 0, dy = -1 } },
             { "q_tour", new TreeSpot { par = "p_sat", tile = 1, x = -5, y = -6, dx = 0, dy = -1 } },

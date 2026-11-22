@@ -232,12 +232,12 @@ namespace SalvageRun.Orbit
                 else
                 {
                     var ap = AttPx(d.att);                                                   // 🧷 픽셀랩 부착물 그림
-                    av.sprite = ap != null ? ap : d.att == Att.Tag || d.att == Att.Det ? square : disc;
+                    av.sprite = ap != null ? ap : d.att == Att.Det ? square : disc;
                     if (ap != null) ac = new Color(1f, 1f, 1f, (float)d.fade);
                     if ((d.att == Att.Det || d.att == Att.Beacon) && Mathf.Sin(t * 8 + d.id) < 0) ac = Color.Lerp(ac, new Color(0.35f, 0.35f, 0.4f, ac.a), 0.6f);
                     float ang = (float)d.rot + 0.9f;
                     av.transform.position = pos + new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0) * size * 0.62f;
-                    float asz = Mathf.Max(0.09f, size * (ap != null ? 0.62f : d.att == Att.Tag ? 0.55f : 0.42f));
+                    float asz = Mathf.Max(0.09f, size * (ap != null ? 0.62f : 0.42f));
                     if (d.att == Att.Pouch && ap != null)
                     {   // 💰 현금 캡슐 — 금고 상자 + 검 · 금 두 겹 테 · 크게 · 두근 · 가끔 금빛 반짝이 (사장님 「현금 캡슐이 눈에 안 띈다」 10-07)
                         bool calm = hud != null && hud.reduceMotion;

@@ -98,7 +98,6 @@ static partial class Timeline
                 switch (e.kind)
                 {
                     case SwEv.BillPaid: Mark(Bill((int)e.v)); break;
-                    case SwEv.Overdue: Mark("연체"); break;
                     case SwEv.Bankrupt: Mark("파산"); break;
                     case SwEv.GateDie: Mark("관문 첫 돌파"); break;
                     case SwEv.Volley: Mark("전탄 발사"); break;
@@ -131,14 +130,11 @@ static partial class Timeline
                 PacingPolicy.BuyHangar(sim);
                 sim.CloseCareer();
             }
-            if (nopay && sim.S.overdue && !sim.M.cleanReady) { sim.S.cash += sim.BillAmount; sim.PayBill(); }
             if (!sim.M.cleanReady)
             {
                 if (!nopay) PacingPolicy.PayPlan(sim);   // 🧾 11-19 일부 납부
                 PacingPolicy.Workshop(sim);
-                if (sim.S.overdue && sim.S.cash < sim.BillAmount) { sim.LoanAndPay(); PacingPolicy.Workshop(sim); }
                 Observe();
-                if (sim.CanBankrupt && sim.S.overdue) { sim.Bankrupt(); Observe(); continue; }
                 if (sim.S.bill >= SweepSim.Bills.Length) sim.RepayDebt();
                 if (!SweepSim.VoyageStart || sim.M.endless) sim.SetOrbit(sim.MaxOrbit);
                 double reserve = PacingPolicy.Reserve(sim);
@@ -148,7 +144,7 @@ static partial class Timeline
                     if (best < 0 || !sim.Buy(best)) break;
                     Observe();
                 }
-                PacingPolicy.Workshop(sim); PacingPolicy.Shop(sim);
+                PacingPolicy.Workshop(sim);
             }
             Observe();
             observer.Unlocks();

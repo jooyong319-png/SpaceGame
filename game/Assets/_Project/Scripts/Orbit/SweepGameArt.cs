@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
@@ -220,7 +220,7 @@ namespace SalvageRun.Orbit
             if (!attTried)
             {
                 attTried = true;
-                foreach (var (k, n) in new[] { (Att.FuelPod, "fuelpod"), (Att.Pouch, "pouch"), (Att.Beacon, "beacon"), (Att.Magnet, "magnet"), (Att.Det, "det"), (Att.Tag, "tag"), (Att.Gold, "gold"), (Att.Rock, "rock") })
+                foreach (var (k, n) in new[] { (Att.FuelPod, "fuelpod"), (Att.Pouch, "pouch"), (Att.Beacon, "beacon"), (Att.Magnet, "magnet"), (Att.Det, "det"), (Att.Gold, "gold"), (Att.Rock, "rock") })
                     attPx[(int)k] = Resources.Load<Sprite>("att/att_" + n);
             }
             int i = (int)a; return i >= 0 && i < attPx.Length ? attPx[i] : null;

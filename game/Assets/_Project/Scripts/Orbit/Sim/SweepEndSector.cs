@@ -37,10 +37,6 @@ namespace SalvageRun.Orbit.Sim
         public int ViewPlanet => M.endless ? EndSectorNow.art : S.orbit;
         public bool ViewTinted => M.endless && EndSector % EndSectors.Length != 0;
         /// <summary>층이 내려간 직후 (판 끝) — 새 구역 첫 층이면 소식 한 줄</summary>
-        void EndSectorNews()
-        {
-            if (!EndSectorFirst || M.depth <= 1) return;
-            AddNews(null, EndSectorLabel + Loc.T(" 진입"), Loc.T("케슬러 금융 고지. 이 구역의 유지비 명목은 ") + EndFeeName + ".");
-        }
+
     }
 }

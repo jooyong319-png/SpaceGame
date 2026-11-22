@@ -6,11 +6,12 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// HUD — 위 띠 · 결산 · 정비소 · 궤도일보 · 엔딩. 전부 OnGUI (960×600 기준).
+    /// HUD — 위 띠 · 결산 · 정비소 · 엔딩. 전부 OnGUI (960×600 기준).
     /// 🔴 [출동 ▸] 이 가장 큰 단추 · 이야기는 뉴스 · 대사로.
     /// </summary>
     public partial class SweepHud : MonoBehaviour
     {
+        public int endStage;
         public SweepGame game;
         SweepSim sim => game.sim;
 
@@ -21,44 +22,32 @@ namespace SalvageRun.Orbit
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool Blocking => sim != null && (zoomInT > 0 || sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || settingsOpen);
-        bool WindowUp => loanOpen || lottoOpen || newsOpen || OfferUp || hireOpen || BillUp;   // 🥞 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
-        public bool ModalUp => zoomInT > 0 || zoomOutT > 0 || settingsOpen || hireOpen || branchAsk >= 0 || OfferUp || loanOpen || lottoOpen || newsOpen || DlgOn || tutId != null || BillUp || GearOverlayUp;   // 창이 떠 있으면 뒤의 Space · 방향키 · S 를 막는다 (출동 · 방 이동이 되지 않게)
+        public bool Blocking => sim != null && (zoomInT > 0 || sim.R.over || sim.M.careerOpen || sim.M.won || settingsOpen);
+        bool WindowUp => OfferUp || hireOpen || BillUp;   // 🥞 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
+        public bool ModalUp => zoomInT > 0 || zoomOutT > 0 || settingsOpen || hireOpen || branchAsk >= 0 || OfferUp || DlgOn || tutId != null || BillUp || GearOverlayUp;   // 창이 떠 있으면 뒤의 Space · 방향키 · S 를 막는다 (출동 · 방 이동이 되지 않게)
 
         // 결산
-        bool bankruptArmed; public bool newsOpen, manualFire = true;
-        float dueNag; public bool loanOpen; public float launchT; const float LaunchLen = 1.3f;
+        bool bankruptArmed; public bool manualFire = true;
+        public float launchT; const float LaunchLen = 1.3f;
         int prevBestChain, prevBestPack;
         SweepRun last;
         double shown;
-        int newsSel = -1; public int endStage;
-        Vector2 newsScroll;
         // 알림
         string banner; int bannerKind; float bannerT;
         string paidText; float paidT; int paidBill; float resultT;
         float[] branchFlash = new float[4];
-        float breakingT, tickT; int tickI; string breakingHead; bool breakingScoop;
         readonly float[] nodePulse = new float[SweepSim.NodeCount];
 
         GUIStyle big, label, dim, small, cost, head, title, btn, btnOff, btnC, btnOffC, bigBtn, pop, paperHead, paperBody, paperSmall, center, chainSt;
         Texture2D texInk, white, texDim, texCard, texCard2, texRed, texBar, texPaper, texDisc, texRing;
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
-        public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = head; breakingScoop = scoop; }
         public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; BillFxStart(billNo); if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
-        /// <summary>🚨 납부일엔 화면 네 변만 붉게, 1.4초마다 숨쉰다 · 음악과 같은 조건 (사장님 「납부일이면 브금 바뀌는 건 좋은데 화면도 위기처럼 빨갛게」 10-16 · 시안 YYfKJNRbyJJEF2p7QKqp4m A안)</summary>
-        void DueGlow()
-        {
-            if (lobby || sim.M.won || !sim.R.over || !sim.S.overdue || sim.M.cleanReady) return;
-            float b = reduceMotion ? 0.6f : 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.4f));
-            EdgeShade(new Rect(0, -oy, vw, RefH + oy * 2), new Color(1f, 0.16f, 0.12f, 0.4f * b), 72);   // 네 변 사각 띠 (둥근 비네트 대신 11-22)
-        }
-        public void OnWon() { endStage = 0; newsOpen = false; }
-
+        public void OnWon() { endStage = 0; }
         public void OnRunEnd()
         {
             bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1; postRun = true;   // 🧭 결과 → 정비고 → 조종실
-            if (last.cut >= 1) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
+
             resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             resultGearDrop = sim.LastGearRunDrops.Count > 0 ? sim.LastGearRunDrops[0] : null;
             if (resultGearDrop != null) gResultShown.Add(resultGearDrop.id);
@@ -76,9 +65,7 @@ namespace SalvageRun.Orbit
             if(sim.S.offer.Count>0 || sim.S.salvageTickets>0) { sim.OpenSalvage();GoFlow(3);return; }
             if(ModalUp) return;
             if(sim.S.runs>0 && sim.M.company<=1 && !sim.M.flags.Contains("dlg:bay")) { GoFlow(3);return; }
-            if (sim.M.company == 1 && sim.S.runs == 0 && sim.S.gear.Count == 1 && sim.GearMain?.rarity == 0 && !sim.M.flags.Contains("gear:starter")) { starterMainUp = true; return; }
-            if (sim.S.endFail) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // ∞ 유지비를 못 냈다 — 파산으로 새 회사
-            if (sim.S.overdue && !sim.M.cleanReady) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // 납부일 — 갚기 · 대출 · 파산 중 하나를 먼저
+
             flow = 0; lobby = false; charmKick = 1.2f;
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다
             prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack;
@@ -125,11 +112,10 @@ namespace SalvageRun.Orbit
             shown = a < shown ? a : shown + (a - shown) * (1 - Mathf.Exp(-Time.deltaTime * 7f));
             if (a - shown < 1) shown = a;
             float dt = Time.deltaTime;
-            bannerT -= dt; paidT -= dt; breakingT -= dt; tickT -= dt; resultT -= dt;
+            bannerT -= dt; paidT -= dt; resultT -= dt;
             for (int i = 0; i < 4; i++) branchFlash[i] = Mathf.Max(0, branchFlash[i] - dt);
             for (int i = 0; i < nodePulse.Length; i++) nodePulse[i] = Mathf.Max(0, nodePulse[i] - dt * 3);
-            if (tickT <= 0) { tickT = 8f; tickI++; }
-            dueNag = Mathf.Max(0, dueNag - dt);
+
             if (launchT > 0) { launchT -= dt; if (launchT <= 0) OrbitSfx.Play("tick", 0.7f); }
             var kb = Keyboard.current;
             RoomGoTick();                                                      // 🧭 새 방을 사면 그 방으로
@@ -145,7 +131,7 @@ namespace SalvageRun.Orbit
             if (!lobby && GearKeys(kb)) return;                              // 장비 화면 · 깔린 카드 Esc · 🧾 납부 창 · 완납 연출
             PayHoldTick(kb);                                              // ⌨ Space 로 화면을 넘기지 않는다 · 출동 밖에선 꾹 눌러 청구서 납부 (사장님 11-07)
             if (sim.R.over && paidT < 2.4f) NavKeys(kb);                 // ← → 조종실 양옆 방
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (branchAsk >= 0) branchAsk = -1; else if (lottoOpen) lottoOpen = false; else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (branchAsk >= 0) branchAsk = -1;  }
         }
 
         /// <summary>OnGUI 시계 — 그릴 때 한 번만 잰다 (이벤트마다 돌면 마우스를 움직일 때 빨라진다) · 지금 체감(×2)은 그대로 (사장님 결정 10-31)</summary>
@@ -187,24 +173,22 @@ namespace SalvageRun.Orbit
             else if (sim.R.over)
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
-                GUI.enabled = !loanOpen && !lottoOpen && !newsOpen && !settingsOpen && !hireOpen && !OfferUp && !BillUp && !GearOverlayUp;             // 모달 뒤 버튼 막음 (뉴스 닫기가 뒤 전광판에 먹히지 않게)
+                GUI.enabled = !settingsOpen && !hireOpen && !OfferUp && !BillUp && !GearOverlayUp;             // 모달 뒤 버튼 막음 (뉴스 닫기가 뒤 전광판에 먹히지 않게)
                 if (flow == 1) FlowResult(); else Strip();   // 🪟 결산은 창틀 그대로 + 어두운 막 · 정비고 ← 조종실 → 가게 (좌우로 밀린다)
                 GUI.enabled = true;
-                if (billOpen && !loanOpen) BillWin();                             // 🧾 할부 납부 창 (SweepHudBills.cs)
-                if (loanOpen) LoanWin();
-                if (lottoOpen) LottoWin();
+                if (billOpen) BillWin();                             // 🧾 할부 납부 창 (SweepHudBills.cs)
+
                 if (hireOpen) HireWin();
                 OfferWin();                                                      // 🎁 스테이지 보상
                 GearWatch(); GearOverlay(); GSaveWarning();                     // 새 장비 카드 · 상자 깔기 · 보조 칸 셋 중 하나 (SweepHudGacha.cs)
                 FamWatch();                                                      // 🧬 계열 단계 알림
                 BillFxDraw();                                                    // 🧾 완납 도장 · 6차 우주선
             }
-            DueGlow();                                                         // 🚨 납부일 — 가장자리가 붉게 숨쉰다
-            if (newsOpen) News();
+
             RepayOverlay();
             PayHoldBar();
             BuyFxDraw();                                                          // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든) · 💸 빚 갚기 연출
-            if (!sim.M.won && sim.R.over && !(flow == 2 || (flow == 3 && monTex != null))) Ticker();   // 정비고는 모니터 테 안 — 머리의 궤도일보 단추로 · 출동 중엔 계기판 위라 안 그림 · 조종실엔 궤도일보 모니터가 있다
+
             ActCard();
             GuideBar();
             BotWatchLabel();                                                   // 🤖 봇 관전 이름표

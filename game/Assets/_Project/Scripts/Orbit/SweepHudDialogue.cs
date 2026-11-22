@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit
             { "yoon", new DlgWho { name = Loc.T("윤 대리"), sub = Loc.T("케슬러 금융"), hex = "#ffdf95", path = new[] { "news/yoon" } } },
             { "go",   new DlgWho { name = Loc.T("고 영감"), sub = Loc.T("고물상 · 부품 가게"), hex = "#ffb36b", path = new[] { "news/go" } } },
             { "han",  new DlgWho { name = Loc.T("한 주임"), sub = Loc.T("궤도 증권"), hex = "#9ff0bf", path = new[] { "news/han" } } },
-            { "anc",  new DlgWho { name = Loc.T("서 기자"), sub = Loc.T("궤도일보"), hex = "#ff8a7a", path = new[] { "news/anchor_b0", "news/anchor_b1" } } },
+            { "anc",  new DlgWho { name = Loc.T("서 기자"), sub = Loc.T("기자"), hex = "#ff8a7a", path = new[] { "news/anchor_b0", "news/anchor_b1" } } },
         };
 
         // 「누구|대사」 — *별표 사이*는 말하는 사람 색으로
@@ -29,16 +29,13 @@ namespace SalvageRun.Orbit
                 scenesEn = Loc.En;
                 scenes = new Dictionary<string, string[]>
                 {
-                    { "pro", new[] { Loc.T("yoon|케슬러 금융 윤 대리, 네 청소선 할부 담당이다."), Loc.T("yoon|할부는 여섯 번이고 대출로 빌린 돈은 따로 갚아야 한다."), Loc.T("yoon|할부는 정비고에서 언제든 조금씩 낼 수 있다.") } },
-                    { "pro2", new[] { Loc.T("yoon|사은품은 공짜 복권 세 장이다."), Loc.T("yoon|출동하면 자동으로 쏘고 V를 누르면 직접 쏠 수 있다."), Loc.T("yoon|첫 할부는 열 판쯤 안에 내면 된다."), Loc.T("yoon|출동은 지구에서 시작한다."), Loc.T("yoon|출동 전에 정비고부터 둘러보면 된다.") } },   // 🎓 끝나면 정비고 튜토리얼로 이어진다
+                    { "pro", new[] { Loc.T("yoon|케슬러 금융 윤 대리, 네 청소선 할부 담당이다."), Loc.T("yoon|할부는 정비고에서 언제든 조금씩 낼 수 있다.") } },
+                    { "pro2", new[] { Loc.T("yoon|출동하면 자동으로 쏘고 V를 누르면 직접 쏠 수 있다."), Loc.T("yoon|출동은 지구에서 시작한다."), Loc.T("yoon|출동 전에 정비고부터 둘러보면 된다.") } },   // 🎓 끝나면 정비고 튜토리얼로 이어진다
                     { "re1", new[] { Loc.T("yoon|같은 배와 같은 조건으로 도장만 새로 받는다.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
-                    { "re2", new[] { Loc.T("yoon|사은품은 이번에도 공짜 복권 세 장이다.") } },   // 계약서 뒤
+                    { "re2", new[] { Loc.T("yoon|다시 지구에서 시작합니다.") } },   // 계약서 뒤
                     // 🧭 첫 출동 뒤 정비고 → 출동 안내 · 정비고 첫 설명 · 상인 온 날 가게부터 (사장님 소감 6 · 7 · 9 10-19)
                     { "tour1", new[] { Loc.T("yoon|번 오르브는 정비고에서 쓰면 된다."), Loc.T("yoon|다음 할부에 낼 몫은 남겨 둬야 한다.") } },
                     { "bay", new[] { Loc.T("go|정비고에서 주포와 보조 무기를 키운다."), Loc.T("go|카드를 고르고 구매를 누르면 된다."), Loc.T("go|궤도 포격은 화성에서 구매가 열린다."), Loc.T("go|전자 채찍은 소행성대에서 구매가 열린다."), Loc.T("go|기뢰는 케레스에서 구매가 열린다.") } },
-                    { "merch", new[] { Loc.T("go|떠돌이 상인은 두 판 동안 머문다.") } },
-                    { "shop", new[] { Loc.T("go|고물상에서 배에 맞는 부품을 고르면 된다."), Loc.T("go|관문 폭약은 다음 출동의 관문 피해를 높인다."), Loc.T("go|보급품은 다음 출동에 자동으로 쓰인다.") } },
-                    { "news", new[] { Loc.T("anc|궤도일보 서 기자입니다."), Loc.T("anc|조종실 오른쪽 위 모니터에서 지난 기사를 볼 수 있습니다.") } },
                     { "fuel", new[] { Loc.T("yoon|주포를 쏘거나 기다리는 동안 연료가 줄어든다."), Loc.T("yoon|전탄 발사에는 추가 연료가 들지 않는다.") } },
                     { "ev0", new[] { Loc.T("anc|연료 보급선의 연료통을 부수면 연료가 찹니다.") } },
                     { "ev1", new[] { Loc.T("anc|충돌 사고의 파편이 흩어지기 전에 모인 곳을 쏘면 됩니다.") } },
@@ -86,7 +83,7 @@ namespace SalvageRun.Orbit
                     { "st1118_oort", new[] { Loc.T("anc|추심선 선장도 회사의 투기 지시를 증언했습니다.") } },
                     { "st1118_heliopause", new[] { Loc.T("go|여기까지 고친 배니 마지막까지 손을 놓지 않으면 된다.") } },
                     { "st1118_pressure", new[] { Loc.T("go|압력이 뒤집힌 지금이 전탄을 쓸 때다.") } },
-                    { "st1118_interstellar", new[] { Loc.T("go|이제 마지막 할부와 남은 대출을 확인할 차례다.") } },
+                    { "st1118_interstellar", new[] { Loc.T("go|마지막 할부를 확인할 차례다.") } },
                     { "st1118_calibrated", new[] { Loc.T("go|방금 맞춘 조준으로 마지막 일감을 정리하면 된다.") } },
                     { "st1118_loan_left", new[] { Loc.T("yoon|할부는 끝났고 대출 잔액만 남았습니다.") } },
                     { "st1118_clean_launch", new[] { Loc.T("yoon|이번 출동은 채권자의 지시가 아닙니다.") } },
@@ -108,7 +105,6 @@ namespace SalvageRun.Orbit
                     { "st1118_gate11", new[] { Loc.T("anc|저 탐사선 너머에서도 기록을 계속 받겠습니다.") } },
                     { "st1118_gate12", new[] { Loc.T("go|저 기지의 매듭은 계약서보다 눈에 잘 보인다.") } },
                     { "st1118_gate13", new[] { Loc.T("yoon|보이저 너머에는 더 이상 관문이 없습니다.") } },
-                    { "st1118_collection", new[] { Loc.T("yoon|압류 딱지가 붙은 잔해를 부수면 빚이 줄어든다.") } },
                     { "st1118_clean_return", new[] { Loc.T("anc|궤도 청소부가 자기 배로 마지막 청산 작업을 마쳤습니다."), Loc.T("yoon|다음에는 금융 창구 밖에서 뵙겠습니다.") } },
                     { "st1118_small_target", new[] { Loc.T("go|안 깨지는 로켓은 두고 작은 조각으로 할부 몫부터 벌면 된다.") } },
                     { "st1118_rover_bay", new[] { Loc.T("go|만든 지 일 년도 안 된 물건이 벌써 고철이다.") } },
@@ -157,7 +153,7 @@ namespace SalvageRun.Orbit
             dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgFullT = 0;
             OrbitSfx.Play("tick", 0.6f, 0.02f, 0f);
         }
-        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin(); sim.CheckStoryNews(); game.Save(); }   // 다음 장면은 한숨 쉬고 (사장님 「대화가 한번에 몰아서 따따딱」 10-25)
+        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin();  game.Save(); }   // 다음 장면은 한숨 쉬고 (사장님 「대화가 한번에 몰아서 따따딱」 10-25)
 
         static string DlgWhoOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? "yoon" : ln.Substring(0, p); }
         static string dlgPlanet;                                                // voy1 의 {P} = 가장 먼 열린 행성 이름
@@ -200,10 +196,10 @@ namespace SalvageRun.Orbit
 
         // 언제 뜨나 — 방에 처음 들어갈 때 한 번 · 청구서를 갚고 조종실로 돌아왔을 때 (출동 중 · 로비 · 결산 화면엔 안 뜬다)
         // 🗨 밀린 대사는 출동에서 돌아와 조종실에 왔을 때만 (방을 오가는 길엔 안 나옴) — 사장님 「조종실을 지나갈 때마다 NPC 가 말한다」 10-10
-        bool dlgWindow, merchGreeted; int dlgLastFlow = -1;
+        bool dlgWindow; int dlgLastFlow = -1;
         // 💬 출동 뒤 대사(사건 · 연쇄 · 연료 · 관문)는 그 판 결산 화면에서 바로 — 조종실을 안 들르면 쌓였다가 한꺼번에 나온다 (사장님 10-25)
         // 💬 결산 숫자를 기다리지 않고 결과 화면이 뜨자마자 (사장님 「출동 끝나고 나오는 대사가 늦게 · 틈을 두고 나와 방해」 11-07)
-        bool DlgNow => !OfferUp && !hireOpen && (flow == 2 && dlgWindow || flow == 1 && !RpMiniOn && !newsOpen && !loanOpen && !lottoOpen);
+        bool DlgNow => !OfferUp && !hireOpen && (flow == 2 && dlgWindow || flow == 1);
         /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 0 = 없음</summary>
         int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : 0;
         void DlgTriggers()
@@ -211,16 +207,15 @@ namespace SalvageRun.Orbit
             StoryTick();
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
             if (dlgGap > 0) { dlgGap -= Time.unscaledDeltaTime; return; }
-            if (dlgId != null || tutId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen || lottoOpen || loanOpen) return;   // 설정 · 복권 · 대출 창이 떠 있으면 기다린다
+            if (dlgId != null || tutId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen) return;   // 설정 창이 떠 있으면 기다린다
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
                 if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !OfferUp) && paidT <= 0 && !BillFxOn) { var p = dlgPend; dlgPend = null; DlgStart(p); }   // dlgWindow 는 안 본다 — 정비고에서 납부하고 돌아오면 창이 안 열려 뒤 대사까지 다 막힌다
                 return;
             }
-            if (sim.M.won) { if (StorySeen("st1118_clean_return")) sim.CheckStoryNews(); DlgStart("st1118_clean_return"); return; }
+            if (sim.M.won) { DlgStart("st1118_clean_return"); return; }
             if (StoryPaidOff && !StorySeen("b15")) { DlgStart("b15"); return; }
-            sim.CheckStoryNews();   // H 상태가 바뀐 뒤 공개 조건이 맞은 기사 (완납 대사 b15 전에는 안 부름 · 완납 기사가 대사를 앞서지 않게)
             if (StoryBay()) return;
             if (TutChain && sim.S.runs > 0) sim.M.flags.Remove("tour:chain");
             else if (TutChain && flow == 2 && tutId == null && !OfferUp) { if (sim.M.flags.Contains("dlg:bay")) sim.M.flags.Remove("tour:chain"); else GoFlow(3); return; }   // 🎓 이어 보기 도중 껐다 켜도 설명 없이 출동하지 않게
@@ -233,9 +228,9 @@ namespace SalvageRun.Orbit
             if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 4) != 0) DlgStart("voy3");          // 둘째 행성 도착
             if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 · 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId != null) return;
-            if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 정비고에서 신문을 열어도 뜨게 (아래 flow 3 보다 먼저)
+
             else if (flow == 3) { if (!sim.M.flags.Contains("dlg:bay")) TutStart("bay"); }   // 🎓 정비고 첫 설명 — 직접 해 보는 튜토리얼
-            else if (flow == 5 && sim.S.merchant && sim.ShopOpen) DlgStart("shop");
+
         }
         /// <summary>새 게임 — 지난 회사에서 밀린 대사 · 무전이 새 회사로 넘어오지 않게</summary>
         public void DlgReset() { storyLive.Clear(); storyRun = null; storyBayRun = -1; storyHardRocket = false; dlgQueue.Clear(); dlgPend = null; dlgId = null; dlgGap = 0; dlgLog = false; radioPending = false; radioT = 0; radioLine = null; }
@@ -282,7 +277,6 @@ namespace SalvageRun.Orbit
                     StoryObserve("st1118_rover", j.sig == 3);
                     StoryObserve("st1118_ore", j.sig == 4);
                     StoryObserve("st1118_supply", j.sig == 13);
-                    StoryObserve("st1118_collection", j.att == Att.Tag && sim.S.debt > 0);
                     if (j.k == SweepSim.Rocket && j.hp > 0 && j.hp < j.max) storyHardRocket = true;
                 }
                 StoryObserve("st1118_orb_proc", r.dmgBy[1] > 0);
@@ -308,7 +302,7 @@ namespace SalvageRun.Orbit
         }
         bool StoryBay()
         {
-            if (flow != 3 || OfferUp || hireOpen || newsOpen || !sim.S.hired || !StorySeen("bay") || storyBayRun == sim.S.runs) return false;
+            if (flow != 3 || OfferUp || hireOpen || !sim.S.hired || !StorySeen("bay") || storyBayRun == sim.S.runs) return false;
             string id = null;
             if (sim.FormChosen && !StorySeen("st1118_form_buy")) id = "st1118_form_buy";
             else if (StoryFormsOpen && !sim.FormChosen && sim.S.bill >= SweepSim.FormBill && !StorySeen("b3")) id = "b3";

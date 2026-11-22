@@ -14,7 +14,7 @@ static partial class Timeline
         // Explicit allowlist: never dump unrelated environment variables or secrets.
         string keys = "HIRE NOPAY EARN EARNX INFL INFLATE BILLV BILLAMT DUEV INC SHARE GATEHP RANKHP CARE FORMPOW FORMGAP FORMVAL LOANMULT NOOFFER NOSHOP SHOPALL SHOPRUNS BOTPRI FORCEW SHIP VOYAGE RELAYOUT DVAL DRONEC BHC POUCH REDV OLDREWARD GATETIER GATEFROM GATEODDS HARP FROSTK FHOLD BPOW TANKR DETR LZP LZG MINER MINEP HOLOK FRAGR FRAGK FRAGN ORBK MINEPROC ORBPROC ORBRK FRAGBIG LZK";
         Console.WriteLine(string.Join("; ", keys.Split(' ').Select(k=>k+"="+(Environment.GetEnvironmentVariable(k) ?? "기본"))));
-        Console.WriteLine($"유효값: BotEarn={SweepSim.BotEarn}; InflateK={SweepSim.InflateK}; LoanMult={SweepSim.LoanMult}; BillK=[{string.Join(",",SweepSim.BillK)}]; 정비={Constant("ShopSec")}초\n");
+        Console.WriteLine($"유효값: BotEarn={SweepSim.BotEarn}; InflateK={SweepSim.InflateK}; BillK=[{string.Join(",",SweepSim.BillK)}]; 정비={Constant("ShopSec")}초\n");
     }
     sealed class Observation
     {

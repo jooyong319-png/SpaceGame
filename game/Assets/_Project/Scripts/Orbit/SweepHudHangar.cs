@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
@@ -72,10 +72,11 @@ namespace SalvageRun.Orbit
             var M = sim.M;
             Lbl(new Rect(body.x + 14, body.y + 8, body.width - 28, 20), Loc.T("<size=11><color=#8a93a3>회사가 바뀌어도 유지 · 단계마다 값 상승 · 언제든 전액 환불 후 다시 구성 가능</color></size>"), label);
             float cw = (body.width - 24 - 3 * 8) / 4, ch = 96;   // 96 — 아래 「신용 N」 줄까지 들어가는 높이
-            for (int i = 0; i < SweepSim.UpCount; i++)
+            for (int i = 0, pos = 0; i < SweepSim.UpCount; i++)
             {
+                if (SweepSim.Ups[i].max == 0) continue;
                 var u = SweepSim.Ups[i]; int lv = sim.Up(i), c = sim.UpCost(i); bool max = c < 0, can = !max && M.credit >= c;
-                var r = new Rect(body.x + 12 + (i % 4) * (cw + 8), body.y + 34 + (i / 4) * (ch + 8), cw, ch);
+                var r = new Rect(body.x + 12 + (pos % 4) * (cw + 8), body.y + 34 + (pos++ / 4) * (ch + 8), cw, ch);
                 GUI.color = new Color(0.08f, 0.1f, 0.16f); GUI.DrawTexture(r, white);
                 Frame(r, max ? new Color(0.3f, 0.6f, 0.42f) : can ? new Color(0.45f, 0.37f, 0.12f) : new Color(0.15f, 0.18f, 0.26f), can ? 2 : 1);
                 GUI.color = Color.white;

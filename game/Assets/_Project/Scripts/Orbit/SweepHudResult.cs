@@ -136,38 +136,21 @@ namespace SalvageRun.Orbit
             GUI.matrix = mBig;
 
             // 오른쪽 위 — 📊 무기별 피해 원그래프 (사장님 「출동 결과에서 어떤 무기들이 데미지 넣었는지 원그래프 · 블랙홀 기타 다 포함 · 잔잔바리는 기타로」 09-27)
-            // 연체가 이어져 사실상 못 갚는 벽 — 아래에 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
-            bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
-            var RT = new Rect(cx + 10, 132, 410, stuck ? 120 : 282);           // 다음 청구서 판 없음 — 피해 판을 아래까지 (사장님 「다음 청구서 판 필요?」 10-17)
+            var RT = new Rect(cx + 10, 132, 410, 282);
             Panel2(RT, resultGearDrop != null ? Loc.T("판 드롭") : Loc.T("이번 판 피해 · 출처별"));
             if (resultGearDrop != null)
             {
                 SkStyles();
-                if (stuck) GItemTile(new Rect(RT.center.x - 55, RT.y + 25, 110, 90), resultGearDrop, false, false, null, false, true);
-                else GCard(new Rect(RT.center.x - 82, RT.y + 35, 164, 226), resultGearDrop, null);
+                GCard(new Rect(RT.center.x - 82, RT.y + 35, 164, 226), resultGearDrop, null);
             }
             else DmgChart(RT, R, tally);
-            var RB = new Rect(cx + 10, 270, 410, 120);
-            if (stuck)
-            {
-                Panel2(RB, Loc.T("<color=#ff9b8f>대출 한도로도 납부 불가</color>"));
-                Lbl(new Rect(RB.x + 16, RB.y + 30, RB.width - 32, 20), Loc.T("<size=13>파산하면 빚이 사라지고 <color=#ffdf95>신용 +") + S.creditPending * SweepSim.CreditK + "</color></size>", label);
-                Lbl(new Rect(RB.x + 16, RB.y + 50, RB.width - 32, 20), Fit(Loc.T("격납고에서 신용으로 새 배 · 영구 강화 구매"), 13, RB.width - 32, label, 9), label);   // 영어 길이 맞춤
-                var bb = new Rect(RB.x + 16, RB.y + 76, RB.width - 32, 34);
-                if (Bt(bb, bankruptArmed ? Loc.T("<color=#ffb3a8>정말? 한 번 더 누르면 파산</color>") : Loc.T("<color=#ffb3a8>파산하고 새 회사로 ▸</color>"), btn))
-                {
-                    if (bankruptArmed) { sim.Bankrupt(); scGrid = null; scDone = false; bankruptArmed = false; flow = 2; } else bankruptArmed = true;
-                }
-            }
-
             // 아래 단추 둘 — [청구서] [다음]
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
             BillButton(new Rect(x0 + (w + gap) / 2, yb, w, 66));                // 가운데 청구서 단추
             int waiting=sim.S.offer.Count>0?1+sim.S.salvageTickets:0;
             string nextLabel=waiting>0 ? (Loc.En?"Review salvage":"인양품 확인")+" · "+waiting+" ▸" : (Loc.En?"Upgrade skills ▸":"스킬 강화 ▸");
             var nextR = new Rect(x0 + (w + gap) * 1.5f, yb, w, 66);
-            bool billFirst = S.overdue && !sim.M.endless && !sim.M.cleanReady && S.bill < SweepSim.Bills.Length;   // 납부일엔 할부 단추가 먼저 (빨강) · 평소엔 다음 단추가 주요 단추
-            if (!billFirst) { float np = reduceMotion ? 1 : 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 3.2f); Frame(new Rect(nextR.x - 3, nextR.y - 3, nextR.width + 6, nextR.height + 6), new Color(1f, 0.85f, 0.45f, np), 2); }   // 다음 행동 한눈에 (검토 gear-99 11-22)
+            float np = reduceMotion ? 1 : 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 3.2f); Frame(new Rect(nextR.x - 3, nextR.y - 3, nextR.width + 6, nextR.height + 6), new Color(1f, 0.85f, 0.45f, np), 2);
             if (Bt(nextR, Fit(nextLabel,20,w-20,bigBtn,13), bigBtn)) ResultNext();   // 🧭 다음으로 · 상인이 오면 바로 가게로 (사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」 11-08)
             GUI.matrix = resM;
         }
@@ -201,27 +184,18 @@ namespace SalvageRun.Orbit
                 return;
             }
             bool can = S.cash >= sim.BillAmount;
-            double need = sim.BillAmount - S.cash;
-            bool loanPay = !can && S.overdue && need <= sim.LoanCap;
             float pulse = can ? 0.5f + 0.5f * Mathf.Sin(Time.time * 5) : 0;
-            bool hot = S.overdue;   // 납부일만 빨강, 평소엔 호박색 (빨강이 늘 위험처럼 읽히지 않게)
-            GUI.color = hot ? (can ? Color.Lerp(new Color(0.42f, 0.1f, 0.1f), new Color(0.6f, 0.16f, 0.14f), pulse) : new Color(0.18f, 0.055f, 0.06f))
-                            : (can ? Color.Lerp(new Color(0.36f, 0.26f, 0.07f), new Color(0.5f, 0.37f, 0.11f), pulse) : new Color(0.15f, 0.11f, 0.04f));
+            GUI.color = can ? Color.Lerp(new Color(0.36f, 0.26f, 0.07f), new Color(0.5f, 0.37f, 0.11f), pulse) : new Color(0.15f, 0.11f, 0.04f);
             GUI.DrawTexture(r, white);
             float fill = Mathf.Clamp01((float)(S.cash / System.Math.Max(1, sim.BillAmount)));   // 모은 돈만큼 단추가 차오른다
-            if (!can && fill > 0) { GUI.color = hot ? new Color(0.47f, 0.14f, 0.13f) : new Color(0.4f, 0.3f, 0.1f); GUI.DrawTexture(new Rect(r.x, r.y, r.width * fill, r.height), white); }
-            if (!can) { GUI.color = hot ? new Color(0.43f, 0.16f, 0.16f) : new Color(0.38f, 0.29f, 0.12f); for (float tx = r.x + r.width / 10; tx < r.xMax - 1; tx += r.width / 10) GUI.DrawTexture(new Rect(tx, r.yMax - 4, 1, 4), white); }
+            if (!can && fill > 0) { GUI.color = new Color(0.4f, 0.3f, 0.1f); GUI.DrawTexture(new Rect(r.x, r.y, r.width * fill, r.height), white); }
+            if (!can) { GUI.color = new Color(0.38f, 0.29f, 0.12f); for (float tx = r.x + r.width / 10; tx < r.xMax - 1; tx += r.width / 10) GUI.DrawTexture(new Rect(tx, r.yMax - 4, 1, 4), white); }
             GUI.color = Color.white;
-            Frame(r, can ? Color.Lerp(hot ? SweepGame.Red : SweepGame.Amber, Color.white, pulse * 0.5f) : hot ? new Color(0.5f, 0.2f, 0.18f) : new Color(0.45f, 0.36f, 0.18f), 2);
+            Frame(r, can ? Color.Lerp(SweepGame.Amber, Color.white, pulse * 0.5f) : new Color(0.45f, 0.36f, 0.18f), 2);
             Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95><size=15>" + Loc.T("할부 ") + "</size>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);   // 금액이 무엇인지 앞에 붙인다
-            string sub = !sim.BillClockRunning ? (Loc.En ? "Due timer starts on arrival" : "해당 행성 도착 후 기한 시작") : S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : Loc.RunsLeft(S.billDue);
-            if (!can && !loanPay) sub = "<color=#ffcf6e>" + string.Format(Loc.T("할부의 {0}% 보유"), Mathf.FloorToInt(fill * 100)) + "</color> · " + sub;   // 무엇의 비율인지 (검토 a11 · a15 11-22)
-            if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");
-            else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Need(need) + Loc.T(" 받아 갚기</color>");
+            string sub = can ? Loc.T("눌러서 갚기") : string.Format(Loc.T("할부의 {0}% 보유"), Mathf.FloorToInt(fill * 100));
             Lbl(new Rect(r.x, r.y + 38, r.width, 22), Fit(sub, 13, r.width - 12, center, 9), center);   // 대출 금액이 길어도 홀로그램 안에
-            if (loanPay) Lbl(new Rect(r.x, r.yMax + 1, r.width, 20), Fit(Loc.T("빚 +") + KNum.Fmt(need * sim.LoanMultNow) + " " + CutTxt(Loc.T("(판 수입 30%씩 상환)")), 11, r.width - 12, center, 8), center);
-            if (dueNag > 0) Lbl(new Rect(r.x - 40, r.y - 22, r.width + 80, 18), Loc.T("<color=#ff9b8f><size=12>납부일: 먼저 갚거나 · 대출받거나 · 파산</size></color>"), center);
-            if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
+            if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else BillOpenWin(); }
         }
 
         /// <summary>결산 다음 — 회수품이 있으면 고른 뒤 바로 스킬을 강화한다</summary>

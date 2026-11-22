@@ -253,7 +253,6 @@ namespace SalvageRun.Orbit
                 case "w_orb_u": return new[] { Loc.T("없음"), Loc.T("범위 +30%"), Loc.T("범위 +30% · 두 발") }[Mathf.Min(2, l)];
                 case "w_whip_u": return new[] { Loc.T("없음"), Loc.T("길이 +30%"), Loc.T("길이 +30% · 왕복") }[Mathf.Min(2, l)];
                 case "w_orb_a": case "w_whip_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
-                case "e_shop": return l > 0 ? Loc.T("상인 하루 더") : Loc.T("없음");
                 case "x_claw_arm": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_arm_drone": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_drone_bh": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
@@ -324,13 +323,10 @@ namespace SalvageRun.Orbit
                 case "b_det": return l <= 0 ? Loc.T("없음") : Loc.T("몫") + " " + l;
                 case "e_att": return "+" + (40 * l) + "%";
                 case "e_quest": return "+" + (25 + 10 * l) + "%";
-                case "e_talk": return Loc.T("기한 +") + l + Loc.T("판");
                 case "e_tip": return (25 + 10 * l) + "%";
                 case "e_save": return Loc.T("이자 ") + (2 * l) + "%";
                 case "e_guard": return Loc.T("상환 ") + (l > 0 ? 20 : 30) + "%";
                 case "e_used": return "-" + (5 * l) + "%";
-                case "l_more": case "l_free": case "l_jack": case "l_wild": case "l_again": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");   // 🎟 복권 칸
-                case "l_luck": return Loc.T("당첨 +") + (30 * l) + "%";
                 // 🌳 새 스킬
                 case "z_belt": case "z_jup": case "z_sat": case "z_ura": case "z_nep": case "z_kui": case "z_oort": case "z_helio": case "z_inter":
                     { int zi = System.Array.IndexOf(new[] { "z_belt", "z_jup", "z_sat", "z_ura", "z_nep", "z_kui", "z_oort", "z_helio", "z_inter" }, id); return Loc.T("피해") + " ×" + Mathf.Pow((float)SweepSim.PlanetCareK[zi], l).ToString("0.00"); }

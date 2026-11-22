@@ -60,8 +60,6 @@ static class GearChecks
         var pity = a.GearDraw(1);
         SweepSim.GearLegendFrom = legendFrom;
         if (pity == null || pity[0].rarity != 3) fail("전설 천장");
-        a.MerchantArrive();
-        if (a.GearDraw(1, true) == null || a.GearDraw(1, true) != null) fail("상인 특가 한 번");
         var json = JsonSerializer.Serialize(a.S, new JsonSerializerOptions { IncludeFields = true });
         var restored = JsonSerializer.Deserialize<SweepState>(json, new JsonSerializerOptions { IncludeFields = true });
         restored.gearNextId = 1; restored.gearInbox.Add(new GearItem { id = 900, kind = 13, level = 1 });
@@ -83,7 +81,7 @@ static class GearChecks
         var formMoved = new SweepSim(formState, null, 515);
         double cappedCash = 50 + formMoved.BillFull;
         if (formMoved.GearMain?.kind != 3 || formMoved.GearMain.rarity != 3 || formMoved.GearMain.enhance != 8) fail("옛 주포 형태·강화·각성 이전");
-        if (Math.Abs(formMoved.S.cash - cappedCash) > 1e-6 || !formMoved.M.news.Exists(n => n.head.StartsWith("장비 변환 환급 +") && n.head.EndsWith(formMoved.BillFull.ToString("0")))) fail("옛 스킬 환급 상한·기사");
+        if (Math.Abs(formMoved.S.cash - cappedCash) > 1e-6) fail("옛 스킬 환급 상한");
         var formAgain = new SweepSim(formMoved.S, formMoved.M, 515);
         if (formAgain.S.cash != formMoved.S.cash || formAgain.GearMain?.rarity != 3 || formAgain.GearMain.enhance != 8) fail("주포 이전 재불러오기");
         var c = new SweepSim(null, null, 733); c.S.planets |= 1 << SweepSim.OrbitOrder[1] | 1 << SweepSim.OrbitOrder[2];

@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit.Sim
 {
     // 🧩 규칙에서 쓰는 데이터 모양 — 잔해 · 저장(회사 · 경력) · 한 판 · 사건 (09-28 SweepSim.cs 에서 나눔)
 
-    public enum Att { None, FuelPod, Pouch, Beacon, Magnet, Det, Ice, Cable, Armor, BBox, Tag, Gold, Rock }
+    public enum Att { None, FuelPod, Pouch, Beacon, Magnet, Det, Ice, Cable, Armor, BBox, Gold, Rock }
 
     public class Junk
     {
@@ -148,12 +148,12 @@ namespace SalvageRun.Orbit.Sim
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double lzCharge, lzBeam, lzTick, lzProc, lzHeat = 1, lzShot, lzMelt; public Junk lzTarget; // 집속 광선의 열과 고정 표적
         public double awkG, gateHitT = -9, heatGot, lzAwkT, lzLinger, lzLTick; public int twinN, gateStack;   // 각성 게이지와 주포 · 레이저의 전투 상태.
-        public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn, collector;
+        public double ev1T = -1, ev2T = -1, ev3T = -1, ev4T = -1, stormT, stormX = -1; public int ev1 = -1, ev2 = -1, ev3 = -1, ev4 = -1, stormLeft; public bool ev1Warn, ev2Warn, ev3Warn, ev4Warn;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)
         public bool over, holding, clean;
-        public double earnClaw, earnDrone, earnBlast, cut, toBill, bonus, interest;
-        public int cVault, cFuel, cChip, cSat, cTank, cBig, cTag;
+        public double earnClaw, earnDrone, earnBlast, cut, bonus, interest;
+        public int cVault, cFuel, cChip, cSat, cTank, cBig;
         public int cleanKills, cleanGoal = 1; public double dmgDone, lastShot = -9;
         public int tapCombo; public double lastPress = -9, spin;
         public Junk bountyJ; public double bountyT, recycleGot; public bool bountyDone, ignite, brinkSaid; public int igniteK = -1, igniteN, manualHoles, diceUp = -1, diceDown = -1; public bool revived;   // 🆕 10-20 새 스킬 — 현상금 · 연쇄 점화 · 연료 재활용 · 벼랑 끝 · 수동 블랙홀   // 🔥 spin = 예열 포신 — 누르고 있던 초 (떼면 식음)
@@ -171,7 +171,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Tourist, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, EvWarn, EvAt, Mark, Orb, Whip, Holo, GateDie, Leg, Worm, Stop, Nova }   // 🌌 11-18 특수 무기 (SweepSim.Strange.cs)
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Bankrupt, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Tourist, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, EvWarn, EvAt, Mark, Orb, Whip, Holo, GateDie, Leg, Worm, Stop, Nova }   // 🌌 11-18 특수 무기 (SweepSim.Strange.cs)
 
     public struct SwEvent
     {

@@ -52,11 +52,10 @@ namespace SalvageRun.Orbit
             if (!sim.M.cleanReady)
             {
                 sim.PayBill(); BotOffer();
-                if (sim.S.overdue && sim.S.cash < sim.BillAmount) { sim.LoanAndPay(); BotOffer(); }
-                if (sim.CanBankrupt && sim.S.overdue) { sim.Bankrupt(); hud.GoFlow(2); return; }
+
                 if (sim.S.bill >= SweepSim.Bills.Length) sim.RepayDebt();
                 sim.SetOrbit(sim.MaxOrbit);
-                double reserve = sim.S.overdue || sim.S.billDue <= 1 ? double.MaxValue : Math.Min(sim.BillAmount, sim.S.cash * 0.35);
+                double reserve = Math.Min(sim.BillAmount, sim.S.cash * 0.35);
                 if (sim.GateReady && sim.HasGate && botLastMain * 0.9 < sim.GateMax)
                     for (int loop = 0; loop < 20; loop++)
                     {   // 🛰 관문이 풀렸는데 못 깨면 관문 피해 칸부터 (pacing 봇과 같다)
@@ -80,7 +79,7 @@ namespace SalvageRun.Orbit
                     sim.Buy(best);
                 }
             }
-            if (sim.S.overdue && !sim.M.cleanReady) return;
+
             hud.GoFlow(2); hud.Go();
         }
 
@@ -117,7 +116,7 @@ namespace SalvageRun.Orbit
         public void BotWatchClear()
         {
             TestDlgEnd(); dlgQueue.Clear(); dlgPend = null;
-            lottoOpen = false; loanOpen = false; newsOpen = false;
+
             if (hireOpen) { hireOpen = false; hireSignT = -1; }
             if (tutId != null) TutSkip();
             foreach (var f in new[] { "coach", "dlg:bay", "dlg:stock", "tour:done", "tour:bay", "dlg:fuel", "dlg:gate", "dlg:shop", "g:go1" }) if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f);

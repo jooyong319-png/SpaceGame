@@ -76,7 +76,7 @@ namespace SalvageRun.Orbit.Sim
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             Mark("first_buy"); if (IsForm(id)) Mark("form");   // 📍 진행 기록
             if (id == "r_spare" && (S.spare < 2 || S.spare > 6)) S.spare = 2;   // ◇ 고르지 않고 샀다(봇) — 작살
-            if (id == "e_shop") MerchantArrive();                       // 🧳 칸을 사면 상인이 바로 한 번 들른다
+
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
             if (pi > 0) Spend.route += paid; else Spend.skill += paid;          // 📒 디버그 로그
             Spend.bought.Add(id); Audit("skill_purchase", -paid, id);

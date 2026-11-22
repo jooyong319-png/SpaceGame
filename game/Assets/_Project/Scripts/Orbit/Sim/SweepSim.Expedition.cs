@@ -30,7 +30,6 @@ namespace SalvageRun.Orbit.Sim
         }
         public int ExpeditionStage(int rank) => ExpeditionQuota[rank] == 0 ? 3 : Math.Min(3,(int)(S.expeditionWork[rank]*3/ExpeditionQuota[rank]));
         public bool CampaignWorkComplete => S.voyageComplete;
-        public bool BillClockRunning => true;   // 🧾 11-19 할부 기한은 늘 흐른다 (전: 그 행성에 닿아야)
         public string GateLockReason => Loc.T("할부 1차 납부");   // 🧾 11-19
         void VoyageArrival(int rank)
         {

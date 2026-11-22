@@ -192,7 +192,7 @@ static class GearEdgeChecks
         foreach (double avg in new[] { 0, 120, 3.3e4, 7.7e9, 4e15 })
         {
             var s = Open(840, 14, 0); s.S.runAvg = avg;
-            double cheapest = new[] { s.GearBoxPrice(1), s.GearBoxPrice(1, true), s.GearBoxPrice(5) / 5, s.GearBoxPrice(10) / 10 }.Min();
+            double cheapest = new[] { s.GearBoxPrice(1), s.GearBoxPrice(5) / 5, s.GearBoxPrice(10) / 10 }.Min();
             for (int r = 0; r <= 3; r++)
                 for (int level = 1; level <= 15; level++)
                 {

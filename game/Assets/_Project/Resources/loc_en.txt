@@ -2933,3 +2933,8 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 성공 확률	Success chance
 누르면 1단계 구매	Click to buy one level
 호박색 칸을 누르면 바로 구매.	Click an amber node to buy it.
+새 회사로 다시	Start New Company
+yoon|다시 지구에서 시작합니다.	yoon|We start again at Earth.
+go|마지막 할부를 확인할 차례다.	go|Time to check the final installment.
+빚 갚기	Pay debt
+기자	Reporter

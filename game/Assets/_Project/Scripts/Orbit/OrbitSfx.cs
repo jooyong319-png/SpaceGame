@@ -61,15 +61,12 @@ namespace SalvageRun.Orbit
             Make("winmid", 1.1f, t => (Arp(t, ArpWinmid, 0.06f) * 0.8f + Mathf.Sin(6.2832f * 3136 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 50)) * Env(t, 0.25f, 0.3f)) * Env(t, 0.004f, 0.5f) * 0.5f);   // 🎟 5 ~ 3등 — 등수 높을수록 도파민 (사장님 11-08)
             Make("fanfare", 3.2f, t => ((t < 0.5f ? Arp(t, ArpFanfare, 0.06f) * 0.7f : 0) + (t >= 0.42f ? (Mathf.Sin(6.2832f * 523 * t) + Mathf.Sin(6.2832f * 659 * t) + Mathf.Sin(6.2832f * 784 * t) + 0.7f * Mathf.Sin(6.2832f * 1047 * t)) * 0.2f * (1 + 0.25f * Mathf.Sin(t * 34)) * Env(t - 0.42f, 0.03f, 1.3f) : 0) + Mathf.Sin(6.2832f * 3520 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 60)) * Env(t, 0.5f, 1.2f) + (t > 0.42f && t < 1.6f ? N() * 0.07f * (Mathf.Sin(t * 120) > 0.6f ? 1 : 0) : 0)) * 0.6f);   // 🎟 1등 — 오르는 화음 → 큰 화음 지속 + 반짝 + 동전 비
             Make("win", 0.7f, t => Arp(t, ArpWin, 0.07f) * Env(t, 0.004f, 0.3f) * 0.55f);   // 3등 이하 당첨
-            Make("scratch", 0.07f, t => N() * (0.5f + 0.5f * Mathf.Sin(6.2832f * 2600 * t)) * Env(t, 0.004f, 0.025f) * 0.3f);   // 은박 긁기
             Make("zap", 0.2f, t => (N() * (Mathf.Sin(6.2832f * 70 * t) > 0.2f ? 1 : 0.15f) * 0.6f + Sweep(t, 2200, 700, 0.2f) * 0.25f) * Env(t, 0.002f, 0.06f) * 0.55f);   // 번개
             Make("whoosh", 0.9f, t => N() * Mathf.Sin(3.1416f * Mathf.Clamp01(t / 0.9f)) * (0.4f + 0.6f * Mathf.Abs(Sweep(t, 400, 120, 0.9f))) * 0.35f);   // 휙 지나감 (진공 · 관광선)
             Make("ending", 2.2f, t => (Mathf.Sin(6.2832f * 262 * t) + Mathf.Sin(6.2832f * 330 * t) + Mathf.Sin(6.2832f * 392 * t) + 0.5f * Mathf.Sin(6.2832f * 523 * t)) * 0.18f * Env(t, 0.08f, 1.0f));
             // ⏩ 돌려 보기 — 테이프 빨리 감기 · 째깍 · 속보 상승/하락 · 테이프 멈춤 · 숫자 세기 · 이득/손해 (사장님 「돌려 보기 사운드도」 11-07)
             Make("ffwd", 1.1f, t => (Sweep(t, 180, 1900, 1.1f) * 0.35f + Square(t, 60 + 900 * t) * 0.12f + N() * 0.18f * (0.5f + 0.5f * Mathf.Sin(6.2832f * 28 * t))) * Env(t, 0.02f, 0.5f) * 0.55f);   // 위잉 — 감기 시작
             Make("ffblip", 0.045f, t => (Sweep(t, 1400, 1900, 0.045f) * 0.5f + N() * 0.2f) * Env(t, 0.001f, 0.015f) * 0.4f);   // 돌리는 동안 째깍 (PlayAt 으로 음높이 올림)
-            Make("newsup", 0.42f, t => (Square(t, t < 0.12f ? 660 : t < 0.24f ? 880 : 1320) * 0.22f + Mathf.Sin(6.2832f * 2640 * t) * 0.12f * Env(t, 0.25f, 0.1f)) * Env(t % 0.12f, 0.003f, 0.08f) * 0.6f);   // ▲ 속보
-            Make("newsdn", 0.5f, t => (Square(t, t < 0.14f ? 520 : t < 0.28f ? 390 : 260) * 0.24f + Sweep(t, 160, 70, 0.5f) * 0.25f) * Env(t % 0.14f, 0.003f, 0.1f) * 0.6f);   // ▼ 속보
             Make("tapestop", 0.55f, t => (Sweep(t, 1500, 60, 0.55f) * 0.4f + N() * 0.15f * Env(t, 0.005f, 0.2f)) * Env(t, 0.005f, 0.3f) * 0.55f);   // 위우웅 — 다 돌림
             Make("count", 0.025f, t => Mathf.Sin(6.2832f * 2200 * t) * Env(t, 0.001f, 0.01f) * 0.25f);   // 숫자 세는 또르르
             Make("lose", 0.75f, t => Arp(t, ArpLose, 0.12f) * Env(t, 0.004f, 0.35f) * 0.45f);   // 손해 — 내려가는 세 음

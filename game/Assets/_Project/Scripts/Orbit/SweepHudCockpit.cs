@@ -123,22 +123,19 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white; GUI.enabled = paEn;
             }
 
-            bool due = S.overdue && !M.cleanReady;
+
             // ① 청구서 — 조종대 위 홀로그램
-            HoloBill(due);
+            HoloBill();
 
-            // ② 출동 보고 — 초록 브라운관 · ③ 궤도일보 — LED 전광판 · ④ 회사 명판 — 황동판 (사장님 BBA 09-24)
+            // ② 출동 보고 — 초록 브라운관 · ④ 회사 명판 — 황동판 (사장님 BBA 09-24)
             CrtReport(new Rect(ox + 12, 34, 158, 120));
-            LoanSlips();                                                       // 💳 받은 대출만큼 창 왼쪽 위에 대출증
-            bool ledTall = (sim.S.front1 >= 0 && sim.S.front2 >= 0 && !frontOpen); LedNews(new Rect(ox + 769, 36, 176, ledTall ? 150 : 94));
-            FrontPick();                                                // ★ 1면 조작
 
-            // ⑤ ‹ 정비고 · 떠돌이 상인 › — 화면 양옆 탭 (누르면 옆 방으로 슥)
+
+            // ⑤ ‹ 정비고 › — 화면 옆 탭 (누르면 옆 방으로 슥)
             int canN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) if (sim.State(i) == NodeSt.Can) canN++;   // 살 수 있는 칸을 전부 센다 (무기 · 항로 · 연료 칸 포함)
             if (NavTab(false, Loc.T("정비고"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
-            if(sim.ShopOpen && NavTab(true,Loc.T("떠돌이 상인"),"",SweepGame.Amber))GoFlow(5);
+
             if (TourStage > 0 && dlgId == null) TourTab();   // 🧭 첫 출동 안내 — 갈 탭이 깜빡인다
-            // 🧭 오른쪽 탭은 상인이 온 날만
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();
@@ -148,14 +145,14 @@ namespace SalvageRun.Orbit
             {
                 float cxm = ox + 480, fy0 = 458, fw = 150, fh = 62, side = 16;
                 var hit = new Rect(cxm - fw / 2, fy0, fw, fh + side);
-                bool hover = !due && paidT < 2.4f && hit.Contains(Mp);   // 납부 직후 0.6초는 안 눌리니 눌리는 그림도 없다
+                bool hover = paidT < 2.4f && hit.Contains(Mp);   // 납부 직후 0.6초는 안 눌리니 눌리는 그림도 없다
                 bool press = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
                 float dip = press ? 10 : 0;                                   // 누르면 몸통이 받침 속으로
-                float glow = due ? 0 : 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f);
-                Color face = due ? new Color(0.32f, 0.3f, 0.28f) : hover ? Th.btnHover : Th.btnFace;
-                Color wall = due ? new Color(0.18f, 0.17f, 0.16f) : Th.btnWall;
+                float glow = 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f);
+                Color face = hover ? Th.btnHover : Th.btnFace;
+                Color wall = Th.btnWall;
                 // 빛 번짐 — 둥근 빛 대신 단추 둘레 사각 테 · 꺾쇠가 숨 쉼 (사장님 「원 번짐 밤티」 11-22)
-                float glowA = due ? 0 : (reduceMotion ? 0.45f : 0.3f + 0.35f * glow) + (hover ? 0.25f : 0);   // 꺾쇠는 글자 다음에 그림 (아래)
+                float glowA = (reduceMotion ? 0.45f : 0.3f + 0.35f * glow) + (hover ? 0.25f : 0);   // 꺾쇠는 글자 다음에 그림 (아래)
                 // 받침 (어두운 테 + 그림자)
                 ResTex(ref launchTex, "cockpit/launch_base");
                 if (launchTex != null)
@@ -177,22 +174,20 @@ namespace SalvageRun.Orbit
                 GUI.DrawTexture(new Rect(cxm - fw / 2, fy + fh / 2, fw, sh), white);
                 // 윗면 + 반사
                 GUI.color = face; GUI.DrawTexture(new Rect(cxm - fw / 2, fy, fw, fh), texDisc);
-                GUI.color = new Color(1, 1, 1, due ? 0.05f : 0.22f); GUI.DrawTexture(new Rect(cxm - fw * 0.32f, fy + 6, fw * 0.5f, fh * 0.32f), texDisc);
+                GUI.color = new Color(1, 1, 1, 0.22f); GUI.DrawTexture(new Rect(cxm - fw * 0.32f, fy + 6, fw * 0.5f, fh * 0.32f), texDisc);
                 GUI.color = Color.white;
                 // 윗면 글자
-                string word = due ? Loc.T("납부 먼저") : M.cleanReady ? Loc.T("청산") : Loc.T("출동");
-                Lbl(new Rect(cxm - fw / 2, fy + 2, fw, fh - 4), "<size=" + (due ? 20 : 28) + "><b><color=" + (due ? "#6a655e" : Th.btnInk) + ">" + word + "</color></b></size>", center);
+                string word = M.cleanReady ? Loc.T("청산") : Loc.T("출동");
+                Lbl(new Rect(cxm - fw / 2, fy + 2, fw, fh - 4), "<size=" + 28 + "><b><color=" + Th.btnInk + ">" + word + "</color></b></size>", center);
                 if (glowA > 0)
                 {   // 단추 둘레 꺾쇠 두 겹이 숨 쉼 (받침 그림을 테로 가로지르지 않게 꺾쇠만)
                     var gr = new Rect(cxm - fw / 2 - 12, fy0 - 8, fw + 24, fh + side + 12);
                     Brackets(gr, new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, Mathf.Min(1, glowA)), 12, 2);
                     Brackets(new Rect(gr.x - 5, gr.y - 5, gr.width + 10, gr.height + 10), new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, glowA * 0.45f), 8, 1);
                 }
-                if (sim.S.bill == SweepSim.Bills.Length - 1 && !sim.M.cleanReady && BillLevel(out double shortage) > 0 && shortage > 0)
-                {   var wr = new Rect(cxm - 88, fy0 - 38, 176, 28); GUI.color = new Color(0.05f, 0.03f, 0.04f, 0.88f); GUI.DrawTexture(wr, Texture2D.whiteTexture); GUI.color = Color.white;   // 출동 단추 바로 위 · 파산 유리(ox+379까지)와 복권(ox+570부터) 사이에만 · 짧은 한 줄 (검토 gear-100 11-22)
-                    Lbl(wr, Fit("<b>" + Col(HRed, string.Format(Loc.T("이대로면 {0} 모자람"), BlNum(shortage))) + "</b>", 18, wr.width - 10, center, 11), center); }   // 할부 정보 「모자람 N」(지금 보유 기준)과 다른 숫자라 납부 창과 같은 이름 · 벌이까지 셈한 예상 (검토 gear-100 3차)
+
                 if (Bt(hit, GUIContent.none, GUIStyle.none) && paidT < 2.4f) Go();
-                if (!due && sim.S.runs == 0 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && tutId == null && !DlgOn)
+                if (sim.S.runs == 0 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && tutId == null && !DlgOn)
                 {   // 🚀 첫 출동 전까지 단추 위에 통통 튀는 화살표 · 처음 뜰 때 소리 한 번 (사장님 「정비소 튜토 끝나면 출발 눌러서 출발하게 유도」 11-08)
                     if (!sim.M.flags.Contains("g:go1")) { sim.M.flags.Add("g:go1"); OrbitSfx.Play("unit", 0.8f); }
                     float bob = reduceMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) * 12f, ay = fy - 46 - bob;
@@ -204,12 +199,10 @@ namespace SalvageRun.Orbit
 
             // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속
             if (!sim.M.cleanReady && sim.S.bill < SweepSim.Bills.Length) BankruptGlass(new Rect(ox + 480 - 75 - 96, 404, 70, 78));   // 청구서를 다 갚으면 파산은 없다
-            // 🎟 복권 — 분홍 홀로그램 (출동 버튼 오른쪽)
-            LottoHolo();
             // 아래 한 줄
-            if (due || sim.S.runs < 3 && sim.M.company <= 1)   // 안내 줄은 처음 세 판 · 납부일만 · 안 보일 땐 글을 만들지도 않는다
+            if (sim.S.runs < 3 && sim.M.company <= 1)   // 안내 줄은 처음 세 판 · 납부일만 · 안 보일 땐 글을 만들지도 않는다
             {
-                string tip = due ? "<color=" + (dueNag > 0 ? "#ff9b8f" : "#b8a89a") + Loc.T(">납부일: 왼쪽 홀로그램 할부 판에서 납부 · 대출 · 또는 파산</color>") : Loc.T("Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 ") + Mathf.RoundToInt((float)(sim.Widen - 1) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
+                string tip = Loc.T("Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 ") + Mathf.RoundToInt((float)(sim.Widen - 1) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
                 Lbl(new Rect(ox + 170, 567, 620, 29), Fit(tip, 12, 616, center, 10), center);
             }
             GUI.matrix = ckM;
@@ -223,31 +216,6 @@ namespace SalvageRun.Orbit
         static Texture2D coreTex;
         /// <summary>🔮 코어 아이콘 (가게 「양자 코어」 그림) — 「코어 N」 글자 대신</summary>
         void CoreIco(float x, float y, float s = 18) { ResTex(ref coreTex, "shop/key", true); if (coreTex != null) { var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x, y, s, s), coreTex); GUI.color = c; } }
-        static Texture2D loanSlipTex; int slipSeen = -1; float slipAt = -9;
-        void LoanSlips()
-        {
-            int n = Mathf.Min(sim.S.loanN, 10);   // 💳 창문엔 10장까지만 붙인다
-            if (slipSeen < 0 || n < slipSeen) slipSeen = n;
-            if (n > slipSeen) { slipSeen = n; slipAt = Time.unscaledTime; OrbitSfx.Play("clank", 0.5f, 0.05f, 0f); }
-            if (n <= 0) return;
-            ResTex(ref loanSlipTex, "cockpit/loan_slip", true);
-            if (loanSlipTex == null) return;
-            for (int i = 0; i < n; i++)
-            {
-                float w = 24, h = 36, x = ox + 214 + i * 30, y = 42 + (i % 2) * 4;   // 그림 1칸 = 화면 2픽셀 (1080p) · 살짝 들쭉날쭉
-                float e = Time.unscaledTime - slipAt, sc = i == n - 1 && e < 0.3f && !reduceMotion ? Mathf.Lerp(1.8f, 1f, e / 0.3f) : 1;
-                var r = new Rect(x + w / 2 - w * sc / 2, y - (sc - 1) * 10, w * sc, h * sc);
-                GUI.color = new Color(0, 0, 0, 0.35f); GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, r.width, r.height), loanSlipTex);
-                GUI.color = Color.white; GUI.DrawTexture(r, loanSlipTex);
-            }
-            var all = new Rect(ox + 210, 38, 30 * n + 4, 48);
-            if (all.Contains(Mp))
-            {   // 마우스를 올리면 몇 번 썼는지 · 남은 빚
-                string tip = Loc.T("대출 ") + sim.S.loanN + Loc.T("번") + (sim.S.debt > 0 ? Loc.T(" · 갚을 빚 ") + KNum.Fmt(sim.S.debt) : Loc.T(" · 빚 없음"));
-                float tw = label.CalcSize(new GUIContent("<size=12>" + tip + "</size>")).x + 16; var tr = new Rect(all.x, all.yMax + 4, tw, 22);
-                GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.95f); GUI.DrawTexture(tr, white); Frame(tr, new Color(1f, 0.7f, 0.66f, 0.8f), 1); GUI.color = Color.white;
-                Lbl(tr, "<size=12><color=#ffd0c8>" + tip + "</color></size>", center);
-            }
-        }
+
 }
 }

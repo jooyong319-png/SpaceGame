@@ -14,8 +14,8 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 좌우로 밀리는 방
         int slideFrom = -1; float slideAt = -9;
         const float SlideLen = 0.45f;
-        static readonly int[] Rooms = { 3, 2, 5 };                         // 정비고 · 조종실 · 🏪 가게 (가게는 사야 생긴다)
-        float RoomX(int f) => f == 3 ? -1 : f == 5 ? 1 : 0;   // 🧭 왼쪽부터 정비고 · 조종실 · 가게
+        static readonly int[] Rooms = { 3, 2 };                         // 정비고 · 조종실 · 🏪 가게 (가게는 사야 생긴다)
+        float RoomX(int f) => f == 3 ? -1 : 0;   // 🧭 왼쪽부터 정비고 · 조종실 · 가게
         float ViewX
         {
             get
@@ -32,13 +32,13 @@ namespace SalvageRun.Orbit
         public bool postRun;                                                  // 🧭 출동 → 결과 → 정비고 → 조종실 순서를 지킨다 — 조종실에 닿으면 풀림 (사장님 11-07)
         public void GoFlow(int to)
         {
-            if (to == 6) to = 3;
+            if (to == 5 || to == 6) to = 3;
             if (to == 2) postRun = false;
             if (to != 3) gearOpen = false;                                    // 장비 화면은 정비고를 나가면 닫힘
             payHold = 0;                                                       // 납부 게이지는 방을 옮기면 닫힘
             lobby = false;
             if (to == flow) return;
-            if (flow == 1 && (to == 2 || to == 5) && !reduceMotion) zoomOutT = ZoomLen;   // 🪟 결산 → 조종실 · 가게 — 창에서 물러나며
+            if (flow == 1 && (to == 2) && !reduceMotion) zoomOutT = ZoomLen;   // 🪟 결산 → 조종실 · 가게 — 창에서 물러나며
             bool strip = false;
             slideFrom = strip ? flow : -1; slideAt = Time.unscaledTime; flow = to;
             if (to == 3) for (int i = 1; i <= 6; i++) if (!sim.M.flags.Contains("bayv" + i)) { sim.M.flags.Add("bayv" + i); break; }   // 정비고 몇 번째 — 범례는 다섯 번까지
@@ -47,10 +47,10 @@ namespace SalvageRun.Orbit
 
         void NavKeys(Keyboard kb)
         {
-            if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || loanOpen || lottoOpen || newsOpen || ModalUp) return;
+            if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || ModalUp) return;
             if (flow == 3) { if (kb.rightArrowKey.wasPressedThisFrame && kb.ctrlKey.isPressed) GoFlow(2); return; }   // 🃏 카드 창은 방향키가 카드 이동 · Ctrl+→ 로 조종실
-            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 5) GoFlow(2); else if (flow == 2) GoFlow(3); }
-            if (kb.rightArrowKey.wasPressedThisFrame && flow == 2 && sim.ShopOpen) GoFlow(5);
+            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 2) GoFlow(3); }
+
         }
 
         void Strip()
@@ -63,7 +63,7 @@ namespace SalvageRun.Orbit
                 if (Mathf.Abs(d) >= 0.999f) continue;
                 GUI.matrix = m0 * Matrix4x4.Translate(new Vector3(d * vw, 0, 0));
                 var zm = GUI.matrix; bool zo = f == flow && ZoomOutBegin(out zm);
-                if (f == 2) { Cockpit(); var mcM = PushY(Cy0); MerchantCockpit(); GUI.matrix = mcM; }
+                if (f == 2) Cockpit();
                 else if (f == 3)
                 {
                     Shade(new Color(0.02f, 0.027f, 0.04f));
@@ -73,13 +73,7 @@ namespace SalvageRun.Orbit
                     if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);   // 🧭 가게는 조종실 오른쪽
                     GUI.enabled = en3; BranchAskDraw();
                 }
-                else if (f == 5)
-                {
-                    if (!sim.ShopOpen) continue;
-                    bool shopEnabled=GUI.enabled; ShopRoom(); GUI.enabled = shopEnabled && zoomOutT <= 0;   // 🪟 줌 아웃 중엔 계속 막음 · 🛒 구입 확인 창이 막아 둔 것을 풀어 준다
-                    // 가게 안내 줄 없음 — 카드 머리를 덮고, 고 영감 대화(dlg:shop)가 같은 말을 한다
-                    // 🧭 「조종실로」는 가게 화면 오른쪽 아래 단추로 (시안 shop-mock) — 옆 탭과 둘이 되지 않게
-                }
+
                 if (zo) ZoomOutEnd(zm);
             }
             GUI.matrix = m0;

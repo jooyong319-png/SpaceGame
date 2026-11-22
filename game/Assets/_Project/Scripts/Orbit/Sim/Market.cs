@@ -36,9 +36,8 @@ namespace SalvageRun.Orbit.Sim
     }
 
     public struct StockDef { public string id, name, sector, desc; public double mu, vol, div; public int orbit; }   // orbit = 이 행성 항로가 열려야 상장 (0 = 처음부터)
-    public struct NewsDef { public string head, body; public string[] up, down; public float size; public bool rumor; }
 
-    /// <summary>옛 저장 환급에 필요한 종목과 기사 데이터만 남긴다.</summary>
+    /// <summary>옛 저장 환급에 필요한 종목 데이터만 남긴다.</summary>
     public static class Market
     {
         public static readonly StockDef[] Defs =
@@ -55,39 +54,6 @@ namespace SalvageRun.Orbit.Sim
             new StockDef { id = "belt",  name = Loc.T("소행성 광업"),   sector = Loc.T("소행성대"), desc = Loc.T("광산주"),     mu = 0.0016, vol = 0.05,  div = 0, orbit = 5 },
             new StockDef { id = "deep",  name = Loc.T("심우주 탐사"),   sector = Loc.T("심우주"), desc = Loc.T("꿈의 주식"),     mu = 0.0014, vol = 0.075, div = 0, orbit = 6 },
         };
-        // 🗞 증권 속보 — up / down 은 종목 id 또는 업종 이름. size = 몇 봉에 걸쳐 오를 · 내릴 총 크기
-        public static readonly NewsDef[] NewsBook =
-        {
-            new NewsDef { head = Loc.T("화성 모래 폭풍 장기화 — 제련 설비 멈춰"), body = Loc.T("화성 적도 일대의 모래 폭풍이 한 달째. 제련소 굴뚝이 멈췄다."), down = new[] { "mars" }, size = 0.22f },
-            new NewsDef { head = Loc.T("화성 제련소, 신형 용광로 가동"), body = Loc.T("고철을 두 배 빠르게 녹이는 용광로가 불을 붙였다."), up = new[] { "mars" }, size = 0.2f },
-            new NewsDef { head = Loc.T("달 기지 확장 승인"), body = Loc.T("달 뒷면 기지 확장 계획이 의회를 통과했다."), up = new[] { "moon", "ship" }, size = 0.16f },
-            new NewsDef { head = Loc.T("달 기지 누수 사고"), body = Loc.T("달 기지 3구역에서 공기가 샜다. 다친 사람은 없다."), down = new[] { "moon" }, size = 0.15f },
-            new NewsDef { head = Loc.T("목성 폭풍 속 선박 실종"), body = Loc.T("목성 대적점 근처에서 화물선 두 척과 연락이 끊겼다."), down = new[] { "jup", "ins" }, size = 0.3f },
-            new NewsDef { head = Loc.T("목성 선박, 초대형 계약 따내"), body = Loc.T("목성 수소 운송 10년 계약. 역대 최대 규모다."), up = new[] { "jup" }, size = 0.35f },
-            new NewsDef { head = Loc.T("토성 고리 관광 예약 폭주"), body = Loc.T("고리 사이를 나는 관광선 표가 석 달 치 매진됐다."), up = new[] { "sat" }, size = 0.28f },
-            new NewsDef { head = Loc.T("토성 관광선 충돌 — 운항 중단"), body = Loc.T("고리 파편에 관광선이 긁혔다. 당분간 운항을 쉰다."), down = new[] { "sat", "ins" }, size = 0.3f },
-            new NewsDef { head = Loc.T("지구 연료값 급등"), body = Loc.T("궤도 연료 값이 한 주 만에 40% 뛰었다."), up = new[] { "fuel" }, down = new[] { "ship", "sat" }, size = 0.16f },
-            new NewsDef { head = Loc.T("연료 과잉 생산 — 값 폭락"), body = Loc.T("정유 궤도 공장이 너무 많이 만들었다."), down = new[] { "fuel" }, up = new[] { "ship" }, size = 0.14f },
-            new NewsDef { head = Loc.T("케슬러 금융, 금리 인상"), body = Loc.T("빌려준 오르브의 이자를 올렸다. 청소 업계는 한숨."), up = new[] { "kes" }, down = new[] { "ship" }, size = 0.1f },
-            new NewsDef { head = Loc.T("케슬러 금융 회계 의혹"), body = Loc.T("장부에 이상한 구멍이 있다는 내부 제보가 나왔다."), down = new[] { "kes", "ins" }, size = 0.14f },
-            new NewsDef { head = Loc.T("청소선 조선, 수주 잔고 사상 최대"), body = Loc.T("주문이 밀려 3년 치 일감이 쌓였다."), up = new[] { "ship" }, size = 0.2f },
-            new NewsDef { head = Loc.T("궤도 파편 경보 — 보험 청구 급증"), body = Loc.T("충돌 사고가 잇따르며 보험금 청구가 쏟아진다."), down = new[] { "ins" }, up = new[] { "ship" }, size = 0.14f },
-            new NewsDef { head = Loc.T("궤도 보험, 보험료 인상 승인"), body = Loc.T("파편 사고가 잦아지자 당국이 보험료 인상을 허락했다."), up = new[] { "ins" }, size = 0.16f },
-            new NewsDef { head = Loc.T("무사고 100일 — 보험사 실적 호조"), body = Loc.T("석 달 넘게 큰 충돌이 없었다. 보험사 금고가 두둑하다."), up = new[] { "ins", "kes" }, size = 0.14f },
-            new NewsDef { head = Loc.T("청소선 조선, 선체 결함 리콜"), body = Loc.T("지난해 만든 청소선 절반에서 용접 결함이 나왔다."), down = new[] { "ship" }, size = 0.2f },
-            new NewsDef { head = Loc.T("조선소 노동자 파업"), body = Loc.T("청소선 조선 궤도 조선소가 멈췄다. 임금 협상은 난항."), down = new[] { "ship" }, size = 0.15f },
-            new NewsDef { head = Loc.T("[소문] 화성 금맥 발견?"), body = Loc.T("확인되지 않은 소문. 화성 제련소가 금맥을 찾았다는 이야기가 돈다."), up = new[] { "mars" }, size = 0.3f, rumor = true },
-            new NewsDef { head = Loc.T("[소문] 목성 선박 부도 임박?"), body = Loc.T("확인되지 않은 소문. 목성 선박이 돈이 말랐다는 말이 돈다."), down = new[] { "jup" }, size = 0.35f, rumor = true },
-            new NewsDef { head = Loc.T("[소문] 달 기지 새 광산?"), body = Loc.T("확인되지 않은 소문. 달 뒷면에서 새 광맥이 나왔다고 한다."), up = new[] { "moon" }, size = 0.25f, rumor = true },
-            new NewsDef { head = Loc.T("소행성 광업, 백금 광맥 채굴 시작"), body = Loc.T("소행성대 깊은 곳에서 백금 덩어리가 줄줄이 나왔다."), up = new[] { "belt" }, size = 0.22f },
-            new NewsDef { head = Loc.T("소행성 채굴선 충돌 — 광구 폐쇄"), body = Loc.T("채굴선 두 척이 암석 사이에서 부딪혔다. 광구가 닫혔다."), down = new[] { "belt", "ins" }, size = 0.24f },
-            new NewsDef { head = Loc.T("[소문] 소행성대 희토류 독점?"), body = Loc.T("확인되지 않은 소문. 소행성 광업이 희토류 광구를 통째로 샀다는 말."), up = new[] { "belt" }, size = 0.3f, rumor = true },
-            new NewsDef { head = Loc.T("심우주 탐사, 외계 신호 해독"), body = Loc.T("천왕성 너머에서 잡힌 신호의 첫 줄을 풀었다고 밝혔다."), up = new[] { "deep" }, size = 0.35f },
-            new NewsDef { head = Loc.T("심우주 탐사선 통신 두절"), body = Loc.T("해왕성 궤도를 지나던 탐사선과 연락이 끊겼다."), down = new[] { "deep" }, size = 0.32f },
-            new NewsDef { head = Loc.T("[소문] 심우주 탐사, 외행성 독점 계약?"), body = Loc.T("확인되지 않은 소문. 외행성 탐사권을 혼자 따냈다는 이야기."), up = new[] { "deep" }, size = 0.35f, rumor = true },
-            new NewsDef { head = Loc.T("[소문] 토성 관광 정부 지원금?"), body = Loc.T("확인되지 않은 소문. 관광 업계에 지원금이 풀린다는 말."), up = new[] { "sat" }, size = 0.3f, rumor = true },
-        };
-
         /// <summary>옛 저장의 주식과 레버리지를 저장 시세로 환급하고, 비워서 중복 환급을 막는다.</summary>
         public static void LegacyRefund(SweepState S)
         {

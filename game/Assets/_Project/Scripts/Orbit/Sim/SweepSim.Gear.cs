@@ -231,7 +231,7 @@ namespace SalvageRun.Orbit.Sim
             return 0;
         }
         public double GearCashBase => Math.Max(50, Math.Max(S.runAvg, ShopBase)) * GearPriceK;
-        public double GearBoxPrice(int count, bool merchant = false) => merchant && count != 1 || count != 1 && count != 5 && count != 10 ? 0 : GearCashBase * (merchant ? 0.4 : count == 1 ? 0.55 : count == 5 ? 2.6 : 5);
+        public double GearBoxPrice(int count) => count != 1 && count != 5 && count != 10 ? 0 : GearCashBase * (count == 1 ? 0.55 : count == 5 ? 2.6 : 5);
         int GearRollRarity()
         {
             int rarity; double r = GearRand();
@@ -244,11 +244,11 @@ namespace SalvageRun.Orbit.Sim
             S.gearDraws++;
             return rarity;
         }
-        public List<GearItem> GearDraw(int count, bool merchant = false)
+        public List<GearItem> GearDraw(int count)
         {
-            if (!GearWorkshopOpen || R == null || !R.over || GearBoxPrice(count, merchant) <= 0 || merchant && (!ShopOpen || S.gearMerchantUsed) || S.cash < GearBoxPrice(count, merchant)) return null;
-            double price = GearBoxPrice(count, merchant); S.cash -= price; Spend.shop += price; Audit(merchant ? "gear_merchant" : "gear_box", -price, count.ToString());
-            if (merchant) S.gearMerchantUsed = true;
+            if (!GearWorkshopOpen || R == null || !R.over || GearBoxPrice(count) <= 0 || S.cash < GearBoxPrice(count)) return null;
+            double price = GearBoxPrice(count); S.cash -= price; Spend.shop += price; Audit("gear_box", -price, count.ToString());
+
             var result = new List<GearItem>();
             for (int i = 0; i < count; i++) { int kind = GearRandom(GearNames.Length); int rarity = GearRollRarity(); result.Add(GearCreate(kind, rarity)); }
             if (count >= 5) { bool ok = false; foreach (var item in result) if (item.rarity >= (count == 10 ? 2 : 1)) ok = true; if (!ok) { result[count - 1] = GearCreate(result[count - 1].kind, count == 10 ? 2 : 1); S.gearNoRare = 0; if (count == 10) S.gearNoHero = 0; } }
