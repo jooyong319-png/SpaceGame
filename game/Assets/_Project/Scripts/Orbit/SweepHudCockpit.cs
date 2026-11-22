@@ -93,6 +93,8 @@ namespace SalvageRun.Orbit
             if (hullTex == null || hullShip != sim.Ship) { hullShip = sim.Ship; BuildHull(Th); }
             // 선체 — 가운데 960 밖(넓은 화면)은 바탕색
             GUI.color = (Color)Th.bg; GUI.DrawTexture(new Rect(0, 0, ox + 1, RefH), white); GUI.DrawTexture(new Rect(ox + 959, 0, vw - ox - 959, RefH), white); GUI.color = Color.white;
+            if (Cy0 > 0.5f) { GUI.DrawTextureWithTexCoords(new Rect(ox, 0, 960, Cy0 + 1), hullTex, new Rect(0, 599f / 600, 1, 1f / 600)); GUI.DrawTextureWithTexCoords(new Rect(ox, Cy0 + 599, 960, RefH - Cy0 - 599), hullTex, new Rect(0, 0, 1, 1f / 600)); }   // 📐 600 그림 위아래 빈 띠 = 그림 맨 윗줄 · 맨 아랫줄을 늘여 잇는다
+            var ckM = PushY(Cy0);                                             // 📐 조종실 전체를 세로 가운데로 (11-22)
             GUI.DrawTexture(new Rect(ox, 0, 960, 600), hullTex);
             GUI.color = Th.rivet;                                             // 리벳
             for (int i = 0; i <= 12; i++) GUI.DrawTexture(new Rect(Mathf.Round(ox + 198 + 564 * i / 12f - 1.5f), 30, 3, 3), white);   // 리벳 = 3px 네모 도트 (번진 원 대신 11-22)
@@ -104,7 +106,7 @@ namespace SalvageRun.Orbit
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
             { var cs = bigC ?? (bigC = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter }); string nv = KNum.Fmt(shown); float nw = cs.CalcSize(new GUIContent(nv)).x, x0 = ox + 480 - (nw + 24) / 2; OrbIco(x0, 8); Lbl(new Rect(x0 + 24, 0, nw + 4, 34), nv, cs); }   // 꼴은 한 번만 만든다
             big.fontSize = 20;
-            CreditScreen = new Vector2((ox + 480) * scale, Screen.height - (16 + oy) * scale);   // 화면 좌표(아래가 0) — 위쪽 돈 자리
+            CreditScreen = new Vector2((ox + 480) * scale, Screen.height - (16 + Cy0 + oy) * scale);   // 화면 좌표(아래가 0) — 위쪽 돈 자리
             // 창 안 — 납부 완료 알림
             if (paidT > 0 && paidBill > 0)
             {
@@ -210,6 +212,7 @@ namespace SalvageRun.Orbit
                 string tip = due ? "<color=" + (dueNag > 0 ? "#ff9b8f" : "#b8a89a") + Loc.T(">납부일: 왼쪽 홀로그램 할부 판에서 납부 · 대출 · 또는 파산</color>") : Loc.T("Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 ") + Mathf.RoundToInt((float)(sim.Widen - 1) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
                 Lbl(new Rect(ox + 170, 567, 620, 29), Fit(tip, 12, 616, center, 10), center);
             }
+            GUI.matrix = ckM;
         }
 
     

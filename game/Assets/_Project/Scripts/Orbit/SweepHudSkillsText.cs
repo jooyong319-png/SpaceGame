@@ -5,7 +5,7 @@ using CSt = SalvageRun.Orbit.Sim.SweepSim.CardSt;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 스킬 창 — 카드 상태 · 이름 · 잠긴 이유 · 글 접기 · 효과 한 줄 · 그리기 도구
+    // 🃏 스킬 창 — 카드 상태 · 이름 · 잠긴 이유 · 글 접기 · 한 줄 줄임 · 효과 한 줄 · 그리기 도구
     public partial class SweepHud
     {
         // ───────────────────────── 상태 · 글
@@ -191,21 +191,22 @@ namespace SalvageRun.Orbit
             if (ds != null && ds.EndsWith("…") && b != null && SkLines(b, 14, w) <= lines) return SkWrapN(b, 14, w, lines);   // 11-22 설명이 잘리면 다음 단계 값이라도 (「무기 공명」 → 「발동률 ×1.5」)
             return ds;
         }
-        /// <summary>카드 효과 글 (최대 세 줄 · 보통 한두 줄) — 묶음 카드는 첫 줄에 다음에 살 칸 이름</summary>
-        string SkFx(Card c, int n, float w, int lines)
+        /// <summary>size 글자 한 줄로 폭 w 안에 — 넘치면 끝을 … (칸 이름 · 설명 띠)</summary>
+        string SkEllip(string s, int size, float w, bool bold)
         {
-            int lv = n >= 0 ? sim.S.lv[n] : -1;
-            string key = c.key + "|" + n + "|" + lv + "|" + (int)w + "|" + lines + "|" + sim.Ship + "|" + sim.FormShip + (Loc.En ? "e" : "k");
-            if (skFxCache.TryGetValue(key, out var r)) return r;
-            if (skFxCache.Count > 400) skFxCache.Clear();
-            if (c.Multi && n >= 0 && SkNodeName(n) == SkTitle(c)) r = SkFxBody(c, n, w, lines);   // 11-22 다음 칸이 카드 이름과 같으면 이름을 또 쓰지 않고 효과만 (「전탄 발사」)
-            else if (c.Multi && n >= 0)
-            {
-                string head = Col(HGold, SkWrapN(SkNodeName(n), 14, w, 1)), body = SkFxBody(c, n, w, 1);
-                r = body != null && body.IndexOf('\n') < 0 && !body.EndsWith("…") ? head + "\n" + body : head;
-            }
-            else r = SkFxBody(c, n, w, lines);
-            return skFxCache[key] = r ?? "";
+            if (string.IsNullOrEmpty(s) || SkW(s, size, bold) <= w) return s;
+            string key = "E|" + s + "|" + size + "|" + (int)w + (bold ? "b" : "") + (Loc.En ? "e" : "k");
+            if (skWrapCache.TryGetValue(key, out var r)) return r;
+            if (skWrapCache.Count > 800) skWrapCache.Clear();
+            int lo = 0, hi = s.Length;
+            while (lo < hi) { int m = (lo + hi + 1) / 2; if (SkW(s.Substring(0, m).TrimEnd() + "…", size, bold) <= w) lo = m; else hi = m - 1; }
+            return skWrapCache[key] = s.Substring(0, lo).TrimEnd(' ', '·', ',') + "…";
+        }
+        /// <summary>색 꼬리표가 든 글 — 들면 그대로 · 넘치면 꼬리표를 빼고 줄인다</summary>
+        string SkEllipRich(string s, int size, float w)
+        {
+            if (string.IsNullOrEmpty(s) || SkW(s, size) <= w) return s;
+            return SkEllip(System.Text.RegularExpressions.Regex.Replace(s, "<[^>]+>", ""), size, w, false);
         }
     }
 }

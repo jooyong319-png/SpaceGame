@@ -27,6 +27,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.035f, 0.045f, 0.065f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             GUI.color = new Color(1f, 0.76f, 0.35f, 0.035f); for (float yy = 0; yy < RefH; yy += 4) GUI.DrawTexture(new Rect(0, yy, vw, 1), white);
             GUI.color = Color.white;
+            var hgM = PushY(Cy0);                                             // 📐 격납고 판은 600 기준 — 세로 가운데로 (11-22)
             var w = new Rect(ox + 40, 16, 880, 568);
             var ac = ShipCol[hangarPick];
             string ah = Hex(ac);
@@ -60,8 +61,9 @@ namespace SalvageRun.Orbit
             var go = new Rect(w.xMax - 346, w.yMax - 64, 346, 52);   // 🌐 영어 「(2) Old Sweeper  Launch ▸」
             if (Bt(go, Fit("(" + M.company + Loc.T("대) ") + (Loc.En ? "Launch ▸" : Loc.T("출발 ▸")), 22, go.width - 24, bigBtn, 14), bigBtn))   // 영어는 조사(으로)가 빈칸이 되므로 따로
             {
-                sim.SelectShip(goShip); sim.CloseCareer(); flow = 2; hangarPick = -1; hangarTab = 0; game.Save();   // 조종실이 첫 화면 (사장님 「조종실이 첫 화면으로」 09-26)
+                sim.SelectShip(goShip); sim.CloseCareer(); flow = 2; hangarPick = -1; hangarTab = 0; game.Save(); GUI.matrix = hgM;   // 조종실이 첫 화면 (사장님 「조종실이 첫 화면으로」 09-26)
             }
+            GUI.matrix = hgM;
         }
 
 

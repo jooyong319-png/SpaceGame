@@ -51,13 +51,13 @@ namespace SalvageRun.Orbit
             // 이름
             title.fontSize = 58; title.alignment = TextAnchor.UpperLeft;
             while (Loc.En && title.fontSize > 40 && title.CalcSize(new GUIContent(Loc.T("궤도 청소부"))).x > 320) title.fontSize -= 2;   // 영어 제목이 길면 줄인다 (지구 궤도 그림을 덮지 않게)
-            GUI.color = new Color(1f, 0.76f, 0.3f, 0.25f * a); Lbl(new Rect(x + 2, 96, 520, 80), Loc.T("궤도 청소부"), title);
-            GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(x, 94, 520, 80), Loc.T("<color=#ffdf95>궤도 청소부</color>"), title);
+            GUI.color = new Color(1f, 0.76f, 0.3f, 0.25f * a); Lbl(new Rect(x + 2, 96 + Cy0, 520, 80), Loc.T("궤도 청소부"), title);
+            GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(x, 94 + Cy0, 520, 80), Loc.T("<color=#ffdf95>궤도 청소부</color>"), title);
             title.alignment = TextAnchor.MiddleCenter; title.fontSize = 34;
-            if (!Loc.En) Lbl(new Rect(x + 4, 162, 400, 20), "<size=12><color=#8a93a3>O R B I T   S W E E P E R</color></size>", label);   // 🌐 영어면 큰 제목과 같은 말이라 뺀다
+            if (!Loc.En) Lbl(new Rect(x + 4, 162 + Cy0, 400, 20), "<size=12><color=#8a93a3>O R B I T   S W E E P E R</color></size>", label);   // 🌐 영어면 큰 제목과 같은 말이라 뺀다
 
             if (lobSmall == null) lobSmall = new GUIStyle(label) { fontSize = 11 };
-            float y = 240, w = 320, h = 54;
+            float y = 240 + Cy0, w = 320, h = 54;   // 📐 이름 · 단추 묶음은 세로 가운데로 (600 기준 자리 + Cy0)
             bool Btn(string main, string sub, bool primary)
             {
                 float bh = sub == null ? 40 : h;   // 설명 줄 없는 단추는 낮게 (아래 반이 비어 보이지 않게)
@@ -82,7 +82,7 @@ namespace SalvageRun.Orbit
             else if (Btn(Loc.T("시작하기"), Loc.T("빚내서 산 청소선 한 척으로 궤도 청소"), true)) LobbyContinue();
             if (Btn(Loc.T("설정"), null, false)) { settingsOpen = true; OrbitSfx.Play("tick", 0.6f); }
             if (Btn(Loc.T("끝내기"), null, false)) { game.Save(); Application.Quit(); }
-            Lbl(new Rect(x, RefH - 36, 500, 22), "<size=11><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다</color></size>"), lobSmall);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서
+            Lbl(new Rect(x, RefH - 36, 500, 22), "<size=12><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다</color></size>"), lobSmall);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서
             GUI.enabled = en0;
             GUI.color = Color.white;
             if (wipeAsk) WipeConfirm();

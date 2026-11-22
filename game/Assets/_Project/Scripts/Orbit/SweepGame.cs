@@ -368,14 +368,14 @@ namespace SalvageRun.Orbit
                 lastWiden = wn;
             }
             wasInRun = inRun; widenRevealT = Mathf.Max(0, widenRevealT - dt);
-            float wantSize = cockpit ? 9.6f : (float)sim.ViewHalf;   // 아래 계기판 몫만큼 물린다 (sim.ViewHalf 와 같은 식)
+            float wantSize = cockpit ? 9.6f * SweepHud.RefH / 600f : (float)sim.ViewHalf;   // 📐 조종실 창밖은 창틀(600 그림)과 같은 비율로 ·  아래 계기판 몫만큼 물린다 (sim.ViewHalf 와 같은 식)
             OrthoBase = Mathf.Lerp(OrthoBase, wantSize, 1 - Mathf.Exp(-dt * (widenRevealT > 0 ? 1.6f : 5f)));
             JunkVis = Mathf.Lerp(JunkVis, (float)sim.RadK, 1 - Mathf.Exp(-dt * (widenRevealT > 0 ? 1.6f : 5f)));   // 🗺 잔해 그림도 카메라와 같이 천천히 (판정은 sim 이 바로)
             NarrowK = Mathf.Max(1f, SweepHud.MinAspect / Mathf.Max(0.1f, (float)Screen.width / Mathf.Max(1, Screen.height)));   // 📐 16:9보다 좁으면 (16:10 · 4:3 · 5:4) 화면 글자처럼 16:9 폭이 다 들어가게 넓게 본다 — 위아래는 띠
             cam.orthographicSize = OrthoBase * NarrowK * (1 - 0.03f * punch * punch) * (1 - warpZoom);   // 🚀 항해 중 살짝 당김 · 고비에 0.25초 살짝 당김 — 카메라만 (sim 시간 그대로) · 커서 아래 세계 좌표가 같이 움직여 조준은 안 어긋난다
-            float camY = cockpit ? -0.3f * OrthoBase : -0.1f * OrthoBase;   // 출동 중엔 궤도가 계기판 위로
+            float camY = cockpit ? -180f / SweepHud.RefH * OrthoBase : -0.1f * OrthoBase;   // 📐 조종실은 지구가 600 기준 y210 (가운데로 내린 창 안 같은 자리) ·  출동 중엔 궤도가 계기판 위로
             camBase = Mathf.Lerp(camBase, camY, 1 - Mathf.Exp(-dt * 5f));
-            float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / 600f : 0f;   // 옆 방으로 밀리면 창밖도 같이
+            float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / SweepHud.RefH : 0f;   // 옆 방으로 밀리면 창밖도 같이
             cam.transform.position = new Vector3(camX, camBase, -10) + (Vector3)(Random.insideUnitCircle * shake * ShakeMul);
             foreach (var bp in bgParts) bp.sr.transform.position = new Vector3(bp.at.x + camX * bp.par, bp.at.y + camBase * bp.par, 0);   // 멀리 있는 것은 카메라를 거의 따라온다
             if (bgView != null)

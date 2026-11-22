@@ -148,34 +148,35 @@ namespace SalvageRun.EditorTools
             log.AppendLine("skills " + stage + ": zone " + s.ZoneOpen + " cash " + s.S.cash + " form " + s.FormShip + " cards " + SweepSim.Cards.Count);
         }
         static bool SkillsTour(SweepGame g, ref double wait)
-        {
+        {   // 11-22 트리 화면 — 초반 · 중반 · 후반 각 6탭 (탭은 TestSkillsTab 으로 · 배치 모드에서 창이 다시 열려도 그 탭 그대로)
             var h = g.hud;
-            switch (step)
+            string[] stage = { "s05", "s25", "s70" };
+            int per = 14, at = step;
+            if (at < per * 3)
             {
-                case 0: SetupSkills(g, 0); wait = 2.0; break;
-                case 1: Shot("s05-main"); wait = 0.3; break;
-                case 2: h.TestSkillsGo("c_fuel"); wait = 0.6; break;
-                case 3: Shot("s05-voyage"); wait = 0.3; break;
-                case 4: SetupSkills(g, 1); wait = 1.5; break;
-                case 5: Shot("s25-main"); wait = 0.3; break;
-                case 6: h.TestSkillsGo("w_orb"); wait = 0.6; break;
-                case 7: Shot("s25-weapons"); wait = 0.3; break;
-                case 8: h.TestSkillsGo("m2_pow"); wait = 0.4; break;
-                case 9: h.TestSkillsBuy(); wait = 0.12; break;
-                case 10: Shot("s25-buyfx"); wait = 0.3; break;
-                case 11: SetupSkills(g, 2); wait = 1.5; break;
-                case 12: Shot("s70-main"); wait = 0.3; break;
-                case 13: h.TestSkillsGo("mg_push"); wait = 0.6; break;
-                case 14: Shot("s70-app"); wait = 0.3; break;
-                case 15: h.TestSkillsGo("b_pr"); wait = 0.6; break;
-                case 16: Shot("s70-gravity"); wait = 0.3; break;
-                case 17: h.TestSkillsAll(true); wait = 0.6; break;
-                case 18: Shot("s70-all"); wait = 0.3; break;
-                case 19: h.TestSkillsAll(false); SetupSkills(g, 1, true); wait = 1.5; break;
-                case 20: Shot("s25-en"); wait = 0.3; break;
-                case 21: Loc.SetLang(false); wait = 0.3; break;
-                case 22: SetupSkills(g, 2); foreach (var sid in SweepSim.StrangeNode) { int at = SweepSim.NodeAt(sid); if (at >= 0) g.sim.S.lv[at] = 1; } g.hud.TestSkillsGo("w_hub"); wait = 1.5; break;   // 특수 칸 셋 다 — 왼쪽 이름이 잘리지 않는지
-                case 23: Shot("s70-strange"); wait = 0.3; break;
+                int st = at / per, k = at % per;
+                if (k == 0) { SetupSkills(g, st); wait = st == 0 ? 2.0 : 1.5; return true; }
+                if (k == 1) { Shot(stage[st] + "-main"); wait = 0.3; return true; }
+                int tb = (k - 2) / 2;
+                if ((k - 2) % 2 == 0) { h.TestSkillsTab(tb); wait = 0.6; } else { Shot(stage[st] + "-tab" + tb); wait = 0.3; }
+                return true;
+            }
+            switch (at - per * 3)
+            {
+                case 0: h.TestSkillsGo("c_fuel"); wait = 0.6; break;
+                case 1: Shot("s70-sel"); wait = 0.3; break;
+                case 2: SetupSkills(g, 1); wait = 1.5; break;
+                case 3: h.TestSkillsGo("m2_pow"); wait = 0.4; break;
+                case 4: h.TestSkillsBuy(); wait = 0.12; break;
+                case 5: Shot("s25-buyfx"); wait = 0.3; break;
+                case 6: SetupSkills(g, 2); wait = 1.5; break;
+                case 7: h.TestSkillsAll(true); wait = 0.6; break;
+                case 8: Shot("s70-all"); wait = 0.3; break;
+                case 9: h.TestSkillsAll(false); SetupSkills(g, 1, true); wait = 1.5; break;
+                case 10: Shot("s25-en"); wait = 0.3; break;
+                case 11: h.TestSkillsTab(5); wait = 0.6; break;
+                case 12: Shot("s25-en-tab5"); wait = 0.3; break;
+                case 13: Loc.SetLang(false); wait = 0.3; break;
                 default: return false;
             }
             return true;
@@ -590,6 +591,18 @@ namespace SalvageRun.EditorTools
                     case 19: SetupMid(g); wait = 1.5; break;                                                  // ⑩ 복권 창 — 공짜 표 여럿
                     case 20: s.S.freeTix = 3; h.lottoOpen = true; wait = 1.2; break;
                     case 21: Shot("10-lotto"); wait = 0.3; break;
+                    case 22: h.lottoOpen = false; Clean(g); h.flow = 2; h.settingsOpen = true; wait = 1.0; break;   // ⑪ 설정 · 대화 · 로비 · 엔딩 (UI 크기 점검 11-22)
+                    case 23: Shot("11-settings"); wait = 0.3; break;
+                    case 24: h.settingsOpen = false; h.TestDlg("bay"); h.TestDlgLine(0); wait = 1.0; break;
+                    case 25: Shot("12-dialogue"); wait = 0.3; break;
+                    case 26: Clean(g); h.lobby = true; wait = 2.5; break;
+                    case 27: Shot("13-lobby"); wait = 0.3; break;
+                    case 28: h.lobby = false; h.TestEnd(0); wait = 1.0; break;
+                    case 29: Shot("14-ending-paper"); wait = 0.3; break;
+                    case 30: h.TestEnd(1); wait = 1.0; break;
+                    case 31: Shot("15-ending-result"); wait = 0.3; break;
+                    case 32: h.TestEnd(2); wait = 0.6; break;
+                    case 33: Shot("16-credits"); h.TestEnd(-1); wait = 0.3; break;
                     default:
                         File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n");
                         Finish(0); return;

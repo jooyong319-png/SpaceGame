@@ -148,8 +148,8 @@ namespace SalvageRun.Orbit
             {
                 float a = 1 - k / 0.55f, sc = 1 + k * 3.2f;
                 var m = GUI.matrix;
-                { var pv = new Vector3(ox + 480, 190, 0); GUI.matrix = m * Matrix4x4.TRS(pv, Quaternion.identity, new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-pv, Quaternion.identity, Vector3.one); }   // 행렬로 키운다 — ScaleAroundPivot 은 화면 배율이 걸리면 중심이 어긋난다
-                GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(ox, 0, 960, 600), hullTex); GUI.color = Color.white;
+                { var pv = new Vector3(ox + 480, 190 + Cy0, 0); GUI.matrix = m * Matrix4x4.TRS(pv, Quaternion.identity, new Vector3(sc, sc, 1)) * Matrix4x4.TRS(-pv, Quaternion.identity, Vector3.one); }   // 행렬로 키운다 — ScaleAroundPivot 은 화면 배율이 걸리면 중심이 어긋난다
+                GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(ox, Cy0, 960, 600), hullTex); GUI.color = Color.white;
                 GUI.matrix = m;
             }
             // 도착 제목
@@ -303,8 +303,8 @@ namespace SalvageRun.Orbit
                 TallyScreen = new Vector2(tr.center.x * scale, Screen.height - (tr.center.y + oy) * scale);
                 float pu = game.tallyPulse;
                 Lcd(tr, pu);
-                Lbl(new Rect(tr.x + 8, tr.y, tr.width, 18), Loc.T("<size=10><color=#5fa37d>이번 판</color></size>"), label);
-                Lbl(new Rect(tr.x, tr.y + 12, tr.width - 8, 28), "<size=" + (15 + Mathf.RoundToInt(pu * 3)) + "><b><color=#ffc35a>" + (game.RunTallyNow > 0 ? "+" + KNum.Fmt(game.RunTallyNow) : "—") + "</color></b></size>", cost);
+                Lbl(new Rect(tr.x + 8, tr.y, tr.width, 18), Loc.T("<size=10><color=#5fa37d>이번 판</color></size>").Replace("<size=10>", "<size=12>"), label);   // 📐 화면 720 기준이라 10 → 12 (번역 열쇠는 그대로)
+                Lbl(new Rect(tr.x, tr.y + 12, tr.width - 8, 28), "<size=" + (17 + Mathf.RoundToInt(pu * 3)) + "><b><color=#ffc35a>" + (game.RunTallyNow > 0 ? "+" + KNum.Fmt(game.RunTallyNow) : "—") + "</color></b></size>", cost);
             }
             OrbFuelLcd();                                                      // 🟩 연료 · 오르브는 왼쪽 아래 액정 — 「이번 판」 액정과 대칭 (사장님 「연료랑 오르브 왼쪽 아래로 · 연료 외형 조금」 11-10)
             if (false && R.maxShots > 0 && sim.HoleChance > 0)                     // 위 줄 덜기 — 블랙홀 %는 칸 툴팁으로
@@ -405,7 +405,7 @@ namespace SalvageRun.Orbit
             if (fuelLast >= 0 && fs > fuelLast + 0.05f) fuelFlash = 0.25f;
             fuelLast = fs; if (Event.current.type == EventType.Repaint) fuelFlash -= Time.unscaledDeltaTime;
             float y = r.y + 29;
-            Lbl(new Rect(r.x + 7, y - 4, 30, 14), Loc.T("<size=10><color=#7fe0a0>연료</color></size>"), label);
+            Lbl(new Rect(r.x + 7, y - 5, 32, 16), Loc.T("<size=10><color=#7fe0a0>연료</color></size>").Replace("<size=10>", "<size=12>"), label);   // 📐 10 → 12
             Color on = low ? new Color(1f, 0.36f, 0.29f) : saving ? new Color(0.45f, 0.9f, 1f) : new Color(0.42f, 0.95f, 0.5f);   // 연료 = 초록 · 절약 중 = 청록 · 6초 아래면 절약 중이어도 빨강 (사장님 「연료색으로 약간 초록스러운」 11-10)
             if (low && !reduceMotion) on *= 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 7.85f);   // 0.8초 주기 약하게 (게이지만)
             if (fuelFlash > 0) on = Color.Lerp(on, Color.white, fuelFlash / 0.25f * 0.7f);

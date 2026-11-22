@@ -2931,3 +2931,5 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 다른 행성에서 열림	Opens on other planets
 이미 낸 비율 {0}%	{0}% already paid
 성공 확률	Success chance
+누르면 1단계 구매	Click to buy one level
+호박색 칸을 누르면 바로 구매.	Click an amber node to buy it.

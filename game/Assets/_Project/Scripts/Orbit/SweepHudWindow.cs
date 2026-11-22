@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit
         float zoomInT, zoomOutT;
 
         static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); }
-        Vector2 WinCenter => new Vector2(ox + 480, 190);                       // 조종실 창 가운데 (WinPoly)
+        Vector2 WinCenter => new Vector2(ox + 480, 190 + Cy0);                       // 조종실 창 가운데 (WinPoly)
 
         void ZoomAt(float sc) { var m = GUI.matrix; Vector3 p = m.MultiplyPoint3x4(WinCenter); GUI.matrix = Matrix4x4.Translate(p) * Matrix4x4.Scale(new Vector3(sc, sc, 1)) * Matrix4x4.Translate(-p) * m; }   // 창 가운데(화면 좌표)를 기준으로 키움
 

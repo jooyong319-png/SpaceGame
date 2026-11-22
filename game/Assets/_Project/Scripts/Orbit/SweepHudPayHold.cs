@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (!PayHoldOk) { payHold = 0; return; }
-            float w = 360, h = 40, x = vw / 2 - w / 2, y = RefH - 132;
+            float w = 360, h = 40, x = vw / 2 - w / 2, y = (flow == 2 ? Cy0 + 600 : RefH) - 132;   // 📐 조종실은 가운데로 내린 600 판 기준
             if (deny && !reduceMotion) x += Mathf.Sin((Time.unscaledTime - payDenyT) * 50) * 5 * Mathf.Clamp01(1 - (Time.unscaledTime - payDenyT) / 0.35f);
             var r = new Rect(x, y, w, h);
             GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.94f); GUI.DrawTexture(r, white);

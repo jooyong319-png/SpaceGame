@@ -3,15 +3,15 @@ using Card = SalvageRun.Orbit.Sim.SweepSim.SkillCard;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 스킬 창 키보드 — Tab 구역 · Q E · 1~6 탭 · 방향키 · Enter
+    // 🃏 스킬 창 키보드 — Tab 구역 · Q E · 1~6 탭 · 방향키 트리 안 가까운 칸 · Enter
     public partial class SweepHud
     {
-        // ───────────────────────── 키보드 — Tab 구역(탭 → 카드 → 출동) · Q E · 1~6 탭 · 방향키 · Enter
+        // ───────────────────────── 키보드 — Tab 구역(탭 → 트리 → 출동) · Q E · 1~6 탭 · 방향키 · Enter
         void SkKeys(Event ev)
         {
-            if (ev.type != EventType.KeyDown) { if (skScrollTo != null && ev.type == EventType.Repaint) SkEnsureVisible(skScrollTo); return; }
+            if (ev.type != EventType.KeyDown) return;
             var k = ev.keyCode; bool used = true;
-            if (k == KeyCode.Tab) { skFocus = (skFocus + (ev.shift ? 2 : 1)) % 3; skKeyMode = true; if (skFocus == 1 && skSel == null && skCardRects.Count > 0) skSel = skCardRects[0].c; OrbitSfx.Play("tick", 0.3f); }
+            if (k == KeyCode.Tab) { skFocus = (skFocus + (ev.shift ? 2 : 1)) % 3; skKeyMode = true; if (skFocus == 1 && skSel == null) skSel = SkFirstChip(); OrbitSfx.Play("tick", 0.3f); }
             else if (k == KeyCode.Q) { SkSetTab((skTab + 5) % 6); skKeyMode = true; OrbitSfx.Play("tick", 0.4f); }
             else if (k == KeyCode.E) { SkSetTab((skTab + 1) % 6); skKeyMode = true; OrbitSfx.Play("tick", 0.4f); }
             else if (k >= KeyCode.Alpha1 && k <= KeyCode.Alpha6) { SkSetTab(k - KeyCode.Alpha1); OrbitSfx.Play("tick", 0.4f); }
@@ -19,50 +19,44 @@ namespace SalvageRun.Orbit
             {
                 skKeyMode = true;
                 int dx = k == KeyCode.LeftArrow ? -1 : k == KeyCode.RightArrow ? 1 : 0, dy = k == KeyCode.UpArrow ? -1 : k == KeyCode.DownArrow ? 1 : 0;
-                if (skFocus == 0) { if (dx != 0) SkSetTab((skTab + 6 + dx) % 6); else if (dy > 0) { skFocus = 1; if (skSel == null && skCardRects.Count > 0) skSel = skCardRects[0].c; } }
+                if (skFocus == 0) { if (dx != 0) SkSetTab((skTab + 6 + dx) % 6); else if (dy > 0) { skFocus = 1; if (skSel == null) skSel = SkFirstChip(); } }
                 else if (skFocus == 2) { if (dx < 0 || dy < 0) skFocus = 1; }
                 else
                 {
                     skFocus = 1; int at = skCardRects.FindIndex(t => t.c == skSel);
-                    if (at < 0) { if (skCardRects.Count > 0) skSel = skCardRects[0].c; else if (dy < 0) skFocus = 0; }
+                    if (at < 0) { skSel = SkFirstChip(); if (skSel == null && dy < 0) skFocus = 0; }
                     else
-                    {
-                        int to = at;
-                        if (dx != 0) to = Mathf.Clamp(at + dx, 0, skCardRects.Count - 1);
-                        else
-                        {   // 위 · 아래 — 같은 열에서 가장 가까운 줄
-                            var cur = skCardRects[at].r; float best = float.MaxValue;
-                            for (int i = 0; i < skCardRects.Count; i++) { var o = skCardRects[i].r; float ddy = (o.center.y - cur.center.y) * dy; if (ddy <= 1) continue; float d = ddy * 4 + Mathf.Abs(o.center.x - cur.center.x); if (d < best) { best = d; to = i; } }
-                            if (to == at && dy < 0) skFocus = 0;
-                            else if (to == at && dy > 0) skFocus = 2;
+                    {   // 그 쪽으로 가장 가까운 칸 — 옆은 같은 줄 높이를 · 위아래는 같은 열을 먼저
+                        var cur = skCardRects[at].r.center; int to = at; float best = float.MaxValue;
+                        for (int i = 0; i < skCardRects.Count; i++)
+                        {
+                            if (i == at) continue;
+                            var o = skCardRects[i].r.center; float ax = (o.x - cur.x) * dx, ay = (o.y - cur.y) * dy;
+                            float d = dx != 0 ? (ax > 4 ? ax + Mathf.Abs(o.y - cur.y) * 2 : -1) : (ay > 4 ? ay + Mathf.Abs(o.x - cur.x) * 3 : -1);
+                            if (d >= 0 && d < best) { best = d; to = i; }
                         }
+                        if (to == at && dy < 0) skFocus = 0;
+                        else if (to == at && dy > 0) skFocus = 2;
                         if (to != at) { skSel = skCardRects[to].c; skChild = -1; OrbitSfx.Play("tick", 0.3f); }
                     }
-                    skScrollTo = skSel;
                 }
             }
             else if (k == KeyCode.Return || k == KeyCode.KeypadEnter)
             {
                 skKeyMode = true;
-                if (skFocus == 0) { skFocus = 1; if (skSel == null && skCardRects.Count > 0) skSel = skCardRects[0].c; }
+                if (skFocus == 0) { skFocus = 1; if (skSel == null) skSel = SkFirstChip(); }
                 else if (skFocus == 2) SkLaunch(sim.S.overdue && !sim.M.cleanReady);
                 else if (skSel != null) SkTryBuy(skSel, SkBuyNode(skSel), true);
-                else if (skCardRects.Count > 0) skSel = skCardRects[0].c;
+                else skSel = SkFirstChip();
             }
             else used = false;
             if (used) ev.Use();
         }
-        void SkEnsureVisible(Card c)
+        /// <summary>처음 고를 칸 — 살 수 있는 첫 칸 · 없으면 트리 첫 칸</summary>
+        Card SkFirstChip()
         {
-            skScrollTo = null;
-            foreach (var (cc, r) in skCardRects)
-            {
-                if (cc != c) continue;
-                float top = r.y + skScroll[skTab], bot = r.yMax + skScroll[skTab];
-                if (top - SkTop < skScroll[skTab]) skScroll[skTab] = Mathf.Max(0, top - SkTop);
-                else if (bot > skScroll[skTab] + skGridH) skScroll[skTab] = bot - skGridH + 8;
-                return;
-            }
+            foreach (var (c, _) in skCardRects) if (SkState(c).st == Sim.SweepSim.CardSt.Buy) return c;
+            return skCardRects.Count > 0 ? skCardRects[0].c : null;
         }
     }
 }

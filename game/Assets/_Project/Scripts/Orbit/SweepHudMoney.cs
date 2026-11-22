@@ -45,7 +45,7 @@ namespace SalvageRun.Orbit
         {
             var S = sim.S; var ev = Event.current;
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
-            var r = new Rect(vw / 2 - 450, 44, 900, 512);
+            var r = new Rect(vw / 2 - 450, Mathf.Max(8, (RefH - 512) / 2), 900, 512);   // 📐 세로 가운데
             GUI.color = new Color(0.07f, 0.03f, 0.09f, 0.96f); GUI.DrawTexture(r, white);                    // 분홍 홀로그램 테
             GUI.color = new Color(1f, 0.66f, 0.94f, 0.05f); for (float yy = r.y + 2; yy < r.yMax; yy += 4) GUI.DrawTexture(new Rect(r.x, yy, r.width, 1), white);
             Frame(r, new Color(1f, 0.66f, 0.94f, 0.85f), 1.5f);

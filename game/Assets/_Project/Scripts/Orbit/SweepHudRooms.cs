@@ -63,7 +63,7 @@ namespace SalvageRun.Orbit
                 if (Mathf.Abs(d) >= 0.999f) continue;
                 GUI.matrix = m0 * Matrix4x4.Translate(new Vector3(d * vw, 0, 0));
                 var zm = GUI.matrix; bool zo = f == flow && ZoomOutBegin(out zm);
-                if (f == 2) { Cockpit(); MerchantCockpit(); }
+                if (f == 2) { Cockpit(); var mcM = PushY(Cy0); MerchantCockpit(); GUI.matrix = mcM; }
                 else if (f == 3)
                 {
                     Shade(new Color(0.02f, 0.027f, 0.04f));

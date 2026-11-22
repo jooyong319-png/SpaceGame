@@ -14,7 +14,9 @@ namespace SalvageRun.Orbit
         public SweepGame game;
         SweepSim sim => game.sim;
 
-        public static float RefH = 600f;   // 📐 가상 화면 세로 — 실제 화면 높이에 맞춰 늘린다 (촬영 UX_REFH 로 바꿔 볼 수 있다)
+        public static float RefH = 720f;   // 📐 가상 화면 세로 — 실제 화면 높이에 맞춰 늘린다 · 600 → 720 (사장님 「PC용인데 UI 가 너무 큼」 11-22) · 촬영 UX_REFH 로 바꿔 볼 수 있다
+        static float Cy0 => (RefH - 600f) / 2;                                // 📐 600 높이로 짠 화면(조종실 · 결산 · 보상 · 엔딩 · 로비)을 세로 가운데로 내리는 만큼
+        static Matrix4x4 PushY(float dy) { var m = GUI.matrix; GUI.matrix = m * Matrix4x4.Translate(new Vector3(0, dy, 0)); return m; }   // 그 만큼 내려 그린다 · 돌려받은 행렬로 되돌린다 (클릭 판정도 같이 내려감)
         public const float MinAspect = 16f / 9f;                               // 📐 이보다 좁은 화면은 이 폭(1067)이 다 들어가게 — 960 판 + 양옆 탭 자리 (SweepGame.NarrowK 와 같이)
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
@@ -224,7 +226,7 @@ namespace SalvageRun.Orbit
             if (WindowUp) return;
             guideT -= UiDt;
             float a = Mathf.Clamp01(guideT / 0.5f) * Mathf.Clamp01((6f - guideT) / 0.25f);
-            var r = flow == 3 && guideRoom != 4 ? new Rect(ox + 14, 552, 560, 36) : new Rect(vw / 2 - 300, guideRoom == 4 ? 544 : 64, 600, guideRoom == 4 ? 32 : 36);   // 🃏 카드 창은 64 자리에 탭 줄 · 머리 줄엔 위치 · 청구서 — 아래 줄 안내 글 자리로
+            var r = flow == 3 && guideRoom != 4 ? new Rect(ox + 14, RefH - 94, 932, 36) : new Rect(vw / 2 - 300, guideRoom == 4 ? 544 : 64, 600, guideRoom == 4 ? 32 : 36);   // 🃏 카드 창은 64 자리에 탭 줄 · 머리 줄엔 위치 · 청구서 — 아래 줄 안내 글 자리로
             GUI.color = new Color(0.06f, 0.08f, 0.05f, 0.94f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.44f, 0.81f, 0.59f, a * (0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6))), 2);
             GUI.color = new Color(1, 1, 1, a); Lbl(r, Fit("<color=#bff4d0>" + guideMsg + "</color>", 14, r.width - 16, center, 10), center);   // 길면 글자를 줄인다

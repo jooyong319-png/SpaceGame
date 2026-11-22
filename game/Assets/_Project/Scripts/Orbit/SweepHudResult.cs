@@ -43,11 +43,12 @@ namespace SalvageRun.Orbit
         {
             var S = sim.S; var R = last;
             Shade(new Color(0, 0, 0, 0.72f));
+            var resM = PushY(Cy0);                                            // 📐 결산 전체를 세로 가운데로 (11-22)
             float t = Time.time - resultAt, tally = Mathf.Clamp01((t - 0.35f) / 1.3f);
             float cx = vw / 2;
 
             // 돈 칸 — 오른쪽 위. 합계가 여기로 날아와 더해진다
-            var money = new Rect(vw - 300, 14, 210, 44);                        // 오른쪽 끝은 소리 버튼 자리
+            var money = new Rect(Mathf.Min(vw - 300, vw / 2 + 504 - 210), 14, 210, 44);   // 오른쪽 끝은 소리 버튼 자리 · 넓은 화면은 아래 판 오른쪽 끝에 맞춤 (판에서 멀어지지 않게)
             GUI.color = new Color(0.14f, 0.12f, 0.08f, 0.95f); GUI.DrawTexture(money, white); GUI.color = Color.white;
             Frame(money, SweepGame.Amber * new Color(1, 1, 1, 0.6f), 1.5f);
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
@@ -168,7 +169,7 @@ namespace SalvageRun.Orbit
             bool billFirst = S.overdue && !sim.M.endless && !sim.M.cleanReady && S.bill < SweepSim.Bills.Length;   // 납부일엔 할부 단추가 먼저 (빨강) · 평소엔 다음 단추가 주요 단추
             if (!billFirst) { float np = reduceMotion ? 1 : 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 3.2f); Frame(new Rect(nextR.x - 3, nextR.y - 3, nextR.width + 6, nextR.height + 6), new Color(1f, 0.85f, 0.45f, np), 2); }   // 다음 행동 한눈에 (검토 gear-99 11-22)
             if (Bt(nextR, Fit(nextLabel,20,w-20,bigBtn,13), bigBtn)) ResultNext();   // 🧭 다음으로 · 상인이 오면 바로 가게로 (사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」 11-08)
-            GUI.matrix = mBase;
+            GUI.matrix = resM;
         }
 
         /// <summary>빨간 청구서 버튼 — 금액 · 기한. 돈이 되면 누르는 즉시 납부</summary>

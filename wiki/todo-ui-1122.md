@@ -18,4 +18,6 @@
 - [ ] RefH 720(또는 680) + 아래 비는 화면(조종실 · 결산) 세로 가운데/아래 맞춤 · 작은 라벨 최소 크기
 - [ ] 3 · 4 · 5 (작음 · 바로)
 - [x] 2 장비 보관함 1페이지 (11-22 탭 7개 없앰 · 왼쪽 끼는 칸 9 · 보관함 10×10 = 100칸 스크롤 없음 · 보관함 가득도 10×10 · 사진 Builds/ux-1114/gear-1122b · 미커밋)
-- [ ] 6 트리 시안(HTML) → GPT 컨펌 → 사장님께 보여 드림
+- [x] 3 · 4 · 5 끝 (d9282cb · 전후 https://claude.ai/artifact/RXNZfybMUoPTgvmWNriCDw)
+- [ ] 6 트리 시안 https://claude.ai/artifact/CuUEHKZZ5kwd99G5wFARna → 사장님 「적용 ㄱ」(11-22) · 심화 묶음은 탭 끝 칸 하나(추천안) · 에이전트 진행 중 (SweepHudSkills*.cs 만)
+- [ ] 1 UI 크기 에이전트 진행 중 (스킬 파일 제외)

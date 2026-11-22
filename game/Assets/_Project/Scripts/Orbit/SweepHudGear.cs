@@ -52,7 +52,7 @@ namespace SalvageRun.Orbit
                 string mt = "<size=17><b>" + Col(HInk, gearMode == 0 ? Loc.T("장비") : Loc.T(GModeKo[gearMode])) + "</b></size>"; float mw = skC.CalcSize(new GUIContent(mt)).x + 60;
                 var tr = new Rect(MX, 8, mw, 40); SkRect(tr, SkTile, SkLine, 1); SkFill(new Rect(tr.x, tr.yMax - 3, tr.width, 3), SkGold); Lbl(tr, mt, skC);
             }
-            var body = new Rect(X0, 58, GW, 488);
+            var body = new Rect(X0, 58, GW, RefH - 112);   // 📐 화면 높이만큼 (600 기준 488) · 아래 줄은 화면 바닥에
             bool block = modal || gfxKind != null && gfxBlock;
             switch (gearMode)
             {
@@ -63,7 +63,7 @@ namespace SalvageRun.Orbit
                 case 6: GFull(body, block); break;
                 default: GInventory(body, block); break;
             }
-            GFooter(new Rect(X0, 556, GW, 34), block);
+            GFooter(new Rect(X0, RefH - 44, GW, 34), block);
             GDragDraw(ev);
             GTipDraw();
             for (int i = gFly.Count - 1; i >= 0; i--)

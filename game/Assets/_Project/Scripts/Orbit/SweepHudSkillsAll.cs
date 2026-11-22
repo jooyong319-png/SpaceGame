@@ -27,7 +27,7 @@ namespace SalvageRun.Orbit
         {
             var ev = Event.current;
             GUI.color = new Color(0.01f, 0.015f, 0.03f, 0.93f); GUI.DrawTexture(new Rect(0, -oy, vw, RefH + oy * 2), white); GUI.color = Color.white;
-            var w = new Rect(ox + 60, 40, 840, 520);
+            var w = new Rect(ox + 60, 40, 840, RefH - 80);   // 11-22 세로는 가상 화면 높이에 맞춰
             SkRect(w, SkPanel, SkAmber, 1);
             Lbl(new Rect(w.x + 18, w.y + 14, 500, 24), "<size=17><b>" + Loc.T("전체 스킬") + "</b></size>  " + Col(HDim, Loc.T("누르면 그 카드로")), skL);
             var xr = new Rect(w.xMax - 92, w.y + 12, 80, 26);

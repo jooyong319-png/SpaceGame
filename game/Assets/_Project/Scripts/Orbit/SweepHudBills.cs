@@ -357,6 +357,7 @@ namespace SalvageRun.Orbit
             float t = Time.unscaledTime - billFxT0, a = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((BillFxLen - t) / 0.4f);
             int n = billFxN; bool fin = n >= SweepSim.Bills.Length; float cx = ox + 480;
             GUI.color = new Color(0.02f, 0.03f, 0.06f, 0.94f * a); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white;
+            var bfM = PushY(Cy0);                                             // 📐 도장 · 지분 · 우주선은 600 기준 — 세로 가운데로 (11-22)
             if ((billFxSfx & 1) == 0 && t > 0.3f) { billFxSfx |= 1; OrbitSfx.Play("clank", 0.8f, 0.02f, 0f); game.shake = Mathf.Max(game.shake, 0.08f); }
             var old = GUI.color; GUI.color = new Color(1, 1, 1, a);
             float Rv(float d) => Mathf.Clamp01((t - d) / 0.55f);                       // 아래에서 떠오르며 나타남
@@ -438,7 +439,7 @@ namespace SalvageRun.Orbit
                 GFlash(new Vector2(cx, 486), SkGold, (t - 3f) / 0.9f, 260, a); GUI.color = new Color(1, 1, 1, a);   // 「이제 우주선은 내 것」 뒤 가로 섬광
                 RvLbl(3f, new Rect(cx - 320, 468, 640, 36), "<size=26><b>" + Col(HGold, Loc.T("이제 우주선은 내 것")) + "</b></size>", skC);
             }
-            GUI.color = old;
+            GUI.color = old; GUI.matrix = bfM;
             var all = new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8);
             if (Bt(all, GUIContent.none, GUIStyle.none) && t > 0.8f) billFxT0 = -99;   // 누르면 넘김
         }

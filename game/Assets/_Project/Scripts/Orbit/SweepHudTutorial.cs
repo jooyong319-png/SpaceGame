@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
         {
             tutId = id; tutStep = 0; tutSteps = new List<TutStep>();
             tutSteps.Add(new TutStep { who = "go", hole = () => tutTileK >= 0 ? tutTile : tutBayPanel,
-                text = () => Loc.T("금테 추천 카드를 누르면 바로 산다.") });
+                text = () => Loc.T("호박색 칸을 누르면 바로 구매.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("먼 행성에 닿을수록 탭과 카드가 열린다.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => Loc.T("다 봤으면 오른쪽 탭으로 나가면 된다.") });
             tutSteps[0].enter?.Invoke();

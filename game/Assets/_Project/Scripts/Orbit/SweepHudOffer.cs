@@ -22,6 +22,7 @@ namespace SalvageRun.Orbit
             float k = reduceMotion ? 1 : Mathf.Clamp01((e - 0.6f) / 0.3f); k = 1 - (1 - k) * (1 - k);
             bool gold = sim.OfferGold;
             GUI.color = new Color(0.016f, 0.024f, 0.04f, 0.86f * k); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
+            var ofM = PushY(Cy0);                                             // 📐 600 판을 세로 가운데로 (11-22)
             if (gold && !reduceMotion)
             {   // 관문 스테이지 — 은은한 금빛 · 방사 빛줄 대신 가운데에서 좌우 가로 빛줄 셋 · 위아래 세로 빛줄 둘이 2.4초마다 뻗음 (11-22)
                 var c = new Vector2(vw / 2, 270); var gc = new Color(1f, 0.84f, 0.47f);
@@ -69,7 +70,7 @@ namespace SalvageRun.Orbit
                 bool rep = sim.S.parts != null && sim.S.parts.Length == 5 && sim.S.parts[d.slot] >= 0;   // 어느 칸을 바꾸는지 단추에 (rv-08 검수 2차 11-22)
                 string bl = string.Format(rep ? Loc.T("{0} 교체") : Loc.T("{0} 칸에 장착"), Parts.SlotName[d.slot]);
                 Lbl(b, Fit("<b><color=#" + (ov ? "ffffff" : "d8f5e2") + ">" + (ov ? "▸ " : "") + bl + "</color></b>", 13, b.width - 8, center, 9), center);
-                if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); game.Save(); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; return; }
+                if (k >= 1 && Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickOffer(i); game.Save(); OrbitSfx.Play("buy", 0.9f); game.shake = Mathf.Max(game.shake, 0.06f); offerSeen = -1; GUI.matrix = ofM; return; }
             }
             {   // 🔩 내 다섯 칸 — 카드에 올린 칸만 밝게 (칸은 모양 + 회색 · 이름은 등급 색)
                 float bw = 150, bg = 8, bx = vw / 2 - (bw * 5 + bg * 4) / 2, by = y0 + ch + 12;
@@ -89,7 +90,7 @@ namespace SalvageRun.Orbit
             var sb = new Rect(vw / 2 - 120, y0 + ch + 60, 240, 30);
             GUI.color = new Color(0.086f, 0.11f, 0.157f, k); GUI.DrawTexture(sb, white); Frame(sb, new Color(0.55f, 0.62f, 0.72f, k), 1); GUI.color = new Color(1, 1, 1, k);   // 꺼진 단추처럼 안 보이게 밝은 테
             if (k > 0 && Bt(sb, Fit("<color=#dde3ea>" + Loc.T("건너뛰기") + " · " + Loc.T("고철") + " +" + KNum.Short(skip) + "</color>", 13, sb.width - 10, center, 9), center) && k >= 1) { sim.PickOffer(-1); game.Save(); OrbitSfx.Play("tick", 0.7f); offerSeen = -1; }
-            GUI.color = Color.white;
+            GUI.color = Color.white; GUI.matrix = ofM;
         }
 
         // 🧳 떠돌이 상인 — 조종실 위 띠 · 창에 붙은 상인 배 · 상인에게 가기

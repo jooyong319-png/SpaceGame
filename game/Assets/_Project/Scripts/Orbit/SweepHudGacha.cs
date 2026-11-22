@@ -93,13 +93,15 @@ namespace SalvageRun.Orbit
         {
             if (sim == null) return;
             SkStyles();
-            if (StarterMainVisible) { GStarterMainDraw(); return; }
-            if (gdItems != null) { GDealDraw(); return; }
-            if (ChoiceUp) GChoiceDraw();
+            var goM = PushY(Cy0);                                             // 📐 주포 선택 · 상자 개봉 · 보조 칸 고르기는 600 기준 — 세로 가운데로 (덮개는 -Cy0 부터)
+            if (StarterMainVisible) GStarterMainDraw();
+            else if (gdItems != null) GDealDraw();
+            else if (ChoiceUp) GChoiceDraw();
+            GUI.matrix = goM;
         }
 
         /// <summary>뽑기 · 개봉 화면 뒤 — 위아래 여백(oy)까지 짙게 덮는다</summary>
-        void GachaShade() { GUI.color = new Color(0.016f, 0.024f, 0.045f, 0.95f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white; }
+        void GachaShade() { GUI.color = new Color(0.016f, 0.024f, 0.045f, 0.95f); GUI.DrawTexture(new Rect(-4, -oy - 4 - Cy0, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white; }
         void GStarterMainDraw()
         {
             var ev = Event.current; float cx = ox + 480, cw = 236, ch = 312, gap = 26;
@@ -288,7 +290,7 @@ namespace SalvageRun.Orbit
             if (gdBox && t < GBoxEndAt) GBoxDraw(t, best, cx);   // 카드가 올라오는 동안 상자는 뒤에서 어둡게 내려앉음
             if (now < ds)
             {   // 상자 단계 — 아무 데나 누르면 건너뜀
-                if (Bt(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), GUIContent.none, GUIStyle.none)) { gdBox = false; gdT0 = now - 0.2f; }
+                if (Bt(new Rect(-4, -oy - 4 - Cy0, vw + 8, RefH + oy * 2 + 8), GUIContent.none, GUIStyle.none)) { gdBox = false; gdT0 = now - 0.2f; }
                 return;
             }
             // 자리
@@ -385,7 +387,7 @@ namespace SalvageRun.Orbit
             for (int j = 0; j < gdFxI.Count; j++) if (gdItems[gdFxI[j]].rarity == 3 && !reduceMotion) dim = Mathf.Max(dim, GDimA(now - gdOpenAt[gdFxI[j]] - GFlipDur * 0.5f));
             if (dim > 0.004f)
             {   // 전설 — 화면 전체를 사각형으로 아주 살짝 어둡게 → 전설 카드만 다시 위에
-                GUI.color = new Color(0.008f, 0.012f, 0.025f, dim); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white;
+                GUI.color = new Color(0.008f, 0.012f, 0.025f, dim); GUI.DrawTexture(new Rect(-4, -oy - 4 - Cy0, vw + 8, RefH + oy * 2 + 8), white); GUI.color = Color.white;
                 for (int j = 0; j < gdFxI.Count; j++) if (gdItems[gdFxI[j]].rarity == 3) GCard(gdFxD[j], gdItems[gdFxI[j]], null);
             }
             for (int j = 0; j < gdFxI.Count; j++)
@@ -539,6 +541,7 @@ namespace SalvageRun.Orbit
             GUI.color = Th.room; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             GUI.color = Th.scan; for (float yy = 0; yy < RefH; yy += 4) GUI.DrawTexture(new Rect(0, yy, vw, 1), white);
             GUI.color = Color.white;
+            var shM = PushY(Cy0);                                             // 📐 가게 판은 600 기준 — 세로 가운데로 (11-22)
             float X0 = ox + 34, W = 892; bool modal = ModalUp;
             var hd = new Rect(X0, 22, W, 46);
             string ttl = "<size=22><b>" + Col("ffdf95", Loc.T("떠돌이 상인")) + "</b></size>"; float ttlW = skL.CalcSize(new GUIContent(ttl)).x;
@@ -559,6 +562,7 @@ namespace SalvageRun.Orbit
             if (!modal && Bt(bk, GUIContent.none, GUIStyle.none)) { GoFlow(2); OrbitSfx.Play("tick", 0.6f); }
             var gb = new Rect(X0, 520, 180, 38);
             if (!modal && BpBtn(gb, "<size=15>" + Loc.T("장비") + " ▸" + (sim.GearNewCount > 0 ? "  " + Col(HAmber, "● " + sim.GearNewCount) : "") + "</size>", true)) { GoFlow(3); GearOpenWin(); }
+            GUI.matrix = shM;
         }
 
         // ───────────────────────── 시험
