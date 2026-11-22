@@ -51,7 +51,7 @@ namespace SalvageRun.Orbit
             }
             if (!sim.M.cleanReady)
             {
-                sim.PayBill(); BotOffer();
+                sim.PayBill();
 
                 if (sim.S.bill >= SweepSim.Bills.Length) sim.RepayDebt();
                 sim.SetOrbit(sim.MaxOrbit);
@@ -92,21 +92,6 @@ namespace SalvageRun.Orbit
             if (sim.S.lv[i] > 0 || Array.IndexOf(SweepSim.WeaponNode, id) <= 0) return true;
             int own = 0; foreach (var w in SweepSim.WeaponNode) if (w != null) { int wi = SweepSim.NodeAt(w); if (wi >= 0 && sim.S.lv[wi] > 0) own++; }
             return own < 3;
-        }
-
-        void BotOffer()
-        {   // tools/pacing BotPickOffer 와 같다
-            if (sim.S.offer == null || sim.S.offer.Count == 0) return;
-            int best = -1; double bs = -1e9;
-            for (int k = 0; k < sim.S.offer.Count; k++)
-            {
-                var d = Parts.Defs[sim.S.offer[k]]; int old = sim.S.parts[d.slot];
-                double sc = d.rar * 10 + (old < 0 ? 25 : -10 * Parts.Defs[old].rar);
-                for (int j = 0; j < d.k.Length; j++) if (d.k[j] == "fuel" && d.v[j] < 0) sc -= 30;
-                if (sc > bs) { bs = sc; best = k; }
-            }
-            if (bs < 0) best = -1;
-            sim.PickOffer(best);
         }
     }
 

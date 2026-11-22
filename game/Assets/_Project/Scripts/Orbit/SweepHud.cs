@@ -23,8 +23,8 @@ namespace SalvageRun.Orbit
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
         public bool Blocking => sim != null && (zoomInT > 0 || sim.R.over || sim.M.careerOpen || sim.M.won || settingsOpen);
-        bool WindowUp => OfferUp || hireOpen || BillUp;   // 🥞 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
-        public bool ModalUp => zoomInT > 0 || zoomOutT > 0 || settingsOpen || hireOpen || branchAsk >= 0 || OfferUp || DlgOn || tutId != null || BillUp || GearOverlayUp;   // 창이 떠 있으면 뒤의 Space · 방향키 · S 를 막는다 (출동 · 방 이동이 되지 않게)
+        bool WindowUp => hireOpen || BillUp;   // 🥞 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
+        public bool ModalUp => zoomInT > 0 || zoomOutT > 0 || settingsOpen || hireOpen || branchAsk >= 0 || DlgOn || tutId != null || BillUp || GearOverlayUp;   // 창이 떠 있으면 뒤의 Space · 방향키 · S 를 막는다 (출동 · 방 이동이 되지 않게)
 
         // 결산
         bool bankruptArmed; public bool manualFire = true;
@@ -42,15 +42,13 @@ namespace SalvageRun.Orbit
         Texture2D texInk, white, texDim, texCard, texCard2, texRed, texBar, texPaper, texDisc, texRing;
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
-        public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; BillFxStart(billNo); if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
+        public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; BillFxStart(billNo); if (flow != 1 && sim.RunGot.Count > 0) Guide(Loc.T("새 장비") + " · " + GName(sim.RunGot[sim.RunGot.Count - 1]));   /* 결산 밖에서 낸 완납 장비 */ if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
         public void OnWon() { endStage = 0; }
         public void OnRunEnd()
         {
             bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1; postRun = true;   // 🧭 결과 → 정비고 → 조종실
 
-            resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
-            resultGearDrop = sim.LastGearRunDrops.Count > 0 ? sim.LastGearRunDrops[0] : null;
-            if (resultGearDrop != null) gResultShown.Add(resultGearDrop.id);
+            resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0; gotSeenAt.Clear(); dmgOpen = false;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
             if (!sim.M.flags.Contains("hint_claw")) sim.M.flags.Add("hint_claw");
@@ -62,7 +60,6 @@ namespace SalvageRun.Orbit
         public void Go()
         {
             if(!sim.R.over || sim.M.careerOpen || sim.M.won) return;
-            if(sim.S.offer.Count>0 || sim.S.salvageTickets>0) { sim.OpenSalvage();GoFlow(3);return; }
             if(ModalUp) return;
             if(sim.S.runs>0 && sim.M.company<=1 && !sim.M.flags.Contains("dlg:bay")) { GoFlow(3);return; }
 
@@ -173,14 +170,13 @@ namespace SalvageRun.Orbit
             else if (sim.R.over)
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
-                GUI.enabled = !settingsOpen && !hireOpen && !OfferUp && !BillUp && !GearOverlayUp;             // 모달 뒤 버튼 막음 (뉴스 닫기가 뒤 전광판에 먹히지 않게)
+                GUI.enabled = !settingsOpen && !hireOpen && !BillUp && !GearOverlayUp;             // 모달 뒤 버튼 막음 (뉴스 닫기가 뒤 전광판에 먹히지 않게)
                 if (flow == 1) FlowResult(); else Strip();   // 🪟 결산은 창틀 그대로 + 어두운 막 · 정비고 ← 조종실 → 가게 (좌우로 밀린다)
                 GUI.enabled = true;
                 if (billOpen) BillWin();                             // 🧾 할부 납부 창 (SweepHudBills.cs)
 
                 if (hireOpen) HireWin();
-                OfferWin();                                                      // 🎁 스테이지 보상
-                GearWatch(); GearOverlay(); GSaveWarning();                     // 새 장비 카드 · 상자 깔기 · 보조 칸 셋 중 하나 (SweepHudGacha.cs)
+                GearOverlay(); GSaveWarning();                                  // 상자 깔기 · 보조 칸 셋 중 하나 (SweepHudGacha.cs)
                 FamWatch();                                                      // 🧬 계열 단계 알림
                 BillFxDraw();                                                    // 🧾 완납 도장 · 6차 우주선
             }

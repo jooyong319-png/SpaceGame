@@ -81,11 +81,6 @@ static class PacingPolicy
     public static void Workshop(SweepSim s)
     {
         if(!s.R.over) return;
-        while (s.S.offer.Count > 0)
-        {   // 인양품 — 가장 높은 등급 (고르면 장비로 받는다)
-            int best = 0; for (int i = 1; i < s.S.offer.Count; i++) if (Parts.Defs[s.S.offer[i]].rar > Parts.Defs[s.S.offer[best]].rar) best = i;
-            if (!s.PickOffer(best)) break;
-        }
         GearManage(s);
     }
     public static void GearManage(SweepSim s)

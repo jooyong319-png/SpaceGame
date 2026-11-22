@@ -2938,3 +2938,5 @@ yoon|다시 지구에서 시작합니다.	yoon|We start again at Earth.
 go|마지막 할부를 확인할 차례다.	go|Time to check the final installment.
 빚 갚기	Pay debt
 기자	Reporter
+얻은 것	Gained
+이번 판 피해	Damage this run

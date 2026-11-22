@@ -503,7 +503,7 @@ namespace SalvageRun.EditorTools
                 case 79: Shot("97-en-box-legend"); wait = 0.5; break;
                 case 80: T("TestGearClose"); StarterUp(g, true); wait = 1.5; break;
                 case 81: Shot("98-en-starter-main"); wait = 0.5; break;
-                case 82: Set(h, "starterMainUp", false); T("TestGearClose"); SetupGear(g); Quiet(g); { var s9 = g.sim; var dr = s9.GearCreate(12, 2, 4); dr.isNew = true; s9.GearReceive(dr); s9.LastGearRunDrops.Clear(); s9.LastGearRunDrops.Add(dr); } h.OnRunEnd(); wait = 4.5; break;
+                case 82: Set(h, "starterMainUp", false); T("TestGearClose"); SetupGear(g); Quiet(g); { var s9 = g.sim; var dr = s9.GearCreate(12, 2, 4); dr.isNew = true; s9.GearReceive(dr); s9.RunGot.Clear(); s9.RunGot.Add(dr); } h.OnRunEnd(); wait = 4.5; break;
                 case 83: Shot("99-result-drop"); wait = 0.5; break;
                 case 84: Set(h, "starterMainUp", false); SetupBills(g, 5, 1.0, 3, 0.2, 0.1, 0, false); Quiet(g); h.GoFlow(2); wait = 2.0; break;
                 case 85: Shot("100-bill6-short"); wait = 0.5; break;
@@ -570,14 +570,14 @@ namespace SalvageRun.EditorTools
                     case 4: Shot("01-run-hud"); wait = 0.3; break;
                     case 5: s.R.volley = 1; s.R.fuel = 14; s.R.chainT = 30; wait = 0.5; break;                                 // ② 전탄 준비 · 연료 얼마 안 남음
                     case 6: Shot("02-run-ready"); wait = 0.3; break;
-                    case 7: s.R.fuel = 0.05; wait = 3.0; break;                                               // ③ 결산 — 연료가 다해 판이 끝난다
+                    case 7: s.R.fuel = 0.05; foreach (var (gk, gr) in new[] { (12, 2), (13, 1) }) { var gi = s.GearCreate(gk, gr, 4); s.GearReceive(gi); s.RunGot.Add(gi); } wait = 3.0; break;   // ③ 결산 — 연료가 다해 판이 끝난다 · 「얻은 것」 줄에 장비 셋 (둘은 여기서 넣고 하나는 판 끝 드롭)
                     case 8: if (h.flow != 1) { log.AppendLine("forced OnRunEnd flow=" + h.flow + " over=" + s.R.over); h.OnRunEnd(); } Shot("03-result-early"); wait = 4.5; break;
                     case 9: Shot("04-result"); wait = 0.3; break;
                     case 10: SweepGame.TestAim = false; s.S.offer.Clear(); s.S.salvageTickets = 0; Clean(g); h.flow = 3; wait = 1.5; break;   // ④ 무기고 — 정비고 들어선 첫 화면
                     case 11: Shot("05-armory"); wait = 0.3; break;
-                    case 12: h.TestOffer(false); wait = 1.5; break;                                           // ⑧ 회수 부품 고르기 — 빈 칸 다섯
-                    case 13: Shot("08-offer"); wait = 0.3; break;
-                    case 14: s.S.offer.Clear(); s.S.salvageTickets = 0; h.flow = 2; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반
+                    case 12: Quiet(g); h.flow = 1; Set(h, "dmgOpen", true); wait = 1.5; break;                                // ⑧ 결산 — 피해 도넛 펼침
+                    case 13: Shot("08-result-dmg"); wait = 0.3; break;
+                    case 14: Set(h, "dmgOpen", false); s.S.offer.Clear(); s.S.salvageTickets = 0; h.flow = 2; wait = 1.5; break;   // ⑨ 떠돌이 상인 — 관문 도전 중 · 칸 셋은 일반
                     case 15: Shot("09-shop"); wait = 0.3; break;
                     case 16: SetupShield(g); Quiet(g); wait = 1.2; break;                                               // ⑥ 관문 방어막
                     case 17: h.Go(); Aim(SweepSim.EX + 160, SweepSim.EY + 40); wait = 4.0; break;

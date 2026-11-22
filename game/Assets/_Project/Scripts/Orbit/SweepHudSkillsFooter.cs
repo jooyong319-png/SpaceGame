@@ -13,14 +13,17 @@ namespace SalvageRun.Orbit
             var S = sim.S;
             SkFill(new Rect(r.x, r.y - 6, r.width, 1), SkLine);
             float x = r.x;
+            Rect lastBtn = default;
             bool Btn(string t, bool hot)
             {
-                string s = "<size=14>" + t + "</size>"; float bw = skC.CalcSize(new GUIContent(s)).x + 24; var b = new Rect(x, r.y, bw, r.height); x += bw + 8;
+                string s = "<size=14>" + t + "</size>"; float bw = skC.CalcSize(new GUIContent(s)).x + 24; var b = new Rect(x, r.y, bw, r.height); x += bw + 8; lastBtn = b;
                 return !modal && BpBtn(b, s, hot);
             }
             {   // 장비 — 늘 첫 단추 · 새것 수
                 int nn = sim.GearNewCount;
-                if (Btn(Col("ffdf95", Loc.T("장비") + " ▸") + (nn > 0 ? "  " + Col(HAmber, "● " + nn) : ""), true)) GearOpenWin();
+                bool hitGear = Btn(Col("ffdf95", Loc.T("장비") + " ▸") + (nn > 0 ? "  " + Col(HAmber, "● " + nn) : ""), true);
+                if (S.gearChoices != null && S.gearChoices.Count > 0) SkFill(new Rect(lastBtn.xMax - 8, lastBtn.y + 4, 4, 4), SkAmber);   // 보조 무기 고를 것이 있음 — 작은 호박색 사각 점 하나 (11-23 · 고르기는 장비 화면에서)
+                if (hitGear) GearOpenWin();
 
             }
             if (Btn(Loc.T("전체 스킬"), false)) { skAllOpen = true; skAllScroll = 0; OrbitSfx.Play("tick", 0.5f); }

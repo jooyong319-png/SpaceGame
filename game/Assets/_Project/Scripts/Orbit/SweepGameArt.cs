@@ -58,7 +58,7 @@ namespace SalvageRun.Orbit
             var sr = TPiece(square, col, order); sr.transform.position = c; sr.transform.rotation = Quaternion.Euler(0, 0, ang * Mathf.Rad2Deg);
             sr.transform.localScale = new Vector3(w * TK / square.bounds.size.x, h * TK / square.bounds.size.y, 1);
         }
-        static Sprite hullSpr, turClawSpr, dronePx;
+        static Sprite turClawSpr, dronePx;
         readonly List<SpriteRenderer> droneGlows = new List<SpriteRenderer>();   // 🤖 드론 엔진 불빛
         static int turClawShip = -1;
         static readonly Sprite[] shipTur = new Sprite[8]; static readonly bool[] shipTurTried = new bool[8];

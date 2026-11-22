@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit.Sim
             Rnd(5, 14);                                                         // 🎲 11-09 주식 속보 예약 자리 — 난수 한 번은 그대로 써야 판 결과(봇 · 씨앗)가 안 바뀐다
             if (clean) S.orbit = OrbitOrder[0];
             else if (!M.endless && !Trial && VoyageStart) S.orbit = OrbitOrder[0];   // 🚀 11-13 항해 — 판마다 지구에서 출발
-            S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false;
+            S.runs++; Audit("run_start"); S.inRun = true; S.rerolled = false; RunGot.Clear();   // 결산 「얻은 것」 은 판마다 새로
             if (M.company >= 2) Mark("reborn");                                 // 📍 진행 기록 — 둘째 회사 첫 출동 (GPT: 판 수 올린 뒤라야 1판)
             var r = new SweepRun { clean = clean, startOrbit = S.orbit, startBill = S.bill, startShip = Ship, reachRank=Rank };
             PurchaseOptions(out r.affordableStart, out r.cheapestStart);

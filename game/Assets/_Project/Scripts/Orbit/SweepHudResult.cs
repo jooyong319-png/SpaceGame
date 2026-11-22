@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
 
 
         // ── 결산 화면 — Bills Must Be Paid 결산 틀 (사장님이 보여 주신 화면): 제목 · 왼쪽 성적과 합계 · 오른쪽 피해 판 · 아래 단추
-        float resultAt, flyT; double gained; GearItem resultGearDrop;   // 돈 칸은 지금 돈을 읽는다 (결산에서 청구서를 내면 바로 줄게)
+        float resultAt, flyT; double gained;   // 돈 칸은 지금 돈을 읽는다 (결산에서 청구서를 내면 바로 줄게)
         class Flyer { public Vector2 a, b; public float t; public string txt; }
         readonly List<Flyer> flyers = new List<Flyer>();
 
@@ -135,24 +135,55 @@ namespace SalvageRun.Orbit
             }
             GUI.matrix = mBig;
 
-            // 오른쪽 위 — 📊 무기별 피해 원그래프 (사장님 「출동 결과에서 어떤 무기들이 데미지 넣었는지 원그래프 · 블랙홀 기타 다 포함 · 잔잔바리는 기타로」 09-27)
+            // 오른쪽 — 🎁 얻은 것 (판 드롭 · 관문 보상 · 주포 보급 · 인양 부품 · 할부 완납 장비 · 카드 뒤집기 없이 칸으로 · 11-23) · 아래 한 줄 = 무기별 피해 (접힘 · 누르면 펼침)
             var RT = new Rect(cx + 10, 132, 410, 282);
-            Panel2(RT, resultGearDrop != null ? Loc.T("판 드롭") : Loc.T("이번 판 피해 · 출처별"));
-            if (resultGearDrop != null)
-            {
-                SkStyles();
-                GCard(new Rect(RT.center.x - 82, RT.y + 35, 164, 226), resultGearDrop, null);
-            }
-            else DmgChart(RT, R, tally);
+            Panel2(RT, dmgOpen ? Loc.T("이번 판 피해 · 출처별") : Loc.T("얻은 것"));
+            if (dmgOpen) DmgChart(new Rect(RT.x, RT.y, RT.width, RT.height - 46), R, tally);
+            else GotRow(new Rect(RT.x + 14, RT.y + 40, RT.width - 28, RT.height - 94));
+            DmgFold(new Rect(RT.x + 14, RT.yMax - 40, RT.width - 28, 28), R);
             // 아래 단추 둘 — [청구서] [다음]
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
             BillButton(new Rect(x0 + (w + gap) / 2, yb, w, 66));                // 가운데 청구서 단추
-            int waiting=sim.S.offer.Count>0?1+sim.S.salvageTickets:0;
-            string nextLabel=waiting>0 ? (Loc.En?"Review salvage":"인양품 확인")+" · "+waiting+" ▸" : (Loc.En?"Upgrade skills ▸":"스킬 강화 ▸");
             var nextR = new Rect(x0 + (w + gap) * 1.5f, yb, w, 66);
             float np = reduceMotion ? 1 : 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 3.2f); Frame(new Rect(nextR.x - 3, nextR.y - 3, nextR.width + 6, nextR.height + 6), new Color(1f, 0.85f, 0.45f, np), 2);
-            if (Bt(nextR, Fit(nextLabel,20,w-20,bigBtn,13), bigBtn)) ResultNext();   // 🧭 다음으로 · 상인이 오면 바로 가게로 (사장님 「정산에서 정비소 말고 다음으로 · 상인이 오면 바로 가게로」 11-08)
+            if (Bt(nextR, Fit(Loc.En ? "Upgrade skills ▸" : "스킬 강화 ▸", 20, w - 20, bigBtn, 13), bigBtn)) ResultNext();   // 🧭 다음으로 (사장님 「정산에서 정비소 말고 다음으로」 11-08)
             GUI.matrix = resM;
+        }
+
+        // ── 🎁 얻은 것 칸 — 한 칸 크기 일정 · 등급색 1px 테 + 꺾쇠 · 이름은 마우스 오버 (SweepHudGearTile.GItemCell 그대로)
+        const float GotCell = 72, GotGap = 12, GotName = 18;   // 칸 아래 이름 한 줄 (11-23 판독 「칸이 작고 무엇인지 아이콘만」)
+        readonly Dictionary<int, float> gotSeenAt = new Dictionary<int, float>();   // 칸이 처음 보인 시각 (차례로 떠오르게)
+        bool dmgOpen;                                                              // 피해 도넛 펼침 (결산을 새로 열면 접힘)
+        void GotRow(Rect a)
+        {
+            var got = sim.RunGot;
+            if (got.Count == 0) { Lbl(new Rect(a.x, a.center.y - 10, a.width, 20), "<size=13><color=#5f6878>" + Loc.T("없음") + "</color></size>", center); return; }
+            SkStyles(); gTipIt = null;
+            int per = Mathf.Max(1, Mathf.FloorToInt((a.width + GotGap) / (GotCell + GotGap))), rows = (got.Count + per - 1) / per;
+            float top = a.y + 6;   // 위로 붙인다 (가운데면 판 안에 떠 보였다)
+            for (int i = 0; i < got.Count; i++)
+            {
+                int n = Mathf.Min(per, got.Count - i / per * per);                  // 이 줄의 칸 수 (줄마다 가운데 맞춤)
+                float rx = a.center.x - (n * GotCell + (n - 1) * GotGap) / 2 + (i % per) * (GotCell + GotGap);
+                var r = new Rect(rx, top + i / per * (GotCell + GotName + GotGap), GotCell, GotCell);
+                if (!gotSeenAt.TryGetValue(got[i].id, out float seen)) { seen = Mathf.Max(Time.time, resultAt + 0.5f + i * 0.1f); gotSeenAt[got[i].id] = seen; }
+                float ak = reduceMotion ? 1 : Mathf.Clamp01((Time.time - seen) / 0.25f); if (ak <= 0) continue;
+                GItemCell(r, got[i], false, false, false, true, ak);
+                GUI.color = new Color(1, 1, 1, ak); Lbl(new Rect(r.x - GotGap / 2, r.yMax + 2, GotCell + GotGap, GotName), "<size=11><color=#9aa4b4>" + SkEllip(SweepSim.GearName(got[i].kind), 11, GotCell + GotGap - 2, false) + "</color></size>", center); GUI.color = Color.white;
+                if (ak >= 1 && r.Contains(Mp)) { gTipIt = got[i]; gTipR = r; }
+            }
+            GTipDraw();
+        }
+        /// <summary>접힌 피해 줄 — 이름 · 총 피해 · ▼ · 누르면 도넛이 펼쳐진다 (다시 누르면 접힘)</summary>
+        void DmgFold(Rect r, SweepRun R)
+        {
+            double tot = 0; for (int i = 0; i < SweepSim.DmgCatN; i++) tot += R.dmgBy[i];
+            bool hov = r.Contains(Mp);
+            GUI.color = new Color(0.07f, 0.09f, 0.13f, hov ? 1f : 0.7f); GUI.DrawTexture(r, white); GUI.color = Color.white;
+            Frame(r, hov ? new Color(0.5f, 0.56f, 0.64f) : new Color(0.16f, 0.2f, 0.27f), 1);
+            Lbl(new Rect(r.x + 10, r.y + 4, r.width - 20, 20), "<size=13><color=#8a93a3>" + Loc.T("이번 판 피해") + "</color></size>", label);
+            Lbl(new Rect(r.x + 10, r.y + 4, r.width - 20, 20), "<size=13><color=#c8d0dc>" + (tot > 0 ? KNum.ShortDec(tot) + "  " : "") + (dmgOpen ? "▲" : "▼") + "</color></size>", cost);
+            if (Bt(r, GUIContent.none, GUIStyle.none)) { dmgOpen = !dmgOpen; OrbitSfx.Play("tick", 0.5f); }
         }
 
         /// <summary>빨간 청구서 버튼 — 금액 · 기한. 돈이 되면 누르는 즉시 납부</summary>
@@ -198,7 +229,7 @@ namespace SalvageRun.Orbit
             if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else BillOpenWin(); }
         }
 
-        /// <summary>결산 다음 — 회수품이 있으면 고른 뒤 바로 스킬을 강화한다</summary>
+        /// <summary>결산 다음 — 바로 스킬 강화 화면으로</summary>
         void ResultNext() { GoFlow(3); }
 
 

@@ -40,10 +40,9 @@ namespace SalvageRun.Orbit.Sim
             return true;
         }
 
-        // 🎁 인양품 — 부품 셋(서로 다른 칸) 중 하나 · 등급은 카드마다 따로 굴린다 · 고르면 장비로 받는다
+        // 🎁 인양품 — 부품 후보 셋(서로 다른 칸) · 등급은 따로 굴린다 · 11-23 제일 좋은 등급 하나가 장비로 바로 들어온다 (SweepSim.Salvage.cs)
         public static double[] GearOfferOdds = { 0.40, 0.42, 0.15, 0.03 };   // 11-20 장비 규칙 인양품 등급 확률 (일반 · 희귀 · 영웅 · 전설 · 전설은 GearLegendFrom 행성부터)
-        public bool OfferGold; public int OfferFam = -1;
-        public void DebugRollOffer() => RollOffer();                            // 시험용                                                  // 화면용 — 관문 스테이지 보상이었나
+        public void DebugRollOffer() => RollOffer();                            // 시험용
         /// <summary>11-07 사장님 「주무기 관련 아이템이 내가 낀 무기가 아닌 게 많이 나온다」 — 무기 · 배 전용 효과는 지금 쓸 수 있을 때만 진열</summary>
         public bool WeaponOn(int w) => S.weapon == w || S.weapon2 == w;
         public bool PartUseful(int id)
@@ -68,15 +67,14 @@ namespace SalvageRun.Orbit.Sim
         void RollOffer()
         {
             if (S.offer == null) S.offer = new List<int>();
-            S.offer.Clear(); OfferGold = S.gateStage;
+            S.offer.Clear(); bool gold = S.gateStage;
             var odds = GearOfferOdds; var slots = new List<int>();   // 11-20 장비 규칙 인양품 등급 확률
             var fp = FamPoints(); int top = -1; for (int f = 0; f < FamCount; f++) if (fp[f] > 0 && (top < 0 || fp[f] > fp[top])) top = f;   // 🧬 한 장은 지금 가장 많이 모은 계열
-            OfferFam = top;
             for (int k = 0; k < 3; k++)
             {
                 double u = Rnd(), acc = 0; int rar = 0;
                 for (int r = 0; r < 4; r++) { acc += odds[r]; if (u < acc) { rar = r; break; } rar = r; }
-                if (k == 0 && OfferGold && rar < 1) rar = 1;                                        // 관문을 깬 인양품 첫 장은 희귀 이상
+                if (k == 0 && gold && rar < 1) rar = 1;                                        // 관문을 깬 인양품 첫 장은 희귀 이상
                 if (rar == 3 && Frontier < GearLegendFrom) rar = 2;                                  // 전설은 GearLegendFrom 행성부터
                 for (int down = rar; down >= 0 && S.offer.Count == k; down--)
                 {   // 그 등급에 남은 칸이 없으면 한 등급 아래로
@@ -87,17 +85,6 @@ namespace SalvageRun.Orbit.Sim
                 }
             }
             S.gateStage = false;
-        }
-        public double ScrapValue(int id) => id < 0 || id >= Parts.Defs.Length ? 0 : Math.Max(10, Math.Round(ShopBase * Parts.RarPrice[Parts.Defs[id].rar] * 0.25 / 10) * 10);   // 빠진 부품 · 건너뛰기 = 판 벌이 × 등급 값의 ¼
-        /// <summary>k = 0~2 고르기 · -1 건너뛰기(셋 중 제일 싼 것의 고철 값)</summary>
-        public bool PickOffer(int k)
-        {
-            if(!R.over)return false;
-            if (S.offer == null || S.offer.Count == 0) return false;
-            if (k < 0 || k >= S.offer.Count) { double best = double.MaxValue; foreach (var id in S.offer) best = Math.Min(best, ScrapValue(id)); S.cash += best; S.offer.Clear(); OpenSalvage(); return true; }
-            int got = S.offer[k];
-            var item = GearCreate(GearPartFirst + Parts.Defs[got].slot, Parts.Defs[got].rar);   // 고른 부품은 장비로 받는다
-            item.template = got; GearReceive(item); Audit("gear_offer"); S.offer.Clear(); OpenSalvage(); return true;
         }
         // 🔩 가게 v2 (09-24 사장님 24번 「너무 비싸기만 하다 · 판마다 바뀌고 · 돈으로 바꾸고 · 가격 다양하게」)
         public double ShopBase => Math.Max(80, Math.Round((S.runAvg > 0 ? S.runAvg : 0) / 10) * 10);   // 💰 09-26 사장님 「전설이 너무 싸」 — 청구서가 아니라 한 판 벌이에 묶는다

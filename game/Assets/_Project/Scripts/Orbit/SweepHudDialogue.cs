@@ -199,26 +199,30 @@ namespace SalvageRun.Orbit
         bool dlgWindow; int dlgLastFlow = -1;
         // 💬 출동 뒤 대사(사건 · 연쇄 · 연료 · 관문)는 그 판 결산 화면에서 바로 — 조종실을 안 들르면 쌓였다가 한꺼번에 나온다 (사장님 10-25)
         // 💬 결산 숫자를 기다리지 않고 결과 화면이 뜨자마자 (사장님 「출동 끝나고 나오는 대사가 늦게 · 틈을 두고 나와 방해」 11-07)
-        bool DlgNow => !OfferUp && !hireOpen && (flow == 2 && dlgWindow || flow == 1);
+        bool DlgNow => !hireOpen && !DlgOnceDone && (flow == 2 && dlgWindow || flow == 1);
+        // 💬 11-23 판 끝 흐름 줄이기 — 판 끝 대사 · 무전은 한 판에 하나만 · 이 판에 하나 보였으면 나머지는 다음 판 끝으로 (밀린 것은 조건이 그대로라 다시 뜸)
+        int dlgOnceRun = -1;
+        bool DlgOnceDone => sim.S.runs > 0 && dlgOnceRun == sim.S.runs && !sim.M.won;
         /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 0 = 없음</summary>
         int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : 0;
         void DlgTriggers()
         {
             StoryTick();
+            if (dlgId != null && sim.S.runs > 0) dlgOnceRun = sim.S.runs;   // 이 판에 대사가 하나 떴다
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
             if (dlgGap > 0) { dlgGap -= Time.unscaledDeltaTime; return; }
             if (dlgId != null || tutId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen) return;   // 설정 창이 떠 있으면 기다린다
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
-                if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !OfferUp) && paidT <= 0 && !BillFxOn) { var p = dlgPend; dlgPend = null; DlgStart(p); }   // dlgWindow 는 안 본다 — 정비고에서 납부하고 돌아오면 창이 안 열려 뒤 대사까지 다 막힌다
+                if (dlgPendT <= 0 && (sim.M.won || flow == 2 && !DlgOnceDone) && paidT <= 0 && !BillFxOn) { var p = dlgPend; dlgPend = null; DlgStart(p); }   // dlgWindow 는 안 본다 — 정비고에서 납부하고 돌아오면 창이 안 열려 뒤 대사까지 다 막힌다
                 return;
             }
             if (sim.M.won) { DlgStart("st1118_clean_return"); return; }
-            if (StoryPaidOff && !StorySeen("b15")) { DlgStart("b15"); return; }
+            if (StoryPaidOff && !StorySeen("b15") && !DlgOnceDone) { DlgStart("b15"); return; }
             if (StoryBay()) return;
             if (TutChain && sim.S.runs > 0) sim.M.flags.Remove("tour:chain");
-            else if (TutChain && flow == 2 && tutId == null && !OfferUp) { if (sim.M.flags.Contains("dlg:bay")) sim.M.flags.Remove("tour:chain"); else GoFlow(3); return; }   // 🎓 이어 보기 도중 껐다 켜도 설명 없이 출동하지 않게
+            else if (TutChain && flow == 2 && tutId == null) { if (sim.M.flags.Contains("dlg:bay")) sim.M.flags.Remove("tour:chain"); else GoFlow(3); return; }   // 🎓 이어 보기 도중 껐다 켜도 설명 없이 출동하지 않게
             if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
@@ -302,7 +306,7 @@ namespace SalvageRun.Orbit
         }
         bool StoryBay()
         {
-            if (flow != 3 || OfferUp || hireOpen || !sim.S.hired || !StorySeen("bay") || storyBayRun == sim.S.runs) return false;
+            if (flow != 3 || hireOpen || DlgOnceDone || !sim.S.hired || !StorySeen("bay") || storyBayRun == sim.S.runs) return false;
             string id = null;
             if (sim.FormChosen && !StorySeen("st1118_form_buy")) id = "st1118_form_buy";
             else if (StoryFormsOpen && !sim.FormChosen && sim.S.bill >= SweepSim.FormBill && !StorySeen("b3")) id = "b3";

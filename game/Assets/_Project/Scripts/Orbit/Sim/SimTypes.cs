@@ -36,7 +36,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int gearV, gearNextId = 1, gearSeed, gearDraws, gearNoRare, gearNoHero, gearNoLegend, gearDropMiss, gearChoiceAt = -1;
+        public int gearV, gearNextId = 1, gearSeed, gearDraws, gearNoRare, gearNoHero, gearNoLegend, gearDropMiss, gearChoiceAt = -1;   // gearDropMiss 는 옛 저장용 (11-23 판 드롭 1개 보장으로 안 씀)
         public int[] gearEquipped = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         public int[] gearFusionFails = new int[3];
         public List<GearItem> gear = new List<GearItem>();

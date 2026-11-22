@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit.Sim
     {
         public static double[] GearFormK = { 2, 1, 0.7, 1, 0.5, 0.3 };   // 11-20 주포 장비 종류별 위력 (작살 · 전격 · 미사일 · 서리 · 분열 · 레이저) · 미사일과 분열의 후반 파산율 보정
         public static double GearPriceK = 1, GearLevelK = 0.08, GearEnhanceK = 0.06;   // 11-20 장비 돈 · 위력 손잡이 (봇 측정용)
-        public static int GearDropMax = 1; public static double GearGateDrop = 0.08, GearVaultDrop = 0.02;   // 11-20 판 안 드롭 (관문 격파 · 금고 위성)
+        public static int GearDropMax = 3, GearRunBase = 1; public static double GearGateDrop = 0.5, GearVaultDrop = 0.02;   // 11-23 판 드롭 = 끝낼 때 GearRunBase 개 보장 + 관문 격파 · 금고 위성이 확률로 더 (합쳐 GearDropMax 개까지) · 임시값
         public static int GearLegendFrom = 11;   // 11-20 무작위 등급(상자 · 보상 · 드롭)에서 전설은 최전선 행성 순위가 이만큼 된 뒤부터 (전엔 천장 게이지만 쌓임 · 후반 도파민)
         public static double GearHeroP = 0.045, GearLegendP = 0.005, GearRareP = 0.23;   // 11-20 상자 기본 확률 영웅 · 전설 · 희귀
         public static double GearBreakK = 1.5, GearBreakPow = 1, GearEnhRarK = 0.2;   // 11-20 돌파 = GearBreakK × A × (1+등급)^GearBreakPow · 강화 등급 배수 (1 + GearEnhRarK × 등급)
@@ -362,7 +362,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (orbit != OKuiper && orbit != OOort) return;
             int rarity = GearRand() < 0.35 ? 3 : 2;
-            GearReceive(GearCreate(GearMain?.kind ?? GearRandom(GearMainCount), rarity));
+            GearGot(GearCreate(GearMain?.kind ?? GearRandom(GearMainCount), rarity));
             Audit("gear_supply");
         }
         public bool GearChooseStarterMain(int kind)
@@ -373,34 +373,32 @@ namespace SalvageRun.Orbit.Sim
             Audit("gear_starter");
             return true;
         }
+        /// <summary>11-23 이번 판에 얻은 장비 (결산 「얻은 것」 줄) · 판 시작에 비움 · 저장 안 함</summary>
+        public readonly List<GearItem> RunGot = new List<GearItem>();
+        void GearGot(GearItem item) { if (item == null) return; GearReceive(item); RunGot.Add(item); }
         public void GearReward(int minRarity = 0, int forcedKind = -1, string source = null)
         {
             int rarity = Math.Max(minRarity, GearRollRarity());
-            GearReceive(GearCreate(forcedKind >= 0 ? forcedKind : GearRandom(GearNames.Length), rarity));
+            GearGot(GearCreate(forcedKind >= 0 ? forcedKind : GearRandom(GearNames.Length), rarity));
             if (source != null) Audit(source);
         }
-        void GearTryRunDrop(double chance)
+        GearItem GearMakeRunDrop()
         {
-            if (R == null || R.clean || M.endless || S.gearDrops.Count >= GearDropMax) return;   // 11-20 판마다 GearDropMax 개까지 (전: 항해 중 다시 깨는 지난 관문마다 굴려 판마다 여러 개 · 합성 재료가 넘침)
-            if (GearRand() >= chance && S.gearDropMiss < 8) return;
-            int kind = GearRandom(GearNames.Length);
-            int rarity = S.gearDropMiss >= 8 ? Math.Max(2, GearRollRarity()) : GearRollRarity();
-            if (M.company == 1 && S.runs == 3) { uint u = unchecked((uint)S.gearSeed); kind = (u & 1) == 0 ? GearMain?.kind ?? 0 : GearPartFirst + (int)(u % 5); rarity = Math.Min(1, rarity); }
-            var item = GearCreate(kind, rarity);
-            S.gearDrops.Add(item);
-            S.gearDropMiss = 0;
+            int kind = GearRandom(GearNames.Length), rarity = GearRollRarity();
+            if (M.company == 1 && S.runs == 3) { uint u = unchecked((uint)S.gearSeed); kind = (u & 1) == 0 ? GearMain?.kind ?? 0 : GearPartFirst + (int)(u % 5); rarity = Math.Min(1, rarity); }   // 첫 회사 3번째 판은 주포 · 부품 (낮은 등급)
+            return GearCreate(kind, rarity);
+        }
+        void GearTryRunDrop(double chance)
+        {   // 관문 · 금고가 판 끝 보장 드롭 위에 더 얹는다 (합쳐 GearDropMax 개까지)
+            if (R == null || R.clean || M.endless || S.gearDrops.Count >= GearDropMax - GearRunBase) return;
+            if (GearRand() >= chance) return;
+            S.gearDrops.Add(GearMakeRunDrop());
         }
         void GearSettleRunDrops()
         {
             LastGearRunDrops.Clear();
-            if (M.company == 1 && S.runs == 3 && S.gearDrops.Count == 0 && !R.clean && !M.endless)
-            {
-                int savedSeed = S.gearSeed; uint u = unchecked((uint)savedSeed);
-                int kind = (u & 1) == 0 ? GearMain?.kind ?? 0 : GearPartFirst + (int)(u % 5);
-                S.gearDrops.Add(GearCreate(kind, (u >> 3) % 4 == 0 ? 1 : 0));
-                S.gearSeed = savedSeed;
-            }
-            if (S.gearDrops.Count == 0) S.gearDropMiss++; else foreach (var item in S.gearDrops) GearReceive(item);
+            if (!R.clean && !M.endless) S.gearDrops.Insert(0, GearMakeRunDrop());   // 판을 끝내면 최소 GearRunBase 개 (지금은 1)
+            foreach (var item in S.gearDrops) GearGot(item);
             if (S.gearDrops.Count > 0) Audit("gear_drop", 0, S.gearDrops.Count.ToString());
             LastGearRunDrops.AddRange(S.gearDrops);
             S.gearDrops.Clear();

@@ -24,15 +24,6 @@ namespace SalvageRun.Orbit
         static string TierTxt(int t) => Loc.En ? "Tier " + t : t + "단계";
 
 
-        /// <summary>칸 · 부품 · 배에 붙는 작은 계열 딱지</summary>
-        void FamChip(Rect r, int f, string tail = null)
-        {
-            if (f < 0) return;
-            var ic = FamIcon(f);
-            if (ic != null) GUI.DrawTexture(new Rect(r.x, r.y + (r.height - 16) / 2, 16, 16), ic, ScaleMode.ScaleToFit);
-            Lbl(new Rect(r.x + 19, r.y, r.width - 19, r.height), Fit("<color=#" + FamHex(f) + ">" + SweepSim.FamName[f] + "</color>" + (tail != null ? "<color=#8a93a3> " + tail + "</color>" : ""), 11, r.width - 21, label, 8), label);
-        }
-
         // 단계가 오르면 위쪽 띠로 알린다 (칸을 사거나 부품을 끼운 그 순간)
         int[] famSeen;
         void FamWatch()

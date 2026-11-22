@@ -141,7 +141,7 @@ namespace SalvageRun.EditorTools
             acts.Add(g => { g.hud.TestGearFxEnd(); g.hud.TestGearFill(); g.hud.TestGear(6, 0, 0); });
             acts.Add(g => { g.hud.TestGearClose(); StarterScene(g); });
             acts.Add(g => { g.hud.TestGearClose(); GearScene(g); g.hud.TestGearChoice(); g.hud.GoFlow(2); });
-            acts.Add(g => { g.hud.TestGearClose(); GearScene(g); var s = g.sim; var drop = s.GearCreate(12, 2, 4); drop.isNew = true; s.GearReceive(drop); s.LastGearRunDrops.Clear(); s.LastGearRunDrops.Add(drop); g.hud.OnRunEnd(); });
+            acts.Add(g => { g.hud.TestGearClose(); GearScene(g); var s = g.sim; var drop = s.GearCreate(12, 2, 4); drop.isNew = true; s.GearReceive(drop); s.RunGot.Clear(); s.RunGot.Add(drop); g.hud.OnRunEnd(); });
             for (int i = 0; i < 40; i++) acts.Add(g => { });
             acts.Add(g => { g.hud.TestGearClose(); GearScene(g); g.hud.TestGearFill(); g.hud.TestGear(6, 0, 0); });
             acts.Add(g => { g.hud.TestGearClose(); BillsScene(g, 2, 0.75, 8, 0.2, 0.3, 0, false); });
@@ -252,8 +252,8 @@ namespace SalvageRun.EditorTools
                     g.sim.S.overdue = false; g.hud.OnRunEnd();
                 });
                 for (int q = 0; q < 40; q++) acts.Add(g => { g.hud.flow = 1; });
-                foreach (bool gold in new[] { false, true }) { bool gg = gold; acts.Add(g => { Close(g); g.sim.S.offer.Clear(); g.hud.flow = 2; g.sim.S.bill = 9; g.hud.TestOffer(gg); }); for (int q = 0; q < 4; q++) acts.Add(g => { }); }   // 🎁 스테이지 보상
-                acts.Add(g => g.sim.S.offer.Clear());
+                acts.Add(g => { Field(g.hud, "dmgOpen", true); g.hud.flow = 1; }); for (int q = 0; q < 4; q++) acts.Add(g => { });   // 결산 피해 도넛 펼침
+                acts.Add(g => Field(g.hud, "dmgOpen", false));
                 acts.Add(g => { Close(g); g.sim.S.overdue = false; g.hud.flow = 2; });
                 AddNewScreens();
             }

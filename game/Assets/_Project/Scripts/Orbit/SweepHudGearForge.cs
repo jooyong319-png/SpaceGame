@@ -350,7 +350,7 @@ namespace SalvageRun.Orbit
             gfxMats.Clear(); foreach (int id in ids) { var it = sim.GearById(id); gfxMats.Add(new GearItem { id = it.id, kind = it.kind, rarity = it.rarity, level = it.level, enhance = it.enhance, template = it.template, lines = new List<GearLine>(it.lines) }); }
             var res = sim.GearFuse(ids);
             if (res == null) { GToast(Loc.T("합성 불가")); return; }
-            fuseIds.Clear(); gfxItem = res; gfxOk = res.rarity > rar; gSeenMax = GMaxId();
+            fuseIds.Clear(); gfxItem = res; gfxOk = res.rarity > rar;
             GFxStart("fuse", true); OrbitSfx.Play("tick", 0.7f); GSave();
         }
         /// <summary>합성 연출 — 재료가 돌며 가운데로 빨려 듦 → 뭉침이 떨림 → 결과 카드 (성공은 가는 섬광 · 테 한 바퀴 · 픽셀 파편 · 전설은 흔들림)</summary>

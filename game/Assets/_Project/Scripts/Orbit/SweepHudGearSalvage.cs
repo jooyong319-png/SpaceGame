@@ -34,10 +34,10 @@ namespace SalvageRun.Orbit
                 if (got <= 0) { GToast(Loc.T("분해 불가")); return; }
                 gearMarks.Clear(); GFlyMoney(got, b1.center); OrbitSfx.Play("buy", 0.8f);
                 while (sim.S.gearInbox.Count > 0 && sim.GearClaimInbox(sim.S.gearInbox[0].id)) { }
-                gSeenMax = GMaxId(); GSave();
+                GSave();
             });
             var b2 = new Rect(b1.xMax + 8, b1.y, rw - b1.width - 8, 46);
-            GBtn(b2, Loc.T("이 장비 포기"), nw != null ? 2 : 0, modal, () => { if (sim.GearDiscardInbox(nw.id)) { gSeenMax = GMaxId(); OrbitSfx.Play("tick", 0.5f); GSave(); } }, 14);
+            GBtn(b2, Loc.T("이 장비 포기"), nw != null ? 2 : 0, modal, () => { if (sim.GearDiscardInbox(nw.id)) { OrbitSfx.Play("tick", 0.5f); GSave(); } }, 14);
         }
     }
 }

@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
         // 가운데 창 = 지금 내 궤도 (사면 바로 창밖에 보인다) · 계기판마다 할 일 하나 · 강화는 정비고(네 칸 · 36칸)
 
         // 🧹 꼴(GUIStyle)은 한 번 만들고 쓸 때마다 원본 글자 크기만 다시 받아 온다 — 매 프레임 new 하면 GC 끊김
-        GUIStyle stFamLw, stHgD, stHgW, stDlgLog, stOfH, stOfN, stLtB, stPhC, stPbR, stPbC;
+        GUIStyle stHgW, stDlgLog, stPhC, stPbR, stPbC;
         static GUIStyle Re(ref GUIStyle c, GUIStyle src) { if (c == null) c = new GUIStyle(src); else c.fontSize = src.fontSize; return c; }
         GUIStyle PaperHeadC() { var s = Re(ref stPhC, paperHead); s.alignment = TextAnchor.UpperCenter; return s; }
         GUIStyle PaperBodyR() { var s = Re(ref stPbR, paperBody); s.alignment = TextAnchor.UpperRight; return s; }

@@ -119,7 +119,8 @@ namespace SalvageRun.Orbit
             if (kb == null) return false;
             if (GearOverlayUp)
             {
-                if (kb.escapeKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) GOverlayKey();
+                if (ChoiceUp && kb.escapeKey.wasPressedThisFrame) GearClose();   // 보조 무기 고르기는 나중에 해도 된다 (11-23)
+                else if (kb.escapeKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) GOverlayKey();
                 return true;
             }
             if (!gearOpen || flow != 3 || !sim.R.over) return false;
@@ -135,7 +136,7 @@ namespace SalvageRun.Orbit
             }
             return false;
         }
-        public void TestGear(int mode, int tab, int sel) { flow = 3; gearOpen = true; gearMode = mode; gearTab = tab; gearSel = sel; gearMulti = false; gearMarks.Clear(); gfxKind = null; rfPhase = 0; rfLine = -1; fuseIds.Clear(); gdItems = null; skMoney = sim.S.cash; gSeenMax = GMaxId(); }   // 에디터 캡처용
+        public void TestGear(int mode, int tab, int sel) { flow = 3; gearOpen = true; gearMode = mode; gearTab = tab; gearSel = sel; gearMulti = false; gearMarks.Clear(); gfxKind = null; rfPhase = 0; rfLine = -1; fuseIds.Clear(); gdItems = null; skMoney = sim.S.cash; }   // 에디터 캡처용
         public void TestGearMulti(int n) { gearMulti = true; gearMarks.Clear(); GListFor(-1); foreach (var it in gList) { if (gearMarks.Count >= n) break; if (!it.locked) gearMarks.Add(it.id); } }   // 에디터 캡처용
     }
 }
