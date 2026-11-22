@@ -126,9 +126,22 @@ namespace SalvageRun.EditorTools
                 {
                     string nm = a.Length > 1 ? a[1] : "";
                     if (nm == "TestGearDeal10") { var mi = typeof(SweepHud).GetMethod("TestGearDeal"); mi?.Invoke(g.hud, new object[] { new[] { 0, 1, 0, 2, 0, 1, 3, 0, 2, 1 }, true }); }
+                    else if (nm == "TestGearDeal1h") { var mi = typeof(SweepHud).GetMethod("TestGearDeal"); mi?.Invoke(g.hud, new object[] { new[] { 2 }, true }); }
                     else if (nm == "TestGearDeal1") { var mi = typeof(SweepHud).GetMethod("TestGearDeal"); mi?.Invoke(g.hud, new object[] { new[] { 3 }, true }); }
                     else typeof(SweepHud).GetMethod(nm)?.Invoke(g.hud, null);
                     Log("hud " + nm); break;
+                }
+                case "bills":   // 시험용 — UxCapture.SetupBills (bills 2 = 1~5차 완납 장면 · bills 5 = 6차 완납 장면)
+                {
+                    var mi = typeof(UxCapture).GetMethod("SetupBills", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                    int b = (int)F(1, 5);
+                    object[] args = b == 5 ? new object[] { g, 5, 0.2, 6, 0.2, 0.5, 2, false, false } : new object[] { g, 2, 0.3, 8, 0.2, 0.6, 1, false, false };
+                    mi?.Invoke(null, args); Log("bills " + b + " " + (mi != null)); waitUntil = Now + 1.0; break;
+                }
+                case "billpay":   // 남은 할부 전부 납부 (UxCapture.BillPay)
+                {
+                    var mi = typeof(UxCapture).GetMethod("BillPay", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                    mi?.Invoke(null, new object[] { g, g.sim.BillLeft }); Log("billpay " + (mi != null)); break;
                 }
                 case "seq":   // 연속 촬영 — seq 이름 장수 간격초
                 {

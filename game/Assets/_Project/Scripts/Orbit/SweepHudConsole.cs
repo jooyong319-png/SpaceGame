@@ -238,7 +238,7 @@ namespace SalvageRun.Orbit
             if (HoloBtn(new Rect(p.xMax - 32, p.y + 34, 24, 50), "<size=13>▶</size>", Holo, true, fl)) Browse(1);
             GUI.color = new Color(1, 1, 1, fl);
             var big = new Rect(p.center.x - 30, p.y + 26, 60, 60);
-            GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.22f * fl); GUI.DrawTexture(new Rect(big.x - 8, big.y - 8, big.width + 16, big.height + 16), texDisc);
+            Brackets(new Rect(big.x - 6, big.y - 6, big.width + 12, big.height + 12), new Color(Holo.r, Holo.g, Holo.b, 0.6f * fl), 8, 1);   // 행성 뒤 둥근 후광 대신 홀로 꺾쇠 (11-22)
             GUI.color = open ? new Color(1, 1, 1, fl) : new Color(0.25f, 0.28f, 0.32f, 0.9f * fl); var bs = PlanetArt.Icon(show); GUI.DrawTextureWithTexCoords(big, bs.texture, SprUV(bs));   // 출동 화면과 같은 그림
             if (!open) { GUI.color = new Color(1, 1, 1, fl); Lbl(big, "<size=20><b>?</b></size>", center); }
             GUI.color = new Color(1, 1, 1, fl);
@@ -414,7 +414,7 @@ namespace SalvageRun.Orbit
             if (stuck && glassK < 0.05f)
             {
                 float sp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f);
-                GUI.color = new Color(1f, 0.2f, 0.15f, 0.22f + 0.3f * sp); GUI.DrawTexture(new Rect(r.center.x - 70, r.y - 22, 140, 110), texDisc);
+                EdgeGlow(new Rect(r.center.x - 50, r.y + 2, 100, 64), new Color(1f, 0.25f, 0.18f), reduceMotion ? 0.6f : 0.35f + 0.45f * sp);   // 둥근 붉은 빛 대신 사각 테 · 꺾쇠 (사장님 「원 번짐 밤티」 11-22)
                 GUI.color = Color.white;
                 string tagTxt = Loc.T("<size=12><b><color=#ffd0c8>대출로도 납부 불가 ▼</color></b></size>");
                 float tagW = Mathf.Max(140, label.CalcSize(new GUIContent(tagTxt)).x + 16);   // 🌐 영어가 길다
@@ -439,7 +439,7 @@ namespace SalvageRun.Orbit
                 bool pr = glassK > 0.95f && bbPressK > 0.01f;
                 int fi = Mathf.Clamp(Mathf.RoundToInt((pr ? bbPressK : glassK) * 3), 0, 3);
                 float aw = 88, ah = aw * 52f / 72f, ap = aw / 72f;                         // 그림 1칸 = 1.22 (홀로그램 받침과 같은 알갱이) · 칸 72×52
-                if (can && glassK > 0.95f) { float gp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8); GUI.color = new Color(1f, 0.3f, 0.2f, 0.16f + 0.14f * gp); GUI.DrawTexture(new Rect(cx - 56, by - 16, 112, 64), texDisc); }   // 열리면 뒤에서 붉게 숨 쉼
+                if (can && glassK > 0.95f) { float gp = reduceMotion ? 0.5f : 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8); Brackets(new Rect(cx - 50, by - 14, 100, 58), new Color(1f, 0.3f, 0.2f, 0.4f + 0.45f * gp), 10, 2); }   // 열리면 둘레 붉은 꺾쇠가 숨 쉼 (둥근 빛 대신 11-22)
                 GUI.color = can ? Color.white : new Color(0.62f, 0.6f, 0.6f);
                 GUI.DrawTextureWithTexCoords(new Rect(cx - aw / 2, r.y + 16 - 8 * ap, aw, ah), bbAnim, new Rect(fi / 4f, pr ? 0f : 0.5f, 1f / 4f, 0.5f));
             }
@@ -463,7 +463,7 @@ namespace SalvageRun.Orbit
             GUI.color = face; GUI.DrawTexture(new Rect(cx - fw / 2, fy, fw, fh), texDisc);
             GUI.color = new Color(1, 1, 1, 0.3f); GUI.DrawTexture(new Rect(cx - fw * 0.3f, fy + 3, fw * 0.4f, 5), texDisc);
             }
-            if (!art && can && glassK > 0.95f) { GUI.color = new Color(1f, 0.3f, 0.2f, 0.18f + 0.18f * pulse); GUI.DrawTexture(new Rect(cx - 50, by - 12, 100, 56), texDisc); }   // 그림 단추는 빛 번짐을 그림 뒤에 (위에 덮으면 벌겋게 뭉개짐)
+            if (!art && can && glassK > 0.95f) Brackets(new Rect(cx - 50, by - 12, 100, 56), new Color(1f, 0.3f, 0.2f, 0.4f + 0.45f * (reduceMotion ? 0.5f : pulse)), 10, 2);   // 둥근 빛 대신 붉은 꺾쇠 (그림 단추는 위에서 그림 뒤에 · 11-22)
             GUI.color = Color.white;
             if (glassK > 0.95f && Bt(btn, GUIContent.none, GUIStyle.none) && can)
             { sim.Bankrupt(); scGrid = null; scDone = false; glassOpen = false; glassK = 0; bankruptArmed = false; flow = 2; OrbitSfx.Play("break", 1f); return; }   // 안 긁은 표는 새 회사로 안 넘어간다

@@ -152,8 +152,8 @@ namespace SalvageRun.Orbit
                 float glow = due ? 0 : 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f);
                 Color face = due ? new Color(0.32f, 0.3f, 0.28f) : hover ? Th.btnHover : Th.btnFace;
                 Color wall = due ? new Color(0.18f, 0.17f, 0.16f) : Th.btnWall;
-                // 빛 번짐
-                GUI.color = new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, due ? 0 : 0.10f + 0.10f * glow + (hover ? 0.08f : 0)); GUI.DrawTexture(new Rect(cxm - 120, fy0 - 26, 240, 150), texDisc);
+                // 빛 번짐 — 둥근 빛 대신 단추 둘레 사각 테 · 꺾쇠가 숨 쉼 (사장님 「원 번짐 밤티」 11-22)
+                float glowA = due ? 0 : (reduceMotion ? 0.45f : 0.3f + 0.35f * glow) + (hover ? 0.25f : 0);   // 꺾쇠는 글자 다음에 그림 (아래)
                 // 받침 (어두운 테 + 그림자)
                 ResTex(ref launchTex, "cockpit/launch_base");
                 if (launchTex != null)
@@ -180,6 +180,12 @@ namespace SalvageRun.Orbit
                 // 윗면 글자
                 string word = due ? Loc.T("납부 먼저") : M.cleanReady ? Loc.T("청산") : Loc.T("출동");
                 Lbl(new Rect(cxm - fw / 2, fy + 2, fw, fh - 4), "<size=" + (due ? 20 : 28) + "><b><color=" + (due ? "#6a655e" : Th.btnInk) + ">" + word + "</color></b></size>", center);
+                if (glowA > 0)
+                {   // 단추 둘레 꺾쇠 두 겹이 숨 쉼 (받침 그림을 테로 가로지르지 않게 꺾쇠만)
+                    var gr = new Rect(cxm - fw / 2 - 12, fy0 - 8, fw + 24, fh + side + 12);
+                    Brackets(gr, new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, Mathf.Min(1, glowA)), 12, 2);
+                    Brackets(new Rect(gr.x - 5, gr.y - 5, gr.width + 10, gr.height + 10), new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, glowA * 0.45f), 8, 1);
+                }
                 if (sim.S.bill == SweepSim.Bills.Length - 1 && !sim.M.cleanReady && BillLevel(out double shortage) > 0 && shortage > 0)
                 {   var wr = new Rect(cxm - 88, fy0 - 38, 176, 28); GUI.color = new Color(0.05f, 0.03f, 0.04f, 0.88f); GUI.DrawTexture(wr, Texture2D.whiteTexture); GUI.color = Color.white;   // 출동 단추 바로 위 · 파산 유리(ox+379까지)와 복권(ox+570부터) 사이에만 · 짧은 한 줄 (검토 gear-100 11-22)
                     Lbl(wr, Fit("<b>" + Col(HRed, string.Format(Loc.T("이대로면 {0} 모자람"), BlNum(shortage))) + "</b>", 18, wr.width - 10, center, 11), center); }   // 할부 정보 「모자람 N」(지금 보유 기준)과 다른 숫자라 납부 창과 같은 이름 · 벌이까지 셈한 예상 (검토 gear-100 3차)

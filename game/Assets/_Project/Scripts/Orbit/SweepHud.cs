@@ -245,7 +245,7 @@ namespace SalvageRun.Orbit
             float k = Mathf.Clamp01((float)sim.AwkGauge); bool full = k >= 1;
             var r = new Rect(vw / 2 - 90, sim.VolleyOn ? RefH - 60 : RefH - 36, 180, sim.VolleyOn ? 20 : 30);
             float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
-            if (full) { GUI.color = new Color(0.75f, 0.55f, 1f, 0.25f + 0.25f * p); GUI.DrawTexture(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), texDisc); }
+            if (full) EdgeGlow(r, new Color(0.75f, 0.55f, 1f), reduceMotion ? 0.55f : 0.35f + 0.4f * p);   // 둥근 빛 대신 사각 테 · 꺾쇠 (11-22)
             GUI.color = full ? new Color(0.45f, 0.3f, 0.8f) : new Color(0.08f, 0.06f, 0.12f, 0.92f); GUI.DrawTexture(r, white);
             Frame(r, full ? new Color(0.85f, 0.75f, 1f) : new Color(0.32f, 0.26f, 0.5f), full ? 2 : 1);
             GUI.color = new Color(0.2f, 0.15f, 0.32f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 5, r.width - 12, 3), white);
@@ -261,7 +261,7 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw / 2 - 90, RefH - 36, 180, 30);
             overVolley = r.Contains(Mp);
             float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
-            if (ready) { GUI.color = new Color(1f, 0.6f, 0.25f, 0.25f + 0.25f * p); GUI.DrawTexture(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), texDisc); }
+            if (ready) EdgeGlow(r, new Color(1f, 0.6f, 0.25f), reduceMotion ? 0.55f : 0.35f + 0.4f * p);   // 둥근 빛 대신 사각 테 · 꺾쇠 (11-22)
             if (sim.RevOn || sim.RevWarn)
             {   // 🪐 태양권 계면 — 압력 반전: 예고 동안 깜빡 · 반전 동안 흰 테 + 「반전 ×1.6」
                 bool on = sim.RevOn; if (on || p > 0.5f) { GUI.color = on ? Color.white : new Color(1f, 0.75f, 0.4f); Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), GUI.color, 2); }

@@ -118,12 +118,12 @@ namespace SalvageRun.Orbit
             float pulse = 1 + 0.06f * Mathf.Sin(Time.unscaledTime * 9);
             float r = rGui * pulse;
             var rr = new Rect(g.x - r, g.y - r, r * 2, r * 2);
-            GUI.color = new Color(c.r, c.g, c.b, (dashed ? 0.1f : 0.2f) * a); GUI.DrawTexture(new Rect(g.x - r - 14, g.y - r - 14, r * 2 + 28, r * 2 + 28), texDisc);   // 은은한 바탕 빛
+            Frame(new Rect(g.x - r - 14, g.y - r - 14, r * 2 + 28, r * 2 + 28), new Color(c.r, c.g, c.b, (dashed ? 0.16f : 0.3f) * a), 1);   // 바탕 둥근 빛 대신 1px 사각 테 (11-22)
             GUI.color = new Color(c.r, c.g, c.b, a);
             if (dashed)
-            {   // 🔔 예고는 점선 + 밖으로 퍼지는 물결 (곧 무언가 온다)
+            {   // 🔔 예고는 점선 + 밖으로 퍼지는 사각 테 (곧 무언가 온다 · 고리 물결 대신 11-22)
                 GUI.DrawTexture(rr, texDash);
-                for (int w = 0; w < 2; w++) { float ph = Mathf.Repeat(Time.unscaledTime / 1.4f + w * 0.5f, 1f), rw = r * (0.8f + 0.6f * ph); GUI.color = new Color(c.r, c.g, c.b, a * 0.5f * (1 - ph)); GUI.DrawTexture(new Rect(g.x - rw, g.y - rw, rw * 2, rw * 2), texRing); }
+                if (!reduceMotion) for (int w = 0; w < 2; w++) { float ph = Mathf.Repeat(Time.unscaledTime / 1.4f + w * 0.5f, 1f), rw = r * (0.8f + 0.6f * ph); Frame(new Rect(g.x - rw, g.y - rw, rw * 2, rw * 2), new Color(c.r, c.g, c.b, a * 0.45f * (1 - ph)), 1); }
                 GUI.color = new Color(c.r, c.g, c.b, a);
             }
             // 발생(금고 호송대 · 사고 자리)은 동그라미 없이 굵은 꺾쇠 넷 — 「조준 중」

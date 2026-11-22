@@ -68,6 +68,116 @@ namespace SalvageRun.Orbit
             GCornerDots(r, rr, len, new Color(rc.r, rc.g, rc.b, p * a));
             GUI.color = c0;
         }
+        // ───────────────────────── 무지개 1px 선 (영웅 · 전설 기대감 · 둘이 똑같이 보임 11-22 사장님)
+        const float GRainCyc = 2.6f;   // 색이 한 바퀴 도는 시간 (초)
+        float GRainPhase => reduceMotion ? 0 : Time.unscaledTime / GRainCyc;   // 움직임 줄이기면 멈춘 그라데이션
+        /// <summary>채도 낮춘 무지개 색 (남색 화면에 맞게 · h 0~1 반복)</summary>
+        static Color GRainCol(float h, float a, float s = 0.58f) { var c = Color.HSVToRGB(((h % 1f) + 1f) % 1f, s, 1f); c.a = a; return c; }   // s 낮을수록 밝게 (흰빛 섞임)
+        /// <summary>둘레를 따라 흐르는 밝은 무지개 띠 조각 (head 에서 뒤로 len · 가운데가 가장 밝고 양끝 흐림)</summary>
+        void GRainBand(Rect r, float head, float len, float th, float a)
+        {
+            float per = 2 * (r.width + r.height); if (per <= 0 || len <= 0) return;
+            const int seg = 16; float ph = GRainPhase;
+            for (int i = 0; i < seg; i++)
+            {
+                float d0 = head - len * (i + 1) / seg, d1 = head - len * i / seg, fa = Mathf.Sin((i + 0.5f) / seg * Mathf.PI);
+                float dd = ((d0 % per) + per) % per, ee = dd + (d1 - d0);
+                GUI.color = GRainCol(dd / per - ph, a * (0.4f + 0.6f * fa), 0.38f);
+                if (ee <= per) GEdgeSeg(r, dd, ee, th); else { GEdgeSeg(r, dd, per, th); GEdgeSeg(r, 0, ee - per, th); }
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>무지개 뒷면 — 2~3초마다 테 위 네모 픽셀 2~3개가 차례로 반짝 (카드마다 박자 다름)</summary>
+        void GRainSparks(Rect r, float a)
+        {
+            if (reduceMotion || r.width < 40) return;
+            int seed = Mathf.RoundToInt(r.center.x);   // 뒤집히며 폭이 줄어도 가운데는 그대로
+            float cyc = 2.2f + 0.8f * ((seed * 7 & 15) / 15f), now = Time.unscaledTime + (seed % 13) * 0.19f;
+            int bi = Mathf.FloorToInt(now / cyc); float bt = now - bi * cyc; if (bt > 0.5f) return;
+            float per = 2 * (r.width + r.height), s = r.width >= 180 ? 3 : 2; int cnt = 2 + ((bi + seed) & 1);
+            for (int j = 0; j < cnt; j++)
+            {
+                float age = bt - j * 0.09f; if (age < 0 || age > 0.22f) continue;
+                int h = ((bi * 131 + j * 977 + seed * 31) & 0x7fffffff) % 1000;
+                float pos = per * h / 1000f; Vector2 p = GPerim(r, pos);
+                GUI.color = GRainCol(pos / per - GRainPhase, a * (1 - age / 0.22f), 0.3f);
+                GUI.DrawTexture(new Rect(Mathf.Round(p.x - s / 2), Mathf.Round(p.y - s / 2), s, s), white);
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>테 둘레에서 바깥으로 튀는 네모 픽셀 (age = 경과초 · n 개 · dist = 최대 거리 px)</summary>
+        void GPixBurst(Rect r, Color c, float age, int n, float dist, float life, int seed)
+        {
+            if (reduceMotion || age < 0 || n <= 0) return;
+            float per = 2 * (r.width + r.height);
+            for (int i = 0; i < n; i++)
+            {
+                int h = ((i + 1) * 2654435 + seed * 977) & 1023;
+                float ag = age - (h % 5) * 0.015f, lf = life * (0.75f + 0.25f * ((h % 7) / 6f)); if (ag < 0 || ag > lf) continue;
+                float q = ag / lf, e = 1 - (1 - q) * (1 - q), d = per * (i + (h % 100) / 200f) / n;
+                Vector2 p = GPerim(r, d), nv = GPerimN(r, d);
+                float dd = dist * (0.55f + 0.45f * ((h % 11) / 10f)) * e, s = i % 3 == 0 ? 3 : 2;
+                GUI.color = new Color(Mathf.Lerp(c.r, 1, 0.35f), Mathf.Lerp(c.g, 1, 0.35f), Mathf.Lerp(c.b, 1, 0.35f), 1 - q * q);
+                GUI.DrawTexture(new Rect(Mathf.Round(p.x + nv.x * dd - s / 2), Mathf.Round(p.y + nv.y * dd - s / 2), s, s), white);
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>가는 직선 빛줄 — p 에서 dir(가로 · 세로 한쪽) 으로 뻗음 · 시작 쪽 2px · 끝으로 갈수록 1px 흐림 (q 0~1)</summary>
+        void GRay(Vector2 p, Vector2 dir, float len, Color col, float q, float a = 1)
+        {
+            if (q < 0 || q > 1 || len < 2 || a <= 0) return;
+            float g = Mathf.Clamp01(q / 0.3f), L = len * (reduceMotion ? 1 : 1 - (1 - g) * (1 - g)), fa = (1 - q) * a;
+            float px = Mathf.Round(p.x), py = Mathf.Round(p.y);
+            const int seg = 8;
+            for (int i = 0; i < seg; i++)
+            {
+                float s0 = Mathf.Round(L * i / seg), s1 = Mathf.Round(L * (i + 1) / seg), k = 1 - i / (float)seg, th = i < 3 ? 2 : 1; if (s1 <= s0) continue;
+                GUI.color = new Color(Mathf.Lerp(col.r, 1, 0.3f * k), Mathf.Lerp(col.g, 1, 0.3f * k), Mathf.Lerp(col.b, 1, 0.3f * k), fa * (0.2f + 0.8f * k));
+                var rr = dir.x != 0 ? new Rect(dir.x > 0 ? px + s0 : px - s1, py - (th > 1 ? 1 : 0), s1 - s0, th) : new Rect(px - (th > 1 ? 1 : 0), dir.y > 0 ? py + s0 : py - s1, th, s1 - s0);
+                GUI.DrawTexture(rr, white);
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>둘레 d0~d1 구간 (Frame 과 같은 안쪽 자리 · 왼쪽 위에서 시계 방향)</summary>
+        void GEdgeSeg(Rect r, float d0, float d1, float th)
+        {
+            float w = r.width, h = r.height; float[] st = { 0, w, w + h, 2 * w + h, 2 * w + 2 * h };
+            for (int e = 0; e < 4; e++)
+            {
+                float a0 = Mathf.Max(d0, st[e]), a1 = Mathf.Min(d1, st[e + 1]); if (a1 <= a0) continue;
+                float u0 = a0 - st[e], u1 = a1 - st[e];
+                if (e == 0) GUI.DrawTexture(new Rect(r.x + u0, r.y, u1 - u0, th), white);
+                else if (e == 1) GUI.DrawTexture(new Rect(r.xMax - th, r.y + u0, th, u1 - u0), white);
+                else if (e == 2) GUI.DrawTexture(new Rect(r.xMax - u1, r.yMax - th, u1 - u0, th), white);
+                else GUI.DrawTexture(new Rect(r.x, r.yMax - u1, th, u1 - u0), white);
+            }
+        }
+        /// <summary>둘레 d0~d1 을 무지개로 (d 는 음수 · 한 바퀴 넘어도 됨) · 색은 둘레 위치 + 시간으로 흐름</summary>
+        void GRainLine(Rect r, float d0, float d1, float th, float a)
+        {
+            float per = 2 * (r.width + r.height); if (per <= 0 || d1 <= d0) return;
+            float step = Mathf.Max(4, per / 96f), ph = GRainPhase;
+            for (float d = d0; d < d1; d += step)
+            {
+                float e = Mathf.Min(d + step, d1), dd = ((d % per) + per) % per, ee = dd + (e - d);
+                GUI.color = GRainCol(dd / per - ph, a);
+                if (ee <= per) GEdgeSeg(r, dd, ee, th); else { GEdgeSeg(r, dd, per, th); GEdgeSeg(r, 0, ee - per, th); }
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>모서리 꺾쇠 넷을 무지개로 (Brackets 와 같은 자리)</summary>
+        void GRainBrackets(Rect r, float len, float th, float a)
+        {
+            float w = r.width, h = r.height; float[] cs = { 0, w, w + h, 2 * w + h };
+            foreach (var c in cs) GRainLine(r, c - len, c + len, th, a);
+        }
+        /// <summary>가로 1px 무지개 선 (상자 뚜껑 틈)</summary>
+        void GRainH(float x, float y, float w, float th, float a)
+        {
+            float step = Mathf.Max(3, w / 48f), ph = GRainPhase;
+            for (float u = 0; u < w; u += step) { GUI.color = GRainCol(u / w * 0.8f - ph, a); GUI.DrawTexture(new Rect(x + u, y, Mathf.Min(step, w - u), th), white); }
+            GUI.color = Color.white;
+        }
         /// <summary>등급 점 — 왼쪽 위 · 오른쪽 아래 꺾쇠 옆 (영웅 2 · 전설 3)</summary>
         void GCornerDots(Rect r, int rr, float len, Color c)
         {
@@ -113,12 +223,18 @@ namespace SalvageRun.Orbit
             d -= h; if (d < w) return new Vector2(r.xMax - d, r.yMax);
             d -= w; return new Vector2(r.x, r.yMax - d);
         }
+        /// <summary>테 둘레 위 한 점의 바깥 방향 (위 · 오른쪽 · 아래 · 왼쪽 변)</summary>
+        static Vector2 GPerimN(Rect r, float d)
+        {
+            float w = r.width, h = r.height, per = 2 * (w + h); d = ((d % per) + per) % per;
+            return d < w ? new Vector2(0, -1) : d < w + h ? new Vector2(1, 0) : d < 2 * w + h ? new Vector2(0, 1) : new Vector2(-1, 0);
+        }
         /// <summary>테를 따라 빛이 한 바퀴 (t 0~1) · 지나간 모서리 픽셀이 순서대로 켜짐 · 끝나면 테 한 번 번쩍 (강화 · 돌파 · 합성 · 뒤집기 성공)</summary>
         void GTrace(Rect r, Color c, float t, float a = 1)
         {
             if (t < 0 || t > 1.5f || r.width < 8) return;
             float w = r.width, h = r.height, per = 2 * (w + h), head = Mathf.Clamp01(t) * per;
-            float th = r.width >= 180 ? 2 : 1, cs = th + 2;
+            float th = 2, cs = th + 2;   // 작은 카드도 2px (1px 은 공개 순간에 안 보였다)
             float fade = t <= 1 ? 1 : 1 - (t - 1) / 0.5f;
             if (t <= 1 && !reduceMotion)
             {   // 머리 + 꼬리 (점점 흐림)

@@ -73,6 +73,15 @@ namespace SalvageRun.Orbit
         /// <summary>종이 그림자 + 종이 한 장 (계약서)</summary>
         void PaperSheet(Rect r) { GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 6, r.y + 8, r.width, r.height), white); GUI.color = Color.white; GUI.DrawTexture(r, texPaper); }
 
+        /// <summary>단추 · 게이지 뒤 둥근 빛 대신 — 바깥 1px 사각 테 두 겹 + 모서리 꺾쇠 (a = 세기 0~1 · 깜빡임은 부르는 쪽 · 사장님 「원 번짐 밤티」 11-22)</summary>
+        void EdgeGlow(Rect r, Color c, float a)
+        {
+            if (a <= 0) return;
+            Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(c.r, c.g, c.b, a), 1);
+            Frame(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), new Color(c.r, c.g, c.b, a * 0.4f), 1);
+            float len = Mathf.Min(10, Mathf.Min(r.width, r.height) * 0.45f + 4);
+            Brackets(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), new Color(Mathf.Lerp(c.r, 1, 0.3f), Mathf.Lerp(c.g, 1, 0.3f), Mathf.Lerp(c.b, 1, 0.3f), Mathf.Min(1, a * 1.6f)), len, 2);
+        }
         void Frame(Rect r, Color c, float w)
         {
             GUI.color = c;

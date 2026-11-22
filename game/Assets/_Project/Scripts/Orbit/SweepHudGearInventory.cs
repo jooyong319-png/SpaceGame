@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit
                 bool sel = !gearMulti && it.id == gearSel, dim = gearMulti && it.locked, mark = gearMulti && gearMarks.Contains(it.id);
                 GItemTile(cr, it, sel, dim, it.locked ? Loc.T("잠금") : null, mark);
             });
-            if (gDragId != 0 && GEquipped(sim.GearById(gDragId)) && gr.Contains(Mp)) Frame(new Rect(gr.x - 2, gr.y - 2, gr.width + 4, gr.height + 4), new Color(SkGold.r, SkGold.g, SkGold.b, 0.6f), 2);
+            if (gDragId != 0 && GEquipped(sim.GearById(gDragId)) && gr.Contains(Mp)) { var dc = new Color(SkGold.r, SkGold.g, SkGold.b, 0.6f); var dr = new Rect(gr.x - 2, gr.y - 2, gr.width + 4, gr.height + 4); Frame(dr, dc, 1); Brackets(dr, new Color(SkGold.r, SkGold.g, SkGold.b, 0.9f), 12, 1); }   // 빼서 놓는 자리 — 1px + 꺾쇠 (11-22)
             // 오른쪽 — 카드
             GDetail(new Rect(rx, body.y, rw, body.height), modal);
         }

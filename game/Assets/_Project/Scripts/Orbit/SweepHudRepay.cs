@@ -93,7 +93,14 @@ namespace SalvageRun.Orbit
                 float sx = from.x + ((i * 37) % 30 - 15), sy = from.y;
                 float mx = (sx + to.x) / 2 + ((i * 53) % 120 - 60), my = Mathf.Min(sy, to.y) - 40;
                 var p = new Vector2(u * u * sx + 2 * u * k * mx + k * k * to.x, u * u * sy + 2 * u * k * my + k * k * to.y);
-                GUI.color = new Color(1f, 0.82f, 0.4f, 0.35f); GUI.DrawTexture(new Rect(p.x - 12, p.y - 12, 24, 24), texDisc);
+                if (!reduceMotion)
+                {   // 동전 뒤 둥근 번짐 대신 — 지나온 자리에 네모 픽셀 꼬리 두 점 (사장님 「원 번짐 밤티」 11-22)
+                    for (int j = 1; j <= 2; j++)
+                    {
+                        float kb = Mathf.Max(0, k - j * 0.07f), ub = 1 - kb; var pb = new Vector2(ub * ub * sx + 2 * ub * kb * mx + kb * kb * to.x, ub * ub * sy + 2 * ub * kb * my + kb * kb * to.y); float s2 = j == 1 ? 4 : 3;
+                        GUI.color = new Color(1f, 0.82f, 0.4f, j == 1 ? 0.55f : 0.3f); GUI.DrawTexture(new Rect(Mathf.Round(pb.x - s2 / 2), Mathf.Round(pb.y - s2 / 2), s2, s2), white);
+                    }
+                }
                 GUI.color = new Color(1f, 0.85f, 0.45f); GUI.DrawTexture(new Rect(p.x - 7, p.y - 7, 14, 14), texDisc);
                 GUI.color = new Color(1f, 0.95f, 0.75f); GUI.DrawTexture(new Rect(p.x - 4, p.y - 5, 5, 5), texDisc);
             }
@@ -109,6 +116,14 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(1f, 0.55f, 0.48f, a); GUI.DrawTexture(new Rect(x, y, 6, 6), white);
                 }
                 float k = Mathf.Clamp01(tt / 0.25f), sc = tt < 0.25f ? Mathf.Lerp(0.4f, 1.15f, k) : Mathf.Lerp(1.15f, 1f, Mathf.Clamp01((tt - 0.25f) / 0.2f));
+                {   // 큰 「완납!」 — 양옆 가로 빛줄 · 가로 섬광 · 꺾쇠 (원 번짐 없이 · 11-22)
+                    float fa = Mathf.Clamp01((end - t) / 0.4f), ty = RefH * 0.42f; var gold = new Color(1f, 0.87f, 0.58f);
+                    float hw = center.CalcSize(new GUIContent("<size=64" + Loc.T("><b><color=#ffdf95>완납!</color></b></size>"))).x / 2 + 18, rq = (tt - 0.1f) / 1.1f;
+                    for (int j = -1; j <= 1; j++) { float L = j == 0 ? 320 : 200; GRay(new Vector2(vw / 2 - hw, ty + j * 18), Vector2.left, L, gold, rq - Mathf.Abs(j) * 0.05f, fa); GRay(new Vector2(vw / 2 + hw, ty + j * 18), Vector2.right, L, gold, rq - Mathf.Abs(j) * 0.05f, fa); }
+                    GFlash(new Vector2(vw / 2, ty + 2), gold, (tt - 0.05f) / 0.8f, hw * 1.3f, fa);
+                    float d = reduceMotion ? 0 : 24 * (1 - Mathf.Clamp01(tt / 0.3f));
+                    Brackets(new Rect(vw / 2 - hw - 12 - d, ty - 46 - d, (hw + 12 + d) * 2, 120 + d * 2), new Color(gold.r, gold.g, gold.b, 0.85f * fa * Mathf.Clamp01(tt / 0.12f)), 16, 2);
+                }
                 GUI.color = new Color(1, 1, 1, Mathf.Clamp01((end - t) / 0.4f));
                 Lbl(new Rect(0, RefH * 0.42f - 50 * sc, vw, 100 * sc), "<size=" + Mathf.RoundToInt(64 * sc) + Loc.T("><b><color=#ffdf95>완납!</color></b></size>"), center);
                 Lbl(new Rect(0, RefH * 0.42f + 48, vw, 24), Loc.T("<size=14><color=#ffe9b0>케슬러 금융에 진 빚 전액 상환</color></size>"), center);

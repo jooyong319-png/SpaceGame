@@ -104,7 +104,7 @@ namespace SalvageRun.Orbit
             Color edge = lv == 3 ? BlRed : lv >= 1 ? SkAmber : done || hov ? SkGold : SkLine;
             float pe = Time.unscaledTime - billPartT0;
             SkRect(r, bg, edge, 1);
-            if (pe < 0.9f) { float a = 1 - pe / 0.9f; Frame(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(SkGold.r, SkGold.g, SkGold.b, a), 2); }   // 일부 납부 — 금테 한 번
+            if (pe < 0.9f) { float a = 1 - pe / 0.9f; Frame(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(SkGold.r, SkGold.g, SkGold.b, a), 2); GTrace(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), SkGold, pe / 0.55f); }   // 일부 납부 — 금테 한 번 + 테 따라 빛 한 바퀴
             string hx = lv == 3 ? HRed : lv >= 1 ? HAmber : done ? HGold : HInk;
             string l1hx = lv == 3 ? "ffd6d0" : lv >= 1 ? "ffe2b0" : HInk;   // 첫 줄(차수 · 금액 · 기한)은 바탕색과 같은 계열이면 묻혀 밝게 · 둘째 줄 모자람만 경고색 (검토 bills-01 · 02 · 02b 3차 11-22)
             var pb = new Rect(r.xMax - 50, r.y + 7, 44, r.height - 14);
@@ -260,16 +260,19 @@ namespace SalvageRun.Orbit
                 {
                     float p = Mathf.Clamp01((tNew - 0.9f) / 0.8f);
                     Color c = p <= 0 ? SkBox : p < 0.4f ? Color.Lerp(SkBox, Color.white, p / 0.4f) : Color.Lerp(Color.white, SkGold, (p - 0.4f) / 0.6f);
-                    if (p > 0 && p < 1) { GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, 0.6f * Mathf.Sin(p * Mathf.PI)); float gw = sw * 1.9f, gh = sh * 2.6f; GUI.DrawTexture(new Rect(r.center.x - gw / 2, r.center.y - gh / 2, gw, gh), texDisc); GUI.color = Color.white; }
+                    float ga = GUI.color.a;   // 바깥 연출 투명도 (아래 도우미가 GUI.color 를 덮어쓴다)
+                    if (p > 0 && p < 1)
+                    {   // 원형 빛 대신 — 칸 위아래로 가는 세로 빛줄 · 가운데 가로 섬광 (사장님 「원 번짐 밤티」 11-22)
+                        float q = p / 0.9f;
+                        GRay(new Vector2(r.center.x, r.y - 2), Vector2.up, Mathf.Min(sh * 1.6f, 44), SkGold, q, ga);
+                        GRay(new Vector2(r.center.x, r.yMax + 2), Vector2.down, Mathf.Min(sh * 1.6f, 44), SkGold, q, ga);
+                        GFlash(r.center, SkGold, q, sw * 1.1f, ga);
+                    }
                     SkRect(r, c, p > 0 && p < 0.6f ? Color.white : newLoan && p >= 1 ? BlLoanEdge : p > 0 ? SkGold : SkLine, 2);
                     if (newLoan && p >= 1) SkFill(new Rect(r.x + 2, r.yMax - 2 - sh * 0.18f, sw - 4, sh * 0.18f), BlLoanEdge);
-                    if (tNew > 1.1f && tNew < 2.1f && !reduceMotion)
-                    {   // 불꽃 열 개
-                        float q = (tNew - 1.1f) / 0.9f;
-                        GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, 1 - q);
-                        for (int s = 0; s < 10; s++) { float an = s * 36 * Mathf.Deg2Rad, d = q * 70; GUI.DrawTexture(new Rect(r.center.x + Mathf.Cos(an) * d - 3, r.center.y + Mathf.Sin(an) * d - 3, 6, 6), white); }
-                        GUI.color = Color.white;
-                    }
+                    GTrace(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), SkGold, (tNew - 1.0f) / 0.7f, ga);   // 칸 테를 따라 빛 한 바퀴 → 테 번쩍
+                    GPixBurst(r, SkGold, tNew - 1.1f, 18, 46, 0.9f, newIdx + 3);   // 불꽃 = 테에서 바깥으로 튀는 네모 픽셀 (원형 퍼짐 대신)
+                    GUI.color = new Color(1, 1, 1, ga);
                 }
                 else if (i < paid) SkRect(r, SkGold, SkGold, 1);
                 else if (i == paid)
@@ -307,6 +310,44 @@ namespace SalvageRun.Orbit
             }
             GUI.matrix = m0;
         }
+        /// <summary>도장 쾅 순간 양옆으로 뻗는 가로 빛줄 세 줄 (BlStamp 와 같은 t · 원 번짐 대신)</summary>
+        void BlStampRays(Vector2 c, string txt, int size, Color col, float t, float a, float len)
+        {
+            float q = (t - 0.33f) / 0.8f; if (q < 0 || q > 1) return;
+            float hw = skC.CalcSize(new GUIContent("<size=" + size + "><b>" + txt + "</b></size>")).x / 2 + size * 0.55f + 8;
+            for (int k = -1; k <= 1; k++)
+            {
+                float L = k == 0 ? len : len * 0.55f, qq = q - Mathf.Abs(k) * 0.05f, y = c.y + k * size * 0.32f;
+                GRay(new Vector2(c.x - hw, y), Vector2.left, L, col, qq, a);
+                GRay(new Vector2(c.x + hw, y), Vector2.right, L, col, qq, a);
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>모서리 꺾쇠 넷이 바깥에서 튀어 들어와 r 에 붙음 (q = 0~1 들어옴 · 1~1.6 하얗게 한 번 · 그 뒤 남음)</summary>
+        void BlPopBrackets(Rect r, Color col, float q, float a)
+        {
+            if (q < 0 || a <= 0) return;
+            float e = Mathf.Clamp01(q), d = reduceMotion ? 0 : 28 * (1 - (1 + 2.70158f * Mathf.Pow(e - 1, 3) + 1.70158f * Mathf.Pow(e - 1, 2)));
+            var rr = new Rect(r.x - d, r.y - d, r.width + d * 2, r.height + d * 2);
+            Brackets(rr, new Color(col.r, col.g, col.b, a * Mathf.Clamp01(q * 3)), 14, 2);
+            if (q >= 1 && q < 1.6f) Brackets(rr, new Color(1, 1, 1, 0.8f * a * (1 - (q - 1) / 0.6f)), 14, 2);
+            GUI.color = Color.white;
+        }
+        /// <summary>화면 위에서 내리는 네모 금색 픽셀 비 (ow = 시작 뒤 초) · 움직임 줄이기면 없음</summary>
+        void BlPixRain(float ow, float a)
+        {
+            if (reduceMotion || ow < 0) return;
+            for (int i = 0; i < 72; i++)
+            {
+                int h = ((i + 1) * 2654435 + 17 * 977) & 0x7fffffff;
+                float t0 = (h % 100) / 100f * 1.4f, age = ow - t0, life = 2.6f; if (age < 0 || age > life) continue;
+                float x = -4 + ((h >> 7) % 1000) / 1000f * (vw + 8), y = -oy - 8 - (h % 60) + (90 + (h >> 13) % 90) * age, s = i % 4 == 0 ? 3 : 2;
+                float al = (1 - age / life) * a * (h % 3 == 0 && Mathf.Repeat(age * 6 + i * 0.37f, 1f) < 0.3f ? 0.35f : 1);
+                GUI.color = i % 3 == 0 ? new Color(1f, 0.96f, 0.82f, al) : new Color(SkGold.r, SkGold.g, SkGold.b, al);
+                GUI.DrawTexture(new Rect(Mathf.Round(x), Mathf.Round(y), s, s), white);
+            }
+            GUI.color = Color.white;
+        }
 
         // ───────────────────────── 완납 연출 — 도장 · 지분 칸 · 6차는 우주선 그림
         void BillFxDraw()
@@ -323,9 +364,13 @@ namespace SalvageRun.Orbit
             string stampTx = string.Format(Loc.T("{0}차 완납"), n);
             if (!fin)
             {
-                BlStamp(new Vector2(cx, 190), stampTx, 46, billFxLoan ? SkAmber : SkGold, t, -6);
+                Color sc0 = billFxLoan ? SkAmber : SkGold;
+                BlStampRays(new Vector2(cx, 190), stampTx, 46, sc0, t, a, 300);
+                BlStamp(new Vector2(cx, 190), stampTx, 46, sc0, t, -6);
                 float sw = 84, sg = 10, tot = sw * 6 + sg * 5; float p0 = Rv(0.5f);
                 if (p0 > 0) { GUI.color = new Color(1, 1, 1, a * p0); BlSlots(new Rect(cx - tot / 2, 282 + 14 * (1 - p0), 0, 38), sw, 38, sg, n - 1, 0, n - 1, t, billFxLoan); GUI.color = new Color(1, 1, 1, a); }
+                BlPopBrackets(new Rect(cx - tot / 2 - 14, 270, tot + 28, 62), sc0, (t - 1.0f) / 0.35f, a);   // 지분 줄을 꺾쇠가 튀어 들어와 감쌈
+                GFlash(new Vector2(cx, 354), SkGold, (t - 1.5f) / 0.8f, 150, a); GUI.color = new Color(1, 1, 1, a);   // 「우주선 지분 n/6」 뒤 가로 섬광
                 RvLbl(1.5f, new Rect(cx - 300, 336, 600, 36), "<size=20>" + Col(HInk, Loc.T("우주선 지분")) + "</size>  <size=30><b>" + Col(HGold, n.ToString()) + "</b></size><size=20>" + Col(HInk, "/6") + "</size>", skC);
                 float ny = 386;
                 if (billFxLoan) { RvLbl(1.7f, new Rect(cx - 320, ny, 640, 22), "<size=14>" + Col(HAmber, string.Format(Loc.T("대출 {0}/3 · 대출금 {1}은 벌이에서 조금씩 상환"), sim.LoansUsed, BlNum(billFxDebt))) + "</size>", skC); ny += 30; }
@@ -334,18 +379,46 @@ namespace SalvageRun.Orbit
             }
             else
             {
+                BlStampRays(new Vector2(cx, 92), stampTx, 30, SkGold, t, a, 260);
                 BlStamp(new Vector2(cx, 92), stampTx, 30, SkGold, t, -6);
                 var tex = HullTex(Mathf.Clamp(sim.Ship, 0, HullName.Length - 1));
                 var sr = new Rect(cx - 168, 116, 336, 210);
+                float ow = t - 2.8f;   // 우주선이 내 것이 된 뒤 초 (원형 금빛 대신 가로 빛 띠 · 빛줄 · 테 빛 · 꺾쇠 · 네모 픽셀 비 · 사장님 「원 번짐 밤티」 11-22)
                 if (tex != null)
                 {
-                    float rp = Mathf.Clamp01((t - 1.2f) / 1.6f), gp = Mathf.Clamp01((t - 2.8f) / 1f);
-                    if (gp > 0) { float ga = gp < 0.4f ? gp / 0.4f * 0.9f : Mathf.Lerp(0.9f, 0.35f, (gp - 0.4f) / 0.6f); GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, ga * a); GUI.DrawTexture(new Rect(sr.x - 70, sr.y - 50, sr.width + 140, sr.height + 100), texDisc); }
+                    float rp = Mathf.Clamp01((t - 1.2f) / 1.6f);
+                    if (ow > 0)
+                    {   // 화면 가로 빛 띠 — 우주선 높이로 번쩍 후 가는 청사진 선 두 줄만 남음
+                        float bq = Mathf.Clamp01(ow / 0.7f);
+                        GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, 0.2f * (1 - bq) * a); GUI.DrawTexture(new Rect(-4, sr.y - 6, vw + 8, sr.height + 12), white);
+                        GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, (0.18f + 0.5f * (1 - bq)) * a); GUI.DrawTexture(new Rect(-4, sr.y - 7, vw + 8, 1), white); GUI.DrawTexture(new Rect(-4, sr.yMax + 6, vw + 8, 1), white);
+                    }
                     GUI.color = new Color(0.17f, 0.23f, 0.35f, a); GUI.DrawTexture(sr, tex, ScaleMode.ScaleToFit);                   // 아직 남의 것 — 그림자
                     if (rp > 0)
                     {   // 아래에서부터 내 것으로 차오른다
                         GUI.color = new Color(1, 1, 1, a); GUI.DrawTextureWithTexCoords(new Rect(sr.x, sr.y + sr.height * (1 - rp), sr.width, sr.height * rp), tex, new Rect(0, 0, 1, rp));
-                        if (rp < 1) { GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, a); GUI.DrawTexture(new Rect(sr.x + 20, sr.y + sr.height * (1 - rp) - 1, sr.width - 40, 2), white); }
+                        if (rp < 1)
+                        {   // 차오르는 선 = 청사진 스캔선 (그림 밖까지 1px 로 길게)
+                            float ly = sr.y + sr.height * (1 - rp);
+                            GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, 0.4f * a); GUI.DrawTexture(new Rect(sr.x - 46, ly, sr.width + 92, 1), white);
+                            GUI.color = new Color(SkGold.r, SkGold.g, SkGold.b, a); GUI.DrawTexture(new Rect(sr.x + 20, ly - 1, sr.width - 40, 2), white);
+                        }
+                    }
+                    if (ow > 0)
+                    {   // 내 것 — 테 따라 빛 · 꺾쇠 튐 · 양옆 가로 빛줄 · 위로 세로 빛줄 · 테에서 네모 픽셀
+                        var fr = new Rect(sr.x - 10, sr.y - 8, sr.width + 20, sr.height + 16);
+                        GTrace(fr, SkGold, ow / 0.8f, a);
+                        BlPopBrackets(fr, SkGold, ow / 0.35f, a);
+                        float rq = ow / 1.2f, hx = fr.x - 4, hx2 = fr.xMax + 4, my = fr.center.y;
+                        for (int k = -1; k <= 1; k++)
+                        {
+                            float L = k == 0 ? 300 : 190;
+                            GRay(new Vector2(hx, my + k * 46), Vector2.left, L, SkGold, rq - Mathf.Abs(k) * 0.06f, a);
+                            GRay(new Vector2(hx2, my + k * 46), Vector2.right, L, SkGold, rq - Mathf.Abs(k) * 0.06f, a);
+                            if (k != 0) GRay(new Vector2(fr.center.x + k * 130, fr.y - 4), Vector2.up, 84, SkGold, rq - 0.08f, a);   // 가운데는 도장 자리라 비움
+                        }
+                        GPixBurst(fr, SkGold, ow, 64, 120, 1.3f, 11);
+                        BlPixRain(ow, a);
                     }
                     GUI.color = new Color(1, 1, 1, a);
                     if ((billFxSfx & 2) == 0 && t > 2.8f) { billFxSfx |= 2; OrbitSfx.Play("supply", 0.9f); }
@@ -353,6 +426,7 @@ namespace SalvageRun.Orbit
                 float sw = 60, sg = 8, tot = sw * 6 + sg * 5; float p0 = Rv(0.5f);
                 if (p0 > 0) { GUI.color = new Color(1, 1, 1, a * p0); BlSlots(new Rect(cx - tot / 2, 362 + 14 * (1 - p0), 0, 26), sw, 26, sg, n - 1, 0, n - 1, t, billFxLoan); GUI.color = new Color(1, 1, 1, a); }
                 RvLbl(0.9f, new Rect(cx - 300, 398, 600, 32), "<size=18>" + Col(HInk, Loc.T("우주선 지분")) + "</size>  <size=26><b>" + Col(HGold, "6") + "</b></size><size=18>" + Col(HInk, "/6") + "</size>", skC);
+                GFlash(new Vector2(cx, 458), SkGold, (t - 3f) / 0.9f, 260, a); GUI.color = new Color(1, 1, 1, a);   // 「이제 우주선은 내 것」 뒤 가로 섬광
                 RvLbl(3f, new Rect(cx - 320, 440, 640, 36), "<size=26><b>" + Col(HGold, Loc.T("이제 우주선은 내 것")) + "</b></size>", skC);
             }
             GUI.color = old;

@@ -73,6 +73,16 @@ namespace SalvageRun.Orbit
             Make("tapestop", 0.55f, t => (Sweep(t, 1500, 60, 0.55f) * 0.4f + N() * 0.15f * Env(t, 0.005f, 0.2f)) * Env(t, 0.005f, 0.3f) * 0.55f);   // 위우웅 — 다 돌림
             Make("count", 0.025f, t => Mathf.Sin(6.2832f * 2200 * t) * Env(t, 0.001f, 0.01f) * 0.25f);   // 숫자 세는 또르르
             Make("lose", 0.75f, t => Arp(t, ArpLose, 0.12f) * Env(t, 0.004f, 0.35f) * 0.45f);   // 손해 — 내려가는 세 음
+            // 📦 보급 상자 (11-22 「연출 조금은 · 사운드 있나」 · PixelLab 소리는 요금제 밖이라 합성)
+            Make("box_press", 0.2f, t => (Sweep(t, 170, 55, 0.2f) * 0.8f + N() * 0.45f * Env(t, 0.001f, 0.012f)) * Env(t, 0.002f, 0.07f) * 0.75f);   // 쿵 · 딸깍
+            Make("box_shake", 0.42f, t => (N() * 0.5f + Square(t, 190) * 0.18f) * Env(t % 0.14f, 0.001f, 0.028f) * 0.45f);   // 덜컹 셋
+            Make("box_open", 0.62f, t => (t < 0.05f ? (Square(t, 320) * 0.45f + N() * 0.45f) * Env(t, 0.001f, 0.018f) : 0) + N() * 0.26f * Mathf.Clamp01((t - 0.03f) / 0.05f) * Env(t, 0.05f, 0.2f) + Sweep(t, 260, 900, 0.62f) * 0.12f * Env(t, 0.04f, 0.2f));   // 철컥 + 칙 (봉인 풀림)
+            Make("card_deal", 0.09f, t => N() * (0.5f + 0.5f * Mathf.Sin(6.2832f * 1800 * t)) * Env(t, 0.004f, 0.028f) * 0.32f);   // 착
+            Make("card_flip", 0.07f, t => (N() * 0.35f * Env(t, 0.001f, 0.014f) + Sweep(t, 1700, 2600, 0.07f) * 0.16f * Env(t, 0.002f, 0.022f)));   // 탁
+            Make("reveal_rare", 0.5f, t => Arp(t, ArpRare, 0.1f) * Env(t, 0.003f, 0.22f) * 0.42f);   // 띵딩 (파랑)
+            Make("reveal_hero", 1.0f, t => (Arp(t, ArpHero, 0.07f) * 0.8f + Mathf.Sin(6.2832f * 2637 * t) * 0.12f * Mathf.Abs(Mathf.Sin(t * 45)) * Env(t, 0.28f, 0.35f)) * Env(t, 0.004f, 0.45f) * 0.5f);   // 반짝 올라감 (보라)
+            Make("reveal_legend", 1.9f, t => (Sweep(t, 95, 38, 0.5f) * 0.7f * Env(t, 0.002f, 0.14f) + (t > 0.12f ? (Mathf.Sin(6.2832f * 523 * t) + Mathf.Sin(6.2832f * 659 * t) + Mathf.Sin(6.2832f * 784 * t) + 0.7f * Mathf.Sin(6.2832f * 1047 * t)) * 0.16f * Env(t - 0.12f, 0.03f, 0.75f) : 0) + Mathf.Sin(6.2832f * 3136 * t) * 0.1f * Mathf.Abs(Mathf.Sin(t * 38)) * Env(t, 0.35f, 0.6f)) * 0.75f);   // 쿵 + 금빛 화음
+            Make("rainbow", 0.9f, t => (Sweep(t, 700, 2300, 0.9f) * 0.18f + Mathf.Sin(6.2832f * 3136 * t) * 0.12f * Mathf.Abs(Mathf.Sin(t * 30))) * Env(t, 0.18f, 0.35f) * 0.6f);   // 무지개 예고 — 유리 반짝 상승
         }
 
         // ───────────────────────────────── 재생
@@ -181,6 +191,8 @@ namespace SalvageRun.Orbit
         static float Square(float t, float f) => Mathf.Sin(6.2832f * f * t) >= 0 ? 1f : -1f;
         // 화음 음계 — 람다 안에서 new[] 하면 샘플마다(초당 44100번) 배열이 생긴다
         static readonly float[] ArpUnit = { 523f, 659f, 784f, 1047f };
+        static readonly float[] ArpRare = { 988f, 1319f };
+        static readonly float[] ArpHero = { 659f, 784f, 988f, 1319f, 1568f };
         static readonly float[] ArpJackpot = { 1047f, 1319f, 1568f, 2093f, 2637f };
         static readonly float[] ArpWinmid = { 784f, 988f, 1175f, 1568f, 1976f };
         static readonly float[] ArpFanfare = { 523f, 659f, 784f, 1047f, 1319f, 1568f, 2093f };
