@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit
             if (!game.LegOn) return;
             float k = game.LegK;
             if (reduceMotion) { GUI.color = new Color(0.01f, 0.02f, 0.04f, 0.6f * Mathf.Sin(Mathf.PI * k)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }
-            else { GUI.color = new Color(0.02f, 0.04f, 0.09f, 0.55f * k); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
+            else EdgeShade(new Rect(0, 0, vw, RefH), new Color(0.02f, 0.04f, 0.09f, 0.6f * k), 130, 10);   // 사각 가장자리 어둠 (둥근 비네트 대신 11-22)
             GUI.color = Color.white;
         }
 
@@ -51,18 +51,23 @@ namespace SalvageRun.Orbit
             {
                 if (i == cur) continue;
                 float x = x0 + i * Gap; bool isGhost = ghost && i == nDots - 1;
-                if (i < cur) { GUI.color = new Color(1f, 0.82f, 0.45f, 0.85f); GUI.DrawTexture(new Rect(x - 2.5f, cy - 2.5f, 5, 5), texDisc); }
-                else { float s = isGhost ? 6 : 7; GUI.color = isGhost ? new Color(0.55f, 0.6f, 0.7f, 0.25f) : new Color(0.62f, 0.68f, 0.78f, 0.75f); GUI.DrawTexture(new Rect(x - s / 2, cy - s / 2, s, s), texRing); }
+                float rx = Mathf.Round(x), ry = Mathf.Round(cy);   // 점 = 작은 네모 (지나온 곳 꽉 찬 금 · 아직 = 빈 네모 · 화면 전체 네모 말 11-22)
+                if (i < cur) { GUI.color = new Color(1f, 0.82f, 0.45f, 0.85f); GUI.DrawTexture(new Rect(rx - 2, ry - 2, 4, 4), white); }
+                else { float s = isGhost ? 5 : 6; PixBox(new Rect(rx - s / 2, ry - s / 2, s, s), isGhost ? new Color(0.55f, 0.6f, 0.7f, 0.25f) : new Color(0.62f, 0.68f, 0.78f, 0.75f)); }
             }
             float cx = x0 + cur * Gap, pul = reduceMotion ? 0.5f : 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
-            GUI.color = new Color(1f, 0.82f, 0.45f, 0.16f + 0.12f * pul); GUI.DrawTexture(new Rect(cx - 7.5f, cy - 7.5f, 15, 15), texDisc);
-            GUI.color = new Color(1f, 0.87f, 0.58f, leg ? 0.6f : 1f); GUI.DrawTexture(new Rect(cx - 4, cy - 4, 8, 8), texDisc);
+            {   // 지금 행성 = 금빛 도트 마름모 + 둘레 작은 네모 테가 깜빡 (둥근 후광 대신 11-22)
+                float qx = Mathf.Round(cx), qy = Mathf.Round(cy);
+                PixBox(new Rect(qx - 6, qy - 6, 13, 13), new Color(1f, 0.82f, 0.45f, 0.2f + 0.4f * pul));
+                PixDiamond(new Vector2(qx, qy), 4, new Color(1f, 0.87f, 0.58f, leg ? 0.6f : 1f));
+            }
             if (leg)
             {   // 항해 — 빛점이 다음 점으로
                 float k = game.LegK, e = k * k * (3 - 2 * k), tx = cx + Gap * e;
                 GUI.color = new Color(0.62f, 0.86f, 1f, 0.7f); GUI.DrawTexture(new Rect(cx + 4, cy - 1, Mathf.Max(0, tx - cx - 4), 2), white);
-                GUI.color = new Color(0.62f, 0.86f, 1f, 0.3f); GUI.DrawTexture(new Rect(tx - 6, cy - 6, 12, 12), texDisc);
-                GUI.color = new Color(0.85f, 0.95f, 1f, 1f); GUI.DrawTexture(new Rect(tx - 3, cy - 3, 6, 6), texDisc);
+                float bx = Mathf.Round(tx), by = Mathf.Round(cy); bool blk = reduceMotion || Mathf.Repeat(Time.unscaledTime * 6f, 1f) < 0.6f;   // 빛점 = 네모 픽셀 + 네모 테 깜빡 (둥근 후광 대신 11-22)
+                if (blk) PixBox(new Rect(bx - 5, by - 5, 10, 10), new Color(0.62f, 0.86f, 1f, 0.55f));
+                GUI.color = new Color(0.85f, 0.95f, 1f, 1f); GUI.DrawTexture(new Rect(bx - 2, by - 2, 4, 4), white);
             }
             GUI.color = Color.white;
             var lr = new Rect(x0 + dotsW + 12, cy - 10, lw + 6, 20);

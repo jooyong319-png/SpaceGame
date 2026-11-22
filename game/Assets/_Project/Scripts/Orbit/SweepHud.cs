@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
         readonly float[] nodePulse = new float[SweepSim.NodeCount];
 
         GUIStyle big, label, dim, small, cost, head, title, btn, btnOff, btnC, btnOffC, bigBtn, pop, paperHead, paperBody, paperSmall, center, chainSt;
-        Texture2D texInk, white, texDim, texCard, texCard2, texRed, texBar, texPaper, texDisc, texRing, texVignette;
+        Texture2D texInk, white, texDim, texCard, texCard2, texRed, texBar, texPaper, texDisc, texRing;
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
         public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = head; breakingScoop = scoop; }
@@ -49,7 +49,7 @@ namespace SalvageRun.Orbit
         {
             if (lobby || sim.M.won || !sim.R.over || !sim.S.overdue || sim.M.cleanReady) return;
             float b = reduceMotion ? 0.6f : 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.4f));
-            float ex = vw * 0.22f, ey = (RefH + oy * 2) * 0.22f; GUI.color = new Color(1f, 0.16f, 0.12f, 0.55f * b); GUI.DrawTexture(new Rect(-ex, -oy - ey, vw + ex * 2, RefH + oy * 2 + ey * 2), texVignette); GUI.color = Color.white;   // 그림을 키워 가장자리에만
+            EdgeShade(new Rect(0, -oy, vw, RefH + oy * 2), new Color(1f, 0.16f, 0.12f, 0.4f * b), 72);   // 네 변 사각 띠 (둥근 비네트 대신 11-22)
         }
         public void OnWon() { endStage = 0; newsOpen = false; }
 
@@ -105,9 +105,6 @@ namespace SalvageRun.Orbit
             texDim = Tex(new Color(0.02f, 0.027f, 0.047f, 0.94f)); texCard = Tex(new Color(0.05f, 0.07f, 0.1f)); texCard2 = Tex(new Color(0.08f, 0.1f, 0.15f));
             texRed = Tex(SweepGame.Red); texBar = Tex(new Color(0.08f, 0.11f, 0.16f)); texPaper = Tex(new Color(0.945f, 0.93f, 0.894f)); texInk = Tex(new Color(0.11f, 0.1f, 0.09f));
             texDisc = SweepGame.Ring(64, 0f).texture; texRing = SweepGame.Ring(64, 0.82f).texture;
-            texVignette = new Texture2D(64, 64) { hideFlags = HideFlags.HideAndDontSave };
-            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) { float dx = (x - 31.5f) / 32f, dy = (y - 31.5f) / 32f; float r = Mathf.Sqrt(dx * dx + dy * dy); texVignette.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((r - 0.55f) / 0.5f))); }
-            texVignette.Apply();
             btn = new GUIStyle(GUI.skin.button) { font = font, fontSize = 13, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(8, 8, 4, 4), richText = true };
             btn.normal.background = Tex(new Color(0.08f, 0.11f, 0.16f)); btn.hover.background = Tex(new Color(0.12f, 0.16f, 0.22f)); btn.active.background = Tex(new Color(0.16f, 0.21f, 0.29f));
             btn.normal.textColor = btn.hover.textColor = btn.active.textColor = text;

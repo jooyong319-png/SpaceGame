@@ -74,7 +74,7 @@ namespace SalvageRun.Orbit
         /// <summary>채도 낮춘 무지개 색 (남색 화면에 맞게 · h 0~1 반복)</summary>
         static Color GRainCol(float h, float a, float s = 0.58f) { var c = Color.HSVToRGB(((h % 1f) + 1f) % 1f, s, 1f); c.a = a; return c; }   // s 낮을수록 밝게 (흰빛 섞임)
         /// <summary>둘레를 따라 흐르는 밝은 무지개 띠 조각 (head 에서 뒤로 len · 가운데가 가장 밝고 양끝 흐림)</summary>
-        void GRainBand(Rect r, float head, float len, float th, float a)
+        void GRainBand(Rect r, float head, float len, float th, float a, float sat = 0.38f)
         {
             float per = 2 * (r.width + r.height); if (per <= 0 || len <= 0) return;
             const int seg = 16; float ph = GRainPhase;
@@ -82,7 +82,7 @@ namespace SalvageRun.Orbit
             {
                 float d0 = head - len * (i + 1) / seg, d1 = head - len * i / seg, fa = Mathf.Sin((i + 0.5f) / seg * Mathf.PI);
                 float dd = ((d0 % per) + per) % per, ee = dd + (d1 - d0);
-                GUI.color = GRainCol(dd / per - ph, a * (0.4f + 0.6f * fa), 0.38f);
+                GUI.color = GRainCol(dd / per - ph, a * (0.4f + 0.6f * fa), sat);
                 if (ee <= per) GEdgeSeg(r, dd, ee, th); else { GEdgeSeg(r, dd, per, th); GEdgeSeg(r, 0, ee - per, th); }
             }
             GUI.color = Color.white;
@@ -153,23 +153,23 @@ namespace SalvageRun.Orbit
             }
         }
         /// <summary>둘레 d0~d1 을 무지개로 (d 는 음수 · 한 바퀴 넘어도 됨) · 색은 둘레 위치 + 시간으로 흐름</summary>
-        void GRainLine(Rect r, float d0, float d1, float th, float a)
+        void GRainLine(Rect r, float d0, float d1, float th, float a, float sat = 0.58f)
         {
             float per = 2 * (r.width + r.height); if (per <= 0 || d1 <= d0) return;
             float step = Mathf.Max(4, per / 96f), ph = GRainPhase;
             for (float d = d0; d < d1; d += step)
             {
                 float e = Mathf.Min(d + step, d1), dd = ((d % per) + per) % per, ee = dd + (e - d);
-                GUI.color = GRainCol(dd / per - ph, a);
+                GUI.color = GRainCol(dd / per - ph, a, sat);
                 if (ee <= per) GEdgeSeg(r, dd, ee, th); else { GEdgeSeg(r, dd, per, th); GEdgeSeg(r, 0, ee - per, th); }
             }
             GUI.color = Color.white;
         }
         /// <summary>모서리 꺾쇠 넷을 무지개로 (Brackets 와 같은 자리)</summary>
-        void GRainBrackets(Rect r, float len, float th, float a)
+        void GRainBrackets(Rect r, float len, float th, float a, float sat = 0.58f)
         {
             float w = r.width, h = r.height; float[] cs = { 0, w, w + h, 2 * w + h };
-            foreach (var c in cs) GRainLine(r, c - len, c + len, th, a);
+            foreach (var c in cs) GRainLine(r, c - len, c + len, th, a, sat);
         }
         /// <summary>가로 1px 무지개 선 (상자 뚜껑 틈)</summary>
         void GRainH(float x, float y, float w, float th, float a)

@@ -77,10 +77,22 @@ namespace SalvageRun.Orbit
             if (be < bLen && scRank >= 0)
             {
                 float a = Mathf.Clamp01(be / 0.2f) * Mathf.Clamp01((bLen - be) / 0.5f); var c = new Vector2(vw / 2, RefH / 2);
-                int nRay = 6 + Mathf.RoundToInt(18 * scPow); float rayL = 220 + 320 * scPow;
-                for (int i = 0; i < nRay; i++) { float ang = i * 360f / nRay + be * (30 + 60 * scPow); var d = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)); Line(c + d * 60, c + d * rayL, new Color(1f, 0.87f, 0.58f, (0.08f + 0.14f * scPow) * a), 14 + 18 * scPow); }
+                float rayL = 220 + 320 * scPow;
                 float sc = (reduceMotion ? 1 : Mathf.Lerp(1.4f + 1.2f * scPow, 1f, Mathf.Clamp01(be / 0.35f))) * (0.6f + 0.4f * scPow) + (scRank == 0 && !reduceMotion ? 0.06f * Mathf.Sin(be * 14) : 0);
                 string sub = sim.ScratchText != null || scBannerTxt != null ? Fit(scBannerTxt ?? "", 20, 672, center, 12) : null; float bw = sub != null ? Mathf.Max(520, center.CalcSize(new GUIContent(sub)).x + 40) : 520;   // 상자를 글만큼 넓힌다 (4:3 에서도 아래 줄이 안 나오게)
+                {   // 방사 빛줄 대신 — 상자 양옆 가로 빛줄 · 위아래 세로 빛줄이 박자마다 뻗음 · 꺾쇠 · 네모 픽셀 (등수 높을수록 줄 많고 길게 · 11-22)
+                    var br = new Rect(c.x - bw / 2, c.y - 80, bw, 150); var gc = new Color(1f, 0.87f, 0.58f);
+                    float rq = reduceMotion ? 0.35f : Mathf.Repeat(be / 1.1f, 1f), ra = a * (0.55f + 0.45f * scPow); int nL = 1 + Mathf.RoundToInt(2 * scPow);
+                    for (int k = -nL; k <= nL; k++)
+                    {
+                        float yy = br.center.y + k * 22, qq = rq - Mathf.Abs(k) * 0.05f, L = rayL * (1 - Mathf.Abs(k) * 0.18f);
+                        GRay(new Vector2(br.x - 4, yy), Vector2.left, L, gc, qq, ra); GRay(new Vector2(br.xMax + 4, yy), Vector2.right, L, gc, qq, ra);
+                    }
+                    for (int k = -1; k <= 1; k += 2) { float xx = br.center.x + k * bw * 0.3f; GRay(new Vector2(xx, br.y - 4), Vector2.up, rayL * 0.35f, gc, rq - 0.08f, ra); GRay(new Vector2(xx, br.yMax + 4), Vector2.down, rayL * 0.35f, gc, rq - 0.08f, ra); }
+                    float bp = reduceMotion ? 0.6f : 0.55f + 0.45f * Mathf.Sin(be * 6f);
+                    Brackets(new Rect(br.x - 8, br.y - 8, br.width + 16, br.height + 16), new Color(gc.r, gc.g, gc.b, bp * a), 18, 2);
+                    GPixBurst(br, gc, be - 0.05f, 24 + Mathf.RoundToInt(40 * scPow), 90 + 90 * scPow, 1.1f, scRank + 5);
+                }
                 GUI.color = new Color(0.1f, 0.03f, 0.1f, 0.8f * a); GUI.DrawTexture(new Rect(c.x - bw / 2, c.y - 80, bw, 150), white); Frame(new Rect(c.x - bw / 2, c.y - 80, bw, 150), new Color(1f, 0.87f, 0.58f, a), 2);   // 글자가 빛줄기 · 표에 묻히지 않게
                 GUI.color = new Color(1, 1, 1, a);
                 Lbl(new Rect(c.x - 300 * sc, c.y - 20 - 55 * sc, 600 * sc, 110 * sc), "<size=" + Mathf.RoundToInt(88 * sc) + "><b><color=#" + (scRank == 0 && !reduceMotion ? Hex(Color.HSVToRGB(Mathf.Repeat(be * 0.8f, 1), 0.45f, 1f)) : "ffdf95") + ">" + SweepSim.RankName(scRank + 1) + "!</color></b></size>", center);   // 🎟 1등은 무지개로 깜빡 · 글자만 커져도 칸 안에

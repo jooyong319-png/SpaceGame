@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit
                 for (int k = 0; k < 3; k++)
                 {
                     float ang = (t * 20f + k * 120f) * Mathf.Deg2Rad, rr = h + 7;
-                    var d = new Rect(cx + Mathf.Cos(ang) * rr - 1.5f, cy + Mathf.Sin(ang) * rr - 1.5f, 3, 3);
+                    var pp = GPerim(new Rect(cx - rr, cy - rr, rr * 2, rr * 2), 8 * rr * ang / (Mathf.PI * 2)); var d = new Rect(Mathf.Round(pp.x - 1.5f), Mathf.Round(pp.y - 1.5f), 3, 3);   // 네모 둘레를 돈다 (원 궤도 대신 11-22)
                     GUI.color = ink; GUI.DrawTexture(new Rect(d.x - 1, d.y - 1, 5, 5), white); GUI.color = c; GUI.DrawTexture(d, white);
                 }
             }

@@ -89,6 +89,29 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(new Rect(r.x, r.y, w, r.height), white); GUI.DrawTexture(new Rect(r.xMax - w, r.y, w, r.height), white);
             GUI.color = Color.white;
         }
+        /// <summary>둥근 비네트 대신 — 가장자리를 사각 띠로 어둡게 · 물들임 (겹치지 않는 네모 테 n 겹 · 바깥일수록 진함 · 모서리가 둥글게 번지지 않음 · c.a = 맨 바깥 세기 · band = 띠 폭 px · 11-22)</summary>
+        void EdgeShade(Rect r, Color c, float band, int n = 8)
+        {
+            if (c.a <= 0.003f || band <= 0 || n <= 0) return;
+            float s = Mathf.Max(1, Mathf.Round(band / n));
+            for (int i = 0; i < n; i++)
+            {
+                float k = 1 - i / (float)n, x0 = r.x + i * s, y0 = r.y + i * s, w = r.width - 2 * i * s, h = r.height - 2 * i * s; if (w <= 2 * s || h <= 2 * s) break;
+                GUI.color = new Color(c.r, c.g, c.b, c.a * k);
+                GUI.DrawTexture(new Rect(x0, y0, w, s), white); GUI.DrawTexture(new Rect(x0, y0 + h - s, w, s), white);
+                GUI.DrawTexture(new Rect(x0, y0 + s, s, h - 2 * s), white); GUI.DrawTexture(new Rect(x0 + w - s, y0 + s, s, h - 2 * s), white);
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>작은 네모 1px 테 (항로 점 · 표시등 · 카운트다운) · 끝나면 색은 흰색</summary>
+        void PixBox(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1), white); GUI.DrawTexture(new Rect(r.x, r.yMax - 1, r.width, 1), white); GUI.DrawTexture(new Rect(r.x, r.y + 1, 1, r.height - 2), white); GUI.DrawTexture(new Rect(r.xMax - 1, r.y + 1, 1, r.height - 2), white); GUI.color = Color.white; }
+        /// <summary>도트 마름모 (c 가운데 · rad = 반지름 px · 1px 줄로 쌓음)</summary>
+        void PixDiamond(Vector2 c, int rad, Color col)
+        {
+            GUI.color = col; float cx = Mathf.Round(c.x), cy = Mathf.Round(c.y);
+            for (int dy = -rad; dy <= rad; dy++) { int hw = rad - Mathf.Abs(dy); GUI.DrawTexture(new Rect(cx - hw, cy + dy, hw * 2 + 1, 1), white); }
+            GUI.color = Color.white;
+        }
 
         bool Panel(Rect r, string label, string right, Color edge, bool clickable = true)   // 안에 단추가 있는 칸은 clickable = false (칸 전체 단추가 안쪽 클릭을 가로챈다)
         {

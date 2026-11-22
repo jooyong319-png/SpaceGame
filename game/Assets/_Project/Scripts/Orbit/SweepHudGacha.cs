@@ -144,7 +144,7 @@ namespace SalvageRun.Orbit
             if (r.width < 6) { GUI.color = c0; return; }   // 뒤집히며 얇아질 때
             var rc = new Color(0.55f, 0.65f, 0.8f); const float lv = 0.6f;   // 중립 회청색 하나
             bool rain = rar >= 2; float ph = GRainPhase;
-            Color LC(float u, float v, float al) => rain ? GRainCol(u * 0.6f + v * 0.4f - ph, al * 1.3f, 0.5f) : new Color(rc.r, rc.g, rc.b, al);   // 영웅 이상 = 회로선도 무지개로 약하게 물듦
+            Color LC(float u, float v, float al) => rain ? GRainCol(u * 0.6f + v * 0.4f - ph, al * 1.7f, 0.6f) : new Color(rc.r, rc.g, rc.b, al);   // 영웅 이상 = 회로선도 무지개로 물듦 (11-22 한 단계 밝게)
             float X(float u) => Mathf.Round(r.x + r.width * u);
             float Y(float v) => Mathf.Round(r.y + r.height * v);
             float px = r.width >= 120 ? 2 : 1;
@@ -165,9 +165,10 @@ namespace SalvageRun.Orbit
             if (rain)
             {   // 영웅 · 전설 = 같은 무지개 · 10장 중에서도 한눈에 (11-22 검수: 가늘고 어두워 안 보였다)
                 float per = 2 * (r.width + r.height);
-                GRainLine(r, 0, per, 2, 0.85f * a);   // 나머지 테 2px (GPT 재검수: 1px 은 일반 카드와 안 갈렸다)
-                if (reduceMotion) GRainLine(r, 0, per, 2, 0.75f * a); else GRainBand(r, (now / 2f % 1f) * per, per * 0.24f, 3, a);   // 밝은 띠 조각 (둘레 20%) 한 바퀴 2초
-                GRainBrackets(rb, len, 2, a);
+                GRainLine(r, 0, per, 2, a, 0.72f);   // 나머지 테 2px (GPT 재검수: 1px 은 일반 카드와 안 갈렸다 · 11-22 화면 전체로 보면 어둡다 → 채도 0.58→0.72 · 알파 0.85→1)
+                GRainLine(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), 0, 2 * (r.width + r.height + 12), 1, 0.4f * a, 0.72f);   // 바깥 1px 둘째 테 (띠처럼 두껍게 보임)
+                if (reduceMotion) GRainLine(r, 0, per, 2, a, 0.6f); else GRainBand(r, (now / 2f % 1f) * per, per * 0.28f, 3, a);   // 밝은 띠 조각 (둘레 28%) 한 바퀴 2초
+                GRainBrackets(rb, len, 2, a, 0.72f);
                 GRainSparks(r, a);   // 2~3초마다 테 위 네모 픽셀 2~3개 반짝
             }
             else { Frame(r, new Color(rc.r, rc.g, rc.b, 0.32f * a), 1); Brackets(rb, new Color(rc.r, rc.g, rc.b, 0.78f * a), len, 1); }

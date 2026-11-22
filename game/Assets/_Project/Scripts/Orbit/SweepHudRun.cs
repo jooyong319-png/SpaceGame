@@ -28,17 +28,17 @@ namespace SalvageRun.Orbit
                 double dx = R.ax - d.x, dy = R.ay - d.y; if (dx * dx + dy * dy > tr * tr) continue;
                 var p = SimGui(new Vector2((float)d.x, (float)d.y));
                 Line(aim, p, new Color(0.6f, 0.92f, 1f, 0.35f), 1.5f);
-                GUI.color = new Color(0.75f, 0.97f, 1f, 0.7f); GUI.DrawTexture(new Rect(p.x - 3, p.y - 3, 6, 6), texDisc);
+                GUI.color = new Color(0.75f, 0.97f, 1f, 0.7f); GUI.DrawTexture(new Rect(Mathf.Round(p.x - 2), Mathf.Round(p.y - 2), 4, 4), white);   // 끌리는 조각 = 네모 픽셀
                 if (++n >= 40) break;
             }
             GUI.color = Color.white;
         }
         void Effects()
         {
-            if (game.edgeGlow > 0.01f && !reduceMotion) { GUI.color = new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.22f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
+            if (game.edgeGlow > 0.01f && !reduceMotion) { EdgeShade(new Rect(0, 0, vw, RefH), new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.2f), 100); }   // 사각 가장자리 띠 (둥근 비네트 대신 11-22)
             if (!sim.R.over && sim.Lv("e_brink") > 0 && sim.R.fuel > 0 && sim.R.fuel <= 2 + sim.Lv("e_brink") && !reduceMotion)
             {   // 🔥 벼랑 끝 — 값 ×2 인 동안 가장자리 금빛 깜빡
-                GUI.color = new Color(1f, 0.8f, 0.25f, 0.07f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); GUI.color = Color.white;   // 미니멀 — 화면을 덮지 않게 옅게
+                EdgeShade(new Rect(0, 0, vw, RefH), new Color(1f, 0.8f, 0.25f, 0.07f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f)), 90);   // 미니멀 — 화면을 덮지 않게 옅게
             }
             if (!sim.R.over && sim.Lv("b_ignite") > 0)
             {   // 🔥 연쇄 점화 — 조준점 아래 점 셋 (같은 종류 몇 개째) · 점화되면 셋 다 주황
@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit
                 {
                     bool on = sim.R.ignite || i < sim.R.igniteN;
                     GUI.color = on ? (sim.R.ignite ? new Color(1f, 0.55f, 0.2f, 0.95f) : new Color(1f, 0.85f, 0.4f, 0.9f)) : new Color(1f, 1f, 1f, 0.25f);
-                    GUI.DrawTexture(new Rect(a.x - 14 + i * 10, a.y, 7, 7), texDisc);
+                    GUI.DrawTexture(new Rect(Mathf.Round(a.x - 14 + i * 10), Mathf.Round(a.y), 6, 6), white);   // 네모 표시등
                 }
                 GUI.color = Color.white;
             }
@@ -120,7 +120,7 @@ namespace SalvageRun.Orbit
             int sk = sim.S.orbit == SweepSim.ONeptune ? 1 : sim.S.orbit == SweepSim.OHelio ? 2 : sim.S.orbit == SweepSim.OTitan ? 3 : 0;   // 해왕성 · 태양권 계면 · 타이탄(메탄 폭풍)도 — 이름과 색만 행성대로 (효과는 같다)
             Color sA = sk == 3 ? new Color(0.78f, 0.55f, 0.2f) : sk == 1 ? new Color(0.2f, 0.42f, 0.78f) : sk == 2 ? new Color(0.8f, 0.42f, 0.28f) : new Color(0.72f, 0.36f, 0.2f), sB = sk == 3 ? new Color(0.7f, 0.45f, 0.12f) : sk == 1 ? new Color(0.14f, 0.34f, 0.8f) : sk == 2 ? new Color(0.82f, 0.32f, 0.22f) : new Color(0.75f, 0.35f, 0.15f);
             GUI.color = new Color(sA.r, sA.g, sA.b, 0.14f * a); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
-            GUI.color = new Color(sB.r, sB.g, sB.b, 0.55f * a); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette);
+            EdgeShade(new Rect(0, 0, vw, RefH), new Color(sB.r, sB.g, sB.b, 0.5f * a), 120, 10);   // 가장자리 짙게 = 사각 띠
             for (int i = 0; i < 70; i++)
             {
                 float sp = 500 + (i * 53 % 7) * 90, y = (i * 97 % 540) + 30, x = Mathf.Repeat(Time.time * sp + i * 211, vw + 300) - 150, len = 30 + (i * 31 % 5) * 22;
@@ -175,8 +175,7 @@ namespace SalvageRun.Orbit
 
         void WindowEdge()
         {
-            GUI.color = new Color(0.03f, 0.05f, 0.08f, 0.32f);
-            GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette);
+            EdgeShade(new Rect(0, 0, vw, RefH), new Color(0.03f, 0.05f, 0.08f, 0.3f), 110, 10);   // 창 가장자리 사각 어둠 (둥근 비네트 대신 11-22)
             GUI.color = new Color(0.16f, 0.23f, 0.32f, 0.5f);
             float t2 = 3, L = 44;
             GUI.DrawTexture(new Rect(0, 0, vw, t2), white); GUI.DrawTexture(new Rect(0, RefH - t2, vw, t2), white);

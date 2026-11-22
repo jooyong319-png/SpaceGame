@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
                 {
                     float fw = (10 - k * 2) * fl, fy2 = sc.y + sz * 0.40f + k * 7 * fl;
                     GUI.color = k == 0 ? new Color(1f, 0.92f, 0.65f, 0.8f * a) : new Color(1f, 0.6f, 0.25f, (0.55f - k * 0.12f) * a);
-                    GUI.DrawTexture(new Rect(sc.x - fw / 2, fy2, fw, fw * 1.2f), texDisc);
+                    GUI.DrawTexture(new Rect(sc.x - fw / 2, fy2, fw, fw), white);   // 불꽃 = 네모 픽셀 (배와 같이 기울어 마름모로 보임 · 둥근 번짐 대신 11-22)
                 }
                 GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(sc.x - sz / 2, sc.y - sz / 2, sz, sz), shipTx, ScaleMode.ScaleToFit);
                 GUI.matrix = m0;

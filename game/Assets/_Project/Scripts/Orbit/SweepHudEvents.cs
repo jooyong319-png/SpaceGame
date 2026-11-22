@@ -256,7 +256,7 @@ namespace SalvageRun.Orbit
                 if (evGoR > 0)
                 {
                     var g = SimGui(evGoPos); float rg = Mathf.Abs(SimGui(evGoPos + new Vector2(evGoR, 0)).x - g.x);
-                    if (!reduceMotion) { GUI.color = new Color(c.r, c.g, c.b, 0.35f * Mathf.Clamp01(evGoT - 0.6f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
+                    if (!reduceMotion) EdgeShade(new Rect(0, 0, vw, RefH), new Color(c.r, c.g, c.b, 0.32f * Mathf.Clamp01(evGoT - 0.6f)), 90);   // 사각 가장자리 빛 (둥근 비네트 대신 11-22)
                     DrawTarget(g, rg, c, false, a, evGoName + "!" + (evGoArrow != null ? " " + evGoArrow : ""));
                 }
             }
@@ -302,7 +302,13 @@ namespace SalvageRun.Orbit
                         // 카운트다운 2 → 1
                         int cd = Mathf.Max(1, Mathf.CeilToInt(evWarnT - 0.2f));
                         var cr = new Rect(hr.xMax + 6, band.center.y - 13, 26, 26);
-                        GUI.color = c; GUI.DrawTexture(cr, texRing); GUI.color = Color.white;
+                        {   // 둥근 고리 대신 사각 테 + 꺾쇠 · 남은 시간만큼 테 둘레 2px 선이 줄어듦 (11-22)
+                            float left = evWarnDur > 0.2f ? Mathf.Clamp01((evWarnT - 0.2f) / (evWarnDur - 0.2f)) : 0, per = 2 * (cr.width + cr.height);
+                            PixBox(cr, new Color(c.r, c.g, c.b, 0.3f));
+                            GUI.color = c; GEdgeSeg(cr, 0, per * left, 2);
+                            Brackets(new Rect(cr.x - 3, cr.y - 3, cr.width + 6, cr.height + 6), c, 6, 1);
+                            GUI.color = Color.white;
+                        }
                         Lbl(cr, "<size=15><b><color=#" + Hex(c) + ">" + cd + "</color></b></size>", center);
                     }
                     GUI.color = Color.white;

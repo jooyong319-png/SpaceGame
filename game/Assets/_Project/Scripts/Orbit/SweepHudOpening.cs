@@ -79,7 +79,7 @@ namespace SalvageRun.Orbit
                     var pa = P(wp[q - 1]); m = P(Vector2.Lerp(wp[q - 1], wp[q], u));
                     Line(pa, m, new Color(c.r, c.g, c.b, glow), Mathf.Max(1.5f, 3.6f * z));
                 }
-                if (k < 1) { GUI.color = Color.white; float d = Mathf.Max(3, 7 * z); GUI.DrawTexture(new Rect(m.x - d / 2, m.y - d / 2, d, d), texDisc); GUI.color = Color.white; }
+                if (k < 1) { GUI.color = Color.white; float d = Mathf.Round(Mathf.Max(3, 6 * z)); GUI.DrawTexture(new Rect(Mathf.Round(m.x - d / 2), Mathf.Round(m.y - d / 2), d, d), white); GUI.color = Color.white; }   // 선 머리 = 네모 픽셀 (둥근 빛점 대신 11-22)
             }
             // 칸
             float tile = 46f * z;

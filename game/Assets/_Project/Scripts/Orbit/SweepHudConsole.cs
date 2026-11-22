@@ -141,26 +141,43 @@ namespace SalvageRun.Orbit
         }
 
         static Texture2D bbAnim; float bbPressK;   // 🧯 파산 단추 애니
-        // 🔵 발사기 (조종대 위 원반) — 픽셀랩 도트 투사기 · 그림이 없으면 원반 도형
-        static Texture2D emitTex;
+        // 🔷 발사기 — 원반 · 둥근 렌즈 빛 대신 도트 육각 받침판 + 네모 렌즈 + 세로 빛줄 + 주사선 (사장님 「원형 다 개선해」 11-22 · 옛 그림 cockpit/holo_base 는 둥근 원반이라 안 씀)
+        /// <summary>도트 육각판 — 가운데 줄이 가장 넓고 위아래로 좁아짐 (2px 줄 계단 · 좌우 끝이 뾰족)</summary>
+        void HexPlate(float cx, float y, float w, float h, Color c)
+        {
+            GUI.color = c; int n = Mathf.Max(2, Mathf.RoundToInt(h / 2)); float rh = h / n;
+            for (int j = 0; j < n; j++)
+            {
+                float v = (j + 0.5f) / n, hw = Mathf.Round(w * 0.5f * (0.64f + 0.36f * (1 - Mathf.Abs(2 * v - 1))));
+                GUI.DrawTexture(new Rect(Mathf.Round(cx) - hw, Mathf.Round(y + j * rh), hw * 2, Mathf.Round(y + (j + 1) * rh) - Mathf.Round(y + j * rh)), white);
+            }
+        }
         void Emitter(float ex, float ey, float e, Color hc, float fl)
         {
-            ResTex(ref emitTex, "cockpit/holo_base");
-            if (emitTex != null)
+            float w = Mathf.Round(140 * e), th = Mathf.Max(10, Mathf.Round(28 * e)), fr = Mathf.Max(4, Mathf.Round(7 * e)), ty = Mathf.Round(ey - 8 * e);   // 폭 · 윗면 높이 · 옆면 두께 · 윗면 위
+            HexPlate(ex, ty + fr + 4, w + 8, th, new Color(0, 0, 0, 0.45f));                                    // 그림자
+            HexPlate(ex, ty + fr, w, th, new Color(0.08f, 0.11f, 0.16f));                                         // 옆면
+            HexPlate(ex, ty, w, th, new Color(0.17f, 0.23f, 0.31f));                                              // 윗면
+            HexPlate(ex, ty + Mathf.Round(th * 0.18f), Mathf.Round(w * 0.74f), Mathf.Round(th * 0.64f), new Color(hc.r * 0.22f, hc.g * 0.24f, hc.b * 0.3f));   // 안쪽 판
+            float topW = Mathf.Round(w * 0.64f);
+            GUI.color = new Color(0.36f, 0.46f, 0.6f, 0.9f); GUI.DrawTexture(new Rect(Mathf.Round(ex - topW / 2), ty, topW, 1), white);   // 윗변 1px 반사
+            GUI.color = new Color(hc.r, hc.g, hc.b, 0.55f * fl);                                                  // 좌우 끝 네모 픽셀 (홀로 꺾쇠와 같은 청록)
+            float tipY = Mathf.Round(ty + th / 2 - 1), tipX = Mathf.Round(w / 2);
+            GUI.DrawTexture(new Rect(Mathf.Round(ex) - tipX - 1, tipY, 2, 2), white); GUI.DrawTexture(new Rect(Mathf.Round(ex) + tipX - 1, tipY, 2, 2), white);
+            // 렌즈 — 가로 네모 틈 + 가운데 1px 밝은 줄 (홀로그램 따라 지직)
+            float lw = Mathf.Round(64 * e), lh = Mathf.Max(3, Mathf.Round(6 * e)), ly = Mathf.Round(ey + 2 * e - lh / 2);
+            GUI.color = new Color(hc.r, hc.g, hc.b, 0.75f * fl); GUI.DrawTexture(new Rect(Mathf.Round(ex - lw / 2), ly, lw, lh), white);
+            GUI.color = new Color(Mathf.Lerp(hc.r, 1, 0.6f), Mathf.Lerp(hc.g, 1, 0.6f), Mathf.Lerp(hc.b, 1, 0.6f), 0.9f * fl); GUI.DrawTexture(new Rect(Mathf.Round(ex - lw * 0.35f), ly + Mathf.Floor(lh / 2), Mathf.Round(lw * 0.7f), 1), white);
+            // 세로 빛줄 — 렌즈에서 위로 1px 선 일곱 줄 (가운데 길고 밝게 · 위로 갈수록 흐림)
+            for (int i = -3; i <= 3; i++)
             {
-                float w = 150 * e, h = w * emitTex.height / emitTex.width;
-                GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(ex - w * 0.52f, ey - h * 0.2f, w * 1.04f, h * 0.95f), texDisc);
-                GUI.color = Color.white; GUI.DrawTexture(new Rect(ex - w / 2, ey + 3 - h * 0.33f, w, h), emitTex);
-                GUI.color = new Color(hc.r, hc.g, hc.b, 0.25f * fl); GUI.DrawTexture(new Rect(ex - 36 * e, ey - 4 * e, 72 * e, 14 * e), texDisc);   // 렌즈가 홀로그램 따라 지직
+                float x = Mathf.Round(ex + i * 9 * e), L = Mathf.Round((i == 0 ? 46 : 34 - Mathf.Abs(i) * 6) * e), ba = (i == 0 ? 0.42f : 0.3f - Mathf.Abs(i) * 0.06f) * fl;
+                for (int s = 0; s < 4; s++) { GUI.color = new Color(hc.r, hc.g, hc.b, ba * (1 - s / 4f)); GUI.DrawTexture(new Rect(x, ly - Mathf.Round(L * (s + 1) / 4), 1, Mathf.Round(L * (s + 1) / 4) - Mathf.Round(L * s / 4)), white); }
+                if (!reduceMotion && (i & 1) == 0) { float q = Mathf.Repeat(Time.unscaledTime * 0.9f + i * 0.31f, 1f); GUI.color = new Color(hc.r, hc.g, hc.b, 0.7f * (1 - q) * fl); GUI.DrawTexture(new Rect(x, Mathf.Round(ly - L * q) - 1, 2, 2), white); }   // 위로 올라가는 네모 픽셀
             }
-            else
-            {
-                GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(ex - 76 * e, ey - 2, 152 * e, 34 * e), texDisc);
-                GUI.color = new Color(0.17f, 0.23f, 0.31f); GUI.DrawTexture(new Rect(ex - 70 * e, ey - 8, 140 * e, 30 * e), texDisc);
-                GUI.color = new Color(hc.r * 0.25f, hc.g * 0.25f, hc.b * 0.3f); GUI.DrawTexture(new Rect(ex - 54 * e, ey - 6, 108 * e, 20 * e), texDisc);
-                GUI.color = new Color(hc.r, hc.g, hc.b, 0.8f * fl); GUI.DrawTexture(new Rect(ex - 36 * e, ey - 3, 72 * e, 12 * e), texDisc);
-            }
-            GUI.color = new Color(hc.r, hc.g, hc.b, 0.22f * fl); GUI.DrawTexture(new Rect(ex - 90 * e, ey - 26 * e, 180 * e, 56 * e), texDisc);
+            // 주사선 — 렌즈 바로 위 가로 1px 줄 넷 (위로 갈수록 짧고 흐림)
+            for (int k = 1; k <= 4; k++) { float sw = Mathf.Round(w * (0.56f - k * 0.06f)); GUI.color = new Color(hc.r, hc.g, hc.b, (0.16f - k * 0.03f) * fl); GUI.DrawTexture(new Rect(Mathf.Round(ex - sw / 2), ly - k * 4, sw, 1), white); }
+            GUI.color = Color.white;
         }
 
         /// <summary>홀로그램 바탕 — 원반 · 빛기둥 · 반투명 판 · 주사선 · 꺾쇠</summary>
@@ -335,7 +352,9 @@ namespace SalvageRun.Orbit
             Frame(r, new Color(0.3f, 0.34f, 0.26f), 2);
             var sc = new Rect(r.x + 7, r.y + 7, r.width - 14, r.height - 14);
             GUI.color = new Color(0.045f, 0.07f, 0.045f); GUI.DrawTexture(sc, white);
-            GUI.color = new Color(0.55f, 1f, 0.6f, 0.05f); GUI.DrawTexture(new Rect(sc.x + 10, sc.y + 8, sc.width - 20, sc.height - 16), texDisc);
+            GUI.color = new Color(0.55f, 1f, 0.6f, 0.035f); GUI.DrawTexture(new Rect(sc.x + 6, sc.y + 6, sc.width - 12, sc.height - 12), white);   // 둥근 빛 대신 — 안쪽 네모만 살짝 밝게 · 가장자리는 사각 띠로 어둡게 (11-22)
+            EdgeShade(sc, new Color(0, 0, 0, 0.45f), 12, 4);
+            if (!reduceMotion) { GUI.color = new Color(0.55f, 1f, 0.6f, 0.06f); GUI.DrawTexture(new Rect(sc.x, sc.y + Mathf.Repeat(Time.unscaledTime * 18f, sc.height - 2), sc.width, 2), white); }   // 천천히 내려가는 밝은 주사선 한 줄
             GUI.color = Color.white;
             bool cur = Mathf.Repeat(Time.unscaledTime, 1f) < 0.55f;
             float x = sc.x + 6, w = sc.width - 12;

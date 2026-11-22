@@ -23,9 +23,15 @@ namespace SalvageRun.Orbit
             bool gold = sim.OfferGold;
             GUI.color = new Color(0.016f, 0.024f, 0.04f, 0.86f * k); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             if (gold && !reduceMotion)
-            {   // 관문 스테이지 — 은은한 금빛 빛줄기
-                var c = new Vector2(vw / 2, 270);
-                for (int i = 0; i < 18; i++) { float a = i * 20 + Time.unscaledTime * 6; var d = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)); Line(c + d * 40, c + d * 700, new Color(1f, 0.84f, 0.47f, 0.05f * k), 22); }
+            {   // 관문 스테이지 — 은은한 금빛 · 방사 빛줄 대신 가운데에서 좌우 가로 빛줄 셋 · 위아래 세로 빛줄 둘이 2.4초마다 뻗음 (11-22)
+                var c = new Vector2(vw / 2, 270); var gc = new Color(1f, 0.84f, 0.47f);
+                float rq = Mathf.Repeat(Time.unscaledTime / 2.4f, 1f), ra = 0.35f * k;
+                for (int j = -1; j <= 1; j++)
+                {
+                    float yy = c.y + j * 60, qq = rq - Mathf.Abs(j) * 0.06f, L = j == 0 ? 440 : 300;
+                    GRay(new Vector2(c.x - 40, yy), Vector2.left, L, gc, qq, ra); GRay(new Vector2(c.x + 40, yy), Vector2.right, L, gc, qq, ra);
+                }
+                GRay(new Vector2(c.x, c.y - 40), Vector2.up, 200, gc, rq - 0.1f, ra); GRay(new Vector2(c.x, c.y + 40), Vector2.down, 200, gc, rq - 0.1f, ra);
             }
             GUI.color = new Color(1, 1, 1, k);
             var tc = gold ? "#ffdf95" : "#bff4ff";

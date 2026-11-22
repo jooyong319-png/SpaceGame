@@ -215,9 +215,9 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < 3; i++)
             {
                 var dot = new Rect(dx0 + i * 26, top + 1, 7, 7); bool isDown = sim.GateIsDown(i) || Ls[i] == 0;
-                if (i == sel && alive) { GUI.color = Color.white; GUI.DrawTexture(new Rect(dot.x - 2, dot.y - 2, 11, 11), texDisc); }
-                GUI.color = Color.black; GUI.DrawTexture(new Rect(dot.x - 1, dot.y - 1, 9, 9), texDisc);
-                GUI.color = isDown ? new Color(0.4f, 0.4f, 0.44f) : SweepGame.GateCols[i]; GUI.DrawTexture(dot, texDisc); GUI.color = Color.white;
+                if (i == sel && alive) PixBox(new Rect(dot.x - 3, dot.y - 3, 13, 13), Color.white);   // 고른 관문 = 네모 테 (둥근 후광 대신 11-22)
+                GUI.color = Color.black; GUI.DrawTexture(new Rect(dot.x - 1, dot.y - 1, 9, 9), white);
+                GUI.color = isDown ? new Color(0.4f, 0.4f, 0.44f) : SweepGame.GateCols[i]; GUI.DrawTexture(dot, white); GUI.color = Color.white;
                 if (!isDown) Lbl(new Rect(dot.x - 9, top + 8, 26, 14), "<size=" + (9 + (b3Pop[i] > 0 ? 3 : 0)) + "><color=#e9e3d6>" + Ls[i] + "</color></size>", center);
             }
         }
