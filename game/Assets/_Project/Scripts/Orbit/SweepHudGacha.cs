@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit
         readonly HashSet<int> gResultShown = new HashSet<int>();
         bool GRewardPending { get { if (sim?.S.gear == null) return false; foreach (var it in sim.S.gear) if (it.id > gSeenMax && !gResultShown.Contains(it.id)) return true; foreach (var it in sim.S.gearInbox) if (it.id > gSeenMax && !gResultShown.Contains(it.id)) return true; return false; } }
         bool ChoiceUp => sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 && sim.R.over && flow >= 2 && !sim.M.careerOpen && !sim.M.won && gdItems == null && !GRewardPending && !BillUp && !OfferUp && !loanOpen && !newsOpen && !settingsOpen;
-        bool StarterMainVisible => starterMainUp && sim.S.hired && !hireOpen && openT < 0;
+        bool StarterMainVisible => starterMainUp && sim.S.hired && !hireOpen;
         public bool GearOverlayUp => sim != null && (gdItems != null || ChoiceUp || StarterMainVisible);
         int GMaxId() { int m = 0; foreach (var it in sim.S.gear) m = Mathf.Max(m, it.id); foreach (var it in sim.S.gearInbox) m = Mathf.Max(m, it.id); return m; }
         // 「화물 봉인 해제」 (11-22 GPT 설계) — 눌림 0.15 · 흔들림 ~0.55 · 틈 벌어짐 ~0.85 · 뒷면 올라옴 ~1.55 · 뒤집기 0.14 (영웅 · 전설은 직전 0.30 무지개 꺾쇠)

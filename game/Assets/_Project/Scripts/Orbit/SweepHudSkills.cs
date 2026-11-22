@@ -7,10 +7,10 @@ using CSt = SalvageRun.Orbit.Sim.SweepSim.CardSt;
 namespace SalvageRun.Orbit
 {
     // 🃏 정비소 스킬 창 (사장님 승인 시안 skills-ux.html 11-18)
-    //    맨 위 돈 + 6탭(지금 살 수 있는 수 점) · 왼쪽 현재 빌드 · 가운데 카드 격자 하나 (추천 1장 금테 → 살 수 있음 싼 순 → 돈 모자람 → 잠김) · 보유 줄 · 다른 행성에서 열림 줄
+    //    맨 위 돈 + 6탭(지금 살 수 있는 수 점) · 카드 격자 하나 (추천 1장 금테 → 살 수 있음 싼 순 → 돈 모자람 → 잠김) · 보유 줄 · 11-22 왼쪽 현재 빌드 · 다른 행성에서 열림 줄 없앰 (행성 잠금 카드는 안 보임)
     //    카드 한 번 누르면 바로 구매 (BuyTile 그대로 · 매핑은 Sim/SweepSim.Cards.cs) · 마우스 올리면 두 줄 툴팁
     //    키보드 (Tab 구역 · Q E · 1~6 탭 · 방향키 카드 · Enter 구매)
-    //    나눈 파일: 상태 · 글 = SweepHudSkillsText.cs · 왼쪽 빌드 = SweepHudSkillsBuild.cs · 가운데 카드 = SweepHudSkillsCards.cs · 아래 = SweepHudSkillsFooter.cs · 키보드 = SweepHudSkillsKeys.cs · 전체 스킬 = SweepHudSkillsAll.cs
+    //    나눈 파일: 상태 · 글 = SweepHudSkillsText.cs · 카드 = SweepHudSkillsCards.cs · 아래 = SweepHudSkillsFooter.cs · 키보드 = SweepHudSkillsKeys.cs · 전체 스킬 = SweepHudSkillsAll.cs
     public partial class SweepHud
     {
         // 색 — 시안 팔레트
@@ -48,7 +48,7 @@ namespace SalvageRun.Orbit
         readonly Dictionary<Card, Rect> skCardScr = new Dictionary<Card, Rect>();          // 화면 좌표 — 구매 연출
         readonly Dictionary<string, string> skWrapCache = new Dictionary<string, string>(), skFxCache = new Dictionary<string, string>();
         GUIStyle skL, skC, skR, skLM;
-        Rect skInvestR, skGridR, skRecR;
+        Rect skGridR, skRecR;
         public string TestSkillsSel;                                           // 에디터 시험용 — 이 노드(id)의 카드를 고른 채로
         public void TestSkillsReset() { skLastFrame = -9; skAllOpen = false; for (int t = 0; t < skScroll.Length; t++) { skScroll[t] = 0; skOrder[t] = null; } }   // 에디터 시험용 — 다시 들어온 셈
         public void TestSkillsGo(string id) { var c = SweepSim.CardOfNode(SweepSim.NodeAt(id)); if (c == null) return; SkGo(c); if (c.Multi && c.nodes[0] != SweepSim.NodeAt(id)) skChild = SweepSim.NodeAt(id); }   // 에디터 시험용
@@ -194,12 +194,10 @@ namespace SalvageRun.Orbit
             SkMoneyHead(new Rect(X0, 6, LW, 44));
             SkTabs(tabsR, modal);
             if (chip) BillChip(new Rect(MX + MW - BillChipW, 8, BillChipW, 40), modal);
-            var leftR = new Rect(X0, 58, LW, 488);
-            SkBuild(leftR);
-            SkMain(new Rect(MX, 58, MW, 488), modal);
+            SkMain(new Rect(X0, 58, W, 488), modal);                          // 11-22 왼쪽 현재 빌드 패널 없앰 → 격자가 창 폭 전체
             SkFooter(new Rect(X0, 556, W, 34), modal);
             tutTileK = skRecR.width > 0 ? 0 : -1; tutTile = skRecR;
-            tutFam = skInvestR; tutBayInfo = tabsR; tutBayPanel = skGridR;
+            tutBayInfo = tabsR; tutBayPanel = skGridR;
             if (skTipCard != null && !modal && !skAllOpen) SkTip(X0, W);
             if (!modal && !skAllOpen) { if (skPartTip != null) SkSmallTip(skPartTip, skPartTipR, X0); if (skTabTip != null) SkSmallTip(skTabTip, skTabTipR, X0); }
             if (skAllOpen) SkAll(modal);
@@ -207,7 +205,7 @@ namespace SalvageRun.Orbit
             if (skToastT > 0)
             {
                 skToastT -= UiDt * 0.5f;
-                SkToast(skToast, MX + MW / 2, 516, Mathf.Clamp01(skToastT / 0.3f));
+                SkToast(skToast, X0 + W / 2, 516, Mathf.Clamp01(skToastT / 0.3f));
             }
         }
 

@@ -26,12 +26,12 @@ namespace SalvageRun.Orbit
                 return;
             }
             var cur = sim.GearById(gearSel);
-            if (cur == null || !GInTab(cur, gearTab)) { cur = gList.Count > 0 ? gList[0] : null; if (cur == null) foreach (int s in gearTab == 0 ? new[] { 0 } : gearTab == 1 ? new[] { 1, 2, 3 } : new[] { gearTab + 2 }) if (sim.GearAt(s) != null) { cur = sim.GearAt(s); break; } gearSel = cur?.id ?? 0; }
+            if (cur == null) { cur = gList.Count > 0 ? gList[0] : sim.GearAt(0); gearSel = cur?.id ?? 0; }   // 한 페이지 — 탭 거르기 없음
             if (cur == null) { var er = new Rect(r.x, r.y + 22, r.width, 120); SkDash(er, new Color(0.2f, 0.26f, 0.36f)); Lbl(er, Col(GDim, Loc.T("장비 없음")), skC); return; }
             bool eq = GEquipped(cur); var cmp = GCounter(cur);
             string cap = eq ? Col(HGold, Loc.T("장착 중")) : cmp != null ? Col(GDim, Loc.T("비교")) + " " + Col(HInk, GName(cmp)) + " " + Col(RarHex(cmp.rarity), GPowNum(cmp)) : Col(GDim, Loc.T("빈 칸에 끼움"));
             Lbl(new Rect(r.x, r.y, r.width, 20), Fit(cap, 14, r.width, skL, 10), skL);
-            float cw = 306, ch = 382; var cr = new Rect(r.x + (r.width - cw) / 2, r.y + 24, cw, ch);
+            float cw = Mathf.Min(306, r.width), ch = Mathf.Round(cw * 382 / 306); var cr = new Rect(r.x + (r.width - cw) / 2, r.y + 24, cw, ch);
             if (gEquipSlot >= 0 && Time.unscaledTime - gEquipFlash < 0.5f && sim.GearAt(gEquipSlot) == cur) { float k = (Time.unscaledTime - gEquipFlash) / 0.5f; Frame(new Rect(cr.x - 4, cr.y - 4, cr.width + 8, cr.height + 8), new Color(1, 1, 1, 1 - k), 3); }
             GCard(cr, cur, cmp);
             if (!eq && cmp != null && cmp.enhance - 2 > cur.enhance)

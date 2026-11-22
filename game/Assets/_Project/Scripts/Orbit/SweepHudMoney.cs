@@ -567,7 +567,7 @@ namespace SalvageRun.Orbit
                 {
                     sim.SignHire();
                     hireOpen = false; hireSignT = -1; signPts.Clear(); game.Save();
-                    OpeningStart(quick);   // 🌱 오프닝 — 끝나면 사은품 · 윤 대리 대사 (OpeningEnd)
+                    DlgStart(quick ? "re2" : "pro2", quick);   // 11-22 트리 켜짐 연출 없앰 → 도장 뒤 바로 사은품 · 윤 대리 대사
                 }
             }
         }

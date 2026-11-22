@@ -120,7 +120,6 @@ namespace SalvageRun.Orbit
             lottoOpen = false; loanOpen = false; newsOpen = false;
             if (hireOpen) { hireOpen = false; hireSignT = -1; }
             if (tutId != null) TutSkip();
-            openT = -1;
             foreach (var f in new[] { "coach", "dlg:bay", "dlg:stock", "tour:done", "tour:bay", "dlg:fuel", "dlg:gate", "dlg:shop", "g:go1" }) if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f);
         }
 

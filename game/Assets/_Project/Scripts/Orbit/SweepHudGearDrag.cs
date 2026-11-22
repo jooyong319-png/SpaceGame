@@ -26,8 +26,8 @@ namespace SalvageRun.Orbit
             if (gDragId != 0)
             {
                 var it = sim.GearById(gDragId); if (it == null) { gDragId = 0; return; }
-                var r = new Rect(Mp.x - 40, Mp.y - 44, 80, 88);
-                GItemTile(r, it, false, false, null, false, true, 0.85f);
+                if (gearMode == 0) GItemCell(new Rect(Mp.x - 22, Mp.y - 22, 44, 44), it, false, false, false, true, 0.85f);   // 한 페이지 보관함 칸 크기 그대로
+                else GItemTile(new Rect(Mp.x - 40, Mp.y - 44, 80, 88), it, false, false, null, false, true, 0.85f);
             }
         }
         void GDrop(GearItem it, Vector2 mp)

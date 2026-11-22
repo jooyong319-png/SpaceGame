@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     // 장비 화면 — 정비고 스킬 창에서 「장비」로 들어온다 (사장님 승인 시안 gear-mock.html 11-20)
-    //    맨 위 돈 + 일곱 탭 (주포 · 보조 무기 · 부품 다섯) · 왼쪽 위 끼는 칸 · 아래 보관함 격자 · 오른쪽 카드 (낀 것과 비교 ▲▼) · 끼기 · 분해 · 잠금
+    //    맨 위 돈 · 한 페이지 (11-22 탭 없앰): 왼쪽 끼는 칸 아홉 · 가운데 보관함 칸 전부(스크롤 없음) · 오른쪽 카드 (낀 것과 비교 ▲▼) · 끼기 · 분해 · 잠금
     //    끌어다 놓기 (칸에 놓으면 끼기 · 보관함에 놓으면 빼기) · 새것 점 · 더 셈 ▲ · 정렬 단추 하나 · 튜토리얼 없음
     //    강화 · 돌파 · 재련 · 합성 = SweepHudGearForge.cs · 보급 상자 · 카드 깔기 · 얻는 순간 = SweepHudGacha.cs
     //    나눈 파일: 그림 = SweepHudGearArt.cs · 이름 · 숫자 = SweepHudGearInfo.cs · 카드 = SweepHudGearCard.cs · 보관함 칸 · 끼는 칸 = SweepHudGearTile.cs · 보관함 격자 = SweepHudGearInventory.cs · 끌어다 놓기 = SweepHudGearDrag.cs · 오른쪽 카드 · 단추 = SweepHudGearDetail.cs · 보관함 가득 · 분해 = SweepHudGearSalvage.cs
@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit
         const float GX = 14, GW = 932;
         const int GTitleSize = 17, GBodySize = 14, GSmallSize = 12;
         const float GGridGap = 10;
-        const float GListTile = 98, GWorkTile = 110, GCompactTile = 88;
+        const float GWorkTile = 110;
         const string GDim = "c5cede";
         bool GearWorkshop => sim.GearWorkshopOpen;
 
@@ -45,13 +45,11 @@ namespace SalvageRun.Orbit
             if (ev.type == EventType.Repaint) { double cash = sim.S.cash; skMoney += (cash - skMoney) * (1 - Mathf.Exp(-Time.unscaledDeltaTime * 9f)); if (System.Math.Abs(cash - skMoney) < 1) skMoney = cash; }
             if (gearMode == 6 && sim.S.gearInbox.Count == 0) gearMode = 0;
             if (!GearWorkshop && gearMode != 0) gearMode = 0;
-            float X0 = ox + GX, LW = 170, MX = X0 + LW + 14, MW = GW - LW - 14;
+            float X0 = ox + GX, LW = 170, MX = X0 + LW + 14;
             Shade(SkBg);
             SkMoneyHead(new Rect(X0, 6, LW, 44));
-            if (gearMode == 0) GTabs(new Rect(MX, 8, MW, 40), modal);
-            else
-            {   // 작업 화면 — 이름표 하나
-                string mt = "<size=17><b>" + Col(HInk, Loc.T(GModeKo[gearMode])) + "</b></size>"; float mw = skC.CalcSize(new GUIContent(mt)).x + 60;
+            {   // 이름표 하나 — 보관함은 「장비」 (일곱 탭 → 한 페이지 11-22)
+                string mt = "<size=17><b>" + Col(HInk, gearMode == 0 ? Loc.T("장비") : Loc.T(GModeKo[gearMode])) + "</b></size>"; float mw = skC.CalcSize(new GUIContent(mt)).x + 60;
                 var tr = new Rect(MX, 8, mw, 40); SkRect(tr, SkTile, SkLine, 1); SkFill(new Rect(tr.x, tr.yMax - 3, tr.width, 3), SkGold); Lbl(tr, mt, skC);
             }
             var body = new Rect(X0, 58, GW, 488);
@@ -80,21 +78,6 @@ namespace SalvageRun.Orbit
             if (te < 1.4f && gToast != null)
             {
                 SkToast(gToast, X0 + GW / 2, 512, Mathf.Clamp01((1.4f - te) / 0.3f));
-            }
-        }
-        void GTabs(Rect r, bool modal)
-        {
-            float gap = 6, w = (r.width - gap * 6) / 7;
-            for (int t = 0; t < 7; t++)
-            {
-                var b = new Rect(r.x + t * (w + gap), r.y, w, r.height); bool act = t == gearTab, hov = !modal && b.Contains(Mp);
-                SkRect(b, act ? SkTile : SkPanel, SkLine, 1); SkFill(new Rect(b.x, b.yMax - 3, b.width, 3), act ? SkGold : SkLine);
-                int nn = GearNewIn(t); string nm = Col(act || hov ? HInk : "a9b4c6", GTabName(t));
-                float bw = nn > 0 ? Mathf.Max(18, SkW(nn.ToString(), 12, true) + 10) : 0;
-                string fn = Fit(nm, 15, b.width - 12 - (bw > 0 ? bw + 5 : 0), skL, 10); float nw = skL.CalcSize(new GUIContent(fn)).x, x = b.x + (b.width - nw - (bw > 0 ? bw + 5 : 0)) / 2;
-                Lbl(new Rect(x, b.y, nw + 4, b.height - 2), fn, skLM);
-                if (bw > 0) { var br = new Rect(x + nw + 5, b.center.y - 10, bw, 18); SkFill(br, SkGold); Lbl(br, "<size=12><b>" + Col(HDark, nn.ToString()) + "</b></size>", skC); }
-                if (!modal && Bt(b, GUIContent.none, GUIStyle.none) && t != gearTab) { gearTab = t; gearSel = 0; gearMulti = false; gearMarks.Clear(); OrbitSfx.Play("tick", 0.45f); }
             }
         }
         void GFooter(Rect r, bool modal)
@@ -153,6 +136,6 @@ namespace SalvageRun.Orbit
             return false;
         }
         public void TestGear(int mode, int tab, int sel) { flow = 3; gearOpen = true; gearMode = mode; gearTab = tab; gearSel = sel; gearMulti = false; gearMarks.Clear(); gfxKind = null; rfPhase = 0; rfLine = -1; fuseIds.Clear(); gdItems = null; skMoney = sim.S.cash; gSeenMax = GMaxId(); }   // 에디터 캡처용
-        public void TestGearMulti(int n) { gearMulti = true; gearMarks.Clear(); GListFor(gearTab); foreach (var it in gList) { if (gearMarks.Count >= n) break; if (!it.locked) gearMarks.Add(it.id); } }   // 에디터 캡처용
+        public void TestGearMulti(int n) { gearMulti = true; gearMarks.Clear(); GListFor(-1); foreach (var it in gList) { if (gearMarks.Count >= n) break; if (!it.locked) gearMarks.Add(it.id); } }   // 에디터 캡처용
     }
 }

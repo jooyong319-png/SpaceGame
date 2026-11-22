@@ -5,26 +5,25 @@ using CSt = SalvageRun.Orbit.Sim.SweepSim.CardSt;
 
 namespace SalvageRun.Orbit
 {
-    // 🃏 스킬 창 가운데 — 카드 격자 · 카드 한 장 · 툴팁 · 보유 줄 · 다음 행성
+    // 🃏 스킬 창 가운데 — 카드 격자 · 카드 한 장 · 툴팁 · 보유 줄
     public partial class SweepHud
     {
-        // ───────────────────────── 가운데 — 카드 격자 · 보유 · 다음 행성
+        // ───────────────────────── 가운데 — 카드 격자 · 보유 (11-22 「다른 행성에서 열림」 줄 없앰)
         void SkMain(Rect r, bool modal)
         {
             SkLists(skTab);
-            bool hasNext = skNextBuf.Count > 0, hasOwn = skOwnBuf.Count > 0;
-            float nextH = hasNext ? 134 : 0, ownH = hasOwn ? 32 : 0;
-            var gridR = new Rect(r.x, r.y, r.width, r.height - nextH - ownH);
+            bool hasOwn = skOwnBuf.Count > 0; float ownH = hasOwn ? 32 : 0;
+            var gridR = new Rect(r.x, r.y, r.width, r.height - ownH);
             SkGrid(gridR, modal);
             if (hasOwn) SkOwned(new Rect(r.x, gridR.yMax + 2, r.width, 28));
-            if (hasNext) SkNext(new Rect(r.x, r.yMax - 130, r.width, 130));
         }
         const float SkTop = 14;   // 격자 위 여백 — 추천 띠가 걸친다
         void SkGrid(Rect r, bool modal)
         {
             var ev = Event.current; skGridR = r; skRecR = default;
-            const int cols = 4; float pad = 6, gap = 12, sbw = 6;
-            float ch = Mathf.Clamp(Mathf.Floor((r.height - SkTop - gap - 8) / 2), 136, 156);   // 11-22 첫 화면에 두 줄이 가격 단추까지 다 들게 (보유 · 다음 행성 줄이 같이 있으면 격자가 낮다)
+            const int cols = 5; float pad = 6, gap = 12, sbw = 6;                // 11-22 왼쪽 빌드 패널 없앰 → 5열 (카드 한 장 폭은 4열 때와 같다)
+            int rowsFit = skGridBuf.Count > cols * 2 ? 3 : 2;                     // 세 줄 넘게 있으면 첫 화면에 세 줄이 가격 단추까지 다 들게
+            float ch = Mathf.Clamp(Mathf.Floor((r.height - SkTop - gap * (rowsFit - 1) - 8) / rowsFit), 136, 156);
             skCardH = ch;
             float cw = Mathf.Floor((r.width - sbw - 4 - pad * 2 - gap * (cols - 1)) / cols);
             var list = skGridBuf;
@@ -221,28 +220,6 @@ namespace SalvageRun.Orbit
                 SkIcon(new Rect(cr.x + 5, cr.center.y - 8, 16, 16), c, -1, SkTabCol(c.tab), 0.8f);
                 Lbl(new Rect(cr.x + 26, cr.y, cw - 26, cr.height), Col("a9b4c6", nm), skLM);
                 x += cw + 6; shownN++;
-            }
-        }
-        /// <summary>다른 행성에서 열림 (카드마다 행성이 다르다) — 최대 3장 (이름 · 효과 · 이유) · 더 있으면 「외 N장」</summary>
-        void SkNext(Rect r)
-        {
-            SkFill(new Rect(r.x + 6, r.y, r.width - 16, 1), SkLine);
-            string t = "<b>" + Col(HInk, Loc.T("다른 행성에서 열림")) + "</b>" + (skNextBuf.Count > 3 ? "   " + Col(HDim, string.Format(Loc.T("{0}장"), skNextBuf.Count)) : "");   // 11-22 「… 열림 외 2장」 어색 → 전체 장 수
-            Lbl(new Rect(r.x + 6, r.y + 6, r.width, 20), t, skL);
-            float gap = 12, bw = (r.width - 16 - gap * 2) / 3, by = r.y + 28, bh = 100;
-            for (int i = 0; i < Mathf.Min(3, skNextBuf.Count); i++)
-            {
-                var c = skNextBuf[i]; var (st, n) = SkState(c);
-                var b = new Rect(r.x + 6 + i * (bw + gap), by, bw, bh);
-                SkFill(b, new Color(SkPanel.r, SkPanel.g, SkPanel.b, 0.8f)); SkDash(b, new Color(0.24f, 0.31f, 0.43f));
-                SkIcon(new Rect(b.x + 10, b.y + 10, 30, 30), c, n, SkLine, 0.55f);
-                float tx = b.x + 50, tw = b.xMax - tx - 8;
-                Lbl(new Rect(tx, b.y + 3, tw + 4, 25), Fit("<b>" + Col(HInk, SkTitle(c)) + "</b>", 15, tw, skL, 12), skL);
-                string fx = SkFxBody(c, n, tw, 2);
-                Lbl(new Rect(tx, b.y + 28, tw + 4, 43), Col(HDim, fx), skL);
-                string why = SkWhy(c, st, n);
-                Padlock(new Vector2(tx + 1, b.yMax - 16), 1.2f, SkAmber);
-                Lbl(new Rect(tx + 15, b.yMax - 24, tw - 11, 24), Fit(Col(HAmber, why), 14, tw - 15, skL, 12), skL);
             }
         }
         void SkGo(Card c)

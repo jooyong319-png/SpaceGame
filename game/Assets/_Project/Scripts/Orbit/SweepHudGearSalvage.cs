@@ -16,12 +16,11 @@ namespace SalvageRun.Orbit
             SkRect(wb, full ? new Color(0.114f, 0.102f, 0.078f) : SkPanel, full ? new Color(0.48f, 0.35f, 0.14f) : SkLine, 1);
             Lbl(new Rect(wb.x + 16, wb.y, 300, wb.height), "<size=18><b>" + Col(full ? HAmber : HInk, full ? Loc.T("보관함 가득") : Loc.T("보관함")) + "</b></size>", skLM);
             Lbl(new Rect(wb.x, wb.y, wb.width - 16, wb.height), "<size=20><b>" + Col(full ? HAmber : HInk, sim.GearStoredCount + " / " + SweepSim.GearCapacity) + "</b></size>", new GUIStyle(skLM) { alignment = TextAnchor.MiddleRight });
-            gList.Clear(); var all = sim.GearInventorySorted(); all.Sort((a, b) => { int n = a.rarity.CompareTo(b.rarity); return n != 0 ? n : sim.GearScore(a).CompareTo(sim.GearScore(b)); }); gList.AddRange(all);
+            gList.Clear(); var all = sim.GearInventorySorted(); all.Sort((a, b) => { int n = a.rarity.CompareTo(b.rarity); return n != 0 ? n : sim.GearScore(a).CompareTo(sim.GearScore(b)); }); foreach (var it in all) if (!GEquipped(it)) gList.Add(it);   // 낀 장비는 보관함 칸이 아님 — 100 / 100 과 칸 수를 맞춤 (11-22 한 페이지)
             var gr = new Rect(body.x, wb.yMax + 10, lw, body.yMax - wb.yMax - 10); gGridR = gr;
-            GGrid(gr, gList, 6, GCompactTile, modal, 7, (it, cr) =>
-            {
-                bool eqd = GEquipped(it), dim = it.locked || eqd, mark = gearMarks.Contains(it.id);
-                GItemTile(cr, it, false, dim, eqd ? Loc.T("장착") : it.locked ? Loc.T("잠금") : null, mark, true);
+            GGridFit(gr, gList, SweepSim.GearCapacity, 10, modal, (it, cr) =>
+            {   // 한 페이지 — 보관함 칸 전부 (11-22)
+                GItemCell(cr, it, false, it.locked, gearMarks.Contains(it.id), true);
             });
             // 오른쪽 — 기다리는 새 장비
             var nw = inbox > 0 ? sim.S.gearInbox[0] : null;

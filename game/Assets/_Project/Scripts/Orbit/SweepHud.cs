@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit
         public SweepGame game;
         SweepSim sim => game.sim;
 
-        const float RefH = 600f;
+        public static float RefH = 600f;   // 📐 가상 화면 세로 — 실제 화면 높이에 맞춰 늘린다 (촬영 UX_REFH 로 바꿔 볼 수 있다)
         public const float MinAspect = 16f / 9f;                               // 📐 이보다 좁은 화면은 이 폭(1067)이 다 들어가게 — 960 판 + 양옆 탭 자리 (SweepGame.NarrowK 와 같이)
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
@@ -74,7 +74,6 @@ namespace SalvageRun.Orbit
             if(sim.S.offer.Count>0 || sim.S.salvageTickets>0) { sim.OpenSalvage();GoFlow(3);return; }
             if(ModalUp) return;
             if(sim.S.runs>0 && sim.M.company<=1 && !sim.M.flags.Contains("dlg:bay")) { GoFlow(3);return; }
-            if (openT >= 0) return;                                            // 🌱 오프닝 중엔 출동 안 함
             if (sim.M.company == 1 && sim.S.runs == 0 && sim.S.gear.Count == 1 && sim.GearMain?.rarity == 0 && !sim.M.flags.Contains("gear:starter")) { starterMainUp = true; return; }
             if (sim.S.endFail) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // ∞ 유지비를 못 냈다 — 파산으로 새 회사
             if (sim.S.overdue && !sim.M.cleanReady) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // 납부일 — 갚기 · 대출 · 파산 중 하나를 먼저
@@ -186,7 +185,7 @@ namespace SalvageRun.Orbit
             else if (sim.R.over)
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
-                GUI.enabled = !loanOpen && !lottoOpen && !newsOpen && !settingsOpen && !hireOpen && openT < 0 && !OfferUp && !BillUp && !GearOverlayUp;             // 모달 뒤 버튼 막음 (뉴스 닫기가 뒤 전광판에 먹히지 않게)
+                GUI.enabled = !loanOpen && !lottoOpen && !newsOpen && !settingsOpen && !hireOpen && !OfferUp && !BillUp && !GearOverlayUp;             // 모달 뒤 버튼 막음 (뉴스 닫기가 뒤 전광판에 먹히지 않게)
                 if (flow == 1) FlowResult(); else Strip();   // 🪟 결산은 창틀 그대로 + 어두운 막 · 정비고 ← 조종실 → 가게 (좌우로 밀린다)
                 GUI.enabled = true;
                 if (billOpen && !loanOpen) BillWin();                             // 🧾 할부 납부 창 (SweepHudBills.cs)
@@ -202,7 +201,7 @@ namespace SalvageRun.Orbit
             if (newsOpen) News();
             RepayOverlay();
             PayHoldBar();
-            BuyFxDraw(); Opening();                                               // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든) · 💸 빚 갚기 연출
+            BuyFxDraw();                                                          // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든) · 💸 빚 갚기 연출
             if (!sim.M.won && sim.R.over && !(flow == 2 || (flow == 3 && monTex != null))) Ticker();   // 정비고는 모니터 테 안 — 머리의 궤도일보 단추로 · 출동 중엔 계기판 위라 안 그림 · 조종실엔 궤도일보 모니터가 있다
             ActCard();
             GuideBar();

@@ -15,30 +15,34 @@ namespace SalvageRun.Orbit
             if (gearSort == 1) src.Sort((a, b) => { int n = b.rarity.CompareTo(a.rarity); if (n != 0) return n; n = sim.GearScore(b).CompareTo(sim.GearScore(a)); return n != 0 ? n : b.level.CompareTo(a.level); });
             foreach (var it in src) if ((tab < 0 || GInTab(it, tab)) && !GEquipped(it)) gList.Add(it);
         }
+        /// <summary>보관함 한 페이지 (11-22 사장님 「인벤토리처럼 1페이지로」) — 왼쪽 낀 칸 아홉 · 가운데 보관함 칸 전부(최대 칸 수 그대로 · 스크롤 없음) · 오른쪽 카드</summary>
         void GInventory(Rect body, bool modal)
         {
-            var ev = Event.current;
-            float lw = 580, rx = body.x + 596, rw = body.xMax - rx;
-            GListFor(gearTab);
-            // 칸
-            float y = body.y;
-            int[] slots = gearTab == 0 ? new[] { 0 } : gearTab == 1 ? new[] { 1, 2, 3 } : new[] { gearTab + 2 };
-            string sl = gearTab == 1 ? Loc.T("보조 무기 칸") + " " + Col(HInk, sim.OwnedWeapons + "/" + sim.WeaponMax) : GTabName(gearTab) + " " + Loc.T("칸");
-            Lbl(new Rect(body.x + 2, y, lw, 20), "<size=14>" + Col(GDim, sl) + "</size>", skL); y += 22;
+            float sw = 176, cw = 292, gx = body.x + sw + 14, gw = body.width - sw - cw - 28, rx = body.xMax - cw;
+            GListFor(-1);
             for (int i = 0; i < 9; i++) gSlotR[i] = default;
-            if (slots.Length == 1) { GSlotCell(new Rect(body.x, y, lw, 108), slots[0], true); y += 108; }
-            else { float sw = (lw - 24) / 3; for (int i = 0; i < 3; i++) GSlotCell(new Rect(body.x + i * (sw + 12), y, sw, 88), slots[i], false); y += 88; }
-            y += 12;
+            // 낀 칸 — 주포 · 보조 셋 · 부품 다섯을 한 줄로
+            float y = body.y;
+            void Head(string t) { Lbl(new Rect(body.x + 2, y, sw, 18), "<size=12>" + Col(GDim, t) + "</size>", skL); y += 18; }
+            Head(GTabName(0)); GSlotRow(new Rect(body.x, y, sw, 54), 0); y += 54 + 8;
+            Head(Loc.T("보조 무기 칸") + " " + Col(HInk, sim.OwnedWeapons + "/" + sim.WeaponMax));
+            for (int s = 1; s <= 3; s++) { GSlotRow(new Rect(body.x, y, sw, 40), s); y += 44; }
+            y += 4; Head(Loc.T("부품"));
+            for (int s = 4; s <= 8; s++) { GSlotRow(new Rect(body.x, y, sw, 40), s); y += 44; }
+            SkFill(new Rect(gx - 8, body.y, 1, body.height), SkLine);
             // 보관함 머리
+            y = body.y;
             string ct = "<size=15><b>" + Col(HInk, Loc.T("보관함")) + "</b></size>  <size=13>" + Col(GDim, sim.GearStoredCount + " / " + SweepSim.GearCapacity) + "</size>";
-            Lbl(new Rect(body.x + 2, y, 260, 24), ct, skLM);
+            float ctw = skL.CalcSize(new GUIContent(ct)).x;
+            Lbl(new Rect(gx + 2, y, ctw + 8, 24), ct, skLM);
+            float headR = gx + 4 + ctw + 12;
             if (sim.S.gearInbox.Count > 0 && GearWorkshop)
             {
                 string it = Col(HAmber, string.Format(Loc.T("대기 {0}"), sim.S.gearInbox.Count) + " ▸"); float iw = skL.CalcSize(new GUIContent(it)).x + 16;
-                var ib = new Rect(body.x + 4 + skL.CalcSize(new GUIContent(ct)).x + 12, y + 1, iw, 22); SkRect(ib, new Color(0.18f, 0.13f, 0.06f), SkAmber, 1); Lbl(ib, it, skC);
+                var ib = new Rect(headR, y + 1, iw, 22); SkRect(ib, new Color(0.18f, 0.13f, 0.06f), SkAmber, 1); Lbl(ib, it, skC); headR += iw + 8;
                 if (!modal && Bt(ib, GUIContent.none, GUIStyle.none)) GSetMode(6);
             }
-            float bx = body.x + lw;
+            float bx = gx + gw;
             bool Mini(string t, bool on)
             {
                 float w = skC.CalcSize(new GUIContent("<size=13>" + t + "</size>")).x + 20; bx -= w; var b = new Rect(bx, y, w, 24); bx -= 8;
@@ -49,29 +53,27 @@ namespace SalvageRun.Orbit
             }
             if (GearWorkshop && Mini(gearMulti ? Loc.T("선택 끝") : Loc.T("여러 개 분해"), gearMulti)) { gearMulti = !gearMulti; gearMarks.Clear(); OrbitSfx.Play("tick", 0.45f); }
             if (Mini(gearSort == 0 ? Loc.T("새것순") : Loc.T("등급순"), false)) { gearSort = 1 - gearSort; OrbitSfx.Play("tick", 0.45f); }
-            if (!gearMulti)
-            {   // 범례 한 줄 — 칸의 ▲ · 점 뜻 (정지 화면에서 안 보였다 · 검토 gear-10 3차 11-22) · 목록에 표시가 있을 때만 · 머리 빈 곳에 들어갈 때만
-                bool anyUp = false, anyNew = false;
-                foreach (var it in gList) { if (!anyUp && sim.GearUpgradeOver(it) > 1e-4) anyUp = true; if (!anyNew && it.isNew) anyNew = true; if (anyUp && anyNew) break; }
-                if (anyUp || anyNew)
-                {
-                    string lg = "<size=12>" + (anyUp ? Col(UpHex.TrimStart('#'), "▲") + " " + Col(HInk, Loc.T("더 셈")) : "") + (anyUp && anyNew ? Col(GDim, "  ·  ") : "") + (anyNew ? Col(HGold, "●") + " " + Col(HInk, Loc.T("새 장비")) : "") + "</size>";
-                    float lgw = skL.CalcSize(new GUIContent(lg)).x + 4, lgx = bx - lgw;
-                    float headR = body.x + 4 + skL.CalcSize(new GUIContent(ct)).x + 12 + (sim.S.gearInbox.Count > 0 && GearWorkshop ? skL.CalcSize(new GUIContent(Col(HAmber, string.Format(Loc.T("대기 {0}"), sim.S.gearInbox.Count) + " ▸"))).x + 16 + 8 : 0);
-                    if (lgx >= headR) Lbl(new Rect(lgx, y, lgw, 24), lg, skLM);
-                }
-            }
             y += 32;
-            // 격자
-            var gr = new Rect(body.x, y, lw, body.yMax - y); gGridR = gr;
-            GGrid(gr, gList, 5, GListTile, modal, gearTab, (it, cr) =>
+            // 격자 — 최대 칸 수가 한 번에 (빈 칸도 그림)
+            var gr = new Rect(gx, y, gw, body.yMax - y - 22);
+            gr = gGridR = GGridFit(gr, gList, SweepSim.GearCapacity, 10, modal, (it, cr) =>
             {
                 bool sel = !gearMulti && it.id == gearSel, dim = gearMulti && it.locked, mark = gearMulti && gearMarks.Contains(it.id);
-                GItemTile(cr, it, sel, dim, it.locked ? Loc.T("잠금") : null, mark);
+                GItemCell(cr, it, sel, dim, mark);
             });
+            if (!gearMulti)
+            {   // 범례 한 줄 — 칸의 ▲ · 점 뜻 · 목록에 표시가 있을 때만 (격자 아래)
+                bool anyUp = false, anyNew = false;
+                foreach (var it in gList) { if (!anyUp && sim.GearUpgradeOver(it) > 1e-4) anyUp = true; if (!anyNew && it.isNew) anyNew = true; if (anyUp && anyNew) break; }
+                string lg = "";
+                void Add(string t) { lg += (lg.Length > 0 ? Col(GDim, "  ·  ") : "") + t; }
+                if (anyUp) Add(Col(UpHex.TrimStart('#'), "▲") + " " + Col(HInk, Loc.T("더 셈")));
+                if (anyNew) Add(Col(HGold, "●") + " " + Col(HInk, Loc.T("새 장비")));
+                if (lg.Length > 0) Lbl(new Rect(gx + 2, gr.yMax + 4, gw, 18), Fit(lg, 12, gw - 4, skL, 9), skL);
+            }
             if (gDragId != 0 && GEquipped(sim.GearById(gDragId)) && gr.Contains(Mp)) { var dc = new Color(SkGold.r, SkGold.g, SkGold.b, 0.6f); var dr = new Rect(gr.x - 2, gr.y - 2, gr.width + 4, gr.height + 4); Frame(dr, dc, 1); Brackets(dr, new Color(SkGold.r, SkGold.g, SkGold.b, 0.9f), 12, 1); }   // 빼서 놓는 자리 — 1px + 꺾쇠 (11-22)
             // 오른쪽 — 카드
-            GDetail(new Rect(rx, body.y, rw, body.height), modal);
+            GDetail(new Rect(rx, body.y, cw, body.height), modal);
         }
         // ───────────────────────── 마우스 올린 칸 이름표 · 잘린 이름 전체 · ▲(낀 것보다 셈) · 점(새 장비) 뜻 (11-22 검토: 아이콘 뜻 · 「High-Output…」 잘림)
         GearItem gTipIt; Rect gTipR; int gTipId; float gTipT0;
@@ -82,15 +84,37 @@ namespace SalvageRun.Orbit
             float now = Time.unscaledTime; if (it.id != gTipId) { gTipId = it.id; gTipT0 = now; }
             if (now - gTipT0 < 0.35f) return;
             string name = GName(it);
-            bool cut = skC.CalcSize(new GUIContent("<size=10>" + name + "</size>")).x > gTipR.width - 6;
+            bool cell = gTipR.height < 64, cut = cell || skC.CalcSize(new GUIContent("<size=10>" + name + "</size>")).x > gTipR.width - 6;   // 작은 칸(한 페이지 보관함)은 이름 · 숫자가 칸에 없어 늘 보임
             bool inv = gearMode == 0 && !gearMulti, up = inv && sim.GearUpgradeOver(it) > 1e-4, nw = inv && it.isNew;
             if (!cut && !up && !nw) return;
-            string t = "<size=13><b>" + Col(HInk, name) + "</b>" + (up ? "   " + Col(UpHex.TrimStart('#'), "▲ " + Loc.T("더 셈")) : "") + (nw ? "   " + Col(HGold, "● " + Loc.T("새 장비")) : "") + "</size>";
+            string t = "<size=13><b>" + Col(HInk, name) + "</b>" + (cell ? "   " + Col(RarHex(it.rarity), GRar(it.rarity)) + " " + Col(GDim, GPowLabel(it)) + " " + "<b>" + Col(RarHex(it.rarity), GPowNum(it)) + "</b>" + (it.enhance > 0 ? " " + Col(HGold, "+" + it.enhance) : "") : "") + (up ? "   " + Col(UpHex.TrimStart('#'), "▲ " + Loc.T("더 셈")) : "") + (nw ? "   " + Col(HGold, "● " + Loc.T("새 장비")) : "") + "</size>";
             float w = skL.CalcSize(new GUIContent(t)).x + 20, h = 26;
             float x = Mathf.Clamp(gTipR.center.x - w / 2, ox + 4, ox + 956 - w), y = gTipR.y - h - 4; if (y < 52) y = gTipR.yMax + 4;
             var r = new Rect(x, y, w, h);
             SkFill(r, new Color(0.02f, 0.03f, 0.06f, 0.96f)); Frame(r, SkLine, 1);
             Lbl(new Rect(r.x + 10, r.y, w - 16, h), t, skLM);
+        }
+        /// <summary>한 페이지 격자 — 칸 수(cap · 넘치면 목록 수)가 다 들어가게 칸 크기를 맞춤 · 스크롤 없음 · cols 0 = 가장 큰 칸이 되는 열 수 · 쓴 영역을 돌려줌</summary>
+        Rect GGridFit(Rect gr, List<GearItem> list, int cap, int cols, bool modal, System.Action<GearItem, Rect> draw)
+        {
+            var ev = Event.current; const float gap = 4, maxS = 56;
+            int n = Mathf.Max(1, list.Count, cap);
+            float Side(int c) { int rw = Mathf.CeilToInt(n / (float)c); return Mathf.Floor(Mathf.Min((gr.width - gap * (c - 1)) / c, (gr.height - gap * (rw - 1)) / rw, maxS)); }
+            if (cols <= 0) { cols = 6; for (int c = 7; c <= 20; c++) if (Side(c) > Side(cols)) cols = c; }
+            int rows = Mathf.CeilToInt(n / (float)cols);
+            float th = Side(cols), tw = Mathf.Min(Mathf.Floor((gr.width - gap * (cols - 1)) / cols), Mathf.Floor(th * 1.12f));
+            var used = new Rect(gr.x, gr.y, cols * tw + gap * (cols - 1), rows * th + gap * (rows - 1));
+            GearItem hovIt = null; Rect hovR = default;
+            for (int i = 0; i < n; i++)
+            {
+                var cr = new Rect(used.x + (i % cols) * (tw + gap), used.y + (i / cols) * (th + gap), tw, th);
+                if (i >= list.Count) { if (i < cap) { SkFill(cr, new Color(0.05f, 0.07f, 0.11f, 0.55f)); Frame(cr, new Color(0.16f, 0.21f, 0.3f, 0.7f), 1); } continue; }
+                var it = list[i]; draw(it, cr);
+                if (cr.Contains(Mp)) { hovIt = it; hovR = cr; }
+                if (!modal && Et == EventType.MouseDown && ev.button == 0 && cr.Contains(Mp)) { gDownId = it.id; gDownPos = Mp; gDownSlot = false; ev.Use(); }
+            }
+            if (hovIt != null && !modal && gDragId == 0) { gTipIt = hovIt; gTipR = hovR; }
+            return used;
         }
         /// <summary>격자 공용 — 스크롤 · 칸 누르기(GTileClick) · 끌기 시작. draw 로 칸을 그린다</summary>
         void GGrid(Rect gr, List<GearItem> list, int cols, float th, bool modal, int scrollKey, System.Action<GearItem, Rect> draw, int capShow = 0)

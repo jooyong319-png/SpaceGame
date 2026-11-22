@@ -90,7 +90,6 @@ namespace SalvageRun.Orbit
             for (int s = 1; s <= sim.WeaponMax; s++) { double sc = sim.GearScore(sim.GearAt(s)); if (sc < low) { low = sc; best = s; } }
             return best;
         }
-        int GearNewIn(int t) { int n = 0; foreach (var it in sim.S.gear) if (it.isNew && GInTab(it, t)) n++; return n; }
         void GToast(string s) { gToast = s; gToastT = Time.unscaledTime; OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); }
         void GFlyMoney(double v, Vector2 from) { if (v >= 1) gFly.Add(("+" + KNum.ShortDec(v), from, Time.unscaledTime)); }
         void GSave() { try { game.Save(); } catch (System.Exception ex) { Debug.LogWarning("Gear save failed: " + ex); GToast(Loc.T("저장 실패")); } }

@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
     {
         class TutStep { public string who; public Func<string> text; public Func<Rect> hole, hole2; public Action enter; public string face; public bool scare; }
         string tutId; int tutStep; List<TutStep> tutSteps;
-        Rect tutBayPanel, tutBayInfo, tutTile, tutFam; int tutTileK = -1;
+        Rect tutBayPanel, tutBayInfo, tutTile; int tutTileK = -1;
 
         Rect TabRect(bool right) { float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4); return new Rect(x, 170, w, 260); }
 
@@ -21,7 +21,6 @@ namespace SalvageRun.Orbit
             tutId = id; tutStep = 0; tutSteps = new List<TutStep>();
             tutSteps.Add(new TutStep { who = "go", hole = () => tutTileK >= 0 ? tutTile : tutBayPanel,
                 text = () => Loc.T("금테 추천 카드를 누르면 바로 산다.") });
-            tutSteps.Add(new TutStep { who = "go", hole = () => tutFam, text = () => Loc.T("투자 가능액은 할부 몫을 남긴 돈이다.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => tutBayInfo, text = () => Loc.T("먼 행성에 닿을수록 탭과 카드가 열린다.") });
             tutSteps.Add(new TutStep { who = "go", hole = () => TabRect(true), text = () => Loc.T("다 봤으면 오른쪽 탭으로 나가면 된다.") });
             tutSteps[0].enter?.Invoke();

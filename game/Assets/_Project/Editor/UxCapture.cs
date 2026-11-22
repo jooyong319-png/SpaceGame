@@ -525,6 +525,7 @@ namespace SalvageRun.EditorTools
             try
             {
                 double wait = 0.5; var s = g.sim; var h = g.hud;
+                { var rh = Environment.GetEnvironmentVariable("UX_REFH"); if (!string.IsNullOrEmpty(rh)) SweepHud.RefH = float.Parse(rh, System.Globalization.CultureInfo.InvariantCulture); }   // 📐 UI 크기 비교 촬영
                 if (SessionState.GetString(SubKey, "shots").StartsWith("laser"))
                 {
                     if (!LaserTour(g, ref wait)) { File.WriteAllText(Path.Combine(Output, "complete.txt"), log + "Ux capture done. Save disabled.\n"); Finish(0); return; }
