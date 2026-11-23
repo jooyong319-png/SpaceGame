@@ -7,11 +7,11 @@ namespace SalvageRun.Orbit.Sim
     {
         // 🎆 분열탄선 — 무기고 분열탄을 매번 쏜다. 포탄이 떨어져 터지고 파편 넷 (분열탄 줄이 그대로 세게 한다 · 09-27)
         public static double ClusGap = 0.45, ClusK = 0.8, ClusFragK = 0.5, ClusGateK = 1.0;
-        public int ClusN => 4 + Lv("c_rad") / 3 + (Lv("w_clus_u") >= 1 ? 2 : 0) + We("clus") + (Ship == 6 ? (int)GearCurrentLine("shots") : 0);
+        public int ClusN => 4 + GearMainLevel / 3 + (Lv("w_clus_u") >= 1 ? 2 : 0) + We("clus") + (Ship == 6 ? (int)GearCurrentLine("shots") : 0);
         void ClusShot()
         {
             var r = R; int u = Lv("w_clus_u"); bool awk = Awk("clus"); double xk = (Lv("w_clus_x") > 0 ? 2 : 1) * clickMul * awkPow;
-            double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
+            double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * GearMainLevel) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk, det = true });   // 🔗 det — 닿은 기뢰도 터진다
             int n = ClusN;

@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public static double[] GearFormK = { 2, 1, 0.7, 1, 0.5, 0.3 };   // 11-20 주포 장비 종류별 위력 (작살 · 전격 · 미사일 · 서리 · 분열 · 레이저) · 미사일과 분열의 후반 파산율 보정
-        public static double GearPriceK = 1, GearLevelK = 0.08, GearEnhanceK = 0.06;   // 11-20 장비 돈 · 위력 손잡이 (봇 측정용)
+        public static double GearPriceK = 1, GearLevelK = 0.65, GearEnhanceK = 0.18;   // 주포를 포함한 장비 레벨과 강화의 즉시 위력 · 임시값
         public static int GearDropMax = 3, GearRunBase = 1; public static double GearGateDrop = 0.5, GearVaultDrop = 0.02;   // 11-23 판 드롭 = 끝낼 때 GearRunBase 개 보장 + 관문 격파 · 금고 위성이 확률로 더 (합쳐 GearDropMax 개까지) · 임시값
         public static int GearLegendFrom = 11;   // 11-20 무작위 등급(상자 · 보상 · 드롭)에서 전설은 최전선 행성 순위가 이만큼 된 뒤부터 (전엔 천장 게이지만 쌓임 · 후반 도파민)
         public static double GearHeroP = 0.045, GearLegendP = 0.005, GearRareP = 0.23;   // 11-20 상자 기본 확률 영웅 · 전설 · 희귀
@@ -67,6 +67,7 @@ namespace SalvageRun.Orbit.Sim
         public GearItem GearAt(int slot) => S.gearEquipped != null && slot >= 0 && slot < S.gearEquipped.Length ? GearById(S.gearEquipped[slot]) : null;
         public int GearStoredCount { get { int n = 0; foreach (var item in S.gear) if (Array.IndexOf(S.gearEquipped, item.id) < 0) n++; return n; } }
         public GearItem GearMain => GearAt(0);
+        public int GearMainLevel => GearMain?.level ?? 0;   // 주포의 투사체 수와 폭발 범위도 장착 장비 레벨에서 얻는다 · 임시값
         public bool GearWorkshopOpen => ZoneOpen >= 2;
         public GearItem GearSub(int weapon)
         {
@@ -88,30 +89,9 @@ namespace SalvageRun.Orbit.Sim
         public static string GearSpecialText(int kind) => GearHasSpecial(kind) ? Loc.T(GearSpecial[kind][1]) : "";
         /// <summary>전설 주포를 이 강화까지 올리면 붙는 한 줄 (각성 효과 ×2)</summary>
         public static string GearCoreText => Loc.T("+10 강화 · 각성 효과 ×2");
-        /// <summary>11-23 D 임시값 — 주포 · 보조 무기 강화 칸(c_pow · c_spd · c_rad · c_crit · c_double · m2_* · k_claw · i_claw)을 스킬에서 뺐더니 장비 옵션 줄만으론 봇이 400판 넘게 못 깼다(판당 수입 1/200). 그래서 이 칸들의 단계를 「행성 진행에 따라 저절로」 준다 (옛 규칙으로 행성마다 다 샀을 때와 같은 단계 · 돈은 안 듦). false 면 0 (장비로만)</summary>
-        public static bool SkillAutoPower = true;
-        static readonly HashSet<string> AutoPowerIds = new HashSet<string> { "c_pow", "c_spd", "c_rad", "c_crit", "c_double", "m2_pow", "m2_rate", "m2_lens", "k_claw", "i_claw", "c_final" };
-        static volatile Dictionary<string, int[]> autoLvTab;
-        int autoPl = -1, autoZ;
-        static Dictionary<string, int[]> BuildAutoLv()
-        {
-            var tab = new Dictionary<string, int[]>();
-            foreach (var id in AutoPowerIds)
-            {
-                int i = NodeIx[id]; var t = new int[LastRank + 1];
-                for (int z = 0; z <= LastRank; z++) { int lv = 0; while (lv < Nodes[i].max && PurchaseZone(i, lv) <= z) lv = PurchaseLevelAt(i, lv); t[z] = lv; }
-                tab[id] = t;
-            }
-            return tab;
-        }
-        int AutoLv(string id)
-        {
-            if (autoPl != S.planets) { autoPl = S.planets; autoZ = ZoneOpen; }
-            var tab = autoLvTab; if (tab == null) autoLvTab = tab = BuildAutoLv();
-            return tab[id][Math.Min(autoZ, LastRank)];
-        }
-        public static double GearLevelGrow = 1.15;   // 11-20 아이템 레벨마다 기본 위력 곱 (직선 GearLevelK 위에 · 늦은 행성 장비가 옛 스킬 창 각성 · 강화만큼 커지게)
-        public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * (item.level - 1)) * Math.Pow(GearLevelGrow, item.level - 1) * Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance);
+        public static double GearLevelGrow = 1.5;   // 높은 행성에서 얻은 장비의 레벨당 위력 성장 · 임시값
+        public static double GearMainLineK = 1.8;   // 주포 장비의 피해 · 연사 · 범위 · 치명 · 관문 옵션 크기 · 임시값
+        public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * item.level) * Math.Pow(GearLevelGrow, item.level - 1) * Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance);
         public double GearMainDamage => GearLineSum(GearMain, "dmg");
         public double GearMainPower => GearMain == null ? 1 : GearMainPowerOf(GearMain);
         /// <summary>주포 장비 item 을 끼웠을 때 위력 (지금 주포 GearMainPower · 바꿀 후보 GearUpgradeOver 공용) — 종류별 배수는 화성 뒤부터 서서히 (첫 회사 초반 파산을 건드리지 않게)</summary>
@@ -149,6 +129,7 @@ namespace SalvageRun.Orbit.Sim
                 double scale = chosen == "vault" ? 5 : chosen == "val" ? 7 : chosen == "dmg" || chosen == "dbl" || chosen == "drone" ? 4 : chosen == "rad" || chosen == "gate" || chosen == "wproc" ? 2.5 : 1;
                 v *= scale;
             }
+            if (kind < GearMainCount && a < 1) v *= GearMainLineK;
             if (a >= 1) v = Math.Round(v); else v = Math.Round(v, 3);
             return new GearLine { key = chosen, value = v };
         }

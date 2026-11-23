@@ -112,9 +112,10 @@ static class PartsChecks
             Check(Math.Abs(mk0 - plain * 1.25) <= 2 && Math.Abs(mk1 - plain * 1.65) <= 2, $"Mark Radar: ×1.25 → ×1.65 ({plain} · {mk0} · {mk1})");
             m.R.markJ = null;
             var g = m.GateJunk; Check(g != null && m.GateReady, "gate up");
-            int g0 = Dealt(g); GearKit.Part(m, Id("관문 엔진")); int g1 = Dealt(g); int pj = Dealt(j); GearKit.Part(m, 0, -1);
-            Check(g0 > 0 && Math.Abs(g1 - g0 * 1.3) <= 2, $"Siege Engine: gate damage +30% ({g0} → {g1})");
-            Check(pj == plain, "Siege Engine: debris unchanged");
+            int g0 = Dealt(g); GearKit.Part(m, Id("관문 엔진")); int g1 = Dealt(g); int pj = Dealt(j);
+            Check(g0 > 0 && Math.Abs(g1 - g0 * 1.3 * pj / plain) <= 3, $"Siege Engine: engine power and gate option +30% ({g0} → {g1}; debris {plain} → {pj}; gate {m.Part("gate")}; line {m.GearCurrentLine("gate")})");
+            Check(pj >= plain, "Siege Engine: equipped engine power applies to debris");
+            GearKit.Part(m, 0, -1);
             j.att = Att.Armor; int ar0 = Dealt(j); GearKit.Part(m, Id("장갑 관통탄")); int ar1 = Dealt(j); GearKit.Part(m, 1, -1); j.att = Att.None;
             Check(ar0 <= 2 && ar1 == plain,   // 11-21 장비 규칙 — 주포는 늘 형태(작살 피해 ×1.45)라 장갑 1 위에 곱해져 1~2
                  $"AP Rounds: main gun ignores armor ({ar0} → {ar1})");

@@ -7,9 +7,9 @@ namespace SalvageRun.Orbit.Sim
     {
         /// <summary>10-18 사장님 「욘두 화살처럼」 — 가까운 잔해를 따라 도약하고, 도약마다 피해가 줄어든다.</summary>
         public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 1, HarpoonPerPlanet = 1;   // 도약 횟수 증가를 범위 단계당 하나로 제한한다.
-        public double HarpoonHop => (HarpoonHopBase + 15 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;   // 🗺 맵 √배   // 다음 표적까지 튀는 반경
+        public double HarpoonHop => (HarpoonHopBase + 15 * GearMainLevel) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;   // 🗺 맵 √배   // 다음 표적까지 튀는 반경
         public double HarpoonGrab => HarpoonHop;                                // 조준점에서 첫 표적을 찾는 반경 (+ 잔해 크기) — 찾아가는 화살이라 튀는 반경과 같게
-        public int HarpoonN => 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * Lv("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」)                                    // 한 번에 맞히는 수 (관문에 닿으면 거기서 끝)
+        public int HarpoonN => 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * GearMainLevel) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」)                                    // 한 번에 맞히는 수 (관문에 닿으면 거기서 끝)
         public static double HarpoonDecay = 0.86, HarpoonFirst = 1.6;   // 11-15 사장님 「작살은 좀 너프」 — 첫 타격 1.6배, 도약마다 피해 0.86배.
         public readonly List<double> HarpoonPath = new List<double>();
         public readonly List<double[]> HarpoonLog = new List<double[]>();   // 그림용 — 쏜 차례대로 경로 (한 프레임 여러 발 · 작살 폭우)

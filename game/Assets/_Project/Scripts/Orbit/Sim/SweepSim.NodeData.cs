@@ -327,7 +327,8 @@ namespace SalvageRun.Orbit.Sim
             capLv = c; baseMax = b;
         }
         /// <summary>🌳 세분화 뒤 단계 수 (옛 최대 넘은 만큼)</summary>
-        public int Deep(string id) { int i = NodeIx[id]; return Math.Max(0, (SkillAutoPower && AutoPowerIds.Contains(id) ? AutoLv(id) : S.lv[i]) - BaseMax(i)); }
+        public int Deep(string id) { int i = NodeIx[id]; return GearOnlyNodes.Contains(id) ? 0 : Math.Max(0, S.lv[i] - BaseMax(i)); }
+        static readonly HashSet<string> GearOnlyNodes = new HashSet<string> { "c_pow", "c_spd", "c_rad", "c_crit", "c_double", "m2_pow", "m2_rate", "m2_lens", "k_claw", "i_claw", "c_final" };   // 이 은퇴 단계의 효과는 장비가 맡는다 · 임시값
         /// <summary>11-23 D 스킬 정리 — 주포 · 보조 무기 탭 칸 (효과는 장비 옵션 줄 · 전설 특수로 옮김). 산 단계는 은퇴 환급(절반) 후 비운다 · 노드 id 는 저장 칸 번호 때문에 남는다. w_slot2 는 은퇴하고 늘 1단계(보조 무기 발동률 ×1.5)</summary>
         public static readonly HashSet<string> RetiredSkill = new HashSet<string> {
             "c_pow", "c_rad", "c_spd", "m2_pow", "m2_rate", "c_crit", "m2_lens", "c_double", "m3_gate", "m3_heat", "m3_twin", "m3_awk", "m3_core",

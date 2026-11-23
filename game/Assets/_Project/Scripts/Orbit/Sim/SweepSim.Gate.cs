@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit.Sim
         // 늦은 행성도 관문 하나에서 지나치게 오래 머물지 않도록 체력을 배분한다.
         public static int GateCrackAfter = 4;   /* 관문을 못 깬 판은 도착 시점부터 세며 네 판 뒤 균열을 낸다. */ public static double GateCrackK = 0.75;   // 관문 균열은 오래 막힌 형태의 진행을 돕는다.
         // 지구부터 목성까지 관문 체력은 첫 도착 시 주포 피해에 맞춘다.
-        public static readonly double[] CampaignGateHp = { 30, 70, 14700, 100000, 300000, 400000, 5000000, 6000000, 6000000, 20000000, 30000000, 100000000, 300000000, 400000000 };   // 행성별 고정 관문 체력. 다음 행성에 가기 전에 그 행성 화력을 갖추게 한다.
+        public static readonly double[] CampaignGateHp = { 30, 70, 4900, 33333, 100000, 133333, 1666667, 2000000, 2000000, 6666667, 10000000, 33333333, 100000000, 133333333 };   // 주포 장비 위력에 맞춘 행성별 관문 체력 · 임시값
         public int GateMax
         {
             get

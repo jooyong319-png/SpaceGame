@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit.Sim
         static readonly double[] PlanetCareOld = { 1.04, 1.04, 1.05, 1.05, 1.06, 1.06, 1.07, 1.07, 1.08 };   // 관문 피해에는 체력 계단 이전의 정비 배율을 쓴다.
         static int oreSp = -2, ancientSp = -2, relicSp = -2;
 
-        int SL(string id) => SkillAutoPower && AutoPowerIds.Contains(id) ? AutoLv(id) : NodeIx.TryGetValue(id, out int i) && i < S.lv.Length ? S.lv[i] : 0;   // 칸 단계 그대로 (옛 최대로 자르지 않음)
+        int SL(string id) => GearOnlyNodes.Contains(id) ? 0 : NodeIx.TryGetValue(id, out int i) && i < S.lv.Length ? S.lv[i] : 0;   // 은퇴한 주포 화력 칸은 옛 저장에 남아도 읽지 않는다
         void SkCache()
         {
             if (!skDirty && skFor == S) return;

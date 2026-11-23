@@ -8,9 +8,9 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🚀 전격선 — 전기 구체를 던진다: 날아가며 번개로 지지고, 닿으면 머물다 터진다 (09-27)</summary>
         public const double TeslaGap = 0.9, OrbSpeed = 520, OrbHover = 0.5, ZapEvery = 0.15, ZapK = 0.2, BurstK = 1.0;
         public static double OrbGateK = 1.5;   // ⚡ 11-15 전기 구체가 관문에 넣는 피해 배수 — 번개가 여럿을 나눠 치는 무기라 관문 하나엔 약해 소행성대 · 유로파 관문에서 칸을 다 사고도 막혔다 (봇 완주 7/10 · 205분)
-        public double ZapR => (70 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
-        public int ZapN => 2 + Lv("c_rad") / 3 + (Ship == 3 ? FLv('a') + (int)GearCurrentLine("chain") : 0);
-        public double BurstR => (55 + 8 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
+        public double ZapR => (70 + 10 * GearMainLevel) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
+        public int ZapN => 2 + GearMainLevel / 3 + (Ship == 3 ? FLv('a') + (int)GearCurrentLine("chain") : 0);
+        public double BurstR => (55 + 8 * GearMainLevel) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;
         void Tesla()
         {
             var r = R;

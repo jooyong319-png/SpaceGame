@@ -88,7 +88,7 @@ namespace SalvageRun.Orbit.Sim
         }
         string BaseNodeDesc(int i) => Nodes[i].id == "w_hub" ? Loc.T("주포 형태 · 보조 무기의 시작 · 보조 무기는 행성마다 1종 · 3개까지 · 특수 칸 3은 천왕성부터 따로") : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
         public double ShipGateK => Ship == 1 ? 0.6 : Ship == 2 ? 1.0 : Ship == 3 ? 2.0 : Ship == 4 ? 0.4 : Ship == 5 ? FrostGateK : Ship == 6 ? ClusGateK : 1;   // 미사일은 날아가는 사이 흩어져 관문엔 덜 박힌다 · 전격 한 발 ≈ 빔 × 2 (번개 여럿 + 펑) · 미사일 한 발 = 빔 × MissileK         // 🛰 관문 체력은 배 무기가 한 방에 주는 만큼으로 (산탄 한 알은 약하다)
-        public double ScatterR => (38 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;   // 🗺 11-13 맵 √배   // 산탄 — 처음부터 넓다
+        public double ScatterR => (38 + 6 * GearMainLevel) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;   // 🗺 11-13 맵 √배   // 산탄 — 처음부터 넓다
 
         // ───────────────────────── 의뢰 (§4-4) — kind: 0 금고 1 연료통 2 조각 3 위성 4 연쇄 5 탱크 6 압축 7 큰 잔해 8 압류
 

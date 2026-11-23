@@ -107,13 +107,10 @@ namespace SalvageRun.Orbit.Sim
         public int FormSkill => Ship < 2 ? 4 : Math.Min(3, FLv('a')) + Math.Min(1, FLv('b'));   // 손에 익힌 단계 0~4
         /// <summary>🛰 관문 공략 · 🔥 잔열 회수 · ✨ 각성 충전 — Hit 에서 (주포 src 0 만)</summary>
         public static readonly double[] FormDmgK = { 1, 1, 1.45, 2.1, 1.6, 1, 1.3, 1.2 };   // 11-20 형태 맞춤: 레이저 무파산 완주 속도와 첫 파산율 보정 (배 번호 순 작살 · 전격 · 미사일 · 서리 · 분열 · 레이저)
-        /// <summary>11-23 D 임시값 — 은퇴한 관문 공략 · 핵심 노출 · 충격 밀치기 (주포가 관문을 이어 맞힐 때 최대 ×2.8 · ×2 · +25%) 몫을 한 줄로 · 주포가 관문에 주는 피해 배수</summary>
-        public static double GateMainK = 5;
         int MainHitMod(Junk d, int dmg)
         {
             { int sh = Ship; if (dmgCat <= 0 && sh > 0 && sh < FormDmgK.Length && FormDmgK[sh] != 1) { double v = dmg * FormDmgK[sh]; dmg = (int)Math.Min(DmgCap, Math.Max(1, RoundRnd(v))); } }
             var r = R; { double fk = FormPowK; if (fk < 1 && d.sig != GateSig) { double v = dmg * fk; dmg = Math.Max(1, RoundRnd(v)); } }   // 🔫 11-15 손에 익히기 (관문은 그대로 · 관문 벽이 길어지지 않게)
-            if (d.sig == GateSig) dmg = (int)Math.Min(DmgCap, Math.Round(dmg * GateMainK));
             AwkCharge(d.sig == GateSig ? 0.03 : 0.006);
             return dmg;
         }

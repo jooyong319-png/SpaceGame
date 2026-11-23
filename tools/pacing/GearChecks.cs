@@ -8,6 +8,22 @@ static class GearChecks
     public static void Run(Action<string> fail)
     {
         var a = new SweepSim(null, null, 714);
+        var power = new SweepSim(null, null, 715); var main = power.GearMain;
+        double basePower = power.GearMainPower, baseRadius = power.ClawR, baseCrit = power.Crit;
+        foreach (var id in new[] { "c_pow", "c_rad", "c_spd", "c_crit", "c_double", "m2_pow", "m2_rate", "m2_lens", "k_claw", "i_claw", "c_final" })
+        {
+            power.S.lv[SweepSim.NodeAt(id)] = 9;
+            if (power.Lv(id) != 0 || power.Deep(id) != 0) fail("은퇴 주포 단계가 옛 저장에서 적용됨: " + id);
+        }
+        if (power.GearMainPower != basePower || power.ClawR != baseRadius || power.Crit != baseCrit) fail("옛 주포 단계가 장비 화력을 바꿈");
+        main.level++;
+        if (power.GearMainPower <= basePower) fail("주포 장비 레벨이 위력을 높이지 않음");
+        double levelPower = power.GearMainPower; main.enhance++;
+        if (power.GearMainPower <= levelPower) fail("주포 장비 강화가 위력을 높이지 않음");
+        main.lines.Add(new GearLine { key = "dmg", value = .2 });
+        if (power.GearMainPower <= levelPower * (1 + SweepSim.GearEnhanceK)) fail("주포 장비 피해 옵션이 위력을 높이지 않음");
+        main.lines.Add(new GearLine { key = "rad", value = .2 }); main.lines.Add(new GearLine { key = "crit", value = .1 });
+        if (power.ClawR <= baseRadius || power.Crit <= baseCrit) fail("주포 장비 범위와 치명 옵션이 적용되지 않음");
         if (a.GearMain == null || a.GearMain.kind >= 6 || a.S.gearV != 1) fail("새 회사의 주포 장비");
         if (a.GearUnequip(0)) fail("주포 빈 칸 허용");
         var third = new SweepSim(null, null, 29); third.S.runs = 2; third.StartRun();

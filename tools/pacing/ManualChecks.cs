@@ -9,7 +9,7 @@ static class ManualChecks
     {
         var sim = new SweepSim(null, null, seed); sim.S.planets = SweepSim.AllPlanets; sim.S.orbit = 2; sim.S.cash = 1e6;
         foreach (var id in new[] { "v_volley", "d_n" }) { int k = SweepSim.NodeAt(id); if (k >= 0) sim.S.lv[k] = 1; }
-        GearKit.Weapon(sim, "w_orb"); GearKit.Weapon(sim, "w_whip");   // 11-21 보조 무기는 장비로
+        GearKit.Weapon(sim, "w_orb").level = 1; GearKit.Weapon(sim, "w_whip").level = 1;   // 표식 지속 시험은 보조 장비 피해를 낮춰 관찰한다
         foreach (var id in lv3) sim.S.lv[SweepSim.NodeAt(id)] = 3;   // 🖱 11-14 손 조작 연계 칸
         sim.StartRun(); sim.R.fuel = sim.R.max = 60; sim.VolleyManual = true;
         for (int t = 0; t < 60; t++) sim.Tick(0.05, 480, 300, false, false);

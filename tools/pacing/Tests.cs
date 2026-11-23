@@ -32,7 +32,7 @@ static class Tests
 
         Section("10. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
         Section("11. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
-        Section("12. 행성 특성 — 행성마다 나오나", () => NoAutoPower(Traits));
+        Section("12. 행성 특성 — 행성마다 나오나", Traits);
         Section("13. 부품 — 낀 무기 · 배에 맞는 것만 · 인양품 전설 시점", PartFit);
         Section("14. 주포 형태 여섯 — 각성 · 전용 칸", FormsRun);
         Section("14L. 집속 광선 자동 고정 · 열 계승 · 각성", () => LaserChecks.Run(Fail));
@@ -42,7 +42,7 @@ static class Tests
         Section("18. 항해 · 재방문 · 보상 · 저장 이관", VoyageChecks.Run);
         Section("19. 무기 C안 — 주포 늘 · 보조 무기 행성마다 · 3개까지", WeaponPlanC);
         Section("20. 부품 손질 — 은퇴 · 합치기 · 계열 · 새 부품 · 문구", PartsChecks.Run);
-        Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => NoAutoPower(() => ManualChecks.Run(Fail)));
+        Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => ManualChecks.Run(Fail));
         Section("22. 행성 12 → 15 저장 이관", () => PlanetMigrationChecks.Run(Fail));   // 🪐 11-14
         Section("24. 밸런스 2차 옛 저장 — 케레스 · 정비 0 · 청구서 남은 금액", () => BalMigrationChecks.Run(Fail));   // 🪨 11-15
         Section("25. 상인 제거 · 일반 보급 상자 유지", () => ShopChecks.Run(Fail));   // 🧳 11-15
@@ -552,7 +552,6 @@ static class Tests
 
     // 🪐 행성마다 한 가지 (09-26) — 행성마다 30초 돌려 특성이 실제로 나오고 오류가 없는지
     /// <summary>11-23 D 행성 진행 자동 화력을 끄고 돌린다 — 특성이 나오나 · 표식이 이어지나 같은 시험은 화력과 상관없이 같은 장면을 봐야 한다</summary>
-    static void NoAutoPower(Action body) { bool sa = SweepSim.SkillAutoPower; SweepSim.SkillAutoPower = false; try { body(); } finally { SweepSim.SkillAutoPower = sa; } }
     static void Traits()
     {
         var line = new List<string>();

@@ -105,7 +105,7 @@ namespace SalvageRun.Orbit.Sim
 
         double Rnd() => rng.NextDouble();
         double Rnd(double a, double b) => a + rng.NextDouble() * (b - a);
-        public int Lv(string id) { if (id == "q_auto" || id == "w_slot2") return 1; if (!Converting && GearMovedNode(id)) return GearNodeLevel(id); if (SkillAutoPower && !Converting && AutoPowerIds.Contains(id)) return AutoLv(id); int i = NodeIx[id], v = S.lv[i]; if (capLv == null) InitBaseMax(); int c = capLv[i]; return c > 0 && v > c ? c : v; }
+        public int Lv(string id) { if (id == "q_auto" || id == "w_slot2") return 1; if (!Converting && GearMovedNode(id)) return GearNodeLevel(id); if (GearOnlyNodes.Contains(id)) return 0; int i = NodeIx[id], v = S.lv[i]; if (capLv == null) InitBaseMax(); int c = capLv[i]; return c > 0 && v > c ? c : v; }
         public static int NodeAt(string id) => NodeIx.TryGetValue(id, out int i) ? i : -1;   // 칸 이름 → 번호 (없으면 -1) · 11-09 여기저기 흩어진 FindIndex 를 하나로
         int Cr(int i) => 0;                                                     // 옛 경력 — 영구 강화(Up)로 바꿨다 (09-26)
         void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0)
@@ -223,7 +223,7 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * (1 + 0.2 * Cr(0)) * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
         public double Gap => (Ship == 3 ? TeslaGap : Ship == 4 ? MissileGap : Ship == 5 ? FrostGap : Ship == 6 ? ClusGap : EarlyBeam ? EarlyGap[Math.Min(EarlyGap.Length - 1, ZoneOpen)] : 0.5) * FormGapK * SkGapK / (1 + GearCurrentLine("rate"));
-        public double ClawR => ((Lv("c_rad") > 0 ? (EarlyBeam ? 10 + 3 * Lv("c_rad") : 20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) + 6 * Lv("m2_lens") + 3 * Deep("m2_lens")) * RadK;   // 빔 범위는 맵 크기에 맞춰 조정한다.
+        public double ClawR => (EarlyBeam ? 13 : 25) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;   // 기본 빔 반경과 장비 범위 옵션 · 임시값
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리
         public double ClawDmg => EarlyBeam ? 1 + EarlyPowStep * Lv("c_pow") : 1 + Lv("c_pow");   // 11-18 B 형태 전 기본 빔은 단계마다 +0.07 (소수는 확률) · 형태를 사거나 소행성대가 열리면 원래 +1
         /// <summary>11-18 B 사장님 「시작 20분 정도는 정말 루즈해서 답답할 정도로」 — 첫 회사 · 주포 형태 전 · 소행성대 전의 기본 빔 (피해 단계 +0.07 · 간격 0.75 → 0.65 · 범위 작게). 형태 구매가 첫 큰 성장</summary>
