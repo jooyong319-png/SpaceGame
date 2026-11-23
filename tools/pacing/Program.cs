@@ -398,7 +398,7 @@ static class Program
         rec.skill = sim.Spend.skill; rec.route = sim.Spend.route; rec.billPaid = sim.Spend.bill;   // 💸 11-10 스킬 · 항로 · 청구서에 쓴 돈 (회사 여럿 합)
         var res = rec; res.runs = sim.M.totalRuns; res.combatMinutes = sim.M.playSeconds / 60; res.assumedMenuMinutes = shopClock / 60; res.won = sim.M.won; res.minutes = Min(); res.bankrupt = sim.M.bankrupt; res.bill = sim.S.bill;
         if (quiet) return res;
-        if (Environment.GetEnvironmentVariable("DBG") == "late") Console.WriteLine($"  🪐 매듭 {SweepSim.DbgKnot} · 반전 전탄 {SweepSim.DbgRevVolley} · 교정 {SweepSim.DbgCal} · 앞쪽 표식 {SweepSim.DbgEarly}");
+        if (Environment.GetEnvironmentVariable("DBG") == "late") Console.WriteLine($"  🪐 매듭 {SweepSim.DbgKnot} · 반전 전탄 {SweepSim.DbgRevVolley} · 교정 {SweepSim.DbgCal}");
         if (Environment.GetEnvironmentVariable("DBG") == "boss") Console.WriteLine($"  👾 보스 판 {SweepSim.DbgBossRuns} · 생성기 {SweepSim.DbgGenSpawn} · 해제 {SweepSim.DbgBreach}");
         Console.WriteLine($"── 씨앗 {seed} ── 완주 {res.won} · 출동시간 {res.combatMinutes:0.0}분 + 가정 메뉴시간 {res.assumedMenuMinutes:0.0}분 · 출동 {sim.M.totalRuns} · 파산 {sim.M.bankrupt} · 최대 연쇄 {sim.M.bestChain} · 최대 압축 {sim.M.bestPack} · 특종 {sim.M.scoops}");
         foreach (var l in log) Console.WriteLine(l);

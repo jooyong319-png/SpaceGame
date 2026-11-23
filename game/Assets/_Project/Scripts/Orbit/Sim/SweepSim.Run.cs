@@ -259,7 +259,6 @@ namespace SalvageRun.Orbit.Sim
             Schedule(dt);
             TraitTick(dt);                                                   // 🪐 행성 특성
             SkillTick(dt);   // 🌳 11-13 도착 포격 · 드론 공성 · 추격 사격
-            EarlyMarkTick(dt);                                               // 🎯 앞쪽 행성 표식 (둘째 회사부터)
             Supply(dt);
             Motion(dt);
             GateBossTick(dt);                                                  // 👾 후반 관문 보스 패턴
@@ -507,7 +506,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             r.holding = false; r.shots--;
-            KnotCheck(r.hx, r.hy); EarlyHoleCheck(r.hx, r.hy);                                             // 🪐 오르트 — 매듭 안에서 터졌나
+            KnotCheck(r.hx, r.hy);                                                                  // 🪐 오르트 — 매듭 안에서 터졌나
             int n = r.packed.Count; DbgHoleN++; DbgHolePack += n;   // 📊 11-15 블랙홀 한 번에 삼킨 수
             r.packBest = Math.Max(r.packBest, n); M.bestPack = Math.Max(M.bestPack, n);
             double mult = Math.Min(PackMax, 1 + n * PackK);

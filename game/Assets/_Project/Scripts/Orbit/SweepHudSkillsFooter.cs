@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit
 
             skGoR = new Rect(r.xMax - 140, r.y, 140, r.height);
             var mid = Rect.MinMaxRect(x + 4, r.y, skGoR.x - 10, r.yMax);
-            if (PayHoldOk && payHold <= 0 && S.cash >= sim.BillAmount && tutId == null && dlgId == null)
+            if (PayHoldOk && payHold <= 0 && S.cash >= sim.BillAmount && dlgId == null)
             {   // ⌨ Space 꾹 — 청구서 납부 안내
                 var kc = new Rect(mid.x, r.y + 7, 58, 20); SkFill(kc, new Color(1f, 0.86f, 0.52f));
                 Lbl(kc, "<b>" + Col("1c1405", "Space") + "</b>", skC);
@@ -38,6 +38,7 @@ namespace SalvageRun.Orbit
             bool gh = !modal && skGoR.Contains(Mp);
             SkRect(skGoR, gh ? new Color(0.12f, 0.18f, 0.27f) : SkTabBg, gh || skFocus == 2 && skKeyMode ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f), skFocus == 2 && skKeyMode ? 2 : 1);
             Lbl(skGoR, "<size=15><b>" + Col(HInk, gw + " ▸") + "</b></size>", skC);
+            HintMark(skGoR, Hint.Launch);
             if (!modal && Bt(skGoR, GUIContent.none, GUIStyle.none)) Go();
         }
 

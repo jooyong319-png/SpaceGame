@@ -98,7 +98,7 @@ namespace SalvageRun.Orbit.Sim
                 case "rampage": Add(o, k, Loc.T("10초마다 피해 +10% (최대 ×2)")); return;   // SweepSim.RampK — 대가 떼기는 SweepSim.cs 담당
                 case "fueleco": Add(o, k, Loc.T("쏘지 않을 때 연료 소모 없음")); return;
                 case "vgain": Add(o, k, F("전탄 충전 +{0}%", Pc(v))); return;                       // 🆕 11-13 2단계 새 키 여섯
-                case "vfocus": Add(o, k, F("전탄 피해 +{0}%", Pc(v))); Add(o, k, F("전탄 원 −{0}%", Pc(1 - VolleyFocusR)), true); return;
+                case "vfocus": Add(o, k, F("전탄 피해 +{0}%", Pc(v))); Add(o, k, F("전탄 범위 −{0}%", Pc(1 - VolleyFocusR)), true); return;
                 case "mkdmg": Add(o, k, F("표식 피해 ×{0} → ×{1}", MarkBase, System.Math.Round(MarkBase + v, 2))); return;
                 case "mkval": Add(o, k, F("표식 잔해 값 ×{0}", System.Math.Round(1 + v, 2))); return;
                 case "gate": Add(o, k, F("관문 피해 +{0}%", Pc(v))); return;

@@ -122,16 +122,6 @@ namespace SalvageRun.Orbit
             string plain = System.Text.RegularExpressions.Regex.Replace(sub, "<[^>]+>", "");
             return string.Join("\n", System.Array.ConvertAll(plain.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries), ln => Fit(col != null ? "<color=" + col + ">" + ln + "</color>" : ln, 10, w, center, 7)));
         }
-        /// <summary>🧭 안내할 탭 — 굵은 테가 깜빡이고 옆에서 화살표가 까딱인다</summary>
-        void TourTab()
-        {
-            float w = 42, x = Mathf.Max(0, ox - w - 4), p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
-            var r = new Rect(x - 3, 167, w + 6, 266); var col = SweepGame.Amber;
-            Frame(r, new Color(col.r, col.g, col.b, 0.45f + 0.55f * p), 3);
-            float bob = reduceMotion ? 0 : Mathf.Sin(Time.unscaledTime * 5f) * 6f;
-            var ar = new Rect(x + w + 8 - bob, 282, 32, 32);
-            Lbl(ar, "<size=26><color=#" + Hex(col) + ">◀</color></size>", center);
-        }
         bool NavTab(bool right, string word, string sub, Color col)
         {
             float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4);

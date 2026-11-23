@@ -3,7 +3,7 @@ using System;
 namespace SalvageRun.Orbit.Sim
 {
     // 🖱 11-13 손 조작 두 가지 (사장님 승인 · 시안 manual-play-mock.html)
-    //   ① 전탄 착탄 지정 — 게이지가 차면 우클릭 자리 원 안으로 전탄. 원 안이 비면 둘레 가까운 것부터 (빈 하늘에 안 쏨)
+    //   ① 전탄 착탄 지정 — 게이지가 차면 좌클릭 자리 둘레(안 보이는 범위 VolleyR)로 전탄. 범위가 비면 가까운 것부터 (빈 하늘에 안 쏨)
     //   ② 표식 — AUTO 중 좌클릭한 잔해(관문 포함)에 꺾쇠. 드론 · 보조 무기가 그 둘레로 몰리고 받는 피해 ×MarkK
     //   봇 · AUTO 는 둘 다 안 쓴다 (vAim = false · markJ = null 이면 예전과 같은 흐름 · 난수도 같은 순서)
     public sealed partial class SweepSim
@@ -13,12 +13,12 @@ namespace SalvageRun.Orbit.Sim
         public double VolleyR => VolleyAimR * RadK * (Part("vfocus") > 0 ? Parts.VolleyFocusR : 1);   // 🔩 집중 조준기 · 원 −30%
         public bool VolleyAimed => R != null && R.volleyT > 0 && R.vAim;
 
-        /// <summary>🚀 전탄 — 사람이 고른 자리로 (우클릭 · 단추). 인자 없는 FireVolley 는 봇 · 시험 자동 (예전 그대로 화면 가운데)</summary>
+        /// <summary>🚀 전탄 — 사람이 고른 자리로 (좌클릭 · 단추). 인자 없는 FireVolley 는 봇 · 시험 자동 (예전 그대로 화면 가운데)</summary>
         public bool FireVolley(double x, double y)
         {
             if (!FireVolley()) return false;
             var r = R; r.vAim = true; r.vx = x; r.vy = y;
-            Emit(SwEv.Ring, x, y, VolleyR, 5);                                  // k 5 = 전탄 착탄 원 (화면이 원 · 흔들림)
+            Emit(SwEv.Ring, x, y, 0, 5);                                        // k 5 = 전탄 착탄 자리 (화면이 별빛 · 흔들림)
             mSalvoN = CountIn(x, y, VolleyR); mSalvoT = 0.3;
             return true;
         }

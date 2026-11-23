@@ -34,7 +34,7 @@ namespace SalvageRun.Orbit
             bool deny = Time.unscaledTime - payDenyT < 1.1f;
             if (payHold <= 0 && !deny)
             {   // 🛈 낼 돈이 있으면 아래 가운데 작은 안내 (돌려 보기 · 대화 · 튜토리얼 중엔 숨김) — 사장님 「스페이스로 돈 내는 걸 사람들이 알 방법이 없음」 11-07
-                if (!PayHoldOk || sim.S.cash < sim.BillAmount || tutId != null || dlgId != null || flow == 1 || flow == 2 || flow == 6 || flow == 3) return;   // 🃏 카드 창은 아래 줄 안에 그린다 (SkFooter) · 조종실은 청구서 판 「납부 · Space」 단추로
+                if (!PayHoldOk || sim.S.cash < sim.BillAmount || dlgId != null || flow == 1 || flow == 2 || flow == 6 || flow == 3) return;   // 🃏 카드 창은 아래 줄 안에 그린다 (SkFooter) · 조종실은 청구서 판 「납부 · Space」 단추로
                 float pa = reduceMotion ? 1 : 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 3f);
                 string tx = "<size=13><color=#ffdf95>" + Loc.T("꾹 눌러 할부 납부") + " · <b>" + KNum.Fmt(sim.BillAmount) + "</b></color></size>";
                 float tw = label.CalcSize(new GUIContent(tx)).x, kw = 58, hw = kw + 10 + tw + 20, hx = vw / 2 - hw / 2, hy = flow == 3 ? RefH - 50 : RefH - 124;   // 정비고는 트리 판 아래 빈 줄 (칸을 가리지 않게)

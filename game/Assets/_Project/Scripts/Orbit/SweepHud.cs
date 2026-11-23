@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit
         public bool reduceMotion;
         public bool Blocking => sim != null && (zoomInT > 0 || sim.R.over || sim.M.careerOpen || sim.M.won || settingsOpen);
         bool WindowUp => hireOpen || BillUp;   // 🥞 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
-        public bool ModalUp => zoomInT > 0 || zoomOutT > 0 || settingsOpen || hireOpen || branchAsk >= 0 || DlgOn || tutId != null || BillUp || GearOverlayUp;   // 창이 떠 있으면 뒤의 Space · 방향키 · S 를 막는다 (출동 · 방 이동이 되지 않게)
+        public bool ModalUp => zoomInT > 0 || zoomOutT > 0 || settingsOpen || hireOpen || branchAsk >= 0 || DlgOn || BillUp || GearOverlayUp;   // 창이 떠 있으면 뒤의 Space · 방향키 · S 를 막는다 (출동 · 방 이동이 되지 않게)
 
         // 결산
         bool bankruptArmed; public bool manualFire = true;
@@ -61,7 +61,6 @@ namespace SalvageRun.Orbit
         {
             if(!sim.R.over || sim.M.careerOpen || sim.M.won) return;
             if(ModalUp) return;
-            if(sim.S.runs>0 && sim.M.company<=1 && !sim.M.flags.Contains("dlg:bay")) { GoFlow(3);return; }
 
             flow = 0; lobby = false; charmKick = 1.2f;
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다
@@ -153,7 +152,6 @@ namespace SalvageRun.Orbit
             if (dlgId != null && (Event.current.isMouse || Event.current.isKey || Et == EventType.ScrollWheel)) Event.current.Use();   // 대화 중엔 뒤 단추가 눌리지 않게
             var ev0 = Event.current; var heldEv = EventType.Ignore;
             if (settingsOpen && (ev0.isMouse || Et == EventType.ScrollWheel)) { heldEv = ev0.type; ev0.type = EventType.Ignore; }
-            else TutHoldBegin(ev0);   // 🎓 튜토리얼 — 강조 구역 밖 마우스는 튜토리얼 차례까지 숨긴다 · 설정창은 맨 나중에 그리니 설정 차례까지 마우스를 숨긴다 (뒤 단추가 클릭을 먼저 받지 않게)
             if (!sim.R.over) Storm();   // 🥞 모래 폭풍은 세계 바로 위 · 띠와 글자를 덮지 않게
             Effects();
             if (lobby && sim.R.over && (!sim.M.won || endLobby))
@@ -188,7 +186,6 @@ namespace SalvageRun.Orbit
             GuideBar();
             BotWatchLabel();                                                   // 🤖 봇 관전 이름표
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
-            TutDraw();                                                         // 🎓 정비고 첫 입장 튜토리얼
             DlgDraw();                                                         // 💬 맨 위
             if (heldEv != EventType.Ignore) ev0.type = heldEv;
             VolumeButton();
@@ -250,7 +247,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.23f, 0.17f, 0.06f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, r.width - 12, 4), white);
             GUI.color = firing ? Color.white : ready ? new Color(1f, 0.96f, 0.84f) : SweepGame.Amber; GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, (r.width - 12) * k, 4), white);
             GUI.color = Color.white;
-            string t = firing ? Loc.T("<color=#ffffff>발사 중!</color>") : ready ? Loc.T("<color=#2a1400>전탄 · 우클릭</color>") : Loc.T("<color=#8a7a5a>전탄 ").TrimEnd() + "</color>";   // % 숫자 없음
+            string t = firing ? Loc.T("<color=#ffffff>발사 중!</color>") : ready ? Loc.T("<color=#2a1400>전탄 · 클릭</color>") : Loc.T("<color=#8a7a5a>전탄 ").TrimEnd() + "</color>";   // % 숫자 없음
             Lbl(new Rect(r.x, r.y + 2, r.width, 20), "<size=13><b>" + t + "</b></size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none) && ready) VolleyReq = true;
         }

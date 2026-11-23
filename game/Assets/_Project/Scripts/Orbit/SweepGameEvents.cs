@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
                 var at = PxToWorld(e.x, e.y);
                 switch (e.kind)
                 {
-                    case SwEv.SkillReady: OrbitSfx.Play("tick", 0.5f, 1.4f, 0.05f); if (e.k == 1) Note(Loc.T("전탄 준비 · 우클릭"), Amber); break;
+                    case SwEv.SkillReady: OrbitSfx.Play("tick", 0.5f, 1.4f, 0.05f); if (e.k == 1) Note(Loc.T("전탄 준비 · 클릭"), Amber); break;
                     case SwEv.Supply:
                         PopAt(e.x, e.y - 10, e.text, e.k == 1 ? Violet : Green, 15);
                         OrbitSfx.Play("supply", 0.7f, 0.1f);
@@ -278,7 +278,7 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case SwEv.Ring:
-                        if (e.k == 5) { VolleyRingFx(at, (float)e.v / PxPerUnit); break; }   // 🖱 전탄 착탄 원 — 고른 자리
+                        if (e.k == 5) { VolleyHitFx(at); break; }   // 🖱 전탄 착탄 자리
                         if (e.k == 4) { Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 5, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); break; }   // 🚀 미사일이 닿았다
                         if (e.k == 3)
                         {   // ⚡ 전격선 구체가 터진다 — 파란 고리 · 불똥 · 번개 가시

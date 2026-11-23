@@ -99,6 +99,7 @@ namespace SalvageRun.Orbit
                 Lbl(pb, "<size=13><b>" + Col(HInk, Loc.T("납부")) + "</b></size>", skC);
                 if (pe < 0.9f && !reduceMotion) BlStamp(new Vector2(r.center.x - 20, r.yMax + 15), Loc.T("일부 납부"), 12, SkGold, pe, -4, 0.4f, 1.25f);   // 작은 도장 · 칩 바로 아래 · 커지며 찍히면 칩 글자를 가려 처음 크기도 작게 (검토 bills-03b 3차 11-22)
             }
+            if (!done) HintMark(r, Hint.Pay);
             if (!modal && !done && Bt(r, GUIContent.none, GUIStyle.none)) BillOpenWin();
         }
 

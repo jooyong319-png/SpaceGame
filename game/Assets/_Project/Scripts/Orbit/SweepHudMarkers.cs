@@ -81,9 +81,6 @@ namespace SalvageRun.Orbit
             var R = sim.R; if (R == null || R.over) return;
             if (sim.KnotOn) AimMark(R.knotX, R.knotY, SweepSim.KnotR, new Color(0.78f, 0.55f, 1f), 3, 5f - (float)R.knotLeft, -1, -1, true, In(R.knotX, R.knotY, SweepSim.KnotR), Loc.T("관문 피해 ×1.3"));
             else if (R.knotDoneT >= 0 && R.t - R.knotDoneT < 0.5) AimMark(R.knotX, R.knotY, SweepSim.KnotR, new Color(0.78f, 0.55f, 1f), 3, 1, -1, (float)(R.t - R.knotDoneT), true);
-            int ek = sim.EarlyKind; Color ec = ek == 1 ? new Color(0.6f, 1f, 0.4f) : ek == 2 ? new Color(1f, 0.62f, 0.3f) : new Color(0.55f, 0.85f, 1f); int ei = ek - 1;   // 🎯 앞쪽 — 지구 연두 안테나 · 화성 주황 수신부 · 천왕성 하늘 파형
-            if (sim.EarlyOn) AimMark(R.emX, R.emY, SweepSim.EmR, ec, ei, (float)((ek == 2 ? 1.2 : ek == 1 ? 6 : 5) - R.emLeft), (float)sim.EarlyProgress, -1, ek == 3, ek == 3 && In(R.emX, R.emY, SweepSim.EmR), ek == 1 ? Loc.T("보급선 호출") : ek == 2 ? Loc.T("호송대 호출") : Loc.T("관문 피해 ×1.3"));
-            else if (ek > 0 && R.emDoneT >= 0 && R.t - R.emDoneT < 0.5) AimMark(R.emX, R.emY, SweepSim.EmR, ec, ei, 1, -1, (float)(R.t - R.emDoneT), ek == 3);
             if (sim.CalOn) AimMark(R.calX, R.calY, SweepSim.CalR, new Color(0.35f, 1f, 0.85f), 4, 4f - (float)R.calLeft, (float)sim.CalProgress, -1, false, false, Loc.T("주포 ×1.5"));
             else if (R.calDoneT >= 0 && R.t - R.calDoneT < 0.5) AimMark(R.calX, R.calY, SweepSim.CalR, new Color(0.35f, 1f, 0.85f), 4, 1, -1, (float)(R.t - R.calDoneT), false);
         }

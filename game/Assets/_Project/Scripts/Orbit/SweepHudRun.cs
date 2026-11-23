@@ -451,30 +451,13 @@ namespace SalvageRun.Orbit
         public static bool CastReq;
         public bool overSkill;
 
-        // ───────────────────────────────── 🖱 손 조작 — 전탄 착탄 원 · 표식 꺾쇠 (규칙: SweepSim.Manual.cs)
-        static readonly Color VolC = new Color(1f, 0.67f, 0.27f), MarkC = new Color(1f, 0.85f, 0.29f);
+        // ───────────────────────────────── 🖱 손 조작 — 표식 · 표식 꺾쇠 (규칙: SweepSim.Manual.cs)
+        static readonly Color MarkC = new Color(1f, 0.85f, 0.29f);
         /// <summary>시뮬 px → 화면 글자 좌표 · 반경도 같이</summary>
         Vector2 SimToGui(double x, double y, double r, out float gr)
         {
             Vector3 p = game.WorldToScreen(game.PxToWorld(x, y)), q = game.WorldToScreen(game.PxToWorld(x + r, y));
             gr = Mathf.Abs(q.x - p.x) / scale; return new Vector2(p.x / scale, (Screen.height - p.y) / scale - oy);
-        }
-        /// <summary>점선 원 — 도트 네모를 둘레에 (phase 로 돈다 · dash 0 이면 실선)</summary>
-        void DotCircle(Vector2 c, float r, Color col, float phase, bool dash, float dot = 3)
-        {
-            int n = Mathf.Clamp(Mathf.RoundToInt(r * 6.283f / 5f), 24, 240);
-            var ink = new Color(0, 0, 0, col.a * 0.7f);
-            for (int pass = 0; pass < 2; pass++)
-            {
-                GUI.color = pass == 0 ? ink : col;
-                for (int i = 0; i < n; i++)
-                {
-                    if (dash && (i + Mathf.FloorToInt(phase)) % 4 >= 2) continue;
-                    float a = i * 6.283f / n, x = c.x + Mathf.Cos(a) * r, y = c.y + Mathf.Sin(a) * r;
-                    float d = pass == 0 ? dot + 2 : dot; GUI.DrawTexture(new Rect(Mathf.Round(x - d / 2), Mathf.Round(y - d / 2), d, d), white);
-                }
-            }
-            GUI.color = Color.white;
         }
         /// <summary>네 모서리 꺾쇠 — 검은 외곽선 · 속 비움 (AimMark 와 같은 결)</summary>
         void Brackets(Vector2 c, float h, Color col)
@@ -489,35 +472,15 @@ namespace SalvageRun.Orbit
             }
             GUI.color = Color.white;
         }
-        public static bool ManualTestCursor; public static Vector2 ManualTestPx;   // 📷 촬영용 — 커서 자리를 시뮬 px 로 정한다 (Editor/ManualCapture.cs)
         void ManualMarks()
         {
             var R = sim.R; if (R == null || R.over || CockpitView || Event.current.type != EventType.Repaint) return;
-            float t = Time.unscaledTime, p = 0.5f + 0.5f * Mathf.Sin(t * 8);
+            float t = Time.unscaledTime;
             var mk = sim.MarkJ;
             if (mk != null)
             {   // 표식 — 노란 꺾쇠가 잔해를 따라다닌다 · 살짝 숨 쉼
                 var c = SimToGui(mk.x, mk.y, SweepSim.Rad(mk) * game.JunkVis / System.Math.Max(0.01, sim.RadK), out float gr);
                 Brackets(c, Mathf.Max(9, gr + 6) + 1.5f * Mathf.Sin(t * 6), MarkC);
-            }
-            if (sim.VolleyAimed)
-            {   // 퍼붓는 중 — 고른 자리에 실선 원이 줄어든다
-                float k = Mathf.Clamp01((float)(R.volleyT / 1.1));
-                var c = SimToGui(R.vx, R.vy, sim.VolleyR, out float gr);
-                DotCircle(c, gr * (0.6f + 0.4f * k), new Color(VolC.r, VolC.g, VolC.b, 0.4f + 0.45f * k), 0, false, 2);
-            }
-            else if (sim.VolleyReady && !Blocking && !overSkill && !overAuto && !overVolley)
-            {   // 준비 — 커서에 점선 원 (떨어질 자리)
-                Vector2 c; float gr;
-                if (ManualTestCursor) c = SimToGui(ManualTestPx.x, ManualTestPx.y, sim.VolleyR, out gr);
-                else
-                {
-                    var m = Mouse.current; if (m == null) return; Vector2 sp = m.position.ReadValue();
-                    if (sp.x < 0 || sp.y < 0 || sp.x > Screen.width || sp.y > Screen.height) return;
-                    Vector3 w = game.ScreenToWorld(sp); c = SimToGui(480 + w.x * SweepGame.PxPerUnit, 310 - w.y * SweepGame.PxPerUnit, sim.VolleyR, out gr);
-                }
-                GUI.color = new Color(VolC.r, VolC.g, VolC.b, 0.06f); GUI.DrawTexture(new Rect(c.x - gr, c.y - gr, gr * 2, gr * 2), texDisc);
-                DotCircle(c, gr, new Color(VolC.r, VolC.g, VolC.b, 0.6f + 0.3f * p), t * 6, true);
             }
         }
 

@@ -133,7 +133,6 @@ namespace SalvageRun.Orbit.Sim
         public double cheapestStart, cheapestEnd, gateStartHp, gateEndHp, fuelRecovered;
         public readonly double[] fuelBy = new double[3]; // drops / supply capsules / heat
 
-        public double emT = 4, emLeft, emX, emY, emA, emHold, emDoneT = -1; public int emFuelN, emCall = -1; public bool emSaid;   // emFuelN = 이번 판 호출 수 · emCall = 기다리는 호출 사건   // 🎯 11-10 앞쪽 행성 표식 (SweepEarlyMarks.cs)
         public double knotDoneT = -1, calDoneT = -1;                         // 🎯 표식 성공 시각 (화면 연출)
         public double knotT, knotLeft, knotX, knotY, knotBoostT, revT, revWarn, revLeft, calT, calLeft, calX, calY, calHold, mainBoostT; public bool volleyBoost;   // 🪐 11-10 후반 특성 — 매듭 · 압력 반전 · 교정
         public bool abyss;                                               // 🕳 이번 판이 심연 관문 판 (무한 궤도 5층마다)

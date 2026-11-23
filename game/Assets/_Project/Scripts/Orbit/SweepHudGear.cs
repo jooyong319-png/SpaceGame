@@ -106,6 +106,7 @@ namespace SalvageRun.Orbit
             var gr = new Rect(r.xMax - 140, r.y, 140, r.height); bool gh = !modal && gr.Contains(Mp);
             SkRect(gr, gh ? new Color(0.12f, 0.18f, 0.27f) : SkTabBg, gh ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f), 1);
             Lbl(gr, "<size=15><b>" + Col(HInk, (sim.M.cleanReady ? Loc.T("청산") : Loc.T("출동")) + " ▸") + "</b></size>", skC);
+            HintMark(gr, Hint.Launch);
             if (!modal && Bt(gr, GUIContent.none, GUIStyle.none)) { gearOpen = false; Go(); }
         }
         void GSetMode(int m)

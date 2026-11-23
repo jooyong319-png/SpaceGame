@@ -69,7 +69,6 @@ namespace SalvageRun.Orbit.Sim
             double tx = target != null ? target.x : x, ty = target != null ? target.y : y;
             if (ordered == null && (target == null || target.sig != SweepSim.GenSig))
             {
-                if (sim.EarlyOn && (!sim.GateReady || !sim.GateWorth)) { tx = run.emX; ty = run.emY; }
                 if (sim.CalOn) { tx = run.calX; ty = run.calY; }
                 if (sim.KnotOn && !run.holding) { tx = run.knotX; ty = run.knotY; }
             }

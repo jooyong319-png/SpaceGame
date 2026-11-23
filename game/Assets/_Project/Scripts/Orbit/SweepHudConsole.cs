@@ -77,6 +77,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, y0 + 150, w, 36), "<size=11><color=#7fcfe0>" + KWrap(b.perk, 11, w) + "</color></size>", small);   // 두 줄까지 (「…」 대신)
                 GUI.color = Color.white;
                 bool can = S.cash >= sim.BillAmount;
+                HintMark(new Rect(x, y0 + 190, w, 32), Hint.Pay);
                 if (HoloBtn(new Rect(x, y0 + 190, w, 32), Loc.T("납부"), Holo, can || S.cash >= 1, fl)) { if (can) sim.PayBill(); else BillOpenWin(); }
                 GUI.color = Color.white;
             }

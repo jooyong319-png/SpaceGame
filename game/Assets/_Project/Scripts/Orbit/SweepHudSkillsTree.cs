@@ -105,7 +105,7 @@ namespace SalvageRun.Orbit
         void SkTree(Rect area, bool modal)
         {
             var tr = SkTreeOf(skTab, area);
-            skCardRects.Clear(); skTutR = default;
+            skCardRects.Clear();
             bool inArea = !modal && !skAllOpen && area.Contains(Mp);
             if (Event.current.type == EventType.Repaint)
                 for (int pass = 0; pass < 2; pass++)
@@ -176,7 +176,6 @@ namespace SalvageRun.Orbit
             bool hov = inArea && r.Contains(Mp);
             float a = lockd ? 0.5f : 1;
             skCardRects.Add((c, r)); skCardScr[c] = r;
-            if (can && skTutR.width <= 0 && !c.extra) skTutR = new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8);
             // 바탕 · 테
             var bg = hov ? SkChipHov : SkChipBg; SkFill(r, new Color(bg.r, bg.g, bg.b, lockd ? 0.6f : 1));
             float now = Time.unscaledTime;

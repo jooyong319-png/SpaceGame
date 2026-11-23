@@ -132,10 +132,10 @@ namespace SalvageRun.Orbit
 
 
             // ⑤ ‹ 정비고 › — 화면 옆 탭 (누르면 옆 방으로 슥)
-            int canN = 0; for (int i = 0; i < SweepSim.NodeCount; i++) if (sim.State(i) == NodeSt.Can) canN++;   // 살 수 있는 칸을 전부 센다 (무기 · 항로 · 연료 칸 포함)
+            int canN = CanBuyCount();   // 살 수 있는 칸을 전부 센다 (무기 · 항로 · 연료 칸 포함)
             if (NavTab(false, Loc.T("정비고"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
+            HintMark(new Rect(Mathf.Max(0, ox - 46), 170, 42, 260), Hint.Hangar);   // ✦ 할 것 하나만 (SweepHudHint.cs)
 
-            if (TourStage > 0 && dlgId == null) TourTab();   // 🧭 첫 출동 안내 — 갈 탭이 깜빡인다
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();
@@ -148,11 +148,10 @@ namespace SalvageRun.Orbit
                 bool hover = paidT < 2.4f && hit.Contains(Mp);   // 납부 직후 0.6초는 안 눌리니 눌리는 그림도 없다
                 bool press = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
                 float dip = press ? 10 : 0;                                   // 누르면 몸통이 받침 속으로
-                float glow = 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f);
                 Color face = hover ? Th.btnHover : Th.btnFace;
                 Color wall = Th.btnWall;
-                // 빛 번짐 — 둥근 빛 대신 단추 둘레 사각 테 · 꺾쇠가 숨 쉼 (사장님 「원 번짐 밤티」 11-22)
-                float glowA = (reduceMotion ? 0.45f : 0.3f + 0.35f * glow) + (hover ? 0.25f : 0);   // 꺾쇠는 글자 다음에 그림 (아래)
+                // 단추 둘레 꺾쇠 — 지금 누를 하나일 때만 천천히 깜빡 · 올려 두면 잠깐 밝다 (11-23 할 것 하나만)
+                float glowA = (HintNow == Hint.Launch ? HintA() : 0) + (hover ? 0.3f : 0);   // 꺾쇠는 글자 다음에 그림 (아래)
                 // 받침 (어두운 테 + 그림자)
                 ResTex(ref launchTex, "cockpit/launch_base");
                 if (launchTex != null)
@@ -187,14 +186,6 @@ namespace SalvageRun.Orbit
                 }
 
                 if (Bt(hit, GUIContent.none, GUIStyle.none) && paidT < 2.4f) Go();
-                if (sim.S.runs == 0 && sim.M.company <= 1 && sim.M.flags.Contains("dlg:bay") && tutId == null && !DlgOn)
-                {   // 🚀 첫 출동 전까지 단추 위에 통통 튀는 화살표 · 처음 뜰 때 소리 한 번 (사장님 「정비소 튜토 끝나면 출발 눌러서 출발하게 유도」 11-08)
-                    if (!sim.M.flags.Contains("g:go1")) { sim.M.flags.Add("g:go1"); OrbitSfx.Play("unit", 0.8f); }
-                    float bob = reduceMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) * 12f, ay = fy - 46 - bob;
-                    GUI.color = SweepGame.Amber; for (int q = 0; q < 6; q++) GUI.DrawTexture(new Rect(cxm - 14 + q * 2.5f, ay + q * 3, 28 - q * 5, 3), white);   // ▼ 도트 화살표
-                    GUI.color = Color.white;
-                    Lbl(new Rect(cxm - 140, ay - 30, 280, 28), "<size=16><b><color=#ffdf95>" + Loc.T("눌러서 첫 출동!") + "</color></b></size>", center);
-                }
             }
 
             // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속

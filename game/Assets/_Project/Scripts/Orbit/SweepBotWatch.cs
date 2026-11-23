@@ -103,8 +103,7 @@ namespace SalvageRun.Orbit
             TestDlgEnd(); dlgQueue.Clear(); dlgPend = null;
 
             if (hireOpen) { hireOpen = false; hireSignT = -1; }
-            if (tutId != null) TutSkip();
-            foreach (var f in new[] { "coach", "dlg:bay", "dlg:stock", "tour:done", "tour:bay", "dlg:fuel", "dlg:gate", "dlg:shop", "g:go1" }) if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f);
+            foreach (var f in new[] { "coach", "dlg:fuel", "dlg:gate", "dlg:shop" }) if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f);
         }
 
         /// <summary>🤖 관전 중 왼쪽 위 이름표</summary>

@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        void HoleRoll() { if (Rnd() < HoleChance * (KnotAim || EarlyAim ? 8 : 1)) OpenHole(); }   // 🪐 오르트 매듭을 겨누고 있으면 블랙홀이 잘 열린다
+        void HoleRoll() { if (Rnd() < HoleChance * (KnotAim ? 8 : 1)) OpenHole(); }   // 🪐 오르트 매듭을 겨누고 있으면 블랙홀이 잘 열린다
         /// <summary>무기가 맞았다 — 블랙홀 · ★ 내부자 거래 (share = 레이저처럼 자주 쏘는 무기는 몫을 나눈다)</summary>
         void OnHit(double share)
         {
@@ -18,7 +18,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R;
             if (r.holding || r.holeCd > 0 || r.fuel <= 0 || (!BombsOn && !r.clean)) return;
             r.holding = true; r.holdT = 0; r.hx = r.ax; r.hy = r.ay; r.shots++;   // 열린 블랙홀의 발사 수는 Release에서 정산한다. 열릴 때 연쇄는 유지한다.
-            if (!KnotAim && !EarlyAim && !r.clean) HoleSpot(r);   // 🌀 11-15 2차 — 조준점 둘레에서 잔해가 가장 빽빽한 곳 (오르트 매듭 · 첫 블랙홀 안내는 조준점 그대로)
+            if (!KnotAim && !r.clean) HoleSpot(r);   // 🌀 11-15 2차 — 조준점 둘레에서 잔해가 가장 빽빽한 곳 (오르트 매듭 · 첫 블랙홀 안내는 조준점 그대로)
             Emit(SwEv.SkillReady, r.hx, r.hy, 1);
         }
         readonly List<Junk> spotCand = new List<Junk>();

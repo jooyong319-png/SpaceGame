@@ -37,9 +37,9 @@ namespace SalvageRun.EditorTools
         {
             var h = g.hud; h.DlgReset();
             h.lobby = false; h.settingsOpen = false;
-            Set(h, "tutId", null); Set(h, "dlgId", null); Set(h, "hireOpen", false);
+            Set(h, "dlgId", null); Set(h, "hireOpen", false);
         }
-        static readonly string[] Flags = { "dlg:bay", "dlg:shop", "dlg:stock", "dlg:fuel", "dlg:gate", "tour:done", "g:yoon0", "dlg:pro1", "dlg:pro2" };
+        static readonly string[] Flags = { "dlg:shop", "dlg:fuel", "dlg:gate", "g:yoon0", "dlg:pro1", "dlg:pro2" };
         /// <summary>중반 회사 — 소행성대까지 · 보조 무기 셋 · 전탄 · 작살 각성 · AUTO</summary>
         static void SetupMid(SweepGame g)
         {

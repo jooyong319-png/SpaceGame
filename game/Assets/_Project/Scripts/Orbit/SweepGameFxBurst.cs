@@ -20,14 +20,10 @@ namespace SalvageRun.Orbit
             }
         }
         // ✦ 별빛살 — 맞는 자리에서 사방으로 가는 선
-        /// <summary>🖱 전탄 착탄 자리 — 원 테두리가 바깥에서 퍼지며 자리를 찍고, 가운데 빛 · 흔들림 (그 뒤 원 안으로 포대마다 떨어진다)</summary>
-        void VolleyRingFx(Vector3 at, float rw)
+        /// <summary>🖱 전탄 착탄 자리 — 별빛살 하나 · 짧은 흔들림 (원 없음 · 그 뒤 범위 안으로 포대마다 떨어진다)</summary>
+        void VolleyHitFx(Vector3 at)
         {
-            var amber = new Color(1f, 0.67f, 0.27f);
-            Add(thickRing ?? (thickRing = Ring(64, 0.8f)), at, 0.1f, new Color(amber.r, amber.g, amber.b, 0.9f), 5, 0.3f, rw * 2f);
-            var r2 = Add(ring, at, 0.1f, new Color(1f, 0.9f, 0.7f, 0.6f), 5, 0.4f, rw * 2.3f); r2.age = -0.06f;
-            Add(glow, at, rw * 1.2f, new Color(1f, 0.7f, 0.35f, 0.3f), 7, 0.2f);
-            Star(at, new Color(1f, 0.93f, 0.7f), 0.6f, 8, 0.16f);
+            Star(at, new Color(1f, 0.93f, 0.7f), 0.7f, 8, 0.2f);
             shake = Mathf.Max(shake, 0.4f); punch = Mathf.Max(punch, 1f);
         }
         void Star(Vector3 at, Color c, float r, int n, float life = 0.18f)

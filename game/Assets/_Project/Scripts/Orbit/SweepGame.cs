@@ -408,21 +408,22 @@ namespace SalvageRun.Orbit
             if ((sp - lastMouse).sqrMagnitude > 4) { idleT = 0; lastMouse = sp; } else idleT += Time.deltaTime;
             bool overHud = hud.overSkill || hud.overAuto || hud.overVolley;
             Vector2 curPx = aimPx; if (inside) { Vector3 cw = ScreenToWorld(sp); curPx = new Vector2(480 + cw.x * PxPerUnit, 310 - cw.y * PxPerUnit); if (!overHud) { playPx = curPx; playPxOk = true; } }
-            if (!sim.R.over && (volleyBtn || inside && mouse.rightButton.wasPressedThisFrame)) VolleyAt(volleyBtn || overHud ? (playPxOk ? playPx : new Vector2((float)sim.R.ax, (float)sim.R.ay)) : curPx);   // 🚀 전탄 착탄 지정
+            bool volleyClick = !sim.R.over && inside && !overHud && sim.VolleyReady && mouse.leftButton.wasPressedThisFrame;   // 🚀 게이지가 찼을 때의 첫 좌클릭 = 전탄 (표식 · 수동 사격보다 먼저)
+            if (!sim.R.over && (volleyBtn || volleyClick)) VolleyAt(volleyBtn || overHud ? (playPxOk ? playPx : new Vector2((float)sim.R.ax, (float)sim.R.ay)) : curPx);   // 🚀 전탄 착탄 지정 — 단추 = 마지막 놀이판 커서 자리
             // 🎯 자동 조준 — 사면 늘 스스로 잔해를 찾는다. 왼쪽 단추를 누르고 있을 때만 마우스로 직접 (사장님 「마우스 따라다니는데?」)
             bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overVolley && mouse.leftButton.isPressed;
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
             sim.FireHeld = manual || autoAiming && (!hud.manualFire || AutoOwned || botWatch); sim.MouseHeld = manual;   // 🤖 자동 조종 칸이 있으면 AUTO 일 때 스스로 쏜다
-            if (manual && mouse.leftButton.wasPressedThisFrame) sim.PressFire();   // 👆 누르는 순간 한 방 · 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게
+            if (manual && mouse.leftButton.wasPressedThisFrame && !volleyClick) sim.PressFire();   // 👆 누르는 순간 한 방 · 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;
             Vector3 w = ScreenToWorld(sp);
             aimPx = new Vector2(480 + w.x * PxPerUnit, 310 - w.y * PxPerUnit);   // PxToWorld 의 역변환 — 카메라 위치는 빼지 않는다 (빼면 조준 · 착탄이 커서보다 위로 간다)
             aimOn = true;
-            if (autoMode && manual && mouse.leftButton.wasPressedThisFrame) { var mj = sim.MarkAt(aimPx.x, aimPx.y); if (mj != null) { pilot.Order(sim, mj.x, mj.y); MarkFx(mj); } else pilot.Order(sim, aimPx.x, aimPx.y); }   // 🖱 AUTO 중 좌클릭 = 표식 (누르고 있으면 그대로 수동 조준)
+            if (autoMode && manual && mouse.leftButton.wasPressedThisFrame && !volleyClick) { var mj = sim.MarkAt(aimPx.x, aimPx.y); if (mj != null) { pilot.Order(sim, mj.x, mj.y); MarkFx(mj); } else pilot.Order(sim, aimPx.x, aimPx.y); }   // 🖱 AUTO 중 좌클릭 = 표식 (누르고 있으면 그대로 수동 조준)
             if (hud.overSkill || hud.overAuto || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
-            else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
+            else if (mouse.leftButton.wasPressedThisFrame && !volleyClick && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
         }
 
         Vector2 lastMouse; float idleT;

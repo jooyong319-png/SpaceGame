@@ -74,14 +74,14 @@ namespace SalvageRun.EditorTools
             if (at >= 0) s.S.lv[at] = Math.Min(SweepSim.Nodes[at].max, value);
         }
 
-        static readonly string[] ProbeFlags = { "dlg:bay", "dlg:shop", "dlg:stock", "dlg:fuel", "dlg:gate", "tour:done", "g:yoon0", "dlg:pro1", "dlg:pro2", "dlg:b3", "dlg:st1118_form_buy", "dlg:st1118_drone_buy", "dlg:st1118_awake_buy", "dlg:st1118_small_target", "dlg:st1118_rover_bay", "dlg:st1118_form_tease", "dlg:st1118_form_condition", "dlg:st1118_one_run", "dlg:merch" };
+        static readonly string[] ProbeFlags = { "dlg:shop", "dlg:fuel", "dlg:gate", "g:yoon0", "dlg:pro1", "dlg:pro2", "dlg:b3", "dlg:st1118_form_buy", "dlg:st1118_drone_buy", "dlg:st1118_awake_buy", "dlg:st1118_small_target", "dlg:st1118_rover_bay", "dlg:st1118_form_tease", "dlg:st1118_form_condition", "dlg:st1118_one_run", "dlg:merch" };
         static void NewScreen(SweepGame g, int seed)
         {
             g.sim = new SweepSim(null, null, seed);
             foreach (string flag in ProbeFlags) g.sim.M.flags.Add(flag);
             for (int i = 0; i < SweepSim.PlanetCount; i++) g.sim.M.flags.Add("hint_p" + i);
             var h = g.hud; h.TestGearClose(); h.DlgReset(); h.lobby = false; h.settingsOpen = false; h.billOpen = false;
-            Field(h, "tutId", null); Field(h, "dlgId", null); Field(h, "hireOpen", false); Field(h, "starterMainUp", false);
+            Field(h, "dlgId", null); Field(h, "hireOpen", false); Field(h, "starterMainUp", false);
         }
 
         static GearItem gearNew, gearLeg, gearMax, gearEnh;
@@ -148,7 +148,7 @@ namespace SalvageRun.EditorTools
 
         static void Close(SweepGame g)
         {
-            var h = g.hud; g.sim.M.careerOpen = false; h.lobby = false; foreach (var tf in new[] { "dlg:bay", "dlg:stock", "tour:done" }) if (!g.sim.M.flags.Contains(tf)) g.sim.M.flags.Add(tf);   // 첫 입장 튜토리얼이 검사 화면을 가리지 않게
+            var h = g.hud; g.sim.M.careerOpen = false; h.lobby = false; //첫 입장 튜토리얼이 검사 화면을 가리지 않게
         }
 
         static void Build()

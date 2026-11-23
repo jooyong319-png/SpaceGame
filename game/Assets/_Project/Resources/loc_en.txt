@@ -694,7 +694,6 @@
 전체 화면	Fullscreen
 창	Window
 <size=11><color=#8a93a3>저장은 자동 · M = 소리 끄기 · Esc = 닫기</color></size>	<size=11><color=#8a93a3>Auto-save · M = mute · Esc = close</color></size>
-<size=12>설명 다시 보기</size>	<size=12>Replay Tutorials</size>
 <size=12>로비로 나가기</size>	<size=12>Back to Lobby</size>
 <size=11><color=#8a93a3>연쇄</color></size>	<size=11><color=#8a93a3>Chain</color></size>
 <size=10><color=#8a93a3>최고 	<size=10><color=#8a93a3>Best 
@@ -1443,9 +1442,7 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 청구 	Bill 
 이걸로 장착	Equip this
 <size=13><color=#1c1405>다음 ▸</color></size>	<size=13><color=#1c1405>Next ▸</color></size>
-<size=11><color=#8a93a3>튜토리얼 건너뛰기</color></size>	<size=11><color=#8a93a3>Skip tutorial</color></size>
 종목을 누르면 가운데에 그 종목 시세가 떠요.	Click a stock and its price chart shows up in the middle.
-<size=12><color=#ffdf95>아무 데나 눌러 넘기기 ▸</color></size>	<size=12><color=#ffdf95>Click anywhere to continue ▸</color></size>
 오른쪽 위에 파편 60개 · 뭉쳤을 때 쓸면 연쇄	Sixty fragments top right · sweep them while clumped for a chain
 지구 보급 · 블랙홀	Earth supply · Black hole
 금고 위성 행렬 통과 · 놓치기 전에 격파	A line of vault satellites passes · destroy them before they leave
@@ -1771,7 +1768,6 @@ Space 길게 · 청구서 납부 · 창밖 · 지금 내 궤도 · 궤도 확장
 핵심 노출!	Core exposed!
 회수 ×	Salvage ×
 다음 ▸	Next ▸
-눌러서 첫 출동!	Click for your first launch!
 연료 보급선 · 연료통을 부수면 연료 충전	Fuel Supply Ship · Break fuel tanks to refuel
 충돌 사고 · 파편 30개 · 흩어지기 전에 뭉친 곳을 쏘면 연쇄	Collision · 30 fragments · Hit the cluster before it scatters for a chain
 파편 폭풍 · 화물선이 지나가는 길을 겨눠 쏘기	Debris Storm · Aim along the freighter's path
@@ -1821,16 +1817,8 @@ Space 길게 · 청구서 납부 · 창밖 · 지금 내 궤도 · 궤도 확장
 층의 관문 셋이 부서졌다. 케슬러가 유지비 한 번을 눈감아 주기로 했다.	: all three gates destroyed. Kessler will waive the next upkeep bill.
 유지비 면제 · 심연 관문	Upkeep waived · Abyss Gate
 <size=9><color=#5fa37d>연료</color></size>	<size=9><color=#5fa37d>Fuel</color></size>
-★ 위성 신호 · 꺾쇠 안 겨누기	★ Satellite Signal · aim inside the brackets
-★ 폭풍 틈 · 열릴 때 겨누기	★ Storm Gap · aim when it opens
-★ 공명점 · 여기서 블랙홀	★ Resonance Point · black hole here
 틈 포착 · 주포 ×1.5	Gap caught · main gun ×1.5
-공명 · 관문 피해 ×1.3	Resonance · gate damage ×1.3
-신호 포착 · 보급선 호출	Signal caught · supply ship inbound
-틈 포착 · 호송대 호출	Gap caught · convoy inbound
 관문 피해 ×1.3	Gate damage ×1.3
-보급선 호출	Calls supply ship
-호송대 호출	Calls convoy
 주포 ×1.5	Main gun ×1.5
 <size=10><color=#7fe0a0>연료</color></size>	<size=10><color=#7fe0a0>Fuel</color></size>
 <size=17><b><color=#ffdf95>주포 강화</color></b></size>	<size=17><b><color=#ffdf95>Main Gun</color></b></size>
@@ -1986,9 +1974,9 @@ AUTO 켬 · V 로 끔	AUTO on · V to turn off
  개방 · 인양품 +1	 unlocked · salvage +1
  개방	 unlocked
 AUTO 끔 · V 로 켬	AUTO off · V to turn on
-<color=#2a1400>전탄 · 우클릭</color>	<color=#2a1400>Full Salvo · Right-click</color>
-전탄 준비 · 우클릭	Full Salvo ready · Right-click
-전탄 발사 해금 · 게이지가 차면 우클릭 자리로 (무기 2개부터)	Full Salvo unlocked · fill the gauge, then right-click to aim (needs 2 weapons)
+<color=#2a1400>전탄 · 클릭</color>	<color=#2a1400>Full Salvo · Click</color>
+전탄 준비 · 클릭	Full Salvo ready · Click
+전탄 발사 해금 · 게이지가 차면 클릭한 자리로 (무기 2개부터)	Full Salvo unlocked · fill the gauge, then click where to fire (needs 2 weapons)
 위성 줄 끊기	Chain Breaker
 월면 금고 감별	Moon Vault Appraisal
 첫 타 강화	First Strike
@@ -2077,7 +2065,7 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 현상금 수첩	Bounty Ledger
 전탄 충전 +{0}%	Full Salvo charge +{0}%
 전탄 피해 +{0}%	Full Salvo damage +{0}%
-전탄 원 −{0}%	Full Salvo circle −{0}%
+전탄 범위 −{0}%	Full Salvo range −{0}%
 표식 피해 ×{0} → ×{1}	Damage to marked targets ×{0} → ×{1}
 표식 잔해 값 ×{0}	Marked debris value ×{0}
 관문 피해 +{0}%	Gate damage +{0}%
@@ -2253,7 +2241,7 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 사거리 +120	Range +120
 즉석 복권 당첨 확률 +30%	Scratch ticket win chance +30%
 판마다 즉석 복권 2장 공짜	Two free scratch tickets per run
-게이지가 차면 우클릭 자리에 보유 무기 전부 발사 · 단계마다 더 길고 촘촘하게 (보조 무기 2개부터)	Full gauge: right-click to fire all weapons there · longer, denser fire per level (needs 2 Sub-weapons)
+게이지가 차면 클릭한 자리에 보유 무기 전부 발사 · 단계마다 더 길고 촘촘하게 (보조 무기 2개부터)	Full gauge: click to fire all weapons there · longer, denser fire per level (needs 2 Sub-weapons)
 잔해 값 ×19683 · 얼음 혜성 떼 · 단단하고 느림	Debris value ×19683 · icy comet swarms · tough and slow
 잔해 값 ×59049 · 태양풍 경계 · 출렁이는 잔해	Debris value ×59049 · the solar wind edge · swaying debris
 잔해 값 ×177147 · 드문드문 · 가장 비쌈	Debris value ×177147 · sparse · the most valuable
@@ -2375,8 +2363,8 @@ AUTO 끔 · V 로 켬	AUTO off · V to turn on
 자석 펄스 발동 확률 +15%	Magnet Pulse proc chance +15%
 레일건 피해 +25%	Railgun damage +25%
 레일건 발동 확률 +15%	Railgun proc chance +15%
-우클릭 원 안 잔해 1개마다 전탄 피해 +1% (25개까지)	Full Salvo damage +1% per Debris piece in the right-click circle (up to 25)
-우클릭 원에 관문이 걸리면 전탄 관문 피해 +0.1배 (기본 ×0.35)	Gate in right-click circle: Full Salvo Gate damage multiplier +0.1 (base ×0.35)
+전탄 범위 안 잔해 1개마다 전탄 피해 +1% (25개까지)	Full Salvo damage +1% per Debris piece in the Full Salvo range (up to 25)
+전탄 범위에 관문이 걸리면 전탄 관문 피해 +0.1배 (기본 ×0.35)	Gate in Full Salvo range: Full Salvo Gate damage multiplier +0.1 (base ×0.35)
 표식 잔해를 부수면 가까운 잔해로 표식 이동 · 첫 거리 220 · 단계마다 +60	When marked debris breaks, the mark jumps to nearby debris · range 220 at first · +60 per level
 표식 잔해를 부수면 그 자리 폭발 · 첫 반경 70 · 단계마다 +20	Marked debris explodes when broken · radius 70 at first · +20 per level
 표식이 있으면 드론 공격 간격 −15% · 표식 잔해 드론 피해 +30%	While a mark is up, drone attack interval −15% · drone damage to marked debris +30%
@@ -2584,7 +2572,6 @@ yoon|관문은 직접 겨눠야 잘 부서진다.	yoon|Aim directly at gates to 
 yoon|첫 돌파 보상은 인양권이다.	yoon|The first clear rewards a salvage ticket.
 yoon|관문을 무너뜨려 {P} 항로가 열렸다.	yoon|Destroying the gate opened the route to {P}.
 yoon|먼 행성일수록 잔해 값과 관문 체력이 오른다.	yoon|Distant planets have more valuable debris and tougher gates.
-yoon|번 오르브는 정비고에서 쓰면 된다.	yoon|Spend your earned orbs in the hangar.
 go|떠돌이 상인은 두 판 동안 머문다.	go|The traveling merchant stays for two sorties.
 go|고물상에서 배에 맞는 부품을 고르면 된다.	go|Choose parts for your ship at the junk shop.
 go|관문 폭약은 다음 출동의 관문 피해를 높인다.	go|Gate explosives boost gate damage on the next sortie.
@@ -2602,9 +2589,7 @@ anc|대충돌로 나온 파편이 모인 곳을 쏘면 연쇄가 붙습니다.	a
 오르브가 모이면 다음 칸에 노란 틀이 붙는다.	The next node gains a yellow border when you have enough orbs.
 투자 가능액은 청구서 몫을 남긴 돈이다.	Investable funds exclude money reserved for the bill.
 계열 점수는 3점과 6점과 9점마다 보너스가 붙는다.	Family scores grant bonuses at 3, 6 and 9 points.
-먼 행성에 닿을수록 탭과 카드가 열린다.	Reaching distant planets unlocks tabs and cards.
 관문을 깨면 한 줄에 더 많은 칸을 살 수 있다.	Breaking gates lets you buy more nodes per row.
-다 봤으면 오른쪽 탭으로 나가면 된다.	Use the right tab to leave when ready.
 
 폐업한 궤도 청소부의 배와 할부 계약서가 새 주인에게 넘어갔다.	The closed Orbit Sweeper company's ship and installment contract have passed to a new owner.
 청소업체가 중고 드론 두 대를 예약했다.	A salvage company has reserved two used drones.
@@ -2720,7 +2705,6 @@ anc|대충돌로 나온 파편이 모인 곳을 쏘면 연쇄가 붙습니다.	a
 yoon|할부는 여섯 번이고 대출로 빌린 돈은 따로 갚아야 한다.	yoon|There are six installments, and any loans are repaid separately.
 yoon|할부는 정비고에서 언제든 조금씩 낼 수 있다.	yoon|You can pay installments bit by bit at the hangar anytime.
 yoon|첫 할부는 열 판쯤 안에 내면 된다.	yoon|The first installment is due in about ten runs.
-yoon|다음 할부에 낼 몫은 남겨 둬야 한다.	yoon|Keep enough aside for the next installment.
 yoon|한 판에 부술 만큼 강해졌을 때 노리면 된다.	yoon|Go for it once you can break it in a single run.
 yoon|할부 1차 납부를 확인했다.	yoon|First installment received.
 yoon|화성에 닿으면 주포 형태 개조가 허가된다.	yoon|Once you reach Mars, main gun form modifications are authorized.
@@ -2890,7 +2874,6 @@ Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 	H
 다른 행성에서 열림	Opens on other planets
 이미 낸 비율 {0}%	{0}% already paid
 누르면 1단계 구매	Click to buy one level
-호박색 칸을 누르면 바로 구매.	Click an amber node to buy it.
 새 회사로 다시	Start New Company
 yoon|다시 지구에서 시작합니다.	yoon|We start again at Earth.
 go|마지막 할부를 확인할 차례다.	go|Time to check the final installment.

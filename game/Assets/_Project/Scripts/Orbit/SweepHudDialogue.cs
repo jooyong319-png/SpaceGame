@@ -34,7 +34,6 @@ namespace SalvageRun.Orbit
                     { "re1", new[] { Loc.T("yoon|같은 배와 같은 조건으로 도장만 새로 받는다.") } },          // ✍ 파산 뒤 새 회사 — 계약서 앞
                     { "re2", new[] { Loc.T("yoon|다시 지구에서 시작합니다.") } },   // 계약서 뒤
                     // 🧭 첫 출동 뒤 정비고 → 출동 안내 · 정비고 첫 설명 · 상인 온 날 가게부터 (사장님 소감 6 · 7 · 9 10-19)
-                    { "tour1", new[] { Loc.T("yoon|번 오르브는 정비고에서 쓰면 된다."), Loc.T("yoon|다음 할부에 낼 몫은 남겨 둬야 한다.") } },
                     { "bay", new[] { Loc.T("go|정비고에서 주포와 보조 무기를 키운다."), Loc.T("go|카드를 고르고 구매를 누르면 된다."), Loc.T("go|궤도 포격은 화성에서 구매가 열린다."), Loc.T("go|전자 채찍은 소행성대에서 구매가 열린다."), Loc.T("go|기뢰는 케레스에서 구매가 열린다.") } },
                     { "fuel", new[] { Loc.T("yoon|주포를 쏘거나 기다리는 동안 연료가 줄어든다."), Loc.T("yoon|전탄 발사에는 추가 연료가 들지 않는다.") } },
                     { "ev0", new[] { Loc.T("anc|연료 보급선의 연료통을 부수면 연료가 찹니다.") } },
@@ -153,7 +152,7 @@ namespace SalvageRun.Orbit
             dlgId = id; dlgI = 0; dlgShown = 0; dlgAge = 0; dlgLog = false; dlgFullT = 0;
             OrbitSfx.Play("tick", 0.6f, 0.02f, 0f);
         }
-        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; if (was == "pro2") TutChainBegin();  game.Save(); }   // 다음 장면은 한숨 쉬고 (사장님 「대화가 한번에 몰아서 따따딱」 10-25)
+        void DlgEnd() { var was = dlgId; dlgId = null; dlgLog = false; dlgGap = was == "pro" || was == "re1" ? 0f : 0.8f; game.Save(); }   // 다음 장면은 한숨 쉬고 (사장님 「대화가 한번에 몰아서 따따딱」 10-25)
 
         static string DlgWhoOf(string ln) { int p = ln.IndexOf('|'); return p < 0 ? "yoon" : ln.Substring(0, p); }
         static string dlgPlanet;                                                // voy1 의 {P} = 가장 먼 열린 행성 이름
@@ -203,15 +202,13 @@ namespace SalvageRun.Orbit
         // 💬 11-23 판 끝 흐름 줄이기 — 판 끝 대사 · 무전은 한 판에 하나만 · 이 판에 하나 보였으면 나머지는 다음 판 끝으로 (밀린 것은 조건이 그대로라 다시 뜸)
         int dlgOnceRun = -1;
         bool DlgOnceDone => sim.S.runs > 0 && dlgOnceRun == sim.S.runs && !sim.M.won;
-        /// <summary>🧭 첫 출동 안내 — 1 = 정비고 탭 깜빡 · 0 = 없음</summary>
-        int TourStage => sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay") ? 1 : 0;
         void DlgTriggers()
         {
             StoryTick();
             if (dlgId != null && sim.S.runs > 0) dlgOnceRun = sim.S.runs;   // 이 판에 대사가 하나 떴다
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
             if (dlgGap > 0) { dlgGap -= Time.unscaledDeltaTime; return; }
-            if (dlgId != null || tutId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen) return;   // 설정 창이 떠 있으면 기다린다
+            if (dlgId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen) return;   // 설정 창이 떠 있으면 기다린다
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
@@ -221,8 +218,6 @@ namespace SalvageRun.Orbit
             if (sim.M.won) { DlgStart("st1118_clean_return"); return; }
             if (StoryPaidOff && !StorySeen("b15") && !DlgOnceDone) { DlgStart("b15"); return; }
             if (StoryBay()) return;
-            if (TutChain && sim.S.runs > 0) sim.M.flags.Remove("tour:chain");
-            else if (TutChain && flow == 2 && tutId == null) { if (sim.M.flags.Contains("dlg:bay")) sim.M.flags.Remove("tour:chain"); else GoFlow(3); return; }   // 🎓 이어 보기 도중 껐다 켜도 설명 없이 출동하지 않게
             if (HireTrigger()) return;                                          // ✍ 새 회사 — 할부 계약서부터
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
@@ -230,10 +225,8 @@ namespace SalvageRun.Orbit
             if (dlgId == null && DlgNow && sim.Frontier >= 1) DlgStart("voy1");                          // 🚀 첫 관문을 깬 뒤 · 처음 한 번 (플래그 dlg:voy1)
             if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 2) != 0) DlgStart("voy2");          // 첫 행성 도착
             if (dlgId == null && DlgNow && (sim.S.voyageArrivalMask & 4) != 0) DlgStart("voy3");          // 둘째 행성 도착
-            if (dlgId == null && flow == 2 && dlgWindow && sim.S.runs > 0 && sim.M.company <= 1 && !sim.M.flags.Contains("tour:bay") && !sim.M.flags.Contains("dlg:bay")) { sim.M.flags.Add("tour:bay"); DlgStart("tour1"); }   // 첫 회사만 · 🧭 첫 출동 뒤 — 정비고부터
             if (dlgId != null) return;
 
-            else if (flow == 3) { if (!sim.M.flags.Contains("dlg:bay")) TutStart("bay"); }   // 🎓 정비고 첫 설명 — 직접 해 보는 튜토리얼
 
         }
         /// <summary>새 게임 — 지난 회사에서 밀린 대사 · 무전이 새 회사로 넘어오지 않게</summary>
@@ -293,7 +286,7 @@ namespace SalvageRun.Orbit
                 StoryObserve("st1118_calibrated", r.calDoneT >= 0);
 
             }
-            if (guideT > 0 || dlgId != null || tutId != null) return;
+            if (guideT > 0 || dlgId != null) return;
             while (storyLive.Count > 0)
             {
                 string id = storyLive[0]; storyLive.RemoveAt(0);

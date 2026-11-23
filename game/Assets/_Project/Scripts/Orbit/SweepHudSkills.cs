@@ -42,7 +42,7 @@ namespace SalvageRun.Orbit
         readonly Dictionary<Card, Rect> skCardScr = new Dictionary<Card, Rect>();          // 화면 좌표 — 구매 연출
         readonly Dictionary<string, string> skWrapCache = new Dictionary<string, string>(), skFxCache = new Dictionary<string, string>();
         GUIStyle skL, skC, skR, skLM;
-        Rect skTreeR, skTutR;
+        Rect skTreeR;
         public string TestSkillsSel;                                           // 에디터 시험용 — 이 노드(id)의 카드를 고른 채로
         public void TestSkillsReset() { skLastFrame = -9; skAllOpen = false; skForceTab = -1; TestSkillsSel = null; }   // 에디터 시험용 — 다시 들어온 셈
         public void TestSkillsGo(string id) { var c = SweepSim.CardOfNode(SweepSim.NodeAt(id)); if (c == null) return; SkGo(c); skForceTab = c.tab; TestSkillsSel = id; if (c.Multi && c.nodes[0] != SweepSim.NodeAt(id)) skChild = SweepSim.NodeAt(id); }   // 에디터 시험용 · 배치 모드에서 창이 다시 열려도 그 탭 그대로
@@ -99,7 +99,7 @@ namespace SalvageRun.Orbit
             skBuyAt[c] = Time.unscaledTime;
             if (cash0 - sim.S.cash >= 1) { skSpentTxt = "-" + KNum.ShortDec(cash0 - sim.S.cash); skSpentT = Time.unscaledTime; }
             if (nd.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }
-            else if (nd.id == "v_volley" && lv1 == 1) Guide(Loc.T("전탄 발사 해금 · 게이지가 차면 우클릭 자리로 (무기 2개부터)"));
+            else if (nd.id == "v_volley" && lv1 == 1) Guide(Loc.T("전탄 발사 해금 · 게이지가 차면 클릭한 자리로 (무기 2개부터)"));
             if (SweepSim.KeyNodes.Contains(nd.id)) BuyFx(skCardScr.TryGetValue(c, out var cr) ? cr.center : skTreeR.center, new Color(0.71f, 0.61f, 1f), true, Loc.T("핵심 해금!"));
         }
         /// <summary>칸을 누르면 살 노드 — 묶음은 전체 스킬에서 고른 줄 · 아니면 카드가 다음에 살 노드 (CardActive)</summary>
@@ -144,15 +144,13 @@ namespace SalvageRun.Orbit
             SkFill(new Rect(X0, 53, W, 1), SkLine);
             float footY = H - 44, bandY = footY - 50;
             skTreeR = new Rect(X0, 58, W, bandY - 64);
-            if (gearOpen) { skCardRects.Clear(); skTutR = default; GearTab(X0, modal); }      // 장비 화면 그대로 (SweepHudGear.cs)
+            if (gearOpen) { skCardRects.Clear(); GearTab(X0, modal); }      // 장비 화면 그대로 (SweepHudGear.cs)
             else
             {
                 SkTree(skTreeR, modal);
                 SkInfoBand(new Rect(X0, bandY, W, 36));
                 SkFooter(new Rect(X0, footY, W, 34), modal);
             }
-            tutTileK = skTutR.width > 0 ? 0 : -1; tutTile = skTutR;
-            tutBayInfo = tabsR; tutBayPanel = skTreeR;
             if (skAllOpen) SkAll(modal);
             if (!modal && !skAllOpen && Time.frameCount - skModalFrame > 1) SkKeys(ev);
             if (skToastT > 0)
@@ -199,6 +197,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, b.y, nw + 4, b.height - 2), fn, skLM);
                 bool dot = t == 0 ? sim.S.gearChoices != null && sim.S.gearChoices.Count > 0 : open && SkBuyN(t) > 0;   // 살 수 있는 칸 · 보조 무기 고를 것이 있음 — 작은 호박색 사각 점 (11-23 장비 탭 이름 옆)
                 if (dot) SkFill(new Rect(b.xMax - 8, b.y + 4, 4, 4), SkAmber);
+                if (t == 0) HintMark(b, Hint.GearTab);
                 if (!modal && Bt(b, GUIContent.none, GUIStyle.none)) { SkSetTab(t); skFocus = 0; OrbitSfx.Play("tick", 0.45f); }
             }
         }

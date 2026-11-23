@@ -84,11 +84,11 @@ namespace SalvageRun.EditorTools
             if (id.StartsWith("w_") || id.StartsWith("f_")) L(id, 3);
             if (id == "b_n" || id == "k_after") L("b_n", 1);
             if (id == "k_after") L("k_after", 1);
-            foreach (string key in new[] { "dlg:bay", "dlg:shop", "dlg:stock", "dlg:fuel", "dlg:gate", "tour:done", "g:yoon0", "dlg:pro1", "dlg:pro2", "dlg:voy1", "dlg:voy2", "dlg:voy3", "dlg:news", "dlg:tour1" }) s.M.flags.Add(key);
+            foreach (string key in new[] { "dlg:shop", "dlg:fuel", "dlg:gate", "g:yoon0", "dlg:pro1", "dlg:pro2", "dlg:voy1", "dlg:voy2", "dlg:voy3", "dlg:news", "dlg:tour1" }) s.M.flags.Add(key);
             s.Preview();
             var h = g.hud; h.DlgReset();
             h.lobby = false; h.settingsOpen = false;
-            foreach (string field in new[] { "tutId", "dlgId" }) { var fi = typeof(SweepHud).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic); if (fi != null) fi.SetValue(h, null); }
+            foreach (string field in new[] { "dlgId" }) { var fi = typeof(SweepHud).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic); if (fi != null) fi.SetValue(h, null); }
             h.GoFlow(2);
         }
         static Vector2 Cluster(SweepSim s)
