@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit.Sim
         // 늦은 행성도 관문 하나에서 지나치게 오래 머물지 않도록 체력을 배분한다.
         public static int GateCrackAfter = 4;   /* 관문을 못 깬 판은 도착 시점부터 세며 네 판 뒤 균열을 낸다. */ public static double GateCrackK = 0.75;   // 관문 균열은 오래 막힌 형태의 진행을 돕는다.
         // 지구부터 목성까지 관문 체력은 첫 도착 시 주포 피해에 맞춘다.
-        public static readonly double[] CampaignGateHp = { 30, 70, 4900, 33333, 100000, 133333, 1666667, 2000000, 2000000, 6666667, 10000000, 33333333, 100000000, 133333333 };   // 주포 장비 위력에 맞춘 행성별 관문 체력 · 임시값
+        public static readonly double[] CampaignGateHp = { 30, 70, 4900, 13333, 40000, 53333, 1000000, 1200000, 1200000, 5333334, 8000000, 26666666, 80000000, 106666666 };   // 주포 장비 위력에 맞춘 행성별 관문 체력 (11-24 케레스~타이탄 ×0.4 · 천왕성~오르트 ×0.6 · 그 뒤 ×0.8) · 임시값
         public int GateMax
         {
             get
@@ -51,7 +51,7 @@ namespace SalvageRun.Orbit.Sim
                     S.gateMax = S.gateMax > 0 ? Math.Min(S.gateMax, want) : want;
                     S.gateLines = 0; S.gateBalanceVersion = 1;
                 }
-                if (S.gateBalanceVersion < 3) { S.gateMax = want; S.gateLines = 0; S.gateBalanceVersion = 3; }   // 🛰 11-13 관문표 바뀜 — 최전선 관문을 새 표로 (버전 2 = 첫 재조정 · 3 = 천왕성부터 가파르게)
+                if (S.gateBalanceVersion < 5) { S.gateMax = want; S.gateLines = 0; S.gateBalanceVersion = 5; }   // 🛰 11-13 관문표 바뀜 — 최전선 관문을 새 표로 (버전 2 = 첫 재조정 · 3 = 천왕성부터 가파르게 · 4 = 11-24 주포 장비만 화력 · 관문 약 1/3)
                 if (S.gateMax <= 0) S.gateMax = want;
                 return (int)Math.Min(2e9, Math.Round(S.gateMax));
             }

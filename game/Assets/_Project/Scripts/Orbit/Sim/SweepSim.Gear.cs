@@ -91,7 +91,9 @@ namespace SalvageRun.Orbit.Sim
         public static string GearCoreText => Loc.T("+10 강화 · 각성 효과 ×2");
         public static double GearLevelGrow = 1.5;   // 높은 행성에서 얻은 장비의 레벨당 위력 성장 · 임시값
         public static double GearMainLineK = 1.8;   // 주포 장비의 피해 · 연사 · 범위 · 치명 · 관문 옵션 크기 · 임시값
-        public double GearBase(GearItem item) => item == null ? 1 : (1 + GearLevelK * item.level) * Math.Pow(GearLevelGrow, item.level - 1) * Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance);
+        public static double GearSideLevelK = 0.65, GearSideGrow = 1.5, GearSideEnhK = 0.18;   // 11-24 보조 무기 · 부품의 레벨 · 강화 성장 (연료 · 발동률은 아래 상한으로 막는다) · 임시값
+        public static double GearPartFuelMax = 30, GearPartProcMax = 0.5;   // 11-24 부품이 더하는 연료(초) · 발동률 상한 (레벨이 커져도 폭주 안 하게) · 임시값
+        public double GearBase(GearItem item) => item == null ? 1 : item.kind < GearMainCount ? (1 + GearLevelK * item.level) * Math.Pow(GearLevelGrow, item.level - 1) * Math.Max(1, item.breakPower) * (1 + GearEnhanceK * item.enhance) : (1 + GearSideLevelK * (item.level - 1)) * Math.Pow(GearSideGrow, item.level - 1) * Math.Max(1, item.breakPower) * (1 + GearSideEnhK * item.enhance);
         public double GearMainDamage => GearLineSum(GearMain, "dmg");
         public double GearMainPower => GearMain == null ? 1 : GearMainPowerOf(GearMain);
         /// <summary>주포 장비 item 을 끼웠을 때 위력 (지금 주포 GearMainPower · 바꿀 후보 GearUpgradeOver 공용) — 종류별 배수는 화성 뒤부터 서서히 (첫 회사 초반 파산을 건드리지 않게)</summary>
@@ -459,7 +461,7 @@ namespace SalvageRun.Orbit.Sim
                 if (slot == 7 && key == "vault") sum += .5;
                 if (slot == 8 && key == "vgain") sum += .3;
             }
-            return Math.Min(key == "dmg" ? .90 : key == "rad" ? .60 : key == "crit" ? .25 : key == "val" ? .90 : key == "gate" ? .75 : key == "vault" ? 2 : 99, sum);
+            return Math.Min(key == "dmg" ? .90 : key == "rad" ? .60 : key == "crit" ? .25 : key == "val" ? .90 : key == "gate" ? .75 : key == "vault" ? 2 : key == "fuel" ? GearPartFuelMax : key == "wproc" ? GearPartProcMax : 99, sum);
         }
         double GearSubFactor(int weapon, string key)
         {

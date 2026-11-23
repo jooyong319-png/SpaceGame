@@ -18,7 +18,7 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>지금 형태의 전용 칸 단계 (c = 'a' · 'b' · 'c' · 'x')</summary>
         /// <summary>🔧 11-10 무기 외형 단계 (사장님 「스킬 찍을 때마다 외형 · 점점 강화」 · GPT: 본체 3단계) — 보조 무기: 각성(_a) 2 · 3단계(_x) 3 / 주포: 전용 둘째 칸(_b) 2 · 각성(_x) 3 · 전용 칸 없는 형태는 과부하 2 · ◆ 과열 사격 3</summary>
-        public int SubTier(int w) { if (w < 1 || w >= WeaponNode.Length) return 1; var p = WeaponNode[w]; return Lv(p + "_x") > 0 ? 3 : Lv(p + "_a") > 0 ? 2 : 1; }
+        public int SubTier(int w) { if (w < 1 || w >= WeaponNode.Length) return 1; var g = GearSub(w); return g == null ? 1 : g.rarity == 3 ? 3 : g.rarity >= 1 ? 2 : 1; }   // 11-24 보조 무기 장비 등급 (주포 MainTier 와 같음 · 옛 스킬 칸은 은퇴)
         public int MainTier => GearMain == null ? 1 : GearMain.rarity == 3 ? 3 : GearMain.rarity >= 1 ? 2 : 1;   // 주포 장비 등급 (일반 1 · 희귀 · 영웅 2 · 전설 3)
         int FLv(char c) { var k = FormKey[Ship]; return k == null ? 0 : Lv(k + "_" + c); }
         /// <summary>11-23 D 각성 = 전설 주포 장비 (낀 주포가 전설이면 그 형태의 각성이 켜진다 · 전엔 형태 전용 칸 _x)</summary>

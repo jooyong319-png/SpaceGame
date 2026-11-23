@@ -254,7 +254,7 @@ namespace SalvageRun.Orbit
             if (gatePx.TryGetValue(n, out var s) && s != null) return s;
             s = Resources.Load<Sprite>("gate/gate_" + n); gatePx[n] = s; return s;
         }
-        static readonly string[] TurName = { "claw", "clus", "bolt", "vac", "mine", "holo", "clus", "mag", "rail" };   // 1 궤도 포격 = 분열탄 포대 그림 · 5 홀로 포대 (냉동 포대를 초록으로)
+        static readonly string[] TurName = { "claw", "orb", "bolt", "vac", "mine", "holo", "clus", "mag", "rail" };   // 1 궤도 포격 = 위성 포대 (11-24 장비 아이콘에 맞춰 다시 그림) · 2 채찍 = bolt
         static readonly float[] TurW = { 44, 56, 56, 40, 22, 48, 90, 50, 60 };     // 시안 px 가로 — 포신 끝이 sim 포구 길이에 오도록
         static readonly Sprite[] turSpr = new Sprite[9]; static readonly bool[] turTried = new bool[9];
         static readonly Dictionary<string, Sprite> tierSpr = new Dictionary<string, Sprite>();
