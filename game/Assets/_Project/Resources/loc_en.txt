@@ -2559,11 +2559,10 @@ yoon|사은품은 공짜 복권 세 장이다.	yoon|Your welcome gift is three f
 yoon|출동하면 자동으로 쏘고 V를 누르면 직접 쏠 수 있다.	yoon|Sorties use automatic fire; press V to fire manually.
 yoon|출동은 지구에서 시작한다.	yoon|Each sortie starts at Earth.
 yoon|출동 전에 정비고부터 둘러보면 된다.	yoon|Visit the hangar before launching.
-go|정비고에서 주포와 보조 무기를 키운다.	go|Upgrade your main gun and sub-weapons in the hangar.
-go|카드를 고르고 구매를 누르면 된다.	go|Select a card and press Purchase.
-go|궤도 포격은 화성에서 구매가 열린다.	go|Orbital Strike becomes available at Mars.
-go|전자 채찍은 소행성대에서 구매가 열린다.	go|Arc Whip becomes available in the Asteroid Belt.
-go|기뢰는 케레스에서 구매가 열린다.	go|Mines become available at Ceres.
+go|정비고에선 장비를 끼고 강화한다.	go|Equip and upgrade your gear in the hangar.
+go|판마다 장비가 떨어진다. 센 걸 끼면 된다.	go|Every run drops gear. Equip the strongest.
+go|전설 장비엔 특별한 힘이 붙는다.	go|Legendary gear comes with a special power.
+go|드론하고 항해는 스킬 칸을 누르면 바로 산다.	go|Drones and voyage skills: click a node to buy.
 yoon|주포를 쏘거나 기다리는 동안 연료가 줄어든다.	yoon|Fuel drains while firing the main gun or waiting.
 anc|궤도일보 서 기자입니다.	anc|I am Reporter Seo from the Orbital Daily.
 anc|조종실 오른쪽 위 모니터에서 지난 기사를 볼 수 있습니다.	anc|Read past articles on the upper-right cockpit monitor.
