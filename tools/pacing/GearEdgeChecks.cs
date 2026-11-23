@@ -164,10 +164,11 @@ static class GearEdgeChecks
         var st = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(s.S, Json), Json);
         st.gearInbox.Add(new GearItem { id = 9001, kind = 13, level = 1 }); st.gearInbox.Add(new GearItem { id = 9002, kind = 15, level = 1, rarity = 1 });
         st.gearReforgeId = st.gear[1].id; st.gearReforgeLine = 0; st.gearReforgeValue = 0.1; st.gearFusionFails[0] = 3; st.gearNextId = 1;
-        int n = st.gear.Count;
+        int n = st.gear.Count; double cashBefore = st.cash, reforgePrice = s.GearCashBase * 0.35 * (1 + st.gear[1].rarity);
         var b = new SweepSim(st, s.M, 850);
         if (b.S.gearInbox.Count != 0 || b.S.gear.Count != n + 2 || b.GearById(9001) == null || b.GearById(9002) == null || b.S.gearNextId <= 9002) fail("옛 저장: 대기함 장비가 보관함으로");
         if (b.S.gearReforgeId != 0 || b.S.gearReforgeValue != 0) fail("옛 저장: 끝내지 못한 재련 비움");
+        if (Math.Abs(b.S.cash - cashBefore - reforgePrice) > 1e-6) fail("옛 저장: 선불 재련 값 환급");
         if (b.S.gearFusionFails[0] != 3) fail("옛 저장: 합성 누적 필드는 남김 (안 씀)");
         var full = Open(851, 2);
         while (full.GearStoredCount < SweepSim.GearCapacity) Give(full, 14, 0);

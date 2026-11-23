@@ -81,9 +81,7 @@ static class GearChecks
         if (!c.GearOpenChoice() || c.S.gearChoices.Exists(x => x.kind == weak.kind)) fail("새 보조 후보에서 장착 종류 제외");
         var blocker = c.GearCreate(6, 0); c.GearReceive(blocker); c.GearEquip(blocker.id, 2);
         int choiceId = c.S.gearChoices[0].id;
-        if (c.GearChoose(choiceId) || c.S.gearChoices.Count != 3) fail("보조 장착 실패 뒤 선택 유지");
-        c.GearUnequip(2);
-        if (!c.GearChoose(choiceId) || c.S.gearChoices.Count != 0 || c.GearAt(2)?.id != choiceId) fail("보조 장착 성공 뒤 선택 종료");
+        if (!c.GearChoose(choiceId) || c.S.gearChoices.Count != 0 || c.GearById(choiceId) == null || c.GearAt(1)?.id == choiceId || c.GearAt(2)?.id == choiceId) fail("빈 보조 칸 없으면 보관함에 넣고 선택 종료");
         var fullChoice = new SweepSim(null, null, 735); fullChoice.S.planets |= 1 << SweepSim.OrbitOrder[1];
         while (fullChoice.GearStoredCount < SweepSim.GearCapacity) fullChoice.GearReceive(fullChoice.GearCreate(13, 0));
         if (!fullChoice.GearOpenChoice()) fail("가득 찬 보관함 보조 선택 열림");

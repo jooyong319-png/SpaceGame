@@ -190,7 +190,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>옛 저장의 대기함 장비와 끝내지 못한 재련을 정리 (불러올 때 한 번)</summary>
         void GearFlushLegacy()
         {
-            if (S.gearReforgeId != 0) { S.gearReforgeId = 0; S.gearReforgeLine = 0; S.gearReforgeValue = 0; }
+            if (S.gearReforgeId != 0) { S.cash += GearCashBase * 0.35 * (1 + (GearById(S.gearReforgeId)?.rarity ?? 0)); S.gearReforgeId = 0; S.gearReforgeLine = 0; S.gearReforgeValue = 0; }
             if (S.gearInbox.Count == 0) return;
             var list = new List<GearItem>(S.gearInbox); S.gearInbox.Clear();
             foreach (var item in list) GearReceive(item);
@@ -381,7 +381,7 @@ namespace SalvageRun.Orbit.Sim
             if (chosen == null) return false;
             int target = -1;
             for (int slot = 1; slot <= WeaponMax; slot++) if (GearAt(slot) == null && GearFits(chosen, slot)) { target = slot; break; }
-            if (target < 0) return false;
+            if (target < 0) { GearReceive(chosen); S.gearChoices.Clear(); Audit("gear_choice", 0, chosen.id.ToString()); return true; }
             S.gear.Add(chosen);
             if (!GearEquip(id, target))
             {

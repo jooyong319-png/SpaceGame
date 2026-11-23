@@ -189,7 +189,7 @@ namespace SalvageRun.Orbit
             }
 
             // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속
-            if (!sim.M.cleanReady && sim.S.bill < SweepSim.Bills.Length) BankruptGlass(new Rect(ox + 480 - 75 - 96, 404, 70, 78));   // 청구서를 다 갚으면 파산은 없다
+            if (sim.CanBankrupt) BankruptGlass(new Rect(ox + 480 - 75 - 96, 404, 70, 78));
             // 아래 한 줄
             if (sim.S.runs < 3 && sim.M.company <= 1)   // 안내 줄은 처음 세 판 · 납부일만 · 안 보일 땐 글을 만들지도 않는다
             {

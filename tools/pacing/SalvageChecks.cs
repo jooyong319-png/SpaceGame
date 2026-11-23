@@ -27,6 +27,7 @@ static class SalvageChecks
             int Parts0(SweepSim q){int n=0;foreach(var g in q.S.gear)if(g.kind>=SweepSim.GearPartFirst)n++;return n;}
             int before=Parts0(o);o=Reload(o);
             Check(offered==3 && o.S.offer.Count==0 && o.S.salvageTickets==0 && Parts0(o)==before+3,"legacy offer + tickets become part gears on load");
+            var overflow=new SweepSim(null,null,7);overflow.S.salvageTickets=14;double oldCash=overflow.S.cash,each=Math.Max(10,Math.Round(overflow.ShopBase*Parts.RarPrice[0]*0.25/10)*10);int oldParts=Parts0(overflow);overflow=Reload(overflow);Check(overflow.S.salvageTickets==0 && Parts0(overflow)==oldParts+12 && Math.Abs(overflow.S.cash-oldCash-2*each)<1e-6,"legacy tickets beyond twelve refunded as scrap");
         }
         s=new SweepSim(null,null,7);s.S.regionalRecoveryMask=SweepSim.AllPlanets;
         for(int i=0;i<3;i++){s.StartRun();s.R.broke=0;End(s);}

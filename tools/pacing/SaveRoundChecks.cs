@@ -40,6 +40,7 @@ static class SaveRoundChecks
         var b = Reload(s, 990);
         if (b.S.overdue || b.S.overRuns != 0 || b.S.scratchPend != -2 || b.S.merchant || b.S.merchantDue)
             fail("옛 압박 상태 정리");
+        var oldUp = new SweepMeta(); oldUp.up[11] = 2; int expected = SweepSim.UpCostAt(11, 0) + SweepSim.UpCostAt(11, 1); var refunded = new SweepSim(null, oldUp, 991); var again = new SweepSim(refunded.S, refunded.M, 992); if (again.M.up[11] != 0 || again.M.credit != expected) fail("옛 예비 코어 영구 강화 환급은 한 번만");
     }
     // ── 장비 · 할부를 다 채운 저장
     static void RichRoundTrip(Action<string> fail, bool overdue)

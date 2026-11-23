@@ -30,7 +30,7 @@ namespace SalvageRun.Orbit.Sim
             M = m ?? new SweepMeta();
             if (M.career == null || M.career.Length != CareerCount) M.career = new int[CareerCount];
             if (M.up == null || M.up.Length != UpCount) { var u = M.up ?? new int[0]; Array.Resize(ref u, UpCount); M.up = u; }
-            for (int i = 6; i <= 8; i++) { for (int l = 0; l < M.up[i]; l++) M.credit += UpCostAt(i, l); M.up[i] = 0; }
+            foreach (int i in new[] { 6, 7, 8, 11 }) { for (int l = 0; l < M.up[i]; l++) M.credit += UpCostAt(i, l); M.up[i] = 0; }
             for (int i = 0; i < CareerCount; i++) { for (int l = 0; l < M.career[i] && l < Careers[i].cost.Length; l++) M.credit += Careers[i].cost[l]; M.career[i] = 0; }   // 옛 경력 → 신용 환불 (09-26)
             if (M.shipsOwned == 0) M.shipsOwned = 1;
             for (int i = 1; i < Ships.Length; i++) if (ShipGone(i) && (M.shipsOwned & (1 << i)) != 0) { M.shipsOwned &= ~(1 << i); M.credit += Ships[i].price; if (M.ship == i) M.ship = 0; }   // 🚫 지운 배 — 산 값은 신용으로 돌려준다
