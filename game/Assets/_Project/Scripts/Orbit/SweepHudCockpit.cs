@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 조종실 — 판과 판 사이의 집. 출동은 여기서만
         // 시안(cockpit.html 1600×1000)을 960×600 으로 — 사다리꼴 창 · 양옆 선체 판 · 아래 조종대
         static readonly Vector2[] WinPoly = { new Vector2(198, 42), new Vector2(762, 42), new Vector2(834, 336), new Vector2(126, 336) };
-        static Texture2D hullTex;
+        static Texture2D hullTex, launchTex;
         static bool InQuad(Vector2[] q, float x, float y)
         {
             bool inside = false;
@@ -128,6 +128,7 @@ namespace SalvageRun.Orbit
 
             // ② 출동 보고 — 초록 브라운관 · ③ 궤도일보 — LED 전광판 · ④ 회사 명판 — 황동판 (09-24 사장님 BBA)
             CrtReport(new Rect(ox + 12, 34, 158, 120));
+            LoanSlips();                                                       // 💳 11-07 받은 대출만큼 창 왼쪽 위에 대출증
             LedNews(new Rect(ox + 769, 36, 176, 150));
             BrassPlate(new Rect(ox + 769, 192, 176, 52));
 
@@ -143,7 +144,7 @@ namespace SalvageRun.Orbit
             {
                 float cxm = ox + 480, fy0 = 458, fw = 150, fh = 62, side = 16;
                 var hit = new Rect(cxm - fw / 2, fy0, fw, fh + side);
-                bool hover = !due && hit.Contains(Event.current.mousePosition);
+                bool hover = !due && paidT < 2.4f && hit.Contains(Event.current.mousePosition);   // 10-31 납부 직후 0.6초는 눌리지 않는데 눌리는 그림이 나왔다
                 bool press = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
                 float dip = press ? 10 : 0;                                   // 누르면 몸통이 받침 속으로
                 float glow = due ? 0 : 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f);
@@ -152,9 +153,19 @@ namespace SalvageRun.Orbit
                 // 빛 번짐
                 GUI.color = new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, due ? 0 : 0.10f + 0.10f * glow + (hover ? 0.08f : 0)); GUI.DrawTexture(new Rect(cxm - 120, fy0 - 26, 240, 150), texDisc);
                 // 받침 (어두운 테 + 그림자)
-                GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cxm - 92, fy0 + 24, 184, 76), texDisc);
-                GUI.color = new Color(0.1f, 0.13f, 0.18f); GUI.DrawTexture(new Rect(cxm - 88, fy0 + 16, 176, 76), texDisc);
-                GUI.color = new Color(0.17f, 0.22f, 0.3f); GUI.DrawTexture(new Rect(cxm - 84, fy0 + 14, 168, 72), texDisc);
+                if (launchTex == null) launchTex = Resources.Load<Texture2D>("cockpit/launch_base");
+                if (launchTex != null)
+                {   // 🖼 10-07 픽셀랩 도트 받침 — 리벳 · 붉은 등 · 경고 줄 (홀로그램 투사기와 같은 화풍)
+                    float bw = 192, bh = bw * launchTex.height / launchTex.width;
+                    GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cxm - bw * 0.52f, fy0 + side + fh / 2 - bh * 0.4f, bw * 1.04f, bh * 0.95f), texDisc);
+                    GUI.color = Color.white; GUI.DrawTexture(new Rect(cxm - bw / 2, fy0 + side + fh / 2 - bh * 0.49f, bw, bh), launchTex);
+                }
+                else
+                {
+                    GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cxm - 92, fy0 + 24, 184, 76), texDisc);
+                    GUI.color = new Color(0.1f, 0.13f, 0.18f); GUI.DrawTexture(new Rect(cxm - 88, fy0 + 16, 176, 76), texDisc);
+                    GUI.color = new Color(0.17f, 0.22f, 0.3f); GUI.DrawTexture(new Rect(cxm - 84, fy0 + 14, 168, 72), texDisc);
+                }
                 GUI.color = new Color(0.05f, 0.07f, 0.1f); GUI.DrawTexture(new Rect(cxm - fw / 2 - 4, fy0 + side + 2, fw + 8, fh + 4), texDisc);
                 // 몸통 옆면
                 float fy = fy0 + dip, sh = side - dip * 0.8f;
@@ -175,6 +186,36 @@ namespace SalvageRun.Orbit
             // 아래 한 줄
             string tip = due ? "<color=" + (dueNag > 0 ? "#ff9b8f" : "#b8a89a") + Loc.T(">납부일 — 왼쪽 홀로그램 청구서: 납부 · 대출 · 또는 파산</color>") : Loc.T("Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 ") + Mathf.RoundToInt((float)(sim.Bo / sim.BoAt(SweepSim.WideStart)) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
             if (due || sim.S.runs < 3 && sim.M.company <= 1) Lbl(new Rect(ox + 200, 570 - 3, 560, 26), "<size=12>" + tip + "</size>", center);   // 안내 줄은 처음 세 판 · 납부일만 (정돈 13)
+        }
+
+        // 💳 11-07 사장님 「대출 받으면 조종석 창문 왼쪽 위에 대출증이 하나씩 붙게」 (PixelLab · 8c84e001) — 이 회사 대출 기록(loanLog) 장수 · 횟수 상한은 없어 그림은 SlipShow 장까지
+        static Texture2D loanSlipTex; int slipSeen = -1; float slipAt = -9;
+        const int SlipShow = 8;                                               // 그릴 최대 장수 (임시값 · 창 왼쪽 위 폭)
+        void LoanSlips()
+        {
+            int loans = 0; if (sim.S.loanLog != null) foreach (var l in sim.S.loanLog) if (l.kind == 0) loans++;
+            int n = Mathf.Min(loans, SlipShow);
+            if (slipSeen < 0 || loans < slipSeen) slipSeen = loans;
+            if (loans > slipSeen) { slipSeen = loans; slipAt = Time.unscaledTime; OrbitSfx.Play("clank", 0.5f, 0.05f, 0f); }
+            if (n <= 0) return;
+            if (loanSlipTex == null) { loanSlipTex = Resources.Load<Texture2D>("cockpit/loan_slip"); if (loanSlipTex != null) loanSlipTex.filterMode = FilterMode.Point; }
+            if (loanSlipTex == null) return;
+            for (int i = 0; i < n; i++)
+            {
+                float w = 24, h = 36, x = ox + 214 + i * 30, y = 42 + (i % 2) * 4;   // 그림 1칸 = 화면 2픽셀 (1080p) · 살짝 들쭉날쭉
+                float e = Time.unscaledTime - slipAt, sc = i == n - 1 && e < 0.3f && !reduceMotion ? Mathf.Lerp(1.8f, 1f, e / 0.3f) : 1;
+                var r = new Rect(x + w / 2 - w * sc / 2, y - (sc - 1) * 10, w * sc, h * sc);
+                GUI.color = new Color(0, 0, 0, 0.35f); GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, r.width, r.height), loanSlipTex);
+                GUI.color = Color.white; GUI.DrawTexture(r, loanSlipTex);
+            }
+            var all = new Rect(ox + 210, 38, 30 * n + 4, 48);
+            if (all.Contains(Event.current.mousePosition))
+            {   // 마우스를 올리면 몇 번 썼는지 · 남은 빚 (GPT 검토)
+                string tip = Loc.T("대출 ") + loans + (sim.S.debt > 0 ? Loc.T(" · 갚을 빚 ") + KNum.Fmt(sim.S.debt) : Loc.T(" · 빚 없음"));
+                float tw = label.CalcSize(new GUIContent("<size=12>" + tip + "</size>")).x + 16; var tr = new Rect(all.x, all.yMax + 4, tw, 22);
+                GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.95f); GUI.DrawTexture(tr, white); Frame(tr, new Color(1f, 0.7f, 0.66f, 0.8f), 1); GUI.color = Color.white;
+                Lbl(tr, "<size=12><color=#ffd0c8>" + tip + "</color></size>", center);
+            }
         }
 
     }

@@ -26,11 +26,7 @@ namespace SalvageRun.Orbit
                 GUI.DrawTexture(new Rect(ex - bwid / 2, y, bwid, step + 0.5f), white);
             }
             // 발사기 (조종대 위 원반)
-            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(ex - 76, ey - 2, 152, 34), texDisc);
-            GUI.color = new Color(0.17f, 0.23f, 0.31f); GUI.DrawTexture(new Rect(ex - 70, ey - 8, 140, 30), texDisc);
-            GUI.color = new Color(0.08f, 0.28f, 0.36f); GUI.DrawTexture(new Rect(ex - 54, ey - 6, 108, 20), texDisc);
-            GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.8f * fl); GUI.DrawTexture(new Rect(ex - 36, ey - 3, 72, 12), texDisc);
-            GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.22f * fl); GUI.DrawTexture(new Rect(ex - 90, ey - 26, 180, 56), texDisc);
+            Emitter(ex, ey, 1f, Holo, fl);
 
             // 뒤에 한 장 더 — 빚 명세서 (누르면 대출 창구)
             if (S.debt > 0 && !M.cleanReady)
@@ -54,7 +50,7 @@ namespace SalvageRun.Orbit
             if (!reduceMotion) { GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.08f * fl); GUI.DrawTexture(new Rect(p.x, p.y + Mathf.Repeat(t * 50, p.height - 8), p.width, 8), white); }
             Frame(p, new Color(Holo.r, Holo.g, Holo.b, 0.8f * fl), 1.5f);
             GUI.color = new Color(Holo.r, Holo.g, Holo.b, fl);                // 모서리 꺾쇠
-            foreach (var c in new[] { new Vector2(p.x, p.y), new Vector2(p.xMax - 10, p.y), new Vector2(p.x, p.yMax - 3), new Vector2(p.xMax - 10, p.yMax - 3) }) GUI.DrawTexture(new Rect(c.x, c.y, 10, 3), white);
+            HoloCorners(p, fl);
 
             GUI.color = new Color(1, 1, 1, fl);
             float x = p.x + 12, w = p.width - 24, y0 = p.y + 8;
@@ -125,6 +121,46 @@ namespace SalvageRun.Orbit
         static readonly Color HoloPink = new Color(1f, 0.66f, 0.94f), Amber3 = new Color(1f, 0.67f, 0.24f);
         float Flick(float seed) => reduceMotion ? 1 : Mathf.PerlinNoise(Time.unscaledTime * 1.7f, seed) > 0.8f ? 0.5f + 0.4f * Mathf.PerlinNoise(Time.unscaledTime * 40, seed + 1) : 1f;
 
+        // 🔷 홀로 판 네 모서리 꺾쇠 — 10-07 PixelLab UI 세트 2에서 따 옴 (판은 반투명 빛 그대로) · 그림 없으면 예전 막대
+        static Texture2D holoCornerTex;
+        void HoloCorners(Rect p, float fl)
+        {
+            if (holoCornerTex == null) holoCornerTex = Resources.Load<Texture2D>("cockpit/holo_corner");
+            if (holoCornerTex == null)
+            {
+                foreach (var c in new[] { new Vector2(p.x, p.y), new Vector2(p.xMax - 10, p.y), new Vector2(p.x, p.yMax - 3), new Vector2(p.xMax - 10, p.yMax - 3) }) GUI.DrawTexture(new Rect(c.x, c.y, 10, 3), white);
+                return;
+            }
+            const float s = 16, o = 3;
+            GUI.color = new Color(1, 1, 1, fl);
+            GUI.DrawTextureWithTexCoords(new Rect(p.x - o, p.y - o, s, s), holoCornerTex, new Rect(0, 0, 1, 1));
+            GUI.DrawTextureWithTexCoords(new Rect(p.xMax + o - s, p.y - o, s, s), holoCornerTex, new Rect(1, 0, -1, 1));
+            GUI.DrawTextureWithTexCoords(new Rect(p.x - o, p.yMax + o - s, s, s), holoCornerTex, new Rect(0, 1, 1, -1));
+            GUI.DrawTextureWithTexCoords(new Rect(p.xMax + o - s, p.yMax + o - s, s, s), holoCornerTex, new Rect(1, 1, -1, -1));
+        }
+
+        // 🔵 발사기 (조종대 위 원반) — 10-07 픽셀랩 도트 투사기 · 그림이 없으면 예전 원반 도형
+        static Texture2D emitTex;
+        void Emitter(float ex, float ey, float e, Color hc, float fl)
+        {
+            if (emitTex == null) emitTex = Resources.Load<Texture2D>("cockpit/holo_base");
+            if (emitTex != null)
+            {
+                float w = 150 * e, h = w * emitTex.height / emitTex.width;
+                GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(ex - w * 0.52f, ey - h * 0.2f, w * 1.04f, h * 0.95f), texDisc);
+                GUI.color = Color.white; GUI.DrawTexture(new Rect(ex - w / 2, ey + 3 - h * 0.33f, w, h), emitTex);
+                GUI.color = new Color(hc.r, hc.g, hc.b, 0.25f * fl); GUI.DrawTexture(new Rect(ex - 36 * e, ey - 4 * e, 72 * e, 14 * e), texDisc);   // 렌즈가 홀로그램 따라 지직
+            }
+            else
+            {
+                GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(ex - 76 * e, ey - 2, 152 * e, 34 * e), texDisc);
+                GUI.color = new Color(0.17f, 0.23f, 0.31f); GUI.DrawTexture(new Rect(ex - 70 * e, ey - 8, 140 * e, 30 * e), texDisc);
+                GUI.color = new Color(hc.r * 0.25f, hc.g * 0.25f, hc.b * 0.3f); GUI.DrawTexture(new Rect(ex - 54 * e, ey - 6, 108 * e, 20 * e), texDisc);
+                GUI.color = new Color(hc.r, hc.g, hc.b, 0.8f * fl); GUI.DrawTexture(new Rect(ex - 36 * e, ey - 3, 72 * e, 12 * e), texDisc);
+            }
+            GUI.color = new Color(hc.r, hc.g, hc.b, 0.22f * fl); GUI.DrawTexture(new Rect(ex - 90 * e, ey - 26 * e, 180 * e, 56 * e), texDisc);
+        }
+
         /// <summary>홀로그램 바탕 — 원반 · 빛기둥 · 반투명 판 · 주사선 · 꺾쇠</summary>
         void HoloBase(Rect p, float ex, float ey, float emW, Color hc, float fl, bool hover)
         {
@@ -135,12 +171,7 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(hc.r, hc.g, hc.b, (0.09f - 0.06f * k) * fl);
                 GUI.DrawTexture(new Rect(ex - bwid / 2, y, bwid, step + 0.5f), white);
             }
-            float e = emW / 140f;
-            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(ex - 76 * e, ey - 2, 152 * e, 34 * e), texDisc);
-            GUI.color = new Color(0.17f, 0.23f, 0.31f); GUI.DrawTexture(new Rect(ex - 70 * e, ey - 8, 140 * e, 30 * e), texDisc);
-            GUI.color = new Color(hc.r * 0.25f, hc.g * 0.25f, hc.b * 0.3f); GUI.DrawTexture(new Rect(ex - 54 * e, ey - 6, 108 * e, 20 * e), texDisc);
-            GUI.color = new Color(hc.r, hc.g, hc.b, 0.8f * fl); GUI.DrawTexture(new Rect(ex - 36 * e, ey - 3, 72 * e, 12 * e), texDisc);
-            GUI.color = new Color(hc.r, hc.g, hc.b, 0.22f * fl); GUI.DrawTexture(new Rect(ex - 90 * e, ey - 26 * e, 180 * e, 56 * e), texDisc);
+            Emitter(ex, ey, emW / 140f, hc, fl);
             GUI.color = new Color(0.02f, 0.035f, 0.05f, 0.6f * fl); GUI.DrawTexture(p, white);          // 어두운 바탕 — 뒤가 비쳐 글자와 겹치지 않게 (09-24 글자 점검)
             GUI.color = new Color(hc.r * 0.3f, hc.g * 0.4f, hc.b * 0.5f, (hover ? 0.34f : 0.22f) * fl); GUI.DrawTexture(p, white);
             GUI.color = new Color(hc.r, hc.g, hc.b, 0.06f * fl);
@@ -148,7 +179,7 @@ namespace SalvageRun.Orbit
             if (!reduceMotion) { GUI.color = new Color(hc.r, hc.g, hc.b, 0.08f * fl); GUI.DrawTexture(new Rect(p.x, p.y + Mathf.Repeat(Time.unscaledTime * 50 + p.x, p.height - 8), p.width, 8), white); }
             Frame(p, new Color(hc.r, hc.g, hc.b, (hover ? 1f : 0.8f) * fl), hover ? 2f : 1.5f);
             GUI.color = new Color(hc.r, hc.g, hc.b, fl);
-            foreach (var c in new[] { new Vector2(p.x, p.y), new Vector2(p.xMax - 10, p.y), new Vector2(p.x, p.yMax - 3), new Vector2(p.xMax - 10, p.yMax - 3) }) GUI.DrawTexture(new Rect(c.x, c.y, 10, 3), white);
+            HoloCorners(p, fl);
             GUI.color = Color.white;
         }
 
@@ -390,6 +421,7 @@ namespace SalvageRun.Orbit
 
         // 🧯 유리 덮개 파산 단추 — 유리를 누르면 젖혀 열리고, 빨간 단추를 누르면 파산 (09-24 사장님). 5초 안 누르면 다시 닫힌다
         float glassK, glassT; bool glassOpen;
+        static Texture2D bbAnim; float bbPressK;   // 🧯 파산 단추 애니 (10-08 · 10-29 새 그림)
         void BankruptGlass(Rect r)
         {
             bool can = sim.CanBankrupt;
@@ -409,12 +441,28 @@ namespace SalvageRun.Orbit
             // 🧯 누운 단추 — 출동 단추처럼 비스듬히 내려다본 모양 (09-24 사장님 14번)
             float cx = r.center.x, by = r.y + 30;
             var box = new Rect(r.x, r.y, r.width, 70);
+            if (bbAnim == null) bbAnim = Resources.Load<Texture2D>("cockpit/bb_anim");
+            bool art = bbAnim != null;   // 🎬 10-08 픽셀랩 한 장 — 위 줄 덮개 열림 4장(닫힘 → 세워짐) · 아래 줄 눌림 4장 (홀로그램 받침과 같은 낮은 각도 · 위 6칸은 세운 덮개 자리)
             // 받침 — 노란 경고 테 · 검은 줄 · 어두운 속
             GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cx - 46, by + 6, 92, 38), texDisc);
-            GUI.color = new Color(0.95f, 0.75f, 0.1f); GUI.DrawTexture(new Rect(cx - 45, by, 90, 36), texDisc);
-            GUI.color = new Color(0.08f, 0.08f, 0.08f);
-            for (int k = 0; k < 12; k++) { float a = k * Mathf.PI / 6 + 0.2f; GUI.DrawTexture(new Rect(cx + Mathf.Cos(a) * 40 - 3, by + 18 + Mathf.Sin(a) * 15 - 2, 6, 4), white); }
-            GUI.color = new Color(0.12f, 0.13f, 0.16f); GUI.DrawTexture(new Rect(cx - 36, by + 4, 72, 28), texDisc);
+            if (art)
+            {
+                bool ovA = glassK > 0.95f && new Rect(cx - 22, by + 2, 44, 26).Contains(Event.current.mousePosition);
+                bbPressK = Mathf.MoveTowards(bbPressK, ovA && can && Mouse.current != null && Mouse.current.leftButton.isPressed ? 1 : 0, Time.unscaledDeltaTime / 0.1f);
+                bool pr = glassK > 0.95f && bbPressK > 0.01f;
+                int fi = Mathf.Clamp(Mathf.RoundToInt((pr ? bbPressK : glassK) * 3), 0, 3);
+                float aw = 88, ah = aw * 52f / 72f, ap = aw / 72f;                         // 그림 1칸 = 1.22 (홀로그램 받침과 같은 알갱이) · 10-29 새 그림은 칸 72×52 (50 → 52 · 바닥 자리는 그대로)
+                if (can && glassK > 0.95f) { float gp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8); GUI.color = new Color(1f, 0.3f, 0.2f, 0.16f + 0.14f * gp); GUI.DrawTexture(new Rect(cx - 56, by - 16, 112, 64), texDisc); }   // 열리면 뒤에서 붉게 숨 쉼
+                GUI.color = can ? Color.white : new Color(0.62f, 0.6f, 0.6f);
+                GUI.DrawTextureWithTexCoords(new Rect(cx - aw / 2, r.y + 16 - 8 * ap, aw, ah), bbAnim, new Rect(fi / 4f, pr ? 0f : 0.5f, 1f / 4f, 0.5f));
+            }
+            else
+            {
+                GUI.color = new Color(0.95f, 0.75f, 0.1f); GUI.DrawTexture(new Rect(cx - 45, by, 90, 36), texDisc);
+                GUI.color = new Color(0.08f, 0.08f, 0.08f);
+                for (int k = 0; k < 12; k++) { float a = k * Mathf.PI / 6 + 0.2f; GUI.DrawTexture(new Rect(cx + Mathf.Cos(a) * 40 - 3, by + 18 + Mathf.Sin(a) * 15 - 2, 6, 4), white); }
+                GUI.color = new Color(0.12f, 0.13f, 0.16f); GUI.DrawTexture(new Rect(cx - 36, by + 4, 72, 28), texDisc);
+            }
             // 빨간 단추 — 옆면 + 윗면 (누르면 가라앉음)
             float fw = 44, fh = 18, side = 8;
             var btn = new Rect(cx - fw / 2, by + 2, fw, fh + side);
@@ -423,10 +471,13 @@ namespace SalvageRun.Orbit
             float dip = press ? 5 : 0, fy = by + 2 + dip, sh = side - dip;
             float pulse = glassK > 0.95f ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8) : 0;
             Color face = can ? Color.Lerp(new Color(0.85f, 0.1f, 0.08f), new Color(1f, 0.3f, 0.22f), ovBtn ? 1 : pulse * 0.5f) : new Color(0.4f, 0.18f, 0.16f);
-            GUI.color = new Color(0.35f, 0.04f, 0.03f); GUI.DrawTexture(new Rect(cx - fw / 2, fy + sh, fw, fh), texDisc); GUI.DrawTexture(new Rect(cx - fw / 2, fy + fh / 2, fw, sh), white);
-            GUI.color = face; GUI.DrawTexture(new Rect(cx - fw / 2, fy, fw, fh), texDisc);
-            GUI.color = new Color(1, 1, 1, 0.3f); GUI.DrawTexture(new Rect(cx - fw * 0.3f, fy + 3, fw * 0.4f, 5), texDisc);
-            if (can && glassK > 0.95f) { GUI.color = new Color(1f, 0.3f, 0.2f, 0.18f + 0.18f * pulse); GUI.DrawTexture(new Rect(cx - 50, by - 12, 100, 56), texDisc); }
+            if (!art)
+            {
+                GUI.color = new Color(0.35f, 0.04f, 0.03f); GUI.DrawTexture(new Rect(cx - fw / 2, fy + sh, fw, fh), texDisc); GUI.DrawTexture(new Rect(cx - fw / 2, fy + fh / 2, fw, sh), white);
+                GUI.color = face; GUI.DrawTexture(new Rect(cx - fw / 2, fy, fw, fh), texDisc);
+                GUI.color = new Color(1, 1, 1, 0.3f); GUI.DrawTexture(new Rect(cx - fw * 0.3f, fy + 3, fw * 0.4f, 5), texDisc);
+            }
+            if (!art && can && glassK > 0.95f) { GUI.color = new Color(1f, 0.3f, 0.2f, 0.18f + 0.18f * pulse); GUI.DrawTexture(new Rect(cx - 50, by - 12, 100, 56), texDisc); }   // 그림 단추는 빛 번짐을 그림 뒤에 (위에 덮으면 벌겋게 뭉개짐)
             GUI.color = Color.white;
             if (glassK > 0.95f && Bt(btn, GUIContent.none, GUIStyle.none) && can)
             { sim.Bankrupt(); glassOpen = false; glassK = 0; bankruptArmed = false; showResult = false; flow = 2; OrbitSfx.Play("break", 1f); return; }
@@ -434,12 +485,15 @@ namespace SalvageRun.Orbit
             float gy = by - 16 - glassK * 26, gh2 = Mathf.Lerp(40, 10, glassK);
             var glass = new Rect(cx - 33, gy, 66, gh2);
             bool ovGlass = glassK < 0.05f && new Rect(cx - 36, by - 18, 72, 50).Contains(Event.current.mousePosition);
-            GUI.color = new Color(0.6f, 0.85f, 1f, 0.2f + (ovGlass ? 0.1f : 0)); GUI.DrawTexture(glass, texDisc);
-            GUI.color = new Color(0.8f, 0.92f, 1f, 0.55f); GUI.DrawTexture(glass, texRing);
-            GUI.color = new Color(1, 1, 1, 0.55f); GUI.DrawTexture(new Rect(glass.x + 12, glass.y + gh2 * 0.18f, 16, Mathf.Max(2, gh2 * 0.14f)), texDisc);
-            GUI.color = new Color(0.55f, 0.58f, 0.62f); GUI.DrawTexture(new Rect(cx - 8, by + 1 - glassK * 2, 16, 3), white);   // 경첩
+            if (!art)
+            {
+                GUI.color = new Color(0.6f, 0.85f, 1f, 0.2f + (ovGlass ? 0.1f : 0)); GUI.DrawTexture(glass, texDisc);
+                GUI.color = new Color(0.8f, 0.92f, 1f, 0.55f); GUI.DrawTexture(glass, texRing);
+                GUI.color = new Color(1, 1, 1, 0.55f); GUI.DrawTexture(new Rect(glass.x + 12, glass.y + gh2 * 0.18f, 16, Mathf.Max(2, gh2 * 0.14f)), texDisc);
+                GUI.color = new Color(0.55f, 0.58f, 0.62f); GUI.DrawTexture(new Rect(cx - 8, by + 1 - glassK * 2, 16, 3), white);   // 경첩
+            }
             GUI.color = Color.white;
-            if (!can && glassK < 0.05f) Lbl(new Rect(cx - 30, by - 10, 60, 18), Loc.T("<size=10><color=#c8d0dc>잠김</color></size>"), center);
+            if (!art && !can && glassK < 0.05f) Lbl(new Rect(cx - 30, by - 10, 60, 18), Loc.T("<size=10><color=#c8d0dc>잠김</color></size>"), center);
             if (ovGlass && Bt(new Rect(cx - 36, by - 18, 72, 50), GUIContent.none, GUIStyle.none))
             {
                 if (can) { glassOpen = true; glassT = 5f; OrbitSfx.Play("clank", 0.8f); } else OrbitSfx.Play("tick", 0.5f, 0.1f, 0.02f);

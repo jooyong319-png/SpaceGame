@@ -195,7 +195,7 @@ namespace SalvageRun.Orbit
         {
             if (gtiles == null) BuildGraph();
             var S = sim.S;
-            float right = ox + 956;                                          // 오른쪽 세로 탭(ox+964) 앞에서 멈춘다
+            float right = (monTex != null ? MonRight : ox + 960) - 12;      // 오른쪽 세로 탭 · 모니터 테(8) · ⚙ 설정 앞에서 멈춘다 (넓은 화면 ox+948)
             var pr = new Rect(right - PanelW, 84, PanelW, 460);
             var area = new Rect(0, 84, pr.x - 2, 460);
             GUI.color = BpBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
@@ -208,7 +208,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(ox + 16, 12, cashLw + 4, 20), Loc.T("돈"), dim);
             Lbl(new Rect(ox + Mathf.Max(38, 22 + cashLw), 6, 240, 32), "<color=#ffdf95>" + KNum.Fmt(shown) + "</color>", big);
             big.fontSize = 20;
-            CreditScreen = new Vector2((ox + 60) * scale, Screen.height - (22 + oy) * scale);
+            var cp = RoomPt(new Vector2(ox + 60, 22)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale);
             if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady)
             {
                 string bl = Loc.T("청구서 · ") + SweepSim.Bills[S.bill].t + " <color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color>" + (S.overdue ? Loc.T("  <color=#ff8a7a>오늘 납부일</color>") : " · " + S.billDue + Loc.T("판 남음")) + (S.debt > 0 ? Loc.T("  <color=#ffb3a8>빚 ") + KNum.Fmt(S.debt) + "</color>" : "") + (S.cash >= sim.BillAmount ? Loc.T("  <color=#6fcf97>▶ 눌러서 갚기</color>") : "");
@@ -435,7 +435,7 @@ namespace SalvageRun.Orbit
                 if (BpBtn(new Rect(zx + bw3 + 3, y - 1, bw3, 26), "<size=16>+</size>")) ZoomAt(area.center, userZ * 1.25f);
                 if (BpBtn(new Rect(zx + (bw3 + 3) * 2, y - 1, 40, 26), Loc.T("<size=11>맞춤</size>"))) { userZ = 1; pan = Vector2.zero; }
                 Lbl(new Rect(zx + (bw3 + 3) * 2 + 44, y + 2, 44, 20), "<size=11><color=#8a93a3>" + Mathf.RoundToInt(userZ * 100) + "%</color></size>", center);
-                float endX = zx - 10;
+                float endX = zx - 4;                                          // 11-25 모니터 테로 8 좁아져 관문 안내가 잘렸다 — 틈 10 → 4
                 if (sim.ShopOpen)
                 {
                     int filled = 0; foreach (var pp in S.parts) if (pp >= 0) filled++;
@@ -459,7 +459,7 @@ namespace SalvageRun.Orbit
                     for (int i = 0; i < zt; i++) { GUI.color = i < zt - zl ? SweepGame.Amber : BpEdge; GUI.DrawTexture(new Rect(x + i * (sw + 3), y + 8, sw, 7), white); }
                     GUI.color = Color.white; x += zt * (sw + 3) + 4;
                     string zc = "<size=12><color=#bcd3ea>" + (zt - zl) + "/" + zt + "</color></size>"; float cw = label.CalcSize(new GUIContent(zc)).x;
-                    Lbl(new Rect(x, y + 1, cw + 4, 22), zc, label); x += cw + 10;
+                    Lbl(new Rect(x, y + 1, cw + 4, 22), zc, label); x += cw + 6;   // 11-25 틈 10 → 6 (모니터 테 몫)
                 }
                 string zs = sim.HasGate && !sim.GateReady
                     ? "<color=#8a93a3>" + Loc.T("</color> 한 줄 ") + sim.TileCap + Loc.T("칸까지 · <color=#ffb36b>🛰 청구서 ") + sim.GateBill + Loc.T("장 납부 시 ") + sim.GateName + Loc.T(" 방어막 해제</color></size>")

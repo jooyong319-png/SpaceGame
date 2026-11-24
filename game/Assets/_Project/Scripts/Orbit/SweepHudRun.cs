@@ -14,8 +14,65 @@ namespace SalvageRun.Orbit
         string cBigTxt; float cBigT; int cBigSize; Color cBigC;
         /// <summary>가운데 큰 글자 한 줄 — 떠 있는 게 더 크거나 같으면 새 것은 버린다 (막 사라지는 중이면 바꾼다)</summary>
         public void Big(string t, float dur, int size, Color c) { if (cBigT > 0.35f && size < cBigSize) return; cBigTxt = t; cBigT = dur; cBigSize = size; cBigC = c; }
+        // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것 (656c8ae6 에서 그림 셋만)
+        // 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 호송대 = 예인선이 앞장 · 예고는 sim.R 일정(2초 전)을 본다
+        static Texture2D tShuttle, tWreck, tTug; static bool actTexTried;
+        float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float tugAt = -99; Vector2 tugStart; int tugDir = 1;
+        Vector2 SimGui(Vector2 p) { var sp = game.WorldToScreen(game.PxToWorld(p.x, p.y)); return new Vector2(sp.x / scale, (Screen.height - sp.y) / scale - oy); }
+        Vector2 ActSpot(int ev) => ev == 0 ? new Vector2((float)(SweepSim.EX - sim.Bo + 20), (float)SweepSim.EY + 40) : new Vector2((float)(SweepSim.EX - sim.Bo + 30), (float)SweepSim.EY);   // 연료 보급선 · 파편 폭풍 — 왼쪽에서 들어옴
+        /// <summary>사건 발생 (SwEv.EventGo) — 호송대는 행렬 맨 앞에 예인선</summary>
+        public void ActGo(int ev)
+        {
+            if (ev == 3)
+            {
+                foreach (var d in sim.R.junk) if (d.convoy && !d.dead) { tugDir = d.vx < 0 ? -1 : 1; tugStart = new Vector2(tugDir > 0 ? -30 : 990, (float)d.y); tugAt = Time.unscaledTime; break; }
+                return;
+            }
+            if (actEv != ev) { actEv = ev; actWarnAt = Time.unscaledTime - 2f; actPos = ActSpot(ev); }
+            actGoAt = Time.unscaledTime;
+        }
+        void ActSprite(Texture2D t, Vector2 p, float size, bool flip, float a)
+        {
+            if (t == null || a <= 0.01f) return;
+            var g = SimGui(p); float s = Mathf.Abs(SimGui(p + new Vector2(size, 0)).x - g.x);
+            GUI.color = new Color(1, 1, 1, a);
+            GUI.DrawTextureWithTexCoords(new Rect(g.x - s / 2, g.y - s / 2, s, s), t, flip ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1));
+            GUI.color = Color.white;
+        }
+        void EventActors()
+        {
+            var R = sim.R;
+            if (R.over) { actEv = -1; tugAt = -99; return; }
+            if (!actTexTried) { actTexTried = true; tShuttle = Resources.Load<Texture2D>("event/ev_shuttle"); tWreck = Resources.Load<Texture2D>("event/ev_wreck"); tTug = Resources.Load<Texture2D>("event/ev_tug"); }
+            int wev = R.ev1Warn && R.ev1T >= 0 ? R.ev1 : R.ev2Warn && R.ev2T >= 0 ? R.ev2 : -1;
+            if ((wev == 0 || wev == 2) && (actEv != wev || actGoAt > actWarnAt)) { actEv = wev; actWarnAt = Time.unscaledTime; actPos = ActSpot(wev); }   // 🎬 등장 시작
+            float now = Time.unscaledTime, tw = now - actWarnAt, tg = now - actGoAt;
+            bool going = actGoAt > actWarnAt;
+            if (actEv == 0)
+            {   // ⛽ 셔틀이 왼쪽에서 와서 연료통을 놓고 위로 빠진다 (연료통은 시뮬이 x=-10 에서 150px/초로 보낸다)
+                if (!going && tw < 2.4f) ActSprite(tShuttle, new Vector2(Mathf.Lerp(-90, actPos.x - 40, Mathf.SmoothStep(0, 1, tw / 2f)), actPos.y - 26), 74, false, Mathf.Clamp01(tw / 0.3f));
+                if (going && tg < 1.6f) ActSprite(tShuttle, new Vector2(actPos.x - 40 + 170 * tg, actPos.y - 26 - 60 * tg * tg), 74, false, 1 - Mathf.Clamp01((tg - 1f) / 0.6f));
+            }
+            else if (actEv == 2)
+            {   // 🌪 부서진 화물선이 왼쪽 끝에서 흔들리며 고철을 쏟는다 (폭풍 40개 · 약 5초)
+                float life = going ? 5.5f - tg : 99, a = Mathf.Clamp01(tw / 0.4f) * Mathf.Clamp01(life / 0.6f);
+                if (a > 0 && (!going || tg < 5.5f))
+                {
+                    float shake = going ? 3f : 1.2f;
+                    var p = new Vector2(36 + Mathf.Sin(now * 31) * shake, actPos.y + Mathf.Sin(now * 23) * shake);
+                    ActSprite(tWreck, p, 118, false, a);
+                }
+            }
+            if (now - tugAt < 7f)
+            {   // 🚚 호송대 앞 예인선 — 행렬과 같은 속도 190px/초
+                float t = now - tugAt; var p = tugStart + new Vector2(tugDir * (90 + 190 * t), 0);
+                ActSprite(tTug, p, 84, tugDir < 0, Mathf.Clamp01(t / 0.3f));
+            }
+        }
+
         void Effects()
         {
+            EventActors();                                                    // 🎬 10-10 사건 그림
             if (game.edgeGlow > 0.01f && !reduceMotion) { GUI.color = new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.22f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
             if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.7 → 0.3 (블룸이 있어 화면이 하얗게 날아갔다)
             GUI.color = Color.white;

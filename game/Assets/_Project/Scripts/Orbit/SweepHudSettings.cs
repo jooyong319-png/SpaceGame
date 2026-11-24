@@ -57,7 +57,8 @@ namespace SalvageRun.Orbit
             if (vol < 0) LoadSettings();
             if (lobby) { if (settingsOpen) SettingsWin(); return; }            // 로비엔 메뉴에 설정이 있다 — 구석 단추는 숨김
             float sw = Mathf.Max(50, center.CalcSize(new GUIContent("<size=12>" + Loc.T("설정") + "</size>")).x + 12);   // 🌐 영어 Settings 는 넓다
-            var r = new Rect(vw - 8 - sw, 8, sw, 22);
+            float sx = vw - 8 - sw; if (flow == 3 && sim.R.over && monTex != null) sx = Mathf.Min(vw - 2 - sw, Mathf.Max(sx, MonRight + 3));   // 🖥 11-25 정비고 모니터 테 오른쪽 위와 겹치지 않게 테 바깥으로
+            var r = new Rect(sx, 8, sw, 22);
             bool ov = r.Contains(Event.current.mousePosition);
             GUI.color = settingsOpen || ov ? new Color(0.24f, 0.19f, 0.08f, 0.95f) : new Color(0.08f, 0.1f, 0.13f, 0.85f); GUI.DrawTexture(r, white);
             Frame(r, settingsOpen ? SweepGame.Amber : new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
