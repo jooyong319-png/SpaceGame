@@ -65,7 +65,7 @@ namespace SalvageRun.Orbit
         static Sprite hullSpr, turClawSpr, dronePx;
         static int turClawShip = -1;
         static readonly Sprite[] shipTur = new Sprite[8]; static readonly bool[] shipTurTried = new bool[8];
-        static readonly string[] ShipTurName = { "claw", "scatter", "harpoon", "tesla", "missile", "frz", "clus" };
+        static readonly string[] ShipTurName = { "claw", "scatter", "harpoon", "tesla", "missile", "frz", "clus", "laser" };   // 7 레이저선 (11-05)
         static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배 (09-26)
         static readonly Sprite[][] planetFrames = new Sprite[12][]; static readonly bool[] planetTried = new bool[12];
         static Sprite[] PlanetFrames(int pi)
@@ -226,6 +226,17 @@ namespace SalvageRun.Orbit
         static readonly string[] TurName = { "claw", "laser", "bolt", "vac", "mine", "frz", "clus", "mag", "rail" };
         static readonly float[] TurW = { 44, 56, 56, 40, 22, 48, 90, 50, 60 };     // 시안 px 가로 — 포신 끝이 sim 포구 길이에 오도록
         static readonly Sprite[] turSpr = new Sprite[9]; static readonly bool[] turTried = new bool[9];
+        static readonly Dictionary<string, Sprite> tierSpr = new Dictionary<string, Sprite>();
+        /// <summary>🔧 11-10 포탑 단계 그림 — Resources/ship/tier/turret_s{배 번호}_t{2|3} (PixelLab · d4dda046 · 없으면 기본)</summary>
+        static Sprite Tiered(Sprite b, string key, int tier) { if (tier < 2 || b == null) return b; string n = "ship/tier/turret_" + key + "_t" + tier; if (!tierSpr.TryGetValue(n, out var s)) { s = Resources.Load<Sprite>(n); tierSpr[n] = s; } return s ?? b; }
+        int lastTier = -1, lastTierShip = -1;
+        /// <summary>🔧 단계가 오르면 그 포대에서 번쩍 · 불꽃 (판 안에서 · 정비고에서 막 산 뒤 첫 출동 포함 · 배를 바꾼 첫 판은 조용히)</summary>
+        void TierPop(int tier, Vector3 at)
+        {
+            int was = lastTier; bool same = lastTierShip == sim.Ship; lastTier = tier; lastTierShip = sim.Ship; if (was < 0 || !same || tier <= was) return;
+            Add(glow, at, 1.4f, new Color(1f, 0.9f, 0.6f, 0.9f), 7, 0.35f).sr.sortingOrder = 30; Burst(at, new Color(1f, 0.85f, 0.45f), 14, 4f); shake = Mathf.Max(shake, 0.12f);
+            OrbitSfx.Play("unit", tier >= 3 ? 0.9f : 0.6f);
+        }
         static Sprite TurSprite(int w) { if (w < 0 || w > 8) return null; if (!turTried[w]) { turTried[w] = true; turSpr[w] = Resources.Load<Sprite>("ship/turret_" + TurName[w]); } return turSpr[w]; }
         void TSprite(Sprite s, Vector3 c, float wMock, float ang, int order)            // 그림 조각 — 가로 wMock(시안 px), ang 라디안
         {
@@ -283,7 +294,8 @@ namespace SalvageRun.Orbit
                     for (int k = -4; k <= 4; k++) TSprite(consoleSpr, TW(640 + k * tw, 720 - 34 * q), tw, 0, -11);
                 }
                 if (mountSpr != null) TSprite(mountSpr, TW((float)M[0], (float)M[1]) + new Vector3(0, -12 * TK, 0), 64, 0, -1);
-                var ts = w == 0 && sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(w);     // 🚀 배마다 포탑 (09-26 — 빔 포탑이 먼저 불려 와 안 바뀌던 것)
+                var ts = w == 0 ? Tiered(sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(0), "s" + sim.Ship, sim.MainTier) : TurSprite(w);   // 🚀 배마다 포탑 (09-26 — 빔 포탑이 먼저 불려 와 안 바뀌던 것) · 🔧 단계 그림 (주포는 기본 집게도)
+                if (w == 0 && ts != null) TierPop(sim.MainTier, TW((float)M[0], (float)M[1]));
                 if (ts != null)                                                            // 🔫 픽셀랩 포대 그림 (위를 보는 그림 → -90°)
                 {
                     const float up = Mathf.PI / 2;
@@ -299,8 +311,8 @@ namespace SalvageRun.Orbit
                 else switch (w)
                 {
                     case 0: { var b = B(0); float a = A(0);
-                        if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>(sim.Ship == 1 ? "ship/turret_scatter" : "ship/turret_claw") ?? Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
-                        if (turClawSpr != null) { TSprite(turClawSpr, TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); break; }   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
+                        if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>(sim.Ship == 1 ? "ship/turret_scatter" : sim.Ship == SweepSim.LaserShip ? "ship/turret_laser" : "ship/turret_claw") ?? Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
+                        if (turClawSpr != null) { int mt = sim.MainTier; TierPop(mt, b); TSprite(Tiered(turClawSpr, "s" + (sim.Ship == SweepSim.LaserShip ? 7 : sim.Ship == 1 ? 1 : 0), mt), TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); break; }   // 🔧 단계 그림   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
                         TDisc(b, 28, new Color(0.106f, 0.133f, 0.176f), 0); TBarrel(b, a, 52, 16, c, recoil[0]); break; }
                     case 1: for (int i = 0; i < n; i++) { var b = B(i); TBox(TW((float)M[i * 3], 666), 56, 32, 0, edge, -2); TBox(TW((float)M[i * 3], 666), 52, 28, 0, plateC, -1); TDisc(b, 16, new Color(0.106f, 0.133f, 0.176f), 0);
                             float a = A(i); TBarrel(b, a, 74, 5, c, 0); TDisc(TAlong(b, a, 74), 9, new Color(c.r, c.g, c.b, 0.55f), 5, glow); } break;
@@ -429,6 +441,13 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case 7: p.sr.color = new Color(p.c.r, p.c.g, p.c.b, p.c.a * (1 - k)); break;
+                    case 13:     // 매 프레임 다시 그리는 선 — 흐려지지 않는다 (원본 11-06 · 레이저선 빔 층)
+                    {
+                        tr.position = (p.a + p.b) / 2; var d13 = p.b - p.a;
+                        tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d13.y, d13.x) * Mathf.Rad2Deg);
+                        tr.localScale = new Vector3(d13.magnitude / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
+                        break;
+                    }
                     case 9:      // 산탄 알 — 포구에서 닿는 자리까지 짧은 굵은 선이 날아간다
                     {
                         float u = Mathf.Clamp01(p.age / Mathf.Max(0.01f, p.life - 0.05f)), h = Mathf.Min(1, u), tl = Mathf.Clamp01(u - 0.4f);

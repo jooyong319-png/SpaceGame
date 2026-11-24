@@ -120,6 +120,7 @@ namespace SalvageRun.Orbit
         string dlgId, dlgPend; int dlgI; float dlgShown, dlgHold, dlgRep, dlgAge, dlgPendT; bool dlgLog;
         Rect dlgSkipR, dlgLogR; GUIStyle dlgText;
         public bool DlgOn => dlgId != null;
+        public void TestDlgClose() { dlgId = null; dlgQueue.Clear(); }   // 에디터 촬영용 — 대화 창을 닫고 쌓인 것도 비움
         public void TestDlg(string id) => DlgStart(id, true);          // 에디터 시험용
         public void TestDlgLine(int i) { if (dlgId != null) { dlgI = Mathf.Clamp(i, 0, Scenes[dlgId].Length - 1); dlgShown = 9999; } }   // 에디터 시험용 — 그 줄을 다 보인 채로
         public int TestDlgCount => dlgId != null ? Scenes[dlgId].Length : 0;

@@ -30,7 +30,7 @@ namespace SalvageRun.Orbit.Sim
             if (M.up == null || M.up.Length != UpCount) { var u = M.up ?? new int[0]; Array.Resize(ref u, UpCount); M.up = u; }
             for (int i = 0; i < CareerCount; i++) { for (int l = 0; l < M.career[i] && l < Careers[i].cost.Length; l++) M.credit += Careers[i].cost[l]; M.career[i] = 0; }   // 옛 경력 → 신용 환불 (09-26)
             if (M.shipsOwned == 0) M.shipsOwned = 1;
-            if (s == null || s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다
+            if (s == null || s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
             else S = s;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
@@ -39,6 +39,7 @@ namespace SalvageRun.Orbit.Sim
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
             else if (S.lv.Length > NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }
             if (S.version == 23) { int wi = NodeIx["o_wide"]; S.lv[wi] = WideLvFor(1 + 0.1 * Math.Min(6, S.lv[wi])); S.version = 24; }   // 🗺 11-25 판 23 — 궤도 확장 6단계(+10%)를 20단계로 (그 폭 이상 · 맵이 작아지지 않게)
+            if (S.version == 24) S.version = 25;                                 // 🔫 11-25 판 25 — 배 전용 칸 24 (위에서 0단계로 뒤에 붙었다 · 진행 그대로)
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
@@ -166,7 +167,7 @@ namespace SalvageRun.Orbit.Sim
         double RawDmgMul => 1 + 0.08 * Up(0) + 0.08 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + Grit + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)
         public double Grit => Lv("q_debt") > 0 && S.debt > 0 ? Math.Min(0.15, S.debt / Math.Max(1, BillAmount) * 0.1) : 0;   // ★ 빚쟁이의 근성
-        public double Pow => ClawDmg * DmgMul * clickMul;                                  // 무기 화력 (소수는 확률로)
+        public double Pow => ClawDmg * DmgMul * clickMul * awkPow;                         // 무기 화력 (소수는 확률로) · awkPow = 배 전용 각성 한 방
         int RoundP(double v) => (int)v + (Rnd() < v - (int)v ? 1 : 0);
         public double HpMul => ((1 + 0.35 * S.bill) * Orbits[S.orbit].hp) * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1);   // 잔해 체력 배율 — 청구서 한 장마다 +35% (09-26 사장님 「너무 쉽게 부서진다」 — 한 방 비율 80~97% 였다)
         public int BlastDmg => 2 + (int)Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)

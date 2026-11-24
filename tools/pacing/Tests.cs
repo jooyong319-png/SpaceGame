@@ -31,6 +31,7 @@ static class Tests
         Section("9. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
         Section("10. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
         Section("11. 행성 특성 — 행성마다 나오나", Traits);
+        Section("12. 배 — 레이저선 구매 · 충전 빔 · 전용 칸은 그 배에서만", Ships);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -145,14 +146,19 @@ static class Tests
         if (a.S.cash == 777 || a.Lv("c_pow") != 0) Fail($"옛 판 22: 돈 {a.S.cash} · c_pow {a.Lv("c_pow")} (새로 시작해야)");
         var cur = new SweepState { cash = 555 }; cur.lv[Ix("c_pow")] = 4;
         var b = new SweepSim(cur, null, 1);
-        if (b.S.cash != 555 || b.Lv("c_pow") != 4) Fail($"지금 판 24: 돈 {b.S.cash} · c_pow {b.Lv("c_pow")}");
+        if (b.S.cash != 555 || b.Lv("c_pow") != 4) Fail($"지금 판 25: 돈 {b.S.cash} · c_pow {b.Lv("c_pow")}");
         // 11-25 판 24 — 궤도 확장 6단계(+10%) → 20단계. 판 23 은 진행 그대로 · 궤도 확장은 그 폭 이상인 단계로
         var v23 = new SweepState { version = 23, cash = 444 }; v23.lv[Ix("o_wide")] = 2; v23.lv[Ix("c_pow")] = 2;
         var c = new SweepSim(v23, null, 1);
-        if (c.S.cash != 444 || c.Lv("c_pow") != 2 || c.S.version != 24 || c.Lv("o_wide") != 4 || c.Widen < 1.2 - 1e-9) Fail($"판 23: 돈 {c.S.cash} · c_pow {c.Lv("c_pow")} · 판 {c.S.version} · o_wide {c.Lv("o_wide")} · 폭 {c.Widen}");
+        if (c.S.cash != 444 || c.Lv("c_pow") != 2 || c.S.version != 25 || c.Lv("o_wide") != 4 || c.Widen < 1.2 - 1e-9) Fail($"판 23: 돈 {c.S.cash} · c_pow {c.Lv("c_pow")} · 판 {c.S.version} · o_wide {c.Lv("o_wide")} · 폭 {c.Widen}");
         var v23b = new SweepState { version = 23 }; var c0 = new SweepSim(v23b, null, 1);
         if (c0.Widen < 1 - 1e-9) Fail($"판 23 궤도 확장 0: 폭 {c0.Widen} (맵이 작아지면 안 됨)");
-        Console.WriteLine($"   옛 판 22 새로 · 판 23 이어서(궤도 확장 2 → {c.Lv("o_wide")} · 폭 {c.Widen:0.###}) · 지금 판 24 그대로");
+        // 🔫 11-25 판 25 — 배 전용 칸 24. 판 24(칸 121개 저장)는 진행 그대로 · 새 칸은 0단계로 뒤에 붙는다
+        var v24 = new SweepState { version = 24, cash = 333, lv = new int[121] }; v24.lv[Ix("c_pow")] = 5; v24.lv[Ix("o_mega")] = 1;
+        var e = new SweepSim(v24, null, 1);
+        bool zero = true; foreach (var k in new[] { "fh_a", "fl_a", "fl_x", "fc_c" }) if (e.Lv(k) != 0) zero = false;
+        if (e.S.cash != 333 || e.Lv("c_pow") != 5 || e.Lv("o_mega") != 1 || e.S.version != 25 || e.S.lv.Length != SweepSim.NodeCount || !zero) Fail($"판 24: 돈 {e.S.cash} · c_pow {e.Lv("c_pow")} · o_mega {e.Lv("o_mega")} · 판 {e.S.version} · 칸 {e.S.lv.Length} · 새 칸 0 {zero}");
+        Console.WriteLine($"   옛 판 22 새로 · 판 23 이어서(궤도 확장 2 → {c.Lv("o_wide")} · 폭 {c.Widen:0.###}) · 판 24 이어서(칸 121 → {e.S.lv.Length}) · 지금 판 25 그대로");
     }
 
     // 사람처럼 — 지금 열린 구역까지에서 살 수 있는 가장 싼 칸 (레벨 상관없이 · 행성 항로는 빼고)
@@ -292,9 +298,11 @@ static class Tests
     static void TreeLayout()
     {
         var seen = new Dictionary<(int, int), string>(); int tiles = 0;
+        var shipSeen = new Dictionary<(int, int, int), string>(); var shipAny = new Dictionary<(int, int), string>();   // 🔫 11-25 배 전용 칸 — 한 번에 한 배 것만 보이므로 배끼리는 같은 자리를 쓴다 (일반 칸 · 같은 배 칸과는 겹치면 안 됨)
+        var cellOf = new Dictionary<(string, int), (int, int)>();
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {
-            var id = SweepSim.Nodes[i].id;
+            var id = SweepSim.Nodes[i].id; int sh = SweepSim.ShipOfNode(id);
             if (!SweepSim.Layout.TryGetValue(id, out var pl)) { Fail($"{id} 자리가 없다"); continue; }
             if (pl.par != "R")
             {
@@ -307,14 +315,15 @@ static class Tests
             if (n > 1 && pl.dx == 0 && pl.dy == 0) Fail($"{id} 칸 {n}개가 한 자리 (dx · dy 0)");
             for (int j = 1; j <= n; j++)
             {
-                var c = (pl.x + pl.dx * (j - 1), pl.y + pl.dy * (j - 1)); tiles++;
+                var c = (pl.x + pl.dx * (j - 1), pl.y + pl.dy * (j - 1)); tiles++; cellOf[(id, j)] = c;
                 if (seen.TryGetValue(c, out var other)) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
+                else if (sh > 0 ? shipSeen.TryGetValue((sh, c.Item1, c.Item2), out other) : shipAny.TryGetValue(c, out other)) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
+                else if (sh > 0) { shipSeen[(sh, c.Item1, c.Item2)] = id + " #" + j; if (!shipAny.ContainsKey(c)) shipAny[c] = id + " #" + j; }
                 else seen[c] = id + " #" + j;
             }
         }
-        // 선이 남의 칸을 가로지르면 그 칸 뒤에 이어진 것처럼 보인다 — 부모 칸 → 자식 칸 직선이 다른 칸 한가운데를 지나는 곳을 센다
-        var cellOf = new Dictionary<(string, int), (int, int)>();
-        foreach (var kv in seen) { var sp = kv.Value.Split(" #"); cellOf[(sp[0], int.Parse(sp[1]))] = kv.Key; }
+        // 선이 남의 칸을 가로지르면 그 칸 뒤에 이어진 것처럼 보인다 — 부모 칸 → 자식 칸 직선이 다른 칸 한가운데를 지나는 곳을 센다 (배 전용 칸은 한 배 몫만)
+        foreach (var kv in shipAny) seen[kv.Key] = kv.Value;
         int cross = 0;
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {
@@ -375,5 +384,70 @@ static class Tests
             line.Add($"{SweepSim.Orbits[orbit].name} {(seen ? "○" : "✕")}{(fired ? "연쇄" : "")}·알림{notes}");
         }
         Console.WriteLine("   " + string.Join(" · ", line));
+    }
+
+    // 🔫 11-25 레이저선 (배 7 · 맨 뒤) · 배 전용 칸 (고른 배만 보이고 켜짐 · 다른 배 단계는 남음)
+    static void Ships()
+    {
+        var sim = new SweepSim(null, null, 7);
+        int L = SweepSim.LaserShip;
+        if (SweepSim.Ships.Length != 8 || SweepSim.Ships[L].id != "laser") Fail($"레이저선 자리: 배 {SweepSim.Ships.Length}척 · 7번 {SweepSim.Ships[Math.Min(L, SweepSim.Ships.Length - 1)].id}");
+        int price = SweepSim.Ships[L].price;
+        sim.M.credit = price - 1;
+        if (sim.BuyShip(L)) Fail("신용이 모자라도 레이저선이 사짐");
+        sim.M.credit = price + 5;
+        if (!sim.BuyShip(L) || sim.Ship != L || sim.M.credit != 5 || (sim.M.shipsOwned & (1 << L)) == 0 || (sim.M.shipsOwned & 0x7e) != 0) Fail($"레이저선 구매: 배 {sim.Ship} · 신용 {sim.M.credit} · 비트 {sim.M.shipsOwned}");
+        // 충전 빔 — 누르고 있으면(봇 · 시험은 늘) 충전 → 빔 → 잔해를 부순다
+        sim.StartRun(); var R = sim.R; R.fuel = R.max = 30; bool charged = false, beamed = false; var rng = new Random(3); double ax = 480, ay = 300;
+        for (int t = 0; t < 400 && !R.over; t++)
+        {
+            if (t % 10 == 0 && R.junk.Count > 0) { var j = R.junk[rng.Next(R.junk.Count)]; if (!j.dead) { ax = j.x; ay = j.y; } }
+            sim.Tick(0.05, ax, ay, true, false);
+            if (sim.LzCharge > 0 && !sim.LzBeaming) charged = true; if (sim.LzBeaming) beamed = true;
+            while (sim.Events.Count > 0) sim.Events.Dequeue();
+        }
+        if (!charged || !beamed || R.dmgBy[0] <= 0) Fail($"레이저선 충전 {charged} · 빔 {beamed} · 주포 피해 {R.dmgBy[0]:0}");
+        EndRunNow(sim);
+        // 전용 칸 — 레이저선이면 fl_ 만 보이고 산다 · 다른 배 칸은 안 보임
+        sim.S.cash = 1e12; sim.S.planets = 2047; sim.S.lv[Ix("c_pow")] = SweepSim.Nodes[Ix("c_pow")].max;
+        if (sim.State(Ix("fl_a")) != NodeSt.Can) Fail($"레이저선인데 fl_a {sim.State(Ix("fl_a"))}");
+        if (sim.State(Ix("fh_a")) != NodeSt.Hidden || sim.State(Ix("ff_a")) != NodeSt.Hidden) Fail($"레이저선인데 남의 칸 fh_a {sim.State(Ix("fh_a"))} · ff_a {sim.State(Ix("ff_a"))}");
+        int bought = 0; for (int k = 0; k < 40; k++) foreach (var id in new[] { "fl_a", "fl_b", "fl_c", "fl_x" }) if (sim.State(Ix(id)) == NodeSt.Can && sim.BuyTile(Ix(id))) bought++;
+        if (sim.Lv("fl_x") != 1 || sim.MainTier != 3 || !sim.AwkOwned) Fail($"fl_ 다 사기: 산 칸 {bought} · fl_x {sim.Lv("fl_x")} · 포탑 단계 {sim.MainTier} · 각성 {sim.AwkOwned}");
+        // 배를 바꾸면 — 산 단계는 남고 꺼진다 · 그 배 칸만 보인다
+        sim.M.shipsOwned |= 1 << 2; sim.SelectShip(2);
+        if (sim.Ship != 2 || sim.Lv("fl_a") != SweepSim.Nodes[Ix("fl_a")].max || sim.State(Ix("fl_a")) != NodeSt.Hidden || sim.State(Ix("fh_a")) != NodeSt.Can || sim.MainTier != 1 || sim.AwkOwned) Fail($"작살선으로: 배 {sim.Ship} · fl_a {sim.Lv("fl_a")} {sim.State(Ix("fl_a"))} · fh_a {sim.State(Ix("fh_a"))} · 포탑 {sim.MainTier} · 각성 {sim.AwkOwned}");
+        sim.SelectShip(0);
+        if (sim.State(Ix("fh_a")) != NodeSt.Hidden || sim.State(Ix("fl_a")) != NodeSt.Hidden || sim.MainTier != 1) Fail($"낡은 청소선: fh_a {sim.State(Ix("fh_a"))} · fl_a {sim.State(Ix("fl_a"))} · 포탑 {sim.MainTier}");
+        sim.SelectShip(L);
+        if (sim.MainTier != 3 || !sim.AwkOwned) Fail($"레이저선으로 돌아옴: 포탑 {sim.MainTier} · 각성 {sim.AwkOwned}");
+        // 각성 — 게이지가 차면 천공광 (굵은 빔)
+        sim.StartRun(); R = sim.R; R.fuel = R.max = 30; bool awk = false;
+        for (int t = 0; t < 600 && !R.over && !awk; t++)
+        {
+            if (t % 10 == 0 && R.junk.Count > 0) { var j = R.junk[rng.Next(R.junk.Count)]; if (!j.dead) { ax = j.x; ay = j.y; } }
+            if (t == 20) R.awkG = 1;
+            sim.Tick(0.05, ax, ay, true, false);
+            if (R.lzAwkT > 0) awk = true;
+            while (sim.Events.Count > 0) sim.Events.Dequeue();
+        }
+        if (!awk) Fail("레이저선 각성(천공광)이 안 나감");
+        EndRunNow(sim);
+        // 다른 배도 한 판씩 — 전용 칸을 다 산 채로 오류 없이 도는지
+        var line = new List<string>();
+        for (int s = 2; s < SweepSim.Ships.Length; s++)
+        {
+            var q = new SweepSim(null, null, 20 + s); q.M.shipsOwned = 255; q.M.ship = s; q.S.planets = 2047;
+            foreach (var suf in new[] { "_a", "_b", "_c", "_x" }) q.S.lv[Ix(SweepSim.FormKey[s] + suf)] = SweepSim.Nodes[Ix(SweepSim.FormKey[s] + suf)].max;
+            q.StartRun(); var qr = q.R; qr.fuel = qr.max = 20; qr.awkG = 1; var qrng = new Random(s); double qx = 480, qy = 300;
+            for (int t = 0; t < 400 && !qr.over; t++)
+            {
+                if (t % 10 == 0 && qr.junk.Count > 0) { var j = qr.junk[qrng.Next(qr.junk.Count)]; if (!j.dead) { qx = j.x; qy = j.y; } }
+                q.Tick(0.05, qx, qy, true, false); Check(q, $"배 {s} 걸음 {t}");
+                while (q.Events.Count > 0) q.Events.Dequeue();
+            }
+            line.Add($"{SweepSim.Ships[s].name} {qr.broke}");
+        }
+        Console.WriteLine($"   레이저선 신용 {price} · 전용 칸 {bought}번 사기 · 전용 칸 다 산 배 한 판 부순 수: " + string.Join(" · ", line));
     }
 }

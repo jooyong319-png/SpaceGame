@@ -12,6 +12,7 @@ namespace SalvageRun.EditorTools
     /// <summary>
     /// 📐 화면 비율 검사 (09-29 사장님 「화면 비율에 따라 깨지는 거 있는지」) — 게임 창 크기를 비율별로 바꿔 가며
     /// 조종실 · 트리 · 가게 · 출동 · 결산을 찍어 Builds/aspect/ 에 남긴다. 저장(sweep.*)은 돌려놓는다.
+    /// RunOne(16:9 하나)은 칸 설명 · 발사 장면 · 격납고(6hangar) · 레이저선 정비고(7tree_laser) · 레이저선 출동(8run_laser)까지 (11-25).
     /// 게임 창 크기 바꾸기는 유니티 속 기능(GameViewSizes)을 꺼내 쓴다 — 유니티 판이 바뀌면 이름이 달라질 수 있다.
     /// </summary>
     public static class AspectTour
@@ -104,7 +105,27 @@ namespace SalvageRun.EditorTools
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
                     case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); Next(); } break;
                     case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); g.sim.R.fuel = 0; Next(); } break;
-                    case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); Next(); } break;
+                    case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 30; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 격납고 · 레이저선 정비고 · 레이저선 출동 세 장 더
+                    case 30: if (Wait(3)) { ShipSave(g); g.sim.M.credit = Math.Max(g.sim.M.credit, 120); g.sim.M.careerOpen = true; g.hud.TestHangar(0, SweepSim.LaserShip); step = 31; f0 = Time.frameCount; } break;
+                    case 31: if (Wait(40)) { Shot("6hangar"); step = 36; f0 = Time.frameCount; } break;   // 찍는 프레임엔 화면을 안 바꾼다 (같은 프레임에 바꾸면 바뀐 화면이 찍혔다)
+                    case 36: if (Wait(5)) { g.sim.M.careerOpen = false; g.sim.M.shipsOwned |= 1 << SweepSim.LaserShip; g.sim.M.ship = SweepSim.LaserShip;
+                            foreach (var (id, lv) in new[] { ("c_pow", 99), ("fl_a", 3), ("fl_b", 3), ("fl_c", 1) }) LvSet(g, id, lv);
+                            g.hud.flow = 3; step = 32; f0 = Time.frameCount; } break;
+                    case 32: if (Wait(20)) g.hud.TestTreeFocus(new Vector2(0, -6.5f)); if (Wait(70)) { Debug.Log("[비율 검사] 레이저선 전용 칸 화면 안: " + string.Join(" ", Array.ConvertAll(new[] { "fl_a", "fl_b", "fl_c", "fl_x", "c_pow" }, id => id + "=" + g.hud.TestTileSeen(id)))); Shot("7tree_laser"); step = 37; f0 = Time.frameCount; } break;
+                    case 37: if (Wait(5)) { foreach (var fl in new[] { "dlg:fuel", "dlg:gate" }) if (!g.sim.M.flags.Contains(fl)) g.sim.M.flags.Add(fl); g.hud.TestDlgClose(); g.hud.flow = 2; step = 33; f0 = Time.frameCount; } break;
+                    case 33: if (Wait(10)) { g.hud.TestDlgClose(); g.sim.S.overdue = false; g.hud.Go(); step = 34; f0 = Time.frameCount; } break;
+                    case 34:
+                        g.hud.TestDlgClose();                                             // 대사 창이 포탑을 가리지 않게
+                        if (!g.sim.R.over)
+                        {
+                            if (g.sim.R.fuel < 5) g.sim.R.fuel = 20;
+                            Junk best = null; double bd = double.MaxValue; foreach (var d in g.sim.R.junk) { if (d.dead) continue; double q = (d.x - 480) * (d.x - 480) + (d.y - 250) * (d.y - 250); if (q < bd) { bd = q; best = d; } }
+                            if (best != null) SweepGame.TestPx = new Vector2((float)best.x, (float)best.y); SweepGame.TestAim = Wait(90);   // 출발 연출이 끝난 뒤부터 누른 셈
+                        }
+                        if (Wait(150) && g.sim.LzBeaming && g.sim.LzBeamLeft > 0.8f && g.sim.LzBeamLeft < 0.95f || Wait(900)) { Debug.Log("[비율 검사] 레이저 빔 " + g.sim.LzBeaming + " 남은 " + g.sim.LzBeamLeft.ToString("0.00") + " 반폭 " + g.sim.LzHalfW.ToString("0.0")); Shot("8run_laser"); step = 38; f0 = Time.frameCount; }   // 충전이 다 찬 직후 (빔이 막 나간 때)
+                        break;
+                    case 38: if (Wait(5)) { SweepGame.TestAim = false; g.sim.R.fuel = 0; step = 35; f0 = Time.frameCount; } break;
+                    case 35: if (g.sim.R.over && Wait(30)) { ShipUndo(g); g.hud.TestHangar(0, -1); step = 14; f0 = Time.frameCount; } break;
                     case 14: if (Wait(3)) { g.hud.flow = 2; si++; if (si >= Sizes.Length) { f = 99001; EditorApplication.ExitPlaymode(); return; } step = 0; } break;
                 }
             }
@@ -124,10 +145,15 @@ namespace SalvageRun.EditorTools
             if (g.sim.S.lv[i] >= SweepSim.Nodes[i].max) return;
             openedLv.Add((i, g.sim.S.lv[i])); g.sim.S.lv[i] = SweepSim.Nodes[i].max;
         }
+        static readonly List<(int i, int lv)> shipLv = new List<(int, int)>(); static int oldShip, oldOwned; static double oldCredit;
+        /// <summary>촬영용 — 배 · 신용 · 칸을 잠깐 바꾸기 전에 기억 (ShipUndo 로 되돌림 · 저장은 Done 이 원래대로)</summary>
+        static void ShipSave(SweepGame g) { oldShip = g.sim.M.ship; oldOwned = g.sim.M.shipsOwned; oldCredit = g.sim.M.credit; shipLv.Clear(); }
+        static void LvSet(SweepGame g, string id, int lv) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == id); if (i < 0) return; shipLv.Add((i, g.sim.S.lv[i])); g.sim.S.lv[i] = Math.Min(lv, SweepSim.Nodes[i].max); }
+        static void ShipUndo(SweepGame g) { for (int k = shipLv.Count - 1; k >= 0; k--) g.sim.S.lv[shipLv[k].i] = shipLv[k].lv; shipLv.Clear(); g.sim.M.ship = oldShip; g.sim.M.shipsOwned = oldOwned; g.sim.M.credit = oldCredit; g.sim.M.careerOpen = false; }
         static void UndoOpen(SweepGame g) { for (int k = openedLv.Count - 1; k >= 0; k--) g.sim.S.lv[openedLv[k].i] = openedLv[k].lv; openedLv.Clear(); }
         static void Done()
         {
-            EditorApplication.update -= Step; running = false; one = false;
+            EditorApplication.update -= Step; running = false; one = false; SweepGame.TestAim = false;
             PlayerPrefs.SetString("sweep.state", PlayerPrefs.GetString("sweep.backup.state", ""));
             PlayerPrefs.SetString("sweep.meta", PlayerPrefs.GetString("sweep.backup.meta", ""));
             PlayerPrefs.SetInt("orbit.screen", oldScreen);

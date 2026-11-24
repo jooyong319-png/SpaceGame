@@ -41,6 +41,8 @@ namespace SalvageRun.Orbit
             // 이름 · 길이(초) · 파형
             Make("pick", 0.07f, t => Sweep(t, 900, 1500, 0.07f) * Env(t, 0.004f, 0.03f) * 0.5f);
             Make("tick", 0.03f, t => N() * Env(t, 0.001f, 0.008f) * 0.35f);
+            Make("hit", 0.06f, t => (Mathf.Sin(6.2832f * 1250 * t) * 0.55f + Mathf.Sin(6.2832f * 2500 * t) * 0.2f + N() * 0.25f * Env(t, 0.001f, 0.006f)) * Env(t, 0.001f, 0.022f) * 0.5f);   // 11-25 레이저선 충전 소리 (원본 그대로)
+            Make("zap", 0.2f, t => (N() * (Mathf.Sin(6.2832f * 70 * t) > 0.2f ? 1 : 0.15f) * 0.6f + Sweep(t, 2200, 700, 0.2f) * 0.25f) * Env(t, 0.002f, 0.06f) * 0.55f);   // 번개 · 레이저 빔 지직 (원본 그대로)
             Make("coin", 0.16f, t => (Mathf.Sin(6.2832f * 1568 * t) + 0.6f * Mathf.Sin(6.2832f * 2093 * t)) * Env(t, 0.002f, 0.05f) * 0.35f);
             Make("blast", 0.32f, t => (Sweep(t, 140, 45, 0.32f) * 0.8f + N() * 0.5f * Env(t, 0.001f, 0.05f)) * Env(t, 0.003f, 0.09f));
             Make("clank", 0.14f, t => (Square(t, 230) * 0.4f + Mathf.Sin(6.2832f * 1310 * t) * 0.3f + N() * 0.3f) * Env(t, 0.001f, 0.04f) * 0.6f);

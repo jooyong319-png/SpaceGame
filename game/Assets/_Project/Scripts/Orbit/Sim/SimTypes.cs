@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 24;
+        public int version = 25;   // 25 = 11-25 배 전용 칸 24 (판 24 는 진행 그대로 · 새 칸은 0단계로 뒤에)
         public int weapon, weapon2 = -1, keys;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
@@ -66,8 +66,8 @@ namespace SalvageRun.Orbit.Sim
 
     public class Blast { public double x, y, t, R, dk; public bool w, red; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
     public class Drone { public double a, cd, x, y; }
-    public class Missile { public double x, y, vx, vy, life; public Junk tg; }   // 🚀 미사일선 (09-27)
-    public class Orb { public double x, y, tx, ty, vx, vy, t, zap; public bool there; }   // ⚡ 전격선 구체 (09-27)
+    public class Missile { public double x, y, vx, vy, life, mul = 1; public Junk tg; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
+    public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; }   // ⚡ 전격선 구체 (09-27) · mul = 각성 한 방 배수
     public class Pod { public int kind; public double t, x, y, a, rr; public bool up, got; }     // 지구 보급 — kind 0 연료 · 1 폭탄
 
     public class SweepRun
@@ -77,6 +77,7 @@ namespace SalvageRun.Orbit.Sim
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone; public int meteorAt = 80, meteors, weaponKills;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
+        public double lzCharge, lzBeam, lzTick, lzProc, lzAwkT, lzLinger, lzLTick, awkG;   // 🔴 레이저선 충전(0~1) · 남은 빔 · 다음 태우기 · 다음 보조 무기 · 천공광 · 잔광 · ✨ 각성 게이지 (11-05 · 11-08 원본)
         public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn, collector;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)

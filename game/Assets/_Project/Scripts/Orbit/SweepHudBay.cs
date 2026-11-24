@@ -48,6 +48,8 @@ namespace SalvageRun.Orbit
 
         static Vector2Int Rot(Vector2Int d, int k) { int i = System.Array.IndexOf(Dirs8, d); return Dirs8[((i + k) % 8 + 8) % 8]; }
 
+        static int graphShip = -1;                                              // 🔫 11-25 그래프를 지은 배 — 배 전용 칸은 그 배 것만 (a4a9fe48 원본의 graphForm)
+        void EnsureGraph() { if (gtiles != null && graphShip == sim.Ship) return; if (gtiles != null) { panelK = -1; pendingBuy = -1; treeHover = -1; tileBuyT.Clear(); buyFlows.Clear(); buyCoins.Clear(); } graphShip = sim.Ship; BuildGraph(); }   // 배를 바꾸면 트리를 다시 (칸 번호가 바뀐다)
         static void BuildGraph()
         {
             gtiles = new List<GTile>();
@@ -58,6 +60,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < N.Length; i++)
             {
                 if (SweepSim.Retired(i)) continue;                             // 없앤 칸 (의뢰) — 트리에 안 그린다
+                { int so = SweepSim.ShipOfNode(N[i].id); if (so > 0 && so != graphShip) continue; }   // 🔫 고른 배의 전용 칸만
                 var pl = SweepSim.Layout[N[i].id];
                 for (int j = 1; j <= SweepSim.Tiles(i); j++)
                 {
@@ -193,7 +196,7 @@ namespace SalvageRun.Orbit
 
         void Bay()
         {
-            if (gtiles == null) BuildGraph();
+            EnsureGraph();
             var S = sim.S;
             float right = (monTex != null ? MonRight : ox + 960) - 12;      // 오른쪽 세로 탭 · 모니터 테(8) · ⚙ 설정 앞에서 멈춘다 (넓은 화면 ox+948)
             var pr = new Rect(right - PanelW, 84, PanelW, 460);
@@ -258,6 +261,7 @@ namespace SalvageRun.Orbit
             if (ev.type == EventType.MouseUp && dragging && ev.button == dragBtn) { dragging = false; if (dragMoved) ev.Use(); }
             float zz = camZ * userZ;
             Vector2 ToScr(Vector2Int c) => area.center + pan + ((Vector2)c - camC) * cellPx * zz;
+            testArea = area; testK = cellPx * zz;                                 // 촬영 점검용 (TestTileSeen)
             float tile = 44f * zz;
             // 📐 모눈 — 굵은 선이 칸 자리를 지난다 (트리와 같이 움직인다) · 가는 선은 다섯 칸
             {
@@ -492,7 +496,11 @@ namespace SalvageRun.Orbit
         // 칸 바로 옆 작은 창 — 미리보기(있으면) · 이름 · 단계 · 효과 · 값 · 상태. 오른쪽 판은 [구매] 단추와 긴 안내 몫으로 남긴다
         readonly Dictionary<int, Rect> tileScr = new Dictionary<int, Rect>();
         GUIStyle tipSt;
-        public int TileOf(string id) { if (gtiles == null) BuildGraph(); int ni = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == ni && gtiles[k].j == 1) return k; return -1; }   // 에디터 촬영용 — 노드 첫 칸 번호
+        Rect testArea; float testK;
+        /// <summary>에디터 촬영 점검용 — 이 칸 첫 타일이 지난 프레임 정비고 화면 안에 있었나</summary>
+        public void TestTreeFocus(Vector2 cell) { if (testK > 0) pan = -(cell - camC) * testK; }   // 에디터 촬영용 — 이 격자 자리를 정비고 화면 가운데로
+        public bool TestTileSeen(string id) { int k = TileOf(id); if (k < 0 || testK <= 0) return false; var p = testArea.center + pan + ((Vector2)gtiles[k].cell - camC) * testK; return testArea.Contains(p); }
+        public int TileOf(string id) { EnsureGraph(); int ni = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == ni && gtiles[k].j == 1) return k; return -1; }   // 에디터 촬영용 — 노드 첫 칸 번호
         void TileTip(int k, int[] st, Rect cr, Rect area)
         {
             var t = gtiles[k]; if (t.stat < 0 || st[k] == 0) return;
