@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🟦 조종대 위 — 청구서 · 항로 · 복권 홀로그램 · 출동 보고 · 궤도일보 전광판 · 명판 · 파산 덮개 · 막 전환 카드 (09-28 SweepHudRooms.cs 에서 나눔)
+    // 🟦 조종대 위 — 청구서 · 항로 · 출동 보고 · 궤도일보 전광판 · 명판 · 파산 덮개 · 막 전환 카드 (09-28 SweepHudRooms.cs 에서 나눔)
     public partial class SweepHud
     {
         // ───────────────────────────────── 🟦 홀로그램 청구서 — 조종대 위 발사기에서 떠오른다 (C안)
@@ -272,21 +272,6 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
 
-        // 🩷 복권 홀로그램 (출동 버튼 오른쪽) — 누르면 복권 창
-        void LottoHolo()
-        {
-            var p = new Rect(ox + 570, 404, 108, 92);                            // 588 → 570 — 항로 홀로그램 왼쪽 아래를 덮었다 (09-26)
-            bool ov = p.Contains(Event.current.mousePosition);
-            float fl = Flick(5.3f);
-            HoloBase(p, ox + 624, 524, 100, Holo, fl, ov);                                  // 분홍 → 다른 홀로그램과 같은 청록 (09-26 정돈 10)
-            GUI.color = new Color(1, 1, 1, fl);
-            Lbl(new Rect(p.x, p.y + 6, p.width, 18), "<size=11><b><color=#bff3ff>SCRATCH</color></b></size>", center);
-            Lbl(new Rect(p.x, p.y + 26, p.width, 32), Loc.T("<size=22><b><color=#e8fbff>복권</color></b></size>"), center);
-            Lbl(new Rect(p.x, p.y + 62, p.width, 18), Loc.T("<size=10><color=#7fcfe0>즉석 복권 ") + sim.ScratchLeft + Loc.T("장</color></size>"), center);
-            GUI.color = Color.white;
-            if (Bt(p, GUIContent.none, GUIStyle.none)) { lottoOpen = true; OrbitSfx.Play("tick", 0.6f); }
-        }
-
         // 📺 출동 보고 — 초록 브라운관 (B) · 최근 출동 여섯 번 벌이 막대
         void CrtReport(Rect r)
         {
@@ -340,15 +325,7 @@ namespace SalvageRun.Orbit
             string b = M.news.Count > 1 ? Loc.T(M.news[M.news.Count - 2].head) + (M.news.Count > 2 ? "  ▸  " + Loc.T(M.news[M.news.Count - 3].head) : "") : Loc.T("궤도 청소부 영업 중");
             LedStrip(new Rect(r.x + 8, r.y + 26, r.width - 16, 34), a, 15, 38f);
             LedStrip(new Rect(r.x + 8, r.y + 66, r.width - 16, 26), b, 12, 26f);
-            if (S.front1 >= 0 && S.front2 >= 0 && sim.Mk != null && !frontOpen)
-            {   // ★ 내일 1면 — 창을 띄우지 않고 모니터 아랫줄 단추 하나 (09-26 정돈 9: 조종실에 올 때마다 창문 한가운데를 덮었다)
-                var fb = new Rect(r.x + 6, r.yMax - 28, r.width - 12, 22); float pp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5);
-                bool fov = fb.Contains(Event.current.mousePosition);
-                GUI.color = new Color(0.35f, 0.08f, 0.26f, fov ? 1f : 0.7f + 0.3f * pp); GUI.DrawTexture(fb, white); Frame(fb, new Color(1f, 0.36f, 0.81f), 1); GUI.color = Color.white;
-                Lbl(fb, Loc.T("<size=11><b><color=#ffd6f2>★ 내일 1면 고르기 ▸</color></b></size>"), center);
-                if (Bt(fb, GUIContent.none, GUIStyle.none)) { frontOpen = true; OrbitSfx.Play("tick", 0.6f); }
-            }
-            else Lbl(new Rect(r.x + 10, r.yMax - 26, r.width - 20, 20), "<size=10><color=" + (ov ? "#ffdf95" : "#7a6a55") + Loc.T(">누르면 신문 ▸</color></size>"), label);
+            Lbl(new Rect(r.x + 10, r.yMax - 26, r.width - 20, 20), "<size=10><color=" + (ov ? "#ffdf95" : "#7a6a55") + Loc.T(">누르면 신문 ▸</color></size>"), label);
             if (Bt(r, GUIContent.none, GUIStyle.none)) { newsOpen = true; newsSel = -1; }
         }
         void LedStrip(Rect s, string text, int size, float speed)

@@ -27,13 +27,10 @@ namespace SalvageRun.Orbit.Sim
     public class LoanRec { public int kind, run; public double amt; }   // kind 0 대출 · 1 판 수입에서 자동 상환 · 2 직접 상환
 
     [Serializable]
-    public class LottoTicket { public int a, b, c, round; public double price; }   // 🎱 궤도 로또 한 장
-
-    [Serializable]
     public class SweepState
     {
-        public int version = 22;
-        public int weapon, weapon2 = -1, keys, front1 = -1, front2 = -1, frontPick = -1;       // ★ 1면 조작 — 고를 기사 둘                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
+        public int version = 23;
+        public int weapon, weapon2 = -1, keys;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
         public int shopSale = -1, nFuel, nDmg, nVal; public bool freeRoll = true;
@@ -45,12 +42,6 @@ namespace SalvageRun.Orbit.Sim
         public bool overdue, rerolled;
         public int[] lv = new int[SweepSim.NodeCount];
         public int planets = 1;                                          // 연 행성 (비트) — 지구는 늘
-        public MarketState market;                                       // 📈 궤도 증권 — 회사마다 (파산하면 새 장)
-        public int scratchRun = -1, scratchN;                            // 🎟 즉석 복권 — 출동마다 3장
-        public int freeTix;                                              // 🎟 공짜 표 (황금 잔해 · 복권 묶음 — 출동해도 남는다 · 09-27)
-        public List<LottoTicket> lotto = new List<LottoTicket>();        // 🎱 궤도 로또 — 이번 회 내 표
-        public int lottoRound = 1, lottoDrawAt = 3;                      // 다음 추첨 = 출동 번호
-        public int[] lottoLast; public int lottoLastRound, lottoLastHit; public double lottoLastWin;
         public List<LoanRec> loanLog = new List<LoanRec>();          // 대출 창에 보이는 내역 (최근 30개)
         public List<double> runEarn = new List<double>();                 // 최근 출동 벌이 (조종실 브라운관 막대 · 6개)
         public double lastClaw, lastDrone, lastBlast; public int lastBroke = -1, lastChain, lastContract;   // 조종실 출동 보고 — 껐다 켜도 남게 (lastContract 0 없음 · 1 성공 · 2 실패)
@@ -84,7 +75,7 @@ namespace SalvageRun.Orbit.Sim
         public readonly double[] chan = new double[9], chanNext = new double[9], chanX = new double[9], chanY = new double[9];   // 이어서 쏘는 확률 효과 · 그 무기의 목표
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
-        public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone, tourDone; public int insiderN, meteorAt = 80, meteors, weaponKills, goldN;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
+        public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone; public int meteorAt = 80, meteors, weaponKills;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn, collector;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
@@ -108,7 +99,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Tourist, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay }
 
     public struct SwEvent
     {

@@ -246,7 +246,7 @@ namespace SalvageRun.Orbit
         {
             { "dmg", new[] { Loc.T("화력"), "%" } }, { "spd", new[] { Loc.T("연사"), "%" } }, { "rad", new[] { Loc.T("크기"), "%" } }, { "fuel", new[] { Loc.T("연료"), Loc.T("초") } }, { "crit", new[] { Loc.T("치명"), "%" } },
             { "dbl", new[] { Loc.T("한 발 더"), "%" } }, { "drone", new[] { Loc.T("드론 몫"), "%" } }, { "val", new[] { Loc.T("모든 값"), "%" } }, { "vault", new[] { Loc.T("금고 위성"), "%" } }, { "att", new[] { Loc.T("부착물"), "%" } },
-            { "cut", new[] { Loc.T("빚 갚는 몫"), "%" } }, { "fee0", new[] { Loc.T("수수료 0"), "" } }, { "div", new[] { Loc.T("배당"), "%" } }, { "combo", new[] { Loc.T("연쇄 상한"), "" } }, { "hole", new[] { Loc.T("블랙홀"), "%" } },
+            { "cut", new[] { Loc.T("빚 갚는 몫"), "%" } }, { "combo", new[] { Loc.T("연쇄 상한"), "" } }, { "hole", new[] { Loc.T("블랙홀"), "%" } },
         };
         /// <summary>진열 부품을 끼우면 — 지금 부품이 빠지고 무엇이 오르고 내리나</summary>
         string PartCompare(int id)

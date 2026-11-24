@@ -73,40 +73,6 @@ namespace SalvageRun.Orbit
         }
         static int NodeIndex(string id) { for (int i = 0; i < SweepSim.Nodes.Length; i++) if (SweepSim.Nodes[i].id == id) return i; return 0; }
 
-        // ★ 1면 조작 — 조종실 창 위에 신문 두 장. 고른 기사가 증권 속보로 나간다
-        bool frontOpen;
-        public void TestOpen(string w, bool v) { if (w == "front") frontOpen = v; else if (w == "bank") bankruptArmed = v; else if (w == "glass") glassOpen = v; }   // 에디터 시험용 — 비공개 창 열기
-        void FrontPick()
-        {
-            var S = sim.S;
-            if (S.frontPick >= 0 && S.frontPick < Market.NewsBook.Length && S.front1 < 0)
-            {   // 📰 내일 1면 확정 — 조종실 창 위 띠 (다음 출동과 함께 발행)
-                var fr = new Rect(ox + 250, 50, 460, 24);
-                GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.92f); GUI.DrawTexture(fr, white); Frame(fr, new Color(1f, 0.36f, 0.81f, 0.7f), 1); GUI.color = Color.white;
-                Marquee(fr, Loc.T("<color=#ffb3ea>★ 내일 1면</color>  ") + Market.NewsBook[S.frontPick].head.Replace(Loc.T("[소문] "), "") + Loc.T("  <color=#8a93a3>· 출동하면 발행</color>"), 12, center);
-            }
-            if (S.front1 < 0 || S.front2 < 0 || sim.Mk == null) { frontOpen = false; return; }
-            if (!frontOpen) return;                                             // 궤도일보 모니터의 「★ 내일 1면 고르기」를 눌러야 뜬다
-            var w = new Rect(ox + 250, 52, 460, 170);
-            GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(new Rect(w.x + 4, w.y + 6, w.width, w.height), white);
-            GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.96f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.36f, 0.81f), 2);
-            GUI.color = Color.white;
-            Lbl(new Rect(w.x, w.y + 6, w.width, 22), Loc.T("<size=14><b><color=#ffb3ea>★ 내일 궤도일보 1면 선택</color></b></size>"), center);
-            for (int k = 0; k < 2; k++)
-            {
-                var nd = Market.NewsBook[k == 0 ? S.front1 : S.front2];
-                var r = new Rect(w.x + 14 + k * 222, w.y + 34, 210, 122);
-                bool ov = r.Contains(Event.current.mousePosition);
-                GUI.color = ov ? new Color(0.98f, 0.95f, 0.88f) : new Color(0.93f, 0.9f, 0.83f); GUI.DrawTexture(r, white);
-                GUI.color = new Color(0.1f, 0.1f, 0.1f); GUI.DrawTexture(new Rect(r.x + 8, r.y + 24, r.width - 16, 2), white); GUI.color = Color.white;
-                paperSmall.fontSize = 10; Lbl(new Rect(r.x + 8, r.y + 3, r.width - 16, 20), Loc.T("궤도일보 1면"), paperSmall);
-                paperBody.fontSize = 13; Lbl(new Rect(r.x + 8, r.y + 30, r.width - 16, 40), "<b>" + nd.head.Replace(Loc.T("[소문] "), "") + "</b>", paperBody);
-                string eff = (nd.up != null ? "<color=#b3261e>▲ " + SecName(new NewsDef { up = nd.up }) + "</color>  " : "") + (nd.down != null ? "<color=#1f4fb3>▼ " + SecName(new NewsDef { down = nd.down }) + "</color>" : "");
-                paperBody.fontSize = 11; Lbl(new Rect(r.x + 8, r.y + 78, r.width - 16, 40), eff, paperBody);
-                paperBody.fontSize = 14;
-                if (Bt(r, GUIContent.none, GUIStyle.none)) { sim.PickFront(k); frontOpen = false; OrbitSfx.Play("buy", 0.8f); BuyFx(r.center, new Color(1f, 0.36f, 0.81f), true, Loc.T("1면 확정!")); }
-            }
-            if (Bt(new Rect(w.xMax - 30, w.y + 4, 26, 22), "<size=13>✕</size>", btnOff)) frontOpen = false;   // 나중에
-        }
+        public void TestOpen(string w, bool v) { if (w == "bank") bankruptArmed = v; else if (w == "glass") glassOpen = v; }   // 에디터 시험용 — 비공개 창 열기
     }
 }

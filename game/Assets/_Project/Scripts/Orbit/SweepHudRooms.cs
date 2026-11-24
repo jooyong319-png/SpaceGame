@@ -6,17 +6,16 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 09-24 사장님 시안 확정 — 조종실 양옆이 방이다: 정비고(왼쪽) ← 조종실 → 증권(오른쪽), 화살표를 누르면 화면이 슥 밀린다.
+    /// 09-24 사장님 시안 확정 — 조종실 왼쪽이 방이다: 정비고 · 가게 ← 조종실, 화살표를 누르면 화면이 슥 밀린다.
     /// 청구서는 조종대 위 홀로그램 (C안) · [납부] 한 번 · 모자라면 [대출로] → 계약서.
-    /// 증권 방 = 진짜 증권 앱처럼: 종합지수 · 종목표 · 봉 차트(6초/30초/1분) + 이동평균 · 거래량 · 호가 · 주문 · 잔고 · 속보. 한국식 색 (오름 빨강 · 내림 파랑).
     /// </summary>
     public partial class SweepHud
     {
         // ───────────────────────────────── 좌우로 밀리는 세 방
         int slideFrom = -1; float slideAt = -9;
         const float SlideLen = 0.45f;
-        static readonly int[] Rooms = { 3, 5, 2, 4 };                         // 정비고 · 🏪 가게 · 조종실 · 증권 (가게는 사야 생긴다)
-        float RoomX(int f) => f == 3 ? (sim.ShopOpen ? -2 : -1) : f == 5 ? -1 : f == 4 ? 1 : 0;
+        static readonly int[] Rooms = { 3, 5, 2 };                            // 정비고 · 🏪 가게 · 조종실 (가게는 사야 생긴다)
+        float RoomX(int f) => f == 3 ? (sim.ShopOpen ? -2 : -1) : f == 5 ? -1 : 0;
         float ViewX
         {
             get
@@ -41,9 +40,9 @@ namespace SalvageRun.Orbit
 
         void NavKeys(Keyboard kb)
         {
-            if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || loanOpen || lottoOpen || newsOpen) return;
-            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 2) GoFlow(sim.ShopOpen ? 5 : 3); else if (flow == 5) GoFlow(3); else if (flow == 4) GoFlow(2); }
-            if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 2) GoFlow(4); else if (flow == 3) GoFlow(sim.ShopOpen ? 5 : 2); else if (flow == 5) GoFlow(2); }
+            if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || loanOpen || newsOpen) return;
+            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 2) GoFlow(sim.ShopOpen ? 5 : 3); else if (flow == 5) GoFlow(3); }
+            if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 3) GoFlow(sim.ShopOpen ? 5 : 2); else if (flow == 5) GoFlow(2); }
         }
 
         void Strip()
@@ -70,12 +69,11 @@ namespace SalvageRun.Orbit
                     if (NavTab(false, Loc.T("정비고"), "", SweepGame.Amber)) GoFlow(3);
                     if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
                 }
-                else { StockRoom(); if (flow == 4 && sim.StockOpen) GuideOnce("stock", Loc.T("시세는 출동 중에만 변동 · 여기서 매수하고, 출동 중엔 S로 보며 매도")); }
             }
             GUI.matrix = m0;
         }
 
-        /// <summary>화면 가장자리 세로 탭 — ‹ 정비고로 · 증권 하러 가기 ›</summary>
+        /// <summary>화면 가장자리 세로 탭 — ‹ 정비고로 ›</summary>
         bool NavTab(bool right, string word, string sub, Color col)
         {
             float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4);

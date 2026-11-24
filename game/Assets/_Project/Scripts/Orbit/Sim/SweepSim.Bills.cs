@@ -42,7 +42,6 @@ namespace SalvageRun.Orbit.Sim
             if (carry > 0) S.cash += carry;
             S.keys += Up(11); S.cash += 60 * Up(3); S.billDue += Up(6); ApplyPerm();   // 🛠 영구 강화 — 예비 열쇠 · 시작 돈 · 첫 기한 (열쇠 이월 · 파산 열쇠는 09-26 §7 로 뺐다)
             if (keepPart >= 0) S.parts[Parts.Defs[keepPart].slot] = keepPart;   // ◆ 파산 보험 — 돈 10% · 제일 좋은 부품 하나
-            MakeMarket();
             M.careerOpen = true;
             Preview();
             if (M.company == 2) AddNews("company2");

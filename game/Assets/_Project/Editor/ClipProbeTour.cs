@@ -10,7 +10,7 @@ namespace SalvageRun.EditorTools
     /// <summary>
     /// 🔍 글자 잘림 검사 한 바퀴 (09-28 리팩토링) — 한국어 · 영어로 모든 화면을 돌며 SweepHud.Probe 가 찾은
     /// 「칸보다 넓거나 높아 잘리는 글자」를 Builds/clip_probe.txt 에 남긴다. 저장(sweep.*)과 언어 설정은 돌려놓는다.
-    /// 로비 · 설정 · 조종실 · 트리 칸 설명 전부 · 가게 카드 · 증권 · 격납고 배 전부 · 영구 강화 · 복권 · 대출 · 신문 · 1면 · 대사 전 장면 · 엔딩.
+    /// 로비 · 설정 · 조종실 · 트리 칸 설명 전부 · 가게 카드 · 격납고 배 전부 · 영구 강화 · 대출 · 신문 · 대사 전 장면 · 엔딩.
     /// </summary>
     public static class ClipProbeTour
     {
@@ -34,14 +34,14 @@ namespace SalvageRun.EditorTools
 
         static void Close(SweepGame g)
         {
-            var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.TestOpen("front", false); h.TestBuyAsk(-1);
+            var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.TestBuyAsk(-1);
             h.TestTip = -1; h.testShopTip = -1; g.sim.M.careerOpen = false; h.lobby = false;
         }
 
         static void Build()
         {
             acts = new List<System.Action<SweepGame>>();
-            string[] scenes = { "pro", "stock", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "gate", "chain", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12" };
+            string[] scenes = { "pro", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "gate", "chain", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12" };
             for (int lang = 0; lang < 2; lang++)
             {
                 int L = lang;
@@ -50,7 +50,7 @@ namespace SalvageRun.EditorTools
                 acts.Add(g =>
                 {
                     Close(g); g.hud.flow = 2; g.sim.S.overdue = false;
-                    foreach (var id in new[] { "e_shop", "a_open" }) { int i = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = 1; }
+                    foreach (var id in new[] { "e_shop" }) { int i = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = 1; }
                     g.sim.RollShop();
                 });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestSettings(); });
@@ -59,15 +59,10 @@ namespace SalvageRun.EditorTools
                 acts.Add(g => { Close(g); g.hud.flow = 5; });
                 for (int k = 0; k < 6; k++) { int kk = k; acts.Add(g => { g.hud.flow = 5; g.hud.testShopTip = kk; }); }
                 acts.Add(g => { g.hud.testShopTip = -1; g.hud.TestBuyAsk(0); });
-                acts.Add(g => { Close(g); g.hud.flow = 4; });
                 for (int s = 0; s < SweepSim.Ships.Length; s++) { int ss = s; acts.Add(g => { Close(g); g.sim.M.careerOpen = true; g.hud.TestHangar(0, ss); }); }
                 acts.Add(g => { g.sim.M.careerOpen = true; g.hud.TestHangar(1, 0); });
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestLotto(0); });
-                acts.Add(g => g.hud.TestLotto(1));
-                acts.Add(g => g.hud.TestLotto(2));
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.loanOpen = true; });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.newsOpen = true; });
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestOpen("front", true); });
                 foreach (var sc in scenes)
                 {
                     string id = sc; acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestDlg(id); });

@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit
                 Loc.En = false;                                              // 표는 한국어로 먼저
                 Loc.Source = () => { var t = Resources.Load<TextAsset>("loc_en"); return t != null ? t.text : null; };
                 Loc.Reset();
-                var types = new[] { typeof(SweepSim), typeof(Parts), typeof(Market), typeof(SweepHud) };
+                var types = new[] { typeof(SweepSim), typeof(Parts), typeof(SweepHud) };
                 foreach (var t in types) System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(t.TypeHandle);
                 Loc.Track(types);
             }

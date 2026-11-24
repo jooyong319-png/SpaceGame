@@ -127,7 +127,7 @@ namespace SalvageRun.Orbit
         class LateBolt { public Vector3 p0, p1; public Color c; public float delay; public int hop; }
         readonly List<LateBolt> lateBolts = new List<LateBolt>();
         // 🛰 소품 도트 (09-26 사장님 「도트 필요한 부분 ㄱㄱ」) — 보급 캡슐 둘 · 관광 셔틀 · 운석 돌 (픽셀랩), 기뢰는 코드 그림
-        static Sprite podFuelSpr, podRareSpr, touristSpr, meteorSpr; float podRingT;
+        static Sprite podFuelSpr, podRareSpr, meteorSpr; float podRingT;
         static Sprite Prop(ref Sprite s, string n) { if (s == null) s = Resources.Load<Sprite>("ship/" + n); return s; }
         class Meteor { public SpriteRenderer sr; public Vector3 a, b; public float t; }
         readonly List<Meteor> meteors = new List<Meteor>();
@@ -341,7 +341,7 @@ namespace SalvageRun.Orbit
         Vector3 WTurretPos(int w)
         {
             int k = 0; for (int i = 1; i < w; i++) if (sim.WeaponOwned(i)) k++;
-            return TW(640 + WSlot[Mathf.Min(k, WSlot.Length - 1)], 668);          // 오른쪽은 두 칸까지 — 그 너머는 이번 판 · 주식 액정 자리
+            return TW(640 + WSlot[Mathf.Min(k, WSlot.Length - 1)], 668);          // 오른쪽은 두 칸까지 — 그 너머는 이번 판 자리
         }
         float WTurretAng(int w, Vector3 b) { var t = wTgt[w] == Vector3.zero ? turAim : wTgt[w]; var d = t - b; return Mathf.Atan2(d.y, d.x); }
         void WeaponTurrets(float dt)

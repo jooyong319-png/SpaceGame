@@ -73,17 +73,6 @@ namespace SalvageRun.Orbit
             var totalPos = new Vector2(L.xMax - 60, y + 14);
             Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>합계</size>"), label);
             Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#6fcf97>+" + KNum.Fmt(gained * tally) + "</color></size>", cost);
-            if (sim.Mk != null && runStockSh != null && runStockSh.Length == sim.Mk.M.st.Count)
-            {   // 📈 내 주식 이번 판 — 출발 때 들고 있던 주식이 얼마나 움직였나 (09-24 사장님 4번)
-                double v0 = 0, v1 = 0; for (int i = 0; i < runStockSh.Length; i++) { v0 += runStockSh[i] * runStockPx[i]; v1 += runStockSh[i] * sim.Mk.M.st[i].price; }
-                if (v0 > 0)
-                {
-                    double d = v1 - v0; string hx = d >= 0 ? "#ff5c5c" : "#5494ff";
-                    Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), Loc.T("<size=16>내 주식 이번 판</size>"), label);
-                    Lbl(new Rect(L.x + 18, y + 42, L.width - 36, 24), "<size=16><color=" + hx + ">" + (d >= 0 ? "+" : "") + KNum.Fmt(d) + "  (" + (d >= 0 ? "+" : "") + (d / v0 * 100).ToString("0.0") + "%)</color></size>", cost);
-                }
-            }
-
             // 합계 → 돈 칸으로 날아가는 「+」
             if (tally < 1)
             {

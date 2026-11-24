@@ -108,13 +108,6 @@ namespace SalvageRun.Orbit
                         Note(Loc.T("운석!"), Orange);
                         break;
                     }
-                    case SwEv.Tourist:
-                    {
-                        var ts = Prop(ref touristSpr, "tourist");
-                        var p = Add(ts != null ? ts : droneArt, PxToWorld(-40, 120), ts != null ? 1.3f : 0.9f, ts != null ? Color.white : new Color(0.6f, 0.85f, 1f), 6, 4f);
-                        p.sr.transform.rotation = Quaternion.Euler(0, 0, ts != null ? 0 : -90); p.sr.sortingOrder = 85;   // 🛳 관광 셔틀 (픽셀랩) p.v = new Vector3(1040f / PxPerUnit / 4f, -0.1f, 0);
-                        break;
-                    }
                     case SwEv.Laser:
                     {
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2); bool awk = (e.k & 2) != 0, cr = (e.k & 1) != 0;

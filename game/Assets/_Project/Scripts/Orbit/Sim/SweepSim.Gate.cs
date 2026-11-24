@@ -73,7 +73,6 @@ namespace SalvageRun.Orbit.Sim
             if (i == 7) { Emit(SwEv.Act, 0, 0, 3, 0, Loc.T("3막 · 심우주")); AddNews(null, Loc.T("심우주 진입 — 해왕성 궤도에 민간 청소선"), Loc.T("태양이 점처럼 보이는 곳까지 왔다. 마지막 청구서가 기다린다.")); }
             AddNews(null, Orbits[i].name + Loc.T(" 청소 허가 — 민간 청소선 첫 진입"), Loc.T("케슬러 금융이 ") + Orbits[i].name + Loc.T(" 궤도 청소 허가증을 내줬다. ") + Orbits[i].desc + Loc.T(". 값은 지구의 ") + PlanetMulOf(i).ToString("N0") + Loc.T("배라고 한다."));
             S.orbit = i; RollContract(); Preview();
-            if (Mk != null && StockOpen) { string[] sec = { "", Loc.T("달"), Loc.T("화성"), Loc.T("목성"), Loc.T("관광"), Loc.T("화성"), Loc.T("목성"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광"), Loc.T("관광") }; Mk.GameEvent(Loc.T("민간 청소선 ") + Orbits[i].name + Loc.T(" 진출"), Loc.T("궤도 청소부가 ") + Orbits[i].name + Loc.T(" 청소 허가를 땄다. 관련 업계가 들썩인다."), new[] { sec[i], "ship" }, null, 0.14f); }
         }
     }
 }

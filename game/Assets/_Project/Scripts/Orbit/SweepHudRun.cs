@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🚀 출동 화면 — 효과 · 폭풍 · 출발 · 알림 · 위 줄 · 자동 조준 · 주식 창 · 속보 띠 · 스킬 (09-28 나눔)
+    // 🚀 출동 화면 — 효과 · 폭풍 · 출발 · 알림 · 위 줄 · 자동 조준 · 스킬 (09-28 나눔)
     public partial class SweepHud
     {
         // ───────────────────────────────── 연출 (도파민 사다리 §5)
@@ -142,7 +142,7 @@ namespace SalvageRun.Orbit
         // 📣 알림줄 — 왼쪽 위 의뢰 카드 아래, 한 줄씩 (정돈 2)
         void Notices()
         {
-            float y = AnchorOn ? 164 : 102;                                    // 속보 앵커가 떠 있으면 그 아래
+            float y = 102;
             foreach (var q in game.notices)
             {
                 float a = Mathf.Clamp01(q.t / 0.12f) * Mathf.Clamp01((2.8f - q.t) / 0.5f), sx = (1 - Mathf.Clamp01(q.t / 0.15f)) * -30;
@@ -248,7 +248,6 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(vw - 330, 100, 316, 18), Loc.T("압축 ") + R.packed.Count + Loc.T(" / 붕괴 ") + sim.Cap, cost);
             }
             AutoSwitch();
-            if (sim.StockOpen) StockSwitch();
             var c = sim.CurContract;
             if (c != null && !R.clean)
             {   // 📋 의뢰 카드 — 왼쪽 위 돈 아래, 막대 · 성공하면 초록 번쩍 (09-24 사장님 8번 「있는 줄도 몰랐다」)
@@ -309,152 +308,12 @@ namespace SalvageRun.Orbit
             if (Bt(r, GUIContent.none, GUIStyle.none)) game.ToggleAuto();
         }
 
-        // 📈 주식 — 판 화면 오른쪽 아래 [주식] (키보드 S), 조종실 [증권]. 켜면 오른쪽에 주식 창 (사장님 「오토 도는 동안 주식창 On/Off」)
-        public bool stockOpen, overStock;
-        public Rect StockRect => new Rect(vw - 478, 54, 466, 470);
         void Lcd(Rect r, float glow)                                            // 🟩 계기판 액정 — 어두운 초록 · 안쪽 그림자
         {
             GUI.color = new Color(0.02f, 0.03f, 0.03f, 0.95f); GUI.DrawTexture(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), white);
             GUI.color = new Color(0.035f, 0.09f, 0.06f, 0.97f); GUI.DrawTexture(r, white);
             GUI.color = new Color(0.44f, 0.81f, 0.59f, 0.06f); for (float yy = r.y + 2; yy < r.yMax; yy += 3) GUI.DrawTexture(new Rect(r.x, yy, r.width, 1), white);
             Frame(r, Color.Lerp(new Color(0.16f, 0.26f, 0.2f), new Color(1f, 0.76f, 0.35f), glow), 1); GUI.color = Color.white;
-        }
-        void StockSwitch()
-        {
-            var r = new Rect(vw - 134, RefH - 50, 92, 38);
-            bool on = stockOpen, ov = r.Contains(Event.current.mousePosition);
-            Lcd(r, ov ? 0.6f : on ? 0.35f : 0);
-            Lbl(new Rect(r.x, r.y, r.width, 24), on ? Loc.T("<size=16><b><color=#9ff0bf>주식</color></b></size>") : Loc.T("<size=16><b><color=#5fa37d>주식</color></b></size>"), center);
-            double pl = 0; for (int i = 0; i < sim.Mk.M.st.Count; i++) { var st = sim.Mk.M.st[i]; pl += st.shares * st.price - st.cost; }
-            Lbl(new Rect(r.x, r.y + 20, r.width, 18), "<size=10>" + (sim.Mk.TotalValue() > 0 ? (pl >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + KNum.Fmt(pl) + "</color>" : "<color=#5f6878>S</color>") + "</size>", center);
-            if (Bt(r, GUIContent.none, GUIStyle.none)) { stockOpen = !stockOpen; OrbitSfx.Play("tick", 0.6f); }
-            overStock = ov || (stockOpen && StockRect.Contains(Event.current.mousePosition));
-            if (stockOpen) StockWin(StockRect);
-        }
-
-        void StockWin(Rect r)
-        {
-            var mk = sim.Mk; var MS = mk.M; var S = sim.S;
-            GUI.color = new Color(0.03f, 0.04f, 0.06f, 0.94f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Frame(r, new Color(0.3f, 0.55f, 0.4f), 2);
-            double tv = mk.TotalValue(), tc = 0; foreach (var st in MS.st) tc += st.cost;
-            RowTick(); stockCashPos = new Vector2(r.xMax - 60, r.y + 18);
-            Lbl(new Rect(r.x + 12, r.y + 6, 200, 24), Loc.T("<size=16><b><color=#9ff0bf>궤도 증권</color></b></size>"), label);
-            Lbl(new Rect(r.x + 12, r.y + 6, r.width - 24, 24), Loc.T("<size=12><color=#8a9bb3>평가</color> ") + KNum.Fmt(tv) + (tc > 0 ? "  " + (tv >= tc ? "<color=#ff5c5c>+" : "<color=#5494ff>") + ((tv / tc - 1) * 100).ToString("0.0") + "%</color>" : "") + "</size>", cost);
-            // 종목 여덟 — 이름 · 가격 · 최근 20봉 등락 · 보유 표시
-            for (int i = 0; i < MS.st.Count; i++)
-            {
-                var st = MS.st[i]; var d = Market.Defs[i];
-                var row = new Rect(r.x + 8, r.y + 34 + i * 23, r.width - 16, 22);
-                bool sel = MS.sel == i;
-                if (sel) { GUI.color = new Color(0.2f, 0.35f, 0.26f, 0.6f); GUI.DrawTexture(row, white); GUI.color = Color.white; }
-                RowFx(i, row); if (i < 8) stockRowPos[i] = new Vector2(row.xMax - 50, row.center.y);
-                double ch = mk.Change(i, 20);
-                string arrow = st.pushLeft > 0 ? (st.push > 0 ? " <color=#ff5c5c>▲</color>" : " <color=#5494ff>▼</color>") : "";
-                Lbl(new Rect(row.x + 6, row.y + 1, 170, 20), "<size=13>" + (st.shares > 0 ? "<color=#ffdf95>● </color>" : "") + d.name + "</size>" + arrow, label);
-                Lbl(new Rect(row.x + 170, row.y + 1, 80, 20), "<size=10><color=#5f6878>" + d.sector + "</color></size>", label);
-                Lbl(new Rect(row.x, row.y + 1, row.width - 80, 20), "<size=13>" + st.price.ToString("0.0") + "</size>", cost);
-                Lbl(new Rect(row.x, row.y + 1, row.width - 6, 20), "<size=13>" + (ch >= 0 ? "<color=#ff5c5c>+" : "<color=#5494ff>") + (ch * 100).ToString("0.0") + "%</color></size>", cost);
-                if (Bt(row, GUIContent.none, GUIStyle.none)) { MS.sel = i; OrbitSfx.Play("tick", 0.4f); }
-            }
-            // 고른 종목 차트
-            int si = Mathf.Clamp(MS.sel, 0, MS.st.Count - 1); var ss = MS.st[si];
-            var g = new Rect(r.x + 10, r.y + 222, r.width - 70, 120);
-            GUI.color = new Color(0.015f, 0.02f, 0.035f); GUI.DrawTexture(g, white); GUI.color = Color.white; Frame(g, new Color(0.15f, 0.2f, 0.27f), 1);
-            int n = Mathf.Min(ss.hist.Count, 34); float lo = ss.cl, hi = ss.ch;
-            for (int k = ss.hist.Count - n; k < ss.hist.Count; k++) { lo = Mathf.Min(lo, ss.hist[k].l); hi = Mathf.Max(hi, ss.hist[k].h); }
-            lo *= 0.98f; hi *= 1.02f; if (hi - lo < 0.01f) hi = lo + 0.01f;
-            float Yp(float v) => g.yMax - 6 - (g.height - 12) * (v - lo) / (hi - lo);
-            float cw = (g.width - 8) / 35f;
-            void Cd(int slot, float o, float h, float l, float c)
-            {
-                float cx = g.x + 4 + slot * cw + cw / 2;
-                GUI.color = c >= o ? UpCol : DnCol;
-                GUI.DrawTexture(new Rect(cx - 0.75f, Yp(h), 1.5f, Mathf.Max(1, Yp(l) - Yp(h))), white);
-                float yt = Yp(Mathf.Max(o, c)), yb = Yp(Mathf.Min(o, c));
-                GUI.DrawTexture(new Rect(cx - cw * 0.35f, yt, cw * 0.7f, Mathf.Max(1.5f, yb - yt)), white);
-                GUI.color = Color.white;
-            }
-            for (int k = 0; k < n; k++) { var c = ss.hist[ss.hist.Count - n + k]; Cd(k, c.o, c.h, c.l, c.c); }
-            Cd(n, ss.co, ss.ch, ss.cl, (float)ss.price);
-            if (ss.shares > 0 && Yp((float)(ss.cost / ss.shares)) > g.y && Yp((float)(ss.cost / ss.shares)) < g.yMax) { float ay = Yp((float)(ss.cost / ss.shares)); GUI.color = new Color(1f, 0.87f, 0.58f, 0.6f); for (float x = g.x; x < g.xMax; x += 8) GUI.DrawTexture(new Rect(x, ay, 4, 1), white); GUI.color = Color.white; }
-            float py = Mathf.Clamp(Yp((float)ss.price), g.y + 2, g.yMax - 2);
-            GUI.color = new Color(1f, 0.87f, 0.58f, 0.95f); GUI.DrawTexture(new Rect(g.xMax + 2, py - 8, 50, 16), white); GUI.color = Color.white;
-            Lbl(new Rect(g.xMax + 2, py - 8, 50, 16), "<size=10><b><color=#2a1a05>" + ss.price.ToString("0.0") + "</color></b></size>", center);
-            Lbl(new Rect(g.x + 4, g.y + 2, 200, 16), "<size=11><color=#8a9bb3>" + Market.Defs[si].name + " · " + Market.Defs[si].desc + "</color></size>", small);
-            // 보유 · 사고팔기
-            float y = g.yMax + 6;
-            string hold = ss.shares > 0 ? Loc.T("보유 ") + KNum.Fmt(ss.shares * ss.price) + "  " + (ss.shares * ss.price >= ss.cost ? "<color=#ff5c5c>+" : "<color=#5494ff>") + ((ss.shares * ss.price / ss.cost - 1) * 100).ToString("0.0") + "%</color>" : Loc.T("<color=#5f6878>보유 없음</color>");
-            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), "<size=12>" + hold + "</size>", label);
-            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<size=11><color=#8a9bb3>돈 ") + KNum.Fmt(S.cash) + Loc.T(" · 수수료 ") + (sim.StockFee * 100).ToString("0.#") + "%</color></size>", cost);
-            y += 22;
-            float bw = (r.width - 24 - 12) / 6f;
-            string[] bl = { "10%", "25%", "50%", Loc.T("전부") }; float[] bf = { 0.1f, 0.25f, 0.5f, 1f };
-            if (!sim.R.over) Lbl(new Rect(r.x + 12, y, r.width - 24, 28), Loc.T("<size=12><color=#8a9bb3>출동 중엔 시세 확인만 — 거래는 조종실 증권에서</color></size>"), center);   // 🔒 출동 중 사고팔기 금지 (09-24 사장님 「팔기도 막아」)
-            else
-            {
-                for (int k = 0; k < 4; k++) if (Bt(new Rect(r.x + 12 + k * (bw + 2), y, bw, 28), Loc.T("<size=12><color=#9ff0bf>매수 ") + bl[k] + "</color></size>", btn)) TradeBuy(si, bf[k], new Vector2(r.x + 12 + k * (bw + 2) + bw / 2, y + 14));
-                GUI.enabled = ss.shares > 0 && GUI.enabled;
-                if (Bt(new Rect(r.x + 12 + 4 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>절반 팔기</color></size>"), btn)) TradeSell(si, 0.5, new Vector2(r.x + 12 + 4 * (bw + 2) + 6 + bw / 2, y + 14));
-                if (Bt(new Rect(r.x + 12 + 5 * (bw + 2) + 6, y, bw, 28), Loc.T("<size=12><color=#ffb3a8>전부 팔기</color></size>"), btn)) TradeSell(si, 1, new Vector2(r.x + 12 + 5 * (bw + 2) + 6 + bw / 2, y + 14));
-            }
-            GUI.enabled = !loanOpen;
-            y += 32;
-            // 🙏 개미의 기도 · 🍀 행운의 부적 (칸을 사야)
-            Lbl(new Rect(r.x + 12, y, r.width - 24, 20), "<size=11>" + LuckLine() + "</size>", label);
-            y += 22;
-            // 내부자 정보
-            int il = sim.Lv("a_read");
-            if (il > 0)
-            {
-                var nn = mk.NextNews; string who = nn.up != null ? string.Join(" ", nn.up) : string.Join(" ", nn.down);
-                string tip = Loc.T("다음 출동 중 속보") + (il >= 2 ? " · " + (nn.up != null ? Loc.T("<color=#ff5c5c>오를</color>") : Loc.T("<color=#5494ff>내릴</color>")) + Loc.T(" 쪽: ") + SecName(nn) : "") + (il >= 3 ? " · 「" + nn.head + "」" : "");
-                Marquee(new Rect(r.x + 12, y, r.width - 24, 20), Loc.T("<color=#e8c77e>내부자</color> ") + tip, 11, label);
-                y += 20;
-            }
-            // 최근 속보
-            GUI.color = new Color(1, 1, 1, 0.08f); GUI.DrawTexture(new Rect(r.x + 10, y + 2, r.width - 20, 1), white); GUI.color = Color.white;
-            for (int k = 0; k < 3 && k < MS.news.Count; k++)
-            {
-                var nw = MS.news[MS.news.Count - 1 - k];
-                if (k == 0) Marquee(new Rect(r.x + 12, y + 5, r.width - 24, 18), "<color=#ffdf95>" + Loc.T(nw.head) + "</color>", 11, label);   // 맨 윗줄만 흐른다 — 셋이 다 흐르면 어지럽다
-                else Lbl(new Rect(r.x + 12, y + 5 + k * 18, r.width - 24, 18), "<size=11><color=#8a9bb3>" + Clip(Loc.T(nw.head), 30) + "</color></size>", label);
-            }
-        }
-        static string SecName(NewsDef nn)
-        {
-            var keys = nn.up ?? nn.down; var names = new List<string>();
-            foreach (var k in keys) { bool found = false; foreach (var d in Market.Defs) if (d.id == k) { names.Add(d.name); found = true; break; } if (!found) names.Add(k); }
-            return string.Join(", ", names);
-        }
-
-        // 🗞 속보 띠 — 새 증권 속보가 뜨면 화면 위 가운데에 5초 (창을 닫아 둬도)
-        float lastNewsSeen = -1, newsBanner;
-        MarketNews bannerNews;
-        void NewsBanner()
-        {
-            if (!sim.StockOpen || sim.Mk == null) return;
-            var ns = sim.Mk.M.news;
-            if (lastNewsSeen < 0) lastNewsSeen = ns.Count > 0 ? ns[ns.Count - 1].t : sim.Mk.M.clock - 0.01f;   // 켜자마자 옛 속보는 건너뛴다
-            if (ns.Count > 0 && ns[ns.Count - 1].t > lastNewsSeen)
-            {
-                bannerNews = ns[ns.Count - 1]; newsBanner = 5.5f; OrbitSfx.Play("supply", 0.5f); Anchor(Loc.T(bannerNews.head));
-                lastNewsSeen = ns[ns.Count - 1].t;
-            }
-            if (newsBanner <= 0 || bannerNews == null) return;
-            newsBanner -= Time.unscaledDeltaTime;
-            if (!sim.R.over || flow == 1) return;                         // 결산 화면도 앵커가 읽는다 — 띠가 「연료 바닥!」 제목을 덮었다 · 출동 중엔 앵커가 읽는다 — 위 띠가 의뢰 카드를 가렸다 (09-25 점검)
-            float a = Mathf.Clamp01(newsBanner / 0.5f) * Mathf.Clamp01((5.5f - newsBanner) / 0.25f);
-            var b = new Rect(vw / 2 - 300, 50, 600, 46);
-            GUI.color = new Color(0.55f, 0.08f, 0.06f, 0.92f * a); GUI.DrawTexture(new Rect(b.x, b.y, 74, b.height), white);
-            GUI.color = new Color(0.04f, 0.04f, 0.06f, 0.92f * a); GUI.DrawTexture(new Rect(b.x + 74, b.y, b.width - 74, b.height), white);
-            GUI.color = new Color(1, 1, 1, a);
-            Lbl(new Rect(b.x, b.y, 74, b.height), Loc.T("<size=15><b>속보</b></size>"), center);
-            Marquee(new Rect(b.x + 84, b.y + 3, b.width - 94, 22), "<b>" + Loc.T(bannerNews.head) + "</b>", 14, label);
-            string moves = "";
-            for (int i = 0; i < sim.Mk.M.st.Count; i++) { var st = sim.Mk.M.st[i]; if (st.pushLeft <= 0) continue; moves += Market.Defs[i].name + (st.push > 0 ? " <color=#ff5c5c>▲</color>  " : " <color=#5494ff>▼</color>  "); }
-            Lbl(new Rect(b.x + 84, b.y + 23, b.width - 94, 20), "<size=11>" + moves + "</size>", label);
-            GUI.color = Color.white;
         }
 
         public static bool CastReq;

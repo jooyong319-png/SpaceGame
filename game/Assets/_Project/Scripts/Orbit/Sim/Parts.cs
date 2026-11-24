@@ -3,7 +3,7 @@ namespace SalvageRun.Orbit.Sim
     /// <summary>
     /// 🔩 청소선 부품 (09-24 설계서 3단계) — 칸 다섯(엔진 · 사출기 · 선체 · 레이더 · 부적)에 하나씩 끼운다.
     /// 트리가 "영구 성장"이라면 부품은 "지금 이 청소선의 조합". 부품 가게 진열은 출동마다 바뀐다. 가끔 열쇠(핵심 칸을 여는 것)도 올라온다.
-    /// 효과 키: dmg 화력% · spd 연사% · rad 크기% · fuel 연료초 · crit 치명 · dbl 한 발 더 · drone 드론 몫% · val 값% · vault 금고% · att 부착물% · cut 상환 몫 − · fee0 수수료 0 · div 배당 · combo 연쇄 보너스 상한 · hole 블랙홀 확률
+    /// 효과 키: dmg 화력% · spd 연사% · rad 크기% · fuel 연료초 · crit 치명 · dbl 한 발 더 · drone 드론 몫% · val 값% · vault 금고% · att 부착물% · cut 상환 몫 − · combo 연쇄 보너스 상한 · hole 블랙홀 확률
     /// </summary>
     public struct PartDef { public string name, desc; public int slot, rar; public string[] k; public double[] v; }
 
@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit.Sim
                 var d = Defs[i]; var parts = new System.Collections.Generic.List<string>();
                 for (int j = 0; j < d.k.Length; j++)
                 {
-                    if (d.v[j] > 0 && d.k[j] != "fee0") d.v[j] *= RarBoost[d.rar];
+                    if (d.v[j] > 0) d.v[j] *= RarBoost[d.rar];
                     if (d.k[j] == "dbl") d.v[j] = System.Math.Min(1, d.v[j]);
                 }
             }
@@ -56,8 +56,6 @@ namespace SalvageRun.Orbit.Sim
                 case "hole": return Loc.T("블랙홀 확률 +") + Pc(v) + "%";
                 case "combo": return Loc.T("연쇄 보너스 상한 +") + System.Math.Round(v);
                 case "cut": return Loc.T("빚 갚는 몫 −") + Pc(v) + "%";
-                case "fee0": return Loc.T("주식 수수료 0");
-                case "div": return Loc.T("배당 +") + System.Math.Round(v * 100, 3) + "%";
             }
             return k + " +" + v;
         }
@@ -88,7 +86,6 @@ namespace SalvageRun.Orbit.Sim
             P(3, 3, Loc.T("심우주 레이더"), Loc.T("모든 값 +20% · 금고 위성 +50%"), "val", 0.20, "vault", 0.5),
             P(4, 1, Loc.T("케슬러의 금니"), Loc.T("판 벌이에서 빚 갚는 데 떼 가는 몫 −10%"), "cut", 0.10),
             P(4, 0, Loc.T("행운 동전"), Loc.T("치명 +4% · 연쇄 보너스 상한 +30"), "crit", 0.04, "combo", 30),
-            P(4, 1, Loc.T("증권사 배지"), Loc.T("주식 수수료 0 · 배당 +0.05%"), "fee0", 1, "div", 0.0005),
             P(4, 1, Loc.T("연쇄 부적"), Loc.T("연쇄 보너스 상한 +100 (최대 ×2.5)"), "combo", 100),
             P(4, 3, Loc.T("황금 나사"), Loc.T("모든 값 +15% · 화력 +10%"), "val", 0.15, "dmg", 0.10),
             // 👑 영웅 (09-26) — 효과 둘, 전설 바로 아래. 새 번호는 맨 뒤에만
@@ -112,8 +109,6 @@ namespace SalvageRun.Orbit.Sim
             { "vault", Loc.T("금고 위성 — 노란 금고 위성을 부술 때 받는 돈이 더") },
             { "att",   Loc.T("부착물 — 잔해에 붙은 금 · 연료통 같은 부착물이 더 자주 · 더 비싸게") },
             { "cut",   Loc.T("빚 상환 몫 — 빚이 있을 때 판 수입에서 떼 가는 비율 감소 (빚이 없으면 효과 없음)") },
-            { "fee0",  Loc.T("수수료 0 — 증권 거래 수수료 없음") },
-            { "div",   Loc.T("배당 — 판마다 보유 주식 값의 이 비율만큼 돈 지급") },
             { "combo", Loc.T("연쇄 보너스 상한 — 긴 연쇄의 값 배수 상한 증가") },
             { "hole",  Loc.T("블랙홀 — 공격마다 이 확률로 블랙홀이 자동으로 열려 주변을 흡수") },
         };

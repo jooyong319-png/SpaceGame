@@ -5,7 +5,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 💬 대화창 — 누르면 다음 대사 (09-26 사장님 「일반 게임 대화처럼 · 스토리 풀자 · 증권 · 가게도 알려주고」)
+    // 💬 대화창 — 누르면 다음 대사 (09-26 사장님 「일반 게임 대화처럼 · 스토리 풀자 · 가게도 알려주고」)
     // 시안 https://claude.ai/artifact/2x4Megbd3ccyXoJjXrgzZ8 — 초상화 + 이름표 + 한 글자씩. 출동 중엔 안 뜬다 (출동 중 말은 무전 그대로)
     // 이야기: 케슬러 그룹이 싸구려 위성을 쏘아 쓰레기를 만들고, 치우는 청소선에 돈도 빌려준다 → 완납 때 내부 문서 → 엔딩 호외
     public partial class SweepHud
@@ -15,7 +15,6 @@ namespace SalvageRun.Orbit
         {
             { "yoon", new DlgWho { name = Loc.T("윤 대리"), sub = Loc.T("케슬러 금융"), hex = "#ffdf95", path = new[] { "news/yoon" } } },
             { "go",   new DlgWho { name = Loc.T("고 영감"), sub = Loc.T("고물상 · 부품 가게"), hex = "#ffb36b", path = new[] { "news/go" } } },
-            { "han",  new DlgWho { name = Loc.T("한 주임"), sub = Loc.T("궤도 증권"), hex = "#9ff0bf", path = new[] { "news/han" } } },
             { "anc",  new DlgWho { name = Loc.T("서 기자"), sub = Loc.T("궤도일보"), hex = "#ff8a7a", path = new[] { "news/anchor_b0", "news/anchor_b1" } } },
         };
 
@@ -37,24 +36,16 @@ namespace SalvageRun.Orbit
                         Loc.T("yoon|청구서는 *열두 장*. 다 갚으면 이 배는 네 거다."),
                         Loc.T("yoon|가운데 노란 단추가 *출동*. 쏘는 법은 나가면 무전으로 알려 줄게. 잔해를 부수면 돈이 되고."),
                         Loc.T("yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게.") } },
-                    { "stock", new[] {
-                        Loc.T("han|궤도 증권 한 주임입니다! 계좌 개설 축하드려요, 대표님."),
-                        Loc.T("han|종목은 여덟 개. 전부 궤도 일이랑 엮여 있어요. 목성을 많이 치우면 *목성 선박*이 오르고, 운석이 떨어지면 *지구 연료공사*가 휘청해요."),
-                        Loc.T("han|중요한 거 하나! 시세는 *대표님이 출동해 있을 때만* 움직여요. 조종실에 계실 땐 장이 멈춰 있어요. 위에 「시세 멈춤」 보이시죠?"),
-                        Loc.T("han|사고파는 건 여기, *조종실에서만*. 출동 중엔 S 키로 시세만 볼 수 있어요."),
-                        Loc.T("han|왼쪽 아래 속보요. ▲면 오르고 ▼면 내려요. 속보보다 먼저 사 두면… 그게 투자죠."),
-                        Loc.T("han|아, 너무 자주 사고팔면 수수료가 다 저희 몫이에요. 헤헤.") } },
                     { "shop", new[] {
                         Loc.T("go|어서 와. 고물상 고 영감이다. 궤도에서 주운 것 중에 쓸 만한 건 다 여기 있지."),
                         Loc.T("go|네 배엔 칸이 다섯이야. *사출기 · 레이더 · 부적 · 선체 · 엔진*. 칸마다 하나씩만 끼운다."),
                         Loc.T("go|카드에 손 올려 봐. 어디에 끼우는지 왼쪽 배 그림에서 깜빡일 거다."),
                         Loc.T("go|진열은 *출동 한 번 다녀오면* 바뀐다. 빨간 띠 붙은 건 오늘만 반값이고."),
-                        Loc.T("go|「다음 출동 한 번용」은 칸에 안 끼워. 사 두면 *다음 출동 때 저절로* 쓰이고 끝이야. 복권 묶음, 연료 캔 같은 것."),
+                        Loc.T("go|「다음 출동 한 번용」은 칸에 안 끼워. 사 두면 *다음 출동 때 저절로* 쓰이고 끝이야. 연료 캔 같은 것."),
                         Loc.T("go|…근데 요즘 주워 오는 것마다 *케슬러 발사* 딱지가 붙어 있어. 새것 같은데 벌써 고물이야. 이상하지?") } },
                     { "news", new[] {
                         Loc.T("anc|궤도일보 서 기자입니다. 아, 대표님이시죠? 저희 신문 늘 봐 주셔서 감사해요."),
                         Loc.T("anc|대표님이 한 일은 전부 기사가 돼요. 조종실 오른쪽 위 모니터를 누르면 지난 기사를 볼 수 있어요."),
-                        Loc.T("anc|「*내일 1면 고르기*」를 누르면 다음 출동 때 어느 기사가 1면에 실릴지 정하실 수 있어요. 1면 소식은 시세를 더 크게 흔들어요."),
                         Loc.T("anc|…사실 제보 하나를 받았는데요. 케슬러 발사 위성이 *수명보다 훨씬 일찍* 부서진대요. 확인되면 꼭 1면에 싣고 싶어요.") } },
                     { "fuel", new[] {
                         Loc.T("yoon|아, 하나 알려 줄게. 이제 청소선은 *쏠 때마다 연료*를 먹어."),
@@ -97,9 +88,9 @@ namespace SalvageRun.Orbit
                         Loc.T("yoon|쓰레기가 늘면 청소선이 더 필요하고, 청소선이 늘면 대출도 늘죠. …저희 그룹은 *양쪽에서* 다 벌어요."),
                         Loc.T("yoon|못 들은 걸로 해 주세요. 저는 창구 직원일 뿐이니까.") } },
                     { "b7", new[] { Y(7),
-                        Loc.T("han|대표님, 한 주임이에요! 케슬러 금융 주식 보셨어요?"),
-                        Loc.T("han|청소선 대출이 늘 때마다 오른대요. *쓰레기가 많을수록 돈 버는 회사*라니, 웃기죠?"),
-                        Loc.T("han|…웃으면 안 되나? 헤헤.") } },
+                        Loc.T("yoon|대표님, 케슬러 금융 소문 들으셨어요?"),
+                        Loc.T("yoon|청소선 대출이 늘 때마다 돈을 번대요. *쓰레기가 많을수록 돈 버는 회사*라니, 웃기죠?"),
+                        Loc.T("yoon|…웃으면 안 되나요.") } },
                     { "b8", new[] { Y(8),
                         Loc.T("anc|대표님, 서 기자예요. 케슬러 쪽에서 취재를 막고 있어요."),
                         Loc.T("anc|*발사 기록*만 있으면 되는데… 궤도에서 블랙박스 같은 걸 주우시면 꼭 연락 주세요.") } },
@@ -175,9 +166,7 @@ namespace SalvageRun.Orbit
             if (flow == 2 && sim.S.runs > 0) DlgStart("fuel");
             if (dlgId == null && flow == 2 && sim.S.runs > 0 && sim.GateReady) DlgStart("gate");
             if (dlgId != null) return;
-            if (flow == 3 && sim.StockOpen && !sim.M.flags.Contains("dlg:stock")) { GoFlow(4); return; }   // 📈 09-26 사장님 「증권을 열면 아예 증권 페이지로 가면서 알려 주게」
-            if (flow == 4 && sim.StockOpen) DlgStart("stock");
-            else if (flow == 5 && sim.ShopOpen) DlgStart("shop");
+            if (flow == 5 && sim.ShopOpen) DlgStart("shop");
             else if (newsOpen) DlgStart("news");
         }
 

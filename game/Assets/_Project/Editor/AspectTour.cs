@@ -83,8 +83,8 @@ namespace SalvageRun.EditorTools
                     case 0: Select(FindOrAdd(Sizes[si].w, Sizes[si].h)); g.hud.lobby = true; Next(); break;
                     case 1: if (Wait(40)) { Shot("0lobby"); Next(); } break;
                     case 2: if (Wait(3)) { g.hud.lobby = false; g.sim.M.careerOpen = false; g.hud.flow = 2; g.sim.S.overdue = false;
-                            foreach (var id in new[] { "e_shop", "a_open" }) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = Math.Max(1, g.sim.S.lv[i]); }
-                            foreach (var fl in new[] { "dlg:stock", "dlg:shop", "dlg:pro", "g:yoon0" }) if (!g.sim.M.flags.Contains(fl)) g.sim.M.flags.Add(fl);   // 첫 대화가 화면을 덮지 않게
+                            foreach (var id in new[] { "e_shop" }) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = Math.Max(1, g.sim.S.lv[i]); }
+                            foreach (var fl in new[] { "dlg:shop", "dlg:pro", "g:yoon0" }) if (!g.sim.M.flags.Contains(fl)) g.sim.M.flags.Add(fl);   // 첫 대화가 화면을 덮지 않게
                             g.sim.RollShop(); Next(); } break;
                     case 3: if (Wait(40)) { Shot("1cockpit"); PlayerPrefs.SetInt("orbit.screen", 1); g.hud.TestSettings(); step = 15; f0 = Time.frameCount; } break;   // 설정 창(창 모드 줄까지)을 찍고 4로
                     case 15: if (Wait(30)) { Shot("1settings"); g.hud.settingsOpen = false; PlayerPrefs.SetInt("orbit.screen", oldScreen); step = 4; f0 = Time.frameCount; } break;
@@ -92,8 +92,8 @@ namespace SalvageRun.EditorTools
                     case 5: if (Wait(40)) { Shot("2tree"); Next(); } break;
                     case 6: if (Wait(3)) { g.hud.flow = 5; Next(); } break;
                     case 7: if (Wait(40)) { Shot("3shop"); Next(); } break;
-                    case 8: if (Wait(3)) { g.hud.flow = 4; Next(); } break;
-                    case 9: if (Wait(40)) { Shot("3stock"); Next(); } break;
+                    case 8: Next(); break;                                            // 11-25 증권 방 없음
+                    case 9: Next(); break;
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
                     case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); Next(); } break;
                     case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); g.sim.R.fuel = 0; Next(); } break;
