@@ -62,3 +62,4 @@
 
 #orbitsweeper #salvagerun #game #unity #incremental #pixelart #wiki
 - [코드 지도](code-map.md) — 기능 → 파일 · 검사 도구 사용법 (11-21 리팩토링 뒤)
+- [지금 상태 분석 11-25](analysis-1125.md) — 10-02 되돌림 기준 · 주식 · 로또 닿는 곳 · 걷어낼 때 지킬 것
