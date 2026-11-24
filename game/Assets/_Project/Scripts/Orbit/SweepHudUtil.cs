@@ -62,6 +62,38 @@ namespace SalvageRun.Orbit
             GUI.DrawTexture(new Rect(r.x, r.y, w, r.height), white); GUI.DrawTexture(new Rect(r.xMax - w, r.y, w, r.height), white);
             GUI.color = Color.white;
         }
+        /// <summary>둥근 비네트 대신 — 가장자리를 사각 띠로 어둡게 · 물들임 (겹치지 않는 네모 테 n 겹 · 바깥일수록 진함 · c.a = 맨 바깥 세기 · band = 띠 폭 px · 11-22 5bc3dd69)</summary>
+        void EdgeShade(Rect r, Color c, float band, int n = 8)
+        {
+            if (c.a <= 0.003f || band <= 0 || n <= 0) return;
+            float s = Mathf.Max(1, Mathf.Round(band / n));
+            for (int i = 0; i < n; i++)
+            {
+                float k = 1 - i / (float)n, x0 = r.x + i * s, y0 = r.y + i * s, w = r.width - 2 * i * s, h = r.height - 2 * i * s; if (w <= 2 * s || h <= 2 * s) break;
+                GUI.color = new Color(c.r, c.g, c.b, c.a * k);
+                GUI.DrawTexture(new Rect(x0, y0, w, s), white); GUI.DrawTexture(new Rect(x0, y0 + h - s, w, s), white);
+                GUI.DrawTexture(new Rect(x0, y0 + s, s, h - 2 * s), white); GUI.DrawTexture(new Rect(x0 + w - s, y0 + s, s, h - 2 * s), white);
+            }
+            GUI.color = Color.white;
+        }
+        /// <summary>단추 · 게이지 뒤 둥근 빛 대신 — 바깥 1px 사각 테 두 겹 + 모서리 꺾쇠 (a = 세기 0~1 · 깜빡임은 부르는 쪽 · 사장님 「원 번짐 밤티」 11-22 644c8f8c)</summary>
+        void EdgeGlow(Rect r, Color c, float a)
+        {
+            if (a <= 0) return;
+            Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(c.r, c.g, c.b, a), 1);
+            Frame(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), new Color(c.r, c.g, c.b, a * 0.4f), 1);
+            float len = Mathf.Min(10, Mathf.Min(r.width, r.height) * 0.45f + 4);
+            Brackets(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), new Color(Mathf.Lerp(c.r, 1, 0.3f), Mathf.Lerp(c.g, 1, 0.3f), Mathf.Lerp(c.b, 1, 0.3f), Mathf.Min(1, a * 1.6f)), len, 2);
+        }
+        /// <summary>테 둘레 위 한 점 (왼쪽 위에서 시계 방향)</summary>
+        static Vector2 GPerim(Rect r, float d)
+        {
+            float w = r.width, h = r.height, per = 2 * (w + h); d = ((d % per) + per) % per;
+            if (d < w) return new Vector2(r.x + d, r.y);
+            d -= w; if (d < h) return new Vector2(r.xMax, r.y + d);
+            d -= h; if (d < w) return new Vector2(r.xMax - d, r.yMax);
+            d -= w; return new Vector2(r.x, r.yMax - d);
+        }
 
         bool Panel(Rect r, string label, string right, Color edge, bool clickable = true)   // 안에 단추가 있는 칸은 clickable = false (칸 전체 단추가 안쪽 클릭을 가로챈다)
         {

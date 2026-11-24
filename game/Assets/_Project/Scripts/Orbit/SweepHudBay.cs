@@ -268,7 +268,7 @@ namespace SalvageRun.Orbit
                     for (float x = area.x + Mathf.Repeat(o.x - area.x, step); x < area.xMax; x += step) GUI.DrawTexture(new Rect(x, area.y, 1, area.height), white);
                     for (float y = area.y + Mathf.Repeat(o.y - area.y, step); y < area.yMax; y += step) GUI.DrawTexture(new Rect(area.x, y, area.width, 1), white);
                 }
-                GUI.color = new Color(0.01f, 0.03f, 0.06f, 0.85f); GUI.DrawTexture(area, texVignette); GUI.color = Color.white;
+                EdgeShade(area, new Color(0.01f, 0.03f, 0.06f, 0.7f), 96, 12);   // 도면 가장자리 = 사각 띠 (둥근 비네트 대신 11-22)
             }
             // 선 — 안 산 길은 점선 · 둘 다 산 것이면 금색
             for (int k = 0; k < nT; k++)
@@ -353,6 +353,7 @@ namespace SalvageRun.Orbit
                     costLbls.Add((new Vector2(pc.x, r.yMax), (inf && owned ? "∞" + sim.S.lv[t.stat] + " · " : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
                 GUI.color = Color.white;
                 if (inArea && r.Contains(ev.mousePosition)) hover = k;
+                tileScr[k] = r;                                                 // 💬 마우스 오버 설명 창 자리
                 bool clicked = !isRoot && (next || inf && owned) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
                 if (clicked && ns == NodeSt.Can)
                 {
@@ -483,6 +484,106 @@ namespace SalvageRun.Orbit
             if (hover < 0 && TestTip >= 0 && TestTip < nT && st[TestTip] != 0) hover = TestTip;   // 에디터 시험용 — 이 칸 설명을 띄운다
             if (hover >= 0) panelK = hover;
             BayPanel(pr, panelK, st);
+            if (hover >= 0 && !(dragging && dragMoved) && tileScr.TryGetValue(hover, out var tipR)) TileTip(hover, st, tipR, area);
+            tileScr.Clear();
+        }
+
+        // ───────────────────────── 💬 마우스 오버 설명 창 (11-23 04d17c78 SkChipTip 을 트리 칸에 옮김 · 사장님 「찍으면서 뭔지 모르겠더라」)
+        // 칸 바로 옆 작은 창 — 미리보기(있으면) · 이름 · 단계 · 효과 · 값 · 상태. 오른쪽 판은 [구매] 단추와 긴 안내 몫으로 남긴다
+        readonly Dictionary<int, Rect> tileScr = new Dictionary<int, Rect>();
+        GUIStyle tipSt;
+        public int TileOf(string id) { if (gtiles == null) BuildGraph(); int ni = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == ni && gtiles[k].j == 1) return k; return -1; }   // 에디터 촬영용 — 노드 첫 칸 번호
+        void TileTip(int k, int[] st, Rect cr, Rect area)
+        {
+            var t = gtiles[k]; if (t.stat < 0 || st[k] == 0) return;
+            if (tipSt == null) tipSt = new GUIStyle(label) { fontSize = 12, wordWrap = false, richText = true };
+            const float w = 270, pad = 10, bw = w - pad * 2;
+            var n = SweepSim.Nodes[t.stat]; var ns = sim.State(t.stat); int vis = st[k];
+            var lines = new List<string>();
+            Texture2D pvT = vis == 1 ? null : WPrev(n.id);
+            if (vis == 1)
+            {   // 실루엣 — 이름 대신 공개 조건만
+                int bk = BlockTile(k);
+                lines.Add("<size=14><b><color=#8aa0b8>?</color></b></size>");
+                foreach (var l in KWrapRich(bk >= 0 ? "「" + TileName(bk) + Loc.T("」 구매 시 공개") : Loc.T("앞 칸 구매 시 공개"), 12, bw).Split('\n')) lines.Add("<color=#c9c3b6>" + l + "</color>");
+            }
+            else
+            {
+                int lv = sim.S.lv[t.stat];
+                lines.Add("<size=14><b><color=#" + ColorUtility.ToHtmlStringRGB(VisCol(n.id)) + ">" + Fit(TileName(k), 14, bw - 64, tipSt, 10) + "</color></b></size>" + (n.max > 1 && !SweepSim.Infinite(t.stat) ? "  <color=#8a93a3>Lv " + lv + "/" + n.max + "</color>" : SweepSim.Infinite(t.stat) && lv > 0 ? "  <color=#8a93a3>∞" + lv + "</color>" : ""));
+                var dl = KWrap(sim.NodeDesc(t.stat), 12, bw).Split('\n');
+                for (int i = 0; i < Mathf.Min(4, dl.Length); i++) lines.Add("<color=#c9c3b6>" + (i == 3 && dl.Length > 4 ? dl[i].TrimEnd() + "…" : dl[i]) + "</color>");
+                int from = t.j == 1 ? 0 : SweepSim.TileLv(t.stat, t.j - 1), to = SweepSim.TileLv(t.stat, t.j);
+                if (SweepSim.GradualSkill(t.stat) && vis != 3 && lv >= from) { from = lv; to = sim.PurchaseLevel(t.stat); }
+                bool inf = SweepSim.Infinite(t.stat);
+                lines.Add(null);
+                if (vis == 3 && !inf) lines.Add("<color=#8a93a3>" + Loc.T("지금 ") + "</color><color=#ffdf95>" + Fit(Val(n.id, to), 12, bw - 50, tipSt, 9) + "</color>");
+                else lines.Add("<color=#8a93a3>" + Loc.T("지금 ") + "</color>" + Fit(Val(n.id, from), 12, bw * 0.4f, tipSt, 9) + "  <color=#8a93a3>▸ " + Loc.T("구매 후 ") + "</color><color=#ffdf95>" + Fit(Val(n.id, to), 12, bw * 0.4f, tipSt, 9) + "</color>");
+                string cost = KNum.Fmt(sim.TileCost(t.stat));
+                string stl = vis == 3 && !inf ? "<color=#6fcf97>" + Loc.T("보유 중") + "</color>"
+                    : ns == NodeSt.Can ? "<color=#ffdf95>" + Loc.T("구매 · ") + cost + "</color>"
+                    : ns == NodeSt.Poor ? "<color=#ff9b8f>" + Loc.T("돈 부족 · ") + cost + "</color>"
+                    : ns == NodeSt.Hidden ? "<color=#ff9b8f>" + (BlockTile(k) >= 0 ? Fit(TileName(BlockTile(k)), 12, bw - 50, tipSt, 9) + Loc.T(" 먼저") : Loc.T("잠김")) + "</color>"
+                    : "<color=#ff9b8f>" + Loc.T("잠김") + "</color>";
+                lines.Add(stl);
+            }
+            float lh = 18, ph = pvT != null ? Mathf.Round(bw / 1.6f) : 0;
+            float h = pad + (ph > 0 ? ph + 8 : 0); foreach (var l in lines) h += l == null ? 7 : lh; h += pad - 2;
+            var r = TipSpot(cr, w, Mathf.Round(h), area, k);
+            GUI.color = new Color(0.027f, 0.059f, 0.102f, 0.97f); GUI.DrawTexture(r, white); Frame(r, BpTile, 1); GUI.color = Color.white;
+            float ty = r.y + pad;
+            if (pvT != null) { var pv = new Rect(r.x + pad, ty, bw, ph); PrevSheet(pv, pvT); Frame(pv, BpEdge, 1); ty += ph + 8; }   // 🎬 11-08 089bdb36 발사 장면 · 11-09 스킬 미리보기 (18장 시트)
+            foreach (var l in lines)
+            {
+                if (l == null) { GUI.color = BpEdge; GUI.DrawTexture(new Rect(r.x + pad, ty + 3, bw, 1), white); GUI.color = Color.white; ty += 7; continue; }
+                Lbl(new Rect(r.x + pad, ty, bw, lh + 2), l, tipSt); ty += lh;
+            }
+        }
+
+        /// <summary>설명 창 자리 — 칸 오른쪽 · 왼쪽 · 아래 · 위 후보 중 화면 안에 들고 다른 칸을 가장 적게 덮는 곳 (마우스 칸은 절대 안 덮음)</summary>
+        Rect TipSpot(Rect cr, float w, float h, Rect area, int self)
+        {
+            const float gap = 10, m = 4;
+            var cand = new[] {
+                new Vector2(cr.xMax + gap, cr.center.y - h / 2), new Vector2(cr.x - gap - w, cr.center.y - h / 2),
+                new Vector2(cr.xMax + gap, cr.y - 6), new Vector2(cr.x - gap - w, cr.y - 6),
+                new Vector2(cr.xMax + gap, cr.yMax + 6 - h), new Vector2(cr.x - gap - w, cr.yMax + 6 - h),
+                new Vector2(cr.center.x - w / 2, cr.yMax + gap), new Vector2(cr.center.x - w / 2, cr.y - gap - h) };
+            Rect best = default; float bs = float.MaxValue;
+            for (int i = 0; i < cand.Length; i++)
+            {
+                var p = cand[i]; float x = Mathf.Clamp(p.x, area.x + m, area.xMax - w - m), y = Mathf.Clamp(p.y, area.y + m, area.yMax - h - m);
+                var r = new Rect(Mathf.Round(x), Mathf.Round(y), w, h);
+                float s = i * 30 + (Mathf.Abs(x - p.x) + Mathf.Abs(y - p.y)) * 20;   // 앞 후보 · 덜 밀린 자리가 먼저
+                foreach (var kv in tileScr)
+                {
+                    var o = kv.Value; float ox = Mathf.Min(r.xMax, o.xMax + 4) - Mathf.Max(r.x, o.x - 4), oy = Mathf.Min(r.yMax, o.yMax + 4) - Mathf.Max(r.y, o.y - 4);
+                    if (ox > 0 && oy > 0) s += kv.Key == self ? 1e7f : 400 + ox * oy;
+                }
+                if (s < bs) { bs = s; best = r; }
+            }
+            return best;
+        }
+
+        static readonly Dictionary<string, Texture2D> wprevTex = new Dictionary<string, Texture2D>();
+        static readonly Dictionary<string, string> PrevAlias = new Dictionary<string, string> { { "b_n", "b_n" }, { "o_wide", "o_mega" }, { "o_mega", "o_mega" } };   // 🎬 11-09 2c7a7ed7 스킬 미리보기 — 블랙홀 · 맵 넓어짐 (붕괴 여파 k_after 는 지금 칸이 없어 뺌)
+        /// <summary>🎬 무기 칸(강화 칸 포함 · w_vac_u 등)의 미리보기 그림 — Resources/wprev/w_무기.png · 그림 없는 무기는 null (11-08 089bdb36)</summary>
+        static Texture2D WPrev(string id)
+        {
+            string b;
+            if (PrevAlias.TryGetValue(id, out var pa)) b = pa;
+            else { if (!id.StartsWith("w_")) return null; var parts = id.Split('_'); if (parts.Length < 2) return null; b = "w_" + parts[1]; if (System.Array.IndexOf(SweepSim.WeaponNode, b) < 0) return null; }
+            if (!wprevTex.TryGetValue(b, out var tx)) { tx = Resources.Load<Texture2D>("wprev/" + b); wprevTex[b] = tx; }
+            return tx;
+        }
+        /// <summary>🎬 18장 시트 재생 — 장 사이를 섞어 부드럽게 · 끝 장면에서 잠깐 멈춘 뒤 첫 장면이 서서히 겹쳐 돌아간다 (원본 gear-era)</summary>
+        static void PrevSheet(Rect pv, Texture2D tx)
+        {
+            static Rect Uv(int f) => new Rect((f % 6) / 6f, 1f - (f / 6 + 1) / 3f, 1f / 6f, 1f / 3f);
+            float t = Time.unscaledTime * 12f % 24f; int fr = Mathf.Min(17, Mathf.FloorToInt(t));
+            GUI.color = Color.white; GUI.DrawTextureWithTexCoords(pv, tx, Uv(fr));
+            float mix = fr < 17 ? t - fr : Mathf.Clamp01((t - 21f) / 3f); int nx = fr < 17 ? fr + 1 : 0;
+            if (mix > 0.01f) { GUI.color = new Color(1, 1, 1, mix); GUI.DrawTextureWithTexCoords(pv, tx, Uv(nx)); GUI.color = Color.white; }
         }
 
         GUIStyle tipWrap; Rect recLbl; readonly List<(Rect, Color)> lockLbls = new List<(Rect, Color)>();

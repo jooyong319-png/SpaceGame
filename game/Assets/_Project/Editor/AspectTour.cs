@@ -94,7 +94,9 @@ namespace SalvageRun.EditorTools
                     case 3: if (Wait(40)) { Shot("1cockpit"); PlayerPrefs.SetInt("orbit.screen", 1); g.hud.TestSettings(); step = 15; f0 = Time.frameCount; } break;   // 설정 창(창 모드 줄까지)을 찍고 4로
                     case 15: if (Wait(30)) { Shot("1settings"); g.hud.settingsOpen = false; PlayerPrefs.SetInt("orbit.screen", oldScreen); step = 4; f0 = Time.frameCount; } break;
                     case 4: if (Wait(3)) { g.hud.flow = 3; Next(); } break;
-                    case 5: if (Wait(40)) { Shot("2tree"); Next(); } break;
+                    case 5: if (Wait(40)) { Shot("2tree"); if (one) { g.hud.TestTip = g.hud.TileOf("c_pow"); step = 20; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 칸 설명 창 · 발사 장면 두 장 더
+                    case 20: if (Wait(30)) { Shot("2tree_tip"); OpenFor(g, "w_vac"); g.hud.TestTip = g.hud.TileOf("w_vac"); step = 21; f0 = Time.frameCount; } break;
+                    case 21: if (Wait(40)) { Shot("2tree_wprev"); g.hud.TestTip = -1; UndoOpen(g); step = 6; f0 = Time.frameCount; } break;
                     case 6: if (Wait(3)) { g.hud.flow = 5; Next(); } break;
                     case 7: if (Wait(40)) { Shot("3shop"); Next(); } break;
                     case 8: Next(); break;                                            // 11-25 증권 방 없음
@@ -108,6 +110,21 @@ namespace SalvageRun.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[비율 검사] " + e.Message); f = 99001; EditorApplication.ExitPlaymode(); }
         }
+        static readonly List<(int i, int lv)> openedLv = new List<(int, int)>();
+        /// <summary>촬영용 — 이 칸의 앞 칸을 다 산 것으로 잠깐 바꿔 칸이 보이게 (UndoOpen 으로 되돌림)</summary>
+        static void OpenFor(SweepGame g, string id)
+        {
+            int ni = Array.FindIndex(SweepSim.Nodes, x => x.id == id); if (ni < 0) return;
+            foreach (var p in SweepSim.Nodes[ni].par) Open(g, Array.FindIndex(SweepSim.Nodes, x => x.id == p));
+        }
+        static void Open(SweepGame g, int i)
+        {
+            if (i < 0) return;
+            foreach (var p in SweepSim.Nodes[i].par) Open(g, Array.FindIndex(SweepSim.Nodes, x => x.id == p));
+            if (g.sim.S.lv[i] >= SweepSim.Nodes[i].max) return;
+            openedLv.Add((i, g.sim.S.lv[i])); g.sim.S.lv[i] = SweepSim.Nodes[i].max;
+        }
+        static void UndoOpen(SweepGame g) { for (int k = openedLv.Count - 1; k >= 0; k--) g.sim.S.lv[openedLv[k].i] = openedLv[k].lv; openedLv.Clear(); }
         static void Done()
         {
             EditorApplication.update -= Step; running = false; one = false;

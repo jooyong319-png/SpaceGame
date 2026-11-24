@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
         void Effects()
         {
             EventActors();                                                    // 🎬 10-10 사건 그림
-            if (game.edgeGlow > 0.01f && !reduceMotion) { GUI.color = new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.22f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette); }
+            if (game.edgeGlow > 0.01f && !reduceMotion) { EdgeShade(new Rect(0, 0, vw, RefH), new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.2f), 100); }   // 사각 가장자리 띠 (둥근 비네트 대신 11-22)
             if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.7 → 0.3 (블룸이 있어 화면이 하얗게 날아갔다)
             GUI.color = Color.white;
             var R = sim.R;
@@ -126,7 +126,7 @@ namespace SalvageRun.Orbit
             if (a <= 0) return;
             // 옅은 붉은 먼지 + 가장자리 짙게 + 빠르게 스치는 모래 줄기 (도트 줄) — 전체 덮기(0.42)는 너무 탁했다
             GUI.color = new Color(0.72f, 0.36f, 0.2f, 0.14f * a); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
-            GUI.color = new Color(0.75f, 0.35f, 0.15f, 0.55f * a); GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette);
+            EdgeShade(new Rect(0, 0, vw, RefH), new Color(0.75f, 0.35f, 0.15f, 0.5f * a), 120, 10);   // 가장자리 짙게 = 사각 띠
             for (int i = 0; i < 70; i++)
             {
                 float sp = 500 + (i * 53 % 7) * 90, y = (i * 97 % 540) + 30, x = Mathf.Repeat(Time.time * sp + i * 211, vw + 300) - 150, len = 30 + (i * 31 % 5) * 22;
@@ -182,8 +182,7 @@ namespace SalvageRun.Orbit
 
         void WindowEdge()
         {
-            GUI.color = new Color(0.03f, 0.05f, 0.08f, 0.32f);
-            GUI.DrawTexture(new Rect(0, 0, vw, RefH), texVignette);
+            EdgeShade(new Rect(0, 0, vw, RefH), new Color(0.03f, 0.05f, 0.08f, 0.3f), 110, 10);   // 창 가장자리 사각 어둠 (둥근 비네트 대신 11-22)
             GUI.color = new Color(0.16f, 0.23f, 0.32f, 0.5f);
             float t2 = 3, L = 44;
             GUI.DrawTexture(new Rect(0, 0, vw, t2), white); GUI.DrawTexture(new Rect(0, RefH - t2, vw, t2), white);

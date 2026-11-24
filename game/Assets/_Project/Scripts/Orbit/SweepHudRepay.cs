@@ -90,7 +90,14 @@ namespace SalvageRun.Orbit
                 float sx = from.x + ((i * 37) % 30 - 15), sy = from.y;
                 float mx = (sx + to.x) / 2 + ((i * 53) % 120 - 60), my = Mathf.Min(sy, to.y) - 40;
                 var p = new Vector2(u * u * sx + 2 * u * k * mx + k * k * to.x, u * u * sy + 2 * u * k * my + k * k * to.y);
-                GUI.color = new Color(1f, 0.82f, 0.4f, 0.35f); GUI.DrawTexture(new Rect(p.x - 12, p.y - 12, 24, 24), texDisc);
+                if (!reduceMotion)
+                {   // 동전 뒤 둥근 번짐 대신 — 지나온 자리에 네모 픽셀 꼬리 두 점 (사장님 「원 번짐 밤티」 11-22)
+                    for (int j = 1; j <= 2; j++)
+                    {
+                        float kb = Mathf.Max(0, k - j * 0.07f), ub = 1 - kb; var pb = new Vector2(ub * ub * sx + 2 * ub * kb * mx + kb * kb * to.x, ub * ub * sy + 2 * ub * kb * my + kb * kb * to.y); float s2 = j == 1 ? 4 : 3;
+                        GUI.color = new Color(1f, 0.82f, 0.4f, j == 1 ? 0.55f : 0.3f); GUI.DrawTexture(new Rect(Mathf.Round(pb.x - s2 / 2), Mathf.Round(pb.y - s2 / 2), s2, s2), white);
+                    }
+                }
                 GUI.color = new Color(1f, 0.85f, 0.45f); GUI.DrawTexture(new Rect(p.x - 7, p.y - 7, 14, 14), texDisc);
                 GUI.color = new Color(1f, 0.95f, 0.75f); GUI.DrawTexture(new Rect(p.x - 4, p.y - 5, 5, 5), texDisc);
             }
