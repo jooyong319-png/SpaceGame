@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 var d = r.junk[ji]; if (d.dead || Types[d.k].big) continue;
                 double dx = cx - d.x, dy = cy - d.y, dist = Math.Sqrt(dx * dx + dy * dy);
-                if (dist > rad + Types[d.k].r) continue;
+                if (dist > rad + JR(d)) continue;
                 if (!d.free) { d.free = true; d.vx = d.vy = 0; }
                 d.capT = 0.5; d.vx += dx * 1.2; d.vy += dy * 1.2;                     // 가운데로 끌려온다
                 int dmg = RoundP(per * (dist < 16 ? 4 : 1)); if (dmg <= 0) continue;   // 가운데 닿으면 흡수
@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit.Sim
                     {
                         var d = r.junk[ji]; if (d.dead) continue;
                         double px = d.x - a.x, py = d.y - a.y, t = px * ux + py * uy; if (t < 0 || t > L) continue;
-                        if (Math.Abs(px * uy - py * ux) > 8 + Types[d.k].r) continue;
+                        if (Math.Abs(px * uy - py * ux) > 8 + JR(d)) continue;
                         Hit(d, Math.Max(1, RoundP(Pow * 0.5)), 0, true);
                     }
                     Emit(SwEv.Laser, a.x, a.y, 3, 16, null, b.x, b.y);
@@ -91,7 +91,7 @@ namespace SalvageRun.Orbit.Sim
             for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
             {
                 var d = r.junk[ji]; if (d.dead) continue;
-                double dx = d.x - cx, dy = d.y - cy; if (dx * dx + dy * dy > (rad + Types[d.k].r) * (rad + Types[d.k].r)) continue;
+                double dx = d.x - cx, dy = d.y - cy; if (dx * dx + dy * dy > (rad + JR(d)) * (rad + JR(d))) continue;
                 bool fresh = d.frz <= 0;
                 d.frz = (u >= 1 ? 4 : 2.5) + 0.5 * We("frz"); any = true;
                 if (fresh) Emit(SwEv.Shatter, d.x, d.y, 0, 1);
@@ -112,7 +112,7 @@ namespace SalvageRun.Orbit.Sim
             for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
             {
                 var d = r.junk[ji]; if (d.dead) continue;
-                double dx = d.x - cx, dy = d.y - cy; if (dx * dx + dy * dy > (rad + Types[d.k].r) * (rad + Types[d.k].r)) continue;
+                double dx = d.x - cx, dy = d.y - cy; if (dx * dx + dy * dy > (rad + JR(d)) * (rad + JR(d))) continue;
                 any = true; Hit(d, dmg, 0, true);                                   // 치고 나서 얼린다 — 다음 방부터 두 배
                 if (!d.dead) { if (d.frz <= 0) Emit(SwEv.Shatter, d.x, d.y, 0, 1); d.frz = Math.Max(d.frz, hold); }
             }
@@ -155,7 +155,7 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < list.Count; i++)
             {
                 var d = list[i]; if (d.dead) continue;
-                double dx = d.x - x, dy = d.y - y, rr = Rb + Types[d.k].r;
+                double dx = d.x - x, dy = d.y - y, rr = Rb + JR(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
                 Hit(d, dmg, 0, true);
             }
@@ -237,7 +237,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 var d = r.junk[ji]; if (d.dead) continue;
                 double px = d.x - sx, py = d.y - sy, t = px * ux + py * uy; if (t < 0 || t > len) continue;
-                if (Math.Abs(px * uy - py * ux) > 10 + Types[d.k].r) continue;
+                if (Math.Abs(px * uy - py * ux) > 10 + JR(d)) continue;
                 hit.Add(d);
             }
             hit.Sort((a, b) => ((a.x - sx) * ux + (a.y - sy) * uy).CompareTo((b.x - sx) * ux + (b.y - sy) * uy));
@@ -316,7 +316,9 @@ namespace SalvageRun.Orbit.Sim
             new double[] { 640, 660, 108 },                                                  // 레일건 — 긴 레일
         };
         static double[] PodMounts() { var m = new List<double>(); for (int r = 0; r < 2; r++) for (int c = 0; c < 5; c++) { m.Add(596 + c * 22); m.Add(630 + r * 22); m.Add(9); } return m.ToArray(); }
-        public double ViewHalf => Math.Min(7, Math.Max(3.8, Bo * 0.0145)) * 1.1;   // SweepGame 카메라 크기와 같은 식 (월드 단위, 화면 절반 높이) — 계기판 몫 10% 물림
+        // 📷 10-10 궤도 확장 때 카메라는 넓어진 만큼의 절반만 물러난다 — 테가 화면에서 커져 「넓어졌다」가 보이고, 잔해는 덜 작아진다 · ◆ 광역 궤도면 상한도 같이
+        public double ViewHalfAt(double widen) { var o = Orbits[S.orbit]; double bo = o.bi + (o.bo - o.bi) * widen; return Math.Min(7 * Math.Max(1, widen - 0.6), Math.Max(3.8, (o.bo + bo) / 2 * 0.0145)) * 1.1; }
+        public double ViewHalf => ViewHalfAt(Widen);   // SweepGame 카메라 크기와 같은 식 (월드 단위, 화면 절반 높이) — 계기판 몫 10% 물림
         public const double TurS = 1.4;                                        // 포구 크기 (시안보다 1.4배 — 09-24 작아 보였다)
         public double MountK => 100 * ViewHalf / 720 * TurS;                   // 시안 1px → 시뮬 px
         public int MountCount(int w) => Mounts[Math.Min(w, Mounts.Length - 1)].Length / 3;
@@ -347,7 +349,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 var d = r.junk[ji];
                 if (d.dead) continue;
-                double dx = d.x - cx, dy = d.y - cy, rr = rad + Types[d.k].r;
+                double dx = d.x - cx, dy = d.y - cy, rr = rad + JR(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
                 int dmg = (int)per + (Rnd() < per - (int)per ? 1 : 0);
                 if (dmg <= 0) continue;
@@ -405,7 +407,7 @@ namespace SalvageRun.Orbit.Sim
                 foreach (var d in r.junk)
                 {
                     if (d.dead) continue;
-                    double dx = d.x - r.ax, dy = d.y - r.ay, dd = dx * dx + dy * dy, lim = PickR + Types[d.k].r;
+                    double dx = d.x - r.ax, dy = d.y - r.ay, dd = dx * dx + dy * dy, lim = PickR + JR(d);
                     if (dd < lim * lim && dd < bd) { bd = dd; best = d; }
                 }
                 bool c1 = best != null && Rnd() < Crit;
@@ -421,7 +423,7 @@ namespace SalvageRun.Orbit.Sim
                 var d = list[i];
                 if (d.dead) continue;
                 double dx = d.x - r.ax, dy = d.y - r.ay;
-                if (dx * dx + dy * dy > (R0 + Types[d.k].r) * (R0 + Types[d.k].r)) continue;
+                if (dx * dx + dy * dy > (R0 + JR(d)) * (R0 + JR(d))) continue;
                 hit = true; Hit(d, dmg, 0, true);
             }
             Emit(SwEv.Strike, r.ax, r.ay, R0, hit ? 1 : 0);
@@ -440,7 +442,7 @@ namespace SalvageRun.Orbit.Sim
                 var d = list[i];
                 if (d.dead) continue;
                 double dx = d.x - r.ax, dy = d.y - r.ay;
-                if (dx * dx + dy * dy > (R0 + Types[d.k].r) * (R0 + Types[d.k].r)) continue;
+                if (dx * dx + dy * dy > (R0 + JR(d)) * (R0 + JR(d))) continue;
                 hit = true; Hit(d, dmg, 0, true);
             }
             Emit(SwEv.Strike, r.ax, r.ay, R0, hit ? 1 : 0);
@@ -464,7 +466,7 @@ namespace SalvageRun.Orbit.Sim
                 if (d.dead) continue;
                 double px = d.x - sx, py = d.y - sy, t = px * ux + py * uy;
                 if (t < 0 || t > L) continue;
-                if (Math.Abs(px * uy - py * ux) > W + Types[d.k].r) continue;
+                if (Math.Abs(px * uy - py * ux) > W + JR(d)) continue;
                 hits.Add((t, d));
             }
             hits.Sort((a, b) => a.t.CompareTo(b.t));
@@ -528,7 +530,7 @@ namespace SalvageRun.Orbit.Sim
                 if (m.tg == null || m.tg.dead) m.tg = LockOn(m.x, m.y, 160);                 // 과녁이 먼저 부서지면 가까운 걸로
                 if (m.tg == null || m.life <= 0) { r.missiles.RemoveAt(i); continue; }
                 double dx = m.tg.x - m.x, dy = m.tg.y - m.y, L = Math.Sqrt(dx * dx + dy * dy) + 1e-6;
-                if (L < 12 + Types[m.tg.k].r * 0.6)
+                if (L < 12 + JR(m.tg) * 0.6)
                 {
                     bool crit = Rnd() < Crit;
                     DbgMisH++; Hit(m.tg, Math.Max(1, RoundP(Pow * MissileK * (crit ? CritX : 1))), 0, true);
@@ -560,7 +562,7 @@ namespace SalvageRun.Orbit.Sim
                 {   // ⚡ 가까운 잔해 몇 개에 번개
                     o.zap = ZapEvery; double zr = ZapR;
                     var near = new List<(double dd, Junk d)>();
-                    foreach (var d in r.junk) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, dd = ex * ex + ey * ey, lim = zr + Types[d.k].r; if (dd < lim * lim) near.Add((dd, d)); }
+                    foreach (var d in r.junk) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, dd = ex * ex + ey * ey, lim = zr + JR(d); if (dd < lim * lim) near.Add((dd, d)); }
                     near.Sort((a, b) => a.dd.CompareTo(b.dd));
                     for (int k = 0; k < Math.Min(ZapN, near.Count); k++)
                     {
@@ -573,7 +575,7 @@ namespace SalvageRun.Orbit.Sim
                 if (o.there && o.t >= OrbHover)
                 {   // 💥 펑
                     double br = BurstR; bool crit = Rnd() < Crit;
-                    foreach (var d in r.junk.ToArray()) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, lim = br + Types[d.k].r; if (ex * ex + ey * ey < lim * lim) Hit(d, Math.Max(1, RoundP(Pow * BurstK * (crit ? CritX : 1))), 0, true); }
+                    foreach (var d in r.junk.ToArray()) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, lim = br + JR(d); if (ex * ex + ey * ey < lim * lim) Hit(d, Math.Max(1, RoundP(Pow * BurstK * (crit ? CritX : 1))), 0, true); }
                     Emit(SwEv.Ring, o.x, o.y, br, 3);
                     r.orbs.RemoveAt(i);
                 }
@@ -657,7 +659,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 var d = list[i];
                 if (d.dead || d.fade < 0.35) continue;              // 막 스며든 것은 아직 안 맞는다
-                double dx = d.x - x, dy = d.y - y, rr = Rb + Types[d.k].r;
+                double dx = d.x - x, dy = d.y - y, rr = Rb + JR(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
                 if (Types[d.k].big) { Tally(Math.Min(3, Math.Max(0, d.hp)), 2); d.hp -= 3; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }

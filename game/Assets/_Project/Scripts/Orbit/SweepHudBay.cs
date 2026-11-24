@@ -519,6 +519,7 @@ namespace SalvageRun.Orbit
             Text("<color=#c9c3b6>" + KWrap(sim.NodeDesc(t.stat), 12, w) + "</color>", pBody, 10);
             Rule();
             int from = t.j == 1 ? 0 : SweepSim.TileLv(t.stat, t.j - 1), to = SweepSim.TileLv(t.stat, t.j);
+            if (SweepSim.GradualSkill(t.stat) && vis != 3 && sim.S.lv[t.stat] >= from) { from = sim.S.lv[t.stat]; to = sim.PurchaseLevel(t.stat); }   // 🗺 한 단계씩 사는 칸 — 지금 → 다음 단계
             bool inf = SweepSim.Infinite(t.stat);
             if (vis == 3 && !inf) Text(Loc.T("<color=#8a93a3>지금</color>  <color=#ffdf95>") + Val(n.id, to) + "</color>", pBody, 6);   // 산 칸은 지금 값만
             else Text("<color=#8a93a3>" + Loc.T("지금 ") + "</color>" + Val(n.id, from) + "\n<color=#8a93a3>" + Loc.T("구매 후 ") + "</color><color=#ffdf95>" + Val(n.id, to) + "</color>", pBody, 6);
@@ -627,7 +628,7 @@ namespace SalvageRun.Orbit
                 case "b_br": return "+" + (15 * l) + "%";
                 case "b_chain": return (25 + 7 * l) + "%";
                 case "b_pack": return Loc.T("개당 +") + (2 + 1.2f * l).ToString("0.0") + "%";
-                case "o_wide": return Loc.T("궤도 폭 +") + (10 * l) + "%";
+                case "o_wide": return Loc.T("맵 크기 ×") + (sim.BoAt(SweepSim.WidenAt(l)) / sim.BoAt(SweepSim.WideStart)).ToString("0.00");   // 🗺 새 게임 맵 대비 바깥 반지름
                 case "e_val": return "×" + Mathf.Pow(1.25f, l).ToString("0.00");
                 case "e_vault": return "+" + (50 * l) + "%";
                 case "e_att": return "+" + (40 * l) + "%";

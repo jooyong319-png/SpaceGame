@@ -51,17 +51,19 @@ namespace SalvageRun.Orbit.Sim
             return Math.Min(v, max - (T - j));
         }
         public int NextTile(int i) { for (int j = 1; j <= Tiles(i); j++) if (TileLv(i, j) > S.lv[i]) return j; return Tiles(i) + 1; }
+        public static bool GradualSkill(int i) => Nodes[i].id == "o_wide";   // 🗺 11-13 궤도 확장은 한 번에 한 단계 (맵이 커지는 게 매번 느껴지게)
+        public int PurchaseLevel(int i) => GradualSkill(i) ? Math.Min(Nodes[i].max, S.lv[i] + 1) : TileLv(i, NextTile(i));
         public double TileCost(int i)
         {
             if (Infinite(i)) return CostAt(i, S.lv[i]);
             int j = NextTile(i); if (j > Tiles(i)) return 0;
-            double c = 0; for (int l = S.lv[i]; l < TileLv(i, j); l++) c += CostAt(i, l);
+            double c = 0; for (int l = S.lv[i]; l < PurchaseLevel(i); l++) c += CostAt(i, l);
             return c;
         }
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
-            S.cash -= TileCost(i); S.lv[i] = Infinite(i) ? S.lv[i] + 1 : TileLv(i, NextTile(i));
+            S.cash -= TileCost(i); S.lv[i] = Infinite(i) ? S.lv[i] + 1 : PurchaseLevel(i);
             var id = Nodes[i].id;
             if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             if (id == "e_shop") RollShop();
@@ -76,6 +78,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
+        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "o_mega", 9 } };   // 🗺 11-13 광역 궤도는 행성 순위 9 부터 (값과 상관없이)
         public static int[] Zone
         {
             get
@@ -92,6 +95,7 @@ namespace SalvageRun.Orbit.Sim
                     {
                         v = 0; while (v < ZoneCost.Length && n.first >= ZoneCost[v]) v++;
                         foreach (var p in n.par) if (!Nodes[NodeIx[p]].id.StartsWith("p_")) v = Math.Max(v, Calc(NodeIx[p]));
+                        if (ZoneFix.TryGetValue(n.id, out int zf)) v = zf;
                     }
                     z[i] = v + 1; return v;
                 }

@@ -40,6 +40,11 @@ namespace SalvageRun.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
+        [MenuItem("SalvageRun/화면 검사 (16:9 하나)")]
+        public static void RunOne() { if (EditorApplication.isPlaying || running) return; Run(); si = Sizes.Length - 1; one = true; PlayerPrefs.DeleteKey("sweep.state"); PlayerPrefs.Save(); }   // 11-25 전후 사진용 — 첫 크기(16:9)만 · 새 회사(진행 저장은 끝나면 돌려놓음)
+        static bool one;
+        static (int w, int h, string name) Cur => one ? Sizes[0] : Sizes[si];
+
         // ── 게임 창 크기 (유니티 속 기능)
         static Assembly Ed => typeof(Editor).Assembly;
         static object Group()
@@ -68,7 +73,7 @@ namespace SalvageRun.EditorTools
 
         static void Next() { step++; f0 = Time.frameCount; }
         static bool Wait(int n) => Time.frameCount - f0 >= n;
-        static void Shot(string what) => ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, Sizes[si].name + "_" + what + ".png"), 1);
+        static void Shot(string what) => ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, Cur.name + "_" + what + ".png"), 1);
 
         static void Step()
         {
@@ -80,7 +85,7 @@ namespace SalvageRun.EditorTools
             {
                 switch (step)
                 {
-                    case 0: Select(FindOrAdd(Sizes[si].w, Sizes[si].h)); g.hud.lobby = true; Next(); break;
+                    case 0: Select(FindOrAdd(Cur.w, Cur.h)); g.hud.lobby = true; Next(); break;
                     case 1: if (Wait(40)) { Shot("0lobby"); Next(); } break;
                     case 2: if (Wait(3)) { g.hud.lobby = false; g.sim.M.careerOpen = false; g.hud.flow = 2; g.sim.S.overdue = false;
                             foreach (var id in new[] { "e_shop" }) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = Math.Max(1, g.sim.S.lv[i]); }
@@ -105,7 +110,7 @@ namespace SalvageRun.EditorTools
         }
         static void Done()
         {
-            EditorApplication.update -= Step; running = false;
+            EditorApplication.update -= Step; running = false; one = false;
             PlayerPrefs.SetString("sweep.state", PlayerPrefs.GetString("sweep.backup.state", ""));
             PlayerPrefs.SetString("sweep.meta", PlayerPrefs.GetString("sweep.backup.meta", ""));
             PlayerPrefs.SetInt("orbit.screen", oldScreen);

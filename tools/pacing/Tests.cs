@@ -145,8 +145,14 @@ static class Tests
         if (a.S.cash == 777 || a.Lv("c_pow") != 0) Fail($"옛 판 22: 돈 {a.S.cash} · c_pow {a.Lv("c_pow")} (새로 시작해야)");
         var cur = new SweepState { cash = 555 }; cur.lv[Ix("c_pow")] = 4;
         var b = new SweepSim(cur, null, 1);
-        if (b.S.cash != 555 || b.Lv("c_pow") != 4) Fail($"지금 판 23: 돈 {b.S.cash} · c_pow {b.Lv("c_pow")}");
-        Console.WriteLine("   옛 판 22 새로 · 지금 판 23 그대로");
+        if (b.S.cash != 555 || b.Lv("c_pow") != 4) Fail($"지금 판 24: 돈 {b.S.cash} · c_pow {b.Lv("c_pow")}");
+        // 11-25 판 24 — 궤도 확장 6단계(+10%) → 20단계. 판 23 은 진행 그대로 · 궤도 확장은 그 폭 이상인 단계로
+        var v23 = new SweepState { version = 23, cash = 444 }; v23.lv[Ix("o_wide")] = 2; v23.lv[Ix("c_pow")] = 2;
+        var c = new SweepSim(v23, null, 1);
+        if (c.S.cash != 444 || c.Lv("c_pow") != 2 || c.S.version != 24 || c.Lv("o_wide") != 4 || c.Widen < 1.2 - 1e-9) Fail($"판 23: 돈 {c.S.cash} · c_pow {c.Lv("c_pow")} · 판 {c.S.version} · o_wide {c.Lv("o_wide")} · 폭 {c.Widen}");
+        var v23b = new SweepState { version = 23 }; var c0 = new SweepSim(v23b, null, 1);
+        if (c0.Widen < 1 - 1e-9) Fail($"판 23 궤도 확장 0: 폭 {c0.Widen} (맵이 작아지면 안 됨)");
+        Console.WriteLine($"   옛 판 22 새로 · 판 23 이어서(궤도 확장 2 → {c.Lv("o_wide")} · 폭 {c.Widen:0.###}) · 지금 판 24 그대로");
     }
 
     // 사람처럼 — 지금 열린 구역까지에서 살 수 있는 가장 싼 칸 (레벨 상관없이 · 행성 항로는 빼고)

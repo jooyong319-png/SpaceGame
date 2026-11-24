@@ -23,9 +23,8 @@ namespace SalvageRun.Orbit.Sim
             var o = Orbits[S.orbit];
             var forms = o.forms;
             int nf = Math.Min(forms.Length, 2 + (Rnd() < 0.5 ? 1 : 0));
-            for (int i = 0; i < nf; i++) Formation(forms[i], i * 2.1 + Rnd(0, 1.5));
-            if (S.runs == 1 && M.company == 1) { Formation(0, 0.5); Formation(0, 1.0); }   // 첫 판 — 커서 가까이 무리 둘 (§10)
-            int target = clean ? 400 : JunkTarget;
+            if (FormationsOn) for (int i = 0; i < nf; i++) Formation(forms[i], i * 2.1 + Rnd(0, 1.5));   // 11-07 사장님 B안 — 무리 없이 흩어지게 · 첫 판 커서 가까이 무리 둘도 뺐다
+            int target = JunkTarget;   // 10-25 청산 출동도 상한 (400 → 상한 · 값은 JunkCapMul)
             while (Alive() < target) Spawn(-1, -1, -1, null, false);
             foreach (var d in r.junk) d.fade = 1;
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
@@ -179,6 +178,7 @@ namespace SalvageRun.Orbit.Sim
             return d;
         }
 
+        public static bool FormationsOn = false;                               // 🧹 11-07 사장님 「쓰레기가 뭉쳐 있다」 → B안: 무리(덩어리) 없이 전부 흩어져 나온다 · 호송대 사건은 그대로 · 되살리려면 true
         void Formation(int kind, double a0)
         {
             var o = Orbits[S.orbit]; double mid = (o.bi + Bo) / 2;
@@ -213,6 +213,7 @@ namespace SalvageRun.Orbit.Sim
         public void Tick(double dt, double ax, double ay, bool aim, bool hold)
         {
             var r = R; if (r.over) return;
+            MapCalc();                                                            // 🗺 판정 반지름(JR) · 범위 배율을 지금 맵에 맞춘다
             M.playSeconds += dt; r.t += dt;
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)
             if (GateReady) { var gj = GateJunk; if (gj != null) { r.gateT += dt; double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < 90 * 90) r.gateAimT += dt; } }
@@ -255,11 +256,11 @@ namespace SalvageRun.Orbit.Sim
 
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
             r.junk.RemoveAll(d => d.dead && !r.packed.Contains(d));
-            int target = r.clean ? 400 : JunkTarget, alive = Alive();
+            int target = JunkTarget, alive = Alive();
             r.refill = Math.Min(6, r.refill + dt * target * RefillRate);
             while (alive < target && r.refill >= 1) { Spawn(-1, -1, -1, null, true); alive++; r.refill -= 1; }
             r.formT -= dt;
-            if (r.formT <= 0) { r.formT = 9; if (alive < target + 40) { var f = Orbits[S.orbit].forms; Formation(f[rng.Next(f.Length)], Rnd(0, Math.PI * 2)); } }
+            if (FormationsOn && r.formT <= 0) { r.formT = 9; if (alive < target + 40) { var f = Orbits[S.orbit].forms; Formation(f[rng.Next(f.Length)], Rnd(0, Math.PI * 2)); } }
 
             if (r.fuel <= 0 && !r.holding && r.pend.Count == 0)
             {
