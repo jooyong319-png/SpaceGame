@@ -11,15 +11,23 @@ namespace SalvageRun.Orbit.Sim
     /// </summary>
     public sealed partial class SweepSim
     {
-        public static readonly string[] TraitName = { "", Loc.T("위성 줄"), Loc.T("월면 금고"), Loc.T("폭풍 속 탐사차"), Loc.T("광맥 소행성"), Loc.T("대적점"), Loc.T("고리 얼음 덩이"), Loc.T("결정 공명"), Loc.T("돌풍"), Loc.T("혜성 통과"), Loc.T("중력 매듭"), Loc.T("압력 반전"), Loc.T("심우주 교정"), Loc.T("보급 기지"), Loc.T("균열 얼음 금고"), Loc.T("점화 구름") };   // 🪐 11-14 13 케레스 · 14 유로파 · 15 타이탄
-        public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 10; case 10: return 11; case 11: return 12; case 8: return 9; case 12: return 13; case 13: return 14; case 14: return 15; default: return 0; } }
-        public int Trait => R == null || R.clean ? 0 : M.endless ? EndTraitOf(M.depth) : TraitOf(S.orbit);   // 🕳 무한 궤도는 구역의 특성 셋이 층마다 돌아감 (구역 1 = 후반 셋 · SweepEndSector.cs)
+        public static readonly string[] TraitName = { "", Loc.T("위성 줄"), Loc.T("월면 금고"), Loc.T("폭풍 속 탐사차"), Loc.T("광맥 소행성"), Loc.T("대적점"), Loc.T("고리 얼음 덩이"), Loc.T("결정 공명"), Loc.T("돌풍"), Loc.T("혜성 통과") };
+        public static readonly string[] TraitDesc =
+        {
+            "",
+            Loc.T("줄지어 도는 위성 — 하나를 부수면 줄 전체가 차례로 폭발"),
+            Loc.T("느린 큰 금고 — 값 ×3, 부서지면 둘레 조각까지 파괴"),
+            Loc.T("폭풍 동안만 나타나는 탐사차 — 값 ×5, 폭풍이 끝나면 묻힘"),
+            Loc.T("큰 광맥 소행성 — 맞을 때마다 광석을 흘림"),
+            Loc.T("붉은 소용돌이 — 안의 잔해 값 ×2, 대신 천천히 빨려 듦"),
+            Loc.T("고리 얼음 덩이 — 부수면 둘레 빙결 (한 번에 깨짐)"),
+            Loc.T("결정 공명 — 결정 하나를 부수면 같은 결정 전부 파괴"),
+            Loc.T("돌풍 — 가끔 잔해가 한쪽으로 쏠림"),
+            Loc.T("혜성 통과 — 꼬리에 닿은 잔해가 부서지고, 머리를 맞히면 열쇠"),
+        };
+        public static int TraitOf(int orbit) { switch (orbit) { case 0: return 1; case 1: return 2; case 2: return 3; case 5: return 4; case 3: return 5; case 4: return 6; case 6: return 7; case 7: return 8; case 9: return 9; case 10: return 8; case 11: return 7; case 8: return 9; default: return 0; } }
+        public int Trait => R == null || R.clean ? 0 : TraitOf(S.orbit);
 
-        public const int EuropaVaults = 6, CeresTanks = 3;                       // 끼워 넣은 행성은 정비 칸 대신 특성 보상 수를 늘린다.
-        /// <summary>끼워 넣은 세 행성의 특성은 도착 0.8초 뒤 시작하고 더 자주 발생한다.</summary>
-        static bool BufferTrait(int tr) => tr == 13 || tr == 14 || tr == 15;
-        public const double BufferTraitGapK = 0.65;
-        public const double CloudTankK = 1.8;                                    // 🪐 11-14 타이탄 점화 구름 탱크 폭발 반경 배율
         // 🔴 목성 대적점 — 화면이 읽는다
         public const double SpotR = 70;
         double SpotRr => (Orbits[S.orbit].bi + Bo) / 2;
@@ -37,8 +45,7 @@ namespace SalvageRun.Orbit.Sim
 
         void TraitStart()
         {
-            if (R.t > 0.05) SkillArrive();   // 🌳 11-13 판 도중 = 새 행성 도착 (도착 포격)
-            var r = R; r.sigT = BufferTrait(Trait) ? 0.8 : 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8; r.knotT = 4; r.revT = 5; r.calT = 4;   // 도착 직후 특성을 시작하고 나머지는 주기적으로 갱신한다.
+            var r = R; r.sigT = 5; r.spotA = Rnd(0, Math.PI * 2); r.gustT = 8;   // 09-26 판이 짧아져 앞당김
         }
 
         void TraitTick(double dt)
@@ -55,8 +62,7 @@ namespace SalvageRun.Orbit.Sim
             }
             // 나타나기
             r.sigT -= dt;
-            if (tr >= 10 && tr <= 12) { LateTraitTick(tr, dt); return; }   // 🪐 11-10 후반 셋 (SweepTraitsLate.cs)
-            if (r.sigT <= 0 && tr != 3 && tr != 5 && tr != 8) { r.sigT = Rnd(9, 12) * (BufferTrait(tr) ? BufferTraitGapK : 1); SpawnTrait(tr); }   // 🪐 11-15 2차 끼운 행성은 더 자주
+            if (r.sigT <= 0 && tr != 3 && tr != 5 && tr != 8) { r.sigT = Rnd(9, 12); SpawnTrait(tr); }
             switch (tr)
             {
                 case 3:   // 화성 — 폭풍 동안만
@@ -97,7 +103,7 @@ namespace SalvageRun.Orbit.Sim
                     else if ((r.gustT -= dt) <= 0)
                     {
                         r.gustT = Rnd(9, 12); r.gustLeft = 3.5; r.gustA = Rnd(0, Math.PI * 2);
-                        Emit(SwEv.Pop, EX, EY, 0, 3, Loc.T("★ 돌풍 · 잔해가 한쪽으로 쏠림"));
+                        Emit(SwEv.Pop, EX, EY, 0, 3, Loc.T("★ 돌풍 — 잔해가 한쪽으로 쏠림"));
                         Emit(SwEv.TraitFx, EX + Math.Cos(r.gustA) * SpotRr, EY + Math.Sin(r.gustA) * SpotRr * Tilt, r.gustA, 8);
                     }
                     break;
@@ -132,9 +138,6 @@ namespace SalvageRun.Orbit.Sim
                 case 4: { var d = Spawn(Big, a0, mid, Att.None, false, 0.6); d.sig = 4; d.hp = d.max = d.max * 3; d.sp = SpcIx("junk_sig_ore"); break; }
                 case 6: { int sp = SpcIx("junk_sig_ice"); for (int i = 0; i < 2; i++) { var d = Spawn(Rocket, a0 + i * Math.PI, mid, Att.None, false, 1); d.sig = 6; d.sp = sp; } break; }
                 case 7: { int g = ++r.grpId, sp = SpcIx("junk_crystal"); for (int i = 0; i < 6; i++) { var d = Spawn(Chip, Rnd(0, Math.PI * 2), -1, Att.None, false); d.sig = 7; d.grp = g; d.hp = d.max = Math.Max(2, d.max * 2); if (sp >= 0) d.sp = sp; } break; }
-                case 13: { int g = ++r.grpId; for (int i = 0; i < CeresTanks; i++) { var d = Spawn(Fuel, a0 + i * 0.12, mid, Att.None, false, 1); d.sig = 13; d.grp = g; } break; }   // 🪐 11-14 케레스 보급 기지 — 얼음 연료 탱크 둘 (부수면 연료 +3초 · 연료통 규칙)
-                case 14: { var d = Spawn(Big, a0, mid, Att.None, false, 0.6); d.sig = 14; d.hp = d.max = d.max * 3; d.sp = SpcIx("junk_europa_big"); break; }   // 🪐 11-14 유로파 균열 얼음 금고 — 단단한 얼음 껍질 (×3) · 깨면 언 금고가 쏟아짐
-                case 15: { int g = ++r.grpId; for (int i = 0; i < 5; i++) { var d = Spawn(Tank, a0 + Rnd(-0.12, 0.12), mid + Rnd(-25, 25), Att.None, false, 1); d.sig = 15; d.grp = g; } break; }   // 🪐 11-14 타이탄 점화 구름 — 폭발 탱크 다섯이 한데 · 하나를 쏘면 큰 폭발
                 case 9:
                 {
                     bool left = Rnd() < 0.5; double y0 = EY + Rnd(-110, 110);
@@ -146,44 +149,25 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Pop, EX, EY, 0, 3, "★ " + TraitName[tr]);                        // 알림줄
         }
 
-        /// <summary>11-18 E 봇 측정 — 대적점 안 · 돌풍 중 처치가 한 판에 TraitUseN 개면 그 기믹을 한 번 써먹은 것 (판마다 한 번)</summary>
-        public static int DbgSpot, DbgGust; public const int TraitUseN = 5;
-        int spotKills, gustKills; SweepRun traitRun;
-        void TraitUse(ref int n, ref int dbg) { if (traitRun != R) { traitRun = R; spotKills = gustKills = 0; } if (++n == TraitUseN) dbg++; }
         // 값 배율 — 부술 때 (Kill 이 부른다)
         double TraitMult(Junk d)
         {
             double m = d.sig == 2 ? 3 : d.sig == 3 ? 5 : d.sig == 9 ? 4 : 1;
-            if (InSpot(d)) { m *= SpotValK; TraitUse(ref spotKills, ref DbgSpot); }   // 🌳 11-13 대적점 증폭 (기본 ×2)
-            else if (GustOn) TraitUse(ref gustKills, ref DbgGust);   // 11-18 E 돌풍 중 처치
-            m *= SkTraitMult(d);   // 🌳 11-13 행성 테마 값 칸
+            if (InSpot(d)) m *= 2;
             return m;
         }
 
         // 부순 뒤 (Kill 이 부른다)
-        /// <summary>🪐 11-09 특성 ↔ 관문 (GPT 제안 · 컨펌) — 목성: 관문이 대적점 안 · 해왕성: 돌풍 동안 관문 피해 ×1.5 (화면이 관문에 표시)</summary>
-        public bool GateBoost { get { var g = GateJunk; return g != null && GateReady && (Trait == 5 && InSpot(g) || Trait == 8 && GustOn); } }
-        /// <summary>🪐 11-09 특성 잔해(무리는 첫 하나만)를 부수면 관문 최대 체력 5% 를 번개로 (GPT 8% → 봇 20씨앗으로 5%)</summary>
-        void TraitGateChip(Junk d)
-        {
-            var g = GateJunk; if (g == null || g.dead || !GateReady) return;
-            Emit(SwEv.Bolt, d.x, d.y, 1, 1, null, g.x, g.y);
-            int dmg = Math.Max(1, (int)Math.Ceiling(g.max * (d.sig == 3 ? RoverChipK : 0.05))), sv = dmgCat; dmgCat = 12;   // 고정 5% — Hit 의 전탄 · 빙결 · 강화 배수를 안 거친다 (GPT)
-            Tally(Math.Min(dmg, Math.Max(0, g.hp)), 2); g.hp -= dmg; g.hit = 0.15; GateHit(g); if (g.hp <= 0) Kill(g, 2, 1);
-            dmgCat = sv;
-        }
         void TraitOnKill(Junk d)
         {
             var r = R;
-            SkillKill(d);   // 🌳 11-13 구간 연료 · 추격 사격 · 연쇄 메아리
-            if (d.sig >= 1 && d.sig <= 9 && d.sig != 5 && d.sig != 8 || d.sig == 14) TraitGateChip(d);   // 위성 줄 · 결정은 뒤따라 터지는 것(sig 10)이 안 센다 — 무리당 한 번
             switch (d.sig)
             {
                 case 1:   // 위성 줄 — 가까운 순서로 차례로
                 {
                     var list = new List<Junk>(); foreach (var q in r.junk) if (!q.dead && q.sig == 1 && q.grp == d.grp) list.Add(q);
                     list.Sort((p, q) => Math.Abs(p.a - d.a).CompareTo(Math.Abs(q.a - d.a)));
-                    var prev = d; for (int i = 0; i < list.Count; i++) { list[i].sig = 10; r.sigKills.Add(new SigKill { j = list[i], from = prev, t = 0.08 * (i + 1) * LineGapK }); prev = list[i]; }
+                    var prev = d; for (int i = 0; i < list.Count; i++) { list[i].sig = 10; r.sigKills.Add(new SigKill { j = list[i], from = prev, t = 0.08 * (i + 1) }); prev = list[i]; }
                     break;
                 }
                 case 7:   // 결정 공명 — 같은 무리 결정이 모두
@@ -193,25 +177,22 @@ namespace SalvageRun.Orbit.Sim
                     break;
                 }
                 case 2:   // 월면 금고 — 금화가 튀며 둘레 조각까지
-                    r.pend.Add(new Blast { wid = 12, x = d.x, y = d.y, t = 0.05, R = MoonVaultR, w = true });
-                    Emit(SwEv.TraitFx, d.x, d.y, MoonVaultR, 2);
+                    r.pend.Add(new Blast { wid = 12, x = d.x, y = d.y, t = 0.05, R = 80, w = true });
+                    Emit(SwEv.TraitFx, d.x, d.y, 80, 2);
                     break;
                 case 6:   // 고리 얼음 덩이 — 둘레를 얼린다 · 언 것은 한 방에
                     foreach (var q in r.junk)
                     {
                         if (q.dead || q == d) continue;
-                        double dx = q.x - d.x, dy = q.y - d.y; if (dx * dx + dy * dy > IceR * IceR) continue;
-                        q.frz = Math.Max(q.frz, IceT); if (!Types[q.k].big) q.hp = Math.Min(q.hp, 1);
+                        double dx = q.x - d.x, dy = q.y - d.y; if (dx * dx + dy * dy > 95 * 95) continue;
+                        q.frz = Math.Max(q.frz, 3); if (!Types[q.k].big) q.hp = Math.Min(q.hp, 1);
                     }
-                    Emit(SwEv.TraitFx, d.x, d.y, IceR, 6);
-                    break;
-                case 14:   // 🪐 11-14 유로파 — 언 금고 넷이 쏟아짐 (언 것은 한 방에 · 토성 얼음 규칙)
-                    for (int i = 0; i < EuropaVaults; i++) { var q = SpawnFree(Vault, d.x, d.y, Rnd(-110, 110), Rnd(-80, 80), 6); q.frz = IceT; q.hp = 1; int sp = SpcIx("junk_europa_vault"); if (sp >= 0) q.sp = sp; }
-                    Emit(SwEv.TraitFx, d.x, d.y, IceR, 6);
+                    Emit(SwEv.TraitFx, d.x, d.y, 95, 6);
                     break;
                 case 9:   // 혜성 머리 — 열쇠 (가끔 돈 뭉치)
                     r.comet = null;
-                    { double cash = ShopBase * 0.3; S.cash += cash; Audit("trait_drop", cash); Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("혜성 조각 +") + Math.Round(cash).ToString("N0")); }   // 11-23 코어 삭제 — 늘 혜성 조각
+                    if (Rnd() < 0.35) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("혜성에서 열쇠 +1!")); }
+                    else { double cash = ShopBase * 0.3; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("혜성 조각 +") + Math.Round(cash).ToString("N0")); }
                     break;
             }
         }
@@ -219,9 +200,8 @@ namespace SalvageRun.Orbit.Sim
         // 맞을 때 (Hit 이 부른다) — 광맥 소행성은 맞을 때마다 광석을 흘린다
         void TraitOnHit(Junk d)
         {
-            SkillHit(d);   // 🌳 11-13 새 스킬 덤 피해 (첫 타 · 큰 잔해 · 빙결 · 관문 · 보조 무기 전용 …)
             if (d.sig != 4 || d.dead || d.sigCd > 0) return;
-            d.sigCd = VeinCd;
+            d.sigCd = 0.18;
             int sp = SpcIx("junk_ore");
             var q = SpawnFree(Chip, d.x, d.y, Rnd(-90, 90), Rnd(-90, 90), 1.6); if (sp >= 0) q.sp = sp;
         }

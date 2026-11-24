@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -6,49 +6,49 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// HUD — 위 띠 · 결산 · 정비소 · 엔딩. 전부 OnGUI (960×600 기준).
-    /// 🔴 [출동 ▸] 이 가장 큰 단추 · 이야기는 뉴스 · 대사로.
+    /// rev17 — 위 띠 · 결산 · 정비소(청구서 카드 · 노드 그래프 트리 · 상세) · 경력 · 궤도일보 · 엔딩. 전부 OnGUI (960×600 기준).
+    /// 🔴 청구서 카드가 맨 위 한가운데 (rev16: 못 봤다) · [출동 ▸] 이 가장 큰 단추 · 이야기는 뉴스로만 (§11).
     /// </summary>
     public partial class SweepHud : MonoBehaviour
     {
-        public int endStage;
         public SweepGame game;
         SweepSim sim => game.sim;
 
-        public static float RefH = 720f;   // 📐 가상 화면 세로 — 실제 화면 높이에 맞춰 늘린다 · 600 → 720 (사장님 「PC용인데 UI 가 너무 큼」 11-22) · 촬영 UX_REFH 로 바꿔 볼 수 있다
-        static float Cy0 => (RefH - 600f) / 2;                                // 📐 600 높이로 짠 화면(조종실 · 결산 · 보상 · 엔딩 · 로비)을 세로 가운데로 내리는 만큼
-        static Matrix4x4 PushY(float dy) { var m = GUI.matrix; GUI.matrix = m * Matrix4x4.Translate(new Vector3(0, dy, 0)); return m; }   // 그 만큼 내려 그린다 · 돌려받은 행렬로 되돌린다 (클릭 판정도 같이 내려감)
+        const float RefH = 600f;
         public const float MinAspect = 16f / 9f;                               // 📐 이보다 좁은 화면은 이 폭(1067)이 다 들어가게 — 960 판 + 양옆 탭 자리 (SweepGame.NarrowK 와 같이)
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool Blocking => sim != null && (zoomInT > 0 || sim.R.over || sim.M.careerOpen || sim.M.won || settingsOpen);
-        bool WindowUp => hireOpen || BillUp;   // 🥞 큰 창 — 무전 · 속보 · 안내 띠가 창 제목을 덮지 않게 창이 닫힐 때까지 기다린다
-        public bool ModalUp => zoomInT > 0 || zoomOutT > 0 || settingsOpen || hireOpen || branchAsk >= 0 || DlgOn || BillUp || GearOverlayUp;   // 창이 떠 있으면 뒤의 Space · 방향키 · S 를 막는다 (출동 · 방 이동이 되지 않게)
+        public bool Blocking => sim != null && (sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || bayOpen);
 
         // 결산
-        bool bankruptArmed; public bool manualFire = true;
-        public float launchT; const float LaunchLen = 1.3f;
-        int prevBestChain, prevBestPack;
+        bool showResult, bankruptArmed; public bool newsOpen, manualFire = true;
+        float dueNag; public bool loanOpen; public float launchT; const float LaunchLen = 1.3f; int permitArmed = -1;
+        int prevBestChain, prevBestPack, runNewsFrom;
         SweepRun last;
         double shown;
+        int selected = 0, newsSel = -1; public int endStage;
+        Vector2 newsScroll;
         // 알림
         string banner; int bannerKind; float bannerT;
         string paidText; float paidT; int paidBill; float resultT;
         float[] branchFlash = new float[4];
+        float breakingT, tickT; int tickI; string breakingHead;
         readonly float[] nodePulse = new float[SweepSim.NodeCount];
 
         GUIStyle big, label, dim, small, cost, head, title, btn, btnOff, btnC, btnOffC, bigBtn, pop, paperHead, paperBody, paperSmall, center, chainSt;
-        Texture2D texInk, white, texDim, texCard, texCard2, texRed, texBar, texPaper, texDisc, texRing;
+        Texture2D texInk, white, texDim, texCard, texCard2, texRed, texAmber, texBar, texPaper, texDisc, texRing, texVignette;
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
-        public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; BillFxStart(billNo); if (flow != 1 && sim.RunGot.Count > 0) { Guide(""); guideGear = sim.RunGot[sim.RunGot.Count - 1]; } if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
-        public void OnWon() { endStage = 0; }
+        public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = (scoop ? Loc.T("특종 — ") : "") + head; }
+        public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
+        public void OnWon() { endStage = 0; newsOpen = false; }
+
         public void OnRunEnd()
         {
-            bankruptArmed = false; last = sim.LastRun ?? sim.R; resultT = 2.6f; flow = 1; postRun = true;   // 🧭 결과 → 정비고 → 조종실
-
-            resultAt = Time.time; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0; gotSeenAt.Clear(); dmgOpen = false;
+            showResult = true; bankruptArmed = false; last = sim.R; resultT = 2.6f; flow = 1;
+            if (last.cut > 0) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
+            resultAt = Time.time; endCash = sim.S.cash; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
             if (!sim.M.flags.Contains("hint_claw")) sim.M.flags.Add("hint_claw");
@@ -57,17 +57,16 @@ namespace SalvageRun.Orbit
             if (sim.S.orbit > 0 && !sim.M.flags.Contains("hint_p" + sim.S.orbit)) sim.M.flags.Add("hint_p" + sim.S.orbit);
         }
 
+        double[] runStockSh, runStockPx;
         public void Go()
         {
-            if(!sim.R.over || sim.M.careerOpen || sim.M.won) return;
-            if(ModalUp) return;
-
-            flow = 0; lobby = false; charmKick = 1.2f;
-            routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다
-            prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack;
-            bankruptArmed = false;
+            if (sim.S.overdue && !sim.M.cleanReady) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // 납부일 — 갚기 · 대출 · 파산 중 하나를 먼저
+            bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;
+            routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다 (09-29)
+            prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack; runNewsFrom = sim.M.news.Count;
+            showResult = false; bankruptArmed = false;
+            if (sim.Mk != null) { var ms = sim.Mk.M.st; runStockSh = new double[ms.Count]; runStockPx = new double[ms.Count]; for (int i = 0; i < ms.Count; i++) { runStockSh[i] = ms[i].shares; runStockPx[i] = ms[i].price; } }   // 📈 이번 판 주식 통계용
             sim.StartRun();
-            zoomInT = reduceMotion ? 0 : ZoomLen; zoomOutT = 0;               // 🪟 조종실 창으로 줌 인
             launchT = LaunchLen; OrbitSfx.Play("launch", 1f); game.shake = 0.18f;   // 🚀 출발 — 창을 뚫고 나간다
         }
 
@@ -78,7 +77,7 @@ namespace SalvageRun.Orbit
             if (big != null && white != null) return;
             var font = Resources.Load<Font>("Galmuri11");
             GUIStyle S(int size, Color c, TextAnchor a = TextAnchor.UpperLeft)
-            { var s = new GUIStyle(GUI.skin.label) { font = font, fontSize = size, alignment = a, richText = true, wordWrap = false }; s.normal.textColor = s.hover.textColor = c; return s; }   // hover 색도 같게 — 기본(밝은 회색)이면 마우스를 올린 글이 흰 종이 위에서 사라진다
+            { var s = new GUIStyle(GUI.skin.label) { font = font, fontSize = size, alignment = a, richText = true, wordWrap = false }; s.normal.textColor = c; return s; }
             var text = new Color(0.87f, 0.89f, 0.92f); var gray = new Color(0.51f, 0.56f, 0.64f);
             big = S(20, Color.white); label = S(14, text); dim = S(12, gray); small = S(11, gray); small.wordWrap = true;
             cost = S(13, SweepGame.Amber, TextAnchor.UpperRight); head = S(12, gray); title = S(34, SweepGame.Amber2, TextAnchor.MiddleCenter);
@@ -87,8 +86,11 @@ namespace SalvageRun.Orbit
             paperHead = S(24, ink); paperHead.wordWrap = true; paperBody = S(14, ink); paperBody.wordWrap = true; paperSmall = S(11, new Color(0.35f, 0.33f, 0.28f));
             white = Texture2D.whiteTexture;
             texDim = Tex(new Color(0.02f, 0.027f, 0.047f, 0.94f)); texCard = Tex(new Color(0.05f, 0.07f, 0.1f)); texCard2 = Tex(new Color(0.08f, 0.1f, 0.15f));
-            texRed = Tex(SweepGame.Red); texBar = Tex(new Color(0.08f, 0.11f, 0.16f)); texPaper = Tex(new Color(0.945f, 0.93f, 0.894f)); texInk = Tex(new Color(0.11f, 0.1f, 0.09f));
+            texRed = Tex(SweepGame.Red); texAmber = Tex(SweepGame.Amber); texBar = Tex(new Color(0.08f, 0.11f, 0.16f)); texPaper = Tex(new Color(0.945f, 0.93f, 0.894f)); texInk = Tex(new Color(0.11f, 0.1f, 0.09f));
             texDisc = SweepGame.Ring(64, 0f).texture; texRing = SweepGame.Ring(64, 0.82f).texture;
+            texVignette = new Texture2D(64, 64) { hideFlags = HideFlags.HideAndDontSave };
+            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) { float dx = (x - 31.5f) / 32f, dy = (y - 31.5f) / 32f; float r = Mathf.Sqrt(dx * dx + dy * dy); texVignette.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((r - 0.55f) / 0.5f))); }
+            texVignette.Apply();
             btn = new GUIStyle(GUI.skin.button) { font = font, fontSize = 13, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(8, 8, 4, 4), richText = true };
             btn.normal.background = Tex(new Color(0.08f, 0.11f, 0.16f)); btn.hover.background = Tex(new Color(0.12f, 0.16f, 0.22f)); btn.active.background = Tex(new Color(0.16f, 0.21f, 0.29f));
             btn.normal.textColor = btn.hover.textColor = btn.active.textColor = text;
@@ -103,130 +105,99 @@ namespace SalvageRun.Orbit
         void Update()
         {
             if (sim == null) return;
-            if (game != null && game.LoadNote != null && !lobby) { Guide(game.LoadNote); game.LoadNote = null; }   // 💾 저장을 되살렸으면 알린다
+            if (game != null && game.LoadNote != null && !lobby) { Guide(game.LoadNote); game.LoadNote = null; }   // 💾 저장을 되살렸으면 알린다 (09-29)
             double a = sim.S.cash;
             shown = a < shown ? a : shown + (a - shown) * (1 - Mathf.Exp(-Time.deltaTime * 7f));
             if (a - shown < 1) shown = a;
             float dt = Time.deltaTime;
-            bannerT -= dt; paidT -= dt; resultT -= dt;
+            bannerT -= dt; paidT -= dt; breakingT -= dt; tickT -= dt; resultT -= dt;
             for (int i = 0; i < 4; i++) branchFlash[i] = Mathf.Max(0, branchFlash[i] - dt);
             for (int i = 0; i < nodePulse.Length; i++) nodePulse[i] = Mathf.Max(0, nodePulse[i] - dt * 3);
-
+            if (tickT <= 0) { tickT = 8f; tickI++; }
+            dueNag = Mathf.Max(0, dueNag - dt);
             if (launchT > 0) { launchT -= dt; if (launchT <= 0) OrbitSfx.Play("tick", 0.7f); }
             var kb = Keyboard.current;
             RoomGoTick();                                                      // 🧭 새 방을 사면 그 방으로
             DlgTriggers();                                                     // 💬 대화창 — 떠 있으면 입력을 다 가져간다
             if (DlgUpdate(kb)) return;
-            if (lobby && sim.R.over && (!sim.M.won || endLobby))
+            if (lobby && sim.R.over && !sim.M.won)
             {
                 if (kb != null && kb.escapeKey.wasPressedThisFrame) { settingsOpen = false; wipeAsk = false; }
-                else if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed) && !settingsOpen && !wipeAsk) LobbyContinue();   // Alt+Enter 는 출발이 아니다
+                else if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed) && !settingsOpen && !wipeAsk) LobbyContinue();   // 09-27 Alt+Enter 가 출발로 먹었다
                 return;
             }
-            if (!lobby && BillKeys(kb)) return;
-            if (!lobby && GearKeys(kb)) return;                              // 장비 화면 · 깔린 카드 Esc · 🧾 납부 창 · 완납 연출
-            PayHoldTick(kb);                                              // ⌨ Space 로 화면을 넘기지 않는다 · 출동 밖에선 꾹 눌러 청구서 납부 (사장님 11-07)
+            if (kb != null && kb.spaceKey.wasPressedThisFrame && sim.R.over && !sim.M.careerOpen && !sim.M.won && !newsOpen && paidT < 2.4f)
+            {
+                if (loanOpen || lottoOpen) { } else if (flow == 2) Go(); else if (flow >= 3 && flow <= 5) GoFlow(2); else flow = 2;   // Space — 결과 · 정비소 → 조종실, 조종실 → 출동
+            }
             if (sim.R.over && paidT < 2.4f) NavKeys(kb);                 // ← → 조종실 양옆 방
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (branchAsk >= 0) branchAsk = -1;  }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (lottoOpen) lottoOpen = false; else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
         }
 
-        /// <summary>OnGUI 시계 — 그릴 때 한 번만 잰다 (이벤트마다 돌면 마우스를 움직일 때 빨라진다) · 지금 체감(×2)은 그대로 (사장님 결정 10-31)</summary>
-        static float UiDt => Event.current.type == EventType.Repaint ? Time.unscaledDeltaTime * 2 : 0;
-
-        public static double GuiMs; static double guiAcc; static int guiFrame; static readonly System.Diagnostics.Stopwatch guiSw = new System.Diagnostics.Stopwatch();   // ⏱ 렉 측정용 — OnGUI 한 프레임 합 (지수 평균)
         void OnGUI()
-        {
-            guiSw.Restart(); try { OnGUIBody(); } finally { if (Time.frameCount != guiFrame) { GuiMs = GuiMs * 0.9 + guiAcc * 0.1; guiAcc = 0; guiFrame = Time.frameCount; } guiAcc += guiSw.Elapsed.TotalMilliseconds; }   // 한 프레임의 모든 이벤트 합
-        }
-        void OnGUIBody()
         {
             if (sim == null) return;
             Styles();
             float asp = Screen.width / (float)Mathf.Max(1, Screen.height);
-            if (asp < MinAspect) { scale = Screen.width / (RefH * MinAspect); vw = RefH * MinAspect; oy = (Screen.height / scale - RefH) / 2; }   // 📐 16:9보다 좁으면(16:10 · 4:3 · 5:4) 16:9 폭이 다 들어가게 줄이고 위아래는 띠
+            if (asp < MinAspect) { scale = Screen.width / (RefH * MinAspect); vw = RefH * MinAspect; oy = (Screen.height / scale - RefH) / 2; }   // 📐 09-29 16:9보다 좁으면(16:10 · 4:3 · 5:4) 16:9 폭이 다 들어가게 줄이고 위아래는 띠 — 16:10 에서 증권 왼쪽 탭이 판 밑에 깔리고 설정 단추가 「시세 멈춤」을 덮었다
             else { scale = Screen.height / RefH; vw = Screen.width / scale; oy = 0; }
             ox = Mathf.Max(0, (vw - 960) / 2);
-            ScreenOverlay.ScanK = sim.R != null && !sim.R.over ? 1f : flow == 3 ? 0.35f : flow == 2 ? 0.6f : 0.8f;
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, oy * scale, 0), Quaternion.identity, new Vector3(scale, scale, 1));
             if (oy > 0.5f && Event.current.type == EventType.Repaint) { GUI.color = new Color(0.01f, 0.012f, 0.02f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, oy + 4), white); GUI.DrawTexture(new Rect(-4, RefH, vw + 8, oy + 4), white); GUI.color = Color.white; }
-            if (dlgId != null && (Event.current.isMouse || Event.current.isKey || Et == EventType.ScrollWheel)) Event.current.Use();   // 대화 중엔 뒤 단추가 눌리지 않게
-            var ev0 = Event.current; var heldEv = EventType.Ignore;
-            if (settingsOpen && (ev0.isMouse || Et == EventType.ScrollWheel)) { heldEv = ev0.type; ev0.type = EventType.Ignore; }
-            if (!sim.R.over) Storm();   // 🥞 모래 폭풍은 세계 바로 위 · 띠와 글자를 덮지 않게
+            if (dlgId != null && (Event.current.isMouse || Event.current.isKey || Event.current.type == EventType.ScrollWheel)) Event.current.Use();   // 대화 중엔 뒤 단추가 눌리지 않게
             Effects();
-            if (lobby && sim.R.over && (!sim.M.won || endLobby))
+            if (lobby && sim.R.over && !sim.M.won)
             {   // 🚪 로비 — 켜면 여기부터
                 if (flow == 0 || flow == 1) flow = 2;
                 GUI.enabled = !settingsOpen; Lobby(); GUI.enabled = true;
-                if (heldEv != EventType.Ignore) ev0.type = heldEv;
                 VolumeButton();
                 return;
             }
-            if (!sim.R.over) { WindowEdge(); AimMarks(); ManualMarks(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); ShieldAimTag(); ZoomInCockpit(); }   // 🪟 창문 — 창틀 · 줌 인 · 출발 연출은 먼저 그린다 (위쪽 돈 · 청구서 줄을 덮지 않게)
+            if (!sim.R.over) { Storm(); WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); MyStockChips(); }   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
             if (sim.M.won) Ending();
             else if (sim.M.careerOpen) Hangar();
             else if (sim.R.over)
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
-                GUI.enabled = !settingsOpen && !hireOpen && !BillUp && !GearOverlayUp;             // 모달 뒤 버튼 막음 (뉴스 닫기가 뒤 전광판에 먹히지 않게)
-                if (flow == 1) FlowResult(); else Strip();   // 🪟 결산은 창틀 그대로 + 어두운 막 · 정비고 ← 조종실 → 가게 (좌우로 밀린다)
+                GUI.enabled = !loanOpen && !lottoOpen && !newsOpen && !settingsOpen;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
+                if (flow == 1) FlowResult(); else Strip();                    // 정비고 ← 조종실 → 증권 (좌우로 밀린다)
                 GUI.enabled = true;
-                if (billOpen) BillWin();                             // 🧾 할부 납부 창 (SweepHudBills.cs)
-
-                if (hireOpen) HireWin();
-                GearOverlay(); GSaveWarning();                                  // 상자 깔기 · 보조 칸 셋 중 하나 (SweepHudGacha.cs)
-                BillFxDraw();                                                    // 🧾 완납 도장 · 6차 우주선
+                if (loanOpen) LoanWin();
+                if (lottoOpen) LottoWin();
             }
-
+            if (!sim.M.won) NewsBanner();
+            if (newsOpen) News();
             RepayOverlay();
-            PayHoldBar();
-            BuyFxDraw();                                                          // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든) · 💸 빚 갚기 연출
-
+            if (sim.Mk != null) { StockFxOverlay(); if (sim.StockOpen) AnchorBox(); }
+            BuyFxDraw();                                               // ✨ 칸 · 부품 · 1면 연출 (어느 화면이든)   // 📈 증권 연출 · 🎙 속보 앵커                                            // 💸 빚 갚기 연출
+            if (!sim.M.won && sim.R.over && !(flow == 2 || flow == 4)) Ticker();          // 출동 중엔 계기판 위라 안 그림 — 속보는 앵커가 읽는다          // 조종실엔 궤도일보 모니터가 있다 — 아래 한 줄과 겹친다
             ActCard();
             GuideBar();
-            BotWatchLabel();                                                   // 🤖 봇 관전 이름표
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
-            DlgDraw();                                                         // 💬 맨 위
-            if (heldEv != EventType.Ignore) ev0.type = heldEv;
             VolumeButton();
+            DlgDraw();                                                         // 💬 맨 위
         }
 
-        // 🧭 안내 띠 — 새 방이 생기거나 처음 들어갈 때 한 번 (사장님 「사면 자연스럽게 이용하게」 09-24)
-        string guideMsg; float guideT; int guideRoom = -1;   // 방 전용 안내는 그 방을 나가면 끝
-        public void Guide(string msg) { guideMsg = msg; guideGear = null; guideT = 6f; guideRoom = -1; OrbitSfx.Play("supply", 0.6f); }
-        GearItem guideGear;   // 결산 밖에서 낸 완납 장비 안내 · 글은 그릴 때 만든다 (언어를 바꿔도 따라감)
-        public float TestGuideT => guideT;   // 에디터 시험용 — 시계가 마우스에 안 빨라지는지
+        SweepRun cardRun; bool cardOk; float cardFlash;
+        // 🧭 안내 띠 — 새 방이 생기거나 처음 들어갈 때 한 번 (09-24 사장님 32번 「사면 자연스럽게 이용하게」)
+        string guideMsg; float guideT;
+        public void Guide(string msg) { guideMsg = msg; guideT = 6f; OrbitSfx.Play("supply", 0.6f); }
+        void GuideOnce(string flag, string msg) { if (sim.M.flags.Contains("g:" + flag)) return; sim.M.flags.Add("g:" + flag); Guide(msg); }
         void GuideBar()
         {
             if (guideT <= 0 || guideMsg == null) return;
-            if (guideRoom >= 0 && (flow != guideRoom || sim.M.careerOpen || !sim.R.over)) { guideT = 0; return; }
-            if (WindowUp) return;
-            guideT -= UiDt;
+            guideT -= Time.unscaledDeltaTime;
             float a = Mathf.Clamp01(guideT / 0.5f) * Mathf.Clamp01((6f - guideT) / 0.25f);
-            var r = flow == 3 && guideRoom != 4 ? new Rect(ox + 14, RefH - 94, 932, 36) : new Rect(vw / 2 - 300, guideRoom == 4 ? 544 : 64, 600, guideRoom == 4 ? 32 : 36);   // 🃏 카드 창은 64 자리에 탭 줄 · 머리 줄엔 위치 · 청구서 — 아래 줄 안내 글 자리로
+            var r = new Rect(vw / 2 - 300, 64, 600, 36);
             GUI.color = new Color(0.06f, 0.08f, 0.05f, 0.94f * a); GUI.DrawTexture(r, white);
             Frame(r, new Color(0.44f, 0.81f, 0.59f, a * (0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6))), 2);
-            GUI.color = new Color(1, 1, 1, a); Lbl(r, Fit("<color=#bff4d0>" + (guideGear != null ? Loc.T("새 장비") + " · " + GName(guideGear) : guideMsg) + "</color>", 14, r.width - 16, center, 10), center);   // 길면 글자를 줄인다
+            GUI.color = new Color(1, 1, 1, a); Lbl(r, "<size=14><color=#bff4d0>" + guideMsg + "</color></size>", center);
             GUI.color = Color.white;
         }
 
         // 🚀 전탄 게이지 — 화면 아래 가운데 (무기 둘부터). 차오르면 빨개지고, 퍼붓는 동안은 빛난다
         public static bool VolleyReq; public bool overVolley;
-        // 🚀 전탄 발사 단추 — 계기판 가운데 아래. 차면 빛나며 기다리고, 우클릭 자리 · 단추는 마지막 커서 자리로 (사장님 「스킬처럼 수동으로」 09-26 · 시안 https://claude.ai/artifact/1hpRaMr1i8S6ABeTV4XSEP)
-        /// <summary>✨ 각성 게이지 — 주포 특화 형태의 각성 칸이 있으면 (전탄 게이지 위 · 없으면 그 자리)</summary>
-        void AwkGaugeDraw()
-        {
-            if (!sim.AwkOwned || sim.R == null) return;
-            float k = Mathf.Clamp01((float)sim.AwkGauge); bool full = k >= 1;
-            var r = new Rect(vw / 2 - 90, sim.VolleyOn ? RefH - 60 : RefH - 36, 180, sim.VolleyOn ? 20 : 30);
-            float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
-            if (full) EdgeGlow(r, new Color(0.75f, 0.55f, 1f), reduceMotion ? 0.55f : 0.35f + 0.4f * p);   // 둥근 빛 대신 사각 테 · 꺾쇠 (11-22)
-            GUI.color = full ? new Color(0.45f, 0.3f, 0.8f) : new Color(0.08f, 0.06f, 0.12f, 0.92f); GUI.DrawTexture(r, white);
-            Frame(r, full ? new Color(0.85f, 0.75f, 1f) : new Color(0.32f, 0.26f, 0.5f), full ? 2 : 1);
-            GUI.color = new Color(0.2f, 0.15f, 0.32f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 5, r.width - 12, 3), white);
-            GUI.color = new Color(0.75f, 0.6f, 1f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 5, (r.width - 12) * k, 3), white); GUI.color = Color.white;   // 줄은 글자 아래로 · 빈 자리도 보이게 (밑줄처럼 안 보이게)
-            Lbl(new Rect(r.x, r.y - 1, r.width, r.height - 4), "<size=12><b><color=" + (full ? "#ffffff>" + Loc.T("각성 · 다음 사격") : "#b9a6e8>" + Loc.T("각성 ").TrimEnd()) + "</color></b></size>", center);   // % 숫자 없음 — 막대가 같은 말을 한다
-        }
+        // 🚀 전탄 발사 단추 — 계기판 가운데 아래. 차면 빛나며 기다리고, 누르거나 Space (09-26 사장님 「스킬처럼 수동으로」 · 시안 https://claude.ai/artifact/1hpRaMr1i8S6ABeTV4XSEP)
         void VolleyGauge()
         {
             overVolley = false;
@@ -234,20 +205,15 @@ namespace SalvageRun.Orbit
             var R = sim.R; bool firing = R.volleyT > 0, ready = sim.VolleyReady;
             float k = firing ? (float)(R.volleyT / 1.1) : Mathf.Clamp01((float)R.volley);
             var r = new Rect(vw / 2 - 90, RefH - 36, 180, 30);
-            overVolley = r.Contains(Mp);
+            overVolley = r.Contains(Event.current.mousePosition);
             float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
-            if (ready) EdgeGlow(r, new Color(1f, 0.6f, 0.25f), reduceMotion ? 0.55f : 0.35f + 0.4f * p);   // 둥근 빛 대신 사각 테 · 꺾쇠 (11-22)
-            if (sim.RevOn || sim.RevWarn)
-            {   // 🪐 태양권 계면 — 압력 반전: 예고 동안 깜빡 · 반전 동안 흰 테 + 「반전 ×1.6」
-                bool on = sim.RevOn; if (on || p > 0.5f) { GUI.color = on ? Color.white : new Color(1f, 0.75f, 0.4f); Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), GUI.color, 2); }
-                GUI.color = Color.white; Lbl(new Rect(r.x, r.y - 22, r.width, 20), on ? Loc.T("<size=12><b><color=#ffffff>반전 · 전탄 ×1.6</color></b></size>") : Loc.T("<size=11><color=#ffc27a>반전 예고</color></size>"), center);
-            }
+            if (ready) { GUI.color = new Color(1f, 0.6f, 0.25f, 0.25f + 0.25f * p); GUI.DrawTexture(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), texDisc); }
             GUI.color = ready ? new Color(0.95f, 0.45f + 0.15f * p, 0.18f) : firing ? new Color(0.35f, 0.28f, 0.14f) : new Color(0.1f, 0.085f, 0.06f, 0.92f); GUI.DrawTexture(r, white);
             Frame(r, ready ? new Color(1f, 0.87f, 0.58f) : new Color(0.35f, 0.29f, 0.17f), ready ? 2 : 1);
             GUI.color = new Color(0.23f, 0.17f, 0.06f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, r.width - 12, 4), white);
             GUI.color = firing ? Color.white : ready ? new Color(1f, 0.96f, 0.84f) : SweepGame.Amber; GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 7, (r.width - 12) * k, 4), white);
             GUI.color = Color.white;
-            string t = firing ? Loc.T("<color=#ffffff>발사 중!</color>") : ready ? Loc.T("<color=#2a1400>전탄 · 클릭</color>") : Loc.T("<color=#8a7a5a>전탄 ").TrimEnd() + "</color>";   // % 숫자 없음
+            string t = firing ? Loc.T("<color=#ffffff>발사 중!</color>") : ready ? Loc.T("<color=#2a1400>전탄 발사 · Space</color>") : Loc.T("<color=#8a7a5a>전탄 ") + Mathf.FloorToInt(k * 100) + "%</color>";
             Lbl(new Rect(r.x, r.y + 2, r.width, 20), "<size=13><b>" + t + "</b></size>", center);
             if (Bt(r, GUIContent.none, GUIStyle.none) && ready) VolleyReq = true;
         }

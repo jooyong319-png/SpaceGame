@@ -5,7 +5,6 @@
 # ⚠️ .ps1은 BOM 없이 저장하면 PowerShell 5.1이 ANSI로 읽어 한글이 깨진다 — 이 파일은 BOM 포함.
 
 $ErrorActionPreference = "Stop"
-try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
 $Editor  = "C:\Program Files\Unity\Hub\Editor\6000.3.22f1\Editor\Unity.exe"
 $Project = Split-Path -Parent $PSScriptRoot
@@ -41,11 +40,6 @@ $proc = Start-Process -FilePath $Editor -PassThru -Wait -NoNewWindow -ArgumentLi
     "-logFile", $Log
 )
 $code = $proc.ExitCode
-# 종료 코드가 빈 값이면 로그의 「return code N」 으로 대신한다 (빈 값을 실패로 오판하지 않게)
-if ($null -eq $code -and (Test-Path $Log)) {
-    $m = Select-String -Path $Log -Pattern 'return code (-?\d+)' | Select-Object -Last 1
-    if ($m) { $code = [int]$m.Matches[0].Groups[1].Value }
-}
 
 $sw.Stop()
 Write-Host ("[*] 종료 코드 {0} · {1:N1}분" -f $code, $sw.Elapsed.TotalMinutes)

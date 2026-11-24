@@ -2,8 +2,7 @@
     "name": "SalvageRun.Editor",
     "rootNamespace": "SalvageRun.EditorTools",
     "references": [
-        "SalvageRun",
-        "Unity.InputSystem"
+        "SalvageRun"
     ],
     "includePlatforms": [
         "Editor"

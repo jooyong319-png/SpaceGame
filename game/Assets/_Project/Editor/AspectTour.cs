@@ -10,7 +10,7 @@ using SalvageRun.Orbit.Sim;
 namespace SalvageRun.EditorTools
 {
     /// <summary>
-    /// 📐 화면 비율 검사 (사장님 「화면 비율에 따라 깨지는 거 있는지」 09-29) — 게임 창 크기를 비율별로 바꿔 가며
+    /// 📐 화면 비율 검사 (09-29 사장님 「화면 비율에 따라 깨지는 거 있는지」) — 게임 창 크기를 비율별로 바꿔 가며
     /// 조종실 · 트리 · 가게 · 출동 · 결산을 찍어 Builds/aspect/ 에 남긴다. 저장(sweep.*)은 돌려놓는다.
     /// 게임 창 크기 바꾸기는 유니티 속 기능(GameViewSizes)을 꺼내 쓴다 — 유니티 판이 바뀌면 이름이 달라질 수 있다.
     /// </summary>
@@ -40,8 +40,6 @@ namespace SalvageRun.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
-        /// <summary>촬영 스크립트용 — 게임 창을 그 크기로 (w = 0 이면 원래 크기로). 반환: 바꾸기 전 번호</summary>
-        public static int SetSize(int w, int h, int restore = -1) { int old = SelectedIndex(); Select(restore >= 0 ? restore : FindOrAdd(w, h)); return old; }
         // ── 게임 창 크기 (유니티 속 기능)
         static Assembly Ed => typeof(Editor).Assembly;
         static object Group()
@@ -85,16 +83,17 @@ namespace SalvageRun.EditorTools
                     case 0: Select(FindOrAdd(Sizes[si].w, Sizes[si].h)); g.hud.lobby = true; Next(); break;
                     case 1: if (Wait(40)) { Shot("0lobby"); Next(); } break;
                     case 2: if (Wait(3)) { g.hud.lobby = false; g.sim.M.careerOpen = false; g.hud.flow = 2; g.sim.S.overdue = false;
-                            foreach (var fl in new[] { "dlg:stock", "dlg:pro", "g:yoon0" }) if (!g.sim.M.flags.Contains(fl)) g.sim.M.flags.Add(fl);   // 첫 대화가 화면을 덮지 않게
-                            Next(); } break;
+                            foreach (var id in new[] { "e_shop", "a_open" }) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = Math.Max(1, g.sim.S.lv[i]); }
+                            foreach (var fl in new[] { "dlg:stock", "dlg:shop", "dlg:pro", "g:yoon0" }) if (!g.sim.M.flags.Contains(fl)) g.sim.M.flags.Add(fl);   // 첫 대화가 화면을 덮지 않게
+                            g.sim.RollShop(); Next(); } break;
                     case 3: if (Wait(40)) { Shot("1cockpit"); PlayerPrefs.SetInt("orbit.screen", 1); g.hud.TestSettings(); step = 15; f0 = Time.frameCount; } break;   // 설정 창(창 모드 줄까지)을 찍고 4로
                     case 15: if (Wait(30)) { Shot("1settings"); g.hud.settingsOpen = false; PlayerPrefs.SetInt("orbit.screen", oldScreen); step = 4; f0 = Time.frameCount; } break;
                     case 4: if (Wait(3)) { g.hud.flow = 3; Next(); } break;
                     case 5: if (Wait(40)) { Shot("2tree"); Next(); } break;
-                    case 6: Next(); break;
-                    case 7: Next(); break;
-                    case 8: Next(); break;                                       // 증권 방 없음 — 사진 없음
-                    case 9: Next(); break;
+                    case 6: if (Wait(3)) { g.hud.flow = 5; Next(); } break;
+                    case 7: if (Wait(40)) { Shot("3shop"); Next(); } break;
+                    case 8: if (Wait(3)) { g.hud.flow = 4; Next(); } break;
+                    case 9: if (Wait(40)) { Shot("3stock"); Next(); } break;
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
                     case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); Next(); } break;
                     case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); g.sim.R.fuel = 0; Next(); } break;

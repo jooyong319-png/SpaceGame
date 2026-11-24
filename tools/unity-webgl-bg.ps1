@@ -14,7 +14,6 @@
 #    Get-Content tools\logs\webgl-status.txt   — 상태 확인
 
 $ErrorActionPreference = "Stop"
-try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
 $Project = Split-Path -Parent $PSScriptRoot
 $LogDir  = Join-Path $Project "tools\logs"

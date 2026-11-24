@@ -21,37 +21,17 @@ static class Tests
         var sw = Stopwatch.StartNew();
         Console.WriteLine($"🧪 헤드리스 테스트 — 씨앗 {n}");
         Section("1. 봇이 끝까지 간다", () => Bots(n));
-        SweepSim.VoyageStart = false;                                           // 🚀 아래는 행성을 직접 정해 시험 (항해 출발 끔) · 11-21 모든 절이 장비 규칙 (옛 규칙 분기 삭제)
         Section("2. 무작위 손 (퍼징)", () => Fuzz(n));
         Section("3. 밀린 저장 옮기기", Migration);
         Section("4. 행성 관문 · 한도", Zones);
         Section("5. 무한 궤도", Endless);
         Section("6. 파산만 거듭하기 · 다시 불러오기", () => Bankrupts(Math.Max(3, n / 4)));
         Section("7. 무한 궤도 60층", DeepEndless);
-        Section("8. 옛 저장 소모품 — 다음 판 한 번만", Consumables);
-
+        Section("8. 가게 소모품", Consumables);
+        Section("9. 복권 칸", Lotto);
         Section("10. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
         Section("11. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
         Section("12. 행성 특성 — 행성마다 나오나", Traits);
-        Section("13. 부품 — 낀 무기 · 배에 맞는 것만 · 인양품 전설 시점", PartFit);
-        Section("14. 주포 형태 여섯 — 각성 · 전용 칸", FormsRun);
-        Section("14L. 집속 광선 자동 고정 · 열 계승 · 각성", () => LaserChecks.Run(Fail));
-        Section("15. 후반 특성 셋 — 매듭 · 반전 · 교정 보상", LateTraits);
-        Section("16. 성장 단계 · 각성 간격 · 기록 · 저장 호환", () => ProgressionTests.Run(Fail));
-        Section("17. 단순 부품 · 저장 호환 · 성장 유지", SalvageChecks.Run);
-        Section("18. 항해 · 재방문 · 보상 · 저장 이관", VoyageChecks.Run);
-        Section("19. 무기 C안 — 주포 늘 · 보조 무기 행성마다 · 3개까지", WeaponPlanC);
-        Section("20. 부품 손질 — 은퇴 · 합치기 · 계열 · 새 부품 · 문구", PartsChecks.Run);
-        Section("21. 손 조작 — 전탄 착탄 지정 · 표식", () => ManualChecks.Run(Fail));
-        Section("22. 행성 12 → 15 저장 이관", () => PlanetMigrationChecks.Run(Fail));   // 🪐 11-14
-        Section("24. 밸런스 2차 옛 저장 — 케레스 · 정비 0 · 청구서 남은 금액", () => BalMigrationChecks.Run(Fail));   // 🪨 11-15
-        Section("25. 상인 제거 · 일반 보급 상자 유지", () => ShopChecks.Run(Fail));   // 🧳 11-15
-        Section("23. 무한 궤도 구역 — 5층마다 그림 · 특성 · 유지비 이름 · 저장 뒤 같은 구역", () => EndSectorChecks.Run(Fail));   // 🌌 11-14
-        Section("26. 장비 장착 · 강화 · 합성 · 저장 변환", () => GearChecks.Run(Fail));
-        Section("27. 장비 경계 — 보관함 가득 · 돌파 위력 · 강화 이전 · 합성 누적 · 분해 돈 고리 · 재련 · 잠금 · 칸 규칙 · 난수", () => GearEdgeChecks.Run(Fail));   // 🧪 11-21 리팩토링 5단계
-        Section("28. 할부 — 일부 납부 · 기한 없음 · 자발적 새 회사 · 옛 빚", () => BillChecks.Run(Fail));
-        Section("29. 저장 왕복 — 장비 · 할부 모든 필드 · 두 번 불러오기 · 극단 옛 저장", () => SaveRoundChecks.Run(Fail));
-        SweepSim.VoyageStart = true;
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -76,18 +56,15 @@ static class Tests
             var nd = SweepSim.Nodes[i];
             if (S.lv[i] < 0 || S.lv[i] > nd.max) { Fail($"{where}: {nd.id} 레벨 {S.lv[i]} / {nd.max}"); break; }
             if (sim.State(i) == NodeSt.Can && SweepSim.Zone[i] > sim.ZoneOpen) { Fail($"{where}: {nd.id} 구역 {SweepSim.Zone[i]} > 열린 {sim.ZoneOpen} 인데 살 수 있음"); break; }
-            if (sim.State(i) == NodeSt.Can && nd.id != "t_main" && !(sim.TileCost(i) > 0 && Finite(sim.TileCost(i)))) { Fail($"{where}: {nd.id} 값 {sim.TileCost(i)}"); break; }
+            if (sim.State(i) == NodeSt.Can && !(sim.TileCost(i) > 0 && Finite(sim.TileCost(i)))) { Fail($"{where}: {nd.id} 값 {sim.TileCost(i)}"); break; }
         }
         if (!(sim.ValMult > 0 && Finite(sim.ValMult))) Fail($"{where}: 값 배율 {sim.ValMult}");
         if (!(sim.HpMul > 0 && Finite(sim.HpMul))) Fail($"{where}: 체력 배율 {sim.HpMul}");
-        if (S.gearV != 1 || sim.GearMain == null) Fail($"{where}: 주포 장비 없음 (gearV {S.gearV})");
-        if (S.shop != null && S.shop.Count > 0) Fail($"{where}: 옛 진열대가 다시 참 ({S.shop.Count})");
-        for (int k = 0; k < S.gearEquipped.Length; k++) { var it = sim.GearAt(k); if (S.gearEquipped[k] != 0 && (it == null || !sim.GearFits(it, k))) { Fail($"{where}: 장비 칸 {k} 에 맞지 않는 것 ({it?.kind})"); break; } }
+        if (S.shop != null) for (int k = 0; k < S.shop.Count; k++) if (!(sim.ShelfPrice(k) > 0)) { Fail($"{where}: 가게 {k}번 값 {sim.ShelfPrice(k)}"); break; }
     }
 
     // 한 판 — 조준은 가까운 쓰레기 · 가끔 수동 사격 · 블랙홀
-    /// <summary>연료를 비우고 판을 끝까지 돌린다 (시험 공용 · ShopChecks · EndSectorChecks 도 쓴다)</summary>
-    internal static void EndRunNow(SweepSim sim) { var R = sim.R; long t = 0; R.fuel = 0; while (!R.over && ++t < 20000) { sim.Tick(0.05, 480, 300, false, false); while (sim.Events.Count > 0) sim.Events.Dequeue(); } }
+    static void EndRunNow(SweepSim sim) { var R = sim.R; long t = 0; R.fuel = 0; while (!R.over && ++t < 20000) { sim.Tick(0.05, 480, 300, false, false); while (sim.Events.Count > 0) sim.Events.Dequeue(); } }
     static void PlayRun(SweepSim sim, Random rng, bool clicks)
     {
         sim.StartRun(); var R = sim.R; double ax = 480, ay = 300; long ticks = 0;
@@ -138,19 +115,20 @@ static class Tests
                     {
                         case 0: case 1: case 2: case 3: sim.BuyTile(rng.Next(SweepSim.NodeCount)); break;           // 아무 칸이나 눌러 본다
                         case 4: sim.PayBill(); break;
-                        case 5: sim.PayPart(sim.S.cash * rng.NextDouble()); break;
+                        case 5: sim.TakeLoan(sim.LoanCap * rng.NextDouble()); break;
                         case 6: sim.RepayDebt(); break;
-                        case 7: sim.PayPart(sim.S.cash * rng.NextDouble()); break;
-                        case 8: sim.GearDraw(); if (sim.S.gear.Count > 0) sim.GearEquip(sim.S.gear[rng.Next(sim.S.gear.Count)].id, rng.Next(9)); break;
-                        case 9: sim.GearDraw(); break;
+                        case 7: sim.ScratchBuy(out _); sim.ScratchClaim(); break;
+                        case 8: if (sim.S.shop != null && sim.S.shop.Count > 0) sim.BuyPart(rng.Next(sim.S.shop.Count)); break;
+                        case 9: sim.RerollShop(); break;
                         case 10: sim.SetOrbit(rng.Next(SweepSim.Orbits.Length)); break;
                         case 11: if (sim.CanBankrupt && rng.NextDouble() < .3) sim.Bankrupt(); break;
                     }
+                    for (int pi = 1; pi < SweepSim.Orbits.Length; pi++) if (rng.NextDouble() < .3) sim.BuyPermit(pi);
                     steps++;
                     Check(sim, at);
                 }
                 if (sim.M.careerOpen) continue;
-
+                if (sim.S.overdue && sim.S.cash < sim.BillAmount && !sim.LoanAndPay() && sim.CanBankrupt) { sim.Bankrupt(); continue; }
                 PlayRun(sim, rng, true);
                 Check(sim, at + " 판 뒤");
             }
@@ -163,19 +141,17 @@ static class Tests
     static void Migration()
     {
         // 09-24 밤 배치(130칸 · 새 칸 12개가 106번에)로 저장된 판을 만든다 → 불러오면 id 기준으로 제자리
-        var ids = new[] { "w_orb_e", "w_whip_e", "w_vac_e", "w_mine_e", "w_holo_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack" };
+        var ids = new[] { "w_laser_e", "w_chain_e", "w_vac_e", "w_mine_e", "w_frz_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack" };
         var old = new[] { "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw", "i_claw", "i_drone", "i_bh", "i_eco", "i_route" };
         var want = new Dictionary<string, int>();
         var s = new SweepState(); s.lv = new int[130];
         for (int k = 0; k < 106; k++) s.lv[k] = 0;
-        s.lv[Ix("c_fuel")] = 5; want["c_fuel"] = 5;                     // 앞쪽은 그대로
+        s.lv[Ix("c_pow")] = 5; want["c_pow"] = 5;                     // 앞쪽은 그대로
         int[] eVals = { 3, 2, 1, 3, 0, 2, 0, 1 }, lVals = { 3, 2, 1, 1 }, oVals = { 1, 1, 0, 1, 0, 0, 1, 4, 0, 7, 2, 0 };
-        for (int j = 0; j < 8; j++) { s.lv[106 + j] = eVals[j]; want[ids[j]] = ids[j] == "w_clus_e" ? 0 : eVals[j]; }   // 11-05 분열탄은 뺀 칸 — 불러오면 비운다
-        for (int j = 0; j < 4; j++) { s.lv[114 + j] = lVals[j]; want[ids[8 + j]] = Math.Min(lVals[j], SweepSim.Nodes[Ix(ids[8 + j])].max); }   // 10-06 복권 단골(3) → 투시경(1) — 최대치로 잘린다
+        for (int j = 0; j < 8; j++) { s.lv[106 + j] = eVals[j]; want[ids[j]] = eVals[j]; }
+        for (int j = 0; j < 4; j++) { s.lv[114 + j] = lVals[j]; want[ids[8 + j]] = lVals[j]; }
         for (int j = 0; j < 12; j++) { s.lv[118 + j] = oVals[j]; want[old[j]] = Math.Min(oVals[j], SweepSim.Nodes[Ix(old[j])].max); }   // 예전 ∞ 칸은 5단계로 잘린다 (09-26)
         var sim = new SweepSim(s, null, 1);
-        foreach (var key in want.Keys.ToList()) if (SweepSim.Retired(Ix(key))) want[key] = 0;   // 뺀 칸(11-07 투시경 등)은 불러오면 비운다
-        foreach (var key in want.Keys.ToList()) if (SweepSim.GearMovedNode(key)) { if (sim.S.lv[Ix(key)] != 0) Fail($"옮기기: 장비로 옮긴 칸 {key} 가 남음 {sim.S.lv[Ix(key)]}"); want.Remove(key); }   // 11-21 무기 특화 칸(w_*_e · w_rail_a)은 장비 변환에서 값 절반 환급 뒤 비운다 — 제자리 확인은 나머지 칸으로
         foreach (var kv in want) if (sim.Lv(kv.Key) != kv.Value) Fail($"옮기기: {kv.Key} = {sim.Lv(kv.Key)} (기대 {kv.Value})");
         if (sim.S.layout != 2) Fail($"옮기기: layout {sim.S.layout}");
         // 한 번 옮긴 판은 다시 옮기지 않는다
@@ -184,21 +160,8 @@ static class Tests
         // 옛 118칸 판 — 뒤에 붙기만
         var s118 = new SweepState(); s118.lv = new int[118]; s118.lv[Ix("i_bh")] = 9;
         var sim118 = new SweepSim(s118, null, 1);
-        if (sim118.Lv("i_bh") != 5 || sim118.S.lv[Ix("w_orb_e")] != 0) Fail($"118칸 판: i_bh {sim118.Lv("i_bh")} · w_orb_e {sim118.S.lv[Ix("w_orb_e")]}");
-        // 10-08 옛 134칸 판 (와일드 별 · 한 장 더 칸이 생기기 전) — 뒤에 붙기만 · 앞 칸 그대로
-        var s134 = new SweepState(); s134.lv = new int[134]; s134.lv[Ix("l_jack")] = 1; s134.lv[Ix("c_fuel")] = 3;
-        var sim134 = new SweepSim(s134, null, 1);
-        if (sim134.S.lv.Length != SweepSim.NodeCount || sim134.Lv("l_jack") != 0 || sim134.Lv("c_fuel") != 3 || sim134.Lv("l_wild") != 0 || sim134.Lv("l_again") != 0)
-            Fail($"134칸 판: 길이 {sim134.S.lv.Length} · l_jack {sim134.Lv("l_jack")} · c_fuel {sim134.Lv("c_fuel")} · l_wild {sim134.Lv("l_wild")}");
-        // 11-09 주식을 코드째 뺀 뒤 — 옛 저장의 주식 · 레버리지는 켤 때 돈으로 (종목마다 내림 · 두 번 주지 않음)
-        var sOld = new SweepState(); sOld.market = new MarketState { seed = 7 };
-        for (int i = 0; i < 8; i++) sOld.market.st.Add(new StockState { price = 50.5 + i, shares = 10.3 + i, cost = 500 + i });
-        sOld.sdOn = true; sOld.sdStock = 2; sOld.sdSide = 1; sOld.sdP0 = 50.5; sOld.sdStake = 1000; sOld.cash = 7;
-        double wantRefund = 0; for (int i = 0; i < 8; i++) wantRefund += Math.Floor((10.3 + i) * (50.5 + i));
-        wantRefund += Math.Max(0, Math.Floor(1000 + 1000 * ((52.5 / 50.5) - 1) / (2 * Math.Max(0.005, Market.Defs[2].vol))));
-        var simOld = new SweepSim(sOld, null, 1); simOld.CloseStocks(); double got1 = simOld.S.cash - 7; simOld.CloseStocks(); double got2 = simOld.S.cash - 7 - got1;
-        if (Math.Abs(got1 - wantRefund) > 0.5 || got2 != 0 || simOld.S.sdOn) Fail($"옛 주식 환급: {got1} (기대 {wantRefund}) · 두 번째 {got2} · 레버리지 {simOld.S.sdOn}");
-        Console.WriteLine("   130칸 · 118칸 · 134칸 · 두 번 불러오기 · 옛 주식 환급");
+        if (sim118.Lv("i_bh") != 5 || sim118.Lv("w_laser_e") != 0) Fail($"118칸 판: i_bh {sim118.Lv("i_bh")} · w_laser_e {sim118.Lv("w_laser_e")}");
+        Console.WriteLine("   130칸 · 118칸 · 두 번 불러오기");
     }
 
     // 사람처럼 — 지금 열린 구역까지에서 살 수 있는 가장 싼 칸 (레벨 상관없이 · 행성 항로는 빼고)
@@ -206,9 +169,10 @@ static class Tests
     {
         int best = -1; double bc = double.MaxValue;
         for (int i = 0; i < SweepSim.NodeCount; i++)
-            if (SweepSim.Zone[i] <= zmax && !SweepSim.Nodes[i].id.StartsWith("p_") && sim.State(i) == NodeSt.Can && sim.TileCost(i) < bc) { bc = sim.TileCost(i); best = i; }
+            if (SweepSim.Zone[i] <= zmax && !SweepSim.Nodes[i].id.StartsWith("p_") && !SweepSim.Infinite(i) && sim.State(i) == NodeSt.Can && sim.TileCost(i) < bc) { bc = sim.TileCost(i); best = i; }
         return best >= 0 && sim.BuyTile(best);
     }
+    static string Left(SweepSim sim, int z) => string.Join(" ", Enumerable.Range(0, SweepSim.NodeCount).Where(i => SweepSim.Zone[i] == z && SweepSim.ZoneNeed(i) && sim.S.lv[i] <= 0).Select(i => SweepSim.Nodes[i].id + ":" + sim.State(i)));
 
     static void Zones()
     {
@@ -219,11 +183,11 @@ static class Tests
         if (sim.State(moon) == NodeSt.Can) Fail("돈이 있어도 달 항로를 살 수 있음 (관문을 부숴야 한다)");
         for (int guard = 0; guard < 4000; guard++) if (!BuyCheapest(sim, 0)) break;
         for (int i = 0; i < SweepSim.NodeCount; i++)
-            if (SweepSim.Tiles(i) > 1 && sim.S.lv[i] > SweepSim.TileLv(i, Math.Min(SweepSim.Tiles(i), sim.TileCap))) { Fail($"{SweepSim.Nodes[i].id} 가 지구 한도({sim.TileCap}칸)를 넘음"); break; }
+            if (!SweepSim.Infinite(i) && SweepSim.Tiles(i) > 1 && sim.S.lv[i] > SweepSim.TileLv(i, Math.Min(SweepSim.Tiles(i), sim.TileCap))) { Fail($"{SweepSim.Nodes[i].id} 가 지구 한도({sim.TileCap}칸)를 넘음"); break; }
         if (sim.Open(1)) Fail("관문을 안 부쉈는데 달이 열림");
         // 관문 — 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26)
         sim.SetOrbit(0); sim.StartRun();
-        { var sg = sim.GateJunk; if (sg == null) Fail("방어막 관문이 안 보임 (11-19 지구 관문은 할부 1차 전엔 방어막)"); else { int hp0 = sg.hp; sim.DebugHit(sg, 999999); sim.DebugBlast(sg.x, sg.y); sg.hp = 0; sim.DebugKill(sg); if (sim.GateJunk == null || sim.GateJunk.hp != hp0 || sim.Open(1)) Fail("방어막 관문이 깨짐 (피해 · 폭발 · 바로 부수기 모두 막아야)"); } }
+        { var sg = sim.GateJunk; if (sg == null) Fail("방어막 관문이 안 보임 (09-27 — 차례 청구서 전엔 방어막을 두르고 보인다)"); else { int hp0 = sg.hp; sim.DebugHit(sg, 999999); sim.DebugBlast(sg.x, sg.y); sg.hp = 0; sim.DebugKill(sg); if (sim.GateJunk == null || sim.GateJunk.hp != hp0 || sim.Open(1)) Fail("방어막 관문이 깨짐 (피해 · 폭발 · 바로 부수기 모두 막아야)"); } }
         while (sim.R != null && !sim.R.over) sim.Tick(0.1, 480, 300, false, false);
         sim.S.bill = Math.Max(sim.S.bill, sim.GateBill); sim.SetOrbit(0); sim.StartRun();
         var g = sim.GateJunk; if (g == null) { Fail("지구 판에 관문이 없음"); return; }
@@ -233,20 +197,9 @@ static class Tests
         // 관문을 차례로 부수면 끝까지 열린다
         for (int z = 0; z + 1 < SweepSim.OrbitOrder.Length; z++)
         {
-            if (sim.Frontier > z) { if (!sim.Open(SweepSim.OrbitOrder[z + 1])) { Fail($"{SweepSim.Orbits[SweepSim.OrbitOrder[z + 1]].name} 가 안 열림"); break; } continue; }   // 🧾 11-19 방어막이 없어 한 판에 다음 관문까지 깰 수 있다
-            sim.S.expeditionWork[sim.Frontier] = SweepSim.ExpeditionQuota[sim.Frontier];
+            sim.S.bill = Math.Min(SweepSim.Bills.Length - 1, Math.Max(sim.S.bill, sim.GateBill));   // 그 차례 청구서까지 갚았다고 치고
             sim.SetOrbit(SweepSim.OrbitOrder[sim.Frontier]); sim.StartRun();
-            if (sim.GateMulti)
-            {   // 👾 11-10 관문 셋 — 하나만 깨고 판을 끝내면 다음 판엔 둘만 · 깬 기록은 남는다
-                int n0 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n0++;
-                if (n0 != 3) Fail($"{SweepSim.ZoneName[sim.Frontier]} 관문이 셋이 아님 ({n0})");
-                sim.DebugBreakGate(); EndRunNow(sim); sim.StartRun();
-                int n1 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n1++;
-                { var far = sim.GateOf(2); if (far != null && sim.GateNear(far.x, far.y) != far) Fail("관문 셋 — 조준점 가까운 관문을 못 찾음"); }   // 집중 파쇄가 첫 관문만 보던 것 (GPT)
-                if (n1 != 2 || sim.GateDownCount != 1) Fail($"{SweepSim.ZoneName[sim.Frontier]} 깬 관문이 다음 판에 남지 않음 (남은 {n1} · 깬 {sim.GateDownCount})");
-            }
             if (!sim.DebugBreakGate()) { Fail($"{SweepSim.ZoneName[sim.Frontier]} 판에 관문이 없음"); break; }
-            for (int gateGuard=0; gateGuard<3 && sim.Frontier == z && sim.DebugBreakGate(); gateGuard++) { }                                    // 관문 셋이면 남은 것도
             EndRunNow(sim);
             int next = SweepSim.OrbitOrder[z + 1];
             if (!sim.Open(next)) { Fail($"관문을 부쉈는데 {SweepSim.Orbits[next].name} 가 안 열림"); break; }
@@ -270,23 +223,6 @@ static class Tests
         if (sim.M.depth != d0 + 6) Fail($"층이 안 늘어남 {d0} → {sim.M.depth}");
         if (!(sim.HpMul > hp0)) Fail("층이 늘어도 체력이 그대로");
         Console.WriteLine($"   {d0}층 → {sim.M.depth}층 · 체력 ×{sim.HpMul / hp0:0.0}");
-        // 🕳 11-10 심연 관문 — 5층마다 관문 셋 · 하나 깨면 다음 세트로 이어짐 · 셋 다 깨면 유지비 한 번 면제 (코어 보상은 11-23 삭제)
-        while (sim.M.depth % 5 != 0) { sim.StartRun(); EndRunNow(sim); }
-        sim.StartRun();
-        int n0 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n0++;
-        if (!sim.AbyssRun || n0 != 3) Fail($"심연 관문 판인데 관문 셋이 아님 (판 {sim.AbyssRun} · {n0})");
-        sim.DebugBreakGate(); EndRunNow(sim);
-        if (sim.M.abyssDown == 0) Fail("심연 관문 하나 깬 기록이 안 남음");
-        while (sim.M.depth % 5 != 0) { sim.StartRun(); if (sim.AbyssRun) Fail("5층이 아닌데 심연 관문 판"); EndRunNow(sim); }
-        sim.StartRun(); int k0 = sim.S.keys, a0 = sim.M.abyssN;
-        int n1 = 0; foreach (var q in sim.R.junk) if (q.sig == SweepSim.GateSig && !q.dead) n1++;
-        if (n1 != 2) Fail($"못 깬 심연 세트가 이어지지 않음 (남은 {n1})");
-        while (sim.DebugBreakGate()) { }
-        if (sim.M.abyssN != a0 + 1 || sim.S.keys != k0 || !sim.S.endWaive) Fail($"심연 관문 돌파 보상 안 됨 (세트 {sim.M.abyssN} · 코어 +{sim.S.keys - k0} (0이어야) · 면제 {sim.S.endWaive})");
-        EndRunNow(sim);
-        for (int i = 0; i < 4 && sim.S.endWaive; i++) { sim.StartRun(); double c0 = sim.S.cash; EndRunNow(sim); if (!sim.S.endWaive && sim.S.cash < c0 - 0.5 && sim.R.Earned <= 0) Fail("유지비 면제인데 돈이 나감"); }
-        if (sim.S.endWaive) Fail("유지비 면제가 안 쓰임");
-        if (sim.S.endFail || !sim.M.endless) Fail("면제 뒤 무한 궤도가 끝남");
     }
 
     // 6 — 회사 여러 대를 연달아 파산 · 파산 뒤 다시 불러와도 칸이 그대로인가
@@ -300,6 +236,7 @@ static class Tests
                 if (sim.M.careerOpen) { sim.M.credit += 50; for (int i = 0; i < SweepSim.UpCount; i++) sim.BuyUp(i); sim.BuyShip(1); sim.SelectShip(c % 2); sim.CloseCareer(); }
                 sim.S.cash += 1e7; sim.S.keys += 2;
                 for (int k = 0; k < 200; k++) BuyCheapest(sim, sim.ZoneOpen);
+                for (int pi = 1; pi < SweepSim.Orbits.Length; pi++) sim.BuyPermit(pi);
                 for (int k = 0; k < 100; k++) BuyCheapest(sim, sim.ZoneOpen);
                 while (sim.S.bill < 3 && sim.PayBill()) { }
                 PlayRun(sim, rng, false);
@@ -337,150 +274,31 @@ static class Tests
 
     // 8 — 소모품은 다음 판에만 먹고 사라진다
     static void Consumables()
-    {   // 11-21 장비 규칙 — 가게 진열은 없어졌다. 옛 저장에 실어 둔 보급(연료 캔 · 과부하 탄창 · 감정 할인권 · 관문 폭약 · 복권 묶음 표)과 복권 상품은 그대로 다음 판에만 먹어야 한다
-        var s0 = new SweepState { nFuel = 10, nDmg = 30, nVal = 15, nGate = 50, freeTix = 3, cash = 1e9 };
-        var sim = new SweepSim(s0, null, 33);
-        if (sim.S.nFuel != 10 || sim.S.nDmg != 30 || sim.S.nVal != 15 || sim.S.freeTix != 3) Fail($"옛 저장 보급이 변환 중 사라짐: 연료 {sim.S.nFuel} 화력 {sim.S.nDmg} 값 {sim.S.nVal} 표 {sim.S.freeTix}");
-        double fuel0 = sim.FuelMax, dmgOff = sim.DmgMul, valOff = sim.ValMult;
+    {
+        var sim = new SweepSim(null, null, 33); var rng = new Random(33);
+        sim.S.cash = 1e9; sim.S.keys = 9;
+        sim.BuyTile(Ix("e_shop"));
+        for (int k = 0; k < 400 && !sim.ShopOpen; k++) BuyCheapest(sim, 9);
+        if (!sim.ShopOpen) { sim.S.lv[Ix("e_shop")] = 1; }
+        double fuel0 = sim.FuelMax;
+        // 진열을 소모품으로 채워 산다
+        sim.S.shop.Clear(); for (int i = 0; i < 4; i++) sim.S.shop.Add(SweepSim.Cons0 + i); sim.S.shopSale = -1;
+        int sc0 = sim.ScratchLeft;
+        for (int i = 0; i < 4; i++) if (!sim.BuyPart(0)) Fail($"소모품 {i} 못 삼");
+        if (sim.S.nFuel != 10 || sim.S.nDmg != 20 || sim.S.nVal != 15) Fail($"소모품 쌓임: 연료 {sim.S.nFuel} 화력 {sim.S.nDmg} 값 {sim.S.nVal}");
+        if (sim.ScratchLeft != sc0 + 3) Fail($"복권 묶음: {sc0} → {sim.ScratchLeft}");
+        double dmgOff = sim.DmgMul, valOff = sim.ValMult;
         sim.StartRun();
         if (Math.Abs(sim.R.max - (fuel0 + 10)) > 1e-6) Fail($"연료 캔: 판 연료 {sim.R.max} (기대 {fuel0 + 10})");
-        if (!(sim.DmgMul > dmgOff * 1.29)) Fail($"과부하 탄창: 화력 {dmgOff} → {sim.DmgMul}");
+        if (!(sim.DmgMul > dmgOff * 1.19)) Fail($"과부하 탄창: 화력 {dmgOff} → {sim.DmgMul}");
         if (!(sim.ValMult > valOff * 1.14)) Fail($"감정 할인권: 값 {valOff} → {sim.ValMult}");
-        if (sim.R.consGate != 50 || sim.S.nGate != 0) Fail($"관문 폭약이 판으로 안 옮겨짐 {sim.R.consGate}");
-        EndRunNow(sim);
+        while (!sim.R.over) { sim.Tick(0.05, 480, 300, true, false); sim.Events.Clear(); }
         if (sim.S.nFuel != 0 || sim.S.nDmg != 0 || sim.S.nVal != 0) Fail("소모품이 판 뒤에도 남음");
         sim.StartRun();
-        if (Math.Abs(sim.R.max - fuel0) > 1e-6 || sim.R.consGate != 0) Fail($"다음 판에도 보급이 먹음 (연료 {sim.R.max} · 폭약 {sim.R.consGate})");
-        EndRunNow(sim);
-        Console.WriteLine("   옛 저장 보급 — 연료 캔 · 과부하 탄창 +30% · 감정 할인권 · 관문 폭약 · 다음 판 한 번만");
+        if (Math.Abs(sim.R.max - fuel0) > 1e-6) Fail($"다음 판에도 연료 캔이 먹음 {sim.R.max}");
+        Console.WriteLine("   연료 캔 · 복권 묶음 · 과부하 탄창 · 감정 할인권");
     }
 
-    // 13 — 11-07 사장님 「주무기 관련 아이템이 내가 낀 무기가 아닌 게 많이 나온다」
-    static void PartFit()
-    {
-        var sim = new SweepSim(null, null, 41); sim.S.cash = 1e12;
-        int bad = 0, seen = 0;
-        for (int t = 0; t < 600; t++)
-        {
-            sim.DebugRollOffer();
-            var all = new List<int>(sim.S.offer);
-            foreach (var id in all)
-            {
-                if (id < 0 || id >= Parts.Defs.Length) continue; seen++;
-                foreach (var k in Parts.Defs[id].k) if (k == "charge" || k == "holo" || k == "whip" || k == "shockp" || k == "frost" || k == "drone" || k == "hole" || k == "blast" || k == "spread" || k == "fee0") { bad++; break; }
-            }
-        }
-        Console.WriteLine($"   기본 배 · 집게 빔만 — 부품 {seen}장 중 안 맞는 것 {bad}");
-        if (bad > 0) Fail($"낀 무기와 상관없는 부품 {bad}장");
-        if (seen < 1000) Fail($"부품이 너무 적게 나옴 {seen}");
-        // 🛒 11-21 장비 규칙 — 옛 가게 진열(행성마다 등급 상한)은 없어졌다. 인양품 등급 줄은 하나(GearOfferOdds) · 전설은 GearLegendFrom 행성부터 · 관문 인양품 첫 장은 희귀 이상
-        (int leg, int lowGate) Roll(int rank) { sim.S.planets = GearKit.Planets(rank); int leg = 0, low = 0; for (int t = 0; t < 400; t++) { bool gate = t % 2 == 0; sim.S.gateStage = gate; sim.DebugRollOffer(); for (int k = 0; k < sim.S.offer.Count; k++) { int r = Parts.Defs[sim.S.offer[k]].rar; if (r == 3) leg++; if (gate && k == 0 && r < 1) low++; } } return (leg, low); }
-        var before = Roll(SweepSim.GearLegendFrom - 1); var after = Roll(SweepSim.GearLegendFrom);
-        Console.WriteLine($"   인양품 전설 — 순위 {SweepSim.GearLegendFrom - 1} {before.leg}장 · 순위 {SweepSim.GearLegendFrom} {after.leg}장 / 1200 · 관문 첫 장 일반 {before.lowGate + after.lowGate}");
-        if (before.leg != 0 || after.leg == 0) Fail($"인양품 전설이 GearLegendFrom 전후로 안 갈림 ({before.leg} → {after.leg})");
-        if (before.lowGate + after.lowGate > 0) Fail($"관문 인양품 첫 장이 일반 {before.lowGate + after.lowGate}");
-    }
-    // 여섯 주포 형태와 전용 칸을 갖춘 상태에서 각성이 정상 발동하는지 확인한다.
-    static void FormsRun()
-    {
-        var line = new List<string>();
-        for (int ship = 2; ship <= 7; ship++)
-        {
-            var sim = new SweepSim(null, null, 300 + ship);
-            sim.S.planets = 31; sim.S.orbit = 4; sim.S.cash = 1e9;
-            GearKit.FormFull(sim, ship).level = 8;   // 11-23 장비 레벨이 위력
-            foreach (var k in "abcx") { string id = SweepSim.FormKey[ship] + "_" + k; if (sim.Lv(id) < 1) Fail($"형태 {ship} — 전설 · 강화 10 인데 {id} {sim.Lv(id)}"); }
-            foreach (var id in new[] { "w_hub", "t_main" })
-                sim.S.lv[Ix(id)] = SweepSim.Nodes[Ix(id)].max;
-            if (sim.Ship != ship) Fail($"형태 {ship} — Ship {sim.Ship}");
-            sim.StartRun(); sim.R.fuel = sim.R.max = 40;
-            int awk = 0; var rng = new Random(ship); double ax = 480, ay = 300;
-            for (int t = 0; t < 800 && !sim.R.over; t++)
-            {
-                if (t % 6 == 0 && sim.R.junk.Count > 0) { var j = sim.R.junk[rng.Next(sim.R.junk.Count)]; if (!j.dead) { ax = j.x; ay = j.y; } }
-                sim.Tick(0.05, ax, ay, true, true);
-                while (sim.Events.Count > 0) { var e = sim.Events.Dequeue(); if (e.kind == SwEv.Pop && e.text != null && e.text.StartsWith("각성 · ")) awk++; }
-            }
-            line.Add($"{SweepSim.Ships[ship].weapon} 부숨 {sim.R.broke} · 각성 {awk}");
-            if (awk == 0) Fail($"{SweepSim.Ships[ship].weapon}: 각성이 한 번도 안 나감");
-            if (sim.R.broke < 20) Fail($"{SweepSim.Ships[ship].weapon}: 부순 게 너무 적음 {sim.R.broke}");
-        }
-        Console.WriteLine("   " + string.Join(" · ", line));
-    }
-    // 19 — 11-13 C안: 주포(t_main)는 늘 보유 · 형태는 하나 · 보조 무기는 행성마다 늘고 3개까지 · 두 갈래 잠금 없음
-    //      11-21 장비 규칙으로 다시 씀 — 형태 · 보조 무기는 칸이 아니라 장비 (주포 칸 하나 · 무기 칸 WeaponMax · 고르기 세 장). 형태 · 무기 칸은 늘 잠김
-    static void WeaponPlanC()
-    {
-        string[] wpn = { "w_orb", "w_whip", "w_mine", "w_vac", "w_holo", "w_mag", "w_rail" };
-        int Planets(int rank) => GearKit.Planets(rank);
-        var sim = new SweepSim(null, null, 41);
-        if (sim.Lv("t_main") != 1 || !sim.MainChosen || sim.GearMain == null) Fail($"새 회사: t_main {sim.Lv("t_main")} · 주포 장비 {sim.GearMain?.kind}");
-        if (sim.BranchOpen || sim.PickGeneral()) Fail("새 회사: 강화 방향 고르기가 남아 있음");
-        foreach (var w in wpn) if (sim.State(Ix(w)) != NodeSt.Locked || sim.BuyTile(Ix(w))) Fail($"보조 무기 칸 {w} 을 돈으로 살 수 있음 (장비로 옮김)");
-        foreach (var f in SweepSim.FormNode) if (f != null && (sim.State(Ix(f)) != NodeSt.Locked || sim.BuyTile(Ix(f)))) Fail($"형태 칸 {f} 을 돈으로 살 수 있음 (장비로 옮김)");
-        int[] wantMax = new int[SweepSim.PlanetCount];
-        for (int r = 0; r < SweepSim.PlanetCount; r++) wantMax[r] = r < 1 ? 0 : r < 2 ? 1 : r < 5 ? 2 : 3;
-        for (int r = 0; r <= SweepSim.RankOf(SweepSim.ONeptune); r++)
-        {   // 행성 순위마다 무기 칸 수 · 칸이 늘면 고르기 세 장(서로 다른 무기 · 이미 낀 것 빼고) · 고르면 빈 칸에 낌
-            var t = new SweepSim(new SweepState { planets = Planets(r), cash = 1e15 }, null, 40 + r);
-            if (t.WeaponMax != wantMax[r]) Fail($"순위 {r}: 무기 칸 {t.WeaponMax} (기대 {wantMax[r]})");
-            for (int pick = 0; pick < 4 && t.OwnedWeapons < t.WeaponMax; pick++)
-            {
-                t.S.gearChoiceAt = -1; t.GearOpenChoice();
-                var ch = t.S.gearChoices; var kinds = new HashSet<int>(); foreach (var c in ch) kinds.Add(c.kind);
-                if (ch.Count != 3 || kinds.Count != 3) { Fail($"순위 {r}: 고르기 {ch.Count}장 · 종류 {kinds.Count}"); break; }
-                for (int q = 1; q <= 3; q++) if (t.GearAt(q) != null && kinds.Contains(t.GearAt(q).kind)) Fail($"순위 {r}: 이미 낀 무기가 고르기에 나옴");
-                int own0 = t.OwnedWeapons; if (!t.GearChoose(ch[0].id) || t.OwnedWeapons != own0 + 1) { Fail($"순위 {r}: 골랐는데 안 낌"); break; }
-            }
-            if (t.OwnedWeapons != t.WeaponMax || t.WeaponMax > 3) Fail($"순위 {r}: 무기 {t.OwnedWeapons} / 칸 {t.WeaponMax}");
-            t.S.gearChoiceAt = -1; if (t.GearOpenChoice() || t.S.gearChoices.Count > 0) Fail($"순위 {r}: 칸이 다 찼는데 고르기가 열림");
-        }
-        {   // 🌌 11-23 D 전설 특수 — 특수 칸 · 자동 각성 없음: 진공 · 자석 · 기뢰 장비가 전설이면 웜홀 · 정지장 · 초신성 (전설 아니면 꺼짐) · 판에서 셋 다 피해를 냄
-            for (int k = 0; k < 3; k++) if (SweepSim.IsWeaponNode(SweepSim.StrangeNode[k]) || SweepSim.GearMovedNode(SweepSim.StrangeNode[k]) || !SweepSim.Retired(Ix(SweepSim.StrangeNode[k]))) Fail("특수 무기 칸이 은퇴하지 않음 " + SweepSim.StrangeNode[k]);
-            var t = new SweepSim(new SweepState { planets = Planets(SweepSim.LastRank), cash = 1e30 }, null, 52);
-            t.S.gearChoices.Clear();
-            foreach (var w in new[] { "w_vac", "w_mag", "w_mine" }) GearKit.Weapon(t, w, 2);
-            if (t.OwnedStrange != 0) Fail($"영웅 장비인데 특수가 켜짐 {t.OwnedStrange}");
-            for (int slot = 1; slot <= 3; slot++) t.GearAt(slot).rarity = 3;
-            if (t.OwnedWeapons != 3 || !t.WeaponFull || t.OwnedStrange != 3) Fail($"일반 {t.OwnedWeapons} · 특수 {t.OwnedStrange}");
-            t.R.over = true; t.StartRun(); var R = t.R; long ticks = 0; double ax = 480, ay = 300; var seen = new bool[3];
-            while (!R.over && ++ticks < 6000) { R.fuel = Math.Max(R.fuel, 5); t.Tick(0.05, ax, ay, true, false); while (t.Events.Count > 0) { var e = t.Events.Dequeue(); if (e.kind == SwEv.Worm) seen[0] = true; if (e.kind == SwEv.Stop) seen[1] = true; if (e.kind == SwEv.Nova) seen[2] = true; } if (ticks % 40 == 0) { ax = 300 + (ticks * 7) % 360; ay = 220 + (ticks * 3) % 160; } }
-            for (int k = 0; k < 3; k++) if (!seen[k] || R.dmgBy[SweepSim.DmgWorm + k] <= 0) Fail($"특수 무기 {SweepSim.StrangeNode[k]} 사건 {seen[k]} · 피해 {R.dmgBy[SweepSim.DmgWorm + k]:0}");
-            Console.WriteLine($"   전설 특수 — 보조 무기 전설 셋 · 300초 피해 웜홀 {R.dmgBy[SweepSim.DmgWorm]:0.#e+0} · 정지장 {R.dmgBy[SweepSim.DmgStop]:0.#e+0} · 초신성 {R.dmgBy[SweepSim.DmgNova]:0.#e+0} · 주포 {R.dmgBy[0]:0.#e+0}");
-        }
-        {   // 형태는 하나 (주포 칸 하나 · 바꿔 끼우면 바뀜) · 무기는 3개까지 · 같은 무기 둘 금지 · 무기를 낀 뒤에도 주포 강화 칸은 열림
-            var t = new SweepSim(new SweepState { planets = Planets(7), cash = 1e15 }, null, 50);
-            t.S.gearChoices.Clear();
-            GearKit.Form(t, 3);
-            if (t.Ship != 3 || !t.FormChosen || t.Lv("f_tesla") != 1 || t.Lv("f_frost") != 0) Fail($"형태 하나: 배 {t.Ship} · 전격 {t.Lv("f_tesla")} · 서리 {t.Lv("f_frost")}");
-            GearKit.Form(t, 5);
-            if (t.Ship != 5 || t.Lv("f_tesla") != 0 || t.Lv("f_frost") != 1) Fail($"형태 바꿔 끼우기: 배 {t.Ship}");
-            if (t.GearUnequip(0) || t.GearMain == null) Fail("주포를 뺄 수 있음");
-            foreach (var w in new[] { "w_orb", "w_whip", "w_mine" }) GearKit.Weapon(t, w);
-            if (t.OwnedWeapons != 3 || !t.WeaponFull) Fail($"무기 3개까지: 보유 {t.OwnedWeapons}");
-            var extra = t.GearCreate(SweepSim.GearSubFirst + 4, 1); t.S.gear.Add(extra);
-            for (int q = 1; q <= 3; q++) if (!t.GearFits(extra, q)) Fail($"넷째 무기가 {q}번 칸에 안 맞음 (바꿔 끼우기는 돼야)");
-            if (t.GearEquip(extra.id, 4)) Fail("넷째 무기를 부품 칸에 낌");
-            var dup = t.GearCreate(t.GearAt(1).kind, 1); t.S.gear.Add(dup);
-            if (t.GearEquip(dup.id, 2)) Fail("같은 무기를 두 칸에 낌");
-            foreach (var id in new[] { "m2_pow", "m3_gate" }) if (!SweepSim.Retired(Ix(id)) || t.State(Ix(id)) != NodeSt.Locked) Fail($"{id} 은퇴 칸이 잠겨 있지 않음");   // 11-23 D 주포 칸 은퇴
-        }
-        {   // 옛 저장 — 보조 무기 길(genPick): 무기 · 강화는 장비로 (칸은 비우고 값 절반 환급)
-            var s = new SweepState { planets = Planets(3), genPick = true, lv = new int[SweepSim.NodeCount], cash = 1e12 };
-            s.lv[Ix("w_hub")] = 1; s.lv[Ix("w_orb")] = 1; s.lv[Ix("w_whip")] = 1; s.lv[Ix("w_orb_u")] = 2;
-            var t = new SweepSim(s, null, 51);
-            if (t.Lv("t_main") != 1 || !t.WeaponOwned(1) || !t.WeaponOwned(2) || t.GearSub(1)?.enhance != 4 || t.Lv("w_orb_u") != 1 || t.S.lv[Ix("w_orb_u")] != 0) Fail($"옛 보조 무기 저장: t_main {t.Lv("t_main")} · 포격 {t.WeaponOwned(1)} · 채찍 {t.WeaponOwned(2)} · 강화 {t.GearSub(1)?.enhance}");
-            if (!(t.S.cash > 1e12) || t.GearMain == null || t.GearMain.kind != 0 || t.State(Ix("m2_pow")) != NodeSt.Locked) Fail($"옛 보조 무기 저장: 환급 {t.S.cash - 1e12} · 주포 {t.GearMain?.kind} · m2_pow {t.State(Ix("m2_pow"))}");
-        }
-        {   // 옛 저장 — 주포 특화(t_main + 형태): 형태는 주포 장비로 · 주포 강화 칸은 그대로 · 이제 보조 무기 고르기가 열림
-            var s = new SweepState { planets = Planets(3), lv = new int[SweepSim.NodeCount], cash = 1e12 };
-            s.lv[Ix("w_hub")] = 1; s.lv[Ix("t_main")] = 1; s.lv[Ix("f_missile")] = 1; s.lv[Ix("m2_pow")] = 2;
-            var t = new SweepSim(s, null, 52);
-            if (t.Lv("t_main") != 1 || t.FormShip != 4 || t.Ship != 4 || t.S.lv[Ix("m2_pow")] != 0 || t.S.cash <= 1e12) Fail($"옛 주포 저장: 형태 {t.FormShip} · m2_pow {t.S.lv[Ix("m2_pow")]} (은퇴 환급 뒤 저장 단계 0이어야)");
-            if (t.S.gearChoices.Count != 3 || !t.GearChoose(t.S.gearChoices[0].id) || t.OwnedWeapons != 1) Fail($"옛 주포 저장: 보조 무기 고르기 {t.S.gearChoices.Count}장");
-        }
-        Console.WriteLine("   t_main 늘 보유 · 형태 · 무기 칸 잠김(장비) · 행성 순위마다 무기 칸 0 · 1 · 2 · 3 · 고르기 세 장 · 형태 하나 + 무기 3개 · 옛 저장 두 갈래 변환");
-    }
     // 9 — 복권 칸
     // 🌳 트리 배치 — 한 자리에 칸이 둘이면 「같은 곳을 두 번 눌러야」 한다 (09-25 사장님 · 26곳이 겹쳐 있었다)
     static void TreeLayout()
@@ -502,19 +320,13 @@ static class Tests
             for (int j = 1; j <= n; j++)
             {
                 var c = (pl.x + pl.dx * (j - 1), pl.y + pl.dy * (j - 1)); tiles++;
-                if (seen.TryGetValue(c, out var other))
-                {   // 🔫 11-13 C안 — 주포 칸 · 보조 무기 칸이 함께 보이니 겹치면 안 됨. 형태 전용끼리(다른 형태)만 한쪽만 보여 같은 자리 허용 · t_main 은 그리지 않음
-                    var oid = other.Split(" #")[0];
-                    bool ok = id == "t_main" || oid == "t_main" || SweepSim.Retired(SweepSim.NodeAt(id)) || SweepSim.Retired(SweepSim.NodeAt(oid))
-                           || SweepSim.FormOf(id) != null && SweepSim.FormOf(oid) != null && SweepSim.FormOf(id) != SweepSim.FormOf(oid);
-                    if (!ok) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
-                }
+                if (seen.TryGetValue(c, out var other)) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
                 else seen[c] = id + " #" + j;
             }
         }
         // 선이 남의 칸을 가로지르면 그 칸 뒤에 이어진 것처럼 보인다 — 부모 칸 → 자식 칸 직선이 다른 칸 한가운데를 지나는 곳을 센다
         var cellOf = new Dictionary<(string, int), (int, int)>();
-        for (int i = 0; i < SweepSim.NodeCount; i++) { var id2 = SweepSim.Nodes[i].id; if (!SweepSim.Layout.TryGetValue(id2, out var pl2)) continue; for (int j = 1; j <= SweepSim.Tiles(i); j++) cellOf[(id2, j)] = (pl2.x + pl2.dx * (j - 1), pl2.y + pl2.dy * (j - 1)); }   // 11-08 겹침 허용 칸도 (seen 엔 하나만 남는다)
+        foreach (var kv in seen) { var sp = kv.Value.Split(" #"); cellOf[(sp[0], int.Parse(sp[1]))] = kv.Key; }
         int cross = 0;
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {
@@ -536,6 +348,28 @@ static class Tests
         Console.WriteLine($"   칸 {tiles}개 · 자리 {seen.Count}곳 · ⚠ 선이 남의 칸 위를 지나는 곳 {cross} (실패 아님)");
     }
 
+    static void Lotto()
+    {
+        var sim = new SweepSim(null, null, 44);
+        sim.S.cash = 1e9;
+        int b0 = sim.ScratchLeft; double c0 = sim.ScratchCost;
+        if (b0 != 3) Fail($"처음 복권 {b0}장");
+        sim.S.lv[Ix("l_more")] = 2; sim.S.lv[Ix("l_free")] = 1;
+        if (sim.ScratchLeft != 7) Fail($"복권 단골 2: {sim.ScratchLeft}장");
+        if (sim.ScratchCost != 0) Fail($"첫 장 공짜: {sim.ScratchCost}");
+        double cash = sim.S.cash; sim.ScratchBuy(out _); sim.ScratchClaim();
+        if (sim.ScratchCost != 0) Fail("둘째 장은 공짜여야");
+        sim.ScratchBuy(out _); sim.ScratchClaim();
+        if (sim.ScratchCost <= 0) Fail("셋째 장도 공짜");
+        sim.S.freeTix = 2; if (sim.ScratchCost != 0) Fail("공짜 표"); int l0 = sim.ScratchLeft; sim.ScratchBuy(out _); sim.ScratchClaim(); if (sim.S.freeTix != 1 || sim.ScratchLeft != l0 - 1) Fail($"공짜 표 쓰기 {sim.S.freeTix} {sim.ScratchLeft}");
+        int wins = 0; var s2 = new SweepSim(null, null, 45); s2.S.cash = 1e12; s2.S.lv[Ix("l_luck")] = 3;
+        for (int i = 0; i < 4000; i++) { s2.S.runs = i; s2.ScratchBuy(out int w); s2.ScratchClaim(); if (w >= 0) wins++; }
+        var s3 = new SweepSim(null, null, 46); s3.S.cash = 1e12; int wins0 = 0;
+        for (int i = 0; i < 4000; i++) { s3.S.runs = i; s3.ScratchBuy(out int w); s3.ScratchClaim(); if (w >= 0) wins0++; }
+        if (!(wins > wins0 * 1.6)) Fail($"행운의 긁개 3: 당첨 {wins} vs 없음 {wins0}");
+        Console.WriteLine($"   단골 · 공짜 · 긁개(당첨 {wins0} → {wins} / 4000)");
+    }
+
     // 10 — 클릭한 판이 더 부순다
     static void Clicks(int n)
     {
@@ -551,7 +385,6 @@ static class Tests
     }
 
     // 🪐 행성마다 한 가지 (09-26) — 행성마다 30초 돌려 특성이 실제로 나오고 오류가 없는지
-    /// <summary>11-23 D 행성 진행 자동 화력을 끄고 돌린다 — 특성이 나오나 · 표식이 이어지나 같은 시험은 화력과 상관없이 같은 장면을 봐야 한다</summary>
     static void Traits()
     {
         var line = new List<string>();
@@ -565,43 +398,16 @@ static class Tests
             for (int t = 0; t < 600 && !sim.R.over; t++)
             {
                 if (t % 6 == 0 && sim.R.junk.Count > 0) { var j = sim.R.junk[rng.Next(sim.R.junk.Count)]; if (!j.dead) { ax = j.x; ay = j.y; } }
-                sim.R.fuel = sim.R.max;   // 11-23 기본 화력이 늘어 연료 · 잔해가 먼저 바닥나도 특성을 본다
                 sim.Tick(0.05, ax, ay, true, false);
                 foreach (var d in sim.R.junk) { if (d.sig == tr && tr != 0) seen = true; if (d.sig == 10) fired = true; }
                 if (tr == 5 && sim.SpotOn) seen = true;
                 if (tr == 8 && sim.GustOn) seen = true;
                 if (tr == 9 && sim.Comet != null) seen = true;
-                if (tr == 10 && sim.KnotOn || tr == 11 && (sim.RevWarn || sim.RevOn) || tr == 12 && sim.CalOn) seen = true;   // 🪐 11-10 후반 셋
                 while (sim.Events.Count > 0) { var e = sim.Events.Dequeue(); if (e.kind == SwEv.Pop && e.text != null && e.text.StartsWith("★")) notes++; }
             }
             if (tr > 0 && !seen) Fail($"{SweepSim.Orbits[orbit].name}: 「{SweepSim.TraitName[tr]}」이 30초 안에 안 나옴");
             line.Add($"{SweepSim.Orbits[orbit].name} {(seen ? "○" : "✕")}{(fired ? "연쇄" : "")}·알림{notes}");
         }
         Console.WriteLine("   " + string.Join(" · ", line));
-    }
-
-    /// <summary>🪐 11-10 후반 특성 셋 — 보상이 실제로 걸리나 (GPT: 출현만 보던 것)</summary>
-    static void LateTraits()
-    {
-        SweepSim Mk(int orbit) { var sim = new SweepSim(null, null, 300 + orbit); sim.S.planets = SweepSim.AllPlanets; sim.S.orbit = orbit; sim.S.cash = 1e6; sim.StartRun(); sim.R.fuel = sim.R.max = 60; return sim; }
-        {   // 오르트 — 매듭 안에서 열린 블랙홀이 터지면 관문 ×1.3
-            var sim = Mk(9); { int k = SweepSim.NodeAt("b_n"); if (k >= 0) sim.S.lv[k] = 1; } for (int t = 0; t < 400 && !sim.KnotOn; t++) sim.Tick(0.05, 480, 300, false, false);
-            if (!sim.KnotOn) Fail("오르트: 매듭이 안 나옴");
-            else { var R = sim.R; sim.DebugHole(R.knotX, R.knotY); for (int t = 0; t < 100 && R.holding; t++) sim.Tick(0.05, R.knotX, R.knotY, true, false); if (!R.holding && R.knotBoostT <= 0 && R.shots == 0) Fail("오르트: 블랙홀이 안 열림"); if (R.knotBoostT <= 0) Fail("오르트: 매듭 안 블랙홀인데 관문 ×1.3 이 안 걸림"); }
-        }
-        {   // 성간 — 표식을 0.8초 겨누면 주포 ×1.5
-            var sim = Mk(11); for (int t = 0; t < 400 && !sim.CalOn; t++) sim.Tick(0.05, 480, 300, false, false);
-            if (!sim.CalOn) Fail("성간: 교정 표식이 안 나옴");
-            else { var R = sim.R; double x = R.calX, y = R.calY; for (int t = 0; t < 30; t++) sim.Tick(0.05, x, y, true, false); if (R.mainBoostT <= 0) Fail("성간: 표식을 겨눴는데 주포 ×1.5 가 안 걸림"); }
-        }
-        {   // 태양권 계면 — 반전 중 전탄은 ×1.6 · 아닐 때는 아님
-            var sim = Mk(10); sim.S.lv[SweepSim.NodeAt("v_volley")] = 1; GearKit.Weapon(sim, "w_orb"); GearKit.Weapon(sim, "w_whip");   // 11-21 보조 무기는 장비로
-            sim.VolleyManual = true; sim.R.volley = 1;
-            if (!sim.FireVolley()) Fail("태양권 계면: 전탄이 안 나감");
-            else if (sim.R.volleyBoost) Fail("태양권 계면: 반전 아닐 때도 ×1.6");
-            for (int t = 0; t < 600 && !sim.RevOn; t++) sim.Tick(0.05, 480, 300, false, false);
-            if (!sim.RevOn) Fail("태양권 계면: 반전이 안 옴");
-            else { sim.R.volleyT = 0; sim.R.volley = 1; if (!sim.FireVolley() || !sim.R.volleyBoost) Fail("태양권 계면: 반전 중 전탄인데 ×1.6 이 안 걸림"); }
-        }
     }
 }

@@ -1,17 +1,17 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🕹 조종실 — 선체 그림 · 명판 · 조종대
+    // 🕹 조종실 — 선체 그림 · 명판 · 조종대 (09-28 나눔)
     public partial class SweepHud
     {
         // ───────────────────────────────── 조종실 — 판과 판 사이의 집. 출동은 여기서만
         // 시안(cockpit.html 1600×1000)을 960×600 으로 — 사다리꼴 창 · 양옆 선체 판 · 아래 조종대
         static readonly Vector2[] WinPoly = { new Vector2(198, 42), new Vector2(762, 42), new Vector2(834, 336), new Vector2(126, 336) };
-        static Texture2D hullTex, launchTex; GUIStyle bigC;
+        static Texture2D hullTex;
         static bool InQuad(Vector2[] q, float x, float y)
         {
             bool inside = false;
@@ -57,13 +57,10 @@ namespace SalvageRun.Orbit
             const int W = 960, H = 600;
             hullTex = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[W * H];
-            Color32 bg = t.bg, plate = t.plate, rim = t.rim, edge = t.edge;   // 🎨 배 테마
+            Color32 bg = t.bg, plate = t.plate, rim = t.rim, edge = t.edge;   // 🎨 배 테마 (09-26)
             Vector2[] outer = Grow(WinPoly, t.rimW), inner = Grow(WinPoly, 1.4f);
             var leftPlate = new[] { new Vector2(0, 0), new Vector2(198, 42), new Vector2(126, 336), new Vector2(0, 384) };
             var rightPlate = new[] { new Vector2(W, 0), new Vector2(762, 42), new Vector2(834, 336), new Vector2(W, 384) };
-            // 🖼 도트 실내(픽셀랩) — 벽 · 배관 · 램프 · 조종대. 창 · 창틀은 위 코드 그대로(배 테마 유지)
-            var art = Resources.Load<Texture2D>("cockpit/hull_bg");
-            Color32[] ap = art != null && art.isReadable && art.width == W && art.height == H ? art.GetPixels32() : null;
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
@@ -72,7 +69,6 @@ namespace SalvageRun.Orbit
                     if (InQuad(WinPoly, fx, fy)) c = new Color32(0, 0, 0, 0);
                     else if (InQuad(inner, fx, fy)) c = edge;
                     else if (InQuad(outer, fx, fy)) c = t.deco == 1 ? (((int)(fx + fy) / 8) % 2 == 0 ? new Color32(255, 204, 31, 255) : rim) : t.deco == 2 ? Rope(fx, fy, rim) : t.deco == 3 ? Mil(fx, fy, rim, outer) : t.deco == 4 ? Chevron(fx, fy, rim) : t.deco == 5 ? Frost(fx, fy, rim) : t.deco == 6 ? Stripe(fx, fy, rim) : rim;   // 창틀 무늬 — 산탄선 경고 줄무늬 · 작살선 밧줄
-                    else if (ap != null && ap[(H - 1 - y) * W + x].a > 0) c = ap[(H - 1 - y) * W + x];   // 투명한 곳(조종대)은 아래 코드 그림
                     else if (fy > 336 && (fy > 384 || InQuad(new[] { new Vector2(0, 384), new Vector2(126, 336), new Vector2(834, 336), new Vector2(W, 384) }, fx, fy) || fy >= 384))
                     {
                         float k = Mathf.InverseLerp(336, H, fy);   // 조종대 — 위가 밝고 아래로 어두워진다
@@ -86,6 +82,19 @@ namespace SalvageRun.Orbit
         }
 
         // 계기판 — 테두리(베젤) · 제목줄 · 안쪽 어두운 화면
+        Color PlateCol => Th.plateCol; Color Bezel => Th.bezel; Color ScreenCol => Th.screen;   // 🎨 배 테마
+        bool Plate(Rect r, string cap, string right, Color hot, bool clickable)
+        {
+            bool hover = clickable && r.Contains(Event.current.mousePosition);
+            GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 5, r.width, r.height), white);
+            GUI.color = PlateCol; GUI.DrawTexture(r, white); GUI.color = Color.white;
+            Frame(r, hover ? hot : Bezel, hover ? 2.5f : 2f);
+            Lbl(new Rect(r.x + 10, r.y + 6 - 3, r.width - 20, 22), "<size=11><color=#8a9bb3>" + cap + "</color></size>", label);
+            if (!string.IsNullOrEmpty(right)) Lbl(new Rect(r.x + 10, r.y + 6 - 3, r.width - 20, 22), "<size=11>" + right + "</size>", cost);
+            return clickable && Bt(r, GUIContent.none, GUIStyle.none);
+        }
+        Rect Scr(Rect r, float top, float h) { var sr = new Rect(r.x + 8, r.y + top, r.width - 16, h); GUI.color = ScreenCol; GUI.DrawTexture(sr, white); GUI.color = Color.white; return sr; }
+        string Led(Color c) => "<color=#" + ColorUtility.ToHtmlStringRGB(c) + ">●</color> ";
 
         void Cockpit()
         {
@@ -93,79 +102,62 @@ namespace SalvageRun.Orbit
             if (hullTex == null || hullShip != sim.Ship) { hullShip = sim.Ship; BuildHull(Th); }
             // 선체 — 가운데 960 밖(넓은 화면)은 바탕색
             GUI.color = (Color)Th.bg; GUI.DrawTexture(new Rect(0, 0, ox + 1, RefH), white); GUI.DrawTexture(new Rect(ox + 959, 0, vw - ox - 959, RefH), white); GUI.color = Color.white;
-            if (Cy0 > 0.5f) { GUI.DrawTextureWithTexCoords(new Rect(ox, 0, 960, Cy0 + 1), hullTex, new Rect(0, 599f / 600, 1, 1f / 600)); GUI.DrawTextureWithTexCoords(new Rect(ox, Cy0 + 599, 960, RefH - Cy0 - 599), hullTex, new Rect(0, 0, 1, 1f / 600)); }   // 📐 600 그림 위아래 빈 띠 = 그림 맨 윗줄 · 맨 아랫줄을 늘여 잇는다
-            var ckM = PushY(Cy0);                                             // 📐 조종실 전체를 세로 가운데로 (11-22)
             GUI.DrawTexture(new Rect(ox, 0, 960, 600), hullTex);
             GUI.color = Th.rivet;                                             // 리벳
-            for (int i = 0; i <= 12; i++) GUI.DrawTexture(new Rect(Mathf.Round(ox + 198 + 564 * i / 12f - 1.5f), 30, 3, 3), white);   // 리벳 = 3px 네모 도트 (번진 원 대신 11-22)
-            for (int i = 0; i <= 18; i++) { float x = 36 + i * 49; GUI.DrawTexture(new Rect(Mathf.Round(ox + x - 1.5f), 365 + (x < 126 || x > 834 ? 12 : 0), 3, 3), white); }
+            for (int i = 0; i <= 12; i++) GUI.DrawTexture(new Rect(ox + 198 + 564 * i / 12f - 2, 30, 4, 4), texDisc);
+            for (int i = 0; i <= 18; i++) { float x = 36 + i * 49; GUI.DrawTexture(new Rect(ox + x - 2, 365 + (x < 126 || x > 834 ? 12 : 0), 4, 4), texDisc); }
             GUI.color = Color.white;
-            CockDeco();                                                       // 🎨 배 테마는 창으로만 — 창틀 무늬(BuildHull) · 창 위 장식
+            CockDeco();                                                       // 🎨 배 테마는 창으로만 — 창틀 무늬(BuildHull) · 창 위 장식 (09-26)
 
             // 위 — 돈 (창 위 가운데)
             big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
-            { var cs = bigC ?? (bigC = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter }); string nv = KNum.Fmt(shown); float nw = cs.CalcSize(new GUIContent(nv)).x, x0 = ox + 480 - (nw + 24) / 2; OrbIco(x0, 8); Lbl(new Rect(x0 + 24, 0, nw + 4, 34), nv, cs); }   // 꼴은 한 번만 만든다
+            Lbl(new Rect(ox + 330, 2, 300, 28), Loc.T("<size=13><color=#8a9bb3>돈</color></size>  ") + KNum.Fmt(shown), new GUIStyle(big) { alignment = TextAnchor.MiddleCenter });
             big.fontSize = 20;
-            CreditScreen = new Vector2((ox + 480) * scale, Screen.height - (16 + Cy0 + oy) * scale);   // 화면 좌표(아래가 0) — 위쪽 돈 자리
+            CreditScreen = new Vector2((ox + 480) * scale, Screen.height - (16 + oy) * scale);   // 화면 좌표(아래가 0) — 위쪽 돈 자리 (예전엔 위아래가 뒤집혀 아래로 갔다)
             // 창 안 — 납부 완료 알림
             if (paidT > 0 && paidBill > 0)
             {
                 var pb = SweepSim.Bills[paidBill - 1];
-                // 청구서 판(~ox+295)과 항로 판(ox+665~) 사이 받침 위로 (위 가운데는 잔해 위라 안 읽힌다)
-                title.fontSize = 24; string pt1 = Fit(Loc.T("<color=#ffdf95>납부 완료</color> · ") + pb.t, 24, 340, title, 14);
-                title.fontSize = 16; string pt2 = Fit(pb.perk, 16, 340, title, 10);
-                float pw = Mathf.Min(360, Mathf.Max(title.CalcSize(new GUIContent(pt1)).x, title.CalcSize(new GUIContent(pt2)).x) + 32);
-                var pr = new Rect(ox + 480 - pw / 2, 170, pw, 62);
-                float pa = Mathf.Clamp01(paidT / 0.4f); bool paEn = GUI.enabled; GUI.enabled = true;   // 보상 창이 뜨기 전 입력 잠금 중에도 글자는 밝게 · 사라질 땐 바탕과 글자가 같이 빠진다
-                GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.86f * pa); GUI.DrawTexture(pr, white); Frame(pr, new Color(1f, 0.87f, 0.58f, 0.6f * pa), 1); GUI.color = new Color(1, 1, 1, pa);
-                title.fontSize = 24; Lbl(new Rect(pr.x, pr.y + 4, pr.width, 32), pt1, title);
-                title.fontSize = 16; Lbl(new Rect(pr.x, pr.y + 36, pr.width, 22), pt2, title);
-                GUI.color = Color.white; GUI.enabled = paEn;
+                title.fontSize = 24; Lbl(new Rect(ox + 200, 60, 560, 32), Loc.T("<color=#ffdf95>납부 완료</color> · ") + pb.t, title);
+                title.fontSize = 16; Lbl(new Rect(ox + 200, 92, 560, 24), pb.perk, title);
             }
 
+            bool due = S.overdue && !M.cleanReady;
+            // ① 청구서 — 조종대 위 홀로그램 (09-24 C안)
+            HoloBill(due);
 
-            // ① 청구서 — 조종대 위 홀로그램
-            HoloBill();
-
-            // ② 출동 보고 — 초록 브라운관 · ④ 회사 명판 — 황동판 (사장님 BBA 09-24)
+            // ② 출동 보고 — 초록 브라운관 · ③ 궤도일보 — LED 전광판 · ④ 회사 명판 — 황동판 (09-24 사장님 BBA)
             CrtReport(new Rect(ox + 12, 34, 158, 120));
+            LedNews(new Rect(ox + 769, 36, 176, 150));
+            BrassPlate(new Rect(ox + 769, 192, 176, 52));
+            MyStockBoard();                                             // 📈 내 주식 시세판
+            FrontPick();                                                // ★ 1면 조작
 
-
-            // ⑤ ‹ 정비고 › — 화면 옆 탭 (누르면 옆 방으로 슥)
-            int canN = CanBuyCount();   // 살 수 있는 칸을 전부 센다 (무기 · 항로 · 연료 칸 포함)
-            if (NavTab(false, Loc.T("정비고"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
-            HintMark(new Rect(Mathf.Max(0, ox - 46), 170, 42, 260), Hint.Hangar);   // ✦ 할 것 하나만 (SweepHudHint.cs)
-
+            // ⑤ ‹ 정비고로 · 증권 하러 가기 › — 화면 양옆 탭 (누르면 옆 방으로 슥)
+            int canN = 0; for (int b = 0; b < 4; b++) canN += CanCount(b);
+            if (sim.ShopOpen) { if (NavTab(false, Loc.T("부품 가게"), canN > 0 ? Loc.T("<color=#f2c14e>정비 ") + canN + Loc.T("칸</color>") : "", SweepGame.Amber)) GoFlow(5); }   // 한 칸씩 — 정비고 ‹ 가게 ‹ 조종실 › 증권 (09-25 사장님: 곧장 정비고로 가니 이상하다)
+            else if (NavTab(false, Loc.T("정비고로"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
+            if (NavTab(true, Loc.T("증권 하러 가기"), sim.StockOpen ? "" : Loc.T("<color=#5f6878>잠김</color>"), new Color(0.62f, 0.94f, 0.75f))) GoFlow(4);
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();
-
 
             // ⑦ 출동 버튼 (가운데 아래) — 받침 위에 둥근 누름 버튼, 윗면에 「출동」
             {
                 float cxm = ox + 480, fy0 = 458, fw = 150, fh = 62, side = 16;
                 var hit = new Rect(cxm - fw / 2, fy0, fw, fh + side);
-                bool hover = paidT < 2.4f && hit.Contains(Mp);   // 납부 직후 0.6초는 안 눌리니 눌리는 그림도 없다
+                bool hover = !due && hit.Contains(Event.current.mousePosition);
                 bool press = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
                 float dip = press ? 10 : 0;                                   // 누르면 몸통이 받침 속으로
-                Color face = hover ? Th.btnHover : Th.btnFace;
-                Color wall = Th.btnWall;
-                // 단추 둘레 꺾쇠 — 지금 누를 하나일 때만 천천히 깜빡 · 올려 두면 잠깐 밝다 (11-23 할 것 하나만)
-                float glowA = (HintNow == Hint.Launch ? HintA() : 0) + (hover ? 0.3f : 0);   // 꺾쇠는 글자 다음에 그림 (아래)
+                float glow = due ? 0 : 0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f);
+                Color face = due ? new Color(0.32f, 0.3f, 0.28f) : hover ? Th.btnHover : Th.btnFace;
+                Color wall = due ? new Color(0.18f, 0.17f, 0.16f) : Th.btnWall;
+                // 빛 번짐
+                GUI.color = new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, due ? 0 : 0.10f + 0.10f * glow + (hover ? 0.08f : 0)); GUI.DrawTexture(new Rect(cxm - 120, fy0 - 26, 240, 150), texDisc);
                 // 받침 (어두운 테 + 그림자)
-                ResTex(ref launchTex, "cockpit/launch_base");
-                if (launchTex != null)
-                {   // 🖼 픽셀랩 도트 받침 — 리벳 · 붉은 등 · 경고 줄 (홀로그램 투사기와 같은 화풍)
-                    float bw = 192, bh = bw * launchTex.height / launchTex.width;
-                    GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cxm - bw * 0.52f, fy0 + side + fh / 2 - bh * 0.4f, bw * 1.04f, bh * 0.95f), texDisc);
-                    GUI.color = Color.white; GUI.DrawTexture(new Rect(cxm - bw / 2, fy0 + side + fh / 2 - bh * 0.49f, bw, bh), launchTex);
-                }
-                else
-                {
-                    GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cxm - 92, fy0 + 24, 184, 76), texDisc);
-                    GUI.color = new Color(0.1f, 0.13f, 0.18f); GUI.DrawTexture(new Rect(cxm - 88, fy0 + 16, 176, 76), texDisc);
-                    GUI.color = new Color(0.17f, 0.22f, 0.3f); GUI.DrawTexture(new Rect(cxm - 84, fy0 + 14, 168, 72), texDisc);
-                }
+                GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cxm - 92, fy0 + 24, 184, 76), texDisc);
+                GUI.color = new Color(0.1f, 0.13f, 0.18f); GUI.DrawTexture(new Rect(cxm - 88, fy0 + 16, 176, 76), texDisc);
+                GUI.color = new Color(0.17f, 0.22f, 0.3f); GUI.DrawTexture(new Rect(cxm - 84, fy0 + 14, 168, 72), texDisc);
                 GUI.color = new Color(0.05f, 0.07f, 0.1f); GUI.DrawTexture(new Rect(cxm - fw / 2 - 4, fy0 + side + 2, fw + 8, fh + 4), texDisc);
                 // 몸통 옆면
                 float fy = fy0 + dip, sh = side - dip * 0.8f;
@@ -173,37 +165,22 @@ namespace SalvageRun.Orbit
                 GUI.DrawTexture(new Rect(cxm - fw / 2, fy + fh / 2, fw, sh), white);
                 // 윗면 + 반사
                 GUI.color = face; GUI.DrawTexture(new Rect(cxm - fw / 2, fy, fw, fh), texDisc);
-                GUI.color = new Color(1, 1, 1, 0.22f); GUI.DrawTexture(new Rect(cxm - fw * 0.32f, fy + 6, fw * 0.5f, fh * 0.32f), texDisc);
+                GUI.color = new Color(1, 1, 1, due ? 0.05f : 0.22f); GUI.DrawTexture(new Rect(cxm - fw * 0.32f, fy + 6, fw * 0.5f, fh * 0.32f), texDisc);
                 GUI.color = Color.white;
                 // 윗면 글자
-                string word = M.cleanReady ? Loc.T("청산") : Loc.T("출동");
-                Lbl(new Rect(cxm - fw / 2, fy + 2, fw, fh - 4), "<size=" + 28 + "><b><color=" + Th.btnInk + ">" + word + "</color></b></size>", center);
-                if (glowA > 0)
-                {   // 단추 둘레 꺾쇠 두 겹이 숨 쉼 (받침 그림을 테로 가로지르지 않게 꺾쇠만)
-                    var gr = new Rect(cxm - fw / 2 - 12, fy0 - 8, fw + 24, fh + side + 12);
-                    Brackets(gr, new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, Mathf.Min(1, glowA)), 12, 2);
-                    Brackets(new Rect(gr.x - 5, gr.y - 5, gr.width + 10, gr.height + 10), new Color(Th.btnGlow.r, Th.btnGlow.g, Th.btnGlow.b, glowA * 0.45f), 8, 1);
-                }
-
+                string word = due ? Loc.T("납부일") : M.cleanReady ? Loc.T("청산") : Loc.T("출동");
+                Lbl(new Rect(cxm - fw / 2, fy + 2, fw, fh - 4), "<size=" + (due ? 20 : 28) + "><b><color=" + (due ? "#6a655e" : Th.btnInk) + ">" + word + "</color></b></size>", center);
                 if (Bt(hit, GUIContent.none, GUIStyle.none) && paidT < 2.4f) Go();
             }
 
-            // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속
-            if (sim.CanBankrupt) BankruptGlass(new Rect(ox + 480 - 75 - 96, 404, 70, 78));
+            // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속 (09-24 사장님)
+            BankruptGlass(new Rect(ox + 480 - 75 - 96, 404, 70, 78));
+            // 🎟 복권 — 분홍 홀로그램 (출동 버튼 오른쪽)
+            LottoHolo();
             // 아래 한 줄
-            if (sim.S.runs < 3 && sim.M.company <= 1)   // 안내 줄은 처음 세 판 · 납부일만 · 안 보일 땐 글을 만들지도 않는다
-            {
-                string tip = Loc.T("Space 길게 · 할부 납부 · 창밖 · 지금 내 궤도 · 궤도 확장 ") + Mathf.RoundToInt((float)(sim.Widen - 1) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
-                Lbl(new Rect(ox + 170, 567, 620, 29), Fit(tip, 12, 616, center, 10), center);
-            }
-            GUI.matrix = ckM;
+            string tip = due ? "<color=" + (dueNag > 0 ? "#ff9b8f" : "#b8a89a") + Loc.T(">납부일 — 왼쪽 홀로그램 청구서: 납부 · 대출 · 또는 파산</color>") : Loc.T("Space = 출동 · 창밖 = 지금 내 궤도 · 궤도 넓히기 ") + Mathf.RoundToInt((float)(sim.Widen - 1) * 100) + Loc.T("% · 한 판 ") + Mathf.RoundToInt((float)sim.FuelMax) + Loc.T("초");
+            if (due || sim.S.runs < 3 && sim.M.company <= 1) Lbl(new Rect(ox + 200, 570 - 3, 560, 26), "<size=12>" + tip + "</size>", center);   // 안내 줄은 처음 세 판 · 납부일만 (정돈 13)
         }
 
-    
-        // 💳 대출증 — 회사마다 쌓인다 (사장님 「대출 받으면 조종석 창문 왼쪽 위에 대출증이 하나씩 붙게」 11-07)
-        static Texture2D orbTex;
-        /// <summary>🪙 오르브 아이콘 — 금액 앞 「오르브」 글자 대신 (PixelLab)</summary>
-        void OrbIco(float x, float y, float s = 16) { ResTex(ref orbTex, "cockpit/orb", true); if (orbTex != null) { float d = s * 0.4f, b = s + d; var c = GUI.color; GUI.color = new Color(1, 1, 1, c.a); GUI.DrawTexture(new Rect(x - d, y - d / 2, b, b), orbTex); GUI.color = c; } }   // 오른쪽 끝을 맞춘 채 1.4배 (사장님 「더 크게」 11-07)
-
-}
+    }
 }

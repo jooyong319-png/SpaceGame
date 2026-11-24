@@ -6,44 +6,48 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🎨 그림 불러오기 · 포대 · 미사일 · 효과 굴리기
+    // 🎨 그림 불러오기 · 포대 · 미사일 · 효과 굴리기 (09-28 나눔)
     public partial class SweepGame
     {
         // ───────────────────────────────── 입자
 
-        // ⚡ 효과 조각 상한 — 큰 폭발이 겹치면 조각이 수만 개로 늘어 프레임이 튄다 (평소는 1천 개 안팎).
-        //    4천을 넘으면 새로 만들지 않고 오래된 조각 자리를 돌려 가며 다시 쓴다.
+        // ⚡ 09-29 성능 점검 — 큰 폭발이 겹치면 효과 조각이 1만 8천 개까지 늘어 한 프레임이 18ms 로 튀었다.
+        //    평소는 1천 개 안팎. 4천을 넘으면 새로 만들지 않고 오래된 조각 자리를 돌려 가며 다시 쓴다.
         const int FxCap = 4000; int fxVictim;
-        // 🗺 잔해 1000개 — 한 프레임에 새로 만드는 파편 · 금화 예산. 넘으면 새로 늘리지 않고 오래된 조각 자리를 돌려 쓴다 (화면이 하얗게 덮이지 않게)
-        const int FxFrameBudget = 240; int fxNewFrame;
         P Add(Sprite s, Vector3 at, float size, Color c, int kind, float life, float grow = 0)
         {
-            if (kind == 0 || kind == 2) fxNewFrame++;
-            if (fx.Count >= FxCap || (kind == 0 || kind == 2) && fxNewFrame > FxFrameBudget && fx.Count > 0)
+            if (fx.Count >= FxCap)
             {
-                int vi = fxVictim++ % fx.Count;
-                var vp = SetupFx(fx[vi].sr, s, at, size, c, kind, life, grow);
+                int vi = fxVictim++ % fx.Count; var vsr = fx[vi].sr;
+                vsr.sprite = s; vsr.color = c; vsr.sortingOrder = kind == 2 ? 90 : kind == 7 ? 38 : 40;
+                vsr.transform.position = at; vsr.transform.rotation = Quaternion.identity;
+                vsr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, s.bounds.size.x);
+                var vp = new P { sr = vsr, c = c, kind = kind, life = life, size = grow > 0 ? grow : size };
                 fx[vi] = vp; return vp;
             }
             var sr = pool.Count > 0 ? pool.Pop() : null;
             if (sr == null) { var go = new GameObject("fx"); go.transform.SetParent(transform); sr = go.AddComponent<SpriteRenderer>(); }
             sr.gameObject.SetActive(true);
-            var p = SetupFx(sr, s, at, size, c, kind, life, grow);
-            fx.Add(p);
-            return p;
-        }
-        /// <summary>조각 하나 꾸미기 — 새로 꺼낸 것 · 4천 개가 넘어 돌려 쓰는 것 둘 다</summary>
-        static P SetupFx(SpriteRenderer sr, Sprite s, Vector3 at, float size, Color c, int kind, float life, float grow)
-        {
             sr.sprite = s; sr.color = c; sr.sortingOrder = kind == 2 ? 90 : kind == 7 ? 38 : 40;
             sr.transform.position = at; sr.transform.rotation = Quaternion.identity;
             sr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, s.bounds.size.x);
-            return new P { sr = sr, c = c, kind = kind, life = life, size = grow > 0 ? grow : size };
+            var p = new P { sr = sr, c = c, kind = kind, life = life, size = grow > 0 ? grow : size };
+            fx.Add(p);
+            return p;
         }
 
+        // 🧹 고리 예산 — 화면에 6개까지, 옅게 · 짧게 (09-24 사장님: 「무기들이 너무 다 지저분해」)
+        int ringsAlive;
+        void RingFx(Vector3 at, Color c, float life, float grow)
+        {
+            return;                                                                    // ⭕ 고리 연출 없앰 (09-24) — 폭발 · 서리 · 자석은 도트 애니가 맡는다
+#pragma warning disable CS0162
+            if (ringsAlive >= 6) return;
+            ringsAlive++; c.a *= 0.55f;
+            Add(ring, at, 0.1f, c, 5, life * 0.7f, grow);
+        }
 
         // ───────────────────────────────── 🔫 조종실 포구 (시안 좌표 1280×720 → 월드)
-        static readonly float[] Gun5Dx = { -52f, 52f }, Gun5Rib = { 0.35f, 0.55f, 0.75f };   // 5번 포구 — 양옆 상자 · 포신 마디 (배열은 한 번만)
         readonly List<SpriteRenderer> turPool = new List<SpriteRenderer>(); int turN, turFire;
         readonly float[] recoil = new float[12]; Vector3 turAim; int turW = -1;
         float TK => 2f * OrthoBase / 720f * (float)SweepSim.TurS;          // 시안 1px → 월드 (포구 크기 배율 포함)
@@ -58,21 +62,20 @@ namespace SalvageRun.Orbit
             var sr = TPiece(square, col, order); sr.transform.position = c; sr.transform.rotation = Quaternion.Euler(0, 0, ang * Mathf.Rad2Deg);
             sr.transform.localScale = new Vector3(w * TK / square.bounds.size.x, h * TK / square.bounds.size.y, 1);
         }
-        static Sprite turClawSpr, dronePx;
-        readonly List<SpriteRenderer> droneGlows = new List<SpriteRenderer>();   // 🤖 드론 엔진 불빛
+        static Sprite hullSpr, turClawSpr, dronePx;
         static int turClawShip = -1;
         static readonly Sprite[] shipTur = new Sprite[8]; static readonly bool[] shipTurTried = new bool[8];
         static readonly string[] ShipTurName = { "claw", "scatter", "harpoon", "tesla", "missile", "frz", "clus" };
-        static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배
-        static readonly Sprite[][] planetFrames = new Sprite[SweepSim.PlanetCount][]; static readonly bool[] planetTried = new bool[SweepSim.PlanetCount];   // 행성 id 수
+        static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배 (09-26)
+        static readonly Sprite[][] planetFrames = new Sprite[12][]; static readonly bool[] planetTried = new bool[12];
         static Sprite[] PlanetFrames(int pi)
         {
-            if (pi < 0 || pi >= SweepSim.PlanetCount) return null;
+            if (pi < 0 || pi >= 12) return null;
             if (!planetTried[pi]) { planetTried[pi] = true; var f = new System.Collections.Generic.List<Sprite>(); for (int i = 0; i < 8; i++) { var sp = Resources.Load<Sprite>("planet_anim/p" + pi + "_" + i); if (sp != null) f.Add(sp); } planetFrames[pi] = f.Count > 0 ? f.ToArray() : null; }
             return planetFrames[pi];
         }
-        // 🎞 픽셀랩 애니메이션 — 폭발 9장 · 소용돌이 9장 · 블랙홀 6장(튀는 3장 뺌)
-        static Sprite[] animExplode, animVortex, animHole, animFrost, animBurn, animMag;   // 서리 · 태우는 점 · 자석
+        // 🎞 픽셀랩 애니메이션 (09-24) — 폭발 9장 · 소용돌이 9장 · 블랙홀 6장(튀는 3장 뺌)
+        static Sprite[] animExplode, animVortex, animHole, animFrost, animBurn, animMag;   // 서리 · 태우는 점 · 자석 (09-24 「공격 원 모양 다듬기」)
         static Sprite[] LoadAnim(string n, int[] idx) { var a = new Sprite[idx.Length]; for (int i = 0; i < idx.Length; i++) a[i] = Resources.Load<Sprite>("anim/" + n + "_" + idx[i]); return a[0] != null ? a : null; }
         void LoadAnims()
         {
@@ -85,36 +88,10 @@ namespace SalvageRun.Orbit
             animMag = LoadAnim("magnet", new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 });
         }
         class FrameFx { public SpriteRenderer sr; public Sprite[] f; public float t, fps; }
-        // 🪐 행성 특성 화면 — 대적점(붉은 점선 소용돌이) · 돌풍(바람 줄기) · 혜성 꼬리
-        SpriteRenderer spotView;
-        SpriteRenderer knotView, calView, calFill; Sprite lateRing;
-        /// <summary>🪐 후반 특성 표식 — 오르트 매듭(보라 고리 · 소용돌이) · 성간 교정(청록 고리 · 겨누면 안이 차오름)</summary>
-        void LateTraitView()
-        {
-            if (knotView == null) { knotView = Make(lateRing ??= Ring(64, 0.8f), Vector3.zero, 1f, Color.clear, 112); calView = Make(lateRing, Vector3.zero, 1f, Color.clear, 112); calFill = Make(disc, Vector3.zero, 1f, Color.clear, 111); }
-            knotView.enabled = false; calView.enabled = calFill.enabled = false;   // 🎯 표식은 HUD 꺾쇠(SweepHudMarkers.cs)로 — 원 고리는 끔
-#if SWEEP_LATE_RING   // 옛 원 고리 표식 — 되살리려면 이 기호를 정의 (11-21 CS0162 정리: 꺼진 채 return 뒤에 있던 코드)
-            var R = sim.R;
-            if (sim.KnotOn)
-            {
-                var c = PxToWorld(R.knotX, R.knotY); float w = (float)SweepSim.KnotR * 2 / PxPerUnit * (1f + 0.06f * Mathf.Sin(Time.time * 6));
-                knotView.transform.position = c; knotView.transform.localScale = new Vector3(w / lateRing.bounds.size.x, w * (float)SweepSim.Tilt / lateRing.bounds.size.y, 1);
-                knotView.color = new Color(0.78f, 0.55f, 1f, Mathf.Min(1f, (float)R.knotLeft) * (0.65f + 0.2f * Mathf.Sin(Time.time * 4)));
-                if (Random.value < 0.5f) { float a = Random.value * 6.283f, rr = w * 0.5f; var p = c + new Vector3(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr * (float)SweepSim.Tilt, 0); Add(pixel, p, 0.06f, new Color(0.8f, 0.6f, 1f, 0.8f), 0, 0.6f).v = (c - p) * 1.6f; }   // 안으로 감겨 드는 점
-            }
-            if (sim.CalOn)
-            {
-                var c = PxToWorld(R.calX, R.calY); float w = (float)SweepSim.CalR * 2 / PxPerUnit, k = (float)sim.CalProgress;
-                calView.transform.position = c; calView.transform.localScale = new Vector3(w / lateRing.bounds.size.x, w / lateRing.bounds.size.y, 1);
-                calView.color = new Color(0.5f, 0.95f, 1f, Mathf.Min(1f, (float)R.calLeft) * (k > 0 ? 1f : 0.55f + 0.25f * Mathf.Sin(Time.time * 5)));
-                float fw = w * Mathf.Max(0.05f, k); calFill.transform.position = c; calFill.transform.localScale = new Vector3(fw / disc.bounds.size.x, fw / disc.bounds.size.y, 1);
-                calFill.color = new Color(0.5f, 0.95f, 1f, 0.35f);
-            }
-#endif
-        }
+        // 🪐 행성 특성 화면 (09-26) — 대적점(붉은 점선 소용돌이) · 돌풍(바람 줄기) · 혜성 꼬리
+        SpriteRenderer spotView; float gustFx;
         void TraitView(SweepRun R)
         {
-            LateTraitView();
             bool spot = sim.SpotOn;
             if (spotView == null) spotView = Make(ring, Vector3.zero, 1f, new Color(1f, 0.4f, 0.28f, 0f), 6);
             spotView.enabled = spot;
@@ -146,10 +123,10 @@ namespace SalvageRun.Orbit
             }
         }
         class Missile { public SpriteRenderer sr; public Vector3 p0, p1, p2; public float t, delay, dur, smokeT; public bool small, noSmoke; }
-        // ⚡ 번개 차례로 튀기 · 🔫 포구 위치 (무기별 발사 방식 · 시안 https://claude.ai/artifact/Y679kvU53W1S3pprANSqgg)
+        // ⚡ 번개 차례로 튀기 · 🔫 포구 위치 (09-26 무기별 발사 방식 · 시안 https://claude.ai/artifact/Y679kvU53W1S3pprANSqgg)
         class LateBolt { public Vector3 p0, p1; public Color c; public float delay; public int hop; }
         readonly List<LateBolt> lateBolts = new List<LateBolt>();
-        // 🛰 소품 도트 — 보급 캡슐 둘 · 관광 셔틀 · 운석 돌 (픽셀랩), 기뢰는 코드 그림
+        // 🛰 소품 도트 (09-26 사장님 「도트 필요한 부분 ㄱㄱ」) — 보급 캡슐 둘 · 관광 셔틀 · 운석 돌 (픽셀랩), 기뢰는 코드 그림
         static Sprite podFuelSpr, podRareSpr, touristSpr, meteorSpr; float podRingT;
         static Sprite Prop(ref Sprite s, string n) { if (s == null) s = Resources.Load<Sprite>("ship/" + n); return s; }
         class Meteor { public SpriteRenderer sr; public Vector3 a, b; public float t; }
@@ -171,6 +148,8 @@ namespace SalvageRun.Orbit
             OrbitSfx.PlayPitch("tick", 0.35f, 1.6f + b.hop * 0.12f);
         }
         readonly List<Missile> missiles = new List<Missile>();
+        public string TestFxSizes() { var sb = new System.Text.StringBuilder("ortho=" + OrthoBase + " frameFx=" + frameFx.Count + " :"); foreach (var f in frameFx) if (f.sr != null) sb.Append(" " + f.sr.sprite.name + "@" + f.sr.bounds.size.x.ToString("0.00")); return sb.ToString(); }   // 에디터 시험용
+        public Vector3 TestMissileScreen() { foreach (var m in missiles) if (!m.small && m.sr != null && m.sr.enabled) return cam.WorldToScreenPoint(m.sr.transform.position); return new Vector3(-1, -1, 0); }   // 에디터 시험용
         static Vector3 Bez(Vector3 a, Vector3 b, Vector3 c, float u) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * c;
         void UpdateMissiles(float dt)
         {
@@ -186,7 +165,7 @@ namespace SalvageRun.Orbit
                     continue;
                 }
                 var pos = Vector3.Lerp(m.a, m.b, u * u); m.sr.transform.position = pos; m.sr.transform.Rotate(0, 0, 540f * dt);
-                if (Random.value < dt * 60f) Add(pixel, pos, 0.1f, new Color(1f, 0.55f + 0.3f * Random.value, 0.2f, 0.9f), 0, 0.3f).v = (m.a - m.b).normalized * 0.8f + (Vector3)(Random.insideUnitCircle * 0.3f);   // 60fps 기준 밀도로 (프레임마다 하나면 30fps 에서 꼬리가 절반)
+                Add(pixel, pos, 0.1f, new Color(1f, 0.55f + 0.3f * Random.value, 0.2f, 0.9f), 0, 0.3f).v = (m.a - m.b).normalized * 0.8f + (Vector3)(Random.insideUnitCircle * 0.3f);
             }
             for (int i = lateBolts.Count - 1; i >= 0; i--) { var b = lateBolts[i]; b.delay -= dt; if (b.delay <= 0) { DrawBolt(b); lateBolts.RemoveAt(i); } }
             for (int i = missiles.Count - 1; i >= 0; i--)
@@ -220,7 +199,7 @@ namespace SalvageRun.Orbit
             if (!attTried)
             {
                 attTried = true;
-                foreach (var (k, n) in new[] { (Att.FuelPod, "fuelpod"), (Att.Pouch, "pouch"), (Att.Beacon, "beacon"), (Att.Magnet, "magnet"), (Att.Det, "det"), (Att.Gold, "gold"), (Att.Rock, "rock") })
+                foreach (var (k, n) in new[] { (Att.FuelPod, "fuelpod"), (Att.Pouch, "pouch"), (Att.Beacon, "beacon"), (Att.Magnet, "magnet"), (Att.Det, "det"), (Att.BBox, "bbox"), (Att.Tag, "tag"), (Att.Gold, "gold"), (Att.Rock, "rock") })
                     attPx[(int)k] = Resources.Load<Sprite>("att/att_" + n);
             }
             int i = (int)a; return i >= 0 && i < attPx.Length ? attPx[i] : null;
@@ -244,30 +223,9 @@ namespace SalvageRun.Orbit
             if (k == SweepSim.Chip) { var c = chipPx[(id & 0x7fffffff) % 3]; return c; }
             return k > 0 && k < junkPx.Length ? junkPx[k] : null;
         }
-        static readonly Dictionary<int, Sprite> gatePx = new Dictionary<int, Sprite>();
-        // 🛰 관문 그림 번호 — 행성 id 로 찾는다 (파일 gate/gate_N · gate_ol/gate_N_olk/olw 의 N 은 옛 항로 순위 그대로 · 행성을 끼우면 새 그림 번호만 이 표에 추가)
-        static readonly int[] GateArtByOrbit = { 0, 1, 2, 4, 5, 3, 6, 7, 8, 9, 10, 10, 11, 12, 13 };   // 지구 · 달 · 화성 · 목성 · 토성 · 소행성대 · 천왕성 · 해왕성 · 카이퍼 · 오르트 · 계면 · 성간(관문 없음 · 무한 궤도 심연 관문은 계면 그림) · 케레스 gate_11 · 유로파 gate_12 · 타이탄 gate_13
-        static int GateArt(int orbit) => orbit >= 0 && orbit < GateArtByOrbit.Length ? GateArtByOrbit[orbit] : GateArtByOrbit[GateArtByOrbit.Length - 1];
-        static Sprite GatePx(int orbit)
-        {   // 🛰 관문 잔해 — 픽셀랩 Resources/gate/gate_N (N = GateArt(행성 id))
-            int n = GateArt(orbit);
-            if (gatePx.TryGetValue(n, out var s) && s != null) return s;
-            s = Resources.Load<Sprite>("gate/gate_" + n); gatePx[n] = s; return s;
-        }
-        static readonly string[] TurName = { "claw", "orb", "bolt", "vac", "mine", "holo", "clus", "mag", "rail" };   // 1 궤도 포격 = 위성 포대 (11-24 장비 아이콘에 맞춰 다시 그림) · 2 채찍 = bolt
+        static readonly string[] TurName = { "claw", "laser", "bolt", "vac", "mine", "frz", "clus", "mag", "rail" };
         static readonly float[] TurW = { 44, 56, 56, 40, 22, 48, 90, 50, 60 };     // 시안 px 가로 — 포신 끝이 sim 포구 길이에 오도록
         static readonly Sprite[] turSpr = new Sprite[9]; static readonly bool[] turTried = new bool[9];
-        static readonly Dictionary<string, Sprite> tierSpr = new Dictionary<string, Sprite>();
-        /// <summary>🔧 단계 그림 — Resources/ship/tier/turret_{w1..8 | s0..7}_t{2|3} (PixelLab · 없으면 기본)</summary>
-        static Sprite Tiered(Sprite b, string key, int tier) { if (tier < 2 || b == null) return b; string n = "ship/tier/turret_" + key + "_t" + tier; if (!tierSpr.TryGetValue(n, out var s)) { s = Resources.Load<Sprite>(n); tierSpr[n] = s; } return s ?? b; }
-        readonly int[] lastTier = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
-        /// <summary>🔧 단계가 오르면 그 포대에서 번쩍 · 불꽃 (판 안에서 · 정비고에서 막 산 뒤 첫 출동 포함)</summary>
-        void TierPop(int w, int tier, Vector3 at)
-        {
-            int was = lastTier[w]; lastTier[w] = tier; if (was < 0 || tier <= was) return;
-            Add(glow, at, 1.4f, new Color(1f, 0.9f, 0.6f, 0.9f), 7, 0.35f).sr.sortingOrder = 30; Burst(at, new Color(1f, 0.85f, 0.45f), 14, 4f); shake = Mathf.Max(shake, 0.12f);
-            OrbitSfx.Play(tier >= 3 ? "fanfare" : "unit", 0.6f);
-        }
         static Sprite TurSprite(int w) { if (w < 0 || w > 8) return null; if (!turTried[w]) { turTried[w] = true; turSpr[w] = Resources.Load<Sprite>("ship/turret_" + TurName[w]); } return turSpr[w]; }
         void TSprite(Sprite s, Vector3 c, float wMock, float ang, int order)            // 그림 조각 — 가로 wMock(시안 px), ang 라디안
         {
@@ -299,7 +257,7 @@ namespace SalvageRun.Orbit
             sim.MountPx(w, turFire, out _, out _, out var tx, out var ty);
             var p = PxToWorld(tx, ty); Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150; return p;
         }
-        public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.82f, 0.4f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.55f, 1f, 0.55f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, _ => new Color(1f, 0.76f, 0.35f) };
+        public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, _ => new Color(1f, 0.76f, 0.35f) };
         void DrawTurret(bool on)
         {
             turN = 0;
@@ -316,17 +274,16 @@ namespace SalvageRun.Orbit
                 var panel = new Color(0.047f, 0.063f, 0.086f);
                 const float q = 1f / (float)SweepSim.TurS;                                   // 계기판은 포구 배율과 상관없이 같은 크기
                 // 🚀 창밖 — 청소선 선체 (픽셀랩 그림). 포대 받침이 포구 자리에 오게
-                // 선체 없음 — 포대는 창턱 위에 (사장님 「화면에서 쏘는 걸 보는 거지 우주선이 있을 필요가 없다」 09-24)
+                // 선체는 뺐다 (09-24 사장님 「화면에서 쏘는 걸 보는 거지 우주선이 있을 필요가 없다」) — 포대는 창턱 위에
                 TBox(TW(640, 720 - 34 * q), 1800 * q, 68 * q, 0, panel, -12); TBox(TW(640, 720 - 68 * q), 1800 * q, 2 * q, 0, edge, -11);
                 if (consoleSpr == null && !consoleTried) { consoleTried = true; consoleSpr = Resources.Load<Sprite>("ship/console"); mountSpr = Resources.Load<Sprite>("ship/mount"); }
                 if (consoleSpr != null)
-                {   // 🛠 도트 계기판 — 창턱을 따라 이어 붙인다 (사장님 「우주선에서 공격하는 느낌」 09-24)
+                {   // 🛠 도트 계기판 — 창턱을 따라 이어 붙인다 (09-24 사장님 10 · 28번 「우주선에서 공격하는 느낌」)
                     float tw = 68 * q * consoleSpr.bounds.size.x / consoleSpr.bounds.size.y;
                     for (int k = -4; k <= 4; k++) TSprite(consoleSpr, TW(640 + k * tw, 720 - 34 * q), tw, 0, -11);
                 }
                 if (mountSpr != null) TSprite(mountSpr, TW((float)M[0], (float)M[1]) + new Vector3(0, -12 * TK, 0), 64, 0, -1);
-                var ts = w == 0 ? Tiered(sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(0), "s" + sim.Ship, sim.MainTier) : TurSprite(w);   // 🔧 단계 그림 (주포는 기본 집게도)
-                if (w == 0 && ts != null) TierPop(0, sim.MainTier, TW((float)M[0], (float)M[1]));     // 🚀 배마다 포탑
+                var ts = w == 0 && sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(w);     // 🚀 배마다 포탑 (09-26 — 빔 포탑이 먼저 불려 와 안 바뀌던 것)
                 if (ts != null)                                                            // 🔫 픽셀랩 포대 그림 (위를 보는 그림 → -90°)
                 {
                     const float up = Mathf.PI / 2;
@@ -342,8 +299,8 @@ namespace SalvageRun.Orbit
                 else switch (w)
                 {
                     case 0: { var b = B(0); float a = A(0);
-                        if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>(sim.Ship == 1 ? "ship/turret_scatter" : sim.Ship == SweepSim.LaserShip ? "ship/turret_laser" : "ship/turret_claw") ?? Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
-                        if (turClawSpr != null) { int mt = sim.MainTier; TierPop(0, mt, b); TSprite(Tiered(turClawSpr, "s" + (sim.Ship == SweepSim.LaserShip ? 7 : sim.Ship == 1 ? 1 : 0), mt), TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); break; }   // 🔧 단계 그림 · 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
+                        if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>(sim.Ship == 1 ? "ship/turret_scatter" : "ship/turret_claw") ?? Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
+                        if (turClawSpr != null) { TSprite(turClawSpr, TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); break; }   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
                         TDisc(b, 28, new Color(0.106f, 0.133f, 0.176f), 0); TBarrel(b, a, 52, 16, c, recoil[0]); break; }
                     case 1: for (int i = 0; i < n; i++) { var b = B(i); TBox(TW((float)M[i * 3], 666), 56, 32, 0, edge, -2); TBox(TW((float)M[i * 3], 666), 52, 28, 0, plateC, -1); TDisc(b, 16, new Color(0.106f, 0.133f, 0.176f), 0);
                             float a = A(i); TBarrel(b, a, 74, 5, c, 0); TDisc(TAlong(b, a, 74), 9, new Color(c.r, c.g, c.b, 0.55f), 5, glow); } break;
@@ -356,9 +313,9 @@ namespace SalvageRun.Orbit
                     case 4: { TBox(TW(640, 652), 98, 58, 0, edge, -2); TBox(TW(640, 652), 94, 54, 0, plateC, -1);
                         for (int i = 0; i < n; i++) { var b = B(i); TBarrel(b, A(i), 24, 13, c, recoil[i]); TDisc(b, 8, new Color(0.106f, 0.133f, 0.176f), 3); } break; }
                     case 5: { var b = B(0); TBox(TW(640, 666), 152, 36, 0, edge, -2); TBox(TW(640, 666), 148, 32, 0, plateC, -1);
-                        foreach (float dx in Gun5Dx) { TBox(TW(640 + dx, 658), 28, 40, 0, new Color(0.114f, 0.165f, 0.2f), 0); TBox(TW(640 + dx, 648), 20, 4, 0, new Color(c.r, c.g, c.b, 0.35f + 0.3f * pul), 1); TBox(TW(640 + dx, 658), 20, 4, 0, new Color(c.r, c.g, c.b, 0.35f + 0.3f * pul), 1); }
+                        foreach (float dx in new[] { -52f, 52f }) { TBox(TW(640 + dx, 658), 28, 40, 0, new Color(0.114f, 0.165f, 0.2f), 0); TBox(TW(640 + dx, 648), 20, 4, 0, new Color(c.r, c.g, c.b, 0.35f + 0.3f * pul), 1); TBox(TW(640 + dx, 658), 20, 4, 0, new Color(c.r, c.g, c.b, 0.35f + 0.3f * pul), 1); }
                         TDisc(b, 24, new Color(0.106f, 0.133f, 0.176f), 0); float a = A(0); TBarrel(b, a, 58, 20, c, 0);
-                        foreach (float f in Gun5Rib) TBox(TAlong(b, a, 58 * f), 2, 28, a, new Color(c.r, c.g, c.b, 0.8f), 4); break; }
+                        foreach (float f in new[] { 0.35f, 0.55f, 0.75f }) TBox(TAlong(b, a, 58 * f), 2, 28, a, new Color(c.r, c.g, c.b, 0.8f), 4); break; }
                     case 6: { TBox(TW(651, 645), 140, 64, 0, edge, -2); TBox(TW(651, 645), 136, 60, 0, plateC, -1); TBox(TW(651, 645), 126, 50, 0, Metal, 0);
                         for (int i = 0; i < n; i++) { var b = B(i); TDisc(b, 8, new Color(0.35f, 0.29f, 0.16f), 1); TDisc(b, 6, new Color(0.05f, 0.067f, 0.09f), 2); if (recoil[i] > 0) TDisc(b, 16, new Color(c.r, c.g, c.b, recoil[i]), 3, glow); } break; }
                     case 7: { var b = B(0); TBox(TW(640, 668), 102, 34, 0, edge, -2); TBox(TW(640, 668), 98, 30, 0, plateC, -1); float a = A(0);
@@ -376,15 +333,15 @@ namespace SalvageRun.Orbit
             for (int i = turN; i < turPool.Count; i++) turPool[i].enabled = false;
         }
 
-        // 🔫 산 무기마다 창턱에 포대 하나 — 가운데 기본 빔 둘레로 좌우 번갈아 (사장님 전탄 B안 「여러 곳에서 쏘는 느낌」 09-24)
+        // 🔫 산 무기마다 창턱에 포대 하나 — 가운데 기본 빔 둘레로 좌우 번갈아 (09-24 사장님 전탄 B안 「여러 곳에서 쏘는 느낌」)
         static Sprite consoleSpr, mountSpr; static bool consoleTried;
         int curW;                                                                     // 지금 쏘는 무기 — 발동 신호가 먼저 와서 효과가 그 포대에서 나간다
         readonly Vector3[] wTgt = new Vector3[9]; readonly float[] wRec = new float[9];
-        static readonly float[] WSlot = { -70, 70, -140, 140, -210, 210, -280, 280 };   // 보조 무기는 가운데 정렬 · 좌우 번갈아 (사장님 「보조 무기들 가운데 정렬」 11-07)
+        static readonly float[] WSlot = { -70, 70, -140, 140, -210, -280, -350, -420 };   // 96 간격이면 무기 8개 중 셋이 화면 왼쪽 밖 · 오른쪽 액정 뒤였다 (09-26 사장님 「무기들이 다 안 보여」) — 왼쪽 여섯 · 오른쪽 둘, 액정 앞까지
         Vector3 WTurretPos(int w)
         {
             int k = 0; for (int i = 1; i < w; i++) if (sim.WeaponOwned(i)) k++;
-            return TW(640 + WSlot[Mathf.Min(k, WSlot.Length - 1)], 668);          // 오른쪽은 두 칸까지 — 그 너머는 이번 판 액정 자리
+            return TW(640 + WSlot[Mathf.Min(k, WSlot.Length - 1)], 668);          // 오른쪽은 두 칸까지 — 그 너머는 이번 판 · 주식 액정 자리
         }
         float WTurretAng(int w, Vector3 b) { var t = wTgt[w] == Vector3.zero ? turAim : wTgt[w]; var d = t - b; return Mathf.Atan2(d.y, d.x); }
         void WeaponTurrets(float dt)
@@ -395,7 +352,7 @@ namespace SalvageRun.Orbit
             {
                 wRec[w] = Mathf.Max(0, wRec[w] - dt * 6);
                 if (!sim.WeaponOwned(w)) continue;
-                var b = WTurretPos(w); float a = WTurretAng(w, b); int st = sim.SubTier(w); TierPop(w, st, b); var ts = Tiered(TurSprite(w), "w" + w, st);   // 🔧 단계 그림
+                var b = WTurretPos(w); float a = WTurretAng(w, b); var ts = TurSprite(w);
                 if (mountSpr != null) TSprite(mountSpr, b + new Vector3(0, -12 * TK, 0), 64, 0, -1);                         // 도트 받침
                 else { TBox(b + new Vector3(0, -10 * TK, 0), 58, 14, 0, edge, -2); TBox(b + new Vector3(0, -10 * TK, 0), 54, 10, 0, Dark, -1); }
                 if (ts != null) TSprite(ts, TAlong(b, a, -wRec[w] * 7), TurW[w] * 0.85f, a - up, 2);
@@ -404,14 +361,10 @@ namespace SalvageRun.Orbit
             }
         }
 
-        void Burst(Vector3 at, Color c, int n, float speed, float delay = 0)
+        void Burst(Vector3 at, Color c, int n, float speed)
         {
-            if (fxNewFrame > FxFrameBudget / 2) n = Mathf.Min(n, 1);                                 // 🗺 한꺼번에 수백 개가 깨지면 하나씩만 (큰 잔해도)
             for (int i = 0; i < n && fx.Count < 900; i++)
-            {
-                var p = Add(pixel, at, Random.Range(0.05f, 0.1f), Color.Lerp(c, Color.white, Random.value * 0.3f), 0, Random.Range(0.35f, 0.8f));
-                p.v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(speed * 0.25f, speed)); p.age = -delay;   // delay — 탄이 닿을 때 튄다
-            }
+                Add(pixel, at, Random.Range(0.05f, 0.1f), Color.Lerp(c, Color.white, Random.value * 0.3f), 0, Random.Range(0.35f, 0.8f)).v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(speed * 0.25f, speed));
         }
 
         void UpdateFx(float dt)
@@ -420,7 +373,7 @@ namespace SalvageRun.Orbit
             var aS = hud == null ? Vector2.zero : sim.R != null && !sim.R.over ? hud.TallyScreen : hud.CreditScreen;   // 출동 중엔 금화가 계산대로
             Vector3 anchor = hud != null ? ScreenToWorld(aS) : Vector3.zero;
             anchor.z = 0;
-            fireballsThisFrame = 0; fxNewFrame = 0;   // 고리 연출 없음 (폭발 · 서리 · 자석은 도트 애니)
+            ringsAlive = 0; fireballsThisFrame = 0; foreach (var q in fx) if (q.kind == 5) ringsAlive++;
             for (int i = frameFx.Count - 1; i >= 0; i--)
             {
                 var ff = frameFx[i]; ff.t += dt; int fi = (int)(ff.t * ff.fps);
@@ -476,13 +429,6 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case 7: p.sr.color = new Color(p.c.r, p.c.g, p.c.b, p.c.a * (1 - k)); break;
-                    case 13:     // 매 프레임 다시 그리는 선 — 흐려지지 않는다
-                    {
-                        tr.position = (p.a + p.b) / 2; var d13 = p.b - p.a;
-                        tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d13.y, d13.x) * Mathf.Rad2Deg);
-                        tr.localScale = new Vector3(d13.magnitude / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
-                        break;
-                    }
                     case 9:      // 산탄 알 — 포구에서 닿는 자리까지 짧은 굵은 선이 날아간다
                     {
                         float u = Mathf.Clamp01(p.age / Mathf.Max(0.01f, p.life - 0.05f)), h = Mathf.Min(1, u), tl = Mathf.Clamp01(u - 0.4f);

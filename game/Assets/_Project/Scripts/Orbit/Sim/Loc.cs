@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -18,7 +18,6 @@ namespace SalvageRun.Orbit.Sim
         public static Func<string> Source;                                  // 번역표 읽기 (유니티가 넣는다 — 봇에선 없음)
         static Dictionary<string, string> map, back;                        // 한 → 영 · 영 → 한 (저장된 영어 기사를 한국어로 돌려 보일 때)
 
-        /// <summary>「N판 남음」 — 영어는 1 이면 단수 (10-10 「1 runs left」)</summary>
         public static string T(string ko)
         {
             if (string.IsNullOrEmpty(ko)) return ko;
@@ -26,36 +25,6 @@ namespace SalvageRun.Orbit.Sim
             if (En) return map.TryGetValue(ko, out var e) ? e : ko;
             return back.Count > 0 && back.TryGetValue(ko, out var k) ? k : ko;   // 영어일 때 저장된 글(기사 제목 …)도 한국어로
         }
-
-        /// <summary>🌐 10-10 저장된 기사(조각을 이어 만든 글) — 통째로 없으면 아는 조각을 길이 긴 것부터 바꿔 끼운다.
-        /// 「궤도 청소부 (」 + 3 + 「대), 출동 」… 처럼 만든 기사는 만든 때 언어로 저장돼, 한국어로 하다 영어로 바꾸면 기사만 한국어로 남았다.</summary>
-        public static string TC(string s)
-        {
-            string t = T(s);
-            if (!En || t != s || string.IsNullOrEmpty(s)) return t;
-            if (tc == null) { tc = new Dictionary<string, string>(); byFirst = new Dictionary<char, List<string>>(); foreach (var k in map.Keys) if (HasKo(k)) { if (!byFirst.TryGetValue(k[0], out var l)) byFirst[k[0]] = l = new List<string>(); l.Add(k); } foreach (var l in byFirst.Values) l.Sort((x, y) => y.Length.CompareTo(x.Length)); }
-            if (tc.TryGetValue(s, out var c)) return c;
-            if (!HasKo(s)) return tc[s] = s;
-            var sb = new System.Text.StringBuilder(); int i = 0;
-            while (i < s.Length)
-            {
-                string hit = null;
-                if (byFirst.TryGetValue(s[i], out var l)) foreach (var k in l)
-                {
-                    if (!TcMatch(s, i, k)) continue;
-                    // 10-11 겹치면 더 긴 조각을 살린다 — 「화성 항로」가 「 항로가 열렸다.」 앞부분을 먹어 「Mars Route가 열렸다」가 됐다
-                    bool cut = false;
-                    for (int j = i + 1; j < i + k.Length && !cut; j++) if (byFirst.TryGetValue(s[j], out var l2)) foreach (var k2 in l2) if (k2.Length >= k.Length && j + k2.Length > i + k.Length && TcMatch(s, j, k2)) { cut = true; break; }
-                    if (!cut) { hit = k; break; }
-                }
-                if (hit != null) { sb.Append(map[hit]); i += hit.Length; } else sb.Append(s[i++]);
-            }
-            return tc[s] = System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @"\b([Aa]) (?=[AEIOU])", "$1n ");   // 10-23 한국어로 만든 기사를 영어로 조각 번역하면 「issued a Interstellar」 — 모음 앞 a → an (만들 때 고치는 AnFix 는 한국어 기사엔 안 걸린다)
-        }
-        static Dictionary<string, string> tc; static Dictionary<char, List<string>> byFirst;
-        static bool TcMatch(string s, int i, string k) => k.Length <= s.Length - i && string.CompareOrdinal(s, i, k, 0, k.Length) == 0 && (k.Length > 1 || (i == 0 || !Ko(s[i - 1])) && (i + 1 >= s.Length || !Ko(s[i + 1])));   // 한 글자(「달」)는 앞뒤가 한글이 아닌 낱말일 때만
-        static bool Ko(char ch) => ch >= 0xAC00 && ch <= 0xD7A3;
-        static bool HasKo(string s) { foreach (var ch in s) if (Ko(ch)) return true; return false; }
 
         static void Load()
         {
@@ -74,7 +43,7 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         static string Unesc(string s) => s.Replace("\\n", "\n").Replace("\\t", "\t");
-        public static void Reset() { map = null; back = null; slots = null; tc = null; byFirst = null; }
+        public static void Reset() { map = null; back = null; slots = null; }
 
         // ───────────────────────── 🔁 도중에 언어 바꾸기
         // 자리 하나 = 「어느 그릇의 어디에 있는 한국어 글」. 그릇은 정적 필드 · 배열 칸 · 객체 필드 · 사전 값.
@@ -202,7 +171,7 @@ namespace SalvageRun.Orbit.Sim
             public int GetHashCode(object o) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o);
         }
 
-        static readonly string[] EnUnits = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td", "Qad", "Qid" };   // 10-10 무한 궤도 깊은 층 — Qi 위는 자릿수를 다 늘어놓았다
+        static readonly string[] EnUnits = { "", "K", "M", "B", "T", "Qa", "Qi" };
         static readonly System.Globalization.CultureInfo IC = System.Globalization.CultureInfo.InvariantCulture;
         /// <summary>영어 숫자 — 1000 아래는 그대로 · 위는 유효 숫자 셋 (12.4K · 380M · 1.2T)</summary>
         public static string Num(double v)
@@ -210,7 +179,6 @@ namespace SalvageRun.Orbit.Sim
             if (double.IsNaN(v) || double.IsInfinity(v)) return "∞";
             if (v < 0) return "-" + Num(-v);
             if (v < 1000) return ((long)Math.Floor(v)).ToString(IC);
-            if (v >= 1e51) { int e = (int)Math.Floor(Math.Log10(v)); return (Math.Floor(v / Math.Pow(10, e) * 100) / 100).ToString("0.##", IC) + "e" + e; }   // 단위도 넘으면 짧게
             int u = 0; while (v >= 1000 && u < EnUnits.Length - 1) { v /= 1000; u++; }
             string n = v >= 100 ? Math.Floor(v).ToString("0", IC) : v >= 10 ? (Math.Floor(v * 10) / 10).ToString("0.#", IC) : (Math.Floor(v * 100) / 100).ToString("0.##", IC);
             return n + EnUnits[u];

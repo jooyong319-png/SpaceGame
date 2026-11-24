@@ -3,7 +3,8 @@ using UnityEngine;
 namespace SalvageRun.Orbit
 {
     /// <summary>
-    /// 🔴 궤도 청소부 전용 도트. 사장님: *"함선들이나 쓰레기 생김새도 좀 바꿔도 될것같기도해 너무 안 어울린달까"* (09-22)
+    /// 🔴 궤도 청소부 전용 도트 (2026-09-22). 사장님: *"함선들이나 쓰레기 생김새도 좀 바꿔도 될것같기도해 너무 안 어울린달까"*
+    /// 그전 그림은 옛 게임(액션 파밍)의 PixelArt 를 빌려 쓰고 있었다.
     ///
     /// 색은 셋으로 가른다 — 한눈에 누구 것인지 읽히게 (Wiki_gm game-feel 「색은 정보다」):
     ///   · 우리 것 (드론 · 시설)  밝은 선체 + 🟠 호박색 불빛
@@ -21,6 +22,7 @@ namespace SalvageRun.Orbit
         static readonly Color32 Amber = new Color32(255, 196, 80, 255);
         static readonly Color32 AmberHi = new Color32(255, 236, 170, 255);
         static readonly Color32 Solar = new Color32(58, 98, 170, 255);
+        static readonly Color32 SolarHi = new Color32(104, 150, 220, 255);
         static readonly Color32 JunkL = new Color32(150, 154, 160, 255);
         static readonly Color32 JunkM = new Color32(112, 116, 124, 255);
         static readonly Color32 JunkD = new Color32(76, 80, 88, 255);
@@ -97,6 +99,73 @@ namespace SalvageRun.Orbit
             return c.Outline().Sprite();
         }
 
+        public static Sprite Structure(string id)
+        {
+            C c;
+            switch (id)
+            {
+                case "yard":        // 해체장 — 네모 틀 안에 붙잡힌 잔해 · 네 모서리 팔
+                    c = new C(22, 22);
+                    c.R(4, 4, 14, 14, HullD); c.R(6, 6, 10, 10, Clear);
+                    c.R(8, 8, 6, 5, JunkM); c.L(8, 8, 13, 12, JunkD);
+                    c.L(1, 1, 4, 4, HullM); c.L(20, 1, 17, 4, HullM); c.L(1, 20, 4, 17, HullM); c.L(20, 20, 17, 17, HullM);
+                    c.P(4, 4, Amber); c.P(17, 4, Amber); c.P(4, 17, Amber); c.P(17, 17, Amber);
+                    break;
+                case "scanner":     // 궤도 스캐너 — 접시 안테나
+                    c = new C(16, 16);
+                    c.R(6, 2, 4, 5, HullM);
+                    for (int x = 1; x < 15; x++) { int y = 8 + (int)(Mathf.Abs(x - 7.5f) * 0.55f); c.P(x, y, HullL); c.P(x, y + 1, HullM); }
+                    c.L(8, 9, 8, 14, HullD); c.P(8, 14, Amber);
+                    c.P(7, 4, Amber);
+                    break;
+                case "board":       // 계약 게시판 — 중계 위성 · 긴 안테나
+                    c = new C(18, 14);
+                    c.R(7, 4, 5, 6, HullL); c.R(8, 5, 3, 1, Amber);
+                    c.Panel(0, 5, 6, 4, Solar, SolarHi); c.Panel(13, 5, 5, 4, Solar, SolarHi);
+                    c.L(9, 10, 9, 13, HullD); c.P(9, 13, Amber);
+                    break;
+                case "salvager":    // 대형 인양선 — 앞에 큰 집게가 달린 예인선
+                    c = new C(28, 14);
+                    c.R(3, 4, 16, 7, HullL); c.R(3, 4, 16, 2, HullM);
+                    c.R(6, 7, 2, 2, Amber); c.R(10, 7, 2, 2, Amber); c.R(14, 7, 2, 2, AmberHi);
+                    c.L(19, 5, 25, 2, HullM); c.L(25, 2, 27, 4, HullD);
+                    c.L(19, 9, 25, 12, HullM); c.L(25, 12, 27, 10, HullD);
+                    c.R(0, 6, 3, 3, HullD); c.P(0, 7, Amber);
+                    break;
+                case "recycle":     // 재활용 공장 — 굴뚝 달린 상자 · 옆구리 태양판
+                    c = new C(24, 20);
+                    c.R(5, 3, 14, 11, HullL); c.R(5, 3, 14, 3, HullM);
+                    c.R(8, 14, 2, 4, HullD); c.R(13, 14, 2, 5, HullD); c.P(9, 18, Amber); c.P(14, 19, Amber);
+                    c.R(7, 8, 3, 2, Amber); c.R(12, 8, 3, 2, Amber);
+                    c.Panel(0, 6, 5, 5, Solar, SolarHi); c.Panel(19, 6, 5, 5, Solar, SolarHi);
+                    break;
+                case "grade2":      // 드론 등급 2 — 드론 모함 · 뱃속에 격납고 불빛
+                    c = new C(26, 14);
+                    c.R(2, 3, 22, 8, HullL); c.R(2, 3, 22, 2, HullM);
+                    for (int i = 5; i < 22; i += 4) c.R(i, 7, 2, 2, Amber);
+                    c.L(24, 5, 25, 7, HullD); c.L(24, 9, 25, 7, HullD);
+                    break;
+                case "swarm":       // 함대 자동 증식 — 벌집 공장
+                    c = new C(22, 22);
+                    c.Disc(11, 11, 9.5f, HullD); c.Disc(11, 11, 8f, HullM);
+                    for (int y = 5; y < 18; y += 4) for (int x = 5 + (y / 4 % 2) * 2; x < 18; x += 4) c.R(x, y, 2, 2, Amber);
+                    break;
+                case "refinery":    // 궤도 정련소 — 큰 고리 · 가운데 녹는 핵
+                    c = new C(30, 30);
+                    c.Disc(15, 15, 13.5f, HullM); c.Disc(15, 15, 11f, Clear);
+                    c.Disc(15, 15, 6f, HullD); c.Disc(15, 15, 4f, Amber); c.Disc(14, 16, 2f, AmberHi);
+                    c.L(15, 2, 15, 9, HullL); c.L(15, 21, 15, 28, HullL); c.L(2, 15, 9, 15, HullL); c.L(21, 15, 28, 15, HullL);
+                    break;
+                default:            // 시가총액 공시 — 회사 광고판
+                    c = new C(20, 16);
+                    c.R(1, 5, 18, 9, HullD); c.R(2, 6, 16, 7, Amber); c.R(3, 7, 14, 1, AmberHi);
+                    c.R(4, 9, 3, 2, HullD); c.R(9, 9, 3, 2, HullD); c.R(14, 9, 2, 2, HullD);
+                    c.L(10, 5, 10, 0, HullM);
+                    break;
+            }
+            return c.Outline().Sprite();
+        }
+
         // ───────────────────────────────── 쓰레기 — 불빛이 없다
 
         /// <summary>쓰레기 조각 여섯 가지. 전부 차갑고 불빛이 없다.</summary>
@@ -135,6 +204,30 @@ namespace SalvageRun.Orbit
             c.L(28, 4, 31, 1, JunkD); c.L(27, 12, 30, 15, Rust);
             c.R(0, 6, 2, 4, JunkD);
             c.Panel(8, 12, 8, 3, DeadPanel, Solar);
+            return c.Outline().Sprite();
+        }
+
+        // ───────────────────────────────── 남의 위성 — 옅은 파랑
+
+        /// <summary>민간 위성 — 흰 몸통 양옆에 태양판. 작지만 위성으로 읽힌다.</summary>
+        public static Sprite FriendlySat()
+        {
+            var c = new C(9, 5);
+            c.R(3, 1, 3, 3, HullL);
+            c.R(0, 2, 3, 1, SolarHi); c.R(6, 2, 3, 1, SolarHi);
+            return c.Sprite();
+        }
+
+        /// <summary>우주정거장 — 긴 뼈대 · 모듈 · 큰 태양판. 2막 후반에 지나가다 맞는다.</summary>
+        public static Sprite Station()
+        {
+            var c = new C(40, 24);
+            c.R(4, 11, 32, 2, HullM);
+            c.R(14, 8, 12, 8, HullL); c.R(14, 8, 12, 2, HullM);
+            c.R(17, 11, 2, 2, SolarHi); c.R(21, 11, 2, 2, SolarHi);
+            c.Panel(0, 2, 8, 8, Solar, SolarHi); c.Panel(0, 14, 8, 8, Solar, SolarHi);
+            c.Panel(32, 2, 8, 8, Solar, SolarHi); c.Panel(32, 14, 8, 8, Solar, SolarHi);
+            c.L(20, 16, 20, 21, HullD);
             return c.Outline().Sprite();
         }
     }

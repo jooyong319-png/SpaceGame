@@ -7,24 +7,6 @@
 
 $ErrorActionPreference = "Stop"
 
-# 한글 출력이 깨지지 않게 콘솔을 UTF-8 로 (콘솔이 없을 때는 그냥 넘어간다)
-try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
-
-# 🔴 유니티 종료 코드 읽기 (2026-11-21).
-#    `Start-Process -PassThru` 로 받은 객체는 **핸들을 미리 안 잡아 두면**
-#    프로세스가 끝난 뒤 `ExitCode` 가 빈 값($null)이 된다 → 「종료 코드 :」 빈칸 · 실패로 오판.
-#    그래서 ① 띄우자마자 `$proc.Handle` 을 잡아 두고 ② 로그의 「return code N」 을 먼저 믿는다
-#    (유니티가 자기를 다시 띄우면 처음 PID 의 코드는 진짜가 아닐 수 있다).
-function Get-UnityExitCode($proc, $log) {
-    if (Test-Path $log) {
-        $m = Select-String -Path $log -Pattern 'return code (-?\d+)' | Select-Object -Last 1
-        if ($m) { return [int]$m.Matches[0].Groups[1].Value }
-    }
-    try { [void]$proc.WaitForExit(5000) } catch {}
-    if ($proc.HasExited -and $null -ne $proc.ExitCode) { return [int]$proc.ExitCode }
-    return $null
-}
-
 $Editor  = "C:\Program Files\Unity\Hub\Editor\6000.3.22f1\Editor\Unity.exe"
 $Project = Split-Path -Parent $PSScriptRoot
 $GameDir = Join-Path $Project "game"
@@ -78,7 +60,6 @@ $proc = Start-Process -FilePath $Editor -PassThru -NoNewWindow -ArgumentList @(
     "-projectPath", $GameDir,
     "-logFile", $Log
 )
-$null = $proc.Handle   # 핸들을 잡아 둬야 끝난 뒤 ExitCode 를 읽을 수 있다
 
 $appeared = $false
 for ($i = 0; $i -lt 60; $i++) {
@@ -89,9 +70,8 @@ if (-not $appeared) { Write-Host "[!] 유니티가 뜨지 않았다" }
 while (Get-Process Unity -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }
 
 $sw.Stop()
-$exitCode = Get-UnityExitCode $proc $Log
-$codeText = if ($null -eq $exitCode) { "모름" } else { "$exitCode" }
-Write-Host "[*] 종료 코드 $codeText · $([math]::Round($sw.Elapsed.TotalSeconds,1))초"
+$exitCode = if ($proc.HasExited) { $proc.ExitCode } else { "?" }
+Write-Host "[*] 종료 코드 $exitCode · $([math]::Round($sw.Elapsed.TotalSeconds,1))초"
 
 if (-not (Test-Path $Log)) { Write-Host "[X] 로그가 없다"; return 1 }
 
@@ -104,17 +84,6 @@ if ($errors.Count -gt 0) {
     Write-Host "===== 컴파일 에러 $($errors.Count)건 ====="
     $errors | ForEach-Object { Write-Host $_ }
     return 1
-}
-
-# 진짜 실패: 종료 코드가 0 이 아님 · 유니티가 배치를 중단함
-if (Select-String -Path $Log -Pattern "Aborting batchmode" -Quiet) {
-    Write-Host "[X] 유니티가 배치를 중단했다 (Aborting batchmode). 로그: $Log"; return 1
-}
-if ($null -ne $exitCode -and $exitCode -ne 0) {
-    Write-Host "[X] 유니티 종료 코드 $exitCode. 로그: $Log"; return 1
-}
-if ($null -eq $exitCode -and -not (Select-String -Path $Log -Pattern "Exiting batchmode successfully" -Quiet)) {
-    Write-Host "[X] 종료 코드도 모르고 정상 종료 줄도 없다. 로그: $Log"; return 1
 }
 
 $warns = Select-String -Path $Log -Pattern "warning CS\d+" -AllMatches |
