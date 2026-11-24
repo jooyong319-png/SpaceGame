@@ -13,9 +13,12 @@ namespace SalvageRun.Orbit
 
         void Consume()
         {
-            while (sim.Events.Count > 0)
+            LateBegin();                                                         // 🎯 11-10 탄이 닿을 때 터지게 (SweepGameLate.cs)
+            while (sim.Events.Count > 0) { var e = sim.Events.Dequeue(); if (!LateHold(e)) PlayEv(e); }
+        }
+        void PlayEv(SwEvent e)
+        {
             {
-                var e = sim.Events.Dequeue();
                 if ((e.kind == SwEv.Laser || e.kind == SwEv.Vac || e.kind == SwEv.Shell && e.k == 0 || e.kind == SwEv.Rail || e.kind == SwEv.Bolt) && sim.R != null && !sim.R.over
                     && (e.kind != SwEv.Bolt || e.v < 0.5)                                     // 번개는 첫 줄기만 — 튀는 줄기까지 포구에서 뻗으면 화면을 가르는 선이 됐다 (09-25)
                     && (curW > 0 || System.Math.Abs(e.x - sim.ShipX) < 2 && System.Math.Abs(e.y - sim.ShipY) < 2))   // 무기 포대가 쏘는 중이면 늘 그 포구에서
@@ -400,7 +403,7 @@ namespace SalvageRun.Orbit
         void ScatterFx(Vector3 at, float radiusPx, bool hit)
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
-            float rw = radiusPx / PxPerUnit; var col = new Color(1f, 0.8f, 0.25f); const float fly = 0.11f;
+            float rw = radiusPx / PxPerUnit; var col = new Color(1f, 0.8f, 0.25f); const float fly = ScatterFly;
             Add(glow, muzzle, 1.1f, new Color(1f, 0.85f, 0.4f, 0.95f), 7, 0.1f);                    // 포구 불꽃
             Star(muzzle, new Color(1f, 0.9f, 0.55f), 0.7f, 8, 0.09f);
             for (int i = 0; i < 8; i++)
@@ -427,7 +430,7 @@ namespace SalvageRun.Orbit
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
             var teal = new Color(0.45f, 0.95f, 0.9f);
             Add(glow, muzzle, 0.8f, new Color(0.6f, 1f, 0.95f, 0.8f), 7, 0.09f);                              // 포구 불빛
-            var head = Add(pixel, muzzle, 0.05f, new Color(0.9f, 1f, 1f, 1f), 9, 0.2f); head.a = muzzle; head.b = end; head.size = 0.13f;   // 작살 머리
+            var head = Add(pixel, muzzle, 0.05f, new Color(0.9f, 1f, 1f, 1f), 9, HarpFly + 0.05f);   // 끝까지 HarpFly 초 (SweepGameLate 가 같은 값으로 결과를 미룬다) head.a = muzzle; head.b = end; head.size = 0.13f;   // 작살 머리
             var rope = Add(pixel, (muzzle + end) / 2, 0.05f, new Color(0.84f, 0.7f, 0.45f, 0.85f), 8, 0.32f); rope.a = muzzle; rope.b = end; rope.size = 0.045f;   // 밧줄
             var dir = (end - muzzle).normalized;
             for (int i = 0; i < Mathf.Min(hits, 8); i++)                                                    // 꿰뚫은 자리 — 앞에서부터 차례로

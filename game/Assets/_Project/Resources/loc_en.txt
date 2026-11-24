@@ -1693,3 +1693,6 @@ KESSLER // 빚 명세서	KESSLER // DEBT STATEMENT
 ◆ 광역 궤도	◆ Wide Orbit
 맵 크기 ×	Map size ×
 Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · window = your current orbit · map size 
+최종 외피	Final hull
+잔여 체력 	HP 
+  <size=11><color=#ff8a7a>최종 외피</color></size>	  <size=11><color=#ff8a7a>Final hull</color></size>

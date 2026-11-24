@@ -710,7 +710,7 @@ namespace SalvageRun.Orbit.Sim
               v *= 1 + cm; }
             Pay(d, src, v, d.x, d.y, true);
             if (d.att == Att.Pouch && v * BotEarn >= 1) Emit(SwEv.Pop, d.x, d.y - 14, 0, 0, Loc.T("돈 주머니 +") + KFmt(v));
-            Emit(SwEv.Broke, d.x, d.y, 0, d.k * 100 + (int)d.att);
+            Emit(SwEv.Broke, d.x, d.y, d.id + 1, d.k * 100 + (int)d.att);   // v = 잔해 번호 + 1 (화면이 탄 닿을 때까지 그림을 남기는 데 씀 · 11-10)
             if (d.k == Fuel && AddFuel(3) > 0) Emit(SwEv.Pop, d.x, d.y, 0, 1, Loc.T("연료 +3초"));
             if (d.k == Tank && r.pend.Count < PendCap && (!redBlast || redGen < RedGenMax)) r.pend.Add(new Blast { x = d.x, y = d.y, t = 0.05, R = TankR, red = true, gen = redBlast ? redGen + 1 : 1 });   // 💥 09-27 사장님 「빨간 폭탄 안 터지는 것도 있나?」 — 연쇄 한도(지구 40)를 넘으면 조용히 안 터졌다. 이제 늘 (렉 막는 건 대기 폭발 수로)
             switch (d.att)
