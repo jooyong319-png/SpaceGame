@@ -160,7 +160,7 @@ namespace SalvageRun.Orbit
                 if (u >= 1)
                 {
                     Destroy(m.sr.gameObject); meteors.RemoveAt(i);
-                    Add(glow, m.b, 0.9f, new Color(1f, 0.55f, 0.2f, 0.6f), 7, 0.5f); Burst(m.b, Orange, 10, 4f);
+                    if (PlayVfx(VBlast, m.b, 2.2f * OrthoBase / 6f, 58, 0, 2, null, Random.value < 0.5f) < 0) Add(glow, m.b, 0.9f, new Color(1f, 0.55f, 0.2f, 0.6f), 7, 0.5f); Burst(m.b, Orange, 6, 4f);   // 🎆 11-25 운석 착탄 = 폭발 그림 (없으면 둥근 빛)
                     shake = Mathf.Max(shake, 0.25f); flash = Mathf.Max(flash, 0.2f);
                     continue;
                 }
@@ -262,11 +262,15 @@ namespace SalvageRun.Orbit
             if (curW > 0 && sim.WeaponOwned(curW))
             {   // 무기 포대 포구
                 var wb = WTurretPos(curW); float wa = WTurretAng(curW, wb); wRec[curW] = 1;
-                var wp = TAlong(wb, wa, TurW[curW] * 0.8f); Add(glow, wp, 0.25f * OrthoBase / 6f, WeaponCol(curW), 7, 0.1f).sr.sortingOrder = 150; return wp;
+                var wp = TAlong(wb, wa, TurW[curW] * 0.8f);
+                if (!MuzzleFx(1 + curW, wp, wa, 46 * TK, Color.Lerp(Color.white, WeaponCol(curW), 0.45f), 0.12f)) Add(glow, wp, 0.25f * OrthoBase / 6f, WeaponCol(curW), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 11-25 포구 섬광 그림 (없으면 둥근 빛)
+                return wp;
             }
             int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1;
-            sim.MountPx(w, turFire, out _, out _, out var tx, out var ty);
-            var p = PxToWorld(tx, ty); Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150; return p;
+            sim.MountPx(w, turFire, out var bx, out var by, out var tx, out var ty);
+            var p = PxToWorld(tx, ty);
+            if (!MuzzleFx(0, p, Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)), 60 * TK, Color.white, n > 1 ? 0.06f : 0.09f)) Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 주포 섬광 — 연사가 빠르면 0.09초에 한 번 (포대 여럿이면 0.06)
+            return p;
         }
         public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, _ => new Color(1f, 0.76f, 0.35f) };
         void DrawTurret(bool on)
@@ -305,14 +309,14 @@ namespace SalvageRun.Orbit
                         var pc = TW(651, 641); var d6 = turAim - pc; TSprite(ts, pc, TurW[6], Mathf.Atan2(d6.y, d6.x) - up, 2);
                         for (int i = 0; i < n; i++) if (recoil[i] > 0) TDisc(B(i), 14, new Color(c.r, c.g, c.b, recoil[i]), 4, glow);
                     }
-                    else for (int i = 0; i < n; i++) TSprite(ts, TAlong(B(i), A(i), -recoil[i] * 6), w == 0 && sim.Ship > 0 ? 54 : TurW[w], A(i) - up, 2);
+                    else for (int i = 0; i < n; i++) { float tw = w == 0 && sim.Ship > 0 ? 54 : TurW[w]; TSprite(ts, TAlong(B(i), A(i), -recoil[i] * 6), tw, A(i) - up, 2); TipSee(i, B(i), A(i), tw, ts); }   // 🎆 그린 포탑 끝 = 섬광 자리
                     if (w == 8) { float ch = Mathf.Clamp01(1f - (float)sim.R.next / 1.2f); if (ch > 0.5f) TDisc(TAlong(B(0), A(0), 108), 10 + 24 * ch, new Color(0.75f, 0.9f, 1f, ch * 0.8f), 4, glow); }
                 }
                 else switch (w)
                 {
                     case 0: { var b = B(0); float a = A(0);
                         if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>(sim.Ship == 1 ? "ship/turret_scatter" : sim.Ship == SweepSim.LaserShip ? "ship/turret_laser" : "ship/turret_claw") ?? Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
-                        if (turClawSpr != null) { int mt = sim.MainTier; TierPop(mt, b); TSprite(Tiered(turClawSpr, "s" + (sim.Ship == SweepSim.LaserShip ? 7 : sim.Ship == 1 ? 1 : 0), mt), TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); break; }   // 🔧 단계 그림   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
+                        if (turClawSpr != null) { int mt = sim.MainTier; TierPop(mt, b); TSprite(Tiered(turClawSpr, "s" + (sim.Ship == SweepSim.LaserShip ? 7 : sim.Ship == 1 ? 1 : 0), mt), TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); TipSee(0, b, a, 44, turClawSpr); break; }   // 🔧 단계 그림   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
                         TDisc(b, 28, new Color(0.106f, 0.133f, 0.176f), 0); TBarrel(b, a, 52, 16, c, recoil[0]); break; }
                     case 1: for (int i = 0; i < n; i++) { var b = B(i); TBox(TW((float)M[i * 3], 666), 56, 32, 0, edge, -2); TBox(TW((float)M[i * 3], 666), 52, 28, 0, plateC, -1); TDisc(b, 16, new Color(0.106f, 0.133f, 0.176f), 0);
                             float a = A(i); TBarrel(b, a, 74, 5, c, 0); TDisc(TAlong(b, a, 74), 9, new Color(c.r, c.g, c.b, 0.55f), 5, glow); } break;
@@ -367,7 +371,7 @@ namespace SalvageRun.Orbit
                 var b = WTurretPos(w); float a = WTurretAng(w, b); var ts = TurSprite(w);
                 if (mountSpr != null) TSprite(mountSpr, b + new Vector3(0, -12 * TK, 0), 64, 0, -1);                         // 도트 받침
                 else { TBox(b + new Vector3(0, -10 * TK, 0), 58, 14, 0, edge, -2); TBox(b + new Vector3(0, -10 * TK, 0), 54, 10, 0, Dark, -1); }
-                if (ts != null) TSprite(ts, TAlong(b, a, -wRec[w] * 7), TurW[w] * 0.85f, a - up, 2);
+                if (ts != null) { TSprite(ts, TAlong(b, a, -wRec[w] * 7), TurW[w] * 0.85f, a - up, 2); TipSee(10 + w, b, a, TurW[w] * 0.85f, ts); }
                 else { TDisc(b, 14, Dark, 0); TBarrel(b, a, 50, 10, WeaponCol(w), wRec[w]); }
                 if (wRec[w] > 0) TDisc(TAlong(b, a, TurW[w] * 0.8f), 10 + 14 * wRec[w], new Color(WeaponCol(w).r, WeaponCol(w).g, WeaponCol(w).b, wRec[w] * 0.8f), 4, glow);
             }
@@ -382,6 +386,7 @@ namespace SalvageRun.Orbit
         void UpdateFx(float dt)
         {
             UpdateMissiles(dt);
+            UpdateVfx(dt);                                                         // 🎆 11-25 픽셀랩 시트 재생 (SweepGameVfx.cs)
             var aS = hud == null ? Vector2.zero : sim.R != null && !sim.R.over ? hud.TallyScreen : hud.CreditScreen;   // 출동 중엔 금화가 계산대로
             Vector3 anchor = hud != null ? ScreenToWorld(aS) : Vector3.zero;
             anchor.z = 0;

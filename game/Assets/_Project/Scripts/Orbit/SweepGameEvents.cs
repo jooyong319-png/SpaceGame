@@ -64,17 +64,18 @@ namespace SalvageRun.Orbit
                     {
                         int k = e.k / 100; var att = (Att)(e.k % 100);
                         // 💥 드물게 부서질 때(초반)만 굵게 — 번쩍 · 파편 · 경직 · 흔들림 (09-24 사장님 15번 「극 초반 타격감」). 후반 수백 개/초엔 가벼운 그대로
+                        int vb = VfxBroke(at, (int)e.v - 1, k, att); bool vOn = vb >= 0;      // 🎆 11-25 픽셀랩 부서짐 그림 (금속 · 얼음 · 금 · 관문) — 있으면 둥근 번쩍은 빼고 파편은 줄인다
                         if (Time.time - brokeWinT > 0.25f) { brokeWinT = Time.time; brokeWinN = 0; }
                         if (++brokeWinN <= 4)
                         {
-                            Add(glow, at, 0.6f * OrthoBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;
-                            Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), 6, 4f);
+                            if (!vOn) Add(glow, at, 0.6f * OrthoBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;
+                            Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), vOn ? 3 : 6, 4f);
                             if (brokeWinN == 1 && Time.time - brokeStopT > 0.5f && (sim.R == null || sim.R.volleyT <= 0)) { brokeStopT = Time.time; hitStop = Mathf.Max(hitStop, 0.015f); }   // 🐢 09-26 사장님 「해왕성 · 전탄 발사 랙」 — 멈칫이 연달아 걸려 끊겨 보였다 → 0.5초에 한 번 · 절반 · 전탄 중엔 없음
                             shake = Mathf.Max(shake, 0.07f);
                             OrbitSfx.Play("clank", 0.55f, 0.08f, 0.02f);
                         }
-                        Burst(at, JunkColor(k), k == SweepSim.Big ? 30 : k == SweepSim.Vault ? 10 : k == SweepSim.Chip ? 1 : 3, k == SweepSim.Big ? 6f : 3f);
-                        if (att != Att.None && att != Att.Cable) Burst(at, AttColor(att), 3, 3.5f);
+                        Burst(at, JunkColor(k), k == SweepSim.Big ? (vOn ? 14 : 30) : k == SweepSim.Vault ? (vOn ? 5 : 10) : k == SweepSim.Chip ? 1 : vOn ? 2 : 3, k == SweepSim.Big ? 6f : 3f);
+                        if (att != Att.None && att != Att.Cable) Burst(at, AttColor(att), vOn ? 2 : 3, 3.5f);
                         OrbitSfx.Play(k == SweepSim.Big ? "break" : k == SweepSim.Vault ? "unit" : k == SweepSim.Chip ? "pick" : "clank", k == SweepSim.Chip ? 0.3f : 0.7f, 0.03f);
                         if (k == SweepSim.Big) shake = Mathf.Max(shake, 0.2f);
                         break;
@@ -145,7 +146,7 @@ namespace SalvageRun.Orbit
                             if (animBurn != null)
                             {
                                 if (burnView == null) burnView = Make(animBurn[0], s1, 1f, Color.white, 59);
-                                burnView.transform.position = s1; burnView.transform.localScale = Vector3.one * spotR * 1.1f / FullW(animBurn[0]); burnView.color = new Color(1, 1, 1, 0.8f);   // 🔴 태우는 점이 레이저 범위의 2배로 커서 조준점에 큰 주황 공 — 절반 · 조금 투명 (09-26 「너무 큰 게」) burnT = 0.18f;
+                                burnView.transform.position = s1; burnView.transform.localScale = Vector3.one * spotR * 1.1f / FullW(animBurn[0]); burnView.color = new Color(1, 1, 1, 0.8f); burnT = 0.18f;   // 🔴 태우는 점이 레이저 범위의 2배로 커서 조준점에 큰 주황 공 — 절반 · 조금 투명 (09-26 「너무 큰 게」) · 11-25 주석에 삼켜졌던 burnT 를 꺼냄
                             }
                             else { Add(glow, s1, spotR * 2.6f, new Color(1f, 0.35f, 0.25f, 0.55f), 7, 0.12f); Add(glow, s1, spotR * 1.1f, new Color(1f, 0.95f, 0.85f, 0.9f), 7, 0.09f); }
                             if (Random.value < 0.5f) Add(pixel, s1, 0.07f, new Color(1f, 0.7f, 0.4f), 0, 0.3f).v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(1.5f, 3.5f));
@@ -165,7 +166,7 @@ namespace SalvageRun.Orbit
                     {   // 🔫 확률 효과 발동 — 무기 이름이 조준점 위에 잠깐 · 포대가 그 색으로 번쩍
                         int pw = (int)e.v; var pc = WeaponCol(pw);
                         curW = pw; if (pw > 0 && pw < 9) { wTgt[pw] = PxToWorld(e.x, e.y + (e.k == 0 ? 26 : 20)); wRec[pw] = 1; }
-                        if (e.k == 0) { Add(glow, ShotFrom(), 0.3f * OrthoBase / 6f, pc, 7, 0.18f).sr.sortingOrder = 150; }
+                        if (e.k == 0) { var pm = ShotFrom(); if (VMuzzle == null) Add(glow, pm, 0.3f * OrthoBase / 6f, pc, 7, 0.18f).sr.sortingOrder = 150; }   // 🎆 섬광 그림이 있으면 ShotFrom 이 포구에서
                         break;
                     }
                     case SwEv.TraitFx:
@@ -229,7 +230,7 @@ namespace SalvageRun.Orbit
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
                         var h = Add(pixel, s0, 0.05f, new Color(0.7f, 0.85f, 1f, 0.55f), 8, 0.35f); h.a = s0; h.b = s1; h.size = 0.32f;   // 레일건 빔 굵기 절반 (09-26)
                         var c = Add(pixel, s0, 0.05f, Color.white, 8, 0.28f); c.a = s0; c.b = s1; c.size = 0.16f;
-                        Add(glow, s0, 0.6f, new Color(0.8f, 0.9f, 1f, 0.8f), 7, 0.3f);
+                        if (VMuzzle == null) Add(glow, s0, 0.6f, new Color(0.8f, 0.9f, 1f, 0.8f), 7, 0.3f);   // 🎆 포구 섬광 그림이 있으면 ShotFrom 이 맡는다
                         Zap(s0, s1, new Color(0.6f, 0.8f, 1f), 0.22f, 0.35f, 12); Zap(s0, s1, new Color(0.6f, 0.8f, 1f), 0.18f, 0.25f, 12);
                         for (int q = 0; q < 8; q++) { var cp = s0 + (Vector3)(Random.insideUnitCircle.normalized * 0.5f); Add(pixel, cp, 0.06f, new Color(0.75f, 0.88f, 1f), 0, 0.08f).v = (s0 - cp) / 0.08f; }   // ⚡ 전기가 포구로 모인다
                         { var dl = s1 - s0; var nl = new Vector3(-dl.y, dl.x).normalized; for (int q = 0; q < 16; q++) Add(pixel, s0 + dl * (q / 16f) + nl * Random.Range(-0.08f, 0.08f), 0.05f, new Color(0.75f, 0.88f, 1f, 0.7f), 0, 0.5f); }   // 줄 따라 잔상
@@ -247,7 +248,7 @@ namespace SalvageRun.Orbit
                     }
                     case SwEv.Beam: { var p = Add(pixel, at, 0.05f, Cyan, 3, 0.16f); p.a = at; p.b = PxToWorld(e.x2, e.y2); break; }
                     case SwEv.Ring:
-                        if (e.k == 4) { Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 5, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); break; }   // 🚀 미사일이 닿았다
+                        if (e.k == 4) { if (PlayVfx(VBlast, at, 1.0f * OrthoBase / 6f, 58, 0, 0, null, Random.value < 0.5f) < 0) Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 3, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); break; }   // 🚀 미사일이 닿았다
                         if (e.k == 3)
                         {   // ⚡ 전격선 구체가 터진다 — 파란 고리 · 불똥 · 번개 가시
                             var cy = new Color(0.55f, 0.88f, 1f); float rw = (float)e.v / PxPerUnit;
@@ -351,9 +352,14 @@ namespace SalvageRun.Orbit
         }
         void Fireball(Vector3 at, float R, float cap = 0.7f)
         {
-            if (fireballsThisFrame >= 3 || fx.Count > 760) { Add(glow, at, R * 1.0f, new Color(1f, 0.6f, 0.3f, 0.22f), 7, 0.2f); return; }
+            if (fireballsThisFrame >= 3 || fx.Count > 760) { if (VBlast == null) Add(glow, at, R * 1.0f, new Color(1f, 0.6f, 0.3f, 0.22f), 7, 0.2f); return; }   // 🎆 그림이 있으면 넘친 것은 그냥 둔다 (둥근 빛 금지)
             fireballsThisFrame++;
             LoadAnims();
+            if (PlayVfx(VBlast, at, Mathf.Max(Mathf.Min(R * 1.2f, cap) * 1.4f, 1.1f * OrthoBase / 6f), 58, 0, 1, new Color(1, 1, 1, 0.95f), Random.value < 0.5f) >= 0)
+            {   // 🎆 11-25 픽셀랩 중간 폭발 (그림이 칸의 90% · 11-25 사진 판독 「거의 안 보임」 → 1.4배 · 바닥 크기) — 둥근 빛 · 빛살 없이 불똥만
+                for (int i = 0; i < 4; i++) Add(pixel, at, Random.Range(0.08f, 0.14f), new Color(1f, Random.Range(0.5f, 0.85f), 0.25f), 0, Random.Range(0.4f, 0.7f)).v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(2f, 5f) * R);
+                return;
+            }
             if (animExplode != null)
             {   // 💥 픽셀랩 폭발 9장 — 한 번 재생
                 var sr = MakeAnim(animExplode[0], at, Mathf.Min(R * 1.2f, cap), new Color(1, 1, 1, 0.9f), 58);   // 판 전체 기준 · 폭발 반지름에 맞춤
@@ -397,7 +403,11 @@ namespace SalvageRun.Orbit
             core.a = muzzle; core.b = at; core.size = hit ? 0.1f : 0.05f;
             var halo = Add(pixel, at, 0.05f, new Color(1f, 0.76f, 0.3f, hit ? 0.55f : 0.22f), 8, 0.3f);
             halo.a = muzzle; halo.b = at; halo.size = hit ? 0.3f : 0.14f;
-            if (hit) { Add(glow, at, 0.5f, new Color(1f, 0.87f, 0.58f, 0.6f), 7, 0.18f); Zap(muzzle, at, new Color(1f, 0.8f, 0.4f), 0.14f, 0.16f, 9); Star(at, new Color(1f, 0.85f, 0.5f), 0.45f, 6, 0.14f); }   // ⚡ 빔 둘레 번개 · ✦ 맞는 자리 빛살
+            if (hit)
+            {
+                Zap(muzzle, at, new Color(1f, 0.8f, 0.4f), 0.14f, 0.16f, 9);                                // ⚡ 빔 둘레 번개
+                if (PlayVfx(VLaserHit, at, 1.1f * OrthoBase / 6f, 113, Random.Range(0, 4) * 90f, 0, new Color(1f, 0.88f, 0.6f)) < 0) { Add(glow, at, 0.5f, new Color(1f, 0.87f, 0.58f, 0.6f), 7, 0.18f); Star(at, new Color(1f, 0.85f, 0.5f), 0.45f, 6, 0.14f); }   // 🎆 11-25 맞는 자리 불꽃 그림 (없으면 빛 · 빛살)
+            }
         }
 
         // 🚀 산탄선 — 포구 불꽃 · 굵은 알 여덟이 날아가 조준 원 안에 흩어진다 · 닿는 자리 불똥 · 탄피 (09-26 사장님 「기본 무기 외형 바꾸자」)
@@ -405,8 +415,7 @@ namespace SalvageRun.Orbit
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
             float rw = radiusPx / PxPerUnit; var col = new Color(1f, 0.8f, 0.25f); const float fly = ScatterFly;
-            Add(glow, muzzle, 1.1f, new Color(1f, 0.85f, 0.4f, 0.95f), 7, 0.1f);                    // 포구 불꽃
-            Star(muzzle, new Color(1f, 0.9f, 0.55f), 0.7f, 8, 0.09f);
+            if (VMuzzle == null) { Add(glow, muzzle, 1.1f, new Color(1f, 0.85f, 0.4f, 0.95f), 7, 0.1f); Star(muzzle, new Color(1f, 0.9f, 0.55f), 0.7f, 8, 0.09f); }   // 포구 불꽃 (🎆 그림이 있으면 ShotFrom 섬광)
             for (int i = 0; i < 8; i++)
             {
                 var p = at + (Vector3)(Random.insideUnitCircle * rw);
@@ -430,8 +439,8 @@ namespace SalvageRun.Orbit
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
             var teal = new Color(0.45f, 0.95f, 0.9f);
-            Add(glow, muzzle, 0.8f, new Color(0.6f, 1f, 0.95f, 0.8f), 7, 0.09f);                              // 포구 불빛
-            var head = Add(pixel, muzzle, 0.05f, new Color(0.9f, 1f, 1f, 1f), 9, HarpFly + 0.05f);   // 끝까지 HarpFly 초 (SweepGameLate 가 같은 값으로 결과를 미룬다) head.a = muzzle; head.b = end; head.size = 0.13f;   // 작살 머리
+            if (VMuzzle == null) Add(glow, muzzle, 0.8f, new Color(0.6f, 1f, 0.95f, 0.8f), 7, 0.09f);          // 포구 불빛 (🎆 그림이 있으면 ShotFrom 섬광)
+            var head = Add(pixel, muzzle, 0.05f, new Color(0.9f, 1f, 1f, 1f), 9, HarpFly + 0.05f); head.a = muzzle; head.b = end; head.size = 0.13f;   // 끝까지 HarpFly 초 (SweepGameLate 가 같은 값으로 결과를 미룬다) · 작살 머리 · 11-25 주석에 삼켜졌던 줄을 꺼냄
             var rope = Add(pixel, (muzzle + end) / 2, 0.05f, new Color(0.84f, 0.7f, 0.45f, 0.85f), 8, 0.32f); rope.a = muzzle; rope.b = end; rope.size = 0.045f;   // 밧줄
             var dir = (end - muzzle).normalized;
             for (int i = 0; i < Mathf.Min(hits, 8); i++)                                                    // 꿰뚫은 자리 — 앞에서부터 차례로
@@ -447,15 +456,14 @@ namespace SalvageRun.Orbit
         void TeslaFx()
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
-            Add(glow, muzzle, 0.9f, new Color(0.6f, 0.9f, 1f, 0.9f), 7, 0.12f);
-            Star(muzzle, new Color(0.75f, 0.95f, 1f), 0.5f, 6, 0.1f);
+            if (VMuzzle == null) { Add(glow, muzzle, 0.9f, new Color(0.6f, 0.9f, 1f, 0.9f), 7, 0.12f); Star(muzzle, new Color(0.75f, 0.95f, 1f), 0.5f, 6, 0.1f); }   // 🎆 그림이 있으면 ShotFrom 섬광
             OrbitSfx.PlayPitch("launch", 0.3f, 1.8f);
         }
         // 🚀 미사일선 — 발사 연기 · 날아가는 미사일(빨간 머리 + 꼬리 연기) · 닿으면 작은 폭발 (09-27)
         void MissileLaunchFx()
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
-            Add(glow, muzzle, 0.55f, new Color(1f, 0.7f, 0.45f, 0.8f), 7, 0.08f);
+            if (VMuzzle == null) Add(glow, muzzle, 0.55f, new Color(1f, 0.7f, 0.45f, 0.8f), 7, 0.08f);   // 🎆 그림이 있으면 ShotFrom 섬광
             for (int i = 0; i < 3; i++) { var sm = Add(glow, muzzle, 0.3f, new Color(0.7f, 0.7f, 0.75f, 0.5f), 0, 0.5f); sm.v = new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.2f), 0); }
             OrbitSfx.PlayPitch("launch", 0.18f, 2.2f);
         }

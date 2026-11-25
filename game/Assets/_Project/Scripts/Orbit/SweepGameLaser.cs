@@ -19,6 +19,7 @@ namespace SalvageRun.Orbit
 
         void DrawLaserShip(float dt)
         {
+            if (sim.Ship != SweepSim.LaserShip || sim.R == null || sim.R.over || !sim.LzBeaming) { lzHitN = 0; LzHitEnd(); }   // 🎆 빔이 없으면 닿는 자리 불꽃도 끈다
             if (sim.Ship != SweepSim.LaserShip || sim.R == null || sim.R.over) { lzWas = false; return; }
             bool calm = hud != null && hud.reduceMotion;
             float u = OrthoBase / 6f, life = Mathf.Max(0.02f, dt * 1.6f);
@@ -28,7 +29,7 @@ namespace SalvageRun.Orbit
                 if (!lzWas)
                 {   // 터지는 순간 — 포구 번쩍 · 쿵
                     lzWas = true;
-                    Add(glow, m, 1.4f * u, new Color(1f, 0.85f, 0.9f, 1f), 7, 0.16f).sr.sortingOrder = 150;
+                    { var fd = far - m; if (!MuzzleFx(0, m, Mathf.Atan2(fd.y, fd.x), 1.5f * u, new Color(1f, 0.82f, 0.9f), 0.05f)) Add(glow, m, 1.4f * u, new Color(1f, 0.85f, 0.9f, 1f), 7, 0.16f).sr.sortingOrder = 150; }   // 🎆 11-25 포구 섬광 그림 (없으면 둥근 빛)
                     if (!calm) { shake = Mathf.Max(shake, 0.12f); flash = Mathf.Max(flash, 0.1f); }
                     OrbitSfx.Play("blast", 0.55f, 0.05f); OrbitSfx.PlayPitch("launch", 0.4f, 1.7f);
                 }
@@ -54,17 +55,19 @@ namespace SalvageRun.Orbit
                 // 맞는 자리 — 빔에 닿은 잔해마다 빛 · 불꽃 (계산은 sim 과 같은 선)
                 {
                     double sx = sim.ShipX, sy = sim.ShipY, dx = sim.R.ax - sx, dy = sim.R.ay - sy, L = System.Math.Sqrt(dx * dx + dy * dy) + 1e-6; dx /= L; dy /= L;
-                    int shown = 0;
+                    int shown = 0; bool hitArt = LzHitBegin(); float hitRot = Mathf.Atan2(-dir.y, -dir.x) * Mathf.Rad2Deg - 90f;   // 🎆 11-25 닿은 자리 불꽃 그림 반복 (불꽃이 포구 쪽으로 튄다)
                     foreach (var d in sim.R.junk)
                     {
                         if (d.dead || shown >= 10) continue;
                         double px = d.x - sx, py = d.y - sy, along = px * dx + py * dy; if (along < 0 || along > sim.LzReach) continue;
                         if (System.Math.Abs(px * dy - py * dx) > sim.LzHalfW + sim.JunkR(d)) continue;
                         shown++; var hp = PxToWorld(sx + dx * along, sy + dy * along);
-                        Add(glow, hp, 0.7f * u * jit, new Color(hot.r, hot.g, hot.b, 0.8f * fade), 7, life).sr.sortingOrder = 149;
-                        if (!calm && fx.Count < 1500 && Random.value < 0.5f) { var sp = Add(pixel, hp, 0.06f, new Color(body.r, body.g * 1.1f, body.b, 1f), 0, 0.22f); sp.v = (Vector3)(Random.insideUnitCircle * 4f * u) + dir * 1.5f * u; }
+                        if (hitArt) LzHitAt(hp, Mathf.Clamp(w * 2.2f, 0.8f * u, 2.2f * u) * (0.85f + 0.15f * fade), hitRot, awk ? new Color(1f, 0.85f, 0.55f, fade) : new Color(1f, 1f, 1f, fade));
+                        else Add(glow, hp, 0.7f * u * jit, new Color(hot.r, hot.g, hot.b, 0.8f * fade), 7, life).sr.sortingOrder = 149;
+                        if (!calm && fx.Count < 1500 && Random.value < (hitArt ? 0.25f : 0.5f)) { var sp = Add(pixel, hp, 0.06f, new Color(body.r, body.g * 1.1f, body.b, 1f), 0, 0.22f); sp.v = (Vector3)(Random.insideUnitCircle * 4f * u) + dir * 1.5f * u; }
                     }
                 }
+                LzHitEnd();
                 if (!calm) shake = Mathf.Max(shake, awk ? 0.06f : 0.03f);
                 lzSpark -= dt;
                 if (lzSpark <= 0 && !calm && fx.Count < 1500) { lzSpark = 0.03f; var sp = Add(pixel, Vector3.Lerp(m, far, Random.Range(0.05f, 0.5f)), 0.07f, new Color(1f, 0.8f, 0.9f), 0, 0.25f); sp.v = (Vector3)(Random.insideUnitCircle * 2.5f * u); }
@@ -96,7 +99,7 @@ namespace SalvageRun.Orbit
             if (sim.R == null) return;
             LzEnds(out var m, out var far);
             var core = Add(pixel, m, 0.05f, new Color(1f, 0.9f, 0.95f, 1f), 8, 0.15f); core.a = m; core.b = far; core.size = (float)(sim.LzHalfW / PxPerUnit) * 1.2f;
-            Add(glow, m, 0.8f * OrthoBase / 6f, LzCol, 7, 0.12f).sr.sortingOrder = 150;
+            { var fd = far - m; if (!MuzzleFx(0, m, Mathf.Atan2(fd.y, fd.x), 1.2f * OrthoBase / 6f, new Color(1f, 0.82f, 0.9f), 0.05f)) Add(glow, m, 0.8f * OrthoBase / 6f, LzCol, 7, 0.12f).sr.sortingOrder = 150; }   // 🎆 섬광 그림 (없으면 둥근 빛)
             OrbitSfx.Play("zap", 0.4f, 0.05f);
         }
     }

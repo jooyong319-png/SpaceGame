@@ -12,7 +12,7 @@ namespace SalvageRun.EditorTools
     /// <summary>
     /// 📐 화면 비율 검사 (09-29 사장님 「화면 비율에 따라 깨지는 거 있는지」) — 게임 창 크기를 비율별로 바꿔 가며
     /// 조종실 · 트리 · 가게 · 출동 · 결산을 찍어 Builds/aspect/ 에 남긴다. 저장(sweep.*)은 돌려놓는다.
-    /// RunOne(16:9 하나)은 칸 설명 · 발사 장면 · 격납고(6hangar) · 레이저선 정비고(7tree_laser) · 레이저선 출동(8run_laser)까지 (11-25).
+    /// RunOne(16:9 하나)은 칸 설명 · 발사 장면 · 격납고(6hangar) · 레이저선 정비고(7tree_laser) · 레이저선 출동(8run_laser) · VFX 세 장(9vfx_break · 9vfx_gate · 9vfx_blast)까지 (11-25).
     /// 게임 창 크기 바꾸기는 유니티 속 기능(GameViewSizes)을 꺼내 쓴다 — 유니티 판이 바뀌면 이름이 달라질 수 있다.
     /// </summary>
     public static class AspectTour
@@ -104,7 +104,14 @@ namespace SalvageRun.EditorTools
                     case 9: Next(); break;
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
                     case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); Next(); } break;
-                    case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); g.sim.R.fuel = 0; Next(); } break;
+                    case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); if (one) { step = 40; f0 = Time.frameCount; } else { g.sim.R.fuel = 0; Next(); } } break;   // RunOne 만 — VFX 세 장 (찍는 프레임엔 상태를 안 바꾼다)
+                    case 40: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(5)) { g.TestVfx(0); step = 41; f0 = Time.frameCount; } break;
+                    case 41: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.15f || Wait(120)) { Shot("9vfx_break"); step = 42; f0 = Time.frameCount; } break;   // 부서짐 3장째 · 대사 창은 닫고
+                    case 42: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(40)) { g.TestVfx(1); step = 43; f0 = Time.frameCount; } break;
+                    case 43: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.22f || Wait(120)) { Shot("9vfx_gate"); step = 44; f0 = Time.frameCount; } break;   // 관문 붕괴 섬광 뒤 3~4장째
+                    case 44: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(60)) { g.TestVfx(2); step = 45; f0 = Time.frameCount; } break;
+                    case 45: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.1f || Wait(120)) { Debug.Log("[비율 검사] VFX 최다 동시 " + SweepGame.VfxPeak); Shot("9vfx_blast"); step = 46; f0 = Time.frameCount; } break;   // 폭발 터진 뒤 0.1초 (2장째)
+                    case 46: if (Wait(5)) { g.sim.R.fuel = 0; step = 13; f0 = Time.frameCount; } break;
                     case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 30; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 격납고 · 레이저선 정비고 · 레이저선 출동 세 장 더
                     case 30: if (Wait(3)) { ShipSave(g); g.sim.M.credit = Math.Max(g.sim.M.credit, 120); g.sim.M.careerOpen = true; g.hud.TestHangar(0, SweepSim.LaserShip); step = 31; f0 = Time.frameCount; } break;
                     case 31: if (Wait(40)) { Shot("6hangar"); step = 36; f0 = Time.frameCount; } break;   // 찍는 프레임엔 화면을 안 바꾼다 (같은 프레임에 바꾸면 바뀐 화면이 찍혔다)

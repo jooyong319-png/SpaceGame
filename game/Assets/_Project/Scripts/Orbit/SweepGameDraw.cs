@@ -110,6 +110,7 @@ namespace SalvageRun.Orbit
             if (olK != null) { olK.enabled = false; olW.enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
             int n = 0;
             bool lateOn = LateShip; if (lateOn) viewOf.Clear();
+            SeeBegin();                                                          // 🎆 부서질 때 그림 크기 · 재질 (SweepGameVfx.cs)
             float boV = (float)(sim.Bo * SweepSim.Tilt) + 30, gateSz = (float)sim.GateSz;   // 🗺 앞뒤 순서는 띠 기준 · 작은 맵 관문 크기
             for (int i = 0; i < list.Count; i++)
             {
@@ -146,6 +147,7 @@ namespace SalvageRun.Orbit
                 float r = (float)SweepSim.Types[d.k].r * JunkVis;   // 🗺 11-13 맵이 넓어지면 잔해도 (판정 · 그림 같이)
                 float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (dh > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == 2 ? 1.9f : d.sig == 3 ? 1.5f : d.sig == 6 ? 1.5f : d.sig == 9 ? 0.7f : d.sig == SweepSim.GateSig ? 1.7f * gateSz : 1f);   // 🪐 월면 금고 · 탐사차 · 얼음 덩이는 크게, 혜성 머리는 작게 · 🛰 관문은 큰 잔해의 세 배 남짓   // 그림은 둘레가 비어 있어 1.3배
                 v.transform.localScale = new Vector3(size / Mathf.Max(0.01f, s.bounds.size.x), size / Mathf.Max(0.01f, s.bounds.size.x) * (px == null && d.k == SweepSim.Fuel ? 1.6f : 1f), 1);
+                SeeJunk(d, dh > 0 ? size / 1.25f : size);
                 v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg);
                 int order = 10 + Mathf.Clamp((int)((d.y - SweepSim.EY + boV) / (2 * boV) * 99), 0, 99);   // 🗺 띠 위 → 아래 (전: 화면 600px 기준 · 넓은 맵에선 위아래가 한 층에 몰렸다)
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;

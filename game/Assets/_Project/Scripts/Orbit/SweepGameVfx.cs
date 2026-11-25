@@ -1,0 +1,212 @@
+using System.Collections.Generic;
+using UnityEngine;
+using SalvageRun.Orbit.Sim;
+
+namespace SalvageRun.Orbit
+{
+    // 🎆 11-25 픽셀랩 VFX 7종 — Resources/vfx 시트(.png + TexturePacker .json) 를 한 번 재생 · 레이저 닿는 자리는 반복
+    //    관문 붕괴 · 잔해 부서짐(금속 · 얼음 · 금) · 중간 폭발 · 포구 섬광 · 레이저 불꽃. 그림이 없으면 옛 효과 그대로
+    //    동시 재생 VfxCap(40) · 한 프레임에 새로 VfxPerFrame(12) — 연쇄 · 블랙홀로 수백 개가 한꺼번에 부서져도 화면 · 성능이 안 덮인다
+    public partial class SweepGame
+    {
+        [System.Serializable] class TpRect { public int x, y, w, h; }
+        [System.Serializable] class TpPivot { public float x = 0.5f, y = 0.5f; }
+        [System.Serializable] class TpFrame { public TpRect frame; public TpPivot pivot; }
+        [System.Serializable] class TpSheet { public TpFrame[] frames; }
+        class VfxSheet { public Sprite[] f; public float fps, cellW; public bool loop; }
+
+        static readonly Dictionary<string, VfxSheet> vfxSheets = new Dictionary<string, VfxSheet>();
+        /// <summary>시트 하나 — 칸마다 스프라이트를 만들어 둔다 (못 읽으면 null · 다시 안 읽는다)</summary>
+        static VfxSheet Sheet(string n, float fps, bool loop = false)
+        {
+            if (vfxSheets.TryGetValue(n, out var s)) return s;
+            s = null;
+            try
+            {
+                var tex = Resources.Load<Texture2D>("vfx/" + n); var js = Resources.Load<TextAsset>("vfx/" + n);
+                if (tex != null && js != null)
+                {
+                    tex.filterMode = FilterMode.Point;
+                    var tp = JsonUtility.FromJson<TpSheet>(js.text);
+                    if (tp != null && tp.frames != null && tp.frames.Length > 0)
+                    {
+                        var list = new List<Sprite>();
+                        foreach (var fr in tp.frames)
+                        {
+                            var r = fr.frame; if (r == null || r.w <= 0 || r.h <= 0) continue;
+                            var pv = fr.pivot ?? new TpPivot();
+                            var sp = Sprite.Create(tex, new Rect(r.x, tex.height - r.y - r.h, r.w, r.h), new Vector2(pv.x, 1f - pv.y), 100f, 0, SpriteMeshType.FullRect);   // TexturePacker 는 위에서부터 · 유니티는 아래에서부터
+                            sp.name = n + "_" + list.Count; list.Add(sp);
+                        }
+                        if (list.Count > 0) s = new VfxSheet { f = list.ToArray(), fps = fps, loop = loop, cellW = list[0].rect.width / 100f };
+                    }
+                }
+            }
+            catch (System.Exception ex) { Debug.LogWarning("[vfx] " + n + " 못 읽음: " + ex.Message); s = null; }
+            vfxSheets[n] = s; return s;
+        }
+        static VfxSheet VGate => Sheet("vfx_gate_break", 14);
+        static VfxSheet VBreak(int mat) => mat == 1 ? Sheet("vfx_break_ice", 14) : mat == 2 ? Sheet("vfx_break_gold", 14) : Sheet("vfx_break_metal", 14);
+        static VfxSheet VLaserHit => Sheet("vfx_laser_hit", 16, true);
+        static VfxSheet VMuzzle => Sheet("vfx_muzzle", 14);
+        static VfxSheet VBlast => Sheet("vfx_blast", 12);
+
+        class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; }
+        const int VfxCap = 40, VfxPerFrame = 12;
+        readonly List<VfxRun> vfxLive = new List<VfxRun>();
+        readonly Stack<SpriteRenderer> vfxPool = new Stack<SpriteRenderer>();
+        int vfxStarts;
+        public static int VfxPeak;                                                  // 에디터 시험용 — 가장 많이 동시에 돈 수
+
+        /// <summary>한 번 재생 — size = 칸 한 장의 월드 폭. 1 = 재생 · 0 = 상한에 막힘 · -1 = 그림 없음(옛 효과로). prio 가 높으면 상한일 때 낮은 것을 밀어낸다</summary>
+        int PlayVfx(VfxSheet s, Vector3 at, float size, int order, float rotDeg = 0, int prio = 0, Color? tint = null, bool flip = false)
+        {
+            if (s == null) return -1;
+            if (prio <= 0 && vfxStarts >= VfxPerFrame) return 0;
+            VfxRun run = null;
+            if (vfxLive.Count >= VfxCap)
+            {
+                int vi = 0; for (int i = 1; i < vfxLive.Count; i++) if (vfxLive[i].prio < vfxLive[vi].prio) vi = i;   // 가장 낮은 것 중 가장 오래된 것
+                if (!(vfxLive[vi].prio < prio || prio > 0 && vfxLive[vi].prio <= prio)) return 0;
+                run = vfxLive[vi]; vfxLive.RemoveAt(vi);
+            }
+            vfxStarts++;
+            SpriteRenderer sr = run != null ? run.sr : vfxPool.Count > 0 ? vfxPool.Pop() : null;
+            if (sr == null) { var go = new GameObject("vfx"); go.transform.SetParent(transform); sr = go.AddComponent<SpriteRenderer>(); }
+            sr.gameObject.SetActive(true); sr.enabled = true;
+            sr.sprite = s.f[0]; sr.color = tint ?? Color.white; sr.sortingOrder = order; sr.flipX = flip;
+            sr.transform.position = at; sr.transform.rotation = Quaternion.Euler(0, 0, rotDeg);
+            sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
+            vfxLive.Add(new VfxRun { sr = sr, s = s, prio = prio });
+            if (vfxLive.Count > VfxPeak) VfxPeak = vfxLive.Count;
+            return 1;
+        }
+        void UpdateVfx(float dt)
+        {
+            vfxStarts = 0;
+            for (int i = vfxLive.Count - 1; i >= 0; i--)
+            {
+                var v = vfxLive[i]; v.t += dt; int fi = (int)(v.t * v.s.fps);
+                if (fi >= v.s.f.Length || v.sr == null) { if (v.sr != null) { v.sr.enabled = false; v.sr.gameObject.SetActive(false); vfxPool.Push(v.sr); } vfxLive.RemoveAt(i); continue; }
+                v.sr.sprite = v.s.f[fi];
+            }
+        }
+
+        // ── 잔해 → 재질 · 크기 (DrawJunk 가 그릴 때 적어 둔다 · 부서진 뒤엔 목록에 없어서)
+        struct VSeen { public float size; public byte mat; public bool gate; }
+        readonly Dictionary<int, VSeen> vSeen = new Dictionary<int, VSeen>();
+        SweepRun vSeenRun;
+        static byte[] spcMat;
+        /// <summary>0 금속 · 1 얼음 · 2 금</summary>
+        static byte JunkMat(Junk d)
+        {
+            if (spcMat == null)
+            {
+                spcMat = new byte[SweepSim.Spc.Length];
+                for (int i = 0; i < spcMat.Length; i++) { string a = SweepSim.Spc[i].art ?? ""; spcMat[i] = (byte)(a.Contains("ice") || a.Contains("comet") ? 1 : a.Contains("gold") || a.Contains("vault") ? 2 : 0); }
+            }
+            if (d.k == SweepSim.Vault || d.att == Att.Gold || d.sig == 2) return 2;   // 🌕 금고 · 황금 잔해 · 월면 금고
+            if (d.att == Att.Ice || d.frz > 0 || d.sig == 6) return 1;              // ❄ 얼음 부착 · 언 것 · 고리 얼음 덩이
+            return d.sp >= 0 && d.sp < spcMat.Length ? spcMat[d.sp] : (byte)0;      // 얼음 화물선 · 얼음 운반 로켓 · 고리 얼음 · 혜성 조각 · 금괴 캡슐 …
+        }
+        void SeeJunk(Junk d, float size)
+        {
+            vSeen[d.id] = new VSeen { size = size, mat = JunkMat(d), gate = d.sig == SweepSim.GateSig };
+        }
+        void SeeBegin()
+        {
+            if (sim.R != vSeenRun || vSeen.Count > 4000) { vSeenRun = sim.R; vSeen.Clear(); }
+        }
+
+        /// <summary>💥 잔해가 부서지는 그림 · 🛰 관문 붕괴. 1 재생 · 0 막힘 · -1 그림 없음</summary>
+        int VfxBroke(Vector3 at, int id, int k, Att att)
+        {
+            if (!vSeen.TryGetValue(id, out var s))
+            {   // 그려지기 전에 부서진 것 (같은 프레임에 생긴 조각 · 미룬 사건) — 종류로 셈
+                s.size = (float)SweepSim.Types[k].r * JunkVis * 2.6f / PxPerUnit * KindVis[k] * 1.3f;
+                s.mat = (byte)(k == SweepSim.Vault || att == Att.Gold ? 2 : att == Att.Ice ? 1 : 0);
+                s.gate = id >= 0 && id == lateGateId;
+            }
+            if (s.gate) { int g = PlayVfx(VGate, at, s.size * 1.8f, 118, 0, 3); if (g >= 0) { shake = Mathf.Max(shake, 0.3f); Burst(at, new Color(1f, 0.75f, 0.45f), 24, 9f); } return g; }   // 관문 — 그림 폭의 1.8배 · 파편 더 (11-25 사진 판독 「관문 지름의 1/3」)
+            if (k == SweepSim.Tank || att == Att.Det) return 1;                       // 💥 곧 폭발이 이어 터진다 — 부서짐 그림은 겹치기만
+            bool big = k == SweepSim.Big || k == SweepSim.Vault;
+            float bs = Mathf.Max(s.size * 2.4f, 0.75f * OrthoBase / 6f);              // 11-25 사진 판독 「잔해보다 작아 안 보인다」 — 1.6 → 2.4배 · 작은 조각은 바닥 크기
+            return PlayVfx(VBreak(s.mat), at + new Vector3(0, -0.03f * bs, 0), bs, 112, 0, big ? 1 : 0, null, Random.value < 0.5f);   // 그림은 칸의 80%까지 · 아래로 살짝 치우침
+        }
+
+        /// <summary>🔫 포구 섬광 — 포구 끝에서 겨눈 쪽으로 (그림은 위로 퍼진다 → 각 -90°) · 같은 포대는 minGap 초에 한 번</summary>
+        readonly float[] muzT = new float[10];
+        bool MuzzleFx(int slot, Vector3 tip, float angRad, float size, Color tint, float minGap = 0.09f)
+        {
+            var s = VMuzzle; if (s == null) return false;
+            slot = Mathf.Clamp(slot, 0, muzT.Length - 1);
+            if (Time.time - muzT[slot] < minGap) return true;
+            muzT[slot] = Time.time;
+            if (TipOf(slot == 0 ? turFire : 9 + slot, out var tp, out var ta)) { tip = tp; angRad = ta; }   // 그린 포탑 끝에서
+            PlayVfx(s, tip, size, 152, angRad * Mathf.Rad2Deg - 90f, 1, tint);
+            return true;
+        }
+
+        // 🎆 그린 포탑의 포신 끝 (시안 px 폭 · 그림 비율로 반 길이) — sim 포구 좌표는 화면 포탑과 어긋나 섬광이 위에 떴다 (11-25 사진 판독)
+        readonly Vector3[] tipPos = new Vector3[20]; readonly float[] tipAng = new float[20]; readonly int[] tipFrame = new int[20];
+        void TipSee(int i, Vector3 b, float ang, float wMock, Sprite s)
+        {
+            if (i < 0 || i >= tipPos.Length || s == null) return;
+            float half = wMock * s.bounds.size.y / Mathf.Max(0.001f, s.bounds.size.x) * 0.5f * 0.92f;
+            tipPos[i] = TAlong(b, ang, half); tipAng[i] = ang; tipFrame[i] = Time.frameCount;
+        }
+        bool TipOf(int i, out Vector3 p, out float ang) { p = default; ang = 0; if (i < 0 || i >= tipPos.Length || Time.frameCount - tipFrame[i] > 2) return false; p = tipPos[i]; ang = tipAng[i]; return true; }
+
+        // 🔴 레이저선 빔이 닿은 자리 — 반복 불꽃 (따로 10개 · 매 프레임 자리만 옮긴다)
+        const int LzHitCap = 10;
+        readonly List<SpriteRenderer> lzHitViews = new List<SpriteRenderer>(); int lzHitN;
+        bool LzHitBegin() { lzHitN = 0; return VLaserHit != null; }
+        void LzHitAt(Vector3 p, float size, float rotDeg, Color c)
+        {
+            var s = VLaserHit; if (s == null || lzHitN >= LzHitCap) return;
+            while (lzHitViews.Count <= lzHitN) { var go = new GameObject("lzhit"); go.transform.SetParent(transform); var nsr = go.AddComponent<SpriteRenderer>(); nsr.sortingOrder = 149; lzHitViews.Add(nsr); }
+            var sr = lzHitViews[lzHitN]; int fi = (int)(Time.time * s.fps + lzHitN * 3) % s.f.Length; lzHitN++;   // 자리마다 조금씩 어긋나게
+            sr.enabled = true; sr.sprite = s.f[fi]; sr.color = c;
+            sr.transform.position = p; sr.transform.rotation = Quaternion.Euler(0, 0, rotDeg); sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
+        }
+        void LzHitEnd() { for (int i = lzHitN; i < lzHitViews.Count; i++) if (lzHitViews[i].enabled) lzHitViews[i].enabled = false; }
+
+        // ── 에디터 사진용 (AspectTour RunOne) — 규칙은 안 건드리고 화면 사건만 흉내 낸다
+        public float TestVfxAt = -1;
+        public float TestVfxAge => TestVfxAt < 0 ? -1 : Time.time - TestVfxAt;
+        /// <summary>0 잔해 여럿(금속 · 얼음 · 금) · 1 관문 붕괴 · 2 폭발 탱크 폭발</summary>
+        public void TestVfx(int what)
+        {
+            if (sim == null || sim.R == null) return;
+            TestVfxAt = Time.time;
+            var picks = new List<Junk>(); var c = new Vector2(480, 300);
+            var all = new List<Junk>(); foreach (var d in sim.R.junk) if (!d.dead && d.sig != SweepSim.GateSig) all.Add(d);
+            all.Sort((a, b) => ((a.x - c.x) * (a.x - c.x) + (a.y - c.y) * (a.y - c.y)).CompareTo((b.x - c.x) * (b.x - c.x) + (b.y - c.y) * (b.y - c.y)));
+            if (what == 0)
+            {
+                for (int i = 0; i < all.Count && picks.Count < 9; i++) if (all[i].k != SweepSim.Tank && all[i].att != Att.Det) picks.Add(all[i]);
+                for (int i = 0; i < picks.Count; i++)
+                {
+                    var d = picks[i]; int mat = i % 3;                                       // 금속 · 얼음 · 금 번갈아
+                    if (vSeen.TryGetValue(d.id, out var s)) { s.mat = (byte)mat; vSeen[d.id] = s; }
+                    PlayEv(new SwEvent { kind = SwEv.Broke, x = d.x, y = d.y, v = d.id + 1, k = d.k * 100 + (mat == 1 ? (int)Att.Ice : mat == 2 ? (int)Att.Gold : 0) });
+                }
+            }
+            else if (what == 1)
+            {
+                Junk gd = null; foreach (var d in sim.R.junk) if (!d.dead && d.sig == SweepSim.GateSig) gd = d;
+                var at = gd != null ? PxToWorld(gd.x, gd.y) : PxToWorld(480, 260);
+                float sz = gd != null && vSeen.TryGetValue(gd.id, out var s) ? s.size : GateVisHalf * 2f;
+                if (sz < 0.5f) sz = 3f * OrthoBase / 6f;
+                PlayVfx(VGate, at, sz * 1.8f, 118, 0, 3);
+                flash = Mathf.Max(flash, 0.8f); shake = Mathf.Max(shake, 0.3f);           // 관문 붕괴 띠(Act)와 같은 번쩍 — 띠 글자는 안 띄운다
+                Burst(at, JunkColor(SweepSim.Big), 14, 6f); Burst(at, new Color(1f, 0.75f, 0.45f), 24, 9f); OrbitSfx.Play("break", 0.7f, 0.03f);
+            }
+            else
+            {
+                var d = all.Count > 0 ? all[0] : null;
+                PlayEv(new SwEvent { kind = SwEv.Blast, x = d != null ? d.x : 480, y = d != null ? d.y : 300, v = SweepSim.TankR * sim.RadK, k = 2 });
+            }
+        }
+    }
+}
