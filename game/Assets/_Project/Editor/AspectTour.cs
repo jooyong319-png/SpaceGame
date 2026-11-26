@@ -43,6 +43,8 @@ namespace SalvageRun.EditorTools
 
         [MenuItem("SalvageRun/화면 검사 (16:9 하나)")]
         public static void RunOne() { if (EditorApplication.isPlaying || running) return; Run(); si = Sizes.Length - 1; one = true; PlayerPrefs.DeleteKey("sweep.state"); PlayerPrefs.Save(); }   // 11-25 전후 사진용 — 첫 크기(16:9)만 · 새 회사(진행 저장은 끝나면 돌려놓음)
+        public static void RunOneBatch() { batchExit = true; RunOne(); }   // 11-27 배치 모드 촬영(tools/aspect-shots.ps1) — 다 찍으면 유니티를 끈다
+        static bool batchExit;
         static bool one;
         static (int w, int h, string name) Cur => one ? Sizes[0] : Sizes[si];
 
@@ -167,6 +169,7 @@ namespace SalvageRun.EditorTools
             PlayerPrefs.Save();
             try { if (oldIndex >= 0) Select(oldIndex); } catch { }
             Debug.Log("[비율 검사] 끝 — " + OutDir);
+            if (batchExit) { batchExit = false; EditorApplication.Exit(0); }
         }
     }
 }
