@@ -32,9 +32,44 @@ static class Tests
         Section("10. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
         Section("11. 행성 특성 — 행성마다 나오나", Traits);
         Section("12. 배 — 레이저선 구매 · 충전 빔 · 전용 칸은 그 배에서만", Ships);
+        Section("13. 작살선 욘두 화살 — 커서 아래 첫 방 · 꺾여 이어 튐", Yondu);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
+    }
+    // 🏹 11-27 작살선 (c64a2d03 · 1ddb119e) — 커서 바로 아래 싼 잔해를 비싼 이웃보다 먼저 · 다음 잔해로 꺾여 튄다 · 언 잔해는 튀는 수를 안 쓴다
+    static void Yondu()
+    {
+        var sim = new SweepSim(null, null, 77); sim.M.shipsOwned = 255; sim.M.ship = 2;
+        sim.StartRun(); var R = sim.R; R.fuel = R.max = 30;
+        var live = R.junk.Where(d => !d.dead && d.sig != SweepSim.GateSig).ToList();
+        if (live.Count < 4) { Fail($"잔해가 모자람 {live.Count}"); return; }
+        foreach (var d in R.junk) { d.x = 5000 + d.id * 300; d.y = 5000; }        // 다 멀리 치우고 넷만 줄 세운다
+        Junk A = live[0], B = live[1], C = live[2], D = live[3];
+        A.k = SweepSim.Chip; A.x = 480; A.y = 300; A.hp = A.max = 999;
+        B.k = SweepSim.Vault; B.x = 560; B.y = 300; B.hp = B.max = 999;          // 비싼 이웃 — 커서 아래가 아니면 먼저 골랐을 것
+        C.k = SweepSim.Chip; C.x = 600; C.y = 380; C.hp = C.max = 999;
+        D.k = SweepSim.Chip; D.x = 520; D.y = 440; D.hp = D.max = 999;
+        sim.DebugStrike(480, 300);
+        var p = sim.HarpoonPath; int hits = p.Count / 2 - 1;   // 경로 = 배 + 맞힌 자리들
+        if (p.Count < 6 || p[2] != 480 || p[3] != 300) Fail($"첫 방이 커서 아래가 아님: {string.Join(",", p.Select(v => v.ToString("0")))}");
+        if (hits < 3) Fail($"꺾여 튀지 않음: 맞힌 수 {hits} · 경로 {string.Join(",", p.Select(v => v.ToString("0")))}");
+        else
+        {   // 꺾였나 — 이어지는 두 구간이 한 줄이 아니다
+            double ux = p[4] - p[2], uy = p[5] - p[3], vx = p[6] - p[4], vy = p[7] - p[5];
+            if (Math.Abs(ux * vy - uy * vx) < 1e-6) Fail("두 번째 구간이 한 줄로 이어짐 (꺾이지 않음)");
+        }
+        if (sim.HarpoonLog.Count < 1) Fail("작살 경로 기록(HarpoonLog)이 비었음");
+        int n0 = hits;
+        // 언 잔해는 꺾이는 기점 — 튀는 수를 안 쓴다 (27e60021)
+        sim.HarpoonLog.Clear();
+        A.frz = B.frz = 5; foreach (var d in new[] { A, B, C, D }) d.hp = d.max = 999;
+        var E = live.Count > 4 ? live[4] : null; if (E != null) { E.k = SweepSim.Chip; E.x = 440; E.y = 400; E.hp = E.max = 999; }
+        sim.DebugStrike(480, 300);
+        int n1 = sim.HarpoonPath.Count / 2 - 1;
+        if (E != null && n1 <= Math.Min(n0, sim.HarpoonN)) Fail($"언 잔해에서 튀는 수를 썼음: 얼리기 전 {n0} · 뒤 {n1} (튀는 수 {sim.HarpoonN})");
+        Console.WriteLine($"   맞힌 수 {n0} → 언 잔해 둘 {n1} · 튀는 수 {sim.HarpoonN} · 반경 {sim.HarpoonHop:0}");
+        EndRunNow(sim);
     }
     static void Section(string name, Action a)
     {

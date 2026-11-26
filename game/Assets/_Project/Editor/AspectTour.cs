@@ -13,6 +13,7 @@ namespace SalvageRun.EditorTools
     /// 📐 화면 비율 검사 (09-29 사장님 「화면 비율에 따라 깨지는 거 있는지」) — 게임 창 크기를 비율별로 바꿔 가며
     /// 조종실 · 트리 · 가게 · 출동 · 결산을 찍어 Builds/aspect/ 에 남긴다. 저장(sweep.*)은 돌려놓는다.
     /// RunOne(16:9 하나)은 칸 설명 · 발사 장면 · 격납고(6hangar) · 레이저선 정비고(7tree_laser) · 레이저선 출동(8run_laser) · VFX 세 장(9vfx_break · 9vfx_gate · 9vfx_blast)까지 (11-25).
+    /// 11-27 V1a 주포 네 장 — 배를 바꿔 출동해 쏘는 중 (9v1a_beam · 9v1a_scatter · 9v1a_harpoon 욘두 화살이 2~3번 꺾인 순간 · 9v1a_tesla 구체가 나는 중) · 끝나면 배 되돌림.
     /// 게임 창 크기 바꾸기는 유니티 속 기능(GameViewSizes)을 꺼내 쓴다 — 유니티 판이 바뀌면 이름이 달라질 수 있다.
     /// </summary>
     public static class AspectTour
@@ -134,12 +135,36 @@ namespace SalvageRun.EditorTools
                         if (Wait(150) && g.sim.LzBeaming && g.sim.LzBeamLeft > 0.8f && g.sim.LzBeamLeft < 0.95f || Wait(900)) { Debug.Log("[비율 검사] 레이저 빔 " + g.sim.LzBeaming + " 남은 " + g.sim.LzBeamLeft.ToString("0.00") + " 반폭 " + g.sim.LzHalfW.ToString("0.0")); Shot("8run_laser"); step = 38; f0 = Time.frameCount; }   // 충전이 다 찬 직후 (빔이 막 나간 때)
                         break;
                     case 38: if (Wait(5)) { SweepGame.TestAim = false; g.sim.R.fuel = 0; step = 35; f0 = Time.frameCount; } break;
-                    case 35: if (g.sim.R.over && Wait(30)) { ShipUndo(g); g.hud.TestHangar(0, -1); step = 14; f0 = Time.frameCount; } break;
+                    case 35: if (g.sim.R.over && Wait(30)) { ShipUndo(g); g.hud.TestHangar(0, -1); v1a = 0; step = 50; f0 = Time.frameCount; } break;
+                    // 🎆 11-27 V1a — 낡은 청소선 · 산탄선 · 작살선 · 전격선 차례로 (찍는 프레임엔 조준 · 연료를 안 건드린다)
+                    case 50: if (Wait(5)) { ShipSave(g); int s = V1aShip[v1a]; g.sim.M.shipsOwned |= 1 << s; g.sim.M.ship = s; g.sim.M.careerOpen = false; g.hud.TestDlgClose(); g.hud.flow = 2; step = 51; f0 = Time.frameCount; } break;
+                    case 51: if (Wait(10)) { g.hud.TestDlgClose(); g.sim.S.overdue = false; g.hud.Go(); step = 52; f0 = Time.frameCount; } break;
+                    case 52:
+                    {
+                        var r = g.sim.R; bool shoot = false;
+                        if (!r.over && Wait(150))
+                        {
+                            double since = r.t - r.lastShot; int s = V1aShip[v1a];
+                            shoot = s == 2 ? g.TestHarpBends >= 2 : s == 3 ? r.orbs.Count > 0 && since > 0.15 : s == 1 ? since > 0.12 && since < 0.2 : since > 0.03 && since < 0.1;   // 작살 2~3번 꺾임 · 구체 나는 중 · 산탄 알이 닿은 때 · 빔 막 쏜 때
+                        }
+                        if (shoot || Wait(900)) { Debug.Log("[비율 검사] V1a " + V1aName[v1a] + (shoot ? "" : " (시간 끝)") + " 꺾임 " + g.TestHarpBends); Shot("9v1a_" + V1aName[v1a]); step = 53; f0 = Time.frameCount; break; }
+                        g.hud.TestDlgClose();                                             // 대사 창이 포탑을 가리지 않게
+                        if (!r.over)
+                        {
+                            if (r.fuel < 5) r.fuel = 20;
+                            Junk best = null; double bd = double.MaxValue; foreach (var d in r.junk) { if (d.dead) continue; double q = (d.x - 480) * (d.x - 480) + (d.y - 250) * (d.y - 250); if (q < bd) { bd = q; best = d; } }
+                            if (best != null) SweepGame.TestPx = new Vector2((float)best.x, (float)best.y); SweepGame.TestAim = Wait(90);
+                        }
+                        break;
+                    }
+                    case 53: if (Wait(5)) { SweepGame.TestAim = false; g.sim.R.fuel = 0; step = 54; f0 = Time.frameCount; } break;
+                    case 54: if (g.sim.R.over && Wait(30)) { ShipUndo(g); v1a++; step = v1a < V1aShip.Length ? 50 : 14; f0 = Time.frameCount; } break;
                     case 14: if (Wait(3)) { g.hud.flow = 2; si++; if (si >= Sizes.Length) { f = 99001; EditorApplication.ExitPlaymode(); return; } step = 0; } break;
                 }
             }
             catch (Exception e) { Debug.LogWarning("[비율 검사] " + e.Message); f = 99001; EditorApplication.ExitPlaymode(); }
         }
+        static readonly int[] V1aShip = { 0, 1, 2, 3 }; static readonly string[] V1aName = { "beam", "scatter", "harpoon", "tesla" }; static int v1a;   // 🎆 11-27 V1a 사진 차례
         static readonly List<(int i, int lv)> openedLv = new List<(int, int)>();
         /// <summary>촬영용 — 이 칸의 앞 칸을 다 산 것으로 잠깐 바꿔 칸이 보이게 (UndoOpen 으로 되돌림)</summary>
         static void OpenFor(SweepGame g, string id)

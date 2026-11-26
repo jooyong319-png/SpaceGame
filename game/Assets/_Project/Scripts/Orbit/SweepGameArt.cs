@@ -269,7 +269,9 @@ namespace SalvageRun.Orbit
             int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1;
             sim.MountPx(w, turFire, out var bx, out var by, out var tx, out var ty);
             var p = PxToWorld(tx, ty);
-            if (!MuzzleFx(0, p, Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)), 60 * TK, Color.white, n > 1 ? 0.06f : 0.09f)) Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 주포 섬광 — 연사가 빠르면 0.09초에 한 번 (포대 여럿이면 0.06)
+            float fw = 60; var fs = w == 0 ? MainFire(out fw) : VMuzzle;   // 🎆 11-27 배마다 포구 그림 (빔 · 산탄 · 작살 · 전격 — 나머지는 공용 섬광)
+            if (!MuzzleFx(0, p, Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)), fw * TK, Color.white, n > 1 ? 0.06f : 0.09f, fs)) Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 주포 섬광 — 연사가 빠르면 0.09초에 한 번 (포대 여럿이면 0.06)
+            if (TipOf(turFire, out var tp, out _)) p = tp;                          // 🎆 11-27 탄도 그린 포신 끝에서 나간다 (섬광과 같은 자리)
             return p;
         }
         public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, _ => new Color(1f, 0.76f, 0.35f) };
@@ -460,7 +462,7 @@ namespace SalvageRun.Orbit
                         tr.position = (ha + ta) / 2;
                         tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d9.y, d9.x) * Mathf.Rad2Deg);
                         tr.localScale = new Vector3(Mathf.Max(0.02f, d9.magnitude) / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
-                        p.sr.color = new Color(p.c.r, p.c.g, p.c.b, u >= 1 ? 1 - Mathf.Clamp01((p.age - (p.life - 0.05f)) / 0.05f) : 1);
+                        p.sr.color = new Color(p.c.r, p.c.g, p.c.b, d9.magnitude < 0.03f ? 0 : u >= 1 ? 1 - Mathf.Clamp01((p.age - (p.life - 0.05f)) / 0.05f) : 1);   // 11-27 판독: 막 떠날 땐 길이가 0 이라 포구에 둥근 점이 뭉쳐 번졌다 → 숨김
                         break;
                     }
                     case 10:     // 탄피 — 튀어 올랐다 떨어지며 돈다

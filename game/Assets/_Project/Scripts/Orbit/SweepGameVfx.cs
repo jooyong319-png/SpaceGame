@@ -50,8 +50,27 @@ namespace SalvageRun.Orbit
         static VfxSheet VLaserHit => Sheet("vfx_laser_hit", 16, true);
         static VfxSheet VMuzzle => Sheet("vfx_muzzle", 14);
         static VfxSheet VBlast => Sheet("vfx_blast", 12);
+        // 🎆 11-27 V1a 주포 넷 (발사 · 날아감 · 맞음) — 포구 그림은 원점이 포구(아래쪽) · 위로 퍼진다
+        static VfxSheet VBeamFire => Sheet("vfx_beam_fire", 14);
+        static VfxSheet VBeamHit => Sheet("vfx_beam_hit", 14, true);
+        static VfxSheet VScatFire => Sheet("vfx_scatter_fire", 14);
+        static VfxSheet VScatHit => Sheet("vfx_scatter_hit", 14);
+        static VfxSheet VHarpFire => Sheet("vfx_harpoon_fire", 14);
+        static VfxSheet VHarpTrail => Sheet("vfx_harpoon_trail", 14, true);
+        static VfxSheet VHarpHit => Sheet("vfx_harpoon_hit", 14);
+        static VfxSheet VTeslaFire => Sheet("vfx_tesla_fire", 14);
+        static VfxSheet VTeslaOrb => Sheet("vfx_tesla_orb", 14, true);
+        static VfxSheet VTeslaHit => Sheet("vfx_tesla_hit", 14);
+        /// <summary>주포 포구 그림 — 배마다 (낡은 청소선 · 산탄선 · 작살선 · 전격선) · 나머지는 공용 섬광 · 칸 폭은 시안 px (섬광 56칸 = 60px 와 같은 밀도 · 11-27 판독: 빔 충전은 점 하나로 작아 60 → 96 · 산탄 부채꼴은 포탑 · 잔해를 덮어 86 → 64)</summary>
+        VfxSheet MainFire(out float wMock)
+        {
+            VfxSheet s = null; wMock = 60;
+            switch (sim.Ship) { case 0: s = VBeamFire; wMock = 96; break; case 1: s = VScatFire; wMock = 64; break; case 2: s = VHarpFire; wMock = 68; break; case 3: s = VTeslaFire; wMock = 68; break; }
+            if (s == null) { s = VMuzzle; wMock = 60; }
+            return s;
+        }
 
-        class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; }
+        class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; }   // t 가 음수면 아직 기다림 (작살 · 산탄이 닿는 시각까지)
         const int VfxCap = 40, VfxPerFrame = 12;
         readonly List<VfxRun> vfxLive = new List<VfxRun>();
         readonly Stack<SpriteRenderer> vfxPool = new Stack<SpriteRenderer>();
@@ -59,7 +78,7 @@ namespace SalvageRun.Orbit
         public static int VfxPeak;                                                  // 에디터 시험용 — 가장 많이 동시에 돈 수
 
         /// <summary>한 번 재생 — size = 칸 한 장의 월드 폭. 1 = 재생 · 0 = 상한에 막힘 · -1 = 그림 없음(옛 효과로). prio 가 높으면 상한일 때 낮은 것을 밀어낸다</summary>
-        int PlayVfx(VfxSheet s, Vector3 at, float size, int order, float rotDeg = 0, int prio = 0, Color? tint = null, bool flip = false)
+        int PlayVfx(VfxSheet s, Vector3 at, float size, int order, float rotDeg = 0, int prio = 0, Color? tint = null, bool flip = false, float delay = 0)
         {
             if (s == null) return -1;
             if (prio <= 0 && vfxStarts >= VfxPerFrame) return 0;
@@ -73,11 +92,11 @@ namespace SalvageRun.Orbit
             vfxStarts++;
             SpriteRenderer sr = run != null ? run.sr : vfxPool.Count > 0 ? vfxPool.Pop() : null;
             if (sr == null) { var go = new GameObject("vfx"); go.transform.SetParent(transform); sr = go.AddComponent<SpriteRenderer>(); }
-            sr.gameObject.SetActive(true); sr.enabled = true;
+            sr.gameObject.SetActive(true); sr.enabled = delay <= 0;
             sr.sprite = s.f[0]; sr.color = tint ?? Color.white; sr.sortingOrder = order; sr.flipX = flip;
             sr.transform.position = at; sr.transform.rotation = Quaternion.Euler(0, 0, rotDeg);
             sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
-            vfxLive.Add(new VfxRun { sr = sr, s = s, prio = prio });
+            vfxLive.Add(new VfxRun { sr = sr, s = s, prio = prio, t = -Mathf.Max(0, delay) });
             if (vfxLive.Count > VfxPeak) VfxPeak = vfxLive.Count;
             return 1;
         }
@@ -86,10 +105,13 @@ namespace SalvageRun.Orbit
             vfxStarts = 0;
             for (int i = vfxLive.Count - 1; i >= 0; i--)
             {
-                var v = vfxLive[i]; v.t += dt; int fi = (int)(v.t * v.s.fps);
+                var v = vfxLive[i]; v.t += dt;
+                if (v.t < 0) { if (v.sr != null) v.sr.enabled = false; continue; }   // 닿기 전 — 숨김
+                int fi = (int)(v.t * v.s.fps); if (v.sr != null && !v.sr.enabled) v.sr.enabled = true;
                 if (fi >= v.s.f.Length || v.sr == null) { if (v.sr != null) { v.sr.enabled = false; v.sr.gameObject.SetActive(false); vfxPool.Push(v.sr); } vfxLive.RemoveAt(i); continue; }
                 v.sr.sprite = v.s.f[fi];
             }
+            UpdateHarpTrails(dt);
         }
 
         // ── 잔해 → 재질 · 크기 (DrawJunk 가 그릴 때 적어 둔다 · 부서진 뒤엔 목록에 없어서)
@@ -136,9 +158,9 @@ namespace SalvageRun.Orbit
 
         /// <summary>🔫 포구 섬광 — 포구 끝에서 겨눈 쪽으로 (그림은 위로 퍼진다 → 각 -90°) · 같은 포대는 minGap 초에 한 번</summary>
         readonly float[] muzT = new float[10];
-        bool MuzzleFx(int slot, Vector3 tip, float angRad, float size, Color tint, float minGap = 0.09f)
+        bool MuzzleFx(int slot, Vector3 tip, float angRad, float size, Color tint, float minGap = 0.09f, VfxSheet sheet = null)
         {
-            var s = VMuzzle; if (s == null) return false;
+            var s = sheet ?? VMuzzle; if (s == null) return false;
             slot = Mathf.Clamp(slot, 0, muzT.Length - 1);
             if (Time.time - muzT[slot] < minGap) return true;
             muzT[slot] = Time.time;
@@ -147,13 +169,24 @@ namespace SalvageRun.Orbit
             return true;
         }
 
-        // 🎆 그린 포탑의 포신 끝 (시안 px 폭 · 그림 비율로 반 길이) — sim 포구 좌표는 화면 포탑과 어긋나 섬광이 위에 떴다 (11-25 사진 판독)
+        // 🎆 그린 포탑의 포신 끝 — sim 포구 좌표는 화면 포탑과 어긋나 섬광이 위에 떴다 (11-25 사진 판독)
+        //    11-27 포탑 그림은 원점이 가운데가 아니라 아래쪽(.meta spritePivot y 0.12~0.25)이다 → 원점에서 맨 위 불투명 줄까지 (그림 위 빈 줄 TopPad) × 시안 배율
         readonly Vector3[] tipPos = new Vector3[20]; readonly float[] tipAng = new float[20]; readonly int[] tipFrame = new int[20];
+        static int TopPad(Sprite s)
+        {   // 그림 맨 위 빈 줄 수 (11-27 포탑 png 를 읽어 잰 값 · 대부분 2~3)
+            string n = s.texture != null ? s.texture.name : "";
+            if (n.Contains("laser") || n.Contains("s7_")) return 8;
+            if (n.Contains("tesla") || n.Contains("s3_")) return 7;
+            if (n.Contains("mag")) return 16;
+            if (n.Contains("mine")) return 11;
+            if (n.Contains("rail") || n.Contains("bolt")) return 8;
+            return 3;
+        }
         void TipSee(int i, Vector3 b, float ang, float wMock, Sprite s)
         {
             if (i < 0 || i >= tipPos.Length || s == null) return;
-            float half = wMock * s.bounds.size.y / Mathf.Max(0.001f, s.bounds.size.x) * 0.5f * 0.92f;
-            tipPos[i] = TAlong(b, ang, half); tipAng[i] = ang; tipFrame[i] = Time.frameCount;
+            float pxW = Mathf.Max(1f, s.rect.width), along = (s.rect.height - s.pivot.y - TopPad(s)) * wMock / pxW;   // 원점(받침) → 포신 끝 (시안 px)
+            tipPos[i] = TAlong(b, ang, along); tipAng[i] = ang; tipFrame[i] = Time.frameCount;
         }
         bool TipOf(int i, out Vector3 p, out float ang) { p = default; ang = 0; if (i < 0 || i >= tipPos.Length || Time.frameCount - tipFrame[i] > 2) return false; p = tipPos[i]; ang = tipAng[i]; return true; }
 
@@ -170,6 +203,59 @@ namespace SalvageRun.Orbit
             sr.transform.position = p; sr.transform.rotation = Quaternion.Euler(0, 0, rotDeg); sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
         }
         void LzHitEnd() { for (int i = lzHitN; i < lzHitViews.Count; i++) if (lzHitViews[i].enabled) lzHitViews[i].enabled = false; }
+
+        // 🏹 11-27 작살 꼬리 — 욘두 화살 머리를 따라 날아가는 반복 그림 (구간마다 2차 곡선 · HarpoonFx 의 붉은 꼬리 선과 같은 시각)
+        //    그림은 원점(8,5)에서 아래로 늘어진다 → 아래가 진행 반대쪽이 되게 돌린다. 따로 8개 (VfxCap 과 별개)
+        class HarpFlight { public readonly List<Vector3> a = new List<Vector3>(), c = new List<Vector3>(), b = new List<Vector3>(); public readonly List<float> t0 = new List<float>(), T = new List<float>(); public float age, size; public SpriteRenderer sr; }
+        const int HarpTrailCap = 8;
+        readonly List<HarpFlight> harpFlights = new List<HarpFlight>();
+        readonly Stack<SpriteRenderer> harpTrailPool = new Stack<SpriteRenderer>();
+        HarpFlight HarpFlightNew(float size)
+        {
+            if (VHarpTrail == null || harpFlights.Count >= HarpTrailCap) return null;
+            var sr = harpTrailPool.Count > 0 ? harpTrailPool.Pop() : null;
+            if (sr == null) { var go = new GameObject("harptrail"); go.transform.SetParent(transform); sr = go.AddComponent<SpriteRenderer>(); sr.sortingOrder = 116; }
+            sr.enabled = false;
+            var f = new HarpFlight { sr = sr, size = size }; harpFlights.Add(f); return f;
+        }
+        void UpdateHarpTrails(float dt)
+        {
+            var s = VHarpTrail;
+            for (int i = harpFlights.Count - 1; i >= 0; i--)
+            {
+                var f = harpFlights[i]; f.age += dt;
+                int k = 0; while (k < f.t0.Count && f.age >= f.t0[k] + f.T[k]) k++;
+                if (s == null || k >= f.t0.Count || f.sr == null || sim.R == null || sim.R.over)
+                {
+                    if (f.sr != null) { f.sr.enabled = false; harpTrailPool.Push(f.sr); }
+                    harpFlights.RemoveAt(i); continue;
+                }
+                float u = Mathf.Clamp01((f.age - f.t0[k]) / Mathf.Max(0.001f, f.T[k]));
+                Vector3 a = f.a[k], c = f.c[k], b = f.b[k];
+                var p = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * c + u * u * b;
+                var tan = 2 * (1 - u) * (c - a) + 2 * u * (b - c);
+                if (tan.sqrMagnitude < 1e-6f) tan = b - a;
+                var sr = f.sr; sr.enabled = true;
+                sr.sprite = s.f[(int)(f.age * s.fps) % s.f.Length];
+                sr.transform.position = p; sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(tan.y, tan.x) * Mathf.Rad2Deg - 90f);   // 그림 위(+y)가 진행 쪽 → 늘어진 꼬리는 뒤로
+                sr.transform.localScale = Vector3.one * f.size / Mathf.Max(0.001f, s.cellW);
+            }
+        }
+
+        // ⚡ 11-27 전격선 구체 — 반복 그림 (따로 12개 · 매 프레임 자리만 옮긴다 · 둥근 빛 대신)
+        const int OrbViewCap = 12;
+        readonly List<SpriteRenderer> orbViews = new List<SpriteRenderer>();
+        void OrbViewAt(int i, Vector3 p, float size, float phase)
+        {
+            var s = VTeslaOrb; if (s == null) return;
+            while (orbViews.Count <= i) { var go = new GameObject("orb"); go.transform.SetParent(transform); var nsr = go.AddComponent<SpriteRenderer>(); nsr.sortingOrder = 117; orbViews.Add(nsr); }
+            var sr = orbViews[i]; sr.enabled = true;
+            sr.sprite = s.f[(int)(Time.time * s.fps + phase) % s.f.Length];
+            sr.transform.position = p; sr.transform.rotation = Quaternion.identity; sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
+        }
+        void OrbViewEnd(int from) { for (int i = from; i < orbViews.Count; i++) if (orbViews[i].enabled) orbViews[i].enabled = false; }
+        /// <summary>에디터 사진용 — 날고 있는 작살 중 가장 많이 꺾인 수 (지나간 꺾이는 점 · 돌아오는 구간은 안 셈)</summary>
+        public int TestHarpBends { get { int best = -1; foreach (var f in harpFlights) { int k = 0; while (k < f.t0.Count - 1 && f.age >= f.t0[k] + f.T[k]) k++; if (k < f.t0.Count - 1) best = Mathf.Max(best, k); } return best; } }
 
         // ── 에디터 사진용 (AspectTour RunOne) — 규칙은 안 건드리고 화면 사건만 흉내 낸다
         public float TestVfxAt = -1;

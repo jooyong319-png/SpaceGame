@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4, VolleyFuel = 2;   // ⛽ 연료 — 가만히 · 쏠 때(간격 비례) · 클릭 한 방 · 전탄
         bool TargetNear(double x, double y)
         {   // 조준점 근처에 부술 잔해가 있나 — 없으면 주 무기가 쉰다
-            double lim = Math.Max(Math.Max(ClawR, PickR), 30) + 24;
+            double lim = Ship == 2 ? HarpoonHop : Math.Max(Math.Max(ClawR, PickR), 30) + 24;   // 🏹 작살(욘두 화살)은 튀는 반경 안에 하나라도 있으면 찾아간다 (c64a2d03)
             foreach (var d in R.junk) { if (d.dead || d.fade < 0.3) continue; double dx = d.x - x, dy = d.y - y; if (dx * dx + dy * dy < lim * lim) return true; }
             return false;
         }
@@ -189,9 +189,9 @@ namespace SalvageRun.Orbit.Sim
             N("p_inter", "route", Loc.T("성간 공간 항로"), Loc.T("태양 빛이 닿지 않는 곳 — 값 ×177147 · 드문드문 · 가장 비쌈"), new[] { "p_helio" }, 1, 480000000, 1, 1, 0, 0),
             N("o_mega", "eco", Loc.T("◆ 광역 궤도"), Loc.T("맵이 크게 넓어짐 · 넓어진 만큼 잔해 증가"), new[] { "o_wide" }, 1, 15000, 1, 1, 0, 0),   // ◆ 11-09 사장님 「우주 맵이 대폭 넓어집니다」 — 폭 +0.5 · 잔해 상한 +100 · 맨 뒤에만 (저장 규칙) · 값 15000 은 원본 그대로 임시값
             // 🔫 11-25 배 전용 칸 (원본 11-08 a4a9fe48 형태 전용 24칸) — 고른 배의 칸만 보이고 효과가 켜진다 · 값은 원본 그대로 임시값 · 맨 뒤에만 (저장 규칙)
-            N("fh_a", "claw", Loc.T("강철 관통"), Loc.T("첫 대상부터 단계만큼은 꿰뚫어도 안 약해짐 (1 · 2 · 3번째까지)"), new[] { "c_pow" }, 1, 800, 1.8, 3, 0, 0),   // 작살선 · 임시값
-            N("fh_b", "claw", Loc.T("반동 회수"), Loc.T("꿰뚫을 때마다 약해지는 정도 −25% (단계마다)"), new[] { "fh_a" }, 1, 6000, 1.8, 3, 0, 0),   // 작살선 · 임시값
-            N("fh_c", "claw", Loc.T("귀환 작살"), Loc.T("다 꿰뚫고 나면 첫 대상에 한 번 더 (단계마다 +1)"), new[] { "fh_b" }, 1, 40000, 1.8, 2, 0, 0),   // 작살선 · 임시값
+            N("fh_a", "claw", Loc.T("강철 관통"), Loc.T("첫 대상부터 단계만큼은 튀어도 안 약해짐 (1 · 2 · 3번째까지)"), new[] { "c_pow" }, 1, 800, 1.8, 3, 0, 0),   // 작살선 · 임시값
+            N("fh_b", "claw", Loc.T("반동 회수"), Loc.T("튈 때마다 약해지는 정도 −25% (단계마다)"), new[] { "fh_a" }, 1, 6000, 1.8, 3, 0, 0),   // 작살선 · 임시값
+            N("fh_c", "claw", Loc.T("귀환 작살"), Loc.T("다 튀고 나면 첫 대상으로 돌아와 한 번 더 (단계마다 +1)"), new[] { "fh_b" }, 1, 40000, 1.8, 2, 0, 0),   // 작살선 · 임시값
             N("fh_x", "claw", Loc.T("✨ 각성 · 작살 폭우"), Loc.T("각성 게이지가 차면 둘레 잔해 여섯에 강화 작살 (주포로 맞히고 부수면 참)"), new[] { "fh_c" }, 1, 300000, 1.8, 1, 0, 0),   // 작살선 · 임시값
             N("ft_a", "claw", Loc.T("잔류 전하"), Loc.T("구체가 더 오래 머물고 번개 한 줄 더 (단계마다)"), new[] { "c_pow" }, 1, 800, 1.8, 3, 0, 0),   // 전격선 · 임시값
             N("ft_b", "claw", Loc.T("집중 방전"), Loc.T("번개 피해 +20% (단계마다) · 둘레 잔해가 둘 이하면 두 배로"), new[] { "ft_a" }, 1, 6000, 1.8, 3, 0, 0),   // 전격선 · 임시값
@@ -450,7 +450,7 @@ namespace SalvageRun.Orbit.Sim
         {
             new ShipDef { id = "old",     name = Loc.T("낡은 청소선"), weapon = Loc.T("빔"),   trait = Loc.T("무난"), price = 0, desc = Loc.T("처음부터 있는 배. 한 점을 겨누는 빔 — 특출난 건 없지만 모자란 것도 없음") },
             new ShipDef { id = "scatter", name = Loc.T("산탄선"),      weapon = Loc.T("산탄"), trait = Loc.T("연쇄"), price = 30, desc = Loc.T("넓게 퍼지는 산탄. 가까울수록 강하고 멀수록 약함 — 몰린 잔해를 한 번에 터뜨려 연쇄 시작") },
-            new ShipDef { id = "harpoon", name = Loc.T("작살선"),      weapon = Loc.T("작살"), trait = Loc.T("꿰뚫기"), price = 50, desc = Loc.T("조준 방향으로 한 줄을 꿰뚫는 작살 — 줄 위 잔해를 모두 타격, 관통할수록 약해짐. 줄지어 선 잔해에 강함") },
+            new ShipDef { id = "harpoon", name = Loc.T("작살선"),      weapon = Loc.T("작살"), trait = Loc.T("이어 튀기"), price = 50, desc = Loc.T("조준점 가까운 잔해부터 맞히고 꺾여 날아 다음 잔해로 이어 튀는 작살 — 튈수록 약해짐. 모여 있는 잔해에 강함") },   // 🏹 10-18 욘두 화살 (c64a2d03)
             new ShipDef { id = "tesla",   name = Loc.T("전격선"),      weapon = Loc.T("전기 구체"), trait = Loc.T("지지기"), price = 85, desc = Loc.T("조준점으로 전기 구체 투척 — 날아가며 둘레 잔해에 번개, 도착하면 잠시 머문 뒤 폭발") },   // 09-27 사장님 「레일건 말고 전기로 무언가 — 전기 구체를 범위로 던진다든가」
             new ShipDef { id = "missile", name = Loc.T("미사일선"),    weapon = Loc.T("유도 미사일"), trait = Loc.T("쫓기"), price = 60, desc = Loc.T("누르고 있으면 작은 미사일이 연속 발사되어 조준점 둘레 잔해를 스스로 추적 — 빗나가지 않지만 한 발이 약함") },   // 09-27 사장님 「유도 미사일이 그나마 낫네」 (시안 X4byMmYEwkfh7u9rat8pML)
             new ShipDef { id = "frost",   name = Loc.T("냉동선"),      weapon = Loc.T("서리 포"), trait = Loc.T("얼려 깨기"), price = 70, desc = Loc.T("조준점에 서리 원 폭발 — 언 잔해는 모든 피해 2배, 언 채 부서지면 산산조각 나 주변 타격") },   // 09-27 사장님 「냉동이랑 분열탄선은 할만할듯」 (시안 MTRmPv5Fe9bgvb1Xcq4Tii)
@@ -470,8 +470,8 @@ namespace SalvageRun.Orbit.Sim
         };
         static readonly System.Collections.Generic.Dictionary<string, string[]> HarpoonNode = new System.Collections.Generic.Dictionary<string, string[]>
         {
-            { "c_pow", new[] { Loc.T("작살 위력"), Loc.T("작살 피해 +1 (단계마다) — 관통할 때마다 20%씩 약해짐") } },
-            { "c_rad", new[] { Loc.T("작살 관통"), Loc.T("한 번에 꿰뚫는 수 +1 · 30 더 멀리 (단계마다) — 처음 3개") } },
+            { "c_pow", new[] { Loc.T("작살 위력"), Loc.T("작살 피해 +1 (단계마다) — 첫 방 ×1.6 · 튈 때마다 14%씩 약해짐") } },
+            { "c_rad", new[] { Loc.T("작살 튀기"), Loc.T("튀는 수 +1 · 튀는 반경 +15 (단계마다) — 처음 3개, 먼 행성일수록 +1") } },
             { "c_spd", new[] { Loc.T("작살 증폭"), Loc.T("작살 화력 +8% (단계마다)") } },
         };
         static readonly System.Collections.Generic.Dictionary<string, string[]> MissileNode = new System.Collections.Generic.Dictionary<string, string[]>

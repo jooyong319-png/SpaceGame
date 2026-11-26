@@ -521,8 +521,8 @@
 넓게 퍼지는 산탄. 가까울수록 강하고 멀수록 약함 — 몰린 잔해를 한 번에 터뜨려 연쇄 시작	A wide scatter shot. Stronger up close, weaker far away — pops clustered debris at once to start chains
 작살선	Harpoon Ship
 작살	Harpoon
-꿰뚫기	Pierce
-조준 방향으로 한 줄을 꿰뚫는 작살 — 줄 위 잔해를 모두 타격, 관통할수록 약해짐. 줄지어 선 잔해에 강함	A harpoon pierces a line in the aim direction — hits everything on the line, weakening with each hit. Great against debris in a row
+이어 튀기	Ricochet
+조준점 가까운 잔해부터 맞히고 꺾여 날아 다음 잔해로 이어 튀는 작살 — 튈수록 약해짐. 모여 있는 잔해에 강함	A homing harpoon hits the debris nearest your aim, then veers to the next one and the next — weaker with each hop. Strong against clusters.
 전격선	Tesla Ship
 전기 구체	Electric Orb
 지지기	Zap
@@ -546,9 +546,9 @@
 산탄 증폭	Scatter Boost
 산탄 화력 +8% (단계마다)	Scatter firepower +8% (per level)
 작살 위력	Harpoon Power
-작살 피해 +1 (단계마다) — 관통할 때마다 20%씩 약해짐	Harpoon damage +1 (per level) — weakens 20% per pierce
-작살 관통	Harpoon Pierce
-한 번에 꿰뚫는 수 +1 · 30 더 멀리 (단계마다) — 처음 3개	Pierces +1 target · reaches 30 farther (per level) — starts at 3
+작살 피해 +1 (단계마다) — 첫 방 ×1.6 · 튈 때마다 14%씩 약해짐	Harpoon damage +1 (per level) — first hit ×1.6 · weakens 14% per hop
+작살 튀기	Harpoon Ricochet
+튀는 수 +1 · 튀는 반경 +15 (단계마다) — 처음 3개, 먼 행성일수록 +1	Hops +1 · hop range +15 (per level) — starts at 3, +1 per farther planet
 작살 증폭	Harpoon Boost
 작살 화력 +8% (단계마다)	Harpoon firepower +8% (per level)
 미사일 위력	Missile Power
@@ -1700,11 +1700,11 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
  · 갚을 빚 	 · debt 
  · 빚 없음	 · no debt
 강철 관통	Steel Pierce
-첫 대상부터 단계만큼은 꿰뚫어도 안 약해짐 (1 · 2 · 3번째까지)	The first targets pierced take no falloff, one more per level (up to the 1st · 2nd · 3rd)
+첫 대상부터 단계만큼은 튀어도 안 약해짐 (1 · 2 · 3번째까지)	No damage falloff for the first bounces (1 · 2 · 3)
 반동 회수	Recoil Recovery
-꿰뚫을 때마다 약해지는 정도 −25% (단계마다)	Falloff per pierce −25% (per level)
+튈 때마다 약해지는 정도 −25% (단계마다)	Falloff per bounce −25% (per level)
 귀환 작살	Returning Harpoon
-다 꿰뚫고 나면 첫 대상에 한 번 더 (단계마다 +1)	After piercing, hits the first target once more (+1 per level)
+다 튀고 나면 첫 대상으로 돌아와 한 번 더 (단계마다 +1)	After the last bounce, returns to hit the first target again (+1 per level)
 ✨ 각성 · 작살 폭우	✨ Awaken · Harpoon Storm
 각성 게이지가 차면 둘레 잔해 여섯에 강화 작살 (주포로 맞히고 부수면 참)	When the awaken gauge fills, empowered harpoons hit six nearby targets
 잔류 전하	Lingering Charge
