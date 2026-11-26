@@ -33,10 +33,37 @@ static class Tests
         Section("11. 행성 특성 — 행성마다 나오나", Traits);
         Section("12. 배 — 레이저선 구매 · 충전 빔 · 전용 칸은 그 배에서만", Ships);
         Section("13. 작살선 욘두 화살 — 커서 아래 첫 방 · 꺾여 이어 튐", Yondu);
+        Section("14. 궤도 포격 — 칸 사면 발동 · 늦게 떨어져 피해", OrbStrike);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
     }
+    // ☄ 11-27 궤도 포격 (9번째 보조 무기 · 원본 gear-era-1124) — 안 사면 0 · 사면 공격 때 발동 · 과녁 뒤 OrbDelay 초에 터져 제 몫(13)으로 센다
+    static void OrbStrike()
+    {
+        var sim = new SweepSim(null, null, 91);
+        if (sim.ProcChance(9) != 0 || sim.WeaponOwned(9)) Fail($"안 샀는데 궤도 포격 발동 {sim.ProcChance(9)}");
+        sim.S.lv[Ix("w_hub")] = 1; sim.S.lv[Ix("w_orb")] = 1;
+        if (!sim.WeaponOwned(9) || sim.ProcChance(9) <= 0) Fail($"사도 궤도 포격이 안 켜짐 {sim.ProcChance(9)}");
+        sim.StartRun(); var R = sim.R; R.fuel = R.max = 999;
+        var live = R.junk.Where(d => !d.dead && d.sig != SweepSim.GateSig).ToList();
+        if (live.Count < 2) { Fail($"잔해가 모자람 {live.Count}"); return; }
+        foreach (var d in R.junk) { d.x = 5000 + d.id * 300; d.y = 5000; }
+        Junk A = live[0]; A.k = SweepSim.Chip; A.x = 480; A.y = 300; A.hp = A.max = 1 << 28; A.free = true; A.vx = A.vy = 0;
+        while (sim.Events.Count > 0) sim.Events.Dequeue();
+        int hp0 = A.hp; sim.DebugFireW(9, 480, 300);
+        bool orbEv = sim.Events.Any(e => e.kind == SwEv.Orb);
+        if (!orbEv) Fail("궤도 포격 과녁(SwEv.Orb) 신호가 없음");
+        if (A.hp != hp0) Fail($"과녁만 떴는데 바로 피해 {hp0 - A.hp}");
+        for (int i = 0; i < 60; i++) { A.x = 480; A.y = 300; A.vx = A.vy = 0; sim.Tick(1.0 / 60, 5000, 5000, false, false); }
+        double od = R.dmgBy[SweepSim.OrbCat];
+        if (od <= 0 || A.hp >= hp0) Fail($"궤도 포격 피해 없음 (몫 {od} · 체력 {hp0 - A.hp})");
+        // 공격 때 확률로 — 조준점에 두고 쏘면 저절로 떨어진다
+        int n = 0; for (int i = 0; i < 1200 && !R.over; i++) { A.x = 480; A.y = 300; A.vx = A.vy = 0; R.fuel = 999; sim.Tick(1.0 / 60, 480, 300, true, true); foreach (var e in sim.Events) if (e.kind == SwEv.Orb) n++; sim.Events.Clear(); }
+        if (n == 0) Fail("20초 동안 궤도 포격이 한 번도 발동 안 함");
+        Console.WriteLine($"   발동 {sim.ProcChance(9) * 100:0.#}% · 직접 한 발 피해 {od:0} · 20초 발동 {n}번 · 범위 {sim.OrbR:0}");
+    }
+
     // 🏹 11-27 작살선 (c64a2d03 · 1ddb119e) — 커서 바로 아래 싼 잔해를 비싼 이웃보다 먼저 · 다음 잔해로 꺾여 튄다 · 언 잔해는 튀는 수를 안 쓴다
     static void Yondu()
     {
@@ -181,19 +208,23 @@ static class Tests
         if (a.S.cash == 777 || a.Lv("c_pow") != 0) Fail($"옛 판 22: 돈 {a.S.cash} · c_pow {a.Lv("c_pow")} (새로 시작해야)");
         var cur = new SweepState { cash = 555 }; cur.lv[Ix("c_pow")] = 4;
         var b = new SweepSim(cur, null, 1);
-        if (b.S.cash != 555 || b.Lv("c_pow") != 4) Fail($"지금 판 25: 돈 {b.S.cash} · c_pow {b.Lv("c_pow")}");
+        if (b.S.cash != 555 || b.Lv("c_pow") != 4) Fail($"지금 판 26: 돈 {b.S.cash} · c_pow {b.Lv("c_pow")}");
         // 11-25 판 24 — 궤도 확장 6단계(+10%) → 20단계. 판 23 은 진행 그대로 · 궤도 확장은 그 폭 이상인 단계로
         var v23 = new SweepState { version = 23, cash = 444 }; v23.lv[Ix("o_wide")] = 2; v23.lv[Ix("c_pow")] = 2;
         var c = new SweepSim(v23, null, 1);
-        if (c.S.cash != 444 || c.Lv("c_pow") != 2 || c.S.version != 25 || c.Lv("o_wide") != 4 || c.Widen < 1.2 - 1e-9) Fail($"판 23: 돈 {c.S.cash} · c_pow {c.Lv("c_pow")} · 판 {c.S.version} · o_wide {c.Lv("o_wide")} · 폭 {c.Widen}");
+        if (c.S.cash != 444 || c.Lv("c_pow") != 2 || c.S.version != 26 || c.Lv("o_wide") != 4 || c.Widen < 1.2 - 1e-9) Fail($"판 23: 돈 {c.S.cash} · c_pow {c.Lv("c_pow")} · 판 {c.S.version} · o_wide {c.Lv("o_wide")} · 폭 {c.Widen}");
         var v23b = new SweepState { version = 23 }; var c0 = new SweepSim(v23b, null, 1);
         if (c0.Widen < 1 - 1e-9) Fail($"판 23 궤도 확장 0: 폭 {c0.Widen} (맵이 작아지면 안 됨)");
         // 🔫 11-25 판 25 — 배 전용 칸 24. 판 24(칸 121개 저장)는 진행 그대로 · 새 칸은 0단계로 뒤에 붙는다
         var v24 = new SweepState { version = 24, cash = 333, lv = new int[121] }; v24.lv[Ix("c_pow")] = 5; v24.lv[Ix("o_mega")] = 1;
         var e = new SweepSim(v24, null, 1);
         bool zero = true; foreach (var k in new[] { "fh_a", "fl_a", "fl_x", "fc_c" }) if (e.Lv(k) != 0) zero = false;
-        if (e.S.cash != 333 || e.Lv("c_pow") != 5 || e.Lv("o_mega") != 1 || e.S.version != 25 || e.S.lv.Length != SweepSim.NodeCount || !zero) Fail($"판 24: 돈 {e.S.cash} · c_pow {e.Lv("c_pow")} · o_mega {e.Lv("o_mega")} · 판 {e.S.version} · 칸 {e.S.lv.Length} · 새 칸 0 {zero}");
-        Console.WriteLine($"   옛 판 22 새로 · 판 23 이어서(궤도 확장 2 → {c.Lv("o_wide")} · 폭 {c.Widen:0.###}) · 판 24 이어서(칸 121 → {e.S.lv.Length}) · 지금 판 25 그대로");
+        if (e.S.cash != 333 || e.Lv("c_pow") != 5 || e.Lv("o_mega") != 1 || e.S.version != 26 || e.S.lv.Length != SweepSim.NodeCount || !zero) Fail($"판 24: 돈 {e.S.cash} · c_pow {e.Lv("c_pow")} · o_mega {e.Lv("o_mega")} · 판 {e.S.version} · 칸 {e.S.lv.Length} · 새 칸 0 {zero}");
+        // ☄ 11-27 판 26 — 궤도 포격 5칸. 판 25(칸 145개 저장)는 진행 그대로 · 새 칸은 0단계로 뒤에
+        var v25 = new SweepState { version = 25, cash = 222, lv = new int[145] }; v25.lv[Ix("c_pow")] = 4; v25.lv[Ix("fl_x")] = 1; v25.lv[Ix("w_rail")] = 1;
+        var f = new SweepSim(v25, null, 1);
+        if (f.S.cash != 222 || f.Lv("c_pow") != 4 || f.Lv("fl_x") != 1 || f.Lv("w_rail") != 1 || f.Lv("w_orb") != 0 || f.Lv("w_orb_x") != 0 || f.S.version != 26 || f.S.lv.Length != SweepSim.NodeCount) Fail($"판 25: 돈 {f.S.cash} · c_pow {f.Lv("c_pow")} · 판 {f.S.version} · 칸 {f.S.lv.Length}");
+        Console.WriteLine($"   옛 판 22 새로 · 판 23 이어서(궤도 확장 2 → {c.Lv("o_wide")} · 폭 {c.Widen:0.###}) · 판 24 이어서(칸 121 → {e.S.lv.Length}) · 판 25 이어서(칸 145 → {f.S.lv.Length}) · 지금 판 26 그대로");
     }
 
     // 사람처럼 — 지금 열린 구역까지에서 살 수 있는 가장 싼 칸 (레벨 상관없이 · 행성 항로는 빼고)

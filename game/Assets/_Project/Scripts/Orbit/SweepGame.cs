@@ -281,6 +281,7 @@ namespace SalvageRun.Orbit
             DrawOrbs();                                                       // ⚡ 전격선 구체
             DrawMissiles();                                                   // 🚀 미사일선
             DrawLaserShip(dt);                                                // 🔴 레이저선 — 충전 · 빔
+            DrawSkyShots(dt); DrawSeqFx(dt);                                  // ☄ 궤도 포격 (SweepGameOrb.cs)
             PerfDraw = PerfDraw * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             UpdateFx(dt);
             PerfUfx = PerfUfx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfFxN = fx.Count;

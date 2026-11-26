@@ -66,6 +66,7 @@ namespace SalvageRun.Orbit
         {
             VfxSheet s = null; wMock = 60;
             switch (sim.Ship) { case 0: s = VBeamFire; wMock = 96; break; case 1: s = VScatFire; wMock = 64; break; case 2: s = VHarpFire; wMock = 68; break; case 3: s = VTeslaFire; wMock = 68; break; }
+            if (s == null) { s = MainFireB(sim.Ship, out float wb); if (s != null) wMock = wb; }   // 🎆 11-27 V1b 미사일 · 냉동 · 분열탄 (SweepGameVfxB.cs)
             if (s == null) { s = VMuzzle; wMock = 60; }
             return s;
         }
@@ -112,6 +113,7 @@ namespace SalvageRun.Orbit
                 v.sr.sprite = v.s.f[fi];
             }
             UpdateHarpTrails(dt);
+            UpdateFlies(dt);                                                         // 🎆 11-27 V1b 냉동 · 분열탄 포탄
         }
 
         // ── 잔해 → 재질 · 크기 (DrawJunk 가 그릴 때 적어 둔다 · 부서진 뒤엔 목록에 없어서)

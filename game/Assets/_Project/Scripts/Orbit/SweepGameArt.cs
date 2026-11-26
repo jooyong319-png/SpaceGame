@@ -223,9 +223,9 @@ namespace SalvageRun.Orbit
             if (k == SweepSim.Chip) { var c = chipPx[(id & 0x7fffffff) % 3]; return c; }
             return k > 0 && k < junkPx.Length ? junkPx[k] : null;
         }
-        static readonly string[] TurName = { "claw", "laser", "bolt", "vac", "mine", "frz", "clus", "mag", "rail" };
-        static readonly float[] TurW = { 44, 56, 56, 40, 22, 48, 90, 50, 60 };     // 시안 px 가로 — 포신 끝이 sim 포구 길이에 오도록
-        static readonly Sprite[] turSpr = new Sprite[9]; static readonly bool[] turTried = new bool[9];
+        static readonly string[] TurName = { "claw", "laser", "bolt", "vac", "mine", "frz", "clus", "mag", "rail", "orb" };   // 9 궤도 포격 = 위성 포대 (원본 gear-era-1124 turret_orb)
+        static readonly float[] TurW = { 44, 56, 56, 40, 22, 48, 90, 50, 60, 56 };     // 시안 px 가로 — 포신 끝이 sim 포구 길이에 오도록
+        static readonly Sprite[] turSpr = new Sprite[10]; static readonly bool[] turTried = new bool[10];
         static readonly Dictionary<string, Sprite> tierSpr = new Dictionary<string, Sprite>();
         /// <summary>🔧 11-10 포탑 단계 그림 — Resources/ship/tier/turret_s{배 번호}_t{2|3} (PixelLab · d4dda046 · 없으면 기본)</summary>
         static Sprite Tiered(Sprite b, string key, int tier) { if (tier < 2 || b == null) return b; string n = "ship/tier/turret_" + key + "_t" + tier; if (!tierSpr.TryGetValue(n, out var s)) { s = Resources.Load<Sprite>(n); tierSpr[n] = s; } return s ?? b; }
@@ -237,7 +237,7 @@ namespace SalvageRun.Orbit
             Add(glow, at, 1.4f, new Color(1f, 0.9f, 0.6f, 0.9f), 7, 0.35f).sr.sortingOrder = 30; Burst(at, new Color(1f, 0.85f, 0.45f), 14, 4f); shake = Mathf.Max(shake, 0.12f);
             OrbitSfx.Play("unit", tier >= 3 ? 0.9f : 0.6f);
         }
-        static Sprite TurSprite(int w) { if (w < 0 || w > 8) return null; if (!turTried[w]) { turTried[w] = true; turSpr[w] = Resources.Load<Sprite>("ship/turret_" + TurName[w]); } return turSpr[w]; }
+        static Sprite TurSprite(int w) { if (w < 0 || w > 9) return null; if (!turTried[w]) { turTried[w] = true; turSpr[w] = Resources.Load<Sprite>("ship/turret_" + TurName[w]); } return turSpr[w]; }
         void TSprite(Sprite s, Vector3 c, float wMock, float ang, int order)            // 그림 조각 — 가로 wMock(시안 px), ang 라디안
         {
             var sr = TPiece(s, Color.white, order); sr.transform.position = c; sr.transform.rotation = Quaternion.Euler(0, 0, ang * Mathf.Rad2Deg);
@@ -274,7 +274,7 @@ namespace SalvageRun.Orbit
             if (TipOf(turFire, out var tp, out _)) p = tp;                          // 🎆 11-27 탄도 그린 포신 끝에서 나간다 (섬광과 같은 자리)
             return p;
         }
-        public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, _ => new Color(1f, 0.76f, 0.35f) };
+        public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, 9 => new Color(1f, 0.62f, 0.32f), _ => new Color(1f, 0.76f, 0.35f) };
         void DrawTurret(bool on)
         {
             turN = 0;
@@ -354,8 +354,8 @@ namespace SalvageRun.Orbit
         // 🔫 산 무기마다 창턱에 포대 하나 — 가운데 기본 빔 둘레로 좌우 번갈아 (09-24 사장님 전탄 B안 「여러 곳에서 쏘는 느낌」)
         static Sprite consoleSpr, mountSpr; static bool consoleTried;
         int curW;                                                                     // 지금 쏘는 무기 — 발동 신호가 먼저 와서 효과가 그 포대에서 나간다
-        readonly Vector3[] wTgt = new Vector3[9]; readonly float[] wRec = new float[9];
-        static readonly float[] WSlot = { -70, 70, -140, 140, -210, -280, -350, -420 };   // 96 간격이면 무기 8개 중 셋이 화면 왼쪽 밖 · 오른쪽 액정 뒤였다 (09-26 사장님 「무기들이 다 안 보여」) — 왼쪽 여섯 · 오른쪽 둘, 액정 앞까지
+        readonly Vector3[] wTgt = new Vector3[10]; readonly float[] wRec = new float[10];
+        static readonly float[] WSlot = { -70, 70, -140, 140, -210, -280, -350, -420, -490 };   // 11-27 9번째 궤도 포격 — 왼쪽 끝 한 칸 더   // 96 간격이면 무기 8개 중 셋이 화면 왼쪽 밖 · 오른쪽 액정 뒤였다 (09-26 사장님 「무기들이 다 안 보여」) — 왼쪽 여섯 · 오른쪽 둘, 액정 앞까지
         Vector3 WTurretPos(int w)
         {
             int k = 0; for (int i = 1; i < w; i++) if (sim.WeaponOwned(i)) k++;
@@ -366,11 +366,12 @@ namespace SalvageRun.Orbit
         {
             const float up = Mathf.PI / 2;
             var edge = new Color(0.17f, 0.2f, 0.26f);
-            for (int w = 1; w < 9; w++)
+            for (int w = 1; w < 10; w++)
             {
                 wRec[w] = Mathf.Max(0, wRec[w] - dt * 6);
                 if (!sim.WeaponOwned(w)) continue;
                 var b = WTurretPos(w); float a = WTurretAng(w, b); var ts = TurSprite(w);
+                if (w == 9) ts = Tiered(ts, "w9", sim.Lv("w_orb_x") > 0 ? 3 : sim.Lv("w_orb_a") > 0 ? 2 : 1);   // 🔧 궤도 포격 포대 단계 그림 (원본 tier/turret_w1 · 각성 2 · 3단계 3)
                 if (mountSpr != null) TSprite(mountSpr, b + new Vector3(0, -12 * TK, 0), 64, 0, -1);                         // 도트 받침
                 else { TBox(b + new Vector3(0, -10 * TK, 0), 58, 14, 0, edge, -2); TBox(b + new Vector3(0, -10 * TK, 0), 54, 10, 0, Dark, -1); }
                 if (ts != null) { TSprite(ts, TAlong(b, a, -wRec[w] * 7), TurW[w] * 0.85f, a - up, 2); TipSee(10 + w, b, a, TurW[w] * 0.85f, ts); }

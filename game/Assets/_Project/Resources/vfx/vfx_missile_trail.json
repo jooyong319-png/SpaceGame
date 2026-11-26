@@ -1,0 +1,183 @@
+{
+ "frames": [
+  {
+   "filename": "vfx-missile-trail 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.0625
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-missile-trail 1.png",
+   "frame": {
+    "x": 16,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.0625
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-missile-trail 2.png",
+   "frame": {
+    "x": 32,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.0625
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-missile-trail 3.png",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 16,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.0625
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-missile-trail 4.png",
+   "frame": {
+    "x": 16,
+    "y": 64,
+    "w": 16,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.0625
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-missile-trail 5.png",
+   "frame": {
+    "x": 32,
+    "y": 64,
+    "w": 16,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.0625
+   },
+   "duration": 71
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "vfx-missile-trail.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 48,
+   "h": 128
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 8,
+   "y": 4
+  },
+  "frameTags": [
+   {
+    "name": "vfx-missile-trail",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ]
+ }
+}

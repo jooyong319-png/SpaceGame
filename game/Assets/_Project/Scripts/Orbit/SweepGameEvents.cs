@@ -137,7 +137,8 @@ namespace SalvageRun.Orbit
                         if (spot && ice && Time.time - lastIceShot > 0.15f)
                         {   // ❄ 냉동 — 얼음 탄 세 발이 0.03초 간격으로 꽂힌다 (0.08초 안에 닿음 · 규칙은 즉시)
                             lastIceShot = Time.time;
-                            for (int q = 0; q < 3; q++) Shot(s0, s1 + new Vector3((q - 1) * spotR * 0.35f, (q - 1) * spotR * 0.2f), new Color(0.9f, 0.97f, 1f), 0.09f, q * 0.03f, 0.08f);
+                            if (!FlyVfx(VFrostShell, s0, (s0 + s1) / 2, s1, 40f * TK * 1.2f, 0.1f))   // 🎆 11-27 V1b 서리 포탄 그림 (없으면 얼음 탄 셋)
+                                for (int q = 0; q < 3; q++) Shot(s0, s1 + new Vector3((q - 1) * spotR * 0.35f, (q - 1) * spotR * 0.2f), new Color(0.9f, 0.97f, 1f), 0.09f, q * 0.03f, 0.08f);
                         }
                         if (spot && !ice)
                         {
@@ -154,9 +155,12 @@ namespace SalvageRun.Orbit
                         if (spot && ice)
                         {   // ❄ 서리 원 — 픽셀랩 얼음 폭발 (0.25초마다 한 번 · 없으면 원 + 서리)
                             LoadAnims();
-                            { if (Time.time - lastFrost > 0.25f) { lastFrost = Time.time; FrostFlakes(s1, spotR); } }   // ❄ 코드로 그린 얼음 — 고리 + 조각 넷 (09-26 · 픽셀랩 눈꽃은 과했다)
+                            bool fh = VFrostHit != null;
+                            if (Time.time - lastFrost > 0.25f) { lastFrost = Time.time; if (!fh || PlayVfx(VFrostHit, s1, Mathf.Max(spotR * 2f / 0.8f, 0.9f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1, null, false, 0.1f) < 0) FrostFlakes(s1, spotR); }   // 🎆 11-27 V1b 얼음 결정 그림 (포탄이 닿는 0.1초 뒤 · 없으면 눈꽃)
+                            if (!fh) {   // ❄ 코드로 그린 얼음 — 고리 + 조각 넷 (09-26 · 픽셀랩 눈꽃은 과했다)
                             for (int q = 0; q < 3; q++) { var fp = s1 + (Vector3)(Random.insideUnitCircle * spotR); Add(pixel, fp, 0.08f, new Color(0.9f, 0.98f, 1f), 0, 0.5f).v = (Vector3)(Random.insideUnitCircle * 0.6f); }
-                            for (int q = 0; q < 10; q++) { var ep = s1 + (Vector3)(Random.insideUnitCircle.normalized * spotR); Add(pixel, ep, 0.06f, new Color(0.8f, 0.93f, 1f, 0.8f), 0, 0.3f); }   // ❄ 09-27 사장님 「범위가 표시에 비해 너무 크다」 — 눈꽃 가지 끝(그림 폭의 37.5%)이 실제 범위에 닿게 키우고, 경계에 서리 알갱이
+                            for (int q = 0; q < 10; q++) { var ep = s1 + (Vector3)(Random.insideUnitCircle.normalized * spotR); Add(pixel, ep, 0.06f, new Color(0.8f, 0.93f, 1f, 0.8f), 0, 0.3f); }
+                            }                                                                            // 그림이 있으면 둥근 점 고리 · 서리 알갱이 없이   // ❄ 09-27 사장님 「범위가 표시에 비해 너무 크다」 — 눈꽃 가지 끝(그림 폭의 37.5%)이 실제 범위에 닿게 키우고, 경계에 서리 알갱이
                         }
                         if (cr && !fence) Star(s1, hc, 0.5f, 7, 0.16f);                             // 치명타 — 끝점에서 빛살
                         if (!fence && Random.value < 0.25f) OrbitSfx.PlayPitch("tick", 0.12f, ice ? 2.8f : 2.2f + Random.value * 0.3f);
@@ -165,7 +169,7 @@ namespace SalvageRun.Orbit
                     case SwEv.Proc:
                     {   // 🔫 확률 효과 발동 — 무기 이름이 조준점 위에 잠깐 · 포대가 그 색으로 번쩍
                         int pw = (int)e.v; var pc = WeaponCol(pw);
-                        curW = pw; if (pw > 0 && pw < 9) { wTgt[pw] = PxToWorld(e.x, e.y + (e.k == 0 ? 26 : 20)); wRec[pw] = 1; }
+                        curW = pw; if (pw > 0 && pw < 10) { wTgt[pw] = PxToWorld(e.x, e.y + (e.k == 0 ? 26 : 20)); wRec[pw] = 1; }
                         if (e.k == 0) { var pm = ShotFrom(); if (VMuzzle == null) Add(glow, pm, 0.3f * OrthoBase / 6f, pc, 7, 0.18f).sr.sortingOrder = 150; }   // 🎆 섬광 그림이 있으면 ShotFrom 이 포구에서
                         break;
                     }
@@ -214,14 +218,19 @@ namespace SalvageRun.Orbit
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
                         if (e.k == 1)
                         {   // 자탄 — 터진 자리에서 파편 자리로 짧은 포물선
-                            var bl = Make(pixel, s0, 0.09f, new Color(1f, 0.82f, 0.54f), 62); bl.enabled = false;
+                            var bl = Make(square, s0, 0.07f, new Color(1f, 0.82f, 0.54f), 62); bl.enabled = false;   // 11-27 둥근 점 → 네모 파편
                             missiles.Add(new Missile { sr = bl, p0 = s0, p1 = (s0 + s1) / 2 + new Vector3(0, 0.3f, 0), p2 = s1, delay = 0.35f, dur = Mathf.Max(0.08f, (float)e.v - 0.35f), small = true });
                             break;
                         }
                         float bend = (Random.value < 0.5f ? -1 : 1) * Random.Range(0.8f, 1.8f);
                         var c1 = (s0 + s1) / 2 + new Vector3(bend, 0, 0); c1.y = Mathf.Max(s0.y, s1.y) + 1.2f;   // 위로 튀어 나갔다가 휘어 떨어진다
                         var mf = OrbitFxArt.Missile;
-                        missiles.Add(new Missile { sr = Make(mf[0], s0, 0.66f, Color.white, 62), p0 = s0, p1 = c1, p2 = s1, dur = 0.35f });
+                        if (sim.Ship == 6 && VClusShell != null)
+                        {   // 🎆 11-27 V1b 분열탄선 — 포탄 그림이 휘어 떨어지고 닿는 자리에 폭발 → 파편 4갈래
+                            FlyVfx(VClusShell, s0, c1, s1, 32f * TK * 1.4f, 0.35f);
+                            PlayVfx(VClusSplit, s1, 96f * TK * 1.3f, 114, Random.Range(0, 4) * 90f, 1, null, false, 0.35f);
+                        }
+                        else missiles.Add(new Missile { sr = Make(mf[0], s0, 0.66f, Color.white, 62), p0 = s0, p1 = c1, p2 = s1, dur = 0.35f });
                         OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);
                         break;
                     }
@@ -263,8 +272,10 @@ namespace SalvageRun.Orbit
                         if (e.k == 2) { var mf = OrbitFxArt.Magnet; var mg = Make(mf[0], at, (float)e.v * 2 / 0.75f / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = mg, f = mf, fps = 22 }); }   // 🧲 코드로 그린 자석 — 조여드는 고리 둘 (09-26)   // 🧲 픽셀랩 자석 — 조여든다
                         else RingFx(at, e.k == 1 ? Red : e.k == 2 ? Mag : Orange, 0.45f, (float)e.v * 2 / PxPerUnit);
                         break;
+                    case SwEv.Orb: OrbFx(e, at); break;                              // ☄ 궤도 포격 — 과녁 · 철갑탄 (SweepGameOrb.cs)
                     case SwEv.Blast:
-                        RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);
+                        if (e.k == 3) { if (!OrbShotAt(at)) Fireball(at, Mathf.Min((float)e.v / PxPerUnit, 0.45f) * 1.6f, 99f); OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); break; }   // ☄ 궤도 포격 착탄 — 둥근 고리 없이 폭발 그림 하나 (범위는 팔각 테두리 · 섬광은 ShotImpact)
+                        if (!(e.k == 1 && sim.Ship == 6 && VClusSplit != null)) RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);   // 🎆 11-27 분열 그림이 있으면 둥근 고리 없이
                         if (e.k == 2) Fireball(at, (float)e.v / PxPerUnit * 1.6f, 99f);   // 💥 빨간 폭발 — 하나만 (09-27 여러 개로 채우니 너무 요란했다)
                         else if (e.k == 1) FireFill(at, (float)e.v / PxPerUnit);   // 🎆 분열탄선 포탄 · 파편 — 맞는 범위만큼 (09-27 「범위가 표시보다 크다」)
                         else FireFill(at, (float)e.v / PxPerUnit);                             // 💥 09-27 폭발 그림 = 맞는 범위 (전엔 상한에 막혀 1/3) · 크면 여러 개
@@ -498,12 +509,13 @@ namespace SalvageRun.Orbit
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
             if (VMuzzle == null) Add(glow, muzzle, 0.55f, new Color(1f, 0.7f, 0.45f, 0.8f), 7, 0.08f);   // 🎆 그림이 있으면 ShotFrom 섬광
-            for (int i = 0; i < 3; i++) { var sm = Add(glow, muzzle, 0.3f, new Color(0.7f, 0.7f, 0.75f, 0.5f), 0, 0.5f); sm.v = new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.2f), 0); }
+            if (VMissileFire == null) for (int i = 0; i < 3; i++) { var sm = Add(glow, muzzle, 0.3f, new Color(0.7f, 0.7f, 0.75f, 0.5f), 0, 0.5f); sm.v = new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.2f), 0); }   // 🎆 11-27 V1b 발사 연기 그림이 있으면 둥근 연기 없이
             OrbitSfx.PlayPitch("launch", 0.18f, 2.2f);
         }
         void DrawMissiles()
         {
-            if (sim.R == null) return;
+            bool art = MissileTrails();                                               // 🎆 11-27 V1b 미사일 꼬리 그림 (있으면 둥근 빛 머리 · 연기 없이)
+            if (sim.R == null || art) return;
             foreach (var m in sim.R.missiles)
             {
                 var p = PxToWorld(m.x, m.y);

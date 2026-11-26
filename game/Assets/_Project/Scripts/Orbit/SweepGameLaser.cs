@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit
         void DrawLaserShip(float dt)
         {
             if (sim.Ship != SweepSim.LaserShip || sim.R == null || sim.R.over || !sim.LzBeaming) { lzHitN = 0; LzHitEnd(); }   // 🎆 빔이 없으면 닿는 자리 불꽃도 끈다
-            if (sim.Ship != SweepSim.LaserShip || sim.R == null || sim.R.over) { lzWas = false; return; }
+            if (sim.Ship != SweepSim.LaserShip || sim.R == null || sim.R.over) { lzWas = false; LzChargeAt(default, 0, -1); return; }
             bool calm = hud != null && hud.reduceMotion;
             float u = OrthoBase / 6f, life = Mathf.Max(0.02f, dt * 1.6f);
             LzEnds(out var m, out var far);
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
                 if (!lzWas)
                 {   // 터지는 순간 — 포구 번쩍 · 쿵
                     lzWas = true;
-                    { var fd = far - m; if (!MuzzleFx(0, m, Mathf.Atan2(fd.y, fd.x), 1.5f * u, new Color(1f, 0.82f, 0.9f), 0.05f)) Add(glow, m, 1.4f * u, new Color(1f, 0.85f, 0.9f, 1f), 7, 0.16f).sr.sortingOrder = 150; }   // 🎆 11-25 포구 섬광 그림 (없으면 둥근 빛)
+                    { var fd = far - m; var bs = VLaserBurst; if (!MuzzleFx(0, m, Mathf.Atan2(fd.y, fd.x), bs != null ? 80f * TK * 1.3f : 1.5f * u, bs != null ? Color.white : new Color(1f, 0.82f, 0.9f), 0.05f, bs)) Add(glow, m, 1.4f * u, new Color(1f, 0.85f, 0.9f, 1f), 7, 0.16f).sr.sortingOrder = 150; }   // 🎆 11-27 V1b 빔 터지는 순간 그림 (없으면 섬광 · 둥근 빛)   // 🎆 11-25 포구 섬광 그림 (없으면 둥근 빛)
                     if (!calm) { shake = Mathf.Max(shake, 0.12f); flash = Mathf.Max(flash, 0.1f); }
                     OrbitSfx.Play("blast", 0.55f, 0.05f); OrbitSfx.PlayPitch("launch", 0.4f, 1.7f);
                 }
@@ -49,9 +49,10 @@ namespace SalvageRun.Orbit
                     var pa = m + dir * a0; var pb = m + dir * Mathf.Min(len, a0 + seg);
                     var pu = Add(pixel, pa, 0.05f, new Color(1f, 1f, 1f, 0.9f * fade * (1 - 0.6f * ph)), 13, life); pu.a = pa; pu.b = pb; pu.size = w * 0.6f * fade;
                 }
-                // 포구 — 맥동하는 빛 두 겹
-                Add(glow, m, (1.1f + 0.25f * Mathf.Sin(t * 30f)) * u, new Color(body.r, body.g, body.b, 0.55f * fade), 7, life).sr.sortingOrder = 150;
-                Add(glow, m, 0.55f * u * jit, new Color(hot.r, hot.g, hot.b, 0.95f * fade), 7, life).sr.sortingOrder = 151;
+                LzChargeAt(default, 0, -1);
+                // 포구 — 맥동하는 빛 두 겹 (11-27 V1b 터짐 그림이 있으면 없이)
+                if (VLaserBurst == null) Add(glow, m, (1.1f + 0.25f * Mathf.Sin(t * 30f)) * u, new Color(body.r, body.g, body.b, 0.55f * fade), 7, life).sr.sortingOrder = 150;
+                if (VLaserBurst == null) Add(glow, m, 0.55f * u * jit, new Color(hot.r, hot.g, hot.b, 0.95f * fade), 7, life).sr.sortingOrder = 151;
                 // 맞는 자리 — 빔에 닿은 잔해마다 빛 · 불꽃 (계산은 sim 과 같은 선)
                 {
                     double sx = sim.ShipX, sy = sim.ShipY, dx = sim.R.ax - sx, dy = sim.R.ay - sy, L = System.Math.Sqrt(dx * dx + dy * dy) + 1e-6; dx /= L; dy /= L;
@@ -76,10 +77,10 @@ namespace SalvageRun.Orbit
             }
             lzWas = false;
             float c = (float)sim.LzCharge;
-            if (c <= 0.01f) return;
+            if (c <= 0.01f) { LzChargeAt(default, 0, -1); return; }
             // 충전 — 포구 빛이 커지고, 빔이 갈 길(조준선)이 점선으로 차오른다 · 거의 차면 깜빡
             float blink = c > 0.85f ? 0.6f + 0.4f * Mathf.Sin(Time.time * 40f) : 1f;
-            Add(glow, m, (0.25f + 0.9f * c) * u, new Color(1f, 0.5f, 0.7f, 0.35f + 0.5f * c), 7, life).sr.sortingOrder = 150;
+            { var fd = far - m; if (!LzChargeAt(m, Mathf.Atan2(fd.y, fd.x), c)) Add(glow, m, (0.25f + 0.9f * c) * u, new Color(1f, 0.5f, 0.7f, 0.35f + 0.5f * c), 7, life).sr.sortingOrder = 150; }   // 🎆 11-27 V1b 충전 그림 — 충전만큼 장이 넘어간다 (없으면 둥근 빛)
             {   // 🎨 11-08 갈 길이 점선으로 차오른다 (가득 차면 끝까지)
                 var dir = (far - m); float len = dir.magnitude; dir /= Mathf.Max(0.001f, len); float reach = len * Mathf.Min(1f, c * 1.15f);
                 for (float a0 = 0; a0 < reach; a0 += len * 0.05f) { var pa = m + dir * a0; var pb = m + dir * Mathf.Min(reach, a0 + len * 0.028f); var dl = Add(pixel, pa, 0.05f, new Color(LzCol.r, LzCol.g, LzCol.b, (0.15f + 0.45f * c) * blink), 13, life); dl.a = pa; dl.b = pb; dl.size = 0.035f + 0.03f * c; }

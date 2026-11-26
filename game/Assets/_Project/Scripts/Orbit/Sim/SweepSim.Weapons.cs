@@ -148,9 +148,28 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Strike, ax, ay, R0, 1);
             OnHit(0.5);
         }
+        // ☄ 궤도 포격 — 조준점에 과녁 · 잠시 뒤 철갑탄이 떨어져 크게 터진다 (원본 gear-era-1124 SweepSim.NewWeapons.cs · 11-27 9번째 보조 무기 · 장비 · 전설 효과는 뺌)
+        public static double OrbDelay = 0.6, OrbK = 2.2, OrbRK = 0.85;   // 원본 11-15 3차 포격 범위 ×0.85 (07b601a7)
+        public double OrbR => OrbRK * (44 + 0.3 * ClawR) * (Lv("w_orb_u") >= 1 ? 1.3 : 1) * (1 + 0.15 * We("orb")) * (Lv("w_orb_x") > 0 ? 1.3 : 1) * BlastK;   // 폭발 범위 칸도 먹게 (a271d80c)
+        void Orbital()
+        {
+            var r = R; double x = r.ax, y = r.ay, rad = OrbR * RadK, dk = OrbK * wMul * (1 + 0.15 * We("orb")) * clickMul;
+            int u = Lv("w_orb_u"); bool awk = Lv("w_orb_a") > 0;
+            void Drop(double px, double py, double t, double R0, double k)
+            {
+                r.pend.Add(new Blast { x = px, y = py, t = t, R = R0, dk = k, wid = OrbCat });
+                Emit(SwEv.Orb, px, py, R0, 0, null, t);                             // 화면: 과녁 표시 → t초 뒤 철갑탄
+            }
+            Drop(x, y, OrbDelay, rad, dk);
+            if (u >= 2) Drop(x + Rnd(-40, 40), y + Rnd(-28, 28), OrbDelay + 0.25, rad * 0.8, dk * 0.7);   // 한 발 더
+            if (We("orb") >= 3) for (int k = 0; k < 4; k++) { double a = k * Math.PI / 2 + Rnd(-0.3, 0.3); Drop(x + Math.Cos(a) * rad * 1.3, y + Math.Sin(a) * rad * 1.3 * Tilt, OrbDelay + 0.12 + k * 0.05, rad * 0.5, dk * 0.4); }   // 특화 3단계 — 둘레에 작은 포격 넷
+            if (awk) for (int k = 1; k <= 3; k++) r.pend.Add(new Blast { x = x, y = y, t = OrbDelay + 0.5 * k, R = rad * 0.6, dk = dk * 0.35, wid = OrbCat });   // 각성 — 떨어진 자리가 세 번 더 터진다
+            OnHit(0.5);
+        }
+
         void ShellBurst(double x, double y, double Rb, double dk)
         {
-            Emit(SwEv.Blast, x, y, Rb, 1);                                      // k 1 = 맞는 범위 그대로 그린다
+            Emit(SwEv.Blast, x, y, Rb, dmgCat == OrbCat ? 3 : 1);               // k 1 = 맞는 범위 그대로 그린다 · 3 = 궤도 포격 (화면이 섬광 · 팔각 범위를 따로 그린다)
             bool crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * dk * (crit ? CritX : 1)));
             var list = R.junk;
             for (int i = 0; i < list.Count; i++)
@@ -333,7 +352,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public double ShipX { get { MountPx(Weapon, 0, out _, out _, out var x, out _); return x; } }
         public double ShipY { get { MountPx(Weapon, 0, out _, out _, out _, out var y); return y; } }
-        void Fire(int w) { switch (w) { case 1: Laser(); break; case 2: Chain(); break; case 3: Vac(); break; case 4: MineLay(); break; case 5: Freeze(); break; case 6: Cluster(); break; case 7: MagPulse(); break; case 8: Rail(); break; default: Strike(); break; } }
+        void Fire(int w) { switch (w) { case 1: Laser(); break; case 2: Chain(); break; case 3: Vac(); break; case 4: MineLay(); break; case 5: Freeze(); break; case 6: Cluster(); break; case 7: MagPulse(); break; case 8: Rail(); break; case 9: Orbital(); break; default: Strike(); break; } }
         double Rate(int w) => FireRate[Math.Min(w, FireRate.Length - 1)] * (w == 8 && Lv("w_rail_u") >= 1 ? 0.75 : 1);
         bool pierce;                                                       // 레이저 각성 — 장갑판 한도 무시
 

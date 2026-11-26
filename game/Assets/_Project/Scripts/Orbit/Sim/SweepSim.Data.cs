@@ -213,14 +213,20 @@ namespace SalvageRun.Orbit.Sim
             N("fl_b", "claw", Loc.T("측면 광선"), Loc.T("빔이 나가는 동안 좌우에 약한 광선 둘 (단계마다 세게)"), new[] { "fl_a" }, 1, 6000, 1.8, 3, 0, 0),   // 레이저선 · 임시값
             N("fl_c", "claw", Loc.T("축전 유지"), Loc.T("손을 떼도 충전이 덜 빠짐 (단계마다 −35%)"), new[] { "fl_b" }, 1, 40000, 1.8, 2, 0, 0),   // 레이저선 · 임시값
             N("fl_x", "claw", Loc.T("✨ 각성 · 천공광"), Loc.T("각성 게이지가 차면 아주 굵은 빔이 오래"), new[] { "fl_c" }, 1, 300000, 1.8, 1, 0, 0),   // 레이저선 · 임시값
+            // ☄ 11-27 궤도 포격 — 9번째 보조 무기 (원본 gear-era-1124 · d6d33334/abd073b4 · 사장님 「궤도 포격만 살릴래」) · 레일건 뒤에 같은 꼴 · 값은 레일건 줄 규칙(강화 ×2 · 각성 ×10 · 특화 ×6) 임시값 · 맨 뒤에만 (저장 규칙)
+            N("w_orb", "arm", Loc.T("궤도 포격"), Loc.T("공격 시 5% — 조준점에 궤도 포격 · 잠시 뒤 큰 폭발"), new[] { "w_rail" }, 1, 10000000, 1, 1, 0, 0),   // 임시값
+            N("w_orb_u", "arm", Loc.T("궤도 포격 강화"), Loc.T("첫 칸: 확률 ×1.5 · 폭발 범위 +30% / 둘째 칸: 한 발 더 떨어짐"), new[] { "w_orb" }, 1, 20000000, 4, 2, 0, 0),   // 임시값
+            N("w_orb_a", "arm", Loc.T("궤도 포격 각성"), Loc.T("떨어진 자리가 1.5초 동안 세 번 더 터짐"), new[] { "w_orb_u" }, 1, 100000000, 1, 1, 0, 0),   // 임시값
+            N("w_orb_e", "arm", Loc.T("궤도 포격 특화"), Loc.T("범위 +15% · 위력 +15% · 3단계: 둘레에 작은 포격 넷"), new[] { "w_orb_a" }, 1, 60000000, 4, 3, 0, 0),   // 임시값
+            N("w_orb_x", "arm", Loc.T("✦ 궤도 포격 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 범위 ×1.3 (목성 항로 뒤)"), new[] { "w_orb_e" }, 1, 8000000, 1, 1, 0, 0),
         };
-        public const int NodeCount = 145;   // 11-25 배 전용 칸 24   // 11-25 광역 궤도 o_mega
+        public const int NodeCount = 150;   // 11-27 궤도 포격 5칸   // 11-25 배 전용 칸 24   // 11-25 광역 궤도 o_mega
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
-        public static readonly HashSet<string> KeyNodes = new HashSet<string> { "o_mega", "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_mag_a", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_route_claw" };
-        public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("번개"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동 빔"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건") };
-        public static readonly string[] WeaponNode = { null, "w_laser", "w_chain", "w_vac", "w_mine", "w_frz", "w_clus", "w_mag", "w_rail" };
+        public static readonly HashSet<string> KeyNodes = new HashSet<string> { "o_mega", "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_mag_a", "w_rail_a", "w_orb_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_route_claw" };
+        public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("번개"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동 빔"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("궤도 포격") };
+        public static readonly string[] WeaponNode = { null, "w_laser", "w_chain", "w_vac", "w_mine", "w_frz", "w_clus", "w_mag", "w_rail", "w_orb" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
-        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "o_mega", "o_wide" }, { "fh_a", "c_double" }, { "fh_b", "c_spd" }, { "fh_c", "b_chain" }, { "fh_x", "k_claw" }, { "ft_a", "c_double" }, { "ft_b", "c_spd" }, { "ft_c", "b_chain" }, { "ft_x", "k_claw" }, { "fm_a", "c_double" }, { "fm_b", "c_spd" }, { "fm_c", "b_chain" }, { "fm_x", "k_claw" }, { "ff_a", "c_double" }, { "ff_b", "c_spd" }, { "ff_c", "b_chain" }, { "ff_x", "k_claw" }, { "fc_a", "c_double" }, { "fc_b", "c_spd" }, { "fc_c", "b_chain" }, { "fc_x", "k_claw" }, { "fl_a", "c_double" }, { "fl_b", "c_spd" }, { "fl_c", "b_chain" }, { "fl_x", "k_claw" } };   // 🔫 배 전용 칸은 a4a9fe48 원본처럼 빌림 (d4c6aeb0 전용 아이콘은 지금 시트 f50789e7 에 없다)   // 10-07 빌려 쓰던 칸은 모두 제 아이콘 · 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
+        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "o_mega", "o_wide" }, { "fh_a", "c_double" }, { "fh_b", "c_spd" }, { "fh_c", "b_chain" }, { "fh_x", "k_claw" }, { "ft_a", "c_double" }, { "ft_b", "c_spd" }, { "ft_c", "b_chain" }, { "ft_x", "k_claw" }, { "fm_a", "c_double" }, { "fm_b", "c_spd" }, { "fm_c", "b_chain" }, { "fm_x", "k_claw" }, { "ff_a", "c_double" }, { "ff_b", "c_spd" }, { "ff_c", "b_chain" }, { "ff_x", "k_claw" }, { "fc_a", "c_double" }, { "fc_b", "c_spd" }, { "fc_c", "b_chain" }, { "fc_x", "k_claw" }, { "fl_a", "c_double" }, { "fl_b", "c_spd" }, { "fl_c", "b_chain" }, { "fl_x", "k_claw" }, { "w_orb", "q_meteor" }, { "w_orb_u", "b_br" }, { "w_orb_a", "x_route_claw" }, { "w_orb_e", "b_chain" }, { "w_orb_x", "k_claw" } };   // 🔫 배 전용 칸은 a4a9fe48 원본처럼 빌림 (d4c6aeb0 전용 아이콘은 지금 시트 f50789e7 에 없다)   // 10-07 빌려 쓰던 칸은 모두 제 아이콘 · 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11 };          // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이)
         // ───────────────────────── 정비소 트리 자리 (손으로 격자에 놓았다 · 시안 https://claude.ai/artifact/NLZseBQWXKMGfuAmFDFJcR)
@@ -340,6 +346,11 @@ namespace SalvageRun.Orbit.Sim
             { "w_mag_e", new TreeSpot { par = "w_mag_a", tile = 1, x = 8, y = -8, dx = 1, dy = 0 } },
             { "w_rail_e", new TreeSpot { par = "w_rail_a", tile = 1, x = 8, y = -9, dx = 1, dy = 0 } },
             { "w_rail_a", new TreeSpot { par = "w_rail_u", tile = 2, x = 7, y = -9, dx = 0, dy = 0 } },
+            { "w_orb", new TreeSpot { par = "w_rail", tile = 1, x = 4, y = -10, dx = 0, dy = 0 } },   // ☄ 11-27 궤도 포격 — 레일건 줄 바로 위 같은 꼴
+            { "w_orb_u", new TreeSpot { par = "w_orb", tile = 1, x = 5, y = -10, dx = 1, dy = 0 } },
+            { "w_orb_a", new TreeSpot { par = "w_orb_u", tile = 2, x = 7, y = -10, dx = 0, dy = 0 } },
+            { "w_orb_e", new TreeSpot { par = "w_orb_a", tile = 1, x = 8, y = -10, dx = 1, dy = 0 } },
+            { "w_orb_x", new TreeSpot { par = "w_orb_e", tile = 3, x = 11, y = -10, dx = 0, dy = 0 } },
             { "x_claw_arm", new TreeSpot { par = "c_magnet", tile = 3, x = 2, y = -10, dx = 0, dy = 0 } },
             { "x_arm_drone", new TreeSpot { par = "d_grade", tile = 3, x = 13, y = -2, dx = 0, dy = 0 } },
             { "x_drone_bh", new TreeSpot { par = "d_fix", tile = 3, x = 10, y = 4, dx = 0, dy = 0 } },

@@ -12,6 +12,7 @@ namespace SalvageRun.Orbit
             new Color(1f, 0.3f, 0.37f), new Color(0.62f, 0.85f, 1f), new Color(0.37f, 0.9f, 0.78f), new Color(1f, 0.6f, 0.24f),
             new Color(0.75f, 0.94f, 1f), new Color(1f, 0.82f, 0.4f), new Color(0.77f, 0.61f, 1f), new Color(0.92f, 0.95f, 1f),
             new Color(0.5f, 0.88f, 0.54f), new Color(1f, 0.48f, 0.27f), new Color(0.54f, 0.36f, 1f), new Color(0.88f, 0.63f, 1f),
+            new Color(1f, 0.62f, 0.32f),                                           // 13 궤도 포격 (11-27)
         };
         static readonly Color DmgEtc = new Color(0.29f, 0.33f, 0.43f);
         Texture2D donutTex; float donutK = -1; SweepRun donutRun;
