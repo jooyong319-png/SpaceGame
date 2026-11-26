@@ -115,9 +115,9 @@ namespace SalvageRun.Orbit
             Vector3 V(int k, float rr) { float b = a0 + k * Mathf.PI / 3f; return c + new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0) * rr; }
             Vector3 p0 = V(j, R), p1 = V(j + 1, R), pm = V(j - 1, R), pn = V(j + 2, R);
             var hot = new Color(0.9f, 1f, 1f, 1f); var cy = new Color(0.55f, 0.9f, 1f, 0.8f);
-            FxLine(p0, p1, 5f * SP, hot, 0.16f, 118);
-            FxLine(p0, Vector3.Lerp(p0, pm, 0.5f), 3f * SP, cy, 0.14f, 118); FxLine(p1, Vector3.Lerp(p1, pn, 0.5f), 3f * SP, cy, 0.14f, 118);
-            FxLine(V(j, R * 0.9f), V(j + 1, R * 0.9f), 2f * SP, new Color(0.6f, 0.9f, 1f, 0.5f), 0.12f, 118);
+            FxLine(p0, p1, 6f * SP, hot, 0.35f, 118);   // 11-27 판독 「사진에 안 나옴」 — 0.16초는 찍는 0.12초에 25% 로 꺼져 있었다 → 0.35초 · 굵게
+            FxLine(p0, Vector3.Lerp(p0, pm, 0.5f), 3.5f * SP, cy, 0.3f, 118); FxLine(p1, Vector3.Lerp(p1, pn, 0.5f), 3.5f * SP, cy, 0.3f, 118);
+            FxLine(V(j, R * 0.9f), V(j + 1, R * 0.9f), 2.5f * SP, new Color(0.6f, 0.9f, 1f, 0.6f), 0.28f, 118);
             var mid = (p0 + p1) / 2; var outv = (mid - c).normalized;
             for (int i = 0; i < 4; i++) { var q = Add(square, mid + (p1 - p0) * Random.Range(-0.35f, 0.35f), 4f * SP, i % 2 == 0 ? hot : cy, 0, 0.25f); q.v = (outv + (Vector3)(Random.insideUnitCircle * 0.6f)) * (120f * SP / 0.25f) * 0.3f; q.sr.sortingOrder = 118; }
         }

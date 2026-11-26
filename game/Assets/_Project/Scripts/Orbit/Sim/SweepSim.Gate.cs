@@ -51,6 +51,7 @@ namespace SalvageRun.Orbit.Sim
         public void DebugKill(Junk d) => Kill(d, 0, 1);                                   // 시험용
         public void DebugStrike(double ax, double ay) { R.ax = ax; R.ay = ay; Strike(); }
         public void DebugHole(double x, double y) { var r = R; if (r == null || r.holding) return; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = x; r.hy = y; r.shots++; }   // 시험용 — 블랙홀 열기 (OpenHole 과 같음 · 11-27 V3 화면 검사)
+        public void DebugDrones(int n) { if (R == null) return; for (int i = 0; i < n; i++) R.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, n), cd = 0.3 }); }   // 시험용 — 이번 판에만 드론 (11-27 V4 화면 검사)
         public void DebugRelease() { if (R != null && R.holding) Release(); }                 // 시험용 — 블랙홀 바로 터뜨리기
         public void DebugFireW(int w, double ax, double ay) { Emit(SwEv.Proc, ax, ay - 26, w, 0); FireAt(w, ax, ay); }                // 시험용 — 보조 무기 한 번 (11-27 궤도 포격 · 화면 검사)   // 시험용 — 조준점에 주 무기 한 발 (c64a2d03 작살선)
         public bool DebugBreakGate() { var g = GateJunk; if (g == null) return false; g.hp = 0; Kill(g, 0, 1); return true; }   // 시험용

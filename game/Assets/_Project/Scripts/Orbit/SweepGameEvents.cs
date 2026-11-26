@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
                 var at = PxToWorld(e.x, e.y);
                 switch (e.kind)
                 {
-                    case SwEv.SkillReady: OrbitSfx.Play("tick", 0.5f, 1.4f, 0.05f); if (e.k == 1) Note(Loc.T("전탄 발사 준비 — Space"), Amber); break;
+                    case SwEv.SkillReady: OrbitSfx.Play("tick", 0.5f, 1.4f, 0.05f); if (e.k == 1) VolleyReadyFx(); if (e.k == 1) Note(Loc.T("전탄 발사 준비 — Space"), Amber); break;
                     case SwEv.Supply:
                         PopAt(e.x, e.y - 10, e.text, e.k == 1 ? Violet : Green, 15);
                         OrbitSfx.Play("supply", 0.7f, 0.1f);
@@ -170,6 +170,7 @@ namespace SalvageRun.Orbit
                     {   // 🔫 확률 효과 발동 — 무기 이름이 조준점 위에 잠깐 · 포대가 그 색으로 번쩍
                         int pw = (int)e.v; var pc = WeaponCol(pw);
                         curW = pw; if (pw > 0 && pw < 10) { wTgt[pw] = PxToWorld(e.x, e.y + (e.k == 0 ? 26 : 20)); wRec[pw] = 1; }
+                        if (e.k == 1) VolleyHitFx(PxToWorld(e.x, e.y + 20));                 // 🎆 11-27 V4 전탄 착탄 (0.03초 간격)
                         if (e.k == 0) { var pm = ShotFrom(); if (VMuzzle == null) Add(glow, pm, 0.3f * OrthoBase / 6f, pc, 7, 0.18f).sr.sortingOrder = 150; }   // 🎆 섬광 그림이 있으면 ShotFrom 이 포구에서
                         break;
                     }
@@ -179,7 +180,8 @@ namespace SalvageRun.Orbit
                         else if (e.k == 8) OrbitSfx.PlayPitch("launch", 0.35f, 0.6f);        // 🌬 돌풍
                         break;
                     case SwEv.Volley:
-                    {   // 🚀 전탄 발사 — 멈칫 · 번쩍 · 흔들림 · 큰 글자
+                    {
+                        if (!sim.VolleyManual) VolleyReadyFx();                           // 🎆 11-27 V4 (수동이면 가득 찬 순간 SkillReady 에서)   // 🚀 전탄 발사 — 멈칫 · 번쩍 · 흔들림 · 큰 글자
                         hitStop = Mathf.Max(hitStop, 0.08f); flash = Mathf.Max(flash, 0.55f); shake = Mathf.Max(shake, 0.35f);   // 멈춤 0.22 → 0.08 (09-26 「전탄 발사 랙」)
                         if (hud != null) hud.Big(Loc.T("전탄 발사!"), 1f, 34, new Color(1f, 0.87f, 0.58f));
                         OrbitSfx.Play("launch", 1f); OrbitSfx.Play("blast", 0.8f, 0.1f);
@@ -255,7 +257,7 @@ namespace SalvageRun.Orbit
                         if (lb.delay <= 0) DrawBolt(lb); else lateBolts.Add(lb);
                         break;
                     }
-                    case SwEv.Beam: { var p = Add(pixel, at, 0.05f, Cyan, 3, 0.16f); p.a = at; p.b = PxToWorld(e.x2, e.y2); break; }
+                    case SwEv.Beam: { var p = Add(square, at, 0.05f, Cyan, 3, 0.16f); p.a = at; p.b = PxToWorld(e.x2, e.y2); DroneGrabFx(p.b); break; }   // 🎆 11-27 V4 드론 집기 · 줄은 네모(둥근 끝 없이)
                     case SwEv.Ring:
                         if (e.k == 4) { if (PlayVfx(VBlast, at, 1.0f * OrthoBase / 6f, 58, 0, 0, null, Random.value < 0.5f) < 0) Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 3, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); break; }   // 🚀 미사일이 닿았다
                         if (e.k == 3)

@@ -50,8 +50,8 @@ namespace SalvageRun.Orbit
             bool going = actGoAt > actWarnAt;
             if (actEv == 0)
             {   // ⛽ 셔틀이 왼쪽에서 와서 연료통을 놓고 위로 빠진다 (연료통은 시뮬이 x=-10 에서 150px/초로 보낸다)
-                if (!going && tw < 2.4f) ActSprite(tShuttle, new Vector2(Mathf.Lerp(-90, actPos.x - 40, Mathf.SmoothStep(0, 1, tw / 2f)), actPos.y - 26), 74, false, Mathf.Clamp01(tw / 0.3f));
-                if (going && tg < 1.6f) ActSprite(tShuttle, new Vector2(actPos.x - 40 + 170 * tg, actPos.y - 26 - 60 * tg * tg), 74, false, 1 - Mathf.Clamp01((tg - 1f) / 0.6f));
+                if (!going && tw < 2.4f) { var sp0 = new Vector2(Mathf.Lerp(-90, actPos.x - 40, Mathf.SmoothStep(0, 1, tw / 2f)), actPos.y - 26); ActSprite(tShuttle, sp0, 74, false, Mathf.Clamp01(tw / 0.3f)); if (tw < 2f && Event.current.type == EventType.Repaint) game.ThrustAt(sp0, new Vector2(1, 0), 74); }   // 🎆 11-27 V4 분사
+                if (going && tg < 1.6f) { var sp1 = new Vector2(actPos.x - 40 + 170 * tg, actPos.y - 26 - 60 * tg * tg); ActSprite(tShuttle, sp1, 74, false, 1 - Mathf.Clamp01((tg - 1f) / 0.6f)); if (tg < 1.2f && Event.current.type == EventType.Repaint) game.ThrustAt(sp1, new Vector2(170, -120 * tg), 74); }
             }
             else if (actEv == 2)
             {   // 🌪 부서진 화물선이 왼쪽 끝에서 흔들리며 고철을 쏟는다 (폭풍 40개 · 약 5초)
@@ -66,7 +66,7 @@ namespace SalvageRun.Orbit
             if (now - tugAt < 7f)
             {   // 🚚 호송대 앞 예인선 — 행렬과 같은 속도 190px/초
                 float t = now - tugAt; var p = tugStart + new Vector2(tugDir * (90 + 190 * t), 0);
-                ActSprite(tTug, p, 84, tugDir < 0, Mathf.Clamp01(t / 0.3f));
+                ActSprite(tTug, p, 84, tugDir < 0, Mathf.Clamp01(t / 0.3f)); if (Event.current.type == EventType.Repaint) game.ThrustAt(p, new Vector2(tugDir, 0), 84);   // 🎆 11-27 V4 분사
             }
         }
 

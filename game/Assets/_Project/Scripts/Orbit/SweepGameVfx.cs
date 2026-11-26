@@ -114,7 +114,8 @@ namespace SalvageRun.Orbit
             }
             UpdateHarpTrails(dt);
             UpdateFlies(dt);
-            V3Tick();                                                                // 🎆 11-27 V3 연쇄 · 관문 HP 줄 · 방어막                                                         // 🎆 11-27 V1b 냉동 · 분열탄 포탄
+            V3Tick();
+            V4Tick();                                                                // 🎆 11-27 V4 드론 꼬리 · 분사                                                                // 🎆 11-27 V3 연쇄 · 관문 HP 줄 · 방어막                                                         // 🎆 11-27 V1b 냉동 · 분열탄 포탄
         }
 
         // ── 잔해 → 재질 · 크기 (DrawJunk 가 그릴 때 적어 둔다 · 부서진 뒤엔 목록에 없어서)
@@ -152,6 +153,7 @@ namespace SalvageRun.Orbit
                 s.mat = (byte)(k == SweepSim.Vault || att == Att.Gold ? 2 : att == Att.Ice ? 1 : 0);
                 s.gate = id >= 0 && id == lateGateId;
             }
+            { int pf = PopFx(at, s.size, k, att); if (pf > 0) return 1; }          // 🎆 11-27 V4 금고 · 연료통 · 기폭 장치 (돈 주머니는 부서짐 그림과 같이)
             if (s.gate) { int g = PlayVfx(VGate, at, s.size * 1.8f, 118, 0, 3); if (g >= 0) { shake = Mathf.Max(shake, 0.3f); Burst(at, new Color(1f, 0.75f, 0.45f), 24, 9f); } return g; }   // 관문 — 그림 폭의 1.8배 · 파편 더 (11-25 사진 판독 「관문 지름의 1/3」)
             if (k == SweepSim.Tank || att == Att.Det) return 1;                       // 💥 곧 폭발이 이어 터진다 — 부서짐 그림은 겹치기만
             bool big = k == SweepSim.Big || k == SweepSim.Vault;

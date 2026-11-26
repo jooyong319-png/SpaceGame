@@ -160,7 +160,7 @@ namespace SalvageRun.Orbit
                 if (u >= 1)
                 {
                     Destroy(m.sr.gameObject); meteors.RemoveAt(i);
-                    if (PlayVfx(VBlast, m.b, 2.2f * OrthoBase / 6f, 58, 0, 2, null, Random.value < 0.5f) < 0) Add(glow, m.b, 0.9f, new Color(1f, 0.55f, 0.2f, 0.6f), 7, 0.5f); Burst(m.b, Orange, 6, 4f);   // 🎆 11-25 운석 착탄 = 폭발 그림 (없으면 둥근 빛)
+                    if (!MeteorHitFx(m.b) && PlayVfx(VBlast, m.b, 2.2f * OrthoBase / 6f, 58, 0, 2, null, Random.value < 0.5f) < 0) Add(glow, m.b, 0.9f, new Color(1f, 0.55f, 0.2f, 0.6f), 7, 0.5f); Burst(m.b, Orange, 6, 4f);   // 🎆 11-25 운석 착탄 = 폭발 그림 (없으면 둥근 빛)
                     shake = Mathf.Max(shake, 0.25f); flash = Mathf.Max(flash, 0.2f);
                     continue;
                 }
