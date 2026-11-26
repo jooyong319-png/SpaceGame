@@ -156,7 +156,7 @@ namespace SalvageRun.Orbit
                         {   // ❄ 서리 원 — 픽셀랩 얼음 폭발 (0.25초마다 한 번 · 없으면 원 + 서리)
                             LoadAnims();
                             bool fh = VFrostHit != null;
-                            if (Time.time - lastFrost > 0.25f) { lastFrost = Time.time; if (!fh || PlayVfx(VFrostHit, s1, Mathf.Max(spotR * 2f / 0.8f, 0.9f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1, null, false, 0.1f) < 0) FrostFlakes(s1, spotR); }   // 🎆 11-27 V1b 얼음 결정 그림 (포탄이 닿는 0.1초 뒤 · 없으면 눈꽃)
+                            if (Time.time - lastFrost > 0.25f) { lastFrost = Time.time; if (!fh || PlayVfx(VFrostHit, s1, Mathf.Max(spotR * 2f / 0.8f * 0.75f, 0.7f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1, null, false, 0.1f) < 0) FrostFlakes(s1, spotR); }   // 🎆 11-27 V1b 얼음 결정 그림 (포탄이 닿는 0.1초 뒤 · 없으면 눈꽃)
                             if (!fh) {   // ❄ 코드로 그린 얼음 — 고리 + 조각 넷 (09-26 · 픽셀랩 눈꽃은 과했다)
                             for (int q = 0; q < 3; q++) { var fp = s1 + (Vector3)(Random.insideUnitCircle * spotR); Add(pixel, fp, 0.08f, new Color(0.9f, 0.98f, 1f), 0, 0.5f).v = (Vector3)(Random.insideUnitCircle * 0.6f); }
                             for (int q = 0; q < 10; q++) { var ep = s1 + (Vector3)(Random.insideUnitCircle.normalized * spotR); Add(pixel, ep, 0.06f, new Color(0.8f, 0.93f, 1f, 0.8f), 0, 0.3f); }
@@ -272,7 +272,8 @@ namespace SalvageRun.Orbit
                         if (e.k == 2) { var mf = OrbitFxArt.Magnet; var mg = Make(mf[0], at, (float)e.v * 2 / 0.75f / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = mg, f = mf, fps = 22 }); }   // 🧲 코드로 그린 자석 — 조여드는 고리 둘 (09-26)   // 🧲 픽셀랩 자석 — 조여든다
                         else RingFx(at, e.k == 1 ? Red : e.k == 2 ? Mag : Orange, 0.45f, (float)e.v * 2 / PxPerUnit);
                         break;
-                    case SwEv.Orb: OrbFx(e, at); break;                              // ☄ 궤도 포격 — 과녁 · 철갑탄 (SweepGameOrb.cs)
+                    case SwEv.Orb: OrbFx(e, at); break;
+                    case SwEv.Awake: AwakeFx(e, at); break;                          // ✨ 11-27 V2 각성 (SweepGameVfxB.cs)                              // ☄ 궤도 포격 — 과녁 · 철갑탄 (SweepGameOrb.cs)
                     case SwEv.Blast:
                         if (e.k == 3) { if (!OrbShotAt(at)) Fireball(at, Mathf.Min((float)e.v / PxPerUnit, 0.45f) * 1.6f, 99f); OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); break; }   // ☄ 궤도 포격 착탄 — 둥근 고리 없이 폭발 그림 하나 (범위는 팔각 테두리 · 섬광은 ShotImpact)
                         if (!(e.k == 1 && sim.Ship == 6 && VClusSplit != null)) RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);   // 🎆 11-27 분열 그림이 있으면 둥근 고리 없이

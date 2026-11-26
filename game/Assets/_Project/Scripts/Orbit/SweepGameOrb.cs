@@ -89,14 +89,14 @@ namespace SalvageRun.Orbit
             float fallT = Mathf.Min(OrbFallT, o.delay * 0.5f), lockT = o.delay - fallT;
             // 예고 — 흰 꺾쇠 넷이 범위(팔각) 크기에서 조여든다 · 가운데 짧은 십자 · 가운데는 비워 잔해가 보인다 (원본 주황 십자 그림은 작고 조준 테두리와 헷갈렸다)
             {
-                float k = Mathf.Clamp01(o.t / Mathf.Max(0.01f, lockT)), half = Mathf.Max(o.R, 28f * u) * Mathf.Lerp(1.35f, 0.8f, k * (2 - k)), arm = Mathf.Max(10f * u, half * 0.38f), w = 3f * u;
-                bool show = o.t < lockT || ((int)(o.t * 15f) & 1) == 0;   // 떨어지는 동안은 깜빡 (느리게 · 찍힌 장에서 사라지지 않게)
+                float k = Mathf.Clamp01(o.t / Mathf.Max(0.01f, lockT)), half = Mathf.Max(o.R, 28f * u) * Mathf.Lerp(1.35f, 0.8f, k * (2 - k)), arm = Mathf.Max(10f * u, half * 0.38f), w = 4.5f * u;   // 11-27 판독 — 3 → 4.5px
+                bool show = true;   // 11-27 판독 「흰 꺾쇠가 안 보인다」 — 떨어지는 동안 깜빡(초당 15)이 0.525초 촬영 때 마침 꺼진 장이었다 → 늘 켬 (낙하 중엔 조금 옅게)
                 if (show)
                 {
                     float hy = half * (float)SweepSim.Tilt, ay = arm * (float)SweepSim.Tilt, cr = 7f * u, cg = 3f * u;
                     for (int pass = 0; pass < 2; pass++)
                     {   // 0 = 어두운 바탕 선(대비 · 주황 잔해 · 조준 테두리 위에서도 흰색으로 읽히게) · 1 = 흰 선 — 조준 링(130)보다 위
-                        var c = pass == 0 ? new Color(0.02f, 0.03f, 0.06f, 0.7f) : OrbMark; float lw = pass == 0 ? w + 3f * u : w; int ord = pass == 0 ? 140 : 141;
+                        var c = pass == 0 ? new Color(0.02f, 0.03f, 0.06f, 0.7f) : o.t < lockT ? OrbMark : new Color(OrbMark.r, OrbMark.g, OrbMark.b, 0.8f); float lw = pass == 0 ? w + 3f * u : w; int ord = pass == 0 ? 140 : 141;
                         for (int sx = -1; sx <= 1; sx += 2) for (int sy = -1; sy <= 1; sy += 2)
                         {
                             var cn = o.at + new Vector3(sx * half, sy * hy, 0);

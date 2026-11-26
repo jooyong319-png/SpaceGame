@@ -55,30 +55,31 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R; double sx = r.ax, sy = r.ay;
             Emit(SwEv.Pop, sx, sy - 44, 0, 6, Loc.T("각성 · ") + AwkName);
-            Emit(SwEv.Ring, sx, sy, 140, 2);
+            Emit(SwEv.Awake, ShipX, ShipY, 0, 0);                                   // ✨ 11-27 V2 각성 켜짐 — 포탑에서 (옛 Ring k2 는 자석 고리 그림이 떠서 뺌)
             awkPow = 2;
             switch (Ship)
             {
                 case 2:   // 작살 폭우 — 둘레 잔해마다 강화 작살
                 {
                     var used = new HashSet<Junk>();
-                    for (int i = 0; i < 6; i++) { var t = NearTarget(sx, sy, 300, used); if (t == null) break; used.Add(t); r.ax = t.x; r.ay = t.y; Harpoon(); }
+                    for (int i = 0; i < 6; i++) { var t = NearTarget(sx, sy, 300, used); if (t == null) break; used.Add(t); Emit(SwEv.Awake, t.x, t.y, i, 2); r.ax = t.x; r.ay = t.y; Harpoon(); }
                     break;
                 }
                 case 3:   // 뇌운 핵 — 큰 구체 셋이 번개를 뿌리고 터진다
+                    Emit(SwEv.Awake, sx, sy, 130, 3);
                     for (int i = 0; i < 3; i++)
                     {
                         double a = i * Math.PI * 2 / 3, tx = sx + Math.Cos(a) * (i == 0 ? 0 : 70), ty = sy + Math.Sin(a) * (i == 0 ? 0 : 50), dx = tx - ShipX, dy = ty - ShipY, L = Math.Sqrt(dx * dx + dy * dy) + 1e-6;
                         r.orbs.Add(new Orb { x = ShipX, y = ShipY, tx = tx, ty = ty, vx = dx / L * OrbSpeed, vy = dy / L * OrbSpeed, zap = 0.05, mul = awkPow });
                     }
                     break;
-                case 4: for (int i = 0; i < 3; i++) MissileFire(); break;   // 포화 발사
-                case 5: awkRad = 2.5; FrostShot(); awkRad = 1; break;   // 절대영도
+                case 4: Emit(SwEv.Awake, ShipX, ShipY, 0, 4); for (int i = 0; i < 3; i++) MissileFire(); break;   // 포화 발사
+                case 5: awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 5); FrostShot(); awkRad = 1; break;   // 절대영도
                 case 6:   // 파쇄 성운 — 큰 포탄 하나 + 둘레 고리
-                    awkRad = 1.8; ClusShot();
+                    awkRad = 1.8; Emit(SwEv.Awake, sx, sy, 170, 6); ClusShot();
                     for (int i = 0; i < 3; i++) { double a = i * Math.PI * 2 / 3; r.ax = sx + Math.Cos(a) * 110; r.ay = sy + Math.Sin(a) * 80; ClusShot(); }
                     awkRad = 1; break;
-                case 7: r.lzCharge = 1; r.lzBeam = LzBeamT * 1.5; r.lzAwkT = r.lzBeam; r.lzTick = 0; break;   // 천공광 — 굵은 빔
+                case 7: r.lzCharge = 1; r.lzBeam = LzBeamT * 1.5; r.lzAwkT = r.lzBeam; r.lzTick = 0; Emit(SwEv.Awake, sx, sy, LzHalfW, 7); break;   // 천공광 — 굵은 빔
             }
             r.ax = sx; r.ay = sy; awkPow = 1;
         }
