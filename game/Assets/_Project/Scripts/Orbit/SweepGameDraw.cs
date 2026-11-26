@@ -251,10 +251,11 @@ namespace SalvageRun.Orbit
             bool holding = R.holding && !R.over;
             claw.enabled = show; clawRing.enabled = show && sim.Weapon == 0;       // 원 = 집게 빔의 범위 (다른 무기엔 없다)
             shipView.enabled = shipFlame.enabled = false;                 // 작은 배 없앰 — 조종실 포구에서 쏜다 (09-24)
+            bool mineArt = MineArms();                                               // 🎆 11-27 V5 놓인 기뢰 반복 그림 (있으면 옛 도트 기뢰 숨김)
             for (int i = 0; i < mineViews.Count || i < R.mines.Count; i++)
             {
                 if (i >= mineViews.Count) mineViews.Add(Make(OrbitFxArt.Mine[0], Vector3.zero, 0.34f, Color.white, 64));
-                var mv = mineViews[i]; bool on = !R.over && i < R.mines.Count; mv.enabled = on; if (!on) continue;
+                var mv = mineViews[i]; bool on = !R.over && i < R.mines.Count; mv.enabled = on && !mineArt; if (!on) continue;
                 var m = R.mines[i]; var mp = PxToWorld(m.x, m.y);
                 if (!mineFrom.ContainsKey(m)) { if (mineFrom.Count > 64) mineFrom.Clear(); mineFrom[m] = sim.WeaponOwned(4) ? MuzzleOf(4) : mp; }
                 float age = (float)(0.4 - m.t);                                            // 💣 깔린 뒤 0.3초 동안 포구에서 포물선으로 날아간다 (켜지기 0.4초 전)

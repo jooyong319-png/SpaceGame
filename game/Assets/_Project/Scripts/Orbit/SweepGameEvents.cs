@@ -142,6 +142,8 @@ namespace SalvageRun.Orbit
                         }
                         if (spot && !ice)
                         {
+                            bool lh = !fence && LoopFx("lz", VWLaserHit, s1, Mathf.Max(spotR * 2.6f, 0.55f * OrthoBase / 6f), 0.2f, 59);   // 🎆 11-27 V5 레이저 닿는 자리 반복 그림 (있으면 불똥 고리 · 둥근 끓는 점 · 둥근 빛 없이)
+                            if (!lh) {
                             if (!fence && Random.value < 0.5f) for (int q = 0; q < 6; q++) Add(pixel, s1 + (Vector3)(Random.insideUnitCircle.normalized * spotR), 0.06f, new Color(1f, 0.6f, 0.35f, 0.75f), 0, 0.2f);   // 🔴 09-27 태우는 원 경계 — 불똥 알갱이   // 🔴 태우는 점 — 픽셀랩 끓는 점이 조준점에서 반복 (없으면 빛 번짐)
                             LoadAnims();
                             if (animBurn != null)
@@ -150,13 +152,15 @@ namespace SalvageRun.Orbit
                                 burnView.transform.position = s1; burnView.transform.localScale = Vector3.one * spotR * 1.1f / FullW(animBurn[0]); burnView.color = new Color(1, 1, 1, 0.8f); burnT = 0.18f;   // 🔴 태우는 점이 레이저 범위의 2배로 커서 조준점에 큰 주황 공 — 절반 · 조금 투명 (09-26 「너무 큰 게」) · 11-25 주석에 삼켜졌던 burnT 를 꺼냄
                             }
                             else { Add(glow, s1, spotR * 2.6f, new Color(1f, 0.35f, 0.25f, 0.55f), 7, 0.12f); Add(glow, s1, spotR * 1.1f, new Color(1f, 0.95f, 0.85f, 0.9f), 7, 0.09f); }
+                            }
                             if (Random.value < 0.5f) Add(pixel, s1, 0.07f, new Color(1f, 0.7f, 0.4f), 0, 0.3f).v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(1.5f, 3.5f));
                         }
                         if (spot && ice)
                         {   // ❄ 서리 원 — 픽셀랩 얼음 폭발 (0.25초마다 한 번 · 없으면 원 + 서리)
                             LoadAnims();
-                            bool fh = VFrostHit != null;
-                            if (Time.time - lastFrost > 0.25f) { lastFrost = Time.time; if (!fh || PlayVfx(VFrostHit, s1, Mathf.Max(spotR * 2f / 0.8f * 0.75f, 0.7f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1, null, false, 0.1f) < 0) FrostFlakes(s1, spotR); }   // 🎆 11-27 V1b 얼음 결정 그림 (포탄이 닿는 0.1초 뒤 · 없으면 눈꽃)
+                            bool wfz = sim.Ship != 5 && LoopFx("frz", VWFrzHit, s1, Mathf.Max(spotR * 2.2f, 0.6f * OrthoBase / 6f), 0.3f, 114);   // 🎆 11-27 V5 보조 냉동 빔 닿는 자리 (냉동선은 V1b 결정)
+                            bool fh = wfz || VFrostHit != null;
+                            if (!wfz && Time.time - lastFrost > 0.25f) { lastFrost = Time.time; if (!fh || PlayVfx(VFrostHit, s1, Mathf.Max(spotR * 2f / 0.8f * 0.75f, 0.7f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1, null, false, 0.1f) < 0) FrostFlakes(s1, spotR); }   // 🎆 11-27 V1b 얼음 결정 그림 (포탄이 닿는 0.1초 뒤 · 없으면 눈꽃)
                             if (!fh) {   // ❄ 코드로 그린 얼음 — 고리 + 조각 넷 (09-26 · 픽셀랩 눈꽃은 과했다)
                             for (int q = 0; q < 3; q++) { var fp = s1 + (Vector3)(Random.insideUnitCircle * spotR); Add(pixel, fp, 0.08f, new Color(0.9f, 0.98f, 1f), 0, 0.5f).v = (Vector3)(Random.insideUnitCircle * 0.6f); }
                             for (int q = 0; q < 10; q++) { var ep = s1 + (Vector3)(Random.insideUnitCircle.normalized * spotR); Add(pixel, ep, 0.06f, new Color(0.8f, 0.93f, 1f, 0.8f), 0, 0.3f); }
@@ -196,14 +200,14 @@ namespace SalvageRun.Orbit
                             if (vacView == null) vacView = Make(animVortex[0], at, 1f, Color.white, 57);
                             vacView.transform.position = at; vacView.transform.localScale = Vector3.one * R * 1.6f / animVortex[0].bounds.size.x; vacView.color = new Color(1, 1, 1, 0.7f); vacT = 0.3f;   // 2.3 → 1.6 · 반투명 (09-26 정돈 3: 보라 덩어리가 숫자를 덮었다)
                         }
-                        Add(glow, at, R * 1.2f, new Color(0.3f, 0.8f, 0.75f, 0.12f), 7, 0.12f);
+                        if (!LoopFx("vac", VWVacPull, at, R * 2f / 0.85f, 0.2f, 57)) Add(glow, at, R * 1.2f, new Color(0.3f, 0.8f, 0.75f, 0.12f), 7, 0.12f);
                         if (Time.time - lastVacLine > 0.08f)
                         {   // 🌀 청소기 — 포구 ↔ 조준점 점선 흡입 줄기(짧게 · 흘러가는 점) · 조준점 점선 고리 · 조각이 포구로 빨려 온다
                             lastVacLine = Time.time;
                             var dv = mz - at; float L = dv.magnitude; int nd = Mathf.Min(40, Mathf.FloorToInt(L / 0.25f));
                             float ph = Mathf.Repeat(Time.time * 4f, 1f);
                             for (int q = 0; q < nd; q++) { float u = (q + ph) / Mathf.Max(1, nd); Add(pixel, at + dv * u, 0.05f, new Color(0.47f, 0.9f, 0.84f, 0.55f), 0, 0.09f); }
-                            for (int q = 0; q < 10; q++) { float aa = q * 0.628f + Time.time * 5f; Add(pixel, at + new Vector3(Mathf.Cos(aa), Mathf.Sin(aa)) * R, 0.05f, new Color(0.47f, 0.9f, 0.84f, 0.6f), 0, 0.09f); }
+                            if (VWVacPull == null) for (int q = 0; q < 10; q++) { float aa = q * 0.628f + Time.time * 5f; Add(pixel, at + new Vector3(Mathf.Cos(aa), Mathf.Sin(aa)) * R, 0.05f, new Color(0.47f, 0.9f, 0.84f, 0.6f), 0, 0.09f); }
                             for (int q = 0; q < 2; q++) { var pp = at + (Vector3)(Random.insideUnitCircle * R * 0.7f); Add(pixel, pp, 0.08f, new Color(0.85f, 0.6f, 0.29f, 0.95f), 0, 0.3f).v = (mz - pp) / 0.3f; }
                         }
                         for (int q = 0; q < 3; q++)
@@ -232,14 +236,14 @@ namespace SalvageRun.Orbit
                             FlyVfx(VClusShell, s0, c1, s1, 32f * TK * 1.4f, 0.35f);
                             PlayVfx(VClusSplit, s1, 96f * TK * 1.3f, 114, Random.Range(0, 4) * 90f, 1, null, false, 0.35f);
                         }
-                        else missiles.Add(new Missile { sr = Make(mf[0], s0, 0.66f, Color.white, 62), p0 = s0, p1 = c1, p2 = s1, dur = 0.35f });
+                        else { missiles.Add(new Missile { sr = Make(mf[0], s0, 0.66f, Color.white, 62), p0 = s0, p1 = c1, p2 = s1, dur = 0.35f }); PlayVfx(VClusSplit, s1, 96f * TK * 1.1f, 114, Random.Range(0, 4) * 90f, 1, null, false, 0.35f); }   // 🎆 11-27 V5 보조 분열탄 맞음 = 분열 그림
                         OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);
                         break;
                     }
                     case SwEv.Rail:
                     {
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
-                        var h = Add(pixel, s0, 0.05f, new Color(0.7f, 0.85f, 1f, 0.55f), 8, 0.35f); h.a = s0; h.b = s1; h.size = 0.32f;   // 레일건 빔 굵기 절반 (09-26)
+                        bool rl = WRailLine(s0, s1); if (!rl) { var h = Add(pixel, s0, 0.05f, new Color(0.7f, 0.85f, 1f, 0.55f), 8, 0.35f); h.a = s0; h.b = s1; h.size = 0.32f; }   // 레일건 빔 굵기 절반 (09-26)
                         var c = Add(pixel, s0, 0.05f, Color.white, 8, 0.28f); c.a = s0; c.b = s1; c.size = 0.16f;
                         if (VMuzzle == null) Add(glow, s0, 0.6f, new Color(0.8f, 0.9f, 1f, 0.8f), 7, 0.3f);   // 🎆 포구 섬광 그림이 있으면 ShotFrom 이 맡는다
                         Zap(s0, s1, new Color(0.6f, 0.8f, 1f), 0.22f, 0.35f, 12); Zap(s0, s1, new Color(0.6f, 0.8f, 1f), 0.18f, 0.25f, 12);
@@ -271,7 +275,7 @@ namespace SalvageRun.Orbit
                         }
                         LoadAnims();
                         if (e.k == 2 && sim.WeaponOwned(7)) Shot(MuzzleOf(7), at, new Color(0.78f, 0.66f, 1f), 0.16f, 0, 0.08f);   // 🧲 보라 구슬이 쏜살같이
-                        if (e.k == 2) { var mf = OrbitFxArt.Magnet; var mg = Make(mf[0], at, (float)e.v * 2 / 0.75f / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = mg, f = mf, fps = 22 }); }   // 🧲 코드로 그린 자석 — 조여드는 고리 둘 (09-26)   // 🧲 픽셀랩 자석 — 조여든다
+                        if (e.k == 2 && !LoopFx("mag", VWMagPull, at, (float)e.v * 2 / PxPerUnit / 0.85f, 0.5f, 58)) { var mf = OrbitFxArt.Magnet; var mg = Make(mf[0], at, (float)e.v * 2 / 0.75f / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = mg, f = mf, fps = 22 }); }   // 🧲 코드로 그린 자석 — 조여드는 고리 둘 (09-26)   // 🧲 픽셀랩 자석 — 조여든다
                         else RingFx(at, e.k == 1 ? Red : e.k == 2 ? Mag : Orange, 0.45f, (float)e.v * 2 / PxPerUnit);
                         break;
                     case SwEv.Orb: OrbFx(e, at); break;

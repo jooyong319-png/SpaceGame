@@ -115,7 +115,8 @@ namespace SalvageRun.Orbit
             UpdateHarpTrails(dt);
             UpdateFlies(dt);
             V3Tick();
-            V4Tick();                                                                // 🎆 11-27 V4 드론 꼬리 · 분사                                                                // 🎆 11-27 V3 연쇄 · 관문 HP 줄 · 방어막                                                         // 🎆 11-27 V1b 냉동 · 분열탄 포탄
+            V4Tick();
+            UpdateLoops(dt);                                                         // 🎆 11-27 V5 보조 무기 반복 그림                                                                // 🎆 11-27 V4 드론 꼬리 · 분사                                                                // 🎆 11-27 V3 연쇄 · 관문 HP 줄 · 방어막                                                         // 🎆 11-27 V1b 냉동 · 분열탄 포탄
         }
 
         // ── 잔해 → 재질 · 크기 (DrawJunk 가 그릴 때 적어 둔다 · 부서진 뒤엔 목록에 없어서)

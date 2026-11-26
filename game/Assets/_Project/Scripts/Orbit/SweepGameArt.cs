@@ -137,6 +137,7 @@ namespace SalvageRun.Orbit
         void Shot(Vector3 a, Vector3 b, Color c, float size, float delay, float dur) { var sr = Make(pixel, a, size, c, 63); sr.enabled = false; missiles.Add(new Missile { sr = sr, p0 = a, p1 = (a + b) / 2, p2 = b, delay = delay, dur = dur, small = true, noSmoke = true }); }
         void DrawBolt(LateBolt b)
         {
+            WBoltHit(b.p1);                                                          // 🎆 11-27 V5 튄 자리 번개 가지
             var mid = (b.p0 + b.p1) / 2 + (Vector3)(Random.insideUnitCircle * 0.25f);
             foreach (var seg in new[] { (b.p0, mid), (mid, b.p1) })
             {
@@ -263,7 +264,7 @@ namespace SalvageRun.Orbit
             {   // 무기 포대 포구
                 var wb = WTurretPos(curW); float wa = WTurretAng(curW, wb); wRec[curW] = 1;
                 var wp = TAlong(wb, wa, TurW[curW] * 0.8f);
-                if (!MuzzleFx(1 + curW, wp, wa, 46 * TK, Color.Lerp(Color.white, WeaponCol(curW), 0.45f), 0.12f)) Add(glow, wp, 0.25f * OrthoBase / 6f, WeaponCol(curW), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 11-25 포구 섬광 그림 (없으면 둥근 빛)
+                var wfs = WFire(curW, out float wfm); if (!MuzzleFx(1 + curW, wp, wa, wfs != null ? wfm * TK * 1.3f : 46 * TK, wfs != null ? Color.white : Color.Lerp(Color.white, WeaponCol(curW), 0.45f), 0.12f, wfs)) Add(glow, wp, 0.25f * OrthoBase / 6f, WeaponCol(curW), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 11-25 포구 섬광 그림 (없으면 둥근 빛)
                 return wp;
             }
             int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1;
@@ -376,7 +377,7 @@ namespace SalvageRun.Orbit
                 else { TBox(b + new Vector3(0, -10 * TK, 0), 58, 14, 0, edge, -2); TBox(b + new Vector3(0, -10 * TK, 0), 54, 10, 0, Dark, -1); }
                 if (ts != null) { TSprite(ts, TAlong(b, a, -wRec[w] * 7), TurW[w] * 0.85f, a - up, 2); TipSee(10 + w, b, a, TurW[w] * 0.85f, ts); }
                 else { TDisc(b, 14, Dark, 0); TBarrel(b, a, 50, 10, WeaponCol(w), wRec[w]); }
-                if (wRec[w] > 0) TDisc(TAlong(b, a, TurW[w] * 0.8f), 10 + 14 * wRec[w], new Color(WeaponCol(w).r, WeaponCol(w).g, WeaponCol(w).b, wRec[w] * 0.8f), 4, glow);
+                if (wRec[w] > 0 && WFire(w, out _) == null) TDisc(TAlong(b, a, TurW[w] * 0.8f), 10 + 14 * wRec[w], new Color(WeaponCol(w).r, WeaponCol(w).g, WeaponCol(w).b, wRec[w] * 0.8f), 4, glow);
             }
         }
 

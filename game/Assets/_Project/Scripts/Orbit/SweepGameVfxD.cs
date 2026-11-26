@@ -30,7 +30,7 @@ namespace SalvageRun.Orbit
         void VolleyHitFx(Vector3 at)
         {
             if (Time.time - volleyHitT < 0.03f) return; volleyHitT = Time.time;
-            if (PlayVfx(VVolleyHit, at, 64f * SP * 1.5f, 117, Random.Range(0, 4) * 90f, 1) > 0) TestV4At = Time.time;
+            if (PlayVfx(VVolleyHit, at, 64f * SP * 2.4f, 117, Random.Range(0, 4) * 90f, 1) > 0) TestV4At = Time.time;
         }
 
         // ── 🤖 드론 꼬리 — 드론마다 반복 그림 (원점 = 드론 쪽 · 꼬리는 +x → 진행 반대로) · 따로 12개
@@ -87,11 +87,11 @@ namespace SalvageRun.Orbit
         // ── 💰 금고 · 연료통 · 돈 주머니 · 기폭 장치 — VfxBroke 가 먼저 묻는다. 1 = 그렸다 (부서짐 그림은 안 씀) · 0 = 같이 그림 · -1 = 해당 없음
         int PopFx(Vector3 at, float size, int k, Att att)
         {
-            float bs = Mathf.Max(size * 2.4f, 0.75f * OrthoBase / 6f);
+            float bs = Mathf.Max(size * 2.4f, 0.75f * OrthoBase / 6f) * 1.4f;   // 11-27 판독 「팝이 작음」 1.4배
             if (k == SweepSim.Vault && VVaultOpen != null) { PlayVfx(VVaultOpen, at, Mathf.Max(bs, 96f * SP * 1.3f), 113, 0, 2); TestV4At = Time.time; return 1; }
             if (k == SweepSim.Tank && VFuelPop != null) { PlayVfx(VFuelPop, at, Mathf.Max(bs, 64f * SP * 1.3f), 113, 0, 1); TestV4At = Time.time; return 1; }   // 뒤 폭발은 그대로
             if (att == Att.Det && VDetPop != null) { PlayVfx(VDetPop, at, Mathf.Max(bs * 0.8f, 64f * SP * 1.3f), 113, 0, 1); TestV4At = Time.time; return 1; }
-            if (att == Att.Pouch && VPouchPop != null) { PlayVfx(VPouchPop, at + new Vector3(0, 0.1f * bs, 0), 48f * SP * 1.5f, 114, 0, 1); TestV4At = Time.time; return 0; }
+            if (att == Att.Pouch && VPouchPop != null) { PlayVfx(VPouchPop, at + new Vector3(0, 0.1f * bs, 0), 48f * SP * 2.1f, 114, 0, 1); TestV4At = Time.time; return 0; }
             return -1;
         }
 
@@ -103,7 +103,7 @@ namespace SalvageRun.Orbit
         {
             if (sim == null || sim.R == null) return;
             if (what == 2) { PlayEv(new SwEvent { kind = SwEv.Meteor, x = 500, y = 250 }); return; }   // 운석 — 0.28초 뒤 착탄 (TestV4At 은 그때)
-            if (what == 0) { VolleyReadyFx(); for (int i = 0; i < 9; i++) { volleyHitT = -1; PlayVfx(VVolleyHit, PxToWorld(400 + i * 22 + Random.Range(-10, 10), 230 + Random.Range(-40, 40)), 64f * SP * 1.5f, 117, Random.Range(0, 4) * 90f, 1, null, false, 0.025f * i); } }
+            if (what == 0) { VolleyReadyFx(); for (int i = 0; i < 9; i++) { volleyHitT = -1; PlayVfx(VVolleyHit, PxToWorld(400 + i * 22 + Random.Range(-10, 10), 230 + Random.Range(-40, 40)), 64f * SP * 2.4f, 117, Random.Range(0, 4) * 90f, 1, null, false, 0.025f * i); } }
             else
             {
                 float sz = 0.35f * OrthoBase / 6f;

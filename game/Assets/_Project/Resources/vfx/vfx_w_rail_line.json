@@ -1,0 +1,183 @@
+{
+ "frames": [
+  {
+   "filename": "vfx-w-rail-line 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.96875
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-w-rail-line 1.png",
+   "frame": {
+    "x": 32,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.96875
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-w-rail-line 2.png",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.96875
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-w-rail-line 3.png",
+   "frame": {
+    "x": 0,
+    "y": 256,
+    "w": 32,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.96875
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-w-rail-line 4.png",
+   "frame": {
+    "x": 32,
+    "y": 256,
+    "w": 32,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.96875
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-w-rail-line 5.png",
+   "frame": {
+    "x": 64,
+    "y": 256,
+    "w": 32,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 256
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.96875
+   },
+   "duration": 71
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "vfx-w-rail-line.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 96,
+   "h": 512
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 16,
+   "y": 248
+  },
+  "frameTags": [
+   {
+    "name": "vfx-w-rail-line",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ]
+ }
+}

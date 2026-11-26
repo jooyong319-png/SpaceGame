@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit
             {   // 방어막 맞음 — 막의 맞은 쪽(배 쪽) 가장자리 · 0.08초 간격
                 if (Time.time - shieldHitT < 0.08f) return; shieldHitT = Time.time;
                 var ship = PxToWorld(sim.ShipX, sim.ShipY); var dir = (ship - at); dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.down;
-                ShieldEdgeFlash(at, Mathf.Atan2(dir.y, dir.x));                     // 11-27 판독 「shield_hit 가 축구공 같은 구체」 → 그림 대신 맞은 쪽 육각 변이 납작하게 반짝
+                shFlashAt = Time.time; shFlashC = at; shFlashAng = Mathf.Atan2(dir.y, dir.x); ShieldSparks(at, shFlashAng);                     // 11-27 판독 「shield_hit 가 축구공 같은 구체」 → 그림 대신 맞은 쪽 육각 변이 납작하게 반짝
                 TestV3At = Time.time;
             }
             else
@@ -87,6 +87,7 @@ namespace SalvageRun.Orbit
         {
             var r = sim.R;
             if (r == null || r.over) { chainSeen = 0; gateLinesSeen = -1; return; }
+            ShieldEdgeFlash(shFlashC, shFlashAng);                                  // 방어막 맞은 변 반짝 (관문이 없어도 · 흉내 사건도)
             if (r.chain < chainSeen) chainSeen = r.chain;
             if (r.chain > chainSeen)
             {
@@ -108,18 +109,29 @@ namespace SalvageRun.Orbit
             else ShieldHex(gp);
         }
         /// <summary>방어막 맞음 — 맞은 쪽 육각 변 하나가 밝게 · 이웃 변 반쪽씩 · 안쪽 평행선 · 네모 불똥 (ShieldHex 와 같은 회전)</summary>
+        float shFlashAt = -9, shFlashAng; Vector3 shFlashC;
+        const float ShFlashT = 0.4f;
+        // 11-27 판독 「사진에 안 나옴」 — 흐려지는 조각(수명 0.16 · 0.35초)은 배치 모드의 긴 프레임(dt)에서 찍기 전에 수명이 끝났다 → 매 프레임 그 시각 기준으로 다시 그린다 (V3Tick)
+        void ShieldSparks(Vector3 c, float ang)
+        {
+            float R = GateVisHalf * 1.26f, a0 = Time.time * 0.15f;
+            float rel = Mathf.Repeat(ang - a0, Mathf.PI * 2); int j = Mathf.FloorToInt(rel / (Mathf.PI / 3f)) % 6;
+            float b0 = a0 + j * Mathf.PI / 3f, b1 = b0 + Mathf.PI / 3f;
+            Vector3 p0 = c + new Vector3(Mathf.Cos(b0), Mathf.Sin(b0), 0) * R, p1 = c + new Vector3(Mathf.Cos(b1), Mathf.Sin(b1), 0) * R, mid = (p0 + p1) / 2, outv = (mid - c).normalized;
+            for (int i = 0; i < 4; i++) { var q = Add(square, mid + (p1 - p0) * Random.Range(-0.35f, 0.35f), 4f * SP, i % 2 == 0 ? new Color(0.9f, 1f, 1f) : new Color(0.55f, 0.9f, 1f), 0, 0.4f); q.v = (outv + (Vector3)(Random.insideUnitCircle * 0.6f)) * 140f * SP; q.sr.sortingOrder = 118; }
+        }
         void ShieldEdgeFlash(Vector3 c, float ang)
         {
+            float fk = (Time.time - shFlashAt) / ShFlashT; if (fk < 0 || fk >= 1) return; float fa = 1f - fk * fk, life = Mathf.Max(0.02f, Time.deltaTime * 1.6f);
             float R = GateVisHalf * 1.26f, a0 = Time.time * 0.15f;
             float rel = Mathf.Repeat(ang - a0, Mathf.PI * 2); int j = Mathf.FloorToInt(rel / (Mathf.PI / 3f)) % 6;
             Vector3 V(int k, float rr) { float b = a0 + k * Mathf.PI / 3f; return c + new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0) * rr; }
             Vector3 p0 = V(j, R), p1 = V(j + 1, R), pm = V(j - 1, R), pn = V(j + 2, R);
             var hot = new Color(0.9f, 1f, 1f, 1f); var cy = new Color(0.55f, 0.9f, 1f, 0.8f);
-            FxLine(p0, p1, 6f * SP, hot, 0.35f, 118);   // 11-27 판독 「사진에 안 나옴」 — 0.16초는 찍는 0.12초에 25% 로 꺼져 있었다 → 0.35초 · 굵게
-            FxLine(p0, Vector3.Lerp(p0, pm, 0.5f), 3.5f * SP, cy, 0.3f, 118); FxLine(p1, Vector3.Lerp(p1, pn, 0.5f), 3.5f * SP, cy, 0.3f, 118);
-            FxLine(V(j, R * 0.9f), V(j + 1, R * 0.9f), 2.5f * SP, new Color(0.6f, 0.9f, 1f, 0.6f), 0.28f, 118);
-            var mid = (p0 + p1) / 2; var outv = (mid - c).normalized;
-            for (int i = 0; i < 4; i++) { var q = Add(square, mid + (p1 - p0) * Random.Range(-0.35f, 0.35f), 4f * SP, i % 2 == 0 ? hot : cy, 0, 0.25f); q.v = (outv + (Vector3)(Random.insideUnitCircle * 0.6f)) * (120f * SP / 0.25f) * 0.3f; q.sr.sortingOrder = 118; }
+            hot.a = fa; cy.a = 0.85f * fa;
+            FxLine(p0, p1, 6f * SP, hot, life, 118);
+            FxLine(p0, Vector3.Lerp(p0, pm, 0.5f), 3.5f * SP, cy, life, 118); FxLine(p1, Vector3.Lerp(p1, pn, 0.5f), 3.5f * SP, cy, life, 118);
+            FxLine(V(j, R * 0.9f), V(j + 1, R * 0.9f), 2.5f * SP, new Color(0.6f, 0.9f, 1f, 0.6f * fa), life, 118);
         }
 
         /// <summary>방어막 — 육각 테두리 두 겹 (옛 HUD 둥근 원 · 채움 대신) · 천천히 숨 쉰다</summary>
@@ -147,7 +159,7 @@ namespace SalvageRun.Orbit
             if (sim == null || sim.R == null) return;
             var gj = sim.GateJunk; var gp = gj != null ? PxToWorld(gj.x, gj.y) : PxToWorld(480, 260);
             if (what == 0) { OnTier(3); ChainBig(PxToWorld(480, 280), 3); for (int i = 0; i < 4; i++) PlayVfx(VChainPop, PxToWorld(480 + Random.Range(-80, 80), 280 + Random.Range(-50, 50)), 48f * SP * 1.4f, 119, 0, 1); }
-            else if (what == 1) { shieldHitT = -1; GateFx(new SwEvent { kind = SwEv.GateFx, x = gj != null ? gj.x : 480, y = gj != null ? gj.y : 260, k = 0 }, gp); }
+            else if (what == 1) { shieldHitT = -1; GateFx(new SwEvent { kind = SwEv.GateFx, x = gj != null ? gj.x : 480, y = gj != null ? gj.y : 260, k = 0 }, gp); Debug.Log("[V3] 방어막 맞음 흉내 — 관문 " + (gj != null) + " · 풀림 " + sim.GateReady + " · 자리 " + gp + " · 반경 " + (GateVisHalf * 1.26f).ToString("0.00") + " · 반짝 시각 " + shFlashAt.ToString("0.00")); }
             else { gateHitT = -1; GateFx(new SwEvent { kind = SwEv.GateFx, k = 1 }, gp); GateLineFx(gp); }
             TestV3At = Time.time;
         }

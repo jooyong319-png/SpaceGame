@@ -137,7 +137,13 @@ namespace SalvageRun.EditorTools
                     case 106: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(40)) { g.hud.ActGo(0); step = 107; f0 = Time.frameCount; } break;   // 보급 셔틀이 연료통을 놓고 빠지는 장면만 (sim 사건은 안 냄)
                     case 107: if (Wait(30)) { Shot("9v4_convoy"); step = 108; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     case 108: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(40)) { g.TestV4(1); step = 109; f0 = Time.frameCount; } break;
-                    case 109: if (Time.time - g.TestV4At >= 0.15f || Wait(120)) { Shot("9v4_pop"); step = 46; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 109: if (Time.time - g.TestV4At >= 0.15f || Wait(120)) { Shot("9v4_pop"); step = 110; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    // 🎆 11-27 V5 — 보조 무기 넷씩 이번 판에만 사서 쏘는 중 (조준은 가까운 잔해 · 찍는 프레임엔 상태를 안 바꾼다 · 끝나면 ShipUndo)
+                    case 110: if (Wait(5)) { ShipSave(g); foreach (var id in new[] { "w_hub", "w_slot2", "w_laser", "w_chain", "w_vac", "w_mine" }) LvSet(g, id, 1); step = 111; f0 = Time.frameCount; } break;
+                    case 111: if (V5Aim(g, 150)) { Shot("9v5_a"); step = 112; f0 = Time.frameCount; } break;
+                    case 112: if (Wait(5)) { ShipUndo(g); ShipSave(g); foreach (var id in new[] { "w_hub", "w_slot2", "w_frz", "w_clus", "w_mag", "w_rail" }) LvSet(g, id, 1); step = 113; f0 = Time.frameCount; } break;
+                    case 113: if (V5Aim(g, 150)) { Shot("9v5_b"); step = 114; f0 = Time.frameCount; } break;
+                    case 114: if (Wait(5)) { SweepGame.TestAim = false; ShipUndo(g); step = 46; f0 = Time.frameCount; } break;
                     case 46: if (Wait(5)) { g.sim.R.fuel = 0; step = 13; f0 = Time.frameCount; } break;
                     case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 30; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 격납고 · 레이저선 정비고 · 레이저선 출동 세 장 더
                     case 30: if (Wait(3)) { ShipSave(g); g.sim.M.credit = Math.Max(g.sim.M.credit, 120); g.sim.M.careerOpen = true; g.hud.TestHangar(0, SweepSim.LaserShip); step = 31; f0 = Time.frameCount; } break;
@@ -242,6 +248,16 @@ namespace SalvageRun.EditorTools
             catch (Exception e) { Debug.LogWarning("[비율 검사] " + e.Message); f = 99001; EditorApplication.ExitPlaymode(); }
         }
         static readonly int[] V1aShip = { 0, 1, 2, 3, 4, 5, 6, SweepSim.LaserShip }; static readonly string[] V1aName = { "beam", "scatter", "harpoon", "tesla", "missile", "frost", "cluster", "laser" }; static int v1a; static double orbT0 = -1; static bool oldClean; static float v4T0;
+        /// <summary>V5 — 가까운 잔해를 누르고 쏜다 · n 프레임 뒤 보조 무기 그림이 막(0.1초 안) 나온 프레임에 true (찍는 프레임엔 아무것도 안 바꾼다)</summary>
+        static bool V5Aim(SweepGame g, int n)
+        {
+            var r = g.sim.R; if (r.over) return true;
+            if (Wait(n) && Time.time - g.TestV5At < 0.1f || Wait(900)) return true;
+            g.hud.TestDlgClose(); V3Fuel(g);
+            Junk best = null; double bd = double.MaxValue; foreach (var d in r.junk) { if (d.dead || d.sig == SweepSim.GateSig) continue; double q = (d.x - 480) * (d.x - 480) + (d.y - 250) * (d.y - 250); if (q < bd) { bd = q; best = d; } }
+            if (best != null) SweepGame.TestPx = new Vector2((float)best.x, (float)best.y); SweepGame.TestAim = true;
+            return false;
+        }
         static void V3Fuel(SweepGame g) { if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; } static readonly int[] V2Ship = { 2, 3, 4, 5, 6, 7 }; static readonly string[] V2Name = { "harpoon", "tesla", "missile", "frost", "cluster", "laser" }; static int v2; static bool v2Filled, v2On;   // 🎆 11-27 V1a 사진 차례   // 11-27 V1b 넷 (9v1b_*)
         static readonly List<(int i, int lv)> openedLv = new List<(int, int)>();
         /// <summary>촬영용 — 이 칸의 앞 칸을 다 산 것으로 잠깐 바꿔 칸이 보이게 (UndoOpen 으로 되돌림)</summary>
