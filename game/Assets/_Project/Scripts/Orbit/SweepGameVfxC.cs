@@ -1,0 +1,155 @@
+﻿using UnityEngine;
+using SalvageRun.Orbit.Sim;
+
+namespace SalvageRun.Orbit
+{
+    // 🎆 11-27 V3 — 블랙홀(생김 · 도는 중 · 붕괴) · 연쇄(오를 때 · 큰 문턱) · 관문 방어막(맞음 · 풀림) · 관문(맞음 · HP 줄 깨짐)
+    //    방어막 둥근 푸른 원(HUD) → 육각 테두리 (지구 대기 빛은 그대로). 그림이 없으면 옛 효과 그대로
+    public partial class SweepGame
+    {
+        static VfxSheet VBhSpawn => Sheet("vfx_bh_spawn", 14);
+        static VfxSheet VBhLoop => Sheet("vfx_bh_loop", 14, true);
+        static VfxSheet VBhCollapse => Sheet("vfx_bh_collapse", 14);
+        static VfxSheet VChainPop => Sheet("vfx_chain_pop", 14);
+        static VfxSheet VChainBig => Sheet("vfx_chain_big", 14);
+        static VfxSheet VShieldHit => Sheet("vfx_shield_hit", 14);
+        static VfxSheet VShieldBreak => Sheet("vfx_shield_break", 14);
+        static VfxSheet VGateHit => Sheet("vfx_gate_hit", 14);
+        static VfxSheet VGateLine => Sheet("vfx_gate_line", 14);
+        float SP => 2f * OrthoBase / 720f;                                           // 화면 1px(720 기준) → 월드
+        public float TestV3At = -1, TestBhAt = -1;                                   // 에디터 사진용 — 마지막 V3 그림 · 블랙홀 붕괴 시각
+
+        // ── 🕳 블랙홀 — 도는 그림 한 장 (크기 = 모인 만큼) · 열리는 순간 생김 그림
+        SpriteRenderer bhView; bool bhWas;
+        /// <summary>그렸으면 true — 옛 검은 원 · 둥근 보랏빛 · 옛 도트 블랙홀은 끈다</summary>
+        bool BhDraw(bool holding, Vector3 hp, float core)
+        {
+            var s = VBhLoop;
+            if (s == null) { bhWas = holding; return false; }
+            if (bhView == null) { var go = new GameObject("bhloop"); go.transform.SetParent(transform); bhView = go.AddComponent<SpriteRenderer>(); bhView.sortingOrder = 113; }   // 11-27 판독 「정거장 속 보라 점만」 — 잔해 · 관문 앞으로
+            float size = Mathf.Max(core * 3.1f, 2.0f * OrthoBase / 6f);   // 11-27 판독 「처음엔 너무 작음」 — 바닥 0.9 → 2.0              // 옛 도트 블랙홀 폭(core × 2.6) ÷ 그림 닿는 몫 0.84
+            if (holding && !bhWas) PlayVfx(VBhSpawn, hp, size * 1.2f, 114, 0, 2);
+            bhWas = holding;
+            bhView.enabled = holding;
+            if (!holding) return true;
+            bhView.sprite = s.f[(int)(Time.time * s.fps) % s.f.Length];
+            bhView.transform.position = hp; bhView.transform.rotation = Quaternion.identity;
+            bhView.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
+            return true;
+        }
+        /// <summary>블랙홀 터짐 — 붕괴 그림 (폭발 범위 지름 = 그림 닿는 몫 0.77) · 그림이 있으면 Blast k 5 는 소리만</summary>
+        void BhCollapseFx(Vector3 at, int n)
+        {
+            float R = (60 + n * 2.5f) * (float)sim.BlastK / PxPerUnit;
+            if (PlayVfx(VBhCollapse, at, Mathf.Clamp(R * 2f / 0.77f, 1.6f * OrthoBase / 6f, 1.5f * OrthoBase), 118, 0, 3) > 0) TestBhAt = Time.time;
+        }
+
+        // ── 🔗 연쇄 — 숫자가 오를 때마다 작은 번쩍(0.1초 간격) · 문턱(10 · 30 · 80 · 200)마다 큰 번쩍
+        int chainSeen; float chainPopT;
+        /// <summary>연쇄 문턱 큰 번쩍 — 코드로 그린 각진 빛살 (11-27 판독 「가운데 회색 네모 판」 = chain_big 그림 4~6장째의 회백색 연기 → 그림은 안 쓴다) · 둘레에 작은 번쩍</summary>
+        void ChainBig(Vector3 at, int tier)
+        {
+            if (tier <= 0) return;
+            int n = 8 + 4 * Mathf.Min(3, tier); float L0 = 70f * SP * (1f + 0.3f * tier), a0 = Random.Range(0f, Mathf.PI * 2);
+            for (int i = 0; i < n; i++)
+            {
+                float a = a0 + i * Mathf.PI * 2 / n, L = L0 * (i % 2 == 0 ? 1f : 0.55f) * Random.Range(0.85f, 1.15f), g = 10f * SP;
+                var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
+                FxLine(at + d * g, at + d * (g + L), (i % 2 == 0 ? 4f : 2.5f) * SP, i % 2 == 0 ? new Color(1f, 0.93f, 0.7f, 1f) : new Color(1f, 0.7f, 0.3f, 0.9f), 0.28f, 119);
+            }
+            for (int i = 0; i < 6; i++) { float a = a0 + i * Mathf.PI / 3; PlayVfx(VChainPop, at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * L0 * 1.1f, 48f * SP * 1.4f, 119, 0, 1, null, false, 0.03f * i); }
+            TestV3At = Time.time;
+        }
+
+        // ── 🛡 관문 방어막 · 관문
+        float shieldHitT, gateHitT; int gateLinesSeen = -1, gateSeenId = -1; bool gateReadySeen;
+        void GateFx(SwEvent e, Vector3 at)
+        {
+            if (e.k == 0)
+            {   // 방어막 맞음 — 막의 맞은 쪽(배 쪽) 가장자리 · 0.08초 간격
+                if (Time.time - shieldHitT < 0.08f) return; shieldHitT = Time.time;
+                var ship = PxToWorld(sim.ShipX, sim.ShipY); var dir = (ship - at); dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.down;
+                ShieldEdgeFlash(at, Mathf.Atan2(dir.y, dir.x));                     // 11-27 판독 「shield_hit 가 축구공 같은 구체」 → 그림 대신 맞은 쪽 육각 변이 납작하게 반짝
+                TestV3At = Time.time;
+            }
+            else
+            {   // 풀린 관문 맞음 — 관문 위 아무 곳 · 0.1초 간격
+                if (Time.time - gateHitT < 0.1f) return; gateHitT = Time.time;
+                var off = (Vector3)(Random.insideUnitCircle * GateVisHalf * 0.5f);
+                PlayVfx(VGateHit, at + off, 64f * SP * 1.4f, 117, Random.Range(0, 4) * 90f, 1);
+                TestV3At = Time.time;
+            }
+        }
+        void GateLineFx(Vector3 gp) { if (PlayVfx(VGateLine, gp + new Vector3(0, GateVisHalf * 0.25f, 0), Mathf.Max(256f * SP * 1.1f, GateVisHalf * 2.2f), 119, 0, 3) > 0) TestV3At = Time.time; }   // 11-27 판독 「안 찍힘」 — 관문 위 1.15 는 화면 위 밖으로 나갔다 → 관문 몸통 위
+
+        /// <summary>매 프레임 — 연쇄 숫자 · 관문 HP 줄 · 방어막 풀림을 보고 · 방어막 육각 테두리를 그린다 (UpdateVfx 에서)</summary>
+        void V3Tick()
+        {
+            var r = sim.R;
+            if (r == null || r.over) { chainSeen = 0; gateLinesSeen = -1; return; }
+            if (r.chain < chainSeen) chainSeen = r.chain;
+            if (r.chain > chainSeen)
+            {
+                chainSeen = r.chain;
+                if (r.chain >= 3 && Time.time - chainPopT >= 0.1f && VChainPop != null) { chainPopT = Time.time; PlayVfx(VChainPop, PxToWorld(r.chainX, r.chainY), 48f * SP * 1.4f, 119, Random.Range(0, 4) * 90f, 0); }
+            }
+            var gj = sim.GateJunk; bool ready = sim.GateReady;
+            if (gj == null || gj.dead) { gateLinesSeen = -1; gateSeenId = -1; gateReadySeen = ready; return; }
+            var gp = PxToWorld(gj.x, gj.y);
+            if (gateSeenId != gj.id) { gateSeenId = gj.id; gateLinesSeen = -1; gateReadySeen = ready; }
+            if (ready && !gateReadySeen) { PlayVfx(VShieldBreak, gp, GateVisHalf * 2.52f / 0.77f, 118, 0, 3); shake = Mathf.Max(shake, 0.15f); OrbitSfx.Play("break", 0.8f, 0.03f); TestV3At = Time.time; }   // 방어막 풀림
+            gateReadySeen = ready;
+            if (ready)
+            {
+                int lines = Mathf.CeilToInt((float)(System.Math.Max(0, gj.hp) / System.Math.Max(1.0, gj.max)) * sim.GateLines);
+                if (gateLinesSeen >= 0 && lines < gateLinesSeen) GateLineFx(gp);
+                gateLinesSeen = lines;
+            }
+            else ShieldHex(gp);
+        }
+        /// <summary>방어막 맞음 — 맞은 쪽 육각 변 하나가 밝게 · 이웃 변 반쪽씩 · 안쪽 평행선 · 네모 불똥 (ShieldHex 와 같은 회전)</summary>
+        void ShieldEdgeFlash(Vector3 c, float ang)
+        {
+            float R = GateVisHalf * 1.26f, a0 = Time.time * 0.15f;
+            float rel = Mathf.Repeat(ang - a0, Mathf.PI * 2); int j = Mathf.FloorToInt(rel / (Mathf.PI / 3f)) % 6;
+            Vector3 V(int k, float rr) { float b = a0 + k * Mathf.PI / 3f; return c + new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0) * rr; }
+            Vector3 p0 = V(j, R), p1 = V(j + 1, R), pm = V(j - 1, R), pn = V(j + 2, R);
+            var hot = new Color(0.9f, 1f, 1f, 1f); var cy = new Color(0.55f, 0.9f, 1f, 0.8f);
+            FxLine(p0, p1, 5f * SP, hot, 0.16f, 118);
+            FxLine(p0, Vector3.Lerp(p0, pm, 0.5f), 3f * SP, cy, 0.14f, 118); FxLine(p1, Vector3.Lerp(p1, pn, 0.5f), 3f * SP, cy, 0.14f, 118);
+            FxLine(V(j, R * 0.9f), V(j + 1, R * 0.9f), 2f * SP, new Color(0.6f, 0.9f, 1f, 0.5f), 0.12f, 118);
+            var mid = (p0 + p1) / 2; var outv = (mid - c).normalized;
+            for (int i = 0; i < 4; i++) { var q = Add(square, mid + (p1 - p0) * Random.Range(-0.35f, 0.35f), 4f * SP, i % 2 == 0 ? hot : cy, 0, 0.25f); q.v = (outv + (Vector3)(Random.insideUnitCircle * 0.6f)) * (120f * SP / 0.25f) * 0.3f; q.sr.sortingOrder = 118; }
+        }
+
+        /// <summary>방어막 — 육각 테두리 두 겹 (옛 HUD 둥근 원 · 채움 대신) · 천천히 숨 쉰다</summary>
+        void ShieldHex(Vector3 c)
+        {
+            if (sim.R == null || sim.R.over) return;
+            float life = Mathf.Max(0.02f, Time.deltaTime * 1.6f), sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f), R = GateVisHalf * 1.26f, w = 2.5f * SP;
+            for (int layer = 0; layer < 2; layer++)
+            {
+                float rr = layer == 0 ? R : R * 0.92f, a0 = Time.time * (layer == 0 ? 0.15f : -0.1f);
+                var col = layer == 0 ? new Color(0.6f, 0.9f, 1f, 0.5f + 0.25f * sp) : new Color(0.5f, 0.85f, 1f, 0.34f + 0.1f * sp);   // 11-27 판독 「둘째 겹이 안 보임」
+                Vector3 prev = default;
+                for (int j = 0; j <= 6; j++)
+                {
+                    float b = a0 + j * Mathf.PI / 3f; var p = c + new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0) * rr;
+                    if (j > 0) FxLine(prev, p, layer == 0 ? w : w * 0.8f, col, life, 64);
+                    prev = p;
+                }
+            }
+        }
+
+        /// <summary>에디터 사진용 (AspectTour) — 0 연쇄 큰 번쩍 · 1 방어막 맞음 · 2 풀린 관문 맞음 + HP 줄 깨짐 (화면 사건만 흉내)</summary>
+        public void TestV3(int what)
+        {
+            if (sim == null || sim.R == null) return;
+            var gj = sim.GateJunk; var gp = gj != null ? PxToWorld(gj.x, gj.y) : PxToWorld(480, 260);
+            if (what == 0) { OnTier(3); ChainBig(PxToWorld(480, 280), 3); for (int i = 0; i < 4; i++) PlayVfx(VChainPop, PxToWorld(480 + Random.Range(-80, 80), 280 + Random.Range(-50, 50)), 48f * SP * 1.4f, 119, 0, 1); }
+            else if (what == 1) { shieldHitT = -1; GateFx(new SwEvent { kind = SwEv.GateFx, x = gj != null ? gj.x : 480, y = gj != null ? gj.y : 260, k = 0 }, gp); }
+            else { gateHitT = -1; GateFx(new SwEvent { kind = SwEv.GateFx, k = 1 }, gp); GateLineFx(gp); }
+            TestV3At = Time.time;
+        }
+    }
+}

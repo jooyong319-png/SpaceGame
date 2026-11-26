@@ -113,7 +113,8 @@ namespace SalvageRun.Orbit
                 v.sr.sprite = v.s.f[fi];
             }
             UpdateHarpTrails(dt);
-            UpdateFlies(dt);                                                         // 🎆 11-27 V1b 냉동 · 분열탄 포탄
+            UpdateFlies(dt);
+            V3Tick();                                                                // 🎆 11-27 V3 연쇄 · 관문 HP 줄 · 방어막                                                         // 🎆 11-27 V1b 냉동 · 분열탄 포탄
         }
 
         // ── 잔해 → 재질 · 크기 (DrawJunk 가 그릴 때 적어 둔다 · 부서진 뒤엔 목록에 없어서)

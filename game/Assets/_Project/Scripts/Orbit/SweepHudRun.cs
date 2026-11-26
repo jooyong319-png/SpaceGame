@@ -261,8 +261,7 @@ namespace SalvageRun.Orbit
                     float gx = gsp.x / scale, gy = (Screen.height - gsp.y) / scale - oy;
                     float gRing = Mathf.Max(24, Mathf.Abs(game.WorldToScreen(gw + new Vector3(game.GateVisHalf, 0, 0)).x - gsp.x) / scale * 1.26f);   // 🗺 11-25 막 반지름 = 관문 그림 크기 따라 (전: 80 고정 · 작은 맵 관문은 작다)
                     float sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f);
-                    GUI.color = new Color(0.45f, 0.8f, 1f, 0.12f + 0.08f * sp); GUI.DrawTexture(new Rect(gx - gRing + 2, gy - gRing + 2, gRing * 2 - 4, gRing * 2 - 4), texDisc);
-                    GUI.color = new Color(0.6f, 0.9f, 1f, 0.55f + 0.25f * sp); GUI.DrawTexture(new Rect(gx - gRing, gy - gRing, gRing * 2, gRing * 2), texRing);
+                    // 🛡 11-27 V3 둥근 푸른 막(채움 · 고리)은 뺐다 — 게임 화면이 육각 테두리로 그린다 (SweepGameVfxC.ShieldHex)
                     const float gH = 42; float gTop = gy - gRing - 6 - gH;              // 11-25 이름표는 막 바깥 위 · 두 줄 높이 (전엔 막과 겹쳐 둘째 줄이 잘렸다 · 10-10 옛 코드 두 줄 42)
                     if (gTop < 60) gTop = gy + gRing + 6;                                // 관문이 화면 위쪽이면 막 아래로
                     var gr = new Rect(Mathf.Clamp(gx - 110, 8, vw - 228), Mathf.Clamp(gTop, 60, RefH - 120), 220, gH);

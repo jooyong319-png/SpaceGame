@@ -5,20 +5,20 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -29,22 +29,22 @@
   {
    "filename": "vfx-awk-tesla 1.png",
    "frame": {
-    "x": 192,
+    "x": 256,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -55,22 +55,22 @@
   {
    "filename": "vfx-awk-tesla 2.png",
    "frame": {
-    "x": 384,
+    "x": 512,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -81,22 +81,22 @@
   {
    "filename": "vfx-awk-tesla 3.png",
    "frame": {
-    "x": 576,
+    "x": 768,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -108,21 +108,21 @@
    "filename": "vfx-awk-tesla 4.png",
    "frame": {
     "x": 0,
-    "y": 192,
-    "w": 192,
-    "h": 192
+    "y": 256,
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -133,22 +133,22 @@
   {
    "filename": "vfx-awk-tesla 5.png",
    "frame": {
-    "x": 192,
-    "y": 192,
-    "w": 192,
-    "h": 192
+    "x": 256,
+    "y": 256,
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -159,22 +159,22 @@
   {
    "filename": "vfx-awk-tesla 6.png",
    "frame": {
-    "x": 384,
-    "y": 192,
-    "w": 192,
-    "h": 192
+    "x": 512,
+    "y": 256,
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -185,22 +185,22 @@
   {
    "filename": "vfx-awk-tesla 7.png",
    "frame": {
-    "x": 576,
-    "y": 192,
-    "w": 192,
-    "h": 192
+    "x": 768,
+    "y": 256,
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -212,21 +212,21 @@
    "filename": "vfx-awk-tesla 8.png",
    "frame": {
     "x": 0,
-    "y": 384,
-    "w": 192,
-    "h": 192
+    "y": 512,
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -237,22 +237,22 @@
   {
    "filename": "vfx-awk-tesla 9.png",
    "frame": {
-    "x": 192,
-    "y": 384,
-    "w": 192,
-    "h": 192
+    "x": 256,
+    "y": 512,
+    "w": 256,
+    "h": 256
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
+    "w": 256,
+    "h": 256
    },
    "pivot": {
     "x": 0.5,
@@ -266,14 +266,14 @@
   "image": "vfx-awk-tesla.png",
   "format": "RGBA8888",
   "size": {
-   "w": 768,
-   "h": 576
+   "w": 1024,
+   "h": 768
   },
   "scale": "1",
   "anchor": {
    "kind": "origin",
-   "x": 96,
-   "y": 96
+   "x": 128,
+   "y": 128
   },
   "frameTags": [
    {

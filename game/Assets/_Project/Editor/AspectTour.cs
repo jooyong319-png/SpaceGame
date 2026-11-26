@@ -113,7 +113,20 @@ namespace SalvageRun.EditorTools
                     case 42: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(40)) { g.TestVfx(1); step = 43; f0 = Time.frameCount; } break;
                     case 43: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.22f || Wait(120)) { Shot("9vfx_gate"); step = 44; f0 = Time.frameCount; } break;   // 관문 붕괴 섬광 뒤 3~4장째
                     case 44: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(60)) { g.TestVfx(2); step = 45; f0 = Time.frameCount; } break;
-                    case 45: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.1f || Wait(120)) { Debug.Log("[비율 검사] VFX 최다 동시 " + SweepGame.VfxPeak); Shot("9vfx_blast"); step = 46; f0 = Time.frameCount; } break;   // 폭발 터진 뒤 0.1초 (2장째)
+                    case 45: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.1f || Wait(120)) { Debug.Log("[비율 검사] VFX 최다 동시 " + SweepGame.VfxPeak); Shot("9vfx_blast"); step = 80; f0 = Time.frameCount; } break;   // 폭발 터진 뒤 0.1초 (2장째)
+                    // 🎆 11-27 V3 — 방어막 맞음 · 연쇄 큰 번쩍 · 블랙홀(빨아들이는 중 · 붕괴) · 풀린 관문 맞고 HP 줄 깨짐 (찍는 프레임엔 상태를 안 바꾼다 · 관문 풀림은 끝나면 되돌림)
+                    case 80: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(30)) { g.TestV3(1); step = 81; f0 = Time.frameCount; } break;
+                    case 81: if (Time.time - g.TestV3At >= 0.12f || Wait(120)) { Shot("9v3_shield"); step = 82; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 82: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(30)) { g.TestV3(0); step = 83; f0 = Time.frameCount; } break;
+                    case 83: if (Time.time - g.TestV3At >= 0.2f || Wait(120)) { Shot("9v3_chain"); step = 84; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 84: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(40)) { var r = g.sim.R; Junk best = null; double bd = double.MaxValue; foreach (var d in r.junk) { if (d.dead || d.sig == SweepSim.GateSig) continue; double q = (d.x - 480) * (d.x - 480) + (d.y - 230) * (d.y - 230); if (q < bd) { bd = q; best = d; } } g.sim.DebugHole(best != null ? best.x : 480, best != null ? best.y : 230); g.TestBhAt = -1; step = 85; f0 = Time.frameCount; } break;
+                    case 85: if (Wait(50)) { Shot("9v3_bh"); step = 86; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;   // 열린 뒤 약 0.8초 — 빨아들이는 중
+                    case 86: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(3)) { g.sim.DebugRelease(); step = 87; f0 = Time.frameCount; } break;
+                    case 87: if (g.TestBhAt >= 0 && Time.time - g.TestBhAt >= 0.2f || Wait(120)) { Shot("9v3_collapse"); step = 88; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 88: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(20)) { oldClean = g.sim.M.cleanReady; g.sim.M.cleanReady = true; step = 89; f0 = Time.frameCount; } break;   // 관문을 잠깐 풀어 둔다
+                    case 89: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(60)) { g.TestV3(2); step = 90; f0 = Time.frameCount; } break;
+                    case 90: if (Time.time - g.TestV3At >= 0.22f || Wait(120)) { Shot("9v3_gate"); step = 91; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 91: if (Wait(3)) { g.sim.M.cleanReady = oldClean; step = 46; f0 = Time.frameCount; } break;
                     case 46: if (Wait(5)) { g.sim.R.fuel = 0; step = 13; f0 = Time.frameCount; } break;
                     case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 30; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 격납고 · 레이저선 정비고 · 레이저선 출동 세 장 더
                     case 30: if (Wait(3)) { ShipSave(g); g.sim.M.credit = Math.Max(g.sim.M.credit, 120); g.sim.M.careerOpen = true; g.hud.TestHangar(0, SweepSim.LaserShip); step = 31; f0 = Time.frameCount; } break;
@@ -217,7 +230,8 @@ namespace SalvageRun.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[비율 검사] " + e.Message); f = 99001; EditorApplication.ExitPlaymode(); }
         }
-        static readonly int[] V1aShip = { 0, 1, 2, 3, 4, 5, 6, SweepSim.LaserShip }; static readonly string[] V1aName = { "beam", "scatter", "harpoon", "tesla", "missile", "frost", "cluster", "laser" }; static int v1a; static double orbT0 = -1; static readonly int[] V2Ship = { 2, 3, 4, 5, 6, 7 }; static readonly string[] V2Name = { "harpoon", "tesla", "missile", "frost", "cluster", "laser" }; static int v2; static bool v2Filled, v2On;   // 🎆 11-27 V1a 사진 차례   // 11-27 V1b 넷 (9v1b_*)
+        static readonly int[] V1aShip = { 0, 1, 2, 3, 4, 5, 6, SweepSim.LaserShip }; static readonly string[] V1aName = { "beam", "scatter", "harpoon", "tesla", "missile", "frost", "cluster", "laser" }; static int v1a; static double orbT0 = -1; static bool oldClean;
+        static void V3Fuel(SweepGame g) { if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; } static readonly int[] V2Ship = { 2, 3, 4, 5, 6, 7 }; static readonly string[] V2Name = { "harpoon", "tesla", "missile", "frost", "cluster", "laser" }; static int v2; static bool v2Filled, v2On;   // 🎆 11-27 V1a 사진 차례   // 11-27 V1b 넷 (9v1b_*)
         static readonly List<(int i, int lv)> openedLv = new List<(int, int)>();
         /// <summary>촬영용 — 이 칸의 앞 칸을 다 산 것으로 잠깐 바꿔 칸이 보이게 (UndoOpen 으로 되돌림)</summary>
         static void OpenFor(SweepGame g, string id)

@@ -102,7 +102,7 @@ namespace SalvageRun.Orbit
             {
                 case 0: PlayVfx(VAwkOn, tip, 128f * TK * 1.3f, 153, ang * Mathf.Rad2Deg - 90f, 3); TestAwkOnAt = Time.time; shake = Mathf.Max(shake, 0.15f); OrbitSfx.Play("unit", 0.7f); return;
                 case 2: PlayVfx(VAwkHarpoon, at, 128f * TK * 1.2f, 118, 0, 2, null, false, 0.06f * (float)e.v); break;   // 떨어지는 자리 기준 (원점 = 아래 끝) · 차례로
-                case 3: PlayVfx(VAwkTesla, at, Mathf.Min(big((float)e.v), 1.4f * OrthoBase), 118, 0, 3); break;   // 11-27 판독 「번개 가지 잘림」 — 화면 높이 70% 까지 (그림 2~5장째는 칸 테두리에 닿아 잘려 있음)
+                case 3: PlayVfx(VAwkTesla, at, Mathf.Min(Mathf.Max((float)e.v * 2f / PxPerUnit / 0.93f, 1.6f * OrthoBase / 6f), 1.4f * OrthoBase) * 0.85f, 118, 0, 3, new Color(0.8f, 0.92f, 1f)); break;   // 11-27 판독 「가운데 흰 둥근 덩어리」 — 0.85배 · 옅은 하늘색   // 11-27 판독 「번개 가지 잘림」 — 화면 높이 70% 까지 (그림 2~5장째는 칸 테두리에 닿아 잘려 있음)
                 case 4: PlayVfx(VAwkMissile, tip, 128f * TK * 1.5f, 153, ang * Mathf.Rad2Deg - 90f, 3); break;   // 포구
                 case 5: PlayVfx(VAwkFrost, at, Mathf.Min(big((float)e.v) * 0.8f, 1.4f * OrthoBase), 118, 0, 3); break;   // 11-27 판독 — 20% 줄이고 화면 높이 70% 까지
                 case 6: PlayVfx(VAwkCluster, at, big((float)e.v), 118, 0, 3); break;
@@ -137,7 +137,7 @@ namespace SalvageRun.Orbit
             awkLzView.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f);
             awkLzView.transform.localScale = new Vector3(xs, ys, 1);
             awkLzTip -= dt;
-            if (awkLzTip <= 0) { awkLzTip = 0.12f; EnsureOrbArt(); if (orbFlash != null) PlaySeq(orbFlash, far, 1.3f * OrthoBase / 6f, 0.14f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 120); }   // 끝 — 각진 네 갈래 섬광
+            if (awkLzTip <= 0) { awkLzTip = 0.12f; EnsureOrbArt(); if (orbFlash != null) { PlaySeq(orbFlash, far, 1.3f * OrthoBase / 6f, 0.14f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 120); PlaySeq(orbFlash, m, 1.1f * OrthoBase / 6f, 0.14f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 90f, 120); } }   // 끝 — 각진 네 갈래 섬광 (11-27 판독: 아래 끝도 일직선으로 잘림 → 포신 끝에도)   // 끝 — 각진 네 갈래 섬광
         }
 
         // ── 🔴 레이저선 충전 — 포구에 충전 그림 (충전 0 → 1 에 맞춰 10장) · 한 장만

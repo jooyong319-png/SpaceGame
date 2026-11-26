@@ -266,13 +266,14 @@ namespace SalvageRun.Orbit
             TraitView(R);                                                           // 🪐 행성 특성 — 대적점 · 돌풍 · 혜성 꼬리
             DrawTurret(!R.over);
             clawWind.enabled = show && R.fuel > 0;
-            holeCore.enabled = holeGlow.enabled = holding; holeRing.enabled = false;         // 범위 고리 없앰 — 도트 블랙홀이 보여 준다
+            bool bhArt = BhDraw(holding, PxToWorld(R.hx, R.hy), (9 + R.packed.Count * 0.5f) / PxPerUnit * 2);   // 🎆 11-27 V3 블랙홀 그림 (있으면 검은 원 · 둥근 보랏빛 · 옛 도트 없이)
+            holeCore.enabled = holeGlow.enabled = holding && !bhArt; holeRing.enabled = false;         // 범위 고리 없앰 — 도트 블랙홀이 보여 준다
             LoadAnims();
             if (animHole != null)
             {   // 🕳 픽셀랩 블랙홀 — 열려 있는 동안 돈다
                 if (holeAnim == null) holeAnim = Make(animHole[0], Vector3.zero, 1f, Color.white, 66);
-                holeAnim.enabled = holding;
-                if (holding)
+                holeAnim.enabled = holding && !bhArt;
+                if (holding && !bhArt)
                 {
                     holeAnim.sprite = animHole[(int)(Time.time * 10) % animHole.Length];
                     holeAnim.transform.position = holeCore.transform.position;

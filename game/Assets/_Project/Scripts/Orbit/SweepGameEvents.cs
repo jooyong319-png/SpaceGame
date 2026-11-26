@@ -273,8 +273,10 @@ namespace SalvageRun.Orbit
                         else RingFx(at, e.k == 1 ? Red : e.k == 2 ? Mag : Orange, 0.45f, (float)e.v * 2 / PxPerUnit);
                         break;
                     case SwEv.Orb: OrbFx(e, at); break;
-                    case SwEv.Awake: AwakeFx(e, at); break;                          // ✨ 11-27 V2 각성 (SweepGameVfxB.cs)                              // ☄ 궤도 포격 — 과녁 · 철갑탄 (SweepGameOrb.cs)
+                    case SwEv.Awake: AwakeFx(e, at); break;
+                    case SwEv.GateFx: GateFx(e, at); break;                          // 🛡 11-27 V3 방어막 · 관문 맞음 (SweepGameVfxC.cs)                          // ✨ 11-27 V2 각성 (SweepGameVfxB.cs)                              // ☄ 궤도 포격 — 과녁 · 철갑탄 (SweepGameOrb.cs)
                     case SwEv.Blast:
+                        if (e.k == 5 && VBhCollapse != null) { OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); shake = Mathf.Max(shake, 0.08f); break; }   // 🕳 블랙홀 터짐 — 그림은 Release 의 붕괴 그림 (vfx_blast 빼고)
                         if (e.k == 3) { if (!OrbShotAt(at)) Fireball(at, Mathf.Min((float)e.v / PxPerUnit, 0.45f) * 1.6f, 99f); OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); break; }   // ☄ 궤도 포격 착탄 — 둥근 고리 없이 폭발 그림 하나 (범위는 팔각 테두리 · 섬광은 ShotImpact)
                         if (!(e.k == 1 && sim.Ship == 6 && VClusSplit != null)) RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);   // 🎆 11-27 분열 그림이 있으면 둥근 고리 없이
                         if (e.k == 2) Fireball(at, (float)e.v / PxPerUnit * 1.6f, 99f);   // 💥 빨간 폭발 — 하나만 (09-27 여러 개로 채우니 너무 요란했다)
@@ -284,11 +286,12 @@ namespace SalvageRun.Orbit
                         shake = Mathf.Max(shake, 0.05f);
                         break;
                     case SwEv.Tier:
-                        OnTier(e.k);
+                        OnTier(e.k); ChainBig(at, e.k);                                   // 🎆 11-27 V3 연쇄 문턱 큰 번쩍
                         break;
                     case SwEv.Crit: PopAt(e.x, e.y, Loc.T("치명타!"), Orange, 16); OrbitSfx.Play("blast", 0.8f, 0.1f); shake = Mathf.Max(shake, 0.1f); break;
                     case SwEv.Collapse: Note(Loc.T("붕괴! ") + (int)e.v + Loc.T("개 흩어짐"), Red); Burst(at, Red, 40, 7f); shake = 0.25f; OrbitSfx.Play("collide", 1f); break;
                     case SwEv.Release:
+                        BhCollapseFx(at, (int)e.v);                                       // 🎆 11-27 V3 블랙홀 붕괴 그림
                         Burst(at, Violet, 12 + (int)Mathf.Min(24, (float)e.v), 6f);
                         shake = Mathf.Max(shake, Mathf.Min(0.3f, 0.08f + (float)e.v * 0.01f));
                         if (e.text != null) Note(e.text, Violet);

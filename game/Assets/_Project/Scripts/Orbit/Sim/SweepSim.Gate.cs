@@ -50,10 +50,13 @@ namespace SalvageRun.Orbit.Sim
         public void DebugBlast(double x, double y) { for (int i = 0; i < 40; i++) DoBlast(x, y, 80); }   // 시험용
         public void DebugKill(Junk d) => Kill(d, 0, 1);                                   // 시험용
         public void DebugStrike(double ax, double ay) { R.ax = ax; R.ay = ay; Strike(); }
+        public void DebugHole(double x, double y) { var r = R; if (r == null || r.holding) return; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = x; r.hy = y; r.shots++; }   // 시험용 — 블랙홀 열기 (OpenHole 과 같음 · 11-27 V3 화면 검사)
+        public void DebugRelease() { if (R != null && R.holding) Release(); }                 // 시험용 — 블랙홀 바로 터뜨리기
         public void DebugFireW(int w, double ax, double ay) { Emit(SwEv.Proc, ax, ay - 26, w, 0); FireAt(w, ax, ay); }                // 시험용 — 보조 무기 한 번 (11-27 궤도 포격 · 화면 검사)   // 시험용 — 조준점에 주 무기 한 발 (c64a2d03 작살선)
         public bool DebugBreakGate() { var g = GateJunk; if (g == null) return false; g.hp = 0; Kill(g, 0, 1); return true; }   // 시험용
         void GateHit(Junk d)
         {   // 칠 때마다 가끔 비싼 파편이 떨어진다 — 관문을 치는 판도 손해만은 아니게
+            Emit(SwEv.GateFx, d.x, d.y, 0, 1);                                     // ✨ 11-27 V3 풀린 관문 맞음 (화면이 간격을 둔다)
             if (Rnd() < 0.25) SpawnFree(Rnd() < 0.75 ? Chip : Rnd() < 0.7 ? Sat : Vault, d.x, d.y, Rnd(-120, 120), Rnd(-90, 90), 2.4);
         }
         void GateBroken(Junk d)

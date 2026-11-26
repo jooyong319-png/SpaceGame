@@ -661,7 +661,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
             if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);                        // 언 것은 두 배
             if (src == 0 && R != null && Ship >= 2 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
-            if (d.sig == GateSig && !GateReady) { if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 — 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
+            if (d.sig == GateSig && !GateReady) { Emit(SwEv.GateFx, d.x, d.y, 0, 0); if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 — 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
             if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 3); if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
             Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
@@ -711,7 +711,7 @@ namespace SalvageRun.Orbit.Sim
 
         void DoBlast(double x, double y, double Rb, bool chainable = true)
         {
-            Emit(SwEv.Blast, x, y, Rb, redBlast ? 2 : 0);                    // k 2 = 빨간 폭발 — 그림 하나로
+            Emit(SwEv.Blast, x, y, Rb, redBlast ? 2 : bhBlast ? 5 : 0);      // k 2 = 빨간 폭발 — 그림 하나로 · 5 = 블랙홀 터짐 (화면은 붕괴 그림이 맡는다 · 11-27 V3)
             var list = R.junk;
             for (int i = 0; i < list.Count; i++)
             {
@@ -725,7 +725,7 @@ namespace SalvageRun.Orbit.Sim
             }
         }
 
-        bool blastW, redBlast; int shatterDepth, redGen;                                // redBlast = 폭발 탱크 · 기폭 장치 (휩쓸린 것 값 ×2)
+        bool blastW, redBlast, bhBlast; int shatterDepth, redGen;                                // redBlast = 폭발 탱크 · 기폭 장치 (휩쓸린 것 값 ×2)
         void Kill(Junk d, int src, double mult)
         {
             if (d.sig == GateSig) { if (!GateReady) { d.hp = d.max; return; } if (d.hp > 0) return; GateBroken(d); }
