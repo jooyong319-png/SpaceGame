@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
@@ -42,11 +42,11 @@ namespace SalvageRun.Orbit
                     case SwEv.Strike:
                     {
                         curW = 0;
+                        if (e.text == "aux") break;
                         if (sim.Ship == SweepSim.HarpoonShip) { HarpoonFx((int)e.v); break; }   // 🚀 작살선 — 욘두 화살 (경로는 sim.HarpoonLog · 11-27)
-                        if (sim.Ship == SweepSim.TeslaShip) { TeslaFx(); break; }                                   // 🚀 전격선
+                        if (sim.Ship == SweepSim.TwinShip) { ShotFrom(); PlayVfx(VBeamHit, at, 0.85f * OrthoBase / 6f, 113); break; }
+                        if (sim.Ship == SweepSim.WaveShip) { ShotFrom(); break; }
                         if (sim.Ship == SweepSim.MissileShip) { if (e.k == 1) MissileLaunchFx(); break; }             // 🚀 미사일선
-                        if (sim.Ship == SweepSim.FrostShip) { if (e.k == 1) OrbitSfx.Play("tick", 0.3f, 0.06f); break; }   // ❄ 냉동선 — 그림은 냉동 빔(Laser) 것을 쓴다
-                        if (sim.Ship == SweepSim.ClusterShip) break;                                                  // 🎆 분열탄선 — 그림은 분열탄(Shell) 것을 쓴다
                         bool spot = e.v <= SweepSim.PickR + 0.1;      // 아직 좁은 빔 — 한 점
                         Beam(at, e.k == 1);
                         if (e.k == 1 && VBeamHit == null) RingFx(at, Amber2, spot ? 0.26f : 0.22f, (float)e.v * 2 / PxPerUnit);   // 🎆 11-27 맞는 자리 그림이 있으면 둥근 고리 없이
@@ -156,7 +156,7 @@ namespace SalvageRun.Orbit
                         if (spot && ice)
                         {   // ❄ 서리 원 — 픽셀랩 얼음 폭발 (0.25초마다 한 번 · 없으면 원 + 서리)
                             LoadAnims();
-                            bool wfz = sim.Ship != SweepSim.FrostShip && LoopFx("frz", VWFrzHit, s1, Mathf.Max(spotR * 2.2f, 0.6f * OrthoBase / 6f), 0.3f, 114);   // 🎆 11-27 V5 보조 냉동 빔 닿는 자리 (냉동선은 V1b 결정)
+                            bool wfz = true && LoopFx("frz", VWFrzHit, s1, Mathf.Max(spotR * 2.2f, 0.6f * OrthoBase / 6f), 0.3f, 114);   // 🎆 11-27 V5 보조 냉동 빔 닿는 자리 (냉동선은 V1b 결정)
                             bool fh = wfz || VFrostHit != null;
                             if (!wfz && Time.time - lastFrost > 0.25f) { lastFrost = Time.time; if (!fh || PlayVfx(VFrostHit, s1, Mathf.Max(spotR * 2f / 0.8f * 0.75f, 0.7f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1, null, false, 0.1f) < 0) FrostFlakes(s1, spotR); }   // 🎆 11-27 V1b 얼음 결정 그림 (포탄이 닿는 0.1초 뒤 · 없으면 눈꽃)
                             if (!fh) {   // ❄ 코드로 그린 얼음 — 고리 + 조각 넷 (09-26 · 픽셀랩 눈꽃은 과했다)
@@ -229,7 +229,7 @@ namespace SalvageRun.Orbit
                         float bend = (Random.value < 0.5f ? -1 : 1) * Random.Range(0.8f, 1.8f);
                         var c1 = (s0 + s1) / 2 + new Vector3(bend, 0, 0); c1.y = Mathf.Max(s0.y, s1.y) + 1.2f;   // 위로 튀어 나갔다가 휘어 떨어진다
                         var mf = OrbitFxArt.Missile;
-                        if (sim.Ship == SweepSim.ClusterShip && VClusShell != null)
+                        if (curW == 6 && VClusShell != null)
                         {   // 🎆 11-27 V1b 분열탄선 — 포탄 그림이 휘어 떨어지고 닿는 자리에 폭발 → 파편 4갈래
                             FlyVfx(VClusShell, s0, c1, s1, 32f * TK * 1.4f, 0.35f);
                             PlayVfx(VClusSplit, s1, 96f * TK * 1.3f, 114, Random.Range(0, 4) * 90f, 1, null, false, 0.35f);
@@ -262,19 +262,19 @@ namespace SalvageRun.Orbit
                     case SwEv.Beam: { var p = Add(square, at, 0.05f, Cyan, 3, 0.16f); p.a = at; p.b = PxToWorld(e.x2, e.y2); DroneGrabFx(p.b); break; }   // 🎆 11-27 V4 드론 집기 · 줄은 네모(둥근 끝 없이)
                     case SwEv.Ring:
                         if (e.k == 4) { if (PlayVfx(VBlast, at, 1.0f * OrthoBase / 6f, 58, 0, 0, null, Random.value < 0.5f) < 0) Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 3, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); break; }   // 🚀 미사일이 닿았다
+                        if (e.k == 6) { WaveRingFx(at, (float)e.v / PxPerUnit); break; }
                         if (e.k == 3)
                         {   // ⚡ 전격선 구체가 터진다 — 파란 고리 · 불똥 · 번개 가시
                             var cy = new Color(0.55f, 0.88f, 1f); float rw = (float)e.v / PxPerUnit;
-                            if (PlayVfx(VTeslaHit, at, Mathf.Max(rw * 3.2f, 2.0f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1) < 0) { RingFx(at, cy, 0.3f, rw * 2); Add(glow, at, rw * 1.6f, new Color(0.6f, 0.9f, 1f, 0.7f), 7, 0.16f); }   // 🎆 11-27 둘레 지짐 · 번개 가지 그림 (없으면 고리 · 빛)
+                            if (PlayVfx(VTeslaHit, at, Mathf.Max(rw * 3.5f, 2.0f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1) < 0) WaveRingFx(at, rw);   // 🎆 11-27 둘레 지짐 · 번개 가지 그림 (없으면 고리 · 빛)
                             Burst(at, cy, 10, 4f);
                             for (int zi = 0; zi < 5; zi++) Zap(at, at + (Vector3)(Random.insideUnitCircle.normalized * rw), cy, 0.12f, 0.15f, 5);
                             OrbitSfx.Play("blast", 0.45f, 0.08f); shake = Mathf.Max(shake, 0.06f);
                             break;
                         }
                         LoadAnims();
-                        if (e.k == 2 && sim.WeaponOwned(7)) Shot(MuzzleOf(7), at, new Color(0.78f, 0.66f, 1f), 0.16f, 0, 0.08f);   // 🧲 보라 구슬이 쏜살같이
-                        if (e.k == 2 && !LoopFx("mag", VWMagPull, at, (float)e.v * 2 / PxPerUnit / 0.85f, 0.5f, 58)) { var mf = OrbitFxArt.Magnet; var mg = Make(mf[0], at, (float)e.v * 2 / 0.75f / PxPerUnit, Color.white, 58); frameFx.Add(new FrameFx { sr = mg, f = mf, fps = 22 }); }   // 🧲 코드로 그린 자석 — 조여드는 고리 둘 (09-26)   // 🧲 픽셀랩 자석 — 조여든다
-                        else RingFx(at, e.k == 1 ? Red : e.k == 2 ? Mag : Orange, 0.45f, (float)e.v * 2 / PxPerUnit);
+                           // 🧲 보라 구슬이 쏜살같이
+                        RingFx(at, e.k == 1 ? Red : Orange, 0.45f, (float)e.v * 2 / PxPerUnit);
                         break;
                     case SwEv.Orb: OrbFx(e, at); break;
                     case SwEv.Awake: AwakeFx(e, at); break;
@@ -282,7 +282,7 @@ namespace SalvageRun.Orbit
                     case SwEv.Blast:
                         if (e.k == 5 && VBhCollapse != null) { OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); shake = Mathf.Max(shake, 0.08f); break; }   // 🕳 블랙홀 터짐 — 그림은 Release 의 붕괴 그림 (vfx_blast 빼고)
                         if (e.k == 3) { if (!OrbShotAt(at)) Fireball(at, Mathf.Min((float)e.v / PxPerUnit, 0.45f) * 1.6f, 99f); OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); break; }   // ☄ 궤도 포격 착탄 — 둥근 고리 없이 폭발 그림 하나 (범위는 팔각 테두리 · 섬광은 ShotImpact)
-                        if (!(e.k == 1 && sim.Ship == SweepSim.ClusterShip && VClusSplit != null)) RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);   // 🎆 11-27 분열 그림이 있으면 둥근 고리 없이
+                        if (!(e.k == 1 && VClusSplit != null)) RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);   // 분열 그림이 있으면 별도 고리 없음
                         if (e.k == 2) Fireball(at, (float)e.v / PxPerUnit * 1.6f, 99f);   // 💥 빨간 폭발 — 하나만 (09-27 여러 개로 채우니 너무 요란했다)
                         else if (e.k == 1) FireFill(at, (float)e.v / PxPerUnit);   // 🎆 분열탄선 포탄 · 파편 — 맞는 범위만큼 (09-27 「범위가 표시보다 크다」)
                         else FireFill(at, (float)e.v / PxPerUnit);                             // 💥 09-27 폭발 그림 = 맞는 범위 (전엔 상한에 막혀 1/3) · 크면 여러 개
@@ -443,7 +443,7 @@ namespace SalvageRun.Orbit
             var red = new Color(1f, 0.42f, 0.34f, 1f); var head = new Color(1f, 0.95f, 0.9f, 1f); var edge = new Color(0f, 0f, 0f, 0.7f);   // 11-27 판독 「지구 위에서 안 보임」 → 밝게 · 검정 바깥선 한 겹
             bool art = VHarpHit != null;
             if (VMuzzle == null && VHarpFire == null) Add(glow, muzzle, 0.7f, new Color(1f, 0.45f, 0.35f, 0.8f), 7, 0.09f);   // 포구 불빛 (🎆 그림이 있으면 ShotFrom 섬광)
-            var fl = sim.R != null && !sim.R.over ? HarpFlightNew(0.5f * OrthoBase / 6f) : null;          // 🎆 날아가는 꼬리 그림
+            var fl = sim.R != null && !sim.R.over ? HarpFlightNew(1.1f * OrthoBase / 6f) : null;          // 🎆 날아가는 꼬리 그림
             float t = 0; const int Steps = 6;
             for (int s = 0; s + 1 < pts.Count; s++)
             {
@@ -459,9 +459,10 @@ namespace SalvageRun.Orbit
                     float u = q / (float)Steps;
                     var cur = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * ctl + u * u * b;
                     float at = t + T * (q - 1) / Steps;
-                    var ol = Add(pixel, (prev + cur) / 2, 0.06f, edge, 8, 0.4f); ol.a = prev; ol.b = cur; ol.size = 0.3f; ol.age = -at; ol.sr.sortingOrder = 39;   // 검정 바깥선
+                    if (fl == null) { var ol = Add(pixel, (prev + cur) / 2, 0.06f, edge, 8, 0.4f); ol.a = prev; ol.b = cur; ol.size = 0.3f; ol.age = -at; ol.sr.sortingOrder = 39;   // 검정 바깥선
                     var tr = Add(pixel, (prev + cur) / 2, 0.06f, red, 8, 0.4f); tr.a = prev; tr.b = cur; tr.size = 0.2f; tr.age = -at; tr.sr.sortingOrder = 41;            // 붉은 꼬리 (그어진 뒤 사라짐)
                     var hd = Add(pixel, prev, 0.05f, head, 9, T / Steps + 0.03f); hd.a = prev; hd.b = cur; hd.size = 0.17f; hd.age = -at; hd.sr.sortingOrder = 42;   // 화살 머리
+                    }
                     if (fl == null) { var hg = Add(glow, cur, 0.42f, new Color(1f, 0.38f, 0.3f, 0.7f), 7, 0.1f); hg.age = -at; }   // 머리 빛 (꼬리 그림이 없을 때만)
                     prev = cur;
                 }
@@ -469,17 +470,31 @@ namespace SalvageRun.Orbit
                 if (!back && s < pts.Count - 2 && hits > 0)
                 {   // 맞힌 자리 — 꿰뚫고 꺾이는 점 (다음 구간 쪽으로 불꽃이 튄다)
                     var nx = pts[s + 2] - b; float rot = Mathf.Atan2(nx.y, nx.x) * Mathf.Rad2Deg - 90f;
-                    if (!art || PlayVfx(VHarpHit, b, 1.8f * OrthoBase / 6f, 114, rot, 1, null, s % 2 == 1, t) < 0)
+                    if (!art || PlayVfx(VHarpBend, b, 1.8f * OrthoBase / 6f, 114, rot, 1, null, s % 2 == 1, t) < 0)
                     {
                         var rg = Add(ring, b, 0.55f, new Color(1f, 0.4f, 0.32f, 0.9f), 5, 0.22f); rg.age = -t;
                         var gl = Add(glow, b, 0.35f, new Color(1f, 0.6f, 0.5f, 0.8f), 7, 0.12f); gl.age = -t;
                     }
                 }
             }
+            if (hits > 0 && pts.Count > 2) PlayVfx(VHarpHit, pts[pts.Count - 2], (harpFrame.Count > 1 ? 2.7f : 1.8f) * OrthoBase / 6f, 118, 0, 2);
             if (hits > 0) { OrbitSfx.Play("whoosh", 0.45f, 0.08f); OrbitSfx.Play("clank", 0.55f, 0.05f); shake = Mathf.Max(shake, 0.03f + 0.01f * Mathf.Min(hits, 5)); }
             else OrbitSfx.Play("whoosh", 0.3f, 0.08f);
         }
 
+        void WaveRingFx(Vector3 at, float r)
+        {
+            if (r <= 0) return;
+            var col = new Color(0.57f, 0.87f, 1f, 0.9f);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI / 4f, b = (i + 1) * Mathf.PI / 4f;
+                var p0 = at + new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r * (float)SweepSim.Tilt, 0);
+                var p1 = at + new Vector3(Mathf.Cos(b) * r, Mathf.Sin(b) * r * (float)SweepSim.Tilt, 0);
+                var line = Add(pixel, p0, 0.04f, col, 8, 0.08f); line.a = p0; line.b = p1; line.size = 0.02f;
+                Add(square, p0, 0.05f, col, 8, 0.12f);
+            }
+        }
         // 🚀 전격선 — 쏠 때 포구 번쩍 (구체는 DrawOrbs 가 매 판 그린다 · 09-27)
         void TeslaFx()
         {

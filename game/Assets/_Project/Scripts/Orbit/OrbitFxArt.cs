@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit
     {
         const int Frames = 9;
         static int N = 48;                                                    // 그리는 판 크기 — 자석은 크게 터지니 128 (48을 늘리면 도트가 네모 덩어리가 됐다)
-        static Sprite[] frost, magnet;
+        static Sprite[] frost;
         static readonly Color32 White = new Color32(255, 255, 255, 255);
 
         // 🔴 플레이를 멈추면 유니티가 만든 그림을 지운다 — 도메인 재로드 없이 다시 플레이하면 static 배열만 남아 「지워진 Sprite」 오류가
@@ -71,7 +71,6 @@ namespace SalvageRun.Orbit
         }
 
         public static Sprite[] Frost => Alive(frost) ? frost : (frost = Make(DrawFrost, 96));
-        public static Sprite[] Magnet => Alive(magnet) ? magnet : (magnet = Make(DrawMagnet, 128));
         static bool Alive(Sprite[] a) { if (a == null) return false; foreach (var s in a) if (s == null) return false; return true; }
 
         static Sprite[] Make(System.Action<Color32[], float> draw, int n)
@@ -132,13 +131,5 @@ namespace SalvageRun.Orbit
             Px(px, cx, cy, White, 1 - k);
         }
 
-        // 🧲 자석 — 얇은 보라 고리 둘이 안쪽으로 조여들고, 끝에 가운데 한 점
-        static void DrawMagnet(Color32[] px, float k)
-        {
-            var c = new Color32(190, 160, 255, 255); float cx = N / 2f, cy = N / 2f, sc = N / 48f;   // 반지름은 판 크기에 맞춰 · 점은 1도트 그대로
-            Ring(px, (18 - k * 14) * sc, c, 1 - k * 0.6f, 1.5f);
-            Ring(px, (12 - k * 10) * sc, c, 0.6f * (1 - k), 2);
-            Px(px, cx, cy, White, k);
-        }
     }
 }

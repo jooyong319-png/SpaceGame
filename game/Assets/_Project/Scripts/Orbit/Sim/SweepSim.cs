@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -31,19 +31,22 @@ namespace SalvageRun.Orbit.Sim
             for (int i = 0; i < CareerCount; i++) { for (int l = 0; l < M.career[i] && l < Careers[i].cost.Length; l++) M.credit += Careers[i].cost[l]; M.career[i] = 0; }   // 옛 경력 → 신용 환불 (09-26)
             if (M.shipsOwned == 0) M.shipsOwned = 1;
             if (M.shipVer < 27) MigrateShips27();
-            if (s == null || s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
+            if (M.shipVer < 28) MigrateShips28();
+            if (s == null || s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
             else S = s;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
             S.layout = 2;
             if ((S.version == 25 || S.version == 26) && S.lv != null && S.lv.Length > FlCut) { var l = new List<int>(S.lv); l.RemoveRange(FlCut, Math.Min(4, l.Count - FlCut)); S.lv = l.ToArray(); }   // 🔴 11-28 판 25 · 26 — 레이저선 전용 칸 넷(fl_a~fl_x) 자리를 지우고 뒤(궤도 포격)를 당긴다
+            if (S.version < 28) MigrateNodes28();
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
             else if (S.lv.Length > NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }
             if (S.version == 23) { int wi = NodeIx["o_wide"]; S.lv[wi] = WideLvFor(1 + 0.1 * Math.Min(6, S.lv[wi])); S.version = 24; }   // 🗺 11-25 판 23 — 궤도 확장 6단계(+10%)를 20단계로 (그 폭 이상 · 맵이 작아지지 않게)
             if (S.version == 24) S.version = 25;
             if (S.version == 25) S.version = 26;                                 // ☄ 11-27 판 26 — 궤도 포격 5칸 (위에서 0단계로 뒤에 붙었다 · 진행 그대로)                                 // 🔫 11-25 판 25 — 배 전용 칸 24 (위에서 0단계로 뒤에 붙었다 · 진행 그대로)
-            if (S.version == 26) S.version = 27;                                 // 🔴 11-28 판 27 — 레이저선 전용 칸 넷을 뺐다 (위에서 당겼다)
+            if (S.version == 26) S.version = 27;
+            if (S.version == 27) S.version = 28;                                 // 11-28 배·보조 무기 개편
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
@@ -57,16 +60,59 @@ namespace SalvageRun.Orbit.Sim
             Preview();
         }
 
-        static int FlCut => NodeIx["w_orb"];                                     // 옛 판 25 · 26 의 레이저선 전용 칸(fl_a) 자리 = 지금 궤도 포격 첫 칸 자리
+        static int FlCut => 141;                                     // 옛 판 25 · 26 의 레이저선 전용 칸(fl_a) 자리
         /// <summary>🔴 11-28 산탄선(옛 1) · 레이저선(옛 7)을 뺐고 남은 배는 값 오르는 순으로 다시 늘어놓았다 — 가진 배 비트 · 타던 배를 새 번호로 옮기고, 지운 배를 가졌으면 그 값(30 · 80)을 신용으로 돌려준다</summary>
         void MigrateShips27()
         {
-            int[] map = { 0, -1, HarpoonShip, TeslaShip, MissileShip, FrostShip, ClusterShip, -1 };   // 옛 번호(0 낡은 · 1 산탄 · 2 작살 · 3 전격 · 4 미사일 · 5 냉동 · 6 분열탄 · 7 레이저) → 새 번호 (-1 = 지운 배)
+            int[] map = { 0, -1, 5, 3, 1, 2, 4, -1 };   // 옛 번호(0 낡은 · 1 산탄 · 2 작살 · 3 전격 · 4 미사일 · 5 냉동 · 6 분열탄 · 7 레이저) → 새 번호 (-1 = 지운 배)
             int old = M.shipsOwned, owned = 1;
             for (int i = 1; i < map.Length; i++) if ((old & (1 << i)) != 0) { if (map[i] > 0) owned |= 1 << map[i]; else M.credit += i == 1 ? 30 : 80; }
             M.shipsOwned = owned;
             M.ship = M.ship >= 0 && M.ship < map.Length && map[M.ship] > 0 ? map[M.ship] : 0;   // 지운 배를 타고 있었으면 낡은 청소선
             M.shipVer = 27;
+        }
+
+        static readonly string[] Old27NodeIds = "c_pow|c_rad|c_spd|c_fuel|c_crit|c_double|c_magnet|c_over|d_n|d_spd|d_reach|d_mag|d_sig|d_grade|d_fix|d_pair|d_fact|b_n|c_find|s_speed|b_pr|b_cap|b_pf|b_br|b_chain|b_pack|o_wide|e_val|e_vault|e_att|e_quest|e_talk|e_tip|e_save|e_guard|e_used|p_moon|p_mars|p_jup|p_sat|p_belt|p_ura|p_nep|p_kui|m_claw|m_crit|m_fuel|m_drone|m_dcount|m_bh|m_val|m_route|w_laser_x|w_chain_x|w_vac_x|w_mine_x|w_frz_x|w_clus_x|w_mag_x|w_rail_x|w_hub|w_laser|w_laser_u|w_laser_a|w_chain|w_chain_u|w_chain_a|e_shop|k_claw|k_drone|k_bh|k_eco|k_route|w_slot2|q_debt|q_meteor|q_sling|q_rock|q_gold|q_lazy|w_vac|w_vac_u|w_vac_a|w_mine|w_mine_u|w_mine_a|w_frz|w_frz_u|w_frz_a|w_clus|w_clus_u|w_clus_a|w_mag|w_mag_u|w_mag_a|w_rail|w_rail_u|w_rail_a|x_claw_arm|x_arm_drone|x_drone_bh|x_bh_eco|x_route_claw|i_claw|i_drone|i_bh|i_eco|i_route|w_laser_e|w_chain_e|w_vac_e|w_mine_e|w_frz_e|w_clus_e|w_mag_e|w_rail_e|v_volley|p_oort|p_helio|p_inter|o_mega|fh_a|fh_b|fh_c|fh_x|ft_a|ft_b|ft_c|ft_x|fm_a|fm_b|fm_c|fm_x|ff_a|ff_b|ff_c|ff_x|fc_a|fc_b|fc_c|fc_x|w_orb|w_orb_u|w_orb_a|w_orb_e|w_orb_x".Split('|');
+        static readonly string[] Removed27Costs = "ft_a:800:1.8:3;ft_b:6000:1.8:3;ft_c:40000:1.8:2;ft_x:300000:1.8:1;ff_a:800:1.8:3;ff_b:6000:1.8:3;ff_c:40000:1.8:2;ff_x:300000:1.8:1;fc_a:800:1.8:3;fc_b:6000:1.8:3;fc_c:40000:1.8:2;fc_x:300000:1.8:1;w_chain_e:27000:4:3;w_chain_x:8000000:1:1;w_frz_e:480000:4:3;w_frz_x:8000000:1:1;w_clus_e:1500000:4:3;w_clus_x:8000000:1:1;w_mag:800000:1:1;w_mag_u:1600000:4:2;w_mag_a:8000000:1:1;w_mag_e:4800000:4:3;w_mag_x:8000000:1:1".Split(';');
+        void MigrateNodes28()
+        {
+            var old = S.lv ?? new int[0];
+            var next = new int[NodeCount];
+            var costs = new Dictionary<string, (double first, double mult)>();
+            foreach (var entry in Removed27Costs)
+            {
+                var p = entry.Split(':');
+                costs[p[0]] = (double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture), double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture));
+            }
+            int n = Math.Min(old.Length, Old27NodeIds.Length);
+            for (int i = 0; i < n; i++)
+            {
+                string id = Old27NodeIds[i];
+                if (costs.TryGetValue(id, out var cost))
+                {
+                    for (int level = 0; level < old[i]; level++)
+                        S.cash += Math.Ceiling(CostMul * ZoneCostK[Math.Min(ZoneOpen, ZoneCostK.Length - 1)] * cost.first * Math.Pow(cost.mult, level));
+                }
+                else if (NodeIx.TryGetValue(id, out int ni)) next[ni] = old[i];
+            }
+            int[] weaponMap = { 0, 1, 2, 3, 4, 5, 6, 0, 7, 8 };
+            S.weapon = S.weapon >= 0 && S.weapon < weaponMap.Length ? weaponMap[S.weapon] : 0;
+            S.weapon2 = S.weapon2 >= 0 && S.weapon2 < weaponMap.Length ? (S.weapon2 == 7 ? -1 : weaponMap[S.weapon2]) : -1;
+            S.lv = next;
+        }
+        void MigrateShips28()
+        {
+            int[] map = { 0, MissileShip, -1, -1, -1, HarpoonShip };
+            int[] refund = { 0, 0, 70, 85, 100, 0 };
+            int old = M.shipsOwned, owned = 1;
+            for (int i = 1; i < map.Length; i++) if ((old & (1 << i)) != 0)
+            {
+                if (map[i] > 0) owned |= 1 << map[i];
+                else M.credit += refund[i];
+            }
+            M.shipsOwned = owned;
+            M.ship = M.ship >= 0 && M.ship < map.Length && map[M.ship] > 0 ? map[M.ship] : 0;
+            M.shipVer = 28;
         }
 
         double Rnd() => rng.NextDouble();
@@ -82,22 +128,22 @@ namespace SalvageRun.Orbit.Sim
         public bool BombsOn => Lv("b_n") > 0;
         public bool WeaponOwned(int w) => w == 0 || (w < WeaponNode.Length && Lv(WeaponNode[w]) > 0);
         public int Weapon => 0;                                                // 🔫 늘 기본 공격 (09-24 사장님 「기본 공격에 효과가 붙는 방식 · % 확률로」). S.weapon 은 옛 저장용
-        public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.08, 0.08, 0.06, 0.05, 0.04, 0.05 };   // ☄ 9 궤도 포격 0.05 임시값
+        public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.08, 0.08, 0.06, 0.04, 0.05 };   // ☄ 9 궤도 포격 0.05 임시값
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
-        static readonly string[] ProcUp = { null, "w_laser_u", "w_chain_u", "w_vac_u", "w_mine_u", "w_frz_u", "w_clus_u", "w_mag_u", "w_rail_u", "w_orb_u" };
-        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1);
-        void FireW(int w) { wMul = w > 0 && Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = WCat(w); Fire(w); dmgCat = sv; wMul = 1; }
-        // 📊 피해를 준 곳 — 0 주 무기 · 1~8 무기고(레이저 · 번개 · 진공 · 기뢰 · 냉동 · 분열탄 · 자석 · 레일건) · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성 (09-27 사장님 「출동 결과에 무기별 피해 원그래프」)
-        public const int DmgCatN = 14;   // ☄ 11-27 13 = 궤도 포격 (9번째 보조 무기 · 9~12 는 이미 드론 · 폭발 · 블랙홀 · 행성 특성)
-        public const int OrbCat = 13;
-        static int WCat(int w) => w == 9 ? OrbCat : w;
-        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("레이저"), Loc.T("번개"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성"), Loc.T("궤도 포격") };
+        static readonly string[] ProcUp = { null, "w_laser_u", "w_chain_u", "w_vac_u", "w_mine_u", "w_frz_u", "w_clus_u", "w_rail_u", "w_orb_u" };
+        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * ((w == 2 || w == 5 || w == 6) ? 1 : Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1);
+        void FireW(int w) { wMul = w > 0 && w != 2 && w != 5 && w != 6 && Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = WCat(w); Fire(w); dmgCat = sv; wMul = 1; }
+        // 피해 집계 — 0 주포 · 1~8 보조 무기 · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성
+        public const int DmgCatN = 13;   // ☄ 11-27 13 = 궤도 포격 (9번째 보조 무기 · 9~12 는 이미 드론 · 폭발 · 블랙홀 · 행성 특성)
+        public const int OrbCat = 12;
+        static int WCat(int w) => w == 8 ? OrbCat : w;
+        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("레이저"), Loc.T("번개"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
         int dmgCat = -1;                                                         // 지금 피해를 주는 곳 (-1 = src 로 정한다)
         public static readonly double[] DbgCat = new double[DmgCatN];           // 봇 진단 — 모든 판 합
         void Tally(double amt, int src)
         {
             if (amt <= 0 || R == null) return;
-            int c = dmgCat >= 0 ? dmgCat : src == 1 ? 9 : src == 2 ? 10 : 0;
+            int c = dmgCat >= 0 ? dmgCat : src == 1 ? 8 : src == 2 ? 9 : 0;
             R.dmgBy[c] += amt; DbgCat[c] += amt;
         }
         public int OwnedWeapons { get { int n = 0; for (int w = 1; w < ProcBase.Length; w++) if (WeaponOwned(w)) n++; return n; } }
@@ -158,7 +204,7 @@ namespace SalvageRun.Orbit.Sim
                 // 🎯 포대마다 다른 목표 (09-24 사장님 전탄 B안) — 조준점 둘레의 다른 쓰레기를 골라 친다
                 if (!PickNear(r.ax, r.ay, 170 * RadK, out double tx, out double ty)) { tx = r.ax; ty = r.ay; }
                 Emit(SwEv.Proc, tx, ty - 26, w, 0);                                   // 먼저 알린다 — 화면이 그 무기 포대에서 쏘게
-                if (w == 1 || w == 3 || w == 5) { r.chan[w] = 0.7; r.chanNext[w] = 0; r.chanX[w] = tx; r.chanY[w] = ty; }   // 레이저 · 청소기 · 냉동 = 0.7초 동안 이어서
+                if (w == 1 || w == 3) { r.chan[w] = 0.7; r.chanNext[w] = 0; r.chanX[w] = tx; r.chanY[w] = ty; }   // 레이저 · 청소기 · 냉동 = 0.7초 동안 이어서
                 else FireAt(w, tx, ty);
             }
         }
@@ -174,7 +220,7 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * (1 + 0.2 * Cr(0)) * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
-        public double Gap => Ship == TeslaShip ? TeslaGap : Ship == MissileShip ? MissileGap : Ship == FrostShip ? FrostGap : Ship == ClusterShip ? ClusGap : 0.5;                        // 🚀 레일건선은 느리게 (09-27)                                              // 연사 속도는 없앴다 — 수동 공격 (09-26). 빔 증폭(c_spd)은 화력으로
+        public double Gap => Ship == TwinShip ? TwinGap / (1 + 0.15 * FLv('b')) : Ship == MissileShip ? MissileGap : Ship == WaveShip ? WaveGap : Ship == HarpoonShip ? 0.4 : 0.5;   // 임시값
         public double ClawR => (Lv("c_rad") > 0 ? (20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) * RadK;   // 🗺 11-13 맵이 넓어지면 RadK 배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
         public bool AutoClaw => true;        // 🔴 자동이 기본 (사장님 09-23: "클릭은 빼자 오토는 기본으로")
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리

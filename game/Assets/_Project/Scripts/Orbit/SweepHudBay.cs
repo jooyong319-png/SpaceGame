@@ -352,7 +352,7 @@ namespace SalvageRun.Orbit
                 if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
                 if (!isRoot && SweepSim.KeyNodes.Contains(n.id) && !sil) { float kp = sim.S.keys > 0 && next ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3 + k) : 0.3f; GUI.color = new Color(0.71f, 0.61f, 1f, owned ? 0.9f : 0.35f + 0.3f * kp); Frame(new Rect(r.x - 3 * zz, r.y - 3 * zz, r.width + 6 * zz, r.height + 6 * zz), GUI.color, 1.5f); GUI.color = Color.white; }   // 열쇠 칸 — 보라 테 · 열쇠가 있을 때만 깜빡
-                if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.Weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
+                if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.S.weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
                 if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.yMax - 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
                 if (showCost && (next && !lockedTile || inf && owned))
                     costLbls.Add((new Vector2(pc.x, r.yMax), (inf && owned ? "∞" + sim.S.lv[t.stat] + " · " : "") + KNum.Short(sim.TileCost(t.stat)), can ? new Color(1f, 0.87f, 0.58f) : new Color(0.5f, 0.56f, 0.64f)));   // 값은 칸 아래에 바로
@@ -360,7 +360,9 @@ namespace SalvageRun.Orbit
                 if (inArea && r.Contains(ev.mousePosition)) hover = k;
                 tileScr[k] = r;                                                 // 💬 마우스 오버 설명 창 자리
                 if (testBuyFxK == k && Event.current.type == EventType.Repaint) { testBuyFxK = -1; BuyAnim(k, "-1.2K"); }
-                bool clicked = !isRoot && (next || inf && owned) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
+                bool equipNode = owned && (n.id == "w_chain" || n.id == "w_frz" || n.id == "w_clus");
+                bool clicked = !isRoot && (next || inf && owned || equipNode) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
+                if (clicked && equipNode) { sim.Equip(System.Array.IndexOf(SweepSim.WeaponNode, n.id)); panelK = k; continue; }
                 if (clicked && ns == NodeSt.Can)
                 {
                     int times = shift ? 5 : 1; double cash0 = sim.S.cash;
@@ -678,9 +680,9 @@ namespace SalvageRun.Orbit
                 case "c_spd": return Loc.T("화력 +") + 8 * l + "%";
                 case "w_hub": return l > 0 ? Loc.T("무기 효과 열림") : Loc.T("잠김");
                 case "w_laser": case "w_chain": return l > 0 ? Loc.T("발동 ") + Mathf.RoundToInt((float)sim.ProcChance(System.Array.IndexOf(SweepSim.WeaponNode, id)) * 100) + "%" : Loc.T("잠김");
-                case "w_laser_e": case "w_chain_e": case "w_vac_e": case "w_mine_e": case "w_frz_e": case "w_clus_e": case "w_mag_e": case "w_rail_e": case "w_orb_e": return l > 0 ? Loc.T("특화 ") + l + Loc.T("단계") : Loc.T("없음");   // ◇ 무기 특화
+                case "w_laser_e": case "w_vac_e": case "w_mine_e": case "w_rail_e": case "w_orb_e": return l > 0 ? Loc.T("특화 ") + l + Loc.T("단계") : Loc.T("없음");   // ◇ 무기 특화
                 case "w_laser_u": return new[] { Loc.T("없음"), Loc.T("굵기 +50%"), Loc.T("굵기 +50% · 열 축적") }[Mathf.Min(2, l)];
-                case "w_chain_u": return new[] { Loc.T("없음"), Loc.T("7번 튐"), Loc.T("7번 · 튈수록 ×1.2") }[Mathf.Min(2, l)];
+                case "w_chain_u": return Loc.T("강화 ") + l + Loc.T("단계");
                 case "w_laser_a": case "w_chain_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
                 case "e_shop": return l > 0 ? Loc.T("부품 가게 열림") : Loc.T("잠김");
                 case "x_claw_arm": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
@@ -700,14 +702,11 @@ namespace SalvageRun.Orbit
                 case "w_mine_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
                 case "w_mine_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
                 case "w_frz": return l > 0 ? Loc.T("발동 ") + Mathf.RoundToInt((float)sim.ProcChance(System.Array.IndexOf(SweepSim.WeaponNode, id)) * 100) + "%" : Loc.T("잠김");
-                case "w_frz_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
+                case "w_frz_u": return Loc.T("강화 ") + l + Loc.T("단계");
                 case "w_frz_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
                 case "w_clus": return l > 0 ? Loc.T("발동 ") + Mathf.RoundToInt((float)sim.ProcChance(System.Array.IndexOf(SweepSim.WeaponNode, id)) * 100) + "%" : Loc.T("잠김");
-                case "w_clus_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
+                case "w_clus_u": return Loc.T("강화 ") + l + Loc.T("단계");
                 case "w_clus_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
-                case "w_mag": return l > 0 ? Loc.T("발동 ") + Mathf.RoundToInt((float)sim.ProcChance(System.Array.IndexOf(SweepSim.WeaponNode, id)) * 100) + "%" : Loc.T("잠김");
-                case "w_mag_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
-                case "w_mag_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");
                 case "w_rail": return l > 0 ? Loc.T("발동 ") + Mathf.RoundToInt((float)sim.ProcChance(System.Array.IndexOf(SweepSim.WeaponNode, id)) * 100) + "%" : Loc.T("잠김");
                 case "w_rail_u": return new[] { Loc.T("없음"), Loc.T("1단계"), Loc.T("2단계") }[Mathf.Min(2, l)];
                 case "w_rail_a": return l > 0 ? Loc.T("각성!") : Loc.T("잠김");

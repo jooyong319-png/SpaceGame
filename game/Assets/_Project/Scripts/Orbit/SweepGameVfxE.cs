@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
@@ -13,7 +13,7 @@ namespace SalvageRun.Orbit
         static VfxSheet WFire(int w, out float wMock)
         {
             wMock = 48;
-            switch (w) { case 1: return VW("laser_fire"); case 2: return VW("bolt_fire"); case 3: return VW("vac_fire"); case 5: return VW("frz_fire"); case 6: return VW("clus_fire"); case 7: return VW("mag_fire"); case 8: wMock = 64; return VW("rail_fire"); }
+            switch (w) { case 1: return VW("laser_fire"); case 2: return VW("bolt_fire"); case 3: return VW("vac_fire"); case 5: return VW("frz_fire"); case 6: return VW("clus_fire"); case 7: wMock = 64; return VW("rail_fire"); }
             return null;
         }
         static VfxSheet VWLaserHit => VW("laser_hit", true);
@@ -21,13 +21,12 @@ namespace SalvageRun.Orbit
         static VfxSheet VWVacPull => VW("vac_pull", true);
         static VfxSheet VWMineArm => VW("mine_arm", true);
         static VfxSheet VWFrzHit => VW("frz_hit", true);
-        static VfxSheet VWMagPull => VW("mag_pull", true);
         static VfxSheet VWRailLine => VW("rail_line");
         public float TestV5At = -1;
         /// <summary>🎆 11-27 V6 — HUD(IMGUI) 재생기용 시트 칸 (json 칸 좌표대로 · 없으면 null)</summary>
         public static Sprite[] UiFrames(string n) { var s = Sheet(n, 14); return s != null ? s.f : null; }
 
-        // ── 이어지는 반복 그림 (레이저 · 냉동 빔 닿는 자리 · 진공 · 자석 끄는 동안) — 이름마다 하나 · 다시 부르면 자리 옮기고 늘림 · 따로 8개
+        // 이어지는 반복 그림 — 이름마다 하나씩 위치를 갱신한다
         class TLoop { public SpriteRenderer sr; public VfxSheet s; public Vector3 at; public float t, until, size, rot, sy = -1; }
         readonly Dictionary<string, TLoop> tLoops = new Dictionary<string, TLoop>();
         /// <summary>그렸으면 true</summary>

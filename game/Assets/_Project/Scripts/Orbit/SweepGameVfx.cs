@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
@@ -54,16 +54,17 @@ namespace SalvageRun.Orbit
         static VfxSheet VBeamFire => Sheet("vfx_beam_fire", 14);
         static VfxSheet VBeamHit => Sheet("vfx_beam_hit", 14, true);
         static VfxSheet VHarpFire => Sheet("vfx_harpoon_fire", 14);
-        static VfxSheet VHarpTrail => Sheet("vfx_harpoon_trail", 14, true);
-        static VfxSheet VHarpHit => Sheet("vfx_harpoon_hit", 14);
-        static VfxSheet VTeslaFire => Sheet("vfx_tesla_fire", 14);
-        static VfxSheet VTeslaOrb => Sheet("vfx_tesla_orb", 14, true);
-        static VfxSheet VTeslaHit => Sheet("vfx_tesla_hit", 14);
+        static VfxSheet VHarpTrail => Sheet("vfx_harpoon2_trail", 14, true);
+        static VfxSheet VHarpHit => Sheet("vfx_harpoon2_hit", 14);
+        static VfxSheet VHarpBend => Sheet("vfx_harpoon2_bend", 14);
+        static VfxSheet VTeslaOrb => Sheet("vfx_tesla2_orb", 14, true);
+        static VfxSheet VTeslaHit => Sheet("vfx_tesla2_burst", 14);
+        static VfxSheet VTeslaZap => Sheet("vfx_tesla2_zap", 14);
         /// <summary>주포 포구 그림 — 배마다 (낡은 청소선 · 작살선 · 전격선) · 나머지는 공용 섬광 · 칸 폭은 시안 px (섬광 56칸 = 60px 와 같은 밀도 · 11-27 판독: 빔 충전은 점 하나로 작아 60 → 96)</summary>
         VfxSheet MainFire(out float wMock)
         {
             VfxSheet s = null; wMock = 60;
-            switch (sim.Ship) { case 0: s = VBeamFire; wMock = 96; break; case SweepSim.HarpoonShip: s = VHarpFire; wMock = 68; break; case SweepSim.TeslaShip: s = VTeslaFire; wMock = 68; break; }
+            switch (sim.Ship) { case 0: s = VBeamFire; wMock = 96; break; case SweepSim.HarpoonShip: s = VHarpFire; wMock = 68; break; }
             if (s == null) { s = MainFireB(sim.Ship, out float wb); if (s != null) wMock = wb; }   // 🎆 11-27 V1b 미사일 · 냉동 · 분열탄 (SweepGameVfxB.cs)
             if (s == null) { s = VMuzzle; wMock = 60; }
             return s;
@@ -100,6 +101,16 @@ namespace SalvageRun.Orbit
             if (vfxLive.Count > VfxPeak) VfxPeak = vfxLive.Count;
             if (TestVfxLog != null && Camera.main != null) { var q = Camera.main.WorldToScreenPoint(at); q.z = Time.time; TestVfxLog.Add(q); if (TestVfxLog.Count > 600) TestVfxLog.RemoveRange(0, 300); }   // 에디터 GIF 촬영용 — 띄운 자리
             return 1;
+        }
+        bool ZapSheet(Vector3 a, Vector3 b)
+        {
+            var sheet = VTeslaZap; if (sheet == null) return false;
+            var d = b - a; if (d.sqrMagnitude < 0.0001f) return false;
+            float rot = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 90f;
+            if (PlayVfx(sheet, a, 0.45f * OrthoBase / 6f, 119, rot, 2) <= 0) return false;
+            var sr = vfxLive[vfxLive.Count - 1].sr;
+            sr.transform.localScale = new Vector3(0.45f * OrthoBase / 6f / Mathf.Max(0.001f, sheet.cellW), d.magnitude / Mathf.Max(0.001f, sheet.f[0].bounds.size.y), 1);
+            return true;
         }
         void UpdateVfx(float dt)
         {

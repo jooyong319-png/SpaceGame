@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
@@ -64,8 +64,8 @@ namespace SalvageRun.Orbit
         }
         static Sprite hullSpr, turClawSpr, dronePx;
         static int turClawShip = -1;
-        static readonly Sprite[] shipTur = new Sprite[6]; static readonly bool[] shipTurTried = new bool[6];
-        static readonly string[] ShipTurName = { "claw", "missile", "frz", "tesla", "clus", "harpoon" };   // 배 번호 차례 (11-28 산탄선 · 레이저선 뺌 · 값 오르는 순)
+        static readonly Sprite[] shipTur = new Sprite[5]; static readonly bool[] shipTurTried = new bool[5];
+        static readonly string[] ShipTurName = { "claw", "missile", "missile", "tesla", "harpoon" };   // 쌍포선은 미사일, 파동선은 전격 포탑을 쓰는 임시 그림
         static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배 (09-26)
         static readonly Sprite[][] planetFrames = new Sprite[12][]; static readonly bool[] planetTried = new bool[12];
         static Sprite[] PlanetFrames(int pi)
@@ -75,7 +75,7 @@ namespace SalvageRun.Orbit
             return planetFrames[pi];
         }
         // 🎞 픽셀랩 애니메이션 (09-24) — 폭발 9장 · 소용돌이 9장 · 블랙홀 6장(튀는 3장 뺌)
-        static Sprite[] animExplode, animVortex, animHole, animFrost, animBurn, animMag;   // 서리 · 태우는 점 · 자석 (09-24 「공격 원 모양 다듬기」)
+        static Sprite[] animExplode, animVortex, animHole, animFrost, animBurn;
         static Sprite[] LoadAnim(string n, int[] idx) { var a = new Sprite[idx.Length]; for (int i = 0; i < idx.Length; i++) a[i] = Resources.Load<Sprite>("anim/" + n + "_" + idx[i]); return a[0] != null ? a : null; }
         void LoadAnims()
         {
@@ -85,7 +85,6 @@ namespace SalvageRun.Orbit
             animHole = LoadAnim("blackhole", new[] { 0, 1, 2, 6, 7, 8 });
             animFrost = LoadAnim("frost", new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 });
             animBurn = LoadAnim("burn", new[] { 0, 1, 2, 3, 4, 5, 6, 7 });
-            animMag = LoadAnim("magnet", new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 });
         }
         class FrameFx { public SpriteRenderer sr; public Sprite[] f; public float t, fps; }
         // 🪐 행성 특성 화면 (09-26) — 대적점(붉은 점선 소용돌이) · 돌풍(바람 줄기) · 혜성 꼬리
@@ -137,6 +136,7 @@ namespace SalvageRun.Orbit
         void Shot(Vector3 a, Vector3 b, Color c, float size, float delay, float dur) { var sr = Make(pixel, a, size, c, 63); sr.enabled = false; missiles.Add(new Missile { sr = sr, p0 = a, p1 = (a + b) / 2, p2 = b, delay = delay, dur = dur, small = true, noSmoke = true }); }
         void DrawBolt(LateBolt b)
         {
+            if (ZapSheet(b.p0, b.p1)) return;
             WBoltHit(b.p1);                                                          // 🎆 11-27 V5 튄 자리 번개 가지
             var mid = (b.p0 + b.p1) / 2 + (Vector3)(Random.insideUnitCircle * 0.25f);
             foreach (var seg in new[] { (b.p0, mid), (mid, b.p1) })
@@ -275,7 +275,7 @@ namespace SalvageRun.Orbit
             if (TipOf(turFire, out var tp, out _)) p = tp;                          // 🎆 11-27 탄도 그린 포신 끝에서 나간다 (섬광과 같은 자리)
             return p;
         }
-        public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => new Color(0.77f, 0.61f, 1f), 8 => Color.white, 9 => new Color(1f, 0.62f, 0.32f), _ => new Color(1f, 0.76f, 0.35f) };
+        public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => Color.white, 8 => new Color(1f, 0.62f, 0.32f), _ => new Color(1f, 0.76f, 0.35f) };
         void DrawTurret(bool on)
         {
             turN = 0;
@@ -356,7 +356,7 @@ namespace SalvageRun.Orbit
         static Sprite consoleSpr, mountSpr; static bool consoleTried;
         int curW;                                                                     // 지금 쏘는 무기 — 발동 신호가 먼저 와서 효과가 그 포대에서 나간다
         readonly Vector3[] wTgt = new Vector3[10]; readonly float[] wRec = new float[10];
-        static readonly float[] WSlot = { -70, 70, -140, 140, -210, -280, -350, -420, -490 };   // 11-27 9번째 궤도 포격 — 왼쪽 끝 한 칸 더   // 96 간격이면 무기 8개 중 셋이 화면 왼쪽 밖 · 오른쪽 액정 뒤였다 (09-26 사장님 「무기들이 다 안 보여」) — 왼쪽 여섯 · 오른쪽 둘, 액정 앞까지
+        static readonly float[] WSlot = { -70, 70, -140, 140, -210, -280, -350, -420 };   // 11-27 9번째 궤도 포격 — 왼쪽 끝 한 칸 더   // 96 간격이면 무기 8개 중 셋이 화면 왼쪽 밖 · 오른쪽 액정 뒤였다 (09-26 사장님 「무기들이 다 안 보여」) — 왼쪽 여섯 · 오른쪽 둘, 액정 앞까지
         Vector3 WTurretPos(int w)
         {
             int k = 0; for (int i = 1; i < w; i++) if (sim.WeaponOwned(i)) k++;

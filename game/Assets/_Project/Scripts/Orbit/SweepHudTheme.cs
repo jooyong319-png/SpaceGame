@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit
 
         static readonly ShipTheme[] Themes =
         {
-            new ShipTheme   // 낡은 청소선 — 녹슨 공업 (지금 그대로)
+            new ShipTheme   // 낡은 청소선
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(42, 59, 82, 255), edge = new Color32(59, 81, 112, 255),
                 deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
@@ -31,16 +31,7 @@ namespace SalvageRun.Orbit
                 btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.95f, 0.76f, 0.31f), deco = 0,
             },
-            new ShipTheme   // 미사일선 — 회색 창틀에 붉은 화살 무늬 · 장난감 로켓 키링
-            {
-                bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(52, 56, 64, 255), edge = new Color32(220, 70, 60, 255),
-                deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
-                rivet = new Color(0.2f, 0.27f, 0.36f), plateCol = new Color(0.075f, 0.11f, 0.16f), bezel = new Color(0.15f, 0.21f, 0.29f), screen = new Color(0.03f, 0.05f, 0.075f),
-                room = new Color(0.035f, 0.045f, 0.065f), scan = new Color(1f, 0.76f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
-                accent = new Color(1f, 0.42f, 0.4f), deco = 4, rimW = 12, charm = "charm_4",
-            },
-            new ShipTheme   // 냉동선 — 성에 낀 하늘색 창틀 · 눈송이 키링 (09-27)
+            new ShipTheme   // 쌍포선 · 임시 조종실 그림
             {
                 bg = new Color32(7, 12, 19, 255), plate = new Color32(12, 21, 31, 255), rim = new Color32(78, 120, 150, 255), edge = new Color32(190, 235, 255, 255),
                 deskTop = new Color32(18, 30, 44, 255), deskBot = new Color32(10, 17, 27, 255),
@@ -49,7 +40,16 @@ namespace SalvageRun.Orbit
                 btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.56f, 0.85f, 1f), deco = 5, rimW = 12, charm = "charm_5",
             },
-            new ShipTheme   // 레일건선 — 남색 창틀에 하늘색 선 · 군번줄
+            new ShipTheme   // 미사일선
+            {
+                bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(52, 56, 64, 255), edge = new Color32(220, 70, 60, 255),
+                deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
+                rivet = new Color(0.2f, 0.27f, 0.36f), plateCol = new Color(0.075f, 0.11f, 0.16f), bezel = new Color(0.15f, 0.21f, 0.29f), screen = new Color(0.03f, 0.05f, 0.075f),
+                room = new Color(0.035f, 0.045f, 0.065f), scan = new Color(1f, 0.76f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
+                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
+                accent = new Color(1f, 0.42f, 0.4f), deco = 4, rimW = 12, charm = "charm_4",
+            },
+            new ShipTheme   // 파동선 · 임시 조종실 그림
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(22, 36, 74, 255), edge = new Color32(90, 200, 255, 255),
                 deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),
@@ -58,16 +58,7 @@ namespace SalvageRun.Orbit
                 btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.35f, 0.78f, 1f), deco = 3, rimW = 12, charm = "charm_3",
             },
-            new ShipTheme   // 분열탄선 — 올리브 창틀에 주황 띠 · 꼬마 폭탄 키링 (09-27)
-            {
-                bg = new Color32(9, 11, 10, 255), plate = new Color32(18, 22, 16, 255), rim = new Color32(72, 80, 44, 255), edge = new Color32(240, 130, 50, 255),
-                deskTop = new Color32(26, 31, 22, 255), deskBot = new Color32(15, 18, 13, 255),
-                rivet = new Color(0.3f, 0.33f, 0.22f), plateCol = new Color(0.1f, 0.12f, 0.08f), bezel = new Color(0.22f, 0.25f, 0.16f), screen = new Color(0.04f, 0.05f, 0.035f),
-                room = new Color(0.045f, 0.05f, 0.04f), scan = new Color(1f, 0.7f, 0.35f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
-                accent = new Color(1f, 0.6f, 0.25f), deco = 6, rimW = 13, charm = "charm_6",
-            },
-            new ShipTheme   // 작살선 — 밧줄 감은 창틀 · 고래 이빨 장식
+            new ShipTheme   // 작살선
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(96, 70, 40, 255), edge = new Color32(60, 150, 140, 255),
                 deskTop = new Color32(18, 28, 41, 255), deskBot = new Color32(10, 16, 25, 255),

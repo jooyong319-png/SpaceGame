@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -236,9 +236,8 @@ namespace SalvageRun.Orbit.Sim
             if (r.holding) Pull(dt);
             if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
             Mines(dt);
-            if (r.magHole > 0) { r.magHole -= dt; if (r.magHole <= 0 && !r.holding && r.fuel > 0) { r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.magX; r.hy = r.magY; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 1); } }   // 자석 각성 — 모인 자리에 블랙홀                           // 블랙홀이 열려 있어도 빔은 계속
             Drones(dt);
-            if (r.orbs.Count > 0) OrbTick(dt);                                  // ⚡ 전격선
+            if (r.orbs.Count > 0) OrbTick(dt); if (r.waves.Count > 0) WaveTick(dt); if (r.twinAwk > 0) r.twinAwk -= dt;
             if (r.missiles.Count > 0) MissileTick(dt);                          // 🚀 미사일선
 
             // 💥 연쇄
@@ -248,7 +247,7 @@ namespace SalvageRun.Orbit.Sim
                 var p = r.pend[i];
                 if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
-                if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }        // 🎆 분열탄선 포탄 · 파편
+                if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }        // 보조 분열탄 포탄 · 파편
                 blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; DoBlast(p.x, p.y, p.R * BlastK); dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;

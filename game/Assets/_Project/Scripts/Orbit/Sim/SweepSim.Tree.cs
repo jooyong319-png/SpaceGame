@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit.Sim
         // 🔴 칸 = 한 번 사기 (사장님 09-23: "한 칸에 1/3 이런식 말고 무조건 다음칸으로 넘어가지는 방식")
         //    레벨이 여럿인 칸은 많아야 셋으로 나눈다 — 한 칸이 여러 레벨을 한꺼번에 올리고, 가격은 그 레벨들 값을 합친 것
         public static bool Infinite(int i) => false;                     // ∞ 무한 칸은 없앴다 — 5단계 일반 칸 (09-26)
-        public static int Tiles(int i) => Infinite(i) ? 1 : Math.Min(Nodes[i].max, 5);
+        public static int Tiles(int i) => Infinite(i) || Nodes[i].id == "w_chain_u" || Nodes[i].id == "w_frz_u" || Nodes[i].id == "w_clus_u" ? 1 : Math.Min(Nodes[i].max, 5);
         /// <summary>j번째 칸을 사면 되는 레벨 — 앞 칸은 작게(1레벨), 뒤로 갈수록 크게. 12레벨이면 1 · 3 · 5 · 8 · 12</summary>
         public static int TileLv(int i, int j)
         {
@@ -78,7 +78,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
-        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "o_mega", 9 }, { "fh_x", 4 }, { "ft_x", 4 }, { "fm_x", 4 }, { "ff_x", 4 }, { "fc_x", 4 } };   // 🗺 11-13 광역 궤도는 행성 순위 9 부터 (값과 상관없이) · 🔫 배 전용 각성은 목성 (a4a9fe48 원본)
+        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "o_mega", 9 }, { "tw_x", 4 }, { "fm_x", 4 }, { "wv_x", 4 }, { "fh_x", 4 } };   // 배 전용 각성은 목성, 광역 궤도는 오르트부터
         public static int[] Zone
         {
             get
