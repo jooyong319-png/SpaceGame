@@ -24,21 +24,21 @@ namespace SalvageRun.Orbit
             Loc.T("…완납 확인했습니다. 그동안 고생하셨습니다, 대표님."),
         };
         static Texture2D radioTex;
-        string radioLine; float radioT; bool radioPending;
+        string radioLine, radioWrapSrc, radioWrap; float radioT; bool radioPending;
 
         public void Radio(string line) { radioLine = line; radioPending = true; }
         public void RadioPaid(int paid)
         {   // 💬 청구서를 갚으면 한 줄 무전 대신 대화 장면 — 조종실로 돌아오면 뜬다 (SweepHudDialogue.cs)
-            if (paid > 0 && Scenes.ContainsKey("b" + paid)) { dlgPend = "b" + paid; dlgPendT = 1.2f; return; }
+            if (paid > 0 && Scenes.ContainsKey("b" + paid)) { if (dlgPend != null && !dlgQueue.Contains(dlgPend)) dlgQueue.Add(dlgPend); dlgPend = "b" + paid; dlgPendT = 1.2f; if (flow == 2) dlgWindow = true; return; }   // 조종실에서 갚았으면 바로 · 앞 대사가 안 끝났으면 줄 세운다 (덮어써 사라졌다 · 10-31)
             Radio(RadioLines[Mathf.Clamp(paid, 0, RadioLines.Length - 1)]);
         }
         public void RadioOverdue(int bill) => Radio(bill < 5 ? Loc.T("기한 지났다? 납부든 대출이든 오늘 정해.") : Loc.T("기한이 지났습니다. 창구는 열려 있어요, 대표님."));
-        public void RadioBankrupt() => Radio(Loc.T("…파산 접수했어. 다음 회사도 우리가 빌려줄게. 그게 우리 일이니까."));
+        public void RadioBankrupt() { DlgReset(); Radio(Loc.T("…파산 접수했어. 다음 회사도 우리가 빌려줄게. 그게 우리 일이니까.")); }   // 지난 회사에서 밀린 대사 · 연체 독촉이 다음 회사에서 나오지 않게 비우고 (10-31)
         /// <summary>에디터 시험용 — 무전 k 번째 줄을 다 찍힌 채로 (0~12 청구서 · 13 · 14 연체 · 15 파산)</summary>
-        public void TestRadio(int k)
+        public void TestRadio(int k, float hold = 0.6f)
         {
             if (k < RadioLines.Length) Radio(RadioLines[k]); else if (k <= RadioLines.Length + 1) RadioOverdue(k == RadioLines.Length ? 1 : 9); else RadioBankrupt();
-            radioPending = false; radioT = 0.6f;
+            radioPending = false; radioT = hold;
         }
         public int TestRadioCount => RadioLines.Length + 3;
 
@@ -79,6 +79,7 @@ namespace SalvageRun.Orbit
             if (meter != "") Lbl(new Rect(r.x + 76, r.y + 5, r.width - 86, 18), "<size=11><color=#8a93a3>" + meter + "</color></size>", cost);
             string line = CoachLines[coachStep]; int n = Mathf.Clamp(Mathf.FloorToInt(coachAge * 40), 0, line.Length);
             string shown = line.Substring(0, n);
+            if (Event.current.type == EventType.Repaint && n < line.Length && line[n] != ' ') TalkBlip("yoon", 0.1f);   // 💬 글자 찍히는 소리
             int lt = shown.LastIndexOf('<'), gtx = shown.LastIndexOf('>'); if (lt > gtx) shown = shown.Substring(0, lt);   // 찍다 만 태그 조각은 빼고
             if (shown.LastIndexOf("<color") > shown.LastIndexOf("</color>")) shown += "</color>";
             Lbl(new Rect(r.x + 76, r.y + 24, r.width - 86, 44), "<size=13><color=#e8edf3>" + shown + "</color></size>", small);
@@ -88,9 +89,10 @@ namespace SalvageRun.Orbit
         void RadioBox()
         {
             if (!sim.M.flags.Contains("g:yoon0") && sim.S.bill == 0 && flow == 2 && sim.R.over && !lobby) { sim.M.flags.Add("g:yoon0"); DlgStart("pro", true); }   // 첫 인사 — 대화 장면으로
-            if (radioPending && flow == 2 && sim.R.over && !lobby && radioT <= 0) { radioPending = false; radioT = 7f; OrbitSfx.Play("tick", 0.6f, 0.02f, 0f); }
+            if (radioPending && flow == 2 && sim.R.over && !lobby && !sim.M.careerOpen && radioT <= 0) { radioPending = false; radioT = 7f; OrbitSfx.Play("tick", 0.6f, 0.02f, 0f); }
             if (radioT <= 0 || radioLine == null) return;
             if (flow != 2) { radioT = 0; return; }
+            if (sim.M.careerOpen) return;   // 파산 무전이 격납고를 덮지 않게 — 격납고를 닫고 새 조종실에서 (10-21)
             radioT -= Time.unscaledDeltaTime;
             float age = 7f - radioT, a = Mathf.Clamp01(age / 0.25f) * Mathf.Clamp01(radioT / 0.5f);
             if (radioTex == null) radioTex = Resources.Load<Texture2D>("news/yoon");
@@ -104,8 +106,11 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.44f, 0.81f, 0.59f, 0.06f * a); for (float yy = face.y; yy < face.yMax; yy += 3) GUI.DrawTexture(new Rect(face.x, yy, face.width, 1), white);
             GUI.color = new Color(1, 1, 1, a);
             Lbl(new Rect(r.x + 90, r.y + 6, 360, 18), Loc.T("<size=11><color=#ffdf95><b>케슬러 금융 · 윤 대리</b></color>  <color=#5fa37d>● 무전</color></size>"), label);
-            int n = Mathf.Clamp(Mathf.FloorToInt(age * 28), 0, radioLine.Length);           // 타자 치듯
-            Lbl(new Rect(r.x + 90, r.y + 26, 360, 54), "<size=13><color=#e8edf3>" + radioLine.Substring(0, n) + "</color></size>", small);
+            if (radioWrapSrc != radioLine) { radioWrapSrc = radioLine; radioWrap = KWrap(radioLine, 13, 360); }   // 낱말 단위 줄바꿈 — 「대표/님」처럼 낱말 가운데서 끊기지 않게 (줄이 바뀔 때만 다시 잰다)
+            string wl = radioWrap;
+            int n = Mathf.Clamp(Mathf.FloorToInt(age * 28), 0, wl.Length);                   // 타자 치듯
+            if (Event.current.type == EventType.Repaint && n < wl.Length && !char.IsWhiteSpace(wl[n])) TalkBlip("yoon", 0.1f);   // 💬 글자 찍히는 소리
+            Lbl(new Rect(r.x + 90, r.y + 26, 360, 54), "<size=13><color=#e8edf3>" + wl.Substring(0, n) + "</color></size>", small);
             GUI.color = Color.white;
         }
     }
