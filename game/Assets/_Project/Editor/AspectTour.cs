@@ -207,7 +207,7 @@ namespace SalvageRun.EditorTools
                             {
                                 Junk best = null; double bd = double.MaxValue; foreach (var d in r.junk) { if (d.dead) continue; double q = (d.x - 480) * (d.x - 480) + (d.y - 250) * (d.y - 250); if (q < bd) { bd = q; best = d; } }
                                 double tx = best != null ? best.x : 480, ty = best != null ? best.y : 250;
-                                g.sim.DebugFireW(9, tx, ty); orbT0 = r.t;
+                                g.sim.DebugFireW(Array.IndexOf(SweepSim.WeaponNode, "w_orb"), tx, ty); orbT0 = r.t;
                             }
                         }
                         break;
@@ -245,7 +245,7 @@ namespace SalvageRun.EditorTools
                     case 14: if (Wait(3)) { g.hud.flow = 2; si++; if (si >= Sizes.Length) { f = 99001; EditorApplication.ExitPlaymode(); return; } step = 0; } break;
                 }
             }
-            catch (Exception e) { Debug.LogWarning("[비율 검사] " + e.Message); f = 99001; EditorApplication.ExitPlaymode(); }
+            catch (Exception e) { Debug.LogWarning("[비율 검사] 단계 " + step + " · " + e); f = 99001; EditorApplication.ExitPlaymode(); }
         }
         static readonly int[] V1aShip = { 0, SweepSim.TwinShip, SweepSim.MissileShip, SweepSim.WaveShip, SweepSim.HarpoonShip }; static readonly string[] V1aName = { "beam", "twin", "missile", "wave", "harpoon" }; static int v1a; static double orbT0 = -1; static bool oldClean; static float v4T0, uiT0;
         /// <summary>V5 — 가까운 잔해를 누르고 쏜다 · n 프레임 뒤 보조 무기 그림이 막(0.1초 안) 나온 프레임에 true (찍는 프레임엔 아무것도 안 바꾼다)</summary>
