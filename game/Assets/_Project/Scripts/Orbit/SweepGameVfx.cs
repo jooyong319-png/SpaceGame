@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
@@ -53,25 +53,23 @@ namespace SalvageRun.Orbit
         // 🎆 11-27 V1a 주포 넷 (발사 · 날아감 · 맞음) — 포구 그림은 원점이 포구(아래쪽) · 위로 퍼진다
         static VfxSheet VBeamFire => Sheet("vfx_beam_fire", 14);
         static VfxSheet VBeamHit => Sheet("vfx_beam_hit", 14, true);
-        static VfxSheet VScatFire => Sheet("vfx_scatter_fire", 14);
-        static VfxSheet VScatHit => Sheet("vfx_scatter_hit", 14);
         static VfxSheet VHarpFire => Sheet("vfx_harpoon_fire", 14);
         static VfxSheet VHarpTrail => Sheet("vfx_harpoon_trail", 14, true);
         static VfxSheet VHarpHit => Sheet("vfx_harpoon_hit", 14);
         static VfxSheet VTeslaFire => Sheet("vfx_tesla_fire", 14);
         static VfxSheet VTeslaOrb => Sheet("vfx_tesla_orb", 14, true);
         static VfxSheet VTeslaHit => Sheet("vfx_tesla_hit", 14);
-        /// <summary>주포 포구 그림 — 배마다 (낡은 청소선 · 산탄선 · 작살선 · 전격선) · 나머지는 공용 섬광 · 칸 폭은 시안 px (섬광 56칸 = 60px 와 같은 밀도 · 11-27 판독: 빔 충전은 점 하나로 작아 60 → 96 · 산탄 부채꼴은 포탑 · 잔해를 덮어 86 → 64)</summary>
+        /// <summary>주포 포구 그림 — 배마다 (낡은 청소선 · 작살선 · 전격선) · 나머지는 공용 섬광 · 칸 폭은 시안 px (섬광 56칸 = 60px 와 같은 밀도 · 11-27 판독: 빔 충전은 점 하나로 작아 60 → 96)</summary>
         VfxSheet MainFire(out float wMock)
         {
             VfxSheet s = null; wMock = 60;
-            switch (sim.Ship) { case 0: s = VBeamFire; wMock = 96; break; case 1: s = VScatFire; wMock = 64; break; case 2: s = VHarpFire; wMock = 68; break; case 3: s = VTeslaFire; wMock = 68; break; }
+            switch (sim.Ship) { case 0: s = VBeamFire; wMock = 96; break; case SweepSim.HarpoonShip: s = VHarpFire; wMock = 68; break; case SweepSim.TeslaShip: s = VTeslaFire; wMock = 68; break; }
             if (s == null) { s = MainFireB(sim.Ship, out float wb); if (s != null) wMock = wb; }   // 🎆 11-27 V1b 미사일 · 냉동 · 분열탄 (SweepGameVfxB.cs)
             if (s == null) { s = VMuzzle; wMock = 60; }
             return s;
         }
 
-        class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; }   // t 가 음수면 아직 기다림 (작살 · 산탄이 닿는 시각까지)
+        class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; }   // t 가 음수면 아직 기다림 (작살이 닿는 시각까지)
         const int VfxCap = 40, VfxPerFrame = 12;
         readonly List<VfxRun> vfxLive = new List<VfxRun>();
         readonly Stack<SpriteRenderer> vfxPool = new Stack<SpriteRenderer>();
@@ -183,7 +181,7 @@ namespace SalvageRun.Orbit
         static int TopPad(Sprite s)
         {   // 그림 맨 위 빈 줄 수 (11-27 포탑 png 를 읽어 잰 값 · 대부분 2~3)
             string n = s.texture != null ? s.texture.name : "";
-            if (n.Contains("laser") || n.Contains("s7_")) return 8;
+            if (n.Contains("laser")) return 8;
             if (n.Contains("tesla") || n.Contains("s3_")) return 7;
             if (n.Contains("mag")) return 16;
             if (n.Contains("mine")) return 11;
@@ -197,20 +195,6 @@ namespace SalvageRun.Orbit
             tipPos[i] = TAlong(b, ang, along); tipAng[i] = ang; tipFrame[i] = Time.frameCount;
         }
         bool TipOf(int i, out Vector3 p, out float ang) { p = default; ang = 0; if (i < 0 || i >= tipPos.Length || Time.frameCount - tipFrame[i] > 2) return false; p = tipPos[i]; ang = tipAng[i]; return true; }
-
-        // 🔴 레이저선 빔이 닿은 자리 — 반복 불꽃 (따로 10개 · 매 프레임 자리만 옮긴다)
-        const int LzHitCap = 10;
-        readonly List<SpriteRenderer> lzHitViews = new List<SpriteRenderer>(); int lzHitN;
-        bool LzHitBegin() { lzHitN = 0; return VLaserHit != null; }
-        void LzHitAt(Vector3 p, float size, float rotDeg, Color c)
-        {
-            var s = VLaserHit; if (s == null || lzHitN >= LzHitCap) return;
-            while (lzHitViews.Count <= lzHitN) { var go = new GameObject("lzhit"); go.transform.SetParent(transform); var nsr = go.AddComponent<SpriteRenderer>(); nsr.sortingOrder = 149; lzHitViews.Add(nsr); }
-            var sr = lzHitViews[lzHitN]; int fi = (int)(Time.time * s.fps + lzHitN * 3) % s.f.Length; lzHitN++;   // 자리마다 조금씩 어긋나게
-            sr.enabled = true; sr.sprite = s.f[fi]; sr.color = c;
-            sr.transform.position = p; sr.transform.rotation = Quaternion.Euler(0, 0, rotDeg); sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
-        }
-        void LzHitEnd() { for (int i = lzHitN; i < lzHitViews.Count; i++) if (lzHitViews[i].enabled) lzHitViews[i].enabled = false; }
 
         // 🏹 11-27 작살 꼬리 — 욘두 화살 머리를 따라 날아가는 반복 그림 (구간마다 2차 곡선 · HarpoonFx 의 붉은 꼬리 선과 같은 시각)
         //    그림은 원점(8,5)에서 아래로 늘어진다 → 아래가 진행 반대쪽이 되게 돌린다. 따로 8개 (VfxCap 과 별개)

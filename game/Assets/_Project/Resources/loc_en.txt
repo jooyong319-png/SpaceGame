@@ -515,10 +515,7 @@
 낡은 청소선	Old Sweeper
 빔	Beam
 처음부터 있는 배. 한 점을 겨누는 빔 — 특출난 건 없지만 모자란 것도 없음	The ship you start with. A beam aimed at one point — nothing flashy, nothing lacking
-산탄선	Scatter Ship
-산탄	Scatter
 연쇄	Chain
-넓게 퍼지는 산탄. 가까울수록 강하고 멀수록 약함 — 몰린 잔해를 한 번에 터뜨려 연쇄 시작	A wide scatter shot. Stronger up close, weaker far away — pops clustered debris at once to start chains
 작살선	Harpoon Ship
 작살	Harpoon
 이어 튀기	Ricochet
@@ -539,12 +536,6 @@
 분열 포탄	Cluster Shell
 흩뿌리기	Scatter
 포탄이 조준점에 떨어져 폭발 후 파편 4개로 분열 — 몰린 곳에 강함. 낙하 중 잔해가 움직임	A shell lands at the aim point, bursts and splits into four fragments — strong on clusters. Debris moves while it falls
-산탄 위력	Scatter Power
-알 하나 피해 +1 (단계마다) — 가까이 쏠수록 강함	Pellet damage +1 (per level) — stronger at close range
-산탄 퍼짐	Scatter Spread
-퍼지는 원 반지름 +6 (단계마다) — 처음부터 38	Spread circle radius +6 (per level) — starts at 38
-산탄 증폭	Scatter Boost
-산탄 화력 +8% (단계마다)	Scatter firepower +8% (per level)
 작살 위력	Harpoon Power
 작살 피해 +1 (단계마다) — 첫 방 ×1.6 · 튈 때마다 14%씩 약해짐	Harpoon damage +1 (per level) — first hit ×1.6 · weakens 14% per hop
 작살 튀기	Harpoon Ricochet
@@ -1739,30 +1730,11 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 파편이 터질 때 작은 파편 +1 (단계마다)	+1 small shard when each shard bursts, per level
 ✨ 각성 · 파쇄 성운	✨ Awaken · Shatter Nebula
 각성 게이지가 차면 큰 포탄 하나와 둘레 고리 포탄	Full gauge: giant shell + shell ring
-잔광	Afterglow
-빔이 끝난 뒤 그 자리에 잠깐 지속 피해 (단계마다 세게)	Lingering damage after the beam ends
-측면 광선	Side Rays
-빔이 나가는 동안 좌우에 약한 광선 둘 (단계마다 세게)	Two weaker rays beside the beam
-축전 유지	Charge Hold
-손을 떼도 충전이 덜 빠짐 (단계마다 −35%)	Charge drains slower when released (−35% per level)
-✨ 각성 · 천공광	✨ Awaken · Skypiercer
-각성 게이지가 차면 아주 굵은 빔이 오래	When the awaken gauge fills, a very thick, long beam
-레이저선	Laser Ship
-충전 레이저	Charge Laser
-모아 쓸기	Charge & Sweep
-누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐	Hold to charge · when full, a thick beam fires to the edge of the screen and follows your aim. Letting go drains the charge
-레이저 위력	Laser Power
-빔 피해 +1 (단계마다)	Beam damage +1 (per level)
-빔 굵기	Beam Width
-빔이 굵어짐 (단계마다)	Thicker beam (per level)
-레이저 증폭	Laser Amp
-레이저 화력 +8% (단계마다)	Laser power +8% (per level)
 작살 폭우	Harpoon Storm
 뇌운 핵	Storm Core
 포화 발사	Saturation
 절대영도	Absolute Zero
 파쇄 성운	Shatter Nebula
-천공광	Skypiercer
 각성 준비!	Awaken ready!
 각성 · 	Awaken · 
 각성 · 다음 사격	Awaken · next shot

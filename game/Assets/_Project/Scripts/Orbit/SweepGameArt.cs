@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
@@ -64,8 +64,8 @@ namespace SalvageRun.Orbit
         }
         static Sprite hullSpr, turClawSpr, dronePx;
         static int turClawShip = -1;
-        static readonly Sprite[] shipTur = new Sprite[8]; static readonly bool[] shipTurTried = new bool[8];
-        static readonly string[] ShipTurName = { "claw", "scatter", "harpoon", "tesla", "missile", "frz", "clus", "laser" };   // 7 레이저선 (11-05)
+        static readonly Sprite[] shipTur = new Sprite[6]; static readonly bool[] shipTurTried = new bool[6];
+        static readonly string[] ShipTurName = { "claw", "missile", "frz", "tesla", "clus", "harpoon" };   // 배 번호 차례 (11-28 산탄선 · 레이저선 뺌 · 값 오르는 순)
         static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배 (09-26)
         static readonly Sprite[][] planetFrames = new Sprite[12][]; static readonly bool[] planetTried = new bool[12];
         static Sprite[] PlanetFrames(int pi)
@@ -270,7 +270,7 @@ namespace SalvageRun.Orbit
             int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1;
             sim.MountPx(w, turFire, out var bx, out var by, out var tx, out var ty);
             var p = PxToWorld(tx, ty);
-            float fw = 60; var fs = w == 0 ? MainFire(out fw) : VMuzzle;   // 🎆 11-27 배마다 포구 그림 (빔 · 산탄 · 작살 · 전격 — 나머지는 공용 섬광)
+            float fw = 60; var fs = w == 0 ? MainFire(out fw) : VMuzzle;   // 🎆 11-27 배마다 포구 그림 (빔 · 작살 · 전격 — 나머지는 공용 섬광)
             if (!MuzzleFx(0, p, Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)), fw * TK, Color.white, n > 1 ? 0.06f : 0.09f, fs)) Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 주포 섬광 — 연사가 빠르면 0.09초에 한 번 (포대 여럿이면 0.06)
             if (TipOf(turFire, out var tp, out _)) p = tp;                          // 🎆 11-27 탄도 그린 포신 끝에서 나간다 (섬광과 같은 자리)
             return p;
@@ -318,8 +318,8 @@ namespace SalvageRun.Orbit
                 else switch (w)
                 {
                     case 0: { var b = B(0); float a = A(0);
-                        if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>(sim.Ship == 1 ? "ship/turret_scatter" : sim.Ship == SweepSim.LaserShip ? "ship/turret_laser" : "ship/turret_claw") ?? Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
-                        if (turClawSpr != null) { int mt = sim.MainTier; TierPop(mt, b); TSprite(Tiered(turClawSpr, "s" + (sim.Ship == SweepSim.LaserShip ? 7 : sim.Ship == 1 ? 1 : 0), mt), TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); TipSee(0, b, a, 44, turClawSpr); break; }   // 🔧 단계 그림   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
+                        if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
+                        if (turClawSpr != null) { int mt = sim.MainTier; TierPop(mt, b); TSprite(Tiered(turClawSpr, "s0", mt), TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); TipSee(0, b, a, 44, turClawSpr); break; }   // 🔧 단계 그림   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
                         TDisc(b, 28, new Color(0.106f, 0.133f, 0.176f), 0); TBarrel(b, a, 52, 16, c, recoil[0]); break; }
                     case 1: for (int i = 0; i < n; i++) { var b = B(i); TBox(TW((float)M[i * 3], 666), 56, 32, 0, edge, -2); TBox(TW((float)M[i * 3], 666), 52, 28, 0, plateC, -1); TDisc(b, 16, new Color(0.106f, 0.133f, 0.176f), 0);
                             float a = A(i); TBarrel(b, a, 74, 5, c, 0); TDisc(TAlong(b, a, 74), 9, new Color(c.r, c.g, c.b, 0.55f), 5, glow); } break;
@@ -415,7 +415,7 @@ namespace SalvageRun.Orbit
             {
                 var p = fx[i];
                 p.age += dt;
-                p.sr.enabled = p.age >= 0;                                          // 늦게 나타나는 것 (산탄이 닿는 자리) — 나이가 음수인 동안 숨긴다
+                p.sr.enabled = p.age >= 0;                                          // 늦게 나타나는 것 (작살이 닿는 자리) — 나이가 음수인 동안 숨긴다
                 float k = Mathf.Max(0, p.age) / p.life;
                 var tr = p.sr.transform;
                 bool dead = k >= 1f;
@@ -450,14 +450,7 @@ namespace SalvageRun.Orbit
                         break;
                     }
                     case 7: p.sr.color = new Color(p.c.r, p.c.g, p.c.b, p.c.a * (1 - k)); break;
-                    case 13:     // 매 프레임 다시 그리는 선 — 흐려지지 않는다 (원본 11-06 · 레이저선 빔 층)
-                    {
-                        tr.position = (p.a + p.b) / 2; var d13 = p.b - p.a;
-                        tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d13.y, d13.x) * Mathf.Rad2Deg);
-                        tr.localScale = new Vector3(d13.magnitude / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
-                        break;
-                    }
-                    case 9:      // 산탄 알 — 포구에서 닿는 자리까지 짧은 굵은 선이 날아간다
+                    case 9:      // 날아가는 알 (작살 머리) — 포구에서 닿는 자리까지 짧은 굵은 선이 날아간다
                     {
                         float u = Mathf.Clamp01(p.age / Mathf.Max(0.01f, p.life - 0.05f)), h = Mathf.Min(1, u), tl = Mathf.Clamp01(u - 0.4f);
                         Vector3 ha = Vector3.Lerp(p.a, p.b, h), ta = Vector3.Lerp(p.a, p.b, tl), d9 = ha - ta;
@@ -467,11 +460,6 @@ namespace SalvageRun.Orbit
                         p.sr.color = new Color(p.c.r, p.c.g, p.c.b, d9.magnitude < 0.03f ? 0 : u >= 1 ? 1 - Mathf.Clamp01((p.age - (p.life - 0.05f)) / 0.05f) : 1);   // 11-27 판독: 막 떠날 땐 길이가 0 이라 포구에 둥근 점이 뭉쳐 번졌다 → 숨김
                         break;
                     }
-                    case 10:     // 탄피 — 튀어 올랐다 떨어지며 돈다
-                        p.v += new Vector3(0, -14f, 0) * dt; tr.position += p.v * dt; tr.rotation = Quaternion.Euler(0, 0, p.age * 900f);
-                        tr.localScale = new Vector3(0.05f / pixel.bounds.size.x, 0.11f / pixel.bounds.size.y, 1);
-                        p.sr.color = new Color(p.c.r, p.c.g, p.c.b, 1 - k * k);
-                        break;
                 }
                 if (dead) { p.sr.gameObject.SetActive(false); pool.Push(p.sr); fx.RemoveAt(i); }
             }

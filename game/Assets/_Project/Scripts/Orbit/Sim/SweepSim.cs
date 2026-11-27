@@ -30,17 +30,20 @@ namespace SalvageRun.Orbit.Sim
             if (M.up == null || M.up.Length != UpCount) { var u = M.up ?? new int[0]; Array.Resize(ref u, UpCount); M.up = u; }
             for (int i = 0; i < CareerCount; i++) { for (int l = 0; l < M.career[i] && l < Careers[i].cost.Length; l++) M.credit += Careers[i].cost[l]; M.career[i] = 0; }   // 옛 경력 → 신용 환불 (09-26)
             if (M.shipsOwned == 0) M.shipsOwned = 1;
-            if (s == null || s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
+            if (M.shipVer < 27) MigrateShips27();
+            if (s == null || s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
             else S = s;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
             S.layout = 2;
+            if ((S.version == 25 || S.version == 26) && S.lv != null && S.lv.Length > FlCut) { var l = new List<int>(S.lv); l.RemoveRange(FlCut, Math.Min(4, l.Count - FlCut)); S.lv = l.ToArray(); }   // 🔴 11-28 판 25 · 26 — 레이저선 전용 칸 넷(fl_a~fl_x) 자리를 지우고 뒤(궤도 포격)를 당긴다
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
             else if (S.lv.Length > NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }
             if (S.version == 23) { int wi = NodeIx["o_wide"]; S.lv[wi] = WideLvFor(1 + 0.1 * Math.Min(6, S.lv[wi])); S.version = 24; }   // 🗺 11-25 판 23 — 궤도 확장 6단계(+10%)를 20단계로 (그 폭 이상 · 맵이 작아지지 않게)
             if (S.version == 24) S.version = 25;
             if (S.version == 25) S.version = 26;                                 // ☄ 11-27 판 26 — 궤도 포격 5칸 (위에서 0단계로 뒤에 붙었다 · 진행 그대로)                                 // 🔫 11-25 판 25 — 배 전용 칸 24 (위에서 0단계로 뒤에 붙었다 · 진행 그대로)
+            if (S.version == 26) S.version = 27;                                 // 🔴 11-28 판 27 — 레이저선 전용 칸 넷을 뺐다 (위에서 당겼다)
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
@@ -52,6 +55,18 @@ namespace SalvageRun.Orbit.Sim
             if (M.news.Count == 0) AddNews("first_run");
             if (ContractsOn && (S.contract < 0 || S.contract < Contracts.Length && Contracts[S.contract].orbit < 0)) RollContract();     // 의뢰가 비었거나 이제 없는 압류 딱지 의뢰면 새로
             Preview();
+        }
+
+        static int FlCut => NodeIx["w_orb"];                                     // 옛 판 25 · 26 의 레이저선 전용 칸(fl_a) 자리 = 지금 궤도 포격 첫 칸 자리
+        /// <summary>🔴 11-28 산탄선(옛 1) · 레이저선(옛 7)을 뺐고 남은 배는 값 오르는 순으로 다시 늘어놓았다 — 가진 배 비트 · 타던 배를 새 번호로 옮기고, 지운 배를 가졌으면 그 값(30 · 80)을 신용으로 돌려준다</summary>
+        void MigrateShips27()
+        {
+            int[] map = { 0, -1, HarpoonShip, TeslaShip, MissileShip, FrostShip, ClusterShip, -1 };   // 옛 번호(0 낡은 · 1 산탄 · 2 작살 · 3 전격 · 4 미사일 · 5 냉동 · 6 분열탄 · 7 레이저) → 새 번호 (-1 = 지운 배)
+            int old = M.shipsOwned, owned = 1;
+            for (int i = 1; i < map.Length; i++) if ((old & (1 << i)) != 0) { if (map[i] > 0) owned |= 1 << map[i]; else M.credit += i == 1 ? 30 : 80; }
+            M.shipsOwned = owned;
+            M.ship = M.ship >= 0 && M.ship < map.Length && map[M.ship] > 0 ? map[M.ship] : 0;   // 지운 배를 타고 있었으면 낡은 청소선
+            M.shipVer = 27;
         }
 
         double Rnd() => rng.NextDouble();
@@ -159,7 +174,7 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * (1 + 0.2 * Cr(0)) * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
-        public double Gap => Ship == 3 ? TeslaGap : Ship == 4 ? MissileGap : Ship == 5 ? FrostGap : Ship == 6 ? ClusGap : 0.5;                        // 🚀 레일건선은 느리게 (09-27)                                              // 연사 속도는 없앴다 — 수동 공격 (09-26). 빔 증폭(c_spd)은 화력으로
+        public double Gap => Ship == TeslaShip ? TeslaGap : Ship == MissileShip ? MissileGap : Ship == FrostShip ? FrostGap : Ship == ClusterShip ? ClusGap : 0.5;                        // 🚀 레일건선은 느리게 (09-27)                                              // 연사 속도는 없앴다 — 수동 공격 (09-26). 빔 증폭(c_spd)은 화력으로
         public double ClawR => (Lv("c_rad") > 0 ? (20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) * RadK;   // 🗺 11-13 맵이 넓어지면 RadK 배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
         public bool AutoClaw => true;        // 🔴 자동이 기본 (사장님 09-23: "클릭은 빼자 오토는 기본으로")
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리

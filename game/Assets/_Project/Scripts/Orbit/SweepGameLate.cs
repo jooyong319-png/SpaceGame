@@ -7,10 +7,10 @@ namespace SalvageRun.Orbit
     // 🎯 11-10 사장님 「공격이 가고 있는데 이미 터져 있음 (작살선 · 그 외에도)」 — 판정은 쏘는 순간 끝난다(Sim 그대로 · 봇 숫자 그대로). 화면만 탄이 닿을 때 터지게
     //    탄이 날아가는 주포가 쏘면 「닿을 자리 · 닿는 시각」을 적어 두고 그 자리의 결과(부서짐 · 돈 · 글자 · 치명타 · 폭발 · 관문 파괴)를 그때까지 미룬다 · 그동안 부서진 잔해는 그림을 남겨 둔다 · 맞은 번쩍도 그때
     //    미뤄진 폭발은 제 범위를 다시 「닿을 자리」로 — 폭발에 휩쓸린 것도 폭발 그림과 같이 터진다
-    //    11-25 지금 주포에 맞춤: 빔(낡은 청소선)은 바로 닿아 안 미룬다 · 산탄 0.11초 · 11-27 작살은 욘두 화살 — 맞힌 자리마다 0.12초 + 튈 때마다 0.08초 (줄 미루기 line 은 이제 안 씀)
+    //    11-25 지금 주포에 맞춤: 빔(낡은 청소선)은 바로 닿아 안 미룬다 · 11-27 작살은 욘두 화살 — 맞힌 자리마다 0.12초 + 튈 때마다 0.08초 (줄 미루기 line 은 이제 안 씀)
     public partial class SweepGame
     {
-        public const float ScatterFly = 0.11f, HarpFirst = 0.12f, HarpHop = 0.08f;   // 탄이 닿기까지 — 그림과 미루기가 같은 값 · 🏹 11-27 작살은 욘두 화살(첫 표적 0.12초 + 튈 때마다 0.08초 · gear-era-1124)
+        public const float HarpFirst = 0.12f, HarpHop = 0.08f;   // 탄이 닿기까지 — 그림과 미루기가 같은 값 · 🏹 11-27 작살은 욘두 화살(첫 표적 0.12초 + 튈 때마다 0.08초 · gear-era-1124)
         public static bool LateOff;                                              // 에디터 전후 비교용
         struct LateZone { public double x, y, r, ux, uy, len; public float at, t0; public bool boom, line; }   // line = 작살 줄 (x, y 에서 ux, uy 쪽으로 len · t0 에 떠나 at 에 끝)
         struct LateEv { public SwEvent e; public float at; }
@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit
         readonly Dictionary<int, float> lateHit = new Dictionary<int, float>();  // 맞은 번쩍을 미룬 잔해 id → 닿는 시각
         SweepRun lateRun; float gateDieAt = -1; int lateGateId = -1;             // 미룬 관문 파괴가 터지는 시각 — 「관문 붕괴」 띠도 그때 · 지난 프레임 관문 id
         readonly List<double[]> harpFrame = new List<double[]>(); int harpUse;   // 이번 프레임 작살 경로들 (쏜 차례 · 작살 폭우는 한 프레임 여러 발)
-        public bool LateShip => !LateOff && sim.R != null && !sim.R.over && (sim.Ship == 1 || sim.Ship == 2);
+        public bool LateShip => !LateOff && sim.R != null && !sim.R.over && sim.Ship == SweepSim.HarpoonShip;   // 🏹 작살선만 (11-28 산탄선 뺌)
 
         /// <summary>이 자리로 탄이 아직 가는 중이면 닿는 시각 (가장 가까운 자리 · 같으면 이른 것) · 없으면 -1</summary>
         float ZoneAt(double x, double y)
@@ -71,7 +71,7 @@ namespace SalvageRun.Orbit
             for (int i = lateZones.Count - 1; i >= 0; i--) if (lateZones[i].at <= t) lateZones.RemoveAt(i);
             if (gateDieAt >= 0 && gateDieAt <= t) gateDieAt = -1;
             harpFrame.Clear(); harpUse = 0; int hm = 0;
-            if (sim.Ship == 2) foreach (var e in sim.Events) if (e.kind == SwEv.Strike) hm++;
+            if (sim.Ship == SweepSim.HarpoonShip) foreach (var e in sim.Events) if (e.kind == SwEv.Strike) hm++;
             for (int j = System.Math.Max(0, sim.HarpoonLog.Count - hm); j < sim.HarpoonLog.Count; j++) harpFrame.Add(sim.HarpoonLog[j]);   // 이번 프레임에 쏜 작살들 (로그 끝 hm 개)
             if (!LateShip) return;
             int hk = 0;
@@ -79,15 +79,13 @@ namespace SalvageRun.Orbit
             foreach (var e in sim.Events)
             {
                 if (e.kind != SwEv.Strike) continue;
-                if (sim.Ship == 2)
+                if (sim.Ship == SweepSim.HarpoonShip)
                 {   // 🏹 욘두 화살 — 맞힌 자리마다 닿는 시각이 다르다 (빗나간 발도 경로 순서를 맞추려 하나씩 넘긴다)
                     IList<double> path = hk < harpFrame.Count ? harpFrame[hk++] : (IList<double>)sim.HarpoonPath;
                     if (e.k != 1) continue;
                     for (int i = 2; i + 1 < path.Count; i += 2) lateZones.Add(new LateZone { x = path[i], y = path[i + 1], r = 26, at = now + HarpFirst + HarpHop * (i / 2 - 1) });   // 글자는 잔해 위 14~24px 에 뜬다
                     continue;
                 }
-                if (e.k != 1) continue;                                           // 맞힌 발만
-                if (sim.Ship == 1) lateZones.Add(new LateZone { x = e.x, y = e.y, r = e.v + 40, at = now + ScatterFly });
             }
             if (lateGateId >= 0 && lateZones.Count > 0)
                 foreach (var e in sim.Events)
@@ -120,7 +118,7 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>HUD 용 — 탄이 닿기까지 (관문 HP 바를 그만큼 늦게 줄인다 · 0 이면 즉시)</summary>
-        public float LateDelay => !LateShip ? 0 : sim.Ship == 1 ? ScatterFly : HarpFirst;
+        public float LateDelay => !LateShip ? 0 : HarpFirst;
         /// <summary>관문 파괴 연출이 아직 미뤄져 있나 (막타 때 바가 먼저 사라지지 않게)</summary>
         public bool LateGateDie => gateDieAt > t;
 

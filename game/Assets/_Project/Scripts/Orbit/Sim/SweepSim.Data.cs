@@ -47,7 +47,7 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4, VolleyFuel = 2;   // ⛽ 연료 — 가만히 · 쏠 때(간격 비례) · 클릭 한 방 · 전탄
         bool TargetNear(double x, double y)
         {   // 조준점 근처에 부술 잔해가 있나 — 없으면 주 무기가 쉰다
-            double lim = Ship == 2 ? HarpoonHop : Math.Max(Math.Max(ClawR, PickR), 30) + 24;   // 🏹 작살(욘두 화살)은 튀는 반경 안에 하나라도 있으면 찾아간다 (c64a2d03)
+            double lim = Ship == HarpoonShip ? HarpoonHop : Math.Max(Math.Max(ClawR, PickR), 30) + 24;   // 🏹 작살(욘두 화살)은 튀는 반경 안에 하나라도 있으면 찾아간다 (c64a2d03)
             foreach (var d in R.junk) { if (d.dead || d.fade < 0.3) continue; double dx = d.x - x, dy = d.y - y; if (dx * dx + dy * dy < lim * lim) return true; }
             return false;
         }
@@ -209,10 +209,6 @@ namespace SalvageRun.Orbit.Sim
             N("fc_b", "claw", Loc.T("집중 파쇄"), Loc.T("관문 근처에 쏘면 관문에 파편 폭발 +1 (단계마다)"), new[] { "fc_a" }, 1, 6000, 1.8, 3, 0, 0),   // 분열탄선 · 임시값
             N("fc_c", "claw", Loc.T("이차 분열"), Loc.T("파편이 터질 때 작은 파편 +1 (단계마다)"), new[] { "fc_b" }, 1, 40000, 1.8, 2, 0, 0),   // 분열탄선 · 임시값
             N("fc_x", "claw", Loc.T("✨ 각성 · 파쇄 성운"), Loc.T("각성 게이지가 차면 큰 포탄 하나와 둘레 고리 포탄"), new[] { "fc_c" }, 1, 300000, 1.8, 1, 0, 0),   // 분열탄선 · 임시값
-            N("fl_a", "claw", Loc.T("잔광"), Loc.T("빔이 끝난 뒤 그 자리에 잠깐 지속 피해 (단계마다 세게)"), new[] { "c_pow" }, 1, 800, 1.8, 3, 0, 0),   // 레이저선 · 임시값
-            N("fl_b", "claw", Loc.T("측면 광선"), Loc.T("빔이 나가는 동안 좌우에 약한 광선 둘 (단계마다 세게)"), new[] { "fl_a" }, 1, 6000, 1.8, 3, 0, 0),   // 레이저선 · 임시값
-            N("fl_c", "claw", Loc.T("축전 유지"), Loc.T("손을 떼도 충전이 덜 빠짐 (단계마다 −35%)"), new[] { "fl_b" }, 1, 40000, 1.8, 2, 0, 0),   // 레이저선 · 임시값
-            N("fl_x", "claw", Loc.T("✨ 각성 · 천공광"), Loc.T("각성 게이지가 차면 아주 굵은 빔이 오래"), new[] { "fl_c" }, 1, 300000, 1.8, 1, 0, 0),   // 레이저선 · 임시값
             // ☄ 11-27 궤도 포격 — 9번째 보조 무기 (원본 gear-era-1124 · d6d33334/abd073b4 · 사장님 「궤도 포격만 살릴래」) · 레일건 뒤에 같은 꼴 · 값은 레일건 줄 규칙(강화 ×2 · 각성 ×10 · 특화 ×6) 임시값 · 맨 뒤에만 (저장 규칙)
             N("w_orb", "arm", Loc.T("궤도 포격"), Loc.T("공격 시 5% — 조준점에 궤도 포격 · 잠시 뒤 큰 폭발"), new[] { "w_rail" }, 1, 10000000, 1, 1, 0, 0),   // 임시값
             N("w_orb_u", "arm", Loc.T("궤도 포격 강화"), Loc.T("첫 칸: 확률 ×1.5 · 폭발 범위 +30% / 둘째 칸: 한 발 더 떨어짐"), new[] { "w_orb" }, 1, 20000000, 4, 2, 0, 0),   // 임시값
@@ -220,13 +216,13 @@ namespace SalvageRun.Orbit.Sim
             N("w_orb_e", "arm", Loc.T("궤도 포격 특화"), Loc.T("범위 +15% · 위력 +15% · 3단계: 둘레에 작은 포격 넷"), new[] { "w_orb_a" }, 1, 60000000, 4, 3, 0, 0),   // 임시값
             N("w_orb_x", "arm", Loc.T("✦ 궤도 포격 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 범위 ×1.3 (목성 항로 뒤)"), new[] { "w_orb_e" }, 1, 8000000, 1, 1, 0, 0),
         };
-        public const int NodeCount = 150;   // 11-27 궤도 포격 5칸   // 11-25 배 전용 칸 24   // 11-25 광역 궤도 o_mega
+        public const int NodeCount = 146;   // 11-28 레이저선 전용 칸 4 뺌   // 11-27 궤도 포격 5칸   // 11-25 배 전용 칸 24   // 11-25 광역 궤도 o_mega
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "o_mega", "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_mag_a", "w_rail_a", "w_orb_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_route_claw" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("번개"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동 빔"), Loc.T("분열탄"), Loc.T("자석"), Loc.T("레일건"), Loc.T("궤도 포격") };
         public static readonly string[] WeaponNode = { null, "w_laser", "w_chain", "w_vac", "w_mine", "w_frz", "w_clus", "w_mag", "w_rail", "w_orb" };
         public static readonly string[] PlanetNode = { null, "p_moon", "p_mars", "p_jup", "p_sat", "p_belt", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };   // 09-27 행성 셋 더 (사장님 「끝까지 가려면 행성이 더 있어야」)
-        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "o_mega", "o_wide" }, { "fh_a", "c_double" }, { "fh_b", "c_spd" }, { "fh_c", "b_chain" }, { "fh_x", "k_claw" }, { "ft_a", "c_double" }, { "ft_b", "c_spd" }, { "ft_c", "b_chain" }, { "ft_x", "k_claw" }, { "fm_a", "c_double" }, { "fm_b", "c_spd" }, { "fm_c", "b_chain" }, { "fm_x", "k_claw" }, { "ff_a", "c_double" }, { "ff_b", "c_spd" }, { "ff_c", "b_chain" }, { "ff_x", "k_claw" }, { "fc_a", "c_double" }, { "fc_b", "c_spd" }, { "fc_c", "b_chain" }, { "fc_x", "k_claw" }, { "fl_a", "c_double" }, { "fl_b", "c_spd" }, { "fl_c", "b_chain" }, { "fl_x", "k_claw" }, { "w_orb", "q_meteor" }, { "w_orb_u", "b_br" }, { "w_orb_a", "x_route_claw" }, { "w_orb_e", "b_chain" }, { "w_orb_x", "k_claw" } };   // 🔫 배 전용 칸은 a4a9fe48 원본처럼 빌림 (d4c6aeb0 전용 아이콘은 지금 시트 f50789e7 에 없다)   // 10-07 빌려 쓰던 칸은 모두 제 아이콘 · 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
+        public static readonly Dictionary<string, string> IconAlias = new Dictionary<string, string> { { "o_mega", "o_wide" }, { "fh_a", "c_double" }, { "fh_b", "c_spd" }, { "fh_c", "b_chain" }, { "fh_x", "k_claw" }, { "ft_a", "c_double" }, { "ft_b", "c_spd" }, { "ft_c", "b_chain" }, { "ft_x", "k_claw" }, { "fm_a", "c_double" }, { "fm_b", "c_spd" }, { "fm_c", "b_chain" }, { "fm_x", "k_claw" }, { "ff_a", "c_double" }, { "ff_b", "c_spd" }, { "ff_c", "b_chain" }, { "ff_x", "k_claw" }, { "fc_a", "c_double" }, { "fc_b", "c_spd" }, { "fc_c", "b_chain" }, { "fc_x", "k_claw" }, { "w_orb", "q_meteor" }, { "w_orb_u", "b_br" }, { "w_orb_a", "x_route_claw" }, { "w_orb_e", "b_chain" }, { "w_orb_x", "k_claw" } };   // 🔫 배 전용 칸은 a4a9fe48 원본처럼 빌림 (d4c6aeb0 전용 아이콘은 지금 시트 f50789e7 에 없다)   // 10-07 빌려 쓰던 칸은 모두 제 아이콘 · 새 칸이 아이콘 없이 생기면 여기에 빌릴 칸을 적는다
         public static bool Ring4(string id) => id.StartsWith("m_") || (id.StartsWith("w_") && id.EndsWith("_x"));
         public static readonly int[] OrbitOrder = { 0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11 };          // 가까운 → 먼 (소행성대는 번호 5지만 화성과 목성 사이)
         // ───────────────────────── 정비소 트리 자리 (손으로 격자에 놓았다 · 시안 https://claude.ai/artifact/NLZseBQWXKMGfuAmFDFJcR)
@@ -382,10 +378,6 @@ namespace SalvageRun.Orbit.Sim
             { "fc_b", new TreeSpot { par = "fc_a", tile = 3, x = -1, y = -8, dx = 0, dy = -1 } },
             { "fc_c", new TreeSpot { par = "fc_b", tile = 3, x = 0, y = -10, dx = 1, dy = 0 } },
             { "fc_x", new TreeSpot { par = "fc_c", tile = 2, x = 1, y = -9, dx = 0, dy = 0 } },
-            { "fl_a", new TreeSpot { par = "c_pow", tile = 5, x = 0, y = -6, dx = 0, dy = -1 } },
-            { "fl_b", new TreeSpot { par = "fl_a", tile = 3, x = -1, y = -8, dx = 0, dy = -1 } },
-            { "fl_c", new TreeSpot { par = "fl_b", tile = 3, x = 0, y = -10, dx = 1, dy = 0 } },
-            { "fl_x", new TreeSpot { par = "fl_c", tile = 2, x = 1, y = -9, dx = 0, dy = 0 } },
         };
         public static readonly string[] IconOrder = { "c_pow", "c_rad", "c_spd", "c_fuel", "c_crit", "c_double", "c_magnet", "c_over", "o_wide", "c_find", "d_n", "d_spd", "d_reach", "d_mag", "d_sig", "d_grade", "d_fix", "d_pair", "d_fact", "b_n", "s_speed", "b_pr", "b_cap", "b_pf", "b_br", "b_chain", "b_pack", "e_val", "e_vault", "e_att", "e_quest", "e_talk", "e_tip", "e_save", "e_guard", "e_used", "R", "a_open", "a_auto", "a_read", "a_ins", "a_big", "p_moon", "p_mars", "p_jup", "p_sat", "w_hub", "w_laser", "w_laser_u", "w_laser_a", "w_chain", "w_chain_u", "w_chain_a", "e_shop", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "q_insider", "q_rage", "q_front", "q_debt", "q_meteor", "q_sling", "q_tour", "q_rock", "q_gold", "q_lazy", "w_vac", "w_vac_u", "w_vac_a", "w_mine", "w_mine_u", "w_mine_a", "w_frz", "w_frz_u", "w_frz_a", "w_clus", "w_clus_u", "w_clus_a", "w_mag", "w_mag_u", "w_mag_a", "w_rail", "w_rail_u", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw", "i_claw", "i_drone", "i_bh", "i_eco", "i_route", "p_belt", "p_ura", "p_nep", "p_kui", "w_laser_e", "w_chain_e", "w_vac_e", "w_mine_e", "w_frz_e", "w_clus_e", "w_mag_e", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack", "m_claw", "m_crit", "m_fuel", "m_drone", "m_dcount", "m_bh", "m_val", "m_route", "w_laser_x", "w_chain_x", "w_vac_x", "w_mine_x", "w_frz_x", "w_clus_x", "w_mag_x", "w_rail_x", "v_volley", "l_wild", "l_again", "b_tank", "b_det", "e_convoy", "s_tanker", "c_spin", "c_breath", "s_recycle", "e_brink", "e_bounty", "b_manual", "b_ignite", "f_perma", "d_escort" };   // 11-25 tree_icons 칸 순서 그대로 (10-20 시트 f50789e7) · 없어진 칸 이름도 자리로 남김 (빼면 뒤 아이콘이 밀린다)
         public static string VisBranch(string id) => id.StartsWith("w_") ? "arm" : id.StartsWith("x_") ? "cross" : id == "c_fuel" || id == "o_wide" || id == "o_mega" || id == "c_find" ? "hull" : id == "s_speed" ? "bh" : Nodes[NodeIx[id]].branch;
@@ -455,30 +447,23 @@ namespace SalvageRun.Orbit.Sim
         public void RefundUps() { M.credit += UpSpent; for (int i = 0; i < UpCount; i++) M.up[i] = 0; }   // 언제든 전부 돌려받아 다시 짠다
 
         // 💳 배 값 (09-30 사장님 「배 사기가 쉽다 — 파산을 많이 한 사람이 모으게」): 파산 신용은 청구서 3장 ≈ 20 · 5장 ≈ 50 · 11장 ≈ 270
-        //    → 처음 60~200 으로 올렸다가 사장님 「딱 반으로」 → 30~100. 산탄선은 초반 파산 한두 번, 분열탄선은 청구서 5~6장 파산 두어 번. 합 395 (격납고 강화와 나눠 쓴다)
+        //    → 처음 60~200 으로 올렸다가 사장님 「딱 반으로」 → 30~100. 분열탄선은 청구서 5~6장 파산 두어 번. 11-28 산탄선 · 레이저선 뺌 · 값 오르는 순으로 늘어놓고 작살선은 맨 뒤 120(임시) — 합 435 (격납고 강화와 나눠 쓴다)
         public struct ShipDef { public string id, name, weapon, trait, desc; public int price; }
         public static readonly ShipDef[] Ships =
         {
             new ShipDef { id = "old",     name = Loc.T("낡은 청소선"), weapon = Loc.T("빔"),   trait = Loc.T("무난"), price = 0, desc = Loc.T("처음부터 있는 배. 한 점을 겨누는 빔 — 특출난 건 없지만 모자란 것도 없음") },
-            new ShipDef { id = "scatter", name = Loc.T("산탄선"),      weapon = Loc.T("산탄"), trait = Loc.T("연쇄"), price = 30, desc = Loc.T("넓게 퍼지는 산탄. 가까울수록 강하고 멀수록 약함 — 몰린 잔해를 한 번에 터뜨려 연쇄 시작") },
-            new ShipDef { id = "harpoon", name = Loc.T("작살선"),      weapon = Loc.T("작살"), trait = Loc.T("이어 튀기"), price = 50, desc = Loc.T("조준점 가까운 잔해부터 맞히고 꺾여 날아 다음 잔해로 이어 튀는 작살 — 튈수록 약해짐. 모여 있는 잔해에 강함") },   // 🏹 10-18 욘두 화살 (c64a2d03)
-            new ShipDef { id = "tesla",   name = Loc.T("전격선"),      weapon = Loc.T("전기 구체"), trait = Loc.T("지지기"), price = 85, desc = Loc.T("조준점으로 전기 구체 투척 — 날아가며 둘레 잔해에 번개, 도착하면 잠시 머문 뒤 폭발") },   // 09-27 사장님 「레일건 말고 전기로 무언가 — 전기 구체를 범위로 던진다든가」
             new ShipDef { id = "missile", name = Loc.T("미사일선"),    weapon = Loc.T("유도 미사일"), trait = Loc.T("쫓기"), price = 60, desc = Loc.T("누르고 있으면 작은 미사일이 연속 발사되어 조준점 둘레 잔해를 스스로 추적 — 빗나가지 않지만 한 발이 약함") },   // 09-27 사장님 「유도 미사일이 그나마 낫네」 (시안 X4byMmYEwkfh7u9rat8pML)
             new ShipDef { id = "frost",   name = Loc.T("냉동선"),      weapon = Loc.T("서리 포"), trait = Loc.T("얼려 깨기"), price = 70, desc = Loc.T("조준점에 서리 원 폭발 — 언 잔해는 모든 피해 2배, 언 채 부서지면 산산조각 나 주변 타격") },   // 09-27 사장님 「냉동이랑 분열탄선은 할만할듯」 (시안 MTRmPv5Fe9bgvb1Xcq4Tii)
+            new ShipDef { id = "tesla",   name = Loc.T("전격선"),      weapon = Loc.T("전기 구체"), trait = Loc.T("지지기"), price = 85, desc = Loc.T("조준점으로 전기 구체 투척 — 날아가며 둘레 잔해에 번개, 도착하면 잠시 머문 뒤 폭발") },   // 09-27 사장님 「레일건 말고 전기로 무언가 — 전기 구체를 범위로 던진다든가」
             new ShipDef { id = "cluster", name = Loc.T("분열탄선"),    weapon = Loc.T("분열 포탄"), trait = Loc.T("흩뿌리기"), price = 100, desc = Loc.T("포탄이 조준점에 떨어져 폭발 후 파편 4개로 분열 — 몰린 곳에 강함. 낙하 중 잔해가 움직임") },
-            new ShipDef { id = "laser",   name = Loc.T("레이저선"),    weapon = Loc.T("충전 레이저"), trait = Loc.T("모아 쓸기"), price = 80, desc = Loc.T("누르고 있으면 충전 · 가득 차면 굵은 빔이 화면 끝까지 · 빔은 조준을 따라 움직임. 떼면 충전이 빠짐") },   // 🔴 11-05 사장님 「꾹 누르면 레이저처럼 쭉」 (배 번호 7 · 맨 뒤 — shipsOwned 비트 그대로) · 신용 80 은 원본 값 · 임시값
+            new ShipDef { id = "harpoon", name = Loc.T("작살선"),      weapon = Loc.T("작살"), trait = Loc.T("이어 튀기"), price = 120, desc = Loc.T("조준점 가까운 잔해부터 맞히고 꺾여 날아 다음 잔해로 이어 튀는 작살 — 튈수록 약해짐. 모여 있는 잔해에 강함") },   // 🏹 10-18 욘두 화살 (c64a2d03) · 11-28 사장님: 마지막 배 · 값 임시 (50 → 120)
         };
+        public const int MissileShip = 1, FrostShip = 2, TeslaShip = 3, ClusterShip = 4, HarpoonShip = 5;   // 🔴 11-28 배 번호 = Ships 차례 (값 오르는 순 · 작살선이 마지막) — 번호에 기대는 곳은 이 이름만 쓴다
         public int Ship => M.ship >= 0 && M.ship < Ships.Length && ShipOwned(M.ship) ? M.ship : 0;
         public bool ShipOwned(int i) => i == 0 || (M.shipsOwned & (1 << i)) != 0;
         public bool BuyShip(int i) { if (i <= 0 || i >= Ships.Length || ShipOwned(i) || M.credit < Ships[i].price) return false; M.credit -= Ships[i].price; M.shipsOwned |= 1 << i; M.ship = i; return true; }
         public void SelectShip(int i) { if (i >= 0 && i < Ships.Length && ShipOwned(i)) M.ship = i; }
-        // 🎨 트리 칸 이름 · 설명 — 배마다 (산탄선이면 빔 칸이 산탄 칸으로 읽힌다 · 09-26)
-        static readonly System.Collections.Generic.Dictionary<string, string[]> ScatterNode = new System.Collections.Generic.Dictionary<string, string[]>
-        {
-            { "c_pow", new[] { Loc.T("산탄 위력"), Loc.T("알 하나 피해 +1 (단계마다) — 가까이 쏠수록 강함") } },
-            { "c_rad", new[] { Loc.T("산탄 퍼짐"), Loc.T("퍼지는 원 반지름 +6 (단계마다) — 처음부터 38") } },
-            { "c_spd", new[] { Loc.T("산탄 증폭"), Loc.T("산탄 화력 +8% (단계마다)") } },
-        };
+        // 🎨 트리 칸 이름 · 설명 — 배마다 (작살선이면 빔 칸이 작살 칸으로 읽힌다 · 09-26)
         static readonly System.Collections.Generic.Dictionary<string, string[]> HarpoonNode = new System.Collections.Generic.Dictionary<string, string[]>
         {
             { "c_pow", new[] { Loc.T("작살 위력"), Loc.T("작살 피해 +1 (단계마다) — 첫 방 ×1.6 · 튈 때마다 14%씩 약해짐") } },
@@ -509,17 +494,10 @@ namespace SalvageRun.Orbit.Sim
             { "c_rad", new[] { Loc.T("구체 크기"), Loc.T("번개가 닿는 범위 +10 · 터지는 범위 +8 (단계마다) — 두 단계마다 번개 한 줄 더") } },
             { "c_spd", new[] { Loc.T("전기 증폭"), Loc.T("전기 화력 +8% (단계마다)") } },
         };
-        static readonly System.Collections.Generic.Dictionary<string, string[]> LaserNode = new System.Collections.Generic.Dictionary<string, string[]>
-        {
-            { "c_pow", new[] { Loc.T("레이저 위력"), Loc.T("빔 피해 +1 (단계마다)") } },
-            { "c_rad", new[] { Loc.T("빔 굵기"), Loc.T("빔이 굵어짐 (단계마다)") } },
-            { "c_spd", new[] { Loc.T("레이저 증폭"), Loc.T("레이저 화력 +8% (단계마다)") } },
-        };
-        System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == LaserShip ? LaserNode : Ship == 1 ? ScatterNode : Ship == 2 ? HarpoonNode : Ship == 3 ? TeslaNode : Ship == 4 ? MissileNode : Ship == 5 ? FrostNode : Ship == 6 ? ClusNode : null;
+        System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == HarpoonShip ? HarpoonNode : Ship == TeslaShip ? TeslaNode : Ship == MissileShip ? MissileNode : Ship == FrostShip ? FrostNode : Ship == ClusterShip ? ClusNode : null;
         public string NodeName(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;
         public string NodeDesc(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
-        public double ShipGateK => Ship == 1 ? 0.6 : Ship == 2 ? 1.0 : Ship == 3 ? 2.0 : Ship == 4 ? 0.4 : Ship == 5 ? FrostGateK : Ship == 6 ? ClusGateK : 1;   // 미사일은 날아가는 사이 흩어져 관문엔 덜 박힌다 · 전격 한 발 ≈ 빔 × 2 (번개 여럿 + 펑) · 미사일 한 발 = 빔 × MissileK         // 🛰 관문 체력은 배 무기가 한 방에 주는 만큼으로 (산탄 한 알은 약하다)
-        public double ScatterR => (38 + 6 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));   // 산탄 — 처음부터 넓다
+        public double ShipGateK => Ship == HarpoonShip ? 1.0 : Ship == TeslaShip ? 2.0 : Ship == MissileShip ? 0.4 : Ship == FrostShip ? FrostGateK : Ship == ClusterShip ? ClusGateK : 1;   // 미사일은 날아가는 사이 흩어져 관문엔 덜 박힌다 · 전격 한 발 ≈ 빔 × 2 (번개 여럿 + 펑) · 미사일 한 발 = 빔 × MissileK         // 🛰 관문 체력은 배 무기가 한 방에 주는 만큼으로
 
         // ───────────────────────── 의뢰 (§4-4) — kind: 0 금고 1 연료통 2 조각 3 위성 4 연쇄 5 탱크 6 압축 7 큰 잔해 8 압류
         public struct Contract { public int orbit, kind, target; public string text; }

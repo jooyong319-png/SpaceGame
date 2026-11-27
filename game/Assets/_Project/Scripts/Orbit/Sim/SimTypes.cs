@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 26;   // 26 = 11-27 궤도 포격 5칸 (판 25 는 진행 그대로 · 새 칸은 0단계로 뒤에)   // 25 = 11-25 배 전용 칸 24 (판 24 는 진행 그대로 · 새 칸은 0단계로 뒤에)
+        public int version = 27;   // 27 = 11-28 레이저선 전용 칸 4 뺌 (판 25 · 26 은 그 자리를 지우고 당긴다)   // 26 = 11-27 궤도 포격 5칸 (판 25 는 진행 그대로 · 새 칸은 0단계로 뒤에)   // 25 = 11-25 배 전용 칸 24 (판 24 는 진행 그대로 · 새 칸은 0단계로 뒤에)
         public int weapon, weapon2 = -1, keys;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
@@ -54,6 +54,7 @@ namespace SalvageRun.Orbit.Sim
         public int[] career = new int[SweepSim.CareerCount];              // 옛 경력 (09-26 영구 강화로 바꿨다 — 불러올 때 신용으로 돌려준다)
         public int[] up = new int[SweepSim.UpCount];                      // 🛠 격납고 영구 강화 (09-26 사장님 「뱀서처럼」)
         public int ship, shipsOwned = 1;                                   // 🚀 고른 청소선 · 가진 배 (비트)
+        public int shipVer;                                                // 🚀 배 번호 판 — 27 = 11-28 산탄선 · 레이저선 뺌 (0 이면 옛 번호 · 불러올 때 옮긴다)
         public int company = 1, bankrupt, loans, bestChain, bestPack, totalRuns, scoops;
         public int legend, depth, bestDepth; public bool endless;          // ★ 전설 경력(청산마다) · ∞ 무한 궤도 층 (09-24 사장님 12 · 26번)
         public double bestAuc;                                           // 고철 경매 최고 배수
@@ -77,7 +78,7 @@ namespace SalvageRun.Orbit.Sim
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT, magHole, magX, magY; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool twin, lazyDone; public int meteorAt = 80, meteors, weaponKills;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
-        public double lzCharge, lzBeam, lzTick, lzProc, lzAwkT, lzLinger, lzLTick, awkG;   // 🔴 레이저선 충전(0~1) · 남은 빔 · 다음 태우기 · 다음 보조 무기 · 천공광 · 잔광 · ✨ 각성 게이지 (11-05 · 11-08 원본)
+        public double awkG;                                                     // ✨ 각성 게이지 (11-08 원본)
         public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn, collector;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)

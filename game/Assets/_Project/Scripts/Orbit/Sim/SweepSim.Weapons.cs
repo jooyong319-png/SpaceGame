@@ -187,7 +187,7 @@ namespace SalvageRun.Orbit.Sim
             for (int ji = 0, jn = R.junk.Count; ji < jn && ji < R.junk.Count; ji++)
             {
                 var q = R.junk[ji]; if (q.dead || q == d) continue;
-                int fc = Ship == 5 ? FLv('c') : 0; double dx = q.x - d.x, dy = q.y - d.y, sr = 34 + 12 * fc; if (dx * dx + dy * dy > sr * sr) continue;   // 🔫 빙쇄 전파
+                int fc = Ship == FrostShip ? FLv('c') : 0; double dx = q.x - d.x, dy = q.y - d.y, sr = 34 + 12 * fc; if (dx * dx + dy * dy > sr * sr) continue;   // 🔫 빙쇄 전파
                 if ((awk || fc > 0) && q.frz <= 0) q.frz = 2;
                 if (q.sig == GateSig && !GateReady) continue;
                 { int sd = Math.Max(1, RoundP(Pow * (0.6 + 0.2 * fc))); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
@@ -291,7 +291,6 @@ namespace SalvageRun.Orbit.Sim
             for (int cw = 1; cw <= 5; cw += 2)                                  // 이어서 쏘는 확률 효과 (레이저 1 · 청소기 3 · 냉동 5)
                 if (r.chan[cw] > 0) { r.chan[cw] -= dt; r.chanNext[cw] -= dt; if (r.chanNext[cw] <= 0) { r.chanNext[cw] = Gap * 0.25; Emit(SwEv.Proc, r.chanX[cw], r.chanY[cw], cw, 2); FireAt(cw, r.chanX[cw], r.chanY[cw]); } }   // kk 2 = 이어 쏘기 (포대만)
             VolleyTick(dt);
-            if (Ship == LaserShip) { LaserShipTick(dt); return; }            // 🔴 11-05 레이저선 — 누르고 있으면 충전 · 차면 빔
             if (r.next > 0) return;
             if (ManualFire && !FireHeld) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
             if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
@@ -307,7 +306,7 @@ namespace SalvageRun.Orbit.Sim
         public bool ClickShot(double x, double y)
         {
             var r = R; if (r != null && !r.over && !ManualFire) r.presses++;   // 🖱 손 기록 — 자동 사격 설정에서 누른 것도 센다
-            if (r == null || r.over || r.clickCd > 0 || r.fuel <= 0 || ManualFire || Ship == LaserShip) return false;   // 레이저선은 누르고 있는 게 곧 충전   // 수동 공격일 땐 누르는 게 곧 사격 — 따로 한 방은 없다
+            if (r == null || r.over || r.clickCd > 0 || r.fuel <= 0 || ManualFire) return false;   // 수동 공격일 땐 누르는 게 곧 사격 — 따로 한 방은 없다
             r.clickCd = 0.3; double ox = r.ax, oy = r.ay; r.ax = x; r.ay = y;
             r.fuel = Math.Max(0, r.fuel - ClickFuel);                         // ⛽ 손으로 쏘면 한 방에 더
             clickMul = 1.3; Fire(0); clickMul = 1; Procs();
@@ -415,13 +414,11 @@ namespace SalvageRun.Orbit.Sim
         void Strike()
         {
             var r = R;
-            if (Ship == 1) { Scatter(); return; }
-            if (Ship == 2) { Harpoon(); return; }
-            if (Ship == 3) { Tesla(); return; }
-            if (Ship == 4) { MissileFire(); return; }
-            if (Ship == 5) { FrostShot(); return; }
-            if (Ship == 6) { ClusShot(); return; }
-            if (Ship == LaserShip) { LzStrike(); return; }
+            if (Ship == HarpoonShip) { Harpoon(); return; }
+            if (Ship == TeslaShip) { Tesla(); return; }
+            if (Ship == MissileShip) { MissileFire(); return; }
+            if (Ship == FrostShip) { FrostShot(); return; }
+            if (Ship == ClusterShip) { ClusShot(); return; }
             if (ClawR <= 0)
             {
                 // 범위가 없으면 커서 밑의 하나만
@@ -439,25 +436,6 @@ namespace SalvageRun.Orbit.Sim
                 return;
             }
             double R0 = ClawR; bool hit = false, crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * (crit ? CritX : 1)));
-            var list = r.junk;
-            for (int i = 0; i < list.Count; i++)
-            {
-                var d = list[i];
-                if (d.dead) continue;
-                double dx = d.x - r.ax, dy = d.y - r.ay;
-                if (dx * dx + dy * dy > (R0 + JR(d)) * (R0 + JR(d))) continue;
-                hit = true; Hit(d, dmg, 0, true);
-            }
-            Emit(SwEv.Strike, r.ax, r.ay, R0, hit ? 1 : 0);
-            if (hit && crit) Emit(SwEv.Crit, r.ax, r.ay - R0 - 8);
-            if (hit) OnHit(1);
-        }
-        /// <summary>🚀 산탄선 — 처음부터 넓게, 가까울수록 세다 (09-26)</summary>
-        void Scatter()
-        {
-            var r = R;
-            double R0 = ScatterR, dx0 = r.ax - ShipX, dy0 = r.ay - ShipY, near = Math.Max(0.6, Math.Min(1.3, 1.4 - Math.Sqrt(dx0 * dx0 + dy0 * dy0) / 560));
-            bool hit = false, crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * 0.7 * near * (crit ? CritX : 1)));
             var list = r.junk;
             for (int i = 0; i < list.Count; i++)
             {
@@ -540,7 +518,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🚀 전격선 — 전기 구체를 던진다: 날아가며 번개로 지지고, 닿으면 머물다 터진다 (09-27)</summary>
         public const double TeslaGap = 0.9, OrbSpeed = 520, OrbHover = 0.5, ZapEvery = 0.15, ZapK = 0.2, BurstK = 1.0;
         public double ZapR => (70 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
-        public int ZapN => 2 + Lv("c_rad") / 3 + (Ship == 3 ? FLv('a') : 0);   // 🔫 잔류 전하
+        public int ZapN => 2 + Lv("c_rad") / 3 + (Ship == TeslaShip ? FLv('a') : 0);   // 🔫 잔류 전하
         public double BurstR => (55 + 8 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
         void Tesla()
         {
@@ -553,7 +531,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
         public const double MissileGap = 0.25, MissileK = 0.8, MissileSpeed = 620;
         public double LockR => (140 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
-        public int MissileN => 1 + Lv("c_rad") / 3 + (Ship == 4 ? FLv('a') : 0);   // 🔫 분산 유도
+        public int MissileN => 1 + Lv("c_rad") / 3 + (Ship == MissileShip ? FLv('a') : 0);   // 🔫 분산 유도
         Junk LockOn(double x, double y, double rad)
         {
             var c = new List<(double dd, Junk d)>();
@@ -660,7 +638,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.dead) return;
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
             if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);                        // 언 것은 두 배
-            if (src == 0 && R != null && Ship >= 2 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
+            if (src == 0 && R != null && Ship >= 1 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
             if (d.sig == GateSig && !GateReady) { Emit(SwEv.GateFx, d.x, d.y, 0, 0); if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 — 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
             if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 3); if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
@@ -675,7 +653,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (spread && d.att == Att.Cable)
                 foreach (var l in new[] { d.link1, d.link2 }) if (l != null && !l.dead) Hit(l, Math.Max(1, dmg / 2), src, false);
-            if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && Ship >= 2) MainKill(); }   // ✨ 각성 충전
+            if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && Ship >= 1) MainKill(); }   // ✨ 각성 충전
         }
 
         void Drones(double dt)
@@ -733,7 +711,7 @@ namespace SalvageRun.Orbit.Sim
             DbgKills++;
             if (d.dead) return;
             d.dead = true;
-            if (d.frz > 0 && (Lv("w_frz") > 0 || Ship == 5) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
+            if (d.frz > 0 && (Lv("w_frz") > 0 || Ship == FrostShip) && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
             var r = R;
             r.broke++; M.broken++;
             if (r.clean) r.cleanKills++;
