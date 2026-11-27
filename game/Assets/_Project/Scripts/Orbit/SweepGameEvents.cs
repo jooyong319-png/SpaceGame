@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit
                         curW = 0;
                         if (e.text == "aux") break;
                         if (sim.Ship == SweepSim.HarpoonShip) { HarpoonFx((int)e.v); break; }   // 🚀 작살선 — 욘두 화살 (경로는 sim.HarpoonLog · 11-27)
-                        if (sim.Ship == SweepSim.TwinShip) { ShotFrom(); PlayVfx(VBeamHit, at, 0.85f * OrthoBase / 6f, 113); break; }
+                        if (sim.Ship == SweepSim.TwinShip) { TwinShotFx(at); break; }
                         if (sim.Ship == SweepSim.WaveShip) { ShotFrom(); break; }
                         if (sim.Ship == SweepSim.MissileShip) { if (e.k == 1) MissileLaunchFx(); break; }             // 🚀 미사일선
                         bool spot = e.v <= SweepSim.PickR + 0.1;      // 아직 좁은 빔 — 한 점
@@ -482,17 +482,71 @@ namespace SalvageRun.Orbit
             else OrbitSfx.Play("whoosh", 0.3f, 0.08f);
         }
 
+        int twinSide;
+        void TwinShotFx(Vector3 at)
+        {
+            sim.MountPx(0, 0, out _, out _, out var tx, out var ty);
+            var center = TipOf(0, out var tip, out _) ? tip : PxToWorld(tx, ty);
+            var aim = at - center;
+            var side = new Vector3(-aim.y, aim.x, 0).normalized * 0.32f;
+            bool burst = sim.R != null && sim.R.twinAwk > 0;
+            int shots = burst ? 3 : 1;
+            var from = center + side * ((twinSide++ & 1) == 0 ? -1 : 1);
+            float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg - 90f;
+            PlayVfx(VMuzzle, from, burst ? 96f * TK : 76f * TK, 153, angle, 2);
+            if (burst) PlayVfx(VMuzzle, center - (from - center), 96f * TK, 153, angle, 2);
+            for (int i = 0; i < shots; i++)
+            {
+                var end = at + new Vector3(burst ? (i - 1) * 0.13f : 0, burst ? (1 - i) * 0.08f : 0, 0);
+                var tracer = Add(pixel, from, 0.05f, new Color(1f, 0.98f, 0.72f), 10, 0.19f);
+                tracer.a = from; tracer.b = end; tracer.size = 0.035f; tracer.age = -i * 0.025f; tracer.sr.sortingOrder = 119;
+                var edge = Add(pixel, from, 0.05f, new Color(1f, 0.68f, 0.18f, 0.85f), 10, 0.20f);
+                edge.a = from; edge.b = end; edge.size = 0.07f; edge.age = -i * 0.025f; edge.sr.sortingOrder = 118;
+            }
+            var hit = VWBoltHit ?? VBeamHit;
+            PlayVfx(hit, at, 0.62f * OrthoBase / 6f, 120, Random.Range(0, 4) * 90f, 1);
+            for (int i = 0; i < (burst ? 6 : 3); i++)
+            {
+                var spark = Add(square, at, 0.065f, i % 2 == 0 ? new Color(1f, 0.95f, 0.65f) : new Color(1f, 0.58f, 0.2f), 0, 0.16f);
+                spark.v = new Vector3(Random.Range(-2.4f, 2.4f), Random.Range(-2.4f, 2.4f), 0);
+                spark.sr.sortingOrder = 121;
+            }
+        }
+
         void WaveRingFx(Vector3 at, float r)
         {
             if (r <= 0) return;
-            var col = new Color(0.57f, 0.87f, 1f, 0.9f);
+            float map = (float)sim.Bo / PxPerUnit;
+            r = Mathf.Min(r, map * 0.85f);
+            float fade = Mathf.Clamp01(1f - r / Mathf.Max(0.1f, map * 1.15f));
+            var col = new Color(0.24f, 1f, 0.91f, 0.75f * fade + 0.17f);
+            Vector3 point(float a, float radius)
+            {
+                var p = at + new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius * (float)SweepSim.Tilt, 0);
+                float limit = map * 0.96f;
+                float dist = Mathf.Sqrt(p.x * p.x + p.y * p.y / ((float)SweepSim.Tilt * (float)SweepSim.Tilt));
+                return dist > limit ? p * (limit / dist) : p;
+            }
             for (int i = 0; i < 8; i++)
             {
                 float a = i * Mathf.PI / 4f, b = (i + 1) * Mathf.PI / 4f;
-                var p0 = at + new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r * (float)SweepSim.Tilt, 0);
-                var p1 = at + new Vector3(Mathf.Cos(b) * r, Mathf.Sin(b) * r * (float)SweepSim.Tilt, 0);
-                var line = Add(pixel, p0, 0.04f, col, 8, 0.08f); line.a = p0; line.b = p1; line.size = 0.02f;
-                Add(square, p0, 0.05f, col, 8, 0.12f);
+                var p0 = point(a, r); var p1 = point(b, r);
+                var line = Add(pixel, p0, 0.04f, col, 8, 0.12f); line.a = p0; line.b = p1; line.size = 0.035f; line.sr.sortingOrder = 116;
+                var inner = Add(pixel, p0, 0.04f, new Color(0.87f, 1f, 1f, 0.54f * fade), 8, 0.10f);
+                inner.a = point(a, Mathf.Max(0, r - 0.07f)); inner.b = point(b, Mathf.Max(0, r - 0.07f)); inner.size = 0.015f; inner.sr.sortingOrder = 117;
+            }
+            if (r < 0.22f) for (int i = 0; i < 4; i++) { var flashBit = Add(square, at + new Vector3((i % 2 == 0 ? 1 : -1) * 0.09f, (i < 2 ? 1 : -1) * 0.07f, 0), 0.11f, Color.white, 7, 0.14f); flashBit.sr.sortingOrder = 119; }
+            if (sim.R != null && Time.frameCount % 3 == 0)
+            {
+                int glints = 0;
+                foreach (var d in sim.R.junk)
+                {
+                    if (d.dead || glints >= 3) continue;
+                    var p = PxToWorld(d.x, d.y); var delta = p - at;
+                    float distance = Mathf.Sqrt(delta.x * delta.x + delta.y * delta.y / ((float)SweepSim.Tilt * (float)SweepSim.Tilt));
+                    if (Mathf.Abs(distance - r) > 0.18f) continue;
+                    var bit = Add(square, p, 0.08f, new Color(0.8f, 1f, 0.95f), 7, 0.11f); bit.sr.sortingOrder = 118; glints++;
+                }
             }
         }
         // 🚀 전격선 — 쏠 때 포구 번쩍 (구체는 DrawOrbs 가 매 판 그린다 · 09-27)

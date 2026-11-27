@@ -460,6 +460,18 @@ namespace SalvageRun.Orbit
                         p.sr.color = new Color(p.c.r, p.c.g, p.c.b, d9.magnitude < 0.03f ? 0 : u >= 1 ? 1 - Mathf.Clamp01((p.age - (p.life - 0.05f)) / 0.05f) : 1);   // 11-27 판독: 막 떠날 땐 길이가 0 이라 포구에 둥근 점이 뭉쳐 번졌다 → 숨김
                         break;
                     }
+                    case 10:
+                    {
+                        float u = Mathf.Clamp01(p.age / p.life);
+                        var head = Vector3.Lerp(p.a, p.b, u);
+                        var tail = Vector3.MoveTowards(head, p.a, 0.48f);
+                        var streak = head - tail;
+                        tr.position = (head + tail) * 0.5f;
+                        tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(streak.y, streak.x) * Mathf.Rad2Deg);
+                        tr.localScale = new Vector3(streak.magnitude / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
+                        p.sr.color = new Color(p.c.r, p.c.g, p.c.b, p.c.a * Mathf.Clamp01((1f - u) * 4f));
+                        break;
+                    }
                 }
                 if (dead) { p.sr.gameObject.SetActive(false); pool.Push(p.sr); fx.RemoveAt(i); }
             }
