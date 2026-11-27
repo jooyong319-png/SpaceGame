@@ -9,8 +9,8 @@ reg export "HKCU\Software\Unity\UnityEditor\DefaultCompany\game" "$bk\b.reg" /y 
 Remove-Item (Join-Path $Root "Builds\aspect") -Recurse -Force -ErrorAction SilentlyContinue
 try {
   $p = Start-Process -FilePath $Editor -PassThru -NoNewWindow -ArgumentList @("-batchmode","-projectPath",(Join-Path $Root "game"),"-executeMethod","SalvageRun.EditorTools.AspectTour.RunOneBatch","-logFile",(Join-Path $bk "shots.log"))
-  $t = 0; while (-not $p.HasExited -and $t -lt 900) { Start-Sleep -Seconds 3; $t += 3 }
-  if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; "시간 초과 900초" }
+  $t = 0; while (-not $p.HasExited -and $t -lt 1800) { Start-Sleep -Seconds 3; $t += 3 }
+  if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; "시간 초과 1800초" }
   "끝 ($t 초)"
 } finally {
   reg import "$bk\b.reg" 2>$null

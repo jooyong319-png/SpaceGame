@@ -76,6 +76,7 @@ namespace SalvageRun.Orbit
         readonly List<VfxRun> vfxLive = new List<VfxRun>();
         readonly Stack<SpriteRenderer> vfxPool = new Stack<SpriteRenderer>();
         int vfxStarts;
+        public static List<Vector3> TestVfxLog;                                     // 에디터 GIF 촬영용 (평소 null)
         public static int VfxPeak;                                                  // 에디터 시험용 — 가장 많이 동시에 돈 수
 
         /// <summary>한 번 재생 — size = 칸 한 장의 월드 폭. 1 = 재생 · 0 = 상한에 막힘 · -1 = 그림 없음(옛 효과로). prio 가 높으면 상한일 때 낮은 것을 밀어낸다</summary>
@@ -99,6 +100,7 @@ namespace SalvageRun.Orbit
             sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
             vfxLive.Add(new VfxRun { sr = sr, s = s, prio = prio, t = -Mathf.Max(0, delay) });
             if (vfxLive.Count > VfxPeak) VfxPeak = vfxLive.Count;
+            if (TestVfxLog != null && Camera.main != null) { var q = Camera.main.WorldToScreenPoint(at); q.z = Time.time; TestVfxLog.Add(q); if (TestVfxLog.Count > 600) TestVfxLog.RemoveRange(0, 300); }   // 에디터 GIF 촬영용 — 띄운 자리
             return 1;
         }
         void UpdateVfx(float dt)

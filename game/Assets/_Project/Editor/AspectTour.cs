@@ -37,7 +37,7 @@ namespace SalvageRun.EditorTools
             PlayerPrefs.SetString("sweep.backup.meta", PlayerPrefs.GetString("sweep.meta", ""));
             PlayerPrefs.Save();
             oldIndex = SelectedIndex(); oldScreen = PlayerPrefs.GetInt("orbit.screen", 0);
-            f = 0; si = 0; step = 0; running = true;
+            f = 0; si = 0; step = 0; running = true; burst = null; SweepGame.TestVfxLog = new List<Vector3>();
             EditorApplication.update -= Step; EditorApplication.update += Step;
             EditorApplication.EnterPlaymode();
         }
@@ -77,7 +77,17 @@ namespace SalvageRun.EditorTools
 
         static void Next() { step++; f0 = Time.frameCount; }
         static bool Wait(int n) => Time.frameCount - f0 >= n;
-        static void Shot(string what) => ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, Cur.name + "_" + what + ".png"), 1);
+        static void Shot(string what) { if (what.StartsWith("9")) { burst = what; burstN = 0; burstT0 = Time.time; burstLast = -1f; burstLog = new System.Text.StringBuilder(); if (SweepGame.TestVfxLog == null) SweepGame.TestVfxLog = new List<Vector3>(); SweepGame.TestVfxLog.RemoveAll(q => q.z < Time.time - 0.5f); System.IO.Directory.CreateDirectory(GifDir); Cap(); return; } ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, Cur.name + "_" + what + ".png"), 1); }   // 11-27 이펙트 장면은 GIF 용 연속 촬영
+        static string GifDir => System.IO.Path.Combine(OutDir, "gif"); static string burst; static int burstN; static float burstT0, burstLast; static System.Text.StringBuilder burstLog;
+        static void Cap() { ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GifDir, burst + "_" + burstN.ToString("00") + ".png"), 1); var ic = System.Globalization.CultureInfo.InvariantCulture; burstLog.Append((Time.time - burstT0).ToString("0.000", ic)); if (SweepGame.TestVfxLog != null) { foreach (var q in SweepGame.TestVfxLog) burstLog.Append(" " + q.x.ToString("0", ic) + "," + ((Camera.main != null ? Camera.main.pixelHeight : 1080) - q.y).ToString("0", ic)); SweepGame.TestVfxLog.Clear(); } burstLog.AppendLine(); burstLast = Time.time; burstN++; }
+        /// <summary>연속 촬영 중이면 true — 1.5초 동안 0.05초마다 한 장 · 그동안 촬영 차례는 멈춤</summary>
+        static bool Burst(SweepGame g)
+        {
+            if (burst == null) return false;
+            if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20;
+            if (Time.time - burstT0 < 1.5f && burstN < 40) { if (Time.time - burstLast >= 0.05f) Cap(); return true; }
+            System.IO.File.WriteAllText(System.IO.Path.Combine(GifDir, burst + ".txt"), burstLog.ToString()); burst = null; f0 = Time.frameCount; return true;
+        }
 
         static void Step()
         {
@@ -85,6 +95,7 @@ namespace SalvageRun.EditorTools
             f++;
             var g = UnityEngine.Object.FindFirstObjectByType<SweepGame>();
             if (g == null || g.sim == null || f < 60) return;
+            if (Burst(g)) return;
             try
             {
                 switch (step)
@@ -103,45 +114,45 @@ namespace SalvageRun.EditorTools
                     case 21: if (Wait(40)) { Shot("2tree_wprev"); g.hud.TestTip = -1; UndoOpen(g); step = 120; f0 = Time.frameCount; } break;
                     // 🎆 11-27 V6 — UI 연출 (상태 · 돈 · 신용은 안 바꾸고 연출만 부른다)
                     case 120: if (Wait(10)) { g.hud.TestBuyFx(g.hud.TileOf("c_pow")); uiT0 = Time.unscaledTime; step = 121; f0 = Time.frameCount; } break;
-                    case 121: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.15f || Wait(120)) { Shot("9v6_buy"); step = 6; f0 = Time.frameCount; } break;
+                    case 121: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.01f || Wait(120)) { Shot("9v6_buy"); step = 6; f0 = Time.frameCount; } break;
                     case 6: if (Wait(3)) { g.hud.flow = 5; Next(); } break;
                     case 7: if (Wait(40)) { Shot("3shop"); Next(); } break;
                     case 8: Next(); break;                                            // 11-25 증권 방 없음
                     case 9: Next(); break;
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
                     case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); if (one) { step = 122; f0 = Time.frameCount; } else Next(); } break;
-                    case 122: if (Time.unscaledTime - g.hud.TestUiFxAt >= 0.15f || Wait(60)) { Shot("9v6_launch"); step = 12; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); break;   // 출발 순간 (창 아래쪽 분사)
+                    case 122: if (Time.unscaledTime - g.hud.TestUiFxAt >= 0.01f || Wait(60)) { Shot("9v6_launch"); step = 12; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); break;   // 출발 순간 (창 아래쪽 분사)
                     case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); if (one) { step = 40; f0 = Time.frameCount; } else { g.sim.R.fuel = 0; Next(); } } break;   // RunOne 만 — VFX 세 장 (찍는 프레임엔 상태를 안 바꾼다)
                     case 40: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(5)) { g.TestVfx(0); step = 41; f0 = Time.frameCount; } break;
-                    case 41: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.15f || Wait(120)) { Shot("9vfx_break"); step = 42; f0 = Time.frameCount; } break;   // 부서짐 3장째 · 대사 창은 닫고
+                    case 41: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.01f || Wait(120)) { Shot("9vfx_break"); step = 42; f0 = Time.frameCount; } break;   // 부서짐 3장째 · 대사 창은 닫고
                     case 42: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(40)) { g.TestVfx(1); step = 43; f0 = Time.frameCount; } break;
-                    case 43: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.22f || Wait(120)) { Shot("9vfx_gate"); step = 44; f0 = Time.frameCount; } break;   // 관문 붕괴 섬광 뒤 3~4장째
+                    case 43: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.01f || Wait(120)) { Shot("9vfx_gate"); step = 44; f0 = Time.frameCount; } break;   // 관문 붕괴 섬광 뒤 3~4장째
                     case 44: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(60)) { g.TestVfx(2); step = 45; f0 = Time.frameCount; } break;
-                    case 45: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.1f || Wait(120)) { Debug.Log("[비율 검사] VFX 최다 동시 " + SweepGame.VfxPeak); Shot("9vfx_blast"); step = 80; f0 = Time.frameCount; } break;   // 폭발 터진 뒤 0.1초 (2장째)
+                    case 45: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.01f || Wait(120)) { Debug.Log("[비율 검사] VFX 최다 동시 " + SweepGame.VfxPeak); Shot("9vfx_blast"); step = 80; f0 = Time.frameCount; } break;   // 폭발 터진 뒤 0.1초 (2장째)
                     // 🎆 11-27 V3 — 방어막 맞음 · 연쇄 큰 번쩍 · 블랙홀(빨아들이는 중 · 붕괴) · 풀린 관문 맞고 HP 줄 깨짐 (찍는 프레임엔 상태를 안 바꾼다 · 관문 풀림은 끝나면 되돌림)
                     case 80: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(30)) { g.TestV3(1); step = 81; f0 = Time.frameCount; } break;
-                    case 81: if (Time.time - g.TestV3At >= 0.06f || Wait(120)) { Shot("9v3_shield"); step = 82; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 81: if (Time.time - g.TestV3At >= 0.01f || Wait(120)) { Shot("9v3_shield"); step = 82; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     case 82: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(30)) { g.TestV3(0); step = 83; f0 = Time.frameCount; } break;
-                    case 83: if (Time.time - g.TestV3At >= 0.2f || Wait(120)) { Shot("9v3_chain"); step = 84; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 83: if (Time.time - g.TestV3At >= 0.01f || Wait(120)) { Shot("9v3_chain"); step = 84; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     case 84: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(40)) { var r = g.sim.R; Junk best = null; double bd = double.MaxValue; foreach (var d in r.junk) { if (d.dead || d.sig == SweepSim.GateSig) continue; double q = (d.x - 480) * (d.x - 480) + (d.y - 230) * (d.y - 230); if (q < bd) { bd = q; best = d; } } g.sim.DebugHole(best != null ? best.x : 480, best != null ? best.y : 230); g.TestBhAt = -1; step = 85; f0 = Time.frameCount; } break;
                     case 85: if (Wait(50)) { Shot("9v3_bh"); step = 86; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;   // 열린 뒤 약 0.8초 — 빨아들이는 중
                     case 86: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(3)) { g.sim.DebugRelease(); step = 87; f0 = Time.frameCount; } break;
-                    case 87: if (g.TestBhAt >= 0 && Time.time - g.TestBhAt >= 0.2f || Wait(120)) { Shot("9v3_collapse"); step = 88; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 87: if (g.TestBhAt >= 0 && Time.time - g.TestBhAt >= 0.01f || Wait(120)) { Shot("9v3_collapse"); step = 88; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     case 88: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(20)) { oldClean = g.sim.M.cleanReady; g.sim.M.cleanReady = true; step = 89; f0 = Time.frameCount; } break;   // 관문을 잠깐 풀어 둔다
                     case 89: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(60)) { g.TestV3(2); step = 90; f0 = Time.frameCount; } break;
-                    case 90: if (Time.time - g.TestV3At >= 0.22f || Wait(120)) { Shot("9v3_gate"); step = 91; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 90: if (Time.time - g.TestV3At >= 0.01f || Wait(120)) { Shot("9v3_gate"); step = 91; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     case 91: if (Wait(3)) { g.sim.M.cleanReady = oldClean; step = 100; f0 = Time.frameCount; } break;
                     // 🎆 11-27 V4 — 전탄 착탄 비 · 드론 꼬리 · 운석 · 보급 셔틀 분사 · 금고 · 연료통 · 주머니 · 기폭 (화면 사건 · 드론은 이번 판에만 넣는다)
                     case 100: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(30)) { g.TestV4(0); step = 101; f0 = Time.frameCount; } break;
-                    case 101: if (Time.time - g.TestV4At >= 0.15f || Wait(120)) { Shot("9v4_volley"); step = 102; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 101: if (Time.time - g.TestV4At >= 0.01f || Wait(120)) { Shot("9v4_volley"); step = 102; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     case 102: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(30)) { g.sim.DebugDrones(4); step = 103; f0 = Time.frameCount; } break;
                     case 103: if (Wait(70)) { Shot("9v4_drone"); step = 104; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;   // 날기 시작하고 약 1초
                     case 104: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(10)) { v4T0 = Time.time; g.TestV4(2); step = 105; f0 = Time.frameCount; } break;
-                    case 105: if (g.TestV4At > v4T0 + 0.1f && Time.time - g.TestV4At >= 0.18f || Wait(150)) { Shot("9v4_meteor"); step = 106; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 105: if (g.TestV4At > v4T0 + 0.1f && Time.time - g.TestV4At >= 0.01f || Wait(150)) { Shot("9v4_meteor"); step = 106; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     case 106: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(40)) { g.hud.ActGo(0); step = 107; f0 = Time.frameCount; } break;   // 보급 셔틀이 연료통을 놓고 빠지는 장면만 (sim 사건은 안 냄)
                     case 107: if (Wait(30)) { Shot("9v4_convoy"); step = 108; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     case 108: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(40)) { g.TestV4(1); step = 109; f0 = Time.frameCount; } break;
-                    case 109: if (Time.time - g.TestV4At >= 0.15f || Wait(120)) { Shot("9v4_pop"); step = 110; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
+                    case 109: if (Time.time - g.TestV4At >= 0.01f || Wait(120)) { Shot("9v4_pop"); step = 110; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     // 🎆 11-27 V5 — 보조 무기 넷씩 이번 판에만 사서 쏘는 중 (조준은 가까운 잔해 · 찍는 프레임엔 상태를 안 바꾼다 · 끝나면 ShipUndo)
                     case 110: if (Wait(5)) { ShipSave(g); foreach (var id in new[] { "w_hub", "w_slot2", "w_laser", "w_chain", "w_vac", "w_mine" }) LvSet(g, id, 1); step = 111; f0 = Time.frameCount; } break;
                     case 111: if (V5Aim(g, 150)) { Shot("9v5_a"); step = 112; f0 = Time.frameCount; } break;
@@ -151,11 +162,11 @@ namespace SalvageRun.EditorTools
                     case 46: if (Wait(5)) { g.sim.R.fuel = 0; step = 13; f0 = Time.frameCount; } break;
                     case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 123; f0 = Time.frameCount; } else Next(); } break;
                     case 123: if (Wait(5)) { g.hud.TestDlgClose(); g.hud.flow = 2; uiT0 = Time.unscaledTime; g.hud.UiFxRef("vfx_ui_stamp", new Vector2(480 + Mathf.Max(0, (g.hud.TestVw - 960) / 2), 112), 128 * 1.5f); step = 124; f0 = Time.frameCount; } break;   // 납부 도장 — 연출만 (납부 상태는 그대로)
-                    case 124: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.2f || Wait(120)) { Shot("9v6_stamp"); step = 30; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); break;   // RunOne 만 — 격납고 · 레이저선 정비고 · 레이저선 출동 세 장 더
+                    case 124: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.01f || Wait(120)) { Shot("9v6_stamp"); step = 30; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); break;   // RunOne 만 — 격납고 · 레이저선 정비고 · 레이저선 출동 세 장 더
                     case 30: if (Wait(3)) { ShipSave(g); g.sim.M.credit = Math.Max(g.sim.M.credit, 120); g.sim.M.careerOpen = true; g.hud.TestHangar(0, SweepSim.LaserShip); step = 31; f0 = Time.frameCount; } break;
                     case 31: if (Wait(40)) { Shot("6hangar"); step = 125; f0 = Time.frameCount; } break;
                     case 125: if (Wait(5)) { uiT0 = Time.unscaledTime; g.hud.testShipFx = true; step = 126; f0 = Time.frameCount; } break;   // 배 구매 연출만 (신용 · 가진 배는 그대로)
-                    case 126: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.2f || Wait(120)) { Shot("9v6_ship"); step = 36; f0 = Time.frameCount; } break;   // 찍는 프레임엔 화면을 안 바꾼다 (같은 프레임에 바꾸면 바뀐 화면이 찍혔다)
+                    case 126: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.01f || Wait(120)) { Shot("9v6_ship"); step = 36; f0 = Time.frameCount; } break;   // 찍는 프레임엔 화면을 안 바꾼다 (같은 프레임에 바꾸면 바뀐 화면이 찍혔다)
                     case 36: if (Wait(5)) { g.sim.M.careerOpen = false; g.sim.M.shipsOwned |= 1 << SweepSim.LaserShip; g.sim.M.ship = SweepSim.LaserShip;
                             foreach (var (id, lv) in new[] { ("c_pow", 99), ("fl_a", 3), ("fl_b", 3), ("fl_c", 1) }) LvSet(g, id, lv);
                             g.hud.flow = 3; step = 32; f0 = Time.frameCount; } break;
@@ -235,8 +246,8 @@ namespace SalvageRun.EditorTools
                     case 72:
                     {
                         var r = g.sim.R;
-                        if (!v2On && g.TestAwkOnAt >= 0 && Time.time - g.TestAwkOnAt >= 0.12f) { Shot("9v2_on"); v2On = true; break; }   // 켜짐 — 포탑에서 위로
-                        bool shoot = v2On && g.TestAwkAt >= 0 && Time.time - g.TestAwkAt >= 0.3f;   // 각성 그림 한가운데쯤
+                        if (!v2On && g.TestAwkOnAt >= 0 && Time.time - g.TestAwkOnAt >= 0.01f) { Shot("9v2_on"); v2On = true; break; }   // 켜짐 — 포탑에서 위로
+                        bool shoot = v2On && g.TestAwkAt >= 0 && Time.time - g.TestAwkAt >= 0.01f;   // 각성 그림 한가운데쯤
                         if (shoot || Wait(1200)) { Debug.Log("[비율 검사] V2 " + V2Name[v2] + (shoot ? "" : " (시간 끝)")); Shot("9v2_" + V2Name[v2]); step = 73; f0 = Time.frameCount; break; }
                         g.hud.TestDlgClose();
                         if (!r.over)
@@ -289,7 +300,7 @@ namespace SalvageRun.EditorTools
         static void UndoOpen(SweepGame g) { for (int k = openedLv.Count - 1; k >= 0; k--) g.sim.S.lv[openedLv[k].i] = openedLv[k].lv; openedLv.Clear(); }
         static void Done()
         {
-            EditorApplication.update -= Step; running = false; one = false; SweepGame.TestAim = false;
+            EditorApplication.update -= Step; running = false; SweepGame.TestVfxLog = null; one = false; SweepGame.TestAim = false;
             PlayerPrefs.SetString("sweep.state", PlayerPrefs.GetString("sweep.backup.state", ""));
             PlayerPrefs.SetString("sweep.meta", PlayerPrefs.GetString("sweep.backup.meta", ""));
             PlayerPrefs.SetInt("orbit.screen", oldScreen);
