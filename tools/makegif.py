@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 
 src, out = sys.argv[1], sys.argv[2]
-ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None; FULL = len(sys.argv) > 4
+ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] != 'all' else None; CROP = len(sys.argv) > 4 and sys.argv[4] == 'crop'   # 🔴 11-28 사장님: 기본은 화면 전체 원본 크기 (자르지 말 것)
 os.makedirs(out, exist_ok=True)
 CW, CH = 960, 540
 for txt in sorted(glob.glob(os.path.join(src, '*.txt'))):
@@ -30,12 +30,11 @@ for txt in sorted(glob.glob(os.path.join(src, '*.txt'))):
         cx = float(np.median([q[0] for q in pts])); cy = float(np.median([q[1] for q in pts]))
         x0 = int(min(max(cx - CW / 2, 0), W - CW)); y0 = int(min(max(cy - CH / 2, 0), H - CH))
     x1, y1 = x0 + CW, y0 + CH
-    if FULL: x0, y0, x1, y1 = 0, 0, W, H
+    if not CROP: x0, y0, x1, y1 = 0, 0, W, H
     src_kind = 'pos' if pts else 'diff'
     fr = []
     for im in ims:
         c = im.crop((x0, y0, x1, y1))
-        if FULL: c = c.resize((960, 540), Image.LANCZOS)
         fr.append(c.quantize(colors=160, method=Image.Quantize.MEDIANCUT))
     n = min(len(fr), len(ts))
     dur = [max(20, int(round((ts[i + 1] - ts[i]) * 1000))) for i in range(n - 1)] + [700]
