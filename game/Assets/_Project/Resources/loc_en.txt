@@ -184,7 +184,7 @@
 대충돌	Great Collision
 왼쪽에서 연료통 하나 · 부수면 연료 충전	A fuel canister from the left · break it to refuel
 오른쪽 위에 파편 서른 · 뭉쳤을 때 쓸면 연쇄	Thirty fragments top right · sweep them while clumped for a chain
-왼쪽에서 고철 쏟아짐 · 길목 차단	Scrap pours in from the left · block the path
+큰 화물선이 고철을 뿌리며 지나감 · 길목 차단	A big freighter passes, scattering scrap · block the path
 금고 위성 행렬 통과 · 놓치기 전에	A line of vault satellites passes · get them before they leave
 오른쪽 위에 파편 60개 · 폭탄 위성 섞임	Sixty fragments top right · bomb satellites mixed in
 빔 위력	Beam Power
@@ -308,7 +308,6 @@
 ✦ 기뢰 3단계	✦ Mine Tier 3
 ✦ 냉동 빔 3단계	✦ Freeze Beam Tier 3
 ✦ 분열탄 3단계	✦ Cluster Bomb Tier 3
-✦ 자석 펄스 3단계	✦ Magnet Pulse Tier 3
 ✦ 레일건 3단계	✦ Railgun Tier 3
 무기고	Arsenal
 처음부터 열림 — 여기서 뻗은 무기를 구매하면 공격 시 확률로 함께 발동	Open from the start — weapons bought from here have a chance to fire along with your shots
@@ -382,11 +381,8 @@
 첫 칸: 확률 ×1.5 · 파편 +3 / 둘째 칸: 파편이 가까운 잔해를 추적	First: chance ×1.5 · +3 fragments / Second: fragments seek nearby debris
 분열탄 각성	Cluster Bomb Awakening
 파편이 한 번 더 3개로 분열	Fragments split into three once more
-자석 펄스	Magnet Pulse
 공격 때 5% — 주변 잔해를 한 점으로 끌어모은 뒤 쾅	5% on attack — pulls nearby debris into one point, then boom
-자석 펄스 강화	Magnet Pulse Upgrade
 첫 칸: 확률 ×1.5 · 끌림 반경 +40% / 둘째 칸: 모인 만큼 큰 폭발	First: chance ×1.5 · pull radius +40% / Second: bigger blast the more it gathers
-자석 펄스 각성	Magnet Pulse Awakening
 모인 자리에 블랙홀 생성	A black hole opens where debris gathered
 레일건	Railgun
 공격 시 4% — 한 줄 관통, 매우 강하고 장갑도 관통	4% on attack — pierces a whole line, hits very hard and goes through armor
@@ -428,7 +424,6 @@
 서리 원 +20% · 어는 시간 +0.5초	Frost circle +20% · freeze time +0.5s
 분열탄 특화	Cluster Bomb Mastery
 파편 +2	+2 fragments
-자석 펄스 특화	Magnet Pulse Mastery
 끄는 범위 +20%	Pull range +20%
 레일건 특화	Railgun Mastery
 사거리 +120 — 3단계: 한 줄 더	Range +120 — level 3: one more line
@@ -450,7 +445,6 @@
 태양 빛이 닿지 않는 곳 — 값 ×177147 · 드문드문 · 가장 비쌈	Beyond the sunlight — value ×177147 · sparse · the most valuable
 집게 빔	Claw Beam
 청소기	Vacuum
-자석	Magnet
 빔 · 선체	Beam · Hull
 블랙홀 · 보급	Black Hole · Supply
 사무실	Office
@@ -520,7 +514,6 @@
 작살	Harpoon
 이어 튀기	Ricochet
 조준점 가까운 잔해부터 맞히고 꺾여 날아 다음 잔해로 이어 튀는 작살 — 튈수록 약해짐. 모여 있는 잔해에 강함	A homing harpoon hits the debris nearest your aim, then veers to the next one and the next — weaker with each hop. Strong against clusters.
-전격선	Tesla Ship
 전기 구체	Electric Orb
 지지기	Zap
 조준점으로 전기 구체 투척 — 날아가며 둘레 잔해에 번개, 도착하면 잠시 머문 뒤 폭발	Throws an electric orb at the aim point — zaps nearby debris in flight, lingers on arrival, then bursts
@@ -528,11 +521,9 @@
 유도 미사일	Homing Missiles
 쫓기	Seek
 누르고 있으면 작은 미사일이 연속 발사되어 조준점 둘레 잔해를 스스로 추적 — 빗나가지 않지만 한 발이 약함	Hold to launch a stream of small missiles that pick and chase debris around the aim point — never miss, but each is small
-냉동선	Frost Ship
 서리 포	Frost Cannon
 얼려 깨기	Freeze & Shatter
 조준점에 서리 원 폭발 — 언 잔해는 모든 피해 2배, 언 채 부서지면 산산조각 나 주변 타격	A frost circle bursts at the aim point — frozen debris takes double from everything and shatters into its neighbors when broken
-분열탄선	Cluster Ship
 분열 포탄	Cluster Shell
 흩뿌리기	Scatter
 포탄이 조준점에 떨어져 폭발 후 파편 4개로 분열 — 몰린 곳에 강함. 낙하 중 잔해가 움직임	A shell lands at the aim point, bursts and splits into four fragments — strong on clusters. Debris moves while it falls
@@ -1752,3 +1743,59 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 발동 확률 ×2 · 위력 ×2 · 범위 ×1.3 (목성 항로 뒤)	Proc chance ×2 · power ×2 · radius ×1.3 (after the Jupiter route)
 범위 +30%	Radius +30%
 범위 +30% · 두 발	Radius +30% · 2 strikes
+전격 구체	Electric Orb
+공격 때 발동 — 구체 번개 수 · 피해 · 머무는 시간이 증가	Triggers on attack — increases the orb's zaps, damage, and linger time
+전격 구체 강화	Electric Orb Upgrade
+구체 번개 수 · 피해 · 머무는 시간이 증가	Increases the orb's zaps, damage, and linger time
+장착 중 게이지가 차면 강화 발동	While equipped, triggers an empowered attack when the gauge fills
+잔해 80개 파괴마다 운석 낙하 · 대폭발 — 궤도일보 1면	Every 80 debris destroyed, a meteor falls and causes a huge blast — front page of the Orbital Daily
+가끔 금빛 잔해 출현 — 값 ×3	Golden debris occasionally appears — value ×3
+공격 때 발동 — 서리 범위 · 어는 시간 · 빙쇄 전파가 증가	Triggers on attack — increases frost radius, freeze duration, and shatter spread
+냉동 강화	Frost Upgrade
+서리 범위 · 어는 시간 · 빙쇄 전파가 증가	Increases frost radius, freeze duration, and shatter spread
+분열	Cluster Shell
+공격 때 발동 — 포탄 파편 수 · 범위 · 관문 피해가 증가	Triggers on attack — increases shell fragments, area, and gate damage
+분열 강화	Cluster Shell Upgrade
+포탄 파편 수 · 범위 · 관문 피해가 증가	Increases shell fragments, area, and gate damage
+교대 조준	Alternating Aim
+두 포구가 다른 표적을 더 잘 찾음	Each barrel finds a different target more easily
+쌍포 연사	Twin Barrage
+교대 사격 간격 감소	Reduces the interval between alternating shots
+교차 화력	Crossfire
+두 번째 표적 피해 증가	Increases damage to the second target
+✨ 각성 · 쌍포 폭주	✨ Awakening · Twin Barrage
+일정 시간 양쪽 포구 동시 연사	Both barrels fire together for a short time
+파동 범위	Wave Reach
+충격 고리 반경 증가	Increases the shock ring radius
+파동 잔향	Wave Echo
+같은 잔해를 다시 타격	Hits the same debris again
+관문 진동	Gate Resonance
+관문 피해 증가	Increases gate damage
+✨ 각성 · 파동 횡단	✨ Awakening · Wave Crossing
+화면을 가로지르는 연속 충격 고리	Sends successive shock rings across the screen
+쌍포선	Twin Ship
+교대 포격	Alternating Fire
+교대 사격	Alternating Shots
+좌우 포구가 서로 다른 잔해를 번갈아 겨눔. 각성하면 양쪽이 동시에 연사	Left and right barrels alternate between different debris. Awakening makes both fire together
+조준점 둘레 잔해를 추적하는 유도 미사일	Homing missiles track debris around the aim point
+파동선	Wave Ship
+충격 고리	Shock Ring
+연속 타격	Repeated Hits
+맞은 자리에서 타원 충격 고리가 넓어지며 주변 잔해를 연속 타격	An elliptical shock ring expands from the impact point and repeatedly hits nearby debris
+조준점 가까운 잔해부터 꺾여 날아 다음 잔해로 이어 튀는 작살	A harpoon bends from the debris nearest your aim to the next target
+쌍포 위력	Twin Power
+두 포구의 한 발 피해 +1 (단계마다)	Damage per shot from either barrel +1 per level
+교대 탐지	Alternating Targeting
+서로 다른 잔해를 찾는 범위 증가	Increases range for finding different debris
+쌍포 증폭	Twin Amplifier
+쌍포 화력 +8% (단계마다)	Twin damage +8% per level
+파동 위력	Wave Power
+충격 고리 피해 +1 (단계마다)	Shock ring damage +1 per level
+파동 반경	Wave Radius
+충격 고리 최대 반경 증가	Increases maximum shock ring radius
+파동 증폭	Wave Amplifier
+파동 화력 +8% (단계마다)	Wave damage +8% per level
+파동 횡단	Wave Crossing
+쌍포 폭주	Twin Barrage
+강화 	Upgrade 
+<size=10><color=#5a6475>트리의 주포 칸 셋은 배의 무기에 맞게 바뀐다.\n보조 무기는 어느 배든 사용할 수 있다.	<size=10><color=#5a6475>The three main weapon nodes change with your ship.\nAuxiliary weapons work on any ship.
