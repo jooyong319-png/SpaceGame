@@ -110,6 +110,8 @@ namespace SalvageRun.Orbit
         }
         /// <summary>방어막 맞음 — 맞은 쪽 육각 변 하나가 밝게 · 이웃 변 반쪽씩 · 안쪽 평행선 · 네모 불똥 (ShieldHex 와 같은 회전)</summary>
         float shFlashAt = -9, shFlashAng; Vector3 shFlashC;
+        /// <summary>HUD 관문 이름표가 맞은 변을 덮지 않게 — 반짝이는 동안 1 → 0 (11-27: 관문이 화면 위쪽이면 이름표가 막 아래로 내려와 배 쪽 변을 짙은 상자로 덮었다)</summary>
+        public float ShieldFlashK { get { float k = (Time.time - shFlashAt) / ShFlashT; return k < 0 || k >= 1 ? 0 : 1 - k; } }
         const float ShFlashT = 0.4f;
         // 11-27 판독 「사진에 안 나옴」 — 흐려지는 조각(수명 0.16 · 0.35초)은 배치 모드의 긴 프레임(dt)에서 찍기 전에 수명이 끝났다 → 매 프레임 그 시각 기준으로 다시 그린다 (V3Tick)
         void ShieldSparks(Vector3 c, float ang)

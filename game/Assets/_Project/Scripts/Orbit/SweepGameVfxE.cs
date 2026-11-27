@@ -24,6 +24,8 @@ namespace SalvageRun.Orbit
         static VfxSheet VWMagPull => VW("mag_pull", true);
         static VfxSheet VWRailLine => VW("rail_line");
         public float TestV5At = -1;
+        /// <summary>🎆 11-27 V6 — HUD(IMGUI) 재생기용 시트 칸 (json 칸 좌표대로 · 없으면 null)</summary>
+        public static Sprite[] UiFrames(string n) { var s = Sheet(n, 14); return s != null ? s.f : null; }
 
         // ── 이어지는 반복 그림 (레이저 · 냉동 빔 닿는 자리 · 진공 · 자석 끄는 동안) — 이름마다 하나 · 다시 부르면 자리 옮기고 늘림 · 따로 8개
         class TLoop { public SpriteRenderer sr; public VfxSheet s; public Vector3 at; public float t, until, size, rot, sy = -1; }

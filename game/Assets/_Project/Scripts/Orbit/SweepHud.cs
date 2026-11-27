@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
         public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = (scoop ? Loc.T("특종 — ") : "") + head; }
-        public void OnBillPaid(string text, int billNo) { paidText = text; paidT = 3f; paidBill = billNo; if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
+        public void OnBillPaid(string text, int billNo) { UiFxRef("vfx_ui_stamp", new Vector2(ox + 480, 112), 128 * 1.5f); paidText = text; paidT = 3f; paidBill = billNo; if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
         public void OnWon() { endStage = 0; newsOpen = false; }
 
         public void OnRunEnd()
@@ -66,7 +66,7 @@ namespace SalvageRun.Orbit
             showResult = false; bankruptArmed = false;
             sim.StartRun();
             zoomInT = reduceMotion ? 0 : ZoomLen; zoomOutT = 0;               // 🪟 11-10 조종실 창으로 줌 인
-            launchT = LaunchLen; OrbitSfx.Play("launch", 1f); game.shake = 0.18f;   // 🚀 출발 — 창을 뚫고 나간다
+            launchT = LaunchLen; OrbitSfx.Play("launch", 1f); game.shake = 0.18f; UiFxRef("vfx_ui_launch", new Vector2(ox + 250, 430), 256 * 1.8f);   // 🎆 11-27 V6 출발 — 창 아래쪽에서 오른쪽으로   // 🚀 출발 — 창을 뚫고 나간다
         }
 
         static Texture2D Tex(Color c) { var t = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave }; t.SetPixel(0, 0, c); t.Apply(); return t; }

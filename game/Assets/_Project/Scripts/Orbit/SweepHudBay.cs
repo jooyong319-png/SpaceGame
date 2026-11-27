@@ -27,10 +27,11 @@ namespace SalvageRun.Orbit
         readonly List<(int from, int to, float t0)> buyFlows = new List<(int, int, float)>();
         readonly List<(int k, string txt, float t0)> buyCoins = new List<(int, string, float)>();
         const float FlowLen = 0.45f, PingLen = 0.4f;
-        public void TestBuyFx(int k) { if (gtiles != null && k >= 0 && k < gtiles.Count) BuyAnim(k, "-1.2K"); }   // 에디터 시험용
+        public void TestBuyFx(int k) { if (gtiles != null && k >= 0 && k < gtiles.Count) testBuyFxK = k; }   // 에디터 시험용 — 다음 OnGUI 에서 그 칸 구매 연출만 (11-27 화면 좌표가 맞게)   // 에디터 시험용
         void BuyAnim(int k, string spent)
         {
             float now = Time.unscaledTime; tileBuyT[k] = now;
+            if (tileScr.TryGetValue(k, out var tsr)) { var bid = gtiles[k].stat >= 0 ? SweepSim.Nodes[gtiles[k].stat].id : ""; UiFxAt(bid.StartsWith("p_") ? "vfx_ui_planet" : "vfx_ui_buy", tsr.center, bid.StartsWith("p_") ? 128 * 1.1f : 64 * 1.4f); }   // 🎆 11-27 V6 칸 구매 · 행성 칸
             if (spent != null) buyCoins.Add((k, spent, now));
             if (reduceMotion) return;
             int j = 0;
@@ -358,6 +359,7 @@ namespace SalvageRun.Orbit
                 GUI.color = Color.white;
                 if (inArea && r.Contains(ev.mousePosition)) hover = k;
                 tileScr[k] = r;                                                 // 💬 마우스 오버 설명 창 자리
+                if (testBuyFxK == k && Event.current.type == EventType.Repaint) { testBuyFxK = -1; BuyAnim(k, "-1.2K"); }
                 bool clicked = !isRoot && (next || inf && owned) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
                 if (clicked && ns == NodeSt.Can)
                 {
@@ -367,7 +369,7 @@ namespace SalvageRun.Orbit
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
                     else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 — 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
                     nodePulse[t.stat] = 1; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.15f); lastBuyBranch = n.branch; panelK = k;
-                    if (SweepSim.KeyNodes.Contains(n.id)) BuyFx(pc, new Color(0.71f, 0.61f, 1f), true, Loc.T("핵심 해금!"));   // 핵심 칸만 큰 글자 — 나머지는 도장으로
+                    if (SweepSim.KeyNodes.Contains(n.id)) { BuyFx(pc, new Color(0.71f, 0.61f, 1f), true, Loc.T("핵심 해금!")); UiFxAt("vfx_ui_unlock", pc, 128 * 1.5f); }   // 핵심 칸만 큰 글자 — 나머지는 도장으로
                 }
                 else if (clicked && ns != NodeSt.Max)
                 { OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); tileDenyT[k] = Time.unscaledTime; int bk = ns == NodeSt.Hidden ? BlockTile(k) : -1; Deny(pc, bk >= 0 ? TileName(bk) + Loc.T(" 먼저") : WhyNot(t.stat)); }   // 🚫 안 눌리는 칸 — 왜 안 되는지 그 자리에 (09-25 사장님 「안 눌리는 게 있던데」)

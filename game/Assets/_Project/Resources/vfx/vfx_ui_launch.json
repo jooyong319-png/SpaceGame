@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "vfx-ui-launch 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 96
+   },
+   "pivot": {
+    "x": 0.046875,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-ui-launch 1.png",
+   "frame": {
+    "x": 256,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 96
+   },
+   "pivot": {
+    "x": 0.046875,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-ui-launch 2.png",
+   "frame": {
+    "x": 512,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 96
+   },
+   "pivot": {
+    "x": 0.046875,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-ui-launch 3.png",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 256,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 96
+   },
+   "pivot": {
+    "x": 0.046875,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-ui-launch 4.png",
+   "frame": {
+    "x": 256,
+    "y": 96,
+    "w": 256,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 96
+   },
+   "pivot": {
+    "x": 0.046875,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-ui-launch 5.png",
+   "frame": {
+    "x": 512,
+    "y": 96,
+    "w": 256,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 96
+   },
+   "pivot": {
+    "x": 0.046875,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-ui-launch 6.png",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 256,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 96
+   },
+   "pivot": {
+    "x": 0.046875,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-ui-launch 7.png",
+   "frame": {
+    "x": 256,
+    "y": 192,
+    "w": 256,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 96
+   },
+   "pivot": {
+    "x": 0.046875,
+    "y": 0.5
+   },
+   "duration": 71
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "vfx-ui-launch.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 768,
+   "h": 288
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 12,
+   "y": 48
+  },
+  "frameTags": [
+   {
+    "name": "vfx-ui-launch",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

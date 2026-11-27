@@ -265,7 +265,7 @@ namespace SalvageRun.Orbit
                     const float gH = 42; float gTop = gy - gRing - 6 - gH;              // 11-25 이름표는 막 바깥 위 · 두 줄 높이 (전엔 막과 겹쳐 둘째 줄이 잘렸다 · 10-10 옛 코드 두 줄 42)
                     if (gTop < 60) gTop = gy + gRing + 6;                                // 관문이 화면 위쪽이면 막 아래로
                     var gr = new Rect(Mathf.Clamp(gx - 110, 8, vw - 228), Mathf.Clamp(gTop, 60, RefH - 120), 220, gH);
-                    float ga = GateTagAlpha(gr);                                       // 11-10 사장님 「글 상자에 마우스가 가까이 가면 반투명하게」 — 조준점이 다가오면 밑의 잔해가 보이게
+                    float ga = GateTagAlpha(gr) * (1f - 0.85f * game.ShieldFlashK);   // 🛡 11-27 맞은 변 반짝 동안 이름표를 옅게                                       // 11-10 사장님 「글 상자에 마우스가 가까이 가면 반투명하게」 — 조준점이 다가오면 밑의 잔해가 보이게
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f * ga); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f * ga), 1);
                     GUI.color = new Color(1, 1, 1, ga);
                     string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color></size>").Replace("</size>", ""), 11, gr.width - 16, label, 8), g2 = Fit(Loc.T("<size=10><color=#9fdcff>청구서 ").Replace("<size=10>", "") + sim.GateBill + Loc.T("장 납부 시 해제</color></size>").Replace("</size>", ""), 10, gr.width - 16, label, 8);

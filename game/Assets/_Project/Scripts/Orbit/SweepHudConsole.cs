@@ -515,7 +515,7 @@ namespace SalvageRun.Orbit
             if (!art && !can && glassK < 0.05f) Lbl(new Rect(cx - 30, by - 10, 60, 18), Loc.T("<size=10><color=#c8d0dc>잠김</color></size>"), center);
             if (ovGlass && Bt(new Rect(cx - 36, by - 18, 72, 50), GUIContent.none, GUIStyle.none))
             {
-                if (can) { glassOpen = true; glassT = 5f; OrbitSfx.Play("clank", 0.8f); } else OrbitSfx.Play("tick", 0.5f, 0.1f, 0.02f);
+                if (can) { glassOpen = true; glassT = 5f; OrbitSfx.Play("clank", 0.8f); UiFxAt("vfx_ui_glass", new Vector2(cx, by + 6), 96 * 1.1f); }   // 🎆 11-27 V6 유리 덮개 열림 else OrbitSfx.Play("tick", 0.5f, 0.1f, 0.02f);
             }
             // 명판
             var plate = new Rect(r.x - 6, box.yMax + 3, r.width + 12, 18);
@@ -527,7 +527,7 @@ namespace SalvageRun.Orbit
         // 🎬 막 전환 카드 — 화면 가운데 3.5초 (09-24 레벨 설계: 목성 = 2막 · 해왕성 = 3막)
         int actN; float actT;
         string actSub;
-        public void ShowAct(int n, string sub = null) { actN = n; actT = 3.5f; actSub = sub; }
+        public void ShowAct(int n, string sub = null) { actN = n; actT = 3.5f; actSub = sub; if (n == 1) UiFxRef("vfx_ui_planet", new Vector2(ox + 480, 250), 128 * 2f); }   // 🎆 11-27 V6 관문 붕괴 → 행성 열림
         void ActCard()
         {
             if (actT <= 0) return;

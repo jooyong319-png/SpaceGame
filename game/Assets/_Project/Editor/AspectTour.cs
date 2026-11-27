@@ -100,13 +100,17 @@ namespace SalvageRun.EditorTools
                     case 4: if (Wait(3)) { g.hud.flow = 3; Next(); } break;
                     case 5: if (Wait(40)) { Shot("2tree"); if (one) { g.hud.TestTip = g.hud.TileOf("c_pow"); step = 20; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 칸 설명 창 · 발사 장면 두 장 더
                     case 20: if (Wait(30)) { Shot("2tree_tip"); OpenFor(g, "w_vac"); g.hud.TestTip = g.hud.TileOf("w_vac"); step = 21; f0 = Time.frameCount; } break;
-                    case 21: if (Wait(40)) { Shot("2tree_wprev"); g.hud.TestTip = -1; UndoOpen(g); step = 6; f0 = Time.frameCount; } break;
+                    case 21: if (Wait(40)) { Shot("2tree_wprev"); g.hud.TestTip = -1; UndoOpen(g); step = 120; f0 = Time.frameCount; } break;
+                    // 🎆 11-27 V6 — UI 연출 (상태 · 돈 · 신용은 안 바꾸고 연출만 부른다)
+                    case 120: if (Wait(10)) { g.hud.TestBuyFx(g.hud.TileOf("c_pow")); uiT0 = Time.unscaledTime; step = 121; f0 = Time.frameCount; } break;
+                    case 121: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.15f || Wait(120)) { Shot("9v6_buy"); step = 6; f0 = Time.frameCount; } break;
                     case 6: if (Wait(3)) { g.hud.flow = 5; Next(); } break;
                     case 7: if (Wait(40)) { Shot("3shop"); Next(); } break;
                     case 8: Next(); break;                                            // 11-25 증권 방 없음
                     case 9: Next(); break;
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
-                    case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); Next(); } break;
+                    case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); if (one) { step = 122; f0 = Time.frameCount; } else Next(); } break;
+                    case 122: if (Time.unscaledTime - g.hud.TestUiFxAt >= 0.15f || Wait(60)) { Shot("9v6_launch"); step = 12; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); break;   // 출발 순간 (창 아래쪽 분사)
                     case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); if (one) { step = 40; f0 = Time.frameCount; } else { g.sim.R.fuel = 0; Next(); } } break;   // RunOne 만 — VFX 세 장 (찍는 프레임엔 상태를 안 바꾼다)
                     case 40: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(5)) { g.TestVfx(0); step = 41; f0 = Time.frameCount; } break;
                     case 41: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (g.TestVfxAge >= 0.15f || Wait(120)) { Shot("9vfx_break"); step = 42; f0 = Time.frameCount; } break;   // 부서짐 3장째 · 대사 창은 닫고
@@ -145,9 +149,13 @@ namespace SalvageRun.EditorTools
                     case 113: if (V5Aim(g, 150)) { Shot("9v5_b"); step = 114; f0 = Time.frameCount; } break;
                     case 114: if (Wait(5)) { SweepGame.TestAim = false; ShipUndo(g); step = 46; f0 = Time.frameCount; } break;
                     case 46: if (Wait(5)) { g.sim.R.fuel = 0; step = 13; f0 = Time.frameCount; } break;
-                    case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 30; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 격납고 · 레이저선 정비고 · 레이저선 출동 세 장 더
+                    case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 123; f0 = Time.frameCount; } else Next(); } break;
+                    case 123: if (Wait(5)) { g.hud.TestDlgClose(); g.hud.flow = 2; uiT0 = Time.unscaledTime; g.hud.UiFxRef("vfx_ui_stamp", new Vector2(480 + Mathf.Max(0, (g.hud.TestVw - 960) / 2), 112), 128 * 1.5f); step = 124; f0 = Time.frameCount; } break;   // 납부 도장 — 연출만 (납부 상태는 그대로)
+                    case 124: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.2f || Wait(120)) { Shot("9v6_stamp"); step = 30; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); break;   // RunOne 만 — 격납고 · 레이저선 정비고 · 레이저선 출동 세 장 더
                     case 30: if (Wait(3)) { ShipSave(g); g.sim.M.credit = Math.Max(g.sim.M.credit, 120); g.sim.M.careerOpen = true; g.hud.TestHangar(0, SweepSim.LaserShip); step = 31; f0 = Time.frameCount; } break;
-                    case 31: if (Wait(40)) { Shot("6hangar"); step = 36; f0 = Time.frameCount; } break;   // 찍는 프레임엔 화면을 안 바꾼다 (같은 프레임에 바꾸면 바뀐 화면이 찍혔다)
+                    case 31: if (Wait(40)) { Shot("6hangar"); step = 125; f0 = Time.frameCount; } break;
+                    case 125: if (Wait(5)) { uiT0 = Time.unscaledTime; g.hud.testShipFx = true; step = 126; f0 = Time.frameCount; } break;   // 배 구매 연출만 (신용 · 가진 배는 그대로)
+                    case 126: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.2f || Wait(120)) { Shot("9v6_ship"); step = 36; f0 = Time.frameCount; } break;   // 찍는 프레임엔 화면을 안 바꾼다 (같은 프레임에 바꾸면 바뀐 화면이 찍혔다)
                     case 36: if (Wait(5)) { g.sim.M.careerOpen = false; g.sim.M.shipsOwned |= 1 << SweepSim.LaserShip; g.sim.M.ship = SweepSim.LaserShip;
                             foreach (var (id, lv) in new[] { ("c_pow", 99), ("fl_a", 3), ("fl_b", 3), ("fl_c", 1) }) LvSet(g, id, lv);
                             g.hud.flow = 3; step = 32; f0 = Time.frameCount; } break;
@@ -247,7 +255,7 @@ namespace SalvageRun.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[비율 검사] " + e.Message); f = 99001; EditorApplication.ExitPlaymode(); }
         }
-        static readonly int[] V1aShip = { 0, 1, 2, 3, 4, 5, 6, SweepSim.LaserShip }; static readonly string[] V1aName = { "beam", "scatter", "harpoon", "tesla", "missile", "frost", "cluster", "laser" }; static int v1a; static double orbT0 = -1; static bool oldClean; static float v4T0;
+        static readonly int[] V1aShip = { 0, 1, 2, 3, 4, 5, 6, SweepSim.LaserShip }; static readonly string[] V1aName = { "beam", "scatter", "harpoon", "tesla", "missile", "frost", "cluster", "laser" }; static int v1a; static double orbT0 = -1; static bool oldClean; static float v4T0, uiT0;
         /// <summary>V5 — 가까운 잔해를 누르고 쏜다 · n 프레임 뒤 보조 무기 그림이 막(0.1초 안) 나온 프레임에 true (찍는 프레임엔 아무것도 안 바꾼다)</summary>
         static bool V5Aim(SweepGame g, int n)
         {

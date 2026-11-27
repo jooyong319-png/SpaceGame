@@ -111,13 +111,14 @@ namespace SalvageRun.Orbit
                 for (int p = 0; p < 5; p++) { GUI.color = p < ShipStat[hangarPick][k] ? ac : new Color(0.14f, 0.17f, 0.27f); GUI.DrawTexture(new Rect(I.x + 50 + p * 30, yy, 26, 10), white); }
                 GUI.color = Color.white;
             }
+            if (testShipFx && Event.current.type == EventType.Repaint) { testShipFx = false; UiFxAt("vfx_ui_ship", new Vector2(st.center.x, st.y + 30 + (st.height - 36) / 2), Mathf.Max(192, st.width * 0.95f)); }   // 에디터 사진용
             var bb = new Rect(I.x, I.y + 206, 220, 40);
             if (mine) Lbl(bb, "<size=13><color=#6fe3a0>" + (hangarPick == sim.Ship ? Loc.T("지금 타는 배") : Loc.T("보유 중 — 아래 [출발]로 이 배 탑승")) + "</color></size>", label);
             else
             {
                 bool can = M.credit >= sd.price;
                 GUI.enabled = can;
-                if (Bt(bb, can ? Fit(Loc.T("구매 · 신용 ") + sd.price, 15, bb.width - 12, btnC, 10) : Fit("<color=#5a6475>" + Loc.T("신용 ") + sd.price + Loc.T(" 필요 (지금 ") + M.credit.ToString("0") + ")</color>", 13, bb.width - 12, btnC, 9), btnC) && sim.BuyShip(hangarPick)) { OrbitSfx.Play("buy", 1f); OrbitSfx.Play("unit", 0.8f); }
+                if (Bt(bb, can ? Fit(Loc.T("구매 · 신용 ") + sd.price, 15, bb.width - 12, btnC, 10) : Fit("<color=#5a6475>" + Loc.T("신용 ") + sd.price + Loc.T(" 필요 (지금 ") + M.credit.ToString("0") + ")</color>", 13, bb.width - 12, btnC, 9), btnC) && sim.BuyShip(hangarPick)) { OrbitSfx.Play("buy", 1f); OrbitSfx.Play("unit", 0.8f); UiFxAt("vfx_ui_ship", new Vector2(st.center.x, st.y + 30 + (st.height - 36) / 2), Mathf.Max(192, st.width * 0.95f)); }   // 🎆 11-27 V6 배 구매
                 GUI.enabled = true;
             }
             Lbl(new Rect(I.x, I.y + 256, I.width, 130), Loc.T("<size=10><color=#5a6475>트리의 빔 칸 셋은 배의 무기에 맞게 바뀐다.\n무기고의 보조 무기는 어느 배든 그대로.") + (SweepSim.FormKey[hangarPick] != null ? Loc.T("\n<color=#ffdf95>정비고에 이 배 전용 칸 4개 · 탄 동안만 켜짐</color>") : "") + (hangarPick == 5 ? Loc.T("\n<color=#8fd8ff>무기고 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 서리 포도 강화.</color>") : hangarPick == 6 ? Loc.T("\n<color=#ffa040>무기고 분열탄 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 포탄도 강화.</color>") : "") + "</color></size>", dsty);

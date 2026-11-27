@@ -235,7 +235,7 @@ namespace SalvageRun.Orbit
         void TierPop(int tier, Vector3 at)
         {
             int was = lastTier; bool same = lastTierShip == sim.Ship; lastTier = tier; lastTierShip = sim.Ship; if (was < 0 || !same || tier <= was) return;
-            Add(glow, at, 1.4f, new Color(1f, 0.9f, 0.6f, 0.9f), 7, 0.35f).sr.sortingOrder = 30; Burst(at, new Color(1f, 0.85f, 0.45f), 14, 4f); shake = Mathf.Max(shake, 0.12f);
+            if (PlayVfx(Sheet("vfx_ui_tier", 14), at, 96f * SP * 1.6f, 153, 0, 3) < 0) Add(glow, at, 1.4f, new Color(1f, 0.9f, 0.6f, 0.9f), 7, 0.35f).sr.sortingOrder = 30; Burst(at, new Color(1f, 0.85f, 0.45f), 14, 4f); shake = Mathf.Max(shake, 0.12f);
             OrbitSfx.Play("unit", tier >= 3 ? 0.9f : 0.6f);
         }
         static Sprite TurSprite(int w) { if (w < 0 || w > 9) return null; if (!turTried[w]) { turTried[w] = true; turSpr[w] = Resources.Load<Sprite>("ship/turret_" + TurName[w]); } return turSpr[w]; }
