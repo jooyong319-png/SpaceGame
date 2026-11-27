@@ -1,0 +1,183 @@
+{
+ "frames": [
+  {
+   "filename": "vfx-tesla2-zap 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.045454545454545456
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-tesla2-zap 1.png",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.045454545454545456
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-tesla2-zap 2.png",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.045454545454545456
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-tesla2-zap 3.png",
+   "frame": {
+    "x": 0,
+    "y": 132,
+    "w": 64,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.045454545454545456
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-tesla2-zap 4.png",
+   "frame": {
+    "x": 64,
+    "y": 132,
+    "w": 64,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.045454545454545456
+   },
+   "duration": 71
+  },
+  {
+   "filename": "vfx-tesla2-zap 5.png",
+   "frame": {
+    "x": 128,
+    "y": 132,
+    "w": 64,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.045454545454545456
+   },
+   "duration": 71
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "vfx-tesla2-zap.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 192,
+   "h": 264
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 32,
+   "y": 6
+  },
+  "frameTags": [
+   {
+    "name": "vfx-tesla2-zap",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ]
+ }
+}
