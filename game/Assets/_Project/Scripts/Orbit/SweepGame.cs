@@ -86,6 +86,7 @@ namespace SalvageRun.Orbit
                 SweepHud.ApplyScreen();                                                 // 🖥 09-27 설정에 저장한 화면 · 창 크기로 (처음엔 전체 화면)
             }
             Load();
+            PerspectiveOn = PlayerPrefs.GetInt("orbit.persp", 1) != 0;
             cam = Camera.main;
             if (cam == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; cam = go.AddComponent<Camera>(); }
             cam.orthographic = true; cam.orthographicSize = 6f; OrthoBase = 6f;
@@ -295,15 +296,20 @@ namespace SalvageRun.Orbit
             bool cockpit = hud != null && hud.CockpitView;
             // 출동 중엔 궤도 띠가 화면에 차도록 당긴다 (사장님 「좀 더 확대」) — 띠가 넓어지면 그만큼 물러난다
             float wantSize = cockpit ? 9.6f : (float)sim.ViewHalf;   // 🗺 11-13 맵 크기 따라감 (sim.ViewHalfAt)   // 아래 계기판 몫만큼 물린다 (sim.ViewHalf 와 같은 식)   // 09-24 「화면에 작게 보인다」 — 더 당긴다 (띠는 30% 넓어짐)
+            float aspect = Mathf.Max(0.1f, (float)Screen.width / Mathf.Max(1, Screen.height));
+            float fitted = Mathf.Max((float)sim.Bo / PxPerUnit / (0.91f * aspect), (float)(sim.Bo * SweepSim.Tilt) / PxPerUnit / 0.72f);   // 임시값: 좌우 9%, 위 HUD 아래~포탑 위 72% 안에 바깥 타원 (11-28 PM 검수: 60%는 좌우가 너무 빔)
+            bool expandedMap = sim.Widen > SweepSim.WideStart + 0.001;
+            if (expandedMap) wantSize = Mathf.Max(wantSize, fitted);
             OrthoBase = Mathf.Lerp(OrthoBase, wantSize, 1 - Mathf.Exp(-dt * 5f));
             JunkVis = Mathf.Lerp(JunkVis, (float)sim.JunkK, 1 - Mathf.Exp(-dt * 5f));   // 🗺 11-13 잔해 그림도 카메라와 같이 천천히 (판정은 sim 이 바로)
             NarrowK = Mathf.Max(1f, SweepHud.MinAspect / Mathf.Max(0.1f, (float)Screen.width / Mathf.Max(1, Screen.height)));   // 📐 16:9보다 좁으면 (16:10 · 4:3 · 5:4) 화면 글자처럼 16:9 폭이 다 들어가게 넓게 본다 — 위아래는 띠
             cam.orthographicSize = OrthoBase * NarrowK;
-            float camY = cockpit ? -0.3f * OrthoBase : -0.1f * OrthoBase;   // 출동 중엔 궤도가 계기판 위로
+            float camY = cockpit ? -0.3f * OrthoBase : expandedMap && fitted > (float)sim.ViewHalf ? -0.12f * OrthoBase : -0.1f * OrthoBase;   // 임시값: 커진 타원만 화면 높이 56%로
             camBase = Mathf.Lerp(camBase, camY, 1 - Mathf.Exp(-dt * 5f));
             float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / 600f : 0f;   // 옆 방으로 밀리면 창밖도 같이
             cam.transform.position = new Vector3(camX, camBase, -10) + (Vector3)(Random.insideUnitCircle * shake * ShakeMul);
-            foreach (var bp in bgParts) bp.sr.transform.position = new Vector3(bp.at.x + camX * bp.par, bp.at.y + camBase * bp.par, 0);   // 멀리 있는 것은 카메라를 거의 따라온다
+            foreach (var bp in bgParts) bp.sr.transform.position = new Vector3(bp.at.x + (PerspectiveOn ? cam.transform.position.x : camX) * bp.par, bp.at.y + (PerspectiveOn ? cam.transform.position.y : camBase) * bp.par, 0);   // 원근 켬이면 흔들림도 겹마다 다르게
+            UpdateStars();
             if (bgView != null)
             {
                 float bh = cam.orthographicSize * 2f, bw = bh * cam.aspect; var bs = bgView.sprite.bounds.size;
@@ -340,7 +346,7 @@ namespace SalvageRun.Orbit
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;
             Vector3 w = ScreenToWorld(sp);
-            aimPx = new Vector2(480 + (w.x - cam.transform.position.x) * PxPerUnit, 310 - (w.y - cam.transform.position.y) * PxPerUnit);
+            aimPx = WorldToPx(w);
             aimOn = true;
             if (hud.overSkill || hud.overAuto || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
             else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
@@ -432,6 +438,11 @@ namespace SalvageRun.Orbit
         }
 
         public Vector3 PxToWorld(double x, double y) => new Vector3((float)(x - 480) / PxPerUnit, (float)(310 - y) / PxPerUnit, 0);
+        public Vector2 WorldToPx(Vector3 w) => new Vector2(480 + w.x * PxPerUnit, 310 - w.y * PxPerUnit);
+        public bool PerspectiveOn { get; private set; }
+        public void SetPerspective(bool on) => PerspectiveOn = on;
+        public float DepthAt(double y) => !PerspectiveOn || sim == null ? 1f : Mathf.Lerp(0.85f, 1.15f, Mathf.Clamp01((float)((y - SweepSim.EY) / (2 * sim.Bo * SweepSim.Tilt) + 0.5)));   // 임시값: 뒤 0.85~앞 1.15
+        public float DepthAt(Vector3 w) => DepthAt(WorldToPx(w).y);
 
     }
 }

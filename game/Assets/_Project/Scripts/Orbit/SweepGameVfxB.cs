@@ -49,11 +49,12 @@ namespace SalvageRun.Orbit
                 if (lt < 0) { f.sr.enabled = false; continue; }
                 float u = lt / f.dur;
                 var p = (1 - u) * (1 - u) * f.a + 2 * (1 - u) * u * f.c + u * u * f.b;
+                if (PerspectiveOn) p.y += 0.25f * 4f * u * (1f - u);   // 임시값: 분열·미사일 포탄 포물선 높이 0.25 월드
                 var tan = 2 * (1 - u) * (f.c - f.a) + 2 * u * (f.b - f.c); if (tan.sqrMagnitude < 1e-6f) tan = f.b - f.a;
                 var sr = f.sr; sr.enabled = true; sr.sprite = f.s.f[(int)(f.t * f.s.fps) % f.s.f.Length];
                 sr.transform.position = p;
                 sr.transform.rotation = Quaternion.Euler(0, 0, f.spin ? f.t * 540f : Mathf.Atan2(tan.y, tan.x) * Mathf.Rad2Deg - 90f);   // 그림 위(+y)가 나는 쪽
-                sr.transform.localScale = Vector3.one * f.size / Mathf.Max(0.001f, f.s.cellW);
+                sr.transform.localScale = Vector3.one * f.size * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(f.b), u) : 1f) / Mathf.Max(0.001f, f.s.cellW);   // 임시값: 포구 1.3→목표 깊이
             }
         }
 
@@ -74,7 +75,7 @@ namespace SalvageRun.Orbit
                     float vx = (float)m.vx, vy = -(float)m.vy; if (vx * vx + vy * vy < 1e-6f) vy = 1;
                     sr.transform.position = PxToWorld(m.x, m.y);
                     sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(vy, vx) * Mathf.Rad2Deg - 90f);
-                    sr.transform.localScale = Vector3.one * 16f * TK * 2.0f / Mathf.Max(0.001f, s.cellW);   // 11-27 판독 「지구 위에서 가늘어 안 보임」 1.1 → 2.0배
+                    sr.transform.localScale = Vector3.one * 16f * TK * 2.0f * (PerspectiveOn ? DepthAt(m.y) : 1f) / Mathf.Max(0.001f, s.cellW);   // 임시값: 미사일 깊이 배율
                     n++;
                 }
             for (int i = n; i < mTrailViews.Count; i++) if (mTrailViews[i].enabled) mTrailViews[i].enabled = false;

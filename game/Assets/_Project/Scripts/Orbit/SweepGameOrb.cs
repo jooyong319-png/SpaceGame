@@ -111,9 +111,10 @@ namespace SalvageRun.Orbit
             // 낙하 — 철갑탄 (흰 촉 · 청회색 몸통 · 짧은 주황 꼬리) · 촉이 정확히 떨어지는 자리로 간다
             float f = (o.t - lockT) / fallT;
             var pos = Vector3.Lerp(o.top, o.at, f * (0.6f + 0.4f * f));
+            if (PerspectiveOn) pos.y += 0.18f * 4f * f * (1f - f);   // 임시값: 포격 낙하 포물선 높이 0.18 월드
             var sp = orbAp != null ? orbAp[((int)(o.t * 30f)) % orbAp.Length] : null;
             if (sp == null) { FxLine(pos - o.dir * 40f * u, pos, 4f * u, OrbHot, life, 115); FxLine(pos - o.dir * 70f * u, pos - o.dir * 40f * u, 3f * u, OrbAmber, life, 114); return; }   // 그림을 못 읽으면 흰 촉 · 주황 꼬리 선
-            float L = sp.rect.width * u * 1.3f;
+            float L = sp.rect.width * u * 1.3f * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(o.at), f) : 1f);   // 임시값: 포구 1.3→착탄 깊이
             var sv = Add(sp, pos - o.dir * (L * 0.5f), L, Color.white, 12, life); sv.sr.sortingOrder = 115;
             sv.sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(o.dir.y, o.dir.x) * Mathf.Rad2Deg);
         }

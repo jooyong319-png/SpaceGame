@@ -1799,3 +1799,4 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 쌍포 폭주	Twin Barrage
 강화 	Upgrade 
 <size=10><color=#5a6475>트리의 주포 칸 셋은 배의 무기에 맞게 바뀐다.\n보조 무기는 어느 배든 사용할 수 있다.	<size=10><color=#5a6475>The three main weapon nodes change with your ship.\nAuxiliary weapons work on any ship.
+원근감	Perspective

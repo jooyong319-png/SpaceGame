@@ -55,6 +55,13 @@ namespace SalvageRun.Orbit
 
         SpriteRenderer bgView;                                                          // 🌌 (옛) 통 배경 — 지금은 안 쓴다
         readonly List<(SpriteRenderer sr, Vector2 at, float par)> bgParts = new List<(SpriteRenderer, Vector2, float)>();   // 🌌 배경 조각 (성운 그림에서 잘라 낸 은하 · 구름)
+        readonly List<(SpriteRenderer sr, Vector3 at, float par)> stars = new List<(SpriteRenderer, Vector3, float)>();
+        void UpdateStars()
+        {
+            bool on = PerspectiveOn;
+            float zoom = Mathf.Max(1f, cam.orthographicSize / 6f);
+            foreach (var s in stars) s.sr.transform.position = on ? s.at * Mathf.Lerp(1f, zoom, 1f - s.par) + new Vector3(cam.transform.position.x * s.par, cam.transform.position.y * s.par, 0) : s.at;   // 임시값: 별 3겹 시차 0.55/0.75/0.92
+        }
         void Stars()
         {
             Sprite nb = null;                                                          // 픽셀랩 성운 배경은 09-24 사장님 「아쉽다」 → 되돌림 (ArtUnused/bg)
@@ -68,7 +75,11 @@ namespace SalvageRun.Orbit
             var r = new System.Random(5);
             var star = Ring(8, 0f);
             for (int i = 0; i < 220; i++)
-                Make(star, new Vector3((float)(r.NextDouble() * 24 - 12), (float)(r.NextDouble() * 12 - 6)), 0.04f + (float)r.NextDouble() * 0.03f, new Color(1, 1, 1, 0.08f + (float)r.NextDouble() * 0.3f), 0);
+            {
+                var p = new Vector3((float)(r.NextDouble() * 24 - 12), (float)(r.NextDouble() * 12 - 6));
+                var sr = Make(star, p, 0.04f + (float)r.NextDouble() * 0.03f, new Color(1, 1, 1, 0.08f + (float)r.NextDouble() * 0.3f), 0);
+                stars.Add((sr, p, i % 3 == 0 ? 0.55f : i % 3 == 1 ? 0.75f : 0.92f));   // 임시값: 가까운 별일수록 더 많이 흔들림
+            }
         }
 
         static Sprite Square()

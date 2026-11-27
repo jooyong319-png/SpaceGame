@@ -10,12 +10,12 @@ namespace SalvageRun.Orbit
     {
         // ⚙ 설정 — 늘 오른쪽 위 (09-24 사장님 18번 「소리 설정 버튼 · 항상 오른쪽 위」). 시안 https://claude.ai/artifact/CthkM2c8KDnFcaxG8m5zJt
         public bool settingsOpen;
-        float vol = -1, sfxVol = 1; int shakeLv, flashLv;
+        float vol = -1, sfxVol = 1; int shakeLv, flashLv, perspLv;
         static readonly float[] ShakeLvMul = { 1f, 0.4f, 0f }, FlashLvMul = { 1f, 0.35f };
         void LoadSettings()
         {
             vol = PlayerPrefs.GetFloat("orbit.vol", 0.7f); sfxVol = PlayerPrefs.GetFloat("orbit.sfx", 1f);
-            shakeLv = PlayerPrefs.GetInt("orbit.shake", 0); flashLv = PlayerPrefs.GetInt("orbit.flash", 0);
+            shakeLv = PlayerPrefs.GetInt("orbit.shake", 0); flashLv = PlayerPrefs.GetInt("orbit.flash", 0); perspLv = PlayerPrefs.GetInt("orbit.persp", 1);
             manualFire = true;                                                 // 👆 수동 공격으로 확정 (09-26 사장님 「아싸리 수동으로 하자」)
             ApplySettings();
         }
@@ -23,6 +23,7 @@ namespace SalvageRun.Orbit
         {
             AudioListener.volume = vol; OrbitSfx.SfxVol = sfxVol;
             SweepGame.ShakeMul = ShakeLvMul[Mathf.Clamp(shakeLv, 0, 2)]; SweepGame.FlashMul = FlashLvMul[Mathf.Clamp(flashLv, 0, 1)];
+            if (game != null) game.SetPerspective(perspLv != 0);
             reduceMotion = shakeLv == 2;
         }
         // 🖥 화면 — 저장한 대로 (0 전체 화면 · 1 창). 창 크기는 모니터보다 크면 들어가는 가장 큰 것으로. Alt+Enter 는 껐다 (09-27)
@@ -49,7 +50,7 @@ namespace SalvageRun.Orbit
         void SaveSettings()
         {
             PlayerPrefs.SetFloat("orbit.vol", vol); PlayerPrefs.SetFloat("orbit.sfx", sfxVol); PlayerPrefs.SetFloat("orbit.bgm", OrbitMusic.Vol);
-            PlayerPrefs.SetInt("orbit.shake", shakeLv); PlayerPrefs.SetInt("orbit.flash", flashLv); PlayerPrefs.SetInt("orbit.manual", manualFire ? 1 : 0); PlayerPrefs.Save();
+            PlayerPrefs.SetInt("orbit.shake", shakeLv); PlayerPrefs.SetInt("orbit.flash", flashLv); PlayerPrefs.SetInt("orbit.persp", perspLv); PlayerPrefs.SetInt("orbit.manual", manualFire ? 1 : 0); PlayerPrefs.Save();
             ApplySettings();
         }
         void VolumeButton()                                                     // 이름은 그대로 — 이제 ⚙ 설정 단추
@@ -107,6 +108,7 @@ namespace SalvageRun.Orbit
             shakeLv = Pick(Loc.T("화면 흔들림"), shakeLv, new[] { Loc.T("켬"), Loc.T("줄임"), Loc.T("끔") });
             { int sq = PlayerPrefs.GetInt("orbit.shopQuick", 0), nq = Pick(Loc.T("가게 구입"), sq, new[] { Loc.T("묻기"), Loc.T("바로") }); if (nq != sq) { PlayerPrefs.SetInt("orbit.shopQuick", nq); PlayerPrefs.Save(); } }   // 🛒 09-27 「다음부터 바로 구매」 되돌리기
             flashLv = Pick(Loc.T("번쩍임"), flashLv, new[] { Loc.T("켬"), Loc.T("줄임") });
+            perspLv = Pick(Loc.T("원근감"), perspLv, new[] { Loc.T("끔"), Loc.T("켬") });
             int fs = PlayerPrefs.GetInt("orbit.screen", 0);
             int nf = Pick(Loc.T("화면"), fs, new[] { Loc.T("전체 화면"), Loc.T("창") });
             if (nf != fs) { PlayerPrefs.SetInt("orbit.screen", nf); PlayerPrefs.Save(); ApplyScreen(); }

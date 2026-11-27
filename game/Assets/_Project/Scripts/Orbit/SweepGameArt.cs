@@ -121,7 +121,7 @@ namespace SalvageRun.Orbit
                 if (Random.value < 0.3f) Add(glow, p, 0.5f, new Color(0.6f, 0.85f, 1f, 0.4f), 7, 0.2f);
             }
         }
-        class Missile { public SpriteRenderer sr; public Vector3 p0, p1, p2; public float t, delay, dur, smokeT; public bool small, noSmoke; }
+        class Missile { public SpriteRenderer sr; public Vector3 p0, p1, p2; public float t, delay, dur, smokeT, baseScale; public bool small, noSmoke; }
         // ⚡ 번개 차례로 튀기 · 🔫 포구 위치 (09-26 무기별 발사 방식 · 시안 https://claude.ai/artifact/Y679kvU53W1S3pprANSqgg)
         class LateBolt { public Vector3 p0, p1; public Color c; public float delay; public int hop; }
         readonly List<LateBolt> lateBolts = new List<LateBolt>();
@@ -180,6 +180,9 @@ namespace SalvageRun.Orbit
                 m.sr.enabled = true;
                 float ev = m.small ? u : u * u * (3 - 2 * u) * 0.4f + u * 0.6f;              // 처음엔 튀어 나가고 끝에 빨라진다
                 Vector3 p = Bez(m.p0, m.p1, m.p2, ev), q = Bez(m.p0, m.p1, m.p2, Mathf.Min(1, ev + 0.02f));
+                if (PerspectiveOn) { p.y += 0.25f * 4f * ev * (1f - ev); q.y += 0.25f * 4f * Mathf.Min(1, ev + 0.02f) * (1f - Mathf.Min(1, ev + 0.02f)); }   // 임시값: 미사일·분열탄 포물선 0.25 월드
+                if (m.baseScale == 0) m.baseScale = m.sr.transform.localScale.x;
+                m.sr.transform.localScale = Vector3.one * m.baseScale * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(m.p2), ev) : 1f);   // 임시값: 포구 1.3→목표 깊이
                 m.sr.transform.position = p;
                 m.smokeT -= dt;
                 if (!m.small)
@@ -453,10 +456,12 @@ namespace SalvageRun.Orbit
                     case 9:      // 날아가는 알 (작살 머리) — 포구에서 닿는 자리까지 짧은 굵은 선이 날아간다
                     {
                         float u = Mathf.Clamp01(p.age / Mathf.Max(0.01f, p.life - 0.05f)), h = Mathf.Min(1, u), tl = Mathf.Clamp01(u - 0.4f);
-                        Vector3 ha = Vector3.Lerp(p.a, p.b, h), ta = Vector3.Lerp(p.a, p.b, tl), d9 = ha - ta;
+                        Vector3 ha = Vector3.Lerp(p.a, p.b, h), ta = Vector3.Lerp(p.a, p.b, tl);
+                        if (PerspectiveOn) { ha.y += 0.22f * 4f * h * (1f - h); ta.y += 0.22f * 4f * tl * (1f - tl); }   // 임시값: 작살 탄도 위로 0.22 월드, 양끝은 원래 자리
+                        Vector3 d9 = ha - ta;
                         tr.position = (ha + ta) / 2;
                         tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d9.y, d9.x) * Mathf.Rad2Deg);
-                        tr.localScale = new Vector3(Mathf.Max(0.02f, d9.magnitude) / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
+                        tr.localScale = new Vector3(Mathf.Max(0.02f, d9.magnitude) / pixel.bounds.size.x, p.size * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(p.b), u) : 1f) / pixel.bounds.size.y, 1);   // 임시값: 포구 1.3→목표 깊이
                         p.sr.color = new Color(p.c.r, p.c.g, p.c.b, d9.magnitude < 0.03f ? 0 : u >= 1 ? 1 - Mathf.Clamp01((p.age - (p.life - 0.05f)) / 0.05f) : 1);   // 11-27 판독: 막 떠날 땐 길이가 0 이라 포구에 둥근 점이 뭉쳐 번졌다 → 숨김
                         break;
                     }
@@ -464,11 +469,11 @@ namespace SalvageRun.Orbit
                     {
                         float u = Mathf.Clamp01(p.age / p.life);
                         var head = Vector3.Lerp(p.a, p.b, u);
-                        var tail = Vector3.MoveTowards(head, p.a, 0.48f);
+                        var tail = Vector3.MoveTowards(head, p.a, PerspectiveOn ? 0.65f : 0.48f);   // 임시값: 원근 켬 예광선 길이 35% 증가
                         var streak = head - tail;
                         tr.position = (head + tail) * 0.5f;
                         tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(streak.y, streak.x) * Mathf.Rad2Deg);
-                        tr.localScale = new Vector3(streak.magnitude / pixel.bounds.size.x, p.size / pixel.bounds.size.y, 1);
+                        tr.localScale = new Vector3(streak.magnitude / pixel.bounds.size.x, p.size * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(p.b), u) : 1f) / pixel.bounds.size.y, 1);   // 임시값: 포구 1.3→목표 깊이
                         p.sr.color = new Color(p.c.r, p.c.g, p.c.b, p.c.a * Mathf.Clamp01((1f - u) * 4f));
                         break;
                     }

@@ -490,18 +490,18 @@ namespace SalvageRun.Orbit
             var aim = at - center;
             var side = new Vector3(-aim.y, aim.x, 0).normalized * 0.32f;
             bool burst = sim.R != null && sim.R.twinAwk > 0;
-            int shots = burst ? 3 : 1;
+            int shots = burst ? 5 : 1;   // 임시값: 쌍포 폭주 예광선 3→5
             var from = center + side * ((twinSide++ & 1) == 0 ? -1 : 1);
             float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg - 90f;
-            PlayVfx(VMuzzle, from, burst ? 96f * TK : 76f * TK, 153, angle, 2);
-            if (burst) PlayVfx(VMuzzle, center - (from - center), 96f * TK, 153, angle, 2);
+            PlayVfx(VMuzzle, from, burst ? 144f * TK : 108f * TK, 153, angle, 2);   // 임시값: 포구 섬광 1.4~1.5배
+            if (burst) PlayVfx(VMuzzle, center - (from - center), 144f * TK, 153, angle, 2);
             for (int i = 0; i < shots; i++)
             {
-                var end = at + new Vector3(burst ? (i - 1) * 0.13f : 0, burst ? (1 - i) * 0.08f : 0, 0);
-                var tracer = Add(pixel, from, 0.05f, new Color(1f, 0.98f, 0.72f), 10, 0.19f);
-                tracer.a = from; tracer.b = end; tracer.size = 0.035f; tracer.age = -i * 0.025f; tracer.sr.sortingOrder = 119;
-                var edge = Add(pixel, from, 0.05f, new Color(1f, 0.68f, 0.18f, 0.85f), 10, 0.20f);
-                edge.a = from; edge.b = end; edge.size = 0.07f; edge.age = -i * 0.025f; edge.sr.sortingOrder = 118;
+                var end = at + new Vector3(burst ? (i - 2) * 0.13f : 0, burst ? (2 - i) * 0.08f : 0, 0);
+                var tracer = Add(pixel, from, 0.05f, Color.white, 10, 0.22f);
+                tracer.a = from; tracer.b = end; tracer.size = burst ? 0.12f : 0.09f; tracer.age = -i * 0.018f; tracer.sr.sortingOrder = 119;   // 임시값: 흰 심 약 2~3px
+                var edge = Add(pixel, from, 0.05f, new Color(1f, 0.85f, 0.3f, 1f), 10, 0.23f);
+                edge.a = from; edge.b = end; edge.size = burst ? 0.18f : 0.15f; edge.age = -i * 0.018f; edge.sr.sortingOrder = 118;   // 임시값: 노란 테 약 1px
             }
             var hit = VWBoltHit ?? VBeamHit;
             PlayVfx(hit, at, 0.62f * OrthoBase / 6f, 120, Random.Range(0, 4) * 90f, 1);

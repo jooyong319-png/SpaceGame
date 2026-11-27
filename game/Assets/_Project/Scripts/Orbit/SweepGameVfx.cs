@@ -96,6 +96,7 @@ namespace SalvageRun.Orbit
             sr.gameObject.SetActive(true); sr.enabled = delay <= 0;
             sr.sprite = s.f[0]; sr.color = tint ?? Color.white; sr.sortingOrder = order; sr.flipX = flip;
             sr.transform.position = at; sr.transform.rotation = Quaternion.Euler(0, 0, rotDeg);
+            if (order < 150) size *= DepthAt(at);   // 임시값: 착탄 이펙트는 그 자리 깊이 0.85~1.15, 포구는 원래 크기
             sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
             vfxLive.Add(new VfxRun { sr = sr, s = s, prio = prio, t = -Mathf.Max(0, delay) });
             if (vfxLive.Count > VfxPeak) VfxPeak = vfxLive.Count;
@@ -236,12 +237,13 @@ namespace SalvageRun.Orbit
                 float u = Mathf.Clamp01((f.age - f.t0[k]) / Mathf.Max(0.001f, f.T[k]));
                 Vector3 a = f.a[k], c = f.c[k], b = f.b[k];
                 var p = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * c + u * u * b;
+                if (PerspectiveOn) p.y += 0.22f * 4f * u * (1f - u);   // 임시값: 작살 포물선 높이 0.22 월드
                 var tan = 2 * (1 - u) * (c - a) + 2 * u * (b - c);
                 if (tan.sqrMagnitude < 1e-6f) tan = b - a;
                 var sr = f.sr; sr.enabled = true;
                 sr.sprite = s.f[(int)(f.age * s.fps) % s.f.Length];
                 sr.transform.position = p; sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(tan.y, tan.x) * Mathf.Rad2Deg - 90f);   // 그림 위(+y)가 진행 쪽 → 늘어진 꼬리는 뒤로
-                sr.transform.localScale = Vector3.one * f.size / Mathf.Max(0.001f, s.cellW);
+                sr.transform.localScale = Vector3.one * f.size * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(b), u) : 1f) / Mathf.Max(0.001f, s.cellW);   // 임시값: 포구 1.3→목표 깊이
             }
         }
 
