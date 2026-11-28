@@ -109,7 +109,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; int u = Lv("w_clus_u"); bool awk = Lv("w_clus_a") > 0; double xk = awkPow;   // ✨ 각성 한 방은 늦게 터지는 포탄에도
             double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
-            r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk, wid = 6 });
+            r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk, wid = 6, awake = awakening });
             int n = ClusN;
             var targets = new List<Junk>();
             if (u >= 2) { foreach (var d in r.junk) if (!d.dead) { double dx = d.x - ax, dy = d.y - ay; if (dx * dx + dy * dy < 130 * 130) targets.Add(d); } }
@@ -119,11 +119,11 @@ namespace SalvageRun.Orbit.Sim
                 if (u >= 2 && targets.Count > 0) { var t = targets[rng.Next(targets.Count)]; fx = t.x; fy = t.y; }
                 else { double a = k * Math.PI * 2 / n + Rnd(-0.3, 0.3), dd = Rnd(40, 85); fx = ax + Math.Cos(a) * dd; fy = ay + Math.Sin(a) * dd * Tilt; }
                 double t0 = 0.47 + k * 0.03;
-                r.pend.Add(new Blast { x = fx, y = fy, t = t0, R = (16 + 5 * Lv("w_clus_u")) * awkRad, dk = ClusFragK * xk, wid = 6 });   // 🔫 파편 관통
+                r.pend.Add(new Blast { x = fx, y = fy, t = t0, R = (16 + 5 * Lv("w_clus_u")) * awkRad, dk = ClusFragK * xk, wid = 6, awake = awakening });   // 🔫 파편 관통
                 Emit(SwEv.Shell, ax, ay, t0, 1, null, fx, fy);
-                for (int j = 0; j < (awk ? 2 : 0) + (u >= 3 ? 1 : 0); j++) r.pend.Add(new Blast { x = fx + Rnd(-28, 28), y = fy + Rnd(-20, 20), t = t0 + 0.16 + j * 0.03, R = 11, dk = ClusFragK * 0.5 * xk, wid = 6 });   // 🔫 이차 분열
+                for (int j = 0; j < (awk ? 2 : 0) + (u >= 3 ? 1 : 0); j++) r.pend.Add(new Blast { x = fx + Rnd(-28, 28), y = fy + Rnd(-20, 20), t = t0 + 0.16 + j * 0.03, R = 11, dk = ClusFragK * 0.5 * xk, wid = 6, awake = awakening });   // 🔫 이차 분열
             }
-            if (u >= 2) { var gj = GateJunk; if (gj != null && GateReady) { double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < (R0 + 60) * (R0 + 60)) for (int q = 0; q < u - 1; q++) r.pend.Add(new Blast { x = gj.x, y = gj.y, t = 0.5 + q * 0.05, R = 18, dk = ClusFragK * xk, wid = 6 }); } }   // 🔫 집중 파쇄
+            if (u >= 2) { var gj = GateJunk; if (gj != null && GateReady) { double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < (R0 + 60) * (R0 + 60)) for (int q = 0; q < u - 1; q++) r.pend.Add(new Blast { x = gj.x, y = gj.y, t = 0.5 + q * 0.05, R = 18, dk = ClusFragK * xk, wid = 6, awake = awakening }); } }   // 🔫 집중 파쇄
             Emit(SwEv.Strike, ax, ay, R0, 1, "aux");
             OnHit(0.5);
         }
@@ -169,7 +169,7 @@ namespace SalvageRun.Orbit.Sim
                 int fc = Lv("w_frz_u"); double dx = q.x - d.x, dy = q.y - d.y, sr = 34 + 12 * fc; if (dx * dx + dy * dy > sr * sr) continue;   // 🔫 빙쇄 전파
                 if ((awk || fc > 0) && q.frz <= 0) q.frz = 2;
                 if (q.sig == GateSig && !GateReady) continue;
-                { int sd = Math.Max(1, RoundP(Pow * (0.6 + 0.2 * fc))); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
+                { int sd = awakening ? Math.Max(1, RoundP(Pow * (0.6 + 0.2 * fc))) : SideDamage(Math.Max(1, RoundP(Pow * (0.6 + 0.2 * fc))), 5, Rnd()); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
                 q.hit = 0.12; if (q.hp <= 0) { int sv = dmgCat; dmgCat = 5; Kill(q, 0, 1); dmgCat = sv; }
             }
             Emit(SwEv.Shatter, d.x, d.y, 0, 2);
@@ -566,9 +566,14 @@ namespace SalvageRun.Orbit.Sim
         }
 
         public static long DbgHits, DbgOneShot, DbgKills;                      // 📊 봇 진단 (tools/pacing econ) — 맞은 수 · 한 방 · 부서진 수
+        public const double SideDmgK = 0.7;   // 임시값 (사장님 11-28 보조 하향)
+        public static int SideDamage(int damage, int category, double roll = 0.5) { if (!(category >= 1 && category <= 7 || category == OrbCat)) return damage; double v = damage * SideDmgK; int b = (int)v; return Math.Max(1, b + (roll < v - b ? 1 : 0)); }   // 소수는 확률로 (작은 피해 2 → 1 고정 막음)
+        bool sideAwakeDamage;
         void Hit(Junk d, int dmg, int src, bool spread)
         {
             if (d.dead) return;
+            int rawDmg = dmg;
+            if (!awakening && !sideAwakeDamage) dmg = SideDamage(dmg, dmgCat, Rnd());
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
             if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);                        // 언 것은 두 배
             if (src == 0 && R != null && Ship >= 1 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
@@ -585,7 +590,7 @@ namespace SalvageRun.Orbit.Sim
                 Emit(SwEv.Shatter, d.x, d.y);
             }
             if (spread && d.att == Att.Cable)
-                foreach (var l in new[] { d.link1, d.link2 }) if (l != null && !l.dead) Hit(l, Math.Max(1, dmg / 2), src, false);
+                foreach (var l in new[] { d.link1, d.link2 }) if (l != null && !l.dead) Hit(l, Math.Max(1, rawDmg / 2), src, false);
             if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && Ship >= 1) MainKill(); }   // ✨ 각성 충전
         }
 
@@ -631,8 +636,8 @@ namespace SalvageRun.Orbit.Sim
                 double dx = d.x - x, dy = d.y - y, rr = Rb + JR(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
-                if (Types[d.k].big) { Tally(Math.Min(3, Math.Max(0, d.hp)), 2); d.hp -= 3; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
-                else { Tally(Math.Min(BlastDmg, Math.Max(0, d.hp)), 2); d.hp -= BlastDmg; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1); }
+                int damage = awakening || sideAwakeDamage ? (Types[d.k].big ? 3 : BlastDmg) : SideDamage(Types[d.k].big ? 3 : BlastDmg, dmgCat, Rnd());
+                Tally(Math.Min(damage, Math.Max(0, d.hp)), 2); d.hp -= damage; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1);
             }
         }
 
@@ -644,6 +649,7 @@ namespace SalvageRun.Orbit.Sim
             DbgKills++;
             if (d.dead) return;
             d.dead = true;
+            NovaEat(d);
             if (d.frz > 0 && Lv("w_frz") > 0 && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
             var r = R;
             r.broke++; M.broken++;

@@ -248,6 +248,18 @@ namespace SalvageRun.Orbit
         void DrawTools()
         {
             var R = sim.R;
+            if (novaOct == null) novaOct = ShapeRing(64, 0.955f, 0.985f, 2, 8);
+            while (novaViews.Count < R.novas.Count) novaViews.Add(Make(novaOct, Vector3.zero, 1f, new Color(1f, 0.8f, 0.4f), 115));
+            for (int i = 0; i < novaViews.Count; i++)
+            {
+                bool on = !R.over && i < R.novas.Count;
+                novaViews[i].enabled = on;
+                if (!on) continue;
+                var star = R.novas[i];
+                novaViews[i].transform.position = PxToWorld(star.x, star.y);
+                novaViews[i].transform.localScale = Vector3.one * (float)(star.radius * 3 / PxPerUnit) / Mathf.Max(0.01f, novaOct.bounds.size.x);
+                novaViews[i].transform.rotation = Quaternion.Euler(0, 0, 22.5f + Time.time * 10f);
+            }
             bool show = aimOn && !R.over;
             bool holding = R.holding && !R.over;
             claw.enabled = show; clawRing.enabled = show && sim.Weapon == 0;       // 원 = 집게 빔의 범위 (다른 무기엔 없다)

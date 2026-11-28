@@ -239,6 +239,7 @@ namespace SalvageRun.Orbit.Sim
             if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
             Mines(dt);
             Drones(dt);
+            NovaTick(dt);
             if (r.orbs.Count > 0) OrbTick(dt); if (r.waves.Count > 0) WaveTick(dt);
             if (r.missiles.Count > 0) MissileTick(dt);                          // 🚀 미사일선
 
@@ -249,8 +250,8 @@ namespace SalvageRun.Orbit.Sim
                 var p = r.pend[i];
                 if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
-                if (p.dk > 0) { dmgCat = p.wid; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; continue; }        // 보조 분열탄 포탄 · 파편
-                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; DoBlast(p.x, p.y, p.R * BlastK); dmgCat = -1; blastW = false; redBlast = false; redGen = 0;
+                if (p.dk > 0) { dmgCat = p.wid; sideAwakeDamage = p.awake; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; sideAwakeDamage = false; continue; }        // 보조 분열탄 포탄 · 파편
+                blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.wid; sideAwakeDamage = p.awake; DoBlast(p.x, p.y, p.R * BlastK); dmgCat = -1; sideAwakeDamage = false; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;
             if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding) { ChainPay(); r.chain = 0; r.tier = 0; }

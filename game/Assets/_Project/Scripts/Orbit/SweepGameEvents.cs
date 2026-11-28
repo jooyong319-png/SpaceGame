@@ -29,6 +29,15 @@ namespace SalvageRun.Orbit
                 var at = PxToWorld(e.x, e.y);
                 switch (e.kind)
                 {
+                    case SwEv.Nova:
+                        if (e.k == 2)
+                        {
+                            if (novaOct == null) novaOct = ShapeRing(64, 0.955f, 0.985f, 2, 8);
+                            float size = (float)(e.v * 2 / PxPerUnit);
+                            Add(novaOct, at, size, new Color(1f, 0.82f, 0.42f), 5, 0.45f, size * 1.2f).sr.sortingOrder = 116;
+                            OrbitSfx.Play("blast", 0.45f, 0.05f);
+                        }
+                        break;
                     case SwEv.SkillReady: OrbitSfx.Play("tick", 0.5f, 1.4f, 0.05f); if (e.k == 1) VolleyReadyFx(); if (e.k == 1) Note(Loc.T("전탄 발사 준비 — Space"), Amber); break;
                     case SwEv.Supply:
                         PopAt(e.x, e.y - 10, e.text, e.k == 1 ? Violet : Green, 15);

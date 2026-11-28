@@ -1,0 +1,81 @@
+using System;
+
+namespace SalvageRun.Orbit.Sim
+{
+    public sealed partial class SweepSim
+    {
+        public const double NovaLife = 6, NovaBaseCd = 12, NovaBaseEatR = 120, NovaBaseRingR = 90;   // 임시값
+        public double NovaCd => Math.Max(3, NovaBaseCd - 1.5 * Lv("n_rate"));
+        public double NovaEatR => NovaBaseEatR * (1 + 0.2 * Lv("n_feed")) * RadK;
+        public double NovaRingR(int eaten) => (NovaBaseRingR + 3 * eaten) * (1 + 0.15 * Lv("n_blast")) * RadK;
+        public double NovaDamageK(int eaten) => (4 + 0.6 * eaten) * (1 + 0.15 * Lv("n_blast"));
+
+        void NovaTick(double dt)
+        {
+            if (Lv("n_seed") <= 0 || R == null || R.over) return;
+            var r = R;
+            r.novaCd -= dt;
+            if (r.novaCd <= 0)
+            {
+                r.novaCd += NovaCd;
+                if (r.novaCd <= 0) r.novaCd = NovaCd;
+                int count = Lv("n_twin") > 0 ? 2 : 1;
+                for (int i = 0; i < count; i++)
+                {
+                    Junk target = null;
+                    double best = double.MaxValue;
+                    foreach (var d in r.junk)
+                    {
+                        if (d.dead || d.fade < 0.35 || d.sig == GateSig) continue;
+                        double dx = d.x - r.ax, dy = d.y - r.ay, dist = dx * dx + dy * dy;
+                        if (dist < best) { best = dist; target = d; }
+                    }
+                    double x = target != null ? target.x : r.ax, y = target != null ? target.y : r.ay;
+                    if (count == 2) { x += i == 0 ? -36 : 36; y += i == 0 ? -12 : 12; }
+                    var star = new NovaStar { x = x, y = y, t = NovaLife, eatR = NovaEatR, radius = 8 };
+                    r.novas.Add(star);
+                    Emit(SwEv.Nova, x, y, star.radius, 0, null, NovaLife, star.eatR);
+                }
+                return;
+            }
+            for (int i = r.novas.Count - 1; i >= 0; i--)
+            {
+                var star = r.novas[i]; star.t -= dt;
+                if (star.t > 0) continue;
+                r.novas.RemoveAt(i);
+                double radius = NovaRingR(star.eaten);
+                Emit(SwEv.Nova, star.x, star.y, radius, 2, null, star.eaten);
+                int damage = Math.Max(1, RoundP(Pow * NovaDamageK(star.eaten)));
+                int oldCat = dmgCat; dmgCat = NovaCat;
+                foreach (var d in r.junk.ToArray())
+                {
+                    if (d.dead || d.fade < 0.35) continue;
+                    double dx = d.x - star.x, dy = d.y - star.y, reach = radius + JR(d);
+                    if (dx * dx + dy * dy <= reach * reach) Hit(d, damage, 2, true);
+                }
+                dmgCat = oldCat;
+            }
+        }
+
+        void NovaEat(Junk d)
+        {
+            if (R == null || Lv("n_seed") <= 0 || d.sig == GateSig) return;
+            foreach (var star in R.novas)
+            {
+                if (star.eaten >= 30) continue;
+                double dx = d.x - star.x, dy = (d.y - star.y) / Tilt;
+                if (dx * dx + dy * dy > star.eatR * star.eatR) continue;
+                NovaGrow(star);
+            }
+        }
+
+        void NovaGrow(NovaStar star)
+        {
+            star.eaten++;
+            star.radius = 8 + 0.6 * star.eaten;
+            star.eatR = NovaEatR * (1 + 0.012 * star.eaten);
+            Emit(SwEv.Nova, star.x, star.y, star.radius, 1, null, star.eaten);
+            if (star.eaten >= 30) star.t = Math.Min(star.t, 0.4);
+        }
+    }
+}

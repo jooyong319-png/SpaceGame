@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit.Sim
             if (M.shipVer < 27) MigrateShips27();
             if (M.shipVer < 28) MigrateShips28();
             if (M.shipVer < 29) MigrateShips29();
-            if (s == null || s.version != 30 && s.version != 29 && s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
+            if (s == null || s.version != 31 && s.version != 30 && s.version != 29 && s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
             else S = s;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
@@ -51,6 +51,7 @@ namespace SalvageRun.Orbit.Sim
             if (S.version == 27) S.version = 28;                                 // 11-28 배·보조 무기 개편
             if (S.version == 28) S.version = 29;
             if (S.version == 29) S.version = 30;
+            if (S.version == 30) S.version = 31;
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
@@ -167,10 +168,11 @@ namespace SalvageRun.Orbit.Sim
         public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * ((w == 2 || w == 5 || w == 6) ? 1 : Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1);
         void FireW(int w) { wMul = w > 0 && w != 2 && w != 5 && w != 6 && Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = WCat(w); Fire(w); dmgCat = sv; wMul = 1; }
         // 피해 집계 — 0 주포 · 1~8 보조 무기 · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성
-        public const int DmgCatN = 13;   // ☄ 11-27 13 = 궤도 포격 (9번째 보조 무기 · 9~12 는 이미 드론 · 폭발 · 블랙홀 · 행성 특성)
+        public const int DmgCatN = 14;   // 초신성 씨앗은 13번 피해 분류
         public const int OrbCat = 12;
+        public const int NovaCat = 13;
         static int WCat(int w) => w == 8 ? OrbCat : w;
-        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("레이저"), Loc.T("번개"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성") };
+        public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("레이저"), Loc.T("번개"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성"), Loc.T("초신성 씨앗") };
         int dmgCat = -1;                                                         // 지금 피해를 주는 곳 (-1 = src 로 정한다)
         public static readonly double[] DbgCat = new double[DmgCatN];           // 봇 진단 — 모든 판 합
         void Tally(double amt, int src)

@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 30;   // 30 = 예열 포신과 벼랑 끝을 칸 끝에 추가
+        public int version = 31;   // 31 = 초신성 씨앗 갈래를 칸 끝에 추가
         public int weapon, weapon2 = -1, keys;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
@@ -65,8 +65,9 @@ namespace SalvageRun.Orbit.Sim
         public List<PastCompany> history = new List<PastCompany>();
     }
 
-    public class Blast { public double x, y, t, R, dk; public bool w, red; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
+    public class Blast { public double x, y, t, R, dk; public bool w, red, awake; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
     public class Drone { public double a, cd, x, y; }
+    public class NovaStar { public double x, y, t, eatR, radius; public int eaten; }
     public class Missile { public double x, y, vx, vy, life, mul = 1; public Junk tg; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
     public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; }   // 보조 전격 구체
     public class Pod { public int kind; public double t, x, y, a, rr; public bool up, got; }     // 지구 보급 — kind 0 연료 · 1 폭탄
@@ -94,6 +95,7 @@ namespace SalvageRun.Orbit.Sim
         public readonly List<Junk> packed = new List<Junk>();
         public readonly List<Blast> pend = new List<Blast>();
         public readonly List<Drone> drones = new List<Drone>();
+        public readonly List<NovaStar> novas = new List<NovaStar>(); public double novaCd = 12;
         public readonly List<Pod> pods = new List<Pod>();
         public readonly List<Orb> orbs = new List<Orb>();                        // 보조 전격 구체
         public readonly List<Missile> missiles = new List<Missile>();            // 🚀 미사일선
@@ -102,7 +104,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova }
 
     public struct SwEvent
     {

@@ -129,6 +129,7 @@ namespace SalvageRun.Orbit
                 case "cross": return new Color(1f, 0.87f, 0.58f);
                 case "drone": return SweepGame.Cyan;
                 case "bh": return SweepGame.Violet;
+                case "nova": return new Color(1f, 0.78f, 0.42f);
                 default: return SweepGame.Green;
             }
         }
