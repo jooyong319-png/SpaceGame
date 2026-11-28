@@ -274,7 +274,7 @@ namespace SalvageRun.Orbit
             }
             else { sim.IdleTick(dt); castPending = false; }             // 조종실 창밖 — 궤도는 계속 돈다
             PerfSim = PerfSim * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
-            Consume();
+            HarpPrewarm(); Consume();                                         // 🏹 11-28 작살선 효과 그릇 미리 채움
             PerfFx = PerfFx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             DrawWorld();
             DrawJunk();

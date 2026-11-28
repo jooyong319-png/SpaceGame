@@ -433,55 +433,6 @@ namespace SalvageRun.Orbit
         // 🚀 작살선 — 10-18 사장님 「욘두 화살처럼」 (c64a2d03 · 11-27 gear-era-1124 에서 가져옴): 화살이 맞힌 자리들을 꺾여 이어 날고 붉은 꼬리를 남긴 뒤 크게 휘어 배로 돌아온다
         //    판정은 sim.Harpoon 이 쏘는 순간 끝냈다 — 여기선 그 길을 시간차로 그리기만 한다 (조각 수: 구간마다 6조각 × 꼬리 · 머리)
         //    🎆 11-27 V1a: 포구 = vfx_harpoon_fire(ShotFrom) · 날아가는 동안 vfx_harpoon_trail · 꺾이는 점마다 vfx_harpoon_hit (머리 빛 · 고리 같은 둥근 빛은 그림이 없을 때만)
-        void HarpoonFx(int hits)
-        {
-            var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);
-            System.Collections.Generic.IList<double> path = harpUse < harpFrame.Count ? harpFrame[harpUse++] : (System.Collections.Generic.IList<double>)sim.HarpoonPath;   // 발마다 제 경로 (작살 폭우)
-            var pts = new System.Collections.Generic.List<Vector3> { muzzle };
-            for (int i = 2; i + 1 < path.Count; i += 2) pts.Add(PxToWorld(path[i], path[i + 1]));
-            pts.Add(muzzle);                                                                                  // 돌아오기
-            var red = new Color(1f, 0.42f, 0.34f, 1f); var head = new Color(1f, 0.95f, 0.9f, 1f); var edge = new Color(0f, 0f, 0f, 0.7f);   // 11-27 판독 「지구 위에서 안 보임」 → 밝게 · 검정 바깥선 한 겹
-            bool art = VHarpHit != null;
-            if (VMuzzle == null && VHarpFire == null) Add(glow, muzzle, 0.7f, new Color(1f, 0.45f, 0.35f, 0.8f), 7, 0.09f);   // 포구 불빛 (🎆 그림이 있으면 ShotFrom 섬광)
-            var fl = sim.R != null && !sim.R.over ? HarpFlightNew(1.1f * OrthoBase / 6f) : null;          // 🎆 날아가는 꼬리 그림
-            float t = 0; const int Steps = 6;
-            for (int s = 0; s + 1 < pts.Count; s++)
-            {
-                bool back = s == pts.Count - 2;
-                float T = s == 0 ? HarpFirst : back ? 0.24f : HarpHop;                                       // SweepGameLate 가 같은 값으로 결과를 미룬다
-                Vector3 a = pts[s], b = pts[s + 1], ab = b - a, nrm = new Vector3(-ab.y, ab.x, 0).normalized;
-                float bend = back ? 0.55f : s == 0 ? 0.08f : 0.28f;                                           // 꺾여 날기 — 돌아올 땐 크게 휜다
-                var ctl = (a + b) / 2 + nrm * ab.magnitude * bend * (s % 2 == 0 ? 1 : -1);
-                if (fl != null) { fl.a.Add(a); fl.c.Add(ctl); fl.b.Add(b); fl.t0.Add(t); fl.T.Add(T); }
-                Vector3 prev = a;
-                for (int q = 1; q <= Steps; q++)
-                {
-                    float u = q / (float)Steps;
-                    var cur = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * ctl + u * u * b;
-                    float at = t + T * (q - 1) / Steps;
-                    if (fl == null) { var ol = Add(pixel, (prev + cur) / 2, 0.06f, edge, 8, 0.4f); ol.a = prev; ol.b = cur; ol.size = 0.3f; ol.age = -at; ol.sr.sortingOrder = 39;   // 검정 바깥선
-                    var tr = Add(pixel, (prev + cur) / 2, 0.06f, red, 8, 0.4f); tr.a = prev; tr.b = cur; tr.size = 0.2f; tr.age = -at; tr.sr.sortingOrder = 41;            // 붉은 꼬리 (그어진 뒤 사라짐)
-                    var hd = Add(pixel, prev, 0.05f, head, 9, T / Steps + 0.03f); hd.a = prev; hd.b = cur; hd.size = 0.17f; hd.age = -at; hd.sr.sortingOrder = 42;   // 화살 머리
-                    }
-                    if (fl == null) { var hg = Add(glow, cur, 0.42f, new Color(1f, 0.38f, 0.3f, 0.7f), 7, 0.1f); hg.age = -at; }   // 머리 빛 (꼬리 그림이 없을 때만)
-                    prev = cur;
-                }
-                t += T;
-                if (!back && s < pts.Count - 2 && hits > 0)
-                {   // 맞힌 자리 — 꿰뚫고 꺾이는 점 (다음 구간 쪽으로 불꽃이 튄다)
-                    var nx = pts[s + 2] - b; float rot = Mathf.Atan2(nx.y, nx.x) * Mathf.Rad2Deg - 90f;
-                    if (!art || PlayVfx(VHarpBend, b, 1.8f * OrthoBase / 6f, 114, rot, 1, null, s % 2 == 1, t) < 0)
-                    {
-                        var rg = Add(ring, b, 0.55f, new Color(1f, 0.4f, 0.32f, 0.9f), 5, 0.22f); rg.age = -t;
-                        var gl = Add(glow, b, 0.35f, new Color(1f, 0.6f, 0.5f, 0.8f), 7, 0.12f); gl.age = -t;
-                    }
-                }
-            }
-            if (hits > 0 && pts.Count > 2) PlayVfx(VHarpHit, pts[pts.Count - 2], (harpFrame.Count > 1 ? 2.7f : 1.8f) * OrthoBase / 6f, 118, 0, 2);
-            if (hits > 0) { OrbitSfx.Play("whoosh", 0.45f, 0.08f); OrbitSfx.Play("clank", 0.55f, 0.05f); shake = Mathf.Max(shake, 0.03f + 0.01f * Mathf.Min(hits, 5)); }
-            else OrbitSfx.Play("whoosh", 0.3f, 0.08f);
-        }
-
         int twinSide;
         void TwinShotFx(Vector3 at)
         {

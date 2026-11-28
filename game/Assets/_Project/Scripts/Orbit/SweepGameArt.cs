@@ -273,6 +273,11 @@ namespace SalvageRun.Orbit
             int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1;
             sim.MountPx(w, turFire, out var bx, out var by, out var tx, out var ty);
             var p = PxToWorld(tx, ty);
+            if (w == 0 && sim.Ship == SweepSim.HarpoonShip)
+            {   // 🏹 11-28 작살선 포구는 코드로 그린 각진 섬광 (SweepGameHarpoon.cs)
+                float ha = Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)); if (TipOf(turFire, out var hp, out var hta)) { p = hp; ha = hta; }
+                HarpMuzzleFx(p, ha, 1f); return p;
+            }
             float fw = 60; var fs = w == 0 ? MainFire(out fw) : VMuzzle;   // 🎆 11-27 배마다 포구 그림 (빔 · 작살 · 전격 — 나머지는 공용 섬광)
             if (!MuzzleFx(0, p, Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)), fw * TK, Color.white, n > 1 ? 0.06f : 0.09f, fs)) Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 주포 섬광 — 연사가 빠르면 0.09초에 한 번 (포대 여럿이면 0.06)
             if (TipOf(turFire, out var tp, out _)) p = tp;                          // 🎆 11-27 탄도 그린 포신 끝에서 나간다 (섬광과 같은 자리)
@@ -457,11 +462,11 @@ namespace SalvageRun.Orbit
                     {
                         float u = Mathf.Clamp01(p.age / Mathf.Max(0.01f, p.life - 0.05f)), h = Mathf.Min(1, u), tl = Mathf.Clamp01(u - 0.4f);
                         Vector3 ha = Vector3.Lerp(p.a, p.b, h), ta = Vector3.Lerp(p.a, p.b, tl);
-                        if (PerspectiveOn) { ha.y += 0.22f * 4f * h * (1f - h); ta.y += 0.22f * 4f * tl * (1f - tl); }   // 임시값: 작살 탄도 위로 0.22 월드, 양끝은 원래 자리
+                        if (PerspectiveOn && p.v.z == 0) { ha.y += 0.22f * 4f * h * (1f - h); ta.y += 0.22f * 4f * tl * (1f - tl); }   // 임시값: 작살 탄도 위로 0.22 월드, 양끝은 원래 자리
                         Vector3 d9 = ha - ta;
                         tr.position = (ha + ta) / 2;
                         tr.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d9.y, d9.x) * Mathf.Rad2Deg);
-                        tr.localScale = new Vector3(Mathf.Max(0.02f, d9.magnitude) / pixel.bounds.size.x, p.size * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(p.b), u) : 1f) / pixel.bounds.size.y, 1);   // 임시값: 포구 1.3→목표 깊이
+                        tr.localScale = new Vector3(Mathf.Max(0.02f, d9.magnitude) / pixel.bounds.size.x, p.size * (!PerspectiveOn ? 1f : p.v.z != 0 ? DepthAt(p.b) : Mathf.Lerp(1.3f, DepthAt(p.b), u)) / pixel.bounds.size.y, 1);   // 임시값: 포구 1.3→목표 깊이 (작살은 점마다 그 자리 깊이)
                         p.sr.color = new Color(p.c.r, p.c.g, p.c.b, d9.magnitude < 0.03f ? 0 : u >= 1 ? 1 - Mathf.Clamp01((p.age - (p.life - 0.05f)) / 0.05f) : 1);   // 11-27 판독: 막 떠날 땐 길이가 0 이라 포구에 둥근 점이 뭉쳐 번졌다 → 숨김
                         break;
                     }

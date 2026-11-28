@@ -84,7 +84,6 @@ namespace SalvageRun.Orbit
 
         // ── ✨ 11-27 V2 각성 6종 — 켜짐(포탑 위로) · 작살 폭우 · 뇌운 핵 · 포화 발사 · 절대영도 · 파쇄 성운 (시트는 json 칸 좌표대로 · 열 수 상관없음)
         static VfxSheet VAwkOn => Sheet("vfx_awk_on", 14);
-        static VfxSheet VAwkHarpoon => Sheet("vfx_awk_harpoon", 14);
         static VfxSheet VAwkTesla => Sheet("vfx_awk_tesla", 14);
         static VfxSheet VAwkMissile => Sheet("vfx_awk_missile", 14);
         static VfxSheet VAwkFrost => Sheet("vfx_awk_frost", 14);
@@ -98,19 +97,7 @@ namespace SalvageRun.Orbit
             switch (e.k)
             {
                 case 0: PlayVfx(VAwkOn, tip, 128f * TK * 1.3f, 153, ang * Mathf.Rad2Deg - 90f, 3); TestAwkOnAt = Time.time; shake = Mathf.Max(shake, 0.15f); OrbitSfx.Play("unit", 0.7f); return;
-                case SweepSim.HarpoonShip:
-                {
-                    int active = 0; foreach (var f in vFlies) if (f.s == VAwkHarpoon) active++;
-                    if (active >= 10) break;
-                    float index = (float)e.v;
-                    float delay = index * 0.055f, duration = 0.31f + index * 0.025f;
-                    float top = cam.transform.position.y + cam.orthographicSize + 1.2f;
-                    var start = new Vector3(at.x + (index - 2.5f) * 0.78f + (index % 2 < 1 ? -0.35f : 0.35f), top + index * 0.16f, 0);
-                    var control = Vector3.Lerp(start, at, 0.52f) + new Vector3((index - 2.5f) * 0.15f, 0, 0);
-                    FlyVfx(VAwkHarpoon, start, control, at, 52f * TK, duration, delay);
-                    PlayVfx(VHarpHit, at, 1.2f * OrthoBase / 6f, 119, index * 37f, 2, null, false, delay + duration);
-                    break;
-                }
+                case SweepSim.HarpoonShip: HarpLockFx(at, (int)e.v); break;   // 🏹 11-28 꺾쇠 조준 (작살은 HarpoonFx 가 굵은 금색으로 · 하늘 화살 그림 삭제)
                 case 102: PlayVfx(VTeslaHit, at, Mathf.Min(Mathf.Max((float)e.v * 2f / PxPerUnit / 0.93f, 1.6f * OrthoBase / 6f), 1.4f * OrthoBase) * 0.85f, 118, 0, 3, new Color(0.8f, 0.92f, 1f)); break;   // 11-27 판독 「가운데 흰 둥근 덩어리」 — 0.85배 · 옅은 하늘색   // 11-27 판독 「번개 가지 잘림」 — 화면 높이 70% 까지 (그림 2~5장째는 칸 테두리에 닿아 잘려 있음)
                 case SweepSim.TwinShip: PlayVfx(VMuzzle, tip, 90f * TK, 153, ang * Mathf.Rad2Deg - 90f, 3); break;
                 case SweepSim.WaveShip: WaveRingFx(at, 1.8f * OrthoBase / 6f); break;

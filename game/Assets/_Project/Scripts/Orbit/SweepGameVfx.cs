@@ -54,9 +54,8 @@ namespace SalvageRun.Orbit
         static VfxSheet VBeamFire => Sheet("vfx_beam_fire", 14);
         static VfxSheet VBeamHit => Sheet("vfx_beam_hit", 14, true);
         static VfxSheet VHarpFire => Sheet("vfx_harpoon_fire", 14);
-        static VfxSheet VHarpTrail => Sheet("vfx_harpoon2_trail", 14, true);
-        static VfxSheet VHarpHit => Sheet("vfx_harpoon2_hit", 14);
-        static VfxSheet VHarpBend => Sheet("vfx_harpoon2_bend", 14);
+        static VfxSheet VHarpTrail => Sheet("vfx_harpoon_trail", 14, true);
+        static VfxSheet VHarpHit => Sheet("vfx_harpoon_hit", 14);
         static VfxSheet VTeslaOrb => Sheet("vfx_tesla2_orb", 14, true);
         static VfxSheet VTeslaHit => Sheet("vfx_tesla2_burst", 14);
         static VfxSheet VTeslaZap => Sheet("vfx_tesla2_zap", 14);
