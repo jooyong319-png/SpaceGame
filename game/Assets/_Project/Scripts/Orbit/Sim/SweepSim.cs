@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit.Sim
             if (M.shipVer < 27) MigrateShips27();
             if (M.shipVer < 28) MigrateShips28();
             if (M.shipVer < 29) MigrateShips29();
-            if (s == null || s.version != 29 && s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
+            if (s == null || s.version != 30 && s.version != 29 && s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 11-25 주식 · 복권 칸을 뺐다 — 옛 회사 진행은 새로 (영구 강화 · 신용은 그대로) · 23 은 궤도 확장 단계만 옮긴다 · 24 는 배 전용 칸만 뒤에 붙는다
             else S = s;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
@@ -50,6 +50,7 @@ namespace SalvageRun.Orbit.Sim
             if (S.version == 26) S.version = 27;
             if (S.version == 27) S.version = 28;                                 // 11-28 배·보조 무기 개편
             if (S.version == 28) S.version = 29;
+            if (S.version == 29) S.version = 30;
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;

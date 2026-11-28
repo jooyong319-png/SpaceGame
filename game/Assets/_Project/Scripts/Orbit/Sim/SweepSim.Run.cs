@@ -224,6 +224,8 @@ namespace SalvageRun.Orbit.Sim
             if (r.rockT > 0 && r.t >= r.rockT) { r.rockT = -1; var o = Orbits[S.orbit]; var rk = Spawn(Big, Rnd(0, 6.28), (o.bi + Bo) / 2, Att.Rock, false, 0.7); rk.hp = rk.max = (int)Math.Round(rk.max * 2.5); Emit(SwEv.Warn, 0, 0, 0, 1, Loc.T("떠돌이 소행성이 궤도에 끼어들었다!")); }
             if (aim) { r.ax = ax; r.ay = ay; }
             if (r.fuel > 0) r.fuel -= dt * FuelIdle;                       // ⛽ 가만히 있어도 조금씩 — 쏠 때 더 닳는다 (09-26 사장님 「공격에 연료를 닳게」)
+            bool spinHeld = Lv("c_spin") > 0 && (ManualFire ? FireHeld : MouseHeld) && r.fuel > 0;
+            r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : Math.Max(0, r.spin - dt * 2);
 
             // 🌀 블랙홀 스킬 — 누르면 그 자리에 열려 3초 빨아들이고 저절로 터진다. 칸은 시간 따라 찬다
             r.holeCd = 0;                                               // 시간으로는 안 찬다 — Strike 에서 확률로

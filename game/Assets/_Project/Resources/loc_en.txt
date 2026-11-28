@@ -1781,3 +1781,10 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 강화 	Upgrade 
 <size=10><color=#5a6475>트리의 주포 칸 셋은 배의 무기에 맞게 바뀐다.\n보조 무기는 어느 배든 사용할 수 있다.	<size=10><color=#5a6475>The three main weapon nodes change with your ship.\nAuxiliary weapons work on any ship.
 원근감	Perspective
+예열 포신	Spin-Up Barrel
+누르고 있으면 점점 빨라짐 · 최대 공격 속도 +30% (2초에 최대) · 떼면 식음	Hold to fire faster and faster · max attack speed +30% (full in 2s) · cools when released
+최대 공격 속도	Max attack speed
+벼랑 끝	Last Stand
+연료 3초 남으면 잔해 값 ×2 · 단계마다 +1초	At 3s fuel or less, Debris value ×2 · threshold +1s per level
+벼랑 끝! 값 ×2	Last stand! Value ×2
+초 이하 잔해 값 ×2	s or less: debris value ×2

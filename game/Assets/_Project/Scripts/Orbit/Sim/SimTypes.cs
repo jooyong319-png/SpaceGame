@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 29;   // 29 = 쌍포선 삭제와 칸 인덱스 이주
+        public int version = 30;   // 30 = 예열 포신과 벼랑 끝을 칸 끝에 추가
         public int weapon, weapon2 = -1, keys;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
@@ -88,7 +88,7 @@ namespace SalvageRun.Orbit.Sim
         public string contractText; public int contractProg, contractTarget;     // 지난 판 의뢰 — 결산에 성공/실패를 보여 준다
         public int cVault, cFuel, cChip, cSat, cTank, cBig, cTag;
         public int cleanKills, cleanGoal = 1; public double dmgDone, lastShot = -9;
-        public int tapCombo; public double lastPress = -9;
+        public int tapCombo; public double lastPress = -9, spin; public bool brinkSaid;
         public double chainBank, chainX = 480, chainY = 300;                     // 💰 연쇄 보너스 — 연쇄 동안 모았다가 끝날 때 한꺼번에 (09-27)                   // ★ 연타 장인 (09-27) — 0.3초 안에 다시 누른 수
         public readonly List<Junk> junk = new List<Junk>();
         public readonly List<Junk> packed = new List<Junk>();
