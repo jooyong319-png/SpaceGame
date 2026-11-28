@@ -46,38 +46,7 @@ namespace SalvageRun.Orbit
         static readonly Vector2Int[] Dirs8 = { new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(1, 0), new Vector2Int(1, 1), new Vector2Int(0, 1), new Vector2Int(-1, 1), new Vector2Int(-1, 0), new Vector2Int(-1, -1) };
         string lastBuyBranch = "";
         Vector2 camC; float camZ = 1f, userZ = 1f; Vector2 pan; bool dragging, dragMoved; int dragBtn; Vector2 dragFrom, dragStart;
-        bool treeIntroPlaying; float treeIntroAt = -10f, treeIntroEnd = -10f; int[] treeIntroDist; int treeIntroMax;
-        const float IntroOpen = 1.1f, IntroHold = 1.7f, IntroClose = 2.4f; // 임시값
-
-        int IntroDistance(int k)
-        {
-            if (treeIntroDist[k] >= 0) return treeIntroDist[k];
-            var t = gtiles[k]; int d = t.lpar >= 0 ? IntroDistance(t.lpar) + 1 : 0;
-            foreach (int p in t.xpar) d = Mathf.Max(d, IntroDistance(p) + 1);
-            return treeIntroDist[k] = d;
-        }
-
-        void StartTreeIntro()
-        {
-            EnsureGraph(); treeIntroDist = new int[gtiles.Count]; System.Array.Fill(treeIntroDist, -1); treeIntroDist[0] = 0; treeIntroMax = 1;
-            for (int k = 1; k < gtiles.Count; k++) treeIntroMax = Mathf.Max(treeIntroMax, IntroDistance(k));
-            treeIntroPlaying = true; treeIntroAt = Time.unscaledTime; dragging = false; pendingBuy = -1; panelK = -1; pan = Vector2.zero; userZ = 1f;
-            OrbitSfx.Play("supply", 0.18f, 0f, 0f); // 임시값
-        }
-        void EndTreeIntro()
-        {
-            treeIntroPlaying = false; treeIntroEnd = Time.unscaledTime; pendingBuy = -1; dragging = false;
-        }
-        public void TestStartTreeIntro() { StartTreeIntro(); } // 에디터 연속 촬영용
-        float IntroAlpha(int k, float age)
-        {
-            if (k == 0) return 1f;
-            float distance = treeIntroDist[k] / (float)treeIntroMax;
-            if (age < IntroOpen) return Mathf.Clamp01((age - IntroOpen * distance + 0.08f) / 0.08f); // 임시값
-            if (age < IntroHold) return 1f;
-            float vanish = IntroHold + (1f - distance) * 0.5f;
-            return Mathf.Clamp01((vanish + 0.2f - age) / 0.2f); // 임시값
-        }
+        public void TestStartTreeIntro() { OpeningStart(); }
 
         static Vector2Int Rot(Vector2Int d, int k) { int i = System.Array.IndexOf(Dirs8, d); return Dirs8[((i + k) % 8 + 8) % 8]; }
 
@@ -232,11 +201,8 @@ namespace SalvageRun.Orbit
         {
             EnsureGraph();
             var S = sim.S;
-            if (S.treeIntro) { S.treeIntro = false; if (!reduceMotion) StartTreeIntro(); }
-            float introAge = Time.unscaledTime - treeIntroAt;
-            if (treeIntroPlaying && (introAge >= IntroClose || reduceMotion)) { EndTreeIntro(); introAge = IntroClose; OrbitSfx.Play("pick", 0.22f, 0f, 0f); } // 임시값
-            bool introBlocked = treeIntroPlaying;
-            if (introBlocked && (Event.current.type == EventType.MouseDown || Event.current.type == EventType.KeyDown)) { EndTreeIntro(); Event.current.Use(); introBlocked = true; introAge = IntroClose; }
+            if (S.treeIntro && !OpeningOn) { if (reduceMotion) S.treeIntro = false; else OpeningStart(); }
+            if (OpeningOn) { var ev0 = Event.current; if (ev0.isMouse || ev0.isKey || ev0.type == EventType.ScrollWheel) ev0.Use(); return; }
             float right = (monTex != null ? MonRight : ox + 960) - 12;      // 오른쪽 세로 탭 · 모니터 테(8) · ⚙ 설정 앞에서 멈춘다 (넓은 화면 ox+948)
             var pr = new Rect(right - PanelW, 84, PanelW, 460);
             var area = new Rect(0, 84, pr.x - 2, 460);
@@ -271,20 +237,15 @@ namespace SalvageRun.Orbit
             {
                 if (k == 0) { if (gmemo == null || gmemo.Length != nT) gmemo = new int[nT]; System.Array.Fill(gmemo, -1); }
                 st[k] = GTileState(k);
-                if (treeIntroPlaying && k > 0)
-                {
-                    bool stays = st[k] == 3 || st[k] == 2 && (sim.State(gtiles[k].stat) == NodeSt.Can || sim.State(gtiles[k].stat) == NodeSt.Poor);
-                    if (introAge < IntroHold || !stays) st[k] = IntroAlpha(k, introAge) > 0 ? 4 : 0;
-                }
                 if (st[k] == 0) continue;
                 lo = Vector2.Min(lo, gtiles[k].cell); hi = Vector2.Max(hi, gtiles[k].cell);
             }
             // 화면 맞추기 — 보이는 칸이 다 들어오게 (끌면 옮겨진다)
             float cellPx = 64f;
             var size = (hi - lo + Vector2.one * 2f) * cellPx;
-            float wantZ = Mathf.Clamp(Mathf.Min(area.width / size.x, area.height / size.y), treeIntroPlaying ? 0.08f : 0.45f, 1.15f); // 임시값
+            float wantZ = Mathf.Clamp(Mathf.Min(area.width / size.x, area.height / size.y), 0.45f, 1.15f);
             var wantC = (lo + hi) / 2f;
-            float camEase = treeIntroPlaying ? 12f : 4f; // 임시값
+            float camEase = 4f;
             camZ = Mathf.Lerp(camZ, wantZ, 1 - Mathf.Exp(-Time.deltaTime * camEase));
             camC = Vector2.Lerp(camC, wantC, 1 - Mathf.Exp(-Time.deltaTime * camEase));
             var ev = Event.current;
@@ -296,14 +257,14 @@ namespace SalvageRun.Orbit
                 var wc = (at - area.center - pan) / (cellPx * z0);      // 마우스 아래 칸 좌표 (camC 기준)
                 pan = at - area.center - wc * cellPx * z1; userZ = nz;
             }
-            if (!introBlocked && ev.type == EventType.ScrollWheel && area.Contains(ev.mousePosition)) { ZoomAt(ev.mousePosition, userZ * (ev.delta.y > 0 ? 1 / 1.15f : 1.15f)); ev.Use(); }
-            if (!introBlocked && ev.type == EventType.MouseDown && (ev.button == 1 || ev.button == 0) && area.Contains(ev.mousePosition)) { dragging = true; dragMoved = false; dragBtn = ev.button; dragFrom = dragStart = ev.mousePosition; }
-            if (!introBlocked && ev.type == EventType.MouseDrag && dragging)
+            if (ev.type == EventType.ScrollWheel && area.Contains(ev.mousePosition)) { ZoomAt(ev.mousePosition, userZ * (ev.delta.y > 0 ? 1 / 1.15f : 1.15f)); ev.Use(); }
+            if (ev.type == EventType.MouseDown && (ev.button == 1 || ev.button == 0) && area.Contains(ev.mousePosition)) { dragging = true; dragMoved = false; dragBtn = ev.button; dragFrom = dragStart = ev.mousePosition; }
+            if (ev.type == EventType.MouseDrag && dragging)
             {
                 if (!dragMoved && (ev.mousePosition - dragStart).sqrMagnitude > 36) dragMoved = true;   // 6px 넘게 움직여야 끌기 — 칸 누르기와 안 헷갈리게
                 if (dragMoved) { pan += ev.mousePosition - dragFrom; dragFrom = ev.mousePosition; ev.Use(); }
             }
-            if (!introBlocked && ev.type == EventType.MouseUp && dragging && ev.button == dragBtn) { dragging = false; if (dragMoved) ev.Use(); }
+            if (ev.type == EventType.MouseUp && dragging && ev.button == dragBtn) { dragging = false; if (dragMoved) ev.Use(); }
             float zz = camZ * userZ;
             Vector2 ToScr(Vector2Int c) => area.center + pan + ((Vector2)c - camC) * cellPx * zz;
             testArea = area; testK = cellPx * zz;                                 // 촬영 점검용 (TestTileSeen)
@@ -330,7 +291,6 @@ namespace SalvageRun.Orbit
                     if (st[pk] == 0) continue;
                     bool gold = st[k] == 3 && st[pk] == 3;
                     var a = ToScr(gtiles[pk].cell); var b = ToScr(t.cell);
-                    if (st[k] == 4 || st[pk] == 4) { float al = Mathf.Min(IntroAlpha(k, introAge), IntroAlpha(pk, introAge)); if (al > 0) Line(a, Vector2.Lerp(a, b, Mathf.Clamp01((introAge - IntroOpen * treeIntroDist[k] / treeIntroMax) / 0.12f)), new Color(BpWire.r, BpWire.g, BpWire.b, al * 0.55f), Mathf.Max(1f, zz)); continue; } // 임시값
                     if (pk != t.lpar)
                     {   // ✕ 연결 칸의 둘째 선 — 11-28 사장님 「삐죽 나오지 말고」 → 평소엔 안 그림 · 마우스를 올린 칸 것만
                         if (treeHover != k && treeHover != pk) continue;
@@ -365,15 +325,6 @@ namespace SalvageRun.Orbit
             {
                 if (st[k] == 0) continue;
                 var t = gtiles[k];
-                if (st[k] == 4)
-                {
-                    float al = IntroAlpha(k, introAge); var ip = ToScr(t.cell); float side = 44f * zz; var ir = new Rect(ip.x - side / 2, ip.y - side / 2, side, side);
-                    GUI.color = new Color(BpBg.r, BpBg.g, BpBg.b, al); GUI.DrawTexture(ir, white);
-                    DashFrame(ir, new Color(0.3f, 0.42f, 0.58f, al));
-                    GUI.color = new Color(0.44f, 0.54f, 0.65f, al * 0.35f); DrawIcon(new Rect(ip.x - side * 0.31f, ip.y - side * 0.31f, side * 0.62f, side * 0.62f), SweepSim.Nodes[t.stat].id);
-                    float flash = 1f - Mathf.Abs(introAge - IntroOpen * treeIntroDist[k] / treeIntroMax - 0.06f) / 0.06f; if (flash > 0) Frame(ir, new Color(0.75f, 0.88f, 1f, flash), 1f); // 임시값
-                    GUI.color = Color.white; continue;
-                }
                 bool isRoot = t.stat < 0;
                 var n = isRoot ? SweepSim.Nodes[0] : SweepSim.Nodes[t.stat];
                 Color bcol = isRoot ? SweepGame.Amber : VisCol(n.id);
@@ -397,7 +348,7 @@ namespace SalvageRun.Orbit
                 else if (lockedTile) DashFrame(r, new Color(0.3f, 0.42f, 0.58f));
                 else Frame(r, owned ? bcol : BpTile, owned ? 1.5f : 1f);
                 GUI.matrix = m0;
-                if (can && !introBlocked) { float br = (5 + 3 * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f + k * 0.3f))) * zz; if (n.id == "c_pow") br += 8f * zz * Mathf.Clamp01(1f - (Time.unscaledTime - treeIntroEnd) / 0.3f); Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1.5f, 2 * zz)); }   // 임시값
+                if (can) { float br = (5 + 3 * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f + k * 0.3f))) * zz; Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1.5f, 2 * zz)); }
                 else if (k == panelK && !isRoot && !sil) Brackets(new Rect(r.x - 5 * zz, r.y - 5 * zz, r.width + 10 * zz, r.height + 10 * zz), new Color(0.91f, 0.95f, 0.98f), 9 * zz, Mathf.Max(1.5f, 2 * zz));   // 판에 보이는 칸
                 // 아이콘 — 칸 안에 글자 없이 (시안에서 구운 tree_icons.png)
                 GUI.color = owned ? new Color(1f, 0.96f, 0.86f) : next ? (lockedTile ? new Color(0.3f, 0.36f, 0.44f) : new Color(0.74f, 0.8f, 0.88f)) : new Color(0.16f, 0.22f, 0.3f);
@@ -415,7 +366,7 @@ namespace SalvageRun.Orbit
                 tileScr[k] = r;                                                 // 💬 마우스 오버 설명 창 자리
                 if (testBuyFxK == k && Event.current.type == EventType.Repaint) { testBuyFxK = -1; BuyAnim(k, "-1.2K"); }
                 bool equipNode = owned && (n.id == "w_chain" || n.id == "w_frz" || n.id == "w_clus");
-                bool clicked = !introBlocked && !isRoot && (next || inf && owned || equipNode) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
+                bool clicked = !isRoot && (next || inf && owned || equipNode) && (pendingBuy == k || inArea && Bt(r, GUIContent.none, GUIStyle.none));
                 if (clicked && equipNode) { sim.Equip(System.Array.IndexOf(SweepSim.WeaponNode, n.id)); panelK = k; continue; }
                 if (clicked && ns == NodeSt.Can)
                 {
@@ -544,9 +495,9 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, y, right - x, 18), Loc.T("<size=11><color=#8a93a3>휠 = 확대 · 끌기 = 이동 · Shift+누르기 = 다섯 번</color></size>"), pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
             }
             if (hover < 0 && TestTip >= 0 && TestTip < nT && st[TestTip] != 0) hover = TestTip;   // 에디터 시험용 — 이 칸 설명을 띄운다
-            if (hover >= 0 && !introBlocked) panelK = hover;
+            if (hover >= 0) panelK = hover;
             BayPanel(pr, panelK, st);
-            if (!introBlocked && hover >= 0 && !(dragging && dragMoved) && tileScr.TryGetValue(hover, out var tipR)) TileTip(hover, st, tipR, area);
+            if (hover >= 0 && !(dragging && dragMoved) && tileScr.TryGetValue(hover, out var tipR)) TileTip(hover, st, tipR, area);
             tileScr.Clear();
         }
 

@@ -86,7 +86,7 @@ namespace SalvageRun.EditorTools
         {
             if (burst == null) return false;
             if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20;
-            if (Time.time - burstT0 < (burst == "2tree_intro" ? 2.5f : 1.5f) && burstN < (burst == "2tree_intro" ? 60 : 40)) { if (Time.time - burstLast >= 0.05f) Cap(); return true; } // 임시값
+            if (Time.time - burstT0 < (burst == "2tree_intro" ? 5f : 1.5f) && burstN < (burst == "2tree_intro" ? 110 : 40)) { if (Time.time - burstLast >= 0.05f) Cap(); return true; }
             System.IO.File.WriteAllText(System.IO.Path.Combine(GifDir, burst + ".txt"), burstLog.ToString()); burst = null; f0 = Time.frameCount; return true;
         }
 
@@ -111,7 +111,7 @@ namespace SalvageRun.EditorTools
                     case 15: if (Wait(30)) { Shot("1settings"); g.hud.settingsOpen = false; PlayerPrefs.SetInt("orbit.screen", oldScreen); step = 4; f0 = Time.frameCount; } break;
                     case 4: if (Wait(3)) { g.hud.flow = 3; g.sim.S.treeIntro = false; g.hud.TestStartTreeIntro(); introShotAt = Time.time; step = 16; f0 = Time.frameCount; } break;
                     case 16: if (Wait(1)) { Shot("2tree_intro"); step = 17; f0 = Time.frameCount; } break;
-                    case 17: if (Time.time - introShotAt >= 2.5f) { step = 5; f0 = Time.frameCount; } break; // 임시값
+                    case 17: if (Time.time - introShotAt >= 5f) { step = 5; f0 = Time.frameCount; } break;
                     case 5: if (Wait(40)) { Shot("2tree"); if (one) { g.hud.TestTip = g.hud.TileOf("c_pow"); step = 20; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 칸 설명 창 · 발사 장면 두 장 더
                     case 20: if (Wait(30)) { Shot("2tree_tip"); OpenFor(g, "w_vac"); g.hud.TestTip = g.hud.TileOf("w_vac"); step = 21; f0 = Time.frameCount; } break;
                     case 21: if (Wait(40)) { Shot("2tree_wprev"); g.hud.TestTip = -1; UndoOpen(g); step = 120; f0 = Time.frameCount; } break;
