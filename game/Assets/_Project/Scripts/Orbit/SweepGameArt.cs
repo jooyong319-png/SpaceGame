@@ -64,8 +64,8 @@ namespace SalvageRun.Orbit
         }
         static Sprite hullSpr, turClawSpr, dronePx;
         static int turClawShip = -1;
-        static readonly Sprite[] shipTur = new Sprite[5]; static readonly bool[] shipTurTried = new bool[5];
-        static readonly string[] ShipTurName = { "claw", "missile", "missile", "tesla", "harpoon" };   // 쌍포선은 미사일, 파동선은 전격 포탑을 쓰는 임시 그림
+        static readonly Sprite[] shipTur = new Sprite[4]; static readonly bool[] shipTurTried = new bool[4];
+        static readonly string[] ShipTurName = { "claw", "missile", "tesla", "harpoon" };   // 파동선은 전격 포탑을 쓰는 임시 그림
         static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배 (09-26)
         static readonly Sprite[][] planetFrames = new Sprite[12][]; static readonly bool[] planetTried = new bool[12];
         static Sprite[] PlanetFrames(int pi)
@@ -309,7 +309,7 @@ namespace SalvageRun.Orbit
                     for (int k = -4; k <= 4; k++) TSprite(consoleSpr, TW(640 + k * tw, 720 - 34 * q), tw, 0, -11);
                 }
                 if (mountSpr != null) TSprite(mountSpr, TW((float)M[0], (float)M[1]) + new Vector3(0, -12 * TK, 0), 64, 0, -1);
-                var ts = w == 0 ? Tiered(sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(0), "s" + sim.Ship, sim.MainTier) : TurSprite(w);   // 🚀 배마다 포탑 (09-26 — 빔 포탑이 먼저 불려 와 안 바뀌던 것) · 🔧 단계 그림 (주포는 기본 집게도)
+                var ts = w == 0 ? Tiered(sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(0), "s" + (sim.Ship > 0 ? sim.Ship + 1 : 0), sim.MainTier) : TurSprite(w);   // 🚀 배마다 포탑 (09-26 — 빔 포탑이 먼저 불려 와 안 바뀌던 것) · 🔧 단계 그림 (주포는 기본 집게도)
                 if (w == 0 && ts != null) TierPop(sim.MainTier, TW((float)M[0], (float)M[1]));
                 if (ts != null)                                                            // 🔫 픽셀랩 포대 그림 (위를 보는 그림 → -90°)
                 {

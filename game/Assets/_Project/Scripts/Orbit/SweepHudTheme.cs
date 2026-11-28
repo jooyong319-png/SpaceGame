@@ -31,15 +31,6 @@ namespace SalvageRun.Orbit
                 btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
                 accent = new Color(0.95f, 0.76f, 0.31f), deco = 0,
             },
-            new ShipTheme   // 쌍포선 · 임시 조종실 그림
-            {
-                bg = new Color32(7, 12, 19, 255), plate = new Color32(12, 21, 31, 255), rim = new Color32(78, 120, 150, 255), edge = new Color32(190, 235, 255, 255),
-                deskTop = new Color32(18, 30, 44, 255), deskBot = new Color32(10, 17, 27, 255),
-                rivet = new Color(0.25f, 0.35f, 0.45f), plateCol = new Color(0.075f, 0.12f, 0.17f), bezel = new Color(0.17f, 0.25f, 0.33f), screen = new Color(0.03f, 0.055f, 0.08f),
-                room = new Color(0.035f, 0.05f, 0.07f), scan = new Color(0.7f, 0.9f, 1f, 0.04f), bayTint = new Color(0, 0, 0, 0),
-                btnFace = new Color(0.95f, 0.72f, 0.26f), btnHover = new Color(1f, 0.8f, 0.36f), btnWall = new Color(0.55f, 0.36f, 0.08f), btnGlow = new Color(0.95f, 0.76f, 0.31f), btnInk = "#3a2306",
-                accent = new Color(0.56f, 0.85f, 1f), deco = 5, rimW = 12, charm = "charm_5",
-            },
             new ShipTheme   // 미사일선
             {
                 bg = new Color32(7, 11, 17, 255), plate = new Color32(12, 19, 28, 255), rim = new Color32(52, 56, 64, 255), edge = new Color32(220, 70, 60, 255),

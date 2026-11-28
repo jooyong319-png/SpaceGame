@@ -44,7 +44,6 @@ namespace SalvageRun.Orbit
                         curW = 0;
                         if (e.text == "aux") break;
                         if (sim.Ship == SweepSim.HarpoonShip) { HarpoonFx((int)e.v); break; }   // 🚀 작살선 — 욘두 화살 (경로는 sim.HarpoonLog · 11-27)
-                        if (sim.Ship == SweepSim.TwinShip) { TwinShotFx(at); break; }
                         if (sim.Ship == SweepSim.WaveShip) { ShotFrom(); break; }
                         if (sim.Ship == SweepSim.MissileShip) { if (e.k == 1) MissileLaunchFx(); break; }             // 🚀 미사일선
                         bool spot = e.v <= SweepSim.PickR + 0.1;      // 아직 좁은 빔 — 한 점
@@ -433,36 +432,6 @@ namespace SalvageRun.Orbit
         // 🚀 작살선 — 10-18 사장님 「욘두 화살처럼」 (c64a2d03 · 11-27 gear-era-1124 에서 가져옴): 화살이 맞힌 자리들을 꺾여 이어 날고 붉은 꼬리를 남긴 뒤 크게 휘어 배로 돌아온다
         //    판정은 sim.Harpoon 이 쏘는 순간 끝냈다 — 여기선 그 길을 시간차로 그리기만 한다 (조각 수: 구간마다 6조각 × 꼬리 · 머리)
         //    🎆 11-27 V1a: 포구 = vfx_harpoon_fire(ShotFrom) · 날아가는 동안 vfx_harpoon_trail · 꺾이는 점마다 vfx_harpoon_hit (머리 빛 · 고리 같은 둥근 빛은 그림이 없을 때만)
-        int twinSide;
-        void TwinShotFx(Vector3 at)
-        {
-            sim.MountPx(0, 0, out _, out _, out var tx, out var ty);
-            var center = TipOf(0, out var tip, out _) ? tip : PxToWorld(tx, ty);
-            var aim = at - center;
-            var side = new Vector3(-aim.y, aim.x, 0).normalized * 0.32f;
-            bool burst = sim.R != null && sim.R.twinAwk > 0;
-            int shots = burst ? 5 : 1;   // 임시값: 쌍포 폭주 예광선 3→5
-            var from = center + side * ((twinSide++ & 1) == 0 ? -1 : 1);
-            float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg - 90f;
-            PlayVfx(VMuzzle, from, burst ? 144f * TK : 108f * TK, 153, angle, 2);   // 임시값: 포구 섬광 1.4~1.5배
-            if (burst) PlayVfx(VMuzzle, center - (from - center), 144f * TK, 153, angle, 2);
-            for (int i = 0; i < shots; i++)
-            {
-                var end = at + new Vector3(burst ? (i - 2) * 0.13f : 0, burst ? (2 - i) * 0.08f : 0, 0);
-                var tracer = Add(pixel, from, 0.05f, Color.white, 10, 0.22f);
-                tracer.a = from; tracer.b = end; tracer.size = burst ? 0.12f : 0.09f; tracer.age = -i * 0.018f; tracer.sr.sortingOrder = 119;   // 임시값: 흰 심 약 2~3px
-                var edge = Add(pixel, from, 0.05f, new Color(1f, 0.85f, 0.3f, 1f), 10, 0.23f);
-                edge.a = from; edge.b = end; edge.size = burst ? 0.18f : 0.15f; edge.age = -i * 0.018f; edge.sr.sortingOrder = 118;   // 임시값: 노란 테 약 1px
-            }
-            var hit = VWBoltHit ?? VBeamHit;
-            PlayVfx(hit, at, 0.62f * OrthoBase / 6f, 120, Random.Range(0, 4) * 90f, 1);
-            for (int i = 0; i < (burst ? 6 : 3); i++)
-            {
-                var spark = Add(square, at, 0.065f, i % 2 == 0 ? new Color(1f, 0.95f, 0.65f) : new Color(1f, 0.58f, 0.2f), 0, 0.16f);
-                spark.v = new Vector3(Random.Range(-2.4f, 2.4f), Random.Range(-2.4f, 2.4f), 0);
-                spark.sr.sortingOrder = 121;
-            }
-        }
 
         void WaveRingFx(Vector3 at, float r)
         {

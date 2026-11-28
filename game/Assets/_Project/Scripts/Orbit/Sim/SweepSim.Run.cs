@@ -237,7 +237,7 @@ namespace SalvageRun.Orbit.Sim
             if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
             Mines(dt);
             Drones(dt);
-            if (r.orbs.Count > 0) OrbTick(dt); if (r.waves.Count > 0) WaveTick(dt); if (r.twinAwk > 0) r.twinAwk -= dt;
+            if (r.orbs.Count > 0) OrbTick(dt); if (r.waves.Count > 0) WaveTick(dt);
             if (r.missiles.Count > 0) MissileTick(dt);                          // 🚀 미사일선
 
             // 💥 연쇄
@@ -444,8 +444,8 @@ namespace SalvageRun.Orbit.Sim
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);
             dmgCat = 11; bhBlast = true; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK, false); bhBlast = false; dmgCat = -1;
-            if (Lv("k_bh") > 0 && !r.twin && r.fuel > 0) { r.twin = true; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
-            else r.twin = false;
+            if (Lv("k_bh") > 0 && !r.bhRepeat && r.fuel > 0) { r.bhRepeat = true; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
+            else r.bhRepeat = false;
             // 모이다 만 것들은 궤도로 돌아간다
             foreach (var d in r.junk) if (d.free && !d.dead && d.capT <= 0) d.capT = 0.6;
         }

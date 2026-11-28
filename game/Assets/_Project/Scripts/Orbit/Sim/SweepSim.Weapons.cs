@@ -322,7 +322,6 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             if (Ship == HarpoonShip) { Harpoon(); return; }
-            if (Ship == TwinShip) { TwinShot(); return; }
             if (Ship == WaveShip) { WaveShot(R.ax, R.ay); return; }
             if (Ship == MissileShip) { MissileFire(); return; }
             if (ClawR <= 0)
@@ -355,24 +354,7 @@ namespace SalvageRun.Orbit.Sim
             if (hit && crit) Emit(SwEv.Crit, r.ax, r.ay - R0 - 8);
             if (hit) OnHit(1);
         }
-        public static double TwinGap = 0.38, WaveGap = 0.46;   // 임시값
-        void TwinShot(bool both = false)
-        {
-            var r = R; r.twin = !r.twin;
-            var used = new HashSet<Junk>();
-            if (r.twinLast != null && !r.twinLast.dead) used.Add(r.twinLast);
-            int count = both || r.twinAwk > 0 ? 2 : 1;
-            for (int i = 0; i < count; i++)
-            {
-                Junk d = NearTarget(r.ax + ((r.twin ? 1 : -1) * 28), r.ay, 130 + 12 * FLv('a'), used);
-                if (d == null) d = NearTarget(r.ax, r.ay, 220 + 12 * FLv('a'), used);
-                if (d == null && i == 0) { used.Clear(); d = NearTarget(r.ax, r.ay, 220 + 12 * FLv('a'), used); }
-                if (d == null) break;
-                used.Add(d); r.twinLast = d; int damage = Math.Max(1, RoundP(Pow * 1.25 * (i == 1 ? 1 + 0.2 * FLv('c') : 1)));   // 임시값
-                Hit(d, damage, 0, true);
-                Emit(SwEv.Strike, d.x, d.y, 24, 1);
-            }
-        }
+        public static double WaveGap = 0.46;   // 임시값
         void WaveShot(double x, double y, bool awake = false)
         {
             R.waves.Add(new WavePulse { x = x, y = y, max = (125 + 14 * Lv("c_rad") + 15 * FLv('a')) * (awake ? 1.3 : 1), mul = awake ? 2 : 1, repeat = FLv('b') });   // 임시값

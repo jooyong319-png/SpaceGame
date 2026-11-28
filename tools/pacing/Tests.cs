@@ -66,18 +66,17 @@ static class Tests
     }
     static void ModernWeapons()
     {
-        if (SweepSim.NodeCount != 131 || SweepSim.Nodes.Length != 131 || SweepSim.WeaponNode.Length != 9) Fail("판 28 배·무기 칸 수");
+        if (SweepSim.NodeCount != 127 || SweepSim.Nodes.Length != 127 || SweepSim.WeaponNode.Length != 9) Fail("판 29 배·무기 칸 수");
         foreach (var n in SweepSim.Nodes) if (n.id.StartsWith("w_mag") || n.id.StartsWith("ft_") || n.id.StartsWith("ff_") || n.id.StartsWith("fc_")) Fail("삭제 칸 잔존 " + n.id);
         foreach (var id in new[] { "w_chain", "w_frz", "w_clus" })
             if (SweepSim.Nodes.Count(n => n.id == id || n.id == id + "_u" || n.id == id + "_a") != 3) Fail("보조 무기 세 칸 " + id);
-        foreach (var ship in new[] { SweepSim.TwinShip, SweepSim.WaveShip })
+        foreach (var ship in new[] { SweepSim.WaveShip })
         {
             var sim = new SweepSim(null, null, 70 + ship); sim.M.shipsOwned |= 1 << ship; sim.SelectShip(ship);
             sim.StartRun(); sim.R.fuel = 99;
             var j = sim.R.junk.First(d => !d.dead && d.sig != SweepSim.GateSig);
-            for (int t = 0; t < 10; t++) { sim.R.next = 0; sim.Tick(0.05, j.x, j.y, true, false); if (ship == SweepSim.WaveShip ? sim.R.waves.Count > 0 : sim.R.twin) break; }
+            for (int t = 0; t < 10; t++) { sim.R.next = 0; sim.Tick(0.05, j.x, j.y, true, false); if (sim.R.waves.Count > 0) break; }
             if (ship == SweepSim.WaveShip && sim.R.waves.Count == 0) Fail("파동선 충격 고리 없음");
-            if (ship == SweepSim.TwinShip && !sim.R.twin) Fail("쌍포선 교대 발사 없음");
         }
         var a = new SweepSim(null, null, 78);
         foreach (var id in new[] { "w_chain", "w_frz", "w_clus" }) a.S.lv[Ix(id)] = 1;
@@ -238,28 +237,44 @@ static class Tests
         var v23 = new SweepState { version = 23, cash = 444, lv = new int[121] };
         v23.lv[0] = 2; v23.lv[26] = 2;
         var c = new SweepSim(v23, null, 1);
-        if (c.S.version != 28 || c.Lv("c_pow") != 2 || c.Lv("o_wide") != 4 || c.Widen < 1.2 - 1e-9) Fail("판 23 궤도 확장 이주");
+        if (c.S.version != 29 || c.Lv("c_pow") != 2 || c.Lv("o_wide") != 4 || c.Widen < 1.2 - 1e-9) Fail("판 23 궤도 확장 이주");
         var v26 = new SweepState { version = 26, cash = 111, lv = new int[150] };
         v26.lv[0] = 4; v26.lv[145] = 1; v26.lv[146] = 2; v26.lv[149] = 1;
         var q26 = new SweepSim(v26, null, 1);
-        if (q26.S.version != 28 || q26.Lv("c_pow") != 4 || q26.Lv("w_orb") != 1 || q26.Lv("w_orb_u") != 2 || q26.Lv("w_orb_x") != 1) Fail("판 26 궤도 포격 이주");
+        if (q26.S.version != 29 || q26.Lv("c_pow") != 4 || q26.Lv("w_orb") != 1 || q26.Lv("w_orb_u") != 2 || q26.Lv("w_orb_x") != 1) Fail("판 26 궤도 포격 이주");
         var v27 = new SweepState { version = 27, cash = 100, lv = new int[146] };
         v27.lv[0] = 4; v27.lv[64] = 1; v27.lv[86] = 1; v27.lv[89] = 1;
         v27.lv[92] = 1; v27.lv[93] = 2; v27.lv[109] = 2;
         v27.lv[125] = 2; v27.lv[134] = 1; v27.lv[140] = 1; v27.lv[141] = 1;
         var q = new SweepSim(v27, null, 1);
-        if (q.S.version != 28 || q.S.lv.Length != SweepSim.NodeCount || q.Lv("c_pow") != 4 || q.Lv("w_chain") != 1 || q.Lv("w_frz") != 1 || q.Lv("w_clus") != 1 || q.Lv("w_orb") != 1) Fail("판 27 칸 대응");
-        if (q.Lv("tw_a") != 0 || q.Lv("wv_x") != 0 || q.S.cash <= 100) Fail("판 28 새 칸과 삭제 칸 환불");
+        if (q.S.version != 29 || q.S.lv.Length != SweepSim.NodeCount || q.Lv("c_pow") != 4 || q.Lv("w_chain") != 1 || q.Lv("w_frz") != 1 || q.Lv("w_clus") != 1 || q.Lv("w_orb") != 1) Fail("판 27 칸 대응");
         double refunded = q.S.cash;
         var again = new SweepSim(q.S, q.M, 1);
         if (again.S.cash != refunded || again.Lv("w_orb") != 1) Fail("판 28 이중 이주");
         var m27 = new SweepMeta { credit = 5, shipVer = 27, ship = 3, shipsOwned = 1 | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) };
         var ship = new SweepSim(null, m27, 1);
-        if (ship.M.credit != 260 || ship.Ship != 0 || ship.M.shipsOwned != (1 | 1 << SweepSim.MissileShip | 1 << SweepSim.HarpoonShip) || ship.M.shipVer != 28) Fail("판 28 배 환불 · 번호 이주");
+        if (ship.M.credit != 260 || ship.Ship != 0 || ship.M.shipsOwned != (1 | 1 << SweepSim.MissileShip | 1 << SweepSim.HarpoonShip) || ship.M.shipVer != 29) Fail("판 28 배 환불 · 번호 이주");
         var mOld = new SweepMeta { credit = 10, ship = 7, shipsOwned = 1 | 2 | 4 | 16 | 128 };
         var oldShip = new SweepSim(null, mOld, 1);
         if (oldShip.M.credit != 120 || oldShip.M.ship != 0 || oldShip.M.shipsOwned != (1 | 1 << SweepSim.HarpoonShip | 1 << SweepSim.MissileShip)) Fail("판 26 이전 배 번호 이주");
-        Console.WriteLine($"   회사 판 23·26·27 → 28 · 삭제 칸 환불 {refunded - 100:0} · 배 환불 255 · 두 번 이주 방지");
+        var v28 = new SweepState { version = 28, cash = 100, lv = new int[131] };
+        v28.lv[0] = 2;
+        var oldIds = "c_pow|c_rad|c_spd|c_fuel|c_crit|c_double|c_magnet|c_over|d_n|d_spd|d_reach|d_mag|d_sig|d_grade|d_fix|d_pair|d_fact|b_n|c_find|s_speed|b_pr|b_cap|b_pf|b_br|b_chain|b_pack|o_wide|e_val|e_vault|e_att|e_quest|e_talk|e_tip|e_save|e_guard|e_used|p_moon|p_mars|p_jup|p_sat|p_belt|p_ura|p_nep|p_kui|m_claw|m_crit|m_fuel|m_drone|m_dcount|m_bh|m_val|m_route|w_laser_x|w_vac_x|w_mine_x|w_rail_x|w_hub|w_laser|w_laser_u|w_laser_a|w_chain|w_chain_u|w_chain_a|e_shop|k_claw|k_drone|k_bh|k_eco|k_route|w_slot2|q_debt|q_meteor|q_sling|q_rock|q_gold|q_lazy|w_vac|w_vac_u|w_vac_a|w_mine|w_mine_u|w_mine_a|w_frz|w_frz_u|w_frz_a|w_clus|w_clus_u|w_clus_a|w_rail|w_rail_u|w_rail_a|x_claw_arm|x_arm_drone|x_drone_bh|x_bh_eco|x_route_claw|i_claw|i_drone|i_bh|i_eco|i_route|w_laser_e|w_vac_e|w_mine_e|w_rail_e|v_volley|p_oort|p_helio|p_inter|o_mega|fh_a|fh_b|fh_c|fh_x|fm_a|fm_b|fm_c|fm_x|tw_a|tw_b|tw_c|tw_x|wv_a|wv_b|wv_c|wv_x|w_orb|w_orb_u|w_orb_a|w_orb_e|w_orb_x".Split('|');
+        v28.lv[Array.IndexOf(oldIds, "w_orb")] = 1;
+        v28.lv[Array.IndexOf(oldIds, "tw_a")] = 2; v28.lv[Array.IndexOf(oldIds, "tw_b")] = 1;
+        v28.lv[Array.IndexOf(oldIds, "tw_c")] = 1; v28.lv[Array.IndexOf(oldIds, "tw_x")] = 1;
+        var m28 = new SweepMeta { credit = 7, shipVer = 28, ship = 1, shipsOwned = 1 | 2 | 4 | 8 | 16 };
+        var migrated = new SweepSim(v28, m28, 1);
+        if (migrated.M.credit != 42 || migrated.M.ship != 0 || migrated.M.shipsOwned != 15 || migrated.M.shipVer != 29) Fail("판 28 쌍포선 환불과 배 번호 이주");
+        if (migrated.S.version != 29 || migrated.S.lv.Length != 127 || migrated.Lv("c_pow") != 2 || migrated.Lv("w_orb") != 1 || migrated.S.cash != 1880596) Fail("판 28 쌍포 칸 환불과 순서 이주");
+        for (int oldIndex = 2; oldIndex <= 4; oldIndex++)
+        {
+            var selected = new SweepSim(null, new SweepMeta { shipVer = 28, ship = oldIndex, shipsOwned = 1 | (1 << oldIndex) }, 1);
+            if (selected.M.ship != oldIndex - 1 || selected.M.shipsOwned != (1 | (1 << (oldIndex - 1)))) Fail("판 28 보유 배 선택 번호 이주 " + oldIndex);
+        }
+        double cash29 = migrated.S.cash; var again29 = new SweepSim(migrated.S, migrated.M, 1);
+        if (again29.S.cash != cash29 || again29.M.credit != 42) Fail("판 29 이중 환불");
+        Console.WriteLine($"   회사 판 23·26·27·28 → 29 · 삭제 칸 환불 {refunded - 100:0} · 배 환불 · 번호 이동 · 두 번 이주 방지");
     }
 
     // 사람처럼 — 지금 열린 구역까지에서 살 수 있는 가장 싼 칸 (레벨 상관없이 · 행성 항로는 빼고)
@@ -490,11 +505,11 @@ static class Tests
     // 🔫 11-25 배 전용 칸 (고른 배만 보이고 켜짐 · 다른 배 단계는 남음)
     static void Ships()
     {
-        // 11-28 배 다섯 척은 값 오르는 순이며 작살선이 마지막
+        // 11-28 배 네 척은 값 오르는 순이며 작살선이 마지막
         var ids = string.Join(",", SweepSim.Ships.Select(x => x.id));
-        if (ids != "old,twin,missile,wave,harpoon") Fail($"배 차례: {ids}");
+        if (ids != "old,missile,wave,harpoon") Fail($"배 차례: {ids}");
         for (int i = 1; i < SweepSim.Ships.Length; i++) if (SweepSim.Ships[i].price <= SweepSim.Ships[i - 1].price) Fail($"배 값이 오르는 순이 아님: {SweepSim.Ships[i - 1].id} {SweepSim.Ships[i - 1].price} → {SweepSim.Ships[i].id} {SweepSim.Ships[i].price}");
-        if (SweepSim.Ships[SweepSim.TwinShip].id != "twin" || SweepSim.Ships[SweepSim.MissileShip].id != "missile" || SweepSim.Ships[SweepSim.WaveShip].id != "wave" || SweepSim.Ships[SweepSim.HarpoonShip].id != "harpoon") Fail("배 번호 이름과 Ships 차례가 다름");
+        if (SweepSim.Ships[SweepSim.MissileShip].id != "missile" || SweepSim.Ships[SweepSim.WaveShip].id != "wave" || SweepSim.Ships[SweepSim.HarpoonShip].id != "harpoon") Fail("배 번호 이름과 Ships 차례가 다름");
         if (SweepSim.FormKey.Length != SweepSim.Ships.Length) Fail($"FormKey {SweepSim.FormKey.Length} · 배 {SweepSim.Ships.Length}");
         for (int s = 1; s < SweepSim.Ships.Length; s++) if (SweepSim.ShipOfNode(SweepSim.FormKey[s] + "_a") != s) Fail($"전용 칸 머리 {SweepSim.FormKey[s]} → 배 {SweepSim.ShipOfNode(SweepSim.FormKey[s] + "_a")} (배 {s} 여야)");
         foreach (var n in SweepSim.Nodes) if (n.id.StartsWith("fl_") || n.id.StartsWith("ft_") || n.id.StartsWith("ff_") || n.id.StartsWith("fc_") || n.id.StartsWith("w_mag")) Fail($"레이저선 전용 칸이 남음 {n.id}");

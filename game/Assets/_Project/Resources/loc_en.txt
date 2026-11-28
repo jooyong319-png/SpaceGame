@@ -83,7 +83,7 @@
 화력 +12%	Firepower +12%
 핵융합 엔진	Fusion Engine
 화력 +20% · 연료 +4초	Firepower +20% · Fuel +4s
-쌍발 사출구	Twin Muzzle
+쌍발 사출구	Double Muzzle
 35% 확률로 한 발 더	35% chance to fire one extra shot
 대구경 사출구	Wide Muzzle
 크기 +20% (집게 원 · 레이저 굵기 · 번개 거리)	Size +20% (beam circle · laser width · lightning reach)
@@ -329,7 +329,7 @@
 모든 무기 화력 +40% — 대신 연료 −15%	All weapon firepower +40% — but fuel −15%
 ◆ 벌떼	◆ Swarm
 드론 +4대 — 대신 드론이 부순 값 −25%	+4 drones — but drone earnings −25%
-◆ 쌍둥이 블랙홀	◆ Twin Black Hole
+◆ 쌍둥이 블랙홀	◆ Double Black Hole
 블랙홀이 터지면 그 자리에 한 번 더 열림 — 대신 열리는 확률 −30%	A burst black hole opens once more on the spot — but opening chance −30%
 ◆ 큰손	◆ Big Spender
 모든 값 +25% — 대신 청구서 +10%	All value +25% — but bills +10%
@@ -1757,14 +1757,6 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 공격 때 발동 — 포탄 파편 수 · 범위 · 관문 피해가 증가	Triggers on attack — increases shell fragments, area, and gate damage
 분열 강화	Cluster Shell Upgrade
 포탄 파편 수 · 범위 · 관문 피해가 증가	Increases shell fragments, area, and gate damage
-교대 조준	Alternating Aim
-두 포구가 다른 표적을 더 잘 찾음	Each barrel finds a different target more easily
-쌍포 연사	Twin Barrage
-교대 사격 간격 감소	Reduces the interval between alternating shots
-교차 화력	Crossfire
-두 번째 표적 피해 증가	Increases damage to the second target
-✨ 각성 · 쌍포 폭주	✨ Awakening · Twin Barrage
-일정 시간 양쪽 포구 동시 연사	Both barrels fire together for a short time
 파동 범위	Wave Reach
 충격 고리 반경 증가	Increases the shock ring radius
 파동 잔향	Wave Echo
@@ -1773,22 +1765,12 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 관문 피해 증가	Increases gate damage
 ✨ 각성 · 파동 횡단	✨ Awakening · Wave Crossing
 화면을 가로지르는 연속 충격 고리	Sends successive shock rings across the screen
-쌍포선	Twin Ship
-교대 포격	Alternating Fire
-교대 사격	Alternating Shots
-좌우 포구가 서로 다른 잔해를 번갈아 겨눔. 각성하면 양쪽이 동시에 연사	Left and right barrels alternate between different debris. Awakening makes both fire together
 조준점 둘레 잔해를 추적하는 유도 미사일	Homing missiles track debris around the aim point
 파동선	Wave Ship
 충격 고리	Shock Ring
 연속 타격	Repeated Hits
 맞은 자리에서 타원 충격 고리가 넓어지며 주변 잔해를 연속 타격	An elliptical shock ring expands from the impact point and repeatedly hits nearby debris
 조준점 가까운 잔해부터 꺾여 날아 다음 잔해로 이어 튀는 작살	A harpoon bends from the debris nearest your aim to the next target
-쌍포 위력	Twin Power
-두 포구의 한 발 피해 +1 (단계마다)	Damage per shot from either barrel +1 per level
-교대 탐지	Alternating Targeting
-서로 다른 잔해를 찾는 범위 증가	Increases range for finding different debris
-쌍포 증폭	Twin Amplifier
-쌍포 화력 +8% (단계마다)	Twin damage +8% per level
 파동 위력	Wave Power
 충격 고리 피해 +1 (단계마다)	Shock ring damage +1 per level
 파동 반경	Wave Radius
@@ -1796,7 +1778,6 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 파동 증폭	Wave Amplifier
 파동 화력 +8% (단계마다)	Wave damage +8% per level
 파동 횡단	Wave Crossing
-쌍포 폭주	Twin Barrage
 강화 	Upgrade 
 <size=10><color=#5a6475>트리의 주포 칸 셋은 배의 무기에 맞게 바뀐다.\n보조 무기는 어느 배든 사용할 수 있다.	<size=10><color=#5a6475>The three main weapon nodes change with your ship.\nAuxiliary weapons work on any ship.
 원근감	Perspective
