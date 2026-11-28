@@ -78,7 +78,7 @@ namespace SalvageRun.EditorTools
         static void Next() { step++; f0 = Time.frameCount; }
         static bool Wait(int n) => Time.frameCount - f0 >= n;
         static void Shot(string what) { var only = EditorPrefs.GetString("tour.only", ""); if (only != "" && !Array.Exists(only.Split(','), o => what.StartsWith(o))) return;   // 11-28 EditorPrefs tour.only = 찍을 장면 앞글자들(쉼표) · 비면 전부
-          if (what.StartsWith("9")) { burst = what; burstN = 0; burstT0 = Time.time; burstLast = -1f; burstLog = new System.Text.StringBuilder(); if (SweepGame.TestVfxLog == null) SweepGame.TestVfxLog = new List<Vector3>(); SweepGame.TestVfxLog.RemoveAll(q => q.z < Time.time - 0.5f); System.IO.Directory.CreateDirectory(GifDir); Cap(); return; } ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, Cur.name + "_" + what + ".png"), 1); }   // 11-27 이펙트 장면은 GIF 용 연속 촬영
+          if (what.StartsWith("9") || what == "2tree_intro") { burst = what; burstN = 0; burstT0 = Time.time; burstLast = -1f; burstLog = new System.Text.StringBuilder(); if (SweepGame.TestVfxLog == null) SweepGame.TestVfxLog = new List<Vector3>(); SweepGame.TestVfxLog.RemoveAll(q => q.z < Time.time - 0.5f); System.IO.Directory.CreateDirectory(GifDir); Cap(); return; } ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, Cur.name + "_" + what + ".png"), 1); }   // 연출은 기존 연속 촬영 방식 재사용
         static string GifDir => System.IO.Path.Combine(OutDir, "gif"); static string burst; static int burstN; static float burstT0, burstLast; static System.Text.StringBuilder burstLog;
         static void Cap() { ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(GifDir, burst + "_" + burstN.ToString("00") + ".png"), 1); var ic = System.Globalization.CultureInfo.InvariantCulture; burstLog.Append((Time.time - burstT0).ToString("0.000", ic)); if (SweepGame.TestVfxLog != null) { foreach (var q in SweepGame.TestVfxLog) burstLog.Append(" " + q.x.ToString("0", ic) + "," + ((Camera.main != null ? Camera.main.pixelHeight : 1080) - q.y).ToString("0", ic)); SweepGame.TestVfxLog.Clear(); } burstLog.AppendLine(); burstLast = Time.time; burstN++; }
         /// <summary>연속 촬영 중이면 true — 1.5초 동안 0.05초마다 한 장 · 그동안 촬영 차례는 멈춤</summary>
@@ -86,7 +86,7 @@ namespace SalvageRun.EditorTools
         {
             if (burst == null) return false;
             if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20;
-            if (Time.time - burstT0 < 1.5f && burstN < 40) { if (Time.time - burstLast >= 0.05f) Cap(); return true; }
+            if (Time.time - burstT0 < (burst == "2tree_intro" ? 2.5f : 1.5f) && burstN < (burst == "2tree_intro" ? 60 : 40)) { if (Time.time - burstLast >= 0.05f) Cap(); return true; } // 임시값
             System.IO.File.WriteAllText(System.IO.Path.Combine(GifDir, burst + ".txt"), burstLog.ToString()); burst = null; f0 = Time.frameCount; return true;
         }
 
@@ -109,7 +109,9 @@ namespace SalvageRun.EditorTools
                             g.sim.RollShop(); Next(); } break;
                     case 3: if (Wait(40)) { Shot("1cockpit"); PlayerPrefs.SetInt("orbit.screen", 1); g.hud.TestSettings(); step = 15; f0 = Time.frameCount; } break;   // 설정 창(창 모드 줄까지)을 찍고 4로
                     case 15: if (Wait(30)) { Shot("1settings"); g.hud.settingsOpen = false; PlayerPrefs.SetInt("orbit.screen", oldScreen); step = 4; f0 = Time.frameCount; } break;
-                    case 4: if (Wait(3)) { g.hud.flow = 3; Next(); } break;
+                    case 4: if (Wait(3)) { g.hud.flow = 3; g.sim.S.treeIntro = false; g.hud.TestStartTreeIntro(); introShotAt = Time.time; step = 16; f0 = Time.frameCount; } break;
+                    case 16: if (Wait(1)) { Shot("2tree_intro"); step = 17; f0 = Time.frameCount; } break;
+                    case 17: if (Time.time - introShotAt >= 2.5f) { step = 5; f0 = Time.frameCount; } break; // 임시값
                     case 5: if (Wait(40)) { Shot("2tree"); if (one) { g.hud.TestTip = g.hud.TileOf("c_pow"); step = 20; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 칸 설명 창 · 발사 장면 두 장 더
                     case 20: if (Wait(30)) { Shot("2tree_tip"); OpenFor(g, "w_vac"); g.hud.TestTip = g.hud.TileOf("w_vac"); step = 21; f0 = Time.frameCount; } break;
                     case 21: if (Wait(40)) { Shot("2tree_wprev"); g.hud.TestTip = -1; UndoOpen(g); step = 120; f0 = Time.frameCount; } break;
@@ -248,7 +250,7 @@ namespace SalvageRun.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[비율 검사] 단계 " + step + " · " + e); f = 99001; EditorApplication.ExitPlaymode(); }
         }
-        static readonly int[] V1aShip = { 0, SweepSim.MissileShip, SweepSim.WaveShip, SweepSim.HarpoonShip }; static readonly string[] V1aName = { "beam", "missile", "wave", "harpoon" }; static int v1a; static double orbT0 = -1; static bool oldClean; static float v4T0, uiT0;
+        static readonly int[] V1aShip = { 0, SweepSim.MissileShip, SweepSim.WaveShip, SweepSim.HarpoonShip }; static readonly string[] V1aName = { "beam", "missile", "wave", "harpoon" }; static int v1a; static double orbT0 = -1; static bool oldClean; static float v4T0, uiT0, introShotAt;
         /// <summary>V5 — 가까운 잔해를 누르고 쏜다 · n 프레임 뒤 보조 무기 그림이 막(0.1초 안) 나온 프레임에 true (찍는 프레임엔 아무것도 안 바꾼다)</summary>
         static bool V5Aim(SweepGame g, int n)
         {

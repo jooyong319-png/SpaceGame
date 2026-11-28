@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.Json;
 using SalvageRun.Orbit.Sim;
 
 // 🧪 헤드리스 반복 테스트 (09-25 사장님 「반복 테스트 가능해? 헤드리스」) — 유니티 없이 게임 규칙(Sim)만 돌린다.
@@ -70,6 +71,7 @@ static class Tests
         Section("17. 벼랑 끝", Brink);
         Section("18. 보조 무기 피해 70%", SideDamage);
         Section("19. 초신성 씨앗 · 쌍둥이 · 저장", Nova);
+        Section("20. 새 회사 트리 첫 연출 저장", TreeIntroSave);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -300,6 +302,20 @@ static class Tests
 
     static int Ix(string id) => Array.FindIndex(SweepSim.Nodes, x => x.id == id);
 
+    static void TreeIntroSave()
+    {
+        var fresh = new SweepSim(null, null, 714);
+        if (!fresh.S.treeIntro) Fail("새 회사 트리 연출 대기 누락");
+        var opts = new JsonSerializerOptions { IncludeFields = true };
+        var saved = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(fresh.S, opts), opts);
+        if (saved == null || !saved.treeIntro) Fail("트리 연출 대기 저장 왕복 실패");
+        var old = JsonSerializer.Deserialize<SweepState>("{\"version\":31,\"cash\":25}", opts);
+        if (old == null || new SweepSim(old, null, 714).S.treeIntro) Fail("옛 저장에서 트리 연출이 다시 뜸");
+        fresh.S.treeIntro = false;
+        var seen = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(fresh.S, opts), opts);
+        if (seen == null || new SweepSim(seen, null, 714).S.treeIntro) Fail("이미 본 회사에서 트리 연출이 다시 뜸");
+    }
+
     static void Migration()
     {
         var v29 = new SweepState { version = 29, cash = 123, lv = new int[127] };
@@ -431,6 +447,7 @@ static class Tests
                 var ups = (int[])sim.M.up.Clone(); double cr0 = sim.M.credit;
                 if (!sim.CanBankrupt) { sim.S.bill = Math.Max(sim.S.bill, 3); }
                 if (!sim.Bankrupt()) { Fail($"씨앗 {seed} 회사 {c}: 파산 안 됨"); break; }
+                if (sim.S.treeIntro) Fail("파산 후 새 회사에서 트리 연출이 또 뜸");
                 if (sim.S.keys != sim.Up(11)) Fail($"씨앗 {seed} 회사 {c}: 열쇠 {sim.S.keys} (기대 예비 열쇠 {sim.Up(11)} — 이월은 없앴다)");
                 for (int i = 0; i < SweepSim.UpCount; i++) if (sim.M.up[i] != ups[i]) Fail($"씨앗 {seed} 회사 {c}: 영구 강화 {SweepSim.Ups[i].id} 가 파산 뒤 바뀜");
                 if (sim.M.credit < cr0) Fail($"씨앗 {seed} 회사 {c}: 파산했는데 신용이 줄었다");
