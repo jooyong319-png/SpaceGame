@@ -515,13 +515,21 @@ static class Tests
         }
         // 선이 남의 칸을 가로지르면 그 칸 뒤에 이어진 것처럼 보인다 — 부모 칸 → 자식 칸 직선이 다른 칸 한가운데를 지나는 곳을 센다 (배 전용 칸은 한 배 몫만)
         foreach (var kv in shipAny) seen[kv.Key] = kv.Value;
+        int apart = 0;
+        foreach (var kv in SweepSim.Layout)
+        {
+            var pl = kv.Value;
+            var parent = pl.par == "R" ? (0, 0) : cellOf[(pl.par, pl.tile)];
+            var child = cellOf[(kv.Key, 1)];
+            if (Math.Abs(parent.Item1 - child.Item1) + Math.Abs(parent.Item2 - child.Item2) > 1) apart++;
+        }
         int cross = 0;
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {
             var nd = SweepSim.Nodes[i]; var pl = SweepSim.Layout[nd.id];
             var ends = new List<(int, int)>();
             if (pl.par != "R") ends.Add(cellOf[(pl.par, pl.tile)]);
-            foreach (var p in nd.par) if (p != pl.par && cellOf.ContainsKey((p, 1))) ends.Add(cellOf[(p, 1)]);
+            // 둘째 부모 선은 마우스를 올렸을 때만 그린다 (11-28) — 세지 않음
             var me = cellOf[(nd.id, 1)];
             foreach (var a0 in ends)
                 foreach (var kv in seen)
@@ -534,6 +542,7 @@ static class Tests
                 }
         }
         Console.WriteLine($"   칸 {tiles}개 · 자리 {seen.Count}곳 · ⚠ 선이 남의 칸 위를 지나는 곳 {cross} (실패 아님)");
+        Console.WriteLine($"   ⚠ 부모와 떨어진 칸 {apart} (맨해튼 거리 > 1, 실패 아님)");
     }
 
     // 10 — 클릭한 판이 더 부순다

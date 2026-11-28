@@ -287,10 +287,10 @@ namespace SalvageRun.Orbit
                     if (st[pk] == 0) continue;
                     bool gold = st[k] == 3 && st[pk] == 3;
                     var a = ToScr(gtiles[pk].cell); var b = ToScr(t.cell);
-                    if (!gold && pk != t.lpar)
-                    {   // ✕ 연결 칸의 둘째 선 — 안 샀으면 흐리게, 마우스를 올린 칸 것만 밝게 (09-26 정돈 15)
-                        bool hl = treeHover == k || treeHover == pk;
-                        DashLine(a, b, new Color(BpWire.r, BpWire.g, BpWire.b, hl ? 1f : 0.4f), (hl ? 2f : 1.2f) * zz, 3 * zz);
+                    if (pk != t.lpar)
+                    {   // ✕ 연결 칸의 둘째 선 — 11-28 사장님 「삐죽 나오지 말고」 → 평소엔 안 그림 · 마우스를 올린 칸 것만
+                        if (treeHover != k && treeHover != pk) continue;
+                        DashLine(a, b, gold ? SweepGame.Amber : BpWire, 2f * zz, 3 * zz);
                         continue;
                     }
                     if (gold) Line(a, b, SweepGame.Amber, 2.5f * zz);
