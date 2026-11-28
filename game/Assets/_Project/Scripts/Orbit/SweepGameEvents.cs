@@ -169,10 +169,10 @@ namespace SalvageRun.Orbit
                     }
                     case SwEv.Proc:
                     {   // 🔫 확률 효과 발동 — 무기 이름이 조준점 위에 잠깐 · 포대가 그 색으로 번쩍
-                        int pw = (int)e.v; var pc = WeaponCol(pw);
-                        curW = pw; if (pw > 0 && pw < 10) { wTgt[pw] = PxToWorld(e.x, e.y + (e.k == 0 ? 26 : 20)); wRec[pw] = 1; }
+                        int pw = (int)e.v;
+                        curW = pw; if (pw > 0 && pw < 10) { wTgt[pw] = PxToWorld(e.x, e.y + (e.k == 0 ? 26 : 20)); wRec[pw] = 1; if (e.k == 0) { sideFireAt[pw] = Time.time; sideFiring[pw] = true; } }
                         if (e.k == 1) VolleyHitFx(PxToWorld(e.x, e.y + 20));                 // 🎆 11-27 V4 전탄 착탄 (0.03초 간격)
-                        if (e.k == 0) { var pm = ShotFrom(); if (VMuzzle == null) Add(glow, pm, 0.3f * OrthoBase / 6f, pc, 7, 0.18f).sr.sortingOrder = 150; }   // 🎆 섬광 그림이 있으면 ShotFrom 이 포구에서
+                        if (e.k == 0) ShotFrom();
                         break;
                     }
                     case SwEv.TraitFx:

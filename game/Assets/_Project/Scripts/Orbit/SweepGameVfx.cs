@@ -199,10 +199,10 @@ namespace SalvageRun.Orbit
             if (n.Contains("rail") || n.Contains("bolt")) return 8;
             return 3;
         }
-        void TipSee(int i, Vector3 b, float ang, float wMock, Sprite s)
+        void TipSee(int i, Vector3 b, float ang, float wMock, Sprite s, bool tur2 = false)
         {
             if (i < 0 || i >= tipPos.Length || s == null) return;
-            float pxW = Mathf.Max(1f, s.rect.width), along = (s.rect.height - s.pivot.y - TopPad(s)) * wMock / pxW;   // 원점(받침) → 포신 끝 (시안 px)
+            float pxW = Mathf.Max(1f, s.rect.width), along = (s.rect.height - s.pivot.y - (tur2 ? 3f : TopPad(s))) * wMock / pxW;   // 원점(받침) → 포신 끝 (시안 px)
             tipPos[i] = TAlong(b, ang, along); tipAng[i] = ang; tipFrame[i] = Time.frameCount;
         }
         bool TipOf(int i, out Vector3 p, out float ang) { p = default; ang = 0; if (i < 0 || i >= tipPos.Length || Time.frameCount - tipFrame[i] > 2) return false; p = tipPos[i]; ang = tipAng[i]; return true; }

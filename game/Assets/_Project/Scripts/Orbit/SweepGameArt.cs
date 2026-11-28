@@ -50,6 +50,50 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 🔫 조종실 포구 (시안 좌표 1280×720 → 월드)
         readonly List<SpriteRenderer> turPool = new List<SpriteRenderer>(); int turN, turFire;
         readonly float[] recoil = new float[12]; Vector3 turAim; int turW = -1;
+        const float Tur2MainWidth = 60f, Tur2SideWidth = 46f, Tur2FireSeconds = 0.16f; // 임시값: 보조 폭은 주포의 75%, 발사 장면은 0.16초
+        readonly float[] mainFireAt = new float[12], sideFireAt = new float[10];
+        readonly bool[] mainFiring = new bool[12], sideFiring = new bool[10];
+        static readonly string[] MainTur2Name = { "beam", "missile", "wave", "harpoon" };
+        static readonly string[] SideTur2Name = { null, "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb", null };   // 11-28 자석 삭제로 번호 당김 (레일건 7 · 궤도 포격 8 — SweepSim.WeaponNode 순서)
+        static readonly Sprite[][] mainTur2 = new Sprite[4][], sideTur2 = new Sprite[10][];
+        static readonly bool[] mainTur2Tried = new bool[4], sideTur2Tried = new bool[10];
+        static Sprite[] Tur2Frames(string name)
+        {
+            if (name == null) return null;
+            var frames = new List<Sprite>();
+            for (int i = 0; i < 7; i++)
+            {
+                var frame = Resources.Load<Sprite>("ship/tur2/" + name + "_" + i);
+                if (frame == null) break;
+                frames.Add(frame);
+            }
+            return frames.Count > 1 ? frames.ToArray() : null;
+        }
+        static Sprite[] MainTur2(int ship)
+        {
+            if (ship < 0 || ship >= mainTur2.Length) return null;
+            if (!mainTur2Tried[ship]) { mainTur2Tried[ship] = true; mainTur2[ship] = Tur2Frames(MainTur2Name[ship]); }
+            return mainTur2[ship];
+        }
+        static Sprite[] SideTur2(int w)
+        {
+            if (w < 0 || w >= sideTur2.Length) return null;
+            if (!sideTur2Tried[w]) { sideTur2Tried[w] = true; sideTur2[w] = Tur2Frames(SideTur2Name[w]); }
+            return sideTur2[w];
+        }
+        static Sprite Tur2Frame(Sprite[] frames, float started, bool firing)
+        {
+            if (frames == null) return null;
+            float elapsed = Time.time - started;
+            if (!firing || elapsed >= Tur2FireSeconds) return frames[0];
+            return frames[1 + Mathf.Min(frames.Length - 2, (int)(Mathf.Max(0, elapsed) * (frames.Length - 1) / Tur2FireSeconds))];
+        }
+        float Tur2Tip(float width, Sprite frame) => (frame.rect.height - frame.pivot.y - 3f) * width / Mathf.Max(1f, frame.rect.width); // 임시값: 포구 위쪽 투명 여백 3px
+        float SideTip(int w)
+        {
+            var frames = SideTur2(w);
+            return frames != null ? Tur2Tip(Tur2SideWidth, frames[0]) : TurW[w] * 0.8f;
+        }
         float TK => 2f * OrthoBase / 720f * (float)SweepSim.TurS;          // 시안 1px → 월드 (포구 크기 배율 포함)
         Vector3 TW(float mx, float my) => new Vector3(cam.transform.position.x + (mx - 640) * TK, camBase - OrthoBase + (720 - my) * TK, 0);
         SpriteRenderer TPiece(Sprite s, Color c, int order)
@@ -132,7 +176,7 @@ namespace SalvageRun.Orbit
         readonly List<Meteor> meteors = new List<Meteor>();
         readonly Dictionary<object, Vector3> mineFrom = new Dictionary<object, Vector3>();
         float lastLaserCharge, lastIceShot, lastVacLine;
-        Vector3 MuzzleOf(int w) { var wb = WTurretPos(w); return TAlong(wb, WTurretAng(w, wb), TurW[w] * 0.8f); }
+        Vector3 MuzzleOf(int w) { var wb = WTurretPos(w); return TAlong(wb, WTurretAng(w, wb), SideTip(w)); }
         void Shot(Vector3 a, Vector3 b, Color c, float size, float delay, float dur) { var sr = Make(pixel, a, size, c, 63); sr.enabled = false; missiles.Add(new Missile { sr = sr, p0 = a, p1 = (a + b) / 2, p2 = b, delay = delay, dur = dur, small = true, noSmoke = true }); }
         void DrawBolt(LateBolt b)
         {
@@ -227,7 +271,7 @@ namespace SalvageRun.Orbit
             if (k == SweepSim.Chip) { var c = chipPx[(id & 0x7fffffff) % 3]; return c; }
             return k > 0 && k < junkPx.Length ? junkPx[k] : null;
         }
-        static readonly string[] TurName = { "claw", "laser", "bolt", "vac", "mine", "frz", "clus", "mag", "rail", "orb" };   // 9 궤도 포격 = 위성 포대 (원본 gear-era-1124 turret_orb)
+        static readonly string[] TurName = { "claw", "laser", "bolt", "vac", "mine", "frz", "clus", "rail", "orb", "orb" };   // 11-28 자석 삭제로 번호 당김 (레일건 7 · 궤도 포격 8)   // 9 궤도 포격 = 위성 포대 (원본 gear-era-1124 turret_orb)
         static readonly float[] TurW = { 44, 56, 56, 40, 22, 48, 90, 50, 60, 56 };     // 시안 px 가로 — 포신 끝이 sim 포구 길이에 오도록
         static readonly Sprite[] turSpr = new Sprite[10]; static readonly bool[] turTried = new bool[10];
         static readonly Dictionary<string, Sprite> tierSpr = new Dictionary<string, Sprite>();
@@ -265,12 +309,12 @@ namespace SalvageRun.Orbit
         {
             if (curW > 0 && sim.WeaponOwned(curW))
             {   // 무기 포대 포구
-                var wb = WTurretPos(curW); float wa = WTurretAng(curW, wb); wRec[curW] = 1;
-                var wp = TAlong(wb, wa, TurW[curW] * 0.8f);
-                var wfs = WFire(curW, out float wfm); if (!MuzzleFx(1 + curW, wp, wa, wfs != null ? wfm * TK * 1.3f : 46 * TK, wfs != null ? Color.white : Color.Lerp(Color.white, WeaponCol(curW), 0.45f), 0.12f, wfs)) Add(glow, wp, 0.25f * OrthoBase / 6f, WeaponCol(curW), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 11-25 포구 섬광 그림 (없으면 둥근 빛)
+                var wb = WTurretPos(curW); float wa = WTurretAng(curW, wb); wRec[curW] = 1; sideFireAt[curW] = Time.time; sideFiring[curW] = true;
+                var wp = TAlong(wb, wa, SideTip(curW));
+                var wfs = WFire(curW, out float wfm); MuzzleFx(1 + curW, wp, wa, wfs != null ? wfm * TK * 1.3f : 46 * TK, wfs != null ? Color.white : Color.Lerp(Color.white, WeaponCol(curW), 0.45f), 0.12f, wfs);
                 return wp;
             }
-            int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1;
+            int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1; mainFireAt[turFire] = Time.time; mainFiring[turFire] = true;
             sim.MountPx(w, turFire, out var bx, out var by, out var tx, out var ty);
             var p = PxToWorld(tx, ty);
             if (w == 0 && sim.Ship == SweepSim.HarpoonShip)
@@ -279,7 +323,7 @@ namespace SalvageRun.Orbit
                 HarpMuzzleFx(p, ha, 1f); return p;
             }
             float fw = 60; var fs = w == 0 ? MainFire(out fw) : VMuzzle;   // 🎆 11-27 배마다 포구 그림 (빔 · 작살 · 전격 — 나머지는 공용 섬광)
-            if (!MuzzleFx(0, p, Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)), fw * TK, Color.white, n > 1 ? 0.06f : 0.09f, fs)) Add(glow, p, 0.25f * OrthoBase / 6f, WeaponCol(w), 7, 0.1f).sr.sortingOrder = 150;   // 🎆 주포 섬광 — 연사가 빠르면 0.09초에 한 번 (포대 여럿이면 0.06)
+            MuzzleFx(0, p, Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)), fw * TK, Color.white, n > 1 ? 0.06f : 0.09f, fs);
             if (TipOf(turFire, out var tp, out _)) p = tp;                          // 🎆 11-27 탄도 그린 포신 끝에서 나간다 (섬광과 같은 자리)
             return p;
         }
@@ -309,9 +353,19 @@ namespace SalvageRun.Orbit
                     for (int k = -4; k <= 4; k++) TSprite(consoleSpr, TW(640 + k * tw, 720 - 34 * q), tw, 0, -11);
                 }
                 if (mountSpr != null) TSprite(mountSpr, TW((float)M[0], (float)M[1]) + new Vector3(0, -12 * TK, 0), 64, 0, -1);
-                var ts = w == 0 ? Tiered(sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(0), "s" + (sim.Ship > 0 ? sim.Ship + 1 : 0), sim.MainTier) : TurSprite(w);   // 🚀 배마다 포탑 (09-26 — 빔 포탑이 먼저 불려 와 안 바뀌던 것) · 🔧 단계 그림 (주포는 기본 집게도)
-                if (w == 0 && ts != null) TierPop(sim.MainTier, TW((float)M[0], (float)M[1]));
-                if (ts != null)                                                            // 🔫 픽셀랩 포대 그림 (위를 보는 그림 → -90°)
+                var tur2 = w == 0 ? MainTur2(sim.Ship) : null;
+                var ts = tur2 != null ? Tur2Frame(tur2, mainFireAt[0], mainFiring[0]) : w == 0 ? Tiered(sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(0), "s" + (sim.Ship > 0 ? sim.Ship + 1 : 0), sim.MainTier) : TurSprite(w);
+                if (tur2 != null)
+                {
+                    for (int i = 0; i < n; i++)
+                    {
+                        var head = Tur2Frame(tur2, mainFireAt[i], mainFiring[i]);
+                        if (Time.time - mainFireAt[i] >= Tur2FireSeconds) mainFiring[i] = false;
+                        TSprite(head, TAlong(B(i), A(i), -recoil[i] * 6), Tur2MainWidth, A(i) - Mathf.PI / 2, 2);
+                        TipSee(i, B(i), A(i), Tur2MainWidth, head, true);
+                    }
+                }
+                else if (ts != null)                                                            // 🔫 픽셀랩 포대 그림 (위를 보는 그림 → -90°)
                 {
                     const float up = Mathf.PI / 2;
                     if (w == 2) { TSprite(ts, B(0), TurW[2], 0, 2); TDisc(B(0), 26 + 6 * pul, new Color(c.r, c.g, c.b, 0.55f), 4, glow); }
@@ -379,13 +433,14 @@ namespace SalvageRun.Orbit
             {
                 wRec[w] = Mathf.Max(0, wRec[w] - dt * 6);
                 if (!sim.WeaponOwned(w)) continue;
-                var b = WTurretPos(w); float a = WTurretAng(w, b); var ts = TurSprite(w);
-                if (w == 9) ts = Tiered(ts, "w9", sim.Lv("w_orb_x") > 0 ? 3 : sim.Lv("w_orb_a") > 0 ? 2 : 1);   // 🔧 궤도 포격 포대 단계 그림 (원본 tier/turret_w1 · 각성 2 · 3단계 3)
+                var b = WTurretPos(w); float a = WTurretAng(w, b); var frames = SideTur2(w);
+                var ts = frames != null ? Tur2Frame(frames, sideFireAt[w], sideFiring[w]) : TurSprite(w);
+                if (frames == null && w == 8) ts = Tiered(ts, "w9", sim.Lv("w_orb_x") > 0 ? 3 : sim.Lv("w_orb_a") > 0 ? 2 : 1);
                 if (mountSpr != null) TSprite(mountSpr, b + new Vector3(0, -12 * TK, 0), 64, 0, -1);                         // 도트 받침
                 else { TBox(b + new Vector3(0, -10 * TK, 0), 58, 14, 0, edge, -2); TBox(b + new Vector3(0, -10 * TK, 0), 54, 10, 0, Dark, -1); }
-                if (ts != null) { TSprite(ts, TAlong(b, a, -wRec[w] * 7), TurW[w] * 0.85f, a - up, 2); TipSee(10 + w, b, a, TurW[w] * 0.85f, ts); }
+                if (ts != null) { float width = frames != null ? Tur2SideWidth : TurW[w] * 0.85f; TSprite(ts, TAlong(b, a, -wRec[w] * 7), width, a - up, 2); TipSee(10 + w, b, a, width, ts, frames != null); }
                 else { TDisc(b, 14, Dark, 0); TBarrel(b, a, 50, 10, WeaponCol(w), wRec[w]); }
-                if (wRec[w] > 0 && WFire(w, out _) == null) TDisc(TAlong(b, a, TurW[w] * 0.8f), 10 + 14 * wRec[w], new Color(WeaponCol(w).r, WeaponCol(w).g, WeaponCol(w).b, wRec[w] * 0.8f), 4, glow);
+                if (Time.time - sideFireAt[w] >= Tur2FireSeconds) sideFiring[w] = false;
             }
         }
 
