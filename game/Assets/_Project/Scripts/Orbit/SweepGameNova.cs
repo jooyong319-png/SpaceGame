@@ -136,14 +136,18 @@ namespace SalvageRun.Orbit
                     }
                 }
                 }   // 코드 별(그림 없을 때)만 범위 고리
-                for (int i = 0; i < 4; i++)
-                {
-                    float sx = i % 2 == 0 ? -1f : 1f, sy = i < 2 ? -1f : 1f;
-                    float br = radius * (1.7f - intro * 0.8f);
-                    Vector3 corner = c + new Vector3(sx * br, sy * br, 0);
-                    Color bc = new Color(1f, 0.86f, 0.48f, 1f - intro);
-                    NovaSegment(v.brackets[i * 2], corner, corner - new Vector3(sx * radius * 0.32f, 0, 0), 0.025f * depth, bc);
-                    NovaSegment(v.brackets[i * 2 + 1], corner, corner - new Vector3(0, sy * radius * 0.32f, 0), 0.025f * depth, bc);   // 임시값: 생성 꺾쇠 길이 반경의 32%
+                {   // 11-29 사장님 「눈에 잘 보이게 테두리」 — 먹는 범위를 모서리 꺾쇠 넷으로 (도형 테두리 대신) · 생길 때 크게 떴다 좁혀 잠김 · 먹으면 밝게 · 곧 터지면 깜빡
+                    float ex = (float)star.eatR / PxPerUnit * depth, ey = ex * (float)SweepSim.Tilt;   // 먹는 범위 (위아래는 궤도판 기울기만큼 납작)
+                    float k = 1.6f - 0.6f * intro, len = 0.28f, w = 2f * NovaArtPx;   // 임시값: 꺾쇠 길이 28% · 굵기 그림 2칸
+                    float a = Mathf.Min(1f, 0.55f + pulse * 0.45f) * blink;   // 임시값: 평소 55% · 먹을 때 100%
+                    Color bc = Color.Lerp(new Color(1f, 0.76f, 0.28f, a), new Color(1f, 0.97f, 0.85f, a), pulse);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float sx = i % 2 == 0 ? -1f : 1f, sy = i < 2 ? -1f : 1f;
+                        Vector3 corner = c + new Vector3(sx * ex * k, sy * ey * k, 0);
+                        NovaSegment(v.brackets[i * 2], corner, corner - new Vector3(sx * ex * len, 0, 0), w, bc);
+                        NovaSegment(v.brackets[i * 2 + 1], corner, corner - new Vector3(0, sy * ey * len, 0), w, bc);
+                    }
                 }
             }
         }
