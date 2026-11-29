@@ -240,7 +240,7 @@ namespace SalvageRun.Orbit.Sim
             Mines(dt);
             Drones(dt);
             NovaTick(dt);
-            if (r.orbs.Count > 0) OrbTick(dt); if (r.waves.Count > 0) WaveTick(dt);
+            if (r.orbs.Count > 0) OrbTick(dt);
             if (r.missiles.Count > 0) MissileTick(dt);                          // 🚀 미사일선
 
             // 💥 연쇄

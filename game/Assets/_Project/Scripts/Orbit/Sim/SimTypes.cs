@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 31;   // 31 = 초신성 씨앗 갈래를 칸 끝에 추가
+        public int version = 32;   // 32 = 파동선과 전용 칸 삭제
         public int weapon, weapon2 = -1, keys;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
@@ -55,7 +55,7 @@ namespace SalvageRun.Orbit.Sim
         public int[] career = new int[SweepSim.CareerCount];              // 옛 경력 (09-26 영구 강화로 바꿨다 — 불러올 때 신용으로 돌려준다)
         public int[] up = new int[SweepSim.UpCount];                      // 🛠 격납고 영구 강화 (09-26 사장님 「뱀서처럼」)
         public int ship, shipsOwned = 1;                                   // 🚀 고른 청소선 · 가진 배 (비트)
-        public int shipVer;                                                // 29 = 배 4척 차례 (0이면 옛 번호로 이주)
+        public int shipVer;                                                // 32 = 배 3척 차례 (0이면 옛 번호로 이주)
         public int company = 1, bankrupt, loans, bestChain, bestPack, totalRuns, scoops;
         public int legend, depth, bestDepth; public bool endless;          // ★ 전설 경력(청산마다) · ∞ 무한 궤도 층 (09-24 사장님 12 · 26번)
         public double bestAuc;                                           // 고철 경매 최고 배수
@@ -73,13 +73,12 @@ namespace SalvageRun.Orbit.Sim
     public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; }   // 보조 전격 구체
     public class Pod { public int kind; public double t, x, y, a, rr; public bool up, got; }     // 지구 보급 — kind 0 연료 · 1 폭탄
 
-    public class WavePulse { public double x, y, max, t, mul; public int repeat; public readonly HashSet<Junk> hit = new HashSet<Junk>(); }
     public class SweepRun
     {
         public readonly double[] chan = new double[9], chanNext = new double[9], chanX = new double[9], chanY = new double[9];   // 이어서 쏘는 확률 효과 · 그 무기의 목표
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
-        public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public readonly List<WavePulse> waves = new List<WavePulse>(); public bool bhRepeat, lazyDone; public int meteorAt = 80, meteors, weaponKills;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
+        public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool bhRepeat, lazyDone; public int meteorAt = 80, meteors, weaponKills;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double awkG;                                                     // ✨ 각성 게이지 (11-08 원본)
         public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn, collector;

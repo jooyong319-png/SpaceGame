@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SalvageRun.Orbit.Sim
 {
@@ -33,7 +34,8 @@ namespace SalvageRun.Orbit.Sim
             if (M.shipVer < 27) MigrateShips27();
             if (M.shipVer < 28) MigrateShips28();
             if (M.shipVer < 29) MigrateShips29();
-            if (s == null || s.version != 31 && s.version != 30 && s.version != 29 && s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState { treeIntro = true }; S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
+            if (M.shipVer < 32) MigrateShips32();
+            if (s == null || s.version != 32 && s.version != 31 && s.version != 30 && s.version != 29 && s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState { treeIntro = true }; S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
@@ -41,6 +43,7 @@ namespace SalvageRun.Orbit.Sim
             if ((S.version == 25 || S.version == 26) && S.lv != null && S.lv.Length > FlCut) { var l = new List<int>(S.lv); l.RemoveRange(FlCut, Math.Min(4, l.Count - FlCut)); S.lv = l.ToArray(); }   // 🔴 11-28 판 25 · 26 — 레이저선 전용 칸 넷(fl_a~fl_x) 자리를 지우고 뒤(궤도 포격)를 당긴다
             if (S.version < 28) MigrateNodes28();
             if (S.version < 29) MigrateNodes29();
+            if (S.version < 32) MigrateNodes32();
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
             else if (S.lv.Length > NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }
@@ -52,6 +55,7 @@ namespace SalvageRun.Orbit.Sim
             if (S.version == 28) S.version = 29;
             if (S.version == 29) S.version = 30;
             if (S.version == 30) S.version = 31;
+            if (S.version == 31) S.version = 32;
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
@@ -124,7 +128,7 @@ namespace SalvageRun.Orbit.Sim
         void MigrateNodes29()
         {
             var old = S.lv ?? new int[0];
-            var next = new int[NodeCount];
+            var next = new int[Old31NodeIds.Length];
             for (int i = 0; i < Math.Min(old.Length, Old28NodeIds.Length); i++)
             {
                 string id = Old28NodeIds[i];
@@ -134,19 +138,48 @@ namespace SalvageRun.Orbit.Sim
                     for (int level = 0; level < old[i]; level++)
                         S.cash += Math.Ceiling(CostMul * ZoneCostK[Math.Min(ZoneOpen, ZoneCostK.Length - 1)] * first * Math.Pow(1.8, level));
                 }
-                else if (NodeIx.TryGetValue(id, out int ni)) next[ni] = old[i];
+                else { int ni = Array.IndexOf(Old31NodeIds, id); if (ni >= 0) next[ni] = old[i]; }
             }
             S.lv = next;
         }
         void MigrateShips29()
         {
-            int[] map = { 0, -1, MissileShip, WaveShip, HarpoonShip };
+            int[] map = { 0, -1, MissileShip, 2, 3 };   // 판 29의 옛 배 번호를 거친 뒤 판 32에서 다시 옮긴다
             int old = M.shipsOwned, owned = 1;
             if ((old & (1 << 1)) != 0) M.credit += 35;
             for (int i = 2; i < map.Length; i++) if ((old & (1 << i)) != 0) owned |= 1 << map[i];
             M.shipsOwned = owned;
             M.ship = M.ship >= 0 && M.ship < map.Length && map[M.ship] > 0 ? map[M.ship] : 0;
             M.shipVer = 29;
+        }
+
+        static readonly string[] Old31NodeIds = Old28NodeIds.Where(id => id != "tw_a" && id != "tw_b" && id != "tw_c" && id != "tw_x").Concat(new[] { "c_spin", "e_brink", "n_seed", "n_rate", "n_feed", "n_blast", "n_twin" }).ToArray();   // 판 31의 순서를 고정해 삭제 칸 앞뒤의 레벨이 밀리지 않게 한다
+        void MigrateNodes32()
+        {
+            var old = S.lv ?? new int[0];
+            var next = new int[NodeCount];
+            for (int i = 0; i < Math.Min(old.Length, Old31NodeIds.Length); i++)
+            {
+                string id = Old31NodeIds[i];
+                if (id == "wv_a" || id == "wv_b" || id == "wv_c" || id == "wv_x")
+                {
+                    double first = id == "wv_a" ? 800 : id == "wv_b" ? 6000 : id == "wv_c" ? 40000 : 300000;
+                    for (int level = 0; level < old[i]; level++)
+                        S.cash += Math.Ceiling(CostMul * ZoneCostK[Math.Min(ZoneOpen, ZoneCostK.Length - 1)] * first * Math.Pow(1.8, level));
+                }
+                else if (NodeIx.TryGetValue(id, out int ni)) next[ni] = old[i];
+            }
+            S.lv = next;
+        }
+        void MigrateShips32()
+        {
+            int[] map = { 0, MissileShip, -1, HarpoonShip };
+            int old = M.shipsOwned, owned = 1;
+            if ((old & (1 << 2)) != 0) M.credit += 90;
+            for (int i = 1; i < map.Length; i++) if (map[i] > 0 && (old & (1 << i)) != 0) owned |= 1 << map[i];
+            M.shipsOwned = owned;
+            M.ship = M.ship >= 0 && M.ship < map.Length && map[M.ship] > 0 ? map[M.ship] : 0;
+            M.shipVer = 32;
         }
 
         double Rnd() => rng.NextDouble();
@@ -255,7 +288,7 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * (1 + 0.2 * Cr(0)) * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
-        public double Gap => Ship == MissileShip ? MissileGap : Ship == WaveShip ? WaveGap : Ship == HarpoonShip ? 0.4 : 0.5;   // 임시값
+        public double Gap => Ship == MissileShip ? MissileGap : Ship == HarpoonShip ? 0.4 : 0.5;   // 임시값
         public double ClawR => (Lv("c_rad") > 0 ? (20 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) : 0) * RadK;   // 🗺 11-13 맵이 넓어지면 RadK 배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
         public bool AutoClaw => true;        // 🔴 자동이 기본 (사장님 09-23: "클릭은 빼자 오토는 기본으로")
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리

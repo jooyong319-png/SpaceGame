@@ -4,11 +4,11 @@ using System.Collections.Generic;
 namespace SalvageRun.Orbit.Sim
 {
     // 🔫 배 전용 칸 (원본 11-08 a4a9fe48 「주포 형태」 전용 칸 · 11-10 d4dda046 포탑 3단계) — 11-25 사장님 「배는 지금처럼 파산 때 신용으로 · 형태 쪽을 배에 연동」
-    //    미사일 fm_ · 파동 wv_ · 작살 fh_ — a · b · c · x(각성). 고른 배의 칸만 보이고 효과가 켜진다
+    //    미사일 fm_ · 작살 fh_ — a · b · c · x(각성). 고른 배의 칸만 보이고 효과가 켜진다
     //    다른 배 칸에 산 단계는 그대로 남고 꺼질 뿐 (배를 다시 고르면 돌아온다). 낡은 청소선은 전용 칸 없음 (11-28 산탄선 · 레이저선 뺌)
     public sealed partial class SweepSim
     {
-        public static readonly string[] FormKey = { null, "fm", "wv", "fh" };   // 배 번호 → 전용 칸 머리 (Ships 차례 · 판 29 값 순)
+        public static readonly string[] FormKey = { null, "fm", "fh" };   // 배 번호 → 전용 칸 머리 (Ships 차례 · 판 32 값 순)
         /// <summary>배 전용 칸이면 그 배 번호 · 아니면 -1</summary>
         public static int ShipOfNode(string id)
         {
@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit.Sim
         public int MainTier { get { var k = Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return Lv(k + "_x") > 0 ? 3 : Lv(k + "_b") > 0 ? 2 : 1; } }
         public bool AwkOwned => Ship >= 1 && FLv('x') > 0 || (S.weapon == 2 && Lv("w_chain_a") > 0) || (S.weapon == 5 && Lv("w_frz_a") > 0) || (S.weapon == 6 && Lv("w_clus_a") > 0) || (S.weapon2 == 2 && Lv("w_chain_a") > 0) || (S.weapon2 == 5 && Lv("w_frz_a") > 0) || (S.weapon2 == 6 && Lv("w_clus_a") > 0);
         public double AwkGauge => R == null ? 0 : R.awkG;
-        public string AwkName => Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), WaveShip => Loc.T("파동 횡단"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : S.weapon == 2 || S.weapon2 == 2 ? Loc.T("뇌운 핵") : S.weapon == 5 || S.weapon2 == 5 ? Loc.T("절대영도") : Loc.T("파쇄 성운");
+        public string AwkName => Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : S.weapon == 2 || S.weapon2 == 2 ? Loc.T("뇌운 핵") : S.weapon == 5 || S.weapon2 == 5 ? Loc.T("절대영도") : Loc.T("파쇄 성운");
         double awkPow = 1, awkRad = 1; bool awakening;
 
         /// <summary>각성 게이지 — 주포로 맞히기 · 부수기 · 관문은 하나만 맞혀도 참</summary>
@@ -65,7 +65,6 @@ namespace SalvageRun.Orbit.Sim
                     for (int i = 0; i < 6; i++) { var t = NearTarget(sx, sy, 300, used); if (t == null) break; used.Add(t); Emit(SwEv.Awake, t.x, t.y, i, HarpoonShip); r.ax = t.x; r.ay = t.y; Harpoon(); }
                     break;
                 }
-                case WaveShip: for (int k = 0; k < 4; k++) WaveShot(sx - 220 + 140 * k, sy, true); break;   // 임시값
                 case MissileShip: Emit(SwEv.Awake, ShipX, ShipY, 0, MissileShip); for (int i = 0; i < 3; i++) MissileFire(); break;   // 포화 발사
             }
             if ((S.weapon == 2 || S.weapon2 == 2) && Lv("w_chain_a") > 0) { Emit(SwEv.Awake, sx, sy, 130, 102); for (int i = 0; i < 3; i++) { r.ax = sx + (i - 1) * 70; Tesla(); } }

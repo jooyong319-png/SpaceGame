@@ -47,7 +47,6 @@ namespace SalvageRun.Orbit
                         curW = 0;
                         if (e.text == "aux") break;
                         if (sim.Ship == SweepSim.HarpoonShip) { HarpoonFx((int)e.v); break; }   // 🚀 작살선 — 욘두 화살 (경로는 sim.HarpoonLog · 11-27)
-                        if (sim.Ship == SweepSim.WaveShip) { ShotFrom(); break; }
                         if (sim.Ship == SweepSim.MissileShip) { if (e.k == 1) MissileLaunchFx(); break; }             // 🚀 미사일선
                         bool spot = e.v <= SweepSim.PickR + 0.1;      // 아직 좁은 빔 — 한 점
                         Beam(at, e.k == 1);
@@ -264,11 +263,10 @@ namespace SalvageRun.Orbit
                     case SwEv.Beam: { var p = Add(square, at, 0.05f, Cyan, 3, 0.16f); p.a = at; p.b = PxToWorld(e.x2, e.y2); DroneGrabFx(p.b); break; }   // 🎆 11-27 V4 드론 집기 · 줄은 네모(둥근 끝 없이)
                     case SwEv.Ring:
                         if (e.k == 4) { if (PlayVfx(VBlast, at, 1.0f * OrthoBase / 6f, 58, 0, 0, null, Random.value < 0.5f) < 0) Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 3, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); break; }   // 🚀 미사일이 닿았다
-                        if (e.k == 6) { WaveRingFx(at, (float)e.v / PxPerUnit); break; }
                         if (e.k == 3)
                         {   // ⚡ 전격선 구체가 터진다 — 파란 고리 · 불똥 · 번개 가시
                             var cy = new Color(0.55f, 0.88f, 1f); float rw = (float)e.v / PxPerUnit;
-                            if (PlayVfx(VTeslaHit, at, Mathf.Max(rw * 3.5f, 2.0f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1) < 0) WaveRingFx(at, rw);   // 🎆 11-27 둘레 지짐 · 번개 가지 그림 (없으면 고리 · 빛)
+                            if (PlayVfx(VTeslaHit, at, Mathf.Max(rw * 3.5f, 2.0f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1) < 0) TeslaRingFallbackFx(at, rw);   // 🎆 11-27 둘레 지짐 · 번개 가지 그림 (없으면 고리 · 빛)
                             Burst(at, cy, 10, 4f);
                             for (int zi = 0; zi < 5; zi++) Zap(at, at + (Vector3)(Random.insideUnitCircle.normalized * rw), cy, 0.12f, 0.15f, 5);
                             OrbitSfx.Play("blast", 0.45f, 0.08f); shake = Mathf.Max(shake, 0.06f);
@@ -436,7 +434,7 @@ namespace SalvageRun.Orbit
         //    판정은 sim.Harpoon 이 쏘는 순간 끝냈다 — 여기선 그 길을 시간차로 그리기만 한다 (조각 수: 구간마다 6조각 × 꼬리 · 머리)
         //    🎆 11-27 V1a: 포구 = vfx_harpoon_fire(ShotFrom) · 날아가는 동안 vfx_harpoon_trail · 꺾이는 점마다 vfx_harpoon_hit (머리 빛 · 고리 같은 둥근 빛은 그림이 없을 때만)
 
-        void WaveRingFx(Vector3 at, float r)
+        void TeslaRingFallbackFx(Vector3 at, float r)
         {
             if (r <= 0) return;
             float map = (float)sim.Bo / PxPerUnit;

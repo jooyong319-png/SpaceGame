@@ -53,10 +53,10 @@ namespace SalvageRun.Orbit
         const float Tur2MainWidth = 60f, Tur2SideWidth = 46f, Tur2FireSeconds = 0.16f; // 임시값: 보조 폭은 주포의 75%, 발사 장면은 0.16초
         readonly float[] mainFireAt = new float[12], sideFireAt = new float[10];
         readonly bool[] mainFiring = new bool[12], sideFiring = new bool[10];
-        static readonly string[] MainTur2Name = { "beam", "missile", "wave", "harpoon" };
+        static readonly string[] MainTur2Name = { "beam", "missile", "harpoon" };
         static readonly string[] SideTur2Name = { null, "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb", null };   // 11-28 자석 삭제로 번호 당김 (레일건 7 · 궤도 포격 8 — SweepSim.WeaponNode 순서)
-        static readonly Sprite[][] mainTur2 = new Sprite[4][], sideTur2 = new Sprite[10][];
-        static readonly bool[] mainTur2Tried = new bool[4], sideTur2Tried = new bool[10];
+        static readonly Sprite[][] mainTur2 = new Sprite[MainTur2Name.Length][], sideTur2 = new Sprite[10][];
+        static readonly bool[] mainTur2Tried = new bool[MainTur2Name.Length], sideTur2Tried = new bool[10];
         static Sprite[] Tur2Frames(string name)
         {
             if (name == null) return null;
@@ -108,8 +108,8 @@ namespace SalvageRun.Orbit
         }
         static Sprite hullSpr, turClawSpr, dronePx;
         static int turClawShip = -1;
-        static readonly Sprite[] shipTur = new Sprite[4]; static readonly bool[] shipTurTried = new bool[4];
-        static readonly string[] ShipTurName = { "claw", "missile", "tesla", "harpoon" };   // 파동선은 전격 포탑을 쓰는 임시 그림
+        static readonly Sprite[] shipTur = new Sprite[3]; static readonly bool[] shipTurTried = new bool[3];
+        static readonly string[] ShipTurName = { "claw", "missile", "harpoon" };
         static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배 (09-26)
         static readonly Sprite[][] planetFrames = new Sprite[12][]; static readonly bool[] planetTried = new bool[12];
         static Sprite[] PlanetFrames(int pi)

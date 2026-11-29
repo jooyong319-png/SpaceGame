@@ -99,7 +99,6 @@ namespace SalvageRun.Orbit
                 case 0: PlayVfx(VAwkOn, tip, 128f * TK * 1.3f, 153, ang * Mathf.Rad2Deg - 90f, 3); TestAwkOnAt = Time.time; shake = Mathf.Max(shake, 0.15f); OrbitSfx.Play("unit", 0.7f); return;
                 case SweepSim.HarpoonShip: HarpLockFx(at, (int)e.v); break;   // 🏹 11-28 꺾쇠 조준 (작살은 HarpoonFx 가 굵은 금색으로 · 하늘 화살 그림 삭제)
                 case 102: PlayVfx(VTeslaHit, at, Mathf.Min(Mathf.Max((float)e.v * 2f / PxPerUnit / 0.93f, 1.6f * OrthoBase / 6f), 1.4f * OrthoBase) * 0.85f, 118, 0, 3, new Color(0.8f, 0.92f, 1f)); break;   // 11-27 판독 「가운데 흰 둥근 덩어리」 — 0.85배 · 옅은 하늘색   // 11-27 판독 「번개 가지 잘림」 — 화면 높이 70% 까지 (그림 2~5장째는 칸 테두리에 닿아 잘려 있음)
-                case SweepSim.WaveShip: WaveRingFx(at, 1.8f * OrthoBase / 6f); break;
                 case SweepSim.MissileShip: PlayVfx(VAwkMissile, tip, 128f * TK * 1.5f, 153, ang * Mathf.Rad2Deg - 90f, 3); break;   // 포구
                 case 105: PlayVfx(VFrostHit, at, Mathf.Min(big((float)e.v) * 0.8f, 1.4f * OrthoBase), 118, 0, 3); break;   // 11-27 판독 — 20% 줄이고 화면 높이 70% 까지
                 case 106: PlayVfx(VClusSplit, at, big((float)e.v), 118, 0, 3); break;

@@ -1757,27 +1757,8 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 공격 때 발동 — 포탄 파편 수 · 범위 · 관문 피해가 증가	Triggers on attack — increases shell fragments, area, and gate damage
 분열 강화	Cluster Shell Upgrade
 포탄 파편 수 · 범위 · 관문 피해가 증가	Increases shell fragments, area, and gate damage
-파동 범위	Wave Reach
-충격 고리 반경 증가	Increases the shock ring radius
-파동 잔향	Wave Echo
-같은 잔해를 다시 타격	Hits the same debris again
-관문 진동	Gate Resonance
-관문 피해 증가	Increases gate damage
-✨ 각성 · 파동 횡단	✨ Awakening · Wave Crossing
-화면을 가로지르는 연속 충격 고리	Sends successive shock rings across the screen
 조준점 둘레 잔해를 추적하는 유도 미사일	Homing missiles track debris around the aim point
-파동선	Wave Ship
-충격 고리	Shock Ring
-연속 타격	Repeated Hits
-맞은 자리에서 타원 충격 고리가 넓어지며 주변 잔해를 연속 타격	An elliptical shock ring expands from the impact point and repeatedly hits nearby debris
 조준점 가까운 잔해부터 꺾여 날아 다음 잔해로 이어 튀는 작살	A harpoon bends from the debris nearest your aim to the next target
-파동 위력	Wave Power
-충격 고리 피해 +1 (단계마다)	Shock ring damage +1 per level
-파동 반경	Wave Radius
-충격 고리 최대 반경 증가	Increases maximum shock ring radius
-파동 증폭	Wave Amplifier
-파동 화력 +8% (단계마다)	Wave damage +8% per level
-파동 횡단	Wave Crossing
 강화 	Upgrade 
 <size=10><color=#5a6475>트리의 주포 칸 셋은 배의 무기에 맞게 바뀐다.\n보조 무기는 어느 배든 사용할 수 있다.	<size=10><color=#5a6475>The three main weapon nodes change with your ship.\nAuxiliary weapons work on any ship.
 원근감	Perspective

@@ -325,7 +325,6 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             if (Ship == HarpoonShip) { Harpoon(); return; }
-            if (Ship == WaveShip) { WaveShot(R.ax, R.ay); return; }
             if (Ship == MissileShip) { MissileFire(); return; }
             if (ClawR <= 0)
             {
@@ -356,30 +355,6 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.Strike, r.ax, r.ay, R0, hit ? 1 : 0);
             if (hit && crit) Emit(SwEv.Crit, r.ax, r.ay - R0 - 8);
             if (hit) OnHit(1);
-        }
-        public static double WaveGap = 0.46;   // 임시값
-        void WaveShot(double x, double y, bool awake = false)
-        {
-            R.waves.Add(new WavePulse { x = x, y = y, max = (125 + 14 * Lv("c_rad") + 15 * FLv('a')) * (awake ? 1.3 : 1), mul = awake ? 2 : 1, repeat = FLv('b') });   // 임시값
-            Emit(SwEv.Strike, x, y, 0, 0, "wave");
-            Emit(SwEv.Ring, x, y, 8, 6);
-        }
-        void WaveTick(double dt)
-        {
-            for (int i = R.waves.Count - 1; i >= 0; i--)
-            {
-                var p = R.waves[i]; p.t += dt;
-                double radius = p.max * Math.Min(1, p.t / 0.55);
-                foreach (var d in R.junk)
-                {
-                    if (d.dead || p.hit.Contains(d)) continue;
-                    double dx = d.x - p.x, dy = (d.y - p.y) / Tilt;
-                    if (dx * dx + dy * dy > radius * radius || dx * dx + dy * dy < Math.Max(0, radius - 24) * Math.Max(0, radius - 24)) continue;
-                    p.hit.Add(d); Hit(d, Math.Max(1, RoundP(Pow * 1.2 * p.mul * (d.sig == GateSig ? 1 + 0.35 * FLv('c') : 1))), 0, true);   // 임시값
-                }
-                Emit(SwEv.Ring, p.x, p.y, radius, 6);
-                if (p.t >= 0.6) { if (p.repeat > 0) { p.repeat--; p.t = 0; p.hit.Clear(); } else R.waves.RemoveAt(i); }
-            }
         }
         /// <summary>🚀 작살선 — 10-18 사장님 「욘두 화살처럼」 (c64a2d03 · 11-27 gear-era-1124 에서 가져옴): 커서 바로 아래 잔해부터 맞히고, 가까운 다음 잔해로 꺾여 이어 튄다. 튈 때마다 피해가 줄고 · 다 튀면 배로 돌아온다 (예전 09-26 은 조준 방향 한 줄 관통)</summary>
         public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 1, HarpoonPerPlanet = 1;   // 11-10 45280154 범위 단계당 튀는 수 2 → 1 · 임시값
