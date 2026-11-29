@@ -452,6 +452,7 @@ namespace SalvageRun.Orbit
 
         void UpdateFx(float dt)
         {
+            UpdateNovaBlasts(dt);
             UpdateMissiles(dt);
             UpdateVfx(dt);                                                         // 🎆 11-25 픽셀랩 시트 재생 (SweepGameVfx.cs)
             var aS = hud == null ? Vector2.zero : sim.R != null && !sim.R.over ? hud.TallyScreen : hud.CreditScreen;   // 출동 중엔 금화가 계산대로

@@ -148,7 +148,9 @@ namespace SalvageRun.EditorTools
                     // 🌟 11-29 초신성 씨앗 — 별이 생겨 잔해를 먹고 커짐 · 고리 폭발 (이 판에만 칸을 켠다)
                     case 130: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(20)) { NovaLv(g, 1); g.sim.R.novas.Clear(); g.sim.R.novaCd = 0; step = 131; f0 = Time.frameCount; } break;
                     case 131: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(150)) { Shot("9nova_grow"); step = 132; f0 = Time.frameCount; } break;   // 약 2.5초 먹은 뒤
-                    case 132: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(3)) { foreach (var st in g.sim.R.novas) st.t = 0.02; step = 133; f0 = Time.frameCount; } break;
+                    case 132: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(3)) { foreach (var st in g.sim.R.novas) { st.eaten = 20; st.t = 6; } step = 135; f0 = Time.frameCount; } break;   // 큰 별 단계 보기 (먹은 수 20 으로 맞춤)
+                    case 135: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(10)) { Shot("9nova_big"); step = 136; f0 = Time.frameCount; } break;
+                    case 136: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(3)) { foreach (var st in g.sim.R.novas) st.t = 0.02; step = 133; f0 = Time.frameCount; } break;
                     case 133: if (Wait(1)) { Shot("9nova_blast"); step = 134; f0 = Time.frameCount; } break;
                     case 134: if (Wait(5)) { NovaLv(g, 0); g.sim.R.novas.Clear(); g.sim.R.novaCd = 12; step = 100; f0 = Time.frameCount; } break;
                     // 🎆 11-27 V4 — 전탄 착탄 비 · 드론 꼬리 · 운석 · 보급 셔틀 분사 · 금고 · 연료통 · 주머니 · 기폭 (화면 사건 · 드론은 이번 판에만 넣는다)

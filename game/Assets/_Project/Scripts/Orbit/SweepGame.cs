@@ -27,8 +27,6 @@ namespace SalvageRun.Orbit
         readonly List<SpriteRenderer> views = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> attViews = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> droneViews = new List<SpriteRenderer>();
-        readonly List<SpriteRenderer> novaViews = new List<SpriteRenderer>();
-        Sprite novaOct;
         readonly List<SpriteRenderer> cableViews = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> podViews = new List<SpriteRenderer>();
         SpriteRenderer shipView, shipFlame;
