@@ -136,22 +136,30 @@ namespace SalvageRun.Orbit
             FxLine(V(j, R * 0.9f), V(j + 1, R * 0.9f), 2.5f * SP, new Color(0.6f, 0.9f, 1f, 0.6f * fa), life, 118);
         }
 
-        /// <summary>방어막 — 육각 테두리 두 겹 (옛 HUD 둥근 원 · 채움 대신) · 천천히 숨 쉰다</summary>
+        /// <summary>방어막 — 육각 테두리 두 겹 · 꼭짓점 네모 · 한 변씩 훑는 빛 (11-29 사장님 「보스 방어막 너무 안 보임」 → 굵게 · 진하게 · 잔해 앞으로)</summary>
         void ShieldHex(Vector3 c)
         {
             if (sim.R == null || sim.R.over) return;
-            float life = Mathf.Max(0.02f, Time.deltaTime * 1.6f), sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f), R = GateVisHalf * 1.26f, w = 2.5f * SP;
+            float life = Mathf.Max(0.02f, Time.deltaTime * 1.6f), sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f), R = GateVisHalf * 1.26f, w = 12f * SP;   // 임시값: 굵기 2.5 → 12 (화면 약 4px)
+            const int Order = 112;   // 임시값: 잔해 · 정거장 앞 (예전 64 는 그림 뒤에 묻혔다)
             for (int layer = 0; layer < 2; layer++)
             {
-                float rr = layer == 0 ? R : R * 0.92f, a0 = Time.time * (layer == 0 ? 0.15f : -0.1f);
-                var col = layer == 0 ? new Color(0.6f, 0.9f, 1f, 0.5f + 0.25f * sp) : new Color(0.5f, 0.85f, 1f, 0.34f + 0.1f * sp);   // 11-27 판독 「둘째 겹이 안 보임」
+                float rr = layer == 0 ? R : R * 0.9f, a0 = Time.time * (layer == 0 ? 0.15f : -0.1f);
+                var col = layer == 0 ? new Color(0.62f, 0.95f, 1f, 0.8f + 0.2f * sp) : new Color(0.45f, 0.82f, 1f, 0.5f + 0.15f * sp);   // 임시값: 50% → 80~100%
                 Vector3 prev = default;
                 for (int j = 0; j <= 6; j++)
                 {
                     float b = a0 + j * Mathf.PI / 3f; var p = c + new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0) * rr;
-                    if (j > 0) FxLine(prev, p, layer == 0 ? w : w * 0.8f, col, life, 64);
+                    if (j > 0) FxLine(prev, p, layer == 0 ? w : w * 0.6f, col, life, Order);
+                    if (layer == 0 && j < 6) FxLine(p - new Vector3(w, 0, 0), p + new Vector3(w, 0, 0), w * 2f, new Color(0.9f, 1f, 1f, 0.9f), life, Order + 1);   // 꼭짓점 네모
                     prev = p;
                 }
+            }
+            {   // 한 변씩 돌아가며 훑는 흰 빛 (1.8초에 한 바퀴)
+                float a0 = Time.time * 0.15f, t = Mathf.Repeat(Time.time / 1.8f, 1f) * 6f; int j = Mathf.FloorToInt(t); float u = t - j;   // 임시값: 1.8초
+                Vector3 V(int k) { float bb = a0 + k * Mathf.PI / 3f; return c + new Vector3(Mathf.Cos(bb), Mathf.Sin(bb), 0) * R; }
+                Vector3 p0 = V(j), p1 = V(j + 1), h = Vector3.Lerp(p0, p1, u);
+                FxLine(Vector3.Lerp(p0, p1, Mathf.Max(0, u - 0.35f)), h, w * 1.2f, new Color(1f, 1f, 1f, 0.85f), life, Order + 2);
             }
         }
 
