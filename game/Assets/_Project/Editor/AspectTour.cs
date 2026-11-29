@@ -144,7 +144,13 @@ namespace SalvageRun.EditorTools
                     case 88: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(20)) { oldClean = g.sim.M.cleanReady; g.sim.M.cleanReady = true; step = 89; f0 = Time.frameCount; } break;   // 관문을 잠깐 풀어 둔다
                     case 89: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(60)) { g.TestV3(2); step = 90; f0 = Time.frameCount; } break;
                     case 90: if (Time.time - g.TestV3At >= 0.01f || Wait(120)) { Shot("9v3_gate"); step = 91; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
-                    case 91: if (Wait(3)) { g.sim.M.cleanReady = oldClean; step = 100; f0 = Time.frameCount; } break;
+                    case 91: if (Wait(3)) { g.sim.M.cleanReady = oldClean; step = 130; f0 = Time.frameCount; } break;
+                    // 🌟 11-29 초신성 씨앗 — 별이 생겨 잔해를 먹고 커짐 · 고리 폭발 (이 판에만 칸을 켠다)
+                    case 130: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(20)) { NovaLv(g, 1); g.sim.R.novas.Clear(); g.sim.R.novaCd = 0; step = 131; f0 = Time.frameCount; } break;
+                    case 131: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(150)) { Shot("9nova_grow"); step = 132; f0 = Time.frameCount; } break;   // 약 2.5초 먹은 뒤
+                    case 132: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(3)) { foreach (var st in g.sim.R.novas) st.t = 0.02; step = 133; f0 = Time.frameCount; } break;
+                    case 133: if (Wait(1)) { Shot("9nova_blast"); step = 134; f0 = Time.frameCount; } break;
+                    case 134: if (Wait(5)) { NovaLv(g, 0); g.sim.R.novas.Clear(); g.sim.R.novaCd = 12; step = 100; f0 = Time.frameCount; } break;
                     // 🎆 11-27 V4 — 전탄 착탄 비 · 드론 꼬리 · 운석 · 보급 셔틀 분사 · 금고 · 연료통 · 주머니 · 기폭 (화면 사건 · 드론은 이번 판에만 넣는다)
                     case 100: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(30)) { g.TestV4(0); step = 101; f0 = Time.frameCount; } break;
                     case 101: if (Time.time - g.TestV4At >= 0.01f || Wait(120)) { Shot("9v4_volley"); step = 102; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
@@ -261,6 +267,7 @@ namespace SalvageRun.EditorTools
             if (best != null) SweepGame.TestPx = new Vector2((float)best.x, (float)best.y); SweepGame.TestAim = true;
             return false;
         }
+        static void NovaLv(SweepGame g, int on) { foreach (var kv in new[] { ("n_seed", 1), ("n_feed", 4), ("n_blast", 2) }) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == kv.Item1); if (i >= 0) g.sim.S.lv[i] = on * kv.Item2; } }   // 11-29 초신성 촬영용
         static void V3Fuel(SweepGame g) { if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; } static readonly int[] V2Ship = { SweepSim.MissileShip, SweepSim.WaveShip, SweepSim.HarpoonShip, 0, 0, 0 }; static readonly string[] V2Name = { "missile", "wave", "harpoon", "frost", "tesla", "cluster" }; static int v2; static bool v2Filled, v2On;
         static readonly List<(int i, int lv)> openedLv = new List<(int, int)>();
         /// <summary>촬영용 — 이 칸의 앞 칸을 다 산 것으로 잠깐 바꿔 칸이 보이게 (UndoOpen 으로 되돌림)</summary>
