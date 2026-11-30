@@ -16,7 +16,8 @@ namespace SalvageRun.Orbit.Sim
         public bool GateReady => HasGate && (S.bill >= GateBill || M.cleanReady);
         public string GateName => HasGate ? GateNames[Frontier] : "";
         public string NextName => HasGate ? Orbits[OrbitOrder[Frontier + 1]].name : "";
-        public int GateMax { get { double want = GateHpNow; if (S.gateMax <= 0 || Frontier == 0 && S.gateMax > want) S.gateMax = want; return (int)Math.Min(2e9, Math.Round(S.gateMax)); } }   // 첫 관문은 옛 저장에 큰 값이 남아 있어도 새 값으로 줄인다
+        public int GateMax { get { double want = GateHpNow; if (S.gateMax <= 0 || Frontier == 0 && S.gateMax > want) S.gateMax = want; return (int)Math.Min(2e9, Math.Round(S.gateMax * GateHpK)); } }   // 첫 관문은 옛 저장에 큰 값이 남아 있어도 새 값으로 줄인다
+        public static double GateHpK = 0.9;   // 임시값: 11-30 사장님 「관문 체력 10%만 줄여봐」 — 저장된 관문 체력에도 곱해 지금 회사에도 바로 적용
         double GateHpNow => Frontier == 0 ? Math.Max(Types[Big].hp * HpMul * GateK0, GateShotDmg * FuelMax / Gap * GateRuns0) : Math.Max(Types[Big].hp * HpMul * GateK, GateShotDmg * FuelMax / Gap * GateRuns);
         // 🛰 09-28 사장님 「초반 절대 못 깬다 — 위력 3만 찍어도 지구→달 관문을 부수게」: 지구 관문은 큰 잔해 × 7.5 (≈300) · 한 판 빔 피해의 120%.
         //    전엔 × 10 (≈405) 이라 한 방 4로 한 판(빔 60방 = 240) 안에 못 깼다 — 못 깨면 다음 판에 다시 가득 찬다.
