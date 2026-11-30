@@ -92,7 +92,7 @@ namespace SalvageRun.EditorTools
 
         static void Step()
         {
-            if (!EditorApplication.isPlaying) { if (f > 99000) Done(); return; }
+            if (!EditorApplication.isPlaying) { if (f > 0) Done(); return; }   // 11-30 플레이가 꺼지면 바로 끝냄 (중간에 멈추면 남아 있다가 사장님 플레이를 조종했다)
             f++;
             var g = UnityEngine.Object.FindFirstObjectByType<SweepGame>();
             if (g == null || g.sim == null || f < 60) return;
