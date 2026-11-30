@@ -108,6 +108,7 @@ namespace SalvageRun.Orbit
             }
             else ShieldHex(gp);
         }
+        void LateUpdate() { if (shieldFace != null) shieldFace.enabled = shieldFaceFrame == Time.frameCount; }   // 이번 프레임에 방어막을 안 그렸으면 벌집도 끔
         /// <summary>방어막 맞음 — 맞은 쪽 육각 변 하나가 밝게 · 이웃 변 반쪽씩 · 안쪽 평행선 · 네모 불똥 (ShieldHex 와 같은 회전)</summary>
         float shFlashAt = -9, shFlashAng; Vector3 shFlashC;
         /// <summary>HUD 관문 이름표가 맞은 변을 덮지 않게 — 반짝이는 동안 1 → 0 (11-27: 관문이 화면 위쪽이면 이름표가 막 아래로 내려와 배 쪽 변을 짙은 상자로 덮었다)</summary>
@@ -142,10 +143,11 @@ namespace SalvageRun.Orbit
             if (sim.R == null || sim.R.over) return;
             float life = Mathf.Max(0.02f, Time.deltaTime * 1.6f), sp = 0.5f + 0.5f * Mathf.Sin(Time.time * 3f), R = GateVisHalf * 1.26f, w = 12f * SP;   // 임시값: 굵기 2.5 → 12 (화면 약 4px)
             const int Order = 112;   // 임시값: 잔해 · 정거장 앞 (예전 64 는 그림 뒤에 묻혔다)
+            ShieldFace(c, R, Time.time * 0.15f);
             for (int layer = 0; layer < 2; layer++)
             {
                 float rr = layer == 0 ? R : R * 0.9f, a0 = Time.time * (layer == 0 ? 0.15f : -0.1f);
-                var col = layer == 0 ? new Color(0.62f, 0.95f, 1f, 0.8f + 0.2f * sp) : new Color(0.45f, 0.82f, 1f, 0.5f + 0.15f * sp);   // 임시값: 50% → 80~100%
+                var col = layer == 0 ? new Color(0.45f, 1f, 1f, 0.85f + 0.15f * sp) : new Color(0.3f, 0.85f, 1f, 0.55f + 0.15f * sp);   // 임시값: 선명한 하늘색 (11-30 「아직 잘 안 보여」)
                 Vector3 prev = default;
                 for (int j = 0; j <= 6; j++)
                 {
@@ -161,6 +163,44 @@ namespace SalvageRun.Orbit
                 Vector3 p0 = V(j), p1 = V(j + 1), h = Vector3.Lerp(p0, p1, u);
                 FxLine(Vector3.Lerp(p0, p1, Mathf.Max(0, u - 0.35f)), h, w * 1.2f, new Color(1f, 1f, 1f, 0.85f), life, Order + 2);
             }
+        }
+
+        // 🛡 11-30 사장님 「관문 쉴드 아직 잘 안 보여」 — 육각 안을 반투명 벌집 무늬로 채운다 (픽셀 그림 · 둥근 빛 없음) · 맞으면 벌집이 번쩍
+        SpriteRenderer shieldFace; int shieldFaceFrame = -1; static Sprite shieldFaceSp;
+        static Sprite ShieldFaceSprite()
+        {
+            if (shieldFaceSp != null) return shieldFaceSp;
+            const int N = 128; float R = N * 0.5f - 1, cell = R / 4.2f;   // 임시값: 벌집 칸 크기
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[N * N]; float s3 = Mathf.Sqrt(3f);
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            {
+                float fx = x + 0.5f - N * 0.5f, fy = y + 0.5f - N * 0.5f;
+                float inner = 1e9f; for (int k = 0; k < 6; k++) { float an = (30f + 60f * k) * Mathf.Deg2Rad; inner = Mathf.Min(inner, R * s3 * 0.5f - (fx * Mathf.Cos(an) + fy * Mathf.Sin(an))); }   // 꼭짓점이 0도인 육각 (테두리 선과 같은 방향)
+                if (inner < 0) { px[y * N + x] = new Color32(0, 0, 0, 0); continue; }
+                float q = (2f / 3f * fx) / cell, r = (-1f / 3f * fx + s3 / 3f * fy) / cell;   // 벌집 칸 좌표 (꼭짓점 0도 육각 격자)
+                float cx = q, cz = r, cy = -q - r; float rx = Mathf.Round(cx), ry = Mathf.Round(cy), rz = Mathf.Round(cz);
+                float dx = Mathf.Abs(rx - cx), dy = Mathf.Abs(ry - cy), dz = Mathf.Abs(rz - cz);
+                if (dx > dy && dx > dz) rx = -ry - rz; else if (dy > dz) ry = -rx - rz; else rz = -rx - ry;
+                float ccx = cell * 1.5f * rx, ccy = cell * s3 * (rz + rx * 0.5f), ex = fx - ccx, ey = fy - ccy;
+                float edge = 1e9f; for (int k = 0; k < 6; k++) { float an = (30f + 60f * k) * Mathf.Deg2Rad; edge = Mathf.Min(edge, cell * s3 * 0.5f - (ex * Mathf.Cos(an) + ey * Mathf.Sin(an))); }
+                byte a = edge < 1.2f ? (byte)120 : (byte)38;   // 임시값: 벌집 선 47% · 면 15%
+                if (inner < 2.5f) a = 0;   // 바깥 테두리는 선으로 따로 그린다
+                px[y * N + x] = new Color32(255, 255, 255, a);
+            }
+            tex.SetPixels32(px); tex.Apply(false);
+            shieldFaceSp = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+            return shieldFaceSp;
+        }
+        void ShieldFace(Vector3 c, float R, float ang)
+        {
+            if (shieldFace == null) { var go = new GameObject("shieldFace"); go.transform.SetParent(transform); shieldFace = go.AddComponent<SpriteRenderer>(); shieldFace.sprite = ShieldFaceSprite(); shieldFace.sortingOrder = 111; }
+            shieldFaceFrame = Time.frameCount; shieldFace.enabled = true;
+            shieldFace.transform.position = c; shieldFace.transform.rotation = Quaternion.Euler(0, 0, ang * Mathf.Rad2Deg);
+            shieldFace.transform.localScale = Vector3.one * (R * 2f) / shieldFace.sprite.bounds.size.x;
+            float hit = Mathf.Clamp01(1f - (Time.time - shieldHitT) / 0.25f);   // 임시값: 맞으면 0.25초 번쩍
+            float breathe = 0.85f + 0.15f * Mathf.Sin(Time.time * 2.4f);
+            shieldFace.color = Color.Lerp(new Color(0.35f, 0.9f, 1f, breathe), new Color(0.9f, 1f, 1f, 1f), hit);
         }
 
         /// <summary>에디터 사진용 (AspectTour) — 0 연쇄 큰 번쩍 · 1 방어막 맞음 · 2 풀린 관문 맞음 + HP 줄 깨짐 (화면 사건만 흉내)</summary>
