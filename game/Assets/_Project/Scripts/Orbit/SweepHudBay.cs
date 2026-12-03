@@ -249,6 +249,32 @@ namespace SalvageRun.Orbit
                 GUI.DrawTextureWithTexCoords(dst, t, new Rect(us[i], vs[j + 1], us[i + 1] - us[i], vs[j] - vs[j + 1]));
             }
         }
+        // ⚡ 12-04 사장님 「선에 뭔가 지나가는 느낌」 — 회로선을 따라 네모 빛 조각이 흐른다 (산 칸 = 밝게 촘촘 · 다음 칸 = 흐리게 가끔 · 둥근 빛 없음)
+        void WireFlow(List<Vector2> path, int k, bool live, float zz)
+        {
+            float length = 0; for (int q = 1; q < path.Count; q++) length += Vector2.Distance(path[q - 1], path[q]);
+            if (length < 8) return;
+            float speed = (live ? 70f : 45f) * zz, gap = live ? 90f * zz : 260f * zz;   // 임시값
+            float head0 = (Time.unscaledTime * speed + k * 37f * zz) % gap;
+            float px = Mathf.Max(2, Mathf.Round(3 * zz));
+            for (float d = head0; d < length; d += gap)
+                for (int tail = 0; tail < 5; tail++)   // 앞 조각 + 꼬리 넷 (뒤로 갈수록 흐림)
+                {
+                    float at = d - (tail == 0 ? 0 : px * 0.6f + tail * px * 1.5f); if (at < 0) break;
+                    float edge = Mathf.Min(1, Mathf.Min(at, length - at) / (12 * zz));   // 양 끝에서 스며들고 사라짐
+                    float al = (live ? 1f : 0.5f) * (1 - tail * 0.2f) * edge;
+                    var p = PathPoint(path, at);
+                    GUI.color = tail == 0 && live ? new Color(1f, 0.98f, 0.86f, al) : live ? new Color(1f, 0.84f, 0.45f, al) : new Color(0.85f, 0.7f, 0.42f, al);
+                    float s = tail == 0 ? px * 2f : px * 1.2f;
+                    GUI.DrawTexture(new Rect(Mathf.Round(p.x - s / 2), Mathf.Round(p.y - s / 2), s, s), white);
+                }
+            GUI.color = Color.white;
+        }
+        static Vector2 PathPoint(List<Vector2> path, float d)
+        {
+            for (int q = 1; q < path.Count; q++) { float seg = Vector2.Distance(path[q - 1], path[q]); if (d <= seg) return Vector2.Lerp(path[q - 1], path[q], seg > 0 ? d / seg : 0); d -= seg; }
+            return path[path.Count - 1];
+        }
         bool DrawTreeHead(Vector2 p, float body, int panel)   // body = 머리 몸체 화면 크기 (그림 64px 중 몸체 54px) · 상자마다 head_<key> · 없으면 테마 그림
         {
             if (panel < 0 || panel >= treePanelKeys.Count) return false;
@@ -511,6 +537,7 @@ namespace SalvageRun.Orbit
                 Color wire = st[k] == 3 ? new Color(0.95f, 0.77f, 0.35f) : st[k] == 2 ? new Color(0.57f, 0.45f, 0.24f) : new Color(0.31f, 0.27f, 0.19f);
                 GUI.color = wire; GUI.DrawTexture(new Rect(path[0].x - 2 * zz, path[0].y - 2 * zz, 4 * zz, 4 * zz), white); GUI.color = Color.white;
                 for (int q = 1; q < path.Count; q++) if (st[k] == 1) DashLine(path[q - 1], path[q], wire, Mathf.Max(1, 2 * zz), 6 * zz); else Line(path[q - 1], path[q], wire, Mathf.Max(2, 3 * zz));   // 12-03 칩이 커져 선도 굵게
+                if (!reduceMotion && st[k] >= 2) WireFlow(path, k, st[k] == 3 || t.stat >= 0 && sim.S.lv[t.stat] > 0, zz);
             }
             // ✨ 산 칸 → 다음 칸으로 금색 선이 그려진다 (잉크) · 닿으면 잠깐 남았다 사라진다
             {
