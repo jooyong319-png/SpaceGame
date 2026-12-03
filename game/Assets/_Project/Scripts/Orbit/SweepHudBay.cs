@@ -178,7 +178,7 @@ namespace SalvageRun.Orbit
                     float height = rows.Count + 20f / 31f;   // 마지막 줄 숫자가 상자 테두리에 안 걸리게
                     foreach (int k in box) if (st[k] > 0) { gtiles[k].cell = new Vector2(colX + 1.4f + spots[k].x - minDepth, top + 0.5f + 6f / 31f + rowMap[(int)spots[k].y]); tilePanel[k] = treePanels.Count; }
                     treePanels.Add(new Rect(colX, top, 2.1f + maxDepth - minDepth, height)); colW = Mathf.Max(colW, 2.1f + maxDepth - minDepth);
-                    treeHeads.Add(new Vector2(colX + 0.38f, top + height * 0.5f));
+                    treeHeads.Add(new Vector2(colX + 0.5f, top + height * 0.5f));   // 12-04 머리 모듈 그림(핀 포함 64px)이 상자 테에 안 겹치게 0.38 → 0.5
                     treePanelThemes.Add(theme);
                     top += height + 6.67f / 31f;
                 }
@@ -218,6 +218,32 @@ namespace SalvageRun.Orbit
         }
 
         static readonly string[] PlanetHint = { "", Loc.T("달 — 느린 궤도 · 금고 위성이 많아 노려 볼 만함"), Loc.T("화성 — 판 중간에 모래 폭풍 · 얼음 껍질은 먼저 깨 둘 것"), Loc.T("목성 — 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에"), Loc.T("토성 — 고리가 두 겹 · 가운데 틈은 비어 있음") , Loc.T("소행성대 — 단단한 암석과 광석 많음"), Loc.T("천왕성 — 옆으로 누운 궤도 · 얼음 결정"), Loc.T("해왕성 — 초속 폭풍이 잔해를 흩뜨림"), Loc.T("카이퍼 벨트 — 태양계 끝 · 고대 탐사선과 혜성"), Loc.T("오르트 구름 — 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 열쇠"), Loc.T("태양권 계면 — 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5"), Loc.T("성간 공간 — 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부") };
+        // 🎨 12-03 사장님 「허전해 · 외적 퀄리티」 — 회로판 그림 (Resources/tree: 머리 모듈 9 · 칩 틀 3 · 기판 · 상자 테)
+        static readonly Dictionary<string, Texture2D> treeArt = new Dictionary<string, Texture2D>();
+        static Texture2D TreeArt(string name)
+        {
+            if (!treeArt.TryGetValue(name, out var t)) { t = Resources.Load<Texture2D>("tree/" + name); if (t != null) t.filterMode = FilterMode.Point; treeArt[name] = t; }
+            return t;
+        }
+        static void Slice9(Rect r, Texture2D t, float b, float s)   // b = 그림 테 폭(px) · s = 그림 1px 의 화면 크기
+        {
+            float bw = Mathf.Round(b * s), uw = b / t.width, vh = b / t.height;
+            float[] xs = { r.x, r.x + bw, r.xMax - bw, r.xMax }, ys = { r.y, r.y + bw, r.yMax - bw, r.yMax };
+            float[] us = { 0, uw, 1 - uw, 1 }, vs = { 1, 1 - vh, vh, 0 };
+            for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+            {
+                var dst = new Rect(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]);
+                if (dst.width <= 0 || dst.height <= 0) continue;
+                GUI.DrawTextureWithTexCoords(dst, t, new Rect(us[i], vs[j + 1], us[i + 1] - us[i], vs[j] - vs[j + 1]));
+            }
+        }
+        bool DrawTreeHead(Vector2 p, float body, int theme)   // body = 머리 몸체 화면 크기 (그림 64px 중 몸체 54px)
+        {
+            var t = theme >= 0 && theme < TreeThemes.Length ? TreeArt("head_" + TreeThemes[theme]) : null;
+            if (t == null) return false;
+            float s = body / 54f; GUI.DrawTexture(new Rect(Mathf.Round(p.x - 32 * s), Mathf.Round(p.y - 32 * s), Mathf.Round(64 * s), Mathf.Round(64 * s)), t);
+            return true;
+        }
         static Texture2D iconTex;
         void DrawIcon(Rect r, string id)
         {
@@ -435,21 +461,28 @@ namespace SalvageRun.Orbit
             testArea = area; testK = cellStep.x * zz;                                 // 촬영 점검용 (TestTileSeen)
             float tile = 22f * TreeK * zz;
             {
-                GUI.color = BpMinor;
-                for (float y = area.y + 10; y < area.yMax; y += 20) for (float x = area.x + 10; x < area.xMax; x += 20) GUI.DrawTexture(new Rect(Mathf.Round(x), Mathf.Round(y), 2, 2), white);
+                var board = TreeArt("board_tile");
+                if (board != null) { board.wrapMode = TextureWrapMode.Repeat; float bs = 64f * 2f * zz; GUI.color = Color.white; GUI.DrawTextureWithTexCoords(area, board, new Rect(-pan.x / bs, (pan.y - area.height) / bs, area.width / bs, area.height / bs)); }   // 기판 바탕 — 끌면 같이 움직인다
+                else { GUI.color = BpMinor; for (float y = area.y + 10; y < area.yMax; y += 20) for (float x = area.x + 10; x < area.xMax; x += 20) GUI.DrawTexture(new Rect(Mathf.Round(x), Mathf.Round(y), 2, 2), white); }
                 GUI.color = Color.white;
             }
             for (int i = 0; i < treePanels.Count; i++)
             {
                 var box = treePanels[i]; var a = ToScr(box.position); var b = ToScr(box.position + box.size);
                 var r = new Rect(Mathf.Round(a.x), Mathf.Round(a.y), Mathf.Round(b.x - a.x), Mathf.Round(b.y - a.y));
-                GUI.color = new Color(0.04f, 0.09f, 0.15f, 0.96f); GUI.DrawTexture(r, white);
-                Frame(r, new Color(0.48f, 0.39f, 0.22f, 0.65f), Mathf.Max(1, Mathf.Round(zz))); GUI.color = Color.white;
+                GUI.color = new Color(0.04f, 0.09f, 0.15f, 0.9f); GUI.DrawTexture(r, white);
+                var pf = TreeArt("panel_frame");
+                if (pf != null) { GUI.color = Color.white; Slice9(r, pf, 16, Mathf.Max(1, 1.5f * zz)); }   // 상자 테 = 얇은 금선 + 모서리 나사 판
+                else Frame(r, new Color(0.48f, 0.39f, 0.22f, 0.65f), Mathf.Max(1, Mathf.Round(zz)));
+                GUI.color = Color.white;
                 var h = ToScr(treeHeads[i]); float hs = 31 * TreeK * zz;
-                var hr = new Rect(h.x - hs / 2, h.y - hs / 2, hs, hs);
-                GUI.color = BpBox; GUI.DrawTexture(hr, white); Frame(hr, new Color(0.95f, 0.77f, 0.35f), Mathf.Max(2, 2 * zz));
-                ChipPins(hr, new Color(0.8f, 0.64f, 0.3f), true);
-                GUI.color = Color.white; TreeHeadSymbol(h, zz * TreeK, treePanelThemes[i]);
+                if (!DrawTreeHead(h, hs, treePanelThemes[i]))
+                {
+                    var hr = new Rect(h.x - hs / 2, h.y - hs / 2, hs, hs);
+                    GUI.color = BpBox; GUI.DrawTexture(hr, white); Frame(hr, new Color(0.95f, 0.77f, 0.35f), Mathf.Max(2, 2 * zz));
+                    ChipPins(hr, new Color(0.8f, 0.64f, 0.3f), true);
+                    GUI.color = Color.white; TreeHeadSymbol(h, zz * TreeK, treePanelThemes[i]);
+                }
             }
             for (int k = 0; k < nT; k++)
             {
@@ -459,7 +492,7 @@ namespace SalvageRun.Orbit
                 if (pk >= 0 && st[pk] == 0) continue;
                 var a = pk >= 0 ? ToScr(gtiles[pk].cell) : ToScr(treeHeads[tilePanel.TryGetValue(k, out int bp) ? bp : 0]);
                 var b = ToScr(t.cell);
-                var path = CircuitPath(a, b, (pk >= 0 ? 11 : 15.5f) * zz, 11 * zz);
+                var path = CircuitPath(a, b, pk >= 0 ? 11 * zz : 31 * TreeK * zz * 32f / 54f, 11 * zz);   // 머리 모듈은 핀 끝에서 선 시작 (홈 안까지 안 파고들게)
                 Color wire = st[k] == 3 ? new Color(0.95f, 0.77f, 0.35f) : st[k] == 2 ? new Color(0.57f, 0.45f, 0.24f) : new Color(0.31f, 0.27f, 0.19f);
                 GUI.color = wire; GUI.DrawTexture(new Rect(path[0].x - 2 * zz, path[0].y - 2 * zz, 4 * zz, 4 * zz), white); GUI.color = Color.white;
                 for (int q = 1; q < path.Count; q++) if (st[k] == 1) DashLine(path[q - 1], path[q], wire, Mathf.Max(1, 2 * zz), 6 * zz); else Line(path[q - 1], path[q], wire, Mathf.Max(2, 3 * zz));   // 12-03 칩이 커져 선도 굵게
@@ -503,12 +536,25 @@ namespace SalvageRun.Orbit
                 float grow = isRoot ? 0 : nodePulse[t.stat] * 6 * zz;
                 float sz = (tile + grow) * BuyScale(k);
                 var r = new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz);
-                GUI.color = owned || paid ? new Color(0.18f, 0.17f, 0.10f) : BpBox; GUI.DrawTexture(r, white);
-                float bfl = BuyFlash(k); if (bfl > 0) { GUI.color = new Color(1f, 0.82f, 0.42f, 0.25f * bfl); GUI.DrawTexture(r, white); }
-                if (sil) DashFrame(r, new Color(0.36f, 0.32f, 0.25f));
-                else if (lockedTile) DashFrame(r, new Color(0.3f, 0.42f, 0.58f));
-                else Frame(r, owned || paid ? new Color(0.95f, 0.77f, 0.35f) : new Color(0.45f, 0.39f, 0.28f), Mathf.Max(2, 2 * zz));
-                ChipPins(r, sil ? new Color(0.27f, 0.25f, 0.2f) : new Color(0.68f, 0.54f, 0.27f), false);
+                var chipArt = sil ? null : TreeArt(owned || paid ? "chip_owned" : lockedTile ? "chip_locked" : "chip_idle");
+                float bfl = BuyFlash(k);
+                if (chipArt != null)   // 칩 틀 그림 (몸체 40px = 칸 크기 · 가운데 28px 홈에 아이콘)
+                {
+                    float cs = sz / 40f; GUI.color = Color.white;
+                    GUI.DrawTexture(new Rect(Mathf.Round(pc.x - 24 * cs), Mathf.Round(pc.y - 24 * cs), Mathf.Round(48 * cs), Mathf.Round(48 * cs)), chipArt);
+                    var hole = new Rect(pc.x - 14 * cs, pc.y - 14 * cs, 28 * cs, 28 * cs);
+                    if (owned || paid) { GUI.color = new Color(1f, 0.78f, 0.36f, 0.13f); GUI.DrawTexture(hole, white); }
+                    if (bfl > 0) { GUI.color = new Color(1f, 0.82f, 0.42f, 0.3f * bfl); GUI.DrawTexture(r, white); }
+                }
+                else
+                {
+                    GUI.color = owned || paid ? new Color(0.18f, 0.17f, 0.10f) : BpBox; GUI.DrawTexture(r, white);
+                    if (bfl > 0) { GUI.color = new Color(1f, 0.82f, 0.42f, 0.25f * bfl); GUI.DrawTexture(r, white); }
+                    if (sil) DashFrame(r, new Color(0.36f, 0.32f, 0.25f));
+                    else if (lockedTile) DashFrame(r, new Color(0.3f, 0.42f, 0.58f));
+                    else Frame(r, owned || paid ? new Color(0.95f, 0.77f, 0.35f) : new Color(0.45f, 0.39f, 0.28f), Mathf.Max(2, 2 * zz));
+                    ChipPins(r, sil ? new Color(0.27f, 0.25f, 0.2f) : new Color(0.68f, 0.54f, 0.27f), false);
+                }
                 if (can) { float br = 5 * zz; Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1, zz)); }
                 else if (k == panelK && !isRoot && !sil) Brackets(new Rect(r.x - 5 * zz, r.y - 5 * zz, r.width + 10 * zz, r.height + 10 * zz), new Color(0.91f, 0.95f, 0.98f), 9 * zz, Mathf.Max(1.5f, 2 * zz));   // 판에 보이는 칸
                 // 아이콘 — 칸 안에 글자 없이 (시안에서 구운 tree_icons.png)

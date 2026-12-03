@@ -59,8 +59,8 @@ namespace SalvageRun.Orbit
                 var r = new Rect(a.x, a.y, b.x - a.x, b.y - a.y);
                 GUI.color = BpBox; GUI.DrawTexture(r, white); Frame(r, new Color(0.65f, 0.52f, 0.27f), Mathf.Max(1, z));
                 var hp = P(treeHeads[i]); float hs = 60 * z; var hr = new Rect(hp.x - hs / 2, hp.y - hs / 2, hs, hs);
-                GUI.color = BpBox; GUI.DrawTexture(hr, white); Frame(hr, SweepGame.Amber, Mathf.Max(1, z)); ChipPins(hr, SweepGame.Amber, true);
-                GUI.color = Color.white; TreeHeadSymbol(hp, hs / 56f, theme);   // 12-03 머리 칩은 테마 기호 (아이콘 중복 없앰)
+                GUI.color = Color.white;
+                if (!DrawTreeHead(hp, hs, theme)) { GUI.color = BpBox; GUI.DrawTexture(hr, white); Frame(hr, SweepGame.Amber, Mathf.Max(1, z)); ChipPins(hr, SweepGame.Amber, true); GUI.color = Color.white; TreeHeadSymbol(hp, hs / 56f, theme); }   // 12-03 머리 칩은 테마 기호 (아이콘 중복 없앰)
             }
             for (int i = 1; i < gtiles.Count; i++)
             {
