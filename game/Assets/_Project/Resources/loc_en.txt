@@ -1781,3 +1781,14 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 ◆ 쌍둥이 별	◆ Twin Stars
 별이 두 개씩 뜸	Two stars appear each cycle
 잔해를 먹고 커지는 자동 별 · 고리 폭발	An automatic star feeds on debris, grows, and bursts in a ring
+첫 발 강타	First Strike
+잔해마다 처음 맞는 한 발 피해 ×2	First main hit on each debris deals double damage
+쌍열 포신	Twin Barrels
+공격이 2번 나감 (같은 공격) · 연료는 한 발 값만	Fire the same attack twice for the fuel cost of one shot
+귀환 폭발	Homebound Blast
+판이 끝날 때 드론이 제자리에서 터져 주변 잔해를 부수고 값 회수	At run end, each drone bursts and collects nearby debris
+여진	Aftershock
+블랙홀 폭발 0.5초 뒤 절반 크기로 한 번 더	Black hole bursts again after 0.5s at half radius
+ 진입 시 오픈	 arrival unlocks
+대왕 드론	King Drone
+드론 하나가 대왕 드론 · 크고 피해 ×3	One drone becomes a king drone: twice the size and triple damage

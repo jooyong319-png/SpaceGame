@@ -99,13 +99,13 @@ namespace SalvageRun.Orbit
         {
             var m = new Dictionary<string, string>();
             void Put(string box, params string[] ids) { foreach (var id in ids) m[id] = box; }
-            Put("claw_fire", "c_pow", "c_spd", "c_crit", "c_double", "c_over", "k_claw", "i_claw", "m_claw", "m_crit");
-            Put("claw_shot", "c_rad", "c_spin", "c_magnet");
-            Put("drone_fleet", "d_n", "d_pair", "d_fact", "k_drone", "m_drone", "m_dcount");
-            Put("drone_perf", "d_spd", "d_reach", "d_grade", "d_sig", "i_drone");
+            Put("claw_fire", "c_pow", "c_spd", "c_first", "c_crit", "c_double", "c_over", "k_claw", "i_claw", "m_claw", "m_crit");
+            Put("claw_shot", "c_rad", "c_twin", "c_spin", "c_magnet");
+            Put("drone_fleet", "d_n", "d_home", "d_pair", "d_fact", "k_drone", "m_drone", "m_dcount");
+            Put("drone_perf", "d_spd", "d_reach", "d_king", "d_grade", "d_sig", "i_drone");
             Put("drone_supply", "d_mag", "d_fix", "q_lazy");
             Put("bh_pull", "b_n", "b_pr", "b_pf", "b_pack", "q_sling");
-            Put("bh_blast", "b_cap", "b_br", "b_chain", "q_meteor", "i_bh");
+            Put("bh_blast", "b_cap", "b_br", "b_after", "b_chain", "q_meteor", "i_bh");
             Put("bh_freq", "s_speed", "k_bh", "m_bh");
             Put("hull", "c_fuel", "c_find", "m_fuel", "o_wide", "q_gold", "o_mega");
             Put("eco_val", "e_val", "e_save", "e_used", "e_shop", "k_eco", "m_val", "i_eco");
@@ -758,7 +758,7 @@ namespace SalvageRun.Orbit
                 lines.Add(null);
                 if (vis == 3 && !inf) lines.Add("<color=#8a93a3>" + Loc.T("지금 ") + "</color><color=#ffdf95>" + Fit(Val(n.id, to), 12, bw - 50, tipSt, 9) + "</color>");
                 else lines.Add("<color=#8a93a3>" + Loc.T("지금 ") + "</color>" + Fit(Val(n.id, from), 12, bw * 0.4f, tipSt, 9) + "  <color=#8a93a3>▸ " + Loc.T("구매 후 ") + "</color><color=#ffdf95>" + Fit(Val(n.id, to), 12, bw * 0.4f, tipSt, 9) + "</color>");
-                if (sim.CapLocked(t.stat)) lines.Add("<color=#ffb36b>다음 칸: " + SweepSim.ZoneName[SweepSim.TileZone(t.stat, nextTile)] + " 항로부터</color>");
+                if (sim.CapLocked(t.stat)) lines.Add("<color=#ffb36b>" + SweepSim.ZoneName[SweepSim.TileZone(t.stat, nextTile)] + Loc.T(" 진입 시 오픈") + "</color>");
                 string cost = KNum.Fmt(sim.TileCost(t.stat));
                 string stl = vis == 3 && !inf ? "<color=#6fcf97>" + Loc.T("보유 중") + "</color>"
                     : ns == NodeSt.Can ? "<color=#ffdf95>" + Loc.T("구매 · ") + cost + "</color>"
@@ -871,7 +871,7 @@ namespace SalvageRun.Orbit
             if (vis == 3 && inf) foot = "<color=#ffdf95>∞ " + sim.S.lv[t.stat] + Loc.T("번 구매 · 반복 구매 가능</color>");   // 누적 칸 — 다음 가격은 단추에
             else if (vis == 3) foot = Loc.T("<color=#6fcf97>보유 중</color>");
             else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : Loc.T("청구서 ") + sim.GateBill + Loc.T("장을 갚으면 나타나는 ")) + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
-            else if (ns == NodeSt.Locked && sim.CapLocked(t.stat)) foot = "<color=#ffb36b>다음 칸: " + SweepSim.ZoneName[SweepSim.TileZone(t.stat, nextTile)] + " 항로부터</color>";
+            else if (ns == NodeSt.Locked && sim.CapLocked(t.stat)) foot = "<color=#ffb36b>" + SweepSim.ZoneName[SweepSim.TileZone(t.stat, nextTile)] + Loc.T(" 진입 시 오픈") + "</color>";
             else if (ns == NodeSt.Locked && SweepSim.Zone[t.stat] > sim.ZoneOpen) foot = "<color=#ff9b8f>" + SweepSim.ZoneName[SweepSim.Zone[t.stat]] + Loc.T(" 항로를 열면 해금</color>");
             else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 항로를 열면 — 외행성 면허</color>") : Loc.T("<color=#ff9b8f>청구서 ") + SweepSim.BranchNeed[b] + Loc.T("을 갚으면 해금</color>");
             else if (ns == NodeSt.Hidden) { int bk = BlockTile(k); foot = "<color=#ff9b8f>" + (bk >= 0 ? "「" + TileName(bk) + Loc.T("」 먼저 구매 필요") : Loc.T("앞 칸 먼저 구매 필요")) + "</color>"; }   // 어느 칸인지 콕 집어 (09-25 사장님)

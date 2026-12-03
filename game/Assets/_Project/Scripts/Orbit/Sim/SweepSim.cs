@@ -35,7 +35,7 @@ namespace SalvageRun.Orbit.Sim
             if (M.shipVer < 28) MigrateShips28();
             if (M.shipVer < 29) MigrateShips29();
             if (M.shipVer < 32) MigrateShips32();
-            if (s == null || s.version != 33 && s.version != 32 && s.version != 31 && s.version != 30 && s.version != 29 && s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState { treeIntro = true }; S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
+            if (s == null || s.version != 34 && s.version != 33 && s.version != 32 && s.version != 31 && s.version != 30 && s.version != 29 && s.version != 28 && s.version != 27 && s.version != 26 && s.version != 25 && s.version != 24 && s.version != 23) { S = new SweepState { treeIntro = true }; S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
             if (M.perm == null) M.perm = new List<string>();
             M.perm.Clear();                                               // 🔑 열쇠 칸 이월은 없앴다 (09-26 §7) — 지금 회사가 산 칸은 S.lv 에 그대로 있다
@@ -58,6 +58,14 @@ namespace SalvageRun.Orbit.Sim
             if (S.version == 30) S.version = 31;
             if (S.version == 31) S.version = 32;
             if (S.version == 32) S.version = 33;
+            if (S.version == 33)
+            {
+                if (S.lv[NodeIx["c_crit"]] > 0 || S.lv[NodeIx["c_double"]] > 0) S.lv[NodeIx["c_first"]] = 1;
+                if (S.lv[NodeIx["c_magnet"]] > 0) S.lv[NodeIx["c_twin"]] = 1;
+                if (S.lv[NodeIx["b_chain"]] > 0) S.lv[NodeIx["b_after"]] = 1;
+                if (S.lv[NodeIx["d_grade"]] > 0) S.lv[NodeIx["d_king"]] = 1;
+                S.version = 34;
+            }
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             ApplyPerm();
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;

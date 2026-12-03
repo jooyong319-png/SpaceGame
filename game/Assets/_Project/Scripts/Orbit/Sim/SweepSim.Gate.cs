@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit.Sim
         // 🛰 09-28 사장님 「초반 절대 못 깬다 — 위력 3만 찍어도 지구→달 관문을 부수게」: 지구 관문은 큰 잔해 × 7.5 (≈300) · 한 판 빔 피해의 120%.
         //    전엔 × 10 (≈405) 이라 한 방 4로 한 판(빔 60방 = 240) 안에 못 깼다 — 못 깨면 다음 판에 다시 가득 찬다.
         public const double GateK0 = 7.5, GateRuns0 = 1.2;   // 09-28 사장님 「아슬아슬하게 — 300까지」: ≈100 → ≈300 (위력 3 = 한 방 4, 자동 빔만으론 한 판 240 — 눌러 줘야 깬다)
-        public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * Lv("c_double") + Part("dbl"));   // 🛰 처음 뜰 때 「지금 한 판 피해 × 6」으로 정한다 — 화력이 불어나도 늘 몇 판 공들여야
+        public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * Lv("c_double") + Part("dbl")) * (Lv("c_twin") > 0 ? 2 : 1);   // 임시값
         public const double GateRuns = 1.6;
         /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 주포 세 방 · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
         public int GateLines { get { if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 — 줄 하나 = 주포 세 방

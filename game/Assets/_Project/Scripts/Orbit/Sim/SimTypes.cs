@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit.Sim
         public int id, k, hp, max, sp = -1;                                   // sp = 종 (모습 · 등급) — SweepSim.Spc
         public Att att;
         public double a, rr, ws, x, y, vx, vy, capT, fade, hit, rot, vr, tr, frz;   // frz = 얼어 있는 시간 (냉동 빔)
-        public bool free, dead, convoy;
+        public bool free, dead, convoy, mainHit;
         public Junk link1, link2;
         public int sig, grp; public double sigCd;                               // 🪐 행성 특성 (SweepTraits.cs) — 특성 번호 · 무리 · 광석 흘리기 간격
     }
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 33;   // 33 = 무기고 칸 삭제
+        public int version = 34;   // 34 = 새 스킬 네 칸
         public int weapon, weapon2 = -1, keys;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
@@ -66,7 +66,7 @@ namespace SalvageRun.Orbit.Sim
         public List<PastCompany> history = new List<PastCompany>();
     }
 
-    public class Blast { public double x, y, t, R, dk; public bool w, red, awake; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
+    public class Blast { public double x, y, t, R, dk; public bool w, red, awake, after; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
     public class Drone { public double a, cd, x, y; }
     public class NovaStar { public double x, y, t, eatR, radius; public int eaten; }
     public class Missile { public double x, y, vx, vy, life, mul = 1; public Junk tg; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수

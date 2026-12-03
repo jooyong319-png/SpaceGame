@@ -241,6 +241,7 @@ namespace SalvageRun.Orbit
                 if (!on) continue;
                 var dr = drs[i];
                 droneViews[i].transform.position = PxToWorld(dr.x, dr.y);
+                droneViews[i].transform.localScale = Vector3.one * (dronePx != null ? 0.42f : 0.32f) * (i == 0 && sim.Lv("d_king") > 0 ? 2f : 1f);   // 임시값
                 droneViews[i].transform.rotation = Quaternion.Euler(0, 0, -(float)dr.a * Mathf.Rad2Deg);
             }
         }

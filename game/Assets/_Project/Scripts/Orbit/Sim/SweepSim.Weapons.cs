@@ -236,6 +236,7 @@ namespace SalvageRun.Orbit.Sim
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
             Fire(0); Procs(); MainShotAfter();                                   // ✨ 배 전용 각성
             if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); }
+            if (Lv("c_twin") > 0) { Fire(0); Procs(); if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); } }   // 임시값
         }
         // 👆 수동 사격 — 누를 때마다 조준점에 한 방 더 (위력 ×1.5 · 0.2초 간격). 무기 발동 · 전탄 게이지도 굴러간다 (09-24 사장님 37번 「클릭에 요소」)
         public void PressFire() { var r = R; if (r == null || r.over) return; r.presses++; r.tapCombo = r.t - r.lastPress <= 0.3 ? Math.Min(10, r.tapCombo + 1) : 0; r.lastPress = r.t; if (r.t - r.lastShot >= 0.12) r.next = 0; }   // 👆 누르는 순간 바로 쏜다 (너무 빠른 연타는 0.12초로 막음)
@@ -249,7 +250,7 @@ namespace SalvageRun.Orbit.Sim
             if (r == null || r.over || r.clickCd > 0 || r.fuel <= 0 || ManualFire) return false;   // 수동 공격일 땐 누르는 게 곧 사격 — 따로 한 방은 없다
             r.clickCd = 0.3; double ox = r.ax, oy = r.ay; r.ax = x; r.ay = y;
             r.fuel = Math.Max(0, r.fuel - ClickFuel);                         // ⛽ 손으로 쏘면 한 방에 더
-            clickMul = 1.3; Fire(0); clickMul = 1; Procs();
+            clickMul = 1.3; Fire(0); if (Lv("c_twin") > 0) Fire(0); clickMul = 1; Procs(); if (Lv("c_twin") > 0) Procs();   // 임시값
             r.ax = ox; r.ay = oy;
             return true;
         }
@@ -547,6 +548,7 @@ namespace SalvageRun.Orbit.Sim
         void Hit(Junk d, int dmg, int src, bool spread)
         {
             if (d.dead) return;
+            if (src == 0 && dmgCat <= 0 && d.sig != GateSig && !d.mainHit) { d.mainHit = true; if (Lv("c_first") > 0) dmg *= 2; }   // 임시값
             int rawDmg = dmg;
             if (!awakening && !sideAwakeDamage) dmg = SideDamage(dmg, dmgCat, Rnd());
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
@@ -574,8 +576,10 @@ namespace SalvageRun.Orbit.Sim
             var r = R; var o = Orbits[S.orbit];
             if (r.rushT > 0) r.rushT -= dt;
             double mid = (o.bi + Bo) / 2, reach = Reach, cd = DroneCd; int grade = DroneDmg, per = Lv("d_pair") > 0 ? 2 : 1;
-            foreach (var dr in r.drones)
+            for (int i = 0; i < r.drones.Count; i++)
             {
+                var dr = r.drones[i];
+                int damage = i == 0 && Lv("d_king") > 0 ? grade * 3 : grade;   // 임시값
                 dr.a += dt * 0.45;
                 double tx = EX + Math.Cos(dr.a) * mid, ty = EY + Math.Sin(dr.a) * mid * Tilt;
                 if (r.rushT > 0) { tx = r.rushX + Math.Cos(dr.a * 3) * 30; ty = r.rushY + Math.Sin(dr.a * 3) * 20; }
@@ -588,13 +592,13 @@ namespace SalvageRun.Orbit.Sim
                     Junk best = null; double bd = reach * reach;
                     foreach (var d in r.junk)
                     {
-                        if (d.dead || d.hp > grade || Types[d.k].big || d.k == Fuel || d.k == Tank || d.att == Att.Det || d.att == Att.Armor || d.att == Att.FuelPod) continue;   // 💥 폭탄은 드론이 안 건드린다 (09-27 — 가만히 있어도 터졌다)   // 🔴 한 방에 부술 수 있는 것만 줍는다
+                        if (d.dead || d.hp > damage || Types[d.k].big || d.k == Fuel || d.k == Tank || d.att == Att.Det || d.att == Att.Armor || d.att == Att.FuelPod) continue;   // 💥 폭탄은 드론이 안 건드린다 (09-27 — 가만히 있어도 터졌다)   // 🔴 한 방에 부술 수 있는 것만 줍는다
                         double dx = d.x - dr.x, dy = d.y - dr.y, dd = dx * dx + dy * dy;
                         if (dd < bd) { bd = dd; best = d; }
                     }
                     if (best == null) break;
                     Emit(SwEv.Beam, dr.x, dr.y, 0, 0, null, best.x, best.y);
-                    Hit(best, grade, 1, false);
+                    Hit(best, damage, 1, false);
                     if (Lv("x_arm_drone") > 0) OnHit(0.3);
                 }
             }
@@ -602,7 +606,7 @@ namespace SalvageRun.Orbit.Sim
 
         void DoBlast(double x, double y, double Rb, bool chainable = true)
         {
-            Emit(SwEv.Blast, x, y, Rb, redBlast ? 2 : bhBlast ? 5 : 0);      // k 2 = 빨간 폭발 — 그림 하나로 · 5 = 블랙홀 터짐 (화면은 붕괴 그림이 맡는다 · 11-27 V3)
+            Emit(SwEv.Blast, x, y, Rb, redBlast ? 2 : afterBlast ? 6 : bhBlast ? 5 : 0);      // k 2 = 빨간 폭발 · 5 = 블랙홀 · 6 = 여진
             var list = R.junk;
             for (int i = 0; i < list.Count; i++)
             {
@@ -616,7 +620,23 @@ namespace SalvageRun.Orbit.Sim
             }
         }
 
-        bool blastW, redBlast, bhBlast; int shatterDepth, redGen;                                // redBlast = 폭발 탱크 · 기폭 장치 (휩쓸린 것 값 ×2)
+        void DroneHomeBlast()
+        {
+            if (Lv("d_home") <= 0) return;
+            double radius = 60 * BlastK;   // 임시값
+            foreach (var dr in R.drones)
+            {
+                Emit(SwEv.Blast, dr.x, dr.y, radius);
+                foreach (var d in R.junk.ToArray())
+                {
+                    if (d.dead || d.fade < 0.35 || d.sig == GateSig) continue;
+                    double dx = d.x - dr.x, dy = d.y - dr.y, reach = radius + JR(d);
+                    if (dx * dx + dy * dy <= reach * reach) Kill(d, 1, 1);
+                }
+            }
+        }
+
+        bool blastW, redBlast, bhBlast, afterBlast; int shatterDepth, redGen;                                // redBlast = 폭발 탱크 · 기폭 장치 (휩쓸린 것 값 ×2)
         void Kill(Junk d, int src, double mult)
         {
             if (d.sig == GateSig) { if (!GateReady) { d.hp = d.max; return; } if (d.hp > 0) return; GateBroken(d); }
@@ -714,6 +734,7 @@ namespace SalvageRun.Orbit.Sim
         void EndRun()
         {
             var r = R;
+            DroneHomeBlast();
             ChainPay();                                                         // 판이 끝나도 남은 연쇄 보너스는 준다
             r.over = true; M.totalRuns++;
             if (r.clean)
