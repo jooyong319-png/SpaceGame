@@ -111,18 +111,17 @@ namespace SalvageRun.Orbit.Sim
             N("m_bh", "bh", Loc.T("✦ 사건의 지평선"), Loc.T("블랙홀 발동 +30% · 범위 +15% (목성 항로 뒤)"), new[] { "k_bh" }, 1, 10000000, 6, 3, 0, 0),
             N("m_val", "eco", Loc.T("✦ 시세 조작"), Loc.T("모든 값 ×1.5 (곱한다) (목성 항로 뒤)"), new[] { "k_eco" }, 1, 12000000, 6, 3, 0, 0),
             N("m_route", "route", Loc.T("✦ 심우주 항법"), Loc.T("행성마다 붙는 값 배수(×3 · ×9 …)가 ×1.25 (목성 항로 뒤)"), new[] { "k_route" }, 1, 16000000, 6, 3, 0, 0),
-            N("w_laser_x", "arm", Loc.T("✦ 레이저 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_laser_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_vac_x", "arm", Loc.T("✦ 진공 청소기 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_vac_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_mine_x", "arm", Loc.T("✦ 기뢰 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_mine_e" }, 1, 8000000, 1, 1, 0, 0),
-            N("w_rail_x", "arm", Loc.T("✦ 레일건 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_rail_e" }, 1, 8000000, 1, 1, 0, 0),
-            // ⚔ 무기고 (09-24 설계서 2단계) — 지금 빔 칸(화력 · 크기 · 연사 · 치명 · 두 번)은 모든 무기 공통
-            N("w_hub", "arm", Loc.T("무기고"), Loc.T("처음부터 열림 — 여기서 뻗은 무기를 구매하면 공격 시 확률로 함께 발동"), new string[0], 1, 300, 1, 1, 0, 0),
-            N("w_laser", "arm", Loc.T("레이저"), Loc.T("공격 시 12% — 조준점을 0.7초 동안 태움"), new[] { "w_hub" }, 1, 2500, 1, 1, 0, 0),
-            N("w_laser_u", "arm", Loc.T("레이저 강화"), Loc.T("첫 칸: 확률 ×1.5 · 태우는 원 +40% / 둘째 칸: 오래 쬘수록 더 뜨거움 (최대 +80%)"), new[] { "w_laser" }, 1, 6000, 4, 2, 0, 0),
-            N("w_laser_a", "arm", Loc.T("레이저 각성"), Loc.T("태우는 원 +50% · 장갑판도 녹임"), new[] { "w_laser_u" }, 1, 60000, 1, 1, 0, 0),
-            N("w_chain", "arm", Loc.T("전격 구체"), Loc.T("공격 때 발동 — 구체 번개 수 · 피해 · 머무는 시간이 증가"), new[] { "w_laser" }, 1, 5000, 1, 1, 0, 0),
-            N("w_chain_u", "arm", Loc.T("전격 구체 강화"), Loc.T("구체 번개 수 · 피해 · 머무는 시간이 증가"), new[] { "w_chain" }, 1, 9000, 4, 3, 0, 0),
-            N("w_chain_a", "arm", Loc.T("✨ 각성 · 뇌운 핵"), Loc.T("장착 중 게이지가 차면 강화 발동"), new[] { "w_chain_u" }, 1, 90000, 1, 1, 0, 0),
+            N("w_laser_x", "arm", Loc.T("✦ 레이저 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_laser_e" }, 1, 8000000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_vac_x", "arm", Loc.T("✦ 진공 청소기 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_vac_e" }, 1, 8000000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_mine_x", "arm", Loc.T("✦ 기뢰 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_mine_e" }, 1, 8000000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_rail_x", "arm", Loc.T("✦ 레일건 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)"), new[] { "w_rail_e" }, 1, 8000000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            // ⚔ 보조 무기 (09-24 설계서 2단계) — 지금 빔 칸(화력 · 크기 · 연사 · 치명 · 두 번)은 모든 무기 공통
+            N("w_laser", "arm", Loc.T("레이저"), Loc.T("공격 시 12% — 조준점을 0.7초 동안 태움"), new string[0], 1, 5000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_laser_u", "arm", Loc.T("레이저 강화"), Loc.T("첫 칸: 확률 ×1.5 · 태우는 원 +40% / 둘째 칸: 오래 쬘수록 더 뜨거움 (최대 +80%)"), new[] { "w_laser" }, 1, 24000, 4, 2, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_laser_a", "arm", Loc.T("레이저 각성"), Loc.T("태우는 원 +50% · 장갑판도 녹임"), new[] { "w_laser_u" }, 1, 300000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_chain", "arm", Loc.T("전격 구체"), Loc.T("공격 때 발동 — 구체 번개 수 · 피해 · 머무는 시간이 증가"), new string[0], 1, 5000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_chain_u", "arm", Loc.T("전격 구체 강화"), Loc.T("구체 번개 수 · 피해 · 머무는 시간이 증가"), new[] { "w_chain" }, 1, 24000, 4, 3, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_chain_a", "arm", Loc.T("✨ 각성 · 뇌운 핵"), Loc.T("장착 중 게이지가 차면 강화 발동"), new[] { "w_chain_u" }, 1, 300000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
             // 🔩 부품 거래 · ◆ 핵심 칸 (09-24 설계서 3단계)
             N("e_shop", "eco", Loc.T("부품 거래"), Loc.T("부품 가게 해금 — 청소선 부품 칸 5개에 구매해서 장착 · 진열은 출동마다 교체"), new[] { "e_save" }, 1, 1500, 1, 1, 0, 0),
             N("k_claw", "claw", Loc.T("◆ 과열 사격"), Loc.T("모든 무기 화력 +40% — 대신 연료 −15%"), new[] { "c_over" }, 1, 30000, 1, 1, 0, 0),
@@ -130,7 +129,7 @@ namespace SalvageRun.Orbit.Sim
             N("k_bh", "bh", Loc.T("◆ 쌍둥이 블랙홀"), Loc.T("블랙홀이 터지면 그 자리에 한 번 더 열림 — 대신 열리는 확률 −30%"), new[] { "s_speed" }, 1, 40000, 1, 1, 0, 0),
             N("k_eco", "eco", Loc.T("◆ 큰손"), Loc.T("모든 값 +25% — 대신 청구서 +10%"), new[] { "e_used" }, 1, 80000, 1, 1, 0, 0),
             N("k_route", "route", Loc.T("◆ 궤도 공명"), Loc.T("행성 값 배수 +15% — 대신 잔해 체력 +20%"), new[] { "p_sat" }, 1, 150000, 1, 1, 0, 0),
-            N("w_slot2", "arm", Loc.T("◆ 무기 공명"), Loc.T("모든 무기의 발동 확률 ×1.5"), new[] { "w_chain" }, 1, 50000, 1, 1, 0, 0),
+            N("w_slot2", "arm", Loc.T("◆ 무기 공명"), Loc.T("모든 무기의 발동 확률 ×1.5"), new[] { "w_laser" }, 1, 50000, 1, 1, 0, 0),
             // ★ 신기한 칸 (09-24 설계서 4단계) — 판 밖(뉴스 · 행성)과 판을 잇는다
             N("q_debt", "eco", Loc.T("★ 빚쟁이의 근성"), Loc.T("빚이 많을수록 화력 증가 (최대 +15%)"), new[] { "e_guard" }, 1, 60000, 1, 1, 0, 0),
             N("q_meteor", "bh", Loc.T("★ 운석 호출"), Loc.T("잔해 80개 파괴마다 운석 낙하 · 대폭발 — 궤도일보 1면"), new[] { "b_chain" }, 1, 150000, 1, 1, 0, 0),
@@ -139,24 +138,24 @@ namespace SalvageRun.Orbit.Sim
             N("q_gold", "hull", Loc.T("★ 황금 잔해"), Loc.T("가끔 금빛 잔해 출현 — 값 ×3"), new[] { "o_wide" }, 1, 40000, 1, 1, 0, 0),
             N("q_lazy", "drone", Loc.T("★ 연타 장인"), Loc.T("0.3초 안에 다시 누를 때마다 화력 +3% (최대 +30%) · 1초 손을 떼면 초기화"), new[] { "d_fix" }, 1, 80000, 1, 1, 0, 0),
             // ⚔ 무기 여섯 더 (09-24 설계서 4단계)
-            N("w_vac", "arm", Loc.T("진공 청소기"), Loc.T("공격 시 8% — 조준점에 소용돌이, 0.7초 동안 흡수 · 삼킨 잔해 값 +30%"), new[] { "w_chain" }, 1, 12000, 1, 1, 0, 0),
-            N("w_vac_u", "arm", Loc.T("진공 청소기 강화"), Loc.T("첫 칸: 확률 ×1.5 · 소용돌이 +30% / 둘째 칸: 삼킨 것 값 +60%"), new[] { "w_vac" }, 1, 24000, 4, 2, 0, 0),
-            N("w_vac_a", "arm", Loc.T("진공 청소기 각성"), Loc.T("가득 차면(25개) 압축 고철탄을 조준점에 발사"), new[] { "w_vac_u" }, 1, 120000, 1, 1, 0, 0),
-            N("w_mine", "arm", Loc.T("기뢰"), Loc.T("공격 시 8% — 조준점에 기뢰 설치 · 잔해가 지나가면 폭발 (3개까지)"), new[] { "w_vac" }, 1, 30000, 1, 1, 0, 0),
-            N("w_mine_u", "arm", Loc.T("기뢰 강화"), Loc.T("첫 칸: 확률 ×1.5 · 기뢰 +2 / 둘째 칸: 폭발 반경 +40%"), new[] { "w_mine" }, 1, 60000, 4, 2, 0, 0),
-            N("w_mine_a", "arm", Loc.T("기뢰 각성"), Loc.T("기뢰끼리 레이저 울타리로 연결"), new[] { "w_mine_u" }, 1, 300000, 1, 1, 0, 0),
-            N("w_frz", "arm", Loc.T("냉동"), Loc.T("공격 때 발동 — 서리 범위 · 어는 시간 · 빙쇄 전파가 증가"), new[] { "w_mine" }, 1, 80000, 1, 1, 0, 0),
-            N("w_frz_u", "arm", Loc.T("냉동 강화"), Loc.T("서리 범위 · 어는 시간 · 빙쇄 전파가 증가"), new[] { "w_frz" }, 1, 160000, 4, 3, 0, 0),
-            N("w_frz_a", "arm", Loc.T("✨ 각성 · 절대영도"), Loc.T("장착 중 게이지가 차면 강화 발동"), new[] { "w_frz_u" }, 1, 800000, 1, 1, 0, 0),
-            N("w_clus", "arm", Loc.T("분열"), Loc.T("공격 때 발동 — 포탄 파편 수 · 범위 · 관문 피해가 증가"), new[] { "w_frz" }, 1, 250000, 1, 1, 0, 0),
-            N("w_clus_u", "arm", Loc.T("분열 강화"), Loc.T("포탄 파편 수 · 범위 · 관문 피해가 증가"), new[] { "w_clus" }, 1, 500000, 4, 3, 0, 0),
-            N("w_clus_a", "arm", Loc.T("✨ 각성 · 파쇄 성운"), Loc.T("장착 중 게이지가 차면 강화 발동"), new[] { "w_clus_u" }, 1, 2500000, 1, 1, 0, 0),
-            N("w_rail", "arm", Loc.T("레일건"), Loc.T("공격 시 4% — 한 줄 관통, 매우 강하고 장갑도 관통"), new[] { "w_clus" }, 1, 3000000, 1, 1, 0, 0),
-            N("w_rail_u", "arm", Loc.T("레일건 강화"), Loc.T("첫 칸: 확률 ×1.5 / 둘째 칸: 뚫을수록 +15%"), new[] { "w_rail" }, 1, 6000000, 4, 2, 0, 0),
-            N("w_rail_a", "arm", Loc.T("레일건 각성"), Loc.T("띠 끝에서 튕겨 한 번 더 발사"), new[] { "w_rail_u" }, 1, 30000000, 1, 1, 0, 0),
+            N("w_vac", "arm", Loc.T("진공 청소기"), Loc.T("공격 시 8% — 조준점에 소용돌이, 0.7초 동안 흡수 · 삼킨 잔해 값 +30%"), new string[0], 1, 5000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_vac_u", "arm", Loc.T("진공 청소기 강화"), Loc.T("첫 칸: 확률 ×1.5 · 소용돌이 +30% / 둘째 칸: 삼킨 것 값 +60%"), new[] { "w_vac" }, 1, 24000, 4, 2, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_vac_a", "arm", Loc.T("진공 청소기 각성"), Loc.T("가득 차면(25개) 압축 고철탄을 조준점에 발사"), new[] { "w_vac_u" }, 1, 300000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_mine", "arm", Loc.T("기뢰"), Loc.T("공격 시 8% — 조준점에 기뢰 설치 · 잔해가 지나가면 폭발 (3개까지)"), new string[0], 1, 5000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_mine_u", "arm", Loc.T("기뢰 강화"), Loc.T("첫 칸: 확률 ×1.5 · 기뢰 +2 / 둘째 칸: 폭발 반경 +40%"), new[] { "w_mine" }, 1, 24000, 4, 2, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_mine_a", "arm", Loc.T("기뢰 각성"), Loc.T("기뢰끼리 레이저 울타리로 연결"), new[] { "w_mine_u" }, 1, 300000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_frz", "arm", Loc.T("냉동"), Loc.T("공격 때 발동 — 서리 범위 · 어는 시간 · 빙쇄 전파가 증가"), new string[0], 1, 5000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_frz_u", "arm", Loc.T("냉동 강화"), Loc.T("서리 범위 · 어는 시간 · 빙쇄 전파가 증가"), new[] { "w_frz" }, 1, 24000, 4, 3, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_frz_a", "arm", Loc.T("✨ 각성 · 절대영도"), Loc.T("장착 중 게이지가 차면 강화 발동"), new[] { "w_frz_u" }, 1, 300000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_clus", "arm", Loc.T("분열"), Loc.T("공격 때 발동 — 포탄 파편 수 · 범위 · 관문 피해가 증가"), new string[0], 1, 5000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_clus_u", "arm", Loc.T("분열 강화"), Loc.T("포탄 파편 수 · 범위 · 관문 피해가 증가"), new[] { "w_clus" }, 1, 24000, 4, 3, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_clus_a", "arm", Loc.T("✨ 각성 · 파쇄 성운"), Loc.T("장착 중 게이지가 차면 강화 발동"), new[] { "w_clus_u" }, 1, 300000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_rail", "arm", Loc.T("레일건"), Loc.T("공격 시 4% — 한 줄 관통, 매우 강하고 장갑도 관통"), new string[0], 1, 5000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_rail_u", "arm", Loc.T("레일건 강화"), Loc.T("첫 칸: 확률 ×1.5 / 둘째 칸: 뚫을수록 +15%"), new[] { "w_rail" }, 1, 24000, 4, 2, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_rail_a", "arm", Loc.T("레일건 각성"), Loc.T("띠 끝에서 튕겨 한 번 더 발사"), new[] { "w_rail_u" }, 1, 300000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
             // ◆ 교차 핵심 (두 방향을 다 키워야 닿는다 · 열쇠) · ∞ 무한 칸 (3막의 돈이 계속 쓸 곳)
-            N("x_claw_arm", "claw", Loc.T("◆ 교차: 사격 통제"), Loc.T("모든 무기 치명 +10% · 치명타는 ×4 (청소선 × 무기고)"), new[] { "c_magnet", "w_hub" }, 1, 400000, 1, 1, 0, 0),
-            N("x_arm_drone", "drone", Loc.T("◆ 교차: 드론 사수"), Loc.T("드론 공격으로도 블랙홀 · 내부자 거래 발동 · 드론 피해 ×2 (무기고 × 드론)"), new[] { "d_grade", "w_hub" }, 1, 600000, 1, 1, 0, 0),
+            N("x_claw_arm", "claw", Loc.T("◆ 교차: 사격 통제"), Loc.T("모든 무기 치명 +10% · 치명타는 ×4 (청소선 × 보조 무기)"), new[] { "c_magnet", "w_laser" }, 1, 400000, 1, 1, 0, 0),
+            N("x_arm_drone", "drone", Loc.T("◆ 교차: 드론 사수"), Loc.T("드론 공격으로도 블랙홀 발동 · 드론 피해 ×2 (보조 무기 × 드론)"), new[] { "d_grade", "w_laser" }, 1, 600000, 1, 1, 0, 0),
             N("x_drone_bh", "drone", Loc.T("◆ 교차: 블랙홀 견인"), Loc.T("블랙홀이 열려 있는 동안 드론 속도 2배 (드론 × 블랙홀)"), new[] { "d_fix", "b_n" }, 1, 500000, 1, 1, 0, 0),
             N("x_bh_eco", "bh", Loc.T("◆ 교차: 파산 보험"), Loc.T("파산 시 돈의 10%와 가장 좋은 부품 하나를 다음 대로 승계 (블랙홀 × 경영)"), new[] { "k_bh", "e_save" }, 1, 800000, 1, 1, 0, 0),
             N("x_route_claw", "claw", Loc.T("◆ 교차: 궤도 폭격"), Loc.T("행성이 멀수록 화력 증가 (달 +5% · 화성 +10% · 목성 +20% · 토성부터 +35%) (항로 × 청소선)"), new[] { "c_double", "p_moon" }, 1, 900000, 1, 1, 0, 0),
@@ -167,11 +166,11 @@ namespace SalvageRun.Orbit.Sim
             N("i_route", "route", Loc.T("✦ 궤도 증폭"), Loc.T("행성 값 배수 +5% (단계마다 · 5단계)"), new[] { "k_route" }, 1, 2000000, 2.0, 5, 0, 0),
             // ⚠️ 새 칸은 늘 맨 뒤에 — 저장은 칸 번호로 레벨을 들고 있다 (09-25 중간에 끼웠다가 옛 저장이 밀린 일)
             // ◇ 무기 특화 — 단계마다 효과가 커진다 (09-24 사장님 38번 「강화가 너무 적다 · 효과가 추가」)
-            N("w_laser_e", "arm", Loc.T("레이저 특화"), Loc.T("태우는 점 +20% · 위력 +15% — 3단계: 태운 자리가 가끔 폭발"), new[] { "w_laser_a" }, 1, 18000, 4, 3, 0, 0),
-            N("w_vac_e", "arm", Loc.T("진공 청소기 특화"), Loc.T("흡입 원 +20% · 삼킨 것 값 +20%"), new[] { "w_vac_a" }, 1, 72000, 4, 3, 0, 0),
-            N("w_mine_e", "arm", Loc.T("기뢰 특화"), Loc.T("기뢰 +1개 · 폭발 +15%"), new[] { "w_mine_a" }, 1, 180000, 4, 3, 0, 0),
-            N("w_rail_e", "arm", Loc.T("레일건 특화"), Loc.T("사거리 +120 — 3단계: 한 줄 더"), new[] { "w_rail_a" }, 1, 18000000, 4, 3, 0, 0),
-            N("v_volley", "arm", Loc.T("🚀 전탄 발사"), Loc.T("출동 중 게이지가 차면 Space · 계기판 단추 — 보유한 무기 전부 동시 발사. 단계마다 더 오래 · 더 촘촘히 · 게이지 충전 빨라짐 (무기 2개부터)"), new[] { "w_hub" }, 1, 4000, 4, 3, 0, 0),   // 09-26 사장님 「전탄 발사도 트리에 · 기본은 안 좋게 · 지금이 최종」
+            N("w_laser_e", "arm", Loc.T("레이저 특화"), Loc.T("태우는 점 +20% · 위력 +15% — 3단계: 태운 자리가 가끔 폭발"), new[] { "w_laser_a" }, 1, 180000, 4, 3, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_vac_e", "arm", Loc.T("진공 청소기 특화"), Loc.T("흡입 원 +20% · 삼킨 것 값 +20%"), new[] { "w_vac_a" }, 1, 180000, 4, 3, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_mine_e", "arm", Loc.T("기뢰 특화"), Loc.T("기뢰 +1개 · 폭발 +15%"), new[] { "w_mine_a" }, 1, 180000, 4, 3, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_rail_e", "arm", Loc.T("레일건 특화"), Loc.T("사거리 +120 — 3단계: 한 줄 더"), new[] { "w_rail_a" }, 1, 180000, 4, 3, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("v_volley", "arm", Loc.T("🚀 전탄 발사"), Loc.T("출동 중 게이지가 차면 Space · 계기판 단추 — 보유한 무기 전부 동시 발사. 단계마다 더 오래 · 더 촘촘히 · 게이지 충전 빨라짐 (무기 2개부터)"), new[] { "w_laser" }, 1, 4000, 4, 3, 0, 0),   // 09-26 사장님 「전탄 발사도 트리에 · 기본은 안 좋게 · 지금이 최종」
             // 🪐 09-27 행성 셋 더 — 맨 뒤에만 (저장 규칙)
             N("p_oort", "route", Loc.T("오르트 구름 항로"), Loc.T("태양계 바깥 얼음 혜성 떼 — 값 ×19683 · 단단하고 느림"), new[] { "p_kui" }, 1, 120000000, 1, 1, 0, 0),
             N("p_helio", "route", Loc.T("태양권 계면 항로"), Loc.T("태양풍이 부딪히는 경계 — 값 ×59049 · 출렁이는 잔해"), new[] { "p_oort" }, 1, 240000000, 1, 1, 0, 0),
@@ -187,11 +186,11 @@ namespace SalvageRun.Orbit.Sim
             N("fm_c", "claw", Loc.T("후속 탄두"), Loc.T("맞은 자리에 작은 늦은 폭발 (단계마다 크고 세게)"), new[] { "fm_b" }, 1, 40000, 1.8, 2, 0, 0),   // 미사일선 · 임시값
             N("fm_x", "claw", Loc.T("✨ 각성 · 포화 발사"), Loc.T("각성 게이지가 차면 강화 미사일 일제 사격 세 번"), new[] { "fm_c" }, 1, 300000, 1.8, 1, 0, 0),   // 미사일선 · 임시값
             // ☄ 11-27 궤도 포격 — 9번째 보조 무기 (원본 gear-era-1124 · d6d33334/abd073b4 · 사장님 「궤도 포격만 살릴래」) · 레일건 뒤에 같은 꼴 · 값은 레일건 줄 규칙(강화 ×2 · 각성 ×10 · 특화 ×6) 임시값 · 맨 뒤에만 (저장 규칙)
-            N("w_orb", "arm", Loc.T("궤도 포격"), Loc.T("공격 시 5% — 조준점에 궤도 포격 · 잠시 뒤 큰 폭발"), new[] { "w_rail" }, 1, 10000000, 1, 1, 0, 0),   // 임시값
-            N("w_orb_u", "arm", Loc.T("궤도 포격 강화"), Loc.T("첫 칸: 확률 ×1.5 · 폭발 범위 +30% / 둘째 칸: 한 발 더 떨어짐"), new[] { "w_orb" }, 1, 20000000, 4, 2, 0, 0),   // 임시값
-            N("w_orb_a", "arm", Loc.T("궤도 포격 각성"), Loc.T("떨어진 자리가 1.5초 동안 세 번 더 터짐"), new[] { "w_orb_u" }, 1, 100000000, 1, 1, 0, 0),   // 임시값
-            N("w_orb_e", "arm", Loc.T("궤도 포격 특화"), Loc.T("범위 +15% · 위력 +15% · 3단계: 둘레에 작은 포격 넷"), new[] { "w_orb_a" }, 1, 60000000, 4, 3, 0, 0),   // 임시값
-            N("w_orb_x", "arm", Loc.T("✦ 궤도 포격 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 범위 ×1.3 (목성 항로 뒤)"), new[] { "w_orb_e" }, 1, 8000000, 1, 1, 0, 0),
+            N("w_orb", "arm", Loc.T("궤도 포격"), Loc.T("공격 시 5% — 조준점에 궤도 포격 · 잠시 뒤 큰 폭발"), new string[0], 1, 5000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_orb_u", "arm", Loc.T("궤도 포격 강화"), Loc.T("첫 칸: 확률 ×1.5 · 폭발 범위 +30% / 둘째 칸: 한 발 더 떨어짐"), new[] { "w_orb" }, 1, 24000, 4, 2, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_orb_a", "arm", Loc.T("궤도 포격 각성"), Loc.T("떨어진 자리가 1.5초 동안 세 번 더 터짐"), new[] { "w_orb_u" }, 1, 300000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_orb_e", "arm", Loc.T("궤도 포격 특화"), Loc.T("범위 +15% · 위력 +15% · 3단계: 둘레에 작은 포격 넷"), new[] { "w_orb_a" }, 1, 180000, 4, 3, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
+            N("w_orb_x", "arm", Loc.T("✦ 궤도 포격 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 범위 ×1.3 (목성 항로 뒤)"), new[] { "w_orb_e" }, 1, 8000000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
             N("c_spin", "claw", Loc.T("예열 포신"), Loc.T("누르고 있으면 점점 빨라짐 · 최대 공격 속도 +30% (2초에 최대) · 떼면 식음"), new[] { "c_spd" }, 2, 400, 1.8, 3, 1, 0),
             N("e_brink", "eco", Loc.T("벼랑 끝"), Loc.T("연료 3초 남으면 잔해 값 ×2 · 단계마다 +1초"), new[] { "e_tip" }, 2, 900, 2.0, 3, 1, 0),
             N("n_seed", "nova", Loc.T("초신성 씨앗"), Loc.T("12초마다 작은 별 · 둘레에서 부서진 잔해를 먹고 커짐 · 6초 뒤 고리 폭발"), new string[0], 1, 400, 2.6, 1, 0, 0),   // 임시값
@@ -200,7 +199,7 @@ namespace SalvageRun.Orbit.Sim
             N("n_blast", "nova", Loc.T("고리 폭발"), Loc.T("폭발 반경 +15% · 피해 +15% (단계마다)"), new[] { "n_rate", "n_feed" }, 4, 1800, 1.6, 4, 2, 0),   // 임시값
             N("n_twin", "nova", Loc.T("◆ 쌍둥이 별"), Loc.T("별이 두 개씩 뜸"), new[] { "n_blast" }, 1, 40000, 1, 1, 3, 0),   // 임시값
         };
-        public const int NodeCount = 130;   // 판 32 · 파동선 전용 칸 네 개 삭제
+        public const int NodeCount = 129;   // 판 33 · 무기고 칸 삭제
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         public static readonly HashSet<string> KeyNodes = new HashSet<string> { "o_mega", "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_rail_a", "w_orb_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_route_claw", "n_twin" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("전격 구체"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격") };
@@ -215,139 +214,138 @@ namespace SalvageRun.Orbit.Sim
         public struct TreeSpot { public string par; public int tile, x, y, dx, dy; }
         public static readonly Dictionary<string, TreeSpot> Layout = new Dictionary<string, TreeSpot>
         {
-            { "c_pow", new TreeSpot { par = "R", tile = 0, x = 0, y = -1, dx = 0, dy = -1 } },
-            { "c_rad", new TreeSpot { par = "c_pow", tile = 3, x = 1, y = -3, dx = 0, dy = -1 } },
-            { "c_spd", new TreeSpot { par = "c_pow", tile = 3, x = -1, y = -3, dx = 0, dy = -1 } },
-            { "c_fuel", new TreeSpot { par = "R", tile = 0, x = -1, y = 0, dx = -1, dy = 0 } },
-            { "c_crit", new TreeSpot { par = "c_spd", tile = 3, x = -2, y = -5, dx = 0, dy = -1 } },
-            { "c_double", new TreeSpot { par = "c_crit", tile = 3, x = -3, y = -7, dx = 0, dy = -1 } },
-            { "c_magnet", new TreeSpot { par = "c_rad", tile = 4, x = 2, y = -6, dx = 0, dy = -1 } },
-            { "c_over", new TreeSpot { par = "c_crit", tile = 5, x = -2, y = -10, dx = 0, dy = 0 } },
-            { "d_n", new TreeSpot { par = "R", tile = 0, x = 1, y = 0, dx = 1, dy = 0 } },
-            { "d_spd", new TreeSpot { par = "d_n", tile = 3, x = 3, y = 1, dx = 1, dy = 0 } },
-            { "d_reach", new TreeSpot { par = "d_n", tile = 5, x = 6, y = 0, dx = 1, dy = 0 } },
-            { "d_mag", new TreeSpot { par = "d_spd", tile = 5, x = 9, y = 2, dx = 1, dy = 0 } },
-            { "d_sig", new TreeSpot { par = "d_spd", tile = 5, x = 8, y = 1, dx = 1, dy = 0 } },
-            { "d_grade", new TreeSpot { par = "d_reach", tile = 5, x = 10, y = -1, dx = 1, dy = 0 } },
-            { "d_fix", new TreeSpot { par = "d_mag", tile = 2, x = 10, y = 3, dx = 1, dy = 0 } },
-            { "d_pair", new TreeSpot { par = "d_sig", tile = 3, x = 11, y = 1, dx = 0, dy = 0 } },
-            { "d_fact", new TreeSpot { par = "d_pair", tile = 1, x = 12, y = 1, dx = 1, dy = 0 } },
-            { "b_n", new TreeSpot { par = "R", tile = 0, x = 0, y = 1, dx = 0, dy = 1 } },
-            { "c_find", new TreeSpot { par = "c_fuel", tile = 5, x = -6, y = 0, dx = -1, dy = 0 } },
-            { "s_speed", new TreeSpot { par = "b_n", tile = 4, x = 0, y = 5, dx = 0, dy = 1 } },
-            { "b_pr", new TreeSpot { par = "b_n", tile = 4, x = 1, y = 4, dx = 1, dy = 0 } },
-            { "b_cap", new TreeSpot { par = "b_pr", tile = 1, x = 1, y = 5, dx = 1, dy = 0 } },
-            { "b_pf", new TreeSpot { par = "b_pr", tile = 5, x = 6, y = 4, dx = 1, dy = 0 } },
-            { "b_br", new TreeSpot { par = "b_cap", tile = 3, x = 3, y = 6, dx = 0, dy = 1 } },
-            { "b_chain", new TreeSpot { par = "b_br", tile = 2, x = 4, y = 7, dx = 1, dy = 0 } },
-            { "b_pack", new TreeSpot { par = "b_chain", tile = 5, x = 8, y = 8, dx = 0, dy = 1 } },
-            { "o_wide", new TreeSpot { par = "c_fuel", tile = 2, x = -2, y = 1, dx = -1, dy = 0 } },
-            { "e_val", new TreeSpot { par = "c_fuel", tile = 1, x = -1, y = 1, dx = 0, dy = 1 } },
-            { "e_vault", new TreeSpot { par = "e_val", tile = 4, x = -2, y = 4, dx = -1, dy = 0 } },
-            { "e_att", new TreeSpot { par = "e_val", tile = 5, x = -2, y = 5, dx = -1, dy = 0 } },
-            { "e_quest", new TreeSpot { par = "e_val", tile = 2, x = -2, y = 2, dx = -1, dy = 0 } },
-            { "e_talk", new TreeSpot { par = "e_vault", tile = 5, x = -7, y = 4, dx = -1, dy = 0 } },
-            { "e_tip", new TreeSpot { par = "e_att", tile = 5, x = -7, y = 5, dx = -1, dy = 0 } },
-            { "e_save", new TreeSpot { par = "e_val", tile = 5, x = -1, y = 6, dx = 0, dy = 1 } },
-            { "e_guard", new TreeSpot { par = "e_talk", tile = 2, x = -9, y = 4, dx = 0, dy = 0 } },
-            { "e_used", new TreeSpot { par = "e_save", tile = 3, x = -2, y = 8, dx = -1, dy = 0 } },
-            { "p_moon", new TreeSpot { par = "c_fuel", tile = 1, x = -1, y = -1, dx = 0, dy = 0 } },
-            { "p_mars", new TreeSpot { par = "p_moon", tile = 1, x = -2, y = -1, dx = 0, dy = 0 } },
-            { "p_jup", new TreeSpot { par = "p_mars", tile = 1, x = -3, y = -1, dx = 0, dy = 0 } },
-            { "p_sat", new TreeSpot { par = "p_jup", tile = 1, x = -4, y = -1, dx = 0, dy = 0 } },
-            { "p_belt", new TreeSpot { par = "p_mars", tile = 1, x = -2, y = -2, dx = 0, dy = 0 } },
-            { "p_ura", new TreeSpot { par = "p_sat", tile = 1, x = -5, y = -1, dx = 0, dy = 0 } },
-            { "p_nep", new TreeSpot { par = "p_ura", tile = 1, x = -6, y = -1, dx = 0, dy = 0 } },
-            { "p_kui", new TreeSpot { par = "p_nep", tile = 1, x = -7, y = -1, dx = 0, dy = 0 } },
-            { "p_oort", new TreeSpot { par = "p_kui", tile = 1, x = -8, y = -1, dx = 0, dy = 0 } },
-            { "p_helio", new TreeSpot { par = "p_oort", tile = 1, x = -9, y = -1, dx = 0, dy = 0 } },
-            { "p_inter", new TreeSpot { par = "p_helio", tile = 1, x = -10, y = -1, dx = 0, dy = 0 } },
-            { "m_claw", new TreeSpot { par = "m_fuel", tile = 1, x = -1, y = -12, dx = 1, dy = 0 } },
-            { "m_crit", new TreeSpot { par = "i_claw", tile = 1, x = -3, y = -12, dx = -1, dy = 0 } },
-            { "m_fuel", new TreeSpot { par = "k_claw", tile = 1, x = -1, y = -11, dx = 1, dy = 0 } },
-            { "m_drone", new TreeSpot { par = "k_drone", tile = 1, x = 14, y = 2, dx = 0, dy = 1 } },
-            { "m_dcount", new TreeSpot { par = "k_drone", tile = 1, x = 14, y = 0, dx = 0, dy = -1 } },
-            { "m_bh", new TreeSpot { par = "k_bh", tile = 1, x = 1, y = 9, dx = 0, dy = 1 } },
-            { "m_val", new TreeSpot { par = "k_eco", tile = 1, x = -5, y = 9, dx = 0, dy = 1 } },
-            { "m_route", new TreeSpot { par = "k_route", tile = 1, x = -4, y = -3, dx = -1, dy = 0 } },
-            { "w_laser_x", new TreeSpot { par = "w_laser_e", tile = 3, x = 9, y = -2, dx = 0, dy = 0 } },
-            { "w_vac_x", new TreeSpot { par = "w_vac_e", tile = 3, x = 10, y = -3, dx = 0, dy = 0 } },
-            { "w_mine_x", new TreeSpot { par = "w_mine_e", tile = 3, x = 10, y = -4, dx = 0, dy = 0 } },
-            { "w_rail_x", new TreeSpot { par = "w_rail_e", tile = 3, x = 10, y = -7, dx = 0, dy = 0 } },
-            { "w_hub", new TreeSpot { par = "d_n", tile = 2, x = 2, y = -1, dx = 0, dy = 0 } },
-            { "v_volley", new TreeSpot { par = "w_hub", tile = 1, x = 3, y = -1, dx = 1, dy = 0 } },
-            { "w_laser", new TreeSpot { par = "w_hub", tile = 1, x = 2, y = -2, dx = 0, dy = 0 } },
-            { "w_laser_u", new TreeSpot { par = "w_laser", tile = 1, x = 3, y = -2, dx = 1, dy = 0 } },
-            { "w_laser_a", new TreeSpot { par = "w_laser_u", tile = 2, x = 5, y = -2, dx = 0, dy = 0 } },
-            { "w_chain", new TreeSpot { par = "w_laser", tile = 1, x = 2, y = -3, dx = 0, dy = 0 } },
-            { "w_chain_u", new TreeSpot { par = "w_chain", tile = 1, x = 2, y = -4, dx = 1, dy = 0 } },
-            { "w_chain_a", new TreeSpot { par = "w_chain_u", tile = 1, x = 2, y = -5, dx = 0, dy = 0 } },
-            { "e_shop", new TreeSpot { par = "e_save", tile = 2, x = -2, y = 7, dx = 0, dy = 0 } },
-            { "k_claw", new TreeSpot { par = "c_over", tile = 1, x = -2, y = -11, dx = 0, dy = 0 } },
-            { "k_drone", new TreeSpot { par = "d_fact", tile = 2, x = 14, y = 1, dx = 0, dy = 0 } },
-            { "k_bh", new TreeSpot { par = "s_speed", tile = 4, x = 0, y = 9, dx = 0, dy = 0 } },
-            { "k_eco", new TreeSpot { par = "e_used", tile = 3, x = -5, y = 8, dx = 0, dy = 0 } },
-            { "k_route", new TreeSpot { par = "p_sat", tile = 1, x = -4, y = -2, dx = 0, dy = 0 } },
-            { "w_slot2", new TreeSpot { par = "w_hub", tile = 1, x = 1, y = -1, dx = 0, dy = 0 } },
-            { "q_debt", new TreeSpot { par = "e_guard", tile = 1, x = -10, y = 4, dx = 0, dy = 0 } },
-            { "q_meteor", new TreeSpot { par = "b_chain", tile = 5, x = 8, y = 6, dx = 0, dy = 0 } },
-            { "q_sling", new TreeSpot { par = "b_pack", tile = 5, x = 9, y = 12, dx = 0, dy = 0 } },
-            { "q_rock", new TreeSpot { par = "p_jup", tile = 1, x = -3, y = -2, dx = 0, dy = 0 } },
-            { "q_gold", new TreeSpot { par = "o_wide", tile = 5, x = -7, y = 1, dx = 0, dy = 0 } },
-            { "o_mega", new TreeSpot { par = "o_wide", tile = 5, x = -6, y = 2, dx = 0, dy = 0 } },   // ◆ 궤도 확장 줄 끝 위
-            { "q_lazy", new TreeSpot { par = "d_fix", tile = 3, x = 13, y = 3, dx = 0, dy = 0 } },
-            { "w_vac", new TreeSpot { par = "w_chain", tile = 1, x = 3, y = -3, dx = 0, dy = 0 } },
-            { "w_vac_u", new TreeSpot { par = "w_vac", tile = 1, x = 4, y = -3, dx = 1, dy = 0 } },
-            { "w_vac_a", new TreeSpot { par = "w_vac_u", tile = 2, x = 6, y = -3, dx = 0, dy = 0 } },
-            { "w_mine", new TreeSpot { par = "w_vac", tile = 1, x = 3, y = -4, dx = 0, dy = 0 } },
-            { "w_mine_u", new TreeSpot { par = "w_mine", tile = 1, x = 4, y = -4, dx = 1, dy = 0 } },
-            { "w_mine_a", new TreeSpot { par = "w_mine_u", tile = 2, x = 6, y = -4, dx = 0, dy = 0 } },
-            { "w_frz", new TreeSpot { par = "w_mine", tile = 1, x = 3, y = -5, dx = 0, dy = 0 } },
-            { "w_frz_u", new TreeSpot { par = "w_frz", tile = 1, x = 4, y = -5, dx = 1, dy = 0 } },
-            { "w_frz_a", new TreeSpot { par = "w_frz_u", tile = 1, x = 5, y = -5, dx = 0, dy = 0 } },
-            { "w_clus", new TreeSpot { par = "w_frz", tile = 1, x = 3, y = -6, dx = 0, dy = 0 } },
-            { "w_clus_u", new TreeSpot { par = "w_clus", tile = 1, x = 4, y = -6, dx = 1, dy = 0 } },
-            { "w_clus_a", new TreeSpot { par = "w_clus_u", tile = 1, x = 5, y = -6, dx = 0, dy = 0 } },
-            { "w_rail", new TreeSpot { par = "w_clus", tile = 1, x = 3, y = -7, dx = 0, dy = 0 } },
-            { "w_rail_u", new TreeSpot { par = "w_rail", tile = 1, x = 4, y = -7, dx = 1, dy = 0 } },
-            { "w_laser_e", new TreeSpot { par = "w_laser_a", tile = 1, x = 6, y = -2, dx = 1, dy = 0 } },
-            { "w_vac_e", new TreeSpot { par = "w_vac_a", tile = 1, x = 7, y = -3, dx = 1, dy = 0 } },
-            { "w_mine_e", new TreeSpot { par = "w_mine_a", tile = 1, x = 7, y = -4, dx = 1, dy = 0 } },
-            { "w_rail_e", new TreeSpot { par = "w_rail_a", tile = 1, x = 7, y = -7, dx = 1, dy = 0 } },
-            { "w_rail_a", new TreeSpot { par = "w_rail_u", tile = 2, x = 6, y = -7, dx = 0, dy = 0 } },
-            { "w_orb", new TreeSpot { par = "w_rail", tile = 1, x = 3, y = -8, dx = 0, dy = 0 } },   // ☄ 11-27 궤도 포격 — 레일건 줄 바로 위 같은 꼴
-            { "w_orb_u", new TreeSpot { par = "w_orb", tile = 1, x = 4, y = -8, dx = 1, dy = 0 } },
-            { "w_orb_a", new TreeSpot { par = "w_orb_u", tile = 2, x = 6, y = -8, dx = 0, dy = 0 } },
-            { "w_orb_e", new TreeSpot { par = "w_orb_a", tile = 1, x = 7, y = -8, dx = 1, dy = 0 } },
-            { "w_orb_x", new TreeSpot { par = "w_orb_e", tile = 3, x = 10, y = -8, dx = 0, dy = 0 } },
-            { "x_claw_arm", new TreeSpot { par = "c_magnet", tile = 3, x = 2, y = -9, dx = 0, dy = 0 } },
-            { "x_arm_drone", new TreeSpot { par = "d_grade", tile = 3, x = 12, y = -2, dx = 0, dy = 0 } },
-            { "x_drone_bh", new TreeSpot { par = "d_fix", tile = 3, x = 12, y = 4, dx = 0, dy = 0 } },
-            { "x_bh_eco", new TreeSpot { par = "e_save", tile = 1, x = -2, y = 6, dx = 0, dy = 0 } },
-            { "x_route_claw", new TreeSpot { par = "c_double", tile = 5, x = -4, y = -11, dx = 0, dy = 0 } },
-            { "i_claw", new TreeSpot { par = "k_claw", tile = 1, x = -2, y = -12, dx = 0, dy = -1 } },
-            { "i_drone", new TreeSpot { par = "k_drone", tile = 1, x = 15, y = 1, dx = 1, dy = 0 } },
-            { "i_bh", new TreeSpot { par = "k_bh", tile = 1, x = 0, y = 10, dx = 0, dy = 1 } },
-            { "i_eco", new TreeSpot { par = "k_eco", tile = 1, x = -6, y = 8, dx = -1, dy = 0 } },
-            { "i_route", new TreeSpot { par = "k_route", tile = 1, x = -5, y = -2, dx = -1, dy = 0 } },
+            { "c_pow", new TreeSpot { par = "R", tile = 0, x = 0, y = -1, dx = 0, dy = 0 } },
+            { "c_rad", new TreeSpot { par = "c_pow", tile = 3, x = -1, y = -1, dx = 0, dy = 0 } },
+            { "c_spd", new TreeSpot { par = "c_pow", tile = 3, x = 0, y = -4, dx = 0, dy = 0 } },
+            { "c_fuel", new TreeSpot { par = "R", tile = 0, x = -1, y = 0, dx = 0, dy = 0 } },
+            { "c_crit", new TreeSpot { par = "c_spd", tile = 3, x = 0, y = -5, dx = 0, dy = 0 } },
+            { "c_double", new TreeSpot { par = "c_crit", tile = 3, x = 1, y = -5, dx = 0, dy = 0 } },
+            { "c_magnet", new TreeSpot { par = "c_rad", tile = 4, x = -2, y = -1, dx = 0, dy = 0 } },
+            { "c_over", new TreeSpot { par = "c_crit", tile = 5, x = 0, y = -6, dx = 0, dy = 0 } },
+            { "d_n", new TreeSpot { par = "R", tile = 0, x = 1, y = 0, dx = 0, dy = 0 } },
+            { "d_spd", new TreeSpot { par = "d_n", tile = 3, x = 1, y = 1, dx = 0, dy = 0 } },
+            { "d_reach", new TreeSpot { par = "d_n", tile = 5, x = 1, y = -1, dx = 0, dy = 0 } },
+            { "d_mag", new TreeSpot { par = "d_spd", tile = 5, x = 1, y = 2, dx = 0, dy = 0 } },
+            { "d_sig", new TreeSpot { par = "d_spd", tile = 5, x = 0, y = 1, dx = 0, dy = 0 } },
+            { "d_grade", new TreeSpot { par = "d_reach", tile = 5, x = 1, y = -2, dx = 0, dy = 0 } },
+            { "d_fix", new TreeSpot { par = "d_mag", tile = 2, x = 2, y = 2, dx = 0, dy = 0 } },
+            { "d_pair", new TreeSpot { par = "d_sig", tile = 3, x = 0, y = 2, dx = 0, dy = 0 } },
+            { "d_fact", new TreeSpot { par = "d_pair", tile = 1, x = 0, y = 3, dx = 0, dy = 0 } },
+            { "b_n", new TreeSpot { par = "R", tile = 0, x = -3, y = 1, dx = 0, dy = 0 } },
+            { "c_find", new TreeSpot { par = "c_fuel", tile = 5, x = -1, y = 1, dx = 0, dy = 0 } },
+            { "s_speed", new TreeSpot { par = "b_n", tile = 4, x = -3, y = 2, dx = 0, dy = 0 } },
+            { "b_pr", new TreeSpot { par = "b_n", tile = 4, x = -4, y = 1, dx = 0, dy = 0 } },
+            { "b_cap", new TreeSpot { par = "b_pr", tile = 1, x = -4, y = 2, dx = 0, dy = 0 } },
+            { "b_pf", new TreeSpot { par = "b_pr", tile = 5, x = -5, y = 1, dx = 0, dy = 0 } },
+            { "b_br", new TreeSpot { par = "b_cap", tile = 3, x = -5, y = 2, dx = 0, dy = 0 } },
+            { "b_chain", new TreeSpot { par = "b_br", tile = 2, x = -5, y = 3, dx = 0, dy = 0 } },
+            { "b_pack", new TreeSpot { par = "b_chain", tile = 5, x = -5, y = 4, dx = 0, dy = 0 } },
+            { "o_wide", new TreeSpot { par = "c_fuel", tile = 2, x = -2, y = 0, dx = 0, dy = 0 } },
+            { "e_val", new TreeSpot { par = "c_fuel", tile = 1, x = -4, y = -1, dx = 0, dy = 0 } },
+            { "e_vault", new TreeSpot { par = "e_val", tile = 4, x = -4, y = 0, dx = 0, dy = 0 } },
+            { "e_att", new TreeSpot { par = "e_val", tile = 5, x = -5, y = -1, dx = 0, dy = 0 } },
+            { "e_quest", new TreeSpot { par = "e_val", tile = 2, x = -3, y = -1, dx = 0, dy = 0 } },
+            { "e_talk", new TreeSpot { par = "e_vault", tile = 5, x = -5, y = 0, dx = 0, dy = 0 } },
+            { "e_tip", new TreeSpot { par = "e_att", tile = 5, x = -6, y = -1, dx = 0, dy = 0 } },
+            { "e_save", new TreeSpot { par = "e_val", tile = 5, x = -4, y = -2, dx = 0, dy = 0 } },
+            { "e_guard", new TreeSpot { par = "e_talk", tile = 2, x = -6, y = 0, dx = 0, dy = 0 } },
+            { "e_used", new TreeSpot { par = "e_save", tile = 3, x = -5, y = -2, dx = 0, dy = 0 } },
+            { "p_moon", new TreeSpot { par = "c_fuel", tile = 1, x = -1, y = -4, dx = 0, dy = 0 } },
+            { "p_mars", new TreeSpot { par = "p_moon", tile = 1, x = -2, y = -4, dx = 0, dy = 0 } },
+            { "p_jup", new TreeSpot { par = "p_mars", tile = 1, x = -3, y = -4, dx = 0, dy = 0 } },
+            { "p_sat", new TreeSpot { par = "p_jup", tile = 1, x = -3, y = -5, dx = 0, dy = 0 } },
+            { "p_belt", new TreeSpot { par = "p_mars", tile = 1, x = -2, y = -5, dx = 0, dy = 0 } },
+            { "p_ura", new TreeSpot { par = "p_sat", tile = 1, x = -4, y = -5, dx = 0, dy = 0 } },
+            { "p_nep", new TreeSpot { par = "p_ura", tile = 1, x = -4, y = -4, dx = 0, dy = 0 } },
+            { "p_kui", new TreeSpot { par = "p_nep", tile = 1, x = -5, y = -4, dx = 0, dy = 0 } },
+            { "p_oort", new TreeSpot { par = "p_kui", tile = 1, x = -5, y = -5, dx = 0, dy = 0 } },
+            { "p_helio", new TreeSpot { par = "p_oort", tile = 1, x = -5, y = -6, dx = 0, dy = 0 } },
+            { "p_inter", new TreeSpot { par = "p_helio", tile = 1, x = -4, y = -6, dx = 0, dy = 0 } },
+            { "m_claw", new TreeSpot { par = "k_claw", tile = 1, x = 1, y = -7, dx = 0, dy = 0 } },
+            { "m_crit", new TreeSpot { par = "k_claw", tile = 1, x = 0, y = -8, dx = 0, dy = 0 } },
+            { "m_fuel", new TreeSpot { par = "k_claw", tile = 1, x = -1, y = -8, dx = 0, dy = 0 } },
+            { "m_drone", new TreeSpot { par = "k_drone", tile = 1, x = -1, y = 4, dx = 0, dy = 0 } },
+            { "m_dcount", new TreeSpot { par = "k_drone", tile = 1, x = 0, y = 5, dx = 0, dy = 0 } },
+            { "m_bh", new TreeSpot { par = "k_bh", tile = 1, x = -2, y = 3, dx = 0, dy = 0 } },
+            { "m_val", new TreeSpot { par = "k_eco", tile = 1, x = -7, y = -2, dx = 0, dy = 0 } },
+            { "m_route", new TreeSpot { par = "k_route", tile = 1, x = -2, y = -6, dx = 0, dy = 0 } },
+            { "w_laser_x", new TreeSpot { par = "w_laser_e", tile = 3, x = 3, y = -4, dx = 0, dy = 0 } },
+            { "w_vac_x", new TreeSpot { par = "w_vac_e", tile = 3, x = 5, y = -4, dx = 0, dy = 0 } },
+            { "w_mine_x", new TreeSpot { par = "w_mine_e", tile = 3, x = 6, y = -4, dx = 0, dy = 0 } },
+            { "w_rail_x", new TreeSpot { par = "w_rail_e", tile = 3, x = 9, y = -4, dx = 0, dy = 0 } },
+            { "v_volley", new TreeSpot { par = "w_laser", tile = 1, x = 2, y = 1, dx = 0, dy = 0 } },
+            { "w_laser", new TreeSpot { par = "d_n", tile = 2, x = 2, y = 0, dx = 0, dy = 0 } },
+            { "w_laser_u", new TreeSpot { par = "w_laser", tile = 1, x = 3, y = -1, dx = 0, dy = 0 } },
+            { "w_laser_a", new TreeSpot { par = "w_laser_u", tile = 2, x = 3, y = -2, dx = 0, dy = 0 } },
+            { "w_chain", new TreeSpot { par = "w_laser", tile = 1, x = 4, y = 0, dx = 0, dy = 0 } },
+            { "w_chain_u", new TreeSpot { par = "w_chain", tile = 1, x = 4, y = -1, dx = 0, dy = 0 } },
+            { "w_chain_a", new TreeSpot { par = "w_chain_u", tile = 1, x = 4, y = -2, dx = 0, dy = 0 } },
+            { "e_shop", new TreeSpot { par = "e_save", tile = 2, x = -4, y = -3, dx = 0, dy = 0 } },
+            { "k_claw", new TreeSpot { par = "c_over", tile = 1, x = 0, y = -7, dx = 0, dy = 0 } },
+            { "k_drone", new TreeSpot { par = "d_fact", tile = 2, x = 0, y = 4, dx = 0, dy = 0 } },
+            { "k_bh", new TreeSpot { par = "s_speed", tile = 4, x = -2, y = 2, dx = 0, dy = 0 } },
+            { "k_eco", new TreeSpot { par = "e_used", tile = 3, x = -6, y = -2, dx = 0, dy = 0 } },
+            { "k_route", new TreeSpot { par = "p_sat", tile = 1, x = -3, y = -6, dx = 0, dy = 0 } },
+            { "w_slot2", new TreeSpot { par = "w_laser", tile = 1, x = 2, y = -1, dx = 0, dy = 0 } },
+            { "q_debt", new TreeSpot { par = "e_guard", tile = 1, x = -7, y = 0, dx = 0, dy = 0 } },
+            { "q_meteor", new TreeSpot { par = "b_chain", tile = 5, x = -4, y = 3, dx = 0, dy = 0 } },
+            { "q_sling", new TreeSpot { par = "b_pack", tile = 5, x = -4, y = 4, dx = 0, dy = 0 } },
+            { "q_rock", new TreeSpot { par = "p_jup", tile = 1, x = -3, y = -3, dx = 0, dy = 0 } },
+            { "q_gold", new TreeSpot { par = "o_wide", tile = 5, x = -3, y = 0, dx = 0, dy = 0 } },
+            { "o_mega", new TreeSpot { par = "o_wide", tile = 5, x = -2, y = 1, dx = 0, dy = 0 } },   // ◆ 궤도 확장 줄 끝 위
+            { "q_lazy", new TreeSpot { par = "d_fix", tile = 3, x = 3, y = 2, dx = 0, dy = 0 } },
+            { "w_vac", new TreeSpot { par = "w_chain", tile = 1, x = 5, y = 0, dx = 0, dy = 0 } },
+            { "w_vac_u", new TreeSpot { par = "w_vac", tile = 1, x = 5, y = -1, dx = 0, dy = 0 } },
+            { "w_vac_a", new TreeSpot { par = "w_vac_u", tile = 2, x = 5, y = -2, dx = 0, dy = 0 } },
+            { "w_mine", new TreeSpot { par = "w_vac", tile = 1, x = 6, y = 0, dx = 0, dy = 0 } },
+            { "w_mine_u", new TreeSpot { par = "w_mine", tile = 1, x = 6, y = -1, dx = 0, dy = 0 } },
+            { "w_mine_a", new TreeSpot { par = "w_mine_u", tile = 2, x = 6, y = -2, dx = 0, dy = 0 } },
+            { "w_frz", new TreeSpot { par = "w_mine", tile = 1, x = 7, y = 0, dx = 0, dy = 0 } },
+            { "w_frz_u", new TreeSpot { par = "w_frz", tile = 1, x = 7, y = -1, dx = 0, dy = 0 } },
+            { "w_frz_a", new TreeSpot { par = "w_frz_u", tile = 1, x = 7, y = -2, dx = 0, dy = 0 } },
+            { "w_clus", new TreeSpot { par = "w_frz", tile = 1, x = 8, y = 0, dx = 0, dy = 0 } },
+            { "w_clus_u", new TreeSpot { par = "w_clus", tile = 1, x = 8, y = -1, dx = 0, dy = 0 } },
+            { "w_clus_a", new TreeSpot { par = "w_clus_u", tile = 1, x = 8, y = -2, dx = 0, dy = 0 } },
+            { "w_rail", new TreeSpot { par = "w_clus", tile = 1, x = 9, y = 0, dx = 0, dy = 0 } },
+            { "w_rail_u", new TreeSpot { par = "w_rail", tile = 1, x = 9, y = -1, dx = 0, dy = 0 } },
+            { "w_laser_e", new TreeSpot { par = "w_laser_a", tile = 1, x = 3, y = -3, dx = 0, dy = 0 } },
+            { "w_vac_e", new TreeSpot { par = "w_vac_a", tile = 1, x = 5, y = -3, dx = 0, dy = 0 } },
+            { "w_mine_e", new TreeSpot { par = "w_mine_a", tile = 1, x = 6, y = -3, dx = 0, dy = 0 } },
+            { "w_rail_e", new TreeSpot { par = "w_rail_a", tile = 1, x = 9, y = -3, dx = 0, dy = 0 } },
+            { "w_rail_a", new TreeSpot { par = "w_rail_u", tile = 2, x = 9, y = -2, dx = 0, dy = 0 } },
+            { "w_orb", new TreeSpot { par = "w_rail", tile = 1, x = 10, y = 0, dx = 0, dy = 0 } },   // ☄ 11-27 궤도 포격 — 레일건 줄 바로 위 같은 꼴
+            { "w_orb_u", new TreeSpot { par = "w_orb", tile = 1, x = 10, y = -1, dx = 0, dy = 0 } },
+            { "w_orb_a", new TreeSpot { par = "w_orb_u", tile = 2, x = 10, y = -2, dx = 0, dy = 0 } },
+            { "w_orb_e", new TreeSpot { par = "w_orb_a", tile = 1, x = 10, y = -3, dx = 0, dy = 0 } },
+            { "w_orb_x", new TreeSpot { par = "w_orb_e", tile = 3, x = 10, y = -4, dx = 0, dy = 0 } },
+            { "x_claw_arm", new TreeSpot { par = "c_magnet", tile = 3, x = -2, y = -2, dx = 0, dy = 0 } },
+            { "x_arm_drone", new TreeSpot { par = "d_grade", tile = 3, x = 2, y = -2, dx = 0, dy = 0 } },
+            { "x_drone_bh", new TreeSpot { par = "d_fix", tile = 3, x = 2, y = 3, dx = 0, dy = 0 } },
+            { "x_bh_eco", new TreeSpot { par = "e_save", tile = 1, x = -3, y = -2, dx = 0, dy = 0 } },
+            { "x_route_claw", new TreeSpot { par = "c_double", tile = 5, x = 1, y = -6, dx = 0, dy = 0 } },
+            { "i_claw", new TreeSpot { par = "k_claw", tile = 1, x = -1, y = -7, dx = 0, dy = 0 } },
+            { "i_drone", new TreeSpot { par = "k_drone", tile = 1, x = 1, y = 4, dx = 0, dy = 0 } },
+            { "i_bh", new TreeSpot { par = "k_bh", tile = 1, x = -1, y = 2, dx = 0, dy = 0 } },
+            { "i_eco", new TreeSpot { par = "k_eco", tile = 1, x = -6, y = -3, dx = 0, dy = 0 } },
+            { "i_route", new TreeSpot { par = "k_route", tile = 1, x = -3, y = -7, dx = 0, dy = 0 } },
             // 🔫 11-25 배 전용 칸 — 빔 위력 줄 위 빈 자리(가운데 위 3×3)에 감아 올림 · 배마다 같은 자리 (한 번에 한 배 것만 보임 · 원본은 주포 특화 칩 아래)
-            { "fh_a", new TreeSpot { par = "c_pow", tile = 5, x = 0, y = -6, dx = 0, dy = -1 } },
-            { "fh_b", new TreeSpot { par = "fh_a", tile = 3, x = -1, y = -8, dx = 0, dy = -1 } },
-            { "fh_c", new TreeSpot { par = "fh_b", tile = 3, x = 0, y = -10, dx = 1, dy = 0 } },
-            { "fh_x", new TreeSpot { par = "fh_c", tile = 2, x = 1, y = -9, dx = 0, dy = 0 } },
-            { "fm_a", new TreeSpot { par = "c_pow", tile = 5, x = 0, y = -6, dx = 0, dy = -1 } },
-            { "fm_b", new TreeSpot { par = "fm_a", tile = 3, x = -1, y = -8, dx = 0, dy = -1 } },
-            { "fm_c", new TreeSpot { par = "fm_b", tile = 3, x = 0, y = -10, dx = 1, dy = 0 } },
-            { "fm_x", new TreeSpot { par = "fm_c", tile = 2, x = 1, y = -9, dx = 0, dy = 0 } },
-            { "c_spin", new TreeSpot { par = "c_spd", tile = 2, x = -2, y = -4, dx = -1, dy = 0 } },
-            { "e_brink", new TreeSpot { par = "e_tip", tile = 3, x = -9, y = 6, dx = -1, dy = 0 } },
-            { "n_seed", new TreeSpot { par = "R", tile = 0, x = 1, y = 1, dx = 0, dy = 0 } },
-            { "n_rate", new TreeSpot { par = "n_seed", tile = 1, x = 1, y = 2, dx = 1, dy = 0 } },
-            { "n_feed", new TreeSpot { par = "n_rate", tile = 1, x = 1, y = 3, dx = 1, dy = 0 } },
-            { "n_blast", new TreeSpot { par = "n_rate", tile = 4, x = 5, y = 2, dx = 1, dy = 0 } },
-            { "n_twin", new TreeSpot { par = "n_blast", tile = 4, x = 8, y = 3, dx = 0, dy = 0 } },
+            { "fh_a", new TreeSpot { par = "c_pow", tile = 5, x = 2, y = -3, dx = 0, dy = 0 } },
+            { "fh_b", new TreeSpot { par = "fh_a", tile = 3, x = 2, y = -4, dx = 0, dy = 0 } },
+            { "fh_c", new TreeSpot { par = "fh_b", tile = 3, x = 2, y = -5, dx = 0, dy = 0 } },
+            { "fh_x", new TreeSpot { par = "fh_c", tile = 2, x = 2, y = -6, dx = 0, dy = 0 } },
+            { "fm_a", new TreeSpot { par = "c_pow", tile = 5, x = 0, y = -2, dx = 0, dy = 0 } },
+            { "fm_b", new TreeSpot { par = "fm_a", tile = 3, x = -1, y = -2, dx = 0, dy = 0 } },
+            { "fm_c", new TreeSpot { par = "fm_b", tile = 3, x = -1, y = -3, dx = 0, dy = 0 } },
+            { "fm_x", new TreeSpot { par = "fm_c", tile = 2, x = 0, y = -3, dx = 0, dy = 0 } },
+            { "c_spin", new TreeSpot { par = "c_spd", tile = 2, x = 1, y = -4, dx = 0, dy = 0 } },
+            { "e_brink", new TreeSpot { par = "e_tip", tile = 3, x = -7, y = -1, dx = 0, dy = 0 } },
+            { "n_seed", new TreeSpot { par = "R", tile = 0, x = 3, y = 1, dx = 0, dy = 0 } },
+            { "n_rate", new TreeSpot { par = "n_seed", tile = 1, x = 4, y = 1, dx = 0, dy = 0 } },
+            { "n_feed", new TreeSpot { par = "n_rate", tile = 1, x = 4, y = 2, dx = 0, dy = 0 } },
+            { "n_blast", new TreeSpot { par = "n_rate", tile = 4, x = 5, y = 1, dx = 0, dy = 0 } },
+            { "n_twin", new TreeSpot { par = "n_blast", tile = 4, x = 5, y = 2, dx = 0, dy = 0 } },
         };
-        public static readonly string[] IconOrder = { "c_pow", "c_rad", "c_spd", "c_fuel", "c_crit", "c_double", "c_magnet", "c_over", "o_wide", "c_find", "d_n", "d_spd", "d_reach", "d_mag", "d_sig", "d_grade", "d_fix", "d_pair", "d_fact", "b_n", "s_speed", "b_pr", "b_cap", "b_pf", "b_br", "b_chain", "b_pack", "e_val", "e_vault", "e_att", "e_quest", "e_talk", "e_tip", "e_save", "e_guard", "e_used", "R", "a_open", "a_auto", "a_read", "a_ins", "a_big", "p_moon", "p_mars", "p_jup", "p_sat", "w_hub", "w_laser", "w_laser_u", "w_laser_a", "w_chain", "w_chain_u", "w_chain_a", "e_shop", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "q_insider", "q_rage", "q_front", "q_debt", "q_meteor", "q_sling", "q_tour", "q_rock", "q_gold", "q_lazy", "w_vac", "w_vac_u", "w_vac_a", "w_mine", "w_mine_u", "w_mine_a", "w_frz", "w_frz_u", "w_frz_a", "w_clus", "w_clus_u", "w_clus_a", "unused_form_a0", "unused_form_a", "unused_form_b", "w_rail", "w_rail_u", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw", "i_claw", "i_drone", "i_bh", "i_eco", "i_route", "p_belt", "p_ura", "p_nep", "p_kui", "w_laser_e", "w_chain_u", "w_vac_e", "w_mine_e", "w_frz_u", "w_clus_u", "unused_form_c", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack", "m_claw", "m_crit", "m_fuel", "m_drone", "m_dcount", "m_bh", "m_val", "m_route", "w_laser_x", "w_chain_a", "w_vac_x", "w_mine_x", "w_frz_a", "w_clus_a", "unused_form_x", "w_rail_x", "v_volley", "l_wild", "l_again", "b_tank", "b_det", "e_convoy", "s_tanker", "c_spin", "c_breath", "s_recycle", "e_brink", "e_bounty", "b_manual", "b_ignite", "f_perma", "d_escort" };   // 11-25 tree_icons 칸 순서 그대로 (10-20 시트 f50789e7) · 없어진 칸 이름도 자리로 남김 (빼면 뒤 아이콘이 밀린다)
+        public static readonly string[] IconOrder = { "c_pow", "c_rad", "c_spd", "c_fuel", "c_crit", "c_double", "c_magnet", "c_over", "o_wide", "c_find", "d_n", "d_spd", "d_reach", "d_mag", "d_sig", "d_grade", "d_fix", "d_pair", "d_fact", "b_n", "s_speed", "b_pr", "b_cap", "b_pf", "b_br", "b_chain", "b_pack", "e_val", "e_vault", "e_att", "e_quest", "e_talk", "e_tip", "e_save", "e_guard", "e_used", "R", "a_open", "a_auto", "a_read", "a_ins", "a_big", "p_moon", "p_mars", "p_jup", "p_sat", "w_laser", "w_laser_u", "w_laser_a", "w_chain", "w_chain_u", "w_chain_a", "e_shop", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "q_insider", "q_rage", "q_front", "q_debt", "q_meteor", "q_sling", "q_tour", "q_rock", "q_gold", "q_lazy", "w_vac", "w_vac_u", "w_vac_a", "w_mine", "w_mine_u", "w_mine_a", "w_frz", "w_frz_u", "w_frz_a", "w_clus", "w_clus_u", "w_clus_a", "unused_form_a0", "unused_form_a", "unused_form_b", "w_rail", "w_rail_u", "w_rail_a", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_bh_eco", "x_eco_route", "x_route_claw", "i_claw", "i_drone", "i_bh", "i_eco", "i_route", "p_belt", "p_ura", "p_nep", "p_kui", "w_laser_e", "w_chain_u", "w_vac_e", "w_mine_e", "w_frz_u", "w_clus_u", "unused_form_c", "w_rail_e", "l_more", "l_luck", "l_free", "l_jack", "m_claw", "m_crit", "m_fuel", "m_drone", "m_dcount", "m_bh", "m_val", "m_route", "w_laser_x", "w_chain_a", "w_vac_x", "w_mine_x", "w_frz_a", "w_clus_a", "unused_form_x", "w_rail_x", "v_volley", "l_wild", "l_again", "b_tank", "b_det", "e_convoy", "s_tanker", "c_spin", "c_breath", "s_recycle", "e_brink", "e_bounty", "b_manual", "b_ignite", "f_perma", "d_escort" };   // 11-25 tree_icons 칸 순서 그대로 (10-20 시트 f50789e7) · 없어진 칸 이름도 자리로 남김 (빼면 뒤 아이콘이 밀린다)
         public static string VisBranch(string id) => id.StartsWith("w_") ? "arm" : id.StartsWith("x_") ? "cross" : id == "c_fuel" || id == "o_wide" || id == "o_mega" || id == "c_find" ? "hull" : id == "s_speed" ? "bh" : Nodes[NodeIx[id]].branch;
 
         static Node N(string id, string br, string name, string desc, string[] par, int seg, double first, double mult, int max, int depth, int lane)

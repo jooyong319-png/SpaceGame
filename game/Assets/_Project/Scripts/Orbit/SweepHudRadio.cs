@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit
             if (radioT <= 0 || radioLine == null) return;
             if (flow != 2) { radioT = 0; return; }
             if (sim.M.careerOpen) return;   // 파산 무전이 격납고를 덮지 않게 — 격납고를 닫고 새 조종실에서 (10-21)
-            radioT -= Time.unscaledDeltaTime;
+            radioT -= UiDt;
             float age = 7f - radioT, a = Mathf.Clamp01(age / 0.25f) * Mathf.Clamp01(radioT / 0.5f);
             if (radioTex == null) radioTex = Resources.Load<Texture2D>("news/yoon");
             var r = new Rect(ox + 250, 80, 460, 84);   // 창 위쪽 가운데 — 홀로그램 · 파산 단추를 안 가린다

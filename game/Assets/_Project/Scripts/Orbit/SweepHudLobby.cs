@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit
 
         void Lobby()
         {
-            float dt = Time.unscaledDeltaTime; lobbyT += dt;
+            float dt = UiDt; lobbyT += dt;
             bool en0 = GUI.enabled; GUI.enabled = en0 && !wipeAsk;
             float a = Mathf.Clamp01(lobbyT / 0.6f);
             // 왼쪽 어두운 판 — 오른쪽으로 갈수록 옅게
@@ -61,7 +61,6 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(x, RefH - 34, 500, 18), "<size=11><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다 · Space = 이어하기</color></size>"), label);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서 (09-29)
             GUI.enabled = en0;
             GUI.color = Color.white;
-            if (wipeAsk) WipeConfirm();
         }
 
         // ⚠️ 새로 시작 확인 창 — 무엇이 지워지는지 보여 주고 고르게 한다

@@ -436,7 +436,7 @@ namespace SalvageRun.Orbit.Sim
             if (n >= 50) Record("pack50", Loc.T("중력 폭탄 하나에 잔해 ") + n + Loc.T("개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」"), Loc.T("민간 청소선이 중력 폭탄 하나로 잔해 ") + n + Loc.T("개를 한데 모아 터뜨렸다."));
             if (n >= 100) Record("pack100", Loc.T("잔해 ") + n + Loc.T("개를 한 점에 — 「작은 블랙홀을 봤다」"), Loc.T("지상 관측소에서도 한 점으로 빨려 드는 빛이 보였다고 한다."));
             double mult = 1 + n * PackK;
-            dmgCat = 11;
+            dmgCat = HoleCat;
             foreach (var d in r.packed)
             {
                 d.x = r.hx + Rnd(-8, 8); d.y = r.hy + Rnd(-8, 8); d.dead = false;
@@ -446,7 +446,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_sling") > 0 && n >= 3) Sling(r.hx, r.hy, Math.Min(12, 3 + n / 4));
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);
-            dmgCat = 11; bhBlast = true; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK, false); bhBlast = false; dmgCat = -1;
+            dmgCat = HoleCat; bhBlast = true; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK, false); bhBlast = false; dmgCat = -1;
             if (Lv("k_bh") > 0 && !r.bhRepeat && r.fuel > 0) { r.bhRepeat = true; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
             else r.bhRepeat = false;
             // 모이다 만 것들은 궤도로 돌아간다

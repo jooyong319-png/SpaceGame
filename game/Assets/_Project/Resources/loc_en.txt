@@ -309,7 +309,6 @@
 ✦ 냉동 빔 3단계	✦ Freeze Beam Tier 3
 ✦ 분열탄 3단계	✦ Cluster Bomb Tier 3
 ✦ 레일건 3단계	✦ Railgun Tier 3
-무기고	Arsenal
 처음부터 열림 — 여기서 뻗은 무기를 구매하면 공격 시 확률로 함께 발동	Open from the start — weapons bought from here have a chance to fire along with your shots
 레이저	Laser
 공격 시 12% — 조준점을 0.7초 동안 태움	12% on attack — burns the aim point for 0.7s
@@ -391,9 +390,11 @@
 레일건 각성	Railgun Awakening
 띠 끝에서 튕겨 한 번 더 발사	Bounces off the end and fires once more
 ◆ 교차: 사격 통제	◆ Cross: Fire Control
-모든 무기 치명 +10% · 치명타는 ×4 (청소선 × 무기고)	All weapons crit +10% · crits deal ×4 (Sweeper × Arsenal)
+모든 무기 치명 +10% · 치명타는 ×4 (청소선 × 보조 무기)	All weapons crit +10% · crits deal ×4 (Sweeper × Auxiliary weapons)
 ◆ 교차: 드론 사수	◆ Cross: Drone Gunner
-드론 공격으로도 블랙홀 · 내부자 거래 발동 · 드론 피해 ×2 (무기고 × 드론)	Drone shots also open black holes and trigger insider trading · drone damage ×2 (Arsenal × Drones)
+드론 공격으로도 블랙홀 발동 · 드론 피해 ×2 (보조 무기 × 드론)	Drone shots also trigger black holes · drone damage ×2 (Auxiliary weapons × Drones)
+구매 · 청소선	Purchased · Sweeper
+궤도 청소부 · 영업 시작	Orbit Sweeper · Open for Business
 ◆ 교차: 블랙홀 견인	◆ Cross: Black Hole Tow
 블랙홀이 열려 있는 동안 드론 속도 2배 (드론 × 블랙홀)	Drones are twice as fast while a black hole is open (Drones × Black Hole)
 ◆ 교차: 파산 보험	◆ Cross: Bankruptcy Insurance
@@ -1274,9 +1275,9 @@ yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 
 <size=15>구매 · 신용 	<size=15>Buy · credit 
 <size=13><color=#5a6475>신용 	<size=13><color=#5a6475>Needs credit 
  필요 (지금 	 (you have 
-<size=10><color=#5a6475>트리의 빔 칸 셋은 배의 무기에 맞게 바뀐다.\n무기고의 보조 무기는 어느 배든 그대로.	<size=10><color=#5a6475>The tree's three beam nodes change to fit the ship's weapon.\nArsenal side weapons stay the same on any ship.
-\n<color=#8fd8ff>무기고 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 서리 포도 강화.</color>	\n<color=#8fd8ff>The Arsenal freeze beam line (upgrade · awakening · mastery · tier 3) also powers this ship's frost cannon.</color>
-\n<color=#ffa040>무기고 분열탄 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 포탄도 강화.</color>	\n<color=#ffa040>The Arsenal cluster bomb line (upgrade · awakening · mastery · tier 3) also powers this ship's shells.</color>
+<size=10><color=#5a6475>트리의 빔 칸 셋은 배의 무기에 맞게 바뀐다.\n보조 무기는 어느 배든 그대로.	<size=10><color=#5a6475>The tree's three beam nodes change to fit the ship's weapon.\nAuxiliary weapons stay the same on any ship.
+\n<color=#8fd8ff>보조 무기 냉동 빔 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 서리 포도 강화.</color>	\n<color=#8fd8ff>The auxiliary weapon freeze beam line (upgrade · awakening · mastery · tier 3) also powers this ship's frost cannon.</color>
+\n<color=#ffa040>보조 무기 분열탄 줄(강화 · 각성 · 특화 · 3단계)이 이 배의 포탄도 강화.</color>	\n<color=#ffa040>The auxiliary weapon cluster bomb line (upgrade · awakening · mastery · tier 3) also powers this ship's shells.</color>
 <size=11><color=#8d99b8>회사가 바뀌어도 유지 · 단계마다 값 상승 · 언제든 전액 환불 후 다시 구성 가능</color></size>	<size=11><color=#8d99b8>Kept across companies · price rises per level · refund everything anytime to rebuild</color></size>
 <size=11><color=#6fe3a0>최대</color></size>	<size=11><color=#6fe3a0>MAX</color></size>
 >신용 	>Credit 

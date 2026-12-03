@@ -85,7 +85,7 @@ namespace SalvageRun.Orbit
                 int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
                 if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f)); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
                 if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); }
-                chainPopT -= Time.unscaledDeltaTime;
+                chainPopT -= UiDt;
                 var cg = new Rect(vw - 150, 38, 138, 50);
                 GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.85f * Mathf.Min(1, (float)R.chainT * 3)); GUI.DrawTexture(cg, white);
                 Frame(cg, new Color(1f, 0.76f, 0.35f, (0.25f + 0.5f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
@@ -99,7 +99,7 @@ namespace SalvageRun.Orbit
             if (game.kessText != null) { Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 30 : 36, new Color(1f, 0.6f, 0.3f)); game.kessText = null; }   // 케슬러 단계도 같은 통로 (정돈 6)
             if (cBigT > 0 && !R.over)
             {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
-                cBigT -= Time.unscaledDeltaTime;
+                cBigT -= UiDt;
                 chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(cBigC.r, cBigC.g, cBigC.b, Mathf.Min(1, cBigT * 2.5f));
                 Lbl(new Rect(vw / 2 - 300, 74, 600, 56), cBigTxt, chainSt);
             }
@@ -308,7 +308,7 @@ namespace SalvageRun.Orbit
                 int pr = sim.ContractProgress(R); bool ok = pr >= c.Value.target;
                 if (R != cardRun) { cardRun = R; cardOk = false; }
                 if (ok && !cardOk) { cardOk = true; cardFlash = 1.6f; OrbitSfx.Play("buy", 0.9f); OrbitSfx.Play("coin", 0.6f); }
-                cardFlash = Mathf.Max(0, cardFlash - Time.deltaTime);
+                cardFlash = Mathf.Max(0, cardFlash - UiDt);
                 float big2 = Mathf.Clamp01(1 - ((float)R.t - 3f) / 0.6f);                     // 출발 3초는 크게
                 var cr = new Rect(12, 44, 262 + 60 * big2, 44 + 6 * big2);
                 GUI.color = ok ? new Color(0.06f, 0.16f, 0.1f, 0.92f) : new Color(0.05f, 0.06f, 0.09f, 0.88f); GUI.DrawTexture(cr, white);

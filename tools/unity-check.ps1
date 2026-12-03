@@ -6,6 +6,7 @@
 # 사용법:  powershell -ExecutionPolicy Bypass -File tools\unity-check.ps1
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "unity-compile-result.ps1")
 
 $Editor  = "C:\Program Files\Unity\Hub\Editor\6000.3.22f1\Editor\Unity.exe"
 $Project = Split-Path -Parent $PSScriptRoot
@@ -55,39 +56,40 @@ $sw = [System.Diagnostics.Stopwatch]::StartNew()
 #
 #    그래서 `unity-test.ps1`과 같은 방식으로 **유니티가 뜨는 것을 확인하고,
 #    사라질 때까지** 기다린다.
-$proc = Start-Process -FilePath $Editor -PassThru -NoNewWindow -ArgumentList @(
+$proc = Start-Process -FilePath $Editor -PassThru -WindowStyle Hidden -ArgumentList @(
     "-batchmode", "-quit", "-nographics",
-    "-projectPath", $GameDir,
-    "-logFile", $Log
+    "-projectPath", ('"' + $GameDir + '"'),
+    "-logFile", ('"' + $Log + '"')
 )
+$processHandle = $proc.Handle
 
 $appeared = $false
 for ($i = 0; $i -lt 60; $i++) {
     if (Get-Process Unity -ErrorAction SilentlyContinue) { $appeared = $true; break }
+    if ($proc.HasExited) { break }
     Start-Sleep -Seconds 1
 }
 if (-not $appeared) { Write-Host "[!] 유니티가 뜨지 않았다" }
 while (Get-Process Unity -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }
 
 $sw.Stop()
-$exitCode = if ($proc.HasExited) { $proc.ExitCode } else { "?" }
-Write-Host "[*] 종료 코드 $exitCode · $([math]::Round($sw.Elapsed.TotalSeconds,1))초"
+$proc.Refresh()
+$exitCode = if ($proc.HasExited) { $proc.ExitCode } else { $null }
+Write-Host "[*] 종료 코드 $(if ($null -eq $exitCode) { '확인 불가' } else { $exitCode }) · $([math]::Round($sw.Elapsed.TotalSeconds,1))초"
 
 if (-not (Test-Path $Log)) { Write-Host "[X] 로그가 없다"; return 1 }
 
-# 컴파일 에러만 추려낸다
-$errors = Select-String -Path $Log -Pattern "error CS\d+" -AllMatches |
-          ForEach-Object { $_.Line.Trim() } | Select-Object -Unique
-
-if ($errors.Count -gt 0) {
+$result = Get-UnityCompileResult -LogPath $Log -ProcessExitCode $exitCode
+if (-not $result.Success) {
     Write-Host ""
-    Write-Host "===== 컴파일 에러 $($errors.Count)건 ====="
-    $errors | ForEach-Object { Write-Host $_ }
+    Write-Host "===== 컴파일 확인 실패 ====="
+    Write-Host "[X] $($result.Reason)"
+    $result.Errors | ForEach-Object { Write-Host $_ }
+    Write-Host "전체 로그: $Log"
     return 1
 }
 
-$warns = Select-String -Path $Log -Pattern "warning CS\d+" -AllMatches |
-         ForEach-Object { $_.Line.Trim() } | Select-Object -Unique
+$warns = $result.Warnings
 
 Write-Host ""
 Write-Host "===== 컴파일 통과 ====="

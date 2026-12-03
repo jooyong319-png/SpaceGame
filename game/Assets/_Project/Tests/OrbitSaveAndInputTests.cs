@@ -1,0 +1,115 @@
+using System;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using SalvageRun.Orbit;
+using SalvageRun.Orbit.Sim;
+
+namespace SalvageRun.Tests
+{
+    public class OrbitSaveAndInputTests
+    {
+        const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+
+        static bool Load(string state, string meta, out SweepSim sim)
+        {
+            object[] args = { state, meta, null };
+            bool ok = (bool)typeof(SweepGame).GetMethod("TryLoad", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, args);
+            sim = (SweepSim)args[2]; return ok;
+        }
+
+        [Test]
+        public void SavePairRoundTripsAndRejectsIncompleteOrCorruptProgress()
+        {
+            var state = new SweepState { cash = 1234 };
+            var meta = new SweepMeta { credit = 56, shipVer = 32 };
+            string js = JsonUtility.ToJson(state), jm = JsonUtility.ToJson(meta);
+            Assert.That(Load(js, jm, out var restored), Is.True);
+            Assert.That(restored.S.cash, Is.EqualTo(1234));
+            Assert.That(restored.M.credit, Is.EqualTo(56));
+            Assert.That(Load(js, "", out _), Is.False);
+            Assert.That(Load("", jm, out _), Is.False);
+            Assert.That(Load("{}", jm, out _), Is.False);
+            Assert.That(Load(js, "{}", out _), Is.False);
+            Assert.That(Load(js, "{\"company\":1}", out _), Is.False);
+            Assert.That(Load(js, "{\"company\":1,\"news\":[],\"flags\":[]}", out _), Is.False);
+            Assert.That(Load(js, "{\"company\":1,\"news\":[],\"history\":[]}", out _), Is.False);
+            Assert.That(Load(js, "{\"company\":1,\"flags\":[],\"history\":[]}", out _), Is.False);
+            state.cash = -1;
+            Assert.That(Load(JsonUtility.ToJson(state), jm, out _), Is.False);
+            state.cash = 1234; state.version = 999;
+            Assert.That(Load(JsonUtility.ToJson(state), jm, out _), Is.False);
+            Assert.That(Load("", "", out _), Is.True);
+        }
+
+        [TestCase("settingsOpen")]
+        [TestCase("loanOpen")]
+        [TestCase("newsOpen")]
+        [TestCase("buyAsk")]
+        [TestCase("wipeAsk")]
+        public void ModalBlocksLaunchAndRoomKeys(string modal)
+        {
+            var go = new GameObject("Orbit modal test"); go.SetActive(false);
+            Keyboard keyboard = null;
+            bool oldCast = SweepHud.CastReq, oldVolley = SweepHud.VolleyReq;
+            try
+            {
+                var game = go.AddComponent<SweepGame>(); game.sim = new SweepSim(null, null, 19);
+                game.sim.M.flags.Add("dlg:news");
+                var hud = go.AddComponent<SweepHud>(); game.hud = hud; hud.game = game; hud.lobby = false;
+                hud.flow = 2;
+                var field = hud.GetType().GetField(modal, PrivateInstance | BindingFlags.Public);
+                field.SetValue(hud, modal == "buyAsk" ? (object)0 : true);
+                keyboard = InputSystem.AddDevice<Keyboard>(); keyboard.MakeCurrent();
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space, Key.LeftArrow, Key.Q)); InputSystem.Update();
+                hud.GetType().GetMethod("Update", PrivateInstance).Invoke(hud, null);
+                hud.Go();
+                Assert.That(game.sim.S.runs, Is.Zero);
+                Assert.That(game.sim.R.over, Is.True);
+                Assert.That(hud.flow, Is.EqualTo(2));
+                Assert.That(hud.Blocking, Is.True);
+                game.sim.StartRun(); SweepHud.CastReq = SweepHud.VolleyReq = true;
+                game.GetType().GetMethod("ReadAim", PrivateInstance).Invoke(game, null);
+                Assert.That(game.sim.FireHeld, Is.False);
+                Assert.That(SweepHud.CastReq || SweepHud.VolleyReq, Is.False);
+                Assert.That(game.GetType().GetField("castPending", PrivateInstance).GetValue(game), Is.EqualTo(false));
+            }
+            finally
+            {
+                if (keyboard != null) InputSystem.RemoveDevice(keyboard);
+                SweepHud.CastReq = oldCast; SweepHud.VolleyReq = oldVolley;
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EscapeCancelsWipeWithoutChangingLobbyOrEndingProgress(bool ending)
+        {
+            var go = new GameObject("Orbit wipe cancel test"); go.SetActive(false);
+            Keyboard keyboard = null;
+            try
+            {
+                var game = go.AddComponent<SweepGame>(); game.sim = new SweepSim(null, null, 19);
+                game.sim.S.cash = 1234; game.sim.M.won = ending;
+                var hud = go.AddComponent<SweepHud>(); game.hud = hud; hud.game = game;
+                hud.lobby = !ending; hud.wipeAsk = true;
+                string state = JsonUtility.ToJson(game.sim.S), meta = JsonUtility.ToJson(game.sim.M);
+                keyboard = InputSystem.AddDevice<Keyboard>(); keyboard.MakeCurrent();
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape)); InputSystem.Update();
+                hud.GetType().GetMethod("Update", PrivateInstance).Invoke(hud, null);
+                Assert.That(hud.wipeAsk, Is.False);
+                Assert.That(hud.lobby, Is.EqualTo(!ending));
+                Assert.That(JsonUtility.ToJson(game.sim.S), Is.EqualTo(state));
+                Assert.That(JsonUtility.ToJson(game.sim.M), Is.EqualTo(meta));
+            }
+            finally
+            {
+                if (keyboard != null) InputSystem.RemoveDevice(keyboard);
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+    }
+}

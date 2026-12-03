@@ -28,14 +28,11 @@ namespace SalvageRun.Orbit.Sim
         public int GateLines { get { if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 — 줄 하나 = 주포 세 방
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
         public double GateLeft { get { var g = GateJunk; return g != null ? Math.Max(0, (double)g.hp / Math.Max(1, g.max)) : S.gateFrac; } }
-        public int TileCap => 3 + ZoneOpen;                                      // 🛰 행성 한도 — 지구 한 줄 세 칸, 관문 하나마다 한 칸 더
         public bool CapLocked(int i)
         {
             var n = Nodes[i]; if (n.id.StartsWith("p_") || M.endless) return false;
-            if (Infinite(i)) return S.lv[i] >= 3 * (1 + ZoneOpen);
-            if (n.id == "o_wide") { int nt = NextTile(i); return nt <= Tiles(i) && ZoneOpen < WideSteps[Math.Min(WideSteps.Length - 1, nt - 1)]; }   // 🗺 11-13 맵 20단계 — 칸 다섯이 행성 순위 0 · 1 · 3 · 6 · 9 부터
-            if (n.id == "e_val") return NextTile(i) > 1 + ZoneOpen;          // 💰 고철 시세는 따로 묶는다 — 지구 한 칸 · 관문마다 한 칸 (09-26 「이거 때문에 너무 쉬워짐」)
-            return Tiles(i) > 1 && NextTile(i) > TileCap;
+            int next = NextTile(i);
+            return next <= Tiles(i) && ZoneOpen < TileZone(i, next);
         }
         void SpawnGate()
         {

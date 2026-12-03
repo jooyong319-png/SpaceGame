@@ -8,6 +8,7 @@ namespace SalvageRun.Orbit
     // 🧰 글자 · 틀 도우미 — 조사 · 줄바꿈 · 자르기 · 테두리 · 판 (09-28 나눔)
     public partial class SweepHud
     {
+        float UiDt => Event.current.type == EventType.Repaint ? Time.unscaledDeltaTime : 0f;   // OnGUI의 Layout·입력 호출은 연출 시계를 움직이지 않는다
         // ───────────────────────────────── 조종실 — 첫 화면 (사장님 09-23: "첫 화면 자체를 우주선 화면 컨셉으로 · 유저 친화적으로")
         // 가운데 창 = 지금 내 궤도 (사면 바로 창밖에 보인다) · 계기판마다 할 일 하나 · 강화는 정비고(네 칸 · 36칸)
 

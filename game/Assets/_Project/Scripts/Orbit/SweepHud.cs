@@ -19,7 +19,8 @@ namespace SalvageRun.Orbit
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool Blocking => sim != null && (zoomInT > 0 || sim.R.over || sim.M.careerOpen || sim.M.won || newsOpen || bayOpen);
+        public bool ModalUp => settingsOpen || loanOpen || newsOpen || buyAsk >= 0 || wipeAsk || dlgId != null || OpeningOn;
+        public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || sim.R.over || sim.M.careerOpen || sim.M.won || bayOpen);
 
         // 결산
         bool showResult, bankruptArmed; public bool newsOpen, manualFire = true;
@@ -59,6 +60,7 @@ namespace SalvageRun.Orbit
 
         public void Go()
         {
+            if (ModalUp || !sim.R.over || sim.M.careerOpen || sim.M.won) return;
             if (sim.S.overdue && !sim.M.cleanReady) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // 납부일 — 갚기 · 대출 · 파산 중 하나를 먼저
             bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다 (09-29)
@@ -114,9 +116,21 @@ namespace SalvageRun.Orbit
             if (launchT > 0) { launchT -= dt; if (launchT <= 0) OrbitSfx.Play("tick", 0.7f); }
             var kb = Keyboard.current;
             if (OpeningOn) return;
-            RoomGoTick();                                                      // 🧭 새 방을 사면 그 방으로
+            if (settingsOpen) { if (kb != null && kb.escapeKey.wasPressedThisFrame) settingsOpen = false; return; }
+            if (loanOpen || buyAsk >= 0 || wipeAsk)
+            {
+                if (kb != null && kb.escapeKey.wasPressedThisFrame)
+                {
+                    if (wipeAsk) wipeAsk = false;
+                    else if (buyAsk >= 0) buyAsk = -1;
+                    else { loanOpen = false; pendLoan = 0; }
+                }
+                return;
+            }
+            if (!newsOpen) RoomGoTick();                                       // 신문 뒤에서 예약된 방 이동은 기다린다
             DlgTriggers();                                                     // 💬 대화창 — 떠 있으면 입력을 다 가져간다
             if (DlgUpdate(kb)) return;
+            if (newsOpen) { if (kb != null && kb.escapeKey.wasPressedThisFrame) newsOpen = false; return; }
             if (lobby && sim.R.over && !sim.M.won)
             {
                 if (kb != null && kb.escapeKey.wasPressedThisFrame) { settingsOpen = false; wipeAsk = false; }
@@ -141,6 +155,24 @@ namespace SalvageRun.Orbit
             ox = Mathf.Max(0, (vw - 960) / 2);
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, oy * scale, 0), Quaternion.identity, new Vector3(scale, scale, 1));
             if (OpeningOn) { Opening(); return; }
+            var ev = Event.current; var inputType = ev.type;
+            bool maskTopModal = (settingsOpen || wipeAsk) && (ev.isMouse || ev.isKey || inputType == EventType.ScrollWheel);
+            try
+            {
+                if (maskTopModal) ev.type = EventType.Ignore;
+                DrawHudLayers();
+                if (wipeAsk)
+                {
+                    if (maskTopModal && !settingsOpen && ev.type == EventType.Ignore) ev.type = inputType;
+                    WipeConfirm();
+                }
+            }
+            finally { if (maskTopModal && ev.type == EventType.Ignore) ev.type = inputType; }
+            VolumeButton();
+        }
+
+        void DrawHudLayers()
+        {
             if (oy > 0.5f && Event.current.type == EventType.Repaint) { GUI.color = new Color(0.01f, 0.012f, 0.02f); GUI.DrawTexture(new Rect(-4, -oy - 4, vw + 8, oy + 4), white); GUI.DrawTexture(new Rect(-4, RefH, vw + 8, oy + 4), white); GUI.color = Color.white; }
             if (dlgId != null && (Event.current.isMouse || Event.current.isKey || Event.current.type == EventType.ScrollWheel)) Event.current.Use();   // 대화 중엔 뒤 단추가 눌리지 않게
             Effects();
@@ -148,7 +180,6 @@ namespace SalvageRun.Orbit
             {   // 🚪 로비 — 켜면 여기부터
                 if (flow == 0 || flow == 1) flow = 2;
                 GUI.enabled = !settingsOpen; Lobby(); GUI.enabled = true;
-                VolumeButton();
                 return;
             }
             if (!sim.R.over) { Storm(); WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); ZoomInCockpit(); }   // 🪟 11-10 줌 인   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
@@ -169,7 +200,6 @@ namespace SalvageRun.Orbit
             ActCard();
             GuideBar();
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
-            VolumeButton();
             DlgDraw();                                                         // 💬 맨 위
             Opening();
         }
@@ -182,7 +212,7 @@ namespace SalvageRun.Orbit
         void GuideBar()
         {
             if (guideT <= 0 || guideMsg == null) return;
-            guideT -= Time.unscaledDeltaTime;
+            guideT -= UiDt;
             float a = Mathf.Clamp01(guideT / 0.5f) * Mathf.Clamp01((6f - guideT) / 0.25f);
             var r = new Rect(vw / 2 - 300, 64, 600, 36);
             GUI.color = new Color(0.06f, 0.08f, 0.05f, 0.94f * a); GUI.DrawTexture(r, white);

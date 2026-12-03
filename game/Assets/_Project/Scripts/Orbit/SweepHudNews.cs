@@ -81,8 +81,8 @@ namespace SalvageRun.Orbit
         {
             var M = sim.M;
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            bool fast = (kb != null && kb.spaceKey.isPressed) || (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed);
-            creditT += Time.unscaledDeltaTime * (fast ? 6 : 1);
+            bool fast = !ModalUp && ((kb != null && kb.spaceKey.isPressed) || (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed));
+            creditT += UiDt * (fast ? 6 : 1);
             GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             double minutes = 0; foreach (var h in M.history) minutes += h.minutes;
             string[,] rows =
@@ -150,7 +150,7 @@ namespace SalvageRun.Orbit
             // ∞ 무한 궤도 · ★ 새 회사 (09-24 사장님 12 · 26번)
             if (Bt(new Rect(cx - 10, 500, 220, 44), Loc.T("<color=#d8ccff>무한 궤도로 ▸</color>"), bigBtn)) { sim.EnterEndless(); showResult = false; flow = 2; OrbitSfx.Play("launch", 0.8f); }
             if (Bt(new Rect(cx + 220, 500, 200, 44), Loc.T("새 회사로 · ★") + M.legend, bigBtn)) { game.NewGame(true); showResult = false; }
-            if (Bt(new Rect(cx + 430, 506, 180, 32), Loc.T("<size=12>기록까지 모두 지우기</size>"), btnC)) { game.WipeAll(); showResult = false; }
+            if (Bt(new Rect(cx + 430, 506, 180, 32), Loc.T("<size=12>기록까지 모두 지우기</size>"), btnC)) { wipeAsk = true; OrbitSfx.Play("tick", 0.6f); }
             Lbl(new Rect(cx, 552, cw, 18), Loc.T("<size=11><color=#8a93a3>★ 전설 경력 ") + M.legend + Loc.T(" — 다음 회사부터 모든 값 +") + (M.legend * 10) + Loc.T("% · 처음 열쇠 +") + M.legend + "</color></size>", center);
         }
     }

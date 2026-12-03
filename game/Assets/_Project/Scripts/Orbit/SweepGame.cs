@@ -147,16 +147,20 @@ namespace SalvageRun.Orbit
         // 💾 09-29 저장 안전 — 깨진 저장을 만나면 말없이 새 게임으로 시작해, 다음 저장이 그걸 덮어써 진행이 사라졌다.
         //    켤 때 잘 불러온 저장은 「.good」 으로 복사해 두고, 불러오기가 실패하면 그걸로 되살린다. 깨진 것은 「.broken」 으로 남긴다.
         public string LoadNote;                                                  // 되살렸으면 조종실에 한 줄 (SweepHud 가 보인다)
+        [System.Serializable] sealed class StateHeader { public int version; public int[] lv; }
+        // JsonUtility creates empty Lists for missing fields; arrays preserve null so missing headers are rejected.
+        [System.Serializable] sealed class MetaHeader { public int company; public NewsItem[] news; public string[] flags; public PastCompany[] history; }
         void Load()
         {
             string js = PlayerPrefs.GetString(StateKey, ""), jm = PlayerPrefs.GetString(MetaKey, "");
-            if (TryLoad(js, jm, out sim))
+            string gs = PlayerPrefs.GetString(StateKey + ".good", ""), gm = PlayerPrefs.GetString(MetaKey + ".good", "");
+            bool missingWithBackup = js == "" && jm == "" && (gs != "" || gm != "");
+            if (!missingWithBackup && TryLoad(js, jm, out sim))
             {
                 if (!string.IsNullOrEmpty(js) || !string.IsNullOrEmpty(jm)) { PlayerPrefs.SetString(StateKey + ".good", js); PlayerPrefs.SetString(MetaKey + ".good", jm); PlayerPrefs.Save(); }
                 return;
             }
             PlayerPrefs.SetString(StateKey + ".broken", js); PlayerPrefs.SetString(MetaKey + ".broken", jm);
-            string gs = PlayerPrefs.GetString(StateKey + ".good", ""), gm = PlayerPrefs.GetString(MetaKey + ".good", "");
             if ((gs != "" || gm != "") && TryLoad(gs, gm, out sim)) LoadNote = Loc.T("저장 파일 손상 — 마지막 정상 저장으로 복구");
             else { sim = new SweepSim(null, null); LoadNote = Loc.T("저장을 읽지 못해 새로 시작 — 손상된 저장은 따로 보관"); }
             PlayerPrefs.Save();
@@ -167,9 +171,24 @@ namespace SalvageRun.Orbit
             sim = null;
             try
             {
+                if (string.IsNullOrEmpty(jm) && !string.IsNullOrEmpty(js)) throw new System.FormatException("Incomplete save pair");
+                if (string.IsNullOrEmpty(js) && !string.IsNullOrEmpty(jm))   // 12-03 회사 저장만 없음 = 새 회사 시작(경력은 그대로) — 손상 아님
+                {
+                    var mh0 = JsonUtility.FromJson<MetaHeader>(jm);
+                    if (mh0 == null || mh0.company < 1 || mh0.news == null || mh0.flags == null || mh0.history == null) throw new System.FormatException("Missing meta");
+                    var m0 = new SweepMeta(); JsonUtility.FromJsonOverwrite(jm, m0);
+                    sim = new SweepSim(null, m0);
+                    return sim.S != null && sim.M != null && sim.S.lv != null;
+                }
                 SweepState s = null; SweepMeta m = null;
-                if (!string.IsNullOrEmpty(jm)) { m = new SweepMeta(); JsonUtility.FromJsonOverwrite(jm, m); }
-                if (!string.IsNullOrEmpty(js)) { s = new SweepState(); JsonUtility.FromJsonOverwrite(js, s); }
+                if (!string.IsNullOrEmpty(js))
+                {
+                    var sh = JsonUtility.FromJson<StateHeader>(js); var mh = JsonUtility.FromJson<MetaHeader>(jm);
+                    if (sh == null || sh.version <= 0 || sh.lv == null || sh.lv.Length == 0 || mh == null || mh.company < 1 || mh.news == null || mh.flags == null || mh.history == null) throw new System.FormatException("Missing save header");
+                    m = new SweepMeta(); JsonUtility.FromJsonOverwrite(jm, m);
+                    s = new SweepState(); JsonUtility.FromJsonOverwrite(js, s);
+                    SweepSaveValidation.Validate(s, m);
+                }
                 sim = new SweepSim(s, m);
                 if (sim.S == null || sim.M == null || sim.S.lv == null) { sim = null; return false; }
                 return true;
@@ -265,7 +284,7 @@ namespace SalvageRun.Orbit
             if (!sim.R.over)
             {
                 float sdt = dt * timeScale;
-                if (hud != null && hud.launchT > 0) sdt = 0;                   // 🚀 출발 연출 중 — 판은 아직
+                if (hud != null && (hud.launchT > 0 || hud.settingsOpen)) sdt = 0;   // 출발 연출 · 설정 중엔 연료와 판 진행을 멈춘다
                 else if (hitStop > 0) { hitStop -= dt; sdt = 0; }
                 else if (slowMo > 0) { slowMo -= dt; sdt *= 0.4f; }
                 int steps = Mathf.Max(1, Mathf.CeilToInt(sdt / 0.03f));
@@ -325,10 +344,11 @@ namespace SalvageRun.Orbit
             var mouse = Mouse.current;
             aimOn = false; holdOn = false;
             var kb = Keyboard.current;
-            if (SweepHud.CastReq || (kb != null && kb.qKey.wasPressedThisFrame && hud != null && !hud.Blocking)) castPending = true;   // 블랙홀 스킬 (Q · 아래 칸) — 커서가 창 밖이어도
+            if (hud != null && !hud.Blocking && (SweepHud.CastReq || kb != null && kb.qKey.wasPressedThisFrame)) castPending = true;   // 블랙홀 스킬 (Q · 아래 칸) — 모달 뒤 요청은 버린다
+            if (hud == null || hud.Blocking) castPending = false;
             SweepHud.CastReq = false;
             sim.VolleyManual = !autoMode;                                       // 🚀 전탄 발사 — 사람은 Space · 단추, 자동은 차면 바로 (09-26)
-            if (autoMode && sim.VolleyReady) sim.FireVolley();
+            if (autoMode && sim.VolleyReady && hud != null && !hud.Blocking) sim.FireVolley();
             if ((SweepHud.VolleyReq || kb != null && kb.spaceKey.wasPressedThisFrame) && hud != null && !hud.Blocking) sim.FireVolley();
             SweepHud.VolleyReq = false;
             sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다

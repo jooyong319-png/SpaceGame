@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -165,9 +165,9 @@ namespace SalvageRun.EditorTools
                     case 108: g.hud.TestDlgClose(); V3Fuel(g); if (Wait(40)) { g.TestV4(1); step = 109; f0 = Time.frameCount; } break;
                     case 109: if (Time.time - g.TestV4At >= 0.01f || Wait(120)) { Shot("9v4_pop"); step = 110; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); V3Fuel(g); break;
                     // 🎆 11-27 V5 — 보조 무기 넷씩 이번 판에만 사서 쏘는 중 (조준은 가까운 잔해 · 찍는 프레임엔 상태를 안 바꾼다 · 끝나면 ShipUndo)
-                    case 110: if (Wait(5)) { ShipSave(g); foreach (var id in new[] { "w_hub", "w_slot2", "w_laser", "w_chain", "w_vac", "w_mine" }) LvSet(g, id, 1); step = 111; f0 = Time.frameCount; } break;
+                    case 110: if (Wait(5)) { ShipSave(g); foreach (var id in new[] { "w_slot2", "w_laser", "w_chain", "w_vac", "w_mine" }) LvSet(g, id, 1); step = 111; f0 = Time.frameCount; } break;
                     case 111: if (V5Aim(g, 150)) { Shot("9v5_a"); step = 112; f0 = Time.frameCount; } break;
-                    case 112: if (Wait(5)) { ShipUndo(g); ShipSave(g); foreach (var id in new[] { "w_hub", "w_slot2", "w_frz", "w_clus", "w_rail", "w_orb" }) LvSet(g, id, 1); step = 113; f0 = Time.frameCount; } break;
+                    case 112: if (Wait(5)) { ShipUndo(g); ShipSave(g); foreach (var id in new[] { "w_slot2", "w_frz", "w_clus", "w_rail", "w_orb" }) LvSet(g, id, 1); step = 113; f0 = Time.frameCount; } break;
                     case 113: if (V5Aim(g, 150)) { Shot("9v5_b"); step = 114; f0 = Time.frameCount; } break;
                     case 114: if (Wait(5)) { SweepGame.TestAim = false; ShipUndo(g); step = 46; f0 = Time.frameCount; } break;
                     case 46: if (Wait(5)) { g.sim.R.fuel = 0; step = 13; f0 = Time.frameCount; } break;
@@ -202,7 +202,7 @@ namespace SalvageRun.EditorTools
                     case 53: if (Wait(5)) { SweepGame.TestAim = false; g.sim.R.fuel = 0; step = 54; f0 = Time.frameCount; } break;
                     case 54: if (g.sim.R.over && Wait(30)) { ShipUndo(g); v1a++; step = v1a < V1aShip.Length ? 50 : 60; f0 = Time.frameCount; } break;
                     // ☄ 11-27 궤도 포격 — 가진 상태로 출동 · 조준점 근처 잔해에 한 발 · 철갑탄이 떨어지는 순간 (찍는 프레임엔 상태를 안 바꾼다 · 끝나면 ShipUndo 로 되돌림)
-                    case 60: if (Wait(5)) { ShipSave(g); LvSet(g, "w_hub", 1); LvSet(g, "w_orb", 1); g.sim.M.careerOpen = false; g.hud.TestDlgClose(); g.hud.flow = 2; orbT0 = -1; step = 61; f0 = Time.frameCount; } break;
+                    case 60: if (Wait(5)) { ShipSave(g); LvSet(g, "w_orb", 1); g.sim.M.careerOpen = false; g.hud.TestDlgClose(); g.hud.flow = 2; orbT0 = -1; step = 61; f0 = Time.frameCount; } break;
                     case 61: if (Wait(10)) { g.hud.TestDlgClose(); g.sim.S.overdue = false; g.hud.Go(); step = 62; f0 = Time.frameCount; } break;
                     case 62:
                     {
