@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit
         static List<GTile> gtiles;
         readonly List<Rect> treePanels = new List<Rect>();
         readonly List<Vector2> treeHeads = new List<Vector2>();
-        readonly List<int> treePanelThemes = new List<int>(); readonly Dictionary<int, int> tilePanel = new Dictionary<int, int>();   // 칸 → 상자 번호
+        readonly List<int> treePanelThemes = new List<int>(); readonly List<string> treePanelKeys = new List<string>(); readonly Dictionary<int, int> tilePanel = new Dictionary<int, int>();   // 칸 → 상자 번호
         static readonly string[] TreeThemes = { "claw", "drone", "bh", "nova", "eco", "hull", "route", "arm", "cross" };
         static readonly string[] TreePlanets = { "p_moon", "p_mars", "p_belt", "p_jup", "p_sat", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };
         static readonly string[] TreeWeapons = { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" };
@@ -91,23 +91,61 @@ namespace SalvageRun.Orbit
             return 0;
         }
 
+        // 12-04 사장님 「같은 모양 쓰지 마 · 데미지 관련 나눠」 — 상자 = 하는 일 하나 (칸 수로 자르지 않음) · 머리 모듈은 상자마다 다른 그림 head_<key>
+        static readonly string[] TreeBoxKeys = { "claw_fire", "claw_shot", "ship", "drone_fleet", "drone_perf", "drone_supply", "bh_pull", "bh_blast", "bh_freq", "nova", "hull", "eco_val", "eco_eye", "eco_debt", "w_laser", "w_chain", "w_vac", "w_mine", "w_frz", "w_clus", "w_rail", "w_orb", "route", "cross" };
+        static readonly int[] TreeBoxTheme = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 5, 4, 4, 4, 7, 7, 7, 7, 7, 7, 7, 7, 6, 8 };
+        static readonly Dictionary<string, string> TreeBoxOf = MakeTreeBoxOf();
+        static Dictionary<string, string> MakeTreeBoxOf()
+        {
+            var m = new Dictionary<string, string>();
+            void Put(string box, params string[] ids) { foreach (var id in ids) m[id] = box; }
+            Put("claw_fire", "c_pow", "c_spd", "c_crit", "c_double", "c_over", "k_claw", "i_claw", "m_claw", "m_crit");
+            Put("claw_shot", "c_rad", "c_spin", "c_magnet");
+            Put("drone_fleet", "d_n", "d_pair", "d_fact", "k_drone", "m_drone", "m_dcount");
+            Put("drone_perf", "d_spd", "d_reach", "d_grade", "d_sig", "i_drone");
+            Put("drone_supply", "d_mag", "d_fix", "q_lazy");
+            Put("bh_pull", "b_n", "b_pr", "b_pf", "b_pack", "q_sling");
+            Put("bh_blast", "b_cap", "b_br", "b_chain", "q_meteor", "i_bh");
+            Put("bh_freq", "s_speed", "k_bh", "m_bh");
+            Put("hull", "c_fuel", "c_find", "m_fuel", "o_wide", "q_gold", "o_mega");
+            Put("eco_val", "e_val", "e_save", "e_used", "e_shop", "k_eco", "m_val", "i_eco");
+            Put("eco_eye", "e_vault", "e_att", "e_tip", "e_brink", "e_quest");
+            Put("eco_debt", "e_talk", "e_guard", "q_debt");
+            Put("w_laser", "v_volley", "w_slot2");
+            return m;
+        }
+        int TreeBox(int k)
+        {
+            string id = SweepSim.Nodes[gtiles[k].stat].id;
+            if (SweepSim.ShipOfNode(id) > 0) return System.Array.IndexOf(TreeBoxKeys, "ship");
+            if (TreeBoxOf.TryGetValue(id, out var key)) return System.Array.IndexOf(TreeBoxKeys, key);
+            if (id.StartsWith("p_")) return System.Array.IndexOf(TreeBoxKeys, "route");
+            if (id.StartsWith("x_")) return System.Array.IndexOf(TreeBoxKeys, "cross");
+            foreach (string w in TreeWeapons) if (id == "w_" + w || id.StartsWith("w_" + w + "_")) return System.Array.IndexOf(TreeBoxKeys, "w_" + w);
+            int theme = TreeTheme(k);
+            return System.Array.IndexOf(TreeBoxTheme, theme);   // 목록에 없는 새 칸 = 그 테마 첫 상자
+        }
+
         const float TreeK = 2.4f;   // 12-03 회로판 트리 크기 (임시값 · 1080p 에서 칩 약 52px)
         void ArrangeTree(int[] st)
         {
-            treePanels.Clear(); treeHeads.Clear(); treePanelThemes.Clear(); tilePanel.Clear();
+            treePanels.Clear(); treeHeads.Clear(); treePanelThemes.Clear(); treePanelKeys.Clear(); tilePanel.Clear();
             var ids = new Dictionary<string, int>();
             for (int k = 1; k < gtiles.Count; k++) ids[SweepSim.Nodes[gtiles[k].stat].id] = k;
-            float top = 0, colX = 0, colW = 0;   // 12-03 상자가 화면 아래로 넘치면 오른쪽 옆 줄로 (오른쪽 설명 칸을 없애 넓어진 자리 채우기)
-            for (int theme = 0; theme < TreeThemes.Length; theme++)
+            var boxOf = new Dictionary<int, int>();
+            for (int k = 1; k < gtiles.Count; k++) boxOf[k] = TreeBox(k);
+            float top = 0;
+            for (int bi = 0; bi < TreeBoxKeys.Length; bi++)
             {
                 var items = new List<int>();
-                for (int k = 1; k < gtiles.Count; k++) if (TreeTheme(k) == theme) items.Add(k);
+                for (int k = 1; k < gtiles.Count; k++) if (boxOf[k] == bi) items.Add(k);
                 if (items.Count == 0) continue;
                 var kids = new Dictionary<int, List<int>>();
                 var roots = new List<int>();
                 foreach (int k in items) { kids[k] = new List<int>(); gtiles[k].vpar = -1; }
-                int Find(string id) => ids.TryGetValue(id, out int k) && TreeTheme(k) == theme ? k : -1;
-                if (theme == 6)
+                int Find(string id) => ids.TryGetValue(id, out int k) && boxOf[k] == bi ? k : -1;
+                string key = TreeBoxKeys[bi];
+                if (key == "route")
                 {
                     for (int i = 0; i < TreePlanets.Length; i++)
                     {
@@ -116,17 +154,14 @@ namespace SalvageRun.Orbit
                         if (p < 0) roots.Add(k); else { kids[p].Add(k); gtiles[k].vpar = p; }
                     }
                 }
-                if (theme == 7)
+                if (key.StartsWith("w_"))
                 {
-                    foreach (string w in TreeWeapons)
+                    int p = -1;
+                    foreach (string suffix in new[] { "", "_u", "_a", "_e", "_x" })
                     {
-                        int p = -1;
-                        foreach (string suffix in new[] { "", "_u", "_a", "_e", "_x" })
-                        {
-                            int k = Find("w_" + w + suffix); if (k < 0) continue;
-                            if (p < 0) roots.Add(k); else { kids[p].Add(k); gtiles[k].vpar = p; }
-                            p = k;
-                        }
+                        int k = Find(key + suffix); if (k < 0) continue;
+                        if (p < 0) roots.Add(k); else { kids[p].Add(k); gtiles[k].vpar = p; }
+                        p = k;
                     }
                     int laser = Find("w_laser");
                     foreach (string id in new[] { "v_volley", "w_slot2" })
@@ -144,44 +179,20 @@ namespace SalvageRun.Orbit
                 }
                 int Size(int k) { int n = 1; foreach (int c in kids[k]) n += Size(c); return n; }
                 foreach (int k in items) kids[k].Sort((a, b) => { int c = SweepSim.Zone[gtiles[a].stat].CompareTo(SweepSim.Zone[gtiles[b].stat]); return c != 0 ? c : Size(b).CompareTo(Size(a)); });
-                if (theme != 7) roots.Sort((a, b) => { int c = SweepSim.Zone[gtiles[a].stat].CompareTo(SweepSim.Zone[gtiles[b].stat]); return c != 0 ? c : Size(b).CompareTo(Size(a)); });
-                // 12-03 사장님 「상자를 더 나누면 됨」 — 큰 테마를 작은 상자로: 가지가 4칸 넘고 상자가 7칸을 넘기면 그 가지를 새 상자로 (보조 무기는 무기마다 · 항로 · 교차는 한 상자)
-                var boxes = new List<List<int>>();
-                void MakeBox(List<int> heads)
-                {
-                    var box = new List<int>(); boxes.Add(box);
-                    void Fill(int n)
-                    {
-                        box.Add(n);
-                        foreach (int c in kids[n].ToArray())
-                        {
-                            if (Size(c) > 3 && box.Count + Size(c) > 7) { kids[n].Remove(c); gtiles[c].vpar = -1; MakeBox(new List<int> { c }); }
-                            else Fill(c);
-                        }
-                    }
-                    foreach (int h in heads) Fill(h);
-                }
-                if (theme == 6 || theme == 8) { var all = new List<int>(); void All(int n) { all.Add(n); foreach (int c in kids[n]) All(c); } foreach (int r in roots) All(r); boxes.Add(all); }
-                else if (theme == 7) foreach (int r in roots) { var one = new List<int>(); void One(int n) { one.Add(n); foreach (int c in kids[n]) One(c); } One(r); boxes.Add(one); }
-                else foreach (int r in roots) MakeBox(new List<int> { r });
-                foreach (var box in boxes)
-                {
-                    var inBox = new HashSet<int>(box); var bRoots = new List<int>();
-                    foreach (int k in box) if (gtiles[k].vpar < 0 || !inBox.Contains(gtiles[k].vpar)) bRoots.Add(k);
-                    var spots = new Dictionary<int, Vector2>(); int row = 0;
-                    void Place(int k, int depth) { spots[k] = new Vector2(depth, row); var ks = kids[k].FindAll(c => inBox.Contains(c)); if (ks.Count == 0) { row++; return; } foreach (int c in ks) Place(c, depth + 1); }
-                    foreach (int k in bRoots) Place(k, 0);
-                    var rows = new SortedSet<int>(); int minDepth = int.MaxValue, maxDepth = 0;
-                    foreach (int k in box) if (st[k] > 0) { rows.Add((int)spots[k].y); minDepth = Mathf.Min(minDepth, (int)spots[k].x); maxDepth = Mathf.Max(maxDepth, (int)spots[k].x); }
-                    if (rows.Count == 0) continue;
-                    var rowMap = new Dictionary<int, int>(); int compact = 0; foreach (int r in rows) rowMap[r] = compact++;
-                    float height = rows.Count + 20f / 31f;   // 마지막 줄 숫자가 상자 테두리에 안 걸리게
-                    foreach (int k in box) if (st[k] > 0) { gtiles[k].cell = new Vector2(colX + 1.4f + spots[k].x - minDepth, top + 0.5f + 6f / 31f + rowMap[(int)spots[k].y]); tilePanel[k] = treePanels.Count; }
-                    treePanels.Add(new Rect(colX, top, 2.1f + maxDepth - minDepth, height)); colW = Mathf.Max(colW, 2.1f + maxDepth - minDepth);
-                    treeHeads.Add(new Vector2(colX + 0.5f, top + height * 0.5f));   // 12-04 머리 모듈 그림(핀 포함 64px)이 상자 테에 안 겹치게 0.38 → 0.5
-                    treePanelThemes.Add(theme);
-                    top += height + 6.67f / 31f;
-                }
+                roots.Sort((a, b) => { int c = SweepSim.Zone[gtiles[a].stat].CompareTo(SweepSim.Zone[gtiles[b].stat]); return c != 0 ? c : Size(b).CompareTo(Size(a)); });
+                var spots = new Dictionary<int, Vector2>(); int row = 0;
+                void Place(int k, int depth) { spots[k] = new Vector2(depth, row); if (kids[k].Count == 0) { row++; return; } foreach (int c in kids[k]) Place(c, depth + 1); }
+                foreach (int k in roots) Place(k, 0);
+                var rows = new SortedSet<int>(); int minDepth = int.MaxValue, maxDepth = 0;
+                foreach (int k in items) if (st[k] > 0 && spots.ContainsKey(k)) { rows.Add((int)spots[k].y); minDepth = Mathf.Min(minDepth, (int)spots[k].x); maxDepth = Mathf.Max(maxDepth, (int)spots[k].x); }
+                if (rows.Count == 0) continue;
+                var rowMap = new Dictionary<int, int>(); int compact = 0; foreach (int r in rows) rowMap[r] = compact++;
+                float height = rows.Count + 20f / 31f;   // 마지막 줄 숫자가 상자 테두리에 안 걸리게
+                foreach (int k in items) if (st[k] > 0 && spots.ContainsKey(k)) { gtiles[k].cell = new Vector2(1.4f + spots[k].x - minDepth, top + 0.5f + 6f / 31f + rowMap[(int)spots[k].y]); tilePanel[k] = treePanels.Count; }
+                treePanels.Add(new Rect(0, top, 2.1f + maxDepth - minDepth, height));
+                treeHeads.Add(new Vector2(0.5f, top + height * 0.5f));   // 12-04 머리 모듈 그림(핀 포함 64px)이 상자 테에 안 겹치게 0.38 → 0.5
+                treePanelThemes.Add(TreeBoxTheme[bi]); treePanelKeys.Add(key);
+                top += height + 6.67f / 31f;
             }
         }
 
@@ -213,7 +224,8 @@ namespace SalvageRun.Orbit
             if (parOwned) return 2;
             if (unlock) return sim.Lv("d_n") > 0 ? 1 : 0;
             if (t.lpar > 0 && System.Array.IndexOf(SweepSim.WeaponNode, SweepSim.Nodes[gtiles[t.lpar].stat].id) > 0) return 0;
-            if (t.lpar >= 0 && GTileState(t.lpar) == 2) return 1;   // 흐릿한 칸은 지금 살 수 있는 칸 바로 다음까지만
+            if (t.lpar >= 0 && GTileState(t.lpar) == 2) return 1;   // 흐릿한 칸 = 지금 살 수 있는 칸 다음
+            if (t.lpar > 0 && GTileState(t.lpar) == 1 && gtiles[t.lpar].lpar >= 0 && GTileState(gtiles[t.lpar].lpar) == 2) return 1;   // 12-04 사장님 「다음다음 칸도 보이게」 — 두 칸 앞까지 (아이콘은 ?)
             return 0;
         }
 
@@ -237,9 +249,12 @@ namespace SalvageRun.Orbit
                 GUI.DrawTextureWithTexCoords(dst, t, new Rect(us[i], vs[j + 1], us[i + 1] - us[i], vs[j] - vs[j + 1]));
             }
         }
-        bool DrawTreeHead(Vector2 p, float body, int theme)   // body = 머리 몸체 화면 크기 (그림 64px 중 몸체 54px)
+        bool DrawTreeHead(Vector2 p, float body, int panel)   // body = 머리 몸체 화면 크기 (그림 64px 중 몸체 54px) · 상자마다 head_<key> · 없으면 테마 그림
         {
-            var t = theme >= 0 && theme < TreeThemes.Length ? TreeArt("head_" + TreeThemes[theme]) : null;
+            if (panel < 0 || panel >= treePanelKeys.Count) return false;
+            int theme = treePanelThemes[panel];
+            var t = TreeArt("head_" + treePanelKeys[panel]);
+            if (t == null && theme >= 0 && theme < TreeThemes.Length) t = TreeArt("head_" + TreeThemes[theme]);
             if (t == null) return false;
             float s = body / 54f; GUI.DrawTexture(new Rect(Mathf.Round(p.x - 32 * s), Mathf.Round(p.y - 32 * s), Mathf.Round(64 * s), Mathf.Round(64 * s)), t);
             return true;
@@ -476,7 +491,7 @@ namespace SalvageRun.Orbit
                 else Frame(r, new Color(0.48f, 0.39f, 0.22f, 0.65f), Mathf.Max(1, Mathf.Round(zz)));
                 GUI.color = Color.white;
                 var h = ToScr(treeHeads[i]); float hs = 31 * TreeK * zz;
-                if (!DrawTreeHead(h, hs, treePanelThemes[i]))
+                if (!DrawTreeHead(h, hs, i))
                 {
                     var hr = new Rect(h.x - hs / 2, h.y - hs / 2, hs, hs);
                     GUI.color = BpBox; GUI.DrawTexture(hr, white); Frame(hr, new Color(0.95f, 0.77f, 0.35f), Mathf.Max(2, 2 * zz));
@@ -561,7 +576,8 @@ namespace SalvageRun.Orbit
                 GUI.color = owned || paid ? new Color(1f, 0.96f, 0.86f) : next ? (lockedTile ? new Color(0.3f, 0.36f, 0.44f) : new Color(0.74f, 0.8f, 0.88f)) : new Color(0.16f, 0.22f, 0.3f);
                 float isz = sz * 0.62f;
                 int planetI = isRoot ? -1 : System.Array.IndexOf(SweepSim.PlanetNode, n.id);
-                if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
+                if (sil) { GUI.color = new Color(0.42f, 0.48f, 0.56f); Lbl(new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz), "<size=" + Mathf.RoundToInt(sz * 0.5f) + "><b>?</b></size>", center); }   // 12-04 사장님 「다음다음 칸도 보이게 · 아이콘은 ?」
+                else if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
                 if (!isRoot && SweepSim.KeyNodes.Contains(n.id) && !sil) { float kp = sim.S.keys > 0 && next ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3 + k) : 0.3f; GUI.color = new Color(0.71f, 0.61f, 1f, owned ? 0.9f : 0.35f + 0.3f * kp); Frame(new Rect(r.x - 3 * zz, r.y - 3 * zz, r.width + 6 * zz, r.height + 6 * zz), GUI.color, 1.5f); GUI.color = Color.white; }   // 열쇠 칸 — 보라 테 · 열쇠가 있을 때만 깜빡
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.S.weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
