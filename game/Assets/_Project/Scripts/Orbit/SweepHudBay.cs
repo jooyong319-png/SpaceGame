@@ -91,7 +91,7 @@ namespace SalvageRun.Orbit
             return 0;
         }
 
-        const float TreeK = 1.3f;   // 12-03 회로판 트리 크기 (임시값 · 1080p 에서 칩 약 52px)
+        const float TreeK = 2.4f;   // 12-03 회로판 트리 크기 (임시값 · 1080p 에서 칩 약 52px)
         void ArrangeTree(int[] st)
         {
             treePanels.Clear(); treeHeads.Clear(); treePanelThemes.Clear();
@@ -424,7 +424,7 @@ namespace SalvageRun.Orbit
                 Frame(r, new Color(0.48f, 0.39f, 0.22f, 0.65f), Mathf.Max(1, Mathf.Round(zz))); GUI.color = Color.white;
                 var h = ToScr(treeHeads[i]); float hs = 31 * TreeK * zz;
                 var hr = new Rect(h.x - hs / 2, h.y - hs / 2, hs, hs);
-                GUI.color = BpBox; GUI.DrawTexture(hr, white); Frame(hr, new Color(0.95f, 0.77f, 0.35f), Mathf.Max(1, zz));
+                GUI.color = BpBox; GUI.DrawTexture(hr, white); Frame(hr, new Color(0.95f, 0.77f, 0.35f), Mathf.Max(2, 2 * zz));
                 ChipPins(hr, new Color(0.8f, 0.64f, 0.3f), true);
                 GUI.color = Color.white; TreeHeadSymbol(h, zz * TreeK, treePanelThemes[i]);
             }
@@ -439,7 +439,7 @@ namespace SalvageRun.Orbit
                 var path = CircuitPath(a, b, (pk >= 0 ? 11 : 15.5f) * zz, 11 * zz);
                 Color wire = st[k] == 3 ? new Color(0.95f, 0.77f, 0.35f) : st[k] == 2 ? new Color(0.57f, 0.45f, 0.24f) : new Color(0.31f, 0.27f, 0.19f);
                 GUI.color = wire; GUI.DrawTexture(new Rect(path[0].x - 2 * zz, path[0].y - 2 * zz, 4 * zz, 4 * zz), white); GUI.color = Color.white;
-                for (int q = 1; q < path.Count; q++) if (st[k] == 1) DashLine(path[q - 1], path[q], wire, Mathf.Max(1, zz), 4 * zz); else Line(path[q - 1], path[q], wire, Mathf.Max(1, zz));
+                for (int q = 1; q < path.Count; q++) if (st[k] == 1) DashLine(path[q - 1], path[q], wire, Mathf.Max(1, 2 * zz), 6 * zz); else Line(path[q - 1], path[q], wire, Mathf.Max(2, 3 * zz));   // 12-03 칩이 커져 선도 굵게
             }
             // ✨ 산 칸 → 다음 칸으로 금색 선이 그려진다 (잉크) · 닿으면 잠깐 남았다 사라진다
             {
@@ -484,7 +484,7 @@ namespace SalvageRun.Orbit
                 float bfl = BuyFlash(k); if (bfl > 0) { GUI.color = new Color(1f, 0.82f, 0.42f, 0.25f * bfl); GUI.DrawTexture(r, white); }
                 if (sil) DashFrame(r, new Color(0.36f, 0.32f, 0.25f));
                 else if (lockedTile) DashFrame(r, new Color(0.3f, 0.42f, 0.58f));
-                else Frame(r, owned || paid ? new Color(0.95f, 0.77f, 0.35f) : new Color(0.45f, 0.39f, 0.28f), Mathf.Max(1, zz));
+                else Frame(r, owned || paid ? new Color(0.95f, 0.77f, 0.35f) : new Color(0.45f, 0.39f, 0.28f), Mathf.Max(2, 2 * zz));
                 ChipPins(r, sil ? new Color(0.27f, 0.25f, 0.2f) : new Color(0.68f, 0.54f, 0.27f), false);
                 if (can) { float br = 5 * zz; Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1, zz)); }
                 else if (k == panelK && !isRoot && !sil) Brackets(new Rect(r.x - 5 * zz, r.y - 5 * zz, r.width + 10 * zz, r.height + 10 * zz), new Color(0.91f, 0.95f, 0.98f), 9 * zz, Mathf.Max(1.5f, 2 * zz));   // 판에 보이는 칸
@@ -502,7 +502,7 @@ namespace SalvageRun.Orbit
                     int bought = sim.NextTile(t.stat) - 1;
                     string progress = bought + "/" + SweepSim.Tiles(t.stat);
                     GUI.color = bought > 0 ? SweepGame.Amber : new Color(0.5f, 0.56f, 0.64f);
-                    Lbl(new Rect(pc.x - 24, r.yMax + 1 * zz, 48, 13 * zz), "<size=9>" + progress + "</size>", center);   // 12-03 사장님 「숫자 잘림」 — 글자보다 낮은 칸(8)에 그려 위아래가 잘렸다 → 13 · 크기 9
+                    Lbl(new Rect(pc.x - 40, r.yMax + 1 * zz, 80, 13 * TreeK * zz), "<size=" + Mathf.RoundToInt(5.5f * TreeK) + ">" + progress + "</size>", center);   // 12-03 사장님 「숫자 잘림」 — 글자보다 낮은 칸(8)에 그려 위아래가 잘렸다 → 13 · 크기 9
                     GUI.color = Color.white;
                 }
                 if (showCost && (next && !lockedTile || inf && owned))
