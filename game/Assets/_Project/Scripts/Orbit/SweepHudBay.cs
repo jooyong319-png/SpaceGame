@@ -437,8 +437,8 @@ namespace SalvageRun.Orbit
             if (OpeningOn) { var ev0 = Event.current; if (ev0.isMouse || ev0.isKey || ev0.type == EventType.ScrollWheel) ev0.Use(); return; }
             float right = (monTex != null ? MonRight : ox + 960) - 12;      // 오른쪽 세로 탭 · 모니터 테(8) · ⚙ 설정 앞에서 멈춘다 (넓은 화면 ox+948)
             float areaL = ox + MonBd + 6;   // 12-03 모니터 테 안쪽부터
-            var pr = new Rect(areaL, 84, PanelW, 460);   // 12-03 사장님 「왼쪽에 설명 · 스킬은 오른쪽」
-            var area = new Rect(pr.xMax + 2, 84, right - pr.xMax - 2, 460);   // 트리는 설명 칸 오른쪽
+            var pr = new Rect(areaL, 54, PanelW, 490);   // 12-04 사장님 「확대 줄 전체 지워」 — 둘째 줄 없애고 위로 30   // 12-03 사장님 「왼쪽에 설명 · 스킬은 오른쪽」
+            var area = new Rect(pr.xMax + 2, 54, right - pr.xMax - 2, 490);   // 트리는 설명 칸 오른쪽
             GUI.color = BpBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             void BayHead()
             {
@@ -474,14 +474,7 @@ namespace SalvageRun.Orbit
             Vector2 cellStep = new Vector2(49f, 37f) * TreeK;   // 12-03 줄 간격 31 → 37 (칩 아래 숫자가 아래 줄 칩에 안 가리게)
             camZ = 1f; camC = Vector2.zero;
             var ev = Event.current;
-            // 🔍 확대 (09-24 사장님 「PC 게임이니 확대」) — 휠 = 마우스 자리를 중심으로 0.6~3배 · 끌기(왼쪽/오른쪽) = 이동 · [+][−][맞춤]
-            void ZoomAt(Vector2 at, float nz)
-            {
-                nz = Mathf.Clamp(nz, 0.6f, 3f);
-                float z0 = userZ, z1 = nz;
-                var wc = Vector2.Scale(at - area.position - new Vector2(9, 9) - pan, new Vector2(1f / (cellStep.x * z0), 1f / (cellStep.y * z0)));
-                pan = at - area.position - new Vector2(9, 9) - Vector2.Scale(wc, cellStep) * z1; userZ = nz;
-            }
+            // 12-04 확대 · 축소 없앰 (사장님 「이 정도면 확대 없어도 될 듯」) — 휠 = 위아래 이동 · 끌기 = 이동
             if (ev.type == EventType.ScrollWheel && area.Contains(ev.mousePosition)) { pan.y -= ev.delta.y * 34f; ev.Use(); }
             if (ev.type == EventType.MouseDown && (ev.button == 1 || ev.button == 0) && area.Contains(ev.mousePosition)) { dragging = true; dragMoved = false; dragBtn = ev.button; dragFrom = dragStart = ev.mousePosition; }
             if (ev.type == EventType.MouseDrag && dragging)
@@ -585,8 +578,42 @@ namespace SalvageRun.Orbit
                     float cs = sz / 40f; GUI.color = Color.white;
                     GUI.DrawTexture(new Rect(Mathf.Round(pc.x - 24 * cs), Mathf.Round(pc.y - 24 * cs), Mathf.Round(48 * cs), Mathf.Round(48 * cs)), chipArt);
                     var hole = new Rect(pc.x - 14 * cs, pc.y - 14 * cs, 28 * cs, 28 * cs);
-                    if (owned || paid) { GUI.color = new Color(1f, 0.78f, 0.36f, 0.13f); GUI.DrawTexture(hole, white); }
+                    // ✨ 12-04 사장님 「산 칸은 점점 밝아지고 다 사면 번쩍」 — 단계만큼 홈 · 테가 밝아짐 · 다 사면 빛줄기가 주기적으로 훑고 지나감 (수치 임시값)
+                    float fill = isRoot ? 1 : Mathf.Clamp01(sim.S.lv[t.stat] / (float)Mathf.Max(1, n.max));
+                    bool maxed = !isRoot && fill >= 1;
+                    if (owned || paid)
+                    {
+                        GUI.color = new Color(1f, 0.9f, 0.6f, 0.03f + 0.17f * fill); GUI.DrawTexture(hole, white);
+                        Frame(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(1f, 0.86f, 0.5f, 0.1f + 0.9f * fill), Mathf.Max(1, Mathf.Round(zz * (1 + fill))));
+                    }
+                    if (maxed && !reduceMotion)
+                    {
+                        float per = 3.2f, ph = (Time.unscaledTime + k * 0.73f) % per, dur = 0.45f;
+                        if (ph < dur)
+                        {
+                            float u = ph / dur; var body = new Rect(pc.x - 20 * cs, pc.y - 21 * cs, 40 * cs, 42 * cs);
+                            float step = Mathf.Max(2, Mathf.Round(2 * cs)), bw = 6 * cs, x0 = Mathf.Lerp(body.x - body.height * 0.6f - bw, body.xMax + bw, u), al = Mathf.Sin(u * Mathf.PI);
+                            for (float yy = body.y; yy < body.yMax; yy += step)   // 계단식 대각 빛줄기 (회전 없이 픽셀 줄로)
+                            {
+                                float xs = x0 + (body.yMax - yy) * 0.6f, xa = Mathf.Max(body.x, xs), xb = Mathf.Min(body.xMax, xs + bw);
+                                if (xb > xa) { GUI.color = new Color(1f, 0.97f, 0.85f, 0.75f * al); GUI.DrawTexture(new Rect(Mathf.Round(xa), yy, Mathf.Round(xb - xa), step), white); }
+                                float xc = Mathf.Max(body.x, xs + bw + step), xd = Mathf.Min(body.xMax, xs + bw + step * 2);
+                                if (xd > xc) { GUI.color = new Color(1f, 0.97f, 0.85f, 0.4f * al); GUI.DrawTexture(new Rect(Mathf.Round(xc), yy, Mathf.Round(xd - xc), step), white); }
+                            }
+                        }
+                    }
                     if (bfl > 0) { GUI.color = new Color(1f, 0.82f, 0.42f, 0.3f * bfl); GUI.DrawTexture(r, white); }
+                    if (maxed && tileBuyT.TryGetValue(k, out var mt0))   // 다 산 순간 — 크게 번쩍 + 꺾쇠가 바깥으로 퍼짐
+                    {
+                        float me = Time.unscaledTime - mt0;
+                        if (me < 0.6f)
+                        {
+                            float mu = me / 0.6f;
+                            GUI.color = new Color(1f, 0.95f, 0.8f, 0.55f * (1 - mu)); GUI.DrawTexture(r, white);
+                            float spread = (6 + 22 * mu) * zz;
+                            Brackets(new Rect(r.x - spread, r.y - spread, r.width + spread * 2, r.height + spread * 2), new Color(1f, 0.9f, 0.6f, 1 - mu), 10 * zz, Mathf.Max(2, 2 * zz));
+                        }
+                    }
                 }
                 else
                 {
@@ -688,47 +715,6 @@ namespace SalvageRun.Orbit
             GUI.color = BpEdge; GUI.DrawTexture(new Rect(0, area.y - 1, vw, 1), white); GUI.DrawTexture(new Rect(0, area.yMax, vw, 1), white);
             GUI.color = Color.white;
             BayHead();
-            {   // 둘째 줄 — 구역 진행 · 관문 · 열쇠 · 부품 가게 · 확대
-                float y = 54, zx = right - 166;
-                GUI.color = new Color(0.07f, 0.06f, 0.11f);
-                float bw3 = 36;
-                if (BpBtn(new Rect(zx, y - 1, bw3, 26), "<size=16>−</size>")) ZoomAt(area.center, userZ / 1.25f);
-                if (BpBtn(new Rect(zx + bw3 + 3, y - 1, bw3, 26), "<size=16>+</size>")) ZoomAt(area.center, userZ * 1.25f);
-                if (BpBtn(new Rect(zx + (bw3 + 3) * 2, y - 1, 40, 26), Loc.T("<size=11>맞춤</size>"))) { userZ = 1; pan = Vector2.zero; }
-                Lbl(new Rect(zx + (bw3 + 3) * 2 + 44, y + 2, 44, 20), "<size=11><color=#8a93a3>" + Mathf.RoundToInt(userZ * 100) + "%</color></size>", center);
-                float endX = zx - 4;                                          // 11-25 모니터 테로 8 좁아져 관문 안내가 잘렸다 — 틈 10 → 4
-                if (sim.ShopOpen)
-                {
-                    int filled = 0; foreach (var pp in S.parts) if (pp >= 0) filled++;
-                    var b = new Rect(endX - 150, y - 1, 150, 26); endX = b.x - 6;
-                    if (BpBtn(b, Loc.T("<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a9bb3>") + filled + "/5</color></size>", true)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
-                }
-                if (S.keys > 0 || sim.ShopOpen)
-                {
-                    var kr = new Rect(endX - 70, y - 1, 70, 26); endX = kr.x - 6;
-                    GUI.color = new Color(0.08f, 0.07f, 0.15f); GUI.DrawTexture(kr, white); Frame(kr, new Color(KeyCol.r, KeyCol.g, KeyCol.b, 0.7f), 1); GUI.color = Color.white;
-                    Lbl(kr, Loc.T("<size=12><color=#d8ccff>열쇠 <b>") + S.keys + "</b></color></size>", center);
-                }
-                GUI.color = Color.white;
-                int zo = sim.ZoneOpen, zl = sim.ZoneLeft(zo), zt = 0; for (int i = 0; i < SweepSim.Nodes.Length; i++) if (SweepSim.Zone[i] == zo && SweepSim.ZoneNeed(i)) zt++;
-                float x = ox + 16;
-                string zn = "<size=12><color=#ffdf95>" + SweepSim.ZoneName[zo] + "</color></size>";
-                float zw = label.CalcSize(new GUIContent(zn)).x; Lbl(new Rect(x, y + 1, zw + 4, 22), zn, label); x += zw + 8;
-                if (zt > 0)
-                {
-                    float sw = Mathf.Min(12, (110 - 3 * (zt - 1)) / (float)zt);
-                    for (int i = 0; i < zt; i++) { GUI.color = i < zt - zl ? SweepGame.Amber : BpEdge; GUI.DrawTexture(new Rect(x + i * (sw + 3), y + 8, sw, 7), white); }
-                    GUI.color = Color.white; x += zt * (sw + 3) + 4;
-                    string zc = "<size=12><color=#bcd3ea>" + (zt - zl) + "/" + zt + "</color></size>"; float cw = label.CalcSize(new GUIContent(zc)).x;
-                    Lbl(new Rect(x, y + 1, cw + 4, 22), zc, label); x += cw + 6;   // 11-25 틈 10 → 6 (모니터 테 몫)
-                }
-                string zs = sim.HasGate && !sim.GateReady
-                    ? Loc.T("<color=#ffb36b>🛰 청구서 ") + sim.GateBill + Loc.T("장 납부 시 ") + sim.GateName + Loc.T(" 방어막 해제</color></size>")
-                    : sim.HasGate
-                    ? Loc.T("<color=#ffb36b>🛰 ") + sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("%</color> <color=#8a93a3>부수면 ") + sim.NextName + "</color>"
-                    : "<color=#8a93a3>" + Loc.T("</color> <color=#8a93a3>— 마지막 항로 · 한도 없음</color></size>");
-                if (endX - x > 30) Marquee(new Rect(x, y + 1, endX - x, 22), zs.Replace("</size>", ""), 12, label);   // 🛰 09-26 구역 칸 개수 → 관문 · 길면 흐른다
-            }
             {   // 아래 줄 — 알림표 · 조작
                 float y = area.yMax + 6, x = ox + 16;
                 void LegendKey(Color c, bool hollow, string s)
@@ -739,7 +725,19 @@ namespace SalvageRun.Orbit
                     Lbl(new Rect(x + 16, y, w + 4, 18), t, label); x += w + 34;
                 }
                 LegendKey(SweepGame.Amber, false, Loc.T("보유 칸")); LegendKey(SweepGame.Amber, true, Loc.T("구매 가능")); LegendKey(BpTile, false, Loc.T("아직 · 잠김"));
-                Lbl(new Rect(x, y, right - x, 18), Loc.T("<size=11><color=#8a93a3>휠 = 확대 · 끌기 = 이동 · Shift+누르기 = 다섯 번</color></size>"), pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
+                if (S.keys > 0 || sim.ShopOpen)   // 열쇠 · 부품 가게 — 둘째 줄이 없어져 아래 줄로 (뜰 때만)
+                {
+                    var kr = new Rect(x, y - 3, 70, 24); x = kr.xMax + 6;
+                    GUI.color = new Color(0.08f, 0.07f, 0.15f); GUI.DrawTexture(kr, white); Frame(kr, new Color(KeyCol.r, KeyCol.g, KeyCol.b, 0.7f), 1); GUI.color = Color.white;
+                    Lbl(kr, Loc.T("<size=12><color=#d8ccff>열쇠 <b>") + S.keys + "</b></color></size>", center);
+                }
+                if (sim.ShopOpen)
+                {
+                    int filled = 0; foreach (var pp in S.parts) if (pp >= 0) filled++;
+                    var b = new Rect(x, y - 3, 150, 24); x = b.xMax + 6;
+                    if (BpBtn(b, Loc.T("<size=12><color=#ffdf95>부품 가게 ▸</color>  <color=#8a9bb3>") + filled + "/5</color></size>", true)) { GoFlow(5); OrbitSfx.Play("tick", 0.6f); }
+                }
+                Lbl(new Rect(x, y, right - x, 18), Loc.T("<size=11><color=#8a93a3>휠 · 끌기 = 이동 · Shift+누르기 = 다섯 번</color></size>"), pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
             }
             if (hover < 0 && TestTip >= 0 && TestTip < nT && st[TestTip] != 0) hover = TestTip;   // 에디터 시험용 — 이 칸 설명을 띄운다
             if (hover >= 0) panelK = hover;

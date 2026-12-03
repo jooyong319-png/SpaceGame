@@ -1792,3 +1792,4 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
  진입 시 오픈	 arrival unlocks
 대왕 드론	King Drone
 드론 하나가 대왕 드론 · 크고 피해 ×3	One drone becomes a king drone: twice the size and triple damage
+<size=11><color=#8a93a3>휠 · 끌기 = 이동 · Shift+누르기 = 다섯 번</color></size>	<size=11><color=#8a93a3>Wheel · Drag = move · Shift+click = ×5</color></size>
