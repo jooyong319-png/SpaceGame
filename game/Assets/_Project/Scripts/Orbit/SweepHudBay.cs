@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit
         static List<GTile> gtiles;
         readonly List<Rect> treePanels = new List<Rect>();
         readonly List<Vector2> treeHeads = new List<Vector2>();
-        readonly List<int> treePanelThemes = new List<int>();
+        readonly List<int> treePanelThemes = new List<int>(); readonly Dictionary<int, int> tilePanel = new Dictionary<int, int>();   // 칸 → 상자 번호
         static readonly string[] TreeThemes = { "claw", "drone", "bh", "nova", "eco", "hull", "route", "arm", "cross" };
         static readonly string[] TreePlanets = { "p_moon", "p_mars", "p_belt", "p_jup", "p_sat", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };
         static readonly string[] TreeWeapons = { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" };
@@ -94,10 +94,10 @@ namespace SalvageRun.Orbit
         const float TreeK = 2.4f;   // 12-03 회로판 트리 크기 (임시값 · 1080p 에서 칩 약 52px)
         void ArrangeTree(int[] st)
         {
-            treePanels.Clear(); treeHeads.Clear(); treePanelThemes.Clear();
+            treePanels.Clear(); treeHeads.Clear(); treePanelThemes.Clear(); tilePanel.Clear();
             var ids = new Dictionary<string, int>();
             for (int k = 1; k < gtiles.Count; k++) ids[SweepSim.Nodes[gtiles[k].stat].id] = k;
-            float top = 0, colX = 0, colW = 0, colH = 1e6f;   // 12-03 상자가 화면 아래로 넘치면 오른쪽 옆 줄로 (오른쪽 설명 칸을 없애 넓어진 자리 채우기)
+            float top = 0, colX = 0, colW = 0;   // 12-03 상자가 화면 아래로 넘치면 오른쪽 옆 줄로 (오른쪽 설명 칸을 없애 넓어진 자리 채우기)
             for (int theme = 0; theme < TreeThemes.Length; theme++)
             {
                 var items = new List<int>();
@@ -145,20 +145,43 @@ namespace SalvageRun.Orbit
                 int Size(int k) { int n = 1; foreach (int c in kids[k]) n += Size(c); return n; }
                 foreach (int k in items) kids[k].Sort((a, b) => { int c = SweepSim.Zone[gtiles[a].stat].CompareTo(SweepSim.Zone[gtiles[b].stat]); return c != 0 ? c : Size(b).CompareTo(Size(a)); });
                 if (theme != 7) roots.Sort((a, b) => { int c = SweepSim.Zone[gtiles[a].stat].CompareTo(SweepSim.Zone[gtiles[b].stat]); return c != 0 ? c : Size(b).CompareTo(Size(a)); });
-                var spots = new Dictionary<int, Vector2>(); int row = 0;
-                void Place(int k, int depth) { spots[k] = new Vector2(depth, row); if (kids[k].Count == 0) { row++; return; } foreach (int c in kids[k]) Place(c, depth + 1); }
-                foreach (int k in roots) Place(k, 0);
-                var rows = new SortedSet<int>(); int minDepth = int.MaxValue, maxDepth = 0;
-                foreach (int k in items) if (st[k] > 0) { rows.Add((int)spots[k].y); minDepth = Mathf.Min(minDepth, (int)spots[k].x); maxDepth = Mathf.Max(maxDepth, (int)spots[k].x); }
-                if (rows.Count == 0) continue;
-                var rowMap = new Dictionary<int, int>(); int compact = 0; foreach (int r in rows) rowMap[r] = compact++;
-                float height = rows.Count + 20f / 31f;   // 12-03 마지막 줄 숫자가 상자 테두리에 안 걸리게
-                if (top > 0 && top + height > colH) { colX += colW + 0.5f; colW = 0; top = 0; }
-                foreach (int k in items) if (st[k] > 0) gtiles[k].cell = new Vector2(colX + 1.4f + spots[k].x - minDepth, top + 0.5f + 6f / 31f + rowMap[(int)spots[k].y]);
-                treePanels.Add(new Rect(colX, top, 2.1f + maxDepth - minDepth, height)); colW = Mathf.Max(colW, 2.1f + maxDepth - minDepth);
-                treeHeads.Add(new Vector2(colX + 0.38f, top + height * 0.5f));
-                treePanelThemes.Add(theme);
-                top += height + 6.67f / 31f;
+                // 12-03 사장님 「상자를 더 나누면 됨」 — 큰 테마를 작은 상자로: 가지가 4칸 넘고 상자가 7칸을 넘기면 그 가지를 새 상자로 (보조 무기는 무기마다 · 항로 · 교차는 한 상자)
+                var boxes = new List<List<int>>();
+                void MakeBox(List<int> heads)
+                {
+                    var box = new List<int>(); boxes.Add(box);
+                    void Fill(int n)
+                    {
+                        box.Add(n);
+                        foreach (int c in kids[n].ToArray())
+                        {
+                            if (Size(c) > 3 && box.Count + Size(c) > 7) { kids[n].Remove(c); gtiles[c].vpar = -1; MakeBox(new List<int> { c }); }
+                            else Fill(c);
+                        }
+                    }
+                    foreach (int h in heads) Fill(h);
+                }
+                if (theme == 6 || theme == 8) { var all = new List<int>(); void All(int n) { all.Add(n); foreach (int c in kids[n]) All(c); } foreach (int r in roots) All(r); boxes.Add(all); }
+                else if (theme == 7) foreach (int r in roots) { var one = new List<int>(); void One(int n) { one.Add(n); foreach (int c in kids[n]) One(c); } One(r); boxes.Add(one); }
+                else foreach (int r in roots) MakeBox(new List<int> { r });
+                foreach (var box in boxes)
+                {
+                    var inBox = new HashSet<int>(box); var bRoots = new List<int>();
+                    foreach (int k in box) if (gtiles[k].vpar < 0 || !inBox.Contains(gtiles[k].vpar)) bRoots.Add(k);
+                    var spots = new Dictionary<int, Vector2>(); int row = 0;
+                    void Place(int k, int depth) { spots[k] = new Vector2(depth, row); var ks = kids[k].FindAll(c => inBox.Contains(c)); if (ks.Count == 0) { row++; return; } foreach (int c in ks) Place(c, depth + 1); }
+                    foreach (int k in bRoots) Place(k, 0);
+                    var rows = new SortedSet<int>(); int minDepth = int.MaxValue, maxDepth = 0;
+                    foreach (int k in box) if (st[k] > 0) { rows.Add((int)spots[k].y); minDepth = Mathf.Min(minDepth, (int)spots[k].x); maxDepth = Mathf.Max(maxDepth, (int)spots[k].x); }
+                    if (rows.Count == 0) continue;
+                    var rowMap = new Dictionary<int, int>(); int compact = 0; foreach (int r in rows) rowMap[r] = compact++;
+                    float height = rows.Count + 20f / 31f;   // 마지막 줄 숫자가 상자 테두리에 안 걸리게
+                    foreach (int k in box) if (st[k] > 0) { gtiles[k].cell = new Vector2(colX + 1.4f + spots[k].x - minDepth, top + 0.5f + 6f / 31f + rowMap[(int)spots[k].y]); tilePanel[k] = treePanels.Count; }
+                    treePanels.Add(new Rect(colX, top, 2.1f + maxDepth - minDepth, height)); colW = Mathf.Max(colW, 2.1f + maxDepth - minDepth);
+                    treeHeads.Add(new Vector2(colX + 0.38f, top + height * 0.5f));
+                    treePanelThemes.Add(theme);
+                    top += height + 6.67f / 31f;
+                }
             }
         }
 
@@ -434,7 +457,7 @@ namespace SalvageRun.Orbit
                 var t = gtiles[k];
                 int pk = t.vpar;
                 if (pk >= 0 && st[pk] == 0) continue;
-                var a = pk >= 0 ? ToScr(gtiles[pk].cell) : ToScr(treeHeads[treePanelThemes.IndexOf(TreeTheme(k))]);
+                var a = pk >= 0 ? ToScr(gtiles[pk].cell) : ToScr(treeHeads[tilePanel.TryGetValue(k, out int bp) ? bp : 0]);
                 var b = ToScr(t.cell);
                 var path = CircuitPath(a, b, (pk >= 0 ? 11 : 15.5f) * zz, 11 * zz);
                 Color wire = st[k] == 3 ? new Color(0.95f, 0.77f, 0.35f) : st[k] == 2 ? new Color(0.57f, 0.45f, 0.24f) : new Color(0.31f, 0.27f, 0.19f);

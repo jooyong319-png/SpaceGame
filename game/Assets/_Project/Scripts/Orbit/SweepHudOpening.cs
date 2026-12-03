@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit
                 if (k <= 0) continue;
                 Color c = new Color(0.95f, 0.77f, 0.35f);
                 float al = k < 1 ? 1 : Mathf.Max(0.5f, 1 - (t - Lit(i)) * 0.9f) * (1 - fade * 0.25f);
-                var a = pk >= 0 ? P(gtiles[pk].cell) : P(treeHeads[treePanelThemes.IndexOf(TreeTheme(i))]); var b = P(g.cell);
+                var a = pk >= 0 ? P(gtiles[pk].cell) : P(treeHeads[tilePanel.TryGetValue(i, out int bp) ? bp : 0]); var b = P(g.cell);
                 var path = CircuitPath(a, b, (pk >= 0 ? 22 : 30) * z, 22 * z);
                 float total = 0; for (int q = 1; q < path.Count; q++) total += Vector2.Distance(path[q - 1], path[q]);
                 float left = total * Mathf.Clamp01(k); var m = path[0];
