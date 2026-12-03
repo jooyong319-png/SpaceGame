@@ -152,7 +152,7 @@ namespace SalvageRun.Orbit
                 foreach (int k in items) if (st[k] > 0) { rows.Add((int)spots[k].y); minDepth = Mathf.Min(minDepth, (int)spots[k].x); maxDepth = Mathf.Max(maxDepth, (int)spots[k].x); }
                 if (rows.Count == 0) continue;
                 var rowMap = new Dictionary<int, int>(); int compact = 0; foreach (int r in rows) rowMap[r] = compact++;
-                float height = rows.Count + 12f / 31f;
+                float height = rows.Count + 20f / 31f;   // 12-03 마지막 줄 숫자가 상자 테두리에 안 걸리게
                 foreach (int k in items) if (st[k] > 0) gtiles[k].cell = new Vector2(1.4f + spots[k].x - minDepth, top + 0.5f + 6f / 31f + rowMap[(int)spots[k].y]);
                 treePanels.Add(new Rect(0, top, 2.1f + maxDepth - minDepth, height));
                 treeHeads.Add(new Vector2(0.38f, top + height * 0.5f));
@@ -380,7 +380,7 @@ namespace SalvageRun.Orbit
                 st[k] = GTileState(k);
             }
             ArrangeTree(st);
-            Vector2 cellStep = new Vector2(49f, 31f) * TreeK;
+            Vector2 cellStep = new Vector2(49f, 37f) * TreeK;   // 12-03 줄 간격 31 → 37 (칩 아래 숫자가 아래 줄 칩에 안 가리게)
             camZ = 1f; camC = Vector2.zero;
             var ev = Event.current;
             // 🔍 확대 (09-24 사장님 「PC 게임이니 확대」) — 휠 = 마우스 자리를 중심으로 0.6~3배 · 끌기(왼쪽/오른쪽) = 이동 · [+][−][맞춤]
@@ -495,13 +495,13 @@ namespace SalvageRun.Orbit
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
                 if (!isRoot && SweepSim.KeyNodes.Contains(n.id) && !sil) { float kp = sim.S.keys > 0 && next ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3 + k) : 0.3f; GUI.color = new Color(0.71f, 0.61f, 1f, owned ? 0.9f : 0.35f + 0.3f * kp); Frame(new Rect(r.x - 3 * zz, r.y - 3 * zz, r.width + 6 * zz, r.height + 6 * zz), GUI.color, 1.5f); GUI.color = Color.white; }   // 열쇠 칸 — 보라 테 · 열쇠가 있을 때만 깜빡
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.S.weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
-                if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.yMax - 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
+                if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.y + 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
                 if (!isRoot && SweepSim.Tiles(t.stat) > 1 && userZ >= 0.85f)   // 12-01 사장님 「멀리 가면 0/3 이 깨져 보임」 — 축소하면 숫자 숨김 (임시값 0.85)
                 {
                     int bought = sim.NextTile(t.stat) - 1;
                     string progress = bought + "/" + SweepSim.Tiles(t.stat);
                     GUI.color = bought > 0 ? SweepGame.Amber : new Color(0.5f, 0.56f, 0.64f);
-                    Lbl(new Rect(pc.x - 20, r.yMax + 1 * zz, 40, 8 * zz), "<size=7>" + progress + "</size>", center);
+                    Lbl(new Rect(pc.x - 24, r.yMax + 1 * zz, 48, 13 * zz), "<size=9>" + progress + "</size>", center);   // 12-03 사장님 「숫자 잘림」 — 글자보다 낮은 칸(8)에 그려 위아래가 잘렸다 → 13 · 크기 9
                     GUI.color = Color.white;
                 }
                 if (showCost && (next && !lockedTile || inf && owned))
@@ -641,9 +641,9 @@ namespace SalvageRun.Orbit
         GUIStyle tipSt;
         Rect testArea; float testK;
         /// <summary>에디터 촬영 점검용 — 이 칸 첫 타일이 지난 프레임 정비고 화면 안에 있었나</summary>
-        public void TestTreeFocus(Vector2 cell) { if (testK > 0) pan = testArea.center - testArea.position - new Vector2(9, 9) - Vector2.Scale(cell, new Vector2(testK, testK * 31f / 49f)); }
+        public void TestTreeFocus(Vector2 cell) { if (testK > 0) pan = testArea.center - testArea.position - new Vector2(9, 9) - Vector2.Scale(cell, new Vector2(testK, testK * 37f / 49f)); }
         public void TestTreeFocusId(string id) { int k = TileOf(id); if (k >= 0) TestTreeFocus(gtiles[k].cell); }
-        public bool TestTileSeen(string id) { int k = TileOf(id); if (k < 0 || testK <= 0) return false; var p = testArea.position + new Vector2(9, 9) + pan + Vector2.Scale(gtiles[k].cell, new Vector2(testK, testK * 31f / 49f)); return testArea.Contains(p); }
+        public bool TestTileSeen(string id) { int k = TileOf(id); if (k < 0 || testK <= 0) return false; var p = testArea.position + new Vector2(9, 9) + pan + Vector2.Scale(gtiles[k].cell, new Vector2(testK, testK * 37f / 49f)); return testArea.Contains(p); }
         public int TileOf(string id) { EnsureGraph(); int ni = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == ni && gtiles[k].j == 1) return k; return -1; }   // 에디터 촬영용 — 노드 첫 칸 번호
         void TileTip(int k, int[] st, Rect cr, Rect area)
         {
