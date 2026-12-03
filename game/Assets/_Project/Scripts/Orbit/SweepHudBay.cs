@@ -97,7 +97,7 @@ namespace SalvageRun.Orbit
             treePanels.Clear(); treeHeads.Clear(); treePanelThemes.Clear();
             var ids = new Dictionary<string, int>();
             for (int k = 1; k < gtiles.Count; k++) ids[SweepSim.Nodes[gtiles[k].stat].id] = k;
-            float top = 0;
+            float top = 0, colX = 0, colW = 0, colH = 460f / (37f * TreeK) - 0.3f;   // 12-03 상자가 화면 아래로 넘치면 오른쪽 옆 줄로 (오른쪽 설명 칸을 없애 넓어진 자리 채우기)
             for (int theme = 0; theme < TreeThemes.Length; theme++)
             {
                 var items = new List<int>();
@@ -153,9 +153,10 @@ namespace SalvageRun.Orbit
                 if (rows.Count == 0) continue;
                 var rowMap = new Dictionary<int, int>(); int compact = 0; foreach (int r in rows) rowMap[r] = compact++;
                 float height = rows.Count + 20f / 31f;   // 12-03 마지막 줄 숫자가 상자 테두리에 안 걸리게
-                foreach (int k in items) if (st[k] > 0) gtiles[k].cell = new Vector2(1.4f + spots[k].x - minDepth, top + 0.5f + 6f / 31f + rowMap[(int)spots[k].y]);
-                treePanels.Add(new Rect(0, top, 2.1f + maxDepth - minDepth, height));
-                treeHeads.Add(new Vector2(0.38f, top + height * 0.5f));
+                if (top > 0 && top + height > colH) { colX += colW + 0.5f; colW = 0; top = 0; }
+                foreach (int k in items) if (st[k] > 0) gtiles[k].cell = new Vector2(colX + 1.4f + spots[k].x - minDepth, top + 0.5f + 6f / 31f + rowMap[(int)spots[k].y]);
+                treePanels.Add(new Rect(colX, top, 2.1f + maxDepth - minDepth, height)); colW = Mathf.Max(colW, 2.1f + maxDepth - minDepth);
+                treeHeads.Add(new Vector2(colX + 0.38f, top + height * 0.5f));
                 treePanelThemes.Add(theme);
                 top += height + 6.67f / 31f;
             }
@@ -347,7 +348,7 @@ namespace SalvageRun.Orbit
             float right = (monTex != null ? MonRight : ox + 960) - 12;      // 오른쪽 세로 탭 · 모니터 테(8) · ⚙ 설정 앞에서 멈춘다 (넓은 화면 ox+948)
             var pr = new Rect(right - PanelW, 84, PanelW, 460);
             float areaL = ox + MonBd + 6;   // 12-03 모니터 테 안쪽부터 — 새 배치는 왼쪽부터 쌓여 테 밖(0~ox)에 그리면 잘렸다
-            var area = new Rect(areaL, 84, pr.x - 2 - areaL, 460);
+            var area = new Rect(areaL, 84, right - areaL, 460);   // 12-03 사장님 「오른쪽 설명 칸 필요 없지 않나」 — 설명은 칸 옆 작은 창 · 구매는 칸 누르기
             GUI.color = BpBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             void BayHead()
             {
@@ -630,7 +631,7 @@ namespace SalvageRun.Orbit
             }
             if (hover < 0 && TestTip >= 0 && TestTip < nT && st[TestTip] != 0) hover = TestTip;   // 에디터 시험용 — 이 칸 설명을 띄운다
             if (hover >= 0) panelK = hover;
-            BayPanel(pr, panelK, st);
+            // BayPanel(pr, panelK, st) — 12-03 오른쪽 설명 칸 없앰 (칸 옆 설명 창으로 충분)
             if (hover >= 0 && !(dragging && dragMoved) && tileScr.TryGetValue(hover, out var tipR)) TileTip(hover, st, tipR, area);
             tileScr.Clear();
         }
