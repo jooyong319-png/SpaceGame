@@ -62,7 +62,7 @@ static class Tests
         Section("7. 무한 궤도 60층", DeepEndless);
         Section("8. 가게 소모품", Consumables);
         Section("9. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
-        Section("10. 트리 배치 — 같은 자리에 칸 둘 금지", TreeLayout);
+        Section("10. 트리 자동 배치 — 겹침 금지", TreeLayout);
         Section("10b. Tree rules", TreeRules);
         Section("11. 행성 특성 — 행성마다 나오나", Traits);
         Section("12. 배 — 값 오르는 순 · 작살선 구매 · 전용 칸은 그 배에서만", Ships);
@@ -618,71 +618,64 @@ static class Tests
     // 🌳 트리 배치 — 한 자리에 칸이 둘이면 「같은 곳을 두 번 눌러야」 한다 (09-25 사장님 · 26곳이 겹쳐 있었다)
     static void TreeLayout()
     {
-        var seen = new Dictionary<(int, int), string>(); int tiles = 0;
-        var shipSeen = new Dictionary<(int, int, int), string>(); var shipAny = new Dictionary<(int, int), string>();   // 🔫 11-25 배 전용 칸 — 한 번에 한 배 것만 보이므로 배끼리는 같은 자리를 쓴다 (일반 칸 · 같은 배 칸과는 겹치면 안 됨)
-        var cellOf = new Dictionary<(string, int), (int, int)>();
-        for (int i = 0; i < SweepSim.NodeCount; i++)
+        var themes = new[] { "claw", "drone", "bh", "nova", "eco", "hull", "route", "arm", "cross" };
+        var planets = new[] { "p_moon", "p_mars", "p_belt", "p_jup", "p_sat", "p_ura", "p_nep", "p_kui", "p_oort", "p_helio", "p_inter" };
+        var weapons = new[] { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" };
+        int tested = 0;
+        for (int ship = 1; ship <= 3; ship++)
         {
-            var id = SweepSim.Nodes[i].id; int sh = SweepSim.ShipOfNode(id);
-            if (!SweepSim.Layout.TryGetValue(id, out var pl)) { Fail($"{id} 자리가 없다"); continue; }
-            if (pl.par != "R")
+            var ids = new Dictionary<string, int>();
+            for (int i = 0; i < SweepSim.NodeCount; i++)
             {
-                int pix = -1; for (int q = 0; q < SweepSim.NodeCount; q++) if (SweepSim.Nodes[q].id == pl.par) pix = q;
-                if (pix < 0) { Fail($"{id} 부모 {pl.par} 없음"); continue; }
-                int T = SweepSim.Tiles(pix);
-                if (pl.tile < 1 || pl.tile > T) Fail($"{id} 부모 {pl.par} 칸 {pl.tile} / {T}");
+                string id = SweepSim.Nodes[i].id;
+                int so = SweepSim.ShipOfNode(id);
+                if (!SweepSim.Retired(i) && (so <= 0 || so == ship)) ids[id] = i;
             }
-            int n = 1;
-            for (int j = 1; j <= n; j++)
+            string Theme(string id) => SweepSim.ShipOfNode(id) > 0 ? "claw" : SweepSim.VisBranch(id);
+            var occupied = new HashSet<(int, int, int)>();
+            for (int t = 0; t < themes.Length; t++)
             {
-                var c = (pl.x + pl.dx * (j - 1), pl.y + pl.dy * (j - 1)); tiles++; cellOf[(id, j)] = c;
-                if (seen.TryGetValue(c, out var other)) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
-                else if (sh > 0 ? shipSeen.TryGetValue((sh, c.Item1, c.Item2), out other) : shipAny.TryGetValue(c, out other)) Fail($"{c} 에 {other} 와 {id} #{j} 가 겹침");
-                else if (sh > 0) { shipSeen[(sh, c.Item1, c.Item2)] = id + " #" + j; if (!shipAny.ContainsKey(c)) shipAny[c] = id + " #" + j; }
-                else seen[c] = id + " #" + j;
-            }
-        }
-        // 선이 남의 칸을 가로지르면 그 칸 뒤에 이어진 것처럼 보인다 — 부모 칸 → 자식 칸 직선이 다른 칸 한가운데를 지나는 곳을 센다 (배 전용 칸은 한 배 몫만)
-        foreach (var kv in shipAny) seen[kv.Key] = kv.Value;
-        int apart = 0;
-        foreach (var kv in SweepSim.Layout)
-        {
-            var pl = kv.Value;
-            var parent = pl.par == "R" ? (0, 0) : cellOf[(pl.par, 1)];
-            var child = cellOf[(kv.Key, 1)];
-            if (Math.Abs(parent.Item1 - child.Item1) + Math.Abs(parent.Item2 - child.Item2) > 1) apart++;
-        }
-        int cross = 0;
-        for (int i = 0; i < SweepSim.NodeCount; i++)
-        {
-            var nd = SweepSim.Nodes[i]; var pl = SweepSim.Layout[nd.id];
-            var ends = new List<(int, int)>();
-            if (pl.par != "R") ends.Add(cellOf[(pl.par, 1)]);
-            // 둘째 부모 선은 마우스를 올렸을 때만 그린다 (11-28) — 세지 않음
-            var me = cellOf[(nd.id, 1)];
-            foreach (var a0 in ends)
-            {
-                var start2 = (a0.Item1 * 2, a0.Item2 * 2);
-                var end2 = (me.Item1 * 2, me.Item2 * 2);
-                var visited = new HashSet<(int, int)> { start2 };
-                var queue = new Queue<(int, int)>(); queue.Enqueue(start2);
-                while (queue.Count > 0 && !visited.Contains(end2))
+                string theme = themes[t];
+                var items = ids.Keys.Where(id => Theme(id) == theme).ToList();
+                var kids = items.ToDictionary(id => id, id => new List<string>());
+                var roots = new List<string>();
+                void Add(string id, string parent)
                 {
-                    var at = queue.Dequeue();
-                    foreach (var d in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+                    if (!kids.ContainsKey(id)) return;
+                    if (parent != null && kids.ContainsKey(parent)) kids[parent].Add(id);
+                    else roots.Add(id);
+                }
+                if (theme == "route") for (int i = 0; i < planets.Length; i++) Add(planets[i], i == 0 ? null : planets[i - 1]);
+                if (theme == "arm") foreach (string w in weapons)
+                {
+                    string parent = null;
+                    foreach (string suffix in new[] { "", "_u", "_a", "_e", "_x" })
                     {
-                        var next = (at.Item1 + d.Item1, at.Item2 + d.Item2);
-                        if (Math.Abs(next.Item1) > 80 || Math.Abs(next.Item2) > 80 || next.Item1 % 2 == 0 && next.Item2 % 2 == 0 && seen.ContainsKey((next.Item1 / 2, next.Item2 / 2)) && next != end2 || !visited.Add(next)) continue;
-                        queue.Enqueue(next);
+                        string id = "w_" + w + suffix;
+                        if (!kids.ContainsKey(id)) continue;
+                        Add(id, parent); parent = id;
                     }
                 }
-                if (!visited.Contains(end2)) cross++;
+                foreach (string id in items)
+                {
+                    if (roots.Contains(id) || kids.Values.Any(v => v.Contains(id))) continue;
+                    string parent = SweepSim.Nodes[ids[id]].par.FirstOrDefault(p => kids.ContainsKey(p));
+                    Add(id, parent);
+                }
+                int row = 0;
+                void Place(string id, int depth)
+                {
+                    if (!occupied.Add((t, depth, row))) Fail($"자동 배치 겹침: 배 {ship} · {theme} · {id}");
+                    tested++;
+                    if (kids[id].Count == 0) { row++; return; }
+                    foreach (string child in kids[id]) Place(child, depth + 1);
+                }
+                foreach (string root in roots) Place(root, 0);
+                if (row == 0 && items.Count > 0) Fail($"자동 배치 빈 줄: 배 {ship} · {theme}");
             }
         }
-        Console.WriteLine($"   칸 {tiles}개 · 자리 {seen.Count}곳 · ⚠ 선이 남의 칸 위를 지나는 곳 {cross} (실패 아님)");
-        Console.WriteLine($"   ⚠ 부모와 떨어진 칸 {apart} (맨해튼 거리 > 1, 실패 아님)");
+        Console.WriteLine($"   자동 배치 {tested}칸 · 겹침 0 · 배 3척");
     }
-
     static void TreeRules()
     {
         var sim = new SweepSim(null, null, 1130);

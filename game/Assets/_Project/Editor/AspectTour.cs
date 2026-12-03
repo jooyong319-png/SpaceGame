@@ -114,7 +114,7 @@ namespace SalvageRun.EditorTools
                     case 17: if (Time.time - introShotAt >= 5f) { step = 5; f0 = Time.frameCount; } break;
                     case 5: if (Wait(40)) { Shot("2tree"); if (one) { g.hud.TestTip = g.hud.TileOf("c_pow"); step = 20; f0 = Time.frameCount; } else Next(); } break;   // RunOne 만 — 칸 설명 창 · 발사 장면 두 장 더
                     case 20: if (Wait(30)) { Shot("2tree_tip"); OpenFor(g, "w_vac"); g.hud.TestTip = g.hud.TileOf("w_vac"); step = 21; f0 = Time.frameCount; } break;
-                    case 21: if (Wait(40)) { Shot("2tree_wprev"); g.hud.TestTip = -1; UndoOpen(g); step = 120; f0 = Time.frameCount; } break;
+                    case 21: g.hud.TestTreeFocusId("w_vac"); if (Wait(40)) { Shot("2tree_wprev"); g.hud.TestTip = -1; UndoOpen(g); step = 120; f0 = Time.frameCount; } break;
                     // 🎆 11-27 V6 — UI 연출 (상태 · 돈 · 신용은 안 바꾸고 연출만 부른다)
                     case 120: if (Wait(10)) { g.hud.TestBuyFx(g.hud.TileOf("c_pow")); uiT0 = Time.unscaledTime; step = 121; f0 = Time.frameCount; } break;
                     case 121: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.01f || Wait(120)) { Shot("9v6_buy"); step = 6; f0 = Time.frameCount; } break;
