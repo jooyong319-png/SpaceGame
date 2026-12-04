@@ -92,8 +92,14 @@ namespace SalvageRun.Orbit
         }
 
         // 12-04 사장님 「같은 모양 쓰지 마 · 데미지 관련 나눠」 — 상자 = 하는 일 하나 (칸 수로 자르지 않음) · 머리 모듈은 상자마다 다른 그림 head_<key>
-        static readonly string[] TreeBoxKeys = { "claw_fire", "claw_shot", "ship", "drone_fleet", "drone_perf", "drone_supply", "bh_pull", "bh_blast", "bh_freq", "nova", "hull", "eco_val", "eco_eye", "w_laser", "w_chain", "w_vac", "w_mine", "w_frz", "w_clus", "w_rail", "w_orb", "route", "cross" };
-        static readonly int[] TreeBoxTheme = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 5, 4, 4, 7, 7, 7, 7, 7, 7, 7, 7, 6, 8 };
+        // 🔀 12-04 갈림 「가」 — 갈림 쪽마다 상자 하나 (fk<갈림><a|b>) · 한쪽을 사면 반대쪽 상자가 그 번호 동안 잠긴다
+        static readonly string[] TreeBoxKeys = { "claw_fire", "claw_shot", "fk0a", "fk0b", "ship", "drone_fleet", "drone_perf", "fk1a", "fk1b", "drone_supply", "bh_pull", "bh_blast", "fk2a", "fk2b", "bh_freq", "nova", "fk3a", "fk3b", "hull", "eco_val", "eco_eye", "fk4a", "fk4b", "w_laser", "w_chain", "w_vac", "w_mine", "w_frz", "w_clus", "w_rail", "w_orb", "route", "cross" };
+        static readonly int[] TreeBoxTheme = { 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 5, 4, 4, 4, 4, 7, 7, 7, 7, 7, 7, 7, 7, 6, 8 };
+        static bool PanelFork(string key, out int fork, out int side) { fork = side = -1; if (key == null || key.Length != 4 || !key.StartsWith("fk")) return false; fork = key[2] - '0'; side = key[3] == 'a' ? 0 : 1; return true; }
+        float[] forkCutAt = { -9, -9, -9, -9, -9 };
+        readonly List<(Rect, Color)> cutSparks = new List<(Rect, Color)>();
+        public void OnForkChosen(int fork, int side) { if (fork >= 0 && fork < forkCutAt.Length) forkCutAt[fork] = Time.unscaledTime; OrbitSfx.Play("clank", 0.6f, 0.05f, 0f); }   // ✂ 반대쪽 회로선이 빨갛게 끊긴다
+        bool PanelLocked(int panel, out int fork, out int side) { fork = side = -1; if (panel < 0 || panel >= treePanelKeys.Count || !PanelFork(treePanelKeys[panel], out fork, out side)) return false; int ch = sim.ForkChosen(fork); return ch >= 0 && ch != side; }
         static readonly Dictionary<string, string> TreeBoxOf = MakeTreeBoxOf();
         static Dictionary<string, string> MakeTreeBoxOf()
         {
@@ -116,6 +122,7 @@ namespace SalvageRun.Orbit
         int TreeBox(int k)
         {
             string id = SweepSim.Nodes[gtiles[k].stat].id;
+            int fk = sim.ForkOf(gtiles[k].stat); if (fk >= 0) return System.Array.IndexOf(TreeBoxKeys, "fk" + fk + (sim.SideOf(gtiles[k].stat) == 0 ? "a" : "b"));
             if (SweepSim.ShipOfNode(id) > 0) return System.Array.IndexOf(TreeBoxKeys, "ship");
             if (TreeBoxOf.TryGetValue(id, out var key)) return System.Array.IndexOf(TreeBoxKeys, key);
             if (id.StartsWith("p_")) return System.Array.IndexOf(TreeBoxKeys, "route");
@@ -499,10 +506,12 @@ namespace SalvageRun.Orbit
                 else { GUI.color = BpMinor; for (float y = area.y + 10; y < area.yMax; y += 20) for (float x = area.x + 10; x < area.xMax; x += 20) GUI.DrawTexture(new Rect(Mathf.Round(x), Mathf.Round(y), 2, 2), white); }
                 GUI.color = Color.white;
             }
+            var forkBoxes = new List<(Rect r, int panel)>(); cutSparks.Clear();
             for (int i = 0; i < treePanels.Count; i++)
             {
                 var box = treePanels[i]; var a = ToScr(box.position); var b = ToScr(box.position + box.size);
                 var r = new Rect(Mathf.Round(a.x), Mathf.Round(a.y), Mathf.Round(b.x - a.x), Mathf.Round(b.y - a.y));
+                if (PanelFork(treePanelKeys[i], out _, out _)) forkBoxes.Add((r, i));
                 GUI.color = new Color(0.04f, 0.09f, 0.15f, 0.9f); GUI.DrawTexture(r, white);
                 var pf = TreeArt("panel_frame");
                 if (pf != null) { GUI.color = Color.white; Slice9(r, pf, 16, Mathf.Max(1, 1.5f * zz)); }   // 상자 테 = 얇은 금선 + 모서리 나사 판
@@ -527,6 +536,38 @@ namespace SalvageRun.Orbit
                 var b = ToScr(t.cell);
                 var path = CircuitPath(a, b, pk >= 0 ? 11 * zz : 31 * TreeK * zz * 32f / 54f, 11 * zz);   // 머리 모듈은 핀 끝에서 선 시작 (홈 안까지 안 파고들게)
                 Color wire = st[k] == 3 ? new Color(0.95f, 0.77f, 0.35f) : st[k] == 2 ? new Color(0.57f, 0.45f, 0.24f) : new Color(0.31f, 0.27f, 0.19f);
+                int wf = -1; bool cutWire = pk < 0 && t.stat >= 0 && sim.ForkLocked(t.stat) && PanelLocked(tilePanel.TryGetValue(k, out int wp) ? wp : -1, out wf, out _);
+                if (cutWire)   // ✂ 잠긴 갈림 — 머리 모듈에서 오는 선이 가운데서 끊긴 빨간 선
+                {
+                    float ce = Time.unscaledTime - forkCutAt[wf];
+                    float plen = 0; for (int q = 1; q < path.Count; q++) plen += Vector2.Distance(path[q - 1], path[q]);
+                    float gap = Mathf.Max(10, 16 * zz), mid = plen * 0.5f;
+                    bool anim = ce >= 0 && ce < 0.9f && !reduceMotion;
+                    float flick = anim && ce < 0.35f ? (Mathf.Sin(ce * 90) > 0 ? 1 : 0.35f) : 1;
+                    Color rc = anim ? Color.Lerp(new Color(1f, 0.35f, 0.3f), new Color(0.42f, 0.14f, 0.12f), Mathf.Clamp01((ce - 0.35f) / 0.5f)) : new Color(0.42f, 0.14f, 0.12f);
+                    rc.a *= flick;
+                    float run = 0;
+                    for (int q = 1; q < path.Count; q++)
+                    {
+                        float seg = Vector2.Distance(path[q - 1], path[q]); if (seg <= 0) continue;
+                        float s0 = run, s1 = run + seg; run = s1;
+                        float g0 = mid - gap / 2, g1 = mid + gap / 2;
+                        if (s1 <= g0 || s0 >= g1) { Line(path[q - 1], path[q], rc, Mathf.Max(2, 3 * zz)); continue; }
+                        if (s0 < g0) Line(path[q - 1], Vector2.Lerp(path[q - 1], path[q], (g0 - s0) / seg), rc, Mathf.Max(2, 3 * zz));
+                        if (s1 > g1) Line(Vector2.Lerp(path[q - 1], path[q], (g1 - s0) / seg), path[q], rc, Mathf.Max(2, 3 * zz));
+                    }
+                    if (anim)   // 끊긴 자리에서 네모 불똥이 튄다
+                    {
+                        var cp = PathPoint(path, mid); float u = ce / 0.9f;
+                        for (int sp = 0; sp < 12; sp++)
+                        {
+                            float ang = (sp * 137f + k * 53f) * Mathf.Deg2Rad, dist = (6 + 26 * u) * zz * (0.6f + (sp % 3) * 0.25f);
+                            float s = Mathf.Max(2, Mathf.Round(4 * zz * (1 - u * 0.6f)));
+                            cutSparks.Add((new Rect(Mathf.Round(cp.x + Mathf.Cos(ang) * dist - s / 2), Mathf.Round(cp.y + Mathf.Sin(ang) * dist - s / 2), s, s), new Color(1f, 0.55f - 0.3f * u, 0.35f, 1 - u)));   // 어두운 막 위에 그린다
+                        }
+                    }
+                    continue;
+                }
                 GUI.color = wire; GUI.DrawTexture(new Rect(path[0].x - 2 * zz, path[0].y - 2 * zz, 4 * zz, 4 * zz), white); GUI.color = Color.white;
                 for (int q = 1; q < path.Count; q++) if (st[k] == 1) DashLine(path[q - 1], path[q], wire, Mathf.Max(1, 2 * zz), 6 * zz); else Line(path[q - 1], path[q], wire, Mathf.Max(2, 3 * zz));   // 12-03 칩이 커져 선도 굵게
                 if (!reduceMotion && st[k] >= 2) WireFlow(path, k, st[k] == 3 || t.stat >= 0 && sim.S.lv[t.stat] > 0, zz);
@@ -629,7 +670,8 @@ namespace SalvageRun.Orbit
                 GUI.color = owned || paid ? new Color(1f, 0.96f, 0.86f) : next ? (lockedTile ? new Color(0.3f, 0.36f, 0.44f) : new Color(0.74f, 0.8f, 0.88f)) : new Color(0.16f, 0.22f, 0.3f);
                 float isz = sz * 0.62f;
                 int planetI = isRoot ? -1 : System.Array.IndexOf(SweepSim.PlanetNode, n.id);
-                if (sil) { GUI.color = new Color(0.42f, 0.48f, 0.56f); Lbl(new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz), "<size=" + Mathf.RoundToInt(sz * 0.5f) + "><b>?</b></size>", center); }   // 12-04 사장님 「다음다음 칸도 보이게 · 아이콘은 ?」
+                bool finishHid = !isRoot && !paid && SweepSim.IsFinish(n.id) && !sim.FinishReady(t.stat);   // ★ 가지를 다 사기 전엔 ?
+                if (sil || finishHid) { GUI.color = finishHid ? new Color(0.95f, 0.77f, 0.35f, lockedTile && sim.ForkLocked(t.stat) ? 0.35f : 0.8f) : new Color(0.42f, 0.48f, 0.56f); Lbl(new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz), "<size=" + Mathf.RoundToInt(sz * 0.5f) + "><b>?</b></size>", center); }   // 12-04 사장님 「다음다음 칸도 보이게 · 아이콘은 ?」
                 else if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.S.weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
@@ -664,6 +706,23 @@ namespace SalvageRun.Orbit
                 { OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); tileDenyT[k] = Time.unscaledTime; int bk = ns == NodeSt.Hidden ? BlockTile(k) : -1; Deny(pc, bk >= 0 ? TileName(bk) + Loc.T(" 먼저") : WhyNot(t.stat)); }   // 🚫 안 눌리는 칸 — 왜 안 되는지 그 자리에 (09-25 사장님 「안 눌리는 게 있던데」)
             }
             pendingBuy = -1;
+            foreach (var (fr, fp) in forkBoxes)   // 🔀 갈림 이름표 (상자 위 테) · 잠긴 쪽은 상자째 어둡게
+            {
+                PanelFork(treePanelKeys[fp], out int ff, out int fs);
+                int ch = sim.ForkChosen(ff); bool lockBox = ch >= 0 && ch != fs, mine = ch == fs;
+                float ce = Time.unscaledTime - forkCutAt[ff], dim = ce >= 0 && ce < 0.9f && !reduceMotion ? Mathf.Clamp01((ce - 0.3f) / 0.6f) : 1;   // 끊긴 순간엔 빨간 선이 먼저 보이고 막이 천천히 덮는다
+                if (lockBox) { GUI.color = new Color(0.01f, 0.02f, 0.04f, 0.62f * dim); GUI.DrawTexture(fr, white); }
+                string nm = SweepSim.ForkSideNames[ff, fs];
+                string txt = lockBox ? "<color=#ff8a7a><b>" + nm + "</b>  " + Loc.T("이번 번호 동안 잠김") + "</color>" : mine ? "<color=#ffdf95><b>" + nm + "</b></color>" : "<color=#ffdf95><b>" + nm + "</b></color>  <color=#8a93a3>" + Loc.T("둘 중 하나") + "</color>";
+                var ts = new GUIStyle(label) { fontSize = Mathf.RoundToInt(Mathf.Clamp(6 * TreeK * zz, 11, 18)), alignment = TextAnchor.MiddleLeft, richText = true };
+                float tw = ts.CalcSize(new GUIContent(txt)).x + 12, th = ts.fontSize + 6;
+                var tr = new Rect(Mathf.Round(fr.x + 34 * TreeK * zz), Mathf.Round(fr.y - th / 2), tw, th);
+                GUI.color = new Color(0.04f, 0.07f, 0.12f, 1); GUI.DrawTexture(tr, white);
+                Frame(tr, lockBox ? new Color(0.62f, 0.22f, 0.19f) : new Color(0.62f, 0.5f, 0.27f), 1);
+                GUI.color = Color.white; Lbl(new Rect(tr.x + 6, tr.y, tw, th), txt, ts);
+            }
+            foreach (var (sr, sc) in cutSparks) { GUI.color = sc; GUI.DrawTexture(sr, white); }
+            GUI.color = Color.white;
             // 💲 값 딱지 — 칸을 다 그린 뒤 맨 위에 (옆 칸에 깔리지 않게)
             foreach (var (cp, cs, cc) in costLbls)
             {
@@ -886,6 +945,8 @@ namespace SalvageRun.Orbit
             string foot = "";
             if (vis == 3 && inf) foot = "<color=#ffdf95>∞ " + sim.S.lv[t.stat] + Loc.T("번 구매 · 반복 구매 가능</color>");   // 누적 칸 — 다음 가격은 단추에
             else if (vis == 3) foot = Loc.T("<color=#6fcf97>보유 중</color>");
+            else if (ns == NodeSt.Locked && sim.ForkLocked(t.stat)) { int ff = sim.ForkOf(t.stat); foot = "<color=#ff8a7a>「" + SweepSim.ForkSideNames[ff, sim.ForkChosen(ff)] + Loc.T("」 선택 · 이번 번호 동안 잠김") + "</color>"; }
+            else if (ns == NodeSt.Locked && !sim.FinishReady(t.stat)) foot = "<color=#ffdf95>「" + SweepSim.ForkSideNames[sim.ForkOf(t.stat), sim.SideOf(t.stat)] + Loc.T("」 칸 전부 구매 시 오픈") + "</color>";
             else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
             else if (ns == NodeSt.Locked && sim.CapLocked(t.stat)) foot = "<color=#ffb36b>" + SweepSim.ZoneName[SweepSim.TileZone(t.stat, nextTile)] + Loc.T(" 진입 시 오픈") + "</color>";
             else if (ns == NodeSt.Locked && SweepSim.Zone[t.stat] > sim.ZoneOpen) foot = "<color=#ff9b8f>" + SweepSim.ZoneName[SweepSim.Zone[t.stat]] + Loc.T(" 항로를 열면 해금</color>");

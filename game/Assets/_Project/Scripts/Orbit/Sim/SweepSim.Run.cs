@@ -388,7 +388,7 @@ namespace SalvageRun.Orbit.Sim
         void Pull(double dt)
         {
             var r = R; r.holdT += dt;
-            double pr = PullR, pf = PullF;
+            double pr = PullR * (r.collapseRepeat ? 0.5 : 1), pf = PullF;   // 임시값
             foreach (var d in r.junk)
             {
                 if (d.dead) continue;                                               // 큰 잔해 · 장갑판도 끌려 든다 (09-26 밤)
@@ -407,7 +407,7 @@ namespace SalvageRun.Orbit.Sim
                         if (l != null && !l.dead && !l.free) { l.free = true; l.vx = (r.hx - l.x) * 1.5; l.vy = (r.hy - l.y) * 1.5; }
                 }
             }
-            if (r.packed.Count > Cap)
+            if (r.packed.Count > Cap * (r.collapseRepeat ? 0.5 : 1))
             {
                 // 붕괴 — 절반은 절반 값으로 흩어지고, 나머지는 그 자리에서 터진다
                 int lost = r.packed.Count / 2;
@@ -436,9 +436,12 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_sling") > 0 && n >= 3) Sling(r.hx, r.hy, Math.Min(12, 3 + n / 4));
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);
-            dmgCat = HoleCat; bhBlast = true; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK, false); bhBlast = false; dmgCat = -1;
+            bool wasCollapse = r.collapseRepeat;
+            dmgCat = HoleCat; bhBlast = true; DoBlast(r.hx, r.hy, (60 + n * 2.5) * BlastK * (r.collapseRepeat ? 0.5 : 1), false); bhBlast = false; dmgCat = -1;   // 임시값
             if (Lv("b_after") > 0) r.pend.Add(new Blast { x = r.hx, y = r.hy, t = 0.5, R = (60 + n * 2.5) * 0.5, after = true });   // 임시값
-            if (Lv("k_bh") > 0 && !r.bhRepeat && r.fuel > 0) { r.bhRepeat = true; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
+            if (Lv("x_collapse") > 0 && !r.collapseRepeat && r.fuel > 0) { r.collapseRepeat = true; r.holding = true; r.holdT = HoleDur - 1; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 3); }   // 임시값
+            else if (r.collapseRepeat) r.collapseRepeat = false;
+            if (Lv("k_bh") > 0 && !wasCollapse && !r.bhRepeat && !r.holding && r.fuel > 0) { r.bhRepeat = true; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.shots++; Emit(SwEv.SkillReady, r.hx, r.hy, 2); }   // ◆ 쌍둥이 — 그 자리에 한 번 더
             else r.bhRepeat = false;
             // 모이다 만 것들은 궤도로 돌아간다
             foreach (var d in r.junk) if (d.free && !d.dead && d.capT <= 0) d.capT = 0.6;

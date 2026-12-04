@@ -6,6 +6,23 @@ namespace SalvageRun.Orbit.Sim
     // 🌳 트리 — 칸 값 · 칸 상태 · 구역 (09-28 나눔)
     public sealed partial class SweepSim
     {
+        public static readonly string[] ForkNames = { Loc.T("사격"), Loc.T("드론"), Loc.T("블랙홀"), Loc.T("초신성"), Loc.T("경제") };
+        public static readonly string[,] ForkSideNames = { { Loc.T("속사"), Loc.T("강타") }, { Loc.T("대군"), Loc.T("정예") }, { Loc.T("흡입"), Loc.T("폭발") }, { Loc.T("거성"), Loc.T("성단") }, { Loc.T("현찰"), Loc.T("적립") } };
+        static readonly string[][][] ForkIds =
+        {
+            new[] { new[] { "c_spin", "c_over", "k_claw", "f_chainload", "x_barrage" }, new[] { "c_crit", "c_first", "c_double", "m_crit", "f_execute", "x_smite" } },
+            new[] { new[] { "d_pair", "d_fact", "m_dcount", "k_drone", "f_swarm", "x_horde" }, new[] { "d_king", "d_grade", "d_sig", "i_drone", "f_spot", "x_elite" } },
+            new[] { new[] { "b_pr", "b_pf", "b_pack", "q_sling", "m_bh" }, new[] { "b_br", "b_after", "b_chain", "q_meteor", "x_collapse" } },
+            new[] { new[] { "n_feed", "n_blast", "f_heavy", "x_hyper" }, new[] { "n_twin", "f_comet", "x_cluster" } },
+            new[] { new[] { "e_vault", "e_att", "e_tip", "e_brink", "x_cash" }, new[] { "e_save", "e_used", "e_shop", "k_eco", "x_compound" } }
+        };
+        static readonly HashSet<string> FinishIds = new HashSet<string> { "x_barrage", "x_smite", "x_horde", "x_elite", "m_bh", "x_collapse", "x_hyper", "x_cluster", "x_cash", "x_compound" };
+        public int ForkOf(int i) { if (i < 0 || i >= NodeCount) return -1; for (int f = 0; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0) return f; return -1; }
+        public int SideOf(int i) { int f = ForkOf(i); if (f < 0) return -1; return Array.IndexOf(ForkIds[f][0], Nodes[i].id) >= 0 ? 0 : 1; }
+        public int ForkChosen(int fork) { if (fork < 0 || fork >= ForkIds.Length) return -1; for (int side = 0; side < 2; side++) foreach (var id in ForkIds[fork][side]) if (Lv(id) > 0) return side; return -1; }
+        public bool ForkLocked(int i) { int f = ForkOf(i); return f >= 0 && S.lv[i] == 0 && ForkChosen(f) >= 0 && ForkChosen(f) != SideOf(i); }
+        public static bool IsFinish(string id) => FinishIds.Contains(id);   // ★ 가지 완성 칸
+        public bool FinishReady(int i) { if (!FinishIds.Contains(Nodes[i].id)) return true; int f = ForkOf(i), side = SideOf(i); foreach (var id in ForkIds[f][side]) { int j = NodeIx[id]; if (j != i && S.lv[j] < Nodes[j].max) return false; } return true; }
         // ───────────────────────── 트리
         public double Cost(int i) => CostAt(i, S.lv[i]);
         public const double CostMul = 4.5;                                   // 💰 09-26 사장님 「아직도 너무 싸」 — 칸 값 전체 배수 (봇으로 맞춤)
@@ -82,12 +99,14 @@ namespace SalvageRun.Orbit.Sim
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
+            int fork = ForkOf(i), chosen = fork < 0 ? -1 : ForkChosen(fork);
             S.cash -= TileCost(i); S.lv[i] = Infinite(i) ? S.lv[i] + 1 : PurchaseLevel(i);
             var id = Nodes[i].id;
             if (id == "e_shop") RollShop();
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
+            if (fork >= 0 && chosen < 0) Emit(SwEv.ForkChosen, 0, 0, SideOf(i), fork);
             return true;
         }
         public bool BranchOpen(string br) => true;                        // 가지는 처음부터 다 보인다 — 값으로만 막는다 (09-24)
@@ -96,7 +115,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
-        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "o_mega", 9 }, { "fm_x", 4 }, { "fh_x", 4 }, { "m_claw", 5 }, { "m_crit", 5 }, { "m_fuel", 6 }, { "m_drone", 6 }, { "i_drone", 6 }, { "i_claw", 6 }, { "m_dcount", 7 }, { "m_bh", 7 }, { "i_bh", 7 }, { "m_route", 9 }, { "i_route", 9 }, { "m_val", 10 }, { "i_eco", 11 }, { "w_laser", 2 }, { "w_laser_u", 3 }, { "w_laser_a", 4 }, { "w_laser_e", 5 }, { "w_laser_x", 9 }, { "w_chain", 2 }, { "w_chain_u", 3 }, { "w_chain_a", 4 }, { "w_vac", 2 }, { "w_vac_u", 3 }, { "w_vac_a", 4 }, { "w_vac_e", 5 }, { "w_vac_x", 9 }, { "w_mine", 2 }, { "w_mine_u", 3 }, { "w_mine_a", 4 }, { "w_mine_e", 5 }, { "w_mine_x", 9 }, { "w_frz", 2 }, { "w_frz_u", 3 }, { "w_frz_a", 4 }, { "w_clus", 2 }, { "w_clus_u", 3 }, { "w_clus_a", 4 }, { "w_rail", 2 }, { "w_rail_u", 3 }, { "w_rail_a", 4 }, { "w_rail_e", 5 }, { "w_rail_x", 9 }, { "w_orb", 2 }, { "w_orb_u", 3 }, { "w_orb_a", 4 }, { "w_orb_e", 5 }, { "w_orb_x", 9 } };   // 배 전용 각성은 목성, 광역 궤도는 오르트부터
+        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "o_mega", 9 }, { "fm_x", 4 }, { "fh_x", 4 }, { "m_claw", 5 }, { "m_crit", 5 }, { "m_fuel", 6 }, { "m_drone", 6 }, { "i_drone", 6 }, { "i_claw", 6 }, { "m_dcount", 7 }, { "m_bh", 7 }, { "i_bh", 7 }, { "m_route", 9 }, { "i_route", 9 }, { "m_val", 10 }, { "i_eco", 11 }, { "w_laser", 2 }, { "w_laser_u", 3 }, { "w_laser_a", 4 }, { "w_laser_e", 5 }, { "w_laser_x", 9 }, { "w_chain", 2 }, { "w_chain_u", 3 }, { "w_chain_a", 4 }, { "w_vac", 2 }, { "w_vac_u", 3 }, { "w_vac_a", 4 }, { "w_vac_e", 5 }, { "w_vac_x", 9 }, { "w_mine", 2 }, { "w_mine_u", 3 }, { "w_mine_a", 4 }, { "w_mine_e", 5 }, { "w_mine_x", 9 }, { "w_frz", 2 }, { "w_frz_u", 3 }, { "w_frz_a", 4 }, { "w_clus", 2 }, { "w_clus_u", 3 }, { "w_clus_a", 4 }, { "w_rail", 2 }, { "w_rail_u", 3 }, { "w_rail_a", 4 }, { "w_rail_e", 5 }, { "w_rail_x", 9 }, { "w_orb", 2 }, { "w_orb_u", 3 }, { "w_orb_a", 4 }, { "w_orb_e", 5 }, { "w_orb_x", 9 }, { "f_chainload", 6 }, { "x_barrage", 11 }, { "f_execute", 6 }, { "x_smite", 11 }, { "f_swarm", 7 }, { "x_horde", 9 }, { "f_spot", 7 }, { "x_elite", 9 }, { "x_collapse", 10 }, { "f_heavy", 5 }, { "x_hyper", 10 }, { "f_comet", 7 }, { "x_cluster", 10 }, { "x_cash", 9 }, { "x_compound", 9 } };   // 배 전용 각성은 목성, 광역 궤도는 오르트부터
         public static int[] Zone
         {
             get
@@ -133,6 +152,7 @@ namespace SalvageRun.Orbit.Sim
             if (OtherShipNode(i)) return NodeSt.Hidden;                          // 🔫 다른 배의 전용 칸 — 안 보이고 못 산다 (산 단계는 그대로)
             if (!BranchOpen(n.branch)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
+            if (ForkLocked(i) || !FinishReady(i)) return NodeSt.Locked;
             if (Ring4(n.id) && Lv("p_jup") <= 0) return NodeSt.Locked;           // ✦ 외행성 면허 = 목성 항로
             if (Zone[i] > ZoneOpen) return NodeSt.Locked;                          // 🪐 그 행성 항로를 사야 열린다
             if (n.id.StartsWith("p_")) return NodeSt.Locked;                     // 🛰 항로는 관문을 부숴야 열린다 (09-26 — 구역 칸 개수 · 허가증 돈은 없앴다)

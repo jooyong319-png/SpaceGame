@@ -39,7 +39,7 @@ static class Program
             foreach (int main in new[] { 0, 1, 2 }) foreach (int seed in new[] { 3, 7, 11 })
             {
                 var r = Run(seed, false, main);
-                Console.WriteLine($"MEASURE\t{main}\t{seed}\t{r.gameOvers}\t{r.won}\t{r.minutes:0.0}\t{string.Join(",", r.gateUsed)}");
+                Console.WriteLine($"MEASURE\t{main}\t{seed}\t{r.gameOvers}\t{r.won}\t{r.minutes:0.0}\t{string.Join(",", r.gateUsed)}\t{r.forkSummary}\t{r.finishes}");
             }
             return;
         }
@@ -48,7 +48,7 @@ static class Program
         foreach (var s in seeds) Run(s, verbose);
     }
 
-    public class Result { public bool won; public double minutes; public int gameOvers, frontier; public double tree; public int[] gateUsed = new int[SweepSim.GateHp.Length]; }
+    public class Result { public bool won; public double minutes; public int gameOvers, frontier; public double tree; public int[] gateUsed = new int[SweepSim.GateHp.Length]; public string forkSummary = "", finishes = ""; }
     public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || nd.id == "e_quest") continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
     static bool quiet;
     public static Result RunQuiet(int seed) { quiet = true; try { return Run(seed, false); } finally { quiet = false; } }
@@ -57,10 +57,16 @@ static class Program
     {
         var sim = new SweepSim(null, null, seed);
         int main = selectedMain ?? (int.TryParse(Environment.GetEnvironmentVariable("MAIN"), out int forced) ? forced : ((seed % 3) + 3) % 3);
+        if (selectedMain.HasValue) sim.M.bestZone = Math.Max(sim.M.bestZone, SweepSim.MainUnlockZone[main]);
         if (!sim.PickMain(main)) sim.PickMain(0);   // 잠긴 주포면 빔
         var rng = new Random(seed * 31 + 1);
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
         var result = new Result();
+        var finishTimes = new List<string>();
+        var choiceHistory = new List<string>();
+        int[] sides = new int[SweepSim.ForkNames.Length];
+        void ChooseSides() { for (int f = 0; f < sides.Length; f++) sides[f] = new Random(seed * 7919 + sim.M.clone * 104729 + f * 73).Next(2); choiceHistory.Add($"#{sim.M.clone}:" + string.Join(",", Enumerable.Range(0, sides.Length).Select(f => SweepSim.ForkNames[f] + ":" + SweepSim.ForkSideNames[f, sides[f]]))); }
+        ChooseSides();
         var cloneStart = 0;
         var gateStart = 0;
         double Min() => (sim.M.playSeconds + shopClock) / 60;
@@ -71,7 +77,7 @@ static class Program
                 result.gameOvers++;
                 if (!quiet) Console.WriteLine($"GAME OVER #{sim.M.clone} · {SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name} · {sim.S.runs}출동");
                 if (!quiet) Console.WriteLine($"#{sim.M.clone} · {SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name} · {(Min() - cloneStart / 60.0):0.0}분 · {sim.S.runs}출동");
-                sim.NextClone(); if (!sim.PickMain(main)) sim.PickMain(0); cloneStart = (int)(sim.M.playSeconds + shopClock); gateStart = 0;
+                sim.NextClone(); ChooseSides(); if (!sim.PickMain(main)) sim.PickMain(0); cloneStart = (int)(sim.M.playSeconds + shopClock); gateStart = 0;
                 continue;
             }
             sim.SetOrbit(sim.MaxOrbit);
@@ -81,10 +87,12 @@ static class Program
                 for (int i = 0; i < SweepSim.NodeCount; i++)
                 {
                     if (SweepSim.Nodes[i].id.StartsWith("p_") || SweepSim.Nodes[i].id == "e_shop") continue;
+                    int fork = sim.ForkOf(i); if (fork >= 0 && sim.SideOf(i) != sides[fork]) continue;
                     if (sim.State(i) == NodeSt.Can && sim.TileCost(i) < cost) { best = i; cost = sim.TileCost(i); }
                 }
                 if (best < 0 || cost > sim.S.cash) break;
                 sim.Buy(best);
+                if (SweepSim.Nodes[best].id.StartsWith("x_") || SweepSim.Nodes[best].id == "m_bh") if (SweepSim.Nodes[best].name.StartsWith("★")) finishTimes.Add($"#{sim.M.clone}:{SweepSim.Nodes[best].id}@{Min():0.0}분");
             }
             shopClock += ShopSec;
             int frontier = sim.Frontier;
@@ -116,10 +124,13 @@ static class Program
             if (verbose && !quiet) Console.WriteLine($"#{sim.M.clone} {Min():0.0}분 · {sim.S.runs}출동 · {SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name} · 관문 기한 {sim.S.gateRuns}");
         }
         result.won = sim.M.won; result.minutes = Min(); result.frontier = sim.Frontier; result.tree = TreePct(sim);
+        result.forkSummary = string.Join(";", choiceHistory);
+        result.finishes = finishTimes.Count == 0 ? "없음" : string.Join(",", finishTimes);
         if (!quiet)
         {
             Console.WriteLine($"── 씨앗 {seed} ── GAME OVER {result.gameOvers} · 완주 {(result.won ? result.minutes.ToString("0.0") + "분" : "실패")}");
             Console.WriteLine($"#{sim.M.clone} · {SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name} · {(Min() - cloneStart / 60.0):0.0}분 · {sim.S.runs}출동");
+            Console.WriteLine($"갈림 {result.forkSummary} · 완성 {result.finishes}");
         }
         return result;
     }

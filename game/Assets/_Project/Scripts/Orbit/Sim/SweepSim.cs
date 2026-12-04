@@ -41,6 +41,7 @@ namespace SalvageRun.Orbit.Sim
             M = s != null && s.version < 35 ? new SweepMeta() : m ?? new SweepMeta();
             if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
+            S.version = 36;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
@@ -176,11 +177,11 @@ namespace SalvageRun.Orbit.Sim
         public static double BlastPowK = 1;
         public double Crit => 0.05 * Lv("c_crit") + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);
         public int CritX => (Lv("x_claw_arm") > 0 ? 4 : 3) + Lv("m_crit");
-        public int DroneCount => DronesOn ? 1 + Lv("d_n") + Lv("d_fact") + (Lv("k_drone") > 0 ? 4 : 0) + 2 * Lv("m_dcount") : 0;   // 격납고 첫 칸 = 두 대
+        public int DroneCount => DronesOn ? (int)Math.Ceiling((1 + Lv("d_n") + Lv("d_fact") + (Lv("k_drone") > 0 ? 4 : 0) + 2 * Lv("m_dcount")) * (Lv("x_horde") > 0 ? 1.5 : 1)) : 0;   // 임시값
         public double DroneCd => Math.Max(0.4, 1 - 0.1 * Lv("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1);
         public double Reach => (80 + 15 * Lv("d_reach")) * MapK;   // 🗺 11-13 띠가 넓어진 만큼 — 멀어서 놀지 않게
         public int Grade => 1 + Lv("d_grade");
-        public int DroneDmg => (int)Math.Ceiling(2 * Grade * HpMul) * (Lv("x_arm_drone") > 0 ? 2 : 1);   // 🛸 09-27 드론 한 방도 잔해 단단함을 따라 — 등급 1 조각 · 2 죽은 위성 · 3 금고 · 4 로켓 (예전엔 1~4 고정이라 화성부터 칠 게 없었다)
+        public int DroneDmg => (int)Math.Ceiling(2 * Grade * HpMul) * (Lv("x_arm_drone") > 0 ? 2 : 1) * (Lv("x_elite") > 0 ? 2 : 1);   // 임시값
         public double DroneMag => (1 + 0.25 * Lv("d_mag")) * (1 + Part("drone")) * (Lv("k_drone") > 0 ? 0.75 : 1) * (1 + 0.10 * Lv("i_drone")) * Math.Pow(1.5, Lv("m_drone"));
         public static double DroneValK = 0.4;                                     // 🛸 09-27 드론이 부순 값 몫 — 드론이 다시 일하게 되면서 난이도를 지키려고 (봇 끝 시간 맞춤)
         public int Bombs => BombsOn ? Math.Min(6, 2 + Lv("b_n") + (Frontier >= 7 ? 1 : 0)) : 0;

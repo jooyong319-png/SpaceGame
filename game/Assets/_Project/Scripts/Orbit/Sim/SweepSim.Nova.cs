@@ -7,8 +7,8 @@ namespace SalvageRun.Orbit.Sim
         public const double NovaLife = 6, NovaBaseCd = 12, NovaBaseEatR = 120, NovaBaseRingR = 90;   // 임시값
         public double NovaCd => Math.Max(3, NovaBaseCd - 1.5 * Lv("n_rate"));
         public double NovaEatR => NovaBaseEatR * (1 + 0.2 * Lv("n_feed")) * RadK;
-        public double NovaRingR(int eaten) => (NovaBaseRingR + 3 * eaten) * (1 + 0.15 * Lv("n_blast")) * RadK;
-        public double NovaDamageK(int eaten) => (4 + 0.6 * eaten) * (1 + 0.15 * Lv("n_blast"));
+        public double NovaRingR(int eaten) => (NovaBaseRingR + 3 * eaten) * (1 + 0.15 * Lv("n_blast")) * RadK * (Lv("x_hyper") > 0 ? 2 : 1);   // 임시값
+        public double NovaDamageK(int eaten) => (4 + 0.6 * eaten) * (1 + 0.15 * Lv("n_blast")) * (Lv("f_heavy") > 0 ? 2 : 1) * (Lv("x_hyper") > 0 ? 2 : 1);   // 임시값
 
         void NovaTick(double dt)
         {
@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 r.novaCd += NovaCd;
                 if (r.novaCd <= 0) r.novaCd = NovaCd;
-                int count = Lv("n_twin") > 0 ? 2 : 1;
+                int count = (Lv("n_twin") > 0 ? 2 : 1) + (Lv("x_cluster") > 0 ? 3 : 0);   // 임시값
                 for (int i = 0; i < count; i++)
                 {
                     Junk target = null;
@@ -31,8 +31,8 @@ namespace SalvageRun.Orbit.Sim
                         if (dist < best) { best = dist; target = d; }
                     }
                     double x = target != null ? target.x : r.ax, y = target != null ? target.y : r.ay;
-                    if (count == 2) { x += i == 0 ? -36 : 36; y += i == 0 ? -12 : 12; }
-                    var star = new NovaStar { x = x, y = y, t = NovaLife, eatR = NovaEatR, radius = 8 };
+                    if (count > 1) { x += (i - (count - 1) / 2.0) * 36; y += (i % 2 == 0 ? -12 : 12); }
+                    var star = new NovaStar { x = x, y = y, t = NovaLife, eatR = NovaEatR, radius = 8, vx = Lv("f_comet") > 0 ? 18 * Math.Cos(i * 2.4) : 0, vy = Lv("f_comet") > 0 ? 12 * Math.Sin(i * 2.4) : 0 };   // 임시값
                     r.novas.Add(star);
                     Emit(SwEv.Nova, x, y, star.radius, 0, null, NovaLife, star.eatR);
                 }
@@ -40,7 +40,8 @@ namespace SalvageRun.Orbit.Sim
             }
             for (int i = r.novas.Count - 1; i >= 0; i--)
             {
-                var star = r.novas[i]; star.t -= dt;
+                var star = r.novas[i]; star.t -= dt; star.x += star.vx * dt; star.y += star.vy * dt;
+                if (Lv("f_comet") > 0 && star.t > 0) Emit(SwEv.Nova, star.x, star.y, star.radius, 1, null, star.eaten);
                 if (star.t > 0) continue;
                 r.novas.RemoveAt(i);
                 double radius = NovaRingR(star.eaten);
@@ -72,8 +73,8 @@ namespace SalvageRun.Orbit.Sim
         void NovaGrow(NovaStar star)
         {
             star.eaten++;
-            star.radius = 8 + 0.6 * star.eaten;
-            star.eatR = NovaEatR * (1 + 0.012 * star.eaten);
+            star.radius = 8 + (Lv("f_heavy") > 0 ? 0.3 : 0.6) * star.eaten;   // 임시값
+            star.eatR = NovaEatR * (1 + (Lv("f_heavy") > 0 ? 0.006 : 0.012) * star.eaten);   // 임시값
             Emit(SwEv.Nova, star.x, star.y, star.radius, 1, null, star.eaten);
             if (star.eaten >= 30) star.t = Math.Min(star.t, 0.4);
         }

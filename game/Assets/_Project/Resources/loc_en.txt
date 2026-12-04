@@ -285,30 +285,30 @@
 해왕성 궤도 — 값 ×2187 · 초속 폭풍 · 무거운 잔해	Neptune orbit — value ×2187 · supersonic storms · heavy debris
 카이퍼 벨트 항로	Kuiper Belt Route
 태양계 끝 카이퍼 벨트 — 값 ×6561 · 고대 탐사선 · 혜성	The Kuiper Belt at the system's edge — value ×6561 · ancient probes · comets
-✦ 과충전 포신	✦ Overcharged Barrel
+★ 과충전 포신	★ Overcharged Barrel
 화력 ×1.5 (단계마다 곱한다) (목성 항로 뒤)	Firepower ×1.5 (multiplies per level) (after Jupiter Route)
-✦ 정밀 조준	✦ Precision Aim
+★ 정밀 조준	★ Precision Aim
 치명타 피해 ×3 → ×4 (목성 항로 뒤)	Crit damage ×3 → ×4 (after Jupiter Route)
-✦ 연료 탱크 증설	✦ Extended Fuel Tank
+★ 연료 탱크 증설	★ Extended Fuel Tank
 연료 +25% (목성 항로 뒤)	Fuel +25% (after Jupiter Route)
-✦ 드론 공장 확장	✦ Drone Factory Expansion
+★ 드론 공장 확장	★ Drone Factory Expansion
 드론이 부순 잔해 값 ×1.5 (목성 항로 뒤)	Debris broken by drones ×1.5 value (after Jupiter Route)
-✦ 드론 증원	✦ Drone Reinforcements
+★ 드론 증원	★ Drone Reinforcements
 드론 +2대 (목성 항로 뒤)	+2 drones (after Jupiter Route)
-✦ 사건의 지평선	✦ Event Horizon
+★ 사건의 지평선	★ Event Horizon
 블랙홀 발동 +30% · 범위 +15% (목성 항로 뒤)	Black hole trigger +30% · radius +15% (after Jupiter Route)
-✦ 시세 조작	✦ Market Rigging
+★ 시세 조작	★ Market Rigging
 모든 값 ×1.5 (곱한다) (목성 항로 뒤)	All value ×1.5 (multiplies) (after Jupiter Route)
-✦ 심우주 항법	✦ Deep Space Navigation
+★ 심우주 항법	★ Deep Space Navigation
 행성마다 붙는 값 배수(×3 · ×9 …)가 ×1.25 (목성 항로 뒤)	The per-planet value multiplier (×3 · ×9 …) becomes ×1.25 (after Jupiter Route)
-✦ 레이저 3단계	✦ Laser Tier 3
+★ 레이저 3단계	★ Laser Tier 3
 발동 확률 ×2 · 위력 ×2 (목성 항로 뒤)	Trigger chance ×2 · power ×2 (after Jupiter Route)
-✦ 번개 3단계	✦ Lightning Tier 3
-✦ 진공 청소기 3단계	✦ Vacuum Tier 3
-✦ 기뢰 3단계	✦ Mine Tier 3
-✦ 냉동 빔 3단계	✦ Freeze Beam Tier 3
-✦ 분열탄 3단계	✦ Cluster Bomb Tier 3
-✦ 레일건 3단계	✦ Railgun Tier 3
+★ 번개 3단계	★ Lightning Tier 3
+★ 진공 청소기 3단계	★ Vacuum Tier 3
+★ 기뢰 3단계	★ Mine Tier 3
+★ 냉동 빔 3단계	★ Freeze Beam Tier 3
+★ 분열탄 3단계	★ Cluster Bomb Tier 3
+★ 레일건 3단계	★ Railgun Tier 3
 처음부터 열림 — 여기서 뻗은 무기를 구매하면 공격 시 확률로 함께 발동	Open from the start — weapons bought from here have a chance to fire along with your shots
 레이저	Laser
 공격 시 12% — 조준점을 0.7초 동안 태움	12% on attack — burns the aim point for 0.7s
@@ -403,15 +403,15 @@
 지금 궤도 행성의 종목(달 · 화성 · 목성 · 토성)을 들고 있으면 그 판 값 +20% (경영 × 항로)	Holding the current planet's stock (Moon · Mars · Jupiter · Saturn) gives +20% value that run (Business × Routes)
 ◆ 교차: 궤도 폭격	◆ Cross: Orbital Bombardment
 행성이 멀수록 화력 증가 (달 +5% · 화성 +10% · 목성 +20% · 토성부터 +35%) (항로 × 청소선)	Farther planets raise firepower (Moon +5% · Mars +10% · Jupiter +20% · Saturn and beyond +35%) (Routes × Sweeper)
-✦ 화력 증폭	✦ Firepower Amp
+★ 화력 증폭	★ Firepower Amp
 모든 무기 화력 +10% (단계마다 · 5단계)	All weapon firepower +10% (per level · 5 levels)
-✦ 드론 증폭	✦ Drone Amp
+★ 드론 증폭	★ Drone Amp
 드론이 부순 잔해 값 +10% (단계마다 · 5단계)	Debris broken by drones +10% value (per level · 5 levels)
-✦ 블랙홀 증폭	✦ Black Hole Amp
+★ 블랙홀 증폭	★ Black Hole Amp
 블랙홀 확률 +0.2% (단계마다 · 5단계)	Black hole chance +0.2% (per level · 5 levels)
-✦ 시세 증폭	✦ Market Amp
+★ 시세 증폭	★ Market Amp
 모든 값 +8% (단계마다 · 5단계)	All value +8% (per level · 5 levels)
-✦ 궤도 증폭	✦ Orbit Amp
+★ 궤도 증폭	★ Orbit Amp
 행성 값 배수 +5% (단계마다 · 5단계)	Planet value multiplier +5% (per level · 5 levels)
 레이저 특화	Laser Mastery
 태우는 점 +20% · 위력 +15% — 3단계: 태운 자리가 가끔 폭발	Burn spot +20% · power +15% — level 3: burned spots sometimes explode
@@ -1736,7 +1736,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 궤도 포격 강화	Orbital Strike+
 궤도 포격 각성	Orbital Strike Awakened
 궤도 포격 특화	Orbital Strike Mastery
-✦ 궤도 포격 3단계	✦ Orbital Strike III
+★ 궤도 포격 3단계	★ Orbital Strike III
 공격 시 5% — 조준점에 궤도 포격 · 잠시 뒤 큰 폭발	5% on attack: an orbital strike hits the aim point and explodes big after a moment
 첫 칸: 확률 ×1.5 · 폭발 범위 +30% / 둘째 칸: 한 발 더 떨어짐	Tile 1: chance ×1.5 · blast radius +30% / Tile 2: one additional strike
 떨어진 자리가 1.5초 동안 세 번 더 터짐	Three additional explosions occur at the impact site over 1.5s
@@ -2052,3 +2052,52 @@ anc|조종실 오른쪽 위 모니터를 누르면 *지난 방송 소식*을 볼
 케슬러 방송	Kessler Broadcasting
 누르면 넘기기	Click to skip
 이제 멈춰도 돼	You can stop now
+사격	Firepower
+드론	Drones
+블랙홀	Black Hole
+초신성	Supernova
+경제	Economy
+속사	Rapid Fire
+강타	Heavy Hit
+대군	Swarm
+정예	Elite
+흡입	Suction
+폭발	Explosion
+거성	Giant Star
+성단	Star Cluster
+현찰	Cash
+적립	Savings
+연쇄 장전	Chain Reload
+잔해를 깨면 다음 발 대기 0	Destroy debris to fire again immediately
+★ 탄막	★ Barrage
+공격 속도 +40%	Attack speed +40%
+처형	Execute
+체력 20% 아래 잔해 즉시 파괴 (관문 제외)	Instantly destroy debris below 20% HP, excluding gates
+★ 일격	★ Smite
+10번째 공격마다 피해 ×5	Every tenth attack deals ×5 damage
+벌떼 돌격	Swarm Assault
+드론 여럿이 같은 큰 잔해로 몰려감	Drones converge on large debris
+★ 대군	★ Horde
+드론 수 ×1.5	Drone count ×1.5
+조준 공유	Shared Targeting
+주포가 맞힌 잔해로 드론 집중 · 관문 피해 감소 없음	Drones focus the main gun's target and deal full gate damage
+★ 정예	★ Elite
+모든 드론 피해 ×2	All drone damage ×2
+★ 연쇄 붕괴	★ Chain Collapse
+블랙홀 폭발 자리에 작은 블랙홀 한 번 더	A smaller black hole follows each black hole blast
+무거운 별	Heavy Star
+별이 느리게 크지만 폭발 피해 ×2	Stars grow slowly and explode for ×2 damage
+★ 극초신성	★ Hypernova
+초신성 폭발 반경 ×2 · 피해 ×2	Supernova radius and damage ×2
+별똥 꼬리	Comet Tail
+별이 천천히 움직이며 잔해를 먹음	Stars drift slowly and consume debris
+★ 성단	★ Cluster
+작은 별 +3	Three more small stars
+★ 현찰	★ Cash
+판 끝 번 돈 +20%	Earn an extra 20% at the end of each run
+★ 복리	★ Compound Interest
+이자 ×2	Interest ×2
+이번 번호 동안 잠김	Locked for this clone
+둘 중 하나	Pick one of two
+」 선택 · 이번 번호 동안 잠김	」 chosen · locked for this clone
+」 칸 전부 구매 시 오픈	」: buy every node to unlock

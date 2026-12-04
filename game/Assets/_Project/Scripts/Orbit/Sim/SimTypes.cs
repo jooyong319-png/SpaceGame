@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 35;
+        public int version = 36;
         public int gateRuns = 6, main = -1; public bool dead;
         public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
@@ -61,8 +61,8 @@ namespace SalvageRun.Orbit.Sim
 
     public class Blast { public double x, y, t, R, dk; public bool w, red, awake, after; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
     public class Drone { public double a, cd, x, y; }
-    public class NovaStar { public double x, y, t, eatR, radius; public int eaten; }
-    public class Missile { public double x, y, vx, vy, life, mul = 1; public Junk tg; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
+    public class NovaStar { public double x, y, t, eatR, radius; public int eaten; public double vx, vy; }
+    public class Missile { public double x, y, vx, vy, life, mul = 1; public Junk tg; public bool smite; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
     public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; }   // 보조 전격 구체
     public class Pod { public int kind; public double t, x, y, a, rr; public bool up, got; }     // 지구 보급 — kind 0 연료 · 1 폭탄
 
@@ -75,7 +75,9 @@ namespace SalvageRun.Orbit.Sim
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double awkG;                                                     // ✨ 각성 게이지 (11-08 원본)
         public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn;
-        public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
+        public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc, mainHits;
+        public bool collapseRepeat;
+        public Junk spotTarget;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)
         public bool over, holding, clean, contractOk;
         public double earnClaw, earnDrone, earnBlast, bonus, interest;
@@ -97,7 +99,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen }
 
     public struct SwEvent
     {
