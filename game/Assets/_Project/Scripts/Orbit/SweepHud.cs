@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit
             bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다 (09-29)
             prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack; runNewsFrom = sim.M.news.Count;
-            sim.StartRun();
+            sim.StartRun(); ChatEvent(0);
             zoomInT = reduceMotion ? 0 : ZoomLen; zoomOutT = 0;               // 🪟 11-10 조종실 창으로 줌 인
             launchT = LaunchLen; OrbitSfx.Play("launch", 1f); game.shake = 0.18f;   // 🚀 출발 — 창을 뚫고 나간다
         }
@@ -101,6 +101,7 @@ namespace SalvageRun.Orbit
             if (sim == null) return;
             CastTick();
             if (CastOn) return;
+            ChatTick();
             if (game != null && game.LoadNote != null && !lobby) { Guide(game.LoadNote); game.LoadNote = null; }   // 💾 저장을 되살렸으면 알린다 (09-29)
             double a = sim.S.cash;
             shown = a < shown ? a : shown + (a - shown) * (1 - Mathf.Exp(-Time.deltaTime * 7f));
@@ -202,6 +203,7 @@ namespace SalvageRun.Orbit
             ActCard();
             GuideBar();
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
+            ChatDraw();                                                        // 💬 시청자 채팅 (대화 창 아래)
             DlgDraw();                                                         // 💬 맨 위
             Opening();
         }

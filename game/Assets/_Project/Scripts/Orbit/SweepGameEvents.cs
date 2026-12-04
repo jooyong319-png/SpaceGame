@@ -307,8 +307,8 @@ namespace SalvageRun.Orbit
                     case SwEv.EventGo: hud.Banner(e.text, -1, 1.6f); hud.SawEvent(e.k); hud.ActGo((int)e.v); break;   // 🎬 10-10 사건 그림 (셔틀 · 화물선 · 예인선)
                     case SwEv.RunEnd: Save(); hud.OnRunEnd(); PlayLog(); break;
                     case SwEv.GameOver: Save(); hud.OnGameOverCast(); break;
-                    case SwEv.Record: hud.Banner(Loc.T("새 기록"), 1, 3f); Save(); break;
-                    case SwEv.Act: hud.ShowAct((int)e.v, e.text); flash = Mathf.Max(flash, 0.8f); shake = Mathf.Max(shake, 0.25f); OrbitSfx.Play("ending", 1f); OrbitSfx.Play("launch", 0.8f); Save(); break;
+                    case SwEv.Record: hud.Banner(Loc.T("새 기록"), 1, 3f); hud.ChatEvent(2); Save(); break;
+                    case SwEv.Act: hud.ShowAct((int)e.v, e.text); if ((int)e.v == 1) hud.ChatEvent(1); flash = Mathf.Max(flash, 0.8f); shake = Mathf.Max(shake, 0.25f); OrbitSfx.Play("ending", 1f); OrbitSfx.Play("launch", 0.8f); Save(); break;
                     case SwEv.News: hud.OnNews(e.text, e.k == 1); break;
                     case SwEv.Won: OrbitSfx.Play("ending", 1f); Save(); hud.OnWon(); break;
                 }
