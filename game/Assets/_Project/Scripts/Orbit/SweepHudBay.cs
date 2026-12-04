@@ -723,15 +723,15 @@ namespace SalvageRun.Orbit
                 else if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.S.weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
+                if (!isRoot && !sil)   // 12-05 값 · 단계 딱지 — 칩에 붙은 작은 판 (시안)
+                { var bd = new Rect(Mathf.Round(r.xMax), Mathf.Round(r.y + 1), BadgeW, Mathf.Round(r.height - 2)); GUI.color = new Color(0.03f, 0.06f, 0.11f, 0.95f); GUI.DrawTexture(bd, white); Frame(bd, lockedTile ? new Color(0.2f, 0.24f, 0.32f) : new Color(0.33f, 0.29f, 0.2f), 1); GUI.color = Color.white; }
                 if (lockedTile && next)   // 🔒 잠김 — 딱지 안에 (행성 때문이면 행성 이름 · 12-05 시안 「언제 열리나」)
                 {
                     int zz2 = gtiles[k].stat >= 0 ? SweepSim.Zone[gtiles[k].stat] : 0;
-                    if (gtiles[k].stat >= 0 && zz2 > sim.ZoneOpen && !n.id.StartsWith("p_")) { GUI.color = new Color(0.44f, 0.78f, 0.76f); Lbl(new Rect(r.xMax + 1, r.y + 1, BadgeW, 13), "<size=9>" + SweepSim.ZoneName[zz2].Split(' ')[0] + "</size>", center); GUI.color = Color.white; }
+                    if (gtiles[k].stat >= 0 && zz2 > sim.ZoneOpen && !n.id.StartsWith("p_")) { GUI.color = Color.white; Lbl(new Rect(r.xMax + 1, r.y + 1, BadgeW, 13), "<size=9><color=#7fd6d0>" + SweepSim.ZoneName[zz2].Split(' ')[0] + "</color></size>", center); }
                     else { float u = 1.5f; Padlock(new Vector2(Mathf.Round(r.xMax + BadgeW / 2 - 3.5f * u), Mathf.Round(r.y + 4)), u, new Color(0.6f, 0.65f, 0.72f)); }
                 }
-                if (!isRoot && (owned || paid) && !next && SweepSim.Tiles(t.stat) <= 1) { GUI.color = new Color(0.85f, 0.7f, 0.4f); Lbl(new Rect(r.xMax + 1, pc.y - 7, BadgeW, 14), Loc.T("<size=9>보유</size>"), center); GUI.color = Color.white; }
-                if (!isRoot && !sil)   // 12-05 값 · 단계 딱지 — 칩에 붙은 작은 판 (시안)
-                { var bd = new Rect(Mathf.Round(r.xMax), Mathf.Round(r.y + 1), BadgeW, Mathf.Round(r.height - 2)); GUI.color = new Color(0.03f, 0.06f, 0.11f, 0.95f); GUI.DrawTexture(bd, white); Frame(bd, lockedTile ? new Color(0.2f, 0.24f, 0.32f) : new Color(0.33f, 0.29f, 0.2f), 1); GUI.color = Color.white; }
+                if (!isRoot && (owned || paid) && !next && SweepSim.Tiles(t.stat) <= 1) { GUI.color = Color.white; Lbl(new Rect(r.xMax + 1, pc.y - 7, BadgeW, 14), "<color=#e0b860>" + Loc.T("<size=9>보유</size>") + "</color>", center); }
                 if (!isRoot && !sil && SweepSim.Tiles(t.stat) > 1)   // 12-05 단계 막대 — 딱지 아래쪽 (0/3 글자 대신)
                 {
                     int bought = sim.NextTile(t.stat) - 1, T = SweepSim.Tiles(t.stat);

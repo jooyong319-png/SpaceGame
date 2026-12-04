@@ -63,7 +63,28 @@ namespace SalvageRun.Orbit.Sim
             var par = Layout[Nodes[i].id].par;
             return 3 * EffFirst(NodeIx.TryGetValue(par, out int near) ? near : Math.Max(0, i - 1));   // 임시값
         }
-        double CostAt(int i, int l) { var n = Nodes[i]; int k = LevelTile(i, l); int z = ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1); return Math.Ceiling(CostMul * ZoneCostK[z] * (FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l) * (1 - 0.10 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (IsFinish(n.id) ? 0.01 : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1)); }   // 임시값
+        double CostAt(int i, int l)
+        {
+            if (IsFinish(Nodes[i].id) && l == 0) return Math.Ceiling(FinishSideCost(i) * 0.6);   // 임시값
+            var n = Nodes[i]; int k = LevelTile(i, l); int z = ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1);
+            return Math.Ceiling(CostMul * ZoneCostK[z] * (FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l) * (1 - 0.10 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1));   // 임시값
+        }
+        public double FinishSideCost(int i)
+        {
+            double sum = 0; int f = ForkOf(i), side = SideOf(i);
+            if (f >= 0)
+                foreach (var id in ForkIds[f][side]) { int j = NodeIx[id]; if (j == i || Retired(j)) continue; for (int l = 0; l < TileLv(j, 1); l++) sum += CostAt(j, l); }
+            else
+            {
+                string id = Nodes[i].id, parent = Layout[id].par;
+                while (parent != "R" && NodeIx.TryGetValue(parent, out int j))
+                {
+                    if (!Retired(j) && !Nodes[j].id.StartsWith("p_")) for (int l = 0; l < TileLv(j, 1); l++) sum += CostAt(j, l);
+                    parent = Layout[parent].par;
+                }
+            }
+            return sum;
+        }
         public static double DroneCostK = 2.5, BhCostK = 2.5;                    // 💰 09-27 밤 사장님 「드론이 센 건 드론 칸 값을, 블랙홀도」 — 드론 · 블랙홀 줄 칸 값 배수
         public static double PowEarlyK = 0.3;
         // 🪜 09-27 밤 사장님 「스킬 찍다가 갑자기 싸지는 구간 — 흡입 반경 1」: 뒤에 붙은 칸 첫 값이 붙은 앞 칸 값보다 쌌다 (134칸 중 40칸).
@@ -148,12 +169,16 @@ namespace SalvageRun.Orbit.Sim
         static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "o_mega", 9 }, { "fm_x", 4 }, { "fh_x", 4 }, { "m_claw", 5 }, { "m_crit", 5 }, { "m_fuel", 6 }, { "m_drone", 6 }, { "i_drone", 6 }, { "i_claw", 6 }, { "m_dcount", 7 }, { "m_bh", 7 }, { "i_bh", 7 }, { "m_route", 9 }, { "i_route", 9 }, { "m_val", 10 }, { "i_eco", 11 }, { "w_laser", 2 }, { "w_laser_u", 3 }, { "w_laser_a", 4 }, { "w_laser_e", 5 }, { "w_laser_x", 9 }, { "w_chain", 2 }, { "w_chain_u", 3 }, { "w_chain_a", 4 }, { "w_vac", 2 }, { "w_vac_u", 3 }, { "w_vac_a", 4 }, { "w_vac_e", 5 }, { "w_vac_x", 9 }, { "w_mine", 2 }, { "w_mine_u", 3 }, { "w_mine_a", 4 }, { "w_mine_e", 5 }, { "w_mine_x", 9 }, { "w_frz", 2 }, { "w_frz_u", 3 }, { "w_frz_a", 4 }, { "w_clus", 2 }, { "w_clus_u", 3 }, { "w_clus_a", 4 }, { "w_rail", 2 }, { "w_rail_u", 3 }, { "w_rail_a", 4 }, { "w_rail_e", 5 }, { "w_rail_x", 9 }, { "w_orb", 2 }, { "w_orb_u", 3 }, { "w_orb_a", 4 }, { "w_orb_e", 5 }, { "w_orb_x", 9 }, { "f_chainload", 6 }, { "x_barrage", 11 }, { "f_execute", 6 }, { "x_smite", 11 }, { "f_swarm", 7 }, { "x_horde", 9 }, { "f_spot", 7 }, { "x_elite", 9 }, { "x_collapse", 10 }, { "f_heavy", 5 }, { "x_hyper", 10 }, { "f_comet", 7 }, { "x_cluster", 10 }, { "x_cash", 9 }, { "x_compound", 9 }, { "g_echo", 4 }, { "g_pierce", 6 }, { "g_curtain", 9 }, { "g_beam_r", 2 }, { "g_mis_n", 2 }, { "g_mis_r", 3 }, { "g_har_b", 2 }, { "g_har_p", 3 }, { "h_pow1", 1 }, { "h_pow2", 4 }, { "h_pow3", 8 }, { "h_luck", 5 }, { "h_dr", 4 }, { "h_chain", 5 }, { "h_val", 2 }, { "h_shop", 6 }, { "h_fuel", 1 }, { "h_gate1", 2 }, { "h_gate2", 5 }, { "h_gate3", 8 }, { "h_gate4", 11 }, { "w_laser_b", 4 }, { "w_laser_be", 5 }, { "w_laser_bx", 9 }, { "w_chain_b", 4 }, { "w_chain_be", 5 }, { "w_chain_bx", 9 }, { "w_vac_b", 4 }, { "w_vac_be", 5 }, { "w_vac_bx", 9 }, { "w_mine_b", 4 }, { "w_mine_be", 5 }, { "w_mine_bx", 9 }, { "w_frz_b", 4 }, { "w_frz_be", 5 }, { "w_frz_bx", 9 }, { "w_clus_b", 4 }, { "w_clus_be", 5 }, { "w_clus_bx", 9 }, { "w_rail_b", 4 }, { "w_rail_be", 5 }, { "w_rail_bx", 9 }, { "w_orb_b", 4 }, { "w_orb_be", 5 }, { "w_orb_bx", 9 } };   // 배 전용 각성은 목성, 광역 궤도는 오르트부터
         static readonly Dictionary<string, int> ZoneRebalance = new Dictionary<string, int>
         {
-            ["b_n"] = 0, ["e_val"] = 0, ["d_reach"] = 3, ["d_mag"] = 3, ["d_sig"] = 4, ["b_pr"] = 3, ["b_cap"] = 4, ["n_rate"] = 3, ["n_feed"] = 3, ["d_king"] = 4,
-            ["d_fix"] = 4, ["b_chain"] = 5, ["b_pack"] = 6, ["e_save"] = 3, ["e_used"] = 5, ["e_brink"] = 4, ["n_blast"] = 5, ["b_after"] = 5,
+            ["b_n"] = 0, ["e_val"] = 0, ["d_reach"] = 4, ["d_mag"] = 5, ["d_sig"] = 4, ["b_pr"] = 4, ["b_cap"] = 4, ["n_rate"] = 8, ["n_feed"] = 9, ["d_king"] = 4,
+            ["d_fix"] = 4, ["b_chain"] = 5, ["b_pack"] = 6, ["e_save"] = 6, ["e_used"] = 5, ["e_brink"] = 4, ["n_blast"] = 5, ["b_after"] = 5,
             ["w_vac_a"] = 5, ["w_mine_a"] = 5, ["w_frz_a"] = 6, ["w_clus_a"] = 6, ["w_rail_a"] = 7, ["w_orb_a"] = 7,
             ["w_vac_b"] = 5, ["w_mine_b"] = 5, ["w_frz_b"] = 6, ["w_clus_b"] = 6, ["w_rail_b"] = 7, ["w_orb_b"] = 7,
-            ["q_meteor"] = 7, ["q_sling"] = 6, ["q_rock"] = 7, ["x_claw_arm"] = 8, ["x_arm_drone"] = 8, ["x_drone_bh"] = 8, ["x_route_claw"] = 8,
-            ["g_echo"] = 5, ["g_pierce"] = 8, ["g_curtain"] = 10, ["o_mega"] = 9
+            ["q_meteor"] = 8, ["q_sling"] = 6, ["q_rock"] = 8, ["x_claw_arm"] = 9, ["x_arm_drone"] = 9, ["x_drone_bh"] = 8, ["x_route_claw"] = 8,
+            ["g_echo"] = 5, ["g_pierce"] = 8, ["g_curtain"] = 10, ["o_mega"] = 9,
+            ["c_first"] = 4, ["c_twin"] = 5, ["d_home"] = 6,
+            ["c_magnet"] = 4, ["c_over"] = 4, ["b_br"] = 5, ["e_att"] = 5, ["e_tip"] = 6, ["v_volley"] = 7,
+            ["d_pair"] = 6, ["b_pf"] = 5, ["q_gold"] = 7, ["n_twin"] = 10,
+            ["x_horde"] = 10, ["x_elite"] = 10, ["x_collapse"] = 11, ["x_hyper"] = 11, ["x_compound"] = 10
         };   // 임시값
         public static int[] Zone
         {

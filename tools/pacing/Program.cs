@@ -31,15 +31,16 @@ static class Program
         if (double.TryParse(Environment.GetEnvironmentVariable("DRONEC"), out double dcc)) SweepSim.DroneCostK = dcc;   // 💰 드론 줄 칸 값
         if (double.TryParse(Environment.GetEnvironmentVariable("BHC"), out double bhc)) SweepSim.BhCostK = bhc;   // 💰 블랙홀 줄 칸 값
         Console.OutputEncoding = System.Text.Encoding.UTF8;
-        if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 12; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.ShipOfNode(SweepSim.Nodes[i].id) <= 0) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + ":" + SweepSim.Nodes[i].first); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" ", ids)); } return; }
+        if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 12; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.ShipOfNode(SweepSim.Nodes[i].id) <= 0) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + " " + SweepSim.Nodes[i].name); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" · ", ids)); } return; }
         if (args.Length > 0 && args[0] == "test") { Environment.ExitCode = Tests.RunAll(args.Length > 1 && int.TryParse(args[1], out int tn) ? tn : 12); return; }   // 🧪 헤드리스 테스트
         if (args.Length > 0 && args[0] == "measure")
         {
             quiet = true;
+            bool gateAll = Environment.GetEnvironmentVariable("GATEALL") == "1";
             foreach (int main in new[] { 0, 1, 2 }) foreach (int seed in new[] { 3, 7, 11 })
             {
                 var r = Run(seed, false, main);
-                Console.WriteLine($"MEASURE\t{main}\t{seed}\t{r.gameOvers}\t{r.won}\t{r.minutes:0.0}\t{string.Join(",", r.gateUsed)}\t{r.forkSummary}\t{r.finishes}\t{r.crosses}");
+                Console.WriteLine($"MEASURE\t{main}\t{seed}\t{r.gameOvers}\t{r.won}\t{r.minutes:0.0}\t{string.Join(",", r.gateUsed)}\t{r.forkSummary}\t{r.finishes}\t{r.crosses}\tGATEALL={gateAll}");
                 Console.WriteLine($"CHOICES\t{main}\t{seed}\t행성별 열린 칸 수 {r.zoneCounts}\t판마다 살 수 있었던 칸 평균 {r.canAverage:0.0}");
             }
             return;
@@ -63,7 +64,7 @@ static class Program
         var rng = new Random(seed * 31 + 1);
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
         var result = new Result();
-        result.zoneCounts = string.Join(",", Enumerable.Range(0, SweepSim.ZoneName.Length).Select(z => Enumerable.Range(0, SweepSim.NodeCount).Count(i => !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.Zone[i] == z && SweepSim.ShipOfNode(SweepSim.Nodes[i].id) <= 0)));
+        result.zoneCounts = string.Join(",", Enumerable.Range(0, SweepSim.ZoneName.Length).Select(z => Enumerable.Range(0, SweepSim.NodeCount).Count(i => !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.Zone[i] == z && !sim.OtherShipNode(i))));
         int canSamples = 0, canTotal = 0;
         var finishTimes = new List<string>();
         var crossBought = new List<string>();
@@ -107,7 +108,7 @@ static class Program
             var r = sim.R;
             if (r.over) break;
             // 초반에는 드론·블랙홀로 모으고, 남은 출동이 셋 이하이면 관문을 집중 공략한다.
-            double aimChance = sim.S.gateRuns <= 2 ? 1 : sim.S.gateRuns <= 3 ? .9 : .05;
+            double aimChance = Environment.GetEnvironmentVariable("GATEALL") == "1" ? 1 : sim.S.gateRuns <= 2 ? 1 : sim.S.gateRuns <= 3 ? .9 : .05;
             bool gateRun = sim.GateJunk != null && rng.NextDouble() < aimChance;
             sim.ManualFire = true; sim.FireHeld = gateRun;
             long ticks = 0;
@@ -124,7 +125,7 @@ static class Program
             }
             if (sim.Frontier > frontier)
             {
-                result.gateUsed[frontier] = sim.S.runs - gateStart;
+                result.gateUsed[frontier] = sim.S.runs - gateStart - SweepSim.GateWaitN;   // 등장 전 대기 3판 제외
                 if (!quiet) Console.WriteLine($"관문 {SweepSim.GateNames[frontier]} · {sim.S.runs - gateStart}출동");
                 gateStart = sim.S.runs;
             }

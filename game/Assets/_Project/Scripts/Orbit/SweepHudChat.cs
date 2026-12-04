@@ -186,10 +186,11 @@ namespace SalvageRun.Orbit
         {
             if (lobby || CastOn && castPhase > 1 || sim.M.won || settingsOpen || Event.current.type != EventType.Repaint || PlayerPrefs.GetInt("orbit.chat", 1) == 0) return;   // 설정 「시청자 채팅 끔」
             bool run = !sim.R.over;
-            int lines = run ? ChatLines : flow == 2 ? Mathf.Min(8, ChatLines) : ChatLines;
-            float baseA = run ? 0.8f : 0.95f, w = 290, lh = 20, hh = 18;
+            bool tree = !run && flow == 3 && sim.S.main >= 0;   // 12-05 트리 화면 — 칸을 가리지 않게 왼쪽 설명판 빈 자리(구매 단추 위)로
+            int lines = run ? ChatLines : flow == 2 ? Mathf.Min(8, ChatLines) : tree ? Mathf.Min(4, ChatLines) : ChatLines;
+            float baseA = run ? 0.8f : 0.95f, w = tree ? PanelW - 12 : 290, lh = 20, hh = 18;
             float bh = lh * lines + 10 + hh;
-            var box = run ? new Rect(vw - w - 12, 196, w, bh) : flow == 2 ? new Rect(62, RefH - bh - 72, w, bh) : new Rect(vw - w - 12, RefH - bh - 64, w, bh);   // 조종실은 왼쪽 아래 콘솔 (오른쪽은 항로 홀로그램)
+            var box = run ? new Rect(vw - w - 12, 196, w, bh) : flow == 2 ? new Rect(62, RefH - bh - 72, w, bh) : tree ? new Rect(ox + MonBd + 12, 54 + 490 - 52 - bh - 10, w, bh) : new Rect(vw - w - 12, RefH - bh - 64, w, bh);   // 조종실은 왼쪽 아래 콘솔 (오른쪽은 항로 홀로그램)
             float now = Time.unscaledTime; bool glitch = now < glitchUntil;
             CastBox(box, new Color(0.02f, 0.03f, 0.05f, run ? 0.55f : 0.45f));   // 출동 중엔 밝은 행성 위라 바탕 조금 진하게
             CastBox(new Rect(box.x, box.y, 1, box.height), glitch && Random.value < 0.5f ? SweepGame.Red : new Color(0.3f, 0.36f, 0.48f, 0.5f * baseA));

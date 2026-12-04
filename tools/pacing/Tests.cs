@@ -86,9 +86,28 @@ static class Tests
         Section("29. 새 교차", NewCrosses);
         Section("30. 관문 3판 대기 · 2판 기한 · 체력 이어짐", GateWaitFlow);
         Section("31. 트리 개편", TreeReform);
+        Section("32. 행성별 새 칸 · ★ 값", PlanetCellsAndFinishCost);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
+    }
+    static void PlanetCellsAndFinishCost()
+    {
+        for (int ship = 0; ship < 3; ship++)
+        {
+            var sim = new SweepSim(null, null, 4100 + ship); sim.M.bestZone = 99; if (!sim.PickMain(ship)) Fail("32절 배 선택 " + ship); sim.S.planets = 4095; sim.S.cash = 1e30;
+            for (int z = 0; z < SweepSim.ZoneName.Length; z++)
+            {
+                int count = Enumerable.Range(0, SweepSim.NodeCount).Count(i => !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && !sim.OtherShipNode(i) && SweepSim.Zone[i] == z);
+                if (count < 4) Fail($"배 {ship} {SweepSim.ZoneName[z]} 새 칸 {count}개");
+            }
+            for (int i = 0; i < SweepSim.NodeCount; i++)
+            {
+                if (!SweepSim.IsFinish(SweepSim.Nodes[i].id) || sim.OtherShipNode(i)) continue;
+                double side = sim.FinishSideCost(i);
+                if (side <= 0 || sim.Cost(i) < side * 0.5 || sim.Cost(i) > side) Fail("★ 값 " + SweepSim.Nodes[i].id);
+            }
+        }
     }
     static void TreeReform()
     {
@@ -935,7 +954,7 @@ static class Tests
             sim.NextClone();
             if (sim.ForkChosen(f) != -1 || sim.ForkLocked(Ix(first)) || sim.ForkLocked(Ix(other))) Fail("복제 후 갈림 초기화 " + f);
         }
-        var newZones = new Dictionary<string, int> { ["f_chainload"] = 6, ["x_barrage"] = 11, ["f_execute"] = 6, ["x_smite"] = 11, ["f_swarm"] = 7, ["x_horde"] = 9, ["f_spot"] = 7, ["x_elite"] = 9, ["x_collapse"] = 10, ["f_heavy"] = 5, ["x_hyper"] = 10, ["f_comet"] = 7, ["x_cluster"] = 10, ["x_cash"] = 9, ["x_compound"] = 9 };
+        var newZones = new Dictionary<string, int> { ["f_chainload"] = 6, ["x_barrage"] = 11, ["f_execute"] = 6, ["x_smite"] = 11, ["f_swarm"] = 7, ["x_horde"] = 10, ["f_spot"] = 7, ["x_elite"] = 10, ["x_collapse"] = 11, ["f_heavy"] = 9, ["x_hyper"] = 11, ["f_comet"] = 10, ["x_cluster"] = 10, ["x_cash"] = 9, ["x_compound"] = 10 };
         var tree = New(2699);
         foreach (var pair in newZones)
         {
