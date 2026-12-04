@@ -6,7 +6,7 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         // 임시값: 폭발 0.7, 번쩍임 0.15, 잡음 1.4, 컬러바 2, 회수 2.5, 출근 2.2초.
-        const float CrashBoom = 1.3f, CrashFlash = 0.15f, CrashStatic = 1.4f;
+        const float CrashBoom = 1.75f, CrashFlash = 0.15f, CrashStatic = 1.4f;
         const float CrashBars = 2f;
         int castPhase = -1, castClone, castZone;
         float castAt;
@@ -48,10 +48,37 @@ namespace SalvageRun.Orbit
             if (castPhase != 0 && castPhase != 1 && castPhase != 12) CastFill(new Color(0.02f, 0.025f, 0.04f, 0.96f));   // 폭발 단계는 판 화면이 보이게
             if (castPhase == 0)
             {
-                float k = Mathf.Clamp01(t / 0.95f);   // 관문이 화면 쪽으로 다가온다 (0.95초) · 꽉 차는 순간 폭발
-                CastFill(new Color(0, 0, 0, 0.5f * k));
+                float k = Mathf.Clamp01(t / 0.95f), tb = t - 0.95f;   // 관문이 화면 쪽으로 다가온다 (0.95초) · 꽉 차는 순간 폭발 (폭발도 맨 위층에 · 사장님 12-04 「뒤에서 터져」)
+                CastFill(new Color(0, 0, 0, tb < 0 ? 0.5f * k : Mathf.Max(0, 0.5f - tb * 1.2f)));
                 var gt = CastArt("gate/gate_" + Mathf.Clamp(castZone, 0, 10));
-                if (gt != null && !castBoomed)
+                float gcx = vw / 2, gcy = RefH * 0.42f;
+                if (gt != null && tb >= 0 && tb < 0.75f && !reduceMotion)
+                {   // 관문이 4x4 조각으로 깨져 날아간다
+                    float sz = 1150, pc = sz / 4, rot0 = 0.95f * 35, rad = rot0 * Mathf.Deg2Rad, e = 1 - Mathf.Pow(1 - Mathf.Clamp01(tb / 0.75f), 2);
+                    for (int i = 0; i < 16; i++)
+                    {
+                        int px = i % 4, py = i / 4; float h = ((i * 37) % 11) / 11f;
+                        var off = new Vector2((px - 1.5f) * pc, (py - 1.5f) * pc);
+                        var ro = new Vector2(off.x * Mathf.Cos(rad) - off.y * Mathf.Sin(rad), off.x * Mathf.Sin(rad) + off.y * Mathf.Cos(rad));
+                        var c = new Vector2(gcx, gcy) + ro + ro.normalized * (500 + h * 500) * e;
+                        var pr = new Rect(c.x - pc / 2, c.y - pc / 2, pc, pc);
+                        var old = GUI.matrix; Vector2 pv = old.MultiplyPoint3x4(pr.center);
+                        GUIUtility.RotateAroundPivot(rot0 + (h - 0.5f) * 400 * tb, pv);
+                        GUI.color = new Color(1, 1, 1, 1 - tb / 0.75f); GUI.DrawTextureWithTexCoords(pr, gt, new Rect(px / 4f, 1 - (py + 1) / 4f, 0.25f, 0.25f)); GUI.color = Color.white;
+                        GUI.matrix = old;
+                    }
+                }
+                if (tb >= 0 && tb < 0.7f)
+                {   // 파편 사각형 (동그란 빛 없이)
+                    for (int i = 0; i < 70; i++)
+                    {
+                        float h1 = ((i * 73) % 97) / 97f, h2 = ((i * 131) % 89) / 89f, ang = h1 * 6.283f, d = (200 + h2 * 700) * tb * (1 - tb * 0.5f), sq = 3 + ((i * 17) % 5) * 2;
+                        Color col = i % 3 == 0 ? Color.white : new Color(1f, 0.55f, 0.25f); col.a = Mathf.Clamp01(1 - tb / 0.7f);
+                        CastBox(new Rect(gcx + Mathf.Cos(ang) * d - sq / 2, gcy + Mathf.Sin(ang) * d - sq / 2, sq, sq), col);
+                    }
+                    if (tb < 0.18f) CastFill(new Color(1, 1, 1, (1 - tb / 0.18f) * (SweepGame.FlashMul > 0 ? 0.9f : 0.3f)));   // 꽉 찬 순간 번쩍
+                }
+                if (gt != null && tb < 0)
                 {
                     float sz = Mathf.Lerp(90, 1150, k * k); var gr = new Rect(vw / 2 - sz / 2, RefH * 0.42f - sz / 2, sz, sz);
                     var old = GUI.matrix; Vector2 pv = old.MultiplyPoint3x4(gr.center);
