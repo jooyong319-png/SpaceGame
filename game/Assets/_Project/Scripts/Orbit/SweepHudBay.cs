@@ -438,7 +438,7 @@ namespace SalvageRun.Orbit
                 MainChoice();
                 return;
             }
-            if (S.treeIntro && !OpeningOn) { if (reduceMotion) S.treeIntro = false; else OpeningStart(); }
+            if (S.treeIntro) S.treeIntro = false;   // 12-04 트리 펼침 연출 없음 (사장님 「처음에 스킬 창 보여주는 연출 빼」) · 옛 저장에 켜져 있어도 끈다
             if (OpeningOn) { var ev0 = Event.current; if (ev0.isMouse || ev0.isKey || ev0.type == EventType.ScrollWheel) ev0.Use(); return; }
             float right = (monTex != null ? MonRight : ox + 960) - 12;      // 오른쪽 세로 탭 · 모니터 테(8) · ⚙ 설정 앞에서 멈춘다 (넓은 화면 ox+948)
             float areaL = ox + MonBd + 6;   // 12-03 모니터 테 안쪽부터

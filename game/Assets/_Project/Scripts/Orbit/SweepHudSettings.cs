@@ -88,7 +88,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(sr.xMax + 10, y, 60, 24), "<size=13>" + Mathf.RoundToInt(v * 100) + "%</size>", label);
                 var hit = new Rect(sr.x - 8, y, sr.width + 16, 26); var e = Event.current;
                 if ((e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && hit.Contains(e.mousePosition)) { v = Mathf.Clamp01((e.mousePosition.x - sr.x) / sr.width); v = Mathf.Round(v * 20) / 20f; changed = true; e.Use(); }
-                y += 40;
+                y += 37;
             }
             int Pick(string name, int cur, string[] opts)
             {
@@ -96,7 +96,7 @@ namespace SalvageRun.Orbit
                 float bw = Mathf.Min(80, (w.width - 190) / opts.Length - 4);   // 단추가 넷이어도 창 안에
                 for (int k = 0; k < opts.Length; k++)
                     if (Bt(new Rect(w.x + 170 + k * (bw + 4), y, bw, 26), Fit(k == cur ? "<color=#ffdf95>" + opts[k] + "</color>" : opts[k], 12, bw - 6, k == cur ? btn : btnOff, 9), k == cur ? btn : btnOff)) { cur = k; changed = true; OrbitSfx.Play("tick", 0.6f); }
-                y += 40; return cur;
+                y += 37; return cur;
             }
             Slider(Loc.T("전체 소리"), ref vol);
             Slider(Loc.T("효과음"), ref sfxVol);
@@ -109,6 +109,7 @@ namespace SalvageRun.Orbit
             { int sq = PlayerPrefs.GetInt("orbit.shopQuick", 0), nq = Pick(Loc.T("가게 구입"), sq, new[] { Loc.T("묻기"), Loc.T("바로") }); if (nq != sq) { PlayerPrefs.SetInt("orbit.shopQuick", nq); PlayerPrefs.Save(); } }   // 🛒 09-27 「다음부터 바로 구매」 되돌리기
             flashLv = Pick(Loc.T("번쩍임"), flashLv, new[] { Loc.T("켬"), Loc.T("줄임") });
             perspLv = Pick(Loc.T("원근감"), perspLv, new[] { Loc.T("끔"), Loc.T("켬") });
+            { int ch = PlayerPrefs.GetInt("orbit.chat", 1), nc = Pick(Loc.T("시청자 채팅"), ch, new[] { Loc.T("끔"), Loc.T("켬") }); if (nc != ch) { PlayerPrefs.SetInt("orbit.chat", nc); PlayerPrefs.Save(); } }   // 💬 12-04
             int fs = PlayerPrefs.GetInt("orbit.screen", 0);
             int nf = Pick(Loc.T("화면"), fs, new[] { Loc.T("전체 화면"), Loc.T("창") });
             if (nf != fs) { PlayerPrefs.SetInt("orbit.screen", nf); PlayerPrefs.Save(); ApplyScreen(); }

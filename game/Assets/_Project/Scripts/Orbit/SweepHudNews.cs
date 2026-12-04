@@ -148,7 +148,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(cx, 470, cw, 20), Loc.T("<color=#f2c14e>오늘도 궤도는 깨끗합니다.</color>"), center);
             // ∞ 무한 궤도 · ★ 새 회사 (09-24 사장님 12 · 26번)
             if (Bt(new Rect(cx - 10, 500, 220, 44), Loc.T("<color=#d8ccff>무한 궤도로 ▸</color>"), bigBtn)) { sim.EnterEndless(); flow = 2; OrbitSfx.Play("launch", 0.8f); }
-            if (Bt(new Rect(cx + 220, 500, 200, 44), "#" + (M.clone + 1) + " " + Loc.T("출근"), bigBtn)) { M.won = false; M.cleanReady = false; M.endless = false; sim.NextClone(); game.Save(); flow = 3; }
+            if (Bt(new Rect(cx + 220, 500, 200, 44), "#" + (M.clone + 1) + " " + Loc.T("출근"), bigBtn)) { M.won = false; M.cleanReady = false; M.endless = false; sim.NextClone(); game.Save(); flow = 2; }   // 다음 번호 — 트리 말고 조종실 (주포 고르기가 뜬다)
             if (Bt(new Rect(cx + 430, 506, 180, 32), Loc.T("<size=12>기록까지 모두 지우기</size>"), btnC)) { wipeAsk = true; OrbitSfx.Play("tick", 0.6f); }
         }
     }

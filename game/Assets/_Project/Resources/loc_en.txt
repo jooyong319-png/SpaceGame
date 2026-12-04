@@ -1959,3 +1959,61 @@ F	F
 님 후원 ₩	 donated ₩
 시청자	Viewers
  · 정비고 한 칸씩 더	 · one more slot in the hangar
+시청자 채팅	Viewer chat
+
+ㄷㄷ	yikes
+소름	chills
+괴담 ㄴㄴ	no creepypasta pls
+이거 진짜임?	is this real?
+무섭다	scary
+그만해	stop
+왜 지움?	why delete?
+관리자 일함 ㅋㅋ	mods are awake lol
+방금 뭐였음	what was that
+캡처한 사람?	anyone screenshot it?
+보고 있지	you're watching
+캡슐 열지 마	don't open the pod
+번호 세지 마	stop counting the numbers
+관문 안에 우리 있어	we're inside the gate
+나도 청소부였어	i was a sweeper too
+다음은 너야	you're next
+기록 이식 받지 마	refuse the memory transfer
+케슬러는 시청률만 봐	kessler only cares about ratings
+원본은 #0	the original is #0
+여기서 멈춰	stop here
+심야라디오	MidnightRadio
+익명	Anon
+케슬러퇴사자	ExKessler
+그거 앎? 관문은 원래 정거장이었대	Did you know? The gates used to be stations
+사람 살던 데	People lived there
+케슬러 화물선이 일부러 들이받았다는 썰	Rumor says a Kessler freighter rammed it on purpose
+방송 사고 난 회차는 다시보기가 안 됨	Episodes with accidents can't be rewatched
+지워짐	Deleted
+#1 회차 캡처 가진 사람 있음?	Anyone have screenshots of episode #1?
+나 케슬러 다녔었는데	I used to work at Kessler
+창고에 빈 캡슐이 수천 개 있음	There are thousands of empty pods in storage
+번호 다 붙어서	All numbered
+화성 관문 일련번호 읽어 봤는데	I read the serial on the Mars gate
+KSL-0001	KSL-0001
+케슬러 첫 발사 번호랑 같음	Same as Kessler's first launch
+#2 마지막 화면 다시 봤는데	Rewatched #2's last frame
+관문 안에서 누가 손 흔들었음	Someone waved from inside the gate
+진짜로	For real
+기록 이식 말인데	About the memory transfer
+기록만 옮기는 거 아니래	It's not just records
+기억도 같이	Memories too
+관문은 치우라고 있는 게 아님	Gates aren't there to be cleared
+방송하라고 있는 거	They're there to be broadcast
+시청률 떨어지면 하나 더 만듦	Ratings drop, they make another
+청소부 원본 아직 살아 있다는 썰	Rumor: the original sweeper is still alive
+캡슐 맨 끝 번호 #0	The last pod in line, #0
+걔가 가끔 채팅 침	Sometimes it types in chat
+서 PD 원래 청소부였대	PD Seo used to be a sweeper
+몇 번이었는지는 아무도 모름	Nobody knows which number
+원본 영상 다 모이면 다음 방송에서 다 나온다	Once all the raw footage is in, it all comes out next broadcast
+그래서 지우는 거임	That's why they delete it
+…	…
+ 님이 강퇴되었습니다.	 has been kicked.
+#0 님이 강퇴되었습니다.	#0 has been kicked.
+관리자: 방송과 무관한 채팅은 삭제됩니다.	Mod: off-topic messages will be removed.
+관리자에 의해 삭제된 메시지입니다	message removed by a moderator
