@@ -12,11 +12,11 @@ namespace SalvageRun.Orbit
         void CastBox(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, white); GUI.color = Color.white; }
         void CastFill(Color c) { CastBox(new Rect(0, 0, vw, RefH), c); }
 
-        void LowerThird(string kicker, string text, bool gold, float age)
+        void LowerThird(string kicker, string text, bool gold, float age, float y0 = 404)
         {
             Color c = gold ? CastGold : SweepGame.Red;
             float dx = reduceMotion ? 0 : -Mathf.Lerp(65, 0, Mathf.Clamp01(age / .35f));
-            float x = ox + 28 + dx, y = 404;   // 자막 한 줄(494) 위
+            float x = ox + 28 + dx, y = y0;   // 자막 한 줄(494) 위
             CastBox(new Rect(x, y, 115, 23), c);
             var ink = new GUIStyle(label) { normal = { textColor = gold ? Color.black : Color.white }, fontSize = 12 };
             Lbl(new Rect(x + 7, y + 2, 108, 20), kicker, ink);

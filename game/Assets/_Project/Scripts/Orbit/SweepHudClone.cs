@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit
         public void OnGameOverCast()
         {
             castClone = sim.M.clone; castZone = sim.Frontier;
-            castAdvanced = false; castBoomed = false; castPhase = 0; castAt = Time.unscaledTime;
+            castAdvanced = false; castBoomed = false; castPhase = 0; castAt = Time.unscaledTime; ChatEvent(3);
         }
 
         void CastTick()

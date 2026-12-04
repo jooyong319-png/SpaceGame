@@ -99,7 +99,7 @@ namespace SalvageRun.Orbit
         void Update()
         {
             if (sim == null) return;
-            CastTick();
+            CastTick(); ChatPump();
             if (CastOn) return;
             ChatTick();
             if (game != null && game.LoadNote != null && !lobby) { Guide(game.LoadNote); game.LoadNote = null; }   // 💾 저장을 되살렸으면 알린다 (09-29)
@@ -156,7 +156,7 @@ namespace SalvageRun.Orbit
             {
                 if (castPhase == 12 || castPhase == 13) { flow = 2; if (Event.current.type == EventType.Repaint) { GUI.enabled = false; Strip(); GUI.enabled = true; } }   // 주포 고르기 뒤는 조종실
                 if (Event.current.type == EventType.Repaint || castPhase == 6 || castPhase == 12 || castPhase == 13)
-                { if (castPhase == 13) PickConfirmed(); else ClonePanel(); }
+                { if (castPhase == 13) PickConfirmed(); else ClonePanel(); if (castPhase <= 1) ChatDraw(); }   // 폭발 순간엔 채팅 폭주가 보이게
                 return;
             }
             if (OpeningOn) { Opening(); return; }
@@ -203,7 +203,7 @@ namespace SalvageRun.Orbit
             ActCard();
             GuideBar();
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
-            ChatDraw();                                                        // 💬 시청자 채팅 (대화 창 아래)
+            LiveDraw(); ChatDraw();                                            // 📺 자막 · 마지막 출동 테 · 💬 시청자 채팅 (대화 창 아래)
             DlgDraw();                                                         // 💬 맨 위
             Opening();
         }

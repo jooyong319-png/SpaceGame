@@ -1915,3 +1915,47 @@ yoon|남은 출동 안에 부수면 다음 행성 항로가 열려. 치다 보�
 남은 출동 	Runs left 
  · 화력 괜찮나?	 · enough firepower?
 돈 남았는데 트리 안 찍음?	Money left. Not buying skills?
+터졌다	It blew
+아아아	noooo
+F	F
+방송 사고 ㅋㅋㅋ	Broadcast accident lol
+잘 가	Bye
+또?	Again?
+ㅠㅠ	T_T
+다음 번호 가자	Next clone, go
+관문 무슨 일이야	What happened to that gate
+아 거의 다 왔는데	So close
+와	Wow
+레전드	Legend
+후원 간다	Donating
+클립 땄다	Clipped it
+이게 되네	It actually worked
+!!!!!	!!!!!
+역대급	All-time best
+#1 은 못 왔던 곳	#1 never made it here
+제발	Please
+깬다 깬다	Breaking, breaking
+손 떨림	Hands shaking
+여기서 터지면 끝	Blow up here and it's over
+집중	Focus
+숨 참음	Holding my breath
+조금만	Just a bit
+거의 다 됨	Almost there
+한 대만 더	One more hit
+연쇄 미쳤다	That chain is insane
+ㅋㅋㅋ 이게 다 터지네	lol it all pops
+와 연쇄	Whoa chain
+시원하다	Satisfying
+마지막 출동	Final launch
+남은 출동 1	1 run left
+이번에 못 깨면 끝이야.	Miss it this time and we're done.
+이번 주 미션	This week's mission
+완료	Complete
+역대 최고 기록	All-time record
+ 첫 도착	 · first arrival
+관문 파괴	Destroy the gate
+기한은 출동 	Deadline: 
+번입니다.	 runs.
+님 후원 ₩	 donated ₩
+시청자	Viewers
+ · 정비고 한 칸씩 더	 · one more slot in the hangar
