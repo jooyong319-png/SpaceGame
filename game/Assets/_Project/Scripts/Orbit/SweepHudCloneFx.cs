@@ -12,14 +12,34 @@ namespace SalvageRun.Orbit
         static readonly Rect PodGlass = new Rect(29, 38, 39, 110);
         const float BodyEyeY = 15, BodyEyeL = 28, BodyEyeR = 34;
 
-        /// <summary>캡슐 그림 · 유리 안을 어둡게 덮고 액체를 채운다 · 돌려주는 값 = 화면의 유리 칸</summary>
-        Rect ClonePod(Rect r, float fill, bool broken)
+        /// <summary>캡슐 뒤판 — 그림 · 유리 안을 어둡게 · 돌려주는 값 = 화면의 유리 칸 (몸은 이 다음, 액체 · 유리는 PodFront 로 몸 위에)</summary>
+        Rect ClonePod(Rect r)
         {
             var pod = CastArt("cast/clone_pod"); float k = r.width / 96f;
             var g = new Rect(r.x + PodGlass.x * k, r.y + PodGlass.y * k, PodGlass.width * k, PodGlass.height * k);
             if (pod != null) GUI.DrawTexture(r, pod);
             CastBox(g, new Color(0.03f, 0.05f, 0.075f, 0.97f));
-            if (fill > 0) { float fh = g.height * fill; CastBox(new Rect(g.x, g.yMax - fh, g.width, fh), new Color(0.24f, 0.67f, 0.59f, 0.3f)); CastBox(new Rect(g.x, g.yMax - fh, g.width, Mathf.Max(1, k * 0.6f)), CloneTeal); }
+            return g;
+        }
+
+        /// <summary>캡슐 앞판 — 몸 위에 액체 · 수면 · 기포 · 유리 반사 (사장님 12-04 「사람이 물 밖에 있는 느낌」)</summary>
+        void PodFront(Rect g, float fill, bool broken, int seed)
+        {
+            float k = g.width / PodGlass.width;
+            if (fill > 0)
+            {
+                float fh = g.height * fill, top = g.yMax - fh;
+                CastBox(new Rect(g.x, top, g.width, fh), new Color(0.2f, 0.62f, 0.55f, 0.34f));
+                CastBox(new Rect(g.x, top, g.width, Mathf.Max(1, k * 0.6f)), CloneTeal);
+                for (int i = 0; i < 7; i++)
+                {   // 기포 — 바닥에서 수면까지 올라간다
+                    float sp = 0.35f + ((i * 37 + seed) % 10) * 0.05f, ph = (Time.unscaledTime * sp + i * 0.17f + seed * 0.31f) % 1f;
+                    float by = g.yMax - ph * fh, bx = g.x + g.width * (0.15f + ((i * 53 + seed * 7) % 70) / 100f) + Mathf.Sin(Time.unscaledTime * 3 + i) * k;
+                    if (by > top + k) CastBox(new Rect(bx, by, Mathf.Max(1, k * 0.7f), Mathf.Max(1, k * 0.7f)), new Color(0.75f, 1f, 0.95f, 0.55f));
+                }
+            }
+            CastBox(new Rect(g.x + g.width * 0.14f, g.y + k * 3, Mathf.Max(1, k * 0.6f), g.height - k * 6), new Color(0.85f, 0.95f, 1f, 0.14f));   // 유리 반사
+            CastBox(new Rect(g.x + g.width * 0.8f, g.y + k * 6, Mathf.Max(1, k * 0.5f), g.height * 0.4f), new Color(0.85f, 0.95f, 1f, 0.08f));
             if (broken)
             {
                 var red = SweepGame.Red;
@@ -27,8 +47,10 @@ namespace SalvageRun.Orbit
                 CastBox(new Rect(g.x + g.width * 0.3f, g.y + g.height * 0.42f, g.width * 0.45f, Mathf.Max(1, k * 0.7f)), red);
                 CastBox(new Rect(g.x + g.width * 0.62f, g.y + g.height * 0.42f, Mathf.Max(1, k * 0.7f), g.height * 0.22f), red);
             }
-            return g;
         }
+
+        static Color Submerged(float fill) => Color.Lerp(Color.white, new Color(0.66f, 0.9f, 0.86f), Mathf.Clamp01(fill * 1.4f));   // 물속 몸 색
+        float Bob(float fill, float k, int seed) => fill > 0.5f ? Mathf.Sin(Time.unscaledTime * 1.6f + seed) * k * 0.9f : 0;   // 물속에서 둥실
 
         /// <summary>복제체 · show = 아래부터 보이는 몫 (출력) · tint = 잠든 색</summary>
         void CloneBodyArt(Rect b, float show, Color tint, bool eyes)
@@ -71,8 +93,9 @@ namespace SalvageRun.Orbit
                     float x = vw / 2 - pw / 2 + i * gap - shift;
                     if (x < -pw - 20 || x > vw + 20) continue;
                     int n = no - 1 + i; bool broken = i == 0, mid = Mathf.Abs(x + pw / 2 - vw / 2) < 6;
-                    var gl = ClonePod(new Rect(x, y, pw, ph), broken ? 0 : 0.85f, broken);
-                    if (!broken) CloneBodyArt(BodyIn(gl), 1, mid ? new Color(0.75f, 0.8f, 0.85f) : new Color(0.32f, 0.38f, 0.45f), false);
+                    var gl = ClonePod(new Rect(x, y, pw, ph)); float qk = gl.width / PodGlass.width;
+                    if (!broken) { var bq = BodyIn(gl); bq.y += Bob(0.85f, qk, i); CloneBodyArt(bq, 1, mid ? new Color(0.62f, 0.78f, 0.78f) : new Color(0.28f, 0.36f, 0.4f), false); }
+                    PodFront(gl, broken ? 0 : 0.85f, broken, i);
                     string lab = broken ? "<color=#ff8a7a>#" + n + " · " + Loc.T("송출 중단") + "</color>" : (mid ? "<color=#f2c14e>#" : "<color=#4a5468>#") + n + "</color>";
                     Lbl(new Rect(x - 60, y + ph + 8, pw + 120, 22), lab, center);
                     if (!broken && !mid) Lbl(new Rect(x - 30, y + ph + 28, pw + 60, 20), "<size=11><color=#3a4458>" + Loc.T("대기") + "</color></size>", center);
@@ -93,17 +116,20 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(rx, py + 110, 56, 26), "<size=18><color=#f2c14e>#" + (no + 1) + "</color></size>", center);
             Lbl(new Rect(rx, py + 136, 56, 18), "<size=10><color=#8a90a0>" + Loc.T("대기") + "</color></size>", center);
             // 캡슐 · 몸 출력
-            var gl2 = ClonePod(new Rect(cx - pw2 / 2, py, pw2, ph2), fill, false);
+            var gl2 = ClonePod(new Rect(cx - pw2 / 2, py, pw2, ph2)); float k2 = gl2.width / PodGlass.width;
             var body = BodyIn(gl2);
             bool eyes = u > 4.2f;
             if (step <= 0)
             {
-                CloneBodyArt(body, pr, Color.white, eyes);
+                var bb = body; if (pr >= 1) bb.y += Bob(fill, k2, 0);
+                CloneBodyArt(bb, pr, Submerged(fill), eyes);
+                PodFront(gl2, fill, false, 0);
                 if (pr > 0 && pr < 1) { float sy = body.y + body.height * (1 - pr); CastBox(new Rect(gl2.x, sy, gl2.width, 1), new Color(0.9f, 1f, 0.97f)); CastBox(new Rect(gl2.x, sy + 1, gl2.width, 2), new Color(0.37f, 0.88f, 0.72f, 0.45f)); }
             }
             else
             {   // 캡슐 앞으로 한 걸음 — 커지며 내려온다
                 float sc = Mathf.Lerp(1, 1.3f, step); var b2 = new Rect(body.center.x - body.width * sc / 2, body.yMax + 70 * step - body.height * sc, body.width * sc, body.height * sc);
+                PodFront(gl2, 0, false, 0);
                 CloneBodyArt(b2, 1, Color.white, true);
             }
             Lbl(new Rect(cx - 150, py - 26, 300, 20), "<size=12><color=#8a90a0>" + Loc.T("복제 캡슐") + " · #" + no + "</color></size>", center);
