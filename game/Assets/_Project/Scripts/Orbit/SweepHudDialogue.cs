@@ -13,9 +13,9 @@ namespace SalvageRun.Orbit
         class DlgWho { public string name, sub, hex; public string[] path; public Texture2D[] tex; }
         static readonly Dictionary<string, DlgWho> Who = new Dictionary<string, DlgWho>
         {
-            { "yoon", new DlgWho { name = Loc.T("윤 대리"), sub = Loc.T("케슬러 금융"), hex = "#ffdf95", path = new[] { "news/yoon" } } },
+            { "yoon", new DlgWho { name = Loc.T("윤 대리"), sub = Loc.T("인사팀"), hex = "#ffdf95", path = new[] { "news/yoon" } } },
             { "go",   new DlgWho { name = Loc.T("고 영감"), sub = Loc.T("고물상 · 부품 가게"), hex = "#ffb36b", path = new[] { "news/go" } } },
-            { "anc",  new DlgWho { name = Loc.T("서 기자"), sub = Loc.T("궤도일보"), hex = "#ff8a7a", path = new[] { "news/anchor_b0", "news/anchor_b1" } } },
+            { "anc",  new DlgWho { name = Loc.T("서 PD"), sub = Loc.T("방송부"), hex = "#ff8a7a", path = new[] { "news/anchor_b0", "news/anchor_b1" } } },
         };
 
         // 「누구|대사」 — *별표 사이*는 말하는 사람 색으로
@@ -30,19 +30,17 @@ namespace SalvageRun.Orbit
                 {
                     { "pro", new[] {
                         Loc.T("yoon|청소부, 첫 출동이야."),
-                        Loc.T("yoon|지구 궤도가 쓰레기로 꽉 찼어. 위성 하나가 부서지면 그 파편이 또 다른 걸 부수고… 업계에선 그걸 *케슬러 현상*이라고 불러."),
-                        Loc.T("yoon|정비소에서 주포 하나를 고르고 출동해. 잔해를 부수면 돈이 돼.") } },
+                        Loc.T("yoon|잔해를 부수면 돈이 돼. 그 돈으로 *정비소*에서 배를 고쳐."),
+                        Loc.T("yoon|궤도의 큰 *관문*은 정해진 출동 안에 부숴. 못 부수면 방송 사고야.") } },   // 12-04 NPC 는 지시만 (스토리는 채팅 괴담)
                     { "shop", new[] {
                         Loc.T("go|어서 와. 고물상 고 영감이다. 궤도에서 주운 것 중에 쓸 만한 건 다 여기 있지."),
                         Loc.T("go|네 배엔 칸이 다섯이야. *사출기 · 레이더 · 부적 · 선체 · 엔진*. 칸마다 하나씩만 끼운다."),
                         Loc.T("go|카드에 손 올려 봐. 어디에 끼우는지 왼쪽 배 그림에서 깜빡일 거다."),
                         Loc.T("go|진열은 *출동 한 번 다녀오면* 바뀐다. 빨간 띠 붙은 건 오늘만 반값이고."),
-                        Loc.T("go|「다음 출동 한 번용」은 칸에 안 끼워. 사 두면 *다음 출동 때 저절로* 쓰이고 끝이야. 연료 캔 같은 것."),
-                        Loc.T("go|…근데 요즘 주워 오는 것마다 *케슬러 발사* 딱지가 붙어 있어. 새것 같은데 벌써 고물이야. 이상하지?") } },
+                        Loc.T("go|「다음 출동 한 번용」은 칸에 안 끼워. 사 두면 *다음 출동 때 저절로* 쓰이고 끝이야. 연료 캔 같은 것.") } },
                     { "news", new[] {
-                        Loc.T("anc|궤도일보 서 기자입니다. 아, 대표님이시죠? 저희 신문 늘 봐 주셔서 감사해요."),
-                        Loc.T("anc|대표님이 한 일은 전부 기사가 돼요. 조종실 오른쪽 위 모니터를 누르면 지난 기사를 볼 수 있어요."),
-                        Loc.T("anc|…사실 제보 하나를 받았는데요. 케슬러 발사 위성이 *수명보다 훨씬 일찍* 부서진대요. 확인되면 꼭 1면에 싣고 싶어요.") } },
+                        Loc.T("anc|방송 담당 서 PD 입니다. 오늘부터 청소부 님 방송 맡아요."),
+                        Loc.T("anc|조종실 오른쪽 위 모니터를 누르면 *지난 방송 소식*을 볼 수 있어요.") } },
                     { "fuel", new[] {
                         Loc.T("yoon|아, 하나 알려 줄게. 이제 청소선은 *쏠 때마다 연료*를 먹어."),
                         Loc.T("yoon|*수동 사격은* 손을 떼면 멈춰. 연료도 덜 닳지. 가만히 있어도 조금씩은 닳지만."),

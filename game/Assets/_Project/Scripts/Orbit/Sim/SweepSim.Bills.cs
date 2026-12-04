@@ -33,29 +33,17 @@ namespace SalvageRun.Orbit.Sim
 
         // ───────────────────────── 뉴스 — 궤도일보 (§11)
         public struct Story { public string id, kind, head, body; }
-        public static readonly Story[] Stories =
+        public static readonly Story[] Stories =   // 12-04 방송 세계관 · 청구서 · 파산 기사 삭제 · 특종(s1~s6)은 괴담과 이어지는 「방송국 공지」
         {
-            new Story { id = "first_run", kind = "us", head = Loc.T("폐업 청소업체, 새 주인 찾아"), body = Loc.T("궤도 청소부가 문을 닫은 지 석 달. 녹슨 청소선 한 척과 두툼한 할부 계약서가 새 주인에게 넘어갔다. 채권자 칸에는 낯익은 이름이 찍혀 있다 — 케슬러 금융. 새 사장은 「일단 연료비부터」라고만 말했다.") },
-            new Story { id = "bill1", kind = "us", head = Loc.T("중고 드론 두 대, 청소선에 실려"), body = Loc.T("「줍는 건 드론, 돈 버는 건 사람」 — 드론을 판 중고상의 말이다. 드론은 한 방에 부서지는 작은 조각만 줍는다. 단단한 건 여전히 집게 몫이다.") },
-            new Story { id = "run6", kind = "world", head = Loc.T("저궤도 쓰레기, 작년보다 40% 늘어"), body = Loc.T("우주청은 원인을 「불명」이라고 밝혔다. 한편 올해 발사 횟수 1위는 케슬러 발사로, 2위와의 차이는 세 배가 넘는다. 케슬러 발사 측은 「우연의 일치」라고 답했다.") },
-            new Story { id = "bill2", kind = "us", head = Loc.T("중력 폭탄, 민간 판매 첫 허가"), body = Loc.T("잔해를 한데 빨아들였다 터뜨리는 중력 폭탄이 청소업체에 처음 팔렸다. 누르고 있으면 모이고, 놓으면 터진다. 제조사는 이미 폐업했고, 남은 재고는 케슬러 금융의 담보 창고에서 나왔다.") },
-            new Story { id = "bill3", kind = "us", head = Loc.T("중궤도 청소 허가 — 폭발 탱크 주의보"), body = Loc.T("중궤도에는 옛 연료 탱크 수천 개가 그대로 떠 있다. 하나가 터지면 옆의 것도 터진다. 청소업계는 「조심하라」고 했지만, 몇몇 조종사는 「그게 좋다」고 했다.") },
-            new Story { id = "overdue1", kind = "us", head = Loc.T("케슬러 금융, 연체 업체에 추심선 파견"), body = Loc.T("케슬러 금융은 기한을 넘긴 청소업체 궤도에 추심선을 보낸다고 밝혔다. 「압류 딱지가 붙은 잔해는 채권자 소유」라는 설명이다. 업계에서는 「딱지 붙은 걸 부수면 빚이 준다」는 말이 돈다.") },
-            new Story { id = "bankrupt1", kind = "us", head = Loc.T("궤도 청소부 (1대) 파산… 청소선은 경매로"), body = Loc.T("경매에 나온 청소선의 낙찰자는 케슬러 금융. 같은 배는 다음 날 아침 다시 할부 상품으로 올라왔다. 이름도 그대로다.") },
-            new Story { id = "company2", kind = "us", head = Loc.T("망한 이름 그대로, 다시 문 열어"), body = Loc.T("「이번엔 다르다.」 주식회사 궤도 청소부 (2대)가 같은 배, 같은 빚, 조금 더 능숙한 조종사로 다시 출범했다.") },
-            new Story { id = "bill4", kind = "us", head = Loc.T("청소선 보험료 두 배로 — 보험사는 케슬러 보험"), body = Loc.T("큰 잔해를 건드리려면 보험이 필수다. 업계 유일의 청소선 보험사는 케슬러 보험. 보험료는 올해만 두 번 올랐다.") },
-            new Story { id = "bill5", kind = "world", head = Loc.T("청소선 조종사, 인기 직업 7위"), body = Loc.T("「빚만 없으면 1위」라는 댓글이 가장 많은 추천을 받았다.") },
-            new Story { id = "bill6", kind = "us", head = Loc.T("정지궤도 금고 위성, 주인은 누구?"), body = Loc.T("정지궤도를 가득 메운 금빛 위성들. 등록부에는 소유자 대신 담보 번호만 적혀 있다.") },
-            new Story { id = "bankrupt2", kind = "us", head = Loc.T("궤도 청소부 (2대)도 파산 — 「이 회사는 망해도 온다」"), body = Loc.T("업계 반응은 엇갈린다. 「미련하다」와 「무섭다」. 케슬러 금융은 논평을 거부했다.") },
-            new Story { id = "bill7", kind = "us", head = Loc.T("케슬러 금융, 할부 금리 인상 — 「한 업체 때문」"), body = Loc.T("케슬러 금융은 업체 이름을 밝히지 않았다. 다만 「망해도 다시 오는 회사가 있다」고 덧붙였다.") },
-            new Story { id = "bill8", kind = "us", head = Loc.T("청소선 할부 완납 — 케슬러 금융 창사 이래 처음"), body = Loc.T("마지막 할부금이 들어왔다. 청소선은 이제 조종사의 것이다. 케슬러 금융은 「확인 중」이라고만 답했다.") },
-            new Story { id = "clean", kind = "extra", head = Loc.T("궤도 청소율 100%"), body = Loc.T("지구 둘레에 쓰레기가 하나도 없다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔고, 케슬러 금융은 청소선 할부 사업 철수를 검토한다.") },
-            new Story { id = "s1", kind = "scoop", head = Loc.T("추심선, 궤도에 잔해 버리는 모습 포착"), body = Loc.T("한 청소선의 블랙박스에 찍힌 영상이다. 붉은 추심선이 중궤도를 지나며 폐연료 탱크 수십 개를 떨어뜨린다. 버린 자리는 다음 날 「청소 구역」으로 지정됐다.") },
-            new Story { id = "s2", kind = "scoop", head = Loc.T("케슬러 발사 · 금융 · 보험, 등기 주소가 같다"), body = Loc.T("세 회사는 같은 건물 12층, 13층, 14층을 쓴다. 엘리베이터는 하나다.") },
-            new Story { id = "s3", kind = "scoop", head = Loc.T("궤도 청소부 (0대) 사장 인터뷰"), body = Loc.T("「할부는 끝까지 갚아라. 그래야 배가 네 것이 된다. 나는 못 했다.」 — 첫 번째 궤도 청소부 사장이 처음으로 입을 열었다.") },
-            new Story { id = "s4", kind = "scoop", head = Loc.T("금고 위성 속은 비어 있었다 — 담보 서류만"), body = Loc.T("금고 위성 수백 기가 대출 담보로 궤도에 「보관」 중이다. 부서진 금고 안에서 나온 건 금이 아니라 서류 뭉치였다.") },
-            new Story { id = "s5", kind = "scoop", head = Loc.T("내부 문서: 「쓰레기 1% 늘 때 대출 3% 는다」"), body = Loc.T("케슬러 그룹 전략 회의록이 새어 나왔다. 궤도가 더러울수록 청소선이 팔리고, 청소선이 팔릴수록 대출이 나간다.") },
-            new Story { id = "s6", kind = "scoop", head = Loc.T("추심선 선장 익명 인터뷰 — 「우린 치우러 가는 게 아니다」"), body = Loc.T("「딱지를 붙이고, 가끔은 떨어뜨리고 온다. 회사가 그러라고 한다.」 그는 이번 달을 끝으로 그만둔다고 했다.") },
+            new Story { id = "first_run", kind = "us", head = Loc.T("우주 청소 생중계 「궤도 청소부」 새 시즌"), body = Loc.T("케슬러 방송이 우주 잔해 청소를 생중계한다. 출연자는 복제 청소부. 첫 회차는 지구 저궤도에서 시작한다.") },
+            new Story { id = "run6", kind = "world", head = Loc.T("저궤도 쓰레기, 작년보다 40% 늘어"), body = Loc.T("우주청은 원인을 「불명」이라고 밝혔다. 한편 올해 발사 횟수 1위는 케슬러 발사로, 2위와의 차이는 세 배가 넘는다.") },
+            new Story { id = "clean", kind = "extra", head = Loc.T("궤도 청소율 100%"), body = Loc.T("지구 둘레에 쓰레기가 하나도 없다. 케슬러 방송은 다음 시즌 편성을 「검토 중」이라고만 밝혔다.") },
+            new Story { id = "s1", kind = "scoop", head = Loc.T("공지 · EP.1 다시보기 서비스 종료"), body = Loc.T("편성 사정으로 EP.1 다시보기를 종료합니다. 시청해 주셔서 감사합니다.") },
+            new Story { id = "s2", kind = "scoop", head = Loc.T("케슬러 방송 · 발사 · 청소, 등기 주소가 같다"), body = Loc.T("세 회사는 같은 건물 12층, 13층, 14층을 쓴다. 엘리베이터는 하나다.") },
+            new Story { id = "s3", kind = "scoop", head = Loc.T("공지 · 채팅 이용 규칙 변경"), body = Loc.T("방송과 무관한 내용, 출연자 번호에 관한 추측은 예고 없이 삭제됩니다.") },
+            new Story { id = "s4", kind = "scoop", head = Loc.T("금고 위성 속은 비어 있었다"), body = Loc.T("부서진 금고 안에서 나온 건 금이 아니라 번호가 찍힌 캡슐 설계도였다.") },
+            new Story { id = "s5", kind = "scoop", head = Loc.T("내부 문서 「시청률 떨어지면 관문 하나」"), body = Loc.T("케슬러 방송 편성 회의록이 새어 나왔다. 회의록은 공개 한 시간 만에 지워졌다.") },
+            new Story { id = "s6", kind = "scoop", head = Loc.T("공지 · 출연자 #0 관련 문의는 받지 않습니다"), body = Loc.T("문의 게시판은 당분간 닫습니다.") },
         };
         public static readonly string[] World =
         {

@@ -2017,3 +2017,29 @@ KSL-0001	KSL-0001
 #0 님이 강퇴되었습니다.	#0 has been kicked.
 관리자: 방송과 무관한 채팅은 삭제됩니다.	Mod: off-topic messages will be removed.
 관리자에 의해 삭제된 메시지입니다	message removed by a moderator
+인사팀	HR
+방송부	Broadcast Dept.
+yoon|잔해를 부수면 돈이 돼. 그 돈으로 *정비소*에서 배를 고쳐.	yoon|Break debris and it turns into money. Spend it at the *hangar* to fix up the ship.
+yoon|궤도의 큰 *관문*은 정해진 출동 안에 부숴. 못 부수면 방송 사고야.	yoon|Break the big *gate* in orbit within the run limit. If you can't, that's a broadcast accident.
+anc|방송 담당 서 PD 입니다. 오늘부터 청소부 님 방송 맡아요.	anc|I'm PD Seo, in charge of your broadcast from today.
+anc|조종실 오른쪽 위 모니터를 누르면 *지난 방송 소식*을 볼 수 있어요.	anc|Tap the top-right monitor in the cockpit to see *past broadcast news*.
+<size=11><color=#ffdf95><b>인사팀 · 윤 대리</b></color>  <color=#5fa37d>● 무전</color></size>	<size=11><color=#ffdf95><b>HR · Yoon</b></color>  <color=#5fa37d>● Radio</color></size>
+금니 부적	Gold Tooth Charm
+모든 값 +8%	All values +8%
+ 궤도 방송 시작	 orbit goes on air
+ 궤도 청소가 처음 전파를 탔다. 	 orbit cleaning aired for the first time. 
+우주 청소 생중계 「궤도 청소부」 새 시즌	Live space cleanup 'Orbit Sweeper' begins a new season
+케슬러 방송이 우주 잔해 청소를 생중계한다. 출연자는 복제 청소부. 첫 회차는 지구 저궤도에서 시작한다.	Kessler Broadcasting airs space debris cleanup live. The cast: cloned sweepers. Episode one starts in low Earth orbit.
+우주청은 원인을 「불명」이라고 밝혔다. 한편 올해 발사 횟수 1위는 케슬러 발사로, 2위와의 차이는 세 배가 넘는다.	The space agency called the cause 'unknown'. Meanwhile, Kessler Launch topped launches this year, more than triple the runner-up.
+지구 둘레에 쓰레기가 하나도 없다. 케슬러 방송은 다음 시즌 편성을 「검토 중」이라고만 밝혔다.	Not a scrap left around Earth. Kessler Broadcasting only said next season is 'under review'.
+공지 · EP.1 다시보기 서비스 종료	Notice · EP.1 replay discontinued
+편성 사정으로 EP.1 다시보기를 종료합니다. 시청해 주셔서 감사합니다.	Due to scheduling, the EP.1 replay has ended. Thank you for watching.
+케슬러 방송 · 발사 · 청소, 등기 주소가 같다	Kessler Broadcasting, Launch and Cleaning share one address
+공지 · 채팅 이용 규칙 변경	Notice · chat rules updated
+방송과 무관한 내용, 출연자 번호에 관한 추측은 예고 없이 삭제됩니다.	Off-topic messages and speculation about cast numbers will be removed without notice.
+금고 위성 속은 비어 있었다	The vault satellite was empty
+부서진 금고 안에서 나온 건 금이 아니라 번호가 찍힌 캡슐 설계도였다.	Inside the broken vault: not gold, but numbered pod blueprints.
+내부 문서 「시청률 떨어지면 관문 하나」	Leaked memo: 'Ratings drop, add a gate'
+케슬러 방송 편성 회의록이 새어 나왔다. 회의록은 공개 한 시간 만에 지워졌다.	Kessler Broadcasting meeting notes leaked. They were deleted an hour later.
+공지 · 출연자 #0 관련 문의는 받지 않습니다	Notice · no inquiries about cast member #0
+문의 게시판은 당분간 닫습니다.	The inquiry board is closed for now.
