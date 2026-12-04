@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 37;
+        public int version = 38;
         public int gateRuns = 6, main = -1; public bool dead;
         public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
@@ -99,7 +99,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB }
 
     public struct SwEvent
     {

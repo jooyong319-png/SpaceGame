@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit.Sim
             M = s != null && s.version < 35 ? new SweepMeta() : m ?? new SweepMeta();
             if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
-            S.version = 37;
+            S.version = 38;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
@@ -70,7 +70,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.08, 0.08, 0.06, 0.04, 0.05 };   // ☄ 9 궤도 포격 0.05 임시값
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
         static readonly string[] ProcUp = { null, "w_laser_u", "w_chain_u", "w_vac_u", "w_mine_u", "w_frz_u", "w_clus_u", "w_rail_u", "w_orb_u" };
-        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (1 + 0.05 * Lv("h_luck")) * ((w == 2 || w == 5 || w == 6) ? 1 : Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1);
+        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv("w_slot2") > 0 ? 1.5 : 1) * (1 + 0.05 * Lv("h_luck")) * (Lv(ProcUp[w].Replace("_u", "_bx")) > 0 || (w != 2 && w != 5 && w != 6 && Lv(ProcUp[w].Replace("_u", "_x")) > 0) ? 2 : 1);
         void FireW(int w) { wMul = w > 0 && w != 2 && w != 5 && w != 6 && Lv(ProcUp[w].Replace("_u", "_x")) > 0 ? 2 : 1; int sv = dmgCat; dmgCat = WCat(w); Fire(w); dmgCat = sv; wMul = 1; }
         // 피해 집계 — 0 주포 · 1~8 보조 무기 · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성
         public const int DmgCatN = 14;   // 초신성 씨앗은 13번 피해 분류

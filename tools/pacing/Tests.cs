@@ -30,7 +30,7 @@ static class Tests
         for (int i = 0; i < 60; i++) sim.Tick(1.0 / 60, 5000, 5000, true, false);
         if (sim.SpinFrac > 1e-9) Fail("예열 포신 냉각");
         var restored = new SweepSim(sim.S, sim.M, 902);
-        if (restored.Lv("c_spin") != 1 || restored.S.version != 37) Fail("예열 포신 저장 왕복");
+        if (restored.Lv("c_spin") != 1 || restored.S.version != 38) Fail("예열 포신 저장 왕복");
     }
 
     static void Brink()
@@ -47,7 +47,7 @@ static class Tests
         plain.DebugKill(same);
         if (Math.Abs(sim.R.Earned - 2 * plain.R.Earned) > 1e-6) Fail("벼랑 끝 값 두 배");
         var restored = new SweepSim(sim.S, sim.M, 904);
-        if (restored.Lv("e_brink") != 1 || restored.S.version != 37) Fail("벼랑 끝 저장 왕복");
+        if (restored.Lv("e_brink") != 1 || restored.S.version != 38) Fail("벼랑 끝 저장 왕복");
     }
 
     public static int RunAll(int n)
@@ -82,6 +82,7 @@ static class Tests
         Section("25. 관문 기한 · 복제 · 기록 보너스", GateDeadline);
         Section("26. 갈림 · 완성 칸", Forks);
         Section("27. 탄종 가지 · 녹인 칸 · 보완", BranchAndHangar);
+        Section("28. 각성 B", WeaponB);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -159,7 +160,7 @@ static class Tests
         }
         var old = new SweepState { version = 34, lv = new int[129] };
         var moved = new SweepSim(old, null, 1805);
-        if (moved.S.version != 37 || moved.Lv("c_first") != 0 || moved.Lv("c_twin") != 0 || moved.Lv("b_after") != 0 || moved.Lv("d_home") != 0 || moved.Lv("d_king") != 0) Fail("34판 저장 초기화");
+        if (moved.S.version != 38 || moved.Lv("c_first") != 0 || moved.Lv("c_twin") != 0 || moved.Lv("b_after") != 0 || moved.Lv("d_home") != 0 || moved.Lv("d_king") != 0) Fail("34판 저장 초기화");
     }
 
     static void HandProfiles()
@@ -262,9 +263,9 @@ static class Tests
         twin.Tick(12.1, 480, 310, false, false);
         if (twin.R.novas.Count != 2) Fail("쌍둥이 별 생성");
         var saved = new SweepSim(twin.S, twin.M, 713);
-        if (saved.S.version != 37 || saved.Lv("n_seed") != 1 || saved.Lv("n_twin") != 1 || saved.S.lv.Length != SweepSim.NodeCount) Fail("초신성 칸 저장 왕복");
+        if (saved.S.version != 38 || saved.Lv("n_seed") != 1 || saved.Lv("n_twin") != 1 || saved.S.lv.Length != SweepSim.NodeCount) Fail("초신성 칸 저장 왕복");
         var old = new SweepSim(new SweepState { version = 30, lv = new int[129] }, null, 714);
-        if (old.S.version != 37 || old.S.lv.Length != SweepSim.NodeCount || old.Lv("n_seed") != 0) Fail("판 30 → 34 이주");
+        if (old.S.version != 38 || old.S.lv.Length != SweepSim.NodeCount || old.Lv("n_seed") != 0) Fail("판 30 → 34 이주");
     }
     // ☄ 11-27 궤도 포격 (9번째 보조 무기 · 원본 gear-era-1124) — 안 사면 0 · 사면 공격 때 발동 · 과녁 뒤 OrbDelay 초에 터져 제 몫(13)으로 센다
     static void OrbStrike()
@@ -294,7 +295,7 @@ static class Tests
     }
     static void ModernWeapons()
     {
-        if (SweepSim.NodeCount != 166 || SweepSim.Nodes.Length != 166 || SweepSim.WeaponNode.Length != 9) Fail("판 37 배·무기 칸 수");
+        if (SweepSim.NodeCount != 190 || SweepSim.Nodes.Length != 190 || SweepSim.WeaponNode.Length != 9) Fail("판 37 배·무기 칸 수");
         foreach (var n in SweepSim.Nodes) if (n.id.StartsWith("w_mag") || n.id.StartsWith("ft_") || n.id.StartsWith("ff_") || n.id.StartsWith("fc_")) Fail("삭제 칸 잔존 " + n.id);
         foreach (var id in new[] { "w_chain", "w_frz", "w_clus" })
             if (SweepSim.Nodes.Count(n => n.id == id || n.id == id + "_u" || n.id == id + "_a") != 3) Fail("보조 무기 세 칸 " + id);
@@ -457,7 +458,7 @@ static class Tests
         {
             var old = new SweepState { version = version, cash = 777, lv = new int[129] };
             var reset = new SweepSim(old, new SweepMeta { clone = 9 }, 1);
-            if (reset.S.version != 37 || reset.S.cash != 0 || reset.S.main != -1 || reset.M.clone != 1 || reset.S.lv.Length != SweepSim.NodeCount)
+            if (reset.S.version != 38 || reset.S.cash != 0 || reset.S.main != -1 || reset.M.clone != 1 || reset.S.lv.Length != SweepSim.NodeCount)
                 Fail($"판 {version} 저장 초기화");
         }
         var current = New(7); current.S.cash = 123; current.S.lv[Ix("c_pow")] = 2;
@@ -465,7 +466,7 @@ static class Tests
         var state = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(current.S, opts), opts);
         var meta = JsonSerializer.Deserialize<SweepMeta>(JsonSerializer.Serialize(current.M, opts), opts);
         var loaded = new SweepSim(state, meta, 7);
-        if (loaded.S.version != 37 || loaded.S.cash != 123 || loaded.S.main != 0 || loaded.Lv("c_pow") != 2)
+        if (loaded.S.version != 38 || loaded.S.cash != 123 || loaded.S.main != 0 || loaded.Lv("c_pow") != 2)
             Fail("35판 저장 왕복");
     }
 
@@ -843,7 +844,46 @@ static class Tests
         var core = Empty(3713); core.S.lv[Ix("m_bh")] = 1; var cg = Target(core, 1000); cg.sig = SweepSim.GateSig; core.R.holding = true; core.R.shots = 1; core.R.hx = 480; core.R.hy = 300; core.R.packed.Add(new Junk { k = SweepSim.Chip, hp = 1, max = 1, dead = true }); core.DebugRelease(); if (cg.hp >= cg.max || !core.Events.Any(e => e.kind == SwEv.HoleCore)) Fail("사건의 지평선 압축 덩어리");
         var heavy = Empty(3714); heavy.S.lv[Ix("n_seed")] = 1; heavy.S.lv[Ix("f_heavy")] = 1; var hg = Target(heavy, 1000); hg.sig = SweepSim.GateSig; heavy.R.novaCd = 999; heavy.R.novas.Add(new NovaStar { x = hg.x, y = hg.y, radius = 30, t = 3 }); heavy.Tick(0.1, 480, 300, false, false); if (hg.hp >= hg.max) Fail("무거운 별 관문 지속 피해");
         var interest = Empty(3715); interest.S.lv[Ix("e_save")] = 1; interest.S.cash = 10000; interest.R.earnClaw = 1000; interest.R.fuel = 0; EndRunNow(interest); if (interest.R.interest <= 0) Fail("적립 판 끝 즉시 이자");
-        foreach (int version in new[] { 35, 36 }) { var old = new SweepState { version = version, lv = new int[version == 35 ? 130 : 145] }; old.lv[Ix("c_pow")] = 1; SweepSaveValidation.Validate(old, new SweepMeta()); var moved = new SweepSim(old, new SweepMeta(), 3720 + version); if (moved.S.version != 37 || moved.S.lv.Length != SweepSim.NodeCount || moved.Lv("c_pow") != 1 || moved.Lv("h_gate4") != 0) Fail("저장 " + version + "→37"); }
+        foreach (int version in new[] { 35, 36 }) { var old = new SweepState { version = version, lv = new int[version == 35 ? 130 : 145] }; old.lv[Ix("c_pow")] = 1; SweepSaveValidation.Validate(old, new SweepMeta()); var moved = new SweepSim(old, new SweepMeta(), 3720 + version); if (moved.S.version != 38 || moved.S.lv.Length != SweepSim.NodeCount || moved.Lv("c_pow") != 1 || moved.Lv("h_gate4") != 0) Fail("저장 " + version + "→37"); }
+    }
+
+    static void WeaponB()
+    {
+        string[] ids = { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" };
+        for (int w = 0; w < ids.Length; w++)
+        {
+            string p = "w_" + ids[w] + "_"; var sim = New(3800 + w);
+            if (sim.ForkOf(Ix(p + "b")) != 5 + w || sim.SideOf(Ix(p + "b")) != 1) Fail("B 갈림 " + p);
+            sim.S.cash = 1e30; sim.S.planets = 4095;
+            sim.S.lv[Ix("w_" + ids[w])] = 1;
+            sim.S.lv[Ix(p + "u")] = SweepSim.Nodes[Ix(p + "u")].max;
+            if (!sim.Buy(Ix(p + "b")) || !sim.Events.Any(e => e.kind == SwEv.ForkChosen && e.k == 5 + w && e.v == 1)) Fail("B 구매 사건 " + p);
+            if (sim.ForkChosen(5 + w) != 1 || !sim.ForkLocked(Ix(p + "a"))) Fail("A 잠금 " + p);
+            if (sim.FinishReady(Ix(p + "bx"))) Fail("B 완성 선행 " + p);
+            sim.S.lv[Ix(p + "be")] = 3;
+            if (!sim.FinishReady(Ix(p + "bx"))) Fail("B 완성 열림 " + p);
+            double chance = sim.ProcChance(w + 1);
+            sim.S.lv[Ix(p + "bx")] = 1;
+            if (Math.Abs(sim.ProcChance(w + 1) - 2 * chance) > 1e-9) Fail("B ★ 발동 확률 " + p);
+            if (!SweepSim.IconAlias.ContainsKey(p + "b") || !SweepSim.IconOrder.Contains(p + "bx")) Fail("B 아이콘 " + p);
+            sim.S.lv[Ix("c_pow")] = SweepSim.Nodes[Ix("c_pow")].max;
+            sim.StartRun(); sim.R.junk.Clear(); sim.R.ax = 480; sim.R.ay = 300;
+            var first = new Junk { id = 10001, k = SweepSim.Chip, hp = 1, max = 1, x = 480, y = 300, fade = 1 };
+            var big = new Junk { id = 10002, k = SweepSim.Big, hp = 100000, max = 100000, x = 510, y = 300, fade = 1 };
+            sim.R.junk.Add(first); sim.R.junk.Add(big);
+            void Call(string method, params object[] args) => typeof(SweepSim).GetMethod(method, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(sim, args);
+            if (w == 1) { sim.R.orbs.Add(new Orb { x = 480, y = 300, there = true, t = 100, zap = 100 }); Call("OrbTick", 0.1); }
+            else if (w == 3) { Call("MineLay"); Call("Mines", 0.5); Call("Mines", 0.1); }
+            else if (w == 4) { first.frz = 2; sim.DebugKill(first); }
+            else Call("Fire", w + 1);
+            if (!sim.Events.Any(e => e.kind == SwEv.WeaponB && e.k == w + 1)) Fail("B 효과 사건 " + p);
+        }
+        var old37 = new SweepState { version = 37, lv = new int[166] }; old37.lv[Ix("w_laser_a")] = 1;
+        SweepSaveValidation.Validate(old37, new SweepMeta()); var moved = new SweepSim(old37, new SweepMeta(), 3810);
+        if (moved.S.version != 38 || moved.S.lv.Length != 190 || moved.ForkChosen(5) != 0 || moved.Lv("w_laser_b") != 0) Fail("37→38 이주");
+        var old35 = new SweepState { version = 35, lv = new int[130] }; old35.lv[Ix("c_pow")] = 2;
+        SweepSaveValidation.Validate(old35, new SweepMeta()); moved = new SweepSim(old35, new SweepMeta(), 3811);
+        if (moved.S.version != 38 || moved.S.lv.Length != 190 || moved.Lv("c_pow") != 2) Fail("35→38 이주");
     }
 
     static void Forks()
@@ -897,7 +937,7 @@ static class Tests
         var old = new SweepState { version = 35, lv = new int[130] }; old.lv[Ix("c_spin")] = 1;
         SweepSaveValidation.Validate(old, new SweepMeta());
         var moved = new SweepSim(old, new SweepMeta(), 2701);
-        if (moved.S.lv.Length != SweepSim.NodeCount || moved.Lv("c_spin") != 1 || moved.Lv("x_compound") != 0 || moved.S.version != 37) Fail("35 → 36 저장 이주");
+        if (moved.S.lv.Length != SweepSim.NodeCount || moved.Lv("c_spin") != 1 || moved.Lv("x_compound") != 0 || moved.S.version != 38) Fail("35 → 36 저장 이주");
         var simFx = New(2702); simFx.S.lv[Ix("d_n")] = 1; simFx.S.lv[Ix("n_seed")] = 1;
         int droneCount = simFx.DroneCount, droneDmg = simFx.DroneDmg;
         simFx.S.lv[Ix("x_horde")] = 1; simFx.S.lv[Ix("x_elite")] = 1;
@@ -990,7 +1030,7 @@ static class Tests
         var old = new SweepState { version = 34, cash = 999, lv = null };
         SweepSaveValidation.Validate(old, new SweepMeta());
         var migrated = new SweepSim(old, new SweepMeta { clone = 9, playSeconds = 80 }, 1);
-        if (migrated.S.version != 37 || migrated.S.cash != 0 || migrated.S.main != -1) Fail("v34 저장 초기화");
+        if (migrated.S.version != 38 || migrated.S.cash != 0 || migrated.S.main != -1) Fail("v34 저장 초기화");
         var saved = New(2); saved.S.cash = 123; saved.M.bestZone = 4;
         var options = new JsonSerializerOptions { IncludeFields = true };
         var loaded = new SweepSim(JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(saved.S, options), options), JsonSerializer.Deserialize<SweepMeta>(JsonSerializer.Serialize(saved.M, options), options), 2);

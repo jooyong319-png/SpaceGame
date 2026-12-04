@@ -6,17 +6,25 @@ namespace SalvageRun.Orbit.Sim
     // 🌳 트리 — 칸 값 · 칸 상태 · 구역 (09-28 나눔)
     public sealed partial class SweepSim
     {
-        public static readonly string[] ForkNames = { Loc.T("사격"), Loc.T("드론"), Loc.T("블랙홀"), Loc.T("초신성"), Loc.T("경제") };
-        public static readonly string[,] ForkSideNames = { { Loc.T("속사"), Loc.T("강타") }, { Loc.T("대군"), Loc.T("정예") }, { Loc.T("흡입"), Loc.T("폭발") }, { Loc.T("거성"), Loc.T("성단") }, { Loc.T("현찰"), Loc.T("적립") } };
+        public static readonly string[] ForkNames = { Loc.T("사격"), Loc.T("드론"), Loc.T("블랙홀"), Loc.T("초신성"), Loc.T("경제"), Loc.T("레이저"), Loc.T("전격 구체"), Loc.T("진공 청소기"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격") };
+        public static readonly string[,] ForkSideNames = { { Loc.T("속사"), Loc.T("강타") }, { Loc.T("대군"), Loc.T("정예") }, { Loc.T("흡입"), Loc.T("폭발") }, { Loc.T("거성"), Loc.T("성단") }, { Loc.T("현찰"), Loc.T("적립") }, { Loc.T("레이저 각성"), Loc.T("굴절 거울") }, { Loc.T("✨ 각성 · 뇌운 핵"), Loc.T("번개 사슬") }, { Loc.T("진공 청소기 각성"), Loc.T("압축 발사") }, { Loc.T("기뢰 각성"), Loc.T("추적 기뢰") }, { Loc.T("✨ 각성 · 절대영도"), Loc.T("빙하 창") }, { Loc.T("✨ 각성 · 파쇄 성운"), Loc.T("역집중탄") }, { Loc.T("레일건 각성"), Loc.T("반사 궤도") }, { Loc.T("궤도 포격 각성"), Loc.T("유도 포격") } };
         static readonly string[][][] ForkIds =
         {
             new[] { new[] { "c_spin", "c_over", "k_claw", "f_chainload", "x_barrage" }, new[] { "c_crit", "c_first", "c_double", "m_crit", "f_execute", "h_pow2", "h_pow3", "h_luck", "x_smite" } },
             new[] { new[] { "d_pair", "d_fact", "m_dcount", "k_drone", "f_swarm", "h_dr", "x_horde" }, new[] { "d_king", "d_grade", "d_sig", "i_drone", "f_spot", "x_elite" } },
             new[] { new[] { "b_pr", "b_pf", "b_pack", "q_sling", "m_bh" }, new[] { "b_br", "b_after", "b_chain", "q_meteor", "h_chain", "x_collapse" } },
             new[] { new[] { "n_feed", "n_blast", "f_heavy", "x_hyper" }, new[] { "n_twin", "f_comet", "x_cluster" } },
-            new[] { new[] { "e_vault", "e_att", "e_tip", "e_brink", "x_cash" }, new[] { "e_save", "e_used", "e_shop", "k_eco", "h_shop", "x_compound" } }
+            new[] { new[] { "e_vault", "e_att", "e_tip", "e_brink", "x_cash" }, new[] { "e_save", "e_used", "e_shop", "k_eco", "h_shop", "x_compound" } },
+            new[] { new[] { "w_laser_a", "w_laser_e", "w_laser_x" }, new[] { "w_laser_b", "w_laser_be", "w_laser_bx" } },
+            new[] { new[] { "w_chain_a" }, new[] { "w_chain_b", "w_chain_be", "w_chain_bx" } },
+            new[] { new[] { "w_vac_a", "w_vac_e", "w_vac_x" }, new[] { "w_vac_b", "w_vac_be", "w_vac_bx" } },
+            new[] { new[] { "w_mine_a", "w_mine_e", "w_mine_x" }, new[] { "w_mine_b", "w_mine_be", "w_mine_bx" } },
+            new[] { new[] { "w_frz_a" }, new[] { "w_frz_b", "w_frz_be", "w_frz_bx" } },
+            new[] { new[] { "w_clus_a" }, new[] { "w_clus_b", "w_clus_be", "w_clus_bx" } },
+            new[] { new[] { "w_rail_a", "w_rail_e", "w_rail_x" }, new[] { "w_rail_b", "w_rail_be", "w_rail_bx" } },
+            new[] { new[] { "w_orb_a", "w_orb_e", "w_orb_x" }, new[] { "w_orb_b", "w_orb_be", "w_orb_bx" } }
         };
-        static readonly HashSet<string> FinishIds = new HashSet<string> { "x_barrage", "x_smite", "x_horde", "x_elite", "m_bh", "x_collapse", "x_hyper", "x_cluster", "x_cash", "x_compound" };
+        static readonly HashSet<string> FinishIds = new HashSet<string> { "x_barrage", "x_smite", "x_horde", "x_elite", "m_bh", "x_collapse", "x_hyper", "x_cluster", "x_cash", "x_compound", "w_laser_x", "w_laser_bx", "w_chain_bx", "w_vac_x", "w_vac_bx", "w_mine_x", "w_mine_bx", "w_frz_bx", "w_clus_bx", "w_rail_x", "w_rail_bx", "w_orb_x", "w_orb_bx" };
         public int ForkOf(int i) { if (i < 0 || i >= NodeCount) return -1; for (int f = 0; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0) return f; return -1; }
         public int SideOf(int i) { int f = ForkOf(i); if (f < 0) return -1; return Array.IndexOf(ForkIds[f][0], Nodes[i].id) >= 0 ? 0 : 1; }
         public int ForkChosen(int fork) { if (fork < 0 || fork >= ForkIds.Length) return -1; for (int side = 0; side < 2; side++) foreach (var id in ForkIds[fork][side]) if (Lv(id) > 0) return side; return -1; }
@@ -55,7 +63,7 @@ namespace SalvageRun.Orbit.Sim
                         pc /= ZoneCostK[TileZone(k, 1)];
                         if (fe[k] < pc * ChildStepK) fe[k] = pc * ChildStepK;
                     }
-                foreach (var suffix in new[] { "", "_u", "_a", "_e", "_x" })
+                foreach (var suffix in new[] { "", "_u", "_a", "_e", "_x", "_b", "_be", "_bx" })
                 {
                     double max = 0;
                     foreach (var weapon in new[] { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" }) if (NodeIx.TryGetValue("w_" + weapon + suffix, out int wi)) max = Math.Max(max, fe[wi]);
@@ -115,7 +123,7 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ZoneCost = { 120, 1200, 12000, 150000, 2000000 };   // 구역 칸 합 ≈ 다음 항로 값 (봇으로 맞춤)   // 지구 · 달 · 화성 · 소행성대 · 목성 · (그 위 토성)
         public static readonly string[] ZoneName = { Loc.T("지구"), Loc.T("달"), Loc.T("화성"), Loc.T("소행성대"), Loc.T("목성"), Loc.T("토성"), Loc.T("천왕성"), Loc.T("해왕성"), Loc.T("카이퍼 벨트"), Loc.T("오르트 구름"), Loc.T("태양권 계면"), Loc.T("성간 공간") };
         static int[] zone;
-        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "o_mega", 9 }, { "fm_x", 4 }, { "fh_x", 4 }, { "m_claw", 5 }, { "m_crit", 5 }, { "m_fuel", 6 }, { "m_drone", 6 }, { "i_drone", 6 }, { "i_claw", 6 }, { "m_dcount", 7 }, { "m_bh", 7 }, { "i_bh", 7 }, { "m_route", 9 }, { "i_route", 9 }, { "m_val", 10 }, { "i_eco", 11 }, { "w_laser", 2 }, { "w_laser_u", 3 }, { "w_laser_a", 4 }, { "w_laser_e", 5 }, { "w_laser_x", 9 }, { "w_chain", 2 }, { "w_chain_u", 3 }, { "w_chain_a", 4 }, { "w_vac", 2 }, { "w_vac_u", 3 }, { "w_vac_a", 4 }, { "w_vac_e", 5 }, { "w_vac_x", 9 }, { "w_mine", 2 }, { "w_mine_u", 3 }, { "w_mine_a", 4 }, { "w_mine_e", 5 }, { "w_mine_x", 9 }, { "w_frz", 2 }, { "w_frz_u", 3 }, { "w_frz_a", 4 }, { "w_clus", 2 }, { "w_clus_u", 3 }, { "w_clus_a", 4 }, { "w_rail", 2 }, { "w_rail_u", 3 }, { "w_rail_a", 4 }, { "w_rail_e", 5 }, { "w_rail_x", 9 }, { "w_orb", 2 }, { "w_orb_u", 3 }, { "w_orb_a", 4 }, { "w_orb_e", 5 }, { "w_orb_x", 9 }, { "f_chainload", 6 }, { "x_barrage", 11 }, { "f_execute", 6 }, { "x_smite", 11 }, { "f_swarm", 7 }, { "x_horde", 9 }, { "f_spot", 7 }, { "x_elite", 9 }, { "x_collapse", 10 }, { "f_heavy", 5 }, { "x_hyper", 10 }, { "f_comet", 7 }, { "x_cluster", 10 }, { "x_cash", 9 }, { "x_compound", 9 }, { "g_echo", 4 }, { "g_pierce", 6 }, { "g_curtain", 9 }, { "g_beam_r", 2 }, { "g_mis_n", 2 }, { "g_mis_r", 3 }, { "g_har_b", 2 }, { "g_har_p", 3 }, { "h_pow1", 1 }, { "h_pow2", 4 }, { "h_pow3", 8 }, { "h_luck", 5 }, { "h_dr", 4 }, { "h_chain", 5 }, { "h_val", 2 }, { "h_shop", 6 }, { "h_fuel", 1 }, { "h_gate1", 2 }, { "h_gate2", 5 }, { "h_gate3", 8 }, { "h_gate4", 11 } };   // 배 전용 각성은 목성, 광역 궤도는 오르트부터
+        static readonly Dictionary<string, int> ZoneFix = new Dictionary<string, int> { { "o_mega", 9 }, { "fm_x", 4 }, { "fh_x", 4 }, { "m_claw", 5 }, { "m_crit", 5 }, { "m_fuel", 6 }, { "m_drone", 6 }, { "i_drone", 6 }, { "i_claw", 6 }, { "m_dcount", 7 }, { "m_bh", 7 }, { "i_bh", 7 }, { "m_route", 9 }, { "i_route", 9 }, { "m_val", 10 }, { "i_eco", 11 }, { "w_laser", 2 }, { "w_laser_u", 3 }, { "w_laser_a", 4 }, { "w_laser_e", 5 }, { "w_laser_x", 9 }, { "w_chain", 2 }, { "w_chain_u", 3 }, { "w_chain_a", 4 }, { "w_vac", 2 }, { "w_vac_u", 3 }, { "w_vac_a", 4 }, { "w_vac_e", 5 }, { "w_vac_x", 9 }, { "w_mine", 2 }, { "w_mine_u", 3 }, { "w_mine_a", 4 }, { "w_mine_e", 5 }, { "w_mine_x", 9 }, { "w_frz", 2 }, { "w_frz_u", 3 }, { "w_frz_a", 4 }, { "w_clus", 2 }, { "w_clus_u", 3 }, { "w_clus_a", 4 }, { "w_rail", 2 }, { "w_rail_u", 3 }, { "w_rail_a", 4 }, { "w_rail_e", 5 }, { "w_rail_x", 9 }, { "w_orb", 2 }, { "w_orb_u", 3 }, { "w_orb_a", 4 }, { "w_orb_e", 5 }, { "w_orb_x", 9 }, { "f_chainload", 6 }, { "x_barrage", 11 }, { "f_execute", 6 }, { "x_smite", 11 }, { "f_swarm", 7 }, { "x_horde", 9 }, { "f_spot", 7 }, { "x_elite", 9 }, { "x_collapse", 10 }, { "f_heavy", 5 }, { "x_hyper", 10 }, { "f_comet", 7 }, { "x_cluster", 10 }, { "x_cash", 9 }, { "x_compound", 9 }, { "g_echo", 4 }, { "g_pierce", 6 }, { "g_curtain", 9 }, { "g_beam_r", 2 }, { "g_mis_n", 2 }, { "g_mis_r", 3 }, { "g_har_b", 2 }, { "g_har_p", 3 }, { "h_pow1", 1 }, { "h_pow2", 4 }, { "h_pow3", 8 }, { "h_luck", 5 }, { "h_dr", 4 }, { "h_chain", 5 }, { "h_val", 2 }, { "h_shop", 6 }, { "h_fuel", 1 }, { "h_gate1", 2 }, { "h_gate2", 5 }, { "h_gate3", 8 }, { "h_gate4", 11 }, { "w_laser_b", 4 }, { "w_laser_be", 5 }, { "w_laser_bx", 9 }, { "w_chain_b", 4 }, { "w_chain_be", 5 }, { "w_chain_bx", 9 }, { "w_vac_b", 4 }, { "w_vac_be", 5 }, { "w_vac_bx", 9 }, { "w_mine_b", 4 }, { "w_mine_be", 5 }, { "w_mine_bx", 9 }, { "w_frz_b", 4 }, { "w_frz_be", 5 }, { "w_frz_bx", 9 }, { "w_clus_b", 4 }, { "w_clus_be", 5 }, { "w_clus_bx", 9 }, { "w_rail_b", 4 }, { "w_rail_be", 5 }, { "w_rail_bx", 9 }, { "w_orb_b", 4 }, { "w_orb_be", 5 }, { "w_orb_bx", 9 } };   // 배 전용 각성은 목성, 광역 궤도는 오르트부터
         public static int[] Zone
         {
             get

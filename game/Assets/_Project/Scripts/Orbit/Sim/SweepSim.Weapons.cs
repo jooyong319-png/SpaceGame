@@ -8,6 +8,14 @@ namespace SalvageRun.Orbit.Sim
     {
         // ───────────────────────── ⚔ 무기 여섯 더 (09-24 설계서 4단계) — 진공 청소기 · 기뢰 · 냉동 빔 · 분열탄 · 자석 펄스 · 레일건
         public static readonly double[] FireRate = { 1, 0.25, 1, 0.25, 2.2, 0.25, 1.6, 3, 3.2 };   // 무기마다 쏘는 간격 (Gap 배수)
+        double BPower(string w) => (1 + 0.2 * Lv("w_" + w + "_be")) * (Lv("w_" + w + "_bx") > 0 ? 2 : 1);   // 임시값
+        void BEvent(int weapon, double x, double y, double x2 = 0, double y2 = 0, double value = 0) => Emit(SwEv.WeaponB, x, y, value, weapon, null, x2, y2);
+        Junk BNearest(double x, double y, Junk except = null, bool big = false)
+        {
+            Junk best = null; double distance = double.MaxValue;
+            foreach (var d in R.junk) { if (d.dead || d == except || big && !Types[d.k].big) continue; double dx = d.x - x, dy = d.y - y, dd = dx * dx + dy * dy; if (dd < distance) { best = d; distance = dd; } }
+            return best;
+        }
         double vacMul = 1;                                                   // 청소기로 부순 것 — 값이 더 붙는다
 
         // 🌀 진공 청소기 — 청소선에서 부채꼴로 빨아들인다 (작은 것 떼에 강함 · 큰 것은 못 삼킨다)
@@ -29,6 +37,7 @@ namespace SalvageRun.Orbit.Sim
                 d.capT = 0.5; d.vx += dx * 1.2; d.vy += dy * 1.2;                     // 가운데로 끌려온다
                 int dmg = RoundP(per * (dist < 16 ? 4 : 1)); if (dmg <= 0) continue;   // 가운데 닿으면 흡수
                 bool was = d.dead; Hit(d, dmg, 0, true); any = true;
+                if (!was && d.dead && Lv("w_vac_b") > 0) { var target = GateJunk ?? BBiggest(); if (target != null) { BEvent(3, d.x, d.y, target.x, target.y, BPower("vac")); Hit(target, Math.Max(1, RoundP(Pow * 0.6 * BPower("vac"))), 0, false); } }   // 임시값
                 if (!was && d.dead && awk) { r.vacAmmo++; if (r.vacAmmo >= 25) { r.vacAmmo = 0; r.pend.Add(new Blast { wid = 3, x = cx, y = cy, t = 0.25, R = 70, w = true }); Emit(SwEv.Bolt, ShipX, ShipY, 0, 1, null, cx, cy); Emit(SwEv.Pop, cx, cy - 20, 0, 3, Loc.T("압축 고철탄!")); } }
             }
             vacMul = 1;
@@ -37,6 +46,7 @@ namespace SalvageRun.Orbit.Sim
         }
 
         // 💣 기뢰 — 조준 자리에 깔아 둔다. 궤도를 돌던 잔해가 지나가면 쾅 (무기 폭발이라 번질 수 있다)
+        Junk BBiggest() { Junk best = null; foreach (var d in R.junk) if (!d.dead && (best == null || d.max > best.max)) best = d; return best; }
         void MineLay()
         {
             var r = R; int u = Lv("w_mine_u");
@@ -53,11 +63,13 @@ namespace SalvageRun.Orbit.Sim
             {
                 var m = r.mines[i];
                 if (m.t > 0) { m.t -= dt; continue; }
+                if (Lv("w_mine_b") > 0) { var target = BNearest(m.x, m.y, null, true); if (target != null) { double dx = target.x - m.x, dy = target.y - m.y, dist = Math.Sqrt(dx * dx + dy * dy); if (dist > 1) { double step = Math.Min(dist, (25 * BPower("mine")) * dt); m.x += dx / dist * step; m.y += dy / dist * step; } } }   // 임시값
                 bool boom = false;
                 foreach (var d in r.junk) { if (d.dead || d.fade < 0.35) continue; double dx = d.x - m.x, dy = d.y - m.y; if (dx * dx + dy * dy < 18 * 18) { boom = true; break; } }
                 if (!boom) continue;
                 r.mines.RemoveAt(i);
                 r.pend.Add(new Blast { wid = 4, x = m.x, y = m.y, t = 0.01, R = m.R, w = true });
+                if (Lv("w_mine_b") > 0) { r.pend.Add(new Blast { wid = 4, x = m.x, y = m.y, t = 0.02, R = m.R, dk = 0.4 * BPower("mine") }); BEvent(4, m.x, m.y, m.x, m.y, BPower("mine")); }   // 임시값
                 OnHit(1);
             }
             // 각성 — 기뢰끼리 레이저 울타리 (지나가는 것을 태운다)
@@ -124,6 +136,7 @@ namespace SalvageRun.Orbit.Sim
                 for (int j = 0; j < (awk ? 2 : 0) + (u >= 3 ? 1 : 0); j++) r.pend.Add(new Blast { x = fx + Rnd(-28, 28), y = fy + Rnd(-20, 20), t = t0 + 0.16 + j * 0.03, R = 11, dk = ClusFragK * 0.5 * xk, wid = 6, awake = awakening });   // 🔫 이차 분열
             }
             if (u >= 2) { var gj = GateJunk; if (gj != null && GateReady) { double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < (R0 + 60) * (R0 + 60)) for (int q = 0; q < u - 1; q++) r.pend.Add(new Blast { x = gj.x, y = gj.y, t = 0.5 + q * 0.05, R = 18, dk = ClusFragK * xk, wid = 6, awake = awakening }); } }   // 🔫 집중 파쇄
+            if (Lv("w_clus_b") > 0) { r.pend.Add(new Blast { x = ax, y = ay, t = 0.9, R = R0 * 0.8, dk = ClusFragK * BPower("clus"), wid = 6 }); BEvent(6, ax, ay, ax, ay, BPower("clus")); }   // 임시값
             Emit(SwEv.Strike, ax, ay, R0, 1, "aux");
             OnHit(0.5);
         }
@@ -139,7 +152,8 @@ namespace SalvageRun.Orbit.Sim
                 r.pend.Add(new Blast { x = px, y = py, t = t, R = R0, dk = k, wid = OrbCat });
                 Emit(SwEv.Orb, px, py, R0, 0, null, t);                             // 화면: 과녁 표시 → t초 뒤 철갑탄
             }
-            Drop(x, y, OrbDelay, rad, dk);
+            if (Lv("w_orb_b") > 0) { var target = BNearest(x, y, null, true); if (target != null) { x = target.x; y = target.y; BEvent(8, r.ax, r.ay, x, y, BPower("orb")); } }   // 임시값
+            Drop(x, y, OrbDelay, rad, dk * (Lv("w_orb_b") > 0 ? BPower("orb") : 1));
             if (u >= 2) Drop(x + Rnd(-40, 40), y + Rnd(-28, 28), OrbDelay + 0.25, rad * 0.8, dk * 0.7);   // 한 발 더
             if (We("orb") >= 3) for (int k = 0; k < 4; k++) { double a = k * Math.PI / 2 + Rnd(-0.3, 0.3); Drop(x + Math.Cos(a) * rad * 1.3, y + Math.Sin(a) * rad * 1.3 * Tilt, OrbDelay + 0.12 + k * 0.05, rad * 0.5, dk * 0.4); }   // 특화 3단계 — 둘레에 작은 포격 넷
             if (awk) for (int k = 1; k <= 3; k++) r.pend.Add(new Blast { x = x, y = y, t = OrbDelay + 0.5 * k, R = rad * 0.6, dk = dk * 0.35, wid = OrbCat });   // 각성 — 떨어진 자리가 세 번 더 터진다
@@ -172,6 +186,7 @@ namespace SalvageRun.Orbit.Sim
                 { int sd = awakening ? Math.Max(1, RoundP(Pow * (0.6 + 0.2 * fc))) : SideDamage(Math.Max(1, RoundP(Pow * (0.6 + 0.2 * fc))), 5, Rnd()); if (R != null) { double a = Math.Min(sd, Math.Max(0, q.hp)); R.dmgBy[5] += a; DbgCat[5] += a; } q.hp -= sd; }
                 q.hit = 0.12; if (q.hp <= 0) { int sv = dmgCat; dmgCat = 5; Kill(q, 0, 1); dmgCat = sv; }
             }
+            if (Lv("w_frz_b") > 0) { var target = BNearest(d.x, d.y, d); if (target != null) { double ux = target.x - d.x, uy = target.y - d.y, len = Math.Sqrt(ux * ux + uy * uy); if (len > 1) { ux /= len; uy /= len; BEvent(5, d.x, d.y, d.x + ux * 180, d.y + uy * 180, BPower("frz")); foreach (var q in R.junk.ToArray()) { if (q.dead || q == d) continue; double px = q.x - d.x, py = q.y - d.y, t = px * ux + py * uy; if (t > 0 && t < 180 && Math.Abs(px * uy - py * ux) < JR(q) + 5) Hit(q, Math.Max(1, RoundP(Pow * 0.5 * BPower("frz"))), 0, false); } } } }   // 임시값
             Emit(SwEv.Shatter, d.x, d.y, 0, 2);
         }
 
@@ -183,12 +198,13 @@ namespace SalvageRun.Orbit.Sim
             if (L0 < 1) return;
             double ux = dx0 / L0, uy = dy0 / L0, len = L0 + 420 + 120 * We("rail");
             RailLine(sx, sy, ux, uy, len, u >= 2);
+            if (Lv("w_rail_b") > 0) { double edge = len; if (ux > 0) edge = Math.Min(edge, (960 - sx) / ux); else if (ux < 0) edge = Math.Min(edge, -sx / ux); if (uy > 0) edge = Math.Min(edge, (600 - sy) / uy); else if (uy < 0) edge = Math.Min(edge, -sy / uy); double ex = sx + ux * edge, ey = sy + uy * edge; BEvent(7, ex, ey, sx, sy, BPower("rail")); RailLine(ex, ey, -ux, -uy, edge, u >= 2, BPower("rail")); }   // 임시값
             if (awk || We("rail") >= 3) { double ex = sx + ux * (L0 + 40), ey = sy + uy * (L0 + 40), a = Math.Atan2(uy, ux) + Math.PI + Rnd(-0.6, 0.6); RailLine(ex, ey, Math.Cos(a), Math.Sin(a), 360, u >= 2); }
             OnHit(1);
         }
-        void RailLine(double sx, double sy, double ux, double uy, double len, bool grow)
+        void RailLine(double sx, double sy, double ux, double uy, double len, bool grow, double power = 1)
         {
-            var r = R; double dmg = Pow * 6 * (Rnd() < Crit ? CritX : 1);
+            var r = R; double dmg = Pow * 6 * power * (Rnd() < Crit ? CritX : 1);
             var hit = new List<Junk>();
             for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
             {
@@ -316,6 +332,7 @@ namespace SalvageRun.Orbit.Sim
                 int dmg = (int)per + (Rnd() < per - (int)per ? 1 : 0);
                 if (dmg <= 0) continue;
                 any = true; pierce = awk; Hit(d, dmg, 0, true); pierce = false;
+                if (Lv("w_laser_b") > 0) { var target = BNearest(d.x, d.y, d); if (target != null && (target.x - d.x) * (target.x - d.x) + (target.y - d.y) * (target.y - d.y) <= 160 * 160) { BEvent(1, d.x, d.y, target.x, target.y, BPower("laser")); Emit(SwEv.Beam, d.x, d.y, 0, 0, null, target.x, target.y); Hit(target, Math.Max(1, RoundP(dmg * 0.6 * BPower("laser"))), 0, false); } }   // 임시값
             }
             Emit(SwEv.Laser, sx, sy, rad, (crit ? 1 : 0) + (awk ? 2 : 0) + 64, null, cx, cy);
             r.heat = any ? Math.Min(1.8, r.heat + 0.04) : 1;
@@ -562,6 +579,7 @@ namespace SalvageRun.Orbit.Sim
                     foreach (var d in r.junk.ToArray()) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, lim = br + JR(d); if (ex * ex + ey * ey < lim * lim) Hit(d, Math.Max(1, RoundP(Pow * BurstK * o.mul * (crit ? CritX : 1))), 0, true); }
                     Emit(SwEv.Ring, o.x, o.y, br, 3);
                     if (Lv("w_chain_u") >= 3) r.pend.Add(new Blast { x = o.x, y = o.y, t = 0.35, R = br * 0.8, dk = 0.4 * Lv("w_chain_u") * o.mul, wid = 2 });   // 🔫 연쇄 폭발
+                    if (Lv("w_chain_b") > 0) { double x = o.x, y = o.y; var seen = new HashSet<Junk>(); for (int hop = 0; hop < 5; hop++) { Junk target = null; double distance = double.MaxValue; foreach (var d in r.junk) { if (d.dead || seen.Contains(d)) continue; double dx = d.x - x, dy = d.y - y, dd = dx * dx + dy * dy; if (dd < distance) { target = d; distance = dd; } } if (target == null) break; seen.Add(target); BEvent(2, x, y, target.x, target.y, BPower("chain")); Hit(target, Math.Max(1, RoundP(Pow * ZapK * BPower("chain"))), 0, false); x = target.x; y = target.y; } }   // 임시값
                     r.orbs.RemoveAt(i);
                 }
             }

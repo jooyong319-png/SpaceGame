@@ -2126,3 +2126,37 @@ anc|조종실 오른쪽 위 모니터를 누르면 *지난 방송 소식*을 볼
 값 +6%	Scrap value +6%
 부품 가게 값 −10%	Part shop prices −10%
 연료 +10%	Fuel +10%
+굴절 거울	Refracting Mirror
+굴절 거울 특화	Refracting Mirror Specialization
+★ 굴절 거울 3단계	★ Refracting Mirror Stage 3
+맞은 곳에서 짧은 빔이 가장 가까운 잔해로 한 번 꺾임	A short beam bends once from the hit point to the nearest debris
+번개 사슬	Lightning Chain
+번개 사슬 특화	Lightning Chain Specialization
+★ 번개 사슬 3단계	★ Lightning Chain Stage 3
+구체가 사라질 때 남은 잔해로 번개가 연속 도약 (최대 5)	When the orb vanishes, lightning chains through up to five remaining debris
+압축 발사	Compression Shot
+압축 발사 특화	Compression Shot Specialization
+★ 압축 발사 3단계	★ Compression Shot Stage 3
+삼킨 잔해를 관문 쪽으로 탄환처럼 발사 (관문 없으면 가장 큰 잔해)	Launch swallowed debris toward the gate, or the largest debris
+추적 기뢰	Homing Mine
+추적 기뢰 특화	Homing Mine Specialization
+★ 추적 기뢰 3단계	★ Homing Mine Stage 3
+기뢰가 가까운 큰 잔해로 천천히 다가감	Mines slowly approach nearby large debris
+빙하 창	Glacier Spear
+빙하 창 특화	Glacier Spear Specialization
+★ 빙하 창 3단계	★ Glacier Spear Stage 3
+언 잔해를 깨면 일직선 파편이 뒤로 관통	Breaking frozen debris sends a piercing shard straight through behind it
+역집중탄	Converging Shell
+역집중탄 특화	Converging Shell Specialization
+★ 역집중탄 3단계	★ Converging Shell Stage 3
+퍼진 파편이 잠시 뒤 한 점으로 모여 한 번 더 때림	Scattered fragments converge for a second hit
+반사 궤도	Reflecting Trajectory
+반사 궤도 특화	Reflecting Trajectory Specialization
+★ 반사 궤도 3단계	★ Reflecting Trajectory Stage 3
+화면 끝에서 꺾여 같은 곳을 다시 관통	The rail shot reflects at the screen edge and pierces the same area again
+유도 포격	Guided Bombardment
+유도 포격 특화	Guided Bombardment Specialization
+★ 유도 포격 3단계	★ Guided Bombardment Stage 3
+떨어지기 전 큰 잔해를 한 번 따라감	Before impact, the strike follows large debris once
+B 효과 +20% (단계마다)	B effect +20% per level
+발동 확률 ×2 · 위력 ×2	Proc chance ×2; power ×2

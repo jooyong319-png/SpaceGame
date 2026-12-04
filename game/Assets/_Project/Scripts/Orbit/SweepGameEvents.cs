@@ -255,6 +255,23 @@ namespace SalvageRun.Orbit
                         Burst(tg, new Color(0.83f, 0.69f, 1f), 10, 3f); shake = Mathf.Max(shake, 0.18f); OrbitSfx.Play("blast", 0.7f, 0.05f);
                         break;
                     }
+                    case SwEv.WeaponB:   // 2-D 각성 B — k = 무기 (1 레이저 · 2 번개 · 3 진공 · 4 기뢰 · 5 냉동 · 6 분열 · 7 레일 · 8 궤도)
+                    {
+                        var tg = PxToWorld(e.x2, e.y2); int wk = e.k;
+                        if (wk == 1) Burst(tg, new Color(1f, 0.55f, 0.5f), 4, 2f);                                                       // 굴절 거울 — 꺾인 빔은 Beam 사건이 그림 · 맞은 자리만
+                        else if (wk == 2) { var lb = new LateBolt { p0 = at, p1 = tg, c = new Color(1f, 1f, 0.75f), hop = 0, delay = 0 }; DrawBolt(lb); }   // 번개 사슬 — 한 칸씩
+                        else if (wk == 3 || wk == 5 || wk == 8)                                                                              // 압축 발사 · 빙하 창 · 유도 포격 — 시작 → 목표 한 줄
+                        {
+                            var col = wk == 3 ? new Color(0.8f, 0.78f, 0.7f, 0.85f) : wk == 5 ? new Color(Ice.r, Ice.g, Ice.b, 0.85f) : new Color(1f, 0.7f, 0.35f, 0.5f);
+                            var h = Add(pixel, at, 0.05f, col, 8, wk == 8 ? 0.5f : 0.3f); h.a = at; h.b = tg; h.size = wk == 8 ? 0.06f : 0.16f;
+                            if (wk != 8) Burst(tg, col, wk == 3 ? 8 : 5, 2.4f);
+                            if (wk == 3) { shake = Mathf.Max(shake, 0.12f); OrbitSfx.Play("clank", 0.5f, 0.05f); }
+                        }
+                        else if (wk == 4) Burst(at, new Color(1f, 0.45f, 0.35f), 6, 2.2f);                                                // 추적 기뢰 — 터질 때
+                        else if (wk == 6) { for (int q = 0; q < 12; q++) { var cp = at + (Vector3)(Random.insideUnitCircle.normalized * 1.4f); Add(pixel, cp, 0.07f, new Color(0.75f, 1f, 0.55f), 0, 0.85f).v = (at - cp) / 0.85f; } }   // 역집중탄 — 조각이 한 점으로 모임
+                        else if (wk == 7) Burst(at, new Color(0.75f, 0.88f, 1f), 6, 2f);                                                   // 반사 궤도 — 꺾이는 자리 (줄은 Rail 사건)
+                        break;
+                    }
                     case SwEv.Rail:
                     {
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
