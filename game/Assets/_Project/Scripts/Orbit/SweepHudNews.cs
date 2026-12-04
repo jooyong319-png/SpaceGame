@@ -111,6 +111,7 @@ namespace SalvageRun.Orbit
         {
             var M = sim.M;
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
+            if (EndingNew()) return;   // 12-04 최종화 · 출연진 크레딧 · 마지막 캡슐 (호외 · 옛 크레딧 대신)
             if (endStage == 0)
             {
                 var pr = new Rect(ox + 130, 40, 700, 500);
