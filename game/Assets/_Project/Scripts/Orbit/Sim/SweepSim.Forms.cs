@@ -12,11 +12,12 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>배 전용 칸이면 그 배 번호 · 아니면 -1</summary>
         public static int ShipOfNode(string id)
         {
+            if (id != null && id.StartsWith("g_")) return id.StartsWith("g_mis_", StringComparison.Ordinal) ? MissileShip : id.StartsWith("g_har_", StringComparison.Ordinal) ? HarpoonShip : 0;
             if (id == null || id.Length < 4 || id[2] != '_') return -1;
             int k = Array.IndexOf(FormKey, id.Substring(0, 2)); return k > 0 ? k : -1;
         }
         /// <summary>다른 배의 전용 칸 — 안 보이고 · 못 사고 · 효과도 없다</summary>
-        public bool OtherShipNode(int i) { int s = ShipOfNode(Nodes[i].id); return s > 0 && s != Ship; }
+        public bool OtherShipNode(int i) { int s = ShipOfNode(Nodes[i].id); return s >= 0 && s != Ship; }
         /// <summary>지금 배의 전용 칸 단계 (c = 'a' · 'b' · 'c' · 'x')</summary>
         int FLv(char c) { var k = Ship < FormKey.Length ? FormKey[Ship] : null; return k == null ? 0 : Lv(k + "_" + c); }
         /// <summary>🔧 포탑 그림 단계 (d4dda046 원본 규칙) — 전용 둘째 칸(_b) 2 · 각성(_x) 3 · 전용 칸 없는 배는 과부하 2 · ◆ 과열 사격 3</summary>

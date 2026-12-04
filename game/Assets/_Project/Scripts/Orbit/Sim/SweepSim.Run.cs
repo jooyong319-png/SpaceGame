@@ -214,6 +214,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; if (r.over) return;
             MapCalc();                                                            // 🗺 판정 반지름(JR) · 범위 배율을 지금 맵에 맞춘다
             M.playSeconds += dt; r.t += dt;
+            BeamCurtainTick(dt);
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)
             if (GateReady) { var gj = GateJunk; if (gj != null) { r.gateT += dt; double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < 90 * 90) r.gateAimT += dt; } }
             // 손 안 댄 시간 (idleT — 게임이 손을 대면 0으로 · 예전 게으름 보너스가 썼다)
@@ -249,6 +250,7 @@ namespace SalvageRun.Orbit.Sim
                 var p = r.pend[i];
                 if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
+                if (p.beamEcho) { BeamEchoStrike(p.x, p.y, p.R, p.dk); continue; }
                 if (p.dk > 0) { dmgCat = p.wid; sideAwakeDamage = p.awake; ShellBurst(p.x, p.y, p.R, p.dk); dmgCat = -1; sideAwakeDamage = false; continue; }        // 보조 분열탄 포탄 · 파편
                 blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.after ? HoleCat : p.wid; afterBlast = p.after; sideAwakeDamage = p.awake; DoBlast(p.x, p.y, p.R * BlastK); dmgCat = -1; afterBlast = false; sideAwakeDamage = false; blastW = false; redBlast = false; redGen = 0;
             }
@@ -433,6 +435,7 @@ namespace SalvageRun.Orbit.Sim
                 Kill(d, 2, mult);
             }
             dmgCat = -1;
+            if (Lv("m_bh") > 0 && n > 0) { Junk target = GateJunk; if (target == null) foreach (var d in r.junk) if (!d.dead && (target == null || d.max > target.max)) target = d; if (target != null) { int damage = Math.Max(1, RoundP(Pow * n)); Emit(SwEv.HoleCore, r.hx, r.hy, damage, n, null, target.x, target.y); Hit(target, damage, 2, false); } }   // 임시값
             if (Lv("q_sling") > 0 && n >= 3) Sling(r.hx, r.hy, Math.Min(12, 3 + n / 4));
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);

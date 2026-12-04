@@ -41,6 +41,7 @@ namespace SalvageRun.Orbit.Sim
             for (int i = r.novas.Count - 1; i >= 0; i--)
             {
                 var star = r.novas[i]; star.t -= dt; star.x += star.vx * dt; star.y += star.vy * dt;
+                if (Lv("f_heavy") > 0 && star.t > 0) { var gate = GateJunk; if (gate != null) { double gx = gate.x - star.x, gy = gate.y - star.y, rr = star.radius + JR(gate); if (gx * gx + gy * gy <= rr * rr) Hit(gate, Math.Max(1, RoundP(Pow * 0.2 * dt)), 2, false); } }   // 임시값
                 if (Lv("f_comet") > 0 && star.t > 0) Emit(SwEv.Nova, star.x, star.y, star.radius, 1, null, star.eaten);
                 if (star.t > 0) continue;
                 r.novas.RemoveAt(i);

@@ -87,6 +87,7 @@ static class Program
                 for (int i = 0; i < SweepSim.NodeCount; i++)
                 {
                     if (SweepSim.Nodes[i].id.StartsWith("p_") || SweepSim.Nodes[i].id == "e_shop") continue;
+                    if (sim.OtherShipNode(i)) continue;
                     int fork = sim.ForkOf(i); if (fork >= 0 && sim.SideOf(i) != sides[fork]) continue;
                     if (sim.State(i) == NodeSt.Can && sim.TileCost(i) < cost) { best = i; cost = sim.TileCost(i); }
                 }

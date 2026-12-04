@@ -108,7 +108,7 @@ namespace SalvageRun.Orbit
         {
             var m = new Dictionary<string, string>();
             void Put(string box, params string[] ids) { foreach (var id in ids) m[id] = box; }
-            Put("claw_fire", "c_pow", "c_spd", "c_first", "c_crit", "c_double", "c_over", "k_claw", "i_claw", "m_claw", "m_crit");
+            Put("claw_fire", "h_pow1", "c_pow", "c_spd", "c_first", "c_crit", "c_double", "c_over", "k_claw", "i_claw", "m_claw", "m_crit");
             Put("claw_shot", "c_rad", "c_twin", "c_spin", "c_magnet");
             Put("drone_fleet", "d_n", "d_home", "d_pair", "d_fact", "k_drone", "m_drone", "m_dcount");
             Put("drone_perf", "d_spd", "d_reach", "d_king", "d_grade", "d_sig", "i_drone");
@@ -116,8 +116,8 @@ namespace SalvageRun.Orbit
             Put("bh_pull", "b_n", "b_pr", "b_pf", "b_pack", "q_sling");
             Put("bh_blast", "b_cap", "b_br", "b_after", "b_chain", "q_meteor", "i_bh");
             Put("bh_freq", "s_speed", "k_bh", "m_bh");
-            Put("hull", "c_fuel", "c_find", "m_fuel", "o_wide", "q_gold", "o_mega");
-            Put("eco_val", "e_val", "e_save", "e_used", "e_shop", "k_eco", "m_val", "i_eco");
+            Put("hull", "c_fuel", "c_find", "m_fuel", "o_wide", "q_gold", "o_mega", "h_fuel", "h_gate1", "h_gate2", "h_gate3", "h_gate4");
+            Put("eco_val", "h_val", "e_val", "e_save", "e_used", "e_shop", "k_eco", "m_val", "i_eco");
             Put("eco_eye", "e_vault", "e_att", "e_tip", "e_brink", "e_quest");
             Put("w_laser", "v_volley", "w_slot2");
             return m;
@@ -125,8 +125,8 @@ namespace SalvageRun.Orbit
         int TreeBox(int k)
         {
             string id = SweepSim.Nodes[gtiles[k].stat].id;
-            int fk = sim.ForkOf(gtiles[k].stat); if (fk >= 0) return System.Array.IndexOf(TreeBoxKeys, "fk" + fk + (sim.SideOf(gtiles[k].stat) == 0 ? "a" : "b"));
-            if (SweepSim.ShipOfNode(id) > 0) return System.Array.IndexOf(TreeBoxKeys, "ship");
+            int fk = sim.ForkOf(gtiles[k].stat); if (fk >= 0 && fk < 5) return System.Array.IndexOf(TreeBoxKeys, "fk" + fk + (sim.SideOf(gtiles[k].stat) == 0 ? "a" : "b"));
+            if (SweepSim.ShipOfNode(id) >= 0) return System.Array.IndexOf(TreeBoxKeys, "ship");   // 탄종 칸 (빔 g_ · 미사일 · 작살)
             if (TreeBoxOf.TryGetValue(id, out var key)) return System.Array.IndexOf(TreeBoxKeys, key);
             if (id.StartsWith("p_")) return System.Array.IndexOf(TreeBoxKeys, "route");
             if (id.StartsWith("x_")) return System.Array.IndexOf(TreeBoxKeys, "cross");
@@ -298,7 +298,8 @@ namespace SalvageRun.Orbit
         void DrawIcon(Rect r, string id)
         {
             if (iconTex == null) iconTex = Resources.Load<Texture2D>("tree_icons");
-            int idx = System.Array.IndexOf(SweepSim.IconOrder, SweepSim.IconAlias.TryGetValue(id, out var al) ? al : id);
+            string ik = id; for (int hop = 0; hop < 4 && SweepSim.IconAlias.TryGetValue(ik, out var al); hop++) ik = al;   // 별칭이 다른 별칭을 가리켜도 끝까지
+            int idx = System.Array.IndexOf(SweepSim.IconOrder, ik);
             if (idx >= 46) idx++;   // 그림 파일의 옛 무기고 자리 이후 아이콘 좌표는 유지
             if (iconTex == null || idx < 0) return;
             int cols = 8, rows = Mathf.Max(1, iconTex.height / 96);

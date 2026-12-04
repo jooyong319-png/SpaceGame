@@ -239,6 +239,22 @@ namespace SalvageRun.Orbit
                         OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);
                         break;
                     }
+                    case SwEv.BeamEcho: Burst(at, new Color(1f, 0.85f, 0.5f, 0.7f), 4, 1.8f); OrbitSfx.Play("tick", 0.3f, 0.1f); break;   // 2-C 잔상 포 — 같은 자리 한 번 더 (작게)
+                    case SwEv.BeamCurtain:   // 2-C ★ 레이저 커튼 — 판을 가로로 한 줄
+                    {
+                        var s0 = PxToWorld(0, e.y); var s1 = PxToWorld(e.v, e.y);
+                        var h = Add(pixel, s0, 0.05f, new Color(1f, 0.82f, 0.45f, 0.6f), 8, 0.4f); h.a = s0; h.b = s1; h.size = 0.28f;
+                        var c = Add(pixel, s0, 0.05f, Color.white, 8, 0.3f); c.a = s0; c.b = s1; c.size = 0.1f;
+                        shake = Mathf.Max(shake, 0.15f); flash = Mathf.Max(flash, 0.08f); OrbitSfx.PlayPitch("launch", 0.5f, 1.3f);
+                        break;
+                    }
+                    case SwEv.HoleCore:   // 2-C ★ 사건의 지평선 — 압축 덩어리를 관문(없으면 큰 잔해)으로
+                    {
+                        var tg = PxToWorld(e.x2, e.y2);
+                        var h = Add(pixel, at, 0.05f, new Color(0.75f, 0.55f, 1f, 0.8f), 8, 0.35f); h.a = at; h.b = tg; h.size = 0.22f;
+                        Burst(tg, new Color(0.83f, 0.69f, 1f), 10, 3f); shake = Mathf.Max(shake, 0.18f); OrbitSfx.Play("blast", 0.7f, 0.05f);
+                        break;
+                    }
                     case SwEv.Rail:
                     {
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);

@@ -2102,3 +2102,27 @@ anc|조종실 오른쪽 위 모니터를 누르면 *지난 방송 소식*을 볼
 」 선택 · 이번 번호 동안 잠김	」 chosen · locked for this clone
 」 칸 전부 구매 시 오픈	」: buy every node to unlock
 여기서 송출 중단	Signal lost here
+잔상 포	Echo Cannon
+빔: 0.2초 뒤 같은 자리에 한 번 더 (피해 30%)	Beam repeats at the same spot after 0.2 seconds for 30% damage
+관통 빔	Piercing Beam
+빔: 맞힌 잔해 뒤 가장 가까운 잔해 하나까지 같은 피해	Beam also hits the nearest debris beyond the target for the same damage
+★ 레이저 커튼	★ Laser Curtain
+빔: 10초마다 가로줄의 잔해 전부 피해	Every 10 seconds, the beam damages all debris along a horizontal line
+빔 굵기	Beam Width
+빔 원 반지름 +5 (단계마다)	Beam radius +5 per level
+탄수	Missile Count
+미사일 +1발 (단계마다)	One extra missile per level
+탄두 폭발	Warhead Blast
+미사일 폭발 반경 +15% (단계마다)	Missile blast radius +15% per level
+튕김	Ricochet
+작살 튕김 +1 (단계마다)	One extra harpoon bounce per level
+작살 피해 +20% (단계마다)	Harpoon damage +20% per level
+모든 무기 피해 +5%	All weapon damage +5%
+모든 무기 피해 +10%	All weapon damage +10%
+치명 +5% · 확률 효과 +5%	Critical chance +5%; proc chance +5%
+드론 +1	Extra Drone
+드론 +1대	Add one drone
+연쇄 · 폭발 번짐 반경 +10%	Chain and spreading blast radius +10%
+값 +6%	Scrap value +6%
+부품 가게 값 −10%	Part shop prices −10%
+연료 +10%	Fuel +10%

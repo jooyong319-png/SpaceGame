@@ -339,8 +339,9 @@ namespace SalvageRun.Orbit.Sim
                     if (dd < lim * lim && dd < bd) { bd = dd; best = d; }
                 }
                 bool c1 = best != null && Rnd() < Crit;
-                if (best != null) { Hit(best, Math.Max(1, RoundP(Pow * (c1 ? CritX : 1))), 0, true); OnHit(1); }
+                if (best != null) { int damage = Math.Max(1, RoundP(Pow * (c1 ? CritX : 1))); Hit(best, damage, 0, true); BeamPierce(best, damage); OnHit(1); }
                 Emit(SwEv.Strike, r.ax, r.ay, PickR, best != null ? 1 : 0);
+                ScheduleBeamEcho(r.ax, r.ay, PickR, Pow);
                 if (c1) Emit(SwEv.Crit, r.ax, r.ay - 20);
                 return;
             }
@@ -352,17 +353,57 @@ namespace SalvageRun.Orbit.Sim
                 if (d.dead) continue;
                 double dx = d.x - r.ax, dy = d.y - r.ay;
                 if (dx * dx + dy * dy > (R0 + JR(d)) * (R0 + JR(d))) continue;
-                hit = true; Hit(d, dmg, 0, true);
+                hit = true; Hit(d, dmg, 0, true); BeamPierce(d, dmg);
             }
             Emit(SwEv.Strike, r.ax, r.ay, R0, hit ? 1 : 0);
+            ScheduleBeamEcho(r.ax, r.ay, R0, dmg);
             if (hit && crit) Emit(SwEv.Crit, r.ax, r.ay - R0 - 8);
             if (hit) OnHit(1);
+        }
+        void BeamPierce(Junk from, int damage)
+        {
+            if (Ship != 0 || Lv("g_pierce") == 0) return;
+            Junk next = null; double best = double.MaxValue;
+            foreach (var d in R.junk)
+            {
+                if (d == from || d.dead || d.sig == GateSig && !GateReady) continue;
+                double dx = d.x - from.x, dy = d.y - from.y, dist = dx * dx + dy * dy;
+                if (dist < best) { best = dist; next = d; }
+            }
+            if (next != null) Hit(next, damage, 0, false);
+        }
+        void ScheduleBeamEcho(double x, double y, double radius, double damage)
+        {
+            if (Ship == 0 && Lv("g_echo") > 0) R.pend.Add(new Blast { x = x, y = y, R = radius, dk = damage, t = 0.2, beamEcho = true });   // 임시값
+        }
+        void BeamEchoStrike(double x, double y, double radius, double damage)
+        {
+            Emit(SwEv.BeamEcho, x, y, radius, 0);   // 임시값
+            int dealt = Math.Max(1, RoundP(damage * 0.3));   // 임시값
+            foreach (var d in R.junk.ToArray())
+            {
+                if (d.dead || d.sig == GateSig && !GateReady) continue;
+                double dx = d.x - x, dy = d.y - y, rr = radius + JR(d);
+                if (dx * dx + dy * dy <= rr * rr) { Hit(d, dealt, 0, true); BeamPierce(d, dealt); }
+            }
+        }
+        void BeamCurtainTick(double dt)
+        {
+            if (Ship != 0 || Lv("g_curtain") == 0) return;
+            R.beamCurtainT += dt;
+            if (R.beamCurtainT + 1e-9 < 10) return;
+            R.beamCurtainT = Math.Max(0, R.beamCurtainT - 10);   // 임시값
+            double y = R.ay;
+            Emit(SwEv.BeamCurtain, 0, y, 960, 0);   // 임시값
+            int damage = Math.Max(1, RoundP(Pow));
+            foreach (var d in R.junk.ToArray()) if (!d.dead && (d.sig != GateSig || GateReady) && Math.Abs(d.y - y) <= 8 + JR(d)) Hit(d, damage, 0, true);   // 임시값
         }
         /// <summary>🚀 작살선 — 10-18 사장님 「욘두 화살처럼」 (c64a2d03 · 11-27 gear-era-1124 에서 가져옴): 커서 바로 아래 잔해부터 맞히고, 가까운 다음 잔해로 꺾여 이어 튄다. 튈 때마다 피해가 줄고 · 다 튀면 배로 돌아온다 (예전 09-26 은 조준 방향 한 줄 관통)</summary>
         public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 1, HarpoonPerPlanet = 1;   // 11-10 45280154 범위 단계당 튀는 수 2 → 1 · 임시값
         public double HarpoonHop => (HarpoonHopBase + 15 * Lv("c_rad")) * (1 + Part("rad")) * RadK;   // 다음 표적까지 튀는 반경 · 🗺 맵 배율
         public double HarpoonGrab => HarpoonHop;                                // 조준점에서 첫 표적을 찾는 반경 (+ 잔해 크기) — 찾아가는 화살이라 튀는 반경과 같게
-        public int HarpoonN => 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * Lv("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」) · 관문에 닿아도 세지 않는다
+        public int HarpoonN => Lv("g_har_b") + 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * Lv("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」) · 관문에 닿아도 세지 않는다
+        public double HarpoonPower => Pow * (1 + 0.20 * Lv("g_har_p"));   // 임시값
         public static double HarpoonDecay = 0.86, HarpoonFirst = 1.6;           // 튈 때마다 남는 피해 · 첫 방 배수 (10-18 「첫 1방이 매우 강해야」 2.5 → 11-10 1.8 → 11-15 6d271f87 「작살은 좀 너프」 1.6 · 0.86) · 임시값
         public readonly List<double> HarpoonPath = new List<double>();          // 그림용 — 배 · 맞힌 자리들 (x, y 차례로). 쏠 때마다 새로
         public readonly List<double[]> HarpoonLog = new List<double[]>();       // 그림용 — 쏜 차례대로 경로 (한 프레임 여러 발 · 작살 폭우)
@@ -400,7 +441,7 @@ namespace SalvageRun.Orbit.Sim
             while (cur != null && hits.Count < HarpoonN + 2)
             {
                 bool gate = cur.sig == GateSig, ice = cur.frz > 0;              // 🔗 11-09 27e60021 맞물림 — 언 잔해는 꺾이는 기점: 튀는 수 · 감쇠를 안 씀
-                Hit(cur, Math.Max(1, RoundP(Pow * (hits.Count == 0 ? HarpoonFirst : gate ? 1 : Math.Pow(dec, Math.Max(0, n - keep))) * (crit ? CritX : 1))), 0, true);   // 🎯 첫 방은 세게 · 튈수록 약하게 · 🛰 관문은 늘 제 위력
+                Hit(cur, Math.Max(1, RoundP(HarpoonPower * (hits.Count == 0 ? HarpoonFirst : gate ? 1 : Math.Pow(dec, Math.Max(0, n - keep))) * (crit ? CritX : 1))), 0, true);   // 🎯 첫 방은 세게 · 튈수록 약하게 · 🛰 관문은 늘 제 위력
                 hits.Add(cur); HarpoonPath.Add(cur.x); HarpoonPath.Add(cur.y);
                 if (!gate && !ice) n++;
                 if (n >= HarpoonN) break;
@@ -440,7 +481,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
         public const double MissileGap = 0.25, MissileK = 0.8, MissileSpeed = 620;
         public double LockR => (140 + 10 * Lv("c_rad")) * (1 + Part("rad"));
-        public int MissileN => 1 + Lv("c_rad") / 3 + (Ship == MissileShip ? FLv('a') : 0);   // 🔫 분산 유도
+        public int MissileN => Lv("g_mis_n") + 1 + Lv("c_rad") / 3 + (Ship == MissileShip ? FLv('a') : 0);   // 🔫 분산 유도
         Junk LockOn(double x, double y, double rad)
         {
             var c = new List<(double dd, Junk d)>();
@@ -476,7 +517,7 @@ namespace SalvageRun.Orbit.Sim
                     bool crit = Rnd() < Crit;
                     double fk = (1 + 0.15 * FLv('b')) * (m.tg.sig == GateSig ? 1 + 0.3 * FLv('b') : 1);   // 🔫 관통 탄두
                     bool previous = smiteShot; smiteShot = m.smite; DbgMisH++; Hit(m.tg, Math.Max(1, RoundP(Pow * MissileK * m.mul * fk * (crit ? CritX : 1))), 0, true); smiteShot = previous;
-                    if (FLv('c') > 0) r.pend.Add(new Blast { x = m.x, y = m.y, t = 0.25, R = 16 + 6 * FLv('c'), dk = 0.25 * FLv('c') * m.mul });   // 🔫 후속 탄두
+                    if (FLv('c') > 0 || Lv("g_mis_r") > 0) r.pend.Add(new Blast { x = m.x, y = m.y, t = 0.25, R = (16 + 6 * FLv('c')) * (1 + 0.15 * Lv("g_mis_r")), dk = (0.25 * FLv('c') + 0.3 * Lv("g_mis_r")) * m.mul });   // 🔫 후속 탄두
                     Emit(SwEv.Ring, m.x, m.y, 14, 4);
                     if (crit) Emit(SwEv.Crit, m.x, m.y - 16);
                     OnHit(0.25);
@@ -557,7 +598,7 @@ namespace SalvageRun.Orbit.Sim
             if (src == 0 && R != null && Ship >= 1 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
             if (d.sig == GateSig && !GateReady) return;   // 🛡 방어막
             if (src == 0 && dmgCat <= 0 && smiteShot) { dmg *= 5; Emit(SwEv.Crit, d.x, d.y - 24, 5); }   // 임시값 · 화면 「×5」
-            if (d.sig == GateSig) { if (src != 0 && !(src == 1 && Lv("f_spot") > 0)) dmg = Math.Max(1, dmg / 3); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
+            if (d.sig == GateSig) { if (src != 0 && !(src == 1 && Lv("f_spot") > 0)) dmg = Math.Max(1, dmg / 3); dmg = GateDamage(d, dmg); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (src == 0 && Lv("f_spot") > 0) R.spotTarget = d;
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
             Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
@@ -593,11 +634,11 @@ namespace SalvageRun.Orbit.Sim
                 dr.cd = r.rushT > 0 ? cd * 0.35 : cd;
                 for (int p = 0; p < per; p++)
                 {
-                    Junk best = null; double bd = reach * reach;
+                    Junk best = Lv("f_spot") > 0 ? GateJunk : null; double bd = best != null ? -1 : reach * reach;
                     foreach (var d in r.junk)
                     {
                         bool swarm = Lv("f_swarm") > 0 && Types[d.k].big && d.sig != GateSig;
-                        bool spot = Lv("f_spot") > 0 && d == r.spotTarget;
+                        bool spot = Lv("f_spot") > 0 && (d == r.spotTarget || d.sig == GateSig);
                         if (d.dead || (!swarm && !spot && d.hp > damage) || (Types[d.k].big && !swarm && !spot) || d.k == Fuel || d.k == Tank || d.att == Att.Det || d.att == Att.Armor || d.att == Att.FuelPod) continue;
                         double dx = d.x - dr.x, dy = d.y - dr.y, dd = dx * dx + dy * dy;
                         if (spot || (swarm && d == swarmTarget)) dd *= 0.01;   // 임시값
@@ -625,7 +666,7 @@ namespace SalvageRun.Orbit.Sim
                 if (dx * dx + dy * dy > rr * rr) continue;
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
                 int damage = awakening || sideAwakeDamage ? (Types[d.k].big ? 3 : BlastDmg) : SideDamage(Types[d.k].big ? 3 : BlastDmg, dmgCat, Rnd());
-                if (d.sig == GateSig) { damage = Math.Max(1, damage / 3); GateHit(d); }   // 임시값
+                if (d.sig == GateSig) { damage = GateDamage(d, Math.Max(1, damage / 3)); GateHit(d); }   // 임시값
                 Tally(Math.Min(damage, Math.Max(0, d.hp)), 2); d.hp -= damage; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1);
             }
         }
