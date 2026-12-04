@@ -6,18 +6,17 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         // 임시값: 폭발 0.7, 번쩍임 0.15, 잡음 1.4, 컬러바 2, 회수 2.5, 출근 2.2초.
-        const float CrashBoom = 0.7f, CrashFlash = 0.15f, CrashStatic = 1.4f;
-        const float CrashBars = 2f, CrashRecall = 2.5f, CrashHire = 2.2f;
+        const float CrashBoom = 1.3f, CrashFlash = 0.15f, CrashStatic = 1.4f;
+        const float CrashBars = 2f;
         int castPhase = -1, castClone, castZone;
         float castAt;
-        bool castAdvanced;
+        bool castAdvanced, castBoomed;
         public bool CastOn => castPhase >= 0;
 
         public void OnGameOverCast()
         {
             castClone = sim.M.clone; castZone = sim.Frontier;
-            castAdvanced = false; castPhase = 0; castAt = Time.unscaledTime;
-            game.CastBoomFx();
+            castAdvanced = false; castBoomed = false; castPhase = 0; castAt = Time.unscaledTime;
         }
 
         void CastTick()
@@ -31,15 +30,15 @@ namespace SalvageRun.Orbit
                 return;
             }
             float t = Time.unscaledTime - castAt;
-            float limit = castPhase == 0 ? CrashBoom : castPhase == 1 ? CrashFlash : castPhase == 2 ? CrashStatic : castPhase == 3 ? CrashBars : castPhase == 4 ? CrashRecall : castPhase == 5 || castPhase == 11 ? CrashHire : castPhase == 10 ? 1f : 0;
+            float limit = castPhase == 0 ? CrashBoom : castPhase == 1 ? CrashFlash : castPhase == 2 ? CrashStatic : castPhase == 3 ? CrashBars : castPhase == 4 ? CloneQueueLen + CloneBodyLen : castPhase == 11 ? CloneBodyLen : castPhase == 10 ? 1f : 0;
+            if (castPhase == 4 && !castAdvanced && t >= CloneQueueLen) { sim.NextClone(); game.Save(); castAdvanced = true; }   // 대기열이 밀린 순간 다음 번호
             if (castPhase >= 12 || t < limit) return;   // 12 주포 고르기 · 13 확정 자막은 화면 쪽이 끝낸다
             castAt = Time.unscaledTime;
-            if (castPhase == 4)
+            if (castPhase == 4 || castPhase == 11)
             {
                 if (!castAdvanced) { sim.NextClone(); game.Save(); castAdvanced = true; }
-                castPhase = 5;
+                castPhase = 12;
             }
-            else if (castPhase == 5 || castPhase == 11) castPhase = 12;
             else castPhase = castPhase == 10 ? 11 : castPhase + 1;
         }
 
@@ -49,6 +48,17 @@ namespace SalvageRun.Orbit
             if (castPhase != 0 && castPhase != 1) CastFill(new Color(0.02f, 0.025f, 0.04f, 0.96f));   // 폭발 단계는 판 화면이 보이게
             if (castPhase == 0)
             {
+                float k = Mathf.Clamp01(t / 0.95f);   // 관문이 화면 쪽으로 다가온다 (0.95초) · 꽉 차는 순간 폭발
+                CastFill(new Color(0, 0, 0, 0.5f * k));
+                var gt = CastArt("gate/gate_" + Mathf.Clamp(castZone, 0, 10));
+                if (gt != null && !castBoomed)
+                {
+                    float sz = Mathf.Lerp(90, 1150, k * k); var gr = new Rect(vw / 2 - sz / 2, RefH * 0.42f - sz / 2, sz, sz);
+                    var old = GUI.matrix; Vector2 pv = old.MultiplyPoint3x4(gr.center);
+                    if (!reduceMotion) GUIUtility.RotateAroundPivot(t * 35, pv);
+                    GUI.DrawTexture(gr, gt); GUI.matrix = old;
+                }
+                if (t >= 0.95f && !castBoomed) { castBoomed = true; game.CastBoomFx(); }
                 if (reduceMotion || Mathf.FloorToInt(t * 8) % 2 == 0) Frame(new Rect(1, 1, vw - 2, RefH - 2), SweepGame.Red, 1);
                 LowerThird(Loc.T("방송 사고"), Loc.T("관문 충돌"), false, t);
             }
@@ -65,16 +75,8 @@ namespace SalvageRun.Orbit
                 string planet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(castZone, 0, SweepSim.OrbitOrder.Length - 1)]].name;
                 ColorBars(Loc.T("잠시 후 다시 찾아뵙겠습니다"), "EP." + castClone + " · " + Loc.T("청소부") + " #" + castClone + " · " + planet + Loc.T("에서 송출 중단"));
             }
-            else if (castPhase == 4)
-            {
-                Badge(castClone, Loc.T("회수"), SweepGame.Red, t, t > 1.9f);
-                if (t > 0.38f) Subtitle(Loc.T("윤 대리"), "#" + castClone + Loc.T(" 님 기록은 회수했습니다."));
-            }
-            else if (castPhase == 5 || castPhase == 11)
-            {
-                Badge(sim.M.clone, Loc.T("출근"), new Color(0.18f, 0.36f, 0.8f), t, false);
-                if (t > 0.38f) Subtitle(Loc.T("윤 대리"), "#" + sim.M.clone + Loc.T(" 님, 오늘부터 출근입니다."));
-            }
+            else if (castPhase == 4) CloneScene(t, true, castClone + 1);
+            else if (castPhase == 11) CloneScene(t, false, sim.M.clone);
             else if (castPhase == 10) ColorBars(Loc.T("방송 준비 중"), "");
             else if (castPhase == 12) MainChoice();
         }

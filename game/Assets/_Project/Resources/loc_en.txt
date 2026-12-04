@@ -1840,3 +1840,7 @@ yoon|남은 출동 안에 부수면 다음 행성 항로가 열려. 치다 보�
 지난 방송 기록	Last broadcast record
 까지 수익 +	 · income +
 <size=10><color=#7fcfe0>의뢰 없음</color></size>	<size=10><color=#7fcfe0>No contract</color></size>
+복제 캡슐	Clone pod
+복제 중	Cloning
+기록 이식	Memory transfer
+대기	Standby

@@ -7,6 +7,8 @@ namespace SalvageRun.Orbit
     {
         static readonly Color CastGold = new Color(0.95f, 0.76f, 0.31f);
         static readonly Color[] CastBars = { new Color(.75f,.75f,.75f), new Color(.75f,.75f,0), new Color(0,.75f,.75f), new Color(0,.75f,0), new Color(.75f,0,.75f), new Color(.75f,0,0), new Color(0,0,.75f) };
+        static readonly System.Collections.Generic.Dictionary<string, Texture2D> castArt = new System.Collections.Generic.Dictionary<string, Texture2D>();
+        static Texture2D CastArt(string path) { if (!castArt.TryGetValue(path, out var t)) { t = Resources.Load<Texture2D>(path); if (t != null) t.filterMode = FilterMode.Point; castArt[path] = t; } return t; }
         void CastBox(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, white); GUI.color = Color.white; }
         void CastFill(Color c) { CastBox(new Rect(0, 0, vw, RefH), c); }
 
