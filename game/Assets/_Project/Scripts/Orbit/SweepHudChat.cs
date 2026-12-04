@@ -92,7 +92,7 @@ namespace SalvageRun.Orbit
             viewers = Mathf.Lerp(viewers, target, Time.unscaledDeltaTime * 0.6f) + Random.Range(-1.5f, 1.5f);
         }
 
-        bool LastRun => !sim.R.over && sim.HasGate && !sim.M.endless && sim.S.gateRuns <= 1;
+        bool LastRun => !sim.R.over && sim.GateUp && !sim.M.endless && sim.S.gateRuns <= 1;
 
         /// <summary>사건 — 0 출동 · 1 관문 파괴 · 2 기록 갱신 · 3 방송 사고</summary>
         public void ChatEvent(int kind)
@@ -176,7 +176,7 @@ namespace SalvageRun.Orbit
                 ChatAdd(Loc.T(ChatRun[Random.Range(0, ChatRun.Length)])); return;
             }
             if (S.runs == 0) { ChatAdd(Loc.T("첫 출동 가 보자")); return; }   // 조종실 · 트리 — 상황 팁 먼저
-            if (sim.HasGate && S.gateRuns <= 2 && Random.value < 0.6f) { ChatAdd(Loc.T("남은 출동 ") + S.gateRuns + Loc.T(" · 화력 괜찮나?")); return; }
+            if (sim.GateUp && S.gateRuns <= 2 && Random.value < 0.6f) { ChatAdd(Loc.T("남은 출동 ") + S.gateRuns + Loc.T(" · 화력 괜찮나?")); return; }
             if (S.cash > 0 && S.cash >= sim.S.runAvg * 0.8f && Random.value < 0.4f) { ChatAdd(Loc.T("돈 남았는데 트리 안 찍음?")); return; }
             if (Random.value < 0.55f) { ChatAdd(Loc.T(ChatTips[Random.Range(0, ChatTips.Length)])); return; }
             ChatAdd(Loc.T(ChatIdle[Random.Range(0, ChatIdle.Length)]));

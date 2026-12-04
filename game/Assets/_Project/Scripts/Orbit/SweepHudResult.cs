@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit
             DmgChart(RT, R, tally);
             var RB = new Rect(cx + 10, 270, 410, 120);
             Panel2(RB, Loc.T("다음 출동"));
-            Lbl(new Rect(RB.x + 16, RB.y + 40, RB.width - 32, 28), Loc.T("남은 출동") + " " + S.gateRuns, label);
+            Lbl(new Rect(RB.x + 16, RB.y + 40, RB.width - 32, 28), GateCount(), label);
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
             if (Bt(new Rect(x0, yb, w, 66), Loc.T("정비소"), bigBtn)) flow = 3;
             if (Bt(new Rect(x0 + (w + gap) * 2, yb, w, 66), Loc.T("조종실로"), bigBtn)) flow = 2;

@@ -131,6 +131,7 @@ namespace SalvageRun.Orbit
         public static bool Probe;
         public static readonly List<string> ProbeHits = new List<string>();
         /// <summary>폭 w 에 들어가는 가장 큰 글자 크기(size → min)로 「&lt;size=N&gt;inner&lt;/size&gt;」 를 만든다 (영어가 길 때)</summary>
+        string GateCount() => sim.HasGate && !sim.GateUp ? Loc.T("관문 등장까지") + " " + sim.S.gateWait : Loc.T("남은 출동") + " " + sim.S.gateRuns;   // 🛰 12-05 보스 나오기 전 = 등장까지 · 나온 뒤 = 남은 출동
         static string Fit(string inner, int size, float w, GUIStyle st, int min = 9)
         {
             for (int s = size; s > min; s--) { string t = "<size=" + s + ">" + inner + "</size>"; if (st.CalcSize(new GUIContent(t)).x <= w) return t; }

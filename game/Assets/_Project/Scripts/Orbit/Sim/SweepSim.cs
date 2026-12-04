@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public const double EX = 480, EY = 310, Tilt = 0.6;
-        public const int GateRunsFirst = 6, GateRunsN = 5;   // 임시값
+        public const int GateRunsFirst = 2, GateRunsN = 2, GateWaitN = 3;   // 🛰 12-05 사장님 「2판 동안 보스 잡기 · 못 잡으면 게임 오버」
         public double RecordBonus => M.bestZone > Frontier ? 0.30 - 0.20 * Frontier / Math.Max(1, M.bestZone) : 0;   // 임시값
         public static readonly int[] MainUnlockZone = { 0, 2, 5 };   // 임시값: 주포 해금 = 기록(가장 먼 행성 순위) · 빔 처음부터 · 미사일 화성 · 작살 토성 (사장님 12-04)
         public bool MainOpen(int i) => i >= 0 && i < Ships.Length && M.bestZone >= MainUnlockZone[i];

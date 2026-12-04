@@ -2175,3 +2175,4 @@ B 효과 +20% (단계마다)	B effect +20% per level
 빔 주포 + 보조 레이저	Beam main gun + auxiliary laser
 같은 쪽 칸 전부 구매 시 오픈	Buy every node on this side to unlock
 조건	Needs
+관문 등장까지	Gate in

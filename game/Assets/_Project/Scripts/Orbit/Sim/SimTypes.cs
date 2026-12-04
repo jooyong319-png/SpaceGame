@@ -27,7 +27,7 @@ namespace SalvageRun.Orbit.Sim
     public class SweepState
     {
         public int version = 39;
-        public int gateRuns = 6, main = -1; public bool dead;
+        public int gateRuns = SweepSim.GateRunsFirst, gateWait = SweepSim.GateWaitN, main = -1; public bool dead;
         public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯

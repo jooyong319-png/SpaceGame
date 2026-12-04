@@ -830,10 +830,11 @@ namespace SalvageRun.Orbit.Sim
             S.lastContract = r.contractText == null ? 0 : r.contractOk ? 1 : 2;
             if (!R.clean && R.Earned > 0) S.runAvg = S.runAvg <= 0 ? R.Earned : S.runAvg * 0.6 + R.Earned * 0.4;   // 💰 가게 값 기준
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
-            S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
+            { var gj = GateJunk; if (gj != null && S.gateNext <= 0) S.gateFrac = Math.Max(0.02, (double)gj.hp / Math.Max(1, gj.max)); }   // 🛰 12-05 사장님 「관문 체력 초기화 안 돼도 됨 · 못 잡으면 게임 오버」 — 깎은 만큼 다음 판에 이어짐
             bool openedGate = S.gateNext > 0;
             if (S.gateNext > 0) { int nx = S.gateNext; S.gateNext = 0; int pn = NodeIx[PlanetNode[nx]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; PlanetBought(nx); }
-            if (openedGate) S.gateRuns = GateRunsN;
+            if (openedGate) { S.gateRuns = GateRunsN; S.gateWait = GateWaitN; }
+            else if (HasGate && !M.endless && S.gateWait > 0) S.gateWait--;   // 보스 없는 판 — 기한 안 셈
             else if (HasGate && !M.endless) { S.gateRuns--; if (S.gateRuns <= 0) { S.dead = true; Emit(SwEv.GameOver, 0, 0, M.clone, Frontier, "#" + M.clone); } }
             if (!HasGate && !M.endless) M.cleanReady = true;
             S.rolls = 0;

@@ -13,6 +13,7 @@ namespace SalvageRun.Orbit.Sim
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool HasGate => Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
         public bool GateReady => HasGate;
+        public bool GateUp => HasGate && S.gateWait <= 0;                        // 🛰 12-05 사장님 「3판 → 2판 동안 보스 잡기」 — 행성마다 3판은 보스 없이 · 그다음 보스
         public string GateName => HasGate ? GateNames[Frontier] : "";
         public string NextName => HasGate ? Orbits[OrbitOrder[Frontier + 1]].name : "";
         public int GateMax { get { S.gateMax = GateHp[Math.Min(Frontier, GateHp.Length - 1)]; return (int)Math.Round(S.gateMax); } }   // 첫 관문은 옛 저장에 큰 값이 남아 있어도 새 값으로 줄인다
@@ -29,7 +30,7 @@ namespace SalvageRun.Orbit.Sim
         }
         void SpawnGate()
         {
-            if (!HasGate || R.clean || S.orbit != OrbitOrder[Frontier]) return;
+            if (!GateUp || R.clean || S.orbit != OrbitOrder[Frontier]) return;
             var o = Orbits[S.orbit];
             var g = Spawn(Big, Rnd(0, Math.PI * 2), (o.bi + Bo) / 2, Att.None, false, 0.35);
             g.sig = GateSig; g.fade = 1;

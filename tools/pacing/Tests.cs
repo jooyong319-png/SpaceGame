@@ -15,7 +15,7 @@ using SalvageRun.Orbit.Sim;
 static class Tests
 {
     static int fails;
-    static SweepSim New(int seed) { var sim = new SweepSim(null, null, seed); sim.PickMain(0); return sim; }
+    static SweepSim New(int seed) { var sim = new SweepSim(null, null, seed); sim.PickMain(0); sim.S.gateWait = 0; return sim; }   // 옛 시험은 관문이 바로 있는 상태 (대기 3판은 30절)
     static void Fail(string what) { fails++; if (fails <= 30) Console.WriteLine("  ✗ " + what); }
     static bool Finite(double v) => !double.IsNaN(v) && !double.IsInfinity(v);
 
@@ -84,6 +84,7 @@ static class Tests
         Section("27. 탄종 가지 · 녹인 칸 · 보완", BranchAndHangar);
         Section("28. 각성 B", WeaponB);
         Section("29. 새 교차", NewCrosses);
+        Section("30. 관문 3판 대기 · 2판 기한 · 체력 이어짐", GateWaitFlow);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
@@ -489,12 +490,12 @@ static class Tests
         if (sim.Open(1)) Fail("관문을 안 부쉈는데 달이 열림");
         sim.SetOrbit(0); sim.StartRun();
         var g = sim.GateJunk; if (g == null) { Fail("지구 판에 관문이 없음"); return; }
-        g.hp = g.max / 2; EndRunNow(sim);
+        g.hp = g.max / 2; sim.S.gateRuns = 9; EndRunNow(sim);   // 기한은 따로 (여기선 체력 이어짐만)
         sim.StartRun(); g = sim.GateJunk;
-        if (g == null || g.hp != g.max) Fail("못 부순 관문이 다음 판에 가득 차지 않음"); EndRunNow(sim);
+        if (g == null || Math.Abs(g.hp - g.max / 2) > 2) Fail("못 부순 관문 체력이 다음 판에 이어지지 않음"); EndRunNow(sim);
         for (int z = 0; z + 1 < SweepSim.OrbitOrder.Length; z++)
         {
-            sim.SetOrbit(SweepSim.OrbitOrder[sim.Frontier]); sim.StartRun();
+            sim.SetOrbit(SweepSim.OrbitOrder[sim.Frontier]); sim.S.gateWait = 0; sim.StartRun();
             if (!sim.DebugBreakGate()) { Fail($"{SweepSim.ZoneName[sim.Frontier]} 판에 관문이 없음"); break; }
             EndRunNow(sim);
             int next = SweepSim.OrbitOrder[z + 1];
@@ -531,11 +532,11 @@ static class Tests
             {
                 sim.S.cash = 1e7;
                 for (int k = 0; k < 30; k++) BuyCheapest(sim, sim.ZoneOpen);
-                sim.S.gateRuns = 1; sim.StartRun(); EndRunNow(sim);
+                sim.S.gateRuns = 1; sim.S.gateWait = 0; sim.StartRun(); EndRunNow(sim);
                 if (!sim.S.dead || sim.S.gateRuns != 0) { Fail($"씨앗 {seed} 복제 {c}: GAME OVER 없음"); break; }
                 int clone = sim.M.clone, tapes = sim.M.tapes, history = sim.M.history.Count;
                 sim.NextClone();
-                if (sim.M.clone != clone + 1 || sim.M.tapes != tapes + 1 || sim.M.history.Count != history + 1 || sim.M.lastFail != 0 || sim.S.dead || sim.S.main != -1 || sim.S.gateRuns != 6)
+                if (sim.M.clone != clone + 1 || sim.M.tapes != tapes + 1 || sim.M.history.Count != history + 1 || sim.M.lastFail != 0 || sim.S.dead || sim.S.main != -1 || sim.S.gateRuns != SweepSim.GateRunsFirst)
                     Fail($"씨앗 {seed} 복제 {c}: 기록 또는 초기 상태");
                 if (!sim.PickMain(c % SweepSim.Ships.Length)) sim.PickMain(0);
                 sim.S.cash = 1e9; for (int k = 0; k < 100; k++) BuyCheapest(sim, 0);
@@ -1051,6 +1052,26 @@ static class Tests
         SweepSaveValidation.Validate(moved.S, moved.M);
     }
 
+    static void GateWaitFlow()
+    {
+        var s = new SweepSim(null, null, 4); s.PickMain(0);
+        if (s.S.gateWait != SweepSim.GateWaitN || s.GateUp) Fail("새 게임 관문 대기");
+        for (int i = 0; i < SweepSim.GateWaitN; i++)
+        {
+            s.StartRun(); if (s.GateJunk != null) Fail($"대기 {i + 1}판에 관문이 나옴");
+            EndRunNow(s); if (s.S.dead || s.S.gateRuns != SweepSim.GateRunsFirst) Fail($"대기 {i + 1}판에 기한이 줆");
+        }
+        if (!s.GateUp) Fail("대기 끝에 관문 등장 안 함");
+        s.StartRun(); var g = s.GateJunk; if (g == null) { Fail("4판째 관문 없음"); return; }
+        g.hp = (int)(g.max * 0.6); EndRunNow(s);
+        if (s.S.dead || s.S.gateRuns != SweepSim.GateRunsFirst - 1) Fail("보스 첫 판 뒤 기한");
+        s.StartRun(); g = s.GateJunk; if (g == null || Math.Abs(g.hp - g.max * 0.6) > g.max * 0.02 + 1) Fail("관문 체력이 다음 판에 안 이어짐");
+        EndRunNow(s); if (!s.S.dead) Fail("2판 안에 못 잡았는데 GAME OVER 아님");
+        var b = new SweepSim(null, null, 5); b.PickMain(0); b.S.gateWait = 0; b.StartRun();
+        if (!b.DebugBreakGate()) Fail("관문 파괴"); EndRunNow(b);
+        if (b.Frontier != 1 || b.S.gateWait != SweepSim.GateWaitN || b.S.gateRuns != SweepSim.GateRunsN || b.GateUp) Fail("다음 행성 대기 다시 3판");
+    }
+
     static void GateDeadline()
     {
         var a = new SweepSim(null, null, 1);
@@ -1065,9 +1086,9 @@ static class Tests
         deadline.StartRun(); if (!deadline.R.over) Fail("dead 출동 거절");
         int oldClone = deadline.M.clone; deadline.NextClone();
         if (deadline.M.clone != oldClone + 1 || deadline.M.tapes != 1 || deadline.M.lastFail != 0 || deadline.M.history.Count != 1) Fail("다음 복제 기록");
-        if (deadline.S.gateRuns != 6 || deadline.S.main != -1 || deadline.S.dead || deadline.S.runs != 0) Fail("다음 복제 초기 상태");
+        if (deadline.S.gateRuns != SweepSim.GateRunsFirst || deadline.S.main != -1 || deadline.S.dead || deadline.S.runs != 0) Fail("다음 복제 초기 상태");
         var gate = New(1); gate.StartRun(); if (gate.GateJunk == null || !gate.DebugBreakGate()) Fail("지구 관문 파괴");
-        EndRunNow(gate); if (gate.Frontier != 1 || gate.S.gateRuns != 5) Fail("관문 이후 기한");
+        EndRunNow(gate); if (gate.Frontier != 1 || gate.S.gateRuns != SweepSim.GateRunsN) Fail("관문 이후 기한");
         var bonus = New(1); bonus.M.bestZone = 3;
         if (Math.Abs(bonus.RecordBonus - .30) > 1e-9) Fail("기록 보너스 30% 시작");
         bonus.S.planets |= 1 << SweepSim.OrbitOrder[1];

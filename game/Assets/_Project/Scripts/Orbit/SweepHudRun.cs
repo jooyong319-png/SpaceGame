@@ -251,6 +251,7 @@ namespace SalvageRun.Orbit
             }
             else if (sim.M.endless)
                 Item(Loc.T("무한 궤도"), "<color=#d8ccff>" + sim.M.depth + Loc.T("층</color>  <color=#8a93a3>최고 ") + sim.M.bestDepth + Loc.T("층</color>"), label);   // 빚은 끝났다 — 청구서 대신 층
+            else if (sim.HasGate && !sim.GateUp) Item(Loc.T("관문 등장까지"), S.gateWait.ToString(), label);
             else Item(Loc.T("남은 출동"), sim.HasGate ? (S.gateRuns <= 1 ? "<color=#ff8a7a>" + S.gateRuns + "</color>" : S.gateRuns.ToString()) : "-", label);
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
@@ -269,7 +270,7 @@ namespace SalvageRun.Orbit
                     float ga = GateTagAlpha(gr) * (1f - 0.85f * game.ShieldFlashK);   // 🛡 11-27 맞은 변 반짝 동안 이름표를 옅게                                       // 11-10 사장님 「글 상자에 마우스가 가까이 가면 반투명하게」 — 조준점이 다가오면 밑의 잔해가 보이게
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f * ga); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f * ga), 1);
                     GUI.color = new Color(1, 1, 1, ga);
-                    string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color>", 11, gr.width - 16, label, 8), g2 = Loc.T("남은 출동") + " " + S.gateRuns;
+                    string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color>", 11, gr.width - 16, label, 8), g2 = GateCount();
                     Lbl(new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label);
                     Lbl(new Rect(gr.x + 8, gr.y + 20, gr.width - 16, 20), g2, label);
                     GUI.color = Color.white;

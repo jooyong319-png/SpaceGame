@@ -51,7 +51,7 @@ namespace SalvageRun.Orbit
             if (HasProgress)
             {
                 int min = Mathf.RoundToInt((float)sim.M.playSeconds / 60f);
-                string info = Loc.T("청소부 #") + sim.M.clone + " · " + Loc.T("남은 출동") + " " + sim.S.gateRuns + " · " + (min >= 60 ? min / 60 + Loc.T("시간 ") + min % 60 + Loc.T("분") : min + Loc.T("분"));
+                string info = Loc.T("청소부 #") + sim.M.clone + " · " + GateCount() + " · " + (min >= 60 ? min / 60 + Loc.T("시간 ") + min % 60 + Loc.T("분") : min + Loc.T("분"));
                 if (Btn(Loc.T("이어하기"), info, true)) LobbyContinue();
                 if (Btn(Loc.T("새로 시작"), Loc.T("처음부터 — 지금 회사와 기록 삭제"), false)) { wipeAsk = true; OrbitSfx.Play("tick", 0.7f); }
             }
