@@ -5,18 +5,82 @@ namespace SalvageRun.Orbit
 {
     public partial class SweepHud
     {
+        // 임시값: 폭발 0.7, 번쩍임 0.15, 잡음 1.4, 컬러바 2, 회수 2.5, 출근 2.2초.
+        const float CrashBoom = 0.7f, CrashFlash = 0.15f, CrashStatic = 1.4f;
+        const float CrashBars = 2f, CrashRecall = 2.5f, CrashHire = 2.2f;
+        int castPhase = -1, castClone, castZone;
+        float castAt;
+        bool castAdvanced;
+        public bool CastOn => castPhase >= 0;
+
+        public void OnGameOverCast()
+        {
+            castClone = sim.M.clone; castZone = sim.Frontier;
+            castAdvanced = false; castPhase = 0; castAt = Time.unscaledTime;
+            game.CastBoomFx();
+        }
+
+        void CastTick()
+        {
+            if (castPhase == -2) return;
+            if (castPhase < 0)
+            {
+                if (lobby || !sim.R.over) return;   // 로비 · 출동 중엔 시작 안 함
+                if (sim.S.dead) { castClone = sim.M.clone; castZone = sim.Frontier; castPhase = 4; castAt = Time.unscaledTime; castAdvanced = false; }
+                else if (sim.S.main < 0) { castPhase = 10; castAt = Time.unscaledTime; }
+                return;
+            }
+            float t = Time.unscaledTime - castAt;
+            float limit = castPhase == 0 ? CrashBoom : castPhase == 1 ? CrashFlash : castPhase == 2 ? CrashStatic : castPhase == 3 ? CrashBars : castPhase == 4 ? CrashRecall : castPhase == 5 || castPhase == 11 ? CrashHire : castPhase == 10 ? 1f : 0;
+            if (castPhase >= 12 || t < limit) return;   // 12 주포 고르기 · 13 확정 자막은 화면 쪽이 끝낸다
+            castAt = Time.unscaledTime;
+            if (castPhase == 4)
+            {
+                if (!castAdvanced) { sim.NextClone(); game.Save(); castAdvanced = true; }
+                castPhase = 5;
+            }
+            else if (castPhase == 5 || castPhase == 11) castPhase = 12;
+            else castPhase = castPhase == 10 ? 11 : castPhase + 1;
+        }
+
         void ClonePanel()
         {
-            var r = new Rect(vw / 2 - 230, 190, 460, 220);
-            GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.97f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Frame(r, SweepGame.Red, 2);
-            Lbl(new Rect(r.x, r.y + 20, r.width, 48), Loc.T("방송 사고"), title);
-            string planet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(sim.Frontier, 0, SweepSim.OrbitOrder.Length - 1)]].name;
-            Lbl(new Rect(r.x + 18, r.y + 88, r.width - 36, 30), "#" + sim.M.clone + " · " + planet + Loc.T("에서 송출 중단"), center);
-            if (Bt(new Rect(r.x + 80, r.yMax - 70, r.width - 160, 46), "#" + (sim.M.clone + 1) + " " + Loc.T("출근"), bigBtn))
+            float t = Time.unscaledTime - castAt;
+            if (castPhase != 0 && castPhase != 1) CastFill(new Color(0.02f, 0.025f, 0.04f, 0.96f));   // 폭발 단계는 판 화면이 보이게
+            if (castPhase == 0)
             {
-                sim.NextClone(); game.Save(); flow = 3; bayOpen = false;
+                if (reduceMotion || Mathf.FloorToInt(t * 8) % 2 == 0) Frame(new Rect(1, 1, vw - 2, RefH - 2), SweepGame.Red, 1);
+                LowerThird(Loc.T("방송 사고"), Loc.T("관문 충돌"), false, t);
             }
+            else if (castPhase == 1) { GUI.color = new Color(1, 1, 1, SweepGame.FlashMul > 0 ? 1 : 0.25f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white; }
+            else if (castPhase == 2)
+            {
+                Static(t);
+                CastBox(new Rect(22, 20, 128, 28), new Color(0.22f, 0.24f, 0.28f));
+                CastBox(new Rect(32, 29, 9, 9), new Color(0.75f, 0.77f, 0.8f));
+                Lbl(new Rect(48, 23, 96, 22), Loc.T("송출 중단"), label);
+            }
+            else if (castPhase == 3)
+            {
+                string planet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(castZone, 0, SweepSim.OrbitOrder.Length - 1)]].name;
+                ColorBars(Loc.T("잠시 후 다시 찾아뵙겠습니다"), "EP." + castClone + " · " + Loc.T("청소부") + " #" + castClone + " · " + planet + Loc.T("에서 송출 중단"));
+            }
+            else if (castPhase == 4)
+            {
+                Badge(castClone, Loc.T("회수"), SweepGame.Red, t, t > 1.9f);
+                if (t > 0.38f) Subtitle(Loc.T("윤 대리"), "#" + castClone + Loc.T(" 님 기록은 회수했습니다."));
+            }
+            else if (castPhase == 5 || castPhase == 11)
+            {
+                Badge(sim.M.clone, Loc.T("출근"), new Color(0.18f, 0.36f, 0.8f), t, false);
+                if (t > 0.38f) Subtitle(Loc.T("윤 대리"), "#" + sim.M.clone + Loc.T(" 님, 오늘부터 출근입니다."));
+            }
+            else if (castPhase == 10) ColorBars(Loc.T("방송 준비 중"), "");
+            else if (castPhase == 12) MainChoice();
         }
+
+        public void TestCastBoom() { OnGameOverCast(); }
+        public void TestCastPick() { castPhase = 11; castAt = Time.unscaledTime; castAdvanced = true; }
+        public void TestCastChoose(int i) { if (castPhase == 12 && castPick < 0) { castPick = i; castPickAt = Time.unscaledTime; } }   // 촬영용 — 주포 칩 누르기
     }
 }

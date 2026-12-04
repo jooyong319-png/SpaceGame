@@ -5,21 +5,59 @@ namespace SalvageRun.Orbit
 {
     public partial class SweepHud
     {
+        int castPick = -1;
+        float castPickAt;
+
         void MainChoice()
         {
-            var r = new Rect(vw / 2 - 260, 170, 520, 255);
-            GUI.color = new Color(0.03f, 0.05f, 0.08f, 0.98f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Frame(r, SweepGame.Amber, 2);
-            Lbl(new Rect(r.x, r.y + 16, r.width, 50), Loc.T("주포 하나 · 끝까지"), title);
+            float t = Time.unscaledTime - castPickAt;
+            CastFill(new Color(.025f, .035f, .055f));
+            var st = new GUIStyle(big) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+            Lbl(new Rect(vw / 2 - 430, 172, 860, 45), Loc.T("주포 하나. 이번 청소부는 끝까지 이걸로."), st);
             for (int i = 0; i < 3; i++)
             {
-                int pick = i;
-                string name = SweepSim.Ships[i].weapon;
-                if (Bt(new Rect(r.x + 60, r.y + 80 + i * 52, r.width - 120, 42), name, btnC) && sim.PickMain(pick))
+                var r = new Rect(vw / 2 - 330 + i * 230, 236, 200, 132);
+                bool chosen = castPick == i, locked = castPick >= 0 && !chosen;
+                CastBox(r, new Color(.06f, .075f, .11f, locked ? .4f : 1));
+                Frame(r, chosen || castPick < 0 && r.Contains(Event.current.mousePosition) ? CastGold : new Color(.23f, .27f, .35f), 1);
+                var name = new GUIStyle(big) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+                GUI.color = new Color(1, 1, 1, locked ? .35f : 1);
+                Lbl(new Rect(r.x + 5, r.y + 22, r.width - 10, 45), SweepSim.Ships[i].weapon, name);
+                GUI.color = Color.white;
+                if (locked) Lbl(new Rect(r.x, r.y + 86, r.width, 23), Loc.T("잠김"), center);
+                if (chosen && t >= .05f)
                 {
-                    sim.S.treeIntro = true; game.Save(); OrbitSfx.Play("buy", 0.8f);
+                    float k = reduceMotion ? 1 : Mathf.Lerp(2, 1, Mathf.Clamp01(t / .25f));
+                    var old = GUI.matrix;
+                    var sr = new Rect(r.x + r.width / 2 - 44, r.y + 78, 88, 34); Vector2 pv = old.MultiplyPoint3x4(sr.center);   // 회전 중심은 화면 좌표
+                    GUIUtility.RotateAroundPivot(-9, pv); GUIUtility.ScaleAroundPivot(new Vector2(k, k), pv);
+                    Frame(sr, CastGold, 2);
+                    var stamp = new GUIStyle(label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+                    stamp.normal.textColor = CastGold;
+                    Lbl(sr, Loc.T("확정"), stamp);
+                    GUI.matrix = old;
                 }
+                if (castPick < 0 && Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition))
+                { castPick = i; castPickAt = Time.unscaledTime; OrbitSfx.Play("buy", .8f); Event.current.Use(); }
             }
+            if (castPick < 0 || t < .8f) return;
+            if (sim.S.main < 0 && sim.PickMain(castPick)) { sim.S.treeIntro = true; game.Save(); }
+            castPhase = 13; castAt = Time.unscaledTime;
+        }
+
+        void PickConfirmed()
+        {
+            float t = Time.unscaledTime - castAt;
+            CastFill(new Color(.025f, .035f, .055f));
+            LowerThird(Loc.T("주포 확정"), SweepSim.Ships[sim.S.main].weapon, true, t);
+            Subtitle(Loc.T("고 영감"), Loc.T("좋아. 그걸로 끝까지 간다."));
+            if (sim.RecordBonus > 0 && t > 1.3f)
+            {
+                string planet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(sim.M.bestZone, 0, SweepSim.OrbitOrder.Length - 1)]].name;
+                LowerThird(Loc.T("지난 방송 기록"), planet + Loc.T("까지 수익 +") + Mathf.RoundToInt((float)(sim.RecordBonus * 100)) + "%", true, t - 1.3f);
+            }
+            if (t < (sim.RecordBonus > 0 ? 4.1f : 2.8f)) return;
+            castPhase = -2; castPick = -1; flow = 3; bayOpen = false;
         }
     }
 }

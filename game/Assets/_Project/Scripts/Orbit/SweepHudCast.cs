@@ -1,0 +1,86 @@
+using UnityEngine;
+using SalvageRun.Orbit.Sim;
+
+namespace SalvageRun.Orbit
+{
+    public partial class SweepHud
+    {
+        static readonly Color CastGold = new Color(0.95f, 0.76f, 0.31f);
+        static readonly Color[] CastBars = { new Color(.75f,.75f,.75f), new Color(.75f,.75f,0), new Color(0,.75f,.75f), new Color(0,.75f,0), new Color(.75f,0,.75f), new Color(.75f,0,0), new Color(0,0,.75f) };
+        void CastBox(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, white); GUI.color = Color.white; }
+        void CastFill(Color c) { CastBox(new Rect(0, 0, vw, RefH), c); }
+
+        void LowerThird(string kicker, string text, bool gold, float age)
+        {
+            Color c = gold ? CastGold : SweepGame.Red;
+            float dx = reduceMotion ? 0 : -Mathf.Lerp(65, 0, Mathf.Clamp01(age / .35f));
+            float x = ox + 28 + dx, y = 404;   // 자막 한 줄(494) 위
+            CastBox(new Rect(x, y, 115, 23), c);
+            var ink = new GUIStyle(label) { normal = { textColor = gold ? Color.black : Color.white }, fontSize = 12 };
+            Lbl(new Rect(x + 7, y + 2, 108, 20), kicker, ink);
+            CastBox(new Rect(x, y + 27, 440, 46), new Color(.035f, .045f, .07f, .96f));
+            CastBox(new Rect(x, y + 27, 3, 46), c);
+            var st = new GUIStyle(big) { fontSize = 23, fontStyle = FontStyle.Bold };
+            Lbl(new Rect(x + 14, y + 34, 420, 35), text, st);
+        }
+
+        void Subtitle(string who, string line)
+        {
+            var r = new Rect(vw / 2 - 355, 494, 710, 38);
+            CastBox(r, new Color(0, 0, 0, .72f));
+            var st = new GUIStyle(label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+            Lbl(r, "<color=#f2c14e>" + who + "</color>   " + line, st);
+        }
+
+        void Badge(int no, string stamp, Color color, float age, bool leaving)
+        {
+            float drop = reduceMotion ? 0 : Mathf.Lerp(-90, 0, Mathf.Clamp01(age / .4f));
+            float away = leaving && !reduceMotion ? Mathf.Clamp01((age - 1.9f) / .5f) * 240 : 0;
+            var r = new Rect(vw / 2 - 155 - away, 214 + drop, 310, 156);
+            CastBox(r, new Color(.91f, .89f, .83f)); Frame(r, Color.white, 1);
+            CastBox(new Rect(r.x + 14, r.y + 16, 84, 112), new Color(.6f, .64f, .7f));
+            Color silhouette = new Color(.32f, .36f, .43f);
+            CastBox(new Rect(r.x + 39, r.y + 38, 34, 34), silhouette);
+            CastBox(new Rect(r.x + 28, r.y + 77, 56, 48), silhouette);
+            var ink = new GUIStyle(label) { normal = { textColor = new Color(.12f,.12f,.12f) }, fontSize = 12 };
+            Lbl(new Rect(r.x + 109, r.y + 18, 193, 34), Loc.T("궤도 청소 주식회사 · 방송부"), ink);
+            var nm = new GUIStyle(ink) { fontSize = 28, fontStyle = FontStyle.Bold };
+            Lbl(new Rect(r.x + 109, r.y + 55, 180, 38), Loc.T("청소부"), nm);
+            Lbl(new Rect(r.x + 109, r.y + 105, 170, 25), "NO. " + no.ToString("000"), ink);
+            if (age < .4f) return;
+            float size = reduceMotion ? 1 : Mathf.Lerp(2.2f, 1, Mathf.Clamp01((age - .4f) / .25f));
+            var sr = new Rect(r.x + 196, r.y + 104, 92, 38);
+            var old = GUI.matrix;
+            Vector2 pv = old.MultiplyPoint3x4(sr.center);   // 회전 중심은 화면 좌표 (HUD 배율)
+            GUIUtility.RotateAroundPivot(-10, pv);
+            GUIUtility.ScaleAroundPivot(new Vector2(size, size), pv);
+            Frame(sr, color, 2);
+            var ss = new GUIStyle(label) { normal = { textColor = color }, fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            Lbl(sr, stamp, ss);
+            GUI.matrix = old;
+        }
+
+        void ColorBars(string text, string sub)
+        {
+            CastFill(new Color(.02f, .025f, .04f));
+            var r = new Rect(vw / 2 - 195, 183, 390, 116);
+            for (int i = 0; i < 7; i++) CastBox(new Rect(r.x + i * r.width / 7, r.y, r.width / 7 + .5f, r.height), CastBars[i]);
+            var st = new GUIStyle(big) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+            Lbl(new Rect(vw / 2 - 370, 319, 740, 36), text, st);
+            Lbl(new Rect(vw / 2 - 400, 361, 800, 25), sub, center);
+        }
+
+        void Static(float t)
+        {
+            int seed = Mathf.FloorToInt(t * 16) * 7919;
+            for (int y = 0; y < 36; y++)
+                for (int x = 0; x < 64; x++)
+                {
+                    uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1274126177); h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16;
+                    float c = .08f + (h & 255) / 255f * .62f;
+                    CastBox(new Rect(x * vw / 64, y * RefH / 36, vw / 64 + 1, RefH / 36 + 1), new Color(c, c, c));
+                }
+            for (int y = 0; y < RefH; y += 8) CastBox(new Rect(0, y, vw, 2), new Color(0, 0, 0, .35f));
+        }
+    }
+}

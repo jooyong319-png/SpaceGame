@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool ModalUp => settingsOpen || newsOpen || buyAsk >= 0 || wipeAsk || dlgId != null || OpeningOn;
+        public bool ModalUp => settingsOpen || newsOpen || buyAsk >= 0 || wipeAsk || dlgId != null || OpeningOn || CastOn;
         public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || sim.R.over || sim.M.won || bayOpen);
 
         // 결산
@@ -99,6 +99,8 @@ namespace SalvageRun.Orbit
         void Update()
         {
             if (sim == null) return;
+            CastTick();
+            if (CastOn) return;
             if (game != null && game.LoadNote != null && !lobby) { Guide(game.LoadNote); game.LoadNote = null; }   // 💾 저장을 되살렸으면 알린다 (09-29)
             double a = sim.S.cash;
             shown = a < shown ? a : shown + (a - shown) * (1 - Mathf.Exp(-Time.deltaTime * 7f));
@@ -149,6 +151,12 @@ namespace SalvageRun.Orbit
             else { scale = Screen.height / RefH; vw = Screen.width / scale; oy = 0; }
             ox = Mathf.Max(0, (vw - 960) / 2);
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, oy * scale, 0), Quaternion.identity, new Vector3(scale, scale, 1));
+            if (CastOn)
+            {
+                if (Event.current.type == EventType.Repaint || castPhase == 12 || castPhase == 13)
+                { if (castPhase == 13) PickConfirmed(); else ClonePanel(); }
+                return;
+            }
             if (OpeningOn) { Opening(); return; }
             var ev = Event.current; var inputType = ev.type;
             bool maskTopModal = (settingsOpen || wipeAsk) && (ev.isMouse || ev.isKey || inputType == EventType.ScrollWheel);
@@ -194,7 +202,6 @@ namespace SalvageRun.Orbit
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
             DlgDraw();                                                         // 💬 맨 위
             Opening();
-            if (sim.S.dead && sim.R.over) ClonePanel();
         }
 
         SweepRun cardRun; bool cardOk; float cardFlash;

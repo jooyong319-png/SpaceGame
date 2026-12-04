@@ -1822,3 +1822,21 @@ yoon|남은 출동 안에 부수면 다음 행성 항로가 열려. 치다 보�
 궤도 청소 완료	Orbit cleared
 지난 청소부들	Previous sweepers
 오르트 구름 — 단단한 얼음 혜성 떼 · 혜성 머리 주의	Oort cloud · tough ice comets · watch their heads
+ · 첫 방송	 · First Broadcast
+
+궤도 청소 주식회사 · 방송부	Orbit Sweep Co. · Broadcast Dept.
+청소부	Sweeper
+관문 충돌	Gate Collision
+송출 중단	Off Air
+잠시 후 다시 찾아뵙겠습니다	We'll be right back
+회수	RECALLED
+ 님 기록은 회수했습니다.	 — your records have been recovered.
+ 님, 오늘부터 출근입니다.	, you start today.
+방송 준비 중	Preparing broadcast
+주포 하나. 이번 청소부는 끝까지 이걸로.	One main gun. This sweeper keeps it to the end.
+확정	LOCKED
+주포 확정	Main gun locked
+좋아. 그걸로 끝까지 간다.	Good. We ride that to the end.
+지난 방송 기록	Last broadcast record
+까지 수익 +	 · income +
+<size=10><color=#7fcfe0>의뢰 없음</color></size>	<size=10><color=#7fcfe0>No contract</color></size>

@@ -306,13 +306,22 @@ namespace SalvageRun.Orbit
                     case SwEv.Warn: hud.Banner(e.text, e.k, 2.2f); OrbitSfx.Play("warn", 0.8f); break;
                     case SwEv.EventGo: hud.Banner(e.text, -1, 1.6f); hud.SawEvent(e.k); hud.ActGo((int)e.v); break;   // 🎬 10-10 사건 그림 (셔틀 · 화물선 · 예인선)
                     case SwEv.RunEnd: Save(); hud.OnRunEnd(); PlayLog(); break;
-                    case SwEv.GameOver: hud.Banner(Loc.T("방송 사고"), -2, 3f); Save(); break;
+                    case SwEv.GameOver: Save(); hud.OnGameOverCast(); break;
                     case SwEv.Record: hud.Banner(Loc.T("새 기록"), 1, 3f); Save(); break;
                     case SwEv.Act: hud.ShowAct((int)e.v, e.text); flash = Mathf.Max(flash, 0.8f); shake = Mathf.Max(shake, 0.25f); OrbitSfx.Play("ending", 1f); OrbitSfx.Play("launch", 0.8f); Save(); break;
                     case SwEv.News: hud.OnNews(e.text, e.k == 1); break;
                     case SwEv.Won: OrbitSfx.Play("ending", 1f); Save(); hud.OnWon(); break;
                 }
             }
+        }
+
+        public void CastBoomFx()
+        {
+            var at = PxToWorld(480, 175);
+            PlayVfx(VBlast, at, 7f, 58, 0, 0);
+            Burst(at, new Color(1f, .48f, .31f), 180, 16f); Burst(at, Color.white, 60, 10f);
+            shake = Mathf.Max(shake, .35f);
+            OrbitSfx.Play("blast", 1f);
         }
 
         // ⚡ 지그재그 번개 — a→b 를 여러 마디로 (빔 둘레를 감거나 튄다). 하얀 심지 + 색 테두리
