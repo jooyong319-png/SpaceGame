@@ -5,10 +5,10 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public const double NovaLife = 6, NovaBaseCd = 12, NovaBaseEatR = 120, NovaBaseRingR = 90;   // 임시값
-        public double NovaCd => Math.Max(3, NovaBaseCd - 1.5 * Lv("n_rate"));
-        public double NovaEatR => NovaBaseEatR * (1 + 0.2 * Lv("n_feed")) * RadK;
-        public double NovaRingR(int eaten) => (NovaBaseRingR + 3 * eaten) * (1 + 0.15 * Lv("n_blast")) * RadK * (Lv("x_hyper") > 0 ? 2 : 1);   // 임시값
-        public double NovaDamageK(int eaten) => (4 + 0.6 * eaten) * (1 + 0.15 * Lv("n_blast")) * (Lv("f_heavy") > 0 ? 2 : 1) * (Lv("x_hyper") > 0 ? 2 : 1);   // 임시값
+        public double NovaCd => Math.Max(3, NovaBaseCd - 1.5 * EffectLevel("n_rate"));
+        public double NovaEatR => NovaBaseEatR * (1 + 0.2 * EffectLevel("n_feed")) * RadK;
+        public double NovaRingR(int eaten) => (NovaBaseRingR + 3 * eaten) * (1 + 0.15 * EffectLevel("n_blast")) * RadK * (Lv("x_hyper") > 0 ? 2 : 1);   // 임시값
+        public double NovaDamageK(int eaten) => (4 + 0.6 * eaten) * (1 + 0.15 * EffectLevel("n_blast")) * (Lv("f_heavy") > 0 ? 2 : 1) * (Lv("x_hyper") > 0 ? 2 : 1);   // 임시값
 
         void NovaTick(double dt)
         {

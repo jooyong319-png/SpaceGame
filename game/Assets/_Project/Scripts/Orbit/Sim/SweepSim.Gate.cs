@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -17,17 +17,12 @@ namespace SalvageRun.Orbit.Sim
         public string GateName => HasGate ? GateNames[Frontier] : "";
         public string NextName => HasGate ? Orbits[OrbitOrder[Frontier + 1]].name : "";
         public int GateMax { get { S.gateMax = GateHp[Math.Min(Frontier, GateHp.Length - 1)]; return (int)Math.Round(S.gateMax); } }   // 첫 관문은 옛 저장에 큰 값이 남아 있어도 새 값으로 줄인다
-        public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * Lv("c_double") + Part("dbl")) * (Lv("c_twin") > 0 ? 2 : 1);   // 임시값
+        public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * EffectLevel("c_double") + Part("dbl")) * (Lv("c_twin") > 0 ? 2 : 1);   // 임시값
         /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 주포 세 방 · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
         public int GateLines { get { if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 — 줄 하나 = 주포 세 방
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
         public double GateLeft { get { var g = GateJunk; return g != null ? Math.Max(0, (double)g.hp / Math.Max(1, g.max)) : S.gateFrac; } }
-        public bool CapLocked(int i)
-        {
-            var n = Nodes[i]; if (n.id.StartsWith("p_") || M.endless) return false;
-            int next = NextTile(i);
-            return next <= Tiles(i) && ZoneOpen < TileZone(i, next);
-        }
+        public bool CapLocked(int i) => false;
         void SpawnGate()
         {
             if (!GateUp || R.clean || S.orbit != OrbitOrder[Frontier]) return;
@@ -46,7 +41,7 @@ namespace SalvageRun.Orbit.Sim
         public void DebugRelease() { if (R != null && R.holding) Release(); }                 // 시험용 — 블랙홀 바로 터뜨리기
         public void DebugFireW(int w, double ax, double ay) { Emit(SwEv.Proc, ax, ay - 26, w, 0); FireAt(w, ax, ay); }                // 시험용 — 보조 무기 한 번 (11-27 궤도 포격 · 화면 검사)   // 시험용 — 조준점에 주 무기 한 발 (c64a2d03 작살선)
         public bool DebugBreakGate() { var g = GateJunk; if (g == null) return false; g.hp = 0; Kill(g, 0, 1); return true; }   // 시험용
-        public int GateDamage(Junk d, int damage) => Math.Max(1, RoundP(damage * (1 + 0.10 * (Lv("h_gate1") + Lv("h_gate2") + Lv("h_gate3") + Lv("h_gate4"))) * (Lv("f_execute") > 0 && d.hp * 5 <= d.max ? 3 : 1)));   // 임시값
+        public int GateDamage(Junk d, int damage) => Math.Max(1, RoundP(damage * (1 + 0.1333333333 * Lv("h_gate1")) * (Lv("f_execute") > 0 && d.hp * 5 <= d.max ? 3 : 1)));   // 임시값
         void GateHit(Junk d)
         {   // 칠 때마다 가끔 비싼 파편이 떨어진다 — 관문을 치는 판도 손해만은 아니게
             Emit(SwEv.GateFx, d.x, d.y, 0, 1);                                     // ✨ 11-27 V3 풀린 관문 맞음 (화면이 간격을 둔다)

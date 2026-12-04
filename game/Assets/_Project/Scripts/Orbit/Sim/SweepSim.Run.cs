@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit.Sim
             r.max = r.fuel = clean ? 45 : FuelMax + S.nFuel;
             r.consDmg = S.nDmg; r.consVal = S.nVal; S.nFuel = S.nDmg = S.nVal = 0;   // 🧃 가게 소모품 — 이번 판
             r.maxShots = clean ? 6 : Bombs; r.shots = 0;   // 블랙홀은 스킬 — 한 칸 들고 나가서 시간 따라 찬다
-            int nfuel = clean ? 0 : Lv("c_find");
+            int nfuel = clean ? 0 : EffectLevel("c_find");
             for (int i = 0; i < nfuel; i++) r.pods.Add(new Pod { kind = 0, t = 5 + i * 5 });
             R = r; TraitStart();
             var o = Orbits[S.orbit];
@@ -129,7 +129,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var o = Orbits[S.orbit];
             double[] w = (double[])o.mix.Clone();
-            w[Vault] *= (1 + 0.5 * Lv("e_vault")) * (1 + Part("vault"));
+            w[Vault] *= (1 + 0.5 * EffectLevel("e_vault")) * (1 + Part("vault"));
             w[Fuel] = 0;                                                  // 🔴 연료는 궤도에 안 떠 있다 — 지구에서 보급한다
             if (!R.clean && S.runs < 2) w[Vault] = 0;                     // 금고는 청구서 1 뒤
             if (!R.clean && S.runs < 3 && S.orbit == 0) w[Tank] = 0;      // 폭발 탱크는 폭탄이 온 뒤
@@ -160,7 +160,7 @@ namespace SalvageRun.Orbit.Sim
             if (rr < 0) { double u = Rnd(); if (o.gap > 0) u = u < 0.5 ? u * (1 - o.gap) : 0.5 * (1 - o.gap) + o.gap + (u - 0.5) * (1 - o.gap); rr = o.bi + u * (Bo - o.bi); }   // 토성 — 가운데 틈을 비운다                  // 띠 안 아무 곳에서 서서히 나타난다 (가장자리에서만 들어오면 바깥에 쏠린다)
             Att at = att ?? Att.None;
             if (att == null && Lv("q_gold") > 0 && IsHost(k) && Rnd() < 0.012) at = Att.Gold;
-            if (att == null && at == Att.None && IsHost(k) && Rnd() < (R.clean ? 0.35 : o.att * (1 + 0.4 * Lv("e_att")) * (1 + Part("att")))) at = PickAtt();
+            if (att == null && at == Att.None && IsHost(k) && Rnd() < (R.clean ? 0.35 : o.att * (1 + 0.4 * EffectLevel("e_att")) * (1 + Part("att")))) at = PickAtt();
             int hp = (int)Math.Round(Types[k].hp * (k == Fuel || k == Tank ? 1 : HpMul)) + (at == Att.Ice ? 2 : 0);   // 청구서를 갚을수록 단단해진다
             var d = new Junk { id = ++R.idc, k = k, sp = PickSpecies(k), hp = hp, max = hp, att = at, a = a, rr = rr, ws = ws > 0 ? ws : Rnd(0.92, 1.08), rot = Rnd(0, 6), vr = Rnd(-1, 1) };
             Place(d);

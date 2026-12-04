@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit.Sim
 
         // 🌀 진공 청소기 — 청소선에서 부채꼴로 빨아들인다 (작은 것 떼에 강함 · 큰 것은 못 삼킨다)
         // 🌀 청소기 — 조준점에 소용돌이 원. 원 안의 것이 가운데로 빨려 들며 부서진다, 가운데 닿으면 흡수 (09-24 사장님 「원 영역 그리고 그 부분이 흡수되게」)
-        int We(string w) => Lv("w_" + w + (w == "chain" || w == "frz" || w == "clus" ? "_u" : "_e"));   // 압축한 보조 무기의 특화 수치는 강화 칸에 흡수
+        int We(string w) => Lv("w_" + w + "_u");   // 임시값
         public double VacR => (46 + 0.8 * ClawR) * (Lv("w_vac_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("vac"));
         void Vac()
         {
@@ -95,7 +95,7 @@ namespace SalvageRun.Orbit.Sim
         // 서리 원 폭발 — 보조 냉동 무기
         public static double FrostK = 0.42, FrostHold = 1.0;   // 임시값
         public double FrzMul => 2;
-        public double FrostR => awkRad * (44 + 6 * Lv("c_rad") + 8 * Lv("w_frz_u")) * (1 + Part("rad")) * (Lv("w_frz_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("frz"));
+        public double FrostR => awkRad * (44 + 6 * EffectLevel("c_rad") + 8 * Lv("w_frz_u")) * (1 + Part("rad")) * (Lv("w_frz_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("frz"));
         void FrostShot()
         {
             var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostHold + (Lv("w_frz_u") >= 1 ? 0.5 : 0) + 0.25 * We("frz") + 0.25 * Lv("w_frz_u");   // 🔫 급속 냉각
@@ -115,11 +115,11 @@ namespace SalvageRun.Orbit.Sim
 
         // 낙하 후 여러 파편으로 갈라지는 보조 분열탄
         public static double ClusK = 0.8, ClusFragK = 0.5;   // 임시값
-        public int ClusN => 4 + Lv("c_rad") / 3 + 2 * Lv("w_clus_u") + We("clus");
+        public int ClusN => 4 + EffectLevel("c_rad") / 3 + 2 * Lv("w_clus_u") + We("clus");
         void ClusShot()
         {
             var r = R; int u = Lv("w_clus_u"); bool awk = Lv("w_clus_a") > 0; double xk = awkPow;   // ✨ 각성 한 방은 늦게 터지는 포탄에도
-            double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * Lv("c_rad")) * (1 + Part("rad"));
+            double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * EffectLevel("c_rad")) * (1 + Part("rad"));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk, wid = 6, awake = awakening });
             int n = ClusN;
@@ -251,8 +251,8 @@ namespace SalvageRun.Orbit.Sim
             r.next = Gap * over * Rate(0) / ((1 + SpinMax * SpinFrac) * (Lv("x_barrage") > 0 ? 1.4 : 1));   // 임시값
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
             Fire(0); Procs(); MainShotAfter();                                   // ✨ 배 전용 각성
-            if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); }
-            if (Lv("c_twin") > 0) { Fire(0); Procs(); if (Rnd() < 0.1 * Lv("c_double") + Part("dbl")) { Fire(0); Procs(); } }   // 임시값
+            if (Rnd() < 0.1 * EffectLevel("c_double") + Part("dbl")) { Fire(0); Procs(); }
+            if (Lv("c_twin") > 0) { Fire(0); Procs(); if (Rnd() < 0.1 * EffectLevel("c_double") + Part("dbl")) { Fire(0); Procs(); } }   // 임시값
         }
         // 👆 수동 사격 — 누를 때마다 조준점에 한 방 더 (위력 ×1.5 · 0.2초 간격). 무기 발동 · 전탄 게이지도 굴러간다 (09-24 사장님 37번 「클릭에 요소」)
         public void PressFire() { var r = R; if (r == null || r.over) return; r.presses++; r.tapCombo = r.t - r.lastPress <= 0.3 ? Math.Min(10, r.tapCombo + 1) : 0; r.lastPress = r.t; if (r.t - r.lastShot >= 0.12) r.next = 0; }   // 👆 누르는 순간 바로 쏜다 (너무 빠른 연타는 0.12초로 막음)
@@ -423,9 +423,9 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>🚀 작살선 — 10-18 사장님 「욘두 화살처럼」 (c64a2d03 · 11-27 gear-era-1124 에서 가져옴): 커서 바로 아래 잔해부터 맞히고, 가까운 다음 잔해로 꺾여 이어 튄다. 튈 때마다 피해가 줄고 · 다 튀면 배로 돌아온다 (예전 09-26 은 조준 방향 한 줄 관통)</summary>
         public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 1, HarpoonPerPlanet = 1;   // 11-10 45280154 범위 단계당 튀는 수 2 → 1 · 임시값
-        public double HarpoonHop => (HarpoonHopBase + 15 * Lv("c_rad")) * (1 + Part("rad")) * RadK;   // 다음 표적까지 튀는 반경 · 🗺 맵 배율
+        public double HarpoonHop => (HarpoonHopBase + 15 * EffectLevel("c_rad")) * (1 + Part("rad")) * RadK;   // 다음 표적까지 튀는 반경 · 🗺 맵 배율
         public double HarpoonGrab => HarpoonHop;                                // 조준점에서 첫 표적을 찾는 반경 (+ 잔해 크기) — 찾아가는 화살이라 튀는 반경과 같게
-        public int HarpoonN => Lv("g_har_b") + 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * Lv("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」) · 관문에 닿아도 세지 않는다
+        public int HarpoonN => Lv("g_har_b") + 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * EffectLevel("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」) · 관문에 닿아도 세지 않는다
         public double HarpoonPower => Pow * (1 + 0.20 * Lv("g_har_p"));   // 임시값
         public static double HarpoonDecay = 0.86, HarpoonFirst = 1.6;           // 튈 때마다 남는 피해 · 첫 방 배수 (10-18 「첫 1방이 매우 강해야」 2.5 → 11-10 1.8 → 11-15 6d271f87 「작살은 좀 너프」 1.6 · 0.86) · 임시값
         public readonly List<double> HarpoonPath = new List<double>();          // 그림용 — 배 · 맞힌 자리들 (x, y 차례로). 쏠 때마다 새로
@@ -491,9 +491,9 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>보조 전격 구체: 날아가며 번개를 내고 도착 후 폭발한다.</summary>
         public const double OrbSpeed = 520, OrbHover = 0.5, ZapEvery = 0.15, ZapK = 0.2, BurstK = 1.0;   // 임시값
-        public double ZapR => (70 + 10 * Lv("c_rad")) * (1 + Part("rad"));
-        public int ZapN => 2 + Lv("c_rad") / 3 + Lv("w_chain_u");   // 🔫 잔류 전하
-        public double BurstR => (55 + 8 * Lv("c_rad")) * (1 + Part("rad"));
+        public double ZapR => (70 + 10 * EffectLevel("c_rad")) * (1 + Part("rad"));
+        public int ZapN => 2 + EffectLevel("c_rad") / 3 + Lv("w_chain_u");   // 🔫 잔류 전하
+        public double BurstR => (55 + 8 * EffectLevel("c_rad")) * (1 + Part("rad"));
         void Tesla()
         {
             var r = R;
@@ -504,8 +504,8 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
         public const double MissileGap = 0.25, MissileK = 0.8, MissileSpeed = 620;
-        public double LockR => (140 + 10 * Lv("c_rad")) * (1 + Part("rad"));
-        public int MissileN => Lv("g_mis_n") + 1 + Lv("c_rad") / 3 + (Ship == MissileShip ? FLv('a') + Lv("x_mis_load") : 0);   // 임시값
+        public double LockR => (140 + 10 * EffectLevel("c_rad")) * (1 + Part("rad"));
+        public int MissileN => Lv("g_mis_n") + 1 + EffectLevel("c_rad") / 3 + (Ship == MissileShip ? FLv('a') + Lv("x_mis_load") : 0);   // 임시값
         Junk LockOn(double x, double y, double rad)
         {
             var c = new List<(double dd, Junk d)>();
@@ -825,7 +825,7 @@ namespace SalvageRun.Orbit.Sim
             var c = CurContract;
             if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }
             if (c != null && ContractProgress(r) >= c.Value.target) { r.contractOk = true; r.bonus = Math.Ceiling(r.Earned * (0.25 + 0.1 * Lv("e_quest"))); S.cash += r.bonus; }
-            if (Lv("e_save") > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * 0.02 * Lv("e_save"))) * (Lv("x_compound") > 0 ? 2 : 1); S.cash += r.interest; }   // 임시값
+            if (EffectLevel("e_save") > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * 0.02 * EffectLevel("e_save"))) * (Lv("x_compound") > 0 ? 2 : 1); S.cash += r.interest; }   // 임시값
             S.lastClaw = r.earnClaw; S.lastDrone = r.earnDrone; S.lastBlast = r.earnBlast; S.runEarn.Add(r.earnClaw + r.earnDrone + r.earnBlast); if (S.runEarn.Count > 6) S.runEarn.RemoveAt(0); S.lastBroke = r.broke; S.lastChain = r.chainBest;
             S.lastContract = r.contractText == null ? 0 : r.contractOk ? 1 : 2;
             if (!R.clean && R.Earned > 0) S.runAvg = S.runAvg <= 0 ? R.Earned : S.runAvg * 0.6 + R.Earned * 0.4;   // 💰 가게 값 기준
