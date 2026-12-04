@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit.Sim
             M = s != null && s.version < 35 ? new SweepMeta() : m ?? new SweepMeta();
             if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
-            S.version = 38;
+            S.version = 39;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)

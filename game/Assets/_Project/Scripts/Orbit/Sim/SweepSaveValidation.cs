@@ -15,7 +15,8 @@ namespace SalvageRun.Orbit.Sim
             if (state.version == 35 && state.lv.Length != 130) throw new FormatException("Invalid version 35 upgrade count");
             if (state.version == 36 && state.lv.Length != 145) throw new FormatException("Invalid version 36 upgrade count");
             if (state.version == 37 && state.lv.Length != 166) throw new FormatException("Invalid version 37 upgrade count");
-            if (state.version == 38 && state.lv.Length != SweepSim.NodeCount) throw new FormatException("Invalid current upgrade count");
+            if (state.version == 38 && state.lv.Length != 190) throw new FormatException("Invalid version 38 upgrade count");
+            if (state.version == 39 && state.lv.Length != SweepSim.NodeCount) throw new FormatException("Invalid current upgrade count");
             if (!Nonnegative(state.cash) || !Nonnegative(state.startedAt)) throw new FormatException("Invalid company balance");
             if (!Nonnegative(state.gateMax) || state.gateRuns < 0) throw new FormatException("Invalid gate progress");
             if (state.orbit < 0 || state.orbit >= SweepSim.Orbits.Length) throw new FormatException("Invalid saved progress");

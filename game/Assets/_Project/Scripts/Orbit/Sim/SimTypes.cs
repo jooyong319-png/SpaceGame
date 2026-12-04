@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit.Sim
         public int id, k, hp, max, sp = -1;                                   // sp = 종 (모습 · 등급) — SweepSim.Spc
         public Att att;
         public double a, rr, ws, x, y, vx, vy, capT, fade, hit, rot, vr, tr, frz;   // frz = 얼어 있는 시간 (냉동 빔)
-        public bool free, dead, convoy, mainHit;
+        public bool free, dead, convoy, mainHit, resonating; public double beamHitAt = -9, laserHitAt = -9;   // 임시값
         public Junk link1, link2;
         public int sig, grp; public double sigCd;                               // 🪐 행성 특성 (SweepTraits.cs) — 특성 번호 · 무리 · 광석 흘리기 간격
     }
@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 38;
+        public int version = 39;
         public int gateRuns = 6, main = -1; public bool dead;
         public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
@@ -99,7 +99,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse }
 
     public struct SwEvent
     {

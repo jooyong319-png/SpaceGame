@@ -18,6 +18,9 @@ namespace SalvageRun.Orbit
         public string WhyNot(int i)
         {
             var n = SweepSim.Nodes[i]; var st = sim.State(i); int z = SweepSim.Zone[i];
+            if (st == NodeSt.Locked && sim.ForkLocked(i)) return Loc.T("이번 번호 동안 잠김");
+            if (st == NodeSt.Locked && !sim.CrossReady(i)) return Loc.T("조건") + " · " + sim.CrossNeed(i);
+            if (st == NodeSt.Locked && !sim.FinishReady(i)) return Loc.T("같은 쪽 칸 전부 구매 시 오픈");
             if (st == NodeSt.Locked && n.id.StartsWith("p_")) return sim.HasGate ? ("🛰 " + sim.GateName + Loc.T(" 관문을 부수면")) : Loc.T("항로 먼저");
             if (st == NodeSt.Locked && sim.CapLocked(i)) return Loc.T("행성 한도 — ") + sim.GateName + Loc.T(" 부수면 한 칸 더");
             if (st == NodeSt.Locked && SweepSim.Ring4(n.id) && sim.Lv("p_jup") <= 0) return Loc.T("목성 항로 먼저");

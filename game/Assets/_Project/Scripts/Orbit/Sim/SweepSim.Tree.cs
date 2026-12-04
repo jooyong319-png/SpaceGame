@@ -28,6 +28,30 @@ namespace SalvageRun.Orbit.Sim
         public int ForkOf(int i) { if (i < 0 || i >= NodeCount) return -1; for (int f = 0; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0) return f; return -1; }
         public int SideOf(int i) { int f = ForkOf(i); if (f < 0) return -1; return Array.IndexOf(ForkIds[f][0], Nodes[i].id) >= 0 ? 0 : 1; }
         public int ForkChosen(int fork) { if (fork < 0 || fork >= ForkIds.Length) return -1; for (int side = 0; side < 2; side++) foreach (var id in ForkIds[fork][side]) if (Lv(id) > 0) return side; return -1; }
+        public bool CrossReady(int i)
+        {
+            if (i < 0 || i >= NodeCount) return true;
+            switch (Nodes[i].id)
+            {
+                case "x_mis_load": return ForkChosen(0) == 0 && Ship == MissileShip;
+                case "x_har_crit": return ForkChosen(0) == 1 && Ship == HarpoonShip;
+                case "x_eclipse": return ForkChosen(3) == 1 && ForkChosen(2) == 0;   // 성단 + 흡입 (갈림 2 = 블랙홀)
+                case "x_resonance": return Ship == 0 && Lv("w_laser") > 0;
+                default: return true;
+            }
+        }
+        public string CrossNeed(int i)
+        {
+            if (i < 0 || i >= NodeCount) return "";
+            switch (Nodes[i].id)
+            {
+                case "x_mis_load": return Loc.T("속사 + 미사일 주포");
+                case "x_har_crit": return Loc.T("강타 + 작살 주포");
+                case "x_eclipse": return Loc.T("성단 + 흡입");
+                case "x_resonance": return Loc.T("빔 주포 + 보조 레이저");
+                default: return "";
+            }
+        }
         public bool ForkLocked(int i) { int f = ForkOf(i); return f >= 0 && S.lv[i] == 0 && ForkChosen(f) >= 0 && ForkChosen(f) != SideOf(i); }
         public static bool IsFinish(string id) => FinishIds.Contains(id);   // ★ 가지 완성 칸
         public bool FinishReady(int i) { if (!FinishIds.Contains(Nodes[i].id)) return true; int f = ForkOf(i), side = SideOf(i); foreach (var id in ForkIds[f][side]) { int j = NodeIx[id]; if (j != i && S.lv[j] < Nodes[j].max) return false; } return true; }
@@ -160,6 +184,7 @@ namespace SalvageRun.Orbit.Sim
             if (OtherShipNode(i)) return NodeSt.Hidden;                          // 🔫 다른 배의 전용 칸 — 안 보이고 못 산다 (산 단계는 그대로)
             if (!BranchOpen(n.branch)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
+            if (!CrossReady(i)) return NodeSt.Locked;
             if (ForkLocked(i) || !FinishReady(i)) return NodeSt.Locked;
             if (Ring4(n.id) && Lv("p_jup") <= 0) return NodeSt.Locked;           // ✦ 외행성 면허 = 목성 항로
             if (Zone[i] > ZoneOpen) return NodeSt.Locked;                          // 🪐 그 행성 항로를 사야 열린다

@@ -331,7 +331,7 @@ namespace SalvageRun.Orbit.Sim
                 if (dx * dx + dy * dy > rr * rr) continue;
                 int dmg = (int)per + (Rnd() < per - (int)per ? 1 : 0);
                 if (dmg <= 0) continue;
-                any = true; pierce = awk; Hit(d, dmg, 0, true); pierce = false;
+                any = true; if (Lv("x_resonance") > 0 && Ship == 0) { d.laserHitAt = r.t; if (r.t - d.beamHitAt <= 1) d.resonating = true; } pierce = awk; Hit(d, dmg, 0, true); pierce = false;   // 임시값
                 if (Lv("w_laser_b") > 0) { var target = BNearest(d.x, d.y, d); if (target != null && (target.x - d.x) * (target.x - d.x) + (target.y - d.y) * (target.y - d.y) <= 160 * 160) { BEvent(1, d.x, d.y, target.x, target.y, BPower("laser")); Emit(SwEv.Beam, d.x, d.y, 0, 0, null, target.x, target.y); Hit(target, Math.Max(1, RoundP(dmg * 0.6 * BPower("laser"))), 0, false); } }   // 임시값
             }
             Emit(SwEv.Laser, sx, sy, rad, (crit ? 1 : 0) + (awk ? 2 : 0) + 64, null, cx, cy);
@@ -356,7 +356,7 @@ namespace SalvageRun.Orbit.Sim
                     if (dd < lim * lim && dd < bd) { bd = dd; best = d; }
                 }
                 bool c1 = best != null && Rnd() < Crit;
-                if (best != null) { int damage = Math.Max(1, RoundP(Pow * (c1 ? CritX : 1))); Hit(best, damage, 0, true); BeamPierce(best, damage); OnHit(1); }
+                if (best != null) { int damage = Math.Max(1, RoundP(Pow * (c1 ? CritX : 1))); BeamResonate(best); Hit(best, damage, 0, true); BeamPierce(best, damage); OnHit(1); }
                 Emit(SwEv.Strike, r.ax, r.ay, PickR, best != null ? 1 : 0);
                 ScheduleBeamEcho(r.ax, r.ay, PickR, Pow);
                 if (c1) Emit(SwEv.Crit, r.ax, r.ay - 20);
@@ -370,7 +370,7 @@ namespace SalvageRun.Orbit.Sim
                 if (d.dead) continue;
                 double dx = d.x - r.ax, dy = d.y - r.ay;
                 if (dx * dx + dy * dy > (R0 + JR(d)) * (R0 + JR(d))) continue;
-                hit = true; Hit(d, dmg, 0, true); BeamPierce(d, dmg);
+                hit = true; BeamResonate(d); Hit(d, dmg, 0, true); BeamPierce(d, dmg);
             }
             Emit(SwEv.Strike, r.ax, r.ay, R0, hit ? 1 : 0);
             ScheduleBeamEcho(r.ax, r.ay, R0, dmg);
@@ -388,6 +388,12 @@ namespace SalvageRun.Orbit.Sim
                 if (dist < best) { best = dist; next = d; }
             }
             if (next != null) Hit(next, damage, 0, false);
+        }
+        void BeamResonate(Junk d)
+        {
+            if (Lv("x_resonance") <= 0 || Ship != 0) return;
+            d.beamHitAt = R.t;
+            if (R.t - d.laserHitAt <= 1) d.resonating = true;   // 임시값
         }
         void ScheduleBeamEcho(double x, double y, double radius, double damage)
         {
@@ -455,13 +461,14 @@ namespace SalvageRun.Orbit.Sim
             bool crit = Rnd() < Crit;
             double hop = HarpoonHop, dec = 1 - (1 - HarpoonDecay) * Math.Max(0, 1 - 0.25 * FLv('b')); int keep = FLv('a');   // 🔫 반동 회수 · 강철 관통 (a4a9fe48)
             int n = 0;                                                          // 관문은 세지 않는다 (예전 한 줄 관통과 같게)
-            while (cur != null && hits.Count < HarpoonN + 2)
+            int maxHops = HarpoonN + (crit && Lv("x_har_crit") > 0 ? 1 : 0);   // 임시값
+            while (cur != null && hits.Count < maxHops + 2)
             {
                 bool gate = cur.sig == GateSig, ice = cur.frz > 0;              // 🔗 11-09 27e60021 맞물림 — 언 잔해는 꺾이는 기점: 튀는 수 · 감쇠를 안 씀
                 Hit(cur, Math.Max(1, RoundP(HarpoonPower * (hits.Count == 0 ? HarpoonFirst : gate ? 1 : Math.Pow(dec, Math.Max(0, n - keep))) * (crit ? CritX : 1))), 0, true);   // 🎯 첫 방은 세게 · 튈수록 약하게 · 🛰 관문은 늘 제 위력
                 hits.Add(cur); HarpoonPath.Add(cur.x); HarpoonPath.Add(cur.y);
                 if (!gate && !ice) n++;
-                if (n >= HarpoonN) break;
+                if (n >= maxHops) break;
                 Junk nx = null; double ns = 0;
                 foreach (var d in r.junk)
                 {
@@ -498,7 +505,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
         public const double MissileGap = 0.25, MissileK = 0.8, MissileSpeed = 620;
         public double LockR => (140 + 10 * Lv("c_rad")) * (1 + Part("rad"));
-        public int MissileN => Lv("g_mis_n") + 1 + Lv("c_rad") / 3 + (Ship == MissileShip ? FLv('a') : 0);   // 🔫 분산 유도
+        public int MissileN => Lv("g_mis_n") + 1 + Lv("c_rad") / 3 + (Ship == MissileShip ? FLv('a') + Lv("x_mis_load") : 0);   // 임시값
         Junk LockOn(double x, double y, double rad)
         {
             var c = new List<(double dd, Junk d)>();
@@ -611,6 +618,7 @@ namespace SalvageRun.Orbit.Sim
             if (src == 0 && dmgCat <= 0 && d.sig != GateSig && !d.mainHit) { d.mainHit = true; if (Lv("c_first") > 0) dmg *= 2; }   // 임시값
             int rawDmg = dmg;
             if (!awakening && !sideAwakeDamage) dmg = SideDamage(dmg, dmgCat, Rnd());
+            if (d.resonating && Lv("x_resonance") > 0) dmg = Math.Max(1, RoundP(dmg * 1.5));   // 임시값
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
             if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);                        // 언 것은 두 배
             if (src == 0 && R != null && Ship >= 1 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)

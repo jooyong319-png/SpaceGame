@@ -2160,3 +2160,18 @@ anc|조종실 오른쪽 위 모니터를 누르면 *지난 방송 소식*을 볼
 떨어지기 전 큰 잔해를 한 번 따라감	Before impact, the strike follows large debris once
 B 효과 +20% (단계마다)	B effect +20% per level
 발동 확률 ×2 · 위력 ×2	Proc chance ×2; power ×2
+
+교차: 미사일 장전	Cross: Missile Reload
+미사일 한 발 더	One extra missile
+교차: 작살 치명	Cross: Harpoon Critical
+작살 치명타는 한 번 더 튐	Critical harpoons bounce once more
+교차: 일식	Cross: Eclipse
+별이 블랙홀 안에 들어가면 그 자리에서 충돌파	A star entering a black hole erupts at that position
+교차: 광선 공명	Cross: Beam Resonance
+빔과 보조 레이저가 1초 안에 같은 잔해를 맞히면 그 잔해 피해 ×1.5	Debris hit by the beam and auxiliary laser within 1 second takes ×1.5 damage
+속사 + 미사일 주포	Rapid Fire + Missile main gun
+강타 + 작살 주포	Heavy Strike + Harpoon main gun
+성단 + 흡입	Star Cluster + Suction
+빔 주포 + 보조 레이저	Beam main gun + auxiliary laser
+같은 쪽 칸 전부 구매 시 오픈	Buy every node on this side to unlock
+조건	Needs

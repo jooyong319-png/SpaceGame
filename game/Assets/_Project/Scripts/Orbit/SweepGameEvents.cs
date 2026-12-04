@@ -272,6 +272,14 @@ namespace SalvageRun.Orbit
                         else if (wk == 7) Burst(at, new Color(0.75f, 0.88f, 1f), 6, 2f);                                                   // 반사 궤도 — 꺾이는 자리 (줄은 Rail 사건)
                         break;
                     }
+                    case SwEv.Eclipse:   // 2-E 교차: 일식 — 별이 블랙홀에 닿아 충돌파
+                    {
+                        float rr = (float)e.v / PxPerUnit;
+                        Burst(at, new Color(1f, 0.93f, 0.6f), 14, 3.2f); Burst(at, new Color(0.75f, 0.55f, 1f), 10, 2.4f);
+                        for (int q = 0; q < 16; q++) { var dir = (Vector3)(Random.insideUnitCircle.normalized); Add(pixel, at, 0.08f, q % 2 == 0 ? new Color(1f, 0.9f, 0.55f) : new Color(0.8f, 0.6f, 1f), 0, 0.4f).v = dir * rr / 0.4f; }
+                        shake = Mathf.Max(shake, 0.25f); flash = Mathf.Max(flash, 0.15f); OrbitSfx.Play("blast", 0.9f, 0.05f);
+                        break;
+                    }
                     case SwEv.Rail:
                     {
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);

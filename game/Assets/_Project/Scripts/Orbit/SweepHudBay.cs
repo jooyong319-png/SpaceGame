@@ -674,8 +674,9 @@ namespace SalvageRun.Orbit
                 GUI.color = owned || paid ? new Color(1f, 0.96f, 0.86f) : next ? (lockedTile ? new Color(0.3f, 0.36f, 0.44f) : new Color(0.74f, 0.8f, 0.88f)) : new Color(0.16f, 0.22f, 0.3f);
                 float isz = sz * 0.62f;
                 int planetI = isRoot ? -1 : System.Array.IndexOf(SweepSim.PlanetNode, n.id);
-                bool finishHid = !isRoot && !paid && SweepSim.IsFinish(n.id) && !sim.FinishReady(t.stat);   // ★ 가지를 다 사기 전엔 ?
-                if (!isRoot && SweepSim.IsFinish(n.id))
+                bool crossNode = !isRoot && sim.CrossNeed(t.stat) != "";   // 2-E 새 교차 칸 (갈림 쪽 + 주포 조건)
+                bool finishHid = !isRoot && !paid && (SweepSim.IsFinish(n.id) && !sim.FinishReady(t.stat) || crossNode && !sim.CrossReady(t.stat));   // ★ 가지를 다 사기 전 · 교차 조건 전엔 ?
+                if (!isRoot && (SweepSim.IsFinish(n.id) || crossNode))
                 {
                     bool ready = !finishHid;
                     if (finishSeen.TryGetValue(k, out bool was) && !was && ready) { finishRevealT[k] = Time.unscaledTime; if (tilePanel.TryGetValue(k, out int rp)) finishPanelT[rp] = Time.unscaledTime; OrbitSfx.Play("ending", 0.6f, 0.02f, 0f); }
@@ -980,6 +981,7 @@ namespace SalvageRun.Orbit
             if (vis == 3 && inf) foot = "<color=#ffdf95>∞ " + sim.S.lv[t.stat] + Loc.T("번 구매 · 반복 구매 가능</color>");   // 누적 칸 — 다음 가격은 단추에
             else if (vis == 3) foot = Loc.T("<color=#6fcf97>보유 중</color>");
             else if (ns == NodeSt.Locked && sim.ForkLocked(t.stat)) { int ff = sim.ForkOf(t.stat); foot = "<color=#ff8a7a>「" + SweepSim.ForkSideNames[ff, sim.ForkChosen(ff)] + Loc.T("」 선택 · 이번 번호 동안 잠김") + "</color>"; }
+            else if (ns == NodeSt.Locked && !sim.CrossReady(t.stat)) foot = "<color=#ff8fb1>" + Loc.T("조건") + " · " + sim.CrossNeed(t.stat) + "</color>";
             else if (ns == NodeSt.Locked && !sim.FinishReady(t.stat)) foot = "<color=#ffdf95>「" + SweepSim.ForkSideNames[sim.ForkOf(t.stat), sim.SideOf(t.stat)] + Loc.T("」 칸 전부 구매 시 오픈") + "</color>";
             else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
             else if (ns == NodeSt.Locked && sim.CapLocked(t.stat)) foot = "<color=#ffb36b>" + SweepSim.ZoneName[SweepSim.TileZone(t.stat, nextTile)] + Loc.T(" 진입 시 오픈") + "</color>";
