@@ -135,6 +135,19 @@ namespace SalvageRun.Orbit
             return System.Array.IndexOf(TreeBoxTheme, theme);   // 목록에 없는 새 칸 = 그 테마 첫 상자
         }
 
+        /// <summary>상자에 열린 칸(산 칸 · 살 수 있는 칸 · 돈만 모자란 칸)이 하나라도 있나 — 갈림에서 막 잠긴 쪽은 끊김 연출 동안만 남긴다</summary>
+        bool BoxOpen(List<int> items, int[] st, string key)
+        {
+            foreach (int k in items)
+            {
+                int s = gtiles[k].stat; if (s < 0) return true;
+                if (st[k] == 3 || sim.S.lv[s] > 0) return true;
+                if (st[k] == 2) { var ns = sim.State(s); if (ns == NodeSt.Can || ns == NodeSt.Poor) return true; }
+            }
+            if (PanelFork(key, out int f, out _) && f < forkCutAt.Length) { float ce = Time.unscaledTime - forkCutAt[f]; if (ce >= 0 && ce < 1.2f) return true; }   // 임시값
+            return false;
+        }
+
         const float TreeK = 2.4f;   // 12-03 회로판 트리 크기 (임시값 · 1080p 에서 칩 약 52px)
         void ArrangeTree(int[] st)
         {
@@ -149,6 +162,7 @@ namespace SalvageRun.Orbit
                 var items = new List<int>();
                 for (int k = 1; k < gtiles.Count; k++) if (boxOf[k] == bi) items.Add(k);
                 if (items.Count == 0) continue;
+                if (!BoxOpen(items, st, TreeBoxKeys[bi])) { foreach (int k in items) st[k] = 0; continue; }   // 12-05 사장님 「아무 스킬도 안 열려 있으면 노출하지 말자」 — 살 수 있거나 산 칸이 없는 상자는 통째로 숨김
                 var kids = new Dictionary<int, List<int>>();
                 var roots = new List<int>();
                 foreach (int k in items) { kids[k] = new List<int>(); gtiles[k].vpar = -1; }
