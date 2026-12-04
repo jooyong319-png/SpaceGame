@@ -21,13 +21,14 @@ namespace SalvageRun.Orbit.Sim
     public class NewsItem { public string id, kind, head, body; public int run, company; public bool read; }
 
     [Serializable]
-    public class PastCompany { public int company, reached, runs; public double minutes; public bool won; }
+    public class PastCompany { public int company, reached, runs, broke, chain; public double minutes, earned; public bool won; }
 
     [Serializable]
     public class SweepState
     {
         public int version = 35;
         public int gateRuns = 6, main = -1; public bool dead;
+        public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();

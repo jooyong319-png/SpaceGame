@@ -153,7 +153,7 @@ namespace SalvageRun.Orbit
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, oy * scale, 0), Quaternion.identity, new Vector3(scale, scale, 1));
             if (CastOn)
             {
-                if (Event.current.type == EventType.Repaint || castPhase == 12 || castPhase == 13)
+                if (Event.current.type == EventType.Repaint || castPhase == 6 || castPhase == 12 || castPhase == 13)
                 { if (castPhase == 13) PickConfirmed(); else ClonePanel(); }
                 return;
             }

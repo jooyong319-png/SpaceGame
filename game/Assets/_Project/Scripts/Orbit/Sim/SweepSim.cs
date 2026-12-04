@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit.Sim
         public bool PickMain(int i) { if (S.main >= 0 || i < 0 || i >= Ships.Length) return false; S.main = i; return true; }
         public void NextClone()
         {
-            M.history.Add(new PastCompany { company = M.clone, reached = Frontier, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60 });
+            M.history.Add(new PastCompany { company = M.clone, reached = Frontier, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, broke = S.brokeAll, chain = S.chainAll, earned = S.earnedAll });
             M.lastFail = Frontier; M.tapes++; M.clone++;
             S = new SweepState { startedAt = M.playSeconds, layout = 2 };
             Preview();

@@ -25,21 +25,21 @@ namespace SalvageRun.Orbit
             if (castPhase < 0)
             {
                 if (lobby || !sim.R.over) return;   // 로비 · 출동 중엔 시작 안 함
-                if (sim.S.dead) { castClone = sim.M.clone; castZone = sim.Frontier; castPhase = 4; castAt = Time.unscaledTime; castAdvanced = false; }
+                if (sim.S.dead) { castClone = sim.M.clone; castZone = sim.Frontier; castPhase = 6; castAt = Time.unscaledTime; castAdvanced = false; }   // 껐다 켜거나 로비에서 돌아오면 결산부터
                 else if (sim.S.main < 0) { castPhase = 10; castAt = Time.unscaledTime; }
                 return;
             }
             float t = Time.unscaledTime - castAt;
             float limit = castPhase == 0 ? CrashBoom : castPhase == 1 ? CrashFlash : castPhase == 2 ? CrashStatic : castPhase == 3 ? CrashBars : castPhase == 4 ? CloneQueueLen + CloneBodyLen : castPhase == 11 ? CloneBodyLen : castPhase == 10 ? 1f : 0;
             if (castPhase == 4 && !castAdvanced && t >= CloneQueueLen) { sim.NextClone(); game.Save(); castAdvanced = true; }   // 대기열이 밀린 순간 다음 번호
-            if (castPhase >= 12 || t < limit) return;   // 12 주포 고르기 · 13 확정 자막은 화면 쪽이 끝낸다
+            if (castPhase >= 12 || castPhase == 6 || t < limit) return;   // 6 결산은 단추로 넘어간다   // 12 주포 고르기 · 13 확정 자막은 화면 쪽이 끝낸다
             castAt = Time.unscaledTime;
             if (castPhase == 4 || castPhase == 11)
             {
                 if (!castAdvanced) { sim.NextClone(); game.Save(); castAdvanced = true; }
                 castPhase = 12;
             }
-            else castPhase = castPhase == 10 ? 11 : castPhase + 1;
+            else castPhase = castPhase == 10 ? 11 : castPhase == 3 ? 6 : castPhase + 1;   // 컬러바 → 결산
         }
 
         void ClonePanel()
@@ -75,6 +75,7 @@ namespace SalvageRun.Orbit
                 string planet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(castZone, 0, SweepSim.OrbitOrder.Length - 1)]].name;
                 ColorBars(Loc.T("잠시 후 다시 찾아뵙겠습니다"), "EP." + castClone + " · " + Loc.T("청소부") + " #" + castClone + " · " + planet + Loc.T("에서 송출 중단"));
             }
+            else if (castPhase == 6) RecapPanel(t);
             else if (castPhase == 4) CloneScene(t, true, castClone + 1);
             else if (castPhase == 11) CloneScene(t, false, sim.M.clone);
             else if (castPhase == 10) ColorBars(Loc.T("방송 준비 중"), "");

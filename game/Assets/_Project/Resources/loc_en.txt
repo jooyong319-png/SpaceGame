@@ -1844,3 +1844,20 @@ yoon|남은 출동 안에 부수면 다음 행성 항로가 열려. 치다 보�
 복제 중	Cloning
 기록 이식	Memory transfer
 대기	Standby
+방송 종료	OFF AIR
+결산	Recap
+방송 	On air 
+ 앞에서 송출이 끊겼다.	 — the signal cut out here.
+관문 체력 	Gate hull 
+% 남음	% left
+도달 행성	Reached
+부순 관문	Gates broken
+치운 잔해	Debris cleared
+번 돈	Money earned
+최고 연쇄	Best chain
+다음 번호에 남는 것	Carried to the next clone
+기록 이식 · 수익 +30%	Memory transfer · income +30%
+원본 영상 +1	Raw footage +1
+기록 이식 · 지구	Memory transfer · Earth
+로비로	To lobby
+복제 시작	Start cloning

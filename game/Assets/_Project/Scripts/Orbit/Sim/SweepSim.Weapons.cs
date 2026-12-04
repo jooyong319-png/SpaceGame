@@ -728,6 +728,7 @@ namespace SalvageRun.Orbit.Sim
             DroneHomeBlast();
             ChainPay();                                                         // 판이 끝나도 남은 연쇄 보너스는 준다
             r.over = true; M.totalRuns++;
+            S.earnedAll += r.Earned; S.brokeAll += r.broke; S.chainAll = Math.Max(S.chainAll, r.chainBest);   // 📺 결산
             if (r.clean)
             {
                 M.won = true; M.cleanReady = false; M.legend++;                   // ★ 전설 경력
