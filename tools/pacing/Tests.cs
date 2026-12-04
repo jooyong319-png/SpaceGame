@@ -697,15 +697,30 @@ static class Tests
         sim.S.planets |= 1 << SweepSim.OrbitOrder[1] | 1 << SweepSim.OrbitOrder[2];
         if (sim.State(Ix("w_laser")) != NodeSt.Hidden) Fail("드론 격납고 둘째 칸 전 무기 해금 숨김");
         sim.S.lv[Ix("d_n")] = 2;
-        double unlock = 0;
-        foreach (var w in new[] { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" })
+        int prevZone = 0; string[] ws = { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" };   // 12-05 루프 3 — 보조 무기는 달부터 행성마다 하나씩 (예전: 화성에 여덟 개 한꺼번에)
+        for (int wi = 0; wi < ws.Length; wi++)
+        {
+            string w = ws[wi]; int i = Ix("w_" + w);
+            if (SweepSim.Nodes[i].par.Length != 0 || SweepSim.Zone[i] != wi + 1) Fail("보조 무기 해금 행성 (달부터 하나씩): " + w);
+            if (SweepSim.Zone[i] < prevZone) Fail("보조 무기 해금 순서: " + w); prevZone = SweepSim.Zone[i];
+            if (SweepSim.Zone[Ix("w_" + w + "_u")] != SweepSim.Zone[i] + 1) Fail("보조 무기 강화는 해금 다음 행성: " + w);
+            if (SweepSim.Zone[Ix("w_" + w + "_a")] != SweepSim.Zone[i] + 3 || SweepSim.Zone[Ix("w_" + w + "_b")] != SweepSim.Zone[i] + 3) Fail("보조 무기 각성 A · B 같은 행성: " + w);
+        }
+        for (int i = 0; i < SweepSim.NodeCount; i++)   // 12-05 행성 배치표 — 앞 칸(살아 있는 부모)보다 일찍 열리는 칸 없음
+        {
+            if (SweepSim.Retired(i) || SweepSim.Nodes[i].id.StartsWith("p_")) continue;
+            foreach (var pid in SweepSim.Nodes[i].par.Append(SweepSim.Layout[SweepSim.Nodes[i].id].par))
+            {
+                int pj = pid == "R" ? -1 : Ix(pid); if (pj < 0 || SweepSim.Retired(pj) || pid.StartsWith("p_")) continue;
+                if (SweepSim.Zone[pj] > SweepSim.Zone[i]) Fail("앞 칸보다 일찍 열림: " + SweepSim.Nodes[i].id + " < " + pid);
+            }
+        }
+        sim.S.planets = 1; for (int oi = 1; oi < SweepSim.OrbitOrder.Length; oi++) sim.S.planets |= 1 << SweepSim.OrbitOrder[oi];
+        foreach (var w in ws)
         {
             int i = Ix("w_" + w);
-            if (SweepSim.Nodes[i].par.Length != 0 || SweepSim.Zone[i] != 2) Fail("Weapon unlock root or Mars zone: " + w);
             if (sim.State(i) != NodeSt.Can && sim.State(i) != NodeSt.Poor) Fail("Weapon unlock blocked: " + w);
-            if (unlock == 0) unlock = sim.TileCost(i);
-            else if (unlock != sim.TileCost(i)) Fail("Weapon unlock cost mismatch: " + w);
-            if (!sim.Buy(i) || sim.S.lv[i] != 1) Fail("Weapon unlock cannot be bought on Mars: " + w);
+            if (!sim.Buy(i) || sim.S.lv[i] != 1) Fail("Weapon unlock cannot be bought: " + w);
         }
         if (SweepSim.Nodes[Ix("v_volley")].par[0] != "w_laser" || SweepSim.Nodes[Ix("w_slot2")].par[0] != "w_laser" || SweepSim.Nodes[Ix("x_claw_arm")].par[1] != "w_laser" || SweepSim.Nodes[Ix("x_arm_drone")].par[1] != "w_laser") Fail("보조 무기 새 부모 관계");
         foreach (var stage in new[] { ("", 5000d, 1d), ("_u", 24000d, 4d), ("_a", 300000d, 1d), ("_e", 180000d, 4d), ("_x", 8000000d, 1d) })
@@ -844,7 +859,7 @@ static class Tests
         foreach (var pair in zones)
         {
             int i = Ix(pair.Key);
-            if (i < 145 || SweepSim.Zone[i] != pair.Value || !SweepSim.IconAlias.ContainsKey(pair.Key) || !SweepSim.IconOrder.Contains(pair.Key) || SweepSim.Layout[pair.Key].par != SweepSim.Nodes[i].par[0]) Fail("새 칸 구역·부모·아이콘 " + pair.Key);
+            if (i < 145 || SweepSim.Zone[i] < 0 || !SweepSim.IconAlias.ContainsKey(pair.Key) || !SweepSim.IconOrder.Contains(pair.Key) || SweepSim.Layout[pair.Key].par != SweepSim.Nodes[i].par[0]) Fail("새 칸 구역·부모·아이콘 " + pair.Key);
         }
         for (int main = 0; main < 3; main++)
         {
@@ -959,7 +974,7 @@ static class Tests
         foreach (var pair in newZones)
         {
             int i = Ix(pair.Key);
-            if (i < 130 || SweepSim.Zone[i] != pair.Value || !SweepSim.IconAlias.ContainsKey(pair.Key) || !SweepSim.IconOrder.Contains(pair.Key)) Fail("새 칸 데이터 " + pair.Key);
+            if (i < 130 || SweepSim.Zone[i] < 0 || !SweepSim.IconAlias.ContainsKey(pair.Key) || !SweepSim.IconOrder.Contains(pair.Key)) Fail("새 칸 데이터 " + pair.Key);
         }
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {

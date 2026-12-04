@@ -180,6 +180,8 @@ namespace SalvageRun.Orbit.Sim
             ["d_pair"] = 6, ["b_pf"] = 5, ["q_gold"] = 7, ["n_twin"] = 10,
             ["x_horde"] = 10, ["x_elite"] = 10, ["x_collapse"] = 11, ["x_hyper"] = 11, ["x_compound"] = 10
         };   // 임시값
+        // 🪐 12-05 트리 루프 3 · Claude 가 직접 짠 행성 배치 — 갈림 두 쪽은 같은 행성 · 보조 무기는 달부터 행성마다 하나(강화 다음 · 각성 그다음) · ★ 는 목성 뒤 상자마다 흩어서 · 행성마다 새 칸 5~12 (임시값)
+        static readonly Dictionary<string, int> ZonePlan = new Dictionary<string, int> { { "c_pow", 0 }, { "c_rad", 0 }, { "c_fuel", 0 }, { "d_n", 0 }, { "b_n", 0 }, { "e_val", 0 }, { "o_wide", 0 }, { "c_spin", 1 }, { "c_first", 1 }, { "d_spd", 1 }, { "c_find", 1 }, { "n_seed", 1 }, { "w_laser", 1 }, { "h_gate1", 1 }, { "d_pair", 2 }, { "d_king", 2 }, { "d_mag", 2 }, { "d_reach", 2 }, { "e_vault", 2 }, { "e_save", 2 }, { "n_rate", 2 }, { "w_laser_u", 2 }, { "w_chain", 2 }, { "b_pr", 3 }, { "b_br", 3 }, { "b_cap", 3 }, { "c_over", 3 }, { "c_crit", 3 }, { "c_twin", 3 }, { "g_echo", 3 }, { "w_chain_u", 3 }, { "w_vac", 3 }, { "n_feed", 4 }, { "n_twin", 4 }, { "b_pf", 4 }, { "b_after", 4 }, { "e_att", 4 }, { "e_used", 4 }, { "w_laser_a", 4 }, { "w_laser_b", 4 }, { "w_vac_u", 4 }, { "w_mine", 4 }, { "c_double", 5 }, { "d_grade", 5 }, { "n_blast", 5 }, { "e_shop", 5 }, { "x_mis_load", 5 }, { "v_volley", 5 }, { "w_chain_a", 5 }, { "w_chain_b", 5 }, { "w_mine_u", 5 }, { "w_frz", 5 }, { "f_chainload", 6 }, { "f_execute", 6 }, { "f_swarm", 6 }, { "d_sig", 6 }, { "b_pack", 6 }, { "b_chain", 6 }, { "e_tip", 6 }, { "f_comet", 6 }, { "w_vac_a", 6 }, { "w_vac_b", 6 }, { "w_frz_u", 6 }, { "w_clus", 6 }, { "f_spot", 7 }, { "q_sling", 7 }, { "q_meteor", 7 }, { "e_brink", 7 }, { "d_fix", 7 }, { "c_magnet", 7 }, { "x_har_crit", 7 }, { "x_resonance", 7 }, { "w_mine_a", 7 }, { "w_mine_b", 7 }, { "w_clus_u", 7 }, { "w_rail", 7 }, { "f_heavy", 8 }, { "d_home", 8 }, { "g_pierce", 8 }, { "q_gold", 8 }, { "x_drone_bh", 8 }, { "w_frz_a", 8 }, { "w_frz_b", 8 }, { "w_rail_u", 8 }, { "w_orb", 8 }, { "x_horde", 9 }, { "x_elite", 9 }, { "x_cash", 9 }, { "x_route_claw", 9 }, { "x_arm_drone", 9 }, { "q_rock", 9 }, { "w_clus_a", 9 }, { "w_clus_b", 9 }, { "w_orb_u", 9 }, { "x_compound", 9 }, { "x_barrage", 10 }, { "m_bh", 10 }, { "x_smite", 10 }, { "o_mega", 10 }, { "x_claw_arm", 10 }, { "x_eclipse", 10 }, { "g_curtain", 10 }, { "w_rail_a", 10 }, { "w_rail_b", 10 }, { "x_collapse", 10 }, { "x_hyper", 11 }, { "x_cluster", 11 }, { "w_orb_a", 11 }, { "w_orb_b", 11 } };
         public static int[] Zone
         {
             get
@@ -190,6 +192,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     if (z[i] > 0) return z[i] - 1;
                     var n = Nodes[i]; int v;
+                    if (ZonePlan.TryGetValue(n.id, out int zp)) { z[i] = zp + 1; return zp; }   // 배치표가 우선
                     int pi = Array.IndexOf(PlanetNode, n.id);
                     if (pi > 0) v = Math.Max(0, Array.IndexOf(OrbitOrder, pi) - 1);
                     else
