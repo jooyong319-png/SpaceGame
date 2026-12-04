@@ -2101,3 +2101,4 @@ anc|조종실 오른쪽 위 모니터를 누르면 *지난 방송 소식*을 볼
 둘 중 하나	Pick one of two
 」 선택 · 이번 번호 동안 잠김	」 chosen · locked for this clone
 」 칸 전부 구매 시 오픈	」: buy every node to unlock
+여기서 송출 중단	Signal lost here

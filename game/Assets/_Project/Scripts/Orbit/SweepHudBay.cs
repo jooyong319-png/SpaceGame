@@ -98,6 +98,9 @@ namespace SalvageRun.Orbit
         static bool PanelFork(string key, out int fork, out int side) { fork = side = -1; if (key == null || key.Length != 4 || !key.StartsWith("fk")) return false; fork = key[2] - '0'; side = key[3] == 'a' ? 0 : 1; return true; }
         float[] forkCutAt = { -9, -9, -9, -9, -9 };
         readonly List<(Rect, Color)> cutSparks = new List<(Rect, Color)>();
+        readonly Dictionary<int, bool> finishSeen = new Dictionary<int, bool>();   // ★ 완성 칸 열림 — 바뀌는 순간만 연출
+        readonly Dictionary<int, float> finishRevealT = new Dictionary<int, float>(), finishPanelT = new Dictionary<int, float>();
+        const float RevealLen = 0.7f, RunLen = 1.2f;   // 임시값
         public void OnForkChosen(int fork, int side) { if (fork >= 0 && fork < forkCutAt.Length) forkCutAt[fork] = Time.unscaledTime; OrbitSfx.Play("clank", 0.6f, 0.05f, 0f); }   // ✂ 반대쪽 회로선이 빨갛게 끊긴다
         bool PanelLocked(int panel, out int fork, out int side) { fork = side = -1; if (panel < 0 || panel >= treePanelKeys.Count || !PanelFork(treePanelKeys[panel], out fork, out side)) return false; int ch = sim.ForkChosen(fork); return ch >= 0 && ch != side; }
         static readonly Dictionary<string, string> TreeBoxOf = MakeTreeBoxOf();
@@ -671,7 +674,24 @@ namespace SalvageRun.Orbit
                 float isz = sz * 0.62f;
                 int planetI = isRoot ? -1 : System.Array.IndexOf(SweepSim.PlanetNode, n.id);
                 bool finishHid = !isRoot && !paid && SweepSim.IsFinish(n.id) && !sim.FinishReady(t.stat);   // ★ 가지를 다 사기 전엔 ?
-                if (sil || finishHid) { GUI.color = finishHid ? new Color(0.95f, 0.77f, 0.35f, lockedTile && sim.ForkLocked(t.stat) ? 0.35f : 0.8f) : new Color(0.42f, 0.48f, 0.56f); Lbl(new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz), "<size=" + Mathf.RoundToInt(sz * 0.5f) + "><b>?</b></size>", center); }   // 12-04 사장님 「다음다음 칸도 보이게 · 아이콘은 ?」
+                if (!isRoot && SweepSim.IsFinish(n.id))
+                {
+                    bool ready = !finishHid;
+                    if (finishSeen.TryGetValue(k, out bool was) && !was && ready) { finishRevealT[k] = Time.unscaledTime; if (tilePanel.TryGetValue(k, out int rp)) finishPanelT[rp] = Time.unscaledTime; OrbitSfx.Play("ending", 0.6f, 0.02f, 0f); }
+                    finishSeen[k] = ready;
+                }
+                float rv = finishRevealT.TryGetValue(k, out float rv0) ? Time.unscaledTime - rv0 : 9;
+                if (rv < RevealLen && !reduceMotion)   // 「?」가 뒤집히며 아이콘 · 꺾쇠가 퍼짐
+                {
+                    float u = rv / RevealLen;
+                    if (u < 0.5f) finishHid = true;   // 앞 절반은 ? 가 줄어들고 뒤 절반은 아이콘이 커진다
+                    float spread = (4 + 20 * u) * zz;
+                    Brackets(new Rect(r.x - spread, r.y - spread, r.width + spread * 2, r.height + spread * 2), new Color(1f, 0.88f, 0.5f, 1 - u), 10 * zz, Mathf.Max(2, 2 * zz));
+                    GUI.color = new Color(1f, 0.95f, 0.75f, 0.5f * (1 - u)); GUI.DrawTexture(r, white);
+                    GUI.color = owned || paid ? new Color(1f, 0.96f, 0.86f) : new Color(0.74f, 0.8f, 0.88f);
+                    isz *= Mathf.Abs(Mathf.Cos(u * Mathf.PI));
+                }
+                if (sil || finishHid) { GUI.color = finishHid ? new Color(0.95f, 0.77f, 0.35f, lockedTile && sim.ForkLocked(t.stat) ? 0.35f : 0.8f) : new Color(0.42f, 0.48f, 0.56f); Lbl(new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz), "<size=" + Mathf.Max(1, Mathf.RoundToInt(sz * 0.5f * (rv < RevealLen ? isz / (sz * 0.62f) : 1))) + "><b>?</b></size>", center); }   // 12-04 사장님 「다음다음 칸도 보이게 · 아이콘은 ?」
                 else if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.S.weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
@@ -720,6 +740,19 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.04f, 0.07f, 0.12f, 1); GUI.DrawTexture(tr, white);
                 Frame(tr, lockBox ? new Color(0.62f, 0.22f, 0.19f) : new Color(0.62f, 0.5f, 0.27f), 1);
                 GUI.color = Color.white; Lbl(new Rect(tr.x + 6, tr.y, tw, th), txt, ts);
+            }
+            foreach (var (fr, fp) in forkBoxes)   // ★ 완성 칸이 열린 상자 — 테를 금빛 조각이 한 바퀴
+            {
+                if (!finishPanelT.TryGetValue(fp, out float pt0)) continue;
+                float pe = Time.unscaledTime - pt0; if (pe > RunLen || reduceMotion) continue;
+                float per = 2 * (fr.width + fr.height), head = per * pe / RunLen, px = Mathf.Max(3, 4 * zz);
+                for (int tl = 0; tl < 14; tl++)
+                {
+                    float d = head - tl * px * 1.4f; if (d < 0) break;
+                    Vector2 q = d < fr.width ? new Vector2(fr.x + d, fr.y) : d < fr.width + fr.height ? new Vector2(fr.xMax, fr.y + d - fr.width) : d < 2 * fr.width + fr.height ? new Vector2(fr.xMax - (d - fr.width - fr.height), fr.yMax) : new Vector2(fr.x, fr.yMax - (d - 2 * fr.width - fr.height));
+                    GUI.color = new Color(1f, 0.9f, 0.55f, (1 - tl / 14f) * Mathf.Clamp01((RunLen - pe) / 0.2f));
+                    GUI.DrawTexture(new Rect(Mathf.Round(q.x - px / 2), Mathf.Round(q.y - px / 2), px, px), white);
+                }
             }
             foreach (var (sr, sc) in cutSparks) { GUI.color = sc; GUI.DrawTexture(sr, white); }
             GUI.color = Color.white;

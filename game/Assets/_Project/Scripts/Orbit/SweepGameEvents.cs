@@ -293,7 +293,7 @@ namespace SalvageRun.Orbit
                     case SwEv.Tier:
                         OnTier(e.k); ChainBig(at, e.k);                                   // 🎆 11-27 V3 연쇄 문턱 큰 번쩍
                         break;
-                    case SwEv.Crit: PopAt(e.x, e.y, Loc.T("치명타!"), Orange, 16); OrbitSfx.Play("blast", 0.8f, 0.1f); shake = Mathf.Max(shake, 0.1f); break;
+                    case SwEv.Crit: if (e.v == 5) { PopAt(e.x, e.y, "×5", Amber, 28); OrbitSfx.Play("blast", 1f, 0.05f); shake = Mathf.Max(shake, 0.22f); flash = Mathf.Max(flash, 0.25f); break; } if (e.v == 6) { PopAt(e.x, e.y, Loc.T("처형"), Red, 15); OrbitSfx.Play("break", 0.6f, 0.1f); break; } PopAt(e.x, e.y, Loc.T("치명타!"), Orange, 16); OrbitSfx.Play("blast", 0.8f, 0.1f); shake = Mathf.Max(shake, 0.1f); break;   // 5 = ★ 일격 · 6 = 처형
                     case SwEv.Collapse: Note(Loc.T("붕괴! ") + (int)e.v + Loc.T("개 흩어짐"), Red); Burst(at, Red, 40, 7f); shake = 0.25f; OrbitSfx.Play("collide", 1f); break;
                     case SwEv.Release:
                         BhCollapseFx(at, (int)e.v);                                       // 🎆 11-27 V3 블랙홀 붕괴 그림

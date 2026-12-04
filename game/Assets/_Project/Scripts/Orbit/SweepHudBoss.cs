@@ -95,6 +95,20 @@ namespace SalvageRun.Orbit
             string cn = "<size=" + fs + "><b>×" + L + "</b></size>";
             for (int k = 0; k < 4; k++) Lbl(new Rect(bar.xMax + 10 + (k == 0 ? 1.5f : k == 1 ? -1.5f : 0), bar.y - 14 + (k == 2 ? 1.5f : k == 3 ? -1.5f : 0), 120, 40), "<color=#000000>" + cn + "</color>", label);
             Lbl(new Rect(bar.xMax + 10, bar.y - 14, 120, 40), "<color=#ffffff>" + cn + "</color>", label);
+            if (!dying) WreckTag(bar);
+        }
+
+        // 📺 12-04 보고서 2순위 — 지난 번호가 터진 관문이면 바 아래 「#N · 여기서 송출 중단」 (가장 최근 번호 · 여럿이면 +N)
+        void WreckTag(Rect bar)
+        {
+            var hs = sim.M.history; int last = -1, n = 0;
+            for (int i = 0; i < hs.Count; i++) if (!hs[i].won && hs[i].reached == sim.Frontier) { last = hs[i].company; n++; }
+            if (last < 0) return;
+            float y = bar.yMax + 6;
+            var ic = new Rect(bar.x, y + 4, 10, 8);   // 부서진 배 — 회색 네모 둘이 어긋남
+            GUI.color = new Color(0.55f, 0.32f, 0.3f); GUI.DrawTexture(new Rect(ic.x, ic.y + 2, 5, 4), white); GUI.DrawTexture(new Rect(ic.x + 6, ic.y, 4, 4), white);
+            GUI.color = Color.white;
+            Lbl(new Rect(bar.x + 14, y, 320, 16), "<size=11><color=#ff8a7a>#" + last + "</color><color=#8a93a3> · " + Loc.T("여기서 송출 중단") + (n > 1 ? "  +" + (n - 1) : "") + "</color></size>", label);
         }
     }
 }
