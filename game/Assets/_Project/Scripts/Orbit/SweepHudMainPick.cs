@@ -31,10 +31,10 @@ namespace SalvageRun.Orbit
                 {
                     float k = reduceMotion ? 1 : Mathf.Lerp(2, 1, Mathf.Clamp01(t / .25f));
                     var old = GUI.matrix;
-                    var sr = new Rect(r.x + r.width / 2 - 44, r.y + 50, 88, 34); Vector2 pv = old.MultiplyPoint3x4(sr.center);   // 회전 중심은 화면 좌표
-                    GUIUtility.RotateAroundPivot(-9, pv); GUIUtility.ScaleAroundPivot(new Vector2(k, k), pv);
+                    float sw = 88 * k, sh = 34 * k; var sr = new Rect(r.x + r.width / 2 - sw / 2, r.y + 67 - sh / 2, sw, sh); Vector2 pv = old.MultiplyPoint3x4(sr.center);   // 확대는 칸 크기로 · 회전 중심은 화면 좌표
+                    GUIUtility.RotateAroundPivot(-9, pv);
                     Frame(sr, CastGold, 2);
-                    var stamp = new GUIStyle(label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+                    var stamp = new GUIStyle(label) { fontSize = Mathf.RoundToInt(18 * k), alignment = TextAnchor.MiddleCenter };
                     stamp.normal.textColor = CastGold;
                     Lbl(sr, Loc.T("확정"), stamp);
                     GUI.matrix = old;
