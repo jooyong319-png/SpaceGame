@@ -26,16 +26,12 @@ namespace SalvageRun.Orbit
             {
                 if (scenes != null && scenesEn == Loc.En) return scenes;
                 scenesEn = Loc.En;
-                string Y(int k) => "yoon|" + RadioLines[k];
                 scenes = new Dictionary<string, string[]>
                 {
                     { "pro", new[] {
-                        Loc.T("yoon|케슬러 금융 윤 대리야. 이 청소선, 할부로 산 거 알지?"),
+                        Loc.T("yoon|청소부, 첫 출동이야."),
                         Loc.T("yoon|지구 궤도가 쓰레기로 꽉 찼어. 위성 하나가 부서지면 그 파편이 또 다른 걸 부수고… 업계에선 그걸 *케슬러 현상*이라고 불러."),
-                        Loc.T("yoon|…이름이 우리 회사랑 같은 건 우연이야. 아마도."),
-                        Loc.T("yoon|청구서는 *열두 장*. 다 갚으면 이 배는 네 거다."),
-                        Loc.T("yoon|가운데 노란 단추가 *출동*. 쏘는 법은 나가면 무전으로 알려 줄게. 잔해를 부수면 돈이 되고."),
-                        Loc.T("yoon|첫 청구서는 연료비. 다섯 판 안에. …기대는 안 할게.") } },
+                        Loc.T("yoon|정비소에서 주포 하나를 고르고 출동해. 잔해를 부수면 돈이 돼.") } },
                     { "shop", new[] {
                         Loc.T("go|어서 와. 고물상 고 영감이다. 궤도에서 주운 것 중에 쓸 만한 건 다 여기 있지."),
                         Loc.T("go|네 배엔 칸이 다섯이야. *사출기 · 레이더 · 부적 · 선체 · 엔진*. 칸마다 하나씩만 끼운다."),
@@ -58,57 +54,12 @@ namespace SalvageRun.Orbit
                     { "ev4", new[] { Loc.T("anc|방금 건 *대충돌*이에요! 파편 예순 개에 폭탄 달린 위성까지."), Loc.T("anc|폭탄 위성이 터지면 주변이 한꺼번에 날아가요. 연쇄 대박 기회예요.") } },
                     { "gate", new[] {
                         Loc.T("yoon|궤도에 떠 있는 커다란 거 봤어? 저게 *관문*이야. 저게 버티고 있는 동안은 다음 행성 항로가 막혀 있어."),
-                        Loc.T("yoon|처음엔 *방어막*이 씌워져 있어. 위에 적힌 청구서를 내면 풀려. 그 전엔 쳐도 안 깎여."),
                         Loc.T("yoon|*직접 겨눠서* 쳐야 깎여. 연쇄나 폭발, 드론으로는 조금밖에 안 들어가."),
-                        Loc.T("yoon|대신 *한 판 안에* 부숴야 해. 못 부수면 다음 판엔 체력이 다시 가득 차. 치다 보면 비싼 파편도 떨어지고."),
-                        Loc.T("yoon|부수면 다음 행성 항로가 열리고, 열쇠 하나랑 두둑한 보너스. 정비고도 *한 줄에 한 칸씩 더* 찍을 수 있게 돼.") } },
+                        Loc.T("yoon|남은 출동 안에 부수면 다음 행성 항로가 열려. 치다 보면 비싼 파편도 떨어져.") } },
                     { "chain", new[] {
                         Loc.T("yoon|연쇄 봤어? 부서진 조각이 옆 잔해를 또 부수는 거야."),
                         Loc.T("yoon|연쇄가 길수록 값에 *배수*가 붙어. 30 · 80 · 200을 넘을 때 화면이 번쩍이는 게 그거야."),
                         Loc.T("yoon|*옆에 다른 잔해가 있는 걸* 노려. 연쇄가 붙으면 한 방이 수십 방 값을 한다.") } },
-                    { "b1", new[] { Y(1),
-                        Loc.T("yoon|첫 청구서를 제때 갚는 사람, 생각보다 적어."),
-                        Loc.T("yoon|다음은 *할부 1회*. 이제부터가 진짜 빚이야.") } },
-                    { "b2", new[] { Y(2),
-                        Loc.T("yoon|…요즘 청소선이 부쩍 늘었어. 궤도가 그만큼 더러워졌다는 거지.") } },
-                    { "b3", new[] { Y(3),
-                        Loc.T("go|어이, 청소부. 오늘 주운 고물 좀 봐라."),
-                        Loc.T("go|전부 *케슬러 발사* 딱지야. 만든 지 1년도 안 된 위성이 벌써 고철이라니."),
-                        Loc.T("go|…튼튼하게 만들 생각이 없는 거지. 부서져야 또 쏘니까.") } },
-                    { "b4", new[] { Y(4),
-                        Loc.T("anc|궤도일보 서 기자예요. 대표님, 잠깐 통화 되세요?"),
-                        Loc.T("anc|케슬러 발사 위성이 *설계 수명의 절반*도 못 버틴다는 제보가 또 들어왔어요."),
-                        Loc.T("anc|증거가 없어서 아직 기사로는 못 써요. 궤도에서 이상한 걸 보시면 꼭 알려 주세요.") } },
-                    { "b5", new[] { Y(5),
-                        Loc.T("yoon|다섯 장째 갚는 분한테 반말하기가 좀 그러네요."),
-                        Loc.T("yoon|앞으로는 *대표님*이라고 부를게요.") } },
-                    { "b6", new[] { Y(6),
-                        Loc.T("yoon|그리고 대표님. 이건 제 혼잣말인데요."),
-                        Loc.T("yoon|이번 분기에 케슬러 발사가 위성을 *두 배로* 쏜대요. 싸구려 부품으로."),
-                        Loc.T("yoon|쓰레기가 늘면 청소선이 더 필요하고, 청소선이 늘면 대출도 늘죠. …저희 그룹은 *양쪽에서* 다 벌어요."),
-                        Loc.T("yoon|못 들은 걸로 해 주세요. 저는 창구 직원일 뿐이니까.") } },
-                    { "b7", new[] { Y(7),
-                        Loc.T("yoon|대표님, 케슬러 금융 소문 들으셨어요?"),
-                        Loc.T("yoon|청소선 대출이 늘 때마다 돈을 번대요. *쓰레기가 많을수록 돈 버는 회사*라니, 웃기죠?"),
-                        Loc.T("yoon|…웃으면 안 되나요.") } },
-                    { "b8", new[] { Y(8),
-                        Loc.T("anc|대표님, 서 기자예요. 케슬러 쪽에서 취재를 막고 있어요."),
-                        Loc.T("anc|*발사 기록*만 있으면 되는데… 궤도에서 블랙박스 같은 걸 주우시면 꼭 연락 주세요.") } },
-                    { "b9", new[] { Y(9),
-                        Loc.T("yoon|그리고… 위에서 대표님을 *주시하고* 있어요. 조용히 갚기만 하시면 아무 일 없을 거예요."),
-                        Loc.T("yoon|…라고 전하라더군요. 전 전했습니다.") } },
-                    { "b10", new[] { Y(10),
-                        Loc.T("go|청소부! 이거 봐라. 심우주에서 건진 *발사 기록 칩*이다."),
-                        Loc.T("go|케슬러 발사가 일부러 약하게 만든 설계도가 통째로 들어 있어."),
-                        Loc.T("go|이걸 누구한테 줄지는 네가 정해라. 난 고물상이지 기자가 아니거든.") } },
-                    { "b11", new[] { Y(11),
-                        Loc.T("yoon|대표님이 칩을 가지고 계신 거, 알고 있어요."),
-                        Loc.T("yoon|…걱정 마세요. 저도 이제 *어느 편인지* 정했으니까.") } },
-                    { "b12", new[] { Y(12),
-                        Loc.T("yoon|이건 창구 직원 말고, 제 이름으로 드리는 거예요. *케슬러 발사 내부 문서*."),
-                        Loc.T("yoon|고 영감님 칩이랑 같이 보면… 1면에 실을지는 대표님이 정하세요."),
-                        Loc.T("anc|궤도일보 호외입니다! *케슬러 그룹, 궤도 사업 전면 철수!*"),
-                        Loc.T("yoon|…저도 오늘부로 그만둬요. 다음엔 창구 말고, 궤도에서 봬요.") } },
                 };
                 return scenes;
             }
@@ -186,17 +137,17 @@ namespace SalvageRun.Orbit
         // 🗨 밀린 대사는 출동에서 돌아와 조종실에 왔을 때만 (방을 오가는 길엔 안 나옴) — 사장님 「조종실을 지나갈 때마다 NPC 가 말한다」 10-10
         bool dlgWindow; int dlgLastFlow = -1; SweepSim dlgSim;
         // 💬 출동 뒤 대사(사건 · 연쇄 · 연료 · 관문)는 그 판 결산 화면에서 바로 — 조종실을 안 들르면 쌓였다가 한꺼번에 나온다 (사장님 10-25) · 결산 숫자를 기다리지 않고 (11-07) · 납부 도장 · 신문이 닫힌 뒤
-        bool DlgNow => flow == 2 && dlgWindow || flow == 1 && !newsOpen && paidT <= 0;
+        bool DlgNow => flow == 2 && dlgWindow || flow == 1 && !newsOpen;
         void DlgTriggers()
         {
             if (sim != dlgSim) { if (dlgSim != null) DlgReset(); dlgSim = sim; }   // 새 게임 · 다 지우기 — 지난 회사에서 밀린 대사 · 무전이 새 회사로 넘어오지 않게
             if (dlgLastFlow != flow) { if (flow == 2 && (dlgLastFlow <= 1)) dlgWindow = true; else if (flow != 2) dlgWindow = false; dlgLastFlow = flow; }
             if (dlgGap > 0) { dlgGap -= Time.unscaledDeltaTime; return; }
-            if (dlgId != null || lobby || !sim.R.over || sim.M.careerOpen || settingsOpen || loanOpen) return;   // 설정 · 대출 창 위에 대사가 겹쳐 뜨지 않게
+            if (dlgId != null || lobby || !sim.R.over || settingsOpen) return;   // 설정 · 대출 창 위에 대사가 겹쳐 뜨지 않게
             if (dlgPend != null)
             {
                 dlgPendT -= Time.unscaledDeltaTime;
-                if (dlgPendT <= 0 && (sim.M.won || flow == 2) && paidT <= 0) { var p = dlgPend; dlgPend = null; DlgStart(p, true); }
+                if (dlgPendT <= 0 && (sim.M.won || flow == 2)) { var p = dlgPend; dlgPend = null; DlgStart(p, true); }
                 return;
             }
             if (sim.M.won) return;

@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
 
         void NavKeys(Keyboard kb)
         {
-            if (kb == null || !sim.R.over || sim.M.careerOpen || sim.M.won || loanOpen || newsOpen) return;
+            if (kb == null || !sim.R.over || sim.M.won || sim.S.dead || newsOpen) return;
             if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 2) GoFlow(sim.ShopOpen ? 5 : 3); else if (flow == 5) GoFlow(3); }
             if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 3) GoFlow(sim.ShopOpen ? 5 : 2); else if (flow == 5) GoFlow(2); }
         }

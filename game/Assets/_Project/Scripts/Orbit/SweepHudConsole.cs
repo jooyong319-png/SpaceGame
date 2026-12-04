@@ -10,101 +10,7 @@ namespace SalvageRun.Orbit
     {
         // ───────────────────────────────── 🟦 홀로그램 청구서 — 조종대 위 발사기에서 떠오른다 (C안)
         static readonly Color Holo = new Color(0.49f, 0.91f, 1f), HoloRed = new Color(1f, 0.55f, 0.48f);
-        void HoloBill(bool due)
-        {
-            var S = sim.S; var M = sim.M;
-            float ex = ox + 175, ey = 506;
-            var p = new Rect(ox + 75, 184, 200, 258);
-            float t = Time.unscaledTime;
-            float fl = reduceMotion ? 1 : Mathf.PerlinNoise(t * 1.7f, 0.3f) > 0.78f ? 0.5f + 0.4f * Mathf.PerlinNoise(t * 40, 1.3f) : 1f;   // 가끔 지직
-            // 빛기둥
-            const int N = 40; float step = (ey - p.y) / N;
-            for (int i = 0; i < N; i++)
-            {
-                float k = i / (float)(N - 1), y = ey - 2 - step * (i + 1), bwid = Mathf.Lerp(76, p.width + 20, k);
-                GUI.color = new Color(Holo.r, Holo.g, Holo.b, (0.09f - 0.06f * k) * fl);
-                GUI.DrawTexture(new Rect(ex - bwid / 2, y, bwid, step + 0.5f), white);
-            }
-            // 발사기 (조종대 위 원반)
-            Emitter(ex, ey, 1f, Holo, fl);
 
-            // 뒤에 한 장 더 — 빚 명세서 (누르면 대출 창구)
-            if (S.debt > 0 && !M.cleanReady)
-            {
-                var g = new Rect(p.x + 14, p.y - 24, p.width, 30);
-                bool gh = g.Contains(Event.current.mousePosition);
-                GUI.color = new Color(HoloRed.r, HoloRed.g, HoloRed.b, (gh ? 0.22f : 0.1f) * fl); GUI.DrawTexture(g, white);
-                Frame(g, new Color(HoloRed.r, HoloRed.g, HoloRed.b, (gh ? 0.9f : 0.55f) * fl), 1);
-                GUI.color = new Color(1, 1, 1, fl);
-                Lbl(new Rect(g.x + 8, g.y + 3, g.width - 16, 22), Loc.T("<size=11><color=#ffc2b8>빚 명세서</color></size>"), label);
-                Lbl(new Rect(g.x + 8, g.y + 3, g.width - 16, 22), "<size=12><color=#ffc2b8>" + KNum.Fmt(S.debt) + " ▸</color></size>", cost);
-                GUI.color = Color.white;
-                if (Bt(g, GUIContent.none, GUIStyle.none)) loanOpen = true;
-            }
-
-            // 판 — 반투명 · 주사선 · 위아래로 훑는 빛 띠
-            GUI.color = new Color(0.02f, 0.035f, 0.05f, 0.6f * fl); GUI.DrawTexture(p, white);          // 어두운 바탕 (09-24 글자 점검)
-            GUI.color = new Color(0.1f, 0.45f, 0.58f, 0.2f * fl); GUI.DrawTexture(p, white);
-            GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.06f * fl);
-            for (float y = p.y + 2; y < p.yMax; y += 4) GUI.DrawTexture(new Rect(p.x, y, p.width, 1), white);
-            if (!reduceMotion) { GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.08f * fl); GUI.DrawTexture(new Rect(p.x, p.y + Mathf.Repeat(t * 50, p.height - 8), p.width, 8), white); }
-            Frame(p, new Color(Holo.r, Holo.g, Holo.b, 0.8f * fl), 1.5f);
-            GUI.color = new Color(Holo.r, Holo.g, Holo.b, fl);                // 모서리 꺾쇠
-            HoloCorners(p, fl);
-
-            GUI.color = new Color(1, 1, 1, fl);
-            float x = p.x + 12, w = p.width - 24, y0 = p.y + 8;
-            Lbl(new Rect(x, y0, w, 20), Loc.T("<size=12><b><color=#bff4ff>KESSLER // 청구</color></b></size>"), label);
-            if (M.endless)
-            {   // ∞ 무한 궤도 — 청구서 자리에 층
-                Lbl(new Rect(x, y0 + 26, w, 20), Loc.T("<size=12><color=#d8ccff>무한 궤도</color></size>"), label);
-                Lbl(new Rect(x, y0 + 44, w, 44), "<size=34><b><color=#e6dcff>" + M.depth + Loc.T("층</color></b></size>"), label);
-                Lbl(new Rect(x, y0 + 92, w, 20), Loc.T("<size=11><color=#bff4ff>최고 ") + M.bestDepth + Loc.T("층 · ★ ") + M.legend + "</color></size>", label);
-                Lbl(new Rect(x, y0 + 116, w, 60), Loc.T("<size=11><color=#7fcfe0>판이 끝날 때마다 한 층 아래로\n층마다 체력 ×1.25 · 값 ×1.2\n5층마다 열쇠 +1</color></size>"), small);
-            }
-            else if (M.cleanReady)
-            {
-                Lbl(new Rect(x, y0 + 50, w, 70), Loc.T("<size=22><color=#9ff0bf>빚 청산!</color></size>\n<size=12><color=#bff4ff>청산 출동만 남음</color></size>"), center);
-            }
-            else if (S.bill >= SweepSim.Bills.Length)
-            {
-                Lbl(new Rect(x, y0 + 30, w, 20), Loc.T("<size=12><color=#7fcfe0>청구서는 끝</color></size>"), label);
-                Lbl(new Rect(x, y0 + 52, w, 20), Loc.T("<size=11><color=#7fcfe0>남은 빚</color></size>"), label);
-                Lbl(new Rect(x, y0 + 68, w, 36), "<size=28><b><color=#ffc2b8>" + KNum.Fmt(S.debt) + "</color></b></size>", label);
-                Lbl(new Rect(x, y0 + 110, w, 40), Loc.T("<size=11><color=#bff4ff>다 갚으면 청산 출동</color></size>"), label);
-                GUI.color = Color.white;
-                if (HoloBtn(new Rect(x, y0 + 196, w, 30), Loc.T("대출 창구 ▸"), Holo, true, fl)) loanOpen = true;
-            }
-            else
-            {
-                var b = SweepSim.Bills[S.bill];
-                Lbl(new Rect(x, y0, w, 20), "<size=12><color=#7fcfe0>" + (S.bill + 1) + " / " + SweepSim.Bills.Length + "</color></size>", cost);
-                Lbl(new Rect(x, y0 + 22, w, 22), "<size=13><color=#dff8ff>" + b.t + "</color></size>", label);
-                Lbl(new Rect(x, y0 + 48, w, 18), Loc.T("<size=11><color=#7fcfe0>납부 금액</color></size>"), label);
-                Lbl(new Rect(x, y0 + 62, w, 38), "<size=28><b><color=#e8fbff>" + KNum.Fmt(sim.BillAmount) + "</color></b></size>", label);
-                bool blink = Mathf.Repeat(t, 0.8f) < 0.55f;
-                Lbl(new Rect(x, y0 + 100, w, 20), due ? "<size=13><b><color=" + (blink ? "#ff9b8f" : "#b0564c") + Loc.T(">오늘 납부일</color></b></size>") : Loc.T("<size=12><color=#bff4ff>기한 ▸ ") + S.billDue + Loc.T("판</color></size>"), label);
-                float prog = Mathf.Clamp01((float)(S.cash / System.Math.Max(1, sim.BillAmount)));
-                GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.15f * fl); GUI.DrawTexture(new Rect(x, y0 + 126, w, 5), white);
-                GUI.color = prog >= 1 ? new Color(0.62f, 0.94f, 0.75f, fl) : new Color(Holo.r, Holo.g, Holo.b, 0.9f * fl); GUI.DrawTexture(new Rect(x, y0 + 126, w * prog, 5), white);
-                GUI.color = new Color(1, 1, 1, fl);
-                Lbl(new Rect(x, y0 + 132, w, 18), "<size=10><color=#7fcfe0>" + Mathf.RoundToInt(prog * 100) + Loc.T("% 확보</color></size>"), label);
-                Lbl(new Rect(x, y0 + 150, w, 36), "<size=11><color=#7fcfe0>" + KWrap(b.perk, 11, w) + "</color></size>", small);   // 두 줄까지 (09-30 「…」 대신)
-                GUI.color = Color.white;
-                bool can = S.cash >= sim.BillAmount; double need = sim.BillAmount - S.cash;
-                bool loanOk = !can && sim.LoanCap > 0 && need <= sim.LoanCap;
-                float bw = (w - 6) / 2;
-                if (HoloBtn(new Rect(x, y0 + 190, bw, 32), Loc.T("납부"), Holo, can, fl)) sim.PayBill();
-                if (HoloBtn(new Rect(x + bw + 6, y0 + 190, bw, 32), Loc.T("대출로"), HoloRed, loanOk, fl)) RequestLoan(need, true);
-                GUI.color = new Color(1, 1, 1, fl);
-                bool loanOv = new Rect(x + bw + 6, y0 + 190, bw, 32).Contains(Event.current.mousePosition);
-                string foot = loanOk ? (loanOv ? "<color=#ffc2b8>" + KNum.Fmt(need) + Loc.T(" 빌려 납부 · 빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + "</color>" : "<color=#7fcfe0>" + KNum.Fmt(need) + Loc.T(" 부족</color>")) : can ? Loc.T("<color=#9ff0bf>지금 납부 가능</color>") : Loc.T("<color=#7fcfe0>대출 한도 부족</color>");   // 빚 얼마는 [대출로]에 올렸을 때만 (정돈 11)
-                Lbl(new Rect(x - 6, y0 + 224, w + 12, 18), "<size=10>" + foot + "</size>", center);
-                GUI.color = Color.white;
-            }
-            GUI.color = Color.white;
-            if (dueNag > 0) Lbl(new Rect(p.x - 40, p.y - 50, p.width + 80, 20), Loc.T("<color=#ff9b8f><size=12>납부일 — 먼저 갚거나 · 대출받거나 · 파산</size></color>"), center);
-        }
 
         bool HoloBtn(Rect r, string s, Color c, bool on, float fl)
         {
@@ -228,7 +134,7 @@ namespace SalvageRun.Orbit
             {
                 routeBrowse = (routeBrowse + d + vis.Count) % vis.Count;
                 int pi = vis[routeBrowse];
-                if (sim.Open(pi) && pi != S.orbit) { sim.SetOrbit(pi); permitArmed = -1; }
+                if (sim.Open(pi) && pi != S.orbit) { sim.SetOrbit(pi); }
                 OrbitSfx.Play("tick", 0.5f);
             }
             var ev = Event.current;
@@ -302,7 +208,7 @@ namespace SalvageRun.Orbit
                 bool nextUp = sim.HasGate && show == SweepSim.OrbitOrder[sim.Frontier + 1];
                 GUI.color = new Color(1, 1, 1, fl);
                 var gr = new Rect(p.x + 10, p.y + 171, p.width - 20, 18);
-                if (nextUp) Marquee(gr, "<color=#ffb36b>🛰 " + (sim.GateReady ? sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("% — 부수면 해금") : Loc.T("청구서 ") + sim.GateBill + Loc.T("장 납부 시 관문 방어막 해제")) + "</color>", 11, center);   // 🛰 09-26 허가증 대신 관문 · 📜 09-30 길면 흐른다
+                if (nextUp) Marquee(gr, "<color=#ffb36b>🛰 " + (sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("% · 부수면 해금")) + "</color>", 11, center);   // 🛰 09-26 허가증 대신 관문 · 📜 09-30 길면 흐른다
                 else Lbl(gr, Loc.T("<size=11><color=#8a93a3>앞 행성 관문부터</color></size>"), center);
                 Lbl(new Rect(p.x + 6, p.y + 186, p.width - 12, 14), Fit(Loc.T("<color=#bff4ff>출동하면 지금 궤도 · </color><color=#ffdf95>") + SweepSim.Orbits[S.orbit].name + "</color>", 9, p.width - 14, label, 8), center);   // 🧭 다음 행성을 보고 있어도 실제로 가는 곳 (09-29)
             }
@@ -315,7 +221,7 @@ namespace SalvageRun.Orbit
                     GUI.color = Color.white;
                     if (!S.rerolled && HoloBtn(new Rect(p.xMax - 52, p.y + 174, 44, 20), Loc.T("<size=10>바꾸기</size>"), Holo, true, fl)) sim.Reroll();
                 }
-                else Lbl(new Rect(p.x + 10, p.y + 172, p.width - 20, 24), Loc.T("<size=10><color=#7fcfe0>의뢰는 청구서 2장 이후 시작</color></size>"), small);
+                else Lbl(new Rect(p.x + 10, p.y + 172, p.width - 20, 24), Loc.T("<size=10><color=#7fcfe0>의뢰 없음</color></size>"), small);
             }
             GUI.color = Color.white;
         }
@@ -396,133 +302,12 @@ namespace SalvageRun.Orbit
         // 🟨 회사 명판 — 황동판 · 파산은 빨간 안전덮개 (A)
         void BrassPlate(Rect r)
         {
-            var S = sim.S; var M = sim.M;
-            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 5, r.width, r.height), white);
-            GUI.color = new Color(0.66f, 0.51f, 0.22f); GUI.DrawTexture(r, white);
-            GUI.color = new Color(0.9f, 0.77f, 0.46f, 0.7f); GUI.DrawTexture(new Rect(r.x, r.y, r.width, r.height * 0.38f), white);
-            GUI.color = new Color(1f, 0.95f, 0.8f, 0.6f); GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1), white);
-            GUI.color = new Color(0.38f, 0.28f, 0.1f); GUI.DrawTexture(new Rect(r.x, r.yMax - 2, r.width, 2), white);
-            foreach (var sp in new[] { new Vector2(r.x + 4, r.y + 4), new Vector2(r.xMax - 10, r.y + 4), new Vector2(r.x + 4, r.yMax - 10), new Vector2(r.xMax - 10, r.yMax - 10) })
-            { GUI.color = new Color(0.4f, 0.3f, 0.12f); GUI.DrawTexture(new Rect(sp.x, sp.y, 6, 6), texDisc); GUI.color = new Color(1, 1, 1, 0.35f); GUI.DrawTexture(new Rect(sp.x + 1, sp.y + 1, 2, 2), texDisc); }
-            GUI.color = Color.white;
-            Lbl(new Rect(r.x + 14, r.y + 6, r.width - 24, 22), Loc.T("<size=13><b><color=#3b2a08>궤도 청소부 ") + M.company + Loc.T("대</color></b></size>"), label);
-            Lbl(new Rect(r.x + 14, r.y + 26, r.width - 24, 20), Loc.T("<size=10><color=#4a360c>쌓인 신용 +") + S.creditPending * SweepSim.CreditK + "</color></size>", label);
-            GUI.color = Color.white; return;                                   // 파산은 출동 단추 왼쪽 위 유리 덮개 단추로 옮겼다 (09-24)
-#pragma warning disable CS0162
-            var cv = new Rect(r.xMax - 48, r.y + 7, 36, r.height - 14);
-            bool can = sim.CanBankrupt, ov = can && cv.Contains(Event.current.mousePosition);
-            if (!can)
-            {
-                GUI.color = new Color(0.25f, 0.2f, 0.12f); GUI.DrawTexture(cv, white); Frame(cv, new Color(0.35f, 0.27f, 0.12f), 1);
-                Lbl(cv, Loc.T("<size=9><color=#8a6a30>잠김</color></size>"), center);
-            }
-            else if (!bankruptArmed)
-            {
-                GUI.color = new Color(0.2f, 0.05f, 0.04f); GUI.DrawTexture(cv, white);
-                GUI.color = new Color(1f, 0.25f, 0.18f, ov ? 0.7f : 0.5f); GUI.DrawTexture(cv, white);
-                GUI.color = new Color(0, 0, 0, 0.22f); for (float yy = cv.y + 3; yy < cv.yMax; yy += 6) GUI.DrawTexture(new Rect(cv.x, yy, cv.width, 2), white);
-                Frame(cv, new Color(0.75f, 0.15f, 0.1f), ov ? 2 : 1.5f);
-                Lbl(cv, Loc.T("<size=10><b><color=#ffe0dc>파산</color></b></size>"), center);
-                if (Bt(cv, GUIContent.none, GUIStyle.none)) { bankruptArmed = true; OrbitSfx.Play("tick", 0.7f, 0.2f, 0.02f); }
-            }
-            else
-            {
-                GUI.color = new Color(1f, 0.25f, 0.18f, 0.5f); GUI.DrawTexture(new Rect(cv.x, cv.y - 12, cv.width, 8), white);
-                GUI.color = new Color(0.12f, 0.03f, 0.03f); GUI.DrawTexture(cv, white);
-                float gl = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 8);
-                GUI.color = new Color(1f, 0.2f, 0.15f, gl); GUI.DrawTexture(new Rect(cv.x + 6, cv.y + 5, cv.width - 12, cv.height - 10), texDisc);
-                GUI.color = Color.white;
-                Lbl(new Rect(cv.x - 30, cv.yMax + 1, cv.width + 36, 16), Loc.T("<size=9><color=#ff9b8f>한 번 더 → 파산</color></size>"), center);
-                if (Bt(cv, GUIContent.none, GUIStyle.none)) { sim.Bankrupt(); bankruptArmed = false; showResult = false; flow = 2; }
-            }
-            GUI.color = Color.white;
+            GUI.color = new Color(0.56f, 0.41f, 0.16f); GUI.DrawTexture(r, white); GUI.color = Color.white;
+            Lbl(new Rect(r.x + 12, r.y + 8, r.width - 24, 30), Loc.T("청소부 #") + sim.M.clone, label);
         }
 
         // 🧯 유리 덮개 파산 단추 — 유리를 누르면 젖혀 열리고, 빨간 단추를 누르면 파산 (09-24 사장님). 5초 안 누르면 다시 닫힌다
-        float glassK, glassT; bool glassOpen;
-        static Texture2D bbAnim; float bbPressK;   // 🧯 파산 단추 애니 (10-08 · 10-29 새 그림)
-        void BankruptGlass(Rect r)
-        {
-            bool can = sim.CanBankrupt;
-            bool stuck = can && sim.S.overdue && sim.S.cash + sim.LoanCap < sim.BillAmount;   // 🧯 대출로도 못 갚는다 — 파산할 때 (09-26 사장님 「파산해야 하는 경우엔 파산 쪽에 표시」)
-            if (stuck && glassK < 0.05f)
-            {
-                float sp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f);
-                EdgeGlow(new Rect(r.center.x - 50, r.y + 2, 100, 64), new Color(1f, 0.25f, 0.18f), reduceMotion ? 0.6f : 0.35f + 0.45f * sp);   // 둥근 붉은 빛 대신 사각 테 · 꺾쇠 (사장님 「원 번짐 밤티」 11-22)
-                GUI.color = Color.white;
-                var tag = new Rect(r.center.x - 70, r.y - 44 - 4 * sp, 140, 22);
-                GUI.color = new Color(0.45f, 0.05f, 0.04f, 0.95f); GUI.DrawTexture(tag, white); Frame(tag, new Color(1f, 0.35f, 0.25f), 2); GUI.color = Color.white;
-                Lbl(tag, Loc.T("<size=12><b><color=#ffd2c8>대출로도 못 갚는다 ▼</color></b></size>"), center);
-            }
-            float dt = UiDt;
-            if (glassOpen) { glassT -= dt; if (glassT <= 0 || !can) glassOpen = false; }
-            glassK = Mathf.MoveTowards(glassK, glassOpen ? 1 : 0, dt / 0.25f);
-            // 🧯 누운 단추 — 출동 단추처럼 비스듬히 내려다본 모양 (09-24 사장님 14번)
-            float cx = r.center.x, by = r.y + 30;
-            var box = new Rect(r.x, r.y, r.width, 70);
-            if (bbAnim == null) bbAnim = Resources.Load<Texture2D>("cockpit/bb_anim");
-            bool art = bbAnim != null;   // 🎬 10-08 픽셀랩 한 장 — 위 줄 덮개 열림 4장(닫힘 → 세워짐) · 아래 줄 눌림 4장 (홀로그램 받침과 같은 낮은 각도 · 위 6칸은 세운 덮개 자리)
-            // 받침 — 노란 경고 테 · 검은 줄 · 어두운 속
-            GUI.color = new Color(0, 0, 0, 0.5f); GUI.DrawTexture(new Rect(cx - 46, by + 6, 92, 38), texDisc);
-            if (art)
-            {
-                bool ovA = glassK > 0.95f && new Rect(cx - 22, by + 2, 44, 26).Contains(Event.current.mousePosition);
-                bbPressK = Mathf.MoveTowards(bbPressK, ovA && can && Mouse.current != null && Mouse.current.leftButton.isPressed ? 1 : 0, UiDt / 0.1f);
-                bool pr = glassK > 0.95f && bbPressK > 0.01f;
-                int fi = Mathf.Clamp(Mathf.RoundToInt((pr ? bbPressK : glassK) * 3), 0, 3);
-                float aw = 88, ah = aw * 52f / 72f, ap = aw / 72f;                         // 그림 1칸 = 1.22 (홀로그램 받침과 같은 알갱이) · 10-29 새 그림은 칸 72×52 (50 → 52 · 바닥 자리는 그대로)
-                if (can && glassK > 0.95f) { float gp = reduceMotion ? 0.5f : 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8); Brackets(new Rect(cx - 50, by - 14, 100, 58), new Color(1f, 0.3f, 0.2f, 0.4f + 0.45f * gp), 10, 2); }   // 열리면 둘레 붉은 꺾쇠가 숨 쉼 (둥근 빛 대신 11-22)
-                GUI.color = can ? Color.white : new Color(0.62f, 0.6f, 0.6f);
-                GUI.DrawTextureWithTexCoords(new Rect(cx - aw / 2, r.y + 16 - 8 * ap, aw, ah), bbAnim, new Rect(fi / 4f, pr ? 0f : 0.5f, 1f / 4f, 0.5f));
-            }
-            else
-            {
-                GUI.color = new Color(0.95f, 0.75f, 0.1f); GUI.DrawTexture(new Rect(cx - 45, by, 90, 36), texDisc);
-                GUI.color = new Color(0.08f, 0.08f, 0.08f);
-                for (int k = 0; k < 12; k++) { float a = k * Mathf.PI / 6 + 0.2f; GUI.DrawTexture(new Rect(cx + Mathf.Cos(a) * 40 - 3, by + 18 + Mathf.Sin(a) * 15 - 2, 6, 4), white); }
-                GUI.color = new Color(0.12f, 0.13f, 0.16f); GUI.DrawTexture(new Rect(cx - 36, by + 4, 72, 28), texDisc);
-            }
-            // 빨간 단추 — 옆면 + 윗면 (누르면 가라앉음)
-            float fw = 44, fh = 18, side = 8;
-            var btn = new Rect(cx - fw / 2, by + 2, fw, fh + side);
-            bool ovBtn = glassK > 0.95f && btn.Contains(Event.current.mousePosition);
-            bool press = ovBtn && Mouse.current != null && Mouse.current.leftButton.isPressed;
-            float dip = press ? 5 : 0, fy = by + 2 + dip, sh = side - dip;
-            float pulse = glassK > 0.95f ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8) : 0;
-            Color face = can ? Color.Lerp(new Color(0.85f, 0.1f, 0.08f), new Color(1f, 0.3f, 0.22f), ovBtn ? 1 : pulse * 0.5f) : new Color(0.4f, 0.18f, 0.16f);
-            if (!art)
-            {
-                GUI.color = new Color(0.35f, 0.04f, 0.03f); GUI.DrawTexture(new Rect(cx - fw / 2, fy + sh, fw, fh), texDisc); GUI.DrawTexture(new Rect(cx - fw / 2, fy + fh / 2, fw, sh), white);
-                GUI.color = face; GUI.DrawTexture(new Rect(cx - fw / 2, fy, fw, fh), texDisc);
-                GUI.color = new Color(1, 1, 1, 0.3f); GUI.DrawTexture(new Rect(cx - fw * 0.3f, fy + 3, fw * 0.4f, 5), texDisc);
-            }
-            if (!art && can && glassK > 0.95f) Brackets(new Rect(cx - 50, by - 12, 100, 56), new Color(1f, 0.3f, 0.2f, 0.4f + 0.45f * (reduceMotion ? 0.5f : pulse)), 10, 2);   // 둥근 빛 대신 붉은 꺾쇠 (그림 단추는 위에서 그림 뒤에 · 11-22)
-            GUI.color = Color.white;
-            if (glassK > 0.95f && Bt(btn, GUIContent.none, GUIStyle.none) && can)
-            { sim.Bankrupt(); glassOpen = false; glassK = 0; bankruptArmed = false; showResult = false; flow = 2; OrbitSfx.Play("break", 1f); return; }
-            // 유리 돔 — 뒤 경첩으로 젖혀 선다 (열릴수록 위로 올라가며 납작한 테만 보임)
-            float gy = by - 16 - glassK * 26, gh2 = Mathf.Lerp(40, 10, glassK);
-            var glass = new Rect(cx - 33, gy, 66, gh2);
-            bool ovGlass = glassK < 0.05f && new Rect(cx - 36, by - 18, 72, 50).Contains(Event.current.mousePosition);
-            if (!art)
-            {
-                GUI.color = new Color(0.6f, 0.85f, 1f, 0.2f + (ovGlass ? 0.1f : 0)); GUI.DrawTexture(glass, texDisc);
-                GUI.color = new Color(0.8f, 0.92f, 1f, 0.55f); GUI.DrawTexture(glass, texRing);
-                GUI.color = new Color(1, 1, 1, 0.55f); GUI.DrawTexture(new Rect(glass.x + 12, glass.y + gh2 * 0.18f, 16, Mathf.Max(2, gh2 * 0.14f)), texDisc);
-                GUI.color = new Color(0.55f, 0.58f, 0.62f); GUI.DrawTexture(new Rect(cx - 8, by + 1 - glassK * 2, 16, 3), white);   // 경첩
-            }
-            GUI.color = Color.white;
-            if (!art && !can && glassK < 0.05f) Lbl(new Rect(cx - 30, by - 10, 60, 18), Loc.T("<size=10><color=#c8d0dc>잠김</color></size>"), center);
-            if (ovGlass && Bt(new Rect(cx - 36, by - 18, 72, 50), GUIContent.none, GUIStyle.none))
-            {
-                if (can) { glassOpen = true; glassT = 5f; OrbitSfx.Play("clank", 0.8f); UiFxAt("vfx_ui_glass", new Vector2(cx, by + 6), 96 * 1.1f); }   // 🎆 11-27 V6 유리 덮개 열림 else OrbitSfx.Play("tick", 0.5f, 0.1f, 0.02f);
-            }
-            // 명판
-            var plate = new Rect(r.x - 6, box.yMax + 3, r.width + 12, 18);
-            GUI.color = new Color(0.12f, 0.04f, 0.04f, 0.9f); GUI.DrawTexture(plate, white); Frame(plate, new Color(0.7f, 0.18f, 0.12f), 1); GUI.color = Color.white;
-            string pl = !can ? Loc.T("3장부터") : glassK > 0.95f ? Loc.T("누르면 파산 · 신용 +") + sim.S.creditPending * SweepSim.CreditK : stuck ? Loc.T("지금 파산") : Loc.T("파산");
-            Lbl(plate, "<size=10><b><color=#ffb3a8>" + pl + "</color></b></size>", center);
-        }
+
 
         // 🎬 막 전환 카드 — 화면 가운데 3.5초 (09-24 레벨 설계: 목성 = 2막 · 해왕성 = 3막)
         int actN; float actT;
@@ -542,7 +327,7 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1, 1, 1, k);
             string hex = ColorUtility.ToHtmlStringRGB(ac);
             string t1 = actN == 1 ? Loc.T("🛰 관문 붕괴") : actN == 2 ? Loc.T("2막 · 외행성") : Loc.T("3막 · 심우주");
-            string t2 = actN == 2 ? Loc.T("외행성 면허 — 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계") : Loc.T("심우주 — 해왕성 너머 카이퍼 벨트까지 · 마지막 청구서 대기 중");
+            string t2 = actN == 2 ? Loc.T("외행성 면허 — 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계") : Loc.T("심우주 · 카이퍼 벨트까지");
             Lbl(new Rect(0, cy - 48, vw, 60), "<size=40><b><color=#" + hex + ">" + t1 + "</color></b></size>", center);
             if (actN == 1) t2 = (actSub ?? "") + Loc.T(" · 열쇠 +1 · 정비고 한 칸씩 더");
             Lbl(new Rect(0, cy + 16, vw, 26), "<size=15><color=#dfe6ef>" + t2 + "</color></size>", center);

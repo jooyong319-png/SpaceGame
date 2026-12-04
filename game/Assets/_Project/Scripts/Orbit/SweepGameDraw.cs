@@ -167,12 +167,12 @@ namespace SalvageRun.Orbit
                 else
                 {
                     var ap = AttPx(d.att);                                                   // 🧷 픽셀랩 부착물 그림
-                    av.sprite = ap != null ? ap : d.att == Att.BBox || d.att == Att.Tag || d.att == Att.Det ? square : disc;
+                    av.sprite = ap != null ? ap : d.att == Att.BBox || d.att == Att.Det ? square : disc;
                     if (ap != null) ac = new Color(1f, 1f, 1f, (float)d.fade);
                     if ((d.att == Att.Det || d.att == Att.Beacon) && Mathf.Sin(t * 8 + d.id) < 0) ac = Color.Lerp(ac, new Color(0.35f, 0.35f, 0.4f, ac.a), 0.6f);
                     float ang = (float)d.rot + 0.9f;
                     av.transform.position = pos + new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0) * size * 0.62f;
-                    float asz = Mathf.Max(0.09f, size * (ap != null ? 0.62f : d.att == Att.Tag ? 0.55f : 0.42f));
+                    float asz = Mathf.Max(0.09f, size * (ap != null ? 0.62f : 0.42f));
                     av.transform.localScale = Vector3.one * asz / Mathf.Max(0.01f, av.sprite.bounds.size.x);
                 }
                 av.transform.rotation = v.transform.rotation;

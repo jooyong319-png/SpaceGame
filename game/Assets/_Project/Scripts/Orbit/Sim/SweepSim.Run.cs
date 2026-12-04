@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit.Sim
         // ───────────────────────── 출동
         public void StartRun()
         {
-            if (!R.over || S.bill >= Bills.Length && !M.cleanReady && S.debt <= 0 && !M.endless) return;   // 청구서를 다 갚아도 빚이 남았으면 갚으러 출동한다
+            if (!R.over || S.dead || S.main < 0) return;
             bool clean = M.cleanReady;
             if (clean) S.orbit = MaxOrbit;
             S.runs++; S.rerolled = false;
@@ -32,12 +32,11 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_rock") > 0 && !clean && Rnd() < 0.35) r.rockT = Rnd(5, 12);
             // 사건 — 10~14초, 22~26초 (연료 40 넘을 때만)
             var ev = o.events;
-            if (S.bill >= 1 || clean)                                     // 판 중 사건 — 첫 청구서를 갚은 뒤부터 (09-26 조작부터 익히게)
+            if (S.runs >= 2 || clean)                                     // 판 중 사건 — 첫 청구서를 갚은 뒤부터 (09-26 조작부터 익히게)
             {
                 r.ev1 = ev[rng.Next(ev.Length)]; r.ev1T = Rnd(6, 9);
                 if (r.max >= 24) { r.ev2 = ev[rng.Next(ev.Length)]; r.ev2T = Rnd(13, 16); }
             }
-            r.collector = false;                                        // 추심선은 대출로 바뀌며 쉰다
             // 블랙박스 — 청구서 2 뒤 · 판마다 25%
             if ((S.runs >= 2 || clean) && M.scoops < 6 && (clean || Rnd() < 0.25 + 0.1 * Lv("e_tip")))
             {
@@ -132,8 +131,8 @@ namespace SalvageRun.Orbit.Sim
             double[] w = (double[])o.mix.Clone();
             w[Vault] *= (1 + 0.5 * Lv("e_vault")) * (1 + Part("vault"));
             w[Fuel] = 0;                                                  // 🔴 연료는 궤도에 안 떠 있다 — 지구에서 보급한다
-            if (!R.clean && S.bill < 1) w[Vault] = 0;                     // 금고는 청구서 1 뒤
-            if (!R.clean && S.bill < 2 && S.orbit == 0) w[Tank] = 0;      // 폭발 탱크는 폭탄이 온 뒤
+            if (!R.clean && S.runs < 2) w[Vault] = 0;                     // 금고는 청구서 1 뒤
+            if (!R.clean && S.runs < 3 && S.orbit == 0) w[Tank] = 0;      // 폭발 탱크는 폭탄이 온 뒤
             w[Tank] *= 0.5;                                               // 💥 09-27 밤 「너무 셈」 — 폭발 탱크 절반
             if (!BigsOn && !R.clean) w[Big] = 0;
             double sum = 0; foreach (var x in w) sum += x;
@@ -283,7 +282,6 @@ namespace SalvageRun.Orbit.Sim
             }
             Check(ref r.ev1T, ref r.ev1Warn, r.ev1);
             Check(ref r.ev2T, ref r.ev2Warn, r.ev2);
-            if (r.collector && r.t > 6) { r.collector = false; Collector(); }
             if (StormOn && r.stormLeft <= 0) { r.stormLeft = 1; r.stormT = 0.15; }       // 폭풍 동안 고철 줄기
             if (r.stormLeft > 0)
             {
@@ -350,14 +348,6 @@ namespace SalvageRun.Orbit.Sim
                     continue;
                 }
             }
-        }
-
-        void Collector()
-        {
-            var hosts = R.junk.FindAll(d => !d.dead && IsHost(d.k) && d.att == Att.None);
-            hosts.Sort((p, q) => Types[q.k].val.CompareTo(Types[p.k].val));
-            for (int i = 0; i < Math.Min(6, hosts.Count); i++) { hosts[i].att = Att.Tag; Emit(SwEv.Ring, hosts[i].x, hosts[i].y, 18, 1); }
-            Emit(SwEv.Collector, 0, 0, 0, 0, Loc.T("추심선의 압류 딱지 — 부수면 빚 감소"));
         }
 
         void Motion(double dt)

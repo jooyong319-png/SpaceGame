@@ -34,14 +34,14 @@ namespace SalvageRun.EditorTools
 
         static void Close(SweepGame g)
         {
-            var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.loanOpen = false; h.TestBuyAsk(-1);
-            h.TestTip = -1; h.testShopTip = -1; g.sim.M.careerOpen = false; h.lobby = false;
+            var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.TestBuyAsk(-1);
+            h.TestTip = -1; h.testShopTip = -1; h.lobby = false;
         }
 
         static void Build()
         {
             acts = new List<System.Action<SweepGame>>();
-            string[] scenes = { "pro", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "gate", "chain", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12" };
+            string[] scenes = { "pro", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "gate", "chain" };
             for (int lang = 0; lang < 2; lang++)
             {
                 int L = lang;
@@ -49,19 +49,19 @@ namespace SalvageRun.EditorTools
                 acts.Add(g => { g.hud.lobby = true; g.hud.TestSettings(); });
                 acts.Add(g =>
                 {
-                    Close(g); g.hud.flow = 2; g.sim.S.overdue = false;
+                    Close(g); g.hud.flow = 2; g.sim.S.main = 0; g.sim.S.dead = false;
                     foreach (var id in new[] { "e_shop" }) { int i = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = 1; }
                     g.sim.RollShop();
                 });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestSettings(); });
+                acts.Add(g => { Close(g); g.hud.flow = 3; g.sim.S.main = -1; g.sim.S.dead = false; });
+                acts.Add(g => { Close(g); g.hud.flow = 2; g.sim.S.main = 0; g.sim.S.dead = true; });
+                acts.Add(g => { Close(g); g.hud.flow = 3; g.sim.S.dead = false; });
                 acts.Add(g => { Close(g); g.hud.flow = 3; });
                 for (int k = 0; k < 400; k++) { int kk = k; acts.Add(g => { g.hud.flow = 3; g.hud.TestTip = kk < g.hud.TileCount ? kk : -1; }); }
                 acts.Add(g => { Close(g); g.hud.flow = 5; });
                 for (int k = 0; k < 6; k++) { int kk = k; acts.Add(g => { g.hud.flow = 5; g.hud.testShopTip = kk; }); }
                 acts.Add(g => { g.hud.testShopTip = -1; g.hud.TestBuyAsk(0); });
-                for (int s = 0; s < SweepSim.Ships.Length; s++) { int ss = s; acts.Add(g => { Close(g); g.sim.M.careerOpen = true; g.hud.TestHangar(0, ss); }); }
-                acts.Add(g => { g.sim.M.careerOpen = true; g.hud.TestHangar(1, 0); });
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.loanOpen = true; });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.newsOpen = true; });
                 foreach (var sc in scenes)
                 {
@@ -71,9 +71,9 @@ namespace SalvageRun.EditorTools
                 for (int e = 0; e < 4; e++) { int ee = e; acts.Add(g => { Close(g); g.hud.TestEnd(ee); }); }
                 acts.Add(g => g.hud.TestEnd(-1));
                 // 📻 무전 — 모든 줄을 다 찍힌 채로
-                for (int q = 0; q < 16; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestRadio(qq); }); }
+                for (int q = 0; q < 3; q++) { int qq = q; acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestRadio(qq); }); }
                 // 🚀 출동 — 위 줄 · 계기 · 행성 이벤트 안내 전부 · 그다음 결산
-                acts.Add(g => { Close(g); g.hud.flow = 2; g.sim.S.overdue = false; g.hud.Go(); });
+                acts.Add(g => { Close(g); g.hud.flow = 2; g.sim.S.main = 0; g.sim.S.dead = false; g.hud.Go(); });
                 for (int q = 0; q < 30; q++) acts.Add(g => { if (!g.sim.R.over && g.sim.R.fuel < 8) g.sim.R.fuel = 20; });
                 for (int e = 0; e < SweepSim.EventNames.Length; e++) { int ee = e; acts.Add(g => { if (!g.sim.R.over) { g.sim.R.fuel = 20; g.hud.Banner("⚠ " + SweepSim.EventNames[ee] + " — " + SweepSim.EventHint[ee], ee % 2, 2.2f); } }); }
                 acts.Add(g => { g.sim.R.fuel = 0; });

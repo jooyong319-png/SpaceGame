@@ -30,8 +30,8 @@ namespace SalvageRun.Orbit
             {
                 double v = R.dmgBy[i]; if (v <= 0) continue;
                 if (v / tot < 0.01) { etc += v; continue; }
-                string nm = i == 0 ? SweepSim.Ships[sim.Ship].weapon : SweepSim.DmgCatName[i];
-                Color c = i == 0 ? ShipCol[Mathf.Clamp(sim.Ship, 0, ShipCol.Length - 1)] : DmgCol[i];
+                string nm = i == 0 ? SweepSim.Ships[Mathf.Clamp(sim.S.main, 0, SweepSim.Ships.Length - 1)].weapon : SweepSim.DmgCatName[i];
+                Color c = DmgCol[i];
                 dmgItems.Add((nm, v, c));
             }
             dmgItems.Sort((a, b) => b.v.CompareTo(a.v));

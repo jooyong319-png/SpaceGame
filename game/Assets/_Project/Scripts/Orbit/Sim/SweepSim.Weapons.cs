@@ -83,7 +83,7 @@ namespace SalvageRun.Orbit.Sim
         // 서리 원 폭발 — 보조 냉동 무기
         public static double FrostK = 0.42, FrostHold = 1.0;   // 임시값
         public double FrzMul => 2;
-        public double FrostR => awkRad * (44 + 6 * Lv("c_rad") + 8 * Lv("w_frz_u")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * (Lv("w_frz_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("frz"));
+        public double FrostR => awkRad * (44 + 6 * Lv("c_rad") + 8 * Lv("w_frz_u")) * (1 + Part("rad")) * (Lv("w_frz_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * We("frz"));
         void FrostShot()
         {
             var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostHold + (Lv("w_frz_u") >= 1 ? 0.5 : 0) + 0.25 * We("frz") + 0.25 * Lv("w_frz_u");   // 🔫 급속 냉각
@@ -107,7 +107,7 @@ namespace SalvageRun.Orbit.Sim
         void ClusShot()
         {
             var r = R; int u = Lv("w_clus_u"); bool awk = Lv("w_clus_a") > 0; double xk = awkPow;   // ✨ 각성 한 방은 늦게 터지는 포탄에도
-            double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
+            double ax = r.ax, ay = r.ay, R0 = awkRad * (26 + 5 * Lv("c_rad")) * (1 + Part("rad"));
             Emit(SwEv.Shell, ShipX, ShipY, 0, 0, null, ax, ay);
             r.pend.Add(new Blast { x = ax, y = ay, t = 0.35, R = R0, dk = ClusK * xk, wid = 6, awake = awakening });
             int n = ClusN;
@@ -359,7 +359,7 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>🚀 작살선 — 10-18 사장님 「욘두 화살처럼」 (c64a2d03 · 11-27 gear-era-1124 에서 가져옴): 커서 바로 아래 잔해부터 맞히고, 가까운 다음 잔해로 꺾여 이어 튄다. 튈 때마다 피해가 줄고 · 다 튀면 배로 돌아온다 (예전 09-26 은 조준 방향 한 줄 관통)</summary>
         public static double HarpoonHopBase = 150, HarpoonExtraN = 0, HarpoonPerLv = 1, HarpoonPerPlanet = 1;   // 11-10 45280154 범위 단계당 튀는 수 2 → 1 · 임시값
-        public double HarpoonHop => (HarpoonHopBase + 15 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2)) * RadK;   // 다음 표적까지 튀는 반경 · 🗺 맵 배율
+        public double HarpoonHop => (HarpoonHopBase + 15 * Lv("c_rad")) * (1 + Part("rad")) * RadK;   // 다음 표적까지 튀는 반경 · 🗺 맵 배율
         public double HarpoonGrab => HarpoonHop;                                // 조준점에서 첫 표적을 찾는 반경 (+ 잔해 크기) — 찾아가는 화살이라 튀는 반경과 같게
         public int HarpoonN => 3 + (int)HarpoonExtraN + (int)(HarpoonPerLv * Lv("c_rad")) + (int)(HarpoonPerPlanet * Rank);   // 🏹 튀는 횟수 — 칸 단계 · 먼 행성일수록 늘어난다 (10-18 사장님 「반경보다 횟수」) · 관문에 닿아도 세지 않는다
         public static double HarpoonDecay = 0.86, HarpoonFirst = 1.6;           // 튈 때마다 남는 피해 · 첫 방 배수 (10-18 「첫 1방이 매우 강해야」 2.5 → 11-10 1.8 → 11-15 6d271f87 「작살은 좀 너프」 1.6 · 0.86) · 임시값
@@ -425,9 +425,9 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>보조 전격 구체: 날아가며 번개를 내고 도착 후 폭발한다.</summary>
         public const double OrbSpeed = 520, OrbHover = 0.5, ZapEvery = 0.15, ZapK = 0.2, BurstK = 1.0;   // 임시값
-        public double ZapR => (70 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
+        public double ZapR => (70 + 10 * Lv("c_rad")) * (1 + Part("rad"));
         public int ZapN => 2 + Lv("c_rad") / 3 + Lv("w_chain_u");   // 🔫 잔류 전하
-        public double BurstR => (55 + 8 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
+        public double BurstR => (55 + 8 * Lv("c_rad")) * (1 + Part("rad"));
         void Tesla()
         {
             var r = R;
@@ -438,7 +438,7 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>🚀 미사일선 — 조준점 둘레 잔해를 골라 쫓는 작은 미사일 (09-27)</summary>
         public const double MissileGap = 0.25, MissileK = 0.8, MissileSpeed = 620;
-        public double LockR => (140 + 10 * Lv("c_rad")) * (1 + Part("rad")) * (1 + 0.04 * Up(2));
+        public double LockR => (140 + 10 * Lv("c_rad")) * (1 + Part("rad"));
         public int MissileN => 1 + Lv("c_rad") / 3 + (Ship == MissileShip ? FLv('a') : 0);   // 🔫 분산 유도
         Junk LockOn(double x, double y, double rad)
         {
@@ -554,8 +554,8 @@ namespace SalvageRun.Orbit.Sim
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
             if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);                        // 언 것은 두 배
             if (src == 0 && R != null && Ship >= 1 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
-            if (d.sig == GateSig && !GateReady) { Emit(SwEv.GateFx, d.x, d.y, 0, 0); if (Rnd() < 0.08) Emit(SwEv.Pop, d.x, d.y - 30, 0, 4, Loc.T("방어막 — 청구서 ") + GateBill + Loc.T("장 뒤")); return; }   // 🛡 방어막
-            if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 3); if (Up(9) > 0) dmg = Math.Max(1, (int)Math.Round(dmg * (1 + 0.10 * Up(9)))); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
+            if (d.sig == GateSig && !GateReady) return;   // 🛡 방어막
+            if (d.sig == GateSig) { if (src != 0) dmg = Math.Max(1, dmg / 3); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
             Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
             bool fresh = d.hp >= d.max; d.hp -= dmg; d.hit = 0.12; DbgHits++; if (fresh && d.hp <= 0) DbgOneShot++;   // 📊 봇 진단 — 단단함
@@ -669,8 +669,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.att == Att.Gold) v *= 3;   // ✨ 황금 잔해 — 값 ×3 (11-25 복권 보상 뺌)
             if (d.att == Att.Rock)
             {
-                if (Rnd() < 0.4) { S.keys++; Emit(SwEv.Pop, d.x, d.y - 14, 0, 5, Loc.T("열쇠 +1!")); AddNews(null, Loc.T("떠돌이 소행성 속에서 이상한 열쇠가 나왔다"), Loc.T("청소선이 부순 소행성 속에서 반짝이는 금속 조각이 발견됐다. 케슬러 금융은 「우리 것이 아니다」라고 했다.")); }
-                else { double cash = ShopBase * 0.4; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("돈 뭉치 +") + Math.Round(cash).ToString("N0")); }
+                 { double cash = ShopBase * 0.4; S.cash += cash; Emit(SwEv.Pop, d.x, d.y - 14, 0, 4, Loc.T("돈 뭉치 +") + Math.Round(cash).ToString("N0")); }
             }
             if (d.att == Att.Pouch) v *= PouchK;                                // 💰 09-27 「다른 것도 의미 있게」 — 돈 주머니 ×2 → ×2.5 · 늘 숫자가 뜬다
             if (src == 1) v *= DroneMag * DroneValK;
@@ -695,7 +694,7 @@ namespace SalvageRun.Orbit.Sim
                     break;
                 case Att.Beacon: r.rushT = 3 + 2 * Lv("d_sig"); r.rushX = d.x; r.rushY = d.y; Emit(SwEv.Ring, d.x, d.y, 40, 2); break;
                 case Att.BBox:
-                    M.scoops++; S.creditPending += 1;
+                    M.scoops++;
                     AddNews("s" + M.scoops);
                     Emit(SwEv.Pop, d.x, d.y - 14, 0, 3, Loc.T("블랙박스 — 특종 제보!"));
                     break;
@@ -710,19 +709,11 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             if (v <= 0) return;
-            v *= BotEarn;
-            if (d.att == Att.Tag && S.bill < Bills.Length)
-            {
-                double toBill = v * 1.5;
-                r.toBill += toBill; r.cTag++;
-                S.billAmount = Math.Max(0, BillAmount - toBill);
-                Emit(SwEv.Coin, x, y, toBill, 3);
-                return;
-            }
-            double cutAmt = Math.Min(v * Cut, S.debt), got = v - cutAmt;
-            S.cash += got; r.cut += cutAmt; S.debt -= cutAmt;
+            v *= BotEarn * (1 + RecordBonus);
+            double got = v;
+            S.cash += got;
             if (src == 0) r.earnClaw += got; else if (src == 1) r.earnDrone += got; else r.earnBlast += got;
-            if (coin) Emit(SwEv.Coin, x, y, got, src + (cutAmt > 0 ? 10 : 0));
+            if (coin) Emit(SwEv.Coin, x, y, got, src);
         }
 
         void ChainPay()
@@ -740,7 +731,7 @@ namespace SalvageRun.Orbit.Sim
             if (r.clean)
             {
                 M.won = true; M.cleanReady = false; M.legend++;                   // ★ 전설 경력
-                M.history.Add(new PastCompany { company = M.company, bill = S.bill, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, won = true });
+                M.history.Add(new PastCompany { company = M.clone, reached = Frontier, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, won = true });
                 AddNews("clean");
                 Emit(SwEv.Won);
                 return;
@@ -748,32 +739,24 @@ namespace SalvageRun.Orbit.Sim
             if (M.endless)
             {   // ∞ 무한 궤도 — 판이 끝날 때마다 한 층 아래로
                 M.depth++; if (M.depth > M.bestDepth) M.bestDepth = M.depth;
-                if (M.depth % 5 == 0) { S.keys++; AddNews(null, Loc.T("무한 궤도 ") + M.depth + Loc.T("층 — 심연 보급"), Loc.T("깊은 궤도에서 낡은 열쇠 하나가 떠올랐다. (열쇠 +1)")); }
+
             }
             var c = CurContract;
             if (c != null) { r.contractText = c.Value.text; r.contractTarget = c.Value.target; r.contractProg = Math.Min(ContractProgress(r), c.Value.target); }
             if (c != null && ContractProgress(r) >= c.Value.target) { r.contractOk = true; r.bonus = Math.Ceiling(r.Earned * (0.25 + 0.1 * Lv("e_quest"))); S.cash += r.bonus; }
             if (Lv("e_save") > 0) { r.interest = Math.Min(r.Earned, Math.Floor(S.cash * 0.02 * Lv("e_save"))); S.cash += r.interest; }
-            if (S.bill < Bills.Length)
-            {
-                if (BillAmount <= 0) FinishBill();              // 압류 딱지로 다 갚았다
-                else if (!S.overdue)
-                {
-                    S.billDue--;
-                    if (S.billDue <= 0) { S.overdue = true; S.overRuns = 0; Emit(SwEv.Overdue); }   // 납부일 — 갚거나 · 대출받아 갚거나 · 파산 (연체 이자 · 추심은 없앴다)
-                }
-                else S.overRuns++;
-            }
-            if (r.cut > 0) LogLoan(1, r.cut);
             S.lastClaw = r.earnClaw; S.lastDrone = r.earnDrone; S.lastBlast = r.earnBlast; S.runEarn.Add(r.earnClaw + r.earnDrone + r.earnBlast); if (S.runEarn.Count > 6) S.runEarn.RemoveAt(0); S.lastBroke = r.broke; S.lastChain = r.chainBest;
             S.lastContract = r.contractText == null ? 0 : r.contractOk ? 1 : 2;
             if (!R.clean && R.Earned > 0) S.runAvg = S.runAvg <= 0 ? R.Earned : S.runAvg * 0.6 + R.Earned * 0.4;   // 💰 가게 값 기준
             if (!R.clean && R.dmgDone > 0) S.dmgAvg = S.dmgAvg <= 0 ? R.dmgDone : S.dmgAvg * 0.6 + R.dmgDone * 0.4;
             S.gateFrac = 1;                                                  // 🛰 한 판 안에 못 부수면 다음 판엔 다시 가득 (09-26 사장님)
+            bool openedGate = S.gateNext > 0;
             if (S.gateNext > 0) { int nx = S.gateNext; S.gateNext = 0; int pn = NodeIx[PlanetNode[nx]]; if (S.lv[pn] <= 0) S.lv[pn] = 1; PlanetBought(nx); }
+            if (openedGate) S.gateRuns = GateRunsN;
+            else if (HasGate && !M.endless) { S.gateRuns--; if (S.gateRuns <= 0) { S.dead = true; Emit(SwEv.GameOver, 0, 0, M.clone, Frontier, "#" + M.clone); } }
+            if (!HasGate && !M.endless) M.cleanReady = true;
             S.rolls = 0;
             if (ShopOpen) { RollShop(); S.freeRoll = true; }                  // 🔩 가게 진열이 바뀐다 · 공짜 새로고침 한 번
-            CheckClean();                                               // 판 수입에서 떼어 빚을 다 갚았을 수도
             RollContract();
             Emit(SwEv.RunEnd);
         }

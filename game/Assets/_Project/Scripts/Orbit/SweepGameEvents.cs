@@ -305,12 +305,10 @@ namespace SalvageRun.Orbit
                     case SwEv.Shatter: RingFx(at, Ice, 0.3f, 0.6f); OrbitSfx.Play("pick", 0.7f); break;
                     case SwEv.Warn: hud.Banner(e.text, e.k, 2.2f); OrbitSfx.Play("warn", 0.8f); break;
                     case SwEv.EventGo: hud.Banner(e.text, -1, 1.6f); hud.SawEvent(e.k); hud.ActGo((int)e.v); break;   // 🎬 10-10 사건 그림 (셔틀 · 화물선 · 예인선)
-                    case SwEv.Collector: hud.Banner(e.text, -2, 3f); CollectorShip(); OrbitSfx.Play("warn", 1f); break;
                     case SwEv.RunEnd: Save(); hud.OnRunEnd(); PlayLog(); break;
-                    case SwEv.Overdue: OrbitSfx.Play("warn", 1f); hud.RadioOverdue(sim.S.bill); break;
+                    case SwEv.GameOver: hud.Banner(Loc.T("방송 사고"), -2, 3f); Save(); break;
+                    case SwEv.Record: hud.Banner(Loc.T("새 기록"), 1, 3f); Save(); break;
                     case SwEv.Act: hud.ShowAct((int)e.v, e.text); flash = Mathf.Max(flash, 0.8f); shake = Mathf.Max(shake, 0.25f); OrbitSfx.Play("ending", 1f); OrbitSfx.Play("launch", 0.8f); Save(); break;
-                    case SwEv.BillPaid: hud.OnBillPaid(e.text, (int)e.v); hud.RadioPaid((int)e.v); OrbitSfx.Play("unit", 1f); OrbitSfx.Play("buy", 1f, 0.01f); Save(); break;
-                    case SwEv.Bankrupt: OrbitSfx.Play("lock", 1f); hud.RadioBankrupt(); Save(); break;
                     case SwEv.News: hud.OnNews(e.text, e.k == 1); break;
                     case SwEv.Won: OrbitSfx.Play("ending", 1f); Save(); hud.OnWon(); break;
                 }
@@ -520,16 +518,7 @@ namespace SalvageRun.Orbit
             OrbViewEnd(on);
         }
 
-        void CollectorShip()
-        {
-            // 추심선 — 청소선과 같은 배 그림을 빨갛게, 크게. 꼬리에 빨간 불꽃
-            var p = Add(droneArt, PxToWorld(-40, 150), 1.1f, new Color(1f, 0.42f, 0.36f), 6, 3.2f);
-            p.sr.transform.rotation = Quaternion.Euler(0, 0, -90);
-            p.sr.sortingOrder = 85;
-            p.v = new Vector3(1040f / PxPerUnit / 3.2f, -0.2f, 0);
-            var glowTail = Add(glow, PxToWorld(-70, 152), 0.9f, new Color(1f, 0.35f, 0.3f, 0.5f), 6, 3.2f);
-            glowTail.v = p.v;
-        }
+
 
         // 💰 값 숫자 — 가까이(45px) · 막(0.35초) 뜬 같은 색 숫자가 있으면 거기에 더한다 (09-24: +257 수십 개가 뭉쳐 글자 덩어리가 됐다)
         void CoinPop(double x, double y, string pre, double v, Color c)
@@ -579,7 +568,7 @@ namespace SalvageRun.Orbit
                 case Att.FuelPod: return Green;
                 case Att.Pouch: return Amber;
                 case Att.Beacon: case Att.Magnet: return Mag;
-                case Att.Det: case Att.Tag: return Red;
+                case Att.Det: return Red;
                 case Att.Ice: return Ice;
                 case Att.Armor: return new Color(0.42f, 0.46f, 0.52f);
                 case Att.BBox: return Orange;

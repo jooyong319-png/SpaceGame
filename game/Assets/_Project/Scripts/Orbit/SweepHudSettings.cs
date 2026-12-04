@@ -69,7 +69,7 @@ namespace SalvageRun.Orbit
         }
         public void TestSettings() => settingsOpen = true;   // 에디터 캡처용
         int roomGo; float roomGoAt;                                         // 🧭 새 방을 사면 그 방으로 (0.5초 뒤)
-        void RoomGoTick() { if (roomGoAt > 0 && Time.unscaledTime >= roomGoAt) { roomGoAt = 0; if (sim.R.over && !sim.M.careerOpen) GoFlow(roomGo); } }
+        void RoomGoTick() { if (roomGoAt > 0 && Time.unscaledTime >= roomGoAt) { roomGoAt = 0; if (sim.R.over) GoFlow(roomGo); } }
         void SettingsWin()
         {
             GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;

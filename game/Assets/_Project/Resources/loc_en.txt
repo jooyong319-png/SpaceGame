@@ -1793,3 +1793,32 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 대왕 드론	King Drone
 드론 하나가 대왕 드론 · 크고 피해 ×3	One drone becomes a king drone: twice the size and triple damage
 <size=11><color=#8a93a3>휠 · 끌기 = 이동 · Shift+누르기 = 다섯 번</color></size>	<size=11><color=#8a93a3>Wheel · Drag = move · Shift+click = ×5</color></size>
+청소부 #	Sweeper #
+방송 사고	Broadcast failure
+에서 송출 중단	 broadcast ended
+출근	Report for duty
+주포 하나 · 끝까지	One main weapon to the end
+주포 선택	Choose main weapon
+수익 +	Earnings +
+% ⚑	% ⚑
+까지	 reached
+남은 출동	Runs left
+새 기록	New record
+다음 출동	Next run
+정비소	Workshop
+Space = 출동 · 창밖 = 현재 궤도	Space = launch · View = current orbit
+출동 준비 완료	Ready to launch
+관문까지 출동	Runs until the gate
+ 도달	 reached
+다음 출동 때 자동 사용	Automatically used next run
+청소부의 첫 출동	The sweeper's first run
+심우주 · 카이퍼 벨트까지	Deep space · to the Kuiper belt
+yoon|청소부, 첫 출동이야.	yoon|Sweeper, your first run.
+yoon|정비소에서 주포 하나를 고르고 출동해. 잔해를 부수면 돈이 돼.	yoon|Choose one main weapon in the workshop, then launch. Debris earns cash.
+yoon|남은 출동 안에 부수면 다음 행성 항로가 열려. 치다 보면 비싼 파편도 떨어져.	yoon|Break the gate before your runs expire to open the next route. Valuable debris may fall from it.
+모든 값 +25%	All values +25%
+가끔 소행성 출현 · 부수면 돈 뭉치	Asteroids sometimes appear · break them for cash
+ / 6 · 기록 보관	 / 6 · Record kept
+궤도 청소 완료	Orbit cleared
+지난 청소부들	Previous sweepers
+오르트 구름 — 단단한 얼음 혜성 떼 · 혜성 머리 주의	Oort cloud · tough ice comets · watch their heads

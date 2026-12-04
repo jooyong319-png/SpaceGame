@@ -9,7 +9,12 @@ namespace SalvageRun.Orbit.Sim
         // ───────────────────────── 트리
         public double Cost(int i) => CostAt(i, S.lv[i]);
         public const double CostMul = 4.5;                                   // 💰 09-26 사장님 「아직도 너무 싸」 — 칸 값 전체 배수 (봇으로 맞춤)
-        double CostAt(int i, int l) { var n = Nodes[i]; int k = LevelTile(i, l), a = ZoneNeed(i) && k > 1 ? TileLv(i, k - 1) : 0; int z = ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1); return Math.Ceiling(CostMul * ZoneCostK[z] * EffFirst(i) * Math.Pow(n.mult, l - a) * (1 - 0.15 * Cr(2)) * (1 - 0.05 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1)); }
+        double FormerKeyPrice(int i)
+        {
+            var par = Layout[Nodes[i].id].par;
+            return 3 * EffFirst(NodeIx.TryGetValue(par, out int near) ? near : Math.Max(0, i - 1));   // 임시값
+        }
+        double CostAt(int i, int l) { var n = Nodes[i]; int k = LevelTile(i, l), a = ZoneNeed(i) && k > 1 ? TileLv(i, k - 1) : 0; int z = ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1); return Math.Ceiling(CostMul * ZoneCostK[z] * (FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l - a) * (1 - 0.05 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1)); }
         public static double DroneCostK = 2.5, BhCostK = 2.5;                    // 💰 09-27 밤 사장님 「드론이 센 건 드론 칸 값을, 블랙홀도」 — 드론 · 블랙홀 줄 칸 값 배수
         public static double PowEarlyK = 0.3;
         // 🪜 09-27 밤 사장님 「스킬 찍다가 갑자기 싸지는 구간 — 흡입 반경 1」: 뒤에 붙은 칸 첫 값이 붙은 앞 칸 값보다 쌌다 (134칸 중 40칸).
@@ -79,7 +84,6 @@ namespace SalvageRun.Orbit.Sim
             if (!R.over || State(i) != NodeSt.Can) return false;
             S.cash -= TileCost(i); S.lv[i] = Infinite(i) ? S.lv[i] + 1 : PurchaseLevel(i);
             var id = Nodes[i].id;
-            if (KeyNodes.Contains(id)) S.keys--;   // 🔑 파산해도 남는다
             if (id == "e_shop") RollShop();
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
@@ -119,7 +123,7 @@ namespace SalvageRun.Orbit.Sim
             }
         }
         public int ZoneOpen { get { int oi = 0; while (oi + 1 < OrbitOrder.Length && (S.planets & (1 << OrbitOrder[oi + 1])) != 0) oi++; return oi; } }
-        public static bool ZoneNeed(int i) { var id = Nodes[i].id; return !id.StartsWith("p_") && id != "e_shop" && !KeyNodes.Contains(id) && !Infinite(i) && !Ring4(id) && !(id.StartsWith("w_") && id.EndsWith("_e")) && ShipOfNode(id) < 0; }   // 🔫 배 전용 칸도 뺀다 (배마다 다르다) · 무기 특화 칸은 더 파고드는 선택 — 다 찍기에서 뺀다 (09-25 밸런스: 토성 구역 3480만 중 1800만이 레일건 특화)
+        public static bool ZoneNeed(int i) { var id = Nodes[i].id; return !id.StartsWith("p_") && id != "e_shop" && !Infinite(i) && !Ring4(id) && !(id.StartsWith("w_") && id.EndsWith("_e")) && ShipOfNode(id) < 0; }   // 🔫 배 전용 칸도 뺀다 (배마다 다르다) · 무기 특화 칸은 더 파고드는 선택 — 다 찍기에서 뺀다 (09-25 밸런스: 토성 구역 3480만 중 1800만이 레일건 특화)
         public int ZoneLeft(int z) { int c = 0; for (int i = 0; i < Nodes.Length; i++) if (Zone[i] == z && ZoneNeed(i) && S.lv[i] <= 0) c++; return c; }
 
         public NodeSt State(int i)
@@ -137,7 +141,6 @@ namespace SalvageRun.Orbit.Sim
             var pl = Layout[n.id];
             if (Array.IndexOf(WeaponNode, n.id) > 0) { if (S.lv[NodeIx["d_n"]] < TileLv(NodeIx["d_n"], 2)) return NodeSt.Hidden; }
             else if (pl.par != "R" && S.lv[NodeIx[pl.par]] < TileLv(NodeIx[pl.par], pl.tile)) return NodeSt.Hidden;
-            if (KeyNodes.Contains(n.id) && S.keys < 1) return NodeSt.Poor;          // ◆ 열쇠가 없다
             return S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
         }
         public bool Buy(int i) => BuyTile(i);

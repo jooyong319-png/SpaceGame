@@ -92,8 +92,8 @@ namespace SalvageRun.Orbit
         }
 
         // 12-04 사장님 「같은 모양 쓰지 마 · 데미지 관련 나눠」 — 상자 = 하는 일 하나 (칸 수로 자르지 않음) · 머리 모듈은 상자마다 다른 그림 head_<key>
-        static readonly string[] TreeBoxKeys = { "claw_fire", "claw_shot", "ship", "drone_fleet", "drone_perf", "drone_supply", "bh_pull", "bh_blast", "bh_freq", "nova", "hull", "eco_val", "eco_eye", "eco_debt", "w_laser", "w_chain", "w_vac", "w_mine", "w_frz", "w_clus", "w_rail", "w_orb", "route", "cross" };
-        static readonly int[] TreeBoxTheme = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 5, 4, 4, 4, 7, 7, 7, 7, 7, 7, 7, 7, 6, 8 };
+        static readonly string[] TreeBoxKeys = { "claw_fire", "claw_shot", "ship", "drone_fleet", "drone_perf", "drone_supply", "bh_pull", "bh_blast", "bh_freq", "nova", "hull", "eco_val", "eco_eye", "w_laser", "w_chain", "w_vac", "w_mine", "w_frz", "w_clus", "w_rail", "w_orb", "route", "cross" };
+        static readonly int[] TreeBoxTheme = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 5, 4, 4, 7, 7, 7, 7, 7, 7, 7, 7, 6, 8 };
         static readonly Dictionary<string, string> TreeBoxOf = MakeTreeBoxOf();
         static Dictionary<string, string> MakeTreeBoxOf()
         {
@@ -110,7 +110,6 @@ namespace SalvageRun.Orbit
             Put("hull", "c_fuel", "c_find", "m_fuel", "o_wide", "q_gold", "o_mega");
             Put("eco_val", "e_val", "e_save", "e_used", "e_shop", "k_eco", "m_val", "i_eco");
             Put("eco_eye", "e_vault", "e_att", "e_tip", "e_brink", "e_quest");
-            Put("eco_debt", "e_talk", "e_guard", "q_debt");
             Put("w_laser", "v_volley", "w_slot2");
             return m;
         }
@@ -229,7 +228,7 @@ namespace SalvageRun.Orbit
             return 0;
         }
 
-        static readonly string[] PlanetHint = { "", Loc.T("달 — 느린 궤도 · 금고 위성이 많아 노려 볼 만함"), Loc.T("화성 — 판 중간에 모래 폭풍 · 얼음 껍질은 먼저 깨 둘 것"), Loc.T("목성 — 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에"), Loc.T("토성 — 고리가 두 겹 · 가운데 틈은 비어 있음") , Loc.T("소행성대 — 단단한 암석과 광석 많음"), Loc.T("천왕성 — 옆으로 누운 궤도 · 얼음 결정"), Loc.T("해왕성 — 초속 폭풍이 잔해를 흩뜨림"), Loc.T("카이퍼 벨트 — 태양계 끝 · 고대 탐사선과 혜성"), Loc.T("오르트 구름 — 단단한 얼음 혜성 떼 · 혜성 머리를 맞히면 열쇠"), Loc.T("태양권 계면 — 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5"), Loc.T("성간 공간 — 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부") };
+        static readonly string[] PlanetHint = { "", Loc.T("달 — 느린 궤도 · 금고 위성이 많아 노려 볼 만함"), Loc.T("화성 — 판 중간에 모래 폭풍 · 얼음 껍질은 먼저 깨 둘 것"), Loc.T("목성 — 잔해를 안쪽으로 모으는 중력 · 블랙홀은 안쪽 가장자리에"), Loc.T("토성 — 고리가 두 겹 · 가운데 틈은 비어 있음") , Loc.T("소행성대 — 단단한 암석과 광석 많음"), Loc.T("천왕성 — 옆으로 누운 궤도 · 얼음 결정"), Loc.T("해왕성 — 초속 폭풍이 잔해를 흩뜨림"), Loc.T("카이퍼 벨트 — 태양계 끝 · 고대 탐사선과 혜성"), Loc.T("오르트 구름 — 단단한 얼음 혜성 떼 · 혜성 머리 주의"), Loc.T("태양권 계면 — 태양풍이 불면 잔해가 한쪽으로 쏠림 · 폭풍 땐 값 ×1.5"), Loc.T("성간 공간 — 드문드문하지만 하나하나가 비쌈 · 결정 하나를 깨면 같은 결정 전부") };
         // 🎨 12-03 사장님 「허전해 · 외적 퀄리티」 — 회로판 그림 (Resources/tree: 머리 모듈 9 · 칩 틀 3 · 기판 · 상자 테)
         static readonly Dictionary<string, Texture2D> treeArt = new Dictionary<string, Texture2D>();
         static Texture2D TreeArt(string name)
@@ -433,6 +432,12 @@ namespace SalvageRun.Orbit
         {
             EnsureGraph();
             var S = sim.S;
+            if (S.main < 0)
+            {
+                GUI.color = BpBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+                MainChoice();
+                return;
+            }
             if (S.treeIntro && !OpeningOn) { if (reduceMotion) S.treeIntro = false; else OpeningStart(); }
             if (OpeningOn) { var ev0 = Event.current; if (ev0.isMouse || ev0.isKey || ev0.type == EventType.ScrollWheel) ev0.Use(); return; }
             float right = (monTex != null ? MonRight : ox + 960) - 12;      // 오른쪽 세로 탭 · 모니터 테(8) · ⚙ 설정 앞에서 멈춘다 (넓은 화면 ox+948)
@@ -448,15 +453,9 @@ namespace SalvageRun.Orbit
             float cashLw = dim.CalcSize(new GUIContent(Loc.T("돈"))).x;   // 🌐 이름 폭만큼 띄운다 (영어 Cash 는 더 길다)
             Lbl(new Rect(ox + 16, 12, cashLw + 4, 20), Loc.T("돈"), dim);
             Lbl(new Rect(ox + Mathf.Max(38, 22 + cashLw), 6, 240, 32), "<color=#ffdf95>" + KNum.Fmt(shown) + "</color>", big);
+            RecordBonusLabel(new Rect(ox + 260, 14, 390, 22));
             big.fontSize = 20;
             var cp = RoomPt(new Vector2(ox + 60, 22)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale);
-            if (S.bill < SweepSim.Bills.Length && !sim.M.cleanReady)
-            {
-                string bl = Loc.T("청구서 · ") + SweepSim.Bills[S.bill].t + " <color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color>" + (S.overdue ? Loc.T("  <color=#ff8a7a>오늘 납부일</color>") : " · " + S.billDue + Loc.T("판 남음")) + (S.debt > 0 ? Loc.T("  <color=#ffb3a8>빚 ") + KNum.Fmt(S.debt) + "</color>" : "") + (S.cash >= sim.BillAmount ? Loc.T("  <color=#6fcf97>▶ 눌러서 갚기</color>") : "");
-                bool loanPay = S.overdue && S.cash < sim.BillAmount && sim.BillAmount - S.cash <= sim.LoanCap;
-                if (loanPay) bl += Loc.T("  <color=#6fcf97>▶ 대출 ") + KNum.Fmt(sim.BillAmount - S.cash) + Loc.T(" 받아 갚기</color>");
-                if (BpBtn(new Rect(ox + 240, 8, 500, 30), bl, S.cash >= sim.BillAmount || loanPay)) { if (S.cash >= sim.BillAmount) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
-            }
             int unreadN = sim.Unread;
             // 오른쪽 끝은 ⚙ 설정 단추(vw-58) 앞에서 멈춘다 — 겹쳐서 설정을 누르면 신문이 열렸다 (09-28)
             if (BpBtn(new Rect(ox + 750, 8, Mathf.Min(166, vw - 66 - (ox + 750)), 30), Loc.T("궤도일보") + (unreadN > 0 ? "  <color=#ff8a7a>● " + unreadN + "</color>" : ""))) { newsOpen = true; newsSel = -1; }
@@ -633,7 +632,6 @@ namespace SalvageRun.Orbit
                 if (sil) { GUI.color = new Color(0.42f, 0.48f, 0.56f); Lbl(new Rect(pc.x - sz / 2, pc.y - sz / 2, sz, sz), "<size=" + Mathf.RoundToInt(sz * 0.5f) + "><b>?</b></size>", center); }   // 12-04 사장님 「다음다음 칸도 보이게 · 아이콘은 ?」
                 else if (planetI > 0) { var plr = new Rect(pc.x - isz * 0.62f, pc.y - isz * 0.62f, isz * 1.24f, isz * 1.24f); GUI.color = owned ? Color.white : next ? new Color(0.6f, 0.62f, 0.66f) : new Color(0.2f, 0.22f, 0.26f); var ps = PlanetArt.Icon(planetI); GUI.DrawTextureWithTexCoords(plr, ps.texture, SprUV(ps)); }
                 else DrawIcon(new Rect(pc.x - isz / 2, pc.y - isz / 2, isz, isz), isRoot ? "R" : n.id);
-                if (!isRoot && SweepSim.KeyNodes.Contains(n.id) && !sil) { float kp = sim.S.keys > 0 && next ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3 + k) : 0.3f; GUI.color = new Color(0.71f, 0.61f, 1f, owned ? 0.9f : 0.35f + 0.3f * kp); Frame(new Rect(r.x - 3 * zz, r.y - 3 * zz, r.width + 6 * zz, r.height + 6 * zz), GUI.color, 1.5f); GUI.color = Color.white; }   // 열쇠 칸 — 보라 테 · 열쇠가 있을 때만 깜빡
                 if (!isRoot && n.max == 1 && System.Array.IndexOf(SweepSim.WeaponNode, n.id) == sim.S.weapon && owned) { GUI.color = new Color(1f, 0.55f, 0.5f); Lbl(new Rect(pc.x - 40, r.yMax + 2 * zz, 80, 16), Loc.T("<size=10><b>장착 중</b></size>"), center); GUI.color = Color.white; }
                 if (lockedTile && next) { float u = Mathf.Max(1f, Mathf.Round(1.6f * zz)); bool gate = gtiles[k].stat >= 0 && (sim.CapLocked(gtiles[k].stat) || n.id.StartsWith("p_")); Padlock(new Vector2(r.xMax - 4 * u, r.y + 4 * u), u, gate ? new Color(1f, 0.7f, 0.42f) : new Color(0.6f, 0.65f, 0.72f)); }   // 🔒 잠김 = 자물쇠 (주황 = 관문을 부수면 풀린다)
                 if (!isRoot && SweepSim.Tiles(t.stat) > 1 && userZ >= 0.85f)   // 12-01 사장님 「멀리 가면 0/3 이 깨져 보임」 — 축소하면 숫자 숨김 (임시값 0.85)
@@ -661,7 +659,6 @@ namespace SalvageRun.Orbit
                     if (n.id == "e_shop") { roomGo = 5; roomGoAt = Time.unscaledTime + 0.5f; }                // 🧭 09-27 사장님 「가게 스킬 열리면 바로 거기 가게」 — 사는 효과를 보고 그 방으로
                     else if (n.id == "v_volley" && sim.S.lv[t.stat] == 1) Guide(Loc.T("전탄 발사 해금 — 출동 중 게이지가 차면 Space · 계기판 가운데 단추 (무기 2개부터)"));
                     nodePulse[t.stat] = 1; OrbitSfx.Play("buy", 0.7f, 0.01f, 0.15f); lastBuyBranch = n.branch; panelK = k;
-                    if (SweepSim.KeyNodes.Contains(n.id)) Frame(new Rect(pc.x - tile * 0.6f, pc.y - tile * 0.6f, tile * 1.2f, tile * 1.2f), SweepGame.Amber, Mathf.Max(1, zz));
                 }
                 else if (clicked && ns != NodeSt.Max)
                 { OrbitSfx.Play("clank", 0.35f, 0.05f, 0f); tileDenyT[k] = Time.unscaledTime; int bk = ns == NodeSt.Hidden ? BlockTile(k) : -1; Deny(pc, bk >= 0 ? TileName(bk) + Loc.T(" 먼저") : WhyNot(t.stat)); }   // 🚫 안 눌리는 칸 — 왜 안 되는지 그 자리에 (09-25 사장님 「안 눌리는 게 있던데」)
@@ -725,12 +722,6 @@ namespace SalvageRun.Orbit
                     Lbl(new Rect(x + 16, y, w + 4, 18), t, label); x += w + 34;
                 }
                 LegendKey(SweepGame.Amber, false, Loc.T("보유 칸")); LegendKey(SweepGame.Amber, true, Loc.T("구매 가능")); LegendKey(BpTile, false, Loc.T("아직 · 잠김"));
-                if (S.keys > 0 || sim.ShopOpen)   // 열쇠 · 부품 가게 — 둘째 줄이 없어져 아래 줄로 (뜰 때만)
-                {
-                    var kr = new Rect(x, y - 3, 70, 24); x = kr.xMax + 6;
-                    GUI.color = new Color(0.08f, 0.07f, 0.15f); GUI.DrawTexture(kr, white); Frame(kr, new Color(KeyCol.r, KeyCol.g, KeyCol.b, 0.7f), 1); GUI.color = Color.white;
-                    Lbl(kr, Loc.T("<size=12><color=#d8ccff>열쇠 <b>") + S.keys + "</b></color></size>", center);
-                }
                 if (sim.ShopOpen)
                 {
                     int filled = 0; foreach (var pp in S.parts) if (pp >= 0) filled++;
@@ -882,7 +873,8 @@ namespace SalvageRun.Orbit
                 for (int j = 1; j <= tiles; j++) { GUI.color = sim.S.lv[t.stat] >= SweepSim.TileLv(t.stat, j) ? SweepGame.Amber : BpEdge; GUI.DrawTexture(new Rect(x + (j - 1) * 22, y, 18, 6), white); }
                 GUI.color = Color.white; y += 14;
             }
-            Text("<color=#c9c3b6>" + KWrap(sim.NodeDesc(t.stat), 12, w) + "</color>", pBody, 10);
+            string nodeDesc = n.id == "k_eco" ? Loc.T("모든 값 +25%") : n.id == "q_rock" ? Loc.T("가끔 소행성 출현 · 부수면 돈 뭉치") : sim.NodeDesc(t.stat);
+            Text("<color=#c9c3b6>" + KWrap(nodeDesc, 12, w) + "</color>", pBody, 10);
             Rule();
             int nextTile = sim.NextTile(t.stat);
             int from = nextTile <= 1 ? 0 : SweepSim.TileLv(t.stat, nextTile - 1), to = SweepSim.TileLv(t.stat, nextTile);
@@ -891,21 +883,16 @@ namespace SalvageRun.Orbit
             if (vis == 3 && !inf) Text(Loc.T("<color=#8a93a3>지금</color>  <color=#ffdf95>") + Val(n.id, to) + "</color>", pBody, 6);   // 산 칸은 지금 값만
             else Text("<color=#8a93a3>" + Loc.T("지금 ") + "</color>" + Val(n.id, from) + "\n<color=#8a93a3>" + Loc.T("구매 후 ") + "</color><color=#ffdf95>" + Val(n.id, to) + "</color>", pBody, 6);
             Rule();
-            int b = System.Array.IndexOf(SweepSim.BranchIds, n.branch);
-            string foot;
+            string foot = "";
             if (vis == 3 && inf) foot = "<color=#ffdf95>∞ " + sim.S.lv[t.stat] + Loc.T("번 구매 · 반복 구매 가능</color>");   // 누적 칸 — 다음 가격은 단추에
             else if (vis == 3) foot = Loc.T("<color=#6fcf97>보유 중</color>");
-            else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? (sim.GateReady ? "" : Loc.T("청구서 ") + sim.GateBill + Loc.T("장을 갚으면 나타나는 ")) + sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
+            else if (ns == NodeSt.Locked && n.id.StartsWith("p_")) foot = "<color=#ffb36b>🛰 " + (sim.HasGate ? sim.GateName + Loc.T(" 관문을 부수면 해금") : Loc.T("앞 항로부터")) + "</color>";   // 🛰 항로 = 관문
             else if (ns == NodeSt.Locked && sim.CapLocked(t.stat)) foot = "<color=#ffb36b>" + SweepSim.ZoneName[SweepSim.TileZone(t.stat, nextTile)] + Loc.T(" 진입 시 오픈") + "</color>";
             else if (ns == NodeSt.Locked && SweepSim.Zone[t.stat] > sim.ZoneOpen) foot = "<color=#ff9b8f>" + SweepSim.ZoneName[SweepSim.Zone[t.stat]] + Loc.T(" 항로를 열면 해금</color>");
-            else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 항로를 열면 — 외행성 면허</color>") : Loc.T("<color=#ff9b8f>청구서 ") + SweepSim.BranchNeed[b] + Loc.T("을 갚으면 해금</color>");
+            else if (ns == NodeSt.Locked) foot = SweepSim.Ring4(n.id) ? Loc.T("<color=#ff9b8f>목성 항로를 열면 — 외행성 면허</color>") : Loc.T("<color=#ff9b8f>앞 칸 구매 필요</color>");
             else if (ns == NodeSt.Hidden) { int bk = BlockTile(k); foot = "<color=#ff9b8f>" + (bk >= 0 ? "「" + TileName(bk) + Loc.T("」 먼저 구매 필요") : Loc.T("앞 칸 먼저 구매 필요")) + "</color>"; }   // 어느 칸인지 콕 집어 (09-25 사장님)
-            else if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) foot = Loc.T("<color=#ff9b8f>+ 열쇠 1 (없음)</color>");   // 돈은 되는데 열쇠가 없다
             else if (ns == NodeSt.Poor) foot = "<color=#ff9b8f>" + Loc.T("돈 ") + KNum.Fmt(sim.TileCost(t.stat) - sim.S.cash) + Loc.T(" 부족") + "</color>";
-            else foot = SweepSim.KeyNodes.Contains(n.id) ? Loc.T("  <color=#d8ccff>+ 열쇠 1</color>").Trim() : "";
             if (foot.Length > 0) Text(KWrapRich(foot, 12, w), pBody, 6);
-            bool keyNote = vis != 3 && SweepSim.KeyNodes.Contains(n.id) && ns != NodeSt.Locked && ns != NodeSt.Hidden;
-            if (keyNote) Text("<size=11><color=#b9a9ee>" + KWrap(sim.S.keys < 1 ? Loc.T("열쇠 0 — 청구서를 갚거나 파산하면 +1") : Loc.T("가진 열쇠 ") + sim.S.keys + Loc.T(" · ◆ 핵심 칸은 파산해도 유지"), 11, w) + "</color></size>", pBody, 6);
             // [사기] — 칸을 누르는 것과 같다
             var bb = new Rect(x, pr.yMax - 52, w, 38);
             bool canBuy = (vis == 2 || inf && vis == 3) && ns == NodeSt.Can;
@@ -943,7 +930,6 @@ namespace SalvageRun.Orbit
                 case "x_claw_arm": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_arm_drone": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_drone_bh": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
-                case "x_bh_eco": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "x_route_claw": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "i_claw": return Loc.T("화력 +") + 10 * l + "%";
                 case "i_drone": return Loc.T("드론 +") + 10 * l + "%";
@@ -971,7 +957,7 @@ namespace SalvageRun.Orbit
                 case "k_claw": case "k_drone": case "k_bh": case "k_eco": case "k_route": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "w_slot2": return l > 0 ? Loc.T("발동률 ×1.5") : Loc.T("없음");
                 case "v_volley": { double[] du = { 0, 0.5, 0.8, 1.1 }, gp = { 0, 0.16, 0.12, 0.09 }, fl = { 0, 0.5, 0.75, 1 }; int q = Mathf.Clamp(l, 0, 3); return q == 0 ? Loc.T("없음") : du[q].ToString("0.0") + Loc.T("초 · 초당 ") + Mathf.RoundToInt((float)(1 / gp[q])) + Loc.T("발"); }   // 게이지 배율은 설명에 — 값 줄이 길어 잘렸다
-                case "q_debt": case "q_meteor": case "q_sling": case "q_rock": case "q_gold": case "q_lazy": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
+                case "q_meteor": case "q_sling": case "q_rock": case "q_gold": case "q_lazy": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "p_moon": case "p_mars": case "p_jup": case "p_sat": return l > 0 ? Loc.T("열림 — 항로 다이얼에서 선택") : Loc.T("잠김");
                 case "c_fuel": return "+" + Mathf.RoundToInt((float)(SweepSim.FuelTankPct * l * 100)) + "%";
                 case "c_crit": return (5 * l) + "%";
@@ -1001,10 +987,8 @@ namespace SalvageRun.Orbit
                 case "e_vault": return "+" + (50 * l) + "%";
                 case "e_att": return "+" + (40 * l) + "%";
                 case "e_quest": return "+" + (25 + 10 * l) + "%";
-                case "e_talk": return Loc.T("기한 +") + l + Loc.T("판");
                 case "e_tip": return (25 + 10 * l) + "%";
                 case "e_save": return Loc.T("이자 ") + (2 * l) + "%";
-                case "e_guard": return Loc.T("상환 ") + (l > 0 ? 20 : 30) + "%";
                 case "e_used": return "-" + (5 * l) + "%";
             }
             return l.ToString();

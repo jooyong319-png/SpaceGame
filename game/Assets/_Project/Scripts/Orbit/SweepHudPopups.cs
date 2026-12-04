@@ -18,12 +18,11 @@ namespace SalvageRun.Orbit
         public string WhyNot(int i)
         {
             var n = SweepSim.Nodes[i]; var st = sim.State(i); int z = SweepSim.Zone[i];
-            if (st == NodeSt.Locked && n.id.StartsWith("p_")) return sim.HasGate ? (sim.GateReady ? "🛰 " + sim.GateName + Loc.T(" 관문을 부수면") : Loc.T("🛰 청구서 ") + sim.GateBill + Loc.T("장 뒤 관문")) : Loc.T("항로 먼저");
+            if (st == NodeSt.Locked && n.id.StartsWith("p_")) return sim.HasGate ? ("🛰 " + sim.GateName + Loc.T(" 관문을 부수면")) : Loc.T("항로 먼저");
             if (st == NodeSt.Locked && sim.CapLocked(i)) return Loc.T("행성 한도 — ") + sim.GateName + Loc.T(" 부수면 한 칸 더");
             if (st == NodeSt.Locked && SweepSim.Ring4(n.id) && sim.Lv("p_jup") <= 0) return Loc.T("목성 항로 먼저");
             if (st == NodeSt.Locked && z > sim.ZoneOpen) return SweepSim.ZoneName[z] + Loc.T(" 항로 먼저");
             if (st == NodeSt.Hidden) return Loc.T("앞 칸 먼저");
-            if (SweepSim.KeyNodes.Contains(n.id) && sim.S.keys < 1) return Loc.T("열쇠 없음");
             return Loc.T("돈 부족 · ") + KNum.Fmt(sim.TileCost(i) - sim.S.cash);
         }
         void BuyFxDraw()
@@ -52,12 +51,10 @@ namespace SalvageRun.Orbit
         }
 
         // ⚔ 무기 단추 — 정비고 왼쪽 위. 산 무기만
-        int weaponDrop = -1;                                                  // 펼친 목록 — 0 주 무기 · 1 보조 무기
         /// <summary>⚔ 무기 고르기 — 평소엔 「무기 ▾」 한 칸, 누르면 산 무기 목록이 펼쳐진다 (아홉 개가 트리를 덮지 않게)</summary>
         // 🔫 무기 효과판 — 산 무기와 발동 확률 (09-24: 무기를 골라 끼우던 목록을 없앴다)
         void WeaponBar(Rect r)
         {
-            weaponDrop = -1;
             var list = new System.Collections.Generic.List<int>();
             for (int w = 1; w < SweepSim.ProcBase.Length; w++) if (sim.ProcChance(w) > 0) list.Add(w);
             var b = new Rect(r.x, r.y, 190, 26 + 18 * System.Math.Max(1, list.Count));
@@ -72,6 +69,5 @@ namespace SalvageRun.Orbit
         }
         static int NodeIndex(string id) { for (int i = 0; i < SweepSim.Nodes.Length; i++) if (SweepSim.Nodes[i].id == id) return i; return 0; }
 
-        public void TestOpen(string w, bool v) { if (w == "bank") bankruptArmed = v; else if (w == "glass") glassOpen = v; }   // 에디터 시험용 — 비공개 창 열기
     }
 }

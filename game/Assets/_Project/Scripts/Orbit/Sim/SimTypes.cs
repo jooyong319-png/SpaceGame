@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit.Sim
 {
     // 🧩 규칙에서 쓰는 데이터 모양 — 잔해 · 저장(회사 · 경력) · 한 판 · 사건 (09-28 SweepSim.cs 에서 나눔)
 
-    public enum Att { None, FuelPod, Pouch, Beacon, Magnet, Det, Ice, Cable, Armor, BBox, Tag, Gold, Rock }
+    public enum Att { None, FuelPod, Pouch, Beacon, Magnet, Det, Ice, Cable, Armor, BBox, Gold, Rock }
 
     public class Junk
     {
@@ -21,29 +21,26 @@ namespace SalvageRun.Orbit.Sim
     public class NewsItem { public string id, kind, head, body; public int run, company; public bool read; }
 
     [Serializable]
-    public class PastCompany { public int company, bill, runs; public double minutes; public bool won; }
-
-    [Serializable]
-    public class LoanRec { public int kind, run; public double amt; }   // kind 0 대출 · 1 판 수입에서 자동 상환 · 2 직접 상환
+    public class PastCompany { public int company, reached, runs; public double minutes; public bool won; }
 
     [Serializable]
     public class SweepState
     {
-        public int version = 34;   // 34 = 새 스킬 네 칸
-        public int weapon, weapon2 = -1, keys;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
+        public int version = 35;
+        public int gateRuns = 6, main = -1; public bool dead;
+        public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
         public List<int> shop = new List<int>();
         public int shopSale = -1, nFuel, nDmg, nVal; public bool freeRoll = true;
         public double runAvg; public int rolls;
         public double gateFrac = 1, gateMax, dmgAvg; public int gateNext, gateLines, gateLinesV;   // 👾 gateLines = HP 바 줄 수 (관문이 뜰 때 정함) · gateLinesV = 줄 수 셈법 판 (3 = 줄 하나 주포 세 방 · 옛 저장은 다시 셈)   // gateMax = 이 관문 체력(처음 뜰 때 정한다) · dmgAvg = 판당 준 피해 평균                           // 🛰 관문 — 남은 체력(판을 넘어 남는다) · 부순 판이 끝나면 열 행성 (09-26)                                   // 💰 최근 판당 수입(가게 값 기준) · 이번 판 새로고침 횟수 (09-26)
         public int layout;                                               // 칸 배치 판 — 2 = 새 칸 12개가 맨 뒤 (09-25). 0 이면 옮겨 준다   // 🔩 가게 v2 — 오늘의 반값 칸 · 판마다 공짜 새로고침 · 🧃 소모품(다음 판)                             // 가게 진열 (Parts.Key = 열쇠)                                                   // ⚔ 장착한 무기 (0 집게 빔 · 1 레이저 · 2 번개)
-        public double cash, billAmount = -1, creditPending, startedAt, debt;   // debt = 갚아야 할 빚 (대출 × 배수)
-        public int runs, orbit, bill, billDue = 5, overRuns, contract = -1;
-        public bool overdue, rerolled;
+        public double cash, startedAt;
+        public int runs, orbit, contract = -1;
+        public bool rerolled;
         public bool treeIntro;
         public int[] lv = new int[SweepSim.NodeCount];
         public int planets = 1;                                          // 연 행성 (비트) — 지구는 늘
-        public List<LoanRec> loanLog = new List<LoanRec>();          // 대출 창에 보이는 내역 (최근 30개)
         public List<double> runEarn = new List<double>();                 // 최근 출동 벌이 (조종실 브라운관 막대 · 6개)
         public double lastClaw, lastDrone, lastBlast; public int lastBroke = -1, lastChain, lastContract;   // 조종실 출동 보고 — 껐다 켜도 남게 (lastContract 0 없음 · 1 성공 · 2 실패)
     }
@@ -51,16 +48,11 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepMeta
     {
-        public double credit, broken, playSeconds;
-        public int[] career = new int[SweepSim.CareerCount];              // 옛 경력 (09-26 영구 강화로 바꿨다 — 불러올 때 신용으로 돌려준다)
-        public int[] up = new int[SweepSim.UpCount];                      // 🛠 격납고 영구 강화 (09-26 사장님 「뱀서처럼」)
-        public int ship, shipsOwned = 1;                                   // 🚀 고른 청소선 · 가진 배 (비트)
-        public int shipVer;                                                // 32 = 배 3척 차례 (0이면 옛 번호로 이주)
-        public int company = 1, bankrupt, loans, bestChain, bestPack, totalRuns, scoops;
+        public double playSeconds, broken;
+        public int clone = 1, bestZone, tapes, lastFail = -1, bestChain, bestPack, totalRuns, scoops;
         public int legend, depth, bestDepth; public bool endless;          // ★ 전설 경력(청산마다) · ∞ 무한 궤도 층 (09-24 사장님 12 · 26번)
         public double bestAuc;                                           // 고철 경매 최고 배수
-        public List<string> perm = new List<string>();                    // 🔑 ◆ 핵심 칸 — 파산해도 남는다 (09-24 사장님 「열쇠가 떡벽」 → 파산하면 강해진다)
-        public bool won, careerOpen, cleanReady;
+        public bool won, cleanReady;
         public List<NewsItem> news = new List<NewsItem>();
         public List<string> flags = new List<string>();
         public List<PastCompany> history = new List<PastCompany>();
@@ -81,11 +73,11 @@ namespace SalvageRun.Orbit.Sim
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool bhRepeat, lazyDone; public int meteorAt = 80, meteors, weaponKills;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public double awkG;                                                     // ✨ 각성 게이지 (11-08 원본)
-        public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn, collector;
+        public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn;
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc;
         public int presses; public double heldT, gateT, gateAimT;              // 🖱 09-29 사장님 손 기록 — 누른 횟수 · 누르고 있던 초 · 관문이 떠 있던 초 · 관문을 노린 초 (봇이 따라 한다)
         public bool over, holding, clean, contractOk;
-        public double earnClaw, earnDrone, earnBlast, cut, toBill, bonus, interest;
+        public double earnClaw, earnDrone, earnBlast, bonus, interest;
         public string contractText; public int contractProg, contractTarget;     // 지난 판 의뢰 — 결산에 성공/실패를 보여 준다
         public int cVault, cFuel, cChip, cSat, cTank, cBig, cTag;
         public int cleanKills, cleanGoal = 1; public double dmgDone, lastShot = -9;
@@ -104,7 +96,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Collector, Shatter, Release, RunEnd, BillPaid, Overdue, Bankrupt, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record }
 
     public struct SwEvent
     {

@@ -1,10 +1,10 @@
-using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
 // 🖱 사장님 손 (09-29 「내가 클릭하는 횟수 기반으로 시뮬」)
-// 게임이 판마다 남기는 playlog.tsv 의 손 기록(초당누름 · 누른% · 관문노림%)을 청구서 단계별로 평균 내서
+// 게임이 판마다 남기는 playlog.tsv 의 손 기록(초당누름 · 누른% · 관문노림%)을 행성 순위별로 평균 내서
 // 봇이 그대로 따라 한다 — 수동 사격(누르고 있을 때만 빔) · 누를 때마다 한 방 · 관문을 노리는 비율.
 // 기록이 모자라면(판 5개 미만) 끈다 → 예전처럼 늘 자동 사격. HAND=0 이면 기록이 있어도 끈다. test는 HAND=1 또는 HANDLOG로 명시할 때만 읽는다.
 // HANDLOG는 지정 파일 하나만, 생략하면 에디터·배포 기록 중 최신 파일 하나만 읽는다. 미관측 단계는 가장 가까운 진행 단계로 추정한다.
@@ -39,7 +39,7 @@ static class Hand
         {
             if (!File.Exists(p)) continue;
             var lines = File.ReadAllLines(p); if (lines.Length < 2) continue;
-            var head = lines[0].Split('\t'); int cb = Array.IndexOf(head, "청구서"), cr = Array.IndexOf(head, "초당누름"), ch = Array.IndexOf(head, "누른%"), cg = Array.IndexOf(head, "관문노림%"), cgt = Array.IndexOf(head, "관문초"), ct = Array.IndexOf(head, "판초");
+            var head = lines[0].Split('\t'); int cb = Array.IndexOf(head, "행성순위"); if (cb < 0) cb = Array.IndexOf(head, "Frontier"); if (cb < 0) cb = Array.IndexOf(head, "행성"); int cr = Array.IndexOf(head, "초당누름"), ch = Array.IndexOf(head, "누른%"), cg = Array.IndexOf(head, "관문노림%"), cgt = Array.IndexOf(head, "관문초"), ct = Array.IndexOf(head, "판초");
             if (cb < 0 || cr < 0 || ch < 0) continue;
             int required = new[] { cb, cr, ch, cg, cgt, ct }.Max();
             foreach (var ln in lines.Skip(1))
@@ -90,6 +90,6 @@ static class Hand
         if (!On) return "🖱 손 기록 미사용 — 고정 자동 사격 봇";
         var parts = new List<string>();
         for (int b = 0; b < 13; b++) parts.Add($"{b}장:{Rate[b]:0.0}/초·{Held[b] * 100:0}%({(N[b] > 0 ? N[b] + "판" : "추정")})");
-        return $"🖱 플레이 기록 {Rows}판 ({SourcePath}) — 청구서 갚은 수: 초당 누름 · 누르고 있는 % → " + string.Join("  ", parts);
+        return $"🖱 플레이 기록 {Rows}판 ({SourcePath}) — 행성 순위: 초당 누름 · 누르고 있는 % → " + string.Join("  ", parts);
     }
 }

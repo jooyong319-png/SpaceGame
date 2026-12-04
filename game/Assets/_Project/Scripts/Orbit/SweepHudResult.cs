@@ -93,95 +93,16 @@ namespace SalvageRun.Orbit
             var RT = new Rect(cx + 10, 140, 410, 120);
             Panel2(RT, Loc.T("이번 판 피해 — 곳별"));
             DmgChart(RT, R, tally);
-            if (R.cut > 0) Lbl(new Rect(RT.x + 16, RT.yMax - 2, RT.width - 32, 18), Loc.T("<size=11><color=#ee7766>빚 상환으로 떼인 것 -") + KNum.Fmt(R.cut) + "</color></size>", label);
-            if (false) {
-            double tot = System.Math.Max(1, R.Earned);
-            float a = (float)(R.earnClaw / tot), b = (float)(R.earnDrone / tot);
-            float bw = RT.width - 36, bx = RT.x + 18, by = RT.y + 38;
-            GUI.DrawTexture(new Rect(bx, by, bw, 12), texBar);
-            GUI.color = SweepGame.Amber; GUI.DrawTexture(new Rect(bx, by, bw * a * tally, 12), white);
-            GUI.color = SweepGame.Cyan; GUI.DrawTexture(new Rect(bx + bw * a, by, bw * b * tally, 12), white);
-            GUI.color = SweepGame.Violet; GUI.DrawTexture(new Rect(bx + bw * (a + b), by, bw * (1 - a - b) * tally, 12), white);
-            GUI.color = Color.white;
-            Lbl(new Rect(bx, by + 16, bw, 18), Loc.T("<color=#f2c14e>빔 ") + Mathf.RoundToInt(a * 100) + "%</color>   " + (sim.DronesOn ? Loc.T("<color=#6fd3e8>드론 ") + Mathf.RoundToInt(b * 100) + "%</color>   " : "") + (sim.BombsOn ? Loc.T("<color=#b69cff>폭발 ") + Mathf.RoundToInt((1 - a - b) * 100) + "%</color>" : ""), label);
-            if (R.contractText != null) Lbl(new Rect(bx, by + 44, bw, 20), Loc.T("의뢰 · ") + R.contractText + "  " + (R.contractOk ? Loc.T("<color=#6fcf97>성공 +") + KNum.Fmt(R.bonus) + "</color>" : Loc.T("<color=#ee7766>실패 ") + R.contractProg + "/" + R.contractTarget + "</color>"), label);
-            else if (R.cut > 0) Lbl(new Rect(bx, by + 44, bw, 20), Loc.T("<color=#ee7766>빚 상환으로 떼인 것 -") + KNum.Fmt(R.cut) + "</color>", label);
-            }
-
-            // 오른쪽 아래 — 다음 해금 (청구서를 갚으면 열리는 것)
             var RB = new Rect(cx + 10, 270, 410, 120);
-            // 연체가 이어져 사실상 못 갚는 벽 — 다음 해금 대신 파산 안내 (설계상 첫 파산 자리. 구석 단추만으로는 모른다)
-            bool stuck = sim.CanBankrupt && S.overdue && S.cash + sim.LoanCap < sim.BillAmount;   // 대출 한도로도 모자라다
-            if (stuck)
-            {
-                Panel2(RB, Loc.T("<color=#ff9b8f>대출 한도로도 납부 불가</color>"));
-                Lbl(new Rect(RB.x + 16, RB.y + 30, RB.width - 32, 20), Loc.T("<size=13>파산하면 빚이 사라지고 <color=#ffdf95>신용 +") + S.creditPending * SweepSim.CreditK + "</color></size>", label);
-                Lbl(new Rect(RB.x + 16, RB.y + 50, RB.width - 32, 20), Loc.T("<size=13>격납고에서 신용으로 새 배 · 영구 강화 구매</size>"), label);
-                var bb = new Rect(RB.x + 16, RB.y + 76, RB.width - 32, 34);
-                if (Bt(bb, bankruptArmed ? Loc.T("<color=#ffb3a8>정말? 한 번 더 누르면 파산</color>") : Loc.T("<color=#ffb3a8>파산하고 새 회사로 ▸</color>"), btn))
-                {
-                    if (bankruptArmed) { sim.Bankrupt(); bankruptArmed = false; showResult = false; flow = 2; } else bankruptArmed = true;
-                }
-            }
-            else Panel2(RB, sim.S.bill < SweepSim.Bills.Length ? Loc.T("다음 청구서") : null);
-            if (!stuck && S.bill < SweepSim.Bills.Length)
-            {
-                float prog = Mathf.Clamp01((float)(S.cash / System.Math.Max(1, sim.BillAmount)));
-                var sil = new Rect(RB.x + 18, RB.y + 34, 72, 72);
-                GUI.color = new Color(0.1f, 0.12f, 0.16f); GUI.DrawTexture(sil, texDisc);
-                GUI.color = prog >= 1 ? SweepGame.Green : new Color(0.3f, 0.34f, 0.42f); GUI.DrawTexture(sil, texRing); GUI.color = Color.white;
-                title.fontSize = 22; Lbl(sil, prog >= 1 ? "<color=#6fcf97>!</color>" : "?", title);
-                Lbl(new Rect(sil.xMax + 14, RB.y + 38, RB.width - 120, 40), Fit(SweepSim.Bills[S.bill].perk, 13, RB.width - 122, label), label);   // 🌐 영어는 길다
-                GUI.DrawTexture(new Rect(sil.xMax + 14, RB.y + 84, RB.width - 124, 8), texBar);
-                GUI.color = prog >= 1 ? SweepGame.Green : SweepGame.Amber; GUI.DrawTexture(new Rect(sil.xMax + 14, RB.y + 84, (RB.width - 124) * prog, 8), white); GUI.color = Color.white;
-                Lbl(new Rect(sil.xMax + 14, RB.y + 94, RB.width - 124, 16), "<size=11>" + Mathf.RoundToInt(prog * 100) + "%</size>", small);
-            }
-
-            // 아래 버튼 셋 — [업그레이드] [청구서] [계속]
+            Panel2(RB, Loc.T("다음 출동"));
+            Lbl(new Rect(RB.x + 16, RB.y + 40, RB.width - 32, 28), Loc.T("남은 출동") + " " + S.gateRuns, label);
             float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
-            if (Bt(new Rect(x0, yb, w, 66), Loc.T("업그레이드"), bigBtn)) flow = 3;
-            BillButton(new Rect(x0 + w + gap, yb, w, 66));
-            if (Bt(new Rect(x0 + (w + gap) * 2, yb, w, 66), Loc.T("조종실로 ▸"), bigBtn)) flow = 2;
-            Lbl(new Rect(x0 + (w + gap) * 2, yb + 68, w, 16), "<size=10>Space</size>", center);
+            if (Bt(new Rect(x0, yb, w, 66), Loc.T("정비소"), bigBtn)) flow = 3;
+            if (Bt(new Rect(x0 + (w + gap) * 2, yb, w, 66), Loc.T("조종실로"), bigBtn)) flow = 2;
         }
 
         /// <summary>빨간 청구서 버튼 — 금액 · 기한. 돈이 되면 누르는 즉시 납부</summary>
-        void BillButton(Rect r)
-        {
-            var S = sim.S;
-            if (paidT > 0 && paidBill > 0)
-            {
-                GUI.color = new Color(0.1f, 0.3f, 0.18f); GUI.DrawTexture(r, white); GUI.color = Color.white; Frame(r, SweepGame.Green, 2);
-                Lbl(new Rect(r.x, r.y + 8, r.width, 26), Loc.T("<size=20><color=#6fcf97>납부 완료!</color></size>"), center);
-                Lbl(new Rect(r.x + 6, r.y + 36, r.width - 12, 22), "<size=11>" + SweepSim.Bills[paidBill - 1].perk + "</size>", center);
-                return;
-            }
-            if (sim.M.cleanReady || S.bill >= SweepSim.Bills.Length)
-            {
-                GUI.color = new Color(0.1f, 0.3f, 0.18f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-                if (sim.M.cleanReady) { Lbl(r, Loc.T("<size=20><color=#6fcf97>빚 청산</color></size>"), center); return; }
-                // 청구서는 끝 — 남은 빚을 갚아야 청산 출동
-                Lbl(new Rect(r.x, r.y + 6, r.width, 30), Loc.T("<size=22><color=#ffdf95>빚 ") + KNum.Fmt(S.debt) + "</color></size>", center);
-                Lbl(new Rect(r.x, r.y + 38, r.width, 22), "<size=13>" + (S.cash > 0 ? Loc.T("눌러서 갚기 — 다 갚으면 청산 출동") : Loc.T("다 갚으면 청산 출동")) + "</size>", center);
-                if (Bt(r, GUIContent.none, GUIStyle.none)) Repay();
-                return;
-            }
-            bool can = S.cash >= sim.BillAmount;
-            double need = sim.BillAmount - S.cash;
-            bool loanPay = !can && S.overdue && need <= sim.LoanCap;
-            float pulse = can ? 0.5f + 0.5f * Mathf.Sin(Time.time * 5) : 0;
-            GUI.color = can ? Color.Lerp(new Color(0.42f, 0.1f, 0.1f), new Color(0.6f, 0.16f, 0.14f), pulse) : new Color(0.3f, 0.08f, 0.09f);
-            GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Frame(r, can ? Color.Lerp(SweepGame.Red, Color.white, pulse * 0.5f) : new Color(0.5f, 0.2f, 0.18f), 2);
-            Lbl(new Rect(r.x, r.y + 4, r.width, 34), "<size=24><color=#ffdf95>" + KNum.Fmt(sim.BillAmount) + "</color></size>", center);
-            string sub = S.overdue ? Loc.T("<color=#ffb3a8>오늘 납부일</color>") : S.billDue + Loc.T("판 남음");
-            if (can) sub += Loc.T(" · <color=#ffffff>눌러서 갚기</color>");
-            else if (loanPay) sub += Loc.T(" · <color=#ffffff>대출 ") + KNum.Fmt(need) + Loc.T(" 받아 갚기</color>");
-            Lbl(new Rect(r.x, r.y + 38, r.width, 22), "<size=13>" + sub + "</size>", center);
-            if (loanPay) Lbl(new Rect(r.x, r.yMax + 2, r.width, 16), Loc.T("<size=11>빚 +") + KNum.Fmt(need * SweepSim.LoanMult) + Loc.T(" (판 수입 30%씩 상환)</size>"), center);
-            if (dueNag > 0) Lbl(new Rect(r.x - 40, r.y - 22, r.width + 80, 18), Loc.T("<color=#ff9b8f><size=12>납부일 — 먼저 갚거나 · 대출받거나 · 파산</size></color>"), center);
-            if (Bt(r, GUIContent.none, GUIStyle.none)) { if (can) sim.PayBill(); else if (loanPay) RequestLoan(sim.BillAmount - S.cash, true); }
-        }
+
 
         void FlowBottom()
         {

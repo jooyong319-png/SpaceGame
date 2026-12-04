@@ -247,7 +247,7 @@ namespace SalvageRun.Orbit
             if (!attTried)
             {
                 attTried = true;
-                foreach (var (k, n) in new[] { (Att.FuelPod, "fuelpod"), (Att.Pouch, "pouch"), (Att.Beacon, "beacon"), (Att.Magnet, "magnet"), (Att.Det, "det"), (Att.BBox, "bbox"), (Att.Tag, "tag"), (Att.Gold, "gold"), (Att.Rock, "rock") })
+                foreach (var (k, n) in new[] { (Att.FuelPod, "fuelpod"), (Att.Pouch, "pouch"), (Att.Beacon, "beacon"), (Att.Magnet, "magnet"), (Att.Det, "det"), (Att.BBox, "bbox"), (Att.Gold, "gold"), (Att.Rock, "rock") })
                     attPx[(int)k] = Resources.Load<Sprite>("att/att_" + n);
             }
             int i = (int)a; return i >= 0 && i < attPx.Length ? attPx[i] : null;

@@ -19,20 +19,19 @@ namespace SalvageRun.Orbit
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool ModalUp => settingsOpen || loanOpen || newsOpen || buyAsk >= 0 || wipeAsk || dlgId != null || OpeningOn;
-        public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || sim.R.over || sim.M.careerOpen || sim.M.won || bayOpen);
+        public bool ModalUp => settingsOpen || newsOpen || buyAsk >= 0 || wipeAsk || dlgId != null || OpeningOn;
+        public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || sim.R.over || sim.M.won || bayOpen);
 
         // 결산
-        bool showResult, bankruptArmed; public bool newsOpen, manualFire = true;
-        float dueNag; public bool loanOpen; public float launchT; const float LaunchLen = 1.3f; int permitArmed = -1;
+        public bool newsOpen, manualFire = true;
+        public float launchT; const float LaunchLen = 1.3f;
         int prevBestChain, prevBestPack, runNewsFrom;
         SweepRun last;
         double shown;
-        int selected = 0, newsSel = -1; public int endStage;
+        int newsSel = -1; public int endStage;
         Vector2 newsScroll;
         // 알림
         string banner; int bannerKind; float bannerT;
-        string paidText; float paidT; int paidBill; float resultT;
         float[] branchFlash = new float[4];
         float breakingT, tickT; int tickI; string breakingHead;
         readonly float[] nodePulse = new float[SweepSim.NodeCount];
@@ -42,13 +41,12 @@ namespace SalvageRun.Orbit
 
         public void Banner(string s, int kind, float time) { banner = s.Replace("⚠", "!!"); bannerKind = kind; bannerT = time; }
         public void OnNews(string head, bool scoop) { breakingT = 6f; breakingHead = (scoop ? Loc.T("특종 — ") : "") + head; }
-        public void OnBillPaid(string text, int billNo) { UiFxRef("vfx_ui_stamp", new Vector2(ox + 480, 112), 128 * 1.5f); paidText = text; paidT = 3f; paidBill = billNo; if (billNo == 1) branchFlash[1] = 3f; if (billNo == 2) branchFlash[2] = 3f; }
+
         public void OnWon() { endStage = 0; newsOpen = false; }
 
         public void OnRunEnd()
         {
-            showResult = true; bankruptArmed = false; last = sim.R; resultT = 2.6f; flow = 1;
-            if (last.cut > 0) RepayFx(sim.S.debt + last.cut, sim.S.debt, 1.4f, true);   // 판 끝 자동 상환 — 작은 명세서로
+            last = sim.R; flow = 1;
             resultAt = Time.time; endCash = sim.S.cash; gained = last.Earned + last.bonus + last.interest; flyers.Clear(); flyT = 0;
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
@@ -60,12 +58,10 @@ namespace SalvageRun.Orbit
 
         public void Go()
         {
-            if (ModalUp || !sim.R.over || sim.M.careerOpen || sim.M.won) return;
-            if (sim.S.overdue && !sim.M.cleanReady) { dueNag = 1.6f; OrbitSfx.Play("tick", 0.6f, 0.6f, 0.05f); return; }   // 납부일 — 갚기 · 대출 · 파산 중 하나를 먼저
+            if (ModalUp || !sim.R.over || sim.M.won || sim.S.dead || sim.S.main < 0) return;
             bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다 (09-29)
             prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack; runNewsFrom = sim.M.news.Count;
-            showResult = false; bankruptArmed = false;
             sim.StartRun();
             zoomInT = reduceMotion ? 0 : ZoomLen; zoomOutT = 0;               // 🪟 11-10 조종실 창으로 줌 인
             launchT = LaunchLen; OrbitSfx.Play("launch", 1f); game.shake = 0.18f;   // 🚀 출발 — 창을 뚫고 나간다
@@ -108,22 +104,21 @@ namespace SalvageRun.Orbit
             shown = a < shown ? a : shown + (a - shown) * (1 - Mathf.Exp(-Time.deltaTime * 7f));
             if (a - shown < 1) shown = a;
             float dt = Time.deltaTime;
-            bannerT -= dt; paidT -= dt; breakingT -= dt; tickT -= dt; resultT -= dt;
+            bannerT -= dt; breakingT -= dt; tickT -= dt;
             for (int i = 0; i < 4; i++) branchFlash[i] = Mathf.Max(0, branchFlash[i] - dt);
             for (int i = 0; i < nodePulse.Length; i++) nodePulse[i] = Mathf.Max(0, nodePulse[i] - dt * 3);
             if (tickT <= 0) { tickT = 8f; tickI++; }
-            dueNag = Mathf.Max(0, dueNag - dt);
             if (launchT > 0) { launchT -= dt; if (launchT <= 0) OrbitSfx.Play("tick", 0.7f); }
             var kb = Keyboard.current;
             if (OpeningOn) return;
             if (settingsOpen) { if (kb != null && kb.escapeKey.wasPressedThisFrame) settingsOpen = false; return; }
-            if (loanOpen || buyAsk >= 0 || wipeAsk)
+            if (buyAsk >= 0 || wipeAsk)
             {
                 if (kb != null && kb.escapeKey.wasPressedThisFrame)
                 {
                     if (wipeAsk) wipeAsk = false;
                     else if (buyAsk >= 0) buyAsk = -1;
-                    else { loanOpen = false; pendLoan = 0; }
+
                 }
                 return;
             }
@@ -137,12 +132,12 @@ namespace SalvageRun.Orbit
                 else if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed) && !settingsOpen && !wipeAsk) LobbyContinue();   // 09-27 Alt+Enter 가 출발로 먹었다
                 return;
             }
-            if (kb != null && kb.spaceKey.wasPressedThisFrame && sim.R.over && !sim.M.careerOpen && !sim.M.won && !newsOpen && paidT < 2.4f && zoomOutT <= 0)
+            if (kb != null && kb.spaceKey.wasPressedThisFrame && sim.R.over && !sim.M.won && !newsOpen && zoomOutT <= 0)
             {
-                if (loanOpen) { } else if (flow == 2) Go(); else GoFlow(2);   // 🪟 11-10 결산 → 조종실도 GoFlow (줌 아웃) · Space — 결과 · 정비소 → 조종실, 조종실 → 출동
+                if (flow == 2) Go(); else GoFlow(2);   // 🪟 11-10 결산 → 조종실도 GoFlow (줌 아웃) · Space — 결과 · 정비소 → 조종실, 조종실 → 출동
             }
-            if (sim.R.over && paidT < 2.4f && zoomOutT <= 0) NavKeys(kb);                 // ← → 조종실 양옆 방
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (loanOpen) { loanOpen = false; pendLoan = 0; } else if (newsOpen) newsOpen = false; else bayOpen = false; }
+            if (sim.R.over && zoomOutT <= 0) NavKeys(kb);                 // ← → 조종실 양옆 방
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (newsOpen) newsOpen = false; else bayOpen = false; }
         }
 
         void OnGUI()
@@ -184,17 +179,14 @@ namespace SalvageRun.Orbit
             }
             if (!sim.R.over) { Storm(); WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); ZoomInCockpit(); }   // 🪟 11-10 줌 인   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
             if (sim.M.won) Ending();
-            else if (sim.M.careerOpen) Hangar();
             else if (sim.R.over)
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
-                GUI.enabled = !loanOpen && !newsOpen && !settingsOpen;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
+                GUI.enabled = !newsOpen && !settingsOpen && !sim.S.dead;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
                 if (flow == 1) FlowResult(); else Strip();                    // 정비고 · 가게 ← 조종실 (좌우로 밀린다)
                 GUI.enabled = true;
-                if (loanOpen) LoanWin();
             }
             if (newsOpen) News();
-            RepayOverlay();
             BuyFxDraw();                                               // ✨ 칸 · 부품 연출 (어느 화면이든)                                            // 💸 빚 갚기 연출
             if (!sim.M.won && sim.R.over && flow != 2 && !(flow == 3 && monTex != null)) Ticker();   // 정비고는 모니터 테 안 — 머리의 궤도일보 단추로 (10-07)          // 출동 중엔 계기판 위라 안 그림 — 속보는 앵커가 읽는다          // 조종실엔 궤도일보 모니터가 있다 — 아래 한 줄과 겹친다
             ActCard();
@@ -202,6 +194,7 @@ namespace SalvageRun.Orbit
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
             DlgDraw();                                                         // 💬 맨 위
             Opening();
+            if (sim.S.dead && sim.R.over) ClonePanel();
         }
 
         SweepRun cardRun; bool cardOk; float cardFlash;

@@ -103,7 +103,7 @@ namespace SalvageRun.EditorTools
                 {
                     case 0: Select(FindOrAdd(Cur.w, Cur.h)); g.hud.lobby = true; Next(); break;
                     case 1: if (Wait(40)) { Shot("0lobby"); Next(); } break;
-                    case 2: if (Wait(3)) { g.hud.lobby = false; g.sim.M.careerOpen = false; g.hud.flow = 2; g.sim.S.overdue = false;
+                    case 2: if (Wait(3)) { g.hud.lobby = false;  g.hud.flow = 2; g.sim.S.main = 0; g.sim.S.dead = false;
                             foreach (var id in new[] { "e_shop" }) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = Math.Max(1, g.sim.S.lv[i]); }
                             foreach (var fl in new[] { "dlg:shop", "dlg:pro", "g:yoon0" }) if (!g.sim.M.flags.Contains(fl)) g.sim.M.flags.Add(fl);   // 첫 대화가 화면을 덮지 않게
                             g.sim.RollShop(); Next(); } break;
@@ -123,7 +123,7 @@ namespace SalvageRun.EditorTools
                     case 8: Next(); break;                                            // 11-25 증권 방 없음
                     case 9: Next(); break;
                     case 10: if (Wait(3)) { g.hud.flow = 2; Next(); } break;
-                    case 11: if (Wait(10)) { g.sim.S.overdue = false; g.hud.Go(); if (one) { step = 122; f0 = Time.frameCount; } else Next(); } break;
+                    case 11: if (Wait(10)) { g.sim.S.main = 0; g.sim.S.dead = false; g.hud.Go(); if (one) { step = 122; f0 = Time.frameCount; } else Next(); } break;
                     case 122: if (Time.unscaledTime - g.hud.TestUiFxAt >= 0.01f || Wait(60)) { Shot("9v6_launch"); step = 12; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); break;   // 출발 순간 (창 아래쪽 분사)
                     case 12: if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(150)) { Shot("4run"); if (one) { step = 40; f0 = Time.frameCount; } else { g.sim.R.fuel = 0; Next(); } } break;   // RunOne 만 — VFX 세 장 (찍는 프레임엔 상태를 안 바꾼다)
                     case 40: g.hud.TestDlgClose(); if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; if (Wait(5)) { g.TestVfx(0); step = 41; f0 = Time.frameCount; } break;
@@ -171,39 +171,9 @@ namespace SalvageRun.EditorTools
                     case 113: if (V5Aim(g, 150)) { Shot("9v5_b"); step = 114; f0 = Time.frameCount; } break;
                     case 114: if (Wait(5)) { SweepGame.TestAim = false; ShipUndo(g); step = 46; f0 = Time.frameCount; } break;
                     case 46: if (Wait(5)) { g.sim.R.fuel = 0; step = 13; f0 = Time.frameCount; } break;
-                    case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 123; f0 = Time.frameCount; } else Next(); } break;
-                    case 123: if (Wait(5)) { g.hud.TestDlgClose(); g.hud.flow = 2; uiT0 = Time.unscaledTime; g.hud.UiFxRef("vfx_ui_stamp", new Vector2(480 + Mathf.Max(0, (g.hud.TestVw - 960) / 2), 112), 128 * 1.5f); step = 124; f0 = Time.frameCount; } break;   // 납부 도장 — 연출만 (납부 상태는 그대로)
-                    case 124: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.01f || Wait(120)) { Shot("9v6_stamp"); step = 30; f0 = Time.frameCount; break; } g.hud.TestDlgClose(); break;   // RunOne 만 — 격납고 · 배 구매 연출
-                    case 30: if (Wait(3)) { ShipSave(g); g.sim.M.credit = Math.Max(g.sim.M.credit, 120); g.sim.M.careerOpen = true; g.hud.TestHangar(0, SweepSim.HarpoonShip); step = 31; f0 = Time.frameCount; } break;
-                    case 31: if (Wait(40)) { Shot("6hangar"); step = 125; f0 = Time.frameCount; } break;
-                    case 125: if (Wait(5)) { uiT0 = Time.unscaledTime; g.hud.testShipFx = true; step = 126; f0 = Time.frameCount; } break;   // 배 구매 연출만 (신용 · 가진 배는 그대로)
-                    case 126: if (g.hud.TestUiFxAt > uiT0 && Time.unscaledTime - g.hud.TestUiFxAt >= 0.01f || Wait(120)) { Shot("9v6_ship"); step = 37; f0 = Time.frameCount; } break;   // 찍는 프레임엔 화면을 안 바꾼다 (같은 프레임에 바꾸면 바뀐 화면이 찍혔다)
-                    case 37: if (Wait(5)) { foreach (var fl in new[] { "dlg:fuel", "dlg:gate" }) if (!g.sim.M.flags.Contains(fl)) g.sim.M.flags.Add(fl); g.hud.TestDlgClose(); ShipUndo(g); g.hud.TestHangar(0, -1); v1a = 0; step = 50; f0 = Time.frameCount; } break;   // 11-28 레이저선 정비고 · 출동 장면은 배째 뺐다
-                    case 50: if (Wait(5)) { ShipSave(g); int s = V1aShip[v1a]; g.sim.M.shipsOwned |= 1 << s; g.sim.M.ship = s; g.sim.M.careerOpen = false; g.hud.TestDlgClose(); g.hud.flow = 2; step = 51; f0 = Time.frameCount; } break;
-                    case 51: if (Wait(10)) { g.hud.TestDlgClose(); g.sim.S.overdue = false; g.hud.Go(); step = 52; f0 = Time.frameCount; } break;
-                    case 52:
-                    {
-                        var r = g.sim.R; bool shoot = false;
-                        if (!r.over && Wait(150))
-                        {
-                            double since = r.t - r.lastShot; int s = V1aShip[v1a];
-                            shoot = s == SweepSim.HarpoonShip ? g.TestHarpBends >= 2 : s == SweepSim.MissileShip ? r.missiles.Count > 0 && since > 0.12 : since > 0.03 && since < 0.1;
-                        }
-                        if (shoot || Wait(900)) { Debug.Log("[비율 검사] V1a " + V1aName[v1a] + (shoot ? "" : " (시간 끝)") + " 꺾임 " + g.TestHarpBends); Shot((v1a < 2 ? "9v1a_" : "9v1b_") + V1aName[v1a]); step = 53; f0 = Time.frameCount; break; }
-                        g.hud.TestDlgClose();                                             // 대사 창이 포탑을 가리지 않게
-                        if (!r.over)
-                        {
-                            if (r.fuel < 5) r.fuel = 20;
-                            Junk best = null; double bd = double.MaxValue; foreach (var d in r.junk) { if (d.dead) continue; double q = (d.x - 480) * (d.x - 480) + (d.y - 250) * (d.y - 250); if (q < bd) { bd = q; best = d; } }
-                            if (best != null) SweepGame.TestPx = new Vector2((float)best.x, (float)best.y); SweepGame.TestAim = Wait(90);
-                        }
-                        break;
-                    }
-                    case 53: if (Wait(5)) { SweepGame.TestAim = false; g.sim.R.fuel = 0; step = 54; f0 = Time.frameCount; } break;
-                    case 54: if (g.sim.R.over && Wait(30)) { ShipUndo(g); v1a++; step = v1a < V1aShip.Length ? 50 : 60; f0 = Time.frameCount; } break;
-                    // ☄ 11-27 궤도 포격 — 가진 상태로 출동 · 조준점 근처 잔해에 한 발 · 철갑탄이 떨어지는 순간 (찍는 프레임엔 상태를 안 바꾼다 · 끝나면 ShipUndo 로 되돌림)
-                    case 60: if (Wait(5)) { ShipSave(g); LvSet(g, "w_orb", 1); g.sim.M.careerOpen = false; g.hud.TestDlgClose(); g.hud.flow = 2; orbT0 = -1; step = 61; f0 = Time.frameCount; } break;
-                    case 61: if (Wait(10)) { g.hud.TestDlgClose(); g.sim.S.overdue = false; g.hud.Go(); step = 62; f0 = Time.frameCount; } break;
+                    case 13: if (g.sim.R.over && Wait(60)) { Shot("5result"); if (one) { step = 60; f0 = Time.frameCount; } else Next(); } break;
+                    case 60: if (Wait(5)) { ShipSave(g); LvSet(g, "w_orb", 1);  g.hud.TestDlgClose(); g.hud.flow = 2; orbT0 = -1; step = 61; f0 = Time.frameCount; } break;
+                    case 61: if (Wait(10)) { g.hud.TestDlgClose(); g.sim.S.main = 0; g.sim.S.dead = false; g.hud.Go(); step = 62; f0 = Time.frameCount; } break;
                     case 62:
                     {
                         var r = g.sim.R;
@@ -230,34 +200,14 @@ namespace SalvageRun.EditorTools
                         break;
                     }
                     case 63: if (Wait(5)) { g.sim.R.fuel = 0; step = 64; f0 = Time.frameCount; } break;
-                    case 64: if (g.sim.R.over && Wait(30)) { ShipUndo(g); v2 = 0; step = 70; f0 = Time.frameCount; } break;
+                    case 64: if (g.sim.R.over && Wait(30)) { ShipUndo(g); step = 14; f0 = Time.frameCount; } break;
                     // ✨ 11-27 V2 각성 — 배마다 전용 각성 칸(_x)을 산 상태로 출동 · 게이지를 채워 터지는 순간 (첫 배는 켜짐 9v2_on 도) · 찍는 프레임엔 상태를 안 바꾼다 · 끝나면 ShipUndo
-                    case 70: if (Wait(5)) { ShipSave(g); int s = V2Ship[v2]; g.sim.M.shipsOwned |= 1 << s; g.sim.M.ship = s; if (s > 0) LvSet(g, SweepSim.FormKey[s] + "_x", 1); else { string id = v2 == 2 ? "w_frz" : v2 == 3 ? "w_chain" : "w_clus"; LvSet(g, id, 1); LvSet(g, id + "_a", 1); g.sim.S.weapon = System.Array.IndexOf(SweepSim.WeaponNode, id); } g.sim.M.careerOpen = false; g.hud.TestDlgClose(); g.hud.flow = 2; step = 71; f0 = Time.frameCount; } break;
-                    case 71: if (Wait(10)) { g.hud.TestDlgClose(); g.sim.S.overdue = false; g.hud.Go(); g.TestAwkAt = -1; g.TestAwkOnAt = -1; v2Filled = false; v2On = v2 > 0; step = 72; f0 = Time.frameCount; } break;
-                    case 72:
-                    {
-                        var r = g.sim.R;
-                        if (!v2On && g.TestAwkOnAt >= 0 && Time.time - g.TestAwkOnAt >= 0.01f) { Shot("9v2_on"); v2On = true; break; }   // 켜짐 — 포탑에서 위로
-                        bool shoot = v2On && g.TestAwkAt >= 0 && Time.time - g.TestAwkAt >= 0.01f;   // 각성 그림 한가운데쯤
-                        if (shoot || Wait(1200)) { Debug.Log("[비율 검사] V2 " + V2Name[v2] + (shoot ? "" : " (시간 끝)")); Shot("9v2_" + V2Name[v2]); step = 73; f0 = Time.frameCount; break; }
-                        g.hud.TestDlgClose();
-                        if (!r.over)
-                        {
-                            if (r.fuel < 5) r.fuel = 20;
-                            if (!v2Filled && Wait(150)) { r.awkG = 1; v2Filled = true; }        // 다음 주포 한 발에 각성
-                            Junk best = null; double bd = double.MaxValue; foreach (var d in r.junk) { if (d.dead) continue; double q = (d.x - 480) * (d.x - 480) + (d.y - 250) * (d.y - 250); if (q < bd) { bd = q; best = d; } }
-                            if (best != null) SweepGame.TestPx = new Vector2((float)best.x, (float)best.y); SweepGame.TestAim = Wait(90);
-                        }
-                        break;
-                    }
-                    case 73: if (Wait(5)) { SweepGame.TestAim = false; g.sim.R.fuel = 0; step = 74; f0 = Time.frameCount; } break;
-                    case 74: if (g.sim.R.over && Wait(30)) { ShipUndo(g); v2++; step = v2 < V2Ship.Length ? 70 : 14; f0 = Time.frameCount; } break;
                     case 14: if (Wait(3)) { g.hud.flow = 2; si++; if (si >= Sizes.Length) { f = 99001; EditorApplication.ExitPlaymode(); return; } step = 0; } break;
                 }
             }
             catch (Exception e) { Debug.LogWarning("[비율 검사] 단계 " + step + " · " + e); f = 99001; EditorApplication.ExitPlaymode(); }
         }
-        static readonly int[] V1aShip = { 0, SweepSim.MissileShip, SweepSim.HarpoonShip }; static readonly string[] V1aName = { "beam", "missile", "harpoon" }; static int v1a; static double orbT0 = -1; static bool oldClean; static float v4T0, uiT0, introShotAt;
+        static double orbT0 = -1; static bool oldClean; static float v4T0, uiT0, introShotAt;
         /// <summary>V5 — 가까운 잔해를 누르고 쏜다 · n 프레임 뒤 보조 무기 그림이 막(0.1초 안) 나온 프레임에 true (찍는 프레임엔 아무것도 안 바꾼다)</summary>
         static bool V5Aim(SweepGame g, int n)
         {
@@ -269,7 +219,7 @@ namespace SalvageRun.EditorTools
             return false;
         }
         static void NovaLv(SweepGame g, int on) { foreach (var kv in new[] { ("n_seed", 1), ("n_feed", 4), ("n_blast", 2) }) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == kv.Item1); if (i >= 0) g.sim.S.lv[i] = on * kv.Item2; } }   // 11-29 초신성 촬영용
-        static void V3Fuel(SweepGame g) { if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; } static readonly int[] V2Ship = { SweepSim.MissileShip, SweepSim.HarpoonShip, 0, 0, 0 }; static readonly string[] V2Name = { "missile", "harpoon", "frost", "tesla", "cluster" }; static int v2; static bool v2Filled, v2On;
+        static void V3Fuel(SweepGame g) { if (!g.sim.R.over && g.sim.R.fuel < 5) g.sim.R.fuel = 20; }
         static readonly List<(int i, int lv)> openedLv = new List<(int, int)>();
         /// <summary>촬영용 — 이 칸의 앞 칸을 다 산 것으로 잠깐 바꿔 칸이 보이게 (UndoOpen 으로 되돌림)</summary>
         static void OpenFor(SweepGame g, string id)
@@ -284,11 +234,11 @@ namespace SalvageRun.EditorTools
             if (g.sim.S.lv[i] >= SweepSim.Nodes[i].max) return;
             openedLv.Add((i, g.sim.S.lv[i])); g.sim.S.lv[i] = SweepSim.Nodes[i].max;
         }
-        static readonly List<(int i, int lv)> shipLv = new List<(int, int)>(); static int oldShip, oldOwned, oldWeapon; static double oldCredit;
+        static readonly List<(int i, int lv)> shipLv = new List<(int, int)>(); static int oldWeapon;
         /// <summary>촬영용 — 배 · 신용 · 칸을 잠깐 바꾸기 전에 기억 (ShipUndo 로 되돌림 · 저장은 Done 이 원래대로)</summary>
-        static void ShipSave(SweepGame g) { oldShip = g.sim.M.ship; oldOwned = g.sim.M.shipsOwned; oldCredit = g.sim.M.credit; oldWeapon = g.sim.S.weapon; shipLv.Clear(); }
+        static void ShipSave(SweepGame g) { oldWeapon = g.sim.S.weapon; shipLv.Clear(); }
         static void LvSet(SweepGame g, string id, int lv) { int i = Array.FindIndex(SweepSim.Nodes, x => x.id == id); if (i < 0) return; shipLv.Add((i, g.sim.S.lv[i])); g.sim.S.lv[i] = Math.Min(lv, SweepSim.Nodes[i].max); }
-        static void ShipUndo(SweepGame g) { for (int k = shipLv.Count - 1; k >= 0; k--) g.sim.S.lv[shipLv[k].i] = shipLv[k].lv; shipLv.Clear(); g.sim.M.ship = oldShip; g.sim.M.shipsOwned = oldOwned; g.sim.M.credit = oldCredit; g.sim.S.weapon = oldWeapon; g.sim.M.careerOpen = false; }
+        static void ShipUndo(SweepGame g) { for (int k = shipLv.Count - 1; k >= 0; k--) g.sim.S.lv[shipLv[k].i] = shipLv[k].lv; shipLv.Clear(); g.sim.S.weapon = oldWeapon;  }
         static void UndoOpen(SweepGame g) { for (int k = openedLv.Count - 1; k >= 0; k--) g.sim.S.lv[openedLv[k].i] = openedLv[k].lv; openedLv.Clear(); }
         static void Done()
         {

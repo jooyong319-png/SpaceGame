@@ -242,6 +242,7 @@ namespace SalvageRun.Orbit
             big.normal.textColor = Color.Lerp(Color.white, new Color(1f, 0.87f, 0.58f), Mathf.Clamp01(game.creditPulse * 2));
             float x0 = x;
             Item(Loc.T("돈"), KNum.Fmt(shown));
+            RecordBonusLabel(new Rect(14, 40, 330, 20));
             big.normal.textColor = Color.white; big.fontSize = 20;
             CreditScreen = new Vector2((x0 + 50) * scale, Screen.height - (22 + oy) * scale);
             if (R.clean)
@@ -250,8 +251,7 @@ namespace SalvageRun.Orbit
             }
             else if (sim.M.endless)
                 Item(Loc.T("무한 궤도"), "<color=#d8ccff>" + sim.M.depth + Loc.T("층</color>  <color=#8a93a3>최고 ") + sim.M.bestDepth + Loc.T("층</color>"), label);   // 빚은 끝났다 — 청구서 대신 층
-            else if (S.bill < SweepSim.Bills.Length)
-                Item(Loc.T("청구서"), KNum.Fmt(sim.BillAmount) + " · " + S.billDue + Loc.T("판") + (S.debt > 0 ? Loc.T(" <color=#ee7766>빚 상환 ") + Mathf.RoundToInt((float)sim.Cut * 100) + "%</color>" : ""), label);
+            else Item(Loc.T("남은 출동"), sim.HasGate ? (S.gateRuns <= 1 ? "<color=#ff8a7a>" + S.gateRuns + "</color>" : S.gateRuns.ToString()) : "-", label);
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
                 var gj = sim.GateJunk;
@@ -269,7 +269,7 @@ namespace SalvageRun.Orbit
                     float ga = GateTagAlpha(gr) * (1f - 0.85f * game.ShieldFlashK);   // 🛡 11-27 맞은 변 반짝 동안 이름표를 옅게                                       // 11-10 사장님 「글 상자에 마우스가 가까이 가면 반투명하게」 — 조준점이 다가오면 밑의 잔해가 보이게
                     GUI.color = new Color(0.05f, 0.04f, 0.04f, 0.92f * ga); GUI.DrawTexture(gr, white); Frame(gr, new Color(1f, 0.6f, 0.4f, 0.8f * ga), 1);
                     GUI.color = new Color(1, 1, 1, ga);
-                    string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + Loc.T("</color> <color=#9fdcff>· 방어막</color></size>").Replace("</size>", ""), 11, gr.width - 16, label, 8), g2 = Fit(Loc.T("<size=10><color=#9fdcff>청구서 ").Replace("<size=10>", "") + sim.GateBill + Loc.T("장 납부 시 해제</color></size>").Replace("</size>", ""), 10, gr.width - 16, label, 8);
+                    string g1 = Fit("<color=#ffb36b>🛰 " + sim.GateName + "</color>", 11, gr.width - 16, label, 8), g2 = Loc.T("남은 출동") + " " + S.gateRuns;
                     Lbl(new Rect(gr.x + 8, gr.y + 2, gr.width - 16, 20), g1, label);
                     Lbl(new Rect(gr.x + 8, gr.y + 20, gr.width - 16, 20), g2, label);
                     GUI.color = Color.white;

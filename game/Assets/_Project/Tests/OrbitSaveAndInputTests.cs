@@ -24,19 +24,19 @@ namespace SalvageRun.Tests
         public void SavePairRoundTripsAndRejectsIncompleteOrCorruptProgress()
         {
             var state = new SweepState { cash = 1234 };
-            var meta = new SweepMeta { credit = 56, shipVer = 32 };
+            var meta = new SweepMeta { bestZone = 3 };
             string js = JsonUtility.ToJson(state), jm = JsonUtility.ToJson(meta);
             Assert.That(Load(js, jm, out var restored), Is.True);
             Assert.That(restored.S.cash, Is.EqualTo(1234));
-            Assert.That(restored.M.credit, Is.EqualTo(56));
+            Assert.That(restored.M.bestZone, Is.EqualTo(3));
             Assert.That(Load(js, "", out _), Is.False);
-            Assert.That(Load("", jm, out _), Is.False);
+            Assert.That(Load("", jm, out _), Is.True);   // 12-03 진행 저장만 없음 = 기록은 두고 새로 시작 (손상 아님)
             Assert.That(Load("{}", jm, out _), Is.False);
             Assert.That(Load(js, "{}", out _), Is.False);
-            Assert.That(Load(js, "{\"company\":1}", out _), Is.False);
-            Assert.That(Load(js, "{\"company\":1,\"news\":[],\"flags\":[]}", out _), Is.False);
-            Assert.That(Load(js, "{\"company\":1,\"news\":[],\"history\":[]}", out _), Is.False);
-            Assert.That(Load(js, "{\"company\":1,\"flags\":[],\"history\":[]}", out _), Is.False);
+            Assert.That(Load(js, "{\"clone\":1}", out _), Is.False);
+            Assert.That(Load(js, "{\"clone\":1,\"news\":[],\"flags\":[]}", out _), Is.False);
+            Assert.That(Load(js, "{\"clone\":1,\"news\":[],\"history\":[]}", out _), Is.False);
+            Assert.That(Load(js, "{\"clone\":1,\"flags\":[],\"history\":[]}", out _), Is.False);
             state.cash = -1;
             Assert.That(Load(JsonUtility.ToJson(state), jm, out _), Is.False);
             state.cash = 1234; state.version = 999;
@@ -45,7 +45,6 @@ namespace SalvageRun.Tests
         }
 
         [TestCase("settingsOpen")]
-        [TestCase("loanOpen")]
         [TestCase("newsOpen")]
         [TestCase("buyAsk")]
         [TestCase("wipeAsk")]

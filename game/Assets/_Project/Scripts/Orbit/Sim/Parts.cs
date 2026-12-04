@@ -9,7 +9,6 @@ namespace SalvageRun.Orbit.Sim
 
     public static class Parts
     {
-        public const int Key = 100;                                          // 가게에 올라오는 열쇠
         public static readonly string[] SlotName = { Loc.T("엔진"), Loc.T("사출기"), Loc.T("선체"), Loc.T("레이더"), Loc.T("부적") };
         public static readonly string[] RarName = { Loc.T("일반"), Loc.T("희귀"), Loc.T("영웅"), Loc.T("전설") };   // 09-26 사장님 「영웅 등급은 없나?」 — 희귀와 전설 사이
         public static readonly double[] RarPrice = { 0.3, 0.8, 1, 2 };   // 판 벌이 배수 — 09-27 사장님 「일반은 가게 열 때 살 수 있게 · 전설은 마지막 전~전전 행성쯤」: 등급 차이는 바닥값(열리는 행성)이 맡고, 열린 뒤엔 몇 판치 (예전 0.4 · 2 · 6 · 18 이라 전설이 끝까지 18판치)

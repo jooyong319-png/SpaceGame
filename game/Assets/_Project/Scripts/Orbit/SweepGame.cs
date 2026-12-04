@@ -149,7 +149,7 @@ namespace SalvageRun.Orbit
         public string LoadNote;                                                  // 되살렸으면 조종실에 한 줄 (SweepHud 가 보인다)
         [System.Serializable] sealed class StateHeader { public int version; public int[] lv; }
         // JsonUtility creates empty Lists for missing fields; arrays preserve null so missing headers are rejected.
-        [System.Serializable] sealed class MetaHeader { public int company; public NewsItem[] news; public string[] flags; public PastCompany[] history; }
+        [System.Serializable] sealed class MetaHeader { public int clone; public NewsItem[] news; public string[] flags; public PastCompany[] history; }
         void Load()
         {
             string js = PlayerPrefs.GetString(StateKey, ""), jm = PlayerPrefs.GetString(MetaKey, "");
@@ -175,7 +175,8 @@ namespace SalvageRun.Orbit
                 if (string.IsNullOrEmpty(js) && !string.IsNullOrEmpty(jm))   // 12-03 회사 저장만 없음 = 새 회사 시작(경력은 그대로) — 손상 아님
                 {
                     var mh0 = JsonUtility.FromJson<MetaHeader>(jm);
-                    if (mh0 == null || mh0.company < 1 || mh0.news == null || mh0.flags == null || mh0.history == null) throw new System.FormatException("Missing meta");
+                    if (mh0 != null && mh0.clone < 1 && jm.Contains("\"company\"")) { sim = new SweepSim(null, null); return true; }   // 12-04 옛 기록(청구서 시절 · 번호 칸 없음)은 새로 시작 · 손상 아님
+                    if (mh0 == null || mh0.clone < 1 || mh0.news == null || mh0.flags == null || mh0.history == null) throw new System.FormatException("Missing meta");
                     var m0 = new SweepMeta(); JsonUtility.FromJsonOverwrite(jm, m0);
                     sim = new SweepSim(null, m0);
                     return sim.S != null && sim.M != null && sim.S.lv != null;
@@ -184,7 +185,8 @@ namespace SalvageRun.Orbit
                 if (!string.IsNullOrEmpty(js))
                 {
                     var sh = JsonUtility.FromJson<StateHeader>(js); var mh = JsonUtility.FromJson<MetaHeader>(jm);
-                    if (sh == null || sh.version <= 0 || sh.lv == null || sh.lv.Length == 0 || mh == null || mh.company < 1 || mh.news == null || mh.flags == null || mh.history == null) throw new System.FormatException("Missing save header");
+                    if (sh != null && sh.version > 0 && sh.version < 35) { sim = new SweepSim(null, null); return true; }   // 12-04 구조 개편 · 옛 저장(청구서 시절)은 새로 시작 · 손상 아님
+                    if (sh == null || sh.version <= 0 || sh.lv == null || sh.lv.Length == 0 || mh == null || mh.clone < 1 || mh.news == null || mh.flags == null || mh.history == null) throw new System.FormatException("Missing save header");
                     m = new SweepMeta(); JsonUtility.FromJsonOverwrite(jm, m);
                     s = new SweepState(); JsonUtility.FromJsonOverwrite(js, s);
                     SweepSaveValidation.Validate(s, m);
@@ -200,7 +202,7 @@ namespace SalvageRun.Orbit
         // 🖱 09-29 「내가 클릭하는 횟수 기반으로 시뮬」 — 손 기록 칸을 더하고 빌드에서도 남긴다
         //    에디터: SalvageRun/playlog.tsv · 빌드: %USERPROFILE%/AppData/LocalLow/jooco/Orbit Sweeper/playlog.tsv
         public static string PlayLogPath => Application.isEditor ? Application.dataPath + "/../../playlog.tsv" : Application.persistentDataPath + "/playlog.tsv";
-        const string PlayLogHead = "시각\t분\t회사\t판\t청구서\t금액\t기한\t연체\t돈\t벌이\t빚\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배";
+        const string PlayLogHead = "시각\t분\t복제\t출동\t남은출동\t최고행성\t방송중단\t주포\t돈\t벌이\t테이프\t궤도\t관문수\t관문체력\t트리%\t연쇄\t판초\t누름\t초당누름\t누른%\t관문초\t관문노림%\t배";
         void PlayLog()
         {
             try
@@ -212,7 +214,7 @@ namespace SalvageRun.Orbit
                 if (!System.IO.File.Exists(path)) System.IO.File.AppendAllText(path, PlayLogHead + "\n");
                 double rt = R != null ? R.t : 0;
                 string F(double v, string fmt) => v.ToString(fmt, System.Globalization.CultureInfo.InvariantCulture);
-                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.company + "\t" + S.runs + "\t" + S.bill + "\t" + System.Math.Round(sim.BillAmount) + "\t" + S.billDue + "\t" + (S.overdue ? 1 : 0) + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + System.Math.Round(S.debt) + "\t" + SweepSim.Orbits[S.orbit].name + "\t" + sim.ZoneOpen + "\t" + (g != null ? g.hp + "/" + g.max : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
+                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.clone + "\t" + S.runs + "\t" + S.gateRuns + "\t" + sim.M.bestZone + "\t" + (S.dead ? 1 : 0) + "\t" + S.main + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + sim.M.tapes + "\t" + SweepSim.Orbits[S.orbit].name + "\t" + sim.ZoneOpen + "\t" + (g != null ? g.hp + "/" + g.max : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
                     + "\t" + F(rt, "0.0") + "\t" + (R != null ? R.presses : 0) + "\t" + F(rt > 0 ? R.presses / rt : 0, "0.00") + "\t" + F(rt > 0 ? R.heldT / rt * 100 : 0, "0") + "\t" + F(R != null ? R.gateT : 0, "0.0") + "\t" + F(R != null && R.gateT > 0 ? R.gateAimT / R.gateT * 100 : 0, "0") + "\t" + sim.Ship + "\n");
             }
             catch (System.Exception e) { Debug.LogWarning("playlog " + e.Message); }
@@ -227,22 +229,6 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>엔딩 뒤 새 회사 — 기사 · 기록 · 지난 회사들은 남긴다 (§9-5)</summary>
-        public void NewGame(bool keepRecords)
-        {
-            var old = sim.M;
-            var m = new SweepMeta();
-            if (keepRecords)
-            {
-                m.news = old.news; m.history = old.history; m.bestChain = old.bestChain; m.bestPack = old.bestPack; m.scoops = old.scoops;
-                foreach (var f in old.flags) if (f.StartsWith("n:")) m.flags.Add(f);
-                m.company = old.company + 1;
-                m.legend = old.legend; m.bestDepth = old.bestDepth;               // ★ 전설 경력 · 무한 궤도 최고 층은 남는다
-            }
-            sim = new SweepSim(null, m);
-            if (keepRecords) sim.S.keys += m.legend;                             // ★ 하나당 처음 열쇠 +1
-            Save();
-        }
-
         public void WipeAll()
         {
             PlayerPrefs.DeleteKey(StateKey); PlayerPrefs.DeleteKey(MetaKey);
@@ -278,7 +264,7 @@ namespace SalvageRun.Orbit
                 string mw;
                 if (sim.M.won) mw = "end";
                 else if (!sim.R.over) mw = sim.M.endless || sim.Rank >= 6 ? "runC" : sim.Rank >= 3 ? "runB" : "runA";
-                else mw = !hud.lobby && sim.S.overdue && !sim.M.cleanReady ? "due" : "cockpit";
+                else mw = "cockpit";
                 OrbitMusic.Want(mw);
             }
             if (!sim.R.over)
