@@ -14,7 +14,9 @@ namespace SalvageRun.Orbit.Sim
         public const double EX = 480, EY = 310, Tilt = 0.6;
         public const int GateRunsFirst = 6, GateRunsN = 5;   // 임시값
         public double RecordBonus => M.bestZone > Frontier ? 0.30 - 0.20 * Frontier / Math.Max(1, M.bestZone) : 0;   // 임시값
-        public bool PickMain(int i) { if (S.main >= 0 || i < 0 || i >= Ships.Length) return false; S.main = i; return true; }
+        public static readonly int[] MainUnlockZone = { 0, 2, 5 };   // 임시값: 주포 해금 = 기록(가장 먼 행성 순위) · 빔 처음부터 · 미사일 화성 · 작살 토성 (사장님 12-04)
+        public bool MainOpen(int i) => i >= 0 && i < Ships.Length && M.bestZone >= MainUnlockZone[i];
+        public bool PickMain(int i) { if (S.main >= 0 || !MainOpen(i)) return false; S.main = i; return true; }
         public void NextClone()
         {
             M.history.Add(new PastCompany { company = M.clone, reached = Frontier, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, broke = S.brokeAll, chain = S.chainAll, earned = S.earnedAll });
@@ -37,7 +39,7 @@ namespace SalvageRun.Orbit.Sim
         {
             rng = seed == 0 ? new Random() : new Random(seed);
             M = s != null && s.version < 35 ? new SweepMeta() : m ?? new SweepMeta();
-            if (s == null || s.version < 35) { S = new SweepState { treeIntro = true }; S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
+            if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];

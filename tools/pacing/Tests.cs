@@ -74,7 +74,7 @@ static class Tests
         Section("17. 벼랑 끝", Brink);
         Section("18. 보조 무기 피해 70%", SideDamage);
         Section("19. 초신성 씨앗 · 쌍둥이 · 저장", Nova);
-        Section("20. 새 회사 트리 첫 연출 저장", TreeIntroSave);
+        Section("20. 트리 펼침 연출 없음", TreeIntroSave);
         Section("21. 피해 집계 — 드론 · 폭발 · 행성 특성", DamageAttribution);
         Section("22. 플레이 기록 — 지정 파일 격리 · 손상 줄 · 재로딩", HandProfiles);
         Section("23. 저장 값 검증 — 손상된 숫자 · 진행 · 버전", SaveValidation);
@@ -412,7 +412,7 @@ static class Tests
             for (int cyc = 0; cyc < 80 && !sim.M.won; cyc++)
             {
                 string at = $"씨앗 {seed} 걸음 {cyc}";
-                if (sim.S.dead) { sim.NextClone(); sim.PickMain(rng.Next(SweepSim.Ships.Length)); }
+                if (sim.S.dead) { sim.NextClone(); if (!sim.PickMain(rng.Next(SweepSim.Ships.Length))) sim.PickMain(0); }
                 if (rng.NextDouble() < .25) sim.S.cash += Math.Pow(10, rng.Next(2, 10));
                 int acts = rng.Next(1, 12);
                 for (int a = 0; a < acts; a++)
@@ -439,13 +439,11 @@ static class Tests
 
     static void TreeIntroSave()
     {
-        var fresh = New(714);
-        if (!fresh.S.treeIntro) Fail("새 회사 트리 연출 대기 누락");
+        var fresh = New(714);   // 12-04 트리 펼침 연출 뺌 (사장님 「스킬 쫙 하는 연출 빼」) → 조종실이 켜지는 연출로
+        if (fresh.S.treeIntro) Fail("새 회사에서 트리 펼침이 아직 켜짐");
         var opts = new JsonSerializerOptions { IncludeFields = true };
-        var saved = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(fresh.S, opts), opts);
-        if (saved == null || !saved.treeIntro) Fail("트리 연출 대기 저장 왕복 실패");
         var old = JsonSerializer.Deserialize<SweepState>("{\"version\":31,\"cash\":25}", opts);
-        if (old == null || !new SweepSim(old, null, 714).S.treeIntro) Fail("옛 저장 초기화 후 트리 연출 누락");
+        if (old == null || new SweepSim(old, null, 714).S.treeIntro) Fail("옛 저장 초기화 후 트리 펼침이 켜짐");
         fresh.S.treeIntro = false;
         var seen = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(fresh.S, opts), opts);
         if (seen == null || new SweepSim(seen, null, 714).S.treeIntro) Fail("이미 본 회사에서 트리 연출이 다시 뜸");
@@ -535,7 +533,7 @@ static class Tests
                 sim.NextClone();
                 if (sim.M.clone != clone + 1 || sim.M.tapes != tapes + 1 || sim.M.history.Count != history + 1 || sim.M.lastFail != 0 || sim.S.dead || sim.S.main != -1 || sim.S.gateRuns != 6)
                     Fail($"씨앗 {seed} 복제 {c}: 기록 또는 초기 상태");
-                sim.PickMain(c % SweepSim.Ships.Length);
+                if (!sim.PickMain(c % SweepSim.Ships.Length)) sim.PickMain(0);
                 sim.S.cash = 1e9; for (int k = 0; k < 100; k++) BuyCheapest(sim, 0);
                 var snap = (int[])sim.S.lv.Clone();
                 var state = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(sim.S, opts), opts);
@@ -758,7 +756,7 @@ static class Tests
         if (SweepSim.FormKey.Length != SweepSim.Ships.Length) Fail("전용 칸 머리 수");
         for (int s = 0; s < SweepSim.Ships.Length; s++)
         {
-            var sim = new SweepSim(null, null, 20 + s);
+            var sim = new SweepSim(null, null, 20 + s); sim.M.bestZone = 99;   // 주포 다 열림
             if (!sim.PickMain(s) || sim.PickMain((s + 1) % SweepSim.Ships.Length) || sim.Ship != s) Fail($"주포 {s} 선택");
             sim.S.cash = 1e30; sim.S.planets = 2047; sim.S.lv[Ix("c_pow")] = SweepSim.Nodes[Ix("c_pow")].max;
             for (int other = 1; other < SweepSim.Ships.Length; other++)
@@ -789,6 +787,9 @@ static class Tests
         a.StartRun(); if (!a.R.over || a.S.runs != 0) Fail("PickMain 전 StartRun 거절");
         if (a.PickMain(-1) || a.PickMain(3) || !a.PickMain(0) || a.PickMain(1)) Fail("PickMain 범위와 단일 선택");
         a.StartRun(); if (a.R.over || a.S.runs != 1) Fail("출동 시작");
+        var lockA = new SweepSim(null, null, 2);
+        if (lockA.PickMain(1) || lockA.PickMain(2)) Fail("주포 해금 전 선택");
+        lockA.M.bestZone = SweepSim.MainUnlockZone[1]; if (lockA.PickMain(2) || !lockA.PickMain(1)) Fail("미사일 해금 · 작살 잠김");
         var deadline = New(1); deadline.S.gateRuns = 1; deadline.StartRun(); EndRunNow(deadline);
         if (!deadline.S.dead || deadline.S.gateRuns != 0) Fail("기한 0 GAME OVER");
         deadline.StartRun(); if (!deadline.R.over) Fail("dead 출동 거절");

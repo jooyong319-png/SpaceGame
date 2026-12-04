@@ -45,7 +45,7 @@ namespace SalvageRun.Orbit
         void ClonePanel()
         {
             float t = Time.unscaledTime - castAt;
-            if (castPhase != 0 && castPhase != 1) CastFill(new Color(0.02f, 0.025f, 0.04f, 0.96f));   // 폭발 단계는 판 화면이 보이게
+            if (castPhase != 0 && castPhase != 1 && castPhase != 12) CastFill(new Color(0.02f, 0.025f, 0.04f, 0.96f));   // 폭발 단계는 판 화면이 보이게
             if (castPhase == 0)
             {
                 float k = Mathf.Clamp01(t / 0.95f);   // 관문이 화면 쪽으로 다가온다 (0.95초) · 꽉 차는 순간 폭발

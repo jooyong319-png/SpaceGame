@@ -153,6 +153,7 @@ namespace SalvageRun.Orbit
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, oy * scale, 0), Quaternion.identity, new Vector3(scale, scale, 1));
             if (CastOn)
             {
+                if (castPhase == 12 || castPhase == 13) { flow = 2; if (Event.current.type == EventType.Repaint) { GUI.enabled = false; Strip(); GUI.enabled = true; } }   // 주포 고르기 뒤는 조종실
                 if (Event.current.type == EventType.Repaint || castPhase == 6 || castPhase == 12 || castPhase == 13)
                 { if (castPhase == 13) PickConfirmed(); else ClonePanel(); }
                 return;
@@ -193,6 +194,7 @@ namespace SalvageRun.Orbit
                 GUI.enabled = !newsOpen && !settingsOpen && !sim.S.dead;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
                 if (flow == 1) FlowResult(); else Strip();                    // 정비고 · 가게 ← 조종실 (좌우로 밀린다)
                 GUI.enabled = true;
+                CockpitBoot();
             }
             if (newsOpen) News();
             BuyFxDraw();                                               // ✨ 칸 · 부품 연출 (어느 화면이든)                                            // 💸 빚 갚기 연출

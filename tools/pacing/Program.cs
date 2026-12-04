@@ -57,7 +57,7 @@ static class Program
     {
         var sim = new SweepSim(null, null, seed);
         int main = selectedMain ?? (int.TryParse(Environment.GetEnvironmentVariable("MAIN"), out int forced) ? forced : ((seed % 3) + 3) % 3);
-        sim.PickMain(main);
+        if (!sim.PickMain(main)) sim.PickMain(0);   // 잠긴 주포면 빔
         var rng = new Random(seed * 31 + 1);
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
         var result = new Result();
@@ -71,7 +71,7 @@ static class Program
                 result.gameOvers++;
                 if (!quiet) Console.WriteLine($"GAME OVER #{sim.M.clone} · {SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name} · {sim.S.runs}출동");
                 if (!quiet) Console.WriteLine($"#{sim.M.clone} · {SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name} · {(Min() - cloneStart / 60.0):0.0}분 · {sim.S.runs}출동");
-                sim.NextClone(); sim.PickMain(main); cloneStart = (int)(sim.M.playSeconds + shopClock); gateStart = 0;
+                sim.NextClone(); if (!sim.PickMain(main)) sim.PickMain(0); cloneStart = (int)(sim.M.playSeconds + shopClock); gateStart = 0;
                 continue;
             }
             sim.SetOrbit(sim.MaxOrbit);
