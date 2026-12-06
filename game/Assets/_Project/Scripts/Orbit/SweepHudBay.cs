@@ -147,9 +147,9 @@ namespace SalvageRun.Orbit
             return false;
         }
 
-        const float TreeK = 1.35f;   // 12-05 트리 개편 · 칩 약 30 (예전 2.4 = 53) · 임시값
-        const float BadgeW = 36f;   // 12-05 칩 옆 값 · 단계 딱지 폭 (임시값)
-        static readonly Vector2 TreeStep = new Vector2(118f, 38f);   // 12-05 칸 한 칸 = 칩 + 값 딱지 + 선 (가로) · 줄 간격 (세로) · 임시값
+        const float TreeK = 1.5f;   // 12-05 트리 개편 · 칩 약 30 (예전 2.4 = 53) · 임시값
+        const float BadgeW = 38f;   // 12-05 칩 옆 값 · 단계 딱지 폭 (임시값)
+        static readonly Vector2 TreeStep = new Vector2(122f, 41f);   // 12-05 칸 한 칸 = 칩 + 값 딱지 + 선 (가로) · 줄 간격 (세로) · 임시값
         public readonly List<(Rect r, int fork)> forkRows = new List<(Rect, int)>();   // 🔀 상자 안 갈림 줄 (셀 단위 · 이름표 · 잠김 막)
         readonly List<(Rect r, int fork, int side)> forkSides = new List<(Rect, int, int)>();
         /// <summary>상자 안 무리 — 0 줄기 · 1/2 갈림 A/B · 10+ 무기마다 · 30 전탄 발사</summary>
@@ -216,18 +216,17 @@ namespace SalvageRun.Orbit
                     int fk = g == 1 || g == 2 ? sim.ForkOf(gtiles[gi[0]].stat) : -1;
                     if (g == 1 || g == 2 && forkTopFork != fk) { y += 0.5f; forkTopFork = fk; forkRows.Add((new Rect(1.2f, y - 0.42f, 0, 0), fk)); }   // 갈림 이름표 자리 (A 줄 위)
                     var rowMap = new Dictionary<int, int>(); int compact = 0; foreach (int r in rows) rowMap[r] = compact++;
-                    foreach (int k in gi) if (st[k] > 0 && spots.ContainsKey(k)) { gtiles[k].cell = new Vector2(1.3f + spots[k].x, y + 0.5f + rowMap[(int)spots[k].y]); tilePanel[k] = treePanels.Count; maxX = Mathf.Max(maxX, 1.3f + spots[k].x); any = true; }
-                    if (fk >= 0) forkSides.Add((new Rect(1.0f, y, 0, rows.Count), fk, g - 1));
+                    float gmax = 0; foreach (int k in gi) if (st[k] > 0 && spots.ContainsKey(k)) { gtiles[k].cell = new Vector2(1.3f + spots[k].x, y + 0.5f + rowMap[(int)spots[k].y]); tilePanel[k] = treePanels.Count; maxX = Mathf.Max(maxX, 1.3f + spots[k].x); gmax = Mathf.Max(gmax, 1.3f + spots[k].x); any = true; }
+                    if (fk >= 0) forkSides.Add((new Rect(1.0f, y, gmax - 1.0f + 0.75f, rows.Count), fk, g - 1));   // 12-05 GPT 검수 「검은 띠」 — 칸 있는 자리만 어둡게
                     y += rows.Count;
                 }
                 if (!any) continue;
-                float height = y - top + 0.3f;
+                float height = y - top + 0.2f;
                 float w = Mathf.Max(maxX + 1.1f, fullW);
-                for (int i = 0; i < forkSides.Count; i++) if (forkSides[i].r.width == 0) { var fs = forkSides[i]; fs.r.width = w - 1.05f; forkSides[i] = fs; }
                 treePanels.Add(new Rect(0, top, w, height));
                 treeHeads.Add(new Vector2(0.5f, top + height * 0.5f));
                 treePanelThemes.Add(TreeBoxTheme[bi]); treePanelKeys.Add(key);
-                top += height + 0.3f;
+                top += height + 0.15f;   // 12-05 GPT 검수 「상자 사이 세로 여백 줄이기」
             }
         }
 
@@ -765,7 +764,7 @@ namespace SalvageRun.Orbit
                 int ch = sim.ForkChosen(sf); if (ch < 0 || ch == ss) continue;
                 var a0 = ToScr(sr.position); var b0 = ToScr(sr.position + sr.size);
                 float ce = Time.unscaledTime - forkCutAt[sf], dim = ce >= 0 && ce < 0.9f && !reduceMotion ? Mathf.Clamp01((ce - 0.3f) / 0.6f) : 1;
-                GUI.color = new Color(0.01f, 0.02f, 0.04f, 0.62f * dim); GUI.DrawTexture(new Rect(a0.x, a0.y, b0.x - a0.x, b0.y - a0.y), white);
+                GUI.color = new Color(0.01f, 0.02f, 0.04f, 0.55f * dim); GUI.DrawTexture(new Rect(a0.x, a0.y + 3, b0.x - a0.x, b0.y - a0.y - 6), white);
             }
             foreach (var (lr, lf) in forkRows)   // 🔀 갈림 이름표 — A 줄 위 「속사 │ 강타 · 둘 중 하나」
             {
@@ -985,8 +984,19 @@ namespace SalvageRun.Orbit
             void Rule() { GUI.color = BpEdge; GUI.DrawTexture(new Rect(x, y, w, 1), white); GUI.color = Color.white; y += 9; }
             if (k < 0 || k >= gtiles.Count || st[k] == 0 || gtiles[k].stat < 0)
             {
-                Text(Loc.T("<color=#e8f1fb>청소선</color>"), pTitle, 8);
-                Text("<color=#c9c3b6>" + KWrap(Loc.T("여기서 다섯 갈래로 뻗어 나감. 칸에 마우스를 올리면 여기에 설명 표시 — 꺾쇠가 움직이는 칸은 지금 구매 가능."), 12, w) + "</color>", pBody, 0);
+                Text(Loc.T("<color=#e8f1fb>항로</color>"), pTitle, 6);   // 12-05 트리 루프 4 — 칸을 고르기 전엔 행성 진행 (지금 · 다음 · 행성마다 새 칸 수)
+                int zo = sim.ZoneOpen; var cnt = new int[SweepSim.ZoneName.Length];
+                for (int i = 0; i < SweepSim.NodeCount; i++) { if (SweepSim.Retired(i) || SweepSim.Nodes[i].id.StartsWith("p_") || sim.OtherShipNode(i)) continue; int z = SweepSim.Zone[i]; if (z >= 0 && z < cnt.Length) cnt[z]++; }
+                var rs = pBody; float lh = 17;
+                for (int z = 0; z < cnt.Length; z++)
+                {
+                    string nm = SweepSim.ZoneName[z], tag = z == zo ? Loc.T("지금") : z == zo + 1 ? Loc.T("다음") : "";
+                    string col = z < zo ? "5f6b80" : z == zo ? "ffdf95" : z == zo + 1 ? "7fd6d0" : "8a93a3";
+                    if (z == zo) { GUI.color = new Color(0.95f, 0.77f, 0.35f, 0.12f); GUI.DrawTexture(new Rect(x - 4, y, w + 8, lh), white); GUI.color = Color.white; }
+                    Lbl(new Rect(x, y, w, lh), "<size=12><color=#" + col + ">" + (z == zo ? "◆ " : "· ") + nm + (tag.Length > 0 ? "  <size=10>" + tag + "</size>" : "") + "</color></size>", rs);
+                    Lbl(new Rect(x, y, w, lh), "<size=11><color=#" + col + ">" + Loc.T("새 칸 ") + cnt[z] + "</color></size>", pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
+                    y += lh;
+                }
                 return;
             }
             var t = gtiles[k]; var n = SweepSim.Nodes[t.stat]; var ns = sim.State(t.stat); int vis = st[k];

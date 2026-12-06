@@ -2209,3 +2209,6 @@ B 효과 +20% (단계마다)	B effect +20% per level
 폭발 반경과 피해 +30% · +45% · +60%	Blast radius and damage +30% · +45% · +60%
 <size=9>보유</size>	<size=9>Owned</size>
 선택 · 반대쪽은 이번 번호 동안 잠김	chosen · other side locked for this clone
+<color=#e8f1fb>항로</color>	<color=#e8f1fb>Route</color>
+지금	Now
+새 칸 	New 
