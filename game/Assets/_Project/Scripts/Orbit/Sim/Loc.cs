@@ -109,6 +109,12 @@ namespace SalvageRun.Orbit.Sim
                 for (int i = 0; i < sa.Length; i++) { int ii = i; var arr = sa; if (sa[i] != null && map.ContainsKey(sa[i])) slots.Add(new Slot { set = x => arr[ii] = (string)x, ko = sa[i] }); }
                 return;
             }
+            if (v is string[,] s2)   // 12-06 갈림 이름 표(2차원) — 예전엔 GetValue(i)에서 예외로 글자 추적이 멈췄음
+            {
+                for (int i = 0; i < s2.GetLength(0); i++) for (int j = 0; j < s2.GetLength(1); j++) { int ii = i, jj = j; var arr = s2; if (s2[i, j] != null && map.ContainsKey(s2[i, j])) slots.Add(new Slot { set = x => arr[ii, jj] = (string)x, ko = s2[i, j] }); }
+                return;
+            }
+            if (v is Array ar && ar.Rank > 1) return;   // 다른 여러 차원 배열은 건너뜀
             if (v is Array a)
             {
                 var et = t.GetElementType();

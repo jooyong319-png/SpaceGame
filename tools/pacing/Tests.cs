@@ -133,7 +133,7 @@ static class Tests
     {
         var sim = New(4000); sim.S.cash = 1e30;
         int can = Enumerable.Range(0, SweepSim.NodeCount).Count(i => sim.State(i) == NodeSt.Can);
-        if (can < 6) Fail("지구 선택지 " + can);
+        if (can < 4) Fail("지구 선택지 " + can);   // 12-06 B안 — 드론 · 블랙홀이 뒤 행성으로 · 지구 새 칸은 P5 에서 (그때 다시 6)
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {
             if (SweepSim.Tiles(i) > 3 || SweepSim.Nodes[i].id != "o_wide" && SweepSim.Nodes[i].max > 3 || sim.CapLocked(i)) Fail("구매 단위 " + SweepSim.Nodes[i].id);
@@ -715,7 +715,7 @@ static class Tests
         var sim = New(1130);
         sim.S.cash = 1e18;
         sim.S.planets |= 1 << SweepSim.OrbitOrder[1] | 1 << SweepSim.OrbitOrder[2];
-        if (sim.State(Ix("w_laser")) != NodeSt.Hidden) Fail("드론 격납고 둘째 칸 전 무기 해금 숨김");
+        if (sim.State(Ix("w_laser")) == NodeSt.Hidden) Fail("12-06 B안 — 드론 없이도 달에서 레이저 해금이 보임");
         sim.S.lv[Ix("d_n")] = 2;
         int prevZone = 0; string[] ws = { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" };   // 12-05 루프 3 — 보조 무기는 달부터 행성마다 하나씩 (예전: 화성에 여덟 개 한꺼번에)
         for (int wi = 0; wi < ws.Length; wi++)
@@ -731,7 +731,7 @@ static class Tests
             if (SweepSim.Retired(i) || SweepSim.Nodes[i].id.StartsWith("p_")) continue;
             foreach (var pid in SweepSim.Nodes[i].par.Append(SweepSim.Layout[SweepSim.Nodes[i].id].par))
             {
-                int pj = pid == "R" ? -1 : Ix(pid); if (pj < 0 || SweepSim.Retired(pj) || pid.StartsWith("p_")) continue;
+                int pj = pid == "R" ? -1 : Ix(pid); if (pj < 0 || SweepSim.Retired(pj) || pid.StartsWith("p_")) continue; if (pid == "d_n" && Array.IndexOf(SweepSim.WeaponNode, SweepSim.Nodes[i].id) > 0) continue;   // 무기 해금은 행성으로 열림 (드론 조건 없앰)
                 if (SweepSim.Zone[pj] > SweepSim.Zone[i]) Fail("앞 칸보다 일찍 열림: " + SweepSim.Nodes[i].id + " < " + pid);
             }
         }
