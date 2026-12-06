@@ -14,7 +14,7 @@ static partial class Program
         {
             internal double arrival = double.NaN, ready = double.NaN, levelPct = double.NaN, valuePct = double.NaN;
             internal int runs, waitRuns, winningBossRuns;
-            internal double minutes, shoot, waitShoot, startFuel, income;
+            internal double minutes, shoot, waitShoot, startFuel, income, waitIncome, boxTotal;
         }
 
         internal readonly Row[] rows = Enumerable.Range(0, 12).Select(_ => new Row()).ToArray();
@@ -35,7 +35,7 @@ static partial class Program
             if (sim.S.gateWait == 0 && double.IsNaN(row.ready))
             {
                 row.ready = Probe(sim, z);
-                PurchasePct(sim, z, out row.levelPct, out row.valuePct);
+                PurchasePct(sim, z, out row.levelPct, out row.valuePct, out row.boxTotal);
             }
         }
 
@@ -48,34 +48,42 @@ static partial class Program
             row.shoot += run.t;
             row.startFuel += run.max;
             row.income += run.Earned;
-            if (!hadGate && !run.clean) { row.waitRuns++; row.waitShoot += run.t; }
+            if (!hadGate && !run.clean) { row.waitRuns++; row.waitShoot += run.t; row.waitIncome += run.Earned; }
             if (hadGate) currentBossRuns++;
             if (sim.Frontier > z || sim.M.won) { row.winningBossRuns = currentBossRuns; currentBossRuns = 0; }
-            if (z == rows.Length - 1 && sim.M.won) PurchasePct(sim, z, out row.levelPct, out row.valuePct);
+            if (z == rows.Length - 1 && sim.M.won) PurchasePct(sim, z, out row.levelPct, out row.valuePct, out row.boxTotal);
         }
 
         static double Probe(SweepSim source, int z)
         {
-            var state = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(source.S, CopyOptions), CopyOptions);
-            var meta = JsonSerializer.Deserialize<SweepMeta>(JsonSerializer.Serialize(source.M, CopyOptions), CopyOptions);
-            var sim = new SweepSim(state, meta, 9173 + z);
-            sim.S.gateWait = 0;
-            sim.StartRun();
-            if (sim.R.over || sim.GateJunk == null) return double.NaN;
-            var run = sim.R;
-            sim.ManualFire = true; sim.FireHeld = true;
-            double ax = 600, ay = 360;
-            for (int tick = 0; tick < 20000 && !run.over; tick++)
+            double sum = 0;
+            for (int sample = 0; sample < 3; sample++)
             {
+                var state = JsonSerializer.Deserialize<SweepState>(JsonSerializer.Serialize(source.S, CopyOptions), CopyOptions);
+                var meta = JsonSerializer.Deserialize<SweepMeta>(JsonSerializer.Serialize(source.M, CopyOptions), CopyOptions);
+                var sim = new SweepSim(state, meta, 9173 + z * 3 + sample);
+                sim.S.gateWait = 0;
+                sim.StartRun();
                 var gate = sim.GateJunk;
-                if (gate != null) { double k = Math.Min(1, Dt * 8); ax += (gate.x - ax) * k; ay += (gate.y - ay) * k; }
-                sim.Tick(Dt, ax, ay, true, false);
-                while (sim.Events.Count > 0) sim.Events.Dequeue();
+                if (sim.R.over || gate == null) return double.NaN;
+                gate.max = gate.hp = 2000000000; // 임시값: 측정 복사본에서만 관문 체력 상한을 높인다
+                var run = sim.R;
+                sim.ManualFire = true; sim.FireHeld = true;
+                double ax = 600, ay = 360;
+                for (int tick = 0; tick < 20000 && !run.over; tick++)
+                {
+                    gate = sim.GateJunk;
+                    if (gate != null) { double k = Math.Min(1, Dt * 8); ax += (gate.x - ax) * k; ay += (gate.y - ay) * k; }
+                    sim.Tick(Dt, ax, ay, true, false);
+                    while (sim.Events.Count > 0) sim.Events.Dequeue();
+                }
+                if (run.gateDmgDone >= 2000000000) return double.NaN;
+                sum += run.gateDmgDone;
             }
-            return run.gateDmgDone;
+            return sum / 3;
         }
 
-        static void PurchasePct(SweepSim sim, int z, out double levelPct, out double valuePct)
+        static void PurchasePct(SweepSim sim, int z, out double levelPct, out double valuePct, out double boxTotal)
         {
             double levels = 0, owned = 0, totalValue = 0, ownedValue = 0;
             for (int i = 0; i < SweepSim.NodeCount; i++)
@@ -96,6 +104,7 @@ static partial class Program
             }
             levelPct = levels == 0 ? 0 : 100 * owned / levels;
             valuePct = totalValue == 0 ? 0 : 100 * ownedValue / totalValue;
+            boxTotal = totalValue;
         }
 
         static string Num(double n, string format = "0.0") => double.IsNaN(n) ? "-" : n.ToString(format, System.Globalization.CultureInfo.InvariantCulture);
@@ -103,17 +112,20 @@ static partial class Program
         internal string Report(int seed, Result result)
         {
             var b = new StringBuilder();
-            b.AppendLine("행성\t이름\t도착화력\t대기뒤화력\t성장실측\t성장목표\t구매단계%\t구매값%\t보스격파판수\t행성판수\t행성분\t평균시작연료\t평균쏘는초\t대기평균쏘는초\t판수입\t안샀을때판수");
+            b.AppendLine("행성\t이름\t도착화력\t대기뒤화력\t성장실측\t성장목표\t구매단계%\t구매값%\t보스격파판수\t행성판수\t행성분\t평균시작연료\t평균쏘는초\t대기평균쏘는초\t판수입\t안샀을때판수\t대기3판수입\t상자합\t상자합/목표%");
             for (int z = 0; z < rows.Length; z++)
             {
                 Row r = rows[z];
                 double growth = r.arrival > 0 && !double.IsNaN(r.ready) ? r.ready / r.arrival : double.NaN;
                 double noBuy = z < SweepSim.GateHp.Length && r.arrival > 0 ? SweepSim.GateHp[z] / r.arrival : double.NaN;
+                double waitThree = r.waitRuns == 0 ? double.NaN : 3 * r.waitIncome / r.waitRuns;
+                double boxRatio = waitThree > 0 ? 100 * r.boxTotal / (waitThree * 1.4) : double.NaN;
                 b.Append(z).Append('\t').Append(SweepSim.ZoneName[z]).Append('\t').Append(Num(r.arrival)).Append('\t').Append(Num(r.ready)).Append('\t')
                     .Append(Num(growth, "0.00")).Append('\t').Append(Num(GrowthGoal[z], "0.00")).Append('\t').Append(Num(r.levelPct)).Append('\t').Append(Num(r.valuePct)).Append('\t')
                     .Append(r.winningBossRuns == 0 ? "-" : r.winningBossRuns.ToString()).Append('\t').Append(r.runs).Append('\t').Append(Num(r.minutes)).Append('\t')
                     .Append(r.runs == 0 ? "-" : Num(r.startFuel / r.runs)).Append('\t').Append(r.runs == 0 ? "-" : Num(r.shoot / r.runs)).Append('\t').Append(r.waitRuns == 0 ? "-" : Num(r.waitShoot / r.waitRuns)).Append('\t')
-                    .Append(r.runs == 0 ? "-" : Num(r.income / r.runs)).Append('\t').Append(Num(noBuy, "0.00")).AppendLine();
+                    .Append(r.runs == 0 ? "-" : Num(r.income / r.runs)).Append('\t').Append(Num(noBuy, "0.00")).Append('\t')
+                    .Append(Num(waitThree)).Append('\t').Append(Num(r.boxTotal)).Append('\t').Append(Num(boxRatio)).AppendLine();
             }
             b.Append("요약\t씨앗 ").Append(seed).Append("\t완주분\t").Append(result.won ? Num(result.minutes) : "실패").Append("\t행성별시간합\t")
                 .Append(Num(rows.Sum(r => r.minutes))).AppendLine();

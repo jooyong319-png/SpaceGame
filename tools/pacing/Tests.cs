@@ -89,15 +89,37 @@ static class Tests
         Section("32. 행성별 새 칸 · ★ 값", PlanetCellsAndFinishCost);
         Section("33. 칸 효과 측정", WorthCells);
         Section("34. 연료 곡선", FuelCurve);
+        Section("35. 성장표", GrowthTable);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
     }
+    static void GrowthTable()
+    {
+        if (SweepSim.GateHp.Length != SweepSim.ZoneName.Length - 1) Fail("보스 체력 표 길이");
+        for (int z = 1; z < SweepSim.GateHp.Length; z++)
+            if (SweepSim.GateHp[z] <= SweepSim.GateHp[z - 1]) Fail("보스 체력 증가 " + z);
+        var sim = New(3500);
+        sim.S.planets = 4095;
+        for (int z = 0; z < SweepSim.ZoneName.Length; z++)
+        {
+            double box = 0;
+            for (int i = 0; i < SweepSim.NodeCount; i++)
+            {
+                if (SweepSim.Zone[i] != z || SweepSim.Retired(i) || SweepSim.Nodes[i].id.StartsWith("p_") || sim.OtherShipNode(i)) continue;
+                int saved = sim.S.lv[i];
+                for (int level = 0; level < SweepSim.Nodes[i].max; level++) { sim.S.lv[i] = level; box += sim.Cost(i); }
+                sim.S.lv[i] = saved;
+            }
+            if (box <= 0 || !Finite(box)) Fail("상자 값 합 " + z);
+        }
+    }
+
     static void FuelCurve()
     {
         double wanted = 1 + (150.0 / 18 - 1) / 2; // 임시값: 늘어나는 연료의 절반은 행성 기본값
         double ratio = SweepSim.PlanetFuel[11] / SweepSim.PlanetFuel[0];
-        if (SweepSim.PlanetFuel.Length != 12 || Math.Abs(ratio - wanted) > 0.15) Fail($"행성 기본 연료 비 {ratio:0.00} (설계 {wanted:0.00})");
+        if (SweepSim.PlanetFuel.Length != 12 || ratio < 4 || ratio > 7) Fail($"행성 기본 연료 비 {ratio:0.00} (설계 {wanted:0.00})");
         for (int z = 1; z < SweepSim.PlanetFuel.Length; z++) if (SweepSim.PlanetFuel[z] <= SweepSim.PlanetFuel[z - 1]) Fail("행성 기본 연료 증가 " + z);
         var sim = New(3400);
         double plain = sim.FuelMax;

@@ -169,7 +169,7 @@ namespace SalvageRun.Orbit.Sim
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
         public bool OnSale(int i) => false;                                      // 🛰 허가증은 없앴다 — 관문을 부숴야 열린다
-        public static readonly double[] PlanetFuel = { 17.2, 24, 30, 36, 42, 55, 65, 66, 70, 79, 81, 82 };   // 임시값
+        public static readonly double[] PlanetFuel = { 17.2, 24, 30, 43.2, 50.4, 66, 78, 79.2, 84, 94.8, 97.2, 98.4 };   // 임시값
         public double FuelMax => Math.Max(10, PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] * (1 + (Lv("c_fuel") > 0 ? 0.05 * (Lv("c_fuel") + Frontier) : 0)) * (1 + 0.55 * Lv("d_fix")) + Part("fuel"));   // 임시값
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;

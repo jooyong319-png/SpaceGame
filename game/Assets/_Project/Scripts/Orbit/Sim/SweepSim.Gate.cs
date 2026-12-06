@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     {
         // ───────────────────────── 🛰 행성 관문 (09-26 사장님 「엄청 안 부서지는 무언가를 두고 그걸 레벨 디자인으로」 · 시안 HTSncyfVCbLX9kZiSBaGwo)
         public static readonly string[] GateNames = { Loc.T("폐우주정거장"), Loc.T("달 착륙선 잔해"), Loc.T("궤도 엘리베이터"), Loc.T("소행성 채굴기"), Loc.T("두 동강 난 화물선"), Loc.T("얼음 요새"), Loc.T("탐사 모선"), Loc.T("폭풍 관측소"), Loc.T("명왕성 탐사선"), Loc.T("혜성 채굴 기지"), Loc.T("보이저 탐사선") };   // 항로 순위 0~7 (카이퍼는 끝)
-        public static readonly double[] GateHp = { 35, 76, 150, 180, 250, 400, 550, 700, 950, 1550, 2100 };
+        public static readonly double[] GateHp = { 193.8, 652.8, 1281.8, 3242.4, 8428.6, 17045.4, 60744.4, 348322, 724529, 1.04426e+06, 1.58267e+06 };
         public const int GateSig = 100;                                          // 관문 잔해 표시 (Junk.sig)
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool HasGate => Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음

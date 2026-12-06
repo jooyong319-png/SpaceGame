@@ -67,7 +67,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (IsFinish(Nodes[i].id) && l == 0) return Math.Ceiling(FinishSideCost(i) * 0.6);   // 임시값
             var n = Nodes[i]; int k = LevelTile(i, l); int z = ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1);
-            return Math.Ceiling(CostMul * ZoneCostK[z] * (FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l) * (1 - 0.10 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1));   // 임시값
+            return Math.Ceiling(BoxCostAdj[Math.Max(0, Math.Min(11, Zone[i]))] * CostMul * ZoneCostK[z] * (FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l) * (1 - 0.10 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1));   // 임시값
         }
         public double FinishSideCost(int i)
         {
@@ -85,6 +85,7 @@ namespace SalvageRun.Orbit.Sim
             }
             return sum;
         }
+        public static readonly double[] BoxCostAdj = { 0.04188, 0.9935, 0.09029, 0.1718, 0.7934, 0.3814, 0.007761, 0.006724, 0.2988, 1.307, 0.002304, 1 };   // 12-06 P4 행성 상자 값 배수 — 상자 값 합 = 대기 3판 수입 × 1.4 (봇 ladder 로 맞춤 · 임시값)
         public static double DroneCostK = 2.5, BhCostK = 2.5;                    // 💰 09-27 밤 사장님 「드론이 센 건 드론 칸 값을, 블랙홀도」 — 드론 · 블랙홀 줄 칸 값 배수
         public static double PowEarlyK = 0.3;
         // 🪜 09-27 밤 사장님 「스킬 찍다가 갑자기 싸지는 구간 — 흡입 반경 1」: 뒤에 붙은 칸 첫 값이 붙은 앞 칸 값보다 쌌다 (134칸 중 40칸).
