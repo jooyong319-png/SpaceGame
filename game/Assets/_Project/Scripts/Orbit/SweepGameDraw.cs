@@ -110,7 +110,7 @@ namespace SalvageRun.Orbit
                     mark.transform.localScale = armIndex == 0 ? new Vector3(arm, thick, 1) : new Vector3(thick, arm, 1);
                 }
             }
-            if (sim.Frontier == 6 || sim.Frontier == 7)
+            if (sim.Frontier == 6 || sim.Frontier == 7 || sim.Frontier == 9 || sim.Frontier == 10)
             {
                 float extent = v.bounds.extents.x * 0.65f, thickExtra = 2f / PxPerUnit;   // 임시값
                 for (int j = 0; j < 2; j++)
@@ -118,7 +118,7 @@ namespace SalvageRun.Orbit
                     if (weakExtra[j] == null) weakExtra[j] = Make(square, center, 0.1f, color, 119);
                     weakExtra[j].enabled = true; weakExtra[j].color = color; weakExtra[j].sortingOrder = v.sortingOrder + 3;
                     weakExtra[j].transform.position = center + new Vector3((j == 0 ? -1 : 1) * extent * 0.6f, (sim.Frontier == 7 ? 1 : 0) * extent * 0.35f);
-                    weakExtra[j].transform.localScale = new Vector3(thickExtra, extent, 1);
+                    weakExtra[j].transform.localScale = sim.Frontier == 10 ? new Vector3(extent * (sim.WeakOpen ? 1 : 0.2f), thickExtra, 1) : new Vector3(thickExtra, extent * (sim.Frontier == 9 && !sim.WeakOpen ? 0.3f : 1), 1);   // 임시값
                 }
             }
             weakKick = Mathf.Max(0, weakKick - Time.deltaTime * 3);   // 임시값
@@ -158,6 +158,35 @@ namespace SalvageRun.Orbit
             foreach (var r in new[] { olK, olW }) { r.enabled = true; r.transform.position = pos; r.transform.localScale = sc; r.transform.rotation = rot; }
             olW.sortingOrder = 114; olK.sortingOrder = 115;
         }
+        readonly SpriteRenderer[] p53Box = new SpriteRenderer[4], p53Shells = new SpriteRenderer[10];
+        SpriteRenderer p53GateView; Junk p53GateBody;
+        Vector3 P53GatePoint(double x, double y)
+        {
+            var point = PxToWorld(x, y);
+            if (p53GateView == null || p53GateBody != sim.GateJunk) return point;
+            float raw = (float)(sim.WeakMarkRadius / 0.35) / PxPerUnit;   // 임시값
+            return p53GateView.bounds.center + (point - PxToWorld(p53GateBody.x, p53GateBody.y)) * (raw > 0 ? p53GateView.bounds.extents.x / raw : 1);
+        }
+        void P53JunkMark(Junk d, SpriteRenderer view)
+        {
+            var b = view.bounds;
+            if (d.sig == SweepSim.GateSig) { p53GateView = view; p53GateBody = d; }
+            if (d.att == Att.BBox && sim.Lv("z8_box") > 0)
+                for (int n = 0; n < 4; n++)
+                {
+                    if (p53Box[n] == null) p53Box[n] = Make(square, b.center, 1, Amber, view.sortingOrder + 2);
+                    var mark = p53Box[n]; mark.enabled = true; mark.sortingOrder = view.sortingOrder + 2;
+                    mark.transform.position = b.center + new Vector3(n < 2 ? 0 : (n == 2 ? -b.extents.x : b.extents.x), n < 2 ? (n == 0 ? -b.extents.y : b.extents.y) : 0);
+                    mark.transform.localScale = n < 2 ? new Vector3(b.size.x, 2f / PxPerUnit, 1) : new Vector3(2f / PxPerUnit, b.size.y, 1);   // 임시값
+                }
+            if (d.sig == SweepSim.GateSig && sim.SavedShells > 0)
+                for (int n = 0; n < 10; n++)
+                {
+                    if (p53Shells[n] == null) p53Shells[n] = Make(square, b.center, 1, Amber, view.sortingOrder + 3);
+                    var mark = p53Shells[n]; mark.enabled = true; mark.sortingOrder = view.sortingOrder + 3; mark.color = n < sim.SavedShells ? Amber : new Color(0.2f, 0.2f, 0.2f);
+                    mark.transform.position = b.center + new Vector3((n - 4.5f) * b.size.x / 12, b.extents.y + 0.1f); mark.transform.localScale = new Vector3(b.size.x / 16, 3f / PxPerUnit, 1);   // 임시값
+                }
+        }
         void DrawJunk()
         {
             var list = sim.R.junk;
@@ -165,6 +194,8 @@ namespace SalvageRun.Orbit
             foreach (var mark in targetMarks) if (mark != null) mark.enabled = false;
             foreach (var mark in weakExtra) if (mark != null) mark.enabled = false;
             foreach (var mark in gateHeat) if (mark != null) mark.enabled = false;
+            foreach (var mark in p53Box) if (mark != null) mark.enabled = false;
+            foreach (var mark in p53Shells) if (mark != null) mark.enabled = false;
             bool live = !sim.R.over;
             if (olK != null) { olK.enabled = false; olW.enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
             int n = 0;
@@ -213,6 +244,7 @@ namespace SalvageRun.Orbit
                 v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg);
                 int order = 10 + Mathf.Clamp((int)((d.y - SweepSim.EY + boV) / (2 * boV) * 99), 0, 99);   // 🗺 띠 위 → 아래 (전: 화면 600px 기준 · 넓은 맵에선 위아래가 한 층에 몰렸다)
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
+                P53JunkMark(d, v);
                 v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
                 if (d.sig == SweepSim.GateSig) { if (!PerspectiveOn) v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); WeakMark(d, v); P5TargetMark(d, v); P5GateHeat(d, v); if (PerspectiveOn) { olW.sortingOrder = v.sortingOrder - 2; olK.sortingOrder = v.sortingOrder - 1; } }   // 임시값: 원근 켬일 때 관문도 y 정렬
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
@@ -302,7 +334,7 @@ namespace SalvageRun.Orbit
                 if (!on) continue;
                 var dr = drs[i];
                 droneViews[i].transform.position = PxToWorld(dr.x, dr.y);
-                droneViews[i].transform.localScale = Vector3.one * (dronePx != null ? 0.42f : 0.32f) * (i == 0 && sim.Lv("d_king") > 0 ? 2f : 1f);   // 임시값
+                droneViews[i].transform.localScale = Vector3.one * (dronePx != null ? 0.42f : 0.32f) * (dr.merged ? 3f : i == 0 && sim.Lv("d_king") > 0 ? 2f : 1f);   // 임시값
                 droneViews[i].transform.rotation = Quaternion.Euler(0, 0, -(float)dr.a * Mathf.Rad2Deg);
             }
         }

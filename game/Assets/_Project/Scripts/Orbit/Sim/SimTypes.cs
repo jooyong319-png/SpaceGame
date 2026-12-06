@@ -11,6 +11,8 @@ namespace SalvageRun.Orbit.Sim
     {
         public int id, k, hp, max, sp = -1;                                   // sp = 종 (모습 · 등급) — SweepSim.Spc
         public Att att;
+        public int p53AliveBefore;
+        public double speed, p53MarkAt; public bool speedKnown;
         public double trailNext, netNext, armorOpenUntil, markUntil, markX, markY; public int armorHits, wedgeHits; public int patrolCycle = -1;   // 임시값
         public double a, rr, ws, x, y, vx, vy, capT, fade, hit, rot, vr, tr, frz;   // frz = 얼어 있는 시간 (냉동 빔)
         public bool free, dead, convoy, mainHit, resonating; public double beamHitAt = -9, laserHitAt = -9;   // 임시값
@@ -27,7 +29,7 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 42;
+        public int version = 43;
         public int gateRuns = SweepSim.GateRunsFirst, gateWait = SweepSim.GateWaitN, main = -1; public bool dead;
         public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
@@ -37,7 +39,9 @@ namespace SalvageRun.Orbit.Sim
         public double runAvg; public int rolls;
         public double gateFrac = 1, gateMax, dmgAvg; public int gateNext, gateLines, gateLinesV;   // 👾 gateLines = HP 바 줄 수 (관문이 뜰 때 정함) · gateLinesV = 줄 수 셈법 판 (3 = 줄 하나 주포 세 방 · 옛 저장은 다시 셈)   // gateMax = 이 관문 체력(처음 뜰 때 정한다) · dmgAvg = 판당 준 피해 평균                           // 🛰 관문 — 남은 체력(판을 넘어 남는다) · 부순 판이 끝나면 열 행성 (09-26)                                   // 💰 최근 판당 수입(가게 값 기준) · 이번 판 새로고침 횟수 (09-26)
         public int layout;                                               // 칸 배치 판 — 2 = 새 칸 12개가 맨 뒤 (09-25). 0 이면 옮겨 준다   // 🔩 가게 v2 — 오늘의 반값 칸 · 판마다 공짜 새로고침 · 🧃 소모품(다음 판)                             // 가게 진열 (Parts.Key = 열쇠)                                                   // ⚔ 장착한 무기 (0 집게 빔 · 1 레이저 · 2 번개)
-        public double cash, startedAt;
+        public double cash, startedAt, savedShellBudget;
+        public int gateNailHits, gateNailUses;
+        public double gateShellUsed, gateCutUsed;
         public int runs, orbit, contract = -1;
         public bool rerolled;
         public bool treeIntro;
@@ -61,8 +65,8 @@ namespace SalvageRun.Orbit.Sim
     }
 
     public class Blast { public double x, y, t, R, dk; public bool w, red, awake, after, beamEcho, p5Charge; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
-    public class Drone { public double a, cd, x, y; }
-    public class NovaStar { public double x, y, t, eatR, radius; public int eaten; public double vx, vy; }
+    public class Drone { public double a, cd, x, y, gateAttackUntil; public bool merged; }
+    public class NovaStar { public double x, y, t, eatR, radius; public int eaten, lane; public double vx, vy, combTime; }
     public class P5Line { public double x, y, x2, y2, until, next; public int damage, source; public bool grid; public readonly HashSet<Junk> hit = new HashSet<Junk>(); }   // 임시값
     public class Missile { public double x, y, vx, vy, life, mul = 1, aimX, aimY; public Junk tg; public bool smite; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
     public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; public int gridCell = int.MinValue; }   // 보조 전격 구체
@@ -104,7 +108,7 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse, WeakHit, WeakMove, P5Burst, P5Cash, P5Mark, P5Combo, P5Highlight, P5Edge }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse, WeakHit, WeakMove, P5Burst, P5Cash, P5Mark, P5Combo, P5Highlight, P5Edge, P53Donation, P53Sector }
 
     public struct SwEvent
     {

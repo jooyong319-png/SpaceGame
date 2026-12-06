@@ -46,6 +46,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if (clean) r.cleanGoal = 8000;
             if (S.runs == 6) AddNews("run6");
+            P53Start();
         }
 
         int Alive() { int n = 0; foreach (var d in R.junk) if (!d.dead) n++; return n; }
@@ -165,7 +166,7 @@ namespace SalvageRun.Orbit.Sim
             int hp = (int)Math.Round(Types[k].hp * (k == Fuel || k == Tank ? 1 : HpMul)) + (at == Att.Ice ? 2 : 0);   // 청구서를 갚을수록 단단해진다
             var d = new Junk { id = ++R.idc, k = k, sp = PickSpecies(k), hp = hp, max = hp, att = at, a = a, rr = rr, ws = ws > 0 ? ws : Rnd(0.92, 1.08), rot = Rnd(0, 6), vr = Rnd(-1, 1) };
             Place(d);
-            R.junk.Add(d);
+            R.junk.Add(d); P53Added(d);
             return d;
         }
 
@@ -240,7 +241,9 @@ namespace SalvageRun.Orbit.Sim
             Supply(dt);
             Motion(dt);
             if (r.holding) { if (Lv("z3_aim") > 0) { double k = 1 - Math.Exp(-dt); r.hx += (r.ax - r.hx) * k; r.hy += (r.ay - r.hy) * k; } Pull(dt); }   // 임시값
-            if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
+            if (!p53LastUsed && Lv("z11_last") > 0 && r.fuel >= 1 && r.fuel <= 5 && !r.holding) P53BeforeEnd();   // 임시값: 종료 연료를 전탄에 사용
+            if (p53LastUsed) VolleyTick(dt);
+            else if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
             P5Tick(dt);
             Mines(dt);
             Drones(dt);
@@ -264,13 +267,14 @@ namespace SalvageRun.Orbit.Sim
 
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
             r.junk.RemoveAll(d => d.dead && !r.packed.Contains(d));
+            P53Tick();
             int target = JunkTarget, alive = Alive();
             r.refill = Math.Min(6, r.refill + dt * target * RefillRate);
             while (alive < target && r.refill >= 1) { Spawn(-1, -1, -1, null, true); alive++; r.refill -= 1; }
             r.formT -= dt;
             if (FormationsOn && r.formT <= 0) { r.formT = 9; if (alive < target + 40) { var f = Orbits[S.orbit].forms; Formation(f[rng.Next(f.Length)], Rnd(0, Math.PI * 2)); } }
 
-            if (r.fuel <= 0 && !r.holding && r.pend.Count == 0)
+            if (!BonusOrbit && (r.fuel <= 0 || p53LastUsed && r.t >= p53EndUntil) && (!p53LastUsed || r.volleyT <= 0) && !r.holding && r.pend.Count == 0)
             {
                 if (r.clean) { r.cleanKills = Math.Max(r.cleanKills, r.cleanGoal); DoBlast(EX, EY, 420); EndRun(); return; }   // 청산 출동은 연료를 다 쓰면 끝 — 늘 성공
                 r.fuel = 0; r.endT += dt;
@@ -363,13 +367,14 @@ namespace SalvageRun.Orbit.Sim
             foreach (var d in R.junk)
             {
                 if (d.dead) continue;
+                double oldX = d.x, oldY = d.y;
                 if (d.sig == GateSig && d.free) { d.free = false; d.vx = d.vy = 0; d.capT = 0; }   // 🛰 관문은 늘 궤도에 — 자석 · 청소기 · 돌풍에 안 끌려 나온다
                 d.fade = Math.Min(1, d.fade + dt * 1.4); d.hit = Math.Max(0, d.hit - dt); d.rot += d.vr * dt; if (d.sigCd > 0) d.sigCd -= dt;
                 if (d.frz > 0) d.frz -= dt;
                 if (d.free)
                 {
                     d.x += d.vx * dt; d.y += d.vy * dt; if (d.sig != 9 && !d.convoy) { d.vx *= 1 - 0.9 * dt; d.vy *= 1 - 0.9 * dt; }   // 혜성 · 호송대는 줄지 않고 가로지른다
-                    if (d.convoy && (d.x < -60 || d.x > 1020)) { d.dead = true; continue; }   // 🚚 놓친 호송대는 빠져나간다
+                    if (d.convoy && (d.x < -60 || d.x > 1020)) { P53Removed(d); d.dead = true; continue; }   // 🚚 놓친 호송대는 빠져나간다
                     if (d.capT > 0) { d.capT -= dt; if (d.capT <= 0) Recapture(d, o.bi, Bo); }
                 }
                 else
@@ -379,6 +384,7 @@ namespace SalvageRun.Orbit.Sim
                     if (d.tr > 0) { double step = (25 + 20 * (d.ws - 0.92) / 0.16) * dt; if (Math.Abs(d.tr - d.rr) <= step) { d.rr = d.tr; d.tr = 0; } else d.rr += Math.Sign(d.tr - d.rr) * step; }
                     Place(d);
                 }
+                if (dt > 0) { d.speed = Math.Sqrt((d.x - oldX) * (d.x - oldX) + (d.y - oldY) * (d.y - oldY)) / dt; d.speedKnown = true; }
             }
         }
 
@@ -412,7 +418,7 @@ namespace SalvageRun.Orbit.Sim
                 if (dx * (dx - d.vx * dt) + dy * (dy - d.vy * dt) < 0) r.pullCrossed++;
                 if (dist < 22 || lens && SegmentDistance2(r.hx, r.hy, d.x, d.y, d.x + d.vx * dt, d.y + d.vy * dt) < 22 * 22)
                 {
-                    d.dead = true; r.packed.Add(d); r.pullCaptured++;
+                    P53Removed(d); d.dead = true; r.packed.Add(d); r.pullCaptured++;
                     foreach (var l in new[] { d.link1, d.link2 })
                         if (l != null && !l.dead && !l.free) { l.free = true; l.vx = (r.hx - l.x) * 1.5; l.vy = (r.hy - l.y) * 1.5; }
                 }
@@ -441,6 +447,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             r.holding = false; r.shots--;
+            P53Release();
             int n = r.packed.Count;
             r.packBest = Math.Max(r.packBest, n); M.bestPack = Math.Max(M.bestPack, n);
             if (n >= 50) Record("pack50", Loc.T("중력 폭탄 하나에 잔해 ") + n + Loc.T("개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」"), Loc.T("민간 청소선이 중력 폭탄 하나로 잔해 ") + n + Loc.T("개를 한데 모아 터뜨렸다."));
@@ -449,7 +456,7 @@ namespace SalvageRun.Orbit.Sim
             dmgCat = HoleCat;
             foreach (var d in r.packed)
             {
-                d.x = r.hx + Rnd(-8, 8); d.y = r.hy + Rnd(-8, 8); d.dead = false;
+                d.x = r.hx + Rnd(-8, 8); d.y = r.hy + Rnd(-8, 8); d.dead = false; P53Added(d);
                 Kill(d, 2, mult);
             }
             dmgCat = -1;

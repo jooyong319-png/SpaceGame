@@ -9,6 +9,7 @@ namespace SalvageRun.Orbit
     //    규칙(Sim) 안 건드림 · 화면 전용 · 간격 · 줄 수 · 조건은 임시값
     public partial class SweepHud
     {
+        public void Donation(double value) => ChatAdd(Loc.T("후원 보너스 +") + KNum.Fmt(value), Loc.T("궤도 방송"), true);
         struct ChatLine { public string who, text; public float t, gap, delAfter, delAt; public bool named, gold, sys, ghost; }
         readonly List<ChatLine> chat = new List<ChatLine>();
         readonly Queue<ChatLine> chatQ = new Queue<ChatLine>();   // 쏟아질 줄 (폭주 · 괴담 · 침입)
@@ -88,7 +89,7 @@ namespace SalvageRun.Orbit
                 chatQNext = now + (chatQ.Count > 0 ? chatQ.Peek().gap : 0.1f);
             }
             float target = 600 + 450 * sim.Frontier + 90 * sim.M.clone;   // 임시값: 시청자 = 행성 · 번호
-            target *= (float)sim.AudienceMultiplier;
+            target = sim.Lv("z8_donate") > 0 ? (float)sim.AudienceIndex : target * (float)sim.AudienceMultiplier;
             if (LastRun) target *= 2.2f;
             viewers = Mathf.Lerp(viewers, target, Time.unscaledDeltaTime * 0.6f) + Random.Range(-1.5f, 1.5f);
         }
@@ -156,7 +157,7 @@ namespace SalvageRun.Orbit
                 { missionShown.Add(mk); ShowLower(Loc.T("이번 주 미션"), Loc.T("관문 파괴"), false); ChatAdd(Loc.T("기한은 출동 ") + S.gateRuns + Loc.T("번입니다."), Loc.T("서 PD")); }
                 if (!lowBurstDone && sim.GateJunk != null && sim.GateLeft < 0.15f) { lowBurstDone = true; ChatBurst(ChatLow, 6, 0.12f); }
                 if (sim.R.chain >= 20 && now - chatChainAt > 8f) { chatChainAt = now; ChatBurst(ChatChain, 4, 0.12f); }
-                if (now >= chatDonNext) { chatDonNext = now + Random.Range(7f, 11f); double got = S.cash - chatCashMark; chatCashMark = S.cash; if (got > 0) ChatAdd(Loc.T("님 후원 ₩") + KNum.Fmt(System.Math.Max(1, System.Math.Round(got * 0.25))), Loc.T(ChatNicks[Random.Range(0, ChatNicks.Length)]), true); }
+                if (now >= chatDonNext) { chatDonNext = now + Random.Range(7f, 11f) / (1 + (float)sim.DonationRate); double got = S.cash - chatCashMark; chatCashMark = S.cash; if (got > 0) ChatAdd(Loc.T("님 후원 ₩") + KNum.Fmt(System.Math.Max(1, System.Math.Round(got * 0.25))), Loc.T(ChatNicks[Random.Range(0, ChatNicks.Length)]), true); }
             }
             if (now < chatNext || chatQ.Count > 0) return;
             chatNext = now + (LastRun ? Random.Range(0.8f, 1.5f) : Random.Range(4.5f, 7.5f));   // 임시값 · 마지막 출동은 빠르게

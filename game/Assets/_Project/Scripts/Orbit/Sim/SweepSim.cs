@@ -29,7 +29,8 @@ namespace SalvageRun.Orbit.Sim
         public SweepMeta M;
         public SweepRun R = new SweepRun { over = true };
         public readonly Queue<SwEvent> Events = new Queue<SwEvent>();
-        readonly Random rng;
+        Random rng;
+        readonly Random p53Random;
         public static double Econ = 0.096;             // 봇 · 시험용 값 배율
         public static double RefillRate = 0.5;     // 1초에 목표 수의 절반씩 스며든다 — 초반엔 도구가, 후반엔 이 속도가 천장
 
@@ -38,11 +39,12 @@ namespace SalvageRun.Orbit.Sim
         public SweepSim(SweepState s = null, SweepMeta m = null, int seed = 0)
         {
             rng = seed == 0 ? new Random() : new Random(seed);
+            p53Random = new Random(seed ^ 5353);
             M = s != null && s.version < 35 ? new SweepMeta() : m ?? new SweepMeta();
             if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
             int savedVersion = S.version;
-            S.version = 42;
+            S.version = 43;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
@@ -114,6 +116,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!VolleyReady) return false;
             var r = R; r.fuel = Math.Max(0, r.fuel - VolleyFuel); r.volley = 0; r.volleyT = VolleyDur[VolleyLv]; r.volleyNext = 0.3; Emit(SwEv.Volley, r.ax, r.ay, OwnedWeapons, 0, Loc.T("전탄 발사!"));
+            P53Volley();
             return true;
         }
         void VolleyTick(double dt)
@@ -126,7 +129,8 @@ namespace SalvageRun.Orbit.Sim
             for (int w = 0; w < ProcBase.Length; w++)
             {
                 if (w > 0 && !WeaponOwned(w)) continue;
-                if (!PickNear(EX, EY, Math.Max(420, Bo), out double tx, out double ty)) continue;   // 🗺 11-13 넓어진 맵 끝까지
+                double tx = p53LastX, ty = p53LastY;
+                if (!p53LastUsed && !PickNear(EX, EY, Math.Max(420, Bo), out tx, out ty)) continue;   // 🗺 11-13 넓어진 맵 끝까지
                 Emit(SwEv.Proc, tx, ty - 20, w, 1);                                  // kk 1 = 전탄 (글자 없이 포대만 번쩍)
                 FireAt(w, tx, ty);
             }

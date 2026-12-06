@@ -109,6 +109,7 @@ static partial class Program
                 if (bought && sim.CrossNeed(best).Length > 0) crossBought.Add($"#{sim.M.clone}:{SweepSim.Nodes[best].id}@{Min():0.0}분");
                 if (SweepSim.Nodes[best].id.StartsWith("x_") || SweepSim.Nodes[best].id == "m_bh") if (SweepSim.Nodes[best].name.StartsWith("★")) finishTimes.Add($"#{sim.M.clone}:{SweepSim.Nodes[best].id}@{Min():0.0}분");
             }
+            ladder?.AfterShop(sim);
             shopClock += ShopSec;
             int frontier = sim.Frontier;
             bool hadGate = sim.GateUp;

@@ -147,7 +147,7 @@ namespace SalvageRun.Orbit.Sim
             for (int i = r.falling.Count - 1; i >= 0; i--)
             {
                 var f = r.falling[i]; if (f.dead || !r.junk.Contains(f)) { r.falling.RemoveAt(i); continue; }
-                foreach (var d in r.junk) if (!d.dead && d != f && d.sig != GateSig && SegmentDistance2(d.x, d.y, f.x - f.vx * dt, f.y - f.vy * dt, f.x, f.y) <= 100) { Hit(d, Math.Max(1, RoundP(Pow * 0.7)), 2, false); f.dead = true; break; }   // 임시값
+                foreach (var d in r.junk) if (!d.dead && d != f && d.sig != GateSig && SegmentDistance2(d.x, d.y, f.x - f.vx * dt, f.y - f.vy * dt, f.x, f.y) <= 100) { Hit(d, Math.Max(1, RoundP(Pow * 0.7)), 2, false); P53Removed(f); f.dead = true; break; }   // 임시값
                 if (f.dead) r.falling.RemoveAt(i);
             }
         }

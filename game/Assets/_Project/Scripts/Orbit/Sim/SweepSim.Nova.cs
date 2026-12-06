@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit.Sim
                     }
                     double x = target != null ? target.x : r.ax, y = target != null ? target.y : r.ay;
                     if (count > 1) { x += (i - (count - 1) / 2.0) * 36; y += (i % 2 == 0 ? -12 : 12); }
-                    var star = new NovaStar { x = x, y = y, t = NovaLife, eatR = NovaEatR, radius = 8, vx = Lv("f_comet") > 0 ? 18 * Math.Cos(i * 2.4) : 0, vy = Lv("f_comet") > 0 ? 12 * Math.Sin(i * 2.4) : 0 };   // 임시값
+                    var star = new NovaStar { lane = i, x = x, y = y, t = NovaLife, eatR = NovaEatR, radius = 8, vx = Lv("f_comet") > 0 ? 18 * Math.Cos(i * 2.4) : 0, vy = Lv("f_comet") > 0 ? 12 * Math.Sin(i * 2.4) : 0 };   // 임시값
                     r.novas.Add(star);
                     Emit(SwEv.Nova, x, y, star.radius, 0, null, NovaLife, star.eatR);
                 }
@@ -50,11 +50,12 @@ namespace SalvageRun.Orbit.Sim
                         double eclipseRadius = NovaRingR(star.eaten); int eclipseDamage = Math.Max(1, RoundP(Pow * NovaDamageK(star.eaten)));   // 임시값
                         Emit(SwEv.Eclipse, star.x, star.y, eclipseRadius, 0);
                         int eclipseOldCat = dmgCat; dmgCat = NovaCat;
+                        P53Nova(star, eclipseDamage);
                         foreach (var d in r.junk.ToArray())
                         {
                             if (d.dead || d.fade < 0.35) continue;
                             double dx = d.x - star.x, dy = d.y - star.y, reach = eclipseRadius + JR(d);
-                            if (dx * dx + dy * dy <= reach * reach) Hit(d, eclipseDamage, 2, true);
+                            if (dx * dx + dy * dy <= reach * reach) Hit(d, P53Sun(star, d, eclipseDamage), 2, true);
                         }
                         dmgCat = eclipseOldCat;
                         continue;
@@ -62,17 +63,19 @@ namespace SalvageRun.Orbit.Sim
                 }
                 if (Lv("f_heavy") > 0 && star.t > 0) { var gate = GateJunk; if (gate != null) { double gx = gate.x - star.x, gy = gate.y - star.y, rr = star.radius + JR(gate); if (gx * gx + gy * gy <= rr * rr) Hit(gate, Math.Max(1, RoundP(Pow * 0.2 * dt)), 2, false); } }   // 임시값
                 if (Lv("f_comet") > 0 && star.t > 0) Emit(SwEv.Nova, star.x, star.y, star.radius, 1, null, star.eaten);
+                P53Comb(star, dt);
                 if (star.t > 0) continue;
                 r.novas.RemoveAt(i);
                 double radius = NovaRingR(star.eaten);
                 Emit(SwEv.Nova, star.x, star.y, radius, 2, null, star.eaten);
                 int damage = Math.Max(1, RoundP(Pow * NovaDamageK(star.eaten)));
+                P53Nova(star, damage);
                 int oldCat = dmgCat; dmgCat = NovaCat;
                 foreach (var d in r.junk.ToArray())
                 {
                     if (d.dead || d.fade < 0.35) continue;
                     double dx = d.x - star.x, dy = d.y - star.y, reach = radius + JR(d);
-                    if (dx * dx + dy * dy <= reach * reach) { int hpBefore = d.hp; Hit(d, damage, 2, true); P5NovaBlast(d, hpBefore - d.hp); }
+                    if (dx * dx + dy * dy <= reach * reach) { int hpBefore = d.hp; Hit(d, P53Sun(star, d, damage), 2, true); P5NovaBlast(d, hpBefore - d.hp); }
                 }
                 dmgCat = oldCat;
             }

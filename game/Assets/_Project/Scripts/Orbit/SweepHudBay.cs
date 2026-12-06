@@ -171,7 +171,7 @@ namespace SalvageRun.Orbit
                 var grp = new Dictionary<int, int>(); foreach (int k in items) grp[k] = TreeGroup(k, key);
                 var order = new SortedSet<int>(); foreach (int k in items) order.Add(grp[k]);
                 var groups = new List<int>(order);
-                float y = top + 0.35f; float maxX = 0; bool any = false; int forkTopFork = -1;
+                float y = top + 0.35f; float maxX = 0; bool any = false; var namedForks = new HashSet<int>();
                 foreach (int g in groups)
                 {
                     if (g < 0) continue;
@@ -180,7 +180,10 @@ namespace SalvageRun.Orbit
                     gi.Sort((a, b) => SweepSim.ChainStep[gtiles[a].stat].CompareTo(SweepSim.ChainStep[gtiles[b].stat]));
                     if (gi.Count == 0) continue;
                     int fk = chain.fork;
-                    if (fk >= 0 && forkTopFork != fk) { y += 0.5f; forkTopFork = fk; forkRows.Add((new Rect(1.2f, y - 0.42f, 0, 0), fk)); }   // 임시값
+                    bool firstFork = fk >= 0 && bi == sim.ForkFirstZone(fk);
+                    bool selectedLater = fk >= 0 && !firstFork && sim.ForkChosen(fk) >= 0;
+                    if (selectedLater && sim.ForkChosen(fk) != chain.side) { foreach (int k in gi) st[k] = 0; continue; }
+                    if (fk >= 0 && !selectedLater && namedForks.Add(fk)) { y += 0.5f; forkRows.Add((new Rect(1.2f, y - 0.42f, 0, 0), fk)); }   // 임시값
                     if (fk < 0) { chainLabels.Add((new Vector2(1.2f, y - 0.12f), chain.name)); y += 0.35f; }   // 임시값
                     float gmax = 0; int previous = -1;
                     for (int n = 0; n < gi.Count; n++)
@@ -189,7 +192,7 @@ namespace SalvageRun.Orbit
                         gtiles[k].cell = new Vector2(1.3f + n, y + 0.5f); tilePanel[k] = treePanels.Count;
                         maxX = Mathf.Max(maxX, 1.3f + n); gmax = Mathf.Max(gmax, 1.3f + n); any = true;   // 임시값
                     }
-                    if (fk >= 0) forkSides.Add((new Rect(1.0f, y, gmax - 1.0f + 0.75f, 1), fk, chain.side));   // 임시값
+                    if (fk >= 0 && firstFork) forkSides.Add((new Rect(1.0f, y, gmax - 1.0f + 0.75f, 1), fk, chain.side));   // 임시값
                     y += 1;
                 }
                 if (!any) continue;

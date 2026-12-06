@@ -54,6 +54,12 @@ static partial class Program
             if (z == rows.Length - 1 && sim.M.won) PurchasePct(sim, z, out row.levelPct, out row.valuePct, out row.boxTotal);
         }
 
+        internal void AfterShop(SweepSim sim)
+        {
+            if (sim.Frontier != 11 || !double.IsNaN(rows[11].ready)) return;
+            rows[11].ready = Probe(sim, 11);
+        }
+
         static double Probe(SweepSim source, int z)
         {
             double sum = 0;
@@ -65,20 +71,22 @@ static partial class Program
                 sim.S.gateWait = 0;
                 sim.StartRun();
                 var gate = sim.GateJunk;
-                if (sim.R.over || gate == null) return double.NaN;
-                gate.max = gate.hp = 2000000000; // 임시값: 측정 복사본에서만 관문 체력 상한을 높인다
+                if (sim.R.over) return double.NaN;
+                bool normal = gate == null;
+                if (normal) { gate = new Junk { k = SweepSim.Big, x = 650, y = 300, hp = 2000000000, max = 2000000000, free = true, fade = 1 }; sim.R.junk.Add(gate); }   // 임시값: 관문 없는 성간은 같은 고정 표적의 전후 화력
+                sim.DebugGateProbe = !normal;
                 var run = sim.R;
                 sim.ManualFire = true; sim.FireHeld = true;
                 double ax = 600, ay = 360;
                 for (int tick = 0; tick < 20000 && !run.over; tick++)
                 {
-                    gate = sim.GateJunk;
+                    gate.hp = gate.max; gate.dead = false;
+                    if (!run.junk.Contains(gate)) run.junk.Add(gate);
                     if (gate != null) { double k = Math.Min(1, Dt * 8); ax += (gate.x - ax) * k; ay += (gate.y - ay) * k; }
                     sim.Tick(Dt, ax, ay, true, false);
                     while (sim.Events.Count > 0) sim.Events.Dequeue();
                 }
-                if (run.gateDmgDone >= 2000000000) return double.NaN;
-                sum += run.gateDmgDone;
+                sum += normal ? run.dmgDone : run.gateDmgDone;
             }
             return sum / 3;
         }

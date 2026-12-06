@@ -13,11 +13,11 @@ static class Worth
     const double Dt = 0.05;
     static readonly JsonSerializerOptions SaveOptions = new JsonSerializerOptions { IncludeFields = true };
     static readonly int[] Wanted = { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10 };
-    static readonly HashSet<string> LengthIds = new HashSet<string> { "c_fuel", "c_find", "d_fix", "e_brink" };
-    static readonly HashSet<string> MapIds = new HashSet<string> { "o_wide", "o_mega", "z2_storm", "z4_lens", "z6_vertical" };
-    static readonly HashSet<string> GateIds = new HashSet<string> { "h_gate1", "f_spot", "f_execute", "x_smite", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z3_shell", "z4_split", "z4_heat", "z5_prison", "z5_wedge", "z5_weak", "z6_weak", "z7_mark", "z7_weak" };
-    static readonly HashSet<string> EconomyIds = new HashSet<string> { "e_shop", "e_used", "e_save", "x_compound", "x_cash", "e_tip", "e_vault", "e_att", "q_gold", "q_rock", "z0_price", "z1_vault", "z2_cash", "z3_ore", "z7_combo" };
-    static readonly HashSet<string> FeelIds = new HashSet<string> { "x_mis_load", "x_har_crit", "x_resonance", "x_eclipse", "x_drone_bh", "x_route_claw", "x_arm_drone", "x_claw_arm", "v_volley", "q_sling", "q_meteor", "c_magnet", "z0_trail", "z0_end", "z0_fuel", "z0_chain", "z1_lock", "z1_cross", "z1_ruler", "z1_reflect", "z1_slow", "z2_ice", "z2_net", "z2_patrol", "z2_scout", "z3_split", "z3_aim", "z3_fan", "z3_crack", "z4_guide", "z4_cut", "z4_link", "z5_herd", "z5_cable", "z6_suckshot", "z6_charge", "z6_grid", "z6_ice", "z7_live", "z7_minebelt", "z7_eye", "z7_fall" };
+    static readonly HashSet<string> LengthIds = new HashSet<string> { "c_fuel", "c_find", "d_fix", "e_brink", "z11_clean" };
+    static readonly HashSet<string> MapIds = new HashSet<string> { "o_wide", "o_mega", "z2_storm", "z4_lens", "z6_vertical", "z8_gap", "z11_comb" };
+    static readonly HashSet<string> GateIds = new HashSet<string> { "h_gate1", "f_spot", "f_execute", "x_smite", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z3_shell", "z4_split", "z4_heat", "z5_prison", "z5_wedge", "z5_weak", "z6_weak", "z7_mark", "z7_weak", "z8_merge", "z8_pincer", "z9_sun", "z9_shell", "z9_weak", "z10_nail", "z10_cut", "z10_choir", "z10_weak" };
+    static readonly HashSet<string> EconomyIds = new HashSet<string> { "e_shop", "e_used", "e_save", "x_compound", "x_cash", "e_tip", "e_vault", "e_att", "q_gold", "q_rock", "z0_price", "z1_vault", "z2_cash", "z3_ore", "z7_combo", "z8_box", "z8_donate", "z9_jackpot", "z10_bounty", "z10_sail", "z11_sparse" };
+    static readonly HashSet<string> FeelIds = new HashSet<string> { "x_mis_load", "x_har_crit", "x_resonance", "x_eclipse", "x_drone_bh", "x_route_claw", "x_arm_drone", "x_claw_arm", "v_volley", "q_sling", "q_meteor", "c_magnet", "z0_trail", "z0_end", "z0_fuel", "z0_chain", "z1_lock", "z1_cross", "z1_ruler", "z1_reflect", "z1_slow", "z2_ice", "z2_net", "z2_patrol", "z2_scout", "z3_split", "z3_aim", "z3_fan", "z3_crack", "z4_guide", "z4_cut", "z4_link", "z5_herd", "z5_cable", "z6_suckshot", "z6_charge", "z6_grid", "z6_ice", "z7_live", "z7_minebelt", "z7_eye", "z7_fall", "z9_melt", "z11_shower", "z11_fan", "z11_sector", "z11_last" };
 
     internal sealed class Snapshot
     {
@@ -29,11 +29,12 @@ static class Worth
     {
         public int index, frontier, next, max, fork, side, runs;
         public string id, name, branch, planet, kind;
+        public double bossBefore, bossAfter, rawBefore, rawAfter, timeBefore, timeAfter;
         public double cost, income, incomeLow, incomeHigh, metricLow, metricHigh, debrisLow, debrisHigh, gate, length, cash, debris, payback;
         public bool hasGate;
     }
 
-    struct Sample { public double income, gate, length, cash, debris, captured, crossed, overflow, suckKills; public bool hasGate; }
+    struct Sample { public double claw, drone, blast; public double income, gate, length, cash, debris, captured, crossed, overflow, suckKills, bossRuns; public bool hasGate; }
 
     internal static string Kind(string id)
     {
@@ -74,7 +75,7 @@ static class Worth
         return Wanted.Where(found.ContainsKey).Select(f => found[f]).ToList();
     }
 
-    static Sample Play(Snapshot shot, int index, int seed)
+    static Sample Play(Snapshot shot, int index, int seed, bool second = false, bool aimWeak = true, List<(double x, double y, bool cast)> replay = null, bool record = false)
     {
         var sim = Restore(shot, seed);
         if (index >= 0)
@@ -100,13 +101,20 @@ static class Worth
             {
                 retarget -= Dt;
                 var gj = gateRun ? sim.GateJunk : null;
-                if (gj != null) { if (sim.WeakVisible && sim.WeakOpen) sim.WeakPoint(out tx, out ty); else { tx = gj.x; ty = gj.y; } double k = Math.Min(1, Dt * 8); ax += (tx - ax) * k; ay += (ty - ay) * k; }
+                if (gj != null) { if (aimWeak && sim.WeakVisible && sim.WeakOpen) sim.WeakPoint(out tx, out ty); else { tx = gj.x; ty = gj.y; } double k = Math.Min(1, Dt * 8); ax += (tx - ax) * k; ay += (ty - ay) * k; }
                 else { if (retarget <= 0) { retarget = .5; Program.Densest(sim, hand, ref tx, ref ty); } double k = Math.Min(1, Dt * 3); ax += (tx - ax) * k; ay += (ty - ay) * k; }
                 bool cast = !r.holding && r.shots > 0 && r.t > 3 && r.fuel > 4 && hand.NextDouble() < Dt / 2.5;
+                if (replay != null) { if (record) replay.Add((ax, ay, cast)); else { var input = replay[Math.Min((int)ticks - 1, replay.Count - 1)]; ax = input.x; ay = input.y; cast = input.cast; } }
                 sim.Tick(Dt, ax, ay, true, cast);
                 while (sim.Events.Count > 0) sim.Events.Dequeue();
             }
-        total.income = r.Earned; total.gate = r.gateDmgDone; total.length = r.t;
+        total.bossRuns = sim.Frontier > shot.frontier ? 1 : 3;
+        if (replay == null && total.hasGate && total.bossRuns == 3 && !second && !sim.S.dead)
+        {
+            var next = Play(Capture(sim), -1, seed + 101, true, aimWeak);
+            if (next.bossRuns == 1) total.bossRuns = 2;
+        }
+        total.claw = r.earnClaw; total.drone = r.earnDrone; total.blast = r.earnBlast; total.income = r.Earned; total.gate = r.gateDmgDone; total.length = r.t;
         total.cash = sim.S.cash - cashStart; total.captured = r.pullCaptured; total.crossed = r.pullCrossed; total.overflow = r.pullOverflow; total.suckKills = r.suckKills;
         return total;
     }
@@ -144,6 +152,7 @@ static class Worth
         int fork = sim.ForkOf(index);
         return new Value
         {
+            bossBefore = before.Average(x => x.bossRuns), bossAfter = after.Average(x => x.bossRuns), rawBefore = oldIncome, rawAfter = newIncome, timeBefore = before.Average(x => x.length), timeAfter = after.Average(x => x.length),
             index = index, frontier = shot.frontier, id = SweepSim.Nodes[index].id, name = SweepSim.Nodes[index].name,
             branch = SweepSim.Nodes[index].branch, planet = SweepSim.Orbits[SweepSim.OrbitOrder[shot.frontier]].name,
             kind = kind,
@@ -167,7 +176,7 @@ static class Worth
         Directory.CreateDirectory(Path.Combine("tools", "pacing", "out"));
         using var file = new StreamWriter(Path.Combine("tools", "pacing", "out", "p5-worth.tsv"), false, new UTF8Encoding(false));
         void Line(string value) { Console.WriteLine(value); file.WriteLine(value); }
-        Line("행성\tid\t이름\t종류\t수입%\t관문피해%\t판길이%\t현금%\t잔해수%\tN");
+        Line("행성\tid\t이름\t종류\t수입%\t관문피해%\t판길이%\t현금%\t잔해수%\tN\t보스판OFF\t보스판ON");
         for (int i = 221; i < SweepSim.NodeCount; i++)
         {
             var node = SweepSim.Nodes[i]; int zone = SweepSim.Zone[i];
@@ -184,8 +193,29 @@ static class Worth
                 foreach (int p in parents) { Parents(p); sim.S.lv[p] = Math.Max(1, sim.S.lv[p]); }
             }
             Parents(i); if (node.id == "z4_cut") sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == "n_seed")] = 1;
+            if (zone >= 8)
+            {
+                foreach (string core in new[] { "c_pow", "c_rad", "c_fuel", "d_n", "n_seed", "b_n" }) sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == core)] = core == "c_pow" ? 6 : core == "d_n" ? 3 : 1;   // 임시값: 같은 행성 공용 기준 장비
+                if (node.id == "z8_merge" || node.id == "z8_pincer" || node.id == "z10_choir") sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == "f_spot")] = 1;
+                if (node.id == "z11_last" || node.id == "z10_choir") foreach (string weapon in new[] { "w_laser", "w_frz", "v_volley" }) sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == weapon)] = 1;
+                sim.S.cash = 100000; sim.S.savedShellBudget = 100;   // 임시값: 잔금과 이전 판 적립 예산
+            }
             var value = Measure(Capture(sim), i, 12);
-            Line(string.Join("\t", SweepSim.ZoneName[zone], node.id, node.name, Kind(node.id), value == null ? "구매 불가" : Num(value.income), value == null ? "-" : Num(value.gate), value == null ? "-" : Num(value.length), value == null ? "-" : Num(value.cash), value == null ? "-" : Num(value.debris), value == null ? "0" : "12"));
+            Line(string.Join("\t", SweepSim.ZoneName[zone], node.id, node.name, Kind(node.id), value == null ? "구매 불가" : Kind(node.id) == "관문 전용" ? "-" : Num(value.income), value == null ? "-" : Num(value.gate), value == null ? "-" : Num(value.length), value == null || Kind(node.id) == "관문 전용" ? "-" : Num(value.cash), value == null ? "-" : Num(value.debris), value == null ? "0" : "12", value == null || Kind(node.id) != "관문 전용" ? "-" : Num(value.bossBefore), value == null || Kind(node.id) != "관문 전용" ? "-" : Num(value.bossAfter)));
+            if (node.id == "z7_weak" && value != null) Line("# z7_weak 원자료: 수입 " + Num(value.rawBefore) + " → " + Num(value.rawAfter) + ", 판 시간 " + Num(value.timeBefore) + " → " + Num(value.timeAfter) + ", 보스 판 " + Num(value.bossBefore) + " → " + Num(value.bossAfter) + " (3은 2판 내 미격파)");
+            if (node.id == "z11_shower" || node.id == "z11_fan" || node.id == "z11_sector")
+            {
+                var before = new List<Sample>(); var after = new List<Sample>();
+                for (int seed = 0; seed < 12; seed++) { var inputs = new List<(double x, double y, bool cast)>(); var snapshot = Capture(sim); before.Add(Play(snapshot, -1, 111000 + seed, replay: inputs, record: true)); after.Add(Play(snapshot, i, 111000 + seed, replay: inputs)); }
+                Line("# fixed-replay " + node.id + " income " + Num(before.Average(x => x.income)) + " -> " + Num(after.Average(x => x.income)) + " (" + Num(Change(before.Average(x => x.income), after.Average(x => x.income))) + "%) captured " + Num(before.Average(x => x.captured)) + " -> " + Num(after.Average(x => x.captured)) + " overflow " + Num(before.Average(x => x.overflow)) + " -> " + Num(after.Average(x => x.overflow)) + " claw " + Num(before.Average(x => x.claw)) + " -> " + Num(after.Average(x => x.claw)) + " drone " + Num(before.Average(x => x.drone)) + " -> " + Num(after.Average(x => x.drone)) + " blast " + Num(before.Average(x => x.blast)) + " -> " + Num(after.Average(x => x.blast)));
+            }
+            if (node.id == "z7_weak")
+            {
+                var shot = Capture(sim);
+                var fixedOff = Enumerable.Range(0, 12).Select(j => Play(shot, -1, 100003 + zone * 1009 + j, aimWeak: false)).ToArray();
+                var fixedOn = Enumerable.Range(0, 12).Select(j => Play(shot, i, 100003 + zone * 1009 + j, aimWeak: false)).ToArray();
+                Line("# z7_weak 동일 중심 조준: 수입 " + Num(fixedOff.Average(x => x.income)) + " → " + Num(fixedOn.Average(x => x.income)) + ", 관문 피해 " + Num(fixedOff.Average(x => x.gate)) + " → " + Num(fixedOn.Average(x => x.gate)));
+            }
         }
     }
     internal static void P5Pull()
@@ -229,7 +259,7 @@ static class Worth
                 if (SweepSim.Retired(i) || SweepSim.Nodes[i].id.StartsWith("p_") || st != NodeSt.Can && st != NodeSt.Poor) continue;
                 var v = Measure(shot, i, n); values.Add(v);
                 string side = v.fork < 0 ? "-" : SweepSim.ForkNames[v.fork] + ":" + SweepSim.ForkSideNames[v.fork, v.side];
-                Line(string.Join("\t", v.planet, v.id, v.name, v.kind, v.branch, side, v.next + "/" + v.max, Num(v.cost), Num(v.income), Num(v.incomeLow), Num(v.incomeHigh), double.IsNaN(v.incomeLow) ? "판정 불가" : NoDifference(v) ? "차이 없음(잡음)" : "차이 있음", v.hasGate ? Num(v.gate) : "-", Num(v.length), Num(v.cash), Num(v.debris), v.kind == "숫자형" ? Num(v.payback) : "-", v.runs));
+                Line(string.Join("\t", v.planet, v.id, v.name, v.kind, v.branch, side, v.next + "/" + v.max, Num(v.cost), v.kind == "관문 전용" ? "-" : Num(v.income), v.kind == "관문 전용" ? "-" : Num(v.incomeLow), v.kind == "관문 전용" ? "-" : Num(v.incomeHigh), double.IsNaN(v.incomeLow) ? "판정 불가" : NoDifference(v) ? "차이 없음(잡음)" : "차이 있음", v.hasGate ? Num(v.gate) : "-", Num(v.length), v.kind == "관문 전용" ? "-" : Num(v.cash), Num(v.debris), v.kind == "숫자형" ? Num(v.payback) : "-", v.runs));
             }
         }
         foreach (var group in values.GroupBy(v => v.kind))

@@ -75,6 +75,33 @@ namespace SalvageRun.Orbit.Sim
             new PlanetChain(7, Loc.T("폭발"), "q_meteor", 2, 1),
             new PlanetChain(7, Loc.T("성단"), "f_comet", 3, 1),
             new PlanetChain(7, Loc.T("현찰"), "e_brink", 4, 0),
+            new PlanetChain(8, Loc.T("행성"), "z8_gap z8_range", -1, -1),
+            new PlanetChain(8, Loc.T("방송"), "z8_box z8_donate q_gold", -1, -1),
+            new PlanetChain(8, Loc.T("보조 무기"), "w_rail_u w_orb w_frz_a w_frz_b", -1, -1),
+            new PlanetChain(8, Loc.T("주포 · 드론"), "g_pierce d_home x_drone_bh", -1, -1),
+            new PlanetChain(8, Loc.T("정예"), "z8_merge z8_pincer", 1, 1),
+            new PlanetChain(8, Loc.T("거성"), "f_heavy", 3, 0),
+            new PlanetChain(9, Loc.T("행성"), "z9_slow z9_melt z9_weak", -1, -1),
+            new PlanetChain(9, Loc.T("보조 무기"), "w_orb_u w_clus_a w_clus_b", -1, -1),
+            new PlanetChain(9, Loc.T("교차"), "x_route_claw x_arm_drone q_rock", -1, -1),
+            new PlanetChain(9, Loc.T("현찰"), "z9_jackpot x_cash", 4, 0),
+            new PlanetChain(9, Loc.T("적립"), "z9_shell x_compound", 4, 1),
+            new PlanetChain(9, Loc.T("거성"), "z9_sun", 3, 0),
+            new PlanetChain(9, Loc.T("대군"), "x_horde", 1, 0),
+            new PlanetChain(9, Loc.T("정예"), "x_elite", 1, 1),
+            new PlanetChain(10, Loc.T("행성"), "z10_sail z10_bounty z10_weak", -1, -1),
+            new PlanetChain(10, Loc.T("주포"), "g_curtain x_claw_arm o_mega", -1, -1),
+            new PlanetChain(10, Loc.T("보조 무기"), "w_rail_a w_rail_b x_eclipse", -1, -1),
+            new PlanetChain(10, Loc.T("속사"), "x_barrage", 0, 0),
+            new PlanetChain(10, Loc.T("강타"), "z10_nail x_smite", 0, 1),
+            new PlanetChain(10, Loc.T("정예"), "z10_choir", 1, 1),
+            new PlanetChain(10, Loc.T("흡입"), "m_bh", 2, 0),
+            new PlanetChain(10, Loc.T("폭발"), "z10_cut", 2, 1),
+            new PlanetChain(11, Loc.T("행성"), "z11_sparse z11_clean z11_last", -1, -1),
+            new PlanetChain(11, Loc.T("보조 무기"), "z11_fan z11_sector w_orb_a w_orb_b", -1, -1),
+            new PlanetChain(11, Loc.T("성단"), "z11_shower z11_comb x_cluster", 3, 1),
+            new PlanetChain(11, Loc.T("거성"), "x_hyper", 3, 0),
+            new PlanetChain(11, Loc.T("폭발"), "x_collapse", 2, 1),
         };
         public static int[] ChainOf, ChainStep;
         static int[] chainPrevious;
@@ -117,6 +144,12 @@ namespace SalvageRun.Orbit.Sim
             foreach (var fork in ForkIds)
                 if (Array.IndexOf(fork[0], Nodes[a].id) >= 0 && Array.IndexOf(fork[1], Nodes[b].id) >= 0 || Array.IndexOf(fork[1], Nodes[a].id) >= 0 && Array.IndexOf(fork[0], Nodes[b].id) >= 0) return true;
             return false;
+        }
+        public int ForkFirstZone(int fork)
+        {
+            int first = ZoneName.Length;
+            for (int i = 0; i < NodeCount; i++) if (!Retired(i) && ForkOf(i) == fork) first = Math.Min(first, Zone[i]);
+            return first;
         }
         public bool HasChain(int i) => i >= 0 && i < NodeCount && ChainOf[i] >= 0 && PlanetChains[ChainOf[i]].listed;
         bool ChainCompatible(int child, int candidate)

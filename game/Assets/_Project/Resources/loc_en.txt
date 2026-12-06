@@ -2336,3 +2336,58 @@ B 효과 +20% (단계마다)	B effect +20% per level
 주포 · 드론	Main weapon and drones
 연결 잔해에 원 피해 50% 추가	Linked debris receives an additional 50% of the original damage
 세로 조준 이동 중 주포 세로 범위 +40%	Vertical aim movement: main weapon vertical reach +40%
+
+블랙박스 특종	Black Box Scoop
+블랙박스 값 ×3 · 특종 기사 1건	Black box value x3; one scoop
+후원 폭주	Donation Rush
+시청자 지수 100당 후원 +1 · +2 · +3%, 최대 +15 · +30 · +45%	Tips +1/2/3% per 100 audience, up to 15/30/45%
+드론 합체	Drone Fusion
+관문 출현 중 드론 3기 합체 · 피해 ×4	Three drones merge during gate combat; damage x4
+보스 협공	Boss Pincer
+합체 해제 · 관문 양편 협공 · 매초 드론 피해 50%	Unmerge drones; opposite drones deal 50% drone damage each second
+원거리 조준	Outer Aim
+바깥 궤도 주포 피해 최대 +30 · +45 · +60%	Outer aim main damage up to +30/45/60%
+고리 틈 관통	Gap Pierce
+고리 틈 교차 주포 · 레일 관통 +1	Main and rail shots crossing the gap pierce once more
+태양 폭발	Solar Burst
+관문 60 이내 별 폭발 피해 ×3	Star blasts within 60 of gate deal x3 damage
+잭팟 금고	Vault Jackpot
+금고 10개마다 판 수입 +20%	Run income +20% per ten vaults
+적립 포탄	Savings Shells
+직전 판 잔금 0.1% · 다음 관문 주포 10발 균등 추가 피해	0.1% of previous balance split over ten main gate hits
+느린 표적 집중	Slow Target Focus
+속도 12 이하 잔해 피해 +40%	Damage +40% to debris moving at speed 12 or less
+얼음 녹이기	Ice Melt
+폭발 · 별 중심 70 이내 얼음 추가 체력 무시	Ignore extra ice health within 70 of blast or star
+굴착 기지 약점	Drill Base Weakness
+6초 중 팔 전개 2초 · 주포 약점 피해 ×2	Arm opens for two of six seconds; main weak hit x2
+관문 못	Gate Nail
+주포 3회마다 관문 최대 체력 3% · 관문당 3회	Every third main hit removes 3% gate health, up to three times
+핵심 절개	Core Incision
+종료 블랙홀 중심 45 이내 관문 최대 체력 2%	Release within 45 removes 2% gate health
+보스 사냥 보너스	First Run Bounty
+첫 관문 판 격파 · 판 수입 +50%	Gate defeated in first attempt: run income +50%
+관문 합창	Gate Choir
+전탄 시 관문 공격 중 정예 드론 추가 1발	One extra shot per elite drone attacking gate on volley
+태양풍 돛	Solar Sail
+돌풍 중 잔해 값 ×1.5 · ×2 · ×2.5	Debris value x1.5/2/2.5 during gusts
+금판 반사	Gold Plate Reflection
+열린 금판 주포 빔 명중 · 원 피해 50% 반사 1회	Main beam on open plate reflects 50% once
+일반 잔해 전부 제거 · 10초 보너스 구간 값 ×2	Clear all normal debris: ten bonus seconds at x2 value
+유성우	Meteor Shower
+별 폭발 시 고정 5갈래 · 별 피해 각 20%	Star blast fires five fixed rays at 20% damage
+성단 빗질	Cluster Sweep
+별마다 다른 띠 · 6초마다 별 피해 30% 직선	Distinct star lanes swept every six seconds at 30% damage
+분열 부채	Cluster Fan
+큰 잔해 적중 후 바깥 5갈래 · 분열 피해 각 30%	Large target hit fans five outward rays at 30% cluster damage
+포격 구획	Bombardment Sectors
+포격 3회마다 조준점 4구획 · 0.2초 간격 피해 50%	Every third bombardment strikes four aim sectors at 0.2s intervals and 50% damage
+드문드문 값	Sparse Salvage
+남은 잔해 비율 감소 · 값 최대 ×1.4 · ×1.7 · ×2	Fewer remaining debris increases value up to x1.4/1.7/2
+마지막 한 방	Last Volley
+마지막 연료 1~5 · 마지막 조준점 전탄 1회 후 종료	Final 1-5 fuel: one volley at the last aim before ending
+후원 보너스 +	Donation bonus +
+궤도 방송	Orbit Broadcast
+
+직전 판 잔금 0.1% · 관문 주포 10발 추가 피해 · 보스당 최대 체력 15% 상한	0.1% of last run cash as extra damage across 10 main shots; capped at 15% boss HP
+종료 블랙홀 중심 45 이내 관문 최대 체력 2% · 보스당 10% 상한	Black hole release within 45 deals 2% gate HP; capped at 10% per boss

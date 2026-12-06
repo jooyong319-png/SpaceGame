@@ -70,7 +70,7 @@ namespace SalvageRun.Orbit.Sim
                     if (!StormOn && r.roverUp)
                     {
                         r.roverUp = false;
-                        foreach (var d in r.junk) if (!d.dead && d.sig == 3) { d.dead = true; Emit(SwEv.Pop, d.x, d.y, 0, 3, Loc.T("탐사차가 모래에 묻힘")); }
+                        foreach (var d in r.junk) if (!d.dead && d.sig == 3) { P53Removed(d); d.dead = true; Emit(SwEv.Pop, d.x, d.y, 0, 3, Loc.T("탐사차가 모래에 묻힘")); }
                     }
                     break;
                 case 5:   // 목성 — 대적점이 궤도를 따라 돌고, 안의 잔해를 끌어들인다
@@ -85,7 +85,7 @@ namespace SalvageRun.Orbit.Sim
                         double da = Math.Atan2(Math.Sin(r.spotA - d.a), Math.Cos(r.spotA - d.a));
                         d.a += Math.Sign(da) * Math.Min(Math.Abs(da), 0.22 * dt);
                         d.rr += (srr - d.rr) * Math.Min(1, 0.9 * dt);
-                        if (dd < 11 * 11 && d.sig != GateSig) { d.dead = true; r.spotEaten++; }                     // 빨려 들어가 사라진다 (돈 없음)
+                        if (dd < 11 * 11 && d.sig != GateSig) { P53Removed(d); d.dead = true; r.spotEaten++; }                     // 빨려 들어가 사라진다 (돈 없음)
                     }
                     break;
                 }
@@ -113,7 +113,7 @@ namespace SalvageRun.Orbit.Sim
                     var c = Comet;
                     if (c != null)
                     {
-                        if (c.x < -80 || c.x > 1040 || c.y < -80 || c.y > 700) { c.dead = true; r.comet = null; break; }
+                        if (c.x < -80 || c.x > 1040 || c.y < -80 || c.y > 700) { P53Removed(c); c.dead = true; r.comet = null; break; }
                         var hit = new List<Junk>();                                      // 모은 뒤 부순다 — Kill 이 파편을 만들면 목록이 바뀐다
                         foreach (var d in r.junk)
                         {

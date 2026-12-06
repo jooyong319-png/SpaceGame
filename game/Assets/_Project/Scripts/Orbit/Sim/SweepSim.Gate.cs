@@ -10,8 +10,9 @@ namespace SalvageRun.Orbit.Sim
         public static readonly string[] GateNames = { Loc.T("폐우주정거장"), Loc.T("달 착륙선 잔해"), Loc.T("궤도 엘리베이터"), Loc.T("소행성 채굴기"), Loc.T("두 동강 난 화물선"), Loc.T("얼음 요새"), Loc.T("탐사 모선"), Loc.T("폭풍 관측소"), Loc.T("명왕성 탐사선"), Loc.T("혜성 채굴 기지"), Loc.T("보이저 탐사선") };   // 항로 순위 0~7 (카이퍼는 끝)
         public static readonly double[] GateHp = { 193.8, 652.8, 1281.8, 3242.4, 8428.6, 17045.4, 60744.4, 348322, 724529, 1.04426e+06, 1.58267e+06 };
         public const int GateSig = 100;                                          // 관문 잔해 표시 (Junk.sig)
+        public bool DebugGateProbe;   // pacing 전용: 실제 최대 체력으로 과잉 피해 제외, 공격 뒤 체력 복구
         public enum WeakRule { Always, Sequence, Periodic, Storm }
-        public static readonly WeakRule[] WeakRules = { WeakRule.Always, WeakRule.Sequence, WeakRule.Sequence, WeakRule.Periodic, WeakRule.Always, WeakRule.Periodic, WeakRule.Periodic, WeakRule.Storm, WeakRule.Always, WeakRule.Sequence, WeakRule.Storm };   // 뒤 행성은 규칙 데이터 자리 · 임시값
+        public static readonly WeakRule[] WeakRules = { WeakRule.Always, WeakRule.Sequence, WeakRule.Sequence, WeakRule.Periodic, WeakRule.Always, WeakRule.Periodic, WeakRule.Periodic, WeakRule.Storm, WeakRule.Always, WeakRule.Periodic, WeakRule.Periodic };   // 뒤 행성은 규칙 데이터 자리 · 임시값
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool HasGate => Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
         public bool GateReady => HasGate;
@@ -23,17 +24,17 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 주포 세 방 · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
         public int GateLines { get { if (S.gateLines <= 0 || S.gateLinesV != 4) { S.gateLinesV = 4; S.gateLines = (int)Math.Max(1, Math.Min(30, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines = Math.Max(1, Math.Min(30, S.gateLines)); } }   // 초반 한 줄 = 주포 세 방 · 최대 30줄, 이후 줄당 체력 증가 · 임시값
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
-        static readonly string[] WeakIds = { "z0_weak", "z1_weak", "z2_weak", "z3_weak", null, "z5_weak", "z6_weak", "z7_weak" };
+        static readonly string[] WeakIds = { "z0_weak", "z1_weak", "z2_weak", "z3_weak", null, "z5_weak", "z6_weak", "z7_weak", null, "z9_weak", "z10_weak" };
         public bool WeakVisible => R != null && GateJunk != null && Frontier < WeakIds.Length && WeakIds[Frontier] != null && Lv(WeakIds[Frontier]) > 0;
         public double WeakMarkRadius => GateJunk == null ? 0 : JR(GateJunk) * 0.35;   // 임시값
-        public bool WeakOpen => WeakVisible && (Frontier != 3 || R.t % 6 < 2) && (Frontier != 5 || R.t % 4 < 2) && (Frontier != 6 || R.t % 5 < 1.5) && (Frontier != 7 || GustOn);   // 임시값
+        public bool WeakOpen => WeakVisible && (Frontier != 3 || R.t % 6 < 2) && (Frontier != 5 || R.t % 4 < 2) && (Frontier != 6 || R.t % 5 < 1.5) && (Frontier != 7 || GustOn) && (Frontier != 9 || R.t % 6 < 2) && (Frontier != 10 || R.t % 4 < 2);   // 임시값
         public void WeakPoint(out double x, out double y)
         {
             var g = GateJunk;
             x = g == null ? 0 : g.x; y = g == null ? 0 : g.y;
             if (!WeakVisible) return;
-            double t = R.t, a = Frontier == 0 ? Math.Floor(t / 3) * 2.399 : Frontier == 1 ? Math.Floor(t / 2) * Math.PI / 2 + Math.PI / 4 : Frontier == 2 ? Math.PI / 2 : Frontier == 5 ? -Math.PI / 2 : Frontier == 6 ? Math.PI : Frontier == 7 ? -Math.PI / 4 : 0;   // 임시값
-            double radius = JR(g) * (Frontier == 2 ? Math.Sin(Math.Floor(t / 2) * Math.PI / 2) * 0.55 : Frontier == 7 ? 0.65 : 0.5);   // 임시값
+            double t = R.t, a = Frontier == 0 ? Math.Floor(t / 3) * 2.399 : Frontier == 1 ? Math.Floor(t / 2) * Math.PI / 2 + Math.PI / 4 : Frontier == 2 ? Math.PI / 2 : Frontier == 5 ? -Math.PI / 2 : Frontier == 6 ? Math.PI : Frontier == 7 ? -Math.PI / 4 : Frontier == 9 ? (WeakOpen ? -Math.PI / 4 : 0) : 0;   // 임시값
+            double radius = JR(g) * (Frontier == 2 ? Math.Sin(Math.Floor(t / 2) * Math.PI / 2) * 0.55 : Frontier == 7 || Frontier == 9 && WeakOpen ? 0.65 : 0.5);   // 임시값
             x += Math.Cos(a) * radius; y += Math.Sin(a) * radius;
         }
         bool WeakHit(Junk g, double px, double py)
@@ -72,6 +73,8 @@ namespace SalvageRun.Orbit.Sim
         }
         void GateBroken(Junk d)
         {
+            S.gateNailHits = S.gateNailUses = 0; S.gateShellUsed = S.gateCutUsed = 0;
+            if (Lv("z10_bounty") > 0 && S.gateRuns == GateRunsN) { p53Bounty = true; Emit(SwEv.P53Sector, d.x, d.y, JR(d) * 2); }   // 임시값
             int next = OrbitOrder[Frontier + 1];
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0;
             double bonus = S.runAvg * 3; S.cash += bonus;
