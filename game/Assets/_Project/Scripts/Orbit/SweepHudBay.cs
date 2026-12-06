@@ -148,7 +148,7 @@ namespace SalvageRun.Orbit
         }
 
         const float TreeK = 1.5f;   // 12-05 트리 개편 · 칩 약 30 (예전 2.4 = 53) · 임시값
-        const float BadgeW = 38f;   // 12-05 칩 옆 값 · 단계 딱지 폭 (임시값)
+        const float BadgeW = 42f;   // 12-05 칩 옆 값 · 단계 딱지 폭 (임시값)
         static readonly Vector2 TreeStep = new Vector2(122f, 41f);   // 12-05 칸 한 칸 = 칩 + 값 딱지 + 선 (가로) · 줄 간격 (세로) · 임시값
         public readonly List<(Rect r, int fork)> forkRows = new List<(Rect, int)>();   // 🔀 상자 안 갈림 줄 (셀 단위 · 이름표 · 잠김 막)
         readonly List<(Rect r, int fork, int side)> forkSides = new List<(Rect, int, int)>();
@@ -727,10 +727,10 @@ namespace SalvageRun.Orbit
                 if (lockedTile && next)   // 🔒 잠김 — 딱지 안에 (행성 때문이면 행성 이름 · 12-05 시안 「언제 열리나」)
                 {
                     int zz2 = gtiles[k].stat >= 0 ? SweepSim.Zone[gtiles[k].stat] : 0;
-                    if (gtiles[k].stat >= 0 && zz2 > sim.ZoneOpen && !n.id.StartsWith("p_")) { GUI.color = Color.white; Lbl(new Rect(r.xMax + 1, r.y + 1, BadgeW, 13), "<size=9><color=#7fd6d0>" + SweepSim.ZoneName[zz2].Split(' ')[0] + "</color></size>", center); }
+                    if (gtiles[k].stat >= 0 && zz2 > sim.ZoneOpen && !n.id.StartsWith("p_")) { GUI.color = Color.white; Lbl(new Rect(r.xMax + 1, r.y, BadgeW, 17), "<size=9><color=#7fd6d0>" + SweepSim.ZoneName[zz2].Split(' ')[0] + "</color></size>", center); }
                     else { float u = 1.5f; Padlock(new Vector2(Mathf.Round(r.xMax + BadgeW / 2 - 3.5f * u), Mathf.Round(r.y + 4)), u, new Color(0.6f, 0.65f, 0.72f)); }
                 }
-                if (!isRoot && (owned || paid) && !next && SweepSim.Tiles(t.stat) <= 1) { GUI.color = Color.white; Lbl(new Rect(r.xMax + 1, pc.y - 7, BadgeW, 14), "<color=#e0b860>" + Loc.T("<size=9>보유</size>") + "</color>", center); }
+                if (!isRoot && (owned || paid) && !next && SweepSim.Tiles(t.stat) <= 1) { GUI.color = Color.white; Lbl(new Rect(r.xMax + 1, pc.y - 9, BadgeW, 18), "<color=#e0b860>" + Loc.T("<size=9>보유</size>") + "</color>", center); }
                 if (!isRoot && !sil && SweepSim.Tiles(t.stat) > 1)   // 12-05 단계 막대 — 딱지 아래쪽 (0/3 글자 대신)
                 {
                     int bought = sim.NextTile(t.stat) - 1, T = SweepSim.Tiles(t.stat);
@@ -798,7 +798,7 @@ namespace SalvageRun.Orbit
             foreach (var (cp, cs, cc) in costLbls)
             {
                 string ct = "<size=11><color=#" + ColorUtility.ToHtmlStringRGB(cc) + ">" + cs + "</color></size>";   // 12-05 값 7 → 11 (칩 옆에 늘 보이게)
-                float cw = center.CalcSize(new GUIContent(ct)).x + 2; var cr = new Rect(cp.x, cp.y - 7, cw, 14);
+                float cw = center.CalcSize(new GUIContent(ct)).x + 2; var cr = new Rect(cp.x, cp.y - 9, cw, 18);   // 12-05 잘림 — 글자 칸 넉넉히
                 GUI.color = Color.white; Lbl(cr, ct, center);
             }
             costLbls.Clear();
@@ -993,8 +993,8 @@ namespace SalvageRun.Orbit
                     string nm = SweepSim.ZoneName[z], tag = z == zo ? Loc.T("지금") : z == zo + 1 ? Loc.T("다음") : "";
                     string col = z < zo ? "5f6b80" : z == zo ? "ffdf95" : z == zo + 1 ? "7fd6d0" : "8a93a3";
                     if (z == zo) { GUI.color = new Color(0.95f, 0.77f, 0.35f, 0.12f); GUI.DrawTexture(new Rect(x - 4, y, w + 8, lh), white); GUI.color = Color.white; }
-                    Lbl(new Rect(x, y, w, lh), "<size=12><color=#" + col + ">" + (z == zo ? "◆ " : "· ") + nm + (tag.Length > 0 ? "  <size=10>" + tag + "</size>" : "") + "</color></size>", rs);
-                    Lbl(new Rect(x, y, w, lh), "<size=11><color=#" + col + ">" + Loc.T("새 칸 ") + cnt[z] + "</color></size>", pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
+                    Lbl(new Rect(x, y - 2, w, lh + 6), "<size=12><color=#" + col + ">" + (z == zo ? "◆ " : "· ") + nm + (tag.Length > 0 ? "  <size=10>" + tag + "</size>" : "") + "</color></size>", rs);   // 12-05 사장님 「새 칸 잘림」 — 글자 칸을 줄 간격보다 넉넉하게 (받침이 칸 밖으로 밀려 잘렸음)
+                    Lbl(new Rect(x, y - 2, w, lh + 6), "<size=11><color=#" + col + ">" + Loc.T("새 칸 ") + cnt[z] + "</color></size>", pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
                     y += lh;
                 }
                 return;
