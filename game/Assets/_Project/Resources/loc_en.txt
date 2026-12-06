@@ -2212,3 +2212,61 @@ B 효과 +20% (단계마다)	B effect +20% per level
 <color=#e8f1fb>항로</color>	<color=#e8f1fb>Route</color>
 지금	Now
 새 칸 	New 
+조준 잔광	Aim trail
+조준 궤적 0.3초 피해	Aim trail damage for 0.3 seconds
+끝점 폭발	Final burst
+마지막 타격 둘레 피해 20%	Final hit splash damage 20%
+연료통 점화	Fuel ignition
+연료통 폭발 반경 ×2	Fuel explosion radius x2
+고철 시세표	Scrap price list
+표시 잔해 값 ×2	Marked debris value x2
+탱크 연쇄	Tank chain
+인접 탱크 연쇄 폭발	Nearby tanks explode in a chain
+정거장 약점	Station weak point
+3초마다 이동하는 약점 · 주포 피해 ×2	Moving weak point every 3 seconds · main gun damage x2
+정조준	Steady aim
+1초 고정 조준 · 다음 한 발 피해 ×3	Steady aim for 1 second · next shot damage x3
+십자 조준	Crosshair strike
+1초 고정 조준 · 십자 타격	Steady aim for 1 second · cross strike
+레이저 자	Laser ruler
+레이저 끝 직각 보조선	Short perpendicular line at laser tip
+반사 레이저	Reflected laser
+화면 끝 반사 광선	Beam reflected from screen edge
+금고 털이	Vault raid
+금고 값 ×1.5 · ×2 · ×3	Vault value x1.5 · x2 · x3
+느린 궤도 조준	Slow orbit aim
+1초 조준 잔해 피해 +50%	Debris aimed for 1 second takes 50% more damage
+착륙선 약점	Lander weak point
+다리 네 곳 순환 약점 · 주포 피해 ×2	Four leg positions in sequence · main gun damage x2
+얼음 깨기	Ice breaker
+얼음 껍질 한 방 파괴	Ice shell broken in one shot
+드론 수거망	Drone net
+드론 경로 조각 수거	Drone path gathers small fragments
+원형 순찰	Circular patrol
+4초마다 조준점 둘레 한 바퀴 · 접촉 8개 · 드론 1회 피해	Every 4s: one orbit around aim, up to 8 contacts, one drone attack each
+드론 정찰	Drone scout
+금고 · 블랙박스 우선 표시	Vault and black box scouting mark
+현찰 다발	Cash bundle
+돈 주머니 지폐 조각 수집	Money pouch scatters cash fragments
+모래 폭풍 돌파	Sandstorm breach
+폭풍 중 조준 반경 +30%	Aim radius 30% larger during storms
+엘리베이터 약점	Elevator weak point
+위 · 가운데 · 아래 순환 약점 · 주포 피해 ×2	Weak point cycles top · center · bottom · main gun damage x2
+쪼개기	Splitting
+큰 잔해 파편 셋 · 파편 값 +50%	Large debris breaks into three fragments · fragment value +50%
+블랙홀 조준	Black hole aim
+열린 블랙홀의 느린 조준점 추적	Open black hole slowly follows aim
+흡입 부채	Suction fan
+조준 방향 부채꼴 선흡입	Forward suction fan at black hole opening
+압축 탄두	Compression shell
+압축 잔해 20개마다 보스 탄두	One boss shell per 20 packed debris
+광석 감별	Ore appraisal
+광석 잔해 값 ×2	Ore debris value x2
+암석 균열	Rock fracture
+광석 파괴 시 인접 광석 균열	Breaking ore cracks nearby ore
+채굴기 드릴	Mining drill
+6초마다 2초 약점 개방 · 주포 피해 ×2	Weak point opens for 2 of every 6 seconds · main gun damage x2
+3초마다 이동하는 약점 · 주포 피해 ×2 · ×2.5 · ×3	Moving weak point every 3 seconds · main gun damage x2 · x2.5 · x3
+다리 네 곳 순환 약점 · 주포 피해 ×2 · ×2.5 · ×3	Four leg positions in sequence · main gun damage x2 · x2.5 · x3
+위 · 가운데 · 아래 순환 약점 · 주포 피해 ×2 · ×2.5 · ×3	Weak point cycles top · center · bottom · main gun damage x2 · x2.5 · x3
+6초마다 2초 약점 개방 · 주포 피해 ×2 · ×2.5 · ×3	Weak point opens for 2 of every 6 seconds · main gun damage x2 · x2.5 · x3

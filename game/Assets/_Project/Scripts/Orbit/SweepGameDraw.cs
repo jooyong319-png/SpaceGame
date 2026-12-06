@@ -88,6 +88,30 @@ namespace SalvageRun.Orbit
         /// <summary>🛰 관문 그림 반 폭 (월드) — DrawJunk 의 관문 크기와 같은 셈 (HUD 방어막 원 · 이름표 자리)</summary>
         public float GateVisHalf => (float)SweepSim.Types[SweepSim.Big].r * JunkVis * 2.6f / PxPerUnit * KindVis[SweepSim.Big] * 1.3f * 1.7f * (float)sim.GateSz * 0.5f * (sim.GateJunk != null ? DepthAt(sim.GateJunk.y) : 1f);
         SpriteRenderer olK, olW; int olN = -1;
+        readonly SpriteRenderer[] weakMarks = new SpriteRenderer[8]; float weakKick;
+        void WeakMark(Junk d, SpriteRenderer v)
+        {
+            if (!sim.WeakVisible) return;
+            sim.WeakPoint(out double wx, out double wy);
+            float rawR = (float)(sim.WeakMarkRadius / 0.35) / PxPerUnit, k = rawR > 0 ? v.bounds.extents.x / rawR : 1;   // 12-07 원근 보기에선 관문 그림이 커지고 옮겨짐 — 꺾쇠도 그림의 실제 크기 · 자리에 맞춤 (예전엔 평면 좌표라 작고 엉뚱한 곳)
+            Vector3 center = v.bounds.center + (PxToWorld(wx, wy) - PxToWorld(d.x, d.y)) * k; center.z = v.transform.position.z;
+            float spread = ((float)sim.WeakMarkRadius + weakKick * 10f) / PxPerUnit * k, arm = spread * 0.55f, thick = Mathf.Max(2f, 2f * k) / PxPerUnit;   // 임시값
+            Color color = sim.WeakOpen ? new Color(0.85f, 1f, 1f, 0.8f + 0.2f * Mathf.Cos((float)sim.R.t * Mathf.PI * 4)) : new Color(0.25f, 0.27f, 0.29f, 0.8f);   // 임시값
+            for (int corner = 0; corner < 4; corner++)
+            {
+                float sx = corner % 2 == 0 ? -1 : 1, sy = corner < 2 ? -1 : 1;
+                for (int armIndex = 0; armIndex < 2; armIndex++)
+                {
+                    int i = corner * 2 + armIndex;
+                    if (weakMarks[i] == null) weakMarks[i] = Make(square, center, 0.1f, color, 119);   // 12-07 pixel 은 8px 동그라미라 늘리면 둥글게 번졌음 → 네모
+                    weakMarks[i].sortingOrder = v.sortingOrder + 3;
+                    var mark = weakMarks[i]; mark.enabled = true; mark.color = color;
+                    mark.transform.position = center + new Vector3(sx * (spread - (armIndex == 0 ? arm * 0.5f : 0)), sy * (spread - (armIndex == 1 ? arm * 0.5f : 0)));
+                    mark.transform.localScale = armIndex == 0 ? new Vector3(arm, thick, 1) : new Vector3(thick, arm, 1);
+                }
+            }
+            weakKick = Mathf.Max(0, weakKick - Time.deltaTime * 3);   // 임시값
+        }
         /// <summary>👾 11-10 관문 테두리 — Resources/gate_ol 의 검정(3px) · 흰(바깥 2px) 실루엣을 관문 뒤에 겹친다 (셰이더 없이 · 그림은 관문 그림에서 만들어 둠)</summary>
         void GateOutline(Junk d, Vector3 pos, Vector3 sc, Quaternion rot, float a)
         {
@@ -106,6 +130,7 @@ namespace SalvageRun.Orbit
         void DrawJunk()
         {
             var list = sim.R.junk;
+            foreach (var mark in weakMarks) if (mark != null) mark.enabled = false;
             bool live = !sim.R.over;
             if (olK != null) { olK.enabled = false; olW.enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
             int n = 0;
@@ -141,6 +166,8 @@ namespace SalvageRun.Orbit
                 float dmg = 1f - (float)d.hp / Mathf.Max(1, d.max);
                 if (d.max > 1) c = Color.Lerp(c, new Color(0.3f, 0.26f, 0.24f), dmg * 0.55f);   // 금 간 만큼 어두워진다
                 if (d.frz > 0) c = Color.Lerp(c, Ice, 0.75f);                      // 냉동 빔 — 언 것
+                if (sim.Lv("z0_price") > 0 && d.k == (sim.Frontier % 2 == 0 ? SweepSim.Sat : SweepSim.Vault) || sim.Lv("z2_scout") > 0 && (d.k == SweepSim.Vault || d.att == Att.BBox) || sim.Lv("z3_ore") > 0 && d.att == Att.Rock) c = Color.Lerp(c, Amber, 0.55f);   // 임시값
+                if (sim.Lv("z1_slow") > 0 && sim.R.aimStill >= 1 && (d.x - sim.R.ax) * (d.x - sim.R.ax) + (d.y - sim.R.ay) * (d.y - sim.R.ay) <= sim.AimRadius * sim.AimRadius) c = Color.Lerp(c, Amber2, 0.6f);   // 임시값
                 if (dh > 0) c = Color.white;
                 if (PerspectiveOn && dh <= 0) c = Color.Lerp(c, new Color(0.42f, 0.57f, 0.78f, c.a), 0.18f * Mathf.Clamp01((float)((SweepSim.EY - d.y) / (sim.Bo * SweepSim.Tilt))));   // 임시값: 먼 잔해 최대 18% 푸른 공기 원근
                 c.a = (float)d.fade;
@@ -153,7 +180,7 @@ namespace SalvageRun.Orbit
                 int order = 10 + Mathf.Clamp((int)((d.y - SweepSim.EY + boV) / (2 * boV) * 99), 0, 99);   // 🗺 띠 위 → 아래 (전: 화면 600px 기준 · 넓은 맵에선 위아래가 한 층에 몰렸다)
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
-                if (d.sig == SweepSim.GateSig) { if (!PerspectiveOn) v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); if (PerspectiveOn) { olW.sortingOrder = v.sortingOrder - 2; olK.sortingOrder = v.sortingOrder - 1; } }   // 임시값: 원근 켬일 때 관문도 y 정렬
+                if (d.sig == SweepSim.GateSig) { if (!PerspectiveOn) v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); WeakMark(d, v); if (PerspectiveOn) { olW.sortingOrder = v.sortingOrder - 2; olK.sortingOrder = v.sortingOrder - 1; } }   // 임시값: 원근 켬일 때 관문도 y 정렬
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
                 if (d.att == Att.None || d.att == Att.Cable) { av.enabled = false; continue; }
                 av.enabled = true;

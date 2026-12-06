@@ -42,7 +42,7 @@ namespace SalvageRun.Orbit.Sim
             if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
             int savedVersion = S.version;
-            S.version = 40;
+            S.version = 41;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
@@ -175,7 +175,7 @@ namespace SalvageRun.Orbit.Sim
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * 1 * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
         public double Gap => Ship == MissileShip ? MissileGap : Ship == HarpoonShip ? 0.4 : 0.5;   // 임시값
-        public double ClawR => (EffectLevel("c_rad") + (Ship == 0 ? Lv("g_beam_r") : 0) > 0 ? (20 + 5 * (EffectLevel("c_rad") + (Ship == 0 ? Lv("g_beam_r") : 0))) * (1 + Part("rad")) * (1) : 0) * RadK;   // 🗺 11-13 맵이 넓어지면 RadK 배   // 0 = 하나씩 · 09-26 사장님 「범위가 너무 커진다」 — 최대 102 → 60 (단계 수는 그대로)
+        public double ClawR => (EffectLevel("c_rad") + (Ship == 0 ? Lv("g_beam_r") : 0) > 0 ? (20 + 5 * (EffectLevel("c_rad") + (Ship == 0 ? Lv("g_beam_r") : 0))) * (1 + Part("rad")) : 0) * RadK * (R != null && Lv("z2_storm") > 0 && R.stormLeft > 0 ? 1.3 : 1);   // 임시값
         public bool AutoClaw => true;        // 🔴 자동이 기본 (사장님 09-23: "클릭은 빼자 오토는 기본으로")
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리
         public int ClawDmg => 1;

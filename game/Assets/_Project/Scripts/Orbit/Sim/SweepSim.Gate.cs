@@ -10,6 +10,8 @@ namespace SalvageRun.Orbit.Sim
         public static readonly string[] GateNames = { Loc.T("폐우주정거장"), Loc.T("달 착륙선 잔해"), Loc.T("궤도 엘리베이터"), Loc.T("소행성 채굴기"), Loc.T("두 동강 난 화물선"), Loc.T("얼음 요새"), Loc.T("탐사 모선"), Loc.T("폭풍 관측소"), Loc.T("명왕성 탐사선"), Loc.T("혜성 채굴 기지"), Loc.T("보이저 탐사선") };   // 항로 순위 0~7 (카이퍼는 끝)
         public static readonly double[] GateHp = { 193.8, 652.8, 1281.8, 3242.4, 8428.6, 17045.4, 60744.4, 348322, 724529, 1.04426e+06, 1.58267e+06 };
         public const int GateSig = 100;                                          // 관문 잔해 표시 (Junk.sig)
+        public enum WeakRule { Always, Sequence, Periodic, Storm }
+        public static readonly WeakRule[] WeakRules = { WeakRule.Always, WeakRule.Sequence, WeakRule.Sequence, WeakRule.Periodic, WeakRule.Always, WeakRule.Sequence, WeakRule.Periodic, WeakRule.Storm, WeakRule.Always, WeakRule.Sequence, WeakRule.Storm };   // 뒤 행성은 규칙 데이터 자리 · 임시값
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
         public bool HasGate => Frontier + 1 < OrbitOrder.Length && !M.endless;  // 카이퍼 · 무한 궤도는 관문 없음
         public bool GateReady => HasGate;
@@ -21,6 +23,26 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>👾 11-10 HP 바 줄 수 — 줄 하나 = 주포 세 방 · 관문이 뜰 때 정해 판을 넘어 그대로</summary>
         public int GateLines { get { if (S.gateLines <= 0 || S.gateLinesV != 3) { S.gateLinesV = 3; S.gateLines = (int)Math.Max(1, Math.Min(999, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines; } }   // 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」 — 줄 하나 = 주포 세 방
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
+        static readonly string[] WeakIds = { "z0_weak", "z1_weak", "z2_weak", "z3_weak" };
+        public bool WeakVisible => R != null && GateJunk != null && Frontier < WeakIds.Length && Lv(WeakIds[Frontier]) > 0;
+        public double WeakMarkRadius => GateJunk == null ? 0 : JR(GateJunk) * 0.35;   // 임시값
+        public bool WeakOpen => WeakVisible && (Frontier != 3 || R.t % 6 < 2);   // 임시값
+        public void WeakPoint(out double x, out double y)
+        {
+            var g = GateJunk;
+            x = g == null ? 0 : g.x; y = g == null ? 0 : g.y;
+            if (!WeakVisible) return;
+            double t = R.t, a = Frontier == 0 ? Math.Floor(t / 3) * 2.399 : Frontier == 1 ? Math.Floor(t / 2) * Math.PI / 2 + Math.PI / 4 : Frontier == 2 ? Math.PI / 2 : 0;
+            double radius = JR(g) * (Frontier == 2 ? Math.Sin(Math.Floor(t / 2) * Math.PI / 2) * 0.55 : 0.5);   // 임시값
+            x += Math.Cos(a) * radius; y += Math.Sin(a) * radius;
+        }
+        bool WeakHit(Junk g, double px, double py)
+        {
+            if (!WeakOpen || g != GateJunk) return false;
+            WeakPoint(out double x, out double y);
+            double dx = px - x, dy = py - y, radius = JR(g) * 0.25;   // 임시값
+            return dx * dx + dy * dy <= radius * radius;
+        }
         public double GateLeft { get { var g = GateJunk; return g != null ? Math.Max(0, (double)g.hp / Math.Max(1, g.max)) : S.gateFrac; } }
         public bool CapLocked(int i) => false;
         void SpawnGate()
@@ -37,6 +59,7 @@ namespace SalvageRun.Orbit.Sim
         public void DebugKill(Junk d) => Kill(d, 0, 1);                                   // 시험용
         public void DebugStrike(double ax, double ay) { R.ax = ax; R.ay = ay; Strike(); }
         public void DebugHole(double x, double y) { var r = R; if (r == null || r.holding) return; r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = x; r.hy = y; r.shots++; }   // 시험용 — 블랙홀 열기 (OpenHole 과 같음 · 11-27 V3 화면 검사)
+        public void DebugOpenHole(double x, double y) { if (R == null) return; R.ax = x; R.ay = y; OpenHole(); }
         public void DebugDrones(int n) { if (R == null) return; for (int i = 0; i < n; i++) R.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, n), cd = 0.3 }); }   // 시험용 — 이번 판에만 드론 (11-27 V4 화면 검사)
         public void DebugRelease() { if (R != null && R.holding) Release(); }                 // 시험용 — 블랙홀 바로 터뜨리기
         public void DebugFireW(int w, double ax, double ay) { Emit(SwEv.Proc, ax, ay - 26, w, 0); FireAt(w, ax, ay); }                // 시험용 — 보조 무기 한 번 (11-27 궤도 포격 · 화면 검사)   // 시험용 — 조준점에 주 무기 한 발 (c64a2d03 작살선)

@@ -214,6 +214,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; if (r.over) return;
             MapCalc();                                                            // 🗺 판정 반지름(JR) · 범위 배율을 지금 맵에 맞춘다
             M.playSeconds += dt; r.t += dt;
+            if (WeakVisible) { double period = Frontier == 0 ? 3 : Frontier == 3 ? 6 : 2; if ((int)((r.t - dt) / period) != (int)(r.t / period)) { WeakPoint(out double wx, out double wy); Emit(SwEv.WeakMove, wx, wy); } }   // 임시값
             BeamCurtainTick(dt);
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)
             if (GateReady) { var gj = GateJunk; if (gj != null) { r.gateT += dt; double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < 90 * 90) r.gateAimT += dt; } }
@@ -222,7 +223,8 @@ namespace SalvageRun.Orbit.Sim
             if (r.tapCombo > 0 && r.t - r.lastPress > 1) r.tapCombo = 0;          // ★ 연타 장인 — 1초 손을 떼면 식는다 (예전 게으름 보너스 자리)
             // ★ 떠돌이 소행성
             if (r.rockT > 0 && r.t >= r.rockT) { r.rockT = -1; var o = Orbits[S.orbit]; var rk = Spawn(Big, Rnd(0, 6.28), (o.bi + Bo) / 2, Att.Rock, false, 0.7); rk.hp = rk.max = (int)Math.Round(rk.max * 2.5); Emit(SwEv.Warn, 0, 0, 0, 1, Loc.T("떠돌이 소행성이 궤도에 끼어들었다!")); }
-            if (aim) { r.ax = ax; r.ay = ay; }
+            if (aim) { double dx = ax - r.ax, dy = ay - r.ay; r.aimStill = dx * dx + dy * dy < 16 ? r.aimStill + dt : 0; if (dx * dx + dy * dy >= 16) { double len = Math.Sqrt(dx * dx + dy * dy); r.aimDirX = dx / len; r.aimDirY = dy / len; } r.oldAx = r.ax; r.oldAy = r.ay; r.ax = ax; r.ay = ay; }   // 임시값
+            if (Lv("z0_trail") > 0 && aim) AimTrail(dt);
             if (r.fuel > 0) r.fuel -= dt * FuelIdle;                       // ⛽ 가만히 있어도 조금씩 — 쏠 때 더 닳는다 (09-26 사장님 「공격에 연료를 닳게」)
             bool spinHeld = Lv("c_spin") > 0 && (ManualFire ? FireHeld : MouseHeld) && r.fuel > 0;
             r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : Math.Max(0, r.spin - dt * 2);
@@ -235,7 +237,7 @@ namespace SalvageRun.Orbit.Sim
             TraitTick(dt);                                                   // 🪐 행성 특성
             Supply(dt);
             Motion(dt);
-            if (r.holding) Pull(dt);
+            if (r.holding) { if (Lv("z3_aim") > 0) { double k = 1 - Math.Exp(-dt); r.hx += (r.ax - r.hx) * k; r.hy += (r.ay - r.hy) * k; } Pull(dt); }   // 임시값
             if (aim && r.fuel > 0) Claw(dt);                                   // 보조 무기 칸은 없앴다 (09-24 확률 효과로)
             Mines(dt);
             Drones(dt);
@@ -419,6 +421,14 @@ namespace SalvageRun.Orbit.Sim
             }
         }
 
+        void AimTrail(double dt)
+        {
+            var r = R; double dx = r.ax - r.oldAx, dy = r.ay - r.oldAy, len2 = dx * dx + dy * dy;
+            if (len2 > 9 && len2 < 10000) { r.trailX = r.oldAx; r.trailY = r.oldAy; r.trailT = 0.3; Emit(SwEv.Beam, r.oldAx, r.oldAy, 0, 0, null, r.ax, r.ay); }   // 임시값
+            if (r.trailT <= 0) return;
+            r.trailT -= dt; dx = r.ax - r.trailX; dy = r.ay - r.trailY; len2 = Math.Max(1, dx * dx + dy * dy);
+            for (int i = 0, count = r.junk.Count; i < count; i++) { var d = r.junk[i]; if (d.dead || d.sig == GateSig || r.t < d.trailNext) continue; double k = Math.Max(0, Math.Min(1, ((d.x - r.trailX) * dx + (d.y - r.trailY) * dy) / len2)), x = d.x - (r.trailX + k * dx), y = d.y - (r.trailY + k * dy); if (x * x + y * y < 36) { d.trailNext = r.t + 0.3; Hit(d, 1, 2, false); } }   // 임시값
+        }
         void Release()
         {
             var r = R;
@@ -436,6 +446,7 @@ namespace SalvageRun.Orbit.Sim
             }
             dmgCat = -1;
             if (Lv("m_bh") > 0 && n > 0) { Junk target = GateJunk; if (target == null) foreach (var d in r.junk) if (!d.dead && (target == null || d.max > target.max)) target = d; if (target != null) { int damage = Math.Max(1, RoundP(Pow * n)); Emit(SwEv.HoleCore, r.hx, r.hy, damage, n, null, target.x, target.y); Hit(target, damage, 2, false); } }   // 임시값
+            if (Lv("z3_shell") > 0 && n >= 20) { var gate = GateJunk; if (gate != null) for (int i = 0; i < n / 20; i++) { Emit(SwEv.HoleCore, r.hx, r.hy, Pow, i, null, gate.x, gate.y); Hit(gate, Math.Max(1, RoundP(Pow)), 2, false); } }   // 임시값
             if (Lv("q_sling") > 0 && n >= 3) Sling(r.hx, r.hy, Math.Min(12, 3 + n / 4));
             r.packed.Clear();
             Emit(SwEv.Release, r.hx, r.hy, n, 0, n >= 6 ? n + Loc.T("개 압축 · ×") + mult.ToString("0.00") : null);

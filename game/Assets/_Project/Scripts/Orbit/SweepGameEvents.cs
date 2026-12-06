@@ -29,6 +29,10 @@ namespace SalvageRun.Orbit
                 var at = PxToWorld(e.x, e.y);
                 switch (e.kind)
                 {
+                    case SwEv.WeakHit: weakKick = 1; PopAt(e.x, e.y - 16, "×" + e.v.ToString("0.#"), Color.white, 13); OrbitSfx.Play("clank", 0.7f); break;   // 임시값
+                    case SwEv.WeakMove: break;
+                    case SwEv.P5Burst: for (int i = 0; i < 8; i++) { var piece = Add(pixel, at, 0.04f, Amber2, 120, 0.35f); piece.v = new Vector3(Random.Range(-2f, 2f), Random.Range(-2f, 2f), 0); } break;   // 임시값
+                    case SwEv.P5Cash: for (int i = 0; i < 8; i++) { var from = at + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f)); var piece = Add(pixel, from, 0.06f, Amber, 120, 0.55f); piece.v = (PxToWorld(e.x2, e.y2) - from) * 2f; } break;   // 임시값
                     case SwEv.Nova:
                         NovaEvent(e, at);
                         break;

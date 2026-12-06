@@ -12,12 +12,12 @@ static class Worth
 {
     const double Dt = 0.05;
     static readonly JsonSerializerOptions SaveOptions = new JsonSerializerOptions { IncludeFields = true };
-    static readonly int[] Wanted = { 1, 2, 3, 4, 5, 7, 8, 9, 10 };
+    static readonly int[] Wanted = { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10 };
     static readonly HashSet<string> LengthIds = new HashSet<string> { "c_fuel", "c_find", "d_fix", "e_brink" };
-    static readonly HashSet<string> MapIds = new HashSet<string> { "o_wide", "o_mega" };
-    static readonly HashSet<string> GateIds = new HashSet<string> { "h_gate1", "f_spot", "f_execute", "x_smite" };
-    static readonly HashSet<string> EconomyIds = new HashSet<string> { "e_shop", "e_used", "e_save", "x_compound", "x_cash", "e_tip", "e_vault", "e_att", "q_gold", "q_rock" };
-    static readonly HashSet<string> FeelIds = new HashSet<string> { "x_mis_load", "x_har_crit", "x_resonance", "x_eclipse", "x_drone_bh", "x_route_claw", "x_arm_drone", "x_claw_arm", "v_volley", "q_sling", "q_meteor", "c_magnet" };
+    static readonly HashSet<string> MapIds = new HashSet<string> { "o_wide", "o_mega", "z2_storm" };
+    static readonly HashSet<string> GateIds = new HashSet<string> { "h_gate1", "f_spot", "f_execute", "x_smite", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z3_shell" };
+    static readonly HashSet<string> EconomyIds = new HashSet<string> { "e_shop", "e_used", "e_save", "x_compound", "x_cash", "e_tip", "e_vault", "e_att", "q_gold", "q_rock", "z0_price", "z1_vault", "z2_cash", "z3_ore" };
+    static readonly HashSet<string> FeelIds = new HashSet<string> { "x_mis_load", "x_har_crit", "x_resonance", "x_eclipse", "x_drone_bh", "x_route_claw", "x_arm_drone", "x_claw_arm", "v_volley", "q_sling", "q_meteor", "c_magnet", "z0_trail", "z0_end", "z0_fuel", "z0_chain", "z1_lock", "z1_cross", "z1_ruler", "z1_reflect", "z1_slow", "z2_ice", "z2_net", "z2_patrol", "z2_scout", "z3_split", "z3_aim", "z3_fan", "z3_crack" };
 
     internal sealed class Snapshot
     {
@@ -162,6 +162,23 @@ static class Worth
     }
 
     static string Num(double x) => double.IsNaN(x) ? "-" : double.IsPositiveInfinity(x) ? "∞" : double.IsNegativeInfinity(x) ? "-∞" : x.ToString("0.##", CultureInfo.InvariantCulture);
+    internal static void P5()
+    {
+        Directory.CreateDirectory(Path.Combine("tools", "pacing", "out"));
+        using var file = new StreamWriter(Path.Combine("tools", "pacing", "out", "p5-worth.tsv"), false, new UTF8Encoding(false));
+        void Line(string value) { Console.WriteLine(value); file.WriteLine(value); }
+        Line("행성\tid\t이름\t종류\t수입%\t관문피해%\t판길이%\t현금%\t잔해수%\tN");
+        for (int i = 194; i < SweepSim.NodeCount; i++)
+        {
+            var node = SweepSim.Nodes[i]; int zone = SweepSim.Zone[i];
+            var sim = new SweepSim(null, null, 6100 + i); sim.PickMain(0); sim.S.cash = 1e12;
+            for (int z = 1; z <= zone; z++) sim.S.planets |= 1 << SweepSim.OrbitOrder[z];
+            sim.SetOrbit(sim.MaxOrbit);
+            foreach (string parent in node.par) sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == parent)] = 1;
+            var value = Measure(Capture(sim), i, 12);
+            Line(string.Join("\t", SweepSim.ZoneName[zone], node.id, node.name, Kind(node.id), value == null ? "구매 불가" : Num(value.income), value == null ? "-" : Num(value.gate), value == null ? "-" : Num(value.length), value == null ? "-" : Num(value.cash), value == null ? "-" : Num(value.debris), value == null ? "0" : "12"));
+        }
+    }
     static string Label(Value x) => x.planet + "/" + x.id;
     static string List(IEnumerable<Value> values) { var labels = values.Select(Label).ToArray(); return labels.Length == 0 ? "없음" : string.Join(", ", labels); }
     static bool NoDifference(Value v) => !double.IsNaN(v.incomeLow) && v.incomeLow <= 0 && v.incomeHigh >= 0;
