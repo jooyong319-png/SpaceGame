@@ -41,7 +41,7 @@ namespace SalvageRun.Orbit
         {
             var gj = sim.GateJunk; bool dying = false;
             if (gj == null && bossGate != null && game.LateGateDie) { gj = bossGate; dying = true; }   // 막타 — 파괴 연출이 뜰 때까지 바를 남긴다
-            if (gj == null || !dying && !sim.GateReady) { bossGate = null; bossHist.Clear(); bossSeen = -1; bossShown = -1; bossRealPrev = -1; bossShards.Clear(); return; }
+            if (gj == null || !dying && !sim.GateUp) { bossGate = null; bossHist.Clear(); bossSeen = -1; bossShown = -1; bossRealPrev = -1; bossShards.Clear(); return; }
             if (gj != bossGate) { bossGate = gj; bossHist.Clear(); }
             int lines = dying ? bossLines : (bossLines = sim.GateLines);
             double real = LateVal(bossHist, dying ? 0 : Math.Max(0, (double)gj.hp / Math.Max(1, gj.max)) * lines);

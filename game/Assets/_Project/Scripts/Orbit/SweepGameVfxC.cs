@@ -94,7 +94,7 @@ namespace SalvageRun.Orbit
                 chainSeen = r.chain;
                 if (r.chain >= 3 && Time.time - chainPopT >= 0.1f && VChainPop != null) { chainPopT = Time.time; PlayVfx(VChainPop, PxToWorld(r.chainX, r.chainY), 48f * SP * 1.4f, 119, Random.Range(0, 4) * 90f, 0); }
             }
-            var gj = sim.GateJunk; bool ready = sim.GateReady;
+            var gj = sim.GateJunk; bool ready = sim.GateUp;
             if (gj == null || gj.dead) { gateLinesSeen = -1; gateSeenId = -1; gateReadySeen = ready; return; }
             var gp = PxToWorld(gj.x, gj.y);
             if (gateSeenId != gj.id) { gateSeenId = gj.id; gateLinesSeen = -1; gateReadySeen = ready; }
@@ -209,7 +209,7 @@ namespace SalvageRun.Orbit
             if (sim == null || sim.R == null) return;
             var gj = sim.GateJunk; var gp = gj != null ? PxToWorld(gj.x, gj.y) : PxToWorld(480, 260);
             if (what == 0) { OnTier(3); ChainBig(PxToWorld(480, 280), 3); for (int i = 0; i < 4; i++) PlayVfx(VChainPop, PxToWorld(480 + Random.Range(-80, 80), 280 + Random.Range(-50, 50)), 48f * SP * 1.4f, 119, 0, 1); }
-            else if (what == 1) { shieldHitT = -1; GateFx(new SwEvent { kind = SwEv.GateFx, x = gj != null ? gj.x : 480, y = gj != null ? gj.y : 260, k = 0 }, gp); Debug.Log("[V3] 방어막 맞음 흉내 — 관문 " + (gj != null) + " · 풀림 " + sim.GateReady + " · 자리 " + gp + " · 반경 " + (GateVisHalf * 1.26f).ToString("0.00") + " · 반짝 시각 " + shFlashAt.ToString("0.00")); }
+            else if (what == 1) { shieldHitT = -1; GateFx(new SwEvent { kind = SwEv.GateFx, x = gj != null ? gj.x : 480, y = gj != null ? gj.y : 260, k = 0 }, gp); Debug.Log("[V3] 방어막 맞음 흉내 — 관문 " + (gj != null) + " · 풀림 " + sim.GateUp + " · 자리 " + gp + " · 반경 " + (GateVisHalf * 1.26f).ToString("0.00") + " · 반짝 시각 " + shFlashAt.ToString("0.00")); }
             else { gateHitT = -1; GateFx(new SwEvent { kind = SwEv.GateFx, k = 1 }, gp); GateLineFx(gp); }
             TestV3At = Time.time;
         }

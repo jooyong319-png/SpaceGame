@@ -205,7 +205,7 @@ namespace SalvageRun.Orbit
             // 아래 — 열린 행성이면 의뢰 · 다음 행성이면 항로 사러
             if (!open)
             {
-                bool nextUp = sim.HasGate && show == SweepSim.OrbitOrder[sim.Frontier + 1];
+                bool nextUp = sim.GateUp && show == SweepSim.OrbitOrder[sim.Frontier + 1];   // 12-05 사장님 「보스가 계속 있게 해 놨지」 — 대기 판엔 관문 글자 안 흐름
                 GUI.color = new Color(1, 1, 1, fl);
                 var gr = new Rect(p.x + 10, p.y + 171, p.width - 20, 18);
                 if (nextUp) Marquee(gr, "<color=#ffb36b>🛰 " + (sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("% · 부수면 해금")) + "</color>", 11, center);   // 🛰 09-26 허가증 대신 관문 · 📜 09-30 길면 흐른다

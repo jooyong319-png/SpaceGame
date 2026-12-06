@@ -151,7 +151,7 @@ namespace SalvageRun.Orbit
             if (sim.M.won) return;
             if (DlgNow && dlgQueue.Count > 0) { var q = dlgQueue[0]; dlgQueue.RemoveAt(0); DlgStart(q); return; }
             if (DlgNow && sim.S.runs > 0) DlgStart("fuel");
-            if (dlgId == null && DlgNow && sim.S.runs >= 2 && sim.HasGate) DlgStart("gate");   // 🛰 관문 대사는 깰 수 있을 때(청구서 뒤)가 아니라 둘째 판 뒤에 · 방어막 줄 (사장님 「관문 말하는 게 너무 늦어」 11-08)
+            if (dlgId == null && DlgNow && sim.GateUp) DlgStart("gate");   // 🛰 관문 대사는 깰 수 있을 때(청구서 뒤)가 아니라 둘째 판 뒤에 · 방어막 줄 (사장님 「관문 말하는 게 너무 늦어」 11-08)
             if (dlgId != null) return;
             if (newsOpen && !sim.M.flags.Contains("dlg:news")) DlgStart("news");   // 신문이 먼저 — 가게 안에서 열면 가게 줄에 걸려 영영 안 나왔다
             else if (flow == 5 && sim.ShopOpen) DlgStart("shop");

@@ -95,9 +95,9 @@ namespace SalvageRun.Orbit
             if (olK == null) { olW = Make(disc, pos, 0.1f, Color.white, 114); olK = Make(disc, pos, 0.1f, Color.black, 115); }
             if (olN != fr) { olN = fr; olK.sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olk"); olW.sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olw"); }
             if (olK.sprite == null || olW.sprite == null) return;
-            bool last = sim.GateReady && (double)d.hp / Mathf.Max(1, d.max) * sim.GateLines <= 1;
-            Color w = !sim.GateReady ? new Color(0.62f, 0.85f, 1f) : last && Mathf.Repeat(Time.time, 0.6f) < 0.3f ? Color.white : new Color(1f, 0.8f, 0.38f);   // 방어막 = 푸른 테 · 풀림 = 금테 · 마지막 줄 = 0.6초 깜빡
-            bool aimed = false; var R = sim.R; if (R != null && sim.GateReady) { double dx = d.x - R.ax, dy = d.y - R.ay, rr = SweepSim.Types[d.k].r * sim.JunkK * sim.GateSz; aimed = dx * dx + dy * dy < rr * rr; }   // 🎯 11-10 조준점이 관문 위 — 「겨눠야 깨진다」를 알려 준다 (범위 피해로는 반응 안 함)
+            bool last = sim.GateUp && (double)d.hp / Mathf.Max(1, d.max) * sim.GateLines <= 1;
+            Color w = !sim.GateUp ? new Color(0.62f, 0.85f, 1f) : last && Mathf.Repeat(Time.time, 0.6f) < 0.3f ? Color.white : new Color(1f, 0.8f, 0.38f);   // 방어막 = 푸른 테 · 풀림 = 금테 · 마지막 줄 = 0.6초 깜빡
+            bool aimed = false; var R = sim.R; if (R != null && sim.GateUp) { double dx = d.x - R.ax, dy = d.y - R.ay, rr = SweepSim.Types[d.k].r * sim.JunkK * sim.GateSz; aimed = dx * dx + dy * dy < rr * rr; }   // 🎯 11-10 조준점이 관문 위 — 「겨눠야 깨진다」를 알려 준다 (범위 피해로는 반응 안 함)
             if (aimed && !(last && w == Color.white)) { w = Color.Lerp(w, Color.white, 0.55f); sc *= 1.04f; }
             w.a = a; olW.color = w; olK.color = new Color(0, 0, 0, a);
             foreach (var r in new[] { olK, olW }) { r.enabled = true; r.transform.position = pos; r.transform.localScale = sc; r.transform.rotation = rot; }
