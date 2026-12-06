@@ -216,7 +216,7 @@
 드론 등급	Drone Grade
 드론이 더 큰 잔해도 한 번에 수집 — 조각 → 죽은 위성 → 금고 위성 → 로켓 동체	Drones collect bigger debris in one hit — scrap → dead satellite → vault satellite → rocket body
 급유 드론	Refuel Drone
-드론이 연료 보충 — 연료 +1초 (단계마다)	Drones top up your fuel — fuel +1s (per level)
+드론이 연료 보충 — 연료 +55% (단계마다)	Drones top up your fuel — fuel +55% (per level)
 편대	Formation
 드론이 한 번에 2개씩 공격	Drones hit two targets at once
 드론 공장	Drone Factory
@@ -2177,7 +2177,7 @@ B 효과 +20% (단계마다)	B effect +20% per level
 조건	Needs
 관문 등장까지	Gate in
 피해 ×1.5 · ×2 · ×3	Damage ×1.5 · ×2 · ×3
-연료 +20% · +40% · +70%	Fuel +20% · +40% · +70%
+연료 단계마다 +5% · 산 뒤 행성마다 +5%	Fuel +5% per level · +5% per planet after purchase
 치명 확률 +12% · +24% · +40%	Critical chance +12% · +24% · +40%
 드론 3대 · 6대 · 10대	3 · 6 · 10 drones
 드론 회수 값 ×1.5 · ×2 · ×3	Drone salvage ×1.5 · ×2 · ×3
@@ -2195,7 +2195,7 @@ B 효과 +20% (단계마다)	B effect +20% per level
 추가 사격 확률 20% · 40% · 50%	Extra shot chance 20% · 40% · 50%
 수집 간격 −20% · −40% · −60%	Collection interval −20% · −40% · −60%
 탐색 거리 110 · 140 · 155	Search range 110 · 140 · 155
-판마다 보급선 2 · 4 · 5대	2 · 4 · 5 fuel ships per run
+판마다 보급선 1 · 2 · 3대	1 · 2 · 3 fuel ships per run
 흡수 반경 320 · 380 · 440	Suction radius 320 · 380 · 440
 흡수 용량 70 · 100 · 130개	Capacity 70 · 100 · 130 debris
 흡수력 +50% · +100% · +125%	Suction force +50% · +100% · +125%

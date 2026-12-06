@@ -14,10 +14,10 @@ namespace SalvageRun.Orbit.Sim
             if (clean) S.orbit = MaxOrbit;
             S.runs++; S.rerolled = false;
             var r = new SweepRun { clean = clean };
-            r.max = r.fuel = clean ? 45 : FuelMax + S.nFuel;
+            r.max = r.fuel = FuelMax + (clean ? 0 : S.nFuel);
             r.consDmg = S.nDmg; r.consVal = S.nVal; S.nFuel = S.nDmg = S.nVal = 0;   // 🧃 가게 소모품 — 이번 판
             r.maxShots = clean ? 6 : Bombs; r.shots = 0;   // 블랙홀은 스킬 — 한 칸 들고 나가서 시간 따라 찬다
-            int nfuel = clean ? 0 : EffectLevel("c_find");
+            int nfuel = clean ? 0 : Lv("c_find"); // 임시값
             for (int i = 0; i < nfuel; i++) r.pods.Add(new Pod { kind = 0, t = 5 + i * 5 });
             R = r; TraitStart();
             var o = Orbits[S.orbit];

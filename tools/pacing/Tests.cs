@@ -88,9 +88,30 @@ static class Tests
         Section("31. 트리 개편", TreeReform);
         Section("32. 행성별 새 칸 · ★ 값", PlanetCellsAndFinishCost);
         Section("33. 칸 효과 측정", WorthCells);
+        Section("34. 연료 곡선", FuelCurve);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
+    }
+    static void FuelCurve()
+    {
+        double wanted = 1 + (150.0 / 18 - 1) / 2; // 임시값: 늘어나는 연료의 절반은 행성 기본값
+        double ratio = SweepSim.PlanetFuel[11] / SweepSim.PlanetFuel[0];
+        if (SweepSim.PlanetFuel.Length != 12 || Math.Abs(ratio - wanted) > 0.15) Fail($"행성 기본 연료 비 {ratio:0.00} (설계 {wanted:0.00})");
+        for (int z = 1; z < SweepSim.PlanetFuel.Length; z++) if (SweepSim.PlanetFuel[z] <= SweepSim.PlanetFuel[z - 1]) Fail("행성 기본 연료 증가 " + z);
+        var sim = New(3400);
+        double plain = sim.FuelMax;
+        sim.S.lv[Ix("c_fuel")] = 1;
+        if (sim.FuelMax <= plain) Fail("연료 탱크가 판 연료를 늘리지 않음");
+        double tank = sim.FuelMax;
+        sim.S.lv[Ix("d_fix")] = 1;
+        if (sim.FuelMax <= tank) Fail("급유 드론이 판 연료를 늘리지 않음");
+        sim.StartRun();
+        if (Math.Abs(sim.R.max - sim.FuelMax) > 1e-9) Fail("판 시작 연료에 연료 칸 미반영");
+        var late = New(3401);
+        for (int z = 1; z < SweepSim.PlanetFuel.Length; z++) late.S.planets |= 1 << SweepSim.OrbitOrder[z];
+        late.SetOrbit(SweepSim.OrbitOrder[11]);
+        if (Math.Abs(late.FuelMax / plain - ratio) > 1e-9) Fail("마지막 행성 기본 연료 미반영");
     }
     static void WorthCells()
     {

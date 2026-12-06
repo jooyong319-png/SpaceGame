@@ -169,7 +169,8 @@ namespace SalvageRun.Orbit.Sim
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
         public bool OnSale(int i) => false;                                      // 🛰 허가증은 없앴다 — 관문을 부숴야 열린다
-        public double FuelMax => Math.Max(10, Math.Min(FuelCap, FuelRaw) * (1 + (new[] { 0.0, 0.2, 0.4, 0.7 })[Lv("c_fuel")]) + Part("fuel") + Lv("d_fix"));   // 임시값
+        public static readonly double[] PlanetFuel = { 17.2, 24, 30, 36, 42, 55, 65, 66, 70, 79, 81, 82 };   // 임시값
+        public double FuelMax => Math.Max(10, PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] * (1 + (Lv("c_fuel") > 0 ? 0.05 * (Lv("c_fuel") + Frontier) : 0)) * (1 + 0.55 * Lv("d_fix")) + Part("fuel"));   // 임시값
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * 1 * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
