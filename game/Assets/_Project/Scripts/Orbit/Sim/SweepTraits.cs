@@ -96,6 +96,7 @@ namespace SalvageRun.Orbit.Sim
                         foreach (var d in r.junk)
                         {
                             if (d.dead || d.free || d.frz > 0) continue;
+                            if (Lv("z7_eye") > 0 && (d.x - r.ax) * (d.x - r.ax) + (d.y - r.ay) * (d.y - r.ay) <= 3025) { if (r.t >= r.eyeFxNext) { r.eyeFxNext = r.t + 0.4; Emit(SwEv.Beam, r.ax - 55, r.ay, 0, 0, null, r.ax - 45, r.ay); Emit(SwEv.Beam, r.ax + 45, r.ay, 0, 0, null, r.ax + 55, r.ay); } continue; }   // 임시값   // 임시값
                             double da = Math.Atan2(Math.Sin(r.gustA - d.a), Math.Cos(r.gustA - d.a));
                             d.a += Math.Sign(da) * Math.Min(Math.Abs(da), 0.55 * dt * (Types[d.k].heavy ? 0.5 : 1));
                         }

@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit.Sim
             }
             for (int i = r.novas.Count - 1; i >= 0; i--)
             {
-                var star = r.novas[i]; star.t -= dt; star.x += star.vx * dt; star.y += star.vy * dt;
+                var star = r.novas[i]; star.t -= dt; star.x += star.vx * dt; star.y += star.vy * dt; if (Lv("z4_guide") > 0) { double dx = r.ax - star.x, dy = r.ay - star.y, len = Math.Sqrt(dx * dx + dy * dy), step = Math.Min(len, 25 * dt); if (len > 0) { star.x += dx / len * step; star.y += dy / len * step; } }   // 임시값
                 if (Lv("x_eclipse") > 0 && r.holding)
                 {
                     double hx = star.x - r.hx, hy = star.y - r.hy, pull = PullR * (r.collapseRepeat ? 0.5 : 1);
@@ -72,7 +72,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     if (d.dead || d.fade < 0.35) continue;
                     double dx = d.x - star.x, dy = d.y - star.y, reach = radius + JR(d);
-                    if (dx * dx + dy * dy <= reach * reach) Hit(d, damage, 2, true);
+                    if (dx * dx + dy * dy <= reach * reach) { int hpBefore = d.hp; Hit(d, damage, 2, true); P5NovaBlast(d, hpBefore - d.hp); }
                 }
                 dmgCat = oldCat;
             }
@@ -96,6 +96,7 @@ namespace SalvageRun.Orbit.Sim
             star.radius = 8 + (Lv("f_heavy") > 0 ? 0.3 : 0.6) * star.eaten;   // 임시값
             star.eatR = NovaEatR * (1 + (Lv("f_heavy") > 0 ? 0.006 : 0.012) * star.eaten);   // 임시값
             Emit(SwEv.Nova, star.x, star.y, star.radius, 1, null, star.eaten);
+            P5NovaGrowth(star);
             if (star.eaten >= 30) star.t = Math.Min(star.t, 0.4);
         }
     }

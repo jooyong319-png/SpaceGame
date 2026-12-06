@@ -2270,3 +2270,69 @@ B 효과 +20% (단계마다)	B effect +20% per level
 다리 네 곳 순환 약점 · 주포 피해 ×2 · ×2.5 · ×3	Four leg positions in sequence · main gun damage x2 · x2.5 · x3
 위 · 가운데 · 아래 순환 약점 · 주포 피해 ×2 · ×2.5 · ×3	Weak point cycles top · center · bottom · main gun damage x2 · x2.5 · x3
 6초마다 2초 약점 개방 · 주포 피해 ×2 · ×2.5 · ×3	Weak point opens for 2 of every 6 seconds · main gun damage x2 · x2.5 · x3
+장갑 뚫기	Armor piercing
+장갑 피해 +25 · +40 · +50%	Armor damage +25 / +40 / +50%
+장갑 벌림	Armor split
+장갑 주포 3발 · 2초 열린 틈 피해 ×2	Three main hits open armor for 2s, damage x2
+별 길잡이	Star guide
+별의 느린 조준점 추적	Star slowly follows aim
+별빛 절삭	Starlight cut
+별 성장마다 조준 방향 절삭선 1초 · 별 피해 35%	Each star growth draws a 1s aim line at 35% star damage
+관문 복사열	Gate heat
+초신성 관문 명중 뒤 3초 · 매초 최초 피해 30%	Nova hit burns gate 3s at 30% initial damage each second
+중력 렌즈	Gravity lens
+안쪽 띠 블랙홀 흡입 ×2	Inner belt black hole pull x2
+사슬 전달	Chain transfer
+연결 잔해에 원 피해 50%	Linked debris takes 50% of original damage
+얼음 감옥	Ice prison
+냉동된 관문 2초 정지 · 피해 +50%	Frozen gate stops for 2s and takes 50% more damage
+빙정 쐐기	Ice wedge
+빙결 관문 주포 3발째 추가 피해 ×2	Third main hit on frozen gate adds x2 main damage
+고리 몰이	Ring herd
+드론 근처 고리 틈 잔해 정렬	Drones align nearby ring gap debris
+고리 경계 사격	Ring edge shot
+고리 경계 잔해 피해 · 값 ×1.5	Ring edge debris damage and value x1.5
+케이블 절단	Cable cut
+케이블 망 연결 잔해에 기본 피해 50%	Cable group takes 50% base damage
+요새 얼음 깨기	Fortress ice break
+4초 중 2초 약점 · 명중 뒤 2초 관문 피해 ×2	2s weak point every 4s, then gate damage x2 for 2s
+흡입 사격	Suction shot
+블랙홀 중 조준점 연결선 0.5초마다 주포 피해 40%	Aim to black hole line every 0.5s, 40% main damage
+조준 폭뢰	Aim charge
+주포 8파괴마다 타격점 폭뢰 · 주포 피해 60%	Every 8 main kills leaves a 60% main damage charge
+전하 격자	Charge grid
+전격 구체 세 번째 통과 지점 · 1초 격자	Third orb pass creates a 1s charge grid
+세로 쓸기	Vertical sweep
+세로 조준 이동 중 빔 길이 +40%	Vertical aim movement extends beam by 40%
+얼음 공명	Ice resonance
+얼음 부착물 파괴 · 같은 무리 얼음 피해 30%	Ice attachment kill damages same group ice by 30%
+모선 약점	Mothership weak point
+5초 중 1.5초 문 개방 · 약점 피해 ×2	Door opens 1.5s every 5s, weak hit x2
+쓸어 담기 콤보	Scoop combo
+1초 연속 파괴 값 +3/4/5% · 최대 +30/40/50%	1s kill combo value +3/4/5%, cap +30/40/50%
+생중계 하이라이트	Live highlight
+한 폭발 21파괴 · 0.5초 느린 연출 · 시청자 +10%	21 kills in one blast: 0.5s slow effect and audience +10%
+기뢰 파편띠	Mine fragment belt
+기뢰 폭발 뒤 1초 파편선 · 기뢰 피해 30%	1s fragment line after mine blast at 30% mine damage
+과녁 표시	Target mark
+관문 명중점 3초 표식 · 재명중 피해 ×2	Gate hit mark lasts 3s, repeat hit x2
+폭풍의 눈	Storm eye
+돌풍 중 조준 원 안 잔해 이동 방지	Aim circle shelters debris from gust
+무거운 낙하	Heavy fall
+무거운 잔해 파괴 · 안쪽 낙하 충돌 피해 70%	Heavy kill falls inward and hits for 70% main damage
+관측소 안테나	Observatory antenna
+돌풍 중 안테나 약점 · 주포 피해 ×3	Weak point opens during gust, main damage x3
+시청자 +10%	Audience +10%
+
+한 폭발 21파괴 · 0.5초 느린 연출 · 시청자·잔해 값 +10%	21 kills in one blast · 0.5s slow motion · viewers and scrap value +10%
+주포	Main weapon
+행성	Planet
+보조 무기	Auxiliary weapons
+연료 · 관문	Fuel and gate
+주포 · 보조	Main and auxiliary
+전탄	Volley
+교차	Synergy
+방송	Broadcast
+주포 · 드론	Main weapon and drones
+연결 잔해에 원 피해 50% 추가	Linked debris receives an additional 50% of the original damage
+세로 조준 이동 중 주포 세로 범위 +40%	Vertical aim movement: main weapon vertical reach +40%

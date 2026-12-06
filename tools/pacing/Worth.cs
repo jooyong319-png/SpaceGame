@@ -14,10 +14,10 @@ static class Worth
     static readonly JsonSerializerOptions SaveOptions = new JsonSerializerOptions { IncludeFields = true };
     static readonly int[] Wanted = { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10 };
     static readonly HashSet<string> LengthIds = new HashSet<string> { "c_fuel", "c_find", "d_fix", "e_brink" };
-    static readonly HashSet<string> MapIds = new HashSet<string> { "o_wide", "o_mega", "z2_storm" };
-    static readonly HashSet<string> GateIds = new HashSet<string> { "h_gate1", "f_spot", "f_execute", "x_smite", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z3_shell" };
-    static readonly HashSet<string> EconomyIds = new HashSet<string> { "e_shop", "e_used", "e_save", "x_compound", "x_cash", "e_tip", "e_vault", "e_att", "q_gold", "q_rock", "z0_price", "z1_vault", "z2_cash", "z3_ore" };
-    static readonly HashSet<string> FeelIds = new HashSet<string> { "x_mis_load", "x_har_crit", "x_resonance", "x_eclipse", "x_drone_bh", "x_route_claw", "x_arm_drone", "x_claw_arm", "v_volley", "q_sling", "q_meteor", "c_magnet", "z0_trail", "z0_end", "z0_fuel", "z0_chain", "z1_lock", "z1_cross", "z1_ruler", "z1_reflect", "z1_slow", "z2_ice", "z2_net", "z2_patrol", "z2_scout", "z3_split", "z3_aim", "z3_fan", "z3_crack" };
+    static readonly HashSet<string> MapIds = new HashSet<string> { "o_wide", "o_mega", "z2_storm", "z4_lens", "z6_vertical" };
+    static readonly HashSet<string> GateIds = new HashSet<string> { "h_gate1", "f_spot", "f_execute", "x_smite", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z3_shell", "z4_split", "z4_heat", "z5_prison", "z5_wedge", "z5_weak", "z6_weak", "z7_mark", "z7_weak" };
+    static readonly HashSet<string> EconomyIds = new HashSet<string> { "e_shop", "e_used", "e_save", "x_compound", "x_cash", "e_tip", "e_vault", "e_att", "q_gold", "q_rock", "z0_price", "z1_vault", "z2_cash", "z3_ore", "z7_combo" };
+    static readonly HashSet<string> FeelIds = new HashSet<string> { "x_mis_load", "x_har_crit", "x_resonance", "x_eclipse", "x_drone_bh", "x_route_claw", "x_arm_drone", "x_claw_arm", "v_volley", "q_sling", "q_meteor", "c_magnet", "z0_trail", "z0_end", "z0_fuel", "z0_chain", "z1_lock", "z1_cross", "z1_ruler", "z1_reflect", "z1_slow", "z2_ice", "z2_net", "z2_patrol", "z2_scout", "z3_split", "z3_aim", "z3_fan", "z3_crack", "z4_guide", "z4_cut", "z4_link", "z5_herd", "z5_cable", "z6_suckshot", "z6_charge", "z6_grid", "z6_ice", "z7_live", "z7_minebelt", "z7_eye", "z7_fall" };
 
     internal sealed class Snapshot
     {
@@ -33,7 +33,7 @@ static class Worth
         public bool hasGate;
     }
 
-    struct Sample { public double income, gate, length, cash, debris; public bool hasGate; }
+    struct Sample { public double income, gate, length, cash, debris, captured, crossed, overflow, suckKills; public bool hasGate; }
 
     internal static string Kind(string id)
     {
@@ -100,14 +100,14 @@ static class Worth
             {
                 retarget -= Dt;
                 var gj = gateRun ? sim.GateJunk : null;
-                if (gj != null) { tx = gj.x; ty = gj.y; double k = Math.Min(1, Dt * 8); ax += (tx - ax) * k; ay += (ty - ay) * k; }
+                if (gj != null) { if (sim.WeakVisible && sim.WeakOpen) sim.WeakPoint(out tx, out ty); else { tx = gj.x; ty = gj.y; } double k = Math.Min(1, Dt * 8); ax += (tx - ax) * k; ay += (ty - ay) * k; }
                 else { if (retarget <= 0) { retarget = .5; Program.Densest(sim, hand, ref tx, ref ty); } double k = Math.Min(1, Dt * 3); ax += (tx - ax) * k; ay += (ty - ay) * k; }
                 bool cast = !r.holding && r.shots > 0 && r.t > 3 && r.fuel > 4 && hand.NextDouble() < Dt / 2.5;
                 sim.Tick(Dt, ax, ay, true, cast);
                 while (sim.Events.Count > 0) sim.Events.Dequeue();
             }
         total.income = r.Earned; total.gate = r.gateDmgDone; total.length = r.t;
-        total.cash = sim.S.cash - cashStart;
+        total.cash = sim.S.cash - cashStart; total.captured = r.pullCaptured; total.crossed = r.pullCrossed; total.overflow = r.pullOverflow; total.suckKills = r.suckKills;
         return total;
     }
 
@@ -168,15 +168,41 @@ static class Worth
         using var file = new StreamWriter(Path.Combine("tools", "pacing", "out", "p5-worth.tsv"), false, new UTF8Encoding(false));
         void Line(string value) { Console.WriteLine(value); file.WriteLine(value); }
         Line("행성\tid\t이름\t종류\t수입%\t관문피해%\t판길이%\t현금%\t잔해수%\tN");
-        for (int i = 194; i < SweepSim.NodeCount; i++)
+        for (int i = 221; i < SweepSim.NodeCount; i++)
         {
             var node = SweepSim.Nodes[i]; int zone = SweepSim.Zone[i];
             var sim = new SweepSim(null, null, 6100 + i); sim.PickMain(0); sim.S.cash = 1e12;
             for (int z = 1; z <= zone; z++) sim.S.planets |= 1 << SweepSim.OrbitOrder[z];
             sim.SetOrbit(sim.MaxOrbit);
-            foreach (string parent in node.par) sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == parent)] = 1;
+            var seen = new HashSet<int>();
+            void Parents(int k)
+            {
+                if (!seen.Add(k)) return;
+                var parents = new List<int>();
+                if (sim.HasChain(k)) { int p = sim.ChainParentIndex(k); if (p >= 0) parents.Add(p); foreach (string id in sim.ChainExternal(k)) parents.Add(Array.FindIndex(SweepSim.Nodes, n => n.id == id)); }
+                else foreach (string id in SweepSim.Nodes[k].par) parents.Add(Array.FindIndex(SweepSim.Nodes, n => n.id == id));
+                foreach (int p in parents) { Parents(p); sim.S.lv[p] = Math.Max(1, sim.S.lv[p]); }
+            }
+            Parents(i); if (node.id == "z4_cut") sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == "n_seed")] = 1;
             var value = Measure(Capture(sim), i, 12);
             Line(string.Join("\t", SweepSim.ZoneName[zone], node.id, node.name, Kind(node.id), value == null ? "구매 불가" : Num(value.income), value == null ? "-" : Num(value.gate), value == null ? "-" : Num(value.length), value == null ? "-" : Num(value.cash), value == null ? "-" : Num(value.debris), value == null ? "0" : "12"));
+        }
+    }
+    internal static void P5Pull()
+    {
+        Console.WriteLine("id\ton\tincome\tcaptured\tcenterCross\toverflow\tsuckKills");
+        foreach (string id in new[] { "z4_lens", "z6_suckshot" })
+        {
+            var sim = new SweepSim(null, null, 9001); sim.PickMain(0); int zone = id == "z4_lens" ? 4 : 6;
+            for (int z = 1; z <= zone; z++) sim.S.planets |= 1 << SweepSim.OrbitOrder[z];
+            sim.SetOrbit(sim.MaxOrbit);
+            foreach (string parent in new[] { "b_n", "b_pr", "b_cap", "c_pow" }) sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == parent)] = 1;
+            foreach (int on in new[] { 0, 1 })
+            {
+                sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == id)] = on;
+                var samples = Enumerable.Range(0, 12).Select(j => Play(Capture(sim), -1, 100003 + zone * 1009 + j)).ToArray();
+                Console.WriteLine(string.Join("\t", id, on, Num(samples.Average(x => x.income)), Num(samples.Average(x => x.captured)), Num(samples.Average(x => x.crossed)), Num(samples.Average(x => x.overflow)), Num(samples.Average(x => x.suckKills))));
+            }
         }
     }
     static string Label(Value x) => x.planet + "/" + x.id;

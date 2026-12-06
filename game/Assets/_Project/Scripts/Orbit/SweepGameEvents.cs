@@ -31,8 +31,12 @@ namespace SalvageRun.Orbit
                 {
                     case SwEv.WeakHit: weakKick = 1; PopAt(e.x, e.y - 16, "×" + e.v.ToString("0.#"), Color.white, 13); OrbitSfx.Play("clank", 0.7f); break;   // 임시값
                     case SwEv.WeakMove: break;
-                    case SwEv.P5Burst: for (int i = 0; i < 8; i++) { var piece = Add(pixel, at, 0.04f, Amber2, 120, 0.35f); piece.v = new Vector3(Random.Range(-2f, 2f), Random.Range(-2f, 2f), 0); } break;   // 임시값
-                    case SwEv.P5Cash: for (int i = 0; i < 8; i++) { var from = at + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f)); var piece = Add(pixel, from, 0.06f, Amber, 120, 0.55f); piece.v = (PxToWorld(e.x2, e.y2) - from) * 2f; } break;   // 임시값
+                    case SwEv.P5Burst: for (int i = 0; i < 8; i++) { var piece = Add(square, at, 0.04f, Amber2, 120, 0.35f); piece.v = new Vector3(Random.Range(-2f, 2f), Random.Range(-2f, 2f), 0); } break;   // 임시값
+                    case SwEv.P5Edge: { var edge = Add(square, at, 0.04f, Amber, 120, 0.18f); edge.a = at; edge.b = PxToWorld(e.x2, e.y2); break; }   // 임시값
+                    case SwEv.P5Mark: for (int i = 0; i < 4; i++) { var bit = Add(square, at + new Vector3((i % 2 == 0 ? -1 : 1) * 0.12f, (i < 2 ? -1 : 1) * 0.12f), 0.06f, Color.white, 120, 0.3f); bit.sr.transform.localScale = new Vector3(0.12f, 0.025f, 1); } break;   // 임시값
+                    case SwEv.P5Combo: PopAt(e.x + 18, e.y, e.v.ToString("0"), Amber2, 12); break;   // 임시값
+                    case SwEv.P5Highlight: slowMo = Mathf.Max(slowMo, 0.5f); PopAt(e.x, e.y - 26, Loc.T("시청자 +10%"), Amber, 13); for (int i = 0; i < 4; i++) { var edge = Add(square, PxToWorld(i < 2 ? 480 : i == 2 ? 100 : 860, i < 2 ? i == 0 ? 80 : 540 : 310), 0.04f, Amber, 120, 0.5f); edge.sr.transform.localScale = i < 2 ? new Vector3(7.6f, 0.02f, 1) : new Vector3(0.02f, 4.6f, 1); } break;   // 임시값
+                    case SwEv.P5Cash: for (int i = 0; i < 8; i++) { var from = at + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f)); var piece = Add(square, from, 0.06f, Amber, 120, 0.55f); piece.v = (PxToWorld(e.x2, e.y2) - from) * 2f; } break;   // 임시값
                     case SwEv.Nova:
                         NovaEvent(e, at);
                         break;

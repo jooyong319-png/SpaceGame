@@ -68,6 +68,7 @@ namespace SalvageRun.Orbit.Sim
                 foreach (var d in r.junk) { if (d.dead || d.fade < 0.35) continue; double dx = d.x - m.x, dy = d.y - m.y; if (dx * dx + dy * dy < 18 * 18) { boom = true; break; } }
                 if (!boom) continue;
                 r.mines.RemoveAt(i);
+                P5MineBlast(m.x, m.y);
                 r.pend.Add(new Blast { wid = 4, x = m.x, y = m.y, t = 0.01, R = m.R, w = true });
                 if (Lv("w_mine_b") > 0) { r.pend.Add(new Blast { wid = 4, x = m.x, y = m.y, t = 0.02, R = m.R, dk = 0.4 * BPower("mine") }); BEvent(4, m.x, m.y, m.x, m.y, BPower("mine")); }   // 임시값
                 OnHit(1);
@@ -105,7 +106,7 @@ namespace SalvageRun.Orbit.Sim
                 var d = r.junk[ji]; if (d.dead) continue;
                 double dx = d.x - cx, dy = d.y - cy; if (dx * dx + dy * dy > (rad + JR(d)) * (rad + JR(d))) continue;
                 any = true; Hit(d, d.sig == GateSig ? (int)Math.Round(dmg * (1 + 0.2 * Lv("w_frz_u"))) : dmg, 0, true);   // 🔫 빙점 균열 · 치고 나서 얼린다 — 다음 방부터 두 배
-                if (!d.dead) { if (d.frz <= 0) Emit(SwEv.Shatter, d.x, d.y, 0, 1); d.frz = Math.Max(d.frz, hold); }
+                if (!d.dead) { if (d.frz <= 0) Emit(SwEv.Shatter, d.x, d.y, 0, 1); d.frz = Math.Max(d.frz, hold); if (d.sig == GateSig && Lv("z5_prison") > 0) { r.prisonUntil = r.t + 2; Emit(SwEv.P5Mark, d.x, d.y); } }   // 임시값
             }
             Emit(SwEv.Laser, ShipX, ShipY, rad, 32 | 64, null, cx, cy);
             Emit(SwEv.Strike, cx, cy, rad, any ? 1 : 0, "aux");
@@ -160,7 +161,7 @@ namespace SalvageRun.Orbit.Sim
             OnHit(0.5);
         }
 
-        void ShellBurst(double x, double y, double Rb, double dk)
+        void ShellBurst(double x, double y, double Rb, double dk, int source = 0)
         {
             Emit(SwEv.Blast, x, y, Rb, dmgCat == OrbCat ? 3 : 1);               // k 1 = 맞는 범위 그대로 그린다 · 3 = 궤도 포격 (화면이 섬광 · 팔각 범위를 따로 그린다)
             bool crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * dk * (crit ? CritX : 1)));
@@ -170,7 +171,7 @@ namespace SalvageRun.Orbit.Sim
                 var d = list[i]; if (d.dead) continue;
                 double dx = d.x - x, dy = d.y - y, rr = Rb + JR(d);
                 if (dx * dx + dy * dy > rr * rr) continue;
-                Hit(d, dmg, 0, true);
+                Hit(d, dmg, source, true);
             }
             if (crit) Emit(SwEv.Crit, x, y - Rb - 8);
         }
@@ -365,6 +366,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             bool oldPrimary = weakPrimary; weakPrimary = true;
+            if (Ship != 0 && Lv("z6_vertical") > 0 && r.t < r.verticalUntil) { double vertical = Ship == MissileShip ? LockR : HarpoonGrab; Emit(SwEv.Beam, r.ax, r.ay - vertical * 1.4, 0, 0, null, r.ax, r.ay + vertical * 1.4); }   // 임시값
             if (Ship == HarpoonShip) { Harpoon(); if (Lv("z1_cross") > 0 && r.aimStill >= 1) CrossAim(); r.aimStill = 0; weakPrimary = oldPrimary; return; }
             if (Ship == MissileShip) { MissileFire(); if (Lv("z1_cross") > 0 && r.aimStill >= 1) CrossAim(); r.aimStill = 0; weakPrimary = oldPrimary; return; }
             if (ClawR <= 0)
@@ -376,8 +378,9 @@ namespace SalvageRun.Orbit.Sim
                 {
                     if (d.dead) continue;
                     double dx = d.x - r.ax, dy = d.y - r.ay, dd = dx * dx + dy * dy, lim = pickRadius + JR(d);
-                    if (dd < lim * lim && dd < bd) { bd = dd; best = d; }
+                    if (P5VerticalHit(d, lim, dx, dy) && dd < bd) { bd = dd; best = d; }
                 }
+                if (Lv("z6_vertical") > 0 && r.t < r.verticalUntil) Emit(SwEv.Beam, r.ax, r.ay - pickRadius * 1.4, 0, 0, null, r.ax, r.ay + pickRadius * 1.4);   // 임시값
                 bool c1 = best != null && Rnd() < Crit;
                 if (best != null) { int damage = Math.Max(1, RoundP(Pow * (c1 ? CritX : 1) * (Lv("z1_lock") > 0 && r.aimStill >= 1 ? 3 : 1))); BeamResonate(best); Hit(best, damage, 0, true); BeamPierce(best, damage); OnHit(1); }
                 Emit(SwEv.Strike, r.ax, r.ay, pickRadius, best != null ? 1 : 0);
@@ -385,14 +388,14 @@ namespace SalvageRun.Orbit.Sim
                 if (c1) Emit(SwEv.Crit, r.ax, r.ay - 20);
                 if (Lv("z1_cross") > 0 && r.aimStill >= 1) CrossAim(); r.aimStill = 0; weakPrimary = oldPrimary; return;
             }
-            double R0 = ClawR; bool hit = false, crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * (crit ? CritX : 1) * (Lv("z1_lock") > 0 && r.aimStill >= 1 ? 3 : 1)));
+            double R0 = ClawR; if (Lv("z6_vertical") > 0 && r.t < r.verticalUntil) Emit(SwEv.Beam, r.ax, r.ay - R0 * 1.4, 0, 0, null, r.ax, r.ay + R0 * 1.4); bool hit = false, crit = Rnd() < Crit; int dmg = Math.Max(1, RoundP(Pow * (crit ? CritX : 1) * (Lv("z1_lock") > 0 && r.aimStill >= 1 ? 3 : 1)));
             var list = r.junk;
             for (int i = 0; i < list.Count; i++)
             {
                 var d = list[i];
                 if (d.dead) continue;
                 double dx = d.x - r.ax, dy = d.y - r.ay;
-                if (dx * dx + dy * dy > (R0 + JR(d)) * (R0 + JR(d))) continue;
+                if (!P5VerticalHit(d, R0 + JR(d), dx, dy)) continue;
                 hit = true; BeamResonate(d); Hit(d, dmg, 0, true); BeamPierce(d, dmg);
             }
             Emit(SwEv.Strike, r.ax, r.ay, R0, hit ? 1 : 0);
@@ -483,8 +486,8 @@ namespace SalvageRun.Orbit.Sim
             {
                 if (d.dead) continue;
                 double dx = d.x - r.ax, dy = d.y - r.ay, dd = Math.Sqrt(dx * dx + dy * dy), gr = HarpoonGrab + JR(d);
-                if (d.sig == GateSig) { if (GateReady && dd <= gr) { cur = d; break; } continue; }   // 🛰 깰 수 있는 관문이 근처면 먼저 들른다 (세지 않음) · 방어막 관문은 건너뛴다
-                if (dd > gr) continue;
+                if (d.sig == GateSig) { if (GateReady && P5VerticalHit(d, gr, dx, dy)) { cur = d; break; } continue; }   // 🛰 깰 수 있는 관문이 근처면 먼저 들른다 (세지 않음) · 방어막 관문은 건너뛴다
+                if (!P5VerticalHit(d, gr, dx, dy)) continue;
                 double sc = HarpoonScore(d, Math.Max(0, dd - JR(d)));               // 🎯 찾아가는 화살 — 조준점 근처에서 가깝고 · 비싸고 · 깎인 것
                 if (sc > bd) { bd = sc; cur = d; }
             }
@@ -537,10 +540,10 @@ namespace SalvageRun.Orbit.Sim
         public const double MissileGap = 0.25, MissileK = 0.8, MissileSpeed = 620;
         public double LockR => (140 + 10 * EffectLevel("c_rad")) * (1 + Part("rad"));
         public int MissileN => Lv("g_mis_n") + 1 + EffectLevel("c_rad") / 3 + (Ship == MissileShip ? FLv('a') + Lv("x_mis_load") : 0);   // 임시값
-        Junk LockOn(double x, double y, double rad)
+        Junk LockOn(double x, double y, double rad, bool aiming = false)
         {
             var c = new List<(double dd, Junk d)>();
-            foreach (var d in R.junk) { if (d.dead) continue; double ex = d.x - x, ey = d.y - y, dd = ex * ex + ey * ey; if (dd < rad * rad) c.Add((dd, d)); }
+            foreach (var d in R.junk) { if (d.dead) continue; double ex = d.x - x, ey = d.y - y, dd = ex * ex + ey * ey; if (aiming ? P5VerticalHit(d, rad, ex, ey) : dd < rad * rad) c.Add((dd, d)); }
             if (c.Count == 0) return null;
             c.Sort((a, b) => a.dd.CompareTo(b.dd));
             foreach (var q in c) if (q.d.sig == GateSig && GateReady && q.dd < 90 * 90) return q.d;   // 🛰 조준점 가까이 관문이 있으면 관문부터 (흩어져서 관문이 안 깨졌다)
@@ -552,7 +555,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; bool any = false; DbgMisCall++;
             for (int k = 0; k < MissileN; k++)
             {
-                var tg = LockOn(r.ax, r.ay, LockR); if (tg == null) break;
+                var tg = LockOn(r.ax, r.ay, LockR, true); if (tg == null) break;
                 DbgMisF++; r.missiles.Add(new Missile { x = ShipX, y = ShipY, vx = Rnd(-150, 150) + (k - MissileN / 2.0) * 80, vy = -260, tg = tg, life = 3, mul = awkPow * SteadyPower, smite = smiteShot, aimX = r.ax, aimY = r.ay });
                 any = true;
             }
@@ -589,16 +592,18 @@ namespace SalvageRun.Orbit.Sim
             var r = R; int oldCat = dmgCat; dmgCat = 2;
             for (int i = r.orbs.Count - 1; i >= 0; i--)
             {
-                var o = r.orbs[i];
+                var o = r.orbs[i]; double oldX = o.x, oldY = o.y;
                 if (!o.there)
                 {
                     double ddx = o.tx - o.x, ddy = o.ty - o.y, rem = Math.Sqrt(ddx * ddx + ddy * ddy), step = OrbSpeed * dt;
                     if (rem <= step) { o.x = o.tx; o.y = o.ty; o.there = true; } else { o.x += o.vx * dt; o.y += o.vy * dt; }
                 }
                 else o.t += dt;
+                P5OrbMove(o, oldX, oldY);
                 o.zap -= dt;
                 if (o.zap <= 0)
-                {   // ⚡ 가까운 잔해 몇 개에 번개
+                {
+                       // ⚡ 가까운 잔해 몇 개에 번개
                     o.zap = ZapEvery; double zr = ZapR;
                     var near = new List<(double dd, Junk d)>();
                     foreach (var d in r.junk) { if (d.dead) continue; double ex = d.x - o.x, ey = d.y - o.y, dd = ex * ex + ey * ey, lim = zr + JR(d); if (dd < lim * lim) near.Add((dd, d)); }
@@ -650,16 +655,17 @@ namespace SalvageRun.Orbit.Sim
             if (d.dead) return;
             if (src == 0 && dmgCat <= 0 && d.sig != GateSig && !d.mainHit) { d.mainHit = true; if (Lv("c_first") > 0) dmg *= 2; }   // 임시값
             int rawDmg = dmg;
-            if (!awakening && !sideAwakeDamage) dmg = SideDamage(dmg, dmgCat, Rnd());
+            if (!awakening && !sideAwakeDamage) dmg = SideDamage(dmg, dmgCat, p5SuckDamage ? 0.5 : Rnd());
             if (d.resonating && Lv("x_resonance") > 0) dmg = Math.Max(1, RoundP(dmg * 1.5));   // 임시값
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
-            if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);                        // 언 것은 두 배
+            if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);
+            dmg = P5HitDamage(d, dmg, rawDmg, src, spread, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY);                        // 언 것은 두 배
             if (d.att == Att.Ice && Lv("z2_ice") > 0 && src == 0) d.hp = Math.Min(d.hp, dmg);   // 임시값
             if (src == 0 && Lv("z1_slow") > 0 && R.aimStill >= 1 && d.sig != GateSig && (d.x - R.ax) * (d.x - R.ax) + (d.y - R.ay) * (d.y - R.ay) <= AimRadius * AimRadius) dmg = Math.Max(1, RoundP(dmg * 1.5));   // 임시값
             if (src == 0 && R != null && Ship >= 1 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
             if (d.sig == GateSig && !GateReady) return;   // 🛡 방어막
             if (src == 0 && dmgCat <= 0 && smiteShot) { dmg *= 5; Emit(SwEv.Crit, d.x, d.y - 24, 5); }   // 임시값 · 화면 「×5」
-            if (src == 0 && dmgCat <= 0 && (weakPrimary || !double.IsNaN(weakX)) && spread && d.sig == GateSig && WeakHit(d, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY)) { double mult = Lv(WeakIds[Frontier]) == 1 ? 2 : Lv(WeakIds[Frontier]) == 2 ? 2.5 : 3; dmg = Math.Max(1, RoundP(dmg * mult)); WeakPoint(out double wx, out double wy); Emit(SwEv.WeakHit, wx, wy, mult); }   // 임시값
+            if (src == 0 && dmgCat <= 0 && (weakPrimary || !double.IsNaN(weakX)) && spread && d.sig == GateSig && WeakHit(d, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY)) { double mult = Frontier == 5 ? 1 : Frontier == 7 ? 3 : Lv(WeakIds[Frontier]) == 1 ? 2 : Lv(WeakIds[Frontier]) == 2 ? 2.5 : 3; if (Frontier == 5) { bool alreadyOpen = R.t < R.shellUntil; R.shellUntil = R.t + 2; Emit(SwEv.P5Burst, d.x, d.y); if (!alreadyOpen) dmg *= 2; } else dmg = Math.Max(1, RoundP(dmg * mult)); WeakPoint(out double wx, out double wy); Emit(SwEv.WeakHit, wx, wy, Frontier == 5 ? 2 : mult); }   // 임시값
             if (d.sig == GateSig) { if (src != 0 && !(src == 1 && Lv("f_spot") > 0)) dmg = Math.Max(1, dmg / 3); dmg = GateDamage(d, dmg); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (src == 0 && Lv("f_spot") > 0) R.spotTarget = d;
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
@@ -669,13 +675,18 @@ namespace SalvageRun.Orbit.Sim
             TraitOnHit(d);                                                      // 🪐 광맥 소행성
             if (d.att == Att.Ice && d.hp <= d.max - 2)
             {
-                d.att = Att.None;
+                P5IceBreak(d, dmg); d.att = Att.None;
                 for (int i = 0; i < 4; i++) SpawnFree(Chip, d.x, d.y, Rnd(-90, 90), Rnd(-90, 90), 1.2);
                 Emit(SwEv.Shatter, d.x, d.y);
             }
-            if (spread && d.att == Att.Cable)
-                foreach (var l in new[] { d.link1, d.link2 }) if (l != null && !l.dead) Hit(l, Math.Max(1, rawDmg / 2), src, false);
-            if (d.hp <= 0) { Kill(d, src, 1); if (src == 0 && Ship >= 1) MainKill(); }   // ✨ 각성 충전
+            if (spread && d.att == Att.Cable && Lv("z4_link") == 0)
+            {
+                if (d.link1 != null && !d.link1.dead) Hit(d.link1, Math.Max(1, rawDmg / 2), src, false);
+                if (d.link2 != null && d.link2 != d.link1 && !d.link2.dead) Hit(d.link2, Math.Max(1, rawDmg / 2), src, false);
+            }
+            P5LinkedHit(d, rawDmg, src, spread);
+            if (d.hp <= 0 && p5SuckDamage && R.holding && (d.x - R.hx) * (d.x - R.hx) + (d.y - R.hy) * (d.y - R.hy) <= PullR * PullR) { d.dead = true; R.packed.Add(d); R.pullCaptured++; return; }
+            if (d.hp <= 0) { Kill(d, src, 1, src == 0 && dmgCat <= 0 && spread && (weakPrimary || !double.IsNaN(weakX))); if (src == 0 && Ship >= 1) MainKill(); }   // ✨ 각성 충전
         }
 
         void Drones(double dt)
@@ -711,6 +722,7 @@ namespace SalvageRun.Orbit.Sim
                     continue;
                 }
                 if (Lv("z2_net") > 0) foreach (var q in r.junk) if (!q.dead && q.k == Chip && r.t >= q.netNext && (q.x - dr.x) * (q.x - dr.x) + (q.y - dr.y) * (q.y - dr.y) < 2500) { q.netNext = r.t + 0.5; q.x = r.ax; q.y = r.ay; q.vx = q.vy = 0; Emit(SwEv.Beam, dr.x, dr.y, 0, 0, null, q.x, q.y); }   // 임시값
+                P5Herd(dt, dr);
                 dr.cd -= dt; if (dr.cd > 0) continue;
                 dr.cd = r.rushT > 0 ? cd * 0.35 : cd;
                 for (int p = 0; p < per; p++)
@@ -771,13 +783,14 @@ namespace SalvageRun.Orbit.Sim
         }
 
         bool blastW, redBlast, bhBlast, afterBlast; int shatterDepth, redGen;                                // redBlast = 폭발 탱크 · 기폭 장치 (휩쓸린 것 값 ×2)
-        void Kill(Junk d, int src, double mult)
+        void Kill(Junk d, int src, double mult, bool primary = false)
         {
             if (d.sig == GateSig) { if (!GateReady) { d.hp = d.max; return; } if (d.hp > 0) return; GateBroken(d); }
             if (!d.dead && d.hp > 0) Tally(d.hp, src);                          // 블랙홀 · 행성 특성처럼 체력을 안 깎고 없애는 것   // 🛡 방어막 — 폭발 · 얼음 파편은 Hit 를 안 거쳐서 여기서 막는다   // 🛰 관문은 빨려 들거나 휩쓸려 사라지지 않는다
             DbgKills++;
             if (d.dead) return;
             d.dead = true;
+            P5Kill(d, src, primary);
             if (Lv("f_chainload") > 0) R.next = 0;
             NovaEat(d);
             if (d.frz > 0 && Lv("w_frz") > 0 && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
@@ -801,7 +814,8 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("q_meteor") > 0 && r.meteors < 3 && r.weaponKills >= r.meteorAt) { r.meteorAt += 80; r.meteors++; Meteor(); }   // 무기로 부순 것만 센다 · 한 판 4번 (운석이 운석을 부르지 않게)
             // ★ 관광 명소 — 한 판에 연쇄 100
             mult *= TraitMult(d);                                               // 🪐 월면 금고 ×3 · 탐사차 ×5 · 혜성 ×4 · 대적점 안 ×2
-            double v = Types[d.k].val * ValMult * mult * vacMul;
+            double v = Types[d.k].val * ValMult * mult * vacMul * P5ComboValue();   // 임시값
+            if (Lv("z5_edge") > 0 && P5Edge(d)) v *= 1.5;   // 임시값
             if (Lv("z0_price") > 0 && d.k == (Frontier % 2 == 0 ? Sat : Vault)) v *= 2;   // 임시값
             if (Lv("z1_vault") > 0 && d.k == Vault) v *= Lv("z1_vault") == 1 ? 1.5 : Lv("z1_vault") == 2 ? 2 : 3;   // 임시값
             if (Lv("z3_ore") > 0 && d.att == Att.Rock) v *= 2;   // 임시값
@@ -853,7 +867,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             if (v <= 0) return;
-            v *= BotEarn * (1 + RecordBonus);
+            v *= BotEarn * (1 + RecordBonus) * AudienceMultiplier;
             double got = v;
             S.cash += got;
             if (src == 0) r.earnClaw += got; else if (src == 1) r.earnDrone += got; else r.earnBlast += got;

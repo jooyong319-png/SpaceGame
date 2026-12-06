@@ -33,7 +33,7 @@ static partial class Program
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 12; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.ShipOfNode(SweepSim.Nodes[i].id) <= 0) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + " " + SweepSim.Nodes[i].name); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" · ", ids)); } return; }
         if (args.Length > 0 && args[0] == "test") { Environment.ExitCode = Tests.RunAll(args.Length > 1 && int.TryParse(args[1], out int tn) ? tn : 12); return; }   // 🧪 헤드리스 테스트
-        if (args.Length > 0 && args[0] == "worth") { if (args.Length > 1 && args[1] == "p5") Worth.P5(); else Worth.Run(args.Length > 1 && int.TryParse(args[1], out int wn) && wn > 0 ? wn : 24); return; }
+        if (args.Length > 0 && args[0] == "worth") { if (args.Length > 1 && args[1] == "p5pull") Worth.P5Pull(); else if (args.Length > 1 && args[1] == "p5") Worth.P5(); else Worth.Run(args.Length > 1 && int.TryParse(args[1], out int wn) && wn > 0 ? wn : 24); return; }
         if (args.Length > 0 && args[0] == "ladder") { RunLadder(args.Length > 1 && int.TryParse(args[1], out int ln) ? ln : 3); return; }
         if (args.Length > 0 && args[0] == "measure")
         {
@@ -44,6 +44,7 @@ static partial class Program
                 var r = Run(seed, false, main);
                 Console.WriteLine($"MEASURE\t{main}\t{seed}\t{r.gameOvers}\t{r.won}\t{r.minutes:0.0}\t{string.Join(",", r.gateUsed)}\t{r.forkSummary}\t{r.finishes}\t{r.crosses}\tGATEALL={gateAll}");
                 Console.WriteLine($"CHOICES\t{main}\t{seed}\t행성별 열린 칸 수 {r.zoneCounts}\t판마다 산 ★ 칸 평균 {r.finishAverage:0.0}\t판마다 살 수 있었던 칸 평균 {r.canAverage:0.0}");
+                Console.WriteLine($"CHAIN_WAIT\t{main}\t{seed}\t{r.chainWait}");
             }
             return;
         }
@@ -52,7 +53,7 @@ static partial class Program
         foreach (var s in seeds) Run(s, verbose);
     }
 
-    public class Result { public bool won; public double minutes; public int gameOvers, frontier; public double tree, canAverage, finishAverage; public string zoneCounts = ""; public int[] gateUsed = new int[SweepSim.GateHp.Length]; public string forkSummary = "", finishes = "", crosses = ""; }
+    public class Result { public bool won; public double minutes; public int gameOvers, frontier; public double tree, canAverage, finishAverage; public string zoneCounts = "", chainWait = ""; public int[] gateUsed = new int[SweepSim.GateHp.Length]; public string forkSummary = "", finishes = "", crosses = ""; }
     public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || SweepSim.Retired(i)) continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
     internal static bool quiet;
     public static Result RunQuiet(int seed) { quiet = true; try { return Run(seed, false); } finally { quiet = false; } }
@@ -144,6 +145,8 @@ static partial class Program
         result.forkSummary = string.Join(";", choiceHistory);
         result.finishes = finishTimes.Count == 0 ? "없음" : string.Join(",", finishTimes);
         result.crosses = crossBought.Count == 0 ? "없음" : string.Join(",", crossBought);
+        var waiting = Enumerable.Range(0, SweepSim.NodeCount).Where(i => sim.HasChain(i) && !sim.OtherShipNode(i) && sim.CrossReady(i) && !sim.ForkLocked(i) && sim.S.lv[i] == 0 && !sim.ChainParentsBought(i)).Select(i => SweepSim.Nodes[i].id).ToArray();
+        result.chainWait = waiting.Length == 0 ? "없음" : string.Join(",", waiting);
         if (!quiet)
         {
             Console.WriteLine($"── 씨앗 {seed} ── GAME OVER {result.gameOvers} · 완주 {(result.won ? result.minutes.ToString("0.0") + "분" : "실패")}");

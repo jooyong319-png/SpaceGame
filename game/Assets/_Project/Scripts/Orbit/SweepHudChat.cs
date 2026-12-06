@@ -88,6 +88,7 @@ namespace SalvageRun.Orbit
                 chatQNext = now + (chatQ.Count > 0 ? chatQ.Peek().gap : 0.1f);
             }
             float target = 600 + 450 * sim.Frontier + 90 * sim.M.clone;   // 임시값: 시청자 = 행성 · 번호
+            target *= (float)sim.AudienceMultiplier;
             if (LastRun) target *= 2.2f;
             viewers = Mathf.Lerp(viewers, target, Time.unscaledDeltaTime * 0.6f) + Random.Range(-1.5f, 1.5f);
         }
