@@ -627,6 +627,7 @@ namespace SalvageRun.Orbit.Sim
             if (d.sig == GateSig) { if (src != 0 && !(src == 1 && Lv("f_spot") > 0)) dmg = Math.Max(1, dmg / 3); dmg = GateDamage(d, dmg); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             if (src == 0 && Lv("f_spot") > 0) R.spotTarget = d;
             if (d.sig != GateSig) R.dmgDone += Math.Min(dmg, Math.Max(0, d.hp));
+            else R.gateDmgDone += Math.Min(dmg, Math.Max(0, d.hp)); // 시험용 관문 피해 누적
             Tally(Math.Min(dmg, Math.Max(0, d.hp)), src);
             bool fresh = d.hp >= d.max; d.hp -= dmg; if (d.sig != GateSig && Lv("f_execute") > 0 && d.hp > 0 && d.hp * 5 <= d.max) { d.hp = 0; Emit(SwEv.Crit, d.x, d.y - 24, 6); } d.hit = 0.12; DbgHits++; if (fresh && d.hp <= 0) DbgOneShot++;   // 임시값
             TraitOnHit(d);                                                      // 🪐 광맥 소행성
@@ -693,6 +694,7 @@ namespace SalvageRun.Orbit.Sim
                 if (d.sig == GateSig && !GateReady) continue;                        // 🛡 방어막
                 int damage = awakening || sideAwakeDamage ? (Types[d.k].big ? 3 : BlastDmg) : SideDamage(Types[d.k].big ? 3 : BlastDmg, dmgCat, Rnd());
                 if (d.sig == GateSig) { damage = GateDamage(d, Math.Max(1, damage / 3)); GateHit(d); }   // 임시값
+                if (d.sig == GateSig) R.gateDmgDone += Math.Min(damage, Math.Max(0, d.hp)); // 시험용 관문 피해 누적
                 Tally(Math.Min(damage, Math.Max(0, d.hp)), 2); d.hp -= damage; d.hit = 0.15; if (d.hp <= 0) Kill(d, 2, 1);
             }
         }

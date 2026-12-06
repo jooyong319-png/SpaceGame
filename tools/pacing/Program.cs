@@ -33,6 +33,7 @@ static class Program
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 12; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.ShipOfNode(SweepSim.Nodes[i].id) <= 0) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + " " + SweepSim.Nodes[i].name); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" · ", ids)); } return; }
         if (args.Length > 0 && args[0] == "test") { Environment.ExitCode = Tests.RunAll(args.Length > 1 && int.TryParse(args[1], out int tn) ? tn : 12); return; }   // 🧪 헤드리스 테스트
+        if (args.Length > 0 && args[0] == "worth") { Worth.Run(args.Length > 1 && int.TryParse(args[1], out int wn) && wn > 0 ? wn : 24); return; }
         if (args.Length > 0 && args[0] == "measure")
         {
             quiet = true;
@@ -41,7 +42,7 @@ static class Program
             {
                 var r = Run(seed, false, main);
                 Console.WriteLine($"MEASURE\t{main}\t{seed}\t{r.gameOvers}\t{r.won}\t{r.minutes:0.0}\t{string.Join(",", r.gateUsed)}\t{r.forkSummary}\t{r.finishes}\t{r.crosses}\tGATEALL={gateAll}");
-                Console.WriteLine($"CHOICES\t{main}\t{seed}\t행성별 열린 칸 수 {r.zoneCounts}\t판마다 살 수 있었던 칸 평균 {r.canAverage:0.0}");
+                Console.WriteLine($"CHOICES\t{main}\t{seed}\t행성별 열린 칸 수 {r.zoneCounts}\t판마다 산 ★ 칸 평균 {r.finishAverage:0.0}\t판마다 살 수 있었던 칸 평균 {r.canAverage:0.0}");
             }
             return;
         }
@@ -50,12 +51,12 @@ static class Program
         foreach (var s in seeds) Run(s, verbose);
     }
 
-    public class Result { public bool won; public double minutes; public int gameOvers, frontier; public double tree, canAverage; public string zoneCounts = ""; public int[] gateUsed = new int[SweepSim.GateHp.Length]; public string forkSummary = "", finishes = "", crosses = ""; }
+    public class Result { public bool won; public double minutes; public int gameOvers, frontier; public double tree, canAverage, finishAverage; public string zoneCounts = ""; public int[] gateUsed = new int[SweepSim.GateHp.Length]; public string forkSummary = "", finishes = "", crosses = ""; }
     public static double TreePct(SweepSim sim) { double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_") || SweepSim.Retired(i)) continue; h += Math.Min(sim.S.lv[i], nd.max); m += nd.max; } return m > 0 ? h / m * 100 : 0; }
-    static bool quiet;
+    internal static bool quiet;
     public static Result RunQuiet(int seed) { quiet = true; try { return Run(seed, false); } finally { quiet = false; } }
 
-    static Result Run(int seed, bool verbose, int? selectedMain = null)
+    internal static Result Run(int seed, bool verbose, int? selectedMain = null, Action<SweepSim> opened = null)
     {
         var sim = new SweepSim(null, null, seed);
         int main = selectedMain ?? (int.TryParse(Environment.GetEnvironmentVariable("MAIN"), out int forced) ? forced : ((seed % 3) + 3) % 3);
@@ -65,7 +66,7 @@ static class Program
         double ax = 600, ay = 360, tx = 600, ty = 360, retarget = 0, shopClock = 0;
         var result = new Result();
         result.zoneCounts = string.Join(",", Enumerable.Range(0, SweepSim.ZoneName.Length).Select(z => Enumerable.Range(0, SweepSim.NodeCount).Count(i => !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.Zone[i] == z && !sim.OtherShipNode(i))));
-        int canSamples = 0, canTotal = 0;
+        int canSamples = 0, canTotal = 0, finishTotal = 0;
         var finishTimes = new List<string>();
         var crossBought = new List<string>();
         var choiceHistory = new List<string>();
@@ -86,6 +87,7 @@ static class Program
                 continue;
             }
             sim.SetOrbit(sim.MaxOrbit);
+            opened?.Invoke(sim);
             canTotal += Enumerable.Range(0, SweepSim.NodeCount).Count(i => sim.State(i) == NodeSt.Can);
             canSamples++;
             for (int loop = 0; loop < 60; loop++)
@@ -99,7 +101,9 @@ static class Program
                     if (sim.State(i) == NodeSt.Can && sim.TileCost(i) < cost) { best = i; cost = sim.TileCost(i); }
                 }
                 if (best < 0 || cost > sim.S.cash) break;
-                if (sim.Buy(best) && sim.CrossNeed(best).Length > 0) crossBought.Add($"#{sim.M.clone}:{SweepSim.Nodes[best].id}@{Min():0.0}분");
+                bool bought = sim.Buy(best);
+                if (bought && SweepSim.Nodes[best].name.StartsWith("★")) finishTotal++;
+                if (bought && sim.CrossNeed(best).Length > 0) crossBought.Add($"#{sim.M.clone}:{SweepSim.Nodes[best].id}@{Min():0.0}분");
                 if (SweepSim.Nodes[best].id.StartsWith("x_") || SweepSim.Nodes[best].id == "m_bh") if (SweepSim.Nodes[best].name.StartsWith("★")) finishTimes.Add($"#{sim.M.clone}:{SweepSim.Nodes[best].id}@{Min():0.0}분");
             }
             shopClock += ShopSec;
@@ -110,7 +114,7 @@ static class Program
             // 초반에는 드론·블랙홀로 모으고, 남은 출동이 셋 이하이면 관문을 집중 공략한다.
             double aimChance = Environment.GetEnvironmentVariable("GATEALL") == "1" ? 1 : sim.S.gateRuns <= 2 ? 1 : sim.S.gateRuns <= 3 ? .9 : .05;
             bool gateRun = sim.GateJunk != null && rng.NextDouble() < aimChance;
-            sim.ManualFire = true; sim.FireHeld = gateRun;
+            sim.ManualFire = true; sim.FireHeld = true;
             long ticks = 0;
             while (!r.over)
             {
@@ -131,7 +135,7 @@ static class Program
             }
             if (verbose && !quiet) Console.WriteLine($"#{sim.M.clone} {Min():0.0}분 · {sim.S.runs}출동 · {SweepSim.Orbits[SweepSim.OrbitOrder[sim.Frontier]].name} · 관문 기한 {sim.S.gateRuns}");
         }
-        result.won = sim.M.won; result.minutes = Min(); result.frontier = sim.Frontier; result.tree = TreePct(sim);
+        result.won = sim.M.won; result.minutes = Min(); result.frontier = sim.Frontier; result.tree = TreePct(sim); result.finishAverage = canSamples == 0 ? 0 : (double)finishTotal / canSamples;
         result.canAverage = canSamples == 0 ? 0 : (double)canTotal / canSamples;
         result.forkSummary = string.Join(";", choiceHistory);
         result.finishes = finishTimes.Count == 0 ? "없음" : string.Join(",", finishTimes);
@@ -156,7 +160,7 @@ static class Program
         }
     }
 
-    static void Densest(SweepSim sim, Random rng, ref double tx, ref double ty)
+    internal static void Densest(SweepSim sim, Random rng, ref double tx, ref double ty)
     {
         var list = sim.R.junk; if (list.Count == 0) return;
         double bs = -1;

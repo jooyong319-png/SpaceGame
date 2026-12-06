@@ -87,9 +87,29 @@ static class Tests
         Section("30. 관문 3판 대기 · 2판 기한 · 체력 이어짐", GateWaitFlow);
         Section("31. 트리 개편", TreeReform);
         Section("32. 행성별 새 칸 · ★ 값", PlanetCellsAndFinishCost);
+        Section("33. 칸 효과 측정", WorthCells);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;
+    }
+    static void WorthCells()
+    {
+        var kinds = new HashSet<string> { "숫자형", "판 길이", "맵", "관문 전용", "가게·경제", "손맛·연출" };
+        for (int i = 0; i < SweepSim.NodeCount; i++)
+        {
+            string id = SweepSim.Nodes[i].id;
+            if (SweepSim.Retired(i) || id.StartsWith("p_")) continue;
+            if (!kinds.Contains(Worth.Kind(id))) Fail("측정 종류 누락 " + id);
+        }
+        var earth = Worth.Earth();
+        var value = Worth.Measure(earth, Ix("c_pow"), 2);
+        Console.WriteLine("   c_pow income " + (value == null ? "null" : value.income.ToString("0.###")));
+        if (value == null || value.income <= 0) Fail("c_pow 1단계 수입 증가");
+        var gate = New(3333); gate.StartRun(); var target = gate.GateJunk;
+        if (target == null) Fail("측정용 관문 없음");
+        else { int hp = target.hp; gate.DebugHit(target, 1000000); if (gate.R.gateDmgDone != hp) Fail("관문 파괴 판 피해 누적"); }
+        for (int i = 0; i < SweepSim.NodeCount; i++)
+            if (SweepSim.Retired(i) && Worth.Measure(earth, i, 2) != null) Fail("은퇴 칸 측정 " + SweepSim.Nodes[i].id);
     }
     static void PlanetCellsAndFinishCost()
     {
