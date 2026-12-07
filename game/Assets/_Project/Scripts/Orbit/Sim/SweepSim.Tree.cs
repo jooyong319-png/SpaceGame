@@ -214,6 +214,13 @@ namespace SalvageRun.Orbit.Sim
             double c = 0; for (int l = S.lv[i]; l < PurchaseLevel(i); l++) c += CostAt(i, l);
             return c;
         }
+        // Read-only quote for a displayed purchase stage, including legacy partial progress.
+        public double StageCost(int i, int from, int to)
+        {
+            double cost = 0;
+            for (int level = Math.Max(from, S.lv[i]); level < to; level++) cost += CostAt(i, level);
+            return cost;
+        }
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
@@ -287,6 +294,7 @@ namespace SalvageRun.Orbit.Sim
             if (OtherShipNode(i)) return NodeSt.Hidden;                          // 🔫 다른 배의 전용 칸 — 안 보이고 못 산다 (산 단계는 그대로)
             if (!BranchOpen(n.branch)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
+            if (GradualSkill(i) && WideZoneForLevel(S.lv[i] + 1) > ZoneOpen) return NodeSt.Locked;
             if (!CrossReady(i)) return NodeSt.Locked;
             if (ForkLocked(i) || !FinishReady(i)) return NodeSt.Locked;
             if (PlanetStepNeed(i).Length > 0) return NodeSt.Locked;

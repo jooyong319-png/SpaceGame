@@ -61,7 +61,7 @@ static class Tests
         Section("5. 무한 궤도", Endless);
         Section("6. GAME OVER 만 거듭하기 · 다시 불러오기", () => GameOvers(Math.Max(3, n / 4)));
         Section("7. 무한 궤도 60층", DeepEndless);
-        Section("8. 가게 소모품", Consumables);
+        Section("8. 가게 제거·기존 소모품 호환", Consumables);
         Section("9. 수동 사격", () => Clicks(Math.Max(4, n / 2)));
         Section("10. 트리 자동 배치 — 겹침 금지", TreeLayout);
         Section("10b. Tree rules", TreeRules);
@@ -1419,13 +1419,18 @@ static class Tests
     {
         var sim = New(33); var rng = new Random(33);
         sim.S.cash = 1e9;
-        sim.BuyTile(Ix("e_shop"));
-        for (int k = 0; k < 400 && !sim.ShopOpen; k++) BuyCheapest(sim, 9);
-        if (!sim.ShopOpen) { sim.S.lv[Ix("e_shop")] = 1; }
+        sim.S.lv[Ix("e_shop")] = 1;
+        sim = new SweepSim(sim.S, sim.M, 33);
+        if (sim.ShopOpen || sim.S.lv[Ix("e_shop")] != 0 || !SweepSim.Retired(Ix("e_shop"))) Fail("가게 제거 또는 해금 환불 실패");
+        double refunded = sim.S.cash;
+        if (refunded <= 1e9) Fail("가게 해금 비용 미환불");
+        sim = new SweepSim(sim.S, sim.M, 33);
+        if (sim.S.cash != refunded) Fail("가게 해금 비용 중복 환불");
         double fuel0 = sim.FuelMax;
         // 진열을 소모품으로 채워 산다
         sim.S.shop.Clear(); for (int i = 0; i < 3; i++) sim.S.shop.Add(SweepSim.Cons0 + i); sim.S.shopSale = -1;
-        for (int i = 0; i < 3; i++) if (!sim.BuyPart(0)) Fail($"소모품 {i} 못 삼");
+        if (sim.BuyPart(0) || sim.RerollShop() || sim.BuyTile(Ix("e_shop"))) Fail("제거된 가게 접근 가능");
+        sim.S.nFuel = 10; sim.S.nDmg = 20; sim.S.nVal = 15; // Existing saves retain already purchased consumables.
         if (sim.S.nFuel != 10 || sim.S.nDmg != 20 || sim.S.nVal != 15) Fail($"소모품 쌓임: 연료 {sim.S.nFuel} 화력 {sim.S.nDmg} 값 {sim.S.nVal}");
         double dmgOff = sim.DmgMul, valOff = sim.ValMult;
         sim.StartRun();

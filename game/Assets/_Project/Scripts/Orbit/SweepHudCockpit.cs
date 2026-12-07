@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -122,8 +122,7 @@ namespace SalvageRun.Orbit
 
             // ⑤ ‹ 정비고로 — 화면 왼쪽 탭 (누르면 옆 방으로 슥)
             int canN = 0; for (int b = 0; b < 4; b++) canN += CanCount(b);
-            if (sim.ShopOpen) { if (NavTab(false, Loc.T("부품 가게"), canN > 0 ? Loc.T("<color=#f2c14e>정비 ") + canN + Loc.T("칸</color>") : "", SweepGame.Amber)) GoFlow(5); }   // 한 칸씩 — 정비고 ‹ 가게 ‹ 조종실 (09-25 사장님: 곧장 정비고로 가니 이상하다)
-            else if (NavTab(false, Loc.T("정비고로"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
+            if (NavTab(false, Loc.T("정비고로"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();

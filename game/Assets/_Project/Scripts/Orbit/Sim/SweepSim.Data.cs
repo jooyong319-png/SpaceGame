@@ -90,7 +90,7 @@ namespace SalvageRun.Orbit.Sim
             N("e_quest", "eco", Loc.T("의뢰 게시판"), Loc.T("출동마다 의뢰 카드 — 성공 시 판 수입 증가 · 단계마다 보상 +10%"), new[] { "e_val" }, 1, 250, 2.4, 4, 1, 4),
             N("e_tip", "eco", Loc.T("제보망"), Loc.T("블랙박스(특종) 나올 확률 +10% (단계마다)"), new[] { "e_att" }, 3, 1500, 1.8, 3, 2, 2),
             N("e_save", "eco", Loc.T("적금"), Loc.T("판 끝 이자 4% · 8% · 10%"), new[] { "e_val" }, 4, 2500, 1.9, 5, 2, 4), // 임시값
-            N("e_used", "eco", Loc.T("중고 거래"), Loc.T("정비고 · 부품 값 −10% · −20% · −30%"), new[] { "e_save" }, 4, 6000, 3.0, 3, 3, 3), // 임시값
+            N("e_used", "eco", Loc.T("중고 거래"), Loc.T("스킬 강화 비용 −10% · −20% · −30%"), new[] { "e_save" }, 4, 6000, 3.0, 3, 3, 3), // 임시값
             // 🪐 항로 (09-24 사장님 「청구서로 늘리는 방식 말고 정비고에서 통일」) — 옛 허가증. 값은 허가증 값 그대로
             N("p_moon", "route", Loc.T("달 항로"), Loc.T("달 궤도 해금 — 값 ×3 · 느린 궤도 · 금고 위성 많음"), new string[0], 1, 800, 1, 1, 0, 0),
             N("p_mars", "route", Loc.T("화성 항로"), Loc.T("화성 궤도 — 값 ×9 · 모래 폭풍 · 얼음 껍질 · 큰 잔해"), new[] { "p_moon" }, 1, 15000, 1, 1, 0, 0),
@@ -689,7 +689,7 @@ namespace SalvageRun.Orbit.Sim
         };
         System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == HarpoonShip ? HarpoonNode : Ship == MissileShip ? MissileNode : null;
         public string NodeName(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;
-        public string NodeDesc(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
+        public string NodeDesc(int i) => Nodes[i].id == "c_pow" ? Nodes[i].desc : ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc;
         public double ShipGateK => Ship == HarpoonShip ? 2.2 : Ship == MissileShip ? 0.4 : 1;   // 임시값   // 미사일은 날아가는 사이 흩어져 관문엔 덜 박힌다 · 전격 한 발 ≈ 빔 × 2 (번개 여럿 + 펑) · 미사일 한 발 = 빔 × MissileK         // 🛰 관문 체력은 배 무기가 한 방에 주는 만큼으로
 
         // ───────────────────────── 의뢰 (§4-4) — kind: 0 금고 1 연료통 2 조각 3 위성 4 연쇄 5 탱크 6 압축 7 큰 잔해 8 압류

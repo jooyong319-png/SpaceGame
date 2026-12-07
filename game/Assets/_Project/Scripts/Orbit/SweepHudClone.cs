@@ -6,8 +6,8 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         // 임시값: 폭발 0.7, 번쩍임 0.15, 잡음 1.4, 컬러바 2, 회수 2.5, 출근 2.2초.
-        const float CrashBoom = 1.75f, CrashFlash = 0.15f, CrashStatic = 1.4f;
-        const float CrashBars = 2f;
+        const float CrashBoom = 1.75f, CrashFlash = 0.15f, CrashStatic = .75f;
+        const float CrashBars = 1.4f;
         int castPhase = -1, castClone, castZone;
         float castAt;
         bool castAdvanced, castBoomed;
@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit
                 if (reduceMotion || Mathf.FloorToInt(t * 8) % 2 == 0) Frame(new Rect(1, 1, vw - 2, RefH - 2), SweepGame.Red, 1);
                 LowerThird(Loc.T("방송 사고"), Loc.T("관문 충돌"), false, t);
             }
-            else if (castPhase == 1) { GUI.color = new Color(1, 1, 1, SweepGame.FlashMul > 0 ? 1 : 0.25f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white; }
+            else if (castPhase == 1) { GUI.color = new Color(.88f, .93f, 1f, (reduceMotion || flashLv > 0 ? .08f : .30f) * (1 - Mathf.Clamp01(t / CrashFlash))); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white; }
             else if (castPhase == 2)
             {
                 Static(t);

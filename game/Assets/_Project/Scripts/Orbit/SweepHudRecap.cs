@@ -76,7 +76,7 @@ namespace SalvageRun.Orbit
             // 다음 번호에 남는 것
             float a3 = RecapIn(t, 0.3f); var b3 = new Rect(x, 330 - 8 * (1 - a3), w, 52); RecapBox(b3, a3);
             GUI.color = new Color(1, 1, 1, a3);
-            Lbl(new Rect(b3.x + 18, b3.y + 14, 200, 24), "<color=#f2c14e><b>" + Loc.T("다음 번호에 남는 것") + "</b></color>", label);
+            Lbl(new Rect(b3.x + 18, b3.y + 14, 200, 24), Fit("<color=#f2c14e><b>" + Loc.T("다음 번호에 남는 것") + "</b></color>", label.fontSize, 198, label, 11), label);
             int best = Mathf.Max(sim.M.bestZone, castZone);
             string bp = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(best, 0, SweepSim.OrbitOrder.Length - 1)]].name;
             float tx = b3.x + 218;

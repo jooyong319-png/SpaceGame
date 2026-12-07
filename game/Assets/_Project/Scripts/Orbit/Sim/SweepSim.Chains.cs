@@ -58,7 +58,6 @@ namespace SalvageRun.Orbit.Sim
             new PlanetChain(5, Loc.T("대군"), "z5_herd", 1, 0),
             new PlanetChain(5, Loc.T("정예"), "d_grade", 1, 1),
             new PlanetChain(5, Loc.T("거성"), "n_blast", 3, 0),
-            new PlanetChain(5, Loc.T("적립"), "e_shop", 4, 1),
             new PlanetChain(6, Loc.T("행성"), "z6_vertical z6_ice z6_weak", -1, -1),
             new PlanetChain(6, Loc.T("보조 무기"), "w_clus w_frz_u z6_grid ", -1, -1),
             new PlanetChain(6, Loc.T("교차"), "z6_charge", -1, -1),

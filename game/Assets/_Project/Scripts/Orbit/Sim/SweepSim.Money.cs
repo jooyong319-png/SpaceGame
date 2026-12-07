@@ -15,7 +15,7 @@ namespace SalvageRun.Orbit.Sim
         }
         // 🔩 부품 가게 — 진열 셋, 출동이 끝날 때마다 새로. 값은 지금 청구서에 맞춰 오른다
         public static double BotEarn = 1;
-        public bool ShopOpen => Lv("e_shop") > 0;
+        public bool ShopOpen => false; // Retired feature; legacy equipment remains compatible.
         // 🔩 가게 v2 (09-24 사장님 24번 「너무 비싸기만 하다 · 판마다 바뀌고 · 돈으로 바꾸고 · 가격 다양하게」)
         public double ShopBase => Math.Max(80, Math.Round((S.runAvg > 0 ? S.runAvg : 100) / 10) * 10);   // 💰 09-26 사장님 「전설이 너무 싸」 — 청구서가 아니라 한 판 벌이에 묶는다
         public const int Cons0 = 200;
@@ -79,6 +79,7 @@ namespace SalvageRun.Orbit.Sim
         public const int WideMax = 20;
         public const double WideStart = 0.5, WideStep = 0.175, MegaWide = 0.5;
         public static readonly int[] WideSteps = { 0, 1, 3, 6, 9 };   // 궤도 확장 칸 다섯(1~2 · 3~5 · 6~9 · 10~14 · 15~20 단계)이 열리는 행성 순위
+        public static int WideZoneForLevel(int level) => WideSteps[level <= 2 ? 0 : level <= 5 ? 1 : level <= 9 ? 2 : level <= 14 ? 3 : 4];
         public static double WidenAt(int lv) => WideStart + WideStep * Math.Max(0, Math.Min(WideMax, lv));
         public static int WideLvFor(double widen) => Math.Max(0, Math.Min(WideMax, (int)Math.Ceiling((widen - WideStart) / WideStep - 1e-9)));   // 옛 저장 — 그 폭 이상이 되는 가장 낮은 단계
         public double Widen => WidenAt(Lv("o_wide")) + (Lv("o_mega") > 0 ? MegaWide : 0);   // ◆ 광역 궤도 +0.5      // 🔴 정비소에서 산다 (사장님 09-23: "맵 크기도 여기서 늘리게")

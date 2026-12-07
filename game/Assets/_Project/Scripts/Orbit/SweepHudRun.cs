@@ -143,17 +143,17 @@ namespace SalvageRun.Orbit
             float k = 1 - Mathf.Clamp01(launchT / LaunchLen);                 // 0 → 1
             var ctr = new Vector2(vw / 2, 300);
             // 별 줄기 — 가운데서 바깥으로
-            for (int i = 0; i < 56; i++)
+            for (int i = 0; i < (reduceMotion ? 0 : 36); i++)
             {
                 float ang = i * 2.39996f, spd = 0.55f + (i * 37 % 11) * 0.06f;
                 var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
                 float r0 = 30 + k * spd * 760, r1 = r0 + 20 + k * 220 * spd;
-                Line(ctr + dir * r0, ctr + dir * r1, new Color(0.85f, 0.9f, 1f, 0.75f * (1 - k)), 1.6f + (i % 3) * 0.6f);
+                Line(ctr + dir * r0, ctr + dir * r1, new Color(.85f, .9f, 1f, (flashLv > 0 ? .16f : .42f) * Mathf.Sin(k * Mathf.PI)), 1f + (i % 3) * .3f);
             }
             // 조종실 선체가 커지며 날아간다 (처음 0.55초)
             if (hullTex != null && k < 0.55f)
             {
-                float a = 1 - k / 0.55f, sc = 1 + k * 3.2f;
+                float a = 1 - Mathf.SmoothStep(0, 1, k / .55f), sc = reduceMotion ? 1 : 1 + Mathf.SmoothStep(0, 1, k / .55f) * 1.6f;
                 var m = GUI.matrix;
                 GUIUtility.ScaleAroundPivot(new Vector2(sc, sc), new Vector2(ox + 480, 190));
                 GUI.color = new Color(1, 1, 1, a); GUI.DrawTexture(new Rect(ox, 0, 960, 600), hullTex); GUI.color = Color.white;
@@ -164,7 +164,7 @@ namespace SalvageRun.Orbit
             if (ta > 0)
             {
                 var o = SweepSim.Orbits[sim.S.orbit];
-                float dy = (1 - Mathf.Clamp01((k - 0.25f) / 0.25f)) * 14;
+                float dy = reduceMotion ? 0 : (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((k - .25f) / .25f))) * 10;
                 title.fontSize = 38;
                 for (int i = 0; i < 16; i++)
                 {   // 제목 뒤 옅은 띠 — 가운데 진하고 양끝 옅게 (궤도 잔해 위에서 글자가 묻혔다)
@@ -319,20 +319,6 @@ namespace SalvageRun.Orbit
                 GUI.DrawTexture(pb, texBar); GUI.color = ok ? new Color(0.44f, 0.81f, 0.59f) : SweepGame.Amber;
                 GUI.DrawTexture(new Rect(pb.x, pb.y, pb.width * Mathf.Clamp01((float)pr / Mathf.Max(1, c.Value.target)), pb.height), white); GUI.color = Color.white;
                 Lbl(new Rect(cr.x + 8, pb.y - 11, 52, 20), "<size=10><color=#c8d0dc>" + Mathf.Min(pr, c.Value.target) + " / " + c.Value.target + "</color></size>", label);
-            }
-            // 첫 5분 — 새 장난감마다 한 줄씩만 (§10)
-            string hint = null;
-            if (R.clean) hint = null; else
-            if (CoachBox()) hint = null; else
-            if (!sim.M.flags.Contains("hint_claw") && R.t < 12) hint = manualFire ? Loc.T("왼쪽 단추를 누르고 있으면 청소선이 발사 — 잔해 위를 조준") : Loc.T("궤도 위에 커서를 대면 청소선이 빔 발사 — 처음엔 한 점씩");
-            else if (sim.BombsOn && !sim.M.flags.Contains("hint_bomb") && R.t < 14) hint = Loc.T("블랙홀 해금 — 공격 시 가끔 자동으로 열려 잔해 흡수");
-            else if (sim.DronesOn && !sim.M.flags.Contains("hint_drone") && R.t < 8) hint = Loc.T("드론 자동 수집 — 한 번에 부서지는 잔해만");
-            else if (sim.S.orbit > 0 && !sim.M.flags.Contains("hint_p" + sim.S.orbit) && R.t < 8) hint = PlanetHint[sim.S.orbit];   // 새 행성 첫 판
-            if (hint != null)
-            {   // 궤도 · 포대 위에서도 읽히게 — 글자 폭만큼 어두운 띠 (09-26 밤 둘러보기)
-                float hw = center.CalcSize(new GUIContent(hint)).x + 28;
-                GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.72f); GUI.DrawTexture(new Rect(vw / 2 - hw / 2, RefH - 72, hw, 24), white); GUI.color = Color.white;
-                Lbl(new Rect(vw / 2 - 360, RefH - 70, 720, 20), hint, center);
             }
             if (game.timeScale > 1) Lbl(new Rect(vw - 120, RefH - 46, 106, 18), Loc.T("시험 속도 ×3"), cost);
         }

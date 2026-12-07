@@ -343,7 +343,7 @@ namespace SalvageRun.Orbit
         int panelK = -1, pendingBuy = -1;
         int forkCompare = -1;
         readonly Vector2[] forkScroll = new Vector2[2];
-        void OpenForkComparison(int fork) { forkCompare = fork; forkScroll[0] = forkScroll[1] = Vector2.zero; dragging = false; pendingBuy = -1; }
+        void OpenForkComparison(int fork) { forkCompare = fork; forkScroll[0] = forkScroll[1] = Vector2.zero; dragging = false; pendingBuy = -1; planetForkPurchase = -1; }
         readonly Dictionary<int, float> tileDenyT = new Dictionary<int, float>();
         readonly List<(Vector2 p, string s, Color c)> costLbls = new List<(Vector2, string, Color)>();
         GUIStyle pTitle, pBody, pRight;
@@ -451,7 +451,7 @@ namespace SalvageRun.Orbit
             return sb.Append(line).ToString();
         }
 
-        void Bay()
+        void LegacyBay()
         {
             EnsureGraph();
             var S = sim.S;
@@ -870,8 +870,8 @@ namespace SalvageRun.Orbit
         /// <summary>에디터 촬영 점검용 — 이 칸 첫 타일이 지난 프레임 정비고 화면 안에 있었나</summary>
         public void TestTreeFocus(Vector2 cell) { if (testK > 0) pan = testArea.center - testArea.position - new Vector2(9, 9) - Vector2.Scale(cell, new Vector2(testK, testK * TreeStep.y / TreeStep.x)); }
         public void TestTreeFocusId(string id) => FocusTreeId(id);
-        void FocusTreeId(string id) { int k = TileOf(id); if (k >= 0) TestTreeFocus(gtiles[k].cell); }
-        public bool TestTileSeen(string id) { int k = TileOf(id); if (k < 0 || testK <= 0) return false; var p = testArea.position + new Vector2(9, 9) + pan + Vector2.Scale(gtiles[k].cell, new Vector2(testK, testK * TreeStep.y / TreeStep.x)); return testArea.Contains(p); }
+        void FocusTreeId(string id) { int k = TileOf(id); if (k < 0) return; int i = gtiles[k].stat; EnsurePlanetMap(); var n = planetLayout.byStat[i]; foreach (var candidate in planetLayout.stages) if (candidate.stat == i && candidate.zone <= sim.ZoneOpen) { n = candidate; if (planetLayout.IsNext(sim, candidate)) break; } FocusPlanet(n.zone); if (n != null) { planetView.x = -n.position.x * planetView.zoom; planetView.y = -n.position.y * planetView.zoom; planetSelected = i; SavePlanetView(); } }
+        public bool TestTileSeen(string id) { int k = TileOf(id); return k >= 0 && planetNodeRects.TryGetValue(gtiles[k].stat, out var r) && planetArea.Overlaps(r); }
         public int TileOf(string id) { EnsureGraph(); int ni = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == ni && gtiles[k].j == 1) return k; return -1; }   // 에디터 촬영용 — 노드 첫 칸 번호
         void TileTip(int k, int[] st, Rect cr, Rect area)
         {
@@ -1086,7 +1086,7 @@ namespace SalvageRun.Orbit
                     for (int k = 1; k < gtiles.Count; k++)
                     {
                         int ni = gtiles[k].stat;
-                        if (sim.ForkOf(ni) == fork && sim.SideOf(ni) == side && SweepSim.Zone[ni] <= sim.ZoneOpen && GTileState(k) >= 2) items.Add(k);
+                        if (sim.ForkOf(ni) == fork && sim.SideOf(ni) == side && SweepSim.Zone[ni] <= sim.ZoneOpen && !sim.OtherShipNode(ni)) items.Add(k);
                     }
                     items.Sort((a, b) => { int z = SweepSim.Zone[gtiles[a].stat].CompareTo(SweepSim.Zone[gtiles[b].stat]); return z != 0 ? z : a.CompareTo(b); });
                     var body = new GUIStyle(label) { fontSize = 14, wordWrap = true };
@@ -1099,20 +1099,26 @@ namespace SalvageRun.Orbit
                         content.Append(sim.NodeDesc(ni)).Append("\n");
                         content.Append("<color=#9eafc5>").Append(sim.S.lv[ni] > 0 ? UiText("보유", "Owned") : UiText("구매 비용 ", "Cost ") + KNum.Fmt(sim.TileCost(ni))).Append("</color>\n\n");
                     }
-                    content.Append(UiText("이후 효과는 트리에서 앞 칸을 구매하면 공개됩니다.", "Further effects are revealed as you buy preceding skills."));
+                    content.Append(UiText("아직 발견하지 않은 행성의 스킬은 표시하지 않습니다.", "Skills on undiscovered destinations are not shown."));
                     string text = content.ToString(); float height = body.CalcHeight(new GUIContent(text), textW) + 12;
                     var view = new Rect(box.x + 16, box.y + 84, 398, 284);
                     forkScroll[side] = GUI.BeginScrollView(view, forkScroll[side], new Rect(0, 0, textW + 4, Mathf.Max(284, height)));
                     Lbl(new Rect(0, 0, textW, height), text, body);
                     GUI.EndScrollView();
-                    bool enabled = GUI.enabled; GUI.enabled = enabled && items.Count > 0;
-                    if (Bt(new Rect(box.x + 16, box.yMax - 56, 398, 40), UiText("이쪽 트리 보기", "View this branch"), bigBtn))
+                    int purchase = -1;
+                    foreach (int k in items) if (sim.State(gtiles[k].stat) == NodeSt.Can) { purchase = gtiles[k].stat; break; }
+                    bool confirming = planetForkPurchase >= 0;
+                    if (confirming && sim.SideOf(planetForkPurchase) == side && sim.State(planetForkPurchase) == NodeSt.Can) purchase = planetForkPurchase;
+                    bool enabled = GUI.enabled; GUI.enabled = enabled && (confirming ? purchase >= 0 : items.Count > 0);
+                    string action = confirming ? (purchase >= 0 ? UiText("선택 · 구매 ", "Choose & buy ") + KNum.Fmt(sim.TileCost(purchase)) : UiText("지금 구매 불가", "Unavailable")) : UiText("이쪽 트리 보기", "View this branch");
+                    if (Bt(new Rect(box.x + 16, box.yMax - 56, 398, 40), action, bigBtn))
                     {
-                        int k = items[0]; FocusTreeId(SweepSim.Nodes[gtiles[k].stat].id); panelK = k; forkCompare = -1;
+                        if (confirming) { PlanetPurchase(purchase, true); planetForkPurchase = -1; forkCompare = -1; }
+                        else { int k = items[0]; FocusTreeId(SweepSim.Nodes[gtiles[k].stat].id); panelK = k; forkCompare = -1; }
                     }
                     GUI.enabled = enabled;
                 }
-                Lbl(new Rect(left, 564, 880, 24), UiText("비교 화면에서는 구매되지 않습니다. 트리에서 효과와 가격을 확인해 구매하세요.", "This screen does not purchase skills. Review effects and prices in the tree before buying."), center);
+                Lbl(new Rect(left, 564, 880, 24), planetForkPurchase >= 0 ? UiText("선택·구매를 누르면 확정됩니다. 취소하려면 닫기 또는 Esc.", "Choose & buy commits the branch. Close or Esc cancels.") : UiText("트리 보기만으로는 구매되지 않습니다.", "Viewing a branch does not purchase it."), center);
             }
             finally { GUI.matrix = oldMatrix; }
         }
@@ -1130,7 +1136,7 @@ namespace SalvageRun.Orbit
         {
             switch (id)
             {
-                case "c_pow": return Loc.T("피해 ") + (1 + l);
+                case "c_pow": return Loc.T("피해 ") + "×" + SweepSim.PowerUpgradeAt(l).ToString("0.#");
                 case "c_rad": return l > 0 ? Loc.T("반지름 ") + (20 + 5 * l) : Loc.T("한 점");
                 case "c_spd": return Loc.T("화력 +") + 8 * l + "%";
                 case "c_spin": return l > 0 ? Loc.T("최대 공격 속도") + " +" + 30 * l + "%" : Loc.T("없음");
@@ -1173,7 +1179,7 @@ namespace SalvageRun.Orbit
                 case "v_volley": { double[] du = { 0, 0.5, 0.8, 1.1 }, gp = { 0, 0.16, 0.12, 0.09 }, fl = { 0, 0.5, 0.75, 1 }; int q = Mathf.Clamp(l, 0, 3); return q == 0 ? Loc.T("없음") : du[q].ToString("0.0") + Loc.T("초 · 초당 ") + Mathf.RoundToInt((float)(1 / gp[q])) + Loc.T("발"); }   // 게이지 배율은 설명에 — 값 줄이 길어 잘렸다
                 case "q_meteor": case "q_sling": case "q_rock": case "q_gold": case "q_lazy": return l > 0 ? Loc.T("켜짐") : Loc.T("꺼짐");
                 case "p_moon": case "p_mars": case "p_jup": case "p_sat": return l > 0 ? Loc.T("열림 — 항로 다이얼에서 선택") : Loc.T("잠김");
-                case "c_fuel": return "+" + Mathf.RoundToInt((float)(SweepSim.FuelTankPct * l * 100)) + "%";
+                case "c_fuel": return "+" + (l > 0 ? 5 * (l + sim.Frontier) : 0) + "%"; // Match FuelMax, including the discovered-planet bonus.
                 case "c_crit": return (5 * l) + "%";
                 case "c_double": return (10 * l) + "%";
                 case "c_magnet": return l > 0 ? Loc.T("반경 +") + (40 + 20 * l) : Loc.T("없음");
@@ -1203,7 +1209,7 @@ namespace SalvageRun.Orbit
                 case "e_quest": return "+" + (25 + 10 * l) + "%";
                 case "e_tip": return (25 + 10 * l) + "%";
                 case "e_save": return Loc.T("이자 ") + (2 * l) + "%";
-                case "e_used": return "-" + (5 * l) + "%";
+                case "e_used": return "-" + (10 * l) + "%";
             }
             return l.ToString();
         }

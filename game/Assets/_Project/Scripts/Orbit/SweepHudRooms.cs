@@ -14,8 +14,8 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 좌우로 밀리는 세 방
         int slideFrom = -1; float slideAt = -9;
         const float SlideLen = 0.45f;
-        static readonly int[] Rooms = { 3, 5, 2 };                            // 정비고 · 🏪 가게 · 조종실 (가게는 사야 생긴다)
-        float RoomX(int f) => f == 3 ? (sim.ShopOpen ? -2 : -1) : f == 5 ? -1 : 0;
+        static readonly int[] Rooms = { 3, 2 };
+        float RoomX(int f) => f == 3 ? -1 : 0;
         float ViewX
         {
             get
@@ -31,6 +31,7 @@ namespace SalvageRun.Orbit
 
         public void GoFlow(int to)
         {
+            if (to == 5) to = 3; // Legacy links/save state return to the skill map.
             lobby = false;
             if (to == flow) return;
             if (flow == 1 && (to == 2 || to == 5) && !reduceMotion) zoomOutT = ZoomLen;   // 🪟 11-10 결산 → 조종실 · 가게 — 창에서 물러나며
@@ -42,12 +43,13 @@ namespace SalvageRun.Orbit
         void NavKeys(Keyboard kb)
         {
             if (kb == null || !sim.R.over || sim.M.won || sim.S.dead || newsOpen) return;
-            if (kb.leftArrowKey.wasPressedThisFrame) { if (flow == 2) GoFlow(sim.ShopOpen ? 5 : 3); else if (flow == 5) GoFlow(3); }
-            if (kb.rightArrowKey.wasPressedThisFrame) { if (flow == 3) GoFlow(sim.ShopOpen ? 5 : 2); else if (flow == 5) GoFlow(2); }
+            if (kb.leftArrowKey.wasPressedThisFrame && flow == 2) GoFlow(3);
+            if (kb.rightArrowKey.wasPressedThisFrame && flow == 3) GoFlow(2);
         }
 
         void Strip()
         {
+            if (flow == 5) { flow = 3; slideFrom = -1; }
             var m0 = GUI.matrix; float v = ViewX;
             foreach (int f in Rooms)
             {
@@ -61,8 +63,7 @@ namespace SalvageRun.Orbit
                     GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
                     bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 10-07 모니터 테 안으로
                     // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
-                    if (sim.ShopOpen) { if (!OpeningOn && NavTab(true, Loc.T("부품 가게"), "", SweepGame.Amber)) GoFlow(5); }
-                    else if (!OpeningOn && NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
+                    if (!OpeningOn && NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
                 }
                 else if (f == 5)
                 {

@@ -84,7 +84,7 @@ namespace SalvageRun.Orbit
 
         void DlgStart(string id, bool force = false)
         {
-            if (!Scenes.ContainsKey(id)) return;
+            if (!force || !Scenes.ContainsKey(id)) return; // Tutorial conversations are no longer triggered during play.
             string f = "dlg:" + id;
             if (!force && sim.M.flags.Contains(f)) return;
             if (!sim.M.flags.Contains(f)) sim.M.flags.Add(f);

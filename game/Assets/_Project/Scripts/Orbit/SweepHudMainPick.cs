@@ -77,7 +77,7 @@ namespace SalvageRun.Orbit
                     float h = ((x * 73 + y * 151) % 17) / 17f, on = 0.1f + Mathf.Sqrt(dx * dx + dy * dy) * 1.3f + h * 0.18f;   // 가운데부터 · 조금씩 엇갈려
                     var cell = new Rect(x * cw, y * ch, cw + 1, ch + 1);
                     if (t < on) CastBox(cell, new Color(0.01f, 0.015f, 0.025f, 0.94f));
-                    else if (t < on + 0.09f) { CastBox(cell, new Color(0.55f, 0.85f, 1f, 0.18f)); Frame(cell, new Color(0.37f, 0.88f, 0.72f, 0.55f), 1); }
+                    else if (t < on + .22f) { float fade = 1 - (t - on) / .22f; CastBox(cell, new Color(.25f, .55f, .65f, (flashLv > 0 ? .02f : .08f) * fade)); }
                 }
             if (t > 0.6f) { float a = Mathf.Clamp01((t - 0.6f) / 0.3f) * Mathf.Clamp01((1.5f - t) / 0.3f); Lbl(new Rect(0, RefH * 0.08f, vw, 48), "<size=30><b><color=#ffdf95" + Mathf.RoundToInt(a * 255).ToString("X2") + ">" + Loc.T("청소부 #") + sim.M.clone + Loc.T(" · 첫 방송") + "</color></b></size>", center); }
         }
@@ -93,7 +93,7 @@ namespace SalvageRun.Orbit
                 string planet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(sim.M.bestZone, 0, SweepSim.OrbitOrder.Length - 1)]].name;
                 LowerThird(Loc.T("지난 방송 기록"), planet + Loc.T("까지 수익 +") + Mathf.RoundToInt((float)(sim.RecordBonus * 100)) + "%", true, t - 1.3f);
             }
-            if (t < (sim.RecordBonus > 0 ? 4.1f : 2.8f)) return;
+            if (t < (sim.RecordBonus > 0 ? 3.2f : 2.0f)) return;
             castPhase = -2; castPick = -1; flow = 2; bayOpen = false; bootAt = Time.unscaledTime;
         }
     }

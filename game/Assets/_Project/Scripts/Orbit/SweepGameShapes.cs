@@ -14,18 +14,35 @@ namespace SalvageRun.Orbit
         //    2) 윈도우 화살표 대신 작은 조준 커서 (점 + 얇은 고리) — 게임 조준경 안에 들어가 둘이 겹쳐 보이지 않게
         //    조종실 · 설정 창 · 다른 창으로 넘어갔을 때는 원래대로.
         static Texture2D runCursorTex;
-        bool runCursorOn;
+        static Texture2D mapCursorTex;
+        bool runCursorOn, mapCursorOn;
         void RunCursor()
         {
             bool want = sim != null && sim.R != null && !sim.R.over && hud != null && !hud.Blocking && !hud.settingsOpen && !hud.lobby && Application.isFocused;
+            bool map = !want && hud != null && hud.PlanetMapActive && Application.isFocused;
             var lockWant = want ? CursorLockMode.Confined : CursorLockMode.None;
             if (Cursor.lockState != lockWant) Cursor.lockState = lockWant;
-            if (want == runCursorOn) return;
-            runCursorOn = want;
+            if (want == runCursorOn && map == mapCursorOn) return;
+            runCursorOn = want; mapCursorOn = map;
             if (want) { if (runCursorTex == null) runCursorTex = MakeRunCursor(); Cursor.SetCursor(runCursorTex, new Vector2(16, 16), CursorMode.Auto); }
+            else if (map) { if (mapCursorTex == null) mapCursorTex = MakeMapCursor(); Cursor.SetCursor(mapCursorTex, new Vector2(3, 3), CursorMode.Auto); }
             else Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
         }
-        void OnDisable() { Cursor.lockState = CursorLockMode.None; Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto); runCursorOn = false; }
+        void OnDisable() { Cursor.lockState = CursorLockMode.None; Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto); runCursorOn = mapCursorOn = false; }
+        static Texture2D MakeMapCursor()
+        {
+            const int n = 32;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave };
+            var pixels = new Color32[n * n];
+            // Compact arrow, one-pixel dark edge, no halo. Coordinates here start at top-left.
+            bool Inside(int x, int y) => x >= 3 && y >= 3 && y <= 21 && x <= 3 + (y - 3) * .58f && (y <= 17 || x <= 7);
+            for (int y = 2; y <= 22; y++) for (int x = 2; x <= 15; x++)
+            {
+                bool inside = Inside(x, y), edge = Inside(x - 1, y) || Inside(x + 1, y) || Inside(x, y - 1) || Inside(x, y + 1);
+                if (inside || edge) pixels[(n - 1 - y) * n + x] = inside ? new Color32(225, 234, 244, 255) : new Color32(12, 20, 30, 255);
+            }
+            t.SetPixels32(pixels); t.Apply(); return t;
+        }
         static Texture2D MakeRunCursor()
         {   // 32×32 — 가운데 점(3px) · 반지름 6 고리 · 어두운 테두리로 어느 배경에서도 보이게
             const int N = 32; var t = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave };

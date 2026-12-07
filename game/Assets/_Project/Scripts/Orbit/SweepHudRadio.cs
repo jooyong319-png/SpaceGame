@@ -66,7 +66,6 @@ namespace SalvageRun.Orbit
         }
         void RadioBox()
         {
-            if (!sim.M.flags.Contains("g:yoon0") && sim.S.runs == 0 && flow == 2 && sim.R.over && !lobby) { sim.M.flags.Add("g:yoon0"); DlgStart("pro", true); }   // 첫 인사 — 대화 장면으로
             if (radioPending && flow == 2 && sim.R.over && !lobby && radioT <= 0) { radioPending = false; radioT = 7f; OrbitSfx.Play("tick", 0.6f, 0.02f, 0f); }
             if (radioT <= 0 || radioLine == null) return;
             if (flow != 2) { radioT = 0; return; }

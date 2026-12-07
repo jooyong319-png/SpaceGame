@@ -34,10 +34,10 @@ namespace SalvageRun.Orbit
             var M = sim.M;
             CastFill(new Color(0.01f, 0.012f, 0.02f));
             int n = M.history.Count;
-            float lh = 30, top = RefH * 0.62f - t * 58, cx = vw / 2;   // 화면 가운데 아래에서 바로 시작 (빈 화면 없이)
+            float lh = 34, top = RefH * .62f - Mathf.Max(0, t - .8f) * 30, cx = vw / 2;
             float y = top;
             var c = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontSize = 16 };
-            void Row(string s, float h = 30) { if (y > -40 && y < RefH + 40) Lbl(new Rect(0, y, vw, h), s, c); y += h; }
+            void Row(string s, float h = 34) { if (y > -40 && y < RefH + 40) Lbl(new Rect(24, y, vw - 48, h), Fit(s, 16, vw - 60, c, 11), c); y += h; }
             Row("<size=22><color=#f2c14e>" + Loc.T("출연") + "</color></size>", 48);
             for (int i = 0; i < n; i++)
             {

@@ -52,6 +52,8 @@ namespace SalvageRun.Orbit.Sim
             if (savedVersion < 40) MigrateTree40();
             for (int i = 0; i < NodeCount; i++) if (S.lv[i] > Nodes[i].max) S.lv[i] = Nodes[i].max;   // 예전 ∞ 칸 — 5단계로
             for (int pi = 1; pi < PlanetNode.Length; pi++) if ((S.planets & (1 << pi)) != 0 && S.lv[NodeIx[PlanetNode[pi]]] == 0) S.lv[NodeIx[PlanetNode[pi]]] = 1;
+            int removedShop = NodeIx["e_shop"];
+            if (S.lv[removedShop] > 0) { S.cash += CostAt(removedShop, 0); S.lv[removedShop] = 0; } // Refund once; do not erase equipped legacy parts.
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
             if (ShopOpen && (S.shop == null || S.shop.Count == 0)) RollShop();
             if (M.news.Count == 0) AddNews("first_run");
@@ -158,7 +160,7 @@ namespace SalvageRun.Orbit.Sim
         public bool Equip2(int w) { if (Lv("w_slot2") <= 0 || w >= 0 && (!WeaponOwned(w) || w == S.weapon) || R != null && !R.over) return false; S.weapon2 = w; return true; }
         public bool ContractsOn => false;                                       // 의뢰는 없앴다 (09-26 사장님 「의미 없다」) — e_quest 칸은 트리에서 뺀다
         public static bool Retired(int i) => RetiredIds.Contains(Nodes[i].id);
-        static readonly HashSet<string> RetiredIds = new HashSet<string> { "e_quest", "c_spd", "h_pow1", "h_pow2", "h_pow3", "i_claw", "m_claw", "k_claw", "m_crit", "h_luck", "h_fuel", "m_fuel", "h_gate2", "h_gate3", "h_gate4", "d_fact", "h_dr", "m_dcount", "k_drone", "i_drone", "m_drone", "s_speed", "i_bh", "k_bh", "h_chain", "h_val", "i_eco", "m_val", "k_eco", "i_route", "m_route", "k_route", "h_shop", "w_slot2", "q_lazy", "g_beam_r", "w_laser_e", "w_laser_x", "w_laser_be", "w_laser_bx", "w_chain_be", "w_chain_bx", "w_vac_e", "w_vac_x", "w_vac_be", "w_vac_bx", "w_mine_e", "w_mine_x", "w_mine_be", "w_mine_bx", "w_frz_be", "w_frz_bx", "w_clus_be", "w_clus_bx", "w_rail_e", "w_rail_x", "w_rail_be", "w_rail_bx", "w_orb_e", "w_orb_x", "w_orb_be", "w_orb_bx" };
+        static readonly HashSet<string> RetiredIds = new HashSet<string> { "e_shop", "e_quest", "c_spd", "h_pow1", "h_pow2", "h_pow3", "i_claw", "m_claw", "k_claw", "m_crit", "h_luck", "h_fuel", "m_fuel", "h_gate2", "h_gate3", "h_gate4", "d_fact", "h_dr", "m_dcount", "k_drone", "i_drone", "m_drone", "s_speed", "i_bh", "k_bh", "h_chain", "h_val", "i_eco", "m_val", "k_eco", "i_route", "m_route", "k_route", "h_shop", "w_slot2", "q_lazy", "g_beam_r", "w_laser_e", "w_laser_x", "w_laser_be", "w_laser_bx", "w_chain_be", "w_chain_bx", "w_vac_e", "w_vac_x", "w_vac_be", "w_vac_bx", "w_mine_e", "w_mine_x", "w_mine_be", "w_mine_bx", "w_frz_be", "w_frz_bx", "w_clus_be", "w_clus_bx", "w_rail_e", "w_rail_x", "w_rail_be", "w_rail_bx", "w_orb_e", "w_orb_x", "w_orb_be", "w_orb_bx" };
         static readonly Dictionary<string, int> OldMax40 = new Dictionary<string, int> { ["c_pow"] = 12, ["c_crit"] = 6, ["c_fuel"] = 10, ["d_n"] = 8, ["d_mag"] = 5, ["b_n"] = 4, ["b_br"] = 6, ["e_val"] = 10, ["c_rad"] = 8, ["c_double"] = 5, ["d_spd"] = 6, ["d_reach"] = 5, ["c_find"] = 5, ["b_pr"] = 6, ["b_cap"] = 6, ["b_pf"] = 5, ["b_chain"] = 8, ["b_pack"] = 5, ["e_vault"] = 6, ["e_att"] = 5, ["e_save"] = 5, ["n_rate"] = 4, ["n_feed"] = 4, ["n_blast"] = 4 };   // 임시값
         int EffectLevel(string id) => OldMax40.TryGetValue(id, out int oldMax) ? (int)Math.Ceiling(Lv(id) * (double)oldMax / Nodes[NodeIx[id]].max) : Lv(id);   // 임시값
         void MigrateTree40()
@@ -190,7 +192,9 @@ namespace SalvageRun.Orbit.Sim
         static readonly double[][] MarketSteps = { new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.15, 1.30, 1.50 } };   // 임시값
         public double OutputK { get { double k = 1; for (int z = 0; z < OutputIds.Length; z++) k *= OutputSteps[z][Lv(OutputIds[z])]; return k; } }
         public double MarketK { get { double k = 1; for (int z = 0; z < MarketIds.Length; z++) k *= MarketSteps[z][Lv(MarketIds[z])]; return k; } }
-        public double DmgMul => (new[] { 1.0, 1.3, 1.6, 2.0 })[Lv("c_pow")] * wMul * RawDmgMul * OutputK * (R != null ? 1 + R.consDmg / 100.0 : 1);   // 임시값
+        static readonly double[] PowerUpgradeSteps = { 1.0, 1.3, 1.6, 2.0 };
+        public static double PowerUpgradeAt(int level) => PowerUpgradeSteps[Math.Max(0, Math.Min(PowerUpgradeSteps.Length - 1, level))];
+        public double DmgMul => PowerUpgradeAt(Lv("c_pow")) * wMul * RawDmgMul * OutputK * (R != null ? 1 + R.consDmg / 100.0 : 1);   // 임시값
         double wMul = 1;
         double RawDmgMul => 1 + 0.08 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)

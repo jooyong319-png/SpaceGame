@@ -19,11 +19,11 @@ namespace SalvageRun.Orbit
             float x = ox + 28 + dx, y = y0;   // 자막 한 줄(494) 위
             CastBox(new Rect(x, y, 115, 23), c);
             var ink = new GUIStyle(label) { normal = { textColor = gold ? Color.black : Color.white }, fontSize = 12 };
-            Lbl(new Rect(x + 7, y + 2, 108, 20), kicker, ink);
+            Lbl(new Rect(x + 7, y + 2, 108, 20), Fit(kicker, 12, 104, ink, 9), ink);
             CastBox(new Rect(x, y + 27, 440, 46), new Color(.035f, .045f, .07f, .96f));
             CastBox(new Rect(x, y + 27, 3, 46), c);
             var st = new GUIStyle(big) { fontSize = 23, fontStyle = FontStyle.Bold };
-            Lbl(new Rect(x + 14, y + 34, 420, 35), text, st);
+            Lbl(new Rect(x + 14, y + 34, 412, 35), Fit(text, 23, 408, st, 13), st);
         }
 
         void Subtitle(string who, string line)
@@ -68,18 +68,19 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw / 2 - 195, 183, 390, 116);
             for (int i = 0; i < 7; i++) CastBox(new Rect(r.x + i * r.width / 7, r.y, r.width / 7 + .5f, r.height), CastBars[i]);
             var st = new GUIStyle(big) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
-            Lbl(new Rect(vw / 2 - 370, 319, 740, 36), text, st);
-            Lbl(new Rect(vw / 2 - 400, 361, 800, 25), sub, center);
+            Lbl(new Rect(vw / 2 - 370, 319, 740, 36), Fit(text, 22, 728, st, 14), st);
+            Lbl(new Rect(vw / 2 - 400, 361, 800, 25), Fit(sub, 14, 788, center, 11), center);
         }
 
         void Static(float t)
         {
-            int seed = Mathf.FloorToInt(t * 16) * 7919;
+            if (reduceMotion || flashLv > 0) { CastFill(new Color(.025f, .035f, .05f)); Frame(new Rect(8, 8, vw - 16, RefH - 16), new Color(.18f, .23f, .29f), 1); return; }
+            int seed = Mathf.FloorToInt(t * 8) * 7919;
             for (int y = 0; y < 36; y++)
                 for (int x = 0; x < 64; x++)
                 {
                     uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1274126177); h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16;
-                    float c = .08f + (h & 255) / 255f * .62f;
+                    float c = .04f + (h & 255) / 255f * .24f;
                     CastBox(new Rect(x * vw / 64, y * RefH / 36, vw / 64 + 1, RefH / 36 + 1), new Color(c, c, c));
                 }
             for (int y = 0; y < RefH; y += 8) CastBox(new Rect(0, y, vw, 2), new Color(0, 0, 0, .35f));
