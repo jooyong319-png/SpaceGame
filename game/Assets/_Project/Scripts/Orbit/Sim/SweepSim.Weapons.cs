@@ -426,7 +426,7 @@ namespace SalvageRun.Orbit.Sim
                 double dx = d.x - from.x, dy = d.y - from.y, dist = dx * dx + dy * dy;
                 if (dist < best) { best = dist; next = d; }
             }
-            if (next != null) Hit(next, damage, 0, false);
+            if (next != null) Hit(next, Math.Max(1, RoundP(damage * 0.3)), 0, false);   // 임시값
         }
         void BeamResonate(Junk d)
         {
@@ -661,10 +661,10 @@ namespace SalvageRun.Orbit.Sim
             bool primary = src == 0 && dmgCat <= 0 && spread && (weakPrimary || !double.IsNaN(weakX));
             if (primary && weakPrimary) p53MainHits.Add(d);
             dmg = P53Damage(d, dmg, primary, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY);
-            if (src == 0 && dmgCat <= 0 && d.sig != GateSig && !d.mainHit) { d.mainHit = true; if (Lv("c_first") > 0) dmg *= 2; }   // 임시값
+            if (src == 0 && dmgCat <= 0 && d.sig != GateSig && !d.mainHit) { d.mainHit = true; if (Lv("c_first") > 0) dmg = Math.Max(1, RoundP(dmg * 1.3)); }   // 임시값
             int rawDmg = dmg;
             if (!awakening && !sideAwakeDamage) dmg = SideDamage(dmg, dmgCat, p5SuckDamage ? 0.5 : Rnd());
-            if (d.resonating && Lv("x_resonance") > 0) dmg = Math.Max(1, RoundP(dmg * 1.5));   // 임시값
+            if (d.resonating && Lv("x_resonance") > 0) dmg = Math.Max(1, RoundP(dmg * 1.25));   // 임시값
             if (d.att == Att.Armor && src == 0 && !pierce) dmg = Math.Min(dmg, 1);
             if (d.frz > 0) dmg = (int)Math.Round(dmg * FrzMul);
             dmg = P5HitDamage(d, dmg, rawDmg, src, spread, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY);                        // 언 것은 두 배
@@ -673,7 +673,7 @@ namespace SalvageRun.Orbit.Sim
             if (src == 0 && R != null && Ship >= 1 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
             if (d.sig == GateSig && !GateReady) return;   // 🛡 방어막
             if (src == 0 && dmgCat <= 0 && smiteShot) { dmg *= 5; Emit(SwEv.Crit, d.x, d.y - 24, 5); }   // 임시값 · 화면 「×5」
-            if (src == 0 && dmgCat <= 0 && (weakPrimary || !double.IsNaN(weakX)) && spread && d.sig == GateSig && Frontier != 10 && WeakHit(d, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY)) { double mult = Frontier == 5 ? 1 : Frontier == 7 ? 3 : Lv(WeakIds[Frontier]) == 1 ? 2 : Lv(WeakIds[Frontier]) == 2 ? 2.5 : 3; if (Frontier == 5) { bool alreadyOpen = R.t < R.shellUntil; R.shellUntil = R.t + 2; Emit(SwEv.P5Burst, d.x, d.y); if (!alreadyOpen) dmg *= 2; } else dmg = Math.Max(1, RoundP(dmg * mult)); WeakPoint(out double wx, out double wy); Emit(SwEv.WeakHit, wx, wy, Frontier == 5 ? 2 : mult); }   // 임시값
+            if (src == 0 && dmgCat <= 0 && (weakPrimary || !double.IsNaN(weakX)) && spread && d.sig == GateSig && Frontier != 10 && WeakHit(d, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY)) { double mult = Frontier == 5 ? 1 : Frontier == 7 ? 3 : WeakDamageK; if (Frontier == 5) { bool alreadyOpen = R.t < R.shellUntil; R.shellUntil = R.t + 2; Emit(SwEv.P5Burst, d.x, d.y); if (!alreadyOpen) dmg *= 2; } else dmg = Math.Max(1, RoundP(dmg * mult)); WeakPoint(out double wx, out double wy); Emit(SwEv.WeakHit, wx, wy, Frontier == 5 ? 2 : mult); }   // 임시값
             if (d.sig == GateSig) { if (src != 0 && !(src == 1 && Lv("f_spot") > 0)) dmg = Math.Max(1, dmg / 3); dmg = GateDamage(d, dmg); GateHit(d); }   // 🛰 연쇄 · 드론 · 폭발은 조금만
             dmg = P53GateExtra(d, dmg, primary, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY);
             if (src == 0 && Lv("f_spot") > 0) R.spotTarget = d;

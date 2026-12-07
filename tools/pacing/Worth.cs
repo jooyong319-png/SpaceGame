@@ -41,7 +41,7 @@ static class Worth
         if (LengthIds.Contains(id)) return "판 길이";
         if (MapIds.Contains(id)) return "맵";
         if (GateIds.Contains(id)) return "관문 전용";
-        if (EconomyIds.Contains(id)) return "가게·경제";
+        if (EconomyIds.Contains(id) || id.EndsWith("_market")) return "가게·경제";
         if (FeelIds.Contains(id) || id.StartsWith("w_") && (id.EndsWith("_a") || id.EndsWith("_b"))) return "손맛·연출";
         return "숫자형";
     }

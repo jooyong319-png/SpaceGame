@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     {
         // ───────────────────────── 🛰 행성 관문 (09-26 사장님 「엄청 안 부서지는 무언가를 두고 그걸 레벨 디자인으로」 · 시안 HTSncyfVCbLX9kZiSBaGwo)
         public static readonly string[] GateNames = { Loc.T("폐우주정거장"), Loc.T("달 착륙선 잔해"), Loc.T("궤도 엘리베이터"), Loc.T("소행성 채굴기"), Loc.T("두 동강 난 화물선"), Loc.T("얼음 요새"), Loc.T("탐사 모선"), Loc.T("폭풍 관측소"), Loc.T("명왕성 탐사선"), Loc.T("혜성 채굴 기지"), Loc.T("보이저 탐사선"), Loc.T("성간 관문") };   // 항로 순위 0~7 (카이퍼는 끝)
-        public static readonly double[] GateHp = { 173.4, 629.6, 1467, 2135, 2189, 1.464E+04, 2.656E+04, 3.704E+04, 1.097E+05, 3.313E+05, 3.46E+05, 3.649E+05 };   // 임시값
+        public static readonly double[] GateHp = { 120, 506, 1275, 2088, 5725, 23000, 74510, 170000, 250000, 1000000, 2200000, 7000000 };   // 씨앗 3 대기뒤 화력 × 행성별 K · 임시값
         public const int GateSig = 100;                                          // 관문 잔해 표시 (Junk.sig)
         public bool DebugGateProbe;   // pacing 전용: 실제 최대 체력으로 과잉 피해 제외, 공격 뒤 체력 복구
         public enum WeakRule { Always, Sequence, Periodic, Storm }
@@ -25,7 +25,11 @@ namespace SalvageRun.Orbit.Sim
         public int GateLines { get { if (S.gateLines <= 0 || S.gateLinesV != 4) { S.gateLinesV = 4; S.gateLines = (int)Math.Max(1, Math.Min(30, Math.Ceiling(GateMax / Math.Max(1e-9, GateShotDmg * 3)))); } return S.gateLines = Math.Max(1, Math.Min(30, S.gateLines)); } }   // 초반 한 줄 = 주포 세 방 · 최대 30줄, 이후 줄당 체력 증가 · 임시값
         public Junk GateJunk { get { if (R == null) return null; foreach (var d in R.junk) if (d.sig == GateSig && !d.dead) return d; return null; } }
         static readonly string[] WeakIds = { "z0_weak", "z1_weak", "z2_weak", "z3_weak", null, "z5_weak", "z6_weak", "z7_weak", null, "z9_weak", "z10_weak", "z11_weak" };
+        static readonly double[] EarthWeakK = { 1, 1.35, 1.5, 1.65 };   // 임시값
+        static readonly double[] MoonWeakK = { 1, 1.3, 1.5, 1.65 };   // 임시값
+        static readonly double[] LaterWeakK = { 1, 2, 2.5, 3 };   // 임시값
         public bool WeakVisible => R != null && GateJunk != null && Frontier < WeakIds.Length && WeakIds[Frontier] != null && Lv(WeakIds[Frontier]) > 0;
+        public double WeakDamageK => Frontier == 0 ? EarthWeakK[Lv("z0_weak")] : Frontier == 1 ? MoonWeakK[Lv("z1_weak")] : Frontier == 2 ? EarthWeakK[Lv("z2_weak")] : LaterWeakK[Lv(WeakIds[Frontier])];   // 임시값
         public double WeakMarkRadius => GateJunk == null ? 0 : JR(GateJunk) * 0.35;   // 임시값
         public bool WeakOpen => WeakVisible && (Frontier != 3 || R.t % 6 < 2) && (Frontier != 5 || R.t % 4 < 2) && (Frontier != 6 || R.t % 5 < 1.5) && (Frontier != 7 || GustOn) && (Frontier != 9 || R.t % 6 < 2) && (Frontier != 10 || R.t % 4 < 2) && (Frontier != 11 || R.t % 6 < 1.5);   // 임시값   // 임시값
         public void WeakPoint(out double x, out double y)
@@ -65,7 +69,7 @@ namespace SalvageRun.Orbit.Sim
         public void DebugRelease() { if (R != null && R.holding) Release(); }                 // 시험용 — 블랙홀 바로 터뜨리기
         public void DebugFireW(int w, double ax, double ay) { Emit(SwEv.Proc, ax, ay - 26, w, 0); FireAt(w, ax, ay); }                // 시험용 — 보조 무기 한 번 (11-27 궤도 포격 · 화면 검사)   // 시험용 — 조준점에 주 무기 한 발 (c64a2d03 작살선)
         public bool DebugBreakGate() { var g = GateJunk; if (g == null) return false; g.hp = 0; Kill(g, 0, 1); return true; }   // 시험용
-        public int GateDamage(Junk d, int damage) => Math.Max(1, RoundP(damage * (1 + 0.1333333333 * Lv("h_gate1")) * (Lv("f_execute") > 0 && d.hp * 5 <= d.max ? 3 : 1)));   // 임시값
+        public int GateDamage(Junk d, int damage) => Math.Max(1, RoundP(damage * (1 + 0.08 * Lv("h_gate1")) * (Lv("f_execute") > 0 && d.hp * 5 <= d.max ? 3 : 1)));   // 임시값
         void GateHit(Junk d)
         {   // 칠 때마다 가끔 비싼 파편이 떨어진다 — 관문을 치는 판도 손해만은 아니게
             Emit(SwEv.GateFx, d.x, d.y, 0, 1);                                     // ✨ 11-27 V3 풀린 관문 맞음 (화면이 간격을 둔다)

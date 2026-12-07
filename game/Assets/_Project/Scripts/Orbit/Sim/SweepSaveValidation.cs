@@ -20,7 +20,8 @@ namespace SalvageRun.Orbit.Sim
             if (state.version == 41 && state.lv.Length != 221) throw new FormatException("Invalid version 41 upgrade count");   // 임시값
             if (state.version == 42 && state.lv.Length != 247) throw new FormatException("Invalid version 42 upgrade count");   // 임시값
             if (state.version == 43 && state.lv.Length != 272) throw new FormatException("Invalid version 43 upgrade count");   // 임시값
-            if (state.version >= 44 && state.lv.Length != SweepSim.NodeCount) throw new FormatException("Invalid current upgrade count");
+            if (state.version == 44 && state.lv.Length != 273) throw new FormatException("Invalid version 44 upgrade count");   // 임시값
+            if (state.version >= 45 && state.lv.Length != SweepSim.NodeCount) throw new FormatException("Invalid current upgrade count");
             if (!Nonnegative(state.gateShellUsed) || !Nonnegative(state.gateCutUsed)) throw new FormatException("Invalid gate extra damage");
             if (!Nonnegative(state.savedShellBudget)) throw new FormatException("Invalid saved shell budget");
             if (state.gateNailHits < 0 || state.gateNailHits > 9 || state.gateNailUses < 0 || state.gateNailUses > 3) throw new FormatException("Invalid gate nail progress");   // 임시값

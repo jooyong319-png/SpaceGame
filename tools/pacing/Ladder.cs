@@ -18,6 +18,9 @@ static partial class Program
         }
 
         internal readonly Row[] rows = Enumerable.Range(0, 12).Select(_ => new Row()).ToArray();
+        internal bool explain;
+        internal readonly StringBuilder explanation = new StringBuilder("zone\tid\tlevel\twith\twithout\tratio\n");
+        internal readonly StringBuilder gateRuns = new StringBuilder("clone\tzone\tgate_hp\tdamage\tremaining\n");
         double before;
         int arrivalClone, waitBefore;
         int[] beforeLevels;
@@ -43,6 +46,18 @@ static partial class Program
             {
                 row.ready = Probe(sim, z);
                 PurchasePct(sim, z, out row.levelPct, out row.valuePct, out row.boxTotal);
+                if (explain && new[] { 0, 1, 2, 3, 5, 7, 8, 9, 11 }.Contains(z))
+                {
+                    double powerWith = Probe(sim, z, 1);
+                    for (int i = 0; i < SweepSim.NodeCount; i++)
+                    {
+                        if (SweepSim.Zone[i] != z || sim.S.lv[i] <= 0 || SweepSim.Retired(i) || SweepSim.Nodes[i].id.StartsWith("p_")) continue;
+                        int level = sim.S.lv[i]; sim.S.lv[i] = 0;
+                        double without = Probe(sim, z, 1);
+                        sim.S.lv[i] = level;
+                        explanation.Append(z).Append('\t').Append(SweepSim.Nodes[i].id).Append('\t').Append(level).Append('\t').Append(Num(powerWith)).Append('\t').Append(Num(without)).Append('\t').Append(without > 0 ? Num(powerWith / without, "0.000") : "-").AppendLine();
+                    }
+                }
             }
         }
 
@@ -58,7 +73,7 @@ static partial class Program
             row.income += runIncome;
             power.Append(SweepSim.ZoneName[z]).Append('\t').Append(row.runs).Append('\t').Append(Num(shopMinutes)).Append('\t').Append(Num(shopPower)).Append('\t').Append(boughtCount).Append('\t').Append(boughtKey).Append('\t').Append(runIncome > 0 ? Num(shopSpent / runIncome, "0.000") : "-").Append('	').Append(Num(runIncome)).Append('	').Append(Num(SweepSim.PlanetRunIncome[z])).AppendLine();
             if (!hadGate && !run.clean) { if (row.runs == 1 && sim.M.clone == arrivalClone && waitBefore > 0) row.firstIncome = runIncome; row.waitRuns++; row.waitShoot += run.t; row.waitIncome += runIncome; }
-            if (hadGate) { currentBossRuns++; row.bossRuns++; row.bossDamage += run.gateDmgDone; }
+            if (hadGate) { currentBossRuns++; row.bossRuns++; row.bossDamage += run.gateDmgDone; gateRuns.Append(sim.M.clone).Append('\t').Append(z).Append('\t').Append(Num(SweepSim.GateHp[z])).Append('\t').Append(Num(run.gateDmgDone)).Append('\t').Append(Num(sim.S.gateFrac * sim.S.gateMax)).AppendLine(); }
             if (sim.Frontier > z || sim.M.won) { row.winningBossRuns = currentBossRuns; currentBossRuns = 0; }
             if (z == rows.Length - 1 && sim.M.won) PurchasePct(sim, z, out row.levelPct, out row.valuePct, out row.boxTotal);
         }
@@ -69,11 +84,10 @@ static partial class Program
             if (z >= 0 && z < rows.Length)
             {
                 var bought = Enumerable.Range(0, SweepSim.NodeCount).Where(i => beforeLevels != null && sim.S.lv[i] > beforeLevels[i]).ToArray();
-                boughtKey = string.Join(",", bought.Where(i => SweepSim.BigNodes.Contains(SweepSim.Nodes[i].id) || sim.ForkOf(i) >= 0).Select(i => SweepSim.Nodes[i].id));
+                boughtKey = string.Join(",", bought.Where(i => SweepSim.BigNodes.Contains(SweepSim.Nodes[i].id) || sim.ForkOf(i) >= 0 || SweepSim.Nodes[i].id.EndsWith("_output") || SweepSim.Nodes[i].id.EndsWith("_market")).Select(i => SweepSim.Nodes[i].id));
                 if (boughtKey.Length == 0) boughtKey = "-";
                 boughtCount = bought.Length; shopSpent = shopCash - sim.S.cash; afterShopCash = sim.S.cash; shopMinutes = minutes; shopPower = Probe(sim, z, 1);
             }
-            if (z == 11 && double.IsNaN(rows[11].ready)) rows[11].ready = Probe(sim, 11);
         }
 
         static double Probe(SweepSim source, int z, int samples = 3)
@@ -153,13 +167,14 @@ static partial class Program
             }
             b.Append("요약\t씨앗 ").Append(seed).Append("\t완주분\t").Append(result.won ? Num(result.minutes) : "실패").Append("\t행성별시간합\t")
                 .Append(Num(rows.Sum(r => r.minutes))).Append("\t게임오버\t").Append(result.gameOvers).AppendLine();
+            b.Append("패배 행성\t").Append(result.gameOverZones.Count == 0 ? "없음" : string.Join(",", result.gameOverZones.Select(z => SweepSim.ZoneName[z]))).AppendLine();
             return b.ToString();
         }
     }
 
-    static void RunLadder(int seed)
+    static void RunLadder(int seed, bool explain = false)
     {
-        var ladder = new Ladder();
+        var ladder = new Ladder { explain = explain };
         quiet = true;
         Result result;
         try { result = Run(seed, false, 0, ladder: ladder); }
@@ -169,6 +184,8 @@ static partial class Program
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         File.WriteAllText(output, report, new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(Path.GetDirectoryName(output), "ladder-power.tsv"), ladder.PowerReport, new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(output), "ladder-gates.tsv"), ladder.gateRuns.ToString(), new UTF8Encoding(false));
+        if (explain) File.WriteAllText(Path.Combine(Path.GetDirectoryName(output), "ladder-explain.tsv"), ladder.explanation.ToString(), new UTF8Encoding(false));
         Console.Write(report);
     }
 

@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     if (++d.wedgeHits == 3) { dmg += Math.Max(1, RoundP(Pow * 2)); d.wedgeHits = 0; Emit(SwEv.P5Burst, d.x, d.y); }   // 임시값
                 }
-                if (Lv("z5_weak") > 0 && r.t < r.shellUntil) dmg *= 2;
+                if (Lv("z5_weak") > 0 && r.t < r.shellUntil) dmg = Math.Max(1, RoundP(dmg * 1.25));   // 임시값
                 if (Lv("z7_mark") > 0 && src == 0 && dmgCat <= 0 && spread)
                 {
                     if (r.t < d.markUntil && !(Frontier >= 5 && Frontier <= 7 && (WeakHit(d, px, py) || Frontier == 5 && r.t < r.shellUntil)) && (px - (d.x + d.markX)) * (px - (d.x + d.markX)) + (py - (d.y + d.markY)) * (py - (d.y + d.markY)) <= JR(d) * JR(d) * 0.0625) dmg *= 2;   // 임시값

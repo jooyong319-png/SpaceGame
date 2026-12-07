@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit.Sim
             if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
             int savedVersion = S.version;
-            S.version = 44;
+            S.version = 45;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
@@ -174,7 +174,7 @@ namespace SalvageRun.Orbit.Sim
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
         public bool OnSale(int i) => false;                                      // 🛰 허가증은 없앴다 — 관문을 부숴야 열린다
         public static readonly double[] PlanetFuel = { 17.2, 24, 30, 43.2, 50.4, 66, 78, 79.2, 84, 94.8, 97.2, 98.4 };   // 임시값
-        public double FuelMax => Math.Max(10, PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] * (1 + (Lv("c_fuel") > 0 ? 0.05 * (Lv("c_fuel") + Frontier) : 0)) * (1 + 0.55 * Lv("d_fix")) + Part("fuel"));   // 임시값
+        public double FuelMax => Math.Max(10, PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] * (1 + (Lv("c_fuel") > 0 ? 0.05 * (Lv("c_fuel") + Frontier) : 0)) * (1 + 0.05 * Lv("d_fix")) + Part("fuel"));   // 임시값
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * 1 * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
@@ -184,14 +184,20 @@ namespace SalvageRun.Orbit.Sim
         public const double PickR = 30;      // 범위 강화 전 — 커서 밑 하나를 잡는 거리
         public int ClawDmg => 1;
         public double Part(string k) => Parts.Sum(S.parts, k);
-        public double DmgMul => (new[] { 1.0, 1.5, 2.0, 3.0 })[Lv("c_pow")] * wMul * RawDmgMul * (R != null ? 1 + R.consDmg / 100.0 : 1);   // 임시값
+        static readonly string[] OutputIds = { "z7_output", "z8_output", "z9_output", "z10_output", "z11_output" };
+        static readonly string[] MarketIds = { "z7_market", "z8_market", "z9_market", "z10_market", "z11_market" };
+        static readonly double[][] OutputSteps = { new[] { 1.0, 1.10, 1.20, 1.30 }, new[] { 1.0, 1.10, 1.20, 1.30 }, new[] { 1.0, 1.08, 1.14, 1.20 }, new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.50, 2.00, 3.00 } };   // 임시값
+        static readonly double[][] MarketSteps = { new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.15, 1.30, 1.50 }, new[] { 1.0, 1.15, 1.30, 1.50 } };   // 임시값
+        public double OutputK { get { double k = 1; for (int z = 0; z < OutputIds.Length; z++) k *= OutputSteps[z][Lv(OutputIds[z])]; return k; } }
+        public double MarketK { get { double k = 1; for (int z = 0; z < MarketIds.Length; z++) k *= MarketSteps[z][Lv(MarketIds[z])]; return k; } }
+        public double DmgMul => (new[] { 1.0, 1.3, 1.6, 2.0 })[Lv("c_pow")] * wMul * RawDmgMul * OutputK * (R != null ? 1 + R.consDmg / 100.0 : 1);   // 임시값
         double wMul = 1;
         double RawDmgMul => 1 + 0.08 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)
         public double Pow => ClawDmg * DmgMul * clickMul * awkPow;                         // 무기 화력 (소수는 확률로) · awkPow = 배 전용 각성 한 방
         int RoundP(double v) => (int)v + (Rnd() < v - (int)v ? 1 : 0);
         public double HpMul => ((1 + 0.35 * Frontier) * Orbits[S.orbit].hp) * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1);   // 잔해 체력 배율 — 청구서 한 장마다 +35% (09-26 사장님 「너무 쉽게 부서진다」 — 한 방 비율 80~97% 였다)
-        public int BlastDmg => 2 + (int)Math.Round(2 * ClawDmg * Math.Pow(DmgMul, BlastPowK));   // 폭발은 즉사가 아니라 피해 · 09-27 화력 배율도 따른다 (예전엔 집게 위력만 — 뒤 행성에서 기뢰 · 분열탄 · 자석이 거의 못 깎았다)
+        public int BlastDmg => 2 + (int)Math.Round(2 * ClawDmg * Math.Pow(DmgMul / OutputK, BlastPowK) * OutputK);   // 모든 무기 출력 배율 한 번 · 임시값
         public static double BlastPowK = 1;
         public double Crit => (new[] { 0.0, 0.12, 0.24, 0.4 })[Lv("c_crit")] + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);   // 임시값
         public int CritX => (Lv("x_claw_arm") > 0 ? 4 : 3) + (Lv("c_crit") == 3 ? 1 : 0);   // 임시값
@@ -199,7 +205,7 @@ namespace SalvageRun.Orbit.Sim
         public double DroneCd => Math.Max(0.4, 1 - 0.1 * EffectLevel("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1);
         public double Reach => (80 + 15 * EffectLevel("d_reach")) * MapK;   // 🗺 11-13 띠가 넓어진 만큼 — 멀어서 놀지 않게
         public int Grade => 1 + Lv("d_grade");
-        public int DroneDmg => (int)Math.Ceiling(2 * Grade * HpMul) * (Lv("x_arm_drone") > 0 ? 2 : 1) * (Lv("x_elite") > 0 ? 2 : 1);   // 임시값
+        public int DroneDmg => (int)Math.Ceiling(2 * Grade * HpMul * OutputK) * (Lv("x_arm_drone") > 0 ? 2 : 1) * (Lv("x_elite") > 0 ? 2 : 1);   // 임시값
         public double DroneMag => (new[] { 1.0, 1.5, 2.0, 3.0 })[Lv("d_mag")] * (1 + Part("drone"));   // 임시값
         public static double DroneValK = 0.4;                                     // 🛸 09-27 드론이 부순 값 몫 — 드론이 다시 일하게 되면서 난이도를 지키려고 (봇 끝 시간 맞춤)
         public int Bombs => BombsOn ? Math.Min(6, 2 + Lv("b_n") + (Frontier >= 7 ? 1 : 0)) : 0;
@@ -230,6 +236,6 @@ namespace SalvageRun.Orbit.Sim
           // 💰 09-27 칸 값 배수 — 열린 관문 수마다 (봇으로 「가장 싼 칸 ≈ 판 벌이 0.6판」에 맞춤 · 예전 2.3^관문)                   // 행성 한 칸 = 벌이 ×3 · 관문을 부술 때마다 아직 안 산 칸 값 ×3 (봇으로 맞춤)
         public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank);
         public static double PlanetMulOf(int orbit) => PlanetMul(Math.Max(0, Array.IndexOf(OrbitOrder, orbit)));                                   // 💰 09-26 고철 시세 묶음 · 의뢰 폐지로 줄어든 벌이를 되돌린다 (봇으로 맞춤)
-        public double ValMult => JunkCapMul * ValBase * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * (new[] { 1.0, 1.5, 2.5, 4.0 })[Lv("e_val")] * PlanetMul(Rank) * Econ * (1 + Part("val"));   // 임시값
+        public double ValMult => JunkCapMul * ValBase * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * (new[] { 1.0, 1.5, 2.5, 4.0 })[Lv("e_val")] * PlanetMul(Rank) * Econ * MarketK * (1 + Part("val"));   // 임시값
     }
 }
