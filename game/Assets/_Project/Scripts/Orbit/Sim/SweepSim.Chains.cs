@@ -39,8 +39,10 @@ namespace SalvageRun.Orbit.Sim
             new PlanetChain(3, Loc.T("강타"), "c_crit z3_split", 0, 1),
             new PlanetChain(3, Loc.T("현찰"), "e_att", 4, 0),
             new PlanetChain(4, Loc.T("초신성"), "n_seed n_rate z4_guide z4_heat", -1, -1),
-            new PlanetChain(4, Loc.T("행성"), "z4_armor z4_lens z4_link", -1, -1),
-            new PlanetChain(4, Loc.T("보조 무기"), "w_vac_u w_mine w_laser_a w_laser_b", -1, -1),
+            new PlanetChain(4, Loc.T("행성"), "z4_lens z4_link z4_armor", -1, -1),
+            new PlanetChain(4, Loc.T("보조 무기"), "w_vac_u w_mine ", -1, -1),
+            new PlanetChain(4, Loc.T("레이저 각성"), "w_laser_a", 5, 0),
+            new PlanetChain(4, Loc.T("굴절 거울"), "w_laser_b", 5, 1),
             new PlanetChain(4, Loc.T("거성"), "n_feed z4_cut", 3, 0),
             new PlanetChain(4, Loc.T("성단"), "n_twin", 3, 1),
             new PlanetChain(4, Loc.T("흡입"), "b_pf", 2, 0),
@@ -49,15 +51,19 @@ namespace SalvageRun.Orbit.Sim
             new PlanetChain(4, Loc.T("적립"), "e_used", 4, 1),
             new PlanetChain(5, Loc.T("전탄"), "v_volley c_twin x_mis_load", -1, -1),
             new PlanetChain(5, Loc.T("행성"), "z5_edge z5_cable z5_weak", -1, -1),
-            new PlanetChain(5, Loc.T("보조 무기"), "w_frz z5_prison z5_wedge w_mine_u w_chain_a w_chain_b", -1, -1),
+            new PlanetChain(5, Loc.T("보조 무기"), "w_frz z5_prison z5_wedge w_mine_u ", -1, -1),
+            new PlanetChain(5, Loc.T("뇌운 핵"), "w_chain_a", 6, 0),
+            new PlanetChain(5, Loc.T("번개 사슬"), "w_chain_b", 6, 1),
             new PlanetChain(5, Loc.T("강타"), "c_double", 0, 1),
             new PlanetChain(5, Loc.T("대군"), "z5_herd", 1, 0),
             new PlanetChain(5, Loc.T("정예"), "d_grade", 1, 1),
             new PlanetChain(5, Loc.T("거성"), "n_blast", 3, 0),
             new PlanetChain(5, Loc.T("적립"), "e_shop", 4, 1),
             new PlanetChain(6, Loc.T("행성"), "z6_vertical z6_ice z6_weak", -1, -1),
-            new PlanetChain(6, Loc.T("보조 무기"), "w_clus w_frz_u z6_grid w_vac_a w_vac_b", -1, -1),
+            new PlanetChain(6, Loc.T("보조 무기"), "w_clus w_frz_u z6_grid ", -1, -1),
             new PlanetChain(6, Loc.T("교차"), "z6_charge", -1, -1),
+            new PlanetChain(6, Loc.T("진공 각성"), "w_vac_a", 7, 0),
+            new PlanetChain(6, Loc.T("압축 발사"), "w_vac_b", 7, 1),
             new PlanetChain(6, Loc.T("속사"), "f_chainload", 0, 0),
             new PlanetChain(6, Loc.T("강타"), "f_execute", 0, 1),
             new PlanetChain(6, Loc.T("대군"), "f_swarm", 1, 0),
@@ -67,8 +73,10 @@ namespace SalvageRun.Orbit.Sim
             new PlanetChain(6, Loc.T("현찰"), "e_tip", 4, 0),
             new PlanetChain(7, Loc.T("행성"), "z7_eye z7_fall z7_weak", -1, -1),
             new PlanetChain(7, Loc.T("방송"), "z7_combo z7_live", -1, -1),
-            new PlanetChain(7, Loc.T("보조 무기"), "w_rail w_clus_u z7_minebelt w_mine_a w_mine_b", -1, -1),
+            new PlanetChain(7, Loc.T("보조 무기"), "w_rail w_clus_u z7_minebelt ", -1, -1),
             new PlanetChain(7, Loc.T("주포 · 드론"), "c_magnet d_fix x_har_crit x_resonance", -1, -1),
+            new PlanetChain(7, Loc.T("기뢰 울타리"), "w_mine_a", 8, 0),
+            new PlanetChain(7, Loc.T("추적 기뢰"), "w_mine_b", 8, 1),
             new PlanetChain(7, Loc.T("정예"), "f_spot", 1, 1),
             new PlanetChain(7, Loc.T("강타"), "z7_mark", 0, 1),
             new PlanetChain(7, Loc.T("흡입"), "q_sling", 2, 0),
@@ -77,13 +85,17 @@ namespace SalvageRun.Orbit.Sim
             new PlanetChain(7, Loc.T("현찰"), "e_brink", 4, 0),
             new PlanetChain(8, Loc.T("행성"), "z8_gap z8_range", -1, -1),
             new PlanetChain(8, Loc.T("방송"), "z8_box z8_donate q_gold", -1, -1),
-            new PlanetChain(8, Loc.T("보조 무기"), "w_rail_u w_orb w_frz_a w_frz_b", -1, -1),
+            new PlanetChain(8, Loc.T("보조 무기"), "w_rail_u w_orb ", -1, -1),
             new PlanetChain(8, Loc.T("주포 · 드론"), "g_pierce d_home x_drone_bh", -1, -1),
+            new PlanetChain(8, Loc.T("절대영도"), "w_frz_a", 9, 0),
+            new PlanetChain(8, Loc.T("빙하 창"), "w_frz_b", 9, 1),
             new PlanetChain(8, Loc.T("정예"), "z8_merge z8_pincer", 1, 1),
             new PlanetChain(8, Loc.T("거성"), "f_heavy", 3, 0),
             new PlanetChain(9, Loc.T("행성"), "z9_slow z9_melt z9_weak", -1, -1),
-            new PlanetChain(9, Loc.T("보조 무기"), "w_orb_u w_clus_a w_clus_b", -1, -1),
+            new PlanetChain(9, Loc.T("보조 무기"), "w_orb_u ", -1, -1),
             new PlanetChain(9, Loc.T("교차"), "x_route_claw x_arm_drone q_rock", -1, -1),
+            new PlanetChain(9, Loc.T("파쇄 성운"), "w_clus_a", 10, 0),
+            new PlanetChain(9, Loc.T("역집중탄"), "w_clus_b", 10, 1),
             new PlanetChain(9, Loc.T("현찰"), "z9_jackpot x_cash", 4, 0),
             new PlanetChain(9, Loc.T("적립"), "z9_shell x_compound", 4, 1),
             new PlanetChain(9, Loc.T("거성"), "z9_sun", 3, 0),
@@ -91,14 +103,19 @@ namespace SalvageRun.Orbit.Sim
             new PlanetChain(9, Loc.T("정예"), "x_elite", 1, 1),
             new PlanetChain(10, Loc.T("행성"), "z10_sail z10_bounty z10_weak", -1, -1),
             new PlanetChain(10, Loc.T("주포"), "g_curtain x_claw_arm o_mega", -1, -1),
-            new PlanetChain(10, Loc.T("보조 무기"), "w_rail_a w_rail_b x_eclipse", -1, -1),
+            new PlanetChain(10, Loc.T("보조 무기"), " x_eclipse", -1, -1),
+            new PlanetChain(10, Loc.T("레일건 각성"), "w_rail_a", 11, 0),
+            new PlanetChain(10, Loc.T("반사 궤도"), "w_rail_b", 11, 1),
             new PlanetChain(10, Loc.T("속사"), "x_barrage", 0, 0),
             new PlanetChain(10, Loc.T("강타"), "z10_nail x_smite", 0, 1),
             new PlanetChain(10, Loc.T("정예"), "z10_choir", 1, 1),
             new PlanetChain(10, Loc.T("흡입"), "m_bh", 2, 0),
             new PlanetChain(10, Loc.T("폭발"), "z10_cut", 2, 1),
-            new PlanetChain(11, Loc.T("행성"), "z11_sparse z11_clean z11_last", -1, -1),
-            new PlanetChain(11, Loc.T("보조 무기"), "z11_fan z11_sector w_orb_a w_orb_b", -1, -1),
+            new PlanetChain(11, Loc.T("청소"), "z11_sparse z11_clean z11_last", -1, -1),
+            new PlanetChain(11, Loc.T("보조 무기"), "z11_fan z11_sector ", -1, -1),
+            new PlanetChain(11, Loc.T("포격 각성"), "w_orb_a", 12, 0),
+            new PlanetChain(11, Loc.T("유도 포격"), "w_orb_b", 12, 1),
+            new PlanetChain(11, Loc.T("행성"), "z11_weak", -1, -1),
             new PlanetChain(11, Loc.T("성단"), "z11_shower z11_comb x_cluster", 3, 1),
             new PlanetChain(11, Loc.T("거성"), "x_hyper", 3, 0),
             new PlanetChain(11, Loc.T("폭발"), "x_collapse", 2, 1),
@@ -109,6 +126,15 @@ namespace SalvageRun.Orbit.Sim
         static double[] chainFirst;
         static void ApplyPlanetChains()
         {
+            var chainOrder = new Dictionary<PlanetChain, int>();
+            var starter = new Dictionary<int, PlanetChain>();
+            for (int c = 0; c < PlanetChains.Count; c++)
+            {
+                var chain = PlanetChains[c]; chainOrder[chain] = c;
+                if (chain.fork < 0 && Array.IndexOf(chain.ids, PlanetBigOne[chain.zone]) < 0 && Array.IndexOf(chain.ids, PlanetBigTwo[chain.zone]) < 0 && !starter.ContainsKey(chain.zone)) starter[chain.zone] = chain;
+            }
+            int Priority(PlanetChain chain) => starter.TryGetValue(chain.zone, out var first) && first == chain ? 0 : Array.IndexOf(chain.ids, PlanetBigOne[chain.zone]) >= 0 ? 2 : Array.IndexOf(chain.ids, PlanetBigTwo[chain.zone]) >= 0 ? 8 : chain.fork >= 0 ? 5 : 4;
+            PlanetChains.Sort((a, b) => a.zone != b.zone ? a.zone.CompareTo(b.zone) : Priority(a) != Priority(b) ? Priority(a).CompareTo(Priority(b)) : chainOrder[a].CompareTo(chainOrder[b]));
             var zones = Zone; var oldPrices = new double[NodeCount];
             for (int i = 0; i < NodeCount; i++) oldPrices[i] = FormerKeyNodes.Contains(Nodes[i].id) ? FormerKeyPrice(i) : EffFirst(i);
             ChainOf = new int[NodeCount]; ChainStep = new int[NodeCount]; chainPrevious = new int[NodeCount]; chainExternal = new string[NodeCount][]; chainFirst = oldPrices;
@@ -134,9 +160,20 @@ namespace SalvageRun.Orbit.Sim
                     if (parent >= 0) parents.Insert(0, Nodes[parent].id);
                     n.par = parents.ToArray();
                     double Factor(int k) => Nodes[k].branch == "drone" ? DroneCostK : Nodes[k].branch == "bh" || Nodes[k].branch == "nova" ? BhCostK : 1;
-                    if (previous >= 0) { n.first = Math.Max(n.first, Nodes[previous].first * 1.15); chainFirst[i] = Math.Max(chainFirst[i], chainFirst[previous] * Factor(previous) / Factor(i) * 1.15); }   // 임시값
+                    if (previous >= 0 && n.id != "z4_armor") { n.first = Math.Max(n.first, Nodes[previous].first * 1.15); chainFirst[i] = Math.Max(chainFirst[i], chainFirst[previous] * Factor(previous) / Factor(i) * 1.15); }   // 임시값
                     Nodes[i] = n; var layout = Layout[n.id]; layout.par = parent < 0 ? "R" : Nodes[parent].id; layout.tile = 1; Layout[n.id] = layout; previous = i;
                 }
+            }
+            PreserveFormerChainPrices();
+        }
+        static void PreserveFormerChainPrices()
+        {
+            string[] weapons = { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" };
+            foreach (string weapon in weapons)
+            {
+                int a = NodeIx["w_" + weapon + "_a"], b = NodeIx["w_" + weapon + "_b"];
+                if (weapon == "orb") chainFirst[a] = Math.Max(chainFirst[a], chainFirst[NodeIx["z11_sector"]] * 1.15);   // 임시값
+                chainFirst[b] = Math.Max(chainFirst[b], chainFirst[a] * 1.15);   // 임시값
             }
         }
         static bool OppositeChainChoice(int a, int b)

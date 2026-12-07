@@ -68,7 +68,7 @@ namespace SalvageRun.Orbit
             float sx = bossShake > 0 && !reduceMotion ? (Time.frameCount % 2 == 0 ? -2 : 2) : 0;
             var bar = new Rect(vw / 2 - W / 2 + 30 + sx, top, W, H);   // 왼쪽 연료 바 · 돈과 안 겹치게 조금 오른쪽
             // 이름 · 잔여 체력
-            if (!dying) bossNm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size> <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>";   // 막타 뒤엔 다음 관문 이름이 되므로 남겨 둔다
+            if (!dying) bossNm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size>" + (sim.NextName.Length > 0 ? " <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>" : "");   // 막타 뒤엔 다음 관문 이름이 되므로 남겨 둔다
             string nm = bossNm + (L == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "");
             Lbl(new Rect(bar.x, top - 20, W, 20), nm, label);
             Lbl(new Rect(bar.x, top - 19, W, 20), "<size=11><color=#cfc6b8>" + Loc.T("잔여 체력 ") + KNum.Fmt(Math.Max(0, Math.Ceiling(real / Math.Max(1, lines) * gj.max - 1e-3))) + "</color></size>", cost);

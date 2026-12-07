@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실제 봇 성장</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 차분한 설계 비교표
+   IDEA 행성 궤도 도표 위 성장선
+   PICTURE 세 모양의 화력선 + 체감선
+   COLOUR 깊은 우주색 바탕, 하늘색 선, 분홍 강조
+   TYPE Noto Sans KR, LAYOUT 세로로 쌓은 세 장 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0a1626);--card:light-dark(#fff,#10223a);--ink:light-dark(#0b1a2c,#e8f0fa);--mute:light-dark(#5a6b80,#93a6bd);--grid:light-dark(#e2e8f0,#1d3350);--line:light-dark(#1769c2,#8fd3ff);--acc:light-dark(#d6336c,#ff5c8a);--tough:light-dark(#8a97a8,#6f829a);--boss:light-dark(#fdecef,#2a1830)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 4px}
+p{margin:6px 0;max-width:70ch}.m{color:var(--mute);font-size:14px}
+.card{background:var(--card);border-radius:10px;padding:20px;margin-top:22px;border:1px solid var(--grid)}
+.card.rec{border:2px solid var(--acc)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);margin-left:8px}
+.fig{position:relative;height:300px;margin-top:12px}.fig.s{height:130px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+ul{margin:8px 0;padding-left:20px}li{margin:2px 0}
+</style></head><body><div class="band">
+<h1>실제 봇 성장 (12-07 중간): 앞 절반은 계단, 뒤 절반은 평평</h1>
+<p>봇(씨앗 3)이 실제로 산 기록입니다. 점 하나 = 출동 한 판. 분홍 점 = 큰 칸이나 갈림을 산 판. 세로는 화력 지수(로그).</p>
+<div class="card"><div class="fig" id="f" style="height:420px"><svg></svg></div>
+<p class="m">아래: 판마다 산 칸 수</p><div class="fig s" id="g"><svg></svg></div></div>
+</div><script>
+{const D=[["지구", 1, 0.0, 33.0, 0, "-"], ["지구", 2, 0.7, 52.0, 5, "c_pow"], ["지구", 3, 1.4, 121.0, 7, "z0_weak"], ["지구", 4, 2.1, 159.0, 5, "c_pow"], ["달", 1, 2.8, 226.0, 6, "w_laser,c_spin"], ["달", 2, 3.7, 589.0, 9, "c_pow,z0_weak,z1_weak"], ["달", 3, 4.7, 718.0, 3, "z1_weak"], ["달", 4, 5.8, 1020.0, 3, "c_spin"], ["화성", 1, 6.7, 708.0, 5, "d_n,z2_patrol"], ["화성", 2, 7.9, 1135.0, 3, "z1_weak,z2_weak"], ["화성", 3, 9.0, 1517.0, 4, "d_pair,c_spin"], ["화성", 4, 10.1, 1564.0, 5, "e_save"], ["소행성대", 1, 11.3, 1634.0, 2, "c_over"], ["소행성대", 2, 12.8, 1775.0, 3, "b_n,b_pr"], ["소행성대", 3, 14.3, 2731.0, 8, "d_n,e_save,z3_weak"], ["소행성대", 4, 15.8, 3001.0, 9, "d_n,e_save,z2_weak,z3_fan,z3_shell"], ["목성", 1, 17.3, 2916.0, 5, "b_pf,e_used,n_seed,n_feed"], ["목성", 2, 19.0, 4807.0, 10, "b_n,b_pr,z3_weak,z4_armor,z4_cut"], ["목성", 3, 20.7, 5268.0, 9, "b_pr,b_pf,w_laser_b,z3_weak"], ["목성", 4, 22.3, 5682.0, 4, "b_pf,e_used"], ["토성", 1, 24.1, 10288.0, 4, "v_volley,w_chain_b,z5_herd"], ["토성", 2, 26.1, 39580.0, 10, "n_feed,n_blast,z4_armor,z5_weak"], ["토성", 3, 27.9, 35511.0, 3, "v_volley,n_blast"], ["토성", 4, 29.6, 33916.0, 1, "v_volley"], ["천왕성", 1, 31.2, 51215.0, 7, "w_vac_a,w_clus,f_chainload,z6_weak"], ["천왕성", 2, 32.2, 49838.0, 3, "b_pack,f_swarm,z6_suckshot"], ["천왕성", 3, 33.2, 49838.0, 1, "b_pack"], ["천왕성", 4, 34.2, 49838.0, 1, "b_pack"], ["해왕성", 1, 35.1, 46734.0, 4, "q_sling,w_mine_a,w_rail"], ["해왕성", 2, 36.1, 119432.0, 7, "z7_weak"], ["해왕성", 3, 37.4, 282224.0, 5, "-"], ["해왕성", 4, 39.5, 346422.0, 2, "-"], ["카이퍼 벨트", 1, 41.6, 531719.0, 8, "f_heavy"], ["카이퍼 벨트", 2, 43.8, 518305.0, 5, "w_frz_a,w_orb,z8_range"], ["카이퍼 벨트", 3, 46.1, 646628.0, 3, "z8_range"], ["카이퍼 벨트", 4, 48.5, 664842.0, 1, "z8_range"], ["오르트 구름", 1, 50.8, 923112.0, 3, "x_route_claw,z9_sun,z9_shell"], ["오르트 구름", 2, 53.2, 1093637.0, 2, "w_clus_a"], ["오르트 구름", 3, 55.7, 1124180.0, 6, "x_horde,z9_weak"], ["오르트 구름", 4, 58.3, 1249101.0, 1, "-"], ["태양권 계면", 1, 60.7, 1466929.0, 5, "m_bh,x_barrage,g_curtain,w_rail_b"], ["태양권 계면", 2, 63.6, 1466929.0, 1, "-"], ["태양권 계면", 3, 66.4, 1839032.0, 4, "m_bh,z10_weak"], ["태양권 계면", 4, 69.2, 1837789.0, 2, "m_bh"], ["성간 공간", 1, 71.9, 1863825.0, 5, "x_hyper,z11_clean"], ["성간 공간", 2, 74.7, 1795114.0, 4, "w_orb_b,z11_weak"], ["성간 공간", 3, 77.6, 1820447.0, 3, "z11_weak"], ["성간 공간", 4, 80.4, 1845752.0, 1, "z11_weak"], ["성간 공간", 5, 83.2, 7658824.0, 0, "-"]];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function draw(){const s=document.querySelector('#f svg'),g=document.querySelector('#g svg');
+const W=s.clientWidth,H=s.clientHeight,L=50,R=10,T=12,B=40,maxT=D[D.length-1][2]+1;
+const x=t=>L+(W-L-R)*t/maxT,lo=Math.log10(20),hi=Math.log10(1e7),y=v=>T+(H-T-B)*(1-(Math.log10(v)-lo)/(hi-lo));
+let h='',prev=null,band=0;
+const planets=[];D.forEach(d=>{if(!planets.length||planets[planets.length-1].n!==d[0])planets.push({n:d[0],t0:d[2]});});
+planets.forEach((p,i)=>{const t1=i+1<planets.length?planets[i+1].t0:maxT;if(i%2)h+=`<rect x="${x(p.t0)}" y="${T}" width="${x(t1)-x(p.t0)}" height="${H-T-B}" fill="${css('--grid')}" opacity=".5"/>`;
+h+=`<text x="${(x(p.t0)+x(t1))/2}" y="${H-B+14+(i%2)*13}" text-anchor="middle" font-size="11" fill="${css('--mute')}">${W<600?p.n.slice(0,2):p.n}</text>`});
+[100,1e3,1e4,1e5,1e6].forEach(v=>h+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${css('--mute')}">${v>=1e4?(v/1e4)+'만':v}</text><line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--grid')}"/>`);
+let d='';D.forEach((r,i)=>{d+=(i?'L':'M')+x(r[2]).toFixed(1)+' '+y(Math.max(r[3],20)).toFixed(1);});
+h+=`<path d="${d}" fill="none" stroke="${css('--line')}" stroke-width="2"/>`;
+D.forEach(r=>{const big=r[5]!=='-';h+=`<circle cx="${x(r[2])}" cy="${y(Math.max(r[3],20))}" r="${big?4:2.5}" fill="${big?css('--acc'):css('--line')}"><title>${r[0]} ${r[1]}판 · 화력 ${r[3]} · ${r[4]}칸 ${big?r[5]:''}</title></circle>`});
+s.innerHTML=h;
+const H2=g.clientHeight;let h2='';D.forEach(r=>{const bh=(H2-16)*Math.min(r[4],15)/15;h2+=`<rect x="${x(r[2])-2}" y="${H2-4-bh}" width="4" height="${bh}" fill="${r[5]!=='-'?css('--acc'):css('--line')}"/>`});g.innerHTML=h2;}
+const ro=new ResizeObserver(draw);ro.observe(document.querySelector('#f'));}
+</script></body></html>

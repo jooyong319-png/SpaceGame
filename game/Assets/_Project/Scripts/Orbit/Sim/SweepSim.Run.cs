@@ -216,7 +216,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R; if (r.over) return;
             MapCalc();                                                            // 🗺 판정 반지름(JR) · 범위 배율을 지금 맵에 맞춘다
             M.playSeconds += dt; r.t += dt;
-            if (WeakVisible && Frontier != 7) { double period = Frontier == 0 ? 3 : Frontier == 3 ? 6 : Frontier == 5 ? 4 : Frontier == 6 ? 5 : 2; if ((int)((r.t - dt) / period) != (int)(r.t / period)) { WeakPoint(out double wx, out double wy); Emit(SwEv.WeakMove, wx, wy); } }   // 임시값
+            if (WeakVisible && Frontier != 7) { double period = Frontier == 0 || Frontier == 11 ? 6 : Frontier == 3 ? 6 : Frontier == 5 ? 4 : Frontier == 6 ? 5 : 2; if ((int)((r.t - dt) / period) != (int)(r.t / period)) { WeakPoint(out double wx, out double wy); Emit(SwEv.WeakMove, wx, wy); } }   // 임시값
             BeamCurtainTick(dt);
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)
             if (GateReady) { var gj = GateJunk; if (gj != null) { r.gateT += dt; double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < 90 * 90) r.gateAimT += dt; } }

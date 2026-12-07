@@ -1,3 +1,4 @@
+#pragma warning disable CS0649
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -98,7 +99,7 @@ namespace SalvageRun.Orbit
         static readonly string[] TreeBoxKeys = { "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "route" };   // 12-06 B안 상자 = 행성 12 (사장님 「스킬을 행성별로」)
         static readonly int[] TreeBoxTheme = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6 };
         static bool PanelFork(string key, out int fork, out int side) { fork = side = -1; if (key == null || key.Length != 4 || !key.StartsWith("fk")) return false; fork = key[2] - '0'; side = key[3] == 'a' ? 0 : 1; return true; }
-        float[] forkCutAt = { -9, -9, -9, -9, -9 };
+        float[] forkCutAt = { -9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9 };
         readonly List<(Rect, Color)> cutSparks = new List<(Rect, Color)>();
         readonly Dictionary<int, bool> finishSeen = new Dictionary<int, bool>();   // ★ 완성 칸 열림 — 바뀌는 순간만 연출
         readonly Dictionary<int, float> finishRevealT = new Dictionary<int, float>(), finishPanelT = new Dictionary<int, float>();
@@ -548,7 +549,7 @@ namespace SalvageRun.Orbit
                 var b = ToScr(t.cell);
                 var path = CircuitPath(a, b, pk >= 0 ? tile * 0.5f + BadgeW : 31 * TreeK * zz * 32f / 54f, tile * 0.5f + 1);   // 12-05 선은 값 딱지 오른쪽 끝에서   // 머리 모듈은 핀 끝에서 선 시작 (홈 안까지 안 파고들게)
                 Color wire = st[k] == 3 ? new Color(0.95f, 0.77f, 0.35f) : st[k] == 2 ? new Color(0.57f, 0.45f, 0.24f) : new Color(0.31f, 0.27f, 0.19f);
-                int wf = t.stat >= 0 ? sim.ForkOf(t.stat) : -1; bool cutWire = pk < 0 && wf >= 0 && wf < 5 && sim.ForkLocked(t.stat);
+                int wf = t.stat >= 0 ? sim.ForkOf(t.stat) : -1; bool cutWire = pk < 0 && wf >= 0 && wf < forkCutAt.Length && sim.ForkFirstZone(wf) == SweepSim.Zone[t.stat] && sim.ForkLocked(t.stat);
                 if (cutWire)   // ✂ 잠긴 갈림 — 머리 모듈에서 오는 선이 가운데서 끊긴 빨간 선
                 {
                     float ce = Time.unscaledTime - forkCutAt[wf];
@@ -674,6 +675,7 @@ namespace SalvageRun.Orbit
                     if (sil) DashFrame(r, new Color(0.36f, 0.32f, 0.25f));
                     else if (lockedTile) DashFrame(r, new Color(0.3f, 0.42f, 0.58f));
                     else Frame(r, owned || paid ? new Color(0.95f, 0.77f, 0.35f) : new Color(0.45f, 0.39f, 0.28f), Mathf.Max(2, 2 * zz));
+                    if (!isRoot && SweepSim.BigNodes.Contains(n.id)) Brackets(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(0.95f, 0.77f, 0.35f), 8 * zz, 1);   // 임시값
                     ChipPins(r, sil ? new Color(0.27f, 0.25f, 0.2f) : new Color(0.68f, 0.54f, 0.27f), false);
                 }
                 if (can) { float br = 5 * zz; Brackets(new Rect(r.x - br, r.y - br, r.width + br * 2, r.height + br * 2), SweepGame.Amber, 9 * zz, Mathf.Max(1, zz)); }
@@ -1012,6 +1014,7 @@ namespace SalvageRun.Orbit
             string foot = "";
             if (vis == 3 && inf) foot = "<color=#ffdf95>∞ " + sim.S.lv[t.stat] + Loc.T("번 구매 · 반복 구매 가능</color>");   // 누적 칸 — 다음 가격은 단추에
             else if (vis == 3) foot = Loc.T("<color=#6fcf97>보유 중</color>");
+            else if (sim.PlanetStepNeed(t.stat).Length > 0) foot = "<color=#ffdf95>" + sim.PlanetStepNeed(t.stat) + "</color>";
             else if (ns == NodeSt.Locked && sim.ForkLocked(t.stat)) { int ff = sim.ForkOf(t.stat); foot = "<color=#ff8a7a>「" + SweepSim.ForkSideNames[ff, sim.ForkChosen(ff)] + Loc.T("」 선택 · 이번 번호 동안 잠김") + "</color>"; }
             else if (ns == NodeSt.Locked && !sim.CrossReady(t.stat)) foot = "<color=#ff8fb1>" + Loc.T("조건") + " · " + sim.CrossNeed(t.stat) + "</color>";
             else if (ns == NodeSt.Locked && !sim.FinishReady(t.stat)) foot = "<color=#ffdf95>「" + SweepSim.ForkSideNames[sim.ForkOf(t.stat), sim.SideOf(t.stat)] + Loc.T("」 칸 전부 구매 시 오픈") + "</color>";

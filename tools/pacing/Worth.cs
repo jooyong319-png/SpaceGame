@@ -15,7 +15,7 @@ static class Worth
     static readonly int[] Wanted = { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10 };
     static readonly HashSet<string> LengthIds = new HashSet<string> { "c_fuel", "c_find", "d_fix", "e_brink", "z11_clean" };
     static readonly HashSet<string> MapIds = new HashSet<string> { "o_wide", "o_mega", "z2_storm", "z4_lens", "z6_vertical", "z8_gap", "z11_comb" };
-    static readonly HashSet<string> GateIds = new HashSet<string> { "h_gate1", "f_spot", "f_execute", "x_smite", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z3_shell", "z4_split", "z4_heat", "z5_prison", "z5_wedge", "z5_weak", "z6_weak", "z7_mark", "z7_weak", "z8_merge", "z8_pincer", "z9_sun", "z9_shell", "z9_weak", "z10_nail", "z10_cut", "z10_choir", "z10_weak" };
+    static readonly HashSet<string> GateIds = new HashSet<string> { "h_gate1", "f_spot", "f_execute", "x_smite", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z3_shell", "z4_split", "z4_heat", "z5_prison", "z5_wedge", "z5_weak", "z6_weak", "z7_mark", "z7_weak", "z8_merge", "z8_pincer", "z9_sun", "z9_shell", "z9_weak", "z10_nail", "z10_cut", "z10_choir", "z10_weak", "z11_weak" };
     static readonly HashSet<string> EconomyIds = new HashSet<string> { "e_shop", "e_used", "e_save", "x_compound", "x_cash", "e_tip", "e_vault", "e_att", "q_gold", "q_rock", "z0_price", "z1_vault", "z2_cash", "z3_ore", "z7_combo", "z8_box", "z8_donate", "z9_jackpot", "z10_bounty", "z10_sail", "z11_sparse" };
     static readonly HashSet<string> FeelIds = new HashSet<string> { "x_mis_load", "x_har_crit", "x_resonance", "x_eclipse", "x_drone_bh", "x_route_claw", "x_arm_drone", "x_claw_arm", "v_volley", "q_sling", "q_meteor", "c_magnet", "z0_trail", "z0_end", "z0_fuel", "z0_chain", "z1_lock", "z1_cross", "z1_ruler", "z1_reflect", "z1_slow", "z2_ice", "z2_net", "z2_patrol", "z2_scout", "z3_split", "z3_aim", "z3_fan", "z3_crack", "z4_guide", "z4_cut", "z4_link", "z5_herd", "z5_cable", "z6_suckshot", "z6_charge", "z6_grid", "z6_ice", "z7_live", "z7_minebelt", "z7_eye", "z7_fall", "z9_melt", "z11_shower", "z11_fan", "z11_sector", "z11_last" };
 
@@ -61,6 +61,7 @@ static class Worth
     {
         var sim = new SweepSim(null, null, 3);
         sim.PickMain(0);
+        sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == "e_val")] = 1;
         sim.S.gateWait = 0;
         sim.SetOrbit(sim.MaxOrbit);
         return Capture(sim);

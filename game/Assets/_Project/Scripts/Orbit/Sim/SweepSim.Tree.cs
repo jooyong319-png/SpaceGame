@@ -24,6 +24,32 @@ namespace SalvageRun.Orbit.Sim
             new[] { new[] { "w_rail_a" }, new[] { "w_rail_b" } },
             new[] { new[] { "w_orb_a" }, new[] { "w_orb_b" } }
         };
+        public static readonly HashSet<string> BigNodes = new HashSet<string> { "c_pow", "w_laser", "d_n", "b_n", "n_seed", "v_volley", "w_clus", "w_rail", "w_orb", "x_route_claw", "g_curtain", "z11_clean", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z4_armor", "z5_weak", "z6_weak", "z7_weak", "z8_range", "z9_weak", "z10_weak", "z11_weak" };
+        static readonly string[] PlanetBigOne = { "c_pow", "w_laser", "d_n", "b_n", "n_seed", "v_volley", "w_clus", "w_rail", "w_orb", "x_route_claw", "g_curtain", "z11_clean" };
+        static readonly string[] PlanetBigTwo = { "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z4_armor", "z5_weak", "z6_weak", "z7_weak", "z8_range", "z9_weak", "z10_weak", "z11_weak" };
+        static readonly int[] PlanetMajorFork = { -1, 0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12 };
+        public static string PlanetBigOneId(int z) => PlanetBigOne[z];
+        public static string PlanetBigTwoId(int z) => PlanetBigTwo[z];
+        public static int PlanetMajorForkId(int z) => PlanetMajorFork[z];
+        public string PlanetStepNeed(int i)
+        {
+            if (i < 0 || i >= NodeCount || S.lv[i] > 0 || Nodes[i].id.StartsWith("p_")) return "";
+            int z = Zone[i]; if (z < 0 || z >= PlanetBigOne.Length || z > ZoneOpen) return "";
+            string id = Nodes[i].id;
+            if (id == PlanetBigOne[z])
+            {
+                int bought = 0; for (int j = 0; j < NodeCount; j++) if (j != i && Zone[j] == z && !Retired(j) && !Nodes[j].id.StartsWith("p_") && S.lv[j] > 0) bought++;
+                return bought >= (z == 0 ? 1 : 2) ? "" : Loc.T("작은 칸 먼저");   // 임시값
+            }
+            if (id == PlanetBigTwo[z])
+            {
+                if (Lv(PlanetBigOne[z]) == 0) return Loc.T("새 장난감 먼저");
+                int major = PlanetMajorFork[z]; if (major >= 0 && ForkChosen(major) < 0) return Loc.T("갈림 먼저");
+            }
+            int fork = ForkOf(i);
+            if (fork >= 0 && ForkFirstZone(fork) == z && Lv(PlanetBigOne[z]) == 0) return Loc.T("새 장난감 먼저");
+            return "";
+        }
         static readonly HashSet<string> FinishIds = new HashSet<string> { "x_barrage", "x_smite", "x_horde", "x_elite", "m_bh", "x_collapse", "x_hyper", "x_cluster", "x_cash", "x_compound", "w_laser_x", "w_laser_bx", "w_chain_bx", "w_vac_x", "w_vac_bx", "w_mine_x", "w_mine_bx", "w_frz_bx", "w_clus_bx", "w_rail_x", "w_rail_bx", "w_orb_x", "w_orb_bx" };
         public int ForkOf(int i) { if (i < 0 || i >= NodeCount) return -1; for (int f = 0; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0) return f; return -1; }
         public int SideOf(int i) { int f = ForkOf(i); if (f < 0) return -1; return Array.IndexOf(ForkIds[f][0], Nodes[i].id) >= 0 ? 0 : 1; }
@@ -65,9 +91,48 @@ namespace SalvageRun.Orbit.Sim
         }
         double CostAt(int i, int l)
         {
+            if (InPlanetBox(i)) return Math.Ceiling(PlanetRunIncome[Zone[i]] * BoxPriceK * BoxRoleK(i) * Math.Pow(LevelK, Math.Min(l, 2)) * Math.Pow(LateLevelK, Math.Max(0, l - 2)) * (1 - 0.10 * Lv("e_used")));   // 임시값
             if (IsFinish(Nodes[i].id) && l == 0) return Math.Max(Math.Ceiling(FinishSideCost(i) * 0.6), HasChain(i) && ChainParentIndex(i) >= 0 ? Math.Ceiling(CostAt(ChainParentIndex(i), 0) * 1.15) : 0);   // 임시값
             var n = Nodes[i]; int k = LevelTile(i, l); int z = ChainOf != null && ChainOf[i] >= 0 ? Zone[i] : ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1);
-            return Math.Ceiling(BoxCostAdj[Math.Max(0, Math.Min(11, Zone[i]))] * CostMul * ZoneCostK[z] * (chainFirst != null && ChainOf[i] >= 0 ? chainFirst[i] : FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l) * (1 - 0.10 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1));   // 임시값
+            return Math.Ceiling(LegacyBoxCostAdj[Math.Max(0, Math.Min(11, Zone[i]))] * CostMul * ZoneCostK[z] * (chainFirst != null && ChainOf[i] >= 0 ? chainFirst[i] : FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l) * (1 - 0.10 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1));   // 임시값
+        }
+        public static readonly double[] PlanetRunIncome = { 98.04, 1.1e+04, 6.12e+05, 3.168e+06, 1.625e+07, 7.591e+08, 2.876e+09, 9.723e+09, 1.809e+11, 1.872e+12, 5.584e+12, 1.386e+13 };   // 임시값
+        public static double BoxPriceK = 0.3, LevelK = 1.6, LateLevelK = 1.15;   // 임시값
+        bool InPlanetBox(int i) => ChainOf != null && ChainOf[i] >= 0 && (HasChain(i) || ShipOfNode(Nodes[i].id) >= 0);
+        static double[] boxRoles;
+        double BoxRoleK(int i)
+        {
+            if (boxRoles == null)
+            {
+                boxRoles = new double[NodeCount];
+                for (int j = 0; j < NodeCount; j++) if (InPlanetBox(j)) boxRoles[j] = ComputeBoxRoleK(j);
+            }
+            return boxRoles[i];
+        }
+        double ComputeBoxRoleK(int i)
+        {
+            string id = Nodes[i].id; int z = Zone[i];
+            if (id == PlanetBigOne[z]) return 1.0;   // 임시값
+            if (id == PlanetBigTwo[z]) return 1.6;   // 임시값
+            var chain = PlanetChains[ChainOf[i]];
+            if (chain.fork >= 0 && ChainStep[i] == 0 && ForkFirstZone(chain.fork) == z) return chain.fork == 4 || chain.fork == 5 ? 0.8 : 1.3;   // 임시값
+            int one = NodeIx[PlanetBigOne[z]], two = NodeIx[PlanetBigTwo[z]];
+            int firstFork = int.MaxValue;
+            for (int j = 0; j < NodeCount; j++) if (InPlanetBox(j) && Zone[j] == z && ForkOf(j) >= 0 && ForkFirstZone(ForkOf(j)) == z) firstFork = Math.Min(firstFork, ChainOf[j]);
+            int phase = ChainOf[i] < ChainOf[one] || ChainOf[i] == ChainOf[one] && ChainStep[i] < ChainStep[one] ? 0 : ChainOf[i] < firstFork ? 1 : 2;
+            if (ChainOf[i] == ChainOf[two] && ChainStep[i] < ChainStep[two]) phase = 2;
+            int rank = 0, count = 0;
+            for (int j = 0; j < NodeCount; j++)
+            {
+                if (!InPlanetBox(j) || Zone[j] != z || BigNodes.Contains(Nodes[j].id)) continue;
+                int p = ChainOf[j] < ChainOf[one] || ChainOf[j] == ChainOf[one] && ChainStep[j] < ChainStep[one] ? 0 : ChainOf[j] < firstFork ? 1 : 2;
+                if (p != phase) continue;
+                count++;
+                if (ChainOf[j] < ChainOf[i] || ChainOf[j] == ChainOf[i] && ChainStep[j] <= ChainStep[i]) rank++;
+            }
+            double start = phase == 0 ? 0 : phase == 1 ? 0.3 : 0.6;   // 임시값
+            double span = phase == 0 ? 0.3 : phase == 1 ? 0.3 : 0.4;   // 임시값
+            return 0.25 + 0.35 * (start + span * rank / Math.Max(1, count));   // 임시값
         }
         public double FinishSideCost(int i)
         {
@@ -85,7 +150,8 @@ namespace SalvageRun.Orbit.Sim
             }
             return sum;
         }
-        public static readonly double[] BoxCostAdj = { 0.04188, 0.9935, 0.09029, 0.1718, 0.7934, 0.3814, 0.007761, 0.006724, 0.2988, 1.307, 0.002304, 1 };   // 12-06 P4 행성 상자 값 배수 — 상자 값 합 = 대기 3판 수입 × 1.4 (봇 ladder 로 맞춤 · 임시값)
+        public static readonly double[] BoxCostAdj = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };   // P6-2 부터 안 씀 · 임시값
+        static readonly double[] LegacyBoxCostAdj = { 0.02495, 0.9942, 0.16, 0.4083, 2.386, 1.756, 0.0189, 0.03323, 0.8241, 2.728, 0.01177, 4.075 };   // 상자 밖 기존 값 보존 · 임시값
         public static double DroneCostK = 2.5, BhCostK = 2.5;                    // 💰 09-27 밤 사장님 「드론이 센 건 드론 칸 값을, 블랙홀도」 — 드론 · 블랙홀 줄 칸 값 배수
         public static double PowEarlyK = 0.3;
         // 🪜 09-27 밤 사장님 「스킬 찍다가 갑자기 싸지는 구간 — 흡입 반경 1」: 뒤에 붙은 칸 첫 값이 붙은 앞 칸 값보다 쌌다 (134칸 중 40칸).
@@ -182,7 +248,7 @@ namespace SalvageRun.Orbit.Sim
             ["x_horde"] = 10, ["x_elite"] = 10, ["x_collapse"] = 11, ["x_hyper"] = 11, ["x_compound"] = 10
         };   // 임시값
         // 🪐 12-05 트리 루프 3 · Claude 가 직접 짠 행성 배치 — 갈림 두 쪽은 같은 행성 · 보조 무기는 달부터 행성마다 하나(강화 다음 · 각성 그다음) · ★ 는 목성 뒤 상자마다 흩어서 · 행성마다 새 칸 5~12 (임시값)
-        static readonly Dictionary<string, int> ZonePlan = new Dictionary<string, int> { { "z8_box", 8 }, { "z8_donate", 8 }, { "z8_merge", 8 }, { "z8_pincer", 8 }, { "z8_range", 8 }, { "z8_gap", 8 }, { "z9_sun", 9 }, { "z9_jackpot", 9 }, { "z9_shell", 9 }, { "z9_slow", 9 }, { "z9_melt", 9 }, { "z9_weak", 9 }, { "z10_nail", 10 }, { "z10_cut", 10 }, { "z10_bounty", 10 }, { "z10_choir", 10 }, { "z10_sail", 10 }, { "z10_weak", 10 }, { "z11_clean", 11 }, { "z11_shower", 11 }, { "z11_comb", 11 }, { "z11_fan", 11 }, { "z11_sector", 11 }, { "z11_sparse", 11 }, { "z11_last", 11 }, { "c_fuel", 0 }, { "c_pow", 0 }, { "c_rad", 0 }, { "e_val", 0 }, { "o_wide", 0 }, { "c_find", 1 }, { "c_first", 1 }, { "c_spin", 1 }, { "h_gate1", 1 }, { "w_laser", 1 }, { "d_king", 2 }, { "d_mag", 2 }, { "d_n", 2 }, { "d_pair", 2 }, { "d_reach", 2 }, { "d_spd", 2 }, { "e_save", 2 }, { "e_vault", 2 }, { "w_chain", 2 }, { "w_laser_u", 2 }, { "b_br", 3 }, { "b_cap", 3 }, { "b_n", 3 }, { "b_pr", 3 }, { "c_crit", 3 }, { "c_over", 3 }, { "e_att", 3 }, { "g_echo", 3 }, { "w_chain_u", 3 }, { "w_vac", 3 }, { "b_after", 4 }, { "b_pf", 4 }, { "e_used", 4 }, { "n_feed", 4 }, { "n_rate", 4 }, { "n_seed", 4 }, { "n_twin", 4 }, { "w_laser_a", 4 }, { "w_laser_b", 4 }, { "w_mine", 4 }, { "w_vac_u", 4 }, { "c_double", 5 }, { "c_twin", 5 }, { "d_grade", 5 }, { "e_shop", 5 }, { "n_blast", 5 }, { "v_volley", 5 }, { "w_chain_a", 5 }, { "w_chain_b", 5 }, { "w_frz", 5 }, { "w_mine_u", 5 }, { "x_mis_load", 5 }, { "b_chain", 6 }, { "b_pack", 6 }, { "d_sig", 6 }, { "e_tip", 6 }, { "f_chainload", 6 }, { "f_execute", 6 }, { "f_swarm", 6 }, { "w_clus", 6 }, { "w_frz_u", 6 }, { "w_vac_a", 6 }, { "w_vac_b", 6 }, { "c_magnet", 7 }, { "d_fix", 7 }, { "e_brink", 7 }, { "f_comet", 7 }, { "f_spot", 7 }, { "q_meteor", 7 }, { "q_sling", 7 }, { "w_clus_u", 7 }, { "w_mine_a", 7 }, { "w_mine_b", 7 }, { "w_rail", 7 }, { "x_har_crit", 7 }, { "x_resonance", 7 }, { "d_home", 8 }, { "f_heavy", 8 }, { "g_pierce", 8 }, { "q_gold", 8 }, { "w_frz_a", 8 }, { "w_frz_b", 8 }, { "w_orb", 8 }, { "w_rail_u", 8 }, { "x_drone_bh", 8 }, { "q_rock", 9 }, { "w_clus_a", 9 }, { "w_clus_b", 9 }, { "w_orb_u", 9 }, { "x_arm_drone", 9 }, { "x_cash", 9 }, { "x_compound", 9 }, { "x_elite", 9 }, { "x_horde", 9 }, { "x_route_claw", 9 }, { "g_curtain", 10 }, { "m_bh", 10 }, { "o_mega", 10 }, { "w_rail_a", 10 }, { "w_rail_b", 10 }, { "x_barrage", 10 }, { "x_claw_arm", 10 }, { "x_eclipse", 10 }, { "x_smite", 10 }, { "w_orb_a", 11 }, { "w_orb_b", 11 }, { "x_cluster", 11 }, { "x_collapse", 11 }, { "x_hyper", 11 }, { "z0_trail", 0 }, { "z0_end", 0 }, { "z0_fuel", 0 }, { "z0_price", 0 }, { "z0_chain", 0 }, { "z0_weak", 0 }, { "z1_lock", 1 }, { "z1_cross", 1 }, { "z1_ruler", 1 }, { "z1_reflect", 1 }, { "z1_vault", 1 }, { "z1_slow", 1 }, { "z1_weak", 1 }, { "z2_ice", 2 }, { "z2_net", 2 }, { "z2_patrol", 2 }, { "z2_scout", 2 }, { "z2_cash", 2 }, { "z2_storm", 2 }, { "z2_weak", 2 }, { "z3_split", 3 }, { "z3_aim", 3 }, { "z3_fan", 3 }, { "z3_shell", 3 }, { "z3_ore", 3 }, { "z3_crack", 3 }, { "z3_weak", 3 }, { "z4_armor", 4 }, { "z4_split", 4 }, { "z4_guide", 4 }, { "z4_cut", 4 }, { "z4_heat", 4 }, { "z4_lens", 4 }, { "z4_link", 4 }, { "z5_prison", 5 }, { "z5_wedge", 5 }, { "z5_herd", 5 }, { "z5_edge", 5 }, { "z5_cable", 5 }, { "z5_weak", 5 }, { "z6_suckshot", 6 }, { "z6_charge", 6 }, { "z6_grid", 6 }, { "z6_vertical", 6 }, { "z6_ice", 6 }, { "z6_weak", 6 }, { "z7_combo", 7 }, { "z7_live", 7 }, { "z7_minebelt", 7 }, { "z7_mark", 7 }, { "z7_eye", 7 }, { "z7_fall", 7 }, { "z7_weak", 7 } };   // 12-06 B안 「행성별 스킬 12장」 (KLKg2D79wpX21E5pVnXrG5) — 상자 = 행성 · 지금 109칸 행성 배치 (임시값)
+        static readonly Dictionary<string, int> ZonePlan = new Dictionary<string, int> { { "z8_box", 8 }, { "z8_donate", 8 }, { "z8_merge", 8 }, { "z8_pincer", 8 }, { "z8_range", 8 }, { "z8_gap", 8 }, { "z9_sun", 9 }, { "z9_jackpot", 9 }, { "z9_shell", 9 }, { "z9_slow", 9 }, { "z9_melt", 9 }, { "z9_weak", 9 }, { "z10_nail", 10 }, { "z10_cut", 10 }, { "z10_bounty", 10 }, { "z10_choir", 10 }, { "z10_sail", 10 }, { "z10_weak", 10 }, { "z11_clean", 11 }, { "z11_weak", 11 }, { "z11_shower", 11 }, { "z11_comb", 11 }, { "z11_fan", 11 }, { "z11_sector", 11 }, { "z11_sparse", 11 }, { "z11_last", 11 }, { "c_fuel", 0 }, { "c_pow", 0 }, { "c_rad", 0 }, { "e_val", 0 }, { "o_wide", 0 }, { "c_find", 1 }, { "c_first", 1 }, { "c_spin", 1 }, { "h_gate1", 1 }, { "w_laser", 1 }, { "d_king", 2 }, { "d_mag", 2 }, { "d_n", 2 }, { "d_pair", 2 }, { "d_reach", 2 }, { "d_spd", 2 }, { "e_save", 2 }, { "e_vault", 2 }, { "w_chain", 2 }, { "w_laser_u", 2 }, { "b_br", 3 }, { "b_cap", 3 }, { "b_n", 3 }, { "b_pr", 3 }, { "c_crit", 3 }, { "c_over", 3 }, { "e_att", 3 }, { "g_echo", 3 }, { "w_chain_u", 3 }, { "w_vac", 3 }, { "b_after", 4 }, { "b_pf", 4 }, { "e_used", 4 }, { "n_feed", 4 }, { "n_rate", 4 }, { "n_seed", 4 }, { "n_twin", 4 }, { "w_laser_a", 4 }, { "w_laser_b", 4 }, { "w_mine", 4 }, { "w_vac_u", 4 }, { "c_double", 5 }, { "c_twin", 5 }, { "d_grade", 5 }, { "e_shop", 5 }, { "n_blast", 5 }, { "v_volley", 5 }, { "w_chain_a", 5 }, { "w_chain_b", 5 }, { "w_frz", 5 }, { "w_mine_u", 5 }, { "x_mis_load", 5 }, { "b_chain", 6 }, { "b_pack", 6 }, { "d_sig", 6 }, { "e_tip", 6 }, { "f_chainload", 6 }, { "f_execute", 6 }, { "f_swarm", 6 }, { "w_clus", 6 }, { "w_frz_u", 6 }, { "w_vac_a", 6 }, { "w_vac_b", 6 }, { "c_magnet", 7 }, { "d_fix", 7 }, { "e_brink", 7 }, { "f_comet", 7 }, { "f_spot", 7 }, { "q_meteor", 7 }, { "q_sling", 7 }, { "w_clus_u", 7 }, { "w_mine_a", 7 }, { "w_mine_b", 7 }, { "w_rail", 7 }, { "x_har_crit", 7 }, { "x_resonance", 7 }, { "d_home", 8 }, { "f_heavy", 8 }, { "g_pierce", 8 }, { "q_gold", 8 }, { "w_frz_a", 8 }, { "w_frz_b", 8 }, { "w_orb", 8 }, { "w_rail_u", 8 }, { "x_drone_bh", 8 }, { "q_rock", 9 }, { "w_clus_a", 9 }, { "w_clus_b", 9 }, { "w_orb_u", 9 }, { "x_arm_drone", 9 }, { "x_cash", 9 }, { "x_compound", 9 }, { "x_elite", 9 }, { "x_horde", 9 }, { "x_route_claw", 9 }, { "g_curtain", 10 }, { "m_bh", 10 }, { "o_mega", 10 }, { "w_rail_a", 10 }, { "w_rail_b", 10 }, { "x_barrage", 10 }, { "x_claw_arm", 10 }, { "x_eclipse", 10 }, { "x_smite", 10 }, { "w_orb_a", 11 }, { "w_orb_b", 11 }, { "x_cluster", 11 }, { "x_collapse", 11 }, { "x_hyper", 11 }, { "z0_trail", 0 }, { "z0_end", 0 }, { "z0_fuel", 0 }, { "z0_price", 0 }, { "z0_chain", 0 }, { "z0_weak", 0 }, { "z1_lock", 1 }, { "z1_cross", 1 }, { "z1_ruler", 1 }, { "z1_reflect", 1 }, { "z1_vault", 1 }, { "z1_slow", 1 }, { "z1_weak", 1 }, { "z2_ice", 2 }, { "z2_net", 2 }, { "z2_patrol", 2 }, { "z2_scout", 2 }, { "z2_cash", 2 }, { "z2_storm", 2 }, { "z2_weak", 2 }, { "z3_split", 3 }, { "z3_aim", 3 }, { "z3_fan", 3 }, { "z3_shell", 3 }, { "z3_ore", 3 }, { "z3_crack", 3 }, { "z3_weak", 3 }, { "z4_armor", 4 }, { "z4_split", 4 }, { "z4_guide", 4 }, { "z4_cut", 4 }, { "z4_heat", 4 }, { "z4_lens", 4 }, { "z4_link", 4 }, { "z5_prison", 5 }, { "z5_wedge", 5 }, { "z5_herd", 5 }, { "z5_edge", 5 }, { "z5_cable", 5 }, { "z5_weak", 5 }, { "z6_suckshot", 6 }, { "z6_charge", 6 }, { "z6_grid", 6 }, { "z6_vertical", 6 }, { "z6_ice", 6 }, { "z6_weak", 6 }, { "z7_combo", 7 }, { "z7_live", 7 }, { "z7_minebelt", 7 }, { "z7_mark", 7 }, { "z7_eye", 7 }, { "z7_fall", 7 }, { "z7_weak", 7 } };   // 12-06 B안 「행성별 스킬 12장」 (KLKg2D79wpX21E5pVnXrG5) — 상자 = 행성 · 지금 109칸 행성 배치 (임시값)
         public static int[] Zone
         {
             get
@@ -223,6 +289,7 @@ namespace SalvageRun.Orbit.Sim
             if (S.lv[i] >= n.max) return NodeSt.Max;
             if (!CrossReady(i)) return NodeSt.Locked;
             if (ForkLocked(i) || !FinishReady(i)) return NodeSt.Locked;
+            if (PlanetStepNeed(i).Length > 0) return NodeSt.Locked;
             if (Ring4(n.id) && Lv("p_jup") <= 0) return NodeSt.Locked;           // ✦ 외행성 면허 = 목성 항로
             if (Zone[i] > ZoneOpen) return NodeSt.Locked;                          // 🪐 그 행성 항로를 사야 열린다
             if (n.id.StartsWith("p_")) return NodeSt.Locked;                     // 🛰 항로는 관문을 부숴야 열린다 (09-26 — 구역 칸 개수 · 허가증 돈은 없앴다)

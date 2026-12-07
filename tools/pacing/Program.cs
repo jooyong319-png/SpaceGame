@@ -34,7 +34,7 @@ static partial class Program
         if (args.Length > 0 && args[0] == "zones") { for (int z = 0; z < 12; z++) { double sum = 0; var ids = new List<string>(); for (int i = 0; i < SweepSim.NodeCount; i++) if (SweepSim.Zone[i] == z && !SweepSim.Retired(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && SweepSim.ShipOfNode(SweepSim.Nodes[i].id) <= 0) { sum += SweepSim.Nodes[i].first; ids.Add(SweepSim.Nodes[i].id + " " + SweepSim.Nodes[i].name); } Console.WriteLine($"구역 {z} {SweepSim.ZoneName[z]} 칸 {ids.Count} 합 {sum:0}"); Console.WriteLine("   " + string.Join(" · ", ids)); } return; }
         if (args.Length > 0 && args[0] == "test") { Environment.ExitCode = Tests.RunAll(args.Length > 1 && int.TryParse(args[1], out int tn) ? tn : 12); return; }   // 🧪 헤드리스 테스트
         if (args.Length > 0 && args[0] == "worth") { if (args.Length > 1 && args[1] == "p5pull") Worth.P5Pull(); else if (args.Length > 1 && args[1] == "p5") Worth.P5(); else Worth.Run(args.Length > 1 && int.TryParse(args[1], out int wn) && wn > 0 ? wn : 24); return; }
-        if (args.Length > 0 && args[0] == "ladder") { RunLadder(args.Length > 1 && int.TryParse(args[1], out int ln) ? ln : 3); return; }
+        if (args.Length > 0 && args[0] == "ladder") { if (args.Length > 1 && args[1] == "fit") RunLadderFit(args.Length > 2 && int.TryParse(args[2], out int fs) ? fs : 3); else RunLadder(args.Length > 1 && int.TryParse(args[1], out int ln) ? ln : 3); return; }
         if (args.Length > 0 && args[0] == "measure")
         {
             quiet = true;
@@ -93,23 +93,59 @@ static partial class Program
             opened?.Invoke(sim);
             canTotal += Enumerable.Range(0, SweepSim.NodeCount).Count(i => sim.State(i) == NodeSt.Can);
             canSamples++;
-            for (int loop = 0; loop < 60; loop++)
+            int currentZone = sim.Frontier;
+            double shopBudget = Math.Min(sim.S.cash, SweepSim.PlanetRunIncome[currentZone] * 1.5);   // 임시값
+            int Prerequisite(int target)
             {
-                int best = -1; double cost = double.MaxValue;
+                if (sim.HasChain(target))
+                {
+                    int parent = sim.ChainParentIndex(target);
+                    if (parent >= 0 && sim.S.lv[parent] == 0) return Prerequisite(parent);
+                    foreach (string id in sim.ChainExternal(target))
+                    {
+                        int external = Array.FindIndex(SweepSim.Nodes, n => n.id == id);
+                        if (external >= 0 && sim.S.lv[external] == 0) return Prerequisite(external);
+                    }
+                }
+                return target;
+            }
+            for (int loop = 0; loop < 60; loop++)   // 임시값
+            {
+                int best = -1; double score = double.MaxValue;
+                int one = Array.FindIndex(SweepSim.Nodes, n => n.id == SweepSim.PlanetBigOneId(currentZone));
+                int two = Array.FindIndex(SweepSim.Nodes, n => n.id == SweepSim.PlanetBigTwoId(currentZone));
+                int major = SweepSim.PlanetMajorForkId(currentZone);
+                int stair = -1;
+                if (sim.S.lv[one] == 0 && sim.PlanetStepNeed(one).Length == 0 && sim.ChainParentsBought(one)) stair = one;
+                else if (major >= 0 && sim.S.lv[one] > 0 && sim.ForkChosen(major) < 0)
+                {
+                    int choice = Enumerable.Range(0, SweepSim.NodeCount).FirstOrDefault(i => SweepSim.Zone[i] == currentZone && sim.ForkOf(i) == major && sim.SideOf(i) == sides[major] && SweepSim.ChainStep[i] == 0, -1);
+                    if (choice >= 0) stair = Prerequisite(choice);
+                }
+                else if (sim.S.lv[two] == 0 && sim.PlanetStepNeed(two).Length == 0) stair = Prerequisite(two);
                 for (int i = 0; i < SweepSim.NodeCount; i++)
                 {
+                    if (stair >= 0 && i != stair) continue;
                     if (SweepSim.Nodes[i].id.StartsWith("p_") || SweepSim.Nodes[i].id == "e_shop") continue;
                     if (sim.OtherShipNode(i)) continue;
                     int fork = sim.ForkOf(i); if (fork >= 0 && sim.SideOf(i) != sides[fork]) continue;
-                    if (sim.State(i) == NodeSt.Can && sim.TileCost(i) < cost) { best = i; cost = sim.TileCost(i); }
+                    if (sim.State(i) != NodeSt.Can || sim.TileCost(i) > shopBudget) continue;
+                    if (stair < 0 && sim.S.lv[one] == 0 && (SweepSim.Zone[i] != currentZone || sim.S.lv[i] > 0)) continue;
+                    double gain = 1;
+                    if (SweepSim.Nodes[i].id == "c_pow") gain = 4; else if (SweepSim.BigNodes.Contains(SweepSim.Nodes[i].id)) gain = 3; else if (fork >= 0) gain = 2; else if (SweepSim.Nodes[i].branch == "drone" || SweepSim.Nodes[i].branch == "claw") gain = 1.5;   // 임시값
+                    if (sim.S.lv[i] == 0) gain *= 1.5;   // 임시값
+                    double value = sim.TileCost(i) / gain;
+                    if (value < score) { best = i; score = value; }
                 }
-                if (best < 0 || cost > sim.S.cash) break;
+                if (best < 0) break;
+                double spent = sim.TileCost(best);
                 bool bought = sim.Buy(best);
+                if (bought) shopBudget -= spent;
                 if (bought && SweepSim.Nodes[best].name.StartsWith("★")) finishTotal++;
                 if (bought && sim.CrossNeed(best).Length > 0) crossBought.Add($"#{sim.M.clone}:{SweepSim.Nodes[best].id}@{Min():0.0}분");
                 if (SweepSim.Nodes[best].id.StartsWith("x_") || SweepSim.Nodes[best].id == "m_bh") if (SweepSim.Nodes[best].name.StartsWith("★")) finishTimes.Add($"#{sim.M.clone}:{SweepSim.Nodes[best].id}@{Min():0.0}분");
             }
-            ladder?.AfterShop(sim);
+            ladder?.AfterShop(sim, Min());
             shopClock += ShopSec;
             int frontier = sim.Frontier;
             bool hadGate = sim.GateUp;
@@ -126,7 +162,7 @@ static partial class Program
                 if (++ticks > 20000) break;
                 retarget -= Dt;
                 var gj = gateRun ? sim.GateJunk : null;
-                if (gj != null) { tx = gj.x; ty = gj.y; double k = Math.Min(1, Dt * 8); ax += (tx - ax) * k; ay += (ty - ay) * k; }
+                if (gj != null) { tx = gj.x; ty = gj.y; if (sim.WeakVisible && sim.WeakOpen) sim.WeakPoint(out tx, out ty); double k = Math.Min(1, Dt * 8); ax += (tx - ax) * k; ay += (ty - ay) * k; }
                 else { if (retarget <= 0) { retarget = 0.5; Densest(sim, rng, ref tx, ref ty); } double k = Math.Min(1, Dt * 3); ax += (tx - ax) * k; ay += (ty - ay) * k; }
                 bool cast = !r.holding && r.shots > 0 && r.t > 3 && r.fuel > 4 && rng.NextDouble() < Dt / 2.5;
                 sim.Tick(Dt, ax, ay, true, cast);

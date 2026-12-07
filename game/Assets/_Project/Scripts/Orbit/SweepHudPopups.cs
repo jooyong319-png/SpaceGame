@@ -18,6 +18,7 @@ namespace SalvageRun.Orbit
         public string WhyNot(int i)
         {
             var n = SweepSim.Nodes[i]; var st = sim.State(i); int z = SweepSim.Zone[i];
+            string stepNeed = sim.PlanetStepNeed(i); if (stepNeed.Length > 0) return stepNeed;
             if (st == NodeSt.Locked && sim.ForkLocked(i)) return Loc.T("이번 번호 동안 잠김");
             if (st == NodeSt.Locked && !sim.CrossReady(i)) return Loc.T("조건") + " · " + sim.CrossNeed(i);
             if (st == NodeSt.Locked && !sim.FinishReady(i)) return Loc.T("같은 쪽 칸 전부 구매 시 오픈");
