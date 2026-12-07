@@ -1,0 +1,11 @@
+{
+  "checkpoint": "d2ef4bb9",
+  "built_at": "2026-12-08",
+  "unity": "6000.3.22f1",
+  "product": "SalvageRun UI Preview",
+  "default_launch": "manual (audit requires explicit --audit)",
+  "files": {
+    "SalvageRun.exe": "8da50e79b68e979c53cafb639961ca6c34d39bfed8e87b91cf9caf5c12c081fe",
+    "SalvageRun_Data/Managed/Assembly-CSharp.dll": "3b92f87f3548949d72bef950b0652d6b8317fe46d0fdc1cd4eecf1c84918d84d"
+  }
+}

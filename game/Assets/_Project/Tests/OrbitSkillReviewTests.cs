@@ -1,0 +1,82 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using SalvageRun.Orbit.Sim;
+
+namespace SalvageRun.Tests
+{
+    public class OrbitSkillReviewTests
+    {
+        static int Index(string id) => Array.FindIndex(SweepSim.Nodes, n => n.id == id);
+        static object Call(SweepSim sim, string method, params object[] args) => typeof(SweepSim).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(sim, args);
+        static SweepSim New() { var sim = new SweepSim(null, null, 101); sim.PickMain(0); return sim; }
+
+        [TestCase("w_chain_a", 102)] [TestCase("w_frz_a", 105)] [TestCase("w_clus_a", 106)]
+        public void SupportAwakeningWorksWithoutRetiredEquipmentSlots(string skill, int effect)
+        {
+            var sim = New(); sim.S.lv[Index(skill)] = 1;
+            sim.S.weapon = 0; sim.S.weapon2 = 0; sim.StartRun();
+            Assert.That(sim.AwkOwned, Is.True);
+            sim.R.awkG = 0; Call(sim, "MainHitMod", new Junk { sig = SweepSim.GateSig });
+            Assert.That(sim.AwkGauge, Is.GreaterThan(0));
+            sim.R.awkG = 1; sim.Events.Clear(); Call(sim, "MainShotAfter");
+            Assert.That(sim.Events.Any(e => e.kind == SwEv.Awake && e.k == effect), Is.True);
+            Assert.That(sim.AwkGauge, Is.LessThan(1));
+        }
+        [Test]
+        public void ClickingCannotBypassFireCooldown()
+        {
+            var sim = New(); sim.StartRun(); sim.R.t = 10; sim.R.next = .4;
+            for (int i = 0; i < 10; i++) sim.PressFire();
+            Assert.That(sim.R.next, Is.EqualTo(.4));
+        }
+        [Test]
+        public void FuelUpgradesDoNotApplyRetroactivePlanetBonuses()
+        {
+            var sim = New(); double previous = 0;
+            for (int zone = 0; zone < 12; zone++)
+            {
+                sim.S.planets |= 1 << SweepSim.OrbitOrder[zone]; sim.S.lv[Index("c_fuel")] = 0;
+                double plain = sim.FuelMax;
+                if (zone > 0) Assert.That(plain - previous, Is.EqualTo(5).Within(.001));
+                previous = plain; sim.S.lv[Index("c_fuel")] = 1;
+                Assert.That(sim.FuelMax / plain, Is.EqualTo(1.05).Within(.001));
+            }
+        }
+        [Test]
+        public void SupplyPodsShareTheRunRecoveryCap()
+        {
+            var sim = New(); sim.S.lv[Index("c_find")] = 3; sim.StartRun();
+            sim.R.fuel = 1; sim.R.fuelGot = sim.R.max * .25;
+            foreach (var pod in sim.R.pods)
+            {
+                sim.R.t = pod.t; Call(sim, "Supply", 0.0);
+                sim.R.ax = pod.x; sim.R.ay = pod.y; Call(sim, "Supply", 0.0);
+            }
+            Assert.That(sim.R.fuel, Is.EqualTo(1));
+        }
+        [Test]
+        public void NewReadoutsMatchCombatAndNeverUseCurrentOwnedLevelForPreview()
+        {
+            var sim = New();
+            Assert.That(sim.SkillReadout("d_n", 3), Does.Contain("10"));
+            Assert.That(sim.SkillReadout("c_crit", 3), Does.Contain("40%"));
+            Assert.That(sim.SkillReadout("d_fix", 3), Does.Contain("15%"));
+            Assert.That(sim.SkillReadout("e_val", 3), Does.Contain("1.5"));
+            Assert.That(sim.SkillReadout("w_laser", 1), Does.Contain("21.6%"));
+            Assert.That(sim.SkillReadout("w_laser", 0), Does.Contain("0%"));
+            sim.S.lv[Index("d_n")] = 3; Assert.That(sim.DroneCount, Is.EqualTo(10));
+            sim.S.lv[Index("c_crit")] = 3; Assert.That(sim.Crit, Is.EqualTo(.4));
+            double plain = sim.ValMult; sim.S.lv[Index("e_val")] = 3;
+            Assert.That(sim.ValMult / plain, Is.EqualTo(1.5).Within(.001));
+        }
+        [TestCase("w_chain_u")] [TestCase("w_frz_u")] [TestCase("w_clus_u")]
+        public void SupportUpgradeHasThreeIndependentPurchases(string id)
+        {
+            int index = Index(id);
+            Assert.That(SweepSim.Tiles(index), Is.EqualTo(3));
+            for (int stage = 1; stage <= 3; stage++) Assert.That(SweepSim.TileLv(index, stage), Is.EqualTo(stage));
+        }
+    }
+}

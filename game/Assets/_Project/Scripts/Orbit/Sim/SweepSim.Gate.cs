@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     {
         // ───────────────────────── 🛰 행성 관문 (09-26 사장님 「엄청 안 부서지는 무언가를 두고 그걸 레벨 디자인으로」 · 시안 HTSncyfVCbLX9kZiSBaGwo)
         public static readonly string[] GateNames = { Loc.T("폐우주정거장"), Loc.T("달 착륙선 잔해"), Loc.T("궤도 엘리베이터"), Loc.T("소행성 채굴기"), Loc.T("두 동강 난 화물선"), Loc.T("얼음 요새"), Loc.T("탐사 모선"), Loc.T("폭풍 관측소"), Loc.T("명왕성 탐사선"), Loc.T("혜성 채굴 기지"), Loc.T("보이저 탐사선"), Loc.T("성간 관문") };   // 항로 순위 0~7 (카이퍼는 끝)
-        public static readonly double[] GateHp = { 120, 506, 1275, 2088, 5725, 23000, 74510, 170000, 250000, 1000000, 2200000, 7000000 };   // 씨앗 3 대기뒤 화력 × 행성별 K · 임시값
+        public static readonly double[] GateHp = { 90, 220, 500, 1100, 3500, 23000, 74510, 170000, 250000, 1000000, 2200000, 7000000 };   // 씨앗 3 대기뒤 화력 × 행성별 K · 임시값
         public const int GateSig = 100;                                          // 관문 잔해 표시 (Junk.sig)
         public bool DebugGateProbe;   // pacing 전용: 실제 최대 체력으로 과잉 피해 제외, 공격 뒤 체력 복구
         public enum WeakRule { Always, Sequence, Periodic, Storm }
@@ -82,7 +82,7 @@ namespace SalvageRun.Orbit.Sim
             if (Frontier + 1 >= OrbitOrder.Length) { M.cleanReady = true; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; Emit(SwEv.Act, 0, 0, 1, 0, GateNames[Frontier] + Loc.T(" 붕괴")); return; }
             int next = OrbitOrder[Frontier + 1];
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0;
-            double bonus = S.runAvg * 3; S.cash += bonus;
+            double bonus = S.runAvg; S.cash += bonus;
             Emit(SwEv.Pop, d.x, d.y - 30, 0, 3, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · +") + Math.Round(bonus));
             Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 — ") + Orbits[next].name + Loc.T(" 항로"));
             AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + Loc.T("이(가) 부서졌다. ") + Orbits[next].name + Loc.T(" 항로가 열렸다."));

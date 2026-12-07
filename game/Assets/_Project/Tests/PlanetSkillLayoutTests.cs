@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using SalvageRun.Orbit;
@@ -8,6 +8,25 @@ namespace SalvageRun.Tests
 {
     public class PlanetSkillLayoutTests
     {
+        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        public void FocusedTreeCannotBeDraggedOrZoomedBehindChatRail(int ship)
+        {
+            var map = new PlanetSkillLayout(new SweepSim(new SweepState { main = ship }, new SweepMeta(), 3));
+            foreach (float width in new[] { 580f, 720f }) for (int zone = 0; zone < 12; zone++)
+            foreach (float x in new[] { -1800f, 0f, 1800f }) foreach (float y in new[] { -1600f, 0f, 1600f })
+            {
+                var size = new Vector2(width, 437); float zoom = 1.5f;
+                Vector2 offset = PlanetSkillLayout.ConstrainFocus(map.ZoneBounds(zone), size, ref zoom, new Vector2(x, y));
+                foreach (var node in map.stages) if (node.zone == zone)
+                {
+                    var center = size / 2 + node.position * zoom + offset;
+                    Assert.That(center.x, Is.InRange(37.9f, width - 37.9f));
+                    Assert.That(center.y, Is.InRange(37.9f, size.y - 37.9f));
+                }
+                var again = PlanetSkillLayout.ConstrainFocus(map.ZoneBounds(zone), size, ref zoom, offset);
+                Assert.That(Vector2.Distance(again, offset), Is.LessThan(.01f), "A settled view must not drift on purchase/repaint");
+            }
+        }
         [Test]
         public void RevealCanReverseAndReducedMotionSettlesImmediately()
         {
@@ -171,7 +190,8 @@ namespace SalvageRun.Tests
                 Assert.That(sim.DmgMul / original, Is.EqualTo(expected[level]).Within(1e-9));
                 Assert.That(SweepSim.PowerUpgradeAt(level), Is.EqualTo(sim.DmgMul / original).Within(1e-9));
             }
-            Assert.That(sim.NodeDesc(stat), Is.EqualTo(SweepSim.Nodes[stat].desc));
+            Assert.That(sim.SkillReadout("c_pow", 3), Does.Contain("2"));
+            Assert.That(sim.NodeDesc(stat), Is.Not.Empty);
         }
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
         public void SatelliteWingsRemainClickableWithoutOverlappingModuleTargets(int ship)

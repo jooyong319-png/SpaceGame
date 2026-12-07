@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
@@ -28,7 +28,6 @@ namespace SalvageRun.Orbit
         static readonly string[] ChatNicks = { "궤도덕후", "고철왕", "야간근무", "먼지구름", "토성까지", "위성이", "연쇄장인", "케슬러싫어", "청소광", "빔빔" };
         static readonly string[] ChatIdle = { "오늘 몇 번째 청소부임?", "브금 좋다", "궤도 청소 보면 잠 잘 옴", "출근 도장 찍었다", "ㅋㅋ 오늘도 성실", "잔해 소리 중독됨" };
         static readonly string[] ChatRun = { "쓸어 담는다", "오 연쇄", "깔끔하다", "저거 금고 아님?", "드론 일 잘하네", "ㅋㅋㅋ" };
-        static readonly string[] ChatTips = { "블랙홀은 크게 모아서 터뜨려야 이득이던데요", "관문엔 주포가 제일 잘 먹힘", "드론은 작은 조각 담당", "연료 탱크 옆에서 터뜨려 봐", "다음 행성 가기 전에 강화 보고 가자", "화력 먼저 찍는 게 국룰" };
         static readonly string[] ChatScared = { "ㄷㄷ", "소름", "괴담 ㄴㄴ", "이거 진짜임?", "무섭다", "그만해" };
         static readonly string[] ChatCensor = { "왜 지움?", "관리자 일함 ㅋㅋ", "방금 뭐였음", "캡처한 사람?" };
         static readonly string[] GhostLines = { "보고 있지", "캡슐 열지 마", "번호 세지 마", "관문 안에 우리 있어", "나도 청소부였어", "다음은 너야", "기록 이식 받지 마", "케슬러는 시청률만 봐", "원본은 #0", "여기서 멈춰" };
@@ -185,20 +184,30 @@ namespace SalvageRun.Orbit
             if (flow == 3 && now >= chatSkillNext && chatQ.Count == 0)
             {
                 chatSkillNext = now + 24;
-                if (sim.Lv("c_fuel") == 0) ChatAdd(UiText("오래 돌려면 연료도 좀 챙겨야겠는데", "More time out there would help. Fuel maybe?"));
-                else if (sim.Lv("c_pow") == 0) ChatAdd(UiText("버티는 건 됐고 이제 화력인가", "Endurance is sorted. More firepower next?"));
-                else if (S.cash < 1) ChatAdd(UiText("통장은 비었네 한 판 더 가자ㅋㅋ", "Wallet's empty. One more run lol"));
-                else ChatAdd(UiText("오늘은 어떤 쪽으로 키우려나", "Wonder what build we're going for today."));
+                ChatAdd(ContextualSkillChat());
                 return;
             }
             if (S.runs == 0 && flow == 2) { ChatAdd(Loc.T("첫 출동 가 보자")); return; }
             if (sim.GateUp && S.gateRuns <= 2 && Random.value < 0.6f) { ChatAdd(Loc.T("남은 출동 ") + S.gateRuns + Loc.T(" · 화력 괜찮나?")); return; }
-            if (S.cash > 0 && S.cash >= sim.S.runAvg * 0.8f && Random.value < 0.4f) { ChatAdd(Loc.T("돈 남았는데 트리 안 찍음?")); return; }
-            if (Random.value < 0.55f) { ChatAdd(Loc.T(ChatTips[Random.Range(0, ChatTips.Length)])); return; }
+            if (Random.value < 0.55f) { ChatAdd(ContextualSkillChat()); return; }
             ChatAdd(Loc.T(ChatIdle[Random.Range(0, ChatIdle.Length)]));
         }
 
         float chatSkillNext, chatPurchaseNext;
+        string ContextualSkillChat()
+        {
+            int major = System.Array.FindIndex(SweepSim.Nodes, n => n.id == SweepSim.PlanetBigOneId(sim.Frontier));
+            if (major >= 0 && sim.S.lv[major] == 0 && sim.State(major) == NodeSt.Poor)
+                return sim.NodeName(major) + UiText("까지 모아 보는 것도 괜찮겠네", " might be worth saving for.");
+            if (major >= 0 && sim.S.lv[major] == 0 && sim.State(major) == NodeSt.Can)
+                return sim.NodeName(major) + UiText(" 열렸네 다음 판 달라지겠다", " is available. That could change the next run.");
+            if (sim.AutoUnlocked && game.autoMode) return UiText("이젠 알아서 도네 다음엔 뭘 달아줄까", "It's working on its own now. What should we fit next?");
+            if (sim.GateUp) return UiText("관문 피해는 다음 출동에도 이어지더라", "Gate damage carries over to the next run.");
+            if (sim.Lv("c_pow") == 0) return UiText("단단한 잔해엔 주포 위력이 도움 되겠네", "More primary damage would help with the tough debris.");
+            if (sim.Lv("b_n") > 0) return UiText("블랙홀 모이는 거 보는 맛이 있네", "Watching that black hole gather debris is satisfying.");
+            if (sim.Lv("d_n") > 0) return UiText("드론이 옆에서 같이 치워주는구나", "The drones are cleaning alongside us.");
+            return UiText("누르고 있어도 계속 쏘네 손가락 좀 쉬자", "Holding fire works too. Give your clicking finger a rest.");
+        }
         void ChatSkillPurchased(int stat)
         {
             if (Time.unscaledTime < chatPurchaseNext || chatQ.Count > 0 || PlayerPrefs.GetInt("orbit.chat", 1) == 0) return;

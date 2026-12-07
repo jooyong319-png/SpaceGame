@@ -1,0 +1,2 @@
+PASS: shared fixed cockpit/tree anchor; 36 focused trees fit chat-safe viewport; map input viewport excludes chat; settings suppress chat; disabled chat restores full width.
+PASS: tooltip excludes chat

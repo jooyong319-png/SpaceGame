@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -12,6 +12,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>배 전용 칸이면 그 배 번호 · 아니면 -1</summary>
         public static int ShipOfNode(string id)
         {
+            if (id == "z10_weak") return 0; // Gold-panel reflection requires a beam segment.
             if (id != null && id.StartsWith("g_")) return id.StartsWith("g_mis_", StringComparison.Ordinal) ? MissileShip : id.StartsWith("g_har_", StringComparison.Ordinal) ? HarpoonShip : 0;
             if (id == null || id.Length < 4 || id[2] != '_') return -1;
             int k = Array.IndexOf(FormKey, id.Substring(0, 2)); return k > 0 ? k : -1;
@@ -22,9 +23,9 @@ namespace SalvageRun.Orbit.Sim
         int FLv(char c) { var k = Ship < FormKey.Length ? FormKey[Ship] : null; return k == null ? 0 : Lv(k + "_" + c); }
         /// <summary>🔧 포탑 그림 단계 (d4dda046 원본 규칙) — 전용 둘째 칸(_b) 2 · 각성(_x) 3 · 전용 칸 없는 배는 과부하 2 · ◆ 과열 사격 3</summary>
         public int MainTier { get { var k = Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return Lv(k + "_x") > 0 ? 3 : Lv(k + "_b") > 0 ? 2 : 1; } }
-        public bool AwkOwned => Ship >= 1 && FLv('x') > 0 || (S.weapon == 2 && Lv("w_chain_a") > 0) || (S.weapon == 5 && Lv("w_frz_a") > 0) || (S.weapon == 6 && Lv("w_clus_a") > 0) || (S.weapon2 == 2 && Lv("w_chain_a") > 0) || (S.weapon2 == 5 && Lv("w_frz_a") > 0) || (S.weapon2 == 6 && Lv("w_clus_a") > 0);
+        public bool AwkOwned => Ship >= 1 && FLv('x') > 0 || Lv("w_chain_a") > 0 || Lv("w_frz_a") > 0 || Lv("w_clus_a") > 0;
         public double AwkGauge => R == null ? 0 : R.awkG;
-        public string AwkName => Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : S.weapon == 2 || S.weapon2 == 2 ? Loc.T("뇌운 핵") : S.weapon == 5 || S.weapon2 == 5 ? Loc.T("절대영도") : Loc.T("파쇄 성운");
+        public string AwkName => Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : Lv("w_chain_a") > 0 ? Loc.T("뇌운 핵") : Lv("w_frz_a") > 0 ? Loc.T("절대영도") : Loc.T("파쇄 성운");
         double awkPow = 1, awkRad = 1; bool awakening;
 
         /// <summary>각성 게이지 — 주포로 맞히기 · 부수기 · 관문은 하나만 맞혀도 참</summary>
@@ -68,9 +69,9 @@ namespace SalvageRun.Orbit.Sim
                 }
                 case MissileShip: Emit(SwEv.Awake, ShipX, ShipY, 0, MissileShip); for (int i = 0; i < 3; i++) MissileFire(); break;   // 포화 발사
             }
-            if ((S.weapon == 2 || S.weapon2 == 2) && Lv("w_chain_a") > 0) { Emit(SwEv.Awake, sx, sy, 130, 102); for (int i = 0; i < 3; i++) { r.ax = sx + (i - 1) * 70; Tesla(); } }
-            if ((S.weapon == 5 || S.weapon2 == 5) && Lv("w_frz_a") > 0) { awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); FrostShot(); awkRad = 1; }
-            if ((S.weapon == 6 || S.weapon2 == 6) && Lv("w_clus_a") > 0) { awkRad = 1.8; Emit(SwEv.Awake, sx, sy, 170, 106); for (int i = 0; i < 4; i++) { r.ax = sx + (i == 0 ? 0 : Math.Cos(i * Math.PI * 2 / 3) * 110); r.ay = sy + (i == 0 ? 0 : Math.Sin(i * Math.PI * 2 / 3) * 80); ClusShot(); } awkRad = 1; }
+            if (Lv("w_chain_a") > 0) { Emit(SwEv.Awake, sx, sy, 130, 102); for (int i = 0; i < 3; i++) { r.ax = sx + (i - 1) * 70; Tesla(); } }
+            if (Lv("w_frz_a") > 0) { awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); FrostShot(); awkRad = 1; }
+            if (Lv("w_clus_a") > 0) { awkRad = 1.8; Emit(SwEv.Awake, sx, sy, 170, 106); for (int i = 0; i < 4; i++) { r.ax = sx + (i == 0 ? 0 : Math.Cos(i * Math.PI * 2 / 3) * 110); r.ay = sy + (i == 0 ? 0 : Math.Sin(i * Math.PI * 2 / 3) * 80); ClusShot(); } awkRad = 1; }
             r.ax = sx; r.ay = sy; awkPow = 1;
         }
 

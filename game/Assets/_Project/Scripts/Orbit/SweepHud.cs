@@ -100,6 +100,12 @@ namespace SalvageRun.Orbit
         void Update()
         {
             if (sim == null) return;
+            // Destructive confirmation takes priority over startup/ending transitions.
+            if (wipeAsk)
+            {
+                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) wipeAsk = false;
+                return;
+            }
             CastTick(); ChatPump();
             if (CastOn) return;
             ChatTick();

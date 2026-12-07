@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -36,6 +36,7 @@ namespace SalvageRun.Orbit.Sim
             if (i < 0 || i >= NodeCount || S.lv[i] > 0 || Nodes[i].id.StartsWith("p_")) return "";
             int z = Zone[i]; if (z < 0 || z >= PlanetBigOne.Length || z > ZoneOpen) return "";
             string id = Nodes[i].id;
+            if (z <= AutoUnlockZone) return ""; // Early upgrades use their visible chain prerequisites only.
             if (id == PlanetBigOne[z])
             {
                 int bought = 0; for (int j = 0; j < NodeCount; j++) if (j != i && Zone[j] == z && !Retired(j) && !Nodes[j].id.StartsWith("p_") && S.lv[j] > 0) bought++;
@@ -44,24 +45,24 @@ namespace SalvageRun.Orbit.Sim
             if (id == PlanetBigTwo[z])
             {
                 if (Lv(PlanetBigOne[z]) == 0) return Loc.T("새 장난감 먼저");
-                int major = PlanetMajorFork[z]; if (major >= 0 && ForkChosen(major) < 0) return Loc.T("갈림 먼저");
+                int major = PlanetMajorFork[z]; if (major >= 5 && ForkChosen(major) < 0) return Loc.T("갈림 먼저");
             }
             int fork = ForkOf(i);
             if (fork >= 0 && ForkFirstZone(fork) == z && Lv(PlanetBigOne[z]) == 0) return Loc.T("새 장난감 먼저");
             return "";
         }
         static readonly HashSet<string> FinishIds = new HashSet<string> { "x_barrage", "x_smite", "x_horde", "x_elite", "m_bh", "x_collapse", "x_hyper", "x_cluster", "x_cash", "x_compound", "w_laser_x", "w_laser_bx", "w_chain_bx", "w_vac_x", "w_vac_bx", "w_mine_x", "w_mine_bx", "w_frz_bx", "w_clus_bx", "w_rail_x", "w_rail_bx", "w_orb_x", "w_orb_bx" };
-        public int ForkOf(int i) { if (i < 0 || i >= NodeCount) return -1; for (int f = 0; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0) return f; return -1; }
+        public int ForkOf(int i) { if (i < 0 || i >= NodeCount) return -1; for (int f = 5; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0) return f; return -1; }
         public int SideOf(int i) { int f = ForkOf(i); if (f < 0) return -1; return Array.IndexOf(ForkIds[f][0], Nodes[i].id) >= 0 ? 0 : 1; }
-        public int ForkChosen(int fork) { if (fork < 0 || fork >= ForkIds.Length) return -1; for (int side = 0; side < 2; side++) foreach (var id in ForkIds[fork][side]) if (Lv(id) > 0) return side; return -1; }
+        public int ForkChosen(int fork) { if (fork < 5 || fork >= ForkIds.Length) return -1; for (int side = 0; side < 2; side++) foreach (var id in ForkIds[fork][side]) if (Lv(id) > 0) return side; return -1; }
         public bool CrossReady(int i)
         {
             if (i < 0 || i >= NodeCount) return true;
             switch (Nodes[i].id)
             {
-                case "x_mis_load": return ForkChosen(0) == 0 && Ship == MissileShip;
-                case "x_har_crit": return ForkChosen(0) == 1 && Ship == HarpoonShip;
-                case "x_eclipse": return ForkChosen(3) == 1 && ForkChosen(2) == 0;   // 성단 + 흡입 (갈림 2 = 블랙홀)
+                case "x_mis_load": return Lv("c_spin") > 0 && Ship == MissileShip;
+                case "x_har_crit": return Lv("c_first") > 0 && Ship == HarpoonShip;
+                case "x_eclipse": return Lv("n_twin") > 0 && Lv("b_pr") > 0;   // 성단 + 흡입 (갈림 2 = 블랙홀)
                 case "x_resonance": return Ship == 0 && Lv("w_laser") > 0;
                 default: return true;
             }
@@ -71,9 +72,9 @@ namespace SalvageRun.Orbit.Sim
             if (i < 0 || i >= NodeCount) return "";
             switch (Nodes[i].id)
             {
-                case "x_mis_load": return Loc.T("속사 + 미사일 주포");
-                case "x_har_crit": return Loc.T("강타 + 작살 주포");
-                case "x_eclipse": return Loc.T("성단 + 흡입");
+                case "x_mis_load": return ReadoutText("예열 포신 + 미사일 주포", "Heated barrel + missile primary");
+                case "x_har_crit": return ReadoutText("첫 발 강타 + 작살 주포", "First-hit boost + harpoon primary");
+                case "x_eclipse": return ReadoutText("쌍둥이 별 + 흡입 반경", "Twin stars + black-hole pull radius");
                 case "x_resonance": return Loc.T("빔 주포 + 보조 레이저");
                 default: return "";
             }
@@ -91,13 +92,15 @@ namespace SalvageRun.Orbit.Sim
         }
         double CostAt(int i, int l)
         {
-            if (InPlanetBox(i)) return Math.Ceiling(PlanetRunIncome[Zone[i]] * BoxPriceK * BoxRoleK(i) * Math.Pow(LevelK, Math.Min(l, 2)) * Math.Pow(LateLevelK, Math.Max(0, l - 2)) * (1 - 0.10 * Lv("e_used")));   // 임시값
+            if (InPlanetBox(i)) return Math.Ceiling(PlanetRunIncome[Zone[i]] * (Zone[i] == 0 ? 0.3 : BoxPriceK) * BoxRoleK(i) * IntroPrice(i, l) * (1 + (Zone[i] == 0 ? 4.0 : 0.75) * Math.Max(0, ChainStep[i])) * Math.Pow(LevelK, Math.Min(l, 2)) * Math.Pow(LateLevelK, Math.Max(0, l - 2)) * (1 - 0.10 * Lv("e_used")));
             if (IsFinish(Nodes[i].id) && l == 0) return Math.Max(Math.Ceiling(FinishSideCost(i) * 0.6), HasChain(i) && ChainParentIndex(i) >= 0 ? Math.Ceiling(CostAt(ChainParentIndex(i), 0) * 1.15) : 0);   // 임시값
             var n = Nodes[i]; int k = LevelTile(i, l); int z = ChainOf != null && ChainOf[i] >= 0 ? Zone[i] : ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1);
             return Math.Ceiling(LegacyBoxCostAdj[Math.Max(0, Math.Min(11, Zone[i]))] * CostMul * ZoneCostK[z] * (chainFirst != null && ChainOf[i] >= 0 ? chainFirst[i] : FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l) * (1 - 0.10 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1));   // 임시값
         }
-        public static readonly double[] PlanetRunIncome = { 98.04, 1.1e+04, 6.12e+05, 3.168e+06, 1.625e+07, 7.591e+08, 2.876e+09, 9.723e+09, 1.809e+11, 1.872e+12, 5.584e+12, 1.386e+13 };   // 임시값
-        public static double BoxPriceK = 0.3, LevelK = 1.6, LateLevelK = 1.15;   // 임시값
+        public static readonly double[] PlanetRunIncome = { 98, 20000, 60000, 5000000, 30000000, 2.847e+08, 1.079e+09, 3.646e+09, 6.784e+10, 7.02e+11, 2.094e+12, 5.198e+12 };
+        public static double BoxPriceK = 0.5, LevelK = 3.2, LateLevelK = 1.15;
+        // New systems are affordable to try; later stages retain their full saving target.
+        static double IntroPrice(int i, int level) => level != 0 ? 1 : Nodes[i].id == "b_n" ? .04 : Nodes[i].id == "d_n" ? .5 : Nodes[i].id == "w_laser" ? .7 : 1;
         bool InPlanetBox(int i) => ChainOf != null && ChainOf[i] >= 0 && (HasChain(i) || ShipOfNode(Nodes[i].id) >= 0);
         static double[] boxRoles;
         double BoxRoleK(int i)
@@ -189,7 +192,7 @@ namespace SalvageRun.Orbit.Sim
         // 🔴 칸 = 한 번 사기 (사장님 09-23: "한 칸에 1/3 이런식 말고 무조건 다음칸으로 넘어가지는 방식")
         //    레벨이 여럿인 칸은 많아야 셋으로 나눈다 — 한 칸이 여러 레벨을 한꺼번에 올리고, 가격은 그 레벨들 값을 합친 것
         public static bool Infinite(int i) => false;                     // ∞ 무한 칸은 없앴다 — 5단계 일반 칸 (09-26)
-        public static int Tiles(int i) => Infinite(i) || Nodes[i].id == "w_chain_u" || Nodes[i].id == "w_frz_u" || Nodes[i].id == "w_clus_u" ? 1 : Math.Min(Nodes[i].max, 3);
+        public static int Tiles(int i) => Infinite(i) ? 1 : Math.Min(Nodes[i].max, 3);
         /// <summary>j번째 칸을 사면 되는 레벨 — 앞 칸은 작게(1레벨), 뒤로 갈수록 크게. 12레벨이면 1 · 3 · 5 · 8 · 12</summary>
         public static int TileLv(int i, int j)
         {
@@ -298,7 +301,6 @@ namespace SalvageRun.Orbit.Sim
             if (!CrossReady(i)) return NodeSt.Locked;
             if (ForkLocked(i) || !FinishReady(i)) return NodeSt.Locked;
             if (PlanetStepNeed(i).Length > 0) return NodeSt.Locked;
-            if (Ring4(n.id) && Lv("p_jup") <= 0) return NodeSt.Locked;           // ✦ 외행성 면허 = 목성 항로
             if (Zone[i] > ZoneOpen) return NodeSt.Locked;                          // 🪐 그 행성 항로를 사야 열린다
             if (n.id.StartsWith("p_")) return NodeSt.Locked;                     // 🛰 항로는 관문을 부숴야 열린다 (09-26 — 구역 칸 개수 · 허가증 돈은 없앴다)
             if (HasChain(i)) return !ChainParentsBought(i) ? NodeSt.Hidden : S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;

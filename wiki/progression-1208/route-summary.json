@@ -1,0 +1,98 @@
+[
+  {
+    "mode": "tap",
+    "seed": 3,
+    "runs": 79,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 28
+  },
+  {
+    "mode": "tap",
+    "seed": 7,
+    "runs": 80,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 29
+  },
+  {
+    "mode": "tap",
+    "seed": 11,
+    "runs": 78,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 28
+  },
+  {
+    "mode": "hold",
+    "seed": 3,
+    "runs": 78,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 27
+  },
+  {
+    "mode": "hold",
+    "seed": 7,
+    "runs": 79,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 28
+  },
+  {
+    "mode": "hold",
+    "seed": 11,
+    "runs": 77,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 26
+  },
+  {
+    "mode": "tap-priority",
+    "seed": 3,
+    "runs": 78,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 27
+  },
+  {
+    "mode": "tap-priority",
+    "seed": 7,
+    "runs": 81,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 30
+  },
+  {
+    "mode": "tap-priority",
+    "seed": 11,
+    "runs": 80,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 29
+  },
+  {
+    "mode": "hold-priority",
+    "seed": 3,
+    "runs": 81,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 30
+  },
+  {
+    "mode": "hold-priority",
+    "seed": 7,
+    "runs": 79,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 28
+  },
+  {
+    "mode": "hold-priority",
+    "seed": 11,
+    "runs": 80,
+    "won": true,
+    "dead": false,
+    "auto_arrival_run": 29
+  }
+]

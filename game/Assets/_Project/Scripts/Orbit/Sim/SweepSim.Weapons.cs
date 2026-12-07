@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -251,7 +251,7 @@ namespace SalvageRun.Orbit.Sim
                 if (r.chan[cw] > 0) { r.chan[cw] -= dt; r.chanNext[cw] -= dt; if (r.chanNext[cw] <= 0) { r.chanNext[cw] = Gap * 0.25; Emit(SwEv.Proc, r.chanX[cw], r.chanY[cw], cw, 2); FireAt(cw, r.chanX[cw], r.chanY[cw]); } }   // kk 2 = 이어 쏘기 (포대만)
             VolleyTick(dt);
             if (r.next > 0) return;
-            if (ManualFire && !FireHeld) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
+            if (ManualFire && !FireHeld && !(r.presses > 0 && r.t - r.lastPress <= .15)) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
             if (!TargetNear(r.ax, r.ay)) { r.next = 0.05; return; }         // ⛽ 조준점 근처에 잔해가 없으면 쉰다 — 연료도 안 닳는다
             double over = Lv("c_over") > 0 && r.fuel < 5 ? 0.5 : 1;
             r.next = Gap * over * Rate(0) / ((1 + SpinMax * SpinFrac) * (Lv("x_barrage") > 0 ? 1.4 : 1));   // 임시값
@@ -261,7 +261,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("c_twin") > 0) { Fire(0); Procs(); if (Rnd() < 0.1 * EffectLevel("c_double") + Part("dbl")) { Fire(0); Procs(); } }   // 임시값
         }
         // 👆 수동 사격 — 누를 때마다 조준점에 한 방 더 (위력 ×1.5 · 0.2초 간격). 무기 발동 · 전탄 게이지도 굴러간다 (09-24 사장님 37번 「클릭에 요소」)
-        public void PressFire() { var r = R; if (r == null || r.over) return; r.presses++; r.tapCombo = r.t - r.lastPress <= 0.3 ? Math.Min(10, r.tapCombo + 1) : 0; r.lastPress = r.t; if (r.t - r.lastShot >= 0.12) r.next = 0; }   // 👆 누르는 순간 바로 쏜다 (너무 빠른 연타는 0.12초로 막음)
+        public void PressFire() { var r = R; if (r == null || r.over) return; r.presses++; r.tapCombo = r.t - r.lastPress <= 0.3 ? Math.Min(10, r.tapCombo + 1) : 0; r.lastPress = r.t; } // Clicking records input; it must not bypass the weapon cooldown.
         public const double SpinT = 2;
         public double SpinMax => 0.3 * Lv("c_spin");
         public double SpinFrac => R == null || Lv("c_spin") <= 0 ? 0 : R.spin / SpinT;
@@ -670,7 +670,7 @@ namespace SalvageRun.Orbit.Sim
             dmg = P5HitDamage(d, dmg, rawDmg, src, spread, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY);                        // 언 것은 두 배
             if (d.att == Att.Ice && Lv("z2_ice") > 0 && src == 0) d.hp = Math.Min(d.hp, dmg);   // 임시값
             if (src == 0 && Lv("z1_slow") > 0 && R.aimStill >= 1 && d.sig != GateSig && (d.x - R.ax) * (d.x - R.ax) + (d.y - R.ay) * (d.y - R.ay) <= AimRadius * AimRadius) dmg = Math.Max(1, RoundP(dmg * 1.5));   // 임시값
-            if (src == 0 && R != null && Ship >= 1 && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
+            if (src == 0 && R != null && AwkOwned && !(d.sig == GateSig && !GateReady)) MainHitMod(d);   // ✨ 각성 충전 (배 전용 각성 칸이 있을 때)
             if (d.sig == GateSig && !GateReady) return;   // 🛡 방어막
             if (src == 0 && dmgCat <= 0 && smiteShot) { dmg *= 5; Emit(SwEv.Crit, d.x, d.y - 24, 5); }   // 임시값 · 화면 「×5」
             if (src == 0 && dmgCat <= 0 && (weakPrimary || !double.IsNaN(weakX)) && spread && d.sig == GateSig && Frontier != 10 && WeakHit(d, double.IsNaN(weakX) ? R.ax : weakX, double.IsNaN(weakY) ? R.ay : weakY)) { double mult = Frontier == 5 ? 1 : Frontier == 7 ? 3 : WeakDamageK; if (Frontier == 5) { bool alreadyOpen = R.t < R.shellUntil; R.shellUntil = R.t + 2; Emit(SwEv.P5Burst, d.x, d.y); if (!alreadyOpen) dmg *= 2; } else dmg = Math.Max(1, RoundP(dmg * mult)); WeakPoint(out double wx, out double wy); Emit(SwEv.WeakHit, wx, wy, Frontier == 5 ? 2 : mult); }   // 임시값

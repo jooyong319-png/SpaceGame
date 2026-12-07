@@ -260,6 +260,7 @@ namespace SalvageRun.Orbit
         {
             var S = sim.S; var R = sim.R;
             RunStatusHeader();
+            AutoSwitch();
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
                 var gj = sim.GateJunk;
@@ -327,23 +328,11 @@ namespace SalvageRun.Orbit
         public bool overAuto;
         void AutoSwitch()
         {
-            bool on = game.autoMode;
-            // 가운데 — 은은하게, 점이 늘었다 줄었다
-            if (false && on && !sim.R.over)                                  // 가운데 「AUTO...」 뺌 — 시험 단추만 (09-24 17번)
-            {
-                int dots = (int)(Time.unscaledTime * 2.2f) % 4;
-                float a = 0.22f + 0.1f * Mathf.Sin(Time.unscaledTime * 3f);
-                GUI.color = new Color(1f, 0.87f, 0.58f, a);
-                Lbl(new Rect(vw / 2 - 150, 250, 300, 60), "<size=44><b>AUTO" + new string('.', dots) + "</b></size>", center);
-                GUI.color = Color.white;
-            }
-            // 🧪 시험용 작은 단추 — 오른쪽 아래 구석 (09-24 사장님 「오토 제거, 테스트할 겸 버튼만」) · 키보드 A 그대로
-            var r = new Rect(vw - 134, RefH - 68, 92, 14);
-            if (!on) { overAuto = false; return; }                             // 꺼져 있으면 안 그린다 — A 키로 켠다 (09-26 정돈 8)
+            if (!sim.AutoUnlocked) { overAuto = false; return; }
+            var r = new Rect(vw - 174, RefH - 72, 156, 30);
             overAuto = r.Contains(Event.current.mousePosition);
-            GUI.color = on ? new Color(0.3f, 0.21f, 0.06f, 0.85f) : new Color(0.05f, 0.05f, 0.08f, 0.6f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Lbl(r, "<size=9><color=" + (on ? "#ffdf95" : "#4a5260") + Loc.T(">시험 · 자동 ") + (on ? Loc.T("켬") : Loc.T("끔")) + "</color></size>", center);
-            if (Bt(r, GUIContent.none, GUIStyle.none)) game.ToggleAuto();
+            string state = game.autoAiming ? UiText("운항 중", "ACTIVE") : game.autoMode ? UiText("대기", "READY") : UiText("끔", "OFF");
+            if (BpBtn(r, "AUTO · " + state + "  [A]")) game.ToggleAuto();
         }
 
         void Lcd(Rect r, float glow)                                            // 🟩 계기판 액정 — 어두운 초록 · 안쪽 그림자

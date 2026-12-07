@@ -79,7 +79,7 @@ namespace SalvageRun.Orbit
         {
             TestAim = false; TestHold = false;                                // 시험 스위치는 Play 를 넘어 남는다 (정적) — 켜진 채 남으면 사장님 커서가 안 먹는다
             SweepHud.CastReq = false;
-            autoMode = false; PlayerPrefs.DeleteKey("orbit.auto");               // 🎯 09-29 사장님 「자동 조준은 없애고」 — 사람은 못 켠다 (에디터 캡처 도구만 autoMode 를 직접 켠다)
+            autoMode = PlayerPrefs.GetInt("orbit.auto", 1) != 0;
             Application.targetFrameRate = 60;
             OrbitMusic.Ensure();                                             // 🎵 배경음 (09-25)
             if (!Application.isEditor)                                                  // 🖥 빌드는 전체 화면으로 시작 (09-24) — 창 모드 · 창 크기는 설정에서 (09-27, Alt+Enter 끔)
@@ -328,9 +328,11 @@ namespace SalvageRun.Orbit
 
         void ReadAim()
         {
+            SyncAutoUnlock();
             var mouse = Mouse.current;
             aimOn = false; holdOn = false;
             var kb = Keyboard.current;
+            if (kb != null && kb.aKey.wasPressedThisFrame && hud != null && !hud.Blocking) ToggleAuto();
             if (hud != null && !hud.Blocking && (SweepHud.CastReq || kb != null && kb.qKey.wasPressedThisFrame)) castPending = true;   // 블랙홀 스킬 (Q · 아래 칸) — 모달 뒤 요청은 버린다
             if (hud == null || hud.Blocking) castPending = false;
             SweepHud.CastReq = false;
@@ -349,7 +351,7 @@ namespace SalvageRun.Orbit
             sim.MouseHeld = manual;
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
-            sim.FireHeld = manual || autoAiming && !hud.manualFire;
+            sim.FireHeld = manual || autoAiming;
             if (manual && mouse.leftButton.wasPressedThisFrame) sim.PressFire();   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
             if (autoAiming) { AutoAim(3); return; }
             if (!inside) return;
@@ -364,10 +366,39 @@ namespace SalvageRun.Orbit
         public bool autoAiming, autoMode;
         public static float ShakeMul = 1f, FlashMul = 1f;               // ⚙ 설정 — 흔들림 · 번쩍임
         float brokeWinT, brokeStopT; int brokeWinN;                                   // 💥 최근 0.25초 부서진 수 — 적을 때만 굵은 연출
-        public void ToggleAuto() { autoMode = !autoMode; PlayerPrefs.SetInt("orbit.auto", autoMode ? 1 : 0); PlayerPrefs.Save(); OrbitSfx.Play("tick", 0.7f); }
+        bool autoUnlockedLast;
+        void SyncAutoUnlock()
+        {
+            bool unlocked = sim.AutoUnlocked;
+            if (!unlocked) autoMode = false;
+            else if (!autoUnlockedLast)
+            {
+                autoMode = PlayerPrefs.GetInt("orbit.auto", 1) != 0;
+                if (!sim.M.flags.Contains("auto:unlocked"))
+                {
+                    sim.M.flags.Add("auto:unlocked");
+                    hud?.Banner(Loc.En ? "AUTO unlocked · watch your ship work" : "자동 운항 해금 · 이제 청소선에 맡겨보세요", 1, 4f);
+                    Save();
+                }
+            }
+            autoUnlockedLast = unlocked;
+        }
+        public void ToggleAuto()
+        {
+            if (sim == null || !sim.AutoUnlocked) return;
+            autoMode = !autoMode; autoRetarget = 0;
+            PlayerPrefs.SetInt("orbit.auto", autoMode ? 1 : 0); PlayerPrefs.Save(); OrbitSfx.Play("tick", .7f);
+        }
         void AutoAim(int al)
         {
             var R = sim.R;
+            if (sim.GateUp && sim.GateJunk != null)
+            {
+                sim.WeakPoint(out double x, out double y);
+                autoTarget = new Vector2((float)x, (float)y);
+                aimPx = Vector2.MoveTowards(aimPx, autoTarget, 380 * Time.deltaTime * timeScale);
+                aimOn = true; return;
+            }
             autoRetarget -= Time.deltaTime; autoBanT -= Time.deltaTime;
             // 🔴 한 잔해에 붙어 2초 동안 체력이 안 줄면 포기하고 4초 동안 다시 안 고른다 (사장님 09-24 「화성에서 오토가 멈춤」 — 얼음 껍질)
             if (autoJunk != null && !autoJunk.dead && Vector2.Distance(aimPx, new Vector2((float)autoJunk.x, (float)autoJunk.y)) < 24)

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -151,7 +151,7 @@ namespace SalvageRun.Orbit
         {
             if (sim.M.cleanReady || sim.R.clean) return UiText("남은 잔해를 치워 궤도 청소 완료", "Clear the remaining debris to finish");
             if (sim.M.endless) return UiText("잔해를 치우고 더 깊은 궤도로", "Clear debris and reach deeper orbits");
-            if (!sim.GateUp) return UiText("잔해를 모아 강화 · 준비 3회 뒤 보스 도전 2회", "Earn upgrades · 3 preparation runs, then 2 boss attempts");
+            if (!sim.GateUp) return UiText($"잔해를 모아 강화 · 준비 {SweepSim.GateWaitN}회 뒤 보스 도전 {SweepSim.GateRunsN}회", $"Earn upgrades · {SweepSim.GateWaitN} preparation runs, then {SweepSim.GateRunsN} boss attempts");
             return sim.S.gateRuns <= 1 ? UiText("마지막 기회 · 관문을 부수면 다음 행성", "Last chance · destroy the gate to advance")
                 : UiText("관문을 직접 조준 · 남은 체력은 다음 도전에 유지", "Aim at the gate · damage carries into the next attempt");
         }

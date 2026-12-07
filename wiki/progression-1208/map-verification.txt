@@ -1,0 +1,1 @@
+PASS: all 3 ships / 12 zones; fixed 56-unit spacing; real purchase badges; overlap-only closing; purchase stability; discovery/no camera change; state restore; fork confirmation and opposite lock; independent stage purchase, exact charge, duplicate/skip rejection; expansion destination locks, local completion and badge; all 36 focused trees fit the viewport.

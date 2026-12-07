@@ -435,6 +435,13 @@ namespace SalvageRun.Orbit
             if (PlanetChatReserved) left = Mathf.Max(left, DockChatRect.xMax + 12);
             return new Rect(left, 104, right - left, 437);
         }
+        void ConstrainFocusedPlanet()
+        {
+            int zone = planetView.focus;
+            if (zone < 0 || zone > sim.ZoneOpen || !PlanetExpanded(zone) || planetCameraMoving) return;
+            Vector2 p = PlanetSkillLayout.ConstrainFocus(planetLayout.ZoneBounds(zone), planetArea.size, ref planetView.zoom, new Vector2(planetView.x, planetView.y));
+            planetView.x = p.x; planetView.y = p.y;
+        }
         void Bay()
         {
             if (sim.S.main < 0) { MainChoice(); return; }
@@ -462,18 +469,19 @@ namespace SalvageRun.Orbit
                     float next = Mathf.Clamp(planetView.zoom * Mathf.Pow(1.09f, -ev.delta.y), .4f, 1.5f);
                     var offset = new Vector2(planetView.x, planetView.y);
                     offset = mouse - planetArea.center - (mouse - planetArea.center - offset) * (next / planetView.zoom);
-                    planetView.x = offset.x; planetView.y = offset.y; planetView.zoom = next; planetTipPlaced = false; ev.Use(); SavePlanetView();
+                    planetView.x = offset.x; planetView.y = offset.y; planetView.zoom = next; ConstrainFocusedPlanet(); planetTipPlaced = false; ev.Use(); SavePlanetView();
                 }
                 if (ev.type == EventType.MouseDown && (ev.button == 0 || ev.button == 1)) { if (planetCameraMoving) { planetCameraMoving = false; SavePlanetView(); } planetDragging = true; planetDragMoved = false; planetDragButton = ev.button; planetDragStart = planetDragLast = mouse; }
             }
             if (ev.type == EventType.MouseDrag && planetDragging)
             {
                 if ((mouse - planetDragStart).sqrMagnitude > 36) planetDragMoved = true;
-                if (planetDragMoved) { planetView.focus = -1; planetView.x += mouse.x - planetDragLast.x; planetView.y += mouse.y - planetDragLast.y; planetDragLast = mouse; planetTipPlaced = false; ev.Use(); }
+                if (planetDragMoved) { planetView.x += mouse.x - planetDragLast.x; planetView.y += mouse.y - planetDragLast.y; ConstrainFocusedPlanet(); planetDragLast = mouse; planetTipPlaced = false; ev.Use(); }
             }
             if (ev.type == EventType.MouseUp && planetDragging && ev.button == planetDragButton) { planetDragging = false; if (planetDragMoved) { ev.Use(); SavePlanetView(); } }
             // Keep a recoverable bounded camera, but never fit automatically after a purchase/discovery.
             planetView.x = Mathf.Clamp(planetView.x, -900, 900); planetView.y = Mathf.Clamp(planetView.y, -750, 750);
+            ConstrainFocusedPlanet();
             planetNodeRects.Clear(); planetStageRects.Clear(); planetHubRects.Clear(); tileScr.Clear();
             foreach (var n in planetLayout.stages) if (PlanetReveal(n.zone) > .001f)
             {
@@ -493,7 +501,7 @@ namespace SalvageRun.Orbit
             planetPath.Clear(); int ancestor = planetSelected;
             for (int guard = 0; ancestor >= 0 && guard < SweepSim.NodeCount; guard++) { planetPath.Add(ancestor); ancestor = sim.ChainParentIndex(ancestor); }
             // Keep the circuit backdrop continuous; only the interactive map is clipped to the safe viewport.
-            var backdrop = new Rect(left, 104, right - left, 437);
+            var backdrop = planetArea;
             var board = TreeArt("board_tile");
             if (board != null)
             {
@@ -504,6 +512,12 @@ namespace SalvageRun.Orbit
                     new Rect(-planetView.x / tileSize, (planetView.y - backdrop.height) / tileSize,
                         backdrop.width / tileSize, backdrop.height / tileSize));
                 GUI.color = Color.white;
+            }
+            if (PlanetChatReserved)
+            {
+                CastBox(new Rect(left, 104, planetArea.xMin - left - 8, 437), new Color(.025f, .04f, .065f));
+                CastBox(new Rect(planetArea.xMin - 6, 104, 1, 437), new Color(.15f, .24f, .31f));
+                Lbl(new Rect(left + 8, 112, planetArea.xMin - left - 24, 24), UiText("방송 채팅", "Broadcast chat"), small);
             }
             GUI.BeginGroup(planetArea);
             Vector2 Local(Vector2 p) => PlanetScreen(p) - planetArea.position;
@@ -603,14 +617,16 @@ namespace SalvageRun.Orbit
                 if (planetArea.Contains(mouse) && !planetDragMoved && Bt(hit, GUIContent.none, GUIStyle.none)) { ExpandPlanet(z, true); planetView.focus = z; if (PlanetExpanded(z)) KeepPlanetVisible(z); SavePlanetView(); }
             }
             ShipAbilityPreview(ship);
+            ShipAutoControl(ship);
             GUI.EndGroup(); GUI.color = Color.white;
             PlanetNavigation(left, right);
             // Header and navigation are outside the map's clip; no persistent detail panel.
             Lbl(new Rect(left + 4, 13, 250, 30), "<size=20><color=#ffdf95>" + KNum.Fmt(sim.S.cash) + "</color></size>", label);
+            if (BpBtn(new Rect(right - 474, 12, 122, 28), UiText("우주선 · AUTO", "Ship · AUTO"))) { planetView.focus = -1; MovePlanetCamera(Vector2.zero, 1.1f); }
             if (BpBtn(new Rect(right - 346, 12, 100, 28), UiText("전체 지도", "Overview"))) { planetView.focus = -1; MovePlanetCamera(Vector2.zero, .4f); }
             if (BpBtn(new Rect(right - 240, 12, 100, 28), UiText("현재 행성", "Current"))) FocusPlanet(sim.ZoneOpen);
             if (BpBtn(new Rect(right - 134, 12, 130, 28), Loc.T("궤도일보") + (sim.Unread > 0 ? " · " + sim.Unread : ""))) { newsOpen = true; newsSel = -1; }
-            Lbl(new Rect(left + 4, 550, right - left, 22), UiText("상단 행성: 바로 이동   지도 행성: 접기·펼치기   스킬: 강화   휠: 확대   끌기: 이동", "Top planets: jump   Map planets: expand/collapse   Skill: upgrade   Wheel: zoom   Drag: pan"), small);
+            Lbl(new Rect(left + 4, 550, right - left, 22), UiText("상단 행성: 바로 이동   스킬: 강화   휠: 확대   전체 지도: 자유 이동", "Top planets: jump   Skill: upgrade   Wheel: zoom   Overview: free pan"), small);
             if (GUI.enabled && !ModalUp && !planetCameraMoving && Time.unscaledTime - planetHoverAt >= .2f)
             {
                 if (planetHover >= 0 && planetStageRects.TryGetValue(planetHoverStage, out var cr)) PlanetTooltip(planetHover, -1, cr);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -9,7 +9,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Tests
 {
-    public class OrbitSaveAndInputTests
+    public class OrbitSaveAndInputTests : InputTestFixture
     {
         const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
 
@@ -97,7 +97,8 @@ namespace SalvageRun.Tests
                 hud.lobby = !ending; hud.wipeAsk = true;
                 string state = JsonUtility.ToJson(game.sim.S), meta = JsonUtility.ToJson(game.sim.M);
                 keyboard = InputSystem.AddDevice<Keyboard>(); keyboard.MakeCurrent();
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape)); InputSystem.Update();
+                Press(keyboard.escapeKey);
+                Assert.That(keyboard.escapeKey.wasPressedThisFrame, Is.True, "Synthetic Escape transition was not delivered");
                 hud.GetType().GetMethod("Update", PrivateInstance).Invoke(hud, null);
                 Assert.That(hud.wipeAsk, Is.False);
                 Assert.That(hud.lobby, Is.EqualTo(!ending));

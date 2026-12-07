@@ -17,6 +17,21 @@ namespace SalvageRun.Orbit
         public readonly List<int>[] zones = new List<int>[12];
         public readonly Dictionary<int, Node> byStat = new Dictionary<int, Node>();
         public readonly bool[,] conflicts = new bool[12, 12];
+        public Rect ZoneBounds(int zone)
+        {
+            Vector2 low = planets[zone], high = low;
+            foreach (var n in stages) if (n.zone == zone) { low = Vector2.Min(low, n.position); high = Vector2.Max(high, n.position); }
+            return Rect.MinMaxRect(low.x, low.y, high.x, high.y);
+        }
+        // A focused tree is a readable panel, not an unrestricted canvas. The overview remains freely pannable.
+        public static Vector2 ConstrainFocus(Rect bounds, Vector2 size, ref float zoom, Vector2 offset)
+        {
+            const float margin = 38;
+            zoom = Mathf.Min(zoom, (size.x - margin * 2) / Mathf.Max(1, bounds.width), (size.y - margin * 2) / Mathf.Max(1, bounds.height));
+            float minX = -size.x / 2 + margin - bounds.xMin * zoom, maxX = size.x / 2 - margin - bounds.xMax * zoom;
+            float minY = -size.y / 2 + margin - bounds.yMin * zoom, maxY = size.y / 2 - margin - bounds.yMax * zoom;
+            return new Vector2(Mathf.Clamp(offset.x, minX, Mathf.Max(minX, maxX)), Mathf.Clamp(offset.y, minY, Mathf.Max(minY, maxY)));
+        }
         readonly Dictionary<long, Vector2[]> routes = new Dictionary<long, Vector2[]>();
         public PlanetSkillLayout(SweepSim sim, bool groupDependencies = true)
         {

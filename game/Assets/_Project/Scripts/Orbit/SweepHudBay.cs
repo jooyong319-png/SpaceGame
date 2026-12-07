@@ -1134,6 +1134,8 @@ namespace SalvageRun.Orbit
 
         string Val(string id, int l)
         {
+            string reviewed = sim.SkillReadout(id, l);
+            if (reviewed != null) return reviewed;
             switch (id)
             {
                 case "c_pow": return Loc.T("피해 ") + "×" + SweepSim.PowerUpgradeAt(l).ToString("0.#");

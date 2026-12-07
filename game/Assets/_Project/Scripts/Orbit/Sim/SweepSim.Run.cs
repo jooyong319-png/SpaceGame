@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -228,7 +228,7 @@ namespace SalvageRun.Orbit.Sim
             if (aim) { double dx = ax - r.ax, dy = ay - r.ay; r.aimStill = dx * dx + dy * dy < 16 ? r.aimStill + dt : 0; if (dx * dx + dy * dy >= 16) { double len = Math.Sqrt(dx * dx + dy * dy); r.aimDirX = dx / len; r.aimDirY = dy / len; } if (Lv("z6_vertical") > 0 && Math.Abs(dy) > Math.Abs(dx) && Math.Abs(dy) / Math.Max(0.0001, dt) > 80) r.verticalUntil = r.t + 0.15; r.oldAx = r.ax; r.oldAy = r.ay; r.ax = ax; r.ay = ay; }   // 임시값
             if (Lv("z0_trail") > 0 && aim) AimTrail(dt);
             if (r.fuel > 0) r.fuel -= dt * FuelIdle;                       // ⛽ 가만히 있어도 조금씩 — 쏠 때 더 닳는다 (09-26 사장님 「공격에 연료를 닳게」)
-            bool spinHeld = Lv("c_spin") > 0 && (ManualFire ? FireHeld : MouseHeld) && r.fuel > 0;
+            bool spinHeld = Lv("c_spin") > 0 && ((ManualFire ? FireHeld : MouseHeld) || r.presses > 0 && r.t - r.lastPress <= .25) && r.fuel > 0;
             r.spin = spinHeld ? Math.Min(SpinT, r.spin + dt) : Math.Max(0, r.spin - dt * 2);
 
             // 🌀 블랙홀 스킬 — 누르면 그 자리에 열려 3초 빨아들이고 저절로 터진다. 칸은 시간 따라 찬다
@@ -355,7 +355,7 @@ namespace SalvageRun.Orbit.Sim
                 {
                     p.got = true;
                     if (p.kind == 1) { Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 1, Loc.T("블랙홀!")); OpenHole(); }
-                    else { double s2 = Math.Min(4, r.max - r.fuel); if (s2 > 0) r.fuel += s2; Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 0, Loc.T("연료 +4초")); }
+                    else { double added = AddFuel(4); Emit(SwEv.SupplyGet, r.ax, r.ay - 18, 0, 0, Loc.En ? "Fuel +" + added.ToString("0.#") : "연료 +" + added.ToString("0.#")); }
                     continue;
                 }
             }

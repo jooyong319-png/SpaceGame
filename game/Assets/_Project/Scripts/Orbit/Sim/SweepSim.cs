@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public const double EX = 480, EY = 310, Tilt = 0.6;
-        public const int GateRunsFirst = 2, GateRunsN = 2, GateWaitN = 3;   // 🛰 12-05 사장님 「2판 동안 보스 잡기 · 못 잡으면 게임 오버」
+        public const int GateRunsFirst = 3, GateRunsN = 3, GateWaitN = 5;   // 🛰 12-05 사장님 「2판 동안 보스 잡기 · 못 잡으면 게임 오버」
         public double RecordBonus => M.bestZone > Frontier ? 0.30 - 0.20 * Frontier / Math.Max(1, M.bestZone) : 0;   // 임시값
         public static readonly int[] MainUnlockZone = { 0, 2, 5 };   // 임시값: 주포 해금 = 기록(가장 먼 행성 순위) · 빔 처음부터 · 미사일 화성 · 작살 토성 (사장님 12-04)
         public bool MainOpen(int i) => i >= 0 && i < Ships.Length && M.bestZone >= MainUnlockZone[i];
@@ -162,7 +162,7 @@ namespace SalvageRun.Orbit.Sim
         public static bool Retired(int i) => RetiredIds.Contains(Nodes[i].id);
         static readonly HashSet<string> RetiredIds = new HashSet<string> { "e_shop", "e_quest", "c_spd", "h_pow1", "h_pow2", "h_pow3", "i_claw", "m_claw", "k_claw", "m_crit", "h_luck", "h_fuel", "m_fuel", "h_gate2", "h_gate3", "h_gate4", "d_fact", "h_dr", "m_dcount", "k_drone", "i_drone", "m_drone", "s_speed", "i_bh", "k_bh", "h_chain", "h_val", "i_eco", "m_val", "k_eco", "i_route", "m_route", "k_route", "h_shop", "w_slot2", "q_lazy", "g_beam_r", "w_laser_e", "w_laser_x", "w_laser_be", "w_laser_bx", "w_chain_be", "w_chain_bx", "w_vac_e", "w_vac_x", "w_vac_be", "w_vac_bx", "w_mine_e", "w_mine_x", "w_mine_be", "w_mine_bx", "w_frz_be", "w_frz_bx", "w_clus_be", "w_clus_bx", "w_rail_e", "w_rail_x", "w_rail_be", "w_rail_bx", "w_orb_e", "w_orb_x", "w_orb_be", "w_orb_bx" };
         static readonly Dictionary<string, int> OldMax40 = new Dictionary<string, int> { ["c_pow"] = 12, ["c_crit"] = 6, ["c_fuel"] = 10, ["d_n"] = 8, ["d_mag"] = 5, ["b_n"] = 4, ["b_br"] = 6, ["e_val"] = 10, ["c_rad"] = 8, ["c_double"] = 5, ["d_spd"] = 6, ["d_reach"] = 5, ["c_find"] = 5, ["b_pr"] = 6, ["b_cap"] = 6, ["b_pf"] = 5, ["b_chain"] = 8, ["b_pack"] = 5, ["e_vault"] = 6, ["e_att"] = 5, ["e_save"] = 5, ["n_rate"] = 4, ["n_feed"] = 4, ["n_blast"] = 4 };   // 임시값
-        int EffectLevel(string id) => OldMax40.TryGetValue(id, out int oldMax) ? (int)Math.Ceiling(Lv(id) * (double)oldMax / Nodes[NodeIx[id]].max) : Lv(id);   // 임시값
+        int EffectLevel(string id) => EffectLevelAt(id, Lv(id));   // 임시값
         void MigrateTree40()
         {
             for (int i = 0; i < NodeCount; i++)
@@ -175,8 +175,8 @@ namespace SalvageRun.Orbit.Sim
         public int MaxOrbit { get { int m = 0; foreach (int i in OrbitOrder) if (Open(i)) m = i; return m; } }   // 가장 먼 (순위)
         public bool Open(int i) => i == 0 || (S.planets & (1 << i)) != 0 || Lv(PlanetNode[i]) > 0;
         public bool OnSale(int i) => false;                                      // 🛰 허가증은 없앴다 — 관문을 부숴야 열린다
-        public static readonly double[] PlanetFuel = { 17.2, 24, 30, 43.2, 50.4, 66, 78, 79.2, 84, 94.8, 97.2, 98.4 };   // 임시값
-        public double FuelMax => Math.Max(10, PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] * (1 + (Lv("c_fuel") > 0 ? 0.05 * (Lv("c_fuel") + Frontier) : 0)) * (1 + 0.05 * Lv("d_fix")) + Part("fuel"));   // 임시값
+        public static readonly double[] PlanetFuel = { 18, 23, 28, 33, 38, 43, 48, 53, 58, 63, 68, 73 };
+        public double FuelMax => Math.Max(10, PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] * (1 + 0.05 * Lv("c_fuel")) * (1 + 0.05 * Lv("d_fix")) + Part("fuel"));
         public const double FuelTankPct = 0.03;   // ⛽ 09-26 사장님 「30초도 김」 — 한 판은 20초 남짓으로 묶는다
         public const double FuelCap = 22;
         double FuelRaw => Math.Max(12, 20.0 * 1 * (Lv("k_claw") > 0 ? 0.85 : 1)) * (1 + 0.25 * Lv("m_fuel"));   // ⚠ 트리 연료 칸은 상한에 막혀 거의 안 듣는다 — 트리 압축 때 다른 효과로
@@ -240,6 +240,6 @@ namespace SalvageRun.Orbit.Sim
           // 💰 09-27 칸 값 배수 — 열린 관문 수마다 (봇으로 「가장 싼 칸 ≈ 판 벌이 0.6판」에 맞춤 · 예전 2.3^관문)                   // 행성 한 칸 = 벌이 ×3 · 관문을 부술 때마다 아직 안 산 칸 값 ×3 (봇으로 맞춤)
         public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank);
         public static double PlanetMulOf(int orbit) => PlanetMul(Math.Max(0, Array.IndexOf(OrbitOrder, orbit)));                                   // 💰 09-26 고철 시세 묶음 · 의뢰 폐지로 줄어든 벌이를 되돌린다 (봇으로 맞춤)
-        public double ValMult => JunkCapMul * ValBase * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * (new[] { 1.0, 1.5, 2.5, 4.0 })[Lv("e_val")] * PlanetMul(Rank) * Econ * MarketK * (1 + Part("val"));   // 임시값
+        public double ValMult => JunkCapMul * ValBase * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * SalvageValueAt(Lv("e_val")) * PlanetMul(Rank) * Econ * MarketK * (1 + Part("val"));   // 임시값
     }
 }

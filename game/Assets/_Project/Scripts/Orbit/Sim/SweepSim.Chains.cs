@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -182,7 +182,7 @@ namespace SalvageRun.Orbit.Sim
         }
         static bool OppositeChainChoice(int a, int b)
         {
-            foreach (var fork in ForkIds)
+            foreach (var fork in new ArraySegment<string[][]>(ForkIds, 5, ForkIds.Length - 5))
                 if (Array.IndexOf(fork[0], Nodes[a].id) >= 0 && Array.IndexOf(fork[1], Nodes[b].id) >= 0 || Array.IndexOf(fork[1], Nodes[a].id) >= 0 && Array.IndexOf(fork[0], Nodes[b].id) >= 0) return true;
             return false;
         }

@@ -1,0 +1,1 @@
+focused=True; time=4.8060210691765; unlocked=True; auto=True; aiming=True; fire=True; earned=14109.102135072; blocking=False
