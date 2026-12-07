@@ -19,13 +19,13 @@ namespace SalvageRun.Orbit
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool ModalUp => settingsOpen || newsOpen || buyAsk >= 0 || wipeAsk || dlgId != null || OpeningOn || CastOn;
+        public bool ModalUp => settingsOpen || newsOpen || forkCompare >= 0 || buyAsk >= 0 || wipeAsk || dlgId != null || OpeningOn || CastOn;
         public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || sim.R.over || sim.M.won || bayOpen);
 
         // 결산
         public bool newsOpen, manualFire = true;
         public float launchT; const float LaunchLen = 1.3f;
-        int prevBestChain, prevBestPack, runNewsFrom;
+        int prevBestChain, prevBestPack, runNewsFrom, runStartZone;
         SweepRun last;
         double shown;
         int newsSel = -1; public int endStage;
@@ -62,6 +62,7 @@ namespace SalvageRun.Orbit
             bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다 (09-29)
             prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack; runNewsFrom = sim.M.news.Count;
+            runStartZone = sim.Frontier;
             sim.StartRun(); ChatEvent(0);
             zoomInT = reduceMotion ? 0 : ZoomLen; zoomOutT = 0;               // 🪟 11-10 조종실 창으로 줌 인
             launchT = LaunchLen; OrbitSfx.Play("launch", 1f); game.shake = 0.18f;   // 🚀 출발 — 창을 뚫고 나간다
@@ -115,6 +116,7 @@ namespace SalvageRun.Orbit
             var kb = Keyboard.current;
             if (OpeningOn) return;
             if (settingsOpen) { if (kb != null && kb.escapeKey.wasPressedThisFrame) settingsOpen = false; return; }
+            if (forkCompare >= 0) { if (kb != null && kb.escapeKey.wasPressedThisFrame) forkCompare = -1; return; }
             if (buyAsk >= 0 || wipeAsk)
             {
                 if (kb != null && kb.escapeKey.wasPressedThisFrame)
@@ -140,7 +142,7 @@ namespace SalvageRun.Orbit
                 if (flow == 2) Go(); else GoFlow(2);   // 🪟 11-10 결산 → 조종실도 GoFlow (줌 아웃) · Space — 결과 · 정비소 → 조종실, 조종실 → 출동
             }
             if (sim.R.over && zoomOutT <= 0) NavKeys(kb);                 // ← → 조종실 양옆 방
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (newsOpen) newsOpen = false; else bayOpen = false; }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (newsOpen) newsOpen = false; else if (bayOpen) bayOpen = false; else settingsOpen = true; }
         }
 
         void OnGUI()
@@ -161,11 +163,16 @@ namespace SalvageRun.Orbit
             }
             if (OpeningOn) { Opening(); return; }
             var ev = Event.current; var inputType = ev.type;
-            bool maskTopModal = (settingsOpen || wipeAsk) && (ev.isMouse || ev.isKey || inputType == EventType.ScrollWheel);
+            bool maskTopModal = (settingsOpen || wipeAsk || forkCompare >= 0) && (ev.isMouse || ev.isKey || inputType == EventType.ScrollWheel);
             try
             {
                 if (maskTopModal) ev.type = EventType.Ignore;
                 DrawHudLayers();
+                if (forkCompare >= 0)
+                {
+                    if (!settingsOpen && maskTopModal && ev.type == EventType.Ignore) ev.type = inputType;
+                    ForkComparison();
+                }
                 if (wipeAsk)
                 {
                     if (maskTopModal && !settingsOpen && ev.type == EventType.Ignore) ev.type = inputType;

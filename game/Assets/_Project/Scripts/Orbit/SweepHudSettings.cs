@@ -72,6 +72,13 @@ namespace SalvageRun.Orbit
         void RoomGoTick() { if (roomGoAt > 0 && Time.unscaledTime >= roomGoAt) { roomGoAt = 0; if (sim.R.over) GoFlow(roomGo); } }
         void SettingsWin()
         {
+            var previous = GUI.matrix;
+            GUI.matrix = ReadableModalMatrix(540);
+            try { SettingsContents(); }
+            finally { GUI.matrix = previous; }
+        }
+        void SettingsContents()
+        {
             GUI.color = new Color(0, 0, 0, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
             var w = new Rect(vw / 2 - 250, 20, 500, 560);                      // 09-29 창 비율 줄이 늘어 키웠다
             GUI.color = new Color(0.043f, 0.063f, 0.09f, 0.98f); GUI.DrawTexture(w, white); Frame(w, SweepGame.Amber, 2); GUI.color = Color.white;
@@ -95,7 +102,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(w.x + 24, y, 140, 24), "<size=14>" + name + "</size>", label);
                 float bw = Mathf.Min(80, (w.width - 190) / opts.Length - 4);   // 단추가 넷이어도 창 안에
                 for (int k = 0; k < opts.Length; k++)
-                    if (Bt(new Rect(w.x + 170 + k * (bw + 4), y, bw, 26), Fit(k == cur ? "<color=#ffdf95>" + opts[k] + "</color>" : opts[k], 12, bw - 6, k == cur ? btn : btnOff, 9), k == cur ? btn : btnOff)) { cur = k; changed = true; OrbitSfx.Play("tick", 0.6f); }
+                    if (Bt(new Rect(w.x + 170 + k * (bw + 4), y, bw, 26), Fit(k == cur ? "<color=#ffdf95><b>" + opts[k] + "</b></color>" : "<color=#dbe5f2>" + opts[k] + "</color>", 12, bw - 6, btn, 9), btn)) { cur = k; changed = true; OrbitSfx.Play("tick", 0.6f); }
                 y += 36; return cur;
             }
             Slider(Loc.T("전체 소리"), ref vol);

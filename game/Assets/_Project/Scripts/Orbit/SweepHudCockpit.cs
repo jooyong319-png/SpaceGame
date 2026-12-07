@@ -175,6 +175,8 @@ namespace SalvageRun.Orbit
                 if (Bt(hit, GUIContent.none, GUIStyle.none) && !S.dead && S.main >= 0) Go();
             }
 
+            Lbl(new Rect(ox + 310, 394, 340, 24), "<color=#ffdf95>" + GateCount() + "</color>", center);
+            Lbl(new Rect(ox + 310, 421, 340, 26), Fit(RunGoal(), 12, 336, center, 10), center);
             // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속 (09-24 사장님)
             if (S.runs < 3 && M.clone == 1) Lbl(new Rect(ox + 200, 567, 560, 26), Loc.T("Space = 출동 · 창밖 = 현재 궤도"), center);
         }

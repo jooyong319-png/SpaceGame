@@ -40,7 +40,7 @@ namespace SalvageRun.Orbit
 
             // 제목
             title.fontSize = 40;
-            Lbl(new Rect(cx - 300, 70, 600, 52), Loc.T("연료 바닥!"), title);
+            Lbl(new Rect(cx - 300, 70, 600, 52), sim.Frontier > runStartZone ? UiText("관문 격파!", "Gate cleared!") : UiText("출동 완료", "Run complete"), title);
 
             // 왼쪽 — 이번 출동: 부순 것 종류별 · 합계
             var L = new Rect(cx - 420, 140, 410, 250);
@@ -95,10 +95,12 @@ namespace SalvageRun.Orbit
             DmgChart(RT, R, tally);
             var RB = new Rect(cx + 10, 270, 410, 120);
             Panel2(RB, Loc.T("다음 출동"));
-            Lbl(new Rect(RB.x + 16, RB.y + 40, RB.width - 32, 28), GateCount(), label);
-            float w = 250, gap = 16, x0 = cx - (w * 3 + gap * 2) / 2, yb = 420;
-            if (Bt(new Rect(x0, yb, w, 66), Loc.T("정비소"), bigBtn)) flow = 3;
-            if (Bt(new Rect(x0 + (w + gap) * 2, yb, w, 66), Loc.T("조종실로"), bigBtn)) flow = 2;
+            Lbl(new Rect(RB.x + 16, RB.y + 36, RB.width - 32, 28), "<color=#ffdf95>" + GateCount() + "</color>", label);
+            Lbl(new Rect(RB.x + 16, RB.y + 72, RB.width - 32, 32), Fit(RunGoal(), 12, RB.width - 32, label, 10), label);
+            float w = 300, gap = 20, x0 = cx - (w * 2 + gap) / 2, yb = 420;
+            if (Bt(new Rect(x0, yb, w, 60), UiText("정비고 · 강화하기", "Upgrades"), bigBtn)) GoFlow(3);
+            if (Bt(new Rect(x0 + w + gap, yb, w, 60), Loc.T("조종실로"), bigBtn)) GoFlow(2);
+            Lbl(new Rect(cx - 310, 492, 620, 24), UiText("번 돈으로 강화하고 다음 출동을 준비하세요", "Spend your earnings on upgrades before the next run"), center);
         }
 
         /// <summary>빨간 청구서 버튼 — 금액 · 기한. 돈이 되면 누르는 즉시 납부</summary>

@@ -64,14 +64,17 @@ namespace SalvageRun.Orbit
             if (bossLag < f) bossLag = f;
             bossShake -= dt; bossFlash -= dt; bossPop -= dt; bossIn = Mathf.Min(1, bossIn + dt / 0.15f);
 
-            float W = Mathf.Min(440, vw - 560) * bossIn, H = 14, top = 40;
+            float W = Mathf.Min(440, vw - 560) * bossIn, H = 14, top = 82;
             float sx = bossShake > 0 && !reduceMotion ? (Time.frameCount % 2 == 0 ? -2 : 2) : 0;
             var bar = new Rect(vw / 2 - W / 2 + 30 + sx, top, W, H);   // 왼쪽 연료 바 · 돈과 안 겹치게 조금 오른쪽
             // 이름 · 잔여 체력
             if (!dying) bossNm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size>" + (sim.NextName.Length > 0 ? " <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>" : "");   // 막타 뒤엔 다음 관문 이름이 되므로 남겨 둔다
             string nm = bossNm + (L == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "");
-            Lbl(new Rect(bar.x, top - 20, W, 20), nm, label);
-            Lbl(new Rect(bar.x, top - 19, W, 20), "<size=11><color=#cfc6b8>" + Loc.T("잔여 체력 ") + KNum.Fmt(Math.Max(0, Math.Ceiling(real / Math.Max(1, lines) * gj.max - 1e-3))) + "</color></size>", cost);
+            if (bossIn >= 1)
+            {
+                Lbl(new Rect(bar.x, top - 22, W - 134, 22), Fit(System.Text.RegularExpressions.Regex.Replace(nm, "</?size[^>]*>", ""), 14, W - 134, label, 10), label);
+                Lbl(new Rect(bar.xMax - 130, top - 21, 130, 20), "<size=12><color=#cfc6b8>" + Loc.T("잔여 체력 ") + KNum.Fmt(Math.Max(0, Math.Ceiling(real / Math.Max(1, lines) * gj.max - 1e-3))) + "</color></size>", cost);
+            }
             // 바 — 검은 테 · 갈색 겉테 · 아래 줄(다음 색 어둡게) · 흰 잔상 · 지금 줄
             GUI.color = new Color(0.42f, 0.29f, 0.21f); GUI.DrawTexture(new Rect(bar.x - 3, bar.y - 3, bar.width + 6, bar.height + 6), white);
             GUI.color = Color.black; GUI.DrawTexture(new Rect(bar.x - 2, bar.y - 2, bar.width + 4, bar.height + 4), white);

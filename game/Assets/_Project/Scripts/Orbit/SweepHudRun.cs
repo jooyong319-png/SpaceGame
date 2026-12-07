@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -176,7 +176,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(0, 150 + dy, vw, 50), "<color=#ffdf95>" + (sim.R.clean ? Loc.T("청산 출동") : o.name + Loc.T(" 궤도")) + "</color>", title);
                 var c = sim.CurContract;
                 title.fontSize = 16;
-                Lbl(new Rect(0, 200 + dy, vw, 26), Loc.T("출동 ") + sim.S.runs + Loc.T(" · 연료 ") + Mathf.RoundToInt((float)sim.R.max) + Loc.T("초") + (c != null && !sim.R.clean ? Loc.T(" · 의뢰: ") + c.Value.text : ""), title);
+                Lbl(new Rect(0, 200 + dy, vw, 26), GateCount() + Loc.T(" · 연료 ") + Mathf.RoundToInt((float)sim.R.max) + (c != null && !sim.R.clean ? Loc.T(" · 의뢰: ") + c.Value.text : ""), title);
                 GUI.color = Color.white; title.fontSize = 18;
             }
         }
@@ -227,32 +227,39 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 출동 중 위 띠
 
+        void RunStatusHeader()
+        {
+            var r = sim.R;
+            GUI.color = new Color(.025f, .04f, .065f, .94f);
+            GUI.DrawTexture(new Rect(0, 0, vw, 56), white);
+            GUI.color = Color.white;
+            Frame(new Rect(8, 5, 214, 46), new Color(.18f, .26f, .34f), 1);
+            Lbl(new Rect(18, 8, 60, 20), Loc.T("돈"), dim);
+            Lbl(new Rect(58, 5, 154, 29), Fit(KNum.Fmt(shown), 22, 150, cost, 16), cost);
+            if (sim.RecordBonus > 0)
+                Lbl(new Rect(18, 32, 200, 20), Fit(UiText("기록 수익 +", "Record income +") + Mathf.RoundToInt((float)sim.RecordBonus * 100) + "%", 12, 200, label, 10), label);
+            CreditScreen = new Vector2(130 * scale, Screen.height - (22 + oy) * scale);
+            float midW = vw - 560;
+            string stage = r.clean ? GateCount() + " " + Mathf.Min(100, Mathf.FloorToInt(100f * r.cleanKills / Mathf.Max(1, r.cleanGoal))) + "%"
+                : sim.M.endless ? GateCount() + " " + sim.M.depth : GateCount();
+            Lbl(new Rect(234, 4, midW, 22), Fit(SweepSim.Orbits[sim.S.orbit].name, 16, midW, center, 12), center);
+            string col = sim.GateUp && sim.S.gateRuns <= 1 ? "#ff9b8f" : "#ffdf95";
+            Lbl(new Rect(234, 27, midW, 23), "<color=" + col + ">" + Fit(stage, 16, midW, center, 12) + "</color>", center);
+            float fuelX = vw - 308, fuelW = 222;
+            float fraction = Mathf.Clamp01((float)(r.fuel / System.Math.Max(.01, r.max)));
+            bool low = fraction <= .2f;
+            Lbl(new Rect(fuelX, 7, fuelW, 22), low ? UiText("<color=#ff9b8f>연료 부족</color>", "<color=#ff9b8f>Low fuel</color>") : Loc.T("연료"), label);
+            Lbl(new Rect(fuelX, 7, fuelW, 22), Mathf.CeilToInt(fraction * 100) + "%", cost);
+            GUI.DrawTexture(new Rect(fuelX, 34, fuelW, 10), texBar);
+            GUI.DrawTexture(new Rect(fuelX, 34, fuelW * fraction, 10), low ? texRed : texAmber);
+            if (!sim.GateUp)
+                Lbl(new Rect(vw / 2 - 250, 60, 500, 24), Fit(RunGoal(), 13, 500, center, 11), center);
+        }
+
         void RunHud()
         {
             var S = sim.S; var R = sim.R;
-            float x = 14;
-            void Item(string k, string v, GUIStyle st = null)
-            {
-                Lbl(new Rect(x, 14, 80, 20), k, dim); float kw = dim.CalcSize(new GUIContent(k)).x;
-                var s = st ?? big; float w = s.CalcSize(new GUIContent(v)).x;
-                Lbl(new Rect(x + kw + 6, 9, w + 4, 28), v, s); x += kw + w + 24;
-            }
-            GUI.color = new Color(0.02f, 0.03f, 0.05f, 0.55f); GUI.DrawTexture(new Rect(0, 0, vw, 40), white); GUI.color = Color.white;   // 위 줄 뒤 옅은 띠 (09-26 정돈 5)
-            big.fontSize = 22;                                                         // 도트 글꼴은 11의 배수에서만 또렷하다 — 크기 대신 색으로 번쩍 (정돈 5)
-            big.normal.textColor = Color.Lerp(Color.white, new Color(1f, 0.87f, 0.58f), Mathf.Clamp01(game.creditPulse * 2));
-            float x0 = x;
-            Item(Loc.T("돈"), KNum.Fmt(shown));
-            RecordBonusLabel(new Rect(14, 40, 330, 20));
-            big.normal.textColor = Color.white; big.fontSize = 20;
-            CreditScreen = new Vector2((x0 + 50) * scale, Screen.height - (22 + oy) * scale);
-            if (R.clean)
-            {
-                Item(Loc.T("궤도 청소율"), Mathf.Min(100, Mathf.FloorToInt(100f * R.cleanKills / R.cleanGoal)) + "%", big);
-            }
-            else if (sim.M.endless)
-                Item(Loc.T("무한 궤도"), "<color=#d8ccff>" + sim.M.depth + Loc.T("층</color>  <color=#8a93a3>최고 ") + sim.M.bestDepth + Loc.T("층</color>"), label);   // 빚은 끝났다 — 청구서 대신 층
-            else if (sim.HasGate && !sim.GateUp) Item(Loc.T("관문 등장까지"), S.gateWait.ToString(), label);
-            else Item(Loc.T("남은 출동"), sim.HasGate ? (S.gateRuns <= 1 ? "<color=#ff8a7a>" + S.gateRuns + "</color>" : S.gateRuns.ToString()) : "-", label);
+            RunStatusHeader();
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
                 var gj = sim.GateJunk;
@@ -285,16 +292,6 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(tr.x + 8, tr.y, tr.width, 18), Loc.T("<size=10><color=#5fa37d>이번 판</color></size>"), label);
                 Lbl(new Rect(tr.x, tr.y + 14, tr.width - 8, 24), "<size=" + (15 + Mathf.RoundToInt(pu * 3)) + "><b><color=#ffc35a>" + (game.runTally > 0 ? "+" + KNum.Fmt(game.runTally) : "—") + "</color></b></size>", cost);
             }
-            Lbl(new Rect(x, 14, 40, 20), Loc.T("연료"), dim);
-            GUI.DrawTexture(new Rect(x + 34, 19, 160, 9), texBar);
-            float fk = Mathf.Clamp01((float)(R.fuel / R.max));
-            GUI.DrawTexture(new Rect(x + 34, 19, 160 * fk, 9), R.fuel < 6 ? texRed : texAmber);
-            x += 210;
-            if (false && R.maxShots > 0 && sim.HoleChance > 0)                     // 위 줄 덜기 — 블랙홀 %는 칸 툴팁으로 (09-24 9번)
-            {
-                Lbl(new Rect(x, 14, 200, 20), Loc.T("블랙홀 <color=#b69cff>자동 ") + (sim.HoleChance * 100).ToString("0.#") + "%</color>" + (R.holding ? Loc.T("  <color=#b69cff>● 열림</color>") : ""), dim);
-            }
-            Lbl(new Rect(vw - 264, 14, 196, 20), "<color=#8a93a3>" + SweepSim.Orbits[S.orbit].name + "</color>", cost);   // 회사 이름은 조종실에만 — 행성 이름만 작게
             if (R.holding)
             {
                 float k = Mathf.Clamp01((float)R.packed.Count / Mathf.Max(1, sim.Cap));
@@ -311,7 +308,7 @@ namespace SalvageRun.Orbit
                 if (ok && !cardOk) { cardOk = true; cardFlash = 1.6f; OrbitSfx.Play("buy", 0.9f); OrbitSfx.Play("coin", 0.6f); }
                 cardFlash = Mathf.Max(0, cardFlash - UiDt);
                 float big2 = Mathf.Clamp01(1 - ((float)R.t - 3f) / 0.6f);                     // 출발 3초는 크게
-                var cr = new Rect(12, 44, 262 + 60 * big2, 44 + 6 * big2);
+                var cr = new Rect(12, 72, 262 + 60 * big2, 44 + 6 * big2);
                 GUI.color = ok ? new Color(0.06f, 0.16f, 0.1f, 0.92f) : new Color(0.05f, 0.06f, 0.09f, 0.88f); GUI.DrawTexture(cr, white);
                 Frame(cr, ok ? new Color(0.44f, 0.81f, 0.59f, 0.6f + 0.4f * cardFlash) : new Color(0.95f, 0.76f, 0.31f, 0.35f + 0.5f * big2), 1 + cardFlash * 2);
                 GUI.color = Color.white;

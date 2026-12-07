@@ -339,8 +339,11 @@ namespace SalvageRun.Orbit
         // 누르면 꾹 눌렸다 튀고 「승인」 도장 · 다음 칸으로 금색 선이 그려진다
         static readonly Color BpBg = new Color(0.039f, 0.086f, 0.149f), BpMinor = new Color(0.055f, 0.133f, 0.22f), BpMajor = new Color(0.07f, 0.188f, 0.322f),
             BpBox = new Color(0.043f, 0.102f, 0.173f), BpEdge = new Color(0.114f, 0.227f, 0.361f), BpTile = new Color(0.169f, 0.29f, 0.431f), BpWire = new Color(0.169f, 0.329f, 0.502f), BpStrip = new Color(0.031f, 0.071f, 0.122f);
-        const float PanelW = 226;
+        const float PanelW = 252;
         int panelK = -1, pendingBuy = -1;
+        int forkCompare = -1;
+        readonly Vector2[] forkScroll = new Vector2[2];
+        void OpenForkComparison(int fork) { forkCompare = fork; forkScroll[0] = forkScroll[1] = Vector2.zero; dragging = false; pendingBuy = -1; }
         readonly Dictionary<int, float> tileDenyT = new Dictionary<int, float>();
         readonly List<(Vector2 p, string s, Color c)> costLbls = new List<(Vector2, string, Color)>();
         GUIStyle pTitle, pBody, pRight;
@@ -477,6 +480,10 @@ namespace SalvageRun.Orbit
             big.fontSize = 20;
             var cp = RoomPt(new Vector2(ox + 60, 22)); CreditScreen = new Vector2(cp.x * scale, Screen.height - (cp.y + oy) * scale);
             int unreadN = sim.Unread;
+            if (BpBtn(new Rect(ox + 650, 8, 94, 30), UiText("현재 행성", "Current")))
+            {
+                JumpToPlanet(sim.ZoneOpen);
+            }
             // 오른쪽 끝은 ⚙ 설정 단추(vw-58) 앞에서 멈춘다 — 겹쳐서 설정을 누르면 신문이 열렸다 (09-28)
             if (BpBtn(new Rect(ox + 750, 8, Mathf.Min(166, vw - 66 - (ox + 750)), 30), Loc.T("궤도일보") + (unreadN > 0 ? "  <color=#ff8a7a>● " + unreadN + "</color>" : ""))) { newsOpen = true; newsSel = -1; }
             }
@@ -763,6 +770,8 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(0.04f, 0.07f, 0.12f, 1); GUI.DrawTexture(tr, white);
                 Frame(tr, ch >= 0 ? new Color(0.62f, 0.22f, 0.19f) : new Color(0.62f, 0.5f, 0.27f), 1);
                 GUI.color = Color.white; Lbl(new Rect(tr.x + 6, tr.y, tw, th), txt, ts);
+                var compare = new Rect(tr.xMax + 6, tr.y - 3, 66, 23);
+                if (compare.xMax <= area.xMax && Bt(compare, UiText("비교", "Compare"), btnC)) OpenForkComparison(lf);
             }
             for (int fp = 0; fp < treePanels.Count; fp++)   // ★ 완성 칸이 열린 상자 — 테를 금빛 조각이 한 바퀴
             {
@@ -860,7 +869,8 @@ namespace SalvageRun.Orbit
         Rect testArea; float testK;
         /// <summary>에디터 촬영 점검용 — 이 칸 첫 타일이 지난 프레임 정비고 화면 안에 있었나</summary>
         public void TestTreeFocus(Vector2 cell) { if (testK > 0) pan = testArea.center - testArea.position - new Vector2(9, 9) - Vector2.Scale(cell, new Vector2(testK, testK * TreeStep.y / TreeStep.x)); }
-        public void TestTreeFocusId(string id) { int k = TileOf(id); if (k >= 0) TestTreeFocus(gtiles[k].cell); }
+        public void TestTreeFocusId(string id) => FocusTreeId(id);
+        void FocusTreeId(string id) { int k = TileOf(id); if (k >= 0) TestTreeFocus(gtiles[k].cell); }
         public bool TestTileSeen(string id) { int k = TileOf(id); if (k < 0 || testK <= 0) return false; var p = testArea.position + new Vector2(9, 9) + pan + Vector2.Scale(gtiles[k].cell, new Vector2(testK, testK * TreeStep.y / TreeStep.x)); return testArea.Contains(p); }
         public int TileOf(string id) { EnsureGraph(); int ni = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); for (int k = 0; k < gtiles.Count; k++) if (gtiles[k].stat == ni && gtiles[k].j == 1) return k; return -1; }   // 에디터 촬영용 — 노드 첫 칸 번호
         void TileTip(int k, int[] st, Rect cr, Rect area)
@@ -961,11 +971,21 @@ namespace SalvageRun.Orbit
         GUIStyle tipWrap; Rect recLbl; readonly List<(Rect, Color)> lockLbls = new List<(Rect, Color)>();
         public int testTip = -1; public string testTipId;                  // 에디터 시험용 — 툴팁 강제로 띄우기
         /// <summary>오른쪽 고정 판 — 칸 이름 · 단계 · 설명 · 지금 ▸ 사면 · 값 · [사기] (마우스를 떼도 마지막 칸이 남는다)</summary>
+        void JumpToPlanet(int zone)
+        {
+            int pi = treePanelKeys.IndexOf("z" + zone);
+            if (pi < 0) return;
+            pan = new Vector2(0, -treePanels[pi].y * TreeStep.y + 8);
+            panelK = -1;
+        }
+
         void BayPanel(Rect pr, int k, int[] st)
         {
             GUI.color = new Color(0.027f, 0.059f, 0.102f, 0.97f); GUI.DrawTexture(pr, white); GUI.color = BpEdge; GUI.DrawTexture(new Rect(pr.x, pr.y, 1, pr.height), white); GUI.color = Color.white;
-            if (pTitle == null) { pTitle = new GUIStyle(label) { fontSize = 16, wordWrap = true }; pBody = new GUIStyle(label) { fontSize = 12, wordWrap = true }; }
+            if (pTitle == null) { pTitle = new GUIStyle(label) { fontSize = 18, wordWrap = true }; pBody = new GUIStyle(label) { fontSize = 14, wordWrap = true }; }
             float x = pr.x + 14, w = pr.width - 28, y = pr.y + 12;
+            if (k >= 0 && Bt(new Rect(x, y, w, 28), UiText("‹ 항로 목록", "‹ Planet list"), btn)) { panelK = -1; k = -1; }
+            if (k >= 0) y += 38;
             void Text(string s, GUIStyle gs, float gap) { float h = gs.CalcHeight(new GUIContent(s), w); Lbl(new Rect(x, y, w, h), s, gs); y += h + gap; }
             void Rule() { GUI.color = BpEdge; GUI.DrawTexture(new Rect(x, y, w, 1), white); GUI.color = Color.white; y += 9; }
             if (k < 0 || k >= gtiles.Count || st[k] == 0 || gtiles[k].stat < 0)
@@ -973,15 +993,18 @@ namespace SalvageRun.Orbit
                 Text(Loc.T("<color=#e8f1fb>항로</color>"), pTitle, 6);   // 12-05 트리 루프 4 — 칸을 고르기 전엔 행성 진행 (지금 · 다음 · 행성마다 새 칸 수)
                 int zo = sim.ZoneOpen; var cnt = new int[SweepSim.ZoneName.Length];
                 for (int i = 0; i < SweepSim.NodeCount; i++) { if (SweepSim.Retired(i) || SweepSim.Nodes[i].id.StartsWith("p_") || sim.OtherShipNode(i)) continue; int z = SweepSim.Zone[i]; if (z >= 0 && z < cnt.Length) cnt[z]++; }
-                var rs = pBody; float lh = 17;
+                Text(UiText("열린 행성을 누르면 이동\n+숫자 = 새로 열리는 스킬 수", "Select an unlocked planet to jump\n+number = new skills"), pBody, 10);
+                var rs = pBody; float lh = 29;
                 for (int z = 0; z < cnt.Length; z++)
                 {
                     bool hidden = z > zo + 1;   // 12-07 사장님 「현재 행성 다음 건 안 보이게」 — 다음 행성 이름까지만 · 그 뒤는 ??? (트리는 지금 행성까지만)
                     string nm = hidden ? "???" : SweepSim.ZoneName[z], tag = z == zo ? Loc.T("지금") : z == zo + 1 ? Loc.T("다음") : "";
-                    string col = z < zo ? "5f6b80" : z == zo ? "ffdf95" : z == zo + 1 ? "7fd6d0" : "8a93a3";
+                    string col = z < zo ? "b7c6d8" : z == zo ? "ffdf95" : z == zo + 1 ? "7fd6d0" : "8a93a3";
                     if (z == zo) { GUI.color = new Color(0.95f, 0.77f, 0.35f, 0.12f); GUI.DrawTexture(new Rect(x - 4, y, w + 8, lh), white); GUI.color = Color.white; }
-                    Lbl(new Rect(x, y - 2, w, lh + 6), "<size=12><color=#" + col + ">" + (z == zo ? "◆ " : "· ") + nm + (tag.Length > 0 ? "  <size=10>" + tag + "</size>" : "") + "</color></size>", rs);   // 12-05 사장님 「새 칸 잘림」 — 글자 칸을 줄 간격보다 넉넉하게 (받침이 칸 밖으로 밀려 잘렸음)
-                    Lbl(new Rect(x, y - 2, w, lh + 6), "<size=11><color=#" + col + ">" + (hidden ? "" : Loc.T("새 칸 ") + cnt[z]) + "</color></size>", pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
+                    var row = new Rect(x - 4, y, w + 8, lh - 2);
+                    if (z <= zo && treePanelKeys.Contains("z" + z) && Bt(row, GUIContent.none, btn)) JumpToPlanet(z);
+                    Lbl(new Rect(x, y + 1, w - 58, lh), Fit("<color=#" + col + ">" + (z == zo ? "◆ " : "· ") + nm + (tag.Length > 0 ? " " + tag : "") + "</color>", 14, w - 58, rs, 11), rs);
+                    Lbl(new Rect(x + w - 56, y + 3, 56, lh), "<size=12><color=#" + col + ">" + (hidden ? "" : "+" + cnt[z]) + "</color></size>", pRight ?? (pRight = new GUIStyle(label) { alignment = TextAnchor.UpperRight }));
                     y += lh;
                 }
                 return;
@@ -994,15 +1017,15 @@ namespace SalvageRun.Orbit
                 Text("<color=#c9c3b6>" + KWrapRich(bk >= 0 ? "「" + TileName(bk) + Loc.T("」 구매 시 공개") : Loc.T("앞 칸 구매 시 공개"), 12, w) + "</color>", pBody, 0);
                 return;
             }
-            Text("<color=#" + ColorUtility.ToHtmlStringRGB(VisCol(n.id)) + ">" + KWrap(TileName(k), 16, w) + "</color>", pTitle, 6);
+            Text("<color=#" + ColorUtility.ToHtmlStringRGB(VisCol(n.id)) + ">" + KWrap(TileName(k), 18, w) + "</color>", pTitle, 6);
             int tiles = SweepSim.Tiles(t.stat);
             if (tiles > 1 && tiles <= 9)
             {
                 for (int j = 1; j <= tiles; j++) { GUI.color = sim.S.lv[t.stat] >= SweepSim.TileLv(t.stat, j) ? SweepGame.Amber : BpEdge; GUI.DrawTexture(new Rect(x + (j - 1) * 22, y, 18, 6), white); }
                 GUI.color = Color.white; y += 14;
             }
-            string nodeDesc = n.id == "k_eco" ? Loc.T("모든 값 +25%") : n.id == "q_rock" ? Loc.T("가끔 소행성 출현 · 부수면 돈 뭉치") : sim.NodeDesc(t.stat);
-            Text("<color=#c9c3b6>" + KWrap(nodeDesc, 12, w) + "</color>", pBody, 10);
+            string nodeDesc = n.id == "e_val" ? UiText("단계마다 고철 값 ×1.25 · 이전 단계와 곱연산", "Scrap value ×1.25 per level · multiplicative") : n.id == "k_eco" ? Loc.T("모든 값 +25%") : n.id == "q_rock" ? Loc.T("가끔 소행성 출현 · 부수면 돈 뭉치") : sim.NodeDesc(t.stat);
+            Text("<color=#dbe5f2>" + KWrap(nodeDesc, 14, w) + "</color>", pBody, 10);
             Rule();
             int nextTile = sim.NextTile(t.stat);
             int from = nextTile <= 1 ? 0 : SweepSim.TileLv(t.stat, nextTile - 1), to = SweepSim.TileLv(t.stat, nextTile);
@@ -1027,12 +1050,71 @@ namespace SalvageRun.Orbit
             if (foot.Length > 0) Text(KWrapRich(foot, 12, w), pBody, 6);
             // [사기] — 칸을 누르는 것과 같다
             var bb = new Rect(x, pr.yMax - 52, w, 38);
+            int compareFork = sim.ForkOf(t.stat);
+            if (compareFork >= 0 && Bt(new Rect(x, bb.y - 34, w, 28), UiText("갈림길 양쪽 비교", "Compare both branches"), btnC)) OpenForkComparison(compareFork);
             bool canBuy = (vis == 2 || inf && vis == 3) && ns == NodeSt.Can;
             string bt = vis == 3 && !inf ? Loc.T("보유 중") : ns == NodeSt.Locked || ns == NodeSt.Hidden ? Loc.T("잠김") : Loc.T("구매 · ") + KNum.Fmt(sim.TileCost(t.stat));
             bool ov = canBuy && bb.Contains(Event.current.mousePosition);
             GUI.color = canBuy ? (ov ? new Color(1f, 0.82f, 0.4f) : SweepGame.Amber) : BpBox; GUI.DrawTexture(bb, white); if (!canBuy) Frame(bb, BpEdge, 1); GUI.color = Color.white;
             Lbl(bb, Fit("<color=#" + (canBuy ? "1c1405" : "56708f") + ">" + bt + "</color>", 14, bb.width - 10, center, 10), center);
             if (canBuy && Bt(bb, GUIContent.none, GUIStyle.none)) pendingBuy = k;
+        }
+
+        void ForkComparison()
+        {
+            int fork = forkCompare;
+            if (fork < 0 || fork >= SweepSim.ForkNames.Length) { forkCompare = -1; return; }
+            var oldMatrix = GUI.matrix;
+            GUI.matrix = ReadableModalMatrix(940);
+            try
+            {
+                CastFill(new Color(.01f, .018f, .03f, .97f));
+                float left = vw / 2 - 440;
+                Lbl(new Rect(left, 22, 710, 38), UiText("갈림길 비교 · ", "Compare branches · ") + SweepSim.ForkNames[fork], new GUIStyle(big) { fontSize = 24 });
+                if (Bt(new Rect(left + 764, 22, 116, 32), UiText("닫기 · Esc", "Close · Esc"), btnC)) forkCompare = -1;
+                Lbl(new Rect(left, 67, 880, 28), UiText("한쪽 스킬을 구매하면 반대쪽은 이번 청소부 동안 잠깁니다.", "Buying a skill locks the other branch for this cleaner."), label);
+                int chosen = sim.ForkChosen(fork);
+                for (int side = 0; side < 2; side++)
+                {
+                    var box = new Rect(left + side * 450, 108, 430, 444);
+                    GUI.color = new Color(.035f, .065f, .10f); GUI.DrawTexture(box, white); GUI.color = Color.white;
+                    Frame(box, chosen == side ? SweepGame.Amber : BpEdge, 2);
+                    string status = chosen < 0 ? UiText("미선택", "Not chosen") : chosen == side ? UiText("선택한 갈림길", "Chosen branch") : UiText("이번 청소부 동안 잠김", "Locked for this cleaner");
+                    Lbl(new Rect(box.x + 16, box.y + 12, 398, 32), Fit(SweepSim.ForkSideNames[fork, side], 20, 398, label, 14), label);
+                    Lbl(new Rect(box.x + 16, box.y + 46, 398, 24), "<color=#ffdf95>" + status + "</color>", label);
+                    var items = new List<int>();
+                    for (int k = 1; k < gtiles.Count; k++)
+                    {
+                        int ni = gtiles[k].stat;
+                        if (sim.ForkOf(ni) == fork && sim.SideOf(ni) == side && SweepSim.Zone[ni] <= sim.ZoneOpen && GTileState(k) >= 2) items.Add(k);
+                    }
+                    items.Sort((a, b) => { int z = SweepSim.Zone[gtiles[a].stat].CompareTo(SweepSim.Zone[gtiles[b].stat]); return z != 0 ? z : a.CompareTo(b); });
+                    var body = new GUIStyle(label) { fontSize = 14, wordWrap = true };
+                    const float textW = 368;
+                    var content = new System.Text.StringBuilder();
+                    foreach (int k in items)
+                    {
+                        int ni = gtiles[k].stat;
+                        content.Append("<color=#ffdf95><b>").Append(TileName(k)).Append("</b></color>\n");
+                        content.Append(sim.NodeDesc(ni)).Append("\n");
+                        content.Append("<color=#9eafc5>").Append(sim.S.lv[ni] > 0 ? UiText("보유", "Owned") : UiText("구매 비용 ", "Cost ") + KNum.Fmt(sim.TileCost(ni))).Append("</color>\n\n");
+                    }
+                    content.Append(UiText("이후 효과는 트리에서 앞 칸을 구매하면 공개됩니다.", "Further effects are revealed as you buy preceding skills."));
+                    string text = content.ToString(); float height = body.CalcHeight(new GUIContent(text), textW) + 12;
+                    var view = new Rect(box.x + 16, box.y + 84, 398, 284);
+                    forkScroll[side] = GUI.BeginScrollView(view, forkScroll[side], new Rect(0, 0, textW + 4, Mathf.Max(284, height)));
+                    Lbl(new Rect(0, 0, textW, height), text, body);
+                    GUI.EndScrollView();
+                    bool enabled = GUI.enabled; GUI.enabled = enabled && items.Count > 0;
+                    if (Bt(new Rect(box.x + 16, box.yMax - 56, 398, 40), UiText("이쪽 트리 보기", "View this branch"), bigBtn))
+                    {
+                        int k = items[0]; FocusTreeId(SweepSim.Nodes[gtiles[k].stat].id); panelK = k; forkCompare = -1;
+                    }
+                    GUI.enabled = enabled;
+                }
+                Lbl(new Rect(left, 564, 880, 24), UiText("비교 화면에서는 구매되지 않습니다. 트리에서 효과와 가격을 확인해 구매하세요.", "This screen does not purchase skills. Review effects and prices in the tree before buying."), center);
+            }
+            finally { GUI.matrix = oldMatrix; }
         }
 
         void Line(Vector2 a, Vector2 b, Color col, float w)

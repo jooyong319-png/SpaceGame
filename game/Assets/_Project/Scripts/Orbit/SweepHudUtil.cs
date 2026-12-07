@@ -131,7 +131,30 @@ namespace SalvageRun.Orbit
         public static bool Probe;
         public static readonly List<string> ProbeHits = new List<string>();
         /// <summary>폭 w 에 들어가는 가장 큰 글자 크기(size → min)로 「&lt;size=N&gt;inner&lt;/size&gt;」 를 만든다 (영어가 길 때)</summary>
-        string GateCount() => sim.HasGate && !sim.GateUp ? Loc.T("관문 등장까지") + " " + sim.S.gateWait : Loc.T("남은 출동") + " " + sim.S.gateRuns;   // 🛰 12-05 보스 나오기 전 = 등장까지 · 나온 뒤 = 남은 출동
+        static string UiText(string ko, string en) => Loc.En ? en : ko;
+        // Modal content can use the letterbox space without changing world/input coordinates.
+        Matrix4x4 ReadableModalMatrix(float contentWidth)
+        {
+            float s = Mathf.Min(Screen.height / RefH, Screen.width / contentWidth);
+            return Matrix4x4.TRS(new Vector3(Screen.width * .5f, Screen.height * .5f, 0), Quaternion.identity, new Vector3(s, s, 1))
+                * Matrix4x4.Translate(new Vector3(-vw * .5f, -RefH * .5f, 0));
+        }
+        string GateCount()
+        {
+            if (sim.M.cleanReady || sim.R.clean) return UiText("마지막 궤도 청소", "Final cleanup");
+            if (sim.M.endless) return UiText("무한 궤도", "Endless orbit");
+            return !sim.GateUp
+                ? UiText("준비 출동 ", "Preparation ") + Mathf.Clamp(SweepSim.GateWaitN - sim.S.gateWait + 1, 1, SweepSim.GateWaitN) + "/" + SweepSim.GateWaitN
+                : UiText("보스 도전 ", "Boss attempt ") + Mathf.Clamp(SweepSim.GateRunsN - sim.S.gateRuns + 1, 1, SweepSim.GateRunsN) + "/" + SweepSim.GateRunsN;
+        }
+        string RunGoal()
+        {
+            if (sim.M.cleanReady || sim.R.clean) return UiText("남은 잔해를 치워 궤도 청소 완료", "Clear the remaining debris to finish");
+            if (sim.M.endless) return UiText("잔해를 치우고 더 깊은 궤도로", "Clear debris and reach deeper orbits");
+            if (!sim.GateUp) return UiText("잔해를 모아 강화 · 준비 3회 뒤 보스 도전 2회", "Earn upgrades · 3 preparation runs, then 2 boss attempts");
+            return sim.S.gateRuns <= 1 ? UiText("마지막 기회 · 관문을 부수면 다음 행성", "Last chance · destroy the gate to advance")
+                : UiText("관문을 직접 조준 · 남은 체력은 다음 도전에 유지", "Aim at the gate · damage carries into the next attempt");
+        }
         static string Fit(string inner, int size, float w, GUIStyle st, int min = 9)
         {
             for (int s = size; s > min; s--) { string t = "<size=" + s + ">" + inner + "</size>"; if (st.CalcSize(new GUIContent(t)).x <= w) return t; }

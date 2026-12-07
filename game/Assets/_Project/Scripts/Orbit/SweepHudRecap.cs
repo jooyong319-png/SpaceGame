@@ -91,8 +91,11 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             // 단추
             float a4 = RecapIn(t, 0.4f);
+            var reset = new Rect(x, 392, w, 56); RecapBox(reset, a3);
+            Lbl(new Rect(reset.x + 18, reset.y + 7, 190, 24), UiText("<color=#ffb39c>처음부터 다시</color>", "<color=#ffb39c>Starts over</color>"), label);
+            Lbl(new Rect(reset.x + 218, reset.y + 6, w - 236, 44), UiText("보유 돈 · 스킬 · 부품 · 행성 진행 초기화\n지구에서 새 주포를 골라 다시 출동", "Cash, skills, parts and planet progress reset\nChoose a new weapon and restart from Earth"), new GUIStyle(label) { fontSize = 13, wordWrap = true });
             if (a4 < 1) return;
-            var lobbyR = new Rect(x, 404, 300, 46); var goR = new Rect(x + 316, 404, w - 316, 46);
+            var lobbyR = new Rect(x, 464, 300, 46); var goR = new Rect(x + 316, 464, w - 316, 46);
             if (Bt(lobbyR, Loc.T("로비로"), new GUIStyle(btnOff) { alignment = TextAnchor.MiddleCenter })) { game.Save(); castPhase = -1; lobby = true; lobbyT = 0; return; }
             Frame(goR, CastGold, 1);
             bool go = Bt(goR, "<color=#f2c14e>#" + (castClone + 1) + " " + Loc.T("복제 시작") + "</color>", bigBtn);

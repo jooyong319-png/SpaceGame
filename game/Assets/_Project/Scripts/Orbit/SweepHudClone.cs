@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit
             {
                 if (lobby || !sim.R.over) return;   // 로비 · 출동 중엔 시작 안 함
                 if (sim.S.dead) { castClone = sim.M.clone; castZone = sim.Frontier; castPhase = 6; castAt = Time.unscaledTime; castAdvanced = false; }   // 껐다 켜거나 로비에서 돌아오면 결산부터
-                else if (sim.S.main < 0) { castPhase = 10; castAt = Time.unscaledTime; }
+                else if (sim.S.main < 0) { castAdvanced = true; castPhase = 10; castAt = Time.unscaledTime; } // Existing clone needs its first weapon; only death advances the clone.
                 return;
             }
             float t = Time.unscaledTime - castAt;
