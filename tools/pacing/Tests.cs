@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -242,7 +242,7 @@ static class Tests
         { var d = new Junk { id = 9000 + s.R.junk.Count, k = k, hp = hp, max = hp, x = x, y = y, att = att, fade = 1, free = true }; s.R.junk.Add(d); return d; }
         switch (id)
         {
-            case "z0_trail": { var d = Add(SweepSim.Sat, 10, 480, 300); s.R.ax = 475; s.R.ay = 300; s.Tick(.05, 485, 300, true, false); return d.hp < 10 && s.Events.Any(e => e.kind == SwEv.Beam); }
+            case "z0_trail": { var d = Add(SweepSim.Sat, 10, 480, 300); s.R.ax = 475; s.R.ay = 300; s.Tick(.05, 485, 300, true, false); return d.hp < 10 && s.R.trailT > 0 && s.R.trailX == 475 && !s.Events.Any(e => e.kind == SwEv.Beam); }
             case "z0_end": { var d = Add(SweepSim.Sat, 1); s.DebugStrike(d.x, d.y); return s.R.pend.Any(p => p.dk > 0); }
             case "z0_fuel": { var d = Add(SweepSim.Fuel, 1); s.DebugKill(d); return s.R.pend.Any(p => p.red && p.R > SweepSim.TankR); }
             case "z0_price": return P5Value(s, Add, SweepSim.Sat, Att.None, id);

@@ -1,0 +1,1 @@
+active=True; effectSheets=0; beamEvents=0; pixelWidth=0.01859815; renderHeight=450; expiredHidden=True

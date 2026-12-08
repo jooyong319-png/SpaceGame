@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -438,7 +438,7 @@ namespace SalvageRun.Orbit.Sim
         void AimTrail(double dt)
         {
             var r = R; double dx = r.ax - r.oldAx, dy = r.ay - r.oldAy, len2 = dx * dx + dy * dy;
-            if (len2 > 9 && len2 < 10000) { r.trailX = r.oldAx; r.trailY = r.oldAy; r.trailT = 0.3; Emit(SwEv.Beam, r.oldAx, r.oldAy, 0, 0, null, r.ax, r.ay); }   // 임시값
+            if (len2 > 9 && len2 < 10000) { r.trailX = r.oldAx; r.trailY = r.oldAy; r.trailT = 0.3; }   // 임시값
             if (r.trailT <= 0) return;
             r.trailT -= dt; dx = r.ax - r.trailX; dy = r.ay - r.trailY; len2 = Math.Max(1, dx * dx + dy * dy);
             for (int i = 0, count = r.junk.Count; i < count; i++) { var d = r.junk[i]; if (d.dead || d.sig == GateSig || r.t < d.trailNext) continue; double k = Math.Max(0, Math.Min(1, ((d.x - r.trailX) * dx + (d.y - r.trailY) * dy) / len2)), x = d.x - (r.trailX + k * dx), y = d.y - (r.trailY + k * dy); if (x * x + y * y < 36) { d.trailNext = r.t + 0.3; Hit(d, 1, 2, false); } }   // 임시값

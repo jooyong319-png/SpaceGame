@@ -1,0 +1,9 @@
+Aim-trail visual fix — 2026-12-08
+
+The z0_trail simulation emitted the shared Beam event every movement sample. Its renderer always played vfx_drone_grab at the endpoint, causing the stacked cyan/white rectangles.
+
+- AimTrail no longer emits Beam. A single reused sprite renders the exact active simulation segment, one render pixel wide, fading with trailT (0.3 seconds). No accumulated sprite-sheet bursts.
+- Generic Beam events no longer play DroneGrabFx unconditionally. Only actual drone target hits are tagged k=1 and retain that animation. Patrol paths and other beam-shaped skill events no longer create collection boxes.
+- Damage, range, lifetime and prices are unchanged.
+- 24/24 PlayMode tests passed. The new regression checks damage on the segment, no damage off it, expiration and absence of Beam events. Headless suite: all 44 sections passed; its old event assertion now checks the active damage segment instead.
+- Runtime: 60 successive aim updates, active trail sprite true, effect sheet count 0, expiredHidden true. Active/expired screenshots inspected. Both Windows builds succeeded.

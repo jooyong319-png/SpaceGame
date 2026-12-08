@@ -753,7 +753,7 @@ namespace SalvageRun.Orbit.Sim
                     if (best == null) break;
                     if (Lv("f_swarm") > 0 && Types[best.k].big) swarmTarget = best;
                     if (swarmTarget == best) { dr.x += (best.x - dr.x) * Math.Min(1, dt * 3); dr.y += (best.y - dr.y) * Math.Min(1, dt * 3); }   // 임시값
-                    Emit(SwEv.Beam, dr.x, dr.y, 0, 0, null, best.x, best.y);
+                    Emit(SwEv.Beam, dr.x, dr.y, 0, 1, null, best.x, best.y);
                     if (best.sig == GateSig) dr.gateAttackUntil = r.t + cd + 0.1;
                     Hit(best, damage, 1, false);
                     if (Lv("x_arm_drone") > 0) OnHit(0.3);

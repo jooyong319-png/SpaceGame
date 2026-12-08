@@ -13,6 +13,20 @@ namespace SalvageRun.Orbit {
             if(fx.Count>=820)return;
             var p=FxLine(EffectSnap(a),EffectSnap(b),EffectPixel*width,color,life,order);p.kind=14;
         }
+        SpriteRenderer aimTrailView;
+        void DrawAimTrail() {
+            var r=sim.R;
+            bool visible=r!=null&&!r.over&&sim.Lv("z0_trail")>0&&r.trailT>0;
+            if(!visible){if(aimTrailView!=null)aimTrailView.enabled=false;return;}
+            // One live segment follows the simulation's damage segment; never accumulates grab sprites.
+            if(aimTrailView==null)aimTrailView=Make(square,Vector3.zero,EffectPixel,Color.white,56);
+            var a=EffectSnap(PxToWorld(r.trailX,r.trailY));var b=EffectSnap(PxToWorld(r.ax,r.ay));var d=b-a;
+            aimTrailView.enabled=d.sqrMagnitude>EffectPixel*EffectPixel;
+            aimTrailView.transform.position=(a+b)*.5f;
+            aimTrailView.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
+            aimTrailView.transform.localScale=new Vector3(d.magnitude/square.bounds.size.x,EffectPixel/square.bounds.size.y,1);
+            aimTrailView.color=new Color(.45f,.8f,1f,.5f*Mathf.Clamp01((float)r.trailT/.3f));
+        }
         void PixelOutline(Vector3 at,float radius,Color color,float life,int segments=16) {
             for(int i=0;i<segments;i++) {
                 float a=i*Mathf.PI*2/segments,b=(i+1)*Mathf.PI*2/segments;

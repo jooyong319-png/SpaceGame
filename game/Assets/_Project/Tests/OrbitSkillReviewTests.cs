@@ -15,6 +15,22 @@ namespace SalvageRun.Tests
         static SweepSim New() { var sim = new SweepSim(null, null, 101); sim.PickMain(0); return sim; }
 
         [Test]
+        public void AimTrailDamagesItsSegmentWithoutEmittingDroneGrabEvents()
+        {
+            var sim=New();sim.S.lv[Index("z0_trail")]=1;sim.StartRun();sim.R.junk.Clear();sim.Events.Clear();
+            var near=new Junk{k=SweepSim.Chip,x=425,y=240,hp=100,max=100,fade=1};
+            var far=new Junk{k=SweepSim.Chip,x=425,y=260,hp=100,max=100,fade=1};
+            sim.R.junk.Add(near);sim.R.junk.Add(far);sim.R.t=1;
+            sim.R.oldAx=400;sim.R.oldAy=240;sim.R.ax=450;sim.R.ay=240;
+            Call(sim,"AimTrail",.01d);
+            Assert.That(near.hp,Is.LessThan(100));Assert.That(far.hp,Is.EqualTo(100));
+            Assert.That(sim.Events.Any(e=>e.kind==SwEv.Beam),Is.False);
+            Assert.That(sim.R.trailT,Is.EqualTo(.29).Within(.001));
+            sim.R.oldAx=450;sim.Events.Clear();Call(sim,"AimTrail",.3d);int hp=near.hp;
+            sim.R.t=2;Call(sim,"AimTrail",.05d);Assert.That(near.hp,Is.EqualTo(hp));Assert.That(sim.R.trailT,Is.LessThanOrEqualTo(0));
+        }
+
+        [Test]
         public void EchoMarksOriginalLocationThenDamagesOnlyThatLocation()
         {
             var sim=New();sim.S.lv[Index("g_echo")]=1;sim.StartRun();sim.R.junk.Clear();sim.Events.Clear();
