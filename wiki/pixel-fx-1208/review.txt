@@ -1,0 +1,15 @@
+Skill effect / pixel-density review — 2026-12-08
+
+Scope
+- Beam echo (g_echo): mark the original attack position during the existing 0.2-second delay, then draw a compact cross and short impact rays exactly when the echo damage event fires. Moving the cursor does not move this impact.
+- Black-hole aftershock (b_after): replace the oversized reused collapse animation with a short radial rupture strokes ending at the second explosion's actual radius. No screen flash or added shake.
+- Vacuum: remove the small atlas enlarged across the full attraction radius and cross-screen particle stream. Draw sparse boundary ticks and inward-moving strokes instead.
+- Electricity: replace enlarged area-burst sheets for electric awakening and orb burst with irregular thin zigzag rays. Shared Zap strokes now use the actual world-per-render-pixel size (1/2 pixels), snapped endpoints, point-filtered square primitives and opacity-only fading. Attack radius changes reach, not stroke thickness.
+- Echo / aftershock Korean descriptions now state the actual action. English translations supplied.
+
+Validation
+- 23/23 focused PlayMode tests passed, including original-position echo damage/marker checks and stroke size / Point filtering at render heights 450, 540, 720.
+- Existing simulation regression: all 44 sections passed.
+- No damage, cooldown, unlock or price changes. Existing echo scheduling is preserved; only a visual warning event was added.
+- This is a focused pass on echo, aftershock, electric area/chain effects and vacuum. Other legacy sprite effects have not all been redesigned.
+- Final Windows audit/manual builds succeeded. Captured and inspected electric/vacuum and echo/aftershock at 900p and 1080p; final rays are irregular rather than straight spokes. Six isolated visual frames are in screenshots/. Simulation tests cover damage timing/location separately; captures exercise event rendering.

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -197,7 +197,7 @@ namespace SalvageRun.Orbit.Sim
             N("c_first", "claw", Loc.T("첫 발 강타"), Loc.T("잔해마다 첫 한 발 피해 ×1.3"), new[] { "c_spd" }, 3, 500, 1, 1, 2, 0),   // 임시값
             N("c_twin", "claw", Loc.T("쌍열 포신"), Loc.T("공격이 2번 나감 (같은 공격) · 연료는 한 발 값만"), new[] { "c_rad" }, 1, 500, 1, 1, 2, 3),   // 임시값
             N("d_home", "drone", Loc.T("귀환 폭발"), Loc.T("판이 끝날 때 드론이 제자리에서 터져 주변 잔해를 부수고 값 회수"), new[] { "d_n" }, 2, 600, 1, 1, 1, 2),   // 임시값
-            N("b_after", "bh", Loc.T("여진"), Loc.T("블랙홀 폭발 0.5초 뒤 절반 크기로 한 번 더"), new[] { "b_br" }, 4, 2000, 1, 1, 3, 2),   // 임시값
+            N("b_after", "bh", Loc.T("여진"), Loc.T("블랙홀이 폭발한 위치에서 0.5초 뒤 다시 폭발합니다. 두 번째 폭발은 범위가 더 작습니다."), new[] { "b_br" }, 4, 2000, 1, 1, 3, 2),   // 임시값
             N("d_king", "drone", Loc.T("대왕 드론"), Loc.T("드론 하나가 대왕 드론 · 크고 피해 ×3"), new[] { "d_reach" }, 3, 660, 1, 1, 1, 3),   // 임시값
             N("f_chainload", "claw", Loc.T("연쇄 장전"), Loc.T("잔해를 깨면 다음 발 대기 0"), new[] { "k_claw" }, 1, 4000000, 1, 1, 0, 0),   // 임시값
             N("x_barrage", "claw", Loc.T("★ 탄막"), Loc.T("공격 속도 +40%"), new[] { "f_chainload" }, 1, 400000000, 1, 1, 0, 0),   // 임시값
@@ -214,7 +214,7 @@ namespace SalvageRun.Orbit.Sim
             N("x_cluster", "nova", Loc.T("★ 성단"), Loc.T("작은 별 +3"), new[] { "f_comet" }, 1, 200000000, 1, 1, 0, 0),   // 임시값
             N("x_cash", "eco", Loc.T("★ 현찰"), Loc.T("판 끝 번 돈 +20%"), new[] { "e_brink" }, 1, 100000000, 1, 1, 0, 0),   // 임시값
             N("x_compound", "eco", Loc.T("★ 복리"), Loc.T("이자 ×2"), new[] { "k_eco" }, 1, 100000000, 1, 1, 0, 0),   // 임시값
-            N("g_echo", "claw", Loc.T("잔상 포"), Loc.T("빔: 0.2초 뒤 같은 자리에 한 번 더 (피해 30%)"), new[] { "c_pow" }, 4, 600, 1.6, 1, 0, 0),   // 임시값
+            N("g_echo", "claw", Loc.T("잔상 포"), Loc.T("빔으로 공격한 위치를 0.2초 뒤 다시 공격합니다. 추가 공격은 원래 피해의 30%를 줍니다."), new[] { "c_pow" }, 4, 600, 1.6, 1, 0, 0),   // 임시값
             N("g_pierce", "claw", Loc.T("관통 빔"), Loc.T("빔: 맞힌 잔해 뒤 가까운 잔해 하나에 피해 30%"), new[] { "g_echo" }, 6, 8000, 1.6, 1, 0, 0),   // 임시값
             N("g_curtain", "claw", Loc.T("★ 레이저 커튼"), Loc.T("빔: 10초마다 가로줄의 잔해 전부 피해"), new[] { "g_pierce" }, 9, 120000, 1.6, 1, 0, 0),   // 임시값
             N("g_beam_r", "claw", Loc.T("빔 굵기"), Loc.T("빔 원 반지름 +5 (단계마다)"), new[] { "c_pow" }, 2, 180, 1.6, 3, 0, 0),   // 임시값

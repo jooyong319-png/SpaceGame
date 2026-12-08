@@ -14,6 +14,37 @@ namespace SalvageRun.Tests
         static object Call(SweepSim sim, string method, params object[] args) => typeof(SweepSim).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(sim, args);
         static SweepSim New() { var sim = new SweepSim(null, null, 101); sim.PickMain(0); return sim; }
 
+        [Test]
+        public void EchoMarksOriginalLocationThenDamagesOnlyThatLocation()
+        {
+            var sim=New();sim.S.lv[Index("g_echo")]=1;sim.StartRun();sim.R.junk.Clear();sim.Events.Clear();
+            var target=new Junk {k=SweepSim.Chip,x=420,y=240,hp=1000,max=1000,fade=1};
+            var away=new Junk {k=SweepSim.Chip,x=700,y=400,hp=1000,max=1000,fade=1};
+            sim.R.junk.Add(target);sim.R.junk.Add(away);
+            Call(sim,"ScheduleBeamEcho",420d,240d,20d,100d);
+            Assert.That(target.hp,Is.EqualTo(1000));Assert.That(sim.R.pend.Single().t,Is.EqualTo(.2));
+            var mark=sim.Events.Single(e=>e.kind==SwEv.BeamEcho);Assert.That(mark.k,Is.EqualTo(1));
+            sim.R.ax=700;sim.R.ay=400;sim.Events.Clear();
+            Call(sim,"BeamEchoStrike",420d,240d,20d,100d);
+            Assert.That(target.hp,Is.LessThan(1000));Assert.That(away.hp,Is.EqualTo(1000));
+            var hit=sim.Events.Single(e=>e.kind==SwEv.BeamEcho);Assert.That(hit.k,Is.Zero);Assert.That(hit.x,Is.EqualTo(420));Assert.That(hit.y,Is.EqualTo(240));
+        }
+        [TestCase(450)] [TestCase(540)] [TestCase(720)]
+        public void EffectStrokesUseRenderGridPixels(int height)
+        {
+            const BindingFlags f=BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Public;
+            var go=new GameObject("Pixel effects test");go.SetActive(false);Sprite sprite=null;
+            try {
+                var game=go.AddComponent<SweepGame>();game.PixH=height;game.OrthoBase=6;
+                sprite=(Sprite)typeof(SweepGame).GetMethod("Square",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
+                typeof(SweepGame).GetField("square",f).SetValue(game,sprite);
+                typeof(SweepGame).GetMethod("PixelStroke",f).Invoke(game,new object[]{new Vector3(.123f,.456f),new Vector3(1.123f,.456f),Color.white,.2f,2,118});
+                var list=(System.Collections.IList)typeof(SweepGame).GetField("fx",f).GetValue(game);var stroke=list[0];
+                Assert.That((float)stroke.GetType().GetField("size").GetValue(stroke),Is.EqualTo(24f/height).Within(.00001));
+                Assert.That(sprite.texture.filterMode,Is.EqualTo(FilterMode.Point));
+            } finally {UnityEngine.Object.DestroyImmediate(go);if(sprite!=null){UnityEngine.Object.DestroyImmediate(sprite.texture);UnityEngine.Object.DestroyImmediate(sprite);}}
+        }
+
         [TestCase("w_chain_a", 102)] [TestCase("w_frz_a", 105)] [TestCase("w_clus_a", 106)]
         public void SupportAwakeningWorksWithoutRetiredEquipmentSlots(string skill, int effect)
         {

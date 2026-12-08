@@ -436,7 +436,7 @@ namespace SalvageRun.Orbit.Sim
         }
         void ScheduleBeamEcho(double x, double y, double radius, double damage)
         {
-            if (Ship == 0 && Lv("g_echo") > 0) R.pend.Add(new Blast { x = x, y = y, R = radius, dk = damage, t = 0.2, beamEcho = true });   // 임시값
+            if (Ship == 0 && Lv("g_echo") > 0) { R.pend.Add(new Blast { x = x, y = y, R = radius, dk = damage, t = 0.2, beamEcho = true }); Emit(SwEv.BeamEcho,x,y,radius,1); }   // 임시값
         }
         void BeamEchoStrike(double x, double y, double radius, double damage)
         {

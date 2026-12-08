@@ -212,34 +212,7 @@ namespace SalvageRun.Orbit
                         OrbitSfx.Play("launch", first ? .8f : .5f);
                         break;
                     }
-                    case SwEv.Vac:
-                    {   // 🌀 소용돌이 — 조준점 원 테두리 · 안으로 휘어 드는 알갱이 · 포구로 흘러가는 줄기 (09-24)
-                        float R = (float)e.v / PxPerUnit; var mz = ShotFrom();
-                        LoadAnims();
-                        if (false && animVortex != null)                                          // 픽셀랩 소용돌이는 크게 늘면 네모 덩어리 — 점선 흡입으로 (09-26)
-                        {
-                            if (vacView == null) vacView = Make(animVortex[0], at, 1f, Color.white, 57);
-                            vacView.transform.position = at; vacView.transform.localScale = Vector3.one * R * 1.6f / animVortex[0].bounds.size.x; vacView.color = new Color(1, 1, 1, 0.7f); vacT = 0.3f;   // 2.3 → 1.6 · 반투명 (09-26 정돈 3: 보라 덩어리가 숫자를 덮었다)
-                        }
-                        if (!LoopFx("vac", VWVacPull, at, R * 2f / 0.85f, 0.2f, 57)) Add(glow, at, R * 1.2f, new Color(0.3f, 0.8f, 0.75f, 0.12f), 7, 0.12f);
-                        if (Time.time - lastVacLine > 0.08f)
-                        {   // 🌀 청소기 — 포구 ↔ 조준점 점선 흡입 줄기(짧게 · 흘러가는 점) · 조준점 점선 고리 · 조각이 포구로 빨려 온다
-                            lastVacLine = Time.time;
-                            var dv = mz - at; float L = dv.magnitude; int nd = Mathf.Min(40, Mathf.FloorToInt(L / 0.25f));
-                            float ph = Mathf.Repeat(Time.time * 4f, 1f);
-                            for (int q = 0; q < nd; q++) { float u = (q + ph) / Mathf.Max(1, nd); Add(pixel, at + dv * u, 0.05f, new Color(0.47f, 0.9f, 0.84f, 0.55f), 0, 0.09f); }
-                            if (VWVacPull == null) for (int q = 0; q < 10; q++) { float aa = q * 0.628f + Time.time * 5f; Add(pixel, at + new Vector3(Mathf.Cos(aa), Mathf.Sin(aa)) * R, 0.05f, new Color(0.47f, 0.9f, 0.84f, 0.6f), 0, 0.09f); }
-                            for (int q = 0; q < 2; q++) { var pp = at + (Vector3)(Random.insideUnitCircle * R * 0.7f); Add(pixel, pp, 0.08f, new Color(0.85f, 0.6f, 0.29f, 0.95f), 0, 0.3f).v = (mz - pp) / 0.3f; }
-                        }
-                        for (int q = 0; q < 3; q++)
-                        {
-                            float aa = Random.value * 6.283f; var pp = at + new Vector3(Mathf.Cos(aa), Mathf.Sin(aa)) * R;
-                            var inward = (at - pp) * 3.2f + new Vector3(-Mathf.Sin(aa), Mathf.Cos(aa)) * R * 1.1f;   // 안으로 + 조금 옆으로 — 옆 힘이 크면 화면을 가로지르는 호가 됐다 (09-24)
-                            Add(pixel, pp, 0.08f, new Color(0.7f, 1f, 0.95f, 0.9f), 0, 0.28f).v = inward;
-                        }
-                        // 포구로 흘러가는 줄기는 뺐다 — 포대가 옆으로 가면서 화면을 가로지르는 계단 호가 됐다 (09-25 점검)
-                        break;
-                    }
+                    case SwEv.Vac: VacuumPixelFx(at,(float)e.v/PxPerUnit); break;
                     case SwEv.Shell:
                     {   // 🚀 분열탄 = 진짜 미사일 (09-26 사장님 「미사일처럼」 · 시안 https://claude.ai/artifact/PiacR6DKdyPgWiYXsSZsAo)
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
@@ -261,7 +234,7 @@ namespace SalvageRun.Orbit
                         OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);
                         break;
                     }
-                    case SwEv.BeamEcho: Burst(at, new Color(1f, 0.85f, 0.5f, 0.7f), 4, 1.8f); OrbitSfx.Play("tick", 0.3f, 0.1f); break;   // 2-C 잔상 포 — 같은 자리 한 번 더 (작게)
+                    case SwEv.BeamEcho: EchoFx(e,at); break;
                     case SwEv.BeamCurtain:   // 2-C ★ 레이저 커튼 — 판을 가로로 한 줄
                     {
                         var s0 = PxToWorld(0, e.y); var s1 = PxToWorld(e.v, e.y);
@@ -330,9 +303,8 @@ namespace SalvageRun.Orbit
                         if (e.k == 3)
                         {   // ⚡ 전격선 구체가 터진다 — 파란 고리 · 불똥 · 번개 가시
                             var cy = new Color(0.55f, 0.88f, 1f); float rw = (float)e.v / PxPerUnit;
-                            if (PlayVfx(VTeslaHit, at, Mathf.Max(rw * 3.5f, 2.0f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1) < 0) TeslaRingFallbackFx(at, rw);   // 🎆 11-27 둘레 지짐 · 번개 가지 그림 (없으면 고리 · 빛)
-                            Burst(at, cy, 10, 4f);
-                            for (int zi = 0; zi < 5; zi++) Zap(at, at + (Vector3)(Random.insideUnitCircle.normalized * rw), cy, 0.12f, 0.15f, 5);
+                            ElectricAreaFx(at,rw);   // 🎆 11-27 둘레 지짐 · 번개 가지 그림 (없으면 고리 · 빛)
+
                             OrbitSfx.Play("blast", 0.45f, 0.08f); shake = Mathf.Max(shake, 0.06f);
                             break;
                         }
@@ -344,7 +316,7 @@ namespace SalvageRun.Orbit
                     case SwEv.Awake: AwakeFx(e, at); break;
                     case SwEv.GateFx: GateFx(e, at); break;                          // 🛡 11-27 V3 방어막 · 관문 맞음 (SweepGameVfxC.cs)                          // ✨ 11-27 V2 각성 (SweepGameVfxB.cs)                              // ☄ 궤도 포격 — 과녁 · 철갑탄 (SweepGameOrb.cs)
                     case SwEv.Blast:
-                        if (e.k == 6 && VBhCollapse != null) { BhCollapseFx(at, 0, (float)e.v); OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); shake = Mathf.Max(shake, 0.08f); break; }   // 임시값 · 여진은 같은 그림을 절반 반경으로
+                        if (e.k == 6) { AftershockPixelFx(at,(float)e.v/PxPerUnit); break; }
                         if (e.k == 5 && VBhCollapse != null) { OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); shake = Mathf.Max(shake, 0.08f); break; }   // 🕳 블랙홀 터짐 — 그림은 Release 의 붕괴 그림 (vfx_blast 빼고)
                         if (e.k == 3) { if (!OrbShotAt(at)) Fireball(at, Mathf.Min((float)e.v / PxPerUnit, 0.45f) * 1.6f, 99f); OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); break; }   // ☄ 궤도 포격 착탄 — 둥근 고리 없이 폭발 그림 하나 (범위는 팔각 테두리 · 섬광은 ShotImpact)
                         if (!(e.k == 1 && VClusSplit != null)) RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);   // 분열 그림이 있으면 별도 고리 없음
@@ -398,8 +370,8 @@ namespace SalvageRun.Orbit
             {
                 float u = (float)i / seg;
                 var q = i == seg ? b : a + d * u + nrm * Random.Range(-jit, jit);
-                var h = Add(pixel, prev, 0.05f, new Color(c.r, c.g, c.b, 0.45f), 8, life); h.a = prev; h.b = q; h.size = 0.12f;
-                var k = Add(pixel, prev, 0.05f, new Color(1f, 1f, 1f, 0.95f), 8, life * 0.8f); k.a = prev; k.b = q; k.size = 0.035f;
+                PixelStroke(prev,q,new Color(c.r,c.g,c.b,c.a*.65f),life,2);
+                PixelStroke(prev,q,new Color(.85f,.95f,1f,c.a),life*.8f);
                 prev = q;
             }
         }

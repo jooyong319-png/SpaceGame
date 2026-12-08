@@ -497,6 +497,13 @@ namespace SalvageRun.Orbit
                         p.sr.color = new Color(p.c.r, p.c.g, p.c.b, 1 - k);
                         break;
                     case 6: tr.position += p.v * dt; break;       // 추심선
+                    case 14: // Crisp effect line: fixed integer pixel thickness, opacity-only decay.
+                    {
+                        var line=p.b-p.a;tr.position=(p.a+p.b)*.5f;
+                        tr.rotation=Quaternion.Euler(0,0,Mathf.Atan2(line.y,line.x)*Mathf.Rad2Deg);
+                        tr.localScale=new Vector3(line.magnitude/square.bounds.size.x,p.size/square.bounds.size.y,1);
+                        p.sr.color=new Color(p.c.r,p.c.g,p.c.b,p.c.a*(1-k));break;
+                    }
                     case 8:      // 빔 — 포구에서 조준점까지, 굵기가 줄며 사라진다
                     {
                         tr.position = (p.a + p.b) / 2;
