@@ -103,6 +103,9 @@ namespace SalvageRun.Tests
             Assert.That(sim.SkillReadout("d_n", 3), Does.Contain("10"));
             Assert.That(sim.SkillReadout("c_crit", 3), Does.Contain("40%"));
             Assert.That(sim.SkillReadout("d_fix", 3), Does.Contain("15%"));
+            sim.S.lv[Index("c_fuel")] = 2;
+            sim.S.lv[Index("d_fix")] = 3;
+            Assert.That(sim.SkillReadout("d_fix", 3), Does.Contain(sim.FuelMax.ToString("0.#")));
             Assert.That(sim.SkillReadout("e_val", 3), Does.Contain("1.5"));
             Assert.That(sim.SkillReadout("w_laser", 1), Does.Contain("21.6%"));
             Assert.That(sim.SkillReadout("w_laser", 0), Does.Contain("0%"));

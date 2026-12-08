@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
@@ -215,6 +215,12 @@ namespace SalvageRun.Orbit
             string id = SweepSim.Nodes[stat].id;
             string text = id == "c_fuel" ? UiText("이번엔 좀 더 오래 돌겠네", "A little more time out there now.")
                 : id == "c_pow" ? UiText("오 화력 올렸다 다음 판 기대됨", "Oh, more firepower. Next run should be good.")
+                : id == "c_rad" ? (sim.Ship == SweepSim.HarpoonShip ? UiText("튕기는 횟수 늘었네 다음 판에 보자", "More bounces now. Watch the next run.") : UiText("이제 붙어 있는 잔해를 같이 맞히겠네", "That should catch more clustered debris."))
+                : id == "d_n" ? UiText("드론 늘었다 옆에서 같이 치워주겠네", "More drones to clean up alongside us.")
+                : id == "w_laser" ? UiText("쏘다 보면 레이저도 터지는 거네", "So the laser can trigger while firing.")
+                : id == "b_n" ? UiText("맞히다 보면 블랙홀 뜨는 거구나", "Hits can open a black hole now.")
+                : id == "n_seed" ? UiText("별은 출동하고 12초 뒤에 뜬대", "The first star appears 12 seconds into the run.")
+                : id == "e_val" ? UiText("같은 잔해도 이제 더 쳐주네ㅋㅋ", "Same debris, better payout now lol")
                 : SweepSim.Nodes[stat].branch == "eco" ? UiText("돈 버는 쪽으로 가는구나ㅋㅋ", "Going for the money build lol")
                 : UiText("방금 찍은 거 다음 판에 써보자", "Let's see that upgrade in the next run.");
             ChatQueue(text, null, .65f); chatQNext = Mathf.Max(chatQNext, Time.unscaledTime + .65f);

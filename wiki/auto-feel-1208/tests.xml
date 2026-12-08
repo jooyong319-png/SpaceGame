@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="26" result="Passed" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.1921636">
+  <test-suite type="TestSuite" id="1103" name="SalvageRun UI Preview" fullname="SalvageRun UI Preview" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.192164" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1097" name="SalvageRun.Tests.dll" fullname="C:/Make_Game/SalvageRun/tools/logs/ui-audit-1207/project/Library/ScriptAssemblies/SalvageRun.Tests.dll" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.184682" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4572" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1098" name="SalvageRun" fullname="SalvageRun" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.169860" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1099" name="Tests" fullname="SalvageRun.Tests" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.153010" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1004" name="OrbitAutoProgressionTests" fullname="SalvageRun.Tests.OrbitAutoProgressionTests" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.077927" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1006" name="AutoFindsOnlyLivingTargetAndStopsWhenEmpty" fullname="SalvageRun.Tests.OrbitAutoProgressionTests.AutoFindsOnlyLivingTargetAndStopsWhenEmpty" methodname="AutoFindsOnlyLivingTargetAndStopsWhenEmpty" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" seed="226232284" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.009021" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1012" name="AutoFiresWithoutHoldingMouseAndStopsForSettings" fullname="SalvageRun.Tests.OrbitAutoProgressionTests.AutoFiresWithoutHoldingMouseAndStopsForSettings" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.044061" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1009" name="AutoFiresWithoutHoldingMouseAndStopsForSettings(True,False)" fullname="SalvageRun.Tests.OrbitAutoProgressionTests.AutoFiresWithoutHoldingMouseAndStopsForSettings(True,False)" methodname="AutoFiresWithoutHoldingMouseAndStopsForSettings" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" seed="1669408276" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.037780" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1010" name="AutoFiresWithoutHoldingMouseAndStopsForSettings(False,False)" fullname="SalvageRun.Tests.OrbitAutoProgressionTests.AutoFiresWithoutHoldingMouseAndStopsForSettings(False,False)" methodname="AutoFiresWithoutHoldingMouseAndStopsForSettings" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" seed="521261448" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.001626" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1011" name="AutoFiresWithoutHoldingMouseAndStopsForSettings(True,True)" fullname="SalvageRun.Tests.OrbitAutoProgressionTests.AutoFiresWithoutHoldingMouseAndStopsForSettings(True,True)" methodname="AutoFiresWithoutHoldingMouseAndStopsForSettings" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" seed="1316257785" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000609" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1007" name="AutoKeepsNearbyTargetAndResetsForNewRun" fullname="SalvageRun.Tests.OrbitAutoProgressionTests.AutoKeepsNearbyTargetAndResetsForNewRun" methodname="AutoKeepsNearbyTargetAndResetsForNewRun" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" seed="2114374728" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000651" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1005" name="AutoRemainsUnlockedForNextCloneButNotForNewPlayers" fullname="SalvageRun.Tests.OrbitAutoProgressionTests.AutoRemainsUnlockedForNextCloneButNotForNewPlayers" methodname="AutoRemainsUnlockedForNextCloneButNotForNewPlayers" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" seed="990659313" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.001912" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1008" name="FirstBlackHoleProtectionRequiresSkillAndResetsEachRun" fullname="SalvageRun.Tests.OrbitAutoProgressionTests.FirstBlackHoleProtectionRequiresSkillAndResetsEachRun" methodname="FirstBlackHoleProtectionRequiresSkillAndResetsEachRun" classname="SalvageRun.Tests.OrbitAutoProgressionTests" runstate="Runnable" seed="1981933181" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.001080" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1023" name="OrbitSkillReviewTests" fullname="SalvageRun.Tests.OrbitSkillReviewTests" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" testcasecount="19" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.057689" total="19" passed="19" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1038" name="ClickingCannotBypassFireCooldown" fullname="SalvageRun.Tests.OrbitSkillReviewTests.ClickingCannotBypassFireCooldown" methodname="ClickingCannotBypassFireCooldown" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="2089772651" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.001364" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1028" name="CombinedAwakeningsKeepFrostAtTheOriginalAim" fullname="SalvageRun.Tests.OrbitSkillReviewTests.CombinedAwakeningsKeepFrostAtTheOriginalAim" methodname="CombinedAwakeningsKeepFrostAtTheOriginalAim" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="1717053737" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.006572" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1037" name="DenseOrbitalSalvosRetainAllScheduledImpacts" fullname="SalvageRun.Tests.OrbitSkillReviewTests.DenseOrbitalSalvosRetainAllScheduledImpacts" methodname="DenseOrbitalSalvosRetainAllScheduledImpacts" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="1850757287" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.002560" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1039" name="FuelUpgradesDoNotApplyRetroactivePlanetBonuses" fullname="SalvageRun.Tests.OrbitSkillReviewTests.FuelUpgradesDoNotApplyRetroactivePlanetBonuses" methodname="FuelUpgradesDoNotApplyRetroactivePlanetBonuses" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="1979160313" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000415" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1041" name="NewReadoutsMatchCombatAndNeverUseCurrentOwnedLevelForPreview" fullname="SalvageRun.Tests.OrbitSkillReviewTests.NewReadoutsMatchCombatAndNeverUseCurrentOwnedLevelForPreview" methodname="NewReadoutsMatchCombatAndNeverUseCurrentOwnedLevelForPreview" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="1234402737" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.003255" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1040" name="SupplyPodsShareTheRunRecoveryCap" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupplyPodsShareTheRunRecoveryCap" methodname="SupplyPodsShareTheRunRecoveryCap" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="1471366266" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000905" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1027" name="SupportAwakeningWorksWithoutRetiredEquipmentSlots" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupportAwakeningWorksWithoutRetiredEquipmentSlots" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.005671" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1024" name="SupportAwakeningWorksWithoutRetiredEquipmentSlots(&quot;w_chain_a&quot;,102)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupportAwakeningWorksWithoutRetiredEquipmentSlots(&quot;w_chain_a&quot;,102)" methodname="SupportAwakeningWorksWithoutRetiredEquipmentSlots" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="873748749" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.002652" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="SupportAwakeningWorksWithoutRetiredEquipmentSlots(&quot;w_frz_a&quot;,105)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupportAwakeningWorksWithoutRetiredEquipmentSlots(&quot;w_frz_a&quot;,105)" methodname="SupportAwakeningWorksWithoutRetiredEquipmentSlots" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="661077337" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000178" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="SupportAwakeningWorksWithoutRetiredEquipmentSlots(&quot;w_clus_a&quot;,106)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupportAwakeningWorksWithoutRetiredEquipmentSlots(&quot;w_clus_a&quot;,106)" methodname="SupportAwakeningWorksWithoutRetiredEquipmentSlots" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="669660576" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000154" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1045" name="SupportUpgradeHasThreeIndependentPurchases" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupportUpgradeHasThreeIndependentPurchases" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.014753" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1042" name="SupportUpgradeHasThreeIndependentPurchases(&quot;w_chain_u&quot;)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupportUpgradeHasThreeIndependentPurchases(&quot;w_chain_u&quot;)" methodname="SupportUpgradeHasThreeIndependentPurchases" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="457185815" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000370" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1043" name="SupportUpgradeHasThreeIndependentPurchases(&quot;w_frz_u&quot;)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupportUpgradeHasThreeIndependentPurchases(&quot;w_frz_u&quot;)" methodname="SupportUpgradeHasThreeIndependentPurchases" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="195174575" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000050" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1044" name="SupportUpgradeHasThreeIndependentPurchases(&quot;w_clus_u&quot;)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.SupportUpgradeHasThreeIndependentPurchases(&quot;w_clus_u&quot;)" methodname="SupportUpgradeHasThreeIndependentPurchases" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="199452827" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000032" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1036" name="WorldSpaceEffectsAreNotMovedToTheMuzzle" fullname="SalvageRun.Tests.OrbitSkillReviewTests.WorldSpaceEffectsAreNotMovedToTheMuzzle" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.016962" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1029" name="WorldSpaceEffectsAreNotMovedToTheMuzzle(Rail,0,0,True)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.WorldSpaceEffectsAreNotMovedToTheMuzzle(Rail,0,0,True)" methodname="WorldSpaceEffectsAreNotMovedToTheMuzzle" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="720648047" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000480" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1030" name="WorldSpaceEffectsAreNotMovedToTheMuzzle(Rail,0,100,False)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.WorldSpaceEffectsAreNotMovedToTheMuzzle(Rail,0,100,False)" methodname="WorldSpaceEffectsAreNotMovedToTheMuzzle" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="103279573" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000068" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1031" name="WorldSpaceEffectsAreNotMovedToTheMuzzle(Vac,0,0,False)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.WorldSpaceEffectsAreNotMovedToTheMuzzle(Vac,0,0,False)" methodname="WorldSpaceEffectsAreNotMovedToTheMuzzle" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="1760515845" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000053" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="WorldSpaceEffectsAreNotMovedToTheMuzzle(Laser,16,0,False)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.WorldSpaceEffectsAreNotMovedToTheMuzzle(Laser,16,0,False)" methodname="WorldSpaceEffectsAreNotMovedToTheMuzzle" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="1937675708" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000050" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="WorldSpaceEffectsAreNotMovedToTheMuzzle(Laser,64,0,True)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.WorldSpaceEffectsAreNotMovedToTheMuzzle(Laser,64,0,True)" methodname="WorldSpaceEffectsAreNotMovedToTheMuzzle" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="245598495" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000052" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="WorldSpaceEffectsAreNotMovedToTheMuzzle(Shell,1,0,False)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.WorldSpaceEffectsAreNotMovedToTheMuzzle(Shell,1,0,False)" methodname="WorldSpaceEffectsAreNotMovedToTheMuzzle" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="110957980" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000047" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1035" name="WorldSpaceEffectsAreNotMovedToTheMuzzle(Bolt,0,100,False)" fullname="SalvageRun.Tests.OrbitSkillReviewTests.WorldSpaceEffectsAreNotMovedToTheMuzzle(Bolt,0,100,False)" methodname="WorldSpaceEffectsAreNotMovedToTheMuzzle" classname="SalvageRun.Tests.OrbitSkillReviewTests" runstate="Runnable" seed="634220980" result="Passed" start-time="2026-12-08 08:49:02Z" end-time="2026-12-08 08:49:02Z" duration="0.000047" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/CodexLocalUIAudit/SalvageRun UI Preview\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

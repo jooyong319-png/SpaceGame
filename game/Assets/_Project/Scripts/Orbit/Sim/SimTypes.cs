@@ -84,6 +84,7 @@ namespace SalvageRun.Orbit.Sim
         public double aimStill, oldAx = 480, oldAy = 310, trailX, trailY, trailT, aimDirX = 1, aimDirY;
         public double awkG;                                                     // ✨ 각성 게이지 (11-08 원본)
         public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn;
+        public bool holeTriggered; // First successful black-hole activation this run.
         public int shots, maxShots, chain, chainBest, packBest, broke, tier, idc, mainHits;
         public bool collapseRepeat; public double beamCurtainT;
         public Junk spotTarget;

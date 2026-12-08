@@ -331,7 +331,7 @@ namespace SalvageRun.Orbit
             if (!sim.AutoUnlocked) { overAuto = false; return; }
             var r = new Rect(vw - 174, RefH - 72, 156, 30);
             overAuto = r.Contains(Event.current.mousePosition);
-            string state = game.autoAiming ? UiText("운항 중", "ACTIVE") : game.autoMode ? UiText("대기", "READY") : UiText("끔", "OFF");
+            string state = game.autoMode && sim.MouseHeld ? UiText("직접 조작", "MANUAL") : game.autoAiming ? UiText("운항 중", "ACTIVE") : game.autoMode ? UiText("대기", "READY") : UiText("끔", "OFF");
             if (BpBtn(r, "AUTO · " + state + "  [A]")) game.ToggleAuto();
         }
 

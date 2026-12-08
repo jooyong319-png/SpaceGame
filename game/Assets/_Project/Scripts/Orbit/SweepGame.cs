@@ -352,8 +352,8 @@ namespace SalvageRun.Orbit
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
             sim.FireHeld = manual || autoAiming;
-            if (manual && mouse.leftButton.wasPressedThisFrame) sim.PressFire();   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
-            if (autoAiming) { AutoAim(3); return; }
+            if (manual && mouse.leftButton.wasPressedThisFrame) { autoPilot.Reset(); sim.PressFire(); }   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
+            if (autoAiming) { AutoAim(3); sim.FireHeld = aimOn; autoAiming = aimOn; return; }
             if (!inside) return;
             Vector3 w = ScreenToWorld(sp);
             aimPx = WorldToPx(w);
@@ -362,7 +362,8 @@ namespace SalvageRun.Orbit
             else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
         }
 
-        Vector2 lastMouse, autoTarget; float idleT, autoRetarget, autoDwell, autoBanT; int autoHp; Junk autoJunk, autoBan, prevAuto;
+        Vector2 lastMouse; float idleT;
+        readonly SweepAutoAim autoPilot = new SweepAutoAim();
         public bool autoAiming, autoMode;
         public static float ShakeMul = 1f, FlashMul = 1f;               // ⚙ 설정 — 흔들림 · 번쩍임
         float brokeWinT, brokeStopT; int brokeWinN;                                   // 💥 최근 0.25초 부서진 수 — 적을 때만 굵은 연출
@@ -386,60 +387,14 @@ namespace SalvageRun.Orbit
         public void ToggleAuto()
         {
             if (sim == null || !sim.AutoUnlocked) return;
-            autoMode = !autoMode; autoRetarget = 0;
+            autoMode = !autoMode; autoPilot.Reset();
             PlayerPrefs.SetInt("orbit.auto", autoMode ? 1 : 0); PlayerPrefs.Save(); OrbitSfx.Play("tick", .7f);
         }
         void AutoAim(int al)
         {
-            var R = sim.R;
-            if (sim.GateUp && sim.GateJunk != null)
-            {
-                sim.WeakPoint(out double x, out double y);
-                autoTarget = new Vector2((float)x, (float)y);
-                aimPx = Vector2.MoveTowards(aimPx, autoTarget, 380 * Time.deltaTime * timeScale);
-                aimOn = true; return;
-            }
-            autoRetarget -= Time.deltaTime; autoBanT -= Time.deltaTime;
-            // 🔴 한 잔해에 붙어 2초 동안 체력이 안 줄면 포기하고 4초 동안 다시 안 고른다 (사장님 09-24 「화성에서 오토가 멈춤」 — 얼음 껍질)
-            if (autoJunk != null && !autoJunk.dead && Vector2.Distance(aimPx, new Vector2((float)autoJunk.x, (float)autoJunk.y)) < 24)
-            {
-                if (autoJunk.hp < autoHp) { autoHp = autoJunk.hp; autoDwell = 0; } else autoDwell += Time.deltaTime;
-                if (autoDwell > 2f) { autoBan = autoJunk; autoBanT = 4f; autoJunk = null; autoDwell = 0; }
-            }
-            if (autoRetarget <= 0 || autoJunk == null || autoJunk.dead)
-            {
-                autoRetarget = al == 1 ? 0.9f : al == 2 ? 0.5f : 1.2f;
-                var keep = autoJunk != null && !autoJunk.dead && autoJunk.fade >= 0.5 ? autoJunk : null;
-                autoJunk = null; float best = float.MaxValue;
-                if (al < 3)
-                {
-                    foreach (var d in R.junk) { if (d.dead || d.fade < 0.5) continue; float dd = (float)((d.x - aimPx.x) * (d.x - aimPx.x) + (d.y - aimPx.y) * (d.y - aimPx.y)); if (dd < best) { best = dd; autoJunk = d; } }
-                }
-                else
-                {
-                    // 빽빽하고 가까운 곳 — 주변 60 안의 수 ÷ 거리 벌점. 지금 목표보다 확실히(35%) 나아야 옮긴다 (사장님 09-24 「여기저기 널뛰기」)
-                    float cur = keep != null ? AutoScore(keep) : -1, bestS = -1;
-                    for (int t = 0; t < 40 && R.junk.Count > 0; t++)
-                    {
-                        var c = R.junk[Random.Range(0, R.junk.Count)]; if (c.dead || c.fade < 0.5 || (autoBanT > 0 && c == autoBan)) continue;
-                        float sc = AutoScore(c);
-                        if (sc > bestS) { bestS = sc; autoJunk = c; }
-                    }
-                    if (keep != null && bestS < cur * 1.35f) autoJunk = keep;
-                }
-            }
-            if (autoJunk != prevAuto) { prevAuto = autoJunk; autoDwell = 0; autoHp = autoJunk != null ? autoJunk.hp : 0; }
-            if (autoJunk != null) autoTarget = new Vector2((float)autoJunk.x, (float)autoJunk.y);
-            float sp = al == 1 ? 170 : al == 2 ? 320 : 380;
-            aimPx = Vector2.MoveTowards(aimPx, autoTarget, sp * Time.deltaTime * timeScale);
-            aimOn = true;
-        }
-
-        float AutoScore(Junk c)
-        {
-            int n = 0; foreach (var d in sim.R.junk) if (!d.dead && (d.x - c.x) * (d.x - c.x) + (d.y - c.y) * (d.y - c.y) < 3600) n++;
-            float dist = Vector2.Distance(aimPx, new Vector2((float)c.x, (float)c.y));
-            return n / (1f + dist / 160f);
+            double x=aimPx.x,y=aimPx.y;
+            aimOn=autoPilot.Tick(sim, Time.deltaTime * timeScale, ref x, ref y);
+            aimPx=new Vector2((float)x,(float)y);
         }
 
         // 🟦 도트 격자 — 모니터 높이를 정수로 나눠 약 540줄 (1080p = 960×540 ×2 · 1600 = 853×533 ×3). 띠 없이 도트가 고르다 (09-24 사장님 「픽셀 수를 좀 늘리자」)

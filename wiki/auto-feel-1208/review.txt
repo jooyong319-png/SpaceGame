@@ -1,0 +1,21 @@
+Auto and purchase-feel review — 2026-12-08
+
+Changes
+- Live Auto and headless review now share SweepAutoAim. It searches living debris, always considers the nearest target, preserves the current target unless another scores 35% better, and clears stale targets between runs/manual overrides. Empty fields stop firing. Gate weak-point aim and stalled-target avoidance remain.
+- AUTO HUD distinguishes mouse-held manual intervention.
+- First black-hole activation has protection: after 8 simulation seconds, an eligible hit triggers it if none has activated yet. Subsequent activations use the original chance. A run-local flag resets each sortie; no save schema change.
+- Fuel previews show actual capacity plus upgrade percentage, including the other fuel upgrade. Nova preview states first-star delay and cadence. Existing broadcast chat reacts to the purchased skill.
+- No price changes in this commit. Earlier progression pass repriced the tree: first fuel 14, beam damage 30, beam radius 55, laser 7000, drones 15000, black hole 100000 (no discount).
+
+Measurements / limits
+- ReviewFeel: 8 representative skills, 3 seeds, owned level 0/1 = 48 paired-fixture runs per pass. Sparse controlled loadouts, not a full purchasing progression or human play test.
+- In the baseline black-hole fixtures, 2 of 3 runs had no activation. With first-proc protection, all 3 first activated at 8.05–8.20 seconds. Earnings increased substantially (mean ~8,091 to ~42,047 for owned BH), so late-game economy is NOT declared balanced from this check.
+- Final Jupiter comparison uses five identical seed/loadout pairs and the actual shared Auto policy. Auto averages 225.6 debris / 45.21 seconds; idealized manual aim averages 218.2 / 45.39 seconds. Earnings vary strongly with drops: Auto 238,350, manual surrogate 319,298. This is evidence of hands-off viability, not evidence of superior income or player enjoyment.
+- Beam radius and drones visibly change coverage/count immediately. Fuel is intentionally incremental, and salvage-value upgrades remain economic rather than combat spectacle. Nova timing is explained rather than accelerated.
+- active_holes_at_end is NOT a shot counter. Earlier draft skills-before.tsv used an invalid BH event matcher; only skills.tsv and skills-after.tsv are retained as valid artifacts.
+- Early price/progression changes predate this commit. Full 12-planet price retuning remains a separate broader validation task.
+Validation
+- Final focused PlayMode suite: 26/26 passed (Auto, first BH trigger/reset, readouts, existing weapon VFX regressions).
+- PlanetSkillLayoutTests: 29/29 passed in the preceding combined run; the only failure in that combined run was the now-fixed fuel preview percentage assertion.
+- Headless simulation regression: all 44 sections passed.
+- Both Windows players built successfully. Live focused Jupiter flight: Auto unlocked/on, aiming=true, fire=true, blocking=false, earnings increased. Korean fuel tooltip inspected at narrow resolution: 18 (+0%) to 18.9 (+5%), readable and outside chat.

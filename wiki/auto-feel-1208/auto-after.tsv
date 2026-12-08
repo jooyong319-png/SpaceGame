@@ -1,0 +1,11 @@
+mode	seed	seconds	earned	broken	active_holes_at_end
+idealized_manual	3	45.40	571215	277	0
+auto	3	45.30	260402	233	0
+idealized_manual	7	45.40	308159	235	0
+auto	7	45.15	157318	252	0
+idealized_manual	11	45.55	155199	151	0
+auto	11	45.40	285300	238	0
+idealized_manual	19	45.20	465690	269	0
+auto	19	45.05	275924	166	0
+idealized_manual	23	45.40	96225	159	0
+auto	23	45.15	212806	239	0

@@ -23,7 +23,10 @@ namespace SalvageRun.Orbit.Sim
                     if (Ship == MissileShip) return Range(140 + 10 * e);
                     if (Ship == HarpoonShip) return ReadoutText("튕김 +", "Bounces +") + (int)(HarpoonPerLv * e);
                     return l == 0 ? ReadoutText("한 대상", "Single target") : Range(20 + 5 * e);
-                case "c_fuel": case "d_fix": return ReadoutText("최대 연료 +", "Fuel capacity +") + Percent(5 * l);
+                case "c_fuel": case "d_fix":
+                    double capacity = Math.Max(10, PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] * (1 + .05 * l) * (1 + .05 * Lv(id == "c_fuel" ? "d_fix" : "c_fuel")) + Part("fuel"));
+                    return ReadoutText("연료 용량 ", "Fuel capacity ") + capacity.ToString("0.#") + " (+" + Percent(5 * l) + ")";
+                case "n_seed": return l == 0 ? ReadoutText("별 생성 없음", "No stars") : ReadoutText("첫 별 12초 후 · 이후 ", "First star after 12 s; then every ") + Seconds(NovaCd);
                 case "c_crit": return ReadoutText("치명 확률 ", "Critical chance ") + Percent(new[] { 0, 12, 24, 40 }[l]);
                 case "c_double": return ReadoutText("추가 발사 ", "Extra shot ") + Percent(10 * e);
                 case "c_spin": return ReadoutText("최대 연사 +", "Max fire rate +") + Percent(30 * l);
@@ -33,7 +36,7 @@ namespace SalvageRun.Orbit.Sim
                 case "d_mag": return ReadoutText("수거 값 ", "Drone salvage ") + Times(new[] { 1.0, 1.5, 2, 3 }[l]);
                 case "d_sig": return l == 0 ? ReadoutText("집결 없음", "No rally") : Seconds(3 + 2 * l);
                 case "d_grade": return ReadoutText("드론 피해 ", "Drone damage ") + Times(1 + l);
-                case "b_n": return ReadoutText("적중 시 ", "On hit ") + Percent(2 * l);
+                case "b_n": return ReadoutText("적중 시 ", "On hit ") + Percent(2 * l) + (l > 0 ? "\n" + ReadoutText("첫 발동: 8초 후 유효 적중 시", "First proc: eligible hit after 8 s") : "");
                 case "c_find": return ReadoutText("보급선 ", "Supply pods: ") + l;
                 case "b_pr": return Range(260 + 30 * e);
                 case "b_cap": return (40 + 15 * e) + ReadoutText("개", " debris");

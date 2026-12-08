@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -633,7 +633,7 @@ namespace SalvageRun.Orbit.Sim
             }
             dmgCat = oldCat;
         }
-        void HoleRoll() { if (Rnd() < HoleChance) OpenHole(); }
+        void HoleRoll() { if (BombsOn && !R.holeTriggered && R.t >= 8 || Rnd() < HoleChance) OpenHole(); }
         /// <summary>무기가 맞았다 — 블랙홀 · ★ 내부자 거래 (share = 레이저처럼 자주 쏘는 무기는 몫을 나눈다)</summary>
         void OnHit(double share)
         {
@@ -645,6 +645,7 @@ namespace SalvageRun.Orbit.Sim
         {
             var r = R;
             if (r.holding || r.fuel <= 0 || (!BombsOn && !r.clean)) return;
+            r.holeTriggered = true;
             r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.ax; r.hy = r.ay; r.shots++;   // 임시값
             if (Lv("z3_aim") > 0) Emit(SwEv.Proc, r.hx, r.hy, 0, 3);   // 임시값
             if (Lv("z3_fan") > 0) foreach (var d in r.junk) if (!d.dead && d.sig != GateSig) { double dx = d.x - r.hx, dy = d.y - r.hy, dot = dx * r.aimDirX + dy * r.aimDirY; if (dot > 0 && dot < 220 && Math.Abs(dx * r.aimDirY - dy * r.aimDirX) < dot * 0.65) { d.free = true; d.vx = -dx * 2; d.vy = -dy * 2; d.capT = 1; Emit(SwEv.Beam, d.x, d.y, 0, 0, null, r.hx, r.hy); } }   // 임시값
