@@ -11,6 +11,14 @@ namespace SalvageRun.Orbit
     {
         // ───────────────────────────────── 사건 → 연출 · 소리
 
+        SweepRun volleyFxRun;
+        public static bool UsesMuzzleOrigin(SwEvent e, double shipX, double shipY)
+        {
+            bool shot = e.kind == SwEv.Laser && (e.k & 16) == 0 || e.kind == SwEv.Rail
+                || e.kind == SwEv.Shell && e.k == 0 || e.kind == SwEv.Bolt && e.v < .5;
+            return shot && System.Math.Abs(e.x - shipX) < 2 && System.Math.Abs(e.y - shipY) < 2;
+        }
+
         void Consume()
         {
             LateBegin();                                                         // 🎯 11-10 탄이 닿을 때 터지게 (SweepGameLate.cs)
@@ -19,12 +27,11 @@ namespace SalvageRun.Orbit
         void PlayEv(SwEvent e)
         {
             {
-                if ((e.kind == SwEv.Laser || e.kind == SwEv.Vac || e.kind == SwEv.Shell && e.k == 0 || e.kind == SwEv.Rail || e.kind == SwEv.Bolt) && sim.R != null && !sim.R.over
-                    && (e.kind != SwEv.Bolt || e.v < 0.5)                                     // 번개는 첫 줄기만 — 튀는 줄기까지 포구에서 뻗으면 화면을 가르는 선이 됐다 (09-25)
-                    && (curW > 0 || System.Math.Abs(e.x - sim.ShipX) < 2 && System.Math.Abs(e.y - sim.ShipY) < 2))   // 무기 포대가 쏘는 중이면 늘 그 포구에서
+                // Only shots originating at the ship follow the displayed muzzle.
+                // World-space pulls, fences and reflected segments keep their simulation endpoints.
+                if (sim.R != null && !sim.R.over && UsesMuzzleOrigin(e, sim.ShipX, sim.ShipY))
                 {
-                    var mw = PxToWorld(e.x, e.y); var nt = ShotFrom(); e.x = 480 + nt.x * PxPerUnit; e.y = 310 - nt.y * PxPerUnit;
-                    if ((e.kind == SwEv.Laser && (e.k & 64) == 0) || e.kind == SwEv.Rail) { e.x2 += e.x - (480 + mw.x * PxPerUnit); e.y2 += e.y - (310 - mw.y * PxPerUnit); }   // 64 = 조준점에서 멈추는 빔
+                    var nt = ShotFrom(); e.x = 480 + nt.x * PxPerUnit; e.y = 310 - nt.y * PxPerUnit;
                 }
                 var at = PxToWorld(e.x, e.y);
                 switch (e.kind)
@@ -194,10 +201,15 @@ namespace SalvageRun.Orbit
                         break;
                     case SwEv.Volley:
                     {
-                        if (!sim.VolleyManual) VolleyReadyFx();                           // 🎆 11-27 V4 (수동이면 가득 찬 순간 SkillReady 에서)   // 🚀 전탄 발사 — 멈칫 · 번쩍 · 흔들림 · 큰 글자
-                        hitStop = Mathf.Max(hitStop, 0.08f); flash = Mathf.Max(flash, 0.55f); shake = Mathf.Max(shake, 0.35f);   // 멈춤 0.22 → 0.08 (09-26 「전탄 발사 랙」)
-                        if (hud != null) hud.Big(Loc.T("전탄 발사!"), 1f, 34, new Color(1f, 0.87f, 0.58f));
-                        OrbitSfx.Play("launch", 1f); OrbitSfx.Play("blast", 0.8f, 0.1f);
+                        bool first = volleyFxRun != sim.R;
+                        volleyFxRun = sim.R;
+                        if (first) {
+                            if (!sim.VolleyManual) VolleyReadyFx();
+                            hitStop = Mathf.Max(hitStop, 0.025f); flash = Mathf.Max(flash, 0.12f);
+                            if (hud != null) hud.Big(Loc.T("전탄 발사!"), .65f, 26, new Color(1f, .87f, .58f));
+                        }
+                        shake = Mathf.Max(shake, first ? .14f : .045f);
+                        OrbitSfx.Play("launch", first ? .8f : .5f);
                         break;
                     }
                     case SwEv.Vac:
@@ -293,14 +305,15 @@ namespace SalvageRun.Orbit
                     case SwEv.Rail:
                     {
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
-                        bool rl = WRailLine(s0, s1); if (!rl) { var h = Add(pixel, s0, 0.05f, new Color(0.7f, 0.85f, 1f, 0.55f), 8, 0.35f); h.a = s0; h.b = s1; h.size = 0.32f; }   // 레일건 빔 굵기 절반 (09-26)
-                        var c = Add(pixel, s0, 0.05f, Color.white, 8, 0.28f); c.a = s0; c.b = s1; c.size = 0.16f;
-                        if (VMuzzle == null) Add(glow, s0, 0.6f, new Color(0.8f, 0.9f, 1f, 0.8f), 7, 0.3f);   // 🎆 포구 섬광 그림이 있으면 ShotFrom 이 맡는다
-                        Zap(s0, s1, new Color(0.6f, 0.8f, 1f), 0.22f, 0.35f, 12); Zap(s0, s1, new Color(0.6f, 0.8f, 1f), 0.18f, 0.25f, 12);
-                        for (int q = 0; q < 8; q++) { var cp = s0 + (Vector3)(Random.insideUnitCircle.normalized * 0.5f); Add(pixel, cp, 0.06f, new Color(0.75f, 0.88f, 1f), 0, 0.08f).v = (s0 - cp) / 0.08f; }   // ⚡ 전기가 포구로 모인다
-                        { var dl = s1 - s0; var nl = new Vector3(-dl.y, dl.x).normalized; for (int q = 0; q < 16; q++) Add(pixel, s0 + dl * (q / 16f) + nl * Random.Range(-0.08f, 0.08f), 0.05f, new Color(0.75f, 0.88f, 1f, 0.7f), 0, 0.5f); }   // 줄 따라 잔상
-                        shake = Mathf.Max(shake, 0.2f); flash = Mathf.Max(flash, 0.12f);
-                        OrbitSfx.PlayPitch("launch", 0.55f, 1.6f);
+                        // Rail: straight warm-white tracer, with no lightning branches or screen flash.
+                        FxLine(s0, s1, .09f, new Color(1f, .69f, .28f, .65f), .16f, 116);
+                        FxLine(s0, s1, .025f, new Color(1f, .96f, .8f, .9f), .09f, 117);
+                        for (int q = 0; q < 4; q++) {
+                            var p = Add(square, s0 + (s1 - s0) * (q / 4f), .035f, Amber2, 0, .18f);
+                            p.v = (s1 - s0).normalized * .5f;
+                        }
+                        shake = Mathf.Max(shake, .045f);
+                        OrbitSfx.PlayPitch("launch", .4f, 1.6f);
                         if (e.v >= 5) PopAt(e.x2 * 0.3 + e.x * 0.7, e.y2 * 0.3 + e.y * 0.7 - 20, (int)e.v + Loc.T("개 관통!"), Cyan, 18);
                         break;
                     }

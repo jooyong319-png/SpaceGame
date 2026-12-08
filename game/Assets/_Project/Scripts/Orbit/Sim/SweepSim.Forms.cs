@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -25,7 +25,8 @@ namespace SalvageRun.Orbit.Sim
         public int MainTier { get { var k = Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return Lv(k + "_x") > 0 ? 3 : Lv(k + "_b") > 0 ? 2 : 1; } }
         public bool AwkOwned => Ship >= 1 && FLv('x') > 0 || Lv("w_chain_a") > 0 || Lv("w_frz_a") > 0 || Lv("w_clus_a") > 0;
         public double AwkGauge => R == null ? 0 : R.awkG;
-        public string AwkName => Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : Lv("w_chain_a") > 0 ? Loc.T("뇌운 핵") : Lv("w_frz_a") > 0 ? Loc.T("절대영도") : Loc.T("파쇄 성운");
+        public int AwkEffectCount => (Ship >= 1 && FLv('x') > 0 ? 1 : 0) + (Lv("w_chain_a") > 0 ? 1 : 0) + (Lv("w_frz_a") > 0 ? 1 : 0) + (Lv("w_clus_a") > 0 ? 1 : 0);
+        public string AwkName => AwkEffectCount > 1 ? (Loc.En ? "Combined awakening" : "복합 각성") : Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : Lv("w_chain_a") > 0 ? Loc.T("뇌운 핵") : Lv("w_frz_a") > 0 ? Loc.T("절대영도") : Loc.T("파쇄 성운");
         double awkPow = 1, awkRad = 1; bool awakening;
 
         /// <summary>각성 게이지 — 주포로 맞히기 · 부수기 · 관문은 하나만 맞혀도 참</summary>
@@ -69,8 +70,8 @@ namespace SalvageRun.Orbit.Sim
                 }
                 case MissileShip: Emit(SwEv.Awake, ShipX, ShipY, 0, MissileShip); for (int i = 0; i < 3; i++) MissileFire(); break;   // 포화 발사
             }
-            if (Lv("w_chain_a") > 0) { Emit(SwEv.Awake, sx, sy, 130, 102); for (int i = 0; i < 3; i++) { r.ax = sx + (i - 1) * 70; Tesla(); } }
-            if (Lv("w_frz_a") > 0) { awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); FrostShot(); awkRad = 1; }
+            if (Lv("w_chain_a") > 0) { r.ax = sx; r.ay = sy; Emit(SwEv.Awake, sx, sy, 130, 102); for (int i = 0; i < 3; i++) { r.ax = sx + (i - 1) * 70; Tesla(); } }
+            if (Lv("w_frz_a") > 0) { r.ax = sx; r.ay = sy; awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); FrostShot(); awkRad = 1; }
             if (Lv("w_clus_a") > 0) { awkRad = 1.8; Emit(SwEv.Awake, sx, sy, 170, 106); for (int i = 0; i < 4; i++) { r.ax = sx + (i == 0 ? 0 : Math.Cos(i * Math.PI * 2 / 3) * 110); r.ay = sy + (i == 0 ? 0 : Math.Sin(i * Math.PI * 2 / 3) * 80); ClusShot(); } awkRad = 1; }
             r.ax = sx; r.ay = sy; awkPow = 1;
         }

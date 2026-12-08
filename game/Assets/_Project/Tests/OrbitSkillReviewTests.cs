@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEngine;
+using SalvageRun.Orbit;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Tests
@@ -24,6 +26,44 @@ namespace SalvageRun.Tests
             Assert.That(sim.Events.Any(e => e.kind == SwEv.Awake && e.k == effect), Is.True);
             Assert.That(sim.AwkGauge, Is.LessThan(1));
         }
+        [Test]
+        public void CombinedAwakeningsKeepFrostAtTheOriginalAim()
+        {
+            var sim = New(); sim.StartRun(); sim.R.ax = 421; sim.R.ay = 237;
+            sim.S.lv[Index("w_chain_a")] = sim.S.lv[Index("w_frz_a")] = sim.S.lv[Index("w_clus_a")] = 1;
+            sim.Events.Clear(); Call(sim, "Awaken");
+            var frost = sim.Events.Single(e => e.kind == SwEv.Laser && (e.k & 32) != 0);
+            var effect = sim.Events.Single(e => e.kind == SwEv.Awake && e.k == 105);
+            Assert.That(frost.x2, Is.EqualTo(effect.x).And.EqualTo(421));
+            Assert.That(frost.y2, Is.EqualTo(effect.y).And.EqualTo(237));
+            Assert.That(sim.R.ax, Is.EqualTo(421)); Assert.That(sim.R.ay, Is.EqualTo(237));
+        }
+        [TestCase(SwEv.Rail, 0, 0, true)]
+        [TestCase(SwEv.Rail, 0, 100, false)]
+        [TestCase(SwEv.Vac, 0, 0, false)]
+        [TestCase(SwEv.Laser, 16, 0, false)]
+        [TestCase(SwEv.Laser, 64, 0, true)]
+        [TestCase(SwEv.Shell, 1, 0, false)]
+        [TestCase(SwEv.Bolt, 0, 100, false)]
+        public void WorldSpaceEffectsAreNotMovedToTheMuzzle(SwEv kind, int flags, int offset, bool expected)
+        {
+            Assert.That(SweepGame.UsesMuzzleOrigin(new SwEvent { kind = kind, k = flags, x = 480 + offset, y = 520 }, 480, 520), Is.EqualTo(expected));
+        }
+        [Test]
+        public void DenseOrbitalSalvosRetainAllScheduledImpacts()
+        {
+            var go = new GameObject("Orbital salvo test"); go.SetActive(false);
+            try {
+                var game = go.AddComponent<SweepGame>(); game.sim = New(); game.sim.StartRun();
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var orb = typeof(SweepGame).GetMethod("OrbFx", flags);
+                for (int i = 0; i < 30; i++) orb.Invoke(game, new object[] { new SwEvent { v = 40, x2 = .4 }, new Vector3(i, 0, 0) });
+                var shots = (System.Collections.IList)typeof(SweepGame).GetField("skyShots", flags).GetValue(game);
+                Assert.That(shots.Count, Is.EqualTo(30));
+                Assert.That((Vector3)shots[0].GetType().GetField("at").GetValue(shots[0]), Is.EqualTo(Vector3.zero));
+            } finally { UnityEngine.Object.DestroyImmediate(go); }
+        }
+
         [Test]
         public void ClickingCannotBypassFireCooldown()
         {

@@ -1,0 +1,23 @@
+SalvageRun skill VFX review — 2026-12-08
+
+Coordinates / impacts
+- Each support awakening resets its aim to the original activation point. Combined lightning/frost no longer shifts frost by the last lightning offset.
+- Muzzle adaptation applies only to ship-origin shots. Reflected rails, mine fences, vacuum centers and world-origin bolts keep their source positions. Destinations are never translated with the muzzle.
+- Orbital strikes retain every scheduled visual impact. Above 16 simultaneous strikes, compact cross markers replace detailed brackets and debris is reduced; projectiles are not discarded.
+
+Visual hierarchy
+- Electricity uses short cyan zigzags and small contact sparks.
+- Rail uses a straight warm-white tracer without branching electricity, fullscreen flash or large shake. Separate reflected segments no longer share a single rail loop sprite.
+- Awakening onset is smaller; simultaneous support awakenings use lower emphasis and distinct tint. HUD labels multiple awakenings as a combined activation.
+- Volley: first per run uses 0.025s hit-stop / 0.12 flash / 0.14 shake; repeated volleys add no hit-stop or fullscreen flash, and use 0.045 shake. Repeated large captions removed.
+- Damage coefficients, cooldowns, prices, unlock rules and save schema unchanged. Correcting the frost center intentionally corrects which debris its area hits.
+
+Validation
+Unity targeted regression suite: 19/19 passed, including nine new cases for combined awakening center, world/muzzle origin selection and retaining 30 orbital impacts.
+Simulation suite: all 44 sections passed (test 0; long randomized loops excluded).
+Display-only follow-up tuning compiled in the final player build.
+
+Runtime review
+Win64 audit and normal playable builds succeeded. Isolated runtime captured combined awakening, separate outgoing/reflected rail segments, electricity, dense orbital projectiles and first/repeated volley presentation. No runtime exception detected. Dense captures use wall-clock sampling; individual projectile impact frames were not all counted visually.
+The normal executable starts manual play without audit arguments:
+C:/Make_Game/SalvageRun/tools/logs/ui-audit-1207/manual-player/SalvageRun.exe

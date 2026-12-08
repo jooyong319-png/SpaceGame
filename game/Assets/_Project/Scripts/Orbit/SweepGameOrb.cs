@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
@@ -44,7 +44,7 @@ namespace SalvageRun.Orbit
             float camTop = cam != null ? cam.transform.position.y + cam.orthographicSize : at.y + OrthoBase;
             float H = Mathf.Max(OrthoBase * 0.45f, camTop - at.y + 0.04f * OrthoBase);   // 11-27 판독 「철갑탄이 안 보인다」 — 과녁 위 OrthoBase×1.25 에서 떨어져 낙하 대부분이 화면 밖이었다 → 화면 위 끝 바로 위에서
             var top = at + new Vector3(H * 0.35f, H, 0);
-            if (skyShots.Count >= 16) skyShots.RemoveAt(0);
+            // Keep every scheduled impact. Dense volleys simplify decoration instead of dropping shots.
             skyShots.Add(new SkyShot { at = at, top = top, dir = (at - top).normalized, R = (float)e.v / PxPerUnit, delay = Mathf.Max(0.05f, (float)e.x2), t0 = sim.R != null ? sim.R.t : 0 });
             OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);                                             // 내려오는 소리
         }
@@ -88,6 +88,13 @@ namespace SalvageRun.Orbit
             EnsureOrbArt();
             float fallT = Mathf.Min(OrbFallT, o.delay * 0.5f), lockT = o.delay - fallT;
             // 예고 — 흰 꺾쇠 넷이 범위(팔각) 크기에서 조여든다 · 가운데 짧은 십자 · 가운데는 비워 잔해가 보인다 (원본 주황 십자 그림은 작고 조준 테두리와 헷갈렸다)
+            if (skyShots.Count > 16)
+            {
+                // Dense salvos retain a compact marker and the falling projectile for every hit.
+                FxLine(o.at - Vector3.right * 5 * u, o.at + Vector3.right * 5 * u, 2 * u, OrbMark, life, 140);
+                FxLine(o.at - Vector3.up * 5 * u, o.at + Vector3.up * 5 * u, 2 * u, OrbMark, life, 140);
+            }
+            else
             {
                 float k = Mathf.Clamp01(o.t / Mathf.Max(0.01f, lockT)), half = Mathf.Max(o.R, 28f * u) * Mathf.Lerp(1.35f, 0.8f, k * (2 - k)), arm = Mathf.Max(10f * u, half * 0.38f), w = 4.5f * u;   // 11-27 판독 — 3 → 4.5px
                 bool show = true;   // 11-27 판독 「흰 꺾쇠가 안 보인다」 — 떨어지는 동안 깜빡(초당 15)이 0.525초 촬영 때 마침 꺼진 장이었다 → 늘 켬 (낙하 중엔 조금 옅게)
@@ -126,9 +133,10 @@ namespace SalvageRun.Orbit
         {
             EnsureOrbArt();
             Fireball(o.at, Mathf.Min(o.R, 0.45f) * 1.6f, 99f);                   // 폭발 그림도 여기서 — 섬광과 같은 자리 (Blast k 3 은 소리만 · 11-27 판독 「섬광이 폭발 중심에서 벗어남」)
-            if (orbFlash != null) PlaySeq(orbFlash, o.at, 80f * u, 0.16f, 0, 118);   // 착탄 — 네 갈래 각진 섬광 (흰 중심 · 주황 끝) · 0.16초 (가운데 흰 장이 찍히게)
+            bool detailed = skyShots.Count <= 16;
+            if (detailed && orbFlash != null) PlaySeq(orbFlash, o.at, 80f * u, 0.16f, 0, 118);   // 착탄 — 네 갈래 각진 섬광 (흰 중심 · 주황 끝) · 0.16초 (가운데 흰 장이 찍히게)
             else for (int k = 0; k < 4; k++) { float b = k * Mathf.PI / 2; FxLine(o.at, o.at + new Vector3(Mathf.Cos(b), Mathf.Sin(b) * 0.6f, 0) * 30f * u, 4f * u, OrbHot, OrbFlashT, 118); }   // 그림을 못 읽으면 네 갈래 선   // 착탄 — 네 갈래 각진 섬광 64x40 (흰 중심 · 주황 끝) · 6프레임
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < (detailed ? 4 : 0); k++)
             {   // 네모 조각 넷 — 흩어지며 사라진다 (잔상과 같이 끝남)
                 float b = Mathf.Atan2(-o.dir.y, -o.dir.x) + (k - 1.5f) * 0.9f + Random.Range(-0.15f, 0.15f);
                 var q = Add(square, o.at, 3f * u, k % 2 == 0 ? OrbHot : OrbAmber, 0, SkyAfter);

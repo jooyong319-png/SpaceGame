@@ -180,17 +180,10 @@ namespace SalvageRun.Orbit
         void Shot(Vector3 a, Vector3 b, Color c, float size, float delay, float dur) { var sr = Make(pixel, a, size, c, 63); sr.enabled = false; missiles.Add(new Missile { sr = sr, p0 = a, p1 = (a + b) / 2, p2 = b, delay = delay, dur = dur, small = true, noSmoke = true }); }
         void DrawBolt(LateBolt b)
         {
-            if (ZapSheet(b.p0, b.p1)) return;
-            WBoltHit(b.p1);                                                          // 🎆 11-27 V5 튄 자리 번개 가지
-            var mid = (b.p0 + b.p1) / 2 + (Vector3)(Random.insideUnitCircle * 0.25f);
-            foreach (var seg in new[] { (b.p0, mid), (mid, b.p1) })
-            {
-                var gl = Add(pixel, seg.Item1, 0.05f, new Color(0.45f, 0.65f, 1f, 0.45f), 8, 0.22f); gl.a = seg.Item1; gl.b = seg.Item2; gl.size = 0.22f;
-                var co = Add(pixel, seg.Item1, 0.05f, b.c, 8, 0.18f); co.a = seg.Item1; co.b = seg.Item2; co.size = 0.06f;
-            }
-            Add(glow, b.p1, 0.6f, new Color(0.6f, 0.8f, 1f, 0.7f), 7, 0.2f);
-            Add(pixel, b.p1, 0.1f, Color.white, 0, 0.14f);                                   // 맞은 자리 흰 점
-            OrbitSfx.PlayPitch("tick", 0.35f, 1.6f + b.hop * 0.12f);
+            // Electricity: short cyan zigzags and a small contact spark, not a sustained beam.
+            Zap(b.p0, b.p1, new Color(.35f, .75f, 1f), .11f, .09f, 5);
+            Add(square, b.p1, .055f, new Color(.7f, .92f, 1f, .8f), 0, .09f);
+            OrbitSfx.PlayPitch("tick", .22f, 1.6f + b.hop * .12f);
         }
         readonly List<Missile> missiles = new List<Missile>();
         public string TestFxSizes() { var sb = new System.Text.StringBuilder("ortho=" + OrthoBase + " frameFx=" + frameFx.Count + " :"); foreach (var f in frameFx) if (f.sr != null) sb.Append(" " + f.sr.sprite.name + "@" + f.sr.bounds.size.x.ToString("0.00")); return sb.ToString(); }   // 에디터 시험용
