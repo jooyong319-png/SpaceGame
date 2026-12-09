@@ -88,56 +88,27 @@ namespace SalvageRun.Orbit
         /// <summary>🛰 관문 그림 반 폭 (월드) — DrawJunk 의 관문 크기와 같은 셈 (HUD 방어막 원 · 이름표 자리)</summary>
         public float GateVisHalf => (float)SweepSim.Types[SweepSim.Big].r * JunkVis * 2.6f / PxPerUnit * KindVis[SweepSim.Big] * 1.3f * 1.7f * (float)sim.GateSz * 0.5f * (sim.GateJunk != null ? DepthAt(sim.GateJunk.y) : 1f);
         SpriteRenderer olK, olW; int olN = -1;
-        readonly SpriteRenderer[] weakMarks = new SpriteRenderer[8], targetMarks = new SpriteRenderer[4], weakExtra = new SpriteRenderer[4], gateHeat = new SpriteRenderer[3]; float weakKick;
-        void WeakMark(Junk d, SpriteRenderer v)
-        {
-            if (!sim.WeakVisible) return;
-            sim.WeakPoint(out double wx, out double wy);
-            float rawR = (float)(sim.WeakMarkRadius / 0.35) / PxPerUnit, k = rawR > 0 ? v.bounds.extents.x / rawR : 1;   // 12-07 원근 보기에선 관문 그림이 커지고 옮겨짐 — 꺾쇠도 그림의 실제 크기 · 자리에 맞춤 (예전엔 평면 좌표라 작고 엉뚱한 곳)
-            Vector3 center = v.bounds.center + (PxToWorld(wx, wy) - PxToWorld(d.x, d.y)) * k; center.z = v.transform.position.z;
-            float spread = ((float)sim.WeakMarkRadius + weakKick * 10f) / PxPerUnit * k, arm = spread * 0.55f, thick = Mathf.Max(2f, 2f * k) / PxPerUnit;   // 임시값
-            Color color = sim.WeakOpen ? new Color(0.85f, 1f, 1f, 0.8f + 0.2f * Mathf.Cos((float)sim.R.t * Mathf.PI * 4)) : new Color(0.25f, 0.27f, 0.29f, 0.8f);   // 임시값
-            for (int corner = 0; corner < 4; corner++)
-            {
-                float sx = corner % 2 == 0 ? -1 : 1, sy = corner < 2 ? -1 : 1;
-                for (int armIndex = 0; armIndex < 2; armIndex++)
-                {
-                    int i = corner * 2 + armIndex;
-                    if (weakMarks[i] == null) weakMarks[i] = Make(square, center, 0.1f, color, 119);   // 12-07 pixel 은 8px 동그라미라 늘리면 둥글게 번졌음 → 네모
-                    weakMarks[i].sortingOrder = v.sortingOrder + 3;
-                    var mark = weakMarks[i]; mark.enabled = true; mark.color = color;
-                    mark.transform.position = center + new Vector3(sx * (spread - (armIndex == 0 ? arm * 0.5f : 0)), sy * (spread - (armIndex == 1 ? arm * 0.5f : 0)));
-                    mark.transform.localScale = armIndex == 0 ? new Vector3(arm, thick, 1) : new Vector3(thick, arm, 1);
-                }
-            }
-            if (sim.Frontier == 6 || sim.Frontier == 7 || sim.Frontier == 9 || sim.Frontier == 10)
-            {
-                float extent = v.bounds.extents.x * 0.65f, thickExtra = 2f / PxPerUnit;   // 임시값
-                for (int j = 0; j < 2; j++)
-                {
-                    if (weakExtra[j] == null) weakExtra[j] = Make(square, center, 0.1f, color, 119);
-                    weakExtra[j].enabled = true; weakExtra[j].color = color; weakExtra[j].sortingOrder = v.sortingOrder + 3;
-                    weakExtra[j].transform.position = center + new Vector3((j == 0 ? -1 : 1) * extent * 0.6f, (sim.Frontier == 7 ? 1 : 0) * extent * 0.35f);
-                    weakExtra[j].transform.localScale = sim.Frontier == 10 ? new Vector3(extent * (sim.WeakOpen ? 1 : 0.2f), thickExtra, 1) : new Vector3(thickExtra, extent * (sim.Frontier == 9 && !sim.WeakOpen ? 0.3f : 1), 1);   // 임시값
-                }
-            }
-            weakKick = Mathf.Max(0, weakKick - Time.deltaTime * 3);   // 임시값
-        }
+        readonly SpriteRenderer[] weakMarks = new SpriteRenderer[8], targetMarks = new SpriteRenderer[16], weakExtra = new SpriteRenderer[4], gateHeat = new SpriteRenderer[3]; float weakKick;
         /// <summary>👾 11-10 관문 테두리 — Resources/gate_ol 의 검정(3px) · 흰(바깥 2px) 실루엣을 관문 뒤에 겹친다 (셰이더 없이 · 그림은 관문 그림에서 만들어 둠)</summary>
         void P5TargetMark(Junk d, SpriteRenderer v)
         {
             if (sim.Lv("z7_mark") <= 0 || sim.R.t >= d.markUntil) return;
             float rawR = (float)sim.WeakMarkRadius / 0.35f / PxPerUnit, k = rawR > 0 ? v.bounds.extents.x / rawR : 1;   // 임시값
             Vector3 center = v.bounds.center + (PxToWorld(d.x + d.markX, d.y + d.markY) - PxToWorld(d.x, d.y)) * k; center.z = v.transform.position.z;
-            float spread = v.bounds.extents.x * 0.2f, width = Mathf.Max(2f, 2f * k) / PxPerUnit;   // 임시값
-            for (int i = 0; i < 4; i++)
-            {
-                if (targetMarks[i] == null) targetMarks[i] = Make(square, center, 0.1f, Color.white, 120);
-                var m = targetMarks[i]; m.enabled = true; m.sortingOrder = v.sortingOrder + 4; m.color = Color.white;
-                m.transform.position = center + new Vector3((i % 2 == 0 ? -1 : 1) * spread, (i < 2 ? -1 : 1) * spread);
-                m.transform.localScale = new Vector3(spread * 0.5f, width, 1);
+            float spread = Mathf.Max(EffectPixel*8,v.bounds.extents.x*.25f), arm=spread*.55f;
+            float remaining=(float)(d.markUntil-sim.R.t),alpha=Mathf.Clamp01(remaining/.35f);
+            for(int i=0;i<16;i++) {
+                int n=i%8,corner=n/2;bool horizontal=n%2==0,outline=i<8;
+                float sx=corner%2==0?-1:1,sy=corner<2?-1:1;
+                if(targetMarks[i]==null)targetMarks[i]=Make(square,center,.1f,Color.white,120);
+                var m=targetMarks[i];m.enabled=true;m.sortingOrder=v.sortingOrder+(outline?4:5);
+                m.color=outline?new Color(.03f,.02f,.01f,alpha):new Color(1f,.7f,.15f,alpha);
+                m.transform.position=EffectSnap(center+new Vector3(sx*(spread-(horizontal?arm*.5f:0)),sy*(spread-(horizontal?0:arm*.5f))));
+                float width=EffectPixel*(outline?4:2);
+                m.transform.localScale=new Vector3((horizontal?arm:width)/square.bounds.size.x,(horizontal?width:arm)/square.bounds.size.y,1);
             }
         }
+
         void P5GateHeat(Junk d, SpriteRenderer v)
         {
             if (sim.Lv("z4_heat") <= 0 || sim.R.t >= sim.R.heatUntil) return;
@@ -246,7 +217,7 @@ namespace SalvageRun.Orbit
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 P53JunkMark(d, v);
                 v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
-                if (d.sig == SweepSim.GateSig) { if (!PerspectiveOn) v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); WeakMark(d, v); P5TargetMark(d, v); P5GateHeat(d, v); if (PerspectiveOn) { olW.sortingOrder = v.sortingOrder - 2; olK.sortingOrder = v.sortingOrder - 1; } }   // 임시값: 원근 켬일 때 관문도 y 정렬
+                if (d.sig == SweepSim.GateSig) { if (!PerspectiveOn) v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); P5TargetMark(d, v); P5GateHeat(d, v); if (PerspectiveOn) { olW.sortingOrder = v.sortingOrder - 2; olK.sortingOrder = v.sortingOrder - 1; } }   // 임시값: 원근 켬일 때 관문도 y 정렬
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
                 if (d.att == Att.None || d.att == Att.Cable) { av.enabled = false; continue; }
                 av.enabled = true;

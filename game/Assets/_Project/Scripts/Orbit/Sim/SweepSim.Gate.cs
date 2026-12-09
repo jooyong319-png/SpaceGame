@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit.Sim
     {
         // ───────────────────────── 🛰 행성 관문 (09-26 사장님 「엄청 안 부서지는 무언가를 두고 그걸 레벨 디자인으로」 · 시안 HTSncyfVCbLX9kZiSBaGwo)
         public static readonly string[] GateNames = { Loc.T("폐우주정거장"), Loc.T("달 착륙선 잔해"), Loc.T("궤도 엘리베이터"), Loc.T("소행성 채굴기"), Loc.T("두 동강 난 화물선"), Loc.T("얼음 요새"), Loc.T("탐사 모선"), Loc.T("폭풍 관측소"), Loc.T("명왕성 탐사선"), Loc.T("혜성 채굴 기지"), Loc.T("보이저 탐사선"), Loc.T("성간 관문") };   // 항로 순위 0~7 (카이퍼는 끝)
-        public static readonly double[] GateHp = { 90, 220, 500, 1100, 3500, 23000, 74510, 170000, 250000, 1000000, 2200000, 7000000 };   // 씨앗 3 대기뒤 화력 × 행성별 K · 임시값
+        public static readonly double[] GateHp = { 90, 220, 460, 1300, 3200, 4200, 9000, 10500, 18000, 33000, 60000, 100000 };   // 씨앗 3 대기뒤 화력 × 행성별 K · 임시값
         public const int GateSig = 100;                                          // 관문 잔해 표시 (Junk.sig)
         public bool DebugGateProbe;   // pacing 전용: 실제 최대 체력으로 과잉 피해 제외, 공격 뒤 체력 복구
         public enum WeakRule { Always, Sequence, Periodic, Storm }
@@ -28,26 +28,12 @@ namespace SalvageRun.Orbit.Sim
         static readonly double[] EarthWeakK = { 1, 1.35, 1.5, 1.65 };   // 임시값
         static readonly double[] MoonWeakK = { 1, 1.3, 1.5, 1.65 };   // 임시값
         static readonly double[] LaterWeakK = { 1, 2, 2.5, 3 };   // 임시값
-        public bool WeakVisible => R != null && GateJunk != null && Frontier < WeakIds.Length && WeakIds[Frontier] != null && Lv(WeakIds[Frontier]) > 0;
-        public double WeakDamageK => Frontier == 0 ? EarthWeakK[Lv("z0_weak")] : Frontier == 1 ? MoonWeakK[Lv("z1_weak")] : Frontier == 2 ? EarthWeakK[Lv("z2_weak")] : LaterWeakK[Lv(WeakIds[Frontier])];   // 임시값
-        public double WeakMarkRadius => GateJunk == null ? 0 : JR(GateJunk) * 0.35;   // 임시값
-        public bool WeakOpen => WeakVisible && (Frontier != 3 || R.t % 6 < 2) && (Frontier != 5 || R.t % 4 < 2) && (Frontier != 6 || R.t % 5 < 1.5) && (Frontier != 7 || GustOn) && (Frontier != 9 || R.t % 6 < 2) && (Frontier != 10 || R.t % 4 < 2) && (Frontier != 11 || R.t % 6 < 1.5);   // 임시값   // 임시값
-        public void WeakPoint(out double x, out double y)
-        {
-            var g = GateJunk;
-            x = g == null ? 0 : g.x; y = g == null ? 0 : g.y;
-            if (!WeakVisible) return;
-            double t = R.t, a = Frontier == 0 ? Math.Floor(t / 3) * 2.399 : Frontier == 1 ? Math.Floor(t / 2) * Math.PI / 2 + Math.PI / 4 : Frontier == 2 ? Math.PI / 2 : Frontier == 5 ? -Math.PI / 2 : Frontier == 6 ? Math.PI : Frontier == 7 ? -Math.PI / 4 : Frontier == 9 ? (WeakOpen ? -Math.PI / 4 : 0) : 0;   // 임시값
-            double radius = JR(g) * (Frontier == 2 ? Math.Sin(Math.Floor(t / 2) * Math.PI / 2) * 0.55 : Frontier == 7 || Frontier == 9 && WeakOpen ? 0.65 : 0.5);   // 임시값
-            x += Math.Cos(a) * radius; y += Math.Sin(a) * radius;
-        }
-        bool WeakHit(Junk g, double px, double py)
-        {
-            if (!WeakOpen || g != GateJunk) return false;
-            WeakPoint(out double x, out double y);
-            double dx = px - x, dy = py - y, radius = JR(g) * 0.25;   // 임시값
-            return dx * dx + dy * dy <= radius * radius;
-        }
+        // Compatibility accessors for old save/debug clients; weak-point gameplay is retired.
+        public bool WeakVisible => false;
+        public bool WeakOpen => false;
+        public double WeakDamageK => 1;
+        public double WeakMarkRadius => GateJunk == null ? 0 : JR(GateJunk)*.35;
+        public void WeakPoint(out double x,out double y) { var g=GateJunk;x=g==null?0:g.x;y=g==null?0:g.y; }
         public double GateLeft { get { var g = GateJunk; return g != null ? Math.Max(0, (double)g.hp / Math.Max(1, g.max)) : S.gateFrac; } }
         public bool CapLocked(int i) => false;
         void SpawnGate()
@@ -102,6 +88,7 @@ namespace SalvageRun.Orbit.Sim
             AddNews(null, Orbits[i].name + Loc.T(" 궤도 방송 시작"), Orbits[i].name + Loc.T(" 궤도 청소가 처음 전파를 탔다. ") + Orbits[i].desc + Loc.T(". 값은 지구의 ") + PlanetMulOf(i).ToString("N0") + Loc.T("배라고 한다."));
             S.orbit = i;
             if (Frontier > M.bestZone) { M.bestZone = Frontier; if (M.clone > 1) Emit(SwEv.Record, 0, 0, Frontier, 0); }
+            RecordArrivalStory();
             RollContract(); Preview();
         }
     }

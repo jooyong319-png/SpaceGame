@@ -31,7 +31,7 @@ namespace SalvageRun.Orbit
             var r = new Rect(vw / 2 - 355, 494, 710, 38);
             CastBox(r, new Color(0, 0, 0, .72f));
             var st = new GUIStyle(label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
-            Lbl(r, "<color=#f2c14e>" + who + "</color>   " + line, st);
+            Lbl(r, Fit("<color=#f2c14e>" + who + "</color>   " + line, 18, r.width - 24, st, 12), st);
         }
 
         void Badge(int no, string stamp, Color color, float age, bool leaving)

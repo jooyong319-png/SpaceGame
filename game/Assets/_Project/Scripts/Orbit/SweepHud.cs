@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -119,6 +119,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < nodePulse.Length; i++) nodePulse[i] = Mathf.Max(0, nodePulse[i] - dt * 3);
             if (tickT <= 0) { tickT = 8f; tickI++; }
             if (launchT > 0) { launchT -= dt; if (launchT <= 0) OrbitSfx.Play("tick", 0.7f); }
+            SkillPanelTick();
             var kb = Keyboard.current;
             if (OpeningOn) return;
             if (settingsOpen) { if (kb != null && kb.escapeKey.wasPressedThisFrame) settingsOpen = false; return; }
@@ -148,7 +149,7 @@ namespace SalvageRun.Orbit
                 if (flow == 2) Go(); else GoFlow(2);   // 🪟 11-10 결산 → 조종실도 GoFlow (줌 아웃) · Space — 결과 · 정비소 → 조종실, 조종실 → 출동
             }
             if (sim.R.over && zoomOutT <= 0) NavKeys(kb);                 // ← → 조종실 양옆 방
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (newsOpen) newsOpen = false; else if (bayOpen) bayOpen = false; else settingsOpen = true; }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (settingsOpen) settingsOpen = false; else if (buyAsk >= 0) buyAsk = -1; else if (newsOpen) newsOpen = false; else if (flow == 3 && sim.R.over) GoFlow(2); else if (bayOpen) bayOpen = false; else settingsOpen = true; }
         }
 
         void OnGUI()
@@ -212,7 +213,7 @@ namespace SalvageRun.Orbit
             }
             if (newsOpen) News();
             BuyFxDraw();                                               // ✨ 칸 · 부품 연출 (어느 화면이든)                                            // 💸 빚 갚기 연출
-            if (!sim.M.won && sim.R.over && flow != 2 && !(flow == 3 && monTex != null)) Ticker();   // 정비고는 모니터 테 안 — 머리의 궤도일보 단추로 (10-07)          // 출동 중엔 계기판 위라 안 그림 — 속보는 앵커가 읽는다          // 조종실엔 궤도일보 모니터가 있다 — 아래 한 줄과 겹친다
+            if (!sim.M.won && sim.R.over && flow != 2 && flow != 3) Ticker();
             ActCard();
             GuideBar();
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리

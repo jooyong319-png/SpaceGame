@@ -290,6 +290,9 @@ namespace SalvageRun.Orbit
             DrawSkyShots(dt); DrawSeqFx(dt);                                  // ☄ 궤도 포격 (SweepGameOrb.cs)
             PerfDraw = PerfDraw * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             DrawAimTrail();
+            DrawChargeGrid();
+            DrawFallingDebris();
+            DrawMineFence();
             UpdateFx(dt);
             PerfUfx = PerfUfx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfFxN = fx.Count;
             creditPulse = Mathf.MoveTowards(creditPulse, 0, dt * 3f); tallyPulse = Mathf.MoveTowards(tallyPulse, 0, dt * 3f);

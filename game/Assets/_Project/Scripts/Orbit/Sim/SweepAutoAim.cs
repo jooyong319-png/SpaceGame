@@ -14,7 +14,7 @@ namespace SalvageRun.Orbit.Sim {
             if (sim.R != run) { Reset();run=sim.R; }
             if (run==null || run.over) return false;
             dt=Math.Max(0,dt);
-            if(sim.GateUp && sim.GateJunk!=null) {sim.WeakPoint(out double gx,out double gy);Move(ref x,ref y,gx,gy,dt);return true;}
+            if(sim.GateUp && sim.GateJunk!=null) {double gx=sim.GateJunk.x,gy=sim.GateJunk.y;Move(ref x,ref y,gx,gy,dt);return true;}
             retarget-=dt;banTime-=dt;
             if(target!=null && !target.dead) {
                 double dx=target.x-x,dy=target.y-y;

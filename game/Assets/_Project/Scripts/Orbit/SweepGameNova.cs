@@ -28,7 +28,7 @@ namespace SalvageRun.Orbit
         static VfxSheet VNovaM => Sheet("vfx_nova_m", 10, true);
         static VfxSheet VNovaL => Sheet("vfx_nova_l", 10, true);
         /// <summary>그림 1칸 = 1080 화면 기준 2px — 늘이거나 줄이지 않는다 (11-29 사장님 「픽셀 수가 달라져서 아쉽다」)</summary>
-        float NovaArtPx => (cam != null ? cam.orthographicSize : OrthoBase) * 4f / 1080f;   // 임시값: 2px
+        float NovaArtPx => EffectPixel;   // 임시값: 2px
         static VfxSheet VNovaBlast => Sheet("vfx_nova_blast", 14);   // 고리 폭발 (PixelLab · 빈 끝 두 장 잘라 냄)
         readonly List<NovaView> novaBody = new List<NovaView>();
         readonly List<NovaBlastView> novaBlasts = new List<NovaBlastView>();
@@ -96,15 +96,20 @@ namespace SalvageRun.Orbit
                 bool warning = star.t < 1;
                 float speed = warning ? 150f : 24f;   // 임시값: 마지막 1초 회전 24→150도/초
                 float phase = Time.time * speed * Mathf.Deg2Rad;
-                float blink = warning ? (Mathf.Sin(Time.time * 22f) > 0 ? 1f : 0.45f) : 1f;   // 임시값: 마지막 1초 22Hz 깜빡임
-                var ls = star.eaten < 8 ? VNovaS : star.eaten < 18 ? VNovaM : VNovaL;   // 임시값: 8 · 18개에서 한 단계씩
+                float blink = warning ? (.85f + .15f * Mathf.Sin(Time.time * 8f)) : 1f;   // 임시값: 마지막 1초 22Hz 깜빡임
+                var ls = star.eaten < 12 ? VNovaM : VNovaL;   // 임시값: 8 · 18개에서 한 단계씩
                 if (ls != null)
                 {   // PixelLab 별 — 원래 픽셀 그대로 그리고 크기는 그림 세 장으로
                     if (v.art == null) { var go = new GameObject("nova"); go.transform.SetParent(transform); v.art = go.AddComponent<SpriteRenderer>(); v.art.sortingOrder = 119; }
                     v.art.enabled = true; v.art.sprite = ls.f[(int)(Time.time * ls.fps) % ls.f.Length];
                     v.art.transform.position = c; v.art.transform.localScale = Vector3.one * (ls.cellW * 100f * NovaArtPx) / Mathf.Max(0.001f, ls.cellW);   // 원래 픽셀 그대로
                     v.art.color = new Color(1f, 1f, 1f, blink);
-                    v.core.enabled = false; foreach (var sr in v.rays) sr.enabled = false;
+                    v.core.enabled = false;
+                    for(int ray=0;ray<4;ray++) {
+                        float a=ray*Mathf.PI*.5f;var dir=new Vector3(Mathf.Cos(a),Mathf.Sin(a));
+                        float reach=EffectPixel*(14+Mathf.Min(star.eaten,24)*.25f);
+                        NovaSegment(v.rays[ray],c+dir*EffectPixel*6,c+dir*reach,EffectPixel,new Color(1f,.8f,.4f,.85f*blink));
+                    }
                 }
                 else
                 {
@@ -136,19 +141,9 @@ namespace SalvageRun.Orbit
                     }
                 }
                 }   // 코드 별(그림 없을 때)만 범위 고리
-                {   // 11-29 사장님 「눈에 잘 보이게 테두리」 — 먹는 범위를 모서리 꺾쇠 넷으로 (도형 테두리 대신) · 생길 때 크게 떴다 좁혀 잠김 · 먹으면 밝게 · 곧 터지면 깜빡
-                    float ex = (float)star.eatR / PxPerUnit * depth, ey = ex * (float)SweepSim.Tilt;   // 먹는 범위 (위아래는 궤도판 기울기만큼 납작)
-                    float k = 1.6f - 0.6f * intro, len = 0.28f, w = 2f * NovaArtPx;   // 임시값: 꺾쇠 길이 28% · 굵기 그림 2칸
-                    float a = Mathf.Min(1f, 0.55f + pulse * 0.45f) * blink;   // 임시값: 평소 55% · 먹을 때 100%
-                    Color bc = Color.Lerp(new Color(1f, 0.76f, 0.28f, a), new Color(1f, 0.97f, 0.85f, a), pulse);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        float sx = i % 2 == 0 ? -1f : 1f, sy = i < 2 ? -1f : 1f;
-                        Vector3 corner = c + new Vector3(sx * ex * k, sy * ey * k, 0);
-                        NovaSegment(v.brackets[i * 2], corner, corner - new Vector3(sx * ex * len, 0, 0), w, bc);
-                        NovaSegment(v.brackets[i * 2 + 1], corner, corner - new Vector3(0, sy * ey * len, 0), w, bc);
-                    }
-                }
+                // Keep the star itself prominent; remove the camera-like targeting brackets.
+                foreach(var bracket in v.brackets)bracket.enabled=false;
+
             }
         }
 
@@ -175,7 +170,8 @@ namespace SalvageRun.Orbit
             }
             if (e.k != 2) return;
             float depth = DepthAt(e.y);
-            float radius = (float)e.v / PxPerUnit * depth;
+            float radius = (float)e.v / PxPerUnit;
+            PixelBlastFront(at, radius, new Color(1f,.78f,.3f,.8f));
             var bs = VNovaBlast;
             if (bs != null)
             {   // PixelLab 폭발 — 섬광 · 빛살 · 네모 조각이 다 들어 있어 코드 고리는 안 그림

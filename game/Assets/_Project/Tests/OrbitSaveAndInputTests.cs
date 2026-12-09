@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -42,6 +42,30 @@ namespace SalvageRun.Tests
             state.cash = 1234; state.version = 999;
             Assert.That(Load(JsonUtility.ToJson(state), jm, out _), Is.False);
             Assert.That(Load("", "", out _), Is.True);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void SkillPanelClosesToCockpitWithoutMovingCameraOrLosingMap(bool reduced)
+        {
+            var go = new GameObject("Skill panel navigation"); go.SetActive(false);
+            try
+            {
+                var game = go.AddComponent<SweepGame>();
+                game.sim = new SweepSim(new SweepState { main=0, planets=7 }, new SweepMeta(), 3);
+                var hud=go.AddComponent<SweepHud>();hud.game=game;game.hud=hud;hud.flow=2;hud.reduceMotion=reduced;
+                hud.GoFlow(3);
+                hud.GetType().GetMethod("EnsurePlanetMap",PrivateInstance).Invoke(hud,null);
+                var mapField=hud.GetType().GetField("planetView",PrivateInstance);
+                var map=mapField.GetValue(hud);string before=JsonUtility.ToJson(map);
+                Assert.That(hud.CockpitDx,Is.Zero);
+                hud.GoFlow(2);hud.GoFlow(2);
+                if(!reduced){Assert.That(hud.flow,Is.EqualTo(3));hud.GetType().GetField("skillPanelAt",PrivateInstance).SetValue(hud,Time.unscaledTime-1);hud.GetType().GetMethod("SkillPanelTick",PrivateInstance).Invoke(hud,null);}
+                Assert.That(hud.flow,Is.EqualTo(2));Assert.That(hud.CockpitDx,Is.Zero);
+                hud.GoFlow(3);hud.GetType().GetMethod("EnsurePlanetMap",PrivateInstance).Invoke(hud,null);
+                Assert.That(JsonUtility.ToJson(mapField.GetValue(hud)),Is.EqualTo(before));
+                Assert.That(game.sim.S.runs,Is.Zero);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
         }
 
         [TestCase("settingsOpen")]

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
@@ -41,7 +41,9 @@ namespace SalvageRun.Orbit
         void BhCollapseFx(Vector3 at, int n, float radius = 0)
         {
             float R = radius > 0 ? radius / PxPerUnit : (60 + n * 2.5f) * (float)sim.BlastK / PxPerUnit;
-            if (PlayVfx(VBhCollapse, at, Mathf.Clamp(R * 2f / 0.77f, (radius > 0 ? 0.8f : 1.6f) * OrthoBase / 6f, 1.5f * OrthoBase), 118, 0, 3) > 0) TestBhAt = Time.time;   // 임시값 · 여진 최소 그림 크기도 절반
+            PixelBlastFront(at, R, new Color(.7f,.5f,1f,.8f));
+            var sheet=VBhCollapse;
+            if(sheet!=null && PlayVfx(sheet, at, Mathf.Min(R * 2f, sheet.cellW * 100f * EffectPixel), 118, 0, 3)>0) TestBhAt=Time.time;
         }
 
         // ── 🔗 연쇄 — 숫자가 오를 때마다 작은 번쩍(0.1초 간격) · 문턱(10 · 30 · 80 · 200)마다 큰 번쩍

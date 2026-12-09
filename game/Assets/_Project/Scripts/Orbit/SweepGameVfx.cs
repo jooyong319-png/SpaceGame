@@ -13,8 +13,8 @@ namespace SalvageRun.Orbit
         [System.Serializable] class TpRect { public int x, y, w, h; }
         [System.Serializable] class TpPivot { public float x = 0.5f, y = 0.5f; }
         [System.Serializable] class TpFrame { public TpRect frame; public TpPivot pivot; }
-        [System.Serializable] class TpSheet { public TpFrame[] frames; }
-        class VfxSheet { public Sprite[] f; public float fps, cellW; public bool loop; }
+        [System.Serializable] class TpSheet { public TpFrame[] frames; public float effectRadius; }
+        class VfxSheet { public Sprite[] f; public float fps, cellW, radiusPx; public bool loop; }
 
         static readonly Dictionary<string, VfxSheet> vfxSheets = new Dictionary<string, VfxSheet>();
         /// <summary>시트 하나 — 칸마다 스프라이트를 만들어 둔다 (못 읽으면 null · 다시 안 읽는다)</summary>
@@ -39,7 +39,7 @@ namespace SalvageRun.Orbit
                             var sp = Sprite.Create(tex, new Rect(r.x, tex.height - r.y - r.h, r.w, r.h), new Vector2(pv.x, 1f - pv.y), 100f, 0, SpriteMeshType.FullRect);   // TexturePacker 는 위에서부터 · 유니티는 아래에서부터
                             sp.name = n + "_" + list.Count; list.Add(sp);
                         }
-                        if (list.Count > 0) s = new VfxSheet { f = list.ToArray(), fps = fps, loop = loop, cellW = list[0].rect.width / 100f };
+                        if (list.Count > 0) s = new VfxSheet { f = list.ToArray(), fps = fps, loop = loop, radiusPx = tp.effectRadius, cellW = list[0].rect.width / 100f };
                     }
                 }
             }
@@ -70,7 +70,7 @@ namespace SalvageRun.Orbit
             return s;
         }
 
-        class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; }   // t 가 음수면 아직 기다림 (작살이 닿는 시각까지)
+        class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; public float fadeTail; public Color baseTint; }   // t 가 음수면 아직 기다림 (작살이 닿는 시각까지)
         const int VfxCap = 40, VfxPerFrame = 12;
         readonly List<VfxRun> vfxLive = new List<VfxRun>();
         readonly Stack<SpriteRenderer> vfxPool = new Stack<SpriteRenderer>();
@@ -123,6 +123,11 @@ namespace SalvageRun.Orbit
                 int fi = (int)(v.t * v.s.fps); if (v.sr != null && !v.sr.enabled) v.sr.enabled = true;
                 if (fi >= v.s.f.Length || v.sr == null) { if (v.sr != null) { v.sr.enabled = false; v.sr.gameObject.SetActive(false); vfxPool.Push(v.sr); } vfxLive.RemoveAt(i); continue; }
                 v.sr.sprite = v.s.f[fi];
+                if (v.fadeTail > 0) {
+                    var c = v.baseTint;
+                    c.a *= Mathf.Clamp01((v.s.f.Length / v.s.fps - v.t) / v.fadeTail);
+                    v.sr.color = c;
+                }
             }
             UpdateHarpTrails(dt);
             UpdateFlies(dt);

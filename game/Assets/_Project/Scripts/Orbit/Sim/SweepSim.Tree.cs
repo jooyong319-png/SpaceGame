@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -24,35 +24,20 @@ namespace SalvageRun.Orbit.Sim
             new[] { new[] { "w_rail_a" }, new[] { "w_rail_b" } },
             new[] { new[] { "w_orb_a" }, new[] { "w_orb_b" } }
         };
-        public static readonly HashSet<string> BigNodes = new HashSet<string> { "c_pow", "w_laser", "d_n", "b_n", "n_seed", "v_volley", "w_clus", "w_rail", "w_orb", "x_route_claw", "g_curtain", "z11_clean", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z4_armor", "z5_weak", "z6_weak", "z7_weak", "z8_range", "z9_weak", "z10_weak", "z11_weak" };
-        static readonly string[] PlanetBigOne = { "c_pow", "w_laser", "d_n", "b_n", "n_seed", "v_volley", "w_clus", "w_rail", "w_orb", "x_route_claw", "g_curtain", "z11_clean" };
+        public static readonly HashSet<string> BigNodes = new HashSet<string> { "c_pow", "w_laser", "d_n", "b_n", "n_seed", "w_mine", "w_frz", "w_rail", "w_orb", "w_clus", "w_rail_a", "w_orb_a", "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z4_armor", "z5_weak", "z6_weak", "z7_weak", "z8_range", "z9_weak", "z10_weak", "z11_weak" };
+        static readonly string[] PlanetBigOne = { "c_pow", "w_laser", "d_n", "b_n", "n_seed", "w_mine", "w_frz", "w_rail", "w_orb", "w_clus", "w_rail_a", "w_orb_a" };
         static readonly string[] PlanetBigTwo = { "z0_weak", "z1_weak", "z2_weak", "z3_weak", "z4_armor", "z5_weak", "z6_weak", "z7_weak", "z8_range", "z9_weak", "z10_weak", "z11_weak" };
-        static readonly int[] PlanetMajorFork = { -1, 0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12 };
+        static readonly int[] PlanetMajorFork = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
         public static string PlanetBigOneId(int z) => PlanetBigOne[z];
         public static string PlanetBigTwoId(int z) => PlanetBigTwo[z];
         public static int PlanetMajorForkId(int z) => PlanetMajorFork[z];
         public string PlanetStepNeed(int i)
         {
-            if (i < 0 || i >= NodeCount || S.lv[i] > 0 || Nodes[i].id.StartsWith("p_")) return "";
-            int z = Zone[i]; if (z < 0 || z >= PlanetBigOne.Length || z > ZoneOpen) return "";
-            string id = Nodes[i].id;
-            if (z <= AutoUnlockZone) return ""; // Early upgrades use their visible chain prerequisites only.
-            if (id == PlanetBigOne[z])
-            {
-                int bought = 0; for (int j = 0; j < NodeCount; j++) if (j != i && Zone[j] == z && !Retired(j) && !Nodes[j].id.StartsWith("p_") && S.lv[j] > 0) bought++;
-                return bought >= (z == 0 ? 1 : 2) ? "" : Loc.T("작은 칸 먼저");   // 임시값
-            }
-            if (id == PlanetBigTwo[z])
-            {
-                if (Lv(PlanetBigOne[z]) == 0) return Loc.T("새 장난감 먼저");
-                int major = PlanetMajorFork[z]; if (major >= 5 && ForkChosen(major) < 0) return Loc.T("갈림 먼저");
-            }
-            int fork = ForkOf(i);
-            if (fork >= 0 && ForkFirstZone(fork) == z && Lv(PlanetBigOne[z]) == 0) return Loc.T("새 장난감 먼저");
-            return "";
+            return ""; // Visible prerequisites are the complete purchase rule.
+
         }
         static readonly HashSet<string> FinishIds = new HashSet<string> { "x_barrage", "x_smite", "x_horde", "x_elite", "m_bh", "x_collapse", "x_hyper", "x_cluster", "x_cash", "x_compound", "w_laser_x", "w_laser_bx", "w_chain_bx", "w_vac_x", "w_vac_bx", "w_mine_x", "w_mine_bx", "w_frz_bx", "w_clus_bx", "w_rail_x", "w_rail_bx", "w_orb_x", "w_orb_bx" };
-        public int ForkOf(int i) { if (i < 0 || i >= NodeCount) return -1; for (int f = 5; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0) return f; return -1; }
+        public int ForkOf(int i) { if (i < 0 || i >= NodeCount || Retired(i)) return -1; for (int f = 5; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0 && Array.Exists(ForkIds[f][1-s], id => !Retired(NodeIx[id]))) return f; return -1; }
         public int SideOf(int i) { int f = ForkOf(i); if (f < 0) return -1; return Array.IndexOf(ForkIds[f][0], Nodes[i].id) >= 0 ? 0 : 1; }
         public int ForkChosen(int fork) { if (fork < 5 || fork >= ForkIds.Length) return -1; for (int side = 0; side < 2; side++) foreach (var id in ForkIds[fork][side]) if (Lv(id) > 0) return side; return -1; }
         public bool CrossReady(int i)
@@ -92,6 +77,8 @@ namespace SalvageRun.Orbit.Sim
         }
         double CostAt(int i, int l)
         {
+            double early = EarlySkillPrice(Nodes[i].id, l);
+            if (early >= 0) return early;
             if (InPlanetBox(i)) return Math.Ceiling(PlanetRunIncome[Zone[i]] * (Zone[i] == 0 ? 0.3 : BoxPriceK) * BoxRoleK(i) * IntroPrice(i, l) * (1 + (Zone[i] == 0 ? 4.0 : 0.75) * Math.Max(0, ChainStep[i])) * Math.Pow(LevelK, Math.Min(l, 2)) * Math.Pow(LateLevelK, Math.Max(0, l - 2)) * (1 - 0.10 * Lv("e_used")));
             if (IsFinish(Nodes[i].id) && l == 0) return Math.Max(Math.Ceiling(FinishSideCost(i) * 0.6), HasChain(i) && ChainParentIndex(i) >= 0 ? Math.Ceiling(CostAt(ChainParentIndex(i), 0) * 1.15) : 0);   // 임시값
             var n = Nodes[i]; int k = LevelTile(i, l); int z = ChainOf != null && ChainOf[i] >= 0 ? Zone[i] : ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1);
@@ -297,7 +284,7 @@ namespace SalvageRun.Orbit.Sim
             if (OtherShipNode(i)) return NodeSt.Hidden;                          // 🔫 다른 배의 전용 칸 — 안 보이고 못 산다 (산 단계는 그대로)
             if (!BranchOpen(n.branch)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
-            if (GradualSkill(i) && WideZoneForLevel(S.lv[i] + 1) > ZoneOpen) return NodeSt.Locked;
+            if (PurchaseZone(i, S.lv[i] + 1) > ZoneOpen) return NodeSt.Locked;
             if (!CrossReady(i)) return NodeSt.Locked;
             if (ForkLocked(i) || !FinishReady(i)) return NodeSt.Locked;
             if (PlanetStepNeed(i).Length > 0) return NodeSt.Locked;

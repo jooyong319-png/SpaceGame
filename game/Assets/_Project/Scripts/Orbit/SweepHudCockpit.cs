@@ -122,7 +122,7 @@ namespace SalvageRun.Orbit
 
             // ⑤ ‹ 정비고로 — 화면 왼쪽 탭 (누르면 옆 방으로 슥)
             int canN = 0; for (int b = 0; b < 4; b++) canN += CanCount(b);
-            if (NavTab(false, Loc.T("정비고로"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
+            if (NavTab(false, UiText("함선 강화", "Upgrades"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();
@@ -177,7 +177,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(ox + 310, 394, 340, 24), "<color=#ffdf95>" + GateCount() + "</color>", center);
             Lbl(new Rect(ox + 310, 421, 340, 26), Fit(RunGoal(), 12, 336, center, 10), center);
             // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속 (09-24 사장님)
-            if (S.runs < 3 && M.clone == 1) Lbl(new Rect(ox + 200, 567, 560, 26), Loc.T("Space = 출동 · 창밖 = 현재 궤도"), center);
+            if (flow == 2 && S.runs < 3 && M.clone == 1) Lbl(new Rect(ox + 200, 567, 560, 26), Loc.T("Space = 출동 · 창밖 = 현재 궤도"), center);
         }
 
 

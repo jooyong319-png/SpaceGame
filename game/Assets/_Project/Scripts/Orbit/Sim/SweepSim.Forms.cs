@@ -71,7 +71,7 @@ namespace SalvageRun.Orbit.Sim
                 case MissileShip: Emit(SwEv.Awake, ShipX, ShipY, 0, MissileShip); for (int i = 0; i < 3; i++) MissileFire(); break;   // 포화 발사
             }
             if (Lv("w_chain_a") > 0) { r.ax = sx; r.ay = sy; Emit(SwEv.Awake, sx, sy, 130, 102); for (int i = 0; i < 3; i++) { r.ax = sx + (i - 1) * 70; Tesla(); } }
-            if (Lv("w_frz_a") > 0) { r.ax = sx; r.ay = sy; awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); FrostShot(); awkRad = 1; }
+            if (Lv("w_frz_a") > 0) { r.ax = sx; r.ay = sy; awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); double previousPower = wMul; wMul = Lv("w_frz_u") >= 3 ? 2 : 1; FrostShot(); wMul = previousPower; awkRad = 1; }
             if (Lv("w_clus_a") > 0) { awkRad = 1.8; Emit(SwEv.Awake, sx, sy, 170, 106); for (int i = 0; i < 4; i++) { r.ax = sx + (i == 0 ? 0 : Math.Cos(i * Math.PI * 2 / 3) * 110); r.ay = sy + (i == 0 ? 0 : Math.Sin(i * Math.PI * 2 / 3) * 80); ClusShot(); } awkRad = 1; }
             r.ax = sx; r.ay = sy; awkPow = 1;
         }

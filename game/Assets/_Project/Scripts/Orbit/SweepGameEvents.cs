@@ -14,7 +14,8 @@ namespace SalvageRun.Orbit
         SweepRun volleyFxRun;
         public static bool UsesMuzzleOrigin(SwEvent e, double shipX, double shipY)
         {
-            bool shot = e.kind == SwEv.Laser && (e.k & 16) == 0 || e.kind == SwEv.Rail
+            // Rail outbound and return must share the exact damage line.
+            bool shot = e.kind == SwEv.Laser && (e.k & 16) == 0
                 || e.kind == SwEv.Shell && e.k == 0 || e.kind == SwEv.Bolt && e.v < .5;
             return shot && System.Math.Abs(e.x - shipX) < 2 && System.Math.Abs(e.y - shipY) < 2;
         }
@@ -41,7 +42,7 @@ namespace SalvageRun.Orbit
                     case SwEv.P5Burst: for (int i = 0; i < 8; i++) { var piece = Add(square, at, 0.04f, Amber2, 120, 0.35f); piece.v = new Vector3(Random.Range(-2f, 2f), Random.Range(-2f, 2f), 0); } break;   // 임시값
                     case SwEv.P53Donation: if (hud != null) hud.Donation(e.v); break;
                     case SwEv.P53Sector: for (int i = 0; i < 4; i++) { var edge = Add(square, at, 0.02f, Amber, 7, 0.4f); edge.sr.sortingOrder = 120; float size = (float)e.v / PxPerUnit; edge.sr.transform.position = at + new Vector3(i < 2 ? 0 : (i == 2 ? -1 : 1) * size / 2, i < 2 ? (i == 0 ? -1 : 1) * size / 2 : 0); edge.sr.transform.localScale = i < 2 ? new Vector3(size, 0.02f, 1) : new Vector3(0.02f, size, 1); } break;   // 임시값
-                    case SwEv.P5Edge: { if (e.k == 53) at = P53GatePoint(e.x, e.y); var end = e.k == 53 || e.k == 54 ? P53GatePoint(e.x2, e.y2) : PxToWorld(e.x2, e.y2); var direction = end - at; var edge = Add(square, (at + end) / 2, 0.04f, Amber, 7, 0.18f); edge.sr.sortingOrder = 120; edge.sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg); edge.sr.transform.localScale = new Vector3(direction.magnitude / square.bounds.size.x, (2f + (float)e.v) / PxPerUnit / square.bounds.size.y, 1); break; }   // 임시값
+                    case SwEv.P5Edge: { if (e.k == 53) { ReadableTrace(P53GatePoint(e.x,e.y),P53GatePoint(e.x2,e.y2),new Color(1f,.8f,.3f,1),.03f,true); break; } var end = e.k == 53 || e.k == 54 ? P53GatePoint(e.x2, e.y2) : PxToWorld(e.x2, e.y2); var direction = end - at; var edge = Add(square, (at + end) / 2, 0.04f, Amber, 7, 0.18f); edge.sr.sortingOrder = 120; edge.sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg); edge.sr.transform.localScale = new Vector3(direction.magnitude / square.bounds.size.x, (2f + (float)e.v) / PxPerUnit / square.bounds.size.y, 1); break; }   // 임시값
                     case SwEv.P5Mark: if (e.k == 53) at = P53GatePoint(e.x, e.y); for (int i = 0; i < 4; i++) { var bit = Add(square, at + new Vector3((i % 2 == 0 ? -1 : 1) * 0.12f, (i < 2 ? -1 : 1) * 0.12f), 0.06f, Color.white, 7, 0.3f); bit.sr.sortingOrder = 120; bit.sr.transform.localScale = new Vector3(0.12f, 0.025f, 1); } break;   // 임시값
                     case SwEv.P5Combo: PopAt(e.x + 18, e.y, e.v.ToString("0"), Amber2, 12); break;   // 임시값
                     case SwEv.P5Highlight: slowMo = Mathf.Max(slowMo, 0.5f); PopAt(e.x, e.y - 26, Loc.T("시청자 +10%"), Amber, 13); for (int i = 0; i < 4; i++) { var edge = Add(square, PxToWorld(i < 2 ? 480 : i == 2 ? 100 : 860, i < 2 ? i == 0 ? 80 : 540 : 310), 0.04f, Amber, 120, 0.5f); edge.sr.transform.localScale = i < 2 ? new Vector3(7.6f, 0.02f, 1) : new Vector3(0.02f, 4.6f, 1); } break;   // 임시값
@@ -66,6 +67,7 @@ namespace SalvageRun.Orbit
                         if (sim.Ship == SweepSim.HarpoonShip) { HarpoonFx((int)e.v); break; }   // 🚀 작살선 — 욘두 화살 (경로는 sim.HarpoonLog · 11-27)
                         if (sim.Ship == SweepSim.MissileShip) { if (e.k == 1) MissileLaunchFx(); break; }             // 🚀 미사일선
                         bool spot = e.v <= SweepSim.PickR + 0.1;      // 아직 좁은 빔 — 한 점
+                        if(e.shot>0){ExtraPrimaryFx(at,e.shot==2,e.k==1);break;}
                         Beam(at, e.k == 1);
                         if (e.k == 1 && VBeamHit == null) RingFx(at, Amber2, spot ? 0.26f : 0.22f, (float)e.v * 2 / PxPerUnit);   // 🎆 11-27 맞는 자리 그림이 있으면 둥근 고리 없이
                         if (e.k == 1)
@@ -122,18 +124,23 @@ namespace SalvageRun.Orbit
                     case SwEv.Pop: if (e.k >= 3) Note(e.text, e.k == 3 ? Orange : e.k == 4 ? new Color(1f, 0.5f, 0.85f) : Violet); else PopAt(e.x, e.y, e.text, e.k == 1 ? Green : Amber2, 15); if (e.k == 3) OrbitSfx.Play("unit", 0.8f); if (e.k >= 4) OrbitSfx.Play("buy", 0.6f); break;
                     case SwEv.Meteor:
                     {
-                        var to = at; var from = to + new Vector3(-6f, 7f, 0);
-                        if (Prop(ref meteorSpr, "meteor") != null) meteors.Add(new Meteor { sr = MakeAnim(meteorSpr, from, 0.55f, Color.white, 62), a = from, b = to });
+                        var to = at; var from = new Vector3(to.x-EffectPixel*70,cam.transform.position.y+cam.orthographicSize-EffectPixel*55,to.z);
+                        if (Prop(ref meteorSpr, "meteor") != null) meteors.Add(new Meteor { sr = MakeAnim(meteorSpr, from, 0.9f, Color.white, 122), a = from, b = to, started = sim.R.t });
                         else { var tail = Add(pixel, from, 0.05f, new Color(1f, 0.6f, 0.2f, 0.9f), 8, 0.4f); tail.a = from; tail.b = to; tail.size = 0.25f; }
                         OrbitSfx.Play("launch", 0.7f);                                              // ☄ 빛 · 흔들림은 떨어질 때 (UpdateMissiles)
+                        PixelOutline(to,EffectPixel*10,new Color(1f,.65f,.25f,1),.55f,8);
                         Note(Loc.T("운석!"), Orange);
                         break;
                     }
+                    case SwEv.LaserContact: LaserContactFx(e); break;
                     case SwEv.Laser:
                     {
+                        if ((e.k & (4 | 16 | 32 | 64)) == 0) { SupportLaserFx(e); break; }
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2); bool awk = (e.k & 2) != 0, cr = (e.k & 1) != 0;
                         float w = (float)e.v * 2 / PxPerUnit;
                         bool fence = (e.k & 16) != 0, ice = (e.k & 32) != 0, sling = (e.k & 4) != 0;
+                        if(fence) break; // Persistent fence follows the live mine endpoints.
+                        if(sling) { SlingFragmentFx(s0,s1); break; }
                         Color hc = ice ? new Color(0.55f, 0.85f, 1f, 0.4f) : fence ? new Color(1f, 0.4f, 0.45f, 0.5f) : sling ? new Color(1f, 0.6f, 0.2f, 0.45f) : awk ? new Color(1f, 0.45f, 0.9f, 0.35f) : new Color(1f, 0.3f, 0.25f, 0.35f);
                         Color cc = ice ? new Color(0.9f, 0.98f, 1f, 1f) : fence ? new Color(1f, 0.75f, 0.75f, 1f) : cr ? new Color(1f, 1f, 0.8f, 1f) : new Color(1f, 0.85f, 0.8f, 0.95f);
                         bool spot = (e.k & 64) != 0; float spotR = spot ? (float)e.v / PxPerUnit : 0;       // 64 = 조준점 원 (레이저 · 냉동)
@@ -174,7 +181,7 @@ namespace SalvageRun.Orbit
                         if (spot && ice)
                         {   // ❄ 서리 원 — 픽셀랩 얼음 폭발 (0.25초마다 한 번 · 없으면 원 + 서리)
                             LoadAnims();
-                            bool wfz = true && LoopFx("frz", VWFrzHit, s1, Mathf.Max(spotR * 2.2f, 0.6f * OrthoBase / 6f), 0.3f, 114);   // 🎆 11-27 V5 보조 냉동 빔 닿는 자리 (냉동선은 V1b 결정)
+                            bool wfz = sim.Lv("w_frz_u") > 0 || FrostAreaSuppressed(s1) ? FrostUpgradeFx(s1, spotR) : LoopFx("frz", VWFrzHit, s1, Mathf.Max(spotR * 2.2f, 0.6f * OrthoBase / 6f), 0.3f, 114);   // 🎆 11-27 V5 보조 냉동 빔 닿는 자리 (냉동선은 V1b 결정)
                             bool fh = wfz || VFrostHit != null;
                             if (!wfz && Time.time - lastFrost > 0.25f) { lastFrost = Time.time; if (!fh || PlayVfx(VFrostHit, s1, Mathf.Max(spotR * 2f / 0.8f * 0.75f, 0.7f * OrthoBase / 6f), 114, Random.Range(0, 4) * 90f, 1, null, false, 0.1f) < 0) FrostFlakes(s1, spotR); }   // 🎆 11-27 V1b 얼음 결정 그림 (포탄이 닿는 0.1초 뒤 · 없으면 눈꽃)
                             if (!fh) {   // ❄ 코드로 그린 얼음 — 고리 + 조각 넷 (09-26 · 픽셀랩 눈꽃은 과했다)
@@ -218,22 +225,36 @@ namespace SalvageRun.Orbit
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
                         if (e.k == 1)
                         {   // 자탄 — 터진 자리에서 파편 자리로 짧은 포물선
-                            var bl = Make(square, s0, 0.07f, new Color(1f, 0.82f, 0.54f), 62); bl.enabled = false;   // 11-27 둥근 점 → 네모 파편
-                            missiles.Add(new Missile { sr = bl, p0 = s0, p1 = (s0 + s1) / 2 + new Vector3(0, 0.3f, 0), p2 = s1, delay = 0.35f, dur = Mathf.Max(0.08f, (float)e.v - 0.35f), small = true });
+                            var bl = Make(square, s0, EffectPixel*2, new Color(1f, 0.82f, 0.54f), 62); bl.enabled = false;   // 11-27 둥근 점 → 네모 파편
+                            missiles.Add(new Missile { sr = bl, p0 = s0, p1 = (s0 + s1) / 2 + new Vector3(0, 0.3f, 0), p2 = s1, delay = 0.35f, dur = Mathf.Max(0.08f, (float)e.v - 0.35f), small = true, pixelGrid = true });
                             break;
                         }
                         float bend = (Random.value < 0.5f ? -1 : 1) * Random.Range(0.8f, 1.8f);
                         var c1 = (s0 + s1) / 2 + new Vector3(bend, 0, 0); c1.y = Mathf.Max(s0.y, s1.y) + 1.2f;   // 위로 튀어 나갔다가 휘어 떨어진다
                         var mf = OrbitFxArt.Missile;
-                        if (curW == 6 && VClusShell != null)
-                        {   // 🎆 11-27 V1b 분열탄선 — 포탄 그림이 휘어 떨어지고 닿는 자리에 폭발 → 파편 4갈래
-                            FlyVfx(VClusShell, s0, c1, s1, 32f * TK * 1.4f, 0.35f);
-                            PlayVfx(VClusSplit, s1, 96f * TK * 1.3f, 114, Random.Range(0, 4) * 90f, 1, null, false, 0.35f);
-                        }
-                        else { missiles.Add(new Missile { sr = Make(mf[0], s0, 0.66f, Color.white, 62), p0 = s0, p1 = c1, p2 = s1, dur = 0.35f }); PlayVfx(VClusSplit, s1, 96f * TK * 1.1f, 114, Random.Range(0, 4) * 90f, 1, null, false, 0.35f); }   // 🎆 11-27 V5 보조 분열탄 맞음 = 분열 그림
+                        // The 13x5 projectile uses the same pixel grid as its split fragments.
+                        missiles.Add(new Missile { sr = Make(mf[0], s0, EffectPixel*13, Color.white, 114), p0 = s0, p1 = c1, p2 = s1, dur = .35f, pixelGrid = true });
+                        ClusterPixelFx(s1,EffectPixel*18,.35f);
                         OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);
                         break;
                     }
+                    case SwEv.OrbAfter: OrbAfterFx(e,at); break;
+                    case SwEv.LinkedPulse:
+                        ReadableTrace(at,PxToWorld(e.x2,e.y2),e.k==0?new Color(.4f,1f,.65f,1):new Color(1f,.6f,.25f,1),0,true);
+                        break;
+                    case SwEv.ChainBloom:
+                        PixelStroke(PxToWorld(e.x2,e.y2),at,new Color(1f,.55f,.2f,.85f),.18f,2);
+                        PixelOutline(at,EffectPixel*6,new Color(1f,.7f,.2f,1),.16f,8);
+                        break;
+                    case SwEv.VerticalSweep: VerticalSweepFx(e); break;
+                    case SwEv.PierceTrace: ReadableTrace(at,PxToWorld(e.x2,e.y2),new Color(.5f,.9f,1f,1)); break;
+                    case SwEv.ReflectedLaser: ReadableTrace(at,PxToWorld(e.x2,e.y2),new Color(1f,.6f,.3f,1),.05f,true); break;
+                    case SwEv.TargetMark:
+                        at=P53GatePoint(e.x,e.y);
+                        PixelOutline(at,EffectPixel*10,new Color(1f,.7f,.2f,1),.22f,8);
+                        if(e.k==1)PopAt(e.x,e.y-18,"×2",Amber,18);
+                        break;
+                    case SwEv.TrailHit: TrailHitFx(at); break;
                     case SwEv.BeamEcho: EchoFx(e,at); break;
                     case SwEv.BeamCurtain:   // 2-C ★ 레이저 커튼 — 판을 가로로 한 줄
                     {
@@ -246,14 +267,15 @@ namespace SalvageRun.Orbit
                     case SwEv.HoleCore:   // 2-C ★ 사건의 지평선 — 압축 덩어리를 관문(없으면 큰 잔해)으로
                     {
                         var tg = PxToWorld(e.x2, e.y2);
-                        var h = Add(pixel, at, 0.05f, new Color(0.75f, 0.55f, 1f, 0.8f), 8, 0.35f); h.a = at; h.b = tg; h.size = 0.22f;
-                        Burst(tg, new Color(0.83f, 0.69f, 1f), 10, 3f); shake = Mathf.Max(shake, 0.18f); OrbitSfx.Play("blast", 0.7f, 0.05f);
+                        SlingFragmentFx(at,tg);
+                        ReadableTrace(at,tg,new Color(.85f,.65f,1f,1));
+                        OrbitSfx.Play("launch",.5f,.05f);
                         break;
                     }
                     case SwEv.WeaponB:   // 2-D 각성 B — k = 무기 (1 레이저 · 2 번개 · 3 진공 · 4 기뢰 · 5 냉동 · 6 분열 · 7 레일 · 8 궤도)
                     {
                         var tg = PxToWorld(e.x2, e.y2); int wk = e.k;
-                        if (wk == 1) Burst(tg, new Color(1f, 0.55f, 0.5f), 4, 2f);                                                       // 굴절 거울 — 꺾인 빔은 Beam 사건이 그림 · 맞은 자리만
+                        if (wk == 1) ReadableTrace(at,tg,new Color(1f,.45f,.55f,1),.025f,true);                                                       // 굴절 거울 — 꺾인 빔은 Beam 사건이 그림 · 맞은 자리만
                         else if (wk == 2) { var lb = new LateBolt { p0 = at, p1 = tg, c = new Color(1f, 1f, 0.75f), hop = 0, delay = 0 }; DrawBolt(lb); }   // 번개 사슬 — 한 칸씩
                         else if (wk == 3 || wk == 5 || wk == 8)                                                                              // 압축 발사 · 빙하 창 · 유도 포격 — 시작 → 목표 한 줄
                         {
@@ -264,7 +286,7 @@ namespace SalvageRun.Orbit
                         }
                         else if (wk == 4) Burst(at, new Color(1f, 0.45f, 0.35f), 6, 2.2f);                                                // 추적 기뢰 — 터질 때
                         else if (wk == 6) { for (int q = 0; q < 12; q++) { var cp = at + (Vector3)(Random.insideUnitCircle.normalized * 1.4f); Add(pixel, cp, 0.07f, new Color(0.75f, 1f, 0.55f), 0, 0.85f).v = (at - cp) / 0.85f; } }   // 역집중탄 — 조각이 한 점으로 모임
-                        else if (wk == 7) Burst(at, new Color(0.75f, 0.88f, 1f), 6, 2f);                                                   // 반사 궤도 — 꺾이는 자리 (줄은 Rail 사건)
+                        else if (wk == 7) { /* Rail event draws the reflection joint and returning pulse. */ }                                                   // 반사 궤도 — 꺾이는 자리 (줄은 Rail 사건)
                         break;
                     }
                     case SwEv.Eclipse:   // 2-E 교차: 일식 — 별이 블랙홀에 닿아 충돌파
@@ -278,13 +300,7 @@ namespace SalvageRun.Orbit
                     case SwEv.Rail:
                     {
                         var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
-                        // Rail: straight warm-white tracer, with no lightning branches or screen flash.
-                        FxLine(s0, s1, .09f, new Color(1f, .69f, .28f, .65f), .16f, 116);
-                        FxLine(s0, s1, .025f, new Color(1f, .96f, .8f, .9f), .09f, 117);
-                        for (int q = 0; q < 4; q++) {
-                            var p = Add(square, s0 + (s1 - s0) * (q / 4f), .035f, Amber2, 0, .18f);
-                            p.v = (s1 - s0).normalized * .5f;
-                        }
+                        RailReadableFx(e);
                         shake = Mathf.Max(shake, .045f);
                         OrbitSfx.PlayPitch("launch", .4f, 1.6f);
                         if (e.v >= 5) PopAt(e.x2 * 0.3 + e.x * 0.7, e.y2 * 0.3 + e.y * 0.7 - 20, (int)e.v + Loc.T("개 관통!"), Cyan, 18);
@@ -297,7 +313,7 @@ namespace SalvageRun.Orbit
                         if (lb.delay <= 0) DrawBolt(lb); else lateBolts.Add(lb);
                         break;
                     }
-                    case SwEv.Beam: { var p = Add(square, at, 0.05f, Cyan, 3, 0.16f); p.a = at; p.b = PxToWorld(e.x2, e.y2); if (e.k == 1) DroneGrabFx(p.b); break; }   // 🎆 11-27 V4 드론 집기 · 줄은 네모(둥근 끝 없이)
+                    case SwEv.Beam: { if(e.k==1) DroneCollectFx(e); else PixelStroke(at,PxToWorld(e.x2,e.y2),Cyan,.12f); break; }   // 🎆 11-27 V4 드론 집기 · 줄은 네모(둥근 끝 없이)
                     case SwEv.Ring:
                         if (e.k == 4) { if (PlayVfx(VBlast, at, 1.0f * OrthoBase / 6f, 58, 0, 0, null, Random.value < 0.5f) < 0) Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 3, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); break; }   // 🚀 미사일이 닿았다
                         if (e.k == 3)
@@ -338,7 +354,7 @@ namespace SalvageRun.Orbit
                         if (e.text != null) Note(e.text, Violet);
                         OrbitSfx.Play("break", 1f, 0.05f);
                         break;
-                    case SwEv.Shatter: RingFx(at, Ice, 0.3f, 0.6f); OrbitSfx.Play("pick", 0.7f); break;
+                    case SwEv.Shatter: RingFx(at, Ice, .3f, .6f); OrbitSfx.Play("pick", .7f); break;
                     case SwEv.Warn: hud.Banner(e.text, e.k, 2.2f); OrbitSfx.Play("warn", 0.8f); break;
                     case SwEv.EventGo: hud.Banner(e.text, -1, 1.6f); hud.SawEvent(e.k); hud.ActGo((int)e.v); break;   // 🎬 10-10 사건 그림 (셔틀 · 화물선 · 예인선)
                     case SwEv.RunEnd: Save(); hud.OnRunEnd(); PlayLog(); break;

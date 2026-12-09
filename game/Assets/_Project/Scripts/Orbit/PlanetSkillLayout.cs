@@ -8,7 +8,41 @@ namespace SalvageRun.Orbit
     // Fixed logical coordinates: purchases, discoveries and fork choices never move nodes.
     public sealed class PlanetSkillLayout
     {
-        public sealed class Node { public int stat, zone, stage = 1, from, level, previous = -1; public int key => stat * 32 + stage - 1; public Vector2 position; }
+        [Serializable] public sealed class Node { public int stat, zone, stage = 1, from, level, previous = -1; public int key => stat * 32 + stage - 1; public Vector2 position; }
+        [Serializable] public sealed class SavedRoute { public long key; public Vector2[] points; }
+        [Serializable] public sealed class BakedMap { public int version, ship; public string signature; public Vector2[] planets; public Node[] stages; public SavedRoute[] routes; }
+        const int BakeVersion = 1;
+        static readonly Dictionary<int, PlanetSkillLayout> shared = new Dictionary<int, PlanetSkillLayout>();
+        public bool LoadedFromBake { get; private set; }
+        public static PlanetSkillLayout ForShip(SweepSim sim)
+        {
+            if (!shared.TryGetValue(sim.Ship, out var map)) shared[sim.Ship] = map = new PlanetSkillLayout(sim);
+            return map;
+        }
+        static string Signature()
+        {
+            var text = new System.Text.StringBuilder();
+            for(int i=0;i<SweepSim.NodeCount;i++) if(!SweepSim.Retired(i)) text.Append(SweepSim.Nodes[i].id).Append(':').Append(SweepSim.Nodes[i].max).Append(':').Append(SweepSim.Zone[i]).Append(';');
+            return text.ToString();
+        }
+        public string BakeJson(int ship)
+        {
+            foreach(var n in stages) RouteStage(n,byStat[n.stat].previous);
+            var paths=new List<SavedRoute>();foreach(var pair in routes)paths.Add(new SavedRoute{key=pair.Key,points=pair.Value});
+            return JsonUtility.ToJson(new BakedMap{version=BakeVersion,ship=ship,signature=Signature(),planets=planets,stages=stages.ToArray(),routes=paths.ToArray()});
+        }
+        bool LoadBake(int ship)
+        {
+            var asset=Resources.Load<TextAsset>("skill_layout/ship_"+ship);
+            if(asset==null)return false;
+            var saved=JsonUtility.FromJson<BakedMap>(asset.text);
+            if(saved==null||saved.version!=BakeVersion||saved.ship!=ship||saved.signature!=Signature()||saved.planets==null||saved.planets.Length!=12||saved.stages==null||saved.routes==null)return false;
+            for(int z=0;z<12;z++){planets[z]=saved.planets[z];zones[z]=new List<int>();}
+            foreach(var n in saved.stages){stages.Add(n);byStage.Add(n.key,n);if(!zones[n.zone].Contains(n.stat))zones[n.zone].Add(n.stat);if(n.stage==1){nodes.Add(n);byStat.Add(n.stat,n);}}
+            foreach(var path in saved.routes)routes[path.key]=path.points;
+            for(int a=0;a<12;a++)for(int b=a+1;b<12;b++)conflicts[a,b]=conflicts[b,a]=Overlaps(a,b);
+            LoadedFromBake=true;return true;
+        }
         public const float CentralReserve = 140;
         public readonly List<Node> nodes = new List<Node>();
         public readonly List<Node> stages = new List<Node>();
@@ -33,12 +67,13 @@ namespace SalvageRun.Orbit
             return new Vector2(Mathf.Clamp(offset.x, minX, Mathf.Max(minX, maxX)), Mathf.Clamp(offset.y, minY, Mathf.Max(minY, maxY)));
         }
         readonly Dictionary<long, Vector2[]> routes = new Dictionary<long, Vector2[]>();
-        public PlanetSkillLayout(SweepSim sim, bool groupDependencies = true)
+        public PlanetSkillLayout(SweepSim sim, bool groupDependencies = true, bool useBake = true)
         {
+            if(groupDependencies && useBake && LoadBake(sim.Ship))return;
             for (int z = 0; z < 12; z++)
             {
                 float angle = (-90 + z * 30) * Mathf.Deg2Rad;
-                planets[z] = new Vector2(Mathf.Cos(angle) * 560, Mathf.Sin(angle) * 350);
+                planets[z] = new Vector2(Mathf.Cos(angle) * 480, Mathf.Sin(angle) * 310);
                 zones[z] = new List<int>();
             }
             for (int i = 0; i < SweepSim.NodeCount; i++)
@@ -55,6 +90,8 @@ namespace SalvageRun.Orbit
                 var ordered = new List<int>(zones[z]);
                 ordered.Sort((a, b) => StageCountAt(a, z) != StageCountAt(b, z) ? StageCountAt(b, z).CompareTo(StageCountAt(a, z)) : a.CompareTo(b));
                 var occupied = new List<Vector2>();
+                int stageTotal=0;foreach(int stat in ordered)stageTotal+=StageCountAt(stat,z);
+                float clusterRadius=Mathf.Clamp(128+stageTotal*7,156,224);
                 foreach (int i in ordered)
                 {
                     int firstStage = 1; while (StageZone(i, firstStage) != z) firstStage++;
@@ -74,12 +111,20 @@ namespace SalvageRun.Orbit
                         foreach (var offset in shape)
                         {
                             Vector2 p = candidate + offset;
-                            if (p.magnitude < CentralReserve || Vector2.Distance(p, planets[z]) > 238) { clear = false; break; }
+                            if (p.magnitude < CentralReserve || Vector2.Distance(p, planets[z]) > clusterRadius) { clear = false; break; }
                             foreach (var hub in planets) if (Vector2.Distance(p, hub) < 76) { clear = false; break; }
                             if (!clear) break;
                             foreach (var other in occupied) if (Mathf.Abs(p.x - other.x) < 56 && Mathf.Abs(p.y - other.y) < 56) { clear = false; break; }
                             if (!clear) break;
                             score += Vector2.Distance(p, planets[z]);
+                        }
+                        // Four short Earth branches still surround the planet after pruning.
+                        // Bias direction only: retain the same grid, clearance and module spacing.
+                        if (clear && ordered.Count <= 8)
+                        {
+                            float angle = (45 + ordered.IndexOf(i) * 90) * Mathf.Deg2Rad;
+                            var target = planets[z] + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 100;
+                            score += Vector2.Distance(candidate + (shape[0] + shape[shape.Count - 1]) / 2, target) * 2;
                         }
                         if (clear && score < best) { best = score; origin = candidate; }
                     }
@@ -163,7 +208,7 @@ namespace SalvageRun.Orbit
         public static float HitSize(Node n) => Representative(n) ? 52 : n.stage > 1 ? 32 : 38;
         public static int StageCount(int stat) => SweepSim.GradualSkill(stat) ? SweepSim.Nodes[stat].max : SweepSim.Tiles(stat);
         public static int StageLevel(int stat, int stage) => SweepSim.GradualSkill(stat) ? stage : SweepSim.TileLv(stat, stage);
-        public static int StageZone(int stat, int stage) => SweepSim.GradualSkill(stat) ? SweepSim.WideZoneForLevel(stage) : Mathf.Clamp(SweepSim.Zone[stat], 0, 11);
+        public static int StageZone(int stat, int stage) => SweepSim.PurchaseZone(stat, StageLevel(stat, stage));
         static int StageCountAt(int stat, int zone) { int count = 0; for (int stage = 1; stage <= StageCount(stat); stage++) if (StageZone(stat, stage) == zone) count++; return count; }
         public Node FirstAtZone(int stat, int zone) { foreach (var n in stages) if (n.stat == stat && n.zone == zone) return n; return null; }
         public Node StageParent(Node n, int parent)

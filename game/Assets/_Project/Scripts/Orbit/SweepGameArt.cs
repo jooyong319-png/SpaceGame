@@ -165,14 +165,14 @@ namespace SalvageRun.Orbit
                 if (Random.value < 0.3f) Add(glow, p, 0.5f, new Color(0.6f, 0.85f, 1f, 0.4f), 7, 0.2f);
             }
         }
-        class Missile { public SpriteRenderer sr; public Vector3 p0, p1, p2; public float t, delay, dur, smokeT, baseScale; public bool small, noSmoke; }
+        class Missile { public SpriteRenderer sr; public Vector3 p0, p1, p2; public float t, delay, dur, smokeT, baseScale; public bool small, noSmoke, pixelGrid; }
         // ⚡ 번개 차례로 튀기 · 🔫 포구 위치 (09-26 무기별 발사 방식 · 시안 https://claude.ai/artifact/Y679kvU53W1S3pprANSqgg)
         class LateBolt { public Vector3 p0, p1; public Color c; public float delay; public int hop; }
         readonly List<LateBolt> lateBolts = new List<LateBolt>();
         // 🛰 소품 도트 (09-26 사장님 「도트 필요한 부분 ㄱㄱ」) — 보급 캡슐 둘 · 관광 셔틀 · 운석 돌 (픽셀랩), 기뢰는 코드 그림
         static Sprite podFuelSpr, podRareSpr, meteorSpr; float podRingT;
         static Sprite Prop(ref Sprite s, string n) { if (s == null) s = Resources.Load<Sprite>("ship/" + n); return s; }
-        class Meteor { public SpriteRenderer sr; public Vector3 a, b; public float t; }
+        class Meteor { public SpriteRenderer sr; public Vector3 a, b; public float t; public double started; }
         readonly List<Meteor> meteors = new List<Meteor>();
         readonly Dictionary<object, Vector3> mineFrom = new Dictionary<object, Vector3>();
         float lastLaserCharge, lastIceShot, lastVacLine;
@@ -194,7 +194,7 @@ namespace SalvageRun.Orbit
             for (int i = meteors.Count - 1; i >= 0; i--)
             {   // ☄ 운석 — 빙글 돌며 불꽃 꼬리를 달고 날아와 떨어지는 순간 터진다
                 var m = meteors[i]; if (m.sr == null) { meteors.RemoveAt(i); continue; }
-                m.t += dt; float u = m.t / 0.28f;
+                m.t = sim.R != null ? (float)(sim.R.t-m.started) : m.t+dt; float u = m.t / 0.55f;
                 if (u >= 1)
                 {
                     Destroy(m.sr.gameObject); meteors.RemoveAt(i);
@@ -202,8 +202,8 @@ namespace SalvageRun.Orbit
                     shake = Mathf.Max(shake, 0.25f); flash = Mathf.Max(flash, 0.2f);
                     continue;
                 }
-                var pos = Vector3.Lerp(m.a, m.b, u * u); m.sr.transform.position = pos; m.sr.transform.Rotate(0, 0, 540f * dt);
-                Add(pixel, pos, 0.1f, new Color(1f, 0.55f + 0.3f * Random.value, 0.2f, 0.9f), 0, 0.3f).v = (m.a - m.b).normalized * 0.8f + (Vector3)(Random.insideUnitCircle * 0.3f);
+                var pos = Vector3.Lerp(m.a, m.b, u); m.sr.transform.position = pos; m.sr.transform.Rotate(0, 0, 540f * dt);
+                PixelStroke(pos+(m.a-m.b).normalized*EffectPixel*14,pos,new Color(1f,.65f,.25f,.9f),.12f,2,121);
             }
             for (int i = lateBolts.Count - 1; i >= 0; i--) { var b = lateBolts[i]; b.delay -= dt; if (b.delay <= 0) { DrawBolt(b); lateBolts.RemoveAt(i); } }
             for (int i = missiles.Count - 1; i >= 0; i--)
@@ -219,14 +219,15 @@ namespace SalvageRun.Orbit
                 Vector3 p = Bez(m.p0, m.p1, m.p2, ev), q = Bez(m.p0, m.p1, m.p2, Mathf.Min(1, ev + 0.02f));
                 if (PerspectiveOn) { p.y += 0.25f * 4f * ev * (1f - ev); q.y += 0.25f * 4f * Mathf.Min(1, ev + 0.02f) * (1f - Mathf.Min(1, ev + 0.02f)); }   // 임시값: 미사일·분열탄 포물선 0.25 월드
                 if (m.baseScale == 0) m.baseScale = m.sr.transform.localScale.x;
-                m.sr.transform.localScale = Vector3.one * m.baseScale * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(m.p2), ev) : 1f);   // 임시값: 포구 1.3→목표 깊이
-                m.sr.transform.position = p;
+                m.sr.transform.localScale = Vector3.one * (m.pixelGrid ? EffectPixel*(m.small?3:26)/m.sr.sprite.bounds.size.x : m.baseScale * (PerspectiveOn ? Mathf.Lerp(1.3f, DepthAt(m.p2), ev) : 1f));   // 임시값: 포구 1.3→목표 깊이
+                m.sr.transform.position = m.pixelGrid ? EffectSnap(p) : p;
                 m.smokeT -= dt;
                 if (!m.small)
                 {
                     var d = q - p; m.sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);   // 머리가 날아가는 쪽
                     m.sr.sprite = OrbitFxArt.Missile[(int)(m.t * 30) % 2];
-                    if (m.smokeT <= 0) { m.smokeT = 0.018f; Add(pixel, p - d.normalized * 0.3f, 0.09f, new Color(0.7f, 0.66f, 0.62f, 0.7f), 0, 0.45f).v = new Vector3(0, 0.12f, 0); }   // 연기
+                    if (m.pixelGrid && m.smokeT <= 0) { m.smokeT=.06f; PixelStroke(p-(q-p).normalized*EffectPixel*3,p,new Color(.7f,.65f,.55f,.5f),.12f); }
+                    else if (!m.pixelGrid && m.smokeT <= 0) { m.smokeT = 0.018f; Add(pixel, p - d.normalized * 0.3f, 0.09f, new Color(0.7f, 0.66f, 0.62f, 0.7f), 0, 0.45f).v = new Vector3(0, 0.12f, 0); }   // 연기
                 }
                 else if (!m.noSmoke && m.smokeT <= 0) { m.smokeT = 0.04f; Add(pixel, p, 0.035f, new Color(0.63f, 0.59f, 0.55f, 0.45f), 0, 0.22f); }
             }
@@ -497,9 +498,19 @@ namespace SalvageRun.Orbit
                         p.sr.color = new Color(p.c.r, p.c.g, p.c.b, 1 - k);
                         break;
                     case 6: tr.position += p.v * dt; break;       // 추심선
+                    case 15: // Short, pixel-snapped splinters travel outward without scaling their pixels.
+                    {
+                        var head=EffectSnap(Vector3.Lerp(p.a,p.b,Mathf.Clamp01(k)));
+                        var tail=EffectSnap(Vector3.Lerp(p.a,p.b,Mathf.Clamp01(k-.16f)));
+                        var delta=head-tail;tr.position=(head+tail)*.5f;
+                        tr.rotation=Quaternion.Euler(0,0,Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg);
+                        tr.localScale=new Vector3(Mathf.Max(EffectPixel,delta.magnitude)/square.bounds.size.x,p.size/square.bounds.size.y,1);
+                        p.sr.color=p.c;break;
+                    }
                     case 14: // Crisp effect line: fixed integer pixel thickness, opacity-only decay.
                     {
-                        var line=p.b-p.a;tr.position=(p.a+p.b)*.5f;
+                        p.a+=p.v*dt;p.b+=p.v*dt;
+                        var line=p.b-p.a;tr.position=EffectSnap((p.a+p.b)*.5f);
                         tr.rotation=Quaternion.Euler(0,0,Mathf.Atan2(line.y,line.x)*Mathf.Rad2Deg);
                         tr.localScale=new Vector3(line.magnitude/square.bounds.size.x,p.size/square.bounds.size.y,1);
                         p.sr.color=new Color(p.c.r,p.c.g,p.c.b,p.c.a*(1-k));break;

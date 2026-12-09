@@ -76,7 +76,6 @@ namespace SalvageRun.Orbit.Sim
         int P53GateExtra(Junk d, int damage, bool primary, double x, double y)
         {
             if (!primary || d.sig != GateSig) return damage;
-            int reflection = Math.Max(1, (int)Math.Round(damage * 0.5));   // 임시값
             if (p53Shells > 0) { p53Shells--; double extra = Math.Min(Math.Round(p53ShellDamage), Math.Max(0, Math.Floor(d.max * 0.15) - S.gateShellUsed)); S.gateShellUsed += extra; damage = P53Add(damage, extra); Emit(SwEv.P5Mark, x, y, p53Shells, 53); }   // 임시값
             if (Lv("z10_nail") > 0 && p53NailUses < 3)
             {
@@ -84,14 +83,7 @@ namespace SalvageRun.Orbit.Sim
                 if (p53Nails % 3 == 0) { p53NailUses++; damage = P53Add(damage, d.max * 0.03); Emit(SwEv.P5Edge, d.x - JR(d), d.y, 0, 53, null, d.x + JR(d), d.y); }   // 임시값
                 S.gateNailHits = p53Nails; S.gateNailUses = p53NailUses;
             }
-            if (Frontier == 10 && Ship == 0 && P53GoldHit(d, x, y)) { damage = P53Add(damage, reflection); WeakPoint(out double wx, out double wy); Emit(SwEv.WeakHit, wx, wy, 1.5); Emit(SwEv.P5Edge, wx, wy, 0, 53, null, wx + JR(d), wy - JR(d)); Emit(SwEv.P5Edge, wx + JR(d), wy - JR(d), 0, 53, null, d.x, d.y); }   // 임시값
             return damage;
-        }
-        bool P53GoldHit(Junk gate, double x, double y)
-        {
-            if (!WeakOpen || gate != GateJunk) return false;
-            WeakPoint(out double wx, out double wy);
-            return SegmentDistance2(wx, wy, ShipX, ShipY, x, y) <= JR(gate) * JR(gate) * 0.0625;   // 임시값
         }
         static int P53Add(int damage, double extra) => (int)Math.Min(int.MaxValue, damage + Math.Max(0, Math.Round(extra)));
         void P53FixedGate(Junk gate, double fraction)

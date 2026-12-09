@@ -216,7 +216,6 @@ namespace SalvageRun.Orbit.Sim
             var r = R; if (r.over) return;
             MapCalc();                                                            // 🗺 판정 반지름(JR) · 범위 배율을 지금 맵에 맞춘다
             M.playSeconds += dt; r.t += dt;
-            if (WeakVisible && Frontier != 7) { double period = Frontier == 0 || Frontier == 11 ? 6 : Frontier == 3 ? 6 : Frontier == 5 ? 4 : Frontier == 6 ? 5 : 2; if ((int)((r.t - dt) / period) != (int)(r.t / period)) { WeakPoint(out double wx, out double wy); Emit(SwEv.WeakMove, wx, wy); } }   // 임시값
             BeamCurtainTick(dt);
             if (FireHeld) r.heldT += dt;                                        // 🖱 손 기록 (09-29)
             if (GateReady) { var gj = GateJunk; if (gj != null) { r.gateT += dt; double gx = gj.x - ax, gy = gj.y - ay; if (gx * gx + gy * gy < 90 * 90) r.gateAimT += dt; } }
@@ -237,7 +236,6 @@ namespace SalvageRun.Orbit.Sim
 
             Schedule(dt);
             TraitTick(dt);                                                   // 🪐 행성 특성
-            if (WeakVisible && Frontier == 7 && WeakOpen != r.previousWeakOpen) { r.previousWeakOpen = WeakOpen; WeakPoint(out double wx, out double wy); Emit(SwEv.WeakMove, wx, wy); }   // 임시값
             Supply(dt);
             Motion(dt);
             if (r.holding) { if (Lv("z3_aim") > 0) { double k = 1 - Math.Exp(-dt); r.hx += (r.ax - r.hx) * k; r.hy += (r.ay - r.hy) * k; } Pull(dt); }   // 임시값
@@ -259,8 +257,8 @@ namespace SalvageRun.Orbit.Sim
                 if (p.t > 0) continue;
                 r.pend.RemoveAt(i);
                 if (p.beamEcho) { BeamEchoStrike(p.x, p.y, p.R, p.dk); continue; }
-                if (p.dk > 0) { r.p5BlastActive = true; r.blastKills = 0; dmgCat = p.wid; sideAwakeDamage = p.awake; ShellBurst(p.x, p.y, p.R, p.dk, p.p5Charge ? 2 : 0); P5BlastEnd(); dmgCat = -1; sideAwakeDamage = false; continue; }        // 보조 분열탄 포탄 · 파편
-                r.p5BlastActive = true; r.blastKills = 0; blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.after ? HoleCat : p.wid; afterBlast = p.after; sideAwakeDamage = p.awake; DoBlast(p.x, p.y, p.R * BlastK); P5BlastEnd(); dmgCat = -1; afterBlast = false; sideAwakeDamage = false; blastW = false; redBlast = false; redGen = 0;
+                if (p.dk > 0) { r.p5BlastActive = true; r.blastKills = 0; dmgCat = p.wid; sideAwakeDamage = p.awake; ShellBurst(p.x, p.y, p.R, p.dk, p.p5Charge ? 2 : 0, p.orbAfter); P5BlastEnd(); dmgCat = -1; sideAwakeDamage = false; continue; }        // 보조 분열탄 포탄 · 파편
+                r.p5BlastActive = true; r.blastKills = 0; blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.after ? HoleCat : p.wid; afterBlast = p.after; sideAwakeDamage = p.awake; DoBlastScaled(p.x, p.y, p.R * BlastK, true, p.powerScale); P5BlastEnd(); dmgCat = -1; afterBlast = false; sideAwakeDamage = false; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;
             if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding) { ChainPay(); r.chain = 0; r.tier = 0; }
@@ -441,7 +439,7 @@ namespace SalvageRun.Orbit.Sim
             if (len2 > 9 && len2 < 10000) { r.trailX = r.oldAx; r.trailY = r.oldAy; r.trailT = 0.3; }   // 임시값
             if (r.trailT <= 0) return;
             r.trailT -= dt; dx = r.ax - r.trailX; dy = r.ay - r.trailY; len2 = Math.Max(1, dx * dx + dy * dy);
-            for (int i = 0, count = r.junk.Count; i < count; i++) { var d = r.junk[i]; if (d.dead || d.sig == GateSig || r.t < d.trailNext) continue; double k = Math.Max(0, Math.Min(1, ((d.x - r.trailX) * dx + (d.y - r.trailY) * dy) / len2)), x = d.x - (r.trailX + k * dx), y = d.y - (r.trailY + k * dy); if (x * x + y * y < 36) { d.trailNext = r.t + 0.3; Hit(d, 1, 2, false); } }   // 임시값
+            for (int i = 0, count = r.junk.Count; i < count; i++) { var d = r.junk[i]; if (d.dead || d.sig == GateSig || r.t < d.trailNext) continue; double k = Math.Max(0, Math.Min(1, ((d.x - r.trailX) * dx + (d.y - r.trailY) * dy) / len2)), x = d.x - (r.trailX + k * dx), y = d.y - (r.trailY + k * dy); if (x * x + y * y < 36) { d.trailNext = r.t + 0.3; int before = d.hp; Hit(d, 1, 2, false); if (d.hp < before) Emit(SwEv.TrailHit, d.x, d.y); } }   // 임시값
         }
         void Release()
         {

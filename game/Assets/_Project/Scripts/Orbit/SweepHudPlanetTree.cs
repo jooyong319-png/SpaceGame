@@ -46,7 +46,7 @@ namespace SalvageRun.Orbit
         {
             if (planetLayout == null || planetShip != sim.Ship)
             {
-                planetLayout = new PlanetSkillLayout(sim); planetShip = sim.Ship;
+                planetLayout = PlanetSkillLayout.ForShip(sim); planetShip = sim.Ship;
             }
             if (planetState != sim.S || planetView == null || planetView.clone != sim.M.clone || planetView.ship != sim.Ship || sim.ZoneOpen < planetView.known)
             {
@@ -54,13 +54,13 @@ namespace SalvageRun.Orbit
                 try { if (PlayerPrefs.HasKey(PlanetViewKey)) planetView = JsonUtility.FromJson<PlanetMapView>(PlayerPrefs.GetString(PlanetViewKey)); } catch (Exception) { }
                 if (planetView == null || planetView.clone != sim.M.clone || planetView.ship != sim.Ship || planetView.known > sim.ZoneOpen || !Finite(planetView.zoom) || !Finite(planetView.x) || !Finite(planetView.y))
                 {
-                    planetView = new PlanetMapView { layout = 4, focus = sim.ZoneOpen, clone = sim.M.clone, ship = sim.Ship, known = sim.ZoneOpen, opened = 1 << sim.ZoneOpen, seen = (1 << (sim.ZoneOpen + 1)) - 1, zoom = 1.05f };
+                    planetView = new PlanetMapView { layout = 5, focus = sim.ZoneOpen, clone = sim.M.clone, ship = sim.Ship, known = sim.ZoneOpen, opened = 1 << sim.ZoneOpen, seen = (1 << (sim.ZoneOpen + 1)) - 1, zoom = 1.05f };
                     var p = PlanetFocusPosition(sim.ZoneOpen, out float fit); planetView.zoom = fit;
                     planetView.x = -p.x * planetView.zoom; planetView.y = -p.y * planetView.zoom;
                 }
-                if (planetView.layout != 4)
+                if (planetView.layout != 5)
                 {
-                    planetView.layout = 4; planetView.focus = sim.ZoneOpen; planetView.zoom = 1.05f;
+                    planetView.layout = 5; planetView.focus = sim.ZoneOpen; planetView.zoom = 1.05f;
                     Vector2 focus = PlanetFocusPosition(sim.ZoneOpen, out float fit); planetView.zoom = fit;
                     planetView.x = -focus.x * planetView.zoom; planetView.y = -focus.y * planetView.zoom;
                 }
@@ -136,7 +136,7 @@ namespace SalvageRun.Orbit
             Vector2 min = planetLayout.planets[zone], max = min;
             foreach (var n in planetLayout.stages) if (n.zone == zone) { min = Vector2.Min(min, n.position); max = Vector2.Max(max, n.position); }
             Rect safe = PlanetMapViewport();
-            fit = Mathf.Min(1.05f, 377f / Mathf.Max(1, max.y - min.y), (safe.width - 64) / Mathf.Max(1, max.x - min.x));
+            fit = Mathf.Min(1f, (safe.height - 76) / Mathf.Max(1, max.y - min.y), (safe.width - 64) / Mathf.Max(1, max.x - min.x));
             return (min + max) / 2;
         }
         // Only an explicit expand click can nudge the view; purchases never move it.
@@ -223,6 +223,13 @@ namespace SalvageRun.Orbit
         void PlanetWire(Vector2 a, Vector2 b, Color color, bool dotted, float width = 1)
         {
             if (Event.current.type != EventType.Repaint) return;
+            if (!dotted && (Mathf.Abs(a.x - b.x) < .01f || Mathf.Abs(a.y - b.y) < .01f))
+            {
+                GUI.color = color;
+                GUI.DrawTexture(new Rect(Mathf.Round(Mathf.Min(a.x, b.x)), Mathf.Round(Mathf.Min(a.y, b.y)), Mathf.Abs(b.x-a.x)+width, Mathf.Abs(b.y-a.y)+width), white);
+                GUI.color = Color.white;
+                return;
+            }
             int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b)));
             GUI.color = color;
             for (int s = 0; s <= steps; s++)
@@ -264,6 +271,13 @@ namespace SalvageRun.Orbit
         }
         void OnDestroy()
         {
+            foreach (var texture in previewCache.Values) if (texture != null) Resources.UnloadAsset(texture);
+            if (previewRequest != null)
+            {
+                var pending = previewRequest;
+                if (pending.isDone) { if (pending.asset != null) Resources.UnloadAsset(pending.asset); }
+                else pending.completed += _ => { if (pending.asset != null) Resources.UnloadAsset(pending.asset); };
+            }
             foreach (var texture in planetFrameFill) if (texture != null) Destroy(texture);
             foreach (var texture in planetFrameStroke) if (texture != null) Destroy(texture);
         }
@@ -458,7 +472,14 @@ namespace SalvageRun.Orbit
                 planetTipPlaced = false;
                 if (planetView.focus >= 0 && !settingsOpen) FocusPlanet(planetView.focus);
             }
-            GUI.color = BpBg; GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+            // Keep the chat rail translucent so the stationary cockpit remains visible.
+            GUI.color = new Color(BpBg.r, BpBg.g, BpBg.b, .24f);
+            GUI.DrawTexture(new Rect(left - 6, 8, right - left + 12, 568), white);
+            GUI.color = BpBg;
+            GUI.DrawTexture(new Rect(left - 6, 8, right - left + 12, 96), white);
+            GUI.DrawTexture(new Rect(planetArea.xMin - 6, 104, right - planetArea.xMin + 12, 437), white);
+            GUI.DrawTexture(new Rect(left - 6, 541, right - left + 12, 35), white);
+            GUI.color = Color.white;
             var ev = Event.current; Vector2 mouse = ev.mousePosition;
 
             if (GUI.enabled && planetArea.Contains(mouse))
@@ -515,9 +536,9 @@ namespace SalvageRun.Orbit
             }
             if (PlanetChatReserved)
             {
-                CastBox(new Rect(left, 104, planetArea.xMin - left - 8, 437), new Color(.025f, .04f, .065f));
+                CastBox(new Rect(left, 104, planetArea.xMin - left - 8, 437), new Color(.025f, .04f, .065f, .25f));
                 CastBox(new Rect(planetArea.xMin - 6, 104, 1, 437), new Color(.15f, .24f, .31f));
-                Lbl(new Rect(left + 8, 112, planetArea.xMin - left - 24, 24), UiText("방송 채팅", "Broadcast chat"), small);
+
             }
             GUI.BeginGroup(planetArea);
             Vector2 Local(Vector2 p) => PlanetScreen(p) - planetArea.position;
@@ -543,8 +564,8 @@ namespace SalvageRun.Orbit
                 bool poor = nextStage && state == NodeSt.Poor, pointed = hoverStage == n.key;
                 int kind = PlanetNodeKind(n);
                 bool module = n.stage > 1;
-                int frameKind = module || kind > 0 ? 1 : 0;
-                float size = (kind == 2 || kind == 1 ? 32 : module ? 26 : 30) * Mathf.Min(1, planetView.zoom);
+                int frameKind = kind == 2 ? 2 : module || kind > 0 ? 1 : 0;
+                float size = (kind == 2 ? 36 : kind == 1 ? 32 : module ? 26 : 30) * Mathf.Min(1, planetView.zoom);
                 var r = new Rect(p.x - size / 2, p.y - size / 2, size, size);
                 Color Fade(Color col) { col.a *= reveal; return col; }
                 Color fill = owned ? new Color(.23f, .19f, .12f) : can ? new Color(.08f, .25f, .23f) : kind == 2 ? new Color(.09f, .14f, .19f) : new Color(.045f, .075f, .105f);
@@ -621,11 +642,11 @@ namespace SalvageRun.Orbit
             GUI.EndGroup(); GUI.color = Color.white;
             PlanetNavigation(left, right);
             // Header and navigation are outside the map's clip; no persistent detail panel.
-            Lbl(new Rect(left + 4, 13, 250, 30), "<size=20><color=#ffdf95>" + KNum.Fmt(sim.S.cash) + "</color></size>", label);
+            Lbl(new Rect(left + 4, 13, 250, 30), UiText("<size=14>함선 강화</size>  ", "<size=14>UPGRADES</size>  ") + "<size=18><color=#ffdf95>" + KNum.Fmt(sim.S.cash) + "</color></size>", label);
             if (BpBtn(new Rect(right - 474, 12, 122, 28), UiText("우주선 · AUTO", "Ship · AUTO"))) { planetView.focus = -1; MovePlanetCamera(Vector2.zero, 1.1f); }
             if (BpBtn(new Rect(right - 346, 12, 100, 28), UiText("전체 지도", "Overview"))) { planetView.focus = -1; MovePlanetCamera(Vector2.zero, .4f); }
             if (BpBtn(new Rect(right - 240, 12, 100, 28), UiText("현재 행성", "Current"))) FocusPlanet(sim.ZoneOpen);
-            if (BpBtn(new Rect(right - 134, 12, 130, 28), Loc.T("궤도일보") + (sim.Unread > 0 ? " · " + sim.Unread : ""))) { newsOpen = true; newsSel = -1; }
+            if (BpBtn(new Rect(right - 134, 12, 130, 28), UiText("닫기 · Esc", "Close · Esc"))) GoFlow(2);
             Lbl(new Rect(left + 4, 550, right - left, 22), UiText("상단 행성: 바로 이동   스킬: 강화   휠: 확대   전체 지도: 자유 이동", "Top planets: jump   Skill: upgrade   Wheel: zoom   Overview: free pan"), small);
             if (GUI.enabled && !ModalUp && !planetCameraMoving && Time.unscaledTime - planetHoverAt >= .2f)
             {
@@ -640,20 +661,23 @@ namespace SalvageRun.Orbit
             if (planetSmall == null) planetSmall = new GUIStyle(label) { fontSize = 13, wordWrap = true, richText = true };
             planetBody.normal.textColor = new Color(.88f, .92f, .97f);
             planetSmall.normal.textColor = new Color(.83f, .89f, .95f);
-            float w = 320, h = 116, column = (w - 40) / 2;
+            int descriptionLevel = i >= 0 && planetLayout.byStage.TryGetValue(planetHoverStage, out var descriptionStage) ? descriptionStage.level : 1;
+            string description = i >= 0 ? sim.SkillStageDescription(i, descriptionLevel) : "";
+            float w = 340, h = 116, column = (w - 40) / 2;
             if (!planetTipPlaced)
             {
                 if (i >= 0)
                 {
                     var titleStyle = new GUIStyle(planetBody) { fontSize = 18 };
                     planetTipTitleHeight = Mathf.Max(26, titleStyle.CalcHeight(new GUIContent(sim.NodeName(i)), w - 28));
-                    planetTipDescriptionHeight = Mathf.Max(20, planetBody.CalcHeight(new GUIContent(sim.NodeDesc(i)), w - 28));
+                    planetTipDescriptionHeight = Mathf.Max(20, planetBody.CalcHeight(new GUIContent(description), w - 28));
                     planetTipValueHeight = 20;
                     // Reserve against every level so repeat purchases never resize/reposition the tip.
                     for (int level = 0; level <= SweepSim.Nodes[i].max; level++)
                         planetTipValueHeight = Mathf.Max(planetTipValueHeight, planetSmall.CalcHeight(new GUIContent(Val(SweepSim.Nodes[i].id, level)), column));
                     h = 28 + planetTipTitleHeight + 24 + planetTipDescriptionHeight + 12 + 20 + planetTipValueHeight + 12 + 42 + (sim.ForkOf(i) >= 0 ? 36 : 0);
-                    h = Mathf.Min(h, planetArea.height - 8);
+                    planetPreviewHeight = PreviewKey(i) == null ? 0 : Mathf.Clamp(planetArea.height - 8 - h, 0, 158);
+                    h = Mathf.Min(h + planetPreviewHeight, planetArea.height - 8);
                 }
                 planetTipRect = TipSpot(target, w, h, planetArea, i); planetTipPlaced = true;
             }
@@ -667,8 +691,9 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(x, y, tw, titleHeight), "<color=#ffdf95>" + name + "</color>", new GUIStyle(planetBody) { fontSize = 18 }); y += titleHeight + 6;
             if (i < 0) { Lbl(new Rect(x, y, tw, 60), PlanetSummary(zone), planetBody); return; }
             if (stage != null) { Lbl(new Rect(x, y, tw, 24), "<color=#9baebe>" + PlanetKindName(stage) + "</color>", planetSmall); y += 24; }
-            Lbl(new Rect(x, y, tw, planetTipDescriptionHeight), sim.NodeDesc(i), planetBody); y += planetTipDescriptionHeight + 6;
+            Lbl(new Rect(x, y, tw, planetTipDescriptionHeight), description, planetBody); y += planetTipDescriptionHeight + 6;
             GUI.color = BpTile; GUI.DrawTexture(new Rect(x, y, tw, 1), white); GUI.color = Color.white; y += 6;
+            if (planetPreviewHeight > 20) { DrawSkillPreview(i, new Rect(x, y, tw, planetPreviewHeight - 6)); y += planetPreviewHeight; }
             int lv = stage == null ? sim.S.lv[i] : stage.from, next = stage == null ? sim.PurchaseLevel(i) : stage.level;
             bool acquired = sim.S.lv[i] >= next, available = stage == null || planetLayout.IsNext(sim, stage);
             Lbl(new Rect(x, y, column, 20), UiText("이 단계 전", "Before this stage"), planetSmall);

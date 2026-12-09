@@ -14,6 +14,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (Lv("n_seed") <= 0 || R == null || R.over) return;
             var r = R;
+            int existingStars = r.novas.Count;
             r.novaCd -= dt;
             if (r.novaCd <= 0)
             {
@@ -27,18 +28,27 @@ namespace SalvageRun.Orbit.Sim
                     foreach (var d in r.junk)
                     {
                         if (d.dead || d.fade < 0.35 || d.sig == GateSig) continue;
+                        if (i > 0)
+                        {
+                            var previous = r.novas[r.novas.Count - 1];
+                            double px = d.x - previous.x, py = d.y - previous.y;
+                            if (px * px + py * py < 180 * 180) continue;
+                        }
                         double dx = d.x - r.ax, dy = d.y - r.ay, dist = dx * dx + dy * dy;
                         if (dist < best) { best = dist; target = d; }
                     }
                     double x = target != null ? target.x : r.ax, y = target != null ? target.y : r.ay;
-                    if (count > 1) { x += (i - (count - 1) / 2.0) * 36; y += (i % 2 == 0 ? -12 : 12); }
+                    if (i > 0 && target == null)
+                    {
+                        var previous = r.novas[r.novas.Count - 1];
+                        x = previous.x + (previous.x < 480 ? 180 : -180); y = previous.y;
+                    }
                     var star = new NovaStar { lane = i, x = x, y = y, t = NovaLife, eatR = NovaEatR, radius = 8, vx = Lv("f_comet") > 0 ? 18 * Math.Cos(i * 2.4) : 0, vy = Lv("f_comet") > 0 ? 12 * Math.Sin(i * 2.4) : 0 };   // 임시값
                     r.novas.Add(star);
                     Emit(SwEv.Nova, x, y, star.radius, 0, null, NovaLife, star.eatR);
                 }
-                return;
             }
-            for (int i = r.novas.Count - 1; i >= 0; i--)
+            for (int i = existingStars - 1; i >= 0; i--)
             {
                 var star = r.novas[i]; star.t -= dt; star.x += star.vx * dt; star.y += star.vy * dt; if (Lv("z4_guide") > 0) { double dx = r.ax - star.x, dy = r.ay - star.y, len = Math.Sqrt(dx * dx + dy * dy), step = Math.Min(len, 25 * dt); if (len > 0) { star.x += dx / len * step; star.y += dy / len * step; } }   // 임시값
                 if (Lv("x_eclipse") > 0 && r.holding)

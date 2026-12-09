@@ -25,7 +25,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(0, 236, vw, 70), "<size=54><b><color=#f2c14e>" + Loc.T("최종화") + "</color></b></size>", center);
             Lbl(new Rect(0, 310, vw, 24), "<size=14><color=#8a90a0>" + Loc.T("마지막 관문 붕괴") + "</color></size>", center);
             GUI.color = Color.white;
-            if (t > 1.6f && t < 4.4f) Subtitle(Loc.T("윤 대리"), Loc.T("방송을 마치겠습니다."));
+            if (t > 1.6f && t < 4.4f) Subtitle(Loc.T("윤 대리"), Loc.T("첫 방송부터 함께해 주신 여러분, 여기서 방송을 마칩니다."));
             if (t > 4.6f || t > 0.8f && EndSkip()) EndGo(11);
         }
 
@@ -46,7 +46,10 @@ namespace SalvageRun.Orbit
                 Row(Loc.T("청소부 #") + h.company + "  <color=#8a90a0>· " + pl + Loc.T("에서 송출 중단") + "</color>", lh);
             }
             Row("<color=#f2c14e>" + Loc.T("청소부 #") + M.clone + "  · " + Loc.T("완주") + "</color>", lh);
-            y += 60;
+            y += 24;
+            Row(Loc.T("함께 본 시청자들"), 40);
+            Row(Loc.T("궤도덕후 · 토성까지 · 야간근무"), 34);
+            y += 36;
             Row("<size=22><color=#f2c14e>" + Loc.T("제작") + "</color></size>", 48);
             float prodY = y;
             bool cut = prodY < RefH * 0.55f;   // 화면 가운데쯤 오면 지워진다

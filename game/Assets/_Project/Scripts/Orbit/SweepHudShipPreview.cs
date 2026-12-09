@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit
             string[] details = {
                 UiText("조건 후보 · 연료가 바닥날 때까지 출동한 기록\n효과 후보 · 다음 청소부의 첫 출동에 예비 연료", "Candidate: complete a run with depleted fuel\nEffect idea: reserve fuel for the next clone's first run"),
                 UiText("조건 후보 · 한 출동에서 연쇄 기록 달성\n효과 후보 · 다음 청소부의 초반 회수 보너스", "Candidate: reach a chain milestone in one run\nEffect idea: an early salvage bonus for the next clone"),
-                UiText("조건 후보 · 관문에 누적 피해를 남긴 기록\n효과 후보 · 다음 도전에서 약점 정보 표시", "Candidate: record cumulative damage to a gate\nEffect idea: reveal weak-point information on the next attempt"),
+                UiText("조건 후보 · 관문에 누적 피해를 남긴 기록\n효과 후보 · 다음 도전에서 관문 공격 기록 표시", "Candidate: record cumulative damage to a gate\nEffect idea: show gate attack records on the next attempt"),
                 UiText("자동 조준·공격 제어 위치 후보\n해금 시점과 자동화 범위는 미정", "Proposed auto-aim / fire control location\nUnlock timing and automation scope are undecided")
             };
             var caption = new GUIStyle(center) { fontSize = 12, wordWrap = false };

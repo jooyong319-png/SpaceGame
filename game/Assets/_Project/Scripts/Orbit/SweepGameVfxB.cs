@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
         }
 
         // ── 🚀 미사일 꼬리 — sim 미사일마다 반복 그림 (원점 = 몸통 쪽 · 꼬리는 진행 반대로) · 따로 16개
-        const int MissileTrailCap = 16;
+        const int MissileTrailCap = 96;
         readonly List<SpriteRenderer> mTrailViews = new List<SpriteRenderer>();
         /// <summary>그렸으면 true — 둥근 빛 머리 · 연기 대신</summary>
         bool MissileTrails()
@@ -100,9 +100,9 @@ namespace SalvageRun.Orbit
                 case 0: PlayVfx(VAwkOn, tip, 96f * TK, 125, ang * Mathf.Rad2Deg - 90f, 3); TestAwkOnAt = Time.time; shake = Mathf.Max(shake, 0.055f); OrbitSfx.Play("unit", 0.7f); return;
                 case SweepSim.HarpoonShip: HarpLockFx(at, (int)e.v); break;   // 🏹 11-28 꺾쇠 조준 (작살은 HarpoonFx 가 굵은 금색으로 · 하늘 화살 그림 삭제)
                 case 102: ElectricAreaFx(at,(float)e.v/PxPerUnit,emphasis); break;
-                case SweepSim.MissileShip: PlayVfx(VAwkMissile, tip, 128f * TK * 1.5f, 153, ang * Mathf.Rad2Deg - 90f, 3); break;   // 포구
-                case 105: PlayVfx(VFrostHit, at, Mathf.Min(big((float)e.v) * 0.8f, 1.4f * OrthoBase), 118, 0, 3, new Color(.65f, .95f, 1f, emphasis)); break;   // 11-27 판독 — 20% 줄이고 화면 높이 70% 까지
-                case 106: PlayVfx(VClusSplit, at, big((float)e.v) * emphasis, 118, 0, 3, new Color(1f, .75f, .4f, .8f)); break;
+                case SweepSim.MissileShip: MissileAwakeMuzzle(tip,ang); break;   // 포구
+                case 105: FrostAwakeFx(at, (float)e.v / PxPerUnit, emphasis); break;   // 11-27 판독 — 20% 줄이고 화면 높이 70% 까지
+                case 106: ClusterPixelFx(at,(float)e.v/PxPerUnit); break;
             }
             TestAwkAt = Time.time;
         }

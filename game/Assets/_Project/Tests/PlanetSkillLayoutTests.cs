@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using SalvageRun.Orbit;
@@ -8,6 +8,16 @@ namespace SalvageRun.Tests
 {
     public class PlanetSkillLayoutTests
     {
+        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        public void RuntimeUsesPrecomputedLayoutAndReusesIt(int ship)
+        {
+            var sim = new SweepSim(new SweepState { main = ship }, new SweepMeta(), 3);
+            var map = PlanetSkillLayout.ForShip(sim);
+            Assert.That(map.LoadedFromBake, Is.True, "Runtime must not optimize the graph on first entry");
+            Assert.That(PlanetSkillLayout.ForShip(sim), Is.SameAs(map));
+            foreach(var n in map.stages)
+                Assert.That(map.RouteStage(n, map.byStat[n.stat].previous).Length, Is.GreaterThan(0));
+        }
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
         public void FocusedTreeCannotBeDraggedOrZoomedBehindChatRail(int ship)
         {
@@ -183,7 +193,7 @@ namespace SalvageRun.Tests
             var sim = new SweepSim(new SweepState { main = ship }, new SweepMeta(), 3);
             int stat = System.Array.FindIndex(SweepSim.Nodes, n => n.id == "c_pow");
             double original = sim.DmgMul;
-            var expected = new[] { 1.0, 1.3, 1.6, 2.0 };
+            var expected = new[] { 1.0, 1.5, 2.0, 2.6 };
             for (int level = 0; level <= 3; level++)
             {
                 sim.S.lv[stat] = level;

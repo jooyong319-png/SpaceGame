@@ -18,14 +18,32 @@ namespace SalvageRun.Orbit.Sim
             string Range(double value) => ReadoutText("범위 ", "Range ") + value.ToString("0.#");
             switch (id)
             {
+                case "fm_a": return ReadoutText("추가 미사일 ", "Extra missiles ") + l;
+                case "fm_b": return ReadoutText("미사일 피해 ", "Missile damage ") + Times(1 + .15*l) + "\n" + ReadoutText("관문 피해 ", "Gate damage ") + Times((1+.15*l)*(1+.3*l));
+                case "fm_c": return l == 0 ? ReadoutText("추가 폭발 없음", "No extra blast") : ReadoutText("추가 폭발: 0.25초 후", "Extra blast after 0.25 s") + "\n" + Range(16+6*l);
+                case "fh_a": return ReadoutText("피해 감소 없는 튕김 ", "Bounces without damage loss ") + l + ReadoutText("회", "");
+                case "fh_b": return ReadoutText("튕길 때 피해 감소 ", "Damage lost per bounce ") + Percent((1-HarpoonDecay)*100*(1-.25*l));
+                case "fh_c": return ReadoutText("남은 표적 추가 공격 ", "Extra hits on surviving targets ") + l + ReadoutText("회", "");
+                case "w_rail_a": return l == 0 ? ReadoutText("관통 1회", "One piercing pass") : ReadoutText("관통 후 돌아오며 추가 타격", "Return along the shot for another hit");
+                case "w_laser_a": return l == 0 ? ReadoutText("기본 레이저", "Normal laser") : ReadoutText("폭 ×1.5 · 장갑 관통", "Width ×1.5 · pierces armor");
+                case "w_mine_a": return l == 0 ? ReadoutText("기뢰 폭발만", "Mine explosions only") : ReadoutText("기뢰 2개씩 설치 · 전선 공격", "Paired mines with damaging wires");
+                case "w_orb_a": return l == 0 ? ReadoutText("추가 폭발 없음", "No extra blasts") : ReadoutText("0.5초마다 확장 폭발 3회", "3 expanding blasts, 0.5 s apart");
+                case "w_frz_a": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 강화 냉동", "Charged gauge: empowered frost") + "\n" + ReadoutText("범위 ×2.5", "Radius ×2.5");
+                case "w_clus_a": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 분열탄 4발", "Charged gauge: 4 cluster shells");
+                case "fm_x": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 강화 사격 3회", "Charged gauge: 3 empowered volleys");
+                case "fh_x": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 6곳 공격", "Charged gauge: strike 6 targets");
                 case "c_pow": return ReadoutText("피해 ", "Damage ") + Times(PowerUpgradeAt(l));
                 case "c_rad":
                     if (Ship == MissileShip) return Range(140 + 10 * e);
                     if (Ship == HarpoonShip) return ReadoutText("튕김 +", "Bounces +") + (int)(HarpoonPerLv * e);
                     return l == 0 ? ReadoutText("한 대상", "Single target") : Range(20 + 5 * e);
-                case "c_fuel": case "d_fix":
-                    double capacity = Math.Max(10, PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] * (1 + .05 * l) * (1 + .05 * Lv(id == "c_fuel" ? "d_fix" : "c_fuel")) + Part("fuel"));
+                case "moon_laser_power": return ReadoutText("레이저 피해 ", "Laser damage ") + Times(1 + .5 * l);
+                case "moon_laser_width": return ReadoutText("레이저 폭 ", "Laser width ") + Times(1 + .4 * l);
+                case "c_fuel": return ReadoutText("출동 연료 +", "Sortie fuel +") + Seconds(2 * l);
+                case "d_fix":
+                    double capacity = Math.Max(10, (PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] + 2 * Lv("c_fuel")) * (1 + .05 * l) + Part("fuel"));
                     return ReadoutText("연료 용량 ", "Fuel capacity ") + capacity.ToString("0.#") + " (+" + Percent(5 * l) + ")";
+                case "n_twin": return l == 0 ? ReadoutText("별 1개", "One star") : ReadoutText("서로 다른 위치에 별 2개", "Two stars at separate locations");
                 case "n_seed": return l == 0 ? ReadoutText("별 생성 없음", "No stars") : ReadoutText("첫 별 12초 후 · 이후 ", "First star after 12 s; then every ") + Seconds(NovaCd);
                 case "c_crit": return ReadoutText("치명 확률 ", "Critical chance ") + Percent(new[] { 0, 12, 24, 40 }[l]);
                 case "c_double": return ReadoutText("추가 발사 ", "Extra shot ") + Percent(10 * e);
@@ -35,7 +53,7 @@ namespace SalvageRun.Orbit.Sim
                 case "d_reach": return Range(80 + 15 * e);
                 case "d_mag": return ReadoutText("수거 값 ", "Drone salvage ") + Times(new[] { 1.0, 1.5, 2, 3 }[l]);
                 case "d_sig": return l == 0 ? ReadoutText("집결 없음", "No rally") : Seconds(3 + 2 * l);
-                case "d_grade": return ReadoutText("드론 피해 ", "Drone damage ") + Times(1 + l);
+                case "d_grade": return ReadoutText("드론 피해 ", "Drone damage ") + Times(1 + l) + "\n" + (l == 0 ? ReadoutText("약한 작은 잔해", "Weak small debris") : l == 1 ? ReadoutText("장갑·단단한 작은 잔해", "Armored/tough small debris") : ReadoutText("대형 잔해도 공격", "Also attacks large wrecks"));
                 case "b_n": return ReadoutText("적중 시 ", "On hit ") + Percent(2 * l) + (l > 0 ? "\n" + ReadoutText("첫 발동: 8초 후 유효 적중 시", "First proc: eligible hit after 8 s") : "");
                 case "c_find": return ReadoutText("보급선 ", "Supply pods: ") + l;
                 case "b_pr": return Range(260 + 30 * e);
@@ -67,7 +85,7 @@ namespace SalvageRun.Orbit.Sim
             if (upgrade > 0)
             {
                 string chance = ReadoutText("발동 ", "Proc ") + Percent(100 * ProcK * ProcBase[upgrade] * (l >= 1 ? 1.5 : 1) * (l >= 3 ? 2 : 1));
-                string effect = id == "w_laser_u" ? ReadoutText("반경 ", "Radius ") + Times((l >= 1 ? 1.4 : 1) * (1 + .2 * l))
+                string effect = id == "w_laser_u" ? ReadoutText("레이저 폭 ", "Laser width ") + Times((l >= 1 ? 1.4 : 1) * (1 + .2 * l))
                     : id == "w_vac_u" ? ReadoutText("흡수 값 ", "Salvage ") + Times((l >= 2 ? 1.6 : 1.3) + .2 * l)
                     : id == "w_mine_u" ? ReadoutText("설치 한도 ", "Mine limit ") + (3 + (l >= 1 ? 2 : 0) + l)
                     : id == "w_chain_u" ? ReadoutText("번개 대상 +", "Zap targets +") + l

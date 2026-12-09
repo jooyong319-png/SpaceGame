@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
@@ -65,8 +65,9 @@ namespace SalvageRun.Orbit.Sim
                 if (Lv("z5_weak") > 0 && r.t < r.shellUntil) dmg = Math.Max(1, RoundP(dmg * 1.25));   // 임시값
                 if (Lv("z7_mark") > 0 && src == 0 && dmgCat <= 0 && spread)
                 {
-                    if (r.t < d.markUntil && !(Frontier >= 5 && Frontier <= 7 && (WeakHit(d, px, py) || Frontier == 5 && r.t < r.shellUntil)) && (px - (d.x + d.markX)) * (px - (d.x + d.markX)) + (py - (d.y + d.markY)) * (py - (d.y + d.markY)) <= JR(d) * JR(d) * 0.0625) dmg *= 2;   // 임시값
-                    d.markX = px - d.x; d.markY = py - d.y; d.markUntil = r.t + 3; Emit(SwEv.P5Mark, px, py);   // 임시값
+                    bool markedHit = r.t < d.markUntil && (px - (d.x + d.markX)) * (px - (d.x + d.markX)) + (py - (d.y + d.markY)) * (py - (d.y + d.markY)) <= JR(d) * JR(d) * 0.0625;
+                    if (markedHit) dmg *= 2;
+                    d.markX = px - d.x; d.markY = py - d.y; d.markUntil = r.t + 3; Emit(SwEv.TargetMark, px, py, 0, markedHit ? 1 : 0);
                 }
             }
             if (Lv("z5_edge") > 0 && P5Edge(d)) { dmg = Math.Max(1, RoundP(dmg * 1.5)); Emit(SwEv.P5Edge, d.x - 12, d.y, 0, 0, null, d.x + 12, d.y); }   // 임시값   // 임시값
@@ -80,7 +81,7 @@ namespace SalvageRun.Orbit.Sim
             var seen = new HashSet<Junk> { d };
             if (Lv("z4_link") > 0 && (d.att == Att.Cable || d.k == Tank))
             {
-                foreach (var q in new[] { d.link1, d.link2 }) if (q != null && !q.dead && seen.Add(q)) { Emit(SwEv.Beam, d.x, d.y, 0, 0, null, q.x, q.y); Hit(q, Math.Max(1, RoundP(raw * (d.att == Att.Cable ? 1 : 0.5))), src, false); }   // 임시값
+                foreach (var q in new[] { d.link1, d.link2 }) if (q != null && !q.dead && seen.Add(q)) { Emit(SwEv.LinkedPulse, d.x, d.y, 0, 0, null, q.x, q.y); Hit(q, Math.Max(1, RoundP(raw * (d.att == Att.Cable ? 1 : 0.5))), src, false); }   // 임시값
             }
             R.p5LinkBusy = false;
         }
@@ -94,7 +95,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("z5_cable") > 0 && d.att == Att.Cable && d.grp > 0 && !r.p5LinkBusy)
             {
                 r.p5LinkBusy = true; int count = 0;
-                for (int i = 0, total = r.junk.Count; i < total && count < 12; i++) { var q = r.junk[i]; if (q.dead || q.att != Att.Cable || q.grp != d.grp || q == d) continue; count++; Emit(SwEv.Beam, d.x, d.y, 0, 0, null, q.x, q.y); Hit(q, Math.Max(1, RoundP(Pow * 0.5)), 2, false); }   // 임시값
+                for (int i = 0, total = r.junk.Count; i < total && count < 12; i++) { var q = r.junk[i]; if (q.dead || q.att != Att.Cable || q.grp != d.grp || q == d) continue; count++; Emit(SwEv.LinkedPulse, d.x, d.y, 0, 1, null, q.x, q.y); Hit(q, Math.Max(1, RoundP(Pow * 0.5)), 2, false); }   // 임시값
                 r.p5LinkBusy = false;
             }
             if (Lv("z6_ice") > 0 && d.att == Att.Ice) P5IceBreak(d, Math.Max(1, (int)Math.Round(Pow)));
@@ -136,8 +137,8 @@ namespace SalvageRun.Orbit.Sim
                 var line = r.p5Lines[i]; if (r.t >= line.until) { r.p5Lines.RemoveAt(i); continue; }
                 if (r.t < line.next) continue;
                 line.next = r.t + 0.2;
-                if (line.grid) { Emit(SwEv.Beam, line.x, line.y, 0, 0, null, line.x2, line.y); Emit(SwEv.Beam, line.x2, line.y, 0, 0, null, line.x2, line.y2); Emit(SwEv.Beam, line.x2, line.y2, 0, 0, null, line.x, line.y2); Emit(SwEv.Beam, line.x, line.y2, 0, 0, null, line.x, line.y); }
-                else Emit(SwEv.Beam, line.x, line.y, 0, 0, null, line.x2, line.y2);   // 임시값
+                // Grid cells are drawn from their live simulation state for their exact lifetime.
+                if (!line.grid) Emit(SwEv.Beam, line.x, line.y, 0, 0, null, line.x2, line.y2);
                 for (int j = 0, count = r.junk.Count; j < count; j++)
                 {
                     var d = r.junk[j]; if (d.dead || d.sig == GateSig || line.hit.Contains(d) || (line.grid ? d.x < line.x || d.x > line.x2 || d.y < line.y || d.y > line.y2 : SegmentDistance2(d.x, d.y, line.x, line.y, line.x2, line.y2) > 49)) continue;   // 임시값

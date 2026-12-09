@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -11,32 +11,25 @@ namespace SalvageRun.Orbit
     /// </summary>
     public partial class SweepHud
     {
-        // ───────────────────────────────── 좌우로 밀리는 세 방
-        int slideFrom = -1; float slideAt = -9;
-        const float SlideLen = 0.45f;
-        static readonly int[] Rooms = { 3, 2 };
-        float RoomX(int f) => f == 3 ? -1 : 0;
-        float ViewX
-        {
-            get
-            {
-                float k = slideFrom < 0 ? 1 : Mathf.Clamp01((Time.unscaledTime - slideAt) / SlideLen);
-                if (k >= 1 || reduceMotion) return RoomX(flow);
-                k = k * k * (3 - 2 * k);
-                return Mathf.Lerp(RoomX(slideFrom), RoomX(flow), k);
-            }
-        }
-        /// <summary>조종실이 화면에서 밀려난 만큼 (기준 px) — 카메라도 같이 밀어 창밖 행성이 따라간다</summary>
-        public float CockpitDx => CockpitView ? -ViewX * vw : 0;
+        // The skill panel stays anchored to the cockpit camera.
+        public float CockpitDx => 0;
 
         public void GoFlow(int to)
         {
             if (to == 5) to = 3; // Legacy links/save state return to the skill map.
             lobby = false;
-            if (to == flow) return;
+            if (to == 3 && flow == 3 && skillPanelClosing) { skillPanelClosing = false; skillPanelAt = Time.unscaledTime; return; }
+            if (to == flow || skillPanelClosing) return;
+            if (flow == 3 && to == 2)
+            {
+                SavePlanetView(); planetHover = planetHoverStage = planetHoverZone = -1; planetTipPlaced = false;
+                skillPanelClosing = true; skillPanelAt = Time.unscaledTime;
+                OrbitSfx.Play("tick", .4f); SkillPanelTick(); return;
+            }
+            if (to == 3) { skillPanelAt = Time.unscaledTime; skillPanelClosing = false; }
             if (flow == 1 && (to == 2 || to == 5) && !reduceMotion) zoomOutT = ZoomLen;   // 🪟 11-10 결산 → 조종실 · 가게 — 창에서 물러나며
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
-            slideFrom = strip ? flow : -1; slideAt = Time.unscaledTime; flow = to;
+            flow = to;
             if (strip) OrbitSfx.Play("tick", 0.5f, 0.3f, 0.02f);
         }
 
@@ -47,35 +40,45 @@ namespace SalvageRun.Orbit
             if (kb.rightArrowKey.wasPressedThisFrame && flow == 3) GoFlow(2);
         }
 
+        float skillPanelAt = -10;
+        bool skillPanelClosing;
+        const float SkillPanelDuration = .18f;
+        float SkillPanelProgress => reduceMotion ? (skillPanelClosing ? 0 : 1) : Mathf.Clamp01((Time.unscaledTime - skillPanelAt) / SkillPanelDuration);
+        void SkillPanelTick()
+        {
+            if (skillPanelClosing && (reduceMotion || SkillPanelProgress >= 1))
+            { skillPanelClosing = false; flow = 2; }
+        }
         void Strip()
         {
-            if (flow == 5) { flow = 3; slideFrom = -1; }
-            var m0 = GUI.matrix; float v = ViewX;
-            foreach (int f in Rooms)
+            if (flow == 5) { flow = 3; skillPanelAt = Time.unscaledTime; }
+            bool panel = flow == 3;
+            var ev = Event.current; var type = ev.type;
+            bool enabled = GUI.enabled;
+            if (panel)
             {
-                float d = RoomX(f) - v;
-                if (Mathf.Abs(d) >= 0.999f) continue;
-                GUI.matrix = m0 * Matrix4x4.Translate(new Vector3(d * vw, 0, 0));
-                var zm = GUI.matrix; bool zo = f == flow && ZoomOutBegin(out zm);
-                if (f == 2) Cockpit();
-                else if (f == 3)
-                {
-                    GUI.color = new Color(0.02f, 0.027f, 0.04f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-                    bool fr = RoomFrameBegin(); Bay(); if (fr) RoomFrameEnd(BpBg);   // 🖥 10-07 모니터 테 안으로
-                    // 큰 「조종실로」 버튼 뺌 — 옆 탭 하나로 (09-24 25번)
-                    if (!OpeningOn && NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
-                }
-                else if (f == 5)
-                {
-                    if (!sim.ShopOpen) continue;
-                    ShopRoom(); GUI.enabled = zoomOutT <= 0;   // 🪟 줌 아웃 중엔 계속 막음                              // 🛒 구입 확인 창이 막아 둔 것을 풀어 준다
-                    // 가게 안내 줄은 뺐다 — 카드 머리를 덮었고, 고 영감 대화(dlg:shop)가 같은 말을 한다 (09-26)
-                    if (NavTab(false, Loc.T("정비고"), "", SweepGame.Amber)) GoFlow(3);
-                    if (NavTab(true, Loc.T("조종실로"), "", SweepGame.Amber)) GoFlow(2);
-                }
-                if (zo) ZoomOutEnd(zm);
+                GUI.enabled = false;
+                if (ev.isMouse || ev.isKey || type == EventType.ScrollWheel) ev.type = EventType.Ignore;
             }
-            GUI.matrix = m0;
+            var zoomMatrix = GUI.matrix;
+            bool zooming = !panel && ZoomOutBegin(out zoomMatrix);
+            Cockpit();
+            if (zooming) ZoomOutEnd(zoomMatrix);
+            GUI.enabled = enabled;
+            if (panel && ev.type == EventType.Ignore) ev.type = type;
+            if (!panel) return;
+            float progress = SkillPanelProgress;
+            float shown = skillPanelClosing ? 1 - progress : progress;
+            shown = shown * shown * (3 - 2 * shown);
+            GUI.color = new Color(0, .012f, .025f, .55f * shown);
+            GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
+            var matrix = GUI.matrix;
+            GUI.matrix = matrix * Matrix4x4.Translate(new Vector3(0, Mathf.Round(16 * (1 - shown)), 0));
+            GUI.enabled = enabled && !skillPanelClosing && progress >= 1;
+            Bay();
+            Frame(new Rect(ox + 8, 7, MonRight - ox - 8, 568), new Color(.26f,.42f,.49f), 1);
+            GUI.matrix = matrix;
+            GUI.enabled = enabled;
         }
 
         // 🖥 10-07 정비고 = 모니터 화면 — 남색 강철 테(PixelLab) 바깥 8칸을 원래 크기로, 원래 여백(8) 자리에. 테 밖은 방 바탕색으로 가린다

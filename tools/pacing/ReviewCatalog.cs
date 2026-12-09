@@ -14,14 +14,14 @@ static partial class Program
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         using var output = new StreamWriter(path, false, new UTF8Encoding(false)) { AutoFlush = true };
         output.WriteLine("mode\tseed\trun\tzone\tseconds\tearned\taffordable\tpurchases\tcash_left\towned_pct\tdead\tnew_zone\tgate_damage\twon");
-        foreach (string mode in new[] { "tap", "hold", "tap-priority", "hold-priority" }) foreach (int seed in new[] { 3, 7, 11 })
+        foreach (string mode in (Environment.GetEnvironmentVariable("REVIEW_MODES") ?? "tap,hold,tap-priority,hold-priority").Split(',')) foreach (int seed in (Environment.GetEnvironmentVariable("REVIEW_SEEDS") ?? "3,7,11").Split(',').Select(int.Parse))
         {
             var sim = new SweepSim(null, null, seed); sim.PickMain(0); var rng = new Random(seed * 31 + 1);
             for (int run = 0; run < stopRuns && sim.Frontier < stopZone && !sim.S.dead && !sim.M.won; run++)
             {
                 int zone = sim.Frontier; sim.StartRun(); var flight = sim.R; sim.ManualFire = true;
                 double x = 480, y = 300, tx = x, ty = y, retarget = 0, pressAt = 0;
-                int ticks = 0;
+                int ticks = 0; var pilot = new SweepAutoAim();
                 while (!sim.R.over && ++ticks < 16000)
                 {
                     bool tapping = mode.StartsWith("tap") && !sim.AutoUnlocked;
@@ -31,7 +31,8 @@ static partial class Program
                     if (sim.GateUp && sim.GateJunk != null) sim.WeakPoint(out tx, out ty);
                     else if (retarget <= 0) { Densest(sim, rng, ref tx, ref ty); retarget = .5; }
                     double distance = Math.Sqrt((tx - x) * (tx - x) + (ty - y) * (ty - y));
-                    double step = distance <= .001 ? 1 : Math.Min(1, 380 * Dt / distance); x += (tx - x) * step; y += (ty - y) * step;
+                    double step = distance <= .001 ? 1 : Math.Min(1, 380 * Dt / distance); if(!sim.AutoUnlocked) { x += (tx - x) * step; y += (ty - y) * step; }
+                    if(sim.AutoUnlocked) { sim.FireHeld=pilot.Tick(sim,Dt,ref x,ref y); sim.VolleyManual=false; }
                     sim.Tick(Dt, x, y, true, false); sim.Events.Clear();
                 }
                 int affordable = Enumerable.Range(0, SweepSim.NodeCount).Count(i => sim.State(i) == NodeSt.Can && !SweepSim.Nodes[i].id.StartsWith("p_"));

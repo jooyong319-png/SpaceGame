@@ -352,8 +352,10 @@ namespace SalvageRun.Orbit.Sim
             N("z10_market", "eco", Loc.T("계면 시세"), Loc.T("버는 돈 +15% · +30% · +50%"), new[] { "z10_output" }, 1, 1000, 1.6, 3, 0, 0),   // 임시값
             N("z11_output", "claw", Loc.T("성간 출력"), Loc.T("모든 무기 피해 +50% · +100% · +200%"), new string[0], 1, 1000, 1.6, 3, 0, 0),   // 임시값
             N("z11_market", "eco", Loc.T("성간 시세"), Loc.T("버는 돈 +15% · +30% · +50%"), new[] { "z11_output" }, 1, 1000, 1.6, 3, 0, 0),   // 임시값
+            N("moon_laser_power", "arm", Loc.T("레이저 위력"), Loc.T("레이저 피해 +50%"), new[] { "w_laser" }, 1, 1, 1, 1, 0, 0),
+            N("moon_laser_width", "arm", Loc.T("넓은 레이저"), Loc.T("레이저 폭 +40%"), new[] { "w_laser" }, 1, 1, 1, 1, 0, 0),
         };
-        public const int NodeCount = 283;   // 임시값
+        public const int NodeCount = 285;   // 임시값
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         static readonly HashSet<string> FormerKeyNodes = new HashSet<string> { "o_mega", "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_rail_a", "w_orb_a", "w_laser_b", "w_chain_b", "w_vac_b", "w_mine_b", "w_frz_b", "w_clus_b", "w_rail_b", "w_orb_b", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_route_claw", "n_twin" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("전격 구체"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격") };
@@ -688,7 +690,7 @@ namespace SalvageRun.Orbit.Sim
             { "c_spd", new[] { Loc.T("미사일 증폭"), Loc.T("미사일 화력 +8% (단계마다)") } },
         };
         System.Collections.Generic.Dictionary<string, string[]> ShipNode => Ship == HarpoonShip ? HarpoonNode : Ship == MissileShip ? MissileNode : null;
-        public string NodeName(int i) => ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name;
+        public string NodeName(int i) => ReviewedName(Nodes[i].id) ?? (ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[0] : Nodes[i].name).TrimStart('✨', '◆', '★', ' ');
         public string NodeDesc(int i) => ReviewedDescription(Nodes[i].id) ?? (ShipNode != null && ShipNode.TryGetValue(Nodes[i].id, out var a) ? a[1] : Nodes[i].desc);
         public double ShipGateK => Ship == HarpoonShip ? 2.2 : Ship == MissileShip ? 0.4 : 1;   // 임시값   // 미사일은 날아가는 사이 흩어져 관문엔 덜 박힌다 · 전격 한 발 ≈ 빔 × 2 (번개 여럿 + 펑) · 미사일 한 발 = 빔 × MissileK         // 🛰 관문 체력은 배 무기가 한 방에 주는 만큼으로
 
