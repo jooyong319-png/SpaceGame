@@ -1,28 +1,168 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 👾 11-10 관문 HP 바 (사장님 「실드가 부숴지면 위에 HP 바 · ×100 처럼 피가 파파파박」 · GPT 레시피 · 시안 content/bosshp_mock.html 컨펌)
-    //    줄 하나 = 주포 세 방 (SweepSim.GateLines · 관문이 뜰 때 정함 · 11-10 사장님 「한 대에 한 줄씩 닳는다 · 던파처럼」). 맞을 때마다 색 바가 줄고 흰 잔상이 0.12초 뒤 따라온다 · 줄이 넘어가면 ×N 즉시 · 바만 2px 흔들림 · 흰 선 · 파편.
     public partial class SweepHud
     {
-        static readonly Color[] BossCols = { new Color(1f, 0.48f, 0.27f), new Color(1f, 0.76f, 0.29f), new Color(0.88f, 0.32f, 0.42f) };   // 밝기가 비슷한 세 색 순환
-        double bossShown = -1, bossRealPrev = -1;
-        float gateTagA = 1;
-        Junk bossGate; int bossLines; string bossNm;
-        readonly List<Vector2> bossHist = new List<Vector2>();
-        /// <summary>🎯 11-10 탄이 닿을 때 줄게 — 지난 값들 중 「탄 나는 시간」 전 것을 보인다 (GPT · 막타 때 바가 먼저 비던 것)</summary>
-        double LateVal(List<Vector2> h, double raw)
+        // The impact delay belongs to the shot. Read shield and hull from the same frame.
+        struct GaugeSample
         {
-            float now = Time.time, d = game.LateDelay;
-            if (Event.current.type == EventType.Repaint) { h.Add(new Vector2(now, (float)raw)); while (h.Count > 2 && h[1].x <= now - 0.4f) h.RemoveAt(0); }
-            if (d <= 0 || h.Count == 0) return raw;
-            for (int i = h.Count - 1; i >= 0; i--) if (h[i].x <= now - d) return h[i].y;
-            return h[0].y;
+            public float at;
+            public int hp;
+            public double shield, capacity;
         }
+        readonly Queue<GaugeSample> bossHistory = new Queue<GaugeSample>(32);
+        GaugeSample BossReading(Junk gate, bool dying)
+        {
+            float delay = game.LateDelay;
+            var sample = new GaugeSample {
+                at = Time.time, hp = dying ? 0 : gate.hp,
+                shield = dying ? 0 : sim.Boss.shield, capacity = sim.Boss.shieldMax
+            };
+            if (delay <= 0) { bossHistory.Clear(); return sample; }
+            if (bossHistory.Count == 0) delayedBoss = sample;
+            else if (Time.deltaTime <= 0) return delayedBoss;
+            bossHistory.Enqueue(sample);
+            while (bossHistory.Count > 0 && bossHistory.Peek().at <= sample.at - delay)
+                delayedBoss = bossHistory.Dequeue();
+            return delayedBoss;
+        }
+
+        float gateTagA = 1;
+        Junk bossGate;
+        SweepRun gaugeRun;
+        int bossLines;
+        string bossNm;
+        GaugeSample delayedBoss;
+        float bossSndT;
+        int bossBreaks;
+        readonly BossMeter bossMeter = new BossMeter();
+
+        void ResetBossBar()
+        {
+            bossGate = null;
+            gaugeRun = null;
+            bossHistory.Clear();
+            bossBreaks = 0;
+            bossSndT = -1;
+            bossMeter.Clear();
+        }
+
+        // One active row and a notched overview of the hull. The silver shield
+        // takes over the wide row, never the hull count or the notch history.
+        public sealed class BossMeter
+        {
+            public int rows, total, lostThrough;
+            public float fill, trail, entry, hit, pop, broken, restored, shieldIn, milestone;
+            public int RowsPerNotch => total <= 24 ? 1 : total < 100 ? 5 : 10*((total+199)/200);
+            public int Notches => (total + RowsPerNotch - 1) / RowsPerNotch;
+            public bool MilestoneNow { get; private set; }
+            public bool shielded;
+            float hold;
+            public void Clear()
+            {
+                rows = total = lostThrough = 0;
+                fill = trail = entry = hit = pop = broken = restored = shieldIn = milestone = hold = 0;
+                MilestoneNow = false;
+                shielded = false;
+            }
+
+            public int Step(int hp, int maximum, int lines, double shield, double capacity, float dt, bool still)
+            {
+                dt = Mathf.Clamp(dt, 0, .1f);
+                bool first = total == 0;
+                total = Mathf.Max(1, lines);
+                maximum = Mathf.Max(1, maximum);
+                // Integer row boundaries avoid a full extra row at exact multiples.
+                long scaled = (long)Mathf.Clamp(hp, 0, maximum) * total;
+                int count = SweepSim.RemainingGateLines(hp,maximum,total);
+                bool covered = shield > 0;
+                float fraction = covered ? Mathf.Clamp01((float)(shield / Math.Max(1, capacity))) :
+                    count == 0 ? 0 : (float)(scaled - (count-1L)*maximum) / maximum;
+                int lost = first ? 0 : Mathf.Max(0, rows-count);
+                MilestoneNow = lost > 0 && count > 0 && (count == 1 || (rows-1)/10 != (count-1)/10);
+                milestone = MilestoneNow ? 1 : Mathf.Max(0, milestone-dt/.42f);
+                bool refill = !first && !covered && !shielded && (count > rows || count == rows && fraction > fill);
+                bool change = first || covered != shielded;
+                entry = still ? 1 : Mathf.MoveTowards(entry, 1, dt/.24f);
+                hit = Mathf.Max(0, hit-dt/.16f);
+                pop = Mathf.Max(0, pop-dt/.32f);
+                broken = Mathf.Max(0, broken-dt/.32f);
+                restored = Mathf.Max(0, restored-dt/.46f);
+                shieldIn = Mathf.Max(0, shieldIn-dt/.28f);
+                if (change || refill)
+                {
+                    trail = fraction; hit = hold = 0;
+                    if (refill) { restored = 1; pop = milestone = 0; }
+                    if (covered && change) { shieldIn = 1; restored = broken = 0; }
+                    if (!covered && shielded) { broken = 1; shieldIn = 0; }
+                }
+                else if (lost > 0 || fraction < fill)
+                {
+                    // A sustained beam must not pin a damage trail at full width.
+                    if (lost > 0) { trail = 1; hold = .07f; }
+                    else if (trail <= fill + .001f) hold = .09f;
+                    hit = 1; restored = 0;
+                }
+                if (lost > 0)
+                {
+                    lostThrough = pop > .4f ? Mathf.Max(lostThrough,rows) : rows;
+                    pop = 1;
+                }
+                if (hold > 0) hold -= dt;
+                else trail = Mathf.MoveTowards(trail, fraction, dt * 3.4f);
+                if (still) trail = fraction;
+                rows = count; fill = fraction; shielded = covered;
+                return lost;
+            }
+        }
+
+        // Leave the chain meter and the Auto button their entire hit areas at 16:9.
+        Rect BossMeterRect()
+        {
+            float right = sim.AutoUnlocked ? FlightAutoRect.x-8 : vw-350;
+            float width = Mathf.Min(420, right-350);
+            return new Rect(Mathf.Round(Mathf.Min(vw*.5f-width*.5f,right-width)),6,Mathf.Floor(width),44);
+        }
+
+        void BossBar()
+        {
+            var gate = sim.GateJunk;
+            bool dying = gate == null && bossGate != null && game.LateGateDie;
+            if (dying) gate = bossGate;
+            if (gate == null || !dying && !sim.GateUp)
+            {
+                if (bossGate != null) ResetBossBar();
+                return;
+            }
+            if (gate != bossGate || gaugeRun != sim.R)
+            {
+                ResetBossBar();
+                bossGate = gate; gaugeRun = sim.R;
+                bossLines = SweepSim.RowsForHealth(gate.max); bossNm = sim.GateName;
+            }
+            var sample = BossReading(gate,dying);
+            var m = bossMeter;
+            int lost = m.Step(sample.hp,gate.max,bossLines,sample.shield,sample.capacity,UiDt,reduceMotion);
+            if (lost > 0)
+            {
+                bossBreaks += lost;
+                if (Time.unscaledTime - bossSndT > .125f)
+                {
+                    bossSndT = Time.unscaledTime;
+                    OrbitSfx.PlayPitch("break", .45f, 1f+.12f*(bossBreaks%5));
+                }
+                if (m.MilestoneNow)
+                    OrbitSfx.Play("blast", .55f);
+            }
+            var panel = BossMeterRect();
+            DrawBossMeter(panel,sample,dying);
+            if (!dying && !BossPressure()) WreckTag(panel);
+        }
+
         /// <summary>🛰 관문 이름표 — 조준점이 24px 안이면 0.22, 70px 밖이면 1 (0.15초쯤 걸려 바뀜)</summary>
         float GateTagAlpha(Rect gr)
         {
@@ -32,73 +172,150 @@ namespace SalvageRun.Orbit
             if (Event.current.type == EventType.Repaint) gateTagA = Mathf.MoveTowards(gateTagA, Mathf.Lerp(0.22f, 1f, Mathf.InverseLerp(24, 70, dd)), Time.unscaledDeltaTime * 6);
             return gateTagA;
         }
-        float bossLag = 1, bossLagHold, bossShake, bossFlash, bossPop, bossIn, bossSndT; int bossSeen = -1, bossBreaks;
-        struct BossShard { public Vector2 p, v; public float t; }
-        readonly List<BossShard> bossShards = new List<BossShard>();
 
-        /// <summary>👾 위 가운데 큰 HP 바 — 관문이 풀려 있을 때만 (방어막 동안은 관문 위 작은 이름표 그대로)</summary>
-        void BossBar()
+        static readonly Color[] RowEnamel = {
+            new Color(1,.36f,.25f), new Color(1,.61f,.20f), new Color(.97f,.25f,.35f)
+        };
+        static readonly Color HullAmber = new Color(1,.58f,.31f);
+        static readonly Color GuardSilver = new Color(.68f,.74f,.80f);
+        static readonly Color RepairMint = new Color(.35f,.92f,.67f);
+
+        void DrawBossMeter(Rect panel, GaugeSample sample, bool dying)
         {
-            var gj = sim.GateJunk; bool dying = false;
-            if (gj == null && bossGate != null && game.LateGateDie) { gj = bossGate; dying = true; }   // 막타 — 파괴 연출이 뜰 때까지 바를 남긴다
-            if (gj == null || !dying && !sim.GateUp) { bossGate = null; bossHist.Clear(); bossSeen = -1; bossShown = -1; bossRealPrev = -1; bossShards.Clear(); return; }
-            if (gj != bossGate) { bossGate = gj; bossHist.Clear(); }
-            int lines = dying ? bossLines : (bossLines = sim.GateLines);
-            double real = LateVal(bossHist, dying ? 0 : Math.Max(0, (double)gj.hp / Math.Max(1, gj.max)) * lines);
-            if (bossShown < 0 || real > bossShown) bossShown = real; else if (Event.current.type == EventType.Repaint) bossShown = Math.Max(real, bossShown - Math.Max(4, (bossShown - real) * 14) * Time.unscaledDeltaTime);   // 👾 11-10 던파처럼 — 색 바는 빠르게 따라가되 한꺼번에 여러 줄이 깎이면 줄이 연달아 넘어가는 게 보인다
-            if (Event.current.type == EventType.Repaint) { if (bossRealPrev >= 0 && real < bossRealPrev - 1e-6) bossLagHold = Mathf.Max(bossLagHold, 0.12f); bossRealPrev = real; }   // 맞을 때마다 흰 잔상이 0.12초 머문 뒤 따라온다 (전엔 줄이 넘어갈 때만)
-            double left = bossShown;
-            int L = Math.Max(1, (int)Math.Ceiling(left - 1e-9)); float f = left <= 0 ? 0 : (float)(left - (L - 1));
-            bool rep = Event.current.type == EventType.Repaint; float dt = rep ? Time.unscaledDeltaTime : 0;
-            if (bossSeen < 0) { bossSeen = L; bossLag = f; bossIn = 0; bossFlash = 0.08f; }
-            if (L < bossSeen)
-            {   // 줄이 넘어감
-                int broke = bossSeen - L; bool ten = (bossSeen - 1) / 10 != (L - 1) / 10; bossSeen = L; bossBreaks += broke;   // ten = 10줄 경계를 지났나 (여러 줄을 한꺼번에 깎아도 · GPT)
-                bossLag = 1; bossLagHold = Mathf.Max(bossLagHold, 0.08f); bossShake = 0.06f; bossFlash = 0.06f; bossPop = 0.12f;
-                for (int b = 0; b < Math.Min(3, broke); b++) for (int i = 0; i < 5; i++) bossShards.Add(new BossShard { p = new Vector2(f, UnityEngine.Random.Range(0.2f, 0.8f)), v = new Vector2(UnityEngine.Random.Range(-120f, 120f), UnityEngine.Random.Range(-150f, -60f)), t = 0 });
-                if (Time.unscaledTime - bossSndT > 0.125f) { bossSndT = Time.unscaledTime; OrbitSfx.PlayPitch("break", 0.45f, 1f + 0.12f * (bossBreaks % 5)); }   // 줄 소리는 초당 8번까지
-                if (ten || L == 1) OrbitSfx.Play("blast", 0.55f);                   // 10줄마다 · 마지막 줄은 묵직하게 — 제한과 따로
-            }
-            else if (L > bossSeen) { bossSeen = L; bossLag = f; }
-            if (bossLagHold > 0) bossLagHold -= dt; else if (bossLag > f) bossLag = Mathf.Max(f, bossLag - dt / 0.45f);
-            if (bossLag < f) bossLag = f;
-            bossShake -= dt; bossFlash -= dt; bossPop -= dt; bossIn = Mathf.Min(1, bossIn + dt / 0.15f);
+            var m = bossMeter;
+            bool shield = m.shielded;
+            bool healing = !dying && !shield && sim.Boss.kind == BossPatternKind.Targets &&
+                sim.Boss.phase == 3 && sim.Boss.relayHealed > 0;
+            Color hue = m.rows <= 1 ? new Color(1,.21f,.23f) : RowEnamel[(m.rows-1)%3];
+            float repair = healing ? 1 : m.restored;
+            Color rim = shield ? GuardSilver : Color.Lerp(m.rows <= 1 ? hue : HullAmber, RepairMint, repair);
+            Color ink = shield ? GuardSilver : Color.Lerp(hue, RepairMint, repair);
+            float flash = flashLv == 0 ? 1 : .28f;
+            float intro = 1 - Mathf.Pow(1-m.entry,3);
+            float split = panel.xMax-58;
 
-            float W = Mathf.Min(440, vw - 560) * bossIn, H = 14, top = 82;
-            float sx = bossShake > 0 && !reduceMotion ? (Time.frameCount % 2 == 0 ? -2 : 2) : 0;
-            var bar = new Rect(vw / 2 - W / 2 + 30 + sx, top, W, H);   // 왼쪽 연료 바 · 돈과 안 겹치게 조금 오른쪽
-            // 이름 · 잔여 체력
-            if (!dying) bossNm = "<size=14><color=#ffb36b>" + sim.GateName + "</color></size>" + (sim.NextName.Length > 0 ? " <size=11><color=#8a93a3>→ " + sim.NextName + "</color></size>" : "");   // 막타 뒤엔 다음 관문 이름이 되므로 남겨 둔다
-            string nm = bossNm + (L == 1 ? Loc.T("  <size=11><color=#ff8a7a>최종 외피</color></size>") : "");
-            if (bossIn >= 1)
+            FlightPanel(panel,rim);
+            CastBox(new Rect(split,panel.y+5,1,34),new Color(rim.r,rim.g,rim.b,.33f));
+            if (m.pop > 0 || m.broken > 0)
             {
-                Lbl(new Rect(bar.x, top - 22, W - 134, 22), Fit(System.Text.RegularExpressions.Regex.Replace(nm, "</?size[^>]*>", ""), 14, W - 134, label, 10), label);
-                Lbl(new Rect(bar.xMax - 130, top - 21, 130, 20), "<size=12><color=#cfc6b8>" + Loc.T("잔여 체력 ") + KNum.Fmt(Math.Max(0, Math.Ceiling(real / Math.Max(1, lines) * gj.max - 1e-3))) + "</color></size>", cost);
+                Color glow = m.broken > 0 ? GuardSilver : rim;
+                glow.a = .31f * Mathf.Max(m.broken,m.pop) * flash;
+                CastBox(new Rect(split+1,panel.y+1,56,panel.height-2),glow);
             }
-            // 바 — 검은 테 · 갈색 겉테 · 아래 줄(다음 색 어둡게) · 흰 잔상 · 지금 줄
-            GUI.color = new Color(0.42f, 0.29f, 0.21f); GUI.DrawTexture(new Rect(bar.x - 3, bar.y - 3, bar.width + 6, bar.height + 6), white);
-            GUI.color = Color.black; GUI.DrawTexture(new Rect(bar.x - 2, bar.y - 2, bar.width + 4, bar.height + 4), white);
-            Color c = BossCols[L % 3], nx = BossCols[(L + 2) % 3];
-            GUI.color = L > 1 ? new Color(nx.r * 0.5f, nx.g * 0.5f, nx.b * 0.5f) : new Color(0.16f, 0.08f, 0.06f); GUI.DrawTexture(bar, white);
-            GUI.color = new Color(1f, 0.96f, 0.9f, 0.8f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * bossLag, bar.height), white);   // 흰 잔상 — 지금 줄보다 옅게 (GPT 고칠 점 3)
-            GUI.color = c; GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, bar.height), white);
-            if (f > 0.01f && f < 0.99f) { GUI.color = new Color(0, 0, 0, 0.7f); GUI.DrawTexture(new Rect(bar.x + bar.width * f, bar.y, 1, bar.height), white); }   // 경계 한 줄
-            GUI.color = new Color(1, 1, 1, 0.25f); GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, 3), white);   // 윗면 빛
-            if (bossFlash > 0) { GUI.color = new Color(1, 1, 1, 0.85f); GUI.DrawTexture(bar, white); }
-            // 파편
-            for (int i = bossShards.Count - 1; i >= 0; i--)
-            {
-                var s = bossShards[i]; s.t += dt; if (s.t > 0.4f) { bossShards.RemoveAt(i); continue; } bossShards[i] = s;
-                float px = bar.x + bar.width * s.p.x + s.v.x * s.t, py = bar.y + bar.height * s.p.y + s.v.y * s.t + 300 * s.t * s.t;
-                GUI.color = new Color(1, 1, 1, 1 - s.t / 0.4f); GUI.DrawTexture(new Rect(px, py, 3, 3), white);
-            }
+            BossInsignia(panel.x+9,panel.y+5,shield,rim);
+            int attempt = Mathf.Clamp(sim.BossAttemptRuns - sim.S.gateRuns + 1,1,sim.BossAttemptRuns);
+            string badge = UiText("도전 ","TRY ")+attempt+"/"+sim.BossAttemptRuns;
+            const float valueWidth = 74;
+            var title = new Rect(panel.x+31,panel.y+4,split-panel.x-valueWidth-42,18);
+            Lbl(title,"<color=#e4edf6>"+Fit(bossNm,14,title.width-2,label,10)+"</color>",label);
+            Lbl(new Rect(split+2,panel.y+2,54,17),"<color=#c0d2de>"+Fit(badge,11,52,center,9)+"</color>",center);
+            string value = shield ? UiText("보호막 ","SHIELD ")+KNum.Fmt(Math.Ceiling(sample.shield)) :
+                healing ? "+"+KNum.Fmt(sim.Boss.relayHealed) : "HP "+sample.hp.ToString("N0");
+            string digits = shield ? "dce6ee" : healing ? "8df5bd" : "ffcfab";
+            Lbl(new Rect(split-valueWidth-7,panel.y+4,valueWidth,18),
+                "<color=#"+digits+">"+Fit(value,13,valueWidth-2,cost,10)+"</color>",cost);
+
+            var track = new Rect(panel.x+9,panel.y+22,split-panel.x-16,11);
+            DrawBossTrack(track,ink,intro,flash);
+            DrawBossNotches(track,intro,flash);
+            int size = 17 + (reduceMotion ? 0 : Mathf.RoundToInt(4*m.pop*m.pop));
+            string count = "×"+m.rows;
+            float bump = reduceMotion ? 0 : Mathf.Round(Mathf.Sin(m.pop*Mathf.PI));
+            var counter = new Rect(split+1,panel.y+17-bump,56,26);
+            Lbl(counter,"<color="+(m.rows <= 1 ? "#ff8976" : "#fff4de")+">"+
+                Fit("<b>"+count+"</b>",size,53,center,13)+"</color>",center);
             GUI.color = Color.white;
-            // ×N — 바 오른쪽 · 넘어갈 때 커졌다 돌아옴
-            int fs = 24 + (bossPop > 0 ? Mathf.RoundToInt(8 * bossPop / 0.12f) : 0);
-            string cn = "<size=" + fs + "><b>×" + L + "</b></size>";
-            for (int k = 0; k < 4; k++) Lbl(new Rect(bar.xMax + 10 + (k == 0 ? 1.5f : k == 1 ? -1.5f : 0), bar.y - 14 + (k == 2 ? 1.5f : k == 3 ? -1.5f : 0), 120, 40), "<color=#000000>" + cn + "</color>", label);
-            Lbl(new Rect(bar.xMax + 10, bar.y - 14, 120, 40), "<color=#ffffff>" + cn + "</color>", label);
-            if (!dying) WreckTag(bar);
+        }
+
+        static Texture2D bossGlyph, shieldGlyph;
+        void BossInsignia(float x,float y,bool shield,Color tint)
+        {
+            if (bossGlyph == null)
+                bossGlyph = HudGlyph("Gate skull",8,0x7e,0xff,0x99,0x99,0xff,0x7e,0x24);
+            if (shieldGlyph == null)
+                shieldGlyph = HudGlyph("Gate shield",8,0xff,0x81,0x81,0x81,0x42,0x24,0x18);
+            GUI.color = tint;
+            GUI.DrawTexture(new Rect(x,y,16,14),shield ? shieldGlyph : bossGlyph);
+            GUI.color = Color.white;
+        }
+
+        void DrawBossTrack(Rect r,Color ink,float intro,float flash)
+        {
+            var m = bossMeter;
+            Frame(new Rect(r.x-1,r.y-1,r.width+2,r.height+2),new Color(.015f,.022f,.04f),1);
+            CastBox(r,m.shielded ? new Color(.15f,.19f,.24f) : new Color(.20f,.095f,.115f));
+            float fraction = intro * (reduceMotion ? 1 : 1-m.shieldIn*m.shieldIn*m.shieldIn);
+            float width = Mathf.Round(r.width * m.fill * fraction);
+            float trail = Mathf.Round(r.width * m.trail * fraction);
+            float tip = r.x + width;
+            if (trail > width)
+                CastBox(new Rect(tip,r.y,trail-width,r.height),Color.Lerp(ink,Color.white,.42f+.32f*flash*m.hit));
+            if (width > 0)
+            {
+                CastBox(new Rect(r.x,r.y,width,r.height), ink);
+                CastBox(new Rect(r.x,r.y,width,2), new Color(1,1,1,.37f));
+                CastBox(new Rect(r.x,r.yMax-2,width,2), new Color(.04f,.01f,.02f,.28f));
+                for (int i=1;i<8;i++)
+                {
+                    float at = Mathf.Round(r.width*i/8);
+                    if (at >= width-1) break;
+                    CastBox(new Rect(r.x+at,r.y,1,r.height),new Color(.04f,.02f,.03f,.32f));
+                }
+                float edge = Mathf.Min(width,2+Mathf.Round(3*m.hit));
+                CastBox(new Rect(tip-edge,r.y,edge,r.height),new Color(1,.98f,.87f,.62f+.32f*m.hit*flash));
+            }
+            if (m.milestone > 0 && !reduceMotion)
+            {
+                // Knock a spark along the upper and lower lips at each ten-row boundary.
+                float t = 1-m.milestone;
+                var light = new Color(1,.92f,.58f,flash*m.milestone);
+                for (int i = 0; i < 4; i++)
+                {
+                    float u = t*1.55f - i*.068f;
+                    if (u < 0 || u > 1) continue;
+                    float len = Mathf.Round(r.width*(.085f-.016f*i));
+                    float x = Mathf.Round((r.width-len)*u);
+                    CastBox(new Rect(r.xMax-x-len,r.y-1,len,2),light);
+                    CastBox(new Rect(r.x+x,r.yMax-1,len,2),light);
+                }
+            }
+            if (!reduceMotion && m.broken > 0)
+            {
+                // The last pieces of the grey coating retract along the rails, never over the name.
+                float length = Mathf.Round(r.width*.5f*m.broken*m.broken);
+                var metal = new Color(.89f,.96f,1,m.broken*(.44f+.46f*flash));
+                if (length > 0)
+                {
+                    CastBox(new Rect(r.x,r.y-1,length,3),metal);
+                    CastBox(new Rect(r.xMax-length,r.yMax-2,length,3),metal);
+                }
+            }
+        }
+
+        void DrawBossNotches(Rect track,float intro,float flash)
+        {
+            var m = bossMeter;
+            int group = m.RowsPerNotch, slots = m.Notches;
+            Color empty = new Color(.20f,.24f,.29f);
+            for (int i=0;i<slots;i++)
+            {
+                float x = Mathf.Round(track.width*i/slots);
+                float w = Mathf.Round(track.width*(i+1)/slots) - x - (i==slots-1 ? 0 : 2);
+                var cell = new Rect(track.x+x,track.yMax+3,w,3);
+                // The last group may be shorter. A new 159-row hull must still read as full.
+                int inCell = Mathf.Min(group,m.total-i*group);
+                float live = Mathf.Clamp01((Mathf.Min(m.rows, intro*m.total)-i*group)/inCell);
+                float lost = m.pop > 0 ? Mathf.Clamp01((m.lostThrough-i*group)/(float)inCell) : 0;
+                if (live < 1) CastBox(cell,empty);
+                if (lost > live)
+                    CastBox(new Rect(cell.x,cell.y,Mathf.Round(w*lost),cell.height),
+                        Color.Lerp(empty,new Color(1,.87f,.63f),m.pop*flash));
+                if (live <= 0) continue;
+                var tint = (m.rows-1)/group==i ? new Color(1,.86f,.58f) : new Color(.86f,.40f,.21f);
+                if (m.restored>0) tint = Color.Lerp(tint,RepairMint,m.restored);
+                cell.width = Mathf.Max(1, Mathf.Round(w*live));
+                CastBox(cell,tint);
+            }
         }
 
         // 📺 12-04 보고서 2순위 — 지난 번호가 터진 관문이면 바 아래 「#N · 여기서 송출 중단」 (가장 최근 번호 · 여럿이면 +N)

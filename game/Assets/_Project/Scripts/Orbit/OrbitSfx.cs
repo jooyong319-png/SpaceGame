@@ -29,10 +29,11 @@ namespace SalvageRun.Orbit
             Muted = PlayerPrefs.GetInt(MuteKey, 0) == 1;
             var cam = Camera.main;
             if (FindFirstObjectByType<AudioListener>() == null && cam != null) cam.gameObject.AddComponent<AudioListener>();
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < GeneralVoices + CueVoices; i++)
             {
                 var src = gameObject.AddComponent<AudioSource>();
                 src.playOnAwake = false;
+                src.priority = i >= GeneralVoices ? 32 : 128;
                 voices.Add(src);
             }
             var rng = new System.Random(3);
@@ -61,6 +62,150 @@ namespace SalvageRun.Orbit
             Make("grab", 0.22f, t => (Mathf.Sin(6.2832f * 880 * t) * 0.5f + Mathf.Sin(6.2832f * 1320 * t) * 0.4f) * Env(t, 0.003f, 0.08f) * 0.45f);
             Make("danger", 0.5f, t => (Square(t, t % 0.25f < 0.125f ? 320 : 250) * 0.3f + Sweep(t, 180, 120, 0.5f) * 0.3f) * Env(t % 0.25f, 0.004f, 0.1f) * 0.7f);
             Make("ending", 2.2f, t => (Mathf.Sin(6.2832f * 262 * t) + Mathf.Sin(6.2832f * 330 * t) + Mathf.Sin(6.2832f * 392 * t) + 0.5f * Mathf.Sin(6.2832f * 523 * t)) * 0.18f * Env(t, 0.08f, 1.0f));
+            // Boss collision: restrained wind-up, short intake/jet, then metal/glass contact with low body.
+            Make("boss_gather",.88f,t=>(Sweep(t,80,285,.88f)*.27f+Sweep(t,340,550,.88f)*.12f+N()*.08f)*Env(t,.42f,.20f));
+            Make("boss_lock",.43f,t=>(N()*.30f+Sweep(t,320,49,.43f)*.41f)*Env(t%.17f,.002f,.047f)*Env(t,.002f,.32f));
+            Make("boss_chime",.34f,t=>(Sweep(t,685,698,.34f)*.28f+Sweep(t,1027,1039,.34f)*.18f)*Env(t,.004f,.13f));
+            Make("boss_sand",1.52f,t=>(N()*.26f+Sweep(t,143,54,1.52f)*.22f)*Env(t,.29f,.74f)*(.8f+.2f*Mathf.Sin(t*8)));
+            Make("boss_vortex",1.8f,t=>(Sweep(t,188,58,1.8f)*.34f+N()*.12f)*Env(t,.21f,.95f)*(.7f+.3f*Mathf.Sin(t*21)));
+            Make("boss_ore",.16f,t=>(N()*.18f+Sweep(t,520,230,.16f)*.38f)*Env(t,.002f,.045f));
+            Make("boss_static", .17f, t => (N() * .31f + Sweep(t, 1910, 290, .17f) * .12f) * Env(t, .004f, .06f));
+            Make("boss_alarm", .34f, t => (Sweep(t, 486, 531, .34f) * .30f + Sweep(t, 729, 796, .34f) * .13f
+                + Square(t, 243) * .065f) * Env(t, .014f, .16f));
+            Make("boss_acquired", .48f, t => (Sweep(t, 164, 45, .48f) * .50f + N() * .10f) * Env(t, .004f, .13f)
+                + Sweep(t, 1200, 690, .14f) * .20f * Env(t, .002f, .048f));
+            Make("boss_relay_open",.55f,t=>(Sweep(t,160,460,.55f)*.18f+N()*.06f)*Env(t,.02f,.25f));
+            Make("boss_relay_heal",.85f,t=>(Sweep(t,170,620,.85f)*.25f+Mathf.Sin(t*6.2832f*340)*.08f)*Env(t,.04f,.5f));
+            Make("boss_signal_warn",.42f,t=>Square(t,350)*Env(t%.18f,.005f,.055f)*Env(t,.005f,.35f)*.18f);
+            Make("boss_signal_arm",.12f,t=>Sweep(t,620,1050,.12f)*Env(t,.003f,.045f)*.28f);
+            Make("boss_signal_hit",.06f,t=>(N()*.13f+Sweep(t,1200,470,.06f)*.16f)*Env(t,.002f,.018f));
+            Make("boss_signal_break",.22f,t=>(N()*.28f+Sweep(t,820,190,.22f)*.24f)*Env(t,.002f,.07f));
+            var clearNotes=new[]{660f,880f,1320f};
+            Make("boss_signal_clear",.40f,t=>Arp(t,clearNotes,.09f)*Env(t,.004f,.20f)*.28f);
+            Make("boss_signal_fire",.44f,t=>(Sweep(t,160,70,.44f)*.36f+N()*.22f)*Env(t,.008f,.18f));
+            Make("boss_teleport_fold",.18f,t=>(Sweep(t,460,75,.18f)*.24f+N()*.08f)*Env(t,.008f,.10f));
+            Make("boss_teleport_snap",.18f,t=>(Sweep(t,110,720,.18f)*.16f+N()*.16f)*Env(t,.002f,.055f));
+            Make("boss_replica_form",.55f,t=>(Sweep(t,190,490,.55f)*.18f+N()*.12f)*(.35f+.65f*Mathf.Pow(Mathf.Abs(Mathf.Sin(t*87)),4))*Env(t,.025f,.24f));
+            Make("boss_replica_break",.34f,t=>(Sweep(t,650,85,.34f)*.2f+N()*.22f)*(.3f+.7f*Mathf.Pow(Mathf.Abs(Mathf.Sin(t*113)),3))*Env(t,.002f,.12f));
+            Make("boss_shell_launch",.34f,t=>(Sweep(t,130,45,.34f)*.42f+N()*.20f)*Env(t,.008f,.14f));
+            Make("station_turbine",1.55f,t=>(Sweep(t,60,172,1.55f)*.19f+Sweep(t,182,528,1.55f)*.07f+N()*.05f)*Env(t,.16f,.73f));
+            Make("station_strike",.27f,t=>(Sweep(t,420,110,.16f)*.28f+Sweep(t,925,610,.22f)*.14f+N()*.32f)*Env(t,.001f,.075f));
+            Make("station_break",.71f,t=>(N()*.41f+Sweep(t,162,32,.53f)*.5f)*Env(t,.004f,.25f));
+            Make("station_windup",.62f,t=>(Sweep(t,132,810,.62f)*.14f+Sweep(t,58,212,.62f)*.3f+N()*.06f)*Env(t,.42f,.09f));
+            Make("station_laser",.79f,t=>{
+                float front=(Sweep(t,1660,250,.19f)*.25f+N()*.36f)*Env(t,.002f,.049f);
+                float beam=Sweep(t,320,106,.55f)*.30f+Sweep(t,136,51,.60f)*.25f+Square(t,122)*.07f+N()*.10f;
+                return front+beam*Env(t,.018f,.34f)*Mathf.Clamp01((.79f-t)/.35f);
+            });
+            Make("boss_coil",1.1f,t=>(Sweep(t,85,240,1.1f)*.2f+N()*.05f)*Env(t,.06f,.8f));
+            Make("boss_absorb",1.25f,t=>(Sweep(t,65,155,1.25f)*.16f+N()*.11f*(.4f+.6f*Mathf.Abs(Mathf.Sin(t*6.2832f*7))))*Env(t,.1f,.8f));
+            Make("boss_scrap_pack",.36f,t=>(Sweep(t,160,48,.36f)*.32f+N()*.22f*Mathf.Pow(Mathf.Abs(Mathf.Sin(t*6.2832f*19)),8))*Env(t,.008f,.24f));
+            Make("boss_scrap_burst",.72f,t=>(Sweep(t,105,32,.38f)*.52f*Env(t,.001f,.18f)+N()*.46f*Env(t,.001f,.075f)+N()*.17f*Mathf.Pow(Mathf.Abs(Mathf.Sin(t*6.2832f*31)),5)*Env(t,.035f,.31f))*.9f);
+            Make("boss_windup",.18f,t=>(Sweep(t,180,55,.18f)*.25f+N()*.06f)*Env(t,.006f,.10f));
+            Make("boss_charge_rush",.24f,t=>(N()*.38f+Sweep(t,90,460,.24f)*.25f)*Mathf.Clamp01(t*26)*Mathf.Clamp01((.24f-t)*30));
+            Make("boss_rush",.46f,t=>(N()*.38f+Sweep(t,90,460,.46f)*.25f)*Mathf.Clamp01(t*12)*Mathf.Clamp01((.46f-t)*15));
+            Make("vent_ignite",.68f,t=>(N()*.29f+Sweep(t,285,74,.68f)*.26f)*Env(t,.021f,.24f));
+            Make("drill_spin",.87f,t=>(N()*.21f+Sweep(t,92,185,.87f)*.30f+Sweep(t,334,585,.87f)*.09f)
+                *(.64f+.36f*Mathf.Sin(t*(106+55*t)))*Env(t,.08f,.39f));
+            Make("engine_skip",.40f,t=>(Sweep(t,645,83,.4f)*.23f+Sweep(t,130,715,.4f)*.16f+N()*.21f)*Env(t,.018f,.13f));
+            Make("flare_focus",.87f,t=>(Sweep(t,156,745,.87f)*.23f+Sweep(t,219,1090,.87f)*.13f+N()*.15f)*Env(t,.49f,.19f));
+            Make("breach",.73f,t=>(N()*.25f+Sweep(t,176,53,.73f)*.33f+Sweep(t,856,179,.73f)*.13f)
+                *(.5f+.45f*Mathf.Sin(t*53))*Env(t,.04f,.34f));
+            Make("boss_contact",1.2f,t=>(Sweep(t,80,24,.5f)*.6f*Env(t,.001f,.24f)+N()*.42f*Env(t,.001f,.055f)+(Mathf.Sin(t*6.2832f*361)+Mathf.Sin(t*6.2832f*577))*.065f*Env(t,.002f,.16f)+N()*.12f*Env(Mathf.Max(0,t-.12f),.002f,.19f)*(t>.12f?1:0))*.9f);
+            // A short fracture followed by two smaller chips. Leave room for the deck knock.
+            Make("ice_crack",.34f,t=>{
+                float shard=N()*.47f+Sweep(t,2140,1530,.14f)*.18f+Sweep(t,3260,2710,.13f)*.1f;
+                float taps=Env(t,.001f,.038f);
+                if(t>.028f)taps+=.56f*Env(t-.028f,.001f,.021f);
+                if(t>.074f)taps+=.31f*Env(t-.074f,.002f,.051f);
+                return shard*taps+Sweep(t,804,568,.24f)*.15f*Env(t,.001f,.094f);
+            });
+            Make("whoosh",.25f,t=>(N()*.29f+Sweep(t,660,160,.25f)*.19f)*Env(t,.06f,.06f));
+            Make("freeze_cast",.45f,t=>{
+                float hiss=N()*.34f*Env(t,.026f,.065f);
+                float glass=(Sweep(t,1320,2210,.17f)*.23f+Sweep(t,1850,2930,.28f)*.16f)*Env(t,.016f,.12f);
+                return glass+hiss+Sweep(t,610,295,.20f)*.21f*Env(t,.009f,.1f);
+            });
+            Make("drone_collect",.15f,t=>(Sweep(t,1440,670,.1f)*.41f+N()*.13f)*Env(t,.003f,.039f)
+                + (t>.052f?Sweep(t-.052f,850,1680,.095f)*.21f*Env(t-.052f,.002f,.025f):0));
+            Make("mine_set",.22f,t=>(Sweep(t,310,98,.14f)*.4f+N()*.12f)*Env(t,.003f,.046f)
+                + (t>.11f?Sweep(t-.11f,770,760,.1f)*.24f*Env(t-.11f,.003f,.028f):0));
+            Make("nova_seed",.75f,t=>(Sweep(t,174,670,.74f)*.3f+Sweep(t,348,1340,.74f)*.13f+N()*.1f)*Env(t,.055f,.3f));
+            Make("nova_burst",.95f,t=>Sweep(t,205,42,.31f)*.47f*Env(t,.003f,.22f)
+                +N()*.42f*Env(t,.003f,.14f)+Sweep(t,860,372,.7f)*.16f*Env(t,.02f,.26f));
+            Make("peril",.45f,t=>{
+                float beat=t<.17f?t:t-.17f;
+                return (Sweep(beat,390,368,.14f)*.35f+Sweep(beat,780,736,.14f)*.16f)*Env(beat,.006f,.048f);
+            });
+            Make("peril_tick",.14f,t=>(Sweep(t,245,115,.085f)*.46f+Square(t,755)*.13f)*Env(t,.002f,.033f));
+
+            // Boss cues have a short transient plus a pitched body which survives
+            // small speakers. The noise generator is local, never the gameplay RNG.
+            Make("boss_shield_clamp",.67f,t=>{
+                float clasp=(Sweep(t,390,81,.092f)*.45f+N()*.25f)*Env(t,.002f,.042f);
+                float lockTone=(Sweep(t,238,242,.64f)*.22f+Sweep(t,351,363,.64f)*.14f)*Env(t,.052f,.29f);
+                return clasp+lockTone+(t>.09f?N()*.27f*Env(t-.09f,.003f,.04f):0);
+            });
+            Make("boss_cinch",.19f,t=>(Sweep(t,397,545,.16f)*.27f+Sweep(t,161,103,.11f)*.16f+N()*.06f)*Env(t,.006f,.054f));
+            Make("boss_nozzle",.27f,t=>(Sweep(t,109,354,.23f)*.38f+N()*.19f)*Env(t,.008f,.085f)
+                +(t>.046f?Sweep(t-.046f,713,886,.15f)*.18f*Env(t-.046f,.003f,.04f):0));
+            Make("boss_arc",.65f,t=>{
+                float strike=(N()*.41f+Sweep(t,3380,312,.10f)*.17f)*Env(t,.001f,.045f);
+                float echo=(t>.076f?N()*.22f*Env(t-.076f,.001f,.075f):0);
+                return strike+echo+(Sweep(t,141,45,.43f)*.36f+N()*.058f)*Env(t,.012f,.23f);
+            });
+            Make("boss_ice_split",.47f,t=>{
+                float shard=Sweep(t,1760,1337,.27f)*.15f+Sweep(t,2573,1834,.34f)*.07f+N()*.31f;
+                float tabs=Env(t,.001f,.025f);
+                if(t>.054f)tabs+=Env(t-.054f,.002f,.051f);
+                if(t>.114f)tabs+=.74f*Env(t-.114f,.003f,.075f);
+                return shard*tabs+Sweep(t,401,94,.31f)*.26f*Env(t,.005f,.13f);
+            });
+            Make("boss_solar_cut",.26f,t=>(Sweep(t,730,326,.14f)*.26f+N()*.23f)*Env(t,.002f,.06f)
+                +Sweep(t,818,963,.19f)*.13f*Env(t,.016f,.074f));
+            Make("boss_solar_hit",.75f,t=>{
+                float push=Sweep(t,199,54,.39f)*.48f*Env(t,.005f,.17f);
+                float ember=N()*(.16f+.12f*Mathf.Sin(t*86))*Env(t,.013f,.27f);
+                return push+ember+Sweep(t,970,212,.43f)*.12f*Env(t,.006f,.09f);
+            });
+            Make("boss_seal",.31f,t=>(Sweep(t,280,917,.25f)*.26f+Sweep(t,562,1390,.22f)*.13f+N()*.08f)*Env(t,.007f,.104f));
+            Make("boss_tear",.64f,t=>{
+                float slip=.33f+.67f*Mathf.Pow(Mathf.Abs(Mathf.Sin(t*170-t*t*81)),3);
+                return (N()*.26f+Sweep(t,763,97,.35f)*.22f)*slip*Env(t,.003f,.20f)
+                    +Sweep(t,128,49,.46f)*.38f*Env(t,.016f,.21f);
+            });
+        }
+
+        const int GeneralVoices = 12, CueVoices = 6;
+        int nextCue;
+        float duckUntil;
+        void RouteSound(string id, AudioClip clip, float volume, float pitch)
+        {
+            bool station=id.StartsWith("station_",System.StringComparison.Ordinal);
+            bool cue = station || id=="vent_ignite" || id=="engine_skip" || id=="drill_spin" || id=="flare_focus" || id=="breach"
+                || id.StartsWith("boss_", System.StringComparison.Ordinal) || id=="peril" || id=="peril_tick"
+                || id=="ice_crack" || id=="freeze_cast" || id=="nova_burst";
+            float mix = volume*.8f*SfxVol*SfxBase;
+            if (cue)
+            {
+                // Reserve sources so rapid hits cannot re-pitch the telegraph in mid-note.
+                int slot=nextCue;
+                for(int j=0;j<CueVoices;j++) {
+                    int candidate=(nextCue+j)%CueVoices;
+                    if(!voices[GeneralVoices+candidate].isPlaying){slot=candidate;break;}
+                }
+                int index=GeneralVoices+slot;
+                nextCue=(slot+1)%CueVoices;
+                var channel = voices[index];
+                channel.pitch = pitch;
+                channel.PlayOneShot(clip,mix*(station?1.07f:1.33f));
+                duckUntil = Mathf.Max(duckUntil,Time.unscaledTime+Mathf.Min(.36f,clip.length));
+                return;
+            }
+            var v=voices[next];
+            next=(next+1)%GeneralVoices;
+            v.pitch=pitch;
+            v.PlayOneShot(clip,Time.unscaledTime < duckUntil ? .52f*mix : mix);
         }
 
         // ───────────────────────────────── 재생
@@ -75,10 +220,7 @@ namespace SalvageRun.Orbit
             float now = Time.unscaledTime;
             if (I.lastAt.TryGetValue(name, out var last) && now - last < minGap) return;
             I.lastAt[name] = now;
-            var v = I.voices[I.next];
-            I.next = (I.next + 1) % I.voices.Count;
-            v.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
-            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase);
+            I.RouteSound(name, clip, volume, 1f + Random.Range(-pitchJitter, pitchJitter));
         }
         public static float SfxVol = 1f;
         const float SfxBase = 0.6f;                                       // 🎚 효과음 전체 — 09-25 측정: 출동 중 평균 0.22 · 최고 1.0(찢어짐)                                   // ⚙ 설정 — 효과음 크기
@@ -87,10 +229,7 @@ namespace SalvageRun.Orbit
         public static void PlayPitch(string name, float volume, float pitch)
         {
             if (I == null || I.Muted || !I.clips.TryGetValue(name, out var clip)) return;
-            var v = I.voices[I.next];
-            I.next = (I.next + 1) % I.voices.Count;
-            v.pitch = pitch;
-            v.PlayOneShot(clip, volume * 0.8f * SfxVol * SfxBase);
+            I.RouteSound(name, clip, volume, pitch);
         }
 
         public void ToggleMute()

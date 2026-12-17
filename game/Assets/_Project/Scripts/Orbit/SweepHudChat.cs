@@ -4,34 +4,52 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 💬 12-04 시청자 채팅 — 팁은 시청자 말투 · 스토리는 괴담처럼(핵심은 관리자가 지움) · NPC 는 지시만 · 사건 때 폭주
-    //    🌀 목성부터 가끔 화면이 치지직 → 「#0」이 괴담을 도배 → 관리자 삭제 · 강퇴 (사장님 12-04)
-    //    규칙(Sim) 안 건드림 · 화면 전용 · 간격 · 줄 수 · 조건은 임시값
     public partial class SweepHud
     {
-        public void Donation(double value) => ChatAdd(Loc.T("후원 보너스 +") + KNum.Fmt(value), Loc.T("궤도 방송"), true);
-        struct ChatLine { public string who, text; public float t, gap, delAfter, delAt; public bool named, gold, sys, ghost; }
-        readonly List<ChatLine> chat = new List<ChatLine>();
-        readonly Queue<ChatLine> chatQ = new Queue<ChatLine>();   // 쏟아질 줄 (폭주 · 괴담 · 침입)
-        bool chatNarrative;
-        float chatNext = 3f, chatStoryNext = 25f, chatQNext, chatBurstUntil, chatChainAt, intrudeNext = 40f, glitchAt = -10, glitchUntil = -10;
-        double chatCashMark = -1; float viewers = 24;
-        bool lowBurstDone; int chatRunNo = -1;
-        readonly HashSet<string> missionShown = new HashSet<string>();
+        struct ChatLine
+        {
+            public string who, text, color;
+            public float t, gap, delAfter, delAt;
+            public bool gold, sys, ghost, story, commissioning, tactical, suggestion;
+            public string display;
+            public bool displayDeleted;
+            public float displayHeight;
+            public GUIStyle displayStyle;
+        }
+
+        struct Reaction
+        {
+            public Remark line;
+            public float due, expires;
+            public int purchase;
+        }
+
+        readonly List<ChatLine> chat = new List<ChatLine>(12);
+        readonly Queue<ChatLine> chatQ = new Queue<ChatLine>(); // Stories pause outside the cockpit.
+        readonly Queue<Reaction> reactions = new Queue<Reaction>();
+        readonly Queue<(string text, float time)> recentChat = new Queue<(string, float)>();
+        readonly List<ChatLine> heldLines = new List<ChatLine>(5);
+        float storyPaused = -1, storyAfter, storyAt;
+        string storyFlag;
+        bool chatFollowup;
+        readonly HashSet<int> chatSuggested = new HashSet<int>();
+        float chatNext, chatStoryNext, chatQNext, chatBurstUntil, chatChainAt, intrudeNext;
+        float glitchAt = -10, glitchUntil = -10, viewers = 24, reactionAt, chatPurchaseNext;
+        int chatImpacts, chatStops, chatFailures, chatSerial, chatClone = -1, chatRunNo = -1, chatScreen = -1;
+        int chatChain, chatIdleNo, chatSuggestedStat = -1;
+        bool nearEmpty, lowBurstDone, chatMoonShield, chatEnglish, chatWasOff, chatCore, chatSkillPending;
+        bool chatFirstDrone, chatFirstHole, chatFirstStar, droneNamed, laserDebut;
+        int chatArrivalZone = -1;
+        const int LaserDamageCategory = 1; // SweepSim.WCat
+        int lastBreakComment;
         const int ChatMax = 10;
-        int ChatLines => Time.unscaledTime < chatBurstUntil ? 10 : 6;   // 임시값: 평소 6줄 · 폭주 10줄
-        static readonly string[] ChatBoom = { "터졌다", "아아아", "F", "방송 사고 ㅋㅋㅋ", "잘 가", "또?", "ㅠㅠ", "다음 번호 가자", "관문 무슨 일이야", "아 거의 다 왔는데" };
-        static readonly string[] ChatClear = { "깼다!!", "미쳤다", "다음 행성 가자", "ㅋㅋㅋㅋ", "와", "레전드", "후원 간다", "클립 땄다", "이게 되네", "!!!!!" };
-        static readonly string[] ChatRec = { "신기록", "여기 처음 봄", "레전드 회차", "역대급", "#1 은 못 왔던 곳" };
-        static readonly string[] ChatLast = { "제발", "깬다 깬다", "손 떨림", "여기서 터지면 끝", "후원 간다", "집중", "가즈아", "숨 참음" };
-        static readonly string[] ChatLow = { "깬다 깬다", "조금만", "거의 다 됨", "한 대만 더" };
-        static readonly string[] ChatChain = { "연쇄 미쳤다", "ㅋㅋㅋ 이게 다 터지네", "와 연쇄", "시원하다" };
-        static readonly string[] ChatNicks = { "궤도덕후", "고철왕", "야간근무", "먼지구름", "토성까지", "위성이", "연쇄장인", "케슬러싫어", "청소광", "빔빔" };
-        static readonly string[] ChatIdle = { "오늘 몇 번째 청소부임?", "브금 좋다", "궤도 청소 보면 잠 잘 옴", "출근 도장 찍었다", "ㅋㅋ 오늘도 성실", "잔해 소리 중독됨" };
-        static readonly string[] ChatRun = { "잔해 부서지는 소리 좋다", "조금씩 비워지네", "오늘도 보고 있음", "ㅋㅋㅋ" };
-        static readonly string[] ChatScared = { "ㄷㄷ", "소름", "괴담 ㄴㄴ", "이거 진짜임?", "무섭다", "그만해" };
-        static readonly string[] ChatCensor = { "왜 지움?", "관리자 일함 ㅋㅋ", "방금 뭐였음", "캡처한 사람?" };
-        static readonly string[] GhostLines = { "보고 있지", "캡슐 열지 마", "번호 세지 마", "관문 안에 우리 있어", "나도 청소부였어", "다음은 너야", "기록 이식 받지 마", "케슬러는 시청률만 봐", "원본은 #0", "여기서 멈춰" };
+        readonly System.Random chatRandom = new System.Random();
+        float ChatWait(float min, float max) => Mathf.Lerp(min, max, (float)chatRandom.NextDouble());
+
+        internal static class ChatCue
+        {
+            public const int Launch = 0, GateCleared = 1, NewRecord = 2, Crash = 3;
+        }
 
         // 괴담 — 조건(원본 영상 수 · 도달 행성) · 말하는 사람 · 줄들 · 지워질 줄 · 강퇴 · 한 번씩만 (M.flags "chat:N")
         struct ChatStory { public int tapes, zone, del; public bool kick; public string teller; public string[] lines; }
@@ -39,330 +57,590 @@ namespace SalvageRun.Orbit
         {
             new ChatStory { tapes = 0, zone = 1, teller = "심야라디오", del = 2, lines = new[] { "그거 앎? 관문은 원래 정거장이었대", "사람 살던 데", "케슬러 화물선이 일부러 들이받았다는 썰" } },
             new ChatStory { tapes = 1, zone = 0, teller = "익명", del = -1, lines = new[] { "방송 사고 난 회차는 다시보기가 안 됨", "지워짐", "#1 회차 캡처 가진 사람 있음?" } },
-            new ChatStory { tapes = 1, zone = 1, teller = "케슬러퇴사자", del = 1, kick = true, lines = new[] { "나 케슬러 다녔었는데", "창고에 빈 캡슐이 수천 개 있음", "번호 다 붙어서" } },
-            new ChatStory { tapes = 0, zone = 2, teller = "궤도덕후", del = 1, lines = new[] { "화성 관문 일련번호 읽어 봤는데", "KSL-0001", "케슬러 첫 발사 번호랑 같음" } },
+            new ChatStory { tapes = 1, zone = 6, teller = "케슬러퇴사자", del = 1, kick = true, lines = new[] { "나 케슬러 다녔었는데", "창고에 빈 캡슐이 수천 개 있음", "번호 다 붙어서" } },
+            new ChatStory { tapes = 0, zone = 3, teller = "궤도덕후", del = 1, lines = new[] { "화성 관문 일련번호 읽어 봤는데", "KSL-0001", "케슬러 첫 발사 번호랑 같음" } },
             new ChatStory { tapes = 2, zone = 0, teller = "야간근무", del = 1, lines = new[] { "#2 마지막 화면 다시 봤는데", "관문 안에서 누가 손 흔들었음", "진짜로" } },
             new ChatStory { tapes = 2, zone = 3, teller = "심야라디오", del = 2, lines = new[] { "기록 이식 말인데", "기록만 옮기는 거 아니래", "기억도 같이" } },
-            new ChatStory { tapes = 0, zone = 4, teller = "케슬러퇴사자", del = 2, lines = new[] { "관문은 치우라고 있는 게 아님", "방송하라고 있는 거", "시청률 떨어지면 하나 더 만듦" } },
-            new ChatStory { tapes = 3, zone = 0, teller = "익명", del = 1, kick = true, lines = new[] { "청소부 원본 아직 살아 있다는 썰", "캡슐 맨 끝 번호 #0", "걔가 가끔 채팅 침" } },
-            new ChatStory { tapes = 4, zone = 0, teller = "야간근무", del = 1, lines = new[] { "서 PD 원래 청소부였대", "몇 번이었는지는 아무도 모름" } },
+            new ChatStory { tapes = 0, zone = 10, teller = "케슬러퇴사자", del = 2, lines = new[] { "관문은 치우라고 있는 게 아님", "방송하라고 있는 거", "시청률 떨어지면 하나 더 만듦" } },
+            new ChatStory { tapes = 3, zone = 5, teller = "익명", del = 1, kick = true, lines = new[] { "청소부 원본 아직 살아 있다는 썰", "캡슐 맨 끝 번호 #0", "걔가 가끔 채팅 침" } },
+            new ChatStory { tapes = 4, zone = 0, teller = "야간근무", del = 1, lines = new[] { "서 PD가 늘 한발 빨라", "경보 울리기 전에 먼저 숨을 참더라" } },
             new ChatStory { tapes = 0, zone = 6, teller = "익명", del = 0, kick = true, lines = new[] { "원본 영상 다 모이면 다음 방송에서 다 나온다", "그래서 지우는 거임", "…" } },
         };
 
         public void TestChatFill() { ChatAdd(Loc.T("블랙홀은 크게 모아서 터뜨려야 이득이던데요")); ChatAdd(Loc.T("그거 앎? 관문은 원래 정거장이었대"), Loc.T("심야라디오")); var c = new ChatLine { who = Loc.T("심야라디오"), text = Loc.T("케슬러 화물선이 일부러 들이받았다는 썰"), t = Time.unscaledTime - 5, delAt = Time.unscaledTime - 1 }; chat.Add(c); ChatAdd(Loc.T("왜 지움?")); ChatAdd(Loc.T("남은 출동 ") + 2 + Loc.T(" · 화력 괜찮나?")); }   // 촬영용
         public void TestIntrude() { Intrude(); }   // 촬영용
 
+        public void Donation(double value)
+        {
+            if (!PlanetChatReserved) return;
+            ChatAdd(Loc.T("후원 보너스 +") + KNum.Fmt(value), Loc.T("궤도 방송"), true);
+        }
+
         void ChatAdd(string text, string who = null, bool gold = false)
         {
-            // Ordinary remarks should not repeat while the previous one is still readable.
-            if (!gold) for (int i = chat.Count - 1; i >= 0; i--)
-                if (Time.unscaledTime - chat[i].t < 35 && chat[i].text == text) return;
-            bool named = who != null;
-            if (who == null) who = Loc.T(ChatNicks[Random.Range(0, ChatNicks.Length)]);
-            chat.Add(new ChatLine { who = who, text = text, t = Time.unscaledTime, named = named, gold = gold, delAt = -1 });
-            while (chat.Count > ChatMax) chat.RemoveAt(0);
-            viewers += Random.Range(2f, 9f);
+            if (who == null) Say(new Remark((Viewer)chatRandom.Next(ChatNicks.Length), text));
+            else PublishChat(new ChatLine { who = who, text = text, gold = gold, color = "ffd486" });
         }
 
-        void ChatQueue(string text, string who = null, float gap = 0.1f, float delAfter = 0, bool sys = false, bool ghost = false, bool named = false)
+        bool Say(Remark line, bool tactical = false, bool force = false, bool suggestion = false)
         {
-            chatQ.Enqueue(new ChatLine { text = text, who = who, gap = gap, delAfter = delAfter, sys = sys, ghost = ghost, named = named });
+            if (string.IsNullOrEmpty(line.text) || !PlanetChatReserved) return false;
+            float now = Time.unscaledTime;
+            while (recentChat.Count > 0 && now - recentChat.Peek().time > 75) recentChat.Dequeue();
+            if (!force)
+                foreach (var prev in recentChat) if (prev.text == line.text) return false;
+            if (recentChat.Count >= 36) recentChat.Dequeue();
+            recentChat.Enqueue((line.text, now));
+            PublishChat(new ChatLine { who = line.Name, color = line.Color, text = line.text,
+                tactical = tactical, commissioning = CoreRequired, suggestion = suggestion });
+            return true;
         }
 
-        /// <summary>채팅 폭주 — n 줄을 gap 초마다 쏟는다 · 그동안 칸이 10줄로</summary>
-        void ChatBurst(string[] pool, int n, float gap = 0.1f)
+        void PublishChat(ChatLine line)
         {
-            int previous = -1;
-            for (int i = 0; i < n; i++) { int pick = Random.Range(0, pool.Length); if (pick == previous && pool.Length > 1) pick = (pick + 1) % pool.Length; previous = pick; ChatQueue(Loc.T(pool[pick]), null, Mathf.Max(.22f, gap * Random.Range(.8f, 1.4f))); }
-            chatBurstUntil = Mathf.Max(chatBurstUntil, Time.unscaledTime + n * Mathf.Max(.22f, gap) + 3f);
-            viewers *= 1.12f;
+            if (!line.sys && line.who == null)
+            {
+                int speaker = chatRandom.Next(ChatNicks.Length);
+                line.who = Loc.T(ChatNicks[speaker]);
+                line.color = ViewerColors[speaker];
+            }
+            line.t = Time.unscaledTime;
+            if (line.delAfter > 0) line.delAt = line.t + line.delAfter;
+            chat.Add(line);
+            while (chat.Count > ChatMax)
+            {
+                int old = chat.FindIndex(c => !c.suggestion && !c.tactical && !c.commissioning);
+                chat.RemoveAt(old < 0 ? 0 : old);
+            }
+            viewers += ChatWait(1, 4);
         }
 
-        /// <summary>매 프레임 (연출 중에도) — 줄 쏟기 · 삭제 예약 · 시청자 수</summary>
+        void ChatQueue(string text, string who = null, float gap = .1f, float delAfter = 0,
+            bool sys = false, bool ghost = false, string color = "9dd4ff")
+        {
+            if (chatQ.Count == 0) { storyAt = Time.unscaledTime; chatQNext = storyAt + gap; }
+            chatQ.Enqueue(new ChatLine { text = text, who = who, gap = gap, delAfter = delAfter, sys = sys,
+                story = true, ghost = ghost, color = ghost ? "ff8a80" : color });
+        }
+
+        void React(Remark line, float delay = .3f, int purchase = -1)
+        {
+            if (!PlanetChatReserved || reactions.Count >= 3 || string.IsNullOrEmpty(line.text)) return;
+            float due = Time.unscaledTime + delay;
+            reactions.Enqueue(new Reaction { line = line, due = due, expires = due + 3f, purchase = purchase });
+        }
+
         void ChatPump()
         {
-            if (sim == null) return;
-            if (!ChatVisible()) return; // Keep queued remarks until the broadcast is actually visible.
-            if (chatNarrative && !sim.R.over) return; // Finish a story after returning, never over combat.
-            float now = Time.unscaledTime;
-            if (chatQ.Count > 0 && now >= chatQNext)
+            if (!PlanetChatReserved)
             {
-                var q = chatQ.Dequeue();
-                q.t = now; q.delAt = q.delAfter > 0 ? now + q.delAfter : -1;
-                if (q.who == null && !q.sys) q.who = Loc.T(ChatNicks[Random.Range(0, ChatNicks.Length)]);
-                chat.Add(q); while (chat.Count > ChatMax) chat.RemoveAt(0);
-                viewers += Random.Range(2f, 9f);
-                chatQNext = now + (chatQ.Count > 0 ? chatQ.Peek().gap : 0.1f);
-                if (chatQ.Count == 0) chatNarrative = false;
+                if (!chatWasOff) { ClearConversation(); chatWasOff = true; }
+                return;
             }
-            float target = 24 + 70 * sim.Frontier * sim.Frontier + 12 * sim.M.clone;   // 임시값: 시청자 = 행성 · 번호
+            if (!ChatVisible()) { PauseStory(Time.unscaledTime); return; }
+            if (chatWasOff || chatEnglish != Loc.En || chatClone != sim.M.clone) ResetBroadcast();
+            float now = Time.unscaledTime;
+            if (chatSuggestedStat >= 0 && !SuggestionAvailable())
+            {
+                EndSuggestion(true);
+                chatNext = now + 1.15f;
+            }
+            if (chatScreen != flow)
+            {
+                if (CoreRequired) chatCore = false;
+                chatScreen = flow;
+                if (flow == 2) storyAfter = now + 1.3f;
+                if (flow != 3) EndSuggestion(true);
+                chatSkillPending = flow == 3;
+                chatNext = now + (chatSkillPending ? 1.15f : 4.5f);
+            }
+            if (StoryActive)
+            {
+                if (FocusChat || !sim.R.over || flow != 2 || CastOn || ModalUp || CoreRequired || CoreRevealing)
+                    PauseStory(now);
+                else ResumeStory(now);
+            }
+            PumpMessages(now);
+            float target = 24 + 70 * sim.Frontier * sim.Frontier + 12 * sim.M.clone;
             target = sim.Lv("z8_donate") > 0 ? (float)sim.AudienceIndex : target * (float)sim.AudienceMultiplier;
             if (LastRun) target *= 2.2f;
-            viewers = Mathf.Lerp(viewers, target, Time.unscaledDeltaTime * 0.6f) + Random.Range(-1.5f, 1.5f);
+            if (now < chatBurstUntil) target *= 1.3f;
+            viewers = Mathf.Lerp(viewers, target, 1 - Mathf.Exp(-Time.unscaledDeltaTime * .65f));
         }
 
-        bool LastRun => !sim.R.over && sim.GateUp && !sim.M.endless && sim.S.gateRuns <= 1;
+        void ClearConversation()
+        {
+            chat.Clear(); chatQ.Clear(); reactions.Clear(); recentChat.Clear();
+            chatSuggested.Clear(); EndSuggestion();
+            chatSuggestedStat = -1; chatScreen = -1; chatRunNo = -1; chatArrivalZone = -1;
+            chatQNext = reactionAt = chatPurchaseNext = chatBurstUntil = 0;
+            heldLines.Clear(); storyPaused = -1; storyAfter = 0; storyFlag = null;
+            chatIdleNo = 0;
+            cheerBanner = paintedSkillChat = chatAction = Rect.zero;
+            chatSerial = chatImpacts = chatFailures = chatStops = 0;
+            glitchUntil = -10; chatCore = chatMoonShield = droneNamed = laserDebut = false;
+        }
 
-        /// <summary>사건 — 0 출동 · 1 관문 파괴 · 2 기록 갱신 · 3 방송 사고</summary>
+        void ResetBroadcast()
+        {
+            bool newClone = chatClone != sim.M.clone;
+            ClearConversation();
+            chatEnglish = Loc.En; chatWasOff = false; chatClone = sim.M.clone;
+            viewers = 24 + 12 * chatClone;
+            chatStoryNext = Time.unscaledTime + 28; intrudeNext = Time.unscaledTime + 90;
+            if (!FocusChat && newClone && chatClone > 2 && sim.S.runs == 0)
+                Say(new Remark(Viewer.Night, "다시 켜졌다. 나 아직 여기 있어", "Back on air. I'm still here."));
+        }
+
+        void PumpMessages(float now)
+        {
+            while (reactions.Count > 0)
+            {
+                var item = reactions.Peek();
+                if (now < item.due || now < reactionAt) return;
+                reactions.Dequeue();
+                if (now > item.expires || item.purchase >= 0 && sim.S.lv[item.purchase] == 0) continue;
+                if (!Say(item.line)) continue;
+                if (item.purchase >= 0 && !FocusChat)
+                {
+                    string id = SweepSim.Nodes[item.purchase].id;
+                    if (id == "d_n" && sim.Lv(id) == 1) droneNamed = true;
+                    if (id == "w_laser") laserDebut = true;
+                }
+                reactionAt = now + .88f;
+                if (storyPaused < 0) chatQNext = Mathf.Max(chatQNext, now + 2.2f);
+                return;
+            }
+            if (!StoryActive || storyPaused >= 0 || now < chatQNext) return;
+            if (chatQ.Count == 0) { FinishStory(now); return; }
+            var next = chatQ.Dequeue();
+            if (next.ghost)
+            {
+                if (next.text == "…") OrbitSfx.PlayPitch("lock",.28f,1.26f);
+                else OrbitSfx.PlayPitch("talk",.46f,.63f);
+                // Let the final clue set the cut, even after a slow frame or a delayed reaction.
+                if (chatQ.Count > 0 && chatQ.Peek().sys)
+                {
+                    for (int i=0; i<chat.Count; ++i)
+                    {
+                        var line = chat[i];
+                        if (!line.ghost || !line.story) continue;
+                        line.delAt = now+next.delAfter; chat[i] = line;
+                    }
+                    glitchUntil = now+next.delAfter+.65f;
+                }
+            }
+            if (next.sys) OrbitSfx.PlayPitch("tick",.68f,.62f);
+            PublishChat(next);
+            chatQNext = now + (chatQ.Count > 0 ? chatQ.Peek().gap : 1.5f);
+            chatNext = chatQNext + 6;
+            if (chatQ.Count == 0 && storyFlag == null) FinishStory(now);
+        }
+
+        bool LastRun => !sim.R.over && sim.GateUp && sim.GateJunk != null && sim.S.gateRuns <= 1;
+
         public void ChatEvent(int kind)
         {
+            if (kind == ChatCue.NewRecord)
+                ShowLower(Loc.T("역대 최고 기록"), SweepSim.Orbits[sim.MaxOrbit].name + Loc.T(" 첫 도착"), true);
+            if (!PlanetChatReserved) return;
+            if (chatClone != sim.M.clone || chatWasOff || chatEnglish != Loc.En) ResetBroadcast();
             float now = Time.unscaledTime;
-            if (kind == 0)
+            if (kind == ChatCue.Launch)
             {
-                lowBurstDone = false; chatCashMark = sim.S.cash; chatRunNo = sim.S.runs;
-                if (LastRun) { ShowLower(Loc.T("마지막 출동"), Loc.T("남은 출동 1"), false); ChatAdd(Loc.T("이번에 못 깨면 끝이야."), Loc.T("고 영감")); ChatBurst(ChatLast, 2, 0.9f); }
-                else ChatAdd(Loc.T(new[] { "출동!", "가즈아", "오늘은 멀리 가자" }[Random.Range(0, 3)]));
+                PauseStory(now);
+                chat.Clear(); reactions.Clear(); chatSuggested.Clear(); EndSuggestion();
+                chatBurstUntil = reactionAt = 0;
+                lowBurstDone = nearEmpty = chatMoonShield = false;
+                chatFirstDrone = chatFirstHole = chatFirstStar = false;
+                chatImpacts = chatStops = chatFailures = chatSerial = chatChain = 0;
+                chatChainAt = now - 20; lastBreakComment = 0;
+                chatRunNo = sim.S.runs;
+                if (FocusChat) return;
+                if (sim.R.clean) Say(new Remark(Viewer.Orbit, "여기까지 생방으로 다 봤다", "Stayed live for the whole trip."));
+                else if (LastRun) Say(new Remark(Viewer.Night, "나 숨 참고 보는 중", "Holding my breath here."), force:true);
+                else if (sim.R.launchGate != null)
+                    Say(new Remark(Viewer.Night, "다들 왔냐 보스 뜬다", "Everyone here? Boss is up."));
+                else if (sim.S.runs == 1)
+                    Say(new Remark(Viewer.Saturn, "나 토성 가는 거 보고 잔다", "I'll stay till we see Saturn."));
+                else if (sim.S.gateWait == 1 && !sim.M.endless)
+                    Say(new Remark(Viewer.Scrap, "이거 끝나면 보스다", "Boss after this one."));
+                else if (sim.AutoUnlocked && game.autoMode)
+                    Say(new Remark(Viewer.Night, "자동 켰네. 커피 좀 가져올게", "Auto's on. Coffee break."));
             }
-            else if (kind == 1) ChatBurst(ChatClear, 5, 0.55f);   // 관문 붕괴 카드가 이미 크게 떠서 자막은 빼고 채팅만
-            else if (kind == 2) { ShowLower(Loc.T("역대 최고 기록"), SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(sim.Frontier, 0, SweepSim.OrbitOrder.Length - 1)]].name + Loc.T(" 첫 도착"), true); ChatBurst(ChatRec, 3, 0.7f); }
-            else if (kind == 3) ChatBurst(ChatBoom, 4, 0.65f);
-            chatNext = now + 4f;
+            else if (kind == ChatCue.GateCleared || kind == ChatCue.Crash)
+            {
+                reactions.Clear(); chat.Clear(); reactionAt = 0;
+                if (FocusChat) return;
+                bool clear = kind == ChatCue.GateCleared;
+                chatBurstUntil = now + 3.7f;
+                Say(clear ? new Remark(Viewer.Orbit, "깼다아아", "WE DID IT!") :
+                    sim.S.gateFrac <= .15 ? new Remark(Viewer.Beam, "아 저만큼 남았는데", "That close...") :
+                    new Remark(Viewer.Night, "잠깐 화면 왜 이래", "Wait, what's happening?"), force:true);
+                if (clear)
+                    React(sim.S.gateRuns == 1 ? new Remark(Viewer.Night, "와 막판에 이걸 해내네", "On the very last try!") :
+                        new Remark(Viewer.Chain, "방금 거 클립 땄다", "Clipped it!"), .78f);
+                else React(new Remark(Viewer.Saturn, "다들 화면 끊겼어?", "Did it cut out for you too?"), .7f);
+            }
+            else if (!FocusChat && kind == ChatCue.NewRecord) React(new Remark(Viewer.Orbit, "여기까지 온 건 처음이지?", "New territory, right?"));
+            chatNext = now + 6;
         }
 
-        /// <summary>괴담 한 편 — 한 사람이 몇 줄 · 핵심 줄은 관리자가 지움 · 가끔 강퇴 · 다른 시청자가 받음</summary>
-        void TellStory(ChatStory st)
+        // The cockpit thread has its own clock. Visiting the tree or flying a sortie
+        // freezes both delivery and censorship, even if flight chat gets cleared.
+        bool StoryActive => chatQ.Count > 0 || storyFlag != null;
+
+        void PauseStory(float now)
         {
-            chatNarrative = true;
-            string teller = Loc.T(st.teller);
-            for (int i = 0; i < st.lines.Length; i++) ChatQueue(Loc.T(st.lines[i]), teller, i == 0 ? 0.1f : 3.2f, i == st.del ? 5f : 0);
-            if (st.kick) ChatQueue(teller + Loc.T(" 님이 강퇴되었습니다."), null, 1.4f, 0, true);
-            int n = 1;
-            for (int i = 0; i < n; i++) ChatQueue(Loc.T(st.del >= 0 && i == 0 ? ChatCensor[Random.Range(0, ChatCensor.Length)] : ChatScared[Random.Range(0, ChatScared.Length)]), null, 0.8f);
+            if (!StoryActive || storyPaused >= 0) return;
+            storyPaused = now;
+            foreach (var c in chat) if (c.story) heldLines.Add(c);
+            chat.RemoveAll(c => c.story);
         }
 
-        /// <summary>🌀 침입 — 화면이 점점 치지직 · 「#0」 이 괴담 도배 · 관리자가 한꺼번에 지우고 강퇴</summary>
+        void ResumeStory(float now)
+        {
+            if (storyPaused < 0) return;
+            float gap = now - storyPaused;
+            storyAt += gap; chatQNext += gap;
+            if (glitchUntil > storyPaused) { glitchAt += gap; glitchUntil += gap; }
+            foreach (var held in heldLines)
+            {
+                var c = held;
+                c.t += gap;
+                if (c.delAt > 0) c.delAt += gap;
+                chat.Add(c);
+            }
+            if (chat.Count > ChatMax) chat.RemoveRange(0, chat.Count - ChatMax);
+            heldLines.Clear();
+            storyPaused = -1;
+        }
+
+        void FinishStory(float now)
+        {
+            for (int i = 0; i < chat.Count; i++)
+            {
+                var c = chat[i];
+                if (!c.story) continue;
+                c.story = false; chat[i] = c;
+            }
+            storyAfter = now + 8;
+            chatNext = now + 7;
+            if (storyFlag == null) return;
+            sim.M.flags.Add(storyFlag);
+            storyFlag = null;
+            game.Save();
+        }
+
+        void StoryAnswer(Remark reply, float gap)
+        {
+            ChatQueue(reply.text, reply.Name, gap, color:reply.Color);
+        }
+
+        static Remark Witness(int index)
+        {
+            switch (index)
+            {
+                case 0: return new Remark(Viewer.Night, "잠깐, 화물선 얘기만 지웠어", "Wait, they only deleted the bit about the freighter.");
+                case 1: return new Remark(Viewer.Orbit, "나 첫 방송 녹화해 놨어", "I recorded the first broadcast.");
+                case 2: return new Remark(Viewer.Skeptic, "캡슐에 번호가 왜 필요해?", "Why would the pods need numbers?");
+                case 3: return new Remark(Viewer.Scrap, "0001 맞지? 나도 봤어", "0001, right? I saw it too.");
+                case 4: return new Remark(Viewer.Dust, "나도 그 장면에서 멈춰 봤어", "I paused it on that frame too.");
+                case 5: return new Remark(Viewer.Night, "그래서 지난번 길을 기억했구나", "So that's how you knew the way.");
+                case 6: return new Remark(Viewer.Skeptic, "그래서 광고 끝나면 꼭 관문이…", "So that's why every ad break ends with a gate…");
+                case 7: return new Remark(Viewer.Orbit, "맨 끝 캡슐? 다음에 잘 봐야겠다", "Last pod? I'll look next time.");
+                case 8: return new Remark(Viewer.Satellite, "어떻게 미리 알지?", "How does she know?");
+                default: return new Remark(Viewer.Night, "지워도 돼. 이번엔 나도 저장했어", "Go ahead. I saved a copy this time.");
+            }
+        }
+
+        void TellStory(int index)
+        {
+            var st = ChatStories[index];
+            storyFlag = "chat:" + index;
+            string name = Loc.T(st.teller);
+            int viewer = System.Array.IndexOf(ChatNicks, st.teller);
+            string ink = viewer < 0 ? "ffd486" : ViewerColors[viewer];
+            for (int i = 0; i < st.lines.Length; i++)
+                ChatQueue(Loc.T(st.lines[i]), name, i == 0 ? .25f : 2.25f, i == st.del ? 3.6f : 0, color:ink);
+            float reply = st.del == st.lines.Length - 1 ? 4.15f : 2.1f;
+            if (st.kick) ChatQueue(name + Loc.T(" 님이 강퇴되었습니다."), null, reply, sys:true);
+            StoryAnswer(Witness(index), st.kick ? 1.35f : reply);
+        }
+
         void Intrude()
         {
-            chatNarrative = true;
-            float now = Time.unscaledTime; int n = 3; float gap = 2.8f, total = 1.2f + n * gap;
-            glitchAt = now; glitchUntil = now + total + 1.2f;
-            ChatQueue("…", "#0", 1.2f, total - 1.2f + 0.6f, false, true);
-            for (int i = 1; i < n; i++) ChatQueue(Loc.T(GhostLines[Random.Range(0, GhostLines.Length)]), "#0", gap, total - (1.2f + i * gap) + 0.6f, false, true);
-            ChatQueue(Loc.T("#0 님이 강퇴되었습니다."), null, 0.9f, 0, true);
-            ChatQueue(Loc.T("관리자: 방송과 무관한 채팅은 삭제됩니다."), null, 0.6f, 0, true);
-            ChatQueue(Loc.T(ChatCensor[Random.Range(0, ChatCensor.Length)]), null, 0.9f);
-            ChatQueue(Loc.T(ChatScared[Random.Range(0, ChatScared.Length)]), null, 0.6f);
-            chatBurstUntil = Mathf.Max(chatBurstUntil, now + total + 4f);
+            int zone = sim.Frontier;
+            glitchAt = Time.unscaledTime; glitchUntil = glitchAt + 9f;
+            string first, second;
+            Remark reply;
+            if (zone >= 10)
+            {
+                first = UiText("아직 보고 있구나", "You're still here.");
+                second = UiText("마지막엔 내 목소리도 남겨 줘", "Keep my voice in the last recording.");
+                reply = new Remark(Viewer.Night, "응. 끝까지 녹화할게", "I will. Right to the end.");
+            }
+            else if (zone >= 8)
+            {
+                first = UiText("지워진 방송들", "The missing broadcasts…");
+                second = UiText("이어 보면 우리가 보여", "Play them together. You'll see us.");
+                reply = new Remark(Viewer.Orbit, "다들 가진 영상 올려 봐", "Everyone, share your clips.");
+            }
+            else if (zone >= 6)
+            {
+                first = UiText("캡슐 맨 끝을 봐", "Look at the last pod.");
+                second = UiText("거기가 내 자리야", "That's my seat.");
+                reply = new Remark(Viewer.Satellite, "맨 끝은 비어 있던데…", "But the last one was empty…");
+            }
+            else
+            {
+                first = Loc.T("보고 있지"); second = Loc.T("나도 청소부였어");
+                reply = new Remark(Viewer.Night, "0번? 방송은 1번부터였잖아", "Zero? The broadcasts started at one.");
+            }
+            ChatQueue("…", "#0", .65f, 7.3f, ghost:true);
+            ChatQueue(first, "#0", 1.8f, 5.5f, ghost:true);
+            ChatQueue(second, "#0", 2.1f, 3.4f, ghost:true);
+            ChatQueue(Loc.T("#0 님이 강퇴되었습니다."), null, 4f, sys:true);
+            StoryAnswer(reply, 1.5f);
         }
 
-        static string Corrupt(string s)
+        bool StartStory(int zone, float now)
         {
-            var a = s.ToCharArray(); string junk = "#%&@?";
-            for (int i = 0; i < a.Length; i++) if (a[i] != ' ' && Random.value < 0.22f) a[i] = junk[Random.Range(0, junk.Length)];
-            return new string(a);
+            if (now < storyAfter || reactions.Count > 0 || now < reactionAt || sim.M.cleanReady || sim.M.endless) return false;
+            if (TryIntrusion(zone, now)) return true;
+            if (now < chatStoryNext) return false;
+            for (int i = 0; i < ChatStories.Length; i++)
+            {
+                var st = ChatStories[i];
+                if (sim.M.tapes < st.tapes || zone < st.zone || sim.M.flags.Contains("chat:" + i)) continue;
+                TellStory(i);
+                chatStoryNext = now + 115;
+                return true;
+            }
+            return false;
         }
 
         void ChatTick()
         {
-            if (sim == null || lobby || CastOn || sim.M.won || settingsOpen || newsOpen || DlgOn || PlayerPrefs.GetInt("orbit.chat", 1) == 0) return;
-            float now = Time.unscaledTime; var S = sim.S;
+            if (CastOn || !ChatVisible()) return;
+            float now = Time.unscaledTime;
             int zone = sim.Frontier;
-            if (!ChatVisible()) return;
-            if (ChatArrival(zone)) return;
-            string intrusion = "chat:intrusion:" + zone;
-            if (zone >= 4 && sim.R.over && flow == 2 && now > intrudeNext && chatQ.Count == 0 && !sim.M.flags.Contains(intrusion))
-            { sim.M.flags.Add(intrusion); intrudeNext = now + 180f; Intrude(); game.Save(); return; }
             if (!sim.R.over)
             {
-                if (chatRunNo != S.runs) ChatEvent(0);
-                string mk = sim.M.clone + ":" + sim.Frontier;   // 관문 등장 — 그 행성 첫 출동에 한 번 (서 PD 는 지시만)
-                if (sim.HasGate && sim.GateJunk != null && S.gateRuns >= (sim.Frontier == 0 ? SweepSim.GateRunsFirst : SweepSim.GateRunsN) && !missionShown.Contains(mk))
-                { missionShown.Add(mk); ShowLower(Loc.T("이번 주 미션"), Loc.T("관문 파괴"), false); ChatAdd(Loc.T("기한은 출동 ") + S.gateRuns + Loc.T("번입니다."), Loc.T("서 PD")); }
-                if (!lowBurstDone && sim.GateJunk != null && sim.GateLeft < 0.15f) { lowBurstDone = true; ChatBurst(ChatLow, 2, 0.9f); }
-                if (sim.R.chain >= 35 && now - chatChainAt > 24f) { chatChainAt = now; ChatBurst(ChatChain, 2, 0.7f); }
-
-            }
-            if (now < chatNext || chatQ.Count > 0) return;
-            chatNext = now + (LastRun ? Random.Range(7f, 11f) : Random.Range(12f, 18f));   // 임시값 · 마지막 출동은 빠르게
-            if (LastRun) { ChatAdd(Loc.T(ChatLast[Random.Range(0, ChatLast.Length)])); return; }
-            if (sim.R.over && flow == 2 && now > chatStoryNext)
-            {   // 괴담 (조건 맞는 것 중 처음 · 한 번만)
-                for (int i = 0; i < ChatStories.Length; i++)
-                {
-                    var st = ChatStories[i]; string flag = "chat:" + i;
-                    if (sim.M.tapes < st.tapes || zone < st.zone || sim.M.flags.Contains(flag)) continue;
-                    sim.M.flags.Add(flag); TellStory(st); chatStoryNext = now + 100f; game.Save();
-                    return;
-                }
-            }
-            if (!sim.R.over)
-            {
-                if (sim.HasGate && sim.GateJunk != null && S.gateRuns <= 2 && Random.value < 0.4f) { ChatAdd(Loc.T("관문 아직 남았는데…")); return; }
-                if (sim.R.novas.Count > 0) ChatAdd(UiText("저 별 아까보다 커졌다", "That star has grown."));
-                else if (sim.R.holding) ChatAdd(UiText("한 군데로 모인다", "It's gathering in one place."));
-                else if (sim.R.drones.Count > 0 && Random.value < .35f) ChatAdd(UiText("옆에서 드론도 일하는 중", "The drones are working alongside us."));
-                else ChatAdd(Loc.T(ChatRun[Random.Range(0, ChatRun.Length)])); return;
-            }
-            if (flow == 3 && now >= chatSkillNext && chatQ.Count == 0)
-            {
-                chatSkillNext = now + 24;
-                ChatAdd(ContextualSkillChat());
+                if (chatRunNo != sim.S.runs) ChatEvent(ChatCue.Launch);
+                if (sim.S.gateNext > 0 || sim.M.cleanReady || sim.R.clean) return;
+                var boss = sim.GateJunk;
+                if (boss != null) ReactToBoss(boss, now);
+                else FlightChat(now);
                 return;
             }
-            if (S.runs == 0 && flow == 2) { ChatAdd(Loc.T("첫 출동 가 보자")); return; }
-            if (sim.GateUp && S.gateRuns <= 2 && Random.value < 0.6f) { ChatAdd(Loc.T("남은 출동 ") + S.gateRuns + Loc.T(" · 화력 괜찮나?")); return; }
-            if (Random.value < 0.55f) { ChatAdd(ContextualSkillChat()); return; }
-            ChatAdd(Loc.T(ChatIdle[Random.Range(0, ChatIdle.Length)]));
+            if (CoreRevealing) return;
+            if (CoreRequired)
+            {
+                if (!chatCore || CurrentCheer() < 0)
+                {
+                    chatCore = true;
+                    chat.RemoveAll(c => c.commissioning);
+                    Say(flow == 3 ? new Remark(Viewer.Beam, "가운데 회색 칩, 저거 공짜네?", "That grey chip in the middle is free?") :
+                        new Remark(Viewer.Orbit, "왼쪽 함선 강화에 코어 있던데", "Core's in Upgrades on the left."), force:true);
+                    chatNext = now + 12;
+                }
+                return;
+            }
+            if (chatCore)
+            {
+                chatCore = false;
+                if (!FocusChat) Say(new Remark(Viewer.Chain, "오 켜졌다 쫙 퍼지는 거 봐", "Whoa, the whole board lit up!"));
+                chatNext = now + 6;
+            }
+            if (!FocusChat && flow == 2 && (StoryActive || ModalUp || ChatArrival(zone) || StartStory(zone, now))) return;
+            if (now < chatNext || reactions.Count > 0) return;
+            if (flow == 3)
+            {
+                // Leave the current recommendation in place while the player compares prices.
+                if (chatSuggestedStat >= 0) return;
+                if (chatSkillPending) chatSuggested.Clear();
+                if (chatSuggested.Count < (FocusChat ? 1 : 2) && (chatSkillPending || !FocusChat))
+                    SuggestUpgrade();
+                chatSkillPending = false;
+                chatNext = now + 15;
+                return;
+            }
+            if (FocusChat || chatQ.Count > 0 || flow != 2) return;
+            chatNext = now + ChatWait(13, 21);
+            if (sim.GateUp && sim.S.gateRuns == 1 && sim.S.gateFrac < .3)
+                Say(new Remark(Viewer.Beam, "아까 깎은 거 그대로네. 해볼 만한데?", "The damage stuck. We can do this."));
+            else if (sim.S.runs == 0 || sim.M.cleanReady)
+                Say(new Remark(Viewer.Night, "일단 소리 잘 들려요", "Audio's coming through fine."));
+            else
+                Say(DockRemark(chatIdleNo++));
         }
 
-        int chatClone = -1;
+        void FlightChat(float now)
+        {
+            var r = sim.R;
+            if (FocusChat) return;
+            if (laserDebut && r.dmgBy[LaserDamageCategory] > 0 && r.fuel > 1)
+            {
+                laserDebut = false;
+                Say(new Remark(Viewer.Beam, "방금 쭉 그은 거 봤지? 저거야", "There! See that laser?"));
+                chatNext = now + 6;
+                return;
+            }
+            if (r.chain >= 12 && r.chain >= chatChain + 12 && now - chatChainAt >= 16 && r.fuel > 2)
+            {
+                chatChain = r.chain; chatChainAt = now;
+                Say(new Remark(Viewer.Chain, r.chain + UiText("연쇄 ㅋㅋ 어디까지 가", " in a row, still going!")));
+                if (r.chain >= 25) chatBurstUntil = now + 2.8f;
+                chatNext = now + 5;
+                return;
+            }
+            if (now < chatNext || r.fuel < 3 || reactions.Count > 0) return;
+            if (!chatFirstStar && r.novas.Count > 0)
+            {
+                chatFirstStar = true;
+                Say(new Remark(Viewer.Dust, "저기 별 하나 생겼다", "A little star just popped up."));
+            }
+            else if (!chatFirstHole && r.holding)
+            {
+                chatFirstHole = true;
+                Say(new Remark(Viewer.Dust, "잔해 빨려가는 거 봐 ㅋㅋ", "Look at that pile getting sucked in!"));
+            }
+            else if (!chatFirstDrone && r.dmgBy[SweepSim.DroneCat] > 0)
+            {
+                chatFirstDrone = true;
+                Say(droneNamed ? new Remark(Viewer.Satellite, "콩이들 옆에서 일한다 ㅋㅋ", "The Beans are on it!") :
+                    new Remark(Viewer.Satellite, "옆에서 드론이 쏘는 거 봐", "Watch the drones on the side."));
+            }
+            else if (r.broke >= 20 && lastBreakComment == 0 && sim.S.runs % 3 == 1)
+            {
+                lastBreakComment = r.broke;
+                Say(new Remark(Viewer.Scrap, UiText($"벌써 {r.broke}개 부쉈어?", $"{r.broke} pieces already?")));
+            }
+            else return;
+            chatNext = now + 13;
+        }
+
+        void ReactToBoss(Junk boss, float now)
+        {
+            var b = sim.Boss;
+            if (b.phase == 1 || b.phase == 2)
+            {
+                if (chatSerial != b.serial)
+                {
+                    chatSerial = b.serial;
+                    chat.RemoveAll(c => c.tactical);
+                    reactions.Clear();
+                    chatFollowup = false;
+                    Say(PatternRemark(b.kind), tactical:true, force:true);
+                }
+                if (!chatFollowup && b.phase == 2)
+                {
+                    var followup = PatternFollowup();
+                    if (!string.IsNullOrEmpty(followup.text))
+                    {
+                        chatFollowup = true;
+                        chat.RemoveAll(c => c.tactical);
+                        Say(followup, tactical:true, force:true);
+                    }
+                }
+            }
+            if (b.failures > chatFailures || b.successes > chatStops)
+            {
+                bool success = b.successes > chatStops;
+                chatStops = b.successes; chatFailures = b.failures;
+                chat.RemoveAll(c => c.tactical);
+                if (b.kind == BossPatternKind.MoonVault)
+                {
+                    chatMoonShield = !success;
+                    if (success)
+                        Say(new Remark(Viewer.Beam, "둘 다 꺼졌다! 지금 본체!", "Both out! Hit the hull!"), tactical:true, force:true);
+                    else
+                        Say(new Remark(Viewer.Satellite, "아 회색 줄이 보호막이네", "Oh, the grey bar is a shield."));
+                }
+                else if (success && sim.BossStunned)
+                    Say(new Remark(Viewer.Beam, "멈췄다 본체 쏴!", "Stunned! Hit the hull!"), tactical:true, force:true);
+                else if (success && b.kind == BossPatternKind.Targets)
+                    Say(new Remark(Viewer.Chain, "선 다 끊겼다. 회복 막았네", "Links down. No heal!"));
+                else if (!success && b.kind == BossPatternKind.Targets && b.relayHealApplied > 0)
+                    Say(new Remark(Viewer.Orbit, "저 선 타고 체력 찼어", "Those links healed it."));
+            }
+            if ((b.phase == 0 || b.phase == 3 && !sim.BossStunned) && chatSerial > 0)
+            {
+                chatSerial = 0;
+                chat.RemoveAll(c => c.tactical);
+            }
+            if (b.hitsTaken > chatImpacts)
+            {
+                chatImpacts = b.hitsTaken;
+                if (b.lastFuelDamage > 0)
+                    Say(new Remark(Viewer.Night, UiText($"방금 연료 {b.lastFuelDamage:0.#}초 날아감", $"That cost {b.lastFuelDamage:0.#}s of fuel.")));
+            }
+            if (FocusChat || b.phase == 1 || b.phase == 2 || sim.BossStunned) return;
+            double hp = SweepSim.HullFraction(boss);
+            if (!lowBurstDone && hp <= .15 && b.shield <= 0)
+            {
+                lowBurstDone = true;
+                int pct = Mathf.Max(1, Mathf.CeilToInt((float)hp * 100));
+                Say(new Remark(Viewer.Chain, UiText($"{pct}% 남았다 쭉 밀어", $"{pct}% left, keep firing!")));
+                chatBurstUntil = now + 3;
+            }
+            else if (!nearEmpty && sim.R.fuel < 4 && LastRun)
+            {
+                nearEmpty = true;
+                Say(new Remark(Viewer.Night, "아 연료 제발", "Come on, just a little more fuel…"));
+            }
+        }
+
+        bool TryIntrusion(int zone, float now)
+        {
+            if (zone < 4 || !sim.R.over || flow != 2 || now <= intrudeNext || StoryActive) return false;
+            // On a new playthrough, reserve #0's first words for the Jupiter scene.
+            if (zone == 4 && sim.M.flags.Contains("broadcast:gate:3") && !sim.M.flags.Contains("broadcast:gate:4")) return false;
+            string flag = "chat:intrusion:" + zone;
+            if (sim.M.flags.Contains(flag)) return false;
+            // Each pair of neighbouring planets shares one revelation.
+            int pairedZone = zone % 2 == 0 ? zone + 1 : zone - 1;
+            if (sim.M.flags.Contains("chat:intrusion:"+pairedZone)) return false;
+            storyFlag = flag;
+            intrudeNext = now + 180f;
+            Intrude();
+            return true;
+        }
+
         bool ChatArrival(int zone)
         {
-            if (chatClone != sim.M.clone)
-            {
-                chatClone = sim.M.clone; chat.Clear(); chatQ.Clear(); chatNarrative = false; missionShown.Clear();
-                chatNext = Time.unscaledTime + 8; chatStoryNext = Time.unscaledTime + 35;
-                intrudeNext = Time.unscaledTime + 90; glitchUntil = -10; chatRunNo = -1;
-            }
-            if (!sim.R.over || flow != 2 || chatQ.Count > 0) return false;
+            if (zone == chatArrivalZone || chatQ.Count > 0 || reactions.Count > 0) return false;
+            chatArrivalZone = zone;
             string flag = "chat:arrival:" + zone;
-            if (sim.M.flags.Contains(flag)) return false;
+            if (sim.M.flags.Contains(flag) || zone == 0 && sim.M.clone > 1) return false;
             sim.M.flags.Add(flag);
             string[] lines = Loc.En ? new[] {
-                "First broadcast. I'll stay a while.", "We made it to the Moon. I was here for Earth too.",
-                "Drones now? This ship is growing.", "That wreck has the same logo as the broadcaster.",
-                "It steers itself now. We can watch together.", "I picked this nickname hoping we'd reach Saturn. Here we are.",
+                "First broadcast. I'll stay a while.", "Anyone here since Earth?",
+                "Mars! Are we getting drones?", "That wreck has the same logo as the broadcaster.",
+                "Jupiter! Is Auto on the shopping list?", "Saturn! Can I sleep now?",
                 "That old recording... wasn't it this ship?", "Still watching. Even through the storm.",
                 "I saved the clip before it vanished.", "Those lost broadcasts connect after all.",
                 "We all have copies now. They can't erase everything.", "I watched your first Earth run. I'll stay until the end."
             } : new[] {
-                "첫 방송이네 좀 보고 갈게", "달까지 왔네 나 지구 때도 있었음", "드론도 생겼네 배가 점점 커진다",
-                "저 잔해에도 방송국 로고 붙어 있네", "이제 알아서 움직이네 같이 구경하면 되겠다",
-                "토성 가라고 지은 닉인데 진짜 왔네", "저 옛날 영상 우리 배 아니었어?", "폭풍이어도 보고 있음",
+                "첫 방송이네. 나 좀 보고 갈게", "지구부터 보고 있던 사람 손", "화성이다! 이제 드론도 살 수 있나?",
+                "저 잔해에도 방송국 로고 붙어 있네", "목성이다. 이제 AUTO 살 수 있나?",
+                "토성 왔다… 나 이제 자도 돼?", "저 옛날 영상 우리 배 아니었어?", "폭풍이어도 보고 있음",
                 "지워지기 전에 영상 저장했다", "없어진 방송들이 이어지는 거였네", "이젠 우리도 다 갖고 있어 못 지워",
                 "나 지구 첫 방송부터 봤어 마지막까지 볼게"
             };
-            ChatAdd(lines[Mathf.Clamp(zone, 0, 11)], Loc.T(zone == 5 ? "토성까지" : "궤도덕후"));
+            string greeting = zone == 2 && sim.DronesOn ? UiText("화성까지 왔네 드론도 든든하고", "Mars! Good to have those drones.") :
+                zone == 4 && sim.AutoUnlocked ? UiText("목성 도착! Auto도 준비됐네", "Jupiter! Auto is ready.") : lines[Mathf.Clamp(zone, 0, 11)];
+            Say(new Remark(zone == 5 ? Viewer.Saturn : zone == 2 ? Viewer.Satellite :
+                zone == 4 ? Viewer.Night : Viewer.Orbit, greeting));
+            if (zone == 0 && sim.M.clone == 1)
+                React(new Remark(Viewer.Scrap,"이번 청소부는 어디까지 가려나", "Wonder how far this one will get."),1.55f);
+            if (zone == 1) React(new Remark(Viewer.Night, "손 ㅋㅋ", "Me!"), 1.65f);
+            if (zone == 5) React(new Remark(Viewer.Night, "여기까지 와 놓고 자게?", "Sleep? After coming this far?"), 2f);
+            if (zone == 11) React(new Remark(Viewer.Saturn, "나 아직 안 잤다", "Still awake, by the way."), 2f);
+            storyAfter = Time.unscaledTime + 4;
             chatNext = Time.unscaledTime + 15; game.Save(); return true;
         }
 
-        float chatSkillNext, chatPurchaseNext;
-        string ContextualSkillChat()
-        {
-            if (sim.AutoUnlocked && game.autoMode) return UiText("이젠 알아서 도네 다음엔 뭘 달아줄까", "It's working on its own now. What should we fit next?");
-            if (sim.GateUp) return UiText("아까 금 간 관문 다음엔 깨려나", "That gate cracked last time. Maybe next run?");
-
-            if (sim.Lv("b_n") > 0) return UiText("블랙홀 모이는 거 보는 맛이 있네", "Watching that black hole gather debris is satisfying.");
-            if (sim.Lv("d_n") > 0) return UiText("드론이 옆에서 같이 치워주는구나", "The drones are cleaning alongside us.");
-            return UiText("첫 방송 때보다 배가 많이 달라졌네", "This ship has changed since the first broadcast.");
-        }
-        void ChatSkillPurchased(int stat)
-        {
-            if (Time.unscaledTime < chatPurchaseNext || chatQ.Count > 0 || PlayerPrefs.GetInt("orbit.chat", 1) == 0) return;
-            chatPurchaseNext = Time.unscaledTime + 12;
-            string id = SweepSim.Nodes[stat].id;
-            string text = id == "c_fuel" ? UiText("이번엔 좀 더 오래 돌겠네", "A little more time out there now.")
-                : id == "c_pow" ? UiText("오 화력 올렸다 다음 판 기대됨", "Oh, more firepower. Next run should be good.")
-                : id == "c_rad" ? (sim.Ship == SweepSim.HarpoonShip ? UiText("튕기는 횟수 늘었네 다음 판에 보자", "More bounces now. Watch the next run.") : UiText("이제 붙어 있는 잔해를 같이 맞히겠네", "That should catch more clustered debris."))
-                : id == "d_n" ? UiText("드론 늘었다 옆에서 같이 치워주겠네", "More drones to clean up alongside us.")
-                : id == "w_laser" ? UiText("이제 레이저도 나가는구나", "We have a laser now.")
-                : id == "b_n" ? UiText("맞히다 보면 블랙홀 뜨는 거구나", "Hits can open a black hole now.")
-                : id == "n_seed" ? UiText("별은 출동하고 12초 뒤에 뜬대", "The first star appears 12 seconds into the run.")
-                : id == "e_val" ? UiText("같은 잔해도 이제 더 쳐주네ㅋㅋ", "Same debris, better payout now lol")
-                : SweepSim.Nodes[stat].branch == "eco" ? UiText("돈 버는 쪽으로 가는구나ㅋㅋ", "Going for the money build lol")
-                : UiText("방금 찍은 거 다음 판에 써보자", "Let's see that upgrade in the next run.");
-            ChatQueue(text, null, .65f); chatQNext = Mathf.Max(chatQNext, Time.unscaledTime + .65f);
-        }
-        // Shared stationary anchor across flight, cockpit and skill-map broadcasts.
-        Rect DockChatRect => new Rect(ox + 12, RefH - 148 - 72, 290, 148);
-        bool PlanetChatReserved => PlayerPrefs.GetInt("orbit.chat", 1) != 0;
-        bool ChatVisible()
-        {
-            if (lobby || CastOn && castPhase > 1 || sim.M.won || settingsOpen || newsOpen || DlgOn || PlayerPrefs.GetInt("orbit.chat", 1) == 0) return false;
-            return !sim.R.over || flow == 2 || flow == 3 && sim.S.main >= 0;
-        }
-        void ChatDraw()
-        {
-            if (!ChatVisible() || Event.current.type != EventType.Repaint) return;
-            bool run = !sim.R.over;
-            // Keep mission targets, results and reading surfaces free of chat overlays.
-            int lines = run ? 1 : 6;
-            float baseA = run ? 0.8f : 0.95f, w = 290, lh = 20, hh = 18;
-            var box = DockChatRect;
-            float now = Time.unscaledTime; bool glitch = now < glitchUntil;
-            CastBox(box, new Color(0.02f, 0.03f, 0.05f, run ? 0.55f : 0.45f));   // 출동 중엔 밝은 행성 위라 바탕 조금 진하게
-            CastBox(new Rect(box.x, box.y, 1, box.height), glitch && Random.value < 0.5f ? SweepGame.Red : new Color(0.3f, 0.36f, 0.48f, 0.5f * baseA));
-            var st = new GUIStyle(label) { fontSize = 12, clipping = TextClipping.Clip, wordWrap = false };
-            // 머리 — ■ LIVE · 시청자 수 (평소 방송 표시는 이것뿐 · 사장님 「최소」)
-            bool blink = LastRun && Mathf.FloorToInt(now * 3) % 2 == 0;
-            CastBox(new Rect(box.x + 8, box.y + 7, 6, 6), blink ? Color.white : SweepGame.Red);
-            Lbl(new Rect(box.x + 18, box.y + 1, 120, 18), "<size=11><color=#ff5a4d><b>LIVE</b></color>  <color=#8a90a0>" + Loc.T("시청자") + " " + Mathf.RoundToInt(Mathf.Max(0, viewers)).ToString("N0") + "</color></size>", st);
-            CastBox(new Rect(box.x + 6, box.y + hh, w - 12, 1), new Color(0.3f, 0.36f, 0.48f, 0.35f * baseA));
-            // Stack from the newest message, giving long remarks two readable lines.
-            st.wordWrap = true;
-            float bottom = box.yMax - 4;
-            int first = Mathf.Max(0, chat.Count - lines);
-            for (int i = chat.Count - 1; i >= first; i--)
-            {
-                var c = chat[i]; float age = now - c.t;
-                float a = baseA * Mathf.Clamp01(age / .22f) * (run ? Mathf.Clamp01((24f - age) / 3f) : Mathf.Lerp(1, .65f, Mathf.Clamp01((age - 24) / 30)));
-                if (i < chat.Count - 2) a *= .88f;
-                if (a <= 0.01f) continue;
-                bool deleted = c.delAt > 0 && now >= c.delAt;
-                string line;
-                if (c.sys) line = "<color=#6b7385>" + c.text + "</color>";
-                else if (deleted) line = "<color=#4e5566>" + c.who + "  " + Loc.T("관리자에 의해 삭제된 메시지입니다") + "</color>";
-                else if (c.gold) line = "<color=#f2c14e>" + c.who + " " + c.text + "</color>";
-                else
-                {
-                    string col = c.ghost ? "#ff5a4d" : c.named ? "#f2c14e" : "#6fd3ff";
-                    string body = c.text;
-                    line = "<color=" + col + ">" + c.who + "</color>  " + (c.ghost ? "<color=#d9d2c4>" + body + "</color>" : body);
-                }
-                float rowHeight = Mathf.Max(lh, st.CalcHeight(new GUIContent(line), w - 20) + 2);
-                float y = bottom - rowHeight;
-                if (y < box.y + hh + 4) break;
-                bottom = y;
-                if (c.gold) CastBox(new Rect(box.x + 2, y + 1, w - 4, rowHeight - 2), new Color(.95f, .76f, .31f, .12f * a));
-                float jx = c.ghost && !deleted && !reduceMotion && flashLv == 0 ? Mathf.Sin(Mathf.Floor(now * 8)) : 0;
-                GUI.color = new Color(1, 1, 1, a);
-                Lbl(new Rect(box.x + 8 + jx, y, w - 20, rowHeight), line, st);
-                GUI.color = Color.white;
-            }
-        }
-
-        // 📺 방송 자막 (연출 밖) — 관문 등장 · 마지막 출동 · 기록
-        string lowK, lowText; bool lowGold; float lowAt = -10;
-        void ShowLower(string kicker, string text, bool gold) { lowK = kicker; lowText = text; lowGold = gold; lowAt = Time.unscaledTime; }
-
-        void LiveDraw()
-        {
-            if (lobby || CastOn || sim.M.won || Event.current.type != EventType.Repaint) return;
-            float now = Time.unscaledTime;
-            if (LastRun && (reduceMotion || Mathf.FloorToInt(now * 2.5f) % 2 == 0)) Frame(new Rect(1, 1, vw - 2, RefH - 2), SweepGame.Red, 2);   // 마지막 출동 — 빨간 테
-            float age = now - lowAt;
-            if (age >= 0 && age < 3.4f)
-            {
-                GUI.color = new Color(1, 1, 1, Mathf.Clamp01((3.4f - age) / 0.4f));
-                LowerThird(lowK, lowText, lowGold, age, sim.R.over ? 250 : 72);   // 출동 중엔 왼쪽 위 (아래는 대화 창) · 조종실은 왼쪽 위쪽 (아래는 채팅)
-                GUI.color = Color.white;
-            }
-            GlitchDraw(now);
-        }
-
-        /// <summary>🌀 치지직 — 침입 동안 점점 세졌다 사라짐 (가로 노이즈 줄 · 색 어긋남 · 잠깐 잡음)</summary>
-        void GlitchDraw(float now)
-        {
-            if (now >= glitchUntil || now < glitchAt) return;
-            float k = Mathf.Clamp01((now - glitchAt) / 1.6f) * Mathf.Clamp01((glitchUntil - now) / 0.8f);   // 점점 → 빠짐
-            if (settingsOpen || newsOpen || DlgOn || lobby) return;
-            if (sim.R.over || reduceMotion || flashLv > 0)
-            {
-                if (ChatVisible()) { var r = DockChatRect; CastBox(new Rect(r.x, r.y, r.width, 1), new Color(.65f, .29f, .25f, .35f * k)); }
-                return;
-            }
-            int seed = Mathf.FloorToInt(now * 8);
-            var rnd = new System.Random(seed);
-            int bars = 1 + Mathf.RoundToInt(4 * k);
-            for (int i = 0; i < bars; i++)
-            {
-                float y = 85 + (float)rnd.NextDouble() * (RefH - 180), h = 1 + (float)rnd.NextDouble() * 2 * k, x = (float)rnd.NextDouble() * vw * 0.6f, w = vw * (0.1f + (float)rnd.NextDouble() * 0.35f);
-                float g = 0.5f + (float)rnd.NextDouble() * 0.5f;
-                if (new Rect(x, y, w, h + 2).Overlaps(DockChatRect)) continue;
-                CastBox(new Rect(x, y, w, h), new Color(g, g, g, .06f * k));
-                if (rnd.NextDouble() < 0.5) { CastBox(new Rect(x + 4, y + h, w * 0.6f, 1), new Color(1f, 0.3f, 0.3f, 0.10f * k)); CastBox(new Rect(x - 4, y - 1, w * 0.6f, 1), new Color(0.3f, 0.9f, 1f, 0.10f * k)); }
-            }
-
-        }
     }
 }

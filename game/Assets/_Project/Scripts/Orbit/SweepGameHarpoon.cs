@@ -15,7 +15,7 @@ namespace SalvageRun.Orbit
         {
             if (harpWarm || sim.Ship != SweepSim.HarpoonShip || sim.R == null || sim.R.over) return;
             harpWarm = true; if (VAwkOn == null) { } if (VMuzzle == null) { }                                // 각성 켜짐 그림도 미리 불러 둠 (첫 각성 멈칫)
-            for (int i = pool.Count + fx.Count; i < 700; i++) { var go = new GameObject("fx"); go.transform.SetParent(transform); var sr = go.AddComponent<SpriteRenderer>(); go.SetActive(false); pool.Push(sr); }   // 임시값: 700
+            while (pool.Count + fx.Count < 700) pool.Push(new P(transform));   // 임시값: 700
         }
 
         /// <summary>남는 선 (kind 8 — 그어진 뒤 가늘어지며 사라짐)</summary>
@@ -38,6 +38,7 @@ namespace SalvageRun.Orbit
         /// <summary>맞음 — 각진 X 섬광 · 진행 방향으로 꿰뚫는 줄 · 앞쪽 부채꼴 네모 조각</summary>
         void HarpSparkFx(Vector3 at, Vector3 dir, float k, float delay)
         {
+            SurfaceFlash(at,EffectPixel*24,LightGold,.85f,.12f,delay);
             if (dir.sqrMagnitude < 1e-6f) dir = Vector3.up; dir.Normalize();
             var n = new Vector3(-dir.y, dir.x, 0); float s = 0.3f * OrthoBase / 6f * k * DepthAt(at);   // 임시값: 섬광 크기
             HLine(at - (dir + n) * s * 0.5f, at + (dir + n) * s * 0.5f, 0.1f * k, HarpCore, 0.09f, delay, 118);

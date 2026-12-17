@@ -47,18 +47,48 @@ namespace SalvageRun.Orbit
         public double runTally; SweepRun tallyRun;                         // 💰 「이번 판」 계산대 (시안 DbsvFEEy1K5ddbZsM61B2y)
         public string kessText;
 
-        class P { public SpriteRenderer sr; public Vector3 v, a, b; public float age, life, size; public Color c; public int kind; }
+        sealed class P
+        {
+            public readonly Transform tr;
+            public readonly SpriteRenderer sr;
+            public Vector3 v, a, b;
+            public float age, life, size;
+            public Color c;
+            public int kind;
+
+            public P(Transform parent)
+            {
+                var go = new GameObject("fx");
+                tr = go.transform;
+                tr.SetParent(parent);
+                sr = go.AddComponent<SpriteRenderer>();
+                sr.enabled = false;
+            }
+        }
         readonly List<P> fx = new List<P>();
-        readonly Stack<SpriteRenderer> pool = new Stack<SpriteRenderer>();
+        readonly Stack<P> pool = new Stack<P>();
         public class Pop { public Vector2 px; public string text, baseText; public Color c; public float age, size; public double val; public int n = 1; }
         // 📣 알림줄 — 특별한 일(황금 · 열쇠 · 운석 · 붕괴 …)은 맞은 자리가 아니라 왼쪽 가장자리에 한 줄 (09-26 정돈 2)
-        public class Notice { public string text; public Color c; public float t; public int n = 1; }
-        public readonly List<Notice> notices = new List<Notice>();
-        public void Note(string text, Color c)
+        public class Notice
         {
-            foreach (var q in notices) if (q.text == text && q.t < 2f) { q.n++; q.t = 0; return; }
-            notices.Add(new Notice { text = text, c = c });
+            public string text;
+            public Color c;
+            public float t;
+            public int n = 1;
+            internal int displayCount;
+            internal float displayWidth;
+            internal string displayText;
+            internal GUIStyle displayStyle;
+        }
+        public readonly List<Notice> notices = new List<Notice>();
+        public void Note(string text, Color c) => AddNotice(text,c);
+        Notice AddNotice(string text, Color c)
+        {
+            foreach (var q in notices) if (q.text == text && q.t < 2f) { q.n++; q.t = 0; return q; }
+            var note = new Notice { text = text, c = c };
+            notices.Add(note);
             if (notices.Count > 4) notices.RemoveAt(0);
+            return note;
         }
         public readonly List<Pop> pops = new List<Pop>();
 
@@ -93,7 +123,7 @@ namespace SalvageRun.Orbit
             cam.orthographic = true; cam.orthographicSize = 6f; OrthoBase = 6f;
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.012f, 0.02f, 0.04f);
             cam.transform.position = new Vector3(0, 0, -10);
-            // 🟦 640×360 도트 격자 — 게임 화면은 작은 그림에 그려 도트 그대로 키운다 (09-24 사장님 「픽셀 개수를 안 정해서 지저분」). 글자(HUD)는 화면 해상도 그대로
+            // World art uses a fixed 960x540 grid; HUD text renders at display resolution.
             EnsurePixRT();
             var pc = new GameObject("Present Camera").AddComponent<Camera>();
             pc.clearFlags = CameraClearFlags.SolidColor; pc.backgroundColor = Color.black; pc.cullingMask = 0; pc.depth = cam.depth + 1; pc.orthographic = true;
@@ -208,15 +238,34 @@ namespace SalvageRun.Orbit
         {
             try
             {
-                var S = sim.S; var R = sim.R; var g = sim.GateJunk;
+                var S = sim.S; var R = sim.CompletedRun ?? sim.R; var g = R?.launchGate;
                 double h = 0, m = 0; for (int i = 0; i < SweepSim.NodeCount; i++) { var nd = SweepSim.Nodes[i]; if (nd.id.StartsWith("p_")) continue; h += System.Math.Min(S.lv[i], nd.max); m += nd.max; }
                 string path = PlayLogPath;
                 if (System.IO.File.Exists(path)) { string head; using (var rd = new System.IO.StreamReader(path)) head = rd.ReadLine(); if (head != PlayLogHead) System.IO.File.Move(path, path.Replace(".tsv", "_old_" + System.DateTime.Now.ToString("MMdd_HHmm") + ".tsv")); }   // 칸이 바뀌면 옛 기록은 따로 보관
                 if (!System.IO.File.Exists(path)) System.IO.File.AppendAllText(path, PlayLogHead + "\n");
                 double rt = R != null ? R.t : 0;
                 string F(double v, string fmt) => v.ToString(fmt, System.Globalization.CultureInfo.InvariantCulture);
-                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.clone + "\t" + S.runs + "\t" + S.gateRuns + "\t" + sim.M.bestZone + "\t" + (S.dead ? 1 : 0) + "\t" + S.main + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + sim.M.tapes + "\t" + SweepSim.Orbits[S.orbit].name + "\t" + sim.ZoneOpen + "\t" + (g != null ? g.hp + "/" + g.max : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
+                System.IO.File.AppendAllText(path, System.DateTime.Now.ToString("MM-dd HH:mm") + "\t" + F(sim.M.playSeconds / 60, "0.0") + "\t" + sim.M.clone + "\t" + S.runs + "\t" + S.gateRuns + "\t" + sim.M.bestZone + "\t" + (S.dead ? 1 : 0) + "\t" + S.main + "\t" + System.Math.Round(S.cash) + "\t" + System.Math.Round(R != null ? R.Earned : 0) + "\t" + sim.M.tapes + "\t" + SweepSim.Orbits[R?.launchOrbit ?? S.orbit].name + "\t" + sim.ZoneOpen + "\t" + (g != null ? System.Math.Max(0, g.hp) + "/" + g.max : "-") + "\t" + F(m > 0 ? h / m * 100 : 0, "0") + "\t" + (R != null ? R.chainBest : 0)
                     + "\t" + F(rt, "0.0") + "\t" + (R != null ? R.presses : 0) + "\t" + F(rt > 0 ? R.presses / rt : 0, "0.00") + "\t" + F(rt > 0 ? R.heldT / rt * 100 : 0, "0") + "\t" + F(R != null ? R.gateT : 0, "0.0") + "\t" + F(R != null && R.gateT > 0 ? R.gateAimT / R.gateT * 100 : 0, "0") + "\t" + sim.Ship + "\n");
+
+                // Keep the original TSV format so existing reports can still append.
+                if (R == null) return;
+                string detail = System.IO.Path.ChangeExtension(path,"detail.tsv");
+                if (!System.IO.File.Exists(detail))
+                    System.IO.File.WriteAllText(detail, "시각\t복제\t출동\t행성\t정산액\tAUTO초\t패턴시작\t저지\t실패\t보스피격\t보스연료손실\t환경연료손실\t보유스킬\n");
+                var loadout = new System.Text.StringBuilder();
+                for (int i=0; i<SweepSim.NodeCount; i++)
+                {
+                    if (S.lv[i]<=0) continue;
+                    if (loadout.Length>0) loadout.Append(' ');
+                    loadout.Append(SweepSim.Nodes[i].id).Append('=').Append(S.lv[i]);
+                }
+                var b = sim.Boss;
+                System.IO.File.AppendAllText(detail, string.Join("\t", new object[] {
+                    System.DateTime.Now.ToString("MM-dd HH:mm"),sim.M.clone,S.runs,SweepSim.Orbits[R.launchOrbit].name,
+                    F(R.payout,"0"),F(R.autoSeconds,"0.0"),b.serial,b.successes,b.failures,b.hitsTaken,
+                    F(R.lostToBoss,"0.0"),F(R.lostToHazards,"0.0"),loadout
+                })+"\n");
             }
             catch (System.Exception e) { Debug.LogWarning("playlog " + e.Message); }
         }
@@ -246,13 +295,17 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 매 프레임
 
+        bool externalFrameStep; // Capture drivers still need OnGUI and rendering callbacks.
         void Update()
         {
             if (sim == null) { Load(); return; }
+            if (externalFrameStep) return;
             RunCursor();                                                        // 🖱 출동 중에만 창 안에 가두고 조준 커서 (09-29)
             if (BgPause) return;                                                // ⏸ 출동 중 창을 벗어나면 판이 멈춘다 (빌드만)
             float dt = Time.deltaTime;
             t += dt;
+            // The boss introduction shares the flight clock's focus and pause gates.
+            bool introducingBoss = hud != null && hud.BossArrivalActive;
             var kb = Keyboard.current;
             if (kb != null)
             {
@@ -260,18 +313,22 @@ namespace SalvageRun.Orbit
                 if (kb.mKey.wasPressedThisFrame && OrbitSfx.I != null) OrbitSfx.I.ToggleMute();
             }
             ReadAim();
+            ReadBossPointer();
+            if (introducingBoss && !hud.settingsOpen) hud.AdvanceBossArrival(dt);
             if (hud != null && sim != null)
             {   // 🎵 지금 화면에 맞는 곡 — 로비 · 방 = 조종실, 출동 = 행성 따라 셋, 연체 = 긴장, 엔딩 = 빚 청산
                 string mw;
-                if (sim.M.won) mw = "end";
+                if (sim.M.won && !sim.M.awaitingSignOff) mw = "end";
                 else if (!sim.R.over) mw = sim.M.endless || sim.Rank >= 6 ? "runC" : sim.Rank >= 3 ? "runB" : "runA";
                 else mw = "cockpit";
                 OrbitMusic.Want(mw);
+                if (OrbitMusic.I != null) OrbitMusic.I.BroadcastLevel = hud.BroadcastLevel;
             }
             if (!sim.R.over)
             {
+                if (sim.WeaponOwned(1)) sim.laserBarrel = SideTip(1);
                 float sdt = dt * timeScale;
-                if (hud != null && (hud.launchT > 0 || hud.settingsOpen)) sdt = 0;   // 출발 연출 · 설정 중엔 연료와 판 진행을 멈춘다
+                if (introducingBoss || hud != null && (hud.launchT > 0 || hud.settingsOpen)) sdt = 0;
                 else if (hitStop > 0) { hitStop -= dt; sdt = 0; }
                 else if (slowMo > 0) { slowMo -= dt; sdt *= 0.4f; }
                 int steps = Mathf.Max(1, Mathf.CeilToInt(sdt / 0.03f));
@@ -280,10 +337,13 @@ namespace SalvageRun.Orbit
             }
             else { sim.IdleTick(dt); castPending = false; }             // 조종실 창밖 — 궤도는 계속 돈다
             PerfSim = PerfSim * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
+            UpdateWorldCamera(dt);
             HarpPrewarm(); Consume();                                         // 🏹 11-28 작살선 효과 그릇 미리 채움
             PerfFx = PerfFx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfSw.Restart();
             DrawWorld();
             DrawJunk();
+            DrawArrivalShade();
+            DrawBossPatterns();
             DrawTools();
             DrawOrbs();                                                       // ⚡ 전격선 구체
             DrawMissiles();                                                   // 🚀 미사일선
@@ -294,7 +354,17 @@ namespace SalvageRun.Orbit
             DrawFallingDebris();
             DrawMineFence();
             UpdateFx(dt);
+            DrawLaserSurfaceLighting();
             PerfUfx = PerfUfx * 0.9 + PerfSw.Elapsed.TotalMilliseconds * 0.1; PerfFxN = fx.Count;
+            UpdateScreenFeedback(dt);
+            saveTimer += dt;
+            if (saveTimer > 5f) { saveTimer = 0; Save(); }
+        }
+
+        // Keep presentation decay shared with deterministic gameplay captures.
+        void UpdateScreenFeedback(float dt)
+        {
+            dt = Mathf.Max(0, dt);
             creditPulse = Mathf.MoveTowards(creditPulse, 0, dt * 3f); tallyPulse = Mathf.MoveTowards(tallyPulse, 0, dt * 3f);
             shake = Mathf.MoveTowards(shake, 0, dt * 0.9f);
             flash = Mathf.MoveTowards(flash, 0, dt * 1.5f);
@@ -302,62 +372,43 @@ namespace SalvageRun.Orbit
             bandLit = Mathf.MoveTowards(bandLit, 0, dt * 0.6f);
             rimLit = Mathf.MoveTowards(rimLit, 0, dt * 0.5f);
             kessT = Mathf.MoveTowards(kessT, 0, dt);
-            // 조종실에선 카메라가 물러나 지구가 창 가운데 오게 (창 = SweepHud.Win)
-            bool cockpit = hud != null && hud.CockpitView;
-            // 출동 중엔 궤도 띠가 화면에 차도록 당긴다 (사장님 「좀 더 확대」) — 띠가 넓어지면 그만큼 물러난다
-            float wantSize = cockpit ? 9.6f : (float)sim.ViewHalf;   // 🗺 11-13 맵 크기 따라감 (sim.ViewHalfAt)   // 아래 계기판 몫만큼 물린다 (sim.ViewHalf 와 같은 식)   // 09-24 「화면에 작게 보인다」 — 더 당긴다 (띠는 30% 넓어짐)
-            float aspect = Mathf.Max(0.1f, (float)Screen.width / Mathf.Max(1, Screen.height));
-            float fitted = Mathf.Max((float)sim.Bo / PxPerUnit / (0.91f * aspect), (float)(sim.Bo * SweepSim.Tilt) / PxPerUnit / 0.72f);   // 임시값: 좌우 9%, 위 HUD 아래~포탑 위 72% 안에 바깥 타원 (11-28 PM 검수: 60%는 좌우가 너무 빔)
-            bool expandedMap = sim.Widen > SweepSim.WideStart + 0.001;
-            if (expandedMap) wantSize = Mathf.Max(wantSize, fitted);
-            OrthoBase = Mathf.Lerp(OrthoBase, wantSize, 1 - Mathf.Exp(-dt * 5f));
-            JunkVis = Mathf.Lerp(JunkVis, (float)sim.JunkK, 1 - Mathf.Exp(-dt * 5f));   // 🗺 11-13 잔해 그림도 카메라와 같이 천천히 (판정은 sim 이 바로)
-            NarrowK = Mathf.Max(1f, SweepHud.MinAspect / Mathf.Max(0.1f, (float)Screen.width / Mathf.Max(1, Screen.height)));   // 📐 16:9보다 좁으면 (16:10 · 4:3 · 5:4) 화면 글자처럼 16:9 폭이 다 들어가게 넓게 본다 — 위아래는 띠
-            cam.orthographicSize = OrthoBase * NarrowK;
-            float camY = cockpit ? -0.3f * OrthoBase : expandedMap && fitted > (float)sim.ViewHalf ? -0.12f * OrthoBase : -0.1f * OrthoBase;   // 임시값: 커진 타원만 화면 높이 56%로
-            camBase = Mathf.Lerp(camBase, camY, 1 - Mathf.Exp(-dt * 5f));
-            float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / 600f : 0f;   // 옆 방으로 밀리면 창밖도 같이
-            cam.transform.position = new Vector3(camX, camBase, -10) + (Vector3)(Random.insideUnitCircle * shake * ShakeMul);
-            foreach (var bp in bgParts) bp.sr.transform.position = new Vector3(bp.at.x + (PerspectiveOn ? cam.transform.position.x : camX) * bp.par, bp.at.y + (PerspectiveOn ? cam.transform.position.y : camBase) * bp.par, 0);   // 원근 켬이면 흔들림도 겹마다 다르게
-            UpdateStars();
-            if (bgView != null)
-            {
-                float bh = cam.orthographicSize * 2f, bw = bh * cam.aspect; var bs = bgView.sprite.bounds.size;
-                bgView.transform.position = new Vector3(camX * 0.9f, camBase * 0.9f, 0);        // 살짝 느리게 — 멀리 있는 느낌
-                bgView.transform.localScale = Vector3.one * Mathf.Max(bw / bs.x, bh / bs.y) * 1.12f;
-            }
-            saveTimer += dt;
-            if (saveTimer > 5f) { saveTimer = 0; Save(); }
         }
+
+        bool ignoringSkipPress;
+        internal void IgnoreSkipPress() => ignoringSkipPress = true;
 
         void ReadAim()
         {
             SyncAutoUnlock();
             var mouse = Mouse.current;
-            aimOn = false; holdOn = false;
+            if (ignoringSkipPress && (mouse == null || !mouse.leftButton.isPressed || mouse.leftButton.wasReleasedThisFrame))
+                ignoringSkipPress = false;
+            aimOn = false; holdOn = false; autoAiming = false;
             var kb = Keyboard.current;
             if (kb != null && kb.aKey.wasPressedThisFrame && hud != null && !hud.Blocking) ToggleAuto();
             if (hud != null && !hud.Blocking && (SweepHud.CastReq || kb != null && kb.qKey.wasPressedThisFrame)) castPending = true;   // 블랙홀 스킬 (Q · 아래 칸) — 모달 뒤 요청은 버린다
             if (hud == null || hud.Blocking) castPending = false;
             SweepHud.CastReq = false;
-            sim.VolleyManual = !autoMode;                                       // 🚀 전탄 발사 — 사람은 Space · 단추, 자동은 차면 바로 (09-26)
-            if (autoMode && sim.VolleyReady && hud != null && !hud.Blocking) sim.FireVolley();
+            sim.SetAutoInput(autoMode, false);
+            if (!sim.VolleyManual && sim.VolleyReady && hud != null && !hud.Blocking) sim.FireVolley();
             if ((SweepHud.VolleyReq || kb != null && kb.spaceKey.wasPressedThisFrame) && hud != null && !hud.Blocking) sim.FireVolley();
             SweepHud.VolleyReq = false;
             sim.ManualFire = hud != null && hud.manualFire; sim.FireHeld = false; sim.MouseHeld = false;   // 👆 수동 공격 — 아래에서 누르고 있으면 켠다
             if (TestAim && hud != null && !hud.Blocking) { aimPx = TestPx; aimOn = true; holdOn = TestHold; sim.FireHeld = true; sim.MouseHeld = TestHold; return; }   // 에디터 시험용 (MCP 자동 플레이)
-            if (mouse == null || hud == null || hud.Blocking) return;
+            if (mouse == null || hud == null || hud.Blocking || (ignoringSkipPress && !autoMode)) return;
             Vector2 sp = mouse.position.ReadValue();
-            bool inside = !(sp.x < 0 || sp.y < 0 || sp.x > Screen.width || sp.y > Screen.height);
+            hud.overAuto=hud.OverAutoAt(sp);
+            bool inside = ViewRect.Contains(sp);
             if ((sp - lastMouse).sqrMagnitude > 4) { idleT = 0; lastMouse = sp; } else idleT += Time.deltaTime;
             // 🎯 자동 조준 — 사면 늘 스스로 잔해를 찾는다. 왼쪽 단추를 누르고 있을 때만 마우스로 직접 (사장님 「마우스 따라다니는데?」)
-            bool manual = inside && !hud.overSkill && !hud.overAuto && !hud.overVolley && mouse.leftButton.isPressed;
+            bool manual = !ignoringSkipPress && inside && !hud.overSkill && !hud.overAuto && !hud.overVolley && mouse.leftButton.isPressed;
             sim.MouseHeld = manual;
+            if (manual) sim.SetAutoInput(autoMode, true);
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
             autoAiming = autoMode && !sim.R.over && !manual;
             sim.FireHeld = manual || autoAiming;
             if (manual && mouse.leftButton.wasPressedThisFrame) { autoPilot.Reset(); sim.PressFire(); }   // 👆 누르는 순간 한 방            // 수동이면 AUTO 칸이 있어도 누르고 있는 동안만 — 자동 · 수동을 그대로 비교하게 (09-26)
-            if (autoAiming) { AutoAim(3); sim.FireHeld = aimOn; autoAiming = aimOn; return; }
+            if (autoAiming) { AutoAim(); sim.FireHeld = aimOn; autoAiming = aimOn; return; }
             if (!inside) return;
             Vector3 w = ScreenToWorld(sp);
             aimPx = WorldToPx(w);
@@ -382,7 +433,7 @@ namespace SalvageRun.Orbit
                 if (!sim.M.flags.Contains("auto:unlocked"))
                 {
                     sim.M.flags.Add("auto:unlocked");
-                    hud?.Banner(Loc.En ? "AUTO unlocked · watch your ship work" : "자동 운항 해금 · 이제 청소선에 맡겨보세요", 1, 4f);
+                    hud?.Banner(Loc.En ? "AUTO purchased · watch your ship work" : "Auto 구매 완료 · 이제 청소선에 맡겨보세요", 1, 4f);
                     Save();
                 }
             }
@@ -394,32 +445,43 @@ namespace SalvageRun.Orbit
             autoMode = !autoMode; autoPilot.Reset();
             PlayerPrefs.SetInt("orbit.auto", autoMode ? 1 : 0); PlayerPrefs.Save(); OrbitSfx.Play("tick", .7f);
         }
-        void AutoAim(int al)
+        void AutoAim()
         {
             double x=aimPx.x,y=aimPx.y;
             aimOn=autoPilot.Tick(sim, Time.deltaTime * timeScale, ref x, ref y);
             aimPx=new Vector2((float)x,(float)y);
         }
 
-        // 🟦 도트 격자 — 모니터 높이를 정수로 나눠 약 540줄 (1080p = 960×540 ×2 · 1600 = 853×533 ×3). 띠 없이 도트가 고르다 (09-24 사장님 「픽셀 수를 좀 늘리자」)
-        public int PixW = 960, PixH = 540, PixS = 2;
-        /// <summary>📐 카메라 기준 크기 — 16:10 이상 화면의 세로 반폭. 좁은 화면(4:3)은 실제 카메라가 NarrowK 배 넓다.
-        /// 효과 · 포대 · 계기판은 이 기준으로 그린다 (화면 글자 칸 960×600 과 맞게) — 09-29 화면 비율 검사</summary>
+        // Stable world detail at every window size. Keep UI on its separate display-resolution layer.
+        public const int WorldPixelWidth = 960, WorldPixelHeight = 540;
+        public int PixW => WorldPixelWidth;
+        public int PixH => WorldPixelHeight;
+        public float PixS => ViewRect.width / WorldPixelWidth;
+        /// <summary>Camera half-height in the fixed 16:9 world viewport. Other aspect ratios use presentation bars.</summary>
         public float OrthoBase = 6f; public static float NarrowK = 1f;
         /// <summary>🗺 11-13 잔해 그림 배율 — sim.JunkK 를 카메라처럼 부드럽게 따라간다 (맵이 넓어지면 잔해도 조금 커져 점이 되지 않게)</summary>
         public float JunkVis = 1f;
         RenderTexture pixRT;
         void EnsurePixRT()
         {
-            int sw = Mathf.Max(1, Screen.width), sh = Mathf.Max(1, Screen.height);
-            int s = Mathf.Max(1, Mathf.RoundToInt(sh / 540f)), w = Mathf.Max(1, sw / s), h = Mathf.Max(1, sh / s);
-            if (pixRT != null && w == PixW && h == PixH && s == PixS) return;
-            PixW = w; PixH = h; PixS = s;
+            if (pixRT != null && pixRT.width == PixW && pixRT.height == PixH)
+            {
+                if(!pixRT.IsCreated())pixRT.Create();
+                cam.targetTexture=pixRT;
+                return;
+            }
             if (pixRT != null) { cam.targetTexture = null; pixRT.Release(); Destroy(pixRT); }
             pixRT = new RenderTexture(PixW, PixH, 24, RenderTextureFormat.ARGBHalf) { filterMode = FilterMode.Point, name = "PixelGrid" };
             cam.targetTexture = pixRT;
         }
-        public Rect ViewRect { get { float w = PixW * PixS, h = PixH * PixS; return new Rect((Screen.width - w) / 2, (Screen.height - h) / 2, w, h); } }
+        public static Rect PixelViewport(int screenWidth,int screenHeight)
+        {
+            float sw=Mathf.Max(1,screenWidth),sh=Mathf.Max(1,screenHeight);
+            float scale=Mathf.Min(sw/WorldPixelWidth,sh/WorldPixelHeight);
+            float w=WorldPixelWidth*scale,h=WorldPixelHeight*scale;
+            return new Rect((sw-w)*.5f,(sh-h)*.5f,w,h);
+        }
+        public Rect ViewRect => PixelViewport(Screen.width,Screen.height);
         public Vector3 ScreenToWorld(Vector2 sp)                                           // 화면 좌표(아래가 0) → 월드 (도트 격자를 거쳐)
         {
             var v = ViewRect; return cam.ScreenToWorldPoint(new Vector3((sp.x - v.x) / v.width * PixW, (sp.y - v.y) / v.height * PixH, 10));

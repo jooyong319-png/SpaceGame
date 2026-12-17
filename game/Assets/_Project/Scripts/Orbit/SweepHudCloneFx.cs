@@ -31,7 +31,7 @@ namespace SalvageRun.Orbit
                 float fh = g.height * fill, top = g.yMax - fh;
                 CastBox(new Rect(g.x, top, g.width, fh), new Color(0.2f, 0.62f, 0.55f, 0.34f));
                 CastBox(new Rect(g.x, top, g.width, Mathf.Max(1, k * 0.6f)), CloneTeal);
-                for (int i = 0; i < 7; i++)
+                for (int i = 0; !reduceMotion && i < 7; i++)
                 {   // 기포 — 바닥에서 수면까지 올라간다
                     float sp = 0.35f + ((i * 37 + seed) % 10) * 0.05f, ph = (Time.unscaledTime * sp + i * 0.17f + seed * 0.31f) % 1f;
                     float by = g.yMax - ph * fh, bx = g.x + g.width * (0.15f + ((i * 53 + seed * 7) % 70) / 100f) + Mathf.Sin(Time.unscaledTime * 3 + i) * k;
@@ -50,7 +50,7 @@ namespace SalvageRun.Orbit
         }
 
         static Color Submerged(float fill) => Color.Lerp(Color.white, new Color(0.66f, 0.9f, 0.86f), Mathf.Clamp01(fill * 1.4f));   // 물속 몸 색
-        float Bob(float fill, float k, int seed) => fill > 0.5f ? Mathf.Sin(Time.unscaledTime * 1.6f + seed) * k * 0.9f : 0;   // 물속에서 둥실
+        float Bob(float fill, float k, int seed) => !reduceMotion && fill > 0.5f ? Mathf.Sin(Time.unscaledTime * 1.6f + seed) * k * 0.9f : 0;   // 물속에서 둥실
 
         /// <summary>복제체 · show = 아래부터 보이는 몫 (출력) · tint = 잠든 색</summary>
         void CloneBodyArt(Rect b, float show, Color tint, bool eyes)
@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             if (eyes)
             {
-                float k = b.width / 64f; var c = Mathf.FloorToInt(Time.unscaledTime * 6) % 2 == 0 ? Color.white : CastGold;
+                float k = b.width / 64f; var c = new Color(1,.94f,.73f);
                 CastBox(new Rect(b.x + BodyEyeL * k, b.y + BodyEyeY * k, 2 * k, k), c);
                 CastBox(new Rect(b.x + BodyEyeR * k, b.y + BodyEyeY * k, 2 * k, k), c);
             }
@@ -87,7 +87,7 @@ namespace SalvageRun.Orbit
             if (queue && t < CloneQueueLen)
             {
                 float pw = 124, ph = 248, gap = 210, y = 176;
-                float shift = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - 0.2f) / 0.9f)) * gap;
+                float shift = reduceMotion ? gap : Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - 0.2f) / 0.9f)) * gap;
                 for (int i = 0; i < 6; i++)
                 {
                     float x = vw / 2 - pw / 2 + i * gap - shift;
@@ -100,24 +100,30 @@ namespace SalvageRun.Orbit
                     Lbl(new Rect(x - 60, y + ph + 8, pw + 120, 22), lab, center);
                     if (!broken && !mid) Lbl(new Rect(x - 30, y + ph + 28, pw + 60, 20), "<size=11><color=#3a4458>" + Loc.T("대기") + "</color></size>", center);
                 }
-                if (t > CloneQueueLen - 0.15f) CastFill(new Color(1, 1, 1, (t - (CloneQueueLen - 0.15f)) / 0.15f * (SweepGame.FlashMul > 0 ? 0.5f : 0.15f)));   // 다가가는 컷
+                FadeBroadcast(Mathf.SmoothStep(0,1,(t-CloneQueueLen+.25f)/.25f));
                 return;
             }
             float u = queue ? t - CloneQueueLen : t;
             float cx = vw / 2, ph2 = 380, pw2 = ph2 / 2, py = 60;
             float pr = Mathf.Clamp01((u - 0.2f) / 2.2f);
             float fill = u < 0.2f ? 0.2f : u < 3.8f ? Mathf.Min(1, 0.2f + pr) : Mathf.Max(0, 1 - (u - 3.8f) / 0.8f);
-            float step = Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - 4.7f) / 0.7f));   // 걸어 나오기
+            float step = reduceMotion ? 0 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - 4.7f) / 0.7f));   // 걸어 나오기
             // 옆 장비 (흐르는 막대 · 다음 번호)
             float lx = cx - pw2 / 2 - 120, rx = cx + pw2 / 2 + 64;
             CastBox(new Rect(lx, py + 90, 56, 200), new Color(0.05f, 0.07f, 0.11f)); CastBox(new Rect(lx, py + 90, 56, 1), new Color(0.15f, 0.2f, 0.29f));
-            for (int i = 0; i < 7; i++) CastBox(new Rect(lx + 10, py + 108 + i * 25, (Mathf.Sin(Time.unscaledTime * 3 + i) * 0.5f + 0.5f) * 36, 3), new Color(0.18f, 0.44f, 0.38f));
+            for (int i = 0; i < 7; i++) CastBox(new Rect(lx + 10, py + 108 + i * 25, Mathf.Round((.15f + pr * .48f + (reduceMotion ? 0 : Mathf.Sin(u * 3 + i) * .13f)) * 42), 3), new Color(0.18f, 0.44f, 0.38f));
             CastBox(new Rect(rx, py + 90, 56, 200), new Color(0.05f, 0.07f, 0.11f)); CastBox(new Rect(rx, py + 90, 56, 1), new Color(0.15f, 0.2f, 0.29f));
             Lbl(new Rect(rx, py + 110, 56, 26), "<size=18><color=#f2c14e>#" + (no + 1) + "</color></size>", center);
             Lbl(new Rect(rx, py + 136, 56, 18), "<size=10><color=#8a90a0>" + Loc.T("대기") + "</color></size>", center);
             // 캡슐 · 몸 출력
             var gl2 = ClonePod(new Rect(cx - pw2 / 2, py, pw2, ph2)); float k2 = gl2.width / PodGlass.width;
             var body = BodyIn(gl2);
+            for (int i=0;i<6;i++)
+            {
+                var bar = i < Mathf.CeilToInt(pr*6) ? CloneTeal : new Color(.12f,.23f,.25f);
+                CastBox(new Rect(gl2.x-13,gl2.yMax-12-i*36,4,10),bar);
+                CastBox(new Rect(gl2.xMax+9,gl2.yMax-12-i*36,4,10),bar);
+            }
             bool eyes = u > 4.2f;
             if (step <= 0)
             {
@@ -132,22 +138,37 @@ namespace SalvageRun.Orbit
                 PodFront(gl2, 0, false, 0);
                 CloneBodyArt(b2, 1, Color.white, true);
             }
-            Lbl(new Rect(cx - 150, py - 26, 300, 20), "<size=12><color=#8a90a0>" + Loc.T("복제 캡슐") + " · #" + no + "</color></size>", center);
-            if (u > 0.2f && u < 2.5f) Lbl(new Rect(cx - 150, py + ph2 + 10, 300, 22), "<color=#5fe0b8>" + Loc.T("복제 중") + " " + Mathf.RoundToInt(pr * 100) + "%</color>", center);
-            // 기록 이식 — 지난 번호들이 간 행성 (= 기록 보너스의 이유)
-            if (u >= 2.4f && u < 4.7f)
+            Lbl(new Rect(cx-180,py-34,360,26),"<size=15><color=#c5deea>"+Loc.T("복제 캡슐")+"   <color=#ffcf73>#"+no+"</color></color></size>",center);
+            bool returning = sim.M.history.Count > 0 || sim.M.bestZone > 0;
+            bool printing = u < 2.4f;
+            float p = printing ? pr : Mathf.Clamp01((u - 2.4f) / 1.35f);
+            Color accent = printing ? CloneTeal : CastGold;
+            string phase = printing ? Loc.T("복제 중") : returning ? Loc.T("기록 이식") : UiText("송출 신호 연결", "Connecting to studio");
+            if (u >= 4.3f)
+                phase = UiText("청소부 #"+no+"  ·  함선 선택 대기","Sweeper #"+no+"  ·  Awaiting ship selection");
+            Lbl(new Rect(cx-170,455,286,22),Fit("<color=#d4e6f1>"+phase+"</color>",14,282,label),label);
+            Lbl(new Rect(cx+111,453,60,22),"<color=#c4dae7>"+Mathf.RoundToInt(p*100)+"%</color>",center);
+            for (int i=0;i<34;i++)
+                CastBox(new Rect(cx-170+10*i,482,8,5), i < Mathf.RoundToInt(34*p) ? accent : new Color(.12f,.18f,.23f));
+            string note = "";
+            if (!printing && returning)
             {
-                float k = Mathf.Clamp01((u - 2.4f) / 1.2f), bw = 340, bx2 = cx - bw / 2, by2 = py + ph2 + 26;
-                Lbl(new Rect(bx2, by2 - 20, 200, 18), "<size=11><color=#f2c14e>" + Loc.T("기록 이식") + "</color></size>", label);
-                CastBox(new Rect(bx2, by2, bw, 9), new Color(0.07f, 0.1f, 0.15f)); CastBox(new Rect(bx2, by2, bw * k, 9), CastGold);
-                int best = Mathf.Clamp(sim.M.bestZone, 0, SweepSim.OrbitOrder.Length - 1), shown = Mathf.CeilToInt(k * (best + 1));
-                var names = new System.Text.StringBuilder();
-                for (int i = 0; i < shown; i++) { if (i > 0) names.Append(" · "); names.Append(SweepSim.Orbits[SweepSim.OrbitOrder[i]].name); }
-                var ns = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontSize = 13 };
-                var nr = new Rect(cx - 300, by2 + 14, 600, 22); Lbl(nr, names.ToString(), ns);
-                if (shown > best) { float w = ns.CalcSize(new GUIContent(names.ToString())).x, fx = cx + w / 2 + 8, fy = nr.y + 5; CastBox(new Rect(fx, fy, 1, 12), CastGold); CastBox(new Rect(fx + 1, fy, 7, 5), CastGold); }   // 깃발 (글꼴에 ⚑ 없음)
+                int best = Mathf.Clamp(sim.M.bestZone,0,SweepSim.OrbitOrder.Length-1);
+                int last = Mathf.Clamp(Mathf.FloorToInt(p*(best+1)),0,best);
+                for (int j=Mathf.Max(0,last-2);j<=last;j++)
+                {
+                    if (note.Length > 0) note += "   ·   ";
+                    note += SweepSim.Orbits[SweepSim.OrbitOrder[j]].name;
+                }
             }
-            if (u > 4.8f) Subtitle(Loc.T("윤 대리"), "#" + no + Loc.T(" 님, 오늘부터 출근입니다."));
+            else if (!printing) note = UiText("지구 궤도   ·   첫 방송","Earth orbit   ·   First broadcast");
+            if (note.Length > 0)
+                Lbl(new Rect(cx-265,500,530,24),Fit("<color=#a3c4d4>"+note+"</color>",14,524,center),center);
+            if (!returning && no == 1) FilmFeed(u-1.5f,false);
+            float fadeIn = 1-Mathf.SmoothStep(0,1,u/.42f);
+            float fadeOut = Mathf.SmoothStep(0,1,(u-CloneBodyLen+.38f)/.38f);
+            FadeBroadcast(Mathf.Max(fadeIn,fadeOut));
+            AirBadge(1);
         }
     }
 }

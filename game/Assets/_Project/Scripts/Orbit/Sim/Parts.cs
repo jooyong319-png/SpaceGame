@@ -11,8 +11,6 @@ namespace SalvageRun.Orbit.Sim
     {
         public static readonly string[] SlotName = { Loc.T("엔진"), Loc.T("사출기"), Loc.T("선체"), Loc.T("레이더"), Loc.T("부적") };
         public static readonly string[] RarName = { Loc.T("일반"), Loc.T("희귀"), Loc.T("영웅"), Loc.T("전설") };   // 09-26 사장님 「영웅 등급은 없나?」 — 희귀와 전설 사이
-        public static readonly double[] RarPrice = { 0.3, 0.8, 1, 2 };   // 판 벌이 배수 — 09-27 사장님 「일반은 가게 열 때 살 수 있게 · 전설은 마지막 전~전전 행성쯤」: 등급 차이는 바닥값(열리는 행성)이 맡고, 열린 뒤엔 몇 판치 (예전 0.4 · 2 · 6 · 18 이라 전설이 끝까지 18판치)
-        public static readonly double[] RarFloor = { 0, 1e7, 3e9, 8e10 };   // 등급 바닥 = 처음 살 만해지는 행성 (사장님 기록 기준) — 희귀 1천만 천왕성 · 영웅 30억 카이퍼 · 전설 800억 오르트
         public static readonly double[] RarBoost = { 1, 1.5, 2.5, 4.5 };      // 등급 성능 배수 — 부품 효과에 곱한다 (음수 · 켜짐/꺼짐은 그대로)
 
         static Parts()

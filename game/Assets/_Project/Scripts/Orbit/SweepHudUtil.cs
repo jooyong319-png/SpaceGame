@@ -144,16 +144,16 @@ namespace SalvageRun.Orbit
             if (sim.M.cleanReady || sim.R.clean) return UiText("마지막 궤도 청소", "Final cleanup");
             if (sim.M.endless) return UiText("무한 궤도", "Endless orbit");
             return !sim.GateUp
-                ? UiText("준비 출동 ", "Preparation ") + Mathf.Clamp(SweepSim.GateWaitN - sim.S.gateWait + 1, 1, SweepSim.GateWaitN) + "/" + SweepSim.GateWaitN
-                : UiText("보스 도전 ", "Boss attempt ") + Mathf.Clamp(SweepSim.GateRunsN - sim.S.gateRuns + 1, 1, SweepSim.GateRunsN) + "/" + SweepSim.GateRunsN;
+                ? UiText("준비 출동 ", "Preparation ") + Mathf.Clamp(sim.PreparationRuns - sim.S.gateWait + 1, 1, sim.PreparationRuns) + "/" + sim.PreparationRuns
+                : UiText("보스 도전 ", "Boss attempt ") + Mathf.Clamp(sim.BossAttemptRuns - sim.S.gateRuns + 1, 1, sim.BossAttemptRuns) + "/" + sim.BossAttemptRuns;
         }
         string RunGoal()
         {
             if (sim.M.cleanReady || sim.R.clean) return UiText("남은 잔해를 치워 궤도 청소 완료", "Clear the remaining debris to finish");
             if (sim.M.endless) return UiText("잔해를 치우고 더 깊은 궤도로", "Clear debris and reach deeper orbits");
-            if (!sim.GateUp) return UiText($"잔해를 모아 강화 · 준비 {SweepSim.GateWaitN}회 뒤 보스 도전 {SweepSim.GateRunsN}회", $"Earn upgrades · {SweepSim.GateWaitN} preparation runs, then {SweepSim.GateRunsN} boss attempts");
-            return sim.S.gateRuns <= 1 ? UiText("마지막 기회 · 관문을 부수면 다음 행성", "Last chance · destroy the gate to advance")
-                : UiText("관문을 직접 조준 · 남은 체력은 다음 도전에 유지", "Aim at the gate · damage carries into the next attempt");
+            if (!sim.GateUp) return UiText($"잔해를 모아 강화 · 준비 {sim.PreparationRuns}회 뒤 보스 도전 {sim.BossAttemptRuns}회", $"Earn upgrades · {sim.PreparationRuns} preparation runs, then {sim.BossAttemptRuns} boss attempts");
+            return sim.S.gateRuns <= 1 ? UiText("마지막 도전 · 실패하면 GAME OVER", "Last attempt · failure means GAME OVER")
+                : UiText("보스를 직접 조준 · 입힌 피해는 다음 도전에도 유지", "Aim at the boss · damage carries over");
         }
         static string Fit(string inner, int size, float w, GUIStyle st, int min = 9)
         {
@@ -171,12 +171,12 @@ namespace SalvageRun.Orbit
         {
             if (string.IsNullOrEmpty(s) || Event.current == null || Event.current.type != EventType.Repaint) return;
             var c = new GUIContent(s); string why = null;
-            if (st.wordWrap) { float h = st.CalcHeight(c, r.width); if (h > r.height + 3) why = "h " + r.height.ToString("0") + "→" + h.ToString("0"); }
+            if (st.wordWrap) { float h = st.CalcHeight(c, r.width); if (h > r.height + 1) why = "h " + r.height.ToString("0") + "→" + h.ToString("0"); }
             else
             {
                 var sz = st.CalcSize(c);
-                if (st.clipping == TextClipping.Clip && sz.x > r.width + 3) why = "w " + r.width.ToString("0") + "→" + sz.x.ToString("0");
-                else if (sz.y > r.height + 4) why = "h " + r.height.ToString("0") + "→" + sz.y.ToString("0");
+                if (sz.x > r.width + 1) why = "w " + r.width.ToString("0") + "→" + sz.x.ToString("0");
+                else if (sz.y > r.height + 1) why = "h " + r.height.ToString("0") + "→" + sz.y.ToString("0");
             }
             if (why == null) return;
             var f = new System.Diagnostics.StackTrace(true).GetFrame(2);

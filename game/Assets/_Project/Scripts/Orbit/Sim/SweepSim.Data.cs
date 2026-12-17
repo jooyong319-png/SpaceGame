@@ -41,14 +41,15 @@ namespace SalvageRun.Orbit.Sim
             new OrbitDef { name = Loc.T("태양권 계면"), desc = Loc.T("태양풍이 부딪히는 경계 · 출렁이는 잔해"),   bi = 160, bo = 420, mult = 24, att = 0.44, spin = 1.6,  hp = 9.6, sell = 22, permit = 60000000, storm = true, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("성간 공간"), desc = Loc.T("태양 빛이 닿지 않는 곳 · 드문드문하지만 값이 가장 큼"),   bi = 165, bo = 430, mult = 24, att = 0.46, spin = 0.4,  hp = 13, sell = 28, permit = 60000000, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
         };
-        public static readonly string[] FormNames = { Loc.T("무리"), Loc.T("탱크 사슬"), Loc.T("케이블 망"), Loc.T("호송대"), Loc.T("난파 구역") };
-        public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("금고 호송대"), Loc.T("대충돌") };
-        public static readonly string[] EventHint = { Loc.T("왼쪽에서 연료통 하나 · 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 서른 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철을 뿌리며 지나감 · 길목 차단"), Loc.T("금고 위성 행렬 통과 · 놓치기 전에"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
+        public static readonly string[] FormNames = { Loc.T("무리"), Loc.T("탱크 사슬"), Loc.T("케이블 망"), Loc.T("황금 금고"), Loc.T("난파 구역") };
+        public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("황금 금고"), Loc.T("대충돌") };
+        public static readonly string[] EventHint = { Loc.T("왼쪽에서 연료통 하나 · 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 서른 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철을 뿌리며 지나감 · 길목 차단"), Loc.T("황금 금고를 부수면 작은 금고 3개가 나옵니다"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
         public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4, VolleyFuel = 2;   // ⛽ 연료 — 가만히 · 쏠 때(간격 비례) · 클릭 한 방 · 전탄
         bool TargetNear(double x, double y)
         {   // 조준점 근처에 부술 잔해가 있나 — 없으면 주 무기가 쉰다
+            if (SignaturePoint(x, y)>=0 || HazardAt(x, y) != null) return true;
             double lim = Ship == HarpoonShip ? HarpoonHop : Math.Max(Math.Max(ClawR, PickR), 30) + 24;   // 🏹 작살(욘두 화살)은 튀는 반경 안에 하나라도 있으면 찾아간다 (c64a2d03)
-            foreach (var d in R.junk) { if (d.dead || d.fade < 0.3) continue; double dx = d.x - x, dy = d.y - y; if (P5VerticalHit(d, lim, dx, dy)) return true; }
+            foreach (var d in R.junk) { if (d.dead || d.fade < 0.3 || AutoIgnores(d)) continue; double dx = d.x - x, dy = d.y - y; if (P5VerticalHit(d, (d.BossConstruct)?lim+JR(d):lim, dx, dy)) return true; }
             return false;
         }
 
@@ -354,8 +355,62 @@ namespace SalvageRun.Orbit.Sim
             N("z11_market", "eco", Loc.T("성간 시세"), Loc.T("버는 돈 +15% · +30% · +50%"), new[] { "z11_output" }, 1, 1000, 1.6, 3, 0, 0),   // 임시값
             N("moon_laser_power", "arm", Loc.T("레이저 위력"), Loc.T("레이저 피해 +50%"), new[] { "w_laser" }, 1, 1, 1, 1, 0, 0),
             N("moon_laser_width", "arm", Loc.T("넓은 레이저"), Loc.T("레이저 폭 +40%"), new[] { "w_laser" }, 1, 1, 1, 1, 0, 0),
+            N("auto_pilot", "eco", "Auto", Loc.T("가까운 잔해를 자동으로 조준하고 공격합니다. 마우스를 누르면 직접 조작합니다."), new string[0], 1, 900000, 1, 1, 0, 0),
+            N("bh_pull","claw","강한 흡입","블랙홀이 잔해를 끌어당기는 힘이 40% 증가합니다.",new string[0],1,160000,1.8,1,0,0),
+            N("bh_ready","claw","빠른 블랙홀","출동 후 첫 블랙홀을 보장하는 명중 시점이 8초에서 5초로 빨라집니다.",new string[0],1,260000,1.8,1,0,0),
+            N("nova_early","claw","준비된 씨앗","첫 초신성 씨앗이 출동 12초 후 대신 6초 후에 나타납니다.",new string[0],1,1600000,1.8,1,0,0),
+            N("laser_cycle","claw","레이저 충전","주포를 쏠 때 레이저가 발동할 확률이 35% 증가합니다.",new string[0],1,30000,1.8,1,0,0),
+            N("laser_pair","claw","쌍발 레이저","레이저 발사 시 근처 다른 잔해에도 위력 55%의 레이저를 쏩니다.",new string[0],1,350000,1.8,1,0,0),
+            N("rail_cycle","claw","레일건 충전","주포를 쏠 때 레일건이 발동할 확률이 35% 증가합니다.",new string[0],1,240000000,1.8,1,0,0),
+            N("rail_width","claw","넓은 관통","레일건의 타격 폭이 40% 넓어집니다.",new string[0],1,420000000,1.8,1,0,0),
+            N("rail_finish","claw","관통 끝 폭발","레일건이 마지막으로 관통한 잔해 위치가 짧게 뒤이어 폭발합니다.",new string[0],1,800000000,1.8,1,0,0),
+            N("orb_fast","claw","빠른 착탄","포격이 떨어지기까지 기다리는 시간이 30% 줄어듭니다.",new string[0],1,1200000000,1.8,1,0,0),
+            N("orb_radius","claw","넓은 포격","포격 폭발의 반경이 25% 증가합니다.",new string[0],1,2000000000,1.8,1,0,0),
+            N("mine_fuse","claw","빠른 기뢰","설치한 기뢰가 작동하기까지 걸리는 시간이 0.4초에서 0.2초로 줄어듭니다.",new string[0],1,8000000,1.8,1,0,0),
+            N("mine_stock","claw","기뢰 추가 배치","동시에 남겨 둘 수 있는 기뢰가 2개 늘어납니다.",new string[0],1,14000000,1.8,1,0,0),
+            N("frost_hold","claw","오래 얼리기","잔해가 얼어 있는 시간이 0.8초 늘어납니다.",new string[0],1,30000000,1.8,1,0,0),
+            N("frost_brittle","claw","얼음 깨기","얼어 있는 잔해에 주는 추가 피해가 2배에서 2.7배로 증가합니다.",new string[0],1,65000000,1.8,1,0,0),
+            N("cluster_cycle","claw","분열탄 장전","주포를 쏠 때 분열탄이 발동할 확률이 35% 증가합니다.",new string[0],1,1900000000,1.8,1,0,0),
+            N("cluster_radius","claw","넓은 파편 폭발","갈라진 파편의 폭발 반경이 25% 증가합니다.",new string[0],1,2800000000,1.8,1,0,0),
+            N("cluster_target","claw","나눠 조준하기","주변에 잔해가 여럿이면 파편이 서로 다른 잔해를 먼저 조준합니다.",new string[0],1,4000000000,1.8,1,0,0),
+            N("heat_hold","claw","예열 유지","사격을 잠깐 멈춰도 예열이 천천히 식습니다. 냉각 속도가 4분의 1로 줄어듭니다.",new string[0],1,2000000,1.8,1,0,0),
+            N("fm_speed","claw","빠른 미사일","미사일이 표적을 향해 날아가는 속도가 40% 증가합니다.",new string[0],1,250000,1.8,1,0,0),
+            N("fm_lock","claw","넓은 표적 탐색","미사일이 조준점 주변에서 표적을 찾는 반경이 30% 넓어집니다.",new string[0],1,450000,1.8,1,0,0),
+            N("salvo_charge","claw","전탄 충전","공격으로 얻는 전탄 게이지가 단계마다 25% 증가합니다.",new string[0],1,18000000,1.8,2,0,0),
+            N("salvo_opening","claw","전탄 사전 충전","보조 무기를 둘 이상 장착하면 전탄 게이지가 30% 찬 상태로 출동합니다.",new string[0],1,40000000,1.8,1,0,0),
+            N("salvo_duration","claw","길게 퍼붓기","전탄 발사 시간이 0.4초 늘어납니다.",new string[0],1,65000000,1.8,1,0,0),
+            N("path_drone_focus","claw","집중 편대","조준점 근처의 큰 잔해에 드론이 모여 공격합니다. 분산 편대와 하나만 선택합니다.",new string[0],1,35000,1,1,0,0),
+            N("path_drone_focus_up","claw","중장비 편대","집중 편대의 드론 한 발당 피해가 1 증가합니다.",new string[0],1,70000,1,1,0,0),
+            N("path_drone_spread","claw","분산 편대","드론들이 각자 다른 잔해를 맡습니다. 집중 편대와 하나만 선택합니다.",new string[0],1,35000,1,1,0,0),
+            N("path_drone_spread_up","claw","빠른 분산 수거","분산 편대의 공격 대기 시간이 25% 줄어듭니다.",new string[0],1,70000,1,1,0,0),
+            N("path_laser_focus","claw","집중 조사","같은 잔해에 2초 안에 레이저를 다시 쏘면 피해가 20%씩, 최대 100% 증가합니다. 표적을 바꾸면 초기화됩니다. 회전 조사와 하나만 선택합니다.",new string[0],1,22000,1,1,0,0),
+            N("path_laser_focus_up","claw","고출력 집중","집중 조사의 추가 피해 상한이 100%에서 200%로 늘어납니다.",new string[0],1,65000,1,1,0,0),
+            N("path_laser_sweep","claw","회전 조사","레이저가 좌우로 움직이며 세 번 훑습니다. 각 빔은 원래 위력의 45%입니다. 집중 조사와 하나만 선택합니다.",new string[0],1,22000,1,1,0,0),
+            N("path_laser_sweep_up","claw","강한 회전 빔","회전 조사 빔 한 줄의 위력이 45%에서 60%로 증가합니다.",new string[0],1,65000,1,1,0,0),
+            N("path_mine_stick","claw","붙는 기뢰","잔해에 닿은 기뢰가 달라붙어 따라가다가 1초 뒤 폭발합니다. 연쇄 기뢰와 함께 사용할 수 있습니다.",new string[0],1,6000000,1,1,0,0),
+            N("path_mine_stick_up","claw","강한 부착 폭발","붙는 기뢰의 폭발 피해가 50% 증가합니다.",new string[0],1,10000000,1,1,0,0),
+            N("path_mine_chain","claw","연쇄 기뢰","기뢰가 터지면 가까운 기뢰가 0.14초 간격으로 이어서 터집니다. 붙는 기뢰와 함께 사용할 수 있습니다.",new string[0],1,6000000,1,1,0,0),
+            N("path_mine_chain_up","claw","넓은 연쇄","다음 기뢰를 터뜨리는 연결 거리가 80에서 130으로 늘어납니다.",new string[0],1,10000000,1,1,0,0),
+            N("path_frost_hold","claw","집중 냉각","얼어 있는 잔해를 냉동 무기로 다시 맞히면 남은 동결 시간이 0.6초 늘어납니다. 최대 4초까지 유지합니다.",new string[0],1,30000000,1,1,0,0),
+            N("path_frost_hold_up","claw","깊은 냉각","반복 명중 시 동결 시간이 1초 늘어나고, 상한이 6초가 됩니다.",new string[0],1,55000000,1,1,0,0),
+            N("path_frost_spread","claw","퍼지는 냉기","얼어 있는 잔해를 부수면 바로 주변 잔해도 0.6초 동안 얼어붙습니다.",new string[0],1,30000000,1,1,0,0),
+            N("path_frost_spread_up","claw","넓은 냉기","퍼지는 냉기의 반경이 55에서 80으로, 동결 시간이 0.6초에서 1초로 늘어납니다.",new string[0],1,55000000,1,1,0,0),
+            N("path_salvo_focus","claw","집중 포화","전탄 발사를 조준점 주변 잔해에 집중합니다. 분산 포화와 하나만 선택합니다.",new string[0],1,9000000,1,1,0,0),
+            N("path_salvo_focus_up","claw","집중 탄막","집중 포화 중 발사하는 공격의 피해가 30% 증가합니다.",new string[0],1,16000000,1,1,0,0),
+            N("path_salvo_spread","claw","분산 포화","전탄 발사가 서로 다른 잔해를 먼저 조준합니다. 집중 포화와 하나만 선택합니다.",new string[0],1,9000000,1,1,0,0),
+            N("path_salvo_spread_up","claw","빠른 분산 발사","분산 포화의 연속 발사 간격이 20% 줄어듭니다.",new string[0],1,16000000,1,1,0,0),
+            N("prep_runs","claw","준비 출동 추가","행성마다 준비 출동이 1회 늘어납니다.",new string[0],1,6000000,3,2,0,0),
+            N("boss_runs","claw","보스 재도전 추가","행성마다 보스 도전 기회가 1회 늘어납니다.",new string[0],1,8000000,3,1,0,0),
+            N("auto_speed","eco","추적 가속","조준점이 더 빠르게 움직여 멀리 있는 잔해에도 빨리 닿습니다.",new[] { "auto_pilot" },1,1700000,1,1,0,0),
+            N("auto_scan","eco","고속 탐색","더 자주 주변을 살펴 가까운 표적으로 빠르게 바꿉니다.",new[] { "auto_speed" },1,3000000,1,1,0,0),
+            N("auto_cluster","eco","밀집 분석","여러 잔해를 한 번에 맞힐 수 있는 곳을 먼저 노립니다.",new[] { "auto_scan" },1,11500000,1,1,0,0),
+            N("auto_value","eco","가치 분석","비슷한 거리라면 고철을 많이 주는 잔해를 먼저 노립니다.",new[] { "auto_cluster" },1,24000000,1,1,0,0),
+            N("auto_boss","eco","보스 추적","보스 본체를 먼저 노립니다. 보스가 쏜 미사일과 복제체는 직접 조준하세요.",new[] { "auto_scan" },1,17500000,1,1,0,0),
+            N("auto_volley","eco","자동 전탄","전탄 발사가 충전되면 바로 씁니다. 전탄 발사와 보조 무기 2개가 필요합니다.",new[] { "auto_boss" },1,28500000,1,1,0,0),
+            N("auto_fuel","eco","연료 관리","연료가 30% 이하면 연료통을 먼저 노립니다.",new[] { "auto_scan" },1,12500000,1,1,0,0),
+            N("auto_hazard","eco","금고 탐색","일반 출동 중 AUTO가 황금 금고와 금고를 먼저 노립니다. 연료가 부족하면 연료를 우선합니다.",new[] { "auto_fuel" },1,95000000,1,1,0,0),
         };
-        public const int NodeCount = 285;   // 임시값
+        public const int NodeCount = 339;   // 임시값
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         static readonly HashSet<string> FormerKeyNodes = new HashSet<string> { "o_mega", "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_rail_a", "w_orb_a", "w_laser_b", "w_chain_b", "w_vac_b", "w_mine_b", "w_frz_b", "w_clus_b", "w_rail_b", "w_orb_b", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_route_claw", "n_twin" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("전격 구체"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격") };

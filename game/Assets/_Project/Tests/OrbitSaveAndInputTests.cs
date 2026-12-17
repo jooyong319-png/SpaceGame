@@ -70,7 +70,7 @@ namespace SalvageRun.Tests
 
         [TestCase("settingsOpen")]
         [TestCase("newsOpen")]
-        [TestCase("buyAsk")]
+        [TestCase("forkCompare")]
         [TestCase("wipeAsk")]
         public void ModalBlocksLaunchAndRoomKeys(string modal)
         {
@@ -84,7 +84,7 @@ namespace SalvageRun.Tests
                 var hud = go.AddComponent<SweepHud>(); game.hud = hud; hud.game = game; hud.lobby = false;
                 hud.flow = 2;
                 var field = hud.GetType().GetField(modal, PrivateInstance | BindingFlags.Public);
-                field.SetValue(hud, modal == "buyAsk" ? (object)0 : true);
+                field.SetValue(hud, modal == "forkCompare" ? (object)0 : true);
                 keyboard = InputSystem.AddDevice<Keyboard>(); keyboard.MakeCurrent();
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space, Key.LeftArrow, Key.Q)); InputSystem.Update();
                 hud.GetType().GetMethod("Update", PrivateInstance).Invoke(hud, null);

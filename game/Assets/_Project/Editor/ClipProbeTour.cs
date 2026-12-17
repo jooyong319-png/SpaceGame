@@ -34,14 +34,13 @@ namespace SalvageRun.EditorTools
 
         static void Close(SweepGame g)
         {
-            var h = g.hud; h.settingsOpen = false; h.newsOpen = false; h.TestBuyAsk(-1);
-            h.TestTip = -1; h.testShopTip = -1; h.lobby = false;
+            var h = g.hud; h.settingsOpen = false; h.newsOpen = false;
+            h.TestTip = -1; h.lobby = false;
         }
 
         static void Build()
         {
             acts = new List<System.Action<SweepGame>>();
-            string[] scenes = { "pro", "shop", "news", "fuel", "ev0", "ev1", "ev2", "ev3", "ev4", "gate", "chain" };
             for (int lang = 0; lang < 2; lang++)
             {
                 int L = lang;
@@ -50,8 +49,6 @@ namespace SalvageRun.EditorTools
                 acts.Add(g =>
                 {
                     Close(g); g.hud.flow = 2; g.sim.S.main = 0; g.sim.S.dead = false;
-                    foreach (var id in new[] { "e_shop" }) { int i = System.Array.FindIndex(SweepSim.Nodes, x => x.id == id); g.sim.S.lv[i] = 1; }
-                    g.sim.RollShop();
                 });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestSettings(); });
                 acts.Add(g => { Close(g); g.hud.flow = 3; g.sim.S.main = -1; g.sim.S.dead = false; });
@@ -59,15 +56,7 @@ namespace SalvageRun.EditorTools
                 acts.Add(g => { Close(g); g.hud.flow = 3; g.sim.S.dead = false; });
                 acts.Add(g => { Close(g); g.hud.flow = 3; });
                 for (int k = 0; k < 400; k++) { int kk = k; acts.Add(g => { g.hud.flow = 3; g.hud.TestTip = kk < g.hud.TileCount ? kk : -1; }); }
-                acts.Add(g => { Close(g); g.hud.flow = 5; });
-                for (int k = 0; k < 6; k++) { int kk = k; acts.Add(g => { g.hud.flow = 5; g.hud.testShopTip = kk; }); }
-                acts.Add(g => { g.hud.testShopTip = -1; g.hud.TestBuyAsk(0); });
                 acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.newsOpen = true; });
-                foreach (var sc in scenes)
-                {
-                    string id = sc; acts.Add(g => { Close(g); g.hud.flow = 2; g.hud.TestDlg(id); });
-                    for (int i = 0; i < 12; i++) { int ii = i; acts.Add(g => g.hud.TestDlgLine(ii)); }
-                }
                 for (int e = 0; e < 4; e++) { int ee = e; acts.Add(g => { Close(g); g.hud.TestEnd(ee); }); }
                 acts.Add(g => g.hud.TestEnd(-1));
                 // 📻 무전 — 모든 줄을 다 찍힌 채로

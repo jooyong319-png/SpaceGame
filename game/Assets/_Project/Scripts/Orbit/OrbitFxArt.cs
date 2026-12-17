@@ -45,24 +45,27 @@ namespace SalvageRun.Orbit
         static Sprite[] mine;
         static Sprite[] MakeMine()
         {
-            const int w = 15;
+            const int w = 21;
             var a = new Sprite[2];
             for (int f = 0; f < 2; f++)
             {
-                var px = new Color32[w * w]; float c = 7;
-                var body = new Color32(74, 70, 78, 255); var rim = new Color32(40, 36, 44, 255); var hl = new Color32(120, 116, 128, 255); var spike = new Color32(150, 146, 156, 255);
-                for (int y = 0; y < w; y++) for (int x = 0; x < w; x++)
+                var px = new Color32[w * w];
+                var black = new Color32(12,19,31,255);
+                var steel = new Color32(76,96,123,255);
+                var lip = new Color32(176,198,208,255);
+                var copper = new Color32(238,151,52,255);
+                for (int y=-10; y<=10; y++) for (int x=-10; x<=10; x++)
                 {
-                    float dx = x - c, dy = y - c, r = Mathf.Sqrt(dx * dx + dy * dy);
-                    if (r <= 4.6f) px[y * w + x] = r > 3.8f ? rim : (dx < 0 && dy > 0 && r < 3.2f && r > 1.6f ? hl : body);
+                    int u = Mathf.Abs(x), v = Mathf.Abs(y), r = u*u+v*v;
+                    int lo = Mathf.Min(u,v), hi = Mathf.Max(u,v);
+                    int index = (y+10)*w+x+10;
+                    bool foot = lo >= 4 && hi<=8 && hi-lo<=2 || lo<=1 && hi>=7;
+                    if (foot) px[index] = lo==1 || hi-lo==2 && lo>2 ? black : hi==8 ? copper : lip;
+                    if (r>64) continue;
+                    px[index] = r>49 ? black : r>35 ? (lo<2 ? copper : y>x ? lip : steel)
+                        : r>21 ? steel : r>9 ? black : f==1 ? new Color32(153,49,33,255)
+                        : r<=2 ? new Color32(255,251,191,255) : new Color32(255,65,27,255);
                 }
-                foreach (var (sx, sy) in new[] { (0, 1), (1, 0), (0, -1), (-1, 0) })
-                    for (int q = 5; q <= 7; q++) px[(int)(c + sy * q) * w + (int)(c + sx * q)] = spike;               // 가시 넷
-                foreach (var (sx, sy) in new[] { (1, 1), (1, -1), (-1, 1), (-1, -1) })
-                    px[(int)(c + sy * 4) * w + (int)(c + sx * 4)] = spike;                                           // 짧은 가시 넷
-                var light = f == 0 ? new Color32(255, 90, 74, 255) : new Color32(110, 30, 26, 255);
-                for (int y = 6; y <= 8; y++) for (int x = 6; x <= 8; x++) px[y * w + x] = light;
-                if (f == 0) px[8 * w + 7] = new Color32(255, 214, 200, 255);                                      // 불 심지
                 var tex = new Texture2D(w, w, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
                 tex.SetPixels32(px); tex.Apply();
                 a[f] = Sprite.Create(tex, new Rect(0, 0, w, w), new Vector2(0.5f, 0.5f), w); a[f].hideFlags = HideFlags.HideAndDontSave;

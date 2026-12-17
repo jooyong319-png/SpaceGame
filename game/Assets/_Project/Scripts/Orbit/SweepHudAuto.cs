@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit
             var body = new GUIStyle(label) { fontSize = 13, wordWrap = true };
             string description = unlocked
                 ? UiText("출동 중 자동으로 조준하고 공격합니다.\n마우스를 누르면 잠시 직접 조작합니다.\n출동과 강화 구매는 직접 선택하세요.", "Aims and fires automatically during a run.\nHold the mouse to take control temporarily.\nYou still choose upgrades and when to launch.")
-                : UiText("목성에 처음 도착하면 해금됩니다.\n해금 후에는 새 청소부도 사용할 수 있습니다.\n자동 조준·공격으로 청소를 지켜보세요.", "Unlocks on your first arrival at Jupiter.\nRemains available for subsequent clones.\nWatch your ship aim and fire automatically.");
+                : UiText("목성부터 스킬창 왼쪽 위에서 구매합니다.\n구매 후 자동 조준·공격을 켜고 끌 수 있습니다.\n루트를 초기화해도 유지됩니다.", "Available from Jupiter in the skill circuit.\nToggle automatic aim and fire after purchase.\nKept when resetting a route.");
             Lbl(new Rect(tip.x + 12, tip.y + 10, width - 24, 84), description, body);
         }
     }

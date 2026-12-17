@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit
             if (donutRun != R) { donutRun = R; donutK = -1; }
             dmgItems.Clear();
             double tot = 0; for (int i = 0; i < SweepSim.DmgCatN; i++) tot += R.dmgBy[i];
-            if (tot <= 0) { Lbl(new Rect(RT.x + 18, RT.y + 44, RT.width - 36, 20), Loc.T("<size=12><color=#5a6475>이번 판 피해 없음</color></size>"), label); return; }
+            if (tot <= 0) { Lbl(new Rect(RT.x + 18, RT.y + 44, RT.width - 36, 20), UiText("<size=12><color=#9aaabc>이번 판 피해 없음</color></size>", "<size=12><color=#9aaabc>No damage this run</color></size>"), label); return; }
             double etc = 0;
             for (int i = 0; i < SweepSim.DmgCatN; i++)
             {
@@ -38,25 +38,29 @@ namespace SalvageRun.Orbit
             if (etc > 0) dmgItems.Add((Loc.T("기타"), etc, DmgEtc));
 
             // 도넛 — 결과가 열리며 한 바퀴 차오른다
-            var dr = new Rect(RT.x + 14, RT.y + 28, 86, 86);
+            var dr = new Rect(RT.x + 14, RT.y + 37, 86, 86);
             float k = Mathf.Clamp01(tally);
-            if (Event.current.type == EventType.Repaint && (donutTex == null || Mathf.Abs(k - donutK) > 0.01f)) { donutK = k; BuildDonut(tot, k); }
+            if (Event.current.type == EventType.Repaint && (donutTex == null || Mathf.Abs(k - donutK) > 0.01f || k == 1 && donutK < 1)) { donutK = k; BuildDonut(tot, k); }
             if (donutTex != null) GUI.DrawTexture(dr, donutTex);
-            Lbl(new Rect(dr.x, dr.center.y - 18, dr.width, 18), Loc.T("<size=11><color=#8a93a3>총 피해</color></size>"), center);
-            Lbl(new Rect(dr.x - 6, dr.center.y - 2, dr.width + 12, 20), "<size=11><color=#ffdf95>" + KNum.Short(tot * k) + "</color></size>", center);
+            ReportText(new Rect(dr.center.x - 23, dr.center.y - 18, 46, 18), UiText("총 피해", "DMG"), 11,"b1cadd",center);
+            ReportText(new Rect(dr.center.x-24, dr.center.y-2, 48, 19),KNum.Short(tot*k),11,"ffdf95",center);
 
-            // 목록 — 두 줄로 (칸마다 이름 · 피해 · %)
-            float lx = dr.xMax + 12, ly = RT.y + 28, cw = (RT.xMax - 12 - lx) / 2, rh = 17f;
-            int rows = Mathf.CeilToInt(dmgItems.Count / 2f);
-            if (rows > 5) rh = 86f / rows;
+            // Separate name and amount columns even for long translated labels.
+            int cols = dmgItems.Count > 4 ? 2 : 1;
+            int rows = (dmgItems.Count + cols - 1) / cols;
+            float left = dr.xMax + 17, width = (RT.xMax - 12 - left) / cols;
+            float rh = Mathf.Min(23, 100f / rows);
             for (int i = 0; i < dmgItems.Count; i++)
             {
-                var it = dmgItems[i]; int col = i < rows ? 0 : 1, row = i < rows ? i : i - rows;
-                float x = lx + col * cw, y = ly + row * rh;
-                GUI.color = it.c; GUI.DrawTexture(new Rect(x, y + 5, 9, 9), white); GUI.color = Color.white;
-                string pc = (it.v / tot * 100).ToString(it.v / tot < 0.1 ? "0.0" : "0") + "%";
-                Lbl(new Rect(x + 13, y - 1, cw - 13, 20), "<size=11>" + (i == 0 ? "<color=#ffdf95>" + it.n + " ★</color>" : "<color=#c8d0dc>" + it.n + "</color>") + "</size>", label);
-                Lbl(new Rect(x + 13, y - 1, cw - 16, 20), "<size=11><color=#6f7a8c>" + KNum.Short(it.v) + "</color> <color=#e7ecf8>" + pc + "</color></size>", cost);
+                var it = dmgItems[i];
+                float x = left + i / rows * width;
+                float y = RT.y + 83 - rows * rh / 2 + i % rows * rh;
+                int font = rows > 5 ? 10 : cols == 2 ? 11 : 14;
+                float split = cols == 2 ? 111 : 164;
+                CastBox(new Rect(x,y+rh/2-4,8,8),it.c);
+                string pc = (it.v / tot * 100).ToString(it.v / tot < .1 ? "0.0" : "0") + "%";
+                ReportText(new Rect(x+13,y,split-14,rh+1),it.n,font,i == 0 ? "ffe09d" : "c1d3e3");
+                ReportText(new Rect(x+split,y,width-split-7,rh+1),cols == 2 ? pc : KNum.Short(it.v)+"  "+pc,font,"dbe9f7",cost);
             }
         }
 

@@ -131,6 +131,7 @@ namespace SalvageRun.Orbit
 
         void ShotImpact(SkyShot o, float u)
         {
+            SurfaceFlash(o.at,Mathf.Max(o.R,EffectPixel*48),LightFire,1.4f,.24f);
             EnsureOrbArt();
             Fireball(o.at, Mathf.Min(o.R, 0.45f) * 1.6f, 99f);                   // 폭발 그림도 여기서 — 섬광과 같은 자리 (Blast k 3 은 소리만 · 11-27 판독 「섬광이 폭발 중심에서 벗어남」)
             bool detailed = skyShots.Count <= 16;

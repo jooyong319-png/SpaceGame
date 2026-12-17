@@ -20,6 +20,7 @@ namespace SalvageRun.Orbit {
             var delta=b-a;float length=delta.magnitude;if(length<EffectPixel)return;
             var dir=delta/length;var side=new Vector3(-dir.y,dir.x);
             float u=EffectPixel,radius=(float)e.v/PxPerUnit;
+            AddLaserSurfaceLight(a,b,Mathf.Max(radius+u*22,u*30),1.15f);
             bool start=Time.time-lastSupportLaser>.24f,strong=sim.Lv("moon_laser_power")>0;
             lastSupportLaser=Time.time;int beat=supportLaserPulse++;
             var warm=new Color(1f,.32f,.12f,.28f);
@@ -48,6 +49,7 @@ namespace SalvageRun.Orbit {
         }
         void LaserContactFx(SwEvent e) {
             var p=EffectSnap(PxToWorld(e.x,e.y));float u=EffectPixel;
+            AddLaserSurfaceLight(p,p,u*17,1.5f);
             bool strong=sim.Lv("moon_laser_power")>0;
             int seed=((int)e.x+(int)e.y+supportLaserPulse)%8;
             for(int i=0;i<(strong?3:2);i++) {
@@ -62,13 +64,26 @@ namespace SalvageRun.Orbit {
         // Debris-sized pixels travel from collector to target; the flash stays on the hit.
         void DroneCollectFx(SwEvent e) {
             var a=EffectSnap(PxToWorld(e.x,e.y));var b=EffectSnap(PxToWorld(e.x2,e.y2));
-            PixelStroke(a,b,new Color(.3f,.85f,.9f,.32f),.10f);
-            for(int i=0;i<3;i++) {
-                var dir=i==0?Vector3.up:i==1?Vector3.right:-Vector3.right;
-                PixelStroke(b+dir*EffectPixel,b+dir*EffectPixel*3,new Color(.75f,1f,.9f),.12f);
+            float u = EffectPixel;
+            var aqua = new Color(.13f,.9f,1,.9f);
+            var iceWhite = new Color(.88f,1,1);
+            PixelStroke(a,b,new Color(.12f,.72f,.98f,.52f),.23f,3,126);
+            PixelStroke(a,b,iceWhite,.16f,1,127);
+            SurfaceFlash(b,22*u,aqua,1,.18f);
+            for(int i=0;i<6;i++)
+            {
+                float angle = .27f+i*Mathf.PI/3;
+                var d = new Vector3(Mathf.Cos(angle),Mathf.Sin(angle));
+                var p = PixelStroke(b+d*3*u,b+d*(i%2==0?11:7)*u,i%2==0?iceWhite:aqua,.21f,2,128);
+                if(p!=null)p.v=d*(36*u);
             }
-            var mote=PixelStroke(b,b+Vector3.right*EffectPixel,new Color(.5f,.95f,1f),.16f);
-            if(mote!=null)mote.v=(a-b)*3;
+            // Collected shards stream back to the drone.
+            for(int i=0;i<3;i++)
+            {
+                var mote = Add(pixel,b,2*u,i==0?iceWhite:aqua,9,.22f+i*.055f);
+                mote.a=b; mote.b=a; mote.size=2*u; mote.v.z=1; mote.sr.sortingOrder=127;
+            }
+            OrbitSfx.Play("drone_collect",.56f,.14f);
         }
         void PixelBlastFront(Vector3 at,float radius,Color color) {
             // A sparse front reaches the simulated radius without magnifying sprite pixels.
@@ -197,6 +212,7 @@ namespace SalvageRun.Orbit {
         void RailReadableFx(SwEvent e) {
             var a=PxToWorld(e.x,e.y);var b=PxToWorld(e.x2,e.y2);
             float delay=e.k==0?0:.09f;
+            AddSurfaceLight(a,b,EffectPixel*26,e.k==1?LightElectric:LightGold,1.15f,.16f,delay);
             var color=e.k==1?new Color(.4f,.9f,1f,1):e.k==2?new Color(1f,.55f,.2f,1):new Color(1f,.8f,.4f,1);
             ReadableTrace(a,b,color,delay,e.k!=0);
             if(e.k==2) {
@@ -267,6 +283,7 @@ namespace SalvageRun.Orbit {
             return FrostRadiusFx(Sheet("vfx_frost_upgrade_area",24),at,radiusWorld,114,1,Color.white);
         }
         void FrostAwakeFx(Vector3 at, float radiusWorld, float emphasis) {
+            SurfaceFlash(at,radiusWorld,LightFrost,1.05f,.35f);
             frostAwakeFrame=Time.frameCount; frostAwakePosition=at;
             FrostRadiusFx(Sheet("vfx_frost_awake_area",24),at,radiusWorld,118,3,new Color(1,1,1,Mathf.Min(1,emphasis+.15f)));
         }
@@ -278,6 +295,7 @@ namespace SalvageRun.Orbit {
             return PlayVfx(source,at,size,order,0,priority,tint)>=0;
         }
         void ClusterPixelFx(Vector3 at,float radius,float delay=0) {
+            SurfaceFlash(at,Mathf.Max(radius,EffectPixel*45),LightFire,1.3f,.25f,delay+.025f);
             float u=EffectPixel;radius=Mathf.Max(u*32,radius);
             int core=Mathf.Clamp(Mathf.RoundToInt(radius/u*.24f),12,26);
             // A filled hot burst restores the original impact mass; scan lines retain fine pixels.
@@ -324,6 +342,7 @@ namespace SalvageRun.Orbit {
             }
         }
         void ElectricAreaFx(Vector3 at,float radius,float emphasis=1) {
+            SurfaceFlash(at,Mathf.Max(radius,EffectPixel*40),LightElectric,1.2f*emphasis,.18f);
             // Area increases the reach, never the size of each source pixel.
             var c=new Color(.35f,.75f,1f,.8f*emphasis);
             for(int i=0;i<7;i++){float a=(i+.15f*Mathf.Sin(i*2.3f))*Mathf.PI*2/7;var d=new Vector3(Mathf.Cos(a),Mathf.Sin(a));Zap(at,at+d*radius*(i%2==0?1f:.72f),c,.16f,Mathf.Min(EffectPixel*10,radius*.12f),8);}

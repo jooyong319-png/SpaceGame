@@ -67,8 +67,21 @@ namespace SalvageRun.Orbit
             return new Vector2(Mathf.Clamp(offset.x, minX, Mathf.Max(minX, maxX)), Mathf.Clamp(offset.y, minY, Mathf.Max(minY, maxY)));
         }
         readonly Dictionary<long, Vector2[]> routes = new Dictionary<long, Vector2[]>();
-        public PlanetSkillLayout(SweepSim sim, bool groupDependencies = true, bool useBake = true)
+        public PlanetSkillLayout(SweepSim sim, bool groupDependencies = true, bool useBake = true, bool metadataOnly = false)
         {
+            if (metadataOnly)
+            {
+                for (int z = 0; z < 12; z++) zones[z] = new List<int>();
+                for (int i = 0; i < SweepSim.NodeCount; i++)
+                    if (!SweepSim.Retired(i) && !sim.OtherShipNode(i) && !SweepSim.Nodes[i].id.StartsWith("p_"))
+                        for (int st = 1; st <= StageCount(i); st++)
+                        {
+                            var n = new Node { stat = i, stage = st, zone = StageZone(i, st), from = st == 1 ? 0 : StageLevel(i, st - 1), level = StageLevel(i, st) };
+                            stages.Add(n); byStage.Add(n.key, n);
+                            if (st == 1) { nodes.Add(n); byStat.Add(i, n); }
+                        }
+                return;
+            }
             if(groupDependencies && useBake && LoadBake(sim.Ship))return;
             for (int z = 0; z < 12; z++)
             {

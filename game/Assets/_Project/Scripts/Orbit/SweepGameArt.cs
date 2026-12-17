@@ -16,36 +16,36 @@ namespace SalvageRun.Orbit
         const int FxCap = 4000; int fxVictim;
         P Add(Sprite s, Vector3 at, float size, Color c, int kind, float life, float grow = 0)
         {
+            P p;
             if (fx.Count >= FxCap)
             {
-                int vi = fxVictim++ % fx.Count; var vsr = fx[vi].sr;
-                vsr.sprite = s; vsr.color = c; vsr.sortingOrder = kind == 2 ? 90 : kind == 7 ? 38 : 40;
-                vsr.transform.position = at; vsr.transform.rotation = Quaternion.identity;
-                vsr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, s.bounds.size.x);
-                var vp = new P { sr = vsr, c = c, kind = kind, life = life, size = grow > 0 ? grow : size };
-                fx[vi] = vp; return vp;
+                p = fx[fxVictim];
+                fxVictim = (fxVictim + 1) % FxCap;
             }
-            var sr = pool.Count > 0 ? pool.Pop() : null;
-            if (sr == null) { var go = new GameObject("fx"); go.transform.SetParent(transform); sr = go.AddComponent<SpriteRenderer>(); }
-            sr.gameObject.SetActive(true);
-            sr.sprite = s; sr.color = c; sr.sortingOrder = kind == 2 ? 90 : kind == 7 ? 38 : 40;
-            sr.transform.position = at; sr.transform.rotation = Quaternion.identity;
-            sr.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, s.bounds.size.x);
-            var p = new P { sr = sr, c = c, kind = kind, life = life, size = grow > 0 ? grow : size };
-            fx.Add(p);
+            else
+            {
+                p = pool.Count > 0 ? pool.Pop() : new P(transform);
+                fx.Add(p);
+            }
+
+            // Callers may set a delay or a velocity after Add. Reset both on every reuse.
+            p.age = 0;
+            p.v = p.a = p.b = Vector3.zero;
+            p.c = c;
+            p.kind = kind;
+            p.life = life;
+            p.size = grow > 0 ? grow : size;
+            p.sr.sprite = s;
+            p.sr.color = c;
+            p.sr.sortingOrder = kind == 2 ? 90 : kind == 7 ? 38 : 40;
+            p.tr.SetPositionAndRotation(at, Quaternion.identity);
+            p.tr.localScale = Vector3.one * size / Mathf.Max(0.01f, s.bounds.size.x);
+            p.sr.enabled = true;
             return p;
         }
 
-        // 🧹 고리 예산 — 화면에 6개까지, 옅게 · 짧게 (09-24 사장님: 「무기들이 너무 다 지저분해」)
-        int ringsAlive;
-        void RingFx(Vector3 at, Color c, float life, float grow)
-        {
-            return;                                                                    // ⭕ 고리 연출 없앰 (09-24) — 폭발 · 서리 · 자석은 도트 애니가 맡는다
-#pragma warning disable CS0162
-            if (ringsAlive >= 6) return;
-            ringsAlive++; c.a *= 0.55f;
-            Add(ring, at, 0.1f, c, 5, life * 0.7f, grow);
-        }
+        // Legacy ring events deliberately leave the sprite work to the pixel animations.
+        void RingFx(Vector3 at, Color c, float life, float grow) { }
 
         // ───────────────────────────────── 🔫 조종실 포구 (시안 좌표 1280×720 → 월드)
         readonly List<SpriteRenderer> turPool = new List<SpriteRenderer>(); int turN, turFire;
@@ -94,8 +94,8 @@ namespace SalvageRun.Orbit
             var frames = SideTur2(w);
             return frames != null ? Tur2Tip(Tur2SideWidth, frames[0]) : TurW[w] * 0.8f;
         }
-        float TK => 2f * OrthoBase / 720f * (float)SweepSim.TurS;          // 시안 1px → 월드 (포구 크기 배율 포함)
-        Vector3 TW(float mx, float my) => new Vector3(cam.transform.position.x + (mx - 640) * TK, camBase - OrthoBase + (720 - my) * TK, 0);
+        float TK => 2f * (bossFrameWeight>0?cam.orthographicSize:OrthoBase) / 720f * (float)SweepSim.TurS;
+        Vector3 TW(float mx, float my) => new Vector3((bossFrameWeight>0?bossFramedCenter.x:cam.transform.position.x) + (mx - 640) * TK, (bossFrameWeight>0?bossFramedCenter.y-cam.orthographicSize:camBase-OrthoBase) + (720 - my) * TK, 0);
         SpriteRenderer TPiece(Sprite s, Color c, int order)
         {
             if (turN >= turPool.Count) { var go = new GameObject("tur"); go.transform.SetParent(transform); turPool.Add(go.AddComponent<SpriteRenderer>()); }
@@ -133,38 +133,6 @@ namespace SalvageRun.Orbit
         class FrameFx { public SpriteRenderer sr; public Sprite[] f; public float t, fps; }
         // 🪐 행성 특성 화면 (09-26) — 대적점(붉은 점선 소용돌이) · 돌풍(바람 줄기) · 혜성 꼬리
         SpriteRenderer spotView; float gustFx;
-        void TraitView(SweepRun R)
-        {
-            bool spot = sim.SpotOn;
-            if (spotView == null) spotView = Make(ring, Vector3.zero, 1f, new Color(1f, 0.4f, 0.28f, 0f), 6);
-            spotView.enabled = spot;
-            if (spot)
-            {
-                var c = PxToWorld(sim.SpotX, sim.SpotY); float w = (float)SweepSim.SpotR * 2 / PxPerUnit;
-                spotView.transform.position = c; spotView.transform.localScale = new Vector3(w / ring.bounds.size.x, w * (float)SweepSim.Tilt / ring.bounds.size.y, 1);
-                spotView.color = new Color(1f, 0.42f, 0.3f, 0.35f + 0.1f * Mathf.Sin(Time.time * 2));
-                if (Random.value < 0.6f)
-                {   // 소용돌이 — 가장자리에서 안으로 휘어 드는 점
-                    float a = Random.value * 6.283f, rr = w * 0.5f;
-                    var p = c + new Vector3(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr * (float)SweepSim.Tilt, 0);
-                    Add(pixel, p, 0.06f, new Color(1f, 0.5f, 0.35f, 0.7f), 0, 0.7f).v = (c - p) * 1.4f + new Vector3(-Mathf.Sin(a), Mathf.Cos(a) * (float)SweepSim.Tilt, 0) * rr * 1.2f;
-                }
-            }
-            if (sim.GustOn && Random.value < 0.8f)
-            {   // 돌풍 — 쏠리는 쪽으로 흐르는 옅은 줄기
-                float ga = (float)sim.GustA, rr = (float)(sim.Bo / PxPerUnit) * Random.Range(0.6f, 1.05f), a = ga + Random.Range(-1.6f, -0.3f);
-                var p = PxToWorld(SweepSim.EX + Mathf.Cos(a) * rr * PxPerUnit, SweepSim.EY + Mathf.Sin(a) * rr * PxPerUnit * (float)SweepSim.Tilt);
-                var tgt = PxToWorld(SweepSim.EX + Mathf.Cos(ga) * rr * PxPerUnit, SweepSim.EY + Mathf.Sin(ga) * rr * PxPerUnit * (float)SweepSim.Tilt);
-                var st = Add(pixel, p, 0.05f, new Color(0.7f, 0.85f, 1f, 0.45f), 0, 0.5f); st.v = (tgt - p).normalized * 3.2f;
-            }
-            var cm = sim.Comet;
-            if (cm != null)
-            {   // 혜성 꼬리 — 지나온 쪽으로 청백 알갱이
-                var p = PxToWorld(cm.x, cm.y); var back = -new Vector3((float)cm.vx, -(float)cm.vy, 0).normalized;
-                for (int q = 0; q < 3; q++) Add(pixel, p + back * Random.Range(0f, 0.25f) + (Vector3)(Random.insideUnitCircle * 0.08f), Random.Range(0.06f, 0.11f), Color.Lerp(new Color(0.75f, 0.92f, 1f, 0.9f), Color.white, Random.value), 0, 0.6f).v = back * Random.Range(1.5f, 3f);
-                if (Random.value < 0.3f) Add(glow, p, 0.5f, new Color(0.6f, 0.85f, 1f, 0.4f), 7, 0.2f);
-            }
-        }
         class Missile { public SpriteRenderer sr; public Vector3 p0, p1, p2; public float t, delay, dur, smokeT, baseScale; public bool small, noSmoke, pixelGrid; }
         // ⚡ 번개 차례로 튀기 · 🔫 포구 위치 (09-26 무기별 발사 방식 · 시안 https://claude.ai/artifact/Y679kvU53W1S3pprANSqgg)
         class LateBolt { public Vector3 p0, p1; public Color c; public float delay; public int hop; }
@@ -180,6 +148,7 @@ namespace SalvageRun.Orbit
         void Shot(Vector3 a, Vector3 b, Color c, float size, float delay, float dur) { var sr = Make(pixel, a, size, c, 63); sr.enabled = false; missiles.Add(new Missile { sr = sr, p0 = a, p1 = (a + b) / 2, p2 = b, delay = delay, dur = dur, small = true, noSmoke = true }); }
         void DrawBolt(LateBolt b)
         {
+            AddSurfaceLight(b.p0,b.p1,EffectPixel*32,LightElectric,1.3f,.11f);
             // Electricity: short cyan zigzags and a small contact spark, not a sustained beam.
             Zap(b.p0, b.p1, new Color(.35f, .75f, 1f), .11f, .09f, 5);
             Add(square, b.p1, .055f, new Color(.7f, .92f, 1f, .8f), 0, .09f);
@@ -198,6 +167,7 @@ namespace SalvageRun.Orbit
                 if (u >= 1)
                 {
                     Destroy(m.sr.gameObject); meteors.RemoveAt(i);
+                    SurfaceFlash(m.b,EffectPixel*72,LightFire,1.4f,.28f);
                     if (!MeteorHitFx(m.b) && PlayVfx(VBlast, m.b, 2.2f * OrthoBase / 6f, 58, 0, 2, null, Random.value < 0.5f) < 0) Add(glow, m.b, 0.9f, new Color(1f, 0.55f, 0.2f, 0.6f), 7, 0.5f); Burst(m.b, Orange, 6, 4f);   // 🎆 11-25 운석 착탄 = 폭발 그림 (없으면 둥근 빛)
                     shake = Mathf.Max(shake, 0.25f); flash = Mathf.Max(flash, 0.2f);
                     continue;
@@ -299,6 +269,34 @@ namespace SalvageRun.Orbit
             TBox(TAlong(b, ang, L - 2), 4, w, ang, tip, order + 2);
         }
         static readonly Color Metal = new Color(0.165f, 0.2f, 0.25f), Metal2 = new Color(0.23f, 0.27f, 0.34f), Dark = new Color(0.086f, 0.11f, 0.145f);
+        // One paired capacitor per power purchase. Follow the original turret pivot and recoil.
+        void PowerBanks(Vector3 at, float angle, int level, bool firing)
+        {
+            if (level < 1) return;
+            Color light = level == 3 ? Amber2 : level == 2 ? Cyan : Amber;
+            if (firing && FlashMul >= 1 && hud != null && !hud.reduceMotion) light = Color.white;
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                float side = sign * 13;
+                int length = 7 * level;
+                TBox(TAlong(at,angle,7+length*.5f,side),length+4,7,angle,new Color(.046f,.08f,.11f),3);
+                for (int k=0;k<level;k++)
+                    TBox(TAlong(at,angle,11+7*k,side),4,3,angle,light,4);
+            }
+        }
+
+        void PowerExhaust(Vector3 at, float angle)
+        {
+            int power = sim.Lv("c_pow");
+            if (power < 2 || hud == null || hud.reduceMotion || FlashMul < 1) return;
+            float u = EffectPixel;
+            Vector3 along = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * u;
+            Vector3 side = new Vector3(-along.y,along.x);
+            Color tint = power >= 3 ? Amber2 : Cyan;
+            for (int sign=-1;sign<=1;sign+=2)
+                PixelStroke(at+along*2+side*sign*3,at-along*(3+2*power)+side*sign*(5+power),tint,.10f,1,146);
+        }
+
         Vector3 ShotFrom()                                                             // 다음 포구 끝 (월드) · 반동
         {
             if (curW > 0 && sim.WeaponOwned(curW))
@@ -314,11 +312,13 @@ namespace SalvageRun.Orbit
             if (w == 0 && sim.Ship == SweepSim.HarpoonShip)
             {   // 🏹 11-28 작살선 포구는 코드로 그린 각진 섬광 (SweepGameHarpoon.cs)
                 float ha = Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)); if (TipOf(turFire, out var hp, out var hta)) { p = hp; ha = hta; }
-                HarpMuzzleFx(p, ha, 1f); return p;
+                HarpMuzzleFx(p, ha, 1f); PowerExhaust(p, ha); return p;
             }
             float fw = 60; var fs = w == 0 ? MainFire(out fw) : VMuzzle;   // 🎆 11-27 배마다 포구 그림 (빔 · 작살 · 전격 — 나머지는 공용 섬광)
-            MuzzleFx(0, p, Mathf.Atan2(-(float)(ty - by), (float)(tx - bx)), fw * TK, Color.white, n > 1 ? 0.06f : 0.09f, fs);
-            if (TipOf(turFire, out var tp, out _)) p = tp;                          // 🎆 11-27 탄도 그린 포신 끝에서 나간다 (섬광과 같은 자리)
+            float angle = Mathf.Atan2(-(float)(ty - by), (float)(tx - bx));
+            if (TipOf(turFire, out var tp, out var tipAngle)) { p = tp; angle = tipAngle; }
+            MuzzleFx(0, p, angle, fw * TK, Color.white, n > 1 ? 0.06f : 0.09f, fs);
+            if (w == 0) PowerExhaust(p, angle);                          // 🎆 11-27 탄도 그린 포신 끝에서 나간다 (섬광과 같은 자리)
             return p;
         }
         public static Color WeaponCol(int w) => w switch { 1 => new Color(1f, 0.3f, 0.37f), 2 => new Color(0.62f, 0.85f, 1f), 3 => new Color(0.37f, 0.9f, 0.78f), 4 => new Color(1f, 0.6f, 0.24f), 5 => new Color(0.75f, 0.94f, 1f), 6 => new Color(1f, 0.82f, 0.4f), 7 => Color.white, 8 => new Color(1f, 0.62f, 0.32f), _ => new Color(1f, 0.76f, 0.35f) };
@@ -355,8 +355,11 @@ namespace SalvageRun.Orbit
                     {
                         var head = Tur2Frame(tur2, mainFireAt[i], mainFiring[i]);
                         if (Time.time - mainFireAt[i] >= Tur2FireSeconds) mainFiring[i] = false;
-                        TSprite(head, TAlong(B(i), A(i), -recoil[i] * 6), Tur2MainWidth, A(i) - Mathf.PI / 2, 2);
-                        TipSee(i, B(i), A(i), Tur2MainWidth, head, true);
+                        float angle = A(i);
+                        var basePos = TAlong(B(i), angle, -recoil[i] * 6);
+                        TSprite(head, basePos, Tur2MainWidth, angle - Mathf.PI / 2, 2);
+                        PowerBanks(basePos, angle, sim.Lv("c_pow"), mainFiring[i]);
+                        TipSee(i, basePos, angle, Tur2MainWidth, head, true);
                     }
                 }
                 else if (ts != null)                                                            // 🔫 픽셀랩 포대 그림 (위를 보는 그림 → -90°)
@@ -412,12 +415,7 @@ namespace SalvageRun.Orbit
         static Sprite consoleSpr, mountSpr; static bool consoleTried;
         int curW;                                                                     // 지금 쏘는 무기 — 발동 신호가 먼저 와서 효과가 그 포대에서 나간다
         readonly Vector3[] wTgt = new Vector3[10]; readonly float[] wRec = new float[10];
-        static readonly float[] WSlot = { -70, 70, -140, 140, -210, -280, -350, -420 };   // 11-27 9번째 궤도 포격 — 왼쪽 끝 한 칸 더   // 96 간격이면 무기 8개 중 셋이 화면 왼쪽 밖 · 오른쪽 액정 뒤였다 (09-26 사장님 「무기들이 다 안 보여」) — 왼쪽 여섯 · 오른쪽 둘, 액정 앞까지
-        Vector3 WTurretPos(int w)
-        {
-            int k = 0; for (int i = 1; i < w; i++) if (sim.WeaponOwned(i)) k++;
-            return TW(640 + WSlot[Mathf.Min(k, WSlot.Length - 1)], 668);          // 오른쪽은 두 칸까지 — 그 너머는 이번 판 자리
-        }
+        Vector3 WTurretPos(int w) => TW(sim.RackX(w), SweepSim.RackHeight);
         float WTurretAng(int w, Vector3 b) { var t = wTgt[w] == Vector3.zero ? turAim : wTgt[w]; var d = t - b; return Mathf.Atan2(d.y, d.x); }
         void WeaponTurrets(float dt)
         {
@@ -452,7 +450,7 @@ namespace SalvageRun.Orbit
             var aS = hud == null ? Vector2.zero : sim.R != null && !sim.R.over ? hud.TallyScreen : hud.CreditScreen;   // 출동 중엔 금화가 계산대로
             Vector3 anchor = hud != null ? ScreenToWorld(aS) : Vector3.zero;
             anchor.z = 0;
-            ringsAlive = 0; fireballsThisFrame = 0; foreach (var q in fx) if (q.kind == 5) ringsAlive++;
+            fireballsThisFrame = 0;
             for (int i = frameFx.Count - 1; i >= 0; i--)
             {
                 var ff = frameFx[i]; ff.t += dt; int fi = (int)(ff.t * ff.fps);
@@ -469,13 +467,16 @@ namespace SalvageRun.Orbit
                 vacT -= dt; vacView.enabled = vacT > 0 && sim.R != null && !sim.R.over;
                 if (vacView.enabled) { vacView.sprite = animVortex[(int)(Time.time * 14) % animVortex.Length]; vacView.color = new Color(1, 1, 1, 0.7f * Mathf.Clamp01(vacT / 0.12f)); }
             }
-            for (int i = fx.Count - 1; i >= 0; i--)
+            int liveBefore = fx.Count;
+            bool expired = false;
+            for (int i = liveBefore - 1; i >= 0; i--)
             {
                 var p = fx[i];
+                bool delayed = p.age < 0;
                 p.age += dt;
-                p.sr.enabled = p.age >= 0;                                          // 늦게 나타나는 것 (작살이 닿는 자리) — 나이가 음수인 동안 숨긴다
+                if (delayed) p.sr.enabled = p.age >= 0;                                          // 늦게 나타나는 것 (작살이 닿는 자리) — 나이가 음수인 동안 숨긴다
                 float k = Mathf.Max(0, p.age) / p.life;
-                var tr = p.sr.transform;
+                var tr = p.tr;
                 bool dead = k >= 1f;
                 switch (p.kind)
                 {
@@ -550,8 +551,16 @@ namespace SalvageRun.Orbit
                         break;
                     }
                 }
-                if (dead) { p.sr.gameObject.SetActive(false); pool.Push(p.sr); fx.RemoveAt(i); }
+                if (dead)
+                {
+                    p.sr.enabled = false;
+                    pool.Push(p);
+                    fx[i] = null;
+                    expired = true;
+                }
             }
+            // One stable compaction also preserves the order used for recycling at the cap.
+            if (expired) fx.RemoveAll(p => p == null);
             for (int i = pops.Count - 1; i >= 0; i--) { pops[i].age += dt; pops[i].px.y -= 30 * dt; if (pops[i].age > 1f) pops.RemoveAt(i); }
             for (int i = notices.Count - 1; i >= 0; i--) { notices[i].t += Time.unscaledDeltaTime; if (notices[i].t > 2.8f) notices.RemoveAt(i); }
         }

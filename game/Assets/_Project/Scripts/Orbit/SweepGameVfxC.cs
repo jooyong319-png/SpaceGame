@@ -104,13 +104,13 @@ namespace SalvageRun.Orbit
             gateReadySeen = ready;
             if (ready)
             {
-                int lines = Mathf.CeilToInt((float)(System.Math.Max(0, gj.hp) / System.Math.Max(1.0, gj.max)) * sim.GateLines);
+                int lines = SweepSim.RemainingGateLines(gj.hp, gj.max, sim.GateLines);
                 if (gateLinesSeen >= 0 && lines < gateLinesSeen) GateLineFx(gp);
                 gateLinesSeen = lines;
             }
             else ShieldHex(gp);
         }
-        void LateUpdate() { if (shieldFace != null) shieldFace.enabled = shieldFaceFrame == Time.frameCount; }   // 이번 프레임에 방어막을 안 그렸으면 벌집도 끔
+        void LateUpdate() { ApplyBossImpactCamera(); AlignBossOverlay(); if (shieldFace != null) shieldFace.enabled = shieldFaceFrame == Time.frameCount; }   // 이번 프레임에 방어막을 안 그렸으면 벌집도 끔
         /// <summary>방어막 맞음 — 맞은 쪽 육각 변 하나가 밝게 · 이웃 변 반쪽씩 · 안쪽 평행선 · 네모 불똥 (ShieldHex 와 같은 회전)</summary>
         float shFlashAt = -9, shFlashAng; Vector3 shFlashC;
         /// <summary>HUD 관문 이름표가 맞은 변을 덮지 않게 — 반짝이는 동안 1 → 0 (11-27: 관문이 화면 위쪽이면 이름표가 막 아래로 내려와 배 쪽 변을 짙은 상자로 덮었다)</summary>

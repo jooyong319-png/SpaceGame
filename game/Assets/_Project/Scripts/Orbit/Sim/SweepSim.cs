@@ -12,16 +12,23 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public const double EX = 480, EY = 310, Tilt = 0.6;
-        public const int GateRunsFirst = 3, GateRunsN = 3, GateWaitN = 5;   // 🛰 12-05 사장님 「2판 동안 보스 잡기 · 못 잡으면 게임 오버」
+        public const int GateRunsFirst = 2, GateRunsN = 2, GateWaitN = 3;   // 🛰 12-05 사장님 「2판 동안 보스 잡기 · 못 잡으면 게임 오버」
         public double RecordBonus => M.bestZone > Frontier ? 0.30 - 0.20 * Frontier / Math.Max(1, M.bestZone) : 0;   // 임시값
         public static readonly int[] MainUnlockZone = { 0, 2, 5 };   // 임시값: 주포 해금 = 기록(가장 먼 행성 순위) · 빔 처음부터 · 미사일 화성 · 작살 토성 (사장님 12-04)
         public bool MainOpen(int i) => i >= 0 && i < Ships.Length && M.bestZone >= MainUnlockZone[i];
         public bool PickMain(int i) { if (S.main >= 0 || !MainOpen(i)) return false; S.main = i; return true; }
         public void NextClone()
         {
-            M.history.Add(new PastCompany { company = M.clone, reached = Frontier, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, broke = S.brokeAll, chain = S.chainAll, earned = S.earnedAll });
-            M.lastFail = Frontier; M.tapes++; M.clone++;
+            // A successful cleaner was already archived in FinishCleanup.
+            if (!M.won)
+            {
+                M.history.Add(new PastCompany { company = M.clone, reached = Frontier, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, broke = S.brokeAll, chain = S.chainAll, earned = S.earnedAll });
+                M.lastFail = Frontier;
+            }
+            M.tapes++; M.clone++;
+            CompletedRun = null;
             S = new SweepState { startedAt = M.playSeconds, layout = 2 };
+            InitializeSkillPayments(S.version);
             Preview();
         }
 
@@ -34,7 +41,22 @@ namespace SalvageRun.Orbit.Sim
         public static double Econ = 0.096;             // 봇 · 시험용 값 배율
         public static double RefillRate = 0.5;     // 1초에 목표 수의 절반씩 스며든다 — 초반엔 도구가, 후반엔 이 속도가 천장
 
-        static SweepSim() { for (int i = 0; i < Nodes.Length; i++) NodeIx[Nodes[i].id] = i; ConfigureEarlySkills(); ApplyPlanetChains(); }
+        static SweepSim()
+        {
+            for (int i = 0; i < Nodes.Length; i++) NodeIx[Nodes[i].id] = i;
+            ConfigureEarlySkills();
+            ConfigureExpandedSkills();
+            ConfigureRouteBranches();
+            // The catalog is final here. Check retirement once, but always read live save levels.
+            retiredByNode = new bool[Nodes.Length];
+            for (int i = 0; i < Nodes.Length; i++)
+            {
+                string id = Nodes[i].id;
+                retiredByNode[i] = id.EndsWith("_weak", StringComparison.Ordinal) || RetiredIds.Contains(id);
+            }
+            IndexRoutes();
+            ApplyPlanetChains();
+        }
 
         public SweepSim(SweepState s = null, SweepMeta m = null, int seed = 0)
         {
@@ -44,7 +66,7 @@ namespace SalvageRun.Orbit.Sim
             if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
             int savedVersion = S.version;
-            S.version = 46;
+            S.version = 51;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
@@ -55,16 +77,26 @@ namespace SalvageRun.Orbit.Sim
             int removedShop = NodeIx["e_shop"];
             if (S.lv[removedShop] > 0) { S.cash += CostAt(removedShop, 0); S.lv[removedShop] = 0; } // Refund once; do not erase equipped legacy parts.
             if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
-            if (ShopOpen && (S.shop == null || S.shop.Count == 0)) RollShop();
             if (M.news.Count == 0) AddNews("first_run");
             RecordArrivalStory();
             if (ContractsOn && (S.contract < 0 || S.contract < Contracts.Length && Contracts[S.contract].orbit < 0)) RollContract();     // 의뢰가 비었거나 이제 없는 압류 딱지 의뢰면 새로
+            InitializeSkillPayments(savedVersion);
+            // Old Auto included these behaviors. Keep the original payment and grant no new priorities.
+            if (savedVersion < 51 && AutoUnlocked)
+                foreach (string id in new[] { "auto_speed", "auto_scan", "auto_cluster", "auto_boss", "auto_volley" })
+                    S.lv[NodeIx[id]] = 1;
+            if(savedVersion<50){S.gateWait=Math.Min(S.gateWait,PreparationRuns);S.gateRuns=Math.Min(S.gateRuns,BossAttemptRuns);}
+            PreserveOwnedResearch();
             Preview();
         }
 
         double Rnd() => rng.NextDouble();
         double Rnd(double a, double b) => a + rng.NextDouble() * (b - a);
-        public int Lv(string id) => Retired(NodeIx[id]) ? 0 : S.lv[NodeIx[id]];
+        public int Lv(string id)
+        {
+            int stat = NodeIx[id];
+            return retiredByNode[stat] ? 0 : S.lv[stat];
+        }
         void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0)
         { if (Events.Count < 4000) Events.Enqueue(new SwEvent { kind = k, shot = k == SwEv.Strike ? visualShot : 0, x = x, y = y, v = v, k = kk, text = text, x2 = x2, y2 = y2 }); }
 
@@ -77,8 +109,8 @@ namespace SalvageRun.Orbit.Sim
         public static readonly double[] ProcBase = { 0, 0.12, 0.10, 0.08, 0.08, 0.08, 0.06, 0.04, 0.05 };   // ☄ 9 궤도 포격 0.05 임시값
         public const double ProcK = 1.8;                                          // 🔫 09-26 밤 사장님 「무기들이 너무 약한 것 같아」 — 발동 확률 ×1.8 (0.5초 한 발 · 한 판 30초면 몇 번 안 터졌다)
         static readonly string[] ProcUp = { null, "w_laser_u", "w_chain_u", "w_vac_u", "w_mine_u", "w_frz_u", "w_clus_u", "w_rail_u", "w_orb_u" };
-        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ProcK * ProcBase[w] * (Lv(ProcUp[w]) >= 1 ? 1.5 : 1) * (Lv(ProcUp[w]) >= 3 ? 2 : 1);   // 임시값
-        void FireW(int w) { wMul = w > 0 && Lv(ProcUp[w]) >= 3 ? 2 : 1; int sv = dmgCat; dmgCat = WCat(w); Fire(w); dmgCat = sv; wMul = 1; }   // 임시값
+        public double ProcChance(int w) => w <= 0 || w >= ProcBase.Length || !WeaponOwned(w) ? 0 : ExpandedProc(w) * ProcK * ProcBase[w] * UpgradeProcScale(Lv(ProcUp[w]));   // 임시값
+        void FireW(int w) { wMul = (w > 0 ? UpgradeDamageScale(Lv(ProcUp[w])) : 1)*volleyModePower; int sv = dmgCat; dmgCat = WCat(w); Fire(w); if(w==1)FirePairedLaser(); dmgCat = sv; wMul = 1; }   // 임시값
         // 피해 집계 — 0 주포 · 1~8 보조 무기 · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성
         public const int DmgCatN = 14;   // 초신성 씨앗은 13번 피해 분류
         public const int OrbCat = 8, DroneCat = 9, BlastCat = 10, HoleCat = 11, TraitCat = 12;
@@ -95,9 +127,9 @@ namespace SalvageRun.Orbit.Sim
         }
         public int OwnedWeapons { get { int n = 0; for (int w = 1; w < ProcBase.Length; w++) if (WeaponOwned(w)) n++; return n; } }
         public int VolleyLv => Math.Min(3, Lv("v_volley"));
-        static readonly double[] VolleyDur = { 0, 0.5, 0.8, 1.1 }, VolleyGap = { 0, 0.16, 0.12, 0.09 }, VolleyFill = { 0, 0.5, 0.75, 1 };   // 3단계 = 09-26 전의 세기
+        static readonly double[] VolleyDur = { 0, 0.5, 0.8, 1.1 }, VolleyGap = { 0, 0.16, 0.12, 0.09 }, VolleyFill = { 0, 0.8, 0.9, 1 };   // 3단계 = 09-26 전의 세기
         public bool VolleyOn => OwnedWeapons >= 2 && VolleyLv > 0;                            // 🚀 전탄 발사 — 무기 둘부터
-        public double VolleyGain => (0.012 + 0.006 * OwnedWeapons * (Lv("w_slot2") > 0 ? 1.3 : 1)) * VolleyFill[VolleyLv];
+        public double VolleyGain => (0.012 + 0.006 * OwnedWeapons * (Lv("w_slot2") > 0 ? 1.3 : 1)) * VolleyFill[VolleyLv] * (1+.25*Lv("salvo_charge"));
         bool PickNear(double cx, double cy, double rad, out double x, out double y)
         {
             x = cx; y = cy; Junk best = null; int seen = 0;
@@ -113,12 +145,20 @@ namespace SalvageRun.Orbit.Sim
         }
         void FireAt(int w, double x, double y) { var r = R; double ox = r.ax, oy = r.ay; r.ax = x; r.ay = y; FireW(w); r.ax = ox; r.ay = oy; }
         /// <summary>🚀 전탄 발사를 스킬로 (09-26 사장님 「수동으로 누르게」) — 게이지가 차면 멈춰 기다리고, Space · 단추로 쏜다. 봇 · 자동은 false</summary>
+        public bool AutoControlling;
+        public void SetAutoInput(bool enabled, bool takingControl)
+        {
+            bool on = enabled && AutoUnlocked;
+            AutoControlling = on && !takingControl;
+            VolleyManual = !on || Lv("auto_volley")==0;
+        }
         public bool VolleyManual;
         public bool VolleyReady => VolleyOn && R != null && !R.over && R.volleyT <= 0 && R.volley >= 1;
         public bool FireVolley()
         {
             if (!VolleyReady) return false;
-            var r = R; r.fuel = Math.Max(0, r.fuel - VolleyFuel); r.volley = 0; r.volleyT = VolleyDur[VolleyLv]; r.volleyNext = 0; Emit(SwEv.Volley, r.ax, r.ay, OwnedWeapons, 0, Loc.T("전탄 발사!"));
+            var r = R; r.fuel = Math.Max(0, r.fuel - VolleyFuel); r.volley = 0; r.volleyT = VolleyDur[VolleyLv]+.4*Lv("salvo_duration"); r.volleyNext = 0; Emit(SwEv.Volley, r.ax, r.ay, OwnedWeapons, 0, Loc.T("전탄 발사!"));
+            salvoTargets.Clear();
             P53Volley();
             return true;
         }
@@ -128,14 +168,15 @@ namespace SalvageRun.Orbit.Sim
             if (r.volleyT <= 0) return;
             r.volleyT -= dt; r.volleyNext -= dt;
             if (r.volleyNext > 0) return;
-            r.volleyNext = VolleyGap[VolleyLv];
+            r.volleyNext = VolleyGap[VolleyLv]*(Lv("path_salvo_spread_up")>0?.8:1);
             for (int w = 0; w < ProcBase.Length; w++)
             {
                 if (w > 0 && !WeaponOwned(w)) continue;
                 double tx = p53LastX, ty = p53LastY;
-                if (!p53LastUsed && !PickNear(EX, EY, Math.Max(420, Bo), out tx, out ty)) continue;   // 🗺 11-13 넓어진 맵 끝까지
+                if (!p53LastUsed && !PickBranchedSalvo(out tx, out ty)) continue;   // 🗺 11-13 넓어진 맵 끝까지
                 Emit(SwEv.Proc, tx, ty - 20, w, 1);                                  // kk 1 = 전탄 (글자 없이 포대만 번쩍)
-                FireAt(w, tx, ty);
+                volleyModePower=Lv("path_salvo_focus_up")>0?1.3:1;
+                try{FireAt(w, tx, ty);}finally{volleyModePower=1;}
             }
         }
 
@@ -160,7 +201,8 @@ namespace SalvageRun.Orbit.Sim
         public bool Equip(int w) { if (!WeaponOwned(w) || R != null && !R.over) return false; S.weapon = w; if (S.weapon2 == w) S.weapon2 = -1; return true; }
         public bool Equip2(int w) { if (Lv("w_slot2") <= 0 || w >= 0 && (!WeaponOwned(w) || w == S.weapon) || R != null && !R.over) return false; S.weapon2 = w; return true; }
         public bool ContractsOn => false;                                       // 의뢰는 없앴다 (09-26 사장님 「의미 없다」) — e_quest 칸은 트리에서 뺀다
-        public static bool Retired(int i) => Nodes[i].id.EndsWith("_weak") || RetiredIds.Contains(Nodes[i].id);
+        static readonly bool[] retiredByNode;
+        public static bool Retired(int i) => retiredByNode[i];
         static readonly HashSet<string> RetiredIds = new HashSet<string> { "z7_mark", "c_magnet", "z3_fan", "z4_lens", "e_shop", "e_quest", "c_spd", "h_pow1", "h_pow2", "h_pow3", "i_claw", "m_claw", "k_claw", "m_crit", "h_luck", "h_fuel", "m_fuel", "h_gate2", "h_gate3", "h_gate4", "d_fact", "h_dr", "m_dcount", "k_drone", "i_drone", "m_drone", "s_speed", "i_bh", "k_bh", "h_chain", "h_val", "i_eco", "m_val", "k_eco", "i_route", "m_route", "k_route", "h_shop", "w_slot2", "q_lazy", "g_beam_r", "w_laser_e", "w_laser_x", "w_laser_be", "w_laser_bx", "w_chain_be", "w_chain_bx", "w_vac_e", "w_vac_x", "w_vac_be", "w_vac_bx", "w_mine_e", "w_mine_x", "w_mine_be", "w_mine_bx", "w_frz_be", "w_frz_bx", "w_clus_be", "w_clus_bx", "w_rail_e", "w_rail_x", "w_rail_be", "w_rail_bx", "w_orb_e", "w_orb_x", "w_orb_be", "w_orb_bx" };
         static readonly Dictionary<string, int> OldMax40 = new Dictionary<string, int> { ["c_pow"] = 12, ["c_crit"] = 6, ["c_fuel"] = 10, ["d_n"] = 8, ["d_mag"] = 5, ["b_n"] = 4, ["b_br"] = 6, ["e_val"] = 10, ["c_rad"] = 8, ["c_double"] = 5, ["d_spd"] = 6, ["d_reach"] = 5, ["c_find"] = 5, ["b_pr"] = 6, ["b_cap"] = 6, ["b_pf"] = 5, ["b_chain"] = 8, ["b_pack"] = 5, ["e_vault"] = 6, ["e_att"] = 5, ["e_save"] = 5, ["n_rate"] = 4, ["n_feed"] = 4, ["n_blast"] = 4 };   // 임시값
         int EffectLevel(string id) => EffectLevelAt(id, Lv(id));   // 임시값
@@ -196,29 +238,36 @@ namespace SalvageRun.Orbit.Sim
         static readonly double[] PowerUpgradeSteps = { 1.0, 1.5, 2.0, 2.6 };
         public static double PowerUpgradeAt(int level) => PowerUpgradeSteps[Math.Max(0, Math.Min(PowerUpgradeSteps.Length - 1, level))];
         public double DmgMul => PowerUpgradeAt(Lv("c_pow")) * wMul * RawDmgMul * OutputK * (R != null ? 1 + R.consDmg / 100.0 : 1);   // 임시값
+        static readonly double[] routeDamageSteps = { 0, 0.05, 0.1, 0.2, 0.35 };
+        static readonly double[] criticalChanceSteps = { 0.0, 0.12, 0.24, 0.4 };
+        static readonly int[] droneCountSteps = { 0, 3, 6, 10 };
+        static readonly double[] droneValueSteps = { 1.0, 1.5, 2.0, 3.0 };
+        static readonly double[] blastRadiusSteps = { 1.0, 1.25, 1.5, 1.85 };
         double wMul = 1;
-        double RawDmgMul => 1 + 0.08 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? new[] { 0, 0.05, 0.1, 0.2, 0.35 }[Math.Min(4, S.orbit)] : 0);
+        double RawDmgMul => 1 + 0.08 * Lv("c_spd") + Part("dmg") + Part("spd") + (Lv("k_claw") > 0 ? 0.4 : 0) + TapBonus + 0.10 * Lv("i_claw") + (Lv("x_route_claw") > 0 ? routeDamageSteps[Math.Min(4, S.orbit)] : 0);
         public double TapBonus => Lv("q_lazy") > 0 && R != null ? 0.03 * R.tapCombo : 0;   // ★ 연타 장인 (예전 자리 · id 는 q_lazy 그대로 — 저장 호환)
         public double Pow => ClawDmg * DmgMul * clickMul * awkPow;                         // 무기 화력 (소수는 확률로) · awkPow = 배 전용 각성 한 방
         int RoundP(double v) => (int)v + (Rnd() < v - (int)v ? 1 : 0);
         public double HpMul => ((1 + 0.35 * Frontier) * Orbits[S.orbit].hp) * (Lv("k_route") > 0 ? 1.2 : 1) * (M.endless ? Math.Pow(1.15, M.depth) : 1);   // 잔해 체력 배율 — 청구서 한 장마다 +35% (09-26 사장님 「너무 쉽게 부서진다」 — 한 방 비율 80~97% 였다)
         public int BlastDmg => 2 + (int)Math.Round(2 * ClawDmg * Math.Pow(DmgMul / OutputK, BlastPowK) * OutputK);   // 모든 무기 출력 배율 한 번 · 임시값
         public static double BlastPowK = 1;
-        public double Crit => (new[] { 0.0, 0.12, 0.24, 0.4 })[Lv("c_crit")] + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);   // 임시값
+        public double Crit => criticalChanceSteps[Lv("c_crit")] + Part("crit") + (Lv("x_claw_arm") > 0 ? 0.1 : 0);   // 임시값
         public int CritX => (Lv("x_claw_arm") > 0 ? 4 : 3) + (Lv("c_crit") == 3 ? 1 : 0);   // 임시값
-        public int DroneCount => DronesOn ? (int)Math.Ceiling((new[] { 0, 3, 6, 10 })[Lv("d_n")] * (Lv("x_horde") > 0 ? 1.5 : 1)) : 0;   // 임시값
+        public int DroneCount => DronesOn ? (int)Math.Ceiling(droneCountSteps[Lv("d_n")] * (Lv("x_horde") > 0 ? 1.5 : 1)) : 0;   // 임시값
         public double DroneCd => Math.Max(0.4, 1 - 0.1 * EffectLevel("d_spd")) * (Lv("x_drone_bh") > 0 && R != null && R.holding ? 0.5 : 1);
         public double Reach => (80 + 15 * EffectLevel("d_reach")) * MapK;   // 🗺 11-13 띠가 넓어진 만큼 — 멀어서 놀지 않게
         public int Grade => 1 + Lv("d_grade");
         public int DroneDmg => (int)Math.Ceiling(2 * Grade * HpMul * OutputK) * (Lv("x_arm_drone") > 0 ? 2 : 1) * (Lv("x_elite") > 0 ? 2 : 1);   // 임시값
-        public double DroneMag => (new[] { 1.0, 1.5, 2.0, 3.0 })[Lv("d_mag")] * (1 + Part("drone"));   // 임시값
+        // Salvage drones keep pace with debris armor; boss damage grows with bought upgrades instead.
+        public int DroneBossDmg => (int)Math.Ceiling(2 * Grade * PowerUpgradeAt(Lv("c_pow")) * (1 + .2 * Frontier));
+        public double DroneMag => droneValueSteps[Lv("d_mag")] * (1 + Part("drone"));   // 임시값
         public static double DroneValK = 0.4;                                     // 🛸 09-27 드론이 부순 값 몫 — 드론이 다시 일하게 되면서 난이도를 지키려고 (봇 끝 시간 맞춤)
         public int Bombs => BombsOn ? Math.Min(6, 2 + Lv("b_n") + (Frontier >= 7 ? 1 : 0)) : 0;
         public double PullR => (260 + 30 * EffectLevel("b_pr")) * (1 + 0.15 * Lv("m_bh")) * RadK;   // 🗺 11-13 맵 배율                // 🌀 09-26 밤 「뭐든지 다 빨아들이게」 → 「범위가 너무 넓어」 — 260 + 30×칸 (예전 90 + 14 · 한때 화면 전체)
         public double PullBase => 500;                                                         // 원 가장자리에서도 끌려오는 기본 힘
-        public double PullF => 1 + 0.25 * EffectLevel("b_pf");
+        public double PullF => (1 + 0.25 * EffectLevel("b_pf")) * (1+.4*Lv("bh_pull"));
         public int Cap => (int)Math.Round((40 + 15 * EffectLevel("b_cap")) * MapK);   // 🗺 11-13 빨아들이는 넓이만큼 — 큰 맵에선 더 많이
-        public double BlastK => (new[] { 1.0, 1.25, 1.5, 1.85 })[Lv("b_br")];   // 임시값
+        public double BlastK => blastRadiusSteps[Lv("b_br")];   // 임시값
         public double ChainP => Math.Min(0.85, (0.3 + 0.07 * EffectLevel("b_chain")) * (1 + 0.05 * Lv("h_luck")));    // 무기 폭발이 또 번질 확률
         public double HoleCd => 16 - 1.5 * Lv("s_speed");     // (옛 시간 충전 — 이제 안 쓴다)
         public double HoleChance => R.clean ? 0.05 : Lv("b_n") <= 0 ? 0 : (0.02 * Lv("b_n") + Part("hole")) * (1 + 0.3 * Lv("m_bh"));   // 임시값
@@ -241,6 +290,6 @@ namespace SalvageRun.Orbit.Sim
           // 💰 09-27 칸 값 배수 — 열린 관문 수마다 (봇으로 「가장 싼 칸 ≈ 판 벌이 0.6판」에 맞춤 · 예전 2.3^관문)                   // 행성 한 칸 = 벌이 ×3 · 관문을 부술 때마다 아직 안 산 칸 값 ×3 (봇으로 맞춤)
         public static double PlanetMul(int rank) => Math.Pow(PlanetBase, rank);
         public static double PlanetMulOf(int orbit) => PlanetMul(Math.Max(0, Array.IndexOf(OrbitOrder, orbit)));                                   // 💰 09-26 고철 시세 묶음 · 의뢰 폐지로 줄어든 벌이를 되돌린다 (봇으로 맞춤)
-        public double ValMult => JunkCapMul * ValBase * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * SalvageValueAt(Lv("e_val")) * PlanetMul(Rank) * Econ * MarketK * (1 + Part("val"));   // 임시값
+        public double ValMult => JunkCapMul * ValBase * (1 + 0.1 * M.legend) * (M.endless ? Math.Pow(1.15, M.depth) : 1) * (StormOn ? 1.5 : 1) * (R != null ? 1 + R.consVal / 100.0 : 1) * SalvageValueAt(Lv("e_val")) * PlanetMul(Rank) * ProgressionIncomeScale(Rank) * Econ * MarketK * (1 + Part("val"));   // 임시값
     }
 }

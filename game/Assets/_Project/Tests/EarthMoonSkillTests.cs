@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -11,12 +11,72 @@ namespace SalvageRun.Tests
     {
         static int I(string id) => Array.FindIndex(SweepSim.Nodes, n => n.id == id);
         static SweepSim New() => new SweepSim(new SweepState { main = 0, cash = 1e8 }, new SweepMeta(), 11);
+        static void Land(SweepSim sim)
+        {
+            sim.R.fuel = 0;
+            for (int frame=0; frame<60 && !sim.R.over; frame++) sim.Tick(.05,480,300,false,false);
+            Assert.That(sim.R.over);
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void FirstRunCoversOneUpgradeOnlyOnce(int ship)
+        {
+            var sim = new SweepSim(new SweepState {main=ship},new SweepMeta {bestZone=6},11);
+            sim.StartRun(); Land(sim);
+            Assert.That(sim.S.cash, Is.EqualTo(sim.TileCost(I("c_pow"))));
+            Assert.That(sim.BuyTile(I("c_pow")));
+            sim.StartRun(); Land(sim);
+            Assert.That(sim.CompletedRun.firstGrant,Is.Zero);
+            Assert.That(sim.S.cash, Is.Zero);
+        }
+
         [Test]
-        public void ExistingLayoutContainsSixEarthAndFiveMoonSkillStages()
+        public void EarthArmorPaysOnceAndOnlyForLostHealth()
+        {
+            var sim = new SweepSim(new SweepState {main=0, runs=3, gateWait=0},new SweepMeta(),4);
+            sim.StartRun();
+            var gate = sim.GateJunk;
+            gate.hp = gate.max/2;
+            Land(sim);
+            Assert.That(sim.CompletedRun.armorSalvage, Is.EqualTo(80));
+            Assert.That(sim.S.gateRuns, Is.EqualTo(1));
+            sim.StartRun();
+            sim.GateJunk.hp = 1; Land(sim);
+            Assert.That(sim.CompletedRun.armorSalvage, Is.Zero);
+            Assert.That(sim.S.dead);
+            sim.NextClone();
+            Assert.That(sim.CompletedRun, Is.Null);
+            Assert.That(sim.M.history.Count,Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GatePayoutSurvivesNewOrbitPreview()
+        {
+            var sim = new SweepSim(new SweepState {main=0, runs=3, gateWait=0, cash=20, runAvg=75},new SweepMeta(),4);
+            sim.StartRun();
+            var flight = sim.R;
+            Assert.That(sim.DebugBreakGate(), Is.True);
+            Land(sim);
+            Assert.That(sim.Frontier,Is.EqualTo(1));
+            Assert.That(sim.CompletedRun,Is.SameAs(flight));
+            Assert.That(sim.CompletedRun.launchOrbit,Is.Zero);
+            Assert.That(sim.CompletedRun.armorSalvage,Is.Zero);
+            Assert.That(sim.CompletedRun.payout,Is.GreaterThanOrEqualTo(75));
+            Assert.That(sim.S.runEarn.Last(),Is.EqualTo(sim.S.cash-20).Within(.001));
+            Assert.That(sim.S.earnedAll,Is.EqualTo(sim.CompletedRun.payout).Within(.001));
+        }
+
+        [Test]
+        public void CatalogIncludesRestoredUtilityAndPurchasedAuto()
         {
             var map = new PlanetSkillLayout(New());
-            Assert.That(map.stages.Count(n => n.zone == 0 && SweepSim.Nodes[n.stat].id != "o_wide"), Is.EqualTo(6));
-            Assert.That(map.stages.Count(n => n.zone == 1 && SweepSim.Nodes[n.stat].id != "o_wide"), Is.EqualTo(5));
+            Assert.That(map.stages.Count(n => n.zone == 0 && SweepSim.Nodes[n.stat].id != "o_wide"), Is.EqualTo(7));
+            Assert.That(map.stages.Single(n => SweepSim.Nodes[n.stat].id == "auto_pilot").zone, Is.EqualTo(SweepSim.AutoUnlockZone));
+            var moon = map.stages.Where(n => n.zone == 1 && SweepSim.Nodes[n.stat].id != "o_wide").ToArray();
+            Assert.That(moon.Length, Is.EqualTo(11));
+            Assert.That(moon.Count(n => SweepSim.Nodes[n.stat].id.StartsWith("path_laser_")), Is.EqualTo(4));
             Assert.That(map.stages.Count(n => SweepSim.Nodes[n.stat].id == "o_wide"), Is.EqualTo(20));
         }
         [Test]
@@ -33,15 +93,16 @@ namespace SalvageRun.Tests
             Assert.That(sim.Buy(I("c_pow")), Is.True); Assert.That(sim.Buy(I("c_fuel")), Is.True);
         }
         [Test]
-        public void LaserUpgradesOnlyRequireLaserAndNeitherBlocksTheOther()
+        public void LaserUpgradesFollowVisibleOrderAndPowerPreservesWidth()
         {
             var sim = New(); sim.S.planets |= 1 << SweepSim.OrbitOrder[1];
             Assert.That(sim.Buy(I("moon_laser_width")), Is.False);
             Assert.That(sim.Buy(I("w_laser")), Is.True);
             double radius = sim.LaserR;
-            Assert.That(sim.Buy(I("moon_laser_width")), Is.True);
-            Assert.That(sim.LaserR, Is.EqualTo(radius * 1.4).Within(.0001));
+            Assert.That(sim.Buy(I("moon_laser_width")), Is.False);
             Assert.That(sim.Buy(I("moon_laser_power")), Is.True);
+            Assert.That(sim.LaserR, Is.EqualTo(radius).Within(.0001));
+            Assert.That(sim.Buy(I("moon_laser_width")), Is.True);
             Assert.That(sim.LaserR, Is.EqualTo(radius * 1.4).Within(.0001));
         }
         [Test]
@@ -80,7 +141,7 @@ namespace SalvageRun.Tests
             old.lv[I("c_pow")] = 2; old.lv[I("z0_trail")] = 1; old.lv[I("z1_reflect")] = 1;
             Assert.DoesNotThrow(() => SweepSaveValidation.Validate(old, new SweepMeta()));
             var sim = new SweepSim(old, new SweepMeta(), 3);
-            Assert.That(sim.S.version, Is.EqualTo(46));
+            Assert.That(sim.S.version, Is.EqualTo(new SweepState().version));
             Assert.DoesNotThrow(() => SweepSaveValidation.Validate(sim.S, sim.M));
             Assert.That(sim.S.lv.Length, Is.EqualTo(SweepSim.NodeCount));
             Assert.That(sim.Lv("c_pow"), Is.EqualTo(2));

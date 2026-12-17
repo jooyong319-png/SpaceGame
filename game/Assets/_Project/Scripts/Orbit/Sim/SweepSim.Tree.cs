@@ -37,7 +37,7 @@ namespace SalvageRun.Orbit.Sim
 
         }
         static readonly HashSet<string> FinishIds = new HashSet<string> { "x_barrage", "x_smite", "x_horde", "x_elite", "m_bh", "x_collapse", "x_hyper", "x_cluster", "x_cash", "x_compound", "w_laser_x", "w_laser_bx", "w_chain_bx", "w_vac_x", "w_vac_bx", "w_mine_x", "w_mine_bx", "w_frz_bx", "w_clus_bx", "w_rail_x", "w_rail_bx", "w_orb_x", "w_orb_bx" };
-        public int ForkOf(int i) { if (i < 0 || i >= NodeCount || Retired(i)) return -1; for (int f = 5; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0 && Array.Exists(ForkIds[f][1-s], id => !Retired(NodeIx[id]))) return f; return -1; }
+        public int ForkOf(int i) { if (i < 0 || i >= NodeCount || Retired(i) || SkillRoute(i)>=0) return -1; for (int f = 5; f < ForkIds.Length; f++) for (int s = 0; s < 2; s++) if (Array.IndexOf(ForkIds[f][s], Nodes[i].id) >= 0 && Array.Exists(ForkIds[f][1-s], id => !Retired(NodeIx[id]))) return f; return -1; }
         public int SideOf(int i) { int f = ForkOf(i); if (f < 0) return -1; return Array.IndexOf(ForkIds[f][0], Nodes[i].id) >= 0 ? 0 : 1; }
         public int ForkChosen(int fork) { if (fork < 5 || fork >= ForkIds.Length) return -1; for (int side = 0; side < 2; side++) foreach (var id in ForkIds[fork][side]) if (Lv(id) > 0) return side; return -1; }
         public bool CrossReady(int i)
@@ -68,113 +68,6 @@ namespace SalvageRun.Orbit.Sim
         public static bool IsFinish(string id) => FinishIds.Contains(id) && !Retired(NodeIx[id]);   // ★ 가지 완성 칸
         public bool FinishReady(int i) { if (!FinishIds.Contains(Nodes[i].id) || Retired(i)) return true; int f = ForkOf(i), side = SideOf(i); if (f < 0) return true; foreach (var id in ForkIds[f][side]) { int j = NodeIx[id]; if (j != i && !Retired(j) && S.lv[j] < Nodes[j].max) return false; } return true; }
         // ───────────────────────── 트리
-        public double Cost(int i) => CostAt(i, S.lv[i]);
-        public const double CostMul = 4.5;                                   // 💰 09-26 사장님 「아직도 너무 싸」 — 칸 값 전체 배수 (봇으로 맞춤)
-        static double FormerKeyPrice(int i)
-        {
-            var par = Layout[Nodes[i].id].par;
-            return 3 * EffFirst(NodeIx.TryGetValue(par, out int near) ? near : Math.Max(0, i - 1));   // 임시값
-        }
-        double CostAt(int i, int l)
-        {
-            double early = EarlySkillPrice(Nodes[i].id, l);
-            if (early >= 0) return early;
-            if (InPlanetBox(i)) return Math.Ceiling(PlanetRunIncome[Zone[i]] * (Zone[i] == 0 ? 0.3 : BoxPriceK) * BoxRoleK(i) * IntroPrice(i, l) * (1 + (Zone[i] == 0 ? 4.0 : 0.75) * Math.Max(0, ChainStep[i])) * Math.Pow(LevelK, Math.Min(l, 2)) * Math.Pow(LateLevelK, Math.Max(0, l - 2)) * (1 - 0.10 * Lv("e_used")));
-            if (IsFinish(Nodes[i].id) && l == 0) return Math.Max(Math.Ceiling(FinishSideCost(i) * 0.6), HasChain(i) && ChainParentIndex(i) >= 0 ? Math.Ceiling(CostAt(ChainParentIndex(i), 0) * 1.15) : 0);   // 임시값
-            var n = Nodes[i]; int k = LevelTile(i, l); int z = ChainOf != null && ChainOf[i] >= 0 ? Zone[i] : ZoneNeed(i) ? TileZone(i, k) : Math.Min(ZoneOpen, ZoneCostK.Length - 1);
-            return Math.Ceiling(LegacyBoxCostAdj[Math.Max(0, Math.Min(11, Zone[i]))] * CostMul * ZoneCostK[z] * (chainFirst != null && ChainOf[i] >= 0 ? chainFirst[i] : FormerKeyNodes.Contains(n.id) ? FormerKeyPrice(i) : EffFirst(i)) * Math.Pow(n.mult, l) * (1 - 0.10 * Lv("e_used")) * (n.id == "c_pow" && l < 3 ? PowEarlyK : 1) * (n.branch == "drone" ? DroneCostK : n.branch == "bh" || n.branch == "nova" ? BhCostK : 1));   // 임시값
-        }
-        public static readonly double[] PlanetRunIncome = { 98, 20000, 60000, 5000000, 30000000, 2.847e+08, 1.079e+09, 3.646e+09, 6.784e+10, 7.02e+11, 2.094e+12, 5.198e+12 };
-        public static double BoxPriceK = 0.5, LevelK = 3.2, LateLevelK = 1.15;
-        // New systems are affordable to try; later stages retain their full saving target.
-        static double IntroPrice(int i, int level) => level != 0 ? 1 : Nodes[i].id == "b_n" ? .04 : Nodes[i].id == "d_n" ? .5 : Nodes[i].id == "w_laser" ? .7 : 1;
-        bool InPlanetBox(int i) => ChainOf != null && ChainOf[i] >= 0 && (HasChain(i) || ShipOfNode(Nodes[i].id) >= 0);
-        static double[] boxRoles;
-        double BoxRoleK(int i)
-        {
-            if (boxRoles == null)
-            {
-                boxRoles = new double[NodeCount];
-                for (int j = 0; j < NodeCount; j++) if (InPlanetBox(j)) boxRoles[j] = ComputeBoxRoleK(j);
-            }
-            return boxRoles[i];
-        }
-        double ComputeBoxRoleK(int i)
-        {
-            string id = Nodes[i].id; int z = Zone[i];
-            if (id == PlanetBigOne[z]) return 1.0;   // 임시값
-            if (id == PlanetBigTwo[z]) return 1.6;   // 임시값
-            var chain = PlanetChains[ChainOf[i]];
-            if (chain.fork >= 0 && ChainStep[i] == 0 && ForkFirstZone(chain.fork) == z) return chain.fork == 4 || chain.fork == 5 ? 0.8 : 1.3;   // 임시값
-            int one = NodeIx[PlanetBigOne[z]], two = NodeIx[PlanetBigTwo[z]];
-            int firstFork = int.MaxValue;
-            for (int j = 0; j < NodeCount; j++) if (InPlanetBox(j) && Zone[j] == z && ForkOf(j) >= 0 && ForkFirstZone(ForkOf(j)) == z) firstFork = Math.Min(firstFork, ChainOf[j]);
-            int phase = ChainOf[i] < ChainOf[one] || ChainOf[i] == ChainOf[one] && ChainStep[i] < ChainStep[one] ? 0 : ChainOf[i] < firstFork ? 1 : 2;
-            if (ChainOf[i] == ChainOf[two] && ChainStep[i] < ChainStep[two]) phase = 2;
-            int rank = 0, count = 0;
-            for (int j = 0; j < NodeCount; j++)
-            {
-                if (!InPlanetBox(j) || Zone[j] != z || BigNodes.Contains(Nodes[j].id)) continue;
-                int p = ChainOf[j] < ChainOf[one] || ChainOf[j] == ChainOf[one] && ChainStep[j] < ChainStep[one] ? 0 : ChainOf[j] < firstFork ? 1 : 2;
-                if (p != phase) continue;
-                count++;
-                if (ChainOf[j] < ChainOf[i] || ChainOf[j] == ChainOf[i] && ChainStep[j] <= ChainStep[i]) rank++;
-            }
-            double start = phase == 0 ? 0 : phase == 1 ? 0.3 : 0.6;   // 임시값
-            double span = phase == 0 ? 0.3 : phase == 1 ? 0.3 : 0.4;   // 임시값
-            return 0.25 + 0.35 * (start + span * rank / Math.Max(1, count));   // 임시값
-        }
-        public double FinishSideCost(int i)
-        {
-            double sum = 0; int f = ForkOf(i), side = SideOf(i);
-            if (f >= 0)
-                foreach (var id in ForkIds[f][side]) { int j = NodeIx[id]; if (j == i || Retired(j)) continue; for (int l = 0; l < TileLv(j, 1); l++) sum += CostAt(j, l); }
-            else
-            {
-                string id = Nodes[i].id, parent = Layout[id].par;
-                while (parent != "R" && NodeIx.TryGetValue(parent, out int j))
-                {
-                    if (!Retired(j) && !Nodes[j].id.StartsWith("p_")) for (int l = 0; l < TileLv(j, 1); l++) sum += CostAt(j, l);
-                    parent = Layout[parent].par;
-                }
-            }
-            return sum;
-        }
-        public static readonly double[] BoxCostAdj = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };   // P6-2 부터 안 씀 · 임시값
-        static readonly double[] LegacyBoxCostAdj = { 0.02495, 0.9942, 0.16, 0.4083, 2.386, 1.756, 0.0189, 0.03323, 0.8241, 2.728, 0.01177, 4.075 };   // 상자 밖 기존 값 보존 · 임시값
-        public static double DroneCostK = 2.5, BhCostK = 2.5;                    // 💰 09-27 밤 사장님 「드론이 센 건 드론 칸 값을, 블랙홀도」 — 드론 · 블랙홀 줄 칸 값 배수
-        public static double PowEarlyK = 0.3;
-        // 🪜 09-27 밤 사장님 「스킬 찍다가 갑자기 싸지는 구간 — 흡입 반경 1」: 뒤에 붙은 칸 첫 값이 붙은 앞 칸 값보다 쌌다 (134칸 중 40칸).
-        //    뒤 칸 첫 값 ≥ 붙은 앞 칸(그 칸 단계) 값 × ChildStepK — 트리를 따라가면 늘 오른다. 빔 위력(초반 할인) · 행성 항로 뒤는 뺀다
-        public static double ChildStepK = 1.15;
-        static double[] firstEff;
-        static double EffFirst(int i)
-        {
-            if (firstEff == null)
-            {
-                var fe = new double[Nodes.Length];
-                for (int k = 0; k < Nodes.Length; k++) fe[k] = Nodes[k].first;
-                for (int pass = 0; pass < 16; pass++)
-                    for (int k = 0; k < Nodes.Length; k++)
-                    {
-                        var n = Nodes[k];
-                        if (n.id.StartsWith("p_") || n.branch == "arm" || !Layout.TryGetValue(n.id, out var pl) || pl.par == "R" || pl.par.StartsWith("p_") || pl.par == "c_pow" || pl.tile <= 0 || !NodeIx.ContainsKey(pl.par)) continue;
-                        int pi = NodeIx[pl.par]; var pn = Nodes[pi];
-                        int a = pl.tile > 1 ? TileLv(pi, pl.tile - 1) : 0, b = TileLv(pi, pl.tile);
-                        double pc = 0; for (int l = a; l < b; l++) pc += fe[pi] * ZoneCostK[TileZone(pi, pl.tile)] * Math.Pow(pn.mult, l - a);
-                        pc /= ZoneCostK[TileZone(k, 1)];
-                        if (fe[k] < pc * ChildStepK) fe[k] = pc * ChildStepK;
-                    }
-                foreach (var suffix in new[] { "", "_u", "_a", "_e", "_x", "_b", "_be", "_bx" })
-                {
-                    double max = 0;
-                    foreach (var weapon in new[] { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" }) if (NodeIx.TryGetValue("w_" + weapon + suffix, out int wi)) max = Math.Max(max, fe[wi]);
-                    foreach (var weapon in new[] { "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb" }) if (NodeIx.TryGetValue("w_" + weapon + suffix, out int wi)) fe[wi] = max;
-                }
-                firstEff = fe;
-            }
-            return firstEff[i];
-        }                                    // 🔰 09-27 사장님 「완전 처음이 어렵다 — 빔 위력 1 · 2 칸을 싸게」 (17 · 68 → 6 · 21)
 
         // 🔴 칸 = 한 번 사기 (사장님 09-23: "한 칸에 1/3 이런식 말고 무조건 다음칸으로 넘어가지는 방식")
         //    레벨이 여럿인 칸은 많아야 셋으로 나눈다 — 한 칸이 여러 레벨을 한꺼번에 올리고, 가격은 그 레벨들 값을 합친 것
@@ -197,27 +90,15 @@ namespace SalvageRun.Orbit.Sim
         public int NextTile(int i) { for (int j = 1; j <= Tiles(i); j++) if (TileLv(i, j) > S.lv[i]) return j; return Tiles(i) + 1; }
         public static bool GradualSkill(int i) => Nodes[i].id == "o_wide";   // 🗺 11-13 궤도 확장은 한 번에 한 단계 (맵이 커지는 게 매번 느껴지게)
         public int PurchaseLevel(int i) => GradualSkill(i) ? Math.Min(Nodes[i].max, S.lv[i] + 1) : TileLv(i, NextTile(i));
-        public double TileCost(int i)
-        {
-            if (Infinite(i)) return CostAt(i, S.lv[i]);
-            int j = NextTile(i); if (j > Tiles(i)) return 0;
-            double c = 0; for (int l = S.lv[i]; l < PurchaseLevel(i); l++) c += CostAt(i, l);
-            return c;
-        }
-        // Read-only quote for a displayed purchase stage, including legacy partial progress.
-        public double StageCost(int i, int from, int to)
-        {
-            double cost = 0;
-            for (int level = Math.Max(from, S.lv[i]); level < to; level++) cost += CostAt(i, level);
-            return cost;
-        }
         public bool BuyTile(int i)
         {
             if (!R.over || State(i) != NodeSt.Can) return false;
             int fork = ForkOf(i), chosen = fork < 0 ? -1 : ForkChosen(fork);
-            S.cash -= TileCost(i); S.lv[i] = Infinite(i) ? S.lv[i] + 1 : PurchaseLevel(i);
+            double paid = TileCost(i); S.skillPaid[i] += paid;
+            S.cash -= paid; S.lv[i] = Infinite(i) ? S.lv[i] + 1 : PurchaseLevel(i);
             var id = Nodes[i].id;
-            if (id == "e_shop") RollShop();
+            if(id=="prep_runs"&&S.gateWait>0)S.gateWait++;
+            if(id=="boss_runs"&&HasGate)S.gateRuns++;
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
@@ -282,6 +163,7 @@ namespace SalvageRun.Orbit.Sim
             var n = Nodes[i];
             if (Retired(i)) return NodeSt.Locked;
             if (OtherShipNode(i)) return NodeSt.Hidden;                          // 🔫 다른 배의 전용 칸 — 안 보이고 못 산다 (산 단계는 그대로)
+            if (SkillRoute(i) >= 0) { if(!ResearchVisible(SkillRoute(i)))return NodeSt.Locked; if(S.lv[i]>=n.max)return NodeSt.Max; if(RouteBranchBlocked(i))return NodeSt.Locked; var previous = PreviousRouteStep(i, PurchaseLevel(i)); return previous != null && S.lv[previous.stat] < previous.level ? NodeSt.Hidden : S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor; }
             if (!BranchOpen(n.branch)) return NodeSt.Locked;
             if (S.lv[i] >= n.max) return NodeSt.Max;
             if (PurchaseZone(i, S.lv[i] + 1) > ZoneOpen) return NodeSt.Locked;
@@ -290,6 +172,8 @@ namespace SalvageRun.Orbit.Sim
             if (PlanetStepNeed(i).Length > 0) return NodeSt.Locked;
             if (Zone[i] > ZoneOpen) return NodeSt.Locked;                          // 🪐 그 행성 항로를 사야 열린다
             if (n.id.StartsWith("p_")) return NodeSt.Locked;                     // 🛰 항로는 관문을 부숴야 열린다 (09-26 — 구역 칸 개수 · 허가증 돈은 없앴다)
+            if (!AutoReady(i)) return NodeSt.Hidden;
+            if (Array.IndexOf(CommonSkills, n.id) >= 0) return S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
             if (HasChain(i)) return !ChainParentsBought(i) ? NodeSt.Hidden : S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor;
             foreach (var p in n.par) if (!ParentBought(p)) return NodeSt.Hidden;
             var pl = Layout[n.id];

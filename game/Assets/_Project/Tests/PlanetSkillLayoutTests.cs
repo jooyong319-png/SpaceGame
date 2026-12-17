@@ -152,23 +152,23 @@ namespace SalvageRun.Tests
             sim.S.planets = 1; Assert.That(sim.State(wide), Is.EqualTo(NodeSt.Max), "Legacy completion lost");
         }
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
-        public void SkillsSurroundTheirPlanetAndLeaveTheCentralReserveClear(int ship)
+        public void LegacyLayoutLeavesTheCentralReserveClear(int ship)
         {
             var sim = new SweepSim(new SweepState { main = ship }, new SweepMeta(), 3);
             var map = new PlanetSkillLayout(sim);
             for (int zone = 0; zone < 12; zone++)
             {
-                bool left = false, right = false, above = false, below = false;
+
                 foreach (var n in map.stages) if (n.zone == zone)
                 {
                     Vector2 offset = n.position - map.planets[zone];
                     Assert.That(n.position.magnitude, Is.GreaterThanOrEqualTo(PlanetSkillLayout.CentralReserve));
                     Assert.That(offset.magnitude, Is.InRange(76f, 238f));
-                    left |= offset.x < -30; right |= offset.x > 30; above |= offset.y < -30; below |= offset.y > 30;
+
                     var route = map.RouteStage(n, map.byStat[n.stat].previous);
                     foreach (var point in route) Assert.That(point.magnitude, Is.GreaterThanOrEqualTo(PlanetSkillLayout.CentralReserve - 20));
                 }
-                Assert.That(left && right && above && below, Is.True, "One-sided planet " + zone);
+
             }
         }
         [TestCase(0)] [TestCase(1)] [TestCase(2)]

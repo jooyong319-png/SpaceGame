@@ -15,7 +15,8 @@ namespace SalvageRun.Orbit
             float wa = label.CalcSize(new GUIContent(a)).x, fx = r.x + wa + 5, fy = r.y + r.height / 2 - 6;
             Lbl(r, a, label);
             GUI.color = new Color(0.95f, 0.76f, 0.31f); GUI.DrawTexture(new Rect(fx, fy, 1, 12), white); GUI.DrawTexture(new Rect(fx + 1, fy, 7, 5), white); GUI.color = Color.white;   // 깃발 (글꼴에 ⚑ 없음 · 코드로)
-            Lbl(new Rect(fx + 11, r.y, Mathf.Max(10, r.width - wa - 16), r.height), b, label);
+            var bounds = new Rect(fx + 11, r.y, Mathf.Max(10, r.width - wa - 16), r.height);
+            Lbl(bounds, Fit(b, label.fontSize, bounds.width-2, label, 10), label);
         }
     }
 }

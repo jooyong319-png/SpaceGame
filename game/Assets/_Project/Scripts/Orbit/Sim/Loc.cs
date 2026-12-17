@@ -34,7 +34,8 @@ namespace SalvageRun.Orbit.Sim
             foreach (var raw in src.Split('\n'))
             {
                 var line = raw.TrimEnd('\r');
-                if (line.Length == 0 || line[0] == '#') continue;
+                // Numbered speakers and episodes (#0, #1, …) are real translation keys.
+                if (line.Length == 0 || line[0] == '#' && (line.Length == 1 || !char.IsDigit(line[1]))) continue;
                 int tab = line.IndexOf('\t'); if (tab <= 0) continue;
                 string ko = Unesc(line.Substring(0, tab)), en = Unesc(line.Substring(tab + 1));
                 if (en.Length == 0) continue;

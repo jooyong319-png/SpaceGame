@@ -3,76 +3,21 @@ using System.Collections.Generic;
 
 namespace SalvageRun.Orbit.Sim
 {
-    // 💰 돈 — 대출 · 무한 궤도 · 부품 가게 (09-28 나눔)
+    // 수익 보정, 무한 궤도, 궤도 확장 및 의뢰
     public sealed partial class SweepSim
     {
-        // ── 대출 (연체 대신) — 언제든 받을 수 있다. 받은 돈 × 배수를 판 수입에서 조금씩 갚는다
         public void EnterEndless()
         {
             M.won = false; M.endless = true; if (M.depth < 1) M.depth = 1; if (M.bestDepth < M.depth) M.bestDepth = M.depth;
             S.orbit = MaxOrbit; RollContract(); Preview();
             AddNews(null, Loc.T("무한 궤도 개장 — 청소선, 끝없는 궤도로"), Loc.T("빚은 끝났다. 이제 누가 더 깊이 내려가는지만 남았다."));
         }
-        // 🔩 부품 가게 — 진열 셋, 출동이 끝날 때마다 새로. 값은 지금 청구서에 맞춰 오른다
+
         public static double BotEarn = 1;
-        public bool ShopOpen => false; // Retired feature; legacy equipment remains compatible.
-        // 🔩 가게 v2 (09-24 사장님 24번 「너무 비싸기만 하다 · 판마다 바뀌고 · 돈으로 바꾸고 · 가격 다양하게」)
-        public double ShopBase => Math.Max(80, Math.Round((S.runAvg > 0 ? S.runAvg : 100) / 10) * 10);   // 💰 09-26 사장님 「전설이 너무 싸」 — 청구서가 아니라 한 판 벌이에 묶는다
-        public const int Cons0 = 200;
-        public static readonly string[] ConsName = { Loc.T("연료 캔"), Loc.T("과부하 탄창"), Loc.T("감정 할인권") };
-        public static readonly string[] ConsDesc = { Loc.T("다음 판 연료 +10초"), Loc.T("다음 판 화력 +20%"), Loc.T("다음 판 모든 값 +15%") };
-        static readonly double[] ConsPrice = { 0.12, 0.22, 0.25 };   // 09-26 밤 절반으로
-        public static readonly string[] ConsHelp = { Loc.T("다음 출동 한 판만 연료 +10초. 이후 사라짐"), Loc.T("다음 출동 한 판 동안 모든 무기 화력 +20%"), Loc.T("다음 출동 한 판 동안 부순 잔해 값 +15%") };   // 📖 가게 카드 자세히
-        public static bool IsCons(int id) => id >= Cons0 && id < Cons0 + ConsName.Length;
-        public double PartPrice(int id)
-        {
-            double b = ShopBase, p = IsCons(id) ? b * ConsPrice[id - Cons0] : b * Parts.RarPrice[Parts.Defs[id].rar];
-            if (!IsCons(id)) p = Math.Max(Parts.RarFloor[Parts.Defs[id].rar], p);   // 👑 등급 바닥 — 희귀 천왕성 · 영웅 카이퍼 · 전설 오르트쯤 열린다 (Parts.RarFloor)
-            double jit = 1 + 0.15 * Math.Sin(id * 12.9898 + S.runs * 78.233);          // 판마다 조금씩 다른 값
-            return Math.Max(10, Math.Round(p * jit * (1 - 0.10 * Lv("e_used")) / 10) * 10);   // 임시값
-        }
-        public double ShelfPrice(int k) => S.shop == null || k < 0 || k >= S.shop.Count ? 0 : Math.Max(10, Math.Round(PartPrice(S.shop[k]) * (k == S.shopSale ? 0.5 : 1) / 10) * 10);
-        public double RerollPrice => S.freeRoll ? 0 : Math.Round(ShopBase * 0.15 * Math.Pow(2, S.rolls) / 10) * 10;   // 누를수록 두 배 · 출동하면 처음부터 (09-26)
-        public void RollShop()
-        {
-            if (S.shop == null) S.shop = new List<int>();
-            S.shop.Clear();
-            var used = new HashSet<int>(S.parts ?? new int[0]);
-            for (int c = 0; c < 2; c++) { int ci; do ci = Cons0 + rng.Next(ConsName.Length); while (S.shop.Contains(ci)); S.shop.Add(ci); }   // 🧃 소모품 둘 (싸다)
-            for (int n = 0; n < 4; n++)
-            {
-                for (int t = 0; t < 30; t++)
-                {
-                    double u = Rnd(); int rar = u < 0.62 ? 0 : u < 0.87 ? 1 : u < 0.96 ? 2 : 3;   // 일반 · 희귀 · 영웅 · 전설 — 처음부터 다 나온다, 막는 건 값 (09-26 사장님 「진열에는 나와도 됨」)
-                    int id = rng.Next(Parts.Defs.Length);
-                    if (Parts.Defs[id].rar != rar || used.Contains(id) || S.shop.Contains(id)) continue;
-                    S.shop.Add(id); break;
-                }
-            }
-            S.shopSale = S.shop.Count > 0 ? rng.Next(S.shop.Count) : -1;         // 오늘의 반값 한 칸
-        }
-        public bool BuyPart(int k)
-        {
-            if (!R.over || !ShopOpen || S.shop == null || k < 0 || k >= S.shop.Count) return false;
-            int id = S.shop[k]; double p = ShelfPrice(k);
-            if (S.cash < p) return false;
-            S.cash -= p; S.shop.RemoveAt(k);
-            if (k == S.shopSale) S.shopSale = -1; else if (k < S.shopSale) S.shopSale--;
-            if (IsCons(id))
-            {
-                switch (id - Cons0)
-                {
-                    case 0: S.nFuel += 10; break;
-                    case 1: S.nDmg += 20; break;
-                    case 2: S.nVal += 15; break;
-                }
-                return true;
-            }
-            if (S.parts == null || S.parts.Length != 5) S.parts = new[] { -1, -1, -1, -1, -1 };
-            S.parts[Parts.Defs[id].slot] = id;
-            return true;
-        }
-        public bool RerollShop() { if (!R.over || !ShopOpen || S.cash < RerollPrice) return false; S.cash -= RerollPrice; if (!S.freeRoll) S.rolls++; S.freeRoll = false; RollShop(); return true; }
+
+        // 구형 장착 부품과 행성 특성이 최근 수익을 기준으로 지급하는 보너스.
+        double IncomeBonusBase => Math.Max(80, Math.Round((S.runAvg > 0 ? S.runAvg : 100) / 10) * 10);
+
         public int TotalLv { get { int n = 0; foreach (var l in S.lv) n += l; return n; } }
         // 🗺 11-13 사장님 「맵은 정말 작은 상태로 시작 → 궤도 확장을 살 때마다 커지는 게 느껴지게」 (gear-era faaa40d6 맵 부분)
         //    띠 폭 배수 Widen = 0.5(새 게임) + 0.175 × 단계 (20단계 = 4.0) + 광역 궤도 0.5 · 단계마다 바깥 반지름이 같은 만큼 커진다
@@ -93,7 +38,7 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>🗺 잔해 판정 · 그림 배율 (= RadK) · 관문 크기 — 작은 맵(폭 1 미만)에선 관문도 카메라만큼 작게 (지구를 덮지 않게)</summary>
         public double JunkK { get { MapCalc(); return junkK; } }
         public double GateSz { get { MapCalc(); return gateSz; } }
-        double JR(Junk d) => Types[d.k].r * junkK * (d.sig == GateSig ? gateSz : 1);   // 판정 반지름 — 맵 배율 · 관문 크기를 넣은 값 (MapCalc 는 Tick · 출동 때 돈다)
+        double JR(Junk d) => d.bossRelay?d.bossRelayRadius:d.bossProjectile?d.bossProjectileRadius:d.bossClone?d.bossCloneRadius:Types[d.k].r * junkK * (d.sig == GateSig ? gateSz : d.cargoCache ? 1.85 : d.fuelDrop ? 1.3 : 1);   // 판정 반지름 — 맵 배율 · 관문 크기를 넣은 값 (MapCalc 는 Tick · 출동 때 돈다)
         public static readonly int[] JunkDens = { 80, 82, 85, 88, 90, 93, 96, 100, 104, 108, 112, 116 };   // 🗺 행성 순위별 — 폭 1 띠 넓이에 들어가는 잔해 수 (넓이 비례 · 상한은 JunkCapAt)
         public const double DensPow = 1.5;                                    // 🗺 잔해가 옛 규칙보다 많아지면 한 개 값을 깎는 세기 (1 = 화면 전체 값 그대로)
         int mapKey = -1, mapN; double mapMul = 1, mapK = 1, junkK = 1, gateSz = 1;

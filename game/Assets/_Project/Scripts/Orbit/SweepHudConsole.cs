@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
@@ -120,8 +120,9 @@ namespace SalvageRun.Orbit
             HoloBase(p, ox + 785, 506, 140, Holo, fl, false);
             GUI.color = new Color(1, 1, 1, fl);
             var vis = new List<int>(); foreach (int oi2 in SweepSim.OrbitOrder) { vis.Add(oi2); if (!sim.Open(oi2)) break; }
-            int cur = Mathf.Max(0, vis.IndexOf(S.orbit));
-            if (routeBrowse < 0 || routeBrowse >= vis.Count) routeBrowse = cur;
+            bool bossLocked = sim.GateUp;
+            int cur = Mathf.Max(0, vis.IndexOf(sim.LaunchOrbit));
+            if (bossLocked || routeBrowse < 0 || routeBrowse >= vis.Count) routeBrowse = cur;
             if (routeBrowse < vis.Count && sim.Open(vis[routeBrowse]) && vis[routeBrowse] != S.orbit) routeBrowse = cur;   // 다른 데서 궤도가 바뀌면 따라간다
             Lbl(new Rect(p.x + 10, p.y + 5, p.width - 20, 20), Loc.T("<size=12><b><color=#bff4ff>NAV // 항로</color></b></size>"), label);
             Lbl(new Rect(p.x + 10, p.y + 5, p.width - 20, 20), "<size=11><color=#7fcfe0>" + (routeBrowse + 1) + " / " + vis.Count + "</color></size>", cost);
@@ -138,11 +139,11 @@ namespace SalvageRun.Orbit
                 OrbitSfx.Play("tick", 0.5f);
             }
             var ev = Event.current;
-            if (ev.type == EventType.ScrollWheel && p.Contains(ev.mousePosition)) { Browse(ev.delta.y > 0 ? 1 : -1); ev.Use(); }
+            if (!bossLocked && ev.type == EventType.ScrollWheel && p.Contains(ev.mousePosition)) { Browse(ev.delta.y > 0 ? 1 : -1); ev.Use(); }
             int show = vis[routeBrowse]; var so = SweepSim.Orbits[show]; bool open = sim.Open(show);
             // ◀ 큰 행성 ▶
-            if (HoloBtn(new Rect(p.x + 8, p.y + 34, 24, 50), "<size=13>◀</size>", Holo, true, fl)) Browse(-1);
-            if (HoloBtn(new Rect(p.xMax - 32, p.y + 34, 24, 50), "<size=13>▶</size>", Holo, true, fl)) Browse(1);
+            if (!bossLocked && HoloBtn(new Rect(p.x + 8, p.y + 34, 24, 50), "<size=13>◀</size>", Holo, true, fl)) Browse(-1);
+            if (!bossLocked && HoloBtn(new Rect(p.xMax - 32, p.y + 34, 24, 50), "<size=13>▶</size>", Holo, true, fl)) Browse(1);
             GUI.color = new Color(1, 1, 1, fl);
             var big = new Rect(p.center.x - 30, p.y + 26, 60, 60);
             Brackets(new Rect(big.x - 6, big.y - 6, big.width + 12, big.height + 12), new Color(Holo.r, Holo.g, Holo.b, 0.6f * fl), 8, 1);   // 행성 뒤 둥근 후광 대신 홀로 꺾쇠 (11-22)
@@ -166,12 +167,12 @@ namespace SalvageRun.Orbit
                 if (lk) Frame(dr, new Color(Holo.r, Holo.g, Holo.b, 0.6f * fl), 1);
                 else { GUI.color = on ? new Color(1f, 0.87f, 0.58f, fl) : new Color(Holo.r, Holo.g, Holo.b, 0.4f * fl); GUI.DrawTexture(dr, white); }
                 GUI.color = Color.white;
-                if (Bt(new Rect(dr.x - 1, dr.y - 3, 9, 12), GUIContent.none, GUIStyle.none)) Browse(k - routeBrowse);
+                if (!bossLocked && Bt(new Rect(dr.x - 1, dr.y - 3, 9, 12), GUIContent.none, GUIStyle.none)) Browse(k - routeBrowse);
             }
             // 특성 칩
             {
                 var chips = new List<(string, Color)>();
-                int trt = SweepSim.TraitOf(show); if (trt > 0) chips.Add(("★ " + SweepSim.TraitName[trt], new Color(1f, 0.87f, 0.58f)));   // 🪐 행성 특성
+                int trt = SweepSim.TraitOf(show); if (trt > 0) chips.Add(((trt>=(int)HazardKind.Lightning?UiText("보스 · ","Boss · "):"★ ") + SweepSim.TraitLabel(trt), new Color(1f, 0.87f, 0.58f)));   // 🪐 행성 특성
                 chips.Add((Loc.T("값 ×") + KNum.Fmt(SweepSim.PlanetMulOf(show)), new Color(0.62f, 0.94f, 0.75f)));   // 📈 행성 한 칸 = ×3
                 chips.Add((Loc.T("체력 ×") + so.hp, new Color(1f, 0.7f, 0.66f)));
                 if (so.storm) chips.Add((Loc.T("폭풍"), new Color(0.62f, 0.94f, 0.75f)));
@@ -202,14 +203,17 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.35f * fl);
             for (float xx = p.x + 10; xx < p.xMax - 10; xx += 6) GUI.DrawTexture(new Rect(xx, p.y + 169, 3, 1), white);
             GUI.color = new Color(1, 1, 1, fl);
-            // 아래 — 열린 행성이면 의뢰 · 다음 행성이면 항로 사러
-            if (!open)
+            if (bossLocked)
             {
-                bool nextUp = sim.GateUp && show == SweepSim.OrbitOrder[sim.Frontier + 1];   // 12-05 사장님 「보스가 계속 있게 해 놨지」 — 대기 판엔 관문 글자 안 흐름
+                string status = UiText("보스 도전 · 항로 고정", "Boss fight · Route locked");
+                Lbl(new Rect(p.x + 10, p.y + 172, p.width - 20, 24),
+                    Fit("<color=#ffcf7a>" + status + "</color>", 12, p.width - 20, center, 9), center);
+            }
+            else if (!open)
+            {
                 GUI.color = new Color(1, 1, 1, fl);
                 var gr = new Rect(p.x + 10, p.y + 171, p.width - 20, 18);
-                if (nextUp) Marquee(gr, "<color=#ffb36b>🛰 " + (sim.GateName + " " + Mathf.CeilToInt((float)sim.GateLeft * 100) + Loc.T("% · 부수면 해금")) + "</color>", 11, center);   // 🛰 09-26 허가증 대신 관문 · 📜 09-30 길면 흐른다
-                else Lbl(gr, Loc.T("<size=11><color=#8a93a3>앞 행성 관문부터</color></size>"), center);
+                Lbl(gr, Loc.T("<size=11><color=#8a93a3>앞 행성 관문부터</color></size>"), center);
                 Lbl(new Rect(p.x + 6, p.y + 186, p.width - 12, 14), Fit(Loc.T("<color=#bff4ff>출동하면 지금 궤도 · </color><color=#ffdf95>") + SweepSim.Orbits[S.orbit].name + "</color>", 9, p.width - 14, label, 8), center);   // 🧭 다음 행성을 보고 있어도 실제로 가는 곳 (09-29)
             }
             else
@@ -245,19 +249,27 @@ namespace SalvageRun.Orbit
             if (S.lastBroke < 0) Lbl(new Rect(x, sc.y + 24, w, 40), Loc.T("<size=11><color=#8dff9a>기록 없음") + (cur ? "▮" : "") + "</color></size>", label);
             else
             {
-                var h = S.runEarn; int n = h.Count; double mx = 1; foreach (var v in h) mx = System.Math.Max(mx, v);
-                var bar = new Rect(x, sc.y + 22, w, 38); float bw = (w - 5 * 3) / 6f;
-                for (int i = 0; i < 6; i++)
+                var h = S.runEarn;
+                int n = h.Count;
+                double mx = PeakIncome(S);
+                var bar = new Rect(x, sc.y + 22, w, 38);
+                const float gap = 3;
+                float bw = (w - (IncomeBars - 1) * gap) / IncomeBars;
+                for (int i = 0; i < IncomeBars; i++)
                 {
-                    int k = n - 6 + i; if (k < 0) continue;
+                    int k = n - IncomeBars + i;
+                    if (k < 0) continue;
                     float bh = Mathf.Max(2, bar.height * (float)(h[k] / mx));
                     GUI.color = new Color(0.55f, 1f, 0.6f, k == n - 1 ? 0.95f : 0.45f);
-                    GUI.DrawTexture(new Rect(bar.x + i * (bw + 3), bar.yMax - bh, bw, bh), white);
+                    GUI.DrawTexture(new Rect(bar.x + i * (bw + gap), bar.yMax - bh, bw, bh), white);
                 }
                 GUI.color = Color.white;
-                double lE = S.lastClaw + S.lastDrone + S.lastBlast;
-                Lbl(new Rect(x, sc.y + 62, w, 18), Loc.T("<size=10><color=#6fd67a>부순것 ") + S.lastBroke + Loc.T(" · 연쇄 ") + S.lastChain + (S.lastContract == 1 ? Loc.T(" · 의뢰 ○") : S.lastContract == 2 ? Loc.T(" · 의뢰 ✕") : "") + "</color></size>", label);
-                Lbl(new Rect(x, sc.y + 78, w, 22), "<size=14><b><color=#b8ffc0>+" + KNum.Fmt(lE) + "</color></b><color=#8dff9a>" + (cur ? " ▮" : "") + "</color></size>", label);
+                double deposit = n > 0 ? h[n-1] : S.lastClaw + S.lastDrone + S.lastBlast;
+                string stats = UiText("파괴 ", "Hits ") + KNum.Short(S.lastBroke) + UiText(" · 연쇄 "," · Chain ") + KNum.Short(S.lastChain);
+                if (S.lastContract > 0) stats += S.lastContract == 1 ? "  +" : "  -";
+                Lbl(new Rect(x, sc.y + 62, w, 18), Fit("<color=#86ed91>"+stats+"</color>",11,w-1,label,9),label);
+                string payout = "<b><color=#b8ffc0>+" + KNum.Fmt(deposit) + "</color></b><color=#8dff9a>" + (cur ? " ▮" : "") + "</color>";
+                Lbl(new Rect(x, sc.y + 79, w, 22), Fit(payout,14,w-1,label,10), label);
             }
             GUI.color = new Color(0, 0, 0, 0.28f);
             for (float y = sc.y; y < sc.yMax; y += 3) GUI.DrawTexture(new Rect(sc.x, y, sc.width, 1), white);
@@ -312,24 +324,40 @@ namespace SalvageRun.Orbit
         // 🎬 막 전환 카드 — 화면 가운데 3.5초 (09-24 레벨 설계: 목성 = 2막 · 해왕성 = 3막)
         int actN; float actT;
         string actSub;
-        public void ShowAct(int n, string sub = null) { actN = n; actT = 3.5f; actSub = sub; if (n == 1) UiFxRef("vfx_ui_planet", new Vector2(ox + 480, 250), 128 * 2f); }   // 🎆 11-27 V6 관문 붕괴 → 행성 열림
+        public void ShowAct(int n, string sub = null) { actN = n; actT = 3.5f; actSub = sub; }   // 🎆 11-27 V6 관문 붕괴 → 행성 열림
         void ActCard()
         {
             if (actT <= 0) return;
             actT -= UiDt;
+            if (actN == 1)
+            {
+                if (sim.R.over) { actT=0; return; }
+                float age = 3.5f - actT;
+                if (age<.46f) return;
+                float k1 = Mathf.Clamp01((age-.46f)/.2f)*Mathf.Clamp01(actT/.4f);
+                float y = 63 - (reduceMotion ? 0 : (1-k1)*8);
+                var r = new Rect(vw*.5f-162, y, 324, 54);
+                CastBox(r, new Color(.018f,.053f,.07f,.85f*k1));
+                CastBox(new Rect(r.x, y, r.width*k1, 2), new Color(.37f,.95f,.82f,k1));
+                GUI.color = new Color(1,1,1,k1);
+                Lbl(new Rect(r.x,y+5,r.width,24),"<size=18><color=#88ffe2>"+UiText("항로 확보","ROUTE CLEAR")+"</color></size>",center);
+                Lbl(new Rect(r.x+10,y+29,r.width-20,21),Fit(actSub??"",13,r.width-20,center,10),center);
+                GUI.color = Color.white;
+                return;
+            }
             float k = Mathf.Clamp01((3.5f - actT) / 0.35f) * Mathf.Clamp01(actT / 0.6f);      // 들어오고 · 사라지고
             float cy = RefH * 0.42f, h = 150 * k;
             GUI.color = new Color(0, 0, 0, 0.72f * k); GUI.DrawTexture(new Rect(0, cy - h / 2, vw, h), white);
-            Color ac = actN == 1 ? new Color(1f, 0.6f, 0.4f) : actN == 2 ? new Color(1f, 0.76f, 0.35f) : new Color(0.55f, 0.75f, 1f);
+            Color ac = actN == 2 ? new Color(1f, 0.76f, 0.35f) : new Color(0.55f, 0.75f, 1f);
             GUI.color = new Color(ac.r, ac.g, ac.b, k); GUI.DrawTexture(new Rect(0, cy - h / 2, vw, 2), white); GUI.DrawTexture(new Rect(0, cy + h / 2 - 2, vw, 2), white);
             float sweep = (3.5f - actT) * 900 % (vw + 400) - 200;                                  // 지나가는 빛줄기
             GUI.color = new Color(ac.r, ac.g, ac.b, 0.25f * k); GUI.DrawTexture(new Rect(sweep, cy - h / 2, 120, h), white);
             GUI.color = new Color(1, 1, 1, k);
             string hex = ColorUtility.ToHtmlStringRGB(ac);
-            string t1 = actN == 1 ? Loc.T("🛰 관문 붕괴") : actN == 2 ? Loc.T("2막 · 외행성") : Loc.T("3막 · 심우주");
+            string t1 = actN == 2 ? Loc.T("2막 · 외행성") : Loc.T("3막 · 심우주");
             string t2 = actN == 2 ? Loc.T("외행성 면허 — 정비고 바깥 고리 16칸 해금 · 곱하기 칸 · 무기 3단계") : Loc.T("심우주 · 카이퍼 벨트까지");
             Lbl(new Rect(0, cy - 48, vw, 60), "<size=40><b><color=#" + hex + ">" + t1 + "</color></b></size>", center);
-            if (actN == 1) t2 = (actSub ?? "") + Loc.T(" · 정비고 한 칸씩 더");   // 12-04 열쇠 삭제
+   // 12-04 열쇠 삭제
             Lbl(new Rect(0, cy + 16, vw, 26), "<size=15><color=#dfe6ef>" + t2 + "</color></size>", center);
             GUI.color = Color.white;
         }

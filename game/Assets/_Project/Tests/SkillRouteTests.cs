@@ -1,0 +1,126 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using SalvageRun.Orbit;
+using SalvageRun.Orbit.Sim;
+
+namespace SalvageRun.Tests
+{
+    public class SkillRouteTests
+    {
+        static int Ix(string id) => Array.FindIndex(SweepSim.Nodes,n=>n.id==id);
+        static SweepSim Full(int ship=0) => new SweepSim(new SweepState { main=ship, planets=4095, cash=1e15 },new SweepMeta { bestZone=11 },3);
+        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        public void EveryActiveSkillHasExactlyOneVisibleHome(int ship)
+        {
+            var s=Full(ship);
+            for(int i=0;i<SweepSim.NodeCount;i++)
+            {
+                var id=SweepSim.Nodes[i].id;if(SweepSim.Retired(i)||s.OtherShipNode(i)||id.StartsWith("p_"))continue;
+                int count=Array.IndexOf(SweepSim.CommonSkills,id)>=0?1:0;
+                for(int r=0;r<SweepSim.SkillRoutes.Length;r++)count+=s.RouteStats(r).Contains(i)?1:0;
+                Assert.That(count,Is.EqualTo(1),id);
+            }
+        }
+        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        public void ResetRefundsActualPurchasesAndPreservesOtherRoutesAndCommonSkills(int ship)
+        {
+            var s=Full(ship);s.BuyTile(Ix("c_pow"));s.BuyTile(Ix("e_val"));s.BuyTile(Ix("auto_pilot"));s.BuyTile(Ix("w_laser"));
+            int[] before=(int[])s.S.lv.Clone();double original=s.S.cash;
+            foreach(var step in s.RouteSteps(0).Where(step=>!s.RouteBranchBlocked(step.stat)))Assert.That(s.BuyTile(step.stat),Is.True);
+            double refund=s.RouteRefund(0);Assert.That(refund,Is.EqualTo(original-s.S.cash));
+            string json=JsonUtility.ToJson(s.S);s=new SweepSim(JsonUtility.FromJson<SweepState>(json),s.M,3);
+            Assert.That(s.ResetSkillRoute(0),Is.True);Assert.That(s.S.cash,Is.EqualTo(original));
+            Assert.That(s.S.lv,Is.EqualTo(before));Assert.That(s.AutoUnlocked,Is.True);
+            Assert.That(s.ResetSkillRoute(0),Is.False);Assert.That(s.S.cash,Is.EqualTo(original));
+        }
+        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        public void EveryRoutePurchasesInVisibleOrderAndRefundsFully(int ship)
+        {
+            var s=Full(ship);
+            for(int route=0;route<SweepSim.SkillRoutes.Length;route++)
+            {
+                var steps=s.RouteSteps(route);double original=s.S.cash;
+                Assert.That(steps.Select(x=>x.key).Distinct().Count(),Is.EqualTo(steps.Count));
+                Assert.That(steps.Count,Is.EqualTo(s.RouteStats(route).Sum(i=>SweepSim.Tiles(i))));
+                Assert.That(steps.Count,Is.LessThanOrEqualTo(SweepSim.RouteBranches.ContainsKey(route)?13:9));
+                for(int j=0;j<steps.Count;j++)
+                {
+                    var step=steps[j];
+                    if(s.RouteBranchBlocked(step.stat)){Assert.That(s.BuyTile(step.stat),Is.False);continue;}
+                    if(SweepSim.RouteBranchSlot(step.stat)<0)Assert.That(s.PreviousRouteStep(step.stat,step.level),Is.SameAs(j==0?null:steps[j-1]));
+                    Assert.That(s.BuyTile(step.stat),Is.True,SweepSim.Nodes[step.stat].id);
+                    Assert.That(s.S.lv[step.stat],Is.EqualTo(step.level));
+                }
+                if(steps.Count>0){Assert.That(s.ResetSkillRoute(route),Is.True);Assert.That(s.S.cash,Is.EqualTo(original));}
+            }
+        }
+        [Test]
+        public void CannotBuyOrRefundDuringSortie()
+        {
+            var s=Full();s.BuyTile(Ix("b_n"));double cash=s.S.cash;s.StartRun();
+            Assert.That(s.ResetSkillRoute(1),Is.False);Assert.That(s.BuyTile(Ix("b_pr")),Is.False);Assert.That(s.S.cash,Is.EqualTo(cash));
+        }
+        [Test]
+        public void RoutesRemainIndependentAfterReset()
+        {
+            var s=Full(1);s.BuyTile(Ix("fm_c"));s.BuyTile(Ix("w_laser"));s.BuyTile(Ix("w_mine"));s.BuyTile(Ix("v_volley"));
+            Assert.That(s.ResetSkillRoute(3),Is.True);
+            Assert.That(s.State(Ix("w_mine_u")),Is.EqualTo(NodeSt.Can));Assert.That(s.State(Ix("v_volley")),Is.EqualTo(NodeSt.Can));
+            Assert.That(s.Lv("fm_c"),Is.EqualTo(1));Assert.That(s.State(Ix("fm_x")),Is.EqualTo(NodeSt.Hidden));
+        }
+        [Test]
+        public void AutoRequiresPurchaseEvenWithLateProgress()
+        {
+            var sim = Full();
+            int auto = Ix("auto_pilot");
+            Assert.That(sim.AutoUnlocked, Is.False);
+            double price = sim.TileCost(auto);
+            Assert.That(price, Is.EqualTo(900_000));
+            sim.S.cash = price - 1;
+            Assert.That(sim.BuyTile(auto), Is.False);
+            Assert.That(sim.AutoUnlocked, Is.False);
+            sim.S.cash = price;
+            Assert.That(sim.BuyTile(auto), Is.True);
+            Assert.That(sim.AutoUnlocked, Is.True);
+            Assert.That(sim.S.cash, Is.Zero);
+            sim.S.cash = price;
+            Assert.That(sim.BuyTile(auto), Is.False);
+            Assert.That(sim.S.cash, Is.EqualTo(price));
+        }
+        [Test]
+        public void RetiredDamageUpgradesRefundOnlyOnceOnMigration()
+        {
+            var old=new SweepState { version=46, main=1, planets=4095, lv=new int[285] };
+            old.lv[Ix("fm_b")]=3;old.lv[Ix("z11_output")]=2;old.lv[Ix("d_n")]=2;
+            var s=new SweepSim(old,new SweepMeta(),3);double cash=s.S.cash;Assert.That(cash,Is.GreaterThan(0));
+            Assert.That(s.Lv("fm_b"),Is.Zero);Assert.That(s.OutputK,Is.EqualTo(1));Assert.That(s.Lv("d_n"),Is.EqualTo(2));
+            SweepSaveValidation.Validate(s.S,s.M);
+            s=new SweepSim(JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(s.S)),s.M,3);
+            Assert.That(s.S.cash,Is.EqualTo(cash));Assert.That(s.ResetSkillRoute(0),Is.True);Assert.That(s.RouteRefund(0),Is.Zero);
+        }
+        [Test]
+        public void NewCloneCanPurchaseWithoutReusingOldRefundLedger()
+        {
+            var s=Full();s.BuyTile(Ix("auto_pilot"));s.NextClone();s.PickMain(0);s.S.cash=100;
+            Assert.That(s.AutoUnlocked,Is.False);Assert.That(s.BuyTile(Ix("c_pow")),Is.True);
+            Assert.That(s.S.skillPaid[Ix("auto_pilot")],Is.Zero);
+        }
+        [Test]
+        public void SalvageValueIsARealUtilityAndNotPartOfAnyRoute()
+        {
+            var s=Full();double before=s.ValMult;Assert.That(s.BuyTile(Ix("e_val")),Is.True);
+            Assert.That(s.ValMult,Is.GreaterThan(before));Assert.That(SweepSim.SkillRoute(Ix("e_val")),Is.EqualTo(-1));
+            Assert.That(s.NodeName(Ix("e_val")),Is.EqualTo("고철 가치"));
+        }
+        [Test]
+        public void MetadataOnlyLayoutIncludesAllPurchaseStagesWithoutGraphOptimization()
+        {
+            var s=Full();var map=new PlanetSkillLayout(s,metadataOnly:true);
+            Assert.That(map.byStat.ContainsKey(Ix("auto_pilot")),Is.True);
+            Assert.That(map.stages.Count(n=>n.stat==Ix("o_wide")),Is.EqualTo(20));
+            Assert.That(map.byStat.ContainsKey(Ix("z11_output")),Is.False);
+        }
+    }
+}

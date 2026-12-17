@@ -10,14 +10,17 @@ namespace SalvageRun.Orbit.Sim
     public class Junk
     {
         public int id, k, hp, max, sp = -1;                                   // sp = 종 (모습 · 등급) — SweepSim.Spc
+        public bool charged; // Temporarily attached to Neptune's electrical chain.
+        public bool bossProjectile,bossClone,bossRelay; public double bossProjectileRadius,bossCloneRadius,bossRelayRadius;
+        public bool BossConstruct => bossProjectile||bossClone||bossRelay;
         public Att att;
         public int p53AliveBefore;
         public double speed, p53MarkAt; public bool speedKnown;
         public double trailNext, netNext, armorOpenUntil, markUntil, markX, markY; public int armorHits, wedgeHits; public int patrolCycle = -1;   // 임시값
         public double a, rr, ws, x, y, vx, vy, capT, fade, hit, rot, vr, tr, frz;   // frz = 얼어 있는 시간 (냉동 빔)
-        public bool free, dead, convoy, mainHit, resonating; public double beamHitAt = -9, laserHitAt = -9;   // 임시값
+        public bool free, dead, cargoCache, fuelDrop, mainHit, resonating; public double beamHitAt = -9, laserHitAt = -9;   // 임시값
         public Junk link1, link2;
-        public int sig, grp; public double sigCd;                               // 🪐 행성 특성 (SweepTraits.cs) — 특성 번호 · 무리 · 광석 흘리기 간격
+        public int sig, grp, orePaid; public double sigCd; public bool sigQueued, spotHeld;                               // 🪐 행성 특성 (SweepTraits.cs) — 특성 번호 · 무리 · 광석 흘리기 간격
     }
 
     [Serializable]
@@ -29,7 +32,9 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 46;
+        public int version = 51;
+        public double[] skillPaid;
+        public int skillLedgerVersion;
         public int gateRuns = SweepSim.GateRunsFirst, gateWait = SweepSim.GateWaitN, main = -1; public bool dead;
         public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
@@ -59,16 +64,19 @@ namespace SalvageRun.Orbit.Sim
         public int legend, depth, bestDepth; public bool endless;          // ★ 전설 경력(청산마다) · ∞ 무한 궤도 층 (09-24 사장님 12 · 26번)
         public double bestAuc;                                           // 고철 경매 최고 배수
         public bool won, cleanReady;
+        // Zero/false also describes an old save. Never retroactively interrupt a finished game.
+        public int pendingEpisode; // gate rank + 1
+        public bool awaitingSignOff;
         public List<NewsItem> news = new List<NewsItem>();
         public List<string> flags = new List<string>();
         public List<PastCompany> history = new List<PastCompany>();
     }
 
-    public class Blast { public double powerScale = 1; public bool orbAfter; public double x, y, t, R, dk; public bool w, red, awake, after, beamEcho, p5Charge; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
-    public class Drone { public double a, cd, x, y, gateAttackUntil; public bool merged; }
+    public class Blast { public Junk attached; public double stickTime,chainDelay=-1; public bool laserSweep; public double powerScale = 1; public bool orbAfter; public double x, y, t, R, dk; public bool w, red, awake, after, beamEcho, p5Charge; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
+    public class Drone { public double lastShot = -1; public Junk branchTarget; public double a, cd, x, y, gateAttackUntil; public bool merged; }
     public class NovaStar { public double x, y, t, eatR, radius; public int eaten, lane; public double vx, vy, combTime; }
     public class P5Line { public double x, y, x2, y2, until, next; public int damage, source; public bool grid; public readonly HashSet<Junk> hit = new HashSet<Junk>(); }   // 임시값
-    public class Missile { public double x, y, vx, vy, life, mul = 1, aimX, aimY; public Junk tg; public bool smite; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
+    public class Missile { public double x, y, vx, vy, life, mul = 1, aimX, aimY; public Junk tg; public bool smite, manualLock; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
     public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; public int gridCell = int.MinValue; }   // 보조 전격 구체
     public class Pod { public int kind; public double t, x, y, a, rr; public bool up, got; }     // 지구 보급 — kind 0 연료 · 1 폭탄
 
@@ -80,7 +88,7 @@ namespace SalvageRun.Orbit.Sim
         public double shipA = -1.57, heat = 1, next2, idleT, rockT = -1, fenceT; public int vacAmmo; public readonly List<Blast> mines = new List<Blast>(); public bool bhRepeat, lazyDone; public int meteorAt = 80, meteors, weaponKills;                            // 청소선 — 궤도 바깥에서 조준 방향으로 따라온다 · 레이저 열
         public double hx, hy, holeCd, clickCd, fuelGot, refill, fuel, max, t, next = 0.3, endT, formT = 9, rushT, rushX, rushY, chainT, holdT, ax = 480, ay = 310, refillT;
         public int pullCaptured, pullCrossed, pullOverflow, suckKills; public int patrolCycle = -1, patrolHits;   // 임시값
-        public double lensFxNext, eyeFxNext, armorEventAt, prisonUntil, shellUntil, heatNext, heatUntil, heatDamage, suckNext, verticalUntil, comboAt, highlightUntil, audience; public int comboKills, chargeKills, blastKills; public readonly Dictionary<int, int> gridVisits = new Dictionary<int, int>(); public bool p5LinkBusy, p5IceBusy, p5BlastActive, previousWeakOpen; public readonly List<P5Line> p5Lines = new List<P5Line>(); public readonly List<Junk> falling = new List<Junk>();   // 임시값
+        public double lensFxNext, armorEventAt, prisonUntil, shellUntil, heatNext, heatUntil, heatDamage, suckNext, verticalUntil, comboAt, highlightUntil, audience; public int comboKills, chargeKills, blastKills; public readonly Dictionary<int, int> gridVisits = new Dictionary<int, int>(); public bool p5LinkBusy, p5IceBusy, p5BlastActive, previousWeakOpen; public readonly List<P5Line> p5Lines = new List<P5Line>(); public readonly List<Junk> falling = new List<Junk>();   // 임시값
         public double aimStill, oldAx = 480, oldAy = 310, trailX, trailY, trailT, aimDirX = 1, aimDirY;
         public double awkG;                                                     // ✨ 각성 게이지 (11-08 원본)
         public double ev1T = -1, ev2T = -1, stormT; public int ev1 = -1, ev2 = -1, stormLeft; public bool ev1Warn, ev2Warn;
@@ -96,6 +104,33 @@ namespace SalvageRun.Orbit.Sim
         public int cleanKills, cleanGoal = 1; public double dmgDone, gateDmgDone, lastShot = -9; // 시험용 관문 피해 누적
         public int tapCombo; public double lastPress = -9, spin; public bool brinkSaid;
         public double chainBank, chainX = 480, chainY = 300;                     // 💰 연쇄 보너스 — 연쇄 동안 모았다가 끝날 때 한꺼번에 (09-27)                   // ★ 연타 장인 (09-27) — 0.3초 안에 다시 누른 수
+        // Hits can append debris, but removals happen only after combat in Tick.
+        // Each nested attack keeps its own upper bound and never hits its own spawns.
+        internal struct AttackTargets
+        {
+            readonly List<Junk> source;
+            readonly int count;
+            int index;
+
+            internal AttackTargets(List<Junk> source)
+            {
+                this.source = source;
+                count = source.Count;
+                index = -1;
+            }
+            public AttackTargets GetEnumerator() => this;
+            public bool MoveNext() => ++index < count;
+            public Junk Current => source[index];
+        }
+        internal AttackTargets CurrentTargets => new AttackTargets(junk);
+
+        System.Predicate<Junk> spent;
+        internal void RemoveSpentDebris()
+        {
+            if (spent == null) spent = d => d.dead && !packed.Contains(d);
+            junk.RemoveAll(spent);
+        }
+
         public readonly List<Junk> junk = new List<Junk>();
         public readonly List<Junk> packed = new List<Junk>();
         public readonly List<Blast> pend = new List<Blast>();
@@ -104,12 +139,21 @@ namespace SalvageRun.Orbit.Sim
         public readonly List<Pod> pods = new List<Pod>();
         public readonly List<Orb> orbs = new List<Orb>();                        // 보조 전격 구체
         public readonly List<Missile> missiles = new List<Missile>();            // 🚀 미사일선
-        public double sigT, spotA, gustT, gustA, gustLeft; public bool roverUp; public int grpId, spotEaten; public Junk comet;   // 🪐 행성 특성
+        public double spotRewardAt; public int spotCount;
+        public readonly List<FlightHazard> hazards = new List<FlightHazard>(4);
+        public double hazardLoss, hazardHitAt = -10;
+        public int hazardWaves;
+        public double sigT, spotA; public bool roverUp; public int grpId, spotEaten;   // 🪐 행성 특성
         public readonly List<SigKill> sigKills = new List<SigKill>();
+        public int launchOrbit;
+        public readonly List<Junk> crackedCaches = new List<Junk>();
+        public Junk launchGate;
+        public double autoSeconds, lostToHazards, lostToBoss;
+        public double launchCash, payout, firstGrant, armorSalvage;
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse, WeakHit, WeakMove, P5Burst, P5Cash, P5Mark, P5Combo, P5Highlight, P5Edge, P53Donation, P53Sector, TrailHit, VerticalSweep, PierceTrace, ReflectedLaser, TargetMark, LinkedPulse, ChainBloom, OrbAfter, LaserContact }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse, WeakHit, WeakMove, P5Burst, P5Cash, P5Mark, P5Combo, P5Highlight, P5Edge, P53Donation, P53Sector, TrailHit, VerticalSweep, PierceTrace, ReflectedLaser, TargetMark, LinkedPulse, ChainBloom, OrbAfter, LaserContact, HazardAlert, HazardImpact, HazardBreak, HazardPulse }
 
     public struct SwEvent
     {

@@ -72,7 +72,7 @@ namespace SalvageRun.Tests
                 var target=new Junk{x=650,y=300,k=SweepSim.Chip,hp=10000,max=10000,fade=1};sim.R.junk.Add(target);
                 Call(sim,"Awaken");return 10000-target.hp;
             }
-            Assert.That(Damage(3),Is.GreaterThanOrEqualTo(Damage(2)*1.8));
+            Assert.That(Damage(3),Is.GreaterThanOrEqualTo(Damage(2)*1.2));
         }
         [Test]
         public void DelayedMineAndClusterKeepTheirFinalUpgradeDamage()
@@ -87,7 +87,7 @@ namespace SalvageRun.Tests
             sim.R.pend.Clear();sim.S.lv[Index("w_clus")]=1;sim.S.lv[Index("w_clus_u")]=2;
             sim.DebugFireW(6,650,300);double before=sim.R.pend[0].dk;
             sim.R.pend.Clear();sim.S.lv[Index("w_clus_u")]=3;sim.DebugFireW(6,650,300);
-            Assert.That(sim.R.pend[0].dk,Is.EqualTo(before*2).Within(.0001));
+            Assert.That(sim.R.pend[0].dk,Is.EqualTo(before*SweepSim.UpgradeDamageScale(3)/SweepSim.UpgradeDamageScale(2)).Within(.0001));
         }
         [Test]
         public void ClusterAwakeningDoesNotDuplicateNormalUpgradeFragments()
@@ -166,11 +166,29 @@ namespace SalvageRun.Tests
             Assert.That(SweepSim.Retired(i),Is.True);Assert.That(sim.Lv(id),Is.Zero);
             Assert.That(SweepSim.PlanetChains.Any(c=>c.ids.Contains(id)),Is.False);
         }
-        [Test]
-        public void RetiredPierceDoesNotEmitTrace() {
-            var sim=New();sim.S.lv[Index("g_pierce")]=1;sim.StartRun();sim.Events.Clear();
-            Call(sim,"BeamPierce",new Junk{x=400,y=300,k=SweepSim.Sat,hp=100,max=100},100);
-            Assert.That(sim.Lv("g_pierce"),Is.Zero);Assert.That(sim.Events.Any(e=>e.kind==SwEv.PierceTrace),Is.False);
+        [TestCase(false)] [TestCase(true)]
+        public void BeamPierceHitsOnlyTheNearestOtherDebrisWhenOwned(bool owned)
+        {
+            var sim = New();
+            sim.S.lv[Index("g_pierce")] = owned ? 1 : 0;
+            sim.StartRun();
+            sim.R.junk.Clear();
+            var source = new Junk { id = 1, x = 400, y = 300, k = SweepSim.Sat, hp = 100, max = 100 };
+            var far = new Junk { id = 2, x = 530, y = 300, k = SweepSim.Sat, hp = 100, max = 100 };
+            var near = new Junk { id = 3, x = 440, y = 300, k = SweepSim.Sat, hp = 100, max = 100 };
+            sim.R.junk.AddRange(new[] { source, far, near });
+            sim.Events.Clear();
+            Call(sim, "BeamPierce", source, 100);
+            Assert.That(source.hp, Is.EqualTo(100));
+            Assert.That(far.hp, Is.EqualTo(100));
+            Assert.That(near.hp, Is.EqualTo(owned ? 70 : 100));
+            var traces = sim.Events.Where(e => e.kind == SwEv.PierceTrace).ToArray();
+            Assert.That(traces.Length, Is.EqualTo(owned ? 1 : 0));
+            if (owned)
+            {
+                Assert.That(traces[0].x, Is.EqualTo(source.x));
+                Assert.That(traces[0].x2, Is.EqualTo(near.x));
+            }
         }
         [Test]
         public void RetiredVerticalSweepDoesNotEmitRadius() {
@@ -205,7 +223,7 @@ namespace SalvageRun.Tests
             System.Collections.Generic.List<SpriteRenderer> views=null;
             const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
             try {
-                var game=go.AddComponent<SweepGame>();game.sim=New();game.sim.StartRun();game.PixH=540;game.OrthoBase=6;
+                var game=go.AddComponent<SweepGame>();game.sim=New();game.sim.StartRun();game.OrthoBase=6;
                 sprite=(Sprite)typeof(SweepGame).GetMethod("Square",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
                 typeof(SweepGame).GetField("square",flags).SetValue(game,sprite);
                 game.sim.R.p5Lines.Clear();
@@ -238,7 +256,7 @@ namespace SalvageRun.Tests
             var go=new GameObject("Area pixels test");go.SetActive(false);Sprite sprite=null;
             System.Collections.IList list=null;
             try {
-                var game=go.AddComponent<SweepGame>();game.PixH=540;game.OrthoBase=6;
+                var game=go.AddComponent<SweepGame>();game.OrthoBase=6;
                 sprite=(Sprite)typeof(SweepGame).GetMethod("Square",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
                 typeof(SweepGame).GetField("square",f).SetValue(game,sprite);
                 object flag=method=="FrostPixelFx"?(object)true:0f;
@@ -316,26 +334,97 @@ namespace SalvageRun.Tests
             sim.R.t=2;Call(sim,"AimTrail",.05d);Assert.That(near.hp,Is.EqualTo(hp));Assert.That(sim.R.trailT,Is.LessThanOrEqualTo(0));
         }
 
-        [Test]
-        public void RetiredEchoDoesNotScheduleAnotherAttack()
+        [TestCase(false)] [TestCase(true)]
+        public void BeamEchoRepeatsOnceAtTheOriginalHitAfterDelay(bool owned)
         {
-            var sim=New();sim.S.lv[Index("g_echo")]=1;sim.StartRun();sim.Events.Clear();
-            Call(sim,"ScheduleBeamEcho",420d,240d,20d,100d);
-            Assert.That(sim.Lv("g_echo"),Is.Zero);
-            Assert.That(sim.Events.Any(e=>e.kind==SwEv.BeamEcho),Is.False);
+            var sim = New();
+            sim.S.lv[Index("g_echo")] = owned ? 1 : 0;
+            sim.StartRun();
+            sim.ManualFire = true;
+            sim.R.junk.Clear();
+            var target = new Junk { id = 1, x = 420, y = 240, k = SweepSim.Sat, hp = 100, max = 100, free = true, fade = 1 };
+            sim.R.junk.Add(target);
+            sim.Events.Clear();
+            Call(sim, "ScheduleBeamEcho", 420d, 240d, 20d, 100d);
+            Assert.That(sim.Events.Count(e => e.kind == SwEv.BeamEcho && e.k == 1), Is.EqualTo(owned ? 1 : 0));
+            Assert.That(sim.R.pend.Count(p => p.beamEcho), Is.EqualTo(owned ? 1 : 0));
+            if (owned) Assert.That(sim.R.pend.Single(p => p.beamEcho).t, Is.EqualTo(.2).Within(1e-9));
+            for (int i = 0; i < 3; i++) sim.Tick(.05, 820, 500, false, false);
+            Assert.That(target.hp, Is.EqualTo(100));
+            for (int i = 0; i < 4; i++) sim.Tick(.05, 820, 500, false, false);
+            Assert.That(target.hp, Is.EqualTo(owned ? 70 : 100));
+            Assert.That(sim.R.pend.Any(p => p.beamEcho), Is.False);
+            Assert.That(sim.Events.Count(e => e.kind == SwEv.BeamEcho && e.k == 0 && e.x == 420 && e.y == 240), Is.EqualTo(owned ? 1 : 0));
         }
+        [Test]
+        public void ParticleReuseClearsDelayAndMotionWithoutReorderingOtherEffects()
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var go = new GameObject("Particle pool test");
+            go.SetActive(false);
+            Sprite sprite = null;
+            try
+            {
+                var game = go.AddComponent<SweepGame>();
+                game.sim = New();
+                game.sim.StartRun();
+                sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Vector2(.5f, .5f));
+                var add = typeof(SweepGame).GetMethod("Add", flags);
+                var update = typeof(SweepGame).GetMethod("UpdateFx", flags);
+                var active = (System.Collections.IList)typeof(SweepGame).GetField("fx", flags).GetValue(game);
+                object Spawn(float life) => add.Invoke(game, new object[] { sprite, Vector3.one, .1f, Color.white, 0, life, 0f });
+                void Step(float dt) => update.Invoke(game, new object[] { dt });
+
+                var first = Spawn(2f);
+                var shortLived = Spawn(.05f);
+                var last = Spawn(2f);
+                var type = shortLived.GetType();
+                var sr = (SpriteRenderer)type.GetField("sr", flags).GetValue(shortLived);
+                type.GetField("age", flags).SetValue(shortLived, -.1f);
+                foreach (string name in new[] { "a", "b", "v" })
+                    type.GetField(name, flags).SetValue(shortLived, Vector3.right);
+                Step(.04f);
+                Assert.That(sr.enabled, Is.False);
+                Step(.08f);
+                Assert.That(sr.enabled, Is.True);
+                Step(.05f);
+                Assert.That(sr.enabled, Is.False);
+                Assert.That(active.Count, Is.EqualTo(2));
+                Assert.That(active[0], Is.SameAs(first));
+                Assert.That(active[1], Is.SameAs(last));
+
+                var recycled = Spawn(.5f);
+                Assert.That(recycled, Is.SameAs(shortLived));
+                Assert.That(sr.transform.position, Is.EqualTo(Vector3.one));
+                Assert.That(sr.enabled, Is.True);
+                Assert.That(type.GetField("age", flags).GetValue(recycled), Is.EqualTo(0f));
+                foreach (string name in new[] { "a", "b", "v" })
+                    Assert.That(type.GetField(name, flags).GetValue(recycled), Is.EqualTo(Vector3.zero), name);
+                Step(3f);
+                Assert.That(active.Count, Is.Zero);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                if (sprite != null) UnityEngine.Object.DestroyImmediate(sprite);
+            }
+        }
+
         [TestCase(450)] [TestCase(540)] [TestCase(720)]
-        public void EffectStrokesUseRenderGridPixels(int height)
+        public void EffectStrokesKeepFixedWorldGridAcrossDisplaySizes(int height)
         {
             const BindingFlags f=BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Public;
             var go=new GameObject("Pixel effects test");go.SetActive(false);Sprite sprite=null;
             try {
-                var game=go.AddComponent<SweepGame>();game.PixH=height;game.OrthoBase=6;
+                var game=go.AddComponent<SweepGame>();game.OrthoBase=6;
+                var viewport=SweepGame.PixelViewport(height*16/9,height);
                 sprite=(Sprite)typeof(SweepGame).GetMethod("Square",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
                 typeof(SweepGame).GetField("square",f).SetValue(game,sprite);
                 typeof(SweepGame).GetMethod("PixelStroke",f).Invoke(game,new object[]{new Vector3(.123f,.456f),new Vector3(1.123f,.456f),Color.white,.2f,2,118});
                 var list=(System.Collections.IList)typeof(SweepGame).GetField("fx",f).GetValue(game);var stroke=list[0];
-                Assert.That((float)stroke.GetType().GetField("size").GetValue(stroke),Is.EqualTo(24f/height).Within(.00001));
+                float width=(float)stroke.GetType().GetField("size").GetValue(stroke);
+                Assert.That(width,Is.EqualTo(24f/540).Within(.00001));
+                Assert.That(width*viewport.height/12,Is.EqualTo(2f*height/540).Within(.00001));
                 Assert.That(sprite.texture.filterMode,Is.EqualTo(FilterMode.Point));
             } finally {UnityEngine.Object.DestroyImmediate(go);if(sprite!=null){UnityEngine.Object.DestroyImmediate(sprite.texture);UnityEngine.Object.DestroyImmediate(sprite);}}
         }

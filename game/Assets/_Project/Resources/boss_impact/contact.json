@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 1.png",
+   "frame": {
+    "x": 70,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 2.png",
+   "frame": {
+    "x": 140,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 3.png",
+   "frame": {
+    "x": 210,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 4.png",
+   "frame": {
+    "x": 0,
+    "y": 65,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 5.png",
+   "frame": {
+    "x": 70,
+    "y": 65,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 6.png",
+   "frame": {
+    "x": 140,
+    "y": 65,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 7.png",
+   "frame": {
+    "x": 210,
+    "y": 65,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 8.png",
+   "frame": {
+    "x": 0,
+    "y": 130,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 9.png",
+   "frame": {
+    "x": 70,
+    "y": 130,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 10.png",
+   "frame": {
+    "x": 140,
+    "y": 130,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "salvagerun-cockpit-contact-metal-sparks 11.png",
+   "frame": {
+    "x": 210,
+    "y": 130,
+    "w": 70,
+    "h": 65
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 65
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 65
+   },
+   "pivot": {
+    "x": 0.5857142857142857,
+    "y": 0.4
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "salvagerun-cockpit-contact-metal-sparks.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 280,
+   "h": 195
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 41,
+   "y": 26
+  },
+  "frameTags": [
+   {
+    "name": "salvagerun-cockpit-contact-metal-sparks",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

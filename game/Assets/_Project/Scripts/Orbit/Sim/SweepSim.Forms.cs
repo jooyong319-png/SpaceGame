@@ -20,9 +20,22 @@ namespace SalvageRun.Orbit.Sim
         /// <summary>다른 배의 전용 칸 — 안 보이고 · 못 사고 · 효과도 없다</summary>
         public bool OtherShipNode(int i) { int s = ShipOfNode(Nodes[i].id); return s >= 0 && s != Ship; }
         /// <summary>지금 배의 전용 칸 단계 (c = 'a' · 'b' · 'c' · 'x')</summary>
-        int FLv(char c) { var k = Ship < FormKey.Length ? FormKey[Ship] : null; return k == null ? 0 : Lv(k + "_" + c); }
+        int FLv(char slot)
+        {
+            int ship = Ship;
+            if (ship != MissileShip && ship != HarpoonShip) return 0;
+            bool missile = ship == MissileShip;
+            switch (slot)
+            {
+                case 'a': return Lv(missile ? "fm_a" : "fh_a");
+                case 'b': return Lv(missile ? "fm_b" : "fh_b");
+                case 'c': return Lv(missile ? "fm_c" : "fh_c");
+                case 'x': return Lv(missile ? "fm_x" : "fh_x");
+                default: throw new ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
         /// <summary>🔧 포탑 그림 단계 (d4dda046 원본 규칙) — 전용 둘째 칸(_b) 2 · 각성(_x) 3 · 전용 칸 없는 배는 과부하 2 · ◆ 과열 사격 3</summary>
-        public int MainTier { get { var k = Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return Lv(k + "_x") > 0 ? 3 : Lv(k + "_b") > 0 ? 2 : 1; } }
+        public int MainTier { get { var k = Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return FLv('x') > 0 ? 3 : FLv('b') > 0 ? 2 : 1; } }
         public bool AwkOwned => Ship >= 1 && FLv('x') > 0 || Lv("w_chain_a") > 0 || Lv("w_frz_a") > 0 || Lv("w_clus_a") > 0;
         public double AwkGauge => R == null ? 0 : R.awkG;
         public int AwkEffectCount => (Ship >= 1 && FLv('x') > 0 ? 1 : 0) + (Lv("w_chain_a") > 0 ? 1 : 0) + (Lv("w_frz_a") > 0 ? 1 : 0) + (Lv("w_clus_a") > 0 ? 1 : 0);
@@ -71,7 +84,7 @@ namespace SalvageRun.Orbit.Sim
                 case MissileShip: Emit(SwEv.Awake, ShipX, ShipY, 0, MissileShip); for (int i = 0; i < 3; i++) MissileFire(); break;   // 포화 발사
             }
             if (Lv("w_chain_a") > 0) { r.ax = sx; r.ay = sy; Emit(SwEv.Awake, sx, sy, 130, 102); for (int i = 0; i < 3; i++) { r.ax = sx + (i - 1) * 70; Tesla(); } }
-            if (Lv("w_frz_a") > 0) { r.ax = sx; r.ay = sy; awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); double previousPower = wMul; wMul = Lv("w_frz_u") >= 3 ? 2 : 1; FrostShot(); wMul = previousPower; awkRad = 1; }
+            if (Lv("w_frz_a") > 0) { r.ax = sx; r.ay = sy; awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); double previousPower = wMul; wMul = UpgradeDamageScale(Lv("w_frz_u")); FrostShot(); wMul = previousPower; awkRad = 1; }
             if (Lv("w_clus_a") > 0) { awkRad = 1.8; Emit(SwEv.Awake, sx, sy, 170, 106); for (int i = 0; i < 4; i++) { r.ax = sx + (i == 0 ? 0 : Math.Cos(i * Math.PI * 2 / 3) * 110); r.ay = sy + (i == 0 ? 0 : Math.Sin(i * Math.PI * 2 / 3) * 80); ClusShot(); } awkRad = 1; }
             r.ax = sx; r.ay = sy; awkPow = 1;
         }

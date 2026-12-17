@@ -3,104 +3,97 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 📺 12-04 회차 결산 — 방송 사고 컬러바 다음 · 복제 캡슐 앞 (시안 1amMThDfA5DUs3y7a2dU8e A안 · 사장님 「A로 가자」)
     public partial class SweepHud
     {
-        public void TestRecapGo() { if (castPhase == 6) { castPhase = 4; castAt = Time.unscaledTime; castAdvanced = false; } }   // 촬영용 — 「복제 시작」 누르기
-        float RecapIn(float t, float delay) => Mathf.Clamp01((t - delay) / 0.35f);
+        public void TestRecapGo() => BeginRetry(false);
 
-        void RecapBox(Rect r, float a)
+        // Confirming a new clone is the only action that retires this pilot.
+        void BeginRetry(bool keepShip)
         {
-            CastBox(r, new Color(0.047f, 0.063f, 0.094f, a));
-            Frame(r, new Color(0.165f, 0.19f, 0.26f, a), 1);
+            if (castPhase != 6 || !sim.S.dead) return;
+            int ship = sim.S.main;
+            castPhase = 4;
+            castAt = Time.unscaledTime;
+            castAdvanced = false;
+            OrbitSfx.Play("tick", .7f);
+            // Even the quick retry shows the first handoff. The chosen ship is still retained.
+            returningShip = FirstAccident && keepShip && sim.MainOpen(ship) ? ship : -1;
+            if (!FirstAccident && keepShip && sim.MainOpen(ship)) AdvanceCloneOnce(ship);
+        }
+
+        string RetryTip(float hp)
+        {
+            if (hp > .7f)
+                return UiText("보스가 나타나면 잔해보다 보스를 먼저 조준해 봐.", "Aim straight at the boss when it appears.");
+            if (sim.Lv("c_pow") < 1)
+                return UiText("첫 출동 수익으로 주포 위력을 먼저 높여 봐.", "Try boosting your main weapon after the first flight.");
+            if (hp <= .2f && sim.Lv("c_fuel") < 3)
+                return UiText("거의 다 왔어. 연료 탱크를 키우면 2초 더 쏠 수 있어.", "So close! A fuel upgrade gives you two more seconds.");
+            if (castZone == 0 && sim.Lv("c_pow") < 2)
+                return UiText("보스 장갑을 회수한 돈으로 주포 위력을 한 번 더 높여 봐.", "Save the armor payout for another main weapon upgrade.");
+            return UiText("첫 패턴  ·  ", "First move  ·  ") + SweepSim.SignatureInstruction(SweepSim.SignatureFor(castZone));
         }
 
         void RecapPanel(float t)
         {
-            CastFill(new Color(0.02f, 0.027f, 0.047f));
-            for (float y = 0; y < RefH; y += 3) CastBox(new Rect(0, y, vw, 1), new Color(1, 1, 1, 0.015f));   // 주사선
-            var m0 = GUI.matrix; GUI.matrix = m0 * Matrix4x4.Translate(new Vector3(0, 46, 0));   // 화면 가운데로
-            RecapBody(t);
-            GUI.matrix = m0;
-        }
+            var s = sim.S;
+            float x = vw / 2 - 420;
+            if (reduceMotion) t = 2;
+            float k = Ease((t-.12f)/.78f);
+            int zone = Mathf.Clamp(castZone, 0, SweepSim.GateNames.Length-1);
+            float hp = Mathf.Clamp01((float)s.gateFrac);
+            int left = Mathf.Max(1, Mathf.RoundToInt(hp*100));
+            string planet = SweepSim.ZoneName[zone];
+            CastFill(new Color(.013f,.024f,.043f));
+            for (float y = 0; y < RefH; y += 4)
+                CastBox(new Rect(0,y,vw,1),new Color(.22f,.47f,.62f,.04f));
 
-        void RecapBody(float t)
-        {
-            var S = sim.S;
-            float x = ox + 90, w = 780;
-            // 제목 줄
-            float a0 = RecapIn(t, 0);
-            GUI.color = new Color(1, 1, 1, a0);
-            var tag = new Rect(x, 52, 74, 24); Frame(tag, SweepGame.Red, 1);
-            Lbl(tag, "<size=12><color=#ff5a4d>" + Loc.T("방송 종료") + "</color></size>", center);
-            Lbl(new Rect(x + 86, 40, 420, 44), "<size=32><b>EP." + castClone + " " + Loc.T("결산") + "</b></size>", label);
-            int min = Mathf.RoundToInt((float)((sim.M.playSeconds - S.startedAt) / 60));
-            var rs = new GUIStyle(label) { alignment = TextAnchor.LowerRight };
-            Lbl(new Rect(x + w - 300, 54, 300, 24), "<size=13><color=#8a90a0>" + Loc.T("청소부 #") + castClone + " · " + Loc.T("방송 ") + min + Loc.T("분") + "</color></size>", rs);
-            CastBox(new Rect(x, 90, w, 1), new Color(0.165f, 0.19f, 0.26f, a0));
-            GUI.color = Color.white;
-            // 도장
-            if (t > 0.25f)
+            float flick = flashLv > 0 || reduceMotion ? 0 : Mathf.Max(0,1-t/.36f);
+            CastBox(new Rect(x,42,8,17), ReportAlert);
+            ReportText(new Rect(x+17,40,445,26),UiText("송출 중단","OFF AIR")+"    /    EP."+castClone.ToString("00"),15,"ff9788");
+            ReportText(new Rect(x+Mathf.Round(4*flick*Mathf.Sin(t*68)),68,462,51),"GAME OVER",36,"ff887c");
+            int seconds = Mathf.Max(0, Mathf.FloorToInt((float)(sim.M.playSeconds-s.startedAt)));
+            ReportText(new Rect(x+480,74,360,36),planet+"  /  "+UiText("방송 시간  ","On air  ")+(seconds/60).ToString("00")+":"+(seconds%60).ToString("00"),18,"bdccda",cost);
+
+            var panel = new Rect(x,128,840,132);
+            ReportCard(panel, ReportAlert);
+            var art = CastArt("gate/gate_" + Mathf.Min(zone,10));
+            if (art != null) GUI.DrawTexture(new Rect(x+15,144,100,100),art,ScaleMode.ScaleToFit);
+            ReportText(new Rect(x+134,145,465,32),SweepSim.GateNames[zone],21);
+            ReportText(new Rect(x+595,146,225,30),UiText($"체력 {left}% 남음",$"{left}% HP left"),18,"ffa299",cost);
+            CastBox(new Rect(x+135,185,685,10),ReportEdge);
+            CastBox(new Rect(x+135,185,Mathf.Max(2,685*Mathf.Lerp(1,hp,k)),10),ReportAlert);
+            ReportText(new Rect(x+134,210,685,29),RetryTip(hp),16,"c7dcea");
+
+            string[] keys = {UiText("출동","Runs"),UiText("관문 격파","Gates"),UiText("파괴한 잔해","Debris"),UiText("최대 연쇄","Best chain"),UiText("총 수익","Total earned")};
+            double[] values = {s.runs,zone,s.brokeAll,s.chainAll,s.earnedAll};
+            for(int i=0;i<keys.Length;i++)
             {
-                float k = reduceMotion ? 1 : Mathf.Lerp(2.2f, 1, Mathf.Clamp01((t - 0.25f) / 0.25f));
-                float sw = 120 * k, sh = 40 * k; var sr = new Rect(x + w - 150 - sw / 2, 120 - sh / 2, sw, sh);
-                var old = GUI.matrix; Vector2 pv = old.MultiplyPoint3x4(sr.center); GUIUtility.RotateAroundPivot(-8, pv);
-                Frame(sr, SweepGame.Red, Mathf.Max(2, Mathf.RoundToInt(2 * k)));
-                var st = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(22 * k), fontStyle = FontStyle.Bold }; st.normal.textColor = SweepGame.Red;
-                Lbl(sr, Loc.T("송출 중단"), st); GUI.matrix = old;
+                float xx = x + i*170;
+                ReportText(new Rect(xx,280,159,26),keys[i],14,"9bb7ce",center);
+                ReportText(new Rect(xx,306,159,39),KNum.Fmt(values[i]*k),21,i==4 ? "79eecf":"e5f1f9",center);
+                if(i>0) CastBox(new Rect(xx-6,286,1,48),ReportEdge);
             }
-            // 한 줄 사연
-            int zone = Mathf.Clamp(castZone, 0, SweepSim.OrbitOrder.Length - 1);
-            string planet = SweepSim.Orbits[SweepSim.OrbitOrder[zone]].name, gate = SweepSim.GateNames[Mathf.Clamp(castZone, 0, SweepSim.GateNames.Length - 1)];
-            float a1 = RecapIn(t, 0.1f); var b1 = new Rect(x, 104 - 8 * (1 - a1), w - 240, 64); RecapBox(b1, a1);
-            GUI.color = new Color(1, 1, 1, a1);
-            int left = Mathf.RoundToInt((float)(sim.GateLeft * 100));
-            Lbl(new Rect(b1.x + 18, b1.y + 10, b1.width - 30, 24), "<color=#f2c14e>" + planet + "</color> · " + gate + Loc.T(" 앞에서 송출이 끊겼다."), label);
-            Lbl(new Rect(b1.x + 18, b1.y + 34, b1.width - 30, 22), "<size=13><color=#8a90a0>" + Loc.T("관문 체력 ") + left + Loc.T("% 남음") + "</color></size>", label);
-            GUI.color = Color.white;
-            // 숫자 (0 부터 차르르)
-            float a2 = RecapIn(t, 0.2f); var b2 = new Rect(x, 184 - 8 * (1 - a2), w, 132); RecapBox(b2, a2);
-            float c = Mathf.Clamp01((t - 0.35f) / 0.9f); c = c * (2 - c);
-            string[] keys = { Loc.T("도달 행성"), Loc.T("부순 관문"), Loc.T("출동"), Loc.T("치운 잔해"), Loc.T("번 돈"), Loc.T("최고 연쇄") };
-            string[] vals = { planet, Mathf.RoundToInt(castZone * c).ToString(), Mathf.RoundToInt(S.runs * c).ToString(), KNum.Fmt(System.Math.Round(S.brokeAll * c)), KNum.Fmt(System.Math.Round(S.earnedAll * c)), Mathf.RoundToInt(S.chainAll * c).ToString() };
-            GUI.color = new Color(1, 1, 1, a2);
-            var vs = new GUIStyle(big) { alignment = TextAnchor.MiddleRight, fontSize = 20 };
-            for (int i = 0; i < 6; i++)
-            {
-                float cw = (w - 36) / 3f, cx = b2.x + 18 + (i % 3) * cw, cy = b2.y + 16 + (i / 3) * 56;
-                Lbl(new Rect(cx, cy, cw - 24, 30), "<size=14><color=#8a90a0>" + keys[i] + "</color></size>", label);
-                Lbl(new Rect(cx, cy, cw - 24, 30), vals[i], vs);
-                for (float dx = 0; dx < cw - 24; dx += 6) CastBox(new Rect(cx + dx, cy + 36, 3, 1), new Color(0.12f, 0.15f, 0.2f, a2));   // 점선
-            }
-            GUI.color = Color.white;
-            // 다음 번호에 남는 것
-            float a3 = RecapIn(t, 0.3f); var b3 = new Rect(x, 330 - 8 * (1 - a3), w, 52); RecapBox(b3, a3);
-            GUI.color = new Color(1, 1, 1, a3);
-            Lbl(new Rect(b3.x + 18, b3.y + 14, 200, 24), Fit("<color=#f2c14e><b>" + Loc.T("다음 번호에 남는 것") + "</b></color>", label.fontSize, 198, label, 11), label);
-            int best = Mathf.Max(sim.M.bestZone, castZone);
-            string bp = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(best, 0, SweepSim.OrbitOrder.Length - 1)]].name;
-            float tx = b3.x + 218;
-            if (best > 0)
-            {
-                string s1 = Loc.T("기록 이식 · 수익 +30%");
-                float w1 = label.CalcSize(new GUIContent(s1)).x; Lbl(new Rect(tx, b3.y + 14, w1 + 4, 24), s1, label);
-                float fx = tx + w1 + 6, fy = b3.y + 20; CastBox(new Rect(fx, fy, 1, 12), CastGold); CastBox(new Rect(fx + 1, fy, 7, 5), CastGold);   // 깃발
-                Lbl(new Rect(fx + 11, b3.y + 14, 300, 24), bp + Loc.T("까지") + "  <color=#8a90a0>· " + Loc.T("원본 영상 +1") + "</color>", label);
-            }
-            else Lbl(new Rect(tx, b3.y + 14, 520, 24), Loc.T("기록 이식 · 지구") + "  <color=#8a90a0>· " + Loc.T("원본 영상 +1") + "</color>", label);
-            GUI.color = Color.white;
-            // 단추
-            float a4 = RecapIn(t, 0.4f);
-            var reset = new Rect(x, 392, w, 56); RecapBox(reset, a3);
-            Lbl(new Rect(reset.x + 18, reset.y + 7, 190, 24), UiText("<color=#ffb39c>처음부터 다시</color>", "<color=#ffb39c>Starts over</color>"), label);
-            Lbl(new Rect(reset.x + 218, reset.y + 6, w - 236, 44), UiText("보유 돈 · 스킬 · 부품 · 행성 진행 초기화\n지구에서 새 주포를 골라 다시 출동", "Cash, skills, parts and planet progress reset\nChoose a new weapon and restart from Earth"), new GUIStyle(label) { fontSize = 13, wordWrap = true });
-            if (a4 < 1) return;
-            var lobbyR = new Rect(x, 464, 300, 46); var goR = new Rect(x + 316, 464, w - 316, 46);
-            if (Bt(lobbyR, Loc.T("로비로"), new GUIStyle(btnOff) { alignment = TextAnchor.MiddleCenter })) { game.Save(); castPhase = -1; lobby = true; lobbyT = 0; return; }
-            Frame(goR, CastGold, 1);
-            bool go = Bt(goR, "<color=#f2c14e>#" + (castClone + 1) + " " + Loc.T("복제 시작") + "</color>", bigBtn);
-            var e = Event.current; if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Space || e.keyCode == KeyCode.Return)) { go = true; e.Use(); }
-            if (go) { castPhase = 4; castAt = Time.unscaledTime; castAdvanced = false; OrbitSfx.Play("tick", 0.7f); }
+
+            ReportCard(new Rect(x,358,840,98),ReportMint);
+            string keep = UiText("원본 영상 +1 · 해금한 함선 유지","Recording +1 · Unlocked ships kept");
+            if (sim.M.bestZone > 0) keep += UiText(" · 지구 수익 +30%"," · +30% income on Earth");
+            ReportText(new Rect(x+18,374,141,28),UiText("다음 방송","Next broadcast"),15,"80e5cf");
+            ReportText(new Rect(x+165,374,655,28),keep,15);
+            ReportText(new Rect(x+18,411,141,28),UiText("초기화","Resets"),15,"ffac9b");
+            ReportText(new Rect(x+165,411,655,28),UiText("보유 자금 · 스킬 · 부품 · 행성 진행  /  지구에서 다시 시작","Cash, skills, parts and planets · Restart on Earth"),15);
+            if (t < .35f) return;
+            var evt = Event.current;
+            bool key = evt.type == EventType.KeyDown && !evt.alt && (evt.keyCode==KeyCode.Space || evt.keyCode==KeyCode.Return);
+            if (key) evt.Use();
+            if (ReportButton(new Rect(x,478,148,58),UiText("로비로","Lobby"),false))
+            { game.Save(); castPhase = -1; lobby = true; lobbyT = 0; return; }
+            bool canRepeat = sim.MainOpen(s.main);
+            if (ReportButton(new Rect(x+160,478,canRepeat ? 246 : 680,58),UiText("함선 다시 선택","Choose ship"),!canRepeat))
+            { BeginRetry(false); return; }
+            if ((canRepeat && ReportButton(new Rect(x+418,478,422,58),
+                UiText("같은 함선으로 재도전","Retry with this ship") + "    #" + (castClone+1),true)) || key)
+                BeginRetry(canRepeat);
         }
     }
 }

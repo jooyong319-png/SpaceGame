@@ -15,15 +15,51 @@ namespace SalvageRun.Orbit
         {
             if (index < 0) return null;
             string id = SweepSim.Nodes[index].id;
+            if(SweepSim.RouteBranchSlot(index)>=0)return id.EndsWith("_up")?id.Substring(0,id.Length-3):id;
             switch (id)
             {
+                case "bh_pull": return "b_n";
+                case "bh_ready": return "b_n";
+                case "nova_early": return "n_seed";
+                case "laser_cycle": return "w_laser";
+                case "laser_pair": return "w_laser";
+                case "rail_cycle": return "w_rail";
+                case "rail_width": return "w_rail";
+                case "rail_finish": return "w_rail";
+                case "orb_fast": return "w_orb";
+                case "orb_radius": return "w_orb";
+                case "mine_fuse": return "w_mine";
+                case "mine_stock": return "w_mine";
+                case "frost_hold": return "w_frz";
+                case "frost_brittle": return "w_frz";
+                case "cluster_cycle": return "w_clus";
+                case "cluster_radius": return "w_clus";
+                case "cluster_target": return "w_clus";
+                case "heat_hold": return "auto_observe";
+                case "fm_speed": return "fm_x";
+                case "fm_lock": return "fm_x";
+                case "salvo_charge": return "v_volley";
+                case "salvo_opening": return "v_volley";
+                case "salvo_duration": return "v_volley";
+                case "d_king": return "d_n";
+                case "b_after": return "b_n";
+                case "c_first": return "auto_observe";
+                case "c_crit": return "auto_observe";
+                case "f_chainload": return "auto_observe";
+                case "g_echo": return "w_laser";
+                case "g_pierce": return "w_rail";
+                case "g_curtain": return "w_laser";
+                case "w_mine_b": return "w_mine";
+                case "w_orb_b": return "w_orb";
+
                 case "d_spd": case "d_reach": return "d_n";
                 case "d_grade": return planetLayout != null && planetLayout.byStage.TryGetValue(planetHoverStage, out var node) && node.level == 1 ? "d_grade_1" : "d_grade";
                 case "b_pr": case "b_br": return "b_n";
                 case "n_rate": case "n_feed": case "n_blast": return "n_seed";
                 case "n_twin": return "n_twin";
                 case "moon_laser_power": case "moon_laser_width": return "w_laser";
-                case "c_spin": return "auto_observe";
+                case "auto_volley": return "v_volley";
+                case "auto_pilot": case "auto_speed": case "auto_scan": case "auto_cluster": case "c_spin": return "auto_observe";
                 case "d_n": case "b_n": case "n_seed": case "v_volley":
                 case "w_laser": case "w_laser_u": case "w_laser_a":
                 case "w_mine": case "w_mine_u": case "w_mine_a":

@@ -15,21 +15,27 @@ namespace SalvageRun.Orbit
         /// <summary>가운데 큰 글자 한 줄 — 떠 있는 게 더 크거나 같으면 새 것은 버린다 (막 사라지는 중이면 바꾼다)</summary>
         public void Big(string t, float dur, int size, Color c) { if (cBigT > 0.35f && size < cBigSize) return; cBigTxt = t; cBigT = dur; cBigSize = size; cBigC = c; }
         // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것 (656c8ae6 에서 그림 셋만)
-        // 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 호송대 = 예인선이 앞장 · 예고는 sim.R 일정(2초 전)을 본다
-        static Texture2D tShuttle, tWreck, tTug; static bool actTexTried;
-        float actWarnAt = -99, actGoAt = -99; int actEv = -1; Vector2 actPos; float tugAt = -99; Vector2 tugStart; int tugDir = 1;
+        // 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 예고는 sim.R 일정(2초 전)을 본다
+        static Texture2D tShuttle, tWreck;
+        static bool actTexTried;
+        float actWarnAt, actGoAt;
+        int actEv;
+        Vector2 actPos;
+        SweepRun actorRun;
         Vector2 SimGui(Vector2 p) { var sp = game.WorldToScreen(game.PxToWorld(p.x, p.y)); return new Vector2(sp.x / scale, (Screen.height - sp.y) / scale - oy); }
-        Vector2 ActSpot(int ev) => ev == 0 ? new Vector2((float)(SweepSim.EX - sim.Bo + 20), (float)SweepSim.EY + 40) : new Vector2((float)(SweepSim.EX - sim.Bo + 30), (float)SweepSim.EY);   // 연료 보급선 · 파편 폭풍 — 왼쪽에서 들어옴
-        /// <summary>사건 발생 (SwEv.EventGo) — 호송대는 행렬 맨 앞에 예인선</summary>
+        void Approach(int ev, float start)
+        {
+            actorRun = sim.R;
+            actEv = ev; actWarnAt = start; actGoAt = -1;
+            actPos = ev == 0 ? new Vector2((float)sim.DeliveryX, (float)sim.DeliveryY) : new Vector2(36, (float)SweepSim.EY);
+        }
+
         public void ActGo(int ev)
         {
-            if (ev == 3)
-            {
-                foreach (var d in sim.R.junk) if (d.convoy && !d.dead) { tugDir = d.vx < 0 ? -1 : 1; tugStart = new Vector2(tugDir > 0 ? -30 : 990, (float)d.y); tugAt = Time.unscaledTime; break; }
-                return;
-            }
-            if (actEv != ev) { actEv = ev; actWarnAt = Time.unscaledTime - 2f; actPos = ActSpot(ev); }
-            actGoAt = Time.unscaledTime;
+            if (ev != 0 && ev != 2) return;
+            Approach(ev, (float)sim.R.t - 2);
+            actGoAt = (float)sim.R.t;
+            if (ev == 0) OrbitSfx.Play("supply", .82f);
         }
         void ActSprite(Texture2D t, Vector2 p, float size, bool flip, float a)
         {
@@ -42,16 +48,53 @@ namespace SalvageRun.Orbit
         void EventActors()
         {
             var R = sim.R;
-            if (R.over) { actEv = -1; tugAt = -99; return; }
-            if (!actTexTried) { actTexTried = true; tShuttle = Resources.Load<Texture2D>("event/ev_shuttle"); tWreck = Resources.Load<Texture2D>("event/ev_wreck"); tTug = Resources.Load<Texture2D>("event/ev_tug"); }
-            int wev = R.ev1Warn && R.ev1T >= 0 ? R.ev1 : R.ev2Warn && R.ev2T >= 0 ? R.ev2 : -1;
-            if ((wev == 0 || wev == 2) && (actEv != wev || actGoAt > actWarnAt)) { actEv = wev; actWarnAt = Time.unscaledTime; actPos = ActSpot(wev); }   // 🎬 등장 시작
-            float now = Time.unscaledTime, tw = now - actWarnAt, tg = now - actGoAt;
-            bool going = actGoAt > actWarnAt;
+            if (R.over) return;
+            if (!actTexTried) { actTexTried = true; tShuttle = Resources.Load<Texture2D>("event/ev_shuttle"); tWreck = Resources.Load<Texture2D>("event/ev_wreck"); }
+            foreach (var d in R.junk)
+            {
+                if (d.dead || !(d.cargoCache || d.fuelDrop)) continue;
+                var center = SimGui(new Vector2((float)d.x,(float)d.y));
+                float span = (d.cargoCache ? 45 : 33) * game.PixS / scale;
+                var col = d.cargoCache ? new Color(1,.79f,.24f) : new Color(.38f,1,.76f);
+                for (int j = 0; j < 4; j++)
+                {
+                    float x = center.x + (j % 2 == 0 ? -span : span - 8), y = center.y + (j < 2 ? -span : span);
+                    CastBox(new Rect(x,y,8,2),col);
+                    CastBox(new Rect(x + (j%2==0?0:6), y + (j<2?0:-6),2,8),col);
+                }
+                if (d.cargoCache)
+                {
+                    CastBox(new Rect(center.x-21,center.y+span+4,42,6),new Color(.14f,.09f,.05f));
+                    CastBox(new Rect(center.x-20,center.y+span+5,40*d.hp/(float)d.max,4),col);
+                }
+            }
+            bool first = R.ev1Warn && R.ev1T >= 0;
+            int wev = first ? R.ev1 : R.ev2Warn && R.ev2T >= 0 ? R.ev2 : -1;
+            if ((wev == 0 || wev == 2) && (actorRun != R || actEv != wev || actGoAt >= 0)) Approach(wev,(float)(first ? R.ev1T : R.ev2T) - 2);
+            if (actorRun != R) return;
+            float now = (float)R.t, tw = now - actWarnAt, tg = now - actGoAt;
+            bool going = actGoAt >= 0;
             if (actEv == 0)
-            {   // ⛽ 셔틀이 왼쪽에서 와서 연료통을 놓고 위로 빠진다 (연료통은 시뮬이 x=-10 에서 150px/초로 보낸다)
-                if (!going && tw < 2.4f) { var sp0 = new Vector2(Mathf.Lerp(-90, actPos.x - 40, Mathf.SmoothStep(0, 1, tw / 2f)), actPos.y - 26); ActSprite(tShuttle, sp0, 74, false, Mathf.Clamp01(tw / 0.3f)); if (tw < 2f && Event.current.type == EventType.Repaint) game.ThrustAt(sp0, new Vector2(1, 0), 74); }   // 🎆 11-27 V4 분사
-                if (going && tg < 1.6f) { var sp1 = new Vector2(actPos.x - 40 + 170 * tg, actPos.y - 26 - 60 * tg * tg); ActSprite(tShuttle, sp1, 74, false, 1 - Mathf.Clamp01((tg - 1f) / 0.6f)); if (tg < 1.2f && Event.current.type == EventType.Repaint) game.ThrustAt(sp1, new Vector2(170, -120 * tg), 74); }
+            {
+                if (going && tg >= 1.35f) return;
+                float unit = (float)sim.DeliveryUnit;
+                float age = going ? tg : Mathf.Min(0,tw-2);
+                float u = Mathf.Max(0,age);
+                // Cargo bay and tank share the exact world anchor at release.
+                var pos = actPos + unit * new Vector2(46 * age + (age < 0 ? -77 : 108)*age*age, -23 - 58*u*u);
+                float alpha = Mathf.Clamp01(tw*3) * (1-Mathf.Clamp01((age-.94f)/.41f));
+                ActSprite(tShuttle,pos,70*unit,false,alpha);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    game.ThrustAt(pos,new Vector2(1,-u*.48f),70*unit);
+                    var bay = SimGui(pos+Vector2.up*unit*21);
+                    CastBox(new Rect(bay.x-7,bay.y-2,14,3),new Color(.25f,1,.73f,alpha));
+                    if (!going)
+                    {
+                        CastBox(new Rect(bay.x-6,bay.y+1,12,10),new Color(.09f,.16f,.2f,alpha));
+                        CastBox(new Rect(bay.x-4,bay.y+2,8,7),new Color(.36f,.98f,.74f,alpha));
+                    }
+                }
             }
             else if (actEv == 2)
             {   // 🌪 부서진 화물선이 왼쪽 끝에서 흔들리며 고철을 쏟는다 (폭풍 40개 · 약 5초)
@@ -63,11 +106,6 @@ namespace SalvageRun.Orbit
                     ActSprite(tWreck, p, 118, false, a);
                 }
             }
-            if (now - tugAt < 7f)
-            {   // 🚚 호송대 앞 예인선 — 행렬과 같은 속도 190px/초
-                float t = now - tugAt; var p = tugStart + new Vector2(tugDir * (90 + 190 * t), 0);
-                ActSprite(tTug, p, 84, tugDir < 0, Mathf.Clamp01(t / 0.3f)); if (Event.current.type == EventType.Repaint) game.ThrustAt(p, new Vector2(tugDir, 0), 84);   // 🎆 11-27 V4 분사
-            }
         }
 
         void Effects()
@@ -78,42 +116,15 @@ namespace SalvageRun.Orbit
             if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.7 → 0.3 (블룸이 있어 화면이 하얗게 날아갔다)
             GUI.color = Color.white;
             var R = sim.R;
-            if (!R.over && R.chain >= 10 && R.chainT > 0)
-            {
-                int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
-                // 200 넘으면 큰 글자는 200 · 500 · 1000 · 2000 · 5000 … 넘을 때만 1.5초 — 그 사이엔 위쪽 작은 계수기 (09-24: 콤보가 판 내내 가운데를 덮었다)
-                int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
-                if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f)); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
-                if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); }
-                chainPopT -= UiDt;
-                var cg = new Rect(vw - 150, 38, 138, 50);
-                GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.85f * Mathf.Min(1, (float)R.chainT * 3)); GUI.DrawTexture(cg, white);
-                Frame(cg, new Color(1f, 0.76f, 0.35f, (0.25f + 0.5f * Mathf.Clamp01(chainPopT)) * Mathf.Min(1, (float)R.chainT * 3)), 1);
-                GUI.color = new Color(1, 1, 1, Mathf.Min(1, (float)R.chainT * 3));
-                Lbl(new Rect(cg.x + 8, cg.y + 4, 60, 18), Loc.T("<size=11><color=#8a93a3>연쇄</color></size>"), label);
-                Lbl(new Rect(cg.x + 8, cg.y + 1, cg.width - 16, 26), "<size=" + (17 + tier) + "><b><color=#ffdf95>" + R.chain + "</color></b></size>", cost);
-                Lbl(new Rect(cg.x + 8, cg.y + 31, cg.width - 16, 18), Loc.T("<size=10><color=#8a93a3>최고 ") + Mathf.Max(R.chainBest, sim.M.bestChain) + "</color></size>", cost);
-                GUI.color = Color.white;
-            }
-            else { chainHund = 0; chainTierSeen = 0; }
-            if (game.kessText != null) { Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 30 : 36, new Color(1f, 0.6f, 0.3f)); game.kessText = null; }   // 케슬러 단계도 같은 통로 (정돈 6)
+            if (game.kessText != null) { if(sim.GateJunk==null)Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 30 : 36, new Color(1f, 0.6f, 0.3f)); game.kessText = null; }   // 케슬러 단계도 같은 통로 (정돈 6)
             if (cBigT > 0 && !R.over)
             {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
                 cBigT -= UiDt;
                 chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(cBigC.r, cBigC.g, cBigC.b, Mathf.Min(1, cBigT * 2.5f));
-                Lbl(new Rect(vw / 2 - 300, 74, 600, 56), cBigTxt, chainSt);
+                Lbl(new Rect(vw / 2 - 300, sim.GateJunk == null && R.hazards.Count == 0 ? 92 : RefH - 122, 600, 56), cBigTxt, chainSt);
             }
-            if (bannerT > 0 && banner != null && !sim.R.over)
-            {
-                var c = bannerKind == -1 ? SweepGame.Amber2 : new Color(1f, 0.55f, 0.48f, Mathf.Sin(Time.time * 12) > -0.3f ? 1 : 0.55f);
-                pop.fontSize = 17; pop.normal.textColor = c;
-                float bw = pop.CalcSize(new GUIContent(banner)).x;              // 🌐 영어 안내는 길다 — 넘치면 글자를 줄여 한 줄에
-                if (bw > 760) pop.fontSize = Mathf.Max(12, (int)(17 * 760 / bw));
-                Lbl(new Rect(vw / 2 - 390, 196, 780, 26), banner, pop);
-                pop.fontSize = 17;
-                if (bannerKind == 0) Lbl(new Rect(8, RefH / 2 - 14, 30, 28), "◀", pop);
-                if (bannerKind == 1) Lbl(new Rect(vw - 36, 110, 30, 28), "▶", pop);
-            }
+            if (bannerT > 0 && banner != null && !sim.R.over && sim.GateJunk!=null && sim.Boss.phase==0)
+                FlightLine(banner, new Color(1,.83f,.67f), 61);
         }
 
         /// <summary>출동 중에도 「창으로 내다본다」 — 가장자리에 옅은 선체와 창틀 모서리 (사장님 09-23)</summary>
@@ -199,16 +210,24 @@ namespace SalvageRun.Orbit
         // 📣 알림줄 — 왼쪽 위 의뢰 카드 아래, 한 줄씩 (정돈 2)
         void Notices()
         {
+            if (Event.current.type != EventType.Repaint) return;
             float y = 102;
             foreach (var q in game.notices)
             {
                 float a = Mathf.Clamp01(q.t / 0.12f) * Mathf.Clamp01((2.8f - q.t) / 0.5f), sx = (1 - Mathf.Clamp01(q.t / 0.15f)) * -30;
-                string t = q.text + (q.n > 1 ? "  ×" + q.n : "");
-                float w = label.CalcSize(new GUIContent("<size=13><b>" + t + "</b></size>")).x + 22;
+                if (q.displayCount != q.n || q.displayStyle != label)
+                {
+                    string text = q.text + (q.n > 1 ? "  ×" + q.n : "");
+                    q.displayWidth = label.CalcSize(new GUIContent("<size=13><b>" + text + "</b></size>")).x + 22;
+                    q.displayText = "<size=13><b><color=#" + ColorUtility.ToHtmlStringRGB(q.c) + ">" + text + "</color></b></size>";
+                    q.displayCount = q.n;
+                    q.displayStyle = label;
+                }
+                float w = q.displayWidth;
                 var r = new Rect(12 + sx, y, w, 22);
                 GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.8f * a); GUI.DrawTexture(r, white);
                 GUI.color = new Color(q.c.r, q.c.g, q.c.b, a); GUI.DrawTexture(new Rect(r.x, r.y, 3, r.height), white);
-                GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(r.x + 10, r.y + 1, w, 20), "<size=13><b><color=#" + ColorUtility.ToHtmlStringRGB(q.c) + ">" + t + "</color></b></size>", label);
+                GUI.color = new Color(1, 1, 1, a); Lbl(new Rect(r.x + 10, r.y + 1, w, 20), q.displayText, label);
                 y += 25;
             }
             GUI.color = Color.white;
@@ -216,12 +235,20 @@ namespace SalvageRun.Orbit
 
         void Pops()
         {
+            if (Event.current.type != EventType.Repaint) return;
             foreach (var p in game.pops)
             {
                 Vector3 sp = game.WorldToScreen(game.PxToWorld(p.px.x, p.px.y));
                 var c = p.c; c.a = 1 - p.age * p.age;
                 pop.normal.textColor = c; pop.fontSize = Mathf.RoundToInt(p.size);
-                Lbl(new Rect(sp.x / scale - 120, (Screen.height - sp.y) / scale - oy - 12, 240, 24), p.text, pop);
+                float height = Mathf.Max(24, pop.fontSize + 10);
+                var viewport=game.ViewRect;
+                if(!viewport.Contains(new Vector2(sp.x,sp.y)))continue;
+                float w=Mathf.Max(240,Mathf.Ceil(pop.CalcSize(new GUIContent(p.text)).x)+8);
+                float left=viewport.xMin/scale+5,right=viewport.xMax/scale-5;
+                float x=Mathf.Clamp(sp.x/scale-w*.5f,left,right-w);
+                float y=(Screen.height-sp.y)/scale-oy-height*.5f;
+                Lbl(new Rect(x,y,w,height),p.text,pop);
             }
         }
 
@@ -230,37 +257,116 @@ namespace SalvageRun.Orbit
         void RunStatusHeader()
         {
             var r = sim.R;
-            GUI.color = new Color(.025f, .04f, .065f, .94f);
-            GUI.DrawTexture(new Rect(0, 0, vw, 56), white);
-            GUI.color = Color.white;
-            Frame(new Rect(8, 5, 214, 46), new Color(.18f, .26f, .34f), 1);
-            Lbl(new Rect(18, 8, 60, 20), Loc.T("돈"), dim);
-            Lbl(new Rect(58, 5, 154, 29), Fit(KNum.Fmt(shown), 22, 150, cost, 16), cost);
-            if (sim.RecordBonus > 0)
-                Lbl(new Rect(18, 32, 200, 20), Fit(UiText("기록 수익 +", "Record income +") + Mathf.RoundToInt((float)sim.RecordBonus * 100) + "%", 12, 200, label, 10), label);
-            CreditScreen = new Vector2(130 * scale, Screen.height - (22 + oy) * scale);
-            float midW = vw - 560;
-            string stage = r.clean ? GateCount() + " " + Mathf.Min(100, Mathf.FloorToInt(100f * r.cleanKills / Mathf.Max(1, r.cleanGoal))) + "%"
-                : sim.M.endless ? GateCount() + " " + sim.M.depth : GateCount();
-            Lbl(new Rect(234, 4, midW, 22), Fit(SweepSim.Orbits[sim.S.orbit].name, 16, midW, center, 12), center);
-            string col = sim.GateUp && sim.S.gateRuns <= 1 ? "#ff9b8f" : "#ffdf95";
-            Lbl(new Rect(234, 27, midW, 23), "<color=" + col + ">" + Fit(stage, 16, midW, center, 12) + "</color>", center);
-            float fuelX = vw - 308, fuelW = 222;
+            // Soft backing keeps the playfield visible between instruments.
+            CastBox(new Rect(0,0,vw,55),new Color(.015f,.035f,.058f,.43f));
+            var cashPanel=new Rect(9,6,201,44);
+            var gold=new Color(1,.75f,.31f);
+            FlightPanel(cashPanel,gold);
+            ResourceGlyph(19,18,false,gold);
+            Lbl(new Rect(47,8,152,16),"<size=11><color=#b2c8d3>"+UiText("보유 금액","BALANCE")+"</color></size>",label);
+            if(sim.RecordBonus>0)
+                Lbl(new Rect(46,8,154,16),Fit(UiText("기록 +","Bonus +")+Mathf.RoundToInt((float)sim.RecordBonus*100)+"%",11,88,cost,9),cost);
+            Lbl(new Rect(43,23,157,24),Fit(KNum.Fmt(shown),19,155,cost,14),cost);
+            CreditScreen=new Vector2(130*scale,Screen.height-(30+oy)*scale);
+            if (sim.GateJunk == null && !game.LateGateDie)
+            {
+                float midW=vw-810;
+                string stage = r.launchGate != null && r.launchGate.dead ? UiText("보스 격파","BOSS DOWN") : r.clean ? GateCount() + " " + Mathf.Min(100, Mathf.FloorToInt(100f * r.cleanKills / Mathf.Max(1, r.cleanGoal))) + "%"
+                    : sim.M.endless ? GateCount() + " " + sim.M.depth : GateCount();
+                Lbl(new Rect(405, 4, midW, 22), Fit(SweepSim.Orbits[sim.S.orbit].name, 16, midW, center, 12), center);
+                string col = sim.GateUp && sim.S.gateRuns <= 1 ? "#ff9b8f" : "#ffdf95";
+                Lbl(new Rect(405, 27, midW, 23), "<color=" + col + ">" + Fit(stage, 16, midW, center, 12) + "</color>", center);
+            }
+            float fuelX = vw - 253, fuelW = 171;
             float fraction = Mathf.Clamp01((float)(r.fuel / System.Math.Max(.01, r.max)));
             bool low = fraction <= .2f;
-            Lbl(new Rect(fuelX, 7, fuelW, 22), low ? UiText("<color=#ff9b8f>연료 부족</color>", "<color=#ff9b8f>Low fuel</color>") : Loc.T("연료"), label);
+            var damage = sim.Boss;
+            double lossAmount = damage.lastFuelDamage;
+            float damageAge = (float)(r.t - damage.fuelDamageAt);
+            bool showDamage = lossAmount > 0 && damageAge >= 0 && damageAge < 1.1f;
+            bool alarm=low || showDamage && damageAge<.24f;
+            Color fuelTint=alarm?new Color(1,.34f,.28f):new Color(.42f,.84f,1);
+            FlightPanel(new Rect(vw-291,6,219,44),fuelTint);
+            ResourceGlyph(vw-281,18,true,fuelTint);
+            Lbl(new Rect(fuelX, 7, fuelW, 22), low && !showDamage ? UiText("<color=#ff9b8f>연료 부족</color>", "<color=#ff9b8f>Low fuel</color>") : Loc.T("연료"), label);
             Lbl(new Rect(fuelX, 7, fuelW, 22), Mathf.CeilToInt(fraction * 100) + "%", cost);
-            GUI.DrawTexture(new Rect(fuelX, 34, fuelW, 10), texBar);
-            GUI.DrawTexture(new Rect(fuelX, 34, fuelW * fraction, 10), low ? texRed : texAmber);
-            if (!sim.GateUp)
-                Lbl(new Rect(vw / 2 - 250, 60, 500, 24), Fit(RunGoal(), 13, 500, center, 11), center);
+            CastBox(new Rect(fuelX,32,fuelW,10),new Color(.13f,.19f,.25f));
+            CastBox(new Rect(fuelX,32,fuelW*fraction,10),fuelTint);
+            CastBox(new Rect(fuelX,32,fuelW*fraction,2),new Color(1,1,1,.27f));
+            for(int i=1;i<10;i++)CastBox(new Rect(fuelX+Mathf.Round(fuelW*i/10),32,2,10),new Color(.025f,.06f,.10f,.78f));
+            if (showDamage)
+            {
+                float lost = Mathf.Clamp01((float)(lossAmount / System.Math.Max(.01, r.max)));
+                // Hold the lost segment briefly, then drain it into the current fuel level.
+                float trail = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.18f, .8f, damageAge));
+                GUI.color = new Color(1f, .34f, .27f, .9f);
+                GUI.DrawTexture(new Rect(fuelX + fuelW * fraction, 32, fuelW * Mathf.Min(lost * trail, 1 - fraction), 10), white);
+                Frame(new Rect(fuelX - 1, 31, fuelW + 2, 12), new Color(1f, .55f, .43f, Mathf.Clamp01(1 - damageAge / .45f)), 1);
+                GUI.color = new Color(1, 1, 1, Mathf.Clamp01((1.1f - damageAge) / .25f));
+                string cause=UiText("피격","Hit");
+                switch(damage.kind)
+                {
+                    case BossPatternKind.Thunder: cause=UiText("낙뢰","Bolt");break;
+                    case BossPatternKind.CometFall: cause=UiText("혜성","Comet");break;
+                    case BossPatternKind.IceFall: cause=UiText("얼음","Ice");break;
+                    case BossPatternKind.SolarBurst: cause=UiText("폭발","Flare");break;
+                    case BossPatternKind.RiftTear: cause=UiText("균열","Rift");break;
+                }
+                string loss = cause+" −"+(lost * 100).ToString("0.#") + "%";
+                Lbl(new Rect(fuelX + 40, 7, fuelW - 84, 22), "<size=12><color=#ff9b8f>" + loss + "</color></size>", label);
+                GUI.color = Color.white;
+            }
+            if (!sim.GateUp && launchT <= 0)
+            {
+                if (bannerT>0 && banner!=null)
+                    FlightLine(banner,bannerKind==-1 ? SweepGame.Amber2 : new Color(1,.77f,.63f),61);
+                else if (r.t < 3.6) FlightLine(RunGoal(),new Color(.77f,.85f,.9f),61);
+            }
+        }
+
+        void DrawChainMeter(int count,int tier,float alpha)
+        {
+            var cg=new Rect(218,6,124,44);
+            bool paid=game.ChainPaymentAlpha>0;
+            float intensity=Mathf.Max(alpha,game.ChainPaymentAlpha);
+            GUI.color=new Color(.05f,.06f,.09f,.85f*intensity);
+            GUI.DrawTexture(cg,white);
+            Frame(cg,new Color(1,.76f,.35f,(paid?.74f:.25f+.5f*Mathf.Clamp01(chainPopT))*intensity),1);
+            GUI.color=new Color(1,1,1,intensity);
+            Lbl(new Rect(cg.x+8,cg.y+4,53,18),"<size=11><color=#cad7e5>"+UiText("연쇄","Chain")+"</color></size>",label);
+            string value=Fit(count.ToString(),17+tier,66,cost,12);
+            Lbl(new Rect(cg.x+46,cg.y+1,70,26),"<b><color=#ffdf95>"+value+"</color></b>",cost);
+            string detail=paid ? game.ChainPayment : UiText("최고 ","Best ")+Mathf.Max(sim.R.chainBest,sim.M.bestChain);
+            string tint=paid?"#ffdc69":"#cad7e5";
+            Lbl(new Rect(cg.x+8,cg.y+23,108,17),"<color="+tint+">"+Fit(detail,paid?13:10,106,cost)+"</color>",cost);
+            GUI.color=Color.white;
         }
 
         void RunHud()
         {
+            // The Auto button still needs layout, mouse and keyboard events.
+            if (Event.current.type != EventType.Repaint)
+            {
+                AutoSwitch();
+                return;
+            }
             var S = sim.S; var R = sim.R;
             RunStatusHeader();
-            AutoSwitch();
+            if (!R.over && R.chain >= 10 && R.chainT > 0)
+            {
+                int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
+                // 200 넘으면 큰 글자는 200 · 500 · 1000 · 2000 · 5000 … 넘을 때만 1.5초 — 그 사이엔 위쪽 작은 계수기 (09-24: 콤보가 판 내내 가운데를 덮었다)
+                int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
+                if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; if(sim.GateJunk==null)Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f)); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
+                if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); }
+                chainPopT -= UiDt;
+                DrawChainMeter(R.chain,tier,Mathf.Min(1,(float)R.chainT*3));
+            }
+            else {
+                chainHund=0;chainTierSeen=0;
+                if(game.ChainPaymentAlpha>0)DrawChainMeter(game.PaidChain,1,game.ChainPaymentAlpha);
+            }
+
             // 🛰 관문 체력 — 위 가운데 (09-26)
             {
                 var gj = sim.GateJunk;
@@ -296,9 +402,9 @@ namespace SalvageRun.Orbit
             if (R.holding)
             {
                 float k = Mathf.Clamp01((float)R.packed.Count / Mathf.Max(1, sim.Cap));
-                GUI.DrawTexture(new Rect(vw - 200, 90, 186, 8), texBar);
-                GUI.color = k > 0.8f ? SweepGame.Red : SweepGame.Violet; GUI.DrawTexture(new Rect(vw - 200, 90, 186 * k, 8), white); GUI.color = Color.white;
-                Lbl(new Rect(vw - 330, 100, 316, 18), Loc.T("압축 ") + R.packed.Count + Loc.T(" / 붕괴 ") + sim.Cap, cost);
+                GUI.DrawTexture(new Rect(vw - 197, 64, 182, 8), texBar);
+                GUI.color = k > 0.8f ? SweepGame.Red : SweepGame.Violet; GUI.DrawTexture(new Rect(vw - 197, 64, 182 * k, 8), white); GUI.color = Color.white;
+                Lbl(new Rect(vw - 231, 74, 217, 18), Loc.T("압축 ") + R.packed.Count + Loc.T(" / 붕괴 ") + sim.Cap, cost);
             }
             AutoSwitch();
             var c = sim.CurContract;
@@ -324,15 +430,84 @@ namespace SalvageRun.Orbit
             if (game.timeScale > 1) Lbl(new Rect(vw - 120, RefH - 46, 106, 18), Loc.T("시험 속도 ×3"), cost);
         }
 
-        // 🎯 AUTO — 판 화면 오른쪽 아래 단추 · 키보드 A. 켜지면 화면 가운데에 「AUTO...」 (사장님 09-23)
+        // 🎯 AUTO — 연료 옆 단추 · 키보드 A. 켜지면 화면 가운데에 「AUTO...」 (사장님 09-23)
         public bool overAuto;
+        void FlightPanel(Rect r,Color tint)
+        {
+            CastBox(r,new Color(.025f,.058f,.092f,.75f));
+            Frame(r,new Color(tint.r,tint.g,tint.b,.34f),1);
+            CastBox(new Rect(r.x,r.y+7,2,r.height-14),tint);
+        }
+
+        void ResourceGlyph(float x,float y,bool fuel,Color tint)
+        {
+            // 10 x 10 panel pictograms, aligned with the cockpit's two-pixel strokes.
+            void P(int i,int j,int w,int h) => CastBox(new Rect(x+i*2,y+j*2,w*2,h*2),tint);
+            if(fuel)
+            {
+                P(3,0,4,1);P(2,1,1,8);P(7,1,1,8);P(3,9,4,1);P(3,3,4,1);P(4,6,2,2);
+            }
+            else
+            {
+                P(2,1,6,1);P(1,2,1,6);P(8,2,1,6);P(2,8,6,1);
+                P(3,3,4,1);P(3,4,1,2);P(3,6,4,1);
+            }
+        }
+
+        Rect FlightAutoRect => new Rect(vw-401,7,101,42);
+        public bool OverAutoAt(Vector2 screen)
+        {
+            if(!sim.AutoUnlocked || scale<=0 || sim.R.over)return false;
+            return FlightAutoRect.Contains(new Vector2(screen.x/scale,(Screen.height-screen.y)/scale-oy));
+        }
         void AutoSwitch()
         {
-            if (!sim.AutoUnlocked) { overAuto = false; return; }
-            var r = new Rect(vw - 174, RefH - 72, 156, 30);
-            overAuto = r.Contains(Event.current.mousePosition);
-            string state = game.autoMode && sim.MouseHeld ? UiText("직접 조작", "MANUAL") : game.autoAiming ? UiText("운항 중", "ACTIVE") : game.autoMode ? UiText("대기", "READY") : UiText("끔", "OFF");
-            if (BpBtn(r, "AUTO · " + state + "  [A]")) game.ToggleAuto();
+            if(!sim.AutoUnlocked){overAuto=false;return;}
+            var r=FlightAutoRect;
+            overAuto=r.Contains(Event.current.mousePosition);
+            if(Bt(r,GUIContent.none,GUIStyle.none))game.ToggleAuto();
+            if(Event.current.type!=EventType.Repaint)return;
+            bool on=game.autoMode,manual=on&&sim.MouseHeld;
+            Color tint=on?new Color(.29f,.94f,.83f):new Color(.57f,.68f,.77f);
+            FlightPanel(r,tint);
+            if(overAuto)Frame(r,tint,2);
+            Lbl(new Rect(r.x+9,r.y+3,55,18),on?"<size=13><b><color=#7bffe5>AUTO</color></b></size>":"<size=13>AUTO</size>",label);
+            Lbl(new Rect(r.x+9,r.y+21,80,17),"<size=11>"+(manual?UiText("직접 조작","MANUAL"):on?"ON":"OFF")+"</size>",label);
+            var toggle=new Rect(r.xMax-38,r.y+7,29,12);
+            CastBox(toggle,new Color(tint.r,tint.g,tint.b,on?.42f:.18f));
+            CastBox(new Rect(toggle.x+(on?17:2),toggle.y+2,10,8),tint);
+            Lbl(new Rect(r.xMax-35,r.y+21,27,17),"<size=10><color=#8faec2>[A]</color></size>",cost);
+            if(!on||manual||launchT>0||settingsOpen||sim.R.fuel<=0)return;
+
+            // During a manual counter, keep the centre clear for the vault, vortex or glyph.
+            if(sim.SignatureActive)
+            {
+                bool respond=sim.Boss.phase<=2;
+                float left=vw*.5f-(respond?PressureWidth*.5f:240);
+                float width=respond?164:62;
+                var tag=new Rect(left-width-8,60,width,26);
+                CastBox(tag,new Color(.012f,.05f,.07f,.9f));
+                Frame(tag,new Color(tint.r,tint.g,tint.b,.5f),1);
+                string hint=respond?UiText(" · 눌러서 직접 조준"," · Hold to aim"):"";
+                Lbl(tag,"<size=13><color=#a9fff0><b>AUTO</b>"+hint+"</color></size>",center);
+                return;
+            }
+
+            // No control surface in the playfield. A faint stencil stays on the centre glass.
+            float x=vw*.5f,y=RefH*.5f;
+            bool busy=sim.Boss.phase>0 || sim.R.holding;
+            float a=busy?.58f:.81f;
+            var stamp=new Rect(x-31,y-11,62,22);
+            CastBox(stamp,new Color(.012f,.05f,.07f,a*.8f));
+            for(int side=-1;side<=1;side+=2)
+            {
+                var ink=new Color(tint.r,tint.g,tint.b,a);
+                CastBox(new Rect(x+side*30-1,y-7,2,14),ink);
+                for(int j=-1;j<=1;j+=2)CastBox(new Rect(x+side*28-3,y+j*7-1,6,2),ink);
+            }
+            GUI.color=new Color(1,1,1,busy?.83f:1);
+            Lbl(stamp,"<size=14><color=#a9fff0><b>AUTO</b></color></size>",center);
+            GUI.color=Color.white;
         }
 
         void Lcd(Rect r, float glow)                                            // 🟩 계기판 액정 — 어두운 초록 · 안쪽 그림자

@@ -111,46 +111,73 @@ namespace SalvageRun.Orbit
         {
             var M = sim.M;
             GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
-            if (EndingNew()) return;   // 12-04 최종화 · 출연진 크레딧 · 마지막 캡슐 (호외 · 옛 크레딧 대신)
-            if (endStage == 0)
-            {
-                var pr = new Rect(ox + 130, 40, 700, 500);
-                GUI.DrawTexture(pr, texPaper);
-                float x = pr.x + 30, w = pr.width - 60, y = pr.y + 20;
-                paperHead.fontSize = 40; Lbl(new Rect(x, y, w, 48), Loc.T("궤도일보 — 호외"), paperHead);
-                y += 56; GUI.DrawTexture(new Rect(x, y, w, 4), texInk); y += 20;
-                paperHead.fontSize = 46; Lbl(new Rect(x, y, w, 56), Loc.T("궤도 청소율 100%"), paperHead); y += 70;
-                Lbl(new Rect(x, y, w, 90), Loc.T("지구 둘레에 쓰레기가 하나도 없다. 청소부 #") + M.clone + Loc.T("의 마지막 출동으로 궤도가 깨끗해졌다."), paperBody); y += 100;
-                if (M.scoops >= 6) { paperHead.fontSize = 24; Lbl(new Rect(x, y, w, 60), Loc.T("케슬러 그룹, 궤도 사업 전면 철수"), paperHead); y += 50; }
-                else Lbl(new Rect(x, y, w, 20), Loc.T("(특종 ") + M.scoops + Loc.T(" / 6 — 블랙박스를 더 모으면 한 줄이 더 붙는다)"), paperSmall);
-                if (Bt(new Rect(pr.center.x - 100, pr.yMax - 70, 200, 44), Loc.T("다음"), bigBtn)) { endStage = 2; creditT = 0; }
-                return;
-            }
+            if (EndingNew()) return;
             if (endStage == 2) { Credits(); return; }
-            float cx = ox + 180, cw = 600;
-            title.fontSize = 44; Lbl(new Rect(cx, 40, cw, 60), Loc.T("궤도 청소 완료"), title);
-            Lbl(new Rect(cx, 102, cw, 22), Loc.T("청소부 #") + M.clone, center);
-            double minutes = 0; foreach (var h in M.history) minutes += h.minutes;
-            string[] rows =
+            float x = Mathf.Round(vw/2)-388;
+            float reveal = endStage == 3 && !reduceMotion ? Mathf.SmoothStep(0,1,(Time.unscaledTime-endAt)/.48f) : 1;
+            if (reveal < .72f && (Event.current.isMouse || Event.current.isKey)) { Event.current.Use(); return; }
+
+            var prev = GUI.matrix;
+            GUI.matrix = ReadableModalMatrix(864);
+            try
             {
-                Loc.T("걸린 시간   ") + Mathf.RoundToInt((float)minutes) + Loc.T("분"),
-                Loc.T("출동   ") + M.totalRuns,
-                Loc.T("부순 잔해   ") + KNum.Fmt(M.broken),
-                Loc.T("최대 연쇄 · 최대 압축   ") + M.bestChain + " · " + M.bestPack,
-                Loc.T("기사 · 특종   ") + M.news.Count + " · " + M.scoops + " / 6",
-            };
-            for (int i = 0; i < rows.Length; i++) Lbl(new Rect(cx, 140 + i * 24, cw, 22), rows[i], center);
-            Lbl(new Rect(cx, 272, cw, 18), Loc.T("지난 청소부들"), head);
-            for (int i = 0; i < M.history.Count && i < 8; i++)
-            {
-                var h = M.history[i];
-                Lbl(new Rect(cx, 292 + i * 20, cw, 20), Loc.T("청소부 #") + h.company + " · " + SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(h.reached, 0, SweepSim.OrbitOrder.Length - 1)]].name + Loc.T(" 도달") + Loc.T(" · 출동 ") + h.runs + " · " + Mathf.RoundToInt((float)h.minutes) + Loc.T("분"), label);
+                ReportText(new Rect(x,35,776,56),Loc.T("궤도 청소 완료"),37,"ffda87",center);
+                ReportText(new Rect(x,94,776,26),Loc.T("청소부 #")+M.clone+"   ·   "+UiText("송출 종료","Off air"),16,"9dd5d8",center);
+                ReportCard(new Rect(x,146,350,260),CastGold);
+                ReportCard(new Rect(x+366,146,410,260),CloneTeal);
+                ReportText(new Rect(x+22,165,300,26),UiText("방송 기록","Broadcast record"),17,"ffda87");
+                ReportText(new Rect(x+388,165,362,26),UiText("청소부 기록","Sweeper log"),17,"93e8d4");
+                int minutes = Mathf.RoundToInt((float)(M.playSeconds/60));
+                void Stat(int i,string name,string value)
+                {
+                    float y = 214+i*34;
+                    ReportText(new Rect(x+22,y,180,24),name,14,"a3b8cb");
+                    ReportText(new Rect(x+205,y,120,24),value,15,"f0f6fc",cost);
+                }
+                Stat(0,UiText("걸린 시간","Total time"),minutes+UiText("분"," min"));
+                Stat(1,UiText("출동","Runs"),M.totalRuns.ToString("N0"));
+                Stat(2,UiText("부순 잔해","Debris cleared"),KNum.Fmt(M.broken));
+                Stat(3,UiText("최대 연쇄 · 압축","Best chain · pack"),M.bestChain+" · "+M.bestPack);
+                Stat(4,UiText("기사 · 특종","Stories · scoops"),M.news.Count+" · "+M.scoops+" / 6");
+                int first = Mathf.Max(0,M.history.Count-8);
+                for (int i=first;i<M.history.Count;i++)
+                {
+                    var h = M.history[i];
+                    string stage = h.won ? Loc.T("완주") : ReachedOrbit(h.reached);
+                    string stats = UiText("출동 "+h.runs+"회",h.runs+" runs")+"   ·   "+
+                        Mathf.RoundToInt((float)h.minutes)+UiText("분"," min");
+                    string ink = h.won ? "ffda87" : "c9d9e9";
+                    float y = 206+(i-first)*23;
+                    ReportText(new Rect(x+388,y,54,22),"#"+h.company,14,ink);
+                    ReportText(new Rect(x+445,y,164,22),stage,14,ink);
+                    ReportText(new Rect(x+610,y,143,22),stats,13,ink,cost);
+                }
+                ReportText(new Rect(x,425,776,26),UiText("오늘도 궤도는 깨끗합니다.","Another day, another clean orbit."),16,"afc6da",center);
+                if (ReportButton(new Rect(x+120,468,260,48),UiText("무한 궤도로 ▸","Endless orbit ▸"),true))
+                {
+                    sim.EnterEndless(); game.Save(); flow = 2; lobby = false;
+                    OrbitSfx.Play("launch",.8f);
+                }
+                if (ReportButton(new Rect(x+396,468,260,48),"#"+(M.clone+1)+UiText(" 출근"," · Start shift"),false))
+                    StartNextShift();
+                var erase = new Rect(x+288,541,200,29);
+                ReportText(erase,UiText("기록까지 모두 지우기","Erase all save data"),12,
+                    erase.Contains(Event.current.mousePosition) ? "ff9a8e" : "99a8bb",center);
+                if (Bt(erase,GUIContent.none,GUIStyle.none)) { wipeAsk = true; OrbitSfx.Play("tick",.6f); }
             }
-            Lbl(new Rect(cx, 470, cw, 20), Loc.T("<color=#f2c14e>오늘도 궤도는 깨끗합니다.</color>"), center);
-            // ∞ 무한 궤도 · ★ 새 회사 (09-24 사장님 12 · 26번)
-            if (Bt(new Rect(cx - 10, 500, 220, 44), Loc.T("<color=#d8ccff>무한 궤도로 ▸</color>"), bigBtn)) { sim.EnterEndless(); flow = 2; OrbitSfx.Play("launch", 0.8f); }
-            if (Bt(new Rect(cx + 220, 500, 200, 44), "#" + (M.clone + 1) + " " + Loc.T("출근"), bigBtn)) { M.won = false; M.cleanReady = false; M.endless = false; sim.NextClone(); game.Save(); flow = 2; }   // 다음 번호 — 트리 말고 조종실 (주포 고르기가 뜬다)
-            if (Bt(new Rect(cx + 430, 506, 180, 32), Loc.T("<size=12>기록까지 모두 지우기</size>"), btnC)) { wipeAsk = true; OrbitSfx.Play("tick", 0.6f); }
+            finally { GUI.matrix = prev; }
+            FadeBroadcast(1-reveal);
+        }
+
+        void StartNextShift()
+        {
+            if (!sim.M.won) return;
+            sim.M.cleanReady = false; sim.M.endless = false;
+            sim.NextClone();
+            sim.M.won = false;
+            lobby = false; flow = 2; castPick = -1;
+            castPhase = -1;
+            game.Save();
         }
     }
 }

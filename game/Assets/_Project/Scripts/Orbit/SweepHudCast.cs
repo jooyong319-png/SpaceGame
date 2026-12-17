@@ -12,6 +12,47 @@ namespace SalvageRun.Orbit
         void CastBox(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, white); GUI.color = Color.white; }
         void CastFill(Color c) { CastBox(new Rect(0, 0, vw, RefH), c); }
 
+        static readonly Color AirDark = new Color(.012f,.021f,.038f);
+        void FadeBroadcast(float alpha)
+        {
+            if (alpha > 0) CastFill(new Color(AirDark.r,AirDark.g,AirDark.b,Mathf.Clamp01(alpha)));
+        }
+
+        // One signal meter from the first connection to the last frame on air.
+        void AirBadge(float signal)
+        {
+            bool live = signal >= .99f;
+            var c = live ? new Color(1,.36f,.32f) : signal > 0 ? CastGold : new Color(.43f,.51f,.60f);
+            var panel = new Rect(24,18,148,26);
+            CastBox(panel,new Color(.027f,.047f,.079f,.94f));
+            Frame(panel,new Color(.15f,.22f,.30f),1);
+            CastBox(new Rect(34,28,6,6),c);
+            GUI.color = c;
+            Lbl(new Rect(45,20,42,22),live ? "<b>LIVE</b>" : signal > 0 ? "<b>LINK</b>" : "<b>OFF</b>",center);
+            GUI.color = Color.white;
+            for (int i=0;i<4;i++)
+                CastBox(new Rect(92+i*5,37-(4+i*3),3,4+i*3), signal*4 > i ? c : new Color(.17f,.24f,.29f));
+            Lbl(new Rect(113,20,54,22),"<size=11><color=#b5c5da>EP."+sim.M.clone+"</color></size>",center);
+        }
+
+        void ConnectBroadcast(float t)
+        {
+            CastFill(AirDark);
+            float link = Mathf.SmoothStep(0,1,t/.77f);
+            float h = reduceMotion ? 98 : Mathf.Round(Mathf.SmoothStep(2,98,t/.34f));
+            float cx = Mathf.Round(vw/2);
+            for (int i=0;i<7;i++)
+            {
+                float light = Mathf.SmoothStep(.12f,.92f,(t-i*.063f)/.21f);
+                CastBox(new Rect(cx-168+48*i,258-h/2,48,h),Color.Lerp(AirDark,CastBars[i],light));
+            }
+            CastBox(new Rect(cx-168,316,336,2),new Color(.13f,.18f,.24f));
+            CastBox(new Rect(cx-168,316,Mathf.Round(336*link),2),CloneTeal);
+            Lbl(new Rect(cx-240,334,480,32),"<size=18>"+Loc.T("방송 준비 중")+"</size>",center);
+            FadeBroadcast(Mathf.SmoothStep(0,1,(t-.76f)/.24f));
+            AirBadge(Mathf.Max(.01f,link));
+        }
+
         void LowerThird(string kicker, string text, bool gold, float age, float y0 = 404)
         {
             Color c = gold ? CastGold : SweepGame.Red;

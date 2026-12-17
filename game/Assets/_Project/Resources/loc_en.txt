@@ -180,12 +180,12 @@
 연료 보급선	Fuel Supply Ship
 충돌 사고	Collision
 파편 폭풍	Debris Storm
-금고 호송대	Vault Convoy
+황금 금고	Gold cache
 대충돌	Great Collision
 왼쪽에서 연료통 하나 · 부수면 연료 충전	A fuel canister from the left · break it to refuel
 오른쪽 위에 파편 서른 · 뭉쳤을 때 쓸면 연쇄	Thirty fragments top right · sweep them while clumped for a chain
 큰 화물선이 고철을 뿌리며 지나감 · 길목 차단	A big freighter passes, scattering scrap · block the path
-금고 위성 행렬 통과 · 놓치기 전에	A line of vault satellites passes · get them before they leave
+황금 금고를 부수면 작은 금고 3개가 나옵니다	Break the gold cache to release three smaller vaults
 오른쪽 위에 파편 60개 · 폭탄 위성 섞임	Sixty fragments top right · bomb satellites mixed in
 빔 위력	Beam Power
 1회 피해 +1 (단계마다) — 단단한 잔해를 더 적은 타격으로 파괴	Damage per hit +1 (per level) — break tough debris in fewer hits
@@ -1203,7 +1203,7 @@ anc|오른쪽 위 *충돌 사고* 보셨죠? 위성끼리 부딪쳐 파편 서�
 anc|흩어지기 전에 뭉친 데를 치면 한 방에 여럿. *연쇄*가 붙어요.	anc|Hit the cluster before it spreads. Break several at once to start a *chain*.
 anc|*파편 폭풍*은 큰 화물선이 화면을 가로지르며 고철을 쏟아 내는 거예요.	anc|A *debris storm* is a big freighter crossing the screen and dumping scrap.
 anc|큰 무기로 *화물선이 지나가는 길을 겨눠 쏴 보세요*. 쏟아지는 잔해를 한꺼번에 맞힐 수 있어요.	anc|Use a big weapon and *aim at the freighter's path*. You can hit all the spilling debris at once.
-anc|*금고 호송대*가 지나갔어요. 금고 위성 여러 대가 줄지어 지나가요.	anc|A *vault convoy* just went by. Several vault satellites passing in a line.
+anc|*황금 금고*가 나타났어요. 부수면 작은 금고 세 개가 나와요.	anc|A *gold cache* is in orbit! Break it open for three smaller vaults.
 anc|놓치기 전에 부수면 큰돈이에요. 금고는 값이 여러 배거든요.	anc|Break them before they leave — big money. Vaults are worth many times more.
 anc|방금 건 *대충돌*이에요! 파편 예순 개에 폭탄 달린 위성까지.	anc|That was a *great collision*! Sixty shards and satellites with bombs attached.
 anc|폭탄 위성이 터지면 주변이 한꺼번에 날아가요. 연쇄 대박 기회예요.	anc|When a bomb satellite blows, everything around it goes. Huge chain chance.
@@ -2008,8 +2008,8 @@ KSL-0001	KSL-0001
 청소부 원본 아직 살아 있다는 썰	Rumor: the original sweeper is still alive
 캡슐 맨 끝 번호 #0	The last pod in line, #0
 걔가 가끔 채팅 침	Sometimes it types in chat
-서 PD 원래 청소부였대	PD Seo used to be a sweeper
-몇 번이었는지는 아무도 모름	Nobody knows which number
+서 PD가 늘 한발 빨라	Seo always knows first.
+경보 울리기 전에 먼저 숨을 참더라	She holds her breath before the alarm.
 원본 영상 다 모이면 다음 방송에서 다 나온다	Once all the raw footage is in, it all comes out next broadcast
 그래서 지우는 거임	That's why they delete it
 …	…

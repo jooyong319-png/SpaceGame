@@ -61,7 +61,7 @@ namespace SalvageRun.Orbit.Sim
                         Emit(SwEv.Eclipse, star.x, star.y, eclipseRadius, 0);
                         int eclipseOldCat = dmgCat; dmgCat = NovaCat;
                         P53Nova(star, eclipseDamage);
-                        foreach (var d in r.junk.ToArray())
+                        foreach (var d in r.CurrentTargets)
                         {
                             if (d.dead || d.fade < 0.35) continue;
                             double dx = d.x - star.x, dy = d.y - star.y, reach = eclipseRadius + JR(d);
@@ -81,7 +81,7 @@ namespace SalvageRun.Orbit.Sim
                 int damage = Math.Max(1, RoundP(Pow * NovaDamageK(star.eaten)));
                 P53Nova(star, damage);
                 int oldCat = dmgCat; dmgCat = NovaCat;
-                foreach (var d in r.junk.ToArray())
+                foreach (var d in r.CurrentTargets)
                 {
                     if (d.dead || d.fade < 0.35) continue;
                     double dx = d.x - star.x, dy = d.y - star.y, reach = radius + JR(d);

@@ -13,7 +13,7 @@ static partial class Program
         int stopRuns = int.TryParse(Environment.GetEnvironmentVariable("REVIEW_RUNS"), out int runLimit) ? runLimit : 40;
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         using var output = new StreamWriter(path, false, new UTF8Encoding(false)) { AutoFlush = true };
-        output.WriteLine("mode\tseed\trun\tzone\tseconds\tearned\taffordable\tpurchases\tcash_left\towned_pct\tdead\tnew_zone\tgate_damage\twon");
+        output.WriteLine("mode\tseed\trun\tzone\tseconds\tearned\taffordable\tpurchases\tcash_left\towned_pct\tdead\tnew_zone\tgate_damage\twon\tauto\tbought_ids");
         foreach (string mode in (Environment.GetEnvironmentVariable("REVIEW_MODES") ?? "tap,hold,tap-priority,hold-priority").Split(',')) foreach (int seed in (Environment.GetEnvironmentVariable("REVIEW_SEEDS") ?? "3,7,11").Split(',').Select(int.Parse))
         {
             var sim = new SweepSim(null, null, seed); sim.PickMain(0); var rng = new Random(seed * 31 + 1);
@@ -36,20 +36,20 @@ static partial class Program
                     sim.Tick(Dt, x, y, true, false); sim.Events.Clear();
                 }
                 int affordable = Enumerable.Range(0, SweepSim.NodeCount).Count(i => sim.State(i) == NodeSt.Can && !SweepSim.Nodes[i].id.StartsWith("p_"));
-                int purchases = 0;
+                int purchases = 0;var boughtIds=new System.Collections.Generic.List<string>();
                 if (!sim.S.dead) for (int buy = 0; buy < 200; buy++)
                 {
                     int candidate = Enumerable.Range(0, SweepSim.NodeCount).Where(i => sim.State(i) == NodeSt.Can && !SweepSim.Nodes[i].id.StartsWith("p_")).OrderBy(i => sim.TileCost(i)).FirstOrDefault(-1);
                     if (mode.EndsWith("priority"))
                     {
-                        int priority = new[] { "c_pow", "c_rad", SweepSim.PlanetBigOneId(sim.Frontier) }.Select(id => Array.FindIndex(SweepSim.Nodes, n => n.id == id)).FirstOrDefault(i => sim.S.lv[i] == 0 && (sim.State(i) == NodeSt.Can || sim.State(i) == NodeSt.Poor), -1);
+                        int priority = new[] { "c_pow", "c_rad", sim.Frontier>=4?"auto_pilot":SweepSim.PlanetBigOneId(sim.Frontier), SweepSim.PlanetBigOneId(sim.Frontier) }.Select(id => Array.FindIndex(SweepSim.Nodes, n => n.id == id)).FirstOrDefault(i => sim.S.lv[i] == 0 && (sim.State(i) == NodeSt.Can || sim.State(i) == NodeSt.Poor), -1);
                         if (priority >= 0) { if (sim.State(priority) == NodeSt.Poor) break; candidate = priority; }
                     }
-                    if (candidate < 0 || !sim.BuyTile(candidate)) break; purchases++;
+                    if (candidate < 0 || !sim.BuyTile(candidate)) break; purchases++;boughtIds.Add(SweepSim.Nodes[candidate].id);
                 }
                 var nodes = Enumerable.Range(0, SweepSim.NodeCount).Where(i => SweepSim.Zone[i] == zone && !SweepSim.Retired(i) && !sim.OtherShipNode(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && !sim.ForkLocked(i)).ToArray();
                 double pct = nodes.Length == 0 ? 0 : 100.0 * nodes.Count(i => sim.S.lv[i] >= SweepSim.Nodes[i].max) / nodes.Length;
-                output.WriteLine($"{mode}\t{seed}\t{run + 1}\t{zone}\t{flight.t:0.00}\t{flight.Earned:0}\t{affordable}\t{purchases}\t{sim.S.cash:0}\t{pct:0.0}\t{sim.S.dead}\t{sim.Frontier}\t{flight.gateDmgDone:0}\t{sim.M.won}");
+                output.WriteLine($"{mode}\t{seed}\t{run + 1}\t{zone}\t{flight.t:0.00}\t{flight.Earned:0}\t{affordable}\t{purchases}\t{sim.S.cash:0}\t{pct:0.0}\t{sim.S.dead}\t{sim.Frontier}\t{flight.gateDmgDone:0}\t{sim.M.won}\t{sim.AutoUnlocked}\t{string.Join(",",boughtIds)}");
             }
         }
         Console.WriteLine("Wrote reproducible tap/hold loop measurements: " + path);

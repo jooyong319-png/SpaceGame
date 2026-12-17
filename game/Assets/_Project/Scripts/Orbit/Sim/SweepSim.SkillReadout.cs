@@ -6,7 +6,8 @@ namespace SalvageRun.Orbit.Sim
     {
         public static int EffectLevelAt(string id, int level) => OldMax40.TryGetValue(id, out int oldMax)
             ? (int)Math.Ceiling(level * (double)oldMax / Nodes[NodeIx[id]].max) : level;
-        public static double SalvageValueAt(int level) => new[] { 1.0, 1.15, 1.3, 1.5 }[Math.Max(0, Math.Min(3, level))];
+        static readonly double[] salvageValueSteps = { 1.0, 1.15, 1.3, 1.5 };
+        public static double SalvageValueAt(int level) => salvageValueSteps[Math.Max(0, Math.Min(3, level))];
         static string ReadoutText(string ko, string en) => Loc.En ? en : ko;
         public string SkillReadout(string id, int level)
         {
@@ -16,6 +17,14 @@ namespace SalvageRun.Orbit.Sim
             string Times(double value) => "×" + value.ToString("0.##");
             string Seconds(double value) => value.ToString("0.##") + ReadoutText("초", " s");
             string Range(double value) => ReadoutText("범위 ", "Range ") + value.ToString("0.#");
+            if(id=="auto_speed")return ReadoutText("조준 속도 ", "Aim speed ")+Times(l>0?1.31:1);
+            if(id=="auto_scan")return ReadoutText("탐색 간격 ", "Scan interval ")+Seconds(l>0?.6:.9);
+            if(AutoParent(index)>=0)return l>0?ReadoutText("Auto 켜면 적용","Active with Auto"):ReadoutText("미구매","Not purchased");
+            if(id=="prep_runs")return ReadoutText("준비 출동 ","Preparation runs: ")+(GateWaitN+l)+ReadoutText("회"," runs");
+            if(id=="boss_runs")return ReadoutText("보스 도전 ","Boss attempts: ")+(GateRunsN+l)+ReadoutText("회"," attempts");
+            if(id=="v_volley")return l==0?ReadoutText("전탄 없음 · 보조 무기 2개 필요","No salvo; needs 2 support weapons"):ReadoutText("지속 ","Duration ")+Seconds(VolleyDur[l])+ReadoutText(" · 기본 충전 20%"," · starts 20% charged");
+            if(ExpandedSkills.TryGetValue(id,out var expanded) && id!="c_crit")
+                return l==0?ReadoutText("미구매", "Not purchased"):id=="salvo_charge"?ReadoutText("전탄 충전량 +", "Salvo gain +")+(25*l)+"%":ReadoutText("효과 적용", "Effect active");
             switch (id)
             {
                 case "fm_a": return ReadoutText("추가 미사일 ", "Extra missiles ") + l;
@@ -48,10 +57,10 @@ namespace SalvageRun.Orbit.Sim
                 case "c_crit": return ReadoutText("치명 확률 ", "Critical chance ") + Percent(new[] { 0, 12, 24, 40 }[l]);
                 case "c_double": return ReadoutText("추가 발사 ", "Extra shot ") + Percent(10 * e);
                 case "c_spin": return ReadoutText("최대 연사 +", "Max fire rate +") + Percent(30 * l);
-                case "d_n": return new[] { 0, 3, 6, 10 }[l] + ReadoutText("대", " drones");
+                case "d_n": return droneCountSteps[l] + ReadoutText("대", " drones");
                 case "d_spd": return Seconds(Math.Max(.4, 1 - .1 * e)) + ReadoutText("마다 수집", " per collection");
                 case "d_reach": return Range(80 + 15 * e);
-                case "d_mag": return ReadoutText("수거 값 ", "Drone salvage ") + Times(new[] { 1.0, 1.5, 2, 3 }[l]);
+                case "d_mag": return ReadoutText("수거 값 ", "Drone salvage ") + Times(droneValueSteps[l]);
                 case "d_sig": return l == 0 ? ReadoutText("집결 없음", "No rally") : Seconds(3 + 2 * l);
                 case "d_grade": return ReadoutText("드론 피해 ", "Drone damage ") + Times(1 + l) + "\n" + (l == 0 ? ReadoutText("약한 작은 잔해", "Weak small debris") : l == 1 ? ReadoutText("장갑·단단한 작은 잔해", "Armored/tough small debris") : ReadoutText("대형 잔해도 공격", "Also attacks large wrecks"));
                 case "b_n": return ReadoutText("적중 시 ", "On hit ") + Percent(2 * l) + (l > 0 ? "\n" + ReadoutText("첫 발동: 8초 후 유효 적중 시", "First proc: eligible hit after 8 s") : "");
@@ -59,9 +68,10 @@ namespace SalvageRun.Orbit.Sim
                 case "b_pr": return Range(260 + 30 * e);
                 case "b_cap": return (40 + 15 * e) + ReadoutText("개", " debris");
                 case "b_pf": return ReadoutText("흡입력 ", "Pull force ") + Times(1 + .25 * e);
-                case "b_br": return ReadoutText("폭발 범위 ", "Blast radius ") + Times(new[] { 1.0, 1.25, 1.5, 1.85 }[l]);
+                case "b_br": return ReadoutText("폭발 범위 ", "Blast radius ") + Times(blastRadiusSteps[l]);
                 case "b_chain": return ReadoutText("번짐 확률 ", "Chain chance ") + Percent(100 * Math.Min(.85, .3 + .07 * e));
                 case "b_pack": return ReadoutText("흡수당 +", "Per debris +") + Percent(2 + 1.2 * e);
+                case "auto_pilot": return l > 0 ? ReadoutText("자동 조준·공격 사용 가능", "Automatic aim and fire available") : ReadoutText("구매 전 · 수동 조작", "Not purchased · manual control");
                 case "e_val": return ReadoutText("잔해 값 ", "Salvage value ") + Times(SalvageValueAt(l));
                 case "e_vault": return ReadoutText("금고 출현 가중치 ", "Vault spawn weight ") + Times(1 + .5 * e);
                 case "e_att": return ReadoutText("부착물 출현 가중치 ", "Attachment weight ") + Times(1 + .4 * e);
@@ -80,11 +90,11 @@ namespace SalvageRun.Orbit.Sim
             }
             int weapon = Array.IndexOf(WeaponNode, id);
             if (weapon > 0)
-                return ReadoutText("공격 시 발동 ", "Proc per attack ") + Percent(l == 0 ? 0 : 100 * ProcK * ProcBase[weapon] * (Lv(ProcUp[weapon]) >= 1 ? 1.5 : 1) * (Lv(ProcUp[weapon]) >= 3 ? 2 : 1));
+                return ReadoutText("공격 시 발동 ", "Proc per attack ") + Percent(l == 0 ? 0 : 100 * ProcK * ProcBase[weapon] * UpgradeProcScale(Lv(ProcUp[weapon])) * ExpandedProc(weapon));
             int upgrade = Array.IndexOf(ProcUp, id);
             if (upgrade > 0)
             {
-                string chance = ReadoutText("발동 ", "Proc ") + Percent(100 * ProcK * ProcBase[upgrade] * (l >= 1 ? 1.5 : 1) * (l >= 3 ? 2 : 1));
+                string chance = ReadoutText("발동 ", "Proc ") + Percent(100 * ProcK * ProcBase[upgrade] * UpgradeProcScale(l) * ExpandedProc(upgrade));
                 string effect = id == "w_laser_u" ? ReadoutText("레이저 폭 ", "Laser width ") + Times((l >= 1 ? 1.4 : 1) * (1 + .2 * l))
                     : id == "w_vac_u" ? ReadoutText("흡수 값 ", "Salvage ") + Times((l >= 2 ? 1.6 : 1.3) + .2 * l)
                     : id == "w_mine_u" ? ReadoutText("설치 한도 ", "Mine limit ") + (3 + (l >= 1 ? 2 : 0) + l)
@@ -93,7 +103,7 @@ namespace SalvageRun.Orbit.Sim
                     : id == "w_clus_u" ? ReadoutText("파편 +", "Fragments +") + (3 * l)
                     : id == "w_rail_u" ? ReadoutText("관통 거리 +", "Pierce reach +") + (120 * l)
                     : ReadoutText("폭발 반경 ", "Blast radius ") + Times((l >= 1 ? 1.3 : 1) * (1 + .15 * l));
-                return chance + "\n" + effect + (l >= 3 ? "\n" + ReadoutText("발동 피해 ×2", "Proc damage ×2") : "");
+                return chance + "\n" + effect + (l>0?"\n"+ReadoutText("발동 피해 ","Proc damage ")+Times(UpgradeDamageScale(l)):"");
             }
             int output = Array.IndexOf(OutputIds, id), market = Array.IndexOf(MarketIds, id);
             if (output >= 0) return ReadoutText("모든 무기 피해 ", "All weapon damage ") + Times(OutputSteps[output][l]);

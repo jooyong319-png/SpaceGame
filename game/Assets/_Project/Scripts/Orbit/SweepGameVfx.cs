@@ -73,7 +73,7 @@ namespace SalvageRun.Orbit
         class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; public float fadeTail; public Color baseTint; }   // t 가 음수면 아직 기다림 (작살이 닿는 시각까지)
         const int VfxCap = 40, VfxPerFrame = 12;
         readonly List<VfxRun> vfxLive = new List<VfxRun>();
-        readonly Stack<SpriteRenderer> vfxPool = new Stack<SpriteRenderer>();
+        readonly Stack<VfxRun> vfxPool = new Stack<VfxRun>();
         int vfxStarts;
         public static List<Vector3> TestVfxLog;                                     // 에디터 GIF 촬영용 (평소 null)
         public static int VfxPeak;                                                  // 에디터 시험용 — 가장 많이 동시에 돈 수
@@ -91,14 +91,25 @@ namespace SalvageRun.Orbit
                 run = vfxLive[vi]; vfxLive.RemoveAt(vi);
             }
             vfxStarts++;
-            SpriteRenderer sr = run != null ? run.sr : vfxPool.Count > 0 ? vfxPool.Pop() : null;
-            if (sr == null) { var go = new GameObject("vfx"); go.transform.SetParent(transform); sr = go.AddComponent<SpriteRenderer>(); }
-            sr.gameObject.SetActive(true); sr.enabled = delay <= 0;
+            if (run == null) run = vfxPool.Count > 0 ? vfxPool.Pop() : new VfxRun();
+            var sr = run.sr;
+            if (sr == null)
+            {
+                var go = new GameObject("vfx");
+                go.transform.SetParent(transform);
+                run.sr = sr = go.AddComponent<SpriteRenderer>();
+            }
+            sr.enabled = delay <= 0;
             sr.sprite = s.f[0]; sr.color = tint ?? Color.white; sr.sortingOrder = order; sr.flipX = flip;
             sr.transform.position = at; sr.transform.rotation = Quaternion.Euler(0, 0, rotDeg);
             if (order < 150) size *= DepthAt(at);   // 임시값: 착탄 이펙트는 그 자리 깊이 0.85~1.15, 포구는 원래 크기
             sr.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
-            vfxLive.Add(new VfxRun { sr = sr, s = s, prio = prio, t = -Mathf.Max(0, delay) });
+            run.s = s;
+            run.prio = prio;
+            run.t = -Mathf.Max(0, delay);
+            run.fadeTail = 0;
+            run.baseTint = default;
+            vfxLive.Add(run);
             if (vfxLive.Count > VfxPeak) VfxPeak = vfxLive.Count;
             if (TestVfxLog != null && Camera.main != null) { var q = Camera.main.WorldToScreenPoint(at); q.z = Time.time; TestVfxLog.Add(q); if (TestVfxLog.Count > 600) TestVfxLog.RemoveRange(0, 300); }   // 에디터 GIF 촬영용 — 띄운 자리
             return 1;
@@ -121,7 +132,7 @@ namespace SalvageRun.Orbit
                 var v = vfxLive[i]; v.t += dt;
                 if (v.t < 0) { if (v.sr != null) v.sr.enabled = false; continue; }   // 닿기 전 — 숨김
                 int fi = (int)(v.t * v.s.fps); if (v.sr != null && !v.sr.enabled) v.sr.enabled = true;
-                if (fi >= v.s.f.Length || v.sr == null) { if (v.sr != null) { v.sr.enabled = false; v.sr.gameObject.SetActive(false); vfxPool.Push(v.sr); } vfxLive.RemoveAt(i); continue; }
+                if (fi >= v.s.f.Length || v.sr == null) { if (v.sr != null) { v.sr.enabled = false; vfxPool.Push(v); } vfxLive.RemoveAt(i); continue; }
                 v.sr.sprite = v.s.f[fi];
                 if (v.fadeTail > 0) {
                     var c = v.baseTint;
@@ -172,7 +183,23 @@ namespace SalvageRun.Orbit
                 s.gate = id >= 0 && id == lateGateId;
             }
             { int pf = PopFx(at, s.size, k, att); if (pf > 0) return 1; }          // 🎆 11-27 V4 금고 · 연료통 · 기폭 장치 (돈 주머니는 부서짐 그림과 같이)
-            if (s.gate) { int g = PlayVfx(VGate, at, s.size * 1.8f, 118, 0, 3); if (g >= 0) { shake = Mathf.Max(shake, 0.3f); Burst(at, new Color(1f, 0.75f, 0.45f), 24, 9f); } return g; }   // 관문 — 그림 폭의 1.8배 · 파편 더 (11-25 사진 판독 「관문 지름의 1/3」)
+            if (s.gate)
+            {
+                float radius = Mathf.Max(42*EffectPixel, s.size*.54f);
+                int effect = PlayVfx(VGate,at,radius*3.4f,147,0,4);
+                SurfaceFlash(at,radius*1.7f,Amber2,1.4f,.46f);
+                PixelBlastFront(at,radius*1.36f,Amber2);
+                for(int i=0;i<6;i++)
+                {
+                    float a=i*2.4f;
+                    Vector3 pos=at+new Vector3(Mathf.Cos(a),Mathf.Sin(a))*radius*(.33f+.12f*i);
+                    PlayVfx(VBreak(0),pos,radius*(1.24f-.09f*i),148,i*67,3,null,i%2==0,.035f+.054f*i);
+                }
+                if(hud==null || !hud.reduceMotion) { hitStop=Mathf.Max(hitStop,.095f);shake=Mathf.Max(shake,.31f); }
+                OrbitSfx.Play("boss_scrap_burst",.94f,.18f);
+                Burst(at,new Color(1,.76f,.42f),28,8f);
+                return effect;
+            }
             if (k == SweepSim.Tank || att == Att.Det) return 1;                       // 💥 곧 폭발이 이어 터진다 — 부서짐 그림은 겹치기만
             bool big = k == SweepSim.Big || k == SweepSim.Vault;
             float bs = Mathf.Max(s.size * 2.4f, 0.75f * OrthoBase / 6f);              // 11-25 사진 판독 「잔해보다 작아 안 보인다」 — 1.6 → 2.4배 · 작은 조각은 바닥 크기

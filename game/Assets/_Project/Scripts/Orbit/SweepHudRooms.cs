@@ -22,11 +22,12 @@ namespace SalvageRun.Orbit
             if (to == flow || skillPanelClosing) return;
             if (flow == 3 && to == 2)
             {
+                if (CoreRevealing) FinishCoreReveal();
                 SavePlanetView(); planetHover = planetHoverStage = planetHoverZone = -1; planetTipPlaced = false;
                 skillPanelClosing = true; skillPanelAt = Time.unscaledTime;
                 OrbitSfx.Play("tick", .4f); SkillPanelTick(); return;
             }
-            if (to == 3) { skillPanelAt = Time.unscaledTime; skillPanelClosing = false; }
+            if (to == 3) { researchEntry = true; skillPanelAt = Time.unscaledTime; skillPanelClosing = false; }
             if (flow == 1 && (to == 2 || to == 5) && !reduceMotion) zoomOutT = ZoomLen;   // 🪟 11-10 결산 → 조종실 · 가게 — 창에서 물러나며
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
             flow = to;

@@ -26,13 +26,12 @@ namespace SalvageRun.Orbit
             openLo = new Vector2(float.MaxValue, float.MaxValue); openHi = new Vector2(float.MinValue, float.MinValue);
             foreach (var panel in treePanels) { openLo = Vector2.Min(openLo, panel.position); openHi = Vector2.Max(openHi, panel.position + panel.size); }
             openPressSfx = openSpreadSfx = false; openT = Time.unscaledTime;
-            dragging = false; pendingBuy = -1; panelK = -1;
+            panelK = -1;
         }
 
         void OpeningEnd()
         {
             openT = -1; sim.S.treeIntro = false;
-            pendingBuy = -1; dragging = false;
         }
 
         static float OpenEase(float k) { k = Mathf.Clamp01(k); return 1 - (1 - k) * (1 - k) * (1 - k); }

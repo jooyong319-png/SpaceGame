@@ -24,9 +24,38 @@ namespace SalvageRun.Orbit
             public float radius, age;
         }
 
-        static VfxSheet VNovaS => Sheet("vfx_nova_s", 10, true);   // 11-29 PixelLab 별 세 단계 (먹은 만큼 큰 그림으로 바꿔 끼움)
-        static VfxSheet VNovaM => Sheet("vfx_nova_m", 10, true);
-        static VfxSheet VNovaL => Sheet("vfx_nova_l", 10, true);
+        static Sprite[] suns;
+        static Sprite[] SunFrames => suns != null && suns[0] != null ? suns : (suns = BuildSuns());
+        static Sprite[] BuildSuns()
+        {
+            // Native pixel grid. Discrete colour bands keep the corona readable over the planet.
+            const int w = 45;
+            var result = new Sprite[12];
+            for(int f=0; f<result.Length; f++)
+            {
+                float phase = 2*Mathf.PI*f/result.Length;
+                var tex = new Texture2D(w,w,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
+                var px = new Color32[w*w];
+                for(int y=-22;y<=22;y++)for(int x=-22;x<=22;x++)
+                {
+                    float r = Mathf.Sqrt(x*x+y*y);
+                    float a = Mathf.Atan2(y,x);
+                    float wave = Mathf.Sin(7*a+phase)+Mathf.Sin(11*a-phase)+Mathf.Sin(4*a-phase);
+                    float fire = r-wave*1.9f;
+                    float cross = Mathf.Min(Mathf.Abs(x),Mathf.Abs(y));
+                    if (fire > 16 && cross > 0) continue;
+                    px[(y+22)*w+x+22] = r<6 || cross==0 && r<19 ? new Color32(255,255,239,255)
+                        : r<9+wave*.5f || cross<=1 && r<13 ? new Color32(255,236,134,255)
+                        : fire<12 || r<10 ? new Color32(255,163,33,255)
+                        : fire<14 || r<11 ? new Color32(255,82,15,255)
+                        : new Color32(177,45,26,242);
+                }
+                tex.SetPixels32(px); tex.Apply(false,true);
+                result[f] = Sprite.Create(tex,new Rect(0,0,w,w),new Vector2(.5f,.5f),w,0,SpriteMeshType.FullRect);
+                result[f].hideFlags = HideFlags.HideAndDontSave;
+            }
+            return result;
+        }
         /// <summary>그림 1칸 = 1080 화면 기준 2px — 늘이거나 줄이지 않는다 (11-29 사장님 「픽셀 수가 달라져서 아쉽다」)</summary>
         float NovaArtPx => EffectPixel;   // 임시값: 2px
         static VfxSheet VNovaBlast => Sheet("vfx_nova_blast", 14);   // 고리 폭발 (PixelLab · 빈 끝 두 장 잘라 냄)
@@ -87,69 +116,65 @@ namespace SalvageRun.Orbit
             foreach (var star in run.novas)
             {
                 var v = NovaBodyFor(star);
-                Vector3 c = PxToWorld(star.x, star.y);
-                float depth = DepthAt(star.y);
-                float intro = Mathf.Clamp01((Time.time - v.born) / 0.25f);   // 임시값: 생성 빛살 전개 0.25초
-                float pulse = Mathf.Max(0, 1f - (Time.time - v.pulse) / 0.18f);   // 임시값: 흡수 후 0.18초 펄스
-                float radius = (0.28f + Mathf.Min(star.eaten, 30) * 0.019f) * depth * (1f + pulse * 0.24f) * OrthoBase / 6f;   // 임시값: 0→30개 빛살 반경 약 3배, 펄스 24%
-                float core = (0.15f + Mathf.Min(star.eaten, 30) * 0.01f) * depth * (1f + pulse * 0.24f) * OrthoBase / 6f;   // 임시값: 흰 심 지름 0.15→0.45
-                bool warning = star.t < 1;
-                float speed = warning ? 150f : 24f;   // 임시값: 마지막 1초 회전 24→150도/초
-                float phase = Time.time * speed * Mathf.Deg2Rad;
-                float blink = warning ? (.85f + .15f * Mathf.Sin(Time.time * 8f)) : 1f;   // 임시값: 마지막 1초 22Hz 깜빡임
-                var ls = star.eaten < 12 ? VNovaM : VNovaL;   // 임시값: 8 · 18개에서 한 단계씩
-                if (ls != null)
-                {   // PixelLab 별 — 원래 픽셀 그대로 그리고 크기는 그림 세 장으로
-                    if (v.art == null) { var go = new GameObject("nova"); go.transform.SetParent(transform); v.art = go.AddComponent<SpriteRenderer>(); v.art.sortingOrder = 119; }
-                    v.art.enabled = true; v.art.sprite = ls.f[(int)(Time.time * ls.fps) % ls.f.Length];
-                    v.art.transform.position = c; v.art.transform.localScale = Vector3.one * (ls.cellW * 100f * NovaArtPx) / Mathf.Max(0.001f, ls.cellW);   // 원래 픽셀 그대로
-                    v.art.color = new Color(1f, 1f, 1f, blink);
-                    v.core.enabled = false;
-                    for(int ray=0;ray<4;ray++) {
-                        float a=ray*Mathf.PI*.5f;var dir=new Vector3(Mathf.Cos(a),Mathf.Sin(a));
-                        float reach=EffectPixel*(14+Mathf.Min(star.eaten,24)*.25f);
-                        NovaSegment(v.rays[ray],c+dir*EffectPixel*6,c+dir*reach,EffectPixel,new Color(1f,.8f,.4f,.85f*blink));
-                    }
-                }
-                else
-                {
-                v.core.enabled = true;
+                Vector3 c = EffectSnap(PxToWorld(star.x, star.y));
+                float u = EffectPixel;
+                float intro = Mathf.SmoothStep(0,1,(Time.time-v.born)/.35f);
+                float heat = Mathf.Clamp01(star.eaten/20f);
+                float pulse = Mathf.Clamp01(1-(Time.time-v.pulse)/.24f);
+                float remain = (float)star.t;
+                float fuse = Mathf.Clamp01(1-remain);
+                float pinch = Mathf.SmoothStep(1,.48f,Mathf.Clamp01((.28f-remain)/.25f));
+                float size = (1+.22f*heat+.07f*pulse+.13f*fuse)*pinch*Mathf.Lerp(.48f,1,intro);
+                float clock = (float)(SweepSim.NovaLife-star.t);
+                if (v.art==null) v.art = Make(SunFrames[0],c,1,Color.white,131);
+                v.art.sprite = SunFrames[Mathf.FloorToInt(clock*12) % SunFrames.Length];
+                v.art.transform.position = c;
+                v.art.transform.localScale = Vector3.one * Mathf.Round(45*size) * u / FullW(v.art.sprite);
+                v.art.color = Color.white;
+                v.art.enabled = v.core.enabled = true;
+                v.core.sprite = glow;
+                v.core.sortingOrder = 117;
                 v.core.transform.position = c;
-                v.core.transform.localScale = Vector3.one * core / square.bounds.size.x;
-                v.core.transform.rotation = Quaternion.Euler(0, 0, 45f + Time.time * 8f);
-                v.core.color = new Color(1f, 0.98f, 0.85f, blink);
-                for (int i = 0; i < 4; i++)
+                v.core.color = new Color(1,.34f,.04f,.71f);
+                v.core.transform.localScale = Vector3.one * (100*size*u) / FullW(glow);
+                var amber = new Color(1,.46f,.08f,.86f);
+                for(int ray=0;ray<4;ray++)
                 {
-                    float a = phase + i * Mathf.PI * 0.5f;
-                    Vector3 dir = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
-                    NovaSegment(v.rays[i], c + dir * core * 0.52f, c + dir * radius * intro, 0.034f * depth * OrthoBase / 6f, new Color(1f, 0.76f, 0.28f, blink));   // 임시값: 빛살 두께 0.034
+                    float a=ray*Mathf.PI*.5f;
+                    var d=new Vector3(Mathf.Cos(a),Mathf.Sin(a));
+                    float flank = ray%2==0 ? 42 : 26;
+                    NovaSegment(v.rays[ray],c+d*9*size*u,c+d*(flank+fuse*15)*size*u,u,NovaWhite);
                 }
-                }
-                foreach (var sr in v.range) sr.enabled = false;   // 11-29 사장님 「테두리 팔각형 어색」 — 먹는 범위 점선 고리 없앰
-                if (ls == null) {
-                float eat = (float)star.eatR / PxPerUnit * depth;
-                for (int side = 0; side < 8; side++)
+                // Hot particles accelerate inwards. The last second previews the actual blast limit.
+                for(int i=0;i<v.range.Length;i++)
                 {
-                    float a = (side + 0.5f) * Mathf.PI * 0.25f;
-                    float b = (side + 1.5f) * Mathf.PI * 0.25f;
-                    Vector3 p = c + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * eat;
-                    Vector3 q = c + new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0) * eat;
-                    for (int dash = 0; dash < 3; dash++)
-                    {
-                        float u = (dash + 0.12f) / 3f, w = (dash + 0.62f) / 3f;
-                        NovaSegment(v.range[side * 3 + dash], Vector3.Lerp(p, q, u), Vector3.Lerp(p, q, w), 1f / PxPerUnit, new Color(1f, 0.72f, 0.3f, 0.6f));   // 임시값: 먹는 범위 1px 점선, 불투명도 60%
-                    }
+                    float step=Mathf.Repeat(clock*1.23f+i*.387f,1);
+                    float a=clock*.61f+i*2.4f+step*.5f;
+                    var d=new Vector3(Mathf.Cos(a),Mathf.Sin(a));
+                    var tangent=new Vector3(-d.y,d.x);
+                    var p=c+d*(14*size+(1-step)*(22+i%3*7))*u;
+                    NovaSegment(v.range[i],p,p+(tangent*2-d*5)*step*u,u,i%3==0?NovaWhite:amber);
                 }
-                }   // 코드 별(그림 없을 때)만 범위 고리
-                // Keep the star itself prominent; remove the camera-like targeting brackets.
-                foreach(var bracket in v.brackets)bracket.enabled=false;
+                float radius=(float)sim.NovaRingR(star.eaten)/PxPerUnit;
+                for (int i=0;i<8;i++)
+                {
+                    float a = i*Mathf.PI/4 + clock*.12f;
+                    var p = c+new Vector3(Mathf.Cos(a),Mathf.Sin(a))*radius;
+                    var t = new Vector3(-Mathf.Sin(a),Mathf.Cos(a))*u*5;
+                    NovaSegment(v.brackets[i],p-t,p+t,u,new Color(1,.68f,.12f,fuse));
+                }
 
             }
         }
 
         void NovaEvent(SwEvent e, Vector3 at)
         {
-            if (e.k == 0) return;
+            if (e.k == 0)
+            {
+                SurfaceFlash(at, EffectPixel*48, NovaGold, 1, .36f);
+                OrbitSfx.Play("nova_seed", .72f,.22f);
+                return;
+            }
             if (e.k == 1)
             {
                 double eatR = 200;
@@ -171,13 +196,21 @@ namespace SalvageRun.Orbit
             if (e.k != 2) return;
             float depth = DepthAt(e.y);
             float radius = (float)e.v / PxPerUnit;
-            PixelBlastFront(at, radius, new Color(1f,.78f,.3f,.8f));
-            var bs = VNovaBlast;
-            if (bs != null)
-            {   // PixelLab 폭발 — 섬광 · 빛살 · 네모 조각이 다 들어 있어 코드 고리는 안 그림
-                PlayVfx(bs, at, bs.cellW * 100f * NovaArtPx, 117, 0, 3);   // 원래 픽셀 그대로 (11-29 「픽셀 수가 달라져서」)
-                shake = Mathf.Max(shake, 0.045f + Mathf.Min(30, (float)e.x2) * 0.003f);   // 임시값: 흔들림 0.045→0.135
-                OrbitSfx.Play("blast", 0.45f, 0.05f);
+            SurfaceFlash(at, radius, NovaGold, 1.5f, .4f);
+            PixelBlastFront(at, radius, new Color(1f,.63f,.13f,.96f));
+            for (int i=0; i<24; i++)
+            {
+                float a = i * Mathf.PI/12;
+                var d = new Vector3(Mathf.Cos(a),Mathf.Sin(a));
+                float length = radius * (.13f + .12f * (i % 3));
+                var p = PixelStroke(at+d*EffectPixel*4,at+d*length,i%3==0?NovaWhite:NovaGold,.34f, i%3==0?2:1,135);
+                if (p!=null) p.v = d*(radius-length)/.34f;
+            }
+            OrbitSfx.Play("nova_burst", .94f, .18f);
+            if (VNovaBlast != null)
+            {
+                PlayVfx(VNovaBlast, at, Mathf.Min(radius*1.8f,VNovaBlast.cellW*100f*NovaArtPx), 129,0,3);
+                if (hud==null || !hud.reduceMotion) shake = Mathf.Max(shake,.055f + Mathf.Min(30,(float)e.x2)*.003f);
                 return;
             }
             NovaBlastView blast = null;

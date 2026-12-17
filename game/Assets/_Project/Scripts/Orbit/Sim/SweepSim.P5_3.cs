@@ -88,7 +88,7 @@ namespace SalvageRun.Orbit.Sim
         static int P53Add(int damage, double extra) => (int)Math.Min(int.MaxValue, damage + Math.Max(0, Math.Round(extra)));
         void P53FixedGate(Junk gate, double fraction)
         {
-            if (gate == null || !GateReady) return;
+            if (gate == null || !GateReady || SignatureArmor) return;
             int damage = (int)Math.Min(Math.Round(gate.max * fraction), Math.Max(0, Math.Floor(gate.max * 0.10) - S.gateCutUsed)); S.gateCutUsed += damage; if (damage <= 0) return;   // 임시값
             R.gateDmgDone += Math.Min(gate.hp, damage); Tally(Math.Min(gate.hp, damage), 2); gate.hp -= damage; GateHit(gate);
             Emit(SwEv.P5Edge, gate.x - JR(gate), gate.y, 0, 53, null, gate.x + JR(gate), gate.y);
@@ -109,7 +109,6 @@ namespace SalvageRun.Orbit.Sim
         {
             double value = 1;
             if (Lv("z8_box") > 0 && d.att == Att.BBox) { value *= 3; Emit(SwEv.P5Mark, d.x, d.y); }   // 임시값
-            if (Lv("z10_sail") > 0 && GustOn) value *= 1 + Lv("z10_sail") * 0.5;   // 임시값
             if (BonusOrbit) value *= 2;   // 임시값
             if (Lv("z11_sparse") > 0 && d.sig != GateSig)
             {
@@ -120,7 +119,7 @@ namespace SalvageRun.Orbit.Sim
         void P53EndRewards()
         {
             double rate = DonationRate + (Lv("z9_jackpot") > 0 ? R.cVault / 10 * 0.2 : 0) + (p53Bounty ? 0.5 : 0);   // 임시값
-            double bonus = Math.Floor(R.Earned * rate); R.bonus += bonus; S.cash += bonus; S.earnedAll += bonus;
+            double bonus = Math.Floor(R.Earned * rate); R.bonus += bonus; S.cash += bonus;
             if (bonus > 0) Emit(SwEv.P53Donation, R.ax, R.ay, bonus);
             if (Lv("z9_shell") > 0) S.savedShellBudget = S.cash * 0.001;   // 임시값
         }

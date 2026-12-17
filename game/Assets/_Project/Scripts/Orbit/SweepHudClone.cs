@@ -5,10 +5,12 @@ namespace SalvageRun.Orbit
 {
     public partial class SweepHud
     {
-        // 임시값: 폭발 0.7, 번쩍임 0.15, 잡음 1.4, 컬러바 2, 회수 2.5, 출근 2.2초.
+        // 0–3 충돌과 송출 중단, 6 결산, 4 재복제, 10–11 첫 방송, 12 함선 선택, 13 확정.
         const float CrashBoom = 1.75f, CrashFlash = 0.15f, CrashStatic = .75f;
         const float CrashBars = 1.4f;
         int castPhase = -1, castClone, castZone;
+        int returningShip = -1;
+        bool FirstAccident => castClone == 1 && castPhase >= 0 && castPhase <= 4;
         float castAt;
         bool castAdvanced, castBoomed;
         public bool CastOn => castPhase >= 0;
@@ -16,7 +18,8 @@ namespace SalvageRun.Orbit
         public void OnGameOverCast()
         {
             castClone = sim.M.clone; castZone = sim.Frontier;
-            castAdvanced = false; castBoomed = false; castPhase = 0; castAt = Time.unscaledTime; ChatEvent(3);
+            returningShip = -1;
+            castAdvanced = false; castBoomed = false; castPhase = 0; castAt = Time.unscaledTime; ChatEvent(ChatCue.Crash);
         }
 
         void CastTick()
@@ -30,16 +33,55 @@ namespace SalvageRun.Orbit
                 return;
             }
             float t = Time.unscaledTime - castAt;
-            float limit = castPhase == 0 ? CrashBoom : castPhase == 1 ? CrashFlash : castPhase == 2 ? CrashStatic : castPhase == 3 ? CrashBars : castPhase == 4 ? CloneQueueLen + CloneBodyLen : castPhase == 11 ? CloneBodyLen : castPhase == 10 ? 1f : 0;
-            if (castPhase == 4 && !castAdvanced && t >= CloneQueueLen) { sim.NextClone(); game.Save(); castAdvanced = true; }   // 대기열이 밀린 순간 다음 번호
-            if (castPhase >= 12 || castPhase == 6 || t < limit) return;   // 6 결산은 단추로 넘어간다   // 12 주포 고르기 · 13 확정 자막은 화면 쪽이 끝낸다
-            castAt = Time.unscaledTime;
-            if (castPhase == 4 || castPhase == 11)
+            float limit = castPhase == 0 ? CrashBoom : castPhase == 1 ? CrashFlash : castPhase == 2 ? CrashStatic : castPhase == 3 ? (FirstAccident ? 4.35f : CrashBars) : castPhase == 4 ? CloneQueueLen + CloneBodyLen : castPhase == 11 ? CloneBodyLen : castPhase == 10 ? 1f : 0;
+            if (castPhase == 4 && t >= CloneQueueLen) AdvanceCloneOnce();
+            if (castPhase >= 12 || castPhase == 6 || t < limit) return;
+            if (castPhase == 4 || castPhase == 11) ShowShipChoice();
+            else
             {
-                if (!castAdvanced) { sim.NextClone(); game.Save(); castAdvanced = true; }
-                castPhase = 12;
+                castAt = Time.unscaledTime;
+                if (castPhase == 10) OrbitSfx.PlayPitch("buy",.46f,.75f);
+                castPhase = castPhase == 10 ? 11 : castPhase == 3 ? 6 : castPhase + 1;
             }
-            else castPhase = castPhase == 10 ? 11 : castPhase == 3 ? 6 : castPhase + 1;   // 컬러바 → 결산
+        }
+
+        void AdvanceCloneOnce(int sameShip = -1)
+        {
+            if (castPhase != 4 || castAdvanced) return;
+            castAdvanced = true;
+            sim.NextClone();
+            if (returningShip >= 0) sim.PickMain(returningShip);
+            else if (sameShip >= 0 && sim.PickMain(sameShip)) EnterCockpit(!reduceMotion);
+            game.Save();
+        }
+
+        void ShowShipChoice()
+        {
+            AdvanceCloneOnce();
+            if (castPhase == 4 && returningShip >= 0 && sim.S.main == returningShip)
+            {
+                returningShip = -1;
+                EnterCockpit(!reduceMotion);
+                return;
+            }
+            returningShip = -1;
+            OrbitSfx.PlayPitch("tick",.55f,1.15f);
+            castPhase = 12;
+            castAt = Time.unscaledTime;
+        }
+
+        bool CanSkipCast => castPhase == 10 || castPhase == 11 || castPhase == 4 || castPhase == 13
+            || castPhase >= 0 && castPhase <= 3 && (castPhase != 0 || Time.unscaledTime - castAt >= .3f);
+
+        void SkipCast()
+        {
+            if (castPhase == 13) EnterCockpit(false);
+            else if (castPhase <= 3)
+            {
+                castPhase = 6;
+                castAt = Time.unscaledTime;
+            }
+            else ShowShipChoice();
         }
 
         void ClonePanel()
@@ -87,7 +129,14 @@ namespace SalvageRun.Orbit
                 }
                 if (t >= 0.95f && !castBoomed) { castBoomed = true; game.CastBoomFx(); }
                 if (reduceMotion || Mathf.FloorToInt(t * 8) % 2 == 0) Frame(new Rect(1, 1, vw - 2, RefH - 2), SweepGame.Red, 1);
-                LowerThird(Loc.T("방송 사고"), Loc.T("관문 충돌"), false, t);
+                if (FirstAccident)
+                {
+                    AirBadge(tb < 0 ? 1 : 0);
+                    if (ChatMode == ChatFull)
+                        TransmissionChat(vw/2-143,486,t,UiText("마지막 송신","Last transmission"),
+                            Viewer.Orbit,UiText("어?","Huh?"),Viewer.Scrap,UiText("아…","Oh…"),.82f);
+                }
+                else LowerThird(Loc.T("방송 사고"), Loc.T("관문 충돌"), false, t);
             }
             else if (castPhase == 1) { GUI.color = new Color(.88f, .93f, 1f, (reduceMotion || flashLv > 0 ? .08f : .30f) * (1 - Mathf.Clamp01(t / CrashFlash))); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white; }
             else if (castPhase == 2)
@@ -99,13 +148,22 @@ namespace SalvageRun.Orbit
             }
             else if (castPhase == 3)
             {
+                if (FirstAccident) { LostSignal(t); return; }
                 string planet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(castZone, 0, SweepSim.OrbitOrder.Length - 1)]].name;
                 ColorBars(Loc.T("잠시 후 다시 찾아뵙겠습니다"), "EP." + castClone + " · " + Loc.T("청소부") + " #" + castClone + " · " + planet + Loc.T("에서 송출 중단"));
             }
             else if (castPhase == 6) RecapPanel(t);
-            else if (castPhase == 4) CloneScene(t, true, castClone + 1);
+            else if (castPhase == 4)
+            {
+                CloneScene(t, true, castClone + 1);
+                float seconds = t-CloneQueueLen;
+                if (FirstAccident && seconds > .4f && seconds < 5.35f && ChatMode == ChatFull)
+                    TransmissionChat(ox+12,465,seconds-.4f,UiText("방송 재개","Back on air"),
+                        Viewer.Saturn,UiText("새로 왔네","A new one."),Viewer.Orbit,UiText("안녕하세요~","Hey, welcome!"),1.45f,
+                        UiText("……","..."),244);
+            }
             else if (castPhase == 11) CloneScene(t, false, sim.M.clone);
-            else if (castPhase == 10) ColorBars(Loc.T("방송 준비 중"), "");
+            else if (castPhase == 10) ConnectBroadcast(t);
             else if (castPhase == 12) MainChoice();
         }
 

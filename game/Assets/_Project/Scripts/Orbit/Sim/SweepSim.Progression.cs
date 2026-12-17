@@ -7,7 +7,10 @@ namespace SalvageRun.Orbit.Sim
         {
             foreach (string id in new[] { "z0_trail", "z0_end", "z0_fuel", "z0_price", "z0_chain", "z1_ruler", "z1_reflect", "z1_vault", "z1_slow", "z1_lock", "z1_cross" }) RetiredIds.Add(id);
             foreach (string id in new[] { "c_spin", "c_first", "c_find", "h_gate1" }) ZonePlan[id] = 3;
-            ZonePlan["e_val"] = 2;
+            ZonePlan["e_val"] = 0;
+            ZonePlan["auto_pilot"] = 0;
+            Layout["auto_pilot"] = new TreeSpot { par = "R", tile = 1 };
+            IconAlias["auto_pilot"] = "c_spin";
             foreach (string id in new[] { "moon_laser_power", "moon_laser_width" })
             {
                 ZonePlan[id] = 1;
@@ -19,6 +22,23 @@ namespace SalvageRun.Orbit.Sim
             foreach (var chain in PlanetChains) foreach (var id in chain.ids) { keep.Add(id); ZonePlan[id] = chain.zone; }
             foreach (var n in Nodes)
                 if (!keep.Contains(n.id) && !n.id.StartsWith("p_") && !n.id.StartsWith("fm_") && !n.id.StartsWith("fh_")) RetiredIds.Add(n.id);
+            RetiredIds.Remove("e_val"); RetiredIds.Remove("auto_pilot");
+            void AutoStep(string id, int zone, string icon)
+            {
+                RetiredIds.Remove(id);
+                ZonePlan[id] = zone;
+                Layout[id] = new TreeSpot { par = Nodes[NodeIx[id]].par[0], tile = 1 };
+                IconAlias[id] = icon;
+            }
+            AutoStep("auto_speed", 5, "d_spd");
+            AutoStep("auto_scan", 5, "c_rad");
+            AutoStep("auto_cluster", 6, "w_clus");
+            AutoStep("auto_value", 6, "e_val");
+            AutoStep("auto_boss", 6, "e_quest");
+            AutoStep("auto_volley", 6, "v_volley");
+            AutoStep("auto_fuel", 6, "c_fuel");
+            AutoStep("auto_hazard", 7, "w_chain");
+            foreach (string id in RemovedRouteSkills) RetiredIds.Add(id);
             void Stages(string id, int count) { var n = Nodes[NodeIx[id]]; n.max = count; Nodes[NodeIx[id]] = n; }
             Stages("d_spd", 2); Stages("d_reach", 1); Stages("b_n", 1);
             Stages("b_pr", 2); Stages("b_br", 2); Stages("n_rate", 2); Stages("n_feed", 1); Stages("c_spin", 2);
@@ -31,52 +51,28 @@ namespace SalvageRun.Orbit.Sim
         public static int PurchaseZone(int index, int level)
         {
             string id = Nodes[index].id;
+            if (id == "auto_pilot") return AutoUnlockZone;
+            if (id == "prep_runs" || id == "boss_runs") return level==1?4:6;
+            if (id == "e_val") return new[] { 0, 1, 3 }[System.Math.Min(2, level - 1)];
             if (id == "o_wide") return WideZoneForLevel(level);
             if (id == "c_pow" || id == "c_fuel") return level >= 3 ? 1 : 0;
             return Zone[index];
         }
 
-        static double EarlySkillPrice(string id, int level)
+        public int PreparationRuns => GateWaitN+Lv("prep_runs");
+        public int BossAttemptRuns => GateRunsN+System.Math.Min(1,Lv("boss_runs"));
+        public static double UpgradeProcScale(int level) => level<=0?1:level==1?1.4:level==2?2.1:3;
+        public static double UpgradeDamageScale(int level) => level<=0?1:level==1?1.25:level==2?1.6:2;
+        public static double ProgressionIncomeScale(int zone) => zone<3?1:zone==3?.7:.65;
+
+        public static int AutoParent(int stat)
         {
-            switch (id)
-            {
-                case "c_pow": return new double[] { 25, 160, 5500 }[System.Math.Min(2, level)];
-                case "c_rad": return level == 0 ? 80 : 240;
-                case "c_fuel": return new double[] { 100, 300, 3500 }[System.Math.Min(2, level)];
-                case "w_laser": return 1800;
-                case "d_n": return new double[] { 6500, 18000, 42000 }[System.Math.Min(2, level)];
-                case "b_n": return 24000;
-                case "w_laser_u": return new double[] { 50000, 110000, 200000 }[System.Math.Min(2, level)];
-                case "n_seed": return 220000;
-                case "c_spin": return level == 0 ? 500000 : 1200000;
-                case "w_mine": return 2200000;
-                case "v_volley": return new double[] { 2800000, 6000000, 12000000 }[System.Math.Min(2, level)];
-                case "moon_laser_power": return 6000;
-                case "moon_laser_width": return 4500;
-                case "o_wide": if (level < 5) return new double[] { 140, 420, 5000, 7500, 11000 }[level]; break;
-            }
-            if (NodeIx.TryGetValue(id, out int i) && !Retired(i) && !id.StartsWith("p_"))
-            {
-                int zone = id == "o_wide" ? WideZoneForLevel(level + 1) : Zone[i];
-                double income = ReviewedRunIncome[System.Math.Max(0, System.Math.Min(11, zone))];
-                if (id == "o_wide")
-                {
-                    int local = 0;
-                    for (int previous = level - 1; previous >= 0 && WideZoneForLevel(previous + 1) == zone; previous--) local++;
-                    return System.Math.Ceiling(income * 1.4 * System.Math.Pow(1.5, local) / 10) * 10;
-                }
-                bool core = id == PlanetBigOne[zone];
-                double role = core ? .6 : id.EndsWith("_a") || id == "n_twin" ? 2.2 : 1.05;
-                return System.Math.Ceiling(System.Math.Round(income * role * System.Math.Pow(1.8, level) / 10, 3)) * 10;
-            }
-            return -1;
+            var n = Nodes[stat];
+            return n.id.StartsWith("auto_", System.StringComparison.Ordinal) && n.par.Length > 0 ? NodeIx[n.par[0]] : -1;
         }
+        public bool AutoReady(int stat) { int parent = AutoParent(stat); return parent < 0 || S.lv[parent] > 0; }
 
-        // Typical earnings from a normal run, calibrated against review-loop fixtures.
-        public static readonly double[] ReviewedRunIncome = { 150, 3500, 10000, 180000, 2100000, 6500000, 22000000, 180000000, 900000000, 1500000000, 4000000000, 14000000000 };
-
-        // First arrival at Jupiter starts the observation-focused phase. Kept across clones.
         public const int AutoUnlockZone = 4;
-        public bool AutoUnlocked => M.bestZone >= AutoUnlockZone || ZoneOpen >= AutoUnlockZone;
+        public bool AutoUnlocked => Lv("auto_pilot") > 0;
     }
 }

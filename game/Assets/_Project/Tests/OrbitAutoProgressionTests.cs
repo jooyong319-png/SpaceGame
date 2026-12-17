@@ -12,13 +12,13 @@ namespace SalvageRun.Tests
     {
         const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         [Test]
-        public void AutoRemainsUnlockedForNextCloneButNotForNewPlayers()
+        public void AutoIsNotGrantedByPastProgress()
         {
             var meta = new SweepMeta { bestZone = SweepSim.AutoUnlockZone - 1 };
             Assert.That(new SweepSim(null, meta, 3).AutoUnlocked, Is.False);
             meta.bestZone++;
             var nextClone = new SweepSim(new SweepState { main = 0 }, meta, 3);
-            Assert.That(nextClone.AutoUnlocked, Is.True);
+            Assert.That(nextClone.AutoUnlocked, Is.False);
             Assert.That(new SweepSim(), Has.Property("AutoUnlocked").False);
         }
 
@@ -65,7 +65,7 @@ namespace SalvageRun.Tests
                 PlayerPrefs.SetInt("orbit.auto", 1);
                 var game = go.AddComponent<SweepGame>();
                 var meta = new SweepMeta { bestZone = SweepSim.AutoUnlockZone }; meta.flags.Add("auto:unlocked");
-                game.sim = new SweepSim(new SweepState { main = 0, gateWait = 0 }, meta, 3); game.sim.StartRun();
+                game.sim = new SweepSim(new SweepState { main = 0, gateWait = 0 }, meta, 3); game.sim.S.lv[System.Array.FindIndex(SweepSim.Nodes,n=>n.id=="auto_pilot")]=1; game.sim.StartRun();
                 game.sim.R.junk.Add(new Junk { x=300, y=200, hp=100, max=100, fade=1 });
                 var hud = go.AddComponent<SweepHud>(); game.hud = hud; hud.game = game;
                 hud.manualFire = manualSetting; hud.settingsOpen = settings; hud.lobby = false;

@@ -8,22 +8,42 @@ namespace SalvageRun.Tests
     public class PlanetCatalogTests
     {
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
-        public void EveryRemainingSkillCanBePurchasedWithoutInvisiblePrerequisites(int ship)
+        public void EveryRemainingSkillIsReachableAcrossBothBranchChoices(int ship)
         {
-            var sim = new SweepSim(new SweepState { main=ship, planets=4095, cash=1e18 }, new SweepMeta { bestZone=11 }, 3);
-            for(int pass=0;pass<100;pass++)
+            // Reverse the purchase order on the second run so both sides of
+            // each exclusive branch have to work, including their upgrades.
+            var purchased = new bool[SweepSim.NodeCount];
+            var order = Enumerable.Range(0, SweepSim.NodeCount).ToArray();
+            for (int pass = 0; pass < 2; pass++)
             {
-                int bought=0;
-                for(int i=0;i<SweepSim.NodeCount;i++)
-                    if(!SweepSim.Retired(i) && !sim.OtherShipNode(i) && !SweepSim.Nodes[i].id.StartsWith("p_") && sim.BuyTile(i)) bought++;
-                if(bought==0) break;
-            }
-            for(int i=0;i<SweepSim.NodeCount;i++)
-                if(!SweepSim.Retired(i) && !sim.OtherShipNode(i) && !SweepSim.Nodes[i].id.StartsWith("p_"))
+                var sim = new SweepSim(new SweepState { main = ship, planets = 4095, cash = 1e18 }, new SweepMeta { bestZone = 11 }, 3);
+                bool Visible(int i) => !SweepSim.Retired(i) && !sim.OtherShipNode(i) && !SweepSim.Nodes[i].id.StartsWith("p_");
+                for (int round = 0; round < SweepSim.NodeCount; round++)
                 {
-                    Assert.That(sim.S.lv[i], Is.EqualTo(SweepSim.Nodes[i].max), SweepSim.Nodes[i].id);
-                    Assert.That(sim.ForkOf(i), Is.EqualTo(-1), "Removed alternatives must not look like a choice.");
+                    int bought = 0;
+                    foreach (int i in order)
+                        if (Visible(i) && sim.BuyTile(i)) bought++;
+                    if (bought == 0) break;
                 }
+
+                foreach (int i in order.Where(Visible))
+                {
+                    string id = SweepSim.Nodes[i].id;
+                    Assert.That(sim.ForkOf(i), Is.EqualTo(-1), id);
+                    if (sim.RouteBranchBlocked(i))
+                    {
+                        Assert.That(sim.S.lv[i], Is.Zero, id);
+                        Assert.That(sim.BuyTile(i), Is.False, id);
+                    }
+                    else
+                    {
+                        Assert.That(sim.S.lv[i], Is.EqualTo(SweepSim.Nodes[i].max), id);
+                        purchased[i] = true;
+                    }
+                    if (pass == 1) Assert.That(purchased[i], Is.True, id);
+                }
+                Array.Reverse(order);
+            }
         }
         [Test]
         public void RetiredSaveLevelsStayInertAndCannotBePurchased()

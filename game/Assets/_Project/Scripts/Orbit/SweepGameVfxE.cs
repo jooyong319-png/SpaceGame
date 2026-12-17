@@ -19,7 +19,6 @@ namespace SalvageRun.Orbit
         static VfxSheet VWLaserHit => VW("laser_hit", true);
         static VfxSheet VWBoltHit => VW("bolt_hit");
         static VfxSheet VWVacPull => VW("vac_pull", true);
-        static VfxSheet VWMineArm => VW("mine_arm", true);
         static VfxSheet VWFrzHit => VW("frz_hit", true);
         static VfxSheet VWRailLine => VW("rail_line");
         public float TestV5At = -1;
@@ -61,25 +60,6 @@ namespace SalvageRun.Orbit
         float wBoltT;
         void WBoltHit(Vector3 at) { if (Time.time - wBoltT < 0.04f) return; wBoltT = Time.time; if (PlayVfx(VWBoltHit, at, 80f * SP * 1.2f, 117, Random.Range(0, 4) * 90f, 0) > 0) TestV5At = Time.time; }
 
-        // ── 💣 놓인 기뢰 — 반복 그림 (옛 도트 기뢰 대신) · 따로 16개
-        readonly List<SpriteRenderer> mineArmViews = new List<SpriteRenderer>();
-        /// <summary>그렸으면 true</summary>
-        bool MineArms()
-        {
-            var s = VWMineArm; int n = 0;
-            if (s != null && sim.R != null && !sim.R.over)
-                foreach (var m in sim.R.mines)
-                {
-                    if (n >= 16) break;
-                    while (mineArmViews.Count <= n) { var go = new GameObject("minearm"); go.transform.SetParent(transform); var nsr = go.AddComponent<SpriteRenderer>(); nsr.sortingOrder = 64; mineArmViews.Add(nsr); }
-                    var sr = mineArmViews[n]; sr.enabled = true; sr.sprite = s.f[(int)(Time.time * s.fps + n) % s.f.Length];
-                    sr.transform.position = PxToWorld(m.x, m.y); sr.transform.rotation = Quaternion.identity;
-                    sr.transform.localScale = Vector3.one * 32f * SP * 1.5f / Mathf.Max(0.001f, s.cellW);
-                    n++;
-                }
-            for (int i = n; i < mineArmViews.Count; i++) if (mineArmViews[i].enabled) mineArmViews[i].enabled = false;
-            return s != null;
-        }
 
         // ── 🔫 레일건 관통 줄 — 포구 → 끝까지 늘린 한 줄 (원점 = 아래 끝 · 0.3초)
         bool WRailLine(Vector3 s0, Vector3 s1)

@@ -93,7 +93,6 @@ namespace SalvageRun.Orbit
         void AwakeFx(SwEvent e, Vector3 at)
         {
             Vector3 tip = at; float ang = Mathf.PI / 2; if (TipOf(turFire, out var tp, out var ta)) { tip = tp; ang = ta; }
-            float big(float rPx) => Mathf.Max(rPx * 2f / PxPerUnit / 0.8f, 1.6f * OrthoBase / 6f);   // 그림 폭의 80% = 범위 지름
             float emphasis = sim.AwkEffectCount > 1 ? .65f : .85f;
             switch (e.k)
             {

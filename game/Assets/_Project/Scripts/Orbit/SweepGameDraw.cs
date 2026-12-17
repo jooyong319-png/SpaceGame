@@ -27,6 +27,10 @@ namespace SalvageRun.Orbit
             earthR = Mathf.Lerp(earthR, PlanetR[pi], 1 - Mathf.Exp(-Time.deltaTime * 2.5f));
             float d = earthR * 2 / PxPerUnit;
             earth.transform.localScale = Vector3.one * d / earth.sprite.bounds.size.x;
+            // Let the original map fade back in as the boss releases the camera.
+            earth.color = StationRigActive || SectorRigActive
+                ? Color.Lerp(Color.white,new Color(.38f,.46f,.60f),bossFrameWeight)
+                : Color.white;
             earth.transform.rotation = Quaternion.Euler(0, 0, pi == 3 || pi == 4 ? 0 : -8f);
             atmo.color = AtmoCol[pi];
             atmo.transform.localScale = Vector3.one * d * 1.45f / glow.bounds.size.x;
@@ -88,7 +92,7 @@ namespace SalvageRun.Orbit
         /// <summary>🛰 관문 그림 반 폭 (월드) — DrawJunk 의 관문 크기와 같은 셈 (HUD 방어막 원 · 이름표 자리)</summary>
         public float GateVisHalf => (float)SweepSim.Types[SweepSim.Big].r * JunkVis * 2.6f / PxPerUnit * KindVis[SweepSim.Big] * 1.3f * 1.7f * (float)sim.GateSz * 0.5f * (sim.GateJunk != null ? DepthAt(sim.GateJunk.y) : 1f);
         SpriteRenderer olK, olW; int olN = -1;
-        readonly SpriteRenderer[] weakMarks = new SpriteRenderer[8], targetMarks = new SpriteRenderer[16], weakExtra = new SpriteRenderer[4], gateHeat = new SpriteRenderer[3]; float weakKick;
+        readonly SpriteRenderer[] targetMarks = new SpriteRenderer[16], gateHeat = new SpriteRenderer[3];
         /// <summary>👾 11-10 관문 테두리 — Resources/gate_ol 의 검정(3px) · 흰(바깥 2px) 실루엣을 관문 뒤에 겹친다 (셰이더 없이 · 그림은 관문 그림에서 만들어 둠)</summary>
         void P5TargetMark(Junk d, SpriteRenderer v)
         {
@@ -115,18 +119,36 @@ namespace SalvageRun.Orbit
             int left = Mathf.Clamp(Mathf.CeilToInt((float)(sim.R.heatUntil - sim.R.t)), 0, 3);
             for (int i = 0; i < left; i++) { if (gateHeat[i] == null) gateHeat[i] = Make(square, v.bounds.center, 0.1f, Amber, 119); var line = gateHeat[i]; line.enabled = true; line.sortingOrder = v.sortingOrder + 3; line.color = Amber; line.transform.position = v.bounds.center + new Vector3((i - 1) * v.bounds.extents.x * 0.25f, v.bounds.extents.y * 0.65f); line.transform.localScale = new Vector3(v.bounds.extents.x * 0.12f, 2f / PxPerUnit, 1); }   // 임시값
         }
+        bool BossAttackOutline => sim.BossPatternsEnabled && !sim.R.over && sim.Boss.kind >= BossPatternKind.AbsorbAttack && sim.Boss.phase > 0 && !sim.Boss.success;
+        Color GateOutlineColor(Junk d)
+        {
+            if (hud != null && hud.BossArrivalActive) return hud.ArrivalOutline;
+            if (sim.BossStunned)return (Color)BPOk;
+            if (sim.Boss.phase==3 && sim.Boss.kind==BossPatternKind.MoonVault && sim.Boss.shield>0)
+                return new Color(.78f,.87f,.95f);
+            if (BossAttackOutline&&sim.SignatureActive)return (Color)SignatureColor;
+            if (BossAttackOutline&&sim.Boss.kind==BossPatternKind.Targets)return new Color(.37f,.91f,.68f);
+            if (BossAttackOutline&&sim.Boss.kind==BossPatternKind.Replica)return new Color(.32f,.84f,1f);
+            if (BossAttackOutline&&sim.Boss.kind==BossPatternKind.Projectiles)return new Color(1f,.58f,.15f);
+            if (BossAttackOutline) return sim.Boss.kind==BossPatternKind.AbsorbAttack||sim.Boss.kind==BossPatternKind.AbsorbShield?(Color)BPAbsorb:new Color(1f, 0.18f, 0.24f);
+            bool last = sim.GateUp && SweepSim.RemainingGateLines(d.hp, d.max, sim.GateLines) == 1;
+            return !sim.GateUp ? new Color(0.62f, 0.85f, 1f) : last && Mathf.Repeat(Time.time, 0.6f) < 0.3f ? Color.white : new Color(1f, 0.8f, 0.38f);
+        }
         void GateOutline(Junk d, Vector3 pos, Vector3 sc, Quaternion rot, float a)
         {
             int fr = Mathf.Clamp(sim.Frontier, 0, 10);
             if (olK == null) { olW = Make(disc, pos, 0.1f, Color.white, 114); olK = Make(disc, pos, 0.1f, Color.black, 115); }
             if (olN != fr) { olN = fr; olK.sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olk"); olW.sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olw"); }
             if (olK.sprite == null || olW.sprite == null) return;
-            bool last = sim.GateUp && (double)d.hp / Mathf.Max(1, d.max) * sim.GateLines <= 1;
-            Color w = !sim.GateUp ? new Color(0.62f, 0.85f, 1f) : last && Mathf.Repeat(Time.time, 0.6f) < 0.3f ? Color.white : new Color(1f, 0.8f, 0.38f);   // 방어막 = 푸른 테 · 풀림 = 금테 · 마지막 줄 = 0.6초 깜빡
+            bool last = sim.GateUp && SweepSim.RemainingGateLines(d.hp, d.max, sim.GateLines) == 1;
+            Color w = GateOutlineColor(d);
             bool aimed = false; var R = sim.R; if (R != null && sim.GateUp) { double dx = d.x - R.ax, dy = d.y - R.ay, rr = SweepSim.Types[d.k].r * sim.JunkK * sim.GateSz; aimed = dx * dx + dy * dy < rr * rr; }   // 🎯 11-10 조준점이 관문 위 — 「겨눠야 깨진다」를 알려 준다 (범위 피해로는 반응 안 함)
-            if (aimed && !(last && w == Color.white)) { w = Color.Lerp(w, Color.white, 0.55f); sc *= 1.04f; }
+            if (aimed && !BossAttackOutline && !(last && w == Color.white) && (hud == null || !hud.BossArrivalActive)) { w = Color.Lerp(w, Color.white, 0.55f); sc *= 1.04f; }
             w.a = a; olW.color = w; olK.color = new Color(0, 0, 0, a);
-            foreach (var r in new[] { olK, olW }) { r.enabled = true; r.transform.position = pos; r.transform.localScale = sc; r.transform.rotation = rot; }
+            olK.enabled = olW.enabled = true;
+            olK.transform.SetPositionAndRotation(pos, rot);
+            olW.transform.SetPositionAndRotation(pos, rot);
+            olK.transform.localScale = olW.transform.localScale = sc;
             olW.sortingOrder = 114; olK.sortingOrder = 115;
         }
         readonly SpriteRenderer[] p53Box = new SpriteRenderer[4], p53Shells = new SpriteRenderer[10];
@@ -158,16 +180,19 @@ namespace SalvageRun.Orbit
                     mark.transform.position = b.center + new Vector3((n - 4.5f) * b.size.x / 12, b.extents.y + 0.1f); mark.transform.localScale = new Vector3(b.size.x / 16, 3f / PxPerUnit, 1);   // 임시값
                 }
         }
+        int usedJunkViews;
         void DrawJunk()
         {
+            float ambient = sim.SignatureActive ? 1f - .57f * (float)sim.BossFocus : 1f;
             var list = sim.R.junk;
-            foreach (var mark in weakMarks) if (mark != null) mark.enabled = false;
             foreach (var mark in targetMarks) if (mark != null) mark.enabled = false;
-            foreach (var mark in weakExtra) if (mark != null) mark.enabled = false;
             foreach (var mark in gateHeat) if (mark != null) mark.enabled = false;
             foreach (var mark in p53Box) if (mark != null) mark.enabled = false;
             foreach (var mark in p53Shells) if (mark != null) mark.enabled = false;
             bool live = !sim.R.over;
+            bool markPrices = sim.Lv("z0_price") > 0, scout = sim.Lv("z2_scout") > 0, ore = sim.Lv("z3_ore") > 0;
+            bool slow = sim.Lv("z1_slow") > 0 && sim.R.aimStill >= 1;
+            double radiusSquared = slow ? sim.AimRadius * sim.AimRadius : 0;
             if (olK != null) { olK.enabled = false; olW.enabled = false; }   // 👾 관문 테두리 — 관문이 그려질 때만 켠다
             int n = 0;
             bool lateOn = LateShip; if (lateOn) viewOf.Clear();
@@ -176,15 +201,17 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < list.Count; i++)
             {
                 var d = list[i];
-                if (d.dead) continue;
+                if (d.dead || d.BossConstruct) continue;
                 while (views.Count <= n) { views.Add(Make(junkArt[0], Vector3.zero, 0.2f, Color.white, 10)); attViews.Add(Make(disc, Vector3.zero, 0.1f, Color.white, 12)); }
                 var v = views[n]; var av = attViews[n]; n++;
                 if (lateOn) viewOf[d.id] = n - 1;
                 if (d.sig == SweepSim.GateSig) lateGateId = d.id;
                 double dh = lateOn ? LateHit(d) : d.hit;   // 🎯 11-10 탄이 닿을 때 번쩍 (SweepGameLate.cs)
                 v.enabled = true;
+                if(d.sig==SweepSim.GateSig && (ChargeRigActive||TeleportRigActive||StationRigActive||SectorRigActive)) {v.enabled=false;av.enabled=false;continue;}
+                if(d.sig==SweepSim.GateSig && sim.BossPatternsEnabled && sim.Boss.kind==BossPatternKind.Teleport && sim.Boss.phase==2 && sim.Boss.t<SweepSim.BossTeleportAt) { v.enabled=false; av.enabled=false; continue; }
                 var pos = PxToWorld(d.x, d.y);
-                v.transform.position = pos;
+                var tr = v.transform;
                 Sprite s; Color c = Color.white;
                 var px = d.sig == SweepSim.GateSig ? GatePx(sim.Frontier) : d.sp >= 0 ? SpeciesPx(d.sp) : null; if (px == null) px = JunkPx(d.k, d.id);   // 🛰 관문은 전용 그림   // 종 그림 먼저                                                // 🛰 픽셀랩 쓰레기 그림이 있으면 그걸로
                 if (px != null) { s = px; if (d.k == SweepSim.Vault) c = Color.Lerp(Color.white, new Color(1f, 0.95f, 0.75f), 0.5f + 0.5f * Mathf.Sin(t * 6)); }
@@ -202,22 +229,37 @@ namespace SalvageRun.Orbit
                 float dmg = 1f - (float)d.hp / Mathf.Max(1, d.max);
                 if (d.max > 1) c = Color.Lerp(c, new Color(0.3f, 0.26f, 0.24f), dmg * 0.55f);   // 금 간 만큼 어두워진다
                 if (d.frz > 0) c = Color.Lerp(c, Ice, 0.75f);                      // 냉동 빔 — 언 것
-                if (sim.Lv("z0_price") > 0 && d.k == (sim.Frontier % 2 == 0 ? SweepSim.Sat : SweepSim.Vault) || sim.Lv("z2_scout") > 0 && (d.k == SweepSim.Vault || d.att == Att.BBox) || sim.Lv("z3_ore") > 0 && d.att == Att.Rock) c = Color.Lerp(c, Amber, 0.55f);   // 임시값
-                if (sim.Lv("z1_slow") > 0 && sim.R.aimStill >= 1 && (d.x - sim.R.ax) * (d.x - sim.R.ax) + (d.y - sim.R.ay) * (d.y - sim.R.ay) <= sim.AimRadius * sim.AimRadius) c = Color.Lerp(c, Amber2, 0.6f);   // 임시값
+                if (markPrices && d.k == (sim.Frontier % 2 == 0 ? SweepSim.Sat : SweepSim.Vault) || scout && (d.k == SweepSim.Vault || d.att == Att.BBox) || ore && d.att == Att.Rock) c = Color.Lerp(c, Amber, 0.55f);   // 임시값
+                if (slow && (d.x - sim.R.ax) * (d.x - sim.R.ax) + (d.y - sim.R.ay) * (d.y - sim.R.ay) <= radiusSquared) c = Color.Lerp(c, Amber2, 0.6f);   // 임시값
+                c = PlanetTraitColor(d, c, dh > 0);
                 if (dh > 0) c = Color.white;
                 if (PerspectiveOn && dh <= 0) c = Color.Lerp(c, new Color(0.42f, 0.57f, 0.78f, c.a), 0.18f * Mathf.Clamp01((float)((SweepSim.EY - d.y) / (sim.Bo * SweepSim.Tilt))));   // 임시값: 먼 잔해 최대 18% 푸른 공기 원근
+                if (ambient < 1f && d.sig != SweepSim.GateSig && !d.charged && !d.cargoCache && !d.fuelDrop)
+                    c *= ambient;
                 c.a = (float)d.fade;
                 v.color = c;
                 float r = (float)SweepSim.Types[d.k].r * JunkVis;   // 🗺 11-13 맵이 넓어지면 잔해도 (판정 · 그림 같이)
-                float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (dh > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == 2 ? 1.9f : d.sig == 3 ? 1.5f : d.sig == 6 ? 1.5f : d.sig == 9 ? 0.7f : d.sig == SweepSim.GateSig ? 1.7f * gateSz : 1f) * DepthAt(d.y);   // 임시값: 깊이 그림 배율 0.85~1.15
-                v.transform.localScale = new Vector3(size / Mathf.Max(0.01f, s.bounds.size.x), size / Mathf.Max(0.01f, s.bounds.size.x) * (px == null && d.k == SweepSim.Fuel ? 1.6f : 1f), 1);
+                float size = r * 2.6f / PxPerUnit * KindVis[d.k] * (dh > 0 ? 1.25f : 1f) * (px != null ? 1.3f : d.k == SweepSim.Fuel ? 0.6f : 1f) * (d.sig == 2 ? 1.9f : d.sig == 3 ? 1.5f : d.sig == 6 ? 1.5f : d.sig == SweepSim.GateSig ? 1.7f * gateSz : 1f) * DepthAt(d.y);   // 임시값: 깊이 그림 배율 0.85~1.15
+                if (d.cargoCache) size *= 1.85f;
+                if (d.fuelDrop) size *= 1.3f;
+                float spriteScale = size / Mathf.Max(0.01f, s.bounds.size.x);
+                tr.localScale = new Vector3(spriteScale, spriteScale * (px == null && d.k == SweepSim.Fuel ? 1.6f : 1f), 1);
                 SeeJunk(d, dh > 0 ? size / 1.25f : size);
-                v.transform.rotation = Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg);
+                tr.SetPositionAndRotation(pos, Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg));
                 int order = 10 + Mathf.Clamp((int)((d.y - SweepSim.EY + boV) / (2 * boV) * 99), 0, 99);   // 🗺 띠 위 → 아래 (전: 화면 600px 기준 · 넓은 맵에선 위아래가 한 층에 몰렸다)
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 P53JunkMark(d, v);
-                v.sortingOrder = behind ? 3 : order;      // 지구 뒤로 지나가는 것
-                if (d.sig == SweepSim.GateSig) { if (!PerspectiveOn) v.sortingOrder = 116; GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade); P5TargetMark(d, v); P5GateHeat(d, v); if (PerspectiveOn) { olW.sortingOrder = v.sortingOrder - 2; olK.sortingOrder = v.sortingOrder - 1; } }   // 임시값: 원근 켬일 때 관문도 y 정렬
+                v.sortingOrder = d.cargoCache || d.fuelDrop ? 112 : behind ? 3 : order;      // 지구 뒤로 지나가는 것
+                PoseAbsorbCarrier(d,v);
+                if (d.sig == SweepSim.GateSig)
+                {
+                    bool featured = sim.BossFocusActive || (hud != null && hud.BossArrivalActive);
+                    if (featured) v.sortingOrder = 180;
+                    else v.sortingOrder = 116;
+                    GateOutline(d, pos, v.transform.localScale, v.transform.rotation, (float)d.fade);
+                    P5TargetMark(d, v); P5GateHeat(d, v);
+                    if (PerspectiveOn || featured) { olW.sortingOrder = v.sortingOrder - 2; olK.sortingOrder = v.sortingOrder - 1; }
+                }
                 // 부착물 — 가장자리에 붙어 함께 돈다 (§3-2)
                 if (d.att == Att.None || d.att == Att.Cable) { av.enabled = false; continue; }
                 av.enabled = true;
@@ -243,24 +285,22 @@ namespace SalvageRun.Orbit
                 av.color = ac;
                 av.sortingOrder = v.sortingOrder + 1;
             }
-            for (int i = n; i < views.Count; i++) { views[i].enabled = false; attViews[i].enabled = false; }
+            for (int i = n; i < usedJunkViews; i++) { views[i].enabled = false; attViews[i].enabled = false; }
+            usedJunkViews = n;
 
             // 케이블 — 이어진 둘 사이 가는 선
             int cn = 0;
             foreach (var d in list)
-                {
-                    if (d.dead || d.att != Att.Cable && d.link1 == null) continue;
-                    foreach (var l in new[] { d.link1 })
-                    {
-                        if (l == null || l.dead) continue;
-                        while (cableViews.Count <= cn) cableViews.Add(Make(pixel, Vector3.zero, 0.05f, new Color(0.56f, 0.63f, 0.72f, 0.7f), 9));
-                        var cv = cableViews[cn++]; cv.enabled = true;
-                        Vector3 a = PxToWorld(d.x, d.y), b = PxToWorld(l.x, l.y), dir = b - a;
-                        cv.transform.position = (a + b) / 2;
-                        cv.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-                        cv.transform.localScale = new Vector3(dir.magnitude / pixel.bounds.size.x, 0.03f / pixel.bounds.size.y, 1);
-                    }
-                }
+            {
+                var l = d.link1;
+                if (d.dead || l == null || l.dead) continue;
+                while (cableViews.Count <= cn) cableViews.Add(Make(pixel, Vector3.zero, 0.05f, new Color(0.56f, 0.63f, 0.72f, 0.7f), 9));
+                var cv = cableViews[cn++]; cv.enabled = true;
+                Vector3 a = PxToWorld(d.x, d.y), b = PxToWorld(l.x, l.y), dir = b - a;
+                cv.transform.position = (a + b) / 2;
+                cv.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+                cv.transform.localScale = new Vector3(dir.magnitude / pixel.bounds.size.x, 0.03f / pixel.bounds.size.y, 1);
+            }
             for (int i = cn; i < cableViews.Count; i++) cableViews[i].enabled = false;
 
             // 지구 보급 — 지구에서 올라와 청소선까지 (폭탄은 보라 · 연료는 초록)
@@ -304,12 +344,18 @@ namespace SalvageRun.Orbit
                 droneViews[i].enabled = on;
                 if (!on) continue;
                 var dr = drs[i];
-                droneViews[i].transform.position = PxToWorld(dr.x, dr.y);
-                droneViews[i].transform.localScale = Vector3.one * (dronePx != null ? 0.42f : 0.32f) * (dr.merged ? 3f : i == 0 && sim.Lv("d_king") > 0 ? 2f : 1f);   // 임시값
-                droneViews[i].transform.rotation = Quaternion.Euler(0, 0, -(float)dr.a * Mathf.Rad2Deg);
+                var view = droneViews[i];
+                float heat = Mathf.Clamp01(1 - (float)(sim.R.t - dr.lastShot) * 5f);
+                float pixels = dr.merged ? 46 : i == 0 && sim.Lv("d_king") > 0 ? 39 : 30;
+                view.sortingOrder = 125;
+                view.transform.position = EffectSnap(PxToWorld(dr.x, dr.y));
+                view.transform.localScale = Vector3.one * (pixels + heat * 3) * EffectPixel / FullW(view.sprite);
+                view.transform.rotation = Quaternion.Euler(0,0,-(float)dr.a*Mathf.Rad2Deg);
+                view.color = Color.Lerp(Color.white, new Color(.48f,1,1), heat);
             }
         }
 
+        internal float BossSightRadius { get; private set; }
         void DrawTools()
         {
             var R = sim.R;
@@ -318,20 +364,28 @@ namespace SalvageRun.Orbit
             bool holding = R.holding && !R.over;
             claw.enabled = show; clawRing.enabled = show && sim.Weapon == 0;       // 원 = 집게 빔의 범위 (다른 무기엔 없다)
             shipView.enabled = shipFlame.enabled = false;                 // 작은 배 없앰 — 조종실 포구에서 쏜다 (09-24)
-            bool mineArt = MineArms();                                               // 🎆 11-27 V5 놓인 기뢰 반복 그림 (있으면 옛 도트 기뢰 숨김)
             for (int i = 0; i < mineViews.Count || i < R.mines.Count; i++)
             {
                 if (i >= mineViews.Count) mineViews.Add(Make(OrbitFxArt.Mine[0], Vector3.zero, 0.34f, Color.white, 64));
-                var mv = mineViews[i]; bool on = !R.over && i < R.mines.Count; mv.enabled = on && !mineArt; if (!on) continue;
+                var mv = mineViews[i]; bool on = !R.over && i < R.mines.Count; mv.enabled = on; if (!on) continue;
                 var m = R.mines[i]; var mp = PxToWorld(m.x, m.y);
                 if (!mineFrom.ContainsKey(m)) { if (mineFrom.Count > 64) mineFrom.Clear(); mineFrom[m] = sim.WeaponOwned(4) ? MuzzleOf(4) : mp; }
-                float age = (float)(0.4 - m.t);                                            // 💣 깔린 뒤 0.3초 동안 포구에서 포물선으로 날아간다 (켜지기 0.4초 전)
-                if (m.t > 0 && age < 0.3f) { float u = age / 0.3f; var fr = mineFrom[m]; mp = Vector3.Lerp(fr, mp, u) + new Vector3(0, Mathf.Sin(u * Mathf.PI) * 1.1f, 0); }
+                float fly = sim.Lv("mine_fuse") > 0 ? .2f : .4f;
+                float travel = Mathf.Clamp01((fly - (float)m.t) / (fly * .85f));
+                if (travel < 1)
+                {
+                    var from = mineFrom[m];
+                    mp = Vector3.Lerp(from, mp, travel) + Vector3.up * (Mathf.Sin(travel*Mathf.PI)*27*EffectPixel);
+                }
                 mv.transform.position = mp;
-                var mf = OrbitFxArt.Mine; mv.sprite = mf[m.t > 0 || Mathf.Sin(Time.time * 10 + i) < 0 ? 1 : 0];   // 💣 켜지면 빨간 불이 깜빡
-                mv.color = Color.white; mv.transform.localScale = Vector3.one * 0.34f / FullW(mv.sprite);
+                var mf = OrbitFxArt.Mine;
+                bool blink = m.t <= 0 && ((int)(R.t * (m.attached == null ? 5 : 12)) + i) % 2 == 0;
+                mv.sprite = mf[blink ? 0 : 1];
+                mv.sortingOrder = 124;
+                mv.color = Color.white;
+                mv.transform.localScale = Vector3.one * (21 * EffectPixel / FullW(mv.sprite));
             }
-            TraitView(R);                                                           // 🪐 행성 특성 — 대적점 · 돌풍 · 혜성 꼬리
+            DrawPlanetTraits(R);
             DrawTurret(!R.over);
             clawWind.enabled = show && R.fuel > 0;
             bool bhArt = BhDraw(holding, PxToWorld(R.hx, R.hy), (9 + R.packed.Count * 0.5f) / PxPerUnit * 2);   // 🎆 11-27 V3 블랙홀 그림 (있으면 검은 원 · 둥근 보랏빛 · 옛 도트 없이)
@@ -363,7 +417,7 @@ namespace SalvageRun.Orbit
                 // 소용돌이 — 모인 것들이 가운데서 돈다
                 if (Random.value < 0.5f && n > 0) { float a = Random.value * 6.28f, rr = core * 0.8f; var p = Add(pixel, hp + new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * rr, 0.06f, Grey, 0, 0.3f); p.v = new Vector3(-Mathf.Sin(a), Mathf.Cos(a)) * 2f; }
             }
-            if (!show) return;
+            if (!show) { if(reticleView!=null)reticleView.enabled=false; return; }
             var at = PxToWorld(aimPx.x, aimPx.y);
             bool area = sim.ClawR > 0, auto = sim.AutoClaw;
             float r = (float)(area ? sim.ClawR : SweepSim.PickR) * 2 / PxPerUnit;
@@ -375,17 +429,20 @@ namespace SalvageRun.Orbit
             claw.transform.localScale = Vector3.one * (0.12f + 0.05f * wind) / Mathf.Max(0.01f, droneArt.bounds.size.x);
             clawRing.enabled = false; clawWind.enabled = false;                       // ⭕ 조준 원 → 🎯 도트 조준경 (09-24 사장님 「조준한다는 느낌 · 범위 표시도 어울리게」)
             if (retSpr == null) retSpr = Resources.Load<Sprite>("ship/reticle");
-            if (reticleView == null && retSpr != null) reticleView = Make(retSpr, at, 1f, Color.white, 130);
+            if (reticleView == null && retSpr != null) reticleView = Make(retSpr, at, 1f, Color.white, 300);
             if (reticleView != null)
             {
-                reticleView.enabled = claw.enabled;
+                reticleView.enabled = claw.enabled && (hud == null || sim.GateJunk == null);
                 if (wind < lastWind - 0.3f) retKick = 1f;                                  // 방금 쐈다 — 꺾쇠가 튕겨 나간다
                 lastWind = wind; retKick = Mathf.MoveTowards(retKick, 0, Time.deltaTime * 6f);
                 float sc = r * 0.9f * (1f - 0.16f * wind + 0.14f * retKick);                   // 1.2 → 0.9 (09-26 정돈 4: 꺾쇠가 잔해 여러 개를 덮었다)                   // 장전될수록 조여들고 · 쏘면 벌어진다
+                // Keep the sight above the cockpit overlay (190) and readable on a wide orbit.
+                sc=Mathf.Max(sc,EffectPixel*(sim.Boss.phase>0?37:30));
+                BossSightRadius = .48f*sc/EffectPixel;
                 reticleView.transform.position = at; reticleView.transform.rotation = Quaternion.identity;
                 reticleView.transform.localScale = Vector3.one * sc / retSpr.bounds.size.x;
                 float spinHeat = (float)sim.SpinFrac;
-                reticleView.color = fuel ? Color.Lerp(new Color(1f, 1f, 1f, auto ? 0.45f + 0.4f * wind : 0.85f), new Color(1f, 0.32f, 0.26f, spinHeat >= 0.99f ? 0.75f + 0.25f * Mathf.Sin(t * 18f) : 0.95f), spinHeat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
+                reticleView.color = fuel ? Color.Lerp(new Color(1f, 1f, 1f, sim.Boss.phase>0 ? 1f : auto ? 0.75f + 0.2f * wind : 0.92f), new Color(1f, 0.32f, 0.26f, spinHeat >= 0.99f ? 0.75f + 0.25f * Mathf.Sin(t * 18f) : 0.95f), spinHeat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
                 claw.enabled = false;                                                      // 가운데 도는 표시는 조준경 가운데 점이 대신한다
             }
             float ang = wind * Mathf.PI * 2 + Mathf.PI / 2;

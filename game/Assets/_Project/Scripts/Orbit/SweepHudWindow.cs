@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit
         void ZoomInCockpit()
         {
             if (zoomInT <= 0) return;
-            if (Event.current.type == EventType.Repaint) zoomInT -= Time.unscaledDeltaTime;
+            if (!BossArrivalActive && Event.current.type == EventType.Repaint) zoomInT -= Time.unscaledDeltaTime;
             float k = 1 - Mathf.Clamp01(zoomInT / ZoomLen);
             if (k < 1f)
             {   // 11-10 사장님 「출발할 때 화면 깜빡이는 거 거슬림」 — 어둡게 했다 밝히던 단계를 빼고, 창이 화면을 넘을 때까지 점점 빨리 커지며 그대로 지나간다

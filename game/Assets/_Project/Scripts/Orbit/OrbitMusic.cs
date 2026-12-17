@@ -13,6 +13,8 @@ namespace SalvageRun.Orbit
     public class OrbitMusic : MonoBehaviour
     {
         public static OrbitMusic I;
+        internal float BroadcastLevel = 1f;
+        float broadcastMix = 1f;
         public static float Vol = 0.6f;                                  // ⚙ 설정 — 배경음
         const int Rate = 32000;
 
@@ -205,7 +207,8 @@ namespace SalvageRun.Orbit
             }
             fade = Mathf.Min(1, fade + dt / 1.2f);
             bool mute = OrbitSfx.I != null && OrbitSfx.I.Muted;
-            float v = mute ? 0 : Vol;
+            broadcastMix = Mathf.MoveTowards(broadcastMix, BroadcastLevel, dt * 2.4f);
+            float v = mute ? 0 : Vol * broadcastMix;
             a.volume = v * fade; b.volume = v * (1 - fade);
             if (fade >= 1 && b.isPlaying) b.Stop();
         }

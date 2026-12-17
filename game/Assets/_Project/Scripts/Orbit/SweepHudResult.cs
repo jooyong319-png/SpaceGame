@@ -1,117 +1,196 @@
-﻿using System.Collections.Generic;
+using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    // 🧾 결산 화면 (09-28 나눔)
     public partial class SweepHud
     {
-        // ───────────────────────────────── ① 결산 · ② 청구서 · ③ 정비고 아래 줄
+        float resultAt;
+        int resultBeat, resultCheapest, resultSecond, resultOptions;
+        static readonly Color ReportEdge = new Color(.17f,.28f,.36f);
+        static readonly Color ReportMint = new Color(.35f,.93f,.78f);
+        static readonly Color ReportAlert = new Color(1,.41f,.32f);
 
-
-        // ── 결산 화면 — Bills Must Be Paid 결산 틀 (사장님이 보여 주신 화면): 제목 · 왼쪽 성적과 합계 · 오른쪽 부순 것 · 다음 해금 · 아래 버튼 셋
-        float resultAt, flyT; double endCash, gained;
-        class Flyer { public Vector2 a, b; public float t; public string txt; }
-        readonly List<Flyer> flyers = new List<Flyer>();
-
-        void Panel2(Rect r, string head2)
+        // Count each next purchase once, using exactly the stages visible on this ship's circuit.
+        void CountUpgrades(out int cheapest, out int second, out int count)
         {
-            GUI.color = new Color(0.04f, 0.05f, 0.08f, 0.92f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Frame(r, new Color(0.16f, 0.2f, 0.27f), 1.5f);
-            if (head2 != null) Lbl(new Rect(r.x + 14, r.y + 10, r.width - 28, 18), head2, head);
+            cheapest = second = -1; count = 0;
+            if (sim.S.main < 0) return;
+            double best = double.PositiveInfinity;
+            foreach (var n in PlanetSkillLayout.ForShip(sim).stages)
+            {
+                if (sim.S.lv[n.stat] >= n.level || !CircuitStepReady(n)) continue;
+                var status = sim.State(n.stat);
+                if (status != NodeSt.Can && status != NodeSt.Poor) continue;
+                if (status == NodeSt.Can) count++;
+                double price = sim.TileCost(n.stat);
+                if (price < best) { second = cheapest; best = price; cheapest = n.stat; }
+                else if (second < 0 || price < sim.TileCost(second)) second = n.stat;
+            }
+        }
+
+        void ReportText(Rect r, string text, int size, string color = "e9f3ff", GUIStyle style = null)
+        {
+            style = style ?? label;
+            Lbl(r, Fit("<color=#" + color + ">" + text + "</color>", size, r.width - 2, style, 10), style);
+        }
+
+        void ReportCard(Rect r, Color accent)
+        {
+            CastBox(r, new Color(.032f,.063f,.099f,.98f));
+            Frame(r, ReportEdge, 1);
+            CastBox(new Rect(r.x, r.y, 46, 2), accent);
+        }
+
+        bool ReportButton(Rect r, string text, bool primary)
+        {
+            bool hover = GUI.enabled && r.Contains(Event.current.mousePosition);
+            Color edge = primary ? SweepGame.Amber : ReportEdge * 1.65f;
+            CastBox(r, primary ? new Color(.23f,.16f,.055f) : new Color(.055f,.099f,.145f));
+            if (hover) CastBox(r, new Color(edge.r,edge.g,edge.b,.17f));
+            Frame(r, hover ? Color.white : edge, 2);
+            ReportText(r, text, 18, primary ? "ffdf95" : "deebf9", center);
+            return Bt(r, GUIContent.none, GUIStyle.none);
+        }
+
+        // Both screens scale the same six deposits, including zero-income runs.
+        const int IncomeBars = SweepSim.IncomeHistoryLength;
+
+        static double PeakIncome(SweepState state)
+        {
+            double peak = 1;
+            foreach (double deposit in state.runEarn)
+                peak = Math.Max(peak, deposit);
+            return peak;
         }
 
         void FlowResult()
         {
-            var S = sim.S; var R = last;
-            GUI.color = new Color(0, 0, 0, 0.72f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white;
-            float t = Time.time - resultAt, tally = Mathf.Clamp01((t - 0.35f) / 1.3f);
-            float cx = vw / 2;
-
-            // 돈 칸 — 오른쪽 위. 합계가 여기로 날아와 더해진다
-            var money = new Rect(vw - 300, 14, 210, 44);                        // 오른쪽 끝은 소리 버튼 자리
-            GUI.color = new Color(0.14f, 0.12f, 0.08f, 0.95f); GUI.DrawTexture(money, white); GUI.color = Color.white;
-            Frame(money, SweepGame.Amber * new Color(1, 1, 1, 0.6f), 1.5f);
-            big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
-            Lbl(new Rect(money.x + 12, money.y + 6, money.width - 24, 34), "<color=#ffdf95>" + KNum.Fmt(endCash - gained * (1 - tally)) + "</color>", big);
-            big.fontSize = 20;
-
-            // 제목
-            title.fontSize = 40;
-            Lbl(new Rect(cx - 300, 70, 600, 52), sim.Frontier > runStartZone ? UiText("관문 격파!", "Gate cleared!") : UiText("출동 완료", "Run complete"), title);
-
-            // 왼쪽 — 이번 출동: 부순 것 종류별 · 합계
-            var L = new Rect(cx - 420, 140, 410, 250);
-            Panel2(L, null);
-            float y = L.y + 14;
-            void Line2(string k, string v) { Lbl(new Rect(L.x + 18, y, L.width - 36, 26), "<size=18>" + k + "</size>", label); Lbl(new Rect(L.x + 18, y, L.width - 36, 26), "<size=18>" + v + "</size>", cost); y += 34; }
-            Line2(Loc.T("부순 것"), Mathf.RoundToInt(R.broke * tally).ToString());
-            // 종류별 아이콘 줄
-            int[] counts = { R.cChip, R.cSat, R.cFuel, R.cVault, R.cTank, R.cBig };
-            int[] kinds = { SweepSim.Chip, SweepSim.Sat, SweepSim.Rocket, SweepSim.Vault, SweepSim.Tank, SweepSim.Big };
-            float ix = L.x + 22;
-            // 칸 폭을 글자에 맞춘다 — 다섯 자리면 70px 고정 칸을 넘었다 (09-24 사장님 사진 2)
-            string CntTxt(int c, bool shortF) => shortF && c >= 10000 ? (Loc.En ? KNum.Short(c) : (c / 10000f).ToString("0.#") + "만") : c.ToString();
-            float need = 0; for (int i = 0; i < counts.Length; i++) if (counts[i] > 0) need += 34 + label.CalcSize(new GUIContent(counts[i].ToString())).x;
-            bool shortC = need > L.width - 40;
-            for (int i = 0; i < counts.Length; i++)
+            var s = sim.S;
+            var r = last;
+            float x = vw / 2 - 420;
+            bool cleared = sim.Frontier > runStartZone || sim.M.cleanReady;
+            var e = Event.current;
+            if (GUI.enabled && e.type == EventType.MouseDown && e.button == 0 &&
+                new Rect(x, 50, 840, 377).Contains(e.mousePosition))
             {
-                if (counts[i] <= 0) continue;
-                string ct = CntTxt(Mathf.RoundToInt(counts[i] * tally), shortC);
-                float tw = label.CalcSize(new GUIContent(CntTxt(counts[i], shortC))).x;
-                GUI.color = SweepGame.JunkColor(kinds[i]); GUI.DrawTexture(new Rect(ix, y + 4, 16, 16), kinds[i] == SweepSim.Chip || kinds[i] == SweepSim.Rocket ? white : texDisc); GUI.color = Color.white;
-                Lbl(new Rect(ix + 20, y + 2, tw + 4, 20), ct, label);
-                ix += 34 + tw;
+                resultAt = Time.unscaledTime - 2; e.Use();
             }
-            y += 32;
-            Line2(Loc.T("최대 연쇄"), R.chainBest + (R.chainBest > prevBestChain && R.chainBest >= 10 ? Loc.T(" <color=#ff8a7a>새 기록!</color>") : ""));
-            y += 6;
-            GUI.color = new Color(0.16f, 0.2f, 0.27f); GUI.DrawTexture(new Rect(L.x + 18, y, L.width - 36, 1.5f), white); GUI.color = Color.white;
-            y += 12;
-            var totalPos = new Vector2(L.xMax - 60, y + 14);
-            Lbl(new Rect(L.x + 18, y, L.width - 36, 32), Loc.T("<size=24>합계</size>"), label);
-            Lbl(new Rect(L.x + 18, y - 2, L.width - 36, 38), "<size=26><color=#6fcf97>+" + KNum.Fmt(gained * tally) + "</color></size>", cost);
-            // 합계 → 돈 칸으로 날아가는 「+」
-            if (tally < 1)
+            float t = reduceMotion ? 2 : Time.unscaledTime - resultAt;
+            float tally = 1 - Mathf.Pow(1 - Mathf.Clamp01((t - .08f) / 1.03f), 2);
+            int beat = Mathf.FloorToInt(tally * 6);
+            if (e.type == EventType.Repaint && beat != resultBeat)
             {
-                flyT -= UiDt;
-                if (flyT <= 0 && gained > 0) { UiFxAt("vfx_ui_coin", new Vector2(money.x + 26, money.center.y), 32 * 1.5f); flyT = 0.1f; flyers.Add(new Flyer { a = totalPos + new Vector2(Random.Range(-20f, 20f), 0), b = new Vector2(money.x + 40, money.center.y), txt = "+" + KNum.Fmt(System.Math.Max(1, System.Math.Round(gained / 30))) }); OrbitSfx.Play("coin", 0.25f, 0.04f, 0.15f); }
+                resultBeat = beat;
+                if (r.payout > 0 && beat > 0 && !settingsOpen)
+                    OrbitSfx.PlayPitch("coin", beat == 6 ? .58f : .25f, .84f + .07f * beat);
             }
-            for (int i = flyers.Count - 1; i >= 0; i--)
-            {
-                var f = flyers[i]; f.t += UiDt * 1.6f;
-                if (f.t >= 1) { flyers.RemoveAt(i); game.creditPulse = 1; continue; }
-                float e = f.t * f.t * (3 - 2 * f.t);
-                var p = Vector2.Lerp(f.a, f.b, e) + new Vector2(0, -Mathf.Sin(e * Mathf.PI) * 60);
-                pop.fontSize = 13; pop.normal.textColor = new Color(1f, 0.93f, 0.7f, 0.85f * (1 - f.t * 0.7f));
-                Lbl(new Rect(p.x - 40, p.y - 10, 80, 20), f.txt, pop);
-            }
+            float impact = reduceMotion || flashLv > 0 ? 0 : Mathf.Max(0, 1 - Mathf.Abs(t - 1.12f) / .14f);
+            CastBox(new Rect(0,0,vw,RefH), new Color(.009f,.024f,.047f,.87f));
+            // Header and deposit
+            CastBox(new Rect(x,46,7,16), cleared ? ReportMint : SweepGame.Amber);
+            ReportText(new Rect(x+17,44,392,24), SweepSim.Orbits[r.launchOrbit].name + "  /  " +
+                UiText("출동 기록  #","FLIGHT LOG  #") + s.runs.ToString("00"), 14, "98b6cb");
+            ReportText(new Rect(x,70,468,46), cleared ? UiText("관문 격파!", "Gate cleared!") : UiText("출동 완료", "Run complete"), 32);
+            ReportText(new Rect(x+500,51,340,22), UiText("보유 자금","Balance"), 14, "9db6c9", cost);
+            ReportText(new Rect(x+470,78,370,38), KNum.Fmt(tally >= 1 ? s.cash : r.launchCash + r.payout * tally), 23, "ffdc8f", cost);
 
-            // 오른쪽 위 — 📊 무기별 피해 원그래프 (09-27 사장님 「출동 결과에서 어떤 무기들이 데미지 넣었는지 원그래프 · 블랙홀 기타 다 포함 · 잔잔바리는 기타로」)
-            var RT = new Rect(cx + 10, 140, 410, 120);
-            Panel2(RT, Loc.T("이번 판 피해 — 곳별"));
-            DmgChart(RT, R, tally);
-            var RB = new Rect(cx + 10, 270, 410, 120);
-            Panel2(RB, Loc.T("다음 출동"));
-            Lbl(new Rect(RB.x + 16, RB.y + 36, RB.width - 32, 28), "<color=#ffdf95>" + GateCount() + "</color>", label);
-            Lbl(new Rect(RB.x + 16, RB.y + 72, RB.width - 32, 32), Fit(RunGoal(), 12, RB.width - 32, label, 10), label);
-            float w = 300, gap = 20, x0 = cx - (w * 2 + gap) / 2, yb = 420;
-            if (Bt(new Rect(x0, yb, w, 60), UiText("정비고 · 강화하기", "Upgrades"), bigBtn)) GoFlow(3);
-            if (Bt(new Rect(x0 + w + gap, yb, w, 60), Loc.T("조종실로"), bigBtn)) GoFlow(2);
-            Lbl(new Rect(cx - 310, 492, 620, 24), UiText("번 돈으로 강화하고 다음 출동을 준비하세요", "Spend your earnings on upgrades before the next run"), center);
+            var earnings = new Rect(x,130,448,148);
+            ReportCard(earnings, ReportMint);
+            ReportText(new Rect(x+18,146,250,24), UiText("이번 출동 수익","Run earnings"), 15, "a5c0d1");
+            ReportText(new Rect(x+16,173,280,56), "+" + KNum.Fmt(r.payout*tally), 34 + Mathf.RoundToInt(3*impact), "70efd0");
+            var history = s.runEarn;
+            int n = history.Count;
+            double delta = n < 2 ? 0 : Math.Floor(r.payout) - Math.Floor(history[n-2]);
+            string compare = n < 2 ? UiText("첫 출동 기록","First run") :
+                UiText("지난 출동 대비  ","Since last run  ") + (delta > 0 ? "+" : "") + KNum.Fmt(delta);
+            if (r.firstGrant > 0) compare = UiText("첫 방송 지원금 포함  +","Includes debut grant  +") + KNum.Fmt(Math.Ceiling(r.firstGrant));
+            ReportText(new Rect(x+18,239,285,26), compare, 14, delta > 0 ? "8ae4ca" : "aec2d4");
+            double peak = PeakIncome(s);
+            for (int i = 0; i < IncomeBars; i++)
+            {
+                int j = i + n - IncomeBars;
+                bool latest = j == n - 1;
+                float bx = x+314 + 19*i;
+                CastBox(new Rect(bx,163,13,86),new Color(.075f,.126f,.176f));
+                if (j < 0) continue;
+                float h = Mathf.Round(86 * (float)(history[j]/peak) * (latest ? tally : 1));
+                if (h > 0) CastBox(new Rect(bx,249-h,13,h),latest ? ReportMint : new Color(.29f,.49f,.6f));
+            }
+            if (r.armorSalvage > 0)
+                ReportText(new Rect(x+251,141,179,20),UiText("장갑 회수  +","Armor salvage  +")+KNum.Fmt(r.armorSalvage),13,"95d6e9",cost);
+            var weapons = new Rect(x,290,448,137);
+            ReportCard(weapons, SweepGame.Cyan);
+            ReportText(new Rect(x+18,301,360,22), UiText("무기별 피해","Weapon damage"), 14, "aac8dd");
+            DmgChart(weapons,r,tally);
+            ReportNext(new Rect(x+460,130,380,148),tally,cleared);
+
+            float rx = x+460;
+            ReportCard(new Rect(rx,290,380,137),SweepGame.Cyan);
+            ReportText(new Rect(rx+17,304,164,24),UiText("파괴한 잔해","Debris cleared"),14,"adc1d2");
+            ReportText(new Rect(rx+202,304,160,24),UiText("최대 연쇄","Best chain"),14,"adc1d2");
+            ReportText(new Rect(rx+17,331,161,35),Mathf.RoundToInt(r.broke*tally).ToString("N0"),22);
+            bool record = r.chainBest > prevBestChain && r.chainBest >= 10;
+            ReportText(new Rect(rx+202,331,160,35),r.chainBest + (record ? UiText("  신기록","  NEW") : ""),22,record ? "ffda8b" : "e9f3ff");
+            CastBox(new Rect(rx+16,372,348,1),ReportEdge);
+            bool chatEnabled = PlanetChatReserved && (!FocusChat || !cleared && sim.GateUp);
+            var remark = chatEnabled ? ReportRemark(r, cleared, record) : default;
+            ReportText(new Rect(rx+16,389,90,26), chatEnabled ? remark.Name : UiText("출동 시간","Time"),
+                13,chatEnabled ? remark.Color : "64d6ea");
+            ReportText(new Rect(rx+111,389,254,26), chatEnabled ? remark.text :
+                Mathf.CeilToInt((float)r.t)+UiText("초","s"),14);
+
+            string upgrades = UiText("함선 강화","Upgrades") + (resultOptions > 0 ?
+                UiText("  ·  구매 가능 ","  ·  Available ") + resultOptions : "");
+            if (ReportButton(new Rect(x,448,448,58),upgrades,resultOptions>0)) GoFlow(3);
+            if (ReportButton(new Rect(rx,448,380,58),UiText("조종실로","Return to cockpit"),resultOptions==0)) GoFlow(2);
+            string hint = resultCheapest < 0 ? RunGoal() :
+                sim.NodeName(resultCheapest) + (resultOptions > 0 ?
+                UiText("  ·  가격 ","  ·  Cost ") + KNum.Fmt(sim.TileCost(resultCheapest)) :
+                UiText("까지 ","  ·  ") + KNum.Fmt(Math.Ceiling(sim.TileCost(resultCheapest) - s.cash)) + UiText(" 부족"," more needed"));
+            if (resultSecond >= 0 && resultOptions > 0 && sim.Frontier == 0 && s.runs > 1)
+            {
+                string quote = sim.NodeName(resultSecond) + "  " + KNum.Fmt(sim.TileCost(resultSecond));
+                hint = sim.NodeName(resultCheapest) + "  " + KNum.Fmt(sim.TileCost(resultCheapest)) +
+                    (resultOptions == 1 ? UiText("   /   더 모으면  ", "   /   Save for  ") : "   /   ") + quote;
+            }
+            ReportText(new Rect(x,517,840,26),hint,14,"abc5da",center);
         }
 
-        /// <summary>빨간 청구서 버튼 — 금액 · 기한. 돈이 되면 누르는 즉시 납부</summary>
-
-
-        void FlowBottom()
+        void ReportNext(Rect r,float k,bool cleared)
         {
-            float y = 512;
-            if (Bt(new Rect(ox + 700, y, 246, 62), Loc.T("조종실로 ▸"), bigBtn)) GoFlow(2);
-            Lbl(new Rect(ox + 700, y + 64, 246, 14), "<size=10>Space</size>", center);
+            bool boss = sim.GateUp && !sim.M.endless && !sim.M.cleanReady;
+            bool lastTry = boss && sim.S.gateRuns == 1;
+            Color accent = boss ? ReportAlert : SweepGame.Cyan;
+            ReportCard(r, accent);
+            string next = cleared && !sim.M.cleanReady ? SweepSim.ZoneName[sim.Frontier] + UiText(" 항로 개방"," route open") : UiText("다음 출동","Up next");
+            ReportText(new Rect(r.x+17,r.y+16,172,24),next,14,"b7d1e7");
+            if (!sim.M.cleanReady && !sim.M.endless) ReportText(new Rect(r.x+193,r.y+16,170,24),GateCount(),14,boss ? "ff9686" : "72deff",cost);
+            if (boss)
+            {
+                float hp = Mathf.Clamp01((float)sim.S.gateFrac);
+                ReportText(new Rect(r.x+17,r.y+48,266,29),sim.GateName,18);
+                ReportText(new Rect(r.x+284,r.y+48,78,29),Mathf.RoundToInt(100*hp)+"%",17,"ffa68c",cost);
+                var bar = new Rect(r.x+18,r.y+82,r.width-36,9);
+                CastBox(bar,ReportEdge);
+                bar.width *= Mathf.Lerp(1,hp,k);
+                CastBox(bar,accent);
+            }
+            else if (!sim.M.cleanReady && !sim.M.endless)
+            {
+                int total = sim.PreparationRuns, left = sim.S.gateWait;
+                ReportText(new Rect(r.x+17,r.y+48,r.width-34,29), UiText($"보스 등장까지 {left}회",$"{left} runs until the boss"),18);
+                float w = (r.width-36-6*(total-1))/total;
+                for (int i=0;i<total;i++)
+                    CastBox(new Rect(r.x+18+i*(w+6),r.y+82,w,9),i<total-left ? accent : ReportEdge);
+            }
+            else ReportText(new Rect(r.x+17,r.y+51,r.width-34,34),GateCount(),19);
+            string tip = lastTry ? UiText("마지막 도전 · 실패하면 GAME OVER","Last attempt · Failure means GAME OVER") :
+                boss ? UiText("깎은 체력은 다음 도전에도 유지돼요.","Boss damage carries over to your next try.") :
+                sim.M.cleanReady || sim.M.endless ? RunGoal() :
+                UiText($"보스는 {sim.BossAttemptRuns}번 안에 격파하세요.",$"Defeat the boss within {sim.BossAttemptRuns} attempts.");
+            ReportText(new Rect(r.x+17,r.y+108,r.width-34,26),tip,14,lastTry ? "ff9883" : "a7c1d6");
         }
-
     }
 }
