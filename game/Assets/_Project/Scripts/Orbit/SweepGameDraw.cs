@@ -16,14 +16,60 @@ namespace SalvageRun.Orbit
         static readonly Color[] AtmoCol = { new Color(0.35f, 0.6f, 1f, 0.35f), new Color(0.8f, 0.8f, 0.85f, 0.06f), new Color(1f, 0.5f, 0.35f, 0.18f), new Color(1f, 0.8f, 0.55f, 0.2f), new Color(1f, 0.9f, 0.6f, 0.16f) , new Color(0.7f, 0.65f, 0.6f, 0.05f), new Color(0.55f, 0.9f, 0.95f, 0.3f), new Color(0.3f, 0.45f, 1f, 0.35f), new Color(0.85f, 0.8f, 0.75f, 0.05f), new Color(0.75f, 0.9f, 1f, 0.12f), new Color(1f, 0.45f, 0.8f, 0.35f), new Color(0.55f, 0.4f, 1f, 0.2f) };
         static readonly Color[] BandCol = { new Color(0.43f, 0.55f, 0.78f), new Color(0.6f, 0.6f, 0.66f), new Color(0.8f, 0.45f, 0.35f), new Color(0.8f, 0.62f, 0.42f), new Color(0.85f, 0.75f, 0.5f) , new Color(0.62f, 0.55f, 0.48f), new Color(0.5f, 0.78f, 0.82f), new Color(0.38f, 0.5f, 0.9f), new Color(0.7f, 0.66f, 0.62f), new Color(0.72f, 0.85f, 0.95f), new Color(0.9f, 0.45f, 0.7f), new Color(0.45f, 0.38f, 0.75f) };
         int shownPlanet = -1;
+        Material planetDefault, earthSurface, orbitSurface, saturnRings;
+        static readonly int EarthClock = Shader.PropertyToID("_EarthClock");
+        static readonly int OrbitClock = Shader.PropertyToID("_OrbitClock");
+        static readonly int OrbitId = Shader.PropertyToID("_OrbitId");
+
+        static Material LoadSurface(string path)
+        {
+            var shader = Resources.Load<Shader>(path);
+            return shader != null && shader.isSupported ? new Material(shader) : null;
+        }
+
+        void SelectPlanet(int index, Sprite[] frames)
+        {
+            shownPlanet = index;
+            if (planetDefault == null) planetDefault = earth.sharedMaterial;
+            if (frames != null)
+            {
+                if (index == 0)
+                {
+                    if (earthSurface == null) earthSurface = LoadSurface("vfx/EarthSurface");
+                }
+                else
+                {
+                    if (orbitSurface == null) orbitSurface = LoadSurface("vfx/OrbitSurface");
+                    if (orbitSurface != null) orbitSurface.SetFloat(OrbitId, index);
+                }
+            }
+
+            var surface = index == 0 ? earthSurface : orbitSurface;
+            earth.sharedMaterial = frames != null && surface != null ? surface : planetDefault;
+            earth.sprite = frames != null ? frames[0] : PlanetArt.Get(index);
+            if (index == 4 && frames != null && orbitSurface != null && saturnRings == null)
+            {
+                saturnRings = new Material(orbitSurface.shader);
+                saturnRings.EnableKeyword("SATURN_RING");
+            }
+            ringB.sharedMaterial = ringF.sharedMaterial = index == 4 && saturnRings != null ? saturnRings : planetDefault;
+        }
 
         void DrawWorld()
         {
             int pi = sim.S.orbit;
             var o = SweepSim.Orbits[pi];
-            if (pi != shownPlanet) { shownPlanet = pi; earth.sprite = PlanetArt.Get(pi); }
-            var pf = PlanetFrames(pi);                                                   // 🪐 픽셀랩 회전 행성 (09-24) — 없으면 코드 그림
-            if (pf != null) earth.sprite = pf[(int)(Time.time * 3f) % pf.Length];
+            var frames = PlanetFrames(pi);
+            if (pi != shownPlanet) SelectPlanet(pi,frames);
+            // Use a fixed silhouette. Move the weather and light on the original texel grid.
+            float seconds = hud != null && hud.reduceMotion ? 6f : t;
+            if (frames != null)
+            {
+                var surface = pi == 0 ? earthSurface : orbitSurface;
+                if (surface != null) surface.SetFloat(pi == 0 ? EarthClock : OrbitClock, seconds);
+                else earth.sprite = frames[(int)(Time.time * 3f) % frames.Length];
+            }
+            if (pi == 4 && saturnRings != null) saturnRings.SetFloat(OrbitClock, seconds);
             earthR = Mathf.Lerp(earthR, PlanetR[pi], 1 - Mathf.Exp(-Time.deltaTime * 2.5f));
             float d = earthR * 2 / PxPerUnit;
             earth.transform.localScale = Vector3.one * d / earth.sprite.bounds.size.x;
@@ -42,6 +88,7 @@ namespace SalvageRun.Orbit
             ringB.enabled = ringF.enabled = saturn;
             if (saturn)
             {
+                ringB.color = ringF.color = earth.color;
                 float rw = (float)o.bi * 0.95f * 2 / PxPerUnit;
                 var sc = new Vector3(rw / ringB.sprite.bounds.size.x, rw * 0.3f / ringB.sprite.bounds.size.y, 1);
                 ringB.transform.localScale = ringF.transform.localScale = sc;
@@ -136,7 +183,7 @@ namespace SalvageRun.Orbit
         }
         void GateOutline(Junk d, Vector3 pos, Vector3 sc, Quaternion rot, float a)
         {
-            int fr = Mathf.Clamp(sim.Frontier, 0, 10);
+            int fr = Mathf.Clamp(sim.BossRank, 0, 10);
             if (olK == null) { olW = Make(disc, pos, 0.1f, Color.white, 114); olK = Make(disc, pos, 0.1f, Color.black, 115); }
             if (olN != fr) { olN = fr; olK.sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olk"); olW.sprite = Resources.Load<Sprite>("gate_ol/gate_" + fr + "_olw"); }
             if (olK.sprite == null || olW.sprite == null) return;
@@ -168,6 +215,7 @@ namespace SalvageRun.Orbit
                 for (int n = 0; n < 4; n++)
                 {
                     if (p53Box[n] == null) p53Box[n] = Make(square, b.center, 1, Amber, view.sortingOrder + 2);
+                    p53Box[n].gameObject.layer = view.gameObject.layer;
                     var mark = p53Box[n]; mark.enabled = true; mark.sortingOrder = view.sortingOrder + 2;
                     mark.transform.position = b.center + new Vector3(n < 2 ? 0 : (n == 2 ? -b.extents.x : b.extents.x), n < 2 ? (n == 0 ? -b.extents.y : b.extents.y) : 0);
                     mark.transform.localScale = n < 2 ? new Vector3(b.size.x, 2f / PxPerUnit, 1) : new Vector3(2f / PxPerUnit, b.size.y, 1);   // 임시값
@@ -180,9 +228,58 @@ namespace SalvageRun.Orbit
                     mark.transform.position = b.center + new Vector3((n - 4.5f) * b.size.x / 12, b.extents.y + 0.1f); mark.transform.localScale = new Vector3(b.size.x / 16, 3f / PxPerUnit, 1);   // 임시값
                 }
         }
+        // The pool can hand the same renderer to scrap, a pickup or a boss on consecutive frames.
+        Material debrisReflection, debrisDefault;
+        static readonly int PlanetLightId = Shader.PropertyToID("_PlanetLight");
+        static readonly int RimLightId = Shader.PropertyToID("_RimLight");
+        static readonly int GlintId = Shader.PropertyToID("_Glint");
+
+        static readonly int ReliefId = Shader.PropertyToID("_Relief");
+
+        // Linear colours in orbit ID order. Focus narrows the glint, relief separates lit
+        // and shaded facets on pale or dark sprites. Earth and Mars retain their original response.
+        static readonly (Vector3 face, Vector3 rim, float focus, float relief)[] DebrisLights =
+        {
+            (new(.028f, .46f, 1f),  new(.028f, .46f, 1f), 7.3f, 0f),    // Earth
+            (new(.20f, .35f, .62f), new(.88f, .96f, 1f),  8.5f, .86f),  // Moon, silver
+            (new(1f, .238f, .027f), new(1f, .238f, .027f),7.3f, 0f),    // Mars
+            (new(1f, .215f, .07f),  new(1f, .61f, .31f),  5.1f, .28f),  // Jupiter, rust and cream
+            (new(1f, .46f, .035f),  new(1f, .90f, .40f),  9.5f, .75f),  // Saturn, rings
+            (new(.95f, .31f, .10f), new(.13f, .78f, 1f),  9.0f, .32f),  // Asteroid belt, copper and ore
+            (new(.01f, .72f, .67f), new(.13f, 1f, .58f),  5.9f, .56f),  // Uranus, aurora
+            (new(.05f, .14f, 1f),   new(.06f, .56f, 1f),  9.5f, .35f),  // Neptune, storm
+            (new(.89f, .28f, .08f), new(.54f, .74f, 1f),  7.8f, .72f),  // Kuiper, frosted rock
+            (new(.03f, .49f, .91f), new(.29f, .92f, 1f), 10.0f, .78f),  // Oort, ice
+            (new(1f, .032f, .23f),  new(1f, .45f, .04f),  5.0f, .81f),  // Heliopause, plasma
+            (new(.35f, .04f, .95f), new(.60f, .31f, 1f),  7.9f, 1f),    // Interstellar fractures
+        };
+
+        Material DebrisLight()
+        {
+            int orbit = sim.S.orbit;
+            if (orbit >= DebrisLights.Length) return null;
+            if (debrisReflection == null) debrisReflection = LoadSurface("vfx/DebrisReflection");
+            if (debrisReflection == null) return null;
+            var (face, rim, focus, relief) = DebrisLights[orbit];
+            debrisReflection.SetVector(PlanetLightId, new Vector4(face.x, face.y, face.z, PlanetR[orbit] / PxPerUnit));
+            debrisReflection.SetVector(RimLightId, new Vector4(rim.x, rim.y, rim.z, focus));
+            debrisReflection.SetFloat(ReliefId, relief);
+            debrisReflection.SetFloat(GlintId, hud != null && hud.reduceMotion ? 0f : 1f);
+            return debrisReflection;
+        }
+
+        static bool ReflectiveScrap(Junk d)
+        {
+            if (d.sig != 0 || d.fuelDrop || d.cargoCache || d.charged || d.spotHeld || d.frz > 0 || d.att == Att.Ice) return false;
+            return d.k == SweepSim.Chip || d.k == SweepSim.Sat || d.k == SweepSim.Rocket || d.k == SweepSim.Big;
+        }
+
         int usedJunkViews;
         void DrawJunk()
         {
+            var reflection = DebrisLight();
+            bool showFrost = !sim.R.over && (sim.Lv("w_frz_u") > 0 || sim.Lv("w_frz_a") > 0);
+            Material frost = null;
             float ambient = sim.SignatureActive ? 1f - .57f * (float)sim.BossFocus : 1f;
             var list = sim.R.junk;
             foreach (var mark in targetMarks) if (mark != null) mark.enabled = false;
@@ -204,6 +301,9 @@ namespace SalvageRun.Orbit
                 if (d.dead || d.BossConstruct) continue;
                 while (views.Count <= n) { views.Add(Make(junkArt[0], Vector3.zero, 0.2f, Color.white, 10)); attViews.Add(Make(disc, Vector3.zero, 0.1f, Color.white, 12)); }
                 var v = views[n]; var av = attViews[n]; n++;
+                // The same pool slot can become a gate. Keep its silhouette and telegraphs together.
+                int layer = d.sig == SweepSim.GateSig || d.charged ? 0 : sceneryLayer;
+                if (v.gameObject.layer != layer) v.gameObject.layer = av.gameObject.layer = layer;
                 if (lateOn) viewOf[d.id] = n - 1;
                 if (d.sig == SweepSim.GateSig) lateGateId = d.id;
                 double dh = lateOn ? LateHit(d) : d.hit;   // 🎯 11-10 탄이 닿을 때 번쩍 (SweepGameLate.cs)
@@ -213,7 +313,7 @@ namespace SalvageRun.Orbit
                 var pos = PxToWorld(d.x, d.y);
                 var tr = v.transform;
                 Sprite s; Color c = Color.white;
-                var px = d.sig == SweepSim.GateSig ? GatePx(sim.Frontier) : d.sp >= 0 ? SpeciesPx(d.sp) : null; if (px == null) px = JunkPx(d.k, d.id);   // 🛰 관문은 전용 그림   // 종 그림 먼저                                                // 🛰 픽셀랩 쓰레기 그림이 있으면 그걸로
+                var px = d.sig == SweepSim.GateSig ? GatePx(sim.BossRank) : d.sp >= 0 ? SpeciesPx(d.sp) : null; if (px == null) px = JunkPx(d.k, d.id);   // 🛰 관문은 전용 그림   // 종 그림 먼저                                                // 🛰 픽셀랩 쓰레기 그림이 있으면 그걸로
                 if (px != null) { s = px; if (d.k == SweepSim.Vault) c = Color.Lerp(Color.white, new Color(1f, 0.95f, 0.75f), 0.5f + 0.5f * Mathf.Sin(t * 6)); }
                 else switch (d.k)
                 {
@@ -250,7 +350,21 @@ namespace SalvageRun.Orbit
                 bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 P53JunkMark(d, v);
                 v.sortingOrder = d.cargoCache || d.fuelDrop ? 112 : behind ? 3 : order;      // 지구 뒤로 지나가는 것
-                PoseAbsorbCarrier(d,v);
+                if (debrisDefault == null) debrisDefault = v.sharedMaterial;
+                var material = reflection != null && dh <= 0 && ReflectiveScrap(d) ? reflection : debrisDefault;
+                if (showFrost && d.frz > 0 && dh <= 0 && d.sig == 0 && !d.charged && !d.fuelDrop && !d.cargoCache)
+                {
+                    if (frost == null) frost = FrozenScrapSurface();
+                    material = frost ?? material;
+                }
+                if (d.sig == SweepSim.GateSig && dh <= 0 && d.frz <= 0)
+                {
+                    if (sim.BossRank == 0 && sim.Boss.phase == 0)
+                        material = StationSurface(s, pos, tr.rotation) ?? material;
+                    else if (sim.BossRank > 0)
+                        material = OrbitHullSurface(s, pos, tr.rotation) ?? material;
+                }
+                PoseAbsorbCarrier(d, v, material);
                 if (d.sig == SweepSim.GateSig)
                 {
                     bool featured = sim.BossFocusActive || (hud != null && hud.BossArrivalActive);
@@ -361,7 +475,6 @@ namespace SalvageRun.Orbit
             var R = sim.R;
             DrawNova();
             bool show = aimOn && !R.over;
-            bool holding = R.holding && !R.over;
             claw.enabled = show; clawRing.enabled = show && sim.Weapon == 0;       // 원 = 집게 빔의 범위 (다른 무기엔 없다)
             shipView.enabled = shipFlame.enabled = false;                 // 작은 배 없앰 — 조종실 포구에서 쏜다 (09-24)
             for (int i = 0; i < mineViews.Count || i < R.mines.Count; i++)
@@ -369,13 +482,17 @@ namespace SalvageRun.Orbit
                 if (i >= mineViews.Count) mineViews.Add(Make(OrbitFxArt.Mine[0], Vector3.zero, 0.34f, Color.white, 64));
                 var mv = mineViews[i]; bool on = !R.over && i < R.mines.Count; mv.enabled = on; if (!on) continue;
                 var m = R.mines[i]; var mp = PxToWorld(m.x, m.y);
-                if (!mineFrom.ContainsKey(m)) { if (mineFrom.Count > 64) mineFrom.Clear(); mineFrom[m] = sim.WeaponOwned(4) ? MuzzleOf(4) : mp; }
-                float fly = sim.Lv("mine_fuse") > 0 ? .2f : .4f;
+                float fly = (float)sim.MineArmSeconds;
                 float travel = Mathf.Clamp01((fly - (float)m.t) / (fly * .85f));
                 if (travel < 1)
                 {
-                    var from = mineFrom[m];
+                    var from = PxToWorld(m.launchX, m.launchY);
                     mp = Vector3.Lerp(from, mp, travel) + Vector3.up * (Mathf.Sin(travel*Mathf.PI)*27*EffectPixel);
+                }
+                if (HasMineSurface())
+                {
+                    DrawMineSurface(mv, mp, m, travel);
+                    continue;
                 }
                 mv.transform.position = mp;
                 var mf = OrbitFxArt.Mine;
@@ -388,35 +505,8 @@ namespace SalvageRun.Orbit
             DrawPlanetTraits(R);
             DrawTurret(!R.over);
             clawWind.enabled = show && R.fuel > 0;
-            bool bhArt = BhDraw(holding, PxToWorld(R.hx, R.hy), (9 + R.packed.Count * 0.5f) / PxPerUnit * 2);   // 🎆 11-27 V3 블랙홀 그림 (있으면 검은 원 · 둥근 보랏빛 · 옛 도트 없이)
-            holeCore.enabled = holeGlow.enabled = holding && !bhArt; holeRing.enabled = false;         // 범위 고리 없앰 — 도트 블랙홀이 보여 준다
-            LoadAnims();
-            if (animHole != null)
-            {   // 🕳 픽셀랩 블랙홀 — 열려 있는 동안 돈다
-                if (holeAnim == null) holeAnim = Make(animHole[0], Vector3.zero, 1f, Color.white, 66);
-                holeAnim.enabled = holding && !bhArt;
-                if (holding && !bhArt)
-                {
-                    holeAnim.sprite = animHole[(int)(Time.time * 10) % animHole.Length];
-                    holeAnim.transform.position = holeCore.transform.position;
-                    holeAnim.transform.localScale = Vector3.one * holeCore.transform.lossyScale.x * disc.bounds.size.x * 2.6f / FullW(animHole[0]); holeAnim.color = new Color(1, 1, 1, 0.8f);   // 3.4 → 2.5 (정돈 3)
-                }
-            }
-            Cursor.visible = true;                                         // 마우스는 늘 보인다 — 판 중 · AUTO 여도 (사장님 09-24)
-            if (holding)
-            {
-                var hp = PxToWorld(R.hx, R.hy);
-                int n = R.packed.Count; float k = (float)n / Mathf.Max(1, sim.Cap);
-                float core = (9 + n * 0.5f) / PxPerUnit * 2;
-                var shakeOff = k > 0.8f ? (Vector3)(Random.insideUnitCircle * 0.04f) : Vector3.zero;
-                holeCore.transform.position = hp + shakeOff; holeCore.transform.localScale = Vector3.one * core / disc.bounds.size.x;
-                holeGlow.transform.position = hp + shakeOff; holeGlow.transform.localScale = Vector3.one * core * 3.2f / glow.bounds.size.x;
-                holeGlow.color = k > 0.8f ? new Color(0.9f, 0.3f, 0.25f, 0.9f) : new Color(0.42f, 0.31f, 0.78f, 0.9f);
-                if (k > 0.8f) OrbitSfx.Play("danger", 0.6f, 0.45f, 0.05f);        // 붕괴 직전 — 떼라는 신호
-                holeRing.transform.position = hp; holeRing.transform.localScale = Vector3.one * ((float)sim.PullR + 10f * Mathf.Sin(Time.time * 5f)) * 2 / PxPerUnit / ring.bounds.size.x;   // 🌀 화면 전체를 빨아들인다 — 원은 크게 (09-26 사장님 「커져도 돼」)
-                // 소용돌이 — 모인 것들이 가운데서 돈다
-                if (Random.value < 0.5f && n > 0) { float a = Random.value * 6.28f, rr = core * 0.8f; var p = Add(pixel, hp + new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * rr, 0.06f, Grey, 0, 0.3f); p.v = new Vector3(-Mathf.Sin(a), Mathf.Cos(a)) * 2f; }
-            }
+            DrawBlackHole(R);
+            Cursor.visible = true;
             if (!show) { if(reticleView!=null)reticleView.enabled=false; return; }
             var at = PxToWorld(aimPx.x, aimPx.y);
             bool area = sim.ClawR > 0, auto = sim.AutoClaw;

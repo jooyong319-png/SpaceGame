@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             for (int i=0;i<4;i++)
                 CastBox(new Rect(92+i*5,37-(4+i*3),3,4+i*3), signal*4 > i ? c : new Color(.17f,.24f,.29f));
-            Lbl(new Rect(113,20,54,22),"<size=11><color=#b5c5da>EP."+sim.M.clone+"</color></size>",center);
+            Lbl(new Rect(113,20,54,22),"<size=11><color=#b5c5da>KSL</color></size>",center);
         }
 
         void ConnectBroadcast(float t)

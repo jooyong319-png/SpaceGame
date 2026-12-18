@@ -76,7 +76,7 @@ static partial class Tests
 
     static void Circuit()
     {
-        int[] expected = { 149, 154, 155 };
+        int[] expected = { 157, 162, 163 };
         for (int ship = 0; ship < expected.Length; ship++)
         for (int branch = 0; branch < 2; branch++)
         {
@@ -111,6 +111,8 @@ static partial class Tests
                 foreach (var step in steps)
                     if (sim.BuyTile(step.stat)) Fail("갈래 또는 한도 초과 " + route);
             }
+            if (sim.Lv("o_density") != 3 || sim.JunkTarget != 320)
+                Fail($"잔해 밀집 {ship}/{branch} {sim.JunkTarget}");
             if (count != expected[ship] || sim.PreparationRuns != 5 || sim.BossAttemptRuns != 3)
                 Fail($"구매 수·출동 한도 {ship}/{branch} {count}");
             sim = new SweepSim(sim.S, sim.M, 80);
@@ -126,7 +128,8 @@ static partial class Tests
 
     static void Discovery()
     {
-        int[] zones = { 2, 3, 4, 1, 7, 8, 4, 5, 6, 3, 3, 5 };
+        int[] zones = { 2, 3, 4, 1, 7, 8, 4, 5, 6, 3, 3, 5, 5 };
+        if (zones.Length != SweepSim.SkillRoutes.Length) Fail("연구 루트 수");
         for (int z = 0; z < SweepSim.OrbitOrder.Length; z++)
         {
             var sim = AtZone(z, 3);
@@ -210,7 +213,7 @@ static partial class Tests
 
     static void UpgradeSaves()
     {
-        int[] sizes = { 130, 145, 166, 190, 194, 194, 221, 247, 272, 273, 283, 285, 286, 309, 329, 331 };
+        int[] sizes = { 130, 145, 166, 190, 194, 194, 221, 247, 272, 273, 283, 285, 286, 309, 329, 331, 339 };
         // v45 has two valid layouts, before and after the two Moon stats.
         var versions = sizes.Select((length, i) => (version: 35 + i, length)).Append((45, 285));
         foreach (var (version, length) in versions)
@@ -222,7 +225,7 @@ static partial class Tests
             SweepSaveValidation.Validate(state, meta);
             var sim = new SweepSim(state, meta, 8);
             SweepSaveValidation.Validate(sim.S, sim.M);
-            if (sim.S.version != 51 || sim.S.lv.Length != SweepSim.NodeCount || sim.Lv("c_pow") != 1 ||
+            if (sim.S.version != SweepState.CurrentVersion || sim.S.lv.Length != SweepSim.NodeCount || sim.Lv("c_pow") != 1 ||
                 sim.S.skillPaid.Length != SweepSim.NodeCount || sim.S.skillLedgerVersion != 1) Fail("저장 확장 " + version);
             if (version == 50)
             {

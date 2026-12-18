@@ -20,6 +20,10 @@ namespace SalvageRun.Orbit.Sim
                 ? ReadoutText("기뢰가 더 자주 설치됩니다. 동시에 놓을 수 있는 기뢰가 3개에서 6개로 늘어납니다.", "Place mines more often. Increase the mine limit from 3 to 6.")
                 : level == 2 ? ReadoutText("기뢰 폭발 범위가 커지고, 동시에 7개까지 설치할 수 있습니다.", "Enlarge mine explosions and hold up to 7 mines.")
                 : ReadoutText("기뢰 발동률과 피해가 한 단계 더 강화됩니다. 동시에 8개까지 설치할 수 있습니다.", "Further increase mine proc chance and damage. Hold up to 8 mines.");
+            if (id == "w_chain_u") return level == 1
+                ? ReadoutText("구체가 더 자주 나갑니다. 한 번에 잔해 하나를 더 맞히고, 0.15초 더 머뭅니다.", "Launch orbs more often. Each zap hits one more target. Orbs linger 0.15 seconds longer.")
+                : level == 2 ? ReadoutText("번개가 더 세집니다. 잔해 하나를 더 맞히고, 도착한 곳에서 0.8초 동안 공격합니다.", "Stronger zaps hit one more target. Orbs attack for 0.8 seconds on arrival.")
+                : ReadoutText("잔해 하나를 더 맞힙니다. 첫 폭발 0.35초 뒤에 같은 곳에서 또 터집니다.", "Hit one more target. A second blast follows in the same spot after 0.35 seconds.");
             if (id == "w_frz_u") return level == 1
                 ? ReadoutText("냉동이 더 자주 발동하고 넓게 퍼집니다. 잔해가 1초 더 오래 얼어 있습니다.", "Frost triggers more often over a wider area. Freeze debris for one extra second.")
                 : level == 2 ? ReadoutText("냉동 범위가 넓어지고 빙결 시간이 0.5초 늘어납니다. 언 잔해가 깨질 때 주변에 주는 피해도 강해집니다.", "Increase frost radius and freeze duration by 0.5 seconds. Shattering frozen debris also deals more nearby damage.")

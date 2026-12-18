@@ -2436,3 +2436,7 @@ B 효과 +20% (단계마다)	B effect +20% per level
 
 빔으로 공격한 위치를 0.2초 뒤 다시 공격합니다. 추가 공격은 원래 피해의 30%를 줍니다.	Attacks the same position again after 0.2 seconds, dealing 30% of the original damage.
 블랙홀이 폭발한 위치에서 0.5초 뒤 다시 폭발합니다. 두 번째 폭발은 범위가 더 작습니다.	Explodes again at the same position after 0.5 seconds. The second explosion has a smaller radius.
+케슬러 방송이 지구 궤도 청소를 생중계한다. 신입 청소부는 첫날 시동을 거는 데만 십이 분이 걸렸다.	Kessler is streaming the Earth cleanup live. It took the rookie twelve minutes to start the engine.
+마지막 잔해 수거가 끝났다. 케슬러 그룹은 기념 위성 10만 기를 발사할 예정이다. 행사 후 수거 업체도 이미 정해졌다.	The last piece of debris has been recovered. Kessler plans to launch 100,000 commemorative satellites. Cleanup is already contracted.
+금칠이 벗겨진 기념 위성 발견	Gold paint peels off souvenir satellite
+발견된 위성에는 ‘영구 보존’이라는 글자가 새겨져 있었다. 고철 매입소는 각인 비용을 인정하지 않았다.	The satellite was engraved ‘Keep forever’. The scrapyard declined to pay extra for the inscription.

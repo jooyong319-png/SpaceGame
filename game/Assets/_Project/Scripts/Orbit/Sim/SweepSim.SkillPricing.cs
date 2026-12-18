@@ -5,190 +5,258 @@ namespace SalvageRun.Orbit.Sim
 {
     public sealed partial class SweepSim
     {
-        // Per-level base prices. Planet pacing and route progression are applied below.
-        static readonly Dictionary<string, double[]> BasePrices = new Dictionary<string, double[]>
+        // Final scrap prices per level, independent of the player's wallet and earlier choices.
+        // Stagger upgrades across routes so new weapons and mature branches compete for a sortie's earnings.
+        static readonly Dictionary<string, double[]> StagePrices = new Dictionary<string, double[]>
         {
-            { "c_pow", new double[] { 25, 130, 5500 } },
+            // Common upgrades
+            { "c_pow", new double[] { 25, 130, 5_500 } },
             { "c_rad", new double[] { 55, 240 } },
-            { "c_fuel", new double[] { 42, 300, 3500 } },
-            { "e_val", new double[] { 250, 8000, 400000 } },
-            { "o_wide", new double[] { 140, 420, 5000, 7500, 11000 } },
-            { "auto_pilot", new double[] { 900000 } },
-            { "auto_speed", new double[] { 1700000 } },
-            { "auto_scan", new double[] { 3000000 } },
-            { "auto_cluster", new double[] { 11500000 } },
-            { "auto_value", new double[] { 24000000 } },
-            { "auto_boss", new double[] { 17500000 } },
-            { "auto_volley", new double[] { 28500000 } },
-            { "auto_fuel", new double[] { 12500000 } },
-            { "auto_hazard", new double[] { 95000000 } },
-            { "prep_runs", new double[] { 6000000, 70000000 } },
-            { "boss_runs", new double[] { 8000000 } },
-            { "d_n", new double[] { 6500, 18000, 180000 } },
-            { "d_spd", new double[] { 10000, 90000 } },
-            { "d_reach", new double[] { 60000 } },
-            { "d_grade", new double[] { 350000, 800000 } },
-            { "d_king", new double[] { 1800000 } },
-            { "b_n", new double[] { 35000 } },
-            { "b_pr", new double[] { 100000, 350000 } },
-            { "b_br", new double[] { 200000, 650000 } },
-            { "bh_pull", new double[] { 320000 } },
-            { "bh_ready", new double[] { 180000 } },
-            { "b_after", new double[] { 700000 } },
-            { "n_seed", new double[] { 220000 } },
-            { "n_rate", new double[] { 600000, 1500000 } },
-            { "n_feed", new double[] { 1000000 } },
-            { "n_blast", new double[] { 2200000, 3500000, 5500000 } },
-            { "nova_early", new double[] { 8000000 } },
-            { "n_twin", new double[] { 14000000 } },
-            { "w_laser", new double[] { 1800 } },
-            { "moon_laser_power", new double[] { 6000 } },
-            { "moon_laser_width", new double[] { 7500 } },
-            { "laser_cycle", new double[] { 18000 } },
-            { "w_laser_u", new double[] { 100000, 300000, 900000 } },
-            { "laser_pair", new double[] { 1800000 } },
-            { "w_laser_a", new double[] { 3500000 } },
-            { "w_rail", new double[] { 108000000 } },
-            { "w_rail_u", new double[] { 180000000, 280000000, 420000000 } },
-            { "rail_cycle", new double[] { 600000000 } },
-            { "rail_width", new double[] { 800000000 } },
-            { "rail_finish", new double[] { 1100000000 } },
-            { "w_rail_a", new double[] { 1800000000 } },
-            { "w_orb", new double[] { 540000000 } },
-            { "w_orb_u", new double[] { 800000000, 1200000000, 1800000000 } },
-            { "orb_fast", new double[] { 2600000000 } },
-            { "orb_radius", new double[] { 3800000000 } },
-            { "w_orb_b", new double[] { 5500000000 } },
-            { "w_orb_a", new double[] { 10000000000 } },
-            { "w_mine", new double[] { 2200000 } },
-            { "w_mine_u", new double[] { 4000000, 7000000, 12000000 } },
-            { "mine_fuse", new double[] { 18000000 } },
-            { "mine_stock", new double[] { 12000000 } },
-            { "w_mine_b", new double[] { 35000000 } },
-            { "w_mine_a", new double[] { 60000000 } },
-            { "w_frz", new double[] { 13200000 } },
-            { "w_frz_u", new double[] { 22000000, 36000000, 58000000 } },
-            { "frost_hold", new double[] { 90000000 } },
-            { "frost_brittle", new double[] { 140000000 } },
-            { "w_frz_a", new double[] { 240000000 } },
-            { "w_clus", new double[] { 900000000 } },
-            { "w_clus_u", new double[] { 1400000000, 2100000000, 3200000000 } },
-            { "cluster_cycle", new double[] { 4800000000 } },
-            { "cluster_radius", new double[] { 7000000000 } },
-            { "cluster_target", new double[] { 10500000000 } },
-            { "w_clus_a", new double[] { 18000000000 } },
-            { "c_spin", new double[] { 500000, 1200000 } },
-            { "c_first", new double[] { 1600000 } },
-            { "c_crit", new double[] { 2200000, 3000000, 4200000 } },
-            { "heat_hold", new double[] { 2000000 } },
-            { "f_chainload", new double[] { 7500000 } },
-            { "v_volley", new double[] { 2800000, 6000000, 12000000 } },
-            { "salvo_charge", new double[] { 18000000, 28000000 } },
-            { "salvo_opening", new double[] { 40000000 } },
-            { "salvo_duration", new double[] { 65000000 } },
-            { "g_echo", new double[] { 35000 } },
-            { "g_pierce", new double[] { 65000 } },
-            { "g_curtain", new double[] { 140000 } },
-            { "fm_c", new double[] { 35000, 90000 } },
-            { "fm_speed", new double[] { 250000 } },
-            { "fm_lock", new double[] { 450000 } },
-            { "fm_x", new double[] { 1500000 } },
-            { "path_drone_focus", new double[] { 35000 } },
-            { "path_drone_focus_up", new double[] { 70000 } },
-            { "path_drone_spread", new double[] { 35000 } },
-            { "path_drone_spread_up", new double[] { 70000 } },
-            { "path_laser_focus", new double[] { 22000 } },
-            { "path_laser_focus_up", new double[] { 65000 } },
-            { "path_laser_sweep", new double[] { 22000 } },
-            { "path_laser_sweep_up", new double[] { 65000 } },
-            { "path_mine_stick", new double[] { 6000000 } },
-            { "path_mine_stick_up", new double[] { 10000000 } },
-            { "path_mine_chain", new double[] { 6000000 } },
-            { "path_mine_chain_up", new double[] { 10000000 } },
-            { "path_frost_hold", new double[] { 30000000 } },
-            { "path_frost_hold_up", new double[] { 55000000 } },
-            { "path_frost_spread", new double[] { 30000000 } },
-            { "path_frost_spread_up", new double[] { 55000000 } },
-            { "path_salvo_focus", new double[] { 9000000 } },
-            { "path_salvo_focus_up", new double[] { 16000000 } },
-            { "path_salvo_spread", new double[] { 9000000 } },
-            { "path_salvo_spread_up", new double[] { 16000000 } },
+            { "c_fuel", new double[] { 42, 300, 3_500 } },
+            { "o_wide", new double[] {
+                140, 420, 5_000, 7_500, 11_000,
+                170_000, 330_000, 680_000, 1_300_000,
+                52_000_000, 125_000_000, 280_000_000, 550_000_000, 1_050_000_000,
+                3_450_000_000, 6_650_000_000, 11_000_000_000, 15_200_000_000, 21_000_000_000, 29_200_000_000 } },
+            { "e_val", new double[] { 250, 8_000, 400_000 } },
+            { "fm_a", new double[] { 7_700, 13_860, 24_950 } },
+            { "auto_pilot", new double[] { 900_000 } },
+            { "prep_runs", new double[] { 13_000_000, 160_000_000 } },
+            { "boss_runs", new double[] { 24_000_000 } },
+            { "auto_speed", new double[] { 1_700_000 } },
+            { "auto_scan", new double[] { 6_500_000 } },
+            { "auto_cluster", new double[] { 44_000_000 } },
+            { "auto_value", new double[] { 540_000_000 } },
+            { "auto_boss", new double[] { 115_000_000 } },
+            { "auto_volley", new double[] { 205_000_000 } },
+            { "auto_fuel", new double[] { 68_000_000 } },
+            { "auto_hazard", new double[] { 1_580_000_000 } },
+            { "o_density", new double[] { 1_200_000, 140_000_000, 1_800_000_000 } },
+
+            // Drones
+            { "d_n", new double[] { 6_500, 75_000, 144_000_000 } },
+            { "d_spd", new double[] { 19_200, 12_000_000 } },
+            { "d_reach", new double[] { 1_400_000 } },
+            { "d_grade", new double[] { 375_000_000, 1_300_000_000 } },
+            { "d_king", new double[] { 4_600_000_000 } },
+            { "path_drone_focus", new double[] { 75_000 } },
+            { "path_drone_focus_up", new double[] { 43_000_000 } },
+            { "path_drone_spread", new double[] { 75_000 } },
+            { "path_drone_spread_up", new double[] { 43_000_000 } },
+
+            // Black holes
+            { "b_n", new double[] { 35_000 } },
+            { "b_pr", new double[] { 96_000, 55_000_000 } },
+            { "b_br", new double[] { 1_400_000, 455_000_000 } },
+            { "b_after", new double[] { 7_000_000_000 } },
+            { "bh_pull", new double[] { 1_430_000_000 } },
+            { "bh_ready", new double[] { 3_600_000_000 } },
+
+            // Supernova
+            { "n_seed", new double[] { 460_000 } },
+            { "n_rate", new double[] { 3_500_000, 210_000_000 } },
+            { "n_feed", new double[] { 32_000_000 } },
+            { "n_blast", new double[] { 940_000_000, 3_250_000_000, 6_600_000_000 } },
+            { "n_twin", new double[] { 15_000_000_000 } },
+            { "nova_early", new double[] { 11_050_000_000 } },
+
+            // Laser
+            { "w_laser", new double[] { 1_800 } },
+            { "w_laser_u", new double[] { 840_000, 24_000_000, 145_000_000 } },
+            { "w_laser_a", new double[] { 2_450_000_000 } },
+            { "moon_laser_power", new double[] { 5_600 } },
+            { "moon_laser_width", new double[] { 15_000 } },
+            { "laser_cycle", new double[] { 96_000 } },
+            { "laser_pair", new double[] { 455_000_000 } },
+            { "path_laser_focus", new double[] { 15_000 } },
+            { "path_laser_focus_up", new double[] { 1_600_000 } },
+            { "path_laser_sweep", new double[] { 15_000 } },
+            { "path_laser_sweep_up", new double[] { 1_600_000 } },
+
+            // Railgun
+            { "w_rail", new double[] { 150_000_000 } },
+            { "w_rail_u", new double[] { 790_000_000, 3_100_000_000, 7_600_000_000 } },
+            { "w_rail_a", new double[] { 17_000_000_000 } },
+            { "rail_cycle", new double[] { 11_300_000_000 } },
+            { "rail_width", new double[] { 12_950_000_000 } },
+            { "rail_finish", new double[] { 14_500_000_000 } },
+
+            // Orbital fire
+            { "w_orb", new double[] { 860_000_000 } },
+            { "w_orb_u", new double[] { 3_450_000_000, 7_950_000_000, 11_250_000_000 } },
+            { "w_orb_a", new double[] { 23_400_000_000 } },
+            { "w_orb_b", new double[] { 19_000_000_000 } },
+            { "orb_fast", new double[] { 13_750_000_000 } },
+            { "orb_radius", new double[] { 15_800_000_000 } },
+
+            // Mines
+            { "w_mine", new double[] { 550_000 } },
+            { "w_mine_u", new double[] { 3_600_000, 35_000_000, 680_000_000 } },
+            { "w_mine_a", new double[] { 12_600_000_000 } },
+            { "w_mine_b", new double[] { 8_650_000_000 } },
+            { "mine_fuse", new double[] { 1_050_000_000 } },
+            { "mine_stock", new double[] { 3_850_000_000 } },
+            { "path_mine_stick", new double[] { 14_000_000 } },
+            { "path_mine_stick_up", new double[] { 1_180_000_000 } },
+            { "path_mine_chain", new double[] { 54_000_000 } },
+            { "path_mine_chain_up", new double[] { 2_450_000_000 } },
+
+            // Frost
+            { "w_frz", new double[] { 3_200_000 } },
+            { "w_frz_u", new double[] { 25_000_000, 480_000_000, 2_850_000_000 } },
+            { "w_frz_a", new double[] { 10_900_000_000 } },
+            { "frost_hold", new double[] { 3_600_000_000 } },
+            { "frost_brittle", new double[] { 7_300_000_000 } },
+            { "path_frost_hold", new double[] { 165_000_000 } },
+            { "path_frost_hold_up", new double[] { 1_950_000_000 } },
+            { "path_frost_spread", new double[] { 550_000_000 } },
+            { "path_frost_spread_up", new double[] { 3_850_000_000 } },
+
+            // Cluster shells
+            { "w_clus", new double[] { 39_000_000 } },
+            { "w_clus_u", new double[] { 570_000_000, 2_170_000_000, 6_050_000_000 } },
+            { "w_clus_a", new double[] { 18_000_000_000 } },
+            { "cluster_cycle", new double[] { 10_540_000_000 } },
+            { "cluster_radius", new double[] { 12_890_000_000 } },
+            { "cluster_target", new double[] { 15_600_000_000 } },
+
+            // Primary fire
+            { "c_crit", new double[] { 23_000_000, 290_000_000, 1_720_000_000 } },
+            { "c_spin", new double[] { 1_200_000, 6_400_000 } },
+            { "c_first", new double[] { 1_800_000 } },
+            { "f_chainload", new double[] { 7_950_000_000 } },
+            { "heat_hold", new double[] { 2_950_000_000 } },
+
+            // Ship-specific weapons
+            { "fh_a", new double[] { 7_700, 13_860, 24_950 } },
+            { "fh_b", new double[] { 12_600, 22_680, 40_830 } },
+            { "fh_c", new double[] { 100_800, 181_440 } },
+            { "fh_x", new double[] { 588_000 } },
+            { "fm_c", new double[] { 56_000, 144_000 } },
+            { "fm_x", new double[] { 2_400_000 } },
+            { "g_echo", new double[] { 35_000 } },
+            { "g_pierce", new double[] { 65_000 } },
+            { "g_curtain", new double[] { 224_000 } },
+            { "fm_speed", new double[] { 400_000 } },
+            { "fm_lock", new double[] { 720_000 } },
+
+            // Volley
+            { "v_volley", new double[] { 4_800_000, 74_000_000, 720_000_000 } },
+            { "salvo_charge", new double[] { 1_650_000_000, 5_650_000_000 } },
+            { "salvo_opening", new double[] { 10_300_000_000 } },
+            { "salvo_duration", new double[] { 11_600_000_000 } },
+            { "path_salvo_focus", new double[] { 410_000_000 } },
+            { "path_salvo_focus_up", new double[] { 4_050_000_000 } },
+            { "path_salvo_spread", new double[] { 640_000_000 } },
+            { "path_salvo_spread_up", new double[] { 5_950_000_000 } },
+
+            // Tesla
+            { "w_chain", new double[] { 2_400_000 } },
+            { "w_chain_u", new double[] { 18_000_000, 360_000_000, 1_800_000_000 } },
+            { "w_chain_a", new double[] { 4_100_000_000 } },
         };
+
+        // Freeze the refund basis for saves without a purchase ledger. Only called on migration.
+        double UnrecordedPayment(int stat, int owned)
+        {
+            double[] prices = Nodes[stat].id switch
+            {
+                "c_pow" => new double[] { 25, 130, 5_500 },
+                "c_rad" => new double[] { 55, 240 },
+                "c_fuel" => new double[] { 42, 300, 3_500 },
+                "c_crit" or "w_chain_u" or "w_frz_u" => new double[] { 4_800_000, 25_000_000, 240_000_000 },
+                "d_n" => new double[] { 6_500, 75_000, 32_000_000 },
+                "d_spd" => new double[] { 19_200, 3_750_000 },
+                "d_reach" => new double[] { 560_000 },
+                "d_grade" => new double[] { 25_000_000, 240_000_000 },
+                "b_n" or "g_echo" => new double[] { 35_000 },
+                "b_pr" => new double[] { 96_000, 4_800_000 },
+                "b_br" => new double[] { 437_500, 25_000_000 },
+                "o_wide" => new double[] {
+                    140, 420, 5_000, 7_500, 11_000,
+                    84_000, 126_000, 189_000, 283_500, 28_000_000,
+                    42_000_000, 63_000_000, 94_500_000, 141_750_000, 1_960_000_000,
+                    2_940_000_000, 4_410_000_000, 6_615_000_000, 9_922_500_000, 14_883_750_000 },
+                "e_val" => new double[] { 250, 8_000, 400_000 },
+                "w_laser" => new double[] { 1_800 },
+                "w_laser_u" => new double[] { 437_500, 4_800_000, 6_480_000 },
+                "w_laser_a" or "bh_ready" or "mine_fuse" or "heat_hold" or
+                "path_mine_stick_up" or "path_mine_chain_up" => new double[] { 187_500_000 },
+                "w_chain" or "fm_x" => new double[] { 2_400_000 },
+                "w_chain_a" or "d_king" or "w_mine_b" or "frost_hold" or
+                "path_frost_hold_up" or "path_frost_spread_up" or "path_salvo_focus_up" or "path_salvo_spread_up" => new double[] { 812_500_000 },
+                "w_mine" => new double[] { 315_000 },
+                "w_mine_u" => new double[] { 560_000, 3_750_000, 32_000_000 },
+                "w_mine_a" or "nova_early" or "frost_brittle" or "salvo_opening" => new double[] { 2_240_000_000 },
+                "w_frz" => new double[] { 2_700_000 },
+                "w_frz_a" or "cluster_cycle" or "salvo_duration" => new double[] { 1_750_000_000 },
+                "w_clus" => new double[] { 18_000_000 },
+                "w_clus_u" => new double[] { 32_000_000, 187_500_000, 1_040_000_000 },
+                "w_clus_a" or "rail_width" => new double[] { 9_600_000_000 },
+                "w_rail" => new double[] { 135_000_000 },
+                "w_rail_u" => new double[] { 240_000_000, 812_500_000, 2_240_000_000 },
+                "w_rail_a" or "orb_radius" => new double[] { 15_360_000_000 },
+                "v_volley" => new double[] { 2_700_000, 4_800_000, 25_000_000 },
+                "fh_a" or "fm_a" => new double[] { 7_700, 13_860, 24_950 },
+                "fh_b" => new double[] { 12_600, 22_680, 40_830 },
+                "fh_c" => new double[] { 100_800, 181_440 },
+                "fh_x" => new double[] { 588_000 },
+                "fm_c" => new double[] { 56_000, 144_000 },
+                "w_orb" => new double[] { 585_000_000 },
+                "w_orb_u" => new double[] { 1_040_000_000, 1_750_000_000, 4_800_000_000 },
+                "w_orb_a" => new double[] { 24_576_000_010 },
+                "c_spin" => new double[] { 800_000, 1_080_000 },
+                "n_seed" => new double[] { 352_000 },
+                "n_rate" => new double[] { 560_000, 32_000_000 },
+                "n_feed" or "path_drone_focus_up" or "path_drone_spread_up" or "path_mine_stick" or
+                "path_mine_chain" => new double[] { 3_750_000 },
+                "n_blast" => new double[] { 187_500_000, 1_040_000_000, 1_404_000_000 },
+                "n_twin" or "rail_cycle" or "cluster_target" => new double[] { 3_750_000_000 },
+                "c_first" or "path_laser_focus_up" or "path_laser_sweep_up" => new double[] { 437_500 },
+                "b_after" or "f_chainload" or "mine_stock" => new double[] { 1_040_000_000 },
+                "g_pierce" => new double[] { 65_000 },
+                "g_curtain" => new double[] { 224_000 },
+                "w_orb_b" => new double[] { 12_000_000_000 },
+                "moon_laser_power" => new double[] { 5_600 },
+                "moon_laser_width" or "path_laser_focus" or "path_laser_sweep" => new double[] { 15_000 },
+                "auto_pilot" => new double[] { 900_000 },
+                "bh_pull" => new double[] { 240_000_000 },
+                "laser_cycle" => new double[] { 96_000 },
+                "laser_pair" => new double[] { 32_000_000 },
+                "rail_finish" or "orb_fast" => new double[] { 7_500_000_000 },
+                "cluster_radius" => new double[] { 4_800_000_000 },
+                "fm_speed" => new double[] { 400_000 },
+                "fm_lock" => new double[] { 720_000 },
+                "salvo_charge" => new double[] { 240_000_000, 812_500_000 },
+                "path_drone_focus" or "path_drone_spread" => new double[] { 75_000 },
+                "path_frost_hold" or "path_frost_spread" or "path_salvo_focus" or "path_salvo_spread" => new double[] { 25_000_000 },
+                "prep_runs" => new double[] { 6_000_000, 70_000_000 },
+                "boss_runs" => new double[] { 8_000_000 },
+                "auto_speed" => new double[] { 1_700_000 },
+                "auto_scan" => new double[] { 3_000_000 },
+                "auto_cluster" => new double[] { 11_500_000 },
+                "auto_value" => new double[] { 24_000_000 },
+                "auto_boss" => new double[] { 17_500_000 },
+                "auto_volley" => new double[] { 28_500_000 },
+                "auto_fuel" => new double[] { 12_500_000 },
+                "auto_hazard" => new double[] { 95_000_000 },
+                "o_density" => new double[] { 1_200_000, 140_000_000, 1_800_000_000 },
+                _ => null
+            };
+            double total = 0;
+            for (int level = 0; level < owned; level++)
+                total += prices != null && level < prices.Length ? prices[level] : CostAt(stat, level);
+            return total;
+        }
 
         // Typical earnings from a normal run, calibrated against review-loop fixtures.
         public static readonly double[] ReviewedRunIncome = { 150, 3500, 12000, 60000, 350000, 3000000, 20000000, 150000000, 650000000, 1400000000, 3000000000, 6000000000 };
 
         double CostAt(int stat, int level)
         {
-            double price = SkillPrice(stat, level);
-            return price >= 0 ? price : LegacyPrice(stat, level);
-        }
-
-        static double SkillPrice(int stat, int level)
-        {
-            string id = Nodes[stat].id;
-            double price = BaseSkillPrice(stat, level);
-            if (price < 0 || id == "b_n" || Array.IndexOf(CommonSkills, id) >= 0) return price;
-
-            if (Zone[stat] >= 3) price = Math.Ceiling(price * 1.6 / 10) * 10;
-            int route = RouteIndex[stat];
-            if (route >= 0 && route != 10)
-            {
-                int slot = RouteBranchSlot(stat);
-                int step = RoutePriceStep(route, id, level);
-                if (step > 0 || slot >= 0)
-                {
-                    int offset = slot >= 0 ? 1 + 2 * (slot % 2) : (int)Math.Floor(step * .8);
-                    int target = ResearchZones[route] + offset;
-                    int last = ReviewedRunIncome.Length - 1;
-                    double income = ReviewedRunIncome[Math.Min(last, target)] * Math.Pow(1.6, Math.Max(0, target - last));
-                    price = income * (slot >= 0 || step % 2 == 0 ? 1.25 : 1.6);
-                }
-                else if ((route >= 4 && route <= 8) || route == 11)
-                    price = ReviewedRunIncome[ResearchZones[route]] * .9;
-                if (level > 0) price = Math.Max(price, SkillPrice(stat, level - 1) * 1.35);
-            }
-            return Math.Ceiling(Math.Round(price / 10, 6)) * 10;
-        }
-
-        static int RoutePriceStep(int route, string id, int level)
-        {
-            if (route < InterleavedRoutes.Length)
-            {
-                var steps = InterleavedRoutes[route];
-                for (int i = 0; i < steps.Length; i++)
-                    if (steps[i].id == id && steps[i].stage == level + 1) return i;
-                return 0;
-            }
-
-            int index = 0;
-            foreach (string key in SkillRoutes[route])
-            {
-                int stat = NodeIx[key];
-                if (RouteBranchSlot(stat) >= 0) continue;
-                if (key == id) return index + level;
-                index += Tiles(stat);
-            }
-            return 0;
-        }
-
-        static double BaseSkillPrice(int stat, int level)
-        {
-            string id = Nodes[stat].id;
-            if (BasePrices.TryGetValue(id, out var prices) && (id != "o_wide" || level < prices.Length))
+            if (StagePrices.TryGetValue(Nodes[stat].id, out var prices))
                 return prices[Math.Min(level, prices.Length - 1)];
-            if (Retired(stat) || id.StartsWith("p_", StringComparison.Ordinal)) return -1;
-
-            int zone = id == "o_wide" ? WideZoneForLevel(level + 1) : Zone[stat];
-            double income = ReviewedRunIncome[Math.Max(0, Math.Min(ReviewedRunIncome.Length - 1, zone))];
-            if (id == "o_wide")
-            {
-                int local = 0;
-                for (int prev = level - 1; prev >= 0 && WideZoneForLevel(prev + 1) == zone; prev--) local++;
-                return Math.Ceiling(income * 1.4 * Math.Pow(1.5, local) / 10) * 10;
-            }
-            double role = id == PlanetBigOne[zone] ? .6 : id.EndsWith("_a", StringComparison.Ordinal) || id == "n_twin" ? 2.2 : 1.05;
-            return Math.Ceiling(Math.Round(income * role * Math.Pow(1.8, level) / 10, 3)) * 10;
+            return LegacyPrice(stat, level);
         }
 
         public double Cost(int i) => CostAt(i, S.lv[i]);

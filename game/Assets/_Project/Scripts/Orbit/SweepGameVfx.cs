@@ -70,7 +70,18 @@ namespace SalvageRun.Orbit
             return s;
         }
 
-        class VfxRun { public SpriteRenderer sr; public VfxSheet s; public float t; public int prio; public float fadeTail; public Color baseTint; }   // t 가 음수면 아직 기다림 (작살이 닿는 시각까지)
+        class VfxRun
+        {
+            public SpriteRenderer sr;
+            public VfxSheet s;
+            public int prio;
+            public float t, fadeTail;
+            public Color baseTint;
+            public SweepRun frostOwner;
+            public Material previousMaterial;
+            public Vector4 frostFrame;
+            public bool frostAwake;
+        }   // t 가 음수면 아직 기다림 (작살이 닿는 시각까지)
         const int VfxCap = 40, VfxPerFrame = 12;
         readonly List<VfxRun> vfxLive = new List<VfxRun>();
         readonly Stack<VfxRun> vfxPool = new Stack<VfxRun>();
@@ -79,7 +90,7 @@ namespace SalvageRun.Orbit
         public static int VfxPeak;                                                  // 에디터 시험용 — 가장 많이 동시에 돈 수
 
         /// <summary>한 번 재생 — size = 칸 한 장의 월드 폭. 1 = 재생 · 0 = 상한에 막힘 · -1 = 그림 없음(옛 효과로). prio 가 높으면 상한일 때 낮은 것을 밀어낸다</summary>
-        int PlayVfx(VfxSheet s, Vector3 at, float size, int order, float rotDeg = 0, int prio = 0, Color? tint = null, bool flip = false, float delay = 0)
+        int PlayVfx(VfxSheet s, Vector3 at, float size, int order, float rotDeg = 0, int prio = 0, Color? tint = null, bool flip = false, float delay = 0, int layer = 0)
         {
             if (s == null) return -1;
             if (prio <= 0 && vfxStarts >= VfxPerFrame) return 0;
@@ -88,7 +99,7 @@ namespace SalvageRun.Orbit
             {
                 int vi = 0; for (int i = 1; i < vfxLive.Count; i++) if (vfxLive[i].prio < vfxLive[vi].prio) vi = i;   // 가장 낮은 것 중 가장 오래된 것
                 if (!(vfxLive[vi].prio < prio || prio > 0 && vfxLive[vi].prio <= prio)) return 0;
-                run = vfxLive[vi]; vfxLive.RemoveAt(vi);
+                run = vfxLive[vi]; UnbindFrost(run); vfxLive.RemoveAt(vi);
             }
             vfxStarts++;
             if (run == null) run = vfxPool.Count > 0 ? vfxPool.Pop() : new VfxRun();
@@ -99,6 +110,8 @@ namespace SalvageRun.Orbit
                 go.transform.SetParent(transform);
                 run.sr = sr = go.AddComponent<SpriteRenderer>();
             }
+            // Pooled spawn sprites can be reused for foreground blasts on the next frame.
+            if (sr.gameObject.layer != layer) sr.gameObject.layer = layer;
             sr.enabled = delay <= 0;
             sr.sprite = s.f[0]; sr.color = tint ?? Color.white; sr.sortingOrder = order; sr.flipX = flip;
             sr.transform.position = at; sr.transform.rotation = Quaternion.Euler(0, 0, rotDeg);
@@ -132,8 +145,16 @@ namespace SalvageRun.Orbit
                 var v = vfxLive[i]; v.t += dt;
                 if (v.t < 0) { if (v.sr != null) v.sr.enabled = false; continue; }   // 닿기 전 — 숨김
                 int fi = (int)(v.t * v.s.fps); if (v.sr != null && !v.sr.enabled) v.sr.enabled = true;
-                if (fi >= v.s.f.Length || v.sr == null) { if (v.sr != null) { v.sr.enabled = false; vfxPool.Push(v); } vfxLive.RemoveAt(i); continue; }
-                v.sr.sprite = v.s.f[fi];
+                bool endFrost = v.frostOwner != null && (v.frostOwner != sim.R || v.frostOwner.over);
+                if (fi >= v.s.f.Length || v.sr == null || endFrost)
+                {
+                    UnbindFrost(v);
+                    if (v.sr != null) { v.sr.enabled = false; vfxPool.Push(v); }
+                    vfxLive.RemoveAt(i);
+                    continue;
+                }
+                if (v.frostOwner != null) ShadeFrost(v);
+                else v.sr.sprite = v.s.f[fi];
                 if (v.fadeTail > 0) {
                     var c = v.baseTint;
                     c.a *= Mathf.Clamp01((v.s.f.Length / v.s.fps - v.t) / v.fadeTail);

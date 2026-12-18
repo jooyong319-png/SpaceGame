@@ -80,15 +80,15 @@ namespace SalvageRun.Orbit.Sim {
    return shared[(turn/2)%shared.Length];
   }
   static readonly double[] BossRecoveryByZone={7.0,6.9,6.8,6.7,6.5,6.4,6.1,6.0,5.9,5.7,5.4,5.1};
-  public double BossRecoverySeconds => BossRecoveryByZone[Math.Min(11,Frontier)];
-  public int BossRelayCount => Frontier==2?2:3;
-  public int BossAbsorbCount => Frontier==3?4:6;
-  public int BossChargeDamageRequired => Math.Max(4, (int)Math.Ceiling(GateMax * (.065 + .002 * Frontier)));
+  public double BossRecoverySeconds => BossRecoveryByZone[Math.Min(11,BossRank)];
+  public int BossRelayCount => BossRank==2?2:3;
+  public int BossAbsorbCount => BossRank==3?4:6;
+  public int BossChargeDamageRequired => Math.Max(4, (int)Math.Ceiling(GateMax * (.065 + .002 * BossRank)));
   // Accurate sustained fire can interrupt even with a starter weapon. Only actual hits damage HP.
   public const double BossFocusFireSeconds = 4.0;
   public double ChargeProgress => Boss.chargeDamage<=0 ? 0 :
    Math.Min(1,Math.Max(Boss.chargeDamage/Math.Max(1,Boss.chargeRequired),Boss.chargeFocus/BossFocusFireSeconds));
-  public int BossReplicaHp => Frontier<6?3:4;
+  public int BossReplicaHp => BossRank<6?3:4;
   public string BossInstruction {
    get { if(SignatureActive)return SignatureHint; switch(Boss.kind) {
     case BossPatternKind.Replica:return Loc.T("복제 · 지직거리는 복제체를 부수면 추가 공격 저지");
@@ -245,7 +245,7 @@ namespace SalvageRun.Orbit.Sim {
     Boss.cooldown -= dt;
     if (Boss.cooldown <= 0)
     {
-     BeginBossPattern(BossPatternAt(Frontier, Boss.encounterTurn));
+     BeginBossPattern(BossPatternAt(BossRank, Boss.encounterTurn));
      if (Boss.phase > 0) Boss.encounterTurn++;
     }
     return;

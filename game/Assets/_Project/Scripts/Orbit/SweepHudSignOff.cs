@@ -1,4 +1,5 @@
 using UnityEngine;
+using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
@@ -30,39 +31,29 @@ namespace SalvageRun.Orbit
             Line(0,first,a,open); Line(1,second,b,row2); Line(2,Viewer.Night,last,row3);
         }
 
-        void LostSignal(float t)
+        void CommercialBreak(float t)
         {
-            CastFill(AirDark);
+            // The control room cuts to an ordinary sponsor slot.
             float cx = Mathf.Round(vw/2);
-            AirBadge(0);
-            float cut = Mathf.SmoothStep(0,1,(t-1.52f)/.35f);
-            float call = Mathf.SmoothStep(0,1,(t-2.2f)/.35f);
-            for (int i=0;i<2;i++)
+            CastFill(new Color(.033f,.19f,.25f));
+            for (int i=0; i<19; i++)
             {
-                float x = cx + (i==0 ? -121 : 121);
-                bool next = i==1;
-                float lit = next ? call : 1-cut;
-                var r = new Rect(x-63,91,126,252);
-                var glass = ClonePod(r);
-                CloneBodyArt(BodyIn(glass),1,new Color(.67f,.79f,.87f),false);
-                PodFront(glass,.84f,!next && cut>.5f,i);
-                CastBox(r,new Color(.012f,.021f,.038f,.83f*(1-lit)));
-                CastBox(new Rect(x-22,351,44,3),Color.Lerp(new Color(.14f,.19f,.23f),next?CloneTeal:SweepGame.Red,lit));
-                ReportText(new Rect(x-108,362,216,32),"#"+(castClone+i),21,next ? "91f3d6" : "ff9181",center);
-                ReportText(new Rect(x-114,397,228,27),next ? call>.1f ? UiText("다음 출연자 호출","Next sweeper called") :
-                    UiText("대기","Standby") : UiText("송출 중단","Signal lost"),15,next ? "bbddd7" : "e4908a",center);
+                int x = (int)(i*197 + (reduceMotion ? 0 : t*30)) % (int)vw;
+                int y = (i * 109) % 570;
+                CastBox(new Rect(x,y,22,4),new Color(.45f,.91f,.93f,.21f));
+                CastBox(new Rect(x+9,y-9,4,22),new Color(.45f,.91f,.93f,.21f));
             }
-            float change = Mathf.Clamp01((t-1.55f)/.9f);
-            for (int i=0;i<15;i++)
-                CastBox(new Rect(cx-74+i*10,211,6,3),i < change*15 ? CloneTeal : new Color(.13f,.22f,.3f));
-            if (ChatMode == ChatFull)
-                TransmissionChat(cx-161,550,t-.13f,UiText("끊기기 직전의 채팅","Last messages"),
-                    Viewer.Night,UiText("또야?","Again?"),Viewer.Saturn,UiText("다음 사람 온다","Next one's coming."),2.13f,null,322);
-            else ReportText(new Rect(cx-390,469,780,36),UiText("곧 다음 청소부의 방송이 시작됩니다.","The next sweeper will be on air shortly."),20,"f6d487",center);
-            FadeBroadcast(Mathf.Max(1-Mathf.SmoothStep(0,1,t/.28f),Mathf.SmoothStep(0,1,(t-4)/.35f)));
+            ReportText(new Rect(26,21,194,24),UiText("KSL    /    광고","KSL    /    AD"),15,"a4dee7");
+            var tooth = new[]{"01111100111110","11111111111111","11111111111111","11111111111111","11111111111111","01111111111110","01111111111110","01111100111110","00111000011100","00111000011100","00110000001100"};
+            for (int i=0;i<tooth.Length;i++)
+                for (int j=0;j<14;j++)
+                    if (tooth[i][j]=='1') CastBox(new Rect(cx-70+j*10,125+i*10,10,10),i>=8 ? CloneTeal : Color.white);
+            ReportText(new Rect(cx-360,277,720,70),UiText("오늘도 깨끗하게!", "A sparkling clean day!"),44,"ffffff",center);
+            ReportText(new Rect(cx-350,360,700,40),UiText("케슬러 치약   2 + 1", "KESSLER TOOTHPASTE   2 + 1"),23,"9ffadb",center);
+            ReportText(new Rect(cx-350,470,700,36),UiText("잠시 후 방송이 계속됩니다", "The show will resume shortly"),15,"c0dae5",center);
+            FadeBroadcast(1-Mathf.SmoothStep(0,1,t/.16f));
         }
 
-        // Winning is already settled. The explicit action only turns off the transmitter.
         void ConfirmSignOff()
         {
             if (endStage != 9 || !sim.M.won || !sim.M.awaitingSignOff) return;
@@ -94,11 +85,19 @@ namespace SalvageRun.Orbit
             finally { GUI.EndGroup(); }
             Brackets(window,CloneTeal,14,2);
             ReportText(new Rect(cx-436,347,872,43),UiText("궤도 청소율 100%","All orbits clear"),28,"ffda88",center);
-            ReportText(new Rect(cx-355,396,710,31),UiText("다음 청소부를 깨우기 전에 송출을 종료하자.",
-                "End the broadcast before the next sweeper wakes up."),17,"d7e6ee",center);
-            TransmissionChat(ox+10,570,t-.12f,UiText("시청자 채팅","Live chat"),
-                Viewer.Saturn,UiText("나 끝까지 봤어","I stayed to the end."),Viewer.Orbit,UiText("이제 집에 가자","Let's go home."),1.4f,
-                UiText("녹화는 내가 갖고 있을게","I'll keep the tape."));
+            // The mic is still open. Give Seo a beat to answer the greeting this time.
+            var reply = DockLines.Text("A26");
+            int pause = reply.IndexOf('\n');
+            var speech = t < 2.28f ? DockLines.Text("E03") :
+                t < 3.52f && pause >= 0 ? reply.Substring(0,pause) : reply.Replace('\n',' ');
+            var voice = t < 2.28f ? Loc.T("청소부") : UiText("서 PD","Producer Seo");
+            ReportText(new Rect(cx-344,392,688,35),"<color=#90e9d6>"+voice+"</color>    "+speech,18,"e0eaf3",center);
+            if (t > 3.52f) FilmSound(2,"talk",.22f,.97f);
+            else if (t > 2.28f) FilmSound(1,"talk",.29f,1.02f);
+            bool family = DockStory.Seen(sim.M,"J03") || DockStory.Seen(sim.M,"A12");
+            TransmissionChat(ox+8,570,t-.12f,UiText("시청자 채팅","Live chat"),
+                family ? Viewer.Dad : Viewer.Saturn,family ? DockLines.Text("E01") : UiText("토성까지만 본다고 했는데 ㅋㅋ","I said I’d stop at Saturn…"),
+                Viewer.Night,DockLines.Text("E02"),1.5f,null,327);
             bool armed = t >= .65f;
             bool press = ConsoleButton(UiText("방송 종료","End show"),armed);
             ReportText(new Rect(cx-184,555,368,26),UiText("버튼을 직접 눌러 송출을 종료합니다.","Click to go off air."),13,"95b5c4",center);

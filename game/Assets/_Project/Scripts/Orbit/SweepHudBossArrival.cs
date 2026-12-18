@@ -167,7 +167,7 @@ namespace SalvageRun.Orbit
                 CastBox(new Rect(255, nameY, 4, 52), new Color(1,.31f,.21f,acquired));
                 CastBox(new Rect(701, nameY, 4, 52), new Color(1,.31f,.21f,acquired));
                 GUI.color = new Color(1,1,1,acquired);
-                Lbl(new Rect(269, nameY, 422, 52), Fit("<color=#fff0ce>" + sim.GateName + "</color>", 28, 416, center, 16), center);
+                Lbl(new Rect(269, nameY, 422, 52), Fit("<color=#fff0ce>" + BossTitle + "</color>", 28, 416, center, 16), center);
             }
             int left = sim.S.gateRuns;
             string attempts = left == 1 ? UiText("마지막 도전", "LAST ATTEMPT") : UiText($"남은 도전 {left}회", $"{left} ATTEMPTS LEFT");

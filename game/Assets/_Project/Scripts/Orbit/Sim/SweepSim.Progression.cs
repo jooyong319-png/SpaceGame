@@ -23,6 +23,10 @@ namespace SalvageRun.Orbit.Sim
             foreach (var n in Nodes)
                 if (!keep.Contains(n.id) && !n.id.StartsWith("p_") && !n.id.StartsWith("fm_") && !n.id.StartsWith("fh_")) RetiredIds.Add(n.id);
             RetiredIds.Remove("e_val"); RetiredIds.Remove("auto_pilot");
+            RetiredIds.Remove("o_density");
+            ZonePlan["o_density"] = DensityZone(1);
+            Layout["o_density"] = new TreeSpot { par = "R", tile = 1 };
+            IconAlias["o_density"] = "q_rock";
             void AutoStep(string id, int zone, string icon)
             {
                 RetiredIds.Remove(id);
@@ -47,6 +51,8 @@ namespace SalvageRun.Orbit.Sim
             var power = Nodes[NodeIx["c_pow"]]; power.desc = Loc.T("주포 피해 ×1.5 · ×2 · ×2.6"); Nodes[NodeIx["c_pow"]] = power;
         }
 
+        static int DensityZone(int level) => level <= 1 ? 4 : level == 2 ? 7 : 9;
+
         // Shared by purchase validation and the existing satellite layout.
         public static int PurchaseZone(int index, int level)
         {
@@ -54,6 +60,7 @@ namespace SalvageRun.Orbit.Sim
             if (id == "auto_pilot") return AutoUnlockZone;
             if (id == "prep_runs" || id == "boss_runs") return level==1?4:6;
             if (id == "e_val") return new[] { 0, 1, 3 }[System.Math.Min(2, level - 1)];
+            if (id == "o_density") return DensityZone(level);
             if (id == "o_wide") return WideZoneForLevel(level);
             if (id == "c_pow" || id == "c_fuel") return level >= 3 ? 1 : 0;
             return Zone[index];

@@ -415,9 +415,16 @@ static partial class Tests
         if (!run.over) Fail("연료 소진 후 정산 시간 초과");
     }
 
-    static void PlayRun(SweepSim sim, Random rng, bool clicks)
+    static void PlayRun(SweepSim sim, Random rng, bool clicks, bool clearCheckpoint = false)
     {
         sim.StartRun(); var R = sim.R; double ax = 480, ay = 300; long ticks = 0;
+        if (clearCheckpoint)
+        {
+            // Exercise the full floor progression deterministically, independent of pilot DPS.
+            bool due = sim.M.depth % 5 == 0;
+            if ((R.launchGate != null) != due || due && !sim.DebugBreakGate())
+                Fail($"무한 {sim.M.depth}층 보스 등장 또는 격파 오류");
+        }
         while (!R.over)
         {
             if (++ticks > 30000) { Fail($"판이 안 끝난다 (연료 {R.fuel:0.0} · 잔해 {R.junk.Count})"); break; }
@@ -556,7 +563,7 @@ static partial class Tests
         sim.EnterEndless();
         if (!sim.M.endless || sim.M.won) Fail("무한 궤도로 못 들어감");
         double hp0 = sim.HpMul; int d0 = sim.M.depth;
-        for (int r = 0; r < 6; r++) { PlayRun(sim, rng, false); Check(sim, $"무한 {r}"); }
+        for (int r = 0; r < 6; r++) { PlayRun(sim, rng, false, clearCheckpoint:true); Check(sim, $"무한 {r}"); }
         if (sim.M.depth != d0 + 6) Fail($"층이 안 늘어남 {d0} → {sim.M.depth}");
         if (!(sim.HpMul > hp0)) Fail("층이 늘어도 체력이 그대로");
         Console.WriteLine($"   {d0}층 → {sim.M.depth}층 · 체력 ×{sim.HpMul / hp0:0.0}");
@@ -599,7 +606,8 @@ static partial class Tests
         sim.S.cash = 1e13;
         for (int i = 0; i < 3000; i++) sim.BuyTile(i % SweepSim.NodeCount);
         sim.M.won = true; sim.EnterEndless();
-        for (int r = 0; r < 60; r++) { PlayRun(sim, rng, false); Check(sim, $"무한 {sim.M.depth}층"); if (fails > 0 && fails > 20) break; }
+        for (int r = 0; r < 60; r++) { PlayRun(sim, rng, false, clearCheckpoint:true); Check(sim, $"무한 {sim.M.depth}층"); if (fails > 0 && fails > 20) break; }
+        if (sim.S.dead || sim.M.depth != 61 || sim.M.bestDepth != 61 || sim.M.cleanReady || sim.M.won) Fail("무한 60층 진행 또는 최고 기록 오류");
         Console.WriteLine($"   {sim.M.depth}층 · 체력 ×{sim.HpMul:0} · 값 ×{sim.ValMult:0.0e0} · 돈 {sim.S.cash:0.0e0}");
     }
 

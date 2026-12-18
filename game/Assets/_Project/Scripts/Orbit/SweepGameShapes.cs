@@ -28,7 +28,7 @@ namespace SalvageRun.Orbit
             else if (map) { if (mapCursorTex == null) mapCursorTex = MakeMapCursor(); Cursor.SetCursor(mapCursorTex, new Vector2(3, 3), CursorMode.Auto); }
             else Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
         }
-        void OnDisable() { Cursor.lockState = CursorLockMode.None; Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto); runCursorOn = mapCursorOn = false; }
+        void OnDisable() { StopHoleLens(); Cursor.lockState = CursorLockMode.None; Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto); runCursorOn = mapCursorOn = false; }
         static Texture2D MakeMapCursor()
         {
             const int n = 32;
@@ -66,6 +66,8 @@ namespace SalvageRun.Orbit
         {
             var go = new GameObject("v"); go.transform.SetParent(transform); go.transform.position = pos;
             var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = s; sr.color = c; sr.sortingOrder = order;
+            // Stars, orbit tracks, planets and tether lines share the scenery pass.
+            if (order >= -50 && order < 10) go.layer = sceneryLayer;
             go.transform.localScale = Vector3.one * size / Mathf.Max(0.01f, s.bounds.size.x);
             return sr;
         }

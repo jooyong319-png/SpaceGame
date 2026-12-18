@@ -8,9 +8,9 @@ namespace SalvageRun.Orbit {
   int replicaSoundSerial=-1;bool replicaBreakPlayed;
   void HideBossReplica(){foreach(var v in replicaRows)if(v!=null)v.enabled=false;foreach(var v in replicaEdges)if(v!=null)v.enabled=false;foreach(var v in replicaInk)if(v!=null)v.enabled=false;}
   void EnsureReplicaRig(){
-   var s=GatePx(sim.Frontier);if(s==null||s==replicaSource)return;replicaSource=s;
-   var edge=Resources.Load<Sprite>("gate_ol/gate_"+Mathf.Clamp(sim.Frontier,0,10)+"_olw");
-   var ink=Resources.Load<Sprite>("gate_ol/gate_"+Mathf.Clamp(sim.Frontier,0,10)+"_olk");var r=s.rect;
+   var s=GatePx(sim.BossRank);if(s==null||s==replicaSource)return;replicaSource=s;
+   var edge=Resources.Load<Sprite>("gate_ol/gate_"+Mathf.Clamp(sim.BossRank,0,10)+"_olw");
+   var ink=Resources.Load<Sprite>("gate_ol/gate_"+Mathf.Clamp(sim.BossRank,0,10)+"_olk");var r=s.rect;
    Sprite Strip(Sprite mask,int y0,int y1,int row){
     if(mask==null)return null;var mr=mask.rect;float pad=(mr.height-r.height)*.5f;
     float bottom=pad+y0-(row==0?pad:0),top=pad+y1+(row==ReplicaRows-1?pad:0);
@@ -49,11 +49,13 @@ namespace SalvageRun.Orbit {
     origin=cam.ViewportToWorldPoint(new Vector3(safeX/bpW,safeY/bpH,screen.z));
    }
    var spin=Quaternion.Euler(0,0,(float)d.rot*Mathf.Rad2Deg);
+   var copy=HullSurface(replicaSource,HullEffect.Replica,1-dissolve,windup,activity,formed);
    for(int j=0;j<ReplicaRows;j++){
     float rank=((j*5+3)%ReplicaRows)/(float)ReplicaRows;
     if(forming&&formed<rank*.72f||breaking&&dissolve>rank)continue;
     float offset=forming?Mathf.Round((j%2==0?1:-1)*9*(1-formed)*(1-formed)):breaking?Mathf.Round((j%2==0?1:-1)*(4+dissolve*24)*(1+j%3*.12f)):Mathf.Round(Mathf.Sin(j*8.31f+Mathf.Floor(clock*26)*2.17f)*activity*4);
     var v=replicaRows[j];v.enabled=true;v.transform.SetPositionAndRotation(origin+spin*new Vector3(0,replicaRowY[j]*scale,0)+new Vector3(offset*unit,0,0),spin);v.transform.localScale=Vector3.one*scale;
+    if(copy!=null)v.sharedMaterial=copy;
     v.color=d.hit>0?new Color(.85f,1.25f,1.5f):new Color(.66f,.86f,1f,breaking?1-dissolve*.5f:.94f);
     var rim=new Color(.32f,.84f,1f,breaking?1-dissolve*.6f:1);
     PoseBossOutline(replicaEdges[j],v,rim);PoseBossOutline(replicaInk[j],v,new Color(.025f,.035f,.05f,rim.a));

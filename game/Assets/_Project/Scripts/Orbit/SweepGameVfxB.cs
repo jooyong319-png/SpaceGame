@@ -96,12 +96,24 @@ namespace SalvageRun.Orbit
             float emphasis = sim.AwkEffectCount > 1 ? .65f : .85f;
             switch (e.k)
             {
-                case 0: PlayVfx(VAwkOn, tip, 96f * TK, 125, ang * Mathf.Rad2Deg - 90f, 3); TestAwkOnAt = Time.time; shake = Mathf.Max(shake, 0.055f); OrbitSfx.Play("unit", 0.7f); return;
+                case 0:
+                    if (sim.ShipAwakening)
+                        PlayVfx(VAwkOn, tip, 96f * TK, 125, ang * Mathf.Rad2Deg - 90f, 3);
+                    TestAwkOnAt = Time.time;
+                    shake = Mathf.Max(shake, 0.055f);
+                    OrbitSfx.Play("unit", 0.7f);
+                    return;
                 case SweepSim.HarpoonShip: HarpLockFx(at, (int)e.v); break;   // 🏹 11-28 꺾쇠 조준 (작살은 HarpoonFx 가 굵은 금색으로 · 하늘 화살 그림 삭제)
-                case 102: ElectricAreaFx(at,(float)e.v/PxPerUnit,emphasis); break;
+                case 102:
+                    // Let the three launched cores carry the charge to the targets.
+                    if (!HasTeslaSurface()) ElectricAreaFx(at, (float)e.v / PxPerUnit, emphasis);
+                    break;
                 case SweepSim.MissileShip: MissileAwakeMuzzle(tip,ang); break;   // 포구
-                case 105: FrostAwakeFx(at, (float)e.v / PxPerUnit, emphasis); break;   // 11-27 판독 — 20% 줄이고 화면 높이 70% 까지
-                case 106: ClusterPixelFx(at,(float)e.v/PxPerUnit); break;
+                case 105: FrostAwakeFx(at, (float)e.v / PxPerUnit, emphasis); break;
+                case 106:
+                    // Four shells carry the awakening flash to their actual split points.
+                    if (!UseClusterSurface(true)) ClusterPixelFx(at, (float)e.v / PxPerUnit);
+                    break;
             }
             TestAwkAt = Time.time;
         }

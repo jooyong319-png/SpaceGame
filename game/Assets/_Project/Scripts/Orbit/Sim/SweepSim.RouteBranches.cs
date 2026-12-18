@@ -89,7 +89,7 @@ namespace SalvageRun.Orbit.Sim
             foreach(var mine in R.mines)
             {
                 double dx=mine.x-source.x,dy=mine.y-source.y;
-                if(mine.chainDelay<0&&dx*dx+dy*dy<=radius*radius)mine.chainDelay=.14;
+                if(mine.chainDelay<0&&dx*dx+dy*dy<=radius*radius)mine.chainDelay=MineChainSeconds;
             }
         }
         double ExtendedFreeze(Junk d,double initial)

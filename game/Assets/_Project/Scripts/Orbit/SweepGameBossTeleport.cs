@@ -7,10 +7,10 @@ namespace SalvageRun.Orbit {
   bool TeleportRigActive => sim.BossPatternsEnabled&&!sim.R.over&&sim.GateJunk!=null&&sim.Boss.kind==BossPatternKind.Teleport&&(sim.Boss.phase==1||sim.Boss.phase==2&&sim.Boss.t<.7);
   void HideBossTeleport(){if(teleportBody!=null)teleportBody.enabled=false;if(teleportEdge!=null)teleportEdge.enabled=false;if(teleportInk!=null)teleportInk.enabled=false;}
   void EnsureBossTeleport(){
-   var s=GatePx(sim.Frontier);if(s==null||s==teleportSource)return;teleportSource=s;
+   var s=GatePx(sim.BossRank);if(s==null||s==teleportSource)return;teleportSource=s;
    if(teleportBody==null)teleportBody=Make(s,Vector3.zero,1,Color.white,180);else teleportBody.sprite=s;
-   var edge=Resources.Load<Sprite>("gate_ol/gate_"+Mathf.Clamp(sim.Frontier,0,10)+"_olw");
-   var ink=Resources.Load<Sprite>("gate_ol/gate_"+Mathf.Clamp(sim.Frontier,0,10)+"_olk");
+   var edge=Resources.Load<Sprite>("gate_ol/gate_"+Mathf.Clamp(sim.BossRank,0,10)+"_olw");
+   var ink=Resources.Load<Sprite>("gate_ol/gate_"+Mathf.Clamp(sim.BossRank,0,10)+"_olk");
    if(teleportEdge==null&&edge!=null)teleportEdge=Make(edge,Vector3.zero,1,Color.white,178);else if(teleportEdge!=null)teleportEdge.sprite=edge;
    if(teleportInk==null&&ink!=null)teleportInk=Make(ink,Vector3.zero,1,Color.black,179);else if(teleportInk!=null)teleportInk.sprite=ink;
   }
@@ -25,6 +25,8 @@ namespace SalvageRun.Orbit {
    if(squeeze>.02f){
     teleportBody.enabled=true;teleportBody.transform.SetPositionAndRotation(PxToWorld(g.x,g.y),Quaternion.Euler(0,0,(float)g.rot*Mathf.Rad2Deg));
     teleportBody.transform.localScale=Vector3.one*scale*squeeze;teleportBody.color=Color.Lerp(Color.white,new Color(.62f,1f,1f),energy*.38f);
+    var warp=HullSurface(teleportSource,HullEffect.Teleport,energy,energy,arriving?1:0);
+    if(warp!=null)teleportBody.sharedMaterial=warp;
     PoseBossOutline(teleportEdge,teleportBody,Color.Lerp(GateOutlineColor(g),new Color(.34f,.91f,1f),energy));PoseBossOutline(teleportInk,teleportBody,new Color(.025f,.035f,.05f));
    }
    if(b.phase==1&&t>.94f||b.phase==2&&(!arriving||arrival<.18f)){

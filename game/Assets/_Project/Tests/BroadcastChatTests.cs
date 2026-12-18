@@ -228,6 +228,89 @@ namespace SalvageRun.Tests
             Assert.AreEqual("", Lines);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DrawerLineWaitsForTheDrawerEvenWithMotionReduced(bool instant)
+        {
+            Load(0,2);
+            Call("StartRadio","B01");
+            object clock = Get("timing");
+            int Count(float age) => (int)clock.GetType().GetMethod("Count")
+                .Invoke(clock,new object[]{"one\ntwo",age,instant});
+            Assert.AreEqual(3,Count(1.15f));
+            Assert.AreEqual(7,Count(2.9f));
+            Assert.IsNull(Get("pilotLine"));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void PilotAnswersEvenWithoutSpectatorsAndResetsBetweenCalls(int mode)
+        {
+            Load(7,2);
+            PlayerPrefs.SetInt("orbit.chat",mode);
+            Call("StartRadio","A17");
+            Assert.That((string)Get("pilotLine"),Does.Contain("거기서도"));
+            Call("StartRadio","B01");
+            Assert.IsNull(Get("pilotLine"));
+            Call("StartRadio","A23");
+            Assert.That((string)Get("pilotLine"),Does.Contain("초록불"));
+            Call("ClearRadio");
+            Assert.IsNull(Get("pilotLine"));
+        }
+
+        [Test]
+        public void SpectatorsWaitForTheSecondGreeting()
+        {
+            Load(0,2);
+            hud.flow=2;
+            Call("StartRadio","A01");
+            Set("radioT",5.4f);
+            Call("TickReturn");
+            Assert.IsFalse((bool)Get("radioReply"));
+            Set("radioT",2.1f);
+            Call("TickReturn");
+            Assert.IsTrue((bool)Get("radioReply"));
+            Assert.That(Lines,Does.Contain("아나운서"));
+            string after = Lines;
+            Call("TickReturn");
+            Assert.AreEqual(after,Lines);
+        }
+
+        [Test]
+        public void KeepIdleChatterOutOfTheBabyConversation()
+        {
+            Load(5,2);
+            hud.flow=2;
+            Pump();
+            Call("StartRadio","A12");
+            Set("radioT",2f);
+            Call("TickReturn");
+            Set("chatNext",-1f);
+            Set("chatStoryNext",-1f);
+            Set("storyAfter",-1f);
+            Pump();
+            Assert.That(Lines, Does.Contain("아빠도"));
+            Assert.AreEqual(0,Get("chatIdleNo"));
+            Assert.AreEqual(0,((ICollection)Get("chatQ")).Count);
+        }
+
+        [Test]
+        public void GhostsWaitForTheTapeLineThenTakeOverTheGlass()
+        {
+            Load(4,2);
+            hud.flow=2;
+            Pump();
+            Call("StartRadio","A09");
+            Set("intrudeNext",-1f);
+            Set("radioReply",true);
+            Set("radioT",5f);
+            Assert.IsFalse((bool)Call("TryIntrusion",4,10f));
+            Set("radioT",3f);
+            Assert.IsTrue((bool)Call("TryIntrusion",4,10f));
+            Assert.Less((float)Get("radioT"),.4f);
+        }
+
         [Test]
         public void EnteringSkillsSuspendsCensorshipAndTheSpeakerComesBack()
         {
@@ -235,19 +318,33 @@ namespace SalvageRun.Tests
             hud.flow = 2; Pump();
             Set("intrudeNext",-1f); Set("storyAfter",-1f); Pump();
             for (int i=0;i<3;i++) { Set("chatQNext",-1f); Pump(); }
-            Assert.That(Lines,Does.Contain("나도 청소부였어"));
+            Assert.That(Lines,Does.Contain("나도 거기 앉아 봤거든"));
             Assert.IsFalse(Sim.M.flags.Contains("chat:intrusion:4"));
             hud.flow = 3; Pump();
-            Assert.That(Lines,Does.Not.Contain("청소부"));
+            Assert.That(Lines,Does.Not.Contain("거기 앉아"));
             Assert.AreEqual(3,((ICollection)Get("heldLines")).Count);
             Set("storyPaused",0f);
             hud.flow = 2; Pump();
-            Assert.That(Lines,Does.Contain("보고 있지").And.Contain("나도 청소부였어"));
+            Assert.That(Lines,Does.Contain("왼쪽 팔걸이").And.Contain("나도 거기 앉아 봤거든"));
             Assert.AreEqual(0,((ICollection)Get("heldLines")).Count);
             Assert.IsFalse(Sim.M.flags.Contains("chat:intrusion:4"));
             Set("chatQNext",-1f); Pump(); Set("chatQNext",-1f); Pump();
-            Assert.That(Lines,Does.Contain("강퇴").And.Contain("0번?"));
+            Assert.That(Lines,Does.Contain("강퇴").And.Contain("저 사람 누구야?"));
+            Assert.IsTrue(DockStory.Seen(Sim.M,"J02"));
             Assert.IsFalse(Sim.M.flags.Contains("chat:intrusion:4"),"Give the witness time to finish before saving.");
+        }
+
+        [TestCase(false, null)]
+        [TestCase(true, "A11")]
+        public void SeoCanReactIfWeLaunchedBetweenRemovalAndTheWitnessReply(bool fullChat,string line)
+        {
+            Load(4,2); hud.flow=2; Pump();
+            Set("intrudeNext",-1f); Set("storyAfter",-1f); Pump();
+            for (int i=0;i<4;i++) { Set("chatQNext",-1f); Pump(); }
+            Assert.That(Lines,Does.Contain("강퇴").And.Not.Contain("저 사람 누구야?"));
+            Assert.IsFalse(Sim.M.flags.Contains("chat:intrusion:4"));
+            Sim.M.pendingEpisode=5;
+            Assert.AreEqual(line,DockStory.TakeReturn(Sim.S,Sim.M,fullChat));
         }
 
         [Test]
@@ -280,33 +377,28 @@ namespace SalvageRun.Tests
             Assert.That(SweepSim.ArrivalStory(7),Does.Contain("서 PD").And.Not.Contain("청소부"));
         }
 
-        [TestCase(false,"서 PD","조종석","청소부")]
-        [TestCase(true,"Producer Seo","Cockpit","sweeper")]
-        public void SeoConfessesOnlyAfterTheArchiveEvenWithChatOff(bool en,string producer,string pilot,string word)
+        [TestCase(0)]
+        [TestCase(3)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(8)]
+        [TestCase(11)]
+        public void ArmrestConversationOnlyOccursAtJupiter(int zone)
         {
-            PlayerPrefs.SetInt("orbit.chat",0);
-            Loc.SetLang(en);
-            var method = typeof(SweepHud).GetMethod("SeoDialogue",BindingFlags.Static|BindingFlags.NonPublic);
-            string Caption(float t)
-            {
-                object[] args = {t,null,null,0f};
-                method.Invoke(null,args);
-                return args[1]+" "+args[2];
-            }
-            Assert.That(Caption(1),Does.Contain(producer).And.Not.Contain(word));
-            Assert.That(Caption(4),Does.Contain(pilot).And.Not.Contain(producer));
-            Assert.That(Caption(7),Does.Contain(producer).And.Contain(word));
+            Load(zone,2); hud.flow=2; Pump();
+            Set("intrudeNext",-1f);
+            Assert.IsFalse((bool)Call("TryIntrusion",zone,10f));
         }
 
-        [TestCase(4,"청소부였어")]
-        [TestCase(6,"내 자리야")]
-        [TestCase(8,"우리가 보여")]
-        [TestCase(11,"목소리도")]
-        public void ZeroRevealsTheNextPartOfTheStory(int zone,string clue)
+        [Test]
+        public void ANewShipGetsAWelcomeWithoutACloneReveal()
         {
-            Load(zone,2); hud.flow=2; Pump(); hud.TestIntrude();
-            for (int i=0;i<3;i++) { Set("chatQNext",-1f); Pump(); }
-            Assert.That(Lines, Does.Contain(clue));
+            Load(0,3);
+            Set("castPhase",10); Set("castAt",-100f);
+            Call("CastTick");
+            Assert.AreEqual(12,Get("castPhase"));
+            Assert.AreEqual(1,Sim.M.clone);
+            Assert.IsFalse(Sim.M.news.Any(n=>n.body.Contains("복제")));
         }
 
         [Test]
@@ -316,7 +408,7 @@ namespace SalvageRun.Tests
             Sim.M.flags.Add("chat:intrusion:4");
             Set("intrudeNext",-1f);
             Assert.IsFalse((bool)Call("TryIntrusion",5,10f));
-            Assert.IsTrue((bool)Call("TryIntrusion",6,10f));
+            Assert.IsFalse((bool)Call("TryIntrusion",6,10f));
         }
 
         [Test]

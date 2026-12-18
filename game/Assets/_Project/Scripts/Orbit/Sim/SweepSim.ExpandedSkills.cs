@@ -90,6 +90,7 @@ namespace SalvageRun.Orbit.Sim
             { int i=NodeIx[id]; S.cash+=S.skillPaid[i]; S.skillPaid[i]=0;S.lv[i]=0; }
         }
         double ExpandedProc(int w) => w!=1&&w!=6&&w!=7?1:1+.35*Lv(w==1?"laser_cycle":w==6?"cluster_cycle":w==7?"rail_cycle":"__none");
+        (double x, double y) pairedLaserTip;
         void FirePairedLaser()
         {
             if(Lv("laser_pair")==0)return;
@@ -102,6 +103,7 @@ namespace SalvageRun.Orbit.Sim
             }
             if(target==null)return;
             double power=wMul;
+            pairedLaserTip = Lv("path_laser_sweep") > 0 ? LaunchSide(1, x, y) : SideOrigin(1, x, y);
             try { R.ax=target.x;R.ay=target.y;wMul*=.55;secondaryLaser=true;Laser(); }
             finally { R.ax=x;R.ay=y;wMul=power;secondaryLaser=false; }
         }

@@ -40,11 +40,9 @@ namespace SalvageRun.Orbit
             }
             float l = x + 26;
             Line(l, 76, 380, 23, UiText("궤도 청소 생방송", "Orbital Cleanup Live"), "f3f9ff");
-            Line(l, 121, 395, 16, sim.M.clone > 1 ?
-                UiText("청소부 #"+sim.M.clone+", 궤도 청소 방송을 재개합니다.", "Sweeper #"+sim.M.clone+", your broadcast is back on air.") :
-                UiText("오늘부터 당신의 궤도 청소가 생중계됩니다.", "Your first orbital cleanup is about to go live."));
-            Line(l, 147, 395, 16, UiText("그런데 먼저 떠난 청소부들의 방송 기록이", "But the recordings from the crews before you"));
-            Line(l, 173, 395, 16, UiText("하나둘씩 사라지고 있습니다.", "are disappearing, one by one."), "91dfdc");
+            Line(l, 119, 395, 14, UiText("인사팀   /   윤 대리", "Personnel   /   Yoon"), "91dfdc");
+            Line(l, 146, 395, 16, DockLines.Text("P01"));
+            Line(l, 173, 395, 15, UiText("생방송이라 손 한 번만 흔들어 주세요.", "We’re live. Give the camera a wave."), "aebfd1");
             CastBox(new Rect(l, 211, 393, 1), edge);
 
             void Rule(int n, int y, string heading, string first, string second)
@@ -141,7 +139,7 @@ namespace SalvageRun.Orbit
                 if (opening >= 1) continue;
                 CastBox(new Rect(x0,0,x1-x0,RefH),new Color(.012f,.021f,.038f,1-opening));
             }
-            if (t > 0.6f) { float a = Mathf.Clamp01((t - 0.6f) / 0.3f) * Mathf.Clamp01((1.5f - t) / 0.3f); Lbl(new Rect(0, RefH * 0.08f, vw, 48), "<size=30><b><color=#ffdf95" + Mathf.RoundToInt(a * 255).ToString("X2") + ">" + Loc.T("청소부 #") + sim.M.clone + (sim.M.clone == 1 ? Loc.T(" · 첫 방송") : UiText(" · 방송 재개", " · Back on air")) + "</color></b></size>", center); }
+            if (t > 0.6f) { float a = Mathf.Clamp01((t - 0.6f) / 0.3f) * Mathf.Clamp01((1.5f - t) / 0.3f); Lbl(new Rect(0, RefH * 0.08f, vw, 48), "<size=30><b><color=#ffdf95" + Mathf.RoundToInt(a * 255).ToString("X2") + ">" + UiText("지구 궤도  ·  생방송", "Earth orbit  ·  LIVE") + "</color></b></size>", center); }
         }
 
         void PickConfirmed()

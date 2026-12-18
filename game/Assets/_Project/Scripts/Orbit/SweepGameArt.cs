@@ -50,7 +50,7 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 🔫 조종실 포구 (시안 좌표 1280×720 → 월드)
         readonly List<SpriteRenderer> turPool = new List<SpriteRenderer>(); int turN, turFire;
         readonly float[] recoil = new float[12]; Vector3 turAim; int turW = -1;
-        const float Tur2MainWidth = 60f, Tur2SideWidth = 46f, Tur2FireSeconds = 0.16f; // 임시값: 보조 폭은 주포의 75%, 발사 장면은 0.16초
+        const float Tur2MainWidth = 60f, Tur2SideWidth = SweepSim.SideSpriteWidth, Tur2FireSeconds = 0.16f; // 임시값: 보조 폭은 주포의 75%, 발사 장면은 0.16초
         readonly float[] mainFireAt = new float[12], sideFireAt = new float[10];
         readonly bool[] mainFiring = new bool[12], sideFiring = new bool[10];
         static readonly string[] MainTur2Name = { "beam", "missile", "harpoon" };
@@ -87,12 +87,6 @@ namespace SalvageRun.Orbit
             float elapsed = Time.time - started;
             if (!firing || elapsed >= Tur2FireSeconds) return frames[0];
             return frames[1 + Mathf.Min(frames.Length - 2, (int)(Mathf.Max(0, elapsed) * (frames.Length - 1) / Tur2FireSeconds))];
-        }
-        float Tur2Tip(float width, Sprite frame) => (frame.rect.height - frame.pivot.y - 3f) * width / Mathf.Max(1f, frame.rect.width); // 임시값: 포구 위쪽 투명 여백 3px
-        float SideTip(int w)
-        {
-            var frames = SideTur2(w);
-            return frames != null ? Tur2Tip(Tur2SideWidth, frames[0]) : TurW[w] * 0.8f;
         }
         float TK => 2f * (bossFrameWeight>0?cam.orthographicSize:OrthoBase) / 720f * (float)SweepSim.TurS;
         Vector3 TW(float mx, float my) => new Vector3((bossFrameWeight>0?bossFramedCenter.x:cam.transform.position.x) + (mx - 640) * TK, (bossFrameWeight>0?bossFramedCenter.y-cam.orthographicSize:camBase-OrthoBase) + (720 - my) * TK, 0);
@@ -142,9 +136,7 @@ namespace SalvageRun.Orbit
         static Sprite Prop(ref Sprite s, string n) { if (s == null) s = Resources.Load<Sprite>("ship/" + n); return s; }
         class Meteor { public SpriteRenderer sr; public Vector3 a, b; public float t; public double started; }
         readonly List<Meteor> meteors = new List<Meteor>();
-        readonly Dictionary<object, Vector3> mineFrom = new Dictionary<object, Vector3>();
-        float lastLaserCharge, lastIceShot, lastVacLine;
-        Vector3 MuzzleOf(int w) { var wb = WTurretPos(w); return TAlong(wb, WTurretAng(w, wb), SideTip(w)); }
+        float lastLaserCharge, lastVacLine;
         void Shot(Vector3 a, Vector3 b, Color c, float size, float delay, float dur) { var sr = Make(pixel, a, size, c, 63); sr.enabled = false; missiles.Add(new Missile { sr = sr, p0 = a, p1 = (a + b) / 2, p2 = b, delay = delay, dur = dur, small = true, noSmoke = true }); }
         void DrawBolt(LateBolt b)
         {
@@ -299,13 +291,6 @@ namespace SalvageRun.Orbit
 
         Vector3 ShotFrom()                                                             // 다음 포구 끝 (월드) · 반동
         {
-            if (curW > 0 && sim.WeaponOwned(curW))
-            {   // 무기 포대 포구
-                var wb = WTurretPos(curW); float wa = WTurretAng(curW, wb); wRec[curW] = 1; sideFireAt[curW] = Time.time; sideFiring[curW] = true;
-                var wp = TAlong(wb, wa, SideTip(curW));
-                var wfs = WFire(curW, out float wfm); MuzzleFx(1 + curW, wp, wa, wfs != null ? wfm * TK * 1.3f : 46 * TK, wfs != null ? Color.white : Color.Lerp(Color.white, WeaponCol(curW), 0.45f), 0.12f, wfs);
-                return wp;
-            }
             int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1; mainFireAt[turFire] = Time.time; mainFiring[turFire] = true;
             sim.MountPx(w, turFire, out var bx, out var by, out var tx, out var ty);
             var p = PxToWorld(tx, ty);
@@ -406,32 +391,96 @@ namespace SalvageRun.Orbit
                         for (int k = 0; k < 6; k++) TBox(TAlong(b, a, 22 + k * 14), 6, 12, a, new Color(0.62f, 0.82f, 1f, 0.2f + 0.8f * (k < ch * 6 ? ch : 0.15f)), 3);
                         if (ch > 0.5f) TDisc(TAlong(b, a, L), 10 + 24 * ch, new Color(0.75f, 0.9f, 1f, ch * 0.8f), 4, glow); break; }
                 }
-                WeaponTurrets(dt);
+                WeaponTurrets();
             }
             for (int i = turN; i < turPool.Count; i++) turPool[i].enabled = false;
         }
 
         // 🔫 산 무기마다 창턱에 포대 하나 — 가운데 기본 빔 둘레로 좌우 번갈아 (09-24 사장님 전탄 B안 「여러 곳에서 쏘는 느낌」)
         static Sprite consoleSpr, mountSpr; static bool consoleTried;
-        int curW;                                                                     // 지금 쏘는 무기 — 발동 신호가 먼저 와서 효과가 그 포대에서 나간다
-        readonly Vector3[] wTgt = new Vector3[10]; readonly float[] wRec = new float[10];
-        Vector3 WTurretPos(int w) => TW(sim.RackX(w), SweepSim.RackHeight);
-        float WTurretAng(int w, Vector3 b) { var t = wTgt[w] == Vector3.zero ? turAim : wTgt[w]; var d = t - b; return Mathf.Atan2(d.y, d.x); }
-        void WeaponTurrets(float dt)
+        readonly Vector3[] wTgt = new Vector3[10];
+        readonly bool[] sideAwake = new bool[10];
+        SweepRun rackRun;
+
+        void ResetRack()
         {
+            if (rackRun == sim.R) return;
+            rackRun = sim.R;
+            System.Array.Clear(sideFiring, 0, sideFiring.Length);
+            System.Array.Clear(wTgt, 0, wTgt.Length);
+        }
+        void ReleaseSide(SwEvent e, Vector3 tip)
+        {
+            int w = e.k;
+            if (!sim.WeaponOwned(w) || w <= 0) return;
+            ResetRack();
+            var target = PxToWorld(e.x2, e.y2);
+            wTgt[w] = target;
+            // Channel ticks keep the beam on target without pinning the barrel at full recoil.
+            if (w == 8) StartOrbitalLift(tip, target);
+            if (w == 1 && sideFiring[w] && Time.time - sideFireAt[w] < .065f) return;
+            sideFireAt[w] = Time.time;
+            sideFiring[w] = true;
+            sideAwake[w] = e.v > 0;
+        }
+
+        Vector3 WTurretPos(int w)
+        {
+            sim.SidePivot(w, out var x, out var y);
+            return PxToWorld(x, y);
+        }
+        float WTurretAng(int w, Vector3 b) { var t = wTgt[w] == Vector3.zero ? turAim : wTgt[w]; var d = t - b; return Mathf.Atan2(d.y, d.x); }
+
+        // Draw a short flash in barrel space. It follows recoil and zoom until the last pixel fades.
+        void DrawSideFlash(int w, Vector3 tip, float angle, float age)
+        {
+            float duration = sideAwake[w] ? .13f : .095f;
+            if (age >= duration) return;
+            float k = 1f - age / duration;
+            float length = (w == 7 ? 26 : w == 4 ? 10 : 17) * k * (sideAwake[w] ? 1.25f : 1);
+            Color ink = w == 7 ? new Color(1,.65f,.28f) : WeaponCol(w);
+            ink.a = Mathf.Min(1, k * 2);
+            TBox(TAlong(tip, angle, length * .45f), length + 3, 3 + 4*k, angle, ink, 6);
+            TBox(TAlong(tip, angle, length * .36f), length * .75f + 2, 2, angle, new Color(1,1,.95f,ink.a), 7);
+            if (k < .25f) return;
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                float offset = w == 7 ? 5 : 3 + (1-k)*6;
+                float spread = w == 7 ? 0 : sign * .55f;
+                TBox(TAlong(tip, angle, length * .33f, sign * offset), length * .54f, 2, angle + spread, ink, 6);
+            }
+        }
+        void WeaponTurrets()
+        {
+            ResetRack();
             const float up = Mathf.PI / 2;
             var edge = new Color(0.17f, 0.2f, 0.26f);
             for (int w = 1; w < 10; w++)
             {
-                wRec[w] = Mathf.Max(0, wRec[w] - dt * 6);
+                float age = sideFiring[w] ? Mathf.Max(0, Time.time - sideFireAt[w]) : Tur2FireSeconds;
+                float push = age < .035f ? age / .035f : 1 - Mathf.SmoothStep(0, 1, (age - .035f) / .125f);
+                float kick = push * (w == 7 || w == 8 ? 8 : w == 1 ? 3 : 5) * (sideAwake[w] ? 1.2f : 1);
                 if (!sim.WeaponOwned(w)) continue;
                 var b = WTurretPos(w); float a = WTurretAng(w, b); var frames = SideTur2(w);
                 var ts = frames != null ? Tur2Frame(frames, sideFireAt[w], sideFiring[w]) : TurSprite(w);
                 if (frames == null && w == 8) ts = Tiered(ts, "w9", sim.Lv("w_orb_x") > 0 ? 3 : sim.Lv("w_orb_a") > 0 ? 2 : 1);
                 if (mountSpr != null) TSprite(mountSpr, b + new Vector3(0, -12 * TK, 0), 64, 0, -1);                         // 도트 받침
                 else { TBox(b + new Vector3(0, -10 * TK, 0), 58, 14, 0, edge, -2); TBox(b + new Vector3(0, -10 * TK, 0), 54, 10, 0, Dark, -1); }
-                if (ts != null) { float width = frames != null ? Tur2SideWidth : TurW[w] * 0.85f; TSprite(ts, TAlong(b, a, -wRec[w] * 7), width, a - up, 2); TipSee(10 + w, b, a, width, ts, frames != null); }
-                else { TDisc(b, 14, Dark, 0); TBarrel(b, a, 50, 10, WeaponCol(w), wRec[w]); }
+                var root = TAlong(b, a, -kick);
+                if (ts != null) TSprite(ts, root, frames != null ? Tur2SideWidth : TurW[w] * .85f, a - up, 2);
+                else { TDisc(b, 14, Dark, 0); TBarrel(b, a, 50, 10, WeaponCol(w), push); }
+                if (sideFiring[w])
+                {
+                    var tip = TAlong(root, a, (float)SweepSim.SideReach(w));
+                    // A beam stays at its release point while the physical barrel kicks back.
+                    if ((w == 1 || w == 7) && kick > .1f)
+                    {
+                        var wake = WeaponCol(w);
+                        wake.a = Mathf.Clamp01((.15f - age) * 12);
+                        TBox(TAlong(tip, a, kick * .5f), kick + 3, 2, a, wake, 5);
+                    }
+                    DrawSideFlash(w, tip, a, age);
+                }
                 if (Time.time - sideFireAt[w] >= Tur2FireSeconds) sideFiring[w] = false;
             }
         }
@@ -445,6 +494,9 @@ namespace SalvageRun.Orbit
         void UpdateFx(float dt)
         {
             UpdateNovaBlasts(dt);
+            DrawMineBursts(dt);
+            DrawRailShots(dt);
+            DrawClusterSalvos();
             UpdateMissiles(dt);
             UpdateVfx(dt);                                                         // 🎆 11-25 픽셀랩 시트 재생 (SweepGameVfx.cs)
             var aS = hud == null ? Vector2.zero : sim.R != null && !sim.R.over ? hud.TallyScreen : hud.CreditScreen;   // 출동 중엔 금화가 계산대로
@@ -508,13 +560,14 @@ namespace SalvageRun.Orbit
                         tr.localScale=new Vector3(Mathf.Max(EffectPixel,delta.magnitude)/square.bounds.size.x,p.size/square.bounds.size.y,1);
                         p.sr.color=p.c;break;
                     }
+                    case 13: // One-frame orbital strokes are drawn again every frame at full opacity.
                     case 14: // Crisp effect line: fixed integer pixel thickness, opacity-only decay.
                     {
                         p.a+=p.v*dt;p.b+=p.v*dt;
                         var line=p.b-p.a;tr.position=EffectSnap((p.a+p.b)*.5f);
                         tr.rotation=Quaternion.Euler(0,0,Mathf.Atan2(line.y,line.x)*Mathf.Rad2Deg);
                         tr.localScale=new Vector3(line.magnitude/square.bounds.size.x,p.size/square.bounds.size.y,1);
-                        p.sr.color=new Color(p.c.r,p.c.g,p.c.b,p.c.a*(1-k));break;
+                        p.sr.color = p.kind == 13 ? p.c : new Color(p.c.r,p.c.g,p.c.b,p.c.a*(1-k));break;
                     }
                     case 8:      // 빔 — 포구에서 조준점까지, 굵기가 줄며 사라진다
                     {

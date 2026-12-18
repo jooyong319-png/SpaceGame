@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
         readonly List<SpriteRenderer> podViews = new List<SpriteRenderer>();
         SpriteRenderer shipView, shipFlame;
         readonly List<SpriteRenderer> mineViews = new List<SpriteRenderer>();
-        SpriteRenderer earth, ringB, ringF, atmo, rim, band, bandGlow, claw, clawRing, clawWind, holeCore, holeGlow, holeRing, moon, sun, sunCore;
+        SpriteRenderer earth, ringB, ringF, atmo, rim, band, bandGlow, claw, clawRing, clawWind, holeCore, holeGlow, moon, sun, sunCore;
         float t, saveTimer, bandInner = -1, earthR = 120, camBase;
         SpriteRenderer atmoDash; Sprite thinRing; readonly SpriteRenderer[] tracks = new SpriteRenderer[5]; readonly Transform[] trackRoot = new Transform[5]; readonly SpriteRenderer[] trackDots = new SpriteRenderer[30]; readonly float[] dotPhase = new float[30];
         public bool aimOn, holdOn;
@@ -139,6 +139,7 @@ namespace SalvageRun.Orbit
             disc = Ring(128, 0f); ring = Ring(128, 0.9f); pixel = Ring(8, 0f); glow = Glow(128); square = Square();
             junkArt = OrbitArt.Debris(); deadSat = OrbitArt.DeadSat(); wreck = OrbitArt.BigWreck(); droneArt = OrbitArt.Drone();
 
+            sceneryLayer = Mathf.Max(0, LayerMask.NameToLayer("OrbitScenery"));
             Stars();
             moon = Make(disc, PxToWorld(790, 122), 0.6f, new Color(0.6f, 0.62f, 0.66f), 1);
             sun = Make(glow, PxToWorld(160, 500), 7.5f, new Color(1f, 0.86f, 0.6f, 0.18f), 0);     // 정지궤도 — 멀리 있는 태양
@@ -164,9 +165,8 @@ namespace SalvageRun.Orbit
             shipFlame = Make(glow, Vector3.zero, 0.5f, new Color(1f, 0.6f, 0.25f, 0.6f), 71);
             clawRing = Make(ring, Vector3.zero, 1.7f, new Color(1f, 0.76f, 0.3f, 0.8f), 69);
             clawWind = Make(disc, Vector3.zero, 0.18f, Amber2, 71);
-            holeGlow = Make(glow, Vector3.zero, 1f, Violet, 66);
-            holeCore = Make(disc, Vector3.zero, 0.4f, Color.black, 67);
-            holeRing = Make(ring, Vector3.zero, 3f, new Color(0.71f, 0.61f, 1f, 0.25f), 65);
+            holeGlow = Make(glow, Vector3.zero, 1f, Violet, HoleHaloOrder);
+            holeCore = Make(disc, Vector3.zero, 0.4f, Color.black, HoleCoreOrder);
 
             gameObject.AddComponent<OrbitSfx>();
             hud = gameObject.AddComponent<SweepHud>();
@@ -326,7 +326,6 @@ namespace SalvageRun.Orbit
             }
             if (!sim.R.over)
             {
-                if (sim.WeaponOwned(1)) sim.laserBarrel = SideTip(1);
                 float sdt = dt * timeScale;
                 if (introducingBoss || hud != null && (hud.launchT > 0 || hud.settingsOpen)) sdt = 0;
                 else if (hitStop > 0) { hitStop -= dt; sdt = 0; }

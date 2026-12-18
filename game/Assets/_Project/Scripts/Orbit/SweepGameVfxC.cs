@@ -19,24 +19,70 @@ namespace SalvageRun.Orbit
         float SP => 2f * OrthoBase / 720f;                                           // 화면 1px(720 기준) → 월드
         public float TestV3At = -1, TestBhAt = -1;                                   // 에디터 사진용 — 마지막 V3 그림 · 블랙홀 붕괴 시각
 
-        // ── 🕳 블랙홀 — 도는 그림 한 장 (크기 = 모인 만큼) · 열리는 순간 생김 그림
-        SpriteRenderer bhView; bool bhWas;
-        /// <summary>그렸으면 true — 옛 검은 원 · 둥근 보랏빛 · 옛 도트 블랙홀은 끈다</summary>
-        bool BhDraw(bool holding, Vector3 hp, float core)
+        // Planet rings finish at 6. Tethers start at 9, foreground debris at 10.
+        const int HoleHaloOrder = 7, HoleCoreOrder = 8;
+        SpriteRenderer bhView;
+        bool bhWas;
+
+        void DrawBlackHole(SweepRun run)
         {
-            var s = VBhLoop;
-            if (s == null) { bhWas = holding; return false; }
-            if (bhView == null) { var go = new GameObject("bhloop"); go.transform.SetParent(transform); bhView = go.AddComponent<SpriteRenderer>(); bhView.sortingOrder = 113; }   // 11-27 판독 「정거장 속 보라 점만」 — 잔해 · 관문 앞으로
-            float size = Mathf.Max(core * 3.1f, 2.0f * OrthoBase / 6f);   // 11-27 판독 「처음엔 너무 작음」 — 바닥 0.9 → 2.0              // 옛 도트 블랙홀 폭(core × 2.6) ÷ 그림 닿는 몫 0.84
-            if (holding && !bhWas) PlayVfx(VBhSpawn, hp, size * 1.2f, 114, 0, 2);
+            bool holding = run.holding && !run.over;
+            var sheet = VBhLoop;
+            LoadAnims();
+            if (sheet != null && bhView == null)
+                bhView = Make(sheet.f[0], Vector3.zero, 1f, Color.white, HoleCoreOrder);
+            if (animHole != null && holeAnim == null)
+                holeAnim = Make(animHole[0], Vector3.zero, 1f, new Color(1, 1, 1, .8f), HoleHaloOrder);
+
+            if (bhView != null) bhView.enabled = holding && sheet != null;
+            holeCore.enabled = holeGlow.enabled = holding && sheet == null;
+            if (holeAnim != null) holeAnim.enabled = holeCore.enabled;
+            bool opening = holding && !bhWas;
             bhWas = holding;
-            bhView.enabled = holding;
-            if (!holding) return true;
-            bhView.sprite = s.f[(int)(Time.time * s.fps) % s.f.Length];
-            bhView.transform.position = hp; bhView.transform.rotation = Quaternion.identity;
-            bhView.transform.localScale = Vector3.one * size / Mathf.Max(0.001f, s.cellW);
-            return true;
+            if (!holding) return;
+
+            int n = run.packed.Count;
+            var center = PxToWorld(run.hx, run.hy);
+            float core = (9 + n * .5f) * 2 / PxPerUnit;
+            bool danger = n > .8f * Mathf.Max(1, sim.Cap);
+            var at = center + (danger ? (Vector3)(Random.insideUnitCircle * .04f) : Vector3.zero);
+
+            // The scenery lens compresses the centre more than the glow. Start with
+            // the unwarped size each frame so the halo never inherits last frame's scale.
+            float power = HoleLensReady() ? HoleLensPower(run) : 0;
+            var rotation = Quaternion.Euler(0, 0, -39f * power);
+            float coreScale = 1 + .435f * power;
+            if (sheet != null)
+            {
+                float size = Mathf.Max(core * 3.1f, OrthoBase / 3f);
+                if (opening) PlayVfx(VBhSpawn, center, size * 1.2f, HoleCoreOrder, prio: 2, layer: sceneryLayer);
+                bhView.sprite = sheet.f[(int)(Time.time * sheet.fps) % sheet.f.Length];
+                bhView.transform.SetPositionAndRotation(center, rotation);
+                bhView.transform.localScale = Vector3.one * (size * coreScale / Mathf.Max(.001f, sheet.cellW));
+            }
+            else
+            {
+                holeCore.transform.SetPositionAndRotation(at, rotation);
+                holeCore.transform.localScale = Vector3.one * (core * coreScale / disc.bounds.size.x);
+                holeGlow.transform.SetPositionAndRotation(at, rotation);
+                holeGlow.transform.localScale = Vector3.one * (core * 3.2f * (1 + .25f * power) / glow.bounds.size.x);
+                holeGlow.color = danger ? new Color(.9f, .3f, .25f, .9f) : new Color(.42f, .31f, .78f, .9f);
+                if (holeAnim != null)
+                {
+                    holeAnim.sprite = animHole[(int)(Time.time * 10) % animHole.Length];
+                    holeAnim.transform.SetPositionAndRotation(at, rotation);
+                    holeAnim.transform.localScale = Vector3.one * (core * 2.6f * (1 + .27f * power) / FullW(animHole[0]));
+                }
+            }
+            if (danger) OrbitSfx.Play("danger", .6f, .45f, .05f);
+            if (Random.value < .5f && n > 0)
+            {
+                float a = Random.value * 6.28f;
+                var p = Add(pixel, center + new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * (core * .8f), .06f, Grey, 0, .3f);
+                p.v = new Vector3(-Mathf.Sin(a), Mathf.Cos(a)) * 2f;
+            }
         }
+
         /// <summary>블랙홀 터짐 — 붕괴 그림 (폭발 범위 지름 = 그림 닿는 몫 0.77) · 그림이 있으면 Blast k 5 는 소리만</summary>
         void BhCollapseFx(Vector3 at, int n, float radius = 0)
         {
@@ -110,7 +156,13 @@ namespace SalvageRun.Orbit
             }
             else ShieldHex(gp);
         }
-        void LateUpdate() { ApplyBossImpactCamera(); AlignBossOverlay(); if (shieldFace != null) shieldFace.enabled = shieldFaceFrame == Time.frameCount; }   // 이번 프레임에 방어막을 안 그렸으면 벌집도 끔
+        void LateUpdate()
+        {
+            ApplyBossImpactCamera();
+            AlignBossOverlay();
+            UpdateHoleLens();
+            if (shieldFace != null) shieldFace.enabled = shieldFaceFrame == Time.frameCount;
+        }
         /// <summary>방어막 맞음 — 맞은 쪽 육각 변 하나가 밝게 · 이웃 변 반쪽씩 · 안쪽 평행선 · 네모 불똥 (ShieldHex 와 같은 회전)</summary>
         float shFlashAt = -9, shFlashAng; Vector3 shFlashC;
         /// <summary>HUD 관문 이름표가 맞은 변을 덮지 않게 — 반짝이는 동안 1 → 0 (11-27: 관문이 화면 위쪽이면 이름표가 막 아래로 내려와 배 쪽 변을 짙은 상자로 덮었다)</summary>

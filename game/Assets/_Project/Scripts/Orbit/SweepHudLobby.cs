@@ -51,11 +51,12 @@ namespace SalvageRun.Orbit
             if (HasProgress)
             {
                 int min = Mathf.RoundToInt((float)sim.M.playSeconds / 60f);
-                string info = Loc.T("청소부 #") + sim.M.clone + " · " + GateCount() + " · " + (min >= 60 ? min / 60 + Loc.T("시간 ") + min % 60 + Loc.T("분") : min + Loc.T("분"));
+                string info = GateCount() + " · " + (min >= 60 ? min / 60 + Loc.T("시간 ") + min % 60 + Loc.T("분") : min + Loc.T("분"));
                 if (Btn(Loc.T("이어하기"), info, true)) LobbyContinue();
                 if (Btn(Loc.T("새로 시작"), Loc.T("처음부터 — 지금 회사와 기록 삭제"), false)) { wipeAsk = true; OrbitSfx.Play("tick", 0.7f); }
             }
             else if (Btn(Loc.T("시작하기"), Loc.T("청소부의 첫 출동"), true)) LobbyContinue();
+            if (DiaryAvailable && Btn(UiText("서 PD의 일기","Seo’s diary"),null,false)) OpenDiary();
             if (Btn(Loc.T("설정"), null, false)) { settingsOpen = true; OrbitSfx.Play("tick", 0.6f); }
             if (Btn(Loc.T("끝내기"), null, false)) { game.Save(); Application.Quit(); }
             Lbl(new Rect(x, RefH - 34, 500, 18), "<size=11><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다 · Space = 이어하기</color></size>"), label);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서 (09-29)

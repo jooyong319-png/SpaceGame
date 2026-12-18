@@ -139,10 +139,18 @@ namespace SalvageRun.Orbit
             return Matrix4x4.TRS(new Vector3(Screen.width * .5f, Screen.height * .5f, 0), Quaternion.identity, new Vector3(s, s, 1))
                 * Matrix4x4.Translate(new Vector3(-vw * .5f, -RefH * .5f, 0));
         }
+        string FloorLabel(int floor) => UiText($"{floor}층", $"Floor {floor}");
+        string BossTitle => sim.M.endless ? FloorLabel(sim.M.depth) + " · " + sim.GateName : sim.GateName;
         string GateCount()
         {
             if (sim.M.cleanReady || sim.R.clean) return UiText("마지막 궤도 청소", "Final cleanup");
-            if (sim.M.endless) return UiText("무한 궤도", "Endless orbit");
+            if (sim.M.endless)
+            {
+                string floor = FloorLabel(sim.M.depth);
+                return sim.GateUp
+                    ? floor + UiText(" · 보스 도전 ", " · Boss attempt ") + (sim.BossAttemptRuns - sim.S.gateRuns + 1) + "/" + sim.BossAttemptRuns
+                    : UiText("무한 궤도 ", "Endless · ") + floor;
+            }
             return !sim.GateUp
                 ? UiText("준비 출동 ", "Preparation ") + Mathf.Clamp(sim.PreparationRuns - sim.S.gateWait + 1, 1, sim.PreparationRuns) + "/" + sim.PreparationRuns
                 : UiText("보스 도전 ", "Boss attempt ") + Mathf.Clamp(sim.BossAttemptRuns - sim.S.gateRuns + 1, 1, sim.BossAttemptRuns) + "/" + sim.BossAttemptRuns;
@@ -150,7 +158,14 @@ namespace SalvageRun.Orbit
         string RunGoal()
         {
             if (sim.M.cleanReady || sim.R.clean) return UiText("남은 잔해를 치워 궤도 청소 완료", "Clear the remaining debris to finish");
-            if (sim.M.endless) return UiText("잔해를 치우고 더 깊은 궤도로", "Clear debris and reach deeper orbits");
+            if (sim.M.endless && !sim.GateUp)
+            {
+                int next = sim.M.depth + sim.FloorsToBoss;
+                return UiText($"{next}층에 무작위 보스 등장 · 남은 준비 {sim.FloorsToBoss}회",
+                    $"Random boss on floor {next} · {sim.FloorsToBoss} prep runs left");
+            }
+            if (sim.M.endless && sim.S.gateRuns > 1)
+                return sim.GateName + UiText(" · 남은 도전 ", " · Attempts left ") + sim.S.gateRuns;
             if (!sim.GateUp) return UiText($"잔해를 모아 강화 · 준비 {sim.PreparationRuns}회 뒤 보스 도전 {sim.BossAttemptRuns}회", $"Earn upgrades · {sim.PreparationRuns} preparation runs, then {sim.BossAttemptRuns} boss attempts");
             return sim.S.gateRuns <= 1 ? UiText("마지막 도전 · 실패하면 GAME OVER", "Last attempt · failure means GAME OVER")
                 : UiText("보스를 직접 조준 · 입힌 피해는 다음 도전에도 유지", "Aim at the boss · damage carries over");

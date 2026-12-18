@@ -54,6 +54,8 @@ namespace SalvageRun.Orbit {
    cam.transform.position=bossFramedCenter+shakeOffset*(1-bossFrameWeight);
    if(bossFrameWeight>0){var at=WorldToPx(bossFramedCenter);sim.SetBossCameraView(cam.orthographicSize,at.x,at.y);}
    else sim.SetBossCameraView(0,0,0);
+   var rackCentre = WorldToPx(bossFramedCenter);
+   sim.SetRackView(cam.orthographicSize, rackCentre.x, rackCentre.y);
   }
  }
 }

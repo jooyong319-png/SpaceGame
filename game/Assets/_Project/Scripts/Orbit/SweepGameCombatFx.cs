@@ -7,7 +7,6 @@ namespace SalvageRun.Orbit
     {
         void PlayPrimaryShotEvent(SwEvent e, Vector3 at)
         {
-            curW = 0;
             if (e.text == "aux") return;
             if (sim.Ship == SweepSim.HarpoonShip) { HarpoonFx((int)e.v); return; }   // 🚀 작살선 — 욘두 화살 (경로는 sim.HarpoonLog · 11-27)
             if (sim.Ship == SweepSim.MissileShip)
@@ -110,11 +109,10 @@ namespace SalvageRun.Orbit
                 var wide = Add(pixel, s0, 0.05f, new Color(hc.r, hc.g, hc.b, hc.a * 0.6f), 8, 0.22f); wide.a = s0; wide.b = s1; wide.size = w * 1.8f;   // 굵어졌다가 가늘어진다
                 for (int q = 0; q < 3; q++) Add(pixel, s1, 0.06f, new Color(1f, 0.82f, 0.55f), 0, 0.25f).v = (Vector3)(Random.insideUnitCircle.normalized * Random.Range(1.5f, 3f));
             }
-            if (spot && ice && Time.time - lastIceShot > 0.15f)
+            if (spot && ice)
             {   // ❄ 냉동 — 얼음 탄 세 발이 0.03초 간격으로 꽂힌다 (0.08초 안에 닿음 · 규칙은 즉시)
-                lastIceShot = Time.time;
                 OrbitSfx.Play("freeze_cast",.86f,.2f);
-                if (!FlyVfx(VFrostShell, s0, (s0 + s1) / 2, s1, 40f * TK * 1.2f, 0.1f))   // 🎆 11-27 V1b 서리 포탄 그림 (없으면 얼음 탄 셋)
+                if (!FlyVfx(VFrostShell, s0, Vector3.Lerp(s0, s1, .12f), s1, 40f * TK * 1.2f, 0.1f))   // 🎆 11-27 V1b 서리 포탄 그림 (없으면 얼음 탄 셋)
                     for (int q = 0; q < 3; q++) Shot(s0, s1 + new Vector3((q - 1) * spotR * 0.35f, (q - 1) * spotR * 0.2f), new Color(0.9f, 0.97f, 1f), 0.09f, q * 0.03f, 0.08f);
             }
             if (spot && !ice)
@@ -162,6 +160,11 @@ namespace SalvageRun.Orbit
 
         void PlayShellEvent(SwEvent e)
         {
+            if (e.cluster != ClusterPart.None && UseClusterSurface(e.clusterAwake))
+            {
+                LaunchCluster(e);
+                return;
+            }
             var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
             if (e.k == 1)
             {   // 자탄 — 터진 자리에서 파편 자리로 짧은 포물선
@@ -198,7 +201,11 @@ namespace SalvageRun.Orbit
         {
             var tg = PxToWorld(e.x2, e.y2); int wk = e.k;
             if (wk == 1) ReadableTrace(at,tg,new Color(1f,.45f,.55f,1),.025f,true);                                                       // 굴절 거울 — 꺾인 빔은 Beam 사건이 그림 · 맞은 자리만
-            else if (wk == 2) { var lb = new LateBolt { p0 = at, p1 = tg, c = new Color(1f, 1f, 0.75f), hop = 0, delay = 0 }; DrawBolt(lb); }   // 번개 사슬 — 한 칸씩
+            else if (wk == 2)
+            {
+                if (!TryTeslaArc(e))
+                    DrawBolt(new LateBolt { p0 = at, p1 = tg, c = new Color(1f, 1f, .75f) });
+            }   // 번개 사슬 — 한 칸씩
             else if (wk == 3 || wk == 5 || wk == 8)                                                                              // 압축 발사 · 빙하 창 · 유도 포격 — 시작 → 목표 한 줄
             {
                 var col = wk == 3 ? new Color(0.8f, 0.78f, 0.7f, 0.85f) : wk == 5 ? new Color(Ice.r, Ice.g, Ice.b, 0.85f) : new Color(1f, 0.7f, 0.35f, 0.5f);
@@ -221,7 +228,6 @@ namespace SalvageRun.Orbit
 
         void PlayRailEvent(SwEvent e)
         {
-            var s0 = PxToWorld(e.x, e.y); var s1 = PxToWorld(e.x2, e.y2);
             RailReadableFx(e);
             shake = Mathf.Max(shake, .045f);
             OrbitSfx.PlayPitch("launch", .4f, 1.6f);
@@ -230,6 +236,7 @@ namespace SalvageRun.Orbit
 
         void PlayBoltEvent(SwEvent e)
         {
+            if (TryTeslaArc(e)) return;
             var c = e.k == 1 ? new Color(1f, 1f, 0.75f) : new Color(0.7f, 0.85f, 1f);
             var lb = new LateBolt { p0 = PxToWorld(e.x, e.y), p1 = PxToWorld(e.x2, e.y2), c = c, hop = (int)e.v, delay = (float)e.v * 0.03f };   // ⚡ 한 칸씩 차례로 튄다
             if (lb.delay <= 0) DrawBolt(lb); else lateBolts.Add(lb);
@@ -239,10 +246,8 @@ namespace SalvageRun.Orbit
         {
             if (e.k == 4) { if (PlayVfx(VBlast, at, 1.0f * OrthoBase / 6f, 58, 0, 0, null, Random.value < 0.5f) < 0) Add(glow, at, 0.5f, new Color(1f, 0.6f, 0.3f, 0.85f), 7, 0.12f); Burst(at, new Color(1f, 0.7f, 0.4f), 3, 3f); OrbitSfx.Play("tick", 0.35f, 0.08f); return; }   // 🚀 미사일이 닿았다
             if (e.k == 3)
-            {   // ⚡ 전격선 구체가 터진다 — 파란 고리 · 불똥 · 번개 가시
-                var cy = new Color(0.55f, 0.88f, 1f); float rw = (float)e.v / PxPerUnit;
-                ElectricAreaFx(at,rw);   // 🎆 11-27 둘레 지짐 · 번개 가지 그림 (없으면 고리 · 빛)
-
+            {
+                if (!TryTeslaBurst(e, at)) ElectricAreaFx(at, (float)e.v / PxPerUnit);
                 OrbitSfx.Play("blast", 0.45f, 0.08f); shake = Mathf.Max(shake, 0.06f);
                 return;
             }
@@ -253,12 +258,31 @@ namespace SalvageRun.Orbit
 
         void PlayBlastEvent(SwEvent e, Vector3 at)
         {
+            if (e.k == SweepSim.MineBlastFx && HasMineSurface())
+            {
+                StartMineBurst(at, (float)e.v / PxPerUnit);
+                OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f);
+                shake = Mathf.Max(shake, 0.05f * MineMotion);
+                return;
+            }
             if (e.k == 6) { AftershockPixelFx(at,(float)e.v/PxPerUnit); return; }
             if (e.k == 5 && VBhCollapse != null) { OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); shake = Mathf.Max(shake, 0.08f); return; }   // 🕳 블랙홀 터짐 — 그림은 Release 의 붕괴 그림 (vfx_blast 빼고)
-            if (e.k == 3) { if (!OrbShotAt(at)) Fireball(at, Mathf.Min((float)e.v / PxPerUnit, 0.45f) * 1.6f, 99f); OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); return; }   // ☄ 궤도 포격 착탄 — 둥근 고리 없이 폭발 그림 하나 (범위는 팔각 테두리 · 섬광은 ShotImpact)
-            if (!(e.k == 1 && VClusSplit != null)) RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);   // 분열 그림이 있으면 별도 고리 없음
-            if (e.k == 2) Fireball(at, (float)e.v / PxPerUnit * 1.6f, 99f);   // 💥 빨간 폭발 — 하나만 (09-27 여러 개로 채우니 너무 요란했다)
-            else FireFill(at, (float)e.v / PxPerUnit);                             // 💥 09-27 폭발 그림 = 맞는 범위 (전엔 상한에 막혀 1/3) · 크면 여러 개
+            if (e.k == 3)
+            {
+                float radius = (float)e.v / PxPerUnit;
+                if (!ResolveOrbitalShot(at, radius) && !OrbShotAt(at))
+                    Fireball(at, Mathf.Min(radius, .45f) * 1.6f, 99f);
+                OrbitSfx.Play("blast", .5f, .025f, .12f);
+                return;
+            }
+            if (e.cluster != ClusterPart.None && UseClusterSurface(e.clusterAwake))
+                BurstCluster(e, at);
+            else if (!TryTeslaBurst(e, at))
+            {
+                if (!(e.k == 1 && VClusSplit != null)) RingFx(at, Orange, 0.4f, (float)e.v * 2 / PxPerUnit);   // 분열 그림이 있으면 별도 고리 없음
+                if (e.k == 2) Fireball(at, (float)e.v / PxPerUnit * 1.6f, 99f);   // 💥 빨간 폭발 — 하나만 (09-27 여러 개로 채우니 너무 요란했다)
+                else FireFill(at, (float)e.v / PxPerUnit);                             // 💥 09-27 폭발 그림 = 맞는 범위 (전엔 상한에 막혀 1/3) · 크면 여러 개
+            }
             OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f);
             shake = Mathf.Max(shake, 0.05f);
         }

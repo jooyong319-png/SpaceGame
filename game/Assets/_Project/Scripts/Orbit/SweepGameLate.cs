@@ -113,6 +113,7 @@ namespace SalvageRun.Orbit
             if (lateGhosts.Count >= 64 || !viewOf.TryGetValue(id, out int vi) || vi >= views.Count) return;
             var v = views[vi]; if (v == null || v.sprite == null) return;
             var g = ghostPool.Count > 0 ? ghostPool.Pop() : Make(v.sprite, Vector3.zero, 0.2f, Color.white, 10);
+            g.gameObject.layer = v.gameObject.layer;
             g.sprite = v.sprite; g.transform.position = v.transform.position; g.transform.localScale = v.transform.localScale; g.transform.rotation = v.transform.rotation;
             g.color = v.color; g.sortingOrder = v.sortingOrder; g.enabled = true;
             lateGhosts.Add(new LateGhost { sr = g, at = at });

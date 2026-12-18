@@ -221,6 +221,19 @@ namespace SalvageRun.Orbit
                 }
                 return;
             }
+            if (id == "w_chain" || id == "w_chain_u" || id == "w_chain_a")
+            {
+                float unit = Mathf.Min(iconScale, maxRadius > 0 ? maxRadius/11f : iconScale);
+                Color color = GUI.color;
+                void Stroke(int x,int y,int u,int v) => PlanetWire(p+new Vector2(x,y)*unit,p+new Vector2(u,v)*unit,color,false,Mathf.Max(1,unit*1.7f));
+                // The broken rim leaves the lightning silhouette legible at minimum zoom.
+                Stroke(2,-7,-3,1); Stroke(-3,1,3,0); Stroke(3,0,-2,7);
+                Stroke(-4,-7,-8,-3); Stroke(-8,-3,-8,3); Stroke(-8,3,-5,6);
+                Stroke(4,7,8,3); Stroke(8,3,8,-3); Stroke(8,-3,5,-6);
+                if (id=="w_chain_u") { Stroke(7,-7,11,-7); Stroke(9,-9,9,-5); }
+                if (id=="w_chain_a") { Stroke(-6,-8,0,-11); Stroke(0,-11,6,-8); Stroke(-6,8,0,11); Stroke(0,11,6,8); }
+                return;
+            }
             if (id == "c_pow")
             {
                 Color ink = GUI.color; float scale = iconScale * Mathf.Min(1, planetView.zoom);

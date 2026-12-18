@@ -31,12 +31,6 @@ namespace SalvageRun.Orbit.Sim
                 return;
             }
 
-            if (M.endless)
-            {
-                M.depth++;
-                M.bestDepth = Math.Max(M.bestDepth, M.depth);
-            }
-
             PayContract(run);
             PayInterest(run);
             P53EndRewards();
@@ -54,7 +48,9 @@ namespace SalvageRun.Orbit.Sim
                 int rank = Array.IndexOf(OrbitOrder,run.launchOrbit);
                 if (rank >= 0 && !M.flags.Contains("broadcast:gate:"+rank)) M.pendingEpisode = rank+1;
             }
-            AdvanceGate(gate);
+            if (M.endless) SettleEndlessFloor(run);
+            else AdvanceGate(gate);
+            S.pendingRadio = M.pendingEpisode == 0 ? DockStory.AfterRun(S, M, Array.IndexOf(OrbitOrder,run.launchOrbit)) : null;
             S.rolls = 0;
             RollContract();
             Emit(SwEv.RunEnd);
@@ -66,6 +62,8 @@ namespace SalvageRun.Orbit.Sim
             M.won = true;
             M.awaitingSignOff = true;
             M.cleanReady = false;
+            M.pendingEpisode = 0;
+            S.pendingRadio = null;
             M.legend++;
             M.history.Add(new PastCompany
             {
@@ -176,13 +174,16 @@ namespace SalvageRun.Orbit.Sim
                     // RecordRun already captured the old orbit. Show the boss destination now.
                     if (S.orbit != LaunchOrbit) Preview();
                 }
-                else if (R.launchGate != null && --S.gateRuns <= 0)
-                {
-                    S.dead = true;
-                    Emit(SwEv.GameOver, 0, 0, M.clone, Frontier, "#" + M.clone);
-                }
+                else if (R.launchGate != null) SpendBossAttempt();
             }
-            if (!HasGate && !M.endless) M.cleanReady = true;
+            if (!HasGate) M.cleanReady = true;
+        }
+
+        void SpendBossAttempt()
+        {
+            if (--S.gateRuns > 0) return;
+            S.dead = true;
+            Emit(SwEv.GameOver, 0, 0, M.clone, BossRank, "#" + M.clone);
         }
     }
 }

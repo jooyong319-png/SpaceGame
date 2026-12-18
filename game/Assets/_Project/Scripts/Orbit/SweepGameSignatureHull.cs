@@ -8,7 +8,7 @@ namespace SalvageRun.Orbit
     {
         Vector2Int drillCentre;
         bool SectorRigActive => sim.BossPatternsEnabled && sim.SignatureActive &&
-            sim.Boss.kind!=BossPatternKind.StationCore && GatePx(sim.Frontier)!=null;
+            sim.Boss.kind!=BossPatternKind.StationCore && GatePx(sim.BossRank)!=null;
         static float Ramp(double t,double start,double end) =>
             Mathf.SmoothStep(0,1,Mathf.InverseLerp((float)start,(float)end,(float)t));
         static float SectorPose(BossPatternState b) =>
@@ -24,7 +24,7 @@ namespace SalvageRun.Orbit
         // Splitting in sprite space keeps the exposed machinery attached to the parent.
         void PoseSectorHull(Junk gate,BossPatternState b)
         {
-            var sprite=GatePx(sim.Frontier);
+            var sprite=GatePx(sim.BossRank);
             EnsureBossPlates(sprite);
             float k=SectorPose(b),unit=cam.orthographicSize*2/bpH;
             float age=(float)b.t;
@@ -104,8 +104,9 @@ namespace SalvageRun.Orbit
                 shear=k*(12+charge*14+(GentleHazards?0:Mathf.Sin(clock*4)*3))*(1-Mathf.Clamp01(seal*.47f));
                 tint=Color.Lerp(tint,new Color(.52f,.45f,1),k*(1-.58f*burst));
             }
+            var surface=SectorSurface(sprite,b,k,charge,roll);
             for(int i=0;i<4;i++){
-                var v=bossPlates[i];v.enabled=true;v.sharedMaterial=bossPlateMaterial;
+                var v=bossPlates[i];v.enabled=true;v.sharedMaterial=surface!=null?surface:bossPlateMaterial;
                 v.color=Color.Lerp(tint,new Color(1,.55f,.43f),struck*.55f);
                 float a=i%2==0?-1:1,d=i/2==0?-1:1;
                 var local=new Vector3(a*(width*.25f+splitX*k)+d*shear,d*(width*.25f+splitY*k),0);

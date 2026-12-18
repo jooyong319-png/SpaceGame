@@ -98,7 +98,7 @@ namespace SalvageRun.Orbit
             if (t > OpenSettle)
             {
                 float a = Mathf.Clamp01((t - OpenSettle) / 0.3f) * (t > 4f ? Mathf.Clamp01(1 - (t - 4f) / 0.3f) : 1);
-                Lbl(new Rect(0, RefH * 0.08f, vw, 48), "<size=30><b><color=#ffdf95" + Mathf.RoundToInt(a * 255).ToString("X2") + ">" + Loc.T("청소부 #") + sim.M.clone + Loc.T(" · 첫 방송") + "</color></b></size>", center);
+                Lbl(new Rect(0, RefH * 0.08f, vw, 48), "<size=30><b><color=#ffdf95" + Mathf.RoundToInt(a * 255).ToString("X2") + ">" + UiText("지구 궤도  ·  생방송", "Earth orbit  ·  LIVE") + "</color></b></size>", center);
             }
             if (t > OpenOut) { GUI.color = new Color(0.02f, 0.03f, 0.06f, Mathf.Clamp01((t - OpenOut) / 0.4f)); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); GUI.color = Color.white; }
             if (!openPressSfx && t > OpenPress) { openPressSfx = true; OrbitSfx.Play("buy", 0.8f); }

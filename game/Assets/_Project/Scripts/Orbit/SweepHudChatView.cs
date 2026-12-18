@@ -368,7 +368,7 @@ namespace SalvageRun.Orbit
         {
             FeedFrame(box,interference,run);
             Lbl(new Rect(box.x+20,box.y+5,43,18),"<size=11><color=#ff8276><b>LIVE</b></color></size>",label);
-            int number = Mathf.RoundToInt(Mathf.Max(0, viewers));
+            int number = sim.M.totalRuns==0 ? 3 : Mathf.RoundToInt(Mathf.Max(0, viewers));
             if (number != chatViewerNumber || chatViewerEnglish != Loc.En)
             {
                 chatViewerNumber = number; chatViewerEnglish = Loc.En;

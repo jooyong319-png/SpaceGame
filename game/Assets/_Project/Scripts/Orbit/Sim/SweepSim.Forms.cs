@@ -36,8 +36,12 @@ namespace SalvageRun.Orbit.Sim
         }
         /// <summary>🔧 포탑 그림 단계 (d4dda046 원본 규칙) — 전용 둘째 칸(_b) 2 · 각성(_x) 3 · 전용 칸 없는 배는 과부하 2 · ◆ 과열 사격 3</summary>
         public int MainTier { get { var k = Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return FLv('x') > 0 ? 3 : FLv('b') > 0 ? 2 : 1; } }
-        public bool AwkOwned => Ship >= 1 && FLv('x') > 0 || Lv("w_chain_a") > 0 || Lv("w_frz_a") > 0 || Lv("w_clus_a") > 0;
+        public bool ShipAwakening => Ship >= 1 && FLv('x') > 0;
+        public bool AwkOwned => ShipAwakening || Lv("w_chain_a") > 0 || Lv("w_frz_a") > 0 || Lv("w_clus_a") > 0;
         public double AwkGauge => R == null ? 0 : R.awkG;
+        // A full gauge waits only if Storm is the sole awakening. Other effects keep their own timing.
+        public double AwakeningWait => R != null && R.awkG >= 1 && R.t < R.stormReadyAt
+            && Lv("w_chain_a") > 0 && AwkEffectCount == 1 ? R.stormReadyAt - R.t : 0;
         public int AwkEffectCount => (Ship >= 1 && FLv('x') > 0 ? 1 : 0) + (Lv("w_chain_a") > 0 ? 1 : 0) + (Lv("w_frz_a") > 0 ? 1 : 0) + (Lv("w_clus_a") > 0 ? 1 : 0);
         public string AwkName => AwkEffectCount > 1 ? (Loc.En ? "Combined awakening" : "복합 각성") : Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : Lv("w_chain_a") > 0 ? Loc.T("뇌운 핵") : Lv("w_frz_a") > 0 ? Loc.T("절대영도") : Loc.T("파쇄 성운");
         double awkPow = 1, awkRad = 1; bool awakening;
@@ -47,13 +51,13 @@ namespace SalvageRun.Orbit.Sim
         {
             if (!AwkOwned || R == null || awakening || R.awkG >= 1) return;
             R.awkG = Math.Min(1, R.awkG + v);
-            if (R.awkG >= 1) Emit(SwEv.Pop, R.ax, R.ay - 30, 0, 4, Loc.T("각성 준비!"));
+            if (R.awkG >= 1 && AwakeningWait == 0) Emit(SwEv.Pop, R.ax, R.ay - 30, 0, 4, Loc.T("각성 준비!"));
         }
         /// <summary>주포 한 발 뒤 — 게이지가 차 있으면 각성 (다시 터뜨리지 않는다)</summary>
         void MainShotAfter()
         {
             var r = R; if (r == null || awakening) return;
-            if (AwkOwned && r.awkG >= 1) { r.awkG = 0; awakening = true; Awaken(); awakening = false; }
+            if (AwkOwned && r.awkG >= 1 && AwakeningWait == 0) { r.awkG = 0; awakening = true; Awaken(); awakening = false; }
         }
         Junk NearTarget(double x, double y, double rad, HashSet<Junk> skip)
         {
@@ -83,9 +87,28 @@ namespace SalvageRun.Orbit.Sim
                 }
                 case MissileShip: Emit(SwEv.Awake, ShipX, ShipY, 0, MissileShip); for (int i = 0; i < 3; i++) MissileFire(); break;   // 포화 발사
             }
-            if (Lv("w_chain_a") > 0) { r.ax = sx; r.ay = sy; Emit(SwEv.Awake, sx, sy, 130, 102); for (int i = 0; i < 3; i++) { r.ax = sx + (i - 1) * 70; Tesla(); } }
+            if (Lv("w_chain_a") > 0 && r.t >= r.stormReadyAt)
+            {
+                r.stormReadyAt = r.t + StormInterval;
+                r.ay = sy;
+                Emit(SwEv.Awake, sx, sy, 130, 102);
+                var tip = LaunchSide(TeslaCat, sx, sy);
+                for (int i = -1; i <= 1; i++) { r.ax = sx + i * 70; TeslaFrom(tip); }
+            }
             if (Lv("w_frz_a") > 0) { r.ax = sx; r.ay = sy; awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); double previousPower = wMul; wMul = UpgradeDamageScale(Lv("w_frz_u")); FrostShot(); wMul = previousPower; awkRad = 1; }
-            if (Lv("w_clus_a") > 0) { awkRad = 1.8; Emit(SwEv.Awake, sx, sy, 170, 106); for (int i = 0; i < 4; i++) { r.ax = sx + (i == 0 ? 0 : Math.Cos(i * Math.PI * 2 / 3) * 110); r.ay = sy + (i == 0 ? 0 : Math.Sin(i * Math.PI * 2 / 3) * 80); ClusShot(); } awkRad = 1; }
+            if (Lv("w_clus_a") > 0)
+            {
+                awkRad = 1.8;
+                Emit(SwEv.Awake, sx, sy, 170, 106);
+                var tip = LaunchSide(6, sx, sy);
+                for (int i = 0; i < 4; i++)
+                {
+                    r.ax = sx + (i == 0 ? 0 : Math.Cos(i * Math.PI * 2 / 3) * 110);
+                    r.ay = sy + (i == 0 ? 0 : Math.Sin(i * Math.PI * 2 / 3) * 80);
+                    ClusterFrom(tip);
+                }
+                awkRad = 1;
+            }
             r.ax = sx; r.ay = sy; awkPow = 1;
         }
 

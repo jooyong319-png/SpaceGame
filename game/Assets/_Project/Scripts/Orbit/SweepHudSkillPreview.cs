@@ -63,6 +63,9 @@ namespace SalvageRun.Orbit
                 case "d_n": case "b_n": case "n_seed": case "v_volley":
                 case "w_laser": case "w_laser_u": case "w_laser_a":
                 case "w_mine": case "w_mine_u": case "w_mine_a":
+                case "w_chain_u":
+                    return planetLayout != null && planetLayout.byStage.TryGetValue(planetHoverStage, out var orb) && orb.level == 3 ? "w_chain_u3" : id;
+                case "w_chain": case "w_chain_a":
                 case "w_frz": case "w_frz_u": case "w_frz_a":
                 case "w_rail": case "w_rail_u": case "w_rail_a":
                 case "w_orb": case "w_orb_u": case "w_orb_a":

@@ -18,12 +18,14 @@ namespace SalvageRun.Orbit.Sim
             new[] { "w_clus", "w_clus_u", "cluster_cycle", "cluster_radius", "cluster_target", "w_clus_a" },
             new[] { "c_spin", "c_first", "c_crit", "heat_hold", "f_chainload" },
             new[] { "g_echo", "g_pierce", "g_curtain", "fm_c", "fm_speed", "fm_lock", "fm_x", "fh_a", "fh_b", "fh_c", "fh_x" },
-            new[] { "v_volley", "salvo_charge", "salvo_opening", "salvo_duration" }
+            new[] { "v_volley", "salvo_charge", "salvo_opening", "salvo_duration" },
+            // Append only. Saved discoveries are keyed by route number.
+            new[] { "w_chain", "w_chain_u", "w_chain_a" }
         };
-        public static readonly string[] CommonSkills = { "c_pow", "c_rad", "fm_a", "c_fuel", "e_val", "o_wide", "auto_pilot", "prep_runs", "boss_runs",
+        public static readonly string[] CommonSkills = { "c_pow", "c_rad", "fm_a", "c_fuel", "e_val", "o_wide", "o_density", "auto_pilot", "prep_runs", "boss_runs",
             "auto_speed", "auto_scan", "auto_cluster", "auto_value", "auto_boss", "auto_volley", "auto_fuel", "auto_hazard" };
         public static readonly string[] RemovedRouteSkills = { "fm_b", "z7_output", "z8_output", "z9_output", "z10_output", "z11_output" };
-        // The circuit and the price calculation must use the same interleaved stages.
+        // Purchase order of the three routes that interleave levels of related upgrades.
         static readonly (string id, int stage)[][] InterleavedRoutes =
         {
             new[] { ("d_n", 1), ("d_spd", 1), ("d_n", 2), ("d_reach", 1), ("d_spd", 2), ("d_n", 3), ("d_grade", 1), ("d_grade", 2), ("d_king", 1) },
@@ -53,8 +55,8 @@ namespace SalvageRun.Orbit.Sim
 
         public string RouteName(int route)
         {
-            string[] ko = { "드론", "블랙홀", "초신성", "레이저", "레일건", "궤도 포격", "기뢰", "냉동", "분열탄", "예열 사격", Ship == HarpoonShip ? "작살 특화" : Ship == MissileShip ? "미사일 특화" : "빔 특화", "전탄 발사" };
-            string[] en = { "Drones", "Black holes", "Supernovas", "Laser", "Railgun", "Bombardment", "Mines", "Frost", "Cluster", "Heated fire", Ship == HarpoonShip ? "Harpoon" : Ship == MissileShip ? "Missile" : "Beam", "Full salvo" };
+            string[] ko = { "드론", "블랙홀", "초신성", "레이저", "레일건", "궤도 포격", "기뢰", "냉동", "분열탄", "예열 사격", Ship == HarpoonShip ? "작살 특화" : Ship == MissileShip ? "미사일 특화" : "빔 특화", "전탄 발사", "전격 구체" };
+            string[] en = { "Drones", "Black holes", "Supernovas", "Laser", "Railgun", "Bombardment", "Mines", "Frost", "Cluster", "Heated fire", Ship == HarpoonShip ? "Harpoon" : Ship == MissileShip ? "Missile" : "Beam", "Full salvo", "Tesla orb" };
             return Loc.En ? en[route] : ko[route];
         }
         public IEnumerable<int> RouteStats(int route)
@@ -138,7 +140,7 @@ namespace SalvageRun.Orbit.Sim
             {
                 // Old saves did not record prices: establish their refund basis once.
                 for (int i = 0; i < NodeCount; i++)
-                    if (!Retired(i)) for (int l = 0; l < S.lv[i]; l++) S.skillPaid[i] += CostAt(i, l);
+                    if (!Retired(i) && S.lv[i] > 0) S.skillPaid[i] = UnrecordedPayment(i, S.lv[i]);
                 S.skillLedgerVersion = 1;
             }
             MigrateExpandedSkills(savedVersion);

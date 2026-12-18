@@ -10,7 +10,123 @@ namespace SalvageRun.Tests
     public class SkillRouteTests
     {
         static int Ix(string id) => Array.FindIndex(SweepSim.Nodes,n=>n.id==id);
+        [TestCase(3, 0)] [TestCase(4, 1)] [TestCase(6, 1)]
+        [TestCase(7, 2)] [TestCase(8, 2)] [TestCase(9, 3)]
+        public void DensityTilesAreIndependentOfOrbitWidth(int zone, int available)
+        {
+            int mask = SweepSim.OrbitOrder.Take(zone + 1).Aggregate(0, (m, id) => m | (1 << id));
+            var s = new SweepSim(new SweepState { main = 0, planets = mask, orbit = SweepSim.OrbitOrder[zone], cash = 1e15 },
+                new SweepMeta { bestZone = zone }, 3);
+            int ix = Ix("o_density");
+            int baseline = s.JunkTarget;
+            double width = s.Bo, value = s.JunkCapMul;
+            for (int level = 1; level <= available; level++)
+            {
+                double cost = s.TileCost(ix);
+                Assert.That(cost, Is.EqualTo(new double[] { 1200000, 140000000, 1800000000 }[level-1]));
+                s.S.cash = cost - 1;
+                Assert.That(s.BuyTile(ix), Is.False);
+                s.S.cash = cost;
+                Assert.That(s.BuyTile(ix), Is.True);
+                Assert.That(s.S.lv[ix], Is.EqualTo(level));
+                Assert.That(s.JunkTarget, Is.EqualTo(Math.Round(baseline * (1 + .2 * level))));
+                Assert.That(s.JunkCapMul, Is.EqualTo(value));
+                Assert.That(s.Bo, Is.EqualTo(width));
+            }
+            s.S.cash = 1e15;
+            Assert.That(s.BuyTile(ix), Is.False);
+        }
+
+        [Test]
+        public void DensitySurvivesReloadAndFeedsPreviewLaunchAndRefill()
+        {
+            var s = Full();
+            s.S.orbit = SweepSim.OrbitOrder[11];
+            s.S.gateWait = 2;
+            s.S.lv[Ix("o_wide")] = SweepSim.WideMax;
+            Assert.That(s.JunkTarget, Is.EqualTo(200));
+            for (int i = 1; i <= 3; i++)
+            {
+                Assert.That(s.BuyTile(Ix("o_density")), Is.True);
+                Assert.That(s.SkillReadout("o_density", i), Does.Contain((200 + 40 * i).ToString()));
+            }
+            s = new SweepSim(JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(s.S)), s.M, 14);
+            s.Preview();
+            Assert.That(s.R.junk.Count, Is.EqualTo(320));
+            s.StartRun();
+            Assert.That(s.R.junk.Count, Is.EqualTo(320));
+            s.R.junk.Clear();
+            s.R.refill = 0;
+            s.Tick(.025, 480, 310, false, false);
+            Assert.That(s.R.junk.Count, Is.EqualTo(4));
+        }
+
+        [TestCase(0)] [TestCase(1)]
+        public void PriorCatalogKeepsItsLevelsAndGetsNoFreeDensity(int ledgerVersion)
+        {
+            const int last = 339; // v51 before the density purchase was added.
+            Assert.That(Ix("o_density"), Is.EqualTo(last));
+            var saved = new SweepState { version = 51, skillLedgerVersion = ledgerVersion, main = 0, planets = 4095, lv = new int[last], skillPaid = new double[last] };
+            saved.lv[Ix("o_wide")] = 20;
+            saved.lv[Ix("auto_hazard")] = 1;
+            // Only saves with a payment ledger contain historical purchase amounts.
+            if (ledgerVersion != 0) saved.skillPaid[Ix("auto_hazard")] = 95000000;
+            var meta = new SweepMeta { bestZone = 11 };
+            SweepSaveValidation.Validate(saved, meta);
+            var s = new SweepSim(saved, meta, 3);
+            SweepSaveValidation.Validate(s.S, s.M);
+            Assert.That(s.S.version, Is.EqualTo(SweepState.CurrentVersion));
+            Assert.That(s.Lv("o_wide"), Is.EqualTo(20));
+            Assert.That(s.Lv("auto_hazard"), Is.EqualTo(1));
+            Assert.That(s.S.skillPaid[Ix("auto_hazard")], Is.EqualTo(95000000));
+            Assert.That(s.Lv("o_density"), Is.Zero);
+            Assert.That(s.S.skillPaid[last], Is.Zero);
+        }
+
         static SweepSim Full(int ship=0) => new SweepSim(new SweepState { main=ship, planets=4095, cash=1e15 },new SweepMeta { bestZone=11 },3);
+        [TestCase(0)] [TestCase(1)]
+        public void RouteRefundPreservesOlderPaymentsAlongsideRepricedUpgrades(int ledgerVersion)
+        {
+            var s = Full();
+            int orb = Ix("w_chain"), up = Ix("w_chain_u"), route = SweepSim.SkillRoute(orb);
+            s.S.cash = 360_000_000;
+            s.S.lv[orb] = s.S.lv[up] = 1;
+            s.S.skillLedgerVersion = ledgerVersion;
+            if (ledgerVersion != 0)
+            {
+                s.S.skillPaid[orb] = 2_400_000;
+                s.S.skillPaid[up] = 4_800_000;
+            }
+            s = new SweepSim(JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(s.S)), s.M, 3);
+            Assert.That(s.RouteRefund(route), Is.EqualTo(7_200_000));
+            Assert.That(s.TileCost(up), Is.EqualTo(360_000_000));
+            Assert.That(s.BuyTile(up), Is.True);
+            Assert.That(s.S.cash, Is.Zero);
+            s = new SweepSim(JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(s.S)), s.M, 3);
+            Assert.That(s.RouteRefund(route), Is.EqualTo(367_200_000));
+            Assert.That(s.ResetSkillRoute(route), Is.True);
+            Assert.That(s.ResetSkillRoute(route), Is.False);
+            Assert.That(s.S.cash, Is.EqualTo(367_200_000));
+        }
+
+        [Test]
+        public void ActiveSkillPricesIncreaseAtEachLevel()
+        {
+            var s = Full();
+            for (int i = 0; i < SweepSim.NodeCount; i++)
+            {
+                var node = SweepSim.Nodes[i];
+                if (SweepSim.Retired(i) || node.id.StartsWith("p_")) continue;
+                double previous = 0;
+                for (int level = 0; level < node.max; level++)
+                {
+                    double price = s.StageCost(i, level, level + 1);
+                    Assert.That(price, Is.GreaterThan(previous), node.id);
+                    previous = price;
+                }
+            }
+        }
+
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
         public void EveryActiveSkillHasExactlyOneVisibleHome(int ship)
         {

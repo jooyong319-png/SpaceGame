@@ -69,6 +69,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(x, y, w, bh), Loc.T(it.body), paperBody); y += bh + 16;
                 Lbl(new Rect(x, y, w, 16), Loc.T("— 궤도일보 궤도부"), paperSmall);
             }
+            if (DiaryAvailable && Bt(new Rect(box.xMax-274,box.y+6,154,24),UiText("서 PD의 일기","Seo’s diary"),btnOff)) OpenDiary();
             if (Bt(new Rect(box.xMax - 110, box.y + 6, 100, 24), Loc.T("닫기 (Esc)"), btn)) newsOpen = false;
         }
 
@@ -152,13 +153,14 @@ namespace SalvageRun.Orbit
                     ReportText(new Rect(x+445,y,164,22),stage,14,ink);
                     ReportText(new Rect(x+610,y,143,22),stats,13,ink,cost);
                 }
-                ReportText(new Rect(x,425,776,26),UiText("오늘도 궤도는 깨끗합니다.","Another day, another clean orbit."),16,"afc6da",center);
-                if (ReportButton(new Rect(x+120,468,260,48),UiText("무한 궤도로 ▸","Endless orbit ▸"),true))
+                ReportText(new Rect(x,425,776,26),UiText("다음 시즌은 지구에서 새 함선으로 시작합니다. 방송 기록은 남습니다.","Next season starts on Earth with a fresh ship. Broadcast records carry over."),16,"afc6da",center);
+                if (DiaryAvailable && ReportButton(new Rect(x,468,218,48),UiText("서 PD의 일기","Seo’s diary"),false)) OpenDiary();
+                if (ReportButton(new Rect(x+230,468,256,48),UiText("무한 궤도로 ▸","Endless orbit ▸"),false))
                 {
                     sim.EnterEndless(); game.Save(); flow = 2; lobby = false;
                     OrbitSfx.Play("launch",.8f);
                 }
-                if (ReportButton(new Rect(x+396,468,260,48),"#"+(M.clone+1)+UiText(" 출근"," · Start shift"),false))
+                if (ReportButton(new Rect(x+498,468,278,48),UiText("다음 시즌 출근","Start next season"),true))
                     StartNextShift();
                 var erase = new Rect(x+288,541,200,29);
                 ReportText(erase,UiText("기록까지 모두 지우기","Erase all save data"),12,
@@ -175,6 +177,7 @@ namespace SalvageRun.Orbit
             sim.M.cleanReady = false; sim.M.endless = false;
             sim.NextClone();
             sim.M.won = false;
+            endStage = 0; ClearRadio(); ClearConversation();
             lobby = false; flow = 2; castPick = -1;
             castPhase = -1;
             game.Save();

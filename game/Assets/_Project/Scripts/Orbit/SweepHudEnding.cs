@@ -12,6 +12,11 @@ namespace SalvageRun.Orbit
         void EndGo(int stage)
         {
             endStage = stage; endAt = Time.unscaledTime; endBeat = 0;
+            if (stage==3 && !DockStory.Seen(sim.M,"credits"))
+            {
+                DockStory.Remember(sim.M,"credits");
+                game.Save();
+            }
         }
 
         void FilmSound(int beat, string sound, float volume, float pitch)
@@ -80,7 +85,7 @@ namespace SalvageRun.Orbit
             LastOrbit(t,centerX,visible);
             GUI.color = new Color(1,1,1,visible);
             ReportText(new Rect(0,213,vw,30),"EP. "+sim.M.clone,16,"78d9ca",center);
-            ReportText(new Rect(0,243,vw,72),"<b>"+Loc.T("최종화")+"</b>",54,"ffd076",center);
+            ReportText(new Rect(0,243,vw,72),"<b>"+UiText("방송 종료","OFF AIR")+"</b>",54,"ffd076",center);
             ReportText(new Rect(0,320,vw,28),UiText("마지막 잔해 수거 완료","Final debris recovered"),16,"c0d3e2",center);
             GUI.color = Color.white;
             if (t > .85f && signal > 0)
@@ -88,8 +93,8 @@ namespace SalvageRun.Orbit
                 float a = Mathf.SmoothStep(0,1,(t-.85f)/.3f)*signal;
                 GUI.color = new Color(1,1,1,a);
                 ReportText(new Rect(0,437,vw,22),Loc.T("윤 대리"),13,"ffd076",center);
-                ReportText(new Rect(32,465,vw-64,32),UiText("첫 방송부터 함께해 주신 여러분, 여기서 방송을 마칩니다.",
-                    "To everyone who's been here since day one, this is our last sign-off."),18,"e3eef8",center);
+                ReportText(new Rect(32,465,vw-64,32),UiText("내일은 출근 도장 안 찍으셔도 돼요. 푹 주무세요.",
+                    "No need to clock in tomorrow. Sleep in."),18,"e3eef8",center);
                 GUI.color = Color.white;
             }
             float width = Mathf.Round(170*(reduceMotion ? 1 : Mathf.SmoothStep(0,1,t/.48f)*signal));
@@ -103,132 +108,113 @@ namespace SalvageRun.Orbit
             SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(rank,0,SweepSim.OrbitOrder.Length-1)]].name;
 
         // Stop the scroll on the censored credit. Its timing follows the actual cast length.
+        // The feed in the cockpit and the closing credits share the exact same seven seats.
+        void StandbyRow(float cx,float y,float w,float age)
+        {
+            for (int i=0;i<=StandbyPods;i++)
+            {
+                float x = Mathf.Round(cx+(i-StandbyPods*.5f)*(w+14));
+                var pod = new Rect(x-w*.5f,y,w,w*2);
+                var glass = ClonePod(pod);
+                bool empty = i==StandbyPods;
+                if (!empty)
+                {
+                    CloneBodyArt(BodyIn(glass),1,new Color(.77f,.89f,.98f),false);
+                    PodFront(glass,.85f,false,i);
+                }
+                float dim = empty ? 0 : Mathf.SmoothStep(0,1,(age-1.65f-i*.91f)/.55f);
+                if (dim>0)
+                {
+                    FilmSound(i+1,"tick",.37f,1.12f-i*.082f);
+                    CastBox(pod,new Color(.014f,.029f,.052f,dim*.86f));
+                }
+                CastBox(new Rect(x-8,pod.yMax+3,16,2),empty?CastGold:Color.Lerp(CloneTeal,AirDark,dim));
+                if (empty) ReportText(new Rect(x-30,pod.yMax+6,60,18),"#0",13,"ffce74",center);
+            }
+        }
+
         bool EndCredits(float t)
         {
             CastFill(AirDark);
-            var m = sim.M;
-            int previous = 0;
-            foreach (var h in m.history) if (!h.won) previous++;
-            float distance = 340 + previous*34;
-            float roll = distance / Mathf.Min(72,51 + previous*.65f);
-            float hold = t - roll;
-            float y = 324 - distance * Mathf.Clamp01(t/roll);
-            if (reduceMotion)
+            float cx = Mathf.Round(vw/2);
+            StandbyRow(cx,54,94,t);
+            void Credit(float y,string role,string name)
             {
-                // Page through long histories at rest.
-                int page = Mathf.FloorToInt(t/roll * (previous+10)/9);
-                y = Mathf.Max(324-distance, 102 - page*306);
+                ReportText(new Rect(cx-324,y,228,32),role,15,"87c9c2",cost);
+                ReportText(new Rect(cx-65,y,390,32),name,18,"e2ecfa");
             }
-            void Row(string text, float height, int size, string ink, float opacity=1)
+            float start = reduceMotion ? 0 : Mathf.Round(22*(1-Mathf.SmoothStep(0,1,t/1.5f)));
+            Credit(295+start,UiText("출연","On camera"),Loc.T("청소부")+"  #"+sim.M.clone);
+            Credit(332+start,UiText("정비","Maintenance"),UiText("고 영감","Go"));
+            Credit(369+start,UiText("인사팀","Personnel"),Loc.T("윤 대리"));
+            Credit(406+start,UiText("연출","Production"),UiText("서 PD","Producer Seo"));
+            Credit(443+start,UiText("함께한 시청자들","With our viewers"), UiText("야간근무 · 애아빠 · 토성까지 외","NightShift, BabyDad, ToSaturn & more"));
+            if (t>=7.3f)
             {
-                float mid = y + height*.5f;
-                if (mid >= 24 && mid <= RefH-28)
-                {
-                    float edge = Mathf.Min(Mathf.Clamp01((mid-26)/66),Mathf.Clamp01((RefH-30-mid)/65));
-                    GUI.color = new Color(1,1,1,opacity*edge);
-                    ReportText(new Rect(24,Mathf.Round(y),vw-48,height),text,size,ink,center);
-                    GUI.color = Color.white;
-                }
-                y += height;
+                FilmSound(7,"talk",.36f,.68f);
+                GUI.color = new Color(1,1,1,Mathf.SmoothStep(0,1,(t-7.3f)/.34f));
+                ReportText(new Rect(cx-222,497,444,44),"<color=#ff9588>#0</color>     "+DockLines.Text("E04"),22,"ffe3a2",center);
+                GUI.color = Color.white;
             }
-            Row(Loc.T("출연"),48,22,"ffce76");
-            foreach (var h in m.history)
-            {
-                if (h.won) continue;
-                string pl = ReachedOrbit(h.reached);
-                Row(Loc.T("청소부 #")+h.company+"   ·   "+UiText(pl+"에서 송출 중단","Signal lost at "+pl),34,16,"9aafc1");
-            }
-            Row(Loc.T("청소부 #")+m.clone+"   ·   "+Loc.T("완주"),34,17,"ffdf95");
-            y += 24;
-            Row(UiText("함께 본 시청자들","Viewers who stayed with us"),38,17,"a5c7d8");
-            Row(Loc.T("궤도덕후")+" · "+Loc.T("토성까지")+" · "+Loc.T("야간근무"),34,16,"dfedf6");
-            y += 36;
-            Row(Loc.T("제작"),48,22,"ffce76");
-            bool cut = hold >= .36f;
-            float creditTop = y;
-            Row(cut ? Loc.T("관리자에 의해 삭제된 메시지입니다") : Loc.T("케슬러 방송"),34,16,cut ? "8596ad":"d4e5f0");
-            if (cut)
-            {
-                FilmSound(1,"tick",.58f,.69f);
-                if (!reduceMotion && flashLv == 0 && hold < .72f)
-                    CastBox(new Rect(vw/2-155,creditTop+5,310*(1-(hold-.36f)/.36f),24),new Color(.46f,.65f,.72f,.44f));
-            }
-            if (hold > .79f)
-            {
-                if (ChatMode == ChatFull) FilmFeed(hold-.79f,true);
-                else if (hold >= 2.67f)
-                {
-                    y += 34;
-                    Row("<color=#ff897e>#0</color>   "+Loc.T("고마워"),40,20,"ffe9be",Mathf.SmoothStep(0,1,(hold-2.67f)/.38f));
-                }
-                if (hold > 2.67f) FilmSound(2,"coin",.28f,.58f);
-            }
-            FadeBroadcast(Mathf.Max(1-Mathf.SmoothStep(0,1,t/.48f),Mathf.SmoothStep(0,1,(hold-4.9f)/.68f)));
-            return hold >= 5.6f;
+            FadeBroadcast(Mathf.Max(1-Mathf.SmoothStep(0,1,t/.44f),Mathf.SmoothStep(0,1,(t-10.35f)/.8f)));
+            return t>=11.15f;
         }
 
-        void EndPods(float t)
+        void MorningEdition(float t)
         {
-            CloneLab();
-            const float gap = 132, pw = 104, ph = 208, y0 = 156;
-            const float lastOffset = StandbyPods*gap*.5f;
-            float cx = Mathf.Round(vw/2);
-            float wake = Mathf.SmoothStep(0,1,(t-3.54f)/.63f);
-            for (int i=0; i<=StandbyPods; i++)
+            CastFill(AirDark);
+            float x = Mathf.Round(vw/2)-393;
+            float y = 36+(reduceMotion?0:Mathf.Round(24*(1-Mathf.SmoothStep(0,1,t/.44f))));
+            var ink = new Color(.10f,.15f,.18f);
+            var warm = new Color(.91f,.876f,.78f);
+            CastBox(new Rect(x,y,786,528),warm);
+            void Text(float left,float top,float width,float height,string text,int size,string color="1c2830",GUIStyle style=null)
+                => ReportText(new Rect(x+left,y+top,width,height),text,size,color,style);
+            void Rule(float top,float weight) => CastBox(new Rect(x+31,y+top,724,weight),ink);
+            Text(31,15,416,52,UiText("궤도일보","The Orbital Daily"),34);
+            Text(457,28,296,29,UiText("11월 25일    /    조간    1면","NOV 25    /    MORNING EDITION"),15,"354550",cost);
+            Rule(72,3); Rule(79,1);
+            Text(30,94,726,55,DockLines.Text("N01"),31,"121d25",center);
+            Rule(159,1);
+            var photo = new Rect(x+33,y+183,262,233);
+            CastBox(photo,new Color(.05f,.1f,.15f));
+            var earth = PlanetArt.Icon(0);
+            GUI.DrawTextureWithTexCoords(new Rect(photo.x+50,photo.y+36,162,162),earth.texture,SprUV(earth));
+            for (int i=0;i<40;i++)
             {
-                bool last = i == StandbyPods;
-                float x = cx-lastOffset+i*gap;
-                float dim = last ? 0 : Mathf.SmoothStep(0,1,(t-1.02f-i*.4f)/.46f);
-                var pod = new Rect(x-pw/2,y0,pw,ph);
-                var glass = ClonePod(pod);
-                if (!last)
-                {
-                    var b = BodyIn(glass);
-                    CloneBodyArt(b,1,new Color(.43f,.55f,.61f),false);
-                    PodFront(glass,.85f,false,i);
-                    if (dim > 0) FilmSound(i+1,"tick",.52f,1.12f-i*.1f);
-                    CastBox(glass,new Color(.018f,.026f,.04f,.94f*dim));
-                    CastBox(pod,new Color(.016f,.023f,.038f,.62f*dim));
-                }
-                else
-                {
-                    CastBox(glass,new Color(.97f,.72f,.24f,.04f+.19f*wake));
-                    if (wake > 0) FilmSound(StandbyPods+1,"talk",.52f,.58f);
-                }
-                Color light = last ? Color.Lerp(new Color(.16f,.2f,.27f),CastGold,wake) :
-                    Color.Lerp(CloneTeal,new Color(.1f,.14f,.19f),dim);
-                CastBox(new Rect(x-12,y0+ph+6,24,2),light);
-                GUI.color = light;
-                Lbl(new Rect(x-60,y0+ph+16,120,26),last ? (wake > .08f ? "<size=18>#0</size>" : "") :
-                    dim > .7f ? "—" : "#"+(sim.M.clone+1+i),center);
+                float r = i*Mathf.PI/20f + (reduceMotion?0:t*.09f);
+                float px = 106*Mathf.Cos(r), py = 97*Mathf.Sin(r);
+                CastBox(new Rect(photo.center.x+Mathf.Round(px)-2,photo.center.y+Mathf.Round(py)-2,4,4),CastGold);
+            }
+            Text(325,183,424,28,UiText("케슬러 그룹    /    기념 행사","KESSLER GROUP    /    CELEBRATION"),16,"864323");
+            Text(325,219,424,49,UiText("금빛 위성 10만 기 발사","100,000 gold satellites"),26);
+            string copy=KWrap(DockLines.Text("N02"),17,416);
+            int row=0;
+            foreach(string line in copy.Split('\n'))
+                Text(326,284+27*row++,424,26,line,17);
+            Rule(440,1);
+            if (t>3.15f)
+            {
+                FilmSound(1,"tick",.38f,.76f);
+                GUI.color = new Color(1,1,1,Mathf.SmoothStep(0,1,(t-3.15f)/.42f));
+                Text(34,456,720,36,DockLines.Text("N03"),17);
                 GUI.color = Color.white;
             }
-            if (wake > 0 && !reduceMotion)
-            {
-                // Pass the last light from the empty pod into the closing message.
-                float link = Mathf.SmoothStep(0,1,(t-3.6f)/.85f);
-                var color = new Color(.92f,.69f,.3f,.64f*(1-Mathf.SmoothStep(0,1,(t-5.2f)/1.1f)));
-                float leg = Mathf.Round(Mathf.Min(1,link*3)*42);
-                float line = Mathf.Round(Mathf.Max(0,(link*3-1)*.5f)*lastOffset);
-                CastBox(new Rect(cx+lastOffset,414,2,leg),color);
-                CastBox(new Rect(cx+lastOffset-line,456,line,2),color);
-                CastBox(new Rect(cx+lastOffset-line-2,412+leg,6,6),color);
-            }
-            if (t > 4.08f)
-            {
-                float a = Mathf.SmoothStep(0,1,(t-4.08f)/.72f);
-                GUI.color = new Color(1,1,1,a);
-                ReportText(new Rect(0,492,vw,38),Loc.T("이제 멈춰도 돼"),24,"ffe6ac",center);
-                ReportText(new Rect(0,534,vw,24),"#0   →   #"+sim.M.clone,15,"b3c6dd",center);
-                GUI.color = Color.white;
-            }
-            FadeBroadcast(Mathf.Max(1-Mathf.SmoothStep(0,1,t/.72f),Mathf.SmoothStep(0,1,(t-7.18f)/.82f)));
+            FadeBroadcast(Mathf.Max(1-Mathf.SmoothStep(0,1,t/.48f),Mathf.SmoothStep(0,1,(t-9)/.8f)));
         }
 
         bool EndingNew()
         {
             if (!EndingFilm) return false;
-            if (endStage == 0) EndGo(sim.M.awaitingSignOff ? 9 : 10);
+            if (endStage == 0)
+            {
+                if (!sim.M.awaitingSignOff && DockStory.Seen(sim.M,"credits"))
+                {
+                    endStage = 3; endAt = -10;
+                    return false;
+                }
+                EndGo(sim.M.awaitingSignOff ? 9 : 10);
+            }
             if (endStage == 9) { SignOffConsole(Time.unscaledTime-endAt); return true; }
             float t = Time.unscaledTime-endAt;
             if (t > .32f && EndSkip())
@@ -240,7 +226,7 @@ namespace SalvageRun.Orbit
             bool advance;
             if (endStage == 10) { EndFinale(t); advance = t >= 4.8f; }
             else if (endStage == 11) advance = EndCredits(t);
-            else { EndPods(t); advance = t >= 8; }
+            else { MorningEdition(t); advance = t >= 9.8f; }
             if (t > .32f) SkipHint();
             if (advance) EndGo(endStage == 12 ? 3 : endStage+1);
             return true;

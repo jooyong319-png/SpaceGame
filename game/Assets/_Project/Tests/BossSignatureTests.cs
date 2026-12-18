@@ -7,6 +7,130 @@ namespace SalvageRun.Tests
 {
     public class BossSignatureTests
     {
+        static SweepSim EndlessPilot(int seed, bool extraAttempt = false)
+        {
+            var sim = new SweepSim(new SweepState { main = 0, planets = 4095, orbit = 11 },
+                new SweepMeta { bestZone = 11, won = true }, seed);
+            if (extraAttempt) sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == "boss_runs")] = 1;
+            sim.M.history.Add(new PastCompany { company = sim.M.clone, won = true });
+            sim.EnterEndless();
+            return sim;
+        }
+
+        static void Land(SweepSim s)
+        {
+            s.R.fuel = 0;
+            s.ManualFire = true;
+            for (int n = 0; !s.R.over && n < 600; n++) Frame(s);
+            Assert.That(s.R.over, Is.True);
+        }
+
+        static SweepSim Reload(SweepSim s, int seed)
+        {
+            var state = UnityEngine.JsonUtility.FromJson<SweepState>(UnityEngine.JsonUtility.ToJson(s.S));
+            var meta = UnityEngine.JsonUtility.FromJson<SweepMeta>(UnityEngine.JsonUtility.ToJson(s.M));
+            SweepSaveValidation.Validate(state, meta);
+            return new SweepSim(state, meta, seed);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void EndlessRetryKeepsBossAndExactHullThenStartsANewSeason(bool extraAttempt)
+        {
+            var s = EndlessPilot(29, extraAttempt);
+            for (int floor = 1; floor <= 4; floor++)
+            {
+                s.SetOrbit(0);
+                s.StartRun();
+                Assert.That(s.R.launchOrbit, Is.Zero);
+                Assert.That(s.R.launchGate, Is.Null);
+                Land(s);
+            }
+            Assert.That(s.S.orbit, Is.EqualTo(s.MaxOrbit));
+            Assert.That(s.M.depth, Is.EqualTo(5));
+            int id = s.BossRank;
+            int left = 0;
+            for (int tries = extraAttempt ? 3 : 2; tries > 0; tries--)
+            {
+                s = Reload(s, 77 + tries);
+                Assert.That(s.S.gateRuns, Is.EqualTo(tries));
+                Assert.That(s.BossRank, Is.EqualTo(id));
+                Assert.That(s.S.dead, Is.False);
+                s.SetOrbit(0);
+                s.StartRun();
+                Assert.That(s.R.launchOrbit, Is.EqualTo(s.MaxOrbit));
+                var gate = s.R.launchGate;
+                Assert.That(gate, Is.Not.Null);
+                if (left > 0) Assert.That(gate.hp, Is.EqualTo(left));
+                gate.hp = left = 123;
+                Land(s);
+                Assert.That(s.M.depth, Is.EqualTo(5));
+            }
+            Assert.That(s.S.dead, Is.True);
+            Assert.That(s.Events.Count(ev => ev.kind == SwEv.GameOver), Is.EqualTo(1));
+            s = Reload(s, 94);
+            Assert.That(s.S.dead, Is.True);
+            Assert.That(s.BossRank, Is.EqualTo(id));
+            s.NextClone();
+            Assert.That(s.M.endless || s.M.won || s.S.dead, Is.False);
+            Assert.That(s.M.depth, Is.Zero);
+            Assert.That(s.M.bestDepth, Is.EqualTo(5));
+            Assert.That(s.M.history.Count, Is.EqualTo(1));
+            Assert.That(s.M.history[0].won, Is.True);
+            Assert.That(s.Frontier, Is.Zero);
+            Assert.That(s.M.seasonStart, Is.EqualTo(s.M.clone));
+        }
+
+        [Test]
+        public void EndlessCheckpointsNeverRepeatOrTriggerCleanup()
+        {
+            var s = EndlessPilot(55);
+            int previous = -1, max = 0;
+            for (int floor = 1; floor <= 60; floor++)
+            {
+                Assert.That(s.M.depth, Is.EqualTo(floor));
+                Assert.That(s.GateUp, Is.EqualTo(floor % 5 == 0));
+                s.StartRun();
+                if (floor % 5 == 0)
+                {
+                    Assert.That(s.BossRank, Is.Not.EqualTo(previous));
+                    previous = s.BossRank;
+                    Assert.That(s.GateName, Is.EqualTo(SweepSim.GateNames[previous]));
+                    Assert.That(s.R.launchGate.max, Is.GreaterThan(max));
+                    max = s.R.launchGate.max;
+                    Assert.That(s.DebugBreakGate(), Is.True);
+                }
+                else Assert.That(s.R.launchGate, Is.Null);
+                Land(s);
+                Assert.That(s.M.cleanReady || s.M.won || s.S.dead, Is.False);
+                Assert.That(s.M.pendingEpisode, Is.Zero);
+            }
+            Assert.That(s.M.depth, Is.EqualTo(61));
+            Assert.That(s.M.bestDepth, Is.EqualTo(61));
+        }
+
+        [Test]
+        public void OldEndlessSaveGetsOneDrawAndEveryBossUsesItsOwnOpening()
+        {
+            var s = EndlessPilot(4);
+            s.M.depth = 10;
+            s.S.gateWait = 3;
+            s.S.gateRuns = 0;
+            s = Reload(s, 19);
+            Assert.That(s.S.endlessBoss, Is.InRange(1, SweepSim.GateNames.Length));
+            Assert.That(s.S.gateRuns, Is.EqualTo(2));
+            for (int z = 0; z < SweepSim.GateNames.Length; z++)
+            {
+                s.S.endlessBoss = z + 1;
+                s = Reload(s, 11 + z);
+                s.ManualFire = true;
+                s.StartRun();
+                for (int frame = 0; frame < 360 && s.Boss.phase != 2; frame++) Frame(s);
+                Assert.That(s.Boss.kind, Is.EqualTo(SweepSim.SignatureFor(z)));
+                Assert.That(s.Boss.phase, Is.EqualTo(2));
+                Assert.That(s.Frontier, Is.EqualTo(11));
+            }
+        }
+
         static SweepSim Launch(int z,int hull=0,int wide=0)
         {
             int mask=0;

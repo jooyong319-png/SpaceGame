@@ -17,8 +17,8 @@ namespace SalvageRun.Orbit
             castAdvanced = false;
             OrbitSfx.Play("tick", .7f);
             // Even the quick retry shows the first handoff. The chosen ship is still retained.
-            returningShip = FirstAccident && keepShip && sim.MainOpen(ship) ? ship : -1;
-            if (!FirstAccident && keepShip && sim.MainOpen(ship)) AdvanceCloneOnce(ship);
+            returningShip = keepShip && sim.MainOpen(ship) ? ship : -1;
+            castPick = -1;
         }
 
         string RetryTip(float hp)
@@ -43,7 +43,7 @@ namespace SalvageRun.Orbit
             int zone = Mathf.Clamp(castZone, 0, SweepSim.GateNames.Length-1);
             float hp = Mathf.Clamp01((float)s.gateFrac);
             int left = Mathf.Max(1, Mathf.RoundToInt(hp*100));
-            string planet = SweepSim.ZoneName[zone];
+            string planet = sim.M.endless ? UiText("무한 궤도 ", "Endless · ") + FloorLabel(sim.M.depth) : SweepSim.ZoneName[zone];
             CastFill(new Color(.013f,.024f,.043f));
             for (float y = 0; y < RefH; y += 4)
                 CastBox(new Rect(0,y,vw,1),new Color(.22f,.47f,.62f,.04f));
@@ -66,7 +66,8 @@ namespace SalvageRun.Orbit
             ReportText(new Rect(x+134,210,685,29),RetryTip(hp),16,"c7dcea");
 
             string[] keys = {UiText("출동","Runs"),UiText("관문 격파","Gates"),UiText("파괴한 잔해","Debris"),UiText("최대 연쇄","Best chain"),UiText("총 수익","Total earned")};
-            double[] values = {s.runs,zone,s.brokeAll,s.chainAll,s.earnedAll};
+            if (sim.M.endless) keys[1] = UiText("최고 도달 층", "Best floor");
+            double[] values = {s.runs,sim.M.endless ? sim.M.bestDepth : zone,s.brokeAll,s.chainAll,s.earnedAll};
             for(int i=0;i<keys.Length;i++)
             {
                 float xx = x + i*170;
@@ -92,7 +93,7 @@ namespace SalvageRun.Orbit
             if (ReportButton(new Rect(x+160,478,canRepeat ? 246 : 680,58),UiText("함선 다시 선택","Choose ship"),!canRepeat))
             { BeginRetry(false); return; }
             if ((canRepeat && ReportButton(new Rect(x+418,478,422,58),
-                UiText("같은 함선으로 재도전","Retry with this ship") + "    #" + (castClone+1),true)) || key)
+                sim.M.endless ? UiText("같은 함선으로 다음 시즌","Next season · same ship") : UiText("같은 함선으로 재도전","Retry with this ship"),true)) || key)
                 BeginRetry(canRepeat);
         }
     }

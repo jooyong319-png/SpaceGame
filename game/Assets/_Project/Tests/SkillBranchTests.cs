@@ -45,7 +45,7 @@ public class SkillBranchTests
         var old=new SweepState{main=0,version=48,lv=new int[309],skillPaid=new double[309],skillLedgerVersion=1,cash=500};
         old.lv[Ix("laser_pair")]=1;old.skillPaid[Ix("laser_pair")]=123;
         SweepSaveValidation.Validate(old,new SweepMeta());var loaded=new SweepSim(old,new SweepMeta(),3);
-        Check(loaded.S.version==51&&loaded.S.lv.Length==SweepSim.NodeCount&&loaded.Lv("laser_pair")==1&&loaded.S.skillPaid[Ix("laser_pair")]==123,"v48 migration");
+        Check(loaded.S.version==SweepState.CurrentVersion&&loaded.S.lv.Length==SweepSim.NodeCount&&loaded.Lv("laser_pair")==1&&loaded.S.skillPaid[Ix("laser_pair")]==123,"v48 migration");
         Check(loaded.ResetSkillRoute(3)&&loaded.S.cash==623,"Historic payment refund changed");
     }
 #if !PURE_SIM_CHECKS

@@ -24,6 +24,92 @@ namespace SalvageRun.Orbit
             public float radius, age;
         }
 
+        // One shared shader for both the seed and the outward pulse. The property block
+        // is copied by Unity per renderer, so twin stars can be at different stages.
+        sealed class NovaWave
+        {
+            public SpriteRenderer sprite;
+            public Vector3 at;
+            public float radius, age, heat, seed;
+        }
+
+        readonly List<NovaWave> novaWaves = new List<NovaWave>();
+        const float NovaWaveDuration = .56f;
+        SweepRun novaWaveRun;
+        Material novaSurface;
+        MaterialPropertyBlock novaProperties;
+        static readonly int NovaGridId = Shader.PropertyToID("_NovaGrid");
+        static readonly int NovaPhaseId = Shader.PropertyToID("_NovaPhase");
+
+        bool HasNovaSurface()
+        {
+            if (novaProperties == null)
+            {
+                novaProperties = new MaterialPropertyBlock();
+                var shader = Resources.Load<Shader>("vfx/NovaSurface");
+                if (shader && shader.isSupported) novaSurface = new Material(shader);
+            }
+            return novaSurface != null;
+        }
+
+        static float NovaHeat(int eaten) => Mathf.Clamp01(eaten / 20f);
+        static float NovaFuse(NovaStar star) => Mathf.SmoothStep(0, 1, (1.15f - (float)star.t) / 1.15f);
+        float NovaMotion => hud != null && hud.reduceMotion ? 0 : Mathf.Clamp01(FlashMul);
+
+        void ShowNovaSurface(SpriteRenderer sr, Vector3 center, float width, float radius,
+                             float heat, float clock, float pulseOrSeed, float fuseOrTop, bool wave)
+        {
+            sr.enabled = true;
+            sr.transform.position = center;
+            sr.transform.localScale = Vector3.one * (width * EffectPixel / square.bounds.size.x);
+            novaProperties.SetVector(NovaGridId, new Vector4(width, radius, heat, NovaMotion));
+            novaProperties.SetVector(NovaPhaseId, new Vector4(clock, pulseOrSeed, fuseOrTop, wave ? 1 : 0));
+            sr.SetPropertyBlock(novaProperties);
+        }
+
+        void StartNovaWave(Vector3 center, float radius, int eaten)
+        {
+            if (novaWaveRun != sim.R) ClearNovaWaves();
+            NovaWave wave = null;
+            foreach (var item in novaWaves)
+                if (!item.sprite.enabled) { wave = item; break; }
+            if (wave == null)
+            {
+                wave = new NovaWave { sprite = Make(square, center, 1, Color.white, 128) };
+                wave.sprite.sharedMaterial = novaSurface;
+                novaWaves.Add(wave);
+            }
+            wave.at = center;
+            wave.radius = radius;
+            wave.heat = NovaHeat(eaten);
+            wave.seed = Mathf.Repeat(center.x * .73f + center.y * .39f, 2 * Mathf.PI);
+            wave.age = 0;
+            wave.sprite.enabled = true;
+        }
+
+        void ClearNovaWaves()
+        {
+            foreach (var wave in novaWaves) wave.sprite.enabled = false;
+            novaWaveRun = sim.R;
+        }
+
+        void DrawNovaWaves(float dt)
+        {
+            if (novaWaves.Count == 0) return;
+            if (novaWaveRun != sim.R || sim.R == null || sim.R.over) { ClearNovaWaves(); return; }
+            foreach (var wave in novaWaves)
+            {
+                if (!wave.sprite.enabled) continue;
+                wave.age += dt;
+                if (wave.age >= NovaWaveDuration) { wave.sprite.enabled = false; continue; }
+                // e.v is the simulation's blast radius. Project it again during camera zoom.
+                float radius = wave.radius / EffectPixel;
+                float fromTop = PixH - cam.WorldToScreenPoint(wave.at).y;
+                ShowNovaSurface(wave.sprite, EffectSnap(wave.at), 2 * Mathf.Ceil(radius + 2), radius,
+                                wave.heat, wave.age / NovaWaveDuration, wave.seed, fromTop, true);
+            }
+        }
+
         static Sprite[] suns;
         static Sprite[] SunFrames => suns != null && suns[0] != null ? suns : (suns = BuildSuns());
         static Sprite[] BuildSuns()
@@ -87,9 +173,17 @@ namespace SalvageRun.Orbit
             foreach (var v in novaBody) if (v.star == null) { view = v; break; }
             if (view == null)
             {
-                view = new NovaView { core = NovaPixel(120) };
-                view.core.sprite = square;
-                for (int i = 0; i < 4; i++) view.rays[i] = NovaPixel(119);
+                view = new NovaView();
+                if (HasNovaSurface())
+                {
+                    view.art = Make(square, Vector3.zero, 1, Color.white, 131);
+                    view.art.sharedMaterial = novaSurface;
+                }
+                else
+                {
+                    view.core = NovaPixel(120);
+                    for (int i = 0; i < 4; i++) view.rays[i] = NovaPixel(119);
+                }
                 for (int i = 0; i < 24; i++) view.range[i] = NovaPixel(114);
                 for (int i = 0; i < 8; i++) view.brackets[i] = NovaPixel(118);
                 novaBody.Add(view);
@@ -107,8 +201,12 @@ namespace SalvageRun.Orbit
             {
                 if (v.star != null && run != null && !run.over && run.novas.Contains(v.star)) continue;
                 v.star = null;
-                v.core.enabled = false; if (v.art != null) v.art.enabled = false;
-                foreach (var sr in v.rays) sr.enabled = false;
+                if (v.art != null) v.art.enabled = false;
+                if (v.core != null)
+                {
+                    v.core.enabled = false;
+                    foreach (var sr in v.rays) sr.enabled = false;
+                }
                 foreach (var sr in v.range) sr.enabled = false;
                 foreach (var sr in v.brackets) sr.enabled = false;
             }
@@ -119,40 +217,48 @@ namespace SalvageRun.Orbit
                 Vector3 c = EffectSnap(PxToWorld(star.x, star.y));
                 float u = EffectPixel;
                 float intro = Mathf.SmoothStep(0,1,(Time.time-v.born)/.35f);
-                float heat = Mathf.Clamp01(star.eaten/20f);
+                float heat = NovaHeat(star.eaten);
                 float pulse = Mathf.Clamp01(1-(Time.time-v.pulse)/.24f);
                 float remain = (float)star.t;
-                float fuse = Mathf.Clamp01(1-remain);
+                float fuse = NovaFuse(star);
                 float pinch = Mathf.SmoothStep(1,.48f,Mathf.Clamp01((.28f-remain)/.25f));
                 float size = (1+.22f*heat+.07f*pulse+.13f*fuse)*pinch*Mathf.Lerp(.48f,1,intro);
-                float clock = (float)(SweepSim.NovaLife-star.t);
-                if (v.art==null) v.art = Make(SunFrames[0],c,1,Color.white,131);
-                v.art.sprite = SunFrames[Mathf.FloorToInt(clock*12) % SunFrames.Length];
-                v.art.transform.position = c;
-                v.art.transform.localScale = Vector3.one * Mathf.Round(45*size) * u / FullW(v.art.sprite);
-                v.art.color = Color.white;
-                v.art.enabled = v.core.enabled = true;
-                v.core.sprite = glow;
-                v.core.sortingOrder = 117;
-                v.core.transform.position = c;
-                v.core.color = new Color(1,.34f,.04f,.71f);
-                v.core.transform.localScale = Vector3.one * (100*size*u) / FullW(glow);
-                var amber = new Color(1,.46f,.08f,.86f);
-                for(int ray=0;ray<4;ray++)
+                float clock = (float)(SweepSim.NovaLife-star.t) + star.lane * 1.73f;
+                if (novaSurface != null)
                 {
-                    float a=ray*Mathf.PI*.5f;
-                    var d=new Vector3(Mathf.Cos(a),Mathf.Sin(a));
-                    float flank = ray%2==0 ? 42 : 26;
-                    NovaSegment(v.rays[ray],c+d*9*size*u,c+d*(flank+fuse*15)*size*u,u,NovaWhite);
+                    float diameter = Mathf.Round(32 * size);
+                    ShowNovaSurface(v.art, c, 208, diameter * .5f, heat, clock, pulse, fuse, false);
                 }
+                else
+                {
+                    if (v.art==null) v.art = Make(SunFrames[0],c,1,Color.white,131);
+                    v.art.sprite = SunFrames[Mathf.FloorToInt(clock*12) % SunFrames.Length];
+                    v.art.transform.position = c;
+                    v.art.transform.localScale = Vector3.one * Mathf.Round(45*size) * u / FullW(v.art.sprite);
+                    v.art.color = Color.white;
+                    v.art.enabled = v.core.enabled = true;
+                    v.core.sprite = glow;
+                    v.core.sortingOrder = 117;
+                    v.core.transform.position = c;
+                    v.core.color = new Color(1,.34f,.04f,.71f);
+                    v.core.transform.localScale = Vector3.one * (100*size*u) / FullW(glow);
+                    for(int ray=0;ray<4;ray++)
+                    {
+                        float a=ray*Mathf.PI*.5f;
+                        var d=new Vector3(Mathf.Cos(a),Mathf.Sin(a));
+                        float flank = ray%2==0 ? 42 : 26;
+                        NovaSegment(v.rays[ray],c+d*9*size*u,c+d*(flank+fuse*15)*size*u,u,NovaWhite);
+                    }
+                }
+                var amber = new Color(1,.46f,.08f,.86f);
                 // Hot particles accelerate inwards. The last second previews the actual blast limit.
                 for(int i=0;i<v.range.Length;i++)
                 {
-                    float step=Mathf.Repeat(clock*1.23f+i*.387f,1);
+                    float step=Mathf.Repeat(clock*(NovaMotion > 0 ? 1.23f : .45f)+i*.387f,1);
                     float a=clock*.61f+i*2.4f+step*.5f;
                     var d=new Vector3(Mathf.Cos(a),Mathf.Sin(a));
                     var tangent=new Vector3(-d.y,d.x);
-                    var p=c+d*(14*size+(1-step)*(22+i%3*7))*u;
+                    var p=c+d*(16*size+(1-step)*(22+i%3*7))*u;
                     NovaSegment(v.range[i],p,p+(tangent*2-d*5)*step*u,u,i%3==0?NovaWhite:amber);
                 }
                 float radius=(float)sim.NovaRingR(star.eaten)/PxPerUnit;
@@ -194,25 +300,30 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (e.k != 2) return;
-            float depth = DepthAt(e.y);
             float radius = (float)e.v / PxPerUnit;
             SurfaceFlash(at, radius, NovaGold, 1.5f, .4f);
-            PixelBlastFront(at, radius, new Color(1f,.63f,.13f,.96f));
-            for (int i=0; i<24; i++)
+            if (HasNovaSurface())
+                StartNovaWave(at, radius, (int)e.x2);
+            else
             {
-                float a = i * Mathf.PI/12;
-                var d = new Vector3(Mathf.Cos(a),Mathf.Sin(a));
-                float length = radius * (.13f + .12f * (i % 3));
-                var p = PixelStroke(at+d*EffectPixel*4,at+d*length,i%3==0?NovaWhite:NovaGold,.34f, i%3==0?2:1,135);
-                if (p!=null) p.v = d*(radius-length)/.34f;
+                PixelBlastFront(at, radius, new Color(1f,.63f,.13f,.96f));
+                for (int i = 0; i < 24; i++)
+                {
+                    float a = i * Mathf.PI / 12;
+                    var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a));
+                    float length = radius * (.13f + .12f * (i % 3));
+                    var p = PixelStroke(at+d*EffectPixel*4, at+d*length, i%3==0 ? NovaWhite : NovaGold, .34f, i%3==0 ? 2 : 1, 135);
+                    if (p != null) p.v = d*(radius-length)/.34f;
+                }
             }
             OrbitSfx.Play("nova_burst", .94f, .18f);
-            if (VNovaBlast != null)
-            {
-                PlayVfx(VNovaBlast, at, Mathf.Min(radius*1.8f,VNovaBlast.cellW*100f*NovaArtPx), 129,0,3);
-                if (hud==null || !hud.reduceMotion) shake = Mathf.Max(shake,.055f + Mathf.Min(30,(float)e.x2)*.003f);
-                return;
-            }
+            if (hud == null || !hud.reduceMotion) shake = Mathf.Max(shake, .055f + Mathf.Min(30, (float)e.x2)*.003f);
+            // The original central spark stays in front of the wave.
+            var spark = VNovaBlast;
+            if (spark != null) PlayVfx(spark, at, Mathf.Min(radius*1.8f, spark.cellW*100f*NovaArtPx), 129, 0, 3);
+            if (spark != null || novaSurface != null) return;
+
+            float depth = DepthAt(e.y);
             NovaBlastView blast = null;
             foreach (var v in novaBlasts) if (v.age >= 0.52f) { blast = v; break; }
             if (blast == null && novaBlasts.Count < 8)   // 임시값: 동시 폭발 렌더러 최대 8벌
@@ -234,12 +345,12 @@ namespace SalvageRun.Orbit
             }
             var core = Add(square, at, 0.25f * depth, NovaWhite, 7, 0.06f);
             core.sr.sortingOrder = 123;   // 임시값: 흰 심 섬광 지름 0.25
-            shake = Mathf.Max(shake, 0.045f + Mathf.Min(30, (float)e.x2) * 0.003f);   // 임시값: 흔들림 0.045→0.135
             OrbitSfx.Play("blast", 0.45f, 0.05f);
         }
 
         void UpdateNovaBlasts(float dt)
         {
+            DrawNovaWaves(dt);
             foreach (var blast in novaBlasts)
             {
                 blast.age += dt;

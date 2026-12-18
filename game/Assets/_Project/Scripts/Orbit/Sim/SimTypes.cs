@@ -32,10 +32,13 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public int version = 51;
+        public const int CurrentVersion = 52;
+        public int version = CurrentVersion;
         public double[] skillPaid;
         public int skillLedgerVersion;
         public int gateRuns = SweepSim.GateRunsFirst, gateWait = SweepSim.GateWaitN, main = -1; public bool dead;
+        // One-based boss ID. Keep the last opponent between checkpoints to avoid repeats.
+        public int endlessBoss;
         public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
@@ -50,6 +53,7 @@ namespace SalvageRun.Orbit.Sim
         public int runs, orbit, contract = -1;
         public bool rerolled;
         public bool treeIntro;
+        public string pendingRadio;
         public int[] lv = new int[SweepSim.NodeCount];
         public int planets = 1;                                          // 연 행성 (비트) — 지구는 늘
         public List<double> runEarn = new List<double>();                 // 최근 출동 벌이 (조종실 브라운관 막대 · 6개)
@@ -65,6 +69,7 @@ namespace SalvageRun.Orbit.Sim
         public double bestAuc;                                           // 고철 경매 최고 배수
         public bool won, cleanReady;
         // Zero/false also describes an old save. Never retroactively interrupt a finished game.
+        public int seasonStart = 1, diaryPage;
         public int pendingEpisode; // gate rank + 1
         public bool awaitingSignOff;
         public List<NewsItem> news = new List<NewsItem>();
@@ -72,12 +77,16 @@ namespace SalvageRun.Orbit.Sim
         public List<PastCompany> history = new List<PastCompany>();
     }
 
-    public class Blast { public Junk attached; public double stickTime,chainDelay=-1; public bool laserSweep; public double powerScale = 1; public bool orbAfter; public double x, y, t, R, dk; public bool w, red, awake, after, beamEcho, p5Charge; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
+    // Visual role travels with the delayed hit. Several fragments may share a target.
+    public enum ClusterPart : byte { None, Shell, Shard, Splinter }
+    public class Blast { public double launchX, launchY; public TeslaCast tesla; public ClusterPart cluster; public Junk attached; public double stickTime,chainDelay=-1; public bool laserSweep; public double powerScale = 1; public bool orbAfter; public double x, y, t, R, dk; public bool w, red, awake, after, beamEcho, p5Charge; public int gen; public int wid = -1; }   // wid = 피해를 세어 줄 곳 (DmgCat) — 기뢰 · 분열탄처럼 늦게 터져도 제 무기로     // w = 무기가 낸 폭발 (이것만 또 번진다 — 09-24 사장님 「연쇄 반응도 무기 특성으로」)
     public class Drone { public double lastShot = -1; public Junk branchTarget; public double a, cd, x, y, gateAttackUntil; public bool merged; }
     public class NovaStar { public double x, y, t, eatR, radius; public int eaten, lane; public double vx, vy, combTime; }
     public class P5Line { public double x, y, x2, y2, until, next; public int damage, source; public bool grid; public readonly HashSet<Junk> hit = new HashSet<Junk>(); }   // 임시값
     public class Missile { public double x, y, vx, vy, life, mul = 1, aimX, aimY; public Junk tg; public bool smite, manualLock; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
-    public class Orb { public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; public int gridCell = int.MinValue; }   // 보조 전격 구체
+    // Visual state captured at launch. Normal and awakened orbs can coexist.
+    public enum TeslaCast : byte { None, Upgraded, Awakened }
+    public class Orb { public double launchX, launchY; public TeslaCast tesla; public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; public int gridCell = int.MinValue; }   // 보조 전격 구체
     public class Pod { public int kind; public double t, x, y, a, rr; public bool up, got; }     // 지구 보급 — kind 0 연료 · 1 폭탄
 
     public class SweepRun
@@ -137,6 +146,7 @@ namespace SalvageRun.Orbit.Sim
         public readonly List<Drone> drones = new List<Drone>();
         public readonly List<NovaStar> novas = new List<NovaStar>(); public double novaCd = 12;
         public readonly List<Pod> pods = new List<Pod>();
+        public double teslaReadyAt, stormReadyAt;
         public readonly List<Orb> orbs = new List<Orb>();                        // 보조 전격 구체
         public readonly List<Missile> missiles = new List<Missile>();            // 🚀 미사일선
         public double spotRewardAt; public int spotCount;
@@ -153,10 +163,14 @@ namespace SalvageRun.Orbit.Sim
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse, WeakHit, WeakMove, P5Burst, P5Cash, P5Mark, P5Combo, P5Highlight, P5Edge, P53Donation, P53Sector, TrailHit, VerticalSweep, PierceTrace, ReflectedLaser, TargetMark, LinkedPulse, ChainBloom, OrbAfter, LaserContact, HazardAlert, HazardImpact, HazardBreak, HazardPulse }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse, WeakHit, WeakMove, P5Burst, P5Cash, P5Mark, P5Combo, P5Highlight, P5Edge, P53Donation, P53Sector, TrailHit, VerticalSweep, PierceTrace, ReflectedLaser, TargetMark, LinkedPulse, ChainBloom, OrbAfter, LaserContact, HazardAlert, HazardImpact, HazardBreak, HazardPulse, SideShot }
 
     public struct SwEvent
     {
+        public ClusterPart cluster;
+        public TeslaCast tesla;
+        public Orb zapEmitter; // The fading end of a bolt can follow the orb after its hit.
+        public bool clusterAwake;
         public int shot; // Presentation only: 1 extra shot, 2 twin barrel.
         public SwEv kind;
         public double x, y, x2, y2, v;

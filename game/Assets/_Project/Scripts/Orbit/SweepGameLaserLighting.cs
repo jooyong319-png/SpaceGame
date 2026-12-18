@@ -48,8 +48,25 @@ namespace SalvageRun.Orbit {
         object laserLightRun;
         int laserLightNext;
         void OnDestroy() {
+            DisposeHoleLens();
+            if (novaSurface != null) Destroy(novaSurface);
+            if (mineSurface != null) Destroy(mineSurface);
+            if (frostSurface != null) Destroy(frostSurface);
+            if (railSurface != null) Destroy(railSurface);
+            if (orbitalSurface != null) Destroy(orbitalSurface);
+            if (clusterSurface != null) Destroy(clusterSurface);
+            if (teslaSurface != null) Destroy(teslaSurface);
+            if (clusterMesh != null) Destroy(clusterMesh);
+            if (frozenScrapSurface != null) Destroy(frozenScrapSurface);
+            if (earthSurface != null) Destroy(earthSurface);
+            if (orbitSurface != null) Destroy(orbitSurface);
+            if (saturnRings != null) Destroy(saturnRings);
+            if (debrisReflection != null) Destroy(debrisReflection);
+            if (absorbSurface != null) Destroy(absorbSurface);
             if (laserSurfaceMaterial != null) Destroy(laserSurfaceMaterial);
             if (bossChargeMaterial != null) Destroy(bossChargeMaterial);
+            if (stationThermal != null) Destroy(stationThermal);
+            if (bossPatternSurface != null) Destroy(bossPatternSurface);
             if (signatureShadeSprite != null) Destroy(signatureShadeSprite);
             if (bossPatternLayer!=null && bossPatternLayer.sprite!=null) Destroy(bossPatternLayer.sprite);
             if (bossPatternTex!=null) Destroy(bossPatternTex);
@@ -121,12 +138,32 @@ namespace SalvageRun.Orbit {
                 }
             }
             if(sim.R.holding)Light(PxToWorld(sim.R.hx,sim.R.hy),EffectPixel*42,LightGravity,.35f);
-            foreach(var star in sim.R.novas)Light(PxToWorld(star.x,star.y),Mathf.Max(EffectPixel*28,(float)star.radius/PxPerUnit*2),LightGold,.42f);
+            foreach (var star in sim.R.novas)
+            {
+                float heat = NovaHeat(star.eaten), fuse = NovaFuse(star);
+                float reach = 59 + 22 * heat + 21 * fuse;
+                var tint = Color.Lerp(new Color(1,.45f,.1f), new Color(1,.91f,.63f), fuse);
+                Light(PxToWorld(star.x, star.y), EffectPixel * reach, tint, .58f + .26f * heat + .45f * fuse * NovaMotion);
+            }
             foreach(var orb in sim.R.orbs)Light(PxToWorld(orb.x,orb.y),EffectPixel*23,LightElectric,.35f);
             foreach(var cell in sim.R.p5Lines)if(cell.grid && sim.R.t<cell.until)Light(PxToWorld((cell.x+cell.x2)*.5,(cell.y+cell.y2)*.5),EffectPixel*36,LightElectric,.3f);
+            foreach (var m in sim.R.mines)
+            {
+                if (m.attached == null && m.chainDelay < 0) continue;
+                float heat = MineHeat(m);
+                Light(PxToWorld(m.x, m.y), EffectPixel * (24 + heat * 15),
+                      new Color(1, .16f, .045f), .38f + .74f * heat * MineMotion);
+            }
             if(sim.Lv("w_mine_a")>0)for(int i=0;i+1<sim.R.mines.Count && slot<LaserLightLimit;i++)WriteSurfaceLight(slot++,PxToWorld(sim.R.mines[i].x,sim.R.mines[i].y),PxToWorld(sim.R.mines[i+1].x,sim.R.mines[i+1].y),EffectPixel*20,new Color(1,.25f,.35f),.35f,.06f);
             foreach(var meteor in meteors)if(meteor.sr!=null)Light(meteor.sr.transform.position,EffectPixel*32,LightFire,.5f);
             foreach(var missile in sim.R.missiles)Light(PxToWorld(missile.x,missile.y),EffectPixel*18,LightFire,.25f);
+            foreach (var shot in railShots)
+            {
+                if (slot == LaserLightLimit) break;
+                if (!shot.view.enabled || shot.progress >= 1 || RailMotion <= 0) continue;
+                var head = shot.origin + shot.direction * (shot.length * shot.progress);
+                Light(head, EffectPixel * 39 * shot.width, shot.returning ? RailReturnLight : LightGold, 1.24f * RailMotion);
+            }
         }
 
         public void DrawLaserSurfaceLighting() {

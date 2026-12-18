@@ -8,9 +8,55 @@ namespace SalvageRun.Orbit.Sim
     {
         public void EnterEndless()
         {
-            M.won = false; M.endless = true; if (M.depth < 1) M.depth = 1; if (M.bestDepth < M.depth) M.bestDepth = M.depth;
-            S.orbit = MaxOrbit; RollContract(); Preview();
-            AddNews(null, Loc.T("무한 궤도 개장 — 청소선, 끝없는 궤도로"), Loc.T("빚은 끝났다. 이제 누가 더 깊이 내려가는지만 남았다."));
+            if (!M.won || M.endless) return;
+            M.won = M.cleanReady = M.awaitingSignOff = false;
+            M.endless = true;
+            M.depth = 1;
+            M.bestDepth = Math.Max(M.bestDepth, M.depth);
+            S.endlessBoss = 0;
+            S.gateWait = S.gateNext = 0;
+            S.orbit = MaxOrbit;
+            RollContract();
+            Preview();
+            AddNews(null, Loc.T("무한 궤도 개장 — 청소선, 끝없는 궤도로"), Loc.T("5층마다 보스가 나타난다. 기회를 다 쓰면 이번 도전은 끝이다."));
+        }
+
+        void PrepareEndlessBoss()
+        {
+            // Draw once at the end of the preceding floor. Retries and reloads retain the draw.
+            int previous = S.endlessBoss;
+            int pick = rng.Next(1, GateNames.Length + (previous == 0 ? 1 : 0));
+            S.endlessBoss = previous > 0 && pick >= previous ? pick + 1 : pick;
+            S.gateWait = S.gateNext = 0;
+            S.gateRuns = BossAttemptRuns;
+            S.gateFrac = 1;
+            S.gateMax = S.gateLines = 0;
+            S.gateNailHits = S.gateNailUses = 0;
+            S.gateShellUsed = S.gateCutUsed = 0;
+            S.orbit = MaxOrbit;
+        }
+
+        void SettleEndlessFloor(SweepRun run)
+        {
+            if (EndlessBossFloor)
+            {
+                var boss = run.launchGate;
+                if (boss == null) return;
+                if (!boss.dead)
+                {
+                    S.gateFrac = HullFraction(boss);
+                    SpendBossAttempt();
+                    return;
+                }
+                S.gateFrac = 1;
+                S.gateMax = S.gateLines = 0;
+            }
+            M.depth++;
+            M.bestDepth = Math.Max(M.bestDepth, M.depth);
+            if (!EndlessBossFloor) return;
+            int previousOrbit = S.orbit;
+            PrepareEndlessBoss();
+            if (S.orbit != previousOrbit) Preview();
         }
 
         public static double BotEarn = 1;
@@ -62,7 +108,15 @@ namespace SalvageRun.Orbit.Sim
         public const int JunkCapMax = 200, JunkMin = 24;                      // 🧹 10-25 사장님 「맵에 너무 많아」 → 화면 잔해 상한 (바깥 궤도 · 궤도 확장 최대면 630개 넘게 떠 있었다)
         public static int JunkCapAt(int bill, bool mega) => Math.Min(JunkCapMax, 50 + 15 * bill) + (mega ? 100 : 0);   // 11-07 사장님 「초반 쓰레기 더 줄이자」 — 첫 청구서 50 · 한 장마다 +15 · 최대 200 · ◆ 광역 궤도 +100
         static readonly int[] OldJunkByBill = { 90, 110, 130, 150, 175, 200, 230, 260, 260 };   // 옛 잔해 수 — 이제 벌이 기준(MapCalc)에만 쓴다
-        public int JunkCap { get { MapCalc(); return mapN; } }                  // 🗺 이 맵에 떠 있을 잔해 수 = 행성 밀도 × 넓이 (상한 JunkCapAt)
+        // Apply the purchased bonus after the orbit cap and the per-piece value calculation.
+        // The preview, launch and refill loop all use the same target.
+        public const int DensityPercent = 20;
+        public int JunkTargetAtDensity(int level)
+        {
+            MapCalc();
+            return mapN + (mapN * DensityPercent * level + 50) / 100;
+        }
+        public int JunkCap => JunkTargetAtDensity(Lv("o_density"));
         public int JunkTarget => JunkCap;
         public double JunkCapMul { get { MapCalc(); return R != null && R.clean ? 400.0 / mapN : mapMul; } }   // 줄어든 만큼 한 개 값을 올려 판 벌이는 그대로 (청산 출동은 옛 400개 몫)
 

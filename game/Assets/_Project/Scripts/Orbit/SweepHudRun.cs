@@ -272,7 +272,7 @@ namespace SalvageRun.Orbit
             {
                 float midW=vw-810;
                 string stage = r.launchGate != null && r.launchGate.dead ? UiText("보스 격파","BOSS DOWN") : r.clean ? GateCount() + " " + Mathf.Min(100, Mathf.FloorToInt(100f * r.cleanKills / Mathf.Max(1, r.cleanGoal))) + "%"
-                    : sim.M.endless ? GateCount() + " " + sim.M.depth : GateCount();
+                    : GateCount();
                 Lbl(new Rect(405, 4, midW, 22), Fit(SweepSim.Orbits[sim.S.orbit].name, 16, midW, center, 12), center);
                 string col = sim.GateUp && sim.S.gateRuns <= 1 ? "#ff9b8f" : "#ffdf95";
                 Lbl(new Rect(405, 27, midW, 23), "<color=" + col + ">" + Fit(stage, 16, midW, center, 12) + "</color>", center);

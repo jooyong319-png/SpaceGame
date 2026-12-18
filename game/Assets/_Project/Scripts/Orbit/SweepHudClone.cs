@@ -7,7 +7,7 @@ namespace SalvageRun.Orbit
     {
         // 0–3 충돌과 송출 중단, 6 결산, 4 재복제, 10–11 첫 방송, 12 함선 선택, 13 확정.
         const float CrashBoom = 1.75f, CrashFlash = 0.15f, CrashStatic = .75f;
-        const float CrashBars = 1.4f;
+
         int castPhase = -1, castClone, castZone;
         int returningShip = -1;
         bool FirstAccident => castClone == 1 && castPhase >= 0 && castPhase <= 4;
@@ -17,7 +17,7 @@ namespace SalvageRun.Orbit
 
         public void OnGameOverCast()
         {
-            castClone = sim.M.clone; castZone = sim.Frontier;
+            castClone = sim.M.clone; castZone = sim.BossRank;
             returningShip = -1;
             castAdvanced = false; castBoomed = false; castPhase = 0; castAt = Time.unscaledTime; ChatEvent(ChatCue.Crash);
         }
@@ -28,30 +28,28 @@ namespace SalvageRun.Orbit
             if (castPhase < 0)
             {
                 if (lobby || !sim.R.over) return;   // 로비 · 출동 중엔 시작 안 함
-                if (sim.S.dead) { castClone = sim.M.clone; castZone = sim.Frontier; castPhase = 6; castAt = Time.unscaledTime; castAdvanced = false; }   // 껐다 켜거나 로비에서 돌아오면 결산부터
+                if (sim.S.dead) { castClone = sim.M.clone; castZone = sim.BossRank; castPhase = 6; castAt = Time.unscaledTime; castAdvanced = false; }   // 껐다 켜거나 로비에서 돌아오면 결산부터
                 else if (sim.S.main < 0) { castAdvanced = true; castPhase = 10; castAt = Time.unscaledTime; } // Existing clone needs its first weapon; only death advances the clone.
                 return;
             }
             float t = Time.unscaledTime - castAt;
-            float limit = castPhase == 0 ? CrashBoom : castPhase == 1 ? CrashFlash : castPhase == 2 ? CrashStatic : castPhase == 3 ? (FirstAccident ? 4.35f : CrashBars) : castPhase == 4 ? CloneQueueLen + CloneBodyLen : castPhase == 11 ? CloneBodyLen : castPhase == 10 ? 1f : 0;
-            if (castPhase == 4 && t >= CloneQueueLen) AdvanceCloneOnce();
+            float limit = castPhase == 0 ? CrashBoom : castPhase == 1 ? CrashFlash :
+                castPhase == 2 ? CrashStatic : castPhase == 3 ? 2.3f : castPhase == 10 ? 1f : .85f;
             if (castPhase >= 12 || castPhase == 6 || t < limit) return;
-            if (castPhase == 4 || castPhase == 11) ShowShipChoice();
+            if (castPhase == 4 || castPhase == 10 || castPhase == 11) ShowShipChoice();
             else
             {
                 castAt = Time.unscaledTime;
-                if (castPhase == 10) OrbitSfx.PlayPitch("buy",.46f,.75f);
-                castPhase = castPhase == 10 ? 11 : castPhase == 3 ? 6 : castPhase + 1;
+                castPhase = castPhase == 3 ? 6 : castPhase + 1;
             }
         }
 
-        void AdvanceCloneOnce(int sameShip = -1)
+        void AdvanceCloneOnce()
         {
             if (castPhase != 4 || castAdvanced) return;
             castAdvanced = true;
             sim.NextClone();
             if (returningShip >= 0) sim.PickMain(returningShip);
-            else if (sameShip >= 0 && sim.PickMain(sameShip)) EnterCockpit(!reduceMotion);
             game.Save();
         }
 
@@ -148,22 +146,10 @@ namespace SalvageRun.Orbit
             }
             else if (castPhase == 3)
             {
-                if (FirstAccident) { LostSignal(t); return; }
-                string planet = SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(castZone, 0, SweepSim.OrbitOrder.Length - 1)]].name;
-                ColorBars(Loc.T("잠시 후 다시 찾아뵙겠습니다"), "EP." + castClone + " · " + Loc.T("청소부") + " #" + castClone + " · " + planet + Loc.T("에서 송출 중단"));
+                CommercialBreak(t);
             }
             else if (castPhase == 6) RecapPanel(t);
-            else if (castPhase == 4)
-            {
-                CloneScene(t, true, castClone + 1);
-                float seconds = t-CloneQueueLen;
-                if (FirstAccident && seconds > .4f && seconds < 5.35f && ChatMode == ChatFull)
-                    TransmissionChat(ox+12,465,seconds-.4f,UiText("방송 재개","Back on air"),
-                        Viewer.Saturn,UiText("새로 왔네","A new one."),Viewer.Orbit,UiText("안녕하세요~","Hey, welcome!"),1.45f,
-                        UiText("……","..."),244);
-            }
-            else if (castPhase == 11) CloneScene(t, false, sim.M.clone);
-            else if (castPhase == 10) ConnectBroadcast(t);
+            else if (castPhase == 4 || castPhase == 10 || castPhase == 11) ConnectBroadcast(t);
             else if (castPhase == 12) MainChoice();
         }
 

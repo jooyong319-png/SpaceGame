@@ -107,6 +107,8 @@ namespace SalvageRun.Orbit
             for (int i = 0; i <= 12; i++) GUI.DrawTexture(new Rect(Mathf.Round(ox + 198 + 564 * i / 12f - 1.5f), 30, 3, 3), white);   // 리벳 = 3px 네모 도트 (번진 원 대신 11-22)
             for (int i = 0; i <= 18; i++) { float x = 36 + i * 49; GUI.DrawTexture(new Rect(Mathf.Round(ox + x - 1.5f), 365 + (x < 126 || x > 834 ? 12 : 0), 3, 3), white); }
             GUI.color = Color.white;
+            // The sticker is on the glass long before anyone mentions it.
+            DiaryStar(Mathf.Round(ox+202),46,2);
             CockDeco();                                                       // 🎨 배 테마는 창으로만 — 창틀 무늬(BuildHull) · 창 위 장식 (09-26)
 
             // 위 — 돈 (창 위 가운데)
@@ -129,6 +131,14 @@ namespace SalvageRun.Orbit
 
             // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
             RouteHolo();
+            if (M.cleanReady && flow==2 && !CastOn)
+            {
+                var feed = new Rect(ox+219,61,520,158);
+                CastBox(feed,new Color(.015f,.042f,.066f,.92f));
+                Brackets(feed,CloneTeal,12,2);
+                ReportText(new Rect(feed.x+12,feed.y+6,475,22),UiText("관문 너머   /   실시간 영상","Beyond the gate   /   LIVE"),13,"9ddacb");
+                StandbyRow(feed.center.x,feed.y+32,47,-1);
+            }
 
             // ⑦ 출동 버튼 (가운데 아래) — 받침 위에 둥근 누름 버튼, 윗면에 「출동」
             string word = S.dead ? Loc.T("방송 사고") : S.main < 0 ? Loc.T("주포 선택") : needsCore ? UiText("출동 잠김", "Locked") : Loc.T("출동");

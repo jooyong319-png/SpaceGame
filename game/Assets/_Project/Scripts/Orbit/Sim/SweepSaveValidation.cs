@@ -9,7 +9,7 @@ namespace SalvageRun.Orbit.Sim
         public static void Validate(SweepState state, SweepMeta meta)
         {
             if (state == null || meta == null) throw new FormatException("Incomplete save pair");
-            if (state.version <= 0 || state.version > new SweepState().version) throw new FormatException("Unsupported save version");
+            if (state.version <= 0 || state.version > SweepState.CurrentVersion) throw new FormatException("Unsupported save version");
             if (state.version < 35) return;
             if (state.lv == null || state.lv.Length == 0 || Array.Exists(state.lv, level => level < 0)) throw new FormatException("Invalid saved upgrades");
             if (state.version == 35 && state.lv.Length != 130) throw new FormatException("Invalid version 35 upgrade count");
@@ -29,7 +29,8 @@ namespace SalvageRun.Orbit.Sim
             if (state.version == 48 && state.lv.Length != 309) throw new FormatException("Invalid version 48 upgrade count");
             if (state.version == 49 && state.lv.Length != 329) throw new FormatException("Invalid version 49 upgrade count");
             if (state.version == 50 && state.lv.Length != 331) throw new FormatException("Invalid version 50 upgrade count");
-            if (state.version >= 51 && state.lv.Length != SweepSim.NodeCount) throw new FormatException("Invalid current upgrade count");
+            if (state.version == 51 && state.lv.Length != 339) throw new FormatException("Invalid version 51 upgrade count");
+            if (state.version >= 52 && state.lv.Length != SweepSim.NodeCount) throw new FormatException("Invalid current upgrade count");
             if (!Nonnegative(state.gateShellUsed) || !Nonnegative(state.gateCutUsed)) throw new FormatException("Invalid gate extra damage");
             if (!Nonnegative(state.savedShellBudget)) throw new FormatException("Invalid saved shell budget");
             if (state.gateNailHits < 0 || state.gateNailHits > 9 || state.gateNailUses < 0 || state.gateNailUses > 3) throw new FormatException("Invalid gate nail progress");   // 임시값

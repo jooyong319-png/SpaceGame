@@ -12,14 +12,6 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 사건 → 연출 · 소리
 
         SweepRun volleyFxRun;
-        public static bool UsesMuzzleOrigin(SwEvent e, double shipX, double shipY)
-        {
-            // Rail outbound and return must share the exact damage line.
-            bool shot = e.kind == SwEv.Laser && (e.k & 16) == 0
-                || e.kind == SwEv.Shell && e.k == 0 || e.kind == SwEv.Bolt && e.v < .5;
-            return shot && System.Math.Abs(e.x - shipX) < 2 && System.Math.Abs(e.y - shipY) < 2;
-        }
-
         void Consume()
         {
             if (sim.R != null && !sim.R.over && tallyRun != sim.R) { tallyRun = sim.R; runTally = 0; }
@@ -28,20 +20,6 @@ namespace SalvageRun.Orbit
         }
         void PlayEv(SwEvent e)
         {
-            // Only shots originating at the ship follow the displayed muzzle.
-            // World-space pulls, fences and reflected segments keep their simulation endpoints.
-            if (e.kind == SwEv.Laser && (e.k & (4 | 16 | 32 | 64)) == 0)
-            {
-                // A delayed sweep can arrive after a main shot reset curW.
-                wTgt[1] = PxToWorld(e.x2, e.y2);
-                wRec[1] = 1;
-                sideFireAt[1] = Time.time;
-                sideFiring[1] = true;
-            }
-            else if (sim.R != null && !sim.R.over && UsesMuzzleOrigin(e, sim.ShipX, sim.ShipY))
-            {
-                var nt = ShotFrom(); e.x = 480 + nt.x * PxPerUnit; e.y = 310 - nt.y * PxPerUnit;
-            }
             var at = PxToWorld(e.x, e.y);
             AttackEventLight(e,at);
             switch (e.kind)
@@ -145,14 +123,12 @@ namespace SalvageRun.Orbit
                 case SwEv.Meteor: PlayMeteorEvent(e, at); break;
                 case SwEv.LaserContact: LaserContactFx(e); break;
                 case SwEv.Laser: PlayLaserEvent(e); break;
-                case SwEv.Proc:
-                {   // 🔫 확률 효과 발동 — 무기 이름이 조준점 위에 잠깐 · 포대가 그 색으로 번쩍
-                    int pw = (int)e.v;
-                    curW = pw; if (pw > 0 && pw < 10) { wTgt[pw] = PxToWorld(e.x, e.y + (e.k == 0 ? 26 : 20)); wRec[pw] = 1; if (e.k == 0) { sideFireAt[pw] = Time.time; sideFiring[pw] = true; } }
-                    if (e.k == 1) VolleyHitFx(PxToWorld(e.x, e.y + 20));                 // 🎆 11-27 V4 전탄 착탄 (0.03초 간격)
-                    if (e.k == 0) ShotFrom();
+                case SwEv.SideShot:
+                    ReleaseSide(e, at);
                     break;
-                }
+                case SwEv.Proc:
+                    if (e.k == 1) VolleyHitFx(PxToWorld(e.x, e.y + 20));
+                    break;
                 case SwEv.TraitFx:
                     PlanetTraitEvent(e);
                     if (e.k == 2) { Burst(at, new Color(1f, 0.85f, 0.35f), 22, 6f); RingFx(at, new Color(1f, 0.85f, 0.35f), 0.35f, (float)e.v * 2 / PxPerUnit); OrbitSfx.Play("coin", 0.8f); shake = Mathf.Max(shake, 0.12f); }   // 🌕 월면 금고 — 금화
@@ -187,7 +163,10 @@ namespace SalvageRun.Orbit
                 case SwEv.Rail: PlayRailEvent(e); break;
                 case SwEv.Bolt: PlayBoltEvent(e); break;
                 case SwEv.Beam: { if(e.k==1) DroneCollectFx(e); else PixelStroke(at,PxToWorld(e.x2,e.y2),Cyan,.12f); break; }   // 🎆 11-27 V4 드론 집기 · 줄은 네모(둥근 끝 없이)
-                case SwEv.Ring: if(e.k==3) OrbitSfx.Play("mine_set",.76f,.18f); PlayRingEvent(e, at); break;
+                case SwEv.Ring:
+                    if (e.k == SweepSim.MinePlacementRing) OrbitSfx.Play("mine_set", .76f, .18f);
+                    else PlayRingEvent(e, at);
+                    break;
                 case SwEv.Orb: OrbFx(e, at); break;
                 case SwEv.Awake: AwakeFx(e, at); break;
                 case SwEv.GateFx: GateFx(e, at); break;                          // 🛡 11-27 V3 방어막 · 관문 맞음 (SweepGameVfxC.cs)                          // ✨ 11-27 V2 각성 (SweepGameVfxB.cs)                              // ☄ 궤도 포격 — 과녁 · 철갑탄 (SweepGameOrb.cs)
@@ -424,13 +403,15 @@ namespace SalvageRun.Orbit
         }
         void DrawOrbs()
         {
+            DrawTeslaSalvos();
             int on = 0; bool art = VTeslaOrb != null;                                   // 🎆 11-27 구체 그림 (없으면 둥근 빛 둘)
             if (sim.R != null)
             {
                 float t = Time.time;
                 foreach (var o in sim.R.orbs)
                 {
-                    double ox = o.x - sim.ShipX, oy = o.y - sim.ShipY; if (ox * ox + oy * oy < 40 * 40) continue;   // 11-27 판독: 막 떠난 구체가 포구에 둥근 파랑 구슬로 남았다 → 포구 근처는 tesla_fire 가 맡는다
+                    if (o.tesla != TeslaCast.None && teslaSurface != null) continue;
+                    double ox = o.x - o.launchX, oy = o.y - o.launchY; if (!o.there && ox * ox + oy * oy < 16 * 16) continue;   // 11-27 판독: 막 떠난 구체가 포구에 둥근 파랑 구슬로 남았다 → 포구 근처는 tesla_fire 가 맡는다
                     var p = PxToWorld(o.x, o.y); float pul = 0.5f + 0.5f * Mathf.Sin(t * 30 + (float)o.x);
                     if (art && on < OrbViewCap) OrbViewAt(on++, p, (0.8f + 0.08f * pul) * OrthoBase / 6f, on * 2);
                     else

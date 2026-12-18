@@ -69,7 +69,7 @@ namespace SalvageRun.Tests
         public void CoreSystemsArriveInOrderAndPricesStayFixedAfterOtherPurchases()
         {
             var sim=new SweepSim(new SweepState { main=0,planets=4095,cash=1e18 },new SweepMeta(),3);
-            foreach(var pair in new[]{("d_n",2),("b_n",3),("n_seed",4),("w_mine",5),("w_frz",6),("w_rail",7),("w_orb",8),("w_clus",9)})
+            foreach(var pair in new[]{("d_n",2),("b_n",3),("n_seed",4),("w_mine",5),("w_chain",5),("w_frz",6),("w_rail",7),("w_orb",8),("w_clus",9)})
             {
                 int i=Array.FindIndex(SweepSim.Nodes,n=>n.id==pair.Item1);
                 Assert.That(SweepSim.Zone[i],Is.EqualTo(pair.Item2));double cost=sim.Cost(i);

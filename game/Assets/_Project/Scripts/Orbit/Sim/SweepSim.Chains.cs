@@ -36,6 +36,7 @@ namespace SalvageRun.Orbit.Sim
             new PlanetChain(4, Loc.T("연사"), "c_spin"),
             new PlanetChain(5, Loc.T("기뢰"), "w_mine w_mine_u"),
             new PlanetChain(5, Loc.T("전탄 발사"), "v_volley"),
+            new PlanetChain(5, Loc.T("전격 구체"), "w_chain w_chain_u w_chain_a"),
             new PlanetChain(6, Loc.T("냉동"), "w_frz w_frz_u"),
             new PlanetChain(6, Loc.T("냉동 각성"), "w_frz_a"),
             new PlanetChain(7, Loc.T("레일건"), "w_rail w_rail_u"),

@@ -136,6 +136,10 @@ namespace SalvageRun.Orbit {
             if(r!=null&&!r.over&&sim.Lv("w_mine_a")>0)for(int i=0;i+1<r.mines.Count;i++) {
                 var a=PxToWorld(r.mines[i].x,r.mines[i].y);var b=PxToWorld(r.mines[i+1].x,r.mines[i+1].y);
                 var d=b-a;if(d.sqrMagnitude<.0001f)continue;
+                if (HasMineSurface()) {
+                    DrawMineWire(a, b, n++);
+                    continue;
+                }
                 for(int layer=0;layer<2;layer++) {
                     while(mineFenceViews.Count<=n)mineFenceViews.Add(Make(square,a,1,Color.white,117));
                     var sr=mineFenceViews[n++];sr.enabled=true;sr.sortingOrder=117+layer;
@@ -168,9 +172,13 @@ namespace SalvageRun.Orbit {
         }
         void OrbAfterFx(SwEvent e,Vector3 at) {
             float radius=(float)e.v/PxPerUnit;
-            FireFill(at,radius);
-            PixelOutline(at,radius,new Color(1f,.65f,.25f,.8f),.22f,16);
-            PixelStroke(at-Vector3.up*EffectPixel*5,at+Vector3.up*EffectPixel*5,Color.white,.1f,2);
+            if (UseOrbitalSurface()) StartOrbitalBurst(at, radius, true);
+            else
+            {
+                FireFill(at,radius);
+                PixelOutline(at,radius,new Color(1f,.65f,.25f,.8f),.22f,16);
+                PixelStroke(at-Vector3.up*EffectPixel*5,at+Vector3.up*EffectPixel*5,Color.white,.1f,2);
+            }
             OrbitSfx.PlayPitch("blast",.5f,1.1f);
         }
         void SlingFragmentFx(Vector3 a,Vector3 b) {
@@ -212,6 +220,11 @@ namespace SalvageRun.Orbit {
         void RailReadableFx(SwEvent e) {
             var a=PxToWorld(e.x,e.y);var b=PxToWorld(e.x2,e.y2);
             float delay=e.k==0?0:.09f;
+            if ((e.k == 0 || e.k == 2) && UseRailSurface())
+            {
+                StartRailShot(a, b, e.k == 2, delay);
+                return;
+            }
             AddSurfaceLight(a,b,EffectPixel*26,e.k==1?LightElectric:LightGold,1.15f,.16f,delay);
             var color=e.k==1?new Color(.4f,.9f,1f,1):e.k==2?new Color(1f,.55f,.2f,1):new Color(1f,.8f,.4f,1);
             ReadableTrace(a,b,color,delay,e.k!=0);
@@ -280,19 +293,21 @@ namespace SalvageRun.Orbit {
         // radiusWorld is the simulation's attack radius, not the padded sprite width.
         bool FrostUpgradeFx(Vector3 at, float radiusWorld) {
             if (FrostAreaSuppressed(at)) return true;
-            return FrostRadiusFx(Sheet("vfx_frost_upgrade_area",24),at,radiusWorld,114,1,Color.white);
+            return FrostRadiusFx(Sheet("vfx_frost_upgrade_area",24),at,radiusWorld,114,1,Color.white,false);
         }
         void FrostAwakeFx(Vector3 at, float radiusWorld, float emphasis) {
             SurfaceFlash(at,radiusWorld,LightFrost,1.05f,.35f);
             frostAwakeFrame=Time.frameCount; frostAwakePosition=at;
-            FrostRadiusFx(Sheet("vfx_frost_awake_area",24),at,radiusWorld,118,3,new Color(1,1,1,Mathf.Min(1,emphasis+.15f)));
+            FrostRadiusFx(Sheet("vfx_frost_awake_area",24),at,radiusWorld,118,3,new Color(1,1,1,Mathf.Min(1,emphasis+.15f)),true);
         }
-        bool FrostRadiusFx(VfxSheet source, Vector3 at, float radiusWorld, int order, int priority, Color tint) {
+        bool FrostRadiusFx(VfxSheet source, Vector3 at, float radiusWorld, int order, int priority, Color tint, bool awakened) {
             if (source == null || source.radiusPx <= 0) return false;
             // Art is calibrated at its visible outer radius. Cancel visual depth scaling:
             // simulation circles are world-space circles and must not grow with perspective.
             float size=radiusWorld*source.f[0].rect.width/source.radiusPx/Mathf.Max(.01f,DepthAt(at));
-            return PlayVfx(source,at,size,order,0,priority,tint)>=0;
+            int result = PlayVfx(source,at,size,order,0,priority,tint);
+            if (result > 0) BindFrost(vfxLive[vfxLive.Count - 1], awakened);
+            return result >= 0;
         }
         void ClusterPixelFx(Vector3 at,float radius,float delay=0) {
             SurfaceFlash(at,Mathf.Max(radius,EffectPixel*45),LightFire,1.3f,.25f,delay+.025f);

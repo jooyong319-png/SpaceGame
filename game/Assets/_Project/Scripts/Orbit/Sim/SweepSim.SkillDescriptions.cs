@@ -7,6 +7,10 @@ namespace SalvageRun.Orbit.Sim
             if(ExpandedSkills.TryGetValue(id,out var expanded))return expanded.name;
             switch(id)
             {
+                case "o_density": return ReadoutText("잔해 밀집", "Debris density");
+                case "w_chain": return ReadoutText("전격 구체", "Tesla orb");
+                case "w_chain_u": return ReadoutText("전격 구체 강화", "Tesla orb upgrade");
+                case "w_chain_a": return ReadoutText("전격 각성 · 뇌운 핵", "Tesla awakening · Storm core");
                 case "d_spd": return ReadoutText("드론 수거 속도", "Drone collection speed");
                 case "d_reach": return ReadoutText("드론 수거 범위", "Drone collection range");
                 case "e_val": return ReadoutText("고철 가치", "Scrap value");
@@ -51,6 +55,7 @@ namespace SalvageRun.Orbit.Sim
                 case "n_twin": return ReadoutText("서로 다른 잔해 무리에 별이 하나씩 생깁니다. 두 별이 각각 자라서 폭발해 더 넓은 곳을 청소합니다.", "Spawn one star at each of two separate debris clusters. Each grows and explodes independently.");
                 case "w_laser_u": return ReadoutText("1단계는 레이저가 더 자주, 더 넓게 나갑니다. 2단계는 연속으로 맞힐수록 피해가 커지고, 3단계는 발동률과 피해를 추가로 높입니다.", "Stage 1 fires wider lasers more often. Stage 2 builds damage on consecutive hits. Stage 3 further increases proc chance and damage.");
                 case "w_mine_u": return ReadoutText("기뢰가 더 자주 설치되고, 동시에 놓을 수 있는 수가 늘어납니다. 2단계는 폭발 범위를, 3단계는 발동률과 피해를 강화합니다.", "Place mines more often and hold more at once. Stage 2 enlarges explosions; stage 3 increases proc chance and damage.");
+                case "w_chain_u": return ReadoutText("구체가 더 자주 나가고 오래 머뭅니다. 단계마다 번개가 닿는 잔해가 하나씩 늘고, 3단계부터 두 번 폭발합니다.", "Orbs launch more often and linger longer. Each stage adds one zap target. At stage 3, orbs explode twice.");
                 case "w_frz_u": return ReadoutText("냉동이 더 자주 발동하고 잔해가 더 오래 얼어 있습니다. 단계가 오르면 범위와 얼음 파편의 공격도 강해집니다.", "Frost triggers more often and freezes debris longer. Later stages improve its range and shattering attack.");
                 case "w_clus_u": return ReadoutText("분열탄이 더 자주 발사되고, 단계마다 파편이 2개 늘어납니다. 마지막 단계는 발동 피해도 두 배가 됩니다.", "Fire cluster shells more often and add two fragments per stage. The final stage also doubles proc damage.");
                 case "w_laser_a": return ReadoutText("레이저 폭이 50% 넓어지고 장갑을 관통합니다. 기존 레이저에 항상 적용됩니다.", "Widen lasers by 50% and pierce armor. Always applies to the existing laser.");
@@ -71,7 +76,7 @@ namespace SalvageRun.Orbit.Sim
                 case "w_mine": return proc + ReadoutText("조준점에 기뢰를 설치합니다. 잔해가 접근하면 폭발하며, 기본 3개까지 유지됩니다.", "Place a mine at the aim point. It explodes near debris. Holds up to 3 mines before upgrades.");
                 case "w_rail": return proc + ReadoutText("한 줄로 강한 관통 공격을 합니다. 장갑도 관통합니다.", "Fire a powerful piercing line that penetrates armor.");
                 case "w_orb": return proc + ReadoutText("조준점에 포격을 표시하고 잠시 뒤 넓게 폭발합니다.", "Mark the aim point for a delayed, wide-area bombardment.");
-                case "w_chain_a": return ReadoutText("주포로 맞히고 부수며 각성 게이지를 채웁니다. 가득 차면 강화 전격 구체 3개가 자동 발사됩니다.", "Charge awakening by hitting and destroying debris with the primary weapon. A full gauge automatically launches 3 empowered lightning orbs.");
+                case "w_chain_a": return ReadoutText("게이지가 차면 조준점과 양옆에 구체를 하나씩 쏩니다. 각각 두 번 폭발합니다.", "When charged, fire a powerful orb at the aim point and one on either side. Each explodes twice.");
                 case "w_frz_a": return ReadoutText("주포로 각성 게이지를 채우면 범위가 2.5배인 강화 냉동 공격이 자동 발동합니다.", "Charge awakening with primary attacks to automatically unleash an empowered frost attack with 2.5 times the radius.");
                 case "w_clus_a": return ReadoutText("주포로 각성 게이지를 채우면 넓어진 강화 분열탄을 네 곳에 자동 발사합니다.", "Charge awakening with primary attacks to automatically fire empowered, wider cluster shells at four positions.");
                 case "z6_vertical": return ReadoutText("조준점을 위아래로 움직이며 주포를 쏘면, 공격 범위가 세로로 40% 길어집니다.", "Move your aim vertically while firing to stretch primary targeting vertically by 40%.");
@@ -120,6 +125,7 @@ namespace SalvageRun.Orbit.Sim
                 case "e_att": return ReadoutText("잔해에 특수 부착물이 붙어서 나타날 가능성을 높입니다.", "Increase the chance of debris spawning with a special attachment.");
                 case "e_save": return ReadoutText("출동 종료 시 남겨 둔 돈에 이자가 붙습니다. 기본 이자 보상은 그 출동에서 번 돈을 넘지 않습니다.", "Earn interest on saved cash after each run. Base interest is capped at that run's earnings.");
                 case "e_used": return ReadoutText("앞으로 구매하는 스킬의 가격이 내려갑니다. 이미 구매한 스킬의 차액은 돌려주지 않습니다.", "Reduce future skill purchase costs. Previous purchases are not refunded.");
+                case "o_density": return ReadoutText("같은 궤도에 잔해가 단계마다 20%씩 더 나타납니다. 부순 자리도 더 빨리 채워집니다.", "Each level adds 20% more debris to the same orbit. Destroyed debris is replaced faster.");
                 case "o_wide": return ReadoutText("청소할 궤도가 조금 넓어지고 잔해가 늘어납니다. 총 20단계이며, 다음 단계는 여러 행성에 나누어 열립니다.", "Expand the salvage orbit and add more debris. Its 20 stages unlock across multiple planets.");
                 case "m_bh": return ReadoutText("블랙홀 발동 확률과 흡입 범위를 함께 강화합니다. 각 단계의 수치는 이 스킬만의 추가 효과입니다.", "Improve both black-hole proc chance and pull radius. Each stage adds this skill's bonus.");
                 case "q_rock": return ReadoutText("출동마다 35% 확률로 떠돌이 소행성이 나타납니다. 부수면 최근 수입을 기준으로 한 추가 돈을 얻습니다.", "Each run has a 35% chance to spawn a wandering asteroid. Destroy it for extra cash based on recent income.");
@@ -140,7 +146,7 @@ namespace SalvageRun.Orbit.Sim
                 case "z3_aim": return ReadoutText("이미 열린 블랙홀이 조준점을 천천히 따라옵니다. 흡입 위치를 옮길 수 있습니다.", "An open black hole slowly follows your aim, letting you move its collection area.");
                 case "h_gate1": return ReadoutText("관문에 주는 피해가 단계마다 8% 증가합니다. 일반 잔해에는 적용되지 않습니다.", "Deal 8% more gate damage per stage. Does not affect ordinary debris.");
                 case "v_volley": return ReadoutText("보조 무기 2개 이상 보유 시, 게이지를 모아 Space로 모든 무기를 함께 발사합니다. 자동 전탄을 사면 Auto가 대신 발사합니다. 단계마다 더 오래·더 빠르게 발사합니다.", "With at least two support weapons, charge the gauge and press Space to fire them together. Buy Auto salvo to let Auto fire it. Stages extend and accelerate the barrage.");
-                case "w_chain": return proc + ReadoutText("전격 구체가 주변 잔해에 번개를 뻗습니다.", "Launch an orb that zaps nearby debris.");
+                case "w_chain": return proc + ReadoutText("날아가며 주변 잔해에 번개를 쏘고, 도착한 곳에서 잠시 머물다 폭발합니다.", "The orb zaps nearby debris in flight, then hovers briefly and explodes.");
                 case "w_frz": return proc + ReadoutText("주변 잔해를 얼리고 부숩니다. 얼어 있는 잔해는 피해 2배, 보스는 피해 +25%를 받습니다.", "Freeze and shatter nearby debris. Frozen debris takes double damage; frozen bosses take 25% more damage.");
                 case "w_clus": return proc + ReadoutText("분열탄이 여러 파편으로 주변 잔해를 타격합니다.", "Fire a cluster shell that scatters fragments into nearby debris.");
             }

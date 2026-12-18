@@ -5,7 +5,7 @@ namespace SalvageRun.Orbit {
  public partial class SweepGame {
   readonly SpriteRenderer[] absorbPieces=new SpriteRenderer[6];
   static readonly Color32 BPAbsorb=new Color32(183,126,255,255);
-  Material absorbSurface,absorbDefault;
+  Material absorbSurface;
   int absorbSerial=-1,absorbPhase=-1,absorbBeat=-1;bool absorbThrown;
   bool AbsorbAttackActive => sim.BossPatternsEnabled&&sim.Boss.kind==BossPatternKind.AbsorbAttack&&sim.Boss.phase>0&&!sim.R.over;
   BossPatternTarget AbsorbCarrier(Junk d){
@@ -13,11 +13,14 @@ namespace SalvageRun.Orbit {
    foreach(var q in sim.Boss.targets)if(q.junk==d&&!q.done&&!q.absorbed)return q;
    return null;
   }
-  void PoseAbsorbCarrier(Junk d,SpriteRenderer v){
+  void PoseAbsorbCarrier(Junk d, SpriteRenderer v, Material surface){
    var q=AbsorbCarrier(d);
-   if(q==null){if(absorbSurface!=null&&v.sharedMaterial==absorbSurface)v.sharedMaterial=absorbDefault;return;}
-   if(absorbSurface==null){var shader=Resources.Load<Shader>("vfx/BossDebrisSurface");if(shader!=null){absorbDefault=v.sharedMaterial;absorbSurface=new Material(shader);}}
-   if(absorbSurface!=null)v.sharedMaterial=absorbSurface;
+   if(q!=null){
+    if(absorbSurface==null)absorbSurface=LoadSurface("vfx/BossDebrisSurface");
+    if(absorbSurface!=null)surface=absorbSurface;
+   }
+   if(v.sharedMaterial!=surface)v.sharedMaterial=surface;
+   if(q==null)return;
    var b=sim.Boss;float build=b.phase==1?0:(float)(b.t/b.duration);
    float ignition=b.phase==1?Mathf.SmoothStep(0,1,(float)b.t/.8f):1;
    // The real sprite stays at its normal world size. Violet pull light preserves its metal texture.

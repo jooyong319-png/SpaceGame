@@ -9,13 +9,6 @@ namespace SalvageRun.Orbit
     public partial class SweepGame
     {
         static VfxSheet VW(string n, bool loop = false) => Sheet("vfx_w_" + n, 14, loop);
-        /// <summary>보조 무기 포구 그림 — 칸 폭(시안 px) · 없으면 null (기뢰 · 궤도 포격은 없음)</summary>
-        static VfxSheet WFire(int w, out float wMock)
-        {
-            wMock = 48;
-            switch (w) { case 1: return VW("laser_fire"); case 2: return VW("bolt_fire"); case 3: return VW("vac_fire"); case 5: return VW("frz_fire"); case 6: return VW("clus_fire"); case 7: wMock = 64; return VW("rail_fire"); }
-            return null;
-        }
         static VfxSheet VWLaserHit => VW("laser_hit", true);
         static VfxSheet VWBoltHit => VW("bolt_hit");
         static VfxSheet VWVacPull => VW("vac_pull", true);

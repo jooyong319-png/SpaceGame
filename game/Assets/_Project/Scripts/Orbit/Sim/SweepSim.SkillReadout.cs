@@ -20,6 +20,9 @@ namespace SalvageRun.Orbit.Sim
             if(id=="auto_speed")return ReadoutText("조준 속도 ", "Aim speed ")+Times(l>0?1.31:1);
             if(id=="auto_scan")return ReadoutText("탐색 간격 ", "Scan interval ")+Seconds(l>0?.6:.9);
             if(AutoParent(index)>=0)return l>0?ReadoutText("Auto 켜면 적용","Active with Auto"):ReadoutText("미구매","Not purchased");
+            if (id == "o_density")
+                return ReadoutText("잔해 ", "Debris ") + JunkTargetAtDensity(l) + ReadoutText("개", "")
+                    + (l > 0 ? " (+" + Percent(l * DensityPercent) + ")" : "");
             if(id=="prep_runs")return ReadoutText("준비 출동 ","Preparation runs: ")+(GateWaitN+l)+ReadoutText("회"," runs");
             if(id=="boss_runs")return ReadoutText("보스 도전 ","Boss attempts: ")+(GateRunsN+l)+ReadoutText("회"," attempts");
             if(id=="v_volley")return l==0?ReadoutText("전탄 없음 · 보조 무기 2개 필요","No salvo; needs 2 support weapons"):ReadoutText("지속 ","Duration ")+Seconds(VolleyDur[l])+ReadoutText(" · 기본 충전 20%"," · starts 20% charged");
@@ -37,6 +40,7 @@ namespace SalvageRun.Orbit.Sim
                 case "w_laser_a": return l == 0 ? ReadoutText("기본 레이저", "Normal laser") : ReadoutText("폭 ×1.5 · 장갑 관통", "Width ×1.5 · pierces armor");
                 case "w_mine_a": return l == 0 ? ReadoutText("기뢰 폭발만", "Mine explosions only") : ReadoutText("기뢰 2개씩 설치 · 전선 공격", "Paired mines with damaging wires");
                 case "w_orb_a": return l == 0 ? ReadoutText("추가 폭발 없음", "No extra blasts") : ReadoutText("0.5초마다 확장 폭발 3회", "3 expanding blasts, 0.5 s apart");
+                case "w_chain_a": return l == 0 ? ReadoutText("전격 각성 없음", "No Tesla awakening") : ReadoutText("전격 구체 3개 · 재사용 ", "3 orbs · cooldown ") + Seconds(StormInterval);
                 case "w_frz_a": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 강화 냉동", "Charged gauge: empowered frost") + "\n" + ReadoutText("범위 ×2.5", "Radius ×2.5");
                 case "w_clus_a": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 분열탄 4발", "Charged gauge: 4 cluster shells");
                 case "fm_x": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 강화 사격 3회", "Charged gauge: 3 empowered volleys");
@@ -90,7 +94,8 @@ namespace SalvageRun.Orbit.Sim
             }
             int weapon = Array.IndexOf(WeaponNode, id);
             if (weapon > 0)
-                return ReadoutText("공격 시 발동 ", "Proc per attack ") + Percent(l == 0 ? 0 : 100 * ProcK * ProcBase[weapon] * UpgradeProcScale(Lv(ProcUp[weapon])) * ExpandedProc(weapon));
+                return ReadoutText("공격 시 발동 ", "Proc per attack ") + Percent(l == 0 ? 0 : 100 * ProcK * ProcBase[weapon] * UpgradeProcScale(Lv(ProcUp[weapon])) * ExpandedProc(weapon))
+                    + (weapon == TeslaCat && l > 0 ? ReadoutText(" · 최소 간격 ", " · min gap ") + Seconds(TeslaInterval) : "");
             int upgrade = Array.IndexOf(ProcUp, id);
             if (upgrade > 0)
             {
@@ -98,7 +103,7 @@ namespace SalvageRun.Orbit.Sim
                 string effect = id == "w_laser_u" ? ReadoutText("레이저 폭 ", "Laser width ") + Times((l >= 1 ? 1.4 : 1) * (1 + .2 * l))
                     : id == "w_vac_u" ? ReadoutText("흡수 값 ", "Salvage ") + Times((l >= 2 ? 1.6 : 1.3) + .2 * l)
                     : id == "w_mine_u" ? ReadoutText("설치 한도 ", "Mine limit ") + (3 + (l >= 1 ? 2 : 0) + l)
-                    : id == "w_chain_u" ? ReadoutText("번개 대상 +", "Zap targets +") + l
+                    : id == "w_chain_u" ? ReadoutText("번개 대상 ", "Zap targets ") + TeslaTargets(l)
                     : id == "w_frz_u" ? ReadoutText("빙결 ", "Freeze ") + Seconds(FrostHold + (l >= 1 ? .5 : 0) + .5 * l)
                     : id == "w_clus_u" ? ReadoutText("파편 +", "Fragments +") + (3 * l)
                     : id == "w_rail_u" ? ReadoutText("관통 거리 +", "Pierce reach +") + (120 * l)

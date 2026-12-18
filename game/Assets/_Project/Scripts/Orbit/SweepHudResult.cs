@@ -70,7 +70,7 @@ namespace SalvageRun.Orbit
             var s = sim.S;
             var r = last;
             float x = vw / 2 - 420;
-            bool cleared = sim.Frontier > runStartZone || sim.M.cleanReady;
+            bool cleared = sim.M.endless ? r.launchGate != null && r.launchGate.dead : sim.Frontier > runStartZone || sim.M.cleanReady;
             var e = Event.current;
             if (GUI.enabled && e.type == EventType.MouseDown && e.button == 0 &&
                 new Rect(x, 50, 840, 377).Contains(e.mousePosition))
@@ -160,26 +160,27 @@ namespace SalvageRun.Orbit
 
         void ReportNext(Rect r,float k,bool cleared)
         {
-            bool boss = sim.GateUp && !sim.M.endless && !sim.M.cleanReady;
+            bool boss = sim.GateUp;
             bool lastTry = boss && sim.S.gateRuns == 1;
             Color accent = boss ? ReportAlert : SweepGame.Cyan;
             ReportCard(r, accent);
-            string next = cleared && !sim.M.cleanReady ? SweepSim.ZoneName[sim.Frontier] + UiText(" 항로 개방"," route open") : UiText("다음 출동","Up next");
+            string next = sim.M.endless ? UiText("무한 궤도","Endless orbit") : cleared && !sim.M.cleanReady ? SweepSim.ZoneName[sim.Frontier] + UiText(" 항로 개방"," route open") : UiText("다음 출동","Up next");
             ReportText(new Rect(r.x+17,r.y+16,172,24),next,14,"b7d1e7");
-            if (!sim.M.cleanReady && !sim.M.endless) ReportText(new Rect(r.x+193,r.y+16,170,24),GateCount(),14,boss ? "ff9686" : "72deff",cost);
+            if (!sim.M.cleanReady) ReportText(new Rect(r.x+193,r.y+16,170,24),sim.M.endless && !boss ? FloorLabel(sim.M.depth) : GateCount(),14,boss ? "ff9686" : "72deff",cost);
             if (boss)
             {
                 float hp = Mathf.Clamp01((float)sim.S.gateFrac);
                 ReportText(new Rect(r.x+17,r.y+48,266,29),sim.GateName,18);
-                ReportText(new Rect(r.x+284,r.y+48,78,29),Mathf.RoundToInt(100*hp)+"%",17,"ffa68c",cost);
+                ReportText(new Rect(r.x+284,r.y+48,78,29),Mathf.Max(1, Mathf.RoundToInt(100*hp))+"%",17,"ffa68c",cost);
                 var bar = new Rect(r.x+18,r.y+82,r.width-36,9);
                 CastBox(bar,ReportEdge);
                 bar.width *= Mathf.Lerp(1,hp,k);
                 CastBox(bar,accent);
             }
-            else if (!sim.M.cleanReady && !sim.M.endless)
+            else if (!sim.M.cleanReady)
             {
-                int total = sim.PreparationRuns, left = sim.S.gateWait;
+                int total = sim.M.endless ? SweepSim.EndlessBossInterval - 1 : sim.PreparationRuns;
+                int left = sim.M.endless ? sim.FloorsToBoss : sim.S.gateWait;
                 ReportText(new Rect(r.x+17,r.y+48,r.width-34,29), UiText($"보스 등장까지 {left}회",$"{left} runs until the boss"),18);
                 float w = (r.width-36-6*(total-1))/total;
                 for (int i=0;i<total;i++)
@@ -188,7 +189,8 @@ namespace SalvageRun.Orbit
             else ReportText(new Rect(r.x+17,r.y+51,r.width-34,34),GateCount(),19);
             string tip = lastTry ? UiText("마지막 도전 · 실패하면 GAME OVER","Last attempt · Failure means GAME OVER") :
                 boss ? UiText("깎은 체력은 다음 도전에도 유지돼요.","Boss damage carries over to your next try.") :
-                sim.M.cleanReady || sim.M.endless ? RunGoal() :
+                sim.M.cleanReady ? RunGoal() :
+                sim.M.endless ? UiText($"{sim.M.depth+sim.FloorsToBoss}층에서 무작위 보스와 대결합니다.", $"Random boss on floor {sim.M.depth+sim.FloorsToBoss}.") :
                 UiText($"보스는 {sim.BossAttemptRuns}번 안에 격파하세요.",$"Defeat the boss within {sim.BossAttemptRuns} attempts.");
             ReportText(new Rect(r.x+17,r.y+108,r.width-34,26),tip,14,lastTry ? "ff9883" : "a7c1d6");
         }

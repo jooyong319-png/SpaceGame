@@ -142,7 +142,7 @@ namespace SalvageRun.Orbit
             {
                 ResetBossBar();
                 bossGate = gate; gaugeRun = sim.R;
-                bossLines = SweepSim.RowsForHealth(gate.max); bossNm = sim.GateName;
+                bossLines = SweepSim.RowsForHealth(gate.max); bossNm = BossTitle;
             }
             var sample = BossReading(gate,dying);
             var m = bossMeter;

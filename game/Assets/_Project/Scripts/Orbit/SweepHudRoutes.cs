@@ -16,7 +16,8 @@ namespace SalvageRun.Orbit
             new Color(.38f,.86f,.71f), new Color(.71f,.55f,.95f), new Color(1,.78f,.35f),
             new Color(.27f,.86f,.88f), new Color(.47f,.65f,1), new Color(1,.54f,.36f),
             new Color(.94f,.65f,.30f), new Color(.62f,.86f,1), new Color(.85f,.59f,.81f),
-            new Color(1,.44f,.32f), new Color(.68f,.77f,.91f), new Color(1,.78f,.59f)
+            new Color(1,.44f,.32f), new Color(.68f,.77f,.91f), new Color(1,.78f,.59f),
+            new Color(.28f,.78f,1f)
         };
         float routeTransitionAt=-10;
         readonly Dictionary<int, Rect> routeResetRects = new Dictionary<int, Rect>();

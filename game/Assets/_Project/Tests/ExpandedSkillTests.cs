@@ -18,8 +18,8 @@ public class ExpandedSkillTests
  {
   for(int ship=0;ship<3;ship++){
    var s=new SweepSim(new SweepState{main=ship,planets=4095,cash=1e15},new SweepMeta(),3);int count=0;
-   for(int i=0;i<SweepSim.NodeCount;i++){string id=SweepSim.Nodes[i].id;if(SweepSim.Retired(i)||s.OtherShipNode(i)||id.StartsWith("p_"))continue;Check((Array.IndexOf(SweepSim.CommonSkills,id)>=0?1:0)+Enumerable.Range(0,12).Count(r=>s.RouteStats(r).Contains(i))==1,"No unique home: "+id);}
-   for(int r=0;r<12;r++){
+   for(int i=0;i<SweepSim.NodeCount;i++){string id=SweepSim.Nodes[i].id;if(SweepSim.Retired(i)||s.OtherShipNode(i)||id.StartsWith("p_"))continue;Check((Array.IndexOf(SweepSim.CommonSkills,id)>=0?1:0)+Enumerable.Range(0,SweepSim.SkillRoutes.Length).Count(r=>s.RouteStats(r).Contains(i))==1,"No unique home: "+id);}
+   for(int r=0;r<SweepSim.SkillRoutes.Length;r++){
     var steps=s.RouteSteps(r);count+=steps.Count;Check(steps.Count<=(SweepSim.RouteBranches.ContainsKey(r)?13:9),"Overflow");Check(steps.Count==steps.Select(x=>x.key).Distinct().Count(),"Duplicate stage");Check(steps.Count==s.RouteStats(r).Sum(i=>SweepSim.Tiles(i)),"Missing stage");double cash=s.S.cash;
     for(int k=0;k<steps.Count;k++){var st=steps[k];if(s.RouteBranchBlocked(st.stat)){Check(!s.BuyTile(st.stat),"Exclusive branch");continue;}if(k+1<steps.Count&&steps[k+1].stat!=st.stat&&SweepSim.RouteBranchSlot(steps[k+1].stat)<0)Check(!s.BuyTile(steps[k+1].stat),"Skipped prerequisite");Check(s.BuyTile(st.stat),"Cannot buy discovered route: "+SweepSim.Nodes[st.stat].id);Check(s.S.lv[st.stat]==st.level,"Wrong stage");}
     Check(s.ResetSkillRoute(r)&&s.S.cash==cash,"Refund");Check(!s.ResetSkillRoute(r),"Duplicate refund");
@@ -32,7 +32,7 @@ public class ExpandedSkillTests
   }
   var old=new SweepState{version=47,lv=new int[286],skillPaid=new double[286],skillLedgerVersion=1,cash=12345};old.lv[Ix("d_n")]=2;old.skillPaid[Ix("d_n")]=999;old.lv[Ix("d_king")]=1;old.skillPaid[Ix("d_king")]=50;
   var meta=new SweepMeta();SweepSaveValidation.Validate(old,meta);var migrated=new SweepSim(old,meta,3);
-  Check(migrated.S.lv.Length==SweepSim.NodeCount&&migrated.S.version==51&&migrated.Lv("d_n")==2&&migrated.S.skillPaid[Ix("d_n")]==999,"Migration lost active purchases");Check(migrated.Lv("d_king")==0&&migrated.S.cash==12395,"Retired migration");
+  Check(migrated.S.lv.Length==SweepSim.NodeCount&&migrated.S.version==SweepState.CurrentVersion&&migrated.Lv("d_n")==2&&migrated.S.skillPaid[Ix("d_n")]==999,"Migration lost active purchases");Check(migrated.Lv("d_king")==0&&migrated.S.cash==12395,"Retired migration");
   var restored=JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(migrated.S));SweepSaveValidation.Validate(restored,meta);var reload=new SweepSim(restored,meta,3);Check(reload.S.cash==12395,"Repeated migration refund");Check(reload.ResetSkillRoute(0)&&reload.S.cash==13394,"Historic refund repriced");
   var a=Fixture("w_laser");Own(a,"w_laser_u",3);Add(a,600,300);Add(a,600,410);a.DebugFireW(1,600,300);
   var b=Fixture("w_laser","laser_pair");Own(b,"w_laser_u",3);Add(b,600,300);var second=Add(b,600,410);b.DebugFireW(1,600,300);Debug.Log($"LASER base={a.Events.Count(e=>e.kind==SwEv.Laser)} pair={b.Events.Count(e=>e.kind==SwEv.Laser)} hp={second.hp} pow={b.Pow}");Check(b.Events.Count(e=>e.kind==SwEv.Laser)==a.Events.Count(e=>e.kind==SwEv.Laser)+1&&second.hp<second.max,"Pair laser");

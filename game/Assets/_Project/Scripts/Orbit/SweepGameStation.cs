@@ -10,14 +10,35 @@ namespace SalvageRun.Orbit
         static readonly Color32 ReactorAsh=new Color32(74,34,39,255);
         static readonly Color32 ReactorGlow=new Color32(255,241,168,255);
         bool StationRigActive => sim.BossPatternsEnabled && sim.SignatureActive &&
-            sim.Boss.kind==BossPatternKind.StationCore && GatePx(sim.Frontier)!=null;
+            sim.Boss.kind==BossPatternKind.StationCore && GatePx(sim.BossRank)!=null;
+        const float StationLaserTravel=.19f;
+        Material stationThermal;
+        static readonly int StationRectId=Shader.PropertyToID("_StationRect");
+        static readonly int ThermalId=Shader.PropertyToID("_Thermal");
+        static readonly int ResponseId=Shader.PropertyToID("_Response");
+        static readonly int EarthLightId=Shader.PropertyToID("_EarthLight");
+
+        // The closed station and its four moving plates share the original sprite coordinates.
+        Material StationSurface(Sprite sprite,Vector3 pivot,Quaternion spin,Vector4 thermal=default,Vector4 response=default)
+        {
+            if(stationThermal==null)stationThermal=LoadSurface("vfx/StationThermal");
+            if(stationThermal==null)return null;
+            var r=sprite.rect;
+            var light=Quaternion.Inverse(spin)*(-pivot/Mathf.Max(1,pivot.magnitude));
+            stationThermal.SetVector(EarthLightId,light);
+            stationThermal.SetVector(StationRectId,new Vector4(r.x,r.y,r.width,r.height));
+            stationThermal.SetVector(ThermalId,thermal);
+            stationThermal.SetVector(ResponseId,response);
+            return stationThermal;
+        }
+
         int ventSoundSerial=-1,ventBeat;
         BossPatternState ventBoss;
 
         // Four pieces of the original ring travel on mechanical guides around one fixed aim point.
         void DrawStation(Junk gate,BossPatternState b,Vector2Int center)
         {
-            var sprite=GatePx(sim.Frontier);
+            var sprite=GatePx(sim.BossRank);
             EnsureBossPlates(sprite);
             float now=(float)b.t;
             bool release=b.phase==3, broken=release && b.success;
@@ -28,11 +49,9 @@ namespace SalvageRun.Orbit
             float shut=release?Mathf.SmoothStep(0,1,Mathf.InverseLerp(
                 broken?.39f:contact+.14f,broken?.95f:contact+.56f,age)):0;
             open*=1-shut;
-            float time=b.phase==1?0:release?(broken?(float)(b.signature.ready-.15):(float)b.duration+age):now;
+            float time=b.phase==1?0:release?(broken?(float)b.signature.resolvedTime:(float)b.duration+age):now;
             float power=Mathf.Clamp01(time/(float)b.duration);
             float struck=release?0:Mathf.Clamp01((float)b.targets[0].hit/.19f);
-            float pulse=.5f+.5f*Mathf.Cos(time*(6+time*1.32f));
-            float heat=(.23f+.75f*power)*open;
             float zoom=GateVisHalf*2,unit=cam.orthographicSize*2/bpH;
             float pop=broken?Mathf.Sin(Mathf.Clamp01(age/.56f)*Mathf.PI):0;
             float size=Mathf.Lerp(zoom,unit*149,open);
@@ -50,21 +69,19 @@ namespace SalvageRun.Orbit
                 float jitter=power*power*open*1.6f;
                 pivot+=new Vector3(Mathf.Round(Mathf.Cos(tick*5.6f)*jitter),Mathf.Round(Mathf.Sin(tick*3.7f)*jitter),0)*unit;
             }
-            if(bossChargeMaterial==null) {
-                var shader=Resources.Load<Shader>("vfx/BossChargeSurface");
-                if(shader!=null)bossChargeMaterial=new Material(shader);
-            }
-            if(bossChargeMaterial!=null) {
-                var r=sprite.rect;
-                bossChargeMaterial.SetVector("_GateRect",new Vector4(r.x/sprite.texture.width,r.y/sprite.texture.height,r.width/sprite.texture.width,r.height/sprite.texture.height));
-                bossChargeMaterial.SetVector("_Charge",new Vector4(heat,time,open,pulse));
-                bossChargeMaterial.SetFloat("_Agitation",GentleHazards?.1f:.48f);
-                bossChargeMaterial.SetFloat("_Hit",Mathf.Max(struck*.6f,Mathf.Clamp01((float)gate.hit/.12f)));
-            }
+            // Follow the coil sound and the actual muzzle ignition, including hit stop.
+            float cycles=time*(.78f+time*.11f);
+            float ignition=age-(contact-StationLaserTravel);
+            float discharge=release&&!broken?Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.36f,0,ignition)):0;
+            float cool=broken?Mathf.Clamp01(age/.42f):Mathf.InverseLerp(.025f,.75f,ignition);
+            float hit=Mathf.Max(struck*.6f,Mathf.Clamp01((float)gate.hit/.12f));
+            var thermal=new Vector4(power,open,cycles,discharge);
+            var response=new Vector4(cool,hit,GentleHazards?0:Mathf.Clamp01(FlashMul),broken?1:0);
+            var surface=StationSurface(sprite,pivot,spin,thermal,response);
             Color edge=GateOutlineColor(gate);
             for(int i=0;i<4;i++) {
                 var plate=bossPlates[i];plate.enabled=true;
-                plate.sharedMaterial=bossChargeMaterial!=null?bossChargeMaterial:bossPlateMaterial;
+                plate.sharedMaterial=surface!=null?surface:bossPlateMaterial;
                 var dir=new Vector3(i%2==0?-1:1,i/2==0?-1:1,0);
                 plate.transform.SetPositionAndRotation(pivot+spin*dir*(size*.25f+spread*unit),spin);
                 plate.transform.localScale=Vector3.one*size/(sprite.rect.width/sprite.pixelsPerUnit);
@@ -78,7 +95,7 @@ namespace SalvageRun.Orbit
             }
             if(enter>.46f && ventBeat==0){OrbitSfx.PlayPitch("boss_lock",.64f,.78f);ventBeat=1;}
             if(!release && b.phase==2) {
-                int beat=2+(int)(time*(.78f+time*.11f));
+                int beat=2+(int)cycles;
                 if(beat>ventBeat) {
                     ventBeat=beat;
                     OrbitSfx.PlayPitch("boss_coil",.33f+power*.19f,.8f+power*.64f);
@@ -245,7 +262,7 @@ namespace SalvageRun.Orbit
         void DrawStationLaser(Vector2Int c,BossPatternState b,float age)
         {
             float contact=(float)sim.BossImpactAt;
-            const float travel=.19f;
+            const float travel=StationLaserTravel;
             float since=age-contact;
             if(since>.4f)return;
             float ignition=since+travel;

@@ -30,6 +30,17 @@ namespace SalvageRun.Orbit
         bool BehindChat(Rect r) => circuitChatVisible && r.Overlaps(circuitChatGuard);
         void CircuitExpose(Rect rect)
         {
+            // A shallow vertical nudge keeps the chain in view without panning across the whole chat.
+            if (BehindChat(rect) && rect.xMin >= planetArea.x && rect.xMax <= planetArea.xMax)
+            {
+                float up = rect.yMax - circuitChatGuard.yMin + 8;
+                if (up < circuitChatGuard.xMax - rect.xMin + 8 && rect.yMin - up > planetArea.yMin)
+                {
+                    circuitPanGoal = circuitPan - Vector2.up * up;
+                    planetTipPlaced = false;
+                    return;
+                }
+            }
             var safe=new Rect(circuitBottomClip.x+8,planetArea.y+12,circuitBottomClip.width-16,planetArea.height-24);
             var target=new Vector2(Mathf.Clamp(rect.center.x,safe.x+rect.width/2,safe.xMax-rect.width/2),Mathf.Clamp(rect.center.y,safe.y+rect.height/2,safe.yMax-rect.height/2));
             circuitPanGoal=circuitPan+target-rect.center;planetTipPlaced=false;
@@ -77,7 +88,7 @@ namespace SalvageRun.Orbit
         readonly Dictionary<int,float> circuitPurchases=new Dictionary<int,float>();
         readonly Dictionary<int,double> circuitSpent=new Dictionary<int,double>();
         readonly Dictionary<int,float> circuitDenied=new Dictionary<int,float>();
-        void CircuitPurchaseFx(int key,double spent){circuitPurchases[key]=Time.unscaledTime;circuitSpent[key]=spent;circuitFocusAfter=Time.unscaledTime+(reduceMotion?0:2.2f);}
+        void CircuitPurchaseFx(int key,double spent){circuitPurchases[key]=Time.unscaledTime;circuitSpent[key]=spent;circuitFocusAfter=Time.unscaledTime+(reduceMotion?0:.65f);}
         float CircuitBuyScale(int key)
         {
             if(reduceMotion||!circuitPurchases.TryGetValue(key,out float at))return 1;
@@ -197,6 +208,7 @@ namespace SalvageRun.Orbit
                         case "auto_volley":p=new Vector2(-216,-72);break;
                         case "auto_fuel":p=new Vector2(-180,-36);break;
                         case "auto_hazard":p=new Vector2(-216,-36);break;
+                        case "o_density":p=new Vector2(-18,72+i*36);break;
                         case "prep_runs":p=new Vector2(-72-i*36,144);break;
                         case "boss_runs":p=new Vector2(-72-i*36,180);break;
                         default:
@@ -209,7 +221,7 @@ namespace SalvageRun.Orbit
                     int key=stat*32+i;circuitPoints[key]=CircuitReserve(p);circuitParents[key]=previous;previous=key;
                 }
             }
-            for(int route=0;route<12;route++)
+            for(int route=0;route<SweepSim.SkillRoutes.Length;route++)
             {
                 var steps=sim.RouteSteps(route);var u=RadialDirection(route);var tangent=new Vector2(-u.y,u.x);
                 for(int i=0;i<steps.Count;i++)
@@ -218,6 +230,9 @@ namespace SalvageRun.Orbit
                     int row=i;float side=0;
                     if(fork&&slot>=0){row=2+slot%2;side=slot<2?-54:54;}
                     var desired=new Vector2(u.x*108,u.y*108)+u*(row*36)+tangent*side;
+                    // Bend the short Tesla branch into the gap below bombardment, clear of the mine forks.
+                    if (SweepSim.SkillRoutes[route][0]=="w_chain")
+                        desired = i==0 ? new Vector2(-72,36) : desired + new Vector2(54,i==1?72:90);
                     int key=steps[i].key;circuitPoints[key]=CircuitReserve(desired);
                     var parent=sim.PreviousRouteStep(steps[i].stat,steps[i].level);circuitParents[key]=parent==null?-1:parent.key;
                 }
@@ -273,7 +288,8 @@ namespace SalvageRun.Orbit
             {
                 foreach(int key in next)if(circuitParents[key]==circuitFocusNext)
                 {
-                    var rect=CircuitSquare(CircuitScreen(circuitPoints[key]),32*circuitZoom);
+                    var rect=CircuitSquare(CircuitScreen(circuitPoints[key]),36*circuitZoom);
+                    rect.yMax+=6*circuitZoom; // include the price below the node
                     if(!CircuitOnCanvas(rect))CircuitExpose(rect);
                 }
                 circuitFocusNext=-1;
@@ -472,7 +488,9 @@ namespace SalvageRun.Orbit
                 bool can=sim.State(n.stat)==NodeSt.Can;
                 // Keep the price legible at the opening scale while leaving space for the next tile.
                 var style=new GUIStyle(routeCenter){fontSize=Mathf.Max(r.height>=14?11:9,Mathf.RoundToInt(10*circuitZoom*.54545f)),normal={textColor=can?new Color(1,.87f,.58f):new Color(.72f,.79f,.86f)}};
-                string price=KNum.Short(sim.StageCost(n.stat,n.from,n.level));
+                double amount=sim.StageCost(n.stat,n.from,n.level);
+                string price=KNum.Fmt(amount);
+                if(style.CalcSize(new GUIContent(price)).x>r.width)price=KNum.Short(amount);
                 Lbl(r,Fit(price,style.fontSize,r.width,style,8),style);circuitPriceRects[key]=r;
             }
         }

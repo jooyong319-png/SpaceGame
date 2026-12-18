@@ -45,6 +45,32 @@ namespace SalvageRun.Tests
             Call(sim,"DoBlastScaled",650d,300d,50d,true,2d);Assert.That(10000-target.hp,Is.EqualTo(first*2));
         }
         [Test]
+        public void MineOnlyShowsItsBlastAtDetonation()
+        {
+            var sim = New();
+            sim.S.lv[Index("w_mine")] = 1;
+            sim.S.lv[Index("w_mine_u")] = 2;
+            sim.StartRun();
+            sim.R.junk.Clear();
+            sim.Events.Clear();
+            sim.DebugFireW(4, 650, 300);
+            var placement = sim.Events.Single(e => e.kind == SwEv.Ring);
+            Assert.That(placement.k, Is.EqualTo(SweepSim.MinePlacementRing));
+            Assert.That(placement.k, Is.Not.EqualTo(3), "Electric impact on launch");
+            Assert.That(sim.Events.Any(e => e.kind == SwEv.Blast), Is.False);
+
+            var mine = sim.R.mines.Single();
+            sim.R.junk.Add(new Junk { x = mine.x, y = mine.y, k = SweepSim.Sat, hp = 1000, max = 1000, fade = 1 });
+            Call(sim, "Mines", sim.MineArmSeconds);
+            Call(sim, "Mines", .01);
+            Assert.That(sim.Events.Any(e => e.kind == SwEv.Blast), Is.False);
+            sim.Tick(.02, 650, 300, false, false);
+            var blast = sim.Events.Single(e => e.kind == SwEv.Blast && e.k == SweepSim.MineBlastFx);
+            Assert.That(blast.x, Is.EqualTo(mine.x));
+            Assert.That(blast.y, Is.EqualTo(mine.y));
+            Assert.That(blast.v, Is.EqualTo(mine.R * sim.BlastK).Within(.001));
+        }
+        [Test]
         public void MineAwakeningCreatesAnImmediateWorkingFenceWithinCapacity()
         {
             var sim=New();sim.S.lv[Index("w_mine")]=1;sim.S.lv[Index("w_mine_u")]=1;sim.S.lv[Index("w_mine_a")]=1;
@@ -89,6 +115,155 @@ namespace SalvageRun.Tests
             sim.R.pend.Clear();sim.S.lv[Index("w_clus_u")]=3;sim.DebugFireW(6,650,300);
             Assert.That(sim.R.pend[0].dk,Is.EqualTo(before*SweepSim.UpgradeDamageScale(3)/SweepSim.UpgradeDamageScale(2)).Within(.0001));
         }
+        [TestCase(TeslaCast.Upgraded)]
+        [TestCase(TeslaCast.Awakened)]
+        public void TeslaSurfaceKeepsTheCastAndBothActualBoltEndpoints(TeslaCast cast)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var shader = Resources.Load<Shader>("vfx/TeslaSurface");
+            Assert.That(shader, Is.Not.Null);
+            if (!shader.isSupported) Assert.Ignore("Tesla shader unavailable on this graphics device");
+            var go = new GameObject("Tesla discharge test");
+            go.SetActive(false);
+            var game = go.AddComponent<SweepGame>();
+            var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0,0,1,1), new Vector2(.5f,.5f));
+            try
+            {
+                typeof(SweepGame).GetField("square", flags).SetValue(game, sprite);
+                var sim = game.sim = New();
+                sim.StartRun();
+                sim.R.junk.Clear();
+                sim.R.junk.Add(new Junk { x=638, y=269, k=SweepSim.Sat, hp=10000, max=10000, fade=1 });
+                var orb = new Orb { x=588, y=298, there=true, tesla=cast };
+                sim.R.orbs.Add(orb);
+                sim.Events.Clear();
+                Call(sim, "OrbTick", .01);
+                var bolt = sim.Events.Single(e => e.kind == SwEv.Bolt);
+                Assert.That(bolt.tesla, Is.EqualTo(cast));
+                object Invoke(string method, params object[] args) =>
+                    typeof(SweepGame).GetMethod(method, flags).Invoke(game, args);
+                Assert.That(Invoke("TryTeslaArc", new SwEvent { kind=SwEv.Bolt }), Is.False);
+                Assert.That(Invoke("TryTeslaArc", bolt), Is.True);
+                Invoke("DrawTeslaSalvos");
+                var block = new MaterialPropertyBlock();
+                var views = go.GetComponentsInChildren<SpriteRenderer>(true);
+                var arc = views.Single(v => {
+                    v.GetPropertyBlock(block);
+                    return v.enabled && block.GetVector("_TeslaGrid").z == 0;
+                });
+                Assert.That(arc.sharedMaterial.shader, Is.EqualTo(shader));
+                arc.GetPropertyBlock(block);
+                var phase = block.GetVector("_TeslaPhase");
+                Assert.That(phase.w > 0, Is.EqualTo(cast == TeslaCast.Awakened));
+                float pixel = SweepGame.EffectPixelSize(game.OrthoBase, game.PixH);
+                var offset = arc.transform.right * (phase.y * pixel * .5f);
+                Assert.That(Vector3.Distance(arc.transform.position-offset, game.PxToWorld(bolt.x,bolt.y)), Is.LessThan(.001f));
+                Assert.That(Vector3.Distance(arc.transform.position+offset, game.PxToWorld(bolt.x2,bolt.y2)), Is.LessThan(.001f));
+                orb.x += 12;
+                sim.R.t += .03;
+                Invoke("DrawTeslaSalvos");
+                arc.GetPropertyBlock(block);
+                offset = arc.transform.right * (block.GetVector("_TeslaPhase").y * pixel * .5f);
+                Assert.That(Vector3.Distance(arc.transform.position-offset, game.PxToWorld(orb.x,orb.y)), Is.LessThan(.001f));
+                Assert.That(Vector3.Distance(arc.transform.position+offset, game.PxToWorld(bolt.x2,bolt.y2)), Is.LessThan(.001f));
+                orb.t = sim.TeslaHoverDuration;
+                Call(sim, "OrbTick", .01);
+                var pulse = sim.Events.Single(e => e.kind == SwEv.Ring && e.k == 3);
+                Assert.That(pulse.tesla, Is.EqualTo(cast));
+                Assert.That(Invoke("TryTeslaBurst", pulse, game.PxToWorld(pulse.x,pulse.y)), Is.True);
+                sim.R.t += .15;
+                Invoke("DrawTeslaSalvos");
+                var burst = views.Single(v => v.enabled);
+                burst.GetPropertyBlock(block);
+                Assert.That(block.GetVector("_TeslaPhase").y*pixel, Is.EqualTo(sim.BurstR/SweepGame.PxPerUnit).Within(.001));
+                sim.R.over = true;
+                Invoke("DrawTeslaSalvos");
+                Assert.That(views.All(v => !v.enabled), Is.True);
+            }
+            finally
+            {
+                var material = (Material)typeof(SweepGame).GetField("teslaSurface", flags).GetValue(game);
+                UnityEngine.Object.DestroyImmediate(go);
+                UnityEngine.Object.DestroyImmediate(sprite);
+                if (material != null) UnityEngine.Object.DestroyImmediate(material);
+            }
+        }
+
+        [Test]
+        public void ClusterHitsKeepTheirOwnSplitAndAwakeningDuringOverlappingSalvos()
+        {
+            var sim = New();
+            sim.S.lv[Index("w_clus")] = 1;
+            sim.S.lv[Index("w_clus_u")] = 2;
+            sim.S.lv[Index("w_clus_a")] = 1;
+            sim.StartRun();
+            sim.R.junk.Clear();
+            sim.Events.Clear();
+            sim.ManualFire = true;
+            sim.R.ax = 600; sim.R.ay = 290;
+            sim.R.awkG = 1;
+            Call(sim, "MainShotAfter");
+            sim.DebugFireW(6, 600, 290);
+            var flights = sim.Events.Where(e => e.kind == SwEv.Shell).ToArray();
+            Assert.That(flights.Count(e => e.clusterAwake), Is.EqualTo(4 * (1 + sim.ClusN)));
+            Assert.That(flights.Count(e => !e.clusterAwake), Is.EqualTo(1 + sim.ClusN));
+            sim.Events.Clear();
+            for (int i = 0; i < 72; i++) sim.Tick(1.0 / 60, 600, 290, true, false);
+            var hits = sim.Events.Where(e => e.kind == SwEv.Blast && e.cluster != ClusterPart.None).ToArray();
+            int Count(ClusterPart part, bool awake) => hits.Count(e => e.cluster == part && e.clusterAwake == awake);
+            Assert.That(Count(ClusterPart.Shell, false), Is.EqualTo(1));
+            Assert.That(Count(ClusterPart.Shell, true), Is.EqualTo(4));
+            Assert.That(Count(ClusterPart.Shard, false), Is.EqualTo(sim.ClusN));
+            Assert.That(Count(ClusterPart.Shard, true), Is.EqualTo(sim.ClusN * 4));
+            Assert.That(Count(ClusterPart.Splinter, false), Is.Zero);
+            Assert.That(Count(ClusterPart.Splinter, true), Is.EqualTo(sim.ClusN * 8));
+        }
+
+        [Test]
+        public void ClusterSurfaceBatchesSimultaneousImpactsAndClearsOnExit()
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var shader = Resources.Load<Shader>("vfx/ClusterSurface");
+            Assert.That(shader, Is.Not.Null);
+            if (!shader.isSupported) Assert.Ignore("Cluster shader unavailable on this graphics device");
+            var go = new GameObject("Cluster test");
+            go.SetActive(false);
+            var game = go.AddComponent<SweepGame>();
+            try
+            {
+                var sim = game.sim = New();
+                sim.S.lv[Index("w_clus_u")] = 3;
+                sim.StartRun();
+                object Invoke(string method, params object[] args) =>
+                    typeof(SweepGame).GetMethod(method, flags).Invoke(game, args);
+                Assert.That(Invoke("UseClusterSurface", true), Is.True);
+                var at = game.PxToWorld(500, 260);
+                var hit = new SwEvent { kind = SwEv.Blast, k = 1, v = 11, cluster = ClusterPart.Splinter, clusterAwake = true };
+                for (int i = 0; i < 32; i++) Invoke("BurstCluster", hit, at);
+                Invoke("DrawClusterSalvos");
+                var view = go.GetComponentsInChildren<MeshRenderer>(true).Single();
+                Assert.That(view.sharedMaterial.shader, Is.EqualTo(shader));
+                var mesh = view.GetComponent<MeshFilter>().sharedMesh;
+                Assert.That(mesh.vertexCount, Is.EqualTo(32 * 4));
+                var vertices = mesh.vertices;
+                Assert.That(Vector3.Distance((vertices[0] + vertices[2]) * .5f, at), Is.LessThan(.0001f));
+                sim.R.over = true;
+                Invoke("DrawClusterSalvos");
+                Assert.That(view.enabled, Is.False);
+                sim.StartRun();
+                Invoke("DrawClusterSalvos");
+                Assert.That(view.enabled, Is.False);
+            }
+            finally
+            {
+                var mesh = (Mesh)typeof(SweepGame).GetField("clusterMesh", flags).GetValue(game);
+                var material = (Material)typeof(SweepGame).GetField("clusterSurface", flags).GetValue(game);
+                UnityEngine.Object.DestroyImmediate(go);
+                if (material != null) UnityEngine.Object.DestroyImmediate(material);
+                if (mesh != null) UnityEngine.Object.DestroyImmediate(mesh);
+            }
+        }
+
         [Test]
         public void ClusterAwakeningDoesNotDuplicateNormalUpgradeFragments()
         {
@@ -134,7 +309,64 @@ namespace SalvageRun.Tests
             double ax=first.x2-first.x,ay=first.y2-first.y,bx=back.x2-back.x,by=back.y2-back.y;
             Assert.That(ax*bx+ay*by,Is.LessThan(0));Assert.That(ax*by-ay*bx,Is.EqualTo(0).Within(.001));
         }
-        [TestCase("w_laser_u")] [TestCase("w_mine_u")] [TestCase("w_frz_u")]
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RailShaderFollowsTheDamageLineAndClearsOnExit(bool awakened)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var shader = Resources.Load<Shader>("vfx/RailSurface");
+            Assert.That(shader, Is.Not.Null);
+            if (!shader.isSupported) Assert.Ignore("Rail shader unavailable on this graphics device");
+            var go = new GameObject("Rail shot test");
+            go.SetActive(false);
+            var game = go.AddComponent<SweepGame>();
+            var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0,0,1,1), new Vector2(.5f,.5f));
+            try
+            {
+                typeof(SweepGame).GetField("square", flags).SetValue(game, sprite);
+                game.sim = New();
+                game.sim.S.lv[Index("w_rail")] = 1;
+                game.sim.S.lv[Index("w_rail_u")] = 2;
+                if (awakened) game.sim.S.lv[Index("w_rail_a")] = 1;
+                game.sim.StartRun();
+                game.sim.Events.Clear();
+                game.sim.DebugFireW(7, 320, 180);
+                var rays = game.sim.Events.Where(e => e.kind == SwEv.Rail).ToArray();
+                var emit = typeof(SweepGame).GetMethod("RailReadableFx", flags);
+                foreach (var ray in rays) emit.Invoke(game, new object[]{ray});
+                var draw = typeof(SweepGame).GetMethod("DrawRailShots", flags);
+                void Step(float dt) => draw.Invoke(game, new object[]{dt});
+                var views = go.GetComponentsInChildren<SpriteRenderer>(true);
+                Step(.03f);
+                Assert.That(views.Count(v => v.enabled), Is.EqualTo(1));
+                Step(.08f);
+                Assert.That(views.Count(v => v.enabled), Is.EqualTo(awakened ? 2 : 1));
+                var block = new MaterialPropertyBlock();
+                float pixel = SweepGame.EffectPixelSize(game.OrthoBase, game.PixH);
+                foreach (var v in views)
+                {
+                    Assert.That(v.sharedMaterial.shader, Is.EqualTo(shader));
+                    v.GetPropertyBlock(block);
+                    var grid = block.GetVector("_RailGrid");
+                    var ray = rays.Single(r => (r.k == 2) == (grid.w > 0));
+                    float reach = v.sprite.bounds.size.x * v.transform.localScale.x * .5f - grid.y * pixel;
+                    var offset = v.transform.right * reach;
+                    Assert.That(Vector3.Distance(v.transform.position - offset, game.PxToWorld(ray.x,ray.y)), Is.LessThan(.01f*pixel));
+                    Assert.That(Vector3.Distance(v.transform.position + offset, game.PxToWorld(ray.x2,ray.y2)), Is.LessThan(.01f*pixel));
+                }
+                game.sim.R.over = true;
+                Step(.01f);
+                Assert.That(views.All(v => !v.enabled), Is.True);
+            }
+            finally
+            {
+                var material = (Material)typeof(SweepGame).GetField("railSurface", flags).GetValue(game);
+                UnityEngine.Object.DestroyImmediate(go);
+                UnityEngine.Object.DestroyImmediate(sprite);
+                if (material != null) UnityEngine.Object.DestroyImmediate(material);
+            }
+        }
+        [TestCase("w_chain_u")] [TestCase("w_laser_u")] [TestCase("w_mine_u")] [TestCase("w_frz_u")]
         [TestCase("w_clus_u")] [TestCase("w_rail_u")] [TestCase("w_orb_u")]
         public void EachUpgradeStageExplainsItsOwnChange(string id)
         {
@@ -313,6 +545,24 @@ namespace SalvageRun.Tests
                 Assert.That(sr.transform.localScale.x*pixels/100f,Is.EqualTo(radius).Within(.001));
                 Assert.That(sr.transform.position,Is.EqualTo(at));
                 if(awakened){typeof(SweepGame).GetMethod("FrostUpgradeFx",f).Invoke(game,new object[]{at,radius});Assert.That(list.Count,Is.EqualTo(1));}
+                var shader = Resources.Load<Shader>("vfx/FrostSurface");
+                Assert.That(shader, Is.Not.Null);
+                if (shader.isSupported)
+                {
+                    Assert.That(sr.sharedMaterial.shader, Is.EqualTo(shader));
+                    var block = new MaterialPropertyBlock();
+                    sr.GetPropertyBlock(block);
+                    var phase = block.GetVector("_FrostPhase");
+                    Assert.That(phase.z, Is.EqualTo(awakened ? 1f : 0f));
+                    Assert.That(phase.y * SweepGame.EffectPixelSize(game.OrthoBase, game.PixH), Is.EqualTo(radius).Within(.001));
+                    game.sim.R.over = true;
+                    typeof(SweepGame).GetMethod("UpdateVfx", f).Invoke(game, new object[]{.01f});
+                    Assert.That(list.Count, Is.Zero);
+                    Assert.That(sr.enabled, Is.False);
+                    Assert.That(sr.sharedMaterial.shader, Is.Not.EqualTo(shader));
+                    sr.GetPropertyBlock(block);
+                    Assert.That(block.GetVector("_FrostPhase"), Is.EqualTo(Vector4.zero));
+                }
             } finally { UnityEngine.Object.DestroyImmediate(go); }
         }
 
@@ -429,6 +679,84 @@ namespace SalvageRun.Tests
             } finally {UnityEngine.Object.DestroyImmediate(go);if(sprite!=null){UnityEngine.Object.DestroyImmediate(sprite.texture);UnityEngine.Object.DestroyImmediate(sprite);}}
         }
 
+        [Test]
+        public void TeslaUnlocksAtSaturnAndRefundsOnlyItsOwnFiveStages()
+        {
+            var s=New();
+            s.S.cash=10_000_000_000;
+            for(int z=0;z<=4;z++) s.S.planets |= 1<<SweepSim.OrbitOrder[z];
+            int orb=Index("w_chain"), up=Index("w_chain_u"), storm=Index("w_chain_a");
+            int route=SweepSim.SkillRoute(orb);
+            Assert.That(route, Is.GreaterThanOrEqualTo(0));
+            Assert.That(s.ResearchVisible(route),Is.False);
+            Assert.That(s.BuyTile(orb),Is.False);
+            Assert.That(s.BuyTile(Index("auto_pilot")),Is.True);
+            s.S.planets |= 1<<SweepSim.OrbitOrder[5];
+            Assert.That(s.ResearchVisible(route),Is.True);
+            Assert.That(SweepSim.Retired(Index("w_chain_b")),Is.True);
+            var steps=s.RouteSteps(route);
+            CollectionAssert.AreEqual(new[]{orb,up,up,up,storm},steps.Select(q=>q.stat));
+            double initial=s.S.cash;
+            double[] prices={2_400_000,18_000_000,360_000_000,1_800_000_000,4_100_000_000};
+            for(int i=0;i<steps.Count;i++)
+            {
+                if(i<4) Assert.That(s.BuyTile(storm),Is.False);
+                Assert.That(s.TileCost(steps[i].stat),Is.EqualTo(prices[i]));
+                Assert.That(s.BuyTile(steps[i].stat),Is.True);
+                Assert.That(s.AwkOwned,Is.EqualTo(i==4));
+            }
+            s=new SweepSim(JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(s.S)),s.M,3);
+            Assert.That(s.AwkOwned,Is.True);
+            Assert.That(s.RouteRefund(route),Is.EqualTo(prices.Sum()));
+            Assert.That(s.ResetSkillRoute(route),Is.True);
+            Assert.That(s.S.cash,Is.EqualTo(initial));
+            Assert.That(s.AutoUnlocked,Is.True);
+            Assert.That(s.AwkOwned || s.WeaponOwned(2) || s.ResetSkillRoute(route),Is.False);
+        }
+
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
+        public void TeslaKeepsPowerToImpactAndOnlyStageThreeEchoes(int level)
+        {
+            var s=New();s.S.lv[Index("w_chain")]=1;s.S.lv[Index("w_chain_u")]=level;
+            s.StartRun();var r=s.R;r.junk.Clear();
+            var target=new Junk{x=s.ShipX,y=s.ShipY,k=SweepSim.Sat,hp=10000,max=10000,fade=1};
+            r.junk.Add(target);
+            s.DebugFireW(2,target.x,target.y);
+            var orb=r.orbs.Single();
+            Assert.That(orb.mul,Is.EqualTo(SweepSim.UpgradeDamageScale(level)));
+            Assert.That(s.ZapN,Is.EqualTo(2+level));
+            Assert.That(s.TeslaHoverDuration,Is.EqualTo(.5+.15*level).Within(.0001));
+            Assert.That(s.ProcChance(2),Is.EqualTo(.18*SweepSim.UpgradeProcScale(level)).Within(.0001));
+            for(int i=0;i<80;i++)Call(s,"OrbTick",1.0/60);
+            Assert.That(target.hp,Is.LessThan(target.max));
+            Assert.That(r.orbs,Is.Empty);
+            Assert.That(r.pend.Count(p=>p.wid==SweepSim.TeslaCat),Is.EqualTo(level==3?1:0));
+        }
+
+        [Test]
+        public void StormCannotRechargeItselfOrSuppressOtherAwakenings()
+        {
+            var s=New();s.S.lv[Index("w_chain")]=1;s.S.lv[Index("w_chain_u")]=3;s.S.lv[Index("w_chain_a")]=1;
+            s.StartRun();var r=s.R;r.ax=s.ShipX;r.ay=s.ShipY;r.junk.Clear();
+            r.junk.Add(new Junk{x=r.ax,y=r.ay,k=SweepSim.Sat,hp=10000,max=10000,fade=1});
+            r.awkG=1;Call(s,"MainShotAfter");
+            Assert.That(r.orbs.Count,Is.EqualTo(3));
+            Assert.That(r.orbs.All(o=>o.tesla==TeslaCast.Awakened&&o.mul==4),Is.True);
+            Call(s,"OrbTick",.15);
+            Assert.That(s.Events.Any(v=>v.kind==SwEv.Bolt),Is.True);
+            Assert.That(r.awkG,Is.Zero);
+            r.awkG=1;Call(s,"MainShotAfter");
+            Assert.That(r.awkG,Is.EqualTo(1));
+            Assert.That(s.AwakeningWait,Is.EqualTo(SweepSim.StormInterval));
+            s.S.lv[Index("w_frz_a")]=1;s.Events.Clear();
+            Assert.That(s.AwakeningWait,Is.Zero);
+            Call(s,"MainShotAfter");
+            Assert.That(s.Events.Any(v=>v.kind==SwEv.Awake&&v.k==105),Is.True);
+            Assert.That(r.orbs.Count,Is.EqualTo(3));
+            r.t=SweepSim.StormInterval;r.awkG=1;Call(s,"MainShotAfter");
+            Assert.That(r.orbs.Count,Is.EqualTo(6));
+        }
+
         [TestCase("w_chain_a", 102)] [TestCase("w_frz_a", 105)] [TestCase("w_clus_a", 106)]
         public void SupportAwakeningWorksWithoutRetiredEquipmentSlots(string skill, int effect)
         {
@@ -454,17 +782,197 @@ namespace SalvageRun.Tests
             Assert.That(frost.y2, Is.EqualTo(effect.y).And.EqualTo(237));
             Assert.That(sim.R.ax, Is.EqualTo(421)); Assert.That(sim.R.ay, Is.EqualTo(237));
         }
-        [TestCase(SwEv.Rail, 0, 0, false)]
-        [TestCase(SwEv.Rail, 0, 100, false)]
-        [TestCase(SwEv.Vac, 0, 0, false)]
-        [TestCase(SwEv.Laser, 16, 0, false)]
-        [TestCase(SwEv.Laser, 64, 0, true)]
-        [TestCase(SwEv.Shell, 1, 0, false)]
-        [TestCase(SwEv.Bolt, 0, 100, false)]
-        public void WorldSpaceEffectsAreNotMovedToTheMuzzle(SwEv kind, int flags, int offset, bool expected)
+        static readonly int[] SideWeapons = { 1, 2, 4, 5, 6, 7, 8 };
+        [TestCase(1,"laser",26)]
+        [TestCase(2,"chain",13)]
+        [TestCase(4,"mine",30)]
+        [TestCase(5,"frz",7)]
+        [TestCase(6,"clus",12)]
+        [TestCase(7,"rail",13)]
+        [TestCase(8,"orb",20)]
+        public void BarrelLengthMatchesTurretArt(int weapon,string art,int padding)
         {
-            Assert.That(SweepGame.UsesMuzzleOrigin(new SwEvent { kind = kind, k = flags, x = 480 + offset, y = 520 }, 480, 520), Is.EqualTo(expected));
+            var sprite=Resources.Load<Sprite>("ship/tur2/"+art+"_0");
+            Assert.That(sprite,Is.Not.Null);
+            double length=(sprite.rect.height-sprite.pivot.y-padding)*SweepSim.SideSpriteWidth/sprite.rect.width;
+            Assert.That(SweepSim.SideReach(weapon),Is.EqualTo(length).Within(.02));
         }
+        static SweepSim LoadedRack()
+        {
+            var sim = New();
+            foreach (var w in SideWeapons) sim.S.lv[Index(SweepSim.WeaponNode[w])] = 1;
+            sim.StartRun();
+            sim.R.junk.Clear();
+            sim.Events.Clear();
+            return sim;
+        }
+        static void CheckSideShot(SweepSim s, SwEvent shot)
+        {
+            int w = shot.k;
+            var pos = s.SideOrigin(w, shot.x2, shot.y2);
+            Assert.That(shot.x, Is.EqualTo(pos.x).Within(.0001));
+            Assert.That(shot.y, Is.EqualTo(pos.y).Within(.0001));
+            s.SidePivot(w, out double x, out double y);
+            Assert.That(Math.Abs(x - s.ShipX), Is.GreaterThan(12));
+            Assert.That((shot.x-x)*(shot.x2-x)+(shot.y-y)*(shot.y2-y), Is.GreaterThan(0));
+        }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EveryWeaponUsesItsRackForDamageAndLaunch(bool zoom)
+        {
+            var s = LoadedRack();
+            if (zoom) s.SetBossCameraView(4, 510, 330);
+            else s.SetRackView(6.1, 480, 340);
+            const double x = 517, y = 214;
+            foreach (int w in SideWeapons)
+            {
+                s.Events.Clear();
+                s.DebugFireW(w, x, y);
+                var release = s.Events.Single(e=>e.kind==SwEv.SideShot);
+                Assert.That(release.k, Is.EqualTo(w));
+                CheckSideShot(s, release);
+                if (w == 2 || w == 4)
+                {
+                    Assert.That(w == 2 ? s.R.orbs.Single().x : s.R.mines.Single().launchX, Is.EqualTo(release.x));
+                    Assert.That(w == 2 ? s.R.orbs.Single().y : s.R.mines.Single().launchY, Is.EqualTo(release.y));
+                }
+                else if (w == 8) Assert.That(release.y2, Is.LessThan(y));
+                else
+                {
+                    var kind = w == 7 ? SwEv.Rail : w == 6 ? SwEv.Shell : SwEv.Laser;
+                    var trail = s.Events.First(e=>e.kind==kind);
+                    Assert.That(trail.x, Is.EqualTo(release.x));
+                    Assert.That(trail.y, Is.EqualTo(release.y));
+                }
+            }
+        }
+        [Test]
+        public void RackClosesGapsAndKeepsEachBarrelLengthWhenZoomed()
+        {
+            var s=New();
+            s.S.lv[Index("w_rail")]=1;
+            s.StartRun();
+            s.SetBossCameraView(5.1, 512, 311);
+            Assert.That(s.RackX(7), Is.EqualTo(570));
+            s.S.lv[Index("w_frz")]=1;
+            Assert.That(s.RackX(7), Is.EqualTo(710));
+            s.SidePivot(7, out var x, out var y);
+            var tip=s.SideOrigin(7,x,y-170);
+            Assert.That(tip.x,Is.EqualTo(x).Within(.001));
+            Assert.That(y-tip.y,Is.EqualTo(SweepSim.SideReach(7)*s.MountK).Within(.001));
+        }
+
+        [Test]
+        public void VolleyTriggersEveryOwnedTurretAndKeepsWorldSpaceEndpoints()
+        {
+            var s=LoadedRack();
+            s.S.lv[Index("v_volley")]=1;
+            s.S.lv[Index("w_rail_a")]=1;
+            s.R.junk.Add(new Junk { x=570, y=205, k=SweepSim.Sat, hp=50000, max=50000, fade=1 });
+            s.R.volley=1;
+            Assert.That(s.FireVolley(),Is.True);
+            Call(s,"VolleyTick",.01);
+            var shots=s.Events.Where(e=>e.kind==SwEv.SideShot).ToDictionary(e=>e.k);
+            CollectionAssert.AreEquivalent(SideWeapons,shots.Keys);
+            foreach(var e in shots.Values) CheckSideShot(s,e);
+            var back=s.Events.Single(e=>e.kind==SwEv.Rail && e.k==2);
+            Assert.That(back.x2,Is.EqualTo(shots[7].x).Within(.001));
+            Assert.That(back.y2,Is.EqualTo(shots[7].y).Within(.001));
+            foreach(var shard in s.Events.Where(e=>e.kind==SwEv.Shell && e.k==1))
+            {
+                Assert.That(shard.x,Is.EqualTo(shots[6].x2));
+                Assert.That(shard.y,Is.EqualTo(shots[6].y2));
+            }
+        }
+
+        [Test]
+        public void AwakeningFansLeaveTheirOwnBarrelsOnce()
+        {
+            var s = LoadedRack();
+            foreach (string name in new[]{"w_chain_a","w_frz_a","w_clus_a"}) s.S.lv[Index(name)] = 1;
+            s.R.ax = 450; s.R.ay = 205;
+            Call(s,"Awaken");
+            var starts = s.Events.Where(e=>e.kind==SwEv.SideShot).ToDictionary(e=>e.k);
+            CollectionAssert.AreEquivalent(new[]{2,5,6},starts.Keys);
+            foreach(var p in starts.Values) CheckSideShot(s,p);
+            Assert.That(s.R.orbs.Count,Is.EqualTo(3));
+            Assert.That(s.R.orbs.All(o=>o.x==starts[2].x && o.y==starts[2].y));
+            var shells = s.Events.Where(e=>e.kind==SwEv.Shell && e.k==0).ToArray();
+            Assert.That(shells.Length,Is.EqualTo(4));
+            Assert.That(shells.All(e=>e.x==starts[6].x && e.y==starts[6].y));
+            Assert.That(s.Events.Any(e=>e.kind==SwEv.Laser && e.x==starts[5].x && e.y==starts[5].y));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OrbitalShaderMatchesHitsOnceAndClearsOnExit(bool awakened)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var shader = Resources.Load<Shader>("vfx/OrbitalSurface");
+            Assert.That(shader, Is.Not.Null);
+            if (!shader.isSupported) Assert.Ignore("Orbital shader unavailable on this graphics device");
+            var go = new GameObject("Orbital impact test");
+            go.SetActive(false);
+            var game = go.AddComponent<SweepGame>();
+            var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0,0,1,1), new Vector2(.5f,.5f));
+            try
+            {
+                typeof(SweepGame).GetField("square", flags).SetValue(game, sprite);
+                var sim = game.sim = New();
+                sim.S.lv[Index("w_orb")] = 1;
+                sim.S.lv[Index("w_orb_u")] = 2;
+                if (awakened) sim.S.lv[Index("w_orb_a")] = 1;
+                sim.StartRun();
+                sim.Events.Clear();
+                sim.DebugFireW(8, 602, 251);
+                var rounds = sim.Events.Where(e => e.kind == SwEv.Orb).ToArray();
+                Assert.That(rounds.Length, Is.EqualTo(2));
+                object Invoke(string method, params object[] args) =>
+                    typeof(SweepGame).GetMethod(method, flags).Invoke(game, args);
+                foreach (var round in rounds) Invoke("OrbFx", round, game.PxToWorld(round.x, round.y));
+                var first = rounds[0];
+                var at = game.PxToWorld(first.x, first.y);
+                float radius = (float)first.v / SweepGame.PxPerUnit;
+                float pixel = SweepGame.EffectPixelSize(game.OrthoBase, game.PixH);
+                var block = new MaterialPropertyBlock();
+                void CheckImpact(int pass, float size)
+                {
+                    Invoke("DrawSkyShots", .02f);
+                    var view = go.GetComponentsInChildren<SpriteRenderer>(true).Single(v => {
+                        if (!v.enabled || v.sharedMaterial.shader != shader) return false;
+                        v.GetPropertyBlock(block);
+                        return block.GetVector("_OrbitalGrid").z == pass;
+                    });
+                    view.GetPropertyBlock(block);
+                    Assert.That(view.transform.position, Is.EqualTo(at));
+                    Assert.That(block.GetVector("_OrbitalPhase").y * pixel, Is.EqualTo(size).Within(.001f));
+                }
+                // Crossing the predicted timestamp alone must never produce a duplicate flash.
+                sim.R.t += first.x2 + .01;
+                Invoke("DrawSkyShots", .02f);
+                Assert.That(Invoke("ResolveOrbitalShot", at, radius), Is.True);
+                Assert.That(Invoke("ResolveOrbitalShot", at, radius), Is.False);
+                CheckImpact(2, radius);
+                if (awakened)
+                {
+                    var last = sim.R.pend.Last(b => b.orbAfter);
+                    sim.R.t += last.t - first.x2;
+                    Invoke("OrbAfterFx", new SwEvent { kind = SwEv.OrbAfter, v = last.R }, at);
+                    CheckImpact(3, radius * 1.5f);
+                }
+                sim.R.over = true;
+                Invoke("DrawSkyShots", .02f);
+                Assert.That(go.GetComponentsInChildren<SpriteRenderer>(true).All(v => !v.enabled), Is.True);
+            }
+            finally
+            {
+                var material = (Material)typeof(SweepGame).GetField("orbitalSurface", flags).GetValue(game);
+                UnityEngine.Object.DestroyImmediate(go);
+                UnityEngine.Object.DestroyImmediate(sprite);
+                if (material != null) UnityEngine.Object.DestroyImmediate(material);
+            }
+        }
+
         [Test]
         public void DenseOrbitalSalvosRetainAllScheduledImpacts()
         {

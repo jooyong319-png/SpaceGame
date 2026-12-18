@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool ModalUp => EpisodePlaying || settingsOpen || newsOpen || forkCompare >= 0 || wipeAsk || OpeningOn || CastOn;
+        public bool ModalUp => diaryOpen || settingsOpen || newsOpen || forkCompare >= 0 || wipeAsk || OpeningOn || CastOn;
         public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || BossArrivalActive || sim.R.over || sim.M.won || bayOpen);
 
         // 결산
@@ -63,12 +63,13 @@ namespace SalvageRun.Orbit
             if (sim.DronesOn && !sim.M.flags.Contains("hint_drone")) sim.M.flags.Add("hint_drone");
             if (sim.BombsOn && !sim.M.flags.Contains("hint_bomb")) sim.M.flags.Add("hint_bomb");
             if (sim.S.orbit > 0 && !sim.M.flags.Contains("hint_p" + sim.S.orbit)) sim.M.flags.Add("hint_p" + sim.S.orbit);
-            TickEpisode();
+            ClearRadio();
         }
 
         public void Go()
         {
             if (ModalUp || !sim.R.over || sim.M.won || sim.S.dead || sim.S.main < 0 || CoreRequired || CoreRevealing) return;
+            ClearRadio();
             bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다 (09-29)
             prevBestChain = sim.M.bestChain; prevBestPack = sim.M.bestPack; runNewsFrom = sim.M.news.Count;
@@ -132,7 +133,7 @@ namespace SalvageRun.Orbit
                 if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) wipeAsk = false;
                 return;
             }
-            if (TickEpisode()) return;
+            if (diaryOpen) { DiaryInput(); return; }
             CastTick(); ChatPump();
             if (CastOn) return;
             ChatTick();
@@ -159,7 +160,7 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (!newsOpen) RoomGoTick();                                       // 신문 뒤에서 예약된 방 이동은 기다린다
-            SyncRadioSession();
+            TickReturn();
             if (newsOpen) { if (kb != null && kb.escapeKey.wasPressedThisFrame) newsOpen = false; return; }
             if (lobby && sim.R.over && !sim.M.won)
             {
@@ -210,7 +211,7 @@ namespace SalvageRun.Orbit
             var contactKick=game.BossCockpitKick*(game.ViewRect.height/540f);
             // GUI Y grows downward; world/screen Y grows upward. Match the camera's physical impulse.
             GUI.matrix = Matrix4x4.TRS(new Vector3(contactKick.x, oy * scale-contactKick.y, 0), Quaternion.identity, new Vector3(scale, scale, 1));
-            if (EpisodePlaying) { DrawEpisode(); return; }
+            if (diaryOpen) { DrawDiary(); return; }
             if (CastOn)
             {
                 if (CanSkipCast && TakeSkipClick()) { SkipCast(); return; }
@@ -311,14 +312,19 @@ namespace SalvageRun.Orbit
         {
             if (Event.current.type != EventType.Repaint) return;
             if (!sim.AwkOwned || sim.R == null) return;
-            float k = Mathf.Clamp01((float)sim.AwkGauge); bool full = k >= 1;
+            float k = Mathf.Clamp01((float)sim.AwkGauge);
+            double wait = sim.AwakeningWait;
+            bool full = k >= 1 && wait <= 0;
             var r = new Rect(vw / 2 - 90, sim.VolleyOn ? RefH - 60 : RefH - 36, 180, sim.VolleyOn ? 20 : 30);
             float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8);
             if (full) EdgeGlow(r, new Color(0.75f, 0.55f, 1f), reduceMotion ? 0.55f : 0.35f + 0.4f * p);
             GUI.color = full ? new Color(0.45f, 0.3f, 0.8f) : new Color(0.08f, 0.06f, 0.12f, 0.92f); GUI.DrawTexture(r, white);
             Frame(r, full ? new Color(0.85f, 0.75f, 1f) : new Color(0.32f, 0.26f, 0.5f), full ? 2 : 1);
             GUI.color = new Color(0.75f, 0.6f, 1f); GUI.DrawTexture(new Rect(r.x + 6, r.yMax - 6, (r.width - 12) * k, 3), white); GUI.color = Color.white;
-            Lbl(new Rect(r.x, r.y + 1, r.width, r.height - 4), "<size=12><b><color=" + (full ? "#ffffff>" + Loc.T("각성 · 다음 사격") : "#b9a6e8>" + Loc.T("각성 ") + Mathf.FloorToInt(k * 100) + "%") + "</color></b></size>", center);
+            string status = full ? Loc.T("각성 · 다음 사격")
+                : wait > 0 ? UiText("뇌운 핵 · ", "Storm · ") + (Mathf.Ceil((float)wait * 10) / 10).ToString("0.0") + UiText("초", "s")
+                : Loc.T("각성 ") + Mathf.FloorToInt(k * 100) + "%";
+            Lbl(new Rect(r.x, r.y + 1, r.width, r.height - 4), "<size=12><b><color=" + (full ? "#ffffff>" : "#b9a6e8>") + status + "</color></b></size>", center);
         }
         void VolleyGauge()
         {

@@ -14,14 +14,22 @@ namespace SalvageRun.Orbit.Sim
         public enum WeakRule { Always, Sequence, Periodic, Storm }
         public static readonly WeakRule[] WeakRules = { WeakRule.Always, WeakRule.Sequence, WeakRule.Sequence, WeakRule.Periodic, WeakRule.Always, WeakRule.Periodic, WeakRule.Periodic, WeakRule.Storm, WeakRule.Always, WeakRule.Periodic, WeakRule.Periodic, WeakRule.Periodic };   // 뒤 행성은 규칙 데이터 자리 · 임시값
         public int Frontier => ZoneOpen;                                         // 가장 먼 열린 행성의 순위
-        public bool HasGate => Frontier < OrbitOrder.Length && !M.endless && !M.cleanReady;  // 카이퍼 · 무한 궤도는 관문 없음
+        public const int EndlessBossInterval = 5;
+        public int FloorsToBoss => (EndlessBossInterval - M.depth % EndlessBossInterval) % EndlessBossInterval;
+        public bool EndlessBossFloor => M.endless && M.depth > 0 && FloorsToBoss == 0;
+        // Encounter identity is independent of the last unlocked orbit and its economy.
+        public int BossRank => EndlessBossFloor && S.endlessBoss > 0 ? S.endlessBoss - 1 : Frontier;
+        public bool HasGate => M.endless ? EndlessBossFloor : Frontier < OrbitOrder.Length && !M.cleanReady;
         public bool GateReady => HasGate;
-        public bool GateUp => HasGate && S.gateWait <= 0;                        // 🛰 12-05 사장님 「3판 → 2판 동안 보스 잡기」 — 행성마다 3판은 보스 없이 · 그다음 보스
-        // Frontier is an index in progression order, not a planet ID (the belt precedes Jupiter).
+        public bool GateUp => HasGate && (M.endless || S.gateWait <= 0);
         public int LaunchOrbit => GateUp ? OrbitOrder[Frontier] : M.cleanReady ? MaxOrbit : S.orbit;
-        public string GateName => HasGate ? GateNames[Frontier] : "";
-        public string NextName => HasGate && Frontier + 1 < OrbitOrder.Length ? Orbits[OrbitOrder[Frontier + 1]].name : "";
-        int CurrentGateHealth => (int)Math.Round(GateHp[Math.Min(Frontier, GateHp.Length-1)]);
+        public string GateName => HasGate ? GateNames[BossRank] : "";
+        public string NextName => !M.endless && HasGate && Frontier + 1 < OrbitOrder.Length ? Orbits[OrbitOrder[Frontier + 1]].name : "";
+        // All bosses start above the campaign finale. Keep health within the range
+        // of the damage and meter calculations even in very deep legacy saves.
+        int CurrentGateHealth => EndlessBossFloor
+            ? (int)Math.Round(Math.Min(100_000_000, GateHp[GateHp.Length-1] * 1.25 * Math.Pow(1.35, M.depth / EndlessBossInterval - 1)))
+            : (int)Math.Round(GateHp[Math.Min(Frontier, GateHp.Length-1)]);
         public int GateMax { get { int hp = CurrentGateHealth; S.gateMax = hp; return hp; } }
         public double GateShotDmg => ShipGateK * Pow * (1 + Crit * (CritX - 1)) * (1 + 0.1 * EffectLevel("c_double") + Part("dbl")) * (Lv("c_twin") > 0 ? 2 : 1);   // 임시값
         // Display only. A boss keeps the same number of rows on a retry, regardless
@@ -56,7 +64,7 @@ namespace SalvageRun.Orbit.Sim
             var g = Spawn(Big, Rnd(0, Math.PI * 2), (o.bi + Bo) / 2, Att.None, false, 0.35);
             g.sig = GateSig; g.fade = 1;
             R.launchGate = g;
-            g.max = Math.Max(1, GateMax); g.hp = Math.Max(1, (int)Math.Round(g.max * Math.Max(0.02, S.gateFrac)));
+            g.max = Math.Max(1, GateMax); g.hp = Math.Max(1, (int)Math.Round(g.max * Math.Max(M.endless ? 0 : MinimumGateFraction, S.gateFrac)));
             S.gateLines = GateLines; S.gateLinesV = 5;
         }
         public void DebugHit(Junk d, int dmg) => Hit(d, dmg, 0, true);             // 시험용
@@ -80,6 +88,12 @@ namespace SalvageRun.Orbit.Sim
             if (SignatureActive) CancelBossPattern();
             S.gateNailHits = S.gateNailUses = 0; S.gateShellUsed = S.gateCutUsed = 0;
             if (Lv("z10_bounty") > 0 && S.gateRuns == BossAttemptRuns) { p53Bounty = true; Emit(SwEv.P53Sector, d.x, d.y, JR(d) * 2); }   // 임시값
+            if (M.endless)
+            {
+                // Stay on the same floor until settlement, including the death animation.
+                Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 격파"));
+                return;
+            }
             if (Frontier + 1 >= OrbitOrder.Length) { M.cleanReady = true; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0; Emit(SwEv.Act, 0, 0, 1, 0, GateNames[Frontier] + Loc.T(" 붕괴")); return; }
             int next = OrbitOrder[Frontier + 1];
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0;

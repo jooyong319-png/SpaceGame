@@ -23,7 +23,7 @@ namespace SalvageRun.Orbit.Sim
             r.maxShots = clean ? 6 : Bombs; r.shots = 0;   // 블랙홀은 스킬 — 한 칸 들고 나가서 시간 따라 찬다
             int nfuel = clean ? 0 : Lv("c_find"); // 임시값
             for (int i = 0; i < nfuel; i++) r.pods.Add(new Pod { kind = 0, t = 5 + i * 5 });
-            R = r; Boss = new BossPatternState(); bossHeld = false; SetBossCameraView(0,0,0); ResetBranchCombat(); TraitStart();
+            R = r; Boss = new BossPatternState(); bossHeld = false; SetBossCameraView(0,0,0); SetRackView(0,0,0); ResetBranchCombat(); TraitStart();
             if(Lv("nova_early")>0)r.novaCd=6;
             if(VolleyOn)r.volley=Lv("salvo_opening")>0?.5:.2;
             var o = Orbits[S.orbit];
@@ -31,11 +31,11 @@ namespace SalvageRun.Orbit.Sim
             int nf = Math.Min(forms.Length, 2 + (Rnd() < 0.5 ? 1 : 0));
             if (FormationsOn) for (int i = 0; i < nf; i++) Formation(forms[i], i * 2.1 + Rnd(0, 1.5));   // 11-07 사장님 B안 — 무리 없이 흩어지게 · 첫 판 커서 가까이 무리 둘도 뺐다
             int target = JunkTarget;   // 10-25 청산 출동도 상한 (400 → 상한 · 값은 JunkCapMul)
-            while (Alive() < target) Spawn(-1, -1, -1, null, false);
+            for (int i = Alive(); i < target; i++) Spawn(-1, -1, -1, null, false);
             PlanetMechanics();
             foreach (var d in r.junk) d.fade = 1;
             for (int i = 0; i < DroneCount; i++) r.drones.Add(new Drone { a = i * Math.PI * 2 / Math.Max(1, DroneCount), cd = Rnd() });
-            if (!clean && !M.endless) SpawnGate();                            // 🛰 관문 — 가장 먼 행성에서만
+            if (!clean) SpawnGate();
             if (Lv("q_rock") > 0 && !clean && Rnd() < 0.35) r.rockT = Rnd(5, 12);
             // 사건 — 10~14초, 22~26초 (연료 40 넘을 때만)
             var ev = o.events;
@@ -293,7 +293,7 @@ namespace SalvageRun.Orbit.Sim
                 r.pend.RemoveAt(i);
                 if (p.laserSweep) { SweepLaserPulse(p); continue; }
                 if (p.beamEcho) { BeamEchoStrike(p.x, p.y, p.R, p.dk); continue; }
-                if (p.dk > 0) { r.p5BlastActive = true; r.blastKills = 0; dmgCat = p.wid; sideAwakeDamage = p.awake; ShellBurst(p.x, p.y, p.R, p.dk, p.p5Charge ? 2 : 0, p.orbAfter); P5BlastEnd(); dmgCat = -1; sideAwakeDamage = false; continue; }        // 보조 분열탄 포탄 · 파편
+                if (p.dk > 0) { r.p5BlastActive = true; r.blastKills = 0; dmgCat = p.wid; sideAwakeDamage = p.awake; ShellBurst(p.x, p.y, p.R, p.dk, p.p5Charge ? 2 : 0, p.orbAfter, p.cluster, p.tesla); P5BlastEnd(); dmgCat = -1; sideAwakeDamage = false; continue; }        // 보조 분열탄 포탄 · 파편
                 r.p5BlastActive = true; r.blastKills = 0; blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.after ? HoleCat : p.wid; afterBlast = p.after; sideAwakeDamage = p.awake; DoBlastScaled(p.x, p.y, p.R * BlastK, true, p.powerScale); P5BlastEnd(); dmgCat = -1; afterBlast = false; sideAwakeDamage = false; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;

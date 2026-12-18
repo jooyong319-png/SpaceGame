@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit
             if(sigSounds!=b || sigSerial!=b.serial){
                 sigSounds=b;sigSerial=b.serial;sigPhase=sigStep=drillBeat=cinchStep=engineStop=0;vaultCue=finalCue=false;
                 OrbitSfx.Play("peril",.72f,.1f,0);
-                OrbitSfx.PlayPitch("boss_gather",.74f,.85f+.06f*sim.Frontier);
+                OrbitSfx.PlayPitch("boss_gather",.74f,.85f+.06f*sim.BossRank);
             }
             if(b.phase!=sigPhase) {
                 sigPhase=b.phase;

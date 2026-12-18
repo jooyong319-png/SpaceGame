@@ -20,11 +20,14 @@ namespace SalvageRun.Orbit.Sim
         public void NextClone()
         {
             // A successful cleaner was already archived in FinishCleanup.
-            if (!M.won)
+            if (!M.won && !M.endless)
             {
                 M.history.Add(new PastCompany { company = M.clone, reached = Frontier, runs = S.runs, minutes = (M.playSeconds - S.startedAt) / 60, broke = S.brokeAll, chain = S.chainAll, earned = S.earnedAll });
                 M.lastFail = Frontier;
             }
+            if (M.won || M.endless) DockStory.NewSeason(M);
+            M.endless = false;
+            M.depth = 0;
             M.tapes++; M.clone++;
             CompletedRun = null;
             S = new SweepState { startedAt = M.playSeconds, layout = 2 };
@@ -66,7 +69,7 @@ namespace SalvageRun.Orbit.Sim
             if (s == null || s.version < 35) { S = new SweepState(); S.startedAt = M.playSeconds; }   // 새 회사에서만 첫 트리 연출 대기 · 옛 저장의 누락 필드는 false
             else S = s;
             int savedVersion = S.version;
-            S.version = 51;
+            S.version = SweepState.CurrentVersion;
             S.layout = 2;
             if (S.lv == null) S.lv = new int[NodeCount];
             else if (S.lv.Length < NodeCount) { var lv = S.lv; Array.Resize(ref lv, NodeCount); S.lv = lv; }   // 칸이 늘면 산 것은 그대로 두고 뒤에 붙인다 (경매 줄기 · 09-23)
@@ -86,6 +89,14 @@ namespace SalvageRun.Orbit.Sim
                 foreach (string id in new[] { "auto_speed", "auto_scan", "auto_cluster", "auto_boss", "auto_volley" })
                     S.lv[NodeIx[id]] = 1;
             if(savedVersion<50){S.gateWait=Math.Min(S.gateWait,PreparationRuns);S.gateRuns=Math.Min(S.gateRuns,BossAttemptRuns);}
+            if (M.endless)
+            {
+                // Older endless saves have no boss ID, even on a multiple of five.
+                M.depth = Math.Max(1, M.depth);
+                M.bestDepth = Math.Max(M.bestDepth, M.depth);
+                if (S.endlessBoss < 0 || S.endlessBoss > GateNames.Length) S.endlessBoss = 0;
+                if (EndlessBossFloor && S.endlessBoss == 0) PrepareEndlessBoss();
+            }
             PreserveOwnedResearch();
             Preview();
         }
@@ -97,8 +108,17 @@ namespace SalvageRun.Orbit.Sim
             int stat = NodeIx[id];
             return retiredByNode[stat] ? 0 : S.lv[stat];
         }
-        void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0)
-        { if (Events.Count < 4000) Events.Enqueue(new SwEvent { kind = k, shot = k == SwEv.Strike ? visualShot : 0, x = x, y = y, v = v, k = kk, text = text, x2 = x2, y2 = y2 }); }
+        void Emit(SwEv k, double x = 0, double y = 0, double v = 0, int kk = 0, string text = null, double x2 = 0, double y2 = 0,
+                  ClusterPart cluster = ClusterPart.None, TeslaCast tesla = TeslaCast.None, Orb zapEmitter = null)
+        {
+            if (Events.Count >= 4000) return;
+            Events.Enqueue(new SwEvent {
+                kind = k, shot = k == SwEv.Strike ? visualShot : 0, x = x, y = y, v = v,
+                k = kk, text = text, x2 = x2, y2 = y2, cluster = cluster,
+                tesla = zapEmitter?.tesla ?? tesla, zapEmitter = zapEmitter,
+                clusterAwake = cluster != ClusterPart.None && (k == SwEv.Shell ? awakening : sideAwakeDamage)
+            });
+        }
 
         // ───────────────────────── 파생 숫자
         public int Seg => Math.Min(8, Frontier + 1);
@@ -113,7 +133,7 @@ namespace SalvageRun.Orbit.Sim
         void FireW(int w) { wMul = (w > 0 ? UpgradeDamageScale(Lv(ProcUp[w])) : 1)*volleyModePower; int sv = dmgCat; dmgCat = WCat(w); Fire(w); if(w==1)FirePairedLaser(); dmgCat = sv; wMul = 1; }   // 임시값
         // 피해 집계 — 0 주포 · 1~8 보조 무기 · 9 드론 · 10 폭발·연쇄 · 11 블랙홀 · 12 행성 특성
         public const int DmgCatN = 14;   // 초신성 씨앗은 13번 피해 분류
-        public const int OrbCat = 8, DroneCat = 9, BlastCat = 10, HoleCat = 11, TraitCat = 12;
+        public const int TeslaCat = 2, OrbCat = 8, DroneCat = 9, BlastCat = 10, HoleCat = 11, TraitCat = 12;
         public const int NovaCat = 13;
         static int WCat(int w) => w == 8 ? OrbCat : w;
         public static readonly string[] DmgCatName = { Loc.T("주 무기"), Loc.T("레이저"), Loc.T("번개"), Loc.T("진공"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격"), Loc.T("드론"), Loc.T("폭발·연쇄"), Loc.T("블랙홀"), Loc.T("행성 특성"), Loc.T("초신성 씨앗") };
@@ -171,7 +191,7 @@ namespace SalvageRun.Orbit.Sim
             r.volleyNext = VolleyGap[VolleyLv]*(Lv("path_salvo_spread_up")>0?.8:1);
             for (int w = 0; w < ProcBase.Length; w++)
             {
-                if (w > 0 && !WeaponOwned(w)) continue;
+                if ((w > 0 && !WeaponOwned(w)) || (w == TeslaCat && r.t < r.teslaReadyAt)) continue;
                 double tx = p53LastX, ty = p53LastY;
                 if (!p53LastUsed && !PickBranchedSalvo(out tx, out ty)) continue;   // 🗺 11-13 넓어진 맵 끝까지
                 Emit(SwEv.Proc, tx, ty - 20, w, 1);                                  // kk 1 = 전탄 (글자 없이 포대만 번쩍)
@@ -190,6 +210,7 @@ namespace SalvageRun.Orbit.Sim
             }
             for (int w = 1; w < ProcBase.Length; w++)
             {
+                if (w == TeslaCat && r.t < r.teslaReadyAt) continue;
                 double p = ProcChance(w); if (p <= 0 || Rnd() >= p) continue;
                 // 🎯 포대마다 다른 목표 (09-24 사장님 전탄 B안) — 조준점 둘레의 다른 쓰레기를 골라 친다
                 if (!PickNear(r.ax, r.ay, 170 * RadK, out double tx, out double ty)) { tx = r.ax; ty = r.ay; }

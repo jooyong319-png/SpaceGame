@@ -7,7 +7,7 @@ namespace SalvageRun.Orbit
     //    전자 채찍 · 홀로 포대는 안 가져옴 (사장님 「궤도 포격만 살릴래」) · 둥근 빛 없음 — 조각은 네모(square)
     public partial class SweepGame
     {
-        class SkyShot { public Vector3 at, top, dir; public float R, delay, t; public double t0; public bool hit; }   // t0 = 과녁이 뜬 sim 시각 — 그림 시계를 sim 에 맞춘다 (히트스톱 · 느린 화면에도 착탄 = 폭발)
+        class SkyShot { public Vector3 at, top, dir; public float R, delay, t; public double t0; public bool hit, shaded; public float relativeSize; }   // t0 = 과녁이 뜬 sim 시각 — 그림 시계를 sim 에 맞춘다 (히트스톱 · 느린 화면에도 착탄 = 폭발)
         readonly System.Collections.Generic.List<SkyShot> skyShots = new System.Collections.Generic.List<SkyShot>();
         // ☄ 궤도 철갑탄 — 60fps 기준 예고 24 · 낙하 12 · 착탄 6 · 잔상 8 프레임
         const float OrbFallT = 0.2f, OrbFlashT = 0.1f, OrbRingT = 0.15f, SkyAfter = 0.234f;   // 11-27 판독 「팔각 범위가 안 보인다」 — 범위 테두리 0.05 → 0.15초 (흐려지며)
@@ -41,22 +41,68 @@ namespace SalvageRun.Orbit
         /// <summary>☄ 궤도 포격 — 십자 과녁이 조여든 뒤 철갑탄이 비스듬히 내리꽂힌다 (폭발 판정은 Sim 이 같은 때 낸다 · OrbDelay 그대로)</summary>
         void OrbFx(SwEvent e, Vector3 at)
         {
+            SyncOrbitalRun();
             float camTop = cam != null ? cam.transform.position.y + cam.orthographicSize : at.y + OrthoBase;
             float H = Mathf.Max(OrthoBase * 0.45f, camTop - at.y + 0.04f * OrthoBase);   // 11-27 판독 「철갑탄이 안 보인다」 — 과녁 위 OrthoBase×1.25 에서 떨어져 낙하 대부분이 화면 밖이었다 → 화면 위 끝 바로 위에서
             var top = at + new Vector3(H * 0.35f, H, 0);
             // Keep every scheduled impact. Dense volleys simplify decoration instead of dropping shots.
-            skyShots.Add(new SkyShot { at = at, top = top, dir = (at - top).normalized, R = (float)e.v / PxPerUnit, delay = Mathf.Max(0.05f, (float)e.x2), t0 = sim.R != null ? sim.R.t : 0 });
+            skyShots.Add(new SkyShot {
+                at = at, top = top, dir = (at - top).normalized, R = (float)e.v / PxPerUnit,
+                delay = Mathf.Max(0.05f, (float)e.x2), t0 = sim.R != null ? sim.R.t : 0,
+                shaded = UseOrbitalSurface(), relativeSize = (float)(e.v / System.Math.Max(1, sim.OrbR * sim.RadK))
+            });
             OrbitSfx.PlayPitch("launch", 0.3f, 2.2f);                                             // 내려오는 소리
         }
 
         static readonly Color OrbHot = new Color(1f, 0.95f, 0.78f), OrbAmber = new Color(1f, 0.55f, 0.13f);
+        // Each volley rises as one carrier, then separates above the visible sky.
+        struct OrbitalLift
+        {
+            public Vector3 tip, apex;
+            public double start;
+        }
+        readonly System.Collections.Generic.List<OrbitalLift> orbitalLifts = new System.Collections.Generic.List<OrbitalLift>();
+        void StartOrbitalLift(Vector3 tip, Vector3 apex)
+        {
+            SyncOrbitalRun();
+            orbitalLifts.Add(new OrbitalLift { tip = tip, apex = apex, start = sim.R.t });
+        }
+        void DrawOrbitalLifts(float life)
+        {
+            for (int i = orbitalLifts.Count - 1; i >= 0; i--)
+            {
+                var lift = orbitalLifts[i];
+                float t = (float)(sim.R.t - lift.start) / .21f;
+                if (t >= 1) { orbitalLifts.RemoveAt(i); continue; }
+                float u = EffectPixel;
+                Vector3 dir = (lift.apex - lift.tip).normalized;
+                Vector3 head = Vector3.Lerp(lift.tip, lift.apex, t * (.48f + .52f * t));
+                float tail = Mathf.Min((head - lift.tip).magnitude, 42 * u);
+                FxLine(head - dir * tail, head, 3*u, new Color(1,.39f,.08f,.75f), life, 144);
+                FxLine(head - dir * tail * .47f, head, 1*u, OrbHot, life, 145);
+                FxLine(head, head + dir * 10*u, 5*u, OrbAmber, life, 146);
+                FxLine(head + dir * 2*u, head + dir * 12*u, 3*u, OrbHot, life, 147);
+            }
+        }
+
         void DrawSkyShots(float dt)
         {
-            if (sim.R == null || sim.R.over) { skyShots.Clear(); seqFx.Clear(); return; }
+            SyncOrbitalRun();
+            if (sim.R == null || sim.R.over) { seqFx.Clear(); return; }
+            int previous = orbitalUsed;
+            orbitalUsed = 0;
             float life = Mathf.Max(0.02f, dt * 1.6f), u = OrbU;
+            if (orbitalLifts.Count > 0) DrawOrbitalLifts(life);
             for (int i = skyShots.Count - 1; i >= 0; i--)
             {
                 var o = skyShots[i]; o.t = Mathf.Max(o.t, (float)(sim.R.t - o.t0));
+                if (o.shaded)
+                {
+                    // A hit may be held briefly by the harpoon presentation queue.
+                    if (o.t > o.delay + 1f) skyShots.RemoveAt(i);
+                    else DrawOrbitalApproach(o);
+                    continue;
+                }
                 if (o.t < o.delay) { DrawShotFalling(o, life, u); continue; }
                 if (!o.hit) { o.hit = true; ShotImpact(o, u); }
                 float at = o.t - o.delay;
@@ -68,6 +114,8 @@ namespace SalvageRun.Orbit
                     if (len > u) FxLine(o.at - o.dir * len, o.at, 2f * u, new Color(OrbAmber.r, OrbAmber.g, OrbAmber.b, 1 - a * 0.6f), life, 116);
                 }
             }
+            DrawOrbitalBursts();
+            for (int i = orbitalUsed; i < previous; i++) orbitalViews[i].enabled = false;
         }
 
         /// <summary>궤도판에 누운 팔각 테두리 — 반경 R(월드) · 세로는 Tilt 만큼 납작</summary>
@@ -127,11 +175,19 @@ namespace SalvageRun.Orbit
         }
 
         /// <summary>궤도 포격 착탄 폭발(Blast k 3)이 막 떨어지는 철갑탄 자리면 true — 그림은 ShotImpact 가 같은 자리에 낸다 (각성 · 늦은 폭발은 false)</summary>
-        bool OrbShotAt(Vector3 at) { foreach (var o in skyShots) if ((o.at - at).sqrMagnitude < 0.01f && o.t - o.delay < 0.1f) return true; return false; }
+        bool OrbShotAt(Vector3 at) { foreach (var o in skyShots) if ((o.at - at).sqrMagnitude < 0.01f && (o.shaded || o.t - o.delay < 0.1f)) return true; return false; }
 
         void ShotImpact(SkyShot o, float u)
         {
             SurfaceFlash(o.at,Mathf.Max(o.R,EffectPixel*48),LightFire,1.4f,.24f);
+            if (o.shaded) StartOrbitalBurst(o.at, o.R, false);
+            else DrawLegacyOrbitalImpact(o, u);
+            shake = Mathf.Max(shake, 0.05f / (1f + 0.25f * Mathf.Max(0, skyShots.Count - 2)));   // 여러 발이면 흔들림은 덜
+            OrbitSfx.PlayPitch("collide", 0.4f, 0.75f);
+        }
+
+        void DrawLegacyOrbitalImpact(SkyShot o, float u)
+        {
             EnsureOrbArt();
             Fireball(o.at, Mathf.Min(o.R, 0.45f) * 1.6f, 99f);                   // 폭발 그림도 여기서 — 섬광과 같은 자리 (Blast k 3 은 소리만 · 11-27 판독 「섬광이 폭발 중심에서 벗어남」)
             bool detailed = skyShots.Count <= 16;
@@ -143,8 +199,6 @@ namespace SalvageRun.Orbit
                 var q = Add(square, o.at, 3f * u, k % 2 == 0 ? OrbHot : OrbAmber, 0, SkyAfter);
                 q.v = new Vector3(Mathf.Cos(b), Mathf.Sin(b) * 0.8f, 0) * (u * Random.Range(260f, 380f)); q.sr.sortingOrder = 116;
             }
-            shake = Mathf.Max(shake, 0.05f / (1f + 0.25f * Mathf.Max(0, skyShots.Count - 2)));   // 여러 발이면 흔들림은 덜
-            OrbitSfx.PlayPitch("collide", 0.4f, 0.75f);
         }
     }
 }

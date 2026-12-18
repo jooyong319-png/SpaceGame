@@ -128,7 +128,7 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(p.x + 10, p.y + 5, p.width - 20, 20), "<size=11><color=#7fcfe0>" + (routeBrowse + 1) + " / " + vis.Count + "</color></size>", cost);
             if (M.cleanReady)
             {
-                Lbl(new Rect(p.x + 10, p.y + 60, p.width - 20, 40), Loc.T("<size=12><color=#bff4ff>청산 출동 — 항로 고정</color></size>"), center);
+                Lbl(new Rect(p.x + 10, p.y + 60, p.width - 20, 40), "<size=12><color=#bff4ff>"+UiText("마지막 청소 · 항로 고정","Cleanup · Route locked")+"</color></size>", center);
                 GUI.color = Color.white; return;
             }
             void Browse(int d)
@@ -315,7 +315,7 @@ namespace SalvageRun.Orbit
         void BrassPlate(Rect r)
         {
             GUI.color = new Color(0.56f, 0.41f, 0.16f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Lbl(new Rect(r.x + 12, r.y + 8, r.width - 24, 30), Loc.T("청소부 #") + sim.M.clone, label);
+            Lbl(new Rect(r.x + 12, r.y + 8, r.width - 24, 30), UiText("궤도 청소반", "Orbit crew"), label);
         }
 
         // 🧯 유리 덮개 파산 단추 — 유리를 누르면 젖혀 열리고, 빨간 단추를 누르면 파산 (09-24 사장님). 5초 안 누르면 다시 닫힌다

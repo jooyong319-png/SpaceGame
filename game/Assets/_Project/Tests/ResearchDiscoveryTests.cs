@@ -11,7 +11,7 @@ public class ResearchDiscoveryTests
     public void EarthHidesAllRoutesEvenWhenRichThenMoonAndMarsRevealTheirEquipment()
     {
         var sim=new SweepSim(new SweepState{main=0,cash=1e15},new SweepMeta(),1);
-        for(int route=0;route<12;route++){Assert.That(sim.ResearchVisible(route),Is.False);Assert.That(sim.RouteAvailable(route),Is.Zero);}
+        for(int route=0;route<SweepSim.SkillRoutes.Length;route++){Assert.That(sim.ResearchVisible(route),Is.False);Assert.That(sim.RouteAvailable(route),Is.Zero);}
         Assert.That(sim.BuyTile(Ix("w_laser")),Is.False);
         Assert.That(sim.BuyTile(Ix("c_pow")),Is.True);
         Arrive(sim,1);Assert.That(sim.ResearchVisible(3),Is.True);Assert.That(sim.ResearchVisible(0),Is.False);
@@ -46,6 +46,6 @@ public class ResearchDiscoveryTests
     {
         var sim=new SweepSim(new SweepState{main=0},new SweepMeta(),1);
         Arrive(sim,3);Assert.That(sim.Open(5),Is.True);Assert.That(sim.ResearchVisible(1),Is.True);Assert.That(sim.ResearchVisible(2),Is.False);
-        Arrive(sim,11);for(int r=0;r<12;r++)Assert.That(sim.ResearchVisible(r),Is.True);
+        Arrive(sim,11);for(int r=0;r<SweepSim.SkillRoutes.Length;r++)Assert.That(sim.ResearchVisible(r),Is.True);
     }
 }

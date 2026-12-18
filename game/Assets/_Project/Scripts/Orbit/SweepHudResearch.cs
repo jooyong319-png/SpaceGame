@@ -17,13 +17,13 @@ namespace SalvageRun.Orbit
         void PrepareResearch()
         {
             researchTabs.Clear();
-            for(int tab=0;tab<4;tab++)
-                for(int route=tab*3;route<tab*3+3;route++)
+            for(int tab=0;tab*3<SweepSim.SkillRoutes.Length;tab++)
+                for(int route=tab*3;route<Mathf.Min(tab*3+3,SweepSim.SkillRoutes.Length);route++)
                     if(sim.ResearchVisible(route)){researchTabs.Add(tab);break;}
             if(researchEntry)
             {
                 researchEntry=false;researchReveal.Clear();researchSessionNew.Clear();
-                for(int r=0;r<12;r++)if(sim.ResearchVisible(r)&&!sim.ResearchSeen(r))researchSessionNew.Add(r);
+                for(int r=0;r<SweepSim.SkillRoutes.Length;r++)if(sim.ResearchVisible(r)&&!sim.ResearchSeen(r))researchSessionNew.Add(r);
                 researchTour=true;
                 NextResearchReveal();
             }
@@ -39,11 +39,11 @@ namespace SalvageRun.Orbit
         void NextResearchReveal()
         {
             researchReveal.Clear();int first=-1;
-            for(int r=0;r<12;r++)if(sim.ResearchVisible(r)&&!sim.ResearchSeen(r)&&
+            for(int r=0;r<SweepSim.SkillRoutes.Length;r++)if(sim.ResearchVisible(r)&&!sim.ResearchSeen(r)&&
                 (first<0||SweepSim.ResearchZones[r]<SweepSim.ResearchZones[first]))first=r;
             if(first<0){researchTour=false;return;}
             skillRouteTab=first/3;
-            for(int r=skillRouteTab*3;r<skillRouteTab*3+3;r++)
+            for(int r=skillRouteTab*3;r<Mathf.Min(skillRouteTab*3+3,SweepSim.SkillRoutes.Length);r++)
                 if(sim.ResearchVisible(r)&&!sim.ResearchSeen(r))researchReveal.Add(r);
             researchAt=Time.unscaledTime;routeTransitionAt=researchAt;
             planetHover=planetHoverStage=-1;planetTipPlaced=false;
@@ -52,7 +52,7 @@ namespace SalvageRun.Orbit
         void FinishResearchReveal()
         {
             bool changed=false;
-            for(int r=0;r<12;r++)if(sim.ResearchVisible(r))changed|=sim.MarkResearchSeen(r);
+            for(int r=0;r<SweepSim.SkillRoutes.Length;r++)if(sim.ResearchVisible(r))changed|=sim.MarkResearchSeen(r);
             researchReveal.Clear();researchTour=false;
             if(changed)game.Save();
         }

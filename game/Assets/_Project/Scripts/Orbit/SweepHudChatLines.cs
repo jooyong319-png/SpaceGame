@@ -6,15 +6,15 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         // Recurring viewers keep a handle, a colour and a point of view across screens.
-        enum Viewer { Orbit, Scrap, Night, Dust, Saturn, Satellite, Chain, Skeptic, Tidy, Beam }
-        static readonly string[] ChatNicks = { "궤도덕후", "고철왕", "야간근무", "먼지구름", "토성까지", "위성이", "연쇄장인", "케슬러싫어", "청소광", "빔빔" };
-        static readonly string[] ViewerColors = { "73dfff", "ffc571", "c6a6ff", "f6a2c1", "f4cd84", "80e5c1", "ff9a82", "aebcff", "98d4b0", "85bbff" };
+        enum Viewer { Orbit, Scrap, Night, Dust, Saturn, Satellite, Chain, Skeptic, Tidy, Beam, Dad }
+        static readonly string[] ChatNicks = { "궤도덕후", "고철왕", "야간근무", "먼지구름", "토성까지", "위성이", "연쇄장인", "케슬러싫어", "청소광", "빔빔", "애아빠" };
+        static readonly string[] ViewerColors = { "73dfff", "ffc571", "c6a6ff", "f6a2c1", "f4cd84", "80e5c1", "ff9a82", "aebcff", "98d4b0", "85bbff", "ffd080" };
 
         readonly struct Remark
         {
             public readonly Viewer viewer;
             public readonly string text;
-            public string Name => Loc.T(ChatNicks[(int)viewer]);
+            public string Name => viewer == Viewer.Dad ? UiText("애아빠","BabyDad") : Loc.T(ChatNicks[(int)viewer]);
             public string Color => ViewerColors[(int)viewer];
             public Remark(Viewer v, string value) { viewer = v; text = value; }
             public Remark(Viewer v, string ko, string en) : this(v, UiText(ko, en)) { }
@@ -80,12 +80,13 @@ namespace SalvageRun.Orbit
             {
                 if (run.launchGate != null && run.launchGate.dead && run.gateT > run.t - 1)
                     return new Remark(Viewer.Night, "와 연료 끝나기 직전에 잡았다", "With a second to spare!");
+                if (sim.M.endless) return new Remark(Viewer.Orbit, UiText($"{sim.M.depth-1}층 돌파! 다음은 누가 나오려나", $"Floor {sim.M.depth-1} clear! Who’s next?"));
                 if (run.launchOrbit == 1) return new Remark(Viewer.Satellite, "화성이다. 드론 보러 가자", "Mars! Time to see those drones.");
                 return new Remark(Viewer.Orbit, "길 열렸다. 다음은 어디야?", "Route open. Where to next?");
             }
             if (run.launchGate != null && sim.GateUp)
             {
-                if (sim.Frontier == 1 && chatMoonShield)
+                if (sim.BossRank == 1 && chatMoonShield)
                     return new Remark(Viewer.Beam, "다음엔 양쪽 분사구부터 쏘자", "Hit both jets to stop the shield.");
                 int pct = UnityEngine.Mathf.CeilToInt((float)(sim.S.gateFrac * 100));
                 if (pct < 100)
@@ -207,13 +208,14 @@ namespace SalvageRun.Orbit
                 case "c_pow": return sim.GateUp || sim.S.runs == 1 ? 10 : 5;
                 case "auto_pilot": return 9;
                 case "w_laser": case "d_n": case "b_n": case "n_seed":
-                case "w_rail": case "w_orb": case "w_clus": case "w_mine": case "w_frz":
+                case "w_chain": case "w_rail": case "w_orb": case "w_clus": case "w_mine": case "w_frz":
                 case "c_spin": case "v_volley": return sim.Lv(id) == 0 ? 8 : 0;
                 case "c_fuel": return sim.GateUp || sim.CompletedRun?.lostToBoss > 0 ? 7 : 3;
                 case "c_rad": return sim.S.lastChain >= 8 ? 6 : 4;
                 case "e_val": return sim.GateUp ? 0 : 5;
                 case "auto_fuel": case "auto_speed": case "auto_cluster": case "auto_value":
                 case "auto_boss": case "auto_scan": case "auto_hazard": return game.autoMode ? 6 : 0;
+                case "o_density": return sim.GateUp ? 0 : sim.Lv("o_wide") >= 6 ? 4 : 1;
                 case "o_wide": return sim.GateUp ? 0 : 2;
                 default: return 0;
             }
@@ -231,6 +233,7 @@ namespace SalvageRun.Orbit
                 case "w_rail": return new Remark(Viewer.Beam, "장갑 뚫으려면 레일건 어때?", "Railgun for that armor?");
                 case "w_orb": return new Remark(Viewer.Dust, "몰린 자리에 궤도 포격 써 보자", "Try orbital strikes on groups.");
                 case "w_clus": return new Remark(Viewer.Chain, "흩어진 건 분열탄으로 잡자", "Split shots for spread-out scrap?");
+                case "w_chain": return new Remark(Viewer.Satellite, "잔해 몰린 데 전격 구체 한 번 써 보자", "Try a Tesla orb on that crowd.");
                 case "w_frz": return new Remark(Viewer.Satellite, "빠른 건 냉동으로 묶을까?", "Freeze the fast ones?");
                 case "w_mine": return new Remark(Viewer.Satellite, "지나갈 자리에 기뢰 깔면 어때?", "Mines in their path?");
                 case "v_volley": return new Remark(Viewer.Beam, "보스전용으로 전탄 발사 어때?", "A volley for the next boss?");
@@ -251,6 +254,7 @@ namespace SalvageRun.Orbit
                 case "e_val": return new Remark(Viewer.Scrap, "고철값부터 올려 놓으면 쏠쏠해", "More per scrap would add up.");
                 case "auto_speed": return new Remark(Viewer.Satellite, "AUTO 조준 더 빨라지는 칸 있네", "Auto can track faster now?");
                 case "auto_fuel": return new Remark(Viewer.Night, "AUTO한테 연료통 먼저 맡길까?", "Let Auto grab fuel when we're low?");
+                case "o_density": return new Remark(Viewer.Scrap, "궤도 휑한데 잔해 밀집 찍어 볼까?", "Orbit looks empty. How about Debris density?");
                 case "o_wide": return new Remark(Viewer.Scrap, "궤도 넓히면 고철도 더 나오잖아", "Wider orbit, more scrap.");
                 default: return default;
             }
@@ -301,7 +305,9 @@ namespace SalvageRun.Orbit
                 case "b_n": return new Remark(Viewer.Dust, "블랙홀 샀다. 몇 개까지 모일까", "Black hole! How many will it catch?");
                 case "n_seed": return new Remark(Viewer.Dust, "우리도 이제 별 키운다", "We get to grow a star now.");
                 case "e_val": return new Remark(Viewer.Scrap, "같은 고철인데 더 받는 거지 ㅋㅋ", "Same scrap, better pay.");
+                case "o_density": return new Remark(Viewer.Orbit, "이제 한 발에 몇 개씩 터지겠네", "Now we can hit a bunch with one shot.");
                 case "o_wide": return new Remark(Viewer.Orbit, "한 바퀴 더 넓어졌다", "Got a little more room.");
+                case "w_chain": return new Remark(Viewer.Satellite, "잔해 몰린 데 전격 구체 한 번 써 보자", "Try a Tesla orb on that crowd.");
                 case "w_frz": return new Remark(Viewer.Satellite, "얼어붙는 거 가까이서 보고 싶다", "I want to see that freeze up close.");
                 case "v_volley": return new Remark(Viewer.Beam, "전탄 발사 보스한테 써 보자", "Save a volley for the boss.");
                 case "auto_speed": return new Remark(Viewer.Night, "자동 조준 빨라졌다. 비교해 보자", "Faster Auto. Let's watch it.");

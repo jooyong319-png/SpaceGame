@@ -30,7 +30,7 @@ namespace SalvageRun.Orbit {
     if(bossPlates[i]==null){bossPlates[i]=Make(bossPlateSprites[i],Vector3.zero,1,Color.white,189);bossPlateMaterial=bossPlates[i].sharedMaterial;}
     bossPlates[i].sprite=bossPlateSprites[i];
    }
-   int frontier=Mathf.Clamp(sim.Frontier,0,10);
+   int frontier=Mathf.Clamp(sim.BossRank,0,10);
    EnsureBossOutlineParts(s,Resources.Load<Sprite>("gate_ol/gate_"+frontier+"_olw"),bossPlateEdges,bossEdgeSprites,187);
    EnsureBossOutlineParts(s,Resources.Load<Sprite>("gate_ol/gate_"+frontier+"_olk"),bossPlateInk,bossInkSprites,188);
   }
@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit {
    edge.transform.localScale=body.transform.localScale;
   }
   void DrawBossChargeRig(Junk g,BossPatternState b){
-   var sprite=GatePx(sim.Frontier);if(sprite==null)return;EnsureBossPlates(sprite);
+   var sprite=GatePx(sim.BossRank);if(sprite==null)return;EnsureBossPlates(sprite);
    float baseSize=GateVisHalf*2,sz=baseSize,angle=(float)g.rot*Mathf.Rad2Deg,tilt=0,compress=0;
    Vector3 origin=PxToWorld(g.x,g.y),p=origin;
    bool calm=hud!=null&&hud.reduceMotion;
@@ -94,21 +94,30 @@ namespace SalvageRun.Orbit {
     if(ret>0&&!calm)p+=new Vector3(Mathf.Sin(ret*Mathf.PI)*.8f,-Mathf.Sin(ret*Mathf.PI)*.35f,0);
    }
    Quaternion spin=Quaternion.Euler(tilt,0,angle);
-   if(bossChargeMaterial==null){var shader=Resources.Load<Shader>("vfx/BossChargeSurface");if(shader!=null)bossChargeMaterial=new Material(shader);}
    bool powering=b.phase<3||b.phase==3&&b.t<(b.success?SweepSim.ChargeSettleEnd:SweepSim.ChargeRushStart);
-   if(powering&&bossChargeMaterial!=null){
-    var r=sprite.rect;bossChargeMaterial.SetVector("_GateRect",new Vector4(r.x/sprite.texture.width,r.y/sprite.texture.height,r.width/sprite.texture.width,r.height/sprite.texture.height));
+   Material chargeSurface=null;
+   if(powering){
     float heat=b.phase==1?.35f:.35f+.65f*(b.phase==3?(b.success?(float)b.chargeHeat:1):(float)Math.Min(1,b.t/b.duration));
     float ignition=b.phase==1?(float)Math.Min(1,b.t/1.2):b.phase==3?(b.success?1-Mathf.SmoothStep(0,1,(float)(b.t/SweepSim.ChargeSettleEnd)):1-Mathf.Clamp01((float)((b.t-(SweepSim.ChargeRushStart-.06))/.06))):1;
     float pulse=calm||b.success?.5f:BossChargePulse(b);
-    bossChargeMaterial.SetVector("_Charge",new Vector4(heat,chargeClock,ignition,pulse));
-    bossChargeMaterial.SetFloat("_Agitation",calm?.25f:1);
-    bossChargeMaterial.SetFloat("_Hit",Mathf.Clamp01((float)(LateShip?LateHit(g):g.hit)/.12f));
+    float hit=Mathf.Clamp01((float)(LateShip?LateHit(g):g.hit)/.12f);
+    if(sim.BossRank>0)chargeSurface=HullSurface(sprite,HullEffect.Charge,ignition,heat,pulse,0,hit);
+    if(chargeSurface==null){
+     if(bossChargeMaterial==null)bossChargeMaterial=LoadSurface("vfx/BossChargeSurface");
+     chargeSurface=bossChargeMaterial;
+    }
+    if(chargeSurface!=null&&chargeSurface==bossChargeMaterial){
+     var r=sprite.rect;
+     chargeSurface.SetVector("_GateRect",new Vector4(r.x/sprite.texture.width,r.y/sprite.texture.height,r.width/sprite.texture.width,r.height/sprite.texture.height));
+     chargeSurface.SetVector("_Charge",new Vector4(heat,chargeClock,ignition,pulse));
+     chargeSurface.SetFloat("_Agitation",calm?.25f:1);
+     chargeSurface.SetFloat("_Hit",hit);
+    }
    }
    Color outline=GateOutlineColor(g);outline.a=(float)g.fade;
    for(int i=0;i<4;i++){
     var v=bossPlates[i];v.enabled=true;
-    v.sharedMaterial=powering&&bossChargeMaterial!=null?bossChargeMaterial:bossPlateMaterial;
+    v.sharedMaterial=chargeSurface!=null?chargeSurface:bossPlateMaterial;
     Vector3 local=new Vector3((i%2==0?-1:1)*sz*.25f*(1-compress),(i/2==0?-1:1)*sz*.25f*(1-compress),0);
     v.transform.position=p+spin*local;
     v.transform.rotation=spin*Quaternion.Euler(0,0,(i%2==i/2?1:-1)*compress*7);

@@ -409,8 +409,9 @@ namespace SalvageRun.Orbit.Sim
             N("auto_volley","eco","자동 전탄","전탄 발사가 충전되면 바로 씁니다. 전탄 발사와 보조 무기 2개가 필요합니다.",new[] { "auto_boss" },1,28500000,1,1,0,0),
             N("auto_fuel","eco","연료 관리","연료가 30% 이하면 연료통을 먼저 노립니다.",new[] { "auto_scan" },1,12500000,1,1,0,0),
             N("auto_hazard","eco","금고 탐색","일반 출동 중 AUTO가 황금 금고와 금고를 먼저 노립니다. 연료가 부족하면 연료를 우선합니다.",new[] { "auto_fuel" },1,95000000,1,1,0,0),
+            N("o_density","eco","잔해 밀집","궤도 크기는 그대로 두고 잔해 수를 늘립니다.",new string[0],1,1200000,1,3,0,0),
         };
-        public const int NodeCount = 339;   // 임시값
+        public const int NodeCount = 340;   // 임시값
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         static readonly HashSet<string> FormerKeyNodes = new HashSet<string> { "o_mega", "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_rail_a", "w_orb_a", "w_laser_b", "w_chain_b", "w_vac_b", "w_mine_b", "w_frz_b", "w_clus_b", "w_rail_b", "w_orb_b", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_route_claw", "n_twin" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("전격 구체"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격") };
