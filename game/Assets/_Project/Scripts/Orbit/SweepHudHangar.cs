@@ -18,9 +18,8 @@ namespace SalvageRun.Orbit
             if (sim.S.main < 0) return;
             bool powered = !CoreRequired, auto = powered && sim.AutoUnlocked;
             bool active = auto && game.autoMode;
-            var frame = new Rect(ox + 12,165,158,181);
-            var screen = new Rect(frame.x+6,frame.y+6,146,169);
-            var control = new Rect(screen.x+5,screen.yMax-28,screen.width-10,24);
+            Rect screen=ShipScreen;
+            var control=new Rect(screen.x+4,screen.yMax-26,screen.width-8,23);
             bool hot = auto && flow == 2 && GUI.enabled && control.Contains(Event.current.mousePosition);
             if (auto && flow == 2 && Bt(control, GUIContent.none, GUIStyle.none)) game.ToggleAuto();
             if (Event.current.type != EventType.Repaint) return;
@@ -38,15 +37,15 @@ namespace SalvageRun.Orbit
             float age = reduceMotion || flashLv > 0 ? 2 : Time.unscaledTime-dockRefitAt;
             float time = reduceMotion ? 0 : Time.unscaledTime;
             Color accent = !powered ? new Color(.48f,.55f,.60f) : active ? ReportMint : SweepGame.Cyan;
-            CastBox(new Rect(frame.x+3, frame.y+4,frame.width,frame.height),new Color(0,0,0,.55f));
-            CastBox(frame,Th.plateCol); Frame(frame,Th.bezel,2);
-            CastBox(screen,new Color(.018f,.05f,.074f));
-            Frame(screen,Color.Lerp(ScreenCol,accent,.38f),1);
-            ReportText(new Rect(screen.x+9,screen.y+6,93,21),SweepSim.Ships[sim.Ship].name,12,"bad6e0");
+            CastBox(screen,new Color(.018f,.054f,.078f));
+            MonitorLight(screen,accent);
+            ReportText(new Rect(screen.x+5,screen.y+4,screen.width-36,18),SweepSim.Ships[sim.Ship].name,11,"b8e6f5");
             for(int i=0;i<3;i++)
-                CastBox(new Rect(screen.xMax-37+10*i,screen.y+10,7,6),i<power ? SweepGame.Amber : ReportEdge);
-            CastBox(new Rect(screen.x+7,screen.y+26,screen.width-14,1), ReportEdge);
-            float cx = Mathf.Round(screen.center.x), cy = screen.y+82;
+                CastBox(new Rect(screen.xMax-28+8*i,screen.y+10,5,5),i<power ? SweepGame.Amber : ReportEdge);
+            CastBox(new Rect(screen.x+5,screen.y+21,screen.width-10,1),ReportEdge);
+            float cx=screen.center.x,cy=screen.y+56;
+            var matrix=GUI.matrix;
+            GUIUtility.ScaleAroundPivot(new Vector2(.69f,.69f),new Vector2(cx,cy));
             for(int y=-3;y<=3;y++)
                 for(int x=-4;x<=4;x++)
                     CastBox(new Rect(cx+16*x,cy+16*y,1,1),ReportEdge);
@@ -100,17 +99,21 @@ namespace SalvageRun.Orbit
                     }
                 }
             }
+            GUI.matrix=matrix;
             if (age >= 0 && age < .72f)
             {
-                float y = screen.y+29+Mathf.Round(108*age/.72f);
-                CastBox(new Rect(screen.x+3,y,140,2),accent);
-                CastBox(new Rect(screen.x+3,y-6,140,6),new Color(.37f,.91f,1,.17f));
+                float y = screen.y+24+Mathf.Round(62*age/.72f);
+                CastBox(new Rect(screen.x+3,y,screen.width-6,2),accent);
+                CastBox(new Rect(screen.x+3,y-6,screen.width-6,6),new Color(.37f,.91f,1,.17f));
             }
             if (auto)
             {
                 CastBox(control,active ? new Color(.025f,.20f,.16f) : new Color(.10f,.13f,.17f));
                 Frame(control,hot ? Color.white : active ? ReportMint : ReportEdge,1);
-                ReportText(control,active ? "AUTO   ON" : "AUTO   OFF",13,active ? "91ffdf":"c2d2df",center);
+                ReportText(new Rect(control.x+8,control.y+3,75,18),active?"AUTO  ON":"AUTO  OFF",11,active?"91ffdf":"c2d2df");
+                var track=new Rect(control.xMax-32,control.center.y-5,24,10);
+                CastBox(track,active?new Color(.085f,.39f,.31f):ReportEdge);
+                CastBox(new Rect(track.x+(active?14:1),track.y+1,9,8),active?ReportMint:Color.gray);
             }
             else
             {
@@ -121,11 +124,11 @@ namespace SalvageRun.Orbit
             if (!auto) return;
             // Moving indicators in the window sill distinguish active guidance from an installed module.
             for(int side=-1;side<=1;side+=2)
-                for(int i=0;i<12;i++)
+                for(int i=0;i<8;i++)
                 {
                     float v = reduceMotion ? .65f : .23f + .67f*Mathf.Pow(.5f+.5f*Mathf.Cos(time*4-i*.59f),3);
                     var c = active ? Color.Lerp(ReportEdge, ReportMint, v) : ReportEdge;
-                    CastBox(new Rect(ox+480+side*(50+i*13)-5,340,10,3),c);
+                    CastBox(new Rect(ox+480+side*(100+i*12)-4,372,8,2),c);
                 }
         }
     }

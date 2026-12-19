@@ -91,6 +91,9 @@ namespace SalvageRun.Orbit
             }
         }
 
+        string FuelPenalty(double portion = 1) =>
+            UiText("연료 −","Fuel −") + (100 * sim.BossImpactFraction * portion).ToString("0.#") + "%";
+
         bool BossPressure()
         {
             var b = sim.Boss;
@@ -99,7 +102,7 @@ namespace SalvageRun.Orbit
             if (b.phase==3)
             {
                 if(sim.BossStunned)
-                    FlightLine(UiText("저지 성공 · 보스 피해 ×1.5   ","Exposed · damage ×1.5   ")+(Math.Ceiling((SweepSim.StunSeconds-b.t)*10)/10).ToString("0.0")+UiText("초","s"),new Color(.48f,1,.81f),top);
+                    FlightLine(UiText("저지 성공 · 보스 피해 ×","Exposed · damage ×")+sim.StaggerPower.ToString("0.##")+"   "+(Math.Ceiling((SweepSim.StunSeconds-b.t)*10)/10).ToString("0.0")+UiText("초","s"),new Color(.48f,1,.81f),top);
                 else if(!b.success && b.kind==BossPatternKind.MoonVault && b.t<1.2)
                     FlightLine(UiText("충전 완료 · 보스 보호막 생성","Charged · boss shielded"),new Color(.82f,.86f,.90f),top);
                 else if (b.success && b.t<.75)
@@ -108,7 +111,7 @@ namespace SalvageRun.Orbit
             }
             if(sim.SignatureActive){SignaturePressure(top);return true;}
             double span=b.duration, left=span-(b.phase==1?0:b.t);
-            string penalty = UiText("연료 −10%","Fuel −10%");
+            string penalty = FuelPenalty();
             string action;
             Color ink;
             switch (b.kind)
@@ -162,7 +165,7 @@ namespace SalvageRun.Orbit
             var b=sim.Boss;
             bool entering=b.phase==1;
             double span=b.duration, left=entering?span:span-b.t;
-            string action=sim.SignatureHint, penalty=UiText("연료 −10%","Fuel −10%");
+            string action=sim.SignatureHint, penalty=FuelPenalty();
             if(b.kind==BossPatternKind.MoonVault) {
                 penalty=UiText("보스 보호막","Shield");
                 if(!entering)action=sim.MoonLocking ? UiText("보호막 전개 중","Shield deploying") :
@@ -209,8 +212,10 @@ namespace SalvageRun.Orbit
                         action=UiText("반대쪽 사격!  ","Other end!  ")+(Math.Ceiling(window*10)/10).ToString("0.0")+UiText("초","s");
                     }
                 }
+                if(sim.Boss.kind==BossPatternKind.Thunder)
+                    action=UiText("빛나는 번호부터 차례로 사격  ","Shoot in order  ")+sim.Boss.step+"/3";
                 if(vents>0)action=UiText("밝은 불꽃부터 사격  ","Shoot the bright flare  ")+(3-vents)+"/3";
-                if(shards>0)penalty=UiText("연료 −","Fuel −")+(10.0*shards/3).ToString("0.#")+"%";
+                if(shards>0)penalty=FuelPenalty(shards/3.0);
             }
             PressureStrip(action,game.SignatureColor,left,span,top,penalty,entering);
         }

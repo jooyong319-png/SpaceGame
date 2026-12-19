@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
                 case SwEv.P5Edge: { if (e.k == 53) { ReadableTrace(P53GatePoint(e.x,e.y),P53GatePoint(e.x2,e.y2),new Color(1f,.8f,.3f,1),.03f,true); break; } var end = e.k == 53 || e.k == 54 ? P53GatePoint(e.x2, e.y2) : PxToWorld(e.x2, e.y2); var direction = end - at; var edge = Add(square, (at + end) / 2, 0.04f, Amber, 7, 0.18f); edge.sr.sortingOrder = 120; edge.sr.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg); edge.sr.transform.localScale = new Vector3(direction.magnitude / square.bounds.size.x, (2f + (float)e.v) / PxPerUnit / square.bounds.size.y, 1); break; }   // 임시값
                 case SwEv.P5Mark: if (e.k == 53) at = P53GatePoint(e.x, e.y); for (int i = 0; i < 4; i++) { var bit = Add(square, at + new Vector3((i % 2 == 0 ? -1 : 1) * 0.12f, (i < 2 ? -1 : 1) * 0.12f), 0.06f, Color.white, 7, 0.3f); bit.sr.sortingOrder = 120; bit.sr.transform.localScale = new Vector3(0.12f, 0.025f, 1); } break;   // 임시값
                 case SwEv.P5Combo: PopAt(e.x + 18, e.y, e.v.ToString("0"), Amber2, 12); break;   // 임시값
-                case SwEv.P5Highlight: slowMo = Mathf.Max(slowMo, 0.5f); PopAt(e.x, e.y - 26, Loc.T("시청자 +10%"), Amber, 13); for (int i = 0; i < 4; i++) { var edge = Add(square, PxToWorld(i < 2 ? 480 : i == 2 ? 100 : 860, i < 2 ? i == 0 ? 80 : 540 : 310), 0.04f, Amber, 120, 0.5f); edge.sr.transform.localScale = i < 2 ? new Vector3(7.6f, 0.02f, 1) : new Vector3(0.02f, 4.6f, 1); } break;   // 임시값
+                case SwEv.P5Highlight: PopAt(e.x, e.y - 26, Loc.T("시청자 +10%"), Amber, 13); for (int i = 0; i < 4; i++) { var edge = Add(square, PxToWorld(i < 2 ? 480 : i == 2 ? 100 : 860, i < 2 ? i == 0 ? 80 : 540 : 310), 0.04f, Amber, 120, 0.5f); edge.sr.transform.localScale = i < 2 ? new Vector3(7.6f, 0.02f, 1) : new Vector3(0.02f, 4.6f, 1); } break;   // 임시값
                 case SwEv.P5Cash: for (int i = 0; i < 8; i++) { var from = at + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f)); var piece = Add(square, from, 0.06f, Amber, 120, 0.55f); piece.v = (PxToWorld(e.x2, e.y2) - from) * 2f; } break;   // 임시값
                 case SwEv.Nova:
                     NovaEvent(e, at);
@@ -129,6 +129,11 @@ namespace SalvageRun.Orbit
                 case SwEv.Proc:
                     if (e.k == 1) VolleyHitFx(PxToWorld(e.x, e.y + 20));
                     break;
+                case SwEv.Weather:
+                    OrbitSfx.Play(e.k==0?"boss_signal_warn":e.k==1?"supply":"boss_contact",e.k==2?.68f:.45f);
+                    if(e.k==2 && !GentleHazards){shake=Mathf.Max(shake,.13f);edgeGlow=Mathf.Max(edgeGlow,.48f);}
+                    if(e.k==1)Burst(at,Green,7,2.4f);
+                    break;
                 case SwEv.TraitFx:
                     PlanetTraitEvent(e);
                     if (e.k == 2) { Burst(at, new Color(1f, 0.85f, 0.35f), 22, 6f); RingFx(at, new Color(1f, 0.85f, 0.35f), 0.35f, (float)e.v * 2 / PxPerUnit); OrbitSfx.Play("coin", 0.8f); shake = Mathf.Max(shake, 0.12f); }   // 🌕 월면 금고 — 금화
@@ -177,6 +182,14 @@ namespace SalvageRun.Orbit
                 case SwEv.Crit: if (e.v == 5) { PopAt(e.x, e.y, "×5", Amber, 28); OrbitSfx.Play("blast", 1f, 0.05f); shake = Mathf.Max(shake, 0.22f); flash = Mathf.Max(flash, 0.25f); break; } if (e.v == 6) { PopAt(e.x, e.y, Loc.T("처형"), Red, 15); OrbitSfx.Play("break", 0.6f, 0.1f); break; } PopAt(e.x, e.y, Loc.T("치명타!"), Orange, 16); OrbitSfx.Play("blast", 0.8f, 0.1f); shake = Mathf.Max(shake, 0.1f); break;   // 5 = ★ 일격 · 6 = 처형
                 case SwEv.Collapse: Note(Loc.T("붕괴! ") + (int)e.v + Loc.T("개 흩어짐"), Red); Burst(at, Red, 40, 7f); shake = 0.25f; OrbitSfx.Play("collide", 1f); break;
                 case SwEv.Release:
+                    if (e.k == SweepSim.BinaryWell || e.k == SweepSim.WhiteWell)
+                    {
+                        bool binary = e.k == SweepSim.BinaryWell;
+                        OrbitSfx.Play(binary ? "gravity_merge" : "gravity_jet", .83f, .1f, .025f);
+                        if (!Calm) shake = Mathf.Max(shake,binary?.22f:.12f);
+                        if(e.text!=null) Note(e.text,binary ? Violet : Cyan);
+                        break;
+                    }
                     BhCollapseFx(at, (int)e.v);                                       // 🎆 11-27 V3 블랙홀 붕괴 그림
                     Burst(at, Violet, 12 + (int)Mathf.Min(24, (float)e.v), 6f);
                     shake = Mathf.Max(shake, Mathf.Min(0.3f, 0.08f + (float)e.v * 0.01f));
@@ -298,8 +311,8 @@ namespace SalvageRun.Orbit
             switch (tier)
             {
                 case 1: shake = Mathf.Max(shake, 0.06f); break;
-                case 2: if (!calm) hitStop = 0.07f; edgeGlow = Mathf.Max(edgeGlow, 0.7f); OrbitSfx.Play("collide", 0.8f); break;
-                case 3: if (!calm) slowMo = 0.8f; edgeGlow = 1f; bandLit = 1f; kessT = 1.4f; kessText = Loc.T("케슬러!"); OrbitSfx.Play("cine", 1f); break;
+                case 2: edgeGlow = Mathf.Max(edgeGlow, 0.7f); OrbitSfx.Play("collide", 0.8f); break;
+                case 3: edgeGlow = 1f; bandLit = 1f; kessT = 1.4f; kessText = Loc.T("케슬러!"); OrbitSfx.Play("cine", 1f); break;
                 case 4: if (!calm) flash = 1f; bandLit = 1f; rimLit = 1f; kessT = 2.4f; kessText = Loc.T("케슬러 연쇄"); OrbitSfx.Play("ending", 0.9f); break;
             }
         }
@@ -309,7 +322,7 @@ namespace SalvageRun.Orbit
         {
             var muzzle = sim.R != null && !sim.R.over ? ShotFrom() : new Vector3(0, camBase - OrthoBase - 0.4f, 0);   // 청소선에서 나간다 (09-24)
             int power = sim.Lv("c_pow");
-            AddSurfaceLight(muzzle,at,EffectPixel*(30+power*2),LightGold,hit ? .95f+.08f*power : .4f,.2f);
+            AddSurfaceLight(muzzle,at,EffectPixel*(30+power*2),new Color(.41f,.86f,1f),hit ? .95f+.08f*power : .4f,.2f);
             if (hit && power >= 2 && hud != null && !hud.reduceMotion && FlashMul >= 1)
             {
                 // Thin flecks leave the actual hit point. No secondary damage or enlarged hit ring.
@@ -323,13 +336,13 @@ namespace SalvageRun.Orbit
                     DelayedStroke(at+ray*(11+i%3),at+ray*(14+2*(i%3)),i%2==0 ? Amber : Amber2,.11f,.065f,1);
                 }
             }
-            var core = Add(pixel, at, 0.05f, hit ? new Color(1f, 0.95f, 0.78f, 1f) : new Color(0.6f, 0.65f, 0.75f, 0.5f), 8, 0.22f);
-            core.a = muzzle; core.b = at; core.size = hit ? 0.1f : 0.05f;
-            var halo = Add(pixel, at, 0.05f, new Color(1f, 0.76f, 0.3f, hit ? 0.38f : 0.16f), 8, 0.18f);
-            halo.a = muzzle; halo.b = at; halo.size = hit ? 0.18f : 0.1f;   // 11-27 판독 「가장자리 번짐이 길고 흐림」 0.3 → 0.18초 · 진하기 0.55 → 0.38 · 굵기 0.3 → 0.18
+            var core = Add(pixel, at, 0.05f, hit ? new Color(.91f,1f,1f) : new Color(.58f,.81f,.94f,.62f), 8, .21f+.025f*power);
+            core.a = muzzle; core.b = at; core.size = hit ? .105f+.025f*power : .065f; core.sr.sortingOrder=169;
+            var halo = Add(pixel, at, 0.05f, new Color(.22f,.78f,1f, hit ? .52f : .19f), 8, .19f+.024f*power);
+            halo.a = muzzle; halo.b = at; halo.sr.sortingOrder=168; halo.size = hit ? .21f+.053f*power : .12f;   // 11-27 판독 「가장자리 번짐이 길고 흐림」 0.3 → 0.18초 · 진하기 0.55 → 0.38 · 굵기 0.3 → 0.18
             if (hit)
             {
-                Zap(muzzle, at, new Color(1f, 0.8f, 0.4f), 0.14f, 0.16f, 9);                                // ⚡ 빔 둘레 번개
+                if(power>=2) Zap(muzzle, at, new Color(.36f,.84f,1f), .08f, .14f, 7);                                // ⚡ 빔 둘레 번개
                 if (PlayVfx(VBeamHit, at, 0.95f * OrthoBase / 6f, 113, Random.Range(0, 4) * 90f) < 0 && PlayVfx(VLaserHit, at, 1.1f * OrthoBase / 6f, 113, Random.Range(0, 4) * 90f, 0, new Color(1f, 0.88f, 0.6f)) < 0) { Add(glow, at, 0.5f, new Color(1f, 0.87f, 0.58f, 0.6f), 7, 0.18f); Star(at, new Color(1f, 0.85f, 0.5f), 0.45f, 6, 0.14f); }   // 🎆 11-27 빔이 지지는 자리 그림 (없으면 레이저 불꽃 · 빛)   // 🎆 11-25 맞는 자리 불꽃 그림 (없으면 빛 · 빛살)
             }
         }

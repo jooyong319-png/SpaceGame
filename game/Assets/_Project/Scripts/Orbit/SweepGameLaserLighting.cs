@@ -49,7 +49,11 @@ namespace SalvageRun.Orbit {
         int laserLightNext;
         void OnDestroy() {
             DisposeHoleLens();
+            if (gravitySurface) Destroy(gravitySurface);
+            if (flightSurface) Destroy(flightSurface);
+            if (flightGlass) Destroy(flightGlass);
             if (novaSurface != null) Destroy(novaSurface);
+            if (stellarMaterial) Destroy(stellarMaterial);
             if (mineSurface != null) Destroy(mineSurface);
             if (frostSurface != null) Destroy(frostSurface);
             if (railSurface != null) Destroy(railSurface);
@@ -137,7 +141,27 @@ namespace SalvageRun.Orbit {
                     WriteSurfaceLight(slot++,PxToWorld(prev.x,prev.y),PxToWorld(hazard.x,hazard.y),u*25,LightElectric,.68f,.06f);
                 }
             }
-            if(sim.R.holding)Light(PxToWorld(sim.R.hx,sim.R.hy),EffectPixel*42,LightGravity,.35f);
+            if (sim.R.holding)
+            {
+                var gravity=sim.R.gravity;
+                if (gravity.Binary)
+                {
+                    Light(PxToWorld(gravity.ax,gravity.ay),EffectPixel*50,LightGravity,.68f);
+                    Light(PxToWorld(gravity.bx,gravity.by),EffectPixel*50,LightFrost,.68f);
+                }
+                else Light(PxToWorld(sim.R.hx,sim.R.hy),EffectPixel*42,gravity.White ? LightFrost : LightGravity,.35f);
+            }
+            var sun = sim.R.stellar;
+            if (sun.Sun)
+            {
+                Vector3 center = PxToWorld(sun.sx,sun.sy);
+                float reach = (float)sun.Radius(sim.RadK)/PxPerUnit;
+                Light(center,reach*3.6f,new Color(1,.39f,.08f),1.1f+.37f*(float)sun.Heat);
+                float rise = Mathf.Sin(Mathf.PI*Mathf.Clamp01((float)((sim.R.t-sun.flareAt)/Sim.SweepSim.SolarArcDuration)));
+                if (rise > .02f)
+                    Light(center+new Vector3(Mathf.Cos((float)sun.angle),-Mathf.Sin((float)sun.angle))*((float)sun.reach/PxPerUnit*rise),
+                          reach*2,new Color(1,.55f,.15f),1.5f*rise);
+            }
             foreach (var star in sim.R.novas)
             {
                 float heat = NovaHeat(star.eaten), fuse = NovaFuse(star);

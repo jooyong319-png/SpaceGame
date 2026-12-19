@@ -48,7 +48,7 @@ public class ExpandedSkillTests
   b=Fixture("v_volley","w_laser","w_mine","salvo_opening","salvo_duration");
   Check(b.R.volley==.5,"Opening charge");
   double gain=b.VolleyGain;Own(b,"salvo_charge",2);Check(b.VolleyGain==gain*1.5,"Salvo gain");b.R.volley=1;Check(b.FireVolley()&&Math.Abs(b.R.volleyT-.9)<1e-9,"Salvo duration");
-  b=Fixture("n_seed","nova_early");Check(b.R.novaCd==6,"Early star");b=Fixture("b_n","bh_ready","bh_pull");b.R.t=5;Call(b,"HoleRoll");Check(b.R.holding&&b.PullF==1.4,"Black hole");
+  b=Fixture("n_seed","nova_early");Check(b.R.novaCd==3,"Early star");b=Fixture("b_n","bh_ready","bh_pull");b.R.t=5;Call(b,"HoleRoll");Check(b.R.holding&&b.PullF==1.4,"Black hole");
   Debug.Log($"PASS {checks} assertions: catalog, saves, refunds, combat and new mechanics");
  }
 }

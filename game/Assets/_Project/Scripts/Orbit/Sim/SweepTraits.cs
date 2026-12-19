@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit.Sim
             Loc.T("소용돌이에 모인 잔해를 부수면 고철 값 ×2"),
             Loc.T("고리 얼음 덩이 — 부수면 둘레 빙결 (한 번에 깨짐)"),
             Loc.T("연결된 결정 하나를 부수면 가까운 결정부터 차례로 파괴"),
-            Loc.T("전기로 연결된 잔해 중 하나를 쏘면 낙뢰를 막습니다."),
+            Loc.En?"Shoot all three conductors in order to stop the lightning.":"빛나는 잔해 세 개를 번호 순서대로 쏘면 낙뢰를 막습니다.",
             Loc.T("혜성 머리를 따라가며 계속 쏘면 혜성이 부서집니다."),
             Loc.T("운석을 세 번 쏘면 깨집니다. 미리 맞힌 만큼 파편이 줄어듭니다."),
             Loc.T("밝아진 불꽃을 차례로 쏘면 태양 폭발을 막습니다."),
@@ -83,6 +83,68 @@ namespace SalvageRun.Orbit.Sim
             return true;
         }
         static int SpcIx(string art) { for (int i = 0; i < Spc.Length; i++) if (Spc[i].art == art) return i; return -1; }
+
+        // Approach-only hazards point at actual debris. Selection must not advance the combat RNG.
+        public int WeatherZone => EconomyRank(R.launchOrbit);
+        static readonly string[] WeatherKo = { "위성 과열", "월면 방전", "모래 돌풍", "광맥 균열", "소용돌이", "고리 공명",
+            "냉각 누출", "번개 전도", "유성 접근", "빙핵 균열", "태양풍", "공간 균열" };
+        static readonly string[] WeatherEn = { "Hot satellite", "Arc discharge", "Dust gust", "Ore fracture", "Vortex", "Ring resonance",
+            "Coolant leak", "Arc link", "Meteor", "Ice fracture", "Solar wind", "Rift" };
+        public string WeatherName => (Loc.En ? WeatherEn : WeatherKo)[WeatherZone];
+
+        Junk SelectUnstable(Junk first,int zone)
+        {
+            Junk best=null;
+            double high=double.MinValue;
+            foreach(var d in R.junk)
+            {
+                if(d==first || d.dead || d.free || d.charged || d.fade<.65 || d.k>Sat || d.att!=Att.None || d.sig!=0 || d.BossConstruct)continue;
+                double dx=d.x-(first?.x ?? EX),dy=d.y-(first?.y ?? EY),dist=dx*dx+dy*dy;
+                if(first!=null && dist<90*90)continue;
+                double score=first==null ? (d.id*31+R.weatherCount*43+S.runs*11)%97 : -Math.Abs(dist-200*200)*.01;
+                if(d.k==Chip)score+=115;
+                if(d.y<EY)score+=40;
+                if(zone==4 && InSpot(d))score+=60;
+                if(score>high){high=score;best=d;}
+            }
+            return best;
+        }
+
+        void UpdateDisturbance()
+        {
+            var r=R;
+            if(r.clean || r.launchGate!=null || r.over || r.fuel<=0 || BonusOrbit)return;
+            if(!r.WarningActive && (r.t<r.disturbanceAt || r.weatherCount>=2 || r.fuel<5))return;
+            int z=WeatherZone;
+            if(!r.WarningActive)
+            {
+                r.disturbanceAt=r.t+2;
+                r.unstable=SelectUnstable(null,z);
+                if(r.unstable==null)return;
+                r.eitherTarget=z==1 || z==3 || z==7 || z==11;
+                bool pair=r.eitherTarget || z==5 || z==9;
+                r.linkedThreat=pair?SelectUnstable(r.unstable,z):null;
+                r.weatherCount++;
+                r.warningLength=z<2?6:z==8?3.8:pair && !r.eitherTarget?6.5:5;
+                r.deadline=r.t+r.warningLength;
+                Emit(SwEv.Weather,r.unstable.x,r.unstable.y,0,0);
+                return;
+            }
+            bool a=r.unstable.dead,b=r.linkedThreat==null || r.linkedThreat.dead;
+            bool stopped=r.eitherTarget && r.linkedThreat!=null ? a || b : a && b;
+            if(!stopped && r.t<r.deadline)return;
+            var contact=r.ThreatTarget??r.unstable;
+            r.weatherStopped=stopped;
+            r.weatherEnd=r.t;
+            // No fatal chip damage at the end of a sortie, no boss-hit achievements.
+            r.weatherFuel=stopped?Math.Min(.5,Math.Max(0,r.max-r.fuel)):
+                -Math.Min(Math.Max(0,r.fuel-1),(.42+.055*z)*Factor(KeepsakeEffect.Impact));
+            r.fuel+=r.weatherFuel;
+            if(!stopped)r.lostToHazards-=r.weatherFuel;
+            Emit(SwEv.Weather,contact.x,contact.y,r.weatherFuel,stopped?1:2);
+            r.unstable=r.linkedThreat=null;
+            r.disturbanceAt=r.t+20;
+        }
 
         void TraitStart()
         {

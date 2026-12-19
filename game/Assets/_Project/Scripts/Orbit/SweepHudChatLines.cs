@@ -60,7 +60,7 @@ namespace SalvageRun.Orbit
                 case BossPatternKind.GreatSpot: return new Remark(Viewer.Dust, "소용돌이 한가운데 계속 쏴", "Keep firing into the eye!");
                 case BossPatternKind.IceRing: return new Remark(Viewer.Satellite, "도는 얼음 두 개만 깨자!", "Break two orbiting crystals!");
                 case BossPatternKind.EngineJump: return new Remark(Viewer.Orbit, "멈출 때마다 엔진을 쏴 봐", "Hit the engine at each stop.");
-                case BossPatternKind.Thunder: return new Remark(Viewer.Chain, "선 이어진 잔해 하나만 깨도 돼", "Break one linked piece!");
+                case BossPatternKind.Thunder: return new Remark(Viewer.Chain, "숫자 봐! 1번부터 셋 다 깨야 돼", "Hit all three in number order!");
                 case BossPatternKind.CometFall: return new Remark(Viewer.Dust, "혜성 머리 따라가면서 쏴!", "Keep shooting the comet head!");
                 case BossPatternKind.IceFall: return new Remark(Viewer.Beam, "쪼개지기 전에 세 발!", "Three hits before it splits!");
                 case BossPatternKind.SolarBurst: return new Remark(Viewer.Chain, "불꽃 밝아지는 순서대로 쏴!", "Follow the flashes in order!");

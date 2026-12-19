@@ -187,6 +187,7 @@ namespace SalvageRun.Orbit {
   void DrawCockpitContact(double age,float fade,Vector2Int? beamHit=null,float size=1,int seed=0){
    var origin=beamHit??new Vector2Int(bpW/2+12,bpH/2-8);
    int cx=origin.x,cy=origin.y;
+   GlassStrike(cx,cy,(float)age,fade,size);
    if(!beamHit.HasValue) {
     BossContactBurst(cx,cy,age);BossContactBurst(cx-74,cy+32,age-.035,-1);BossContactBurst(cx+66,cy-20,age-.07);
     if(age<.09){int radius=(int)(12+age*650);BRing(cx,cy,radius,new Color32(255,226,174,170),2);}

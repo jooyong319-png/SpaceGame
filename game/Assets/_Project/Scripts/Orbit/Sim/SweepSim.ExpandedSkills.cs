@@ -37,7 +37,7 @@ namespace SalvageRun.Orbit.Sim
             { "path_salvo_spread_up", new ExpandedSkill("빠른 분산 발사","분산 포화의 연속 발사 간격이 20% 줄어듭니다.",5,1,"v_volley") },
             { "bh_pull", new ExpandedSkill("강한 흡입", "블랙홀이 잔해를 끌어당기는 힘이 40% 증가합니다.", 3, 1, "b_pr") },
             { "bh_ready", new ExpandedSkill("빠른 블랙홀", "출동 후 첫 블랙홀을 보장하는 명중 시점이 8초에서 5초로 빨라집니다.", 3, 1, "b_n") },
-            { "nova_early", new ExpandedSkill("준비된 씨앗", "첫 초신성 씨앗이 출동 12초 후 대신 6초 후에 나타납니다.", 4, 1, "n_seed") },
+            { "nova_early", new ExpandedSkill("준비된 씨앗", "출동 3초 후 첫 초신성 씨앗이 나타납니다.", 4, 1, "n_seed") },
             { "laser_cycle", new ExpandedSkill("레이저 충전", "주포를 쏠 때 레이저가 발동할 확률이 35% 증가합니다.", 1, 1, "w_laser") },
             { "laser_pair", new ExpandedSkill("쌍발 레이저", "레이저 발사 시 근처 다른 잔해에도 위력 55%의 레이저를 쏩니다.", 3, 1, "w_laser") },
             { "rail_cycle", new ExpandedSkill("레일건 충전", "주포를 쏠 때 레일건이 발동할 확률이 35% 증가합니다.", 7, 1, "w_rail") },

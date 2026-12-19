@@ -9,6 +9,72 @@ namespace SalvageRun.Orbit
     {
         const float ZoomLen = 0.8f;
         float zoomInT, zoomOutT;
+        float berthAt=-10, navigationAt=-10;
+        int departingOrbit, navigationDirection;
+        const float Passage=.46f;
+
+        // Only the view lags behind the dial. Launching, skipping or switching off motion
+        // immediately restores the live orbit, and no travel state is persisted.
+        internal int NavigationView(int destination,out float slide)
+        {
+            slide=0;
+            float k=(Time.unscaledTime-navigationAt)/Passage;
+            if(k>=1||reduceMotion||flow!=2||!sim.R.over||sim.M.won||sim.S.dead||lobby)return destination;
+            float gap=k<.42f?-Ease(k/.42f):1-Ease((k-.42f)/.58f);
+            slide=navigationDirection*gap;
+            return k<.42f?departingOrbit:destination;
+        }
+
+        void NavigateTo(int orbit,int direction)
+        {
+            int source=sim.DisplayOrbit;
+            if(sim.M.endless) sim.SetEndlessLook(orbit);
+            else sim.SetOrbit(orbit);
+            if(sim.DisplayOrbit==source)return;
+            departingOrbit=source;
+            navigationDirection=direction;
+            navigationAt=reduceMotion?-10:Time.unscaledTime;
+        }
+
+        void PassingStars()
+        {
+            float k=(Time.unscaledTime-navigationAt)/Passage;
+            if(k>=1||reduceMotion||flow!=2||Event.current.type!=EventType.Repaint)return;
+            float speed=Mathf.Sin(Mathf.PI*k);
+            for(int i=0;i<39;i++)
+            {
+                float x=ox+181+Mathf.Repeat(i*79-navigationDirection*k*430,543);
+                float y=28+i*113%291;
+                CastBox(new Rect(Mathf.Round(x),y,Mathf.Round((7+i%7*3)*speed),i%6==0?2:1),
+                    new Color(.62f,.84f,1,.55f*speed));
+            }
+        }
+
+        void DeckSignals()
+        {
+            if(reduceMotion||Event.current.type!=EventType.Repaint)return;
+            float t=Time.unscaledTime-berthAt;
+            if(zoomInT>0)
+            {
+                float k=(1-zoomInT/ZoomLen);
+                for(int side=-1;side<=1;side+=2)
+                    for(int i=0;i<7;i++)
+                    {
+                        float x=ox+480+side*(98+i*14);
+                        CastBox(new Rect(x-4,348,9,5),k*25>i?TrinketGold:Steel);
+                    }
+            }
+            else if(t>=.65f&&t<1.95f&&flow==2&&last!=null&&last.payout>0&&!ModalUp)
+            {
+                float k=(t-.65f)/1.3f;
+                float a=Ease(k*7)*Ease((1-k)*4);
+                var r=new Rect(ox+425,28-Mathf.Round(6*k),110,25);
+                KeyPlate(r,new Color(.02f,.09f,.09f,.94f*a));
+                GUI.color=new Color(1,1,1,a);
+                ReportText(r,"+"+KNum.Fmt(last.payout),13,"80ffcd",center);
+                GUI.color=Color.white;
+            }
+        }
 
         static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); }
         Vector2 WinCenter => new Vector2(ox + 480, 190);                       // 조종실 창 가운데 (WinPoly)
@@ -24,7 +90,8 @@ namespace SalvageRun.Orbit
             if (k < 1f)
             {   // 11-10 사장님 「출발할 때 화면 깜빡이는 거 거슬림」 — 어둡게 했다 밝히던 단계를 빼고, 창이 화면을 넘을 때까지 점점 빨리 커지며 그대로 지나간다
                 var m0 = GUI.matrix; bool en = GUI.enabled; GUI.enabled = false;
-                ZoomAt(1 + 3.2f * k * k); Cockpit();
+                float thrust=Mathf.Clamp01((k-.16f)/.84f);
+                ZoomAt(1 + 3.2f*thrust*thrust); Cockpit();
                 GUI.matrix = m0; GUI.enabled = en;
             }
             GUI.color = Color.white;

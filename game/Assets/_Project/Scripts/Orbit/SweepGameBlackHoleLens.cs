@@ -17,7 +17,9 @@ namespace SalvageRun.Orbit
         bool lensUnavailable;
         SweepRun lensRun;
         double lensLastTime;
-        Vector3 lensCenter;
+        Vector3 lensCenter, secondCenter;
+        bool doubleLens;
+        static readonly int CompanionId = Shader.PropertyToID("_Companion");
         float lensRadius, lensPower;
         static readonly int GravityId = Shader.PropertyToID("_Gravity");
 
@@ -81,8 +83,10 @@ namespace SalvageRun.Orbit
                 if (!HoleLensReady()) return;
                 lensRun = run;
                 lensLastTime = run.t;
-                lensCenter = PxToWorld(run.hx, run.hy);
-                float pull = (float)sim.PullR * (run.collapseRepeat ? .5f : 1f) / PxPerUnit;
+                doubleLens = run.gravity.Binary;
+                lensCenter = doubleLens ? PxToWorld(run.gravity.ax, run.gravity.ay) : PxToWorld(run.hx, run.hy);
+                if (doubleLens) secondCenter = PxToWorld(run.gravity.bx, run.gravity.by);
+                float pull = (float)(sim.PullR * run.gravity.PullScale) * (run.collapseRepeat ? .5f : 1f) / PxPerUnit;
                 lensRadius = Mathf.Min(pull, (133f + 18f * HoleLoad(run)) * EffectPixel);
                 power = lensPower = HoleLensPower(run);
             }
@@ -107,6 +111,15 @@ namespace SalvageRun.Orbit
             lensPlane.transform.position = new Vector3(eye.position.x, eye.position.y, 0);
             lensPlane.transform.localScale = new Vector3(PixW * EffectPixel, PixH * EffectPixel, 1);
             var at = cam.WorldToScreenPoint(lensCenter);
+            Vector4 other = Vector4.zero;
+            if (doubleLens)
+            {
+                var pos = cam.WorldToScreenPoint(secondCenter);
+                float split = Mathf.SmoothStep(0,1,Vector3.Distance(pos,at)/70);
+                power *= .8f-.16f*split;
+                other = new Vector4(pos.x,pos.y,lensRadius / EffectPixel,power*split);
+            }
+            lensMaterial.SetVector(CompanionId,other);
             lensMaterial.SetVector(GravityId, new Vector4(at.x, at.y, lensRadius / EffectPixel, power));
         }
 

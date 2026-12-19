@@ -12,9 +12,9 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 궤도 · 지구 (궤도마다 카메라가 물러난다 §1-5)
 
         // 🪐 행성마다 크기 · 대기 빛 · 띠 색 (지구 · 달 · 화성 · 목성 · 토성)
-        static readonly float[] PlanetR = { 118, 80, 96, 150, 104, 64, 130, 125, 58, 70, 110, 96 };   // 9 오르트 · 10 태양권 계면 · 11 성간 (09-27)   // 5 소행성대(세레스) · 6 천왕성 · 7 해왕성 · 8 카이퍼(명왕성)
-        static readonly Color[] AtmoCol = { new Color(0.35f, 0.6f, 1f, 0.35f), new Color(0.8f, 0.8f, 0.85f, 0.06f), new Color(1f, 0.5f, 0.35f, 0.18f), new Color(1f, 0.8f, 0.55f, 0.2f), new Color(1f, 0.9f, 0.6f, 0.16f) , new Color(0.7f, 0.65f, 0.6f, 0.05f), new Color(0.55f, 0.9f, 0.95f, 0.3f), new Color(0.3f, 0.45f, 1f, 0.35f), new Color(0.85f, 0.8f, 0.75f, 0.05f), new Color(0.75f, 0.9f, 1f, 0.12f), new Color(1f, 0.45f, 0.8f, 0.35f), new Color(0.55f, 0.4f, 1f, 0.2f) };
-        static readonly Color[] BandCol = { new Color(0.43f, 0.55f, 0.78f), new Color(0.6f, 0.6f, 0.66f), new Color(0.8f, 0.45f, 0.35f), new Color(0.8f, 0.62f, 0.42f), new Color(0.85f, 0.75f, 0.5f) , new Color(0.62f, 0.55f, 0.48f), new Color(0.5f, 0.78f, 0.82f), new Color(0.38f, 0.5f, 0.9f), new Color(0.7f, 0.66f, 0.62f), new Color(0.72f, 0.85f, 0.95f), new Color(0.9f, 0.45f, 0.7f), new Color(0.45f, 0.38f, 0.75f) };
+        static readonly float[] PlanetR = { 118, 80, 96, 150, 104, 64, 130, 125, 58, 70, 110, 96, 162 };   // 9 오르트 · 10 태양권 계면 · 11 성간 (09-27)   // 5 소행성대(세레스) · 6 천왕성 · 7 해왕성 · 8 카이퍼(명왕성)
+        static readonly Color[] AtmoCol = { new Color(0.35f, 0.6f, 1f, 0.35f), new Color(0.8f, 0.8f, 0.85f, 0.06f), new Color(1f, 0.5f, 0.35f, 0.18f), new Color(1f, 0.8f, 0.55f, 0.2f), new Color(1f, 0.9f, 0.6f, 0.16f) , new Color(0.7f, 0.65f, 0.6f, 0.05f), new Color(0.55f, 0.9f, 0.95f, 0.3f), new Color(0.3f, 0.45f, 1f, 0.35f), new Color(0.85f, 0.8f, 0.75f, 0.05f), new Color(0.75f, 0.9f, 1f, 0.12f), new Color(1f, 0.45f, 0.8f, 0.35f), new Color(0.55f, 0.4f, 1f, 0.2f), new Color(.14f,.93f,.84f,.18f) };
+        static readonly Color[] BandCol = { new Color(0.43f, 0.55f, 0.78f), new Color(0.6f, 0.6f, 0.66f), new Color(0.8f, 0.45f, 0.35f), new Color(0.8f, 0.62f, 0.42f), new Color(0.85f, 0.75f, 0.5f) , new Color(0.62f, 0.55f, 0.48f), new Color(0.5f, 0.78f, 0.82f), new Color(0.38f, 0.5f, 0.9f), new Color(0.7f, 0.66f, 0.62f), new Color(0.72f, 0.85f, 0.95f), new Color(0.9f, 0.45f, 0.7f), new Color(0.45f, 0.38f, 0.75f), new Color(.16f,.62f,.70f) };
         int shownPlanet = -1;
         Material planetDefault, earthSurface, orbitSurface, saturnRings;
         static readonly int EarthClock = Shader.PropertyToID("_EarthClock");
@@ -57,8 +57,15 @@ namespace SalvageRun.Orbit
 
         void DrawWorld()
         {
-            int pi = sim.S.orbit;
-            var o = SweepSim.Orbits[pi];
+            float slide=0;
+            int pi=hud==null?sim.DisplayOrbit:hud.NavigationView(sim.DisplayOrbit,out slide);
+            int sky = sim.M.endless ? SweepSim.Mobius : pi;
+            var o = SweepSim.Orbits[sky];
+            SetSkyDetails(sky);
+            BeginOptics(sky);
+            var offset=Vector3.right*(slide*410/PxPerUnit);
+            earth.transform.position=atmo.transform.position=atmoDash.transform.position=offset;
+            ringB.transform.position=ringF.transform.position=offset;
             var frames = PlanetFrames(pi);
             if (pi != shownPlanet) SelectPlanet(pi,frames);
             // Use a fixed silhouette. Move the weather and light on the original texel grid.
@@ -71,13 +78,13 @@ namespace SalvageRun.Orbit
             }
             if (pi == 4 && saturnRings != null) saturnRings.SetFloat(OrbitClock, seconds);
             earthR = Mathf.Lerp(earthR, PlanetR[pi], 1 - Mathf.Exp(-Time.deltaTime * 2.5f));
-            float d = earthR * 2 / PxPerUnit;
+            float d = earthR * 2 / PxPerUnit*(1-.32f*Mathf.Abs(slide));
             earth.transform.localScale = Vector3.one * d / earth.sprite.bounds.size.x;
             // Let the original map fade back in as the boss releases the camera.
             earth.color = StationRigActive || SectorRigActive
                 ? Color.Lerp(Color.white,new Color(.38f,.46f,.60f),bossFrameWeight)
                 : Color.white;
-            earth.transform.rotation = Quaternion.Euler(0, 0, pi == 3 || pi == 4 ? 0 : -8f);
+            earth.transform.rotation = Quaternion.Euler(0, 0, pi == 3 || pi == 4 || pi == SweepSim.Mobius ? 0 : -8f);
             atmo.color = AtmoCol[pi];
             atmo.transform.localScale = Vector3.one * d * 1.45f / glow.bounds.size.x;
             { var ac = AtmoCol[pi]; ac.a *= 0.45f; atmoDash.color = ac; atmoDash.transform.localScale = atmo.transform.localScale; atmoDash.transform.rotation = Quaternion.Euler(0, 0, t * 5f); }   // 대기 둘레 옅은 점선 테가 천천히 돎
@@ -89,15 +96,15 @@ namespace SalvageRun.Orbit
             if (saturn)
             {
                 ringB.color = ringF.color = earth.color;
-                float rw = (float)o.bi * 0.95f * 2 / PxPerUnit;
+                float rw = (float)o.bi * 0.95f * 2 / PxPerUnit*(1-.32f*Mathf.Abs(slide));
                 var sc = new Vector3(rw / ringB.sprite.bounds.size.x, rw * 0.3f / ringB.sprite.bounds.size.y, 1);
                 ringB.transform.localScale = ringF.transform.localScale = sc;
                 ringB.transform.rotation = ringF.transform.rotation = Quaternion.Euler(0, 0, -6f);
             }
             // 멀리 — 지구에선 달이, 화성 너머로는 작은 해가 보인다
-            moon.enabled = pi == 0;
+            moon.enabled = sky == 0;
             if (pi == 0 && moon.sprite != PlanetArt.Get(1)) { moon.sprite = PlanetArt.Get(1); moon.color = Color.white; moon.transform.localScale = Vector3.one * 0.6f / moon.sprite.bounds.size.x; }
-            bool geo = pi >= 2;
+            bool geo = sky >= 2 && sky != SweepSim.Mobius;
             sun.enabled = sunCore.enabled = geo;
             if (geo)
             {
@@ -106,11 +113,11 @@ namespace SalvageRun.Orbit
                 sun.transform.localScale = Vector3.one * 7.5f * pulse / glow.bounds.size.x;
                 sunCore.transform.localScale = Vector3.one * 0.5f * pulse / disc.bounds.size.x;
             }
-            float inner = (float)(o.bi / sim.Bo);
+            float inner = (float)(SweepSim.Orbits[sim.S.orbit].bi / sim.Bo);
             if (Mathf.Abs(inner - bandInner) > 0.001f) { bandInner = inner; bandSprite = Ring(256, inner); band.sprite = bandSprite; }
             float outer = (float)sim.Bo * 2 / PxPerUnit;
             band.transform.localScale = new Vector3(outer / bandSprite.bounds.size.x, outer * (float)SweepSim.Tilt / bandSprite.bounds.size.y, 1);
-            Color bc = BandCol[pi];
+            Color bc = BandCol[sky];
             bc.a = 0.018f + bandLit * 0.02f; band.color = bc;                               // 띠 채움은 아주 옅게 — 궤도선이 주인공
             bandGlow.transform.localScale = new Vector3(outer * 1.004f / thinRing.bounds.size.x, outer * 1.004f * (float)SweepSim.Tilt / thinRing.bounds.size.y, 1);
             bandGlow.color = new Color(1f, 0.85f, 0.5f, bandLit * 0.8f + edgeGlow * 0.3f);   // 케슬러 — 바깥 궤도선이 빛난다
@@ -252,6 +259,7 @@ namespace SalvageRun.Orbit
             (new(.03f, .49f, .91f), new(.29f, .92f, 1f), 10.0f, .78f),  // Oort, ice
             (new(1f, .032f, .23f),  new(1f, .45f, .04f),  5.0f, .81f),  // Heliopause, plasma
             (new(.35f, .04f, .95f), new(.60f, .31f, 1f),  7.9f, 1f),    // Interstellar fractures
+            (new(.045f, .72f, .64f), new(1f, .51f, .14f), 8.3f, .78f),   // Möbius
         };
 
         Material DebrisLight()
@@ -278,6 +286,9 @@ namespace SalvageRun.Orbit
         void DrawJunk()
         {
             var reflection = DebrisLight();
+            var aim = new SweepSim.PrimaryAim(sim, aimPx.x, aimPx.y);
+            bool preview = aimOn && !sim.R.over && sim.R.fuel > 0 && sim.Ship == 0 && !aim.Counter;
+            Junk selected = preview && aim.SingleBeam ? aim.NearestBeam() : null;
             bool showFrost = !sim.R.over && (sim.Lv("w_frz_u") > 0 || sim.Lv("w_frz_a") > 0);
             Material frost = null;
             float ambient = sim.SignatureActive ? 1f - .57f * (float)sim.BossFocus : 1f;
@@ -347,7 +358,7 @@ namespace SalvageRun.Orbit
                 SeeJunk(d, dh > 0 ? size / 1.25f : size);
                 tr.SetPositionAndRotation(pos, Quaternion.Euler(0, 0, (float)d.rot * Mathf.Rad2Deg));
                 int order = 10 + Mathf.Clamp((int)((d.y - SweepSim.EY + boV) / (2 * boV) * 99), 0, 99);   // 🗺 띠 위 → 아래 (전: 화면 600px 기준 · 넓은 맵에선 위아래가 한 층에 몰렸다)
-                bool behind = d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
+                bool behind = !sim.M.endless && d.y < SweepSim.EY && (d.x - SweepSim.EX) * (d.x - SweepSim.EX) + (d.y - SweepSim.EY) * (d.y - SweepSim.EY) < earthR * earthR;
                 P53JunkMark(d, v);
                 v.sortingOrder = d.cargoCache || d.fuelDrop ? 112 : behind ? 3 : order;      // 지구 뒤로 지나가는 것
                 if (debrisDefault == null) debrisDefault = v.sharedMaterial;
@@ -365,6 +376,9 @@ namespace SalvageRun.Orbit
                         material = OrbitHullSurface(s, pos, tr.rotation) ?? material;
                 }
                 PoseAbsorbCarrier(d, v, material);
+                HighlightScrap(d,v,size,dmg,dh>0);
+                if (preview && d.sig != SweepSim.GateSig && (aim.SingleBeam ? d == selected : aim.Covers(d)))
+                    Coat(Finish.Acquired, v, SightInk, Vector4.zero, .88f);
                 if (d.sig == SweepSim.GateSig)
                 {
                     bool featured = sim.BossFocusActive || (hud != null && hud.BossArrivalActive);
@@ -401,6 +415,7 @@ namespace SalvageRun.Orbit
             }
             for (int i = n; i < usedJunkViews; i++) { views[i].enabled = false; attViews[i].enabled = false; }
             usedJunkViews = n;
+            FieldLighting();
 
             // 케이블 — 이어진 둘 사이 가는 선
             int cn = 0;
@@ -433,7 +448,8 @@ namespace SalvageRun.Orbit
                     {
                         pv.sprite = pspr; pv.color = Color.white;
                         pv.transform.localScale = Vector3.one * 0.75f / FullW(pspr);   // 09-27 0.5 → 0.75 (잔해 사이에서 안 보였다)
-                        pv.transform.rotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 3f + pn) * 12f);   // 살짝 흔들 — 방향대로 돌리면 눕거나 뒤집혔다
+                        pv.transform.rotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 3f + pn) * 12f);
+                    if(p.kind!=1) Coat(Finish.Canister,pv,Color.white,new Vector4(0,pn,0,0),.92f);   // 살짝 흔들 — 방향대로 돌리면 눕거나 뒤집혔다
                     }
                     else
                     {
@@ -466,6 +482,7 @@ namespace SalvageRun.Orbit
                 view.transform.localScale = Vector3.one * (pixels + heat * 3) * EffectPixel / FullW(view.sprite);
                 view.transform.rotation = Quaternion.Euler(0,0,-(float)dr.a*Mathf.Rad2Deg);
                 view.color = Color.Lerp(Color.white, new Color(.48f,1,1), heat);
+                DroneWake(view,pixels,heat);
             }
         }
 
@@ -475,7 +492,6 @@ namespace SalvageRun.Orbit
             var R = sim.R;
             DrawNova();
             bool show = aimOn && !R.over;
-            claw.enabled = show; clawRing.enabled = show && sim.Weapon == 0;       // 원 = 집게 빔의 범위 (다른 무기엔 없다)
             shipView.enabled = shipFlame.enabled = false;                 // 작은 배 없앰 — 조종실 포구에서 쏜다 (09-24)
             for (int i = 0; i < mineViews.Count || i < R.mines.Count; i++)
             {
@@ -504,39 +520,29 @@ namespace SalvageRun.Orbit
             }
             DrawPlanetTraits(R);
             DrawTurret(!R.over);
-            clawWind.enabled = show && R.fuel > 0;
+            float rangePixels = show && R.fuel > 0 ? DrawPrimaryRange() : 0;
+            EndOptics();
             DrawBlackHole(R);
             Cursor.visible = true;
             if (!show) { if(reticleView!=null)reticleView.enabled=false; return; }
             var at = PxToWorld(aimPx.x, aimPx.y);
-            bool area = sim.ClawR > 0, auto = sim.AutoClaw;
-            float r = (float)(area ? sim.ClawR : SweepSim.PickR) * 2 / PxPerUnit;
             bool fuel = R.fuel > 0;
-            float wind = auto ? 1f - Mathf.Clamp01((float)(R.next / sim.Gap)) : 1f;
-            clawWind.enabled = fuel && auto;
-            claw.transform.position = at;
-            claw.transform.rotation = Quaternion.Euler(0, 0, t * 40f);        // 조준점이 천천히 돈다
-            claw.transform.localScale = Vector3.one * (0.12f + 0.05f * wind) / Mathf.Max(0.01f, droneArt.bounds.size.x);
-            clawRing.enabled = false; clawWind.enabled = false;                       // ⭕ 조준 원 → 🎯 도트 조준경 (09-24 사장님 「조준한다는 느낌 · 범위 표시도 어울리게」)
+            float wind = 1f - Mathf.Clamp01((float)(R.next / sim.Gap));
             if (retSpr == null) retSpr = Resources.Load<Sprite>("ship/reticle");
             if (reticleView == null && retSpr != null) reticleView = Make(retSpr, at, 1f, Color.white, 300);
             if (reticleView != null)
             {
-                reticleView.enabled = claw.enabled && (hud == null || sim.GateJunk == null);
-                if (wind < lastWind - 0.3f) retKick = 1f;                                  // 방금 쐈다 — 꺾쇠가 튕겨 나간다
-                lastWind = wind; retKick = Mathf.MoveTowards(retKick, 0, Time.deltaTime * 6f);
-                float sc = r * 0.9f * (1f - 0.16f * wind + 0.14f * retKick);                   // 1.2 → 0.9 (09-26 정돈 4: 꺾쇠가 잔해 여러 개를 덮었다)                   // 장전될수록 조여들고 · 쏘면 벌어진다
-                // Keep the sight above the cockpit overlay (190) and readable on a wide orbit.
-                sc=Mathf.Max(sc,EffectPixel*(sim.Boss.phase>0?37:30));
+                reticleView.enabled = hud == null || sim.GateJunk == null;
+                // Recoil moves the brackets, never the simulation boundary.
+                float bracket = rangePixels > 0 ? Mathf.Clamp(rangePixels * 1.2f, 20, 44) : 37;
+                float sc = EffectPixel * bracket * (1 + .14f * retKick);
+                retKick = Mathf.MoveTowards(retKick, 0, Time.deltaTime * 6f);
                 BossSightRadius = .48f*sc/EffectPixel;
                 reticleView.transform.position = at; reticleView.transform.rotation = Quaternion.identity;
                 reticleView.transform.localScale = Vector3.one * sc / retSpr.bounds.size.x;
                 float spinHeat = (float)sim.SpinFrac;
-                reticleView.color = fuel ? Color.Lerp(new Color(1f, 1f, 1f, sim.Boss.phase>0 ? 1f : auto ? 0.75f + 0.2f * wind : 0.92f), new Color(1f, 0.32f, 0.26f, spinHeat >= 0.99f ? 0.75f + 0.25f * Mathf.Sin(t * 18f) : 0.95f), spinHeat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
-                claw.enabled = false;                                                      // 가운데 도는 표시는 조준경 가운데 점이 대신한다
+                reticleView.color = fuel ? Color.Lerp(new Color(1f, 1f, 1f, sim.Boss.phase>0 ? 1f : 0.75f + 0.2f * wind), new Color(1f, 0.32f, 0.26f, spinHeat >= 0.99f ? 0.75f + 0.25f * Mathf.Sin(t * 18f) : 0.95f), spinHeat) : new Color(0.45f, 0.48f, 0.55f, 0.6f);
             }
-            float ang = wind * Mathf.PI * 2 + Mathf.PI / 2;
-            clawWind.transform.position = at + new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0) * r / 2;
         }
 
     }

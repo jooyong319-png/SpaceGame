@@ -265,10 +265,13 @@ namespace SalvageRun.Tests
             Load(0,2);
             hud.flow=2;
             Call("StartRadio","A01");
-            Set("radioT",5.4f);
+            Call("AdvanceRadio"); // reveal both sentences, wait for the pilot
             Call("TickReturn");
             Assert.IsFalse((bool)Get("radioReply"));
-            Set("radioT",2.1f);
+            Assert.IsFalse((bool)Get("answeringNow"));
+            Call("AdvanceRadio");
+            Assert.IsTrue((bool)Get("answeringNow"));
+            Call("AdvanceRadio");
             Call("TickReturn");
             Assert.IsTrue((bool)Get("radioReply"));
             Assert.That(Lines,Does.Contain("아나운서"));
@@ -284,7 +287,9 @@ namespace SalvageRun.Tests
             hud.flow=2;
             Pump();
             Call("StartRadio","A12");
-            Set("radioT",2f);
+            Call("AdvanceRadio");
+            Call("AdvanceRadio");
+            Call("AdvanceRadio");
             Call("TickReturn");
             Set("chatNext",-1f);
             Set("chatStoryNext",-1f);

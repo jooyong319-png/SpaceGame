@@ -96,41 +96,138 @@ namespace SalvageRun.Orbit
         Rect Scr(Rect r, float top, float h) { var sr = new Rect(r.x + 8, r.y + top, r.width - 16, h); GUI.color = ScreenCol; GUI.DrawTexture(sr, white); GUI.color = Color.white; return sr; }
         string Led(Color c) => "<color=#" + ColorUtility.ToHtmlStringRGB(c) + ">●</color> ";
 
+        // Instrument openings are measured on the 960 x 540 console artwork.
+        Rect DeckSlot(float x,float y,float width,float height)
+        {
+            float y0=Mathf.Round(y*RefH/540);
+            return new Rect(ox+x,y0,width,Mathf.Round((y+height)*RefH/540)-y0);
+        }
+        Rect ShipScreen=>DeckSlot(23,31,132,104);
+        Rect PressScreen=>DeckSlot(805,31,132,104);
+        Rect RouteScreen=>DeckSlot(684,352,182,162);
+        Rect ChatScreen=>DeckSlot(20,358,251,131);
+        Rect UpgradeKey=>DeckSlot(384,418,192,36);
+        Rect LaunchKey=>DeckSlot(384,459,192,49);
+        Rect CollectionKey=>DeckSlot(20,493,147,28);
+        Rect ReportKey=>DeckSlot(171,493,100,28);
+        static readonly Color DeckInk=new Color(.025f,.046f,.078f),DeckBlue=new Color(.46f,.83f,.96f);
+        static Texture2D deckChip,deckCrate,deckBars,deckMoney,deckCog,deckForward,deckStop;
+        static void EnsureDeckGlyphs()
+        {
+            if(deckChip)return;
+            deckChip=HudGlyph("Upgrade module",11,0x154,0x154,0x1fc,0x707,0x104,0x717,0x104,0x707,0x1fc,0x154,0x154);
+            deckCrate=HudGlyph("Collection",11,0x3fe,0x401,0x7ff,0x471,0x451,0x471,0x401,0x401,0x7ff);
+            deckBars=HudGlyph("Sortie history",11,0x01c,0x01c,0x0dc,0x0dc,0x6dc,0x6dc,0x6dc,0,0x7ff);
+            deckMoney=HudGlyph("Salvage",11,0x1fc,0x602,0x401,0x7ff,0x401,0x7ff,0x401,0x602,0x1fc);
+            deckCog=HudGlyph("Cockpit settings",11,0x070,0x272,0x3fe,0x18c,0x707,0x707,0x707,0x18c,0x3fe,0x272,0x070);
+            deckStop=HudGlyph("End transmission",9,511,511,511,511,511,511,511,511,511);
+            deckForward=HudGlyph("Ignition",11,0x630,0x318,0x18c,0x0c6,0x063,0x0c6,0x18c,0x318,0x630);
+        }
+        void DeckIcon(Texture2D tex,float x,float y,int unit,Color ink)
+        {
+            GUI.color=ink;
+            GUI.DrawTexture(new Rect(Mathf.Round(x-tex.width*unit*.5f),Mathf.Round(y-tex.height*unit*.5f),tex.width*unit,tex.height*unit),tex);
+            GUI.color=Color.white;
+        }
+        // Stepped corners and a bottom lip keep the keys legible with point sampling.
+        void KeyPlate(Rect r,Color color)
+        {
+            CastBox(new Rect(r.x+4,r.y,r.width-8,2),color);
+            CastBox(new Rect(r.x+2,r.y+2,r.width-4,2),color);
+            CastBox(new Rect(r.x,r.y+4,r.width,r.height-8),color);
+            CastBox(new Rect(r.x+2,r.yMax-4,r.width-4,2),color);
+            CastBox(new Rect(r.x+4,r.yMax-2,r.width-8,2),color);
+        }
+        bool DeckKey(Rect r,string text,Texture2D icon,bool lit=false,bool gold=false,bool enabled=true,string tag=null,bool launch=false)
+        {
+            EnsureDeckGlyphs();
+            bool hot=enabled&&GUI.enabled&&r.Contains(Event.current.mousePosition);
+            bool pressed=hot&&Mouse.current!=null&&Mouse.current.leftButton.isPressed;
+            if(launch&&zoomInT>0&&flow==0)pressed=true;
+            int travel=launch?5:3;
+            float offset=pressed?travel-1:0;
+            var surface=new Rect(r.x+2,r.y+2+offset,r.width-4,r.height-travel-4);
+            var face=gold?new Color(1,.693f,.16f):lit?new Color(.075f,.275f,.34f):new Color(.124f,.202f,.292f);
+            var ink=gold?new Color(.15f,.078f,.035f):lit?new Color(.66f,1,.99f):new Color(.78f,.875f,.94f);
+            if(!enabled){face=new Color(.10f,.14f,.18f);ink=new Color(.5f,.58f,.63f);}
+            if(hot)face=Color.Lerp(face,Color.white,gold?.18f:.1f);
+            KeyPlate(r,DeckInk);
+            var lower=surface;lower.y=r.y+2+travel;
+            KeyPlate(lower,gold?new Color(.54f,.232f,.06f):new Color(.056f,.094f,.14f));
+            KeyPlate(surface,face);
+            if (enabled && (gold || lit))
+                Illuminate(Lens.KeyCap,InsetDeck(surface,2),gold?TrinketGold:DeckBlue,pressed?.36f:1,new Vector4(hot?1:0,0,0,0));
+            var edge=gold?new Color(1,.92f,.52f):lit?DeckBlue:new Color(.3f,.43f,.55f);
+            CastBox(new Rect(surface.x+4,surface.y,surface.width-8,2),hot?Color.white:edge);
+            CastBox(new Rect(surface.x+4,surface.yMax-2,surface.width-8,2),Color.Lerp(face,DeckInk,.24f));
+            float cy=surface.center.y, left=r.x+7, right=r.xMax-7;
+            if(icon){
+                int unit=r.height>36?2:1;
+                DeckIcon(icon,string.IsNullOrEmpty(text)?surface.center.x:r.x+(unit==2?22:15),cy,unit,!enabled||gold?ink:lit?ReportMint:DeckBlue);
+                left+=unit==2?29:16;
+            }
+            if(!string.IsNullOrEmpty(tag)){
+                int w=launch?48:Mathf.Clamp(Mathf.CeilToInt(center.CalcSize(new GUIContent("<size=11>"+tag+"</size>")).x)+11,24,77);
+                var badge=new Rect(right-w-3,Mathf.Round(cy)-9,w,18);
+                CastBox(badge,gold?new Color(.31f,.16f,.026f):DeckInk);
+                ReportText(badge,tag,11,gold?"ffe09b":"88f5da",center);
+                right=badge.x-4;
+            }
+            if(!string.IsNullOrEmpty(text))ReportText(new Rect(left,surface.y,right-left,surface.height),text,launch?21:r.height>36?15:12,ColorUtility.ToHtmlStringRGB(ink),center);
+            return enabled&&Bt(r,GUIContent.none,GUIStyle.none);
+        }
+
+        int alertRun=-1;
+        void BattleStandby()
+        {
+            if(!sim.GateUp || CoreRequired || sim.M.cleanReady || sim.S.dead)return;
+            if(alertRun!=sim.S.runs && Event.current.type==EventType.Repaint && !CastOn && radioT<=0)
+            {
+                alertRun=sim.S.runs;
+                OrbitSfx.Play("boss_alarm",.44f);
+            }
+            float pulse=reduceMotion||flashLv>0?.75f:.7f+.22f*Mathf.Sin(Time.unscaledTime*4);
+            var red=new Color(1,.26f,.15f,pulse);
+            for(int i=0;i<2;i++)
+            {
+                float x=ox+(i==0?12:863);
+                CastBox(new Rect(x,35,85,4),red);
+                for(int j=0;j<6;j++)CastBox(new Rect(x+14*j,42,10,3),new Color(1,.33f,.15f,pulse*(.45f+.09f*j)));
+            }
+            var warning=DeckSlot(318,32,324,32);
+            CastBox(warning,new Color(.12f,.032f,.034f,.94f));
+            Brackets(warning,red,9,2);
+            ReportText(new Rect(warning.x+10,warning.y+4,77,24),UiText("보스전","BOSS"),15,"ff7060",center);
+            ReportText(new Rect(warning.x+88,warning.y+4,150,24),sim.GateName,14,"fff2de",center);
+            ReportText(new Rect(warning.xMax-84,warning.y+4,76,24),UiText("기회 ","TRIES ")+sim.S.gateRuns,13,"ffc99e",center);
+        }
+
         void Cockpit()
         {
-            var S = sim.S; var M = sim.M;
-            if (hullTex == null || hullShip != sim.Ship) { hullShip = sim.Ship; BuildHull(Th); }
-            // 선체 — 가운데 960 밖(넓은 화면)은 바탕색
-            GUI.color = (Color)Th.bg; GUI.DrawTexture(new Rect(0, 0, ox + 1, RefH), white); GUI.DrawTexture(new Rect(ox + 959, 0, vw - ox - 959, RefH), white); GUI.color = Color.white;
-            GUI.DrawTexture(new Rect(ox, 0, 960, 600), hullTex);
-            GUI.color = Th.rivet;                                             // 리벳
-            for (int i = 0; i <= 12; i++) GUI.DrawTexture(new Rect(Mathf.Round(ox + 198 + 564 * i / 12f - 1.5f), 30, 3, 3), white);   // 리벳 = 3px 네모 도트 (번진 원 대신 11-22)
-            for (int i = 0; i <= 18; i++) { float x = 36 + i * 49; GUI.DrawTexture(new Rect(Mathf.Round(ox + x - 1.5f), 365 + (x < 126 || x > 834 ? 12 : 0), 3, 3), white); }
-            GUI.color = Color.white;
-            // The sticker is on the glass long before anyone mentions it.
+            var S=sim.S; var M=sim.M;
+            EnsureDeckGlyphs();
+            CastBox(new Rect(0,0,ox+1,RefH),DeckInk);
+            CastBox(new Rect(ox+959,0,vw-ox-959,RefH),DeckInk);
+            PassingStars();
+            DrawDeckArt();
             DiaryStar(Mathf.Round(ox+202),46,2);
-            CockDeco();                                                       // 🎨 배 테마는 창으로만 — 창틀 무늬(BuildHull) · 창 위 장식 (09-26)
-
-            // 위 — 돈 (창 위 가운데)
-            big.fontSize = 22;   // 도트 글꼴 11의 배수 (정돈 5)
-            Lbl(new Rect(ox + 330, 2, 300, 28), Loc.T("<size=13><color=#8a9bb3>돈</color></size>  ") + KNum.Fmt(shown), new GUIStyle(big) { alignment = TextAnchor.MiddleCenter });
-            RecordBonusLabel(new Rect(ox + 330, 33, 300, 20));
-            big.fontSize = 20;
-            CreditScreen = new Vector2((ox + 480) * scale, Screen.height - (16 + oy) * scale);   // 화면 좌표(아래가 0) — 위쪽 돈 자리 (예전엔 위아래가 뒤집혀 아래로 갔다)
-            // ② 출동 보고 — 초록 브라운관 · ③ 궤도일보 — LED 전광판 · ④ 회사 명판 — 황동판 (09-24 사장님 BBA)
-            CrtReport(new Rect(ox + 12, 34, 158, 120));
-            DrawShipDock();
-            LedNews(new Rect(ox + 769, 36, 176, 150));
-            BrassPlate(new Rect(ox + 769, 192, 176, 52));
-
-            // ⑤ ‹ 정비고로 — 화면 왼쪽 탭 (누르면 옆 방으로 슥)
-            bool needsCore = CoreRequired;
-            int canN = 0; if (!needsCore) CountUpgrades(out _, out _, out canN);
-            if (NavTab(false, UiText("함선 강화", "Upgrades"), canN > 0 ? Loc.T("<color=#f2c14e>구매 가능 ") + canN + "</color>" : "", SweepGame.Amber)) GoFlow(3);
-            if (needsCore && flow == 2 && !CastOn) CoreNavPrompt();
-
-            // ⑥ 항로 — 조종대 오른쪽 홀로그램 (행성 다섯 · 의뢰)
+            var day=DeckSlot(20,2,86,22);
+            KeyPlate(day,DeckInk);
+            ReportText(day,"DAY  "+(S.runs+1).ToString("00"),12,"acd3e4",center);
+            var wallet=DeckSlot(415,2,130,20);
+            DeckIcon(deckMoney,wallet.x+11,wallet.center.y,1,TrinketGold);
+            ReportText(new Rect(wallet.x+22,wallet.y,wallet.width-26,wallet.height),KNum.Fmt(shown),16,"ffdb8c",center);
+            CreditScreen=new Vector2(wallet.center.x*scale,Screen.height-(wallet.center.y+oy)*scale);
+            RecordBonusLabel(DeckSlot(195,1,201,18));
+            if(showDockReport&&flow==2&&GUI.enabled&&!ModalUp)CrtReport(ShipScreen);
+            else DrawShipDock();
+            LedNews(PressScreen);
+            string record=M.bestDepth>0?UiText("최고  ","Best  ")+FloorLabel(M.bestDepth):sim.GateUp?UiText("교전 대기","Battle ready"):SweepSim.Orbits[S.orbit].name;
+            ReportText(DeckSlot(801,280,139,16),record,11,"ffdc8d",center);
+            ReportText(DeckSlot(437,309,86,16),"SR - "+M.clone.ToString("00"),12,"b4cde4",center);
+            LockerEntry();
             RouteHolo();
+            BattleStandby();
             if (M.cleanReady && flow==2 && !CastOn)
             {
                 var feed = new Rect(ox+219,61,520,158);
@@ -140,25 +237,53 @@ namespace SalvageRun.Orbit
                 StandbyRow(feed.center.x,feed.y+32,47,-1);
             }
 
-            // ⑦ 출동 버튼 (가운데 아래) — 받침 위에 둥근 누름 버튼, 윗면에 「출동」
-            string word = S.dead ? Loc.T("방송 사고") : S.main < 0 ? Loc.T("주포 선택") : needsCore ? UiText("출동 잠김", "Locked") : Loc.T("출동");
-            if (ConsoleButton(word,!S.dead && S.main >= 0 && !needsCore)) Go();
-
-            if (needsCore)
-            {
-                Lbl(new Rect(ox + 310, 393, 340, 26), "<size=16><color=#ffdf95>" + UiText("첫 출동 준비", "Prepare for launch") + "</color></size>", center);
-                Lbl(new Rect(ox + 305, 421, 350, 26), UiText("함선 강화에서 무료 코어를 구매하세요.", "Get the free ship core in Upgrades."), center);
-                if (flow == 2) Lbl(new Rect(ox + 310, 566, 340, 26), UiText("Space · 함선 강화 열기", "Space · Open upgrades"), center);
-                return;
-            }
-            Lbl(new Rect(ox + 310, 394, 340, 24), "<color=#ffdf95>" + GateCount() + "</color>", center);
-            Lbl(new Rect(ox + 310, 421, 340, 26), Fit(RunGoal(), 12, 336, center, 10), center);
-            // 🧯 파산 단추 — 출동 단추 왼쪽 위, 유리 덮개 속 (09-24 사장님)
-            if (flow == 2 && S.runs < 3 && M.clone == 1) Lbl(new Rect(ox + 200, 567, 560, 26), Loc.T("Space = 출동 · 창밖 = 현재 궤도"), center);
+            DrawDepartureKeys();
+            DeckSignals();
         }
 
-
-
+        void DrawDepartureKeys()
+        {
+            bool core=CoreRequired;
+            bool ready=!core&&!sim.S.dead&&sim.S.main>=0;
+            bool boss=!core&&sim.GateUp;
+            int can=0;
+            if(!core)CountUpgrades(out _,out _,out can);
+            string heading=core?UiText("첫 출동 준비","Preflight"):GateCount();
+            string line1,line2;
+            if(core){
+                line1=UiText("함선 강화에서 무료 코어를","Open Upgrades to install");
+                line2=UiText("장착하세요","the free ship core");
+            }else if(sim.M.cleanReady){
+                line1=UiText("남은 잔해를 모두 치우세요","Clear all remaining debris");
+                line2=UiText("마지막 궤도","Final orbit");
+            }else if(boss){
+                bool lastTry=sim.S.gateRuns<=1;
+                line1=lastTry?UiText("마지막 기회","Final attempt"):UiText("보스를 직접 조준하세요","Aim at the boss");
+                line2=lastTry?UiText("실패하면 GAME OVER","Failure means GAME OVER"):UiText("입힌 피해는 유지됩니다","Damage carries over");
+            }else if(sim.M.endless){
+                line1=UiText("다음 보스   ","Next boss   ")+FloorLabel(sim.M.depth+sim.FloorsToBoss);
+                line2=UiText($"준비 출동 {sim.FloorsToBoss}회 남음",$"{sim.FloorsToBoss} prep runs left");
+            }else{
+                line1=UiText("잔해를 모아 함선을 강화하세요","Collect scrap for upgrades");
+                line2=UiText($"준비 후 보스 도전 {sim.BossAttemptRuns}회",$"{sim.BossAttemptRuns} boss attempts after prep");
+            }
+            var titleRect=DeckSlot(384,357,192,20);
+            ReportText(titleRect,heading,15,boss?"ff9781":"ffe2a3",center);
+            int steps=core||sim.M.cleanReady?1:boss?sim.BossAttemptRuns:sim.M.endless?SweepSim.EndlessBossInterval-1:sim.PreparationRuns;
+            int left=core?1:sim.M.cleanReady?0:boss?sim.S.gateRuns:sim.M.endless?sim.FloorsToBoss:sim.S.gateWait;
+            float w=Mathf.Floor((182-(steps-1)*5)/(float)steps);
+            for(int k=0;k<steps;k++){
+                bool active=k==steps-left;
+                Color c=boss?ReportAlert:TrinketGold;
+                if(active&&!reduceMotion)c=Color.Lerp(c,Color.white,.12f+.12f*Mathf.Sin(Time.unscaledTime*3));
+                CastBox(new Rect(ox+389+k*(w+5),422,w,3),active?c:k<steps-left?ReportMint:ReportEdge);
+            }
+            ReportText(new Rect(ox+383,428,194,17),line1,11,"daebf3",center);
+            ReportText(new Rect(ox+383,445,194,17),line2,11,boss&&sim.S.gateRuns<=1?"ff9885":"a2bece",center);
+            string tag=core?"SPACE":can>0?UiText("구매 가능 ","Ready ")+can:null;
+            if(DeckKey(UpgradeKey,UiText("함선 강화","Upgrades"),deckChip,can>0,core,true,tag))GoFlow(3);
+            if(DeckKey(LaunchKey,ready?Loc.T("출동"):UiText("출동 잠김","Locked"),deckForward,false,ready,ready,ready?"SPACE":null,true))Go();
+        }
 
         bool ConsoleButton(string word,bool ready)
         {

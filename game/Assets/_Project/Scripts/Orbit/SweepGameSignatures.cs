@@ -111,6 +111,11 @@ namespace SalvageRun.Orbit
                     case BossPatternKind.EngineJump: DrawEngineJump(b,c);break;
                 }
             }
+            if(b.phase==2 && (b.kind==BossPatternKind.MoonVault && sim.MoonExposed || b.kind==BossPatternKind.Sandstorm))
+            {
+                foreach(var part in b.targets)
+                    if(!part.done)TargetFlares(BPos(part.x,part.y),b.kind==BossPatternKind.Sandstorm?24:21,BPGold);
+            }
             if(sim.BossStunned)DrawStagger(c,b);
             if(b.impactFlash>0 && !sim.IsOuterSignature)
                 DrawSectorContact(b,ImpactLength-b.impactFlash,(float)(b.impactFlash/ImpactLength));

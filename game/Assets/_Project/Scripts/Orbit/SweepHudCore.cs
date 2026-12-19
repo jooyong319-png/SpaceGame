@@ -16,24 +16,6 @@ namespace SalvageRun.Orbit
         readonly Dictionary<int, float> coreTimes = new Dictionary<int, float>();
         const float CoreIgnition = .22f, CoreDuration = 3.35f;
 
-        void CoreNavPrompt()
-        {
-            var tab = new Rect(Mathf.Max(0, ox - 46), 170, 42, 260);
-            var button = new Rect(tab.xMax + 12, 279, 162, 42);
-            bool hover = button.Contains(Event.current.mousePosition) || tab.Contains(Event.current.mousePosition);
-            float beat = reduceMotion || flashLv > 0 ? .7f : .5f + .5f * Mathf.Sin(Time.unscaledTime * 4);
-            var gold = Color.Lerp(CastGold, new Color(1,.93f,.69f), hover ? 1 : beat * .7f);
-            Brackets(tab, gold, 12, 3);
-            CastBox(button, hover ? new Color(.25f,.18f,.05f) : new Color(.067f,.069f,.071f));
-            Frame(button, gold, 1);
-            float ax = button.x + 14 - Mathf.Round(beat * 4);
-            for (int i = -5; i <= 5; i++)
-                CastBox(new Rect(ax + Mathf.Abs(i), button.center.y + i, 3, 1), gold);
-            Lbl(new Rect(button.x + 23, button.y, 134, 42),
-                Fit("<color=#ffda83>" + UiText("함선 강화 열기", "Open upgrades") + "</color>", 15, 130, center), center);
-            if (Bt(button, GUIContent.none, GUIStyle.none)) GoFlow(3);
-        }
-
         void DrawCorePurchase()
         {
             var p = CircuitScreen(Vector2.zero);

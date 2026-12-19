@@ -28,7 +28,7 @@ namespace SalvageRun.Orbit.Sim
         }
         public double AudienceMultiplier => 1 + (R == null ? 0 : R.audience);
         bool p5SuckDamage;
-        bool P5VerticalHit(Junk d, double radius, double dx, double dy) => Lv("z6_vertical") > 0 && R.t < R.verticalUntil ? dx * dx + dy * dy / 1.96 <= radius * radius : dx * dx + dy * dy <= radius * radius;   // 임시값
+
         double P5Radius(Junk d) { double x = d.x - EX, y = (d.y - EY) / Tilt; return d.free ? Math.Sqrt(x * x + y * y) : d.rr; }
         bool P5Edge(Junk d)
         {
@@ -124,7 +124,7 @@ namespace SalvageRun.Orbit.Sim
             if (Lv("z4_heat") > 0 && r.heatUntil > r.t && r.t >= r.heatNext)
             {
                 r.heatNext += 1; var gate = GateJunk;
-                if (gate != null && GateReady) { int damage = Math.Max(1, (int)Math.Round(r.heatDamage * 0.3)); r.gateDmgDone += Math.Min(damage, gate.hp); int old = dmgCat; dmgCat = NovaCat; Tally(Math.Min(damage, gate.hp), 2); gate.hp -= damage; gate.hit = 0.12; GateHit(gate); if (gate.hp <= 0) Kill(gate, 2, 1); dmgCat = old; Emit(SwEv.P5Mark, gate.x, gate.y); }   // 임시값
+                if (gate != null && GateReady && !SignatureArmor) { int damage = Math.Max(1, (int)Math.Round(r.heatDamage * 0.3)); r.gateDmgDone += Math.Min(damage, gate.hp); int old = dmgCat; dmgCat = NovaCat; Tally(Math.Min(damage, gate.hp), 2); gate.hp -= damage; gate.hit = 0.12; GateHit(gate); if (gate.hp <= 0) Kill(gate, 2, 1); dmgCat = old; Emit(SwEv.P5Mark, gate.x, gate.y); }   // 임시값
             }
             if (Lv("z6_suckshot") > 0 && r.holding && r.t >= r.suckNext)
             {

@@ -20,7 +20,8 @@ namespace SalvageRun.Orbit
             float delay = game.LateDelay;
             var sample = new GaugeSample {
                 at = Time.time, hp = dying ? 0 : gate.hp,
-                shield = dying ? 0 : sim.Boss.shield, capacity = sim.Boss.shieldMax
+                shield = dying ? 0 : sim.SignatureArmor ? 1 : sim.Boss.shield,
+                capacity = sim.SignatureArmor ? 1 : sim.Boss.shieldMax
             };
             if (delay <= 0) { bossHistory.Clear(); return sample; }
             if (bossHistory.Count == 0) delayedBoss = sample;
@@ -194,7 +195,7 @@ namespace SalvageRun.Orbit
             float intro = 1 - Mathf.Pow(1-m.entry,3);
             float split = panel.xMax-58;
 
-            FlightPanel(panel,rim);
+            Instrument(panel,rim);
             CastBox(new Rect(split,panel.y+5,1,34),new Color(rim.r,rim.g,rim.b,.33f));
             if (m.pop > 0 || m.broken > 0)
             {
@@ -206,13 +207,13 @@ namespace SalvageRun.Orbit
             int attempt = Mathf.Clamp(sim.BossAttemptRuns - sim.S.gateRuns + 1,1,sim.BossAttemptRuns);
             string badge = UiText("도전 ","TRY ")+attempt+"/"+sim.BossAttemptRuns;
             const float valueWidth = 74;
-            var title = new Rect(panel.x+31,panel.y+4,split-panel.x-valueWidth-42,18);
+            var title = new Rect(panel.x+31,panel.y+6,split-panel.x-valueWidth-42,18);
             Lbl(title,"<color=#e4edf6>"+Fit(bossNm,14,title.width-2,label,10)+"</color>",label);
-            Lbl(new Rect(split+2,panel.y+2,54,17),"<color=#c0d2de>"+Fit(badge,11,52,center,9)+"</color>",center);
-            string value = shield ? UiText("보호막 ","SHIELD ")+KNum.Fmt(Math.Ceiling(sample.shield)) :
+            Lbl(new Rect(split+2,panel.y+4,54,17),"<color=#c0d2de>"+Fit(badge,11,52,center,9)+"</color>",center);
+            string value = shield && sim.SignatureArmor ? UiText("피해 차단","BLOCK") : shield ? UiText("보호막 ","SHIELD ")+KNum.Fmt(Math.Ceiling(sample.shield)) :
                 healing ? "+"+KNum.Fmt(sim.Boss.relayHealed) : "HP "+sample.hp.ToString("N0");
             string digits = shield ? "dce6ee" : healing ? "8df5bd" : "ffcfab";
-            Lbl(new Rect(split-valueWidth-7,panel.y+4,valueWidth,18),
+            Lbl(new Rect(split-valueWidth-7,panel.y+6,valueWidth,18),
                 "<color=#"+digits+">"+Fit(value,13,valueWidth-2,cost,10)+"</color>",cost);
 
             var track = new Rect(panel.x+9,panel.y+22,split-panel.x-16,11);
@@ -253,6 +254,7 @@ namespace SalvageRun.Orbit
             if (width > 0)
             {
                 CastBox(new Rect(r.x,r.y,width,r.height), ink);
+                Illuminate(Lens.Gauge,new Rect(r.x,r.y,width,r.height),ink,1,new Vector4(0,m.hit*flash,0,0));
                 CastBox(new Rect(r.x,r.y,width,2), new Color(1,1,1,.37f));
                 CastBox(new Rect(r.x,r.yMax-2,width,2), new Color(.04f,.01f,.02f,.28f));
                 for (int i=1;i<8;i++)

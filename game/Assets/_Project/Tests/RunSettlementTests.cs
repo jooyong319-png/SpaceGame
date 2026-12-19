@@ -112,7 +112,7 @@ namespace SalvageRun.Tests
             sim.S.orbit = 0; // Even a stale launch selection cannot bypass the forced destination.
             sim.StartRun();
             Assert.That(sim.R.launchOrbit, Is.EqualTo(1));
-            Assert.That(sim.GateJunk.hp, Is.EqualTo(80));
+            Assert.That(sim.GateJunk.hp, Is.EqualTo(62));
             Assert.That(sim.DebugBreakGate(), Is.True);
             Finish(sim);
             Assert.That(sim.S.dead, Is.False);

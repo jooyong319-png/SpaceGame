@@ -42,6 +42,13 @@ namespace SalvageRun.Orbit
             // 이름 · 길이(초) · 파형
             Make("pick", 0.07f, t => Sweep(t, 900, 1500, 0.07f) * Env(t, 0.004f, 0.03f) * 0.5f);
             Make("tick", 0.03f, t => N() * Env(t, 0.001f, 0.008f) * 0.35f);
+            Make("radio_bit",.054f,t=>(.38f*Square(t,680)+.16f*Square(t,1360)) * Env(t,.003f,.016f));
+            Make("mic_open",.19f,t=>.3f*Square(t,t<.055f?560:850)*Env(t,.004f,.056f)+.15f*N()*Env(t,.002f,.014f));
+            Make("glass_ping",.52f,t=>(.29f*Mathf.Sin(6.2832f*987*t)+.08f*Mathf.Sin(6.2832f*1975*t))*Env(t,.006f,.14f));
+            Make("drawer",.37f,t=>.24f*N()*Env(t,.003f,.06f)+.42f*Sweep(t,140,68,.25f)*Env(t,.01f,.10f)
+                +(t>.17f?.47f*Square(t,95)*Env(t-.17f,.002f,.036f):0));
+            Make("tape_click",.23f,t=>.42f*N()*(Env(t,.002f,.012f)+(t>.105f?Env(t-.105f,.003f,.022f):0)));
+            Make("screen_tune",.38f,t=>.19f*N()*Env(t,.005f,.096f)+.27f*Sweep(t,850,290,.29f)*Env(t,.01f,.098f));
             Make("talk", 0.06f, t => (Square(t, 480) * 0.3f + Mathf.Sin(6.2832f * 960 * t) * 0.35f) * Env(t, 0.003f, 0.018f) * 0.55f);   // 💬 11-04 NPC 대사 한 글자씩 — 말하는 사람마다 음높이만 다르게
             Make("zap", 0.2f, t => (N() * (Mathf.Sin(6.2832f * 70 * t) > 0.2f ? 1 : 0.15f) * 0.6f + Sweep(t, 2200, 700, 0.2f) * 0.25f) * Env(t, 0.002f, 0.06f) * 0.55f);   // 번개 · 레이저 빔 지직 (원본 그대로)
             Make("coin", 0.16f, t => (Mathf.Sin(6.2832f * 1568 * t) + 0.6f * Mathf.Sin(6.2832f * 2093 * t)) * Env(t, 0.002f, 0.05f) * 0.35f);
@@ -168,6 +175,30 @@ namespace SalvageRun.Orbit
                 float ember=N()*(.16f+.12f*Mathf.Sin(t*86))*Env(t,.013f,.27f);
                 return push+ember+Sweep(t,970,212,.43f)*.12f*Env(t,.006f,.09f);
             });
+            Make("gravity_wind",2.98f,t=>{
+                float s=t/3f;
+                float beat=Mathf.Sin(8*t+2*t*t*t);
+                return (Sweep(t,63,198,3)*.23f+Sweep(t,95,291,3)*.14f+N()*.034f)*(.58f+.42f*beat)
+                    *Mathf.Min(1,t*3)*(.4f+.6f*s);
+            });
+            Make("gravity_merge",1.35f,t=>Sweep(t,168,39,.22f)*.56f*Env(t,.004f,.28f)
+                +Sweep(t,81,34,.7f)*.26f*Env(t,.042f,.42f)
+                +(N()*.25f+Sweep(t,930,123,.18f)*.12f)*Env(t,.002f,.084f));
+            Make("gravity_jet",1.04f,t=>(Sweep(t,110,45,.23f)*.49f+N()*.23f)*Env(t,.006f,.22f)
+                + (Sweep(t,1540,380,.25f)+Sweep(t,1880,481,.37f))*.11f*Env(t,.006f,.23f)
+                + N()*Mathf.Pow(Mathf.Abs(Mathf.Sin(t*55)),6)*.18f*Env(t,.03f,.28f));
+            Make("stellar_draw",.86f,t=>(Sweep(t,80,410,.85f)*.37f+Sweep(t,205,1540,.86f)*.17f+N()*.06f)
+                *Mathf.SmoothStep(0,1,t/.53f)*Mathf.Clamp01((.81f-t)/.085f));
+            Make("stellar_break",1.85f,t=>{
+                float crack = (N()*.53f+Sweep(t,1050,115,.14f)*.29f)*Env(t,.001f,.043f);
+                float sub = (Sweep(t,122,34,.45f)*.55f+Sweep(t,73,31,.82f)*.28f)*Env(t,.008f,.42f);
+                return crack+sub+N()*.13f*Env(t,.04f,.31f)+Sweep(t,925,484,1.75f)*.08f*Env(t,.1f,.45f);
+            });
+            Make("stellar_arc",1.38f,t=>{
+                float swell=Mathf.Max(0,1-Mathf.Abs(t-.63f)/.63f);
+                return swell*(Sweep(t,78,47,1.35f)*.44f+N()*.086f+Sweep(t,213,102,.91f)*.18f)
+                    + (t>.62f?Sweep(t-.62f,180,59,.4f)*.33f*Env(t-.62f,.016f,.14f):0);
+            });
             Make("boss_seal",.31f,t=>(Sweep(t,280,917,.25f)*.26f+Sweep(t,562,1390,.22f)*.13f+N()*.08f)*Env(t,.007f,.104f));
             Make("boss_tear",.64f,t=>{
                 float slip=.33f+.67f*Mathf.Pow(Mathf.Abs(Mathf.Sin(t*170-t*t*81)),3);
@@ -184,7 +215,7 @@ namespace SalvageRun.Orbit
             bool station=id.StartsWith("station_",System.StringComparison.Ordinal);
             bool cue = station || id=="vent_ignite" || id=="engine_skip" || id=="drill_spin" || id=="flare_focus" || id=="breach"
                 || id.StartsWith("boss_", System.StringComparison.Ordinal) || id=="peril" || id=="peril_tick"
-                || id=="ice_crack" || id=="freeze_cast" || id=="nova_burst";
+                || id=="ice_crack" || id=="freeze_cast" || id=="nova_burst" || id.StartsWith("stellar_", System.StringComparison.Ordinal);
             float mix = volume*.8f*SfxVol*SfxBase;
             if (cue)
             {

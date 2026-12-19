@@ -101,10 +101,12 @@ namespace SalvageRun.Tests
             var j=s.R.junk.First();
             s.Tick(.02,j.x,j.y,true,false);
             Assert.That(s.R.volleyT,Is.GreaterThan(0));
+            Wait(s,90);
+            Assert.LessOrEqual(s.R.volleyT,0,"A launched salvo continues when the cursor leaves");
         }
 
         [Test]
-        public void NormalFlightsAndCleanupDoNotAttackThePlayer()
+        public void NormalFlightsAndCleanupDoNotSpawnBossWaves()
         {
             for(int z=0;z<12;z++)
             {
@@ -116,6 +118,7 @@ namespace SalvageRun.Tests
             }
             var clean=New(11);clean.M.cleanReady=true;clean.StartRun();Wait(clean,630);
             Assert.AreEqual(0,clean.R.hazardWaves);
+            Assert.AreEqual(0,clean.R.weatherCount);
         }
 
         [Test]
@@ -134,12 +137,27 @@ namespace SalvageRun.Tests
             pilot.Tick(s,.61,ref x,ref y);Assert.AreSame(fuel,pilot.Target);
         }
 
-        [TestCase(7,0)]
-        [TestCase(8,1)]
-        [TestCase(9,2)]
-        [TestCase(10,0)]
-        [TestCase(11,2)]
-        public void SalvageAutoCannotSolveBossAttacks(int zone,int ship)
+        [Test]
+        public void HelmetReducesTheDisplayedAndAppliedImpactOnOuterBosses()
+        {
+            var s=New(7,0,true);
+            s.M.keepsakes |= 1L << 4;
+            Assert.IsTrue(s.EquipKeepsake(4,true));
+            s.StartRun();
+            s.DebugStartBossPattern(BossPatternKind.Thunder);
+            Assert.That(s.BossImpactFraction,Is.EqualTo(.135).Within(.00001));
+            Wait(s,420);
+            Assert.That(s.R.lostToBoss,Is.EqualTo(s.R.max*.135).Within(.00001));
+            s.DebugStartBossPattern(BossPatternKind.Charge);
+            Assert.That(s.BossImpactFraction,Is.EqualTo(.09).Within(.00001));
+        }
+
+        [TestCase(7,0,.15)]
+        [TestCase(8,1,.165)]
+        [TestCase(9,2,.18)]
+        [TestCase(10,0,.195)]
+        [TestCase(11,2,.21)]
+        public void SalvageAutoCannotSolveBossAttacks(int zone,int ship,double loss)
         {
             var s=Encounter(zone,ship,20);
             foreach(string id in new[]{"auto_pilot","auto_speed","auto_scan","auto_fuel","auto_hazard"})
@@ -153,7 +171,7 @@ namespace SalvageRun.Tests
                 s.Tick(1.0/60,x,y,aim,false);
             }
             Assert.AreEqual(1,s.Events.Count(e=>e.kind==SwEv.HazardImpact));
-            Assert.AreEqual(s.R.max*.1,s.R.lostToBoss,.0001);
+            Assert.AreEqual(s.R.max*loss,s.R.lostToBoss,.0001);
             Assert.AreEqual(1,s.Boss.hitsTaken);
             Assert.IsFalse(s.Events.Any(e=>e.kind==SwEv.HazardBreak));
         }
@@ -216,19 +234,81 @@ namespace SalvageRun.Tests
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
-        public void OneConductorBreaksTheWholeChainAndReleasesTheOtherTwo(int slot)
+        public void OnlyTheNextOfThreeConductorsBreaks(int ship)
         {
-            var s=Encounter(7);
-            var hosts=s.R.hazards.Select(h=>h.conductor).ToArray();
-            Assert.AreEqual(3,hosts.Distinct().Count());
-            Assert.IsTrue(hosts.All(j=>j.charged && s.R.junk.Contains(j)));
-            AimIdle(s,25);Shoot(s,s.R.hazards[slot]);
-            Assert.IsTrue(hosts[slot].dead);
-            Assert.IsTrue(hosts.All(j=>!j.charged));
-            Assert.AreEqual(2,hosts.Count(j=>!j.dead));
-            Assert.IsTrue(s.R.hazards.All(h=>!h.Active));
+            var s=Encounter(7,ship);
+            var chain=s.R.hazards.OrderBy(h=>h.sequence).ToArray();
+            CollectionAssert.AreEqual(new[]{1,2,3},chain.Select(h=>h.sequence));
+            Assert.AreEqual(3,chain.Select(h=>h.conductor).Distinct().Count());
+            AimIdle(s,25);
+            for(int i=0;i<3;i++)
+            {
+                Assert.AreEqual(1,chain.Count(h=>h.CanAim(s.R.t)));
+                if(i<2){
+                    s.R.next=0;Shoot(s,chain[i+1]);
+                    Assert.IsFalse(chain[i+1].conductor.dead);
+                    Assert.AreEqual(i,s.Boss.step);
+                }
+                s.R.next=0;Shoot(s,chain[i]);
+                Assert.IsTrue(chain[i].conductor.dead);
+                Assert.AreEqual(2-i,chain.Count(h=>h.Active));
+                AimIdle(s,10);
+            }
+            Assert.IsTrue(s.BossStunned);
+            Assert.IsTrue(chain.All(h=>!h.conductor.charged));
             AimIdle(s,240);
             Assert.IsFalse(s.Events.Any(e=>e.kind==SwEv.HazardImpact));
+        }
+
+        [Test]
+        public void LightningOrderVariesAndPartialBreakStillHitsOnce()
+        {
+            var orders=new System.Collections.Generic.HashSet<string>();
+            for(int seed=0;seed<12;seed++)
+            {
+                var s=new SweepSim(New(7,0,true).S,new SweepMeta(),seed);
+                s.StartRun();s.ManualFire=true;
+                s.DebugStartBossPattern(SweepSim.SignatureFor(7));
+                for(int f=0;f<100 && s.Boss.phase==1;f++)AimIdle(s,1);
+                orders.Add(string.Join("",s.R.hazards.Select(h=>h.sequence)));
+                AimIdle(s,25);
+                s.R.next=0;Shoot(s,s.R.hazards.Single(h=>h.sequence==1));
+                AimIdle(s,360);
+                Assert.AreEqual(1,s.Boss.hitsTaken);
+                Assert.AreEqual(1,s.Events.Count(e=>e.kind==SwEv.HazardImpact));
+            }
+            Assert.Greater(orders.Count,2);
+        }
+
+        [Test]
+        public void FarmingWeatherOnlyUsesOrdinaryDebrisAndNeverGrantsBossHits()
+        {
+            for(int z=0;z<12;z++)
+            {
+                var s=New(z);s.StartRun();s.ManualFire=true;
+                s.R.disturbanceAt=.05;
+                AimIdle(s,10);
+                Assert.IsTrue(s.R.WarningActive,"zone "+z);
+                Assert.IsTrue(s.R.junk.Contains(s.R.unstable));
+                Assert.IsFalse(s.R.unstable.BossConstruct);
+                var r=s.R;
+                if(z%2==0) {
+                    s.DebugKill(r.unstable);
+                    if(r.linkedThreat!=null)s.DebugKill(r.linkedThreat);
+                    AimIdle(s,1);
+                    Assert.IsTrue(r.weatherStopped);
+                    Assert.AreEqual(0,r.lostToHazards);
+                } else {
+                    AimIdle(s,420);
+                    Assert.IsFalse(r.weatherStopped);
+                    Assert.That(r.lostToHazards,Is.InRange(.4,1.1));
+                }
+                Assert.IsFalse(r.WarningActive);
+                Assert.AreEqual(0,s.Boss.hitsTaken);
+                Assert.AreEqual(0,r.lostToBoss);
+                var b=New(z,0,true);b.StartRun();b.R.disturbanceAt=0;
+                AimIdle(b,30);Assert.AreEqual(0,b.R.weatherCount);
+            }
         }
 
         [TestCase(1.0/30)]
@@ -237,7 +317,7 @@ namespace SalvageRun.Tests
         public void LightningDamagesExactlyOnceOnFirstContact(double dt)
         {
             var s=Encounter(7);
-            var center=s.R.hazards[1];
+            var center=s.R.hazards.Single(h=>h.sequence==1);
             double deadline=center.start+FlightHazard.LightningCharge+FlightHazard.LightningTravel;
             double previous=0;
             while(s.R.t+dt<deadline)
@@ -256,7 +336,7 @@ namespace SalvageRun.Tests
             s.Tick(dt,0,0,false,false);
             Assert.AreEqual(1,center.LightningReach(s.R.t));
             Assert.AreEqual(s.R.t,s.R.hazardHitAt);
-            Assert.That(fuel-s.R.fuel,Is.EqualTo(s.R.max*.1+SweepSim.FuelIdle*dt).Within(.000001));
+            Assert.That(fuel-s.R.fuel,Is.EqualTo(s.R.max*.15+SweepSim.FuelIdle*dt).Within(.000001));
             Assert.IsTrue(s.R.hazards.All(h=>h.missed && !h.Active && !h.conductor.charged));
             Wait(s,75);
             Assert.AreEqual(1,s.Events.Count(e=>e.kind==SwEv.HazardImpact));
@@ -265,13 +345,15 @@ namespace SalvageRun.Tests
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
-        public void ALastMomentShotCancelsLightningInFlight(int index)
+        public void ALastMomentThirdShotCancelsLightningInFlight(int ship)
         {
-            var s=Encounter(7);
-            var center=s.R.hazards[1];
-            while(s.R.t-center.start<3.81)AimIdle(s,1);
+            var s=Encounter(7,ship);
+            var chain=s.R.hazards.OrderBy(h=>h.sequence).ToArray();
+            for(int i=0;i<2;i++){AimIdle(s,25);s.R.next=0;Shoot(s,chain[i]);}
+            var center=chain[2];
+            while(s.R.t-center.start<FlightHazard.LightningCharge+FlightHazard.LightningTravel-.062)AimIdle(s,1);
             Assert.Greater(center.LightningReach(s.R.t),.85);
-            Shoot(s,s.R.hazards[index]);
+            s.R.next=0;Shoot(s,center);
             Assert.IsTrue(s.R.hazards.All(h=>!h.Active && !h.missed));
             Wait(s,100);
             Assert.Less(center.LightningReach(s.R.t),1);
@@ -319,7 +401,7 @@ namespace SalvageRun.Tests
             Assert.AreEqual(0,s.R.hazardLoss);
             Assert.IsTrue(shards.All(q=>q.Active && !q.CanAim(s.R.t)));
             AimIdle(s,32);
-            Assert.AreEqual(s.R.max*.1*(3-shots)/3,s.R.hazardLoss,.0001);
+            Assert.AreEqual(s.R.max*.18*(3-shots)/3,s.R.hazardLoss,.0001);
             Assert.AreEqual(shots==3?0:1,s.Events.Count(e=>e.kind==SwEv.HazardImpact));
         }
 
@@ -353,10 +435,10 @@ namespace SalvageRun.Tests
             double before=s.R.fuel;
             AimIdle(s,2);
             Assert.IsTrue(last.missed);
-            Assert.AreEqual(s.R.max*.1*2/3,before-s.R.fuel-1.0/60,.0001);
+            Assert.AreEqual(s.R.max*.18*2/3,before-s.R.fuel-1.0/60,.0001);
             Assert.AreEqual(deadline+FlightHazard.IceTravel,last.finish,.017);
             AimIdle(s,60);
-            Assert.AreEqual(s.R.max*.1*2/3,s.Events.Single(e=>e.kind==SwEv.HazardImpact).v,.0001);
+            Assert.AreEqual(s.R.max*.18*2/3,s.Events.Single(e=>e.kind==SwEv.HazardImpact).v,.0001);
         }
 
         [Test]

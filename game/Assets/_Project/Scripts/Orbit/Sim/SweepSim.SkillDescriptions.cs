@@ -7,6 +7,10 @@ namespace SalvageRun.Orbit.Sim
             if(ExpandedSkills.TryGetValue(id,out var expanded))return expanded.name;
             switch(id)
             {
+                case "b_binary": return ReadoutText("블랙홀 각성 · 쌍성 붕괴", "Black hole · Binary collapse");
+                case "b_white": return ReadoutText("블랙홀 각성 · 화이트홀", "Black hole · White hole");
+                case "n_hyper": return ReadoutText("초신성 각성 · 극초신성", "Nova · Hypernova");
+                case "n_sun": return ReadoutText("초신성 각성 · 태양화", "Nova · Solar ignition");
                 case "o_density": return ReadoutText("잔해 밀집", "Debris density");
                 case "w_chain": return ReadoutText("전격 구체", "Tesla orb");
                 case "w_chain_u": return ReadoutText("전격 구체 강화", "Tesla orb upgrade");
@@ -14,15 +18,15 @@ namespace SalvageRun.Orbit.Sim
                 case "d_spd": return ReadoutText("드론 수거 속도", "Drone collection speed");
                 case "d_reach": return ReadoutText("드론 수거 범위", "Drone collection range");
                 case "e_val": return ReadoutText("고철 가치", "Scrap value");
-                case "auto_speed": return ReadoutText("추적 가속", "Faster aim");
-                case "auto_scan": return ReadoutText("고속 탐색", "Quick scan");
-                case "auto_cluster": return ReadoutText("밀집 분석", "Cluster scan");
-                case "auto_value": return ReadoutText("가치 분석", "Value scan");
-                case "auto_boss": return ReadoutText("보스 추적", "Boss tracking");
-                case "auto_volley": return ReadoutText("자동 전탄", "Auto salvo");
-                case "auto_fuel": return ReadoutText("연료 관리", "Fuel priority");
-                case "auto_hazard": return ReadoutText("금고 탐색", "Vault finder");
-                case "auto_pilot": return "Auto";
+                case "auto_speed": return "[Auto] " + ReadoutText("추적 가속", "Faster aim");
+                case "auto_scan": return "[Auto] " + ReadoutText("고속 탐색", "Quick scan");
+                case "auto_cluster": return "[Auto] " + ReadoutText("밀집 분석", "Cluster scan");
+                case "auto_value": return "[Auto] " + ReadoutText("가치 분석", "Value scan");
+                case "auto_boss": return "[Auto] " + ReadoutText("보스 추적", "Boss tracking");
+                case "auto_volley": return "[Auto] " + ReadoutText("자동 전탄", "Auto salvo");
+                case "auto_fuel": return "[Auto] " + ReadoutText("연료 관리", "Fuel priority");
+                case "auto_hazard": return "[Auto] " + ReadoutText("위험 탐색", "Threat scan");
+                case "auto_pilot": return ReadoutText("[Auto] 자동 조준", "[Auto] Autopilot");
                 case "fm_a": return ReadoutText("미사일 탄수", "Missile count");
                 case "v_volley": return ReadoutText("전탄 발사", "Full salvo");
                 case "d_grade": return ReadoutText("드론 해체 장비", "Drone dismantling gear");
@@ -48,7 +52,11 @@ namespace SalvageRun.Orbit.Sim
                 case "fm_b": return ReadoutText("미사일 피해가 단계마다 15% 증가합니다. 관문에는 단계마다 30%의 추가 피해 보너스도 적용됩니다.", "Each stage adds 15% missile damage and a separate 30% gate-damage bonus.");
                 case "fm_c": return ReadoutText("미사일이 맞은 자리가 0.25초 뒤 한 번 더 폭발합니다. 강화하면 추가 폭발의 범위와 피해가 늘어납니다.", "Missile impacts explode again after 0.25 seconds. Upgrades increase the extra blast's radius and damage.");
                 case "fm_x": return ReadoutText("주포로 각성 게이지를 채우면 강화 미사일을 세 차례 자동 발사합니다.", "Fill the awakening gauge with primary attacks to automatically fire three empowered missile volleys.");
-                case "n_seed": return ReadoutText("출동 12초 뒤 별이 나타납니다. 주변에서 부서진 잔해를 먹으며 커지고, 6초 뒤 폭발합니다.", "A star appears 12 seconds into the run. It grows by absorbing nearby destroyed debris, then explodes after 6 seconds.");
+                case "b_binary": return ReadoutText("두 블랙홀이 잔해를 끌어당기며 서로를 돕니다. 3초 뒤 처음 조준한 곳에서 합쳐져 더 넓고 강하게 폭발합니다.", "Two black holes orbit each other and draw in debris. After 3s, they merge at your original aim point in a larger, stronger blast.");
+                case "b_white": return ReadoutText("폭발할 때 삼킨 잔해를 사방으로 쏩니다. 날아가는 잔해는 다른 잔해와 보스를 관통합니다.", "The blast fires captured debris in all directions. The fragments pierce other debris and bosses.");
+                case "n_hyper": return ReadoutText($"잔해 {HyperFirst}개를 흡수하면 다음 폭발로 일반 잔해를 전부 파괴합니다. {HyperSecond}개를 더 모으면 첫 폭발 {HyperCooldown}초 뒤부터 한 번 더 터집니다. 보스 피해는 최대 체력의 5%까지입니다.", $"After your stars absorb {HyperFirst} pieces, the next explosion clears all ordinary debris. Absorb {HyperSecond} more for a second blast at least {HyperCooldown}s later. Boss damage is capped at 5% of max HP.");
+                case "n_sun": return ReadoutText($"첫 별이 태양으로 자라며 홍염을 뿜습니다. 태양에 맞은 일반 잔해는 고철 가치가 {SolarScrap}배가 됩니다. 다른 별은 계속 폭발합니다.", $"The first star grows into a sun and shoots flares. Ordinary debris hit by its heat or flares is worth {SolarScrap}× scrap. The other star still explodes.");
+                case "n_seed": return ReadoutText("조준점 근처에 별이 나타납니다. 주변에서 부서진 잔해를 먹으며 커지고, 6초 뒤 폭발합니다.", "A star appears near the reticle. It grows by absorbing nearby destroyed debris, then explodes after 6 seconds.");
                 case "n_rate": return ReadoutText("첫 별이 나온 뒤, 다음 별이 나타날 때까지의 시간을 줄입니다.", "After the first star, shorten the wait for each following star.");
                 case "n_feed": return ReadoutText("별이 더 먼 곳에서 부서진 잔해도 흡수합니다. 많이 흡수할수록 폭발이 커지고 강해집니다.", "Stars absorb destroyed debris from farther away. More absorbed debris makes the blast larger and stronger.");
                 case "n_blast": return ReadoutText("별이 터질 때의 폭발 범위와 피해가 함께 늘어납니다.", "Increase the radius and damage of star explosions.");
@@ -111,7 +119,7 @@ namespace SalvageRun.Orbit.Sim
                 case "auto_boss": return ReadoutText("보스 본체를 먼저 노립니다. 보스가 쏜 미사일과 복제체는 직접 조준하세요.", "Aim at the boss itself. Aim at missiles and clones manually.");
                 case "auto_volley": return ReadoutText("전탄 발사가 충전되면 바로 씁니다. 전탄 발사와 보조 무기 2개가 필요합니다.", "Fire a full salvo as soon as it charges. Requires Full Salvo and two support weapons.");
                 case "auto_fuel": return ReadoutText("연료가 30% 이하면 연료통을 먼저 노립니다.", "Prioritize fuel tanks at 30% fuel or less.");
-                case "auto_hazard": return ReadoutText("일반 출동 중 AUTO가 황금 금고와 금고를 먼저 노립니다. 연료가 부족하면 연료를 우선합니다.", "AUTO prioritizes gold caches and vaults on regular sorties. Low fuel takes priority.");
+                case "auto_hazard": return ReadoutText("일반 출동에서 위험 잔해와 금고를 먼저 쏩니다. 연료가 부족하면 연료가 최우선입니다.", "Prioritizes unstable debris and vaults outside boss fights. Low fuel comes first.");
                 case "auto_pilot": return ReadoutText("가까운 잔해를 자동으로 조준하고 공격합니다. 마우스를 누르면 직접 조작합니다. A 키로 켜고 끕니다.", "Target nearby debris automatically. Hold the mouse to take control. Press A to toggle.");
                 case "d_grade": return ReadoutText("1단계는 장갑 잔해도 공격하고, 2단계는 대형 잔해까지 해체합니다. 한 번에 못 부수면 여러 번 공격합니다. 관문은 공격하지 않습니다.", "Stage 1 attacks armored and tough small debris. Stage 2 also attacks large wrecks. Drones hit repeatedly when needed, but never attack gates.");
                 case "d_fix": return ReadoutText("급유 장비를 달아 최대 연료를 단계마다 5% 늘립니다. 출동 중 별도 조작은 필요 없습니다.", "Fit refueling equipment for 5% more fuel capacity per stage. No extra input is needed.");

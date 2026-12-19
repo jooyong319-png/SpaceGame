@@ -26,7 +26,8 @@ namespace SalvageRun.Orbit
 
         void DrawBlackHole(SweepRun run)
         {
-            bool holding = run.holding && !run.over;
+            bool evolved = DrawGravityEvolution(run);
+            bool holding = run.holding && !run.over && !evolved;
             var sheet = VBhLoop;
             LoadAnims();
             if (sheet != null && bhView == null)
@@ -123,8 +124,21 @@ namespace SalvageRun.Orbit
             else
             {   // 풀린 관문 맞음 — 관문 위 아무 곳 · 0.1초 간격
                 if (Time.time - gateHitT < 0.1f) return; gateHitT = Time.time;
-                var off = (Vector3)(Random.insideUnitCircle * GateVisHalf * 0.5f);
-                PlayVfx(VGateHit, at + off, 64f * SP * 1.4f, 117, Random.Range(0, 4) * 90f, 1);
+                bool stun=sim.BossStunned;
+                Vector3 delta=PxToWorld(sim.R.ax,sim.R.ay)-at;
+                Vector3 impact=at+Vector3.ClampMagnitude(delta,GateVisHalf*.72f);
+                PlayVfx(VGateHit,impact,64f*SP*(stun?1.65f:1.28f),172,Random.Range(0,4)*90f,1);
+                OrbitSfx.PlayPitch(stun?"break":"clank",stun?.52f:.35f,stun?.84f:1.07f);
+                if(!GentleHazards)
+                {
+                    if(stun)shake=Mathf.Max(shake,.08f);
+                    for(int j=0;j<(stun?7:4);j++)
+                    {
+                        float a=Time.time*3+j*2.4f;
+                        Vector3 ray=new Vector3(Mathf.Cos(a),Mathf.Sin(a))*EffectPixel;
+                        DelayedStroke(impact+ray*5,impact+ray*(stun?19:12),stun?Amber:Color.white,.11f,.015f*(j%3),1);
+                    }
+                }
                 TestV3At = Time.time;
             }
         }

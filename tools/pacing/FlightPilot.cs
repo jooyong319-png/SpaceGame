@@ -56,10 +56,10 @@ static partial class Program
     }
 
     // Resolve the same visible objects the player can shoot. Do not force a pattern result.
-    internal static (double x, double y) AimAtBoss(SweepSim sim, Junk gate)
+    internal static (double x, double y) AimAtBoss(SweepSim sim, Junk gate, double delay = .45)
     {
         var b = sim.Boss;
-        if (b.phase == 2 && b.t >= .45)
+        if (b.phase == 2 && b.t >= delay)
         {
             if (sim.IsOuterSignature)
             {
@@ -83,7 +83,7 @@ static partial class Program
         return (gate.x, gate.y);
     }
 
-    static void Fly(SweepSim sim, Random rng, bool ignoreSignatures)
+    static void Fly(SweepSim sim, Random rng, bool ignoreSignatures, BossPilot pilot = null, double dt = Dt)
     {
         var run = sim.R;
         var auto = new SweepAutoAim();
@@ -97,18 +97,20 @@ static partial class Program
             sim.SetAutoInput(sim.AutoUnlocked, gate != null);
             bool fire;
             if (!manual)
-                fire = auto.Tick(sim, Dt, ref x, ref y);
+                fire = auto.Tick(sim, dt, ref x, ref y);
             else
             {
-                if (gate != null)
+                if (gate != null && pilot != null)
+                    (tx, ty) = pilot.Aim(sim, gate, tick);
+                else if (gate != null)
                     (tx, ty) = ignoreSignatures && sim.SignatureActive ? (gate.x, gate.y) : AimAtBoss(sim, gate);
-                else if ((retarget -= Dt) <= 0)
+                else if ((retarget -= dt) <= 0)
                 {
                     Densest(sim, rng, ref tx, ref ty);
                     retarget = .5;
                 }
                 double dx = tx - x, dy = ty - y;
-                double step = 600 * (sim.ViewHalf * 100 / 540) * Dt;
+                double step = (gate != null && pilot != null ? pilot.Speed : 600) * (sim.ViewHalf * 100 / 540) * dt;
                 double k = Math.Min(1, step / Math.Max(.001, Math.Sqrt(dx * dx + dy * dy)));
                 x += dx * k;
                 y += dy * k;
@@ -118,7 +120,8 @@ static partial class Program
             sim.BossPointer(x, y, manual && fire, manual && fire && !sim.MouseHeld);
             sim.MouseHeld = manual && fire;
             sim.FireHeld = fire;
-            sim.Tick(Dt, x, y, fire, false);
+            sim.Tick(dt, x, y, fire, false);
+            if (gate != null && pilot != null) pilot.ActiveSeconds += dt;
             sim.Events.Clear();
         }
     }

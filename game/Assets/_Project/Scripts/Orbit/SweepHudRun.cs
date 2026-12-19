@@ -145,7 +145,47 @@ namespace SalvageRun.Orbit
                 GUI.color = new Color(1f, 0.72f - (i % 3) * 0.08f, 0.45f, (0.25f + (i % 4) * 0.1f) * a); GUI.DrawTexture(new Rect(x, y, len, i % 5 == 0 ? 3 : 2), white);
             }
             GUI.color = Color.white;
-            if (ph > 14 && ph < 19.5f) Lbl(new Rect(0, 40, vw, 26), Loc.T("<size=18><color=#ffb080><b>모래 폭풍</b></color></size>  <size=13><color=#ffd0b0>값 ×1.5 · 잔해가 몰려옴</color></size>"), center);
+        }
+
+        void FlightWarning()
+        {
+            var r=sim.R;
+            if(r.over||r.clean||launchT>0)return;
+            float ph=(float)(r.t%22);
+            bool active=r.WarningActive, showResult=r.t-r.weatherEnd<1.35;
+            float y=sim.GateJunk==null?58:110;
+            bool NearBanner(Junk q)
+            {
+                if(q==null||q.dead)return false;
+                var pt=game.WorldToScreen(game.PxToWorld(q.x,q.y));
+                return Mathf.Abs(pt.x/scale-vw*.5f)<198 && (Screen.height-pt.y)/scale-oy<130;
+            }
+            // A warning should never conceal its own target at the top of the orbit.
+            if(active && (NearBanner(r.unstable)||NearBanner(r.linkedThreat)))y=136;
+            if(active||showResult)
+            {
+                bool ok=!active&&r.weatherStopped;
+                var panel=new Rect(Mathf.Round(vw*.5f-166),y,332,30);
+                var ink=ok?CloneTeal:active?TrinketGold:ReportAlert;
+                CastBox(panel,new Color(.02f,.032f,.052f,.93f));
+                CastBox(new Rect(panel.x,y,3,30),ink);
+                string prompt=active ? (r.linkedThreat==null?UiText("표시된 잔해 파괴","Destroy target"):
+                    r.eitherTarget?UiText("한쪽만 파괴","Break either"):UiText("양쪽 모두 파괴","Break both"))
+                    :ok?UiText("저지 성공","Stopped"):UiText("피격","Hit");
+                string time=active?Mathf.Max(0,(float)(r.deadline-r.t)).ToString("0.0")+"s":
+                    UiText("연료 ","Fuel ")+r.weatherFuel.ToString("+0.0;-0.0;0");
+                ReportText(new Rect(panel.x+6,y+3,95,24),sim.WeatherName,13,ColorUtility.ToHtmlStringRGB(ink),center);
+                ReportText(new Rect(panel.x+102,y+3,142,24),prompt,13,"f2f7fc",center);
+                ReportText(new Rect(panel.x+243,y+3,82,24),time,13,ColorUtility.ToHtmlStringRGB(ink),center);
+                y+=34;
+            }
+            if(SweepSim.Orbits[sim.S.orbit].storm && ph>14 && ph<19.5f && r.launchGate==null)
+            {
+                var sand=new Rect(vw*.5f-144,y,288,28);
+                CastBox(sand,new Color(.12f,.044f,.017f,.94f));
+                CastBox(new Rect(sand.x,sand.y,3,28),TrinketGold);
+                ReportText(sand,UiText("모래 폭풍    잔해 증가 · 가치 ×1.5","DUST STORM    More debris · value ×1.5"),13,"ffd0b0",center);
+            }
         }
 
         // 🚀 출발 1.3초 — 조종실 선체가 커지며 밖으로 날아가고, 별 줄기가 쏟아지고, 행성 이름이 뜬다 (사장님 「출발 후가 2% 빠진 느낌」)
@@ -184,7 +224,7 @@ namespace SalvageRun.Orbit
                     GUI.DrawTexture(new Rect(vw / 2 - 360 + i * 45, 146 + dy, 46, 86), white);
                 }
                 GUI.color = new Color(1, 1, 1, ta);
-                Lbl(new Rect(0, 150 + dy, vw, 50), "<color=#ffdf95>" + (sim.R.clean ? Loc.T("청산 출동") : o.name + Loc.T(" 궤도")) + "</color>", title);
+                Lbl(new Rect(0, 150 + dy, vw, 50), "<color=#ffdf95>" + (sim.R.clean ? Loc.T("청산 출동") : sim.M.endless ? o.name : o.name + Loc.T(" 궤도")) + "</color>", title);
                 var c = sim.CurContract;
                 title.fontSize = 16;
                 Lbl(new Rect(0, 200 + dy, vw, 26), GateCount() + Loc.T(" · 연료 ") + Mathf.RoundToInt((float)sim.R.max) + (c != null && !sim.R.clean ? Loc.T(" · 의뢰: ") + c.Value.text : ""), title);
@@ -248,7 +288,22 @@ namespace SalvageRun.Orbit
                 float left=viewport.xMin/scale+5,right=viewport.xMax/scale-5;
                 float x=Mathf.Clamp(sp.x/scale-w*.5f,left,right-w);
                 float y=(Screen.height-sp.y)/scale-oy-height*.5f;
-                Lbl(new Rect(x,y,w,height),p.text,pop);
+                if(p.baseText==Loc.T("치명타!") || p.baseText=="×5")
+                {
+                    bool heavy=p.baseText=="×5";
+                    var matrix=GUI.matrix;
+                    pop.fontSize=(heavy?22:17)+Mathf.RoundToInt((reduceMotion?0:5)*Mathf.Clamp01(1-p.age*5));
+                    var box=new Rect(x,Mathf.Max(53,y-5),w,height+10);
+                    GUIUtility.RotateAroundPivot(-6,box.center);
+                    pop.normal.textColor=new Color(.14f,.035f,.055f,c.a);
+                    Lbl(new Rect(box.x+1,box.y+3,w,box.height),p.text,pop);
+                    pop.normal.textColor=new Color(1,.36f,.09f,c.a);
+                    Lbl(new Rect(box.x,box.y+1.5f,w,box.height),p.text,pop);
+                    pop.normal.textColor=new Color(1,heavy?.85f:.94f,.55f,c.a);
+                    Lbl(box,p.text,pop);
+                    GUI.matrix=matrix;
+                }
+                else Lbl(new Rect(x,y,w,height),p.text,pop);
             }
         }
 
@@ -257,25 +312,40 @@ namespace SalvageRun.Orbit
         void RunStatusHeader()
         {
             var r = sim.R;
-            // Soft backing keeps the playfield visible between instruments.
-            CastBox(new Rect(0,0,vw,55),new Color(.015f,.035f,.058f,.43f));
-            var cashPanel=new Rect(9,6,201,44);
+            EnsureDeckGlyphs();
             var gold=new Color(1,.75f,.31f);
-            FlightPanel(cashPanel,gold);
-            ResourceGlyph(19,18,false,gold);
-            Lbl(new Rect(47,8,152,16),"<size=11><color=#b2c8d3>"+UiText("보유 금액","BALANCE")+"</color></size>",label);
+            var cashPanel=new Rect(9,6,201,44);
+            bool combat=sim.GateJunk!=null||game.LateGateDie;
+            Color rail=combat?ReportAlert:MetalEdge;
+            CastBox(new Rect(0,0,vw,3),Steel);
+            CastBox(new Rect(0,3,vw,1),DeckInk);
+            if(combat)
+            {
+                float heat=reduceMotion||flashLv>0?.82f:.76f+.2f*Mathf.Sin((float)r.t*5);
+                CastBox(new Rect(0,0,vw,2),new Color(rail.r,rail.g,rail.b,heat));
+            }
+            Instrument(cashPanel,gold);
+            DeckIcon(deckMoney,31,28,2,gold);
+            ReportText(new Rect(51,10,76,15),UiText("보유 자금","BALANCE"),11,"b8cfdf");
             if(sim.RecordBonus>0)
-                Lbl(new Rect(46,8,154,16),Fit(UiText("기록 +","Bonus +")+Mathf.RoundToInt((float)sim.RecordBonus*100)+"%",11,88,cost,9),cost);
-            Lbl(new Rect(43,23,157,24),Fit(KNum.Fmt(shown),19,155,cost,14),cost);
+                ReportText(new Rect(116,10,84,15),UiText("기록 +","Bonus +")+Mathf.RoundToInt((float)sim.RecordBonus*100)+"%",11,"efbc6a",cost);
+            ReportText(new Rect(50,23,150,22),KNum.Fmt(shown),17,"ffca62",cost);
             CreditScreen=new Vector2(130*scale,Screen.height-(30+oy)*scale);
             if (sim.GateJunk == null && !game.LateGateDie)
             {
-                float midW=vw-810;
                 string stage = r.launchGate != null && r.launchGate.dead ? UiText("보스 격파","BOSS DOWN") : r.clean ? GateCount() + " " + Mathf.Min(100, Mathf.FloorToInt(100f * r.cleanKills / Mathf.Max(1, r.cleanGoal))) + "%"
                     : GateCount();
-                Lbl(new Rect(405, 4, midW, 22), Fit(SweepSim.Orbits[sim.S.orbit].name, 16, midW, center, 12), center);
-                string col = sim.GateUp && sim.S.gateRuns <= 1 ? "#ff9b8f" : "#ffdf95";
-                Lbl(new Rect(405, 27, midW, 23), "<color=" + col + ">" + Fit(stage, 16, midW, center, 12) + "</color>", center);
+                float cx=Mathf.Round(Mathf.Min(vw*.5f,(sim.AutoUnlocked?FlightAutoRect.x:vw-291)-110));
+                var nav=new Rect(cx-105,4,210,45);
+                KeyPlate(nav,new Color(.02f,.045f,.076f,.91f));
+                CastBox(new Rect(nav.x+5,4,200,2),MetalEdge);
+                ReportText(new Rect(cx-88,7,176,16),SweepSim.Orbits[sim.S.orbit].name,12,"aacde1",center);
+                ReportText(new Rect(cx-82,23,164,23),stage,16,sim.GateUp && sim.S.gateRuns<=1?"ff9b8f":"ffdf95",center);
+                for(int i=-1;i<=1;i+=2)
+                {
+                    Lamp(cx+i*92,26,DeckBlue);
+                    CastBox(new Rect(cx+i*93-7,47,14,2),MetalEdge);
+                }
             }
             float fuelX = vw - 253, fuelW = 171;
             float fraction = Mathf.Clamp01((float)(r.fuel / System.Math.Max(.01, r.max)));
@@ -286,14 +356,30 @@ namespace SalvageRun.Orbit
             bool showDamage = lossAmount > 0 && damageAge >= 0 && damageAge < 1.1f;
             bool alarm=low || showDamage && damageAge<.24f;
             Color fuelTint=alarm?new Color(1,.34f,.28f):new Color(.42f,.84f,1);
-            FlightPanel(new Rect(vw-291,6,219,44),fuelTint);
-            ResourceGlyph(vw-281,18,true,fuelTint);
-            Lbl(new Rect(fuelX, 7, fuelW, 22), low && !showDamage ? UiText("<color=#ff9b8f>연료 부족</color>", "<color=#ff9b8f>Low fuel</color>") : Loc.T("연료"), label);
-            Lbl(new Rect(fuelX, 7, fuelW, 22), Mathf.CeilToInt(fraction * 100) + "%", cost);
-            CastBox(new Rect(fuelX,32,fuelW,10),new Color(.13f,.19f,.25f));
-            CastBox(new Rect(fuelX,32,fuelW*fraction,10),fuelTint);
-            CastBox(new Rect(fuelX,32,fuelW*fraction,2),new Color(1,1,1,.27f));
-            for(int i=1;i<10;i++)CastBox(new Rect(fuelX+Mathf.Round(fuelW*i/10),32,2,10),new Color(.025f,.06f,.10f,.78f));
+            var fuelPanel=new Rect(vw-291,6,219,44);
+            Instrument(fuelPanel,fuelTint);
+            float blink=low&&!reduceMotion&&flashLv==0?.65f+.35f*Mathf.Sin((float)r.t*8):1;
+            FuelGlyph(vw-282,17,Color.Lerp(Steel,fuelTint,blink));
+            ReportText(new Rect(fuelX,11,low&&!showDamage?116:39,18),
+                low&&!showDamage?UiText("연료 부족","LOW FUEL"):Loc.T("연료"),12,alarm?"ff9487":"c2dce9");
+            ReportText(new Rect(fuelX+116,11,55,18),Mathf.CeilToInt(fraction*100)+"%",14,alarm?"ff9487":"88e3ff",cost);
+            CastBox(new Rect(fuelX-2,30,fuelW+4,14),DeckInk);
+            for(int i=0;i<19;i++)
+            {
+                float x=fuelX+i*9;
+                float extent=7*Mathf.Clamp01(fraction*19-i);
+                CastBox(new Rect(x,32,7,10),Steel);
+                if(extent>0)
+                {
+                    CastBox(new Rect(x,32,extent,10),fuelTint);
+                    CastBox(new Rect(x,32,extent,2),Color.Lerp(fuelTint,Color.white,.46f));
+                    CastBox(new Rect(x,40,extent,2),Color.Lerp(fuelTint,DeckInk,.38f));
+                }
+            }
+                    float filled = fraction*19;
+            float glowWidth = Mathf.Floor(filled)*9 + (filled-Mathf.Floor(filled))*7;
+            Illuminate(Lens.Gauge,new Rect(fuelX,32,glowWidth,10),
+                fuelTint,1,new Vector4(1,alarm?blink:0,0,0));
             if (showDamage)
             {
                 float lost = Mathf.Clamp01((float)(lossAmount / System.Math.Max(.01, r.max)));
@@ -313,12 +399,13 @@ namespace SalvageRun.Orbit
                     case BossPatternKind.RiftTear: cause=UiText("균열","Rift");break;
                 }
                 string loss = cause+" −"+(lost * 100).ToString("0.#") + "%";
-                Lbl(new Rect(fuelX + 40, 7, fuelW - 84, 22), "<size=12><color=#ff9b8f>" + loss + "</color></size>", label);
+                ReportText(new Rect(fuelX+40,10,76,18),loss,12,"ff9b8f",center);
                 GUI.color = Color.white;
             }
             if (!sim.GateUp && launchT <= 0)
             {
-                if (bannerT>0 && banner!=null)
+                if (bannerT>0 && banner!=null && !r.WarningActive && r.t-r.weatherEnd>=1.35 &&
+                    !(SweepSim.Orbits[sim.S.orbit].storm && r.t%22>14 && r.t%22<19.5))
                     FlightLine(banner,bannerKind==-1 ? SweepGame.Amber2 : new Color(1,.77f,.63f),61);
                 else if (r.t < 3.6) FlightLine(RunGoal(),new Color(.77f,.85f,.9f),61);
             }
@@ -328,17 +415,16 @@ namespace SalvageRun.Orbit
         {
             var cg=new Rect(218,6,124,44);
             bool paid=game.ChainPaymentAlpha>0;
-            float intensity=Mathf.Max(alpha,game.ChainPaymentAlpha);
-            GUI.color=new Color(.05f,.06f,.09f,.85f*intensity);
-            GUI.DrawTexture(cg,white);
-            Frame(cg,new Color(1,.76f,.35f,(paid?.74f:.25f+.5f*Mathf.Clamp01(chainPopT))*intensity),1);
+            float intensity=Mathf.Max(.6f,Mathf.Max(alpha,game.ChainPaymentAlpha));
+            Instrument(cg,Color.Lerp(MetalEdge,TrinketGold,paid?1:Mathf.Clamp01(chainPopT)));
             GUI.color=new Color(1,1,1,intensity);
-            Lbl(new Rect(cg.x+8,cg.y+4,53,18),"<size=11><color=#cad7e5>"+UiText("연쇄","Chain")+"</color></size>",label);
-            string value=Fit(count.ToString(),17+tier,66,cost,12);
-            Lbl(new Rect(cg.x+46,cg.y+1,70,26),"<b><color=#ffdf95>"+value+"</color></b>",cost);
+            Lbl(new Rect(cg.x+8,cg.y+4,53,18),"<size=14><color=#78f2ff>"+UiText("연쇄","Chain")+"</color></size>",label);
+            string value=Fit("×"+count,18+Mathf.Min(2,tier)+(!reduceMotion&&chainPopT>.35f?1:0),70,cost,12);
+            Lbl(new Rect(cg.x+46,cg.y,70,28),"<b><color=#ffdf95>"+value+"</color></b>",cost);
             string detail=paid ? game.ChainPayment : UiText("최고 ","Best ")+Mathf.Max(sim.R.chainBest,sim.M.bestChain);
             string tint=paid?"#ffdc69":"#cad7e5";
-            Lbl(new Rect(cg.x+8,cg.y+23,108,17),"<color="+tint+">"+Fit(detail,paid?13:10,106,cost)+"</color>",cost);
+            Lbl(new Rect(cg.x+8,cg.y+23,108,17),"<color="+tint+">"+Fit(detail,paid?13:11,106,cost)+"</color>",cost);
+            CastBox(new Rect(cg.x+4,cg.yMax-4,Mathf.Round(116*Mathf.Clamp01(paid?intensity:alpha)),2),paid?TrinketGold:CloneTeal);
             GUI.color=Color.white;
         }
 
@@ -352,12 +438,12 @@ namespace SalvageRun.Orbit
             }
             var S = sim.S; var R = sim.R;
             RunStatusHeader();
-            if (!R.over && R.chain >= 10 && R.chainT > 0)
+            if (!R.over && R.chain >= 3 && R.chainT > 0)
             {
                 int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
                 // 200 넘으면 큰 글자는 200 · 500 · 1000 · 2000 · 5000 … 넘을 때만 1.5초 — 그 사이엔 위쪽 작은 계수기 (09-24: 콤보가 판 내내 가운데를 덮었다)
                 int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
-                if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; if(sim.GateJunk==null)Big(Loc.T("연쇄 ") + R.chain + "!", 1.1f, 38, new Color(1f, 0.87f, 0.58f)); }   // 가운데는 고비를 넘을 때만 — 평소엔 오른쪽 위 계기 (09-26 정돈 1)
+                if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; }
                 if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); }
                 chainPopT -= UiDt;
                 DrawChainMeter(R.chain,tier,Mathf.Min(1,(float)R.chainT*3));
@@ -396,15 +482,10 @@ namespace SalvageRun.Orbit
                 TallyScreen = new Vector2(tr.center.x * scale, Screen.height - (tr.center.y + oy) * scale);
                 float pu = game.tallyPulse;
                 Lcd(tr, pu);
-                Lbl(new Rect(tr.x + 8, tr.y, tr.width, 18), Loc.T("<size=10><color=#5fa37d>이번 판</color></size>"), label);
-                Lbl(new Rect(tr.x, tr.y + 14, tr.width - 8, 24), "<size=" + (15 + Mathf.RoundToInt(pu * 3)) + "><b><color=#ffc35a>" + (game.runTally > 0 ? "+" + KNum.Fmt(game.runTally) : "—") + "</color></b></size>", cost);
-            }
-            if (R.holding)
-            {
-                float k = Mathf.Clamp01((float)R.packed.Count / Mathf.Max(1, sim.Cap));
-                GUI.DrawTexture(new Rect(vw - 197, 64, 182, 8), texBar);
-                GUI.color = k > 0.8f ? SweepGame.Red : SweepGame.Violet; GUI.DrawTexture(new Rect(vw - 197, 64, 182 * k, 8), white); GUI.color = Color.white;
-                Lbl(new Rect(vw - 231, 74, 217, 18), Loc.T("압축 ") + R.packed.Count + Loc.T(" / 붕괴 ") + sim.Cap, cost);
+                ReportText(new Rect(tr.x+8,tr.y+3,120,15),UiText("이번 출동 수익","THIS RUN"),11,"96d9bf");
+                Lamp(tr.xMax-12,tr.y+10,ReportMint,.52f+.48f*pu);
+                ReportText(new Rect(tr.x+7,tr.y+15,tr.width-15,21),game.runTally>0?"+"+KNum.Fmt(game.runTally):"—",
+                    15+Mathf.RoundToInt(pu*2),"73f6c4",cost);
             }
             AutoSwitch();
             var c = sim.CurContract;
@@ -432,26 +513,10 @@ namespace SalvageRun.Orbit
 
         // 🎯 AUTO — 연료 옆 단추 · 키보드 A. 켜지면 화면 가운데에 「AUTO...」 (사장님 09-23)
         public bool overAuto;
-        void FlightPanel(Rect r,Color tint)
+        void FuelGlyph(float x,float y,Color tint)
         {
-            CastBox(r,new Color(.025f,.058f,.092f,.75f));
-            Frame(r,new Color(tint.r,tint.g,tint.b,.34f),1);
-            CastBox(new Rect(r.x,r.y+7,2,r.height-14),tint);
-        }
-
-        void ResourceGlyph(float x,float y,bool fuel,Color tint)
-        {
-            // 10 x 10 panel pictograms, aligned with the cockpit's two-pixel strokes.
             void P(int i,int j,int w,int h) => CastBox(new Rect(x+i*2,y+j*2,w*2,h*2),tint);
-            if(fuel)
-            {
-                P(3,0,4,1);P(2,1,1,8);P(7,1,1,8);P(3,9,4,1);P(3,3,4,1);P(4,6,2,2);
-            }
-            else
-            {
-                P(2,1,6,1);P(1,2,1,6);P(8,2,1,6);P(2,8,6,1);
-                P(3,3,4,1);P(3,4,1,2);P(3,6,4,1);
-            }
+            P(3,0,4,1);P(2,1,1,8);P(7,1,1,8);P(3,9,4,1);P(3,3,4,1);P(4,6,2,2);
         }
 
         Rect FlightAutoRect => new Rect(vw-401,7,101,42);
@@ -469,15 +534,21 @@ namespace SalvageRun.Orbit
             if(Event.current.type!=EventType.Repaint)return;
             bool on=game.autoMode,manual=on&&sim.MouseHeld;
             Color tint=on?new Color(.29f,.94f,.83f):new Color(.57f,.68f,.77f);
-            FlightPanel(r,tint);
-            if(overAuto)Frame(r,tint,2);
-            Lbl(new Rect(r.x+9,r.y+3,55,18),on?"<size=13><b><color=#7bffe5>AUTO</color></b></size>":"<size=13>AUTO</size>",label);
-            Lbl(new Rect(r.x+9,r.y+21,80,17),"<size=11>"+(manual?UiText("직접 조작","MANUAL"):on?"ON":"OFF")+"</size>",label);
-            var toggle=new Rect(r.xMax-38,r.y+7,29,12);
-            CastBox(toggle,new Color(tint.r,tint.g,tint.b,on?.42f:.18f));
-            CastBox(new Rect(toggle.x+(on?17:2),toggle.y+2,10,8),tint);
-            Lbl(new Rect(r.xMax-35,r.y+21,27,17),"<size=10><color=#8faec2>[A]</color></size>",cost);
-            if(!on||manual||launchT>0||settingsOpen||sim.R.fuel<=0)return;
+            Instrument(r,overAuto?Color.white:tint);
+            var toggle=new Rect(r.xMax-40,r.y+10,31,17);
+            KeyPlate(toggle,Color.Lerp(DeckDisplay,tint,on?.36f:.16f));
+            var knob=new Rect(toggle.x+(on?15:2),toggle.y+2,14,13);
+            CastBox(knob,tint);
+            CastBox(new Rect(knob.x,knob.y,14,2),Color.Lerp(tint,Color.white,.52f));
+            CastBox(new Rect(knob.x+6,knob.y+3,2,7),Steel);
+            ReportText(new Rect(r.x+10,r.y+7,46,17),"AUTO",13,on?"83ffe4":"b2c9dd");
+            ReportText(new Rect(r.x+10,r.y+21,58,16),manual?UiText("직접 조작","MANUAL"):on?"ON":"OFF",11,manual?"ffdc86":"bdd3e5");
+            ReportText(new Rect(r.xMax-34,r.y+25,22,12),"[A]",10,"94b1c7",cost);
+            if(!on||manual||launchT>0||settingsOpen||sim.R.fuel<=0)
+            {
+                if (!on || launchT>0) beaconVisible=false;
+                return;
+            }
 
             // During a manual counter, keep the centre clear for the vault, vortex or glyph.
             if(sim.SignatureActive)
@@ -494,20 +565,96 @@ namespace SalvageRun.Orbit
             }
 
             // No control surface in the playfield. A faint stencil stays on the centre glass.
-            float x=vw*.5f,y=RefH*.5f;
-            bool busy=sim.Boss.phase>0 || sim.R.holding;
-            float a=busy?.58f:.81f;
-            var stamp=new Rect(x-31,y-11,62,22);
-            CastBox(stamp,new Color(.012f,.05f,.07f,a*.8f));
-            for(int side=-1;side<=1;side+=2)
+            AutoBeacon();
+        }
+
+        SweepRun beaconRun;
+        float beaconAt, beaconClearAt;
+        bool beaconVisible;
+        Texture2D autoLetters;
+
+        // A single point-filtered wordmark. The one-pixel keyline replaces the old opaque box.
+        Texture2D AutoLetters()
+        {
+            if (autoLetters) return autoLetters;
+            const int width=54, height=18;
+            var pixels=new Color32[width*height];
+            string[] rows={
+                "01110 10001 11111 01110",
+                "11011 10001 00100 11011",
+                "10001 10001 00100 10001",
+                "11111 10001 00100 10001",
+                "10001 10001 00100 10001",
+                "10001 11011 00100 11011",
+                "10001 01110 00100 01110"
+            };
+            for(int pass=0;pass<2;pass++)
+                for(int j=0;j<7;j++)
+                    for(int i=0;i<rows[j].Length;i++)
+                    {
+                        if(rows[j][i]!='1')continue;
+                        int x=2+i*2+i/6, y=14-j*2;
+                        int edge=1-pass;
+                        Color32 color=pass==0?new Color32(3,21,29,248):
+                            j<3?new Color32(199,255,244,255):new Color32(99,248,217,255);
+                        for(int v=-edge;v<2+edge;v++)
+                            for(int u=-edge;u<2+edge;u++)pixels[(y+v)*width+x+u]=color;
+                    }
+            autoLetters=new Texture2D(width,height,TextureFormat.RGBA32,false) {
+                name="Auto pilot readout",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,
+                hideFlags=HideFlags.HideAndDontSave
+            };
+            autoLetters.SetPixels32(pixels);autoLetters.Apply(false,true);
+            return autoLetters;
+        }
+
+        void AutoBeacon()
+        {
+            float now=Time.unscaledTime;
+            if (!beaconVisible || beaconRun!=sim.R)
             {
-                var ink=new Color(tint.r,tint.g,tint.b,a);
-                CastBox(new Rect(x+side*30-1,y-7,2,14),ink);
-                for(int j=-1;j<=1;j+=2)CastBox(new Rect(x+side*28-3,y+j*7-1,6,2),ink);
+                beaconAt=now;
+                beaconClearAt=0;
+                beaconRun=sim.R;
+                beaconVisible=true;
             }
-            GUI.color=new Color(1,1,1,busy?.83f:1);
-            Lbl(stamp,"<size=14><color=#a9fff0><b>AUTO</b></color></size>",center);
-            GUI.color=Color.white;
+            // Avoid covering a manual objective or the crosshair. Don't chase the cursor.
+            bool occupied=sim.Boss.phase>0 || sim.BossHasProjectiles;
+            if (game.aimOn)
+            {
+                var pt=game.WorldToScreen(game.PxToWorld(game.aimPx.x,game.aimPx.y));
+                occupied |= Mathf.Abs(pt.x-Screen.width*.5f)<85*scale &&
+                            Mathf.Abs(pt.y-Screen.height*.5f)<48*scale;
+            }
+            if (occupied) beaconClearAt=now+.18f;
+            if (now<beaconClearAt) return;
+            float age=now-beaconAt;
+            bool still=reduceMotion || flashLv>0;
+            float intro=still?1:Mathf.SmoothStep(0,1,age/.27f);
+            float pulse=still?0:Mathf.Repeat(age*.73f,1);
+            float fade=still?1:Mathf.SmoothStep(0,1,(now-beaconClearAt)/.16f);
+            float opacity=fade*(still?.68f:Mathf.Lerp(.92f,.67f,Mathf.Clamp01(age-.55f)));
+            float x=Mathf.Round(vw*.5f),y=RefH*.5f;
+            var saved=GUI.color;
+            GUI.color=new Color(1,1,1,opacity);
+            GUI.DrawTexture(new Rect(x-45,y-17,90,30),AutoLetters());
+            for(int pass=0;pass<2;pass++)
+            for(int sign=-1;sign<=1;sign+=2)
+                for(int i=0;i<2;i++)
+                {
+                    float a=still?.78f-i*.22f:.54f+.44f*Mathf.Clamp01(1-Mathf.Abs(pulse-.21f-i*.24f)*3);
+                    float start=49+i*8+Mathf.Round((1-intro)*11);
+                    for(int j=-2;j<=2;j++)
+                    {
+                        float px=x+sign*(start+4-Mathf.Abs(j)*2);
+                        if(pass==0) CastBox(new Rect(px-2,y+j*2-2,5,4),new Color(.012f,.08f,.115f,.84f*opacity));
+                        else CastBox(new Rect(px-1,y+j*2-1,3,2),new Color(.28f,1,.84f,a*opacity));
+                    }
+                }
+            GUI.color=new Color(1,1,1,fade*.91f);
+            Lbl(new Rect(x-92,y+16,184,22),"<size=13><color=#00101b><b>"+UiText("[A] 자동 조준 해제","[A] Turn Auto off")+"</b></color></size>",center);
+            Lbl(new Rect(x-92,y+14,184,22),"<size=13><color=#cbfff6><b>"+UiText("[A] 자동 조준 해제","[A] Turn Auto off")+"</b></color></size>",center);
+            GUI.color=saved;
         }
 
         void Lcd(Rect r, float glow)                                            // 🟩 계기판 액정 — 어두운 초록 · 안쪽 그림자

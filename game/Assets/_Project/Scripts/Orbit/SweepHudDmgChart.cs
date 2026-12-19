@@ -16,7 +16,7 @@ namespace SalvageRun.Orbit
         };
         static readonly Color DmgEtc = new Color(0.29f, 0.33f, 0.43f);
         Texture2D donutTex; float donutK = -1; SweepRun donutRun;
-        readonly System.Collections.Generic.List<(string n, double v, Color c)> dmgItems = new System.Collections.Generic.List<(string, double, Color)>();
+        readonly System.Collections.Generic.List<(string n, double v, Color c,int kind)> dmgItems = new System.Collections.Generic.List<(string, double, Color,int)>();
 
         void DmgChart(Rect RT, SweepRun R, float tally)
         {
@@ -32,36 +32,70 @@ namespace SalvageRun.Orbit
                 if (v / tot < 0.01) { etc += v; continue; }
                 string nm = i == 0 ? SweepSim.Ships[Mathf.Clamp(sim.S.main, 0, SweepSim.Ships.Length - 1)].weapon : SweepSim.DmgCatName[i];
                 Color c = DmgCol[i];
-                dmgItems.Add((nm, v, c));
+                dmgItems.Add((nm, v, c,i));
             }
             dmgItems.Sort((a, b) => b.v.CompareTo(a.v));
-            if (etc > 0) dmgItems.Add((Loc.T("기타"), etc, DmgEtc));
+            if (etc > 0) dmgItems.Add((Loc.T("기타"), etc, DmgEtc,14));
 
             // 도넛 — 결과가 열리며 한 바퀴 차오른다
             var dr = new Rect(RT.x + 14, RT.y + 37, 86, 86);
             float k = Mathf.Clamp01(tally);
             if (Event.current.type == EventType.Repaint && (donutTex == null || Mathf.Abs(k - donutK) > 0.01f || k == 1 && donutK < 1)) { donutK = k; BuildDonut(tot, k); }
             if (donutTex != null) GUI.DrawTexture(dr, donutTex);
-            ReportText(new Rect(dr.center.x - 23, dr.center.y - 18, 46, 18), UiText("총 피해", "DMG"), 11,"b1cadd",center);
-            ReportText(new Rect(dr.center.x-24, dr.center.y-2, 48, 19),KNum.Short(tot*k),11,"ffdf95",center);
+            EnsureDeckGlyphs();
+            DeckIcon(deckBars,dr.center.x,dr.center.y,2,TrinketGold);
+            ReportText(new Rect(RT.x+168,RT.y+11,RT.width-186,22),
+                UiText("총 피해  ","Total  ")+KNum.Fmt(tot*k),14,"ffdf95",cost);
 
             // Separate name and amount columns even for long translated labels.
             int cols = dmgItems.Count > 4 ? 2 : 1;
             int rows = (dmgItems.Count + cols - 1) / cols;
             float left = dr.xMax + 17, width = (RT.xMax - 12 - left) / cols;
-            float rh = Mathf.Min(23, 100f / rows);
+            float rh = Mathf.Min(23, 96f / rows);
             for (int i = 0; i < dmgItems.Count; i++)
             {
                 var it = dmgItems[i];
                 float x = left + i / rows * width;
-                float y = RT.y + 83 - rows * rh / 2 + i % rows * rh;
+                float y = RT.y + 81 - rows * rh / 2 + i % rows * rh;
                 int font = rows > 5 ? 10 : cols == 2 ? 11 : 14;
-                float split = cols == 2 ? 111 : 164;
-                CastBox(new Rect(x,y+rh/2-4,8,8),it.c);
+                float split = cols == 2 ? 108 : 178;
+                DeckIcon(ReportSymbol(it.kind),x+6,y+rh/2,1,it.c);
+                if(cols==1){
+                    var track=new Rect(x+112,Mathf.Round(y+rh*.5f)-3,62,6);
+                    CastBox(track,Steel);
+                    track.width=Mathf.Max(1,track.width*(float)(it.v/dmgItems[0].v)*k);
+                    CastBox(track,it.c);
+                }
                 string pc = (it.v / tot * 100).ToString(it.v / tot < .1 ? "0.0" : "0") + "%";
-                ReportText(new Rect(x+13,y,split-14,rh+1),it.n,font,i == 0 ? "ffe09d" : "c1d3e3");
-                ReportText(new Rect(x+split,y,width-split-7,rh+1),cols == 2 ? pc : KNum.Short(it.v)+"  "+pc,font,"dbe9f7",cost);
+                ReportText(new Rect(x+17,y,cols==1?90:split-18,rh+1),it.n,font,i == 0 ? "ffe09d" : "c1d3e3");
+                ReportText(new Rect(x+split,y,width-split-7,rh+1),cols == 2 ? pc : KNum.Fmt(it.v)+"  "+pc,font,"dbe9f7",cost);
             }
+        }
+
+        static Texture2D[] reportSymbols;
+        static Texture2D ReportSymbol(int kind)
+        {
+            if(reportSymbols==null||!reportSymbols[0])
+            {
+                reportSymbols=new[]{
+                    HudGlyph("Main",11,0,0x700,0x507,0x500,0x57f,0x500,0x507,0x700,0),
+                    HudGlyph("Laser",11,1,6,28,56,112,224,448,768,1024),
+                    HudGlyph("Arc",11,16,48,96,192,508,24,48,96,64),
+                    HudGlyph("Vacuum",11,0x104,0x88,0x50,0x20,0x20,0x50,0x88,0x104),
+                    HudGlyph("Mine",11,0x20,0x124,0xf8,0x104,0x727,0x104,0xf8,0x124,0x20),
+                    HudGlyph("Ice",11,0x20,0x124,0xa8,0x70,0x3fe,0x70,0xa8,0x124,0x20),
+                    HudGlyph("Split",11,0x102,0x184,0x88,0x7f,0x20,0x20,0x20),
+                    HudGlyph("Rail",11,7,15,31,62,124,248,496,992,1984),
+                    HudGlyph("Strike",11,0x104,0x124,0x124,0x124,0x20,0x20,0x1fc,0x70),
+                    HudGlyph("Drone",11,0x606,0x606,0x1fc,0x104,0x1fc,0x50,0x88),
+                    HudGlyph("Burst",11,0x20,0x222,0x124,0xf8,0x7ff,0xf8,0x124,0x222,0x20),
+                    HudGlyph("Well",11,0xf8,0x104,0x272,0x28a,0x2aa,0x232,0x100,0xfc),
+                    HudGlyph("Orbit",11,0x78,0x85,0x10e,0x13c,0x1e4,0x784,0x278),
+                    HudGlyph("Star",11,0x20,0x20,0x70,0xf8,0x7ff,0xf8,0x70,0x20,0x20),
+                    HudGlyph("Other",11,0,0,0,0x666,0x666,0,0,0)
+                };
+            }
+            return reportSymbols[kind];
         }
 
         void BuildDonut(double tot, float k)

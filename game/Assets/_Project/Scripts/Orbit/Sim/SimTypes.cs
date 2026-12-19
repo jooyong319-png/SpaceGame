@@ -10,7 +10,9 @@ namespace SalvageRun.Orbit.Sim
     public class Junk
     {
         public int id, k, hp, max, sp = -1;                                   // sp = 종 (모습 · 등급) — SweepSim.Spc
-        public bool charged; // Temporarily attached to Neptune's electrical chain.
+        [NonSerialized] public bool solarHeated; // Paid once on destruction, even after repeated pulses.
+        public bool charged;
+        [NonSerialized] public double chargeLightUntil; // Temporarily attached to Neptune's electrical chain.
         public bool bossProjectile,bossClone,bossRelay; public double bossProjectileRadius,bossCloneRadius,bossRelayRadius;
         public bool BossConstruct => bossProjectile||bossClone||bossRelay;
         public Att att;
@@ -32,13 +34,17 @@ namespace SalvageRun.Orbit.Sim
     [Serializable]
     public class SweepState
     {
-        public const int CurrentVersion = 52;
+        public const int CurrentVersion = 56;
         public int version = CurrentVersion;
         public double[] skillPaid;
         public int skillLedgerVersion;
         public int gateRuns = SweepSim.GateRunsFirst, gateWait = SweepSim.GateWaitN, main = -1; public bool dead;
         // One-based boss ID. Keep the last opponent between checkpoints to avoid repeats.
         public int endlessBoss;
+        public int endlessLook; // Zero selects Möbius, otherwise one plus a campaign planet ID.
+        // Kept with the result so reopening the report never grants its reward twice.
+        public bool tapesSettled;
+        public int tapeReward;
         public double earnedAll; public int brokeAll, chainAll;                     // 📺 12-04 이번 번호 결산 (번 돈 · 치운 잔해 · 최고 연쇄)
         public int weapon, weapon2 = -1;                               // ⚔ 무기 · 보조 무기 · 🔑 열쇠
         public int[] parts = { -1, -1, -1, -1, -1 };                           // 🔩 부품 칸 다섯
@@ -64,6 +70,8 @@ namespace SalvageRun.Orbit.Sim
     public class SweepMeta
     {
         public double playSeconds, broken;
+        public long keepsakes, wornKeepsakes, freshKeepsakes;
+        public int earnedTapes, spentTapes; // Shop currency. "tapes" below counts archived broadcasts.
         public int clone = 1, bestZone, tapes, lastFail = -1, bestChain, bestPack, totalRuns, scoops;
         public int legend, depth, bestDepth; public bool endless;          // ★ 전설 경력(청산마다) · ∞ 무한 궤도 층 (09-24 사장님 12 · 26번)
         public double bestAuc;                                           // 고철 경매 최고 배수
@@ -144,6 +152,8 @@ namespace SalvageRun.Orbit.Sim
         public readonly List<Junk> packed = new List<Junk>();
         public readonly List<Blast> pend = new List<Blast>();
         public readonly List<Drone> drones = new List<Drone>();
+        public readonly SweepSim.GravityEvolution gravity = new SweepSim.GravityEvolution();
+        public readonly SweepSim.NovaEvolution stellar = new SweepSim.NovaEvolution();
         public readonly List<NovaStar> novas = new List<NovaStar>(); public double novaCd = 12;
         public readonly List<Pod> pods = new List<Pod>();
         public double teslaReadyAt, stormReadyAt;
@@ -158,12 +168,18 @@ namespace SalvageRun.Orbit.Sim
         public int launchOrbit;
         public readonly List<Junk> crackedCaches = new List<Junk>();
         public Junk launchGate;
+        public Junk unstable, linkedThreat;
+        public double disturbanceAt=10, deadline, warningLength, weatherEnd=-5, weatherFuel;
+        public int weatherCount;
+        public bool eitherTarget, weatherStopped;
+        public bool WarningActive => unstable!=null && !over;
+        public Junk ThreatTarget => unstable!=null && !unstable.dead ? unstable : linkedThreat;
         public double autoSeconds, lostToHazards, lostToBoss;
-        public double launchCash, payout, firstGrant, armorSalvage;
+        public double launchCash, payout, firstGrant, refitGrant, armorSalvage;
         public double Earned => earnClaw + earnDrone + earnBlast;
     }
 
-    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse, WeakHit, WeakMove, P5Burst, P5Cash, P5Mark, P5Combo, P5Highlight, P5Edge, P53Donation, P53Sector, TrailHit, VerticalSweep, PierceTrace, ReflectedLaser, TargetMark, LinkedPulse, ChainBloom, OrbAfter, LaserContact, HazardAlert, HazardImpact, HazardBreak, HazardPulse, SideShot }
+    public enum SwEv { Supply, SupplyGet, Strike, Broke, Coin, Pop, Beam, Ring, Blast, Tier, Crit, Collapse, Warn, EventGo, Shatter, Release, RunEnd, News, Won, SkillReady, NodeBought, Laser, Bolt, Meteor, Vac, Shell, Rail , Proc, Act, Volley, TraitFx, ChainPay, Orb, Awake, GateFx, Nova, GameOver, Record, ForkChosen, BeamEcho, BeamCurtain, HoleCore, WeaponB, Eclipse, WeakHit, WeakMove, P5Burst, P5Cash, P5Mark, P5Combo, P5Highlight, P5Edge, P53Donation, P53Sector, TrailHit, VerticalSweep, PierceTrace, ReflectedLaser, TargetMark, LinkedPulse, ChainBloom, OrbAfter, LaserContact, HazardAlert, HazardImpact, HazardBreak, HazardPulse, SideShot, Weather }
 
     public struct SwEvent
     {

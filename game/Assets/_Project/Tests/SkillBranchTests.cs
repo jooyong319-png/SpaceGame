@@ -28,10 +28,19 @@ public class SkillBranchTests
 #endif
     public void BranchPurchasesAndMigration()
     {
-        foreach(int ship in new[]{0,1,2})foreach(var pair in SweepSim.RouteBranches)foreach(int side in new[]{0,2})
+        foreach(int ship in new[]{0,1,2})foreach(var pair in SweepSim.RouteBranches)foreach(int side in new[]{0,pair.Value.Length/2})
         {
             var s=new SweepSim(new SweepState{main=ship,planets=4095,cash=1e14},new SweepMeta(),9);double cash=s.S.cash;
-            Check(!s.BuyTile(Ix(pair.Value[side]))&&!s.BuyTile(Ix(pair.Value[side+1])),"Missing prerequisite accepted");
+            Check(!s.BuyTile(Ix(pair.Value[side])),"Missing prerequisite accepted");
+            if(pair.Value.Length==2)
+            {
+                var trunk=s.RouteSteps(pair.Key).Where(x=>SweepSim.RouteBranchSlot(x.stat)<0).ToArray();
+                foreach(var step in trunk)Check(s.BuyTile(step.stat),"Trunk purchase");
+                Check(s.BuyTile(Ix(pair.Value[side]))&&!s.BuyTile(Ix(pair.Value[1-side])),"Choose one awakening");
+                Check(s.ResetSkillRoute(pair.Key)&&s.S.cash==cash,"Awakening refund");
+                continue;
+            }
+            Check(!s.BuyTile(Ix(pair.Value[side+1])),"Missing upgrade prerequisite");
             var core=s.RouteSteps(pair.Key).Where(x=>SweepSim.RouteBranchSlot(x.stat)<0).ToArray();
             foreach(var step in core.Take(2))Check(s.BuyTile(step.stat),"Core purchase");
             Check(!s.BuyTile(Ix(pair.Value[side+1])),"Branch upgrade before root");

@@ -33,13 +33,15 @@ namespace SalvageRun.Orbit.Sim
         static readonly double[] SignatureTimes = {5.5,5.7,5.4,7,6,5.5,7,FlightHazard.LightningCharge+FlightHazard.LightningTravel,4.4,2.35,4.8,4.6};
         public const int CoreHits=3;
         public const double StunSeconds=2.4;
-        public const double StunMultiplier=1.5;
+        public const double StunMultiplier=1.85;
+        public double StaggerPower => BossRank>=9 ? 3.25 : BossRank>=7 ? 2.55 : StunMultiplier;
         public static BossPatternKind SignatureFor(int zone) => Signatures[Math.Max(0,Math.Min(zone,Signatures.Length-1))];
         public bool SignatureActive => Boss.phase>0 && Boss.kind>=BossPatternKind.StationCore;
         public bool IsOuterSignature => SignatureActive && Boss.kind>=BossPatternKind.Thunder;
         public bool BossStunned => SignatureActive && Boss.phase==3 && Boss.success && Boss.t<StunSeconds && !R.over;
-        public bool SignatureArmor => SignatureActive && Boss.phase<=2 &&
-            (Boss.kind==BossPatternKind.MoonVault || Boss.kind==BossPatternKind.Sandstorm);
+        // The objective can still be damaged. Ordinary movement never raises this shield.
+        public bool SignatureArmor => BossPatternsEnabled && (Boss.phase==1 || Boss.phase==2) &&
+            (SignatureActive || Boss.kind==BossPatternKind.Charge || Boss.kind==BossPatternKind.Targets);
         public const double EngineTransit=.40;
         public const int EngineStops=3;
         public int EngineIndex => Math.Min(Boss.step,EngineStops-1);

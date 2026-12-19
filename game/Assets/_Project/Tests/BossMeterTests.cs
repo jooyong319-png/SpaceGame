@@ -10,7 +10,7 @@ namespace SalvageRun.Tests
         [Test]
         public void TwelveBossesKeepTheirOwnRowsAndPreviousDamageOnRetry()
         {
-            int[] rows = { 6, 9, 10, 11, 13, 22, 38, 55, 78, 100, 130, 159 };
+            int[] rows = { 6, 8, 10, 13, 23, 29, 49, 78, 122, 227, 271, 293 };
             Assert.AreEqual(rows.Length, SweepSim.OrbitOrder.Length);
             int planets = 0;
             for (int z=0; z<rows.Length; z++)

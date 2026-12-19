@@ -154,7 +154,15 @@ namespace SalvageRun.Orbit.Sim
                 p53PincerAt = R.t + 1; Emit(SwEv.P5Edge, l.x, l.y, 0, 0, null, r.x, r.y); Hit(gate, Math.Max(1, (int)Math.Round(DroneDmg * 0.5)), 1, false); return;   // 임시값
             }
         }
-        bool P53PullProtected(Junk d) => d.sig != GateSig && R.holding && (d.x - R.hx) * (d.x - R.hx) + (d.y - R.hy) * (d.y - R.hy) <= PullR * PullR * (R.collapseRepeat ? 0.25 : 1);   // 임시값
+        bool P53PullProtected(Junk d)
+        {
+            if (d.sig == GateSig || !R.holding) return false;
+            var g=R.gravity;
+            double reach = PullR * g.PullScale;
+            double rr = reach * reach * (R.collapseRepeat ? .25 : 1);
+            if (!g.Binary) return (d.x-R.hx)*(d.x-R.hx)+(d.y-R.hy)*(d.y-R.hy)<=rr;
+            return g.Nearest(d.x,d.y,out _,out _)<=rr;
+        }
         void P53ExtraHit(Junk d, int damage, bool preservePull = true)
         {
             if (!preservePull) { Hit(d, damage, 2, false); return; }

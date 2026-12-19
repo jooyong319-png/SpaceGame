@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit {
                     if (e.cluster != ClusterPart.None && UseClusterSurface(e.clusterAwake)) break; // BurstCluster lights actual hits.
                     if(e.k==3 && OrbShotAt(at))break; // ShotImpact owns the falling projectile's timing.
                     SurfaceFlash(at,area,e.k==5?LightGravity:e.k==6?new Color(.55f,.45f,1):LightFire,1.25f,.25f);break;
-                case SwEv.Release: SurfaceFlash(at,u*65,LightGravity,1.15f,.3f);break;
+                case SwEv.Release: SurfaceFlash(at,u*65,e.k==SweepSim.WhiteWell?LightFrost:LightGravity,1.15f,.3f);break;
                 case SwEv.Eclipse: SurfaceFlash(at,area,LightGravity,1.5f,.32f);break;
                 case SwEv.Shatter: SurfaceFlash(at,u*28,LightFrost,.8f,.16f);break;
                 case SwEv.TrailHit: SurfaceFlash(at,u*22,LightGold,.65f,.12f);break;

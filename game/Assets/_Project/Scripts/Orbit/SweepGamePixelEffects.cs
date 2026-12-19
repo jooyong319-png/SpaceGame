@@ -64,6 +64,7 @@ namespace SalvageRun.Orbit {
         // Debris-sized pixels travel from collector to target; the flash stays on the hit.
         void DroneCollectFx(SwEvent e) {
             var a=EffectSnap(PxToWorld(e.x,e.y));var b=EffectSnap(PxToWorld(e.x2,e.y2));
+            ReturnLight(a,b);
             float u = EffectPixel;
             var aqua = new Color(.13f,.9f,1,.9f);
             var iceWhite = new Color(.88f,1,1);

@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit
                 case "auto_pilot": case "auto_speed": case "auto_scan": case "auto_cluster": case "c_spin": return "auto_observe";
                 case "d_n": case "b_n": case "n_seed": case "v_volley":
                 case "w_laser": case "w_laser_u": case "w_laser_a":
-                case "w_mine": case "w_mine_u": case "w_mine_a":
+                case "w_mine": case "w_mine_u": case "w_mine_a": return id;
                 case "w_chain_u":
                     return planetLayout != null && planetLayout.byStage.TryGetValue(planetHoverStage, out var orb) && orb.level == 3 ? "w_chain_u3" : id;
                 case "w_chain": case "w_chain_a":
@@ -74,7 +74,7 @@ namespace SalvageRun.Orbit
                 default: return null;
             }
         }
-        void DrawSkillPreview(int index, Rect area)
+        void QueueSkillPreview(int index)
         {
             string key = PreviewKey(index);
             if (key == null) return;
@@ -96,10 +96,21 @@ namespace SalvageRun.Orbit
                 previewLoading = key;
                 previewRequest = Resources.LoadAsync<Texture2D>("skill_preview/" + key);
             }
-            Lbl(new Rect(area.x, area.y, area.width, 18), UiText("동작 예시 · 단계별 수치는 아래 참고", "Action example · stage values below"), planetSmall);
-            if (!previewCache.TryGetValue(key, out var texture) || texture == null) return;
-            float height = Mathf.Min(144, area.height - 18), width = height * 16 / 9;
-            var rect = new Rect(area.center.x - width / 2, area.y + 18, width, height);
+        }
+        void DrawSkillPreview(int index,Rect area)
+        {
+            string key=PreviewKey(index);
+            if(key==null)return;
+            QueueSkillPreview(index);
+            float height=Mathf.Min(144,area.height-6),width=Mathf.Min(area.width-6,height*16/9);
+            height=width*9/16;
+            var rect=new Rect(Mathf.Round(area.center.x-width/2),Mathf.Round(area.center.y-height/2),width,height);
+            Recess(area,DeckInk);
+            if(!previewCache.TryGetValue(key,out var texture)||texture==null)
+            {
+                ReportText(area,texture==null&&previewCache.ContainsKey(key)?UiText("미리보기 없음","No preview"):UiText("불러오는 중","Loading"),12,"add9ed",center);
+                return;
+            }
             int frame = reduceMotion ? 16 : Mathf.FloorToInt((Time.unscaledTime - planetHoverAt) * 10) % 48;
             GUI.color = Color.white;
             GUI.DrawTextureWithTexCoords(rect, texture, new Rect((frame % 8) / 8f, 1 - (frame / 8 + 1) / 6f, 1 / 8f, 1 / 6f));

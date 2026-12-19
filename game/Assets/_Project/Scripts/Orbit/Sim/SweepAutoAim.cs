@@ -15,7 +15,7 @@ namespace SalvageRun.Orbit.Sim {
             if (sim.R != run) { Reset();run=sim.R; }
             if (run==null || run.over) return false;
             dt=Math.Max(0,dt);
-            double step=(sim.Lv("auto_speed")>0?380:290)*dt;
+            double step=(sim.Lv("auto_speed")>0?380:290)*dt*sim.AutoAimFactor;
             Junk boss=sim.GateUp && sim.Lv("auto_boss")>0?sim.GateJunk:null;
             if(boss!=null) {
                 target=boss; retarget=stalled=0;
@@ -35,11 +35,12 @@ namespace SalvageRun.Orbit.Sim {
                 clusters=sim.Lv("auto_cluster")>0; value=sim.Lv("auto_value")>0;
                 bool low=sim.Lv("auto_fuel")>0 && run.fuel<=run.max*.3;
                 bool salvage=sim.Lv("auto_hazard")>0 && !sim.GateUp;
-                Junk nearest=null, fuel=null, cache=null;
+                Junk nearest=null, fuel=null, cache=null, hazard=null;
                 double near=double.MaxValue, fuelDist=double.MaxValue, cacheDist=double.MaxValue;
                 foreach(var d in run.junk) {
                     if(d.dead || d.charged || d.fade<.5 || d.sig==SweepSim.GateSig || sim.BossObjective(d) || banTime>0 && d==banned)continue;
                     candidates.Add(d);double dx=d.x-x,dy=d.y-y,dist=dx*dx+dy*dy;
+                    if(salvage && d==run.ThreatTarget)hazard=d;
                     if(dist<near){near=dist;nearest=d;}
                     if(salvage && (d.cargoCache || d.k==SweepSim.Vault || d.sig==2)) {
                         double score=d.cargoCache?dist:dist+1e9;
@@ -47,8 +48,8 @@ namespace SalvageRun.Orbit.Sim {
                     }
                     if(low && (d.k==SweepSim.Fuel || d.att==Att.FuelPod) && dist<fuelDist){fuelDist=dist;fuel=d;}
                 }
-                Junk best=fuel??cache??nearest;
-                if(fuel==null && cache==null && best!=null && (clusters||value)) {
+                Junk best=fuel??hazard??cache??nearest;
+                if(fuel==null && hazard==null && cache==null && best!=null && (clusters||value)) {
                     double score=Score(best,x,y);
                     // Sample dense fields evenly. Keep the nearest candidate in sparse fields.
                     int stride=Math.Max(1,(candidates.Count+39)/40);

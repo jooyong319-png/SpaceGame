@@ -76,23 +76,23 @@ namespace SalvageRun.Orbit
                 if(i>0) CastBox(new Rect(xx-6,286,1,48),ReportEdge);
             }
 
-            ReportCard(new Rect(x,358,840,98),ReportMint);
-            string keep = UiText("원본 영상 +1 · 해금한 함선 유지","Recording +1 · Unlocked ships kept");
+            TapeSettlement(new Rect(x,352,840,74));
+            string keep = UiText("장식 · 테이프 · 해금한 함선 유지","Keep decorations, tapes and unlocked ships");
             if (sim.M.bestZone > 0) keep += UiText(" · 지구 수익 +30%"," · +30% income on Earth");
-            ReportText(new Rect(x+18,374,141,28),UiText("다음 방송","Next broadcast"),15,"80e5cf");
-            ReportText(new Rect(x+165,374,655,28),keep,15);
-            ReportText(new Rect(x+18,411,141,28),UiText("초기화","Resets"),15,"ffac9b");
-            ReportText(new Rect(x+165,411,655,28),UiText("보유 자금 · 스킬 · 부품 · 행성 진행  /  지구에서 다시 시작","Cash, skills, parts and planets · Restart on Earth"),15);
+            ReportText(new Rect(x+18,440,141,28),UiText("다음 방송","Next broadcast"),15,"80e5cf");
+            ReportText(new Rect(x+165,440,655,28),keep,15);
+            ReportText(new Rect(x+18,472,141,28),UiText("초기화","Resets"),15,"ffac9b");
+            ReportText(new Rect(x+165,472,655,28),UiText("보유 자금 · 스킬 · 부품 · 행성 진행  /  지구에서 다시 시작","Cash, skills, parts and planets · Restart on Earth"),15);
             if (t < .35f) return;
             var evt = Event.current;
             bool key = evt.type == EventType.KeyDown && !evt.alt && (evt.keyCode==KeyCode.Space || evt.keyCode==KeyCode.Return);
             if (key) evt.Use();
-            if (ReportButton(new Rect(x,478,148,58),UiText("로비로","Lobby"),false))
+            if (ReportButton(new Rect(x,514,148,52),UiText("로비로","Lobby"),false))
             { game.Save(); castPhase = -1; lobby = true; lobbyT = 0; return; }
             bool canRepeat = sim.MainOpen(s.main);
-            if (ReportButton(new Rect(x+160,478,canRepeat ? 246 : 680,58),UiText("함선 다시 선택","Choose ship"),!canRepeat))
+            if (ReportButton(new Rect(x+160,514,canRepeat ? 246 : 680,52),UiText("함선 다시 선택","Choose ship"),!canRepeat))
             { BeginRetry(false); return; }
-            if ((canRepeat && ReportButton(new Rect(x+418,478,422,58),
+            if ((canRepeat && ReportButton(new Rect(x+418,514,422,52),
                 sim.M.endless ? UiText("같은 함선으로 다음 시즌","Next season · same ship") : UiText("같은 함선으로 재도전","Retry with this ship"),true)) || key)
                 BeginRetry(canRepeat);
         }

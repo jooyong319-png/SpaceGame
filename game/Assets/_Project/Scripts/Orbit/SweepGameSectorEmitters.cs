@@ -31,6 +31,8 @@ namespace SalvageRun.Orbit
             double power=first==null?0:first.Progress(run.t);
             switch(b.kind){
                 case BossPatternKind.Thunder:
+                    foreach(var point in run.hazards)
+                        if(point.Active && point.sequence==b.step+1){first=point;break;}
                     DrawStormMast(c,k,power,frame,first);
                     break;
                 case BossPatternKind.CometFall:

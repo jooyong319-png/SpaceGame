@@ -9,6 +9,8 @@ namespace SalvageRun.Orbit.Sim
         public static readonly Dictionary<int,string[]> RouteBranches = new Dictionary<int,string[]>
         {
             {0,new[]{"path_drone_focus","path_drone_focus_up","path_drone_spread","path_drone_spread_up"}},
+            {1,new[]{"b_binary","b_white"}},
+            {2,new[]{"n_hyper","n_sun"}},
             {3,new[]{"path_laser_focus","path_laser_focus_up","path_laser_sweep","path_laser_sweep_up"}},
             {6,new[]{"path_mine_stick","path_mine_stick_up","path_mine_chain","path_mine_chain_up"}},
             {7,new[]{"path_frost_hold","path_frost_hold_up","path_frost_spread","path_frost_spread_up"}},
@@ -16,14 +18,32 @@ namespace SalvageRun.Orbit.Sim
         };
         public static int RouteBranchSlot(int stat) =>
             stat < 0 || stat >= NodeCount ? -1 : BranchIndex[stat];
-        public static bool ExclusiveRouteBranches(int route)=>route==0||route==3||route==11;
+        public static bool ExclusiveRouteBranches(int route)=>route==0||route==1||route==2||route==3||route==11;
+        public static bool AwakeningFork(int stat) => RouteBranchSlot(stat) >= 0 && RouteBranches[SkillRoute(stat)].Length == 2;
         public bool RouteBranchBlocked(int stat)
         {
             int slot=RouteBranchSlot(stat),route=SkillRoute(stat);
-            return slot>=0&&ExclusiveRouteBranches(route)&&Lv(RouteBranches[route][slot<2?2:0])>0;
+            if (slot < 0 || !ExclusiveRouteBranches(route)) return false;
+            var branches = RouteBranches[route];
+            int depth = branches.Length / 2;
+            return Lv(branches[slot < depth ? depth : 0]) > 0;
         }
         static void ConfigureRouteBranches()
         {
+            foreach (string id in RouteBranches[1])
+            {
+                RetiredIds.Remove(id);
+                ZonePlan[id] = 10;
+                Layout[id] = new TreeSpot { par="b_after", tile=1 };
+                IconAlias[id] = "b_n";
+            }
+            foreach (string id in RouteBranches[2])
+            {
+                RetiredIds.Remove(id);
+                ZonePlan[id] = 11;
+                Layout[id] = new TreeSpot { par="n_twin", tile=1 };
+                IconAlias[id] = id == "n_sun" ? "n_seed" : "n_blast";
+            }
             foreach(var pair in RouteBranches)
             {
                 var ids=new List<string>(SkillRoutes[pair.Key]);ids.AddRange(pair.Value);SkillRoutes[pair.Key]=ids.ToArray();

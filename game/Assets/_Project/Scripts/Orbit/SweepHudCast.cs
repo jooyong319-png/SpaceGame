@@ -115,6 +115,7 @@ namespace SalvageRun.Orbit
 
         void Static(float t)
         {
+            if (game != null && game.BroadcastSurface(new Rect(0,0,vw,RefH),t,false)) return;
             if (reduceMotion || flashLv > 0) { CastFill(new Color(.025f, .035f, .05f)); Frame(new Rect(8, 8, vw - 16, RefH - 16), new Color(.18f, .23f, .29f), 1); return; }
             int seed = Mathf.FloorToInt(t * 8) * 7919;
             for (int y = 0; y < 36; y++)

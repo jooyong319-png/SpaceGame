@@ -26,7 +26,7 @@ namespace SalvageRun.Orbit.Sim {
   Junk AimedBossConstruct(double x,double y,double padding=0){
    if(AutoControlling)return null;
    Junk best=null;double nearest=double.MaxValue;
-   foreach(var d in R.junk){if(d.dead||!(d.BossConstruct))continue;double dx=d.x-x,dy=d.y-y,dd=dx*dx+dy*dy;
+   foreach(var d in R.junk){if(!d.BossConstruct || !PrimaryEligible(d))continue;double dx=d.x-x,dy=d.y-y,dd=dx*dx+dy*dy;
     if(dd<=Math.Pow(JR(d)+padding,2)&&dd<nearest){best=d;nearest=dd;}}
    return best;
   }

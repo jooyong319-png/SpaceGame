@@ -170,6 +170,8 @@ namespace SalvageRun.Orbit
         }
         void OnDestroy()
         {
+            if (deckOptics) Destroy(deckOptics);
+            if (autoLetters) Destroy(autoLetters);
             foreach (var texture in previewCache.Values) if (texture != null) Resources.UnloadAsset(texture);
             if (previewRequest != null)
             {
@@ -196,6 +198,49 @@ namespace SalvageRun.Orbit
         };
         void PlanetNodeIcon(Vector2 p, string id, float iconScale = 1, float maxRadius = 0)
         {
+            if (id == "b_binary" || id == "b_white")
+            {
+                float unit = Mathf.Min(iconScale, maxRadius > 0 ? maxRadius/11f : iconScale);
+                void Line(float x, float y, float a, float b) => PlanetWire(p+new Vector2(x,y)*unit,p+new Vector2(a,b)*unit,GUI.color,false,Mathf.Max(1,1.65f*unit));
+                void Halo(float x,float y,float r)
+                {
+                    for(int i=0;i<8;i++)
+                    {
+                        float a=i*Mathf.PI/4, b=a+Mathf.PI/4;
+                        Line(x+r*Mathf.Cos(a),y+r*Mathf.Sin(a),x+r*Mathf.Cos(b),y+r*Mathf.Sin(b));
+                    }
+                }
+                if(id=="b_binary")
+                {
+                    Halo(-5,3,3.4f); Halo(5,-3,3.4f);
+                    Line(-8,-2,-3,-7); Line(-3,-7,1,-7);
+                    Line(8,2,3,7); Line(3,7,-1,7);
+                }
+                else
+                {
+                    Halo(0,0,4); Line(-2,0,2,0);
+                    for(int i=0;i<6;i++)
+                    {
+                        float a=i*Mathf.PI/3, dx=Mathf.Cos(a),dy=Mathf.Sin(a);
+                        Line(dx*6,dy*6,dx*9+dy*3,dy*9-dx*3);
+                    }
+                }
+                return;
+            }
+            if (id == "n_hyper" || id == "n_sun")
+            {
+                float unit = Mathf.Min(iconScale, maxRadius > 0 ? maxRadius/11f : iconScale);
+                var ink = GUI.color;
+                Vector2 Ray(int i,float r) => p + new Vector2(Mathf.Cos(i*Mathf.PI/4), Mathf.Sin(i*Mathf.PI/4))*r*unit;
+                for (int i=0; i<8; i++)
+                {
+                    bool hyper = id == "n_hyper";
+                    float core = hyper ? 3 : 5.4f;
+                    PlanetWire(Ray(i,core),Ray(i+1,core),ink,false,Mathf.Max(1,1.6f*unit));
+                    PlanetWire(Ray(i,hyper?3:7.5f),Ray(i,hyper && i%2==1?6:10),ink,false,Mathf.Max(1,1.9f*unit));
+                }
+                return;
+            }
             if (id == "auto_pilot" || id == "auto_cluster" || id == "auto_volley" || id == "auto_hazard" || id == "auto_boss")
             {
                 float unit = Mathf.Min(iconScale, maxRadius > 0 ? maxRadius/10f : iconScale);

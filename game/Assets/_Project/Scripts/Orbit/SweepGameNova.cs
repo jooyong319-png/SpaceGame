@@ -194,8 +194,86 @@ namespace SalvageRun.Orbit
             return view;
         }
 
+        Material stellarMaterial;
+        SpriteRenderer sunView, hyperView;
+        MaterialPropertyBlock stellarProps;
+        static readonly int StellarField = Shader.PropertyToID("_Field");
+        static readonly int StellarStage = Shader.PropertyToID("_Stage");
+        static readonly int StellarArc = Shader.PropertyToID("_Arc");
+        static readonly int StellarStyle = Shader.PropertyToID("_Style");
+
+        void DrawStellar()
+        {
+            if (sunView != null) sunView.enabled = false;
+            if (hyperView != null) hyperView.enabled = false;
+            var r = sim.R;
+            if (r == null || r.over) return;
+            var v = r.stellar;
+            double elapsed = r.t - v.hyperAt;
+            bool burst = v.pending || elapsed >= 0 && elapsed < SweepSim.HyperAfterglow;
+            if (!v.Sun && !burst) return;
+            if (stellarProps == null)
+            {
+                stellarProps = new MaterialPropertyBlock();
+                stellarMaterial = LoadSurface("vfx/NovaAwakening");
+            }
+            if (!stellarMaterial) return;
+            float u = EffectPixel, scale = 1 / (PxPerUnit * u);
+            Vector3 offset = Vector3.zero;
+            float radius = (float)v.Radius(sim.RadK)*scale;
+            float arcPhase = Mathf.Clamp01((float)((r.t-v.flareAt)/SweepSim.SolarArcDuration));
+            float pixels = Mathf.Ceil(Mathf.Max(radius*2.6f, arcPhase<1 ? (float)v.reach*scale+24 : 0))*2;
+            float width = burst ? PixW : pixels, height = burst ? PixH : pixels;
+            Vector3 at = EffectSnap(PxToWorld(v.sx,v.sy));
+            if (burst)
+            {
+                at = cam.transform.position; at.z = 0;
+                offset = (PxToWorld(v.hx,v.hy) - at) / u;
+                if (!hyperView) hyperView = Make(square, at, 1, Color.white, 174);
+            }
+            else if (!sunView) sunView = Make(square, at, 1, Color.white, 7);
+            var sr = burst ? hyperView : sunView;
+            sr.enabled = true;
+            sr.sharedMaterial = stellarMaterial;
+            sr.transform.position = at;
+            sr.transform.localScale = new Vector3(width, height, 1) * (u/square.bounds.size.x);
+            float flash = Calm || FlashMul < .9f ? 0 : 1;
+            // During an interrupt keep the targets readable even on the impact frame.
+            if (sim.Boss.phase == 2) flash *= .26f;
+            stellarProps.SetVector(StellarField, new Vector4(width,height,offset.x,offset.y));
+            stellarProps.SetVector(StellarStage, new Vector4((float)(burst ? elapsed : r.t-v.birth),(float)v.Heat,radius,burst?0:1));
+            stellarProps.SetVector(StellarArc, new Vector4(-(float)v.angle,arcPhase,(float)v.reach*scale,(float)v.span));
+            stellarProps.SetVector(StellarStyle, new Vector4(flash,NovaMotion,(float)v.flareRadius*scale,
+                .42f*(1-Mathf.Clamp01(Mathf.Abs(arcPhase-.5f)*5))));
+            sr.SetPropertyBlock(stellarProps);
+        }
+
+        void StellarEvent(int kind, Vector3 at)
+        {
+            switch (kind)
+            {
+                case SweepSim.HyperStart:
+                    OrbitSfx.Play("stellar_draw",.87f,0,0);
+                    SurfaceFlash(at, EffectPixel*132, NovaGold, 1.3f, .48f);
+                    break;
+                case SweepSim.HyperImpact:
+                    OrbitSfx.Play("stellar_break",.96f,0,0);
+                    SurfaceFlash(at, EffectPixel*475, NovaWhite, 1.42f*NovaMotion, .42f);
+                    if (!Calm) shake = Mathf.Max(shake,.16f);
+                    break;
+                case SweepSim.SunBorn:
+                    OrbitSfx.PlayPitch("nova_burst",.68f,.76f);
+                    SurfaceFlash(at,EffectPixel*108,NovaGold,1.2f,.51f);
+                    break;
+                case SweepSim.SunFlare:
+                    OrbitSfx.Play("stellar_arc",.58f,.25f,.05f);
+                    break;
+            }
+        }
+
         void DrawNova()
         {
+            DrawStellar();
             var run = sim.R;
             foreach (var v in novaBody)
             {
@@ -275,6 +353,7 @@ namespace SalvageRun.Orbit
 
         void NovaEvent(SwEvent e, Vector3 at)
         {
+            if (e.k >= SweepSim.HyperStart) { StellarEvent(e.k, at); return; }
             if (e.k == 0)
             {
                 SurfaceFlash(at, EffectPixel*48, NovaGold, 1, .36f);

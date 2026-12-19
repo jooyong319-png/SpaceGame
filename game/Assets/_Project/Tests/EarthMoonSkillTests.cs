@@ -32,6 +32,57 @@ namespace SalvageRun.Tests
             Assert.That(sim.S.cash, Is.Zero);
         }
 
+        [TestCase(0, 1, 40)]
+        [TestCase(11, 1, 29)]
+        [TestCase(70, 1, 0)]
+        [TestCase(0, 0, 0)]
+        public void SecondSortieCoversOnlyTheMissingCostOfTheFirstChoice(int balance, int salvaged, int expected)
+        {
+            var sim = new SweepSim(new SweepState { main=0 }, new SweepMeta(), 11);
+            sim.StartRun(); Land(sim);
+            Assert.That(sim.BuyTile(I("c_pow")), Is.True);
+            sim.S.cash = balance;
+            sim.StartRun();
+            sim.R.broke = salvaged;
+            Land(sim);
+            Assert.That(sim.CompletedRun.refitGrant, Is.EqualTo(expected));
+            Assert.That(sim.CompletedRun.payout, Is.EqualTo(expected));
+            Assert.That(sim.S.cash, Is.EqualTo(balance + expected));
+            if (salvaged > 0) Assert.That(sim.State(I("c_rad")), Is.EqualTo(NodeSt.Can));
+            sim.S.cash = 0;
+            sim.StartRun();
+            sim.R.broke = 1;
+            Land(sim);
+            Assert.That(sim.CompletedRun.refitGrant, Is.Zero);
+        }
+
+        [TestCase(6, 15, 30, 52)]
+        [TestCase(7, 25, 49, 86)]
+        public void SalvageHealthDoesNotChangeDronesOrPickups(int zone,int chip,int sat,int rocket)
+        {
+            int orbit = SweepSim.OrbitOrder[zone];
+            var s = new SweepSim(new SweepState { main=0, orbit=orbit, planets=(1<<(zone+1))-1 },new SweepMeta(),42);
+            Assert.AreEqual(zone,s.Rank);
+            Assert.AreEqual(chip,s.BaseJunkHealth(SweepSim.Chip));
+            Assert.AreEqual(sat,s.BaseJunkHealth(SweepSim.Sat));
+            Assert.AreEqual(rocket,s.BaseJunkHealth(SweepSim.Rocket));
+            Assert.AreEqual(1,s.BaseJunkHealth(SweepSim.Fuel));
+            Assert.AreEqual(1,s.BaseJunkHealth(SweepSim.Tank));
+            Assert.AreEqual(Math.Round(SweepSim.Types[SweepSim.Big].hp*s.HpMul),s.BaseJunkHealth(SweepSim.Big));
+            Assert.AreEqual(Math.Ceiling(2*s.HpMul),s.DroneDmg);
+        }
+
+        [Test]
+        public void EndlessKeepsItsExistingSalvageRatesAndHealth()
+        {
+            var state = new SweepState { main=0, orbit=SweepSim.OrbitOrder[11], planets=(1<<12)-1 };
+            var s = new SweepSim(state, new SweepMeta { endless=true, bestZone=11, depth=3 }, 11);
+            Assert.That(s.BaseJunkHealth(SweepSim.Rocket), Is.EqualTo(Math.Round(s.HpMul*7)));
+            Assert.That(SweepSim.ProgressionIncomeScale(11, true), Is.EqualTo(.65));
+            Assert.That(SweepSim.ProgressionIncomeScale(11), Is.EqualTo(.57));
+            Assert.That(SweepSim.ProgressionIncomeScale(1, true), Is.EqualTo(1));
+        }
+
         [Test]
         public void EarthArmorPaysOnceAndOnlyForLostHealth()
         {

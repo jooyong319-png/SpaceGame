@@ -7,7 +7,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         // ───────────────────────── 청구서 · 파산 · 경력
-        public void SetOrbit(int i) { if (R.over && !GateUp && !M.cleanReady && i >= 0 && i < Orbits.Length && Open(i) && i != S.orbit) { S.orbit = i; RollContract(); Preview(); } }
+        public void SetOrbit(int i) { if (R.over && !M.endless && !GateUp && !M.cleanReady && i >= 0 && i < Orbits.Length && Open(i) && i != S.orbit) { S.orbit = i; RollContract(); Preview(); } }
 
         public void ReadAll()
         {

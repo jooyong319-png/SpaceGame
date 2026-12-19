@@ -14,6 +14,7 @@ namespace SalvageRun.Orbit.Sim {
   public double replicaLastPixelX,replicaLastPixelY;
   public BossPatternKind kind; public double t,duration,cooldown=3.4,fromX,fromY,toX,toY,impactX,impactY,shield,impactFlash,shieldMax;
   public int relayHealBudget,relayHealApplied,relayHealed;public bool relayFramed;
+  public double armorHitAt=-10;
   public int phase,serial,encounterTurn,hitsTaken,step,absorbed,successes,failures; // 0 idle, 1 warning, 2 response, 3 outcome
   public double lastFuelDamage,fuelDamageAt=-999;
   public double chargeDamage,chargeRequired,chargeHeat,chargeFocus,returnX,returnY; public int chargeLastHp;
@@ -23,10 +24,14 @@ namespace SalvageRun.Orbit.Sim {
   public BossPatternState Boss = new BossPatternState();
   public bool BossPatternsEnabled=true;
   public const double BossHitFuelFraction=.10;
+  // In the outer campaign the telegraphed signature is the big hit.
+  // Ordinary projectiles and endless encounters retain their original cost.
+  public double BossImpactFraction => (!M.endless && IsOuterSignature
+   ? .15 + .015 * (BossRank - 7) : BossHitFuelFraction) * Factor(KeepsakeEffect.Impact);
   void BossDamagePlayer(double x,double y,double portion=1) {
    if(R==null||R.over)return;
    double available=Math.Max(0,R.fuel);
-   Boss.lastFuelDamage=Math.Min(available,Math.Max(0,R.max)*BossHitFuelFraction*portion);
+   Boss.lastFuelDamage=Math.Min(available,Math.Max(0,R.max)*BossImpactFraction*portion);
    R.fuel=available-Boss.lastFuelDamage;
    R.lostToBoss+=Boss.lastFuelDamage;
    Boss.fuelDamageAt=R.t;Boss.hitsTaken++;
@@ -79,12 +84,13 @@ namespace SalvageRun.Orbit.Sim {
    var shared=CommonPatterns(zone);
    return shared[(turn/2)%shared.Length];
   }
-  static readonly double[] BossRecoveryByZone={7.0,6.9,6.8,6.7,6.5,6.4,6.1,6.0,5.9,5.7,5.4,5.1};
-  public double BossRecoverySeconds => BossRecoveryByZone[Math.Min(11,BossRank)];
+  static readonly double[] BossRecoveryByZone={7.0,6.9,6.8,6.25,5.4,5.8,6.1,6.0,5.9,5.7,5.4,5.1};
+  public double BossRecoverySeconds => BossRecoveryByZone[Math.Min(11,BossRank)]
+   + (!M.endless && BossRank>=9 ? .45 : 0);
   public int BossRelayCount => BossRank==2?2:3;
   public int BossAbsorbCount => BossRank==3?4:6;
   public int BossChargeDamageRequired => Math.Max(4, (int)Math.Ceiling(GateMax * (.065 + .002 * BossRank)));
-  // Accurate sustained fire can interrupt even with a starter weapon. Only actual hits damage HP.
+  // Accurate sustained fire can interrupt even with a starter weapon. Shots drain the attack charge against armor.
   public const double BossFocusFireSeconds = 4.0;
   public double ChargeProgress => Boss.chargeDamage<=0 ? 0 :
    Math.Min(1,Math.Max(Boss.chargeDamage/Math.Max(1,Boss.chargeRequired),Boss.chargeFocus/BossFocusFireSeconds));
@@ -201,7 +207,15 @@ namespace SalvageRun.Orbit.Sim {
 
   int BossInterceptDamage(Junk d,int dmg) {
    if(d.sig!=GateSig||!BossPatternsEnabled)return dmg;
-   if(SignatureArmor)return 0;
+   if(SignatureArmor) {
+    if(Boss.phase==2 && Boss.kind==BossPatternKind.Charge && !AutoControlling && dmgCat<=0)
+     Boss.chargeDamage+=Math.Max(0,dmg);
+    if(R.t-Boss.armorHitAt>.11) {
+     Boss.armorHitAt=R.t;
+     Emit(SwEv.GateFx,d.x,d.y,0,0);
+    }
+    return 0;
+   }
    if(Boss.kind==BossPatternKind.Teleport&&Boss.phase==2&&Boss.t<BossTeleportAt)return 0;
    if(Boss.shield>0){int spent=(int)Math.Min(dmg,Math.Ceiling(Boss.shield));Boss.shield=Math.Max(0,Boss.shield-spent);return dmg-spent;}
    return dmg;

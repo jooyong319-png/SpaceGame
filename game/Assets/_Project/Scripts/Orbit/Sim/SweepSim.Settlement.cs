@@ -53,6 +53,7 @@ namespace SalvageRun.Orbit.Sim
             S.pendingRadio = M.pendingEpisode == 0 ? DockStory.AfterRun(S, M, Array.IndexOf(OrbitOrder,run.launchOrbit)) : null;
             S.rolls = 0;
             RollContract();
+            CheckKeepsakes(run);
             Emit(SwEv.RunEnd);
         }
 
@@ -74,6 +75,7 @@ namespace SalvageRun.Orbit.Sim
                 won = true
             });
             AddNews("clean");
+            CheckKeepsakes(run);
             Emit(SwEv.Won);
         }
 
@@ -117,6 +119,15 @@ namespace SalvageRun.Orbit.Sim
             {
                 run.firstGrant = Math.Max(0, TileCost(NodeIx["c_pow"]) - S.cash);
                 CreditBonus(run, run.firstGrant);
+            }
+
+            // One more funded choice on Earth, only after salvaging something.
+            if (S.runs == 2 && run.launchGate == null && run.broke > 0 &&
+                Lv("c_pow") > 0 && Lv("c_rad") == 0 && Lv("c_fuel") == 0)
+            {
+                double firstChoice = Math.Min(TileCost(NodeIx["c_rad"]), TileCost(NodeIx["c_fuel"]));
+                run.refitGrant = Math.Max(0, firstChoice - S.cash);
+                CreditBonus(run, run.refitGrant);
             }
 
             // 첫 도전에서 줄인 본체 체력만 보상한다. 격파 시에는 관문 보상만 지급한다.
@@ -183,6 +194,7 @@ namespace SalvageRun.Orbit.Sim
         {
             if (--S.gateRuns > 0) return;
             S.dead = true;
+            SettleTapes();
             Emit(SwEv.GameOver, 0, 0, M.clone, BossRank, "#" + M.clone);
         }
     }

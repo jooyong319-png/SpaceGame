@@ -58,18 +58,27 @@ namespace SalvageRun.Orbit
             sim.S.treeIntro = false;
             float left = ox + 12, right = MonRight - 8;
             var all = new Rect(left, 12, right - left, 558);
-            CastBox(all,BpBg);
-            CastBox(new Rect(left,12,right-left,42),BpStrip);
-            Frame(all,BpEdge,2);
-            CastBox(new Rect(left+6,52,right-left-12,1),BpEdge);
-            Lbl(new Rect(left+10,20,260,28),UiText("함선 성장", "SHIP UPGRADES"),big);
-            float settingsWidth=Mathf.Max(50,center.CalcSize(new GUIContent("<size=12>"+Loc.T("설정")+"</size>")).x+12);
-            Lbl(new Rect(right-340-settingsWidth-8,22,250,24),UiText("보유 자금  ","CREDITS  ")+KNum.Fmt(sim.S.cash),cost);
-            if (BpBtn(new Rect(right-76,18,70,28),UiText("닫기", "CLOSE"),false)) GoFlow(2);
+            EnsureDeckGlyphs();
+            MonitorCase(InsetDeck(all,-10));
+            KeyPlate(all,BpBg);
+            var bar=new Rect(left+5,17,right-left-10,39);
+            Recess(bar,DeckDisplay);
+            DeckIcon(deckChip,left+27,36,2,ReportMint);
+            ReportText(new Rect(left+49,25,236,26),UiText("함선 강화","SHIP UPGRADES"),19,"defff6");
+            var gear=SettingsButtonRect();
+            var funds=new Rect(gear.x-198,21,189,31);
+            KeyPlate(funds,Steel);
+            DeckIcon(deckMoney,funds.x+15,36,1,TrinketGold);
+            ReportText(new Rect(funds.x+29,26,151,23),UiText("보유 자금  ","CREDITS  ")+KNum.Fmt(sim.S.cash),15,"ffcf76",cost);
+            if (DeckKey(new Rect(right-82,21,72,31),UiText("닫기","Close"),null)) GoFlow(2);
+            Recess(new Rect(left+5,87,right-left-10,446),DeckDisplay);
+            Lamp(left+19,72,ReportMint);
             planetStageRects.Clear(); planetNodeRects.Clear(); routeResetRects.Clear(); routeTabRects.Clear();
             int hover = -1;
             DrawCircuitBoard(left,right,ref hover);
             if(hover!=planetHoverStage){planetHoverStage=hover;planetHover=hover<0?-1:planetLayout.byStage[hover].stat;planetHoverAt=Time.unscaledTime;planetTipPlaced=false;}
+            if(planetHover>=0&&GUI.enabled&&!ModalUp&&Time.unscaledTime-planetHoverAt>=.08f&&Event.current.type==EventType.Repaint)
+                QueueSkillPreview(planetHover);
             if (planetHover>=0 && GUI.enabled && !ModalUp && Time.unscaledTime-planetHoverAt>=.2f && planetStageRects.TryGetValue(planetHoverStage,out var target))
                 DrawRouteTooltip(planetLayout.byStage[planetHoverStage],target);
         }
@@ -130,10 +139,12 @@ namespace SalvageRun.Orbit
         void DrawRouteTooltip(PlanetSkillLayout.Node node,Rect target)
         {
             float sideSpace=Mathf.Max(target.xMin-planetArea.xMin-12,planetArea.xMax-target.xMax-12);
-            float w=Mathf.Clamp(Mathf.Min(300,sideSpace),210,planetArea.width-12), inner=w-24;
+            float w=Mathf.Clamp(Mathf.Min(300,sideSpace),210,planetArea.width-12), inner=w-32;
             var body=new GUIStyle(routeText){wordWrap=true};
             string desc=sim.SkillStageDescription(node.stat,node.level);
             string before=Val(SweepSim.Nodes[node.stat].id,node.from),after=Val(SweepSim.Nodes[node.stat].id,node.level);
+            if(SweepSim.Nodes[node.stat].id=="auto_pilot" && sim.AutoFromBadge)
+                before=UiText("자동 조종 배지 장착 중","Autopilot badge equipped");
             string reason;
             var previous=sim.PreviousRouteStep(node.stat,node.level);
             if(SweepSim.Nodes[node.stat].id=="auto_pilot"&&sim.AutoUnlocked)reason="AUTO "+(game.autoMode?"ON":"OFF")+UiText(" · 클릭하여 전환"," · Click to toggle");
@@ -144,12 +155,15 @@ namespace SalvageRun.Orbit
             else if(sim.S.lv[node.stat]<node.from)reason=UiText("앞 단계 구매 필요", "Previous stage required");
             else if(previous!=null&&sim.S.lv[previous.stat]<previous.level)reason=RouteStepTitle(previous.stat,previous.stage)+UiText(" 먼저 구매", " required");
             else reason=UiText("구매 ","Buy ")+KNum.Fmt(sim.StageCost(node.stat,node.from,node.level))+(sim.State(node.stat)==NodeSt.Poor?UiText(" · "," · ")+RoutePrice(System.Math.Max(0,sim.StageCost(node.stat,node.from,node.level)-sim.S.cash))+UiText(" 부족"," short"):"");
+            if (SweepSim.AwakeningFork(node.stat) &&
+                !sim.RouteBranchBlocked(node.stat) && sim.S.lv[node.stat]==0)
+                reason=UiText("둘 중 하나 선택 · ","Choose one · ")+reason;
             var statusStyle=new GUIStyle(routeTiny){wordWrap=true};
             float statusHeight=Mathf.Max(23,statusStyle.CalcHeight(new GUIContent(reason),inner));
             float dh=body.CalcHeight(new GUIContent(desc),inner),vh=body.CalcHeight(new GUIContent(before+"\n→ "+after),inner);
             float preview=PreviewKey(node.stat)==null?0:112;
             // Reserve line boxes and padding separately so wrapped copy never touches a divider.
-            float textHeight=44+dh+10+vh+9+statusHeight+12;
+            float textHeight=54+dh+13+vh+16+statusHeight+15;
             preview=Mathf.Min(preview,planetArea.height-8-textHeight-10);
             if(preview<64)preview=0;
             float h=textHeight+(preview>0?preview+10:0);
@@ -171,13 +185,20 @@ namespace SalvageRun.Orbit
                 if(tip.Overlaps(target))tip.x=PlanetChatReserved?DockChatRect.xMax+10:planetArea.x+4;
             }
             planetTipRect=tip;planetTipPlaced=true;
-            CastBox(tip,new Color(.025f,.04f,.065f));Frame(tip,new Color(.54f,.68f,.75f),2);
-            CastBox(new Rect(tip.x+8,tip.y+34,tip.width-16,1),new Color(.25f,.38f,.47f));
-            float tx=tip.x+12,ty=tip.y+6;
-            Lbl(new Rect(tx,ty,inner,24),Fit(RouteStepTitle(node.stat,node.stage),14,inner,routeText,11),routeText);ty=tip.y+44;
-            Lbl(new Rect(tx,ty,inner,dh),desc,body);ty+=dh+10;
+            Color ink=CircuitInk(node.stat);
+            KeyPlate(tip,DeckInk);
+            KeyPlate(InsetDeck(tip,1),Color.Lerp(MetalEdge,ink,.58f));
+            KeyPlate(InsetDeck(tip,3),DeckDisplay);
+            var headBox=new Rect(tip.x+5,tip.y+5,tip.width-10,36);
+            KeyPlate(headBox,Color.Lerp(DeckDisplay,ink,.12f));
+            MonitorLight(InsetDeck(headBox,3),ink);
+            Lamp(headBox.x+12,headBox.center.y,ink);
+            float tx=tip.x+16,ty=tip.y+54;
+            ReportText(new Rect(tx+14,headBox.y,inner-14,36),RouteStepTitle(node.stat,node.stage),15,"edf9ff",routeText);
+            Lbl(new Rect(tx,ty,inner,dh),desc,body);ty+=dh+13;
             if(preview>30){planetSmall=routeTiny;DrawSkillPreview(node.stat,new Rect(tx,ty,inner,preview));ty+=preview+10;}
-            Lbl(new Rect(tx,ty,inner,vh),before+"\n→ "+after,body);ty+=vh+9;
+            Lbl(new Rect(tx,ty,inner,vh),before+"\n→ "+after,body);ty+=vh+16;
+            CastBox(new Rect(tx,ty-9,inner,1),MetalEdge);
             Lbl(new Rect(tx,ty,inner,statusHeight),reason,statusStyle);
         }
     }

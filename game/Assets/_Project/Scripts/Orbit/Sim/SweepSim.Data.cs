@@ -26,6 +26,9 @@ namespace SalvageRun.Orbit.Sim
         // 🪐 행성 다섯 — 궤도 자리 (09-23 사장님 「여러 행성을 청소해 주는 느낌」). 청구서를 갚으면 허가증이 팔리고, 돈 내고 연다
         // spin 궤도 도는 빠르기 · hp 잔해 체력 배율 · pull 안쪽으로 끌리는 힘(목성) · gap 띠 가운데 빈 틈(토성 두 겹 고리) · storm 모래 폭풍(화성, 화면만)
         public struct OrbitDef { public string name, desc; public double bi, bo, mult, att, spin, hp, pull, gap, permit; public int sell; public bool storm; public double[] mix; public int nMin, nMax; public int[] forms, events; }
+        // A destination outside the campaign. Never append to OrbitOrder or the gate catalog.
+        public const int Mobius = 12;
+        static int EconomyRank(int orbit) => orbit == Mobius ? OrbitOrder.Length - 1 : Math.Max(0, Array.IndexOf(OrbitOrder, orbit));
         public static readonly OrbitDef[] Orbits =
         {
             new OrbitDef { name = Loc.T("지구"), desc = Loc.T("기본 궤도"),                         bi = 150, bo = 296, mult = 1, att = 0.10, spin = 1,    hp = 1,   sell = 0, permit = 0,       mix = new double[] { 60, 22, 4, 2, 5, 4, 1.2 },  nMin = 127, nMax = 212, forms = new[] { 0, 0 },       events = new[] { 0, 1 } },
@@ -40,18 +43,12 @@ namespace SalvageRun.Orbit.Sim
             new OrbitDef { name = Loc.T("오르트 구름"), desc = Loc.T("얼음 혜성 떼 · 단단하고 느림"),   bi = 155, bo = 410, mult = 24, att = 0.42, spin = 0.5,  hp = 7.2, sell = 18, permit = 60000000, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("태양권 계면"), desc = Loc.T("태양풍이 부딪히는 경계 · 출렁이는 잔해"),   bi = 160, bo = 420, mult = 24, att = 0.44, spin = 1.6,  hp = 9.6, sell = 22, permit = 60000000, storm = true, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
             new OrbitDef { name = Loc.T("성간 공간"), desc = Loc.T("태양 빛이 닿지 않는 곳 · 드문드문하지만 값이 가장 큼"),   bi = 165, bo = 430, mult = 24, att = 0.46, spin = 0.4,  hp = 13, sell = 28, permit = 60000000, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
+            new OrbitDef { name = Loc.T("뫼비우스"), desc = Loc.T("무한 궤도 · 5층마다 무작위 보스"),   bi = 165, bo = 430, mult = 24, att = 0.46, spin = 0.4,  hp = 13, sell = 28, permit = 0, mix = new double[] { 30, 16, 10, 12, 5, 9, 6 }, nMin = 320, nMax = 480, forms = new[] { 4, 3, 2, 1 }, events = new[] { 3, 4 } },
         };
         public static readonly string[] FormNames = { Loc.T("무리"), Loc.T("탱크 사슬"), Loc.T("케이블 망"), Loc.T("황금 금고"), Loc.T("난파 구역") };
         public static readonly string[] EventNames = { Loc.T("연료 보급선"), Loc.T("충돌 사고"), Loc.T("파편 폭풍"), Loc.T("황금 금고"), Loc.T("대충돌") };
         public static readonly string[] EventHint = { Loc.T("왼쪽에서 연료통 하나 · 부수면 연료 충전"), Loc.T("오른쪽 위에 파편 서른 · 뭉쳤을 때 쓸면 연쇄"), Loc.T("큰 화물선이 고철을 뿌리며 지나감 · 길목 차단"), Loc.T("황금 금고를 부수면 작은 금고 3개가 나옵니다"), Loc.T("오른쪽 위에 파편 60개 · 폭탄 위성 섞임") };   // 09-26 사장님 「뭐가 되는 건데?」
         public const double FuelIdle = 0.5, ShotFuel = 0.5, ClickFuel = 0.4, VolleyFuel = 2;   // ⛽ 연료 — 가만히 · 쏠 때(간격 비례) · 클릭 한 방 · 전탄
-        bool TargetNear(double x, double y)
-        {   // 조준점 근처에 부술 잔해가 있나 — 없으면 주 무기가 쉰다
-            if (SignaturePoint(x, y)>=0 || HazardAt(x, y) != null) return true;
-            double lim = Ship == HarpoonShip ? HarpoonHop : Math.Max(Math.Max(ClawR, PickR), 30) + 24;   // 🏹 작살(욘두 화살)은 튀는 반경 안에 하나라도 있으면 찾아간다 (c64a2d03)
-            foreach (var d in R.junk) { if (d.dead || d.fade < 0.3 || AutoIgnores(d)) continue; double dx = d.x - x, dy = d.y - y; if (P5VerticalHit(d, (d.BossConstruct)?lim+JR(d):lim, dx, dy)) return true; }
-            return false;
-        }
 
         // ───────────────────────── 트리 스물네 칸 (§8-2)
         public struct Node { public string id, branch, name, desc; public string[] par; public int seg, max; public double first, mult; public int depth, lane; }
@@ -190,8 +187,8 @@ namespace SalvageRun.Orbit.Sim
             N("w_orb_x", "arm", Loc.T("★ 궤도 포격 3단계"), Loc.T("발동 확률 ×2 · 위력 ×2 · 범위 ×1.3 (목성 항로 뒤)"), new[] { "w_orb_e" }, 1, 8000000, 1, 1, 0, 0), // 임시값 (11-30 같은 단계 같은 값)
             N("c_spin", "claw", Loc.T("예열 포신"), Loc.T("누르고 있으면 점점 빨라짐 · 최대 공격 속도 +30% (2초에 최대) · 떼면 식음"), new[] { "c_spd" }, 2, 400, 1.8, 3, 1, 0),
             N("e_brink", "eco", Loc.T("벼랑 끝"), Loc.T("연료 3초 남으면 잔해 값 ×2 · 단계마다 +1초"), new[] { "e_tip" }, 2, 900, 2.0, 3, 1, 0),
-            N("n_seed", "nova", Loc.T("초신성 씨앗"), Loc.T("12초마다 작은 별 · 둘레에서 부서진 잔해를 먹고 커짐 · 6초 뒤 고리 폭발"), new string[0], 1, 400, 2.6, 1, 0, 0),   // 임시값
-            N("n_rate", "nova", Loc.T("별 주기"), Loc.T("별 등장 간격 −3초 · −4.5초 · −6초"), new[] { "n_seed" }, 3, 500, 1.6, 4, 1, 0),   // 임시값
+            N("n_seed", "nova", Loc.T("초신성 씨앗"), Loc.T("9초마다 작은 별 · 둘레에서 부서진 잔해를 먹고 커짐 · 6초 뒤 고리 폭발"), new string[0], 1, 400, 2.6, 1, 0, 0),   // 임시값
+            N("n_rate", "nova", Loc.T("별 주기"), Loc.T("별 등장 간격 7초 · 5초 · 3초"), new[] { "n_seed" }, 3, 500, 1.6, 4, 1, 0),   // 임시값
             N("n_feed", "nova", Loc.T("먹는 범위"), Loc.T("잔해 흡수 범위 +40% · +60% · +80%"), new[] { "n_seed" }, 3, 600, 1.6, 4, 1, 1),   // 임시값
             N("n_blast", "nova", Loc.T("고리 폭발"), Loc.T("폭발 반경과 피해 +30% · +45% · +60%"), new[] { "n_feed" }, 4, 1800, 1.6, 4, 2, 0),   // 임시값
             N("n_twin", "nova", Loc.T("◆ 쌍둥이 별"), Loc.T("별이 두 개씩 뜸"), new[] { "n_seed" }, 1, 40000, 1, 1, 3, 0),   // 임시값
@@ -358,7 +355,7 @@ namespace SalvageRun.Orbit.Sim
             N("auto_pilot", "eco", "Auto", Loc.T("가까운 잔해를 자동으로 조준하고 공격합니다. 마우스를 누르면 직접 조작합니다."), new string[0], 1, 900000, 1, 1, 0, 0),
             N("bh_pull","claw","강한 흡입","블랙홀이 잔해를 끌어당기는 힘이 40% 증가합니다.",new string[0],1,160000,1.8,1,0,0),
             N("bh_ready","claw","빠른 블랙홀","출동 후 첫 블랙홀을 보장하는 명중 시점이 8초에서 5초로 빨라집니다.",new string[0],1,260000,1.8,1,0,0),
-            N("nova_early","claw","준비된 씨앗","첫 초신성 씨앗이 출동 12초 후 대신 6초 후에 나타납니다.",new string[0],1,1600000,1.8,1,0,0),
+            N("nova_early","claw","준비된 씨앗","출동 3초 후 첫 초신성 씨앗이 나타납니다.",new string[0],1,1600000,1.8,1,0,0),
             N("laser_cycle","claw","레이저 충전","주포를 쏠 때 레이저가 발동할 확률이 35% 증가합니다.",new string[0],1,30000,1.8,1,0,0),
             N("laser_pair","claw","쌍발 레이저","레이저 발사 시 근처 다른 잔해에도 위력 55%의 레이저를 쏩니다.",new string[0],1,350000,1.8,1,0,0),
             N("rail_cycle","claw","레일건 충전","주포를 쏠 때 레일건이 발동할 확률이 35% 증가합니다.",new string[0],1,240000000,1.8,1,0,0),
@@ -408,10 +405,14 @@ namespace SalvageRun.Orbit.Sim
             N("auto_boss","eco","보스 추적","보스 본체를 먼저 노립니다. 보스가 쏜 미사일과 복제체는 직접 조준하세요.",new[] { "auto_scan" },1,17500000,1,1,0,0),
             N("auto_volley","eco","자동 전탄","전탄 발사가 충전되면 바로 씁니다. 전탄 발사와 보조 무기 2개가 필요합니다.",new[] { "auto_boss" },1,28500000,1,1,0,0),
             N("auto_fuel","eco","연료 관리","연료가 30% 이하면 연료통을 먼저 노립니다.",new[] { "auto_scan" },1,12500000,1,1,0,0),
-            N("auto_hazard","eco","금고 탐색","일반 출동 중 AUTO가 황금 금고와 금고를 먼저 노립니다. 연료가 부족하면 연료를 우선합니다.",new[] { "auto_fuel" },1,95000000,1,1,0,0),
+            N("auto_hazard","eco","위험 탐색","일반 출동에서 위험 잔해와 금고를 먼저 쏩니다. 연료가 부족하면 연료가 최우선입니다.",new[] { "auto_fuel" },1,95000000,1,1,0,0),
             N("o_density","eco","잔해 밀집","궤도 크기는 그대로 두고 잔해 수를 늘립니다.",new string[0],1,1200000,1,3,0,0),
+            N("n_hyper","nova","극초신성","별이 흡수한 잔해로 전 궤도를 폭발시킵니다.",new[]{"n_twin"},1,18000000000,1,1,0,0),
+            N("n_sun","nova","태양화","첫 별이 태양으로 자라 출동이 끝날 때까지 홍염을 뿜습니다.",new[]{"n_twin"},1,18000000000,1,1,0,0),
+            N("b_binary","bh","쌍성 붕괴","두 블랙홀이 서로를 돌며 잔해를 모은 뒤 합쳐집니다.",new[]{"b_after"},1,12000000000,1,1,0,0),
+            N("b_white","bh","화이트홀","삼킨 잔해를 사방으로 쏴 적을 관통합니다.",new[]{"b_after"},1,12000000000,1,1,0,0),
         };
-        public const int NodeCount = 340;   // 임시값
+        public const int NodeCount = 344;   // 임시값
         /// <summary>◆ 핵심 칸 — 돈 + 열쇠 하나 (부품 가게에서 산다). 각성도 여기</summary>
         static readonly HashSet<string> FormerKeyNodes = new HashSet<string> { "o_mega", "w_laser_a", "w_chain_a", "k_claw", "k_drone", "k_bh", "k_eco", "k_route", "w_slot2", "w_vac_a", "w_mine_a", "w_frz_a", "w_clus_a", "w_rail_a", "w_orb_a", "w_laser_b", "w_chain_b", "w_vac_b", "w_mine_b", "w_frz_b", "w_clus_b", "w_rail_b", "w_orb_b", "x_claw_arm", "x_arm_drone", "x_drone_bh", "x_route_claw", "n_twin" };
         public static readonly string[] WeaponName = { Loc.T("집게 빔"), Loc.T("레이저"), Loc.T("전격 구체"), Loc.T("청소기"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격") };

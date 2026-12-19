@@ -73,8 +73,27 @@ namespace SalvageRun.Orbit
         }
 
         SpriteRenderer bgView;                                                          // 🌌 (옛) 통 배경 — 지금은 안 쓴다
-        readonly List<(SpriteRenderer sr, Vector2 at, float par)> bgParts = new List<(SpriteRenderer, Vector2, float)>();   // 🌌 배경 조각 (성운 그림에서 잘라 낸 은하 · 구름)
+        readonly List<(SpriteRenderer sr, Vector2 at, float par, float alpha, bool galaxy)> bgParts = new();   // 🌌 배경 조각 (성운 그림에서 잘라 낸 은하 · 구름)
         readonly List<(SpriteRenderer sr, Vector3 at, float par)> stars = new List<(SpriteRenderer, Vector3, float)>();
+        int detailedSky = -1;
+        // Stage the small existing galaxies against the new cloud banks, outside the aim area.
+        void SetSkyDetails(int id)
+        {
+            if (id == detailedSky) return;
+            detailedSky = id;
+            for(int i=0;i<bgParts.Count;i++)
+            {
+                var part=bgParts[i];
+                bool left=part.at.x<0;
+                part.sr.enabled=id!=SweepSim.Mobius && (!part.galaxy || (id%3==0 ? left : id%3==1 && !left));
+                if(!part.sr.enabled)continue;
+                var c=part.sr.color;
+                c.a=part.alpha*(part.galaxy?.79f:.34f);
+                part.sr.color=c;
+                part.sr.transform.rotation=Quaternion.Euler(0,0,(id*41+i*107)%125-60);
+            }
+        }
+
         void UpdateStars()
         {
             bool on = PerspectiveOn;
@@ -88,7 +107,7 @@ namespace SalvageRun.Orbit
             foreach (var (n, at, w, a, par) in new[] { ("galaxy_a", new Vector2(9.5f, 4.6f), 3.2f, 0.75f, 0.85f), ("galaxy_b", new Vector2(-10.5f, -3.8f), 3.8f, 0.6f, 0.85f), ("wisp_a", new Vector2(-5.5f, 3.2f), 7.5f, 0.32f, 0.9f), ("wisp_b", new Vector2(6.5f, -4.4f), 6.5f, 0.28f, 0.9f) })
             {
                 var sp = Resources.Load<Sprite>("bgparts/" + n); if (sp == null) continue;
-                var sr = Make(sp, at, w, new Color(1, 1, 1, a), -40); bgParts.Add((sr, at, par));
+                var sr = Make(sp, at, w, new Color(1, 1, 1, a), -40); bgParts.Add((sr, at, par, a, n.StartsWith("galaxy")));
             }
             if (nb != null) bgView = Make(nb, Vector3.zero, 1f, new Color(0.42f, 0.42f, 0.5f), -50);   // 어둡게 — 쓰레기보다 뒤로
             var r = new System.Random(5);
@@ -96,7 +115,7 @@ namespace SalvageRun.Orbit
             for (int i = 0; i < 220; i++)
             {
                 var p = new Vector3((float)(r.NextDouble() * 24 - 12), (float)(r.NextDouble() * 12 - 6));
-                var sr = Make(star, p, 0.04f + (float)r.NextDouble() * 0.03f, new Color(1, 1, 1, 0.08f + (float)r.NextDouble() * 0.3f), 0);
+                var sr = Make(star, p, 0.035f + (float)r.NextDouble() * 0.025f, new Color(1, 1, 1, 0.035f + (float)r.NextDouble() * 0.13f), -39);
                 stars.Add((sr, p, i % 3 == 0 ? 0.55f : i % 3 == 1 ? 0.75f : 0.92f));   // 임시값: 가까운 별일수록 더 많이 흔들림
             }
         }

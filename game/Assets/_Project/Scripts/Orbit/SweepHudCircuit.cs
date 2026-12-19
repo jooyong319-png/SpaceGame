@@ -51,7 +51,7 @@ namespace SalvageRun.Orbit
         {
             int route=SweepSim.SkillRoute(n.stat);
             if(route>=0&&!sim.ResearchVisible(route))return false;
-            if(sim.S.lv[n.stat]>=n.level)return true;
+            if(sim.SkillLevel(n.stat)>=n.level)return true;
             if(sim.S.lv[n.stat]<n.from)return false;
             if(route<0)return n.zone<=sim.ZoneOpen&&sim.AutoReady(n.stat);
             var previous=sim.PreviousRouteStep(n.stat,n.level);
@@ -59,7 +59,7 @@ namespace SalvageRun.Orbit
         }
         int CircuitStepState(PlanetSkillLayout.Node n)
         {
-            if(sim.S.lv[n.stat]>=n.level)return 3;
+            if(sim.SkillLevel(n.stat)>=n.level)return 3;
             int route=SweepSim.SkillRoute(n.stat);
             if(route>=0&&!sim.ResearchVisible(route))return 0;
             if(route<0&&n.zone>sim.ZoneOpen)return 0;
@@ -226,10 +226,17 @@ namespace SalvageRun.Orbit
                 var steps=sim.RouteSteps(route);var u=RadialDirection(route);var tangent=new Vector2(-u.y,u.x);
                 for(int i=0;i<steps.Count;i++)
                 {
-                    int slot=SweepSim.RouteBranchSlot(steps[i].stat);bool fork=SweepSim.RouteBranches.ContainsKey(route);
+                    int slot=SweepSim.RouteBranchSlot(steps[i].stat);
                     int row=i;float side=0;
-                    if(fork&&slot>=0){row=2+slot%2;side=slot<2?-54:54;}
+                    if(slot>=0)
+                    {
+                        if (SweepSim.RouteBranches[route].Length == 2) { row=steps.Count-2; side=slot==0?-27:27; }
+                        else { row=2+slot%2; side=slot<2?-54:54; }
+                    }
                     var desired=new Vector2(u.x*108,u.y*108)+u*(row*36)+tangent*side;
+                    // Split the angled black-hole route at one junction and leave room for both prices.
+                    if(slot>=0 && route==1)
+                        desired=circuitPoints[steps[steps.Count-3].key]+new Vector2(-54,slot==0?36:-36);
                     // Bend the short Tesla branch into the gap below bombardment, clear of the mine forks.
                     if (SweepSim.SkillRoutes[route][0]=="w_chain")
                         desired = i==0 ? new Vector2(-72,36) : desired + new Vector2(54,i==1?72:90);
@@ -240,7 +247,12 @@ namespace SalvageRun.Orbit
             foreach(var pair in circuitPoints)
             {
                 int parent=circuitParents[pair.Key];var from=parent<0?Vector2.zero:circuitPoints[parent];
-                circuitWires[pair.Key]=CircuitPath(from,pair.Value,parent<0);
+                if (SweepSim.AwakeningFork(pair.Key/32))
+                {
+                    float x = (from.x + pair.Value.x)*.5f;
+                    circuitWires[pair.Key] = new[]{from,new Vector2(x,from.y),new Vector2(x,pair.Value.y),pair.Value};
+                }
+                else circuitWires[pair.Key]=CircuitPath(from,pair.Value,parent<0);
             }
         }
 
@@ -351,7 +363,7 @@ namespace SalvageRun.Orbit
                 circuitZoom=reduceMotion?circuitZoomGoal:Mathf.Lerp(circuitZoom,circuitZoomGoal,blend);
                 circuitPan=reduceMotion?circuitPanGoal:Vector2.Lerp(circuitPan,circuitPanGoal,blend);
             }
-            Lbl(new Rect(left+12,60,300,22),UiText("칸을 구매하면 다음 회로가 열립니다","Buy a node to reveal the next circuit"),routeTiny);
+            Lbl(new Rect(left+32,61,282,22),UiText("칸을 구매하면 다음 회로가 열립니다","Buy a node to reveal the next circuit"),routeTiny);
             // Draw continuously under the chat overlay; only interaction excludes the chat rectangle.
             DrawCircuitClip(planetArea,ref hover);
             DrawCircuitPrices();
@@ -393,7 +405,7 @@ namespace SalvageRun.Orbit
             DrawCircuitBlueprint(clip);
             foreach(int key in circuitVisible)
             {
-                var n=planetLayout.byStage[key];int route=SweepSim.SkillRoute(n.stat);var ink=sim.S.lv[n.stat]>=n.level?CircuitInk(n.stat):Color.Lerp(BpWire,CircuitInk(n.stat),.25f);
+                var n=planetLayout.byStage[key];int route=SweepSim.SkillRoute(n.stat);var ink=sim.SkillLevel(n.stat)>=n.level?CircuitInk(n.stat):Color.Lerp(BpWire,CircuitInk(n.stat),.25f);
                 if(CircuitStepState(n)==1)ink.a=.4f;
                 float progress=reduceMotion?1:Mathf.Clamp01((Time.unscaledTime-circuitAppeared[key])/.22f);
                 var path=circuitWires[key];float length=0;for(int i=1;i<path.Length;i++)length+=Vector2.Distance(path[i-1],path[i]);
@@ -403,7 +415,7 @@ namespace SalvageRun.Orbit
                     float len=Vector2.Distance(path[i-1],path[i]);if(len<.01f)continue;
                     var end=Vector2.Lerp(path[i-1],path[i],Mathf.Min(1,remaining/len));
                     var a=CircuitScreen(path[i-1])-clip.position;var b=CircuitScreen(end)-clip.position;
-                    if(sim.S.lv[n.stat]>=n.level)PlanetWire(a,b,ink,false,Mathf.Max(1,1.35f*circuitZoom));
+                    if(sim.SkillLevel(n.stat)>=n.level)PlanetWire(a,b,ink,false,Mathf.Max(1,1.35f*circuitZoom));
                     else
                     {
                         float distance=Vector2.Distance(a,b),dash=Mathf.Max(2,2.2f*circuitZoom);var direction=(b-a).normalized;
@@ -466,7 +478,7 @@ namespace SalvageRun.Orbit
                     {
                         circuitSelected=route;if(SweepSim.Nodes[n.stat].id=="auto_pilot"&&sim.AutoUnlocked)game.ToggleAuto();
                         else if(can){int before=sim.S.lv[n.stat];RouteBuy(n);if(sim.S.lv[n.stat]>before)circuitFocusNext=key;}
-                        else if(!owned){OrbitSfx.Play("clank",.35f,.05f,0);circuitDenied[key]=Time.unscaledTime;routeNotice=silhouette?UiText("앞 칸을 먼저 구매하세요","Buy the previous node first"):sim.State(n.stat)==NodeSt.Poor?UiText("구매 자금이 부족합니다","Not enough credits"):UiText("아직 구매 조건을 충족하지 못했습니다","Requirements not met yet");routeNoticeUntil=Time.unscaledTime+2;}
+                        else if(!owned){OrbitSfx.Play("clank",.35f,.05f,0);circuitDenied[key]=Time.unscaledTime;routeNotice=sim.RouteBranchBlocked(n.stat)?UiText("다른 갈래 선택 중 · 무료 초기화로 변경","Other path chosen · reset for free"):silhouette?UiText("앞 칸을 먼저 구매하세요","Buy the previous node first"):sim.State(n.stat)==NodeSt.Poor?UiText("구매 자금이 부족합니다","Not enough credits"):UiText("아직 구매 조건을 충족하지 못했습니다","Requirements not met yet");routeNoticeUntil=Time.unscaledTime+2;}
                     }
                 }
 
@@ -486,11 +498,14 @@ namespace SalvageRun.Orbit
                 foreach(int other in circuitVisible)if(other!=key&&r.Overlaps(CircuitSquare(CircuitScreen(circuitPoints[other]),24*circuitZoom))){overlap=true;break;}
                 if(overlap)continue;
                 bool can=sim.State(n.stat)==NodeSt.Can;
+                bool blocked=sim.RouteBranchBlocked(n.stat);
                 // Keep the price legible at the opening scale while leaving space for the next tile.
                 var style=new GUIStyle(routeCenter){fontSize=Mathf.Max(r.height>=14?11:9,Mathf.RoundToInt(10*circuitZoom*.54545f)),normal={textColor=can?new Color(1,.87f,.58f):new Color(.72f,.79f,.86f)}};
                 double amount=sim.StageCost(n.stat,n.from,n.level);
-                string price=KNum.Fmt(amount);
-                if(style.CalcSize(new GUIContent(price)).x>r.width)price=KNum.Short(amount);
+                string price=blocked ? UiText("잠김","Locked") : KNum.Fmt(amount);
+                if(!blocked && style.CalcSize(new GUIContent(price)).x>r.width)price=RoutePrice(amount);
+                float width=Mathf.Min(r.width,Mathf.Ceil(style.CalcSize(new GUIContent(price)).x)+7);
+                CastBox(new Rect(Mathf.Round(r.center.x-width*.5f),r.y+1,width,r.height-2),new Color(.019f,.038f,.062f,.94f));
                 Lbl(r,Fit(price,style.fontSize,r.width,style,8),style);circuitPriceRects[key]=r;
             }
         }
@@ -595,6 +610,7 @@ namespace SalvageRun.Orbit
                 if (flashLv == 0 && front.width > 4 * z) Frame(front, SweepGame.Amber2, 2 * z);
             }
             Frame(r, ink, 1.5f);
+            Illuminate(Lens.Die,r,SweepGame.Amber,1,new Vector4(power,0,0,0),clip:new Rect(0,0,clip.width,clip.height));
             var inner = Color.Lerp(off, SweepGame.Amber, Ease((power - .42f) / .22f));
             inner.a = .45f;
             Frame(CircuitSquare(p, size * .56f), inner, 1);

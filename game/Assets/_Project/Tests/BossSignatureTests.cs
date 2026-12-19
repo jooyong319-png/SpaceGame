@@ -40,8 +40,10 @@ namespace SalvageRun.Tests
             for (int floor = 1; floor <= 4; floor++)
             {
                 s.SetOrbit(0);
+                s.SetEndlessLook(0);
+                Assert.That(s.DisplayOrbit, Is.Zero);
                 s.StartRun();
-                Assert.That(s.R.launchOrbit, Is.Zero);
+                Assert.That(s.R.launchOrbit, Is.EqualTo(SweepSim.Mobius));
                 Assert.That(s.R.launchGate, Is.Null);
                 Land(s);
             }
@@ -60,6 +62,7 @@ namespace SalvageRun.Tests
                 Assert.That(s.R.launchOrbit, Is.EqualTo(s.MaxOrbit));
                 var gate = s.R.launchGate;
                 Assert.That(gate, Is.Not.Null);
+                Assert.That(gate.max, Is.EqualTo(93_750));
                 if (left > 0) Assert.That(gate.hp, Is.EqualTo(left));
                 gate.hp = left = 123;
                 Land(s);
@@ -81,6 +84,44 @@ namespace SalvageRun.Tests
         }
 
         [Test]
+        public void MobiusIsCosmeticOnlyAndKeepsTheSameFloorAcrossReloads()
+        {
+            var s = EndlessPilot(13);
+            var control = EndlessPilot(13);
+            Assert.That(s.DisplayOrbit, Is.EqualTo(SweepSim.Mobius));
+            Assert.That(Array.IndexOf(SweepSim.OrbitOrder,SweepSim.Mobius), Is.EqualTo(-1));
+            Assert.That(SweepSim.PlanetMulOf(SweepSim.Mobius), Is.EqualTo(SweepSim.PlanetMulOf(11)));
+            Assert.That(s.Frontier, Is.EqualTo(11));
+            var preview = s.R;
+            for (int i=0; i<SweepSim.Orbits.Length; i++)
+            {
+                s.SetEndlessLook(i);
+                Assert.That(s.DisplayOrbit, Is.EqualTo(i));
+                Assert.That(s.S.orbit, Is.EqualTo(SweepSim.Mobius));
+                Assert.That(s.R, Is.SameAs(preview));
+                Assert.That(s.Rank, Is.EqualTo(11));
+                Assert.That(s.HpMul, Is.EqualTo(control.HpMul));
+                Assert.That(s.ValMult, Is.EqualTo(control.ValMult));
+            }
+            // Selecting a skin must not advance the RNG or move spawns.
+            s.SetEndlessLook(4);
+            s.StartRun(); control.StartRun();
+            Assert.That(s.R.junk[0].x,Is.EqualTo(control.R.junk[0].x));
+            Assert.That(s.R.junk[0].y,Is.EqualTo(control.R.junk[0].y));
+            s.SetEndlessLook(2);
+            Assert.That(s.DisplayOrbit,Is.EqualTo(4));
+            Land(s);
+            s = Reload(s,22);
+            Assert.That(s.DisplayOrbit,Is.EqualTo(4));
+            Assert.That(s.M.depth,Is.EqualTo(2));
+            Assert.That(s.LaunchOrbit,Is.EqualTo(SweepSim.Mobius));
+            s.S.version=55; s.S.orbit=0; s.S.endlessLook=0;
+            s = Reload(s,23);
+            Assert.That(s.DisplayOrbit,Is.EqualTo(SweepSim.Mobius));
+            Assert.That(s.M.depth,Is.EqualTo(2));
+        }
+
+        [Test]
         public void EndlessCheckpointsNeverRepeatOrTriggerCleanup()
         {
             var s = EndlessPilot(55);
@@ -89,6 +130,11 @@ namespace SalvageRun.Tests
             {
                 Assert.That(s.M.depth, Is.EqualTo(floor));
                 Assert.That(s.GateUp, Is.EqualTo(floor % 5 == 0));
+                int picked=s.BossRank;
+                s.SetEndlessLook(floor%13);
+                Assert.That(s.DisplayOrbit, Is.EqualTo(floor%13));
+                Assert.That(s.BossRank, Is.EqualTo(picked));
+                Assert.That(s.LaunchOrbit, Is.EqualTo(SweepSim.Mobius));
                 s.StartRun();
                 if (floor % 5 == 0)
                 {
@@ -128,6 +174,7 @@ namespace SalvageRun.Tests
                 Assert.That(s.Boss.kind, Is.EqualTo(SweepSim.SignatureFor(z)));
                 Assert.That(s.Boss.phase, Is.EqualTo(2));
                 Assert.That(s.Frontier, Is.EqualTo(11));
+                Assert.That(s.BossImpactFraction, Is.EqualTo(.10).Within(1e-6));
             }
         }
 
@@ -185,7 +232,7 @@ namespace SalvageRun.Tests
                 string label=b.kind.ToString();
                 for(int f=0;f<490 && b.phase==2;f++)Solve(s,z);
                 Assert.IsTrue(s.BossStunned,label);
-                Assert.AreEqual(15,s.GateDamage(s.GateJunk,10),label);
+                Assert.AreEqual(z>=9?65:z>=7?51:37,s.GateDamage(s.GateJunk,20),label);
                 Assert.AreEqual(0,b.hitsTaken,label);
                 Assert.AreEqual(0,s.R.lostToBoss,label);
                 for(int f=0;f<220 && b.phase!=0;f++)Frame(s);
@@ -217,7 +264,8 @@ namespace SalvageRun.Tests
                 Assert.AreEqual(1,b.failures,label);
                 Assert.IsFalse(s.BossStunned,label);
                 Assert.AreEqual(z==1?0:1,b.hitsTaken,label);
-                Assert.AreEqual(z==1?0:7,s.R.lostToBoss,.00001,label);
+                double fraction = new[] { .10, 0, .10, .10, .10, .10, .10, .15, .165, .18, .195, .21 }[z];
+                Assert.AreEqual(70*fraction,s.R.lostToBoss,.00001,label);
                 if(z==1)Assert.AreEqual(Math.Ceiling(s.GateJunk.max*.12),b.shield);
             }
         }
@@ -335,7 +383,7 @@ namespace SalvageRun.Tests
             Assert.AreEqual(0,s.R.lostToBoss);
             for(int i=0;i<24;i++)Frame(s);
             Assert.AreEqual(1,s.Boss.hitsTaken);
-            Assert.AreEqual(7,s.R.lostToBoss,.001);
+            Assert.AreEqual(70*.165,s.R.lostToBoss,.001);
         }
 
         [Test]
@@ -491,7 +539,7 @@ namespace SalvageRun.Tests
             Assert.AreEqual(0,s.R.lostToBoss);
             for(int i=0;i<60;i++)Frame(s);
             Assert.AreEqual(1,s.Boss.hitsTaken);
-            Assert.AreEqual(7*survivors/3.0,s.R.lostToBoss,1e-6);
+            Assert.AreEqual(70*.18*survivors/3.0,s.R.lostToBoss,1e-6);
         }
 
         [Test]

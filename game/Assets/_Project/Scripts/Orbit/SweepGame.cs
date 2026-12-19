@@ -32,7 +32,7 @@ namespace SalvageRun.Orbit
         readonly List<SpriteRenderer> podViews = new List<SpriteRenderer>();
         SpriteRenderer shipView, shipFlame;
         readonly List<SpriteRenderer> mineViews = new List<SpriteRenderer>();
-        SpriteRenderer earth, ringB, ringF, atmo, rim, band, bandGlow, claw, clawRing, clawWind, holeCore, holeGlow, moon, sun, sunCore;
+        SpriteRenderer earth, ringB, ringF, atmo, rim, band, bandGlow, holeCore, holeGlow, moon, sun, sunCore;
         float t, saveTimer, bandInner = -1, earthR = 120, camBase;
         SpriteRenderer atmoDash; Sprite thinRing; readonly SpriteRenderer[] tracks = new SpriteRenderer[5]; readonly Transform[] trackRoot = new Transform[5]; readonly SpriteRenderer[] trackDots = new SpriteRenderer[30]; readonly float[] dotPhase = new float[30];
         public bool aimOn, holdOn;
@@ -160,11 +160,8 @@ namespace SalvageRun.Orbit
             for (int k = 0; k < 5; k++) { trackRoot[k] = new GameObject("Track" + k).transform; trackRoot[k].SetParent(transform, false); tracks[k].sprite = dashRing; tracks[k].transform.SetParent(trackRoot[k], false); tracks[k].transform.localPosition = Vector3.zero; tracks[k].transform.localScale = Vector3.one; }
             atmoDash = Make(ShapeRing(512, 0.70f, 0.712f, 1, 64), Vector3.zero, 3.4f, new Color(1, 1, 1, 0), 4);   // 대기 빛은 그대로 두고 위에 옅은 점선 테만 (빛을 빼면 행성 둘레가 검게 비어 반달 띠가 보였다)
             foreach (var d in trackDots) d.sprite = square;
-            claw = Make(droneArt, Vector3.zero, 0.5f, Color.white, 70);
             shipView = Make(droneArt, Vector3.zero, 0.62f, new Color(1f, 0.9f, 0.7f), 72);            // 🚀 청소선 — 궤도 바깥에서 조준 쪽으로 (09-24)
             shipFlame = Make(glow, Vector3.zero, 0.5f, new Color(1f, 0.6f, 0.25f, 0.6f), 71);
-            clawRing = Make(ring, Vector3.zero, 1.7f, new Color(1f, 0.76f, 0.3f, 0.8f), 69);
-            clawWind = Make(disc, Vector3.zero, 0.18f, Amber2, 71);
             holeGlow = Make(glow, Vector3.zero, 1f, Violet, HoleHaloOrder);
             holeCore = Make(disc, Vector3.zero, 0.4f, Color.black, HoleCoreOrder);
 
@@ -397,10 +394,11 @@ namespace SalvageRun.Orbit
             if (mouse == null || hud == null || hud.Blocking || (ignoringSkipPress && !autoMode)) return;
             Vector2 sp = mouse.position.ReadValue();
             hud.overAuto=hud.OverAutoAt(sp);
+            bool instrument=hud.overAuto||hud.FlightSettingsAt(sp);
             bool inside = ViewRect.Contains(sp);
             if ((sp - lastMouse).sqrMagnitude > 4) { idleT = 0; lastMouse = sp; } else idleT += Time.deltaTime;
             // 🎯 자동 조준 — 사면 늘 스스로 잔해를 찾는다. 왼쪽 단추를 누르고 있을 때만 마우스로 직접 (사장님 「마우스 따라다니는데?」)
-            bool manual = !ignoringSkipPress && inside && !hud.overSkill && !hud.overAuto && !hud.overVolley && mouse.leftButton.isPressed;
+            bool manual = !ignoringSkipPress && inside && !hud.overSkill && !instrument && !hud.overVolley && mouse.leftButton.isPressed;
             sim.MouseHeld = manual;
             if (manual) sim.SetAutoInput(autoMode, true);
             if ((manual || !autoMode) && !sim.R.over) sim.R.idleT = 0;          // ★ 게으름 보너스 — 손을 대면 처음부터
@@ -412,15 +410,15 @@ namespace SalvageRun.Orbit
             Vector3 w = ScreenToWorld(sp);
             aimPx = WorldToPx(w);
             aimOn = true;
-            if (hud.overSkill || hud.overAuto || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
-            else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { retKick = Mathf.Max(retKick, 1f); shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
+            if (hud.overSkill || instrument || hud.overVolley) aimOn = false;          // 스킬 칸 위 — 빔 자리는 그대로 둔다
+            else if (mouse.leftButton.wasPressedThisFrame && !sim.R.over && sim.ClickShot(aimPx.x, aimPx.y)) { shake = Mathf.Max(shake, 0.04f); OrbitSfx.Play("clank", 0.5f, 0.02f, 0.1f); }   // 👆 수동 사격
         }
 
         Vector2 lastMouse; float idleT;
         readonly SweepAutoAim autoPilot = new SweepAutoAim();
         public bool autoAiming, autoMode;
         public static float ShakeMul = 1f, FlashMul = 1f;               // ⚙ 설정 — 흔들림 · 번쩍임
-        float brokeWinT, brokeStopT; int brokeWinN;                                   // 💥 최근 0.25초 부서진 수 — 적을 때만 굵은 연출
+        float brokeWinT; int brokeWinN;                                   // 💥 최근 0.25초 부서진 수 — 적을 때만 굵은 연출
         bool autoUnlockedLast;
         void SyncAutoUnlock()
         {
@@ -429,7 +427,7 @@ namespace SalvageRun.Orbit
             else if (!autoUnlockedLast)
             {
                 autoMode = PlayerPrefs.GetInt("orbit.auto", 1) != 0;
-                if (!sim.M.flags.Contains("auto:unlocked"))
+                if (!sim.AutoFromBadge && !sim.M.flags.Contains("auto:unlocked"))
                 {
                     sim.M.flags.Add("auto:unlocked");
                     hud?.Banner(Loc.En ? "AUTO purchased · watch your ship work" : "Auto 구매 완료 · 이제 청소선에 맡겨보세요", 1, 4f);
@@ -493,7 +491,11 @@ namespace SalvageRun.Orbit
         {
             GUI.depth = 100;
             if (Event.current.type == EventType.Layout) EnsurePixRT();                     // 창 크기가 바뀌면 격자도 다시
-            if (Event.current.type == EventType.Repaint && pixRT != null) GUI.DrawTexture(ViewRect, pixRT, ScaleMode.StretchToFill, false);
+            if (Event.current.type == EventType.Repaint && pixRT != null)
+            {
+                GUI.DrawTexture(ViewRect,pixRT,ScaleMode.StretchToFill,false);
+                GlassView();
+            }
         }
 
         public Vector3 PxToWorld(double x, double y) => new Vector3((float)(x - 480) / PxPerUnit, (float)(310 - y) / PxPerUnit, 0);

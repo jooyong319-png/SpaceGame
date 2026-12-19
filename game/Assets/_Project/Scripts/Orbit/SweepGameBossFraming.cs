@@ -23,7 +23,16 @@ namespace SalvageRun.Orbit {
             float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / 600f : 0f;   // 옆 방으로 밀리면 창밖도 같이
             cam.transform.position = new Vector3(camX, camBase, -10) + (Vector3)(Random.insideUnitCircle * shake * ShakeMul);
             ApplyBossFraming(dt);
-            foreach (var bp in bgParts) bp.sr.transform.position = new Vector3(bp.at.x + (PerspectiveOn ? cam.transform.position.x : camX) * bp.par, bp.at.y + (PerspectiveOn ? cam.transform.position.y : camBase) * bp.par, 0);   // 원근 켬이면 흔들림도 겹마다 다르게
+            float offsetY=Mathf.Sin((detailedSky+1)*2.39f);
+            float halfHeight=cam.orthographicSize;
+            foreach(var bp in bgParts)
+            {
+                if(!bp.sr.enabled)continue;
+                float x=Mathf.Sign(bp.at.x)*halfHeight*(bp.galaxy?1.36f:1.15f);
+                float y=halfHeight*(bp.galaxy?.53f:.34f)*Mathf.Sign(bp.at.y)*offsetY;
+                bp.sr.transform.position=new Vector3(x+(PerspectiveOn?cam.transform.position.x:camX)*bp.par,
+                    y+(PerspectiveOn?cam.transform.position.y:camBase)*bp.par,0);
+            }
             UpdateStars();
             if (bgView != null)
             {

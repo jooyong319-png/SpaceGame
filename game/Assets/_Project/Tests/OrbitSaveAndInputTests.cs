@@ -68,10 +68,43 @@ namespace SalvageRun.Tests
             finally { UnityEngine.Object.DestroyImmediate(go); }
         }
 
+        [TestCase(0f)]
+        [TestCase(53.33333f)]
+        [TestCase(220f)]
+        public void CockpitInstrumentsStayInTheirOwnPanel(float offset)
+        {
+            var go = new GameObject("Cockpit instrument layout"); go.SetActive(false);
+            try
+            {
+                var hud = go.AddComponent<SweepHud>();
+                typeof(SweepHud).GetField("ox", PrivateInstance).SetValue(hud, offset);
+                Rect Slot(string name) => (Rect)typeof(SweepHud).GetProperty(name, PrivateInstance).GetValue(hud);
+                var slots = new[] { "ShipScreen", "PressScreen", "ChatScreen", "CollectionKey",
+                    "ReportKey", "UpgradeKey", "LaunchKey", "RouteScreen" };
+                for (int i = 0; i < slots.Length; ++i)
+                {
+                    Rect r = Slot(slots[i]);
+                    Assert.That(r.xMin, Is.GreaterThanOrEqualTo(offset), slots[i]);
+                    Assert.That(r.xMax, Is.LessThanOrEqualTo(offset+960), slots[i]);
+                    Assert.That(r.yMin, Is.GreaterThan(0), slots[i]);
+                    Assert.That(r.yMax, Is.LessThan(600), slots[i]);
+                    for (int j = 0; j < i; ++j)
+                        Assert.IsFalse(r.Overlaps(Slot(slots[j])), slots[i]+" / "+slots[j]);
+                }
+                Assert.That(Slot("UpgradeKey").yMax, Is.LessThan(Slot("LaunchKey").yMin));
+                Assert.That(Slot("LaunchKey").center.x, Is.EqualTo(offset+480).Within(.01f));
+                Assert.That(Slot("RouteScreen").xMin, Is.GreaterThanOrEqualTo(offset+680));
+                Assert.That(Slot("RouteScreen").xMax, Is.LessThanOrEqualTo(offset+870));
+                Assert.That(Slot("ChatScreen").xMax, Is.LessThanOrEqualTo(offset+275));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
+        }
+
         [TestCase("settingsOpen")]
         [TestCase("newsOpen")]
         [TestCase("forkCompare")]
         [TestCase("wipeAsk")]
+        [TestCase("lockerOpen")]
         public void ModalBlocksLaunchAndRoomKeys(string modal)
         {
             var go = new GameObject("Orbit modal test"); go.SetActive(false);

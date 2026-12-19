@@ -10,10 +10,14 @@ namespace SalvageRun.Orbit
     {
         // ⚙ 설정 — 늘 오른쪽 위 (09-24 사장님 18번 「소리 설정 버튼 · 항상 오른쪽 위」). 시안 https://claude.ai/artifact/CthkM2c8KDnFcaxG8m5zJt
         public bool settingsOpen;
+        int flightLighting = 1;
+        internal bool FlightLighting => flightLighting == 1;
         float vol = -1, sfxVol = 1; int shakeLv, flashLv, perspLv;
         static readonly float[] ShakeLvMul = { 1f, 0.4f, 0f }, FlashLvMul = { 1f, 0.35f };
         void LoadSettings()
         {
+            flightLighting = Mathf.Clamp(PlayerPrefs.GetInt("orbit.flightLighting", 1), 0, 1);
+            deckLighting = Mathf.Clamp(PlayerPrefs.GetInt("orbit.deckLighting", 1), 0, 1);
             vol = PlayerPrefs.GetFloat("orbit.vol", 0.7f); sfxVol = PlayerPrefs.GetFloat("orbit.sfx", 1f);
             shakeLv = PlayerPrefs.GetInt("orbit.shake", 0); flashLv = PlayerPrefs.GetInt("orbit.flash", 0); perspLv = PlayerPrefs.GetInt("orbit.persp", 1);
             manualFire = true;                                                 // 👆 수동 공격으로 확정 (09-26 사장님 「아싸리 수동으로 하자」)
@@ -49,19 +53,31 @@ namespace SalvageRun.Orbit
         }
         void SaveSettings()
         {
+            PlayerPrefs.SetInt("orbit.flightLighting", flightLighting);
+            PlayerPrefs.SetInt("orbit.deckLighting", deckLighting);
             PlayerPrefs.SetFloat("orbit.vol", vol); PlayerPrefs.SetFloat("orbit.sfx", sfxVol); PlayerPrefs.SetFloat("orbit.bgm", OrbitMusic.Vol);
             PlayerPrefs.SetInt("orbit.shake", shakeLv); PlayerPrefs.SetInt("orbit.flash", flashLv); PlayerPrefs.SetInt("orbit.persp", perspLv); PlayerPrefs.SetInt("orbit.manual", manualFire ? 1 : 0); PlayerPrefs.Save();
             ApplySettings();
         }
+        bool SettingsOnDeck=>flow==2&&sim.R.over&&!sim.M.won&&!sim.S.dead&&!lobby&&!CastOn&&sim.S.main>=0;
         Rect SettingsButtonRect()
         {
+            if(SettingsOnDeck)return DeckSlot(856,2,86,22);
+            if(!sim.R.over&&!BossArrivalActive)return new Rect(vw-65,6,57,44);
+            if(flow==1&&sim.R.over&&!sim.S.dead)return new Rect(vw-73,22,66,31);
             float sw = Mathf.Max(50, center.CalcSize(new GUIContent("<size=12>" + Loc.T("설정") + "</size>")).x + 12);   // 🌐 영어 Settings 는 넓다
             float sx = vw - 8 - sw; if (flow == 3 && sim.R.over && monTex != null) sx = Mathf.Min(vw - 2 - sw, Mathf.Max(sx, MonRight + 3));   // 🖥 11-25 정비고 모니터 테 오른쪽 위와 겹치지 않게 테 바깥으로
             var r = new Rect(sx, 8, sw, 22);
             // Reserve a separate header slot beside Close, including narrow 4:3 screens.
             if(flow==3&&sim.R.over&&sim.S.main>=0&&!sim.M.won)
-                r=new Rect(MonRight-8-76-8-sw,18,sw,28);
+                r=new Rect(MonRight-8-89-sw,21,sw,31);
             return r;
+        }
+
+        internal bool FlightSettingsAt(Vector2 screen)
+        {
+            if(sim.R.over||scale<=0)return false;
+            return SettingsButtonRect().Contains(new Vector2(screen.x/scale,(Screen.height-screen.y)/scale-oy));
         }
 
         void VolumeButton()
@@ -69,6 +85,17 @@ namespace SalvageRun.Orbit
             if (vol < 0) LoadSettings();
             if (lobby) { if (settingsOpen) SettingsWin(); return; }
             var r = SettingsButtonRect();
+            bool flying=!sim.R.over&&!BossArrivalActive;
+            bool consolePage=sim.R.over&&!sim.M.won&&!sim.S.dead&&(flow==1||flow==3);
+            if(SettingsOnDeck||flying||consolePage){
+                EnsureDeckGlyphs();
+                if(DeckKey(r,flying?"":Loc.T("설정"),flying||SettingsOnDeck?deckCog:null,settingsOpen)){
+                    settingsOpen=!settingsOpen;
+                    OrbitSfx.Play("tick",.8f);
+                }
+                if(settingsOpen)SettingsWin();
+                return;
+            }
             bool ov = r.Contains(Event.current.mousePosition);
             GUI.color = settingsOpen || ov ? new Color(0.24f, 0.19f, 0.08f, 0.95f) : new Color(0.08f, 0.1f, 0.13f, 0.85f); GUI.DrawTexture(r, white);
             Frame(r, settingsOpen ? SweepGame.Amber : new Color(0.3f, 0.34f, 0.42f), 1); GUI.color = Color.white;
@@ -104,7 +131,7 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(sr.xMax + 10, y, 60, 24), "<size=13>" + Mathf.RoundToInt(v * 100) + "%</size>", label);
                 var hit = new Rect(sr.x - 8, y, sr.width + 16, 26); var e = Event.current;
                 if ((e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && hit.Contains(e.mousePosition)) { v = Mathf.Clamp01((e.mousePosition.x - sr.x) / sr.width); v = Mathf.Round(v * 20) / 20f; changed = true; e.Use(); }
-                y += 36;
+                y += 34;
             }
             int Pick(string name, int cur, string[] opts)
             {
@@ -112,7 +139,7 @@ namespace SalvageRun.Orbit
                 float bw = Mathf.Min(80, (w.width - 190) / opts.Length - 4);   // 단추가 넷이어도 창 안에
                 for (int k = 0; k < opts.Length; k++)
                     if (Bt(new Rect(w.x + 170 + k * (bw + 4), y, bw, 26), Fit(k == cur ? "<color=#ffdf95><b>" + opts[k] + "</b></color>" : "<color=#dbe5f2>" + opts[k] + "</color>", 12, bw - 6, btn, 9), btn)) { cur = k; changed = true; OrbitSfx.Play("tick", 0.6f); }
-                y += 36; return cur;
+                y += 34; return cur;
             }
             Slider(Loc.T("전체 소리"), ref vol);
             Slider(Loc.T("효과음"), ref sfxVol);
@@ -124,6 +151,8 @@ namespace SalvageRun.Orbit
             shakeLv = Pick(Loc.T("화면 흔들림"), shakeLv, new[] { Loc.T("켬"), Loc.T("줄임"), Loc.T("끔") });
             flashLv = Pick(Loc.T("번쩍임"), flashLv, new[] { Loc.T("켬"), Loc.T("줄임") });
             perspLv = Pick(Loc.T("원근감"), perspLv, new[] { Loc.T("끔"), Loc.T("켬") });
+            deckLighting = Pick(UiText("계기판 조명", "Panel lights"), deckLighting, new[] { Loc.T("끔"), Loc.T("켬") });
+            flightLighting = Pick(UiText("전투 연출", "Combat FX"), flightLighting, new[] { UiText("기본","Classic"), UiText("강화","Enhanced") });
             int chatMode = ChatMode;
             int selectedChat = Pick(Loc.T("시청자 채팅"), chatMode, new[] {
                 Loc.T("끔"), UiText("전체","Full"), UiText("핵심만","Key only") });

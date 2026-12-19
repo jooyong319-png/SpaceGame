@@ -8,6 +8,7 @@ namespace SalvageRun.Orbit
         void PlayPrimaryShotEvent(SwEvent e, Vector3 at)
         {
             if (e.text == "aux") return;
+            if (e.k == 1) retKick = 1f;
             if (sim.Ship == SweepSim.HarpoonShip) { HarpoonFx((int)e.v); return; }   // 🚀 작살선 — 욘두 화살 (경로는 sim.HarpoonLog · 11-27)
             if (sim.Ship == SweepSim.MissileShip)
             {
@@ -30,6 +31,7 @@ namespace SalvageRun.Orbit
         void PlayDebrisBreakEvent(SwEvent e, Vector3 at)
         {
             int k = e.k / 100; var att = (Att)(e.k % 100);
+            SplitScrap((int)e.v-1,at);
             // 💥 드물게 부서질 때(초반)만 굵게 — 번쩍 · 파편 · 경직 · 흔들림 (09-24 사장님 15번 「극 초반 타격감」). 후반 수백 개/초엔 가벼운 그대로
             int vb = VfxBroke(at, (int)e.v - 1, k, att); bool vOn = vb >= 0;      // 🎆 11-25 픽셀랩 부서짐 그림 (금속 · 얼음 · 금 · 관문) — 있으면 둥근 번쩍은 빼고 파편은 줄인다
             if (Time.time - brokeWinT > 0.25f) { brokeWinT = Time.time; brokeWinN = 0; }
@@ -37,7 +39,7 @@ namespace SalvageRun.Orbit
             {
                 if (!vOn) Add(glow, at, 0.6f * OrthoBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;
                 Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), vOn ? 3 : 6, 4f);
-                if (brokeWinN == 1 && Time.time - brokeStopT > 0.5f && (sim.R == null || sim.R.volleyT <= 0)) { brokeStopT = Time.time; hitStop = Mathf.Max(hitStop, 0.015f); }   // 🐢 09-26 사장님 「해왕성 · 전탄 발사 랙」 — 멈칫이 연달아 걸려 끊겨 보였다 → 0.5초에 한 번 · 절반 · 전탄 중엔 없음
+
                 shake = Mathf.Max(shake, 0.07f);
                 OrbitSfx.Play("clank", 0.55f, 0.08f, 0.02f);
             }
@@ -266,6 +268,7 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (e.k == 6) { AftershockPixelFx(at,(float)e.v/PxPerUnit); return; }
+            if (e.k == 5 && sim.R != null && sim.R.gravity.mode!=0 && gravitySurface) return;
             if (e.k == 5 && VBhCollapse != null) { OrbitSfx.Play("blast", 0.5f, 0.025f, 0.12f); shake = Mathf.Max(shake, 0.08f); return; }   // 🕳 블랙홀 터짐 — 그림은 Release 의 붕괴 그림 (vfx_blast 빼고)
             if (e.k == 3)
             {

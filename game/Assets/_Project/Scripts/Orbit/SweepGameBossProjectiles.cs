@@ -98,6 +98,7 @@ namespace SalvageRun.Orbit {
     }
     if(contact){
      // Local cockpit fractures stay at the struck screen position, not at the gun mount.
+     GlassStrike(p.x,p.y,(float)age,(float)(1-age/.75),.70f);
      var ink=new Color32(171,194,209,(byte)(100*(1-age/.75f)));
      for(int j=0;j<5;j++){
       float a=j*1.2566f+i;int len=(int)(Mathf.Min(1,age*20)*(68+j%2*22));

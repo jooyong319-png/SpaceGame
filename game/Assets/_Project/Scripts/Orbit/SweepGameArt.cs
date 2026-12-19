@@ -105,10 +105,12 @@ namespace SalvageRun.Orbit
         static readonly Sprite[] shipTur = new Sprite[3]; static readonly bool[] shipTurTried = new bool[3];
         static readonly string[] ShipTurName = { "claw", "missile", "harpoon" };
         static Sprite ShipTur(int s) { if (s < 0 || s >= ShipTurName.Length) return null; if (!shipTurTried[s]) { shipTurTried[s] = true; shipTur[s] = Resources.Load<Sprite>("ship/turret_" + ShipTurName[s]); } return shipTur[s] ?? TurSprite(0); }                                             // 🚀 포탑 그림을 불러온 배 (09-26)
-        static readonly Sprite[][] planetFrames = new Sprite[12][]; static readonly bool[] planetTried = new bool[12];
+        static readonly Sprite[][] planetFrames = new Sprite[SweepSim.Orbits.Length][]; static readonly bool[] planetTried = new bool[SweepSim.Orbits.Length];
         static Sprite[] PlanetFrames(int pi)
         {
-            if (pi < 0 || pi >= 12) return null;
+            if (pi < 0 || pi >= planetFrames.Length) return null;
+            if (pi == SweepSim.Mobius)
+                return planetFrames[pi] ??= new[] { PlanetArt.Get(pi) };
             if (!planetTried[pi]) { planetTried[pi] = true; var f = new System.Collections.Generic.List<Sprite>(); for (int i = 0; i < 8; i++) { var sp = Resources.Load<Sprite>("planet_anim/p" + pi + "_" + i); if (sp != null) f.Add(sp); } planetFrames[pi] = f.Count > 0 ? f.ToArray() : null; }
             return planetFrames[pi];
         }
@@ -195,7 +197,7 @@ namespace SalvageRun.Orbit
             }
         }
         readonly List<FrameFx> frameFx = new List<FrameFx>();
-        SpriteRenderer reticleView; static Sprite retSpr; float lastWind, retKick;
+        SpriteRenderer reticleView; static Sprite retSpr; float retKick;
         SpriteRenderer vacView, holeAnim, burnView; float vacT, burnT, lastFrost;
         static readonly Sprite[] attPx = new Sprite[13]; static bool attTried;
         static Sprite AttPx(Att a)
@@ -292,6 +294,7 @@ namespace SalvageRun.Orbit
         Vector3 ShotFrom()                                                             // 다음 포구 끝 (월드) · 반동
         {
             int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1; mainFireAt[turFire] = Time.time; mainFiring[turFire] = true;
+            Warm(turFire,.47f);
             sim.MountPx(w, turFire, out var bx, out var by, out var tx, out var ty);
             var p = PxToWorld(tx, ty);
             if (w == 0 && sim.Ship == SweepSim.HarpoonShip)
@@ -342,7 +345,7 @@ namespace SalvageRun.Orbit
                         if (Time.time - mainFireAt[i] >= Tur2FireSeconds) mainFiring[i] = false;
                         float angle = A(i);
                         var basePos = TAlong(B(i), angle, -recoil[i] * 6);
-                        TSprite(head, basePos, Tur2MainWidth, angle - Mathf.PI / 2, 2);
+                        HotTurret(head,basePos,Tur2MainWidth,angle-Mathf.PI/2,i,w);
                         PowerBanks(basePos, angle, sim.Lv("c_pow"), mainFiring[i]);
                         TipSee(i, basePos, angle, Tur2MainWidth, head, true);
                     }
@@ -350,20 +353,20 @@ namespace SalvageRun.Orbit
                 else if (ts != null)                                                            // 🔫 픽셀랩 포대 그림 (위를 보는 그림 → -90°)
                 {
                     const float up = Mathf.PI / 2;
-                    if (w == 2) { TSprite(ts, B(0), TurW[2], 0, 2); TDisc(B(0), 26 + 6 * pul, new Color(c.r, c.g, c.b, 0.55f), 4, glow); }
+                    if (w == 2) { HotTurret(ts,B(0),TurW[2],0,0,w); TDisc(B(0), 26 + 6 * pul, new Color(c.r, c.g, c.b, 0.55f), 4, glow); }
                     else if (w == 6)
                     {
-                        var pc = TW(651, 641); var d6 = turAim - pc; TSprite(ts, pc, TurW[6], Mathf.Atan2(d6.y, d6.x) - up, 2);
+                        var pc = TW(651, 641); var d6 = turAim - pc; HotTurret(ts,pc,TurW[6],Mathf.Atan2(d6.y,d6.x)-up,0,w);
                         for (int i = 0; i < n; i++) if (recoil[i] > 0) TDisc(B(i), 14, new Color(c.r, c.g, c.b, recoil[i]), 4, glow);
                     }
-                    else for (int i = 0; i < n; i++) { float tw = w == 0 && sim.Ship > 0 ? 54 : TurW[w]; TSprite(ts, TAlong(B(i), A(i), -recoil[i] * 6), tw, A(i) - up, 2); TipSee(i, B(i), A(i), tw, ts); }   // 🎆 그린 포탑 끝 = 섬광 자리
+                    else for (int i = 0; i < n; i++) { float tw = w == 0 && sim.Ship > 0 ? 54 : TurW[w]; HotTurret(ts,TAlong(B(i),A(i),-recoil[i]*6),tw,A(i)-up,i,w); TipSee(i, B(i), A(i), tw, ts); }   // 🎆 그린 포탑 끝 = 섬광 자리
                     if (w == 8) { float ch = Mathf.Clamp01(1f - (float)sim.R.next / 1.2f); if (ch > 0.5f) TDisc(TAlong(B(0), A(0), 108), 10 + 24 * ch, new Color(0.75f, 0.9f, 1f, ch * 0.8f), 4, glow); }
                 }
                 else switch (w)
                 {
                     case 0: { var b = B(0); float a = A(0);
                         if (turClawSpr == null || turClawShip != sim.Ship) { turClawShip = sim.Ship; turClawSpr = Resources.Load<Sprite>("ship/turret_claw"); }   // 🚀 배마다 포탑
-                        if (turClawSpr != null) { int mt = sim.MainTier; TierPop(mt, b); TSprite(Tiered(turClawSpr, "s0", mt), TAlong(b, a, -recoil[0] * 6), 44, a - Mathf.PI / 2, 2); TipSee(0, b, a, 44, turClawSpr); break; }   // 🔧 단계 그림   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
+                        if (turClawSpr != null) { int mt = sim.MainTier; TierPop(mt, b); HotTurret(Tiered(turClawSpr,"s0",mt),TAlong(b,a,-recoil[0]*6),44,a-Mathf.PI/2,0,0); TipSee(0, b, a, 44, turClawSpr); break; }   // 🔧 단계 그림   // 🔫 픽셀랩 포대 — 위를 보는 그림이라 -90°
                         TDisc(b, 28, new Color(0.106f, 0.133f, 0.176f), 0); TBarrel(b, a, 52, 16, c, recoil[0]); break; }
                     case 1: for (int i = 0; i < n; i++) { var b = B(i); TBox(TW((float)M[i * 3], 666), 56, 32, 0, edge, -2); TBox(TW((float)M[i * 3], 666), 52, 28, 0, plateC, -1); TDisc(b, 16, new Color(0.106f, 0.133f, 0.176f), 0);
                             float a = A(i); TBarrel(b, a, 74, 5, c, 0); TDisc(TAlong(b, a, 74), 9, new Color(c.r, c.g, c.b, 0.55f), 5, glow); } break;
@@ -422,6 +425,7 @@ namespace SalvageRun.Orbit
             sideFireAt[w] = Time.time;
             sideFiring[w] = true;
             sideAwake[w] = e.v > 0;
+            Warm(12+w,sideAwake[w]?.95f:.71f);
         }
 
         Vector3 WTurretPos(int w)
@@ -467,7 +471,7 @@ namespace SalvageRun.Orbit
                 if (mountSpr != null) TSprite(mountSpr, b + new Vector3(0, -12 * TK, 0), 64, 0, -1);                         // 도트 받침
                 else { TBox(b + new Vector3(0, -10 * TK, 0), 58, 14, 0, edge, -2); TBox(b + new Vector3(0, -10 * TK, 0), 54, 10, 0, Dark, -1); }
                 var root = TAlong(b, a, -kick);
-                if (ts != null) TSprite(ts, root, frames != null ? Tur2SideWidth : TurW[w] * .85f, a - up, 2);
+                if (ts != null) HotTurret(ts,root,frames!=null?Tur2SideWidth:TurW[w]*.85f,a-up,12+w,w);
                 else { TDisc(b, 14, Dark, 0); TBarrel(b, a, 50, 10, WeaponCol(w), push); }
                 if (sideFiring[w])
                 {

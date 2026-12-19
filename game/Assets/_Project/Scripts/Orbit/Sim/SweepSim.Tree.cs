@@ -101,6 +101,7 @@ namespace SalvageRun.Orbit.Sim
             if(id=="boss_runs"&&HasGate)S.gateRuns++;
             int pi = Array.IndexOf(PlanetNode, id); if (pi > 0) PlanetBought(pi);
             if (id == "e_quest" && S.lv[i] == 1 && S.contract < 0) RollContract();
+            if (!OwnsKeepsake(17) && FullyUpgraded()) CheckKeepsakes();
             Emit(SwEv.NodeBought, 0, 0, i, S.lv[i]);
             if (fork >= 0 && chosen < 0) Emit(SwEv.ForkChosen, 0, 0, SideOf(i), fork);
             return true;
@@ -165,7 +166,7 @@ namespace SalvageRun.Orbit.Sim
             if (OtherShipNode(i)) return NodeSt.Hidden;                          // 🔫 다른 배의 전용 칸 — 안 보이고 못 산다 (산 단계는 그대로)
             if (SkillRoute(i) >= 0) { if(!ResearchVisible(SkillRoute(i)))return NodeSt.Locked; if(S.lv[i]>=n.max)return NodeSt.Max; if(RouteBranchBlocked(i))return NodeSt.Locked; var previous = PreviousRouteStep(i, PurchaseLevel(i)); return previous != null && S.lv[previous.stat] < previous.level ? NodeSt.Hidden : S.cash >= TileCost(i) ? NodeSt.Can : NodeSt.Poor; }
             if (!BranchOpen(n.branch)) return NodeSt.Locked;
-            if (S.lv[i] >= n.max) return NodeSt.Max;
+            if (SkillLevel(i) >= n.max) return NodeSt.Max;
             if (PurchaseZone(i, S.lv[i] + 1) > ZoneOpen) return NodeSt.Locked;
             if (!CrossReady(i)) return NodeSt.Locked;
             if (ForkLocked(i) || !FinishReady(i)) return NodeSt.Locked;

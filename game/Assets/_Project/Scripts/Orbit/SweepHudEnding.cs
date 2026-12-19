@@ -75,7 +75,7 @@ namespace SalvageRun.Orbit
             float centerX = Mathf.Round(vw*.5f);
             // Keep the old combat camera behind an opaque frame as the live signal closes.
             CastFill(AirDark);
-            if (!reduceMotion && t < .36f)
+            if (!reduceMotion && t < .43f && !game.BroadcastSurface(new Rect(centerX-458,61,916,260),t,true) && t<.36f)
             {
                 float close = Mathf.SmoothStep(0,1,t/.36f);
                 float half = Mathf.Round(458*(1-close));

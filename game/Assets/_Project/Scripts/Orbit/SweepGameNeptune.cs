@@ -39,6 +39,7 @@ namespace SalvageRun.Orbit
             var chain=run.hazards;
             if(chain.Count!=3)return;
             var center=chain[1];
+            foreach(var node in chain)if(node.missed && node.sequence==sim.Boss.step+1)center=node;
             if(center.missed)
             {
                 DrawLightningContact(center,run.t-center.finish);
@@ -59,13 +60,52 @@ namespace SalvageRun.Orbit
                             BLine(x,y,x+RoundPx(5*Math.Cos(a)),y+RoundPx(5*Math.Sin(a)),Ion,2);
                         }
                     }
-                    if(arrival>.48)ChargedJunk(p.x,p.y,GentleHazards?frame/4:frame,h.slot,h.Progress(run.t));
-                    DrawHazardLock(h,p.x,p.y,h.Radius(run.t),run.t);
+                    bool next=h.CanAim(run.t);
+                    if(next)
+                    {
+                        ChargedJunk(p.x,p.y,GentleHazards?frame/4:frame,h.slot,h.Progress(run.t));
+                        TargetFlares(p,19,BPGold);
+                    }
+                    else BRing(p.x,p.y,15,BPSteel);
+                    StormNumber(p.x,p.y+32,h.sequence,next);
                 }
                 else if(!h.discharged && run.t-h.finish<.56) {
                     ShatterHazard(h,p.x,p.y,run.t-h.finish);
                     MetalSparks(p,1.57,run.t-h.finish,Ion,h.slot+34,14,68);
                 }
+            }
+        }
+
+        static readonly string[] stormDigits={"","010110010010111","111001111100111","111001111001111"};
+        void StormNumber(int x,int y,int number,bool current)
+        {
+            var hue=current?BPGold:BPSteel;
+            int side=current?11:9;
+            BPlate(x,y,side,hue);
+            if(number<1 || number>3)return;
+            int unit=current?3:2;
+            for(int j=0;j<15;j++)if(stormDigits[number][j]=='1')
+                BRect(x+(j%3-1)*unit-1,y+(2-j/3)*unit-1,unit,unit,current?BPWhite:BPLight);
+        }
+
+        // The same amber corner cuts always identify a hittable part.
+        void TargetFlares(Vector2Int p,int radius,Color32 color)
+        {
+            int offset=radius+(GentleHazards?2:RoundPx(2+2*Math.Sin(sim.R.t*8)));
+            for(int sx=-1;sx<=1;sx+=2)
+            for(int sy=-1;sy<=1;sy+=2)
+            {
+                int x=p.x+sx*offset,y=p.y+sy*offset;
+                BLine(x,y,x-8*sx,y,BPInk,5);
+                BLine(x,y,x,y-8*sy,BPInk,5);
+                BLine(x,y,x-8*sx,y,color,3);
+                BLine(x,y,x,y-8*sy,color,3);
+                BRect(x-1,y-1,3,3,BPWhite);
+                if(GentleHazards)continue;
+                double f=sim.R.t*1.6+(sx+sy*2)*.14;f-=Math.Floor(f);
+                int a=p.x+sx*RoundPx(radius*(1.56-.76*f)),b=p.y+sy*RoundPx(5+4*f);
+                BLine(a,b,a+sx*4,b,color,2);
+                BPixel(a,b,BPWhite);
             }
         }
 
@@ -107,6 +147,8 @@ namespace SalvageRun.Orbit
         {
             if(age>=.32)return;
             int seed=center.conductor.id;
+            var strike=BPos(center.x,center.y);
+            GlassStrike(strike.x,strike.y,(float)age,(float)(1-age/.32),.82f);
             double flash=Math.Min(1,FlashMul)*(GentleHazards?.25:1);
             double decay=1-age/.32;
             double intensity=Math.Max(0,1-age/.165);
@@ -188,33 +230,25 @@ namespace SalvageRun.Orbit
         {
             var chain=run.hazards;
             if(chain.Count<3)return;
-            var root=chain[0];
-            double stamp=root.Active?run.t:root.finish;
-            double age=stamp-root.start, t=root.Progress(stamp);
-            float release=root.Active?0:Ramp(run.t-root.finish,0,.29);
-            if(release>=1)return;
-            // On a cut the ends pull apart at the broken wreck, in either direction.
-            int cutIndex=root.Active ? -1 : !root.discharged?0:!chain[1].discharged?1:2;
-            for(int i=1;i<3;i++)
+            FlightHazard last=null;
+            for(int order=1;order<=3;order++)
+            foreach(var h in chain)
             {
-                var a=BPos(chain[i-1].x,chain[i-1].y);
-                var b=BPos(chain[i].x,chain[i].y);
-                double flow=Formed(age-i*.20,.20);
-                if(flow<=0)continue;
-                b=Vector2Int.RoundToInt(Vector2.Lerp(a,b,(float)flow));
-                if(cutIndex>=i)b=Vector2Int.RoundToInt(Vector2.Lerp(b,a,release));
-                else a=Vector2Int.RoundToInt(Vector2.Lerp(a,b,release));
-                int seed=(frame/(GentleHazards?4:2))+i*103;
-                ForkArc(a.x,a.y,b.x,b.y,seed,.44+t*.40,t>.76);
-                // A concentrated pulse travels along the circuit, accelerating before discharge.
-                double travel=age*1.32+t*t*1.85;
-                double s=flow<1?1:cutIndex>=0?(cutIndex>=i?1:0):travel%2-(i-1);
-                if(s<0 || s>1)continue;
-                var p=Vector2Int.RoundToInt(Vector2.Lerp(a,b,(float)s));
-                int w=RoundPx(4+t*4);
-                BLine(p.x-w,p.y,p.x+w,p.y,cutIndex>=0?BPOk:HazardBlue,4);
-                BLine(p.x,p.y-w,p.x,p.y+w,BPWhite,2);
-                BLine(p.x-3,p.y,p.x+3,p.y,BPWhite,3);
+                if(h.sequence!=order || !h.Active)continue;
+                if(last!=null)
+                {
+                    var a=BPos(last.x,last.y);
+                    var b=BPos(h.x,h.y);
+                    int seed=(GentleHazards?0:frame/2)+order*103;
+                    ForkArc(a.x,a.y,b.x,b.y,seed,.34+.3*h.Progress(run.t),false);
+                    if(!GentleHazards)
+                    {
+                        var p=Vector2Int.RoundToInt(Vector2.Lerp(a,b,(float)(run.t*1.36%1)));
+                        BDisc(p.x,p.y,3,HazardBlue);
+                        BDisc(p.x,p.y,1,BPWhite);
+                    }
+                }
+                last=h;
             }
         }
 

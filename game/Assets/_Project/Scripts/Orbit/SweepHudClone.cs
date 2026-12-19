@@ -82,6 +82,22 @@ namespace SalvageRun.Orbit
             else ShowShipChoice();
         }
 
+        void FailingInstruments(float age)
+        {
+            var ink=flashLv>0?MetalEdge:ReportAlert;
+            for(int side=0;side<2;side++)
+            {
+                float x=side==0?9:vw-291;
+                var r=new Rect(x,6,side==0?201:219,44);
+                Instrument(r,Color.Lerp(ink,Steel,Ease(age/.6f)));
+                float fill=1-Ease((age-side*.08f)/.56f);
+                IgnitionRail(x+17,24,20,ink,fill);
+                if(age>.14f&&age<.65f)
+                    for(int i=0;i<4;i++)
+                        CastBox(new Rect(x+3,10+((int)(age*57)+i*9)%32,r.width-6,2),DeckInk);
+            }
+        }
+
         void ClonePanel()
         {
             float t = Time.unscaledTime - castAt;
@@ -125,6 +141,9 @@ namespace SalvageRun.Orbit
                     if (!reduceMotion) GUIUtility.RotateAroundPivot(t * 35, pv);
                     GUI.DrawTexture(gr, gt); GUI.matrix = old;
                 }
+                if(tb>=0&&!reduceMotion)FailingInstruments(tb);
+                if(tb>=0 && tb<.8f && !reduceMotion && flashLv==0)
+                    Illuminate(Lens.Dropout,new Rect(0,0,vw,RefH),ReportAlert,Mathf.Sin(tb*Mathf.PI/.8f),new Vector4(tb/.8f,0,0,0));
                 if (t >= 0.95f && !castBoomed) { castBoomed = true; game.CastBoomFx(); }
                 if (reduceMotion || Mathf.FloorToInt(t * 8) % 2 == 0) Frame(new Rect(1, 1, vw - 2, RefH - 2), SweepGame.Red, 1);
                 if (FirstAccident)
@@ -140,9 +159,12 @@ namespace SalvageRun.Orbit
             else if (castPhase == 2)
             {
                 Static(t);
-                CastBox(new Rect(22, 20, 128, 28), new Color(0.22f, 0.24f, 0.28f));
-                CastBox(new Rect(32, 29, 9, 9), new Color(0.75f, 0.77f, 0.8f));
-                Lbl(new Rect(48, 23, 96, 22), Loc.T("송출 중단"), label);
+                float y=reduceMotion?300:Mathf.Round(300+(t<.2f?Mathf.Sin(t*140)*3:0));
+                var lost=new Rect(vw/2-146,y-34,292,68);
+                MonitorCase(lost);
+                Lamp(lost.x+29,y,ReportAlert,.78f);
+                Vent(lost.xMax-48,y-4,5);
+                ReportText(lost,UiText("송출 중단","SIGNAL LOST"),20,"ff998b",center);
             }
             else if (castPhase == 3)
             {

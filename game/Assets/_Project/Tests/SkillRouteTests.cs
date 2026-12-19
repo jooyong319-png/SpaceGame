@@ -23,7 +23,7 @@ namespace SalvageRun.Tests
             for (int level = 1; level <= available; level++)
             {
                 double cost = s.TileCost(ix);
-                Assert.That(cost, Is.EqualTo(new double[] { 1200000, 140000000, 1800000000 }[level-1]));
+                Assert.That(cost, Is.EqualTo(new double[] { 1_850_000, 140_000_000, 1_800_000_000 }[level-1]));
                 s.S.cash = cost - 1;
                 Assert.That(s.BuyTile(ix), Is.False);
                 s.S.cash = cost;

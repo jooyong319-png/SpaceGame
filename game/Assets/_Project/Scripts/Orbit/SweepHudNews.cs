@@ -122,16 +122,16 @@ namespace SalvageRun.Orbit
             GUI.matrix = ReadableModalMatrix(864);
             try
             {
-                ReportText(new Rect(x,35,776,56),Loc.T("궤도 청소 완료"),37,"ffda87",center);
-                ReportText(new Rect(x,94,776,26),Loc.T("청소부 #")+M.clone+"   ·   "+UiText("송출 종료","Off air"),16,"9dd5d8",center);
-                ReportCard(new Rect(x,146,350,260),CastGold);
-                ReportCard(new Rect(x+366,146,410,260),CloneTeal);
-                ReportText(new Rect(x+22,165,300,26),UiText("방송 기록","Broadcast record"),17,"ffda87");
-                ReportText(new Rect(x+388,165,362,26),UiText("청소부 기록","Sweeper log"),17,"93e8d4");
+                ReportText(new Rect(x,11,776,56),Loc.T("궤도 청소 완료"),37,"ffda87",center);
+                ReportText(new Rect(x,69,776,26),Loc.T("청소부 #")+M.clone+"   ·   "+UiText("송출 종료","Off air"),16,"9dd5d8",center);
+                ReportCard(new Rect(x,108,350,260),CastGold);
+                ReportCard(new Rect(x+366,108,410,260),CloneTeal);
+                ReportText(new Rect(x+22,127,300,26),UiText("방송 기록","Broadcast record"),17,"ffda87");
+                ReportText(new Rect(x+388,127,362,26),UiText("청소부 기록","Sweeper log"),17,"93e8d4");
                 int minutes = Mathf.RoundToInt((float)(M.playSeconds/60));
                 void Stat(int i,string name,string value)
                 {
-                    float y = 214+i*34;
+                    float y = 176+i*34;
                     ReportText(new Rect(x+22,y,180,24),name,14,"a3b8cb");
                     ReportText(new Rect(x+205,y,120,24),value,15,"f0f6fc",cost);
                 }
@@ -148,21 +148,22 @@ namespace SalvageRun.Orbit
                     string stats = UiText("출동 "+h.runs+"회",h.runs+" runs")+"   ·   "+
                         Mathf.RoundToInt((float)h.minutes)+UiText("분"," min");
                     string ink = h.won ? "ffda87" : "c9d9e9";
-                    float y = 206+(i-first)*23;
+                    float y = 168+(i-first)*23;
                     ReportText(new Rect(x+388,y,54,22),"#"+h.company,14,ink);
                     ReportText(new Rect(x+445,y,164,22),stage,14,ink);
                     ReportText(new Rect(x+610,y,143,22),stats,13,ink,cost);
                 }
-                ReportText(new Rect(x,425,776,26),UiText("다음 시즌은 지구에서 새 함선으로 시작합니다. 방송 기록은 남습니다.","Next season starts on Earth with a fresh ship. Broadcast records carry over."),16,"afc6da",center);
-                if (DiaryAvailable && ReportButton(new Rect(x,468,218,48),UiText("서 PD의 일기","Seo’s diary"),false)) OpenDiary();
-                if (ReportButton(new Rect(x+230,468,256,48),UiText("무한 궤도로 ▸","Endless orbit ▸"),false))
+                TapeSettlement(new Rect(x,380,776,74));
+                ReportText(new Rect(x,462,776,26),UiText("다음 시즌은 지구에서 새 함선으로 시작합니다. 방송 기록은 남습니다.","Next season starts on Earth with a fresh ship. Broadcast records carry over."),16,"afc6da",center);
+                if (DiaryAvailable && ReportButton(new Rect(x,499,218,46),UiText("서 PD의 일기","Seo’s diary"),false)) OpenDiary();
+                if (ReportButton(new Rect(x+230,499,256,46),UiText("무한 궤도 · 뫼비우스 ▸","Endless · Möbius ▸"),false))
                 {
                     sim.EnterEndless(); game.Save(); flow = 2; lobby = false;
                     OrbitSfx.Play("launch",.8f);
                 }
-                if (ReportButton(new Rect(x+498,468,278,48),UiText("다음 시즌 출근","Start next season"),true))
+                if (ReportButton(new Rect(x+498,499,278,46),UiText("다음 시즌 출근","Start next season"),true))
                     StartNextShift();
-                var erase = new Rect(x+288,541,200,29);
+                var erase = new Rect(x+288,557,200,29);
                 ReportText(erase,UiText("기록까지 모두 지우기","Erase all save data"),12,
                     erase.Contains(Event.current.mousePosition) ? "ff9a8e" : "99a8bb",center);
                 if (Bt(erase,GUIContent.none,GUIStyle.none)) { wipeAsk = true; OrbitSfx.Play("tick",.6f); }

@@ -105,7 +105,15 @@ namespace SalvageRun.Orbit.Sim
         {
             int route = SkillRoute(stat); if(route<0)return null;
             int slot=RouteBranchSlot(stat);
-            if(slot>=0){var steps=RouteSteps(route);if(slot%2==0)return steps[1];string parent=RouteBranches[route][slot-1];foreach(var step in steps)if(Nodes[step.stat].id==parent)return step;}
+            if (slot >= 0)
+            {
+                var branches = RouteBranches[route];
+                var steps = RouteSteps(route);
+                // Two single nodes split after the trunk. Two-step paths branch earlier.
+                if (branches.Length == 2) return steps[steps.Count - branches.Length - 1];
+                if (slot % 2 == 0) return steps[1];
+                return steps[steps.Count - branches.Length + slot - 1];
+            }
             RouteStep previous=null;
             foreach(var step in RouteSteps(route))
             {

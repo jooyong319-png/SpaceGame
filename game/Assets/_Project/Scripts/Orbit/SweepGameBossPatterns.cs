@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit {
   void ReadBossPointer(){
    var m=Mouse.current;bool ok=!ignoringSkipPress&&m!=null&&hud!=null&&!hud.Blocking&&!hud.settingsOpen&&hud.launchT<=0&&!BgPause&&timeScale>0&&!sim.R.over;
    if(!ok){sim.BossPointer(0,0,false,false);return;}var p=m.position.ReadValue();var a=WorldToPx(ScreenToWorld(p));
-   bool inside=ViewRect.Contains(p)&&!hud.overSkill&&!hud.overAuto&&!hud.overVolley;
+   bool inside=ViewRect.Contains(p)&&!hud.overSkill&&!hud.overAuto&&!hud.overVolley&&!hud.FlightSettingsAt(p);
    sim.BossPointer(a.x,a.y,inside&&m.leftButton.isPressed,inside&&m.leftButton.wasPressedThisFrame);
   }
   Vector2Int BPos(double x,double y){var p=cam.WorldToViewportPoint(PxToWorld(x,y));return new Vector2Int(Mathf.RoundToInt(p.x*bpW),Mathf.RoundToInt(p.y*bpH));}
@@ -57,7 +57,7 @@ namespace SalvageRun.Orbit {
    HideVortexScrap();HideOreRocks();
    HideBossPlates();HideAbsorbPieces();HideBossProjectiles();HideBossTeleport();HideBossReplica();
    if(!on||b.kind!=BossPatternKind.AbsorbAttack||b.phase==0)absorbSerial=-1;
-   bossPatternLayer.enabled=on;if(!on){bpHits=b.hitsTaken;bpSerial=-1;bpPhase=-1;bpDone=-1;rushSoundSerial=-1;replicaSoundSerial=-1;teleportSoundSerial=-1;projectileSerial=-1;signalSoundSerial=-1;return;}
+   bossPatternLayer.enabled=on;if(!on){if(sim.R.WarningActive)DrawDisturbance();bpHits=b.hitsTaken;bpSerial=-1;bpPhase=-1;bpDone=-1;rushSoundSerial=-1;replicaSoundSerial=-1;teleportSoundSerial=-1;projectileSerial=-1;signalSoundSerial=-1;return;}
    Array.Clear(bossPixels,0,bossPixels.Length);
    if(sim.SignatureActive) {
     DrawSignature(g,b);
@@ -66,6 +66,23 @@ namespace SalvageRun.Orbit {
    var gp=BPos(g.x,g.y);var ship=BPos(sim.ShipX,sim.ShipY);int gx=gp.x,gy=gp.y;
    bool movement=b.kind==BossPatternKind.Teleport||b.kind==BossPatternKind.Dash;
    if(b.phase>0&&!movement&&!slow&&b.kind!=BossPatternKind.Charge&&b.kind!=BossPatternKind.AbsorbAttack) { for(int i=0;i<bossPixels.Length;i++)bossPixels[i]=new Color32(3,10,18,48); }
+   if (b.phase>0 && b.phase<=2)
+   {
+    Color32 alert=b.kind==BossPatternKind.Teleport?BPIce:b.kind==BossPatternKind.Targets?BPGold:
+        b.kind==BossPatternKind.AbsorbAttack?new Color32(202,131,255,255):BPHot;
+    int advance=GentleHazards?4:(int)(b.t*42)%14;
+    for(int side=0;side<2;side++)
+    for(int y=0;y<2;y++)
+    for(int i=0;i<3;i++)
+    {
+     int x=13+advance+14*i;
+     x=side==0?x:bpW-1-x;
+     int h=y==0?85:bpH-75;
+     alert.a=(byte)(215-i*48);
+     BLine(x,h-5,x+(side==0?4:-4),h,alert,2);
+     BLine(x,h+5,x+(side==0?4:-4),h,alert,2);
+    }
+   }
    if (bpSerial != b.serial)
    {
     bpSerial=b.serial; bpDone=0;
@@ -164,6 +181,49 @@ namespace SalvageRun.Orbit {
    // The overlay is exactly the same native pixel grid as the existing world render.
    UploadPatternOverlay();
   }
+  static readonly Color32[] stormInk={
+   new Color32(255,174,67,255),new Color32(122,235,255,255),new Color32(255,116,57,255),new Color32(255,201,87,255),
+   new Color32(255,116,101,255),new Color32(135,255,234,255),new Color32(137,181,255,255),new Color32(183,142,255,255),
+   new Color32(255,152,80,255),new Color32(104,221,255,255),new Color32(255,211,75,255),new Color32(242,121,247,255)};
+  void DrawDisturbance(){
+   var r=sim.R;
+   int z=sim.WeatherZone;
+   float remaining=Mathf.Clamp01((float)((r.deadline-r.t)/r.warningLength));
+   float phase=GentleHazards?0:(float)r.t*3;
+   Color32 tone=remaining<.23f?BPHot:stormInk[z];
+   bossPatternLayer.enabled=true;Array.Clear(bossPixels,0,bossPixels.Length);
+   var a=r.unstable;var b=r.linkedThreat;
+   if(b!=null&&!a.dead&&!b.dead){
+    var v=BPos(a.x,a.y);var w=BPos(b.x,b.y);
+    BLine(v.x,v.y,w.x,w.y,new Color32(tone.r,tone.g,tone.b,138),1);
+    for(int i=0;i<5;i++){
+     float f=Mathf.Repeat(i*.2f+phase*.11f,1);
+     int x=(int)Mathf.Lerp(v.x,w.x,f),y=(int)Mathf.Lerp(v.y,w.y,f);
+     BRect(x-1,y-1,3,3,BPWhite);
+    }
+   }
+   for(int k=0;k<2;k++){
+    var q=k==0?a:b;if(q==null||q.dead)continue;
+    var pt=BPos(q.x,q.y);int x=pt.x,y=pt.y;
+    int d=14+Mathf.RoundToInt(6*remaining);
+    for(int j=0;j<4;j++){
+     int dx=(j&1)==0?1:-1,dy=j<2?1:-1,px=x+dx*d,py=y+dy*d;
+     BLine(px,py,px-7*dx,py,BPInk,4);BLine(px,py,px,py-7*dy,BPInk,4);
+     BLine(px,py,px-7*dx,py,tone,2);BLine(px,py,px,py-7*dy,tone,2);
+    }
+    BRect(x-14,y-d-8,29,5,BPInk);BRect(x-13,y-d-7,Mathf.CeilToInt(27*remaining),3,tone);
+    for(int j=0;j<6;j++){
+     float f=Mathf.Repeat(j/6f+phase*.42f,1),ang=j*2.4f;
+     if(z==4||z==11)ang+=phase;
+     if(z==2||z==8)ang=(z==2?2.93f:1.04f)+.14f*(j%3);
+     float dist=21+(1-f)*(z==2||z==8?51:20);
+     int ux=(int)(dist*Mathf.Cos(ang)),uy=(int)(dist*Mathf.Sin(ang));
+     BLine(x+ux,y+uy,x+ux*9/10,y+uy*9/10,j%3==0?BPWhite:tone,2);
+    }
+   }
+   UploadPatternOverlay();
+  }
+
   void UploadPatternOverlay(){
    bossPatternTex.SetPixels32(bossPixels);bossPatternTex.Apply(false,false);
    bossPatternLayer.transform.position=new Vector3(cam.transform.position.x,cam.transform.position.y,0);

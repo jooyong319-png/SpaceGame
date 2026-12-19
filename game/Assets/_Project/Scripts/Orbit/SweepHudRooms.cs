@@ -5,10 +5,7 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
-    /// <summary>
-    /// 09-24 사장님 시안 확정 — 조종실 왼쪽이 방이다: 정비고 · 가게 ← 조종실, 화살표를 누르면 화면이 슥 밀린다.
-    /// 청구서는 조종대 위 홀로그램 (C안) · [납부] 한 번 · 모자라면 [대출로] → 계약서.
-    /// </summary>
+    // The upgrade circuit opens above the cockpit without moving the ship camera.
     public partial class SweepHud
     {
         // The skill panel stays anchored to the cockpit camera.
@@ -16,6 +13,7 @@ namespace SalvageRun.Orbit
 
         public void GoFlow(int to)
         {
+            showDockReport = false;
             if (to == 5) to = 3; // Legacy links/save state return to the skill map.
             lobby = false;
             if (to == 3 && flow == 3 && skillPanelClosing) { skillPanelClosing = false; skillPanelAt = Time.unscaledTime; return; }
@@ -28,7 +26,7 @@ namespace SalvageRun.Orbit
                 OrbitSfx.Play("tick", .4f); SkillPanelTick(); return;
             }
             if (to == 3) { researchEntry = true; skillPanelAt = Time.unscaledTime; skillPanelClosing = false; }
-            if (flow == 1 && (to == 2 || to == 5) && !reduceMotion) zoomOutT = ZoomLen;   // 🪟 11-10 결산 → 조종실 · 가게 — 창에서 물러나며
+            if (flow == 1 && to == 2 && !reduceMotion) {zoomOutT = ZoomLen; berthAt=Time.unscaledTime;}   // 🪟 11-10 결산 → 조종실 · 가게 — 창에서 물러나며
             bool strip = (flow >= 2 && flow <= 5) && (to >= 2 && to <= 5);
             flow = to;
             if (strip) OrbitSfx.Play("tick", 0.5f, 0.3f, 0.02f);
@@ -64,7 +62,12 @@ namespace SalvageRun.Orbit
             var zoomMatrix = GUI.matrix;
             bool zooming = !panel && ZoomOutBegin(out zoomMatrix);
             Cockpit();
-            if (zooming) ZoomOutEnd(zoomMatrix);
+            if(zooming)
+            {
+                // Keep the feed inside its physical screen all the way back to the console.
+                if(zoomOutT>Time.unscaledDeltaTime)ChatDraw();
+                ZoomOutEnd(zoomMatrix);
+            }
             GUI.enabled = enabled;
             if (panel && ev.type == EventType.Ignore) ev.type = type;
             if (!panel) return;
@@ -77,7 +80,17 @@ namespace SalvageRun.Orbit
             GUI.matrix = matrix * Matrix4x4.Translate(new Vector3(0, Mathf.Round(16 * (1 - shown)), 0));
             GUI.enabled = enabled && !skillPanelClosing && progress >= 1;
             Bay();
-            Frame(new Rect(ox + 8, 7, MonRight - ox - 8, 568), new Color(.26f,.42f,.49f), 1);
+            if(shown<1&&Event.current.type==EventType.Repaint)
+            {
+                // The display powers up from the middle, without moving the gameplay camera.
+                float h=Mathf.Round(222*(1-shown));
+                var area=new Rect(ox+20,90,MonRight-ox-36,h);
+                CastBox(area,DeckDisplay);
+                CastBox(new Rect(area.x,area.yMax,area.width,2),DeckBlue);
+                area.y=530-h;
+                CastBox(area,DeckDisplay);
+                CastBox(new Rect(area.x,area.y-2,area.width,2),DeckBlue);
+            }
             GUI.matrix = matrix;
             GUI.enabled = enabled;
         }
@@ -115,50 +128,5 @@ namespace SalvageRun.Orbit
                     GUI.DrawTextureWithTexCoords(Rect.MinMaxRect(xs[i], ys[j], xs[i + 1], ys[j + 1]), monTex, Rect.MinMaxRect(us[i], vs[j + 1], us[i + 1], vs[j]));
                 }
         }
-
-        static readonly Texture2D[] tabTex = new Texture2D[2]; static GUIStyle tabStyle;
-        /// <summary>화면 가장자리 세로 탭 — ‹ 정비고로 ›</summary>
-        bool NavTab(bool right, string word, string sub, Color col)
-        {
-            float w = 42, x = right ? Mathf.Min(vw - w, ox + 960 + 4) : Mathf.Max(0, ox - w - 4);
-            var r = new Rect(x, 170, w, 260);
-            bool ov = r.Contains(Event.current.mousePosition);
-            bool green = col.g > col.r * 1.2f;                                  // 🖼 10-07 픽셀랩 금속 판 — 주황(정비고 · 가게 · 조종실) · 초록
-            if (tabTex[green ? 1 : 0] == null) tabTex[green ? 1 : 0] = Resources.Load<Texture2D>(green ? "cockpit/tab_green" : "cockpit/tab_amber");
-            var tt = tabTex[green ? 1 : 0];
-            if (tt != null)
-            {
-                if (tabStyle == null) tabStyle = new GUIStyle { border = new RectOffset(0, 0, 48, 26) };   // 위 · 아래 장식은 그대로, 가운데만 늘린다
-                tabStyle.normal.background = tt;
-                GUI.color = ov ? new Color(1.15f, 1.15f, 1.15f) : Color.white;
-                if (Event.current.type == EventType.Repaint) tabStyle.Draw(r, false, false, false, false);
-                if (ov) Frame(r, col, 1.5f);
-            }
-            else
-            {
-                GUI.color = new Color(col.r * 0.16f, col.g * 0.16f, col.b * 0.16f, 0.94f); GUI.DrawTexture(r, white);
-                Frame(r, ov ? col : new Color(col.r * 0.5f, col.g * 0.5f, col.b * 0.5f), ov ? 2.5f : 1.5f);
-            }
-            GUI.color = Color.white;
-            string hex = ColorUtility.ToHtmlStringRGB(col);
-            float nd = ov && !reduceMotion ? Mathf.Sin(Time.unscaledTime * 9) * 2.5f : 0;
-            Lbl(new Rect(r.x + (right ? nd : -nd), r.y + 6, w, 44), "<size=34><b><color=#" + hex + ">" + (right ? "›" : "‹") + "</color></b></size>", center);
-            if (Loc.En)
-            {   // 🌐 영어는 한 글자씩 세우면 못 읽는다 — 책등처럼 옆으로 눕혀 쓴다
-                var m0 = GUI.matrix; var c = new Vector2(r.center.x, r.y + 122);
-                GUI.matrix = m0 * Matrix4x4.TRS(c, Quaternion.Euler(0, 0, 90), Vector3.one) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);   // 화면 배율(GUI.matrix) 위에서 돌린다
-                Lbl(new Rect(c.x - 90, c.y - w / 2, 180, w), "<size=15><b><color=#" + hex + ">" + word + "</color></b></size>", center);
-                GUI.matrix = m0;
-            }
-            else
-            {
-                var sb = new System.Text.StringBuilder();
-                foreach (char ch in word) sb.Append(ch == ' ' ? "\n" : ch + "\n");
-                Lbl(new Rect(r.x, r.y + 48, w, 180), "<size=14><b><color=#" + hex + ">" + sb.ToString().TrimEnd('\n') + "</color></b></size>", center);
-            }
-            if (!string.IsNullOrEmpty(sub)) Lbl(new Rect(r.x - 4, r.yMax - (tt == null ? 50 : Loc.En ? 60 : 74), w + 8, 46), "<size=10>" + sub.Replace(" ", "\n") + "</size>", center);   // 탭 안에 두 줄 — 밖으로 삐져나오지 않게
-            return Bt(r, GUIContent.none, GUIStyle.none);
-        }
-
     }
 }

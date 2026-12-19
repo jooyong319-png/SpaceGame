@@ -19,7 +19,7 @@ namespace SalvageRun.Orbit
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool ModalUp => diaryOpen || settingsOpen || newsOpen || forkCompare >= 0 || wipeAsk || OpeningOn || CastOn;
+        public bool ModalUp => lockerOpen || diaryOpen || settingsOpen || newsOpen || forkCompare >= 0 || wipeAsk || OpeningOn || CastOn;
         public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || BossArrivalActive || sim.R.over || sim.M.won || bayOpen);
 
         // 결산
@@ -69,6 +69,7 @@ namespace SalvageRun.Orbit
         public void Go()
         {
             if (ModalUp || !sim.R.over || sim.M.won || sim.S.dead || sim.S.main < 0 || CoreRequired || CoreRevealing) return;
+            showDockReport = false; navigationAt=berthAt=-10;
             ClearRadio();
             bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;
             routeBrowse = -1;                                                  // 🧭 다이얼로 안 열린 「?」 행성을 보다 나가도 돌아오면 실제로 간 행성을 보인다 (09-29)
@@ -133,7 +134,9 @@ namespace SalvageRun.Orbit
                 if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) wipeAsk = false;
                 return;
             }
+            if (lockerOpen) { LockerInput(); return; }
             if (diaryOpen) { DiaryInput(); return; }
+            if (ReadyAward()>=0) return;
             CastTick(); ChatPump();
             if (CastOn) return;
             ChatTick();
@@ -161,6 +164,12 @@ namespace SalvageRun.Orbit
             }
             if (!newsOpen) RoomGoTick();                                       // 신문 뒤에서 예약된 방 이동은 기다린다
             TickReturn();
+            if(Talking)
+            {
+                if(kb!=null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame))AdvanceRadio();
+                else if(kb!=null && kb.escapeKey.wasPressedThisFrame)FinishReturn();
+                return;
+            }
             if (newsOpen) { if (kb != null && kb.escapeKey.wasPressedThisFrame) newsOpen = false; return; }
             if (lobby && sim.R.over && !sim.M.won)
             {
@@ -211,7 +220,20 @@ namespace SalvageRun.Orbit
             var contactKick=game.BossCockpitKick*(game.ViewRect.height/540f);
             // GUI Y grows downward; world/screen Y grows upward. Match the camera's physical impulse.
             GUI.matrix = Matrix4x4.TRS(new Vector3(contactKick.x, oy * scale-contactKick.y, 0), Quaternion.identity, new Vector3(scale, scale, 1));
+            if (lockerOpen) { DrawLocker(); return; }
             if (diaryOpen) { DrawDiary(); return; }
+            int award=ReadyAward();
+            if(award>=0)
+            {
+                if(Event.current.type==EventType.Repaint)
+                {
+                    if(CastOn)ClonePanel();
+                    else DrawHudLayers();
+                }
+                AwardCard(award);
+                return;
+            }
+            if(Talking && TakeSkipClick()){AdvanceRadio();return;}
             if (CastOn)
             {
                 if (CanSkipCast && TakeSkipClick()) { SkipCast(); return; }
@@ -248,7 +270,7 @@ namespace SalvageRun.Orbit
             }
             finally { if (maskTopModal && ev.type == EventType.Ignore) ev.type = inputType; }
             if (canSkip) SkipHint();
-            if (!EndingFilm) VolumeButton();
+            if (!EndingFilm && (settingsOpen || zoomInT<=0 && zoomOutT<=0)) VolumeButton();
         }
 
         void DrawHudLayers()
@@ -267,13 +289,25 @@ namespace SalvageRun.Orbit
                 GUI.enabled = !settingsOpen; Lobby(); GUI.enabled = true;
                 return;
             }
-            if (!sim.R.over) { Storm(); WindowEdge(); if (launchT > 0) Launch(); Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); ZoomInCockpit(); }   // 🪟 11-10 줌 인   // 09-27 출발 연출(날아가는 선체)이 위쪽 돈 · 청구서 줄을 덮던 것 — 먼저 그린다
+            if (!sim.R.over)
+            {
+                Storm(); WindowEdge();
+                if (launchT>0) Launch();
+                if (zoomInT<=.20f)
+                {
+                    Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); FlightWarning();
+                }
+                ZoomInCockpit();
+            }
             if (sim.M.won) { Ending(); return; }
             else if (sim.R.over)
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
                 GUI.enabled = !newsOpen && !settingsOpen && !sim.S.dead;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
-                if (flow == 1) FlowResult(); else Strip();                    // 정비고 · 가게 ← 조종실 (좌우로 밀린다)
+                var deckMatrix=GUI.matrix;
+                RadioGesture();
+                if (flow == 1) FlowResult(); else Strip();
+                GUI.matrix=deckMatrix;                    // 정비고 · 가게 ← 조종실 (좌우로 밀린다)
                 GUI.enabled = true;
                 if (CockpitBooting) { CockpitBoot(); return; }
             }
@@ -283,7 +317,9 @@ namespace SalvageRun.Orbit
             ActCard();
             GuideBar();
             if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
-            LiveDraw(); ChatDraw();
+            if(zoomInT<=0&&zoomOutT<=0){
+                LiveDraw(); ChatDraw();
+            }
             if (!sim.R.over) BossSight();                                            // 📺 자막 · 마지막 출동 테 · 💬 시청자 채팅 (대화 창 아래)
             Opening();
         }

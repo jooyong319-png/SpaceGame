@@ -12,17 +12,6 @@ namespace SalvageRun.Orbit
         static readonly Color Holo = new Color(0.49f, 0.91f, 1f), HoloRed = new Color(1f, 0.55f, 0.48f);
 
 
-        bool HoloBtn(Rect r, string s, Color c, bool on, float fl)
-        {
-            bool ov = on && r.Contains(Event.current.mousePosition);
-            GUI.color = new Color(c.r, c.g, c.b, (on ? (ov ? 0.38f : 0.2f) : 0.04f) * fl); GUI.DrawTexture(r, white);
-            Frame(r, new Color(c.r, c.g, c.b, (on ? 0.95f : 0.25f) * fl), ov ? 2 : 1);
-            GUI.color = new Color(1, 1, 1, (on ? 1 : 0.35f) * fl);
-            Lbl(r, "<size=14><b>" + s + "</b></size>", center);
-            GUI.color = Color.white;
-            return Bt(r, GUIContent.none, GUIStyle.none) && on;
-        }
-
         // ───────────────────────────────── 09-24 조종실 물건들 (사장님 BBA + 홀로그램 셋)
         static readonly Color HoloPink = new Color(1f, 0.66f, 0.94f), Amber3 = new Color(1f, 0.67f, 0.24f);
         float Flick(float seed) => reduceMotion ? 1 : Mathf.PerlinNoise(Time.unscaledTime * 1.7f, seed) > 0.8f ? 0.5f + 0.4f * Mathf.PerlinNoise(Time.unscaledTime * 40, seed + 1) : 1f;
@@ -106,153 +95,162 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
 
-        // 🟦 항로 홀로그램 — 행성 다섯 빛 구슬 · 열린 곳은 누르면 간다 · 판매 중이면 허가증 (두 번)
-        // 🧭 항로 — B 「한 장씩 넘기기」 (09-26 사장님 · 시안 https://claude.ai/artifact/WLid5UFWSgJxQ1LM9chNDH)
-        //    행성 하나를 크게 · ◀ ▶ · 휠로 넘기면 그 궤도로 바로 정해진다. 아래 점 · 특성 칩(값 · 체력 · 폭풍 · 중력 · 고리 틈 · 부착물) · 의뢰
-        GUIStyle descWrap;
-        public void TestRoute(int k) => routeBrowse = k;                        // 에디터 시험용 — 다이얼을 k 번째 칸으로
-        int routeBrowse = -1;                                                   // 보고 있는 칸 (열린 행성 + 다음 하나 안에서) · -1 = 지금 궤도
-        void RouteHolo()
+        // The right-hand inset stays inside the navigation bezel, leaving the decal rail exposed.
+        public void TestRoute(int k) => routeBrowse=k;
+        int routeBrowse=-1;
+        bool RouteArrow(Rect r,int dir)
         {
-            var S = sim.S; var M = sim.M;
-            var p = new Rect(ox + 685, 248, 200, 200);
-            float fl = Flick(2.1f);
-            HoloBase(p, ox + 785, 506, 140, Holo, fl, false);
-            GUI.color = new Color(1, 1, 1, fl);
-            var vis = new List<int>(); foreach (int oi2 in SweepSim.OrbitOrder) { vis.Add(oi2); if (!sim.Open(oi2)) break; }
-            bool bossLocked = sim.GateUp;
-            int cur = Mathf.Max(0, vis.IndexOf(sim.LaunchOrbit));
-            if (bossLocked || routeBrowse < 0 || routeBrowse >= vis.Count) routeBrowse = cur;
-            if (routeBrowse < vis.Count && sim.Open(vis[routeBrowse]) && vis[routeBrowse] != S.orbit) routeBrowse = cur;   // 다른 데서 궤도가 바뀌면 따라간다
-            Lbl(new Rect(p.x + 10, p.y + 5, p.width - 20, 20), Loc.T("<size=12><b><color=#bff4ff>NAV // 항로</color></b></size>"), label);
-            Lbl(new Rect(p.x + 10, p.y + 5, p.width - 20, 20), "<size=11><color=#7fcfe0>" + (routeBrowse + 1) + " / " + vis.Count + "</color></size>", cost);
-            if (M.cleanReady)
+            bool hot=GUI.enabled&&r.Contains(Event.current.mousePosition);
+            KeyPlate(r,hot?new Color(.16f,.33f,.44f):new Color(.083f,.172f,.24f));
+            CastBox(new Rect(r.x+4,r.y,r.width-8,2),hot?Color.white:ReportEdge);
+            for(int i=-3;i<=3;i++)
+                CastBox(new Rect(r.center.x-2+dir*(3-2*Mathf.Abs(i)),r.center.y+2*i-1,4,2),hot?Color.white:DeckBlue);
+            return Bt(r,GUIContent.none,GUIStyle.none);
+        }
+        void EndlessLookPanel(Rect p)
+        {
+            // Keep the familiar left/right dial, including on boss floors. No route change.
+            int count=SweepSim.OrbitOrder.Length+1;
+            int Index() => sim.DisplayOrbit==SweepSim.Mobius ? 0 :
+                1+System.Array.IndexOf(SweepSim.OrbitOrder, sim.DisplayOrbit);
+            void Pick(int to,int dir)
             {
-                Lbl(new Rect(p.x + 10, p.y + 60, p.width - 20, 40), "<size=12><color=#bff4ff>"+UiText("마지막 청소 · 항로 고정","Cleanup · Route locked")+"</color></size>", center);
-                GUI.color = Color.white; return;
+                if(!GUI.enabled)return;
+                int k=(to+count)%count;
+                NavigateTo(k==0 ? SweepSim.Mobius : SweepSim.OrbitOrder[k-1], dir);
+                OrbitSfx.Play("tick",.5f);
             }
-            void Browse(int d)
-            {
-                routeBrowse = (routeBrowse + d + vis.Count) % vis.Count;
-                int pi = vis[routeBrowse];
-                if (sim.Open(pi) && pi != S.orbit) { sim.SetOrbit(pi); }
-                OrbitSfx.Play("tick", 0.5f);
+            CastBox(p,new Color(.021f,.065f,.101f));
+            MonitorLight(p,ReportMint);
+            Frame(p,ReportEdge,1);
+            CastBox(new Rect(p.x+1,p.y+1,p.width-2,25),new Color(.036f,.142f,.163f));
+            ReportText(new Rect(p.x+10,p.y+5,110,20),UiText("행성 외형","Planet skin"),12,"78eadf");
+            var ev=Event.current;
+            if(GUI.enabled&&ev.type==EventType.ScrollWheel&&p.Contains(ev.mousePosition)){
+                int dir=ev.delta.y>0?1:-1;
+                Pick(Index()+dir,dir); ev.Use();
             }
-            var ev = Event.current;
-            if (!bossLocked && ev.type == EventType.ScrollWheel && p.Contains(ev.mousePosition)) { Browse(ev.delta.y > 0 ? 1 : -1); ev.Use(); }
-            int show = vis[routeBrowse]; var so = SweepSim.Orbits[show]; bool open = sim.Open(show);
-            // ◀ 큰 행성 ▶
-            if (!bossLocked && HoloBtn(new Rect(p.x + 8, p.y + 34, 24, 50), "<size=13>◀</size>", Holo, true, fl)) Browse(-1);
-            if (!bossLocked && HoloBtn(new Rect(p.xMax - 32, p.y + 34, 24, 50), "<size=13>▶</size>", Holo, true, fl)) Browse(1);
-            GUI.color = new Color(1, 1, 1, fl);
-            var big = new Rect(p.center.x - 30, p.y + 26, 60, 60);
-            Brackets(new Rect(big.x - 6, big.y - 6, big.width + 12, big.height + 12), new Color(Holo.r, Holo.g, Holo.b, 0.6f * fl), 8, 1);   // 행성 뒤 둥근 후광 대신 홀로 꺾쇠 (11-22)
-            GUI.color = open ? new Color(1, 1, 1, fl) : new Color(0.25f, 0.28f, 0.32f, 0.9f * fl); var bs = PlanetArt.Icon(show); GUI.DrawTextureWithTexCoords(big, bs.texture, SprUV(bs));   // 출동 화면과 같은 그림
-            if (!open) { GUI.color = new Color(1, 1, 1, fl); Lbl(big, "<size=20><b>?</b></size>", center); }
-            GUI.color = new Color(1, 1, 1, fl);
-            Lbl(new Rect(p.x + 6, p.y + 86, p.width - 12, 18), "<size=13><b><color=#ffdf95>" + so.name + "</color></b>" + (open ? "" : Loc.T("  <color=#ffb3a8>다음</color>")) + "</size>", center);
-            {   // 🪐 09-30 사장님 「행성 설명 잘림」 — 20글자에서 「…」로 잘랐다. 두 줄까지 접고, 그래도 넘치면 한 치수 작게
-                if (descWrap == null) descWrap = new GUIStyle(center) { wordWrap = true };
-                var dr = new Rect(p.x + 6, p.y + 102, p.width - 12, 27);
-                string dt = "<size=9><color=#7fcfe0>" + so.desc + "</color></size>";
-                if (descWrap.CalcHeight(new GUIContent(dt), dr.width) > dr.height + 1) dt = "<size=8><color=#7fcfe0>" + so.desc + "</color></size>";
-                Lbl(dr, dt, descWrap);
+            if(RouteArrow(new Rect(p.x+10,p.y+36,30,42),-1))Pick(Index()-1,-1);
+            if(RouteArrow(new Rect(p.xMax-40,p.y+36,30,42),1))Pick(Index()+1,1);
+            int index=Index();
+            ReportText(new Rect(p.xMax-74,p.y+5,64,20),(index+1)+" / "+count,11,"adcddc",cost);
+            int look=sim.DisplayOrbit;
+            var globe=PlanetArt.Icon(look);
+            float size=look==SweepSim.Mobius?80:50;
+            GUI.color=Color.white;
+            if(globe)GUI.DrawTextureWithTexCoords(new Rect(p.center.x-size/2,p.y+56-size/2,size,size),globe.texture,SprUV(globe));
+            Rect Row(float y,float h)=>new Rect(p.x+7,p.y+y,p.width-14,h);
+            ReportText(Row(83,21),SweepSim.Orbits[look].name,14,"ffe0a0",center);
+            for(int i=0;i<count;i++){
+                var dot=new Rect(Mathf.Round(p.center.x+(i-(count-1)*.5f)*12)-4,p.y+108,8,4);
+                CastBox(dot,i==index?TrinketGold:i==0?ReportMint:ReportEdge);
+                if(Bt(new Rect(dot.center.x-6,dot.y-5,12,14),GUIContent.none,GUIStyle.none))Pick(i,i<index?-1:1);
             }
-            // 점 — 어디쯤인지
-            float dw = 9, dx0 = p.center.x - vis.Count * dw / 2;
-            for (int k = 0; k < vis.Count; k++)
-            {
-                var dr = new Rect(dx0 + k * dw + 1, p.y + 131, 6, 6);   // 설명이 두 줄이 되어 아래로 (09-30)
-                bool on = k == routeBrowse, lk = !sim.Open(vis[k]);
-                if (lk) Frame(dr, new Color(Holo.r, Holo.g, Holo.b, 0.6f * fl), 1);
-                else { GUI.color = on ? new Color(1f, 0.87f, 0.58f, fl) : new Color(Holo.r, Holo.g, Holo.b, 0.4f * fl); GUI.DrawTexture(dr, white); }
-                GUI.color = Color.white;
-                if (!bossLocked && Bt(new Rect(dr.x - 1, dr.y - 3, 9, 12), GUIContent.none, GUIStyle.none)) Browse(k - routeBrowse);
-            }
-            // 특성 칩
-            {
-                var chips = new List<(string, Color)>();
-                int trt = SweepSim.TraitOf(show); if (trt > 0) chips.Add(((trt>=(int)HazardKind.Lightning?UiText("보스 · ","Boss · "):"★ ") + SweepSim.TraitLabel(trt), new Color(1f, 0.87f, 0.58f)));   // 🪐 행성 특성
-                chips.Add((Loc.T("값 ×") + KNum.Fmt(SweepSim.PlanetMulOf(show)), new Color(0.62f, 0.94f, 0.75f)));   // 📈 행성 한 칸 = ×3
-                chips.Add((Loc.T("체력 ×") + so.hp, new Color(1f, 0.7f, 0.66f)));
-                if (so.storm) chips.Add((Loc.T("폭풍"), new Color(0.62f, 0.94f, 0.75f)));
-                if (so.pull > 0) chips.Add((Loc.T("중력"), new Color(0.75f, 0.96f, 1f)));
-                if (so.gap > 0) chips.Add((Loc.T("고리 틈"), new Color(0.75f, 0.96f, 1f)));
-                chips.Add((Loc.T("부착물 ") + Mathf.RoundToInt((float)so.att * 100) + "%", new Color(0.75f, 0.96f, 1f)));
-                // 🌐 09-30 영어는 칩이 세 줄로 넘쳐 아래 의뢰 줄과 겹쳤다 — 두 줄에 들어갈 때까지 칩 글자를 줄인다
-                int cfs = 9; float lineW = 0; var widths = new List<float>();
-                for (; cfs >= 7; cfs--)
-                {
-                    widths.Clear(); lineW = 0; int rows = 1; float tx = p.x + 8;
-                    foreach (var c in chips) { float cwd = label.CalcSize(new GUIContent("<size=" + cfs + ">" + c.Item1 + "</size>")).x + 8; widths.Add(cwd); lineW += cwd + 3; }
-                    float sx = p.center.x - Mathf.Min(lineW, p.width - 12) / 2; tx = sx;
-                    foreach (var wd in widths) { if (tx + wd > p.xMax - 6) { tx = p.x + 8; rows++; } tx += wd + 3; }
-                    if (rows <= 2) break;
-                }
-                cfs = Mathf.Max(cfs, 7);
-                float cx = p.center.x - Mathf.Min(lineW, p.width - 12) / 2, cy = p.y + 140, x0 = cx;
-                for (int k = 0; k < chips.Count; k++)
-                {
-                    if (cx + widths[k] > p.xMax - 6) { cx = p.x + 8; cy += 14; }
-                    var cr = new Rect(cx, cy, widths[k], 13); var c = chips[k].Item2;
-                    Frame(cr, new Color(c.r, c.g, c.b, 0.6f * fl), 1);
-                    GUI.color = new Color(1, 1, 1, fl); Lbl(new Rect(cr.x, cr.y - 2, cr.width, 16), "<size=" + cfs + "><color=#" + ColorUtility.ToHtmlStringRGB(c) + ">" + chips[k].Item1 + "</color></size>", center);
-                    cx += widths[k] + 3;
-                }
-            }
-            GUI.color = new Color(Holo.r, Holo.g, Holo.b, 0.35f * fl);
-            for (float xx = p.x + 10; xx < p.xMax - 10; xx += 6) GUI.DrawTexture(new Rect(xx, p.y + 169, 3, 1), white);
-            GUI.color = new Color(1, 1, 1, fl);
-            if (bossLocked)
-            {
-                string status = UiText("보스 도전 · 항로 고정", "Boss fight · Route locked");
-                Lbl(new Rect(p.x + 10, p.y + 172, p.width - 20, 24),
-                    Fit("<color=#ffcf7a>" + status + "</color>", 12, p.width - 20, center, 9), center);
-            }
-            else if (!open)
-            {
-                GUI.color = new Color(1, 1, 1, fl);
-                var gr = new Rect(p.x + 10, p.y + 171, p.width - 20, 18);
-                Lbl(gr, Loc.T("<size=11><color=#8a93a3>앞 행성 관문부터</color></size>"), center);
-                Lbl(new Rect(p.x + 6, p.y + 186, p.width - 12, 14), Fit(Loc.T("<color=#bff4ff>출동하면 지금 궤도 · </color><color=#ffdf95>") + SweepSim.Orbits[S.orbit].name + "</color>", 9, p.width - 14, label, 8), center);   // 🧭 다음 행성을 보고 있어도 실제로 가는 곳 (09-29)
-            }
-            else
-            {
-                var ct = sim.CurContract;
-                if (ct != null)
-                {
-                    Lbl(new Rect(p.x + 10, p.y + 171, p.width - 64, 28), Loc.T("<size=10><color=#7fcfe0>의뢰</color> <color=#dff8ff>") + ct.Value.text + "</color>  <color=#9ff0bf>+" + (25 + 10 * sim.Lv("e_quest")) + "%</color></size>", small);
-                    GUI.color = Color.white;
-                    if (!S.rerolled && HoloBtn(new Rect(p.xMax - 52, p.y + 174, 44, 20), Loc.T("<size=10>바꾸기</size>"), Holo, true, fl)) sim.Reroll();
-                }
-                else Lbl(new Rect(p.x + 10, p.y + 172, p.width - 20, 24), Loc.T("<size=10><color=#7fcfe0>의뢰 없음</color></size>"), small);
-            }
-            GUI.color = Color.white;
+            CastBox(Row(122,1),ReportEdge);
+            ReportText(Row(129,20),UiText("무한 궤도  ","Endless  ")+FloorLabel(sim.M.depth),13,"8cf2d5",center);
+            ReportText(Row(151,20),sim.GateUp?sim.GateName:UiText("외형만 변경됩니다","Appearance only"),11,sim.GateUp?"ffb79e":"b1d5e5",center);
         }
 
+        void RouteHolo()
+        {
+            var p=RouteScreen;
+            if(sim.M.endless){EndlessLookPanel(p);return;}
+            bool boss=sim.GateUp,clean=sim.M.cleanReady,locked=boss||clean;
+            int count=Mathf.Min(SweepSim.OrbitOrder.Length,sim.Frontier+2);
+            int current=Mathf.Max(0,System.Array.IndexOf(SweepSim.OrbitOrder,sim.LaunchOrbit));
+            if(locked||routeBrowse<0||routeBrowse>=count||
+                (sim.Open(SweepSim.OrbitOrder[routeBrowse])&&routeBrowse!=current))routeBrowse=current;
+            void Browse(int index)
+            {
+                if(!GUI.enabled||locked)return;
+                int dir=index>=routeBrowse?1:-1;
+                routeBrowse=(index+count)%count;
+                int orbit=SweepSim.OrbitOrder[routeBrowse];
+                if(sim.Open(orbit)&&orbit!=sim.S.orbit)NavigateTo(orbit,dir);
+                OrbitSfx.Play("tick",.5f);
+            }
+            var ev=Event.current;
+            if(!locked&&GUI.enabled&&ev.type==EventType.ScrollWheel&&p.Contains(ev.mousePosition))
+            {Browse(routeBrowse+(ev.delta.y>0?1:-1));ev.Use();}
+            CastBox(p,new Color(.021f,.065f,.101f));
+            MonitorLight(p,DeckBlue);
+            Frame(p,ReportEdge,1);
+            CastBox(new Rect(p.x+1,p.y+1,p.width-2,25),new Color(.043f,.106f,.165f));
+            ReportText(new Rect(p.x+10,p.y+5,94,20),UiText("항로","Navigation"),12,"92e7fc");
+            ReportText(new Rect(p.xMax-79,p.y+5,69,20),locked?UiText("고정","LOCKED"):(routeBrowse+1)+" / "+count,11,locked?"ffbc75":"adcddc",cost);
+            if(!locked){
+                if(RouteArrow(new Rect(p.x+10,p.y+36,30,42),-1))Browse(routeBrowse-1);
+                if(RouteArrow(new Rect(p.xMax-40,p.y+36,30,42),1))Browse(routeBrowse+1);
+            }
+            int show=SweepSim.OrbitOrder[routeBrowse];
+            var so=SweepSim.Orbits[show];
+            bool open=sim.Open(show);
+            var globe=new Rect(p.center.x-25,p.y+32,50,50);
+            var sprite=PlanetArt.Icon(show);
+            GUI.color=open?Color.white:new Color(.31f,.38f,.44f);
+            if(sprite)GUI.DrawTextureWithTexCoords(globe,sprite.texture,SprUV(sprite));
+            GUI.color=Color.white;
+            if(!open)ReportText(globe,"?",21,"f4fbff",center);
+            Rect Row(float y,float h)=>new Rect(p.x+7,p.y+y,p.width-14,h);
+            ReportText(Row(83,21),so.name,14,open?"ffe0a0":"c2d1da",center);
+            float pitch=Mathf.Min(16,162f/count);
+            for(int i=0;i<count;i++){
+                var dot=new Rect(Mathf.Round(p.center.x+(i-(count-1)*.5f)*pitch)-4,p.y+108,8,4);
+                if(!sim.Open(SweepSim.OrbitOrder[i]))Frame(dot,ReportEdge,1);
+                else CastBox(dot,i==routeBrowse?TrinketGold:new Color(.18f,.42f,.51f));
+                if(!locked&&Bt(new Rect(dot.center.x-pitch/2,dot.y-4,pitch,12),GUIContent.none,GUIStyle.none))Browse(i);
+            }
+            if(!open){
+                ReportText(Row(121,23),UiText("이전 관문 돌파 필요","Clear the previous gate"),12,"ffb79e",center);
+                ReportText(Row(146,23),UiText("출동지  ","Launch   ")+SweepSim.Orbits[sim.LaunchOrbit].name,12,"afe9f7",center);
+                return;
+            }
+            if(locked){
+                ReportText(Row(120,23),clean?UiText("마지막 청소","Final cleanup"):sim.GateName,13,"ffbd88",center);
+                ReportText(Row(146,22),clean?UiText("잔해를 모두 제거하세요","Clear all debris"):UiText("보스 도전 중 항로 고정","Route locked during battle"),11,"b1d5e5",center);
+                return;
+            }
+            int trait=SweepSim.TraitOf(show);
+            bool detail=GUI.enabled&&globe.Contains(ev.mousePosition);
+            if(detail){
+                DeckWrap(Row(120,49),so.desc,12,"a4e5f6");
+                return;
+            }
+            string feature=trait>0?(trait>=(int)HazardKind.Lightning?UiText("보스 · ","Boss · "):"")+SweepSim.TraitLabel(trait):so.desc;
+            if(trait<(int)HazardKind.Lightning){
+                if(so.storm)feature+=UiText(" · 폭풍"," · Storm");
+                if(so.pull>0)feature+=UiText(" · 중력"," · Gravity");
+                if(so.gap>0)feature+=UiText(" · 고리 틈"," · Ring gap");
+            }
+            ReportText(Row(117,20),feature,11,"8fd5ee",center);
+            CastBox(Row(139,1),ReportEdge);
+            for(int j=0;j<3;j++){
+                var cell=new Rect(p.x+4+58*j,p.y+142,58,17);
+                ReportText(cell,j==0?UiText("가치","Value"):j==1?UiText("체력","HP"):UiText("부착물","Parts"),10,"9bb9cd",center);
+                cell.y+=16;
+                ReportText(cell,j==0?"×"+KNum.Fmt(SweepSim.PlanetMulOf(show)):j==1?"×"+so.hp:Mathf.RoundToInt((float)so.att*100)+"%",11,j==0?"8cf2c5":j==1?"ffb99d":"d6edff",center);
+            }
+        }
         // 📺 출동 보고 — 초록 브라운관 (B) · 최근 출동 여섯 번 벌이 막대
         void CrtReport(Rect r)
         {
             var S = sim.S;
-            GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 5, r.width, r.height), white);
-            GUI.color = new Color(0.2f, 0.23f, 0.18f); GUI.DrawTexture(r, white);
-            Frame(r, new Color(0.3f, 0.34f, 0.26f), 2);
-            var sc = new Rect(r.x + 7, r.y + 7, r.width - 14, r.height - 14);
+            var sc=r;
             GUI.color = new Color(0.045f, 0.07f, 0.045f); GUI.DrawTexture(sc, white);
             GUI.color = new Color(0.55f, 1f, 0.6f, 0.035f); GUI.DrawTexture(new Rect(sc.x + 6, sc.y + 6, sc.width - 12, sc.height - 12), white);   // 둥근 빛 대신 — 안쪽 네모만 살짝 밝게 · 가장자리는 사각 띠로 어둡게 (11-22)
             EdgeShade(sc, new Color(0, 0, 0, 0.45f), 12, 4);
             if (!reduceMotion) { GUI.color = new Color(0.55f, 1f, 0.6f, 0.06f); GUI.DrawTexture(new Rect(sc.x, sc.y + Mathf.Repeat(Time.unscaledTime * 18f, sc.height - 2), sc.width, 2), white); }   // 천천히 내려가는 밝은 주사선 한 줄
             GUI.color = Color.white;
-            bool cur = Mathf.Repeat(Time.unscaledTime, 1f) < 0.55f;
+            bool cur = !reduceMotion && Mathf.Repeat(Time.unscaledTime, 1f) < 0.55f;
             float x = sc.x + 6, w = sc.width - 12;
-            Lbl(new Rect(x, sc.y + 2, w, 18), Loc.T("<size=11><color=#8dff9a>> 출동 #") + S.runs + Loc.T(" 기록</color></size>"), label);
+            ReportText(new Rect(x,sc.y+5,w,18),UiText("출동 기록  #","Sortie  #")+S.runs,11,"95f3a6",center);
             if (S.lastBroke < 0) Lbl(new Rect(x, sc.y + 24, w, 40), Loc.T("<size=11><color=#8dff9a>기록 없음") + (cur ? "▮" : "") + "</color></size>", label);
             else
             {
                 var h = S.runEarn;
                 int n = h.Count;
                 double mx = PeakIncome(S);
-                var bar = new Rect(x, sc.y + 22, w, 38);
+                var bar = new Rect(x, sc.y + 27, w, 36);
                 const float gap = 3;
                 float bw = (w - (IncomeBars - 1) * gap) / IncomeBars;
                 for (int i = 0; i < IncomeBars; i++)
@@ -267,55 +265,59 @@ namespace SalvageRun.Orbit
                 double deposit = n > 0 ? h[n-1] : S.lastClaw + S.lastDrone + S.lastBlast;
                 string stats = UiText("파괴 ", "Hits ") + KNum.Short(S.lastBroke) + UiText(" · 연쇄 "," · Chain ") + KNum.Short(S.lastChain);
                 if (S.lastContract > 0) stats += S.lastContract == 1 ? "  +" : "  -";
-                Lbl(new Rect(x, sc.y + 62, w, 18), Fit("<color=#86ed91>"+stats+"</color>",11,w-1,label,9),label);
+                Lbl(new Rect(x, sc.y + 68, w, 18), Fit("<color=#86ed91>"+stats+"</color>",11,w-1,label,9),label);
                 string payout = "<b><color=#b8ffc0>+" + KNum.Fmt(deposit) + "</color></b><color=#8dff9a>" + (cur ? " ▮" : "") + "</color>";
-                Lbl(new Rect(x, sc.y + 79, w, 22), Fit(payout,14,w-1,label,10), label);
+                Lbl(new Rect(x, sc.y + 87, w, 22), Fit(payout,14,w-1,label,10), label);
             }
             GUI.color = new Color(0, 0, 0, 0.28f);
             for (float y = sc.y; y < sc.yMax; y += 3) GUI.DrawTexture(new Rect(sc.x, y, sc.width, 1), white);
             GUI.color = Color.white;
         }
 
-        // 🟧 궤도일보 — LED 전광판 (B) · 글자가 흘러간다 · 누르면 신문
-        GUIStyle ledSt, ledR;
+        GUIStyle deckWrap;
+        string deckHeadline,deckNewsLines;
+        void DeckWrap(Rect r,string text,int size,string color)
+        {
+            if(deckWrap==null||deckWrap.font!=center.font)
+                deckWrap=new GUIStyle(center){wordWrap=true,clipping=TextClipping.Clip};
+            string line;
+            do{
+                line="<size="+size+"><color=#"+color+">"+text+"</color></size>";
+                if(deckWrap.CalcHeight(new GUIContent(line),r.width)<=r.height)break;
+            }while(--size>=10);
+            Lbl(r,line,deckWrap);
+        }
+
         void LedNews(Rect r)
         {
-            var S = sim.S; var M = sim.M;
-            if (ledSt == null) { ledSt = new GUIStyle(label) { wordWrap = false, clipping = TextClipping.Overflow }; ledR = new GUIStyle(label) { alignment = TextAnchor.UpperRight }; }
-            bool ov = r.Contains(Event.current.mousePosition);
-            GUI.color = new Color(0, 0, 0, 0.45f); GUI.DrawTexture(new Rect(r.x + 3, r.y + 5, r.width, r.height), white);
-            GUI.color = new Color(0.045f, 0.035f, 0.028f); GUI.DrawTexture(r, white);
-            Frame(r, ov ? Amber3 : new Color(0.17f, 0.15f, 0.13f), 3);
-            int unread = sim.Unread;
-            Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 18), (Loc.En ? "<size=10><color=#ffab3d>NEWS · Day " + S.runs + "</color></size>" : "<size=10><color=#ffab3d>ORBIT NEWS · " + S.runs + "일째</color></size>"), label);
-            if (unread > 0) Lbl(new Rect(r.x + 10, r.y + 6, r.width - 20, 18), Loc.T("<size=10><color=#ff5a3a>●</color> <color=#ffab3d>새 ") + unread + "</color></size>", ledR);
-            string a = M.news.Count > 0 ? (unread > 0 ? Loc.T("속보 ▸ ") : "") + Loc.T(M.news[M.news.Count - 1].head) : Loc.T("오늘은 조용함");
-            string b = M.news.Count > 1 ? Loc.T(M.news[M.news.Count - 2].head) + (M.news.Count > 2 ? "  ▸  " + Loc.T(M.news[M.news.Count - 3].head) : "") : Loc.T("궤도 청소부 영업 중");
-            LedStrip(new Rect(r.x + 8, r.y + 26, r.width - 16, 34), a, 15, 38f);
-            LedStrip(new Rect(r.x + 8, r.y + 66, r.width - 16, 26), b, 12, 26f);
-            Lbl(new Rect(r.x + 10, r.yMax - 26, r.width - 20, 20), "<size=10><color=" + (ov ? "#ffdf95" : "#7a6a55") + Loc.T(">누르면 신문 ▸</color></size>"), label);
-            if (Bt(r, GUIContent.none, GUIStyle.none)) { newsOpen = true; newsSel = -1; }
-        }
-        void LedStrip(Rect s, string text, int size, float speed)
-        {
-            GUI.color = new Color(0.085f, 0.04f, 0.015f); GUI.DrawTexture(s, white);
-            GUI.color = new Color(1f, 0.67f, 0.24f, 0.05f);
-            for (float xx = s.x + 1; xx < s.xMax; xx += 3) GUI.DrawTexture(new Rect(xx, s.y, 1, s.height), white);
-            GUI.color = Color.white;
-            string t = "<size=" + size + "><b><color=#ffab3d>" + text + "</color></b></size>";
-            float tw = ledSt.CalcSize(new GUIContent(t)).x;
-            float off = reduceMotion ? 4 : s.width - Mathf.Repeat(Time.unscaledTime * speed, s.width + tw + 20);
-            GUI.BeginGroup(s);
-            GUI.color = new Color(1f, 0.55f, 0.1f, 0.25f); Lbl(new Rect(off, (s.height - size - 8) / 2 + 1, tw + 10, size + 10), t, ledSt);
-            GUI.color = Color.white; Lbl(new Rect(off, (s.height - size - 8) / 2, tw + 10, size + 10), t, ledSt);
-            GUI.EndGroup();
+            bool hot=GUI.enabled&&r.Contains(Event.current.mousePosition);
+            int unread=sim.Unread;
+            CastBox(r,new Color(.068f,.05f,.035f));
+            MonitorLight(r,TrinketGold);
+            if(hot)Frame(r,Amber3,1);
+            var row=new Rect(r.x+6,r.y+4,r.width-12,18);
+            ReportText(new Rect(row.x,row.y,82,18),"ORBIT NEWS",11,"ffb554");
+            if(unread>0)ReportText(new Rect(row.xMax-38,row.y,38,18),"+"+unread,11,"ff8464",cost);
+            CastBox(new Rect(row.x,r.y+23,row.width,1),new Color(.35f,.215f,.09f));
+            var news=sim.M.news;
+            string headline=news.Count>0?Loc.T(news[news.Count-1].head):UiText("다음 출동 신호 대기 중","Standing by for launch");
+            if(deckHeadline!=headline){
+                deckHeadline=headline;
+                deckNewsLines=headline.Contains(" · ") ? headline.Replace(" · ","\n") : KWrap(headline,13,row.width-1);
+                if(deckNewsLines.Split('\n').Length>3)deckNewsLines=KWrap(headline,11,row.width-1);
+            }
+            DeckWrap(new Rect(row.x,r.y+27,row.width,r.height-55),deckNewsLines,13,"ffd18a");
+            var foot=new Rect(r.x+4,r.yMax-25,r.width-8,21);
+            CastBox(foot,hot?new Color(.36f,.195f,.055f):new Color(.155f,.104f,.05f));
+            ReportText(foot,UiText("신문 읽기  ›","Read news  ›"),11,hot?"fff0cc":"ffb865",center);
+            if(Bt(r,GUIContent.none,GUIStyle.none)){newsOpen=true;newsSel=-1;OrbitSfx.Play("tick",.5f);}
         }
 
         // 🟨 회사 명판 — 황동판 · 파산은 빨간 안전덮개 (A)
         void BrassPlate(Rect r)
         {
             GUI.color = new Color(0.56f, 0.41f, 0.16f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            Lbl(new Rect(r.x + 12, r.y + 8, r.width - 24, 30), UiText("궤도 청소반", "Orbit crew"), label);
+            Lbl(new Rect(r.x + 12, r.y + 8, r.width - 24, 30), UiText("조종석", "Cockpit"), label);
         }
 
         // 🧯 유리 덮개 파산 단추 — 유리를 누르면 젖혀 열리고, 빨간 단추를 누르면 파산 (09-24 사장님). 5초 안 누르면 다시 닫힌다

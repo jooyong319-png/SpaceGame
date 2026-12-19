@@ -54,8 +54,9 @@ namespace SalvageRun.Tests
             sim.R.over=true;sim.StartRun();Assert.That(sim.R.holeTriggered,Is.False);
         }
 
-        [TestCase(true, false)] [TestCase(false, false)] [TestCase(true, true)]
-        public void AutoFiresWithoutHoldingMouseAndStopsForSettings(bool manualSetting, bool settings)
+        [TestCase(true, false, false)] [TestCase(false, false, false)] [TestCase(true, true, false)]
+        [TestCase(true, false, true)] [TestCase(true, true, true)]
+        public void AutoFiresWithoutHoldingMouseAndStopsForSettings(bool manualSetting, bool settings, bool badge)
         {
             var go = new GameObject("Auto input test"); go.SetActive(false);
             Mouse mouse = null;
@@ -64,8 +65,16 @@ namespace SalvageRun.Tests
             {
                 PlayerPrefs.SetInt("orbit.auto", 1);
                 var game = go.AddComponent<SweepGame>();
-                var meta = new SweepMeta { bestZone = SweepSim.AutoUnlockZone }; meta.flags.Add("auto:unlocked");
-                game.sim = new SweepSim(new SweepState { main = 0, gateWait = 0 }, meta, 3); game.sim.S.lv[System.Array.FindIndex(SweepSim.Nodes,n=>n.id=="auto_pilot")]=1; game.sim.StartRun();
+                long bit = 1L << SweepSim.AutoBadgeId;
+                var meta = badge ? new SweepMeta { keepsakes = bit, wornKeepsakes = bit }
+                                 : new SweepMeta { bestZone = SweepSim.AutoUnlockZone };
+                game.sim = new SweepSim(new SweepState { main = 0, gateWait = badge ? 3 : 0 }, meta, 3);
+                if (!badge)
+                {
+                    meta.flags.Add("auto:unlocked");
+                    game.sim.S.lv[System.Array.FindIndex(SweepSim.Nodes,n=>n.id=="auto_pilot")]=1;
+                }
+                game.sim.StartRun();
                 game.sim.R.junk.Add(new Junk { x=300, y=200, hp=100, max=100, fade=1 });
                 var hud = go.AddComponent<SweepHud>(); game.hud = hud; hud.game = game;
                 hud.manualFire = manualSetting; hud.settingsOpen = settings; hud.lobby = false;
@@ -75,6 +84,7 @@ namespace SalvageRun.Tests
                 typeof(SweepGame).GetMethod("ReadAim", F).Invoke(game, null);
                 Assert.That(game.sim.FireHeld, Is.EqualTo(!settings));
                 Assert.That(game.autoMode, Is.True);
+                Assert.AreEqual(!badge,meta.flags.Contains("auto:unlocked"));
                 Assert.That(game.sim.MouseHeld, Is.False);
                 if (!settings) Assert.That(game.autoAiming, Is.True);
             }

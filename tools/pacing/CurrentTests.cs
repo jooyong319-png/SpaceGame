@@ -70,13 +70,15 @@ static partial class Tests
         EndRunNow(last);
         last.EnterEndless();
         last.SetOrbit(0);
+        last.SetEndlessLook(0);
         last.StartRun();
-        if (last.GateUp || last.R.launchGate != null || last.R.launchOrbit != 0) Fail("무한 궤도 항로 선택");
+        if (last.GateUp || last.R.launchGate != null || last.R.launchOrbit != SweepSim.Mobius ||
+            last.DisplayOrbit != 0 || last.Rank != 11) Fail("무한 궤도 외형과 실제 출동지 분리");
     }
 
     static void Circuit()
     {
-        int[] expected = { 157, 162, 163 };
+        int[] expected = { 159, 164, 165 };
         for (int ship = 0; ship < expected.Length; ship++)
         for (int branch = 0; branch < 2; branch++)
         {
@@ -105,7 +107,7 @@ static partial class Tests
                 foreach (var step in steps)
                 {
                     int slot = SweepSim.RouteBranchSlot(step.stat);
-                    if (slot >= 0 && SweepSim.ExclusiveRouteBranches(route) && slot / 2 != branch) continue;
+                    if (slot >= 0 && SweepSim.ExclusiveRouteBranches(route) && slot / (SweepSim.RouteBranches[route].Length / 2) != branch) continue;
                     Buy(step.stat);
                 }
                 foreach (var step in steps)
@@ -163,11 +165,16 @@ static partial class Tests
             var run = sim.R;
             run.fuel = run.max = 60;
             bool special = false;
+            double weatherLoss = 0;
             for (int i = 0; i < 600; i++)
             {
                 sim.Tick(.05, 480, 270, false, false);
                 special |= sim.SpotOn || run.junk.Any(j => j.sig > 0 && j.sig == sim.Trait);
-                if (run.hazards.Count != 0 || run.lostToHazards > 0 || sim.SignatureActive)
+                foreach (var ev in sim.Events)
+                    if (ev.kind == SwEv.Weather && ev.v < 0) weatherLoss -= ev.v;
+                if (Math.Abs(run.lostToHazards - weatherLoss) > 1e-6)
+                    Fail("일반 출동 환경 피해 불일치 " + z);
+                if (run.hazards.Count != 0 || run.lostToBoss > 0 || sim.Boss.hitsTaken != 0 || sim.SignatureActive)
                 {
                     Fail("일반 출동에 보스 공격 " + z);
                     break;
@@ -180,6 +187,7 @@ static partial class Tests
 
     static void Counters()
     {
+        double[] hitFraction = { .10, 0, .10, .10, .10, .10, .10, .15, .165, .18, .195, .21 };
         for (int z = 0; z < SweepSim.OrbitOrder.Length; z++)
         foreach (bool unattended in new[] { false, true })
         {
@@ -206,7 +214,7 @@ static partial class Tests
                 if (!sim.BossStunned || b.hitsTaken != 0 || sim.R.lostToBoss != 0) Fail("수동 저지 " + z);
             }
             else if (b.failures != 1 || sim.BossStunned || b.hitsTaken != (z == 1 ? 0 : 1) ||
-                     Math.Abs(sim.R.lostToBoss - (z == 1 ? 0 : 7)) > .00001 ||
+                     Math.Abs(sim.R.lostToBoss - 70 * hitFraction[z]) > .00001 ||
                      z == 1 && b.shield != Math.Ceiling(sim.GateJunk.max * .12)) Fail("무인 저지·피해 " + z);
         }
     }

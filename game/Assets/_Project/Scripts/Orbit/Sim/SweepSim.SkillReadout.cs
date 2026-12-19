@@ -56,8 +56,12 @@ namespace SalvageRun.Orbit.Sim
                 case "d_fix":
                     double capacity = Math.Max(10, (PlanetFuel[Math.Min(Frontier, PlanetFuel.Length - 1)] + 2 * Lv("c_fuel")) * (1 + .05 * l) + Part("fuel"));
                     return ReadoutText("연료 용량 ", "Fuel capacity ") + capacity.ToString("0.#") + " (+" + Percent(5 * l) + ")";
+                case "b_binary": return l == 0 ? ReadoutText("각성 선택", "Choose one") : ReadoutText("폭발 피해 +45% · 반경 +25%", "+45% blast damage, +25% radius");
+                case "b_white": return l == 0 ? ReadoutText("각성 선택", "Choose one") : ReadoutText("관통 파편 최대 24발", "Up to 24 piercing shots");
+                case "n_hyper": return l == 0 ? ReadoutText("각성 선택", "Choose one") : ReadoutText("출동당 최대 2회", "Twice per flight");
+                case "n_sun": return l == 0 ? ReadoutText("각성 선택", "Choose one") : ReadoutText("출동 종료까지 유지", "Lasts until return");
                 case "n_twin": return l == 0 ? ReadoutText("별 1개", "One star") : ReadoutText("서로 다른 위치에 별 2개", "Two stars at separate locations");
-                case "n_seed": return l == 0 ? ReadoutText("별 생성 없음", "No stars") : ReadoutText("첫 별 12초 후 · 이후 ", "First star after 12 s; then every ") + Seconds(NovaCd);
+                case "n_seed": return l == 0 ? ReadoutText("별 생성 없음", "No stars") : ReadoutText("첫 별 ", "First star in ") + Seconds(FirstNovaDelay) + ReadoutText(" 후 · 이후 "," · every ") + Seconds(NovaCd);
                 case "c_crit": return ReadoutText("치명 확률 ", "Critical chance ") + Percent(new[] { 0, 12, 24, 40 }[l]);
                 case "c_double": return ReadoutText("추가 발사 ", "Extra shot ") + Percent(10 * e);
                 case "c_spin": return ReadoutText("최대 연사 +", "Max fire rate +") + Percent(30 * l);
@@ -82,7 +86,7 @@ namespace SalvageRun.Orbit.Sim
                 case "e_tip": return ReadoutText("특종 확률 ", "Scoop chance ") + Percent(25 + 10 * l);
                 case "e_save": return ReadoutText("보유금 이자 ", "Cash interest ") + Percent(2 * e);
                 case "e_used": return ReadoutText("강화 가격 −", "Upgrade cost −") + Percent(10 * l);
-                case "n_rate": return Seconds(Math.Max(3, NovaBaseCd - 1.5 * e)) + ReadoutText("마다 별 생성", " per star");
+                case "n_rate": return Seconds(Math.Max(3, NovaBaseCd - 1.0 * e)) + ReadoutText("마다 별 생성", " per star");
                 case "n_feed": return ReadoutText("흡수 범위 ", "Feeding radius ") + Times(1 + .2 * e);
                 case "n_blast": return ReadoutText("폭발 범위·피해 ", "Blast radius/damage ") + Times(1 + .15 * e);
                 case "h_gate1": return ReadoutText("관문 피해 +", "Gate damage +") + Percent(8 * l);

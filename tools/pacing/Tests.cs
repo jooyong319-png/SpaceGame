@@ -387,7 +387,7 @@ static partial class Tests
     {
         var S = sim.S;
         if (!Finite(S.cash) || S.cash < -1e-6) Fail($"{where}: 돈 {S.cash}");
-        if (sim.GateUp && S.orbit != SweepSim.OrbitOrder[sim.Frontier]) Fail($"{where}: 보스 도전 중 이전 궤도 선택");
+        if (sim.M.endless ? S.orbit != SweepSim.Mobius : sim.GateUp && S.orbit != SweepSim.OrbitOrder[sim.Frontier]) Fail($"{where}: 보스 도전 중 이전 궤도 선택");
         if (S.gateRuns < 0) Fail($"{where}: 남은 출동 {S.gateRuns}");
         for (int i = 0; i < SweepSim.NodeCount; i++)
         {

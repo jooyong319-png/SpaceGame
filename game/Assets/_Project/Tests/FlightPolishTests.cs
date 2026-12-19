@@ -175,7 +175,7 @@ namespace SalvageRun.Tests
             Assert.NotNull(sim.CompletedRun);
             Assert.AreNotSame(sim.R,sim.CompletedRun);
             Assert.AreEqual(SweepSim.OrbitOrder[0],sim.CompletedRun.launchOrbit);
-            Assert.AreEqual(90,sim.CompletedRun.launchGate.max);
+            Assert.AreEqual(SweepSim.GateHp[0],sim.CompletedRun.launchGate.max);
             Assert.LessOrEqual(sim.CompletedRun.launchGate.hp,0);
             Assert.Greater(sim.CompletedRun.t,1.5);
         }

@@ -11,32 +11,32 @@ namespace SalvageRun.Orbit.Sim
         {
             // Common upgrades
             { "c_pow", new double[] { 25, 130, 5_500 } },
-            { "c_rad", new double[] { 55, 240 } },
+            { "c_rad", new double[] { 40, 240 } },
             { "c_fuel", new double[] { 42, 300, 3_500 } },
             { "o_wide", new double[] {
-                140, 420, 5_000, 7_500, 11_000,
-                170_000, 330_000, 680_000, 1_300_000,
+                140, 700, 5_000, 7_500, 11_000,
+                170_000, 490_000, 950_000, 1_900_000,
                 52_000_000, 125_000_000, 280_000_000, 550_000_000, 1_050_000_000,
                 3_450_000_000, 6_650_000_000, 11_000_000_000, 15_200_000_000, 21_000_000_000, 29_200_000_000 } },
             { "e_val", new double[] { 250, 8_000, 400_000 } },
             { "fm_a", new double[] { 7_700, 13_860, 24_950 } },
             { "auto_pilot", new double[] { 900_000 } },
             { "prep_runs", new double[] { 13_000_000, 160_000_000 } },
-            { "boss_runs", new double[] { 24_000_000 } },
+            { "boss_runs", new double[] { 11_500_000 } },
             { "auto_speed", new double[] { 1_700_000 } },
             { "auto_scan", new double[] { 6_500_000 } },
             { "auto_cluster", new double[] { 44_000_000 } },
             { "auto_value", new double[] { 540_000_000 } },
-            { "auto_boss", new double[] { 115_000_000 } },
+            { "auto_boss", new double[] { 165_000_000 } },
             { "auto_volley", new double[] { 205_000_000 } },
-            { "auto_fuel", new double[] { 68_000_000 } },
+            { "auto_fuel", new double[] { 110_000_000 } },
             { "auto_hazard", new double[] { 1_580_000_000 } },
-            { "o_density", new double[] { 1_200_000, 140_000_000, 1_800_000_000 } },
+            { "o_density", new double[] { 1_850_000, 140_000_000, 1_800_000_000 } },
 
             // Drones
             { "d_n", new double[] { 6_500, 75_000, 144_000_000 } },
             { "d_spd", new double[] { 19_200, 12_000_000 } },
-            { "d_reach", new double[] { 1_400_000 } },
+            { "d_reach", new double[] { 2_000_000 } },
             { "d_grade", new double[] { 375_000_000, 1_300_000_000 } },
             { "d_king", new double[] { 4_600_000_000 } },
             { "path_drone_focus", new double[] { 75_000 } },
@@ -46,18 +46,22 @@ namespace SalvageRun.Orbit.Sim
 
             // Black holes
             { "b_n", new double[] { 35_000 } },
-            { "b_pr", new double[] { 96_000, 55_000_000 } },
-            { "b_br", new double[] { 1_400_000, 455_000_000 } },
+            { "b_pr", new double[] { 96_000, 90_000_000 } },
+            { "b_br", new double[] { 2_350_000, 455_000_000 } },
             { "b_after", new double[] { 7_000_000_000 } },
             { "bh_pull", new double[] { 1_430_000_000 } },
             { "bh_ready", new double[] { 3_600_000_000 } },
 
             // Supernova
             { "n_seed", new double[] { 460_000 } },
-            { "n_rate", new double[] { 3_500_000, 210_000_000 } },
+            { "n_rate", new double[] { 5_300_000, 210_000_000 } },
             { "n_feed", new double[] { 32_000_000 } },
             { "n_blast", new double[] { 940_000_000, 3_250_000_000, 6_600_000_000 } },
             { "n_twin", new double[] { 15_000_000_000 } },
+            { "b_binary", new double[] { 12_000_000_000 } },
+            { "b_white", new double[] { 12_000_000_000 } },
+            { "n_hyper", new double[] { 18_000_000_000 } },
+            { "n_sun", new double[] { 18_000_000_000 } },
             { "nova_early", new double[] { 11_050_000_000 } },
 
             // Laser
@@ -69,12 +73,12 @@ namespace SalvageRun.Orbit.Sim
             { "laser_cycle", new double[] { 96_000 } },
             { "laser_pair", new double[] { 455_000_000 } },
             { "path_laser_focus", new double[] { 15_000 } },
-            { "path_laser_focus_up", new double[] { 1_600_000 } },
+            { "path_laser_focus_up", new double[] { 2_300_000 } },
             { "path_laser_sweep", new double[] { 15_000 } },
-            { "path_laser_sweep_up", new double[] { 1_600_000 } },
+            { "path_laser_sweep_up", new double[] { 2_300_000 } },
 
             // Railgun
-            { "w_rail", new double[] { 150_000_000 } },
+            { "w_rail", new double[] { 128_000_000 } },
             { "w_rail_u", new double[] { 790_000_000, 3_100_000_000, 7_600_000_000 } },
             { "w_rail_a", new double[] { 17_000_000_000 } },
             { "rail_cycle", new double[] { 11_300_000_000 } },
@@ -91,18 +95,18 @@ namespace SalvageRun.Orbit.Sim
 
             // Mines
             { "w_mine", new double[] { 550_000 } },
-            { "w_mine_u", new double[] { 3_600_000, 35_000_000, 680_000_000 } },
+            { "w_mine_u", new double[] { 5_450_000, 35_000_000, 680_000_000 } },
             { "w_mine_a", new double[] { 12_600_000_000 } },
             { "w_mine_b", new double[] { 8_650_000_000 } },
             { "mine_fuse", new double[] { 1_050_000_000 } },
             { "mine_stock", new double[] { 3_850_000_000 } },
             { "path_mine_stick", new double[] { 14_000_000 } },
             { "path_mine_stick_up", new double[] { 1_180_000_000 } },
-            { "path_mine_chain", new double[] { 54_000_000 } },
+            { "path_mine_chain", new double[] { 92_000_000 } },
             { "path_mine_chain_up", new double[] { 2_450_000_000 } },
 
             // Frost
-            { "w_frz", new double[] { 3_200_000 } },
+            { "w_frz", new double[] { 5_900_000 } },
             { "w_frz_u", new double[] { 25_000_000, 480_000_000, 2_850_000_000 } },
             { "w_frz_a", new double[] { 10_900_000_000 } },
             { "frost_hold", new double[] { 3_600_000_000 } },
@@ -122,8 +126,8 @@ namespace SalvageRun.Orbit.Sim
 
             // Primary fire
             { "c_crit", new double[] { 23_000_000, 290_000_000, 1_720_000_000 } },
-            { "c_spin", new double[] { 1_200_000, 6_400_000 } },
-            { "c_first", new double[] { 1_800_000 } },
+            { "c_spin", new double[] { 1_700_000, 8_200_000 } },
+            { "c_first", new double[] { 3_600_000 } },
             { "f_chainload", new double[] { 7_950_000_000 } },
             { "heat_hold", new double[] { 2_950_000_000 } },
 
@@ -141,7 +145,7 @@ namespace SalvageRun.Orbit.Sim
             { "fm_lock", new double[] { 720_000 } },
 
             // Volley
-            { "v_volley", new double[] { 4_800_000, 74_000_000, 720_000_000 } },
+            { "v_volley", new double[] { 6_500_000, 74_000_000, 720_000_000 } },
             { "salvo_charge", new double[] { 1_650_000_000, 5_650_000_000 } },
             { "salvo_opening", new double[] { 10_300_000_000 } },
             { "salvo_duration", new double[] { 11_600_000_000 } },
@@ -151,7 +155,7 @@ namespace SalvageRun.Orbit.Sim
             { "path_salvo_spread_up", new double[] { 5_950_000_000 } },
 
             // Tesla
-            { "w_chain", new double[] { 2_400_000 } },
+            { "w_chain", new double[] { 4_400_000 } },
             { "w_chain_u", new double[] { 18_000_000, 360_000_000, 1_800_000_000 } },
             { "w_chain_a", new double[] { 4_100_000_000 } },
         };

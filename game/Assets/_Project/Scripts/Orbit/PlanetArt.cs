@@ -1,4 +1,5 @@
 using UnityEngine;
+using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
 {
@@ -9,19 +10,90 @@ namespace SalvageRun.Orbit
     public static class PlanetArt
     {
         const int N = 256;
-        static readonly Sprite[] cache = new Sprite[12];
+        static readonly Sprite[] cache = new Sprite[SweepSim.Orbits.Length];
         static Sprite ringBack, ringFront;
 
         // 🔴 ?? 는 쓰지 않는다 — Play 를 멈추면 유니티가 그림을 지우는데 C# 참조는 남는다. 유니티식 == null 로 봐야 다시 그린다
-        public static Sprite Get(int kind) { if (cache[kind] == null) cache[kind] = (kind == 5 || kind >= 9) && Resources.Load<Sprite>("planet_anim/p" + kind + "_0") is Sprite ce ? ce : Make(kind < 5 ? kind : kind >= 9 ? 1 : new[] { 1, 4, 3, 1 }[kind - 5]); return cache[kind]; }   // 소행성대 = 세레스 도트 (09-26 밤 — 달 그림을 빌려 써서 달과 똑같았다)   // 새 행성 넷은 픽셀랩 그림이 없을 때만 비슷한 것으로
+        public static Sprite Get(int kind) {
+            if (kind == SweepSim.Mobius && cache[kind] == null) cache[kind] = MobiusGlobe();
+            if (cache[kind] == null) cache[kind] = (kind == 5 || kind >= 9) && Resources.Load<Sprite>("planet_anim/p" + kind + "_0") is Sprite ce ? ce : Make(kind < 5 ? kind : kind >= 9 ? 1 : new[] { 1, 4, 3, 1 }[kind - 5]); return cache[kind]; }   // 소행성대 = 세레스 도트 (09-26 밤 — 달 그림을 빌려 써서 달과 똑같았다)   // 새 행성 넷은 픽셀랩 그림이 없을 때만 비슷한 것으로
         /// <summary>🪐 조종실 항로 다이얼 · 트리 아이콘용 — 출동 화면과 같은 픽셀랩 그림(첫 장)이 있으면 그것, 없으면 Get.
         /// 09-29 사장님 「조종석에서 고른 행성이랑 실제 행성이 다른 경우」: 다이얼은 코드 그림을 써서 천왕성 = 토성 무늬 · 해왕성 = 목성 무늬 · 카이퍼 = 달로 보였다</summary>
         public static Sprite Icon(int kind)
         {
+            if (kind == SweepSim.Mobius) return Get(kind);
             if (icon[kind] == null) { var s = Resources.Load<Sprite>("planet_anim/p" + kind + "_0"); icon[kind] = s != null ? s : Get(kind); }
             return icon[kind];
         }
-        static readonly Sprite[] icon = new Sprite[12];
+        static readonly Sprite[] icon = new Sprite[SweepSim.Orbits.Length];
+        // Bake one snapped, full-rect globe for the bridge, combat and the navigation icon.
+        // The two passes make the crossing dip behind the planet before it comes forward.
+        static Sprite MobiusGlobe()
+        {
+            const int size=192;
+            const float mid=size*.5f, radius=53;
+            var tex=new Texture2D(size,size,TextureFormat.RGBA32,false) {
+                name="Möbius", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp
+            };
+            var px=new Color32[size*size];
+            Color32 Rgb(int n) => new Color32((byte)(n>>16),(byte)(n>>8),(byte)n,255);
+            Color32[] gas = System.Array.ConvertAll(new[] {
+                0x080c22,0x0d1933,0x122649,0x133d56,0x115364,0x127078,
+                0x208e91,0x2cafaa,0x57cebb,0x83e5cd,0xb9f9dd,0xf0ffea },Rgb);
+            Color32[] metal = System.Array.ConvertAll(new[] {
+                0x432340,0x814447,0xb45b35,0xec8739,0xffbb54,0xffde86,0xfff5c7 },Rgb);
+
+            void Weave(bool front)
+            {
+                for(int j=0;j<=1152;j++)
+                {
+                    float a=(j/1152f+(front?-.5f:.5f))*Mathf.PI;
+                    float x=91*Mathf.Sin(a), y=38*Mathf.Sin(2*a);
+                    float dx=91*Mathf.Cos(a), dy=76*Mathf.Cos(2*a);
+                    float inv=1/Mathf.Sqrt(dx*dx+dy*dy);
+                    float twist=Mathf.Cos(2*a+.6f);
+                    for(int k=-14;k<=14;k++)
+                    {
+                        float h=k*.5f;
+                        if(Mathf.Abs(h)>1.3f+2.2f*Mathf.Abs(twist) && Mathf.Abs(k)!=12)continue;
+                        float u=x-dy*inv*h, v=y+dx*inv*h;
+                        int ix=Mathf.FloorToInt(mid+.978f*u-.208f*v);
+                        int iy=Mathf.FloorToInt(mid+.208f*u+.978f*v);
+                        if(ix<0 || ix>=size || iy<0 || iy>=size)continue;
+                        float sheen=1.8f*Mathf.Cos(a*4+.8f)+twist*h;
+                        int tone=2+Mathf.RoundToInt(sheen)+(front?1:0);
+                        if(k==0||k==1)tone=front?6:4;
+                        if(Mathf.Abs(k)==12)tone=front?3:1;
+                        px[iy*size+ix]=metal[Mathf.Clamp(tone,0,6)];
+                    }
+                }
+            }
+            Weave(false);
+            var key=new Vector3(-.65f,.63f,.38f).normalized;
+            for(int iy=0;iy<size;iy++)
+            for(int ix=0;ix<size;ix++)
+            {
+                float x=(ix+.5f-mid)/radius,y=(iy+.5f-mid)/radius;
+                if(x*x+y*y>1)continue;
+                float z=Mathf.Sqrt(1-x*x-y*y);
+                float u=Mathf.Atan2(x,z),v=Mathf.Asin(y)+.22f*x;
+                float curl=Mathf.PerlinNoise(u*2.1f+8,v*5+42)-.5f;
+                float swirls=Mathf.PerlinNoise(u*4.7f+35,v*11+curl*2+4);
+                float belt=Mathf.Sin(19*v+curl*3+swirls*1.4f);
+                float foam=Mathf.PerlinNoise(u*8+22,53+v*36+3*curl+belt);
+                float diffuse=Mathf.Max(0,Vector3.Dot(key,new Vector3(x,y,z)));
+                float albedo=.75f+.12f*belt+.15f*curl+.45f*foam;
+                float limb=Mathf.Pow(1-z,3);
+                float shade=(1.6f+7.3f*diffuse)*albedo+limb*6;
+                if(foam>.68f && belt>-.2f) shade+=1.5f;
+                if(z<.18f)shade=6f+4f*diffuse;
+                px[iy*size+ix]=gas[Mathf.Clamp(Mathf.RoundToInt(shade),0,11)];
+            }
+            Weave(true);
+            tex.SetPixels32(px); tex.Apply(false,true);
+            return Sprite.Create(tex,new Rect(0,0,size,size),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+        }
+
         public static Sprite RingBack { get { if (ringBack == null) ringBack = Ring(false); return ringBack; } }
         public static Sprite RingFront { get { if (ringFront == null) ringFront = Ring(true); return ringFront; } }
 

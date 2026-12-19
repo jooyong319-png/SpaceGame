@@ -11,12 +11,68 @@ namespace SalvageRun.Orbit
         string radioId, radioOverride, wrapSource, wrapped;
         float radioT, radioSoundAt;
         int radioSize;
-        bool radioReply;
+        bool radioReply, answeringNow, cuePlayed;
+        float radioAge, radioKickAt;
+        int spokenChars;
+        bool Talking => radioOwner==sim.S && radioT>0 && RadioVisible;
+        float PageEnd => answeringNow ? timing.answerDone : timing.done;
+        bool PageReady => radioAge+.001f>=PageEnd;
+        void FinishReturn()
+        {
+            if(!radioReply && ChatMode==ChatFull && radioOverride==null) ReturnChat(radioId);
+            ClearRadio();
+        }
+        void AdvanceRadio()
+        {
+            if(!Talking)return;
+            if(!PageReady)
+            {
+                radioAge=PageEnd;
+                PlayReturnCue();
+            }
+            else if(!answeringNow && !string.IsNullOrEmpty(pilotLine))
+            {
+                answeringNow=true;
+                radioAge=timing.answer;
+                spokenChars=0;
+                radioSoundAt=radioAge;
+                OrbitSfx.Play("mic_open",.7f);
+            }
+            else FinishReturn();
+        }
+
+        void PlayReturnCue()
+        {
+            if(cuePlayed || answeringNow || radioAge<(timing.split?timing.second:timing.start)) return;
+            cuePlayed=true;
+            radioKickAt=Time.unscaledTime;
+            string cue=radioId switch
+            {
+                "A01" or "A12" or "A22"=>"mic_open",
+                "A02" or "A08" or "A10" or "A15" or "C10"=>"drawer",
+                "A04" or "A17" or "C07"=>"glass_ping",
+                "A09" or "A11" or "A19" or "C06"=>"tape_click",
+                "A14" or "A06"=>"screen_tune",
+                _=>null
+            };
+            if(cue!=null)OrbitSfx.Play(cue,.68f);
+        }
+        void RadioGesture()
+        {
+            if(!Talking || reduceMotion || !cuePlayed)return;
+            float age=Time.unscaledTime-radioKickAt;
+            if(age>1.45f)return;
+            if(radioId=="A14")GUIUtility.RotateAroundPivot(-1.55f*Mathf.Sin(age*5)*Mathf.Exp(-age*2),new Vector2(vw/2,RefH/2));
+            if(radioId=="A02"||radioId=="A08"||radioId=="C10")
+                GUI.matrix*=Matrix4x4.Translate(new Vector3(0,Mathf.Round(6*Mathf.Sin(age*17)*Mathf.Exp(-age*6)),0));
+            if(radioId=="A06"||radioId=="A11")
+                GUI.matrix*=Matrix4x4.Translate(new Vector3(Mathf.Round(4*Mathf.Sin(age*68)*Mathf.Exp(-age*8)),0,0));
+        }
 
         // One clock for the typewriter, voice, pilot and chat. It only advances in the cockpit.
         readonly struct RadioTiming
         {
-            public readonly float start, firstEnd, second, done, answer, answerDone, audience;
+            public readonly float start, firstEnd, second, done, answer, answerDone;
             public readonly bool split;
             public RadioTiming(string id, string words, string pilot)
             {
@@ -35,7 +91,6 @@ namespace SalvageRun.Orbit
                 done = split ? second + (words.Length - cut - 1) / speed : firstEnd;
                 answer = done + (id == "A17" ? 1.05f : .68f);
                 answerDone = answer + (pilot?.Length ?? 0) / speed;
-                audience = Mathf.Max(2.1f, (pilot == null ? done : answerDone) + .54f);
             }
 
             public static int Reveal(int length, float age, float from, float until, bool instant)
@@ -70,7 +125,8 @@ namespace SalvageRun.Orbit
         public void TestRadio(int k, float hold = .6f)
         {
             StartRadio(RadioSamples[Mathf.Clamp(k,0,RadioSamples.Length-1)]);
-            radioT = hold;
+            radioT=hold;
+            radioAge=Mathf.Min(RadioHold-hold,timing.done);
         }
 
         void ClearRadio()
@@ -78,7 +134,9 @@ namespace SalvageRun.Orbit
             radioOwner = null;
             radioId = radioOverride = pilotLine = null;
             radioT = 0;
-            radioReply = false;
+            radioReply=answeringNow=cuePlayed=false;
+            spokenChars=0;
+            radioAge=0;
         }
 
         void StartRadio(string id)
@@ -103,7 +161,7 @@ namespace SalvageRun.Orbit
             if (!RadioVisible) return;
             // An intercepted message can resume after a sortie or a visit to the skill tree.
             if (radioT <= 0 && ChatMode == ChatFull && storyPaused < 0 && Time.unscaledTime < glitchUntil) return;
-            if (!string.IsNullOrEmpty(sim.S.pendingRadio) || sim.M.pendingEpisode != 0)
+            if (radioT<=0 && (!string.IsNullOrEmpty(sim.S.pendingRadio) || sim.M.pendingEpisode != 0))
             {
                 var id = DockStory.TakeReturn(sim.S,sim.M,ChatMode == ChatFull);
                 if (DockLines.Has(id))
@@ -116,12 +174,13 @@ namespace SalvageRun.Orbit
             }
             if (radioT <= 0) return;
             if (radioEnglish != Loc.En) PrepareRadio();
-            radioT = Mathf.Max(0, radioT - Time.unscaledDeltaTime);
-            float age = RadioHold - radioT;
-            if (!radioReply && age >= timing.audience)
+            radioAge=reduceMotion?PageEnd:Mathf.Min(PageEnd,radioAge+Time.unscaledDeltaTime);
+            radioT=Mathf.Max(1,RadioHold-radioAge);
+            PlayReturnCue();
+            if(!radioReply && PageReady && (answeringNow || string.IsNullOrEmpty(pilotLine)))
             {
-                radioReply = true;
-                if (ChatMode == ChatFull && radioOverride == null) ReturnChat(radioId);
+                radioReply=true;
+                if(ChatMode==ChatFull && radioOverride==null) ReturnChat(radioId);
             }
         }
 
@@ -137,9 +196,9 @@ namespace SalvageRun.Orbit
             if (!RadioVisible || radioT <= 0 || radioOwner != sim.S) return;
             string who = DockLines.Speaker(radioId);
             string text = radioOverride ?? DockLines.Text(radioId);
-            float age = RadioHold-radioT;
+            float age = radioAge;
             float entry = Mathf.Max(0, age - timing.start + .13f);
-            float fade = Mathf.Min(Mathf.SmoothStep(0,1,entry/.18f), Mathf.SmoothStep(0,1,radioT/.42f));
+            float fade=reduceMotion?1:Mathf.SmoothStep(0,1,entry/.18f);
             bool seo = who=="서 PD", go = who=="고 영감";
             var accent = go ? CastGold : seo ? CloneTeal : new Color(.53f,.79f,1f);
             var r = new Rect(Mathf.Round(ox+181), Mathf.Round(229+(reduceMotion?0:(1-fade)*9)),486,100);
@@ -157,16 +216,19 @@ namespace SalvageRun.Orbit
             int count = timing.Count(wrapped,age,reduceMotion);
             bool uttering = age >= timing.start && (age < timing.firstEnd || timing.split && age>=timing.second && age<timing.done);
             bool speaking = uttering && count>0 && wrapped[count-1] != '…' && wrapped[count-1] != '\n';
-            bool answering = pilotLine != null && age >= timing.answer;
-            if (Event.current.type == EventType.Repaint && age >= radioSoundAt)
+            bool answering=answeringNow;
+            int replyCount=answering?RadioTiming.Reveal(pilotLine.Length,age,timing.answer,timing.answerDone,reduceMotion):0;
+            if(Event.current.type==EventType.Repaint && !PageReady)
             {
-                bool pilotTalking = answering && age < timing.answerDone;
-                if (speaking || pilotTalking)
+                int emitted=answering?replyCount:count;
+                string phrase=answering?pilotLine:wrapped;
+                if(emitted>spokenChars && age>=radioSoundAt && char.IsLetterOrDigit(phrase[emitted-1]))
                 {
-                    float pitch = pilotTalking ? .92f : go ? .82f : seo ? 1.08f : .97f;
-                    OrbitSfx.PlayPitch("talk",.18f,pitch+.035f*Mathf.Sin(age*42));
-                    radioSoundAt = age+.149f;
+                    float pitch=answering?.89f:go?.72f:seo?1.13f:1.29f;
+                    OrbitSfx.PlayPitch("radio_bit",.46f,pitch+((emitted*7)%5-2)*.025f);
+                    radioSoundAt=age+.064f;
                 }
+                spokenChars=emitted;
             }
             var before = GUI.color;
             void Box(Rect rect, Color c)
@@ -212,9 +274,16 @@ namespace SalvageRun.Orbit
                 Box(strip,new Color(.026f,.069f,.112f,1));
                 Box(new Rect(strip.xMax-3,strip.y,3,strip.height),new Color(.46f,.81f,1));
                 Lbl(new Rect(strip.x+11,strip.y+8,69,25),"<size=14><color=#89d7ff>"+Loc.T("청소부")+"</color></size>",label);
-                int n = RadioTiming.Reveal(pilotLine.Length,age,timing.answer,timing.answerDone,reduceMotion);
+                int n=replyCount;
                 Lbl(new Rect(strip.x+84,strip.y+7,343,26),"<size=16>"+pilotLine.Substring(0,n)+"</size>",label);
             }
+            float bottom=r.yMax+(answering?37:0);
+            var action=new Rect(r.xMax-170,bottom+2,170,24);
+            Box(action,DeckInk);
+            string hint=!PageReady?UiText("클릭  ·  전체 보기","Click to reveal"):
+                !answering && pilotLine!=null ? UiText("클릭  ·  내 대답","Click to reply"):UiText("클릭  ·  계속","Click to continue");
+            GUI.color=new Color(1,1,1,fade);
+            ReportText(action,hint,12,"ace4ee",center);
             GUI.color = before;
         }
     }

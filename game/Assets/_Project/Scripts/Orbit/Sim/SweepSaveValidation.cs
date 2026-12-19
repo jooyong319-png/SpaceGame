@@ -30,13 +30,18 @@ namespace SalvageRun.Orbit.Sim
             if (state.version == 49 && state.lv.Length != 329) throw new FormatException("Invalid version 49 upgrade count");
             if (state.version == 50 && state.lv.Length != 331) throw new FormatException("Invalid version 50 upgrade count");
             if (state.version == 51 && state.lv.Length != 339) throw new FormatException("Invalid version 51 upgrade count");
-            if (state.version >= 52 && state.lv.Length != SweepSim.NodeCount) throw new FormatException("Invalid current upgrade count");
+            if ((state.version == 52 || state.version == 53) && state.lv.Length != 340) throw new FormatException("Invalid pre-awakening upgrade count");
+            if (state.version == 54 && state.lv.Length != 342) throw new FormatException("Invalid nova upgrade count");
+            if (state.version >= 55 && state.lv.Length != SweepSim.NodeCount) throw new FormatException("Invalid current upgrade count");
             if (!Nonnegative(state.gateShellUsed) || !Nonnegative(state.gateCutUsed)) throw new FormatException("Invalid gate extra damage");
             if (!Nonnegative(state.savedShellBudget)) throw new FormatException("Invalid saved shell budget");
             if (state.gateNailHits < 0 || state.gateNailHits > 9 || state.gateNailUses < 0 || state.gateNailUses > 3) throw new FormatException("Invalid gate nail progress");   // 임시값
             if (!Nonnegative(state.cash) || !Nonnegative(state.startedAt)) throw new FormatException("Invalid company balance");
             if (!Nonnegative(state.gateMax) || state.gateRuns < 0) throw new FormatException("Invalid gate progress");
-            if (state.orbit < 0 || state.orbit >= SweepSim.Orbits.Length) throw new FormatException("Invalid saved progress");
+            if (state.orbit < 0 || state.orbit >= SweepSim.Orbits.Length || (state.orbit == SweepSim.Mobius && !meta.endless)) throw new FormatException("Invalid saved progress");
+            if (state.tapeReward < 0 || meta.earnedTapes < 0 || (state.version >= 53 && meta.spentTapes > meta.earnedTapes))
+                throw new FormatException("Invalid tape balance");
+            if (meta.spentTapes < 0 || meta.keepsakes < 0 || meta.keepsakes >> SweepSim.Keepsakes.Length != 0) throw new FormatException("Invalid keepsake ledger");
             if (meta.clone < 1 || meta.bestZone < 0 || !Nonnegative(meta.playSeconds) || meta.news == null || meta.flags == null || meta.history == null) throw new FormatException("Invalid company records");
         }
     }

@@ -35,13 +35,26 @@ namespace SalvageRun.Orbit
         {
             var c = chat[i];
             bool deleted = c.delAt > 0 && now >= c.delAt;
-            if (c.displayStyle == chatTextStyle && c.displayDeleted == deleted) return;
+            if (c.displayStyle == chatTextStyle && c.displayDeleted == deleted && c.displayWidth == width) return;
+            c.displayWidth = width;
             bool cheer = c.suggestion || c.tactical || c.commissioning;
             if (cheer) c.display = "<color=#" + (c.tactical ? "c2ffed" : "ffe9ae") + ">" + c.text + "</color>";
             else if (c.sys) c.display = "<color=#a0b5bf>" + c.text + "</color>";
             else if (deleted) c.display = "<color=#8da3b3>" + c.who + "  " + UiText("삭제된 메시지", "Message removed") + "</color>";
             else if (c.gold) c.display = "<color=#ffcf75>" + c.who + "  " + c.text + "</color>";
             else c.display = "<color=#" + c.color + ">" + c.who + "</color>  " + c.text;
+            if (flow == 2 && sim.R.over && !CastOn && !cheer && !deleted && !c.sys && !c.gold && !string.IsNullOrEmpty(c.who))
+            {
+                // The narrower cockpit display should break at a space, including the name in line one.
+                string plain = c.who + "  " + c.text;
+                if (chatTextStyle.CalcSize(new GUIContent(plain)).x > width)
+                {
+                    int size = label.CalcSize(new GUIContent("<size=12>"+plain+"</size>")).x <= width ? 12 : 13;
+                    string wrapped = KWrap(plain,size,width-1);
+                    if (wrapped.StartsWith(c.who,System.StringComparison.Ordinal))
+                        c.display = "<size="+size+"><color=#"+c.color+">"+c.who+"</color>"+wrapped.Substring(c.who.Length)+"</size>";
+                }
+            }
             c.displayDeleted = deleted;
             c.displayStyle = chatTextStyle;
             float textHeight = Mathf.Ceil(Mathf.Max(17, chatTextStyle.CalcHeight(new GUIContent(c.display), width)));
@@ -115,8 +128,9 @@ namespace SalvageRun.Orbit
 
             // A cutaway in the upgrade header and the empty space beside the boss timer.
             float w = battle ? 288 : 322, h = battle ? 51 : 43;
-            float x = battle ? vw-w-12 : vw*.5f-w*.5f-10;
-            float y = battle ? (sim.R.holding ? 101 : 62) : 10;
+            // Leave the balance and its coin visible for both languages.
+            float x = battle ? vw-w-12 : Mathf.Min(vw*.5f-w*.5f-32,SettingsButtonRect().x-210-w);
+            float y = battle ? (sim.R.holding ? 101 : 62) : 15;
             float enter = Mathf.SmoothStep(0,1,age/.18f);
             float exit = Mathf.SmoothStep(0,1,(duration-age)/.28f);
             float alpha = Mathf.Min(enter,exit);
@@ -261,7 +275,9 @@ namespace SalvageRun.Orbit
             int pinned = CurrentCheer();
             DrawViewerAlert(pinned,now);
             bool run = !sim.R.over, rush = now < chatBurstUntil;
-            var box = DockChatRect;
+            // Dock hardware has a narrower opening. Keep the other screens' targeting bounds unchanged.
+            bool mounted = !run && flow == 2 && !CastOn;
+            var box = mounted ? ChatScreen : DockChatRect;
             if (run && sim.GateUp)
             {
                 void Avoid(Junk body)
@@ -351,7 +367,8 @@ namespace SalvageRun.Orbit
                 chatBoxHeight = height;
             else chatBoxHeight = Mathf.MoveTowards(chatBoxHeight, height, 420f * (now - chatBoxAt));
             lastChatFrame = Time.frameCount; chatBoxAt = now;
-            box.yMin = box.yMax - Mathf.Min(box.height, Mathf.Ceil(chatBoxHeight));
+            if(!mounted || intrusion || (storyPaused<0 && StoryActive))
+                box.yMin = box.yMax - Mathf.Min(box.height, Mathf.Ceil(chatBoxHeight));
             if (run && !sim.AutoControlling && box.Contains(Event.current.mousePosition)) return; // Leave the shot unobstructed.
 
             if (!run && flow == 3) paintedSkillChat = box;
@@ -366,7 +383,14 @@ namespace SalvageRun.Orbit
 
         void DrawFeed(Rect box, float now, float width, int pinned, int count, bool run, bool rush, float interference)
         {
-            FeedFrame(box,interference,run);
+            bool recessed = !run && flow == 2 && !CastOn && interference <= 0 && box.height == ChatScreen.height;
+            if(recessed){
+                CastBox(box,new Color(.021f,.065f,.101f));
+                MonitorLight(box,DeckBlue,0,.74f);
+                Frame(box,ReportEdge,1);
+                CastBox(new Rect(box.x+1,box.y+1,box.width-2,ChatBar),new Color(.043f,.106f,.165f));
+                CastBox(new Rect(box.x+10,box.y+10,5,5),ReportAlert);
+            }else FeedFrame(box,interference,run);
             Lbl(new Rect(box.x+20,box.y+5,43,18),"<size=11><color=#ff8276><b>LIVE</b></color></size>",label);
             int number = sim.M.totalRuns==0 ? 3 : Mathf.RoundToInt(Mathf.Max(0, viewers));
             if (number != chatViewerNumber || chatViewerEnglish != Loc.En)
@@ -376,8 +400,8 @@ namespace SalvageRun.Orbit
             }
             if (interference > .1f)
                 ReportText(new Rect(box.x+61,box.y+5,box.width-96,18),UiText("신호 간섭   //   00","INTERFERENCE   //   00"),11,"ffb39b");
-            else Lbl(new Rect(box.x+61,box.y+5,124,18),chatViewerLabel,label);
-            if (LastRun)
+            else Lbl(new Rect(box.x+61,box.y+5,126,18),chatViewerLabel,label);
+            if (LastRun && !recessed)
                 ReportText(new Rect(box.xMax-101,box.y+5,90,18), UiText("마지막 도전","LAST TRY"),11,"ffbe91",cost);
             else
                 for (int i = 0; i < 4; i++)
@@ -402,6 +426,11 @@ namespace SalvageRun.Orbit
             else if (count > 0)
                 CastBox(new Rect(box.x+9,box.y+ChatBar,box.width-18,1),new Color(.35f,.69f,.77f,.26f));
             float y = box.yMax - 5;
+            if (recessed)
+            {
+                y = box.y + ChatBar + 6 + (pinned >= 0 ? chat[pinned].displayHeight : 0);
+                for(int i=0;i<count;i++) y += chat[chatRows[i]].displayHeight;
+            }
             if (interference > 0)
             {
                 float content = 0;

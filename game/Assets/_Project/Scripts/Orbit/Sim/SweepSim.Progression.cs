@@ -70,16 +70,26 @@ namespace SalvageRun.Orbit.Sim
         public int BossAttemptRuns => GateRunsN+System.Math.Min(1,Lv("boss_runs"));
         public static double UpgradeProcScale(int level) => level<=0?1:level==1?1.4:level==2?2.1:3;
         public static double UpgradeDamageScale(int level) => level<=0?1:level==1?1.25:level==2?1.6:2;
-        public static double ProgressionIncomeScale(int zone) => zone<3?1:zone==3?.7:.65;
+        // Indexed by campaign rank, in OrbitOrder.
+        static readonly double[] SalvageRates = { 1, 0.78, 1, 0.7, 0.65, 0.6, 0.53, 0.65, 0.65, 0.67, 0.67, 0.57 };
+        public static double ProgressionIncomeScale(int zone, bool endless = false)
+        {
+            if (endless) return zone < 3 ? 1 : zone == 3 ? .7 : .65;
+            return SalvageRates[System.Math.Max(0, System.Math.Min(zone, SalvageRates.Length - 1))];
+        }
 
         public static int AutoParent(int stat)
         {
             var n = Nodes[stat];
             return n.id.StartsWith("auto_", System.StringComparison.Ordinal) && n.par.Length > 0 ? NodeIx[n.par[0]] : -1;
         }
-        public bool AutoReady(int stat) { int parent = AutoParent(stat); return parent < 0 || S.lv[parent] > 0; }
+        public bool AutoReady(int stat) { int parent = AutoParent(stat); return parent < 0 || SkillLevel(parent) > 0; }
 
         public const int AutoUnlockZone = 4;
-        public bool AutoUnlocked => Lv("auto_pilot") > 0;
+        static readonly int AutoPilotStat;
+        // The badge supplies the first node only while worn. Keep paid levels and refunds intact.
+        public bool AutoFromBadge => S.lv[AutoPilotStat] == 0 && Wearing(AutoBadgeId);
+        public int SkillLevel(int stat) => stat == AutoPilotStat && AutoFromBadge ? 1 : S.lv[stat];
+        public bool AutoUnlocked => SkillLevel(AutoPilotStat) > 0;
     }
 }

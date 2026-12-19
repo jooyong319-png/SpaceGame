@@ -6,16 +6,27 @@ namespace SalvageRun.Orbit.Sim
     // 수익 보정, 무한 궤도, 궤도 확장 및 의뢰
     public sealed partial class SweepSim
     {
+        // Only the sprite changes. No preview rebuild, contract reroll or combat RNG.
+        public int DisplayOrbit => M.endless && S.endlessLook > 0 ? S.endlessLook - 1 : S.orbit;
+        public void SetEndlessLook(int orbit)
+        {
+            if (!M.endless || !R.over || S.dead || orbit < 0 || orbit > Mobius) return;
+            S.endlessLook = orbit == Mobius ? 0 : orbit + 1;
+        }
+
         public void EnterEndless()
         {
             if (!M.won || M.endless) return;
             M.won = M.cleanReady = M.awaitingSignOff = false;
             M.endless = true;
+            S.tapesSettled = false;
+            S.tapeReward = 0;
+            CheckKeepsakes();
             M.depth = 1;
             M.bestDepth = Math.Max(M.bestDepth, M.depth);
-            S.endlessBoss = 0;
+            S.endlessBoss = S.endlessLook = 0;
             S.gateWait = S.gateNext = 0;
-            S.orbit = MaxOrbit;
+            S.orbit = Mobius;
             RollContract();
             Preview();
             AddNews(null, Loc.T("무한 궤도 개장 — 청소선, 끝없는 궤도로"), Loc.T("5층마다 보스가 나타난다. 기회를 다 쓰면 이번 도전은 끝이다."));
@@ -33,7 +44,7 @@ namespace SalvageRun.Orbit.Sim
             S.gateMax = S.gateLines = 0;
             S.gateNailHits = S.gateNailUses = 0;
             S.gateShellUsed = S.gateCutUsed = 0;
-            S.orbit = MaxOrbit;
+            S.orbit = Mobius;
         }
 
         void SettleEndlessFloor(SweepRun run)
@@ -54,9 +65,7 @@ namespace SalvageRun.Orbit.Sim
             M.depth++;
             M.bestDepth = Math.Max(M.bestDepth, M.depth);
             if (!EndlessBossFloor) return;
-            int previousOrbit = S.orbit;
             PrepareEndlessBoss();
-            if (S.orbit != previousOrbit) Preview();
         }
 
         public static double BotEarn = 1;
@@ -114,7 +123,8 @@ namespace SalvageRun.Orbit.Sim
         public int JunkTargetAtDensity(int level)
         {
             MapCalc();
-            return mapN + (mapN * DensityPercent * level + 50) / 100;
+            int target = mapN + (mapN * DensityPercent * level + 50) / 100;
+            return target + (target * KeepsakeBonus(KeepsakeEffect.Density) + 50) / 100;
         }
         public int JunkCap => JunkTargetAtDensity(Lv("o_density"));
         public int JunkTarget => JunkCap;

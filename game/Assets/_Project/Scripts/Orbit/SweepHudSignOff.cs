@@ -56,8 +56,7 @@ namespace SalvageRun.Orbit
 
         void ConfirmSignOff()
         {
-            if (endStage != 9 || !sim.M.won || !sim.M.awaitingSignOff) return;
-            sim.M.awaitingSignOff = false;
+            if (endStage != 9 || !sim.SignOff()) return;
             game.Save();
             EndGo(10);
             OrbitSfx.PlayPitch("lock",.54f,1.35f);
@@ -84,6 +83,7 @@ namespace SalvageRun.Orbit
             }
             finally { GUI.EndGroup(); }
             Brackets(window,CloneTeal,14,2);
+            MonitorLight(InsetDeck(window,2),CloneTeal,0,.84f);
             ReportText(new Rect(cx-436,347,872,43),UiText("궤도 청소율 100%","All orbits clear"),28,"ffda88",center);
             // The mic is still open. Give Seo a beat to answer the greeting this time.
             var reply = DockLines.Text("A26");
@@ -99,8 +99,16 @@ namespace SalvageRun.Orbit
                 family ? Viewer.Dad : Viewer.Saturn,family ? DockLines.Text("E01") : UiText("토성까지만 본다고 했는데 ㅋㅋ","I said I’d stop at Saturn…"),
                 Viewer.Night,DockLines.Text("E02"),1.5f,null,327);
             bool armed = t >= .65f;
-            bool press = ConsoleButton(UiText("방송 종료","End show"),armed);
-            ReportText(new Rect(cx-184,555,368,26),UiText("버튼을 직접 눌러 송출을 종료합니다.","Click to go off air."),13,"95b5c4",center);
+            var console=new Rect(cx-135,453,270,130);
+            MonitorCase(console);
+            var key=LaunchKey;
+            var screen=new Rect(key.x,476,key.width,25);
+            Recess(screen,DeckDisplay);
+            MonitorLight(InsetDeck(screen,3),ReportAlert);
+            Lamp(screen.x+16,screen.center.y,ReportAlert,armed?1:.35f);
+            ReportText(screen,"LIVE   /   SR - "+sim.M.clone.ToString("00"),12,"ff9781",center);
+            EnsureDeckGlyphs();
+            bool press=DeckKey(key,UiText("방송 종료","End show"),deckStop,false,armed,armed,null,true);
             FadeBroadcast(1-Mathf.SmoothStep(0,1,t/.38f));
             if (press) ConfirmSignOff();
         }

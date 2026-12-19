@@ -13,7 +13,7 @@ namespace SalvageRun.Orbit
             public bool gold, sys, ghost, story, commissioning, tactical, suggestion;
             public string display;
             public bool displayDeleted;
-            public float displayHeight;
+            public float displayHeight,displayWidth;
             public GUIStyle displayStyle;
         }
 
@@ -453,7 +453,7 @@ namespace SalvageRun.Orbit
                     chatCore = true;
                     chat.RemoveAll(c => c.commissioning);
                     Say(flow == 3 ? new Remark(Viewer.Beam, "가운데 회색 칩, 저거 공짜네?", "That grey chip in the middle is free?") :
-                        new Remark(Viewer.Orbit, "왼쪽 함선 강화에 코어 있던데", "Core's in Upgrades on the left."), force:true);
+                        new Remark(Viewer.Orbit, "노란 함선 강화 눌러 봐", "Try that yellow Upgrades key."), force:true);
                     chatNext = now + 12;
                 }
                 return;

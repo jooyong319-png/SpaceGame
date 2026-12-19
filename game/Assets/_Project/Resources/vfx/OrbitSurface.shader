@@ -92,6 +92,23 @@ Shader "SalvageRun/OrbitSurface"
             #include "OrbitTerrain.hlsl"
             #include "OrbitAtmosphere.hlsl"
 
+            float3 Mobius(float2 p,float3 c,float seconds)
+            {
+                // Match the 192px orbit generated in PlanetArt, including the hidden crossover.
+                float t=floor(seconds*15)/15;
+                float2 pos=(p-96)*float2(1,-1);
+                float2 xy=float2(dot(pos,float2(.978,.208)),dot(pos,float2(-.208,.978)));
+                float a=t*.78539816;
+                float2 glint=round(float2(91*sin(a),38*sin(2*a)));
+                float trail=saturate(1-length(xy-glint)/10);
+                float front=max(step(0,cos(a)),step(53.5,length(xy)));
+                if(c.r>c.g*1.15)
+                    return c*(.90+.12*cos(.09*xy.x+2*t))+float3(1,.84,.53)*trail*front;
+                float lat=sin(.25*xy.y+sin(.07*xy.x+t*.4)+t*.8);
+                float glimmer=smoothstep(.04,.65,c.g)*smoothstep(.38,1,lat);
+                return c + float3(.024,.14,.105)*glimmer;
+            }
+
             half4 Frag(Varyings i):SV_Target
             {
                 #ifdef SATURN_RING
@@ -116,6 +133,7 @@ Shader "SalvageRun/OrbitSurface"
                 else if (_OrbitId == 9) c = Oort(p,c,t,d);
                 else if (_OrbitId == 10) c = Heliopause(p,c,t,d);
                 else if (_OrbitId == 11) c = Interstellar(p,c,t,d);
+                else if (_OrbitId == 12) c = Mobius(p,c,t);
                 return half4(c,src.a) * i.color;
                 #endif
             }

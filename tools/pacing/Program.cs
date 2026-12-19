@@ -30,6 +30,7 @@ static partial class Program
         if (double.TryParse(Environment.GetEnvironmentVariable("DRONEC"), out double dcc)) SweepSim.DroneCostK = dcc;   // 💰 드론 줄 칸 값
         if (double.TryParse(Environment.GetEnvironmentVariable("BHC"), out double bhc)) SweepSim.BhCostK = bhc;   // 💰 블랙홀 줄 칸 값
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args.Length > 0 && args[0] == "challenge") { Challenge(args); return; }
         if (args.Length > 0 && args[0] == "review-auto") { ReviewAuto(args.Length > 1 ? args[1] : "tools/auto.tsv"); return; }
         if (args.Length > 0 && args[0] == "review-feel") { ReviewFeel(args.Length > 1 ? args[1] : "tools/feel.tsv"); return; }
         if (args.Length > 0 && args[0] == "review-catalog") { ReviewCatalog(args.Length > 1 ? args[1] : "tools/progression-1208"); return; }

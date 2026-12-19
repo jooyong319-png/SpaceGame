@@ -8,13 +8,13 @@ namespace SalvageRun.Orbit.Sim
     public sealed class FlightHazard
     {
         public HazardKind kind;
-        public int slot, hits, maxHits;
+        public int slot, hits, maxHits, sequence;
         public Junk conductor;
         public bool fragment, missed, discharged, split;
         public double x, y, startX, startY, endX, endY, start, duration, finish = -1, hitAt = -10;
         public double opensAt, sealedUntil, tracking, wakeAngle;
         public const double SealTime=1.65, TraceTime=.75;
-        public const double LightningCharge=3.5, LightningTravel=.36;
+        public const double LightningCharge=5.15, LightningTravel=.36;
         // A broken circuit never reaches full charge. The screen strike starts on the damage tick.
         public double LightningReach(double time)
         {
@@ -62,7 +62,7 @@ namespace SalvageRun.Orbit.Sim
         {
             switch (kind)
             {
-                case HazardKind.Lightning: return Loc.En ? "Break any linked wreck" : "연결된 잔해 하나만 파괴";
+                case HazardKind.Lightning: return Loc.En ? "Break the three nodes in order" : "빛나는 잔해를 1 → 2 → 3 순서로 파괴";
                 case HazardKind.Comet: return Loc.En ? "Track the comet head" : "혜성 머리를 따라 계속 사격";
                 case HazardKind.Ice: return Loc.En ? "Hit before it splits" : "갈라지기 전에 세 번 사격";
                 case HazardKind.Solar: return Loc.En ? "Shoot the bright flares in turn" : "밝아진 불꽃부터 차례로 사격";
@@ -95,6 +95,14 @@ namespace SalvageRun.Orbit.Sim
                     {
                         var h=Add((i-1)*185*side,i==1?-113:14+y*.35,0,0,Boss.duration);
                         AttachConductor(h,cy,u);
+                    }
+                    // A new random permutation per wave, independent of screen side or orbit density.
+                    int first=(int)(Rnd()*3)%3, step=Rnd()<.5?1:2;
+                    for(int n=0;n<3;n++)
+                    {
+                        var point=r.hazards[(first+n*step)%3];
+                        point.sequence=n+1;
+                        point.opensAt=n==0?r.t:double.PositiveInfinity;
                     }
                     break;
                 case HazardKind.Comet:
@@ -184,7 +192,7 @@ namespace SalvageRun.Orbit.Sim
             for(int i=r.hazards.Count-1;i>=0;i--)
             {
                 var h=r.hazards[i];
-                if(!h.Active){if(r.t-h.finish>.85)r.hazards.RemoveAt(i);continue;}
+                if(!h.Active){if(h.kind!=HazardKind.Lightning && r.t-h.finish>.85)r.hazards.RemoveAt(i);continue;}
                 double t=h.Progress(r.t);
                 if(h.fragment)t=1-(1-t)*(1-t);
                 h.x=h.startX+(h.endX-h.startX)*t;
@@ -218,7 +226,7 @@ namespace SalvageRun.Orbit.Sim
                     if(h.LightningReach(r.t)<1)
                     {
                         double release=h.start+FlightHazard.LightningCharge;
-                        if(h.slot==1 && r.t>=release && r.t-dt<release)
+                        if(h.CanAim(r.t) && r.t>=release && r.t-dt<release)
                             Emit(SwEv.HazardPulse,h.x,h.y,0,(int)h.kind);
                         continue;
                     }
@@ -288,14 +296,11 @@ namespace SalvageRun.Orbit.Sim
                     }
                     break;
                 case HazardKind.Lightning:
-                    foreach(var q in R.hazards)
-                    {
-                        q.conductor.charged=false;
-                        if(q==h)continue;
-                        q.discharged=true;
-                        q.finish=R.t;
-                    }
+                    h.conductor.charged=false;
                     if(!h.conductor.dead)Kill(h.conductor,0,1,true);
+                    Boss.step=h.sequence;
+                    foreach(var q in R.hazards)
+                        if(q.sequence==h.sequence+1)q.opensAt=R.t+.08;
                     break;
                 case HazardKind.Ice:
                     if(--h.hits>0)

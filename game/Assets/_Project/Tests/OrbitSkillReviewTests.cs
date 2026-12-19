@@ -476,6 +476,9 @@ namespace SalvageRun.Tests
         public void AdditionalShotMetadataDoesNotLeakToNextAttack(int kind) {
             var sim=New();sim.StartRun();sim.R.junk.Clear();sim.Events.Clear();
             Call(sim,"ExtraPrimary",kind);
+            Assert.That(sim.Events.Any(e=>e.kind==SwEv.Strike),Is.False,"Empty follow-up must stay silent");
+            sim.R.junk.Add(new Junk{x=sim.R.ax,y=sim.R.ay,k=SweepSim.Chip,hp=100,max=100,fade=1});
+            Call(sim,"ExtraPrimary",kind);
             Assert.That(sim.Events.Any(e=>e.kind==SwEv.Strike&&e.shot==kind),Is.True);
             Assert.That(sim.Events.Where(e=>e.kind!=SwEv.Strike).All(e=>e.shot==0),Is.True);
             sim.Events.Clear();Call(sim,"Fire",0);
@@ -697,7 +700,7 @@ namespace SalvageRun.Tests
             var steps=s.RouteSteps(route);
             CollectionAssert.AreEqual(new[]{orb,up,up,up,storm},steps.Select(q=>q.stat));
             double initial=s.S.cash;
-            double[] prices={2_400_000,18_000_000,360_000_000,1_800_000_000,4_100_000_000};
+            double[] prices={4_400_000,18_000_000,360_000_000,1_800_000_000,4_100_000_000};
             for(int i=0;i<steps.Count;i++)
             {
                 if(i<4) Assert.That(s.BuyTile(storm),Is.False);
@@ -1027,10 +1030,10 @@ namespace SalvageRun.Tests
             Assert.That(sim.SkillReadout("d_n",3),Does.Contain("10"));
             Assert.That(sim.SkillReadout("w_laser",1),Does.Contain("21.6%"));
             Assert.That(sim.SkillReadout("w_laser",0),Does.Contain("0%"));
-            Assert.That(sim.SkillReadout("n_rate",2),Does.Contain("6"));
+            Assert.That(sim.SkillReadout("n_rate",2),Does.Contain("5"));
             sim.S.lv[Index("d_n")]=3;Assert.That(sim.DroneCount,Is.EqualTo(10));
             sim.S.lv[Index("d_spd")]=2;Assert.That(sim.SkillReadout("d_spd",2),Does.Contain(sim.DroneCd.ToString("0.##")));
-            sim.S.lv[Index("n_rate")]=2;Assert.That(sim.NovaCd,Is.EqualTo(6));
+            sim.S.lv[Index("n_rate")]=2;Assert.That(sim.NovaCd,Is.EqualTo(5));
             sim.S.lv[Index("d_fix")]=3;double fuel=sim.FuelMax;sim.S.lv[Index("d_fix")]=0;Assert.That(sim.FuelMax,Is.EqualTo(fuel));
         }
         [TestCase("w_chain_u")] [TestCase("w_frz_u")] [TestCase("w_clus_u")]
