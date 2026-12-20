@@ -96,7 +96,7 @@ namespace SalvageRun.Orbit
                 { Loc.T("글꼴"), Loc.T("갈무리 (Galmuri)") },
                 { Loc.T("엔진"), "Unity" },
                 { Loc.T("먼저 해 본 친구들"), Loc.T("고마워") },
-                { Loc.T("기록"), Mathf.RoundToInt((float)minutes) + Loc.T("분 · 청소부 #") + M.clone + Loc.T(" · 최고 연쇄 ") + M.bestChain },
+                { Loc.T("기록"), Mathf.RoundToInt((float)minutes) + Loc.T("분 · 청소부 #") + M.clone + " · " + UiText("최고 연쇄", "Best chain") + " " + M.bestChain },
             };
             float y = RefH + 20 - creditT * 42;
             for (int i = 0; i < rows.GetLength(0); i++)

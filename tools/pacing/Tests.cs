@@ -73,6 +73,7 @@ static partial class Tests
         Section("29. 관문 3판 대기 · 2판 기한 · 체력 이어짐", GateWaitFlow);
         Section("30. 연료 곡선", FuelCurve);
         Section("31. 성장표", GrowthTable);
+        Section("32. 영어판 스킬 및 행성 안내", EnglishTooltips);
         Console.WriteLine();
         Console.WriteLine(fails == 0 ? $"✅ 모두 통과 ({sw.Elapsed.TotalSeconds:0}초)" : $"❌ 실패 {fails}건 ({sw.Elapsed.TotalSeconds:0}초)");
         return fails == 0 ? 0 : 1;

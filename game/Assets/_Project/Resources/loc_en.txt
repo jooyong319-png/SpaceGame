@@ -2443,3 +2443,189 @@ B 효과 +20% (단계마다)	B effect +20% per level
 마지막 잔해 수거가 끝났다. 케슬러 그룹은 기념 위성 10만 기를 발사할 예정이다. 행사 후 수거 업체도 이미 정해졌다.	The last piece of debris has been recovered. Kessler plans to launch 100,000 commemorative satellites. Cleanup is already contracted.
 금칠이 벗겨진 기념 위성 발견	Gold paint peels off souvenir satellite
 발견된 위성에는 ‘영구 보존’이라는 글자가 새겨져 있었다. 고철 매입소는 각인 비용을 인정하지 않았다.	The satellite was engraved ‘Keep forever’. The scrapyard declined to pay extra for the inscription.
+
+# Orbit Sweeper · release skills and combat hints
+준비 출동 추가	Extra Prep Run
+행성마다 준비 출동 +1회. 준비 중에 구매하면 이번 행성부터, 보스가 나온 뒤에는 다음 행성부터 적용됩니다.	Gain one more prep run per sector. Buy it before the boss appears for an extra run here. Otherwise it starts next sector.
+보스 재도전 추가	Extra Boss Attempt
+행성마다 보스 도전 +1회. 구매 즉시 현재 행성의 남은 도전도 1회 늘어납니다.	Gain one more boss attempt per sector, including this one.
+중장비 드론	Heavy Drone
+첫 번째 드론을 대형 드론으로 바꿉니다. 이 드론의 공격 피해가 3배가 됩니다.	Replace your first drone with a heavy drone that deals triple damage.
+집중 편대	Focus Fire
+조준점 근처의 큰 잔해에 드론이 모여 공격합니다. 분산 편대와 하나만 선택합니다.	Drones team up on large debris near your reticle. Choose this or Split Patrol.
+중장비 편대	Heavy Squadron
+집중 편대의 드론 한 발당 피해가 1 증가합니다.	Each drone shot in Focus Fire deals 1 more damage.
+분산 편대	Split Patrol
+드론들이 각자 다른 잔해를 맡습니다. 집중 편대와 하나만 선택합니다.	Each drone attacks a different target. Choose this or Focus Fire.
+빠른 분산 수거	Rapid Patrol
+분산 편대의 공격 대기 시간이 25% 줄어듭니다.	Drones in Split Patrol fire at 25% shorter intervals.
+강한 흡입	Stronger Pull
+블랙홀이 잔해를 끌어당기는 힘이 40% 증가합니다.	Black holes pull debris 40% harder.
+빠른 블랙홀	Early Black Hole
+출동 후 첫 블랙홀을 보장하는 명중 시점이 8초에서 5초로 빨라집니다.	A hit 5 seconds into a run now guarantees your first black hole, down from 8 seconds.
+재폭발	Aftershock
+블랙홀이 터진 자리가 0.5초 뒤 작은 범위로 한 번 더 폭발합니다.	Half a second after a black hole explodes, a smaller blast hits the same spot.
+준비된 씨앗	Early Seed
+출동 3초 후 첫 초신성 씨앗이 나타납니다.	Your first supernova seed appears 3 seconds into the run.
+레이저 위력	Laser Power
+넓은 레이저	Wide Laser
+레이저 충전	Laser Recharge
+쌍발 레이저	Twin Lasers
+집중 조사	Focused Laser
+같은 잔해에 2초 안에 레이저를 다시 쏘면 피해가 20%씩, 최대 100% 증가합니다. 표적을 바꾸면 초기화됩니다. 회전 조사와 하나만 선택합니다.	Hit the same target again within 2s to gain 20% damage per hit, up to 100%. Switching targets resets the bonus. Choose this or Sweeping Laser.
+고출력 집중	Power Focus
+집중 조사 레이저의 피해가 첫 타격부터 30% 증가합니다. 연속 명중 보너스에도 적용됩니다.	Focused Laser deals 30% more damage from the first hit. This also boosts its repeat-hit bonus.
+회전 조사	Sweeping Laser
+레이저가 좌우로 움직이며 세 번 훑습니다. 각 빔은 원래 위력의 45%입니다. 집중 조사와 하나만 선택합니다.	Fire three sweeping beams, each dealing 45% damage. Choose this or Focused Laser.
+강한 회전 빔	Heavy Sweep
+회전 조사 빔 한 줄의 위력이 45%에서 60%로 증가합니다.	Each sweeping beam now deals 60% damage, up from 45%.
+레일건 충전	Railgun Recharge
+주포를 쏠 때 레일건이 발동할 확률이 35% 증가합니다.	Primary shots are 35% more likely to trigger the railgun.
+넓은 관통	Wide Railgun
+레일건의 타격 폭이 40% 넓어집니다.	Increase the width of each railgun shot by 40%.
+관통 끝 폭발	Exit Blast
+레일건이 마지막으로 관통한 잔해 위치가 짧게 뒤이어 폭발합니다.	An explosion follows at the last piece of debris pierced by the railgun.
+빠른 착탄	Quick Strike
+포격이 떨어지기까지 기다리는 시간이 30% 줄어듭니다.	Orbital strikes land 30% sooner.
+넓은 포격	Wide Strike
+포격 폭발의 반경이 25% 증가합니다.	Increase the blast radius of orbital strikes by 25%.
+큰 잔해 조준	Heavy Targeting
+포격을 발사할 때 조준점 근처의 큰 잔해 위치로 착탄점을 옮깁니다.	Orbital strikes target large debris near your reticle.
+빠른 기뢰	Quick Fuse
+설치한 기뢰가 작동하기까지 걸리는 시간이 0.4초에서 0.2초로 줄어듭니다.	Mines arm in 0.2s instead of 0.4s.
+기뢰 추가 배치	Extra Mines
+동시에 남겨 둘 수 있는 기뢰가 2개 늘어납니다.	Keep 2 more mines active at once.
+기뢰가 주변의 큰 잔해를 향해 천천히 이동합니다.	Mines drift toward nearby large debris.
+붙는 기뢰	Sticky Mines
+잔해에 닿은 기뢰가 달라붙어 따라가다가 1초 뒤 폭발합니다. 연쇄 기뢰와 함께 사용할 수 있습니다.	Mines stick to debris on contact and explode 1s later. Works with Chain Mines.
+강한 부착 폭발	Heavy Charges
+붙는 기뢰의 폭발 피해가 50% 증가합니다.	Sticky Mines deal 50% more blast damage.
+연쇄 기뢰	Chain Mines
+기뢰가 터지면 가까운 기뢰가 0.14초 간격으로 이어서 터집니다. 붙는 기뢰와 함께 사용할 수 있습니다.	Each explosion triggers nearby mines at 0.14s intervals. Works with Sticky Mines.
+넓은 연쇄	Long Chain
+다음 기뢰를 터뜨리는 연결 거리가 80에서 130으로 늘어납니다.	Increase the distance between linked mines from 80 to 130.
+오래 얼리기	Lasting Frost
+잔해가 얼어 있는 시간이 0.8초 늘어납니다.	Debris stays frozen for an extra 0.8s.
+얼어 있는 잔해에 주는 피해가 2배에서 2.7배로 증가합니다. 보스 추가 피해는 +25%에서 +40%로 증가합니다.	Damage to frozen debris rises from 2× to 2.7×. The boss damage bonus rises from 25% to 40%.
+집중 냉각	Deep Freeze
+얼어 있는 잔해를 냉동 무기로 다시 맞히면 남은 동결 시간이 0.6초 늘어납니다. 최대 4초까지 유지합니다.	Each frost hit on frozen debris adds 0.6s to the freeze, up to 4s remaining.
+깊은 냉각	Permafrost
+반복 명중 시 동결 시간이 1초 늘어나고, 상한이 6초가 됩니다.	Repeat hits add 1s of freeze time, up to 6s remaining.
+퍼지는 냉기	Spreading Frost
+얼어 있는 잔해를 부수면 바로 주변 잔해도 0.6초 동안 얼어붙습니다.	Breaking frozen debris freezes nearby debris for 0.6s.
+넓은 냉기	Wide Frost
+퍼지는 냉기의 반경이 55에서 80으로, 동결 시간이 0.6초에서 1초로 늘어납니다.	Increase the spread radius from 55 to 80 and freeze time from 0.6s to 1s.
+분열탄 장전	Cluster Reload
+주포를 쏠 때 분열탄이 발동할 확률이 35% 증가합니다.	Primary shots are 35% more likely to trigger cluster rounds.
+넓은 파편 폭발	Wide Fragments
+갈라진 파편의 폭발 반경이 25% 증가합니다.	Increase the blast radius of each fragment by 25%.
+나눠 조준하기	Split Targeting
+주변에 잔해가 여럿이면 파편이 서로 다른 잔해를 먼저 조준합니다.	Fragments prioritize separate targets when several pieces of debris are nearby.
+첫 타격 강화	First Strike
+아직 주포로 맞히지 않은 일반 잔해에 첫 주포 피해가 30% 증가합니다.	The first primary hit on each piece of regular debris deals 30% more damage.
+공격이 더 강하게 적중할 확률을 높입니다. 단계별 치명타 확률: 12% / 24% / 40%.	Raise your critical hit chance to 12%, 24%, then 40%.
+예열 유지	Heat Retention
+사격을 잠깐 멈춰도 예열이 천천히 식습니다. 냉각 속도가 4분의 1로 줄어듭니다.	Your gun cools at a quarter of its normal rate between bursts.
+파괴 후 재장전	Scrap Reload
+잔해를 부수면 다음 주포 공격을 앞당깁니다. 연속 공격 간격은 최소 0.15초입니다.	Breaking debris speeds up the next primary shot. Shots are at least 0.15s apart.
+후속 빔	Echo Beam
+주포가 공격한 자리를 0.2초 뒤 위력 30%로 다시 공격합니다.	Hit the same spot again after 0.2s for 30% damage.
+옆 잔해 관통	Side Beam
+주포에 맞은 잔해와 가장 가까운 다른 잔해 하나에도 위력 30%로 빔을 쏩니다.	A second beam hits the nearest piece of debris next to your target for 30% damage.
+가로 일제사격	Crossfire
+10초마다 조준점을 가로지르는 빔을 발사해 같은 줄의 잔해를 공격합니다.	Every 10s, a horizontal beam cuts through all debris in line with your reticle.
+빠른 미사일	Fast Missiles
+미사일이 표적을 향해 날아가는 속도가 40% 증가합니다.	Missiles fly 40% faster.
+넓은 표적 탐색	Wide Lock-On
+미사일이 조준점 주변에서 표적을 찾는 반경이 30% 넓어집니다.	Missiles search for targets in a 30% wider radius around your reticle.
+전탄 충전	Salvo Charge
+공격으로 얻는 전탄 게이지가 단계마다 25% 증가합니다.	Each level adds 25% to the Full Salvo charge gained from attacks.
+전탄 사전 충전	Precharged Salvo
+보조 무기를 둘 이상 장착하면 전탄 게이지가 기본 20% 대신 50% 찬 상태로 출동합니다.	With at least two support weapons, start each run with 50% Full Salvo charge instead of 20%.
+길게 퍼붓기	Extended Salvo
+전탄 발사 시간이 0.4초 늘어납니다.	Full Salvo lasts 0.4s longer.
+집중 포화	Focused Salvo
+전탄 발사를 조준점 주변 잔해에 집중합니다. 분산 포화와 하나만 선택합니다.	Full Salvo concentrates fire near your reticle. Choose this or Split Salvo.
+집중 탄막	Heavy Barrage
+집중 포화 중 발사하는 공격의 피해가 30% 증가합니다.	Shots fired during Focused Salvo deal 30% more damage.
+분산 포화	Split Salvo
+전탄 발사가 서로 다른 잔해를 먼저 조준합니다. 집중 포화와 하나만 선택합니다.	Full Salvo prioritizes separate targets. Choose this or Focused Salvo.
+빠른 분산 발사	Rapid Barrage
+분산 포화의 연속 발사 간격이 20% 줄어듭니다.	Reduce the interval between Split Salvo shots by 20%.
+복제 · 지직거리는 복제체를 부수면 추가 공격 저지	Replica · Break the flickering copy to stop the extra attack
+탄두 발사 · 날아오는 탄두를 사격해 파괴	Warheads · Shoot down incoming warheads
+공간 이동 · 순간이동하며 발사한 미사일을 사격해 파괴	Warp · Shoot down the missiles launched during the jump
+추진 이동 · 정지 후 공격 기회	Dash · Attack when the boss stops
+잔해 흡수 · 보라색 잔해를 사격해 흡수 저지	Absorption · Shoot the purple debris to stop the attack
+장갑 흡수 · 보라색 잔해를 사격해 흡수 저지	Armor · Shoot the purple debris before the boss absorbs it
+에너지 중계 · 중계기를 모두 파괴해 보스 회복 저지	Energy link · Destroy all relays to stop the boss from healing
+돌진 준비 · 붉어진 보스를 공격해 저지	Charge · Hit the red boss to interrupt it
+발사 장치 · 붉은 발사구에 집중 사격	Launchers · Focus fire on the red ports
+전력 연결 · 붉은 연결부를 사격해 절단	Power link · Shoot the red connectors
+주포 위력	Primary Power
+주포 범위	Primary Range
+고철 가치	Scrap Value
+궤도	Orbit
+레이저 폭	Laser Width
+흡입 범위	Pull Radius
+폭발 범위	Blast Radius
+별 생성	Star Formation
+별 성장	Star Growth
+전탄 발사	Full Salvo
+냉동 각성	Frost Awakening
+드론 위력	Drone Power
+분열 각성	Cluster Awakening
+별 폭발	Starburst
+쌍둥이 별	Twin Stars
+9초마다 작은 별 · 둘레에서 부서진 잔해를 먹고 커짐 · 6초 뒤 고리 폭발	A star forms every 9s, grows as nearby debris breaks, then erupts in a ring after 6s.
+별 등장 간격 7초 · 5초 · 3초	Star interval 7s · 5s · 3s
+레이저 피해 +50%	Laser damage +50%
+레이저 폭 +40%	Laser width +40%
+가까운 잔해를 자동으로 조준하고 공격합니다. 마우스를 누르면 직접 조작합니다.	Automatically aim and fire at nearby debris. Hold left click to take control.
+ 격파	 defeated
+ 항로 · +	 Routes · +
+5층마다 보스가 나타난다. 기회를 다 쓰면 이번 도전은 끝이다.	A boss appears every 5 floors. The run ends when you run out of attempts.
+주포 피해 ×1.5 · ×2 · ×2.6	Primary damage ×1.5 · ×2 · ×2.6
+연쇄 결정	Chain Crystals
+낙뢰	Lightning
+충돌 혜성	Incoming Comet
+얼음 운석	Ice Meteor
+공간 균열	Space Rift
+광맥을 때리면 광석을 자동 수거. 부수면 남은 광석도 모두 획득	Hit a vein to collect ore. Break it to collect all the ore left inside.
+소용돌이에 모인 잔해를 부수면 고철 값 ×2	Debris caught in the vortex yields double scrap.
+연결된 결정 하나를 부수면 가까운 결정부터 차례로 파괴	Break a linked crystal to shatter the others, nearest first.
+혜성 머리를 따라가며 계속 쏘면 혜성이 부서집니다.	Track the head of the comet and keep firing to destroy it.
+운석을 세 번 쏘면 깨집니다. 미리 맞힌 만큼 파편이 줄어듭니다.	Three hits break the meteor. Each early hit reduces the number of shards.
+밝아진 불꽃을 차례로 쏘면 태양 폭발을 막습니다.	Shoot the bright flares in order to stop the eruption.
+한쪽이 다시 열리기 전에 반대쪽 결정을 쏘세요.	Shoot the opposite crystal before the first one reopens.
+분 · 청소부 #	 min · Sweeper #
+빛나는 잔해 세 개를 번호 순서대로 쏘면 낙뢰를 막습니다.	Shoot all three glowing targets in order to stop the lightning.
+주포를 쏠 때 레이저가 발동할 확률이 35% 증가합니다.	Primary shots are 35% more likely to trigger the laser.
+레이저 발사 시 근처 다른 잔해에도 위력 55%의 레이저를 쏩니다.	Each laser shot fires a second beam at nearby debris for 55% damage.
+추적 가속	Faster aim
+조준점이 더 빠르게 움직여 멀리 있는 잔해에도 빨리 닿습니다.	Move the reticle faster to reach distant targets sooner.
+고속 탐색	Quick scan
+더 자주 주변을 살펴 가까운 표적으로 빠르게 바꿉니다.	Scan more often to pick up nearby targets sooner.
+밀집 분석	Cluster scan
+여러 잔해를 한 번에 맞힐 수 있는 곳을 먼저 노립니다.	Aim for groups you can hit with a single shot.
+가치 분석	Value scan
+비슷한 거리라면 고철을 많이 주는 잔해를 먼저 노립니다.	At similar distances, prioritize debris worth more scrap.
+보스 추적	Boss tracking
+보스 본체를 먼저 노립니다. 보스가 쏜 미사일과 복제체는 직접 조준하세요.	Prioritize the boss. Aim manually to shoot its missiles and copies.
+자동 전탄	Auto salvo
+전탄 발사가 충전되면 바로 씁니다. 전탄 발사와 보조 무기 2개가 필요합니다.	Fire Full Salvo as soon as it charges. Requires Full Salvo and two support weapons.
+연료 관리	Fuel priority
+연료가 30% 이하면 연료통을 먼저 노립니다.	Prioritize fuel tanks at 30% fuel or less.
+위험 탐색	Threat scan
+일반 출동에서 위험 잔해와 금고를 먼저 쏩니다. 연료가 부족하면 연료가 최우선입니다.	Target unstable debris and vaults during regular runs. Low fuel takes priority.
+잔해 밀집	Debris density
+궤도 크기는 그대로 두고 잔해 수를 늘립니다.	Add more debris without expanding the orbit.
+극초신성	Hypernova
+별이 흡수한 잔해로 전 궤도를 폭발시킵니다.	Use the star’s absorbed debris to blast the entire orbit.
+태양화	Solar ignition
+첫 별이 태양으로 자라 출동이 끝날 때까지 홍염을 뿜습니다.	Your first star grows into a sun and releases flares for the rest of the run.
+쌍성 붕괴	Binary collapse
+두 블랙홀이 서로를 돌며 잔해를 모은 뒤 합쳐집니다.	Two black holes orbit each other, pulling in debris before they merge.
+화이트홀	White hole
+삼킨 잔해를 사방으로 쏴 적을 관통합니다.	Eject the absorbed debris in all directions to pierce targets.
+애아빠	BabyDad

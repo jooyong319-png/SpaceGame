@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.IO;
 using SalvageRun.Orbit.Sim;
 
 static partial class Tests
@@ -76,7 +77,46 @@ static partial class Tests
             last.DisplayOrbit != 0 || last.Rank != 11) Fail("무한 궤도 외형과 실제 출동지 분리");
     }
 
-    static void Circuit()
+    static void EnglishTooltips()
+    {
+        bool original = Loc.En;
+        var rows = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "loc_en.txt"));
+        Loc.Source = () => rows;
+        Loc.Reset();
+        Loc.En = false;
+        Loc.Track(typeof(SweepSim), typeof(Parts));
+        var keys = new System.Collections.Generic.HashSet<(int, int)>();
+        bool Korean(string text) => text != null && text.Any(c => c >= '가' && c <= '힣');
+        try
+        {
+            Loc.SetLang(true);
+            CheckCircuit((sim, stat, level) =>
+            {
+                string id = SweepSim.Nodes[stat].id;
+                keys.Add((stat, level));
+                string name = sim.NodeName(stat), desc = sim.SkillStageDescription(stat, level);
+                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(desc) ||
+                    Korean(name) || Korean(desc) || Korean(sim.SkillReadout(id, level)))
+                    Fail($"Untranslated stage {id} {level} ship {sim.Ship} / {name} / {desc}");
+            });
+            foreach (int zone in SweepSim.OrbitOrder.Skip(1))
+            {
+                int type = SweepSim.TraitOf(zone);
+                if (Korean(SweepSim.TraitLabel(type)) || Korean(SweepSim.TraitDesc[type]))
+                    Fail("Untranslated trait " + type);
+            }
+            Loc.SetLang(false);
+            var pilot = AtZone(11, 1);
+            if (pilot.NodeName(Ix("prep_runs")) != "준비 출동 추가") Fail("KO restore");
+            Loc.SetLang(true);
+            if (Korean(pilot.NodeName(Ix("prep_runs")))) Fail("EN restore");
+            Console.WriteLine($"   중복 제외 {keys.Count}단계 · 함선 3종 양쪽 갈래 · 언어 재전환");
+        }
+        finally { Loc.SetLang(original); }
+    }
+
+    static void Circuit() => CheckCircuit(null);
+    static void CheckCircuit(Action<SweepSim,int,int> inspect)
     {
         int[] expected = { 159, 164, 165 };
         for (int ship = 0; ship < expected.Length; ship++)
@@ -91,6 +131,7 @@ static partial class Tests
                 int level = sim.S.lv[i];
                 if (price <= 0 || !sim.BuyTile(i) || sim.S.lv[i] <= level || cash - sim.S.cash != price)
                     throw new InvalidOperationException($"구매 실패 {ship}/{branch} {SweepSim.Nodes[i].id} Lv{level}");
+                inspect?.Invoke(sim, i, sim.S.lv[i]);
                 count++;
             }
             foreach (string id in SweepSim.CommonSkills)

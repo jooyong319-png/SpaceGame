@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../game/Assets/_Project/Scripts/Orbit/Sim/*.cs" />
+    <None Include="../../game/Assets/_Project/Resources/loc_en.txt" Link="loc_en.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

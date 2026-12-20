@@ -22,7 +22,7 @@ namespace SalvageRun.Orbit.Sim
             Loc.T("소용돌이에 모인 잔해를 부수면 고철 값 ×2"),
             Loc.T("고리 얼음 덩이 — 부수면 둘레 빙결 (한 번에 깨짐)"),
             Loc.T("연결된 결정 하나를 부수면 가까운 결정부터 차례로 파괴"),
-            Loc.En?"Shoot all three conductors in order to stop the lightning.":"빛나는 잔해 세 개를 번호 순서대로 쏘면 낙뢰를 막습니다.",
+            Loc.T("빛나는 잔해 세 개를 번호 순서대로 쏘면 낙뢰를 막습니다."),
             Loc.T("혜성 머리를 따라가며 계속 쏘면 혜성이 부서집니다."),
             Loc.T("운석을 세 번 쏘면 깨집니다. 미리 맞힌 만큼 파편이 줄어듭니다."),
             Loc.T("밝아진 불꽃을 차례로 쏘면 태양 폭발을 막습니다."),
