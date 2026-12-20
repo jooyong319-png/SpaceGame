@@ -128,6 +128,14 @@ namespace SalvageRun.Orbit
                     backup = LegacyPair(".good", out sim);
                     if (backup == Result.Newer) return backup;
                     if (backup == Result.Loaded) { Writable = true; return Result.Recovered; }
+                    // Older versions could deliberately clear only the active run. Prefer
+                    // a complete pair above, then retain a valid lifetime record on its own.
+                    if (string.IsNullOrEmpty(legacy("sweep.state")) && !string.IsNullOrEmpty(legacy("sweep.meta"))
+                        && SweepGame.TryLoad("", legacy("sweep.meta"), out sim))
+                    {
+                        Writable = true;
+                        return Result.Migrated;
+                    }
                     if (result == Result.Damaged || backup == Result.Damaged) return Result.Damaged;
                 }
                 Directory.CreateDirectory(DirectoryPath);

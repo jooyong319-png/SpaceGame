@@ -249,6 +249,9 @@ namespace SalvageRun.Orbit
         int nextWarning;
         void RouteSound(string id, AudioClip clip, float volume, float pitch)
         {
+            // Paused listeners keep one-shots queued. Discard them while unfocused
+            // so they cannot exhaust channels or all play at once on returning.
+            if (AudioListener.pause || SfxVol <= 0 || volume <= 0) return;
             bool station=id.StartsWith("station_",System.StringComparison.Ordinal);
             bool cue = station || id=="vent_ignite" || id=="engine_skip" || id=="drill_spin" || id=="flare_focus" || id=="breach"
                 || id.StartsWith("boss_", System.StringComparison.Ordinal) || id=="peril" || id=="peril_tick"

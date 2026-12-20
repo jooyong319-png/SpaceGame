@@ -111,6 +111,23 @@ namespace SalvageRun.Tests
         }
 
         [Test]
+        public void LegacyCareerWithoutAnActiveRunStillImports()
+        {
+            var sim = new SweepSim();
+            sim.M.bestDepth = 24;
+            sim.M.earnedTapes = 19;
+            var meta = JsonUtility.ToJson(sim.M);
+            var store = new OrbitSaveStore(root, key => key == "sweep.meta" ? meta : "");
+            Assert.AreEqual(OrbitSaveStore.Result.Migrated, store.Open(out var imported));
+            Assert.AreEqual(24, imported.M.bestDepth);
+            Assert.IsTrue(store.Write(imported), store.LastError);
+            Assert.AreEqual(OrbitSaveStore.Result.Loaded, new OrbitSaveStore(root).Open(out var restored));
+            Assert.AreEqual(19, restored.TapeBalance);
+            Assert.AreEqual(OrbitSaveStore.Result.Damaged,
+                new OrbitSaveStore(Path.Combine(root, "bad"), key => key == "sweep.meta" ? "{}" : "").Open(out _));
+        }
+
+        [Test]
         public void WriteFailureKeepsLastSaveAndOtherChannelsAreIndependent()
         {
             var store = Store("stove");
