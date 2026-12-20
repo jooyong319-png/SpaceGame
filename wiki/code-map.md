@@ -6,6 +6,7 @@
 
 | 바꾸거나 조사할 내용 | 먼저 읽을 파일 | 이어서 볼 곳 |
 |---|---|---|
+| 진행과 수집 기록, 채널별 복구 | `OrbitSaveStore.cs` | `Current`, `Open`, `Write`, `SweepGame.Load` |
 | 자동 시작, 마우스와 키보드, 저장, 출동 로그 | `SweepGame.cs` | `AutoBoot`, `ReadAim`, `Load`, `Save`, `PlayLog` |
 | 시작 화면과 함선 선택 | `SweepHudLobby.cs`, `SweepHudMainPick.cs` | `Sim/SweepSim.cs`의 `MainOpen`과 `PickMain` |
 | 첫 출동 잠금과 무료 코어 | `SweepHudCore.cs`, `SweepHudCockpit.cs` | `SweepHud.cs`의 `Go`와 `CoreRequired` 조건 |

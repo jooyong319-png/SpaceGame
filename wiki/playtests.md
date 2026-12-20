@@ -483,3 +483,7 @@ Windows 빌드에서 빔 함선과 후반부 강화 상태를 설정하고 구�
 Unity PlayMode 447개 통과. 60층 진행과 보스 재도전, 외형 전환 전후의 생성 위치, 이전 저장 복원, 일반 출동 중 외형 변경 차단을 검사했다. 배경은 같은 조건으로 별도 테스트 프로필에서 기존 12개 지역을 각각 촬영했다.
 
 [출동 GIF](../Builds/SalvageRun_1220-mobius-review/mobius.gif) · [5층 GIF](../Builds/SalvageRun_1220-mobius-review/floor-five.gif) · [배경 비교](../Builds/SalvageRun_1220-mobius-review/all-comparison.png) · [검사 결과](../tools/logs/feedback-1219/gravity/MobiusReleasePlay.xml)
+
+## 2026-12-20 · Windows 0.9.0 출시 후보
+
+`00dbfd2e` 기준 규칙 32개 묶음, 새 저장 자동 진행 12회, Unity PlayMode 485건을 통과했다. 언어별 진행도와 입력을 지정한 별도 Windows 플레이어에서 최종 94장을 찍고 각 언어 10장을 선별했다. 숨긴 창의 투명 화면과 전환 직후 이전 알림이 남은 컷을 제외하고 오디오 일시 정지 상태의 채널 소진을 수정했다. 실제 플레이어의 상점 설치와 엔딩 전체 검수는 남아 있다. [[release-audit-1220|검사 조건과 결과]]

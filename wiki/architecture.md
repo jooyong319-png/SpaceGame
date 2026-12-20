@@ -1,6 +1,6 @@
 # 실행과 저장 및 검증
 
-> 2026-12-20 · 비교 기준 커밋 `83f278b1` · [[game|게임 규칙]] · [[code-map|기능별 파일]] · [[todo|다음 확인 사항]]. 저장소는 `SalvageRun`, Unity 프로젝트는 그 아래 `game/`이다.
+> 2026-12-20 · 실행 기준 커밋 `00dbfd2e` · [[game|게임 규칙]] · [[code-map|기능별 파일]] · [[todo|다음 확인 사항]]. 저장소는 `SalvageRun`, Unity 프로젝트는 그 아래 `game/`이다.
 
 ## 실행 경로
 
@@ -29,16 +29,20 @@ Unity **6000.3.22f1**에서 `game/Assets/Scenes/SampleScene.unity`를 연다. �
 
 ## 저장과 플레이 기록
 
-진행 저장은 `PlayerPrefs`에 JSON 두 개로 기록한다. `sweep.state`와 `sweep.meta`가 한 쌍이다. 현재 저장 버전은 **56**이다. 기존 무한 궤도 저장은 불러올 때 뫼비우스로 이동한다. 구버전 실행 파일은 상위 버전을 읽을 수 없으므로 구버전으로 돌아갈 때는 그 버전의 백업을 사용한다. 버전 52·53의 스킬 340칸, 버전 54의 스킬 342칸은 순서와 지불액을 유지한다. 맨 끝 두 칸은 블랙홀 각성용이며 총 344칸이다. 정상 로드 시 백업을 `.good`에 남긴다. 읽기 실패 시 기존 값을 `.broken`에 보존하고 정상 백업을 시도한다. 백업도 읽을 수 없으면 새 게임으로 시작한다.
+현재 저장 버전은 **56**이다. 진행과 수집 기록을 하나의 파일로 묶고 무결성 값을 함께 쓴다. Windows 기본 위치는 `%USERPROFILE%\AppData\LocalLow\jooco\Orbit Sweeper\Profiles\` 아래 `standalone`, `stove`, `steam`이다. 편집기는 `editor`로 분리한다. 설정은 PlayerPrefs에 남는다.
 
-- `SweepSaveValidation.Validate`에서 형식과 범위를 검사한다. 생성자에서 버전 35 미만은 새 상태로 시작한다. 버전 51 이전 AUTO 구매자의 호환 처리와 스킬 지불액 이전도 확인한다.
+- [저장소](../game/Assets/_Project/Scripts/Orbit/OrbitSaveStore.cs)는 `progress.tmp`를 디스크에 쓴 뒤 `progress.json`으로 교체한다. 직전 정상본은 `previous.json`에 남긴다. 손상된 원본은 복구 시 별도 파일로 보존한다. 두 파일 모두 읽히지 않거나 이후 버전이면 저장을 막고 재시도와 종료를 제공한다.
+- 일반판은 새 파일이 없을 때만 예전 `sweep.state`와 `sweep.meta`를 가져온다. 완전한 쌍과 `.good`을 우선하고, 진행만 비어 있으면 유효한 경력을 복원한다. 예전 키는 지우지 않는다. 상점판은 새 프로필로 시작한다. 클라우드와 스토어별 계정 분리는 아직 적용하지 않았다.
+- 기존 무한 궤도는 불러올 때 뫼비우스로 이동한다. 버전 52·53의 340칸과 버전 54의 342칸에서 순서와 지불액을 보존한다. 마지막 블랙홀 각성 두 칸까지 저장용 배열은 총 344칸이다.
+
+- `SweepSaveValidation.Validate`에서 형식과 범위를 검사한다. 버전 35 미만의 회사 운영판 기록은 자동 변환하지 않는다. 버전 51 이전 AUTO 구매자의 호환 처리와 스킬 지불액 이전도 확인한다.
 - 기존 노드 배열의 순서를 바꾸면 예전 저장이 다른 스킬을 가리킬 수 있다. 새 ID는 뒤에 붙이고 폐기한 효과는 구매·실행·환불 경로를 함께 점검한다.
 - TSV는 출동 분석용이다. TSV나 실행 폴더만 옮겨서는 다른 PC에서 진행 상태를 이어갈 수 없다. 실제 저장으로 초기화나 마이그레이션을 시험하지 않는다.
 
 | 환경 | 출동 기록 폴더 |
 |---|---|
 | 에디터 | 저장소 최상위 |
-| Windows 빌드 | `Application.persistentDataPath`. 실제 배포본의 `SalvageRun_Data/app.info`에서 회사와 제품명을 확인한다. |
+| Windows 빌드 | `Application.persistentDataPath`. 실제 배포본의 `OrbitSweeper_Data/app.info`에서 회사와 제품명을 확인한다. |
 | 2026-12-14 로컬 검수본 | `%USERPROFILE%\AppData\LocalLow\CodexLocalUIAudit\SalvageRun UI Preview\`. 프로젝트 기본값 `jooco\Orbit Sweeper`와 다르다. |
 
 `playlog.tsv`는 구역, 시간, 사격과 수입을 남긴다. `playlog.detail.tsv`는 정산액, AUTO 시간, 패턴 시작·저지·실패, 피격과 연료 손실, 종료 시점의 보유 스킬을 남긴다. 복제 번호와 출동 번호를 함께 맞춘다. 요약의 누른 비율에는 자동 사격이 섞이며 두 파일 모두 구매 순서를 기록하지 않는다.
@@ -51,7 +55,7 @@ Unity **6000.3.22f1**에서 `game/Assets/Scenes/SampleScene.unity`를 연다. �
 
 ## 검증 방법과 범위
 
-1. **Unity PlayMode** · 2026-12-20에 `BalanceSim`과 `SmokeTest`를 제외하고 실행한 454건이 통과했다. [로컬 결과 XML](../tools/logs/feedback-1219/gravity/OrbitBalanceTests.xml). Windows 빌드 성공 여부와 별개로 로그의 셰이더 오류를 검사하고 실제 플레이어에서 화면을 확인한다.
+1. **Unity PlayMode** · 현재 게임의 485건 통과. 과거 프로젝트의 `BalanceSim`과 `SmokeTest`는 제외했다. [[release-audit-1220|Windows 출시 후보 검수]]에서 빌드와 회귀 검사 범위를 확인한다.
 2. **스킬 구매와 환불** · `tools/pacing/CurrentTests.cs`의 `Circuit`에서 세 함선에 대해 배타 갈래 양쪽을 각각 구매한다. 동시에 보유 가능한 칸은 빔 159개, 미사일 164개, 작살 165개다. [[game#함선 강화 회로|전체 배치와 보유 수]]를 구분한다. 충분한 구매 자금으로 실행하므로 실제 진행 속도는 [[playtests#2026-12-20 · 후반 전투 복원과 각성 구매 시점|출동별 검사]]에서 별도로 추적한다.
 3. **헤드리스 검사** · .NET 10으로 게임의 `Sim/*.cs`를 직접 컴파일한다. 저장소 루트에서 아래 명령을 실행한다. 비교용 CSV는 기존 파일을 덮어쓰지 않으므로 실행할 때마다 새 이름을 쓴다.
 
