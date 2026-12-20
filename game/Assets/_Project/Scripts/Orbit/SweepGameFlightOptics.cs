@@ -204,13 +204,13 @@ namespace SalvageRun.Orbit
             firedAt[slot]=Time.time;
         }
         float HeatAt(int slot) => heat[slot]*Mathf.Clamp01(1-(Time.time-firedAt[slot])/1.6f);
-        void HotTurret(Sprite art,Vector3 pos,float width,float angle,int slot,int weapon)
+        void HotTurret(Sprite art,Vector3 pos,float width,float angle,int slot,int weapon,int beamTier=0)
         {
             TSprite(art,pos,width,angle,2);
             float h=HeatAt(slot);
             if(!Lit || h<.035f)return;
             float flash=Calm?0:Mathf.Clamp01(1-(Time.time-firedAt[slot])/.19f);
-            Coat(Finish.Temper,turPool[turN-1],weapon==0?new Color(.16f,.81f,1f):WeaponCol(weapon),new Vector4(h,flash,0,0),LightLevel);
+            Coat(Finish.Temper,turPool[turN-1],weapon==0?new Color(.16f,.81f,1f):WeaponCol(weapon),new Vector4(h,flash,beamTier,0),LightLevel);
         }
         void DroneWake(SpriteRenderer drone, float pixels, float fired)
         {

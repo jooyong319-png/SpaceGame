@@ -8,6 +8,75 @@ namespace SalvageRun.Tests
 {
     public class PlanetSkillLayoutTests
     {
+        [TestCase(0, 167)]
+        [TestCase(1, 172)]
+        [TestCase(2, 173)]
+        public void StarHasOneSocketPerPurchaseAndKeepsEveryBranchAdjacent(int ship, int count)
+        {
+            var sim = new SweepSim(new SweepState { main = ship }, new SweepMeta(), 3);
+            var map = new PlanetSkillLayout(sim, metadataOnly: true);
+            var circuit = new RadialCircuit(sim);
+            var occupied = new HashSet<Vector2>();
+            int orbit = 0;
+            Assert.That(circuit.Points.Count, Is.EqualTo(count));
+            foreach (var entry in circuit.Points)
+            {
+                var node = map.byStage[entry.Key];
+                string id = SweepSim.Nodes[node.stat].id;
+                var p = entry.Value;
+                Assert.That(occupied.Add(p), Is.True, id + " overlaps at " + p);
+                Assert.That(p.x % 36, Is.Zero);
+                Assert.That(p.y % 36, Is.Zero);
+                Assert.That(Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)), Is.AtLeast(72f));
+                int parent = circuit.Parents[entry.Key];
+                int route = SweepSim.SkillRoute(node.stat);
+                if (route >= 0)
+                    Assert.That(parent, Is.EqualTo(sim.PreviousRouteStep(node.stat, node.level)?.key ?? -1), id);
+                else if (node.stage > 1)
+                    Assert.That(parent, Is.EqualTo(entry.Key - 1), id);
+                else
+                {
+                    int predecessor = SweepSim.AutoParent(node.stat);
+                    Assert.That(parent, Is.EqualTo(predecessor < 0 ? -1 : predecessor * 32), id);
+                }
+                if (id == "o_wide") orbit++;
+                if (SweepSim.AwakeningFork(node.stat)) Assert.That(circuit.Accents, Does.Contain(entry.Key));
+                var path = circuit.Wires[entry.Key];
+                Assert.That(path[path.Length-1], Is.EqualTo(p));
+                if (parent < 0) continue;
+                Assert.That(path[0], Is.EqualTo(circuit.Points[parent]));
+                var delta = p - path[0];
+                Assert.That(Mathf.Max(Mathf.Abs(delta.x), Mathf.Abs(delta.y)), Is.EqualTo(36f), id);
+            }
+            Assert.That(orbit, Is.EqualTo(20));
+            Assert.That(occupied.Contains(new Vector2(0, 4*36)), Is.False, "Orbit centre");
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void StarWiresDoNotPassThroughUnrelatedSockets(int ship)
+        {
+            var circuit = new RadialCircuit(new SweepSim(new SweepState { main = ship }, new SweepMeta(), 3));
+            foreach (var wire in circuit.Wires)
+            {
+                var path = wire.Value;
+                foreach (var other in circuit.Points)
+                {
+                    if (other.Key == wire.Key || other.Key == circuit.Parents[wire.Key]) continue;
+                    for (int j = 1; j < path.Length; j++)
+                    {
+                        var segment = path[j] - path[j-1];
+                        var offset = other.Value - path[j-1];
+                        float t = Mathf.Clamp01(Vector2.Dot(segment, offset) / segment.sqrMagnitude);
+                        var gap = offset - segment * t;
+                        if (Mathf.Max(Mathf.Abs(gap.x), Mathf.Abs(gap.y)) < 14)
+                            Assert.Fail($"Wire {wire.Key} touches {other.Key} at {other.Value}");
+                    }
+                }
+            }
+        }
+
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
         public void RuntimeUsesPrecomputedLayoutAndReusesIt(int ship)
         {

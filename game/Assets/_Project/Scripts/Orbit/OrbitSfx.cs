@@ -43,6 +43,14 @@ namespace SalvageRun.Orbit
             Make("pick", 0.07f, t => Sweep(t, 900, 1500, 0.07f) * Env(t, 0.004f, 0.03f) * 0.5f);
             Make("tick", 0.03f, t => N() * Env(t, 0.001f, 0.008f) * 0.35f);
             Make("radio_bit",.054f,t=>(.38f*Square(t,680)+.16f*Square(t,1360)) * Env(t,.003f,.016f));
+            // Two soft notes, distinct from the square-wave voice and the mic switch.
+            Make("radio_ready", .158f, t =>
+            {
+                float note = t < .056f ? t : t - .056f;
+                float phase = 6.283185f * (t < .056f ? 988f : 1318.51f) * note;
+                return (.36f * Mathf.Sin(phase) + .07f * Mathf.Sin(phase * 3))
+                    * Env(note, .003f, t < .056f ? .013f : .024f);
+            });
             Make("mic_open",.19f,t=>.3f*Square(t,t<.055f?560:850)*Env(t,.004f,.056f)+.15f*N()*Env(t,.002f,.014f));
             Make("glass_ping",.52f,t=>(.29f*Mathf.Sin(6.2832f*987*t)+.08f*Mathf.Sin(6.2832f*1975*t))*Env(t,.006f,.14f));
             Make("drawer",.37f,t=>.24f*N()*Env(t,.003f,.06f)+.42f*Sweep(t,140,68,.25f)*Env(t,.01f,.10f)
@@ -205,11 +213,40 @@ namespace SalvageRun.Orbit
                 return (N()*.26f+Sweep(t,763,97,.35f)*.22f)*slip*Env(t,.003f,.20f)
                     +Sweep(t,128,49,.46f)*.38f*Env(t,.016f,.21f);
             });
+            // Distant radio reflections, with a different timbre in each flight region.
+            Make("orbit_inner",2.1f,t=>(Sweep(t,330,326,2)*.36f+Sweep(t,492,486,2)*.15f)*Env(t,.12f,.54f));
+            Make("orbit_giant",2.5f,t=>(Sweep(t,95,66,2.5f)*.53f+N()*.045f)*Env(t,.39f,.9f));
+            Make("orbit_outer",2.4f,t=>(Sweep(t,661,492,2.4f)*.18f+Sweep(t,333,370,2.4f)*.25f)*Env(t,.32f,.62f));
+            Make("orbit_loop",2.6f,t=>(Sweep(t,147,293,2.6f)*.31f+Sweep(t,294,146,2.6f)*.26f)*Env(t,.38f,1));
+            Make("rack_light",.12f,t=>(Sweep(t,1290,420,.10f)*.27f+N()*.07f)*Env(t,.003f,.032f));
+            Make("rack_heavy",.22f,t=>(Sweep(t,254,57,.16f)*.58f+N()*.23f)*Env(t,.004f,.054f));
+            Make("rack_charge",.29f,t=>(Sweep(t,332,916,.21f)*.38f+Sweep(t,660,1530,.22f)*.12f)*Env(t,.007f,.11f));
+        }
+
+        static readonly string[] FlightBeds={"orbit_inner","orbit_giant","orbit_outer","orbit_loop"};
+        static readonly float[] SidePitch={1,1.15f,.72f,1,.83f,1.39f,1.32f,.69f,1.05f};
+        public static void SideRelease(int weapon,bool awake)
+        {
+            if (I==null || I.Muted || weapon<1 || weapon>=SidePitch.Length) return;
+            if (awake) Play("rack_charge",.45f,.31f,0);
+            bool light=weapon==1 || weapon==2 || weapon==5;
+            var name=light ? "rack_light" : "rack_heavy";
+            float now=Time.unscaledTime;
+            if (I.lastAt.TryGetValue(name,out float last) && now-last < .135f) return;
+            I.lastAt[name]=now;
+            PlayPitch(name,light ? .33f : .48f,SidePitch[weapon]);
+        }
+
+        public static void RegionEcho(int rank,bool endless)
+        {
+            var id=FlightBeds[endless ? 3 : rank < 3 ? 0 : rank < 7 ? 1 : 2];
+            PlayPitch(id,.36f,1+.038f*(rank%3));
         }
 
         const int GeneralVoices = 12, CueVoices = 6;
         int nextCue;
-        float duckUntil;
+        float duckUntil, warningUntil;
+        int nextWarning;
         void RouteSound(string id, AudioClip clip, float volume, float pitch)
         {
             bool station=id.StartsWith("station_",System.StringComparison.Ordinal);
@@ -217,26 +254,40 @@ namespace SalvageRun.Orbit
                 || id.StartsWith("boss_", System.StringComparison.Ordinal) || id=="peril" || id=="peril_tick"
                 || id=="ice_crack" || id=="freeze_cast" || id=="nova_burst" || id.StartsWith("stellar_", System.StringComparison.Ordinal);
             float mix = volume*.8f*SfxVol*SfxBase;
+            bool warning = id=="peril_tick" || id=="peril" || id=="vent_ignite" || id=="boss_signal_arm"
+                || id=="boss_signal_warn" || id=="boss_alarm" || id=="boss_lock" || id=="boss_relay_open" || id=="warn";
+            if (warning)
+            {
+                // Two dedicated channels keep both halves of a warning clear of awakening sounds.
+                var alarm = voices[GeneralVoices+4+nextWarning];
+                nextWarning = 1-nextWarning;
+                alarm.Stop();
+                alarm.pitch = pitch;
+                alarm.PlayOneShot(clip,mix*1.49f);
+                warningUntil = Mathf.Max(warningUntil,Time.unscaledTime+.42f);
+                return;
+            }
+            bool alarmActive = Time.unscaledTime < warningUntil;
             if (cue)
             {
                 // Reserve sources so rapid hits cannot re-pitch the telegraph in mid-note.
                 int slot=nextCue;
-                for(int j=0;j<CueVoices;j++) {
-                    int candidate=(nextCue+j)%CueVoices;
+                for(int j=0;j<CueVoices-2;j++) {
+                    int candidate=(nextCue+j)%(CueVoices-2);
                     if(!voices[GeneralVoices+candidate].isPlaying){slot=candidate;break;}
                 }
                 int index=GeneralVoices+slot;
-                nextCue=(slot+1)%CueVoices;
+                nextCue=(slot+1)%(CueVoices-2);
                 var channel = voices[index];
                 channel.pitch = pitch;
-                channel.PlayOneShot(clip,mix*(station?1.07f:1.33f));
+                channel.PlayOneShot(clip,mix*(alarmActive ? .68f : station ? 1.07f : 1.17f));
                 duckUntil = Mathf.Max(duckUntil,Time.unscaledTime+Mathf.Min(.36f,clip.length));
                 return;
             }
             var v=voices[next];
             next=(next+1)%GeneralVoices;
             v.pitch=pitch;
-            v.PlayOneShot(clip,Time.unscaledTime < duckUntil ? .52f*mix : mix);
+            v.PlayOneShot(clip,alarmActive ? .27f*mix : Time.unscaledTime < duckUntil ? .53f*mix : mix);
         }
 
         // ───────────────────────────────── 재생

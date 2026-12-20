@@ -89,7 +89,9 @@ namespace SalvageRun.Orbit.Sim
             foreach(string id in RestoredRouteSkills)
             { int i=NodeIx[id]; S.cash+=S.skillPaid[i]; S.skillPaid[i]=0;S.lv[i]=0; }
         }
-        double ExpandedProc(int w) => w!=1&&w!=6&&w!=7?1:1+.35*Lv(w==1?"laser_cycle":w==6?"cluster_cycle":w==7?"rail_cycle":"__none");
+        static double CycleMultiplier(int level) => 1 + .35 * level;
+        double ExpandedProc(int w) => w!=1 && w!=6 && w!=7 ? 1 :
+            CycleMultiplier(Lv(w==1 ? "laser_cycle" : w==6 ? "cluster_cycle" : "rail_cycle"));
         (double x, double y) pairedLaserTip;
         void FirePairedLaser()
         {

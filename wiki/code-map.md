@@ -1,6 +1,6 @@
 # 기능별 코드 지도
 
-2026-12-15 · 규칙은 [[game]], 실행과 저장은 [[architecture]]를 본다. 아래 파일은 `game/Assets/_Project/Scripts/Orbit/` 기준이다. `Sim/`은 Unity를 참조하지 않는 규칙 폴더다.
+2026-12-20 · 규칙은 [[game]], 실행과 저장은 [[architecture]]를 본다. 아래 파일은 `game/Assets/_Project/Scripts/Orbit/` 기준이다. `Sim/`은 Unity를 참조하지 않는 규칙 폴더다.
 
 ## 플레이 흐름
 
@@ -28,6 +28,18 @@
 | AUTO 입력과 표적 우선순위 | `SweepGame.cs`의 `SyncAutoUnlock`과 `ReadAim` → `Sim/SweepSim.cs`의 `SetAutoInput` → `Sim/SweepAutoAim.cs`. 출동 중 AUTO 버튼과 중앙 표시는 `SweepHudRun.cs`의 `AutoSwitch`에서 확인한다. `auto_hazard`의 현재 기능은 금고 탐색이다. |
 | 잔해와 수거 효과 | `Sim/SweepTraits.cs`, `Sim/SweepSim.Chains.cs`, `Sim/SweepSim.Weapons.cs`, `Sim/SweepSim.Nova.cs`. 화면은 `SweepGamePlanetTraits.cs`, `SweepGameNova.cs`, `SweepGameCombatFx.cs`로 이어진다. |
 | 출동 HUD와 공격 피드백 | `SweepHudRun.cs`, `SweepHudPressure.cs`, `SweepGameDraw.cs`, `SweepGameEvents.cs`, `SweepGameAttackLighting.cs`, `SweepGameLaserLighting.cs`, `OrbitSfx.cs` |
+
+## 각성, 장식과 무한 궤도
+
+| 기능 | 규칙과 데이터 | 화면과 검증 |
+|---|---|---|
+| 블랙홀과 초신성 각성 | `Sim/SweepSim.Gravity.cs`, `Sim/SweepSim.Nova.cs`, `Sim/SweepSim.Run.cs`, `Sim/SweepSim.Weapons.cs` | `SweepGameGravity.cs`, `SweepGameNova.cs`, `GravityEvolutionTests.cs`, `NovaEvolutionTests.cs` |
+| 조종석 장식과 테이프 | `Sim/SweepSim.Keepsakes.cs`의 `SettleTapes`, `EquipKeepsake`, `Sim/SweepSim.Progression.cs`의 `AutoFromBadge` | `SweepHudKeepsakes.cs`, `SweepHudKeepsakeArt.cs`, `KeepsakeTests.cs` |
+| 무한 궤도와 5층 보스 | `Sim/SweepSim.Money.cs`의 `EnterEndless`, `SettleEndlessFloor`, `PrepareEndlessBoss`와 `Sim/SweepSim.Gate.cs`의 `LaunchOrbit` | `SweepHudNews.cs`, `SweepHudResult.cs`, `BossSignatureTests.cs` |
+| 행성 외형 변경 | `SetEndlessLook` → `DisplayOrbit` | `SweepHudConsole.cs`의 `EndlessLookPanel`, `SweepHudWindow.cs`의 `NavigateTo`, `PlanetArt.cs`의 `MobiusGlobe` |
+| 성운과 조명 | `SweepGameDraw.cs`에서 배경과 행성 외형을 분리한다. `SweepGameShapes.cs`와 `SweepGameBossFraming.cs`에서 은하를 배치한다. | `SweepGameFlightOptics.cs`, `Resources/vfx/FlightOptics.shader`, `Resources/vfx/OrbitSurface.shader` |
+
+테스트 파일은 `game/Assets/_Project/Tests/`, 셰이더는 `game/Assets/_Project/Resources/vfx/`에서 찾는다.
 
 ## 보스 패턴
 

@@ -42,12 +42,16 @@ namespace SalvageRun.Orbit
         int bossBreaks;
         readonly BossMeter bossMeter = new BossMeter();
 
+        float rowLossUntil;
+        int batchLoss;
+
         void ResetBossBar()
         {
             bossGate = null;
             gaugeRun = null;
             bossHistory.Clear();
-            bossBreaks = 0;
+            bossBreaks = batchLoss = 0;
+            rowLossUntil = 0;
             bossSndT = -1;
             bossMeter.Clear();
         }
@@ -151,6 +155,12 @@ namespace SalvageRun.Orbit
             if (lost > 0)
             {
                 bossBreaks += lost;
+                if (rowLossUntil < Time.unscaledTime)
+                {
+                    batchLoss = 0;
+                    rowLossUntil = Time.unscaledTime + .56f;
+                }
+                batchLoss += lost;
                 if (Time.unscaledTime - bossSndT > .125f)
                 {
                     bossSndT = Time.unscaledTime;
@@ -221,6 +231,13 @@ namespace SalvageRun.Orbit
             DrawBossNotches(track,intro,flash);
             int size = 17 + (reduceMotion ? 0 : Mathf.RoundToInt(4*m.pop*m.pop));
             string count = "×"+m.rows;
+            if (!shield && batchLoss >= 2 && rowLossUntil > Time.unscaledTime)
+            {
+                var tag = new Rect(panel.xMax+5,panel.yMax+6,66,24);
+                CastBox(tag,new Color(.10f,.045f,.025f,.93f));
+                CastBox(new Rect(tag.x,tag.y,3,24),HullAmber);
+                ReportText(tag,UiText("−"+batchLoss+"줄","−"+batchLoss+" bars"),14,"ffd785",center);
+            }
             float bump = reduceMotion ? 0 : Mathf.Round(Mathf.Sin(m.pop*Mathf.PI));
             var counter = new Rect(split+1,panel.y+17-bump,56,26);
             Lbl(counter,"<color="+(m.rows <= 1 ? "#ff8976" : "#fff4de")+">"+

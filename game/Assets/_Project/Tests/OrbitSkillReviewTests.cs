@@ -89,6 +89,96 @@ namespace SalvageRun.Tests
             Assert.That(after[0].R,Is.LessThan(after[1].R));Assert.That(after[1].R,Is.LessThan(after[2].R));
         }
         [Test]
+        public void IcefallLocksSixNearestAndFollowsTheOriginalTargets()
+        {
+            var s=New();
+            s.S.lv[Index("w_frz_a")]=1;
+            s.S.lv[Index("w_frz_u")]=3;
+            s.StartRun();
+            var r=s.R;
+            r.junk.Clear(); r.ax=480; r.ay=270;
+            for(int i=8;i>=1;i--)r.junk.Add(new Junk{id=i,k=SweepSim.Sat,x=480+12*i,y=270,hp=5000,max=5000,fade=1});
+            var objective=new Junk{bossProjectile=true,x=480,y=270,hp=3,max=3};
+            r.junk.Add(objective);
+            Call(s,"Awaken");
+            CollectionAssert.AreEqual(new[]{1,2,3,4,5,6},r.frostLances.Select(p=>p.target.id));
+            Assert.That(objective.frz,Is.Zero);
+            Assert.That(r.junk[0].frz,Is.Zero);
+            var first=r.frostLances[0];
+            var second=r.frostLances[1];
+            first.target.x+=32;
+            int hp=first.target.hp,otherHp=second.target.hp;
+            r.awkG=0;
+            r.t=first.arrival-.001; Call(s,"TickFrostLances");
+            Assert.AreEqual(hp,first.target.hp);
+            r.t=first.arrival; Call(s,"TickFrostLances");
+            Assert.That(first.x,Is.EqualTo(first.target.x));
+            Assert.Less(first.target.hp,hp);
+            Assert.AreEqual(otherHp,second.target.hp);
+            hp=first.target.hp;
+            second.target.dead=true;
+            r.t+=.11; Call(s,"TickFrostLances");
+            Assert.AreEqual(otherHp,second.target.hp);
+            Assert.AreEqual(hp,first.target.hp);
+            Assert.AreEqual(0,r.awkG);
+            Assert.Greater(r.dmgBy[5],0);
+            r.t+=.36; Call(s,"TickFrostLances");
+            r.t+=SweepSim.FrostLanceAfter+.01; Call(s,"TickFrostLances");
+            Assert.IsEmpty(r.frostLances);
+        }
+
+        [Test]
+        public void LastFlightWaitsForTheFinalLanceBeforeSignOff()
+        {
+            var s=New();
+            s.M.cleanReady=true;
+            s.S.lv[Index("w_frz_a")]=1;
+            s.StartRun();
+            var r=s.R;
+            r.junk.Clear();
+            r.fuel=.001;
+            r.ax=480; r.ay=270;
+            r.junk.Add(new Junk {k=SweepSim.Sat,x=484,y=270,hp=2000,max=2000,fade=1});
+            Call(s,"Awaken");
+            var lance=r.frostLances.Single();
+            s.Tick(.05,r.ax,r.ay,false,false);
+            Assert.IsFalse(r.over);
+            for(int i=0;i<30 && !r.over;i++)s.Tick(.05,r.ax,r.ay,false,false);
+            Assert.IsTrue(lance.landed);
+            Assert.IsTrue(s.M.awaitingSignOff && s.M.won);
+            Assert.IsTrue(s.SignOff());
+            Assert.IsFalse(s.SignOff());
+        }
+
+        [Test]
+        public void IcefallDoesNotStealCargoOrRetargetAnEmptySpace()
+        {
+            var s=New();
+            s.S.lv[Index("w_frz_a")]=1;
+            s.StartRun();
+            var r=s.R;
+            r.junk.Clear();
+            r.ax=480; r.ay=270;
+            r.junk.Add(new Junk {fuelDrop=true, x=481,y=270,hp=100});
+            r.junk.Add(new Junk {cargoCache=true, x=482,y=270,hp=100});
+            r.junk.Add(new Junk {charged=true, x=483,y=270,hp=100});
+            Call(s,"Awaken");
+            Assert.IsEmpty(r.frostLances);
+            var original=new Junk {k=SweepSim.Sat,x=484,y=270,hp=2000,max=2000,fade=1};
+            r.junk.Add(original);
+            Call(s,"Awaken");
+            Assert.AreSame(original,r.frostLances.Single().target);
+            int hp=original.hp;
+            r.junk.Remove(original);
+            var replacement=new Junk {k=SweepSim.Sat,x=484,y=270,hp=2000,max=2000,fade=1};
+            r.junk.Add(replacement);
+            r.t=r.frostLances[0].arrival;
+            Call(s,"TickFrostLances");
+            Assert.AreEqual(2000,replacement.hp);
+            Assert.AreEqual(hp,original.hp);
+        }
+
+        [Test]
         public void FrostAwakeningKeepsTheFinalUpgradeDamageBonus()
         {
             int Damage(int level)

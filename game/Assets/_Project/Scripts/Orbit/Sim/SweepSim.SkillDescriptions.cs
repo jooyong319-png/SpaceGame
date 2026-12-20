@@ -85,7 +85,7 @@ namespace SalvageRun.Orbit.Sim
                 case "w_rail": return proc + ReadoutText("한 줄로 강한 관통 공격을 합니다. 장갑도 관통합니다.", "Fire a powerful piercing line that penetrates armor.");
                 case "w_orb": return proc + ReadoutText("조준점에 포격을 표시하고 잠시 뒤 넓게 폭발합니다.", "Mark the aim point for a delayed, wide-area bombardment.");
                 case "w_chain_a": return ReadoutText("게이지가 차면 조준점과 양옆에 구체를 하나씩 쏩니다. 각각 두 번 폭발합니다.", "When charged, fire a powerful orb at the aim point and one on either side. Each explodes twice.");
-                case "w_frz_a": return ReadoutText("주포로 각성 게이지를 채우면 범위가 2.5배인 강화 냉동 공격이 자동 발동합니다.", "Charge awakening with primary attacks to automatically unleash an empowered frost attack with 2.5 times the radius.");
+                case "w_frz_a": return ReadoutText("각성 게이지가 차면 조준점에서 가까운 적을 최대 6개까지 얼립니다. 잠시 뒤 각 대상에 얼음창이 하나씩 꽂힙니다.", "At full charge, freeze up to 6 targets nearest your aim. An ice spear then strikes each one.");
                 case "w_clus_a": return ReadoutText("주포로 각성 게이지를 채우면 넓어진 강화 분열탄을 네 곳에 자동 발사합니다.", "Charge awakening with primary attacks to automatically fire empowered, wider cluster shells at four positions.");
                 case "z6_vertical": return ReadoutText("조준점을 위아래로 움직이며 주포를 쏘면, 공격 범위가 세로로 40% 길어집니다.", "Move your aim vertically while firing to stretch primary targeting vertically by 40%.");
                 case "z7_mark": return ReadoutText("관문을 주포로 맞힌 자리에 3초 동안 과녁이 남습니다. 그 자리를 다시 맞히면 피해가 2배입니다.", "Primary gate hits leave a target for 3 seconds. Hit it again for double damage.");

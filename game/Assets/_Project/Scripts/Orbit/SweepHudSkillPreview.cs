@@ -21,8 +21,12 @@ namespace SalvageRun.Orbit
                 case "bh_pull": return "b_n";
                 case "bh_ready": return "b_n";
                 case "nova_early": return "n_seed";
-                case "laser_cycle": return "w_laser";
-                case "laser_pair": return "w_laser";
+                case "c_rad":
+                    if (sim.Ship != 0) return null;
+                    return planetLayout != null && planetLayout.byStage.TryGetValue(planetHoverStage, out var range)
+                        && range.level == 2 ? "beam_range_2" : "beam_range_1";
+                case "laser_cycle": case "laser_pair":
+                case "auto_speed": case "auto_scan": return id;
                 case "rail_cycle": return "w_rail";
                 case "rail_width": return "w_rail";
                 case "rail_finish": return "w_rail";
@@ -59,7 +63,7 @@ namespace SalvageRun.Orbit
                 case "n_twin": return "n_twin";
                 case "moon_laser_power": case "moon_laser_width": return "w_laser";
                 case "auto_volley": return "v_volley";
-                case "auto_pilot": case "auto_speed": case "auto_scan": case "auto_cluster": case "c_spin": return "auto_observe";
+                case "auto_pilot": case "auto_cluster": case "c_spin": return "auto_observe";
                 case "d_n": case "b_n": case "n_seed": case "v_volley":
                 case "w_laser": case "w_laser_u": case "w_laser_a":
                 case "w_mine": case "w_mine_u": case "w_mine_a": return id;
@@ -111,9 +115,26 @@ namespace SalvageRun.Orbit
                 ReportText(area,texture==null&&previewCache.ContainsKey(key)?UiText("미리보기 없음","No preview"):UiText("불러오는 중","Loading"),12,"add9ed",center);
                 return;
             }
-            int frame = reduceMotion ? 16 : Mathf.FloorToInt((Time.unscaledTime - planetHoverAt) * 10) % 48;
+            bool paired = key == "beam_range_1" || key == "beam_range_2" || key == "laser_cycle"
+                || key == "laser_pair" || key == "auto_speed" || key == "auto_scan";
+            int frame = reduceMotion ? (paired ? 31 : 16) :
+                Mathf.FloorToInt(Mathf.Max(0,Time.unscaledTime - planetHoverAt - .2f) * 10) % 48;
             GUI.color = Color.white;
             GUI.DrawTextureWithTexCoords(rect, texture, new Rect((frame % 8) / 8f, 1 - (frame / 8 + 1) / 6f, 1 / 8f, 1 / 6f));
+            if (!paired) return;
+            bool active = frame >= 24;
+            string caption = active ? UiText("강화 후","After") : UiText("강화 전","Before");
+            if (key == "beam_range_1" || key == "beam_range_2")
+            {
+                int lv = (key == "beam_range_2" ? 1 : 0) + (active ? 1 : 0);
+                caption = lv == 0 ? UiText("기본","Base") : UiText(lv+"단계","Lv "+lv);
+            }
+            if (key == "auto_scan") caption += active ? "  0.6s" : "  0.9s";
+            var tag = new Rect(rect.x+2,rect.y+2,key == "auto_scan" ? 91 : 58,19);
+            CastBox(tag,new Color(.012f,.035f,.055f,.95f));
+            ReportText(tag,caption,12,active ? "76ffd3" : "e0ebf5",center);
+            CastBox(new Rect(rect.x,rect.yMax-2,rect.width*((frame%24+1)/24f),2),
+                active ? ReportMint : new Color(.62f,.73f,.83f));
         }
     }
 }

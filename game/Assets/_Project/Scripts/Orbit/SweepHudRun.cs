@@ -120,8 +120,14 @@ namespace SalvageRun.Orbit
             if (cBigT > 0 && !R.over)
             {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
                 cBigT -= UiDt;
-                chainSt.fontSize = cBigSize; chainSt.normal.textColor = new Color(cBigC.r, cBigC.g, cBigC.b, Mathf.Min(1, cBigT * 2.5f));
-                Lbl(new Rect(vw / 2 - 300, sim.GateJunk == null && R.hazards.Count == 0 ? 92 : RefH - 122, 600, 56), cBigTxt, chainSt);
+                if(Event.current.type==EventType.Repaint)
+                {
+                    var tint=GUI.color;
+                    GUI.color=new Color(1,1,1,Mathf.Clamp01(cBigT*2.5f));
+                    ReliefText(cBigTxt,vw*.5f,FlightCalloutY,cBigSize,Color.Lerp(cBigC,Color.white,.44f),
+                        cBigC,new Color(.14f,.035f,.055f),reduceMotion?0:-3);
+                    GUI.color=tint;
+                }
             }
             if (bannerT > 0 && banner != null && !sim.R.over && sim.GateJunk!=null && sim.Boss.phase==0)
                 FlightLine(banner, new Color(1,.83f,.67f), 61);
@@ -147,33 +153,80 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
 
-        void FlightWarning()
+        static string WeatherSeconds(double delta)
         {
-            var r=sim.R;
-            if(r.over||r.clean||launchT>0)return;
-            float ph=(float)(r.t%22);
-            bool active=r.WarningActive, showResult=r.t-r.weatherEnd<1.35;
-            float y=sim.GateJunk==null?58:110;
+            double seconds=System.Math.Abs(delta);
+            return (delta<0?"−":"+")+(seconds<.05?"<0.1":seconds.ToString("0.0"))+UiText("초","s");
+        }
+
+        void WeatherFeedback(SweepRun r)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            float age=(float)(r.t-r.weatherEnd);
+            float fade=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.18f,1.55f,age));
+            bool hit=r.WeatherHit;
+            Color ink=hit?new Color(1,.29f,.22f):r.weatherStopped?CloneTeal:Steel;
+            // Draw a brief impact at the sides of the glass. Keep the reticle clear.
+            if(hit && age<.45f && !reduceMotion && SweepGame.FlashMul>0)
+            {
+                float pulse=Mathf.Pow(1-age/.45f,2)*Mathf.Clamp01(SweepGame.FlashMul);
+                for(int i=0;i<5;i++)
+                {
+                    float x=i*6, y=54+i*18;
+                    var edge=new Color(1,.1f,.05f,pulse*(i==0?.9f:.38f/i));
+                    CastBox(new Rect(x,y,6,RefH-2*y),edge);
+                    CastBox(new Rect(vw-x-6,y,6,RefH-2*y),edge);
+                }
+            }
+            float kick=reduceMotion?0:Mathf.Clamp01(1-age/.18f);
+            float cy=Mathf.Round(RefH*.625f+kick*7);
+            string label=hit?UiText("피격","HIT"):r.weatherStopped?UiText("저지 성공","STOPPED"):UiText("피해 없음","NO DAMAGE");
+            if(r.weatherFuel!=0)label+="   "+UiText("연료 ","FUEL ")+WeatherSeconds(r.weatherFuel);
+            Color saved=GUI.color;
+            GUI.color=new Color(1,1,1,fade);
+            var shadow=new Color(.006f,.018f,.048f,.98f);
+            int size=21+Mathf.RoundToInt(kick*4);
+            float width=ReliefText(sim.WeatherName,vw*.5f,cy-21,14,Color.white,ink*.45f,shadow,0);
+            width=Mathf.Max(width,ReliefText(label,vw*.5f,cy+4,size,Color.Lerp(ink,Color.white,.64f),ink,shadow,0));
+            GUI.color=saved;
+            ink.a=fade;
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=Mathf.Round(vw*.5f+side*(width*.5f+10+kick*14));
+                for(int i=0;i<5;i++)
+                    CastBox(new Rect(x+side*2*Mathf.Abs(i-2),cy-6+4*i,4,4),ink);
+            }
+        }
+
+        // Keep the banner and drifting numbers off the marked target.
+        float WarningBannerY()
+        {
             bool NearBanner(Junk q)
             {
                 if(q==null||q.dead)return false;
                 var pt=game.WorldToScreen(game.PxToWorld(q.x,q.y));
                 return Mathf.Abs(pt.x/scale-vw*.5f)<198 && (Screen.height-pt.y)/scale-oy<130;
             }
-            // A warning should never conceal its own target at the top of the orbit.
-            if(active && (NearBanner(r.unstable)||NearBanner(r.linkedThreat)))y=136;
-            if(active||showResult)
+            return NearBanner(sim.R.unstable)||NearBanner(sim.R.linkedThreat)?136:58;
+        }
+
+        void FlightWarning()
+        {
+            var r=sim.R;
+            if(r.over||r.clean||launchT>0)return;
+            float ph=(float)(r.t%22);
+            bool active=r.WarningActive;
+            float y=active?WarningBannerY():sim.GateJunk==null?58:110;
+            if(r.WeatherResultVisible) WeatherFeedback(r);
+            if(active)
             {
-                bool ok=!active&&r.weatherStopped;
                 var panel=new Rect(Mathf.Round(vw*.5f-166),y,332,30);
-                var ink=ok?CloneTeal:active?TrinketGold:ReportAlert;
+                var ink=TrinketGold;
                 CastBox(panel,new Color(.02f,.032f,.052f,.93f));
                 CastBox(new Rect(panel.x,y,3,30),ink);
-                string prompt=active ? (r.linkedThreat==null?UiText("표시된 잔해 파괴","Destroy target"):
-                    r.eitherTarget?UiText("한쪽만 파괴","Break either"):UiText("양쪽 모두 파괴","Break both"))
-                    :ok?UiText("저지 성공","Stopped"):UiText("피격","Hit");
-                string time=active?Mathf.Max(0,(float)(r.deadline-r.t)).ToString("0.0")+"s":
-                    UiText("연료 ","Fuel ")+r.weatherFuel.ToString("+0.0;-0.0;0");
+                string prompt=r.linkedThreat==null?UiText("표시된 잔해 파괴","Destroy target"):
+                    r.eitherTarget?UiText("한쪽만 파괴","Break either"):UiText("양쪽 모두 파괴","Break both");
+                string time=Mathf.Max(0,(float)(r.deadline-r.t)).ToString("0.0")+"s";
                 ReportText(new Rect(panel.x+6,y+3,95,24),sim.WeatherName,13,ColorUtility.ToHtmlStringRGB(ink),center);
                 ReportText(new Rect(panel.x+102,y+3,142,24),prompt,13,"f2f7fc",center);
                 ReportText(new Rect(panel.x+243,y+3,82,24),time,13,ColorUtility.ToHtmlStringRGB(ink),center);
@@ -273,38 +326,109 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
 
+        float FlightCalloutY => sim.GateJunk==null && sim.R.hazards.Count==0 && !sim.R.WarningActive ? 120 : RefH-94;
+        readonly List<Rect> popOccupied = new List<Rect>(12);
+
+        void ReserveFlightText()
+        {
+            var r=sim.R;
+            popOccupied.Clear();
+            void Reserve(float y,float w,float h) => popOccupied.Add(new Rect((vw-w)*.5f,y,w,h));
+            if(sim.GateJunk!=null)Reserve(50,560,57);
+            else
+            {
+                bool sand=SweepSim.Orbits[sim.S.orbit].storm && r.t%22>14 && r.t%22<19.5;
+                if(r.WarningActive)Reserve(WarningBannerY(),340,sand?64:32);
+                else if(bannerT>0||r.t<3.6||sand)Reserve(58,480,32);
+            }
+            if(cBigT>0)Reserve(FlightCalloutY-27,290,54);
+            if(game.autoMode&&!sim.MouseHeld&&!sim.SignatureActive)Reserve(RefH*.5f-22,176,60);
+            if(r.WeatherResultVisible)Reserve(RefH*.625f-32,354,57);
+        }
+
+        // Keep a label on the same side of its neighbours when an older number fades.
+        float PlaceFlightText(SweepGame.Pop item,float x,float anchor,float width,float halfHeight)
+        {
+            float top=53+halfHeight, bottom=RefH-55-halfHeight;
+            float best=Mathf.Clamp(anchor+item.labelOffset,top,bottom);
+            float above=best,below=best;
+            for(int sweep=0;sweep<popOccupied.Count;sweep++)
+            {
+                float previousAbove=above, previousBelow=below;
+                foreach(var r in popOccupied)
+                {
+                    if(x+width*.5f<=r.xMin||x-width*.5f>=r.xMax)continue;
+                    if(above>r.yMin-halfHeight && above<r.yMax+halfHeight)above=r.yMin-halfHeight;
+                    if(below>r.yMin-halfHeight && below<r.yMax+halfHeight)below=r.yMax+halfHeight;
+                }
+                if(previousAbove==above&&previousBelow==below)break;
+            }
+            bool up=above>=top && (best-above<=below-best||below>bottom);
+            float y=Mathf.Clamp(up?above:below,top,bottom);
+            if(y!=best)item.labelOffset=y-anchor;
+            popOccupied.Add(new Rect(x-width*.5f,y-halfHeight,width,2*halfHeight));
+            return y;
+        }
+
+        // Match the critical hit's dark silhouette and lit lower edge for all world labels.
+        readonly GUIContent reliefMeasure = new GUIContent();
+        float ReliefText(string message,float cx,float cy,int size,Color face,Color rim,Color shadow,float angle,SweepGame.Pop item=null)
+        {
+            int oldSize=pop.fontSize;
+            var oldInk=pop.normal.textColor;
+            pop.fontSize=size;
+            reliefMeasure.text=message;
+            float width=Mathf.Ceil(pop.CalcSize(reliefMeasure).x)+8, height=size+14;
+            if(item!=null)
+            {
+                var view=game.ViewRect;
+                float dx=width*.5f+6,dy=(size+5)*.5f+Mathf.Abs(angle)*width*.009f;
+                cx=Mathf.Clamp(cx,view.xMin/scale+dx,view.xMax/scale-dx);
+                cy=PlaceFlightText(item,cx,cy,width,dy);
+            }
+            var box=new Rect(Mathf.Round(cx-width*.5f),Mathf.Round(cy-height*.5f),width,height);
+            var matrix=GUI.matrix;
+            if(angle!=0)GUIUtility.RotateAroundPivot(angle,box.center);
+            void Layer(float x,float y,Color ink)
+            {
+                pop.normal.textColor=ink;
+                Lbl(new Rect(box.x+x,box.y+y,width,height),message,pop);
+            }
+            Layer(-1,-1,shadow);
+            Layer(1,-1,shadow);
+            Layer(-1,2,shadow);
+            Layer(1,3,shadow);
+            Layer(0,1.5f,rim);
+            Layer(0,0,face);
+            if(angle!=0)GUI.matrix=matrix;
+            pop.fontSize=oldSize;
+            pop.normal.textColor=oldInk;
+            return width;
+        }
+
         void Pops()
         {
             if (Event.current.type != EventType.Repaint) return;
+            if(game.pops.Count==0)return;
+            ReserveFlightText();
+            string critical=Loc.T("치명타!");
+            var saved=GUI.color;
             foreach (var p in game.pops)
             {
-                Vector3 sp = game.WorldToScreen(game.PxToWorld(p.px.x, p.px.y));
-                var c = p.c; c.a = 1 - p.age * p.age;
-                pop.normal.textColor = c; pop.fontSize = Mathf.RoundToInt(p.size);
-                float height = Mathf.Max(24, pop.fontSize + 10);
-                var viewport=game.ViewRect;
-                if(!viewport.Contains(new Vector2(sp.x,sp.y)))continue;
-                float w=Mathf.Max(240,Mathf.Ceil(pop.CalcSize(new GUIContent(p.text)).x)+8);
-                float left=viewport.xMin/scale+5,right=viewport.xMax/scale-5;
-                float x=Mathf.Clamp(sp.x/scale-w*.5f,left,right-w);
-                float y=(Screen.height-sp.y)/scale-oy-height*.5f;
-                if(p.baseText==Loc.T("치명타!") || p.baseText=="×5")
-                {
-                    bool heavy=p.baseText=="×5";
-                    var matrix=GUI.matrix;
-                    pop.fontSize=(heavy?22:17)+Mathf.RoundToInt((reduceMotion?0:5)*Mathf.Clamp01(1-p.age*5));
-                    var box=new Rect(x,Mathf.Max(53,y-5),w,height+10);
-                    GUIUtility.RotateAroundPivot(-6,box.center);
-                    pop.normal.textColor=new Color(.14f,.035f,.055f,c.a);
-                    Lbl(new Rect(box.x+1,box.y+3,w,box.height),p.text,pop);
-                    pop.normal.textColor=new Color(1,.36f,.09f,c.a);
-                    Lbl(new Rect(box.x,box.y+1.5f,w,box.height),p.text,pop);
-                    pop.normal.textColor=new Color(1,heavy?.85f:.94f,.55f,c.a);
-                    Lbl(box,p.text,pop);
-                    GUI.matrix=matrix;
-                }
-                else Lbl(new Rect(x,y,w,height),p.text,pop);
+                var sp=game.WorldToScreen(game.PxToWorld(p.px.x,p.px.y));
+                if(!game.ViewRect.Contains(new Vector2(sp.x,sp.y)))continue;
+                bool heavy=p.baseText=="×5", crit=heavy||p.baseText==critical;
+                float kick=reduceMotion?0:Mathf.Clamp01(1-p.age*5);
+                int size=crit?(heavy?22:17):Mathf.RoundToInt(p.size);
+                size+=Mathf.RoundToInt((crit?5:3)*kick);
+                Color face=crit?new Color(1,heavy?.85f:.94f,.55f):Color.Lerp(p.c,Color.white,.48f);
+                Color rim=crit?new Color(1,.36f,.09f):Color.Lerp(p.c,Color.black,.28f);
+                Color shadow=crit?new Color(.14f,.035f,.055f):new Color(.025f,.032f,.075f);
+                GUI.color=new Color(1,1,1,Mathf.Clamp01(1-p.age*p.age));
+                ReliefText(p.text,sp.x/scale,(Screen.height-sp.y)/scale-oy,size,face,rim,shadow,
+                    reduceMotion?0:crit?-6:-3,p);
             }
+            GUI.color=saved;
         }
 
         // ───────────────────────────────── 출동 중 위 띠
@@ -333,7 +457,7 @@ namespace SalvageRun.Orbit
             CreditScreen=new Vector2(130*scale,Screen.height-(30+oy)*scale);
             if (sim.GateJunk == null && !game.LateGateDie)
             {
-                string stage = r.launchGate != null && r.launchGate.dead ? UiText("보스 격파","BOSS DOWN") : r.clean ? GateCount() + " " + Mathf.Min(100, Mathf.FloorToInt(100f * r.cleanKills / Mathf.Max(1, r.cleanGoal))) + "%"
+                string stage = r.launchGate != null && r.launchGate.dead ? UiText("보스 격파","BOSS DOWN") : r.clean ? (r.fuel>0 ? UiText("연료 소진 후 귀환","Fly until empty") : UiText("귀환 준비","Returning"))
                     : GateCount();
                 float cx=Mathf.Round(Mathf.Min(vw*.5f,(sim.AutoUnlocked?FlightAutoRect.x:vw-291)-110));
                 var nav=new Rect(cx-105,4,210,45);
@@ -351,8 +475,9 @@ namespace SalvageRun.Orbit
             float fraction = Mathf.Clamp01((float)(r.fuel / System.Math.Max(.01, r.max)));
             bool low = fraction <= .2f;
             var damage = sim.Boss;
-            double lossAmount = damage.lastFuelDamage;
-            float damageAge = (float)(r.t - damage.fuelDamageAt);
+            bool weather = r.WeatherHit;
+            double lossAmount = weather ? -r.weatherFuel : damage.lastFuelDamage;
+            float damageAge = (float)(r.t - (weather ? r.weatherEnd : damage.fuelDamageAt));
             bool showDamage = lossAmount > 0 && damageAge >= 0 && damageAge < 1.1f;
             bool alarm=low || showDamage && damageAge<.24f;
             Color fuelTint=alarm?new Color(1,.34f,.28f):new Color(.42f,.84f,1);
@@ -386,7 +511,8 @@ namespace SalvageRun.Orbit
                 // Hold the lost segment briefly, then drain it into the current fuel level.
                 float trail = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.18f, .8f, damageAge));
                 GUI.color = new Color(1f, .34f, .27f, .9f);
-                GUI.DrawTexture(new Rect(fuelX + fuelW * fraction, 32, fuelW * Mathf.Min(lost * trail, 1 - fraction), 10), white);
+                float trailWidth = Mathf.Min(fuelW * (1 - fraction), Mathf.Max(3, fuelW * lost) * trail);
+                if(trailWidth>0)GUI.DrawTexture(new Rect(fuelX + fuelW * fraction, 32, trailWidth, 10), white);
                 Frame(new Rect(fuelX - 1, 31, fuelW + 2, 12), new Color(1f, .55f, .43f, Mathf.Clamp01(1 - damageAge / .45f)), 1);
                 GUI.color = new Color(1, 1, 1, Mathf.Clamp01((1.1f - damageAge) / .25f));
                 string cause=UiText("피격","Hit");
@@ -398,16 +524,16 @@ namespace SalvageRun.Orbit
                     case BossPatternKind.SolarBurst: cause=UiText("폭발","Flare");break;
                     case BossPatternKind.RiftTear: cause=UiText("균열","Rift");break;
                 }
-                string loss = cause+" −"+(lost * 100).ToString("0.#") + "%";
+                string loss = weather ? WeatherSeconds(r.weatherFuel) : cause+" −"+(lost * 100).ToString("0.#") + "%";
                 ReportText(new Rect(fuelX+40,10,76,18),loss,12,"ff9b8f",center);
                 GUI.color = Color.white;
             }
             if (!sim.GateUp && launchT <= 0)
             {
-                if (bannerT>0 && banner!=null && !r.WarningActive && r.t-r.weatherEnd>=1.35 &&
+                if (bannerT>0 && banner!=null && !r.WarningActive && !r.WeatherResultVisible &&
                     !(SweepSim.Orbits[sim.S.orbit].storm && r.t%22>14 && r.t%22<19.5))
                     FlightLine(banner,bannerKind==-1 ? SweepGame.Amber2 : new Color(1,.77f,.63f),61);
-                else if (r.t < 3.6) FlightLine(RunGoal(),new Color(.77f,.85f,.9f),61);
+                else if (r.t < 3.6 && !r.WarningActive && !r.WeatherResultVisible) FlightLine(RunGoal(),new Color(.77f,.85f,.9f),61);
             }
         }
 

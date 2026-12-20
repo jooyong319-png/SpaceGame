@@ -170,6 +170,8 @@ namespace SalvageRun.Orbit
         }
         void OnDestroy()
         {
+            foreach(var glyph in skillGlyphs.Values)if(glyph)Destroy(glyph);
+            skillGlyphs.Clear();
             if (deckOptics) Destroy(deckOptics);
             if (autoLetters) Destroy(autoLetters);
             foreach (var texture in previewCache.Values) if (texture != null) Resources.UnloadAsset(texture);
@@ -198,6 +200,14 @@ namespace SalvageRun.Orbit
         };
         void PlanetNodeIcon(Vector2 p, string id, float iconScale = 1, float maxRadius = 0)
         {
+            var glyph=GlyphForSkill(id);
+            if(glyph)
+            {
+                float side=22*iconScale;
+                if(maxRadius>0)side=Mathf.Min(side,2*maxRadius);
+                GUI.DrawTexture(new Rect(p.x-side*.5f,p.y-side*.5f,side,side),glyph);
+                return;
+            }
             if (id == "b_binary" || id == "b_white")
             {
                 float unit = Mathf.Min(iconScale, maxRadius > 0 ? maxRadius/11f : iconScale);

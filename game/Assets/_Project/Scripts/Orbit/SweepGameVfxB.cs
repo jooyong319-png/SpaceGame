@@ -82,7 +82,7 @@ namespace SalvageRun.Orbit
             return s != null;
         }
 
-        // ── ✨ 11-27 V2 각성 6종 — 켜짐(포탑 위로) · 작살 폭우 · 뇌운 핵 · 포화 발사 · 절대영도 · 파쇄 성운 (시트는 json 칸 좌표대로 · 열 수 상관없음)
+        // ── ✨ 11-27 V2 각성 6종 — 켜짐(포탑 위로) · 작살 폭우 · 뇌운 핵 · 포화 발사 · 빙창 낙하 · 파쇄 성운 (시트는 json 칸 좌표대로 · 열 수 상관없음)
         static VfxSheet VAwkOn => Sheet("vfx_awk_on", 14);
         static VfxSheet VAwkTesla => Sheet("vfx_awk_tesla", 14);
         static VfxSheet VAwkMissile => Sheet("vfx_awk_missile", 14);
@@ -109,7 +109,7 @@ namespace SalvageRun.Orbit
                     if (!HasTeslaSurface()) ElectricAreaFx(at, (float)e.v / PxPerUnit, emphasis);
                     break;
                 case SweepSim.MissileShip: MissileAwakeMuzzle(tip,ang); break;   // 포구
-                case 105: FrostAwakeFx(at, (float)e.v / PxPerUnit, emphasis); break;
+                case 105: break; // DrawIcefall reads the same targets and landing times as combat.
                 case 106:
                     // Four shells carry the awakening flash to their actual split points.
                     if (!UseClusterSurface(true)) ClusterPixelFx(at, (float)e.v / PxPerUnit);

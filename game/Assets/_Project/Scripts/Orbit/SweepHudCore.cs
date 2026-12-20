@@ -97,7 +97,15 @@ namespace SalvageRun.Orbit
             float zoom = circuitZoom;
             var pan = circuitPan;
             var safe = planetArea;
-            if (PlanetChatReserved) safe.xMin = circuitBottomClip.x;
+            // A collapsed chat only uses the bottom strip. Keep the star over
+            // the chip unless the taller chat leaves more room on its right.
+            if (circuitChatVisible)
+            {
+                float above = (circuitChatGuard.yMin - safe.y - 20) / coreExtent.height;
+                float beside = (safe.xMax - circuitBottomClip.x - 24) / coreExtent.width;
+                if (above >= beside) safe.yMax = circuitChatGuard.yMin;
+                else safe.xMin = circuitBottomClip.x;
+            }
             float fit = Mathf.Min(zoom, (safe.width - 24) / coreExtent.width, (safe.height - 20) / coreExtent.height);
             var focus = new Vector2(
                 Mathf.Clamp(circuitOrigin.x, safe.x + 12 - coreExtent.xMin * fit, safe.xMax - 12 - coreExtent.xMax * fit),
@@ -123,7 +131,7 @@ namespace SalvageRun.Orbit
                 GUI.EndGroup();
                 circuitZoom = zoom; circuitPan = pan;
             }
-            Lbl(new Rect(planetArea.x + 6, 58, 460, 25), UiText("전체 회로 미리보기", "Circuit preview"), label);
+            Lbl(new Rect(planetArea.x + 24, 61, 460, 22), UiText("전체 회로 미리보기", "Circuit preview"), routeTiny);
             Lbl(skip, UiText("클릭해서 넘기기", "Click to skip"), center);
         }
 
@@ -175,6 +183,7 @@ namespace SalvageRun.Orbit
                 ink.a = a;
                 var fill = Color.Lerp(BpBox, ink, (.18f + pulse * .56f) * (1 - settle)); fill.a = a;
                 CastBox(box, fill); Frame(box, ink, 1);
+                if (circuit.Accents.Contains(key)) DrawCircuitAccent(box, ink);
                 var glyph = Color.Lerp(new Color(1, .96f, .88f), locked ? new Color(.16f,.22f,.30f) : new Color(.50f,.57f,.66f), settle);
                 glyph.a = a; GUI.color = glyph;
                 PlanetNodeIcon(p, SweepSim.Nodes[n.stat].id, .76f * circuitZoom, size * .42f);

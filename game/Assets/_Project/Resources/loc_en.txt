@@ -1714,7 +1714,7 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 관문에 서리 피해 +30% (단계마다)	Frost damage on gates +30% per level
 빙쇄 전파	Shatter Spread
 언 잔해가 깨지면 더 넓게 · 세게 · 둘레도 얼림	Frozen debris shatters wider and harder, freezing neighbors
-✨ 각성 · 절대영도	✨ Awaken · Absolute Zero
+✨ 각성 · 빙창 낙하	✨ Awaken · Icefall
 각성 게이지가 차면 아주 넓은 서리 폭발	Full gauge: huge frost blast
 파편 관통	Piercing Shards
 파편 폭발 범위 +5 (단계마다) · 뒤쪽까지	Shard blast radius +5 per level
@@ -1727,7 +1727,8 @@ Space = 출동 · 창밖 = 지금 내 궤도 · 맵 크기 	Space = launch · wi
 작살 폭우	Harpoon Storm
 뇌운 핵	Storm Core
 포화 발사	Saturation
-절대영도	Absolute Zero
+빙창 낙하	Icefall
+가까운 적을 얼린 뒤 얼음창을 떨어뜨립니다.	Freeze nearby targets, then drop ice spears on them.
 파쇄 성운	Shatter Nebula
 각성 준비!	Awaken ready!
 각성 · 	Awaken · 

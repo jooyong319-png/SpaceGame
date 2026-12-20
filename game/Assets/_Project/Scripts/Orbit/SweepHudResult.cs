@@ -82,6 +82,9 @@ namespace SalvageRun.Orbit
             int beat = Mathf.FloorToInt(tally * 6);
             if (e.type == EventType.Repaint && beat != resultBeat)
             {
+                if (resultBeat < 3 && beat >= 3 && !settingsOpen && (r.FloorMilestone || r.newFloorRecord))
+                    OrbitSfx.PlayPitch(r.FloorMilestone ? "unit" : "boss_chime",r.FloorMilestone ? .76f : .36f,
+                        r.FloorMilestone && r.clearedFloor == 100 ? 1.25f : 1);
                 resultBeat = beat;
                 if (r.payout > 0 && beat > 0 && !settingsOpen)
                     OrbitSfx.PlayPitch("coin", beat == 6 ? .58f : .25f, .84f + .07f * beat);
@@ -94,16 +97,41 @@ namespace SalvageRun.Orbit
             Recess(titlePanel,DeckDisplay);
             var planet=PlanetArt.Icon(sim.M.endless ? sim.DisplayOrbit : r.launchOrbit);
             if(planet)GUI.DrawTextureWithTexCoords(new Rect(x+15,59,40,40),planet.texture,SprUV(planet));
-            var serial=new Rect(x+349,62,142,36);
-            KeyPlate(serial,Steel);
-            Vent(serial.x+10,serial.y+13,6);
-            ReportText(new Rect(serial.x+46,serial.y+3,85,30),"SR - "+sim.M.clone.ToString("00"),14,"b6cbd7",center);
+            if (r.FloorMilestone || r.newFloorRecord)
+            {
+                bool milestone = r.FloorMilestone;
+                Color accent = milestone ? (r.clearedFloor==100 ? new Color(1,.78f,.32f) :
+                    new Color(.70f,.76f,1)) : ReportMint;
+                var seal = new Rect(x+343,58,170,43);
+                KeyPlate(seal,Steel);
+                float pct = Mathf.Clamp01((t-.1f)*2.4f);
+                float span = Mathf.Round((seal.width-8)*(1-Mathf.Pow(1-pct,3)));
+                CastBox(new Rect(seal.center.x-span*.5f,seal.yMax-4,span,2),accent);
+                for (int i=0;i<(milestone ? 3 : 1);i++)
+                    if(pct > i*.24f) {
+                        float d=6+i*5;
+                        CastBox(new Rect(seal.x+d,seal.center.y-6,3,12),accent);
+                        CastBox(new Rect(seal.xMax-d-3,seal.center.y-6,3,12),accent);
+                    }
+                string badge = milestone ? UiText("관문 돌파","MILESTONE") : UiText("최고 기록","NEW BEST");
+                ReportText(new Rect(seal.x,seal.y+4,seal.width,32),badge,16,ColorUtility.ToHtmlStringRGB(accent),center);
+            }
+            else
+            {
+                var serial=new Rect(x+349,62,142,36);
+                KeyPlate(serial,Steel);
+                Vent(serial.x+10,serial.y+13,6);
+                ReportText(new Rect(serial.x+46,serial.y+3,85,30),"SR - "+sim.M.clone.ToString("00"),14,"b6cbd7",center);
+            }
             DeckIcon(deckMoney,x+590,79,2,TrinketGold);
             // Header and deposit
             CastBox(new Rect(x+6,54,3,50), cleared ? ReportMint : SweepGame.Amber);
             ReportText(new Rect(x+66,50,278,22), SweepSim.Orbits[r.launchOrbit].name + "  /  " +
                 UiText("작업 보고서  #","WORK REPORT  #") + s.runs.ToString("00"), 14, "98b6cb");
-            ReportText(new Rect(x+65,70,277,41), cleared ? UiText("관문 격파!", "Gate cleared!") : UiText("출동 완료", "Run complete"), 27);
+            string title = r.FloorMilestone ? UiText($"{r.clearedFloor}층 돌파!", $"Floor {r.clearedFloor} clear!") :
+                r.newFloorRecord ? UiText($"{sim.M.depth}층 도달", $"Floor {sim.M.depth} reached") :
+                cleared ? UiText("관문 격파!", "Gate cleared!") : UiText("출동 완료", "Run complete");
+            ReportText(new Rect(x+65,70,277,41),title,Loc.En ? 23 : 27);
             ReportText(new Rect(x+610,51,210,22), UiText("보유 자금","Balance"), 14, "9db6c9", cost);
             ReportText(new Rect(x+610,73,210,36), KNum.Fmt(tally >= 1 ? s.cash : r.launchCash + r.payout * tally), 23, "ffdc8f", cost);
 

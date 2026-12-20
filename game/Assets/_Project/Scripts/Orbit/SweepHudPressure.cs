@@ -10,6 +10,43 @@ namespace SalvageRun.Orbit
         int lastBeat;
         double lastThreatTime;
 
+        // Keep the two exposed lunar vents visible above the burning exhaust.
+        void MoonVentGuides()
+        {
+            var b = sim.Boss;
+            if (b.phase != 2 || settingsOpen || launchT > 0 || sim.R.over ||
+                Event.current.type != EventType.Repaint) return;
+            if (b.kind != BossPatternKind.MoonVault || !sim.MoonExposed) return;
+            Color tint = new Color(1,.79f,.26f);
+            Color dark = new Color(.015f,.045f,.07f,.98f);
+            float pulse = reduceMotion ? 0 : Mathf.Round(2 * Mathf.Cos((float)b.t * 5));
+            foreach (var q in b.targets)
+            {
+                if (q.done || q.absorbed) continue;
+                Vector2 p = SimGui(new Vector2((float)q.x,(float)q.y));
+                float radius = 24 + pulse;
+                float cy = Mathf.Round(p.y);
+                for (int side=-1;side<=1;side+=2)
+                {
+                    float x = Mathf.Round(p.x + side * radius);
+                    CastBox(new Rect(x-2,cy-9,5,18),dark);
+                    CastBox(new Rect(x-1,cy-8,3,16),tint);
+                    for (int j=-1;j<=1;j+=2)
+                    {
+                        float y=cy+j*8, left=x-(side>0?6:1);
+                        CastBox(new Rect(left-1,y-2,10,5),dark);
+                        CastBox(new Rect(left,y-1,8,3),tint);
+                    }
+                }
+                if (b.step == 0 && (reduceMotion || b.t < 2.2))
+                {
+                    var tag = new Rect(Mathf.Round(p.x)-27,cy+36,54,20);
+                    CastBox(tag,dark);
+                    ReportText(tag,UiText("사격","FIRE"),13,"ffdf85",center);
+                }
+            }
+        }
+
         // The cockpit and live chat are IMGUI layers above the world camera.
         // Paint the final aiming marks here so a boss can never occlude them.
         void BossSight()
@@ -97,14 +134,19 @@ namespace SalvageRun.Orbit
         bool BossPressure()
         {
             var b = sim.Boss;
-            if (b.phase==0) return false;
+            if (b.phase==0)
+            {
+                if (b.shield <= 0 || b.kind != BossPatternKind.MoonVault) return false;
+                FlightLine(UiText("회색 보호막부터 파괴","Destroy the grey shield first"),GuardSilver,60);
+                return true;
+            }
             const float top = 60;
             if (b.phase==3)
             {
                 if(sim.BossStunned)
                     FlightLine(UiText("저지 성공 · 보스 피해 ×","Exposed · damage ×")+sim.StaggerPower.ToString("0.##")+"   "+(Math.Ceiling((SweepSim.StunSeconds-b.t)*10)/10).ToString("0.0")+UiText("초","s"),new Color(.48f,1,.81f),top);
                 else if(!b.success && b.kind==BossPatternKind.MoonVault && b.t<1.2)
-                    FlightLine(UiText("충전 완료 · 보스 보호막 생성","Charged · boss shielded"),new Color(.82f,.86f,.90f),top);
+                    FlightLine(UiText("저지 실패  ·  회색 보호막부터 파괴","Destroy the grey shield first"),new Color(.82f,.86f,.90f),top);
                 else if (b.success && b.t<.75)
                     FlightLine(UiText("공격 차단","Attack stopped"),new Color(.48f,1,.81f),top);
                 return true;
@@ -169,7 +211,7 @@ namespace SalvageRun.Orbit
             if(b.kind==BossPatternKind.MoonVault) {
                 penalty=UiText("보스 보호막","Shield");
                 if(!entering)action=sim.MoonLocking ? UiText("보호막 전개 중","Shield deploying") :
-                    (sim.MoonExposed ? UiText("불붙은 분사구 사격  ","Shoot lit vents  ") : UiText("개방 대기  ","Wait for vents  "))+b.step+"/2";
+                    (sim.MoonExposed ? UiText("양쪽 분사구 사격  ","Shoot both vents  ") : UiText("개방 대기  ","Wait for vents  "))+b.step+"/2";
             }
             if(!entering) {
                 switch(b.kind) {

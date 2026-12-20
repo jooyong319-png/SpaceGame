@@ -21,7 +21,7 @@ namespace SalvageRun.Orbit {
             float camY = cockpit ? -0.3f * OrthoBase : expandedMap && fitted > (float)sim.ViewHalf ? -0.12f * OrthoBase : -0.1f * OrthoBase;   // 임시값: 커진 타원만 화면 높이 56%로
             camBase = Mathf.Lerp(camBase, camY, 1 - Mathf.Exp(-dt * 5f));
             float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / 600f : 0f;   // 옆 방으로 밀리면 창밖도 같이
-            cam.transform.position = new Vector3(camX, camBase, -10) + (Vector3)(Random.insideUnitCircle * shake * ShakeMul);
+            cam.transform.position = new Vector3(camX, camBase, -10) + (Vector3)(Random.insideUnitCircle * shake * (hud != null && hud.reduceMotion ? 0 : ShakeMul));
             ApplyBossFraming(dt);
             float offsetY=Mathf.Sin((detailedSky+1)*2.39f);
             float halfHeight=cam.orthographicSize;

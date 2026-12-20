@@ -91,14 +91,27 @@ namespace SalvageRun.Orbit.Sim
     public class Drone { public double lastShot = -1; public Junk branchTarget; public double a, cd, x, y, gateAttackUntil; public bool merged; }
     public class NovaStar { public double x, y, t, eatR, radius; public int eaten, lane; public double vx, vy, combTime; }
     public class P5Line { public double x, y, x2, y2, until, next; public int damage, source; public bool grid; public readonly HashSet<Junk> hit = new HashSet<Junk>(); }   // 임시값
-    public class Missile { public double x, y, vx, vy, life, mul = 1, aimX, aimY; public Junk tg; public bool smite, manualLock; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
+    public class Missile { public double x, y, vx, vy, life, mul = 1, aimX, aimY; public Junk tg; public bool smite, manualLock, awakened; }   // 🚀 미사일선 (09-27) · mul = 각성 한 방 배수
     // Visual state captured at launch. Normal and awakened orbs can coexist.
     public enum TeslaCast : byte { None, Upgraded, Awakened }
     public class Orb { public double launchX, launchY; public TeslaCast tesla; public double x, y, tx, ty, vx, vy, t, zap, mul = 1; public bool there; public int gridCell = int.MinValue; }   // 보조 전격 구체
     public class Pod { public int kind; public double t, x, y, a, rr; public bool up, got; }     // 지구 보급 — kind 0 연료 · 1 폭탄
 
+    // The same strike record drives both the simulation and the on-screen spear.
+    public sealed class FrostLance
+    {
+        public Junk target;
+        public int damage, slot;
+        public double started, arrival, x, y;
+        public bool landed;
+    }
+
     public class SweepRun
     {
+        // Settlement-only presentation. Never restored on retry or save load.
+        public int clearedFloor;
+        public bool newFloorRecord;
+        public bool FloorMilestone => clearedFloor == 50 || clearedFloor == 100;
         public readonly double[] chan = new double[9], chanNext = new double[9], chanX = new double[9], chanY = new double[9];   // 이어서 쏘는 확률 효과 · 그 무기의 목표
         public readonly double[] dmgBy = new double[SweepSim.DmgCatN];     // 📊 이번 판 피해 — 곳별 (결과 화면 원그래프 · 09-27)
         public double volley, volleyT, volleyNext; public int consDmg, consVal;   // 🧃 이번 판 소모품                          // 🚀 전탄 발사 게이지 · 퍼붓는 중
@@ -118,7 +131,7 @@ namespace SalvageRun.Orbit.Sim
         public double earnClaw, earnDrone, earnBlast, bonus, interest;
         public string contractText; public int contractProg, contractTarget;     // 지난 판 의뢰 — 결산에 성공/실패를 보여 준다
         public int cVault, cFuel, cChip, cSat, cTank, cBig, cTag;
-        public int cleanKills, cleanGoal = 1; public double dmgDone, gateDmgDone, lastShot = -9; // 시험용 관문 피해 누적
+        public double dmgDone, gateDmgDone, lastShot = -9; // 시험용 관문 피해 누적
         public int tapCombo; public double lastPress = -9, spin; public bool brinkSaid;
         public double chainBank, chainX = 480, chainY = 300;                     // 💰 연쇄 보너스 — 연쇄 동안 모았다가 끝날 때 한꺼번에 (09-27)                   // ★ 연타 장인 (09-27) — 0.3초 안에 다시 누른 수
         // Hits can append debris, but removals happen only after combat in Tick.
@@ -151,6 +164,7 @@ namespace SalvageRun.Orbit.Sim
         public readonly List<Junk> junk = new List<Junk>();
         public readonly List<Junk> packed = new List<Junk>();
         public readonly List<Blast> pend = new List<Blast>();
+        public readonly List<FrostLance> frostLances = new List<FrostLance>(6);
         public readonly List<Drone> drones = new List<Drone>();
         public readonly SweepSim.GravityEvolution gravity = new SweepSim.GravityEvolution();
         public readonly SweepSim.NovaEvolution stellar = new SweepSim.NovaEvolution();
@@ -173,6 +187,8 @@ namespace SalvageRun.Orbit.Sim
         public int weatherCount;
         public bool eitherTarget, weatherStopped;
         public bool WarningActive => unstable!=null && !over;
+        public bool WeatherResultVisible => !over && !WarningActive && weatherEnd>=0 && t>=weatherEnd && t-weatherEnd<1.55;
+        public bool WeatherHit => WeatherResultVisible && !weatherStopped && weatherFuel<0;
         public Junk ThreatTarget => unstable!=null && !unstable.dead ? unstable : linkedThreat;
         public double autoSeconds, lostToHazards, lostToBoss;
         public double launchCash, payout, firstGrant, refitGrant, armorSalvage;

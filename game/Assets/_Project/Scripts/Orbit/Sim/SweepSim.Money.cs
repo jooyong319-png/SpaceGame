@@ -62,6 +62,8 @@ namespace SalvageRun.Orbit.Sim
                 S.gateFrac = 1;
                 S.gateMax = S.gateLines = 0;
             }
+            run.clearedFloor = M.depth;
+            run.newFloorRecord = M.depth >= M.bestDepth;
             M.depth++;
             M.bestDepth = Math.Max(M.bestDepth, M.depth);
             if (!EndlessBossFloor) return;

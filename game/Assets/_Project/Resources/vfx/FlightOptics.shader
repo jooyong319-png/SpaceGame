@@ -131,6 +131,18 @@ Shader "SalvageRun/FlightOptics"
 
             half4 Temper(float2 uv,half4 tex)
             {
+                // Follow the painted capacitors and barrel instead of drawing bars over the armor.
+                if (_Fx.z > .5)
+                {
+                    float energy = smoothstep(.15,.48,min(tex.g,tex.b)-tex.r);
+                    float pulse = 1-smoothstep(.04,.15,abs(uv.y-(1-_Fx.y)*1.18));
+                    float channel = (1-step(.065,abs(uv.x-.5)))*smoothstep(.38,.56,uv.y);
+                    float rim = smoothstep(.82,.97,uv.y)*(1-step(.18,abs(uv.x-.5)));
+                    float intensity = energy*(.24+.6*pulse+.38*_Fx.y)
+                                    + channel*(.18+.46*pulse) + rim*.68*_Fx.y;
+                    float3 c = lerp(_Ink.rgb,float3(.89,1,1),max(_Fx.y,pulse)*.88);
+                    return half4(c,tex.a*saturate(intensity*_Fx.x));
+                }
                 float lum=dot(tex.rgb,float3(.28,.58,.14));
                 float h=_Fx.x;
                 float along=uv.y;

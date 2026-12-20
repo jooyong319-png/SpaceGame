@@ -48,7 +48,7 @@ namespace SalvageRun.Orbit.Sim
             { "b_n", new double[] { 35_000 } },
             { "b_pr", new double[] { 96_000, 90_000_000 } },
             { "b_br", new double[] { 2_350_000, 455_000_000 } },
-            { "b_after", new double[] { 7_000_000_000 } },
+            { "b_after", new double[] { 4_400_000_000 } },
             { "bh_pull", new double[] { 1_430_000_000 } },
             { "bh_ready", new double[] { 3_600_000_000 } },
 
@@ -56,13 +56,15 @@ namespace SalvageRun.Orbit.Sim
             { "n_seed", new double[] { 460_000 } },
             { "n_rate", new double[] { 5_300_000, 210_000_000 } },
             { "n_feed", new double[] { 32_000_000 } },
-            { "n_blast", new double[] { 940_000_000, 3_250_000_000, 6_600_000_000 } },
-            { "n_twin", new double[] { 15_000_000_000 } },
-            { "b_binary", new double[] { 12_000_000_000 } },
-            { "b_white", new double[] { 12_000_000_000 } },
-            { "n_hyper", new double[] { 18_000_000_000 } },
-            { "n_sun", new double[] { 18_000_000_000 } },
-            { "nova_early", new double[] { 11_050_000_000 } },
+            { "n_blast", new double[] { 940_000_000, 3_250_000_000, 5_500_000_000 } },
+            { "nova_early", new double[] { 7_000_000_000 } },
+            { "n_twin", new double[] { 8_000_000_000 } },
+
+            // One mutually exclusive awakening per route. Both alternatives cost the same.
+            { "b_binary", new double[] { 5_000_000_000 } },
+            { "b_white", new double[] { 5_000_000_000 } },
+            { "n_hyper", new double[] { 9_600_000_000 } },
+            { "n_sun", new double[] { 9_600_000_000 } },
 
             // Laser
             { "w_laser", new double[] { 1_800 } },

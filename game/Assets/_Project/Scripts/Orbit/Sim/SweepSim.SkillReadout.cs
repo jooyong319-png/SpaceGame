@@ -26,6 +26,14 @@ namespace SalvageRun.Orbit.Sim
             if(id=="prep_runs")return ReadoutText("준비 출동 ","Preparation runs: ")+(GateWaitN+l)+ReadoutText("회"," runs");
             if(id=="boss_runs")return ReadoutText("보스 도전 ","Boss attempts: ")+(GateRunsN+l)+ReadoutText("회"," attempts");
             if(id=="v_volley")return l==0?ReadoutText("전탄 없음 · 보조 무기 2개 필요","No salvo; needs 2 support weapons"):ReadoutText("지속 ","Duration ")+Seconds(VolleyDur[l])+ReadoutText(" · 기본 충전 20%"," · starts 20% charged");
+            if (id == "laser_cycle" || id == "cluster_cycle" || id == "rail_cycle")
+            {
+                int gun = id == "laser_cycle" ? 1 : id == "cluster_cycle" ? 6 : 7;
+                double chance = ProcK * ProcBase[gun] * UpgradeProcScale(Lv(ProcUp[gun])) * CycleMultiplier(l);
+                return ReadoutText("발동 확률 ", "Proc chance ") + Percent(100 * chance);
+            }
+            if (id == "laser_pair") return l == 0 ? ReadoutText("레이저 1줄기", "One beam") :
+                ReadoutText("두 번째 레이저 피해 55%", "Second beam at 55% power");
             if(ExpandedSkills.TryGetValue(id,out var expanded) && id!="c_crit")
                 return l==0?ReadoutText("미구매", "Not purchased"):id=="salvo_charge"?ReadoutText("전탄 충전량 +", "Salvo gain +")+(25*l)+"%":ReadoutText("효과 적용", "Effect active");
             switch (id)
@@ -41,7 +49,7 @@ namespace SalvageRun.Orbit.Sim
                 case "w_mine_a": return l == 0 ? ReadoutText("기뢰 폭발만", "Mine explosions only") : ReadoutText("기뢰 2개씩 설치 · 전선 공격", "Paired mines with damaging wires");
                 case "w_orb_a": return l == 0 ? ReadoutText("추가 폭발 없음", "No extra blasts") : ReadoutText("0.5초마다 확장 폭발 3회", "3 expanding blasts, 0.5 s apart");
                 case "w_chain_a": return l == 0 ? ReadoutText("전격 각성 없음", "No Tesla awakening") : ReadoutText("전격 구체 3개 · 재사용 ", "3 orbs · cooldown ") + Seconds(StormInterval);
-                case "w_frz_a": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 강화 냉동", "Charged gauge: empowered frost") + "\n" + ReadoutText("범위 ×2.5", "Radius ×2.5");
+                case "w_frz_a": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("최대 6개 동결", "Freeze up to 6 targets") + "\n" + ReadoutText("대상마다 얼음창 1발", "1 spear per target");
                 case "w_clus_a": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 분열탄 4발", "Charged gauge: 4 cluster shells");
                 case "fm_x": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 강화 사격 3회", "Charged gauge: 3 empowered volleys");
                 case "fh_x": return l == 0 ? ReadoutText("각성 없음", "No awakening") : ReadoutText("게이지 충전 시 6곳 공격", "Charged gauge: strike 6 targets");

@@ -207,7 +207,7 @@ namespace SalvageRun.Orbit
             }
             if(locked){
                 ReportText(Row(120,23),clean?UiText("마지막 청소","Final cleanup"):sim.GateName,13,"ffbd88",center);
-                ReportText(Row(146,22),clean?UiText("잔해를 모두 제거하세요","Clear all debris"):UiText("보스 도전 중 항로 고정","Route locked during battle"),11,"b1d5e5",center);
+                ReportText(Row(146,22),clean?UiText("청소 후 지구로 귀환","Return to Earth after cleanup"):UiText("보스 도전 중 항로 고정","Route locked during battle"),11,"b1d5e5",center);
                 return;
             }
             int trait=SweepSim.TraitOf(show);

@@ -6,6 +6,18 @@ using NUnit.Framework;
 using UnityEngine;
 public class ExpandedSkillTests
 {
+ [TestCase(1,"laser_cycle")]
+ [TestCase(6,"cluster_cycle")]
+ [TestCase(7,"rail_cycle")]
+ public void CycleReadoutUsesActualChanceAtCurrentWeaponLevel(int weapon,string id)
+ {
+     var sim=Fixture(SweepSim.WeaponNode[weapon]);
+     for(int i=0;i<=1;i++)
+     {
+         Own(sim,id,i);
+         Assert.That(sim.SkillReadout(id,i),Does.Contain((100*sim.ProcChance(weapon)).ToString("0.#")+"%"));
+     }
+ }
  static int checks;
  static void Check(bool ok,string why){checks++;if(!ok)throw new Exception(why);}
  static int Ix(string id)=>Array.FindIndex(SweepSim.Nodes,n=>n.id==id);

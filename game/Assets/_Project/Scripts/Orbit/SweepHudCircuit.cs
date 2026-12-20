@@ -6,15 +6,14 @@ namespace SalvageRun.Orbit
 {
     public partial class SweepHud
     {
-        readonly Dictionary<int,Vector2> circuitPoints=new Dictionary<int,Vector2>();
-        readonly Dictionary<int,Vector2[]> circuitWires=new Dictionary<int,Vector2[]>();
-        readonly Dictionary<int,Rect> circuitLabels=new Dictionary<int,Rect>();
-        readonly Dictionary<int,int> circuitParents=new Dictionary<int,int>();
+        RadialCircuit circuit;
+        Dictionary<int,Vector2> circuitPoints => circuit.Points;
+        Dictionary<int,Vector2[]> circuitWires => circuit.Wires;
+        Dictionary<int,int> circuitParents => circuit.Parents;
         readonly HashSet<int> circuitVisible=new HashSet<int>();
         readonly Dictionary<int,float> circuitAppeared=new Dictionary<int,float>();
-        readonly List<Rect> circuitReserved=new List<Rect>();
         SweepState circuitState;int circuitShip=-1,circuitSelected=-1,circuitFocusNext=-1;
-        bool circuitEnglish,circuitReady,circuitDragging,circuitDragArmed;
+        bool circuitReady,circuitDragging,circuitDragArmed;
         Vector2 circuitPan,circuitPanGoal,circuitOrigin,circuitMouse;
         const float CircuitStartZoom=1.5f;
         float circuitZoom=CircuitStartZoom,circuitZoomGoal=CircuitStartZoom,circuitPanAt,circuitFocusAfter;
@@ -156,133 +155,23 @@ namespace SalvageRun.Orbit
                 }
             }
         }
-        Vector2 CircuitReserve(Vector2 wanted)
-        {
-            wanted=new Vector2(Mathf.Round(wanted.x/18)*18,Mathf.Round(wanted.y/18)*18);
-            Vector2 best=wanted;float score=float.MaxValue;
-            for(int ring=0;ring<18;ring++)
-            {
-                for(int y=-ring;y<=ring;y++)for(int x=-ring;x<=ring;x++)
-                {
-                    if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(y))!=ring)continue;
-                    var p=wanted+new Vector2(x*18,y*18);var box=CircuitSquare(p,34);bool blocked=false;
-                    foreach(var r in circuitReserved)if(box.Overlaps(r)){blocked=true;break;}
-                    if(blocked)continue;float d=x*x+y*y;
-                    if(d<score){score=d;best=p;}
-                }
-                if(score<float.MaxValue)break;
-            }
-            circuitReserved.Add(CircuitSquare(best,24));return best;
-        }
         void BuildCircuit()
         {
-            bool changed=circuitState!=sim.S||circuitShip!=sim.Ship;
-            if(!changed&&circuitPoints.Count>0&&circuitEnglish==Loc.En)return;
-            if(changed)
-            {
-                circuitState=sim.S;circuitShip=sim.Ship;circuitPan=circuitPanGoal=Vector2.zero;circuitZoom=circuitZoomGoal=CircuitStartZoom;
-                circuitVisible.Clear();circuitAppeared.Clear();circuitPurchases.Clear();circuitSpent.Clear();circuitDenied.Clear();circuitBoardInitialized=false;circuitReady=false;circuitSelected=-1;circuitFocusNext=-1;
-            }
-            circuitEnglish=Loc.En;circuitPoints.Clear();circuitWires.Clear();circuitLabels.Clear();circuitParents.Clear();circuitReserved.Clear();
-            circuitReserved.Add(new Rect(-43,-37,86,74));
-            foreach(string id in SweepSim.CommonSkills)
-            {
-                if(id=="fm_a"&&sim.Ship!=SweepSim.MissileShip)continue;
-                int stat=NodeIndex(id),parent=SweepSim.AutoParent(stat);int previous=parent<0?-1:parent*32;
-                for(int stage=1;stage<=PlanetSkillLayout.StageCount(stat);stage++)
-                {
-                    int i=stage-1;Vector2 p;
-                    switch(id)
-                    {
-                        case "c_pow":p=new Vector2(-72-i*36,0);break;
-                        case "c_rad":p=new Vector2(-72-i*36,-36);break;
-                        case "c_fuel":p=new Vector2(72+i*36,0);break;
-                        case "e_val":p=new Vector2(72+i*36,36);break;
-                        case "fm_a":p=new Vector2(-18,-72-i*36);break;
-                        case "auto_pilot":p=new Vector2(-72,-72);break;
-                        case "auto_speed":p=new Vector2(-108,-72);break;
-                        case "auto_scan":p=new Vector2(-144,-72);break;
-                        case "auto_cluster":p=new Vector2(-180,-108);break;
-                        case "auto_value":p=new Vector2(-216,-108);break;
-                        case "auto_boss":p=new Vector2(-180,-72);break;
-                        case "auto_volley":p=new Vector2(-216,-72);break;
-                        case "auto_fuel":p=new Vector2(-180,-36);break;
-                        case "auto_hazard":p=new Vector2(-216,-36);break;
-                        case "o_density":p=new Vector2(-18,72+i*36);break;
-                        case "prep_runs":p=new Vector2(-72-i*36,144);break;
-                        case "boss_runs":p=new Vector2(-72-i*36,180);break;
-                        default:
-                            // A continuous folded trace, never a ring or a collapsed page.
-                            if(i<4)p=new Vector2(18,72+i*36);
-                            else if(i<12)p=new Vector2(18+(i-3)*36,180);
-                            else p=new Vector2(306-(i-12)*36,216);
-                            break;
-                    }
-                    int key=stat*32+i;circuitPoints[key]=CircuitReserve(p);circuitParents[key]=previous;previous=key;
-                }
-            }
-            for(int route=0;route<SweepSim.SkillRoutes.Length;route++)
-            {
-                var steps=sim.RouteSteps(route);var u=RadialDirection(route);var tangent=new Vector2(-u.y,u.x);
-                for(int i=0;i<steps.Count;i++)
-                {
-                    int slot=SweepSim.RouteBranchSlot(steps[i].stat);
-                    int row=i;float side=0;
-                    if(slot>=0)
-                    {
-                        if (SweepSim.RouteBranches[route].Length == 2) { row=steps.Count-2; side=slot==0?-27:27; }
-                        else { row=2+slot%2; side=slot<2?-54:54; }
-                    }
-                    var desired=new Vector2(u.x*108,u.y*108)+u*(row*36)+tangent*side;
-                    // Split the angled black-hole route at one junction and leave room for both prices.
-                    if(slot>=0 && route==1)
-                        desired=circuitPoints[steps[steps.Count-3].key]+new Vector2(-54,slot==0?36:-36);
-                    // Bend the short Tesla branch into the gap below bombardment, clear of the mine forks.
-                    if (SweepSim.SkillRoutes[route][0]=="w_chain")
-                        desired = i==0 ? new Vector2(-72,36) : desired + new Vector2(54,i==1?72:90);
-                    int key=steps[i].key;circuitPoints[key]=CircuitReserve(desired);
-                    var parent=sim.PreviousRouteStep(steps[i].stat,steps[i].level);circuitParents[key]=parent==null?-1:parent.key;
-                }
-            }
-            foreach(var pair in circuitPoints)
-            {
-                int parent=circuitParents[pair.Key];var from=parent<0?Vector2.zero:circuitPoints[parent];
-                if (SweepSim.AwakeningFork(pair.Key/32))
-                {
-                    float x = (from.x + pair.Value.x)*.5f;
-                    circuitWires[pair.Key] = new[]{from,new Vector2(x,from.y),new Vector2(x,pair.Value.y),pair.Value};
-                }
-                else circuitWires[pair.Key]=CircuitPath(from,pair.Value,parent<0);
-            }
+            if (circuitState == sim.S && circuitShip == sim.Ship && circuit != null) return;
+            if (circuit == null || circuitShip != sim.Ship) circuit = new RadialCircuit(sim);
+            circuitState = sim.S;
+            circuitShip = sim.Ship;
+            circuitPan = circuitPanGoal = Vector2.zero;
+            circuitZoom = circuitZoomGoal = CircuitStartZoom;
+            circuitVisible.Clear();
+            circuitAppeared.Clear();
+            circuitPurchases.Clear();
+            circuitSpent.Clear();
+            circuitDenied.Clear();
+            circuitBoardInitialized = circuitReady = false;
+            circuitSelected = circuitFocusNext = -1;
         }
 
-        Vector2[] CircuitPath(Vector2 a,Vector2 b,bool core)
-        {
-            if(core)
-            {
-                if(Mathf.Abs(b.x)>Mathf.Abs(b.y))a=new Vector2(Mathf.Sign(b.x)*42,Mathf.Clamp(b.y,-24,24));
-                else a=new Vector2(Mathf.Clamp(b.x,-24,24),Mathf.Sign(b.y)*36);
-            }
-            Vector2[] best=null;float bestScore=float.MaxValue;
-            void Try(Vector2[] path)
-            {
-                float score=0;
-                for(int i=1;i<path.Length;i++)
-                {
-                    var x=path[i-1];var y=path[i];score+=Vector2.Distance(x,y);
-                    var corridor=Rect.MinMaxRect(Mathf.Min(x.x,y.x)-2,Mathf.Min(x.y,y.y)-2,Mathf.Max(x.x,y.x)+2,Mathf.Max(x.y,y.y)+2);
-                    foreach(var point in circuitPoints.Values)if(point!=a&&point!=b&&CircuitSquare(point,28).Overlaps(corridor))score+=2000;
-                }
-                if(score<bestScore){bestScore=score;best=path;}
-            }
-            Try(new[]{a,new Vector2(b.x,a.y),b});Try(new[]{a,new Vector2(a.x,b.y),b});
-            for(int i=-8;i<=8;i++)
-            {
-                float x=Mathf.Round((a.x+b.x)/36)*18+i*18,y=Mathf.Round((a.y+b.y)/36)*18+i*18;
-                Try(new[]{a,new Vector2(x,a.y),new Vector2(x,b.y),b});Try(new[]{a,new Vector2(a.x,y),new Vector2(b.x,y),b});
-            }
-            return best;
-        }
         void RefreshCircuitVisibility()
         {
             var next=new HashSet<int>();
@@ -399,6 +288,14 @@ namespace SalvageRun.Orbit
             if(SweepSim.Nodes[stat].id.StartsWith("auto_",System.StringComparison.Ordinal))return new Color(.36f,.87f,.98f);
             return route>=0&&route<routeColors.Length?routeColors[route]:SweepGame.Amber;
         }
+        // Keep the hit target and price clearance identical to regular nodes.
+        void DrawCircuitAccent(Rect tile, Color ink)
+        {
+            float inset = tile.width * .10f;
+            Brackets(new Rect(tile.x + inset, tile.y + inset, tile.width - 2*inset, tile.height - 2*inset),
+                ink, tile.width * .19f, Mathf.Max(1, tile.width * .052f));
+        }
+
         void DrawCircuitClip(Rect clip,ref int hover)
         {
             GUI.BeginGroup(clip);
@@ -442,6 +339,8 @@ namespace SalvageRun.Orbit
                     CastBox(local,owned?Color.Lerp(BpBox,ink,.3f):silhouette?BpBg:BpBox);
                     if(silhouette)CircuitSilhouetteFrame(local,hot?new Color(.42f,.53f,.65f):new Color(.14f,.28f,.44f));
                     else Frame(local,hot?Color.white:owned||can?ink:BpTile,can?2:1);
+                    if (!silhouette && circuit.Accents.Contains(key))
+                        DrawCircuitAccent(local, owned || can ? Color.Lerp(ink,Color.white,.42f) : Color.Lerp(BpTile,ink,.55f));
                     if(can)
                     {
                         float pulse=reduceMotion?0:.5f+.5f*Mathf.Sin(Time.unscaledTime*4.5f+key*.3f);
@@ -465,7 +364,7 @@ namespace SalvageRun.Orbit
 
                     }
                     GUI.color=owned?Color.Lerp(ink,Color.white,.8f):can?Color.Lerp(ink,Color.white,.65f):silhouette?new Color(.16f,.22f,.30f):new Color(.50f,.57f,.66f);
-                    PlanetNodeIcon(local.center,SweepSim.Nodes[n.stat].id,.8f*circuitZoom,local.width/2-4);
+                    PlanetNodeIcon(local.center,SweepSim.Nodes[n.stat].id,.8f*circuitZoom,local.width*.36f);
                     GUI.color=Color.white;
                     if(planetBought==n.stat&&n.from>=planetBoughtFrom&&owned&&Time.unscaledTime-planetBoughtAt<.5f)Frame(local,new Color(ink.r,ink.g,ink.b,1-(Time.unscaledTime-planetBoughtAt)/.5f),2);
                     if(can && ((chatHover && key==chatSuggestedKey) || (key==chatFocusKey && Time.unscaledTime<chatFocusUntil)))
@@ -500,7 +399,7 @@ namespace SalvageRun.Orbit
                 bool can=sim.State(n.stat)==NodeSt.Can;
                 bool blocked=sim.RouteBranchBlocked(n.stat);
                 // Keep the price legible at the opening scale while leaving space for the next tile.
-                var style=new GUIStyle(routeCenter){fontSize=Mathf.Max(r.height>=14?11:9,Mathf.RoundToInt(10*circuitZoom*.54545f)),normal={textColor=can?new Color(1,.87f,.58f):new Color(.72f,.79f,.86f)}};
+                var style=new GUIStyle(routeCenter){fontSize=Mathf.Max(r.height>=14?11:r.height>=9?9:8,Mathf.RoundToInt(10*circuitZoom*.54545f)),normal={textColor=can?new Color(1,.87f,.58f):new Color(.72f,.79f,.86f)}};
                 double amount=sim.StageCost(n.stat,n.from,n.level);
                 string price=blocked ? UiText("잠김","Locked") : KNum.Fmt(amount);
                 if(!blocked && style.CalcSize(new GUIContent(price)).x>r.width)price=RoutePrice(amount);
@@ -546,7 +445,7 @@ namespace SalvageRun.Orbit
         {
             CastBox(new Rect(Vector2.zero,clip.size),BpBg);
             var origin=CircuitScreen(Vector2.zero)-clip.position;
-            float major=36*circuitZoom,minor=major/5;
+            float major=RadialCircuit.Pitch*circuitZoom,minor=major/5;
             if(Event.current.type==EventType.Repaint)
             {
                 if(minor>=7)

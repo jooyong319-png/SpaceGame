@@ -209,6 +209,8 @@ namespace SalvageRun.Orbit
         }
         void DrawIcon(Rect r, string id)
         {
+            var glyph=GlyphForSkill(id);
+            if(glyph){GUI.DrawTexture(r,glyph);return;}
             if (iconTex == null) iconTex = Resources.Load<Texture2D>("tree_icons");
             string ik = id; for (int hop = 0; hop < 4 && SweepSim.IconAlias.TryGetValue(ik, out var al); hop++) ik = al;   // 별칭이 다른 별칭을 가리켜도 끝까지
             if(ik=="b_n"){GUI.DrawTexture(r,BlackHoleGlyph());return;}

@@ -5,6 +5,11 @@ namespace SalvageRun.Orbit.Sim
         public string SkillStageDescription(int index, int level)
         {
             string id = Nodes[index].id;
+            if (id == "c_rad" && Ship == 0) return level == 1
+                ? ReadoutText("조준점 주위의 점선 안에 있는 잔해를 한 번에 맞힙니다.", "Hit debris inside the dotted circle around the reticle.")
+                : ReadoutText("빔의 범위가 넓어져 더 멀리 떨어진 잔해도 함께 맞힙니다.", "The wider beam also hits debris farther from your aim.");
+            if (id == "laser_cycle") return ReadoutText("주포를 쏠 때 레이저가 더 자주 발동합니다.", "Primary shots trigger the laser more often.");
+            if (id == "laser_pair") return ReadoutText("근처에 다른 표적이 있으면 두 번째 레이저를 쏩니다.", "Fire a second laser when another target is nearby.");
             if (id == "d_grade") return level == 1
                 ? ReadoutText("드론이 장갑 잔해도 공격합니다. 한 번에 못 부수는 작은 잔해는 여러 번 공격하며, 드론 위력도 두 배가 됩니다.", "Drones attack armored debris and repeatedly hit tough small debris. Drone power doubles.")
                 : ReadoutText("드론이 대형 잔해도 공격합니다. 드론 위력이 기본의 세 배가 됩니다. 관문은 공격하지 않습니다.", "Drones can also attack large wrecks. Drone power reaches three times the base value. Gates remain excluded.");

@@ -138,10 +138,10 @@ namespace SalvageRun.Orbit
             CastBox(new Rect(r.x+2,r.yMax-4,r.width-4,2),color);
             CastBox(new Rect(r.x+4,r.yMax-2,r.width-8,2),color);
         }
-        bool DeckKey(Rect r,string text,Texture2D icon,bool lit=false,bool gold=false,bool enabled=true,string tag=null,bool launch=false)
+        bool DeckKey(Rect r,string text,Texture2D icon,bool lit=false,bool gold=false,bool enabled=true,string tag=null,bool launch=false,bool dimmed=false)
         {
             EnsureDeckGlyphs();
-            bool hot=enabled&&GUI.enabled&&r.Contains(Event.current.mousePosition);
+            bool hot=enabled&&!dimmed&&GUI.enabled&&r.Contains(Event.current.mousePosition);
             bool pressed=hot&&Mouse.current!=null&&Mouse.current.leftButton.isPressed;
             if(launch&&zoomInT>0&&flow==0)pressed=true;
             int travel=launch?5:3;
@@ -155,7 +155,7 @@ namespace SalvageRun.Orbit
             var lower=surface;lower.y=r.y+2+travel;
             KeyPlate(lower,gold?new Color(.54f,.232f,.06f):new Color(.056f,.094f,.14f));
             KeyPlate(surface,face);
-            if (enabled && (gold || lit))
+            if (enabled && !dimmed && (gold || lit))
                 Illuminate(Lens.KeyCap,InsetDeck(surface,2),gold?TrinketGold:DeckBlue,pressed?.36f:1,new Vector4(hot?1:0,0,0,0));
             var edge=gold?new Color(1,.92f,.52f):lit?DeckBlue:new Color(.3f,.43f,.55f);
             CastBox(new Rect(surface.x+4,surface.y,surface.width-8,2),hot?Color.white:edge);
@@ -174,6 +174,11 @@ namespace SalvageRun.Orbit
                 right=badge.x-4;
             }
             if(!string.IsNullOrEmpty(text))ReportText(new Rect(left,surface.y,right-left,surface.height),text,launch?21:r.height>36?15:12,ColorUtility.ToHtmlStringRGB(ink),center);
+            if(dimmed)
+            {
+                KeyPlate(r,new Color(DeckInk.r,DeckInk.g,DeckInk.b,.32f));
+                return false;
+            }
             return enabled&&Bt(r,GUIContent.none,GUIStyle.none);
         }
 
@@ -230,11 +235,15 @@ namespace SalvageRun.Orbit
             BattleStandby();
             if (M.cleanReady && flow==2 && !CastOn)
             {
-                var feed = new Rect(ox+219,61,520,158);
-                CastBox(feed,new Color(.015f,.042f,.066f,.92f));
-                Brackets(feed,CloneTeal,12,2);
-                ReportText(new Rect(feed.x+12,feed.y+6,475,22),UiText("관문 너머   /   실시간 영상","Beyond the gate   /   LIVE"),13,"9ddacb");
-                StandbyRow(feed.center.x,feed.y+32,47,-1);
+                var feed = new Rect(ox+219,42,520,245);
+                CastBox(feed,new Color(.012f,.042f,.064f,.98f));
+                CastBox(InsetDeck(feed,4),new Color(.032f,.09f,.122f));
+                ReportText(new Rect(feed.x+17,feed.y+6,324,23),UiText("관문 너머    /    대기실","Beyond the gate    /    Standby"),14,"b2eede");
+                CastBox(new Rect(feed.xMax-72,feed.y+14,6,6),ReportAlert);
+                ReportText(new Rect(feed.xMax-59,feed.y+6,46,22),"LIVE",13,"ff9681");
+                StandbyRow(feed.center.x,feed.y+40,84,-1);
+                MonitorLight(InsetDeck(feed,4),CloneTeal,0,.56f);
+                Brackets(feed,CloneTeal,11,2);
             }
 
             DrawDepartureKeys();
@@ -254,8 +263,8 @@ namespace SalvageRun.Orbit
                 line1=UiText("함선 강화에서 무료 코어를","Open Upgrades to install");
                 line2=UiText("장착하세요","the free ship core");
             }else if(sim.M.cleanReady){
-                line1=UiText("남은 잔해를 모두 치우세요","Clear all remaining debris");
-                line2=UiText("마지막 궤도","Final orbit");
+                line1=UiText("연료가 다할 때까지 수거","Collect until fuel runs out");
+                line2=UiText("이후 지구로 귀환","Then return to Earth");
             }else if(boss){
                 bool lastTry=sim.S.gateRuns<=1;
                 line1=lastTry?UiText("마지막 기회","Final attempt"):UiText("보스를 직접 조준하세요","Aim at the boss");
@@ -281,8 +290,9 @@ namespace SalvageRun.Orbit
             ReportText(new Rect(ox+383,428,194,17),line1,11,"daebf3",center);
             ReportText(new Rect(ox+383,445,194,17),line2,11,boss&&sim.S.gateRuns<=1?"ff9885":"a2bece",center);
             string tag=core?"SPACE":can>0?UiText("구매 가능 ","Ready ")+can:null;
-            if(DeckKey(UpgradeKey,UiText("함선 강화","Upgrades"),deckChip,can>0,core,true,tag))GoFlow(3);
-            if(DeckKey(LaunchKey,ready?Loc.T("출동"):UiText("출동 잠김","Locked"),deckForward,false,ready,ready,ready?"SPACE":null,true))Go();
+            bool onRadio=Talking;
+            if(DeckKey(UpgradeKey,UiText("함선 강화","Upgrades"),deckChip,can>0,core,true,tag,dimmed:onRadio))GoFlow(3);
+            if(DeckKey(LaunchKey,ready?Loc.T("출동"):UiText("출동 잠김","Locked"),deckForward,false,ready,ready,ready?"SPACE":null,true,dimmed:onRadio))Go();
         }
 
         bool ConsoleButton(string word,bool ready)

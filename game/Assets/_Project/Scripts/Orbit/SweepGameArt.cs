@@ -57,6 +57,15 @@ namespace SalvageRun.Orbit
         static readonly string[] SideTur2Name = { null, "laser", "chain", "vac", "mine", "frz", "clus", "rail", "orb", null };   // 11-28 자석 삭제로 번호 당김 (레일건 7 · 궤도 포격 8 — SweepSim.WeaponNode 순서)
         static readonly Sprite[][] mainTur2 = new Sprite[MainTur2Name.Length][], sideTur2 = new Sprite[10][];
         static readonly bool[] mainTur2Tried = new bool[MainTur2Name.Length], sideTur2Tried = new bool[10];
+        static readonly Sprite[] beamHeads = new Sprite[3];
+        internal static Sprite BeamHead(int tier)
+        {
+            int i = Mathf.Clamp(tier, 1, 3) - 1;
+            if (beamHeads[i] == null)
+                beamHeads[i] = Resources.Load<Sprite>("ship/tur2/beam_tier" + (i + 1));
+            return beamHeads[i];
+        }
+
         static Sprite[] Tur2Frames(string name)
         {
             if (name == null) return null;
@@ -291,10 +300,33 @@ namespace SalvageRun.Orbit
                 PixelStroke(at+along*2+side*sign*3,at-along*(3+2*power)+side*sign*(5+power),tint,.10f,1,146);
         }
 
+        Vector3 NextTurretAim() =>
+            Vector3.Lerp(turAim, PxToWorld(sim.R.ax, sim.R.ay), 1 - Mathf.Exp(-Time.deltaTime * 10));
+
+        // Consume runs before DrawTools. Use this frame's pose for both the beam and the sprite.
+        // The emitter touches the top edge of each frame. The imported pivot is the swivel pin.
+        void BeamPose(Sprite head, Vector3 aim, out Vector3 root, out float angle)
+        {
+            var mount = SweepSim.Mounts[0];
+            Vector3 pivot = TW((float)mount[0], (float)mount[1]);
+            Vector3 dir = aim - pivot;
+            angle = Mathf.Atan2(dir.y, dir.x);
+            float age = mainFiring[0] ? Time.time - mainFireAt[0] : Tur2FireSeconds;
+            float kick = 1f - Mathf.SmoothStep(0, 1, age / Tur2FireSeconds);
+            Vector3 axis = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0);
+            float px = EffectPixel;
+            root = EffectSnap(pivot - axis * (kick * 6 * px));
+            tipPos[0] = root + axis * ((head.rect.height - head.pivot.y) * px);
+            tipAng[0] = angle;
+            tipFrame[0] = Time.frameCount;
+        }
+
         Vector3 ShotFrom()                                                             // 다음 포구 끝 (월드) · 반동
         {
             int w = sim.Weapon, n = sim.MountCount(w); turFire = (turFire + 1) % n; recoil[turFire] = 1; mainFireAt[turFire] = Time.time; mainFiring[turFire] = true;
             Warm(turFire,.47f);
+            if (w == 0 && sim.Ship == 0 && BeamHead(sim.MainTier) is Sprite head)
+                BeamPose(head, NextTurretAim(), out _, out _);
             sim.MountPx(w, turFire, out var bx, out var by, out var tx, out var ty);
             var p = PxToWorld(tx, ty);
             if (w == 0 && sim.Ship == SweepSim.HarpoonShip)
@@ -317,7 +349,7 @@ namespace SalvageRun.Orbit
             {
                 int w = sim.Weapon; if (w != turW) { turW = w; turFire = 0; }
                 float dt = Time.deltaTime; for (int i = 0; i < recoil.Length; i++) recoil[i] = Mathf.Max(0, recoil[i] - dt * 6);
-                var aimW = PxToWorld(sim.R.ax, sim.R.ay); turAim = Vector3.Lerp(turAim, aimW, 1 - Mathf.Exp(-dt * 10));
+                turAim = NextTurretAim();
                 var M = SweepSim.Mounts[w]; int n = M.Length / 3; Color c = WeaponCol(w); float t = Time.time, pul = 0.5f + 0.5f * Mathf.Sin(t * 6);
                 Vector3 B(int i) => TW((float)M[i * 3], (float)M[i * 3 + 1]);
                 float A(int i) { var d = turAim - B(i); return Mathf.Atan2(d.y, d.x); }
@@ -335,9 +367,20 @@ namespace SalvageRun.Orbit
                     for (int k = -4; k <= 4; k++) TSprite(consoleSpr, TW(640 + k * tw, 720 - 34 * q), tw, 0, -11);
                 }
                 if (mountSpr != null) TSprite(mountSpr, TW((float)M[0], (float)M[1]) + new Vector3(0, -12 * TK, 0), 64, 0, -1);
-                var tur2 = w == 0 ? MainTur2(sim.Ship) : null;
-                var ts = tur2 != null ? Tur2Frame(tur2, mainFireAt[0], mainFiring[0]) : w == 0 ? Tiered(sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(0), "s" + (sim.Ship > 0 ? sim.Ship + 1 : 0), sim.MainTier) : TurSprite(w);
-                if (tur2 != null)
+                var beam = w == 0 && sim.Ship == 0 ? BeamHead(sim.MainTier) : null;
+                var tur2 = w == 0 && beam == null ? MainTur2(sim.Ship) : null;
+                Sprite ts = null;
+                if (beam == null && tur2 == null)
+                    ts = w == 0 ? Tiered(sim.Ship > 0 ? ShipTur(sim.Ship) : TurSprite(0),
+                        "s" + (sim.Ship > 0 ? sim.Ship + 1 : 0), sim.MainTier) : TurSprite(w);
+                if (beam != null)
+                {
+                    BeamPose(beam, turAim, out var root, out float angle);
+                    // One source pixel per texel of the same render target as the debris.
+                    float width = beam.rect.width * EffectPixel / TK;
+                    HotTurret(beam, root, width, angle - Mathf.PI/2, 0, 0, sim.MainTier);
+                }
+                else if (tur2 != null)
                 {
                     for (int i = 0; i < n; i++)
                     {
@@ -395,6 +438,8 @@ namespace SalvageRun.Orbit
                         if (ch > 0.5f) TDisc(TAlong(b, a, L), 10 + 24 * ch, new Color(0.75f, 0.9f, 1f, ch * 0.8f), 4, glow); break; }
                 }
                 WeaponTurrets();
+                DrawIcefall();
+                DrawAwakeningAccents();
             }
             for (int i = turN; i < turPool.Count; i++) turPool[i].enabled = false;
         }
@@ -425,6 +470,7 @@ namespace SalvageRun.Orbit
             sideFireAt[w] = Time.time;
             sideFiring[w] = true;
             sideAwake[w] = e.v > 0;
+            OrbitSfx.SideRelease(w,sideAwake[w]);
             Warm(12+w,sideAwake[w]?.95f:.71f);
         }
 

@@ -66,6 +66,83 @@ namespace SalvageRun.Tests
             Call("ChatTick");
         }
 
+        void LaunchEarth(int runs=0, int total=0, int clone=1)
+        {
+            Load(0,3);
+            Sim.S.runs=runs;
+            Sim.M.totalRuns=total;
+            Sim.M.clone=clone;
+            Sim.StartRun();
+            Sim.ManualFire=true;
+            Sim.FireHeld=Sim.MouseHeld=false;
+            hud.flow=0;
+            hud.ChatEvent(0); // Launch
+            Pump();
+        }
+
+        [Test]
+        public void FirstFlightWaitsThreePlayableSecondsAndCheersOnlyOnce()
+        {
+            LaunchEarth();
+            Assert.That(Lines, Does.Contain("좌클릭").And.Not.Contain("토성"));
+            Sim.R.t=2.99; Pump();
+            Assert.That(Lines, Does.Not.Contain("마우스 왼쪽"));
+            Sim.R.t=3; Pump();
+            Sim.R.t=6; Pump();
+            Assert.AreEqual(1, Lines.Split('|').Count(line=>line.Contains("마우스 왼쪽")));
+            Sim.R.broke=1; Pump();
+            Sim.R.broke=3; Pump();
+            Assert.AreEqual(1, Lines.Split('|').Count(line=>line.Contains("잘한다")));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AnyFireCancelsReminderEvenWithoutAHit(bool tap)
+        {
+            LaunchEarth();
+            if(tap) Sim.PressFire();
+            else Frame(0,0,true);
+            Sim.MouseHeld=Sim.FireHeld=false;
+            Sim.R.t=3.1; Pump();
+            Assert.That(Lines, Does.Not.Contain("마우스 왼쪽"));
+            Sim.R.broke=1; Pump();
+            Assert.That(Lines, Does.Contain("잘한다"));
+        }
+
+        [TestCase(1,1,1)]
+        [TestCase(0,5,2)]
+        public void LaterFlightsAndClonesSkipTheFirstShotThread(int runs,int total,int clone)
+        {
+            LaunchEarth(runs,total,clone);
+            Sim.R.t=4; Pump();
+            Sim.R.broke=1; Pump();
+            Assert.That(Lines, Does.Not.Contain("좌클릭").And.Not.Contain("마우스 왼쪽").And.Not.Contain("잘한다"));
+        }
+
+        [Test]
+        public void FocusChatKeepsTheFirstControlsButSkipsSmallTalk()
+        {
+            PlayerPrefs.SetInt("orbit.chat",2);
+            LaunchEarth();
+            Sim.R.t=3; Pump();
+            Assert.That(Lines, Does.Contain("좌클릭").And.Contain("마우스 왼쪽"));
+            Sim.R.broke=1; Pump();
+            Assert.That(Lines, Does.Not.Contain("잘한다"));
+        }
+
+        [Test]
+        public void ChatOffAndMidFlightResetDoNotReplayOldInstructions()
+        {
+            PlayerPrefs.SetInt("orbit.chat",0);
+            LaunchEarth();
+            Sim.R.t=4; Pump();
+            Sim.R.broke=1; Pump();
+            Assert.IsEmpty(Lines);
+            PlayerPrefs.SetInt("orbit.chat",1);
+            Pump();
+            Assert.That(Lines, Does.Not.Contain("좌클릭").And.Not.Contain("마우스 왼쪽").And.Not.Contain("잘한다"));
+        }
+
         [TestCase(0, 50000, false)]
         [TestCase(1, 1799, false)]
         [TestCase(1, 1800, true)]
@@ -137,9 +214,9 @@ namespace SalvageRun.Tests
             Set("chatNext", -1f); Pump();
             int key = (int)Get("chatSuggestedKey");
             Assert.GreaterOrEqual(key, 0);
+            Call("BuildCircuit");
             Assert.IsFalse((bool)Call("LocateSuggestion"), "Cannot focus a hidden step");
             ((HashSet<int>)Get("circuitVisible")).Add(key);
-            ((Dictionary<int,Vector2>)Get("circuitPoints"))[key] = new Vector2(200, 130);
             Assert.IsTrue((bool)Call("LocateSuggestion"));
             Assert.AreEqual(key, Get("chatFocusKey"));
             Assert.AreEqual(1800, Sim.S.cash);

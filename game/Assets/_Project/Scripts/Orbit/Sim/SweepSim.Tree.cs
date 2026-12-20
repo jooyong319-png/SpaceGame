@@ -7,7 +7,7 @@ namespace SalvageRun.Orbit.Sim
     public sealed partial class SweepSim
     {
         public static readonly string[] ForkNames = { Loc.T("사격"), Loc.T("드론"), Loc.T("블랙홀"), Loc.T("초신성"), Loc.T("경제"), Loc.T("레이저"), Loc.T("전격 구체"), Loc.T("진공 청소기"), Loc.T("기뢰"), Loc.T("냉동"), Loc.T("분열탄"), Loc.T("레일건"), Loc.T("궤도 포격") };
-        public static readonly string[,] ForkSideNames = { { Loc.T("속사"), Loc.T("강타") }, { Loc.T("대군"), Loc.T("정예") }, { Loc.T("흡입"), Loc.T("폭발") }, { Loc.T("거성"), Loc.T("성단") }, { Loc.T("현찰"), Loc.T("적립") }, { Loc.T("레이저 각성"), Loc.T("굴절 거울") }, { Loc.T("✨ 각성 · 뇌운 핵"), Loc.T("번개 사슬") }, { Loc.T("진공 청소기 각성"), Loc.T("압축 발사") }, { Loc.T("기뢰 각성"), Loc.T("추적 기뢰") }, { Loc.T("✨ 각성 · 절대영도"), Loc.T("빙하 창") }, { Loc.T("✨ 각성 · 파쇄 성운"), Loc.T("역집중탄") }, { Loc.T("레일건 각성"), Loc.T("반사 궤도") }, { Loc.T("궤도 포격 각성"), Loc.T("유도 포격") } };
+        public static readonly string[,] ForkSideNames = { { Loc.T("속사"), Loc.T("강타") }, { Loc.T("대군"), Loc.T("정예") }, { Loc.T("흡입"), Loc.T("폭발") }, { Loc.T("거성"), Loc.T("성단") }, { Loc.T("현찰"), Loc.T("적립") }, { Loc.T("레이저 각성"), Loc.T("굴절 거울") }, { Loc.T("✨ 각성 · 뇌운 핵"), Loc.T("번개 사슬") }, { Loc.T("진공 청소기 각성"), Loc.T("압축 발사") }, { Loc.T("기뢰 각성"), Loc.T("추적 기뢰") }, { Loc.T("✨ 각성 · 빙창 낙하"), Loc.T("빙하 창") }, { Loc.T("✨ 각성 · 파쇄 성운"), Loc.T("역집중탄") }, { Loc.T("레일건 각성"), Loc.T("반사 궤도") }, { Loc.T("궤도 포격 각성"), Loc.T("유도 포격") } };
         static readonly string[][][] ForkIds =
         {
             new[] { new[] { "c_spin", "c_over", "f_chainload", "x_barrage" }, new[] { "c_crit", "z3_split", "z1_cross", "z1_lock", "z7_mark", "z4_split", "c_first", "c_double", "f_execute", "x_smite", "z10_nail" } },

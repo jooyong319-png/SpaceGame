@@ -28,7 +28,7 @@ namespace SalvageRun.Orbit
             int attachments = 0;
             for(int i=1;i<DockSides.Length;i++)
                 if (DockSides[i] != null && sim.WeaponOwned(i)) attachments |= 1 << i;
-            int signature = attachments | power << 10 | drones << 12 | (auto ? 1<<18 : 0) | (powered ? 1<<19 : 0);
+            int signature = attachments | power << 10 | drones << 12 | sim.MainTier << 20 | (auto ? 1<<18 : 0) | (powered ? 1<<19 : 0);
             if (flow == 2 && (dockOwner != sim.S || signature != dockSignature))
             {
                 dockRefitAt = dockOwner == sim.S ? Time.unscaledTime : -10f;
@@ -71,7 +71,8 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
             if (powered)
             {
-                var gun = CastArt("ship/tur2/"+DockGuns[sim.Ship]+"_0");
+                var beam = sim.Ship == 0 ? SweepGame.BeamHead(sim.MainTier) : null;
+                var gun = beam != null ? beam.texture : CastArt("ship/tur2/"+DockGuns[sim.Ship]+"_0");
                 if (gun != null) GUI.DrawTexture(new Rect(cx-22,baseY-62,44,54),gun,ScaleMode.ScaleToFit);
                 for (int i=0;i<power;i++)
                     for(int side=-1;side<=1;side+=2)

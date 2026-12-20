@@ -143,7 +143,7 @@ namespace SalvageRun.Orbit
         string BossTitle => sim.M.endless ? FloorLabel(sim.M.depth) + " · " + sim.GateName : sim.GateName;
         string GateCount()
         {
-            if (sim.M.cleanReady || sim.R.clean) return UiText("마지막 궤도 청소", "Final cleanup");
+            if (sim.M.cleanReady || sim.R?.clean == true) return UiText("마지막 궤도 청소", "Final cleanup");
             if (sim.M.endless)
             {
                 string floor = FloorLabel(sim.M.depth);
@@ -157,7 +157,7 @@ namespace SalvageRun.Orbit
         }
         string RunGoal()
         {
-            if (sim.M.cleanReady || sim.R.clean) return UiText("남은 잔해를 치워 궤도 청소 완료", "Clear the remaining debris to finish");
+            if (sim.M.cleanReady || sim.R?.clean == true) return UiText("마지막 청소 · 연료가 다할 때까지 수거하세요", "Final cleanup · Collect until fuel runs out");
             if (sim.M.endless && !sim.GateUp)
             {
                 int next = sim.M.depth + sim.FloorsToBoss;

@@ -84,6 +84,76 @@ namespace SalvageRun.Tests
         }
 
         static SweepSim Full(int ship=0) => new SweepSim(new SweepState { main=ship, planets=4095, cash=1e15 },new SweepMeta { bestZone=11 },3);
+        [Test]
+        public void BeamAppearanceFollowsPowerAndRefundableSpecialization()
+        {
+            var s = Full();
+            Assert.That(s.MainTier, Is.EqualTo(1));
+            for (int power = 1; power <= 3; ++power)
+            {
+                Assert.That(s.BuyTile(Ix("c_pow")), Is.True);
+                Assert.That(s.MainTier, Is.EqualTo(power == 1 ? 1 : 2));
+            }
+            int route = SweepSim.SkillRoute(Ix("g_curtain"));
+            s.MarkResearchSeen(route);
+            foreach (string id in new[] { "g_echo", "g_pierce", "g_curtain" })
+            {
+                Assert.That(s.BuyTile(Ix(id)), Is.True, id);
+                Assert.That(s.MainTier, Is.EqualTo(id == "g_curtain" ? 3 : 2));
+            }
+            Assert.That(s.AwkOwned, Is.False);
+            s = new SweepSim(JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(s.S)), s.M, 3);
+            Assert.That(s.MainTier, Is.EqualTo(3));
+            Assert.That(s.ResetSkillRoute(route), Is.True);
+            Assert.That(s.MainTier, Is.EqualTo(2));
+        }
+
+        [TestCase(1, 78.5f)]
+        [TestCase(2, 81f)]
+        [TestCase(3, 81.5f)]
+        public void BeamArtHasNativePixelsAndSwivelAtTheHub(int tier, float reach)
+        {
+            var gun = Resources.Load<Sprite>("ship/tur2/beam_tier" + tier);
+            Assert.That(gun, Is.Not.Null);
+            Assert.That(gun.texture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(gun.texture.mipmapCount, Is.EqualTo(1));
+            Assert.That(gun.pivot.x, Is.EqualTo(gun.rect.width * .5f).Within(.01f));
+            Assert.That(gun.rect.height - gun.pivot.y, Is.EqualTo(reach).Within(.01f));
+        }
+
+        [TestCase(1, "b_binary", "b_white", 5_000_000_000d, 12_000_000_000d)]
+        [TestCase(2, "n_hyper", "n_sun", 9_600_000_000d, 18_000_000_000d)]
+        public void AwakeningTwinsHaveTheSamePriceAndRefundWhatWasPaid(
+            int route, string first, string other, double price, double oldPrice)
+        {
+            var s = Full();
+            s.MarkResearchSeen(route);
+            foreach (var step in s.RouteSteps(route))
+            {
+                if (SweepSim.RouteBranchSlot(step.stat) >= 0) continue;
+                Assert.That(s.BuyTile(step.stat), Is.True);
+            }
+
+            double prerequisites = s.RouteRefund(route);
+            int choice = Ix(first), alternative = Ix(other);
+            Assert.That(s.TileCost(choice), Is.EqualTo(price));
+            Assert.That(s.TileCost(alternative), Is.EqualTo(price));
+            s.S.cash = price - 1;
+            Assert.That(s.BuyTile(choice), Is.False);
+            s.S.cash = price;
+            Assert.That(s.BuyTile(choice), Is.True);
+            Assert.That(s.RouteRefund(route), Is.EqualTo(prerequisites + price));
+            s.S.cash = price;
+            Assert.That(s.BuyTile(alternative), Is.False);
+
+            // An existing pilot who paid the previous price retains that payment on reset.
+            s.S.skillPaid[choice] = oldPrice;
+            s = new SweepSim(JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(s.S)), s.M, 3);
+            Assert.That(s.ResetSkillRoute(route), Is.True);
+            Assert.That(s.S.cash, Is.EqualTo(price + prerequisites + oldPrice));
+            Assert.That(s.ResetSkillRoute(route), Is.False);
+        }
+
         [TestCase(0)] [TestCase(1)]
         public void RouteRefundPreservesOlderPaymentsAlongsideRepricedUpgrades(int ledgerVersion)
         {

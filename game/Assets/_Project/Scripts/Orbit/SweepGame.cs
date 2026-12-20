@@ -67,7 +67,7 @@ namespace SalvageRun.Orbit
         }
         readonly List<P> fx = new List<P>();
         readonly Stack<P> pool = new Stack<P>();
-        public class Pop { public Vector2 px; public string text, baseText; public Color c; public float age, size; public double val; public int n = 1; }
+        public class Pop { public Vector2 px; public string text, baseText; public Color c; public float age, size, labelOffset; public double val; public int n = 1; }
         // 📣 알림줄 — 특별한 일(황금 · 열쇠 · 운석 · 붕괴 …)은 맞은 자리가 아니라 왼쪽 가장자리에 한 줄 (09-26 정돈 2)
         public class Notice
         {

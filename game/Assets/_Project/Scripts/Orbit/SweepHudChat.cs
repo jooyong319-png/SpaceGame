@@ -39,6 +39,8 @@ namespace SalvageRun.Orbit
         int chatChain, chatIdleNo, chatSuggestedStat = -1;
         bool nearEmpty, lowBurstDone, chatMoonShield, chatEnglish, chatWasOff, chatCore, chatSkillPending;
         bool chatFirstDrone, chatFirstHole, chatFirstStar, droneNamed, laserDebut;
+        SweepRun firstFlight;
+        bool fireReminderPending, firstBreakPending;
         int chatArrivalZone = -1;
         const int LaserDamageCategory = 1; // SweepSim.WCat
         int lastBreakComment;
@@ -279,6 +281,21 @@ namespace SalvageRun.Orbit
                 chatImpacts = chatStops = chatFailures = chatSerial = chatChain = 0;
                 chatChainAt = now - 20; lastBreakComment = 0;
                 chatRunNo = sim.S.runs;
+                // Rebuilding the feed after a settings change must not restart the lesson.
+                if (sim.M.clone == 1 && sim.M.totalRuns == 0 && sim.S.runs == 1 &&
+                    !sim.R.clean && sim.R.launchGate == null)
+                {
+                    if (firstFlight != sim.R)
+                    {
+                        firstFlight = sim.R;
+                        fireReminderPending = firstBreakPending = firstFlight.t == 0;
+                        if (fireReminderPending)
+                            Say(new Remark(Viewer.Orbit, "잔해에 대고 좌클릭 꾹 눌러요!", "Hold left click on debris!"));
+                    }
+                    chatNext = now + 6;
+                    return;
+                }
+                firstFlight = null;
                 if (FocusChat) return;
                 if (sim.R.clean) Say(new Remark(Viewer.Orbit, "여기까지 생방으로 다 봤다", "Stayed live for the whole trip."));
                 else if (LastRun) Say(new Remark(Viewer.Night, "나 숨 참고 보는 중", "Holding my breath here."), force:true);
@@ -495,6 +512,26 @@ namespace SalvageRun.Orbit
         void FlightChat(float now)
         {
             var r = sim.R;
+            if (r == firstFlight && firstBreakPending)
+            {
+                if (r.broke > 0)
+                {
+                    firstBreakPending = fireReminderPending = false;
+                    if (!FocusChat) ChatAdd(UiText("오ㅋㅋ 잘한다", "Oh nice lol"), UiText("고철장수", "ScrapDealer"));
+                    chatNext = now + 4;
+                    return;
+                }
+                // Flight time excludes the launch and pauses. Even an off-target press counts.
+                if (r.presses > 0 || r.heldT > 0 || sim.MouseHeld || sim.AutoControlling)
+                    fireReminderPending = false;
+                if (fireReminderPending && r.t >= 3)
+                {
+                    fireReminderPending = false;
+                    Say(new Remark(Viewer.Night, "형 마우스 왼쪽 꾹!!", "Hold the left mouse button!!"));
+                    chatNext = now + 4;
+                    return;
+                }
+            }
             if (FocusChat) return;
             if (laserDebut && r.dmgBy[LaserDamageCategory] > 0 && r.fuel > 1)
             {

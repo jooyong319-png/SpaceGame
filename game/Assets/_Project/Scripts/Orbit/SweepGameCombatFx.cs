@@ -31,22 +31,36 @@ namespace SalvageRun.Orbit
         void PlayDebrisBreakEvent(SwEvent e, Vector3 at)
         {
             int k = e.k / 100; var att = (Att)(e.k % 100);
-            SplitScrap((int)e.v-1,at);
+            bool large = k == SweepSim.Big, tiny = k == SweepSim.Chip;
+            bool calm = hud != null && hud.reduceMotion;
+            if (Time.time - brokeWinT > 0.25f) { brokeWinT = Time.time; brokeWinN = 0; }
+            if (!tiny && !calm && brokeWinN < 5) SplitScrap((int)e.v-1,at);
             // 💥 드물게 부서질 때(초반)만 굵게 — 번쩍 · 파편 · 경직 · 흔들림 (09-24 사장님 15번 「극 초반 타격감」). 후반 수백 개/초엔 가벼운 그대로
             int vb = VfxBroke(at, (int)e.v - 1, k, att); bool vOn = vb >= 0;      // 🎆 11-25 픽셀랩 부서짐 그림 (금속 · 얼음 · 금 · 관문) — 있으면 둥근 번쩍은 빼고 파편은 줄인다
-            if (Time.time - brokeWinT > 0.25f) { brokeWinT = Time.time; brokeWinN = 0; }
             if (++brokeWinN <= 4)
             {
                 if (!vOn) Add(glow, at, 0.6f * OrthoBase / 6f, new Color(1f, 0.93f, 0.75f, 0.9f), 7, 0.09f).sr.sortingOrder = 120;
-                Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), vOn ? 3 : 6, 4f);
+                Burst(at, Color.Lerp(JunkColor(k), Color.white, 0.3f), calm ? 2 : tiny ? 3 : large ? 8 : 5, tiny ? 2.6f : 4f);
+                if (large)
+                {
+                    // The white fracture is a fixed contact cue, even with motion disabled.
+                    Add(glow,at,1.12f*OrthoBase/6f,new Color(1,.63f,.24f,.63f),7,.16f).sr.sortingOrder=118;
+                    Burst(at,new Color(1,.80f,.49f),calm ? 3 : 9,calm ? 1.5f : 6f);
+                }
 
-                shake = Mathf.Max(shake, 0.07f);
-                OrbitSfx.Play("clank", 0.55f, 0.08f, 0.02f);
+                else if (tiny)
+                {
+                    Add(glow,at,.49f*OrthoBase/6f,new Color(.39f,.9f,1,.78f),7,.12f).sr.sortingOrder=118;
+                    Burst(at,new Color(.58f,.94f,1),calm ? 2 : 4,2.9f);
+                }
+                if (!calm && !tiny) shake = Mathf.Max(shake, .055f);
+                if (!tiny) OrbitSfx.Play("clank", large ? .59f : .39f, .08f, .02f);
             }
-            Burst(at, JunkColor(k), k == SweepSim.Big ? (vOn ? 14 : 30) : k == SweepSim.Vault ? (vOn ? 5 : 10) : k == SweepSim.Chip ? 1 : vOn ? 2 : 3, k == SweepSim.Big ? 6f : 3f);
+            if (brokeWinN <= 12)
+                Burst(at, JunkColor(k), calm ? 1 : large ? 14 : k == SweepSim.Vault ? 5 : tiny ? 1 : vOn ? 2 : 3, large ? 6f : 3f);
             if (att != Att.None && att != Att.Cable) Burst(at, AttColor(att), vOn ? 2 : 3, 3.5f);
             OrbitSfx.Play(k == SweepSim.Big ? "break" : k == SweepSim.Vault ? "unit" : k == SweepSim.Chip ? "pick" : "clank", k == SweepSim.Chip ? 0.3f : 0.7f, 0.03f);
-            if (k == SweepSim.Big) shake = Mathf.Max(shake, 0.2f);
+            if (large && !calm && brokeWinN <= 4) shake = Mathf.Max(shake, .18f);
         }
 
         SweepRun payoutRun;
@@ -134,6 +148,7 @@ namespace SalvageRun.Orbit
             }
             if (spot && ice)
             {   // ❄ 서리 원 — 픽셀랩 얼음 폭발 (0.25초마다 한 번 · 없으면 원 + 서리)
+                if (awk) return; // Icefall shows one spear per locked target, not a circular hit.
                 LoadAnims();
                 bool wfz = sim.Lv("w_frz_u") > 0 || FrostAreaSuppressed(s1) ? FrostUpgradeFx(s1, spotR) : LoopFx("frz", VWFrzHit, s1, Mathf.Max(spotR * 2.2f, 0.6f * OrthoBase / 6f), 0.3f, 114);   // 🎆 11-27 V5 보조 냉동 빔 닿는 자리 (냉동선은 V1b 결정)
                 bool fh = wfz || VFrostHit != null;

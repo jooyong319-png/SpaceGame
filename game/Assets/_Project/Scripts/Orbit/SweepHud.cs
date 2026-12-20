@@ -320,7 +320,7 @@ namespace SalvageRun.Orbit
             if(zoomInT<=0&&zoomOutT<=0){
                 LiveDraw(); ChatDraw();
             }
-            if (!sim.R.over) BossSight();                                            // 📺 자막 · 마지막 출동 테 · 💬 시청자 채팅 (대화 창 아래)
+            if (!sim.R.over) { MoonVentGuides(); BossSight(); }                                            // 📺 자막 · 마지막 출동 테 · 💬 시청자 채팅 (대화 창 아래)
             Opening();
         }
 

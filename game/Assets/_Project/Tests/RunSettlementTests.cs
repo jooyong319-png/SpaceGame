@@ -169,6 +169,35 @@ namespace SalvageRun.Tests
             Assert.That(sim.M.cleanReady, Is.False);
         }
 
+        [TestCase(50)]
+        [TestCase(100)]
+        public void MilestoneIsAnAwardForClearingTheGateOnly(int floor)
+        {
+            var sim = Pilot(new SweepState { main=0, planets=4095, orbit=SweepSim.Mobius },
+                new SweepMeta { endless=true, depth=floor-1, bestDepth=floor-1 });
+            sim.StartRun();
+            Finish(sim);
+            Assert.That(sim.CompletedRun.FloorMilestone, Is.False);
+            Assert.That(sim.CompletedRun.newFloorRecord, Is.True);
+            Assert.That(sim.M.depth, Is.EqualTo(floor));
+            sim.StartRun();
+            Finish(sim);
+            Assert.That(sim.CompletedRun.clearedFloor, Is.Zero);
+            Assert.That(sim.CompletedRun.newFloorRecord, Is.False);
+            sim = Pilot(sim.S,sim.M);
+            sim.StartRun();
+            Assert.That(sim.DebugBreakGate(), Is.True);
+            Finish(sim);
+            Assert.That(sim.CompletedRun.FloorMilestone, Is.True);
+            Assert.That(sim.CompletedRun.clearedFloor, Is.EqualTo(floor));
+            sim = Pilot(sim.S,sim.M);
+            Assert.That(sim.CompletedRun?.FloorMilestone ?? false, Is.False);
+            sim.M.bestDepth += 5;
+            sim.StartRun();
+            Finish(sim);
+            Assert.That(sim.CompletedRun.FloorMilestone || sim.CompletedRun.newFloorRecord, Is.False);
+        }
+
         [Test]
         public void FinalCleanupRecordsVictoryWithoutRegularSettlement()
         {

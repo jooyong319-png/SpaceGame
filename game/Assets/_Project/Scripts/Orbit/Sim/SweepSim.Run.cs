@@ -50,7 +50,6 @@ namespace SalvageRun.Orbit.Sim
                 var hosts = r.junk.FindAll(d => IsHost(d.k) && d.att == Att.None);
                 if (hosts.Count > 0) hosts[rng.Next(hosts.Count)].att = Att.BBox;
             }
-            if (clean) r.cleanGoal = 8000;
             if (S.runs == 6) AddNews("run6");
             P53Start();
         }
@@ -293,6 +292,7 @@ namespace SalvageRun.Orbit.Sim
             Mines(dt);
             Drones(dt);
             NovaTick(dt);
+            if (r.frostLances.Count > 0) TickFrostLances();
             if (r.orbs.Count > 0) OrbTick(dt);
             if (r.missiles.Count > 0) MissileTick(dt);                          // 🚀 미사일선
 
@@ -309,7 +309,9 @@ namespace SalvageRun.Orbit.Sim
                 r.p5BlastActive = true; r.blastKills = 0; blastW = p.w; redBlast = p.red; redGen = p.gen; dmgCat = p.after ? HoleCat : p.wid; afterBlast = p.after; sideAwakeDamage = p.awake; DoBlastScaled(p.x, p.y, p.R * BlastK, true, p.powerScale); P5BlastEnd(); dmgCat = -1; afterBlast = false; sideAwakeDamage = false; blastW = false; redBlast = false; redGen = 0;
             }
             r.chainT -= dt;
-            if (r.chainT <= 0 && r.pend.Count == 0 && !r.holding && r.gravity.count == 0) { ChainPay(); r.chain = 0; r.tier = 0; }
+            // A spear already in flight can still score. Settle the chain and the sortie together.
+            bool ImpactsSettled() => r.pend.Count == 0 && !r.holding && r.gravity.count == 0 && r.frostLances.Count == 0;
+            if (r.chainT <= 0 && ImpactsSettled()) { ChainPay(); r.chain = 0; r.tier = 0; }
 
             // 치우기 · 다시 채우기 (띠 안 아무 곳에서 스며든다)
             UpdateDisturbance();
@@ -323,9 +325,9 @@ namespace SalvageRun.Orbit.Sim
             r.formT -= dt;
             if (!aftershock && FormationsOn && r.formT <= 0) { r.formT = 9; if (alive < target + 40) { var f = Orbits[S.orbit].forms; Formation(f[rng.Next(f.Length)], Rnd(0, Math.PI * 2)); } }
 
-            if (!BonusOrbit && (r.fuel <= 0 || p53LastUsed && r.t >= p53EndUntil) && (!p53LastUsed || r.volleyT <= 0) && !r.holding && r.gravity.count == 0 && r.pend.Count == 0)
+            if (!BonusOrbit && (r.fuel <= 0 || p53LastUsed && r.t >= p53EndUntil) && (!p53LastUsed || r.volleyT <= 0) && ImpactsSettled())
             {
-                if (r.clean) { r.cleanKills = Math.Max(r.cleanKills, r.cleanGoal); DoBlast(EX, EY, 420); EndRun(); return; }   // 청산 출동은 연료를 다 쓰면 끝 — 늘 성공
+                if (r.clean) { DoBlast(EX, EY, 420); EndRun(); return; }   // 청산 출동은 연료를 다 쓰면 끝 — 늘 성공
                 r.fuel = 0; r.endT += dt;
                 if (r.endT > 1.3) EndRun();
             }

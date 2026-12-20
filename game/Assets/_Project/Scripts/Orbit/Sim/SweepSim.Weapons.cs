@@ -118,9 +118,11 @@ namespace SalvageRun.Orbit.Sim
         public double FrzMul => 2 * (1+.35*Lv("frost_brittle"));
         public double BossFrzMul => 1.25 + .15 * Lv("frost_brittle");
         public double FrostR => awkRad * (44 + 6 * EffectLevel("c_rad") + 8 * Lv("w_frz_u")) * (1 + Part("rad")) * (Lv("w_frz_u") >= 1 ? 1.3 : 1) * (1 + 0.2 * Lv("w_frz_u"));
+        double FrostDuration => FrostHold + .8 * Lv("frost_hold") + (Lv("w_frz_u")>0 ? .5 : 0) + .5 * Lv("w_frz_u");
+
         void FrostShot()
         {
-            var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostHold + .8*Lv("frost_hold") + (Lv("w_frz_u") >= 1 ? 0.5 : 0) + 0.25 * Lv("w_frz_u") + 0.25 * Lv("w_frz_u");   // 🔫 급속 냉각
+            var r = R; double cx = r.ax, cy = r.ay, rad = FrostR, hold = FrostDuration;
             bool crit = Rnd() < Crit, any = false; int dmg = Math.Max(1, RoundP(Pow * FrostK * (1 + 0.1 * Lv("w_frz_u")) * (crit ? CritX : 1)));
             for (int ji = 0, jn = r.junk.Count; ji < jn && ji < r.junk.Count; ji++)
             {
@@ -789,7 +791,7 @@ namespace SalvageRun.Orbit.Sim
             for (int k = 0; k < MissileN; k++)
             {
                 var tg = LockOn(r.ax, r.ay); if (tg == null) break;
-                DbgMisF++; r.missiles.Add(new Missile { x = ShipX, y = ShipY, vx = Rnd(-150, 150) + (k - MissileN / 2.0) * 80, vy = -260, tg = tg, manualLock = !AutoControlling && BossObjective(tg), life = 3, mul = awkPow * SteadyPower, smite = smiteShot, aimX = r.ax, aimY = r.ay });
+                DbgMisF++; r.missiles.Add(new Missile { awakened = awakening, x = ShipX, y = ShipY, vx = Rnd(-150, 150) + (k - MissileN / 2.0) * 80, vy = -260, tg = tg, manualLock = !AutoControlling && BossObjective(tg), life = 3, mul = awkPow * SteadyPower, smite = smiteShot, aimX = r.ax, aimY = r.ay });
                 any = true;
             }
             Emit(SwEv.Strike, r.ax, r.ay, 0, any ? 1 : 0);
@@ -1081,7 +1083,6 @@ namespace SalvageRun.Orbit.Sim
             if (d.frz > 0 && Lv("w_frz") > 0 && shatterDepth < 40) { shatterDepth++; Shatter(d); shatterDepth--; }
             var r = R;
             r.broke++; M.broken++;
-            if (r.clean) r.cleanKills++;
             switch (d.k) { case Vault: r.cVault++; break; case Rocket: r.cFuel++; break; case Chip: r.cChip++; break; case Sat: r.cSat++; break; case Tank: r.cTank++; break; case Big: r.cBig++; break; }
             if (d.k == Big) Record("big1", Loc.T("30년 떠다닌 우주선 잔해, 드디어 사라져"), Loc.T("큰 잔해 하나가 궤도에서 사라졌다. 청소업계는 「보험료가 아깝지 않다」고 했다."));
             // 연쇄 = 잇달아 부순 수 (어떤 무기든 · 1.6초 안에 다음 것을 부수면 이어진다)

@@ -29,7 +29,7 @@ static partial class Program
     }
 
     // Rank visible steps, including unaffordable ones. Save up for the preferred next purchase.
-    static List<string> Shop(SweepSim sim, string profile, out int affordable)
+    static List<string> Shop(SweepSim sim, string profile, out int affordable, string audit = null)
     {
         var bought = new List<string>();
         affordable = 0;
@@ -46,6 +46,13 @@ static partial class Program
                 double price = sim.TileCost(i);
                 double rank = price / Priority(sim, i, profile);
                 if (i == auto && profile != "cheap" && price <= sim.S.cash + 3 * sim.S.runAvg) rank = 0;
+                if (audit != null)
+                {
+                    string id=SweepSim.Nodes[i].id;
+                    if(sim.Frontier==1 && (audit=="power"&&id=="c_pow" || audit=="fuel"&&id=="c_fuel"))rank=-1;
+                    if(audit=="save" && (sim.Frontier==10 && SweepSim.SkillRoute(i)==1 ||
+                        sim.Frontier==11 && SweepSim.SkillRoute(i)==2))rank=-1;
+                }
                 if (rank < score) { best = i; score = rank; }
             }
             if (best < 0 || sim.State(best) != NodeSt.Can) return bought;
@@ -83,7 +90,7 @@ static partial class Program
         return (gate.x, gate.y);
     }
 
-    static void Fly(SweepSim sim, Random rng, bool ignoreSignatures, BossPilot pilot = null, double dt = Dt)
+    static void Fly(SweepSim sim, Random rng, bool ignoreSignatures, BossPilot pilot = null, double dt = Dt, int skipCues = 0, int holdCues = 0)
     {
         var run = sim.R;
         var auto = new SweepAutoAim();
@@ -103,7 +110,7 @@ static partial class Program
                 if (gate != null && pilot != null)
                     (tx, ty) = pilot.Aim(sim, gate, tick);
                 else if (gate != null)
-                    (tx, ty) = ignoreSignatures && sim.SignatureActive ? (gate.x, gate.y) : AimAtBoss(sim, gate);
+                    (tx, ty) = ((ignoreSignatures && sim.SignatureActive) || sim.Boss.failures + sim.Boss.successes < skipCues) ? (gate.x, gate.y) : AimAtBoss(sim, gate);
                 else if ((retarget -= dt) <= 0)
                 {
                     Densest(sim, rng, ref tx, ref ty);
@@ -115,6 +122,8 @@ static partial class Program
                 x += dx * k;
                 y += dy * k;
                 fire = run.t % 3.7 >= .18;
+                if (holdCues > 0 && gate != null && sim.Boss.phase == 2 &&
+                    sim.Boss.failures + sim.Boss.successes < holdCues) fire = false;
             }
             if (sim.VolleyReady && (!sim.VolleyManual || manual)) sim.FireVolley();
             sim.BossPointer(x, y, manual && fire, manual && fire && !sim.MouseHeld);

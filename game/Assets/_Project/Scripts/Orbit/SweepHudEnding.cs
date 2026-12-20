@@ -107,29 +107,67 @@ namespace SalvageRun.Orbit
         static string ReachedOrbit(int rank) =>
             SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(rank,0,SweepSim.OrbitOrder.Length-1)]].name;
 
-        // Stop the scroll on the censored credit. Its timing follows the actual cast length.
-        // The feed in the cockpit and the closing credits share the exact same seven seats.
+        // The live camera and the end credits look into the same seven bays.
         void StandbyRow(float cx,float y,float w,float age)
         {
+            bool live=age<0;
+            float step=live?68:w+14;
+            float width=step*(StandbyPods+1);
+            float floor=y+w*2;
+            var steel=new Color(.086f,.168f,.23f);
+            var back=new Color(.018f,.054f,.082f);
+            CastBox(new Rect(cx-width/2,y-8,width,8),steel);
+            CastBox(new Rect(cx-width/2,floor,width,5),steel);
             for (int i=0;i<=StandbyPods;i++)
             {
-                float x = Mathf.Round(cx+(i-StandbyPods*.5f)*(w+14));
-                var pod = new Rect(x-w*.5f,y,w,w*2);
-                var glass = ClonePod(pod);
-                bool empty = i==StandbyPods;
-                if (!empty)
+                float x=Mathf.Round(cx+(i-StandbyPods*.5f)*step);
+                var pod=new Rect(x-w*.5f,y,w,w*2);
+                bool empty=i==StandbyPods;
+                float dim=live||empty ? 0 : Mathf.SmoothStep(0,1,(age-1.65f-i*.91f)/.55f);
+                if(dim>0)FilmSound(i+1,"tick",.37f,1.12f-i*.082f);
+                Color light=empty?CastGold:CloneTeal;
+                float pulse=reduceMotion?0:(1+Mathf.Sin(Time.unscaledTime*2.7f+i*.75f))*.5f;
+                CastBox(new Rect(x-step/2+1,y,step-2,2*w),back);
+                CastBox(new Rect(x-15,y-6,30,13),steel);
+                CastBox(new Rect(x-10,y-4,20,2),Color.Lerp(light,steel,dim));
+                for(int side=-1;side<=1;side+=2)
                 {
-                    CloneBodyArt(BodyIn(glass),1,new Color(.77f,.89f,.98f),false);
-                    PodFront(glass,.85f,false,i);
+                    float edge=x+side*(step*.5f-4);
+                    CastBox(new Rect(edge-1,y+5,2,2*w-10),steel);
+                    CastBox(new Rect(edge-1,y+26,2,w*.66f),new Color(light.r,light.g,light.b,.29f));
                 }
-                float dim = empty ? 0 : Mathf.SmoothStep(0,1,(age-1.65f-i*.91f)/.55f);
-                if (dim>0)
+                var glass=ClonePod(pod);
+                if(!empty)
                 {
-                    FilmSound(i+1,"tick",.37f,1.12f-i*.082f);
-                    CastBox(pod,new Color(.014f,.029f,.052f,dim*.86f));
+                    Rect body=BodyIn(glass);
+                    body.y+=Bob(.85f,w/72,i);
+                    CloneBodyArt(body,1,new Color(.90f,.97f,1),false);
+                    PodFront(glass,.89f,false,i);
+                    if(!reduceMotion)
+                    {
+                        float scan=Mathf.Repeat(Time.unscaledTime*.28f-i*.17f,1);
+                        CastBox(new Rect(glass.x,glass.y+Mathf.Round(scan*(glass.height-2)),glass.width,2),
+                            new Color(.56f,1,.92f,Mathf.Sin(scan*Mathf.PI)*.46f));
+                    }
                 }
-                CastBox(new Rect(x-8,pod.yMax+3,16,2),empty?CastGold:Color.Lerp(CloneTeal,AirDark,dim));
-                if (empty) ReportText(new Rect(x-30,pod.yMax+6,60,18),"#0",13,"ffce74",center);
+                else
+                {
+                    PodFront(glass,0,false,i);
+                    CastBox(glass,new Color(.86f,.44f,.08f,.08f+pulse*.08f));
+                    Brackets(glass,light,6,2);
+                }
+                CastBox(new Rect(glass.x,glass.y,1,glass.height),new Color(light.r,light.g,light.b,.7f));
+                if(dim>0)CastBox(new Rect(x-step/2,y,step,2*w),new Color(.014f,.029f,.052f,dim*.94f));
+                CastBox(new Rect(x-11,floor+1,22,3),Color.Lerp(light,steel,dim));
+                if(empty)ReportText(new Rect(x-30,floor+6,60,22),"#0",16,"ffce74",center);
+                else if(live)
+                {
+                    for(int b=-3;b<=3;b++)
+                    {
+                        float h=reduceMotion?3:Mathf.Round(1+Mathf.Pow(Mathf.Max(0,Mathf.Cos(b*1.6f-Time.unscaledTime*4+i)),6)*6);
+                        CastBox(new Rect(x+b*4-1,floor+17-h,2,h*2),light);
+                    }
+                }
             }
         }
 
@@ -215,7 +253,7 @@ namespace SalvageRun.Orbit
                 }
                 EndGo(sim.M.awaitingSignOff ? 9 : 10);
             }
-            if (endStage == 9) { SignOffConsole(Time.unscaledTime-endAt); return true; }
+            if (endStage == 9) { ReturnSequence(Time.unscaledTime-endAt); return true; }
             float t = Time.unscaledTime-endAt;
             if (t > .32f && EndSkip())
             {

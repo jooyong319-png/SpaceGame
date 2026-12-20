@@ -34,8 +34,15 @@ namespace SalvageRun.Orbit.Sim
                 default: throw new ArgumentOutOfRangeException(nameof(slot));
             }
         }
-        /// <summary>🔧 포탑 그림 단계 (d4dda046 원본 규칙) — 전용 둘째 칸(_b) 2 · 각성(_x) 3 · 전용 칸 없는 배는 과부하 2 · ◆ 과열 사격 3</summary>
-        public int MainTier { get { var k = Ship < FormKey.Length ? FormKey[Ship] : null; if (k == null) return Lv("k_claw") > 0 ? 3 : Lv("c_over") > 0 ? 2 : 1; return FLv('x') > 0 ? 3 : FLv('b') > 0 ? 2 : 1; } }
+        // Visual tier only. The beam's last specialization completes its turret.
+        public int MainTier
+        {
+            get
+            {
+                if (Ship == 0) return Lv("g_curtain") > 0 ? 3 : Lv("c_pow") >= 2 ? 2 : 1;
+                return FLv('x') > 0 ? 3 : FLv('b') > 0 ? 2 : 1;
+            }
+        }
         public bool ShipAwakening => Ship >= 1 && FLv('x') > 0;
         public bool AwkOwned => ShipAwakening || Lv("w_chain_a") > 0 || Lv("w_frz_a") > 0 || Lv("w_clus_a") > 0;
         public double AwkGauge => R == null ? 0 : R.awkG;
@@ -43,7 +50,7 @@ namespace SalvageRun.Orbit.Sim
         public double AwakeningWait => R != null && R.awkG >= 1 && R.t < R.stormReadyAt
             && Lv("w_chain_a") > 0 && AwkEffectCount == 1 ? R.stormReadyAt - R.t : 0;
         public int AwkEffectCount => (Ship >= 1 && FLv('x') > 0 ? 1 : 0) + (Lv("w_chain_a") > 0 ? 1 : 0) + (Lv("w_frz_a") > 0 ? 1 : 0) + (Lv("w_clus_a") > 0 ? 1 : 0);
-        public string AwkName => AwkEffectCount > 1 ? (Loc.En ? "Combined awakening" : "복합 각성") : Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : Lv("w_chain_a") > 0 ? Loc.T("뇌운 핵") : Lv("w_frz_a") > 0 ? Loc.T("절대영도") : Loc.T("파쇄 성운");
+        public string AwkName => AwkEffectCount > 1 ? (Loc.En ? "Combined awakening" : "복합 각성") : Ship >= 1 && FLv('x') > 0 ? Ship switch { HarpoonShip => Loc.T("작살 폭우"), MissileShip => Loc.T("포화 발사"), _ => Loc.T("파쇄 성운") } : Lv("w_chain_a") > 0 ? Loc.T("뇌운 핵") : Lv("w_frz_a") > 0 ? Loc.T("빙창 낙하") : Loc.T("파쇄 성운");
         double awkPow = 1, awkRad = 1; bool awakening;
 
         /// <summary>각성 게이지 — 주포로 맞히기 · 부수기 · 관문은 하나만 맞혀도 참</summary>
@@ -95,7 +102,11 @@ namespace SalvageRun.Orbit.Sim
                 var tip = LaunchSide(TeslaCat, sx, sy);
                 for (int i = -1; i <= 1; i++) { r.ax = sx + i * 70; TeslaFrom(tip); }
             }
-            if (Lv("w_frz_a") > 0) { r.ax = sx; r.ay = sy; awkRad = 2.5; Emit(SwEv.Awake, sx, sy, FrostR, 105); double previousPower = wMul; wMul = UpgradeDamageScale(Lv("w_frz_u")); FrostShot(); wMul = previousPower; awkRad = 1; }
+            if (Lv("w_frz_a") > 0)
+            {
+                r.ax = sx; r.ay = sy;
+                CastFrostLances(sx, sy);
+            }
             if (Lv("w_clus_a") > 0)
             {
                 awkRad = 1.8;

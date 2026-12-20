@@ -311,6 +311,32 @@ namespace SalvageRun.Tests
             }
         }
 
+        [TestCase(10.0,false)]
+        [TestCase(10.0,true)]
+        [TestCase(.9,false)]
+        public void FarmFeedbackTracksActualFuelLossAndExpires(double fuel,bool stop)
+        {
+            var s=New();s.StartRun();s.ManualFire=true;
+            var r=s.R;
+            r.disturbanceAt=.05;
+            AimIdle(s,10);
+            Assert.IsTrue(r.WarningActive);
+            Assert.IsFalse(r.WeatherResultVisible);
+            r.fuel=fuel;
+            r.deadline=r.t;
+            if(stop)s.DebugKill(r.unstable);
+            AimIdle(s,1);
+            Assert.IsTrue(r.WeatherResultVisible);
+            Assert.AreEqual(stop,r.weatherStopped);
+            Assert.AreEqual(!stop && fuel>1,r.WeatherHit);
+            Assert.AreEqual(stop?0:-r.weatherFuel,r.lostToHazards,1e-6);
+            Assert.AreEqual(0,r.lostToBoss);
+            if(fuel<=1)Assert.AreEqual(0,r.weatherFuel);
+            r.t=r.weatherEnd+1.6;
+            Assert.IsFalse(r.WeatherResultVisible);
+            Assert.IsFalse(r.WeatherHit);
+        }
+
         [TestCase(1.0/30)]
         [TestCase(1.0/60)]
         [TestCase(1.0/144)]

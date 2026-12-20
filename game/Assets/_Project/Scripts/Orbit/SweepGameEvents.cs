@@ -12,8 +12,16 @@ namespace SalvageRun.Orbit
         // ───────────────────────────────── 사건 → 연출 · 소리
 
         SweepRun volleyFxRun;
+        SweepRun acousticRun;
+        double echoAt;
         void Consume()
         {
+            if (acousticRun != sim.R) { acousticRun = sim.R; echoAt = .35; }
+            if (acousticRun != null && !acousticRun.over && acousticRun.t >= echoAt)
+            {
+                if (sim.Boss.phase == 0) OrbitSfx.RegionEcho(sim.Rank,sim.M.endless);
+                echoAt = acousticRun.t + 7.7;
+            }
             if (sim.R != null && !sim.R.over && tallyRun != sim.R) { tallyRun = sim.R; runTally = 0; }
             LateBegin();                                                         // 🎯 11-10 탄이 닿을 때 터지게 (SweepGameLate.cs)
             while (sim.Events.Count > 0) { var e = sim.Events.Dequeue(); if (!LateHold(e)) PlayEv(e); }
@@ -22,6 +30,7 @@ namespace SalvageRun.Orbit
         {
             var at = PxToWorld(e.x, e.y);
             AttackEventLight(e,at);
+            CueAwakening(e, at);
             switch (e.kind)
             {
                 case SwEv.WeakHit: PopAt(e.x, e.y - 16, "×" + e.v.ToString("0.#"), Color.white, 13); OrbitSfx.Play("clank", 0.7f); break;   // 임시값
@@ -130,9 +139,17 @@ namespace SalvageRun.Orbit
                     if (e.k == 1) VolleyHitFx(PxToWorld(e.x, e.y + 20));
                     break;
                 case SwEv.Weather:
-                    OrbitSfx.Play(e.k==0?"boss_signal_warn":e.k==1?"supply":"boss_contact",e.k==2?.68f:.45f);
-                    if(e.k==2 && !GentleHazards){shake=Mathf.Max(shake,.13f);edgeGlow=Mathf.Max(edgeGlow,.48f);}
-                    if(e.k==1)Burst(at,Green,7,2.4f);
+                    if(e.k==0) OrbitSfx.Play("boss_signal_warn",.45f);
+                    else if(e.k==1)
+                    {
+                        OrbitSfx.Play("supply",.45f);
+                        Burst(at,Green,7,2.4f);
+                    }
+                    else if(e.v<0)
+                    {
+                        OrbitSfx.Play("boss_contact",.82f);
+                        if(!GentleHazards)shake=Mathf.Max(shake,.16f);
+                    }
                     break;
                 case SwEv.TraitFx:
                     PlanetTraitEvent(e);
