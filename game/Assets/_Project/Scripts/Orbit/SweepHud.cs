@@ -128,6 +128,7 @@ namespace SalvageRun.Orbit
         void Update()
         {
             if (sim == null) return;
+            if (game != null && (game.SaveBlocked || game.SaveFailed)) return;
             // Destructive confirmation takes priority over startup/ending transitions.
             if (wipeAsk)
             {
@@ -220,6 +221,7 @@ namespace SalvageRun.Orbit
             var contactKick=game.BossCockpitKick*(game.ViewRect.height/540f);
             // GUI Y grows downward; world/screen Y grows upward. Match the camera's physical impulse.
             GUI.matrix = Matrix4x4.TRS(new Vector3(contactKick.x, oy * scale-contactKick.y, 0), Quaternion.identity, new Vector3(scale, scale, 1));
+            if (game.SaveBlocked || game.SaveFailed) { ProtectedSavePanel(); return; }
             if (lockerOpen) { DrawLocker(); return; }
             if (diaryOpen) { DrawDiary(); return; }
             int award=ReadyAward();

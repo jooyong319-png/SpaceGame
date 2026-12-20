@@ -19,7 +19,10 @@ namespace SalvageRun.Orbit
         public Camera cam;
         public float timeScale = 1f;
 
-        const string StateKey = "sweep.state", MetaKey = "sweep.meta";
+        OrbitSaveStore saves;
+        public bool SaveBlocked => saves != null && !saves.Writable;
+        public OrbitSaveStore.Result SaveStatus { get; private set; }
+        public bool SaveFailed { get; private set; }
         public const float PxPerUnit = 50f;
 
         Sprite disc, ring, pixel, glow, bandSprite, square;
@@ -172,29 +175,29 @@ namespace SalvageRun.Orbit
 
         // ───────────────────────────────── 저장
 
-        // 💾 09-29 저장 안전 — 깨진 저장을 만나면 말없이 새 게임으로 시작해, 다음 저장이 그걸 덮어써 진행이 사라졌다.
-        //    켤 때 잘 불러온 저장은 「.good」 으로 복사해 두고, 불러오기가 실패하면 그걸로 되살린다. 깨진 것은 「.broken」 으로 남긴다.
-        public string LoadNote;                                                  // 되살렸으면 조종실에 한 줄 (SweepHud 가 보인다)
+        public string LoadNote;
         [System.Serializable] sealed class StateHeader { public int version; public int[] lv; }
         // JsonUtility creates empty Lists for missing fields; arrays preserve null so missing headers are rejected.
         [System.Serializable] sealed class MetaHeader { public int clone; public NewsItem[] news; public string[] flags; public PastCompany[] history; }
+        public void RetryLoad() { if (SaveBlocked) Load(); }
+
         void Load()
         {
-            string js = PlayerPrefs.GetString(StateKey, ""), jm = PlayerPrefs.GetString(MetaKey, "");
-            string gs = PlayerPrefs.GetString(StateKey + ".good", ""), gm = PlayerPrefs.GetString(MetaKey + ".good", "");
-            bool missingWithBackup = js == "" && jm == "" && (gs != "" || gm != "");
-            if (!missingWithBackup && TryLoad(js, jm, out sim))
+            saves = OrbitSaveStore.Current();
+            SaveStatus = saves.Open(out sim);
+            sim ??= new SweepSim();
+            if (SaveBlocked)
             {
-                if (!string.IsNullOrEmpty(js) || !string.IsNullOrEmpty(jm)) { PlayerPrefs.SetString(StateKey + ".good", js); PlayerPrefs.SetString(MetaKey + ".good", jm); PlayerPrefs.Save(); }
+                Debug.LogWarning("Progress protected: " + SaveStatus + " " + saves.LastError);
                 return;
             }
-            PlayerPrefs.SetString(StateKey + ".broken", js); PlayerPrefs.SetString(MetaKey + ".broken", jm);
-            if ((gs != "" || gm != "") && TryLoad(gs, gm, out sim)) LoadNote = Loc.T("저장 파일 손상 — 마지막 정상 저장으로 복구");
-            else { sim = new SweepSim(null, null); LoadNote = Loc.T("저장을 읽지 못해 새로 시작 — 손상된 저장은 따로 보관"); }
-            PlayerPrefs.Save();
-            Debug.LogWarning("[저장] " + LoadNote);
+            if (SaveStatus == OrbitSaveStore.Result.Recovered)
+                LoadNote = Loc.T("저장 파일 손상 — 마지막 정상 저장으로 복구");
+            if (SaveStatus == OrbitSaveStore.Result.Migrated || SaveStatus == OrbitSaveStore.Result.Recovered)
+                Save();
         }
-        static bool TryLoad(string js, string jm, out SweepSim sim)
+
+        internal static bool TryLoad(string js, string jm, out SweepSim sim)
         {
             sim = null;
             try
@@ -269,19 +272,23 @@ namespace SalvageRun.Orbit
 
         public void Save()
         {
-            if (sim == null) return;
-            PlayerPrefs.SetString(StateKey, JsonUtility.ToJson(sim.S));
-            PlayerPrefs.SetString(MetaKey, JsonUtility.ToJson(sim.M));
-            PlayerPrefs.Save();
+            if (sim == null || saves == null || SaveBlocked) return;
+            bool ok = saves.Write(sim);
+            if (!ok && !SaveFailed) Debug.LogWarning("Could not save progress: " + saves.LastError);
+            SaveFailed = !ok;
         }
 
-        /// <summary>엔딩 뒤 새 회사 — 기사 · 기록 · 지난 회사들은 남긴다 (§9-5)</summary>
-        public void WipeAll()
+        public bool WipeAll()
         {
-            PlayerPrefs.DeleteKey(StateKey); PlayerPrefs.DeleteKey(MetaKey);
-            PlayerPrefs.DeleteKey(StateKey + ".good"); PlayerPrefs.DeleteKey(MetaKey + ".good");   // 💾 지운 진행이 「되살리기」로 돌아오지 않게
-            PlayerPrefs.Save();
-            sim = new SweepSim();
+            var fresh = new SweepSim();
+            if (saves == null || !saves.Write(fresh, reset: true))
+            {
+                SaveFailed = true;
+                return false;
+            }
+            sim = fresh;
+            SaveFailed = false;
+            return true;
         }
 
         void OnApplicationQuit() { Save(); }
@@ -296,7 +303,7 @@ namespace SalvageRun.Orbit
         void Update()
         {
             if (sim == null) { Load(); return; }
-            if (externalFrameStep) return;
+            if (SaveBlocked || SaveFailed || externalFrameStep) return;
             RunCursor();                                                        // 🖱 출동 중에만 창 안에 가두고 조준 커서 (09-29)
             if (BgPause) return;                                                // ⏸ 출동 중 창을 벗어나면 판이 멈춘다 (빌드만)
             float dt = Time.deltaTime;

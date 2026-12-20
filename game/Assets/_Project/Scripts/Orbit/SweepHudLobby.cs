@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Orbit
@@ -53,7 +53,7 @@ namespace SalvageRun.Orbit
                 int min = Mathf.RoundToInt((float)sim.M.playSeconds / 60f);
                 string info = GateCount() + " · " + (min >= 60 ? min / 60 + Loc.T("시간 ") + min % 60 + Loc.T("분") : min + Loc.T("분"));
                 if (Btn(Loc.T("이어하기"), info, true)) LobbyContinue();
-                if (Btn(Loc.T("새로 시작"), Loc.T("처음부터 — 지금 회사와 기록 삭제"), false)) { wipeAsk = true; OrbitSfx.Play("tick", 0.7f); }
+                if (Btn(Loc.T("새로 시작"), UiText("진행 상황과 수집 기록 모두 삭제", "Erase all progress and collections"), false)) { wipeAsk = true; OrbitSfx.Play("tick", 0.7f); }
             }
             else if (Btn(Loc.T("시작하기"), Loc.T("청소부의 첫 출동"), true)) LobbyContinue();
             if (DiaryAvailable && Btn(UiText("서 PD의 일기","Seo’s diary"),null,false)) OpenDiary();
@@ -64,19 +64,43 @@ namespace SalvageRun.Orbit
             GUI.color = Color.white;
         }
 
-        // ⚠️ 새로 시작 확인 창 — 무엇이 지워지는지 보여 주고 고르게 한다
+        void ProtectedSavePanel()
+        {
+            GUI.color = Color.white;
+            var box = new Rect(vw / 2 - 280, RefH / 2 - 100, 560, 200);
+            GUI.color = new Color(.03f,.065f,.11f,.98f);
+            GUI.DrawTexture(box, white);
+            GUI.color = Color.white;
+            Frame(box, new Color(1,.7f,.3f), 2);
+            string explanation = game.SaveStatus == OrbitSaveStore.Result.Newer
+                ? UiText("더 최신 버전의 기록입니다. 게임을 업데이트하세요.", "This save needs a newer version. Please update the game.")
+                : game.SaveStatus == OrbitSaveStore.Result.Damaged
+                ? UiText("저장과 백업을 읽을 수 없습니다. 기록을 보존했습니다.", "Unreadable save and backup. Both have been kept.")
+                : UiText("저장 폴더의 접근 권한과 디스크 상태를 확인하세요.", "Check disk space and access to the save folder.");
+            if (game.SaveFailed)
+                explanation = UiText("저장 공간과 권한을 확인하세요. 지금 종료하면 진행을 잃을 수 있어요.", "Check disk space and permissions. Quitting may lose progress.");
+            Lbl(new Rect(box.x+12,box.y+18,536,36), game.SaveFailed ? UiText("저장 실패", "Save failed") : UiText("저장 기록 보호", "Save protected"), center);
+            Lbl(new Rect(box.x+12,box.y+62,536,40), Fit(explanation,14,526,center), center);
+            if (Bt(new Rect(box.x+32,box.y+132,228,42), UiText("다시 시도","Retry"), btn))
+            {
+                if (game.SaveBlocked) game.RetryLoad(); else game.Save();
+            }
+            if (Bt(new Rect(box.x+300,box.y+132,228,42), UiText("끝내기","Quit"), btn)) Application.Quit();
+        }
+
         void WipeConfirm()
         {
-            var M = sim.M;
             GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white);
             var w = new Rect(vw / 2 - 230, RefH / 2 - 130, 460, 250);
             GUI.color = new Color(0.06f, 0.05f, 0.05f, 0.98f); GUI.DrawTexture(w, white); Frame(w, new Color(1f, 0.42f, 0.35f), 2); GUI.color = Color.white;
             Lbl(new Rect(w.x, w.y + 18, w.width, 30), Loc.T("<size=20><b><color=#ffb3a8>정말 처음부터 할까요?</color></b></size>"), center);
             Lbl(new Rect(w.x + 30, w.y + 60, w.width - 60, 20), Loc.T("<size=13>아래 내용이 모두 삭제되며 되돌릴 수 없음</size>"), center);
-            string lost = Loc.T("청소부 #") + M.clone + " · " + Loc.T("남은 출동") + " " + sim.S.gateRuns + Loc.T("\n모은 기사 ") + M.news.Count + Loc.T(" · 특종 ") + M.scoops + (M.bestDepth > 0 ? Loc.T(" · 무한 궤도 ") + M.bestDepth + Loc.T("층") : "") + Loc.T("\n최고 연쇄 ") + M.bestChain;
+            string lost = UiText("현재 방송과 모든 강화", "Current broadcast and upgrades")
+                + "\n" + UiText("장식 · 테이프 · 업적 · 기사 · 일기", "Keepsakes, tapes, achievements, news and diary")
+                + "\n" + UiText("최고 연쇄와 무한 궤도 기록", "Best chain and endless records");
             Lbl(new Rect(w.x + 30, w.y + 88, w.width - 60, 70), "<size=13><color=#c8d0dc>" + lost + "</color></size>", center);
             var al = btn.alignment; btn.alignment = TextAnchor.MiddleCenter;
-            if (Bt(new Rect(w.x + 30, w.yMax - 62, 190, 40), Loc.T("<size=14><color=#ffb3a8>지우고 새로 시작</color></size>"), btn)) { game.WipeAll(); wipeAsk = false; LobbyContinue(); }
+            if (Bt(new Rect(w.x + 30, w.yMax - 62, 190, 40), Loc.T("<size=14><color=#ffb3a8>지우고 새로 시작</color></size>"), btn)) { if (game.WipeAll()) { wipeAsk = false; LobbyContinue(); } }
             if (Bt(new Rect(w.xMax - 220, w.yMax - 62, 190, 40), Loc.T("<size=14>취소</size>"), btn)) { wipeAsk = false; OrbitSfx.Play("tick", 0.6f); }
             btn.alignment = al;
         }

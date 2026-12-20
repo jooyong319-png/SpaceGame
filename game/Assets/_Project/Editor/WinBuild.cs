@@ -15,12 +15,17 @@ namespace SalvageRun.EditorTools
     {
         static bool building;
         [MenuItem("SalvageRun/윈도우 64비트 빌드")]
-        public static void Build()
+        public static void Build() => BuildChannel("standalone", new string[0]);
+        [MenuItem("SalvageRun/스토브 Windows 빌드")]
+        public static void BuildStove() => BuildChannel("stove", new[] { "ORBIT_STOVE" });
+        [MenuItem("SalvageRun/Steam Windows 빌드")]
+        public static void BuildSteam() => BuildChannel("steam", new[] { "ORBIT_STEAM" });
+        static void BuildChannel(string channel, string[] symbols)
         {
             if (building) throw new BuildFailedException("A Windows build is already running.");
             string root = Path.GetDirectoryName(Path.GetDirectoryName(Application.dataPath));
             string builds = Directory.CreateDirectory(Path.Combine(root, "Builds")).FullName;
-            string outDir = Path.Combine(builds, "OrbitSweeper_win64_" + System.DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff"));
+            string outDir = Path.Combine(builds, "OrbitSweeper_" + channel + "_win64_" + System.DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff"));
             string res = Path.Combine(builds, "build_result.txt");
             File.WriteAllText(res, "Building");
             building = true;
@@ -36,6 +41,7 @@ namespace SalvageRun.EditorTools
                     scenes = scenes,
                     locationPathName = Path.Combine(outDir, "OrbitSweeper.exe"),
                     target = BuildTarget.StandaloneWindows64,
+                    extraScriptingDefines = symbols,
                     options = BuildOptions.StrictMode
                 });
                 if (rep.summary.result != BuildResult.Succeeded || rep.summary.totalErrors != 0 ||
