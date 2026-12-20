@@ -336,7 +336,8 @@ static partial class Tests
         int before = a.R.pend.Count; a.DebugFireW(6, target.x, target.y);
         if (a.R.pend.Count <= before + 1) Fail("분열 포탄 파편 없음");
         a.S.lv[Ix("w_frz_a")] = 1; a.S.weapon = 5;
-        if (!a.AwkOwned || a.AwkName != "절대영도") Fail("장착 보조 무기 각성 없음");
+        if (!a.AwkOwned || a.AwkEffectCount != 1) Fail("냉동 각성 보유 상태 오류");
+        if (a.AwkName != "빙창 낙하") Fail("냉동 각성 이름 불일치: " + a.AwkName);
         Console.WriteLine("   보조 무기 냉동·전격·분열 동작 · 3칸 압축 · 자석 삭제");
     }
 

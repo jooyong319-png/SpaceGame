@@ -57,3 +57,16 @@ tools/logs/
 Builds/
 playlog.tsv
 milestones.tsv
+playlog.detail.tsv
+/playlog_old_*.tsv
+/playlog_*_test.tsv
+/game/Assets/InitTestScene*.unity
+/game/Assets/InitTestScene*.unity.meta
+/tools/pacing/out/
+**/__pycache__/
+/tools/**/bin/
+/tools/**/obj/
+/tools/**/*.log
+/tools/compile-*.rsp
+/tools/compile-*.dll
+/.claude/settings.local.json
