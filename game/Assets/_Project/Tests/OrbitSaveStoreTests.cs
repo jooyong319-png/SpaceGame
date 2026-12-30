@@ -49,6 +49,84 @@ namespace SalvageRun.Tests
         }
 
         [Test]
+        public void FirstSaveInterruptedAfterFlushRecoversBeforeLegacyImport()
+        {
+            var store = Store();
+            store.Open(out _);
+            var sim = new SweepSim();
+            sim.S.cash = 4567;
+            sim.M.earnedTapes = 7;
+            Assert.IsTrue(store.Write(sim));
+            string staged = Path.Combine(store.DirectoryPath, "progress.tmp");
+            File.Delete(store.Backup);
+            File.Move(store.Primary, staged);
+            var recover = new OrbitSaveStore(store.DirectoryPath, _ => throw new InvalidOperationException());
+            Assert.AreEqual(OrbitSaveStore.Result.Recovered, recover.Open(out var loaded));
+            Assert.AreEqual(4567, loaded.S.cash);
+            Assert.AreEqual(7, loaded.TapeBalance);
+            Assert.IsTrue(File.Exists(store.Primary));
+            Assert.IsFalse(File.Exists(staged));
+            Assert.IsTrue(recover.Write(loaded), recover.LastError);
+            Assert.IsTrue(File.Exists(store.Backup));
+            Assert.AreEqual(OrbitSaveStore.Result.Loaded, Store().Open(out _));
+        }
+
+        [Test]
+        public void StagingNeverOverridesCommittedProgressOrImportsIncompleteData()
+        {
+            var store = Store();
+            Directory.CreateDirectory(store.DirectoryPath);
+            string staged = Path.Combine(store.DirectoryPath, "progress.tmp");
+            File.WriteAllText(staged, "{");
+            Assert.AreEqual(OrbitSaveStore.Result.Empty, store.Open(out _));
+            var sim = new SweepSim();
+            sim.S.cash = 101;
+            Assert.IsTrue(store.Write(sim));
+            sim.S.cash = 202;
+            Assert.IsTrue(store.Write(sim));
+            File.Copy(store.Backup, staged);
+            Assert.AreEqual(OrbitSaveStore.Result.Loaded, Store().Open(out var loaded));
+            Assert.AreEqual(202, loaded.S.cash);
+            File.Delete(staged);
+            File.Move(store.Primary, staged);
+            Assert.AreEqual(OrbitSaveStore.Result.Recovered, Store().Open(out loaded));
+            Assert.AreEqual(101, loaded.S.cash);
+        }
+
+        [TestCase("n_hyper", "b_binary")]
+        [TestCase("n_sun", "b_white")]
+        public void AwakeningChoicesAndFinalBroadcastSurviveFileReloads(string nova, string gravity)
+        {
+            var store = Store();
+            store.Open(out _);
+            var sim = new SweepSim(new SweepState { main=0, planets=4095, orbit=SweepSim.OrbitOrder[11],
+                gateWait=0, gateRuns=1 }, new SweepMeta { bestZone=11, cleanReady=true }, 213);
+            foreach (var id in new[] { "n_seed", "n_twin", nova, "b_n", gravity })
+                sim.S.lv[Array.FindIndex(SweepSim.Nodes, n => n.id == id)] = 1;
+            sim.StartRun();
+            HomeFlightTestDriver.Finish(sim);
+            Assert.IsTrue(sim.M.awaitingSignOff);
+            Assert.IsTrue(store.Write(sim), store.LastError);
+            store = Store();
+            Assert.AreEqual(OrbitSaveStore.Result.Loaded, store.Open(out var ending));
+            Assert.IsTrue(ending.M.awaitingSignOff);
+            Assert.IsFalse(ending.TapeShopOpen);
+            Assert.IsTrue(ending.SignOff());
+            Assert.AreEqual(12, ending.TapeBalance);
+            ending.M.diaryPage = 6;
+            Assert.IsTrue(store.Write(ending), store.LastError);
+            Assert.AreEqual(OrbitSaveStore.Result.Loaded, Store().Open(out var after));
+            Assert.AreEqual(6, after.M.diaryPage);
+            Assert.IsTrue(after.M.won);
+            Assert.IsFalse(after.SignOff());
+            Assert.AreEqual(12, after.TapeBalance);
+            Assert.AreEqual(1, after.Lv(nova));
+            Assert.AreEqual(1, after.Lv(gravity));
+            Assert.AreEqual(1, after.Lv("b_binary") + after.Lv("b_white"));
+            Assert.AreEqual(1, after.Lv("n_hyper") + after.Lv("n_sun"));
+        }
+
+        [Test]
         public void FutureVersionOrTwoDamagedFilesPreventWrites()
         {
             var store = Store();

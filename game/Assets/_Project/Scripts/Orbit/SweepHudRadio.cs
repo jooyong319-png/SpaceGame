@@ -8,14 +8,18 @@ namespace SalvageRun.Orbit
         const float RadioHold = 7.6f;
         static readonly string[] RadioSamples = { "A01", "D01", "A21" };
         SweepState radioOwner;
-        string radioId, radioOverride, wrapSource, wrapped;
+        string radioCall, radioId, radioOverride, wrapSource, wrapped;
         float radioT, radioSoundAt;
         int radioSize;
         string[] radioLines;
         float pilotWidth;
+        int pilotExtra;
         float promptAt = -1f;
         bool radioReply, answeringNow, cuePlayed;
         float radioAge, radioKickAt;
+        float radioShade;
+        bool BriefingDue => CoreRequired && sim.M.clone == 1 && sim.M.totalRuns == 0
+            && !DockStory.Seen(sim.M, DockLines.Briefing);
         int spokenChars;
         bool Talking => radioOwner==sim.S && radioT>0 && RadioVisible;
         float PageEnd => answeringNow ? timing.answerDone : timing.done;
@@ -29,8 +33,43 @@ namespace SalvageRun.Orbit
         }
         void FinishReturn()
         {
-            if(!radioReply && ChatMode==ChatFull && radioOverride==null) ReturnChat(radioId);
+            // Only closing or explicitly skipping the whole call completes preflight.
+            if (radioCall == DockLines.Briefing && BriefingDue)
+            {
+                DockStory.Remember(sim.M, DockLines.Briefing);
+                game.Save();
+            }
+            if(!radioReply && ChatMode==ChatFull && radioOverride==null) ReturnChat(radioCall);
             ClearRadio();
+            if (reduceMotion) radioShade = 0;
+        }
+        // Follow the existing one-shot calls, so a skip also skips the extra line.
+        // Keep the reply in live chat attached to the original speaker.
+        string ReturnAdvice()
+        {
+            if (radioOverride != null || sim.M.endless) return null;
+            switch (radioId)
+            {
+                case "A01" when sim.M.totalRuns == 1 && sim.OwnsKeepsake(SweepSim.FirstSortiePlantId):
+                    return sim.Wearing(SweepSim.FirstSortiePlantId) ? "G02" : "G01";
+                case "D01" when sim.M.totalRuns == 2:
+                    // The free core and starter loadout are not purchases.
+                    return System.Array.Exists(sim.S.skillPaid, paid => paid > 0) ? null : "G03";
+                case "A02" when sim.M.clone == 1 && sim.Frontier == 0 && sim.GateUp:
+                    return sim.S.gateRuns switch { 2 => "G04", 3 => "G05", _ => null };
+                case "A09" when sim.M.legend == 0 && sim.Frontier == SweepSim.AutoUnlockZone:
+                    if (!sim.AutoUnlocked) return "G06";
+                    return game.autoMode ? "G07" : "G08";
+                default: return null;
+            }
+        }
+
+        float radioClickAfter;
+        void AdvanceRadioInput()
+        {
+            if (Time.unscaledTime < radioClickAfter) return;
+            AdvanceRadio();
+            radioClickAfter=Time.unscaledTime+(Talking?.12f:.23f);
         }
         void AdvanceRadio()
         {
@@ -49,6 +88,17 @@ namespace SalvageRun.Orbit
                 spokenChars=0;
                 radioSoundAt=radioAge;
                 OrbitSfx.Play("mic_open",.7f);
+            }
+            else if (DockLines.NextPage(radioId) is string next)
+            {
+                StartRadioPage(radioCall, next);
+                if (reduceMotion) radioAge = PageEnd;
+            }
+            else if (ReturnAdvice() is string tip)
+            {
+                FinishReturn();
+                StartRadio(tip);
+                if (reduceMotion) radioAge = PageEnd;
             }
             else FinishReturn();
         }
@@ -91,6 +141,7 @@ namespace SalvageRun.Orbit
                 int cut = words.IndexOf('\n');
                 split = cut >= 0;
                 float speed = Loc.En ? 44 : 24;
+                if (id == "A19c") speed = words.Length / .72f;
                 start = id == "A01" ? .54f : .13f;
                 firstEnd = start + (split ? cut : words.Length) / speed;
                 float wait = id switch
@@ -123,7 +174,7 @@ namespace SalvageRun.Orbit
         }
 
         RadioTiming timing;
-        string pilotLine;
+        string pilotLine, wrappedPilot;
         bool radioEnglish;
         void PrepareRadio()
         {
@@ -144,7 +195,7 @@ namespace SalvageRun.Orbit
         void ClearRadio()
         {
             radioOwner = null;
-            radioId = radioOverride = pilotLine = null;
+            radioCall = radioId = radioOverride = pilotLine = null;
             radioT = 0;
             radioReply=answeringNow=cuePlayed=false;
             promptAt=-1;
@@ -152,10 +203,14 @@ namespace SalvageRun.Orbit
             radioAge=0;
         }
 
-        void StartRadio(string id)
+        // Save and chat track the call, while each page has its own text and timing.
+        void StartRadio(string id) => StartRadioPage(id, id);
+
+        void StartRadioPage(string call, string id)
         {
             ClearRadio();
             radioOwner = sim.S;
+            radioCall = call;
             radioId = id;
             radioT = RadioHold;
             radioSoundAt = .16f;
@@ -170,11 +225,12 @@ namespace SalvageRun.Orbit
 
         void TickReturn()
         {
-            if (radioOwner != sim.S && radioOwner != null) ClearRadio();
-            if (!RadioVisible) return;
+            if (radioOwner != sim.S && radioOwner != null) { ClearRadio(); radioShade = 0; }
+            if (!RadioVisible) { radioShade = 0; return; }
+            if (radioT <= 0 && BriefingDue) StartRadio(DockLines.Briefing);
             // An intercepted message can resume after a sortie or a visit to the skill tree.
-            if (radioT <= 0 && ChatMode == ChatFull && storyPaused < 0 && Time.unscaledTime < glitchUntil) return;
-            if (radioT<=0 && (!string.IsNullOrEmpty(sim.S.pendingRadio) || sim.M.pendingEpisode != 0))
+            bool intercepted = ChatMode == ChatFull && storyPaused < 0 && Time.unscaledTime < glitchUntil;
+            if (radioT<=0 && !intercepted && (!string.IsNullOrEmpty(sim.S.pendingRadio) || sim.M.pendingEpisode != 0))
             {
                 var id = DockStory.TakeReturn(sim.S,sim.M,ChatMode == ChatFull);
                 if (DockLines.Has(id))
@@ -185,16 +241,20 @@ namespace SalvageRun.Orbit
                 }
                 game.Save();
             }
+            // Independent of the typewriter clock so clicks never flash the cockpit.
+            float target = radioT > 0 ? 1 : 0;
+            radioShade = reduceMotion ? target : Mathf.MoveTowards(radioShade, target, Time.unscaledDeltaTime / .18f);
             if (radioT <= 0) return;
             if (radioEnglish != Loc.En) PrepareRadio();
             radioAge=reduceMotion?PageEnd:Mathf.Min(PageEnd,radioAge+Time.unscaledDeltaTime);
             radioT=Mathf.Max(1,RadioHold-radioAge);
             PlayReturnCue();
             ShowRadioPrompt();
-            if(!radioReply && PageReady && (answeringNow || string.IsNullOrEmpty(pilotLine)))
+            if(!radioReply && PageReady && DockLines.NextPage(radioId) == null &&
+                (answeringNow || string.IsNullOrEmpty(pilotLine)))
             {
                 radioReply=true;
-                if(ChatMode==ChatFull && radioOverride==null) ReturnChat(radioId);
+                if(ChatMode==ChatFull && radioOverride==null) ReturnChat(radioCall);
             }
         }
 
@@ -214,7 +274,7 @@ namespace SalvageRun.Orbit
         void RadioMonitor(string who, bool go, bool seo, Color accent, bool speaking)
         {
             var screen=DeckSlot(21,29.5f,136,107);
-            float fade=reduceMotion ? 1 : Mathf.SmoothStep(0,1,radioAge/.11f);
+            float fade=reduceMotion || radioCall != radioId ? 1 : Mathf.SmoothStep(0,1,radioAge/.11f);
             void Fill(float x,float y,float w,float h,Color color)
             {
                 color.a*=fade;
@@ -243,7 +303,7 @@ namespace SalvageRun.Orbit
                 }
             }
             for(int i=0;i<28;i++)Fill(1,2+i*3.33f,134,.83f,new Color(.01f,.05f,.08f,.13f));
-            if(!reduceMotion && radioAge<.34f)
+            if(!reduceMotion && radioCall == radioId && radioAge<.34f)
                 Fill(2,2+88*radioAge/.34f,132,2,new Color(accent.r,accent.g,accent.b,.46f));
             Brackets(new Rect(screen.x+4,screen.y+4,128,88),new Color(accent.r,accent.g,accent.b,fade),7,1.5f);
             for(int i=0;i<4;i++)Fill(109+4*i,20-3*i,2.25f,3+3*i,accent);
@@ -292,7 +352,7 @@ namespace SalvageRun.Orbit
             float slide=reduceMotion?0:Mathf.Round(3*(1-Mathf.SmoothStep(0,1,age/.13f)));
             var face=Color.Lerp(accent,Color.white,reduceMotion?0:.63f*(1-Mathf.Clamp01(age/.26f)));
             var dark=new Color(.025f,.067f,.10f);
-            float w=Loc.En?144:reply?140:127;
+            float w=Loc.En?166:reply?140:127;
             float x=Mathf.Round(bubble.xMax-w-7), y=bubble.y+5+slide;
             var cap=new Rect(x,y,w,21);
             KeyPlate(new Rect(x,y+2,w,21),new Color(face.r*.42f,face.g*.45f,face.b*.5f));
@@ -317,19 +377,27 @@ namespace SalvageRun.Orbit
                 Dot(1,-3,1.75f,2,dark);
                 Dot(-4,3,2.3f,1.75f,dark);
             }
-            var hint=reply?UiText("클릭해서 답하기","Click to reply"):UiText("클릭해서 닫기","Click to close");
+            var hint=reply ? UiText("클릭해서 답하기","Click to reply")
+                : DockLines.NextPage(radioId) != null || ReturnAdvice() != null ? UiText("클릭해서 계속","Click to continue")
+                : UiText("클릭해서 닫기","Click to close");
             RadioText(new Rect(x+30,cap.y+1,w-31,20),hint,14,dark,1);
+            float push=reduceMotion?0:Mathf.Round(4*Mathf.Clamp01(1-age/.35f));
+            for(int j=-2;j<=2;j++)
+                CastBox(new Rect(x-10-2*Mathf.Abs(j)-push,cap.center.y+2*j-1,4,2),face);
         }
 
         void RadioBox()
         {
-            if (!Talking || Event.current.type!=EventType.Repaint) return;
+            if (Event.current.type!=EventType.Repaint || !RadioVisible) return;
+            if (radioShade > 0) FadeBroadcast(.28f * Mathf.SmoothStep(0, 1, radioShade));
+            if (!Talking) return;
             string who = DockLines.Speaker(radioId);
             string text = radioOverride ?? DockLines.Text(radioId);
             float age = radioAge;
             float entry = Mathf.Max(0, age - timing.start + .13f);
-            float fade=reduceMotion?1:Mathf.SmoothStep(0,1,entry/.18f);
+            float fade=reduceMotion || radioCall != radioId ? 1 : Mathf.SmoothStep(0,1,entry/.18f);
             bool seo = who=="서 PD", go = who=="고 영감";
+            float bubbleWidth = Loc.En ? 490 : 434;
             var accent = go ? new Color(1,.81f,.42f) : seo ? new Color(.38f,.93f,.82f) : new Color(.53f,.79f,1f);
             if (wrapSource != text)
             {
@@ -337,27 +405,30 @@ namespace SalvageRun.Orbit
                 radioSize = 17;
                 do
                 {
-                    wrapped = KWrap(text,radioSize,366);
+                    wrapped = KWrap(text,radioSize,bubbleWidth-36);
                     radioLines = wrapped.Split('\n');
                     if (radioLines.Length<=2 || radioSize<=14) break;
                     radioSize--;
                 } while (true);
                 if (!string.IsNullOrEmpty(pilotLine))
                 {
+                    wrappedPilot=KWrap(pilotLine,17,398);
+                    pilotExtra=24*(wrappedPilot.Split('\n').Length-1);
                     radioStyle ??= new GUIStyle(label) { richText=false, wordWrap=false };
                     radioStyle.fontSize=17;
                     pilotWidth=Mathf.Clamp(Mathf.Ceil(radioStyle.CalcSize(new GUIContent(pilotLine)).x)+54,Loc.En?252:226,430);
                 }
             }
-            int count = timing.Count(wrapped,age,reduceMotion);
+            // KWrap replaces spaces with line breaks. Only authored breaks carry a pause.
+            int count = Mathf.Min(wrapped.Length,timing.Count(text,age,reduceMotion));
             bool uttering = age >= timing.start && (age < timing.firstEnd || timing.split && age>=timing.second && age<timing.done);
             bool speaking = uttering && count>0 && wrapped[count-1] != '…' && wrapped[count-1] != '\n';
             bool answering=answeringNow;
-            int replyCount=answering?RadioTiming.Reveal(pilotLine.Length,age,timing.answer,timing.answerDone,reduceMotion):0;
+            int replyCount=answering?RadioTiming.Reveal(wrappedPilot.Length,age,timing.answer,timing.answerDone,reduceMotion):0;
             if(!PageReady)
             {
                 int emitted=answering?replyCount:count;
-                string phrase=answering?pilotLine:wrapped;
+                string phrase=answering?wrappedPilot:wrapped;
                 if(emitted>spokenChars && age>=radioSoundAt && char.IsLetterOrDigit(phrase[emitted-1]))
                 {
                     float pitch=answering?.89f:go?.72f:seo?1.13f:1.29f;
@@ -375,7 +446,8 @@ namespace SalvageRun.Orbit
             if(fade>0)
             {
                 // Go points at the sticker on the window frame. Leave it in view.
-                var r=new Rect(Mathf.Round(ox+183-(1-fade)*13),go?66:46,402,94+24*Mathf.Max(0,radioLines.Length-2));
+                var r=new Rect(Mathf.Round(ox+183-(1-fade)*13),go?66:46,bubbleWidth,94+24*Mathf.Max(0,radioLines.Length-2));
+                if(answering)fade*=.58f;
                 RadioBubble(r,accent,new Color(.036f,.094f,.153f),fade);
                 void LED(Rect rect)
                 {
@@ -405,10 +477,11 @@ namespace SalvageRun.Orbit
             {
                 float alpha=reduceMotion?1:Mathf.SmoothStep(0,1,(age-timing.answer)/.125f);
                 var blue=new Color(.48f,.84f,1);
-                var b=new Rect(Mathf.Round(ox+762-pilotWidth),253+Mathf.Round(8*(1-alpha)),pilotWidth,64);
+                int extra=pilotExtra;
+                var b=new Rect(Mathf.Round(ox+762-pilotWidth),253-extra+Mathf.Round(8*(1-alpha)),pilotWidth,64+extra);
                 RadioBubble(b,blue,new Color(.047f,.118f,.192f),alpha,true);
                 RadioText(new Rect(b.x+13,b.y+4,b.width-172,22),Loc.T("청소부"),13,blue,alpha);
-                RadioText(new Rect(b.x+13,b.y+26,b.width-26,27),pilotLine.Substring(0,replyCount),17,Color.white,alpha);
+                RadioText(new Rect(b.x+13,b.y+26,b.width-26,27+extra),wrappedPilot.Substring(0,replyCount),17,Color.white,alpha);
                 if(PageReady)RadioPrompt(b,blue,false);
             }
             GUI.color=before;

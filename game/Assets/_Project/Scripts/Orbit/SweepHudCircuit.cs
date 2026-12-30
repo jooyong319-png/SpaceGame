@@ -27,6 +27,40 @@ namespace SalvageRun.Orbit
         Rect circuitChatGuard;
         bool circuitChatVisible;
         bool BehindChat(Rect r) => circuitChatVisible && r.Overlaps(circuitChatGuard);
+        Rect CircuitPriceBox(Rect node) => new Rect(node.center.x-18*circuitZoom,node.yMax+circuitZoom,36*circuitZoom,10*circuitZoom);
+        int CoveredUpgrade(out int affordable,out Rect area)
+        {
+            affordable=0; area=default;
+            int choice=-1,best=-1;
+            if(!circuitChatVisible)return -1;
+            foreach(int key in circuitVisible)
+            {
+                var node=CircuitSquare(CircuitScreen(circuitPoints[key]),24*circuitZoom);
+                if(!node.Overlaps(planetArea))continue;
+                var price=CircuitPriceBox(node);
+                bool covered=BehindChat(node);
+                if(!covered&&(circuitZoom<.65f||!BehindChat(price)))continue;
+                var n=planetLayout.byStage[key];
+                bool next=CircuitStepState(n)==2;
+                if(!covered&&!next)continue;
+                bool can=next && sim.State(n.stat)==NodeSt.Can;
+                if(can)affordable++;
+                int rank=can?2:next?1:0;
+                if(rank<best || rank==best && key>=choice)continue;
+                best=rank; choice=key;
+                // Keep the cost and the bracket around the node clear of the panel as well.
+                area=CircuitSquare(node.center,36*circuitZoom);
+                if(next)area.yMax=price.yMax+3*circuitZoom;
+            }
+            return choice;
+        }
+        void RevealCoveredUpgrade(int key,Rect area)
+        {
+            circuitFocusNext=-1;
+            CircuitExpose(area);
+            chatFocusKey=key;
+            chatFocusUntil=Time.unscaledTime+2.5f;
+        }
         void CircuitExpose(Rect rect)
         {
             // A shallow vertical nudge keeps the chain in view without panning across the whole chat.
@@ -165,6 +199,7 @@ namespace SalvageRun.Orbit
             circuitZoom = circuitZoomGoal = CircuitStartZoom;
             circuitVisible.Clear();
             circuitAppeared.Clear();
+            guideKey=-1;
             circuitPurchases.Clear();
             circuitSpent.Clear();
             circuitDenied.Clear();
@@ -222,7 +257,7 @@ namespace SalvageRun.Orbit
                 if(CircuitOnCanvas(CircuitSquare(CircuitScreen(circuitPoints[key]),24*circuitZoom))&&CircuitSquare(CircuitScreen(circuitPoints[key]),28*circuitZoom).Contains(circuitMouse)){onItem=true;break;}
             }
             if(GUI.enabled&&inside&&e.type==EventType.MouseDown&&(e.button==1||e.button==2||e.button==0&&!onItem)){circuitDragArmed=true;e.Use();}
-            if(circuitDragArmed&&e.type==EventType.MouseDrag){circuitDragging=true;circuitZoomGoal=circuitZoom;circuitPan+=e.delta;circuitPanGoal=circuitPan;planetTipPlaced=false;e.Use();}
+            if(circuitDragArmed&&e.type==EventType.MouseDrag){chatFocusUntil=0;circuitDragging=true;circuitZoomGoal=circuitZoom;circuitPan+=e.delta;circuitPanGoal=circuitPan;planetTipPlaced=false;e.Use();}
             if(circuitDragArmed&&e.type==EventType.MouseUp){circuitDragArmed=circuitDragging=false;e.Use();}
         }
         void DrawCircuitBoard(float left,float right,ref int hover)
@@ -252,20 +287,20 @@ namespace SalvageRun.Orbit
                 circuitZoom=reduceMotion?circuitZoomGoal:Mathf.Lerp(circuitZoom,circuitZoomGoal,blend);
                 circuitPan=reduceMotion?circuitPanGoal:Vector2.Lerp(circuitPan,circuitPanGoal,blend);
             }
-            Lbl(new Rect(left+32,61,282,22),UiText("칸을 구매하면 다음 회로가 열립니다","Buy a node to reveal the next circuit"),routeTiny);
             // Draw continuously under the chat overlay; only interaction excludes the chat rectangle.
             DrawCircuitClip(planetArea,ref hover);
+            UpgradeHeading(left,right,hover);
             DrawCircuitPrices();
             DrawCircuitPurchaseOverlays();
-            int obscured=-1;
-            foreach(int key in circuitVisible)
+            int obscured=CoveredUpgrade(out int affordable,out Rect area);
+            if(obscured>=0)
             {
-                var r=CircuitSquare(CircuitScreen(circuitPoints[key]),24*circuitZoom);
-                if(!BehindChat(r)||!r.Overlaps(planetArea))continue;
-                if(obscured<0||key<obscured)obscured=key;
+                string message=affordable>0 ? UiText($"가려진 강화 보기 · 구매 가능 {affordable}", $"Show hidden upgrades · {affordable} ready")
+                    : UiText("가려진 칸 보기","Show covered node");
+                var button=new Rect(left+400,58,affordable>0?263:154,25);
+                if(BpBtn(button,Fit(message,14,button.width-12,center),affordable>0))
+                    RevealCoveredUpgrade(obscured,area);
             }
-            if(obscured>=0&&BpBtn(new Rect(left+322,58,154,25),UiText("가려진 칸 보기","Show covered node"),false))
-                CircuitExpose(CircuitSquare(CircuitScreen(circuitPoints[obscured]),32*circuitZoom));
             float footerX=left+302;var footer=new Rect(footerX,539,right-footerX-126,24);
             if(researchReveal.Count>0)
             {
@@ -391,7 +426,7 @@ namespace SalvageRun.Orbit
             {
                 var n=planetLayout.byStage[key];if(CircuitStepState(n)!=2)continue;
                 var node=CircuitSquare(CircuitScreen(circuitPoints[key]),24*circuitZoom);
-                var r=new Rect(node.center.x-18*circuitZoom,node.yMax+circuitZoom,36*circuitZoom,10*circuitZoom);
+                var r=CircuitPriceBox(node);
                 if(!CircuitOnCanvas(r)||!CircuitOnCanvas(node))continue;
                 bool overlap=false;
                 foreach(int other in circuitVisible)if(other!=key&&r.Overlaps(CircuitSquare(CircuitScreen(circuitPoints[other]),24*circuitZoom))){overlap=true;break;}
@@ -402,10 +437,10 @@ namespace SalvageRun.Orbit
                 var style=new GUIStyle(routeCenter){fontSize=Mathf.Max(r.height>=14?11:r.height>=9?9:8,Mathf.RoundToInt(10*circuitZoom*.54545f)),normal={textColor=can?new Color(1,.87f,.58f):new Color(.72f,.79f,.86f)}};
                 double amount=sim.StageCost(n.stat,n.from,n.level);
                 string price=blocked ? UiText("잠김","Locked") : KNum.Fmt(amount);
-                if(!blocked && style.CalcSize(new GUIContent(price)).x>r.width)price=RoutePrice(amount);
+                if(!blocked && style.CalcSize(new GUIContent(price)).x>r.width-6)price=RoutePrice(amount);
                 float width=Mathf.Min(r.width,Mathf.Ceil(style.CalcSize(new GUIContent(price)).x)+7);
                 CastBox(new Rect(Mathf.Round(r.center.x-width*.5f),r.y+1,width,r.height-2),new Color(.019f,.038f,.062f,.94f));
-                Lbl(r,Fit(price,style.fontSize,r.width,style,8),style);circuitPriceRects[key]=r;
+                Lbl(r,Fit(price,style.fontSize,r.width-5,style,8),style);circuitPriceRects[key]=r;
             }
         }
         void DrawCircuitPurchaseOverlays()

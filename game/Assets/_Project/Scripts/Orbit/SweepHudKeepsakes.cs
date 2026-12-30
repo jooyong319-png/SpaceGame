@@ -33,7 +33,7 @@ namespace SalvageRun.Orbit
             ReportText(r,text,size,ColorUtility.ToHtmlStringRGB(ink),center);
             return interact && Bt(r,GUIContent.none,GUIStyle.none);
         }
-        bool AtTapeShop => sim.TapeShopOpen && (sim.S.dead ? castPhase==6 :
+        bool AtTapeShop => sim.TapeShopOpen && (sim.RecapReady ? castPhase==6 :
             sim.M.won && !EndingFilm && endStage!=2);
 
         int prizeId=-1,prizeCount;
@@ -119,7 +119,7 @@ namespace SalvageRun.Orbit
             ReportText(new Rect(r.x+78,mid+4,305,22),reason,13,"b8cbdf");
             var shop=new Rect(r.xMax-214,mid-22,196,44);
             ReportText(new Rect(r.x+390,mid-17,r.width-630,34),UiText("보유  ","Balance  ")+sim.TapeBalance,16,"eaf4ff",cost);
-            if(LockerButton(shop,UiText("장식 구매  ▸","Shop  ▸"),TrinketGold,true,AtTapeShop,16))
+            if(LockerButton(shop,UiText("장식 구매  ▸","Buy decor  ▸"),TrinketGold,true,AtTapeShop,16))
                 OpenLocker();
         }
 
@@ -127,7 +127,9 @@ namespace SalvageRun.Orbit
         {
             showDockReport=false;
             lockerOpen=true;lockerSince=Time.unscaledTime;
-            SelectLockerPage((id<0?!AtTapeShop && sim.HasNewKeepsakes:SweepSim.Keepsakes[id].Award)?1:0);
+            bool showAward=id>=0?SweepSim.Keepsakes[id].Award:!AtTapeShop &&
+                (sim.HasNewKeepsakes || sim.CollectionCount==0 || !HasRegularDecor());
+            SelectLockerPage(showAward?1:0);
             if(id>=0)lockerId=id;
             OrbitSfx.Play("tick",.65f);
         }
@@ -181,21 +183,38 @@ namespace SalvageRun.Orbit
             if(kb.leftArrowKey.wasPressedThisFrame)SelectLockerPage((lockerPage+2)%3);
             if(kb.rightArrowKey.wasPressedThisFrame)SelectLockerPage((lockerPage+1)%3);
         }
+        bool HasRegularDecor()
+        {
+            for(int i=0;i<SweepSim.Keepsakes.Length;i++)
+                if(!SweepSim.Keepsakes[i].Award && sim.OwnsKeepsake(i))return true;
+            return false;
+        }
+
+        // Stable order during an open page. Equipping an item never moves it under the cursor.
+        readonly int[] lockerOrder=new int[SweepSim.Keepsakes.Length];
+        int lockerLength;
+        void ArrangeLocker(int page)
+        {
+            lockerLength=0;
+            for(int bucket=0;bucket<=3;bucket++)
+                for(int id=0;id<SweepSim.Keepsakes.Length;id++)
+                {
+                    var item=SweepSim.Keepsakes[id];
+                    if(item.Award!=(page==1))continue;
+                    bool own=sim.OwnsKeepsake(id);
+                    int rank=AtTapeShop && page==0 ? (own?2:item.price<=sim.TapeBalance?0:1)
+                        : sim.NewKeepsake(id)?0:own&&!sim.Wearing(id)?1:own?2:3;
+                    if(rank==bucket)lockerOrder[lockerLength++]=id;
+                }
+        }
         void SelectLockerPage(int page)
         {
             lockerPage=page;lockerActionAt=-5;
             if(page==2)return;
-            if(page==0 && AtTapeShop){
-                for(int i=0;i<SweepSim.Keepsakes.Length;i++){
-                    var item=SweepSim.Keepsakes[i];
-                    if(!item.Award && !sim.OwnsKeepsake(i) && item.price<=sim.TapeBalance){lockerId=i;return;}
-                }
-            }
-            for(int i=0;i<SweepSim.Keepsakes.Length;i++){
-                if(SweepSim.Keepsakes[i].Award!=(page==1))continue;
-                if(page==1 && sim.HasNewKeepsakes && !sim.NewKeepsake(i))continue;
-                lockerId=i;break;
-            }
+            ArrangeLocker(page);
+            lockerId=lockerOrder[0];
+            if(!AtTapeShop && page==1 && sim.CollectionCount==0)
+                lockerId=16; // First sortie: Ko's plant.
         }
         void LockerChanged(bool ok,string notice,bool purchase=false)
         {
@@ -224,13 +243,13 @@ namespace SalvageRun.Orbit
             var slot=Box(457,17,193,35);
             Recess(slot,DeckDisplay);
             TapeReader(slot);
-            ReportText(Box(71,16,192,36),shopping?UiText("정산  /  장식 상점","Settlement shop"):UiText("조종석 장식함","Cockpit collection"),21,"edf7ff",center);
+            ReportText(Box(71,16,192,36),shopping?UiText("정산  /  장식함","Decor collection"):UiText("조종석 장식함","Cockpit collection"),21,"edf7ff",center);
             ReportText(Box(270,16,180,36),UiText("장착 ","Worn ")+sim.WornCount+UiText("   /   보유 ","   /   Owned ")+sim.CollectionCount,14,"83e9c9",center);
             ReportText(Box(515,16,130,36),UiText("원본 테이프   ","Tapes   ")+sim.TapeBalance,16,"ffce71",center);
             if(LockerButton(Box(661,16,139,36),UiText("모두 장착","Equip all"),ReportMint,false,sim.WornCount<sim.CollectionCount))
                 LockerChanged(sim.WearCollection(),UiText("보유 장식 전부 장착","All items equipped"));
             if(LockerButton(Box(812,16,113,36),UiText("닫기   ESC","Close   ESC"),LockerBright)) {CloseLocker();return;}
-            string[] tabs={shopping?UiText("장식 구매","Tape shop"):UiText("일반 장식","Collection"),UiText("업적 보상","Achievements")+(sim.HasNewKeepsakes?"  NEW":""),UiText("적용 효과","Active bonuses")};
+            string[] tabs={shopping?UiText("장식 구매","Buy decor"):UiText("일반 장식","Collection"),UiText("업적 보상","Achievements")+(sim.HasNewKeepsakes?"  NEW":""),UiText("적용 효과","Active bonuses")};
             for(int i=0;i<3;i++)
                 if(LockerButton(Box(32+i*196,60,190,38),tabs[i],i==1?TrinketGold:LockerBright,lockerPage==i)){
                     SelectLockerPage(i);OrbitSfx.Play("tick",.55f);
@@ -296,13 +315,16 @@ namespace SalvageRun.Orbit
         {
             bool awards=lockerPage==1;
             bool shopping=AtTapeShop;
+            if(lockerLength==0 || SweepSim.Keepsakes[lockerOrder[0]].Award!=awards)
+                ArrangeLocker(lockerPage);
             int col=awards?5:4,rows=awards?4:3;
             // Three rows of standard trinkets plus a wide slot for the winged badge.
             const float badgeRow=72;
             float w=Mathf.Floor((area.width+6)/col),h=Mathf.Floor((area.height+6-(awards?0:badgeRow))/rows);
             int k=0;
-            for(int id=0;id<SweepSim.Keepsakes.Length;id++){
-                var item=SweepSim.Keepsakes[id]; if(item.Award!=awards)continue;
+            for(int slot=0;slot<lockerLength;slot++){
+                int id=lockerOrder[slot];
+                var item=SweepSim.Keepsakes[id];
                 bool own=sim.OwnsKeepsake(id),on=sim.Wearing(id),selected=id==lockerId;
                 bool badge=id==SweepSim.AutoBadgeId;
                 var r=badge ? new Rect(area.x,area.yMax-badgeRow+6,area.width,badgeRow-6)
@@ -331,7 +353,7 @@ namespace SalvageRun.Orbit
                     }
                 }
                 string flag=on?UiText("장착 중","Worn"):sim.NewKeepsake(id)?"NEW":own?UiText("보유","Owned"):
-                    awards?UiText("미달성","Locked"):UiText("테이프 ","Tapes ")+item.price;
+                    awards?UiText("미달성","Locked"):!shopping?UiText("미보유","Not owned"):UiText("테이프 ","Tapes ")+item.price;
                 bool affordable=shopping && !awards && !own && item.price<=sim.TapeBalance;
                 string ink=on?"7eecca":sim.NewKeepsake(id)||affordable?"ffcc72":"abbfd3";
                 if(badge){
@@ -351,7 +373,7 @@ namespace SalvageRun.Orbit
                     else DrawTrinket(id,art);
                     GUI.color=Color.white;
                     if(awards&&!own&&id>=28)CastBox(art,new Color(.03f,.07f,.12f,.54f));
-                    ReportText(new Rect(r.x+4,r.yMax-21,r.width-8,18),item.Name,13,selected?"ffdd93":"d5e8f6",center);
+                    ReportText(new Rect(r.x+2,r.yMax-21,r.width-4,18),item.Name,Loc.En ? 12 : 13,selected?"ffdd93":"d5e8f6",center);
                 }
                 if(Bt(r,GUIContent.none,GUIStyle.none)){
                     lockerId=id;lockerActionAt=-5;OrbitSfx.Play("tick",.46f);
@@ -365,7 +387,7 @@ namespace SalvageRun.Orbit
             var item=SweepSim.Keepsakes[id];
             bool own=sim.OwnsKeepsake(id),on=sim.Wearing(id);
             Rect B(float top,float h)=>new Rect(r.x+15,r.y+top,r.width-30,h);
-            ReportText(B(12,25),item.Award?UiText("업적 전용","Achievement only"):UiText("상점 전용","Shop exclusive"),14,item.Award?"ffcf7e":"8edbfc",center);
+            ReportText(B(12,25),item.Award?UiText("업적 전용","Achievement only"):UiText("테이프 전용","Tapes only"),14,item.Award?"ffcf7e":"8edbfc",center);
             var stage=B(47,134);
             if(item.Award&&!own)
             {

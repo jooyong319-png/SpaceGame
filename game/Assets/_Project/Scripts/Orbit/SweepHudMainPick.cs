@@ -7,6 +7,34 @@ namespace SalvageRun.Orbit
     {
         int castPick = -1;
         float castPickAt;
+        int trialShip=-1;
+        float trialStart;
+
+        void PreviewShot(Rect card,int ship)
+        {
+            if(trialShip!=ship){ trialShip=ship; trialStart=Time.unscaledTime; }
+            var rail=new Rect(card.x+227,card.y+64,158,22);
+            CastBox(rail,DeckDisplay);
+            Color ink=ship==0?DeckBlue:ship==1?TrinketGold:ReportMint;
+            float clock=Time.unscaledTime-trialStart;
+            // Two short examples, then leave the trajectory in place.
+            float head=reduceMotion||clock>1.56f?1:Mathf.Clamp01((clock%.78f)/.58f);
+            for(int j=0;j<=36;j++)
+            {
+                float u=j/36f;
+                float y=ship==0?0:ship==1? -6*Mathf.Sin(u*Mathf.PI): 7*(1-Mathf.Abs(2*u-1));
+                bool passed=u<=head;
+                float px=rail.x+7+4*j, py=rail.y+11+Mathf.Round(y);
+                if(passed || j%3==0)CastBox(new Rect(px,py,ship==0?4:3,2),passed?ink:ReportEdge);
+                if(j==18&&ship==2||j==36)
+                {
+                    CastBox(new Rect(px-4,py-3,9,8),passed?ink:LockerBright);
+                    CastBox(new Rect(px-2,py-5,5,12),passed?ink:LockerBright);
+                    CastBox(new Rect(px-2,py-1,4,3),DeckInk);
+                }
+                if(j==Mathf.FloorToInt(36*head))CastBox(new Rect(px-2,py-1,6,4),Color.white);
+            }
+        }
 
         void MainChoice()
         {
@@ -96,6 +124,7 @@ namespace SalvageRun.Orbit
                     state = UiText(planet + " 도달 시 해금", "Reach " + planet + " to unlock");
                 }
                 Line(r.x + 127, (int)r.y + 65, 264, 14, state, chosen ? "ffdc82" : open ? "89ecda" : "bdd8ed");
+                if(hover)PreviewShot(r,i); else if(trialShip==i)trialShip=-1;
                 if (hover && Event.current.type == EventType.MouseDown && Event.current.button == 0)
                 {
                     castPick = i; castPickAt = Time.unscaledTime;

@@ -22,6 +22,7 @@ namespace SalvageRun.Orbit
         public string DirectoryPath { get; }
         public string Primary => Path.Combine(DirectoryPath, "progress.json");
         public string Backup => Path.Combine(DirectoryPath, "previous.json");
+        string Staged => Path.Combine(DirectoryPath, "progress.tmp");
         public bool Writable { get; private set; }
         public string LastError { get; private set; }
         string lastChecksum;
@@ -120,6 +121,19 @@ namespace SalvageRun.Orbit
                     return Result.Recovered;
                 }
                 if (result != Result.Empty || backup != Result.Empty) return Result.Damaged;
+                // A first save may have been flushed but not renamed when the player
+                // exited. Never let a staged file displace either committed generation.
+                if (File.Exists(Staged))
+                {
+                    var pending = Read(Staged, out sim);
+                    if (pending == Result.Newer) return pending;
+                    if (pending == Result.Loaded)
+                    {
+                        File.Move(Staged, Primary);
+                        Writable = true;
+                        return Result.Recovered;
+                    }
+                }
                 if (legacy != null)
                 {
                     result = LegacyPair("", out sim);
@@ -152,7 +166,7 @@ namespace SalvageRun.Orbit
         public bool Write(SweepSim sim, bool reset = false)
         {
             if (!Writable || sim == null) return false;
-            string temp = Path.Combine(DirectoryPath, "progress.tmp");
+            string temp = Staged;
             try
             {
                 SweepSaveValidation.Validate(sim.S, sim.M);

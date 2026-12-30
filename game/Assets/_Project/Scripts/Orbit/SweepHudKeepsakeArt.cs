@@ -161,7 +161,8 @@ namespace SalvageRun.Orbit
             var b=TrinketCrop[id];
             return new Rect(x-(b.hook-b.x+.5f)*h/b.h,y,h*b.w/b.h,h);
         }
-        float Swing(int id,float time)=>reduceMotion?0:3*Mathf.Sin(time*(1.42f+id%6*.12f)+id*1.38f);
+        float Swing(int id,float time)=>reduceMotion?0:
+            Mathf.Lerp(3,1.5f,Cruise.Motion)*Mathf.Sin(time*(1.42f+id%6*.12f)+id*1.38f)+Cruise.Pendulum(id);
         // Use the same coordinates as the art, including chat-safe positions and swinging charms.
         int DeckItemAt(Vector2 mouse)
         {

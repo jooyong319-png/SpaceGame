@@ -16,7 +16,8 @@ namespace SalvageRun.Orbit
         const float TapeErased=1.64f, BackupOne=2.83f, AllCopies=4.96f, SavedVoice=5.96f;
         const float VaultDoors=1.73f, LastSeat=3.68f, NextShift=5.68f;
 
-        internal float BroadcastLevel => FirstAccident && castPhase <= 3 ? .18f :
+        internal float BroadcastLevel => sim.HomeFlight ?
+            1f-Mathf.SmoothStep(0,1,((float)sim.R.t-31.5f)/.58f) : FirstAccident && castPhase <= 3 ? .18f :
             sim.M.awaitingSignOff ? .35f : radioT > 0 && flow == 2 ? .78f : 1f;
     }
 }

@@ -6,6 +6,10 @@ namespace SalvageRun.Orbit.Sim
     // ⚔ 무기 · 빔 · 맞음 · 부서짐 · 돈 받기 (09-28 나눔)
     public sealed partial class SweepSim
     {
+        // Presentation milestones only. The payout multiplier has its own cap.
+        public static readonly IReadOnlyList<int> ChainMarks =
+            Array.AsReadOnly(new[] { 0, 10, 30, 80, 200, 500, 750, 1000, 1500 });
+
         // ───────────────────────── ⚔ 무기 여섯 더 (09-24 설계서 4단계) — 진공 청소기 · 기뢰 · 냉동 빔 · 분열탄 · 자석 펄스 · 레일건
         public static readonly double[] FireRate = { 1, 0.25, 1, 0.25, 2.2, 0.25, 1.6, 3, 3.2 };   // 무기마다 쏘는 간격 (Gap 배수)
         double BPower(string w) => (1 + 0.2 * Lv("w_" + w + "_be")) * (Lv("w_" + w + "_bx") > 0 ? 2 : 1);   // 임시값
@@ -304,7 +308,7 @@ namespace SalvageRun.Orbit.Sim
             if (ManualFire && !FireHeld && !(r.presses > 0 && r.t - r.lastPress <= .15)) return;                               // 👆 수동 공격 — 누르고 있는 동안만 (09-26 사장님 「공격을 수동으로 바꿔 봐」)
             if (r.fuel <= 0 || !TargetNear(r.ax, r.ay)) { r.next = 0; return; }
             double over = Lv("c_over") > 0 && r.fuel < 5 ? 0.5 : 1;
-            r.next = Gap / MainRateFactor * over * Rate(0) / ((1 + SpinMax * SpinFrac) * (Lv("x_barrage") > 0 ? 1.4 : 1));   // 임시값
+            r.next = (r.clean ? .72 : 1) * Gap / MainRateFactor * over * Rate(0) / ((1 + SpinMax * SpinFrac) * (Lv("x_barrage") > 0 ? 1.4 : 1));   // 임시값
             r.fuel = Math.Max(0, r.fuel - ShotFuel * r.next * BaseBurnFactor); r.lastShot = r.t;                 // ⛽ 쏠 때마다 — 간격에 비례해서 연사가 빨라도 초당 몫은 같다
             Fire(0); Procs(); MainShotAfter();                                   // ✨ 배 전용 각성
             if (Rnd() < DoubleShotChance && ExtraPrimary(1)) Procs();
@@ -360,7 +364,7 @@ namespace SalvageRun.Orbit.Sim
         static double[] PodMounts() { var m = new List<double>(); for (int r = 0; r < 2; r++) for (int c = 0; c < 5; c++) { m.Add(596 + c * 22); m.Add(630 + r * 22); m.Add(9); } return m.ToArray(); }
         // 📷 10-10 궤도 확장 때 카메라는 넓어진 만큼의 절반만 물러난다 — 테가 화면에서 커져 「넓어졌다」가 보이고, 잔해는 덜 작아진다 · ◆ 광역 궤도면 상한도 같이
         public double ViewHalfAt(double widen) { var o = Orbits[S.orbit]; double bo = o.bi + (o.bo - o.bi) * widen; return Math.Min(7 * Math.Max(1, widen - 0.6), Math.Max(3.8, (o.bo + bo) / 2 * 0.0145)) * 1.1; }
-        public double ViewHalf => ViewHalfAt(Widen);   // SweepGame 카메라 크기와 같은 식 (월드 단위, 화면 절반 높이) — 계기판 몫 10% 물림
+        public double ViewHalf => R != null && HomeFlight ? HomeHalf : ViewHalfAt(Widen);   // SweepGame 카메라 크기와 같은 식 (월드 단위, 화면 절반 높이) — 계기판 몫 10% 물림
         public const double TurS = 1.4;                                        // 포구 크기 (시안보다 1.4배 — 09-24 작아 보였다)
         double bossCameraHalf,bossCameraX,bossCameraY;
         // Runtime view coordinates keep physical shots at the fixed cockpit muzzle during a boss zoom.
@@ -805,7 +809,10 @@ namespace SalvageRun.Orbit.Sim
                 if (m.tg == null || m.tg.dead) { m.manualLock = false; m.tg = LockOn(m.x, m.y, 160); }                 // 과녁이 먼저 부서지면 가까운 걸로
                 if (m.tg == null || m.life <= 0) { r.missiles.RemoveAt(i); continue; }
                 double dx = m.tg.x - m.x, dy = m.tg.y - m.y, L = Math.Sqrt(dx * dx + dy * dy) + 1e-6;
-                if (L < 12 + JR(m.tg) * 0.6)
+                // The incoming round travels in screen pixels. An aimed interceptor
+                // needs the same scale on a widened orbit to keep up with its last turn.
+                bool intercept = m.manualLock && m.tg.bossProjectile && m.tg == Boss.patrolShot?.junk && BossRank>0;
+                if (L < 12 + JR(m.tg) * (intercept ? 1 : .6))
                 {
                     bool crit = Rnd() < Crit;
                     double fk = (1 + 0.15 * FLv('b')) * (m.tg.sig == GateSig ? 1 + 0.3 * FLv('b') : 1);   // 🔫 관통 탄두
@@ -816,8 +823,9 @@ namespace SalvageRun.Orbit.Sim
                     OnHit(0.25);
                     r.missiles.RemoveAt(i); continue;
                 }
-                double wx = dx / L * MissileSpeed * (1+.4*Lv("fm_speed")), wy = dy / L * MissileSpeed * (1+.4*Lv("fm_speed"));       // 과녁 쪽으로 방향을 부드럽게 튼다 — 가속만 주면 과녁 둘레를 빙빙 돌다 수명이 끝났다 (22%만 맞음)
-                if (L < 70) { m.vx = wx; m.vy = wy; }
+                double speed = (intercept ? Math.Max(MissileSpeed,520*Boss.patrolUnit) : MissileSpeed) * (1+.4*Lv("fm_speed"));
+                double wx = dx/L*speed, wy = dy/L*speed;
+                if (L < (intercept ? Math.Max(70,80*Boss.patrolUnit) : 70)) { m.vx = wx; m.vy = wy; }
                 else { double k = 1 - Math.Exp(-7 * dt); m.vx += (wx - m.vx) * k; m.vy += (wy - m.vy) * k; }
                 m.x += m.vx * dt; m.y += m.vy * dt;
             }
@@ -876,7 +884,7 @@ namespace SalvageRun.Orbit.Sim
             var r = R;
             if (r.holding || r.fuel <= 0 || (!BombsOn && !r.clean) || r.t < r.gravity.released + GravityEcho) return;
             r.holeTriggered = true;
-            r.holding = true; r.holdT = 0; r.chain = 0; r.tier = 0; r.hx = r.ax; r.hy = r.ay; r.shots++;   // 임시값
+            r.holding = true; r.holdT = 0; if (!r.clean) { r.chain = 0; r.tier = 0; } r.hx = r.ax; r.hy = r.ay; r.shots++;   // 임시값
             StartGravity();
             if (Lv("z3_aim") > 0) Emit(SwEv.Proc, r.hx, r.hy, 0, 3);   // 임시값
             if (Lv("z3_fan") > 0) foreach (var d in r.junk) if (!d.dead && d.sig != GateSig) { double dx = d.x - r.hx, dy = d.y - r.hy, dot = dx * r.aimDirX + dy * r.aimDirY; if (dot > 0 && dot < 220 && Math.Abs(dx * r.aimDirY - dy * r.aimDirX) < dot * 0.65) { d.free = true; d.vx = -dx * 2; d.vy = -dy * 2; d.capT = 1; Emit(SwEv.Beam, d.x, d.y, 0, 0, null, r.hx, r.hy); } }   // 임시값
@@ -1089,7 +1097,8 @@ namespace SalvageRun.Orbit.Sim
             {
                 r.chain++; r.chainT = 1.6;
                 r.chainBest = Math.Max(r.chainBest, r.chain); M.bestChain = Math.Max(M.bestChain, r.chain);
-                int tier = r.chain >= 200 ? 4 : r.chain >= 80 ? 3 : r.chain >= 30 ? 2 : r.chain >= 10 ? 1 : 0;
+                int tier = r.tier;
+                while (tier + 1 < ChainMarks.Count && r.chain >= ChainMarks[tier + 1]) tier++;
                 if (tier > r.tier) { r.tier = tier; Emit(SwEv.Tier, d.x, d.y, r.chain, tier); }
                 if (r.chain == 30 || r.chain == 80 || r.chain == 200) Record("chain" + r.chain, Loc.T("민간 청소선, 잔해 ") + r.chain + Loc.T("개 연쇄 파괴") + (r.chain >= 200 ? Loc.T(" — 지상에서도 보였다") : ""), Loc.T("폭발이 폭발을 불렀다. 궤도일보 관측팀은 「케슬러 연쇄를 일부러 일으킨 첫 사례」라고 적었다."));
                 if (src == 2 && blastW && r.chain < ChainMax && Rnd() < ChainP) { r.pend.Add(new Blast { x = d.x, y = d.y, t = Rnd(0.06, 0.14), R = 40, w = true }); Emit(SwEv.ChainBloom,d.x,d.y,40*BlastK,0,null,blastOriginX,blastOriginY); }   // 무기 폭발만 번진다
@@ -1117,7 +1126,12 @@ namespace SalvageRun.Orbit.Sim
             if (src == 1) v *= DroneMag * DroneValK;
             if (src == 2 && redBlast) v *= RedBlastVal;                        // 💥 09-27 사장님 「폭발 잔해가 의미가 없다」 — 빨간 폭발에 휩쓸린 것은 값 ×1.5
             { double cm = Math.Min(r.chain, 200 + Part("combo")) / 200.0;          // 잇달아 부수면 값이 더 붙는다 (최대 ×2 · 어떤 무기든)
-              if (!r.clean && cm > 0) { r.chainBank += v * cm * BotEarn; r.chainX = d.x; r.chainY = d.y; }   // 💰 09-27 사장님 「연쇄 끝나면 돈을 파파팍」 — 보너스 합계만 세어 두었다가 연쇄가 끝날 때 보여 준다 (돈은 바로 들어간다 · 경제 그대로)
+              if (cm > 0)
+              {
+                  r.chainBank += v * cm * BotEarn;
+                  r.chainBankPeak = Math.Max(r.chainBankPeak, r.chain);
+                  r.chainX = d.x; r.chainY = d.y;
+              }
               v *= 1 + cm; }
             if (Lv("e_brink") > 0 && r.fuel > 0 && r.fuel <= 2 + Lv("e_brink") && d.sig != GateSig) { v *= 2; if (!r.brinkSaid) { r.brinkSaid = true; Emit(SwEv.Pop, EX, EY - 140, 0, 4, Loc.T("벼랑 끝! 값 ×2")); } }
             v *= p53Value;
@@ -1165,9 +1179,12 @@ namespace SalvageRun.Orbit.Sim
 
         void ChainPay()
         {   // 💰 연쇄가 끝나면 이번 연쇄로 더 붙은 돈을 한꺼번에 보여 준다 (돈은 부술 때 이미 들어갔다)
-            var r = R; if (r == null || r.chainBank < 1) { if (r != null) r.chainBank = 0; return; }
-            double v = r.chainBank; r.chainBank = 0;
-            Emit(SwEv.ChainPay, r.chainX, r.chainY, v, r.chain);
+            var r = R;
+            if (r == null) return;
+            if (r.chainBank >= 1)
+                Emit(SwEv.ChainPay, r.chainX, r.chainY, r.chainBank, Math.Max(r.chain, r.chainBankPeak));
+            r.chainBank = 0;
+            r.chainBankPeak = 0;
         }
     }
 }

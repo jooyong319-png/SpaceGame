@@ -20,7 +20,7 @@ namespace SalvageRun.Orbit.Sim
         // Encounter identity is independent of the last unlocked orbit and its economy.
         public int BossRank => EndlessBossFloor && S.endlessBoss > 0 ? S.endlessBoss - 1 : Frontier;
         public bool HasGate => M.endless ? EndlessBossFloor : Frontier < OrbitOrder.Length && !M.cleanReady;
-        public bool GateReady => HasGate;
+        public bool GateReady => HasGate && !OrbitWarpHidden;
         public bool GateUp => HasGate && (M.endless || S.gateWait <= 0);
         public int LaunchOrbit => M.endless ? Mobius : GateUp ? OrbitOrder[Frontier] : M.cleanReady ? MaxOrbit : S.orbit;
         public string GateName => HasGate ? GateNames[BossRank] : "";
@@ -106,7 +106,7 @@ namespace SalvageRun.Orbit.Sim
             int next = OrbitOrder[Frontier + 1];
             S.gateNext = next; S.gateFrac = 1; S.gateMax = 0; S.gateLines = 0;
             double bonus = S.runAvg; S.cash += bonus;
-            Emit(SwEv.Pop, d.x, d.y - 30, 0, 3, Loc.T("🛰 관문 붕괴! ") + Orbits[next].name + Loc.T(" 항로 · +") + Math.Round(bonus));
+            Emit(SwEv.Pop, d.x, d.y - 30, 0, 3, Loc.T("관문 붕괴!") + " " + Orbits[next].name + Loc.T(" 항로 · +") + Math.Round(bonus));
             Emit(SwEv.Act, 0, 0, 1, 0, GateName + Loc.T(" 붕괴 — ") + Orbits[next].name + Loc.T(" 항로"));
             AddNews(null, GateName + Loc.T(" 붕괴 — 민간 청소선이 해냈다"), Orbits[S.orbit].name + Loc.T(" 궤도를 막고 있던 ") + GateName + Loc.T("이(가) 부서졌다. ") + Orbits[next].name + Loc.T(" 항로가 열렸다."));
         }

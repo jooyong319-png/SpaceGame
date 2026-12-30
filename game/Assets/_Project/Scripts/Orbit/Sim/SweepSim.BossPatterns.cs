@@ -5,9 +5,18 @@ namespace SalvageRun.Orbit.Sim {
     StationCore, MoonVault, Sandstorm, OreSeam, GreatSpot, IceRing, EngineJump,
     Thunder, CometFall, IceFall, SolarBurst, RiftTear }
  public sealed class BossPatternTarget { public double flight,radius,resolvedAt,launchTime; public double x,y,startX,startY,endX,endY,startRot,hp=1,hit; public bool done,absorbed; public Junk junk; }
+ // A short relocation in the current orbit doesn't consume a turn in the attack deck.
+ public sealed class OrbitWarp {
+  public double foldAt,angle,x,y;
+  public bool landed;
+ }
  public sealed class BossPatternState {
   public readonly SignatureState signature = new SignatureState();
   public BossReplicaState replica;
+  public BossPatternTarget patrolShot;
+  public double patrolUnit, patrolLift;
+  public OrbitWarp orbitWarp;
+  public double wakeX, wakeY;
   public int projectileSequence;
   public bool hasReplicaPosition;
   public ulong replicaUsedPositions;
@@ -113,6 +122,7 @@ namespace SalvageRun.Orbit.Sim {
   public void DebugStartBossPattern(BossPatternKind kind) { BeginBossPattern(kind); }
   void BeginBossPattern(BossPatternKind kind) {
    var g=GateJunk;if(g==null||R.over)return;
+   EndPatrolShot();
    ClearSignature();
    ClearBossProjectiles();
    Boss.replica = null;
@@ -185,6 +195,7 @@ namespace SalvageRun.Orbit.Sim {
 
   BossPatternTarget FindBossTarget(Junk body, bool activeOnly = false)
   {
+   if (body!=null && Boss.patrolShot?.junk==body) return Boss.patrolShot;
    foreach (var target in Boss.targets)
     if (target.junk == body && (!activeOnly || !target.done)) return target;
    return null;
@@ -196,6 +207,7 @@ namespace SalvageRun.Orbit.Sim {
 
   bool BossOwnsMotion(Junk body)
   {
+   if (body.bossProjectile && body==Boss.patrolShot?.junk) return true;
    if (!BossPatternsEnabled || Boss.phase == 0) return false;
    if (body.sig == GateSig)
     return Boss.kind == BossPatternKind.Teleport
@@ -216,7 +228,7 @@ namespace SalvageRun.Orbit.Sim {
     }
     return 0;
    }
-   if(Boss.kind==BossPatternKind.Teleport&&Boss.phase==2&&Boss.t<BossTeleportAt)return 0;
+   if(OrbitWarpHidden || Boss.kind==BossPatternKind.Teleport&&Boss.phase==2&&Boss.t<BossTeleportAt)return 0;
    if(Boss.shield>0){int spent=(int)Math.Min(dmg,Math.Ceiling(Boss.shield));Boss.shield=Math.Max(0,Boss.shield-spent);return dmg-spent;}
    return dmg;
   }
@@ -245,7 +257,7 @@ namespace SalvageRun.Orbit.Sim {
 
   void BossPatternTick(double dt, bool aim)
   {
-   if (!BossPatternsEnabled) { if (SignatureActive) CancelBossPattern(); return; }
+   if (!BossPatternsEnabled) { if (SignatureActive || Boss.patrolShot!=null) CancelBossPattern(); return; }
    var gate = GateJunk;
    if (gate == null)
    {
@@ -257,6 +269,7 @@ namespace SalvageRun.Orbit.Sim {
    if (Boss.phase == 0)
    {
     Boss.cooldown -= dt;
+    if (Boss.patrolShot!=null) TickPatrolShot(gate);
     if (Boss.cooldown <= 0)
     {
      BeginBossPattern(BossPatternAt(BossRank, Boss.encounterTurn));
@@ -283,6 +296,7 @@ namespace SalvageRun.Orbit.Sim {
 
   void CancelBossPattern()
   {
+   EndPatrolShot();
    if(SignatureActive)ClearSignature();
    ClearBossProjectiles();
    if (Boss.kind == BossPatternKind.AbsorbAttack)
@@ -401,6 +415,12 @@ namespace SalvageRun.Orbit.Sim {
    if(SignatureActive)ClearSignature();
    Boss.phase = 0;
    Boss.cooldown = BossRecoverySeconds;
+   Boss.wakeX = Boss.wakeY = 0;
+   // Leave the opening orbit and the player's entire stagger window untouched.
+   if (BossRank==0 && (Boss.kind==BossPatternKind.StationCore || Boss.kind==BossPatternKind.Charge))
+    Boss.patrolShot=new BossPatternTarget { launchTime=R.t+StationLaunchTime };
+   else if(BossCruising)
+    Boss.patrolShot=new BossPatternTarget { launchTime=R.t+Boss.cooldown*Patrol.launch };
    // Replicas already orbit during the pattern. Other patterns resume from their exit position.
    if (Boss.kind == BossPatternKind.Replica || Boss.kind == BossPatternKind.Teleport) return;
    double dx = gate.x - EX, dy = gate.y - EY;

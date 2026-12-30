@@ -62,15 +62,18 @@ namespace SalvageRun.Orbit
         bool SettingsOnDeck=>flow==2&&sim.R.over&&!sim.M.won&&!sim.S.dead&&!lobby&&!CastOn&&sim.S.main>=0;
         Rect SettingsButtonRect()
         {
-            if(SettingsOnDeck)return DeckSlot(856,2,86,22);
+            if(SettingsOnDeck)return Loc.En ? DeckSlot(846,2,96,22) : DeckSlot(856,2,86,22);
             if(!sim.R.over&&!BossArrivalActive)return new Rect(vw-65,6,57,44);
-            if(flow==1&&sim.R.over&&!sim.S.dead)return new Rect(vw-73,22,66,31);
+            if(flow==1&&sim.R.over&&!sim.S.dead)return new Rect(vw-83,22,76,31);
             float sw = Mathf.Max(50, center.CalcSize(new GUIContent("<size=12>" + Loc.T("설정") + "</size>")).x + 12);   // 🌐 영어 Settings 는 넓다
             float sx = vw - 8 - sw; if (flow == 3 && sim.R.over && monTex != null) sx = Mathf.Min(vw - 2 - sw, Mathf.Max(sx, MonRight + 3));   // 🖥 11-25 정비고 모니터 테 오른쪽 위와 겹치지 않게 테 바깥으로
             var r = new Rect(sx, 8, sw, 22);
             // Reserve a separate header slot beside Close, including narrow 4:3 screens.
             if(flow==3&&sim.R.over&&sim.S.main>=0&&!sim.M.won)
+            {
+                sw = Mathf.Max(sw, Loc.En ? 76 : 58);
                 r=new Rect(MonRight-8-89-sw,21,sw,31);
+            }
             return r;
         }
 
@@ -120,7 +123,23 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(0.043f, 0.063f, 0.09f, 0.98f); GUI.DrawTexture(w, white); Frame(w, SweepGame.Amber, 2); GUI.color = Color.white;
             Lbl(new Rect(w.x + 22, w.y + 14, 200, 30), Loc.T("<size=20><b><color=#ffdf95>설정</color></b></size>"), label);
             if (Bt(new Rect(w.xMax - 104, w.y + 14, 88, 26), Loc.T("<size=12>닫기 Esc</size>"), btn)) settingsOpen = false;
-            float y = w.y + 62;
+            if ((lobby || sim.M.won) && HasProgress &&
+                Bt(new Rect(w.xMax-252,w.y+14,136,26),UiText("<size=12><color=#ffb494>기록 초기화</color></size>","<size=12><color=#ffb494>Reset save</color></size>"),btnOff))
+            {
+                settingsOpen=false;
+                wipeAsk=true;
+                OrbitSfx.Play("tick",.6f);
+            }
+            if (!lobby && sim.CanExitEndless &&
+                DeckKey(new Rect(w.xMax-282,w.y+11,166,32),ExitEndlessLabel,deckStop))
+                AskExitEndless();
+            string detail=null;
+            float y = w.y + 54;
+            void Divider()
+            {
+                CastBox(new Rect(w.x+22,y,456,1),new Color(.18f,.26f,.36f));
+                y+=8;
+            }
             bool changed = false;
             void Slider(string name, ref float v)
             {
@@ -131,28 +150,37 @@ namespace SalvageRun.Orbit
                 Lbl(new Rect(sr.xMax + 10, y, 60, 24), "<size=13>" + Mathf.RoundToInt(v * 100) + "%</size>", label);
                 var hit = new Rect(sr.x - 8, y, sr.width + 16, 26); var e = Event.current;
                 if ((e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && hit.Contains(e.mousePosition)) { v = Mathf.Clamp01((e.mousePosition.x - sr.x) / sr.width); v = Mathf.Round(v * 20) / 20f; changed = true; e.Use(); }
-                y += 34;
+                y += 33;
             }
-            int Pick(string name, int cur, string[] opts)
+            int Pick(string name, int cur, string[] opts,string tip=null)
             {
                 Lbl(new Rect(w.x + 24, y, 140, 24), "<size=14>" + name + "</size>", label);
                 float bw = Mathf.Min(80, (w.width - 190) / opts.Length - 4);   // 단추가 넷이어도 창 안에
                 for (int k = 0; k < opts.Length; k++)
-                    if (Bt(new Rect(w.x + 170 + k * (bw + 4), y, bw, 26), Fit(k == cur ? "<color=#ffdf95><b>" + opts[k] + "</b></color>" : "<color=#dbe5f2>" + opts[k] + "</color>", 12, bw - 6, btn, 9), btn)) { cur = k; changed = true; OrbitSfx.Play("tick", 0.6f); }
-                y += 34; return cur;
+                {
+                    var key = new Rect(w.x+170+k*(bw+4),y,bw,26);
+                    if (Bt(key,Fit(k==cur?"<color=#ffdf95><b>"+opts[k]+"</b></color>":"<color=#dbe5f2>"+opts[k]+"</color>",13,bw-7,btn,10),btn))
+                    {
+                        cur=k; changed=true; OrbitSfx.Play("tick",.6f);
+                    }
+                    if(k==cur) CastBox(new Rect(key.x+3,key.yMax-3,key.width-6,2),TrinketGold);
+                }
+                if(tip!=null && new Rect(w.x+16,y,w.width-32,28).Contains(Event.current.mousePosition))detail=tip;
+                y+=33; return cur;
             }
             Slider(Loc.T("전체 소리"), ref vol);
             Slider(Loc.T("효과음"), ref sfxVol);
             Slider(Loc.T("배경음"), ref OrbitMusic.Vol);
+            Divider();
             {   // 🌐 언어 — 09-28부터 고르면 바로 바뀐다 (Loc.SetLang 이 표의 글자를 갈아 끼운다)
                 int sl = Loc.En ? 1 : 0, nl = Pick("언어 · Language", sl, new[] { "한국어", "English" });
                 if (nl != sl) { LocBoot.Apply(nl); OrbitSfx.Play("tick", 0.6f); }
             }
-            shakeLv = Pick(Loc.T("화면 흔들림"), shakeLv, new[] { Loc.T("켬"), Loc.T("줄임"), Loc.T("끔") });
-            flashLv = Pick(Loc.T("번쩍임"), flashLv, new[] { Loc.T("켬"), Loc.T("줄임") });
-            perspLv = Pick(Loc.T("원근감"), perspLv, new[] { Loc.T("끔"), Loc.T("켬") });
-            deckLighting = Pick(UiText("계기판 조명", "Panel lights"), deckLighting, new[] { Loc.T("끔"), Loc.T("켬") });
-            flightLighting = Pick(UiText("전투 연출", "Combat FX"), flightLighting, new[] { UiText("기본","Classic"), UiText("강화","Enhanced") });
+            shakeLv = Pick(Loc.T("화면 흔들림"), shakeLv, new[] { Loc.T("켬"), Loc.T("줄임"), Loc.T("끔") },UiText("조종석 기울기, 키링 흔들림과 피격 진동을 조절합니다.","Cabin tilt, swaying charms and impact shake."));
+            flashLv = Pick(Loc.T("번쩍임"), flashLv, new[] { Loc.T("켬"), Loc.T("줄임") },UiText("피격과 연쇄가 터질 때 빛의 세기를 줄입니다.","Reduces bright flashes from hits and chains."));
+            perspLv = Pick(Loc.T("원근감"), perspLv, new[] { Loc.T("끔"), Loc.T("켬") },UiText("가까운 파편과 멀리 있는 별의 속도 차이를 표현합니다.","Nearby debris passes faster than distant stars."));
+            deckLighting = Pick(UiText("계기판 조명", "Panel lights"), deckLighting, new[] { Loc.T("끔"), Loc.T("켬") },UiText("조종석에 비치는 행성 빛과 계기판의 반사광입니다.","Planet light and reflections on the dashboard."));
+            flightLighting = Pick(UiText("전투 연출", "Combat FX"), flightLighting, new[] { UiText("기본","Classic"), UiText("강화","Enhanced") },UiText("무기와 잔해에 비치는 빛의 표현을 바꿉니다.","Changes weapon lighting on nearby debris."));
             int chatMode = ChatMode;
             int selectedChat = Pick(Loc.T("시청자 채팅"), chatMode, new[] {
                 Loc.T("끔"), UiText("전체","Full"), UiText("핵심만","Key only") });
@@ -163,6 +191,7 @@ namespace SalvageRun.Orbit
                 ClearConversation();
                 chatWasOff = true;
             }
+            Divider();
             int fs = PlayerPrefs.GetInt("orbit.screen", 0);
             int nf = Pick(Loc.T("화면"), fs, new[] { Loc.T("전체 화면"), Loc.T("창") });
             if (nf != fs) { PlayerPrefs.SetInt("orbit.screen", nf); PlayerPrefs.Save(); ApplyScreen(); }
@@ -177,7 +206,9 @@ namespace SalvageRun.Orbit
                 int nw = Pick(Loc.T("창 크기"), ws, sizes);
                 if (nw != ws) { PlayerPrefs.SetInt("orbit.win", nw); PlayerPrefs.Save(); ApplyScreen(); }
             }
-            Lbl(new Rect(w.x + 24, w.yMax - 30, w.width - 48, 20), Loc.T("<size=11><color=#8a93a3>저장은 자동 · M = 소리 끄기 · Esc = 닫기</color></size>"), label);
+            float helpWidth=!lobby && sim.R.over ? 327 : 451;
+            string help=detail ?? UiText("자동 저장  ·  M 음소거  ·  Esc 닫기","Auto-save  ·  M mute  ·  Esc close");
+            ReportText(new Rect(w.x+22,w.yMax-35,helpWidth,24),help,13,detail==null?"b0c7df":"8fead8");
             if (!lobby && sim.R.over && Bt(new Rect(w.xMax - 134, w.yMax - 36, 118, 26), Loc.T("<size=12>로비로 나가기</size>"), btnOff)) { game.Save(); settingsOpen = false; lobby = true; lobbyT = 0; }
             if (changed) SaveSettings();
         }

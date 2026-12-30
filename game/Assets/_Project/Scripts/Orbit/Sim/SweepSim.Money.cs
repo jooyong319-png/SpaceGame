@@ -10,8 +10,32 @@ namespace SalvageRun.Orbit.Sim
         public int DisplayOrbit => M.endless && S.endlessLook > 0 ? S.endlessLook - 1 : S.orbit;
         public void SetEndlessLook(int orbit)
         {
-            if (!M.endless || !R.over || S.dead || orbit < 0 || orbit > Mobius) return;
+            if (!M.endless || !R.over || RecapReady || orbit < 0 || orbit > Mobius) return;
             S.endlessLook = orbit == Mobius ? 0 : orbit + 1;
+        }
+
+        public bool EndlessRetired => M.endless && S.endlessRetired;
+        public bool RecapReady => S.dead || EndlessRetired;
+        public bool CanExitEndless => M.endless && !M.won && !RecapReady && S.main >= 0;
+        public int EndlessTapeReward => M.depth / EndlessBossInterval * TapesPerEndlessBossFloor;
+
+        // Leaving between flights never books the previous flight again. An interrupted
+        // flight keeps its actual totals, but cannot clear a floor just by leaving.
+        public bool ExitEndless()
+        {
+            if (!CanExitEndless) return false;
+            if (!R.over)
+            {
+                ClearSignature();
+                ClearBossProjectiles();
+                FinishFlightStats(R);
+                RecordRun(R);
+                if (EndlessBossFloor && R.launchGate?.dead == true) SettleEndlessFloor(R);
+                CheckKeepsakes(R);
+            }
+            S.endlessRetired = true;
+            SettleTapes();
+            return true;
         }
 
         public void EnterEndless()

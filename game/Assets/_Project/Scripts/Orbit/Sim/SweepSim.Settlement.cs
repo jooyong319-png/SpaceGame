@@ -8,22 +8,26 @@ namespace SalvageRun.Orbit.Sim
         const double EarthArmorValue = 160;
         const double MinimumGateFraction = .02;
 
+        void FinishFlightStats(SweepRun run)
+        {
+            run.over = true;
+            M.totalRuns++;
+            S.brokeAll += run.broke;
+            S.chainAll = Math.Max(S.chainAll, run.chainBest);
+        }
+
         void EndRun()
         {
-            if (P53BeforeEnd()) return;
+            if (!R.clean && !LastGateCleared && P53BeforeEnd()) return;
 
             var run = R;
             ClearSignature();
             ClearBossProjectiles();
             DroneHomeBlast();
             ChainPay();
-            run.over = true;
-            M.totalRuns++;
-
+            FinishFlightStats(run);
             if (Lv("x_cash") > 0)
                 CreditBonus(run, Math.Floor(run.Earned * .2));
-            S.brokeAll += run.broke;
-            S.chainAll = Math.Max(S.chainAll, run.chainBest);
 
             if (run.clean)
             {

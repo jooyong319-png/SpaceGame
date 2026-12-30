@@ -12,17 +12,19 @@ namespace SalvageRun.Orbit.Sim
     public sealed class Keepsake
     {
         readonly string ko, en, goalKo, goalEn;
-        public readonly int price, amount;
+        public readonly int price, amount, endlessFloor;
         public readonly KeepsakeEffect effect;
         public string Name => Loc.En ? en : ko;
         public string Goal => Loc.En ? goalEn : goalKo;
         public bool Award => price == 0;
 
         public Keepsake(string ko, string en, KeepsakeEffect effect, int amount, int price,
-            string goalKo = "", string goalEn = "")
+            string goalKo = "", string goalEn = "", int endlessFloor = 0)
         {
             this.ko = ko; this.en = en; this.effect = effect; this.amount = amount;
-            this.price = price; this.goalKo = goalKo; this.goalEn = goalEn;
+            this.price = price; this.endlessFloor = endlessFloor;
+            this.goalKo = endlessFloor > 0 ? $"무한 {endlessFloor}층 보스 처치" : goalKo;
+            this.goalEn = endlessFloor > 0 ? $"Beat the floor {endlessFloor} boss" : goalEn;
         }
 
         static readonly string[] Ko = { "치명타 확률", "고철 가치", "전탄 충전 속도", "잔해 수", "피격 연료 손실", "전체 공격력",
@@ -41,6 +43,7 @@ namespace SalvageRun.Orbit.Sim
 
     public sealed partial class SweepSim
     {
+        public const int FirstSortiePlantId = 16;
         public const int AutoBadgeId = 32;
         public static readonly Keepsake[] Keepsakes = {
             new Keepsake("황동 망원경","Brass telescope",KeepsakeEffect.Crit,5,6),
@@ -55,15 +58,15 @@ namespace SalvageRun.Orbit.Sim
             new Keepsake("쌍주사위","Twin dice",KeepsakeEffect.DoubleShot,3,5),
             new Keepsake("접시 비행선","Flying saucer",KeepsakeEffect.Reach,12,4),
             new Keepsake("번개 날개","Lightning wings",KeepsakeEffect.FireRate,5,5),
-            new Keepsake("황금 우주인","Gold astronaut",KeepsakeEffect.CriticalDamage,30,0,"무한 100층 보스 처치","Beat the floor 100 boss"),
-            new Keepsake("깨진 왕관","Split crown",KeepsakeEffect.Power,10,0,"무한 200층 보스 처치","Beat the floor 200 boss"),
-            new Keepsake("청동 트로피","Bronze cup",KeepsakeEffect.Power,3,0,"무한 10층 보스 처치","Beat the floor 10 boss"),
-            new Keepsake("은빛 주사위","Silver die",KeepsakeEffect.Crit,3,0,"무한 25층 보스 처치","Beat the floor 25 boss"),
+            new Keepsake("황금 우주인","Gold astronaut",KeepsakeEffect.CriticalDamage,30,0,endlessFloor:75),
+            new Keepsake("깨진 왕관","Split crown",KeepsakeEffect.Power,10,0,endlessFloor:100),
+            new Keepsake("청동 트로피","Bronze cup",KeepsakeEffect.Power,3,0,endlessFloor:10),
+            new Keepsake("은빛 주사위","Silver die",KeepsakeEffect.Crit,3,0,endlessFloor:25),
             new Keepsake("고 영감의 화분","Ko's plant",KeepsakeEffect.Tank,1,0,"첫 출동 마치기","Finish your first sortie"),
             new Keepsake("정비 로봇","Repair bot",KeepsakeEffect.DroneSpeed,8,0,"한 함선에서 살 수 있는 스킬 전부 구매","Max all available skills on a ship"),
             new Keepsake("빨간 머그","Red mug",KeepsakeEffect.Tank,2,0,"보스에게 맞고 같은 출동에서 보스 처치","Take a hit and defeat the boss in that sortie"),
             new Keepsake("병 속의 배","Ship in a bottle",KeepsakeEffect.Consumption,-2,0,"태양권 계면 관문 돌파","Clear the heliopause gate"),
-            new Keepsake("황금 로켓","Gold rocket",KeepsakeEffect.Density,10,0,"무한 50층 보스 처치","Beat the floor 50 boss"),
+            new Keepsake("황금 로켓","Gold rocket",KeepsakeEffect.Density,10,0,endlessFloor:50),
             new Keepsake("구조된 고양이","Rescue cat",KeepsakeEffect.Value,4,0,"한 번에 50연쇄 달성","Build a chain of 50"),
             new Keepsake("무사 귀환 부적","Safe return",KeepsakeEffect.Impact,-5,0,"피격 없이 보스 처치","Beat a boss without taking a hit"),
             new Keepsake("성간 해파리","Star jelly",KeepsakeEffect.Pull,8,0,"성간 공간에서 출동 마치기","Finish an interstellar sortie"),
@@ -96,7 +99,7 @@ namespace SalvageRun.Orbit.Sim
         // two premium items or three inexpensive ones. Saved tapes carry over.
         static readonly int[] GateTapeAwards = { 1, 4, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12 };
         public const int FirstLossMinimum = 4, TapesPerEndlessBossFloor = 2;
-        bool FinalResult => S.dead || (M.won && !M.awaitingSignOff);
+        bool FinalResult => RecapReady || (M.won && !M.awaitingSignOff);
         public bool TapeShopOpen => R.over && S.tapesSettled && FinalResult;
 
         void RestoreTapeAccount(int savedVersion)
@@ -118,7 +121,7 @@ namespace SalvageRun.Orbit.Sim
             // A season and the following endless challenge are separate. The latter only
             // pays for this climb, never for the season's gates or an old record.
             int reward;
-            if (M.endless) reward = M.depth / EndlessBossInterval * TapesPerEndlessBossFloor;
+            if (M.endless) reward = EndlessTapeReward;
             else if (M.won) reward = GateTapeAwards[GateNames.Length];
             else reward = Math.Max(GateTapeAwards[Frontier], OwnsKeepsake(26) ? 0 : FirstLossMinimum);
             S.tapesSettled = true;
@@ -207,9 +210,12 @@ namespace SalvageRun.Orbit.Sim
             long before = M.keepsakes;
             void Grant(int id,bool earned) { if (earned) M.keepsakes |= 1L << id; }
             int cleared = BestClearedFloor;
-            Grant(12,cleared>=100); Grant(13,cleared>=200);
-            Grant(14,cleared>=10); Grant(15,cleared>=25); Grant(20,cleared>=50);
-            Grant(16,M.totalRuns>=1); Grant(17,!OwnsKeepsake(17) && FullyUpgraded());
+            for (int id=0; id<Keepsakes.Length; id++)
+            {
+                int floor = Keepsakes[id].endlessFloor;
+                if (floor > 0) Grant(id, cleared >= floor);
+            }
+            Grant(FirstSortiePlantId,M.totalRuns>=1); Grant(17,!OwnsKeepsake(17) && FullyUpgraded());
             bool wonFight=finished?.launchGate != null && finished.launchGate.dead;
             bool hit=finished!=null && finished.lostToBoss>0;
             Grant(18,wonFight && hit); Grant(19,M.bestZone>=11);

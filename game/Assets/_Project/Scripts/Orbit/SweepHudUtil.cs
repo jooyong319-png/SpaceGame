@@ -54,8 +54,6 @@ namespace SalvageRun.Orbit
         static readonly string[] BayDesc = { Loc.T("조준점 하나 → 넓은 착탄 → 한 번에 여럿"), Loc.T("자동 수집 — 한 번에 부서지는 잔해만"), Loc.T("블랙홀 스킬 · 지구에서 연료 보급"), Loc.T("돈 · 청구서 · 대출 · 기사"), Loc.T("잔해를 먹고 커지는 자동 별 · 고리 폭발") };
         public static readonly Rect Win = new Rect(200, 44, 560, 344);
 
-        static string Clip(string s, int n) { if (Loc.En) n = n * 17 / 10; return s.Length <= n ? s : s.Substring(0, n - 1) + "…"; }   // 🌐 영어 글자는 한글보다 좁다
-
         void Frame(Rect r, Color c, float w)
         {
             GUI.color = c;
@@ -140,6 +138,7 @@ namespace SalvageRun.Orbit
                 * Matrix4x4.Translate(new Vector3(-vw * .5f, -RefH * .5f, 0));
         }
         string FloorLabel(int floor) => UiText($"{floor}층", $"Floor {floor}");
+        static string PrepRemaining(int runs) => UiText($"준비 출동 {runs}회 남음", runs == 1 ? "1 prep run left" : $"{runs} prep runs left");
         string BossTitle => sim.M.endless ? FloorLabel(sim.M.depth) + " · " + sim.GateName : sim.GateName;
         string GateCount()
         {
@@ -157,12 +156,12 @@ namespace SalvageRun.Orbit
         }
         string RunGoal()
         {
-            if (sim.M.cleanReady || sim.R?.clean == true) return UiText("마지막 청소 · 연료가 다할 때까지 수거하세요", "Final cleanup · Collect until fuel runs out");
+            if (sim.M.cleanReady || sim.R?.clean == true) return UiText("돌아가는 길에 남은 잔해를 쓸어버리세요", "Sweep up the debris on your way home");
             if (sim.M.endless && !sim.GateUp)
             {
                 int next = sim.M.depth + sim.FloorsToBoss;
                 return UiText($"{next}층에 무작위 보스 등장 · 남은 준비 {sim.FloorsToBoss}회",
-                    $"Random boss on floor {next} · {sim.FloorsToBoss} prep runs left");
+                    $"Random boss on floor {next} · {PrepRemaining(sim.FloorsToBoss)}");
             }
             if (sim.M.endless && sim.S.gateRuns > 1)
                 return sim.GateName + UiText(" · 남은 도전 ", " · Attempts left ") + sim.S.gateRuns;

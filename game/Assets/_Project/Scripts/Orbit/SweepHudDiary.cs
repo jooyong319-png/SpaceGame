@@ -87,10 +87,12 @@ namespace SalvageRun.Orbit
                 ReportText(r,shortDate,14,active?"adffe0":hover?"ffffff":"a7bcd0",center);
                 if (Bt(r,GUIContent.none,GUIStyle.none)) TurnPage(k);
             }
+            ReportText(new Rect(x+580,60,106,34),$"{page+1} / {count}",15,"a9cadf",cost);
+            if(page==11 && count>12) ReportText(new Rect(x+12,514,181,36),UiText("다음은 오른쪽 첫 줄 ↗","Next column  ›"),12,"ffcf76",center);
             var current=SeoDiary.Pages[page];
-            ReportText(new Rect(x+239,58,375,39),Loc.En?current.englishDate:current.date,26,"ffe4a4");
-            DiaryStar(x+722,67,3);
-            if (ReportButton(new Rect(x+766,55,110,35),UiText("닫기   Esc","Close   Esc"),false)) CloseDiary();
+            ReportText(new Rect(x+239,58,338,39),Loc.En?current.englishDate:current.date,26,"ffe4a4");
+            DiaryStar(x+704,67,3);
+            if (ReportButton(new Rect(x+746,55,130,35),UiText("닫기  Esc","Close  Esc"),false)) CloseDiary();
             CastBox(new Rect(x+239,109,625,1),new Color(.26f,.36f,.45f));
             var content = Loc.En?current.en:current.ko;
             if (diaryPageText!=content)

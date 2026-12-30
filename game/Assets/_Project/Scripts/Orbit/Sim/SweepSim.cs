@@ -227,7 +227,7 @@ namespace SalvageRun.Orbit.Sim
             for (int w = 1; w < ProcBase.Length; w++)
             {
                 if (w == TeslaCat && r.t < r.teslaReadyAt) continue;
-                double p = ProcChance(w); if (p <= 0 || Rnd() >= p) continue;
+                double p = ProcChance(w) * (r.clean ? 1.35 : 1); if (p <= 0 || Rnd() >= p) continue;
                 // 🎯 포대마다 다른 목표 (09-24 사장님 전탄 B안) — 조준점 둘레의 다른 쓰레기를 골라 친다
                 if (!PickNear(r.ax, r.ay, 170 * RadK, out double tx, out double ty)) { tx = r.ax; ty = r.ay; }
                 Emit(SwEv.Proc, tx, ty - 26, w, 0);                                   // 먼저 알린다 — 화면이 그 무기 포대에서 쏘게

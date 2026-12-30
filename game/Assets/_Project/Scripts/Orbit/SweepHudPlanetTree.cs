@@ -170,9 +170,13 @@ namespace SalvageRun.Orbit
         }
         void OnDestroy()
         {
+            fireworks?.Release();
+            if (standbyRim) Destroy(standbyRim);
+            foreach (var edge in chainEdges) if (edge) Destroy(edge);
             foreach(var glyph in skillGlyphs.Values)if(glyph)Destroy(glyph);
             skillGlyphs.Clear();
             if (deckOptics) Destroy(deckOptics);
+            if (bridgeGleam) Destroy(bridgeGleam);
             if (autoLetters) Destroy(autoLetters);
             foreach (var texture in previewCache.Values) if (texture != null) Resources.UnloadAsset(texture);
             if (previewRequest != null)

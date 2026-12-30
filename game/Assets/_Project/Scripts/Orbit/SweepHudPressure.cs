@@ -29,6 +29,12 @@ namespace SalvageRun.Orbit
                 for (int side=-1;side<=1;side+=2)
                 {
                     float x = Mathf.Round(p.x + side * radius);
+                    for(int dy=-2;dy<=2;dy++)
+                    {
+                        float cx=x+side*(5+2*Mathf.Abs(dy));
+                        CastBox(new Rect(cx-2,cy+2*dy-2,6,5),dark);
+                        CastBox(new Rect(cx-1,cy+2*dy-1,4,3),Color.white);
+                    }
                     CastBox(new Rect(x-2,cy-9,5,18),dark);
                     CastBox(new Rect(x-1,cy-8,3,16),tint);
                     for (int j=-1;j<=1;j+=2)
@@ -112,9 +118,12 @@ namespace SalvageRun.Orbit
             GUI.color = new Color(1,1,1,opacity);
             var accent = Color.Lerp(ink, Color.white,.57f);
             string clock = entering ? UiText("준비","Ready") : (Math.Ceiling(Math.Max(0,time)*10)/10).ToString("0.0")+UiText("초","s");
-            Lbl(new Rect(x+11,top+2,w-163,21), "<color=#"+ColorUtility.ToHtmlStringRGB(accent)+">"+Fit(action,15,w-163,label,11)+"</color>",label);
-            Lbl(new Rect(x+w-151,top+2,92,21),"<color=#ffc3a3>"+Fit(penalty,12,91,cost,10)+"</color>",cost);
-            Lbl(new Rect(x+w-57,top+2,48,21),"<size=14><color=#ffffff>"+clock+"</color></size>",cost);
+            // Keep the penalty and the countdown visually distinct, even for the wider English "Ready".
+            Lbl(new Rect(x+11,top+2,w-184,21), "<color=#"+ColorUtility.ToHtmlStringRGB(accent)+">"+Fit(action,15,w-184,label,11)+"</color>",label);
+            Lbl(new Rect(x+w-166,top+2,92,21),"<color=#ffc3a3>"+Fit(penalty,12,91,cost,10)+"</color>",cost);
+            CastBox(new Rect(x+w-66,top+6,1,14),new Color(.72f,.84f,.96f,.53f*opacity));
+            GUI.color = new Color(1,1,1,opacity);
+            Lbl(new Rect(x+w-59,top+2,52,21),"<size=14><color=#ffffff>"+clock+"</color></size>",cost);
             GUI.color = Color.white;
             // Peripheral cues accelerate only during the final second.
             float weight = urgent ? .48f+.4f*pulse : .19f+.12f*pulse;
@@ -131,11 +140,33 @@ namespace SalvageRun.Orbit
         string FuelPenalty(double portion = 1) =>
             UiText("연료 −","Fuel −") + (100 * sim.BossImpactFraction * portion).ToString("0.#") + "%";
 
+        bool PatrolCallout => sim.PatrolVisible || sim.StationPassActive && sim.StationAge>=1;
+
         bool BossPressure()
         {
             var b = sim.Boss;
             if (b.phase==0)
             {
+                if (PatrolCallout)
+                {
+                    var shot = b.patrolShot;
+                    if (shot.absorbed) return true; // The fuel gauge already reports actual damage.
+                    if (shot.done)
+                    {
+                        if (sim.R.t-shot.resolvedAt > .68) return true;
+                        FlightLine(UiText("요격 성공","Intercepted"),new Color(.48f,1,.81f),60);
+                    }
+                    else
+                    {
+                        var attack=sim.Patrol;
+                        string warning = shot.junk == null ? UiText(attack.ko+" 발사 준비",attack.en+" incoming")
+                            : UiText(attack.ko+" 요격","Shoot the "+attack.en.ToLowerInvariant());
+                        if(sim.StationPassActive && shot.junk!=null)warning=UiText("미사일을 쏴서 파괴","Shoot the missile");
+                        FlightLine(warning+UiText("  ·  피격 시 ","  ·  On hit  ")+FuelPenalty(attack.cost),
+                            new Color(1,.74f,.32f),60);
+                    }
+                    return true;
+                }
                 if (b.shield <= 0 || b.kind != BossPatternKind.MoonVault) return false;
                 FlightLine(UiText("회색 보호막부터 파괴","Destroy the grey shield first"),GuardSilver,60);
                 return true;
@@ -202,6 +233,17 @@ namespace SalvageRun.Orbit
             return true;
         }
 
+        // Share the existing warning strip. This must also work with viewer chat disabled.
+        bool FirstCoreCall => sim.Boss.kind==BossPatternKind.StationCore && sim.Boss.serial==1 &&
+            !sim.M.endless && sim.M.clone==1 && sim.BossRank==0 && sim.S.gateRuns==sim.BossAttemptRuns;
+
+        string CoreCall(bool entering)
+        {
+            if (entering) return UiText("서 PD   동력로를 쏘면 멈춰요!", "Seo   Hit the core to stop it!");
+            return UiText("서 PD   중앙 동력로에 세 발!", "Seo   Three hits on the core!")+
+                "  "+sim.Boss.step+"/"+SweepSim.CoreHits;
+        }
+
         void SignaturePressure(float top)
         {
             var b=sim.Boss;
@@ -254,11 +296,19 @@ namespace SalvageRun.Orbit
                         action=UiText("반대쪽 사격!  ","Other end!  ")+(Math.Ceiling(window*10)/10).ToString("0.0")+UiText("초","s");
                     }
                 }
-                if(sim.Boss.kind==BossPatternKind.Thunder)
-                    action=UiText("빛나는 번호부터 차례로 사격  ","Shoot in order  ")+sim.Boss.step+"/3";
+                if(b.kind==BossPatternKind.Thunder)
+                {
+                    action=UiText("번호 순서대로  ","Fire in order  ");
+                    for(int step=1;step<=3;step++)
+                    {
+                        if(step>1)action+="  →  ";
+                        action+=(step<=b.step?"<color=#74e5b8>✓</color>":step==b.step+1?"<color=#ffe28e>["+step+"]</color>":step.ToString());
+                    }
+                }
                 if(vents>0)action=UiText("밝은 불꽃부터 사격  ","Shoot the bright flare  ")+(3-vents)+"/3";
                 if(shards>0)penalty=FuelPenalty(shards/3.0);
             }
+            if (FirstCoreCall) action = CoreCall(entering);
             PressureStrip(action,game.SignatureColor,left,span,top,penalty,entering);
         }
 

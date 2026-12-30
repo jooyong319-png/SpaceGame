@@ -12,8 +12,9 @@ namespace SalvageRun.Orbit
 
         int chainHund, chainTierSeen; float chainPopT;
         string cBigTxt; float cBigT; int cBigSize; Color cBigC;
+        bool cBigEncore;
         /// <summary>가운데 큰 글자 한 줄 — 떠 있는 게 더 크거나 같으면 새 것은 버린다 (막 사라지는 중이면 바꾼다)</summary>
-        public void Big(string t, float dur, int size, Color c) { if (cBigT > 0.35f && size < cBigSize) return; cBigTxt = t; cBigT = dur; cBigSize = size; cBigC = c; }
+        public void Big(string t, float dur, int size, Color c) { if (cBigT > 0.35f && size < cBigSize) return; cBigEncore = false; cBigTxt = t; cBigT = dur; cBigSize = size; cBigC = c; }
         // ───────────────────────────────── 🎬 10-10 「뭐가 나온다 하면 진짜 뭐가 나와야」(사장님) — 사건마다 등장하는 것 (656c8ae6 에서 그림 셋만)
         // 보급선 = 셔틀이 연료통을 놓고 감 · 폭풍 = 부서진 화물선이 고철을 쏟음 · 예고는 sim.R 일정(2초 전)을 본다
         static Texture2D tShuttle, tWreck;
@@ -50,6 +51,29 @@ namespace SalvageRun.Orbit
             var R = sim.R;
             if (R.over) return;
             if (!actTexTried) { actTexTried = true; tShuttle = Resources.Load<Texture2D>("event/ev_shuttle"); tWreck = Resources.Load<Texture2D>("event/ev_wreck"); }
+            // HUD brackets draw above the world. Keep cargo and fuel markers behind
+            // the incoming round, even when the cargo itself is completely hidden.
+            Vector3 ShotDisc(BossPatternTarget shot)
+            {
+                if (shot?.junk == null || shot.junk.dead) return default;
+                var pos = new Vector2((float)shot.x, (float)shot.y);
+                var head = SimGui(pos);
+                float radius = Mathf.Abs(SimGui(pos + Vector2.right * (float)shot.radius).x - head.x);
+                return new Vector3(head.x, head.y, radius);
+            }
+            var boss = sim.Boss;
+            bool missiles = boss.kind == BossPatternKind.Teleport || boss.kind == BossPatternKind.Replica;
+            var leadDisc = ShotDisc(missiles && boss.targets.Count > 0 ? boss.targets[0] : boss.patrolShot);
+            var trailingDisc = missiles && boss.targets.Count > 1 ? ShotDisc(boss.targets[1]) : default;
+            static bool Overlaps(Vector3 disc, float x, float y, float w, float h)
+            {
+                if (disc.z <= 0) return false;
+                float dx = disc.x - Mathf.Clamp(disc.x, x, x + w);
+                float dy = disc.y - Mathf.Clamp(disc.y, y, y + h);
+                return dx * dx + dy * dy < disc.z * disc.z;
+            }
+            bool BehindShot(float x, float y, float w, float h) =>
+                Overlaps(leadDisc, x, y, w, h) || Overlaps(trailingDisc, x, y, w, h);
             foreach (var d in R.junk)
             {
                 if (d.dead || !(d.cargoCache || d.fuelDrop)) continue;
@@ -59,10 +83,11 @@ namespace SalvageRun.Orbit
                 for (int j = 0; j < 4; j++)
                 {
                     float x = center.x + (j % 2 == 0 ? -span : span - 8), y = center.y + (j < 2 ? -span : span);
+                    if (BehindShot(x, y + (j < 2 ? 0 : -6), 8, 8)) continue;
                     CastBox(new Rect(x,y,8,2),col);
                     CastBox(new Rect(x + (j%2==0?0:6), y + (j<2?0:-6),2,8),col);
                 }
-                if (d.cargoCache)
+                if (d.cargoCache && !BehindShot(center.x-21, center.y+span+4, 42, 6))
                 {
                     CastBox(new Rect(center.x-21,center.y+span+4,42,6),new Color(.14f,.09f,.05f));
                     CastBox(new Rect(center.x-20,center.y+span+5,40*d.hp/(float)d.max,4),col);
@@ -111,7 +136,6 @@ namespace SalvageRun.Orbit
         void Effects()
         {
             EventActors();                                                    // 🎬 10-10 사건 그림
-            if (game.edgeGlow > 0.01f && !reduceMotion) { EdgeShade(new Rect(0, 0, vw, RefH), new Color(1f, 0.76f, 0.3f, game.edgeGlow * 0.2f), 100); }   // 사각 가장자리 띠 (둥근 비네트 대신 11-22)
             if (!sim.R.over && sim.Lv("e_brink") > 0 && sim.R.fuel > 0 && sim.R.fuel <= 2 + sim.Lv("e_brink") && !reduceMotion) Frame(new Rect(1, 1, vw - 2, RefH - 2), new Color(1f, 0.8f, 0.25f, 0.5f + 0.25f * Mathf.Sin(Time.unscaledTime * 6f)), 1);
             if (game.flash > 0.01f) { GUI.color = new Color(1f, 0.97f, 0.9f, game.flash * 0.3f * SweepGame.FlashMul); GUI.DrawTexture(new Rect(0, 0, vw, RefH), white); }   // 흰 번쩍임 0.7 → 0.3 (블룸이 있어 화면이 하얗게 날아갔다)
             GUI.color = Color.white;
@@ -119,8 +143,8 @@ namespace SalvageRun.Orbit
             if (game.kessText != null) { if(sim.GateJunk==null)Big(game.kessText + " ×" + R.chain, game.kessT, game.kessText == Loc.T("케슬러!") ? 30 : 36, new Color(1f, 0.6f, 0.3f)); game.kessText = null; }   // 케슬러 단계도 같은 통로 (정돈 6)
             if (cBigT > 0 && !R.over)
             {   // 🔠 가운데 큰 글자 — 한 번에 하나 (09-26 정돈 규칙 ①)
-                cBigT -= UiDt;
-                if(Event.current.type==EventType.Repaint)
+                cBigT = cBigEncore ? Mathf.Max(0,EncoreTitleDuration-ChainAge) : cBigT-UiDt;
+                if(!cBigEncore && Event.current.type==EventType.Repaint)
                 {
                     var tint=GUI.color;
                     GUI.color=new Color(1,1,1,Mathf.Clamp01(cBigT*2.5f));
@@ -129,7 +153,8 @@ namespace SalvageRun.Orbit
                     GUI.color=tint;
                 }
             }
-            if (bannerT > 0 && banner != null && !sim.R.over && sim.GateJunk!=null && sim.Boss.phase==0)
+            if (bannerT > 0 && banner != null && !sim.R.over && sim.GateJunk!=null && sim.Boss.phase==0 &&
+                !PatrolCallout && !sim.R.WarningActive && sim.Boss.shield<=0)
                 FlightLine(banner, new Color(1,.83f,.67f), 61);
         }
 
@@ -207,7 +232,7 @@ namespace SalvageRun.Orbit
                 var pt=game.WorldToScreen(game.PxToWorld(q.x,q.y));
                 return Mathf.Abs(pt.x/scale-vw*.5f)<198 && (Screen.height-pt.y)/scale-oy<130;
             }
-            return NearBanner(sim.R.unstable)||NearBanner(sim.R.linkedThreat)?136:58;
+            return NearBanner(sim.R.unstable)||NearBanner(sim.R.linkedThreat)?136:PatrolCallout?89:58;
         }
 
         void FlightWarning()
@@ -277,10 +302,10 @@ namespace SalvageRun.Orbit
                     GUI.DrawTexture(new Rect(vw / 2 - 360 + i * 45, 146 + dy, 46, 86), white);
                 }
                 GUI.color = new Color(1, 1, 1, ta);
-                Lbl(new Rect(0, 150 + dy, vw, 50), "<color=#ffdf95>" + (sim.R.clean ? Loc.T("청산 출동") : sim.M.endless ? o.name : o.name + Loc.T(" 궤도")) + "</color>", title);
+                Lbl(new Rect(0, 150 + dy, vw, 50), "<color=#ffdf95>" + (sim.R.clean ? UiText("마지막 출동","FINAL FLIGHT") : sim.M.endless ? o.name : o.name + Loc.T(" 궤도")) + "</color>", title);
                 var c = sim.CurContract;
                 title.fontSize = 16;
-                Lbl(new Rect(0, 200 + dy, vw, 26), GateCount() + Loc.T(" · 연료 ") + Mathf.RoundToInt((float)sim.R.max) + (c != null && !sim.R.clean ? Loc.T(" · 의뢰: ") + c.Value.text : ""), title);
+                Lbl(new Rect(0, 200 + dy, vw, 26), sim.R.clean ? UiText("성간 공간에서 지구까지","Interstellar space to Earth") : GateCount() + Loc.T(" · 연료 ") + Mathf.RoundToInt((float)sim.R.max) + (c != null && !sim.R.clean ? Loc.T(" · 의뢰: ") + c.Value.text : ""), title);
                 GUI.color = Color.white; title.fontSize = 18;
             }
         }
@@ -288,6 +313,7 @@ namespace SalvageRun.Orbit
         void WindowEdge()
         {
             EdgeShade(new Rect(0, 0, vw, RefH), new Color(0.03f, 0.05f, 0.08f, 0.3f), 110, 10);   // 창 가장자리 사각 어둠 (둥근 비네트 대신 11-22)
+            DrawChainEdge();
             GUI.color = new Color(0.16f, 0.23f, 0.32f, 0.5f);
             float t2 = 3, L = 44;
             GUI.DrawTexture(new Rect(0, 0, vw, t2), white); GUI.DrawTexture(new Rect(0, RefH - t2, vw, t2), white);
@@ -334,15 +360,18 @@ namespace SalvageRun.Orbit
             var r=sim.R;
             popOccupied.Clear();
             void Reserve(float y,float w,float h) => popOccupied.Add(new Rect((vw-w)*.5f,y,w,h));
-            if(sim.GateJunk!=null)Reserve(50,560,57);
+            if(sim.GateJunk!=null){
+                Reserve(50,560,57);
+                if(r.WarningActive)Reserve(WarningBannerY(),340,32);
+            }
             else
             {
                 bool sand=SweepSim.Orbits[sim.S.orbit].storm && r.t%22>14 && r.t%22<19.5;
                 if(r.WarningActive)Reserve(WarningBannerY(),340,sand?64:32);
                 else if(bannerT>0||r.t<3.6||sand)Reserve(58,480,32);
             }
-            if(cBigT>0)Reserve(FlightCalloutY-27,290,54);
-            if(game.autoMode&&!sim.MouseHeld&&!sim.SignatureActive)Reserve(RefH*.5f-22,176,60);
+            if(cBigT>0)Reserve(FlightCalloutY-27,cBigEncore?420:290,54);
+            if(game.autoMode&&!sim.MouseHeld&&!sim.SignatureActive)Reserve(RefH*.5f-27,206,70);
             if(r.WeatherResultVisible)Reserve(RefH*.625f-32,354,57);
         }
 
@@ -409,7 +438,7 @@ namespace SalvageRun.Orbit
         void Pops()
         {
             if (Event.current.type != EventType.Repaint) return;
-            if(game.pops.Count==0)return;
+            if(game.pops.Count==0 || sim.HomeFlight)return;
             ReserveFlightText();
             string critical=Loc.T("치명타!");
             var saved=GUI.color;
@@ -455,9 +484,10 @@ namespace SalvageRun.Orbit
                 ReportText(new Rect(116,10,84,15),UiText("기록 +","Bonus +")+Mathf.RoundToInt((float)sim.RecordBonus*100)+"%",11,"efbc6a",cost);
             ReportText(new Rect(50,23,150,22),KNum.Fmt(shown),17,"ffca62",cost);
             CreditScreen=new Vector2(130*scale,Screen.height-(30+oy)*scale);
+            if (r.clean) { HomeGauge(); return; }
             if (sim.GateJunk == null && !game.LateGateDie)
             {
-                string stage = r.launchGate != null && r.launchGate.dead ? UiText("보스 격파","BOSS DOWN") : r.clean ? (r.fuel>0 ? UiText("연료 소진 후 귀환","Fly until empty") : UiText("귀환 준비","Returning"))
+                string stage = r.launchGate != null && r.launchGate.dead ? UiText("보스 격파","BOSS DOWN")
                     : GateCount();
                 float cx=Mathf.Round(Mathf.Min(vw*.5f,(sim.AutoUnlocked?FlightAutoRect.x:vw-291)-110));
                 var nav=new Rect(cx-105,4,210,45);
@@ -537,12 +567,12 @@ namespace SalvageRun.Orbit
             }
         }
 
-        void DrawChainMeter(int count,int tier,float alpha)
+        void DrawChainMeter(int count,int tier,float alpha,bool paid = false)
         {
             var cg=new Rect(218,6,124,44);
-            bool paid=game.ChainPaymentAlpha>0;
-            float intensity=Mathf.Max(.6f,Mathf.Max(alpha,game.ChainPaymentAlpha));
-            Instrument(cg,Color.Lerp(MetalEdge,TrinketGold,paid?1:Mathf.Clamp01(chainPopT)));
+            float intensity=Mathf.Max(.6f,alpha);
+            Color accent = tier >= 5 ? SupportInk(tier) : TrinketGold;
+            Instrument(cg,Color.Lerp(MetalEdge,accent,paid?1:Mathf.Clamp01(chainPopT)));
             GUI.color=new Color(1,1,1,intensity);
             Lbl(new Rect(cg.x+8,cg.y+4,53,18),"<size=14><color=#78f2ff>"+UiText("연쇄","Chain")+"</color></size>",label);
             string value=Fit("×"+count,18+Mathf.Min(2,tier)+(!reduceMotion&&chainPopT>.35f?1:0),70,cost,12);
@@ -550,7 +580,7 @@ namespace SalvageRun.Orbit
             string detail=paid ? game.ChainPayment : UiText("최고 ","Best ")+Mathf.Max(sim.R.chainBest,sim.M.bestChain);
             string tint=paid?"#ffdc69":"#cad7e5";
             Lbl(new Rect(cg.x+8,cg.y+23,108,17),"<color="+tint+">"+Fit(detail,paid?13:11,106,cost)+"</color>",cost);
-            CastBox(new Rect(cg.x+4,cg.yMax-4,Mathf.Round(116*Mathf.Clamp01(paid?intensity:alpha)),2),paid?TrinketGold:CloneTeal);
+            CastBox(new Rect(cg.x+4,cg.yMax-4,Mathf.Round(116*Mathf.Clamp01(paid?intensity:alpha)),2),paid||tier>=5?accent:CloneTeal);
             GUI.color=Color.white;
         }
 
@@ -566,8 +596,8 @@ namespace SalvageRun.Orbit
             RunStatusHeader();
             if (!R.over && R.chain >= 3 && R.chainT > 0)
             {
-                int tier = R.chain >= 200 ? 4 : R.chain >= 80 ? 3 : R.chain >= 30 ? 2 : 1;
-                // 200 넘으면 큰 글자는 200 · 500 · 1000 · 2000 · 5000 … 넘을 때만 1.5초 — 그 사이엔 위쪽 작은 계수기 (09-24: 콤보가 판 내내 가운데를 덮었다)
+                int tier = Mathf.Max(1,R.tier);
+                // Extra small meter pulses between the main broadcast milestones.
                 int ms = 0; for (long m = 100; m <= R.chain; m = m.ToString()[0] == '1' ? m * 5 / 2 : m * 2) ms++;   // 100 · 250 · 500 · 1000 · 2500 …
                 if (ms > chainHund) { chainHund = ms; chainPopT = 1.1f; }
                 if (tier > chainTierSeen) { chainTierSeen = tier; chainPopT = Mathf.Max(chainPopT, 0.6f); }
@@ -576,7 +606,7 @@ namespace SalvageRun.Orbit
             }
             else {
                 chainHund=0;chainTierSeen=0;
-                if(game.ChainPaymentAlpha>0)DrawChainMeter(game.PaidChain,1,game.ChainPaymentAlpha);
+                if(game.ChainPaymentAlpha>0)DrawChainMeter(game.PaidChain,1,game.ChainPaymentAlpha,paid:true);
             }
 
             // 🛰 관문 체력 — 위 가운데 (09-26)
@@ -607,6 +637,8 @@ namespace SalvageRun.Orbit
                 var tr = new Rect(vw - 312, RefH - 50, 170, 38);                      // 🟩 계기판 속 액정 (09-24 10 · 28번)
                 TallyScreen = new Vector2(tr.center.x * scale, Screen.height - (tr.center.y + oy) * scale);
                 float pu = game.tallyPulse;
+            float first=game.FirstSaleGlow;
+            if(first>0)Frame(new Rect(tr.x-3,tr.y-3,tr.width+6,tr.height+6),new Color(.35f,.98f,.78f,first),2);
                 Lcd(tr, pu);
                 ReportText(new Rect(tr.x+8,tr.y+3,120,15),UiText("이번 출동 수익","THIS RUN"),11,"96d9bf");
                 Lamp(tr.xMax-12,tr.y+10,ReportMint,.52f+.48f*pu);
@@ -736,6 +768,7 @@ namespace SalvageRun.Orbit
 
         void AutoBeacon()
         {
+            if (sim.HomeFlight) return;
             float now=Time.unscaledTime;
             if (!beaconVisible || beaconRun!=sim.R)
             {
@@ -759,11 +792,13 @@ namespace SalvageRun.Orbit
             float intro=still?1:Mathf.SmoothStep(0,1,age/.27f);
             float pulse=still?0:Mathf.Repeat(age*.73f,1);
             float fade=still?1:Mathf.SmoothStep(0,1,(now-beaconClearAt)/.16f);
-            float opacity=fade*(still?.68f:Mathf.Lerp(.92f,.67f,Mathf.Clamp01(age-.55f)));
+            float steady=still?1:Mathf.SmoothStep(0,1,(age-.7f)/.72f);
+            float opacity=fade*Mathf.Lerp(.98f,.48f,steady);
             float x=Mathf.Round(vw*.5f),y=RefH*.5f;
             var saved=GUI.color;
             GUI.color=new Color(1,1,1,opacity);
-            GUI.DrawTexture(new Rect(x-45,y-17,90,30),AutoLetters());
+            float grow=still?0:Mathf.Round(6*(1-steady)*intro);
+            GUI.DrawTexture(new Rect(x-45-grow,y-17-grow/3,90+2*grow,30+2*grow/3),AutoLetters());
             for(int pass=0;pass<2;pass++)
             for(int sign=-1;sign<=1;sign+=2)
                 for(int i=0;i<2;i++)
@@ -777,7 +812,7 @@ namespace SalvageRun.Orbit
                         else CastBox(new Rect(px-1,y+j*2-1,3,2),new Color(.28f,1,.84f,a*opacity));
                     }
                 }
-            GUI.color=new Color(1,1,1,fade*.91f);
+            GUI.color=new Color(1,1,1,fade*Mathf.Lerp(.98f,.69f,steady));
             Lbl(new Rect(x-92,y+16,184,22),"<size=13><color=#00101b><b>"+UiText("[A] 자동 조준 해제","[A] Turn Auto off")+"</b></color></size>",center);
             Lbl(new Rect(x-92,y+14,184,22),"<size=13><color=#cbfff6><b>"+UiText("[A] 자동 조준 해제","[A] Turn Auto off")+"</b></color></size>",center);
             GUI.color=saved;

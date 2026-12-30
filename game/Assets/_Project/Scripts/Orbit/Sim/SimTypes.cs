@@ -42,6 +42,7 @@ namespace SalvageRun.Orbit.Sim
         // One-based boss ID. Keep the last opponent between checkpoints to avoid repeats.
         public int endlessBoss;
         public int endlessLook; // Zero selects Möbius, otherwise one plus a campaign planet ID.
+        public bool endlessRetired; // Voluntary settlement is not a game over.
         // Kept with the result so reopening the report never grants its reward twice.
         public bool tapesSettled;
         public int tapeReward;
@@ -133,7 +134,8 @@ namespace SalvageRun.Orbit.Sim
         public int cVault, cFuel, cChip, cSat, cTank, cBig, cTag;
         public double dmgDone, gateDmgDone, lastShot = -9; // 시험용 관문 피해 누적
         public int tapCombo; public double lastPress = -9, spin; public bool brinkSaid;
-        public double chainBank, chainX = 480, chainY = 300;                     // 💰 연쇄 보너스 — 연쇄 동안 모았다가 끝날 때 한꺼번에 (09-27)                   // ★ 연타 장인 (09-27) — 0.3초 안에 다시 누른 수
+        public double chainBank, chainX = 480, chainY = 300; // Display tally of the chain bonus already paid on each hit.
+        public int chainBankPeak; // Opening a black hole can reset chain before the tally is shown.
         // Hits can append debris, but removals happen only after combat in Tick.
         // Each nested attack keeps its own upper bound and never hits its own spawns.
         internal struct AttackTargets

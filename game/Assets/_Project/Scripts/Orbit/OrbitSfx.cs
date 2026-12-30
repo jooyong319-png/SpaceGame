@@ -11,7 +11,7 @@ namespace SalvageRun.Orbit
     ///    값은 전부 이 파일 위쪽 Make(...) 줄에 있다. M 키 / Esc 메뉴로 끈다.
     /// ⚠️ 씬에 AudioListener 가 없으면 소리가 안 난다 — 없으면 카메라에 붙인다 (Wiki_gm verification ⑧).
     /// </summary>
-    public class OrbitSfx : MonoBehaviour
+    public partial class OrbitSfx : MonoBehaviour
     {
         public static OrbitSfx I;
         const int Rate = 44100;
@@ -29,7 +29,7 @@ namespace SalvageRun.Orbit
             Muted = PlayerPrefs.GetInt(MuteKey, 0) == 1;
             var cam = Camera.main;
             if (FindFirstObjectByType<AudioListener>() == null && cam != null) cam.gameObject.AddComponent<AudioListener>();
-            for (int i = 0; i < GeneralVoices + CueVoices; i++)
+            for (int i = 0; i < GeneralVoices + CueVoices + 2; i++)
             {
                 var src = gameObject.AddComponent<AudioSource>();
                 src.playOnAwake = false;
@@ -52,6 +52,26 @@ namespace SalvageRun.Orbit
                     * Env(note, .003f, t < .056f ? .013f : .024f);
             });
             Make("mic_open",.19f,t=>.3f*Square(t,t<.055f?560:850)*Env(t,.004f,.056f)+.15f*N()*Env(t,.002f,.014f));
+            // Short pressure release, compressor starting, then two small bubbles in the fluid.
+            // A local generator keeps the noise sequence of all other effects unchanged.
+            var pumpNoise=new System.Random(1707);
+            float low=0, mid=0;
+            Make("lab_valve",1.85f,t=>
+            {
+                float noise=(float)pumpNoise.NextDouble()*2-1;
+                low+=(noise-low)*.08f;
+                mid+=(noise-mid)*.33f;
+                float valve=(mid-low)*.61f*Env(t,.021f,.22f);
+                float motor=(.22f*Sweep(t,82,64,1.85f)+.12f*Sweep(t,162,134,1.85f)+.16f*low)*Env(t,.16f,.52f);
+                float u=t<.92f?t-.56f:t-.92f;
+                float air=u>0?.19f*Sweep(u,t<.92f?295:410,735,.09f)*Env(u,.007f,.024f):0;
+                return valve+motor+air;
+            });
+            Make("air_pass",.92f,t => (.18f*N()+.28f*Sweep(t,200,43,.92f))*Env(t,.46f,.105f));
+            Make("air_arrival",1.74f,t => (.36f*Sweep(t,108,54,1.74f)+.055f*N())*Env(t,.28f,.45f));
+            Make("air_sweep",3.95f,t => (.14f*Sweep(t,66,254,3.95f)+.13f*N())*Env(t,3.6f,.18f));
+            Make("air_clear",1.42f,t => .51f*Sweep(t,144,32,.64f)*Env(t,.014f,.17f)
+                +.28f*N()*Env(t,.004f,.054f)+.17f*Sweep(t,1048,1045,1.42f)*Env(t,.065f,.32f));
             Make("glass_ping",.52f,t=>(.29f*Mathf.Sin(6.2832f*987*t)+.08f*Mathf.Sin(6.2832f*1975*t))*Env(t,.006f,.14f));
             Make("drawer",.37f,t=>.24f*N()*Env(t,.003f,.06f)+.42f*Sweep(t,140,68,.25f)*Env(t,.01f,.10f)
                 +(t>.17f?.47f*Square(t,95)*Env(t-.17f,.002f,.036f):0));
@@ -60,6 +80,34 @@ namespace SalvageRun.Orbit
             Make("talk", 0.06f, t => (Square(t, 480) * 0.3f + Mathf.Sin(6.2832f * 960 * t) * 0.35f) * Env(t, 0.003f, 0.018f) * 0.55f);   // 💬 11-04 NPC 대사 한 글자씩 — 말하는 사람마다 음높이만 다르게
             Make("zap", 0.2f, t => (N() * (Mathf.Sin(6.2832f * 70 * t) > 0.2f ? 1 : 0.15f) * 0.6f + Sweep(t, 2200, 700, 0.2f) * 0.25f) * Env(t, 0.002f, 0.06f) * 0.55f);   // 번개 · 레이저 빔 지직 (원본 그대로)
             Make("coin", 0.16f, t => (Mathf.Sin(6.2832f * 1568 * t) + 0.6f * Mathf.Sin(6.2832f * 2093 * t)) * Env(t, 0.002f, 0.05f) * 0.35f);
+            // Use an independent noise source so existing procedural sound clips stay unchanged.
+            var shellNoise = new System.Random(817);
+            Make("stream_shell",.62f,t => {
+                float hiss = (float)shellNoise.NextDouble()*2-1;
+                float body = Mathf.Sin(6.2832f*(67*t+2.4f*(1-Mathf.Exp(-33*t))));
+                float crackle = Mathf.Max(0,Mathf.Abs(hiss)-.62f)*Mathf.Max(0,Mathf.Sin(168*t)*Mathf.Sin(113*t));
+                return (.78f*body+.21f*hiss)*Env(t,.004f,.096f)+.62f*crackle*hiss*Env(t,.06f,.21f);
+            });
+            // A glassy two-note pickup. Staggered tips play a rising scale.
+            static float TipNote(float t) {
+                if (t < 0) return 0;
+                float attack = Mathf.Sin(6.2832f*659*t)*Env(t,.002f,.033f);
+                float u = Mathf.Max(0,t-.052f);
+                float bell = (Mathf.Sin(6.2832f*988*u)+.22f*Mathf.Sin(6.2832f*1980*u))*Env(u,.003f,.069f);
+                return .42f*attack+.46f*bell;
+            }
+            Make("stream_tip",.29f,TipNote);
+            // Bake the notes together so their timing doesn't depend on frame rate.
+            const float beat = SweepHud.ChainBeat;
+            static float ChainNote(float t, float pitch) => t < 0 ? 0 :
+                TipNote(t*pitch) + .32f*Sweep(t,140,55,.11f)*Env(t,.003f,.035f);
+            Make("chain_pair", .48f, t => .86f*ChainNote(t,.8f) + ChainNote(t-beat,1));
+            Make("chain_trio", .64f, t => .82f*ChainNote(t,.8f) + .91f*ChainNote(t-beat,1) + ChainNote(t-2*beat,1.25f));
+            for (int tier = 5; tier < Sim.SweepSim.ChainMarks.Count; tier++)
+            {
+                var score = ChainFanfare.For(tier);
+                Make(score.id, score.length, t => FanfareSample(score, t));
+            }
             Make("blast", 0.32f, t => (Sweep(t, 140, 45, 0.32f) * 0.8f + N() * 0.5f * Env(t, 0.001f, 0.05f)) * Env(t, 0.003f, 0.09f));
             Make("clank", 0.14f, t => (Square(t, 230) * 0.4f + Mathf.Sin(6.2832f * 1310 * t) * 0.3f + N() * 0.3f) * Env(t, 0.001f, 0.04f) * 0.6f);
             Make("break", 0.6f, t => (N() * 0.7f + Sweep(t, 110, 35, 0.6f) * 0.6f) * Env(t, 0.004f, 0.18f));
@@ -247,6 +295,24 @@ namespace SalvageRun.Orbit
         int nextCue;
         float duckUntil, warningUntil;
         int nextWarning;
+        // Lower the tails of shots and cheers already ringing when a warning starts.
+        // Newly triggered sounds keep the same balance during the release.
+        float alarmMix=1f;
+        void Update()
+        {
+            if (alarmMix>=1 && Time.unscaledTime>=warningUntil) return;
+            ApplyAlarmMix(Time.unscaledTime<warningUntil ? .32f : Mathf.MoveTowards(alarmMix,1,Time.unscaledDeltaTime*3.4f));
+        }
+
+        void ApplyAlarmMix(float gain)
+        {
+            if (Mathf.Approximately(gain,alarmMix)) return;
+            alarmMix=gain;
+            for(int i=0;i<GeneralVoices;i++)voices[i].volume=Mathf.Lerp(.12f,1,gain);
+            voices[GeneralVoices+CueVoices].volume=gain;
+            voices[GeneralVoices+CueVoices+1].volume=gain;
+        }
+
         void RouteSound(string id, AudioClip clip, float volume, float pitch)
         {
             // Paused listeners keep one-shots queued. Discard them while unfocused
@@ -268,9 +334,26 @@ namespace SalvageRun.Orbit
                 alarm.pitch = pitch;
                 alarm.PlayOneShot(clip,mix*1.49f);
                 warningUntil = Mathf.Max(warningUntil,Time.unscaledTime+.42f);
+                ApplyAlarmMix(.32f);
                 return;
             }
             bool alarmActive = Time.unscaledTime < warningUntil;
+            if (id.StartsWith("chain_", System.StringComparison.Ordinal))
+            {
+                var melody = voices[GeneralVoices+CueVoices+1];
+                melody.Stop();
+                melody.PlayOneShot(clip,mix * 1.22f);
+                duckUntil = Mathf.Max(duckUntil,Time.unscaledTime+clip.length-.10f);
+                return;
+            }
+            if (id == "stream_tip")
+            {
+                // Keep the rising notes in tune even at hundreds of hits per second.
+                var chime = voices[GeneralVoices+CueVoices];
+                chime.pitch = pitch;
+                chime.PlayOneShot(clip, mix * 1.13f);
+                return;
+            }
             if (cue)
             {
                 // Reserve sources so rapid hits cannot re-pitch the telegraph in mid-note.
@@ -290,7 +373,7 @@ namespace SalvageRun.Orbit
             var v=voices[next];
             next=(next+1)%GeneralVoices;
             v.pitch=pitch;
-            v.PlayOneShot(clip,alarmActive ? .27f*mix : Time.unscaledTime < duckUntil ? .53f*mix : mix);
+            v.PlayOneShot(clip,alarmActive ? .64f*mix : Time.unscaledTime < duckUntil ? .53f*mix : mix);
         }
 
         // ───────────────────────────────── 재생
@@ -323,6 +406,7 @@ namespace SalvageRun.Orbit
             PlayerPrefs.SetInt(MuteKey, Muted ? 1 : 0);
             PlayerPrefs.Save();
             if (Muted) foreach (var v in voices) v.Stop();
+            if (Muted) StopBridgeAudio();
         }
 
         // ───────────────────────────────── 합성
@@ -338,6 +422,50 @@ namespace SalvageRun.Orbit
             var clip = AudioClip.Create(name, n, 1, Rate, false);
             clip.SetData(data, 0);
             clips[name] = clip;
+        }
+
+        static float FanfareSample(ChainFanfare score, float time)
+        {
+            float mix = 0;
+            for (int i = 0; i < score.notes.Length; i++)
+            {
+                var note = score.notes[i];
+                float t = time - note.time;
+                if (t < 0) break;
+                bool last = i == score.notes.Length - 1;
+                float phase = 6.283185f * note.hz * t;
+                float body = Mathf.Sin(phase);
+                if (score == ChainFanfare.Rush)
+                {
+                    // Staccato arcade synth and a descending kick.
+                    mix += (.41f*body + .12f*Square(t,note.hz*.5f) + .10f*Mathf.Sin(2*phase))
+                        * Env(t,.003f,last?.16f:.07f);
+                }
+                else if (score == ChainFanfare.Spectrum)
+                {
+                    // Bubble arpeggio. The attack scoops up into each note.
+                    mix += (.44f*Mathf.Sin(phase + 2.1f*Mathf.Exp(-85*t)) + .16f*Mathf.Sin(phase*.5f))
+                        * Env(t,.006f,last?.13f:.072f);
+                }
+                else if (score == ChainFanfare.Platinum)
+                {
+                    // A struck bell with quiet, inharmonic upper partials.
+                    mix += (.31f*body + .19f*Mathf.Sin(phase*.5f)) * Env(t,.003f,.23f)
+                        + .15f*Mathf.Sin(2.013f*phase) * Env(t,.002f,.062f);
+                    if (last) mix += .17f*Mathf.Sin(phase/3) * Env(t,.018f,.31f);
+                }
+                else
+                {
+                    // Ascending brass, a rest, then the full C major chord.
+                    float chord = last ? .20f*Mathf.Sin(phase/3) + .14f*Mathf.Sin(phase*5/12) : 0;
+                    mix += (.26f*body + .20f*Mathf.Sin(phase*.5f) + .085f*Mathf.Sin(phase*1.5f) + chord)
+                        * Env(t,.018f,last?.29f:.11f);
+                }
+                if (last || score == ChainFanfare.Rush || score == ChainFanfare.Legend)
+                    mix += (last?.34f:.21f)*Mathf.Sin(6.2832f*(64*t+2.6f*(1-Mathf.Exp(-34*t))))
+                        * Env(t,.004f,last?.108f:.05f);
+            }
+            return mix;
         }
 
         static float Env(float t, float attack, float decay) => t < attack ? t / attack : Mathf.Exp(-(t - attack) / decay);

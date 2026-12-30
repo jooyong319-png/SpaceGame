@@ -42,6 +42,11 @@ namespace SalvageRun.Orbit
             else if (c.sys) c.display = "<color=#a0b5bf>" + c.text + "</color>";
             else if (deleted) c.display = "<color=#8da3b3>" + c.who + "  " + UiText("삭제된 메시지", "Message removed") + "</color>";
             else if (c.gold) c.display = "<color=#ffcf75>" + c.who + "  " + c.text + "</color>";
+            else if (c.supporter)
+            {
+                c.display = "<color=#ffda75>" + c.who + "</color>  " + c.text;
+                if (c.tipReceipt) c.display = Fit(c.display,13,width-2,chatTextStyle,10);
+            }
             else c.display = "<color=#" + c.color + ">" + c.who + "</color>  " + c.text;
             if (flow == 2 && sim.R.over && !CastOn && !cheer && !deleted && !c.sys && !c.gold && !string.IsNullOrEmpty(c.who))
             {
@@ -115,7 +120,7 @@ namespace SalvageRun.Orbit
 
         // The banner borrows the live line. Resolving the pattern or buying the
         // skill invalidates it immediately without a second queue or reward.
-        float CheerSeconds(ChatLine line) => line.tactical ? 2.45f : 3.6f;
+        float CheerSeconds(ChatLine line) => line.tactical ? 1.35f : 3.6f;
         Rect cheerBanner;
         void DrawViewerAlert(int index, float now)
         {
@@ -338,12 +343,12 @@ namespace SalvageRun.Orbit
                     if (censored) continue;
                     censored = true;
                 }
-                MeasureChatRow(i, width, now);
+                MeasureChatRow(i, width - (c.supporter ? 18 : 0), now);
                 if (height + chat[i].displayHeight > box.height) break;
                 chatRows[count++] = i;
                 height += chat[i].displayHeight;
             }
-            if (count == 0 && pinned < 0)
+            if (count == 0 && pinned < 0 && !SupportLive)
             {
                 if (run || FocusChat) return;
                 height = ChatBar + 2;
@@ -362,6 +367,8 @@ namespace SalvageRun.Orbit
                     height = Mathf.Max(height,Mathf.Round(47+21*(count+anticipation)));
                 else if (!censored) height += 10;
             }
+            // Keep the donation card steady as one-line replies replace one another.
+            if (SupportLive) height = Mathf.Max(height,ChatBar+11+3*21);
             // No text is ever drawn through a resizing frame.
             if (reduceMotion || Time.frameCount - lastChatFrame > 1 || height >= chatBoxHeight)
                 chatBoxHeight = height;
@@ -377,6 +384,7 @@ namespace SalvageRun.Orbit
             {
                 StageChat(box,now,interference);
                 DrawFeed(box,now,width,pinned,count,run,rush,interference);
+                if (run) DrawSupport(box);
             }
             finally { GUI.matrix = matrix; }
         }
@@ -445,6 +453,12 @@ namespace SalvageRun.Orbit
                 float a = row == 0 ? 1 : row == 1 ? .94f : .79f;
                 a *= run ? Mathf.Clamp01(11 - age) : Mathf.Clamp01((60 - age) / 4);
                 float entering = reduceMotion ? 0 : 1 - Mathf.Clamp01(age / .16f);
+                if (c.supporter)
+                {
+                    CastBox(new Rect(box.x+3,y,box.width-6,c.displayHeight-1),new Color(.97f,.56f,.22f,a*(.12f+.20f*entering)));
+                    GUI.color = new Color(1,.39f,.49f,a);
+                    GUI.DrawTexture(new Rect(box.x+ChatInset,y+4,14,12),ChatHeart());
+                }
                 if (c.gold)
                     CastBox(new Rect(box.x+3, y,box.width-6,c.displayHeight-1),new Color(.95f,.76f,.31f,.12f*a));
                 if (c.ghost && !c.displayDeleted)
@@ -457,7 +471,7 @@ namespace SalvageRun.Orbit
                 }
                 float dx = c.ghost && !c.displayDeleted && !reduceMotion && flashLv == 0 ? Mathf.Round(Mathf.Sin(Mathf.Floor(now * 8))) : 0;
                 GUI.color = new Color(1,1,1,a * (1 - .48f * entering));
-                Lbl(new Rect(box.x + ChatInset + dx, y + Mathf.Round(3*entering), width, c.displayHeight), c.display, chatTextStyle);
+                Lbl(new Rect(box.x + ChatInset + dx + (c.supporter?18:0), y + Mathf.Round(3*entering) + (c.supporter?2:0), c.displayWidth, c.displayHeight), c.display, chatTextStyle);
                 GUI.color = Color.white;
             }
         }

@@ -107,97 +107,6 @@ namespace SalvageRun.Orbit
         static string ReachedOrbit(int rank) =>
             SweepSim.Orbits[SweepSim.OrbitOrder[Mathf.Clamp(rank,0,SweepSim.OrbitOrder.Length-1)]].name;
 
-        // The live camera and the end credits look into the same seven bays.
-        void StandbyRow(float cx,float y,float w,float age)
-        {
-            bool live=age<0;
-            float step=live?68:w+14;
-            float width=step*(StandbyPods+1);
-            float floor=y+w*2;
-            var steel=new Color(.086f,.168f,.23f);
-            var back=new Color(.018f,.054f,.082f);
-            CastBox(new Rect(cx-width/2,y-8,width,8),steel);
-            CastBox(new Rect(cx-width/2,floor,width,5),steel);
-            for (int i=0;i<=StandbyPods;i++)
-            {
-                float x=Mathf.Round(cx+(i-StandbyPods*.5f)*step);
-                var pod=new Rect(x-w*.5f,y,w,w*2);
-                bool empty=i==StandbyPods;
-                float dim=live||empty ? 0 : Mathf.SmoothStep(0,1,(age-1.65f-i*.91f)/.55f);
-                if(dim>0)FilmSound(i+1,"tick",.37f,1.12f-i*.082f);
-                Color light=empty?CastGold:CloneTeal;
-                float pulse=reduceMotion?0:(1+Mathf.Sin(Time.unscaledTime*2.7f+i*.75f))*.5f;
-                CastBox(new Rect(x-step/2+1,y,step-2,2*w),back);
-                CastBox(new Rect(x-15,y-6,30,13),steel);
-                CastBox(new Rect(x-10,y-4,20,2),Color.Lerp(light,steel,dim));
-                for(int side=-1;side<=1;side+=2)
-                {
-                    float edge=x+side*(step*.5f-4);
-                    CastBox(new Rect(edge-1,y+5,2,2*w-10),steel);
-                    CastBox(new Rect(edge-1,y+26,2,w*.66f),new Color(light.r,light.g,light.b,.29f));
-                }
-                var glass=ClonePod(pod);
-                if(!empty)
-                {
-                    Rect body=BodyIn(glass);
-                    body.y+=Bob(.85f,w/72,i);
-                    CloneBodyArt(body,1,new Color(.90f,.97f,1),false);
-                    PodFront(glass,.89f,false,i);
-                    if(!reduceMotion)
-                    {
-                        float scan=Mathf.Repeat(Time.unscaledTime*.28f-i*.17f,1);
-                        CastBox(new Rect(glass.x,glass.y+Mathf.Round(scan*(glass.height-2)),glass.width,2),
-                            new Color(.56f,1,.92f,Mathf.Sin(scan*Mathf.PI)*.46f));
-                    }
-                }
-                else
-                {
-                    PodFront(glass,0,false,i);
-                    CastBox(glass,new Color(.86f,.44f,.08f,.08f+pulse*.08f));
-                    Brackets(glass,light,6,2);
-                }
-                CastBox(new Rect(glass.x,glass.y,1,glass.height),new Color(light.r,light.g,light.b,.7f));
-                if(dim>0)CastBox(new Rect(x-step/2,y,step,2*w),new Color(.014f,.029f,.052f,dim*.94f));
-                CastBox(new Rect(x-11,floor+1,22,3),Color.Lerp(light,steel,dim));
-                if(empty)ReportText(new Rect(x-30,floor+6,60,22),"#0",16,"ffce74",center);
-                else if(live)
-                {
-                    for(int b=-3;b<=3;b++)
-                    {
-                        float h=reduceMotion?3:Mathf.Round(1+Mathf.Pow(Mathf.Max(0,Mathf.Cos(b*1.6f-Time.unscaledTime*4+i)),6)*6);
-                        CastBox(new Rect(x+b*4-1,floor+17-h,2,h*2),light);
-                    }
-                }
-            }
-        }
-
-        bool EndCredits(float t)
-        {
-            CastFill(AirDark);
-            float cx = Mathf.Round(vw/2);
-            StandbyRow(cx,54,94,t);
-            void Credit(float y,string role,string name)
-            {
-                ReportText(new Rect(cx-324,y,228,32),role,15,"87c9c2",cost);
-                ReportText(new Rect(cx-65,y,390,32),name,18,"e2ecfa");
-            }
-            float start = reduceMotion ? 0 : Mathf.Round(22*(1-Mathf.SmoothStep(0,1,t/1.5f)));
-            Credit(295+start,UiText("출연","On camera"),Loc.T("청소부")+"  #"+sim.M.clone);
-            Credit(332+start,UiText("정비","Maintenance"),UiText("고 영감","Go"));
-            Credit(369+start,UiText("인사팀","Personnel"),Loc.T("윤 대리"));
-            Credit(406+start,UiText("연출","Production"),UiText("서 PD","Producer Seo"));
-            Credit(443+start,UiText("함께한 시청자들","With our viewers"), UiText("야간근무 · 애아빠 · 토성까지 외","NightShift, BabyDad, ToSaturn & more"));
-            if (t>=7.3f)
-            {
-                FilmSound(7,"talk",.36f,.68f);
-                GUI.color = new Color(1,1,1,Mathf.SmoothStep(0,1,(t-7.3f)/.34f));
-                ReportText(new Rect(cx-222,497,444,44),"<color=#ff9588>#0</color>     "+DockLines.Text("E04"),22,"ffe3a2",center);
-                GUI.color = Color.white;
-            }
-            FadeBroadcast(Mathf.Max(1-Mathf.SmoothStep(0,1,t/.44f),Mathf.SmoothStep(0,1,(t-10.35f)/.8f)));
-            return t>=11.15f;
-        }
-
         void MorningEdition(float t)
         {
             CastFill(AirDark);
@@ -209,7 +118,7 @@ namespace SalvageRun.Orbit
             void Text(float left,float top,float width,float height,string text,int size,string color="1c2830",GUIStyle style=null)
                 => ReportText(new Rect(x+left,y+top,width,height),text,size,color,style);
             void Rule(float top,float weight) => CastBox(new Rect(x+31,y+top,724,weight),ink);
-            Text(31,15,416,52,UiText("궤도일보","The Orbital Daily"),34);
+            Text(31,15,416,52,UiText("궤도일보","Orbit Daily"),34);
             Text(457,28,296,29,UiText("11월 25일    /    조간    1면","NOV 25    /    MORNING EDITION"),15,"354550",cost);
             Rule(72,3); Rule(79,1);
             Text(30,94,726,55,DockLines.Text("N01"),31,"121d25",center);

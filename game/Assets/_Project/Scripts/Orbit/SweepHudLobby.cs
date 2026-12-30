@@ -12,7 +12,13 @@ namespace SalvageRun.Orbit
 
         bool HasProgress => sim.M.totalRuns > 0 || sim.S.runs > 0 || sim.M.clone > 1;
 
-        void LobbyContinue() { lobby = false; flow = 2; OrbitSfx.Play("launch", 0.6f); }
+        float lobbyExitAt = -10;
+        void LobbyContinue()
+        {
+            lobbyExitAt = Time.unscaledTime;
+            lobby = false; flow = 2;
+            OrbitSfx.Play("launch", 0.6f);
+        }
 
         void Lobby()
         {
@@ -36,30 +42,57 @@ namespace SalvageRun.Orbit
             if (!Loc.En) Lbl(new Rect(x + 4, 162, 400, 20), "<size=12><color=#8a93a3>O R B I T   S W E E P E R</color></size>", label);   // 🌐 영어면 큰 제목과 같은 말이라 뺀다
 
             float y = 240, w = 320, h = 54;
-            bool Btn(string main, string sub, bool primary)
+            bool Btn(string main, string sub, bool primary, bool destructive=false)
             {
                 var r = new Rect(x, y, w, h); y += h + 10;
-                bool ov = r.Contains(Event.current.mousePosition);
+                bool ov = GUI.enabled && r.Contains(Event.current.mousePosition);
                 GUI.color = new Color(0.04f, 0.055f, 0.08f, 0.9f * a); GUI.DrawTexture(r, white);
                 Frame(r, primary ? new Color(1f, 0.76f, 0.35f, (ov ? 1f : 0.7f) * a) : new Color(0.3f, 0.34f, 0.42f, (ov ? 1f : 0.7f) * a), ov ? 2 : 1);
                 if (ov) { GUI.color = new Color(1f, 0.76f, 0.35f, 0.08f * a); GUI.DrawTexture(r, white); }
                 GUI.color = new Color(1, 1, 1, a);
-                Lbl(new Rect(r.x + 16, r.y + (sub == null ? 11 : 4), r.width - 32, 28), "<size=" + (primary ? 19 : 16) + "><b>" + (primary ? "<color=#ffdf95>" + main + "</color>" : main) + "</b></size>", label);
-                if (sub != null) Lbl(new Rect(r.x + 16, r.y + 30, r.width - 24, 18), "<color=#8a93a3>" + Fit(sub, 11, r.width - 26, label) + "</color>", label);
+                Lbl(new Rect(r.x + 16, r.y + (sub == null ? 11 : 4), r.width - (primary ? 100 : 32), 28), "<size=" + (primary ? 19 : 16) + "><b>" + (primary ? "<color=#ffdf95>" + main + "</color>" : main) + "</b></size>", label);
+                if (primary)
+                {
+                    var key = new Rect(r.xMax-70, r.y+8, 56, 19);
+                    Frame(key, new Color(1,.76f,.35f,.65f*a), 1);
+                    GUI.color = new Color(1,1,1,a);
+                    Lbl(key, "<size=12><color=#ffdf95>SPACE</color></size>", center);
+                }
+                if (sub != null) Lbl(new Rect(r.x + 16, r.y + 30, r.width - 26, 18), (destructive?"<color=#ffad89>":"<color=#b3c6d9>") + Fit(sub, 12, r.width - 26, label) + "</color>", label);
                 return Bt(r, GUIContent.none, GUIStyle.none);
             }
             if (HasProgress)
             {
                 int min = Mathf.RoundToInt((float)sim.M.playSeconds / 60f);
-                string info = GateCount() + " · " + (min >= 60 ? min / 60 + Loc.T("시간 ") + min % 60 + Loc.T("분") : min + Loc.T("분"));
+                string elapsed = min >= 60 ? UiText($"{min/60}시간 {min%60}분", $"{min/60}h {min%60}m") : UiText($"{min}분", $"{min}m");
+                string next = sim.EndlessRetired ? UiText("무한 궤도 정산","Endless settlement") :
+                    sim.S.dead ? UiText("게임 오버 · 정산","Game over · Settlement") :
+                    sim.M.endless ? FloorLabel(sim.M.depth)+" · "+(sim.GateUp ? UiText("보스전","Boss") :
+                        UiText("다음 보스 ","Boss on ")+FloorLabel(sim.M.depth+sim.FloorsToBoss)) :
+                    SweepSim.Orbits[sim.LaunchOrbit].name+" · "+GateCount();
+                string info = next + "  ·  " + elapsed;
                 if (Btn(Loc.T("이어하기"), info, true)) LobbyContinue();
-                if (Btn(Loc.T("새로 시작"), UiText("진행 상황과 수집 기록 모두 삭제", "Erase all progress and collections"), false)) { wipeAsk = true; OrbitSfx.Play("tick", 0.7f); }
+                if (Btn(UiText("기록 초기화","Reset save"), UiText("진행 상황과 수집 기록 모두 삭제", "Erase all progress and collections"), false,true)) { wipeAsk = true; OrbitSfx.Play("tick", 0.7f); }
             }
             else if (Btn(Loc.T("시작하기"), Loc.T("청소부의 첫 출동"), true)) LobbyContinue();
             if (DiaryAvailable && Btn(UiText("서 PD의 일기","Seo’s diary"),null,false)) OpenDiary();
             if (Btn(Loc.T("설정"), null, false)) { settingsOpen = true; OrbitSfx.Play("tick", 0.6f); }
             if (Btn(Loc.T("끝내기"), null, false)) { game.Save(); Application.Quit(); }
-            Lbl(new Rect(x, RefH - 34, 500, 18), "<size=11><color=#5f6878>v" + Application.version + Loc.T(" · 오늘도 궤도는 깨끗합니다 · Space = 이어하기</color></size>"), label);   // 🏷 버전은 빌드 설정(bundleVersion) 한 곳에서 (09-29)
+            string footer=UiText("오늘도 궤도는 깨끗합니다", "The orbit is clean today, too.");
+            if(HasProgress && sim.M.bestZone>0 && sim.M.bestChain>0)
+            {
+                footer=UiText("최고 연쇄  ×","Best chain  ×")+sim.M.bestChain;
+                if (!reduceMotion && (int)(lobbyT/7)%2==1)
+                    for(int i=sim.M.news.Count-1;i>=0;i--)
+                    {
+                        var item=sim.M.news[i];
+                        if(!item.read || item.kind=="scoop")continue;
+                        string head=ArchiveCopy(item).head;
+                        if(!string.IsNullOrEmpty(head) && head.Length<=36)footer=head;
+                        break;
+                    }
+            }
+            Lbl(new Rect(x, RefH-35, 384, 20),Fit("<color=#a3b5c8>v"+Application.version+"   ·   "+footer+"</color>",12,380,label),label);
             GUI.enabled = en0;
             GUI.color = Color.white;
         }
@@ -101,7 +134,11 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(w.x + 30, w.y + 88, w.width - 60, 70), "<size=13><color=#c8d0dc>" + lost + "</color></size>", center);
             var al = btn.alignment; btn.alignment = TextAnchor.MiddleCenter;
             if (Bt(new Rect(w.x + 30, w.yMax - 62, 190, 40), Loc.T("<size=14><color=#ffb3a8>지우고 새로 시작</color></size>"), btn)) { if (game.WipeAll()) { wipeAsk = false; LobbyContinue(); } }
-            if (Bt(new Rect(w.xMax - 220, w.yMax - 62, 190, 40), Loc.T("<size=14>취소</size>"), btn)) { wipeAsk = false; OrbitSfx.Play("tick", 0.6f); }
+            var cancel=new Rect(w.xMax-220,w.yMax-62,190,40);
+            bool outside=Event.current.type==EventType.MouseDown && !w.Contains(Event.current.mousePosition);
+            if (outside) Event.current.Use();
+            if (Bt(cancel,Loc.T("<size=14>취소</size>"),btn) || outside) { wipeAsk=false; OrbitSfx.Play("tick",.6f); }
+            Frame(cancel,ReportMint,2);
             btn.alignment = al;
         }
     }

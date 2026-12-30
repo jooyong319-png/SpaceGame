@@ -1,13 +1,13 @@
 # 실행과 저장 및 검증
 
-> 2026-12-20 · 실행 기준 커밋 `00dbfd2e` · [[game|게임 규칙]] · [[code-map|기능별 파일]] · [[todo|다음 확인 사항]]. 저장소는 `SalvageRun`, Unity 프로젝트는 그 아래 `game/`이다.
+> 2026-12-30 · 작업본 · [[game|게임 규칙]] · [[code-map|기능별 파일]] · [[todo|다음 확인 사항]]. 저장소는 `SalvageRun`, Unity 프로젝트는 그 아래 `game/`이다.
 
 ## 실행 경로
 
 Unity **6000.3.22f1**에서 `game/Assets/Scenes/SampleScene.unity`를 연다. 게임 실행에 별도 그레이박스 생성 단계는 없다. Unity Input System을 사용한다.
 
 1. 씬 로드가 끝나면 `SweepGame.AutoBoot`이 기존 인스턴스를 확인하고 없을 때만 게임 오브젝트를 만든다.
-2. `SweepGame.Awake`에서 저장 상태를 불러온다. `SweepHud`가 로비, 함선 선택, 조종실과 출동 화면을 표시한다.
+2. `SweepGame.Awake`에서 저장 상태를 불러온다. `SweepHud`가 로비, 함선 선택, 조종실과 출동 화면을 표시한다. 첫 청소부의 무료 코어가 대기 중이면 서 PD의 무전이 먼저 나온다. 대화를 끝내거나 건너뛰면 `SweepMeta.flags`에 `dock:I01`을 저장한다. 도중에 종료하면 무전 첫 문장부터 다시 읽는다. 첫 귀환용 `pendingRadio`는 그대로 둔다.
 3. `SweepHud.Go`가 출동 조건을 확인하고 `SweepSim.StartRun`을 호출한다. 출동한 궤도에 실제 보스가 생성됐을 때만 `BeginLaunch`가 등장 경고를 시작한다.
 4. `SweepGame.Update`가 입력과 게임 시간을 처리한다. 화면이 입력을 막는 동안에는 전투 갱신을 구분한다. 특히 등장 경고에 쓴 시간이 연료를 소모하지 않는지 확인한다.
 5. `SweepSim`이 규칙을 계산하고 `Events`에 결과를 넣는다. Unity 쪽에서 그림, 효과음, HUD에 반영한다. 순수 C# 규칙 파일은 `game/Assets/_Project/Scripts/Orbit/Sim/`에 있다.
@@ -21,11 +21,24 @@ Unity **6000.3.22f1**에서 `game/Assets/Scenes/SampleScene.unity`를 연다. �
 | `SweepRun` · `R` | 한 번의 출동 또는 조종실 미리보기 | 연료, 잔해, 조준, 출동 당시 궤도와 보스. 정산 직후 다음 궤도의 미리보기로 교체될 수 있다. |
 | `CompletedRun` | 방금 마친 일반 출동 | 궤도 이동 전에 정산한 전투다. 승리한 판의 시간과 수익이 0으로 찍힌다면 먼저 확인한다. |
 
-`EndRun` → `RecordRun` → `AdvanceGate` 순서를 지킨다. 수거한 금액 `Earned`와 실제 입금액 `payout`은 다를 수 있다. 출동 기록의 구역은 현재 선택된 궤도 대신 `launchOrbit`에서 읽는다. 최종 청소 출동은 `FinishCleanup`에서 별도로 끝난다.
+일반 출동은 `EndRun`에서 `RecordRun`을 호출한 뒤 캠페인은 `AdvanceGate`, 무한 궤도는 `SettleEndlessFloor`로 진행한다. 수거한 금액 `Earned`와 실제 입금액 `payout`은 다를 수 있다. 출동 기록의 구역은 `launchOrbit`에서 읽는다.
+
+**마지막 출동**은 `HomeClock`이 연료를 유지하고 `HomeDuration`(36초)에 종료한다. `FinishCleanup`은 일반 정산을 거치지 않고 완주 이력과 `M.awaitingSignOff`를 기록한다. 플레이어가 방송 종료를 확정하면 `SignOff`가 이 값을 해제하고 테이프를 지급한다. 자동 검사에서도 연료를 0으로 만드는 방법으로는 끝나지 않으므로 `HomeFlightTestDriver.Finish`로 귀환 시간을 진행한다.
 
 **구역 순서와 행성 ID**를 구분한다. `Frontier`는 가장 멀리 연 구역의 순번이고 `S.orbit`은 선택한 행성의 ID다. 소행성대는 순번 3, ID 5다. 구역 순번을 행성으로 바꿀 때는 `OrbitOrder`를 쓴다. 캠페인 보스 도전 중에는 `LaunchOrbit`이 최전선으로 고정된다.
 
 **무한 궤도**의 실제 출동지는 `Mobius`(ID 12)다. 캠페인 `OrbitOrder`는 12개로 유지한다. `EconomyRank`는 뫼비우스를 성간 공간과 같은 11로 환산한다. `M.depth`는 현재 층, `S.endlessBoss`는 추첨된 보스 번호다. `S.endlessLook`이 0이면 전용 외형, 양수면 행성 ID에 1을 더한 값이다. `DisplayOrbit`은 렌더링에만 사용한다. 외형 교체는 `Preview`나 보스 추첨을 다시 실행하지 않는다.
+
+### 무한 궤도 기록과 정산
+
+| 확인할 값 | 계산과 적용 시점 |
+|---|---|
+| 이번 도전의 테이프 | `EndlessTapeReward`는 현재 층 `M.depth`를 5로 나눈 정수 몫에 2를 곱한다. 100층에 도달하면 40개다. `S.tapesSettled`가 중복 지급을 막는다. |
+| 역대 최고 돌파 층 | `BestClearedFloor = max(0, M.bestDepth - 1)`. 최고 도달 층이 100이면 99층까지 돌파한 상태다. 왕관 지급 기준은 최고 도달 101층이다. |
+| 업적 장식 | `Keepsake.endlessFloor`를 한·영 설명과 `CheckKeepsakes`가 함께 읽는다. 75층 황금 우주인과 100층 깨진 왕관의 저장 ID는 각각 12, 13으로 유지했다. 불러올 때 기존 보유 비트는 그대로 두고 새로 얻은 항목만 미확인으로 표시한다. |
+| 직접 종료 | `ExitEndless`는 출동 중에만 해당 출동을 기록한다. 이미 격파한 보스가 있으면 층을 올린 뒤 업적을 확인한다. `S.endlessRetired`가 참이면 `S.dead` 없이도 `RecapReady`가 참이 된다. `ConfirmExitEndless`가 정산 후 저장한다. |
+
+50·100층 출동 보고의 `FloorMilestone`은 그 출동의 `clearedFloor`를 본다. 장식 획득 여부, 개인 최고 기록, 테이프 지급 여부와 별개다. [[game#무한 궤도 장식 보상|보상표]] · [[playtests#2026-12-30 · 장식 지급과 저장 복원|경계값 검사]]
 
 ## 저장과 플레이 기록
 
@@ -55,7 +68,7 @@ Unity **6000.3.22f1**에서 `game/Assets/Scenes/SampleScene.unity`를 연다. �
 
 ## 검증 방법과 범위
 
-1. **Unity PlayMode** · 현재 게임의 485건 통과. 과거 프로젝트의 `BalanceSim`과 `SmokeTest`는 제외했다. [[release-audit-1220|Windows 출시 후보 검수]]에서 빌드와 회귀 검사 범위를 확인한다.
+1. **Unity PlayMode** · 12월 30일에는 장식·저장·정산 3개 묶음 [[playtests#2026-12-30 · 장식 지급과 저장 복원|59건]]을 검사했다. [[release-audit-1228|12월 28일 Windows 후보]]의 전체 검수와 범위가 다르다. 이 프로젝트의 배치 검사는 그래픽 장치를 유지한다. `-nographics`를 붙였을 때 렌더 타깃 오류로 플레이 모드 진입 중 종료돼 `-force-d3d11`로 재검사했다.
 2. **스킬 구매와 환불** · `tools/pacing/CurrentTests.cs`의 `Circuit`에서 세 함선에 대해 배타 갈래 양쪽을 각각 구매한다. 동시에 보유 가능한 칸은 빔 159개, 미사일 164개, 작살 165개다. [[game#함선 강화 회로|전체 배치와 보유 수]]를 구분한다. 충분한 구매 자금으로 실행하므로 실제 진행 속도는 [[playtests#2026-12-20 · 후반 전투 복원과 각성 구매 시점|출동별 검사]]에서 별도로 추적한다.
 3. **헤드리스 검사** · .NET 10으로 게임의 `Sim/*.cs`를 직접 컴파일한다. 저장소 루트에서 아래 명령을 실행한다. 비교용 CSV는 기존 파일을 덮어쓰지 않으므로 실행할 때마다 새 이름을 쓴다.
 

@@ -87,6 +87,87 @@ namespace SalvageRun.Orbit.Sim
             Emit(SwEv.News, 0, 0, 0, kind == "scoop" ? 1 : 0, head);
         }
 
+        // Old saves contain the finished headline, including the planet or count.
+        // Resolve it for display without changing a saved article or revealing a redaction.
+        public static (string head, string body) NewsCopy(NewsItem item)
+        {
+            string header = item.head ?? "";
+            if (item.id == "s5" && (header == "케슬러 편성실 회의록, 한 줄만 검게 지워져" ||
+                header == "A single line blacked out in the Kessler minutes"))
+                return (ReadoutText("케슬러 편성실 회의록, 한 줄만 검게 지워져", "One line redacted in Kessler meeting notes"), Loc.T(item.body));
+            if (item.id == "s6" && (header == "공지 · 출연자 번호 관련 문의 중단" ||
+                header == "Notice · cast number inquiries suspended"))
+                return (ReadoutText("공지 · 출연자 번호 관련 문의 중단", "Notice · No questions about cast numbers"), Loc.T(item.body));
+            if (item.id != "rec")
+            {
+                foreach (var story in Stories)
+                    if (story.id == item.id) return (story.head, story.body);
+                return (Loc.T(header), Loc.T(item.body));
+            }
+
+            string NameBefore(string ko, string en)
+            {
+                int length = header.EndsWith(ko,StringComparison.Ordinal) ? ko.Length :
+                    header.EndsWith(en,StringComparison.Ordinal) ? en.Length : 0;
+                return length == 0 ? null : Loc.T(header.Substring(0,header.Length-length));
+            }
+            string arrival = NameBefore(" · 방송 기록"," · Broadcast log");
+            string orbit = NameBefore(" 궤도 방송 시작"," orbit goes on air");
+            string gate = NameBefore(" 붕괴 — 민간 청소선이 해냈다"," destroyed — a civilian sweeper did it");
+            if (arrival != null || orbit != null || gate != null)
+            {
+                string Place(int rank)
+                {
+                    string place = Orbits[OrbitOrder[rank]].name;
+                    // Moon, asteroid belt, Kuiper Belt, Oort Cloud and heliopause.
+                    return rank is 1 or 3 or 8 or 9 or 10 ? "the " + place : place;
+                }
+                for(int rank=0; rank<OrbitOrder.Length; rank++)
+                {
+                    int index=OrbitOrder[rank];
+                    string name=Orbits[index].name;
+                    if (arrival==name) return (name + ReadoutText(" · 방송 기록"," · Broadcast log"),ArrivalStory(rank));
+                    if (orbit==name)
+                    {
+                        string value=PlanetMulOf(index).ToString("N0");
+                        if (!Loc.En)
+                            return ($"{name} 궤도 방송 시작",$"{name} 궤도 청소가 처음 전파를 탔다. {Orbits[index].desc}. 값은 지구의 {value}배라고 한다.");
+                        string payout = rank == 0 ? "Earth sets the base price for scrap." :
+                            $"Scrap here sells for {value} times its value on Earth.";
+                        return ($"Live from {Place(rank)}",$"Our crew’s first broadcast from {Place(rank)} is under way. {Orbits[index].desc.TrimEnd('.')}. {payout}");
+                    }
+                    if (gate==GateNames[rank] && rank+1<OrbitOrder.Length)
+                    {
+                        string next=Orbits[OrbitOrder[rank+1]].name;
+                        return Loc.En ? ($"Civilian sweeper destroys {gate}",$"The wreck blocking the route past {Place(rank)} is gone. The way to {Place(rank+1)} is open.")
+                            : ($"{gate} 붕괴 — 민간 청소선이 해냈다",$"{name} 궤도를 막고 있던 {gate}이(가) 부서졌다. {next} 항로가 열렸다.");
+                    }
+                }
+            }
+
+            int CountAfter(string ko,string en)
+            {
+                int start=header.StartsWith(ko,StringComparison.Ordinal)?ko.Length:
+                    header.StartsWith(en,StringComparison.Ordinal)?en.Length:-1;
+                if(start<0)return 0;
+                int end=start;
+                while(end<header.Length && char.IsDigit(header[end]))end++;
+                return int.TryParse(header.Substring(start,end-start),out int n)?n:0;
+            }
+            int chain=CountAfter("민간 청소선, 잔해 ","Civilian sweeper chain-destroys ");
+            if(chain>0)
+                return (Loc.En ? $"A chain reaction destroys {chain} pieces of debris"+(chain>=200?" in a flash visible from Earth":"")
+                    : $"민간 청소선, 잔해 {chain}개 연쇄 파괴"+(chain>=200?" — 지상에서도 보였다":""),Loc.T(item.body));
+            int mass=CountAfter("중력 폭탄 하나에 잔해 ","One gravity bomb, ");
+            if(mass>0)
+                return Loc.En ? ($"One gravity bomb hits {mass} targets. Maker baffled",$"A civilian sweeper pulled {mass} pieces of debris together and blew them up with a single gravity bomb.")
+                    : ($"중력 폭탄 하나에 잔해 {mass}개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」",$"민간 청소선이 중력 폭탄 하나로 잔해 {mass}개를 한데 모아 터뜨렸다.");
+            int packed=CountAfter("잔해 ","Packed ");
+            if(packed>0 && (header.Contains("한 점에") || header.Contains("tiny black hole")))
+                return (Loc.En ? $"{packed} pieces of scrap collapse into a “tiny black hole”" : $"잔해 {packed}개를 한 점에 — 「작은 블랙홀을 봤다」", Loc.T(item.body));
+            return (Loc.T(header),Loc.T(item.body));
+        }
+
         // A readable record exists even when the viewer has hidden live chat.
         public static string ArrivalStory(int zone)
         {
@@ -105,18 +186,18 @@ namespace SalvageRun.Orbit.Sim
                 "마지막 관문 앞이다. 다 끝나면 뭘 할 거냐고 서로 물었다. 둘 다 늦잠이라고 했다."
             };
             string[] en = {
-                "One worn-out ship starts its first broadcast, breaking debris around Earth a little at a time.",
+                "One battered ship and a whole lot of space junk. We’re starting our first broadcast in Earth orbit.",
                 "The first viewers are back. Someone points out the old lunar lander. Is that writing under the dust?",
-                "The drill on Mars is forty years past its service life. Maintenance has asked us not to mention ages.",
-                "A signal comes from the mining rig. Its motor stopped long ago, but something inside is still turning.",
-                "A viewer wants to see the left armrest. It has never been on camera.",
-                "Someone shared our rings footage on a parenting forum. “Asleep within five laps.”",
+                "The drill on Mars is forty years past retirement. The mechanics would rather we didn’t ask their ages.",
+                "We picked up a signal from the mining rig. The motor died years ago. We can still hear something turning.",
+                "We reached Jupiter. A viewer asked to see the left armrest. We’ve never shown it on camera.",
+                "Someone posted our footage of Saturn’s rings on a parenting forum. The title was “Asleep in Five Laps.”",
                 "We rotated the feed at Uranus. Viewers sent pictures with their heads tilted.",
-                "Lightning over Neptune. Producer Seo wanted a better view of the star on the window frame.",
-                "The asteroid belt tape runs a few seconds longer than the replay.",
+                "Lightning over Neptune. Producer Seo asked me to tilt the camera just enough to show the yellow star on the window frame.",
+                "We played the tape we found in the asteroid belt. It runs a few seconds longer than the replay of that day.",
                 "Another channel bled into the radio in the Oort Cloud. Yoon checked the transmit switch.",
                 "I tried to watch the first broadcast again. It was gone. Each time I refresh, another recording disappears.",
-                "At the last gate, we asked what we would do afterwards. Both of us said sleep in."
+                "At the last gate, we asked each other what we’d do when this was over. We both said the same thing. “Sleep in.”"
             };
             return (Loc.En ? en : ko)[Math.Max(0, Math.Min(11, zone))];
         }

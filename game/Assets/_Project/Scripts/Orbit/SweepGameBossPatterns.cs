@@ -51,14 +51,35 @@ namespace SalvageRun.Orbit {
   public void DrawBossPatterns(){
    reflectionCount=0;
    if(bossPatternLayer==null){bossPatternTex=new Texture2D(bpW,bpH,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};bossPixels=new Color32[bpW*bpH];var sp=Sprite.Create(bossPatternTex,new Rect(0,0,bpW,bpH),new Vector2(.5f,.5f),100);bossPatternLayer=Make(sp,Vector3.zero,1,Color.white,190);}
-   var b=sim.Boss;var g=sim.GateJunk;bool slow=sim.BossHasProjectiles;bool on=!sim.R.over&&g!=null&&sim.BossPatternsEnabled&&(b.phase>0||b.shield>0||b.impactFlash>0);
-   if(bpHitState!=b){bpHitState=b;bpHits=0;bpSerial=bpPhase=bpDone=-1;}
+   // Shield graphics already follow the hull. A surviving shield must
+   // never leave the previous attack's targets hanging in the middle of the lane.
+   var b=sim.Boss;var g=sim.GateJunk;bool slow=sim.BossHasProjectiles;bool on=!sim.R.over&&g!=null&&sim.BossPatternsEnabled&&(b.phase>0||b.impactFlash>0||sim.StationPassActive||sim.PatrolVisible);
+   if(bpHitState!=b){bpHitState=b;bpHits=0;bpSerial=bpPhase=bpDone=projectileSerial=-1;}
    if(signatureShade!=null)signatureShade.enabled=false;
    HideVortexScrap();HideOreRocks();
    HideBossPlates();HideAbsorbPieces();HideBossProjectiles();HideBossTeleport();HideBossReplica();
    if(!on||b.kind!=BossPatternKind.AbsorbAttack||b.phase==0)absorbSerial=-1;
-   bossPatternLayer.enabled=on;if(!on){if(sim.R.WarningActive)DrawDisturbance();bpHits=b.hitsTaken;bpSerial=-1;bpPhase=-1;bpDone=-1;rushSoundSerial=-1;replicaSoundSerial=-1;teleportSoundSerial=-1;projectileSerial=-1;signalSoundSerial=-1;return;}
+   bossPatternLayer.enabled=on;
+   if(!on){
+    if(sim.R.WarningActive)DrawDisturbance();
+    else if(g!=null && !sim.R.over && sim.BossCruising)DrawBossWake(g,b);
+    bpHits=b.hitsTaken;bpSerial=bpPhase=bpDone=-1;rushSoundSerial=replicaSoundSerial=teleportSoundSerial=projectileSerial=signalSoundSerial=-1;
+    return;
+   }
    Array.Clear(bossPixels,0,bossPixels.Length);
+   if(sim.PatrolVisible){
+    if(sim.R.WarningActive)DrawDisturbance(true);
+    DrawBossWake(g,b,true);
+    DrawPatrolShot(g,b);
+    UploadPatternOverlay();
+    return;
+   }
+   if(sim.StationPassActive){
+    DrawStationPass(g,b);
+    if(sim.OrbitWarpVisible)DrawBossTeleport(g,b);
+    UploadPatternOverlay();
+    return;
+   }
    if(sim.SignatureActive) {
     DrawSignature(g,b);
     return;
@@ -185,13 +206,13 @@ namespace SalvageRun.Orbit {
    new Color32(255,174,67,255),new Color32(122,235,255,255),new Color32(255,116,57,255),new Color32(255,201,87,255),
    new Color32(255,116,101,255),new Color32(135,255,234,255),new Color32(137,181,255,255),new Color32(183,142,255,255),
    new Color32(255,152,80,255),new Color32(104,221,255,255),new Color32(255,211,75,255),new Color32(242,121,247,255)};
-  void DrawDisturbance(){
+  void DrawDisturbance(bool composite=false){
    var r=sim.R;
    int z=sim.WeatherZone;
    float remaining=Mathf.Clamp01((float)((r.deadline-r.t)/r.warningLength));
    float phase=GentleHazards?0:(float)r.t*3;
    Color32 tone=remaining<.23f?BPHot:stormInk[z];
-   bossPatternLayer.enabled=true;Array.Clear(bossPixels,0,bossPixels.Length);
+   if(!composite){bossPatternLayer.enabled=true;Array.Clear(bossPixels,0,bossPixels.Length);}
    var a=r.unstable;var b=r.linkedThreat;
    if(b!=null&&!a.dead&&!b.dead){
     var v=BPos(a.x,a.y);var w=BPos(b.x,b.y);
@@ -221,7 +242,7 @@ namespace SalvageRun.Orbit {
      BLine(x+ux,y+uy,x+ux*9/10,y+uy*9/10,j%3==0?BPWhite:tone,2);
     }
    }
-   UploadPatternOverlay();
+   if(!composite)UploadPatternOverlay();
   }
 
   void UploadPatternOverlay(){

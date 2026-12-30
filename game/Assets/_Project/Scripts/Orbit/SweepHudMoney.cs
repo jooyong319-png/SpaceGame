@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit
             string planet = SweepSim.Orbits[SweepSim.OrbitOrder[rank]].name;
             int percent = Mathf.RoundToInt((float)(sim.RecordBonus * 100));
             CastBox(r,DeckInk);
-            ReportText(r,UiText($"수익 +{percent}%   ·   {planet}까지",$"+{percent}% scrap   ·   to {planet}"),11,"ffd47e",center);
+            ReportText(r,UiText($"수익 +{percent}%   ·   {planet}까지",$"+{percent}% scrap · {planet}"),11,"ffd47e",center);
         }
     }
 }

@@ -134,7 +134,7 @@ namespace SalvageRun.Tests
         {
             var s=AtGate(11);
             s.M.cleanReady=true;
-            s.StartRun();Land(s);
+            s.StartRun();HomeFlightTestDriver.Finish(s);
             Assert.IsTrue(s.SignOff());
             int[] items=Enumerable.Range(0,SweepSim.Keepsakes.Length)
                 .Where(i=>SweepSim.Keepsakes[i].price==(premium?6:4)).ToArray();
@@ -154,7 +154,7 @@ namespace SalvageRun.Tests
         {
             var s=AtGate(11);
             s.M.cleanReady=true;
-            s.StartRun();Land(s);
+            s.StartRun();HomeFlightTestDriver.Finish(s);
             s=Reload(s);
             Assert.IsTrue(s.M.awaitingSignOff);
             Assert.IsFalse(s.TapeShopOpen);
@@ -300,7 +300,7 @@ namespace SalvageRun.Tests
             for(int i=0;i<SweepSim.Keepsakes.Length;i++)Assert.IsTrue(s.Wearing(i));
         }
 
-        [TestCase(10,14)] [TestCase(25,15)] [TestCase(50,20)] [TestCase(100,12)] [TestCase(200,13)]
+        [TestCase(10,14)] [TestCase(25,15)] [TestCase(50,20)] [TestCase(75,12)] [TestCase(100,13)]
         public void CheckpointRewardRequiresVictoryNotArrival(int floor,int id)
         {
             var sim=new SweepSim(new SweepState{main=0,orbit=11,planets=4095},
@@ -323,6 +323,26 @@ namespace SalvageRun.Tests
             Assert.IsFalse(sim.Wearing(id));
             Assert.IsTrue(sim.EquipKeepsake(id,true));
             Assert.IsTrue(Reload(sim).Wearing(id));
+        }
+
+        [Test]
+        public void PreviousEndlessRecordsGrantMissingRewardsOnceAndKeepEquippedItems()
+        {
+            var at75=Pilot(new SweepMeta{bestDepth=76});
+            Assert.IsTrue(at75.NewKeepsake(12));
+            Assert.IsFalse(at75.OwnsKeepsake(13));
+
+            const long astronaut=1L<<12;
+            var at100=Pilot(new SweepMeta{bestDepth=101,keepsakes=astronaut,wornKeepsakes=astronaut});
+            Assert.IsTrue(at100.Wearing(12));
+            Assert.IsFalse(at100.NewKeepsake(12));
+            Assert.IsTrue(at100.NewKeepsake(13));
+            Assert.IsFalse(at100.Wearing(13));
+            Assert.IsTrue(at100.EquipKeepsake(13,true));
+            var restored=Reload(at100);
+            Assert.IsTrue(restored.Wearing(12) && restored.Wearing(13));
+            Assert.IsFalse(restored.NewKeepsake(13));
+            Assert.AreEqual(100,restored.BestClearedFloor);
         }
 
         [TestCase(true)] [TestCase(false)]

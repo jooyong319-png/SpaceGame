@@ -10,6 +10,23 @@ namespace SalvageRun.Orbit
     {
         // ───────────────────────────────── 궤도일보 (§11)
 
+        // Headlines are drawn on every IMGUI pass. Only the read flag changes after publication.
+        readonly Dictionary<NewsItem,(string head,string body)> archiveText = new();
+        SweepMeta archiveOwner;
+        bool archiveEnglish;
+        (string head,string body) ArchiveCopy(NewsItem item)
+        {
+            if (archiveOwner != sim.M || archiveEnglish != Loc.En)
+            {
+                archiveText.Clear();
+                archiveOwner = sim.M;
+                archiveEnglish = Loc.En;
+            }
+            if (!archiveText.TryGetValue(item, out var text))
+                archiveText[item] = text = SweepSim.NewsCopy(item);
+            return text;
+        }
+
         void Ticker()
         {
             string line;
@@ -18,7 +35,7 @@ namespace SalvageRun.Orbit
             else
             {
                 var heads = new List<string>();
-                for (int i = sim.M.news.Count - 1; i >= 0 && heads.Count < 3; i--) heads.Add(Loc.T(sim.M.news[i].head));
+                for (int i = sim.M.news.Count - 1; i >= 0 && heads.Count < 3; i--) heads.Add(ArchiveCopy(sim.M.news[i]).head);
                 int k = tickI % (heads.Count + 2);
                 line = k < heads.Count ? heads[k] : SweepSim.World[(tickI * 7) % SweepSim.World.Length];
             }
@@ -28,49 +45,106 @@ namespace SalvageRun.Orbit
             Lbl(new Rect(x, y, 700, 18), Loc.T("궤도일보 · ") + line, dim);
         }
 
+        GUIStyle headlineStyle;
+
+        // Measure the full, localized headline. Long headlines get another row.
         void News()
         {
-            var M = sim.M;
-            GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
-            var box = new Rect(ox + 40, 30, 880, 520);
-            GUI.DrawTexture(box, texCard);
-            // 목록
-            var lr = new Rect(box.x + 10, box.y + 34, 300, box.height - 70);
-            Lbl(new Rect(box.x + 12, box.y + 8, 300, 20), Loc.T("궤도일보 — 기사 목록"), label);
-            int total = M.news.Count;
-            newsScroll = GUI.BeginScrollView(lr, newsScroll, new Rect(0, 0, 280, total * 40));
-            for (int j = 0; j < total; j++)
+            var items = sim.M.news;
+            int total = items.Count;
+            if (newsSel < 0 || newsSel >= total)
             {
-                int i = total - 1 - j; var it = M.news[i];
-                string kind = it.kind == "scoop" ? Loc.T("<color=#ff6b5a>특종</color>") : it.kind == "world" ? Loc.T("<color=#8a93a3>세상</color>") : it.kind == "extra" ? Loc.T("<color=#ffdf95>호외</color>") : Loc.T("<color=#f2c14e>우리</color>");
-                if (Bt(new Rect(0, j * 40, 280, 36), (it.read ? "   " : "<color=#ff6b5a>●</color> ") + kind + "  <size=12>" + Clip(Loc.T(it.head), Loc.En ? 16 : 20) + "</size>", i == newsSel ? btn : btnOff)) { newsSel = i; it.read = true; }
+                newsSel = total - 1;
+                newsScroll = Vector2.zero;
+                if (newsSel >= 0) items[newsSel].read = true;
+            }
+            GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(0, 0, vw, RefH), texDim);
+            var box = new Rect(ox + 40, 30, 880, 540);
+            ReportCard(box, CloneTeal);
+            ReportText(new Rect(box.x+16,box.y+10,327,28), Loc.T("궤도일보 — 기사 목록"), 17, "d7e9f5");
+            if (DiaryAvailable && ReportButton(new Rect(box.xMax-279,box.y+8,143,32),UiText("서 PD의 일기","Seo’s diary"),false)) OpenDiary();
+            if (ReportButton(new Rect(box.xMax-126,box.y+8,114,32),UiText("닫기  Esc","Close  Esc"),false)) newsOpen = false;
+
+            var list = new Rect(box.x+12,box.y+48,310,box.height-92);
+            const float rowW=288, titleW=211;
+            headlineStyle ??= new GUIStyle(label) { fontSize=13, wordWrap=true, richText=false, alignment=TextAnchor.MiddleLeft };
+            float RowHeight(string title) => Mathf.Max(52, Mathf.Ceil(headlineStyle.CalcHeight(new GUIContent(title),titleW))+16);
+            float height=0, targetY=0;
+            int scoops=0, unread=0, target=-1;
+            for(int i=total-1;i>=0;i--)
+            {
+                var item=items[i];
+                if(!item.read)
+                {
+                    unread++;
+                    if(target<0){ target=i; targetY=height; }
+                }
+                height+=RowHeight(ArchiveCopy(item).head)+4;
+                if(item.kind=="scoop")scoops++;
+            }
+            if(target>=0 && ReportButton(new Rect(box.x+353,box.y+8,229,32),
+                UiText($"다음 미확인 기사 · {unread}",$"Next unread · {unread}"),false))
+            {
+                newsSel=target; items[target].read=true;
+                newsScroll.y=Mathf.Clamp(targetY,0,Mathf.Max(0,height-list.height));
+                OrbitSfx.Play("tick",.5f);
+            }
+            newsScroll=GUI.BeginScrollView(list, newsScroll, new Rect(0,0,rowW,height));
+            float top=0;
+            for (int i=total-1;i>=0;i--)
+            {
+                var item=items[i];
+                string headline=ArchiveCopy(item).head;
+                var row=new Rect(0,top,rowW,RowHeight(headline));
+                top=row.yMax+4;
+                // Keep the full headline and click area together at both scroll edges.
+                if(row.yMin<newsScroll.y || row.yMax>newsScroll.y+list.height) continue;
+                bool chosen=i==newsSel, hover=row.Contains(Event.current.mousePosition);
+                string kind=item.kind switch {
+                    "scoop"=>UiText("특종","Scoop"), "world"=>UiText("세상","World"),
+                    "extra"=>UiText("호외","Extra"), _=>UiText("우리","Crew")
+                };
+                CastBox(row,chosen?new Color(.085f,.235f,.28f):hover?new Color(.11f,.18f,.24f):new Color(.063f,.104f,.157f));
+                if (chosen) CastBox(new Rect(0,row.y,3,row.height), CloneTeal);
+                if (!item.read) CastBox(new Rect(8,row.center.y-2,4,4), CastGold);
+                ReportText(new Rect(15,row.y,48,row.height),kind,12,item.kind=="scoop"?"ff958c":item.kind=="world"?"92c9ed":"ffcf76",center);
+                headlineStyle.normal.textColor=chosen?Color.white:new Color(.8f,.88f,.95f);
+                Lbl(new Rect(68,row.y+4,titleW,row.height-8),headline,headlineStyle);
+                if(Bt(row,GUIContent.none,GUIStyle.none)) { newsSel=i; item.read=true; }
             }
             GUI.EndScrollView();
-            int scoops = 0; foreach (var it in M.news) if (it.kind == "scoop") scoops++;
-            Lbl(new Rect(box.x + 12, box.yMax - 30, 300, 18), Loc.T("모은 기사 ") + total + Loc.T(" · 특종 ") + scoops + Loc.T(" / 6 · 기록 보관"), small);
-            // 전문
-            if (newsSel < 0 && total > 0) { newsSel = total - 1; M.news[newsSel].read = true; }
-            var pr = new Rect(box.x + 322, box.y + 10, box.width - 332, box.height - 20);
-            GUI.DrawTexture(pr, texPaper);
-            if (newsSel >= 0 && newsSel < total)
-            {
-                var it = M.news[newsSel];
-                float x = pr.x + 22, w = pr.width - 44, y = pr.y + 16;
-                paperHead.fontSize = 26; Lbl(new Rect(x, y - 3, 240, 36), Loc.T("궤도일보"), paperHead);
-                paperSmall.alignment = TextAnchor.UpperRight; Lbl(new Rect(x, y + 8, w, 18), Loc.T("출동 ") + it.run + Loc.T("일째 · ") + it.company + Loc.T("대 시절"), paperSmall); paperSmall.alignment = TextAnchor.UpperLeft;
-                y += 36; GUI.DrawTexture(new Rect(x, y, w, 3), texInk); y += 12;
-                string kn = it.kind == "scoop" ? Loc.T("특종") : it.kind == "world" ? Loc.T("세상 소식") : it.kind == "extra" ? Loc.T("호외") : Loc.T("우리 소식");
-                GUI.color = it.kind == "scoop" ? new Color(0.75f, 0.22f, 0.17f) : it.kind == "world" ? new Color(0.42f, 0.39f, 0.34f) : new Color(0.72f, 0.53f, 0.04f);
-                GUI.DrawTexture(new Rect(x, y, 70, 18), white); GUI.color = Color.white;
-                Lbl(new Rect(x, y, 70, 18), "<color=#ffffff>" + kn + "</color>", center); y += 26;
-                paperHead.fontSize = 22; float hh = paperHead.CalcHeight(new GUIContent(Loc.T(it.head)), w);
-                Lbl(new Rect(x, y, w, hh), Loc.T(it.head), paperHead); y += hh + 14;
-                float bh = paperBody.CalcHeight(new GUIContent(Loc.T(it.body)), w);
-                Lbl(new Rect(x, y, w, bh), Loc.T(it.body), paperBody); y += bh + 16;
-                Lbl(new Rect(x, y, w, 16), Loc.T("— 궤도일보 궤도부"), paperSmall);
+            string count=UiText($"기사 {total}건   ·   특종 {scoops} / 6",$"{total} {(total==1?"article":"articles")}   ·   Scoops {scoops} / 6");
+            ReportText(new Rect(box.x+18,box.yMax-39,300,26),count,13,"a7c9e3");
+
+            var page = new Rect(box.x+327,box.y+48,box.width-340,box.height-62);
+            GUI.DrawTexture(page,texPaper);
+            if (newsSel<0) {
+                ReportText(page,UiText("아직 도착한 기사가 없습니다.","No articles yet."),16,"46505b",center);
+                return;
             }
-            if (DiaryAvailable && Bt(new Rect(box.xMax-274,box.y+6,154,24),UiText("서 PD의 일기","Seo’s diary"),btnOff)) OpenDiary();
-            if (Bt(new Rect(box.xMax - 110, box.y + 6, 100, 24), Loc.T("닫기 (Esc)"), btn)) newsOpen = false;
+            var it=items[newsSel];
+            float x=page.x+22, w=page.width-44, y=page.y+16;
+            paperHead.fontSize=26;
+            Lbl(new Rect(x,y-3,240,36),Loc.T("궤도일보"),paperHead);
+            string date=UiText($"청소부 #{it.company}  ·  출동 {it.run}일째",$"Sweeper #{it.company}  ·  Day {it.run}");
+            ReportText(new Rect(x+239,y+5,w-239,22),date,13,"4b5055",cost);
+            y+=36;
+            GUI.DrawTexture(new Rect(x,y,w,3),texInk);
+            y+=16;
+            string section=it.kind=="scoop"?Loc.T("특종"):it.kind=="world"?Loc.T("세상 소식"):it.kind=="extra"?Loc.T("호외"):Loc.T("우리 소식");
+            float badge=Mathf.Ceil(center.CalcSize(new GUIContent(section)).x)+24;
+            var ribbon=new Rect(x,y,badge,24);
+            CastBox(ribbon,it.kind=="scoop"?new Color(.69f,.16f,.13f):it.kind=="world"?new Color(.27f,.36f,.44f):new Color(.55f,.35f,.04f));
+            Lbl(ribbon,"<color=#ffffff>"+section+"</color>",center);
+            y+=34;
+            var (title,article)=ArchiveCopy(it);
+            paperHead.fontSize=22;
+            float hh=Mathf.Ceil(paperHead.CalcHeight(new GUIContent(title),w));
+            Lbl(new Rect(x,y,w,hh),title,paperHead); y+=hh+14;
+            float bh=Mathf.Ceil(paperBody.CalcHeight(new GUIContent(article),w));
+            Lbl(new Rect(x,y,w,bh),article,paperBody); y+=bh+16;
+            Lbl(new Rect(x,y,w,22),Loc.T("— 궤도일보 궤도부"),paperSmall);
         }
 
         // ───────────────────────────────── 엔딩 — 마지막 호외 → 결과판 (§9-5)
@@ -138,14 +212,14 @@ namespace SalvageRun.Orbit
                 Stat(0,UiText("걸린 시간","Total time"),minutes+UiText("분"," min"));
                 Stat(1,UiText("출동","Runs"),M.totalRuns.ToString("N0"));
                 Stat(2,UiText("부순 잔해","Debris cleared"),KNum.Fmt(M.broken));
-                Stat(3,UiText("최대 연쇄 · 압축","Best chain · pack"),M.bestChain+" · "+M.bestPack);
+                Stat(3,UiText("최대 연쇄 · 압축","Best chain · most pulled in"),M.bestChain+" · "+M.bestPack);
                 Stat(4,UiText("기사 · 특종","Stories · scoops"),M.news.Count+" · "+M.scoops+" / 6");
                 int first = Mathf.Max(0,M.history.Count-8);
                 for (int i=first;i<M.history.Count;i++)
                 {
                     var h = M.history[i];
                     string stage = h.won ? Loc.T("완주") : ReachedOrbit(h.reached);
-                    string stats = UiText("출동 "+h.runs+"회",h.runs+" runs")+"   ·   "+
+                    string stats = UiText("출동 "+h.runs+"회",h.runs==1 ? "1 run" : h.runs+" runs")+"   ·   "+
                         Mathf.RoundToInt((float)h.minutes)+UiText("분"," min");
                     string ink = h.won ? "ffda87" : "c9d9e9";
                     float y = 168+(i-first)*23;
@@ -154,7 +228,12 @@ namespace SalvageRun.Orbit
                     ReportText(new Rect(x+610,y,143,22),stats,13,ink,cost);
                 }
                 TapeSettlement(new Rect(x,380,776,74));
-                ReportText(new Rect(x,462,776,26),UiText("다음 시즌은 지구에서 새 함선으로 시작합니다. 방송 기록은 남습니다.","Next season starts on Earth with a fresh ship. Broadcast records carry over."),16,"afc6da",center);
+                bool endlessHover=new Rect(x+230,499,256,46).Contains(Event.current.mousePosition);
+                bool seasonHover=new Rect(x+498,499,278,46).Contains(Event.current.mousePosition);
+                string hint=endlessHover?UiText("현재 함선과 강화, 장식을 그대로 가지고 뫼비우스 1층부터 출동합니다.","Keep your ship, upgrades and decor. Start on floor 1 of Möbius.") :
+                    seasonHover?UiText("지구에서 함선을 다시 고릅니다. 강화와 자금은 초기화되고 장식과 기록은 남습니다.","Choose a ship on Earth. Credits and upgrades reset. Decor and records stay.") :
+                    UiText("무한 궤도는 지금 함선으로, 다음 시즌은 지구에서 새 함선으로 시작합니다.","Keep your ship in Endless or start a new season on Earth.");
+                ReportText(new Rect(x,462,776,26),hint,16,endlessHover?"80f3d0":seasonHover?"ffda87":"afc6da",center);
                 if (DiaryAvailable && ReportButton(new Rect(x,499,218,46),UiText("서 PD의 일기","Seo’s diary"),false)) OpenDiary();
                 if (ReportButton(new Rect(x+230,499,256,46),UiText("무한 궤도 · 뫼비우스 ▸","Endless · Möbius ▸"),false))
                 {
@@ -163,10 +242,7 @@ namespace SalvageRun.Orbit
                 }
                 if (ReportButton(new Rect(x+498,499,278,46),UiText("다음 시즌 출근","Start next season"),true))
                     StartNextShift();
-                var erase = new Rect(x+288,557,200,29);
-                ReportText(erase,UiText("기록까지 모두 지우기","Erase all save data"),12,
-                    erase.Contains(Event.current.mousePosition) ? "ff9a8e" : "99a8bb",center);
-                if (Bt(erase,GUIContent.none,GUIStyle.none)) { wipeAsk = true; OrbitSfx.Play("tick",.6f); }
+                ReportText(new Rect(x+170,557,436,26),UiText("두 선택 모두 장식과 방송 기록은 유지됩니다.","Both choices keep your decor and broadcast history."),13,"9ab6cd",center);
             }
             finally { GUI.matrix = prev; }
             FadeBroadcast(1-reveal);

@@ -80,6 +80,432 @@ namespace SalvageRun.Tests
             Pump();
         }
 
+        void ChainAt(double t, int tier, double bank)
+        {
+            Sim.R.t = t;
+            Sim.R.tier = tier;
+            Sim.R.chain = SweepSim.ChainMarks[tier];
+            Sim.R.chainBank = bank;
+            Pump();
+        }
+
+        int Hearts => ((IEnumerable)Get("chat")).Cast<object>()
+            .Count(x => (bool)x.GetType().GetField("supporter").GetValue(x));
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ChainPledgeSurvivesAComboBreakAndDoesNotMintCash(bool english)
+        {
+            Loc.SetLang(english);
+            LaunchEarth(5,5);
+            double cash = Sim.S.cash;
+            ChainAt(1,1,48);
+            Assert.AreEqual(0,Get("supportTier"));
+            ChainAt(2,2,500);
+            Assert.AreEqual(2,Get("supportTier"));
+            ChainAt(3,3,5100);
+            Assert.That(Lines, Does.Contain(english ? "I’ll tip" : "내가 쏜다"));
+            ChainAt(4,0,0);
+            ChainAt(5,3,3400);
+            int earlyTips=Hearts;
+            Assert.AreEqual(2,earlyTips,"Two viewers joined the purple card");
+            ChainAt(6,4,5500);
+            Assert.AreEqual(4,Get("supportTier"));
+            var lead = Get("supportLead");
+            Assert.AreEqual("Chain",lead.GetType().GetField("viewer").GetValue(lead).ToString());
+            Assert.That((string)lead.GetType().GetField("text").GetValue(lead),
+                Does.Contain(english ? "pay up" : "약속"));
+            for(int i=0;i<42;i++) ChainAt(6+i*.1,4,5500+i);
+            Assert.AreEqual(6,Hearts-earlyTips,"Six more viewers joined the gold card");
+            Assert.AreEqual(5541d,Get("supportAmount"));
+            Assert.AreEqual(5541d,Sim.R.chainBank);
+            Assert.AreEqual(cash,Sim.S.cash);
+        }
+
+        [Test]
+        public void EndedChainFreezesTheExistingCardWithoutAnotherDeposit()
+        {
+            LaunchEarth(5,5);
+            ChainAt(1,4,500);
+            ChainAt(2,1,520); // Opening a black hole restarts the counter, not the bank.
+            Assert.AreEqual(520d,Get("supportAmount"));
+            double cash=Sim.S.cash;
+            int messages=Hearts;
+            Assert.IsTrue((bool)Call("ShowChainTip",237,553.75));
+            Assert.AreEqual(237,Get("supportFinalChain"));
+            Assert.AreEqual(messages,Hearts);
+            ChainAt(3,2,880);
+            Assert.AreEqual(553.75d,Get("supportAmount"));
+            Assert.AreEqual(cash,Sim.S.cash);
+            hud.ChatEvent(0);
+            Assert.AreEqual(0,Get("supportFinalChain"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ChainReceiptSurvivesCounterResetAndUsesTheCreditedAmount(bool english)
+        {
+            Loc.SetLang(english);
+            LaunchEarth(5,5);
+            var r=Sim.R;
+            r.chain=82;
+            Sim.DebugKill(r.junk.First(d=>!d.dead));
+            int peak=r.chain;
+            r.chain=0;
+            r.chainT=0;
+            r.chainBank+=123;
+            double amount=r.chainBank;
+            Sim.Tick(1d/60,480,270,false,false);
+            var receipt=Sim.Events.Single(e=>e.kind==SwEv.ChainPay);
+            Assert.AreEqual(peak,receipt.k);
+            Assert.AreEqual(amount,receipt.v);
+            Assert.AreEqual(0,r.chainBankPeak);
+            Assert.AreEqual(0d,r.chainBank);
+            double cash=Sim.S.cash;
+            Assert.IsTrue((bool)Call("ShowChainTip",receipt.k,receipt.v));
+            Assert.That(Lines,Does.Contain(KNum.Fmt(amount)).And.Contain(peak.ToString()));
+            Assert.AreEqual(1,Hearts);
+            Assert.IsFalse((bool)Call("ShowChainTip",7,16d));
+            r.t+=7;
+            Assert.IsTrue((bool)Call("ShowChainTip",7,16d));
+            Assert.That(Lines,Does.Contain(english ? "7 chain tip +16" : "7연쇄 후원 +16"));
+            Assert.AreEqual(2,Hearts);
+            Assert.AreEqual(cash,Sim.S.cash);
+        }
+
+        [Test]
+        public void ChainNotesHitInOrderAndDoNotLeakIntoNewSorties()
+        {
+            LaunchEarth(5,5);
+            Vector2 Kick() => (Vector2)Call("get_ChainKickPixels");
+            var saved = SweepGame.ShakeMul;
+            try
+            {
+                SweepGame.ShakeMul = 1;
+                Call("BeginChainCue",1);
+                Assert.AreEqual(Vector2.zero,Kick());
+                Call("BeginChainCue",2);
+                float first = Kick().magnitude;
+                Assert.Greater(first,0);
+                Sim.R.t = .17;
+                Assert.AreEqual(Vector2.zero,Kick());
+                Call("BeginChainCue",3);
+                Sim.R.t += .16;
+                Assert.Greater(Kick().magnitude,first);
+                Sim.R.t += .16;
+                Assert.AreEqual(Vector2.zero,Kick());
+                Call("BeginChainCue",4);
+                float gold = Kick().magnitude;
+                Sim.R.t += .16;
+                Assert.Less(Kick().x,0);
+                Call("BeginChainCue",2);
+                Assert.AreEqual(4,Get("chainCueTier"));
+                Sim.R.t += .16;
+                Assert.Greater(Kick().magnitude,gold);
+                float peak = Kick().magnitude;
+                SweepGame.ShakeMul = .4f;
+                Assert.AreEqual(peak*.4f,Kick().magnitude,.001);
+                hud.reduceMotion = true;
+                Assert.AreEqual(Vector2.zero,Kick());
+                hud.reduceMotion = false;
+                Sim.R.t += .16;
+                Assert.AreEqual(Vector2.zero,Kick());
+                LaunchEarth(6,6);
+                Assert.IsTrue(float.IsPositiveInfinity((float)Call("get_ChainAge")));
+                Assert.AreEqual(Vector2.zero,Kick());
+            }
+            finally { SweepGame.ShakeMul = saved; }
+        }
+
+        [Test]
+        public void HighMilestonesFireOnceAndEscalateEvenDuringTheGoldCooldown()
+        {
+            LaunchEarth(5,5);
+            ChainAt(1,4,100);
+            var r = Sim.R;
+            var marks = new[]{500,750,1000,1500};
+            for (int i=0; i<marks.Length; i++)
+            {
+                int tier = 5+i;
+                r.t += .7;
+                r.chain = marks[i]-2;
+                Sim.Events.Clear();
+                void Kill() => Sim.DebugKill(r.junk.First(d => !d.dead));
+                Kill();
+                Assert.IsFalse(Sim.Events.Any(e => e.kind==SwEv.Tier));
+                Kill();
+                Kill();
+                var hit = Sim.Events.Single(e => e.kind==SwEv.Tier);
+                Assert.AreEqual(tier,hit.k);
+                Assert.AreEqual(marks[i],hit.v);
+                double bank = r.chainBank, cash = Sim.S.cash;
+                Call("BeginChainCue",tier);
+                Pump();
+                Assert.AreEqual(tier,Get("supportTier"));
+                Assert.That((string)Get("cBigTxt"),Does.Contain("×"+marks[i]));
+                Assert.AreEqual(0,Get("supportBeat"));
+                Assert.IsTrue((bool)Call("get_SupportFireworksOn"));
+                Call("BeginChainCue",tier-1);
+                Assert.AreEqual(tier,Get("chainCueTier"));
+                r.t += .32;
+                Pump();
+                Assert.AreEqual(1,Get("supportBeat"));
+                Assert.AreEqual(bank,r.chainBank);
+                Assert.AreEqual(cash,Sim.S.cash);
+            }
+            ChainAt(r.t+.1,0,0);
+            ChainAt(r.t+.1,5,1234);
+            Assert.AreEqual(8,Get("supportTier"));
+        }
+
+        [Test]
+        public void EncoreRecoilChangesDirectionAndRespectsReducedMotion()
+        {
+            LaunchEarth(5,5);
+            var saved = SweepGame.ShakeMul;
+            try
+            {
+                SweepGame.ShakeMul = 1;
+                Vector2 Kick() => (Vector2)Call("get_ChainKickPixels");
+                Call("BeginChainCue",5);
+                Assert.Less(Kick().x,0);
+                Sim.R.t += .15;
+                Assert.Greater(Kick().x,0);
+                Call("BeginChainCue",6);
+                Sim.R.t += .22;
+                Assert.Greater(Kick().x,0);
+                Call("BeginChainCue",7);
+                Sim.R.t += .32;
+                Assert.AreEqual(0,Kick().x);
+                Assert.Less(Kick().y,0);
+                Call("BeginChainCue",8);
+                Sim.R.t += .95;
+                Assert.AreEqual(Vector2.zero,Kick());
+                Sim.R.t += .14;
+                Assert.Greater(Kick().y,7);
+                hud.reduceMotion=true;
+                Assert.AreEqual(Vector2.zero,Kick());
+                hud.reduceMotion=false;
+                Sim.R.t += .16;
+                Assert.AreEqual(Vector2.zero,Kick());
+            }
+            finally { SweepGame.ShakeMul = saved; }
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        [TestCase(8)]
+        public void OngoingChainKeepsRimAndLiveTotalAfterOneShotEffects(int tier)
+        {
+            LaunchEarth(5,5);
+            float Edge() => (float)Call("ChainEdgeOpacity");
+            ChainAt(1,tier,500);
+            Call("BeginChainCue",tier);
+            float entry = Edge();
+            for (int i=1;i<=50;i++) ChainAt(1+i*.1,tier,500+i);
+            int beats=(int)Get("supportBeat");
+            ChainAt(17,tier,850);
+            float held=Edge();
+            Assert.That(held,Is.GreaterThan(0).And.LessThan(entry));
+            Assert.AreEqual(tier,Get("chainEdgeTier"));
+            Assert.IsTrue((bool)Call("get_SupportLive"));
+            Assert.IsFalse((bool)Call("get_SupportIntro"));
+            Assert.IsFalse((bool)Call("get_SupportFireworksOn"));
+            Assert.AreEqual(Vector2.zero,Call("get_ChainKickPixels"));
+            Assert.AreEqual(beats,Get("supportBeat"));
+            Assert.AreEqual(850d,Get("supportAmount"));
+            Sim.R.chainT=0;
+            Sim.Tick(1d/60,480,270,false,false);
+            var receipt=Sim.Events.Single(e=>e.kind==SwEv.ChainPay);
+            Assert.IsTrue((bool)Call("ShowChainTip",receipt.k,receipt.v));
+            Pump();
+            Assert.AreEqual(SweepSim.ChainMarks[tier],Get("supportFinalChain"));
+            Sim.R.t+=.25;
+            Assert.That(Edge(),Is.GreaterThan(0).And.LessThan(held));
+            Sim.R.t+=.4;
+            Assert.AreEqual(0,Edge());
+            Assert.IsTrue((bool)Call("get_SupportLive"),"Final tally stays legible");
+            Sim.R.t+=1;
+            Assert.IsFalse((bool)Call("get_SupportLive"));
+        }
+
+        [Test]
+        public void BlackHoleReleasesHeldTierEvenWhenItsBankIsStillOpen()
+        {
+            LaunchEarth(5,5);
+            ChainAt(1,7,400);
+            Call("BeginChainCue",7);
+            ChainAt(8,7,630);
+            Assert.Greater((float)Call("ChainEdgeOpacity"),0);
+            Sim.DebugHole(480,270);
+            Pump();
+            Sim.R.t+=.65;
+            Pump();
+            Assert.AreEqual(630d,Sim.R.chainBank);
+            Assert.AreEqual(0,(float)Call("ChainEdgeOpacity"));
+            Assert.IsFalse((bool)Call("get_SupportLive"));
+            ChainAt(9,2,700);
+            Call("BeginChainCue",2);
+            Assert.Greater((float)Call("ChainEdgeOpacity"),0);
+            Assert.AreEqual(2,Get("chainEdgeTier"));
+            LaunchEarth(6,6);
+            Assert.AreEqual(0,(float)Call("ChainEdgeOpacity"));
+        }
+
+        [Test]
+        public void FireworksAreTiedToTheGoldCardAndRespectAccessibilitySettings()
+        {
+            bool Active() => (bool)Call("get_SupportFireworksOn");
+            LaunchEarth(5,5);
+            ChainAt(1,3,220);
+            Assert.IsFalse(Active());
+            ChainAt(2,4,930);
+            Assert.IsTrue(Active());
+            hud.reduceMotion=true;
+            Assert.IsFalse(Active());
+            hud.reduceMotion=false;
+            Set("flashLv",1);
+            Assert.IsFalse(Active());
+            Assert.IsTrue((bool)Call("get_SupportLive"),"The gold card stays visible");
+            Set("flashLv",0);
+            hud.settingsOpen=true;
+            Assert.IsFalse(Active());
+            hud.settingsOpen=false;
+            PlayerPrefs.SetInt("orbit.chat",2);
+            Assert.IsFalse(Active());
+            PlayerPrefs.SetInt("orbit.chat",1);
+            ChainAt(6.3,4,1000);
+            Assert.IsTrue(Active());
+            ChainAt(6.5,4,1100);
+            Assert.IsFalse(Active());
+            Assert.IsTrue((bool)Call("get_SupportLive"));
+        }
+
+        [Test]
+        public void SuddenKesslerSkipsUnseenWagerAndThrottlesRepeats()
+        {
+            LaunchEarth(5,5);
+            ChainAt(2,4,101);
+            var lead=Get("supportLead");
+            Assert.AreEqual("Orbit",lead.GetType().GetField("viewer").GetValue(lead).ToString());
+            ChainAt(2.5,4,108);
+            for(int i=0;i<4;i++) Pump();
+            Assert.AreEqual(1, Hearts, "The same simulation time must not replay a tip");
+            ChainAt(7,0,0);
+            ChainAt(8,4,360);
+            Assert.AreEqual(1,Get("supportWave"));
+            ChainAt(16,0,0);
+            ChainAt(17,4,768);
+            Assert.AreEqual(2,Get("supportWave"));
+            hud.ChatEvent(0);
+            Assert.AreEqual(0,Get("supportWave"));
+            Assert.AreEqual(0,Hearts);
+        }
+
+        [TestCase(0)]
+        [TestCase(2)]
+        public void QuietBroadcastNeverShowsMoneyCardsOrSupporterLines(int mode)
+        {
+            PlayerPrefs.SetInt("orbit.chat",mode);
+            LaunchEarth(4,5);
+            ChainAt(1,3,123);
+            ChainAt(4,4,771);
+            ChainAt(7,4,991);
+            ChainAt(8,8,1200);
+            Call("BeginChainCue",8);
+            ChainAt(18,8,1800);
+            Assert.Greater((float)Call("ChainEdgeOpacity"),0,"The rim works without the chat card");
+            Assert.IsFalse((bool)Call("get_SupportLive"));
+            Assert.IsFalse((bool)Call("ShowChainTip",200,991d));
+            Assert.AreEqual(0,Get("supportTier"));
+            Assert.AreEqual(0,Hearts);
+            Assert.That(Lines,Does.Not.Contain("쏜다"));
+        }
+
+        [Test]
+        public void OverlayDoesNotCompeteWithFirstFlightOrBossTargets()
+        {
+            LaunchEarth();
+            ChainAt(2,4,100);
+            Assert.AreEqual(0,Get("supportTier"));
+            Load(1,0);
+            Sim.M.totalRuns=8;
+            Sim.StartRun();
+            hud.flow=0;
+            hud.ChatEvent(0);
+            Assert.NotNull(Sim.R.launchGate);
+            Call("BeginChainCue",4);
+            Call("BeginChainCue",8);
+            Assert.IsTrue(float.IsPositiveInfinity((float)Call("get_ChainAge")));
+            ChainAt(2,4,800);
+            Assert.AreEqual(0,Get("supportTier"));
+            Assert.IsFalse((bool)Call("ShowChainTip",200,800d));
+            Sim.R.fuel=Sim.R.max*.009;
+            hud.ChatEvent(1);
+            Assert.That(Lines,Does.Contain("연료 봐"));
+            Assert.AreEqual(1,Hearts);
+        }
+
+        [Test]
+        public void BossTipsCelebrateOnlyConfirmedKillsAndNeverChangeSettlement()
+        {
+            int zones = SweepSim.OrbitOrder.Length;
+            for (int i = 0; i <= zones; i++)
+            {
+                bool endless = i == zones;
+                double expectedCash = 0, expectedPayout = 0;
+                foreach (int mode in new[] { 0, 1, 2 })
+                {
+                    PlayerPrefs.SetInt("orbit.chat", mode);
+                    Load(endless ? zones-1 : i, 0, 123.45);
+                    Sim.M.totalRuns = 6;
+                    Sim.S.runAvg = 731.85;
+                    if (endless)
+                    {
+                        Sim.S.orbit = SweepSim.Mobius;
+                        Sim.M.endless = true;
+                        Sim.M.depth = 100;
+                    }
+                    Sim.StartRun();
+                    hud.flow = 0;
+                    hud.ChatEvent(0);
+                    Pump();
+                    Assert.NotNull(Sim.R.launchGate);
+                    Assert.IsFalse((bool)Call("get_SupportFireworksOn"));
+                    Assert.IsTrue(Sim.DebugBreakGate());
+                    var cue = Sim.Events.Single(e => e.kind == SwEv.Act && e.v == 1);
+                    hud.ChatEvent((int)cue.v);
+                    Assert.AreEqual(mode == 1, Get("victorySupport"), $"gate {i}, chat {mode}");
+                    Assert.AreEqual(mode == 1, Call("get_SupportFireworksOn"));
+                    Assert.AreEqual(0d, Get("supportAmount"));
+                    for (int f = 0; f < 100; f++)
+                    {
+                        Sim.Tick(1d/30, 480, 270, false, false);
+                        if (f == 45) hud.ChatEvent(1); // A repeated event cannot restart the show.
+                        Pump();
+                    }
+                    Assert.AreEqual(mode == 1 ? 6 : 0, Get("supportBeat"));
+                    Assert.AreEqual(mode == 1 ? 6 : 0, Hearts);
+                    Sim.R.fuel = 0;
+                    for (int f = 0; f < 300 && Sim.CompletedRun == null; f++)
+                        Sim.Tick(1d/30, 480, 270, false, false);
+                    Assert.NotNull(Sim.CompletedRun);
+                    Assert.IsFalse((bool)Call("get_SupportFireworksOn"));
+                    if (mode == 0)
+                    {
+                        expectedCash = Sim.S.cash;
+                        expectedPayout = Sim.CompletedRun.payout;
+                    }
+                    Assert.AreEqual(expectedCash, Sim.S.cash);
+                    Assert.AreEqual(expectedPayout, Sim.CompletedRun.payout);
+                }
+            }
+        }
+
         [Test]
         public void FirstFlightWaitsThreePlayableSecondsAndCheersOnlyOnce()
         {
@@ -93,6 +519,52 @@ namespace SalvageRun.Tests
             Sim.R.broke=1; Pump();
             Sim.R.broke=3; Pump();
             Assert.AreEqual(1, Lines.Split('|').Count(line=>line.Contains("잘한다")));
+            foreach (var line in (IEnumerable)Get("chat"))
+                Assert.AreEqual("야간근무", line.GetType().GetField("who").GetValue(line));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void JupiterGreetsAnExistingAutopilotWithoutPitchingItAgain(bool english)
+        {
+            Loc.SetLang(english);
+            Load(4, 3);
+            int index = System.Array.FindIndex(SweepSim.Nodes, n => n.id == "auto_pilot");
+            string Greeting()
+            {
+                var entry = Call("ArrivalRemark", 4);
+                return (string)entry.GetType().GetField("text").GetValue(entry);
+            }
+            string pitch = english ? "afford" : "살 돈";
+            Assert.That(Greeting(), Does.Contain(pitch));
+            Sim.S.lv[index] = 1;
+            Assert.That(Greeting(), Does.Contain("AUTO").And.Not.Contain(pitch));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BothLanguagesHaveACompleteConversationAtEveryStoryStop(bool english)
+        {
+            Loc.SetLang(english);
+            Load(1, 3);
+            var topics = (System.Array)typeof(SweepHud).GetMethod("DockThreads", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+            for (int i = 0; i < topics.Length; ++i)
+            {
+                Call("TellStory",i);
+                var queue = (IEnumerable)Get("chatQ");
+                var messages = queue.Cast<object>().ToArray();
+                Assert.AreEqual(3, messages.Length);
+                string Field(object item, string name) => (string)item.GetType().GetField(name).GetValue(item);
+                foreach (object item in messages)
+                {
+                    var line = Field(item, "text");
+                    Assert.IsNotEmpty(line);
+                    Assert.AreEqual(!english, line.Any(c => c >= '가' && c <= '힣'), line);
+                }
+                Assert.AreEqual(Field(messages[0],"who"), Field(messages[1],"who"));
+                Assert.AreNotEqual(Field(messages[0],"who"), Field(messages[2],"who"));
+                Call("ClearConversation");
+            }
         }
 
         [TestCase(true)]
@@ -303,6 +775,286 @@ namespace SalvageRun.Tests
             PlayerPrefs.SetInt("orbit.chat", 1);
             Pump();
             Assert.AreEqual("", Lines);
+        }
+
+        void PickFirstShip(bool boot)
+        {
+            game.sim = new SweepSim();
+            Set("castPick",0);
+            Call("ConfirmMainChoice");
+            Call("EnterCockpit",boot);
+        }
+
+        [TestCase(0, false)]
+        [TestCase(1, false)]
+        [TestCase(2, true)]
+        public void ProducerExplainsTheJobBeforeTheCoreHintAndFirstReturn(int mode, bool english)
+        {
+            Loc.SetLang(english);
+            PlayerPrefs.SetInt("orbit.chat", mode);
+            PickFirstShip(true);
+            Call("TickReturn");
+            Assert.IsNull(Get("radioId"), "Wait for the windows to open");
+            hud.reduceMotion = true;
+            Pump();
+            Call("TickReturn");
+            Assert.IsFalse((bool)Get("chatCore"));
+            Assert.AreEqual("I01", Get("radioId"));
+            Assert.That((string)Get("pilotLine"), Does.Contain(english ? "by hand" : "하나씩"));
+            Call("AdvanceRadio");
+            Call("TickReturn");
+            Assert.IsTrue((bool)Get("answeringNow"));
+            foreach (string id in new[]{"I02","I03"})
+            {
+                Call("AdvanceRadio");
+                Pump();
+                Call("TickReturn");
+                Assert.AreEqual(id, Get("radioId"));
+                Assert.AreEqual(1f, Get("radioShade"));
+                Assert.IsFalse((bool)Get("chatCore"));
+            }
+            Call("AdvanceRadio");
+            Pump();
+            Call("TickReturn");
+            Assert.IsNull(Get("radioId"));
+            Assert.AreEqual(0f, Get("radioShade"));
+            Assert.AreEqual(mode != 0, Get("chatCore"));
+            Assert.IsTrue(Sim.M.flags.Contains("ship:needs-core"));
+            Sim.S.runs = 1;
+            Sim.S.pendingRadio = DockStory.AfterRun(Sim.S,Sim.M,0);
+            Call("TickReturn");
+            Assert.AreEqual("A01",Get("radioId"));
+        }
+
+        [Test]
+        public void UnfinishedBriefingCanResumeButSkippingItIsRemembered()
+        {
+            void Reload() => game.sim = new SweepSim(
+                JsonUtility.FromJson<SweepState>(JsonUtility.ToJson(Sim.S)),
+                JsonUtility.FromJson<SweepMeta>(JsonUtility.ToJson(Sim.M)), 7);
+            PickFirstShip(false);
+            Call("TickReturn");
+            Call("AdvanceRadio"); // reveal
+            Assert.IsFalse((bool)Get("answeringNow"));
+            Assert.IsFalse(DockStory.Seen(Sim.M, "I01"));
+            Reload();
+            Call("TickReturn");
+            Assert.AreEqual("I01",Get("radioId"));
+            Call("FinishReturn"); // Escape
+            Assert.IsTrue(DockStory.Seen(Sim.M, "I01"));
+            Reload();
+            Call("TickReturn");
+            Assert.IsNull(Get("radioId"));
+        }
+
+        [TestCase(false, 1, false)]
+        [TestCase(true, 1, true)]
+        [TestCase(true, 0, false)]
+        [TestCase(false, 2, true)]
+        public void FirstReturnExplainsTheActualPlantChoiceAfterTheMicReply(bool equip, int chat, bool english)
+        {
+            Loc.SetLang(english);
+            PlayerPrefs.SetInt("orbit.chat",chat);
+            Load(0,2);
+            hud.flow=2;
+            hud.reduceMotion=true;
+            Sim.S.runs=Sim.M.totalRuns=1;
+            Sim.S.pendingRadio=DockStory.AfterRun(Sim.S,Sim.M,0);
+            int plant=SweepSim.FirstSortiePlantId;
+            Sim.M.keepsakes|=1L<<plant;
+            if(equip) Assert.IsTrue(Sim.EquipKeepsake(plant,true));
+            Call("TickReturn");
+            Assert.AreEqual("A01",Get("radioId"));
+            Call("AdvanceRadio");
+            Call("TickReturn");
+            string before=Lines;
+            Assert.AreEqual(chat==1,before.Contains(english ? "announcer" : "아나운서"));
+            Call("AdvanceRadio");
+            Call("TickReturn");
+            Assert.AreEqual(equip?"G02":"G01",Get("radioId"));
+            Assert.AreEqual(before,Lines);
+            Assert.AreEqual(equip,Sim.Wearing(plant));
+            Call("AdvanceRadio");
+            Call("TickReturn");
+            Assert.IsNull(Get("radioId"));
+            Assert.AreEqual(before,Lines);
+        }
+
+        [Test]
+        public void SkippingFirstReturnAlsoSkipsTheAwardTip()
+        {
+            Load(0,2);
+            hud.flow=2;
+            Sim.S.runs=Sim.M.totalRuns=1;
+            Sim.M.keepsakes|=1L<<SweepSim.FirstSortiePlantId;
+            Sim.S.pendingRadio=DockStory.AfterRun(Sim.S,Sim.M,0);
+            Call("TickReturn");
+            Assert.AreEqual("A01",Get("radioId"));
+            Call("FinishReturn");
+            Call("TickReturn");
+            Assert.IsNull(Get("radioId"));
+        }
+
+        void CheckAdvice(string original, string expected)
+        {
+            hud.flow=2;
+            hud.reduceMotion=true;
+            Call("TickReturn");
+            Assert.AreEqual(original,Get("radioId"));
+            Call("AdvanceRadio");
+            Call("TickReturn");
+            Assert.AreEqual(expected,Get("radioId"));
+            if(expected!=null) Call("AdvanceRadio");
+            Call("TickReturn");
+            Assert.IsNull(Get("radioId"));
+            Assert.IsNull(Sim.S.pendingRadio);
+            Assert.IsTrue(DockStory.Seen(Sim.M,original));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SecondReturnKeepsSeatStoryAndOnlyExplainsAnUnusedUpgradePanel(bool bought)
+        {
+            Load(0,1,500);
+            Sim.M.totalRuns=Sim.S.runs=2;
+            if(bought) Assert.IsTrue(Sim.BuyTile(System.Array.FindIndex(SweepSim.Nodes,n=>n.id=="c_pow")));
+            Sim.S.pendingRadio=DockStory.AfterRun(Sim.S,Sim.M,0);
+            CheckAdvice("D01",bought ? null : "G03");
+        }
+
+        [TestCase(2,0,"G04")]
+        [TestCase(3,0,"G05")]
+        [TestCase(2,1,null)]
+        public void YoonUsesRemainingAttemptsOnlyWhenTheStationIsNext(int attempts,int wait,string advice)
+        {
+            Load(0,wait);
+            Sim.S.gateRuns=attempts;
+            Sim.M.totalRuns=Sim.S.runs=3;
+            Sim.S.pendingRadio=DockStory.AfterRun(Sim.S,Sim.M,0);
+            CheckAdvice("A02",advice);
+        }
+
+        [TestCase(false,false,false,"G06")]
+        [TestCase(true,false,false,"G08")]
+        [TestCase(false,true,true,"G07")]
+        [TestCase(true,false,true,"G07")]
+        public void JupiterAdviceFollowsTapeAndRespectsBadgeAndPower(bool purchased,bool badge,bool on,string advice)
+        {
+            Load(4,3,2000000);
+            if(purchased) Assert.IsTrue(Sim.BuyTile(System.Array.FindIndex(SweepSim.Nodes,n=>n.id=="auto_pilot")));
+            if(badge)
+            {
+                Sim.M.keepsakes|=1L<<SweepSim.AutoBadgeId;
+                Assert.IsTrue(Sim.EquipKeepsake(SweepSim.AutoBadgeId,true));
+            }
+            game.autoMode=on;
+            Sim.M.pendingEpisode=4;
+            CheckAdvice("A09",advice);
+            Assert.AreEqual(on,game.autoMode);
+            Assert.AreEqual(0,Sim.M.pendingEpisode);
+        }
+
+        [Test]
+        public void JupiterChatWaitsForThePilotToDismissBothSpeakers()
+        {
+            Load(4,3);
+            Sim.M.flags.Remove("chat:arrival:4");
+            hud.flow=2;
+            hud.reduceMotion=true;
+            Sim.M.pendingEpisode=4;
+            foreach (string page in new[] {"A09","G06"})
+            {
+                Call("TickReturn");
+                Assert.AreEqual(page, Get("radioId"));
+                Set("radioT",1f);
+                Set("intrudeNext",-1f);
+                Set("storyAfter",-1f);
+                Pump();
+                Assert.IsFalse(Sim.M.flags.Contains("chat:arrival:4"));
+                Assert.AreEqual(0,((ICollection)Get("chatQ")).Count);
+                Call("AdvanceRadio");
+            }
+            Pump();
+            Assert.IsTrue(Sim.M.flags.Contains("chat:arrival:4"));
+        }
+
+        [Test]
+        public void ProducerOnlyCallsOnTheFirstCoreAndNeverWaitsForAClick()
+        {
+            Load(0,0);
+            PlayerPrefs.SetInt("orbit.chat",0);
+            hud.flow=0;
+            Sim.StartRun();
+            Sim.DebugStartBossPattern(BossPatternKind.StationCore);
+            bool Calling() => (bool)typeof(SweepHud).GetProperty("FirstCoreCall",Flags).GetValue(hud);
+            Assert.IsTrue(Calling());
+            Assert.IsFalse(hud.Blocking);
+            Assert.IsNull(Get("radioId"));
+            Sim.Boss.step=1;
+            Assert.That((string)Call("CoreCall",false),Does.Contain("1/3"));
+            Sim.DebugStartBossPattern(BossPatternKind.StationCore);
+            Assert.IsFalse(Calling());
+            Sim.Boss.serial=1;
+            Sim.S.gateRuns=1;
+            Assert.IsFalse(Calling());
+        }
+
+        [Test]
+        public void TapeNoteBelongsToTheFirstLossOnly()
+        {
+            Load(0,0);
+            Set("castPhase",6);
+            bool Note() => (bool)typeof(SweepHud).GetProperty("FirstTapeHandoff",Flags).GetValue(hud);
+            Assert.IsFalse(Note());
+            Sim.S.dead=Sim.S.tapesSettled=true;
+            Assert.IsTrue(Note());
+            Sim.M.lastFail=0;
+            Assert.IsFalse(Note());
+        }
+
+        [TestCase("A19", "A19b", "A19c")]
+        [TestCase("A21", "A21b", null)]
+        public void StoryRepliesWaitForTheWholeCall(string id, string second, string last)
+        {
+            Load(8, 2);
+            hud.flow = 2;
+            hud.reduceMotion = true;
+            Call("StartRadio", id);
+            void Advance() { Call("AdvanceRadio"); Call("TickReturn"); }
+            Call("TickReturn");
+            Advance();
+            Assert.IsTrue((bool)Get("answeringNow"));
+            Assert.IsFalse((bool)Get("radioReply"));
+            Advance();
+            Assert.AreEqual(second, Get("radioId"));
+            Assert.IsFalse((bool)Get("answeringNow"));
+            Advance();
+            if (last != null)
+            {
+                Assert.IsFalse((bool)Get("radioReply"));
+                Advance();
+                Assert.AreEqual(last, Get("radioId"));
+            }
+            Assert.AreEqual(id, Get("radioCall"));
+            Assert.IsTrue((bool)Get("radioReply"));
+            Assert.AreEqual(id == "A21" ? 1 : 0, ((ICollection)Get("reactions")).Count);
+            Advance();
+            Assert.IsNull(Get("radioCall"));
+            Assert.IsNull(Get("radioId"));
+        }
+
+        [TestCase(1, 0)]
+        [TestCase(1, 5)]
+        [TestCase(2, 1)]
+        public void ReadyShipsAndLaterPilotsDontGetPreflight(int clone, int total)
+        {
+            Load(0,3);
+            Sim.S.runs = 0;
+            Sim.M.clone = clone;
+            Sim.M.totalRuns = total;
+            hud.flow = 2;
+            Call("TickReturn");
+            Assert.IsNull(Get("radioId"));
         }
 
         [TestCase(false)]
@@ -535,6 +1287,63 @@ namespace SalvageRun.Tests
             Pump();
             Assert.That(Lines, Does.Not.Contain("…"));
             Assert.Greater(((ICollection)Get("chatQ")).Count,0);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SavedArticlesFollowTheCurrentLanguageWithoutEditingTheSave(bool savedInEnglish)
+        {
+            Loc.SetLang(savedInEnglish);
+            var samples = new List<NewsItem>();
+            foreach (var story in SweepSim.Stories)
+                samples.Add(new NewsItem { id=story.id, head=story.head, body=story.body });
+            for (int z=0;z<SweepSim.OrbitOrder.Length;z++)
+            {
+                string name=SweepSim.Orbits[SweepSim.OrbitOrder[z]].name;
+                samples.Add(new NewsItem {id="rec",head=name+(savedInEnglish?" · Broadcast log":" · 방송 기록"),body=SweepSim.ArrivalStory(z)});
+                samples.Add(new NewsItem {id="rec",head=name+Loc.T(" 궤도 방송 시작"),body=SweepSim.ArrivalStory(z)});
+                if(z+1<SweepSim.OrbitOrder.Length)
+                    samples.Add(new NewsItem {id="rec",head=SweepSim.GateNames[z]+Loc.T(" 붕괴 — 민간 청소선이 해냈다"),body=SweepSim.ArrivalStory(z)});
+            }
+            samples.Add(new NewsItem {id="rec",head=Loc.T("민간 청소선, 잔해 ")+"200"+Loc.T("개 연쇄 파괴"),body=Loc.T("폭발이 폭발을 불렀다. 궤도일보 관측팀은 「케슬러 연쇄를 일부러 일으킨 첫 사례」라고 적었다.")});
+            samples.Add(new NewsItem {id="rec",head=Loc.T("중력 폭탄 하나에 잔해 ")+"83"+Loc.T("개 — 제조사 「그렇게 쓰라고 만든 게 아닌데」"),body="83"});
+            samples.Add(new NewsItem {id="rec",head=Loc.T("잔해 ")+"122"+Loc.T("개를 한 점에 — 「작은 블랙홀을 봤다」"),body=Loc.T("지상 관측소에서도 한 점으로 빨려 드는 빛이 보였다고 한다.")});
+            var originals=samples.Select(item=>JsonUtility.ToJson(item)).ToArray();
+            foreach(bool en in new[]{!savedInEnglish,savedInEnglish})
+            {
+                Loc.SetLang(en);
+                for (int i=0;i<samples.Count;i++)
+                {
+                    var article=SweepSim.NewsCopy(samples[i]);
+                    foreach(var line in new[]{article.head,article.body})
+                    {
+                        Assert.IsNotEmpty(line);
+                        Assert.AreEqual(!en,line.Any(c=>c>='가'&&c<='힣'),line);
+                    }
+                    Assert.AreEqual(originals[i],JsonUtility.ToJson(samples[i]));
+                }
+                var reports=samples.Select(SweepSim.NewsCopy).ToList();
+                if (en)
+                {
+                    Assert.IsTrue(reports.Any(r=>r.head=="Live from the Moon"));
+                    Assert.IsTrue(reports.Any(r=>r.head=="Live from Mars"));
+                    Assert.IsTrue(reports.Any(r=>r.body.Contains("The way to the Moon is open.")));
+                }
+                foreach (string count in new[]{"200","83","122"})
+                    Assert.IsTrue(reports.Any(r=>r.head.Contains(count)),count);
+            }
+        }
+
+        [TestCase("s5","A single line blacked out in the Kessler minutes","한 줄만","redacted")]
+        [TestCase("s6","Notice · cast number inquiries suspended","번호","numbers")]
+        public void SwitchingLanguageNeverRevealsACensoredHeadline(string id,string oldTitle,string korean,string englishTitle)
+        {
+            var item=new NewsItem{id=id,head=oldTitle,body=""};
+            Loc.SetLang(false);
+            Assert.That(SweepSim.NewsCopy(item).head,Does.Contain(korean));
+            Loc.SetLang(true);
+            Assert.That(SweepSim.NewsCopy(item).head,Does.Contain(englishTitle));
+            Assert.AreEqual(oldTitle,item.head);
         }
     }
 }

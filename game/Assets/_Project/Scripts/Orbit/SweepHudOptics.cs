@@ -65,6 +65,62 @@ namespace SalvageRun.Orbit
             float launch = reduceMotion ? 0 : Mathf.Sin(Mathf.PI*Mathf.Clamp01(zoomInT/ZoomLen));
             Illuminate(Lens.Bridge,new Rect(ox,0,960,RefH),tint,1,
                 new Vector4(slide,launch,CoreRequired?0:1,0));
+            if (deckLighting != 0 && Cruise.Motion > 0 && !previewingMount)
+                BridgeReflection(tint);
+        }
+
+        Texture2D bridgeGleam;
+        void BridgeReflection(Color sky)
+        {
+            if (!bridgeGleam)
+            {
+                bridgeGleam = new Texture2D(192,1,TextureFormat.RGBA32,false) {
+                    name="Reflected orbit",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point,
+                    hideFlags=HideFlags.HideAndDontSave
+                };
+                for (int i=0;i<192;i++)
+                {
+                    float v = 1-Mathf.Abs(i-96)/96f;
+                    float a = .67f*v*v + (i>=94 && i<99 || i==108 ? .28f : 0);
+                    bridgeGleam.SetPixel(i,0,new Color(1,1,1,Mathf.Round(32*a)/32));
+                }
+                bridgeGleam.Apply(false,true);
+            }
+            var old=GUI.color;
+            float t=Cruise.Seconds;
+            float centre=480+421*Mathf.Cos(.41f*t)+18*Cruise.Roll;
+            float strength=Cruise.Motion*(flashLv>0?.46f:1);
+            Color tint=Color.Lerp(sky,Color.white,.19f);
+            void Sweep(float x,float y,float width,float height,float alpha)
+            {
+                float a=centre+(y-300)*.26f;
+                tint.a=alpha*strength;
+                GUI.color=tint;
+                GUI.DrawTextureWithTexCoords(new Rect(ox+x,y,width,height),bridgeGleam,
+                    new Rect(.5f+(x-a)/354,0,width/354,1));
+            }
+            // Reflections stop at the mechanical boundaries of the console.
+            Sweep(12,335,936,4,.55f);
+            Sweep(12,339,936,7,.21f);
+            Sweep(12,358,936,2,.32f);
+            Sweep(20,384,920,4,.23f);
+            for (int side=-1;side<=1;side+=2)
+            {
+                float jet = Cruise.Direction==side ? Cruise.Jet : 0;
+                for (int j=0;j<14;j++)
+                {
+                    float x=480+side*(270+j*2)-7;
+                    Sweep(x,27+j*22,14,22,.34f);
+                    Sweep(x+(side>0?-3:14),27+j*22,3,22,.59f);
+                }
+                if(jet>0.01f)
+                {
+                    var hot=new Color(.58f,.87f,1,jet*strength*.68f);
+                    for(int j=0;j<5;j++)
+                        CastBox(new Rect(ox+480+side*(288+j*2)-3,221+j*21,6,19),hot);
+                }
+            }
+            GUI.color=old;
         }
     }
 }

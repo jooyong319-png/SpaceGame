@@ -74,7 +74,8 @@ namespace SalvageRun.Orbit
 
         SpriteRenderer bgView;                                                          // 🌌 (옛) 통 배경 — 지금은 안 쓴다
         readonly List<(SpriteRenderer sr, Vector2 at, float par, float alpha, bool galaxy)> bgParts = new();   // 🌌 배경 조각 (성운 그림에서 잘라 낸 은하 · 구름)
-        readonly List<(SpriteRenderer sr, Vector3 at, float par)> stars = new List<(SpriteRenderer, Vector3, float)>();
+        readonly List<(SpriteRenderer sr, Vector3 at, float par, Color tint)> stars = new();
+        bool starsCruising;
         int detailedSky = -1;
         // Stage the small existing galaxies against the new cloud banks, outside the aim area.
         void SetSkyDetails(int id)
@@ -98,7 +99,30 @@ namespace SalvageRun.Orbit
         {
             bool on = PerspectiveOn;
             float zoom = Mathf.Max(1f, cam.orthographicSize / 6f);
-            foreach (var s in stars) s.sr.transform.position = on ? s.at * Mathf.Lerp(1f, zoom, 1f - s.par) + new Vector3(cam.transform.position.x * s.par, cam.transform.position.y * s.par, 0) : s.at;   // 임시값: 별 3겹 시차 0.55/0.75/0.92
+            var c = hud?.Cruise;
+            bool moving = c != null && c.Motion > 0;
+            bool distant=moving && sim.DisplayOrbit==SweepSim.OrbitOrder[SweepSim.OrbitOrder.Length-1];
+            float unit=cam.orthographicSize/300f;
+            var cameraAt = cam.transform.position; cameraAt.z=0;
+            foreach (var s in stars)
+            {
+                if (!moving)
+                {
+                    if (starsCruising) s.sr.color=s.tint;
+                    s.sr.transform.position=on ? s.at*Mathf.Lerp(1f,zoom,1f-s.par)+cameraAt*s.par : s.at;
+                    continue;
+                }
+                float speed=!on ? 4 : s.par>.85f ? 2.1f : s.par>.7f ? 9 : 28;
+                if (on&&distant) speed*=s.par>.85f?1.8f:.68f;
+                float x=Mathf.Repeat(s.at.x*31+372-c.Passage*speed,744)-372;
+                float y=s.at.y*26+150;
+                float depth=on ? 1-s.par : .2f;
+                s.sr.transform.position=cameraAt+new Vector3(x-c.Offset.x*depth,y-c.Offset.y*depth)*unit;
+                Color ink=s.tint;
+                ink.a=Mathf.Lerp(ink.a,.16f+ink.a*1.7f+depth*.34f,c.Motion);
+                s.sr.color=ink;
+            }
+            starsCruising=moving;
         }
         void Stars()
         {
@@ -116,7 +140,7 @@ namespace SalvageRun.Orbit
             {
                 var p = new Vector3((float)(r.NextDouble() * 24 - 12), (float)(r.NextDouble() * 12 - 6));
                 var sr = Make(star, p, 0.035f + (float)r.NextDouble() * 0.025f, new Color(1, 1, 1, 0.035f + (float)r.NextDouble() * 0.13f), -39);
-                stars.Add((sr, p, i % 3 == 0 ? 0.55f : i % 3 == 1 ? 0.75f : 0.92f));   // 임시값: 가까운 별일수록 더 많이 흔들림
+                stars.Add((sr, p, i % 3 == 0 ? 0.55f : i % 3 == 1 ? 0.75f : 0.92f, sr.color));
             }
         }
 

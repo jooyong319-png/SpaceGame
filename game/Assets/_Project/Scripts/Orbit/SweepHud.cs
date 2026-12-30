@@ -19,8 +19,8 @@ namespace SalvageRun.Orbit
         float scale = 1f, vw = 960f, ox, oy;                                 // oy = 좁은 화면(4:3)에서 위 띠 높이 (화면 글자 좌표)
         public Vector2 CreditScreen = new Vector2(120, 580), TallyScreen = new Vector2(600, 60);
         public bool reduceMotion;
-        public bool ModalUp => lockerOpen || diaryOpen || settingsOpen || newsOpen || forkCompare >= 0 || wipeAsk || OpeningOn || CastOn;
-        public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || BossArrivalActive || sim.R.over || sim.M.won || bayOpen);
+        public bool ModalUp => exitEndlessAsk || lockerOpen || diaryOpen || settingsOpen || newsOpen || forkCompare >= 0 || wipeAsk || OpeningOn || CastOn;
+        public bool Blocking => sim != null && (ModalUp || zoomInT > 0 || BossArrivalActive || sim.R.over || sim.HomeQuiet || sim.M.won || bayOpen);
 
         // 결산
         public bool newsOpen, manualFire = true;
@@ -56,7 +56,7 @@ namespace SalvageRun.Orbit
             resultAt = Time.unscaledTime;
             actT = 0; lowAt = -10; // the result header takes over the broadcast
             resultBeat = -1;
-            CountUpgrades(out resultCheapest, out resultSecond, out resultOptions);
+            CountUpgrades(out resultCheapest, out resultOptions);
             bannerT = 0; banner = null;          // 판 중 예고가 조종실까지 남지 않게
             sim.M.flags.Remove("hint_seen_now");
             if (!sim.M.flags.Contains("hint_claw")) sim.M.flags.Add("hint_claw");
@@ -68,7 +68,7 @@ namespace SalvageRun.Orbit
 
         public void Go()
         {
-            if (ModalUp || !sim.R.over || sim.M.won || sim.S.dead || sim.S.main < 0 || CoreRequired || CoreRevealing) return;
+            if (ModalUp || !sim.R.over || sim.M.won || sim.RecapReady || sim.S.main < 0 || CoreRequired || CoreRevealing) return;
             showDockReport = false; navigationAt=berthAt=-10;
             ClearRadio();
             bayOpen = false; flow = 0; lobby = false; charmKick = 1.2f;
@@ -130,6 +130,12 @@ namespace SalvageRun.Orbit
             if (sim == null) return;
             if (game != null && (game.SaveBlocked || game.SaveFailed)) return;
             // Destructive confirmation takes priority over startup/ending transitions.
+            if (exitEndlessAsk)
+            {
+                if (!sim.CanExitEndless || Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                    exitEndlessAsk = false;
+                return;
+            }
             if (wipeAsk)
             {
                 if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) wipeAsk = false;
@@ -164,11 +170,17 @@ namespace SalvageRun.Orbit
                 return;
             }
             if (!newsOpen) RoomGoTick();                                       // 신문 뒤에서 예약된 방 이동은 기다린다
+            TickStandby();
             TickReturn();
             if(Talking)
             {
-                if(kb!=null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame))AdvanceRadio();
+                if(kb!=null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame))AdvanceRadioInput();
                 else if(kb!=null && kb.escapeKey.wasPressedThisFrame)FinishReturn();
+                return;
+            }
+            if (CockpitBooting && BriefingDue)
+            {
+                if (kb != null && kb.spaceKey.wasPressedThisFrame) bootAt = -10;
                 return;
             }
             if (newsOpen) { if (kb != null && kb.escapeKey.wasPressedThisFrame) newsOpen = false; return; }
@@ -178,7 +190,7 @@ namespace SalvageRun.Orbit
                 else if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed) && !settingsOpen && !wipeAsk) LobbyContinue();   // 09-27 Alt+Enter 가 출발로 먹었다
                 return;
             }
-            if (kb != null && kb.spaceKey.wasPressedThisFrame && sim.R.over && !sim.M.won && !newsOpen && zoomOutT <= 0)
+            if (Time.unscaledTime>=radioClickAfter && kb != null && kb.spaceKey.wasPressedThisFrame && sim.R.over && !sim.M.won && !newsOpen && zoomOutT <= 0)
             {
                 if (flow == 2 && CoreRequired) { bootAt = -10; GoFlow(3); }
                 else if (flow == 2) Go(); else GoFlow(2);
@@ -222,6 +234,7 @@ namespace SalvageRun.Orbit
             // GUI Y grows downward; world/screen Y grows upward. Match the camera's physical impulse.
             GUI.matrix = Matrix4x4.TRS(new Vector3(contactKick.x, oy * scale-contactKick.y, 0), Quaternion.identity, new Vector3(scale, scale, 1));
             if (game.SaveBlocked || game.SaveFailed) { ProtectedSavePanel(); return; }
+            if (exitEndlessAsk) { ExitEndlessDialog(); return; }
             if (lockerOpen) { DrawLocker(); return; }
             if (diaryOpen) { DrawDiary(); return; }
             int award=ReadyAward();
@@ -235,7 +248,9 @@ namespace SalvageRun.Orbit
                 AwardCard(award);
                 return;
             }
-            if(Talking && TakeSkipClick()){AdvanceRadio();return;}
+            if(Talking && TakeSkipClick()){AdvanceRadioInput();return;}
+            if (!Talking && Time.unscaledTime<radioClickAfter && flow==2 && !ModalUp &&
+                Event.current.type==EventType.MouseDown) { Event.current.Use(); return; }
             if (CastOn)
             {
                 if (CanSkipCast && TakeSkipClick()) { SkipCast(); return; }
@@ -272,7 +287,7 @@ namespace SalvageRun.Orbit
             }
             finally { if (maskTopModal && ev.type == EventType.Ignore) ev.type = inputType; }
             if (canSkip) SkipHint();
-            if (!EndingFilm && (settingsOpen || zoomInT<=0 && zoomOutT<=0)) VolumeButton();
+            if (!wipeAsk && !EndingFilm && (settingsOpen || !sim.HomeQuiet && zoomInT<=0 && zoomOutT<=0)) VolumeButton();
         }
 
         void DrawHudLayers()
@@ -284,6 +299,8 @@ namespace SalvageRun.Orbit
                 DrawBossArrival();
                 return;
             }
+            if (sim.HomeQuiet) { HomeFinalShot(); return; }
+            DrawSupportFireworks();
             Effects();
             if (lobby && sim.R.over && !sim.M.won)
             {   // 🚪 로비 — 켜면 여기부터
@@ -297,15 +314,16 @@ namespace SalvageRun.Orbit
                 if (launchT>0) Launch();
                 if (zoomInT<=.20f)
                 {
-                    Pops(); Notices(); RunHud(); VolleyGauge(); AwkGaugeDraw(); FlightWarning();
+                    Pops(); Notices(); DrawEncoreTitle(); RunHud(); VolleyGauge(); AwkGaugeDraw(); FlightWarning();
                 }
+                if (sim.HomeFlight) HomeSweepLight();
                 ZoomInCockpit();
             }
             if (sim.M.won) { Ending(); return; }
             else if (sim.R.over)
             {
                 if (flow == 0) flow = 2;                                // 켜자마자 · 파산 뒤 = 조종실
-                GUI.enabled = !newsOpen && !settingsOpen && !sim.S.dead;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
+                GUI.enabled = !newsOpen && !settingsOpen && !sim.RecapReady;             // 모달 뒤 버튼 막음 — 뉴스 닫기가 뒤 전광판에 먹혀 다시 열렸다 (09-24 27번)
                 var deckMatrix=GUI.matrix;
                 RadioGesture();
                 if (flow == 1) FlowResult(); else Strip();
@@ -318,10 +336,10 @@ namespace SalvageRun.Orbit
             if (!sim.M.won && sim.R.over && flow != 2 && flow != 3) Ticker();
             ActCard();
             GuideBar();
-            if (sim.R.over && !sim.M.won) RadioBox();                      // 📻 윤 대리
             if(zoomInT<=0&&zoomOutT<=0){
                 LiveDraw(); ChatDraw();
             }
+            if (sim.R.over && !sim.M.won) RadioBox();
             if (!sim.R.over) { MoonVentGuides(); BossSight(); }                                            // 📺 자막 · 마지막 출동 테 · 💬 시청자 채팅 (대화 창 아래)
             Opening();
         }

@@ -12,7 +12,7 @@ namespace SalvageRun.Orbit {
             float wantSize = cockpit ? 9.6f : (float)sim.ViewHalf;   // 🗺 11-13 맵 크기 따라감 (sim.ViewHalfAt)   // 아래 계기판 몫만큼 물린다 (sim.ViewHalf 와 같은 식)   // 09-24 「화면에 작게 보인다」 — 더 당긴다 (띠는 30% 넓어짐)
             float aspect = (float)WorldPixelWidth / WorldPixelHeight;
             float fitted = Mathf.Max((float)sim.Bo / PxPerUnit / (0.91f * aspect), (float)(sim.Bo * SweepSim.Tilt) / PxPerUnit / 0.72f);   // 임시값: 좌우 9%, 위 HUD 아래~포탑 위 72% 안에 바깥 타원 (11-28 PM 검수: 60%는 좌우가 너무 빔)
-            bool expandedMap = sim.Widen > SweepSim.WideStart + 0.001;
+            bool expandedMap = !sim.HomeFlight && sim.Widen > SweepSim.WideStart + 0.001;
             if (expandedMap) wantSize = Mathf.Max(wantSize, fitted);
             OrthoBase = Mathf.Lerp(OrthoBase, wantSize, 1 - Mathf.Exp(-dt * 5f));
             JunkVis = Mathf.Lerp(JunkVis, (float)sim.JunkK, 1 - Mathf.Exp(-dt * 5f));   // 🗺 11-13 잔해 그림도 카메라와 같이 천천히 (판정은 sim 이 바로)
@@ -23,6 +23,7 @@ namespace SalvageRun.Orbit {
             float camX = hud != null ? -hud.CockpitDx * 2f * OrthoBase / 600f : 0f;   // 옆 방으로 밀리면 창밖도 같이
             cam.transform.position = new Vector3(camX, camBase, -10) + (Vector3)(Random.insideUnitCircle * shake * (hud != null && hud.reduceMotion ? 0 : ShakeMul));
             ApplyBossFraming(dt);
+            BridgeCamera(dt);
             float offsetY=Mathf.Sin((detailedSky+1)*2.39f);
             float halfHeight=cam.orthographicSize;
             foreach(var bp in bgParts)

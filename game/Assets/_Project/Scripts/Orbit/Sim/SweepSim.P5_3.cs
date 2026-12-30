@@ -220,7 +220,7 @@ namespace SalvageRun.Orbit.Sim
                 for (int j = 0, count = R.junk.Count; j < count; j++) { var d = R.junk[j]; if (!d.dead && !P53PullProtected(d) && d.x >= shot.x - 20 && d.x < shot.x + 20 && d.y >= shot.y - 20 && d.y < shot.y + 20) P53ExtraHit(d, shot.damage); }   // 임시값
                 dmgCat = oldCategory; sideAwakeDamage = oldAwake;
             }
-            if (Lv("z11_clean") > 0 && !p53CleanUsed && p53Initial > 0 && P53Alive() == 0) { p53CleanUsed = true; p53BonusUntil = R.t + 10; R.fuel += 10; Emit(SwEv.P53Sector, R.ax, R.ay, 160); }   // 임시값
+            if (!R.clean && Lv("z11_clean") > 0 && !p53CleanUsed && p53Initial > 0 && P53Alive() == 0) { p53CleanUsed = true; p53BonusUntil = R.t + 10; R.fuel += 10; Emit(SwEv.P53Sector, R.ax, R.ay, 160); }   // 임시값
         }
     }
 }

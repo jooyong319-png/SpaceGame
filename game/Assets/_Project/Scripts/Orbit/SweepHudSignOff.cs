@@ -81,57 +81,15 @@ namespace SalvageRun.Orbit
         void ReturnFlight(float t)
         {
             if(Event.current.type!=EventType.Repaint)return;
-            float cx=Mathf.Round(vw*.5f);
-            float shutter=Mathf.SmoothStep(0,1,t/.72f);
-            CastFill(new Color(AirDark.r,AirDark.g,AirDark.b,shutter));
+            float inset=reduceMotion ? 1 : Mathf.SmoothStep(0,1,t/1.3f);
+            CastFill(AirDark);
+            HomeFeed(4+t,inset);
+            if (inset<.96f) return;
             AirBadge(1);
-            float route=Mathf.SmoothStep(0,1,(t-.75f)/2.9f);
-            if(t>.4f)ReturnViewport(cx,t,route);
-            float reveal=Mathf.SmoothStep(0,1,(t-.12f)/.28f);
-            GUI.color=new Color(1,1,1,reveal);
-            ReportText(new Rect(0,345,vw,53),UiText("마지막 궤도 청소 완료","FINAL ORBIT CLEAR"),32,"ffdd8b",center);
-            ReportText(new Rect(0,411,vw,32),UiText("모든 관문 돌파","All gates cleared"),17,"abfff1",center);
-            GUI.color=Color.white;
-            if(t>.7f)
-            {
-                FilmSound(1,"lock",.42f,1.24f);
-                ReportText(new Rect(0,478,vw,38),route<.97f?UiText("지구로 귀환 중","Returning to Earth"):
-                    UiText("지구 궤도 진입","Earth orbit reached"),19,"bcdbeb",center);
-            }
-        }
-
-        void ReturnViewport(float cx,float t,float route)
-        {
-            var window=new Rect(cx-458,62,916,260);
-            GUI.BeginGroup(window);
-            try
-            {
-                EpisodeStars(reduceMotion?0:t-ReturnDuration);
-                float x=reduceMotion?598:Mathf.Lerp(184,598,route);
-                float y=reduceMotion?152:152-Mathf.Sin(route*Mathf.PI)*88;
-                if(!reduceMotion && t>=ReturnDuration)
-                {
-                    float elapsed=t-ReturnDuration;
-                    x+=Mathf.Sin(elapsed*.38f)*16;
-                    y+=Mathf.Sin(elapsed*.9f)*5;
-                }
-                float earthX=reduceMotion?458:Mathf.Lerp(796,458,route);
-                float size=reduceMotion?188:Mathf.Lerp(68,188,route);
-                if(!reduceMotion && route<.75f)FilmWorld(SweepSim.OrbitOrder.Length-1,66-route*310,160,142);
-                FilmWorld(0,earthX,126,size);
-                for(int i=0;i<24 && route<1 && !reduceMotion;i++)
-                {
-                    float tail=route*(1-route)*4;
-                    float px=Mathf.Repeat(i*227-1200*route,916);
-                    CastBox(new Rect(px,8+i*79%243,2+tail*(8+i%5*5),2),new Color(.53f,.87f,1,.52f*tail));
-                }
-                FilmShip(x,y,80,Color.white);
-                for(int i=0;i<12;i++)
-                    CastBox(new Rect(362+i*16,235,12,3),i<route*12?CloneTeal:new Color(.12f,.22f,.29f));
-            }
-            finally{GUI.EndGroup();}
-            Brackets(window,CloneTeal,14,2);
-            MonitorLight(InsetDeck(window,2),CloneTeal,0,.82f);
+            FilmSound(1,"lock",.42f,1.24f);
+            ReportText(new Rect(vw-326,22,296,23),UiText("송출 중   /   지구 궤도","On air   /   Earth orbit"),14,"9edfcf",cost);
+            ReportText(new Rect(0,353,vw,49),UiText("마지막 궤도 청소 완료","FINAL ORBIT CLEAR"),30,"ffdd8b",center);
+            ReportText(new Rect(0,419,vw,32),UiText("지구 궤도 진입","Earth orbit reached"),17,"abfff1",center);
         }
 
         void SignOffConsole(float t)
@@ -140,7 +98,7 @@ namespace SalvageRun.Orbit
             CastFill(AirDark);
             AirBadge(1);
             ReportText(new Rect(vw-326,22,296,23),UiText("송출 중   /   지구 궤도","On air   /   Earth orbit"),14,"9edfcf",cost);
-            ReturnViewport(cx,t+ReturnDuration,1);
+            HomeFeed(4+ReturnDuration+t,1);
             ReportText(new Rect(cx-436,347,872,43),UiText("궤도 청소율 100%","All orbits clear"),28,"ffda88",center);
             // The mic is still open. Give Seo a beat to answer the greeting this time.
             var reply = DockLines.Text("A26");
@@ -170,13 +128,20 @@ namespace SalvageRun.Orbit
             var console=new Rect(cx-135,453,270,130);
             MonitorCase(console);
             var key=LaunchKey;
+            if (Loc.En) { key.x-=12; key.width+=24; }
             var screen=new Rect(key.x,476,key.width,25);
             Recess(screen,DeckDisplay);
             MonitorLight(InsetDeck(screen,3),ReportAlert);
-            Lamp(screen.x+16,screen.center.y,ReportAlert,1);
+            bool hovering=GUI.enabled && key.Contains(Event.current.mousePosition);
+            if(hovering)
+            {
+                Frame(screen,new Color(.98f,.42f,.32f),1);
+                if(Event.current.type==EventType.Repaint) FilmSound(6,"tick",.25f,.82f);
+            }
+            Lamp(screen.x+16,screen.center.y,ReportAlert,hovering?1:.62f);
             ReportText(screen,"LIVE   /   SR - "+sim.M.clone.ToString("00"),12,"ff9781",center);
             EnsureDeckGlyphs();
-            bool press=DeckKey(key,UiText("방송 종료","End show"),deckStop,false,true,true,null,true);
+            bool press=DeckKey(key,UiText("방송 종료","End broadcast"),deckStop,false,true,true,null,true);
             if (press) ConfirmSignOff();
         }
     }

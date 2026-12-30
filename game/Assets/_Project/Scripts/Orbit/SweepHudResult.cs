@@ -7,26 +7,25 @@ namespace SalvageRun.Orbit
     public partial class SweepHud
     {
         float resultAt;
-        int resultBeat, resultCheapest, resultSecond, resultOptions;
+        int resultBeat, resultCheapest, resultOptions;
         static readonly Color ReportEdge = new Color(.17f,.28f,.36f);
         static readonly Color ReportMint = new Color(.35f,.93f,.78f);
         static readonly Color ReportAlert = new Color(1,.41f,.32f);
 
         // Count each next purchase once, using exactly the stages visible on this ship's circuit.
-        void CountUpgrades(out int cheapest, out int second, out int count)
+        void CountUpgrades(out int cheapest, out int count)
         {
-            cheapest = second = -1; count = 0;
+            cheapest = -1; count = 0;
             if (sim.S.main < 0) return;
             double best = double.PositiveInfinity;
             foreach (var n in PlanetSkillLayout.ForShip(sim).stages)
             {
-                if (sim.S.lv[n.stat] >= n.level || !CircuitStepReady(n)) continue;
+                if (!NextUpgrade(n)) continue;
                 var status = sim.State(n.stat);
                 if (status != NodeSt.Can && status != NodeSt.Poor) continue;
                 if (status == NodeSt.Can) count++;
                 double price = sim.TileCost(n.stat);
-                if (price < best) { second = cheapest; best = price; cheapest = n.stat; }
-                else if (second < 0 || price < sim.TileCost(second)) second = n.stat;
+                if (price < best) { best = price; cheapest = n.stat; }
             }
         }
 
@@ -50,7 +49,7 @@ namespace SalvageRun.Orbit
             CastBox(r, primary ? new Color(.23f,.16f,.055f) : new Color(.055f,.099f,.145f));
             if (hover) CastBox(r, new Color(edge.r,edge.g,edge.b,.17f));
             Frame(r, hover ? Color.white : edge, 2);
-            ReportText(r, text, 18, primary ? "ffdf95" : "deebf9", center);
+            ReportText(new Rect(r.x+9,r.y,r.width-18,r.height), text, 18, primary ? "ffdf95" : "deebf9", center);
             return Bt(r, GUIContent.none, GUIStyle.none);
         }
 
@@ -65,7 +64,26 @@ namespace SalvageRun.Orbit
             return peak;
         }
 
+        string ReportUpgradeLabel()
+        {
+            string title = UiText("함선 강화","Upgrades");
+            if (resultOptions > 0) return title + UiText("  ·  구매 가능 ","  ·  Available ") + resultOptions;
+            if (resultCheapest < 0) return title;
+            double missing = Math.Ceiling(sim.TileCost(resultCheapest) - sim.S.cash);
+            return missing > 0 ? title + "  ·  " + KNum.Fmt(missing) + UiText(" 부족"," more needed") : title;
+        }
+
+        const float ReportHeight = 506;
         void FlowResult()
+        {
+            CastBox(new Rect(0,0,vw,RefH), new Color(.009f,.024f,.047f,.87f));
+            // Keep both actions in the same place regardless of the balance.
+            GUI.BeginGroup(new Rect(0, (RefH-ReportHeight)*.5f-20, vw, RefH));
+            DrawRunReport();
+            GUI.EndGroup();
+        }
+
+        void DrawRunReport()
         {
             var s = sim.S;
             var r = last;
@@ -90,9 +108,8 @@ namespace SalvageRun.Orbit
                     OrbitSfx.PlayPitch("coin", beat == 6 ? .58f : .25f, .84f + .07f * beat);
             }
             float impact = reduceMotion || flashLv > 0 ? 0 : Mathf.Max(0, 1 - Mathf.Abs(t - 1.12f) / .14f);
-            CastBox(new Rect(0,0,vw,RefH), new Color(.009f,.024f,.047f,.87f));
             EnsureDeckGlyphs();
-            MonitorCase(new Rect(x-24,20,888,550));
+            MonitorCase(new Rect(x-24,20,888,ReportHeight));
             var titlePanel=new Rect(x,42,840,74);
             Recess(titlePanel,DeckDisplay);
             var planet=PlanetArt.Icon(sim.M.endless ? sim.DisplayOrbit : r.launchOrbit);
@@ -201,22 +218,8 @@ namespace SalvageRun.Orbit
             ReportText(new Rect(rx+111,389,254,26), chatEnabled ? remark.text :
                 Mathf.CeilToInt((float)r.t)+UiText("초","s"),14);
 
-            string upgrades = UiText("함선 강화","Upgrades") + (resultOptions > 0 ?
-                UiText("  ·  구매 가능 ","  ·  Available ") + resultOptions : "");
-            if (DeckKey(new Rect(x,442,448,60),upgrades,deckChip,true,resultOptions>0,true,null,true)) GoFlow(3);
+            if (DeckKey(new Rect(x,442,448,60),ReportUpgradeLabel(),deckChip,true,resultOptions>0,true,null,true)) GoFlow(3);
             if (DeckKey(new Rect(rx,442,380,60),UiText("조종실로","Return to cockpit"),deckForward,false,resultOptions==0,true,null,true)) GoFlow(2);
-            string hint = resultCheapest < 0 ? RunGoal() :
-                sim.NodeName(resultCheapest) + (resultOptions > 0 ?
-                UiText("  ·  가격 ","  ·  Cost ") + KNum.Fmt(sim.TileCost(resultCheapest)) :
-                UiText("까지 ","  ·  ") + KNum.Fmt(Math.Ceiling(sim.TileCost(resultCheapest) - s.cash)) + UiText(" 부족"," more needed"));
-            if (resultSecond >= 0 && resultOptions > 0 && sim.Frontier == 0 && s.runs > 1)
-            {
-                string quote = sim.NodeName(resultSecond) + "  " + KNum.Fmt(sim.TileCost(resultSecond));
-                hint = sim.NodeName(resultCheapest) + "  " + KNum.Fmt(sim.TileCost(resultCheapest)) +
-                    (resultOptions == 1 ? UiText("   /   더 모으면  ", "   /   Save for  ") : "   /   ") + quote;
-            }
-            Recess(new Rect(x,512,840,35),DeckDisplay);
-            ReportText(new Rect(x+12,516,816,26),hint,14,"bed7e8",center);
         }
 
         void ReportNext(Rect r,float k,bool cleared)
@@ -243,7 +246,8 @@ namespace SalvageRun.Orbit
             {
                 int total = sim.M.endless ? SweepSim.EndlessBossInterval - 1 : sim.PreparationRuns;
                 int left = sim.M.endless ? sim.FloorsToBoss : sim.S.gateWait;
-                ReportText(new Rect(r.x+17,r.y+48,r.width-34,29), UiText($"보스 등장까지 {left}회",$"{left} runs until the boss"),18);
+                ReportText(new Rect(r.x+17,r.y+48,r.width-34,29), UiText($"보스 등장까지 {left}회",
+                    left == 1 ? "1 run until the boss" : $"{left} runs until the boss"),18);
                 float w = (r.width-36-6*(total-1))/total;
                 for (int i=0;i<total;i++)
                     CastBox(new Rect(r.x+18+i*(w+6),r.y+82,w,9),i<total-left ? accent : ReportEdge);

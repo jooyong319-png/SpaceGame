@@ -25,7 +25,13 @@ namespace SalvageRun.Orbit
             if (sim.R != null && !sim.R.over && tallyRun != sim.R) { tallyRun = sim.R; runTally = 0; }
             LateBegin();                                                         // 🎯 11-10 탄이 닿을 때 터지게 (SweepGameLate.cs)
             while (sim.Events.Count > 0) { var e = sim.Events.Dequeue(); if (!LateHold(e)) PlayEv(e); }
+            // UpdateWorldCamera resets the framing before Consume. Apply the first
+            // impulse now, on the frame that the tier and its chime actually land.
+            if (hud != null && cam != null)
+                cam.transform.position += (Vector3)hud.ChainKickPixels * (2f * cam.orthographicSize / WorldPixelHeight);
         }
+        float firstSaleAt=-10;
+        public float FirstSaleGlow => sim.R==tallyRun ? Mathf.Clamp01((firstSaleAt+.75f-Time.unscaledTime)*2) : 0;
         void PlayEv(SwEvent e)
         {
             var at = PxToWorld(e.x, e.y);
@@ -45,6 +51,7 @@ namespace SalvageRun.Orbit
                 case SwEv.P5Cash: for (int i = 0; i < 8; i++) { var from = at + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f)); var piece = Add(square, from, 0.06f, Amber, 120, 0.55f); piece.v = (PxToWorld(e.x2, e.y2) - from) * 2f; } break;   // 임시값
                 case SwEv.Nova:
                     NovaEvent(e, at);
+                    if (e.k == SweepSim.HyperImpact) hud?.CheerAwakening(true);
                     break;
                 case SwEv.SkillReady: OrbitSfx.Play("tick", 0.5f, 1.4f, 0.05f); if (e.k == 1) VolleyReadyFx(); if (e.k == 1) Note(Loc.T("전탄 발사 준비 — Space"), Amber); break;
                 case SwEv.HazardAlert:
@@ -115,16 +122,25 @@ namespace SalvageRun.Orbit
                     Burst(at, e.k == 1 ? Violet : Green, 14, 3f);
                     OrbitSfx.Play("grab", 0.9f, 0.05f);
                     break;
-                case SwEv.Strike: PlayPrimaryShotEvent(e, at); break;
+                case SwEv.Strike:
+                    if(sim.Boss.phase==2 && sim.Boss.kind==BossPatternKind.MoonVault && e.text!="aux")
+                    {
+                        if(e.text=="intercept" && sim.MoonExposed) OrbitSfx.Play("boss_chime",.59f,.14f,0);
+                        else if(sim.GateJunk is Junk hull && (at-PxToWorld(hull.x,hull.y)).sqrMagnitude<=GateVisHalf*GateVisHalf)
+                            OrbitSfx.PlayPitch("clank",.48f,.62f);
+                    }
+                    PlayPrimaryShotEvent(e, at); break;
                 case SwEv.Broke: PlayDebrisBreakEvent(e, at); break;
                 case SwEv.ChainPay: PlayChainPayoutEvent(e, at); break;
                 case SwEv.Coin:
                 {
                     int src = e.k % 10; bool cut = e.k >= 10;
                     Color c = src == 3 ? Green : cut ? new Color(0.9f, 0.65f, 0.6f) : Amber2;
-                    if (sim.R != tallyRun) { tallyRun = sim.R; runTally = 0; }
+                    if (sim.R != tallyRun) { tallyRun = sim.R; runTally = 0; firstSaleAt=-10; }
+                    bool first=runTally==0 && e.v>0 && src!=3 && sim.S.runs==1 && sim.M.totalRuns==0;
+                    if(first){ c=new Color(.35f,.98f,.78f); firstSaleAt=Time.unscaledTime; }
                     if (src != 3 && e.v > 0) runTally += e.v;                                   // 값은 계산대에 모은다 — 쓰레기 위 숫자는 아주 큰 것만
-                    if (e.v >= 1 && (src == 3 || e.v > sim.ValMult * 400 || brokeWinN <= 2)) CoinPop(e.x, e.y - 8, src == 3 ? Loc.T("청구서 -") : "+", e.v, c);   // 🏷 딱지 = 청구서를 깎는다 (09-27 「빚 -」라 떠서 돈이 빠지는 줄 알았다)
+                    if (first || e.v >= 1 && (src == 3 || e.v > sim.ValMult * 400 || brokeWinN <= 2)) CoinPop(e.x, e.y - 8, src == 3 ? Loc.T("청구서 -") : "+", e.v, c);   // 🏷 딱지 = 청구서를 깎는다 (09-27 「빚 -」라 떠서 돈이 빠지는 줄 알았다)
                     if (Random.value < 0.25f) Add(disc, at, 0.11f, src == 3 ? Green : Amber, 2, 1.6f).v = (Vector3)(Random.insideUnitCircle * 3f);
                     break;
                 }
@@ -194,7 +210,8 @@ namespace SalvageRun.Orbit
                 case SwEv.GateFx: GateFx(e, at); break;                          // 🛡 11-27 V3 방어막 · 관문 맞음 (SweepGameVfxC.cs)                          // ✨ 11-27 V2 각성 (SweepGameVfxB.cs)                              // ☄ 궤도 포격 — 과녁 · 철갑탄 (SweepGameOrb.cs)
                 case SwEv.Blast: PlayBlastEvent(e, at); break;
                 case SwEv.Tier:
-                    OnTier(e.k); ChainBig(at, e.k);                                   // 🎆 11-27 V3 연쇄 문턱 큰 번쩍
+                    if (e.k >= 5) hud?.BeginChainCue(e.k);
+                    else if (hud == null || !hud.EncoreActive) { OnTier(e.k); ChainBig(at, e.k); }
                     break;
                 case SwEv.Crit: if (e.v == 5) { PopAt(e.x, e.y, "×5", Amber, 28); OrbitSfx.Play("blast", 1f, 0.05f); shake = Mathf.Max(shake, 0.22f); flash = Mathf.Max(flash, 0.25f); break; } if (e.v == 6) { PopAt(e.x, e.y, Loc.T("처형"), Red, 15); OrbitSfx.Play("break", 0.6f, 0.1f); break; } PopAt(e.x, e.y, Loc.T("치명타!"), Orange, 16); OrbitSfx.Play("blast", 0.8f, 0.1f); shake = Mathf.Max(shake, 0.1f); break;   // 5 = ★ 일격 · 6 = 처형
                 case SwEv.Collapse: Note(Loc.T("붕괴! ") + (int)e.v + Loc.T("개 흩어짐"), Red); Burst(at, Red, 40, 7f); shake = 0.25f; OrbitSfx.Play("collide", 1f); break;
@@ -202,6 +219,7 @@ namespace SalvageRun.Orbit
                     if (e.k == SweepSim.BinaryWell || e.k == SweepSim.WhiteWell)
                     {
                         bool binary = e.k == SweepSim.BinaryWell;
+                        if (binary) hud?.CheerAwakening(false);
                         OrbitSfx.Play(binary ? "gravity_merge" : "gravity_jet", .83f, .1f, .025f);
                         if (!Calm) shake = Mathf.Max(shake,binary?.22f:.12f);
                         if(e.text!=null) Note(e.text,binary ? Violet : Cyan);
@@ -323,6 +341,7 @@ namespace SalvageRun.Orbit
         }
         void OnTier(int tier)
         {
+            hud?.BeginChainCue(tier);
             // 🔴 도파민 사다리 — 연쇄 10 · 30 · 80 · 200
             bool calm = hud != null && hud.reduceMotion;
             switch (tier)
@@ -330,7 +349,7 @@ namespace SalvageRun.Orbit
                 case 1: shake = Mathf.Max(shake, 0.06f); break;
                 case 2: edgeGlow = Mathf.Max(edgeGlow, 0.7f); OrbitSfx.Play("collide", 0.8f); break;
                 case 3: edgeGlow = 1f; bandLit = 1f; kessT = 1.4f; kessText = Loc.T("케슬러!"); OrbitSfx.Play("cine", 1f); break;
-                case 4: if (!calm) flash = 1f; bandLit = 1f; rimLit = 1f; kessT = 2.4f; kessText = Loc.T("케슬러 연쇄"); OrbitSfx.Play("ending", 0.9f); break;
+                case 4: if (!calm) flash = Mathf.Max(flash,.35f); bandLit = 1f; rimLit = 1f; kessT = 2.4f; kessText = Loc.T("케슬러 연쇄"); OrbitSfx.Play("ending", 0.65f); break;
             }
         }
 

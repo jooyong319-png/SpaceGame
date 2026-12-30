@@ -49,6 +49,7 @@ namespace SalvageRun.Orbit {
         int laserLightNext;
         void OnDestroy() {
             if(lanceSprite){Destroy(lanceSprite.texture);Destroy(lanceSprite);}
+            if (dawn && dawn.sprite) Destroy(dawn.sprite);
             DisposeHoleLens();
             if (gravitySurface) Destroy(gravitySurface);
             if (flightSurface) Destroy(flightSurface);

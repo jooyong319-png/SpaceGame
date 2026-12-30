@@ -604,7 +604,7 @@
 명왕성 탐사선	Pluto Probe
 혜성 채굴 기지	Comet Mining Base
 보이저 탐사선	Voyager Probe
-🛰 관문 붕괴! 	🛰 Gate destroyed! 
+관문 붕괴!	Gate destroyed!
  항로 · 열쇠 +1 · +	 route · key +1 · +
  붕괴 — 	 destroyed — 
  항로	 route
@@ -670,7 +670,7 @@
 궤도 청소부가 문을 닫은 지 석 달. 녹슨 청소선 한 척과 두툼한 할부 계약서가 새 주인에게 넘어갔다. 채권자 칸에는 낯익은 이름이 찍혀 있다 — 케슬러 금융. 새 사장은 「일단 연료비부터」라고만 말했다.	Three months after Orbit Sweeper shut down, a rusty sweeper and a thick installment contract passed to a new owner. The creditor line bears a familiar name — Kessler Finance. The new boss only said, "Fuel bill first."
 중고 드론 두 대, 청소선에 실려	Two used drones loaded onto the sweeper
 「줍는 건 드론, 돈 버는 건 사람」 — 드론을 판 중고상의 말이다. 드론은 한 방에 부서지는 작은 조각만 줍는다. 단단한 건 여전히 집게 몫이다.	"Drones pick up, people make money" — says the dealer who sold them. Drones only grab small scrap that breaks in one hit. The tough stuff is still yours.
-저궤도 쓰레기, 작년보다 40% 늘어	Low-orbit junk up 40% from last year
+저궤도 쓰레기, 작년보다 40% 늘어	Debris in low orbit up 40% in a year
 우주청은 원인을 「불명」이라고 밝혔다. 한편 올해 발사 횟수 1위는 케슬러 발사로, 2위와의 차이는 세 배가 넘는다. 케슬러 발사 측은 「우연의 일치」라고 답했다.	The Space Agency called the cause "unknown." Meanwhile, this year's top launcher is Kessler Launch, with over three times the launches of second place. Kessler Launch called it "a coincidence."
 중력 폭탄, 민간 판매 첫 허가	Gravity bombs cleared for civilian sale
 잔해를 한데 빨아들였다 터뜨리는 중력 폭탄이 청소업체에 처음 팔렸다. 누르고 있으면 모이고, 놓으면 터진다. 제조사는 이미 폐업했고, 남은 재고는 케슬러 금융의 담보 창고에서 나왔다.	Gravity bombs that pull debris together and then detonate were sold to a sweeping company for the first time. The maker already went out of business; the remaining stock came from Kessler Finance's collateral warehouse.
@@ -694,12 +694,12 @@
 케슬러 금융은 업체 이름을 밝히지 않았다. 다만 「망해도 다시 오는 회사가 있다」고 덧붙였다.	Kessler Finance didn't name the company. It only added, "Some companies come back even after going under."
 청소선 할부 완납 — 케슬러 금융 창사 이래 처음	Sweeper fully paid off — a first in Kessler Finance history
 마지막 할부금이 들어왔다. 청소선은 이제 조종사의 것이다. 케슬러 금융은 「확인 중」이라고만 답했다.	The final installment is in. The sweeper now belongs to its pilot. Kessler Finance only said it is "checking."
-궤도 청소율 100%	Orbit 100% clean
+궤도 청소율 100%	Orbit declared 100% clean
 지구 둘레에 쓰레기가 하나도 없다. 케슬러 발사는 이번 분기 발사 계획이 없다고 밝혔고, 케슬러 금융은 청소선 할부 사업 철수를 검토한다.	Not a single piece of junk around Earth. Kessler Launch has no launches planned this quarter, and Kessler Finance is considering leaving the sweeper loan business.
 추심선, 궤도에 잔해 버리는 모습 포착	Collection ship caught dumping debris in orbit
 한 청소선의 블랙박스에 찍힌 영상이다. 붉은 추심선이 중궤도를 지나며 폐연료 탱크 수십 개를 떨어뜨린다. 버린 자리는 다음 날 「청소 구역」으로 지정됐다.	Footage from a sweeper's black box: a red collection ship drops dozens of spent fuel tanks while crossing mid orbit. The next day, that spot was designated a "cleanup zone."
 케슬러 발사 · 금융 · 보험, 등기 주소가 같다	Kessler Launch · Finance · Insurance share one address
-세 회사는 같은 건물 12층, 13층, 14층을 쓴다. 엘리베이터는 하나다.	The three companies occupy floors 12, 13 and 14 of the same building. There is one elevator.
+세 회사는 같은 건물 12층, 13층, 14층을 쓴다. 엘리베이터는 하나다.	Kessler Broadcasting, Kessler Launch and Kessler Cleanup occupy floors 12, 13 and 14 of the same building. They share a single elevator.
 궤도 청소부 (0대) 사장 인터뷰	Interview: CEO of Orbit Sweeper (#0)
 「할부는 끝까지 갚아라. 그래야 배가 네 것이 된다. 나는 못 했다.」 — 첫 번째 궤도 청소부 사장이 처음으로 입을 열었다.	"Pay off the installments to the end. That's how the ship becomes yours. I couldn't." — the very first Orbit Sweeper CEO speaks for the first time.
 금고 위성 속은 비어 있었다 — 담보 서류만	The vault satellites were empty — only collateral papers
@@ -2031,20 +2031,20 @@ anc|조종실 오른쪽 위 모니터를 누르면 *지난 방송 소식*을 볼
 모든 값 +8%	All values +8%
  궤도 방송 시작	 orbit goes on air
  궤도 청소가 처음 전파를 탔다. 	 orbit cleaning aired for the first time. 
-우주 청소 생중계 「궤도 청소부」 새 시즌	Live space cleanup 'Orbit Sweeper' begins a new season
+우주 청소 생중계 「궤도 청소부」 새 시즌	Orbit Sweeper returns for a new season
 케슬러 방송이 우주 잔해 청소를 생중계한다. 출연자는 복제 청소부. 첫 회차는 지구 저궤도에서 시작한다.	Kessler Broadcasting airs space debris cleanup live. The cast: cloned sweepers. Episode one starts in low Earth orbit.
-우주청은 원인을 「불명」이라고 밝혔다. 한편 올해 발사 횟수 1위는 케슬러 발사로, 2위와의 차이는 세 배가 넘는다.	The space agency called the cause 'unknown'. Meanwhile, Kessler Launch topped launches this year, more than triple the runner-up.
+우주청은 원인을 「불명」이라고 밝혔다. 한편 올해 발사 횟수 1위는 케슬러 발사로, 2위와의 차이는 세 배가 넘는다.	The space agency said the cause was unknown. Kessler Launch led the industry this year with more than three times as many launches as its closest rival.
 지구 둘레에 쓰레기가 하나도 없다. 케슬러 방송은 다음 시즌 편성을 「검토 중」이라고만 밝혔다.	Not a scrap left around Earth. Kessler Broadcasting only said next season is 'under review'.
-공지 · EP.1 다시보기 서비스 종료	Notice · EP.1 replay discontinued
-편성 사정으로 EP.1 다시보기를 종료합니다. 시청해 주셔서 감사합니다.	Due to scheduling, the EP.1 replay has ended. Thank you for watching.
-케슬러 방송 · 발사 · 청소, 등기 주소가 같다	Kessler Broadcasting, Launch and Cleaning share one address
+공지 · EP.1 다시보기 서비스 종료	Notice · First episode removed from archive
+편성 사정으로 EP.1 다시보기를 종료합니다. 시청해 주셔서 감사합니다.	Due to a change in scheduling, the first episode is no longer available. Thank you for watching.
+케슬러 방송 · 발사 · 청소, 등기 주소가 같다	Three Kessler companies share one address
 공지 · 채팅 이용 규칙 변경	Notice · chat rules updated
-방송과 무관한 내용, 출연자 번호에 관한 추측은 예고 없이 삭제됩니다.	Off-topic messages and speculation about cast numbers will be removed without notice.
+방송과 무관한 내용, 출연자 번호에 관한 추측은 예고 없이 삭제됩니다.	Messages unrelated to the show and guesses about cast numbers will be removed without notice.
 금고 위성 속은 비어 있었다	The vault satellite was empty
 부서진 금고 안에서 나온 건 금이 아니라 번호가 찍힌 캡슐 설계도였다.	Inside the broken vault: not gold, but numbered pod blueprints.
-내부 문서 「시청률 떨어지면 관문 하나」	Leaked memo: 'Ratings drop, add a gate'
-케슬러 방송 편성 회의록이 새어 나왔다. 회의록은 공개 한 시간 만에 지워졌다.	Kessler Broadcasting meeting notes leaked. They were deleted an hour later.
-공지 · 출연자 #0 관련 문의는 받지 않습니다	Notice · no inquiries about cast member #0
+내부 문서 「시청률 떨어지면 관문 하나」	Leaked memo urges adding a gate when ratings dip
+케슬러 방송 편성 회의록이 새어 나왔다. 회의록은 공개 한 시간 만에 지워졌다.	The minutes of a Kessler programming meeting appeared online. Within an hour, they were gone.
+공지 · 출연자 #0 관련 문의는 받지 않습니다	Notice · No questions about cast member #0
 문의 게시판은 당분간 닫습니다.	The inquiry board is closed for now.
 최종화	Season Finale
 마지막 관문 붕괴	The last gate falls
@@ -2439,8 +2439,8 @@ B 효과 +20% (단계마다)	B effect +20% per level
 
 빔으로 공격한 위치를 0.2초 뒤 다시 공격합니다. 추가 공격은 원래 피해의 30%를 줍니다.	Attacks the same position again after 0.2 seconds, dealing 30% of the original damage.
 블랙홀이 폭발한 위치에서 0.5초 뒤 다시 폭발합니다. 두 번째 폭발은 범위가 더 작습니다.	Explodes again at the same position after 0.5 seconds. The second explosion has a smaller radius.
-케슬러 방송이 지구 궤도 청소를 생중계한다. 신입 청소부는 첫날 시동을 거는 데만 십이 분이 걸렸다.	Kessler is streaming the Earth cleanup live. It took the rookie twelve minutes to start the engine.
-마지막 잔해 수거가 끝났다. 케슬러 그룹은 기념 위성 10만 기를 발사할 예정이다. 행사 후 수거 업체도 이미 정해졌다.	The last piece of debris has been recovered. Kessler plans to launch 100,000 commemorative satellites. Cleanup is already contracted.
+케슬러 방송이 지구 궤도 청소를 생중계한다. 신입 청소부는 첫날 시동을 거는 데만 십이 분이 걸렸다.	Kessler is broadcasting the cleanup of Earth’s orbit live. On the first day, the rookie sweeper took twelve minutes just to start the engine.
+마지막 잔해 수거가 끝났다. 케슬러 그룹은 기념 위성 10만 기를 발사할 예정이다. 행사 후 수거 업체도 이미 정해졌다.	The last piece of debris has been recovered. Kessler plans to launch 100,000 commemorative satellites to celebrate. The cleanup contract has already been awarded.
 금칠이 벗겨진 기념 위성 발견	Gold paint peels off souvenir satellite
 발견된 위성에는 ‘영구 보존’이라는 글자가 새겨져 있었다. 고철 매입소는 각인 비용을 인정하지 않았다.	The satellite was engraved ‘Keep forever’. The scrapyard declined to pay extra for the inscription.
 

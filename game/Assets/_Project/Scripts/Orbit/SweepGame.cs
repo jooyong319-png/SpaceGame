@@ -332,6 +332,7 @@ namespace SalvageRun.Orbit
             {
                 float sdt = dt * timeScale;
                 if (introducingBoss || hud != null && (hud.launchT > 0 || hud.settingsOpen)) sdt = 0;
+                else if (sim.HomeFlight) { hitStop = slowMo = 0; }
                 else if (hitStop > 0) { hitStop -= dt; sdt = 0; }
                 else if (slowMo > 0) { slowMo -= dt; sdt *= 0.4f; }
                 int steps = Mathf.Max(1, Mathf.CeilToInt(sdt / 0.03f));

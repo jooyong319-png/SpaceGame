@@ -33,9 +33,12 @@ namespace SalvageRun.Orbit
                 "<size=19><color=#d6dbe1>" + UiText("함선 코어", "Ship core") + "</color></size>", center);
             CastBox(buy, hover ? new Color(.37f,.25f,.065f) : new Color(.21f,.15f,.046f));
             Frame(buy, hover ? Color.white : CastGold, 2);
-            Lbl(buy, "<size=17><color=#ffe099>" + UiText("코어 구매 · 무료", "Get core · Free") + "</color></size>", center);
+            Lbl(new Rect(buy.x+4,buy.y,144,buy.height), "<size=17><color=#ffe099>" + UiText("코어 장착", "Install core") + "</color></size>", center);
+            var badge=new Rect(buy.xMax-64,buy.y+10,52,22);
+            CastBox(badge,CastGold);
+            ReportText(badge,UiText("무료","FREE"),12,"261809",center);
             Lbl(new Rect(p.x - 180, buy.yMax + 10, 360, 25),
-                UiText("코어를 장착하면 출동할 수 있습니다.", "Install the core to enable launch."), center);
+                UiText("장착하면 출동 버튼이 켜집니다.", "Install to activate the launch button."), center);
             bool chipClicked = Bt(hit, GUIContent.none, GUIStyle.none);
             bool buttonClicked = Bt(buy, GUIContent.none, GUIStyle.none);
             if (chipClicked || buttonClicked) BuyShipCore();

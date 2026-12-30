@@ -164,7 +164,7 @@ namespace SalvageRun.Orbit
             if(icon){
                 int unit=r.height>36?2:1;
                 DeckIcon(icon,string.IsNullOrEmpty(text)?surface.center.x:r.x+(unit==2?22:15),cy,unit,!enabled||gold?ink:lit?ReportMint:DeckBlue);
-                left+=unit==2?29:16;
+                left+=unit==2?27:16;
             }
             if(!string.IsNullOrEmpty(tag)){
                 int w=launch?48:Mathf.Clamp(Mathf.CeilToInt(center.CalcSize(new GUIContent("<size=11>"+tag+"</size>")).x)+11,24,77);
@@ -173,7 +173,7 @@ namespace SalvageRun.Orbit
                 ReportText(badge,tag,11,gold?"ffe09b":"88f5da",center);
                 right=badge.x-4;
             }
-            if(!string.IsNullOrEmpty(text))ReportText(new Rect(left,surface.y,right-left,surface.height),text,launch?21:r.height>36?15:12,ColorUtility.ToHtmlStringRGB(ink),center);
+            if(!string.IsNullOrEmpty(text))ReportText(new Rect(left,surface.y,right-left,surface.height),text,launch?21:r.height>36 ? (Loc.En && right-left<84 ? 14 : 15) : 12,ColorUtility.ToHtmlStringRGB(ink),center);
             if(dimmed)
             {
                 KeyPlate(r,new Color(DeckInk.r,DeckInk.g,DeckInk.b,.32f));
@@ -183,23 +183,81 @@ namespace SalvageRun.Orbit
         }
 
         int alertRun=-1;
+        float standbyAt=-10;
+        bool BossStandby => sim.GateUp && !CoreRequired && !sim.M.cleanReady && !sim.S.dead;
+        Texture2D standbyRim;
+
+        // Put most of the red at the corners. The readouts along the centre line stay clear.
+        Texture2D StandbyRim()
+        {
+            if (standbyRim) return standbyRim;
+            const int width = 240, height = 135;
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float dx = Mathf.Min(x, width - 1 - x);
+                float dy = Mathf.Min(y, height - 1 - y);
+                float side = Mathf.Clamp01(1 - dx / 36);
+                float cap = Mathf.Clamp01(1 - dy / 20);
+                float corner = Mathf.Clamp01(1 - dx / 85) * Mathf.Clamp01(1 - dy / 52);
+                float a = .74f * side * side;
+                float b = (.24f + .44f * side) * cap * cap;
+                float intensity = 1 - (1 - a) * (1 - b) * (1 - .76f * corner * corner);
+                Color ink = Color.Lerp(new Color(.63f, .006f, .045f), new Color(1, .08f, .025f), intensity);
+                ink.a = intensity;
+                pixels[y * width + x] = ink;
+            }
+            standbyRim = new Texture2D(width, height, TextureFormat.RGBA32, false) {
+                name = "Boss standby rim", hideFlags = HideFlags.HideAndDontSave,
+                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
+            };
+            standbyRim.SetPixels32(pixels);
+            standbyRim.Apply(false, true);
+            return standbyRim;
+        }
+
+        float StandbyPulse => reduceMotion || flashLv > 0 ? 0 : Mathf.Cos((Time.unscaledTime - standbyAt) * 2.7f);
+
+        void DrawStandbyRim()
+        {
+            if (Event.current.type != EventType.Repaint || flow != 2 || !sim.R.over ||
+                ModalUp || !BossStandby || zoomOutT > 0 || zoomInT > 0) return;
+
+            if (alertRun != sim.S.runs && radioT <= 0)
+            {
+                standbyAt = Time.unscaledTime;
+                alertRun = sim.S.runs;
+                OrbitSfx.Play("boss_alarm", .44f);
+            }
+            float onset = reduceMotion || flashLv > 0 ? 1 : Ease((Time.unscaledTime - standbyAt) / .32f);
+            float alpha = (.67f + .14f * StandbyPulse) * onset;
+            var previous = GUI.color;
+            GUI.color = new Color(1, 1, 1, alpha);
+            GUI.DrawTexture(new Rect(0, 0, vw, RefH), StandbyRim());
+            GUI.color = previous;
+        }
+
         void BattleStandby()
         {
-            if(!sim.GateUp || CoreRequired || sim.M.cleanReady || sim.S.dead)return;
-            if(alertRun!=sim.S.runs && Event.current.type==EventType.Repaint && !CastOn && radioT<=0)
+            if(!BossStandby)return;
+            float pulse = .7f + .22f * StandbyPulse;
+            var red = new Color(1,.26f,.15f,pulse);
+            for (int i=0; i<2; i++)
             {
-                alertRun=sim.S.runs;
-                OrbitSfx.Play("boss_alarm",.44f);
-            }
-            float pulse=reduceMotion||flashLv>0?.75f:.7f+.22f*Mathf.Sin(Time.unscaledTime*4);
-            var red=new Color(1,.26f,.15f,pulse);
-            for(int i=0;i<2;i++)
-            {
+                // Stay on the bezel above the text on the ship and news displays.
                 float x=ox+(i==0?12:863);
-                CastBox(new Rect(x,35,85,4),red);
-                for(int j=0;j<6;j++)CastBox(new Rect(x+14*j,42,10,3),new Color(1,.33f,.15f,pulse*(.45f+.09f*j)));
+                for (int j=0; j<6; j++)
+                    CastBox(new Rect(x+14*j,26,10,3),new Color(1,.33f,.15f,pulse*(.45f+.09f*j)));
             }
             var warning=DeckSlot(318,32,324,32);
+            float beat=reduceMotion || flashLv>0 ? 0 : Mathf.Clamp01(1-(Time.unscaledTime-standbyAt)/.82f);
+            CastBox(new Rect(warning.x-27,warning.y-7,warning.width+54,54),new Color(.02f,.01f,.02f,.44f));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float lx=side<0 ? warning.x-18 : warning.xMax+8;
+                CastBox(new Rect(lx,warning.y+5,10,22),Color.Lerp(new Color(.55f,.09f,.07f),new Color(1,.65f,.23f),beat));
+            }
             CastBox(warning,new Color(.12f,.032f,.034f,.94f));
             Brackets(warning,red,9,2);
             ReportText(new Rect(warning.x+10,warning.y+4,77,24),UiText("보스전","BOSS"),15,"ff7060",center);
@@ -215,6 +273,7 @@ namespace SalvageRun.Orbit
             CastBox(new Rect(ox+959,0,vw-ox-959,RefH),DeckInk);
             PassingStars();
             DrawDeckArt();
+            DrawStandbyRim();
             DiaryStar(Mathf.Round(ox+202),46,2);
             var day=DeckSlot(20,2,86,22);
             KeyPlate(day,DeckInk);
@@ -233,19 +292,7 @@ namespace SalvageRun.Orbit
             LockerEntry();
             RouteHolo();
             BattleStandby();
-            if (M.cleanReady && flow==2 && !CastOn)
-            {
-                var feed = new Rect(ox+219,42,520,245);
-                CastBox(feed,new Color(.012f,.042f,.064f,.98f));
-                CastBox(InsetDeck(feed,4),new Color(.032f,.09f,.122f));
-                ReportText(new Rect(feed.x+17,feed.y+6,324,23),UiText("관문 너머    /    대기실","Beyond the gate    /    Standby"),14,"b2eede");
-                CastBox(new Rect(feed.xMax-72,feed.y+14,6,6),ReportAlert);
-                ReportText(new Rect(feed.xMax-59,feed.y+6,46,22),"LIVE",13,"ff9681");
-                StandbyRow(feed.center.x,feed.y+40,84,-1);
-                MonitorLight(InsetDeck(feed,4),CloneTeal,0,.56f);
-                Brackets(feed,CloneTeal,11,2);
-            }
-
+            if (M.cleanReady && flow==2 && !CastOn) StandbyMonitor();
             DrawDepartureKeys();
             DeckSignals();
         }
@@ -256,24 +303,25 @@ namespace SalvageRun.Orbit
             bool ready=!core&&!sim.S.dead&&sim.S.main>=0;
             bool boss=!core&&sim.GateUp;
             int can=0;
-            if(!core)CountUpgrades(out _,out _,out can);
+            if(!core)CountUpgrades(out _,out can);
             string heading=core?UiText("첫 출동 준비","Preflight"):GateCount();
             string line1,line2;
             if(core){
                 line1=UiText("함선 강화에서 무료 코어를","Open Upgrades to install");
                 line2=UiText("장착하세요","the free ship core");
             }else if(sim.M.cleanReady){
-                line1=UiText("연료가 다할 때까지 수거","Collect until fuel runs out");
-                line2=UiText("이후 지구로 귀환","Then return to Earth");
+                line1=UiText("지구로 돌아가는 길","Heading home to Earth");
+                line2=UiText("36초 동안 잔해 청소","36-second return flight");
             }else if(boss){
                 bool lastTry=sim.S.gateRuns<=1;
                 line1=lastTry?UiText("마지막 기회","Final attempt"):UiText("보스를 직접 조준하세요","Aim at the boss");
                 line2=lastTry?UiText("실패하면 GAME OVER","Failure means GAME OVER"):UiText("입힌 피해는 유지됩니다","Damage carries over");
             }else if(sim.M.endless){
+                heading=FloorLabel(sim.M.depth)+"  →  "+FloorLabel(sim.M.depth+sim.FloorsToBoss);
                 line1=UiText("다음 보스   ","Next boss   ")+FloorLabel(sim.M.depth+sim.FloorsToBoss);
-                line2=UiText($"준비 출동 {sim.FloorsToBoss}회 남음",$"{sim.FloorsToBoss} prep runs left");
+                line2=PrepRemaining(sim.FloorsToBoss);
             }else{
-                line1=UiText("잔해를 모아 함선을 강화하세요","Collect scrap for upgrades");
+                line1=UiText("이번 출동  ·  ","Launch  ·  ")+SweepSim.Orbits[sim.LaunchOrbit].name;
                 line2=UiText($"준비 후 보스 도전 {sim.BossAttemptRuns}회",$"{sim.BossAttemptRuns} boss attempts after prep");
             }
             var titleRect=DeckSlot(384,357,192,20);
@@ -289,7 +337,7 @@ namespace SalvageRun.Orbit
             }
             ReportText(new Rect(ox+383,428,194,17),line1,11,"daebf3",center);
             ReportText(new Rect(ox+383,445,194,17),line2,11,boss&&sim.S.gateRuns<=1?"ff9885":"a2bece",center);
-            string tag=core?"SPACE":can>0?UiText("구매 가능 ","Ready ")+can:null;
+            string tag=core?"SPACE":can>0?UiText($"{can}개 가능",$"{can} ready"):null;
             bool onRadio=Talking;
             if(DeckKey(UpgradeKey,UiText("함선 강화","Upgrades"),deckChip,can>0,core,true,tag,dimmed:onRadio))GoFlow(3);
             if(DeckKey(LaunchKey,ready?Loc.T("출동"):UiText("출동 잠김","Locked"),deckForward,false,ready,ready,ready?"SPACE":null,true,dimmed:onRadio))Go();

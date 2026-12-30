@@ -4,6 +4,20 @@ using SalvageRun.Orbit.Sim;
 
 namespace SalvageRun.Tests
 {
+    internal static class HomeFlightTestDriver
+    {
+        internal static void Finish(SweepSim sim)
+        {
+            // The final flight ends on its own clock, regardless of fuel.
+            Assert.That(sim.HomeFlight, Is.True);
+            const double dt = .05;
+            for (int i = 0; i <= SweepSim.HomeDuration / dt && !sim.R.over; i++)
+                sim.Tick(dt, 480, 310, false, false);
+            Assert.That(sim.R.over, Is.True);
+            Assert.That(sim.R.t, Is.EqualTo(SweepSim.HomeDuration).Within(dt + 1e-6));
+        }
+    }
+
     public class RunSettlementTests
     {
         static SweepSim Pilot(SweepState state = null, SweepMeta meta = null)
@@ -204,7 +218,7 @@ namespace SalvageRun.Tests
             var sim = Pilot(meta: new SweepMeta { cleanReady = true });
             sim.StartRun();
             sim.Events.Clear();
-            Finish(sim);
+            HomeFlightTestDriver.Finish(sim);
             Assert.That(sim.M.won, Is.True);
             Assert.That(sim.M.cleanReady, Is.False);
             Assert.That(sim.M.history.Single().won, Is.True);

@@ -31,7 +31,8 @@ namespace SalvageRun.Orbit
             Vector3 World(Vector2Int p)=>origin+new Vector3(p.x*unit,p.y*unit,0);
             for(int i=0;i<reflectionCount && slot<LaserLightLimit;i++){
                 ref var lamp=ref attackReflections[i];
-                WriteSurfaceLight(slot++,World(lamp.from),World(lamp.to),unit*lamp.width,SignatureColor,lamp.strength,.06f);
+                var tint=sim.PatrolVisible ? SignatureInk[sim.BossRank] : SignatureColor;
+                WriteSurfaceLight(slot++,World(lamp.from),World(lamp.to),unit*lamp.width,tint,lamp.strength,.06f);
             }
         }
 

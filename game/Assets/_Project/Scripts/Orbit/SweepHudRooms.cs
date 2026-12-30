@@ -8,8 +8,9 @@ namespace SalvageRun.Orbit
     // The upgrade circuit opens above the cockpit without moving the ship camera.
     public partial class SweepHud
     {
-        // The skill panel stays anchored to the cockpit camera.
-        public float CockpitDx => 0;
+        // Keep live debris off the title. Settle the view on the windshield on entry.
+        public float CockpitDx => !CockpitView ? 0 : lobby ? 173f :
+            reduceMotion || flow != 2 ? 0 : Mathf.SmoothStep(173, 0, (Time.unscaledTime-lobbyExitAt)/.54f);
 
         public void GoFlow(int to)
         {

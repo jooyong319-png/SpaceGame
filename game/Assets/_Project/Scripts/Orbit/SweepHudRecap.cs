@@ -10,7 +10,7 @@ namespace SalvageRun.Orbit
         // Confirming a new clone is the only action that retires this pilot.
         void BeginRetry(bool keepShip)
         {
-            if (castPhase != 6 || !sim.S.dead) return;
+            if (castPhase != 6 || !sim.RecapReady) return;
             int ship = sim.S.main;
             castPhase = 4;
             castAt = Time.unscaledTime;
@@ -34,6 +34,23 @@ namespace SalvageRun.Orbit
             return UiText("첫 패턴  ·  ", "First move  ·  ") + SweepSim.SignatureInstruction(SweepSim.SignatureFor(castZone));
         }
 
+        bool FirstTapeHandoff => AtTapeShop && sim.S.dead && !sim.M.endless && sim.M.lastFail < 0;
+
+        void TapeHandoff(float x)
+        {
+            var panel = new Rect(x,27,518,87);
+            ReportCard(panel,TrinketGold);
+            var go = CastArt("news/go");
+            if(go!=null) GUI.DrawTexture(new Rect(x+13,38,64,64),go,ScaleMode.ScaleToFit);
+            ReportText(new Rect(x+89,34,410,19),Loc.T("고 영감"),13,"ffcf72");
+            ReportText(new Rect(x+89,56,420,21),
+                UiText("테이프로 장식을 사면 다음 배에도 달아 줄게.",
+                    "Buy decor with tapes. I’ll fit it on your next ship."),15,"ffedcc");
+            ReportText(new Rect(x+89,80,420,21),
+                UiText("맘에 드는 게 없으면 아껴 둬. 테이프도 남거든.",
+                    "Nothing you like? Keep the tapes for next time."),15,"ffedcc");
+        }
+
         void RecapPanel(float t)
         {
             var s = sim.S;
@@ -49,25 +66,50 @@ namespace SalvageRun.Orbit
                 CastBox(new Rect(0,y,vw,1),new Color(.22f,.47f,.62f,.04f));
 
             float flick = flashLv > 0 || reduceMotion ? 0 : Mathf.Max(0,1-t/.36f);
-            CastBox(new Rect(x,42,8,17), ReportAlert);
-            ReportText(new Rect(x+17,40,445,26),UiText("송출 중단","OFF AIR")+"    /    EP."+castClone.ToString("00"),15,"ff9788");
-            ReportText(new Rect(x+Mathf.Round(4*flick*Mathf.Sin(t*68)),68,462,51),"GAME OVER",36,"ff887c");
+            bool handoff = FirstTapeHandoff;
+            float headerY = handoff ? 16 : 40;
+            if (sim.EndlessRetired)
+            {
+                CastBox(new Rect(x,headerY+2,8,17), ReportMint);
+                ReportText(new Rect(x+17,headerY,345,24),UiText("도전 종료","RUN COMPLETE")+"    /    EP."+castClone.ToString("00"),15,"88e6d5");
+                ReportText(new Rect(x,headerY+28,459,48),UiText("무한 궤도 정산","ENDLESS RESULTS"),32,"e4f9ff");
+            }
+            else
+            {
+                CastBox(new Rect(x,headerY+2,8,17), ReportAlert);
+                ReportText(new Rect(x+17,headerY,280,24),UiText("송출 중단","OFF AIR")+"    /    EP."+castClone.ToString("00"),15,"ff9788");
+                ReportText(new Rect(x+Mathf.Round(4*flick*Mathf.Sin(t*68)),headerY+28,308,48),"GAME OVER",36,"ff887c");
+            }
             int seconds = Mathf.Max(0, Mathf.FloorToInt((float)(sim.M.playSeconds-s.startedAt)));
-            ReportText(new Rect(x+480,74,360,36),planet+"  /  "+UiText("방송 시간  ","On air  ")+(seconds/60).ToString("00")+":"+(seconds%60).ToString("00"),18,"bdccda",cost);
+            string duration = (seconds/60).ToString("00")+":"+(seconds%60).ToString("00");
+            if (handoff)
+            {
+                ReportText(new Rect(x+2,94,308,24),planet+"  /  "+UiText("방송 시간  ","On air  ")+duration,14,"bdccda");
+                TapeHandoff(x+322);
+            }
+            else ReportText(new Rect(x+480,74,360,36),planet+"  /  "+UiText("방송 시간  ","On air  ")+duration,18,"bdccda",cost);
 
             var panel = new Rect(x,128,840,132);
-            ReportCard(panel, ReportAlert);
-            var art = CastArt("gate/gate_" + Mathf.Min(zone,10));
-            if (art != null) GUI.DrawTexture(new Rect(x+15,144,100,100),art,ScaleMode.ScaleToFit);
-            ReportText(new Rect(x+134,145,465,32),SweepSim.GateNames[zone],21);
-            ReportText(new Rect(x+595,146,225,30),UiText($"체력 {left}% 남음",$"{left}% HP left"),18,"ffa299",cost);
-            CastBox(new Rect(x+135,185,685,10),ReportEdge);
-            CastBox(new Rect(x+135,185,Mathf.Max(2,685*Mathf.Lerp(1,hp,k)),10),ReportAlert);
-            ReportText(new Rect(x+134,210,685,29),RetryTip(hp),16,"c7dcea");
+            if (sim.EndlessRetired)
+                EndlessRecapCard(panel);
+            else
+            {
+                ReportCard(panel, ReportAlert);
+                var art = CastArt("gate/gate_" + Mathf.Min(zone,10));
+                if (art != null) GUI.DrawTexture(new Rect(x+15,144,100,100),art,ScaleMode.ScaleToFit);
+                ReportText(new Rect(x+134,145,465,32),SweepSim.GateNames[zone],21);
+                ReportText(new Rect(x+595,146,225,30),UiText($"체력 {left}% 남음",$"{left}% HP left"),18,"ffa299",cost);
+                CastBox(new Rect(x+135,185,685,10),ReportEdge);
+                CastBox(new Rect(x+135,185,Mathf.Max(2,685*Mathf.Lerp(1,hp,k)),10),ReportAlert);
+                CastBox(new Rect(x+134,204,685,39),new Color(.09f,.135f,.175f));
+                CastBox(new Rect(x+134,204,3,39),CastGold);
+                ReportText(new Rect(x+148,207,666,33),"<b>"+RetryTip(hp)+"</b>",17,"ffdfa2");
 
+            }
             string[] keys = {UiText("출동","Runs"),UiText("관문 격파","Gates"),UiText("파괴한 잔해","Debris"),UiText("최대 연쇄","Best chain"),UiText("총 수익","Total earned")};
             if (sim.M.endless) keys[1] = UiText("최고 도달 층", "Best floor");
             double[] values = {s.runs,sim.M.endless ? sim.M.bestDepth : zone,s.brokeAll,s.chainAll,s.earnedAll};
+            if(castClone!=1 || t>=.48f)
             for(int i=0;i<keys.Length;i++)
             {
                 float xx = x + i*170;
@@ -79,7 +121,9 @@ namespace SalvageRun.Orbit
             TapeSettlement(new Rect(x,352,840,74));
             string keep = UiText("장식 · 테이프 · 해금한 함선 유지","Keep decorations, tapes and unlocked ships");
             if (sim.M.bestZone > 0) keep += UiText(" · 지구 수익 +30%"," · +30% income on Earth");
-            ReportText(new Rect(x+18,440,141,28),UiText("다음 방송","Next broadcast"),15,"80e5cf");
+            CastBox(new Rect(x,438,3,30),ReportMint);
+            CastBox(new Rect(x,470,3,30),ReportAlert);
+            ReportText(new Rect(x+18,440,141,28),UiText("유지","Carried over"),15,"80e5cf");
             ReportText(new Rect(x+165,440,655,28),keep,15);
             ReportText(new Rect(x+18,472,141,28),UiText("초기화","Resets"),15,"ffac9b");
             ReportText(new Rect(x+165,472,655,28),UiText("보유 자금 · 스킬 · 부품 · 행성 진행  /  지구에서 다시 시작","Cash, skills, parts and planets · Restart on Earth"),15);

@@ -61,6 +61,8 @@ namespace SalvageRun.Orbit
             int pi=hud==null?sim.DisplayOrbit:hud.NavigationView(sim.DisplayOrbit,out slide);
             int sky = sim.M.endless ? SweepSim.Mobius : pi;
             var o = SweepSim.Orbits[sky];
+            if (sim.HomeFlight) pi = SweepSim.OrbitOrder[sim.HomeRank];
+            else ExitHomeSky();
             SetSkyDetails(sky);
             BeginOptics(sky);
             var offset=Vector3.right*(slide*410/PxPerUnit);
@@ -73,7 +75,15 @@ namespace SalvageRun.Orbit
             if (frames != null)
             {
                 var surface = pi == 0 ? earthSurface : orbitSurface;
-                if (surface != null) surface.SetFloat(pi == 0 ? EarthClock : OrbitClock, seconds);
+                if (surface != null)
+                {
+                    surface.SetFloat(pi == 0 ? EarthClock : OrbitClock, seconds);
+                    // Use the original pixel-art cloud frames during cruise. Animation
+                    // and the lit surface stay on the same source texel grid.
+                    bool cruising = hud != null && hud.Cruise.Motion > 0;
+                    int frame = cruising ? (int)(hud.Cruise.Seconds*1.65f)%frames.Length : 0;
+                    if (earth.sprite != frames[frame]) earth.sprite=frames[frame];
+                }
                 else earth.sprite = frames[(int)(Time.time * 3f) % frames.Length];
             }
             if (pi == 4 && saturnRings != null) saturnRings.SetFloat(OrbitClock, seconds);
@@ -84,7 +94,8 @@ namespace SalvageRun.Orbit
             earth.color = StationRigActive || SectorRigActive
                 ? Color.Lerp(Color.white,new Color(.38f,.46f,.60f),bossFrameWeight)
                 : Color.white;
-            earth.transform.rotation = Quaternion.Euler(0, 0, pi == 3 || pi == 4 || pi == SweepSim.Mobius ? 0 : -8f);
+            float spin = hud == null ? 0 : hud.Cruise.Motion*6.5f*Mathf.Sin(.145f*hud.Cruise.Seconds);
+            earth.transform.rotation = Quaternion.Euler(0, 0, pi == 3 || pi == 4 || pi == SweepSim.Mobius ? 0 : -8f+spin);
             atmo.color = AtmoCol[pi];
             atmo.transform.localScale = Vector3.one * d * 1.45f / glow.bounds.size.x;
             { var ac = AtmoCol[pi]; ac.a *= 0.45f; atmoDash.color = ac; atmoDash.transform.localScale = atmo.transform.localScale; atmoDash.transform.rotation = Quaternion.Euler(0, 0, t * 5f); }   // 대기 둘레 옅은 점선 테가 천천히 돎
@@ -139,6 +150,7 @@ namespace SalvageRun.Orbit
                 var dc = Color.Lerp(bc, Color.white, 0.7f); dc.a = i % 2 == 1 ? 0 : 0.55f + 0.25f * Mathf.Sin(t * 3 + i); dv.color = dc;   // 빛점 절반만
                 dv.transform.localScale = Vector3.one * (k == 0 || k == 4 ? 0.09f : 0.065f) / square.bounds.size.x;   // 네모 빛점
             }
+            if (sim.HomeFlight) FlyBy(pi);
         }
 
         // 👁 10-07 사장님 「출발에서 쓰레기들 크기가 너무 작다」 — 그리는 크기만 종류별로 키운다 (맞는 판정 r 은 그대로 · 작은 것일수록 더)

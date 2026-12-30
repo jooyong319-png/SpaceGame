@@ -124,7 +124,7 @@ namespace SalvageRun.Orbit
             MonitorLight(p,ReportMint);
             Frame(p,ReportEdge,1);
             CastBox(new Rect(p.x+1,p.y+1,p.width-2,25),new Color(.036f,.142f,.163f));
-            ReportText(new Rect(p.x+10,p.y+5,110,20),UiText("행성 외형","Planet skin"),12,"78eadf");
+            ReportText(new Rect(p.x+10,p.y+5,110,20),UiText("외형만 변경","Appearance only"),12,"78eadf");
             var ev=Event.current;
             if(GUI.enabled&&ev.type==EventType.ScrollWheel&&p.Contains(ev.mousePosition)){
                 int dir=ev.delta.y>0?1:-1;
@@ -147,8 +147,9 @@ namespace SalvageRun.Orbit
                 if(Bt(new Rect(dot.center.x-6,dot.y-5,12,14),GUIContent.none,GUIStyle.none))Pick(i,i<index?-1:1);
             }
             CastBox(Row(122,1),ReportEdge);
-            ReportText(Row(129,20),UiText("무한 궤도  ","Endless  ")+FloorLabel(sim.M.depth),13,"8cf2d5",center);
-            ReportText(Row(151,20),sim.GateUp?sim.GateName:UiText("외형만 변경됩니다","Appearance only"),11,sim.GateUp?"ffb79e":"b1d5e5",center);
+            ReportText(Row(122,16),sim.GateUp?sim.GateName:UiText("난이도와 보상은 그대로","Same difficulty and rewards"),11,sim.GateUp?"ffb79e":"8cf2d5",center);
+            if (DeckKey(Row(138,38),ExitEndlessLabel,deckStop,enabled:sim.CanExitEndless && flow==2 && !ModalUp))
+                AskExitEndless();
         }
 
         void RouteHolo()
@@ -176,7 +177,8 @@ namespace SalvageRun.Orbit
             MonitorLight(p,DeckBlue);
             Frame(p,ReportEdge,1);
             CastBox(new Rect(p.x+1,p.y+1,p.width-2,25),new Color(.043f,.106f,.165f));
-            ReportText(new Rect(p.x+10,p.y+5,94,20),UiText("항로","Navigation"),12,"92e7fc");
+            bool preview=!sim.Open(SweepSim.OrbitOrder[routeBrowse]);
+            ReportText(new Rect(p.x+10,p.y+5,94,20),preview?UiText("미리보기","Preview"):UiText("항로","Navigation"),12,preview?"ffd484":"92e7fc");
             ReportText(new Rect(p.xMax-79,p.y+5,69,20),locked?UiText("고정","LOCKED"):(routeBrowse+1)+" / "+count,11,locked?"ffbc75":"adcddc",cost);
             if(!locked){
                 if(RouteArrow(new Rect(p.x+10,p.y+36,30,42),-1))Browse(routeBrowse-1);
@@ -206,8 +208,8 @@ namespace SalvageRun.Orbit
                 return;
             }
             if(locked){
-                ReportText(Row(120,23),clean?UiText("마지막 청소","Final cleanup"):sim.GateName,13,"ffbd88",center);
-                ReportText(Row(146,22),clean?UiText("청소 후 지구로 귀환","Return to Earth after cleanup"):UiText("보스 도전 중 항로 고정","Route locked during battle"),11,"b1d5e5",center);
+                ReportText(Row(120,23),clean?UiText("마지막 출동","Final flight"):sim.GateName,13,"ffbd88",center);
+                ReportText(Row(146,22),clean?UiText("귀환 항로의 잔해 제거","Clear the route home"):UiText("보스 도전 중 항로 고정","Route locked during battle"),11,"b1d5e5",center);
                 return;
             }
             int trait=SweepSim.TraitOf(show);
@@ -225,7 +227,8 @@ namespace SalvageRun.Orbit
             ReportText(Row(117,20),feature,11,"8fd5ee",center);
             CastBox(Row(139,1),ReportEdge);
             for(int j=0;j<3;j++){
-                var cell=new Rect(p.x+4+58*j,p.y+142,58,17);
+                // The late-game multiplier can contain a second group of digits.
+                var cell=new Rect(p.x+(j==0?4:j==1?74:128),p.y+142,j==0?70:j==1?54:50,17);
                 ReportText(cell,j==0?UiText("가치","Value"):j==1?UiText("체력","HP"):UiText("부착물","Parts"),10,"9bb9cd",center);
                 cell.y+=16;
                 ReportText(cell,j==0?"×"+KNum.Fmt(SweepSim.PlanetMulOf(show)):j==1?"×"+so.hp:Mathf.RoundToInt((float)so.att*100)+"%",11,j==0?"8cf2c5":j==1?"ffb99d":"d6edff",center);
@@ -300,11 +303,18 @@ namespace SalvageRun.Orbit
             if(unread>0)ReportText(new Rect(row.xMax-38,row.y,38,18),"+"+unread,11,"ff8464",cost);
             CastBox(new Rect(row.x,r.y+23,row.width,1),new Color(.35f,.215f,.09f));
             var news=sim.M.news;
-            string headline=news.Count>0?Loc.T(news[news.Count-1].head):UiText("다음 출동 신호 대기 중","Standing by for launch");
+            string headline=news.Count>0?ArchiveCopy(news[news.Count-1]).head:UiText("다음 출동 신호 대기 중","Standing by for launch");
             if(deckHeadline!=headline){
                 deckHeadline=headline;
                 deckNewsLines=headline.Contains(" · ") ? headline.Replace(" · ","\n") : KWrap(headline,13,row.width-1);
                 if(deckNewsLines.Split('\n').Length>3)deckNewsLines=KWrap(headline,11,row.width-1);
+                if(deckNewsLines.Split('\n').Length>4)
+                {
+                    // The full article stays available in the archive.
+                    string[] lines=KWrap(headline,10,row.width-1).Split('\n');
+                    deckNewsLines=lines.Length<=4 ? string.Join("\n",lines) :
+                        string.Join("\n",lines,0,3)+"\n…";
+                }
             }
             DeckWrap(new Rect(row.x,r.y+27,row.width,r.height-55),deckNewsLines,13,"ffd18a");
             var foot=new Rect(r.x+4,r.yMax-25,r.width-8,21);

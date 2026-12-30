@@ -178,6 +178,21 @@ namespace SalvageRun.Tests
             }
         }
 
+        [Test]
+        public void BlackBoxGoesToOrdinaryDebrisInsteadOfTheBoss()
+        {
+            // This seed previously selected the Earth boss as the black box host.
+            var s = new SweepSim(new SweepState {
+                main = 0, planets = 1, runs = 3, gateWait = 0, gateRuns = 2
+            }, new SweepMeta { totalRuns = 3 }, 160);
+            s.Preview();
+            s.StartRun();
+
+            Assert.That(s.GateJunk, Is.Not.Null);
+            Assert.That(s.GateJunk.att, Is.EqualTo(Att.None));
+            Assert.That(s.R.junk.Count(d => d.att == Att.BBox), Is.EqualTo(1));
+        }
+
         static SweepSim Launch(int z,int hull=0,int wide=0)
         {
             int mask=0;
@@ -219,6 +234,324 @@ namespace SalvageRun.Tests
             Shoot(s,target);
         }
 
+        static SweepSim AfterStationCore(int hull=0, int wide=0)
+        {
+            var s=Launch(0,hull,wide);
+            Assert.IsNull(s.Boss.patrolShot);
+            for(int i=0;i<490 && s.Boss.phase==2;i++)Solve(s,0);
+            Assert.IsTrue(s.BossStunned);
+            for(int i=0;i<220 && s.Boss.phase!=0;i++)Frame(s);
+            Assert.IsTrue(s.StationPassActive);
+            return s;
+        }
+
+        [TestCase(0,0)]
+        [TestCase(1,0)]
+        [TestCase(2,0)]
+        [TestCase(0,20)]
+        [TestCase(1,20)]
+        [TestCase(2,20)]
+        public void StationShotCanBeDestroyedInFlight(int hull,int wide)
+        {
+            var s=AfterStationCore(hull,wide);
+            var shot=s.Boss.patrolShot;
+            var gate=s.GateJunk;
+            double start=s.R.t, angle=gate.a;
+            for(int i=0;i<200 && shot.junk==null;i++)Frame(s);
+            Assert.AreEqual(SweepSim.StationLaunchTime,s.R.t-start,.02);
+            Assert.Greater(gate.a-angle,.65);
+            Assert.AreEqual(gate.x,shot.startX,.001);
+            Assert.AreEqual(gate.y,shot.startY,.001);
+            Assert.AreEqual(1,shot.junk.hp);
+            for(int i=0;i<60;i++)Frame(s);
+            Assert.AreEqual(shot.x,shot.junk.x);
+            Assert.AreEqual(shot.y,shot.junk.y);
+            Frame(s,shot.x,shot.y,true);
+            for(int i=0;i<310 && s.Boss.phase==0;i++)Frame(s);
+            Assert.IsTrue(shot.done);
+            Assert.IsFalse(shot.absorbed);
+            Assert.AreEqual(0,s.R.lostToBoss);
+            Assert.AreEqual(0,s.Boss.hitsTaken);
+            Assert.AreEqual(7,s.R.t-start,.02);
+            Assert.IsNull(s.Boss.patrolShot);
+            Assert.AreEqual(BossPatternKind.Charge,s.Boss.kind);
+        }
+
+        [Test]
+        public void StationMissCostsThreePercentOnceAndLeavesTimeBeforeCharge()
+        {
+            var s=AfterStationCore();
+            var shot=s.Boss.patrolShot;
+            for(int i=0;i<420 && !shot.absorbed;i++)Frame(s);
+            Assert.IsTrue(shot.absorbed);
+            Assert.AreEqual(SweepSim.StationFlight,shot.resolvedAt-shot.launchTime,.02);
+            Assert.Greater(s.Boss.cooldown,1.8);
+            for(int i=0;i<140 && s.Boss.phase==0;i++)Frame(s);
+            Assert.AreEqual(1,s.Boss.hitsTaken);
+            Assert.AreEqual(s.R.max*.03,s.R.lostToBoss,1e-6);
+            Assert.IsFalse(s.R.junk.Any(d=>d.bossProjectile&&!d.dead));
+            Assert.AreEqual(BossPatternKind.Charge,s.Boss.kind);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void StationWarpDoesNotConsumeAnAttackOrLaunchAnotherShell(bool intercept)
+        {
+            var s=AfterStationCore();
+            var b=s.Boss;
+            var gate=s.GateJunk;
+            var shell=b.patrolShot;
+            int serial=b.serial,turn=b.encounterTurn;
+            bool preview=false,hidden=false,landed=false;
+            double start=s.R.t;
+            for(int i=0;i<435 && b.phase==0;i++)
+            {
+                if(intercept && !shell.done && shell.flight>.35)Frame(s,shell.x,shell.y,true);
+                else Frame(s);
+                if(b.phase!=0)break;
+                Assert.AreEqual(serial,b.serial);
+                Assert.AreEqual(turn,b.encounterTurn);
+                Assert.IsFalse(s.R.junk.Any(d=>d.bossProjectile&&!d.dead&&d!=shell.junk));
+                if(!s.OrbitWarpVisible)continue;
+                Assert.IsTrue(intercept?shell.done:shell.absorbed);
+                Assert.GreaterOrEqual(s.R.t-shell.resolvedAt,.32);
+                if(s.OrbitWarpTime<0)preview=true;
+                if(s.OrbitWarpHidden)
+                {
+                    hidden=true;
+                    Assert.IsTrue(preview);
+                    Assert.IsFalse(s.GateReady);
+                    int hp=gate.hp;
+                    s.DebugHit(gate,1);
+                    Assert.AreEqual(hp,gate.hp);
+                }
+                if(b.orbitWarp.landed && !landed)
+                {
+                    Assert.IsTrue(hidden);
+                    Assert.IsTrue(s.GateReady);
+                    Assert.AreEqual(b.orbitWarp.x,gate.x,.01);
+                    Assert.AreEqual(b.orbitWarp.y,gate.y,.01);
+                    landed=true;
+                }
+            }
+            Assert.IsTrue(landed);
+            Assert.IsNull(b.orbitWarp);
+            Assert.AreEqual(7,s.R.t-start,.02);
+            Assert.AreEqual(BossPatternKind.Charge,b.kind);
+            Assert.AreEqual(intercept?0:1,b.hitsTaken);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void StationShotClearsOnDefeatOrDisable(bool defeat)
+        {
+            var s=AfterStationCore();
+            for(int i=0;i<150;i++)Frame(s);
+            var projectile=s.Boss.patrolShot.junk;
+            Assert.IsFalse(projectile.dead);
+            if(defeat)s.GateJunk.dead=true;
+            else s.BossPatternsEnabled=false;
+            for(int i=0;i<180 && !s.R.over;i++)Frame(s);
+            Assert.IsNull(s.Boss.patrolShot);
+            Assert.IsTrue(projectile.dead);
+            Assert.AreEqual(0,s.R.lostToBoss);
+        }
+
+        [TestCase(0)]
+        [TestCase(20)]
+        public void TravelRespectsFreezeAndOriginalAttackClock(int wide)
+        {
+            for(int z=1;z<12;z++)
+            {
+                var s=Launch(z,0,wide);
+                var b=s.Boss;
+                for(int i=0;i<680 && b.phase!=0;i++)Frame(s);
+                Assert.IsTrue(s.BossCruising,b.kind.ToString());
+                var gate=s.GateJunk;
+                double start=s.R.t, gap=b.cooldown, fuelLost=s.R.lostToBoss;
+                int serial=b.serial;
+                bool accelerated=false;
+                for(int f=0;f<450 && b.phase==0;f++)
+                {
+                    if(f==70)gate.frz=.65;
+                    double x=gate.x,y=gate.y;
+                    var shot=b.patrolShot;
+                    if(shot?.junk!=null && shot.flight>=.42 && !shot.done)Frame(s,shot.x,shot.y,true);
+                    else Frame(s);
+                    if(gate.frz>0)
+                    {
+                        Assert.AreEqual(x,gate.x);
+                        Assert.AreEqual(y,gate.y);
+                    }
+                    double speed=Math.Sqrt(b.wakeX*b.wakeX+b.wakeY*b.wakeY);
+                    Assert.LessOrEqual(speed,240.001,b.kind.ToString());
+                    accelerated |= speed>48;
+                }
+                Assert.IsTrue(accelerated,SweepSim.SignatureFor(z).ToString());
+                Assert.AreEqual(gap,s.R.t-start,.02);
+                Assert.AreEqual(fuelLost,s.R.lostToBoss);
+                Assert.AreEqual(serial+1,b.serial);
+                Assert.AreEqual(SweepSim.BossPatternAt(z,1),b.kind);
+                Assert.IsFalse(s.BossCruising);
+            }
+        }
+
+        static SweepSim PostSignature(int z,int hull=0,int wide=0)
+        {
+            var s=Launch(z,hull,wide);
+            Assert.IsNull(s.Boss.patrolShot);
+            for(int i=0;i<680 && s.Boss.phase!=0;i++)Frame(s);
+            Assert.IsTrue(s.BossCruising);
+            Assert.IsNotNull(s.Boss.patrolShot);
+            return s;
+        }
+
+        [TestCase(0,0)]
+        [TestCase(1,0)]
+        [TestCase(2,0)]
+        [TestCase(0,20)]
+        [TestCase(1,20)]
+        [TestCase(2,20)]
+        public void EveryPatrolShotCanBeInterceptedWhileMoving(int hull,int wide)
+        {
+            for(int z=1;z<12;z++){
+                var s=PostSignature(z,hull,wide);
+                var b=s.Boss;
+                var q=b.patrolShot;
+                string label=b.kind.ToString();
+                double loss=s.R.lostToBoss;
+                int hits=b.hitsTaken;
+                for(int n=0;n<190 && q.junk==null;n++)Frame(s);
+                Assert.IsNotNull(q.junk,label);
+                Assert.AreEqual(s.GateJunk.x,q.startX,1e-6,label);
+                Assert.AreEqual(s.GateJunk.y,q.startY,1e-6,label);
+                Assert.AreEqual(1,q.junk.hp,label);
+                for(int n=0;n<135 && q.flight<.46;n++){
+                    Frame(s);
+                    Assert.AreEqual(q.x,q.junk.x,label);
+                    Assert.AreEqual(q.y,q.junk.y,label);
+                    Assert.AreEqual(q.radius,q.junk.bossProjectileRadius,label);
+                }
+                Frame(s,q.x,q.y,true);
+                for(int n=0;n<350 && b.phase==0;n++)Frame(s);
+                Assert.IsTrue(q.done && q.junk.dead && !q.absorbed,label);
+                Assert.AreEqual(hits,b.hitsTaken,label);
+                Assert.AreEqual(loss,s.R.lostToBoss,label);
+                Assert.IsNull(b.patrolShot,label);
+                Assert.AreEqual(SweepSim.BossPatternAt(z,1),b.kind,label);
+            }
+        }
+
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(120)]
+        public void PatrolRoundReachesTheGlassBeforeFuelIsLost(int fps)
+        {
+            for(int z=0;z<12;z++){
+                var s=z==0?AfterStationCore():PostSignature(z);
+                var q=s.Boss.patrolShot;
+                string label=s.Patrol.ko;
+                double loss=s.R.lostToBoss, last=0, halfway=0;
+                for(int i=0;i<fps*7 && !q.absorbed;i++){
+                    s.Tick(1.0/fps,480,270,false,false);
+                    if(q.junk==null || q.absorbed)continue;
+                    double px=q.radius/s.DeliveryUnit;
+                    Assert.AreEqual(q.radius,q.junk.bossProjectileRadius,label);
+                    Assert.GreaterOrEqual(px,last-1e-6,label);
+                    Assert.AreEqual(loss,s.R.lostToBoss,label);
+                    if(q.flight<=.5)halfway=px;
+                    last=px;
+                }
+                Assert.IsTrue(q.absorbed,label);
+                Assert.That(halfway,Is.InRange(18d,25d),label);
+                Assert.GreaterOrEqual(last,90d,label);
+                Assert.Greater(s.R.lostToBoss,loss,label);
+            }
+        }
+
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(120)]
+        public void PatrolCostsFuelOnceAtContactAndClearsBeforeNextAttack(int fps)
+        {
+            for(int z=1;z<12;z++){
+                var s=PostSignature(z);
+                var b=s.Boss;
+                var q=b.patrolShot;
+                string label=b.kind.ToString();
+                int hits=b.hitsTaken;
+                double loss=s.R.lostToBoss;
+                bool warned=false;
+                for(int n=0;n<fps*8 && b.phase==0;n++){
+                    s.Tick(1.0/fps,480,270,false,false);
+                    if(s.PatrolVisible && q.junk==null)warned=true;
+                    if(!q.absorbed)Assert.AreEqual(loss,s.R.lostToBoss,label);
+                }
+                Assert.IsTrue(warned && q.absorbed && !q.done,label);
+                Assert.AreEqual(s.Patrol.flight,q.resolvedAt-q.launchTime,1.01/fps,label);
+                Assert.Greater(s.R.t-q.resolvedAt,.75,label);
+                Assert.AreEqual(hits+1,b.hitsTaken,label);
+                Assert.AreEqual(loss+s.R.max*(z<4?.03:z<8?.04:.05),s.R.lostToBoss,1e-6,label);
+                Assert.IsTrue(q.junk.dead,label);
+                Assert.IsNull(b.patrolShot,label);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void PatrolStopsWhenTheBossLeaves(bool defeat)
+        {
+            for(int z=1;z<12;z++){
+                var s=PostSignature(z);
+                var q=s.Boss.patrolShot;
+                double loss=s.R.lostToBoss;
+                for(int i=0;i<190 && q.junk==null;i++)Frame(s);
+                Assert.IsNotNull(q.junk);
+                if(defeat)s.GateJunk.dead=true;
+                else s.BossPatternsEnabled=false;
+                for(int i=0;i<240 && !s.R.over;i++)Frame(s);
+                Assert.IsNull(s.Boss.patrolShot);
+                Assert.IsTrue(q.junk.dead);
+                Assert.AreEqual(loss,s.R.lostToBoss);
+            }
+        }
+
+        [Test]
+        public void AutoLeavesPatrolRoundsForManualInterception()
+        {
+            for(int z=1;z<12;z++){
+                var s=PostSignature(z);
+                var q=s.Boss.patrolShot;
+                for(int i=0;i<190 && q.junk==null;i++)Frame(s);
+                s.AutoControlling=true;
+                s.DebugHit(q.junk,100);
+                Assert.IsFalse(q.done || q.junk.dead);
+                s.AutoControlling=false;
+                s.DebugHit(q.junk,1);
+                Assert.IsTrue(q.done && q.junk.dead);
+            }
+        }
+
+        [Test]
+        public void NextPassAfterACommonAttackGetsOneFreshRound()
+        {
+            for(int z=1;z<12;z++){
+                var s=PostSignature(z);
+                var b=s.Boss;
+                var original=b.patrolShot;
+                int serial=b.serial;
+                for(int f=0;f<1500 && (b.serial==serial||b.phase!=0);f++)Frame(s);
+                Assert.AreEqual(serial+1,b.serial);
+                Assert.IsTrue(original.junk.dead);
+                var next=b.patrolShot;
+                Assert.NotNull(next,b.kind.ToString());
+                Assert.AreNotSame(original,next);
+                for(int f=0;f<190 && next.junk==null;f++)Frame(s);
+                Assert.NotNull(next.junk);
+                Assert.AreEqual(1,s.R.junk.Count(d=>d.bossProjectile&&!d.dead));
+            }
+        }
+
         [TestCase(0,0)]
         [TestCase(1,0)]
         [TestCase(2,0)]
@@ -238,6 +571,7 @@ namespace SalvageRun.Tests
                 for(int f=0;f<220 && b.phase!=0;f++)Frame(s);
                 Assert.AreEqual(0,b.phase,label);
                 Assert.IsFalse(s.BossStunned,label);
+                Assert.AreEqual(z==0,s.StationPassActive,label);
                 Assert.AreEqual(10,s.GateDamage(s.GateJunk,10),label);
                 Assert.IsEmpty(s.R.hazards,label);
                 Assert.IsFalse(s.R.junk.Any(j=>j.charged),label);
